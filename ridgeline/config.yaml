@@ -1,0 +1,17 @@
+name: Ridgeline RC
+version: "1.0.0"
+slug: ridgeline_rc
+description: Explore Red Rock Pass with friends in a multiplayer RC rock crawler.
+arch:
+  - amd64
+  - aarch64
+startup: application
+boot: auto
+init: false
+ports:
+  3000/tcp: 3188
+ports_description:
+  3000/tcp: Browser game and multiplayer WebSocket
+webui: "http://[HOST]:[PORT:3000]/"
+options: {}
+schema: {}

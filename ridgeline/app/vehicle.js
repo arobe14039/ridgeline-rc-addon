@@ -1,0 +1,764 @@
+import * as T from 'three'
+import {RoundedBoxGeometry} from '/node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import {mergeGeometries} from '/node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
+import {steerAngle} from './physics.js'
+const {PI,sin,cos}=Math, tau=2*PI,V=T.Vector3
+function texture(w,h,paint){
+ const c=document.createElement('canvas');c.width=w;c.height=h
+ paint(c.getContext('2d'),w,h)
+ const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8
+ return t
+}
+// Distant mesas and bright horizon for the clear coat and tinted windows.
+const envMap=texture(1024,512,(c,w,h)=>{
+ const g=c.createLinearGradient(0,0,0,h)
+ for(const [t,col] of [[0,'#416598'],[.38,'#a7dbff'],[.48,'#fff4d5'],[.51,'#ffe4ad'],[.54,'#87604a'],[1,'#3c2824']])g.addColorStop(t,col)
+ c.fillStyle=g;c.fillRect(0,0,w,h)
+ for(let j=0;j<3;j++){
+ c.fillStyle=['#c38665','#774431','#432d29'][j]
+ for(let i=0;i<w;i++){
+ let a=i*tau/w
+ c.fillRect(i,242+j*12+10*sin(a*9)+5*cos(a*28+j)-23*Math.round(cos(a*5+j)),1,65)
+ }}
+ c.fillStyle='#fff';c.fillRect(110,155,54,46)
+})
+envMap.mapping=T.EquirectangularReflectionMapping
+function mat(color,metalness=.1,roughness=.42,opts={}){
+ return new T.MeshStandardMaterial({color,metalness,roughness,envMap,envMapIntensity:.79,...opts})
+}
+const trim=mat(0x151619,.25,.37),seal=mat(0x090a0c,0,.71),steel=mat(0x929599,.85,.26),
+ alloy=mat(0x34383b,.75,.29),bronze=mat(0xae8050,.77,.31),red=mat(0xce230c,.4,.25),
+ glass=mat(0x273846,.71,.065,{envMapIntensity:1.19}),led=new T.MeshBasicMaterial({color:0xfff8da})
+const tread=mat(0x242225,0,.87),rubber=mat(0x141416,0,.68)
+const group=(parent,x=0,y=0,z=0)=>{
+ const p=new T.Group();p.position.set(x,y,z);parent.add(p);return p
+}
+function mesh(p,g,m,x=0,y=0,z=0){
+ const a=new T.Mesh(g,m);a.position.set(x,y,z);p.add(a)
+ a.receiveShadow=true;a.castShadow=m!==lensGlass
+ return a
+}
+function box(p,m,x,y,z,w,h,d,r=0){
+ return mesh(p,r?new RoundedBoxGeometry(w,h,d,1,r):new T.BoxGeometry(w,h,d),m,x,y,z)
+}
+function disc(p,m,x,y,z,r,d,n=32){
+ const a=mesh(p,new T.CylinderGeometry(r,r,d,n),m,x,y,z)
+ a.rotation.x=PI/2;return a
+}
+function ring(p,m,x,y,z,r,t,n=48){
+ return mesh(p,new T.TorusGeometry(r,t,6,n),m,x,y,z)
+}
+// Bake rigid parts once per material. Articulated subassemblies stay independent.
+function bake(p){
+ const parts=new Map()
+ p.updateWorldMatrix(true,true)
+ const inv=p.matrixWorld.clone().invert()
+ p.traverse(o=>{
+ if(!o.isMesh)return
+ const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()
+ g.applyMatrix4(new T.Matrix4().multiplyMatrices(inv,o.matrixWorld))
+ if(!parts.has(o.material))parts.set(o.material,[])
+ parts.get(o.material).push(g)
+ })
+ p.clear()
+ for(const [m,geos] of parts)mesh(p,mergeGeometries(geos),m)
+ return p
+}
+const lettering=mat(0xffffff,.02,.77,{transparent:true,depthWrite:false,map:texture(1024,1024,c=>{
+ c.translate(512,512);c.fillStyle='#c0b9aa';c.font='900 47px sans-serif';c.textAlign='center'
+ for(const label of ['R I D G E L I N E','M / T   4 X 4']){
+  for(let i=0;i<label.length;i++){
+   c.save();c.rotate((i-(label.length-1)/2)*.102);c.fillText(label[i],0,-341);c.restore()
+  }
+  c.rotate(PI)
+ }
+})})
+const wheelCache=new Map()
+function wheel(p,model){
+ // Local +Z points outward until the wheel is attached to its hub.
+ let w=wheelCache.get(model.id)
+ if(!w&&model.body==="jeep"){w=steelWheel(model);wheelCache.set(model.id,w)}
+ if(!w){
+ w=new T.Group()
+ const profile=[[.212,-.15],[.25,-.19],[.33,-.19],[.39,-.165],[.402,-.123],[.404,.123],[.39,.165],[.335,.19],[.29,.194],[.245,.19],[.219,.16],[.212,-.15]]
+ mesh(w,new T.LatheGeometry(profile.map(v=>new T.Vector2(...v)),64),rubber).rotation.x=PI/2
+ for(let i=0;i<32;i++){
+  const a=i*tau/32
+  for(const s of [-1,1]){
+   const lug=group(w);lug.rotation.z=a+s*.022
+   box(lug,tread,0,.418,s*.122,.057,.041,.116).rotation.y=s*.31
+   box(lug,rubber,0,.417,s*.043,.06,.043,.077).rotation.y=-s*.49
+   box(lug,tread,0,.379,s*.176,.043,.061,.024).rotation.x=-s*.39
+  }
+ }
+ disc(w,seal,0,0,0,.231,.265,48)
+ ring(w,trim,0,0,.154,.21,.026)
+ ring(w,bronze,0,0,.181,.207,.016)
+ for(const r of [.255,.341,.35])ring(w,tread,0,0,.19,r,.004)
+ mesh(w,new T.PlaneGeometry(.865,.865),lettering,0,0,.198).castShadow=false
+ for(let i=0;i<24;i++){
+  const a=i*tau/24
+  disc(w,steel,.207*sin(a),.207*cos(a),.199,.008,.009,6)
+  if(i%3===0){
+   const spoke=group(w);spoke.rotation.z=a
+   box(spoke,alloy,0,.118,.153,.047,.156,.04,.009).rotation.z=.12
+   disc(spoke,steel,0,.066,.197,.012,.017,6)
+  }
+ }
+ disc(w,alloy,0,0,.171,.086,.038)
+ disc(w,trim,0,0,.198,.043,.046,12)
+ ring(w,bronze,0,0,.22,.037,.004)
+ bake(w)
+ w.scale.set(model.radius/.44,model.radius/.44,model.width/.38)
+ wheelCache.set(model.id,w)
+ }
+ const copy=w.clone();p.add(copy);return copy
+}
+function plaque(p,x,y,z,w,h,text,bg,fg){
+ const map=texture(768,160,(c,W,H)=>{
+ c.fillStyle=bg;c.fillRect(0,0,W,H);c.fillStyle=fg;c.font='900 115px sans-serif'
+ c.textAlign='center';c.fillText(text,W/2,121,W-50)
+ })
+ return mesh(p,new T.PlaneGeometry(w,h),mat(0xffffff,.12,.38,{map}),x,y,z)
+}
+const doorArt=mat(0xffffff,0,.55,{transparent:true,depthWrite:false,map:texture(1024,640,(c,w,h)=>{
+ let seed=32
+ const rand=()=> (seed=48271*seed%2147483647)/2147483647
+ c.fillStyle='#2a2925'
+ c.beginPath();c.moveTo(0,485)
+ for(let i=0;i<=w;i+=4)c.lineTo(i,397+42*sin(i*.021)+39*cos(i*.013)-162*Math.exp(-((i-600)**2)/14000)+rand()*21)
+ c.lineTo(w,540);c.lineTo(0,540);c.fill()
+ c.fillRect(0,551,w,14)
+ c.font='italic 900 74px sans-serif';c.fillStyle='#ffdf97';c.fillText('S U M M I T',183,509)
+ c.font='900 58px sans-serif';c.fillStyle='#2a2925';c.fillText('01',736,183)
+ c.fillRect(732,204,87,7)
+ for(let i=0;i<17000;i++){
+  const x=rand()*w,y=rand()**2*490
+  c.fillStyle=i%2?'#72402955':'#efc48b66'
+  c.fillRect(x,h-y,rand()**4*9+1,rand()*5)
+ }
+})})
+const liner=mat(0x101014,0,.9)
+function expedition(b,model,paint,lamp){
+ const part=(...a)=>box(b,...a)
+ // Central tub and raised shoulders leave open pockets over the tires.
+ part(seal,0,-.016,0,1.01,.34,2.68,.055)
+ part(paint,0,.404,0,1.5,.142,2.94,.054)
+ part(paint,0,.092,0,1.49,.55,.91,.042)
+ part(paint,0,.48,-1.07,1.21,.085,.74,.04)
+ part(paint,0,.71,.34,1.39,.56,2.11,.08)
+ part(trim,0,1.003,.345,1.485,.105,2.19,.051)
+ part(paint,0,1.033,.345,1.462,.081,2.17,.038)
+ for(const s of [-1,1]){
+  const panel=group(b,s*.717,.715,.35);panel.rotation.order="YXZ";panel.rotation.y=s*PI/2;panel.rotation.x=-.102
+  for(const [z,w] of [[-.668,.664],[.027,.615],[.707,.54]]){
+   box(panel,seal,-s*z,0,0,w,.459,.036,.017)
+   box(panel,glass,-s*z,0,.013,w-.042,.407,.032,.015)
+  }
+  const graphic=mesh(b,new T.PlaneGeometry(.786,.49),doorArt,s*.748,.073,0)
+  graphic.rotation.y=s*PI/2
+  part(trim,s*.747,.458,0,.028,.027,2.78)
+  part(alloy,s*.77,-.163,0,.187,.062,.851,.023)
+  for(let j=0;j<6;j++)part(steel,s*.805,-.131,j*.12-.30,.089,.006,.014)
+  for(const z of [-.382,.316]){
+   part(trim,s*.748,.093,z,.009,.48,.009)
+   part(trim,s*.758,.293,z-.095,.041,.047,.153,.014)
+   for(const y of [-.041,.19])part(alloy,s*.758,y,z,.034,.052,.046,.008)
+  }
+  part(trim,s*.79,.558,-.606,.215,.034,.058,.012)
+  part(trim,s*.898,.617,-.615,.145,.205,.078,.037)
+  part(steel,s*.898,.62,-.577,.118,.164,.013,.006)
+  for(const z of [-model.wheelbase/2,model.wheelbase/2]){
+   part(liner,s*.512,.04,z,.026,.527,.889,.012)
+   const f=group(b,s*.723,0,z);f.rotation.y=s*PI/2
+   const path=[[-.545,-.11],[-.526,.128],[-.365,.346],[-.273,.398],[.273,.398],[.365,.346],[.526,.128],[.545,-.11]]
+   for(let i=1;i<path.length;i++){
+    const [x,y]=path[i-1],[X,Y]=path[i]
+    box(f,trim,(x+X)/2,(y+Y)/2,.039,Math.hypot(X-x,Y-y)+.034,.078,.274,.022).rotation.z=Math.atan2(Y-y,X-x)
+    disc(f,steel,(x+X)/2,(y+Y)/2,.179,.011,.009,6)
+   }
+  }
+  part(trim,s*.596,1.147,.346,.055,.081,1.924,.023)
+  for(const z of [-.49,.31,1.16])part(alloy,s*.587,1.102,z,.089,.104,.081,.012)
+  part(trim,s*.59,.478,-1.053,.135,.028,.344,.012)
+  for(let i=0;i<7;i++)part(alloy,s*.59,.495,-1.19+i*.044,.116,.014,.012)
+ }
+ for(let i=0;i<11;i++)part(alloy,0,1.121,-.52+i*.17,1.194,.049,.08,.013)
+ for(const z of [-.602,1.285])part(trim,0,1.155,z,1.236,.066,.062,.023)
+ for(const s of [-1,1]){
+  const face=group(b,0,0,s*1.414);face.rotation.y=s<0?PI:0
+  box(face,seal,0,.704,s<0?-.651:.002,1.298,.466,.042,.019).rotation.x=s<0?-.19:-.066
+  box(face,glass,0,.705,s<0?-.635:.016,1.235,.413,.036,.016).rotation.x=s<0?-.19:-.066
+  box(face,paint,0,.095,.009,1.452,.517,.101,.039)
+  box(face,trim,0,-.155,.086,1.62,.172,.203,.047)
+  box(face,alloy,0,-.129,.183,1.453,.073,.024,.009)
+  for(const side of [-1,1]){
+   box(face,seal,side*.427,-.146,.213,.13,.105,.058,.016)
+   ring(face,red,side*.427,-.199,.249,.05,.014,20)
+   for(let j=0;j<2;j++)disc(face,steel,side*(.592+j*.089),-.127,.2,.013,.016,6)
+  }
+ }
+ // Grille, projector headlights and roof light bar
+ part(seal,0,.166,-1.473,.922,.353,.035,.017)
+ for(let i=0;i<8;i++)part(alloy,0,.02+i*.041,-1.497,.882,.017,.026,.006)
+ plaque(b,0,.184,-1.518,.45,.072,'S U M M I T','#121416','#e9e9df').rotation.y=PI
+ part(trim,0,1.166,-.663,1.17,.126,.087,.021)
+ for(let i=0;i<20;i++)part(led,-.532+i*.056,1.163,-.709,.041,.069,.009)
+ for(const s of [-1,1]){
+  const x=s*.589
+  disc(b,trim,x,.187,-1.48,.128,.06)
+  ring(b,led,x,.187,-1.517,.096,.012)
+  disc(b,steel,x,.187,-1.512,.063,.02)
+  part(led,x,.187,-1.527,.147,.022,.009)
+  part(trim,x,.16,1.487,.175,.414,.064,.029)
+  for(const y of [.045,.266]){
+   disc(b,red,x,y,1.522,.074,.026)
+   ring(b,lamp,x,y,1.541,.053,.013)
+   disc(b,lamp,x,y,1.542,.024,.009)
+  }
+  part(led,x,.157,1.526,.109,.034,.014)
+  part(trim,s*.493,.203,1.478,.011,.612,.018)
+ }
+ for(const s of [-1,1]){
+  part(trim,s*.345,.541,-.828,.487,.018,.018,.008).rotation.z=.08
+  part(trim,s*.325,.515,-.839,.299,.019,.028,.006).rotation.z=.22
+ }
+ part(lamp,0,.94,1.437,.414,.035,.023,.009)
+ part(trim,0,.439,1.505,.25,.33,.212,.044)
+ wheel(b,model).position.set(0,.407,1.665)
+ part(trim,0,-.134,1.637,.493,.143,.042,.019)
+ plaque(b,0,-.133,1.661,.432,.099,'R D G  •  01','#151619','#ffda88')
+ part(trim,-.669,.816,1.43,.017,1.36,.017).rotation.z=.082
+ part(paint,-.725,1.497,1.43,.031,.054,.031,.012)
+}
+const contactMap=texture(128,128,c=>{
+ const gradient=c.createRadialGradient(64,64,0,64,64,64)
+ gradient.addColorStop(0,'#160e09ef');gradient.addColorStop(.43,'#21130fc2');gradient.addColorStop(1,'#21130f00')
+ c.fillStyle=gradient;c.fillRect(0,0,128,128)
+})
+// Conform the contact shadow to the same triangle surface as the tires.
+export function contactShadows(scene,car,height){
+ const g=new T.PlaneGeometry(.84,1.04,8,8).rotateX(-PI/2)
+ const points=car.wheels.map(()=>mesh(scene,g.clone(),new T.MeshBasicMaterial({
+  map:contactMap,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2
+ })))
+ for(const a of points)a.castShadow=false
+ const v=new V()
+ return ()=>{
+  car.wheels.forEach(({mount},i)=>{
+   mount.getWorldPosition(v)
+   const a=points[i],h=height(v.x,v.z)
+   a.material.opacity=Math.max(0,1-Math.max(0,v.y-h-car.model.radius)*3)*.93
+   const pos=a.geometry.attributes.position
+   a.position.set(v.x,h,v.z)
+   for(let j=0;j<pos.count;j++)pos.setY(j,height(v.x+pos.getX(j),v.z+pos.getZ(j))-h+.012)
+   pos.needsUpdate=true
+  })
+ }
+}
+// 1976 short-wheelbase CJ. Build the shell in inches, then bake into world units.
+const ivory=mat(0xbcb9a7,.52,.26),chrome=mat(0xbabdc1,.94,.17)
+const vinyl=mat(0x292522,.04,.59),piping=mat(0x49403a,.07,.53)
+const amber=mat(0xe66b0b,.24,.19,{emissive:0x612800})
+// Molded relief follows the sidewall rather than a flat billboard.
+const tireEmboss=texture(1024,1024,c=>{
+ c.translate(512,512)
+ c.textAlign='center'
+ for(const label of ['A L L   T E R R A I N','7 . 5 0   –   1 5']){
+  c.font='900 37px sans-serif'
+  for(let j=0;j<label.length;j++){
+   c.save();c.rotate((j-(label.length-1)/2)*.069)
+   c.fillStyle='#090809';c.fillText(label[j],1,-386)
+   c.fillStyle='#555252';c.fillText(label[j],0,-390)
+   c.restore()
+  }
+  c.rotate(PI)
+ }
+ for(let i=0;i<88;i++){
+  if(Math.abs(Math.cos(i*tau/88))<.63){
+    c.fillStyle='#393634';c.fillRect(-2,-419,4,27)
+  }
+  c.rotate(tau/88)
+ }
+})
+const sideRubber=mat(0xffffff,0,.82,{map:tireEmboss,alphaTest:.22})
+const lensGlass=new T.MeshPhysicalMaterial({
+ color:0x698185,roughness:.08,metalness:.21,transparent:true,opacity:.24,depthWrite:false,
+ envMap,envMapIntensity:.66,clearcoat:1,clearcoatRoughness:.046,side:T.DoubleSide
+})
+// A pair of soft horizon reflections, strongest at grazing angles.
+lensGlass.onBeforeCompile=shader=>{
+ shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+   vec3 reflected=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
+   float fresnel=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.);
+   float horizon=smoothstep(-.12,.15,reflected.y);
+   float band=exp(-abs(reflected.y-.08)*10.);
+   outgoingLight=mix(outgoingLight,vec3(.115,.184,.24),horizon*.5)+vec3(.28,.225,.176)*band;
+   diffuseColor.a=.14+.16*horizon+.16*band+.44*fresnel;
+   #include <opaque_fragment>
+ `)
+}
+
+function tube(p,m,r,pts){
+ const path=new T.CatmullRomCurve3(pts.map(v=>new V(...v)))
+ return mesh(p,new T.TubeGeometry(path,pts.length===2?1:pts.length*5,r,12,false),m)
+}
+function panel(p,m,path,depth,bevel=.16){
+ return mesh(p,new T.ExtrudeGeometry(path,{depth,bevelThickness:bevel,bevelSize:bevel,bevelSegments:3,curveSegments:18}),m)
+}
+function steelWheel(model){
+ const w=new T.Group()
+ function lathe(m,profile){
+   mesh(w,new T.LatheGeometry(profile.map(pt=>new T.Vector2(...pt)),80),m).rotation.x=PI/2
+ }
+ lathe(rubber,[[7.35,-2.7],[8,-3.18],[10,-3.65],[11.5,-3.75],[12.95,-3.28],[13.65,-2.68],[13.72,2.68],[12.95,3.28],[11.5,3.75],[10,3.65],[8,3.18],[7.35,2.7],[7.35,-2.7]])
+ for(let i=0;i<56;i++){
+   const t=group(w);t.rotation.z=i*tau/56
+   for(const s of [-1,1]){
+    box(t,tread,0,13.78,s*2.11,1.17,.41,1.41).rotation.y=s*.23
+    box(t,tread,.13,13.29,s*3,1.05,.49,.82).rotation.x=-s*.76
+    box(t,tread,0,13.76,s*.66,1.13,.46,1.05).rotation.y=-s*.13
+    box(t,rubber,0,13.37,s*2.99,1.22,.35,.85).rotation.x=-s*.68
+   }
+ }
+ mesh(w,new T.PlaneGeometry(28,28),sideRubber,0,0,3.77)
+ for(const r of [9.9,10.18,11.93,12.12])ring(w,tread,0,0,r>11?3.71:3.64,r,.082,72)
+ lathe(ivory,[[0,-2.7],[7.4,-2.7],[7.64,2.95],[7.25,3.13],[6.85,2.76],[6.6,1.29],[6.05,.82],[5.7,.9],[4.57,2.39],[3.68,2.68],[2.1,2.44],[0,2.44]])
+ ring(w,ivory,0,0,3.02,7.43,.22,72)
+ ring(w,steel,0,0,2.52,3.98,.12)
+ ring(w,seal,0,0,1.22,6.18,.153)
+ ring(w,chrome,0,0,3.12,7.3,.098)
+ disc(w,seal,0,6.51,2.16,.21,2.02)
+ disc(w,steel,0,6.51,3.25,.23,.38,8)
+ for(let i=0;i<5;i++){
+  const a=group(w);a.rotation.z=i*tau/5
+  disc(a,alloy,0,2.74,2.52,.55,.23,16)
+  disc(a,chrome,0,2.74,2.85,.39,.64,6)
+  const vent=disc(a,seal,0,-5.76,1.28,.67,.24)
+  vent.scale.x=2.15;vent.rotation.x=PI/2+.54
+ }
+ disc(w,chrome,0,0,2.94,1.94,1.22)
+ disc(w,trim,0,0,3.61,1.55,.46)
+ ring(w,steel,0,0,3.86,1.27,.12)
+ disc(w,red,0,0,3.9,.75,.12)
+ bake(w)
+ w.scale.set(model.radius/14,model.radius/14,model.width/7.5)
+ return w
+}
+// Crown and fold the outer edge of the front wing along a curved stamping.
+function pressedWing(p,s,paint){
+ const path=new T.CatmullRomCurve3([
+  [-62.2,12.75,32.12],[-62.1,15.6,32.75],[-61.3,17.6,33.24],
+  [-58.6,18.4,33.74],[-49,18.65,34],[-38,18.57,34],
+  [-32,18.34,33.95],[-28,17.3,33.5],[-25,14.2,32.95],
+  [-22.6,8.3,31.7],[-20,3.4,30.2]
+ ].map(v=>new V(...v)))
+ const v=[],uv=[],idx=[],lip=[]
+ const cross=[[0,0],[.28,.04],[.59,0],[.8,-.09],[.9,-.21],[.969,-.54],
+  [.997,-.95],[1,-1.5],[1,-2.15],[.985,-2.4],[.946,-2.55]]
+ const stride=cross.length
+ for(let j=0;j<=80;j++){
+  const t=j/80,point=path.getPoint(t),dir=path.getTangent(t)
+  const norm=Math.hypot(dir.x,dir.y)
+  for(let i=0;i<stride;i++){
+   const [u,h]=cross[i]
+   const x=s*(17+(point.z-17)*u),y=point.y+h*dir.x/norm,z=point.x-h*dir.y/norm
+   if(i===stride-1&&j%4===0)lip.push([x,y,z])
+   v.push(x,y,z);uv.push(t,u)
+   const k=j*stride+i
+   if(j<80&&i<stride-1)idx.push(k,k+stride,k+1,k+1,k+stride,k+stride+1)
+  }
+ }
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(v,3))
+ g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ if(s<0)idx.reverse()
+ g.setIndex(idx);g.computeVertexNormals()
+ mesh(p,g,paint);tube(p,paint,.17,lip)
+}
+function enamel(paint){
+ // Fine variations in gloss and deposits are fixed in body space after batching.
+ paint.side=T.DoubleSide
+ paint.roughness=.205;paint.clearcoatRoughness=.078
+ paint.color.setHex(0xa6190b)
+ paint.metalness=.19
+ paint.onBeforeCompile=shader=>{
+   shader.vertexShader='varying vec3 panelPoint;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+    '#include <begin_vertex>\n panelPoint=position;')
+   shader.fragmentShader=`
+    varying vec3 panelPoint;
+    float fleck(vec2 a){
+     vec3 u=fract(vec3(a.xyx)*vec3(.1031,.1030,.0973));
+     u+=dot(u,u.yzx+33.33);
+     return fract((u.x+u.y)*u.z);
+    }
+    float grain(vec2 a){
+     vec2 q=floor(a),t=smoothstep(0.,1.,fract(a));
+     return mix(mix(fleck(q),fleck(q+vec2(1,0)),t.x),mix(fleck(q+vec2(0,1)),fleck(q+1.),t.x),t.y);
+    }
+   `+shader.fragmentShader.replace('#include <color_fragment>',`
+    #include <color_fragment>
+    vec2 st=panelPoint.zy+panelPoint.x*vec2(.74,.22);
+    float mist=grain(st*14.)*.42+grain(st*61.)*.34+grain(st*210.)*.24;
+    float low=1.-smoothstep(.06,.48,panelPoint.y+.17*(mist-.5));
+    float grit=grain(st*175.);
+    float dust=low*(.065+.26*mist+.45*smoothstep(.79,.96,grit));
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.43,.222,.104),dust);
+   `).replace('#include <roughnessmap_fragment>',`
+    #include <roughnessmap_fragment>
+    roughnessFactor+=.57*dust+.046*grit;
+   `).replace('#include <clearcoat_normal_fragment_begin>',`
+    #include <clearcoat_normal_fragment_begin>
+    clearcoatNormal=normalize(clearcoatNormal+.012*vec3(mist-.5,grit-.5,0.));
+   `)
+ }
+}
+function jeep(b,model,paint,lamp){
+ enamel(paint)
+ const u=model.wheelbase/83.5
+ const p=group(b);p.scale.setScalar(u)
+ const part=(...args)=>box(p,...args)
+ const rod=(m,r,...pts)=>tube(p,m,r,pts)
+ const side=(s,x,y,z)=>{const a=group(p,s*x,y,z);a.rotation.y=s*PI/2;return a}
+ // Frame, stamped floor, rear deck and rounded quarter panels.
+ for(const s of [-1,1])part(trim,s*13,1,0,2,4,135,.26)
+ part(seal,0,4,12,40,2,100,.6)
+ part(paint,0,5.8,2,57,1,41,.43)
+ part(paint,0,7,43,36,2,43,.6)
+ part(paint,0,14.6,64,56,21.4,2.2,.93)
+ for(const s of [-1,1]){
+  const wall=new T.Shape()
+  wall.moveTo(-26,3);wall.lineTo(-26,25.45);wall.lineTo(-7,25.45)
+  wall.bezierCurveTo(-3,23,-9,10,-1,9)
+  wall.lineTo(7,9);wall.bezierCurveTo(14,9,14,25.45,21,25.45)
+  wall.lineTo(61,25.45);wall.quadraticCurveTo(65,25.45,65,21);wall.lineTo(65,3)
+  wall.lineTo(59,3);wall.bezierCurveTo(57,24,26.5,24,24.5,3);wall.closePath()
+  const q=panel(p,paint,wall,1,.32)
+  q.rotation.y=-PI/2;q.position.x=s*29+.5
+  part(paint,s*23.1,21.79,42.5,11.8,4.1,41,.84)
+  const arch=new T.Shape()
+  arch.moveTo(23,19);arch.lineTo(61,19);arch.lineTo(61,1)
+  arch.bezierCurveTo(56,24.5,27,24.5,23,1)
+  const liner=panel(p,seal,arch,10,.09)
+  liner.rotation.y=-PI/2;liner.position.x=s>0?28.65:-18.65
+  part(trim,s*17.65,13.2,42,.6,16,41)
+  part(paint,s*24,14.7,21.87,11,18,1,.42)
+  part(paint,s*27.25,14.7,62.03,5.1,21.6,6.28,2.54)
+  rod(paint,.39,[s*29.68,25.54,-7],[s*29.68,23.2,-5.24],[s*29.68,12.4,-4.7],[s*29.68,9.4,-1],[s*29.68,9.4,7],[s*29.68,10.4,10.65],[s*29.68,22.6,16.85],[s*29.68,25.6,21])
+  rod(paint,.41,[s*29.65,3.78,-19],[s*29.65,3.78,24])
+  part(trim,s*29.85,3.28,3,.48,.44,41,.2)
+  for(const z of [-17,-2,14,22])disc(side(s,29.97,4.65,z),steel,0,0,0,.2,.19,6)
+  rod(paint,.48,[s*29.27,3,24.5],[s*29.27,12,28.3],[s*29.27,17.29,36],[s*29.27,18.4,42],[s*29.27,17.23,48],[s*29.27,12,55],[s*29.27,3,59])
+  rod(paint,.56,[s*29,25.4,20],[s*29,25.4,60],[s*28,25.4,64],[s*24,25.4,65])
+  for(let z=22;z<62;z+=7)disc(side(s,29.68,23.8,z),chrome,0,0,0,.27,.24)
+  for(const z of [27,53]){
+    part(trim,s*29.9,21.1,z,1,1.6,3,.38)
+    disc(side(s,30.44,21.1,z),steel,0,0,0,.39,.2)
+  }
+  for(const y of [11,22]){
+   part(paint,s*29.96,y,-8,.46,2.46,4,.2)
+   rod(steel,.4,[s*30.3,y-1.52,-6],[s*30.3,y+1.52,-6])
+   for(const k of [-1,1])disc(side(s,30.26,y+k*.68,-9),steel,0,0,0,.19,.3,6)
+  }
+ }
+ // Tapered rolled hood with an arched crown.
+ const verts=[],uv=[],indices=[]
+ const rows=32,cols=108
+ for(let j=0;j<=rows;j++){
+  const t=j/rows,w=19.7+6.75*t,z=-62.14+t*46.94
+  for(let i=0;i<=cols;i++){
+   const a=PI*(i/cols-.5),x=w*Math.sign(a)*Math.abs(sin(a))**.62
+   verts.push(x,20.3+t*1.9+6.65*cos(a)**.625,z);uv.push(i/cols,t)
+   const k=j*(cols+1)+i
+   if(i<cols&&j<rows)indices.push(k,k+cols+1,k+1,k+1,k+cols+1,k+cols+2)
+  }
+ }
+ const hood=new T.BufferGeometry()
+ hood.setAttribute('position',new T.Float32BufferAttribute(verts,3))
+ hood.setAttribute('uv',new T.Float32BufferAttribute(uv,2));hood.setIndex(indices);hood.computeVertexNormals()
+ mesh(p,hood,paint)
+ part(trim,0,12,-39,32,19,43,1)
+ part(paint,0,16,-14.9,54,23.9,11,2)
+ // Crown the cowl and ease the transition to the door posts.
+ const cowl=new T.Shape()
+ cowl.moveTo(-29.2,21);cowl.bezierCurveTo(-29.2,28.7,-27,28.65,-19,28.7)
+ cowl.quadraticCurveTo(0,29.2,19,28.7);cowl.bezierCurveTo(27,28.65,29.2,28.7,29.2,21)
+ cowl.lineTo(29.2,15);cowl.lineTo(-29.2,15);cowl.closePath()
+ panel(p,paint,cowl,6.15,.48).position.z=-14.8
+ rod(seal,.12,[-26,23,-15.4],[-25,26.4,-15.4],[-20,28,-15.4],[0,28.96,-15.4],[20,28,-15.4],[25,26.4,-15.4],[26,23,-15.4])
+ for(const s of [-1,1]){
+  part(paint,s*28.8,25,-10,2.22,6.3,4.1,1.02)
+  part(alloy,s*29.98,24.43,-9,.36,5.95,2.54,.17)
+  for(const y of [22.25,24.3,26.44])disc(side(s,30.24,y,-9),chrome,0,0,0,.24,.15,6)
+ }
+ for(const x of [-11,11]){
+  part(trim,x,28.52,-22,2.64,.84,2,.36)
+  part(trim,x,28.78,-28,1.75,.69,1.31,.33)
+ }
+ part(trim,0,25.8,-9.1,53,3.1,2.8,1.2)
+ for(let i=-9;i<=9;i++)part(trim,i*.99,29.26,-13,.42,.24,3.36,.09)
+ for(const s of [-1,1]){
+  const strip=side(s,22.96,20.93,-38.4)
+  strip.rotation.y+=s*.145
+  strip.rotation.order="YXZ";strip.rotation.z=-s*.041
+  box(strip,paint,0,0,0,47.4,1.8,.94,.46)
+  box(strip,seal,0,-.89,0,46.6,.15,.71)
+  box(strip,paint,0,-2.43,-.42,46.62,3.87,1.14,.32)
+  // Rolled front fenders and aprons.
+  pressedWing(p,s,paint)
+  part(paint,s*23.25,10,-20.7,9,14,5.4,1.9)
+  const latch=side(s,23.93,21.4,-34)
+  box(latch,alloy,0,-1,0,2.3,1.25,.55,.19)
+  box(latch,chrome,0,.46,.49,.68,3.2,.61,.3)
+  box(latch,chrome,0,2,.51,1.9,.58,.76,.28)
+  for(const x of [-.77,.77])disc(latch,chrome,x,-1,.34,.23,.29,8)
+  const marker=side(s,33.9,17.06,-55)
+  box(marker,steel,0,0,0,3.97,1.71,.31,.15)
+  box(marker,amber,0,0,.18,3.61,1.44,.42,.21)
+  for(let j=-6;j<=6;j++)box(marker,amber,j*.245,0,.43,.093,1.18,.09)
+  const label=side(s,29.91,16.3,-14.2)
+  const logo=texture(512,212,c=>{
+   c.fillStyle='#e7d6b9';c.font='900 180px Arial';c.textAlign='center';c.fillText('Jeep',256,161,492)
+  })
+  mesh(label,new T.PlaneGeometry(8.3,3.55),mat(0xffffff,.36,.42,{map:logo,alphaTest:.4}))
+ }
+ // Stamped seven-slot grille with recessed radiator and sealed beams.
+ const grille=new T.Shape()
+ grille.moveTo(-19,3);grille.lineTo(-19.6,20.4);grille.quadraticCurveTo(-19.6,25,-15,25.7)
+ grille.quadraticCurveTo(0,28,15,25.7);grille.quadraticCurveTo(19.6,25,19.6,20.4);grille.lineTo(19,3);grille.closePath()
+ for(let i=-3;i<=3;i++){
+  const hole=new T.Path(),x=i*2.91
+  hole.absarc(x,7,1.04,PI,2*PI,false);hole.absarc(x,22.2,1.04,0,PI,false);hole.closePath()
+  grille.holes.push(hole)
+  part(seal,x,14.6,-62.04,1.61,15.46,.12,.055)
+  for(const y of [7,22.2])disc(p,seal,x,y,-62.04,.81,.12)
+ }
+ const face=panel(p,paint,grille,1,.25)
+ face.position.z=-62.15
+ const edge=[]
+ for(let i=-20;i<=20;i++){
+   const angle=i*PI/40
+   edge.push([19.7*Math.sign(angle)*Math.abs(sin(angle))**.62,20.3+6.65*cos(angle)**.625,-62.23])
+ }
+ tube(p,seal,.117,edge)
+ for(let i=-3;i<=3;i++){
+   const x=i*2.91
+   for(const s of [-1,1])rod(paint,.102,[x+s*1.06,7,-62.45],[x+s*1.06,22.2,-62.45])
+ }
+ part(seal,0,14,-60.4,32,21,.6)
+ for(let i=0;i<29;i++)part(trim,0,6.2+i*.59,-60.83,21,.15,.2)
+ for(const s of [-1,1]){
+  const x=s*14.52
+  disc(p,seal,x,19.45,-62.55,4.53,.83,64)
+  ring(p,chrome,x,19.45,-63.06,3.91,.56,64)
+  disc(p,steel,x,19.45,-63.07,3.51,.61,64)
+  const light=mesh(p,new T.SphereGeometry(3.39,40,20),mat(0xfff3cc,.27,.17,{emissive:0x76664b}),x,19.45,-63.28)
+  light.scale.z=.223
+  for(let j=0;j<3;j++){
+   const a=j*2*PI/3+.5
+   disc(p,seal,x+4.18*cos(a),19.45+4.18*sin(a),-63.57,.158,.18,8)
+  }
+  for(const r of [2.45,2.63,3.08])ring(p,chrome,x,19.45,-63.75,r,.04)
+  disc(p,led,x,19.45,-64.06,.89,.07)
+  for(let i=-6;i<=6;i++){
+   const r=Math.sqrt(11.55-i*i*.23)
+   part(steel,x+i*.48,19.45,-63.3-r*.215,.052,1.56*r,.056)
+  }
+  ring(p,chrome,x,10.66,-62.64,2.41,.31)
+  disc(p,amber,x,10.66,-62.96,2.24,.7,48)
+  ring(p,amber,x,10.66,-63.4,1.8,.12)
+ }
+ // Stock straight steel bumper and rear crossmember.
+ for(const s of [-1,1]){
+  part(alloy,0,2.55,s*68.8,54,4.23,.56,.24)
+  for(const k of [-1,1])part(alloy,0,2.55+k*2.04,s*68.13,54,.38,1.91,.17)
+  for(const k of [-1,1]){
+   part(trim,k*14,3.4,s*65,4.61,.94,7,.27)
+   part(steel,k*14,3.82,s*65.3,3.2,.23,4,.1)
+   for(const x of [-1,1])rod(alloy,.69,[k*14+x,4.04,s*66],[k*14+x,5.41,s*65],[k*14+x,5.36,s*63.3],[k*14+x,3.96,s*63.3])
+  }
+  for(const x of [-16,-12,12,16])disc(p,steel,x,2.55,s*69.24,.57,.44,6)
+ }
+ // Fold-down windshield, pivots, gasket, twin external wipers.
+ const wind=group(p,0,27.4,-11)
+ wind.rotation.x=.183
+ box(wind,paint,0,1,0,55,4.1,2,1)
+ box(wind,paint,0,22,0,54,2,1.8,.85)
+ const pane=mesh(wind,new T.PlaneGeometry(50.7,18.6),lensGlass,0,12,0)
+ pane.castShadow=false
+ for(const s of [-1,1]){
+  box(wind,paint,s*26,11,0,2.25,22.4,1.85,.78)
+  box(wind,seal,s*24.78,12,0,.63,19,.96,.29)
+  box(wind,seal,0,12+9*s,0,50.5,.64,.94,.31)
+  tube(wind,alloy,.23,[[s*11,1,-1.2],[s*13,5,-1.63],[s*14,6,-1.62]])
+  box(wind,trim,s*14,5.95,-1.72,16,.52,.51,.18).rotation.z=.09
+  disc(side(s,27.26,28,-11),alloy,0,0,0,1.1,2)
+  rod(chrome,.3,[s*27,29,-11],[s*33,32,-11],[s*34,37,-11])
+  disc(p,trim,s*34,37,-11,2.78,.89)
+  ring(p,chrome,s*34,37,-11.39,2.65,.19)
+  disc(p,chrome,s*34,37,-10.47,2.47,.28)
+ }
+ box(wind,trim,0,20,2,8,2.6,1,.45)
+ // Vinyl bucket seats with stitched pleats, dash and three-spoke wheel.
+ for(const s of [-1,1]){
+  const seat=group(p,s*13.5,0,8)
+  box(seat,trim,0,9,0,15,5,13,.77)
+  box(seat,vinyl,0,13,0,19.95,5,18,2.38)
+  box(seat,trim,-s*9.9,12.4,5,1.33,6.1,1.94,.58).rotation.z=-s*.26
+  box(seat,red,-s*9.15,15.41,5,1.32,.65,1.88,.24)
+  const back=group(seat,0,14,7.24);back.rotation.x=.156
+  box(back,vinyl,0,8.3,0,20,19,4.9,2.28)
+  rodPocket(back)
+  function rodPocket(back){
+   box(back,vinyl,0,5.3,2.41,14.5,7.95,.52,.25)
+   tube(back,piping,.093,[[-7.22,9.22,2.75],[0,9,2.88],[7.22,9.22,2.75]])
+   tube(back,piping,.092,[[-9.04,1,1.82],[-9.04,14.78,1.82],[-7.92,16.9,1.82],[0,17.13,1.82],[7.92,16.9,1.82],[9.04,14.78,1.82],[9.04,1,1.82]])
+  }
+  for(let i=-3;i<=3;i++){
+   box(back,vinyl,i*1.98,8.2,-2.24,1.96,14.9,1.1,.52)
+   box(seat,vinyl,i*1.98,15.4,-1,1.96,1.14,13.5,.54)
+  }
+  for(const k of [-1,1]){
+   box(back,vinyl,k*8.03,8.5,-1.78,3.64,16.4,3.85,1.74)
+   tube(back,piping,.092,[[k*9.34,.86,-1],[k*9.72,15,-1],[k*8.14,17.18,-1],[0,17.6,-1]])
+  }
+ }
+ part(vinyl,0,15,43,33,4,14,1.84)
+ part(vinyl,0,21.5,50.4,33,15,4.3,2)
+ rod(piping,.104,[-15.85,15,51.4],[-15.65,26.5,51.4],[-14,28.5,51.4],[0,28.6,51.4],[14,28.5,51.4],[15.65,26.5,51.4],[15.85,15,51.4])
+ for(const s of [-1,1]){
+   rod(trim,.48,[s*13,9,54.5],[s*13,18,53],[s*13,19,52])
+   for(const y of [15.5,18])disc(p,steel,s*13,y,53.6,.28,.42,6)
+ }
+ for(let i=-6;i<=6;i++)part(vinyl,i*2.01,21,48.25,2,11,.9,.41)
+ part(paint,0,18,-8.2,51,16,1.52,.49)
+ const dial=texture(256,256,c=>{
+  c.translate(128,128);c.fillStyle='#111';c.fillRect(-128,-128,256,256)
+  c.fillStyle='ivory';c.rotate(-2.4)
+  for(let i=0;i<49;i++){c.fillRect(-2,-113,4,i%4?9:22);c.rotate(.1)}
+  c.rotate(2.45);c.fillStyle='#ff7722';c.fillRect(-2,-85,5,100)
+ })
+ for(const [x,r] of [[0,4.2],[-7,1.45],[7,1.45]]){
+  ring(p,chrome,x,19,-7.18,r,.24)
+  disc(p,mat(0xffffff,0,.72,{map:dial}),x,19,-7.1,r,.36)
+ }
+ for(const x of [-21,-18,-9,7,10])disc(p,trim,x,13.5,-6.66,.74,1.73)
+ part(trim,17,19,-7.23,12,6,.47,.21);part(steel,17,20,-6.91,1.24,.65,.31)
+ rod(trim,1,[-13,16,-8],[-13,23.5,1])
+ const column=group(b,-13*u,23.5*u,u)
+ column.scale.setScalar(u);column.rotation.x=-.69
+ const steering=group(column);steering.name='handwheel' 
+ ring(steering,seal,0,0,0,7.58,.5,56)
+ disc(steering,trim,0,0,0,1.9,1.9)
+ for(let i=0;i<3;i++){
+   const spoke=group(steering);spoke.rotation.z=i*tau/3+PI
+   box(spoke,alloy,0,4,0,1.12,6.7,.48,.23)
+ }
+ bake(steering)
+ column.removeFromParent()
+ for(const x of [-2,2]){
+  const h=x<0?20:16
+  rod(steel,.25,[x,7,-1],[x,h,4])
+  mesh(p,new T.SphereGeometry(1.09,18,12),trim,x,h,4)
+ }
+ // Single main hoop with rear stays.
+ rod(trim,1.04,[-26,23,23],[-26,44,23],[-25.6,47,23],[-23,49.4,23],[-20,49.9,23],[20,49.9,23],[23,49.4,23],[25.6,47,23],[26,44,23],[26,23,23])
+ for(const s of [-1,1]){
+  rod(trim,.95,[s*26,42,23],[s*26,24,57])
+  part(trim,s*26,24.22,57,4.1,.57,5,.2)
+  for(const z of [23,56]){
+   part(alloy,s*26,24.35,z,4.33,.28,5.62,.135)
+   for(const k of [-1,1])disc(p,steel,s*26+k*1.48,24.59,z+1.8,.25,.28,6).rotation.x=0
+  }
+  for(const x of [19.6,22,24.4])part(paint,x*s,23.99,40,.87,.41,28,.2)
+  for(let j=0;j<4;j++)part(trim,s*25.97,42+j*.5,23,2.22,.36,1.9,.17)
+  part(trim,s*24,14,65.5,6.6,7.5,1.5,.68)
+  part(red,s*24,14,66.49,5.95,6.77,1.3,.62)
+  for(const k of [-1,1])for(const l of [-1,1])disc(p,chrome,s*24+k*2.32,14+l*2.73,67.17,.155,.16,8)
+  for(let k=0;k<9;k++)part(red,s*24+(k-4)*.54,14.98,67.27,.089,3.4,.101,.044)
+  for(let j=0;j<5;j++)part(lamp,s*24,13.55+j*.69,67.17,4.98,.29,.2,.092)
+  part(led,s*24,11.91,67.16,4.73,1.21,.37,.17)
+  rod(steel,.24,[s*18,24,65.2],[s*18,22,67.25],[s*17,16,67.1],[s*16,20,65.54])
+  part(trim,s*16,5.84,65,4,1.58,2,.61)
+ }
+ part(seal,0,15,65.21,37.5,20.8,.65,.31)
+ part(paint,0,15,65.42,36.6,19.97,1,.48)
+ for(const y of [7.2,22.75])part(paint,0,y,65.99,33,.82,.86,.4)
+ for(const x of [-14,14])part(paint,x,14.9,65.94,.95,15,.85,.39)
+ for(const x of [-1,1]){
+  part(alloy,x*11.4,6.1,66.31,4.26,2.2,.6,.29)
+  rod(steel,.47,[x*9,5.71,66.74],[x*13.8,5.71,66.74])
+  for(const offset of [-1,1])disc(p,steel,x*11.4+offset,6.74,66.67,.18,.21,6)
+ }
+ const gas=side(-1,30,18,56)
+ disc(gas,trim,0,0,0,2.69,.51);ring(gas,steel,0,0,.29,2.51,.15)
+ disc(gas,chrome,0,0,.53,1.62,.63)
+ box(gas,steel,0,0,.99,2.64,.55,.37,.18)
+ part(trim,0,16,66.3,11,11,3,.84)
+ const spare=wheel(p,model);spare.scale.multiplyScalar(1/u);spare.position.set(0,16,70.8)
+ rod(alloy,1.09,[17,1,58],[18,.3,64],[20,-.03,70])
+ disc(p,seal,20,-.03,70.05,.87,.16)
+ ring(p,steel,20,-.03,70.18,.94,.12)
+ part(steel,-21,6.42,69.72,12.3,5.61,.38,.18)
+ plaque(p,-21,6.45,69.95,11.9,5.12,'CJ • 76','#273845','#ffedae')
+ return column
+}
+
+const builders={expedition,jeep}
+const presets=new Map()
+export function buildVehicle(scene,model,color=model.color){
+ const p=group(scene),wheels=[]
+ const key=model.id+':'+color
+ if(!presets.has(key)){
+  const body=new T.Group()
+  const paint=new T.MeshPhysicalMaterial({color,clearcoat:1,clearcoatRoughness:.115,roughness:.29,metalness:.29,envMap,envMapIntensity:.69})
+  const lamp=new T.MeshBasicMaterial({color:0xff351a})
+  const controls=builders[model.body](body,model,paint,lamp)
+    bake(body)
+  if(controls)body.add(controls)
+  presets.set(key,{body,lamp})
+ }
+ const {body,lamp}=presets.get(key),b=body.clone()
+ p.add(b);b.position.y=model.offset
+ for(const [x,z] of model.corners){
+  const mount=group(p,x,0,z),tire=group(mount)
+  wheel(tire,model).rotation.y=Math.sign(x)*PI/2
+  const shock=group(p,x*.67,.223,z)
+  disc(shock,steel,0,-.5,0,.027,1,12).rotation.x=0
+  if(model.body!=="jeep")for(let i=0;i<9;i++)ring(shock,red,0,-.07-i*.1,0,.054,.009,14).rotation.x=PI/2
+  bake(shock)
+  const link=box(p,alloy,0,0,0,.061,1,.065)
+  if(model.body==='jeep'){
+   // Leaf packs below each axle, with the center following hub travel.
+   for(let j=0;j<3;j++){
+    const spring=box(p,trim,x*.56,-.049-j*.01,z,.055,.01,.73-j*.12)
+    link.userData['leaf'+j]=spring
+   }
+  }
+  wheels.push({mount,tire,shock,link})
+ }
+ return {model,p,b,wheels,lamp,handwheel:b.getObjectByName('handwheel')}
+}
+const down=new V(0,-1,0),axis=new V()
+export function pose(car,position,rotation,steer,spin,lengths,blend=1){
+ if(car.handwheel)car.handwheel.rotation.z=steer*8
+ car.p.position.lerp(position,blend)
+ car.p.quaternion.slerp(rotation,blend)
+ car.wheels.forEach(({mount,tire,shock,link},i)=>{
+   const hub=mount.position
+   hub.y+=(-lengths[i]-hub.y)*blend
+   mount.rotation.y=steerAngle(steer,hub.x,hub.z,car.model)
+   tire.rotation.x+=Math.atan2(sin(spin-tire.rotation.x),cos(spin-tire.rotation.x))*blend
+   axis.subVectors(hub,shock.position)
+   shock.scale.y=axis.length()
+   shock.quaternion.setFromUnitVectors(down,axis.normalize())
+   if(car.model.body==='jeep'){
+    for(let j=0;j<3;j++)link.userData['leaf'+j].position.y=hub.y-.05-j*.01
+   }
+   link.position.set(0,-.03,hub.z)
+   axis.subVectors(hub,link.position)
+   link.position.addScaledVector(axis,.5)
+   link.scale.y=axis.length()
+   link.quaternion.setFromUnitVectors(down,axis.normalize())
+ })
+}

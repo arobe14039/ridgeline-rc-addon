@@ -1,0 +1,139 @@
+import {summit} from './models.js'
+import {Vector3 as V,Quaternion as Q} from './node_modules/three/build/three.module.js'
+
+export const STEP=1/180
+const {abs,min,max,sin,cos,hypot}=Math
+const clamp=(x,l,h)=>max(l,min(h,x))
+// Interpolate the two triangles actually rendered in each terrain cell.
+export function heightField(positions,cols=260,rows=320,x0=-36,z0=-74){
+  const stride=cols+1, row=3*stride
+  return (x,z)=>{
+    const u=clamp((x-x0)/.3,0,cols-.00001),v=clamp((z-z0)/.3,0,rows-.00001)
+    const i=Math.floor(u),j=Math.floor(v),k=3*(i+stride*j)+1
+    const a=u-i,b=v-j,p=positions
+    return a+b<=1?p[k]*(1-a-b)+p[k+3]*a+p[k+row]*b:
+      p[k+row+3]*(a+b-1)+p[k+3]*(1-b)+p[k+row]*(1-a)
+  }
+}
+
+// Round tread envelope. Sample ahead and behind the hub to roll up ledges.
+function treadHeight(h,x,z,fx,fz,{radius,width}){
+  const edge=width*.14/.38
+  let top=h(x,z)+radius
+  for(let i=-3;i<=3;i++){
+    const d=i*.125*radius/.44,X=x+d*fx,Z=z+d*fz
+    const center=h(X,Z),left=h(X-edge*fz,Z+edge*fx),right=h(X+edge*fz,Z-edge*fx)
+    top=max(top,max(center,left-.035,right-.035)+Math.sqrt(radius*radius-d*d))
+  }
+  return top
+}
+
+export function steerAngle(steer,x,z,{wheelbase}=summit){
+  return z>0?0:Math.atan2(wheelbase*Math.tan(steer),wheelbase+x*Math.tan(steer))
+}
+
+export class Crawler {
+  constructor(height,model=summit){
+    this.model=model
+    this.height=height
+    this.reset(0,0,0)
+  }
+  reset(x,z,yaw){
+    const {corners,wheelbase,track,radius}=this.model
+    this.yaw=yaw
+    this.q=new Q().setFromAxisAngle(new V(0,1,0),yaw)
+    const heights=corners.map(([u,v])=>this.height(x+u*cos(yaw)+v*sin(yaw),z+v*cos(yaw)-u*sin(yaw)))
+    const [lf,lr,rf,rr]=heights
+    const normal=new V((lf+lr-rf-rr)/(track+(this.model.rearTrack??track)),1,(lf+rf-lr-rr)/(2*wheelbase)).normalize()
+    this.q.multiply(new Q().setFromUnitVectors(new V(0,1,0),normal))
+    this.p=new V(x,max(this.height(x,z),(lf+lr+rf+rr)/4)+(radius+.34)/normal.y,z)
+    this.v=new V()
+    this.omega=new V()
+    this.steer=this.drive=this.spin=this.throttle=0
+    this.wheels=corners.map(([x,z])=>({x,z,length:this.model.droop-9.81/(4*this.model.spring),load:0,shear:new V()}))
+    // Settle the suspension at the recovery point before returning control.
+    for(let i=0;i<130;i++)this.step(0,0,true)
+  }
+  step(gas,steering,brake=false,low=false){
+    const {shell,radius,bump,droop,spring}=this.model
+    const dt=STEP,h=this.height,{q,p,v,omega}=this
+    const up=new V(0,1,0).applyQuaternion(q)
+    const nose=new V(0,0,-1).applyQuaternion(q)
+    if(hypot(nose.x,nose.z)>.2)this.yaw=Math.atan2(-nose.x,-nose.z)
+    this.steer+=clamp(steering*.62-this.steer,-3.7*dt,3.7*dt)
+    this.throttle+=clamp(gas-this.throttle,-4*dt,4*dt)
+    if(brake||!gas)this.throttle=0
+    // Forces normalized by sprung mass. Inertia is in squared world units.
+    const force=new V(0,-9.81,0),torque=new V()
+    const apply=(r,f)=>{force.add(f);torque.add(new V().crossVectors(r,f))}
+    const velocity=r=>new V().crossVectors(omega,r).add(v)
+    const normal=(x,z,e)=>new V(h(x-e,z)-h(x+e,z),2*e,h(x,z-e)-h(x,z+e)).normalize()
+    function collide(r,size){
+      const X=p.x+r.x,Z=p.z+r.z
+      const depth=h(X,Z)+size-p.y-r.y
+      if(depth<=0)return
+      const n=normal(X,Z,.12),vel=velocity(r),vn=vel.dot(n)
+      const load=clamp(650*depth*n.y-16*vn,0,95)
+      vel.addScaledVector(n,-vn).multiplyScalar(-min(15,.65*load/max(.001,vel.length())))
+      apply(r,vel.addScaledVector(n,load))
+    }
+    for(const [x,y,z,r] of shell)collide(new V(x,y,z).applyQuaternion(q),r)
+
+    let reaction=0
+    for(const w of this.wheels){
+      const mount=new V(w.x,0,w.z).applyQuaternion(q)
+      const angle=steerAngle(this.steer,w.x,w.z,this.model)
+      const forward=new V(-sin(angle),0,-cos(angle)).applyQuaternion(q)
+      const yaw=this.yaw+angle,fx=-sin(yaw),fz=-cos(yaw)
+      const X=p.x+mount.x-up.x*w.length,Z=p.z+mount.z-up.z*w.length
+      const top=treadHeight(h,X,Z,fx,fz,this.model)
+      const n=normal(X,Z,.29)
+      const alignment=up.dot(n)
+      const gap=(p.y+mount.y-top)*n.y/max(.35,alignment)
+      w.load=0
+      if(alignment<.25||gap>=droop){
+        w.length=min(droop,w.length+dt*1.9)
+        w.shear.set(0,0,0)
+        if(alignment<.25)collide(mount.addScaledVector(up,-w.length),radius)
+        continue
+      }
+      w.length=clamp(gap,bump,droop)
+      const r=mount.addScaledVector(up,-w.length).addScaledVector(n,-radius)
+      const vel=velocity(r),vn=vel.dot(n)
+      // Progressive bump stop, separate compression and rebound damping.
+      w.load=clamp(spring*(droop-gap)+max(0,bump-gap)*210-vn*(vn<0?3.2:3.8),0,45)
+      if(!w.load){w.shear.set(0,0,0);continue}
+      forward.projectOnPlane(n).normalize()
+      const side=new V().crossVectors(forward,n)
+      const slip=vel.dot(forward)-this.drive,lateral=vel.dot(side)
+      // Elastic contact patch stores static friction even at zero velocity.
+      w.shear.projectOnPlane(n).addScaledVector(forward,slip*dt).addScaledVector(side,lateral*dt)
+      const limit=w.load*(1.32-.22*min(1,hypot(slip,lateral)))
+      const tire=w.shear.clone().multiplyScalar(-105).addScaledVector(forward,-4*slip).addScaledVector(side,-5*lateral)
+      if(tire.length()>limit){
+        tire.setLength(limit)
+        w.shear.copy(tire).multiplyScalar(-1/105)
+      }
+      reaction+=tire.dot(forward)
+      apply(r,tire.addScaledVector(n,w.load))
+    }
+    // Locked 4WD, reflected motor inertia, back EMF and ESC drag brake.
+    const target=this.throttle*(low?1.65:5.2)
+    const motor=clamp((target-this.drive)*(low?10:3),low?-15:-10,low?15:10)
+    this.drive+=dt*((gas&&!brake?motor:0)-reaction-.16*this.drive)/.19
+    if(!gas||brake){
+      const drag=(brake?24:10)*dt/.19
+      this.drive-=clamp(this.drive,-drag,drag)
+    }
+    this.spin=(this.spin-this.drive*dt/radius)%(2*Math.PI)
+    v.addScaledVector(force,dt)
+    p.addScaledVector(v,dt)
+    // Integrate angular momentum in the body frame.
+    const inv=q.clone().invert(),local=omega.clone().applyQuaternion(inv)
+    const inertia=new V(...this.model.inertia)
+    torque.applyQuaternion(inv).sub(local.clone().cross(local.clone().multiply(inertia)))
+    omega.addScaledVector(torque.divide(inertia).applyQuaternion(q),dt).multiplyScalar(1-.16*dt)
+    const rate=omega.length()
+    if(rate>1e-8)q.premultiply(new Q().setFromAxisAngle(omega.clone().normalize(),rate*dt)).normalize()
+  }
+}

@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Ridgeline RC • Red Rock Pass</title>
+<style>
+@font-face{font-family:B;src:url(/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-800-italic.woff2)}
+@font-face{font-family:A;src:url(/node_modules/@fontsource/barlow/files/barlow-latin-700-normal.woff2)}
+*{box-sizing:border-box}body{margin:0;background:#30221e;color:white;font:14px A;overflow:hidden;touch-action:none;user-select:none}
+body>canvas{position:absolute;inset:0;z-index:-2}body:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#0e192779,transparent 22%,transparent 73%,#130e0bab)}
+header,footer,section,nav{display:flex;align-items:center;gap:12px}header,footer{position:absolute;left:3%;right:3%;justify-content:space-between}header{top:4%}footer{bottom:5%;align-items:end}
+strong{font:34px B}em{color:#ff702b;font-style:normal}small{display:block;font:11px A;letter-spacing:2px}button{cursor:pointer;border:none;border-radius:9px;background:#15191edb;color:white;font:13px A;padding:13px 16px;touch-action:none}button:hover,button:active{background:#e95819}svg{vertical-align:middle}#dot{display:inline-block;width:8px;height:8px;background:#99f7ab;border-radius:50%;margin-right:7px}
+.center{position:absolute;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}#progress{display:flex;gap:4px;margin-top:6px}i{width:22px;height:6px;background:#fff6;transform:skew(-22deg)}
+kbd{font:12px A;border:1px solid #fffb;padding:4px 7px;border-radius:5px}nav{bottom:0;font-size:12px}#speed{font:76px/.9 B}#map{width:158px;border-radius:50%;border:2px solid #fff8;background:#17191bba}
+dialog{background:#16191cf5;color:white;border:1px solid #ffffff42;border-radius:15px;padding:30px;width:min(380px,95%);line-height:2}dialog::backdrop{background:#15121563}dialog button{background:#35383b;margin:4px}#close{float:right}#touch{display:none}
+@media(max-width:930px),(pointer:coarse){nav{display:none}#touch{display:flex;justify-content:space-between;position:absolute;bottom:10px;left:3%;right:3%}#touch button{font-size:21px;padding:16px 22px}footer{bottom:86px}#map{width:100px}#speed{font-size:44px}header{align-items:start}header .center{top:52px}strong{font-size:23px}small{font-size:9px}header section svg{display:none}header section{gap:4px}button{padding:10px}}
+.controller dialog button:focus{outline:3px solid #ff893e;outline-offset:2px}.controller #touch{display:none}.controller #menu:before{content:"🎮 ";font-size:15px}dialog{max-height:90dvh;overflow:auto}#actions{display:flex;flex-wrap:wrap}#vehicles{order:-1;width:100%;margin:10px 0 14px}#vehicles small{letter-spacing:1px;margin-bottom:7px}#vehicles button[aria-pressed=true]{background:#b93e0d}#vehicles button{padding:12px}dialog{line-height:1.5}#atlas{width:min(94vw,76dvh,768px);padding:18px}
+#fold{float:right}#relief{display:block;width:100%;border-radius:8px;margin:8px 0}
+#map{cursor:pointer}#region{font-size:26px;text-shadow:0 2px 6px #0009}
+@media(max-width:1050px){nav{gap:6px}}
+</style>
+<header><section><svg width="54" height="42" viewBox="0 0 54 42"><path fill="#ff702b" d="M0 37 24 2 34 17 39 10 54 37H43L38 25 29 37H18L28 24 24 17 11 37Z"/></svg><div><strong>RIDGELINE <em>RC</em></strong><small>RED ROCK PASS</small></div></section>
+<div class="center"><small>FREE ROAM</small><strong id="region">BASE CAMP</strong></div>
+<section><button id="online"><span id="dot"></span><span id="players">Connecting</span></button><button id="menu" aria-label="Game menu"><svg width="18" height="16"><path stroke="white" stroke-width="2" d="M0 2H18M0 8H18M0 14H18"/></svg></button></section></header>
+<footer><div><section><span id="speed">0.0</span><div><small>KM/H</small><strong style="font-size:21px;color:#ff893e;cursor:pointer" id="gear" title="Shift range (G)">4L</strong></div></section><section style="margin-top:14px"><small>BODY TILT</small><span id="tilt">0°</span></section></div>
+<nav class="center"><kbd>W A S D</kbd> Drive <kbd>Space</kbd> Brake <kbd>G</kbd> Shift <kbd>C</kbd> Camera <kbd>R</kbd> Recover <kbd>M</kbd> Map</nav><canvas width="320" height="320" id="map" title="World map (M)"></canvas></footer>
+<div id="touch"><section><button data-key="a">◀</button><button data-key="d">▶</button></section><section><button data-key="s">▼</button><button data-key="w">▲</button></section></div>
+<dialog id="atlas"><button id="fold" aria-label="Close map">✕</button><small>FREE ROAM · NORTH UP</small><strong>RED ROCK PASS</strong><canvas width="720" height="720" id="relief"></canvas><section>▲ You　 <span style="color:#52e2ff">● Other drivers</span></section></dialog>
+<dialog id="panel"><button id="close">✕</button><strong id="title"></strong><div id="info"></div><div id="actions"></div></dialog>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script><script type=module src="/game.js"></script>

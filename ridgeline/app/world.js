@@ -1,0 +1,112 @@
+import * as T from './node_modules/three/build/three.module.js'
+import {heightField} from './physics.js'
+const {sin,cos,abs,max,min,hypot}=Math
+const smooth=T.MathUtils.smoothstep
+export const extent=108, cells=720
+export const places=[
+ ['Base Camp',0,0,'Open sand'],
+ ['Staircase',-44,-50,'Stepped slabs'],
+ ['Razorback',49,-53,'Narrow ridge'],
+ ['Split Rock',-54,44,'Slot canyon'],
+ ['Devil’s Garden',54,49,'Boulder field'],
+ ['High Mesa',0,-81,'Summit climb'],
+ ['Dry Lake',0,76,'Salt flats']
+]
+export function region(x,z){
+ return places.reduce((p,q)=>hypot(x-p[1],z-p[2])<hypot(x-q[1],z-q[2])?p:q)
+}
+// The two washes cross at camp. They meander independently of the high lines.
+export function wash(x,z){
+ return min(abs(x-5*sin(z*.083)-3*sin(z*.18)),abs(z-6*sin(x*.094)+2*sin(x*.24)))
+}
+const plateau=(d,w)=>1-smooth(d,0,w)
+function relief(x,z){
+ const d=wash(x,z),r=hypot(x,z)
+ const roll=1.34*sin(x*.083)*cos(z*.074)+.71*sin(.19*x+.12*z)
+ let h=roll+.25*sin(z*.56+x*.22)+.13*cos(x*.92-z*.66)
+ // NW: successive sandstone benches, shallower along the west flank.
+ const north=-z+sin(.24*x)*1.6
+ const west=plateau(abs(x+46)-12,19)
+ for(let i=0;i<8;i++){
+  const start=17+6.6*i
+  h+=west*(.94*smooth(north,start,start+3.8)+.3*smooth(north,start+3.6,start+4.3))
+ }
+ // NE: a high spine with a winding, narrow crown and two saddles.
+ const lateral=abs(x-48-6*sin(z*.115))
+ h*=1-.7*plateau(lateral-2,5)*plateau(abs(z+52)-23,21)
+ h+=(8.6+1.23*cos(z*.19))*plateau(lateral-2.3-2*smooth(-z,48,66),13)*plateau(abs(z+52)-15,31)
+ // SW: twin fins leave a tight twisting slot with side exits.
+ const slot=x+52-4*sin(z*.18)
+ h+=9*plateau(abs(abs(slot)-10)-1.6,7.1)*plateau(abs(z-49)-17,15)*(.48+.52*smooth(abs(z-47),1,7))
+ // SE: alternating diagonal shelves load opposing wheels.
+ h+=plateau(hypot(x-54,z-49)-16,19)*(2.2+(.32+.26*smooth(abs(x-54),1,7))*sin(x*1.05+z*.42)*cos(z*.87)+.13*sin(z*2.31))
+ const basin=plateau(hypot(x*.75,z-76)-12,15)
+ h=h*(1-basin)-basin*1.9
+ const easy=smooth(d,2,13)
+ h=h*(.45+.55*easy)+easy*1.6
+ h+=16*plateau(hypot(x*.87,z+84)-9,36)
+ const rim=max(abs(x),abs(z))+2*sin(z*.25)+1.7*sin(x*.22)
+ h+=smooth(rim,89,104)*(12+2.2*sin(x*.3+z*.4))
+ h+=smooth(max(abs(x),abs(z)),99,106)*10
+ return smooth(r,2,11)*h+.038*sin(4*x+2*z)*cos(z*2.4)
+}
+
+export function buildWorld(){
+ const terrain=new T.PlaneGeometry(extent*2,extent*2,cells,cells).rotateX(-Math.PI/2)
+ const pos=terrain.attributes.position,stride=cells+1
+ const hills=new Float32Array(pos.count)
+ let seed=237
+ const rand=()=> (seed=seed*16807%2147483647)/2147483647
+ // Stamp rock outcrops into the mesh itself so a tire can climb each face.
+ for(let k=0;k<1450;k++){
+  const x=rand()*188-94,z=rand()*188-94,d=wash(x,z)
+  if(hypot(x,z)<8||d<3.8||hypot(x*.75,z-76)<15)continue
+  if((z>15&&abs(x+52-4*sin(z*.18))<8)||(z< -12&&abs(x-48-6*sin(z*.115))<7))continue
+  const garden=hypot(x-54,z-49)<30
+  const r=min(d-2,garden?1+rand()*1.9:1.1+rand()**3*6)
+  const h=r*(.25+rand()*(garden?.39:.94))
+  const u=(x+extent)/.3,v=(z+extent)/.3,w=r/.3
+  for(let j=Math.ceil(v-w);j<=v+w;j++)for(let i=Math.ceil(u-w);i<=u+w;i++){
+   const dx=(i-u)/w,dz=(j-v)/w
+   const q=(dx+dz*sin(k)*.56)**2+dz*dz*(1+.88*cos(k*.72)**2)+.07*sin(i*.4)*cos(j*.48)
+   if(q>1)continue
+   const idx=j*stride+i
+   hills[idx]=max(hills[idx],h*min(.85+dx*.13,(1-q)*1.12)*(.96+.04*sin(i*.94+j*.57)))
+  }
+ }
+ const colors=new Float32Array(pos.count*3)
+ const sand=new T.Color(0xe2a473),rock=new T.Color(0x994e39),c=new T.Color()
+ for(let i=0;i<pos.count;i++){
+  const x=pos.getX(i),z=pos.getZ(i)
+  // Keep alternate approaches open through the outcrops.
+  const spine=min(abs(x-48+6*sin(z*.115))+max(0,z-1),abs(x+52-4*sin(z*.18))+max(0,-z-1))
+  const flank=min(abs(x+46)+max(0,z-1),abs(x-54)+max(0,-z-1))
+  const corridor=min(spine-(x>0?2*smooth(-z,48,66):0),flank,wash(x,z))
+  hills[i]*=smooth(corridor,1.9,5.4)
+  const h=relief(x,z)+hills[i]
+  pos.setY(i,h)
+  c.copy(sand).lerp(rock,min(1,smooth(wash(x,z),1,10)*.69+hills[i]*.39))
+   .multiplyScalar(.84+.13*rand()+.065*sin(h*16)+.06*cos(.32*x+z)).toArray(colors,i*3)
+ }
+ terrain.setAttribute('color',new T.BufferAttribute(colors,3))
+ terrain.computeVertexNormals()
+ return {terrain,height:heightField(pos.array,cells,cells,-extent,-extent)}
+}
+
+// Shared vertex buffers, independent index ranges for frustum culling.
+export function tiles(terrain){
+ const pieces=[],indices=terrain.index.array
+ for(let row=0;row<cells;row+=60)for(let col=0;col<cells;col+=60){
+  const g=new T.BufferGeometry()
+  for(const [name,attr] of Object.entries(terrain.attributes))g.setAttribute(name,attr)
+  const part=new Uint32Array(60*60*6)
+  for(let i=0;i<60;i++){
+   const start=((row+i)*cells+col)*6
+   part.set(indices.subarray(start,start+360),i*360)
+  }
+  g.setIndex(new T.BufferAttribute(part,1))
+  g.boundingSphere=new T.Sphere(new T.Vector3(col*.3-99,13,row*.3-99),33)
+  pieces.push(g)
+ }
+ return pieces
+}
