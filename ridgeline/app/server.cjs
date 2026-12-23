@@ -1,9 +1,37 @@
 const fs=require('fs'), {WebSocketServer}=require('ws')
+const {createHash}=require('node:crypto')
+// Snapshot exactly the public files. One changed dependency rotates the
+// entire module graph, including the import map and font URLs.
+const files=[
+ 'game.js','garage.js','tuning.js','physics.js','vehicle.js','models.js','weather.js','world.js',
+ 'node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js',
+ 'node_modules/three/examples/jsm/utils/BufferGeometryUtils.js',
+ 'node_modules/three/build/three.module.js','node_modules/three/build/three.core.js',
+ 'node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-800-italic.woff2',
+ 'node_modules/@fontsource/barlow/files/barlow-latin-700-normal.woff2'
+]
+const template=fs.readFileSync(__dirname+'/index.html','utf8')
+const hash=createHash('sha256').update(template).update(fs.readFileSync(__filename))
+const assets=new Map()
+for(const file of files){
+ const data=fs.readFileSync(__dirname+'/'+file)
+ hash.update(file).update(data)
+ assets.set('/'+file,data)
+}
+const build=hash.digest('hex').slice(0,20)
+const prefix='/assets/'+build
+const html=template.replaceAll('/node_modules/',prefix+'/node_modules/')
+ .replace('src="/game.js"','src="'+prefix+'/game.js"').replace('__BUILD_ID__',build)
 const server=require('http').createServer((req,res)=>{
- let p=req.url.split('?')[0]
- if(p==='/')p='/index.html'
- if(!/^\/(index\.html|game\.js|garage\.js|tuning\.js|physics\.js|vehicle\.js|models\.js|weather\.js|world\.js|node_modules\/three\/examples\/jsm\/(geometries\/RoundedBoxGeometry|utils\/BufferGeometryUtils)\.js|node_modules\/(three\/build\/three\.(module|core).js|@fontsource\/barlow(-condensed)?\/files\/[\w-]+.woff2))$/.test(p))return res.writeHead(404).end()
- fs.readFile('.'+p,(err,data)=>res.writeHead(err?404:200,{'Content-Type':p.endsWith('js')?'text/javascript':p.endsWith('woff2')?'font/woff2':'text/html'}).end(data))
+ const path=req.url.split('?')[0]
+ res.setHeader('Cache-Control','no-store')
+ if(path==='/'||path==='/index.html')return res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(html)
+ if(path==='/build.json')return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({build}))
+ const versioned=path.startsWith(prefix+'/')
+ const data=assets.get(versioned?path.slice(prefix.length):path)
+ if(!data)return res.writeHead(404).end()
+ if(versioned)res.setHeader('Cache-Control','public, max-age=31536000, immutable')
+ res.writeHead(200,{'Content-Type':path.endsWith('.js')?'text/javascript':'font/woff2'}).end(data)
 })
 let id=0
 const hub=new WebSocketServer({server,maxPayload:512})

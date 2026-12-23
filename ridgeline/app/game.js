@@ -5,7 +5,7 @@ import {createWeather,mesaGeometry,sandstone,bladeGeometry,grassMaterial,saguaro
 import {buildVehicle,fitVehicle,pose,contactShadows} from './vehicle.js'
 import {fleet} from './models.js'
 import {Crawler,STEP,collideRigs} from './physics.js'
-import * as T from '/node_modules/three/build/three.module.js'
+import * as T from './node_modules/three/build/three.module.js'
 const $=id=>document.getElementById(id),scene=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.05,350),gl=new T.WebGLRenderer({antialias:true,alpha:true})
 document.body.append(gl.domElement)
 function resize(){gl.setPixelRatio(Math.min(devicePixelRatio,1.6));gl.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
@@ -192,6 +192,7 @@ function clearPeers(){
 }
 function connect(){
  socket=new WebSocket(location.origin.replace('http','ws')+'/play'+location.search)
+ socket.onopen=()=>window.checkBuild?.()
  socket.onmessage=e=>{
  let msg=JSON.parse(e.data)
  if(typeof msg==='number'){id=msg;return}

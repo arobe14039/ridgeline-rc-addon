@@ -1,8 +1,8 @@
 import {palette} from './tuning.js'
 import {summit,cj5} from './models.js'
 import * as T from 'three'
-import {RoundedBoxGeometry} from '/node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import {mergeGeometries} from '/node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
+import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {steerAngle} from './physics.js'
 const {PI,sin,cos}=Math, tau=2*PI,V=T.Vector3
 function texture(w,h,paint){

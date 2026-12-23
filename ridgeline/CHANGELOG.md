@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.2
+
+- Load game code, physics, Three.js and fonts from a single build-specific URL prefix.
+- Check for new builds on reconnect, tab return and every 30 seconds. Wait for the garage to close before refreshing.
+- Refresh tabs from older releases once to enable automatic updates.
+
 ## 1.1.1
 
 - Trucks in the same room can bump, push and deflect one another. Mass, inertia, tires and bumpers affect contact.

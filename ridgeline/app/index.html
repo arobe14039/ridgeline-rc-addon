@@ -86,4 +86,28 @@ body.editing>header,body.editing>footer,body.editing>#touch{display:none}
 <div id="gstats"><small>BUILD STATS</small><p>Simulated on level ground. Changes compare with your saved build.</p><button id="greset">Restore factory parts</button><div id="gvalues"></div></div>
 </div>
 
+<script>
+{
+ const build='__BUILD_ID__'
+ if(/^[a-f0-9]{20}$/.test(build)){
+  const garage=document.getElementById('garage')
+  let checking=false
+  window.checkBuild=async()=>{
+   if(checking||document.hidden||!garage.hidden)return
+   checking=true
+   try{
+    const response=await fetch('/build.json?t='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(8000)})
+    if(!response.ok)return
+    const next=(await response.json()).build
+    if(/^[a-f0-9]{20}$/.test(next)&&next!==build&&garage.hidden)location.reload()
+   }catch{} // The add-on may still be restarting.
+   finally{checking=false}
+  }
+  new MutationObserver(window.checkBuild).observe(garage,{attributes:true,attributeFilter:['hidden']})
+  document.addEventListener('visibilitychange',window.checkBuild)
+  window.addEventListener('pageshow',window.checkBuild)
+  setInterval(window.checkBuild,30000)
+ }
+}
+</script>
 <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script><script type=module src="/game.js"></script>
