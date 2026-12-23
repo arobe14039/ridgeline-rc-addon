@@ -15,7 +15,7 @@ hub.on('connection',(s,r)=>{
  s.on('message',data=>{
  try{
  let a=JSON.parse(data)
- if(Array.isArray(a)&&(a.length===17||(a.length===18||a.length===44)&&[0,1].includes(a[17]))&&a.every(n=>Number.isFinite(n)&&Math.abs(n)<10000))s.state=[s.id,...a]
+ if(Array.isArray(a)&&(a.length===17||(a.length===18||a.length===44||a.length===47)&&[0,1].includes(a[17]))&&a.every(n=>Number.isFinite(n)&&Math.abs(n)<10000))s.state=[s.id,...a]
  }catch{}
  })
 })
@@ -26,5 +26,5 @@ setInterval(()=>{
  rooms.get(s.room).push(s.state)
  }
  for(const s of hub.clients)if(!s.bufferedAmount)s.send(JSON.stringify(rooms.get(s.room)||[]))
-},66)
+},33)
 server.listen(3000,'0.0.0.0',()=>console.log('Ridgeline RC listening on port 3000'))

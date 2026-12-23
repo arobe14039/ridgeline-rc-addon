@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1
+
+- Trucks in the same room can bump, push and deflect one another. Mass, inertia, tires and bumpers affect contact.
+- Leave space for other drivers when joining or recovering. Trucks parked in the garage remain solid.
+- Refresh all game tabs after updating so everyone uses the new physics.
+
 ## 1.1.0
 
 - Open the 3D garage with Garage, E or Xbox RB. Preview changes before applying them.

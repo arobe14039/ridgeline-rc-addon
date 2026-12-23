@@ -140,3 +140,66 @@ export class Crawler {
     if(rate>1e-8)q.premultiply(new Q().setFromAxisAngle(omega.clone().normalize(),rate*dt)).normalize()
   }
 }
+
+// Horizontal chassis contact. Test both rigs' side and end planes, then
+// check vertical overlap at the contact patch so split-level trails work.
+function footprint(rig){
+ const {model:m,yaw}=rig
+ const right=new V(cos(yaw),0,-sin(yaw)),back=new V(sin(yaw),0,cos(yaw))
+ const front=m.pick.front?1.76:1.54,rear=m.pick.rear?1.76:1.57
+ const center=rig.p.clone().addScaledVector(back,(rear-front)/2)
+ const width=(max(m.track,m.rearTrack)+m.width)/2
+ const length=(rear+front)/2
+ const span=n=>abs(right.dot(n))*width+abs(back.dot(n))*length
+ const up=new V(0,1,0).applyQuaternion(rig.q)
+ function vertical(point){
+   const slope=((center.x-point.x)*up.x+(center.z-point.z)*up.z)/max(.55,abs(up.y))
+   const y=center.y+clamp(slope,-1,1)*Math.sign(up.y)
+   const bottom=m.radius+m.droop-.1,top=m.body==='jeep'?1:1.17
+   return up.y>=0?[y-bottom,y+top]:[y-top,y+bottom]
+ }
+ return {right,back,center,span,vertical}
+}
+
+export function collideRigs(a,b,tie=1){
+ if(a.p.distanceToSquared(b.p)>25)return false
+ const A=footprint(a),B=footprint(b),delta=B.center.clone().sub(A.center)
+ let depth=Infinity,n
+ for(const axis of [A.right,A.back,B.right,B.back]){
+   const d=delta.dot(axis),overlap=A.span(axis)+B.span(axis)-abs(d)
+   if(overlap<=0)return false
+   if(overlap<depth){
+     depth=overlap
+     n=axis.clone().multiplyScalar(Math.sign(d)||tie)
+   }
+ }
+ const tangent=new V(-n.z,0,n.x)
+ const offset=delta.dot(tangent),u=A.span(tangent),v=B.span(tangent)
+ const mid=(max(-u,offset-v)+min(u,offset+v))/2
+ const point=A.center.clone().addScaledVector(n,A.span(n)-depth/2).addScaledVector(tangent,mid)
+ const [lo,hi]=A.vertical(point),[low,high]=B.vertical(point)
+ if(hi<=low||high<=lo)return false
+
+ // Resolve equal and opposite impulses at the contact point. A remote
+ // vehicle is a short-lived prediction, replaced on its next snapshot.
+ function contact(rig){
+   const arm=point.clone().sub(rig.p).dot(tangent)
+   const mass=rig.parked?0:1/rig.model.mass
+   const inertia=mass/rig.model.inertia[1]
+   return {mass,normal:rig.v.dot(n)+arm*rig.omega.y,
+     effective:mass+arm*arm*inertia,
+     apply(j,shift){
+       rig.p.addScaledVector(n,shift*mass)
+       rig.v.addScaledVector(n,j*mass)
+       rig.omega.y+=arm*j*inertia
+     }}
+ }
+ const l=contact(a),r=contact(b)
+ if(!l.mass&&!r.mass)return false
+ const closing=max(0,l.normal-r.normal)
+ const impulse=closing*(closing>1?1.1:1)/(l.effective+r.effective)
+ const shift=depth/(l.mass+r.mass)
+ l.apply(-impulse,-shift)
+ r.apply(impulse,shift)
+ return true
+}

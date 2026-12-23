@@ -4,7 +4,7 @@ import {buildWorld,tiles,places,region,wash,extent,cells} from './world.js'
 import {createWeather,mesaGeometry,sandstone,bladeGeometry,grassMaterial,saguaro} from './weather.js'
 import {buildVehicle,fitVehicle,pose,contactShadows} from './vehicle.js'
 import {fleet} from './models.js'
-import {Crawler,STEP} from './physics.js'
+import {Crawler,STEP,collideRigs} from './physics.js'
 import * as T from '/node_modules/three/build/three.module.js'
 const $=id=>document.getElementById(id),scene=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.05,350),gl=new T.WebGLRenderer({antialias:true,alpha:true})
 document.body.append(gl.domElement)
@@ -129,7 +129,7 @@ function teleport(point){
 function recover(reset=false){
  if(reset)safe=[camp]
  else if(safe.length>1&&hypot(x-safe.at(-1).x,z-safe.at(-1).z)<1.5)safe.pop()
- teleport(safe.at(-1))
+ teleport(freeSpot(safe.at(-1)))
 }
 function remember(){
  if(stable()&&hypot(x-safe.at(-1).x,z-safe.at(-1).z)>3){
@@ -176,7 +176,20 @@ for(let b of document.querySelectorAll('[data-key]')){
 gl.domElement.onpointerdown=e=>drag=e.clientX
 onpointermove=e=>{if(drag!==null){orbit-=(e.clientX-drag)*.008;drag=e.clientX}}
 onpointerup=()=>drag=null
-let socket,id,others=new Map(),states=[]
+let socket,id,others=new Map(),states=[],sequence=0,joining=true
+function freeSpot(point){
+ for(let row=0;row<8;row++)for(const column of [0,1,-1,2,-2,3,-3]){
+   const X=point.x+column*2.65,Z=point.z+row*4
+   if(max(abs(X),abs(Z))>extent-4)continue
+   if(![...others.values()].some(o=>abs(o.X-X)<2.6&&abs(o.Z-Z)<3.9))return {...point,x:X,z:Z}
+ }
+ return point
+}
+function clearPeers(){
+ for(const o of others.values())scene.remove(o.p)
+ others.clear()
+ states=[]
+}
 function connect(){
  socket=new WebSocket(location.origin.replace('http','ws')+'/play'+location.search)
  socket.onmessage=e=>{
@@ -195,14 +208,26 @@ function connect(){
  }else if(settings.some((n,i)=>n!==other.model.settings[i])){
    fitVehicle(other,tune(base,settings))
  }
- Object.assign(others.get(uid),{X,Z,A,S,N,F,body})
+ const rig=others.get(uid)
+ const [height,qx,qy,qz,qw]=body
+ const [turn=0,parked=0,seq]=body.slice(38)
+ if(seq===undefined||rig.seq!==seq){
+   const proxy={model:rig.model,p:new V(X,height,Z),q:new T.Quaternion(qx,qy,qz,qw).normalize(),
+     yaw:A,v:new V(N,0,F).clampLength(0,18),omega:new V(0,T.MathUtils.clamp(turn,-8,8),0),parked:!!parked,age:0}
+   Object.assign(rig,{X,Z,body,proxy,seq})
+ }
  }
  for(let [k,o] of others)if(!msg.some(v=>v[0]===k)){scene.remove(o.p);others.delete(k)}
+ if(joining){
+   joining=false
+   const spot=freeSpot({x,z,a})
+   if(spot.x!==x||spot.z!==z)teleport(spot)
  }
- socket.onclose=()=>{$('players').textContent='OFFLINE';$('dot').style.background='orange';setTimeout(connect,2000)}
+ }
+ socket.onclose=()=>{clearPeers();$('players').textContent='OFFLINE';$('dot').style.background='orange';setTimeout(connect,2000)}
 }
 connect()
-setInterval(()=>{if(socket.readyState===1)socket.send(JSON.stringify([x,z,a,speed,0,0,sim.p.y,...sim.q.toArray(),sim.steer,sim.spin,...sim.wheels.map(w=>w.length),selection,...sim.model.settings].map(v=>+v.toFixed(5))))},66)
+setInterval(()=>{if(!joining&&socket.readyState===1)socket.send(JSON.stringify([x,z,a,speed,garage.openNow?0:sim.v.x,garage.openNow?0:sim.v.z,sim.p.y,...sim.q.toArray(),sim.steer,sim.spin,...sim.wheels.map(w=>w.length),selection,...sim.model.settings,garage.openNow?0:sim.omega.y,+garage.openNow,sequence=(sequence+1)%10000].map(v=>+v.toFixed(5))))},33)
 const panel=$('panel')
 $('close').onclick=()=>panel.close()
 function show(title){
@@ -425,6 +450,13 @@ function frame(now){
    accumulator-=STEP
 
    sim.step(gas,steering,brake||panel.open||atlas.open,low)
+   for(const [uid,o] of others){
+     const b=o.proxy
+     b.age+=STEP
+     if(b.age<.12&&!b.parked)b.p.addScaledVector(b.v,STEP)
+     else {b.parked=true;b.v.setScalar(0);b.omega.y=0}
+     if(!joining)collideRigs(sim,b,id<uid?1:-1)
+   }
    x=sim.p.x;z=sim.p.z;a=sim.yaw;speed=sim.v.length()
    if(max(abs(x),abs(z))>extent-3){recover();break}
  }
@@ -433,11 +465,10 @@ function frame(now){
  pose(car,sim.p,sim.q,sim.steer,sim.spin,sim.wheels.map(w=>w.length))
  rigs.get(selection).shade()
  for(let o of others.values()){
- o.u=(o.u??o.X)+ (o.X-(o.u??o.X))*min(1,dt*12);o.v=(o.v??o.Z)+(o.Z-(o.v??o.Z))*min(1,dt*12)
- o.p.visible=hypot(o.u-x,o.v-z)>.9
- const [height,qx,qy,qz,qw,steer,spin,...lengths]=o.body
- const rot=new T.Quaternion(qx,qy,qz,qw).normalize()
- pose(o,new V(o.X,height,o.Z),rot,steer,spin,lengths,o.ready?min(1,dt*14):1)
+ const [,,,,,steer,spin,...lengths]=o.body
+ const b=o.proxy
+ const near=b.p.distanceToSquared(sim.p)<25
+ pose(o,b.p,b.q,steer,spin,lengths,o.ready&&!near?min(1,dt*14):1)
  o.ready=true
  }
  if(!input.look&&drag===null&&abs(speed)>.1)orbit*=Math.exp(-dt*3)
