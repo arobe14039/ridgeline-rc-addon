@@ -1,12 +1,21 @@
+import {buildKitchen} from './kitchen.js'
+import {tablePlaces,offTable,bumpProps} from './tabletop.js'
 import {createGarage} from './garage.js'
 import {tune,clean} from './tuning.js'
-import {buildWorld,tiles,places,region,wash,extent,cells} from './world.js'
+import {buildWorld,tiles,places as rockPlaces,region as rockRegion,wash,extent as rockExtent,cells} from './world.js'
 import {createWeather,mesaGeometry,sandstone,bladeGeometry,grassMaterial,saguaro} from './weather.js'
 import {buildVehicle,fitVehicle,pose,contactShadows} from './vehicle.js'
 import {fleet} from './models.js'
 import {Crawler,STEP,collideRigs} from './physics.js'
 import * as T from './node_modules/three/build/three.module.js'
-const $=id=>document.getElementById(id),scene=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.05,350),gl=new T.WebGLRenderer({antialias:true,alpha:true})
+const $=id=>document.getElementById(id),desert=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.05,350),gl=new T.WebGLRenderer({antialias:true,alpha:true})
+let scene=desert,kitchen,course=0,revision=-1,host=null,places=rockPlaces,extent=rockExtent,unit=.3
+const courses=['Red Rock Pass','Kitchen Workshop']
+function region(x,z){
+ if(!course)return rockRegion(x,z)
+ const dist=p=>Math.hypot(p[1]-x,p[2]-z)
+ return places.reduce((a,b)=>dist(a)<dist(b)?a:b)
+}
 document.body.append(gl.domElement)
 function resize(){gl.setPixelRatio(Math.min(devicePixelRatio,1.6));gl.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 onresize=resize;resize()
@@ -29,7 +38,8 @@ sun.shadow.normalBias=.007
 const ambient=new T.HemisphereLight(0xfff3ef,0xbf948b,1.65)
 scene.add(sun,sun.target,ambient)
 const weather=createWeather(scene,sun,ambient)
-const {terrain,height:terrainHeight}=buildWorld()
+const {terrain,height:rockHeight}=buildWorld()
+const terrainHeight=(x,z)=>course?kitchen.height(x,z):rockHeight(x,z)
 const data=document.createElement('canvas');data.width=data.height=1024
 let ctx=data.getContext('2d')
 ctx.fillStyle='#eee';ctx.fillRect(0,0,1024,1024)
@@ -180,7 +190,7 @@ let socket,id,others=new Map(),states=[],sequence=0,joining=true
 function freeSpot(point){
  for(let row=0;row<8;row++)for(const column of [0,1,-1,2,-2,3,-3]){
    const X=point.x+column*2.65,Z=point.z+row*4
-   if(max(abs(X),abs(Z))>extent-4)continue
+   if(course?offTable(X,Z,2):max(abs(X),abs(Z))>extent-4)continue
    if(![...others.values()].some(o=>abs(o.X-X)<2.6&&abs(o.Z-Z)<3.9))return {...point,x:X,z:Z}
  }
  return point
@@ -190,12 +200,39 @@ function clearPeers(){
  others.clear()
  states=[]
 }
+function roomUpdate(msg){
+ host=msg.host
+ const changed=course!==msg.course
+ revision=msg.revision
+ if(changed){
+   clearPeers()
+   course=msg.course
+   if(course)kitchen??=buildKitchen()
+   scene=course?kitchen.scene:desert
+   for(const {rig,root} of rigs.values())scene.add(rig.p,root)
+   places=course?tablePlaces:rockPlaces
+   extent=course?23:rockExtent
+   unit=extent/360
+   document.title='Ridgeline RC • '+courses[course]
+   for(const el of document.querySelectorAll('header section:first-child small,#atlas strong'))el.textContent=courses[course].toUpperCase()
+   chartTerrain()
+   safe=[camp]
+   joining=true
+   const lane=[0,1,-1,2,-2,3,-3][msg.slot%7]
+   teleport({x:lane*2.65,z:Math.floor(msg.slot/7)%3*3.9,a:0})
+   if(course)orbit=.32
+   keys={}
+   panel.close()
+ }
+ if(panel.open)courseMenu()
+}
 function connect(){
  socket=new WebSocket(location.origin.replace('http','ws')+'/play'+location.search)
  socket.onopen=()=>window.checkBuild?.()
  socket.onmessage=e=>{
  let msg=JSON.parse(e.data)
  if(typeof msg==='number'){id=msg;return}
+ if(!Array.isArray(msg)){roomUpdate(msg);return}
  states=msg
  $('players').textContent=max(1,msg.length)+' ONLINE';$('dot').style.background='#99f7ab'
  for(let [uid,X,Z,A,S,N,F,...body] of msg){
@@ -225,15 +262,30 @@ function connect(){
    if(spot.x!==x||spot.z!==z)teleport(spot)
  }
  }
- socket.onclose=()=>{clearPeers();$('players').textContent='OFFLINE';$('dot').style.background='orange';setTimeout(connect,2000)}
+ socket.onclose=()=>{clearPeers();host=null;if(panel.open)courseMenu();$('players').textContent='OFFLINE';$('dot').style.background='orange';setTimeout(connect,2000)}
 }
 connect()
-setInterval(()=>{if(!joining&&socket.readyState===1)socket.send(JSON.stringify([x,z,a,speed,garage.openNow?0:sim.v.x,garage.openNow?0:sim.v.z,sim.p.y,...sim.q.toArray(),sim.steer,sim.spin,...sim.wheels.map(w=>w.length),selection,...sim.model.settings,garage.openNow?0:sim.omega.y,+garage.openNow,sequence=(sequence+1)%10000].map(v=>+v.toFixed(5))))},33)
+setInterval(()=>{if(!joining&&socket.readyState===1)socket.send(JSON.stringify({revision,state:[x,z,a,speed,garage.openNow?0:sim.v.x,garage.openNow?0:sim.v.z,sim.p.y,...sim.q.toArray(),sim.steer,sim.spin,...sim.wheels.map(w=>w.length),selection,...sim.model.settings,garage.openNow?0:sim.omega.y,+garage.openNow,sequence=(sequence+1)%10000].map(v=>+v.toFixed(5))}))},33)
 const panel=$('panel')
 $('close').onclick=()=>panel.close()
+function courseMenu(){
+ const picker=$('courses')
+ const canChoose=host!=null&&host===id
+ picker.querySelector('small').textContent='COURSE · '+(canChoose?'YOU HOST':host==null?'CONNECTING':'DRIVER '+host+' HOSTS')
+ courses.forEach((name,i)=>{
+   const b=picker.querySelectorAll('button')[i]
+   b.disabled=!canChoose
+   b.setAttribute('aria-pressed',i===course)
+   b.onclick=()=>{
+     if(canChoose&&socket.readyState===1)socket.send(JSON.stringify({revision,course:i}))
+     panel.close()
+   }
+ })
+}
 function show(title){
+ courseMenu()
  $('title').textContent=title
- $('info').innerHTML='Explore in any direction. Use 4L for rock climbs and 4H for open ground. Recover returns you to stable terrain.<hr>'+states.map(([uid,X,Z])=>(uid===id?'You':'Driver '+uid)+' · '+region(X,Z)[0]).join('<br>')
+ $('info').innerHTML=(course?'Crawl over paper peaks, climb the books or cross the craft-stick bridge. Recover if you slip off.':'Explore in any direction. Use 4L for rock climbs and 4H for open ground. Recover returns you to stable terrain.')+'<hr>'+states.map(([uid,X,Z])=>(uid===id?'You':'Driver '+uid)+' · '+region(X,Z)[0]).join('<br>')
  const help=document.createElement('p')
  help.textContent=activePad===null?'M opens the map · R recovers · G shifts range · C changes view.':'Xbox · LS steer · RT drive · LT reverse · A brake · LB precision · X shift · B recover · Y camera · RB garage · RS orbit · View opens map. D-pad to navigate, A to select, B to close.'
  $('info').prepend(help)
@@ -252,7 +304,7 @@ function show(title){
    chooser.append(button)
  })
  $('actions').prepend(chooser)
- weather.menu($('actions'))
+ if(!course)weather.menu($('actions'))
  panel.showModal()
 }
 $('menu').onclick=()=>show('TRAIL MENU');$('online').onclick=()=>show('MULTIPLAYER')
@@ -260,20 +312,23 @@ const m=$('map').getContext('2d'),atlas=$('atlas'),large=$('relief').getContext(
 const chart=document.createElement('canvas')
 chart.width=chart.height=cells
 const paper=chart.getContext('2d'),image=paper.createImageData(cells,cells)
+chartTerrain()
+function chartTerrain(){
 for(let j=0;j<cells;j++)for(let i=0;i<cells;i++){
- const u=i*.3-extent,v=j*.3-extent,h=terrainHeight(u,v)
- const east=terrainHeight(u+.3,v),north=terrainHeight(u,v-.3)
+ const u=i*unit-extent,v=j*unit-extent,h=terrainHeight(u,v)
+ const east=terrainHeight(u+unit,v),north=terrainHeight(u,v-unit)
  const light=max(.34,min(1.35,.84+1.1*(east-north)))
  const contour=floor(h/2)!==floor(east/2)||floor(h/2)!==floor(north/2)
  const shade=(contour?.71:1)*light
- const value=min(1,max(0,(h+2)/19))
+ const value=min(1,max(0,course?h/4:(h+2)/19))
  const ink=(i+j*cells)*4
  image.data[ink]=(112+130*value)*shade
  image.data[ink+1]=(72+120*value)*shade
  image.data[ink+2]=(52+98*value)*shade
- image.data[ink+3]=255
+ image.data[ink+3]=course&&offTable(u,v,0)?0:255
 }
 paper.putImageData(image,0,0)
+}
 function marker(ctx,u,v,color,size){
  ctx.beginPath();ctx.arc(u,v,size,0,7);ctx.fillStyle=color;ctx.fill()
  ctx.lineWidth=size*.25;ctx.strokeStyle='#151210';ctx.stroke()
@@ -285,10 +340,10 @@ function vehicleArrow(ctx,u,v,angle){
  ctx.fillStyle='#fff';ctx.fill(arrow);ctx.restore()
 }
 function drawMap(){
- large.drawImage(chart,0,0)
+ large.clearRect(0,0,720,720);large.drawImage(chart,0,0)
  large.textAlign='center';large.lineJoin='round';large.strokeStyle='#1b1512';large.lineWidth=5
  for(const [name,u,v,feature] of places){
-  const px=360+u/.3,py=360+v/.3
+  const px=360+u/unit,py=360+v/unit
   for(const [line,label] of [name,feature].entries()){
    large.font=line?'17px A':'27px B'
    large.fillStyle=line?'#ffce92':'white'
@@ -296,8 +351,8 @@ function drawMap(){
    large.fillText(label,px,py-32+line*21)
   }
  }
- for(const o of others.values())marker(large,360+o.X/.3,360+o.Z/.3,'#52e2ff',7)
- vehicleArrow(large,360+x/.3,360+z/.3,-a)
+ for(const o of others.values())marker(large,360+o.X/unit,360+o.Z/unit,'#52e2ff',7)
+ vehicleArrow(large,360+x/unit,360+z/unit,-a)
 }
 function toggleMap(){
  if(atlas.open){atlas.close();return}
@@ -310,9 +365,9 @@ function hud(){
  $('region').textContent=region(x,z)[0].toUpperCase()
  const up=new V(0,1,0).applyQuaternion(sim.q)
  $('tilt').textContent=Math.round(Math.acos(max(-1,min(1,up.y)))*180/PI)+'°'
- m.clearRect(0,0,320,320);m.save();m.translate(160,160);m.rotate(a);m.scale(5,5);m.translate(-x,-z)
+ m.clearRect(0,0,320,320);m.save();m.translate(160,160);m.rotate(a);m.scale(course?9:5,course?9:5);m.translate(-x,-z)
  m.drawImage(chart,-extent,-extent,extent*2,extent*2)
- marker(m,0,0,'#ff9a36',1.32)
+ marker(m,0,0,'#ff9a36',course?.68:1.32)
  for(const o of others.values())marker(m,o.X,o.Z,'#52e2ff',1.12)
  m.restore();vehicleArrow(m,160,160,0)
  m.font='bold 21px sans-serif';m.fillText('N',152+sin(a)*130,167-cos(a)*130)
@@ -347,7 +402,7 @@ function controller(dt){
    if(hit(1)||hit(8)||hit(9)||hit(0))atlas.close()
  }else if(hit(8))toggleMap()
  else if(panel.open){
-   const choices=Array.from(panel.querySelectorAll('button'))
+   const choices=Array.from(panel.querySelectorAll('button:enabled'))
    if(hit(1)||hit(9))panel.close()
    else if(move){
      const index=choices.indexOf(document.activeElement)
@@ -427,7 +482,7 @@ const trailCamera=(()=>{
   gl.getDrawingBufferSize(size)
   target.setSize(size.x,size.y)
   uniforms.focus.value=distance
-  uniforms.aperture.value=(close?6.5:.8)*size.y/800
+  uniforms.aperture.value=(close?6.5:course?1.7:.8)*size.y/800
   gl.setRenderTarget(target)
   gl.render(scene,cam)
   gl.setRenderTarget(null)
@@ -451,6 +506,7 @@ function frame(now){
    accumulator-=STEP
 
    sim.step(gas,steering,brake||panel.open||atlas.open,low)
+   if(course)bumpProps(sim)
    for(const [uid,o] of others){
      const b=o.proxy
      b.age+=STEP
@@ -459,7 +515,7 @@ function frame(now){
      if(!joining)collideRigs(sim,b,id<uid?1:-1)
    }
    x=sim.p.x;z=sim.p.z;a=sim.yaw;speed=sim.v.length()
-   if(max(abs(x),abs(z))>extent-3){recover();break}
+   if(course?offTable(x,z,.55):max(abs(x),abs(z))>extent-3){recover();break}
  }
  remember()
  car.lamp.color.set(brake?0xff8062:0xff240d)
@@ -479,6 +535,7 @@ function frame(now){
  const fov=close?39:55
  if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
  if(close)dist*=1.32
+ if(course)dist*=1.13
  cam.position.set(x+dist*sin(t),y+(close?1.49:[1.9,5,1.18][view]),z+dist*cos(t))
  cam.position.y=max(cam.position.y,terrainHeight(cam.position.x,cam.position.z)+.55)
  // Lift the chase camera over ridgelines between the lens and truck.
@@ -486,12 +543,14 @@ function frame(now){
   const obstruction=terrainHeight(x+dist*sin(t)*f,z+dist*cos(t)*f)
   cam.position.y=max(cam.position.y,y+.25+(obstruction-y+.12)/f)
  }
- cam.lookAt(x-(close?0:2)*sin(t),y+(close?.26:view===2?.16:.48),z-(close?0:2)*cos(t))
- sun.target.position.set(x,y,z);weather.update(dt,cam,car,sim,gl.domElement.height)
+ cam.lookAt(x-(close?0:2)*sin(t),y+(close?.26:view===2?.16:course?.83:.48),z-(close?0:2)*cos(t))
+ if(course)kitchen.update(dt)
+ else {sun.target.position.set(x,y,z);weather.update(dt,cam,car,sim,gl.domElement.height)
  for(const batch of details){
   const {center,radius}=batch.boundingSphere
   batch.visible=center.distanceToSquared(sim.p)<(radius+52)**2
  }
- hud();if(selection)trailCamera(cam.position.distanceTo(sim.p),view===2);else gl.render(scene,cam);requestAnimationFrame(frame)
+ }
+ hud();if(selection||course)trailCamera(cam.position.distanceTo(sim.p),view===2);else gl.render(scene,cam);requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)

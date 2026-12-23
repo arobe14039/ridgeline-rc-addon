@@ -31,3 +31,11 @@ The local app store requires Supervisor. For an ordinary Docker host, from the e
 The game has no authentication or Home Assistant integration. Anyone who can reach its port can play. Room URLs separate groups without verifying identity. Keep this port on a trusted network. For remote friends, use a VPN with access limited to this service, or a dedicated HTTPS reverse proxy with access controls. Route the entire hostname to the game, including WebSocket upgrades at /play. Do not expose the Home Assistant dashboard or forward router ports for this game.
 
 The game renders on each player's device. Use a WebGL2 browser. Browser gamepad support may require trusted HTTPS. A reverse proxy with a trusted certificate can provide it. Over plain LAN HTTP, keyboard and touch work. The app stores no accounts or world state. Browser preferences are saved per origin.
+
+## Courses and hosting
+
+The first connected driver in each room hosts it. Open the game menu (Xbox Menu) and pick **Kitchen Workshop** or **Red Rock Pass**. Everyone in the room moves to the new course. Use the D-pad and A on a controller. Drivers joining later load the current course. If the host leaves, the longest-connected remaining driver takes over. Empty rooms and server restarts reset the course to Red Rock Pass.
+
+Kitchen Workshop has a smaller map and indoor lighting. Use 4L on the ramps and book steps. The edge of the table triggers recovery. Use R or Xbox B to recover manually.
+
+The kitchen panorama and oak texture are adapted from [Brown Photostudio 02](https://polyhaven.com/a/brown_photostudio_02) and [Oak Veneer 01](https://polyhaven.com/a/oak_veneer_01) from Poly Haven, licensed under [CC0](https://polyhaven.com/license).

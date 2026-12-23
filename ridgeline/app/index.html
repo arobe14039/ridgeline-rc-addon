@@ -11,6 +11,16 @@ kbd{font:12px A;border:1px solid #fffb;padding:4px 7px;border-radius:5px}nav{bot
 dialog{background:#16191cf5;color:white;border:1px solid #ffffff42;border-radius:15px;padding:30px;width:min(380px,95%);line-height:2}dialog::backdrop{background:#15121563}dialog button{background:#35383b;margin:4px}#close{float:right}#touch{display:none}
 @media(max-width:930px),(pointer:coarse){nav{display:none}#touch{display:flex;justify-content:space-between;position:absolute;bottom:10px;left:3%;right:3%}#touch button{font-size:21px;padding:16px 22px}footer{bottom:86px}#map{width:100px}#speed{font-size:44px}header{align-items:start}header .center{top:52px}strong{font-size:23px}small{font-size:9px}header section svg{display:none}header section{gap:4px}button{padding:10px}}
 .controller dialog button:focus{outline:3px solid #ff893e;outline-offset:2px}.controller #touch{display:none}.controller #menu:before{content:"🎮 ";font-size:15px}dialog{max-height:90dvh;overflow:auto}#actions{display:flex;flex-wrap:wrap}#vehicles{order:-1;width:100%;margin:10px 0 14px}#vehicles small{letter-spacing:1px;margin-bottom:7px}#vehicles button[aria-pressed=true]{background:#b93e0d}#vehicles button{padding:12px}dialog{line-height:1.5}#atlas{width:min(94vw,76dvh,768px);padding:18px}
+#panel{width:min(475px,95%);padding:22px}
+#courses{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:15px 0}
+#courses small{grid-column:span 2;color:#ffb47b}
+#courses button{border:2px solid #ffffff24;margin:0;text-align:left;padding:54px 10px 10px;font:clamp(17px,4vw,23px) B;background:linear-gradient(0deg,#0b1017f7 0%,#151b2233 80%),var(--thumbnail) center/cover;--thumbnail:url('__ASSET_ROOT__/red-rock.jpg');text-shadow:0 1px 4px black}
+#courses button+button{--thumbnail:url('__ASSET_ROOT__/workshop.jpg')}
+#courses button[aria-pressed=true]{border-color:#ff812e}
+#courses button:hover:enabled{border-color:white}
+#courses button:disabled{cursor:default;color:#eee}
+#courses span{display:block;font:12px A;letter-spacing:1px;color:#ffce95}
+#info p{margin:6px 0}
 #fold{float:right}#relief{display:block;width:100%;border-radius:8px;margin:8px 0}
 #map{cursor:pointer}#region{font-size:26px;text-shadow:0 2px 6px #0009}
 @media(max-width:1050px){nav{gap:6px}}
@@ -22,7 +32,7 @@ dialog{background:#16191cf5;color:white;border:1px solid #ffffff42;border-radius
 <nav class="center"><kbd>W A S D</kbd> Drive <kbd>Space</kbd> Brake <kbd>G</kbd> Shift <kbd>C</kbd> Camera <kbd>R</kbd> Recover <kbd>M</kbd> Map</nav><canvas width="320" height="320" id="map" title="World map (M)"></canvas></footer>
 <div id="touch"><section><button data-key="a">◀</button><button data-key="d">▶</button></section><section><button data-key="s">▼</button><button data-key="w">▲</button></section></div>
 <dialog id="atlas"><button id="fold" aria-label="Close map">✕</button><small>FREE ROAM · NORTH UP</small><strong>RED ROCK PASS</strong><canvas width="720" height="720" id="relief"></canvas><section>▲ You　 <span style="color:#52e2ff">● Other drivers</span></section></dialog>
-<dialog id="panel"><button id="close">✕</button><strong id="title"></strong><div id="info"></div><div id="actions"></div></dialog>
+<dialog id="panel"><button id="close">✕</button><strong id="title"></strong><div id="courses"><small>COURSE</small><button>Red Rock Pass<span>Desert trails</span></button><button>Kitchen Workshop<span>Tabletop RC</span></button></div><div id="info"></div><div id="actions"></div></dialog>
 <style>
 #garage{position:fixed;inset:0;z-index:5;display:grid;grid-template-columns:clamp(208px,20vw,300px) 1fr clamp(245px,22vw,320px);grid-template-rows:auto 1fr auto;gap:18px;padding:3vh 2.6vw;color:#eef1f3;background:linear-gradient(180deg,#090e15 0%,#121922 52%,#090d13 100%)}
 #garage[hidden]{display:none}

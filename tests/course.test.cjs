@@ -1,0 +1,41 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+;(async()=>{
+ const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']})
+ try{
+ const url=(process.env.GAME_URL||'http://localhost:3000')+'/?room=course-'+Date.now()
+ const errors=[]
+ async function join(){
+   const p=await b.newPage()
+   p.on('pageerror',e=>errors.push(e.message))
+   p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+   await p.route('**/game.js',async r=>{
+     const response=await r.fetch()
+     const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','')+
+       '\nwindow.current=()=>[course,id,host,revision,others.size];window.requestCourse=course=>socket.send(JSON.stringify({revision,course}))'
+     await r.fulfill({response,body})
+   })
+   await p.goto(url)
+   await p.waitForFunction(()=>window.current?.()[2])
+   return p
+ }
+ const host=await join(),guest=await join()
+ await guest.click('#menu')
+ assert.ok(await guest.isDisabled('#courses button:last-child'))
+ await guest.evaluate(()=>requestCourse(1))
+ await host.click('#menu')
+ await host.waitForTimeout(100)
+ assert.equal(await host.evaluate(()=>current()[0]),0)
+ await host.click('#courses button:last-child')
+ await guest.waitForFunction(()=>current()[0]===1&&current()[4]===1)
+ const late=await join()
+ await late.waitForFunction(()=>current()[0]===1&&current()[4]===2)
+ await host.close()
+ await guest.waitForFunction(()=>current()[1]===current()[2])
+ await guest.click('#menu')
+ await guest.click('#courses button:first-of-type')
+ await late.waitForFunction(()=>current()[0]===0&&current()[4]===1)
+ assert.deepEqual(errors,[])
+ console.log('Host permissions, synchronized course, late join, handoff and return passed')
+ }finally{await b.close()}
+})()

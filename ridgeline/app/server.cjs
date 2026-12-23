@@ -3,7 +3,7 @@ const {createHash}=require('node:crypto')
 // Snapshot exactly the public files. One changed dependency rotates the
 // entire module graph, including the import map and font URLs.
 const files=[
- 'game.js','garage.js','tuning.js','physics.js','vehicle.js','models.js','weather.js','world.js',
+ 'kitchen.js','tabletop.js','kitchen.jpg','oak.jpg','red-rock.jpg','workshop.jpg','game.js','garage.js','tuning.js','physics.js','vehicle.js','models.js','weather.js','world.js',
  'node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js',
  'node_modules/three/examples/jsm/utils/BufferGeometryUtils.js',
  'node_modules/three/build/three.module.js','node_modules/three/build/three.core.js',
@@ -20,7 +20,7 @@ for(const file of files){
 }
 const build=hash.digest('hex').slice(0,20)
 const prefix='/assets/'+build
-const html=template.replaceAll('/node_modules/',prefix+'/node_modules/')
+const html=template.replaceAll('__ASSET_ROOT__',prefix).replaceAll('/node_modules/',prefix+'/node_modules/')
  .replace('src="/game.js"','src="'+prefix+'/game.js"').replace('__BUILD_ID__',build)
 const server=require('http').createServer((req,res)=>{
  const path=req.url.split('?')[0]
@@ -31,28 +31,53 @@ const server=require('http').createServer((req,res)=>{
  const data=assets.get(versioned?path.slice(prefix.length):path)
  if(!data)return res.writeHead(404).end()
  if(versioned)res.setHeader('Cache-Control','public, max-age=31536000, immutable')
- res.writeHead(200,{'Content-Type':path.endsWith('.js')?'text/javascript':'font/woff2'}).end(data)
+ res.writeHead(200,{'Content-Type':path.endsWith('.js')?'text/javascript':path.endsWith('.jpg')?'image/jpeg':'font/woff2'}).end(data)
 })
 let id=0
-const hub=new WebSocketServer({server,maxPayload:512})
+const rooms=new Map()
+const hub=new WebSocketServer({server,maxPayload:1024})
+function announce(room){
+ const host=room.drivers.values().next().value.id
+ let slot=0
+ for(const driver of room.drivers){
+   if(driver.readyState===1)driver.send(JSON.stringify({host,course:room.course,revision:room.revision,slot}))
+   slot++
+ }
+}
 hub.on('connection',(s,r)=>{
- s.room=new URL(r.url,'http://local').searchParams.get('room')||'public'
+ const key=new URL(r.url,'http://local').searchParams.get('room')||'public'
+ if(!rooms.has(key))rooms.set(key,{drivers:new Set(),course:0,revision:0})
+ const room=rooms.get(key)
  s.id=++id
+ room.drivers.add(s)
  s.send(JSON.stringify(s.id))
+ announce(room)
+ s.on('close',()=>{
+   room.drivers.delete(s)
+   if(room.drivers.size)announce(room)
+   else rooms.delete(key)
+ })
  s.on('error',()=>s.terminate())
  s.on('message',data=>{
- try{
- let a=JSON.parse(data)
- if(Array.isArray(a)&&(a.length===17||(a.length===18||a.length===44||a.length===47)&&[0,1].includes(a[17]))&&a.every(n=>Number.isFinite(n)&&Math.abs(n)<10000))s.state=[s.id,...a]
- }catch{}
+   try{
+     const packet=JSON.parse(data)
+     if(packet?.revision!==room.revision)return
+     if([0,1].includes(packet.course)&&packet.course!==room.course&&room.drivers.values().next().value===s){
+       room.course=packet.course
+       room.revision++
+       for(const driver of room.drivers)driver.state=null
+       announce(room)
+       return
+     }
+     const a=packet.state
+     if(Array.isArray(a)&&a.length===47&&[0,1].includes(a[17])&&a.every(n=>Number.isFinite(n)&&Math.abs(n)<10000))s.state=[s.id,...a]
+   }catch{}
  })
 })
 setInterval(()=>{
- const rooms=new Map()
- for(const s of hub.clients)if(s.state){
- if(!rooms.has(s.room))rooms.set(s.room,[])
- rooms.get(s.room).push(s.state)
+ for(const {drivers} of rooms.values()){
+   const states=JSON.stringify([...drivers].map(s=>s.state).filter(Boolean))
+   for(const s of drivers)if(s.readyState===1&&!s.bufferedAmount)s.send(states)
  }
- for(const s of hub.clients)if(!s.bufferedAmount)s.send(JSON.stringify(rooms.get(s.room)||[]))
 },33)
 server.listen(3000,'0.0.0.0',()=>console.log('Ridgeline RC listening on port 3000'))

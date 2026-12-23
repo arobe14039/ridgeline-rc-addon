@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+- Choose Red Rock Pass or Kitchen Workshop in the game menu. Changing courses moves everyone in the room to the start.
+- The first driver hosts the room. The next driver takes over when the host disconnects. Empty rooms reset to Red Rock Pass.
+- Explore newspaper hills, a craft-stick bridge, stacked books, pencils and cans. Both vehicles and their garage settings work on either course.
+
 ## 1.1.2
 
 - Load game code, physics, Three.js and fonts from a single build-specific URL prefix.
