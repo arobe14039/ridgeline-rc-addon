@@ -2,7 +2,7 @@ const fs=require('fs'), {WebSocketServer}=require('ws')
 const server=require('http').createServer((req,res)=>{
  let p=req.url.split('?')[0]
  if(p==='/')p='/index.html'
- if(!/^\/(index\.html|game\.js|physics\.js|vehicle\.js|models\.js|weather\.js|world\.js|node_modules\/three\/examples\/jsm\/(geometries\/RoundedBoxGeometry|utils\/BufferGeometryUtils)\.js|node_modules\/(three\/build\/three\.(module|core).js|@fontsource\/barlow(-condensed)?\/files\/[\w-]+.woff2))$/.test(p))return res.writeHead(404).end()
+ if(!/^\/(index\.html|game\.js|garage\.js|tuning\.js|physics\.js|vehicle\.js|models\.js|weather\.js|world\.js|node_modules\/three\/examples\/jsm\/(geometries\/RoundedBoxGeometry|utils\/BufferGeometryUtils)\.js|node_modules\/(three\/build\/three\.(module|core).js|@fontsource\/barlow(-condensed)?\/files\/[\w-]+.woff2))$/.test(p))return res.writeHead(404).end()
  fs.readFile('.'+p,(err,data)=>res.writeHead(err?404:200,{'Content-Type':p.endsWith('js')?'text/javascript':p.endsWith('woff2')?'font/woff2':'text/html'}).end(data))
 })
 let id=0
@@ -15,7 +15,7 @@ hub.on('connection',(s,r)=>{
  s.on('message',data=>{
  try{
  let a=JSON.parse(data)
- if(Array.isArray(a)&&(a.length===17||a.length===18&&[0,1].includes(a[17]))&&a.every(n=>Number.isFinite(n)&&Math.abs(n)<10000))s.state=[s.id,...a]
+ if(Array.isArray(a)&&(a.length===17||(a.length===18||a.length===44)&&[0,1].includes(a[17]))&&a.every(n=>Number.isFinite(n)&&Math.abs(n)<10000))s.state=[s.id,...a]
  }catch{}
  })
 })

@@ -1,0 +1,184 @@
+import * as T from 'three'
+import {buildVehicle,fitVehicle,pose} from './vehicle.js'
+import {clean,tune,slots,options,stats,palette} from './tuning.js'
+
+const $=id=>document.getElementById(id)
+export function createGarage(gl,resize,apply){
+ const root=$('garage'),stage=$('gstage')
+ const scene=new T.Scene(),cam=new T.PerspectiveCamera(33,1,.1,60)
+ const floor=new T.Mesh(new T.CylinderGeometry(2.62,2.64,.14,96),new T.MeshStandardMaterial({color:0x252f3a,roughness:.54}))
+ floor.position.y=-.071;floor.receiveShadow=true;scene.add(floor)
+ for(const [radius,color] of [[2.48,0xff7028],[2.35,0x4e5865],[2,0x444f58]]){
+   const ring=new T.Mesh(new T.RingGeometry(radius-.012,radius,128),new T.MeshBasicMaterial({color,side:T.DoubleSide}))
+   ring.rotation.x=-Math.PI/2;ring.position.y=.002;scene.add(ring)
+ }
+ scene.add(new T.HemisphereLight(0xf7fbff,0x9baabd,1.48))
+ for(const [x,y,z,c,i] of [[4,6,-4,0xfff2d8,2.55],[-4,2,3,0x85bfff,3.1],[1,2,4,0xffac6b,1.28]]){
+   const light=new T.DirectionalLight(c,i)
+   light.position.set(x,y,z);scene.add(light)
+   if(y===6){
+     light.castShadow=true;light.shadow.mapSize.set(1024,1024)
+     Object.assign(light.shadow.camera,{left:-3,right:3,bottom:-3,top:3,far:17})
+     light.shadow.normalBias=.008
+   }
+ }
+ // Soft studio contact shadows under the chassis and individual tires.
+ const shadeCanvas=document.createElement('canvas')
+ shadeCanvas.width=shadeCanvas.height=128
+ const ctx=shadeCanvas.getContext('2d'),falloff=ctx.createRadialGradient(64,64,0,64,64,64)
+ falloff.addColorStop(0,'#000e');falloff.addColorStop(.42,'#0009');falloff.addColorStop(1,'#0000')
+ ctx.fillStyle=falloff;ctx.fillRect(0,0,128,128)
+ const shade=new T.MeshBasicMaterial({map:new T.CanvasTexture(shadeCanvas),transparent:true,depthWrite:false})
+ const shadows=Array.from({length:5},(_,i)=>{
+   const o=new T.Mesh(new T.PlaneGeometry(i?.91:2.65,i?.96:4.72),shade)
+   o.rotation.x=-Math.PI/2;o.position.y=.005;scene.add(o);return o
+ })
+ const rigs=new Map()
+ let base,draft,saved,active=0,rig,angle=2.28,pitch=.29,zoom=1,drag=null,dirty=false
+ const buttons=[]
+ let group=''
+ slots.forEach(([key,name,category],i)=>{
+   if(group!==category){
+     group=category
+     const label=document.createElement('small')
+     label.textContent=group.toUpperCase()
+     $('glist').append(label)
+   }
+   const b=document.createElement('button')
+   b.innerHTML=name+'<span></span>'
+   b.onclick=()=>select(i)
+   buttons.push(b);$('glist').append(b)
+ })
+ function select(i){
+   if(i!==active){
+    if([17,22].includes(i))angle=.64
+    if([16,19].includes(i))angle=2.65
+    if([3,4,5,6,18,24].includes(i))angle=1.97
+   }
+   active=i
+   buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+   buttons[i].scrollIntoView({block:'nearest'})
+   $('gpart').textContent=slots[i][1].toUpperCase()
+   $('gdesc').textContent=slots[i][4]
+   $('gchoices').replaceChildren()
+   options[i].forEach((name,k)=>{
+     const b=document.createElement('button')
+     if(i===0)b.innerHTML='<b style="background:#'+(palette[k]??base.color).toString(16).padStart(6,'0')+'"></b>'
+     b.append(name)
+     b.onclick=()=>{draft[active]=k;update()}
+     $('gchoices').append(b)
+   })
+   $('goptions').scrollTop=0
+   update()
+ }
+ function update(){
+   const model=tune(base,draft)
+   buttons.forEach((b,i)=>b.firstElementChild.textContent=options[i][draft[i]])
+   Array.from($('gchoices').children).forEach((b,i)=>b.setAttribute('aria-pressed',draft[active]===i))
+   const initial=stats(saved),values=stats(model)
+   const preferred=['','','','Traction','Clearance','Wheel inertia','Track width','Top speed · 4H','Top speed · 4L','Top speed · 4H','Throttle ramp','Drag brake','Steering lock','Clearance','Spring rate','Damping','Weight','Weight','Weight','Lamp power','','','Weight','Clearance','Roll inertia','Insert stiffness'][active]
+   if(preferred)Array.from($('gchoices').children).forEach((button,k)=>{
+     const variant=draft.slice();variant[active]=k
+     const result=stats(tune(base,variant))
+     const changes=[]
+     for(const label of Object.keys(result)){
+       const [v,unit,places]=result[label]
+       const delta=+(v-values[label][0]).toFixed(places)
+       if(delta)changes.push(label+' '+(delta>0?'+':'')+delta+' '+unit)
+     }
+     button.title=changes.join(' · ')||'Currently fitted'
+     const tag=button.querySelector('span')||document.createElement('span')
+     const [v,unit,places]=result[preferred]
+     tag.textContent=preferred+'  '+v.toFixed(places)+' '+unit
+     button.append(tag)
+   })
+   model.corners.forEach(([x,z],i)=>shadows[i+1].position.set(x,.006,z))
+   const priority=k=>k===preferred?3:k.startsWith('Top speed')?2:Number(initial[k][0]!==values[k][0])
+   const order=Object.keys(values).sort((a,b)=>priority(b)-priority(a))
+   $('gvalues').innerHTML=order.map(label=>{
+     const [v,unit,places,cap,direction=1]=values[label]
+     const delta=+(v-initial[label][0]).toFixed(places)
+     const badge=delta?'<span style="color:'+(delta*direction>0?'#74e9b2':'#ff9878')+'">'+(delta>0?'+':'')+delta+'</span>':''
+     return '<div class="gstat"><div>'+label+'<b>'+v.toFixed(places)+' '+unit+' '+badge+'</b></div><i style="--v:'+Math.min(100,v/cap*100)+'%"></i></div>'
+   }).join('')
+   $('gstats').scrollTop=0
+   const count=draft.filter((v,i)=>v!==saved.settings[i]).length
+   $('gstatus').textContent=count?count+' UNSAVED '+(count===1?'CHANGE':'CHANGES'):'SAVED BUILD'
+   fitVehicle(rig,model)
+   const ride=model.droop-9.81/(model.spring*4)
+   pose(rig,new T.Vector3(0,ride+model.radius,0),new T.Quaternion(),0,0,Array(4).fill(ride))
+   dirty=true
+ }
+ function open(model){
+   if(!root.hidden)return
+   base=model.base;saved=model;draft=model.settings.slice()
+   if(rig)rig.p.visible=false
+   if(!rigs.has(base.id))rigs.set(base.id,buildVehicle(scene,model))
+   rig=rigs.get(base.id);rig.p.visible=true
+   $('gname').textContent=base.body==='jeep'?'1976 JEEP CJ-5':'SUMMIT 01'
+   document.body.classList.add('editing');root.hidden=false
+   stage.append(gl.domElement)
+   zoom=1;pitch=.29;angle=2.28
+   select(0)
+ }
+ function close(save){
+   if(root.hidden)return
+   drag=null;root.hidden=true
+   document.body.classList.remove('editing')
+   document.body.append(gl.domElement)
+   gl.setClearColor(0,1);resize()
+   if(save)apply(draft)
+ }
+ $('greset').onclick=()=>{draft=clean([]);select(active)}
+ $('gcancel').onclick=()=>close(false)
+ $('gsave').onclick=()=>close(true)
+ function orbit(x,y){
+   angle+=x;pitch=T.MathUtils.clamp(pitch+y,.045,1.22);dirty=true
+ }
+ stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]}
+ stage.onpointermove=e=>{
+  if(!drag)return
+  orbit((drag[0]-e.clientX)*.009,(e.clientY-drag[1])*.007)
+  drag=[e.clientX,e.clientY]
+ }
+ stage.onlostpointercapture=()=>drag=null
+ stage.onwheel=e=>{e.preventDefault();zoom=T.MathUtils.clamp(zoom+e.deltaY*.001,.62,1.32);dirty=true}
+ new ResizeObserver(()=>dirty=true).observe(stage)
+ function render(){
+  if(!dirty)return
+  dirty=false
+  const w=stage.clientWidth,h=stage.clientHeight
+  if(!w||!h)return
+  gl.setSize(w,h,false);gl.setClearColor(0,0)
+  cam.aspect=w/h;cam.updateProjectionMatrix()
+  const d=Math.max(5.32,7.3/cam.aspect)*zoom
+  cam.position.set(d*Math.sin(angle)*Math.cos(pitch),.87+d*Math.sin(pitch),d*Math.cos(angle)*Math.cos(pitch))
+  cam.lookAt(0,.87,0)
+  gl.render(scene,cam)
+ }
+ function navigate(row,choice){
+   if(row)select((active+row+slots.length)%slots.length)
+   if(choice){
+    const n=options[active].length
+    draft[active]=(draft[active]+choice+n)%n
+    update()
+    $('gchoices').children[draft[active]].scrollIntoView({block:'nearest'})
+   }
+ }
+ function pad(hit,axes,dt){
+   $('ghelp').textContent='D-PAD PARTS · LS STATS · RS ORBIT · A APPLY · B CANCEL · Y RESET'
+   if(hit(1)||hit(9))return close(false)
+   if(hit(0))return close(true)
+   if(hit(3))$('greset').click()
+   if(Math.abs(axes[1])>.2)$('gstats').scrollTop+=axes[1]*dt*550
+   navigate(+hit(13)-hit(12),+hit(15)-hit(14))
+   const x=axes[2]||0,y=axes[3]||0
+   if(Math.abs(x)+Math.abs(y)>.16)orbit(x*dt*2,y*dt)
+ }
+ function key(k){
+   if(k==='escape')close(false)
+   if(k==='enter')close(true)
+   navigate(+(k==='arrowdown')-(k==='arrowup'),+(k==='arrowright')-(k==='arrowleft'))
+ }
+ return {get openNow(){return !root.hidden},open,render,key,pad}
+}

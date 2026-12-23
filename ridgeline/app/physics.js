@@ -1,3 +1,4 @@
+import {stockDrive} from './tuning.js'
 import {summit} from './models.js'
 import {Vector3 as V,Quaternion as Q} from './node_modules/three/build/three.module.js'
 
@@ -56,12 +57,13 @@ export class Crawler {
   }
   step(gas,steering,brake=false,low=false){
     const {shell,radius,bump,droop,spring}=this.model
+    const d=this.model.drive??stockDrive
     const dt=STEP,h=this.height,{q,p,v,omega}=this
     const up=new V(0,1,0).applyQuaternion(q)
     const nose=new V(0,0,-1).applyQuaternion(q)
     if(hypot(nose.x,nose.z)>.2)this.yaw=Math.atan2(-nose.x,-nose.z)
-    this.steer+=clamp(steering*.62-this.steer,-3.7*dt,3.7*dt)
-    this.throttle+=clamp(gas-this.throttle,-4*dt,4*dt)
+    this.steer+=clamp(steering*d.lock-this.steer,-d.rate*dt,d.rate*dt)
+    this.throttle+=clamp(gas-this.throttle,-d.ramp*dt,d.ramp*dt)
     if(brake||!gas)this.throttle=0
     // Forces normalized by sprung mass. Inertia is in squared world units.
     const force=new V(0,-9.81,0),torque=new V()
@@ -101,28 +103,29 @@ export class Crawler {
       const r=mount.addScaledVector(up,-w.length).addScaledVector(n,-radius)
       const vel=velocity(r),vn=vel.dot(n)
       // Progressive bump stop, separate compression and rebound damping.
-      w.load=clamp(spring*(droop-gap)+max(0,bump-gap)*210-vn*(vn<0?3.2:3.8),0,45)
+      w.load=clamp(spring*(droop-gap)+max(0,bump-gap)*210-vn*d.damping*(vn<0?3.2:3.8),0,45)
       if(!w.load){w.shear.set(0,0,0);continue}
       forward.projectOnPlane(n).normalize()
       const side=new V().crossVectors(forward,n)
       const slip=vel.dot(forward)-this.drive,lateral=vel.dot(side)
       // Elastic contact patch stores static friction even at zero velocity.
       w.shear.projectOnPlane(n).addScaledVector(forward,slip*dt).addScaledVector(side,lateral*dt)
-      const limit=w.load*(1.32-.22*min(1,hypot(slip,lateral)))
-      const tire=w.shear.clone().multiplyScalar(-105).addScaledVector(forward,-4*slip).addScaledVector(side,-5*lateral)
+      const limit=w.load*(d.grip-.22*min(1,hypot(slip,lateral)))
+      const stiffness=d.stiffness??105
+      const tire=w.shear.clone().multiplyScalar(-stiffness).addScaledVector(forward,-4*slip).addScaledVector(side,-5*lateral)
       if(tire.length()>limit){
         tire.setLength(limit)
-        w.shear.copy(tire).multiplyScalar(-1/105)
+        w.shear.copy(tire).multiplyScalar(-1/stiffness)
       }
       reaction+=tire.dot(forward)
       apply(r,tire.addScaledVector(n,w.load))
     }
     // Locked 4WD, reflected motor inertia, back EMF and ESC drag brake.
-    const target=this.throttle*(low?1.65:5.2)
-    const motor=clamp((target-this.drive)*(low?10:3),low?-15:-10,low?15:10)
-    this.drive+=dt*((gas&&!brake?motor:0)-reaction-.16*this.drive)/.19
+    const target=this.throttle*(low?d.low:d.high)
+    const motor=d.thrust*clamp((target-this.drive)*(low?10:3),low?-15:-10,low?15:10)
+    this.drive+=dt*((gas&&!brake?motor:0)-reaction-d.loss*this.drive)/d.spinMass
     if(!gas||brake){
-      const drag=(brake?24:10)*dt/.19
+      const drag=(brake?24:d.drag)*dt/d.spinMass
       this.drive-=clamp(this.drive,-drag,drag)
     }
     this.spin=(this.spin-this.drive*dt/radius)%(2*Math.PI)

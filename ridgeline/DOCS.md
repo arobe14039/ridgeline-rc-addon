@@ -1,5 +1,17 @@
 # Ridgeline RC
 
+## Garage
+
+Select a vehicle in the trail menu, then open **Garage** with the toolbar, E or Xbox RB. Drag to rotate and scroll to zoom. Use the D-pad to move between parts and options, the right stick to orbit, and the left stick to scroll stats. Press A to apply, B to cancel or Y to preview factory settings. Apply the reset to keep it.
+
+Option cards show a key resulting statistic. Hover over a card for changes from the current preview. The full stats panel compares your preview with the saved build. Each vehicle saves separately on the current browser and site. Applying parts settles the rig on nearby stable ground.
+
+Stats use the game's simulated units. Speed is a level-ground estimate at full throttle. Tires, gearing, mass, throttle response, suspension and collision geometry affect driving. Paint, wheel color, upholstery or trim and glass tint are cosmetic. The winch and hitch are visual bumper equipment with mass and contact geometry. They do not tow.
+
+## Repository updates
+
+If you installed through the Ridgeline RC GitHub repository, check for updates in the Home Assistant app store and update the existing app. Refresh each game tab when the server restarts. Local ZIP installations require a manual update.
+
 ## Home Assistant OS
 
 1. Extract the ZIP on your computer. Copy the entire ridgeline folder into the addons share using the Samba share app or another file transfer method. Verify that /addons/ridgeline/config.yaml exists alongside Dockerfile and the app directory. Do not put it in /config or /config/custom_components.

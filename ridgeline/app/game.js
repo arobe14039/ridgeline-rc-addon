@@ -1,10 +1,12 @@
+import {createGarage} from './garage.js'
+import {tune,clean} from './tuning.js'
 import {buildWorld,tiles,places,region,wash,extent,cells} from './world.js'
 import {createWeather,mesaGeometry,sandstone,bladeGeometry,grassMaterial,saguaro} from './weather.js'
-import {buildVehicle,pose,contactShadows} from './vehicle.js'
+import {buildVehicle,fitVehicle,pose,contactShadows} from './vehicle.js'
 import {fleet} from './models.js'
 import {Crawler,STEP} from './physics.js'
 import * as T from '/node_modules/three/build/three.module.js'
-const $=id=>document.getElementById(id),scene=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.05,350),gl=new T.WebGLRenderer({antialias:true})
+const $=id=>document.getElementById(id),scene=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.05,350),gl=new T.WebGLRenderer({antialias:true,alpha:true})
 document.body.append(gl.domElement)
 function resize(){gl.setPixelRatio(Math.min(devicePixelRatio,1.6));gl.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 onresize=resize;resize()
@@ -81,7 +83,12 @@ for(let [geo,groups] of batches){
 let selection=0
 try{if(localStorage.getItem('rig')===fleet[1].id)selection=1}catch{}
 
-let sim=new Crawler(terrainHeight,fleet[selection])
+const builds=fleet.map(model=>{
+ let saved
+ try{saved=JSON.parse(localStorage.getItem('build:'+model.id))}catch{}
+ return tune(model,saved)
+})
+let sim=new Crawler(terrainHeight,builds[selection])
 let low=true,accumulator=0
 function shift(){
  low=!low
@@ -101,7 +108,7 @@ function choose(index){
  const slot=stable()?{x,z,a}:safe.at(-1)
  car.p.visible=rigs.get(selection).root.visible=false
  selection=index
- sim=new Crawler(terrainHeight,fleet[index])
+ sim=new Crawler(terrainHeight,builds[index])
  if(!rigs.has(index))rigs.set(index,shadows(buildVehicle(scene,sim.model)))
  car=rigs.get(index).rig
  car.p.visible=rigs.get(index).root.visible=true
@@ -130,9 +137,29 @@ function remember(){
   if(safe.length>64)safe.shift()
  }
 }
+const garage=createGarage(gl,resize,settings=>{
+ const slot=stable()?{x,z,a}:safe.at(-1)
+ const model=tune(fleet[selection],settings)
+ builds[selection]=model
+ try{localStorage.setItem('build:'+model.id,JSON.stringify(model.settings))}catch{}
+ sim=new Crawler(terrainHeight,model)
+ fitVehicle(car,model)
+ teleport(slot)
+})
+function openGarage(){
+ keys={};drag=null
+ panel.close();atlas.close()
+ garage.open(sim.model)
+}
+$('garageBtn').onclick=openGarage
 function key(e){
  let k=e.key.toLowerCase()
+ if(garage.openNow){
+   if(e.type==='keydown'){if(k.startsWith('arrow')||k==='enter')e.preventDefault();garage.key(k)}
+   return
+ }
  if(e.type==='keydown'&&!e.repeat){
+ if(k==='e')return openGarage()
  if(k==='m')toggleMap()
  if(atlas.open||panel.open)return
  if(k==='g')shift()
@@ -159,10 +186,14 @@ function connect(){
  $('players').textContent=max(1,msg.length)+' ONLINE';$('dot').style.background='#99f7ab'
  for(let [uid,X,Z,A,S,N,F,...body] of msg){
  if(uid===id)continue
- const model=fleet[body[11]]||fleet[0]
- if(others.get(uid)?.model!==model){
-   if(others.has(uid))scene.remove(others.get(uid).p)
-   others.set(uid,buildVehicle(scene,model,model===fleet[0]?[0x48a7ff,0xf74a36,0x73d490][uid%3]:model.color))
+ const base=fleet[body[11]]||fleet[0]
+ const settings=clean(body.slice(12))
+ const other=others.get(uid)
+ if(other?.model.base!==base){
+   if(other)scene.remove(other.p)
+   others.set(uid,buildVehicle(scene,tune(base,settings)))
+ }else if(settings.some((n,i)=>n!==other.model.settings[i])){
+   fitVehicle(other,tune(base,settings))
  }
  Object.assign(others.get(uid),{X,Z,A,S,N,F,body})
  }
@@ -171,17 +202,17 @@ function connect(){
  socket.onclose=()=>{$('players').textContent='OFFLINE';$('dot').style.background='orange';setTimeout(connect,2000)}
 }
 connect()
-setInterval(()=>{if(socket.readyState===1)socket.send(JSON.stringify([x,z,a,speed,0,0,sim.p.y,...sim.q.toArray(),sim.steer,sim.spin,...sim.wheels.map(w=>w.length),selection].map(v=>+v.toFixed(5))))},66)
+setInterval(()=>{if(socket.readyState===1)socket.send(JSON.stringify([x,z,a,speed,0,0,sim.p.y,...sim.q.toArray(),sim.steer,sim.spin,...sim.wheels.map(w=>w.length),selection,...sim.model.settings].map(v=>+v.toFixed(5))))},66)
 const panel=$('panel')
 $('close').onclick=()=>panel.close()
 function show(title){
  $('title').textContent=title
  $('info').innerHTML='Explore in any direction. Use 4L for rock climbs and 4H for open ground. Recover returns you to stable terrain.<hr>'+states.map(([uid,X,Z])=>(uid===id?'You':'Driver '+uid)+' · '+region(X,Z)[0]).join('<br>')
  const help=document.createElement('p')
- help.textContent=activePad===null?'M opens the map · R recovers · G shifts range · C changes view.':'Xbox · LS steer · RT drive · LT reverse · A brake · LB precision · X shift · B recover · Y camera · RS orbit · View opens map. D-pad to navigate, A to select, B to close.'
+ help.textContent=activePad===null?'M opens the map · R recovers · G shifts range · C changes view.':'Xbox · LS steer · RT drive · LT reverse · A brake · LB precision · X shift · B recover · Y camera · RB garage · RS orbit · View opens map. D-pad to navigate, A to select, B to close.'
  $('info').prepend(help)
  $('actions').replaceChildren()
- for(let [label,fn] of Object.entries({'Return to camp':()=>recover(true),'World map':toggleMap,Recover:()=>recover(),Camera:()=>view=(view+1)%3,'New private room':()=>location.search='?room='+Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''),'Copy room link':async()=>{try{await navigator.clipboard.writeText(location.href)}catch{prompt('Room URL',location.href)}}})){
+ for(let [label,fn] of Object.entries({'Return to camp':()=>recover(true),Garage:openGarage,'World map':toggleMap,Recover:()=>recover(),Camera:()=>view=(view+1)%3,'New private room':()=>location.search='?room='+Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''),'Copy room link':async()=>{try{await navigator.clipboard.writeText(location.href)}catch{prompt('Room URL',location.href)}}})){
  let b=document.createElement('button');b.textContent=label;b.onclick=()=>{fn();panel.close()};$('actions').append(b)
  }
  const chooser=document.createElement('div')
@@ -285,7 +316,8 @@ function controller(dt){
  const move=hit(13)||hit(15)?1:hit(12)||hit(14)?-1:stick!==menuStick?stick:0
  menuStick=stick
  let result={}
- if(atlas.open){
+ if(garage.openNow)garage.pad(hit,pad.axes,dt)
+ else if(atlas.open){
    if(hit(1)||hit(8)||hit(9)||hit(0))atlas.close()
  }else if(hit(8))toggleMap()
  else if(panel.open){
@@ -296,6 +328,7 @@ function controller(dt){
      choices[(index+move+choices.length)%choices.length].focus()
    }else if(hit(0)&&choices.includes(document.activeElement))document.activeElement.click()
  }else if(hit(9))show('TRAIL MENU')
+ else if(hit(5))openGarage()
  else{
    if(hit(2))shift()
    if(hit(3))view=(view+1)%3
@@ -380,6 +413,7 @@ function frame(now){
  let gas=+(keys.w||keys.arrowup||false)-(keys.s||keys.arrowdown||false)
  let steering=+(keys.a||keys.arrowleft||false)-(keys.d||keys.arrowright||false)
  const input=controller(dt)
+ if(garage.openNow){garage.render();return}
  if(keys.shift)gas*=.35
  gas=gas||input.gas||0
  steering=steering||input.steering||0

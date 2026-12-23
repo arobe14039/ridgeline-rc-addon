@@ -328,7 +328,7 @@ export function createWeather(scene,sun,ambient){
   forward.set(0,0,-1).applyQuaternion(sim.q);up.set(0,1,0).applyQuaternion(sim.q)
   fill.position.copy(sim.p).addScaledVector(forward,1.57).addScaledVector(up,.27)
   fill.target.position.copy(fill.position).addScaledVector(forward,6).addScaledVector(up,-1.23)
-  fill.intensity=amount*16
+  fill.intensity=amount*16+[0,24,42][sim.model.pick?.lights??0]
   rain(time,sim.p);dust(dt,car,sim,height)
   tracks(dt,car,sim);air(time,sim)
  }

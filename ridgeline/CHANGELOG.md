@@ -1,0 +1,14 @@
+# Changelog
+
+## 1.1.0
+
+- Open the 3D garage with Garage, E or Xbox RB. Preview changes before applying them.
+- Customize 26 settings on the Summit 01 and 1976 CJ-5. Each truck keeps its own build in this browser.
+- Compare speed, weight, grip, steering, wheel force, suspension and other simulated stats against the saved build.
+- See other players' customizations in shared rooms.
+- Increase stock top speeds on level ground from 5.85 to 8.68 km/h in 4L and from 17.77 to 26.32 km/h in 4H. Allow more room for braking at higher speeds.
+- Refresh all players' game tabs after updating to load the new client.
+
+## 1.0.0
+
+- Initial multiplayer free-roam release.

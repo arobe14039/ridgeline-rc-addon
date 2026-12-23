@@ -17,10 +17,73 @@ dialog{background:#16191cf5;color:white;border:1px solid #ffffff42;border-radius
 </style>
 <header><section><svg width="54" height="42" viewBox="0 0 54 42"><path fill="#ff702b" d="M0 37 24 2 34 17 39 10 54 37H43L38 25 29 37H18L28 24 24 17 11 37Z"/></svg><div><strong>RIDGELINE <em>RC</em></strong><small>RED ROCK PASS</small></div></section>
 <div class="center"><small>FREE ROAM</small><strong id="region">BASE CAMP</strong></div>
-<section><button id="online"><span id="dot"></span><span id="players">Connecting</span></button><button id="menu" aria-label="Game menu"><svg width="18" height="16"><path stroke="white" stroke-width="2" d="M0 2H18M0 8H18M0 14H18"/></svg></button></section></header>
+<section><button id="garageBtn">Garage</button><button id="online"><span id="dot"></span><span id="players">Connecting</span></button><button id="menu" aria-label="Game menu"><svg width="18" height="16"><path stroke="white" stroke-width="2" d="M0 2H18M0 8H18M0 14H18"/></svg></button></section></header>
 <footer><div><section><span id="speed">0.0</span><div><small>KM/H</small><strong style="font-size:21px;color:#ff893e;cursor:pointer" id="gear" title="Shift range (G)">4L</strong></div></section><section style="margin-top:14px"><small>BODY TILT</small><span id="tilt">0°</span></section></div>
 <nav class="center"><kbd>W A S D</kbd> Drive <kbd>Space</kbd> Brake <kbd>G</kbd> Shift <kbd>C</kbd> Camera <kbd>R</kbd> Recover <kbd>M</kbd> Map</nav><canvas width="320" height="320" id="map" title="World map (M)"></canvas></footer>
 <div id="touch"><section><button data-key="a">◀</button><button data-key="d">▶</button></section><section><button data-key="s">▼</button><button data-key="w">▲</button></section></div>
 <dialog id="atlas"><button id="fold" aria-label="Close map">✕</button><small>FREE ROAM · NORTH UP</small><strong>RED ROCK PASS</strong><canvas width="720" height="720" id="relief"></canvas><section>▲ You　 <span style="color:#52e2ff">● Other drivers</span></section></dialog>
 <dialog id="panel"><button id="close">✕</button><strong id="title"></strong><div id="info"></div><div id="actions"></div></dialog>
+<style>
+#garage{position:fixed;inset:0;z-index:5;display:grid;grid-template-columns:clamp(208px,20vw,300px) 1fr clamp(245px,22vw,320px);grid-template-rows:auto 1fr auto;gap:18px;padding:3vh 2.6vw;color:#eef1f3;background:linear-gradient(180deg,#090e15 0%,#121922 52%,#090d13 100%)}
+#garage[hidden]{display:none}
+#garage>*{min-width:0;min-height:0}
+#garage .gbar{grid-column:1/-1;display:flex;gap:18px;align-items:center;border-bottom:1px solid #ffffff25;padding-bottom:14px}
+#garage strong{font:italic 36px B;letter-spacing:.5px}
+.gbar small{border-left:1px solid #ffffff40;padding-left:18px;color:#b1bfce}
+#garage button{border:1px solid #ffffff1f;background:#202832;border-radius:7px;color:#f7f8fa;padding:11px 14px;transition:background .14s}
+#garage button:hover,#garage button:focus-visible{background:#364454;outline:1px solid #ff9853}
+#garage button[aria-pressed=true]{background:#ff74271a;border-color:#ff792c;color:#ff9853}
+#gcancel{margin-left:auto}
+#garage #gsave,#garageBtn{background:#f36c25;color:white}
+#garage #gsave:hover{background:#ff873a}
+#glist,#gstats,#goptions{overflow:auto;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#45505c transparent}
+#glist,#gstats{grid-row:2/4;border-radius:12px;background:#10161de6;border:1px solid #ffffff16;padding:12px}
+#gstats{grid-column:3;padding:16px}
+#garage small{font-size:10px;letter-spacing:1.65px;color:#b3c2d4}
+#glist small{padding:14px 8px 7px}
+#garage #glist button{display:flex;align-items:center;text-align:left;gap:8px;justify-content:space-between;width:100%;font-size:13px;margin:2px 0;padding:10px 8px}
+#garage #glist button[aria-pressed=false]{border-color:transparent;background:transparent}
+#garage #glist button:hover{background:#242e3b}
+#glist span{font-size:11px;color:#a8b6c8;text-align:right}
+#garage #gstage{position:relative;overflow:hidden;cursor:grab;border-radius:14px;background:radial-gradient(ellipse at 50% 52%,#455463 0%,#1c2732 45%,#10161e 77%);touch-action:none}
+#gstage canvas{width:100%!important;height:100%!important;display:block}
+#gstage small{position:absolute;bottom:11px;text-align:center;width:100%;pointer-events:none}
+#gstage #gname{position:absolute;top:12px;left:0;text-align:center;width:100%;font-size:clamp(20px,2.5vw,40px);pointer-events:none}
+#goptions{background:#161e28;border:1px solid #ffffff16;border-radius:12px;padding:16px;max-height:30vh}
+#garage #goptions strong{font-size:23px}
+#goptions p,#gstats p{font:13px/1.45 Arial,sans-serif;color:#afbdce;margin:5px 0 12px}
+#gchoices{display:flex;flex-wrap:wrap;gap:7px}
+#gchoices button{display:flex;align-items:center;gap:7px;flex:1 0 auto;justify-content:center}
+#gchoices button:has(span){flex-direction:column;gap:4px}#gchoices span{font-size:10px;color:#c3cedb}#gchoices b{height:16px;width:16px;display:inline-block;border:1px solid #ffffff64;border-radius:50%}
+#garage #gstats small{color:#ff975d}
+.gstat{font-size:12px;margin:15px 0;color:#c6d0d9}
+.gstat div{display:flex;gap:5px;align-items:center;justify-content:space-between}
+.gstat b{color:white;white-space:nowrap;font-variant-numeric:tabular-nums}
+.gstat span{white-space:nowrap}
+.gstat i{display:block;transform:none;width:100%;border-radius:3px;height:4px;background:linear-gradient(90deg,#ef7635 var(--v),#303a46 var(--v));margin-top:6px}
+#garage #greset{width:100%}
+body.editing>header,body.editing>footer,body.editing>#touch{display:none}
+@media(max-width:950px),(max-height:540px){
+ #garage{padding:9px;gap:8px;grid-template-columns:170px 1fr 190px;grid-template-rows:auto 1fr auto}
+ #garage .gbar{gap:8px;padding-bottom:6px}#garage strong{font-size:24px}#garage .gbar small{display:none}
+ #garage #gstats,#garage #glist,#garage #goptions{padding:8px}
+ #garage button{padding:8px;font-size:12px}#garage #glist button{padding:6px;font-size:11px}
+ #gstage small,#glist span{display:none}#garage #gstage #gname{font-size:17px;top:2px}
+ #goptions{max-height:33vh}#goptions p,#gstats p{font-size:11px;margin:3px 0 6px}
+}
+@media(max-width:690px){
+ #garage{grid-template-columns:42% 1fr;grid-template-rows:auto 32% auto 1fr}
+ #garage #gstage{grid-area:2/1/3/3}#garage #goptions{grid-area:3/1/4/3;max-height:23vh}
+ #garage #glist{grid-area:4/1/5/2}#garage #gstats{grid-area:4/2/5/3}
+ .gstat{font-size:11px}#garageBtn{font-size:10px;padding:8px}header strong{font-size:18px}#online{padding:7px;font-size:10px}
+}
+</style>
+<div id="garage" hidden>
+<div class="gbar"><strong><em>RC</em> GARAGE</strong><small id="ghelp">DRAG TO ORBIT · SCROLL TO ZOOM</small><button id="gcancel">Cancel</button><button id="gsave">Apply &amp; drive</button></div>
+<div id="glist"></div>
+<div id="gstage"><strong id="gname"></strong><small id="gstatus"></small></div>
+<div id="goptions"><strong id="gpart"></strong><p id="gdesc"></p><div id="gchoices"></div></div>
+<div id="gstats"><small>BUILD STATS</small><p>Simulated on level ground. Changes compare with your saved build.</p><button id="greset">Restore factory parts</button><div id="gvalues"></div></div>
+</div>
+
 <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script><script type=module src="/game.js"></script>

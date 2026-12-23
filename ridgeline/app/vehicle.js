@@ -1,3 +1,5 @@
+import {palette} from './tuning.js'
+import {summit,cj5} from './models.js'
 import * as T from 'three'
 import {RoundedBoxGeometry} from '/node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from '/node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -704,9 +706,131 @@ function jeep(b,model,paint,lamp){
  return column
 }
 
+// Reuse one chassis per vehicle. Only the changed material or accessory is cloned.
+const accessories=new Map()
+const coatings=[null,mat(0x262c35,.65,.28),mat(0xdcb16a,.73,.29),chrome]
+function accessory(parent,type,level,jeep){
+ if(!level)return
+ const key=[type,level,jeep].join(':')
+ if(!accessories.has(key)){
+  const g=new T.Group(),width=jeep?.65:.81
+  const bar=(m,r,...points)=>tube(g,m,r,points)
+  const part=(...args)=>box(g,...args)
+  if(type==='front'||type==='rear'){
+   const sign=type==='front'?-1:1,z=sign*1.64
+   part(alloy,0,-.114,z,width*2,.149,.136,.024)
+   part(trim,0,-.155,z+sign*.055,.79,.144,.08,.018)
+   for(const s of [-1,1]){
+    for(let i=0;i<3;i++)disc(g,steel,s*(width-.07-i*.059),-.111,z+sign*.072,.012,.02,6)
+    ring(g,red,s*.455,-.167,z+sign*.109,.052,.014)
+   }
+   if(level===1){
+    const y=sign<0?.36:.02
+    bar(trim,.034,[-width*.76,-.08,z],[-width*.65,y,z],[-.29,y+.026,z],[.29,y+.026,z],[width*.65,y,z],[width*.76,-.08,z])
+    if(sign<0)for(const s of [-1,1])part(alloy,s*.24,.14,z,.029,.46,.046)
+   }else if(sign<0){
+    part(trim,0,.006,z,.48,.156,.165,.023)
+    for(let i=-8;i<=8;i++)disc(g,steel,i*.014,.028,z-.04,.065,.01,16).rotation.z=PI/2
+    part(red,.209,.04,z-.029,.122,.08,.12,.012)
+    part(steel,0,-.068,z-.104,.26,.062,.052,.016)
+    ring(g,red,.065,-.111,z-.14,.038,.012)
+   }else{
+    part(steel,0,-.211,z+.116,.078,.068,.21)
+    mesh(g,new T.SphereGeometry(.043,16,12),chrome,0,-.167,z+.195)
+   }
+  }
+  if(type==='rails')for(const s of [-1,1]){
+   const x=s*(width+.09)
+   bar(alloy,.031,[s*.46,-.13,-.4],[x,-.13,-.39],[x,-.13,.34],[s*.46,-.13,.4])
+   if(level===2){
+    part(trim,x,-.113,0,.19,.058,.804,.021)
+    for(let i=-6;i<=6;i++)part(steel,x,-.081,i*.053,.134,.008,.022)
+   }
+  }
+  if(type==='lights'){
+   const y=jeep?.084:.143,z=-1.59
+   part(trim,0,y-.09,z,.64,.051,.093,.014)
+   if(level===1)for(const s of [-1,1]){
+    disc(g,trim,s*.184,y,z,.117,.097)
+    disc(g,led,s*.184,y,z-.055,.089,.023)
+    ring(g,chrome,s*.184,y,z-.07,.093,.008)
+   }
+   if(level===2){
+    part(trim,0,y,z,.857,.154,.095,.023)
+    for(let j=0;j<2;j++)for(let i=-7;i<=7;i++)part(led,i*.053,y+j*.053-.026,z-.05,.039,.037,.011)
+   }
+  }
+  if(type==='cargo'){
+   const y=jeep?.53:1.37,z=jeep?.893:.4
+   if(jeep)part(alloy,0,.393,z,1.14,.06,.632,.026)
+   part(trim,0,y,z,.973,.237,.54,.045)
+   part(alloy,0,y+.125,z,.991,.047,.561,.018)
+   for(const x of [-.32,.32])part(steel,x,y+.078,z+.274,.073,.114,.014,.006)
+   if(level===2){
+    part(red,-.268,y+.254,z,.41,.203,.494,.04)
+    part(alloy,.22,y+.254,z,.462,.211,.507,.046)
+    for(const x of [-.31,.32])part(bronze,x,y+.254,z,.041,.233,.518,.014)
+   }
+  }
+  if(type==='skid')part(level===1?steel:alloy,0,-.26-level*.025,0,.96,.048+level*.014,1.26,.024)
+  if(type==='ballast'){
+   disc(g,bronze,0,0,.234,.067+.017*level,.059,12)
+   disc(g,trim,0,0,.271,.045,.029,8)
+  }
+  if(type==='rim'){
+   ring(g,level===2?bronze:chrome,0,0,.205,.216,.013)
+   for(let i=0;i<12;i++){
+    const a=i*tau/12
+    if(level===2)disc(g,steel,.216*sin(a),.216*cos(a),.222,.009,.016,6)
+    else box(g,alloy,.133*sin(a),.133*cos(a),.209,.022,.138,.019).rotation.z=-a
+   }
+  }
+  accessories.set(key,bake(g))
+ }
+ const copy=accessories.get(key).clone();parent.add(copy)
+ return copy
+}
+export function fitVehicle(rig,model){
+ const {pick,base}=model
+ if(!pick)return
+ rig.model=model
+ rig.paint.color.setHex(palette[pick.paint]??rig.factory)
+ rig.paint.roughness=[base.body==='jeep'?.205:.29,.68,.145][pick.finish]
+ rig.paint.clearcoat=[1,.12,1][pick.finish]
+ rig.paint.clearcoatRoughness=[base.body==='jeep'?.078:.115,.62,.025][pick.finish]
+ rig.cabin.color.setHex([rig.cabinStock,0xa5683e,0x778897][pick.trim])
+ rig.tint.color.setHex([rig.tintStock,0x18191b,0x2281bd][pick.glass])
+ rig.extras.clear()
+ for(const key of ['front','rear','rails','lights','cargo','skid'])accessory(rig.extras,key,pick[key],base.body==='jeep')
+ rig.wheels.forEach(({mount,tire,shock,parts},i)=>{
+  const [x,z]=model.corners[i]
+  mount.position.set(x,mount.position.y,z)
+  shock.position.x=x*.67
+  parts.clear()
+  const stock=tire.children[0]
+  stock.visible=!pick.tire
+  const shape=pick.tire===1?summit:pick.tire===2?cj5:base
+  const rolling=stock.visible?stock:wheel(parts,shape)
+  rolling.rotation.y=Math.sign(x)*PI/2
+  rolling.scale.copy(rig.wheelScale[shape.id]).multiply(new V(model.radius/shape.radius,model.radius/shape.radius,model.width/shape.width))
+  rolling.children.forEach(o=>{
+    o.userData.factoryMaterial??=o.material
+    const m=o.userData.factoryMaterial
+    o.material=[ivory,alloy,bronze].includes(m)?coatings[pick.wheel]||m:m
+  })
+  for(const part of ['rim','ballast']){
+   const rim=accessory(parts,part,pick[part],base.body==='jeep')
+   if(!rim)continue
+   rim.rotation.y=rolling.rotation.y
+   rim.scale.set(model.radius/.44,model.radius/.44,model.width/.38)
+  }
+ })
+}
+
 const builders={expedition,jeep}
 const presets=new Map()
-export function buildVehicle(scene,model,color=model.color){
+export function buildVehicle(scene,config,color=config.color){
+ const model=config.base??config
  const p=group(scene),wheels=[]
  const key=model.id+':'+color
  if(!presets.has(key)){
@@ -716,9 +840,20 @@ export function buildVehicle(scene,model,color=model.color){
   const controls=builders[model.body](body,model,paint,lamp)
     bake(body)
   if(controls)body.add(controls)
-  presets.set(key,{body,lamp})
+  presets.set(key,{body,lamp,paint})
  }
- const {body,lamp}=presets.get(key),b=body.clone()
+ const preset=presets.get(key),b=preset.body.clone()
+ const lamp=preset.lamp.clone(),paint=preset.paint.clone()
+ paint.onBeforeCompile=preset.paint.onBeforeCompile
+ const cabinBase=model.body==='jeep'?vinyl:trim,glassBase=model.body==='jeep'?lensGlass:glass
+ const cabin=cabinBase.clone(),tint=glassBase.clone()
+ tint.onBeforeCompile=glassBase.onBeforeCompile
+ b.traverse(o=>{
+  if(o.material===cabinBase)o.material=cabin
+  if(o.material===glassBase)o.material=tint
+  if(o.material===preset.paint)o.material=paint
+  if(o.material===preset.lamp)o.material=lamp
+ })
  p.add(b);b.position.y=model.offset
  for(const [x,z] of model.corners){
   const mount=group(p,x,0,z),tire=group(mount)
@@ -735,9 +870,13 @@ export function buildVehicle(scene,model,color=model.color){
     link.userData['leaf'+j]=spring
    }
   }
-  wheels.push({mount,tire,shock,link})
+  wheels.push({mount,tire,shock,link,parts:group(tire)})
  }
- return {model,p,b,wheels,lamp,handwheel:b.getObjectByName('handwheel')}
+ const rig={model,p,b,wheels,lamp,paint,cabin,tint,cabinStock:cabin.color.getHex(),tintStock:tint.color.getHex(),extras:group(p),factory:paint.color.getHex(),
+  wheelScale:{[summit.id]:new V(1,1,1),[cj5.id]:new V(cj5.radius/14,cj5.radius/14,cj5.width/7.5)},
+  handwheel:b.getObjectByName('handwheel')}
+ fitVehicle(rig,config)
+ return rig
 }
 const down=new V(0,-1,0),axis=new V()
 export function pose(car,position,rotation,steer,spin,lengths,blend=1){

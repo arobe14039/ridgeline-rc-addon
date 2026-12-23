@@ -1,0 +1,100 @@
+import {defineVehicle} from './models.js'
+
+// Stable order for saves and network packets. Each row is one independent socket.
+export const slots=[
+ ['paint','Body paint','Finish','Factory|Glacier|Obsidian|Lagoon|Rally red|Saffron|Juniper|Cobalt|Copper','Body color only.'],
+ ['finish','Clear coat','Finish','Factory gloss|Satin|Mirror gloss','Surface reflections only.'],
+ ['wheel','Wheel finish','Finish','Factory|Graphite|Champagne|Polished','Rim color only.'],
+ ['tire','Tires','Wheels','Factory|Rock claws|Trail runner','Soft rubber grips stone. Firmer tires reduce rolling resistance.'],
+ ['size','Tire size','Wheels','Standard|Tall profile|Wide flotation','Taller tires raise gearing and clearance. Wider tires add grip and weight.'],
+ ['rim','Wheel assembly','Wheels','Factory|Forged alloy|Steel beadlock','Light rims accelerate quicker. Beadlocks add rotating mass and traction.'],
+ ['axle','Axles','Wheels','Standard|Wide stance|Narrow trail','Wider tracks resist rollovers. Narrow axles fit tighter gaps.'],
+ ['motor','Motor','Drive','Trail 35T|Torque 55T|Brushless 3300','Higher revs raise top speed. Torque windings pull harder on climbs.'],
+ ['gear','Final drive','Drive','Balanced|Underdrive|Overdrive','Short gearing multiplies wheel force at the expense of speed.'],
+ ['battery','Battery','Drive','Standard 2S|Compact 2S|High output 3S','A smaller pack sheds weight. Higher voltage adds speed and torque.'],
+ ['esc','Speed controller','Drive','Linear|Feather|Race','Sets how fast the throttle reaches full power.'],
+ ['brake','ESC brake','Drive','Trail|Hill hold|Coast','Changes how hard the drivetrain brakes when you release the trigger.'],
+ ['servo','Steering servo','Chassis','Standard|High angle|Quick steer','Changes steering lock and response speed.'],
+ ['lift','Ride height','Chassis','Factory|Trail lift|Low stance','More clearance helps over ledges but raises rollover risk.'],
+ ['spring','Springs','Chassis','Standard|Soft flex|Heavy duty','Soft springs settle lower. Heavy springs support accessories.'],
+ ['shock','Dampers','Chassis','Standard|Long travel|Firm control','Alters wheel extension and resistance to suspension motion.'],
+ ['front','Front bumper','Armor','Factory|Brush guard|Winch bumper','Protects the grille. Longer bumpers add mass and reduce approach space.'],
+ ['rear','Rear bumper','Armor','Factory|Tube guard|Tow package','Adds rear collision protection, overhang and mass.'],
+ ['rails','Rock sliders','Armor','None|Tube sliders|Steel steps','Adds rocker contacts and mass on both sides.'],
+ ['lights','Auxiliary lights','Armor','Factory|Twin spots|LED bar','Adds forward lighting and mounting weight.'],
+ ['trim','Cabin & trim','Body','Factory|Saddle tan|Arctic grey','Seat upholstery on the Jeep and trim on the Summit. Cosmetic only.'],
+ ['glass','Glazing','Body','Factory|Smoke|Ice blue','Windshield and window tint. Cosmetic only.'],
+ ['cargo','Cargo','Body','Empty|Tool chest|Expedition kit','Storage on the rack or rear deck adds weight and changes roll inertia.'],
+ ['skid','Skid plate','Body','Factory|Alloy skid|Steel belly pan','A flat underbody contact surface adds mass and reduces clearance.'],
+ ['ballast','Ballast','Chassis tuning','None|Brass hubs|Competition hubs','Hub weights increase mass and resist roll acceleration.'],
+ ['response','Tire inserts','Chassis tuning','Standard|Soft foam|Dual stage','Changes the lateral and longitudinal compliance of the tire contact patch.'],
+]
+export const palette=[null,0xe9ecdc,0x191e26,0x087c86,0xcb2418,0xffad19,0x436044,0x1b4fd4,0xba5936]
+export const options=slots.map(s=>s[3].split('|'))
+export const clean=values=>options.map((list,i)=>Number.isInteger(values?.[i])&&values[i]>=0&&values[i]<list.length?values[i]:0)
+export const stockDrive={low:2.45,high:7.7,thrust:1,loss:.16,spinMass:.19,drag:10,ramp:4,lock:.62,rate:3.7,grip:1.32,damping:1}
+export function tune(base,values){
+ const settings=clean(values)
+ const pick=Object.fromEntries(slots.map(([k],i)=>[k,settings[i]]))
+ const {motor,gear,battery,esc,brake,servo,tire,size,rim,axle,lift,spring,shock,front,rear,rails,lights,cargo,skid,ballast,response}=pick
+ const stock=base.body==='jeep'?2.81:3.42
+ const grams=[0,64,85][motor]+[0,-174,192][battery]+[0,34,-28][tire]+[0,118,132][size]+[0,-122,215][rim]+[0,82,-29][axle]+[0,42,-14][lift]+[0,44,21][shock]+[0,125,258][front]+[0,87,172][rear]+[0,102,190][rails]+[0,48,72][lights]+[0,22,14][servo]+[0,118,265][cargo]+[0,68,165][skid]+[0,110,230][ballast]
+ const mass=stock+grams/1000,ratio=stock/mass
+ const radius=base.radius*[1,1.085,1][size],width=base.width*[1,1.04,1.24][size]
+ const gearing=[1,.78,1.24][gear]*radius/base.radius
+ const speed=[1,.79,1.29][motor]*gearing*[1,1,1.16][battery]
+ const thrust=ratio*[1,1.28,1.08][motor]*[1,1,1.15][battery]/gearing
+ const trackChange=[0,.19,-.086][axle]+(width-base.width)*.8
+ const height=[0,.102,-.038][lift]+(radius-base.radius)
+ const extension=[0,.079,0][shock]
+ const drive={stiffness:[105,76,136][response],low:stockDrive.low*speed,high:stockDrive.high*speed,thrust,
+  loss:[.16,.235,.105][tire]+[0,.018,.036][size],
+  spinMass:[.19,.15,.255][rim]+[0,.017,.021][size],
+  grip:1.32+[0,.22,-.13][tire]+[0,0,.08][size]+[0,0,.055][rim],
+  ramp:[4,1.55,8][esc],drag:[10,18,3][brake]*ratio,
+  rate:[3.7,3.1,6.8][servo],lock:[.62,.72,.58][servo],
+  damping:[1,.88,1.32][shock]*ratio}
+ const shell=base.shell.slice(),jeep=base.body==='jeep'
+ if(skid)for(const z of [-.35,0,.35])shell.push([0,-.19-skid*.025,z,.094])
+ if(cargo)shell.push([0,(jeep?.53:1.27)+(cargo===2?.14:0),jeep?.91:.44,.19])
+ const offset=base.offset
+ const bumperY=jeep?-.13:-.07
+ for(const s of [-1,1]){
+  if(front)shell.push([s*.48,bumperY,-1.64,.12])
+  if(rear)shell.push([s*.48,bumperY,1.65,.11])
+  if(rails)shell.push([s*(jeep?.715:.83),-.114,0,.086])
+ }
+ const model=defineVehicle({...base,base,settings,pick,drive,mass,shell,width,radius,offset,
+  track:base.track+trackChange,rearTrack:(base.rearTrack??base.track)+trackChange,
+  bump:base.bump+height,droop:base.droop+height+extension,
+  spring:base.spring*ratio*[1,.81,1.26][spring],
+  inertia:base.inertia.map((n,i)=>n*(1+(mass/stock-1)*(i===2?.45:.77)+(i===2?cargo*.055+ballast*.043:0)))})
+ return model
+}
+// Free-running equilibrium of the same motor and rolling drag used by Crawler.
+export function stats(model){
+ const d=model.drive
+ const top=(range,gain)=>3.6*d[range]/(1+d.loss/(gain*d.thrust))
+ const ride=model.droop-9.81/(4*model.spring)
+ const clearance=model.radius+ride+Math.min(...model.shell.map(([,y,,r])=>y-r))
+ return {
+  'Top speed · 4H':[top('high',3),'km/h',1,55],
+  'Top speed · 4L':[top('low',10),'km/h',1,18],
+  'Weight':[model.mass,'kg',2,5,-1],
+  'Traction':[d.grip,'μ',2,1.75],
+  'Wheel force · 4L':[15*d.thrust*model.mass,'N',1,96],
+  'Clearance':[clearance*100,'cm',1,80],
+  'Travel':[(model.droop-model.bump)*100,'cm',1,42],
+  'Track width':[model.track*100,'cm',1,205],
+  'Steering lock':[d.lock*180/Math.PI,'°',1,48],
+  'Servo speed':[d.rate*180/Math.PI,'°/s',0,410],
+  'Throttle ramp':[1000/d.ramp,'ms',0,700,-1],
+  'Drag brake':[d.drag*model.mass,'N',1,70],
+  'Damping':[d.damping*100,'%',0,160],
+  'Wheel inertia':[d.spinMass/.19*100,'%',0,165,-1],
+  'Spring rate':[model.spring*model.mass,'N/m',1,115],
+  'Insert stiffness':[d.stiffness,'N/m/kg',0,150],
+  'Roll inertia':[model.inertia[2]*model.mass,'kg·m²',2,3],
+  'Lamp power':[[0,24,42][model.pick.lights],'cd',0,45]
+ }
+}
