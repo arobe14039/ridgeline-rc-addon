@@ -10,7 +10,7 @@ import {fleet} from './models.js'
 import {Crawler,STEP,collideRigs} from './physics.js'
 import * as T from './node_modules/three/build/three.module.js'
 const $=id=>document.getElementById(id),desert=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.05,350),gl=new T.WebGLRenderer({antialias:true,alpha:true})
-let scene=desert,kitchen,course=0,revision=-1,host=null,places=rockPlaces,extent=rockExtent,unit=.3
+let scene=desert,course=0,revision=-1,host=null,places,extent,unit
 const courses=['Red Rock Pass','Kitchen Workshop']
 function region(x,z){
  return course?tableRegion(x,z):rockRegion(x,z)
@@ -89,6 +89,17 @@ for(let [geo,groups] of batches){
  if(geo!==mesa){a.computeBoundingSphere();details.push(a)}
  }
 }
+const kitchen=buildKitchen()
+function loadCourse(index){
+ course=index
+ scene=course?kitchen.scene:desert
+ places=course?tablePlaces:rockPlaces
+ extent=course?66:rockExtent
+ unit=extent/360
+ document.title='Ridgeline RC • '+courses[course]
+ for(const el of document.querySelectorAll('header section:first-child small,#atlas strong'))el.textContent=courses[course].toUpperCase()
+}
+loadCourse(1)
 let selection=0
 try{if(localStorage.getItem('rig')===fleet[1].id)selection=1}catch{}
 
@@ -99,7 +110,7 @@ const builds=fleet.map(model=>{
 })
 let sim=new Crawler(terrainHeight,builds[selection])
 const sound=createSound()
-let low=true,accumulator=0
+let low=false,accumulator=0
 function shift(){
  low=!low
  $('gear').textContent=low?'4L':'4H'
@@ -202,27 +213,23 @@ function clearPeers(){
 }
 function roomUpdate(msg){
  host=msg.host
+ const firstJoin=revision===-1
  const changed=course!==msg.course
  revision=msg.revision
  if(changed){
    clearPeers()
-   course=msg.course
-   if(course)kitchen??=buildKitchen()
-   scene=course?kitchen.scene:desert
+   loadCourse(msg.course)
    for(const {rig,root} of rigs.values())scene.add(rig.p,root)
-   places=course?tablePlaces:rockPlaces
-   extent=course?66:rockExtent
-   unit=extent/360
-   document.title='Ridgeline RC • '+courses[course]
-   for(const el of document.querySelectorAll('header section:first-child small,#atlas strong'))el.textContent=courses[course].toUpperCase()
    chartTerrain()
+ }
+ if(changed||firstJoin){
    safe=[camp]
    joining=true
    const lane=[0,1,-1,2,-2,3,-3][msg.slot%7]
    teleport({x:lane*2.65,z:Math.floor(msg.slot/7)%3*3.9,a:0})
    if(course)orbit=.32
    keys={}
-   panel.close()
+   if(changed)panel.close()
  }
  if(panel.open)courseMenu()
 }

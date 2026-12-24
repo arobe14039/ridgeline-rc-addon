@@ -46,7 +46,7 @@ function announce(room){
 }
 hub.on('connection',(s,r)=>{
  const key=new URL(r.url,'http://local').searchParams.get('room')||'public'
- if(!rooms.has(key))rooms.set(key,{drivers:new Set(),course:0,revision:0})
+ if(!rooms.has(key))rooms.set(key,{drivers:new Set(),course:1,revision:0})
  const room=rooms.get(key)
  s.id=++id
  room.drivers.add(s)

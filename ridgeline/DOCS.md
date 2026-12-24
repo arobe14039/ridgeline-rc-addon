@@ -34,9 +34,9 @@ The game renders on each player's device. Use a WebGL2 browser. Browser gamepad 
 
 ## Courses and hosting
 
-The first connected driver in each room hosts it. Open the game menu (Xbox Menu) and pick **Kitchen Workshop** or **Red Rock Pass**. Everyone in the room moves to the new course. Use the D-pad and A on a controller. Drivers joining later load the current course. If the host leaves, the longest-connected remaining driver takes over. Empty rooms and server restarts reset the course to Red Rock Pass.
+The first connected driver in each room hosts it. Open the game menu (Xbox Menu) and pick **Kitchen Workshop** or **Red Rock Pass**. Everyone in the room moves to the new course. Use the D-pad and A on a controller. Drivers joining later load the current course. If the host leaves, the longest-connected remaining driver takes over. Empty rooms and server restarts reset the course to Kitchen Workshop.
 
-Kitchen Workshop has a smaller map and indoor lighting. Use 4L on the ramps and book steps. The edge of the table triggers recovery. Use R or Xbox B to recover manually.
+Both trucks start in 4H. Shift with G or Xbox X. Use 4L on the ramps and book steps. The edge of the table triggers recovery. Use R or Xbox B to recover manually.
 
 The kitchen panorama and oak texture are adapted from [Brown Photostudio 02](https://polyhaven.com/a/brown_photostudio_02) and [Oak Veneer 01](https://polyhaven.com/a/oak_veneer_01) from Poly Haven, licensed under [CC0](https://polyhaven.com/license).
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1
+
+- Start both trucks in 4H and open new rooms in Kitchen Workshop. Joining an active room keeps the host’s course selection.
+
 ## 1.3.0
 
 - Expand Kitchen Workshop from 40 × 33 to 120 × 110 game units while keeping the original obstacles and truck scale.
