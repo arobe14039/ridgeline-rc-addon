@@ -3,7 +3,7 @@ const {createHash}=require('node:crypto')
 // Snapshot exactly the public files. One changed dependency rotates the
 // entire module graph, including the import map and font URLs.
 const files=[
- 'height.js','helicopter.js','shared.js','rescue.js',
+ 'height.js','helicopter.js','shared.js','rescue.js','touch.js',
  'jolt.js','vendor/jolt-1.1.2.js','vendor/JOLT-LICENSE.txt',
  'kitchen.js','workshop.js','tabletop.js','playroom.js','stunts.js','bedroom.js','toys.js','kitchen.jpg','oak.jpg','red-rock.jpg','workshop.jpg','playroom.jpg','game.js','home.js','audio.js','garage.js','tuning.js','physics.js','drivetrain.js','vehicle.js','models.js','weather.js','world.js',
  'node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js',

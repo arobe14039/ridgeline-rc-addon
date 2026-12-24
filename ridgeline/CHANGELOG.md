@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.11.1
+
+- Phone and tablet driving uses an RC-style steering wheel: slide left or right for proportional steering, release to center.
+- Separate throttle, brake/reverse and Apex drift buttons support driving with two fingers.
+- Steering resets on interrupted touches, leaving the app, opening a menu or connecting a controller. Desktop driving is unchanged.
+
 ## 1.11.0
 
 - New course: Playroom Speedway. A whole bedroom floor at die-cast scale, 150 × 130, wrapped in an orange stunt track built for the Apex 27.

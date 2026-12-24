@@ -15,6 +15,7 @@ import {buildVehicle,fitVehicle,pose,contactShadows} from './vehicle.js'
 import {vehicles as fleet} from './models.js'
 import {aircraft,fly} from './helicopter.js'
 import {createHome} from './home.js'
+import {createTouchWheel} from './touch.js'
 function makeRig(scene,model){
  return model.body==='heli'?aircraft(scene,model):buildVehicle(scene,model)
 }
@@ -245,9 +246,12 @@ function key(e){
  }
  keys[k]=e.type==='keydown'
 }
+const touchWheel=createTouchWheel($('steeringWheel'))
 onkeydown=onkeyup=key;onblur=()=>keys={}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)keys={}})
 for(let b of document.querySelectorAll('[data-key]')){
  b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys[b.dataset.key]=true}
+ b.onpointerup=b.onpointercancel=()=>keys[b.dataset.key]=false
  b.onlostpointercapture=()=>keys[b.dataset.key]=false
 }
 gl.domElement.onpointerdown=e=>drag=e.clientX
@@ -714,7 +718,7 @@ function frame(now){
  }
  if(selection!==2&&keys.shift)gas*=.35
  gas=gas||input.gas||0
- steering=steering||input.steering||0
+ steering=steering||touchWheel.value||input.steering||0
  let brake=keys[' ']||input.brake
  if(panel.open||atlas.open)gas=0
  const touring=home.active
