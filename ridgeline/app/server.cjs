@@ -3,6 +3,7 @@ const {createHash}=require('node:crypto')
 // Snapshot exactly the public files. One changed dependency rotates the
 // entire module graph, including the import map and font URLs.
 const files=[
+ 'shared.js','rescue.js',
  'jolt.js','vendor/jolt-1.1.2.js','vendor/JOLT-LICENSE.txt',
  'kitchen.js','workshop.js','tabletop.js','kitchen.jpg','oak.jpg','red-rock.jpg','workshop.jpg','game.js','audio.js','garage.js','tuning.js','physics.js','drivetrain.js','vehicle.js','models.js','weather.js','world.js',
  'node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js',
@@ -34,6 +35,7 @@ const server=require('http').createServer((req,res)=>{
  if(versioned)res.setHeader('Cache-Control','public, max-age=31536000, immutable')
  res.writeHead(200,{'Content-Type':path.endsWith('.js')?'text/javascript':path.endsWith('.jpg')?'image/jpeg':path.endsWith('.txt')?'text/plain':'font/woff2'}).end(data)
 })
+const {sharedRoom,updateTruck}=require('./room.js')
 let id=0
 const rooms=new Map()
 const hub=new WebSocketServer({server,maxPayload:1024})
@@ -49,14 +51,17 @@ hub.on('connection',(s,r)=>{
  const key=new URL(r.url,'http://local').searchParams.get('room')||'public'
  if(!rooms.has(key))rooms.set(key,{drivers:new Set(),course:1,revision:0})
  const room=rooms.get(key)
+ room.shared??=sharedRoom(room)
+ s.full=true
  s.id=++id
  room.drivers.add(s)
  s.send(JSON.stringify(s.id))
  announce(room)
  s.on('close',()=>{
+   room.shared.release(s)
    room.drivers.delete(s)
    if(room.drivers.size)announce(room)
-   else rooms.delete(key)
+   else {room.shared.reset(true);rooms.delete(key)}
  })
  s.on('error',()=>s.terminate())
  s.on('message',data=>{
@@ -66,17 +71,24 @@ hub.on('connection',(s,r)=>{
      if([0,1].includes(packet.course)&&packet.course!==room.course&&room.drivers.values().next().value===s){
        room.course=packet.course
        room.revision++
+       room.shared.reset()
        for(const driver of room.drivers)driver.state=null
        announce(room)
        return
      }
+     if(packet.action){
+       if(room.shared.action(s,packet)===true)announce(room)
+       return
+     }
      const a=packet.state
-     if(Array.isArray(a)&&(a.length===47||a.length===51)&&[0,1].includes(a[17])&&a.every(n=>Number.isFinite(n)&&Math.abs(n)<10000))s.state=[s.id,...a]
+     if(Array.isArray(a)&&(a.length===47||a.length===51)&&[0,1].includes(a[17])&&a.every(n=>Number.isFinite(n)&&Math.abs(n)<10000))updateTruck(s,a)
    }catch{}
  })
 })
 setInterval(()=>{
- for(const {drivers} of rooms.values()){
+ for(const {drivers,shared} of rooms.values()){
+   shared.advance(1/30)
+   shared.broadcast()
    const states=JSON.stringify([...drivers].map(s=>s.state).filter(Boolean))
    for(const s of drivers)if(s.readyState===1&&!s.bufferedAmount)s.send(states)
  }

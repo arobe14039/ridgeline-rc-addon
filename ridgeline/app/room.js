@@ -1,0 +1,230 @@
+import {createWorld} from './jolt.js'
+import {items,anchors,span,ramp,hook} from './shared.js'
+import {surface,paperHeight,offTable} from './tabletop.js'
+import {fleet} from './models.js'
+import {tune} from './tuning.js'
+const {min,max,hypot,sin,cos,abs}=Math
+const clamp=(n,a,b)=>min(b,max(a,n))
+const fixed=surface(paperHeight,undefined,true)
+let ground
+// Sampled from buildWorld to avoid blocking every room on first anchor use.
+export const rockLevels=[-0.46786,0.50742,5.27561,1.7793,7.73685,9.43304,4.47339,4.86011,17.23828,-0.8254]
+const round=n=>Math.round(n*1000)/1000
+const xyz=v=>[v.GetX(),v.GetY(),v.GetZ()]
+const bodyPos=s=>[s.state[1],s.state[7],s.state[2]]
+const distance=(a,b)=>hypot(...a.map((v,i)=>v-b[i]))
+const parked=s=>!s?.state||s.state[46]||Date.now()-s.lastUpdate>1500
+const send=(s,msg)=>{if(s.readyState===1)s.send(JSON.stringify(msg))}
+
+// Jolt runs once per populated kitchen. Truck motion is a kinematic input.
+// Fixed terrain samples are shared between rooms, but the bodies are not.
+async function kitchenWorld(){
+ const {J,world,bodies,pos,rot}=await createWorld(true)
+ const all=new Set(),cars=new Map()
+ const tmp=new J.Vec3()
+ function create(shape,x,y,z,type,mass=1,angle=0){
+   pos.Set(x,y,z);rot.Set(sin(angle/2),0,0,cos(angle/2))
+   const cfg=new J.BodyCreationSettings(shape,pos,rot,type,0)
+   cfg.mFriction=.61
+   cfg.mAngularDamping=.42
+   cfg.mLinearDamping=.18
+   if(type===J.EMotionType_Dynamic){
+     cfg.mOverrideMassProperties=J.EOverrideMassProperties_CalculateInertia
+     cfg.mMassPropertiesOverride.mMass=mass
+   }
+   const b=bodies.CreateBody(cfg)
+   J.destroy(cfg)
+   bodies.AddBody(b.GetID(),type===J.EMotionType_Static?J.EActivation_DontActivate:J.EActivation_Activate)
+   all.add(b)
+   return b
+ }
+ function remove(b){
+   const id=b.GetID()
+   bodies.RemoveBody(id);bodies.DestroyBody(id);all.delete(b)
+ }
+ if(!ground){
+   const cfg=new J.HeightFieldShapeSettings()
+   const count=256
+   cfg.mSampleCount=count
+   cfg.mOffset.Set(-64,0,-64);cfg.mScale.Set(.5,1,.5)
+   const samples=cfg.mHeightSamples
+   samples.reserve(count*count)
+   for(let j=0;j<count;j++)for(let i=0;i<count;i++)samples.push_back(fixed(i*.5-64,j*.5-64))
+   const result=cfg.Create()
+   if(!result.IsValid())throw Error('Invalid kitchen terrain')
+   ground=result.Get();ground.AddRef()
+   result.Clear();J.destroy(cfg)
+ }
+ create(ground,0,0,0,J.EMotionType_Static)
+ function spawn(o){
+   let shape
+   if(o.kind==='book'){
+     tmp.Set(o.w,o.h,o.d);shape=new J.BoxShape(tmp,.025)
+   }else if(o.kind==='fruit')shape=new J.SphereShape(o.r)
+   else shape=new J.CylinderShape(o.h,o.r,.015)
+   return create(shape,o.x,o.y,o.z,J.EMotionType_Dynamic,o.mass,o.kind==='pencil'?Math.PI/2:0)
+ }
+ const loose=items.map(spawn)
+ function step(drivers,dt){
+   for(const [s,b] of cars)if(!drivers.has(s)||!s.state){remove(b);cars.delete(s)}
+   for(const s of drivers){
+     if(!s.state||(!cars.has(s)&&cars.size>=64))continue
+     const a=s.state
+     let b=cars.get(s)
+     if(!b){
+       tmp.Set(.88,.49,1.56)
+       b=create(new J.BoxShape(tmp,.09),a[1],a[7]+.28,a[2],J.EMotionType_Kinematic)
+       cars.set(s,b)
+     }
+     const q=a.slice(8,12),norm=hypot(...q)
+     if(norm<.9||norm>1.1)continue
+     rot.Set(...q.map(v=>v/norm))
+     pos.Set(a[1],a[7]+.28,a[2])
+     const d=distance(xyz(b.GetPosition()),[a[1],a[7]+.28,a[2]])
+     if(d>1.5)bodies.SetPositionAndRotation(b.GetID(),pos,rot,J.EActivation_Activate)
+     bodies.MoveKinematic(b.GetID(),pos,rot,max(dt,d/16))
+   }
+   world.Step(dt,2)
+   loose.forEach((b,i)=>{
+     const [x,y,z]=xyz(b.GetPosition())
+     if(offTable(x,z)||y< -2||y>25||!Number.isFinite(x+y+z)){
+       remove(b);loose[i]=spawn(items[i])
+     }
+   })
+ }
+ function snapshot(){
+   return loose.map(b=>{
+     const q=b.GetRotation()
+     return [...xyz(b.GetPosition()),...xyz(q),q.GetW()].map(round)
+   })
+ }
+ return {step,snapshot,dispose(){
+   for(const b of all)remove(b)
+   for(const obj of [tmp,pos,rot,world])J.destroy(obj)
+ }}
+}
+export {kitchenWorld}
+
+// One independent authority per room. Link endpoints are always server
+// driver IDs or predefined anchors. A client cannot submit forces or poses
+// for a prop or another driver.
+export function sharedRoom(room){
+ let physics=null,epoch=0,links=[],requests=[],tick=0,prev=[],sag=0,roll=0,v=0,w=0
+ const drivers=room.drivers
+ const driver=id=>[...drivers].find(s=>s.id===id)
+ const involved=(l,s)=>l.a===s.id||l.b===s.id
+ const busy=s=>links.some(l=>involved(l,s))
+ const notice=(s,text)=>send(s,{notice:text})
+ function release(s){
+   links=links.filter(l=>!involved(l,s))
+   requests=requests.filter(l=>!involved(l,s))
+ }
+ function reset(dispose=false){
+   const generation=++epoch
+   physics?.dispose();physics=null;links=[];requests=[];prev=[]
+   sag=roll=v=w=tick=0
+   if(!dispose&&room.course)kitchenWorld().then(next=>{
+     if(epoch!==generation)next.dispose()
+     else physics=next
+   }).catch(e=>console.error('Kitchen physics unavailable',e))
+ }
+ function anchor(index){
+   const [x,z]=anchors[room.course][index]
+   return [x,(room.course?fixed(x,z):rockLevels[index])+.8,z]
+ }
+ function connect(s,b,index){
+   const p=hook(s.state,!!b),q=b?hook(b.state):anchor(index)
+   const length=distance(p,q)
+   if(length>35||length<1)return notice(s,'Move within 1–35 m of the hook')
+   release(s)
+   if(b)release(b)
+   links.push({a:s.id,b:b?.id||0,index,length,rate:0})
+ }
+ function action(s,packet){
+   const {action,target}=packet
+   if(action==='reset'&&Date.now()-(room.lastReset||0)<2000)return
+   if(action==='release')return release(s)
+   if(action==='reset'&&s===drivers.values().next().value){
+     room.lastReset=Date.now();reset();room.revision++
+     for(const d of drivers)d.state=null
+     return true
+   }
+   if(parked(s))return
+   const link=links.find(l=>l.a===s.id)
+   if(action==='reel'&&link&&[-1,0,1].includes(packet.rate)){
+     link.rate=packet.rate;link.until=Date.now()+420
+     return
+   }
+   if(busy(s))return
+   if(action==='anchor'&&Number.isInteger(target)&&target>=0&&target<anchors[room.course].length)return connect(s,null,target)
+   const other=driver(target)
+   if(!other||s===other||parked(other)||busy(other))return
+   if(action==='ask'){
+     if(distance(bodyPos(s),bodyPos(other))>32)return notice(s,'Move closer to that truck')
+     if(requests.some(l=>involved(l,s)||involved(l,other)))return
+     requests.push({a:s.id,b:target,until:Date.now()+20000})
+     notice(other,'Driver '+s.id+' offers a tow · Open Rescue')
+   }
+   if(action==='accept'&&requests.some(l=>l.a===target&&l.b===s.id&&l.until>Date.now()))connect(other,s)
+ }
+ function advance(dt){
+   if(physics){
+     try{physics.step(drivers,dt)}
+     catch(e){console.error('Shared prop simulation stopped',e);physics.dispose();physics=null;tick=0}
+   }
+   let load=0,tilt=0
+   if(room.course)for(const s of drivers){
+     if(!s.state)continue
+     const [x,y,z]=bodyPos(s)
+     if(abs(x)>2||z< -19||z> -3||y>4.9)continue
+     const weight=s.mass/3.42*(span(z)+.34*ramp(z))
+     load+=weight;tilt+=x*weight
+   }
+   v+=(min(.65,.33*load)-sag)*52*dt-v*6*dt
+   w+=(clamp(tilt*.12,-.22,.22)-roll)*46*dt-w*5*dt
+   sag+=v*dt;roll+=w*dt
+   requests=requests.filter(l=>l.until>Date.now()&&!parked(driver(l.a))&&!parked(driver(l.b)))
+   links=links.filter(l=>{
+     const a=driver(l.a),b=driver(l.b)
+     if(parked(a)||(l.b&&parked(b)))return false
+     const p=hook(a.state,!!b),q=b?hook(b.state):anchor(l.index)
+     const d=distance(p,q)
+     if(d>40||d-l.length>9)return false
+     if(Date.now()>l.until)l.rate=0
+     l.length=clamp(l.length+l.rate*3.2*dt,1,35)
+     const delta=q.map((n,i)=>(n-p[i])/max(.01,d))
+     const rel=delta[0]*((b?.state[5]||0)-a.state[5])+delta[2]*((b?.state[6]||0)-a.state[6])
+     const force=d<=l.length?0:clamp((d-l.length)*32+rel*6,0,a.state[b?36:35]===2?68:46)
+     l.data=[l.a,l.b,l.index,l.length,...p,...q,force,...delta].map(round)
+     return true
+   })
+ }
+ function broadcast(){
+   const objects=physics?.snapshot()||[]
+   const changed=[]
+   objects.forEach((row,i)=>{
+     if(!prev[i]||row.some((n,k)=>prev[i][k]!==n))changed.push([i,...row])
+   })
+   prev=objects
+   const info={world:true,revision:room.revision,bridge:[round(sag),round(roll)],links:links.map(l=>l.data).filter(Boolean),requests:requests.map(l=>[l.a,l.b])}
+   const delta=JSON.stringify({...info,objects:changed})
+   for(const s of drivers){
+     if(s.readyState!==1||s.bufferedAmount){s.full=true;continue}
+     if(s.full||tick%120===0)send(s,{...info,full:true,objects:objects.map((row,i)=>[i,...row])})
+     else s.send(delta)
+     s.full=false
+   }
+   tick++
+ }
+ reset()
+ return {release,reset,action,advance,broadcast}
+}
+export function updateTruck(s,a){
+ const key=a.slice(17,44).join(',')
+ if(s.key!==key){
+   s.key=key
+   s.mass=tune(fleet[a[17]],a.slice(18,44)).mass
+ }
+ s.lastUpdate=Date.now()
+ s.state=[s.id,...a]
+}

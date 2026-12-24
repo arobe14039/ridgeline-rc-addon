@@ -47,7 +47,7 @@ async function stop(){
   await verify(first)
   await page.evaluate(()=>{localStorage.saved='yes';document.querySelector('#garageBtn').click()})
   await stop()
-  fs.appendFileSync(dir+'/physics.js','\nwindow.newPhysics=true\n')
+  fs.appendFileSync(dir+'/physics.js','\nglobalThis.newPhysics=true\n')
   await start(port)
   const next=await version()
   assert.notEqual(first,next)
@@ -59,7 +59,7 @@ async function stop(){
   await verify(next)
   assert.deepEqual(await page.evaluate(()=>[window.newPhysics,localStorage.saved]),[true,'yes'])
   await stop()
-  fs.appendFileSync(dir+'/world.js','\nwindow.newWorld=true\n')
+  fs.appendFileSync(dir+'/world.js','\nglobalThis.newWorld=true\n')
   const loaded=page.waitForEvent('load')
   await start(port)
   await loaded

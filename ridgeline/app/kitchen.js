@@ -1,3 +1,4 @@
+import {items,span,ramp} from './shared.js'
 import {furnish} from './workshop.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
@@ -40,13 +41,41 @@ export function buildKitchen(){
    return tex
  }
  const mat=(color,props={})=>new T.MeshStandardMaterial({color,...props})
- const batches=new Map()
+ const batches=new Map(),loose=[],flex=[]
+ let target=null,bending=false
+ function part(index){
+   const group=new T.Group()
+   scene.add(group)
+   const item=items[index]
+   group.position.set(item.x,item.y,item.z)
+   if(item.kind==='pencil')group.rotation.x=PI/2
+   group.updateMatrix()
+   group.userData.inverse=group.matrix.clone().invert()
+   target=loose[index]=group
+ }
+ const endPart=()=>{target=null}
  function add(g,m,x,y,z,rx=0,ry=0,rz=0){
    g.applyMatrix4(new T.Matrix4().makeRotationFromEuler(new T.Euler(rx,ry,rz,'YXZ')).setPosition(x,y,z))
+   if(bending&&m!==shadow){
+     const mesh=new T.Mesh(g,m)
+     mesh.castShadow=mesh.receiveShadow=true
+     mesh.frustumCulled=false
+     flex.push([g.attributes.position,g.attributes.position.array.slice()])
+     scene.add(mesh)
+     return
+   }
+   if(target){
+     if(m===shadow)return
+     g.applyMatrix4(target.userData.inverse)
+     const mesh=new T.Mesh(g,m)
+     mesh.castShadow=mesh.receiveShadow=true
+     target.add(mesh)
+     return
+   }
    if(!batches.has(m))batches.set(m,[])
    batches.get(m).push(g.index?g.toNonIndexed():g)
  }
- const box=(m,x,y,z,w,h,d,r=0,rx=0,ry=0,rz=0)=>add(r?new RoundedBoxGeometry(w,h,d,1,r):new T.BoxGeometry(w,h,d),m,x,y,z,rx,ry,rz)
+ const box=(m,x,y,z,w,h,d,r=0,rx=0,ry=0,rz=0)=>add(bending&&d>5?new T.BoxGeometry(w,h,d,1,1,18):r?new RoundedBoxGeometry(w,h,d,1,r):new T.BoxGeometry(w,h,d),m,x,y,z,rx,ry,rz)
  const cylinder=(m,x,y,z,r,h,n=48)=>add(new T.CylinderGeometry(r,r,h,n),m,x,y,z)
  const ring=(m,x,y,z,r,t)=>add(new T.TorusGeometry(r,t,8,64),m,x,y,z,PI/2)
  const shadow=new T.MeshBasicMaterial({transparent:true,depthWrite:false,map:paint(128,128,c=>{
@@ -89,7 +118,9 @@ export function buildKitchen(){
  const pos=paper.attributes.position
  for(let i=0;i<pos.count;i++)pos.setY(i,.01+max(0,paperHeight(pos.getX(i),pos.getZ(i))))
  paper.computeVertexNormals()
- const height=surface(heightFieldGrid(pos.array),patches)
+ const sample=heightFieldGrid(pos.array)
+ const height=surface(sample,patches)
+ const solid=surface(sample,patches,true)
  const papier=mat(0xfffafa,{map:news,flatShading:true,roughness:.93})
  const hill=new T.Mesh(paper,papier);hill.castShadow=hill.receiveShadow=true;scene.add(hill)
  for(const side of [-1,1])for(let i=0;i<4;i++)box(tape,-11+side*6.96,.032,-4-4*i,1.38,.025,.55,0,0,(rand()-.5)*.36)
@@ -110,6 +141,7 @@ export function buildKitchen(){
    return mat(0xffffff,{map:label,metalness:.26,roughness:.31})
  })
  cans.forEach(([x,z],i)=>{
+   if(i>=4)part(i-4)
    shade(x,z,3.6,3.6)
    const body=new T.LatheGeometry([[.85,.08],[.98,.21],[1,.27],[1,2.78],[.85,3.06]].map(v=>new T.Vector2(...v)),64)
    for(let k=0;k<body.attributes.uv.count;k++)body.attributes.uv.setY(k,body.attributes.position.getY(k)/3.1)
@@ -118,7 +150,10 @@ export function buildKitchen(){
    cylinder(foil,x,3.045,z,.846,.055)
    ring(foil,x,3.075,z,.66,.016)
    add(new T.TorusGeometry(.15,.05,8,22).scale(1,1.75,1),foil,x,3.1,z,PI/2)
+   endPart()
  })
+ // Bend the actual ramp and slat vertices with the server spring.
+ bending=true
  // Corrugated approach ramps and separate craft sticks over the can piers.
  const slats=[0xffdfaa,0xffebb8,0xeacc94,0xffde91].map(color=>mat(color,{map:wood}))
  const slope=Math.atan(.575),length=hypot(5.6,3.22)
@@ -137,6 +172,7 @@ export function buildKitchen(){
  }
  for(let i=0;i<12;i++)box(slats[i%4],0,3.15,-13.2+i*.4,3.83,.14,.387,.066,0,(rand()-.5)*.012)
  shade(0,-11,7,11)
+ bending=false
  // Hand-cut pennants on skewers and sagging cotton string.
  function flag(x,y,z,color){
    cylinder(card,x,y+1.08,z,.044,2.16,10)
@@ -158,26 +194,30 @@ export function buildKitchen(){
  })})
  const covers=[blue,red,dark,yellow]
  books.forEach(([x,z,w,d,y],i)=>{
+   part(23+i)
    const m=covers[i%4]
    box(pages,x,y-.117,z,w-.13,.17,d-.12,.025)
    for(const dy of [-.215,-.02])box(m,x,y+dy,z,w,.04,d,.019)
    box(m,x-w/2+.07,y-.116,z,.16,.23,d,.071)
    for(const side of [-1,1])box(cream,x+side*(w/2-.24),y+.006,z,.024,.008,d-.48)
+   endPart()
  })
  for(const [i,[x,r]] of rollers.entries()){
+   part(14+i)
    add(new T.CylinderGeometry(r,r,6.2,6),covers[i%4],x,r,6,PI/2)
    add(new T.ConeGeometry(r,.51,6),cream,x,r,2.65,-PI/2)
    add(new T.ConeGeometry(.045,.15,6),dark,x,r,2.4,-PI/2)
    add(new T.CylinderGeometry(r,r,.35,16),foil,x,r,9,PI/2)
    shade(x,6,.9,8)
+   endPart()
  }
  const glaze=mat(0x2c9095,{roughness:.16})
- shade(16,-15,7,7)
+ shade(18,-15,7,7)
  const cup=new T.LatheGeometry([[0,.04],[1.74,.04],[1.93,.19],[2.12,4.3],[2.08,4.4],[1.95,4.4],[1.91,4.25],[1.8,.33],[0,.33]].map(v=>new T.Vector2(...v)),72)
- add(cup,glaze,16,0,-15)
- ring(cream,16,4.38,-15,2.02,.088)
- cylinder(mat(0x321104,{roughness:.18}),16,3.9,-15,1.935,.05)
- add(new T.TorusGeometry(1.22,.248,12,48).scale(1,1.19,1),glaze,17.96,2.34,-15)
+ add(cup,glaze,18,0,-15)
+ ring(cream,18,4.38,-15,2.02,.088)
+ cylinder(mat(0x321104,{roughness:.18}),18,3.9,-15,1.935,.05)
+ add(new T.TorusGeometry(1.22,.248,12,48).scale(1,1.19,1),glaze,19.96,2.34,-15)
  // Tape lanes and a worn checker strip at the staging area.
  const grid=paint(1024,128,(c,w,h)=>{
    c.fillStyle='#fff2d4';c.fillRect(0,0,w,h)
@@ -218,8 +258,10 @@ export function buildKitchen(){
    c.font='40px Georgia';c.fillText('•   VOL.  01   •',512,410)
  })
  const [bx,bz,bw,bd,by]=books.at(-1)
+ target=loose.at(-1)
  add(new T.PlaneGeometry(bw-.8,bd-.33),mat(0xffffff,{map:title,transparent:true}),bx,by+.009,bz,-PI/2)
- furnish({scene,patches,box,mat,add,paint,ring,cylinder,shade,flag,placard,foil,cream,card,dark,red,blue,yellow,rand})
+ endPart()
+ furnish({part,endPart,scene,patches,box,mat,add,paint,ring,cylinder,shade,flag,placard,foil,cream,card,dark,red,blue,yellow,rand})
  // Batch static geometry by material to keep draw calls down.
  for(const [m,parts] of batches){
    const item=new T.Mesh(mergeGeometries(parts),m)
@@ -231,7 +273,17 @@ export function buildKitchen(){
  const flecks=new T.Points(dust,new T.PointsMaterial({size:.032,color:0xffeabd,transparent:true,opacity:.52,depthWrite:false}))
  scene.add(flecks)
  let time=0
- return {scene,height,update(dt,x=0,z=0){
+ let sag=0,tilt=0
+ function deflect(x,z){return (sag+tilt*x)*span(z)+sag*.34*ramp(z)}
+ function bridge(depth,angle){
+   if(sag===depth&&tilt===angle)return
+   sag=depth;tilt=angle
+   for(const [pos,original] of flex){
+     for(let i=0;i<pos.count;i++)pos.setY(i,original[3*i+1]-deflect(original[3*i],original[3*i+2]))
+     pos.needsUpdate=true
+   }
+ }
+ return {scene,height,solid,loose,bridge,deflect,update(dt,x=0,z=0){
    // Keep shadow resolution local even at the far corners.
    sun.target.position.set(x,0,z)
    sun.position.set(x-19,27,z-20)

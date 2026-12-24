@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.7.0
+
+- Shared kitchen physics for loose cans, fruit, pencils, books, and a load-sensitive bridge and ramps.
+- Room-owned object state, late-join snapshots, automatic prop recovery and host reset.
+- Land on another truck from a ledge or ramp. Roof contact depends on tire spacing and the lower vehicle’s footprint.
+- Rescue gear on both courses. Attach to anchors, accept a tow, reel or pay out, detach, and right an overturned truck.
+- Upgrade the winch bumper or tow package for stronger pulls.
+
 ## 1.6.0
 
 - Jolt driving adds independent front and rear differential choices, per-wheel slip and rotation, and grip changes across surface boundaries.

@@ -3,7 +3,7 @@
 import init from './vendor/jolt-1.1.2.js'
 import * as T from './node_modules/three/build/three.module.js'
 let runtime
-async function createWorld(collisions){
+export async function createWorld(collisions){
  const J=await (runtime??=init())
  const settings=new J.JoltSettings()
  settings.mMaxWorkerThreads=0

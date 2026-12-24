@@ -28,3 +28,18 @@ test('vehicles on different ledges and separated trucks miss',()=>{
  b.p.copy(a.p);b.p.x+=2.2
  assert.equal(collideRigs(a,b),false)
 })
+
+test('truck landing from above rests on another rig and drops after it leaves',async()=>{
+ const {supportOnRigs}=await import('../ridgeline/app/physics.js')
+ const a=rig(cj5),b=rig()
+ a.p.y+=2.3
+ for(let i=0;i<400;i++){
+  supportOnRigs(a,[{proxy:b}])
+  a.step(0,0,true,false)
+  assert.equal(collideRigs(a,b),false)
+ }
+ assert.ok(a.p.y>b.p.y+1.4)
+ supportOnRigs(a,[])
+ for(let i=0;i<400;i++)a.step(0,0,true,false)
+ assert.ok(a.p.y<1)
+})

@@ -2,7 +2,7 @@ import * as T from './node_modules/three/build/three.module.js'
 import {dishes,fruit,bowls,jars,towers,pins,highRoad} from './tabletop.js'
 const {sin,cos,PI}=Math
 
-export function furnish({scene,patches,box,mat,add,paint,ring,cylinder,shade,flag,placard,foil,cream,card,dark,red,blue,yellow,rand}){
+export function furnish({part,endPart,scene,patches,box,mat,add,paint,ring,cylinder,shade,flag,placard,foil,cream,card,dark,red,blue,yellow,rand}){
  const porcelain=mat(0xfff8df,{roughness:.17}),ink=mat(0x15395a),mint=mat(0x73cbbb,{roughness:.23})
  const orange=mat(0xfa5617),rubber=mat(0x1d2224),steel=mat(0xb1b9b9,{metalness:.72,roughness:.32})
  const glow=mat(0xffefb2,{emissive:0xffab49,emissiveIntensity:2.1})
@@ -190,10 +190,12 @@ export function furnish({scene,patches,box,mat,add,paint,ring,cylinder,shade,fla
  const matLeaf=mat(0x467426)
  const rind=[0xff8810,0xc1c82e,0xffbf18].map(c=>mat(c,{bumpMap:speckle,bumpScale:.13,roughness:.42}))
  fruit.forEach(([x,z],i)=>{
+   part(4+i)
    shade(x,z,5.9,5.9)
    add(new T.SphereGeometry(1.65,32,24).scale(1,.978,1),rind[i%3],x,1.62,z)
    cylinder(handle,x,3.23,z,.087,.46,9)
    add(new T.SphereGeometry(1,12,8).scale(.72,.052,.31),matLeaf,x+.56,3.4,z,.22,.41,.32)
+   endPart()
  })
  // A pit mat, battery packs with silicone leads, and stacks of spare tires.
  box(ink,0,.022,32,48,.038,10,.014)

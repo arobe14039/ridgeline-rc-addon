@@ -6,7 +6,7 @@ Select a vehicle in the trail menu, then open **Garage** with the toolbar, E or 
 
 Option cards show a key resulting statistic. Hover over a card for changes from the current preview. The full stats panel compares your preview with the saved build. Each vehicle saves separately on the current browser and site. Applying parts settles the rig on nearby stable ground.
 
-Stats use the game's simulated units. Speed is a level-ground estimate at full throttle. Tires, gearing, mass, throttle response, suspension and collision geometry affect driving. Paint, wheel color, upholstery or trim and glass tint are cosmetic. The winch and hitch are visual bumper equipment with mass and contact geometry. They do not tow.
+Stats use the game's simulated units. Speed is a level-ground estimate at full throttle. Tires, gearing, mass, throttle response, suspension and collision geometry affect driving. Paint, wheel color, upholstery or trim and glass tint are cosmetic. Winch and tow upgrades also improve cable pull.
 
 ## Repository updates
 
@@ -71,3 +71,18 @@ Switch **Driving · Classic** to **Driving · Jolt** in the game menu. Select **
 - **Open** allows the inside and outside wheels to turn freely at different speeds. A tire with little grip can spin away power.
 
 The transfer case stays locked. The RC solver samples the center and shoulders of each tire, applies load and combined slip limits, and couples each wheel’s reaction to the motor and axle. The garage’s tire inserts change vertical compliance. Flour, smooth dishes, towel fabric, the race circuit and sandstone use estimated grip values. These are simulation settings, not measured tire data. Classic keeps its original locked drivetrain.
+
+## Shared course physics and rescue · Phases 4–6
+
+The Home Assistant add-on runs one Jolt simulation per occupied kitchen. Both Classic and Jolt drivers can knock over four loose cans, roll fruit and pencils and move books. The four support cans stay fixed. The deck and approaches flex with truck weight. Each room shares object poses and bridge motion. Objects off the table respawn. The host can choose **Reset loose props** to restore the setup and clear cables. The course resets when the last driver leaves.
+
+The server uses simplified truck shapes to push objects. Local trucks still use their selected driving solver. Tires can ride over moving books, pencils and fallen cans. Loose objects are not a fully two-way rigid-body simulation. Latency can affect contact. Red Rock Pass retains its original terrain.
+
+Open **Rescue** on either course with T, Xbox D-pad right or the on-screen button. Choose an orange anchor by compass bearing and distance. To tow, park ahead of another driver within 32 game units and choose **Tow driver**. They have 20 seconds to open Rescue and accept. The line connects your rear bumper to their front. Release the throttle on the towed truck to freewheel. The driver who initiated the line controls its length.
+
+- Hold Q or D-pad up to reel in. Hold F or D-pad down to pay out. Touch players can hold the on-screen buttons.
+- Press T, D-pad right or **Detach** to release. Either driver can detach. Recovery, garage entry, excess stretch, disconnects and course changes clear the line.
+- Choose **Right truck** to set the truck upright where it sits. R or Xbox B still returns to a recent stable spot.
+- All builds have a basic 46 N line. Fit the front winch bumper for 68 N anchor pull or the rear tow package for 68 N towing pull.
+
+The server decides cable ownership, tension, bridge loading and shared item positions. It runs the prop world at 30 updates per second with two physics substeps. Truck motion and terrain contacts stay on the players’ devices at 180 Hz. An active kitchen requires more server memory and CPU than the previous position relay.

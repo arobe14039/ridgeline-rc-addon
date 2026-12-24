@@ -60,7 +60,7 @@ export class Crawler {
   step(gas,steering,brake=false,low=false,chassis=null){
     const {shell,radius,bump,droop,spring}=this.model
     const d=this.model.drive??stockDrive
-    const dt=STEP,h=this.height,{q,p,v,omega}=this
+    const dt=STEP,h=this.supportHeight||this.height,{q,p,v,omega}=this
     const up=new V(0,1,0).applyQuaternion(q)
     if(chassis)chassis.begin(this,up)
     const nose=new V(0,0,-1).applyQuaternion(q)
@@ -137,7 +137,7 @@ export class Crawler {
     const motor=d.thrust*clamp((target-this.drive)*(low?10:3),low?-15:-10,low?15:10)
     this.drive+=dt*((gas&&!brake?motor:0)-reaction-d.loss*this.drive)/d.spinMass
     if(!gas||brake){
-      const drag=(brake?24:d.drag)*dt/d.spinMass
+      const drag=(brake?24:this.freewheel?.25:d.drag)*dt/d.spinMass
       this.drive-=clamp(this.drive,-drag,drag)
     }
     this.spin=(this.spin-this.drive*dt/radius)%(2*Math.PI)
@@ -178,8 +178,33 @@ function footprint(rig){
  return {right,back,center,span,vertical}
 }
 
+// Only enable roof contact from above. Side strikes still use the
+// horizontal impulse solver, so a bumper cannot launch a truck onto a roof.
+function above(upper,lower){
+ const top=lower.q.x**2+lower.q.z**2>.5?lower.model.radius+lower.model.droop-.1:
+   lower.model.body==='jeep'?1:1.17
+ return upper.p.y-lower.p.y>top+upper.model.radius-.13
+}
+export function supportOnRigs(truck,others){
+ truck.supportHeight=null
+ for(const {proxy:b} of others){
+   if(truck.p.distanceToSquared(b.p)>25||!above(truck,b))continue
+   const box=footprint(b),base=truck.supportHeight||truck.height
+   const width=box.span(box.right),length=box.span(box.back)
+   const surface=(x,z)=>{
+     const dx=x-box.center.x,dz=z-box.center.z
+     const y=base(x,z)
+     if(abs(dx*box.right.x+dz*box.right.z)>width||
+        abs(dx*box.back.x+dz*box.back.z)>length)return y
+     return max(y,box.vertical({x,z})[1])
+   }
+   surface.grip=base.grip
+   truck.supportHeight=surface
+ }
+}
+
 export function collideRigs(a,b,tie=1){
- if(a.p.distanceToSquared(b.p)>25)return false
+ if(a.p.distanceToSquared(b.p)>25||above(a,b)||above(b,a))return false
  const A=footprint(a),B=footprint(b),delta=B.center.clone().sub(A.center)
  let depth=Infinity,n
  for(const axis of [A.right,A.back,B.right,B.back]){

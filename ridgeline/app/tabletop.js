@@ -40,16 +40,16 @@ export const books=Array.from({length:9},(_,i)=>[10+sin(i*.77)*.64,-10+i*.09,8.7
 export const cans=[[-2.52,-8.6],[2.52,-8.6],[-2.52,-13.4],[2.52,-13.4],[6,3],[11,6],[16,2],[-17,3]]
 export const rollers=Array.from({length:9},(_,i)=>[-15+i*1.27,.12+(i%3)*.026])
 export const deck=z=>max(0,min(3.22,(-z-3)*.575,(z+19)*.575))
-export function surface(paper,patches=terrainPatches()){
- const outside=outerSurface(patches)
+export function surface(paper,patches=terrainPatches(),live=false){
+ const outside=outerSurface(patches,live)
  const height=(x,z)=>{
   if(abs(x)>20||z< -22||z>11)return outside(x,z)
   let h=x< -4&&x> -18&&z< -2&&z> -18?max(0,paper(x,z)):0
   if(abs(x)<1.91&&z< -3&&z> -19)h=deck(z)+.024*cos(z*PI*5)
-  if(x>4&&z<0)for(const [u,v,w,d,y] of books)if(abs(x-u)<w/2&&abs(z-v)<d/2)h=y
-  if(x< -3&&abs(z-6)<3.1)for(const [u,r] of rollers)if(abs(x-u)<r)h=r+Math.sqrt(r*r-(x-u)**2)
-  for(const [u,v] of cans)if(abs(x-u)<1.04&&abs(z-v)<1.04&&hypot(x-u,z-v)<1.04)h=3.15
-  if(hypot(x-16,z+15)<2.13)h=4.4
+  if(!live&&x>4&&z<0)for(const [u,v,w,d,y] of books)if(abs(x-u)<w/2&&abs(z-v)<d/2)h=y
+  if(!live&&x< -3&&abs(z-6)<3.1)for(const [u,r] of rollers)if(abs(x-u)<r)h=r+Math.sqrt(r*r-(x-u)**2)
+  for(const [u,v] of (live?supports:cans))if(abs(x-u)<1.04&&abs(z-v)<1.04&&hypot(x-u,z-v)<1.04)h=3.15
+  if(hypot(x-18,z+15)<2.13)h=4.4
   return h
  }
  height.grip=kitchenGrip
@@ -107,8 +107,10 @@ export const fruit=[[26,-1],[31,6],[36,-3],[40,4],[44,-1],[48,8],[52,1],[54,-7],
 export const bowls=[[-51,-48,4.5,4.8],[-30,-48,3.8,4],[-53,26,4.5,4.8],[53,-49,4.5,4.8],[53,27,4,4.2]]
 export const jars=[[-20,-27],[-15,-29],[-9,-27],[10,-28],[16,-29],[21,-27],[-25,13],[25,13],[-25,49],[25,49]]
 export const towers=[[-19,-47,0],[-8,-48,1],[4,-47,2],[16,-48,0],[-5,-29,2],[5,-29,1]]
+const supports=cans.slice(0,4)
+const looseFruit=fruit.map(([x,z])=>[x,z,1.65,3.24])
 const extraProps=[
- ...fruit.map(([x,z])=>[x,z,1.65,3.24]),...bowls,
+ ...bowls,
  ...jars.map(([x,z])=>[x,z,1.48,4.9]),
  ...towers.flatMap(([x,z])=>[-2.4,0,2.4].map(d=>[x+d,z,1.75,10.4])),
  ...[39.4,48.6].map(z=>[0,z,.3,5]),
@@ -118,7 +120,7 @@ const extraProps=[
  ...[-14,14].flatMap(x=>[-41,-33].map(z=>[x,z,.16,10]))
 ]
 // Small spatial bins keep tire probes independent of total course size.
-function outerSurface(patches){
+function outerSurface(patches,live){
  const bins=new Map()
  const key=(i,j)=>i*64+j
  function zone(x,z,w,d,fn){
@@ -134,7 +136,7 @@ function outerSurface(patches){
  zone(0,-37,52,6.4,u=>highRoad(u))
  for(const [x,z,w,d,y] of dishes)zone(x,z,w,d,()=>y)
  for(const [x,z,r] of pins)zone(x,z,2*r,9.6,u=>r+Math.sqrt(max(0,r*r-u*u)))
- for(const [x,z,r,h] of extraProps)zone(x,z,r*2,r*2,(u,v)=>u*u+v*v<=r*r?h:0)
+ for(const [x,z,r,h] of (live?extraProps:extraProps.concat(looseFruit)))zone(x,z,r*2,r*2,(u,v)=>u*u+v*v<=r*r?h:0)
  return (x,z)=>{
    const entries=bins.get(key(Math.floor(x/6),Math.floor(z/6)))
    let h=0
@@ -145,11 +147,12 @@ function outerSurface(patches){
 
 // Upright cans and the mug have solid walls. Keep a truck below the lid
 // from treating a vertical side as a ramp, while allowing roof-top contact.
-const props=[...extraProps,...cans.map(([x,z])=>[x,z,1,3.15]),[16,-15,2.12,4.4]]
-export function bumpProps(rig){
+const fixedProps=[...extraProps,...supports.map(([x,z])=>[x,z,1,3.15]),[18,-15,2.12,4.4]]
+const props=[...looseFruit,...extraProps,...cans.map(([x,z])=>[x,z,1,3.15]),[18,-15,2.12,4.4]]
+export function bumpProps(rig,live=false){
  const {p,v,model,yaw}=rig,c=cos(yaw),s=sin(yaw)
  const width=(model.track+model.width)/2
- for(const [x,z,r,h] of props){
+ for(const [x,z,r,h] of (live?fixedProps:props)){
    if(p.y>h+.12||abs(p.x-x)>r+2||abs(p.z-z)>r+2)continue
    const dx=(p.x-x)*c-(p.z-z)*s,dz=(p.x-x)*s+(p.z-z)*c
    const u=dx-max(-width,min(width,dx)),w=dz-max(model.pick.rear?-1.76:-1.57,min(model.pick.front?1.76:1.54,dz))

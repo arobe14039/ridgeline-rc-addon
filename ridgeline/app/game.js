@@ -1,3 +1,4 @@
+import {createRescue} from './rescue.js'
 import {diffNames} from './drivetrain.js'
 import {createSound} from './audio.js'
 import {buildKitchen} from './kitchen.js'
@@ -8,7 +9,7 @@ import {buildWorld,tiles,places as rockPlaces,region as rockRegion,wash,extent a
 import {createWeather,mesaGeometry,sandstone,bladeGeometry,grassMaterial,saguaro} from './weather.js'
 import {buildVehicle,fitVehicle,pose,contactShadows} from './vehicle.js'
 import {fleet} from './models.js'
-import {Crawler,STEP,collideRigs} from './physics.js'
+import {Crawler,STEP,collideRigs,supportOnRigs} from './physics.js'
 import * as T from './node_modules/three/build/three.module.js'
 const $=id=>document.getElementById(id),desert=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.05,350),gl=new T.WebGLRenderer({antialias:true,alpha:true})
 let scene=desert,course=0,revision=-1,host=null,places,extent,unit
@@ -39,7 +40,8 @@ const ambient=new T.HemisphereLight(0xfff3ef,0xbf948b,1.65)
 scene.add(sun,sun.target,ambient)
 const weather=createWeather(scene,sun,ambient)
 const {terrain,height:rockHeight}=buildWorld()
-const terrainHeight=(x,z)=>course?kitchen.height(x,z):rockHeight(x,z)
+let rescue
+const terrainHeight=(x,z)=>course?rescue.height(x,z):rockHeight(x,z)
 terrainHeight.grip=(x,z)=>course?kitchen.height.grip(x,z):rockHeight.grip(x,z)
 const data=document.createElement('canvas');data.width=data.height=1024
 let ctx=data.getContext('2d')
@@ -92,9 +94,18 @@ for(let [geo,groups] of batches){
  }
 }
 const kitchen=buildKitchen()
+rescue=createRescue(kitchen,packet=>{
+ if(packet.action==='right'){
+   rescue.release()
+   teleport({x,z,a})
+   return
+ }
+ if(socket?.readyState===1)socket.send(JSON.stringify({revision,...packet}))
+})
 function loadCourse(index){
  course=index
  scene=course?kitchen.scene:desert
+ rescue.course(scene,index,course?kitchen.solid:rockHeight)
  places=course?tablePlaces:rockPlaces
  extent=course?66:rockExtent
  unit=extent/360
@@ -154,6 +165,7 @@ function stable(){
   &&sim.omega.length()<1.1&&sim.q.x**2+sim.q.z**2<.052
 }
 function teleport(point){
+ rescue.release()
  sim.reset(point.x,point.z,point.a)
  x=sim.p.x;z=sim.p.z;a=sim.yaw
  cameraHeight=sim.p.y;speed=accumulator=orbit=0
@@ -179,6 +191,7 @@ const garage=createGarage(gl,resize,settings=>{
  teleport(slot)
 })
 function openGarage(){
+ rescue.release()
  keys={};drag=null
  panel.close();atlas.close()
  garage.open(sim.model)
@@ -194,6 +207,7 @@ function key(e){
  if(k==='e')return openGarage()
  if(k==='m')toggleMap()
  if(atlas.open||panel.open)return
+ if(k==='t')rescueMenu()
  if(k==='g')shift()
  if(k==='r')recover()
  if(k==='c')view=(view+1)%3
@@ -250,6 +264,8 @@ function connect(){
  socket.onmessage=e=>{
  let msg=JSON.parse(e.data)
  if(typeof msg==='number'){id=msg;return}
+ if(msg.notice){rescue.notify(msg.notice);return}
+ if(msg.world){if(msg.revision===revision)rescue.receive(msg,id);return}
  if(!Array.isArray(msg)){roomUpdate(msg);return}
  states=msg
  $('players').textContent=max(1,msg.length)+' ONLINE';$('dot').style.background='#99f7ab'
@@ -280,7 +296,7 @@ function connect(){
    if(spot.x!==x||spot.z!==z)teleport(spot)
  }
  }
- socket.onclose=()=>{clearPeers();host=null;if(panel.open)courseMenu();$('players').textContent='OFFLINE';$('dot').style.background='orange';setTimeout(connect,2000)}
+ socket.onclose=()=>{rescue.clear();clearPeers();host=null;if(panel.open)courseMenu();$('players').textContent='OFFLINE';$('dot').style.background='orange';setTimeout(connect,2000)}
 }
 connect()
 setInterval(()=>{if(!joining&&socket.readyState===1)socket.send(JSON.stringify({revision,state:[x,z,a,speed,garage.openNow?0:sim.v.x,garage.openNow?0:sim.v.z,sim.p.y,...sim.q.toArray(),sim.steer,sim.spin,...sim.wheels.map(w=>w.length),selection,...sim.model.settings,garage.openNow?0:sim.omega.y,+garage.openNow,sequence=(sequence+1)%10000,...sim.wheels.map(w=>w.spin)].map(v=>+v.toFixed(5))}))},33)
@@ -368,6 +384,11 @@ async function toggleJolt(){
  }catch(error){stopJolt(error)}
  finally{loadingJolt=false;physicsButton()}
 }
+function rescueMenu(){
+ if(rescue.attached){rescue.release();return}
+ show('RESCUE')
+}
+$('rescue').onclick=rescueMenu
 function show(title){
  courseMenu()
  $('title').textContent=title
@@ -412,7 +433,12 @@ function show(title){
  $('actions').append(test)
  physicsButton()
  if(!course)weather.menu($('actions'))
+ rescue.menu($('actions'),sim,states,course,host===id)
+ if(title==='RESCUE'){
+   $('info').textContent='Select an orange anchor or offer a tow. Hold Q / F or D-pad up / down to reel in or pay out. T or D-pad right detaches. The winch bumper increases pulling force.'
+ }
  panel.showModal()
+ if(title==='RESCUE')$('tools').querySelector('button')?.focus()
 }
 $('menu').onclick=()=>show('TRAIL MENU');$('online').onclick=()=>show('MULTIPLAYER')
 const m=$('map').getContext('2d'),atlas=$('atlas'),large=$('relief').getContext('2d')
@@ -421,9 +447,10 @@ chart.width=chart.height=cells
 const paper=chart.getContext('2d'),image=paper.createImageData(cells,cells)
 chartTerrain()
 function chartTerrain(){
+const chartHeight=course?kitchen.height:rockHeight
 for(let j=0;j<cells;j++)for(let i=0;i<cells;i++){
- const u=i*unit-extent,v=j*unit-extent,h=terrainHeight(u,v)
- const east=terrainHeight(u+unit,v),north=terrainHeight(u,v-unit)
+ const u=i*unit-extent,v=j*unit-extent,h=chartHeight(u,v)
+ const east=chartHeight(u+unit,v),north=chartHeight(u,v-unit)
  const light=max(.34,min(1.35,.84+1.1*(east-north)))
  const contour=floor(h/2)!==floor(east/2)||floor(h/2)!==floor(north/2)
  const shade=(contour?.71:1)*light
@@ -529,6 +556,7 @@ function controller(dt){
  }else if(hit(9))show('TRAIL MENU')
  else if(hit(5))openGarage()
  else{
+   if(hit(15))rescueMenu()
    if(hit(2))shift()
    if(hit(3))view=(view+1)%3
    if(hit(1))recover()
@@ -536,7 +564,7 @@ function controller(dt){
    const look=axis(pad.axes[2]||0,.17)
    orbit-=look*dt*3
    const throttle=axis(pad.buttons[7].value-pad.buttons[6].value,.035)
-   result={gas:throttle*(down[4]?.35:1),steering:axis(-pad.axes[0]),brake:down[0],look}
+   result={reel:Number(!!down[13])-Number(!!down[12]),gas:throttle*(down[4]?.35:1),steering:axis(-pad.axes[0]),brake:down[0],look}
  }
  previous=down
  return result
@@ -625,11 +653,15 @@ function frame(now){
  const brake=keys[' ']||input.brake
  if(panel.open||atlas.open)gas=0
 
+ rescue.update(scene,sim,dt,panel.open||atlas.open?0:input.reel||Number(!!keys.f)-Number(!!keys.q))
  let impact=0
  accumulator+=dt
  while(accumulator>=STEP){
    accumulator-=STEP
 
+   supportOnRigs(sim,joining?[]:others.values())
+   rescue.pull(sim,STEP)
+   sim.freewheel=rescue.towed&&!gas&&!brake
    const vx=sim.v.x,vz=sim.v.z
    try{
      sim.step(gas,steering,brake||panel.open||atlas.open,low,chassis)
@@ -640,7 +672,7 @@ function frame(now){
      recover()
      break
    }
-   if(course)bumpProps(sim)
+   if(course)bumpProps(sim,rescue.live)
    for(const [uid,o] of others){
      const b=o.proxy
      b.age+=STEP
