@@ -32,10 +32,12 @@ Baseline · [1.17.0](../ridgeline/CHANGELOG.md) · [Architecture](game-architect
 
 ## Phase 3 · Multiplayer and local co-op
 
-- [ ] **3A** Measure position corrections during head-on impacts, side swipes, towing and magnet lifts. Test at 0, 80 and 150 ms round-trip latency with jitter and 1% packet loss.
-- [ ] **3B** Improve interpolation and contact reconciliation where recordings show divergence. Smooth ordinary corrections while keeping recoveries and course changes immediate.
+[1.20.0 replay, load measurements and remaining live validation](multiplayer.md). The add-on container was tested on cloud Linux. Deployment hardware and a live eight-seat session remain open.
+
+- [x] **3A** Measure position corrections during head-on impacts, side swipes, towing and magnet lifts. Test at 0, 80 and 150 ms round-trip latency with jitter and 1% packet loss.
+- [x] **3B** Improve interpolation and contact reconciliation where recordings show divergence. Smooth ordinary corrections while keeping recoveries and course changes immediate.
 - [ ] **3C** Load-test the Home Assistant host with 2, 4 and 8 drivers. Track CPU, memory, simulation time and bandwidth. Set a tested room limit.
-- [ ] **3D** Exercise controller disconnects, rejoining, two local drivers plus online friends, host departure and course changes during a rescue.
+- [x] **3D** Exercise controller disconnects, rejoining, two local drivers plus online friends, host departure and course changes during a rescue.
 
 **Exit** — Complete a 30-minute mixed session at the supported room size with no persistent overlapping vehicles, stranded cables, lost controls or mismatched courses. Verify both sides of every recorded collision.
 

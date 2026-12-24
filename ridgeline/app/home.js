@@ -58,6 +58,7 @@ export function createHome({enter}){
      meta.textContent=courseNames[lobby.course]
      count.className='hcount'
      count.textContent=lobby.drivers===1?'1 driver':lobby.drivers+' drivers'
+     if(lobby.drivers>=8){row.disabled=true;count.textContent='Full · 8/8'}
      if(lobby.drivers)count.classList.add('live')
      row.append(title,meta,count)
      row.onclick=()=>go({room:lobby.room})

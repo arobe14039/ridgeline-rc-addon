@@ -28,6 +28,10 @@ Laptop mode caps the 3D view at roughly 1280 × 720 pixels on a widescreen displ
 
 ## Home screen and lobbies
 
+Each room supports **eight drivers**, including both split-screen seats. Full rooms appear disabled in the lobby list. If a shared link leads to a full room, choose another lobby or start a private room. A local second player can join once a seat opens.
+
+Peer movement smooths between updates. Recoveries and course changes take effect immediately. The Performance JSON export includes a network section with recent correction distances in simulation meters.
+
 The game opens on the home screen. Nothing is sent to the server until you pick a lobby.
 
 - **Find a lobby** lists open lobbies with their course and driver count. Type to search by name or course. The list refreshes every few seconds.
@@ -45,6 +49,7 @@ Use **Fullscreen** on the home screen or the **⛶** button in the game toolbar 
 
 Start driving in any room. Press **X** on a second Xbox controller or the keyboard, or click **Press X to join** in the upper right. The left view stays with player one. Player two joins on the right at camp and can pick a vehicle in their own menu. Each player has separate garage saves. Both count as drivers in the same online room.
 
+- If a controller disconnects, reconnect it or use an unassigned gamepad. The remaining pad keeps its own seat.
 - With two controllers, drive with the first and press X on the second. A controller already driving player one keeps X for shifting.
 - With one controller and a keyboard, drive with WASD and press X on the unused controller to give it to player two.
 - With one keyboard, player one uses WASD and Space. Player two uses the arrow keys, Enter to brake, Backspace to recover, comma to shift and period to change camera. Use the corner button to join while flying, since X strafes the helicopter.

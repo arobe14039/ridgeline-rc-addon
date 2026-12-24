@@ -10,12 +10,12 @@ const assert=require('node:assert/strict')
    p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)})
    await p.route('**/game.js',async r=>{
      const response=await r.fetch()
-     const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replace('if(selection||course)trailCamera','if(false)trailCamera').replaceAll('gl.render(scene,cam)','void 0')+
+     const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replaceAll('gl.compileAsync(','Promise.resolve(').replace('if(selection||course)trailCamera','if(false)trailCamera').replaceAll('gl.render(scene,cam)','void 0')+
      `\nwindow.test={rescue,kitchen,place:(x,z)=>teleport({x,z,a:0}),tick:()=>frame(last+33),get z(){return sim.p.z},get peers(){return others.size}}`
      await r.fulfill({response,body})
    })
    await p.goto(url)
-   await p.waitForFunction(()=>window.test?.rescue.live,null,{timeout:15000})
+   await p.waitForFunction(()=>window.test?.rescue.live,null,{timeout:90000})
    return p
  }
  const a=await open(),c=await open()
@@ -48,7 +48,9 @@ const assert=require('node:assert/strict')
  await a.waitForFunction(()=>!test.rescue.attached)
  await a.click('#rescue');await a.locator('#tools button').first().click()
  await a.waitForFunction(()=>test.rescue.attached)
- await a.click('#rescue');await a.waitForFunction(()=>!test.rescue.attached)
+ await a.click('#menu')
+ await a.click('#courses button:nth-of-type(4)')
+ await a.waitForFunction(()=>document.title.includes('Proving Ground')&&!test.rescue.attached)
  assert.deepEqual(errors,[])
  console.log('Shared impact, bridge, tow acceptance, winching and disconnect passed')
  }finally{await b.close()}

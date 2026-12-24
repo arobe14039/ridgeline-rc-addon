@@ -3,6 +3,7 @@
 export const guest=window!==parent && window.frameElement?.id==='copilot'
 export function localPlayers(resize,canJoin,key,release,flying){
  const body=document.body,button=document.getElementById('joinLocal')
+ let first=null
  let frame=null,second=null,held=new Set(),used=null
  const local={key,release,get second(){return second},get active(){return !!frame},leave}
  window.localSeat=local
@@ -32,7 +33,7 @@ export function localPlayers(resize,canJoin,key,release,flying){
  function leave(){
    if(!frame)return
    frame.remove()
-   frame=null;second=null
+   frame=null;second=null;first=null
    body.classList.remove('duo','joiningLocal')
    button.innerHTML='Press <b>X</b> to join'
    release();resize();window.focus()
@@ -59,7 +60,20 @@ export function localPlayers(resize,canJoin,key,release,flying){
  const pressed=g=>g.buttons[2]?.pressed
  function select(pads,active){
    if(guest)return pads.find(g=>g.index===host.second)
+   // Reserve a disconnected seat for its pad. An unassigned replacement
+   // can claim the vacant seat without taking the other player's controls.
+   if(frame){
+     if(first===null&&second===null&&pads.length)first=pads[0].index
+     if(!pads.some(g=>g.index===second)){
+       const spare=pads.find(g=>g.index!==first)
+       if(spare)second=spare.index
+     }
+     const p1=pads.find(g=>g.index===first)||pads.find(g=>g.index!==second)
+     if(p1)first=p1.index
+     return p1
+   }
    const primary=pads.find(g=>g.index===active)||pads[0]
+   first=primary?.index??null
    if(!frame&&canJoin()&&document.hasFocus()){
      // A pad already driving P1 keeps X for shifting. An unused pad can join.
      const joining=pads.find(g=>pressed(g)&&!held.has(g.index)&&
@@ -68,10 +82,7 @@ export function localPlayers(resize,canJoin,key,release,flying){
      if(primary&&(primary.buttons[7]?.value>.05||primary.buttons[6]?.value>.05||Math.abs(primary.axes[0])>.25))used=primary.index
    }
    held=new Set(pads.filter(pressed).map(g=>g.index))
-   if(frame&&second===null){
-     const next=pads.find(g=>g!==primary)
-     if(next)second=next.index
-   }
+   if(frame&&first===second)first=null
    return pads.find(g=>g.index===active&&g.index!==second)||pads.find(g=>g.index!==second)
  }
  return {select,join,focused:()=>guest?parent.document.hasFocus():document.hasFocus(),leave:host.leave}

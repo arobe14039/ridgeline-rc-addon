@@ -1,3 +1,6 @@
+import {reconcile,advancePeer,corrections} from './network.js'
+const network=corrections()
+let epoch=0,networkLead=0
 import {buildLab,stations,Recorder} from './lab.js'
 import {clearDistance} from './camera.js'
 const recorder=new Recorder()
@@ -296,6 +299,7 @@ function stable(){
   &&sim.omega.length()<1.1&&sim.q.x**2+sim.q.z**2<.052
 }
 function teleport(point){
+ epoch=(epoch+1)%10000
  rescue.release()
  stunts.reset()
  sim.supportHeight=null
@@ -384,6 +388,7 @@ function freeSpot(point){
  return point
 }
 function clearPeers(){
+ network.reset();networkLead=0
  for(const o of others.values())scene.remove(o.p)
  others.clear()
  states=[]
@@ -420,7 +425,7 @@ function connect(){
  socket.onmessage=e=>{
  let msg=JSON.parse(e.data)
  if(typeof msg==='number'){id=msg;return}
- if(Number.isFinite(msg.pong)){stats.pong(performance.now()-msg.pong);return}
+ if(Number.isFinite(msg.pong)){const rtt=performance.now()-msg.pong;stats.pong(rtt);networkLead=Math.min(.15,rtt/1000);return}
  if(msg.notice){rescue.notify(msg.notice);return}
  if(msg.world){if(msg.revision===revision)rescue.receive(msg,id);return}
  if(!Array.isArray(msg)){roomUpdate(msg);return}
@@ -442,8 +447,10 @@ function connect(){
  const [turn=0,parked=0,seq]=body.slice(38)
  if(seq===undefined||rig.seq!==seq){
    const proxy={model:rig.model,p:new V(X,height,Z),q:new T.Quaternion(qx,qy,qz,qw).normalize(),
-     yaw:A,v:new V(N,0,F).clampLength(0,18),omega:new V(0,T.MathUtils.clamp(turn,-8,8),0),parked:!!parked,age:0}
-   Object.assign(rig,{X,Z,body,proxy,seq})
+     epoch:body[45],yaw:A,v:new V(N,body[46]??0,F).clampLength(0,36),omega:new V(0,T.MathUtils.clamp(turn,-8,8),0),parked:!!parked,age:0}
+   const old=rig.proxy
+   if(!old||old.epoch!==proxy.epoch||old.p.distanceToSquared(proxy.p)>16)rig.ready=false
+   Object.assign(rig,{X,Z,body,proxy:reconcile(old,proxy,networkLead,network.record),seq})
  }
  }
  for(let [k,o] of others)if(!msg.some(v=>v[0]===k)){scene.remove(o.p);others.delete(k)}
@@ -453,7 +460,23 @@ function connect(){
    if(spot.x!==x||spot.z!==z)teleport(spot)
  }
  }
- socket.onclose=()=>{rescue.clear();clearPeers();host=null;if(panel.open)courseMenu();$('players').textContent='OFFLINE';$('dot').style.background='orange';setTimeout(connect,2000)}
+ socket.onclose=e=>{
+   rescue.clear();clearPeers();host=null
+   if(e.code===4008){
+     if(guest){
+       parent.document.getElementById('players').textContent='ROOM FULL'
+       parent.localSeat.leave()
+     }else{
+       $('players').textContent='ROOM FULL'
+       $('dot').style.background='orange'
+       if(!panel.open)show('ROOM FULL')
+       $('info').textContent='All eight seats are taken. Return home to choose a lobby or start a private room.'
+     }
+     return
+   }
+   if(panel.open)courseMenu()
+   $('players').textContent='OFFLINE';$('dot').style.background='orange';setTimeout(connect,2000)
+ }
 }
 // Home screen. Until a lobby is chosen the player's own rig drives a demo
 // lap with real physics and nothing is sent to the server.
@@ -505,7 +528,7 @@ function tour(dt,now){
  turn=atan2(sin(turn),cos(turn))
  return {gas:selection===3?.42:.6,steering:max(-1,min(1,turn*1.6))}
 }
-setInterval(()=>{if(!joining&&socket.readyState===1)socket.send(JSON.stringify({revision,state:[x,z,a,speed,garage.openNow?0:sim.v.x,garage.openNow?0:sim.v.z,sim.p.y,...sim.q.toArray(),sim.steer,sim.spin,...sim.wheels.map(w=>w.length),selection,...sim.model.settings,garage.openNow?0:sim.omega.y,+garage.openNow,sequence=(sequence+1)%10000,...sim.wheels.map(w=>w.spin)].map(v=>+v.toFixed(5))}))},33)
+setInterval(()=>{if(!joining&&socket.readyState===1&&!socket.bufferedAmount)socket.send(JSON.stringify({revision,state:[x,z,a,speed,garage.openNow?0:sim.v.x,garage.openNow?0:sim.v.z,sim.p.y,...sim.q.toArray(),sim.steer,sim.spin,...sim.wheels.map(w=>w.length),selection,...sim.model.settings,garage.openNow?0:sim.omega.y,+garage.openNow,sequence=(sequence+1)%10000,...sim.wheels.map(w=>w.spin),epoch,sim.v.y].map(v=>+v.toFixed(5))}))},33)
 const panel=$('panel')
 $('close').onclick=()=>panel.close()
 function courseMenu(){
@@ -1021,10 +1044,8 @@ function frame(now){
    level=sim.p.y
    for(const [uid,o] of others){
      const b=o.proxy
-     b.age+=STEP
-     if(b.age<.12&&!b.parked)b.p.addScaledVector(b.v,STEP)
-     else {b.parked=true;b.v.setScalar(0);b.omega.y=0}
-     if(!joining&&!o.fly&&selection!==2)collideRigs(sim,b,id<uid?1:-1)
+     advancePeer(b,STEP)
+     if(!joining&&!o.fly&&selection!==2&&collideRigs(sim,b,id<uid?1:-1)&&!b.guard)b.guard=networkLead+.04
    }
    impact=max(impact,hypot(vx-sim.v.x,vz-sim.v.z)-.16)
    for(const w of sim.wheels)impact=max(impact,(w.load-9)*.10)
@@ -1047,7 +1068,7 @@ function frame(now){
  const b=o.proxy
  const near=b.p.distanceToSquared(sim.p)<25
  if(o.fly)o.fly(b.p,b.q,o.ready?min(1,dt*18):1,dt)
- else pose(o,b.p,b.q,steer,o.body.length===45?o.body.slice(41):spin,lengths,o.ready&&!near?min(1,dt*14):1)
+ else pose(o,b.p,b.q,steer,o.body.length>=45?o.body.slice(41,45):spin,lengths,o.ready&&!near?min(1,dt*14):1)
  o.ready=true
  }
  if(!input.look&&drag===null&&abs(speed)>.1)orbit*=Math.exp(-dt*3)
@@ -1135,7 +1156,7 @@ if(!laptop&&(selection||course))shaderJobs.push(trailCamera.compile())
 await Promise.all(shaderJobs)
 performance.measure('rc.shaders','shader-start')
 gl.info.autoReset=false
-stats=diagnostics(gl,()=>({lab:course===3?recorder.rows:undefined,vehicle:sim.model.id,course:courses[course],preset:laptop?'Laptop':'High',
+stats=diagnostics(gl,()=>({network:network.report(),lab:course===3?recorder.rows:undefined,vehicle:sim.model.id,course:courses[course],preset:laptop?'Laptop':'High',
  split:guest||window.localSeat.active,viewport:[innerWidth,innerHeight,devicePixelRatio]}),run,guest)
 boot.done('shaders','Ready')
 boot.finish()

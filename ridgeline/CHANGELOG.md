@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.20.0
+
+- Smoothed remote vehicle position and heading, including vertical motion during jumps and helicopter lifts. Protected collision impulses from delayed snapshots and kept recoveries immediate.
+- Added network correction statistics to local performance exports.
+- Limited rooms to eight drivers and marked full lobbies. Each split-screen driver uses a seat.
+- Improved controller reassignment after disconnects and released rescue links on recovery updates.
+
 ## 1.19.0
 
 - Added the host-selectable Proving Ground with measured grades, staggered steps, a braking lane, a jump, a skidpad and local wheel telemetry export.

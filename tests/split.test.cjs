@@ -13,7 +13,7 @@ const assert=require('node:assert/strict')
  })
  await page.route('**/game.js',async r=>{
    const response=await r.fetch()
-   const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replace('if(selection||course)trailCamera','if(false)trailCamera').replaceAll('gl.render(scene,cam)','void 0')+
+   const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replaceAll('gl.compileAsync(','Promise.resolve(').replace('if(selection||course)trailCamera','if(false)trailCamera').replaceAll('gl.render(scene,cam)','void 0')+
    `\nwindow.peerModels=()=>Array.from(others.values(),r=>r.model.id);window.tick=n=>{for(let i=0;i<n;i++)frame(last+20);return [z,activePad,low,selection,cam.aspect,course]}`
    await r.fulfill({response,body})
  })
@@ -38,11 +38,36 @@ const assert=require('node:assert/strict')
  assert.ok(Math.abs((await tick(page,12))[0]-first[0])<.2)
  await page.evaluate(()=>{pads[1].buttons[7].value=0;pads[0].buttons[2].pressed=true})
  assert.notEqual((await tick(page))[2],first[2])
+ await page.evaluate(()=>{pads[1].connected=false})
+ assert.equal((await tick(page))[1],0)
+ assert.equal((await tick(guest))[1],null)
+ await page.evaluate(()=>{pads[1].index=3;pads[1].connected=true})
+ assert.equal((await tick(page))[1],0)
+ assert.equal((await tick(guest))[1],3)
+ await page.evaluate(()=>pads[0].connected=false)
+ assert.equal((await tick(page))[1],null)
+ assert.equal((await tick(guest))[1],3)
+ await page.evaluate(()=>pads[0].connected=true)
+ assert.equal((await tick(page))[1],0)
+ await page.evaluate(()=>{
+   const ws=window.friend=new WebSocket(location.origin.replace('http','ws')+'/play'+location.search)
+   ws.onmessage=e=>{
+     const msg=JSON.parse(e.data)
+     if(msg.host){
+       const state=Array(53).fill(0)
+       state[0]=12;state[6]=state[10]=1
+       ws.send(JSON.stringify({revision:msg.revision,state}))
+     }
+   }
+ })
+ for(const seat of [page,guest])await seat.waitForFunction(()=>peerModels().length===2)
+ await page.evaluate(()=>friend.close())
+ await guest.waitForFunction(()=>peerModels().length===1)
  await guest.click('#menu')
- await guest.getByText('Apex 27',{exact:false}).click()
+ await guest.getByRole('button',{name:/Apex 27/}).click()
  assert.equal((await tick(guest))[3],3)
  await guest.click('#menu')
- await guest.getByText('SCX30',{exact:false}).click()
+ await guest.getByRole('button',{name:/SCX30/}).click()
  assert.equal((await tick(guest))[3],4)
  await page.waitForFunction(()=>peerModels().includes('scx30-k10'))
  await guest.click('#garageBtn')

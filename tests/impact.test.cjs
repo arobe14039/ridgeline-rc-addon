@@ -10,9 +10,9 @@ const assert=require('node:assert/strict')
   page.on('pageerror',err=>errors.push(String(err)))
   await page.route('**/game.js',async r=>{
    const response=await r.fetch()
-   const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replaceAll('gl.render(scene,cam)','void 0').replace('if(selection||course)trailCamera','if(false)trailCamera')+
+   const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replaceAll('gl.compileAsync(','Promise.resolve(').replaceAll('gl.render(scene,cam)','void 0').replace('if(selection||course)trailCamera','if(false)trailCamera')+
     `\nwindow.ready=()=>!joining&&others.size===1
-    window.spinPacket=()=>[...others.values()][0].body.slice(41)
+    window.spinPacket=()=>[...others.values()][0].body.slice(41,45)
     window.setSpin=()=>sim.wheels.forEach((w,i)=>w.spin=i+.25)
     window.place=(Z,A,run)=>{sim.height=()=>0;teleport({x:0,z:Z,a:A});keys={w:run};low=false}
     window.tick=()=>{frame(last+40);return [x,z,sim.v.z]}`

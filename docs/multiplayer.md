@@ -1,0 +1,41 @@
+# Phase 3 multiplayer validation · 1.20.0
+
+## Contact and recovery
+
+Each driver still owns their Jolt vehicle. The server relays the latest state and owns rescue links, props and course revisions. Each recipient projects peer motion by its measured round-trip time, capped at 150 ms, to approximate the two network legs through the relay. Different connections can have asymmetric delays. Remote velocity now includes vertical motion. Position and heading converge at a fixed 180 Hz, with a 40 ms time constant. Position correction never adds velocity to the contact solver.
+
+After impact, ignore large conflicting velocity updates during a brief window based on latency. This protects the locally predicted impulse until the remote driver can see the same collision. A new recovery counter, vehicle change, large discontinuity or course change bypasses smoothing. Older 47- and 51-value states remain accepted. The new 53-value state appends the recovery counter and vertical velocity after the wheel angles.
+
+Open **Performance** in the trail menu and export JSON. The network section summarizes the last 1,800 ordinary peer updates across the room. It includes raw position error, the 95th percentile correction requested after filtering, and the number of samples in the contact window. These are distances in simulation meters before the correction is spread across frames. Peer history clears on disconnect or a course switch.
+
+## Reproducible mixed replay
+
+Run `node tools/session.mjs` from the repository root. Eight scripted participants perform four simultaneous exercises. Each four-second cycle ends with a course reset during active rescues. Three blocks of 150 cycles cover 30 simulated minutes, including 900 impacts checked from both sides. Seeded jitter is uniform over ±12 ms, clipped at zero, with ordered delivery and a 1% chance of discarding each movement snapshot. WebSockets use TCP, so this models missing updates at the application level rather than TCP retransmission stalls.
+
+| Target RTT | Head-on P95 | Sideswipe P95 | Tow P95 | Lift P95 | Minimum head-on center distance |
+|---|---:|---:|---:|---:|---:|
+| 0 ms | 0.028 m | 0.021 m | 0.018 m | 0.020 m | 3.069 m |
+| 80 ms | 0.057 m | 0.047 m | 0.036 m | 0.038 m | 3.072 m |
+| 150 ms | 0.059 m | 0.086 m | 0.044 m | 0.047 m | 3.069 m |
+
+The table reports filtered correction requests. At 150 ms the largest head-on correction was 1.033 m. An earlier half-RTT prediction produced a minimum center distance of 2.623 m. The replay rejects sustained overlap of 0.5 seconds, missed impacts, pass-through and stranded links. Tow and lift paths use scripted motion with real room link management. Browser tests separately exercise vehicle dynamics and cable forces.
+
+## Room capacity
+
+Run a fresh local container with `RC_PROFILE=1` and `node tools/room-load.cjs` on the host. Set PORT to the mapped loopback port. The server prints process statistics every 150 ticks. Profiling is off by default. The script adds seats in stages, allows 5.5 seconds to settle, then measures 11 seconds of WebSocket payload per stage. It checks rejection of a ninth seat and admission after departure.
+
+Cloud Linux, Node 24 Alpine Docker, Kitchen Workshop, one room. The table uses the final complete 150-tick sample at each size and aggregate decimal KB/s from all scripted clients. CPU is a percentage of one core. Bandwidth excludes transport overhead and asset downloads. Actual garage builds and moving props change payload sizes.
+
+| Drivers | CPU | RSS MiB | Mean world ms | Full tick P95 ms | Tick Hz | To server KB/s | From server KB/s |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 2 | 5.17% | 129.1 | 0.706 | 3.191 | 29.94 | 10.8 | 37.9 |
+| 4 | 3.05% | 129.7 | 0.323 | 1.288 | 30.17 | 21.5 | 109.5 |
+| 8 | 2.37% | 129.9 | 0.105 | 0.749 | 30.23 | 43.4 | 334.1 |
+
+The run reused a warming process with settling props. Lower later CPU samples do not imply lower cost per additional driver. The highest recorded eight-driver P95 was 2.653 ms. Eight is the largest tested room, counting split-screen seats separately.
+
+## Live acceptance
+
+Run the Chromium scripts in tests with GAME_URL pointing to the container. Use impact, split, rescue, course and helicopter. They exercise collision separation, simulated gamepad disconnect and replacement, keyboard rejoin, a third WebSocket participant, host handoff, switching during an anchor rescue and airborne pickup and release.
+
+Still pending on the player's Home Assistant hardware is a continuous 30-minute wall-clock session with eight seats, real controllers and live network conditions. Compare both ends of collisions and check controls, cables and course revisions after each transition. The accelerated replay and short container tests do not establish sustained hardware performance.
