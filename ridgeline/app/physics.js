@@ -4,6 +4,8 @@ import {summit} from './models.js'
 import {Vector3 as V,Quaternion as Q} from './node_modules/three/build/three.module.js'
 
 export const STEP=1/180
+// Slow attitude influence, never an upright target or extra lift.
+export const AIR_PITCH={delay:.09,slew:1.6,acceleration:.65,rate:.6}
 const {abs,min,max,sin,cos,hypot}=Math
 const clamp=(x,l,h)=>max(l,min(h,x))
 export {heightField} from './height.js'
@@ -49,11 +51,12 @@ export class Crawler {
     this.v=new V()
     this.omega=new V()
     this.steer=this.drive=this.spin=this.throttle=0
+    this.airTime=this.airControl=0
     this.wheels=corners.map(([x,z])=>({x,z,speed:0,spin:0,reaction:0,slip:0,length:this.model.droop-9.81/(4*this.model.spring),load:0,shear:new V()}))
     // Settle the suspension at the recovery point before returning control.
     for(let i=0;i<130;i++)this.step(0,0,true)
   }
-  step(gas,steering,brake=false,low=false,chassis=localChassis){
+  step(gas,steering,brake=false,low=false,chassis=localChassis,airPitch=0){
     const {shell,radius}=this.model
     const d=this.model.drive
     const dt=STEP,base=this.supportHeight||this.height,{q,p,v,omega}=this
@@ -77,6 +80,7 @@ export class Crawler {
     if(brake&&!drift||!gas)this.throttle=0
     // Forces normalized by sprung mass. Inertia is in squared world units.
     const force=new V(),torque=new V()
+    let touching=false
     const apply=(r,f)=>{force.add(f);torque.add(new V().crossVectors(r,f))}
     const velocity=r=>new V().crossVectors(omega,r).add(v)
     const normal=(x,z,e)=>new V(h(x-e,z)-h(x+e,z),2*e,h(x,z-e)-h(x,z+e)).normalize()
@@ -84,6 +88,7 @@ export class Crawler {
       const X=p.x+r.x,Z=p.z+r.z
       const depth=h(X,Z)+size-p.y-r.y
       if(depth<=0)return
+      touching=true
       const n=normal(X,Z,.12),vel=velocity(r),vn=vel.dot(n)
       const load=clamp(650*depth*n.y-16*vn,0,95)
       vel.addScaledVector(n,-vn).multiplyScalar(-min(15,.65*load/max(.001,vel.length())))
@@ -135,6 +140,21 @@ export class Crawler {
       reaction+=w.reaction
       tire.addScaledVector(n,w.load)
       chassis.load(index,tire,r.add(p))
+    }
+    const grounded=touching||this.wheels.some(w=>w.load>0)
+    if(grounded){this.airTime=this.airControl=0}
+    else{
+      this.airTime+=dt
+      const command=Number.isFinite(airPitch)?clamp(airPitch,-1,1):0
+      if(this.airTime>AIR_PITCH.delay){
+        this.airControl+=clamp(command-this.airControl,-AIR_PITCH.slew*dt,AIR_PITCH.slew*dt)
+        // Local +X raises the -Z nose. Taper only the player's torque;
+        // natural tumbling, gravity and collision impulses remain untouched.
+        const right=new V(1,0,0).applyQuaternion(q)
+        const rate=omega.dot(right)*Math.sign(this.airControl)
+        const authority=clamp(1-rate/AIR_PITCH.rate,0,1)
+        torque.addScaledVector(right,this.model.inertia[0]*AIR_PITCH.acceleration*this.airControl*authority)
+      }
     }
     // Locked transfer case, reflected motor inertia, back EMF and ESC drag brake.
     const target=this.throttle*(low?d.low:d.high)
