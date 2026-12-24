@@ -230,8 +230,6 @@ function expedition(b,model,paint,lamp){
  wheel(b,model).position.set(0,.407,1.665)
  part(trim,0,-.134,1.637,.493,.143,.042,.019)
  plaque(b,0,-.133,1.661,.432,.099,'R D G  •  01','#151619','#ffda88')
- part(trim,-.669,.816,1.43,.017,1.36,.017).rotation.z=.082
- part(paint,-.725,1.497,1.43,.031,.054,.031,.012)
 }
 const contactMap=texture(128,128,c=>{
  const gradient=c.createRadialGradient(64,64,0,64,64,64)
@@ -304,6 +302,14 @@ lensGlass.onBeforeCompile=shader=>{
 function tube(p,m,r,pts){
  const path=new T.CatmullRomCurve3(pts.map(v=>new V(...v)))
  return mesh(p,new T.TubeGeometry(path,pts.length===2?1:pts.length*5,r,12,false),m)
+}
+// Visual-only RC whip: keep it articulated and outside the contact shell.
+function rcAntenna(parent,x,y,z,tip){
+ const whip=group(parent,x,y,z)
+ tube(whip,steel,.034,[[0,0,0],[0,.095,0]])
+ tube(whip,seal,.012,[[0,.05,0],[0,.6,.045],[0,1.04,.16]])
+ mesh(whip,new T.SphereGeometry(.042,16,12),tip,0,1.04,.16)
+ return whip
 }
 function panel(p,m,path,depth,bevel=.16){
  return mesh(p,new T.ExtrudeGeometry(path,{depth,bevelThickness:bevel,bevelSize:bevel,bevelSegments:3,curveSegments:18}),m)
@@ -857,6 +863,7 @@ export function buildVehicle(scene,config,color=config.color){
   if(o.material===preset.lamp)o.material=lamp
  })
  p.add(b);b.position.y=model.offset
+ const whip=rcAntenna(p,model.body==='jeep'?-.60:-.669,model.offset+(model.body==='jeep'?.57:.52),model.body==='jeep'?1.34:1.43,paint)
  for(const [x,z] of model.corners){
   const mount=group(p,x,0,z),tire=group(mount)
   wheel(tire,model).rotation.y=Math.sign(x)*PI/2
@@ -874,7 +881,7 @@ export function buildVehicle(scene,config,color=config.color){
   }
   wheels.push({mount,tire,shock,link,parts:group(tire)})
  }
- const rig={model,p,b,wheels,lamp,paint,cabin,tint,cabinStock:cabin.color.getHex(),tintStock:tint.color.getHex(),extras:group(p),factory:paint.color.getHex(),
+ const rig={model,p,b,wheels,lamp,paint,cabin,tint,whip,cabinStock:cabin.color.getHex(),tintStock:tint.color.getHex(),extras:group(p),factory:paint.color.getHex(),
   wheelScale:{[summit.id]:new V(1,1,1),[cj5.id]:new V(cj5.radius/14,cj5.radius/14,cj5.width/7.5)},
   handwheel:b.getObjectByName('handwheel')}
  fitVehicle(rig,config)
@@ -979,10 +986,7 @@ function apex(scene,model){
  box(body,ink,0,.442,1.045,1.205,.045,.212,.016).rotation.x=-.12
  box(body,cream,0,.469,1.14,1.18,.013,.02)
  bake(body)
- const whip=group(p,.226,.26,.838)
- tube(whip,steel,.034,[[0,0,0],[0,.095,0]])
- tube(whip,seal,.012,[[0,.05,0],[0,.6,.045],[0,1.04,.16]])
- mesh(whip,new T.SphereGeometry(.042,16,12),accent,0,1.04,.16)
+ const whip=rcAntenna(p,.226,.26,.838,accent)
  for(const [x,z] of model.corners){
    const mount=group(p,x,-.1,z),tire=group(mount),s=Math.sign(x)
    const discX=(m,offset,r,d)=>{const a=disc(tire,m,s*offset,0,0,r,d,48);a.rotation.set(0,0,PI/2)}
