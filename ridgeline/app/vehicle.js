@@ -836,6 +836,45 @@ export function fitVehicle(rig,model){
 
 const builders={expedition,jeep}
 const presets=new Map()
+function jeepLeaf(parent,x,z){
+ const anchor=-.205,half=.43,geometry=new T.BufferGeometry(),positions=[],indices=[]
+ for(let layer=0;layer<3;layer++)for(let j=0;j<=24;j++){
+  for(let k=0;k<4;k++)positions.push(0,0,0)
+  const n=(layer*25+j)*4
+  if(j<24)for(let k=0;k<4;k++){
+   const next=(k+1)%4
+   indices.push(n+k,n+4+k,n+next,n+next,n+4+k,n+4+next)
+  }
+ }
+ geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));geometry.setIndex(indices)
+ const leaf=mesh(parent,geometry,trim)
+ const hardware=group(parent)
+ for(const end of [-1,1]){
+  // Hanger plates connect the spring eye directly to the longitudinal frame.
+  for(const side of [-1,1])box(hardware,alloy,x+side*.038,-.17,z+end*half,.018,.13,.075,.008)
+  const eye=ring(hardware,steel,x,anchor,z+end*half,.026,.008,16);eye.rotation.y=PI/2
+  const bolt=disc(hardware,steel,x,anchor,z+end*half,.011,.10,8);bolt.rotation.set(0,0,PI/2)
+ }
+ bake(hardware)
+ const clampParts=group(parent,x,0,z)
+ box(clampParts,alloy,0,-.105,0,.12,.023,.14)
+ for(const end of [-1,1])for(const side of [-1,1]){
+  box(clampParts,steel,side*.047,-.045,end*.051,.012,.14,.012)
+  box(clampParts,steel,side*.047,-.12,end*.051,.025,.012,.025)
+ }
+ bake(clampParts)
+ function update(hub){
+  const a=geometry.attributes.position
+  for(let layer=0;layer<3;layer++)for(let j=0;j<=24;j++){
+   const t=(j/12-1)*(1-layer*.18),y=anchor+(hub-.084-anchor)*(1-t*t)-layer*.014
+   for(let k=0;k<4;k++)a.setXYZ((layer*25+j)*4+k,x+(k<2?-.027:.027),y+(k%3===0?-.006:.006),z+t*half)
+  }
+  a.needsUpdate=true;geometry.computeVertexNormals();geometry.computeBoundingSphere()
+  clampParts.position.y=hub
+ }
+ update(-.19)
+ return {update,leaf,anchor,x,z,half}
+}
 export function buildVehicle(scene,config,color=config.color){
  if(config.body==='racer')return apex(scene,config)
  const model=config.base??config
@@ -871,17 +910,17 @@ export function buildVehicle(scene,config,color=config.color){
   disc(shock,steel,0,-.5,0,.027,1,12).rotation.x=0
   if(model.body!=="jeep")for(let i=0;i<9;i++)ring(shock,red,0,-.07-i*.1,0,.054,.009,14).rotation.x=PI/2
   bake(shock)
-  const link=box(p,alloy,0,0,0,.061,1,.065)
-  if(model.body==='jeep'){
-   // Leaf packs below each axle, with the center following hub travel.
-   for(let j=0;j<3;j++){
-    const spring=box(p,trim,x*.56,-.049-j*.01,z,.055,.01,.73-j*.12)
-    link.userData['leaf'+j]=spring
-   }
-  }
-  wheels.push({mount,tire,shock,link,parts:group(tire)})
+  const link=model.body==='jeep'?null:box(p,alloy,0,0,0,.061,1,.065)
+  const leaf=model.body==='jeep'?jeepLeaf(p,x*.56,z):null
+  wheels.push({mount,tire,shock,link,leaf,parts:group(tire)})
  }
- const rig={model,p,b,wheels,lamp,paint,cabin,tint,whip,cabinStock:cabin.color.getHex(),tintStock:tint.color.getHex(),extras:group(p),factory:paint.color.getHex(),
+ const axles=model.body==='jeep'?[-1,1].map(end=>{
+  const pair=wheels.filter(w=>Math.sign(w.mount.position.z)===end)
+  const housing=group(p),bar=box(housing,alloy,0,0,0,1,.075,.075,.014)
+  const diff=mesh(housing,new T.SphereGeometry(.13,16,12),alloy);diff.scale.set(1,.8,1.15)
+  return {pair,housing,bar,diff}
+ }):[]
+ const rig={model,p,b,wheels,axles,lamp,paint,cabin,tint,whip,cabinStock:cabin.color.getHex(),tintStock:tint.color.getHex(),extras:group(p),factory:paint.color.getHex(),
   wheelScale:{[summit.id]:new V(1,1,1),[cj5.id]:new V(cj5.radius/14,cj5.radius/14,cj5.width/7.5)},
   handwheel:b.getObjectByName('handwheel')}
  fitVehicle(rig,config)
@@ -893,7 +932,7 @@ export function pose(car,position,rotation,steer,spin,lengths,blend=1){
  if(car.handwheel)car.handwheel.rotation.z=steer*8
  car.p.position.lerp(position,blend)
  car.p.quaternion.slerp(rotation,blend)
- car.wheels.forEach(({mount,tire,shock,link},i)=>{
+ car.wheels.forEach(({mount,tire,shock,link,leaf},i)=>{
    const hub=mount.position
    hub.y+=(-lengths[i]-hub.y)*blend
    mount.rotation.y=steerAngle(steer,hub.x,hub.z,car.model)
@@ -903,15 +942,20 @@ export function pose(car,position,rotation,steer,spin,lengths,blend=1){
    axis.subVectors(hub,shock.position)
    shock.scale.y=axis.length()
    shock.quaternion.setFromUnitVectors(down,axis.normalize())
-   if(car.model.body==='jeep'){
-    for(let j=0;j<3;j++)link.userData['leaf'+j].position.y=hub.y-.05-j*.01
-   }
+   if(leaf)leaf.update(hub.y)
+   if(!link)return
    link.position.set(0,-.03,hub.z)
    axis.subVectors(hub,link.position)
    link.position.addScaledVector(axis,.5)
    link.scale.y=axis.length()
    link.quaternion.setFromUnitVectors(down,axis.normalize())
  })
+ for(const {pair,housing,bar} of car.axles??[]){
+  const [left,right]=pair.map(w=>w.mount.position)
+  housing.position.copy(left).add(right).multiplyScalar(.5)
+  axis.subVectors(right,left);bar.scale.x=axis.length()
+  housing.quaternion.setFromUnitVectors(new V(1,0,0),axis.normalize())
+ }
 }
 
 // Apex 27. Loft transverse sections through the wheel arches, hood and fastback.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.5
+
+- Jeep underside: curved three-leaf packs connect to frame hangers and spring eyes, with axle plates and U-bolts. Leaf centers follow suspension travel while the mounting ends stay attached to the frame.
+- Solid axle housings and differentials span the wheels and follow articulation. Removed the Jeep's generic diagonal suspension links and floating spring bars. Visual only; physics is unchanged.
+
 ## 1.11.4
 
 - Jeep CJ and Summit now have RC whip antennas matching the Apex drifter: metal mounting base, curved black aerial and body-color tip, with the same steering sway. The Summit's old rigid aerial is replaced.
