@@ -13,6 +13,19 @@ A lobby closes when its last driver leaves. Lobby names are visible to anyone wh
 
 Use **Fullscreen** on the home screen or the **⛶** button in the game toolbar to fill the screen. Press it again to leave fullscreen, or use Escape on desktop. Some mobile browsers and embedded game windows do not support fullscreen; open the game in its own browser tab if the browser blocks it.
 
+## Local split screen
+
+[View split screen in Kitchen Workshop](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/split-screen.jpg)
+
+Start driving in any room. Press **X** on a second Xbox controller or the keyboard, or click **Press X to join** in the upper right. The left view stays with player one. Player two joins on the right at camp and can pick a vehicle in their own menu. Each player has separate garage saves. Both count as drivers in the same online room.
+
+- With two controllers, drive with the first and press X on the second. A controller already driving player one keeps X for shifting.
+- With one controller and a keyboard, drive with WASD and press X on the unused controller to give it to player two.
+- With one keyboard, player one uses WASD and Space. Player two uses the arrow keys, Enter to brake, Backspace to recover, comma to shift and period to change camera. Use the corner button to join while flying, since X strafes the helicopter.
+- Select **End split** or **Leave split** to return to one view. Refreshing starts in single player.
+
+Rendering two views uses extra graphics memory and may reduce frame rate.
+
 ## Apex 27 RC drift racer
 
 [View the Apex 27 on the kitchen table](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/apex-27.jpg)

@@ -1,0 +1,77 @@
+// The second view is a regular same-origin room client with its own Jolt world.
+// Only input ownership and the viewport lifecycle cross the frame boundary.
+export const guest=window!==parent && window.frameElement?.id==='copilot'
+export function localPlayers(resize,canJoin,key,release,flying){
+ const body=document.body,button=document.getElementById('joinLocal')
+ let frame=null,second=null,held=new Set(),used=null
+ const local={key,release,get second(){return second},get active(){return !!frame},leave}
+ window.localSeat=local
+ const host=guest?parent.localSeat:local
+ if(guest){
+   body.classList.add('duo','guest')
+   button.textContent='P2 · Leave split'
+   button.onclick=host.leave
+ }else button.onclick=()=>frame?leave():join(null)
+ function join(index){
+   if(guest||frame||!canJoin())return
+   release()
+   second=index
+   frame=document.createElement('iframe')
+   frame.id='copilot'
+   frame.title='Player 2'
+   frame.allow='gamepad'
+   body.classList.add('joiningLocal')
+   frame.onload=()=>body.classList.remove('joiningLocal')
+   frame.src=location.pathname+'?'+new URLSearchParams({room:new URLSearchParams(location.search).get('room')??'public'})
+   button.textContent='P1 · End split'
+   body.classList.add('duo')
+   body.append(frame)
+   resize()
+ }
+ function leave(){
+   if(!frame)return
+   frame.remove()
+   frame=null;second=null
+   body.classList.remove('duo','joiningLocal')
+   button.innerHTML='Press <b>X</b> to join'
+   release();resize();window.focus()
+ }
+ const bindings={arrowup:'arrowup',arrowdown:'arrowdown',arrowleft:'arrowleft',arrowright:'arrowright',enter:' ',backspace:'r',period:'c',comma:'g'}
+ window.addEventListener('keydown',route,true)
+ window.addEventListener('keyup',route,true)
+ function route(e){
+   const k=e.key.toLowerCase()
+   if(!host.active){
+     if(!guest&&k==='x'&&!flying()&&e.type==='keydown'&&!e.repeat&&canJoin()){
+       e.preventDefault();e.stopImmediatePropagation();join(null)
+     }
+     return
+   }
+   if(e.type==='keydown'&&(document.querySelector('dialog[open]')||body.classList.contains('editing')))return
+   const mapped=Object.hasOwn(bindings,k)
+   if(!mapped&&!['w','a','s','d',' ','g','c','r','shift'].includes(k))return
+   e.preventDefault();e.stopImmediatePropagation()
+   const target=mapped?(guest?local:frame?.contentWindow.localSeat):host
+   target?.key({key:mapped?bindings[k]:k,type:e.type,repeat:e.repeat,preventDefault(){}})
+ }
+ window.addEventListener('blur',()=>{host.release();frame?.contentWindow.localSeat?.release();release()})
+ const pressed=g=>g.buttons[2]?.pressed
+ function select(pads,active){
+   if(guest)return pads.find(g=>g.index===host.second)
+   const primary=pads.find(g=>g.index===active)||pads[0]
+   if(!frame&&canJoin()&&document.hasFocus()){
+     // A pad already driving P1 keeps X for shifting. An unused pad can join.
+     const joining=pads.find(g=>pressed(g)&&!held.has(g.index)&&
+       (g!==primary||pads.length===1&&!flying()&&used!==g.index))
+     if(joining)join(joining.index)
+     if(primary&&(primary.buttons[7]?.value>.05||primary.buttons[6]?.value>.05||Math.abs(primary.axes[0])>.25))used=primary.index
+   }
+   held=new Set(pads.filter(pressed).map(g=>g.index))
+   if(frame&&second===null){
+     const next=pads.find(g=>g!==primary)
+     if(next)second=next.index
+   }
+   return pads.find(g=>g.index===active&&g.index!==second)||pads.find(g=>g.index!==second)
+ }
+ return {select,focused:()=>guest?parent.document.hasFocus():document.hasFocus(),leave:host.leave}
+}

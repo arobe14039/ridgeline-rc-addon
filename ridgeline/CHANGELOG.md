@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.14.0
+
+- Added optional two-player split screen in any room. Press X on a spare Xbox controller or keyboard to join. Both drivers have their own camera, vehicle, menu and garage saves.
+
 ## 1.13.1
 
 - Lowered the center of gravity of the Summit, CJ-5 and Apex 27 to reduce body roll in turns while preserving ride height and suspension travel.

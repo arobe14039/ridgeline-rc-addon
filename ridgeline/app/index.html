@@ -38,6 +38,33 @@ dialog{background:#16191cf5;color:white;border:1px solid #ffffff42;border-radius
 <section><button id="garageBtn">Garage</button><button id="online"><span id="dot"></span><span id="players">Connecting</span></button><button data-fullscreen aria-label="Enter fullscreen" aria-pressed="false" title="Enter fullscreen">⛶</button><button id="menu" aria-label="Game menu"><svg width="18" height="16"><path stroke="white" stroke-width="2" d="M0 2H18M0 8H18M0 14H18"/></svg></button></section></header>
 <div id="recovery"><div id="collective" hidden><button data-key=" ">↑ Rise</button><button data-key="shift">↓ Lower</button></div><button id="rescue">Rescue</button><div id="reel" hidden><button id="reelin">Reel in</button><button id="reelout">Pay out</button></div><span id="cableStatus" role="status"></span></div>
 <style>
+#joinLocal{position:absolute;right:3%;top:calc(4% + 52px);background:#101b26e8;border:1px solid #ffffff42;padding:7px 12px;font:14px B;text-transform:uppercase;letter-spacing:1px}
+#joinLocal b{display:inline-grid;place-items:center;border-radius:50%;background:#236be0;width:21px;height:21px;margin:0 3px;font:14px A}
+#joinLocal:hover{background:#cc491a}
+.home #joinLocal,.editing #joinLocal{display:none}
+.duo:not(.guest){position:relative;width:50vw;height:100dvh}
+.joiningLocal:after{content:'P2  /  Loading vehicle…';display:grid;place-items:center;position:fixed;inset:0 0 0 50vw;background:#101722;color:#76deff;font:22px B;pointer-events:none;z-index:3}
+#copilot{position:fixed;right:0;top:0;width:50vw;height:100dvh;border:0;border-left:3px solid #101722;background:#101722}
+.duo header section:first-child,.duo header small,.duo nav,.guest [data-fullscreen]{display:none}
+.duo header{justify-content:flex-end;top:2%}
+.duo header section{gap:4px}
+.duo #menu svg{display:inline-block}
+.duo header button{font-size:11px;padding:9px}
+.duo #joinLocal{top:2%;left:3%;right:auto;color:#ffac71}
+.guest #joinLocal{color:#76deff}
+.duo header .center{top:48px}
+.duo #region{font-size:20px}
+.duo #map{width:86px}
+.duo #speed{font-size:46px}
+.duo:not(.guest) dialog{margin-left:max(1vw,calc(25vw - 190px));max-width:48vw}
+.duo:not(.guest) #atlas{width:min(380px,48vw)}
+.duo:not(.guest) #garage{right:50vw;grid-template-columns:30% 1fr 33%}
+@media(pointer:fine){.duo #touch{display:none}.duo footer{bottom:4%}}
+@media(max-width:800px){.duo:not(.guest) #online,.duo:not(.guest) [data-fullscreen]{display:none}}
+@media(max-width:400px){.guest #online{display:none}body:not(.duo) #joinLocal{top:calc(4% + 94px)}}
+</style>
+<button id="joinLocal" title="Local split screen · Press X on a spare controller or keyboard">Press <b>X</b> to join</button>
+<style>
 #recovery{position:absolute;left:3%;top:17%;display:flex;gap:5px;align-items:center;flex-wrap:wrap;max-width:92%;pointer-events:none}
 #recovery button{pointer-events:auto;padding:10px 13px;background:#172029de;border:1px solid #ffffff30}
 #recovery #rescue{color:#ffb376}

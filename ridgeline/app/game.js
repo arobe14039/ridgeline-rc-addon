@@ -1,3 +1,4 @@
+import {guest,localPlayers} from './split.js'
 import {createRescue} from './rescue.js'
 import {diffNames} from './drivetrain.js'
 import {createSound} from './audio.js'
@@ -28,7 +29,10 @@ function region(x,z){
  return course===2?playRegion(x,z):course?tableRegion(x,z):rockRegion(x,z)
 }
 document.body.append(gl.domElement)
-function resize(){gl.setPixelRatio(Math.min(devicePixelRatio,1.6));gl.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+function resize(){
+ const split=guest||document.body.classList.contains('duo')
+ const width=split&&!guest?Math.floor(innerWidth/2):innerWidth
+ gl.setPixelRatio(Math.min(devicePixelRatio,split?1.2:1.6));gl.setSize(width,innerHeight);cam.aspect=width/innerHeight;cam.updateProjectionMatrix()}
 onresize=resize;resize()
 gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFShadowMap
 const {sin,cos,PI,abs,atan2,hypot,min,max,floor}=Math,V=T.Vector3
@@ -129,19 +133,20 @@ function loadCourse(index){
  for(const el of document.querySelectorAll('header section:first-child small,#atlas strong'))el.textContent=courses[course].toUpperCase()
 }
 loadCourse(1)
+const storage=guest?'p2:':''
 let selection=0
-try{selection=Math.max(0,fleet.findIndex(m=>m.id===localStorage.getItem('rig')))}catch{}
+try{selection=Math.max(0,fleet.findIndex(m=>m.id===localStorage.getItem(storage+'rig')))}catch{}
 
 const builds=fleet.map(model=>{
  let saved
- try{saved=JSON.parse(localStorage.getItem('build:'+model.id))}catch{}
+ try{saved=JSON.parse(localStorage.getItem(storage+'build:'+model.id))}catch{}
  return tune(model,saved)
 })
 function createTruck(model){
  const truck=new Crawler(terrainHeight,model)
 
  try{
-   const saved=JSON.parse(localStorage.getItem('diffs:'+model.id))
+   const saved=JSON.parse(localStorage.getItem(storage+'diffs:'+model.id))
    if(Array.isArray(saved)&&saved.length===2&&saved.every(n=>[0,1,2].includes(n)))truck.diffs=saved
  }catch{}
  return truck
@@ -175,7 +180,7 @@ function choose(index){
  if(!rigs.has(index))rigs.set(index,shadows(makeRig(scene,sim.model)))
  car=rigs.get(index).rig
  car.p.visible=rigs.get(index).root.visible=true
- try{localStorage.setItem('rig',sim.model.id)}catch{}
+ try{localStorage.setItem(storage+'rig',sim.model.id)}catch{}
  teleport(slot)
 }
 const camp={x:0,z:0,a:0}
@@ -215,7 +220,7 @@ const garage=createGarage(gl,resize,settings=>{
  const slot=stable()?{x,z,a,y:sim.p.y}:safe.at(-1)
  const model=tune(fleet[selection],settings)
  builds[selection]=model
- try{localStorage.setItem('build:'+model.id,JSON.stringify(model.settings))}catch{}
+ try{localStorage.setItem(storage+'build:'+model.id,JSON.stringify(model.settings))}catch{}
  sim=createTruck(model)
  fitVehicle(car,model)
  teleport(slot)
@@ -441,8 +446,15 @@ function show(title){
  $('info').prepend(help)
  $('actions').replaceChildren()
  for(let [label,fn] of Object.entries({'Return to camp':()=>recover(true),Garage:openGarage,'World map':toggleMap,Recover:()=>recover(),Camera:()=>view=(view+1)%3,'Leave to home screen':()=>location.href=location.pathname,'New private room':()=>location.search='?room='+Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''),'Copy room link':async()=>{try{await navigator.clipboard.writeText(location.href)}catch{prompt('Room URL',location.href)}}})){
+ if(guest&&['New private room','Leave to home screen'].includes(label))continue
  if(selection===2&&label==='Garage')continue
  let b=document.createElement('button');b.textContent=label;b.onclick=()=>{fn();panel.close()};$('actions').append(b)
+ }
+ if(document.body.classList.contains('duo')){
+   const end=document.createElement('button')
+   end.textContent='End split screen'
+   end.onclick=()=>{panel.close();seats.leave()}
+   $('actions').append(end)
  }
  const chooser=document.createElement('div')
  chooser.id='vehicles'
@@ -460,7 +472,7 @@ function show(title){
    diff.id='diff'+i
    diff.onclick=()=>{
      sim.diffs[i]=(sim.diffs[i]+1)%diffNames.length
-     try{localStorage.setItem('diffs:'+sim.model.id,JSON.stringify(sim.diffs))}catch{}
+     try{localStorage.setItem(storage+'diffs:'+sim.model.id,JSON.stringify(sim.diffs))}catch{}
      updateDiffs()
    }
    $('actions').insertBefore(diff,chooser.nextSibling)
@@ -635,19 +647,20 @@ flightUI()
 function axis(value,dead=.13){
  return Math.sign(value)*max(0,(abs(value)-dead)/(1-dead))
 }
+const seats=localPlayers(resize,()=>revision>=0&&!home.active&&!garage.openNow&&!panel.open&&!atlas.open,key,()=>{keys={}},()=>selection===2)
 function controller(dt){
  let pads=[]
  try{pads=Array.from(navigator.getGamepads?.()||[]).filter(g=>g?.connected!==false&&g?.mapping==='standard')}
  catch{/* Browsers may deny access in an embedded preview. */}
- const pad=pads.find(g=>g.index===activePad)||pads[0]
+ const pad=seats.select(pads,activePad)
  if((pad?.index??null)!==activePad){
    activePad=pad?.index??null
-   previous=[];menuStick=0
+   previous=guest&&pad?pad.buttons.map(b=>b.pressed):[];menuStick=0
    hints.innerHTML=pad?'<kbd>RT / LT</kbd> Drive <kbd>A</kbd> Brake <kbd>X</kbd> Shift <kbd>Y</kbd> Camera <kbd>B</kbd> Recover <kbd>☰</kbd> Menu':keyboardHints
    if(selection>=2)flightUI()
    document.body.classList.toggle('controller',!!pad)
  }
- if(!pad||!document.hasFocus())return {}
+ if(!pad||!seats.focused())return {}
  const down=pad.buttons.map(b=>b.pressed)
  const hit=i=>down[i]&&!previous[i]
  if(down.some((pressed,i)=>pressed&&!previous[i]))sound.unlock()
