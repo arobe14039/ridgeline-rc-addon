@@ -420,7 +420,7 @@ function show(title){
  $('title').textContent=title
  $('info').innerHTML=(course===2?'Launch from the bed down the Mega Drop, hold the throttle through the loop and line up early for the Gap Jump. Crawlers can climb Blanket Mountain to reach the start.':course?'Take 4L up the Flour Alps or over Pantry Pass. Head south in 4H for the Kitchen Cup circuit.':'Explore in any direction. Use 4L for rock climbs and 4H for open ground. Recover returns you to stable terrain.')+'<hr>'+states.map(([uid,X,Z])=>(uid===id?'You':'Driver '+uid)+' · '+region(X,Z)[0]).join('<br>')
  const help=document.createElement('p')
- help.textContent=activePad===null?'M opens the map · R recovers · G shifts range · C changes view.':'Xbox · LS steer · RT drive · LT reverse · A brake · LB precision · X shift · B recover · Y camera · RB garage · RS orbit · View opens map. D-pad to navigate, A to select, B to close.'
+ help.textContent=activePad===null?'M opens the map · R recovers · G shifts range · C changes view. In air: Down raises the nose, Up lowers it; phone: drag the wheel down/up.':'Xbox · LS steer / pull back in air to raise the nose · RT drive · LT reverse · A brake · LB precision · X shift · B recover · Y camera · RB garage · RS orbit · View opens map. D-pad to navigate, A to select, B to close.'
  $('info').prepend(help)
  $('actions').replaceChildren()
  for(let [label,fn] of Object.entries({'Return to camp':()=>recover(true),Garage:openGarage,'World map':toggleMap,Recover:()=>recover(),Camera:()=>view=(view+1)%3,'Leave to home screen':()=>location.href=location.pathname,'New private room':()=>location.search='?room='+Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''),'Copy room link':async()=>{try{await navigator.clipboard.writeText(location.href)}catch{prompt('Room URL',location.href)}}})){
@@ -633,7 +633,7 @@ function controller(dt){
    orbit-=look*dt*3
    const throttle=axis(pad.buttons[7].value-pad.buttons[6].value,.035)
    if(selection===2)result={lift:throttle,gas:axis(-pad.axes[1]),strafe:axis(pad.axes[0]),steering:-look,reel:Number(!!down[13])-Number(!!down[12])}
-   else result={reel:Number(!!down[13])-Number(!!down[12]),gas:throttle*(down[4]?.35:1),steering:axis(-pad.axes[0]),brake:down[0],look}
+   else result={reel:Number(!!down[13])-Number(!!down[12]),gas:throttle*(down[4]?.35:1),steering:axis(-pad.axes[0]),pitch:axis(pad.axes[1]||0),brake:down[0],look}
  }
  previous=down
  return result
@@ -719,6 +719,9 @@ function frame(now){
  if(selection!==2&&keys.shift)gas*=.35
  gas=gas||input.gas||0
  steering=steering||touchWheel.value||input.steering||0
+ // Pull back (LS down / Down arrow / wheel down) raises the nose in air.
+ const airPitch=panel.open||atlas.open||home.active?0:
+   Number(!!keys.arrowdown)-Number(!!keys.arrowup)||touchWheel.pitch||input.pitch||0
  let brake=keys[' ']||input.brake
  if(panel.open||atlas.open)gas=0
  const touring=home.active
@@ -748,7 +751,7 @@ function frame(now){
    rescue.pull(sim,STEP)
    sim.freewheel=rescue.towed&&!gas&&!brake
 
-   sim.step(gas,steering,brake||panel.open||atlas.open,low)
+   sim.step(gas,steering,brake||panel.open||atlas.open,low,undefined,airPitch)
    if(!Number.isFinite(sim.p.lengthSq()+sim.v.lengthSq()+sim.q.lengthSq()+sim.omega.lengthSq())){
      recover();break
    }

@@ -78,6 +78,10 @@ The game renders on each player's device. Use a WebGL2 browser. Browser gamepad 
 
 Use the RC wheel at the lower left: hold it and slide left or right to steer. A short slide gives gentle steering; a longer slide gives full lock. Release to straighten the wheels. Hold **Throttle** with your other thumb to drive; **Reverse** brakes and then reverses. The Apex also has a **Drift** button. Touch steering works in portrait and landscape, on every course. Keyboard and Xbox controls are unchanged.
 
+### Air pitch control
+
+During a jump, pull the **left stick back** to slowly raise the nose or push it forward to lower the nose. Keyboard: **Down arrow** raises the nose, **Up arrow** lowers it (use W/S for throttle separately). Phone: drag the **RC wheel down** to raise the nose or up to lower it; horizontal dragging still steers. The influence builds slowly and only works while the wheels and body are off the ground. It is not auto-leveling: a quick flick barely changes the car, and a hard nose dive may still need recovery. Release to stop requesting trim. The helicopter and the loop rail keep their existing handling.
+
 The first connected driver in each room hosts it. Open the game menu (Xbox Menu) and pick **Kitchen Workshop**, **Playroom Speedway** or **Red Rock Pass**. Everyone in the room moves to the new course. Use the D-pad and A on a controller. Drivers joining later load the current course. If the host leaves, the longest-connected remaining driver takes over. Empty rooms and server restarts reset the course to Kitchen Workshop.
 
 Both trucks start in 4H. Shift with G or Xbox X. Use 4L on the ramps and book steps. The edge of the table triggers recovery. Use R or Xbox B to recover manually.

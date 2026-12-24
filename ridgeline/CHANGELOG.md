@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.2
+
+- Sluggish air pitch control for the cars and trucks. Pull the left stick back to gradually raise the nose; push forward to lower it. Up/Down arrows or dragging the phone wheel vertically do the same.
+- Influence builds slowly after takeoff, tapers as pitch rotation builds and switches off on wheel or body contact. It does not auto-level, add lift, or change the helicopter or loop rail.
+
 ## 1.11.1
 
 - Phone and tablet driving uses an RC-style steering wheel: slide left or right for proportional steering, release to center.
