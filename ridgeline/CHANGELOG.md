@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.4
+
+- Jeep CJ and Summit now have RC whip antennas matching the Apex drifter: metal mounting base, curved black aerial and body-color tip, with the same steering sway. The Summit's old rigid aerial is replaced.
+- Antennas are visual only; handling and collision shapes are unchanged.
+
 ## 1.11.3
 
 - Much stronger, responsive airborne pitch control for cars and trucks. Removed the takeoff delay, increased input response 15× and pitch acceleration roughly 28×, and raised the controlled rotation speed ceiling 5×.
