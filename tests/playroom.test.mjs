@@ -27,7 +27,7 @@ test('the track is one lap that joins at the loop and nothing blocks it',()=>{
  for(const s of segments)assert.ok(s.len>.2&&s.len<.6)
  let length=0
  for(const s of segments)length+=s.len
- assert.ok(length>450)
+ assert.ok(length>1550&&length<1600, 'deck length '+length)
  for(const s of segments)for(const lat of [-lane/2,0,lane/2]){
   const ground=floorAt(s.x-s.dz*lat,s.z+s.dx*lat),top=s.y+s.bank*lat
   assert.ok(ground<=top+.01||ground===bedTop,'prop on the deck near '+s.x.toFixed(1)+', '+s.z.toFixed(1))
@@ -54,10 +54,10 @@ test('the Apex drives a full lap: drop, loop, hairpin, jump, helix and back',()=
  car.reset(dropStart.x,dropStart.z,dropStart.a)
  assert.ok(car.p.y>bedTop)
  let looped=false,lap=false,left=false
- for(let i=0;i<60/STEP&&!lap;i++){
-  const {gas,steering,brake}=pilot(car)
+ for(let i=0;i<160/STEP&&!lap;i++){
+  const {gas,steering,brake,airPitch}=pilot(car)
   const riding=stunts.riding
-  if(!stunts.step(car,gas,STEP)){car.step(gas,steering,brake);guard(car,STEP)}
+  if(!stunts.step(car,gas,STEP)){car.step(gas,steering,brake,false,undefined,airPitch);guard(car,STEP)}
   if(riding&&!stunts.riding)looped=car.p.x>loop.x&&Math.abs(car.p.z-loop.z-loop.shift)<1&&car.v.x>8
   seen.add(playRegion(car.p.x,car.p.z)[0])
   if(car.p.y<2)left=true
@@ -66,7 +66,7 @@ test('the Apex drives a full lap: drop, loop, hairpin, jump, helix and back',()=
  assert.ok(looped,'loop')
  assert.ok(lap,'returned to the start gate')
  assert.ok(up(car)>.9)
- for(const place of ['Mega Drop','The Loop','Wall Ride','Gap Jump','Chicane','Turbo Straight','Sky Helix','Bed Top'])assert.ok(seen.has(place),place)
+ for(const place of ['Mega Drop','The Loop','Wall Ride','Gap Jump','Chicane','Turbo Straight','Sky Helix','Bed Top','Whoop Alley','Twin Peaks','Triple Threat','Vortex','Sky Dive','Big Air','Snake Run'])assert.ok(seen.has(place),place)
 })
 
 test('the loop needs speed',()=>{
@@ -118,4 +118,24 @@ test('the room server simulates the playroom toys',async()=>{
    assert.ok(row[1]>0&&row[1]<playItems[i].y+.5)
   })
  }finally{world.dispose()}
+})
+
+
+test('Apex clears each jump lane in 4H without air correction',()=>{
+ for(const [name,length] of Object.entries({whoops:58,double:52,triple:54,rollers:48,bigAir:58})){
+  const m=marks[name],car=apex()
+  car.reset(m.x,m.z,Math.atan2(-m.dx,-m.dz))
+  car.drive=17
+  car.v.set(17*m.dx,0,17*m.dz)
+  let travel=0,flight=0,longest=0
+  for(let i=0;i<6/STEP&&travel<length;i++){
+    car.step(1,0);guard(car,STEP)
+    travel=(car.p.x-m.x)*m.dx+(car.p.z-m.z)*m.dz
+    flight=car.wheels.every(w=>!w.load)?flight+STEP:0
+    longest=Math.max(longest,flight)
+    assert.ok(up(car)>.5,name+' stays upright')
+  }
+  assert.ok(travel>=length&&longest>.25,name+' gets airborne and clears the lane')
+  assert.ok(car.wheels.some(w=>w.load>0),name+' lands on the runout')
+ }
 })

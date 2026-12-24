@@ -4,7 +4,7 @@ import {createSound} from './audio.js'
 import {buildKitchen} from './kitchen.js'
 import {buildPlayroom} from './bedroom.js'
 import {items} from './shared.js'
-import {playPlaces,playRegion,offRoom,guard,pilot,dropStart,chartColor,loop,lane} from './playroom.js'
+import {playPlaces,playRegion,offRoom,guard,pilot,roomWidth,roomDepth,marks,dropStart,chartColor,loop,lane} from './playroom.js'
 import {createStunts} from './stunts.js'
 import {tablePlaces,offTable,bumpProps,tableRegion,raceLine} from './tabletop.js'
 import {createGarage} from './garage.js'
@@ -122,7 +122,7 @@ function loadCourse(index){
  level=Infinity
  rescue.course(scene,index,course?stages[course].solid:rockHeight)
  places=[rockPlaces,tablePlaces,playPlaces][course]
- extent=[rockExtent,66,78][course]
+ extent=[rockExtent,66,roomWidth/2+3][course]
  unit=extent/360
  document.title='Ridgeline RC • '+courses[course]
  for(const el of document.querySelectorAll('header section:first-child small,#atlas strong'))el.textContent=courses[course].toUpperCase()
@@ -181,7 +181,7 @@ const camp={x:0,z:0,a:0}
 let safe=[camp]
 function stable(){
  if(selection===2)return false
- return Math.abs(x)<96&&Math.abs(z)<96&&sim.wheels.every(w=>w.load>.06)
+ return (course===2?!offRoom(x,z,2):Math.abs(x)<96&&Math.abs(z)<96)&&sim.wheels.every(w=>w.load>.06)
   &&sim.omega.length()<1.1&&sim.q.x**2+sim.q.z**2<.052
 }
 function teleport(point){
@@ -488,6 +488,24 @@ function show(title){
      teleport(dropStart);safe.push(dropStart);panel.close()
    }
    chooser.after(gate)
+   const shortcuts=[['Whoop Alley','whoops'],['Double & triple','sprint'],['Vortex climb','climb'],['Big Air','north']]
+   for(const [label,key] of shortcuts){
+     const b=document.createElement('button')
+     b.textContent=label
+     b.onclick=()=>{
+       if(low)shift()
+       const {x,z,dx,dz}=marks[key]
+       // Queue on the approach in the direction of travel.
+       const start={x:x-5*dx,z:z-5*dz,a:Math.atan2(-dx,-dz)}
+       if([...others.values()].some(o=>hypot(o.X-start.x,o.Z-start.z)<3)){
+         rescue.notify('Start occupied · try again shortly')
+       }else{
+         teleport(start);safe.push(start)
+       }
+       panel.close()
+     }
+     gate.before(b)
+   }
  }
  if(title==='RESCUE'){
    $('info').textContent='Select an orange anchor or offer a tow. Hold Q / F or D-pad up / down to reel in or pay out. T or D-pad right detaches. The winch bumper increases pulling force.'
@@ -544,14 +562,22 @@ function vehicleArrow(ctx,u,v,angle){
  ctx.strokeStyle='#322215';ctx.lineWidth=5;ctx.stroke(arrow)
  ctx.fillStyle='#fff';ctx.fill(arrow);ctx.restore()
 }
+const mapOffsets={'Pit Plaza':[30,-24],'Block City':[0,-12],Chicane:[-7,-16],'Bed Top':[-6,-23],'Bean Bag Hill':[-20,-10],'Blanket Mountain':[16,-18]}
 function drawMap(){
  large.clearRect(0,0,720,720);large.drawImage(chart,0,0)
  large.textAlign='center';large.lineJoin='round';large.strokeStyle='#1b1512';large.lineWidth=5
  for(const [i,[name,u,v,feature]] of places.entries()){
   if(course===1&&i>0&&i<6)continue
-  const px=360+u/unit,py=360+v/unit+(course?18:0)
+  const compact=course===2&&mapOffsets[name]
+  const px=max(58,min(662,360+u/unit)),py=360+v/unit+(course?18:0)
+  if(compact){
+    const [ox,oy]=mapOffsets[name]
+    large.font='14px B'
+    large.strokeText(name,px+ox,py+oy);large.fillText(name,px+ox,py+oy)
+    continue
+  }
   for(const [line,label] of [name,feature].entries()){
-   large.font=course?(line?'14px A':'19px B'):(line?'17px A':'27px B')
+   large.font=course===2?(line?'11px A':'16px B'):course?(line?'14px A':'19px B'):(line?'17px A':'27px B')
    large.fillStyle=line?'#ffce92':'white'
    large.strokeText(label,px,py-32+line*21)
    large.fillText(label,px,py-32+line*21)
@@ -719,6 +745,12 @@ const trailCamera=(()=>{
   gl.render(quad,camera)
  }
 })()
+function keepCameraInside(){
+ if(course!==2)return
+ const w=roomWidth/2-1.4,d=roomDepth/2-1.4
+ cam.position.x=max(-w,min(w,cam.position.x))
+ cam.position.z=max(-d,min(d,cam.position.z))
+}
 function frame(now){
  // Garage frames return before driving. Keep scheduling input and renders
  // even when the preview is clean or the garage closes between frames.
@@ -735,14 +767,14 @@ function frame(now){
  gas=gas||input.gas||0
  steering=steering||touchWheel.value||input.steering||0
  // Pull back (LS down / Down arrow / wheel down) raises the nose in air.
- const airPitch=panel.open||atlas.open||home.active?0:
+ let airPitch=panel.open||atlas.open||home.active?0:
    Number(!!keys.arrowdown)-Number(!!keys.arrowup)||touchWheel.pitch||input.pitch||0
  let brake=keys[' ']||input.brake
  if(panel.open||atlas.open)gas=0
  const touring=home.active
  if(touring){
    const auto=tour(dt,now)
-   gas=auto.gas;steering=auto.steering;brake=!!auto.brake
+   airPitch=auto.airPitch||0;gas=auto.gas;steering=auto.steering;brake=!!auto.brake
    view=2
  }
 
@@ -814,7 +846,7 @@ function frame(now){
  if(course)dist*=1.13
  if(touring)dist*=1.3
  cam.position.set(x+dist*sin(t),y+(close?1.49:[1.9,5,1.18][view]),z+dist*cos(t))
- if(course===2)cam.position.set(max(-73.6,min(73.6,cam.position.x)),cam.position.y,max(-63.6,min(63.6,cam.position.z)))
+ keepCameraInside()
  cam.position.y=max(cam.position.y,viewHeight(cam.position.x,cam.position.z)+.55)
  // Lift the chase camera over ridgelines between the lens and truck.
  for(let f=.2;f<1;f+=.1){
@@ -834,6 +866,7 @@ function frame(now){
    const line=rescue.length
    const distance=[9+line*.42,4.5,13][view]
    cam.position.set(x+distance*sin(t),y+[4,9,2.5][view],z+distance*cos(t))
+   keepCameraInside()
    cam.position.y=max(cam.position.y,terrainHeight(cam.position.x,cam.position.z)+1)
    cam.lookAt(x,y-min(line+.7,y-terrainHeight(x,z))*.48,z)
  }

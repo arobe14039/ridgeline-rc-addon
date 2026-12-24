@@ -10,7 +10,7 @@ const fixed=surface(paperHeight,undefined,true)
 // Per course: loose props, the fixed ground and its sample grid.
 const stages=[null,
  {items,sample:fixed,origin:-64,pitch:.5,outside:offTable},
- {items:playItems,sample:(x,z)=>playHeight(x,z,1.5),origin:-76.8,pitch:.6,outside:(x,z)=>offRoom(x,z,.4)}
+ {items:playItems,sample:(x,z)=>playHeight(x,z,1.5),origin:-153.6,pitch:.6,count:512,outside:(x,z)=>offRoom(x,z,.4)}
 ]
 const grounds=[]
 // Sampled from buildWorld to avoid blocking every room on first anchor use.
@@ -52,7 +52,7 @@ async function kitchenWorld(course=1){
  }
  if(!grounds[course]){
    const cfg=new J.HeightFieldShapeSettings()
-   const count=256,{origin,pitch,sample}=stage
+   const {count=256,origin,pitch,sample}=stage
    cfg.mSampleCount=count
    cfg.mOffset.Set(origin,0,origin);cfg.mScale.Set(pitch,1,pitch)
    const samples=cfg.mHeightSamples

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.12.0
+
+- Expanded Playroom Speedway from 521 to 1,573 units of orange track, keeping the bed launch, loop, gap jump and Sky Helix.
+- Added whoops, doubles, a triple, wider landings, banked turns, a spiral flyover and three turbo boosters.
+- Added four optional practice starts, jump markers, more rescue anchors and an expanded map.
+
 ## 1.11.7
 
 - Fullscreen buttons on the home screen and in-game toolbar toggle the entire game, including touch controls. Labels follow browser fullscreen changes, including Escape. Unsupported or blocked fullscreen requests show a short message.

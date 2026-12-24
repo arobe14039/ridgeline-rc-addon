@@ -4,14 +4,16 @@
 const {abs,min,max,sin,cos,hypot,PI,floor,ceil,atan2,sqrt,sign,round}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x))
 const smooth=x=>clamp(x)**2*(3-2*clamp(x))
-export const roomWidth=150,roomDepth=130,wallHeight=70
+export const roomWidth=276,roomDepth=252,wallHeight=70
 // Drivable width, side rail, deck thickness, mattress height.
 export const lane=5.2,rail=.2,deck=.16,bedTop=14
 // A deck more than this far above the chassis is a bridge to pass under.
 export const TOL=2
 export const offRoom=(x,z,pad=0)=>abs(x)>roomWidth/2-pad||abs(z)>roomDepth/2-pad
 export const playPlaces=[
- ['Pit Plaza',2,4,'City rug'],['Mega Drop',0,-50,'Bed launch'],['The Loop',32,-47,'Full loop'],
+ ['Whoop Alley',-122,49,'Seven rollers'],['Twin Peaks',-52,112,'Double'],['Triple Threat',61,112,'Triple'],
+ ['Vortex',105,50,'Spiral climb'],['Sky Dive',118,6,'High plunge'],['Big Air',40,-108,'Super double'],
+ ['Snake Run',-39,-91,'Banked esses'],['Pit Plaza',2,4,'City rug'],['Mega Drop',0,-50,'Bed launch'],['The Loop',32,-47,'Full loop'],
  ['Wall Ride',62,-32,'Banked hairpin'],['Gap Jump',28,-20.6,'Launch ramp'],['Block City',36,17,'Play mat'],
  ['Chicane',-17,5,'S-bends'],['Turbo Straight',-42,33,'Booster'],['Sky Helix',-59,-25,'Two-turn climb'],
  ['Blanket Mountain',-33,-27,'Crawler climb'],['Bed Top',-45,-52,'Start gate'],['Toy Chest',-63,52,'Corner'],
@@ -43,7 +45,7 @@ const dropProfile=t=>{
  return dropTable[i]+(dropTable[i+1]-dropTable[i])*(u-i)
 }
 function plan(){
- const pieces=[],marks={}
+ const pieces=[],marks={},jumps=[]
  let x,z,dir,y,cur,lean=0
  // Named spots for gates, signs and boosters.
  const mark=name=>marks[name]={x,z,y,dx:cos(dir),dz:sin(dir)}
@@ -91,7 +93,47 @@ function plan(){
  toX(-34);mark('turbo');run(3,{boost:true});toX(-50);run(8,{bank:-.18})
  run(PI/2*10,{turn:PI/2})
  run(8,{bank:0})
- run(7);mark('hump');run(12,{bump:.8});toZ(-25)
+ // The outer circuit runs clockwise around the original play set. Two
+ // parallel lanes at the west end lead out and back to the Sky Helix.
+ mark('hump')
+ const bend=(radius,angle,tilt=.32)=>run(radius*abs(angle),{turn:angle,tilt})
+ const left=-PI/2
+ toZ(11);bend(12,left,.21)
+ toX(-102);bend(20,left)
+ // Fanned raceway sections give the driver room to choose a landing line.
+ function rhythm(name,count,length,height){
+   mark(name)
+   run(10,{flareEnd:1.6})
+   for(let i=0;i<count;i++){
+     jumps.push({x:x+cos(dir)*length/2,z:z+sin(dir)*length/2,y:y+height,dx:cos(dir),dz:sin(dir),length,name,i})
+     run(length,{bump:height,flare:1.6,flareEnd:1.6})
+   }
+   run(16,{flare:1.6})
+ }
+ toZ(24);rhythm('whoops',7,5,.22)
+ toZ(90);bend(22,left,.45)
+ toX(-91);mark('sprint');run(3,{boost:true})
+ toX(-75);rhythm('double',2,14,.75)
+ // A pair of opposing, banked S turns returns to the same tangent.
+ toX(-14)
+ for(const a of [-.7,.7,.7,-.7])bend(20,a,.16)
+ toX(36);rhythm('triple',3,10,.54)
+ toX(96);bend(22,left,.45)
+ toZ(78);mark('climb');run(3,{boost:true})
+ toZ(50);mark('vortex')
+ run(2*PI*13,{turn:-2*PI,dy:10,profile:t=>t,tilt:.36})
+ // Raised straight into a long, concave runout.
+ toZ(33);mark('plunge')
+ run(55,{dy:-10,profile:t=>(1-cos(PI*t))/2})
+ toZ(-38);rhythm('rollers',4,6,.27)
+ toZ(-86);bend(22,left,.45)
+ toX(85);mark('north');run(3,{boost:true})
+ toX(68);rhythm('bigAir',2,18,1.13)
+ toX(-4);mark('switch')
+ for(const a of [-.9,.9,.9,-.9])bend(22,a,.24)
+ toX(-102);bend(20,left,.4)
+ toZ(-25);bend(16,left,.24)
+ toX(-84);bend(16,left,.24)
  mark('helix')
  run(4*PI*9,{turn:4*PI,dy:bedTop,profile:t=>t,tilt:.12})
  toZ(-42)
@@ -99,9 +141,9 @@ function plan(){
  toX(-48);mark('start');toX(-18);mark('drop')
  run(dropLength,{dy:-bedTop,profile:dropProfile})
  run(1.5);mark('boost');run(3,{boost:true});toX(loop.x+4)
- return {pieces,marks}
+ return {pieces,marks,jumps}
 }
-export const {pieces:track,marks}=plan()
+export const {pieces:track,marks,jumps}=plan()
 const CELL=4
 const cells=new Map()
 const cellKey=(i,j)=>(i+64)*256+j+64
@@ -194,6 +236,16 @@ export const bricks=[[-50,46],[-12,-33],[62,46],[10,52],[-28,-8]].flatMap(([cx,c
  const [w,d]=[[1.6,.8],[.8,.8],[3.2,.8],[1.6,1.6],[.8,1.6]][floor(rand()*5)]
  return [cx+round(rand()*10-5)*.8,cz+round(rand()*8-4)*.8,w,d,rand()<.25?1:.5,floor(rand()*6)]
 }))
+// Toy grandstands along the jump straights, outside the wide landing rails.
+for(const {x,z,dx,dz,i,name} of jumps){
+ const side=name==='bigAir'||name==='triple'?1:-1
+ const u=x-dz*side*8,v=z+dx*side*8
+ blocks.push([u,v,2+i%3,i%6])
+ parked.push([u+dx*2.5,v+dz*2.5,dx?1:0,(i+2)%6])
+}
+for(const [x,z] of [[-106,80],[-92,94],[94,79],[94,-83],[-91,-82],[-100,-54],[105,50]]){
+ for(let i=-2;i<=2;i++)blocks.push([x+i*2.6,z,1+2*(2-abs(i)),i+2])
+}
 // Upright posts with solid sides: x, z, radius, height.
 export const posts=[
  ...[-1,1].flatMap(sx=>[-1,1].map(sz=>[desk.x+sx*(desk.w/2-1.4),desk.z+sz*(desk.d/2-1.4),1.1,desk.h])),
@@ -211,7 +263,7 @@ export const playItems=[
  {kind:'fruit',x:4,y:.85,z:-30,r:.85,mass:.1},
  {kind:'fruit',x:-12,y:1.5,z:52,r:1.5,mass:.2}
 ]
-export const playAnchors=[[-2,-6],[-33,-10],[-33,-44],[-50,42],[30,-30],[46,44],[-18,48],[62,-12],[8,24],[-59,-25],[66,-58],[-8,-58]]
+export const playAnchors=[[-112,50],[-70,101],[70,101],[108,23],[108,-68],[47,-98],[-65,-98],[-111,-47],[-2,-6],[-33,-10],[-33,-44],[-50,42],[30,-30],[46,44],[-18,48],[62,-12],[8,24],[-59,-25],[66,-58],[-8,-58]]
 
 const bins=new Map()
 function zone(x,z,w,d,fn){
@@ -304,18 +356,26 @@ export function pilot(rig){
  const lat=hit.lat,pace=hypot(rig.v.x,rig.v.z)
  const here=s
  for(let n=round(pace*.3);n>0&&!s.last;n--)s=segments[s.index+1]
- let turn=atan2(-s.dx,-s.dz)+clamp(lat*.3,-.55,.55)-rig.yaw
+ const outer=abs(rig.p.x)>85||abs(rig.p.z)>75
+ const correction=outer?lat*.125+(rig.v.z*here.dx-rig.v.x*here.dz)*.058-rig.omega.y*.15:lat*.3
+ let turn=atan2(-s.dx,-s.dz)+clamp(correction,-.55,.55)-rig.yaw
  turn=atan2(sin(turn),cos(turn))
  // Lift for a bend: compare headings over the next few metres.
  let far=here
  for(let n=22;n>0&&!far.last;n--)far=segments[far.index+1]
  const bend=abs(far.dx*here.dz-far.dz*here.dx)/(1+3*abs(far.bank))
  const limit=bend>.25?8.5+3/bend:99
- return {gas:pace>limit?0:.85,brake:pace>limit+2.5,steering:clamp(turn*1.9/(1+pace*.03),-1,1)}
+ const q=rig.q,pitch=2*(q.w*q.x-q.y*q.z),rate=rig.omega.x*cos(rig.yaw)-rig.omega.z*sin(rig.yaw)
+ const airPitch=outer?clamp(-pitch*3-rate*.65,-1,1):0
+ return {airPitch,gas:pace>limit?0:.85,brake:pace>limit+2.5,steering:clamp(turn*1.9/(1+pace*.03),-1,1)}
 }
 // Atlas tint for one map cell, or null for the bare floor.
 export function chartColor(x,z){
- if(deckAt(x,z)>-1)return hit.seg.boost?[60,150,235]:[244,112,28]
+ if(deckAt(x,z)>-1){
+   if(hit.seg.boost)return [60,150,235]
+   if(hit.seg.half>3.5)return hit.h>.48?[255,248,181]:[255,189,31]
+   return [244,112,28]
+ }
  const h=floorAt(x,z)
  if(abs(x-blanket.x)<12&&abs(z-blanket.z)<12&&h>.05)return [86,128,196]
  if(h>0)return h>9?[214,196,170]:[226,84,70]

@@ -1,0 +1,35 @@
+# Ridgeline RC • A designer’s guide
+
+Ridgeline RC is a browser-based multiplayer RC sandbox written in JavaScript. **Three.js r188** renders the game in WebGL 2. **Jolt Physics 1.1.2** runs as WebAssembly and simulates rigid bodies. The game supplies its own tire model, drivetrain, course tools, flight controls, stunt behavior and multiplayer rules.
+
+![Apex 27 approaching the triple in Playroom Speedway](playroom-triple.jpg)
+
+## What happens when you drive
+
+1. Keyboard, Xbox controller or touch input sets throttle, brake, steering and airborne pitch.
+2. The browser advances the local ground vehicle at **180 Hz**. A chassis and four hubs move on spring-loaded suspension. Tire probes sample the surface below each wheel. The game computes traction, slip and motor response, then Jolt integrates the forces.
+3. The renderer follows the resulting pose, including suspension travel, steering and individual wheel spin. Web Audio synthesizes the motor, tire scrub and impacts.
+4. About **30 times per second**, the browser sends its vehicle state to the room. The server relays poses and simulates shared props, bridge motion and cable connections. Other vehicles use short local predictions for contact. Latency can affect the timing of a collision.
+
+## Where each component lives
+
+Source files are under [ridgeline/app](../ridgeline/app).
+
+| Component | Files | Design responsibility |
+| --- | --- | --- |
+| Game loop and UI | game.js, index.html, home.js, touch.js | Input, menus, camera, HUD, maps, fullscreen, lobby browser and attract mode |
+| Vehicles | models.js, vehicle.js, tuning.js, garage.js | Vehicle dimensions, procedural bodywork, upgrades, garage preview, statistics and locally saved builds |
+| Dynamics | jolt.js, physics.js, drivetrain.js, height.js | Jolt integration, contacts, terrain sampling, wheel slip, gearing, differentials and air control |
+| Flight and recovery | helicopter.js, rescue.js, shared.js | Hover and flight, winches, magnetic pickups, anchors and towing |
+| Red Rock Pass | world.js, weather.js | Terrain mesh, desert vegetation, lighting, weather and particles |
+| Kitchen Workshop | tabletop.js, kitchen.js, workshop.js | Surface heights, grip, kitchen scenery and Kitchen Cup |
+| Playroom Speedway | playroom.js, bedroom.js, toys.js, stunts.js | Track layout, lane surfaces, scenery, toys, boosters, rail contacts, demo driver and loop traversal |
+| Sound | audio.js | Web Audio oscillators, filtered noise and reactions to changing loads and speeds |
+| Multiplayer | server.cjs, lobby.cjs, room.js | Node.js 24, HTTP, WebSockets via ws, lobby lifetime, host handoff and shared Jolt worlds |
+| Packaging and QA | ridgeline/Dockerfile, ridgeline/config.yaml, tests/ | Home Assistant app running in Docker, content-hashed browser assets, Node tests and Playwright browser checks |
+
+## How to design a stunt
+
+The Playroom uses a track built from straight runs, arcs and elevation profiles. The same samples define the orange ribbon, driving surface and overhead clearances. A lower deck stays drivable under a flyover because contact queries account for chassis height. The vertical loop has a separate rail simulation that depends on entry speed, gravity and throttle. Ordinary jumps use free flight.
+
+To change a jump, adjust the spacing, height or width in the track plan. Test the approach at several speeds, check the landing and sightline in the chase camera, then run the complete lap. A jump can look good from above and still hide the next corner or pitch the car onto its roof.

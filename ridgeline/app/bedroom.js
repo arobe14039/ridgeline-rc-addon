@@ -3,7 +3,7 @@
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
-import {track,marks,loop,lane,rail,deck,bedTop,roomWidth,roomDepth,wallHeight,bed,chest,shelf,desk,beanBag,board,
+import {track,marks,jumps,loop,lane,rail,deck,bedTop,roomWidth,roomDepth,wallHeight,bed,chest,shelf,desk,beanBag,board,
  blanket,blanketHeight,pillow,storybooks,playHeight,floorAt,deckAt,playItems} from './playroom.js'
 import {stock} from './toys.js'
 const {sin,cos,PI,abs,max,min,hypot,atan,atan2}=Math
@@ -386,7 +386,8 @@ export function buildPlayroom(){
      for(const s of [-1,1]){
        const lat=s*(K+.38),x=f.c.x-f.dz*lat,z=f.c.z+f.dx*lat
        const top=f.c.y+f.bank*s*K-deck,ground=floorAt(x,z)
-       if(top-ground<.9||ground>20||deckAt(x,z,top-2.2,1.2)>ground+.3)continue
+       // Even a floor-level lane needs clearance under a flyover.
+       if(top-ground<.9||ground>20||deckAt(x,z,top-2.2,1.2)>-Infinity)continue
        box(strut,x,(top+ground)/2,z,.5,top-ground,.5,.08)
        box(joiner,x,ground+.08,z,1.3,.16,1.3,.05)
        brace.push(s)
@@ -434,6 +435,28 @@ export function buildPlayroom(){
    if(lights)for(const [i,color] of [[-1,0xff3b30],[0,0xffcc00],[1,0x34c759]])
      mount(new T.SphereGeometry(.34,16,12),mat(color,{emissive:color,emissiveIntensity:1.6}),f,i*1.1,height-.75,-.5)
  }
+ for(const [name,title] of [['whoops','WHOOPS ×7'],['double','DOUBLE'],['triple','TRIPLE'],['plunge','SKY DIVE'],['rollers','ROLLERS'],['bigAir','BIG AIR'],['switch','SNAKE RUN']]){
+   arch(name,-1,title,name==='plunge'?'#1962d5':'#22234a','#ffdf44',5.7)
+ }
+ // Each jump gets a striped crown and alternating rail tabs. Concentric
+ // hoops frame the long jumps without obstructing the landing zone.
+ for(const j of jumps){
+   const f={...j,c:new T.Vector3(j.x,j.y,j.z),bank:0,slope:0}
+   for(const side of [-1,1]){
+     mount(new T.BoxGeometry(1.1,.12,.29),j.i%2?blue:yellow,f,side*4.3,.38)
+     mount(new T.BoxGeometry(.36,.025,2.2),white,f,side*2.92,.014)
+   }
+   if(j.length>=10){
+     mount(new T.TorusGeometry(5.1,.27,8,40,PI).rotateY(PI/2),blue,f)
+     mount(new T.TorusGeometry(4.84,.095,6,40,PI).rotateY(PI/2),yellow,f)
+     for(const side of [-1,1])mount(new T.BoxGeometry(1.3,j.y+.24,1),joiner,f,side*5.1,-j.y/2)
+   }
+ }
+ // Red and white curbing traces the banking through the outer bends.
+ for(const f of frames[1])if((abs(f.c.x)>85||abs(f.c.z)>75)&&abs(f.bank)>.055){
+   const outside=Math.sign(f.bank)
+   mount(new T.BoxGeometry(.52,.065,.29),Math.floor(f.travelled/2)%2?white:red,f,outside*(f.half-.16),.035)
+ }
  arch('start',0,'START','#1b2430','#ffffff',5.4,true)
  arch('drop',-2.5,'MEGA DROP','#ffd21f','#1b2430',5)
  arch('launch',1,'GAP JUMP','#e0372b','#ffffff',4.8)
@@ -458,7 +481,7 @@ export function buildPlayroom(){
  })})
  const glow=mat(0x8fe6ff,{emissive:0x35c8ff,emissiveIntensity:2.2})
  const wheels=[]
- for(const name of ['boost','turbo']){
+ for(const name of ['boost','turbo','sprint','north','climb']){
    const k=marks[name],f={c:new T.Vector3(k.x+k.dx*1.5,k.y,k.z+k.dz*1.5),dx:k.dx,dz:k.dz,slope:0,bank:0}
    const K=lane/2+rail
    for(const s of [-1,1]){

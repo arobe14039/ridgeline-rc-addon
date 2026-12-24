@@ -96,13 +96,24 @@ Sound starts after a click, tap or key press. When using a controller alone, som
 
 ## Playroom Speedway
 
-A bedroom floor of 150 × 130 with an orange stunt track made for the Apex 27. Choose **Apex 27**, open the trail menu and select **Mega Drop start** to line up at the gate on the bed.
+A bedroom floor of 276 × 252 with an orange stunt track made for the Apex 27. Choose **Apex 27**, open the trail menu and select **Mega Drop start** to line up at the gate on the bed.
 
 - **Mega Drop**: the ramp follows the flight of a fast car, so stay on the throttle and keep the wheels straight.
 - **The Loop**: a turbo booster fires just before it. Hold the throttle and do not steer. Too slow and the car rolls back down or falls from the top. The camera moves to the side while the car is in the loop.
 - **Wall Ride**: a 180° hairpin banked at 35°. The side rails hold the Apex on the deck.
 - **Gap Jump**: line up on the straight after the hairpin. The landing pad is twice as wide as the track.
 - **Chicane**, **Turbo Straight** and the **Sky Helix**: two turns climb 14 units back to the bed.
+
+[View the Playroom circuit map](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/playroom-map.jpg)
+
+The orange circuit has about 1,573 units of deck. After Turbo Straight, follow the outer circuit before returning to the Sky Helix. The trail menu also offers four practice starts. They are optional and do not change the course for other drivers.
+
+- **Whoop Alley** starts just before seven rollers. Keep the wheel straight over the crests.
+- **Double & triple** leads through Twin Peaks, banked S-turns and the three hoops of Triple Threat. Use the wider landing areas to line up for the next turn.
+- **Vortex climb** sends you through a booster and under the spiral. Climb one full turn, descend Sky Dive and cross four more rollers.
+- **Big Air** lines you up for a longer double. Ease off before Snake Run, then follow the track toward the bed.
+
+Yellow map sections mark the widened jumps. Blue strips mark boosters. For a closer look at how the game works, see the [designer’s guide](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/game-architecture.md).
 
 Rails only hold the Apex. Trucks drive over them and are too slow for the loop without the booster. Crawlers reach the bed in 4L by **Blanket Mountain** on the south side of the bed. The city rug, the skateboard ramp, the storybook steps, the bean bag and the space under the desk are open for free roaming. The block wall on the rug, the bowling pins and the balls are loose and shared with everyone in the room. The host can reset them from the trail menu.
 

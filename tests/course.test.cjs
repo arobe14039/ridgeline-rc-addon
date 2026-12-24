@@ -12,7 +12,7 @@ const assert=require('node:assert/strict')
    await p.route('**/game.js',async r=>{
      const response=await r.fetch()
      const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','')+
-       '\nwindow.current=()=>[course,id,host,revision,others.size,low];window.requestCourse=course=>socket.send(JSON.stringify({revision,course}))'
+       '\nwindow.current=()=>[course,id,host,revision,others.size,low];window.spot=()=>[sim.p.x,sim.p.z];window.requestCourse=course=>socket.send(JSON.stringify({revision,course}))'
      await r.fulfill({response,body})
    })
    await p.goto(url)
@@ -45,6 +45,14 @@ const assert=require('node:assert/strict')
  await guest.click('#courses button:last-child')
  await late.waitForFunction(()=>current()[0]===2&&current()[4]===1)
  assert.equal(await late.title(),'Ridgeline RC • Playroom Speedway')
+ await guest.click('#menu')
+ await guest.getByRole('button',{name:/Apex 27/}).click()
+ for(const [name,x,z] of [['Whoop Alley',-122,19],['Double & triple',-96,112],['Vortex climb',118,83],['Big Air',90,-112]]){
+   await guest.click('#menu')
+   await guest.getByRole('button',{name,exact:true}).click()
+   const [X,Z]=await guest.evaluate(()=>spot())
+   assert.ok(Math.hypot(X-x,Z-z)<1,name+' shortcut')
+ }
  assert.deepEqual(errors,[])
  console.log('Host permissions, synchronized course, late join, handoff and return passed')
  }finally{await b.close()}
