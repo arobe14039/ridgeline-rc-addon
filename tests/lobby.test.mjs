@@ -56,7 +56,9 @@ test('the list is capped at 50 with the busiest lobbies first',()=>{
 test('rooms default to Kitchen Workshop and only accept a valid course',()=>{
  assert.equal(room('a').course,1)
  assert.equal(room('a','course=0').course,0)
+ assert.equal(room('a','course=2').course,2)
  assert.equal(room('a','course=7').course,1)
+ assert.equal(room('public','course=2').course,1)
 })
 
 test('home screen search and room codes',()=>{
@@ -64,6 +66,9 @@ test('home screen search and room codes',()=>{
  assert.equal(list.length,2)
  assert.deepEqual(filterLobbies(list,'ROCK').map(l=>l.room),['a'])
  assert.deepEqual(filterLobbies(list,'kitchen').map(l=>l.room),['b'])
+ const play=readLobbies([{room:'c',name:'Loop club',course:2,drivers:1},{room:'d',name:'Odd',course:9,drivers:1}])
+ assert.deepEqual(play.map(l=>l.course),[2,1])
+ assert.deepEqual(filterLobbies(play,'playroom').map(l=>l.room),['c'])
  assert.deepEqual(filterLobbies(list,'  ').length,2)
  assert.equal(filterLobbies(list,'zzz').length,0)
  assert.equal(parseCode('https://rc.example/?room=abc123'),'abc123')

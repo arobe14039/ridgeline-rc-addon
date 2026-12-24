@@ -1,5 +1,5 @@
 import * as T from './node_modules/three/build/three.module.js'
-import {anchors,items} from './shared.js'
+import {anchors} from './shared.js'
 const {abs,max,min,hypot}=Math
 const V=T.Vector3,$=id=>document.getElementById(id)
 
@@ -33,15 +33,18 @@ function topAt(o,x,z){
  return p.y+high
 }
 
-export function createRescue(kitchen,send){
+// stages[course] supplies {items, loose, height, solid} and, for the
+// kitchen bridge, {bridge, deflect}.
+export function createRescue(stages,send){
  let live=false,links=[],requests=[],me,own,last=0,rate=0,held=0,expiry=0
  let nearby=[],bridge=[0,0],bend=0,lean=0
- const loose=items.map((shape,i)=>{
-   const mesh=kitchen.loose[i]
+ const sets=stages.map(s=>s?s.items.map((shape,i)=>{
+   const mesh=s.loose[i]
    return {shape,mesh,initial:mesh.position.clone(),rotation:mesh.quaternion.clone(),
     p:mesh.position.clone(),q:mesh.quaternion.clone(),inv:new T.Quaternion(),up:new V(),local:new V(),
     range:shape.w?hypot(shape.w,shape.d):shape.h+shape.r}
- })
+ }):[])
+ let stage=null,loose=[]
  const post=new T.CylinderGeometry(.082,.125,.7,12),eye=new T.TorusGeometry(.19,.058,8,24)
  const steel=new T.MeshStandardMaterial({color:0x333943,metalness:.48})
  const orange=new T.MeshStandardMaterial({color:0xff740e,emissive:0x8e3003})
@@ -52,6 +55,7 @@ export function createRescue(kitchen,send){
  const f=new V(),arm=new V(),torque=new V()
  function course(scene,index,height){
    clear()
+   stage=stages[index]||null;loose=sets[index]||[]
    posts.clear();scene.add(posts)
    for(const [x,z] of anchors[index]){
      const y=height(x,z)
@@ -62,7 +66,7 @@ export function createRescue(kitchen,send){
  }
  function clear(){
    links=[];requests=[];own=null;held=rate=0;live=false;nearby=[]
-   bridge=[0,0];bend=lean=0;kitchen.bridge(0,0)
+   bridge=[0,0];bend=lean=0;stage?.bridge?.(0,0)
    for(const o of loose){o.mesh.position.copy(o.initial);o.mesh.quaternion.copy(o.rotation)}
    for(const l of [...lines,...magnets])l.visible=false
    $('cableStatus').textContent=''
@@ -136,7 +140,7 @@ export function createRescue(kitchen,send){
    if(live){
      nearby=[]
      bend+=(bridge[0]-bend)*t;lean+=(bridge[1]-lean)*t
-     kitchen.bridge(bend,lean)
+     stage.bridge?.(bend,lean)
      for(const o of loose){
        const {mesh,p,q,shape}=o
        mesh.position.lerp(p,t);mesh.quaternion.slerp(q,t)
@@ -206,10 +210,10 @@ export function createRescue(kitchen,send){
    torque.crossVectors(arm,f).multiplyScalar(.55).clampLength(0,dt*9)
    sim.omega.add(torque)
  }
- function height(x,z){
-   if(!live)return kitchen.height(x,z)
-   let h=kitchen.solid(x,z)
-   if(abs(x)<1.91&&z< -3&&z> -19)h-=kitchen.deflect(x,z)
+ function height(x,z,y){
+   if(!live)return stage.height(x,z,y)
+   let h=stage.solid(x,z,y)
+   if(stage.deflect&&abs(x)<1.91&&z< -3&&z> -19)h-=stage.deflect(x,z)
    for(const o of nearby)h=max(h,topAt(o,x,z))
    return h
  }

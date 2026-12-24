@@ -1,0 +1,324 @@
+// Playroom Speedway. A bedroom floor at die-cast scale with an oversized
+// orange stunt track. No renderer imports: the browser physics, the room
+// server and the tests all read the same layout.
+const {abs,min,max,sin,cos,hypot,PI,floor,ceil,atan2,sqrt,sign,round}=Math
+const clamp=(x,l=0,h=1)=>max(l,min(h,x))
+const smooth=x=>clamp(x)**2*(3-2*clamp(x))
+export const roomWidth=150,roomDepth=130,wallHeight=70
+// Drivable width, side rail, deck thickness, mattress height.
+export const lane=5.2,rail=.2,deck=.16,bedTop=14
+// A deck more than this far above the chassis is a bridge to pass under.
+export const TOL=2
+export const offRoom=(x,z,pad=0)=>abs(x)>roomWidth/2-pad||abs(z)>roomDepth/2-pad
+export const playPlaces=[
+ ['Pit Plaza',2,4,'City rug'],['Mega Drop',0,-50,'Bed launch'],['The Loop',32,-47,'Full loop'],
+ ['Wall Ride',62,-32,'Banked hairpin'],['Gap Jump',28,-20.6,'Launch ramp'],['Block City',36,17,'Play mat'],
+ ['Chicane',-17,5,'S-bends'],['Turbo Straight',-42,33,'Booster'],['Sky Helix',-59,-25,'Two-turn climb'],
+ ['Blanket Mountain',-33,-27,'Crawler climb'],['Bed Top',-45,-52,'Start gate'],['Toy Chest',-63,52,'Corner'],
+ ['Desk Cave',55,56,'Under the desk'],['Skate Park',-38,57,'Board and ramp'],['Bean Bag Hill',-44,6,'Soft climb']
+]
+export function playRegion(x,z){
+ return playPlaces.reduce((a,b)=>hypot(a[1]-x,a[2]-z)<hypot(b[1]-x,b[2]-z)?a:b)
+}
+// The loop is a rail, not a height field: stunts.js carries a car around it.
+export const loop={x:32,z:-50,shift:5.4,radius:5.5,y:deck}
+export const dropStart={x:-52,z:-50,a:-PI/2}
+
+// ---- Track -------------------------------------------------------------
+const SPACING=.5
+// The drop follows the flight of a car leaving the bed at 18 m/s, so
+// anything slower stays on the deck. A wide flare then meets the floor.
+const dropLength=25.5+22*sin(.6283)
+const dropTable=(()=>{
+ const n=400,table=new Float32Array(n+1)
+ for(let i=1;i<=n;i++){
+   const s=(i-.5)/n*dropLength
+   const slope=s<24?.03028*s:s<25.5?.7267:Math.tan(Math.asin(max(0,sin(.6283)-(s-25.5)/22)))
+   table[i]=table[i-1]+slope
+ }
+ return table.map(v=>v/table[n])
+})()
+const dropProfile=t=>{
+ const u=clamp(t)*400,i=min(399,floor(u))
+ return dropTable[i]+(dropTable[i+1]-dropTable[i])*(u-i)
+}
+function plan(){
+ const pieces=[],marks={}
+ let x,z,dir,y,cur,lean=0
+ // Named spots for gates, signs and boosters.
+ const mark=name=>marks[name]={x,z,y,dx:cos(dir),dz:sin(dir)}
+ const put=(bank=0,lift=0,boost=false,half=lane/2)=>cur.push({x,z,y:y+lift,bank,boost,half})
+ function begin(X,Z,D,Y){x=X;z=Z;dir=D;y=Y;cur=[];pieces.push(cur);put()}
+ // turn>0 steers right. A banked turn eases its tilt in and out and lifts
+ // the centre line so the inside rail stays at the entry height.
+ // `bank` is a lasting cross slope eased in along this run (right side up).
+ function run(length,{turn=0,dy=0,tilt=0,bank=lean,profile=smooth,bump=0,boost=false,flare=0,flareEnd=0}={}){
+   const n=ceil(length/SPACING),step=length/n,d0=dir,y0=y,b0=lean
+   for(let i=1;i<=n;i++){
+     const t=i/n
+     dir=d0+turn*(t-.5/n);x+=step*cos(dir);z+=step*sin(dir);dir=d0+turn*t
+     y=y0+dy*profile(t)
+     const b=tilt*smooth(min(t,1-t)*5)
+     lean=b0+(bank-b0)*smooth(t)
+     put(lean-sign(turn)*b,(abs(lean)+b)*lane/2+bump*sin(PI*t)**2,boost,lane/2+flare+(flareEnd-flare)*smooth(t))
+   }
+ }
+ const toX=target=>run(abs(target-x))
+ const toZ=target=>run(abs(target-z))
+ const east=0,west=PI
+ // Loop exit, banked hairpin and the launch ramp. Banks ease in on the
+ // straights: a quick change of cross slope would act as a kicker.
+ begin(loop.x-4,loop.z+loop.shift,east,deck)
+ toX(44);mark('hairpin');run(12,{bank:-.7})
+ run(PI*12,{turn:PI})
+ run(12,{bank:0})
+ run(6);mark('launch')
+ run(6,{dy:1,profile:t=>t*t})
+ // Landing ramp, chicane, turbo straight, helix, bed and the drop.
+ // The landing pad starts wide and funnels back to one lane.
+ begin(25,-20.6,west,deck+1.2)
+ cur[0].half=lane/2+2.6
+ run(14,{dy:-1.2,profile:t=>1-(1-t)**2,flare:2.6,flareEnd:1.8})
+ run(8,{flare:1.8})
+ toX(3);run(8,{bank:.18})
+ run(PI/2*10,{turn:-PI/2})
+ run(8,{bank:0})
+ mark('chicane')
+ run(.5*9,{turn:.5});run(4.5,{turn:-.5});mark('apex');run(4.5,{turn:-.5});run(.5*9,{turn:.5})
+ toZ(15);mark('city');run(8,{bank:-.18})
+ run(PI/2*10,{turn:PI/2})
+ run(8,{bank:0})
+ toX(-34);mark('turbo');run(3,{boost:true});toX(-50);run(8,{bank:-.18})
+ run(PI/2*10,{turn:PI/2})
+ run(8,{bank:0})
+ run(7);mark('hump');run(12,{bump:.8});toZ(-25)
+ mark('helix')
+ run(4*PI*9,{turn:4*PI,dy:bedTop,profile:t=>t,tilt:.12})
+ toZ(-42)
+ run(PI/2*8,{turn:PI/2})
+ toX(-48);mark('start');toX(-18);mark('drop')
+ run(dropLength,{dy:-bedTop,profile:dropProfile})
+ run(1.5);mark('boost');run(3,{boost:true});toX(loop.x+4)
+ return {pieces,marks}
+}
+export const {pieces:track,marks}=plan()
+const CELL=4
+const cells=new Map()
+const cellKey=(i,j)=>(i+64)*256+j+64
+export const segments=[]
+track.forEach((points,piece)=>{
+ for(let i=0;i+1<points.length;i++){
+   const a=points[i],b=points[i+1],len=hypot(b.x-a.x,b.z-a.z)
+   segments.push({x:a.x,z:a.z,y:a.y,rise:b.y-a.y,bank:a.bank,roll:b.bank-a.bank,
+     dx:(b.x-a.x)/len,dz:(b.z-a.z)/len,len,boost:a.boost,half:a.half,flare:b.half-a.half,piece,index:segments.length,
+     last:i+2===points.length,first:i===0})
+ }
+})
+for(const s of segments){
+ const pad=s.half+rail+.6
+ const x0=min(s.x,s.x+s.dx*s.len)-pad,x1=max(s.x,s.x+s.dx*s.len)+pad
+ const z0=min(s.z,s.z+s.dz*s.len)-pad,z1=max(s.z,s.z+s.dz*s.len)+pad
+ for(let i=floor(x0/CELL);i<=floor(x1/CELL);i++)for(let j=floor(z0/CELL);j<=floor(z1/CELL);j++){
+   const k=cellKey(i,j)
+   if(!cells.has(k))cells.set(k,[])
+   cells.get(k).push(s)
+ }
+}
+// Highest deck at or below y+TOL. The result is left in `hit` so the
+// physics hot path allocates nothing.
+export const hit={seg:null,lat:0,t:0,h:0}
+export function deckAt(x,z,y=Infinity,reach=rail){
+ const list=cells.get(cellKey(floor(x/CELL),floor(z/CELL)))
+ hit.seg=null
+ if(!list)return -Infinity
+ let top=-Infinity
+ const limit=y+TOL
+ for(let k=0;k<list.length;k++){
+   const s=list[k],ux=x-s.x,uz=z-s.z
+   const t=(ux*s.dx+uz*s.dz)/s.len
+   if(t< -.45||t>1.45)continue
+   const lat=uz*s.dx-ux*s.dz
+   const c=t<0?0:t>1?1:t,half=s.half+s.flare*c+reach
+   if(lat>half||lat< -half)continue
+   const h=s.y+s.rise*c+(s.bank+s.roll*c)*lat
+   if(h<=limit&&h>top){top=h;hit.seg=s;hit.lat=lat;hit.t=c}
+ }
+ hit.h=top
+ return top
+}
+
+// ---- Room, furniture and toys -------------------------------------------
+export const rug={x:26,z:17,w:64,d:58}
+export const bed={x:-46.5,z:-51.5,w:57,d:27,h:bedTop}
+export const chest={x:-65,z:55,w:19,d:19,h:12}
+export const shelf={x:71,z:16,w:8,d:44,h:52}
+export const desk={x:55,z:56.5,w:34,d:15,h:21}
+export const beanBag={x:-44,z:6,r:9.5,h:6.5}
+export const board={x:-38,z:57,length:28,width:7.6,h:2.3}
+export const blanket={x:-33,z:-26,w:24,d:24}
+export const pillow={x:-62,z:-59.5,w:15,d:9,h:2.6}
+export const pond={x:13,z:29.5,r:5.5}
+export function blanketHeight(u,v){
+ const side=smooth((12-abs(u))/4.5),t=(v+12)/24
+ const drape=bedTop*clamp(1.02-t*1.07)
+ const folds=.42*sin(u*.8+v*.35)*sin(v*.52)+.2*cos(u*1.7+.6*sin(v))+.07*sin(u*4.1)*cos(v*3.3)
+ return max(0,side*(drape+min(1,drape/2.2)*folds))
+}
+// Stacked storybooks: x, z, width, depth, top.
+export const storybooks=Array.from({length:6},(_,i)=>[22+.6*sin(i*1.3),57.5,17-i*2.4,13-i*.9,1.15*(i+1)])
+// Alphabet blocks are 2.4 cubes. [x, z, levels, colour index].
+let seed=91
+const rand=()=>(seed=seed*16807%2147483647)/2147483647
+export const BLOCK=2.4
+export const blocks=[]
+function tower(x,z,levels){blocks.push([x,z,levels,floor(rand()*6)])}
+// Downtown towers, a row of houses and the fire station lot on the rug.
+for(const [x,z,n] of [[33,-3],[36,-3,4],[39,-3,2],[43,-3.5,4],[46,-3,3],[49.5,-3,2],[33,2,2],[37,2.5,3],[44,2,5],[47,2,2],[49.5,2.5,3],[33,11,1],[49.5,11,2]])tower(x,z,n||3)
+export const houses=[[33,23],[38,23],[43,23],[48,23],[33,36],[38.5,36],[44,36],[49,36]]
+for(const [x,z] of houses)tower(x,z,1)
+for(const [x,z,n] of [[13,-3,2],[15.4,-3,2],[17.8,-3,2],[20.2,-3,1],[13,-.6,1],[20.2,-.6,1],[23,-3,3]])tower(x,z,n)
+// Gate posts either side of the deck at named spots.
+export const gates=['chicane','apex','city','turbo','hump'].map(name=>{
+ const m=marks[name],side=lane/2+rail+BLOCK/2+.35
+ return [-1,1].map(k=>[m.x-m.dz*side*k,m.z+m.dx*side*k])
+})
+for(const pair of gates)for(const [x,z] of pair)tower(x,z,3)
+// Parked die-cast cars: x, z, quarter turns, colour index.
+export const parked=[
+ [36,18.6,0,0],[47,18.6,0,1],[29.6,3,1,2],[29.6,9,1,3],[10,-9.6,0,4],[20,-9.6,0,5],[44,-9.6,0,1],[55.6,6,1,2],[55.6,30,1,0],
+ [12,43.6,0,3],[40,43.6,0,5],[61,-2,1,1],[62,44,0,2],[-8,40,1,4],[-3,46,0,3],[5,-33,0,5],[-2,-36,1,2],[30,-33,0,0],[26,-36,0,4],[-56,14,1,1],[-30,-6,0,3],
+ [-29,10,0,5],[-52,22,1,0],[-20,60,0,1],[2,58,1,5],[-58,40,0,4],[10,-58,0,2],[30,-58,0,1]
+]
+// Building bricks left on the floor: x, z, width, depth, height.
+export const bricks=[[-50,46],[-12,-33],[62,46],[10,52],[-28,-8]].flatMap(([cx,cz])=>Array.from({length:8},()=>{
+ const [w,d]=[[1.6,.8],[.8,.8],[3.2,.8],[1.6,1.6],[.8,1.6]][floor(rand()*5)]
+ return [cx+round(rand()*10-5)*.8,cz+round(rand()*8-4)*.8,w,d,rand()<.25?1:.5,floor(rand()*6)]
+}))
+// Upright posts with solid sides: x, z, radius, height.
+export const posts=[
+ ...[-1,1].flatMap(sx=>[-1,1].map(sz=>[desk.x+sx*(desk.w/2-1.4),desk.z+sz*(desk.d/2-1.4),1.1,desk.h])),
+ ...[-1,1].flatMap(sx=>[-1,1].map(sz=>[52+sx*5.2,41+sz*5.2,.8,12])),
+ [70,-8,2.2,40],[66,60,3,9],[-24,-60,3,bedTop+6],
+ ...[[27,-27.2],[31,-27.2],[27,-14],[31,-14]].map(([x,z])=>[x,z,.75,1.9]),
+ ...[[14,8],[21,10.5],[3,21.5],[23,21.5],[3,37.6],[23,37.6],[40,12]].map(([x,z])=>[x,z,1.5,5.2])
+]
+// Loose toys simulated by the room server. Same kinds as the kitchen.
+export const playItems=[
+ ...[0,1,2].flatMap(i=>[0,1].map(j=>({kind:'book',x:43,y:.9+j*1.8,z:14.6+i*2.4,w:.9,h:.9,d:.9,mass:.16}))),
+ ...[[28,31],[27.1,32.6],[28.9,32.6],[26.2,34.2],[28,34.2],[29.8,34.2]].map(([x,z])=>({kind:'can',x,y:1.25,z,r:.5,h:1.25,mass:.12})),
+ {kind:'fruit',x:-30,y:2.8,z:18,r:2.8,mass:.42},
+ {kind:'fruit',x:-26,y:.85,z:-4,r:.85,mass:.1},
+ {kind:'fruit',x:4,y:.85,z:-30,r:.85,mass:.1},
+ {kind:'fruit',x:-12,y:1.5,z:52,r:1.5,mass:.2}
+]
+export const playAnchors=[[-2,-6],[-33,-10],[-33,-44],[-50,42],[30,-30],[46,44],[-18,48],[62,-12],[8,24],[-59,-25],[66,-58],[-8,-58]]
+
+const bins=new Map()
+function zone(x,z,w,d,fn){
+ for(let i=floor((x-w/2)/6);i<=floor((x+w/2)/6);i++)for(let j=floor((z-d/2)/6);j<=floor((z+d/2)/6);j++){
+   const id=cellKey(i,j)
+   if(!bins.has(id))bins.set(id,[])
+   bins.get(id).push((X,Z)=>abs(X-x)<=w/2&&abs(Z-z)<=d/2?fn(X-x,Z-z):0)
+ }
+}
+const slab=({x,z,w,d,h})=>zone(x,z,w,d,()=>h)
+slab(bed);slab(chest);slab(shelf)
+zone(blanket.x,blanket.z,blanket.w,blanket.d,blanketHeight)
+zone(beanBag.x,beanBag.z,beanBag.r*2,beanBag.r*2,(u,v)=>beanBag.h*sqrt(max(0,1-(u*u+v*v)/beanBag.r**2)))
+// Skateboard deck with a ruler leaning on its east end.
+zone(board.x,board.z,board.length,board.width,u=>board.h+max(0,abs(u)-board.length/2+4)*.3)
+zone(board.x+board.length/2+4.5,board.z,9,4.4,u=>max(0,board.h+.9-(u+4.5)*.36))
+zone(pillow.x,pillow.z,pillow.w,pillow.d,(u,v)=>bedTop+pillow.h*sqrt(max(0,1-(2*u/pillow.w)**2-(2*v/pillow.d)**2)))
+for(const [x,z,w,d,h] of storybooks)zone(x,z,w,d,()=>h)
+for(const [x,z,w,d,h] of bricks)zone(x,z,w,d,()=>h)
+for(const [x,z,n] of blocks)zone(x,z,BLOCK,BLOCK,()=>n*BLOCK)
+for(const [x,z,q] of parked)zone(x,z,q?1.2:2.5,q?2.5:1.2,()=>.78)
+for(const [x,z,r,h] of posts)zone(x,z,r*2,r*2,(u,v)=>u*u+v*v<=r*r?h:0)
+export function floorAt(x,z){
+ if(offRoom(x,z))return wallHeight
+ const entries=bins.get(cellKey(floor(x/6),floor(z/6)))
+ let h=0
+ if(entries)for(const sample of entries)h=max(h,sample(x,z))
+ return h
+}
+export function playGrip(x,z){
+ if(deckAt(x,z)>-1)return 1.04
+ if(abs(x-blanket.x)<12&&abs(z-blanket.z)<12||abs(x-bed.x)<bed.w/2&&abs(z-bed.z)<bed.d/2)return 1.14
+ if(abs(x-rug.x)<rug.w/2&&abs(z-rug.z)<rug.d/2)return 1.08
+ return .97
+}
+// Third argument: chassis height, so a bridge overhead is not a floor.
+export function playHeight(x,z,y=Infinity){
+ return max(floorAt(x,z),deckAt(x,z,y))
+}
+playHeight.grip=playGrip
+
+// ---- Rails, boosters and the demo driver ----------------------------------
+// Side rails hold the low racer on the deck. Trucks climb over them.
+export function guard(rig,dt){
+ const {p,v,model}=rig
+ deckAt(p.x,p.z,p.y,rail+.2)
+ const s=hit.seg
+ if(!s||p.y-hit.h>1.5||p.y<hit.h-.2){rig.onDeck=false;return null}
+ const lat=hit.lat
+ if(s.boost){
+   const along=v.x*s.dx+v.z*s.dz
+   if(along>1&&along<21){
+     const push=min(46*dt,21-along)
+     v.x+=s.dx*push;v.z+=s.dz*push
+   }
+ }
+ if(model.body==='racer'){
+   const fx=-sin(rig.yaw),fz=-cos(rig.yaw)
+   // Half extent of the chassis footprint across the lane.
+   const skew=abs(fx*s.dz-fz*s.dx),square=abs(fx*s.dx+fz*s.dz)
+   const room=s.half+s.flare*hit.t-(model.track+model.width)/2*square-skew*(model.halfLength??1.2)
+   if(abs(lat)<=room)rig.onDeck=true
+   else if(rig.onDeck){
+     const side=sign(lat),nx=-s.dz*side,nz=s.dx*side
+     const over=abs(lat)-room
+     p.x-=nx*over;p.z-=nz*over
+     const out=v.x*nx+v.z*nz
+     if(out>0){
+       v.x-=nx*out*1.1;v.z-=nz*out*1.1
+       const scrub=min(.15,out*.012)
+       v.x*=1-scrub;v.z*=1-scrub
+     }
+     // A rail pushes at axle height: it steers the nose along the track
+     // and does not trip the car into a roll.
+     const along=v.x*s.dx+v.z*s.dz
+     let turn=atan2(-s.dx*sign(along||1),-s.dz*sign(along||1))-rig.yaw
+     turn=atan2(sin(turn),cos(turn))
+     if(abs(turn)<1.2)rig.omega.y+=(turn*7-rig.omega.y)*min(1,dt*14)
+     const roll=rig.omega.x*fx+rig.omega.z*fz
+     rig.omega.x-=fx*roll*min(1,dt*20);rig.omega.z-=fz*roll*min(1,dt*20)
+   }
+ }
+ return s
+}
+// Follow the centre line a little ahead of the car. Returns stick inputs.
+export function pilot(rig){
+ deckAt(rig.p.x,rig.p.z,rig.p.y)
+ let s=hit.seg
+ if(!s||rig.p.y-hit.h>3)return {gas:rig.p.y-(s?hit.h:0)>3?.5:0,steering:0}
+ const lat=hit.lat,pace=hypot(rig.v.x,rig.v.z)
+ const here=s
+ for(let n=round(pace*.3);n>0&&!s.last;n--)s=segments[s.index+1]
+ let turn=atan2(-s.dx,-s.dz)+clamp(lat*.3,-.55,.55)-rig.yaw
+ turn=atan2(sin(turn),cos(turn))
+ // Lift for a bend: compare headings over the next few metres.
+ let far=here
+ for(let n=22;n>0&&!far.last;n--)far=segments[far.index+1]
+ const bend=abs(far.dx*here.dz-far.dz*here.dx)/(1+3*abs(far.bank))
+ const limit=bend>.25?8.5+3/bend:99
+ return {gas:pace>limit?0:.85,brake:pace>limit+2.5,steering:clamp(turn*1.9/(1+pace*.03),-1,1)}
+}
+// Atlas tint for one map cell, or null for the bare floor.
+export function chartColor(x,z){
+ if(deckAt(x,z)>-1)return hit.seg.boost?[60,150,235]:[244,112,28]
+ const h=floorAt(x,z)
+ if(abs(x-blanket.x)<12&&abs(z-blanket.z)<12&&h>.05)return [86,128,196]
+ if(h>0)return h>9?[214,196,170]:[226,84,70]
+ if(abs(x-rug.x)<rug.w/2&&abs(z-rug.z)<rug.d/2)return [108,160,104]
+ return null
+}

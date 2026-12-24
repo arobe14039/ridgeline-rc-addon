@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.11.0
+
+- New course: Playroom Speedway. A whole bedroom floor at die-cast scale, 150 × 130, wrapped in an orange stunt track built for the Apex 27.
+- One lap runs from the start gate on the bed down the Mega Drop, through a turbo booster and a full loop, round the banked Wall Ride hairpin, over the Gap Jump, through the block-tower chicane and up the two-turn Sky Helix back onto the bed.
+- The loop is real: carry enough speed and the car goes round, too little and it rolls back or drops off the top. A side-on stunt camera follows the car through it.
+- Side rails keep the low racer on the deck. Trucks climb over them, and crawlers can reach the bed by Blanket Mountain.
+- The room is furnished: a city play rug with block towers, houses, a pond and a wooden train, parked die-cast cars, building bricks, a skateboard ramp, storybook steps, a bean bag, a desk to drive under and a toy chest.
+- Loose toys are shared: knock down the block wall and the bowling pins, and roll the balls.
+- Trail menu: Mega Drop start. New lobbies and the host's course picker offer the new course, and the home screen demo visits it.
+
 ## 1.10.0
 
 - New home screen. The game opens on a live view of the courses with your own rig driving a demo lap and the Kestrel circling overhead.

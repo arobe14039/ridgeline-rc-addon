@@ -23,7 +23,7 @@ The garage includes paint, wheels, tires, gearing, power, suspension and steerin
 
 ## Kestrel H1 rescue helicopter
 
-Choose **Kestrel H1** in the trail menu on either course. Release the controls to hover. The Flight button shows pilot controls in place of the truck garage.
+Choose **Kestrel H1** in the trail menu on any course. Release the controls to hover. The Flight button shows pilot controls in place of the truck garage.
 
 | Action | Keyboard | Xbox |
 | --- | --- | --- |
@@ -74,7 +74,7 @@ The game renders on each player's device. Use a WebGL2 browser. Browser gamepad 
 
 ## Courses and hosting
 
-The first connected driver in each room hosts it. Open the game menu (Xbox Menu) and pick **Kitchen Workshop** or **Red Rock Pass**. Everyone in the room moves to the new course. Use the D-pad and A on a controller. Drivers joining later load the current course. If the host leaves, the longest-connected remaining driver takes over. Empty rooms and server restarts reset the course to Kitchen Workshop.
+The first connected driver in each room hosts it. Open the game menu (Xbox Menu) and pick **Kitchen Workshop**, **Playroom Speedway** or **Red Rock Pass**. Everyone in the room moves to the new course. Use the D-pad and A on a controller. Drivers joining later load the current course. If the host leaves, the longest-connected remaining driver takes over. Empty rooms and server restarts reset the course to Kitchen Workshop.
 
 Both trucks start in 4H. Shift with G or Xbox X. Use 4L on the ramps and book steps. The edge of the table triggers recovery. Use R or Xbox B to recover manually.
 
@@ -83,6 +83,18 @@ The kitchen panorama and oak texture are adapted from [Brown Photostudio 02](htt
 ## Sound
 
 Sound starts after a click, tap or key press. When using a controller alone, some browsers require a click or tap first. The game menu has a Sound toggle saved in this browser. Motor pitch follows drivetrain speed and varies with gearing and upgrades. Sound pauses in menus and the garage.
+
+## Playroom Speedway
+
+A bedroom floor of 150 × 130 with an orange stunt track made for the Apex 27. Choose **Apex 27**, open the trail menu and select **Mega Drop start** to line up at the gate on the bed.
+
+- **Mega Drop**: the ramp follows the flight of a fast car, so stay on the throttle and keep the wheels straight.
+- **The Loop**: a turbo booster fires just before it. Hold the throttle and do not steer. Too slow and the car rolls back down or falls from the top. The camera moves to the side while the car is in the loop.
+- **Wall Ride**: a 180° hairpin banked at 35°. The side rails hold the Apex on the deck.
+- **Gap Jump**: line up on the straight after the hairpin. The landing pad is twice as wide as the track.
+- **Chicane**, **Turbo Straight** and the **Sky Helix**: two turns climb 14 units back to the bed.
+
+Rails only hold the Apex. Trucks drive over them and are too slow for the loop without the booster. Crawlers reach the bed in 4L by **Blanket Mountain** on the south side of the bed. The city rug, the skateboard ramp, the storybook steps, the bean bag and the space under the desk are open for free roaming. The block wall on the rug, the bowling pins and the balls are loose and shared with everyone in the room. The host can reset them from the trail menu.
 
 ## Kitchen Workshop routes
 
@@ -112,7 +124,7 @@ The Home Assistant add-on runs one Jolt simulation per occupied kitchen. Drivers
 
 The server uses simplified truck shapes to push objects. Jolt runs vehicle dynamics on each player’s device. Tires can ride over moving books, pencils and fallen cans. Loose objects are not a fully two-way rigid-body simulation. Latency can affect contact. Red Rock Pass retains its original terrain.
 
-Open **Rescue** on either course with T, Xbox D-pad right or the on-screen button. Choose an orange anchor by compass bearing and distance. To tow, park ahead of another driver within 32 game units and choose **Tow driver**. They have 20 seconds to open Rescue and accept. The line connects your rear bumper to their front. Release the throttle on the towed truck to freewheel. The driver who initiated the line controls its length.
+Open **Rescue** on any course with T, Xbox D-pad right or the on-screen button. Choose an orange anchor by compass bearing and distance. To tow, park ahead of another driver within 32 game units and choose **Tow driver**. They have 20 seconds to open Rescue and accept. The line connects your rear bumper to their front. Release the throttle on the towed truck to freewheel. The driver who initiated the line controls its length.
 
 - Hold Q or D-pad up to reel in. Hold F or D-pad down to pay out. Touch players can hold the on-screen buttons.
 - Press T, D-pad right or **Detach** to release. Either driver can detach. Recovery, garage entry, excess stretch, disconnects and course changes clear the line.
