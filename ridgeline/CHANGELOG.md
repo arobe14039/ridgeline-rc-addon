@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.10.0
+
+- New home screen. The game opens on a live view of the courses with your own rig driving a demo lap and the Kestrel circling overhead.
+- Find a lobby: search open lobbies by name or course and see how many drivers are in each.
+- Start a new lobby with a name, a starting course and a choice of listed or private (link only).
+- Quick play joins the open session. Join by code accepts a pasted room link or code.
+- Trail menu: Leave to home screen.
+- Existing room links still join directly. Keyboard, touch and Xbox controller all work on the home screen.
+
 ## 1.9.0
 
 - Added the Apex 27, a low-slung die-cast RC racer with a whip antenna, drift handling and garage tuning.

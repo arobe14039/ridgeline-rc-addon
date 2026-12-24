@@ -1,5 +1,16 @@
 # Ridgeline RC
 
+## Home screen and lobbies
+
+The game opens on the home screen. Nothing is sent to the server until you pick a lobby.
+
+- **Find a lobby** lists open lobbies with their course and driver count. Type to search by name or course. The list refreshes every few seconds.
+- **Start a new lobby** takes a name of up to 24 characters, a starting course and a visibility. Listed lobbies can be found and joined by anyone who can open the game. Private lobbies never appear in the list. Share the room link from the trail menu instead.
+- **Quick play** joins the open session that everyone shares.
+- **Join by code** accepts a full room link or just the code.
+
+A lobby closes when its last driver leaves. Lobby names are visible to anyone who can reach the game, and the list shows at most 50 lobbies. Links that already include a room open straight into that room. Use **Leave to home screen** in the trail menu to come back. On a controller, use the D-pad to move, A to confirm and B to go back.
+
 ## Apex 27 RC drift racer
 
 [View the Apex 27 on the kitchen table](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/apex-27.jpg)
@@ -46,7 +57,7 @@ If you installed through the Ridgeline RC GitHub repository, check for updates i
 1. Extract the ZIP on your computer. Copy the entire ridgeline folder into the addons share using the Samba share app or another file transfer method. Verify that /addons/ridgeline/config.yaml exists alongside Dockerfile and the app directory. Do not put it in /config or /config/custom_components.
 2. Open Settings → Apps → Install app (formerly Settings → Add-ons → Add-on Store). In the three-dot menu, check for updates or reload, then find Ridgeline RC under Local apps. Installation needs internet access to pull Node 24 Alpine. Supported processors are amd64 and aarch64.
 3. Install and start the app. Use Open Web UI or open http://homeassistant.local:3188/ in a separate browser tab. Substitute the server's LAN IP if the name fails. If port 3188 is occupied, change the host port in the app's network settings.
-4. Friends on the same trusted LAN can open that URL. For a separate session, use New private room and then share the full URL including the room parameter. Copy from the address bar if clipboard access is unavailable.
+4. Friends on the same trusted LAN can open that URL. For a separate session, start a private lobby on the home screen or use New private room, and then share the full URL including the room parameter. Copy from the address bar if clipboard access is unavailable.
 
 ## Home Assistant Container
 

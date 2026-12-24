@@ -1,0 +1,106 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {spawn} from 'node:child_process'
+import {once} from 'node:events'
+import {createRequire} from 'node:module'
+import {fileURLToPath} from 'node:url'
+import {parseCode,filterLobbies,readLobbies} from '../ridgeline/app/home.js'
+const require=createRequire(import.meta.url)
+const {cleanName,createRoom,listLobbies}=require('../ridgeline/app/lobby.cjs')
+const WebSocket=require('../ridgeline/app/node_modules/ws')
+const app=fileURLToPath(new URL('../ridgeline/app/',import.meta.url))
+const room=(key,query='')=>createRoom(key,new URLSearchParams(query))
+const seat=r=>(r.drivers.add({}),r)
+
+test('lobby names are cleaned and limited to 24 characters',()=>{
+ assert.equal(cleanName('  Friday \n night\u0000  crawl  '),'Friday night crawl')
+ assert.equal(cleanName('x'.repeat(60)).length,24)
+ assert.equal(Array.from(cleanName('🚙'.repeat(40))).length,24)
+ assert.equal(cleanName(undefined),'')
+ assert.equal(room('a','listed=1&name=%20%20').name,'Unnamed lobby')
+})
+
+test('listed lobbies appear and private ones never do',()=>{
+ const rooms=new Map([
+  ['open1',seat(room('open1','listed=1&name=Rock+club&course=0'))],
+  ['secret',seat(room('secret','name=Hidden'))],
+  ['legacy',seat(room('legacy'))]
+ ])
+ const list=listLobbies(rooms)
+ assert.deepEqual(list.map(l=>l.room),['public','open1'])
+ assert.deepEqual(list[1],{room:'open1',name:'Rock club',course:0,drivers:1})
+ assert.ok(!JSON.stringify(list).includes('secret'))
+})
+
+test('the open session is always offered and empty lobbies are not',()=>{
+ assert.deepEqual(listLobbies(new Map()),[{room:'public',name:'Open session',course:1,drivers:0}])
+ const rooms=new Map([['empty',room('empty','listed=1&name=Ghost')]])
+ assert.equal(listLobbies(rooms).length,1)
+ const open=seat(room('public','name=Renamed&course=0&listed=0'))
+ assert.deepEqual(listLobbies(new Map([['public',open]]))[0],{room:'public',name:'Open session',course:1,drivers:1})
+})
+
+test('the list is capped at 50 with the busiest lobbies first',()=>{
+ const rooms=new Map()
+ for(let i=0;i<80;i++){
+  const r=room('r'+i,'listed=1&name=Lobby+'+i)
+  for(let n=0;n<=i%5;n++)seat(r)
+  rooms.set('r'+i,r)
+ }
+ const list=listLobbies(rooms)
+ assert.equal(list.length,50)
+ assert.equal(list[1].drivers,5)
+ assert.ok(list.slice(1).every((l,i,a)=>!i||a[i-1].drivers>=l.drivers))
+})
+
+test('rooms default to Kitchen Workshop and only accept a valid course',()=>{
+ assert.equal(room('a').course,1)
+ assert.equal(room('a','course=0').course,0)
+ assert.equal(room('a','course=7').course,1)
+})
+
+test('home screen search and room codes',()=>{
+ const list=readLobbies([{room:'a',name:'Rock club',course:0,drivers:2},{room:'b',name:'Cup night',course:1,drivers:1},{nope:1},null])
+ assert.equal(list.length,2)
+ assert.deepEqual(filterLobbies(list,'ROCK').map(l=>l.room),['a'])
+ assert.deepEqual(filterLobbies(list,'kitchen').map(l=>l.room),['b'])
+ assert.deepEqual(filterLobbies(list,'  ').length,2)
+ assert.equal(filterLobbies(list,'zzz').length,0)
+ assert.equal(parseCode('https://rc.example/?room=abc123'),'abc123')
+ assert.equal(parseCode('  abc123 '),'abc123')
+ assert.equal(parseCode(''),null)
+ assert.equal(parseCode('two words'),null)
+ assert.equal(parseCode('x'.repeat(65)),null)
+})
+
+test('server lists a lobby while it has drivers and old room links still join',async()=>{
+ const server=spawn(process.execPath,['server.cjs'],{cwd:app,env:{...process.env,PORT:'0'},stdio:['ignore','pipe','inherit']})
+ try{
+  const port=Number(String((await once(server.stdout,'data'))[0]).match(/(\d+)\s*$/)[1])
+  const lobbies=async()=>(await fetch('http://127.0.0.1:'+port+'/lobbies.json')).json()
+  const join=async query=>{
+   const s=new WebSocket('ws://127.0.0.1:'+port+'/play'+query)
+   const messages=[]
+   s.on('message',m=>messages.push(JSON.parse(m)))
+   await once(s,'open')
+   while(messages.length<2)await new Promise(r=>setTimeout(r,10))
+   return {s,messages}
+  }
+  const leave=async c=>{c.s.close();await once(c.s,'close');await new Promise(r=>setTimeout(r,50))}
+  const host=await join('?room=abc&name=%3Cb%3EClub%3C%2Fb%3E&listed=1&course=0')
+  assert.equal(host.messages[1].course,0)
+  assert.equal(host.messages[1].host,host.messages[0])
+  const hidden=await join('?room=hush&name=Quiet')
+  const legacy=await join('?room=old-link')
+  assert.equal(legacy.messages[1].course,1)
+  // A later visitor cannot rename or relist an existing room.
+  const guest=await join('?room=abc&name=Hijack&listed=0')
+  const relist=await join('?room=hush&listed=1')
+  assert.deepEqual(await lobbies(),[
+   {room:'public',name:'Open session',course:1,drivers:0},
+   {room:'abc',name:'<b>Club</b>',course:0,drivers:2}
+  ])
+  for(const c of [host,guest,hidden,legacy,relist])await leave(c)
+  assert.deepEqual((await lobbies()).map(l=>l.room),['public'])
+ }finally{server.kill()}
+})
