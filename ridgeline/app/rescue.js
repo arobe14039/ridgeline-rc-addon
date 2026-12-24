@@ -38,12 +38,13 @@ function topAt(o,x,z){
 export function createRescue(stages,send){
  let live=false,links=[],requests=[],me,own,last=0,rate=0,held=0,expiry=0
  let nearby=[],bridge=[0,0],bend=0,lean=0
- const sets=stages.map(s=>s?s.items.map((shape,i)=>{
+ const sets=[]
+ const prepare=s=>s?s.items.map((shape,i)=>{
    const mesh=s.loose[i]
    return {shape,mesh,initial:mesh.position.clone(),rotation:mesh.quaternion.clone(),
     p:mesh.position.clone(),q:mesh.quaternion.clone(),inv:new T.Quaternion(),up:new V(),local:new V(),
     range:shape.w?hypot(shape.w,shape.d):shape.h+shape.r}
- }):[])
+ }):[]
  let stage=null,loose=[]
  const post=new T.CylinderGeometry(.082,.125,.7,12),eye=new T.TorusGeometry(.19,.058,8,24)
  const steel=new T.MeshStandardMaterial({color:0x333943,metalness:.48})
@@ -55,7 +56,7 @@ export function createRescue(stages,send){
  const f=new V(),arm=new V(),torque=new V()
  function course(scene,index,height){
    clear()
-   stage=stages[index]||null;loose=sets[index]||[]
+   stage=stages[index]||null;loose=sets[index]??=prepare(stage)
    posts.clear();scene.add(posts)
    for(const [x,z] of anchors[index]){
      const y=height(x,z)

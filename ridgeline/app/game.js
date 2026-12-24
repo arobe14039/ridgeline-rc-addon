@@ -95,73 +95,83 @@ function mesh(g,m,x=0,y=0,z=0,p=scene){
 const cube=new T.BoxGeometry()
 function box(p,m,x,y,z,w,h,d){let a=mesh(cube,m,x,y,z,p);a.scale.set(w,h,d);return a}
 function group(p,x=0,y=0,z=0){let a=new T.Group();p.add(a);a.position.set(x,y,z);return a}
-scene.fog=new T.FogExp2(0xffc29a,.014)
-const sun=new T.DirectionalLight(0xffdfaf,3.1)
-sun.castShadow=true;sun.shadow.mapSize.set(2048,2048)
-Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10,far:85})
-sun.shadow.normalBias=.007
-const ambient=new T.HemisphereLight(0xfff3ef,0xbf948b,1.65)
-scene.add(sun,sun.target,ambient)
-const weather=createWeather(scene,sun,ambient)
-const {terrain,height:rockHeight}=buildWorld()
 let rescue
 // `level` is the chassis height: on layered courses it picks the deck the
 // driver is on, so the camera and shadows ignore bridges overhead.
 let level=Infinity
 const terrainHeight=(x,z,y=level)=>course?rescue.height(x,z,y):rockHeight(x,z)
 terrainHeight.grip=(x,z)=>course?stages[course].height.grip(x,z):rockHeight.grip(x,z)
-const data=document.createElement('canvas');data.width=data.height=1024
-let ctx=data.getContext('2d')
-ctx.fillStyle='#eee';ctx.fillRect(0,0,1024,1024)
-for(let i=0;i<210000;i++){ctx.fillStyle='rgba(35,16,8,'+rand()*.46+')';ctx.fillRect(rand()*1024,rand()*1024,rand()*4,rand()*3)}
-let tex=new T.CanvasTexture(data);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(27,27);tex.anisotropy=2
-const rockMaterial=sandstone(tex)
-for(const tile of tiles(terrain))mesh(tile,rockMaterial).castShadow=false
-// Layered sandstone towers
-const stone=new T.IcosahedronGeometry(1,0),mesa=mesaGeometry(),cactus=saguaro(),grass=bladeGeometry()
-const cobble=new T.IcosahedronGeometry(1,1)
-const vertices=cobble.attributes.position
-for(let i=0;i<vertices.count;i++){
- const x=vertices.getX(i),y=vertices.getY(i),z=vertices.getZ(i)
- const r=.94+.123*sin(7*x+3*y)*cos(8*z)+.075*cos(4*x+3*z)
- vertices.setXYZ(i,x*r,min(.68,y*r)+x*.15,z*r)
-}
-cobble.computeVertexNormals()
-let batches=new Map()
-function instance(g,c,x,y,z,w,h,d,rot=0,tilt=0){
- const tile=g===mesa?'outer':floor(x/30)+','+floor(z/30)
- if(!batches.has(g))batches.set(g,new Map())
- if(!batches.get(g).has(tile))batches.get(g).set(tile,[])
- let a=new T.Object3D();a.position.set(x,y,z);a.scale.set(w,h,d);a.rotation.set(tilt,rot,0);a.updateMatrix()
- batches.get(g).get(tile).push([a.matrix,new T.Color(c)])
-}
-for(let i=0;i<85;i++){
- let t=i*2.4,r=(123+rand()*23)/max(abs(sin(t)),abs(cos(t))),x=r*sin(t),z=r*cos(t),h=24+rand()*31,w=3+rand()*10
-
- instance(mesa,[0x9e4634,0xa94c35,0xbb6040,0x8c4736][i%4],x,-7,z,w,h,w*.78,t)
-}
-for(let i=0;i<25500;i++){
- let x=rand()*200-100,z=rand()*200-100,d=wash(x,z),y=terrainHeight(x,z),r=(.025+rand()**5*.23)*(d<2?.22:1)
- instance(r>.175?cobble:stone,[0xa05439,0xce8256,0x904635,0xe8ae78][i%4],x,y,z,r,r*.72,r*.8,i)
- if(d>2.4&&i%11===0)for(let j=0;j<15;j++)instance(grass,j%3?0x938446:0xe2bb65,x+.07*sin(j),y-.05,z+.07*cos(j),.052,.26+rand()*.56,.42,j,rand()*.48)
- if(d>3&&i%171===0){
- let h=1.3+rand()*2
- if(hypot(x,z)<10||abs(terrainHeight(x+1,z)-y)>.4)continue
- instance(cactus,0x727e41,x,y,z,h,h,h,i*.7)
- }
-}
+let rockHeight,sun,weather,kitchen,playroom
 const details=[]
-for(let [geo,groups] of batches){
- const material=geo===grass?grassMaterial():new T.MeshStandardMaterial({flatShading:geo!==mesa&&geo!==cactus,vertexColors:geo===mesa||geo===cactus})
- for(const items of groups.values()){
- let a=new T.InstancedMesh(geo,material,items.length)
- items.forEach(([m,c],i)=>{a.setMatrixAt(i,m);a.setColorAt(i,c)})
- a.castShadow=geo!==mesa;a.receiveShadow=true;scene.add(a)
- if(geo!==mesa){a.computeBoundingSphere();details.push(a)}
+function buildDesert(){
+ const scene=desert
+ scene.fog=new T.FogExp2(0xffc29a,.014)
+ sun=new T.DirectionalLight(0xffdfaf,3.1)
+ sun.castShadow=true;sun.shadow.mapSize.set(2048,2048)
+ Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10,far:85})
+ sun.shadow.normalBias=.007
+ const ambient=new T.HemisphereLight(0xfff3ef,0xbf948b,1.65)
+ scene.add(sun,sun.target,ambient)
+ weather=createWeather(scene,sun,ambient)
+ const {terrain,height}=buildWorld()
+ rockHeight=height
+ const data=document.createElement('canvas');data.width=data.height=1024
+ let ctx=data.getContext('2d')
+ ctx.fillStyle='#eee';ctx.fillRect(0,0,1024,1024)
+ for(let i=0;i<210000;i++){ctx.fillStyle='rgba(35,16,8,'+rand()*.46+')';ctx.fillRect(rand()*1024,rand()*1024,rand()*4,rand()*3)}
+ let tex=new T.CanvasTexture(data);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(27,27);tex.anisotropy=2
+ const rockMaterial=sandstone(tex)
+ for(const tile of tiles(terrain))mesh(tile,rockMaterial,0,0,0,scene).castShadow=false
+ // Layered sandstone towers
+ const stone=new T.IcosahedronGeometry(1,0),mesa=mesaGeometry(),cactus=saguaro(),grass=bladeGeometry()
+ const cobble=new T.IcosahedronGeometry(1,1)
+ const vertices=cobble.attributes.position
+ for(let i=0;i<vertices.count;i++){
+  const x=vertices.getX(i),y=vertices.getY(i),z=vertices.getZ(i)
+  const r=.94+.123*sin(7*x+3*y)*cos(8*z)+.075*cos(4*x+3*z)
+  vertices.setXYZ(i,x*r,min(.68,y*r)+x*.15,z*r)
+ }
+ cobble.computeVertexNormals()
+ let batches=new Map()
+ function instance(g,c,x,y,z,w,h,d,rot=0,tilt=0){
+  const tile=g===mesa?'outer':floor(x/30)+','+floor(z/30)
+  if(!batches.has(g))batches.set(g,new Map())
+  if(!batches.get(g).has(tile))batches.get(g).set(tile,[])
+  let a=new T.Object3D();a.position.set(x,y,z);a.scale.set(w,h,d);a.rotation.set(tilt,rot,0);a.updateMatrix()
+  batches.get(g).get(tile).push([a.matrix,new T.Color(c)])
+ }
+ for(let i=0;i<85;i++){
+  let t=i*2.4,r=(123+rand()*23)/max(abs(sin(t)),abs(cos(t))),x=r*sin(t),z=r*cos(t),h=24+rand()*31,w=3+rand()*10
+
+  instance(mesa,[0x9e4634,0xa94c35,0xbb6040,0x8c4736][i%4],x,-7,z,w,h,w*.78,t)
+ }
+ for(let i=0;i<25500;i++){
+  let x=rand()*200-100,z=rand()*200-100,d=wash(x,z),y=rockHeight(x,z),r=(.025+rand()**5*.23)*(d<2?.22:1)
+  instance(r>.175?cobble:stone,[0xa05439,0xce8256,0x904635,0xe8ae78][i%4],x,y,z,r,r*.72,r*.8,i)
+  if(d>2.4&&i%11===0)for(let j=0;j<15;j++)instance(grass,j%3?0x938446:0xe2bb65,x+.07*sin(j),y-.05,z+.07*cos(j),.052,.26+rand()*.56,.42,j,rand()*.48)
+  if(d>3&&i%171===0){
+  let h=1.3+rand()*2
+  if(hypot(x,z)<10||abs(rockHeight(x+1,z)-y)>.4)continue
+  instance(cactus,0x727e41,x,y,z,h,h,h,i*.7)
+  }
+ }
+
+ for(let [geo,groups] of batches){
+  const material=geo===grass?grassMaterial():new T.MeshStandardMaterial({flatShading:geo!==mesa&&geo!==cactus,vertexColors:geo===mesa||geo===cactus})
+  for(const items of groups.values()){
+  let a=new T.InstancedMesh(geo,material,items.length)
+  items.forEach(([m,c],i)=>{a.setMatrixAt(i,m);a.setColorAt(i,c)})
+  a.castShadow=geo!==mesa;a.receiveShadow=true;scene.add(a)
+  if(geo!==mesa){a.computeBoundingSphere();details.push(a)}
+  }
  }
 }
-const kitchen=buildKitchen(),playroom=buildPlayroom(),stunts=createStunts()
-const stages=[null,Object.assign(kitchen,{items}),playroom]
+const stages=[null,null,null],stunts=createStunts()
+function prepareCourse(index){
+ if(index===0&&!rockHeight)buildDesert()
+ if(index===1&&!kitchen)stages[1]=kitchen=Object.assign(buildKitchen(),{items})
+ if(index===2&&!playroom)stages[2]=playroom=buildPlayroom()
+}
 rescue=createRescue(stages,packet=>{
  if(packet.action==='right'){
    rescue.release()
@@ -171,6 +181,7 @@ rescue=createRescue(stages,packet=>{
  if(socket?.readyState===1)socket.send(JSON.stringify({revision,...packet}))
 })
 function loadCourse(index){
+ prepareCourse(index)
  course=index
  scene=course?stages[course].scene:desert
  level=Infinity
@@ -182,7 +193,18 @@ function loadCourse(index){
  document.title='Ridgeline RC • '+courses[course]
  for(const el of document.querySelectorAll('header section:first-child small,#atlas strong'))el.textContent=courses[course].toUpperCase()
 }
-loadCourse(1)
+const boot=window.boot
+boot.done('modules','Preparing '+courses[boot.initial])
+await boot.ready
+const paintLoading=()=>new Promise(resolve=>{
+ // A background multiplayer tab may not receive animation frames.
+ const fallback=setTimeout(resolve,60)
+ requestAnimationFrame(()=>{clearTimeout(fallback);setTimeout(resolve,0)})
+})
+await paintLoading()
+loadCourse(boot.initial)
+boot.done('terrain','Fitting vehicle and suspension')
+await paintLoading()
 const storage=guest?'p2:':''
 let selection=0
 try{selection=Math.max(0,fleet.findIndex(m=>m.id===localStorage.getItem(storage+'rig')))}catch{}
@@ -218,6 +240,8 @@ function shadows(rig){
  return {root,shade,rig}
 }
 rigs.set(selection,shadows(car))
+boot.done('vehicle','Charting '+courses[course])
+await paintLoading()
 function choose(index){
  if(index===selection)return
  const slot=stable()?{x,z,a,y:sim.p.y}:safe.at(-1)
@@ -443,7 +467,6 @@ function tour(dt,now){
  turn=atan2(sin(turn),cos(turn))
  return {gas:selection===3?.42:.6,steering:max(-1,min(1,turn*1.6))}
 }
-if(!home.active)connect()
 setInterval(()=>{if(!joining&&socket.readyState===1)socket.send(JSON.stringify({revision,state:[x,z,a,speed,garage.openNow?0:sim.v.x,garage.openNow?0:sim.v.z,sim.p.y,...sim.q.toArray(),sim.steer,sim.spin,...sim.wheels.map(w=>w.length),selection,...sim.model.settings,garage.openNow?0:sim.omega.y,+garage.openNow,sequence=(sequence+1)%10000,...sim.wheels.map(w=>w.spin)].map(v=>+v.toFixed(5))}))},33)
 const panel=$('panel')
 $('close').onclick=()=>panel.close()
@@ -595,6 +618,7 @@ const chart=document.createElement('canvas')
 chart.width=chart.height=cells
 const paper=chart.getContext('2d'),image=paper.createImageData(cells,cells)
 chartTerrain()
+boot.done('map','Compiling shaders')
 function chartTerrain(){
 const chartHeight=course?stages[course].height:rockHeight
 for(let j=0;j<cells;j++)for(let i=0;i<cells;i++){
@@ -808,7 +832,7 @@ const trailCamera=(()=>{
  }))
  const camera=new T.Camera()
  quad.frustumCulled=false
- return (distance,close)=>{
+ function render(distance,close){
   if(laptop){gl.render(scene,cam);return}
   gl.getDrawingBufferSize(size)
   target.setSize(size.x,size.y)
@@ -819,6 +843,8 @@ const trailCamera=(()=>{
   gl.setRenderTarget(null)
   gl.render(quad,camera)
  }
+ render.compile=()=>gl.compileAsync(quad,camera)
+ return render
 })()
 function keepCameraInside(){
  if(course!==2)return
@@ -955,5 +981,31 @@ function frame(now){
  }
  hud();if(selection||course)trailCamera(cam.position.distanceTo(sim.p),view===2);else gl.render(scene,cam)
 }
+// Compile with the actual lighting and selected vehicle before allowing input.
+if(home.active)tourStart()
+await paintLoading()
+const shaderJobs=[gl.compileAsync(scene,cam)]
+if(!laptop&&(selection||course))shaderJobs.push(trailCamera.compile())
+await Promise.all(shaderJobs)
+boot.done('shaders','Ready')
+boot.finish()
+if(!home.active)connect()
+last=performance.now()
 requestAnimationFrame(frame)
-if(home.active){tourStart();requestAnimationFrame(()=>home.ready())}
+if(home.active)requestAnimationFrame(()=>home.ready())
+
+// Build one spare course per idle interval. Avoid long geometry jobs during a drive.
+const waiting=[1,2,0].filter(i=>i!==course)
+function prepareNext(){
+ if(!waiting.length)return
+ if(!document.hidden&&(home.active||panel.open||garage.openNow||Math.abs(speed)<.1)){
+   const index=waiting.shift()
+   if(index)for(const file of ['kitchen.jpg','oak.jpg'])boot.texture(file)
+   prepareCourse(index)
+ }
+ if(waiting.length)scheduleNext()
+}
+function scheduleNext(){
+ setTimeout(()=>window.requestIdleCallback?requestIdleCallback(prepareNext,{timeout:3000}):prepareNext(),2500)
+}
+scheduleNext()

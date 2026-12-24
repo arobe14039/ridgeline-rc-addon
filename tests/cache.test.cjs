@@ -29,6 +29,7 @@ async function stop(){
     assert.equal((await fetch(origin+path)).headers.get('cache-control'),'no-store')
   browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']})
   const page=await browser.newPage({viewport:{width:420,height:340}})
+  page.setDefaultTimeout(90000)
   const errors=[]
   // Avoid continuous GPU rendering without intercepting HTTP (routing disables cache).
   await page.addInitScript(()=>{const raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=fn=>fn.name==="frame"?0:raf(fn)})
@@ -38,13 +39,19 @@ async function stop(){
    await page.evaluate(()=>document.fonts.ready)
    const paths=await page.evaluate(()=>performance.getEntriesByType('resource').map(e=>new URL(e.name).pathname).filter(p=>/\.(js|woff2)$/.test(p)))
    assert.ok(paths.length>=14,JSON.stringify(paths))
-   assert.ok(paths.every(p=>p.startsWith('/assets/'+build+'/')))
+   assert.ok(paths.every(p=>p.startsWith('/assets/'+build+'/')||p.startsWith('/content/')))
    assert.equal(page.url(),url)
+   assert.equal(await page.locator('#startup').count(),0)
+   return page.evaluate(()=>Object.fromEntries(performance.getEntriesByType('resource')
+     .filter(e=>e.name.includes('/content/')).map(e=>[new URL(e.name).pathname,{url:e.name,bytes:e.transferSize}])))
   }
   await page.goto(url)
-  await verify(first)
+  const cold=await verify(first)
   await page.reload()
-  await verify(first)
+  const warm=await verify(first)
+  const physics='/content/physics.js',jolt='/content/vendor/jolt-1.1.2.js'
+  assert.ok(cold[jolt].bytes>0)
+  assert.equal(warm[jolt].bytes,0)
   await page.evaluate(()=>{localStorage.saved='yes';document.querySelector('#garageBtn').click()})
   await stop()
   fs.appendFileSync(dir+'/physics.js','\nglobalThis.newPhysics=true\n')
@@ -56,7 +63,12 @@ async function stop(){
   await page.evaluate(()=>window.checkBuild())
   assert.ok(await page.isVisible('#garage'))
   await Promise.all([page.waitForEvent('load'),page.evaluate(()=>document.querySelector('#gcancel').click())])
-  await verify(next)
+  const updated=await verify(next)
+  assert.notEqual(updated[physics].url,cold[physics].url)
+  for(const path of [jolt,'/content/kitchen.jpg','/content/oak.jpg','/content/node_modules/three/build/three.module.js']){
+    assert.equal(updated[path].url,cold[path].url)
+    assert.equal(updated[path].bytes,0,path)
+  }
   assert.deepEqual(await page.evaluate(()=>[window.newPhysics,localStorage.saved]),[true,'yes'])
   await stop()
   fs.appendFileSync(dir+'/world.js','\nglobalThis.newWorld=true\n')

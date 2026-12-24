@@ -346,4 +346,88 @@ body.loading .hfoot .hload{display:flex}body.loading .hfoot .hhint{display:none}
  }
 }
 </script>
-<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script><script type=module src="/game.js"></script>
+<style>
+#startup{position:fixed;inset:0;z-index:100;background:#101720;color:#fff;display:grid;align-content:center;justify-items:center;overflow:hidden;visibility:hidden;animation:revealLoad 0s .18s forwards}
+#startup main{width:min(92vw,820px);position:relative}
+#startup figure{margin:0;position:relative;height:min(51vh,54vw,470px);background:#15202c;border-radius:14px;overflow:hidden}
+#startup img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .55s}
+#startup img.ready{opacity:1}
+#startup figcaption{position:absolute;inset:auto 0 0;padding:42px 5% 4%;background:linear-gradient(transparent,#080d15eb);font:italic clamp(22px,4vw,38px) B;text-transform:uppercase}
+#startup h2{margin:0 0 14px;font:32px B}#startup em{color:#ff702b}
+#startup .status{display:flex;justify-content:space-between;align-items:center;margin:22px 0 10px;letter-spacing:.1em;font:14px A}
+#startup progress{display:block;width:100%;height:6px;appearance:none;border:none;background:#34414e;accent-color:#ff702b}
+#startup progress::-webkit-progress-bar{background:#34414e}
+#startup progress::-webkit-progress-value{background:linear-gradient(90deg,#dc4716,#ff994b);transition:width .18s}
+#startup p{margin:18px 0 0;color:#ced9e6;font:14px/1.5 A;min-height:3em}
+#startup button{background:#dc531c;margin-top:12px}
+@keyframes revealLoad{to{visibility:visible}}
+@media(prefers-reduced-motion:reduce){#startup img{transition:none}}
+</style>
+<div id="startup"><main>
+<h2>RIDGELINE <em>RC</em></h2>
+<figure><img alt=""><figcaption></figcaption></figure>
+<div class="status"><span role="status">Starting engine</span><b>0%</b></div>
+<progress aria-label="Game startup" max="100" value="0"></progress>
+<p></p><button hidden>Retry loading</button>
+</main></div>
+<script type="importmap">__IMPORTS__</script>
+<script>
+window.boot=(()=>{
+ const initial=__COURSE__,urls=__IMAGES__
+ const panel=document.getElementById('startup'),find=s=>panel.querySelector(s)
+ const art=find('img'),retry=find('button'),status=find('[role=status]')
+ const cards=[
+  ['k10','SCX30 Chevrolet K10','Shift into 4L before a steep climb. A steady throttle helps the tires hold.'],
+  ['apex','Apex 27','Turn in, tap Space or Xbox A, then ease the steering back to catch a drift.'],
+  ['cup','Kitchen Cup','Pull back on the left stick or press ↓ in the air to lift the nose.']
+ ]
+ let card=0,timer
+ function show(){
+   const [file,name,tip]=cards[card++%cards.length]
+   art.classList.remove('ready')
+   art.onload=()=>{art.classList.add('ready');find('figcaption').textContent=name}
+   art.fetchPriority='low'
+   art.src=urls['showcase-'+file+'.jpg']
+   find('p').textContent=tip
+ }
+ show()
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(show,4500)
+ const tasks=new Set(['physics','modules','terrain','vehicle','map','shaders'])
+ const images={},pending=[]
+ if(initial)for(const file of ['kitchen.jpg','oak.jpg'])tasks.add(file)
+ const total=tasks.size
+ function done(task,label){
+   if(!tasks.delete(task))return
+   if(task.endsWith('.jpg')&&tasks.has('physics'))label='Starting Jolt physics'
+   const n=Math.round(100*(total-tasks.size)/total)
+   find('progress').value=n;find('b').textContent=n+'%'
+   if(label)status.textContent=label
+ }
+ function texture(file){
+   if(!images[file]){
+     const img=images[file]=new Image()
+     img.fetchPriority="high"
+     img.src=urls[file]
+     const decoded=img.decode().then(()=>done(file))
+     if(tasks.has(file))pending.push(decoded)
+     decoded.catch(()=>{})
+   }
+   return images[file]
+ }
+ if(initial)for(const file of ['kitchen.jpg','oak.jpg'])texture(file)
+ const ready=Promise.all(pending)
+ ready.catch(()=>{})
+ retry.onclick=()=>location.reload()
+ return {initial,texture,ready,done,
+   finish(){clearInterval(timer);panel.remove()},
+   fail(error){
+     clearInterval(timer);console.error(error)
+     status.textContent='Could not load the game'
+     find('p').textContent='Check the connection to your game server and retry.'
+     retry.hidden=false
+   }}
+})()
+</script>
+<script type="module">
+try{await import('__ENTRY__')}catch(error){window.boot.fail(error)}
+</script>

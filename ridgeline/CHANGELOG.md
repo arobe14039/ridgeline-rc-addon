@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.17.0
+
+- Added a loading screen with rotating vehicle previews, driving tips, startup progress and a retry button.
+- Prepare the active course and compile shaders before driving. Build other courses during idle time.
+- Keep unchanged assets cached across releases while checking the current build for updates.
+
 ## 1.16.0
 
 - Added Laptop graphics on the home screen and trail menu. Press F8 to switch while driving. Each browser remembers its own setting.

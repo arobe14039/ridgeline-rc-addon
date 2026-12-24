@@ -1,5 +1,13 @@
 # Ridgeline RC
 
+## Startup and updates
+
+The loading screen shows vehicle previews and driving tips while the engine starts. The percentage counts completed tasks, including texture decoding, physics, terrain, vehicle setup, mapping and shader compilation. Large tasks can take longer than small ones. If a required download fails, select **Retry loading**.
+
+Room links prioritize the current course. The home screen starts on Kitchen Workshop. Spare courses are built one at a time while the game is idle, in menus or at rest. Selecting a course early can still cause a short pause while it is built.
+
+The game checks for a new release on reconnect and while open. Unchanged textures, fonts, libraries and modules can stay in the browser cache across releases. Your browser can evict these files. Vehicles, courses and GPU programs still need initialization each session.
+
 ## Laptop graphics
 
 Select **Graphics · High** at the bottom of the home screen or in the trail menu to switch to **Graphics · Laptop**. Press **F8** while driving to switch back and forth. Your browser saves the setting for this site and shares it between split-screen views. High remains the default.

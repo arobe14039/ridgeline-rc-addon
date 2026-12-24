@@ -7,6 +7,7 @@ const assert=require('node:assert/strict')
  const errors=[]
  async function join(){
    const p=await b.newPage()
+   p.setDefaultTimeout(90000)
    p.on('pageerror',e=>errors.push(e.message))
    p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
    await p.route('**/game.js',async r=>{
@@ -35,6 +36,7 @@ const assert=require('node:assert/strict')
  await host.click('#courses button:first-of-type')
  await guest.waitForFunction(()=>current()[0]===0&&current()[4]===1)
  const late=await join()
+ assert.equal(await late.evaluate(()=>boot.initial),0)
  await late.waitForFunction(()=>current()[0]===0&&current()[4]===2)
  await host.close()
  await guest.waitForFunction(()=>current()[1]===current()[2])

@@ -1,9 +1,8 @@
 const fs=require('fs'), {WebSocketServer}=require('ws')
 const {createHash}=require('node:crypto')
-// Snapshot exactly the public files. One changed dependency rotates the
-// entire module graph, including the import map and font URLs.
+// One build revision detects updates. Each resource has its own immutable URL.
 const files=[
- 'split.js','height.js','helicopter.js','shared.js','rescue.js','touch.js',
+ 'showcase-k10.jpg','showcase-apex.jpg','showcase-cup.jpg','split.js','height.js','helicopter.js','shared.js','rescue.js','touch.js',
  'jolt.js','vendor/jolt-1.1.2.js','vendor/JOLT-LICENSE.txt',
  'kitchen.js','workshop.js','tabletop.js','playroom.js','stunts.js','bedroom.js','toys.js','kitchen.jpg','oak.jpg','red-rock.jpg','workshop.jpg','playroom.jpg','game.js','home.js','audio.js','garage.js','tuning.js','physics.js','drivetrain.js','vehicle.js','models.js','weather.js','world.js',
  'node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js',
@@ -22,18 +21,38 @@ for(const file of files){
 }
 const build=hash.digest('hex').slice(0,20)
 const prefix='/assets/'+build
-const html=template.replaceAll('__ASSET_ROOT__',prefix).replaceAll('/node_modules/',prefix+'/node_modules/')
- .replace('src="/game.js"','src="'+prefix+'/game.js"').replace('__BUILD_ID__',build)
+const urls={},imports={},immutable=new Map()
+for(const [path,data] of assets){
+ const url='/content'+path+'?v='+createHash('sha256').update(data).digest('hex').slice(0,20)
+ immutable.set(url,data)
+ urls[path.slice(1)]=url
+ // Both the versioned entry and cached child modules use relative imports.
+ if(path.endsWith('.js')&&path!=='/game.js'){
+   imports[prefix+path]=url
+   imports['/content'+path]=url
+ }
+}
+imports.three=urls['node_modules/three/build/three.module.js']
+const html=template.replaceAll('__ASSET_ROOT__/', '/')
+ .replace(/url\(['"]?\/([^'")]+)['"]?\)/g,(match,file)=>urls[file]?'url("'+urls[file]+'")':match)
+ .replace('__IMPORTS__',JSON.stringify({imports}))
+ .replace('__IMAGES__',JSON.stringify(Object.fromEntries(Object.entries(urls).filter(([name])=>name.endsWith('.jpg')))))
+ .replace('__ENTRY__',prefix+'/game.js').replace('__BUILD_ID__',build)
 const server=require('http').createServer((req,res)=>{
  const path=req.url.split('?')[0]
  res.setHeader('Cache-Control','no-store')
- if(path==='/'||path==='/index.html')return res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(html)
+ if(path==='/'||path==='/index.html'){
+   const params=new URL(req.url,'http://local').searchParams
+   const key=params.get('room')
+   const initial=key?(rooms.get(key)??createRoom(key,params)).course:1
+   return res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(html.replace('__COURSE__',initial))
+ }
  if(path==='/lobbies.json')return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(listLobbies(rooms)))
  if(path==='/build.json')return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({build}))
  const versioned=path.startsWith(prefix+'/')
- const data=assets.get(versioned?path.slice(prefix.length):path)
+ const data=immutable.get(req.url)??assets.get(versioned?path.slice(prefix.length):path)
  if(!data)return res.writeHead(404).end()
- if(versioned)res.setHeader('Cache-Control','public, max-age=31536000, immutable')
+ if(versioned||immutable.has(req.url))res.setHeader('Cache-Control','public, max-age=31536000, immutable')
  res.writeHead(200,{'Content-Type':path.endsWith('.js')?'text/javascript':path.endsWith('.jpg')?'image/jpeg':path.endsWith('.txt')?'text/plain':'font/woff2'}).end(data)
 })
 const {sharedRoom,updateTruck}=require('./room.js')

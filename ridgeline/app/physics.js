@@ -12,9 +12,10 @@ export {heightField} from './height.js'
 import {createChassis} from './jolt.js'
 // One locally controlled chassis. Other players arrive as snapshot proxies.
 const localChassis=await createChassis().catch(error=>{
-  if(typeof document!=='undefined')document.body.textContent='Jolt could not start. Reload the game to retry.'
+  if(typeof document!=='undefined'&&!window.boot)document.body.textContent='Jolt could not start. Reload the game to retry.'
   throw error
 })
+globalThis.boot?.done('physics','Preparing vehicle models')
 
 // Round tread envelope. Sample ahead and behind the hub to roll up ledges.
 function treadHeight(h,x,z,fx,fz,{radius,width}){

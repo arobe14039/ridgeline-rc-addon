@@ -8,7 +8,12 @@ const {max,sin,cos,hypot,PI}=Math
 export function buildKitchen(){
  const scene=new T.Scene(),loader=new T.TextureLoader()
  const image=file=>{
-   const tex=loader.load(new URL(file,import.meta.url).href)
+   const source=globalThis.boot?.texture(file)
+   const tex=source?new T.Texture(source):loader.load(new URL(file,import.meta.url).href)
+   if(source){
+     if(source.complete&&source.naturalWidth)tex.needsUpdate=true
+     else source.addEventListener("load",()=>{tex.needsUpdate=true},{once:true})
+   }
    tex.colorSpace=T.SRGBColorSpace
    return tex
  }
