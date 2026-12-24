@@ -46,6 +46,8 @@ export function createRescue(kitchen,send){
  const steel=new T.MeshStandardMaterial({color:0x333943,metalness:.48})
  const orange=new T.MeshStandardMaterial({color:0xff740e,emissive:0x8e3003})
  const cable=new T.CylinderGeometry(.033,.033,1,7),vertical=new V(0,1,0)
+ const magnets=[],puck=new T.CylinderGeometry(.33,.33,.21,32)
+ const active=new T.MeshStandardMaterial({color:0x20ffca,emissive:0x00ab87})
  const lines=[],posts=new T.Group()
  const f=new V(),arm=new V(),torque=new V()
  function course(scene,index,height){
@@ -62,7 +64,7 @@ export function createRescue(kitchen,send){
    links=[];requests=[];own=null;held=rate=0;live=false;nearby=[]
    bridge=[0,0];bend=lean=0;kitchen.bridge(0,0)
    for(const o of loose){o.mesh.position.copy(o.initial);o.mesh.quaternion.copy(o.rotation)}
-   for(const l of lines)l.visible=false
+   for(const l of [...lines,...magnets])l.visible=false
    $('cableStatus').textContent=''
    $('reel').hidden=true
    $('rescue').textContent='Rescue'
@@ -86,7 +88,7 @@ export function createRescue(kitchen,send){
    links=msg.links;requests=msg.requests
    own=links.find(l=>l[0]===me||l[1]===me)
    const incoming=requests.some(r=>r[1]===me)
-   $('rescue').textContent=incoming?'Accept tow?':own?'Detach':'Rescue'
+   $('rescue').textContent=own?.[2]===-2&&own[0]===me?(own[14]?'Magnet ON':'Magnet OFF'):incoming?'Accept tow?':own?'Detach':'Rescue'
    $('reel').hidden=own?.[0]!==me
    if(!own)held=rate=0
  }
@@ -100,6 +102,13 @@ export function createRescue(kitchen,send){
      b.onclick=()=>{send({action,target});$('panel').close()}
      group.append(b)
    }
+   if(sim.model.body==='heli'){
+     group.innerHTML='<small>H1 · MAGNETIC HOIST</small>'
+     option(own?.[14]?'Switch magnet off':'Switch magnet on','magnet')
+     if(index&&isHost)option('Reset loose props','reset')
+     container.prepend(group)
+     return
+   }
    const pending=requests.find(r=>r.includes(me))
    if(own)option('Detach line','release')
    else if(pending){
@@ -111,7 +120,7 @@ export function createRescue(kitchen,send){
        const dir=['N','NE','E','SE','S','SW','W','NW'][(Math.round(Math.atan2(x-sim.p.x,sim.p.z-z)*4/Math.PI)+8)%8]
        option('Anchor '+dir+' · '+d.toFixed(1)+' m','anchor',i)
      }
-     for(const [id,x,z] of states)if(id!==me&&hypot(x-sim.p.x,z-sim.p.z)<32)option('Tow driver '+id,'ask',id)
+     for(const state of states){const [id,x,z]=state;if(state[18]!==2&&id!==me&&hypot(x-sim.p.x,z-sim.p.z)<32)option('Tow driver '+id,'ask',id)}
      if(!group.querySelector('button'))group.append('Move closer to an orange anchor or another driver.')
    }
    option('Right truck','right')
@@ -144,11 +153,25 @@ export function createRescue(kitchen,send){
        last=now;rate=command;send({action:'reel',rate})
      }
    }
-   if(now>expiry)$('cableStatus').textContent=own?((own[1]?'TOW':'WINCH')+'  ·  '+own[3].toFixed(1)+' m  ·  '+Math.round(own[10])+' N'):''
+   if(now>expiry)$('cableStatus').textContent=own?((own[2]===-2?'MAGNET':own[1]?'TOW':'WINCH')+'  ·  '+own[3].toFixed(1)+' m  ·  '+(own[2]===-2?'T to detach':Math.round(own[10])+' N')):''
+   if(own?.[2]===-2&&own[0]===me){
+     const h=sim.p.y-sim.height(sim.p.x,sim.p.z)
+     $('cableStatus').textContent=(own[1]?'LIFTING #'+own[1]:own[14]?'ARMED':'STANDBY')+' · '+own[3].toFixed(1)+' m line · '+h.toFixed(1)+' m altitude'
+   }
+   magnets.forEach(m=>m.visible=false)
+   let count=0
    lines.forEach(l=>l.visible=false)
    let n=0
    for(const data of links){
      const a=new V().fromArray(data,4),b=new V().fromArray(data,7)
+     if(data[2]===-2){
+       const m=magnets[count++]??=new T.Mesh(puck,steel)
+       if(m.parent!==scene)scene.add(m)
+       m.visible=true;m.material=data[14]?active:steel
+       m.position.copy(b)
+       if(data[0]===me)a.copy(sim.p).y-=.74
+       if(data[1]===me){b.copy(sim.p).y+=.86;m.position.copy(b)}
+     }
      const sag=min(.85,max(0,data[3]-a.distanceTo(b))*.38)
      let prev=a
      for(let i=1;i<=10;i++){
@@ -164,6 +187,17 @@ export function createRescue(kitchen,send){
    }
  }
  function pull(sim,dt){
+   if(own?.[2]===-2&&own[1]===me){
+     // Damped sling. Take up slack before lifting and never push a load down.
+     const dx=own[4]-sim.p.x,dz=own[6]-sim.p.z
+     const dy=own[5]-sim.p.y-.86-own[3]
+     const k=1-Math.exp(-dt*6)
+     sim.v.x+=k*(dx*3+own[15]-sim.v.x)
+     sim.v.z+=k*(dz*3+own[16]-sim.v.z)
+     if(dy>-.2)sim.v.y+=k*max(0,min(15,dy*6+1.68-sim.v.y))
+     sim.omega.multiplyScalar(Math.exp(-3*dt))
+     return
+   }
    if(!own||!own[10])return
    const follower=own[1]===me
    f.fromArray(own,11).multiplyScalar((follower?-1:1)*own[10]*dt/sim.model.mass)
@@ -185,5 +219,8 @@ export function createRescue(kitchen,send){
    b.onlostpointercapture=()=>held=0
  }
  return {course,clear,receive,menu,notify,release,update,pull,height,
+   magnet(){send({action:'magnet'})},
+   get loaded(){return own?.[2]===-2&&!!own[1]},
+   get length(){return own?.[3]||2.5},
    get live(){return live},get attached(){return !!own},get towed(){return own?.[1]===me}}
 }

@@ -53,3 +53,36 @@ test('rock anchors agree with client terrain',async()=>{
  const h=buildWorld().height
  assert.deepEqual(anchors[0].map(p=>+h(...p).toFixed(5)),rockLevels)
 })
+
+test('magnet requires proximity, ignores aircraft and parked trucks and releases on command',()=>{
+ function player(id,x,vehicle,parked=false){
+  const s={id,readyState:1,bufferedAmount:0,send(data){this.packet=JSON.parse(data)}}
+  const a=Array(51).fill(0)
+  a[0]=x;a[6]=vehicle===2?4.7:.65;a[10]=1;a[17]=vehicle;a[45]=+parked
+  updateTruck(s,a)
+  return s
+ }
+ const pilot=player(1,0,2),other=player(2,0,2),garage=player(3,0,0,true)
+ const jeep=player(4,4,1),truck=player(5,5,0)
+ const room={course:0,drivers:new Set([pilot,other,garage,jeep,truck]),revision:0}
+ const world=sharedRoom(room)
+ function step(){
+  world.advance(1/30);world.broadcast()
+  return pilot.packet.links.find(l=>l[0]===pilot.id)
+ }
+ const toggle=s=>world.action(s,{action:'magnet'})
+ assert.equal(step()[14],0)
+ toggle(pilot)
+ assert.equal(step()[1],0)
+ jeep.state[1]=.2;truck.state[1]=.9
+ assert.equal(step()[1],jeep.id)
+ toggle(other)
+ assert.equal(step()[1],jeep.id)
+ assert.equal(other.packet.links.find(l=>l[0]===other.id)[1],truck.id)
+ toggle(pilot)
+ assert.equal(step()[1],0)
+ world.action(truck,{action:'release'})
+ step()
+ assert.ok(!pilot.packet.links.some(l=>l[1]===truck.id))
+ world.reset(true)
+})

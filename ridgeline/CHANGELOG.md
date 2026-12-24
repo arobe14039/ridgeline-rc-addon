@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.0
+
+- Fly the Kestrel H1 on either course with hover assist, rotor audio, three camera views and keyboard, Xbox or touch controls.
+- Reel a magnetic winch in or out, pick up another driver's truck without a prompt and switch off to drop it.
+- Share magnet status, cable position and the carried vehicle across the room.
+
 ## 1.7.0
 
 - Shared kitchen physics for loose cans, fruit, pencils, books, and a load-sensitive bridge and ramps.

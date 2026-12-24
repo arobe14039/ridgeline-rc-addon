@@ -13,6 +13,7 @@ const round=n=>Math.round(n*1000)/1000
 const xyz=v=>[v.GetX(),v.GetY(),v.GetZ()]
 const bodyPos=s=>[s.state[1],s.state[7],s.state[2]]
 const distance=(a,b)=>hypot(...a.map((v,i)=>v-b[i]))
+const airborne=s=>s?.state?.[18]===2
 const parked=s=>!s?.state||s.state[46]||Date.now()-s.lastUpdate>1500
 const send=(s,msg)=>{if(s.readyState===1)s.send(JSON.stringify(msg))}
 
@@ -66,9 +67,9 @@ async function kitchenWorld(){
  }
  const loose=items.map(spawn)
  function step(drivers,dt){
-   for(const [s,b] of cars)if(!drivers.has(s)||!s.state){remove(b);cars.delete(s)}
+   for(const [s,b] of cars)if(!drivers.has(s)||airborne(s)||!s.state){remove(b);cars.delete(s)}
    for(const s of drivers){
-     if(!s.state||(!cars.has(s)&&cars.size>=64))continue
+     if(airborne(s)||!s.state||(!cars.has(s)&&cars.size>=64))continue
      const a=s.state
      let b=cars.get(s)
      if(!b){
@@ -155,10 +156,17 @@ export function sharedRoom(room){
      link.rate=packet.rate;link.until=Date.now()+420
      return
    }
+   if(airborne(s)){
+     if(action==='magnet'&&link?.index===-2){
+       link.on=!link.on
+       if(!link.on)link.b=0
+     }
+     return
+   }
    if(busy(s))return
    if(action==='anchor'&&Number.isInteger(target)&&target>=0&&target<anchors[room.course].length)return connect(s,null,target)
    const other=driver(target)
-   if(!other||s===other||parked(other)||busy(other))return
+   if(airborne(other)||!other||s===other||parked(other)||busy(other))return
    if(action==='ask'){
      if(distance(bodyPos(s),bodyPos(other))>32)return notice(s,'Move closer to that truck')
      if(requests.some(l=>involved(l,s)||involved(l,other)))return
@@ -174,7 +182,7 @@ export function sharedRoom(room){
    }
    let load=0,tilt=0
    if(room.course)for(const s of drivers){
-     if(!s.state)continue
+     if(!s.state||airborne(s))continue
      const [x,y,z]=bodyPos(s)
      if(abs(x)>2||z< -19||z> -3||y>4.9)continue
      const weight=s.mass/3.42*(span(z)+.34*ramp(z))
@@ -184,9 +192,42 @@ export function sharedRoom(room){
    w+=(clamp(tilt*.12,-.22,.22)-roll)*46*dt-w*5*dt
    sag+=v*dt;roll+=w*dt
    requests=requests.filter(l=>l.until>Date.now()&&!parked(driver(l.a))&&!parked(driver(l.b)))
+   for(const s of drivers)if(airborne(s)&&!parked(s)&&!busy(s)){
+     links.push({a:s.id,b:0,index:-2,length:2.5,rate:0,on:false})
+   }
    links=links.filter(l=>{
      const a=driver(l.a),b=driver(l.b)
-     if(parked(a)||(l.b&&parked(b)))return false
+     if(parked(a))return false
+     if(l.index===-2){
+       if(!airborne(a))return false
+       if(Date.now()>l.until)l.rate=0
+       l.length=clamp(l.length+l.rate*3.2*dt,.75,12)
+       const [x,y,z]=bodyPos(a),p=[x,y-.74,z]
+       const floor=room.course?fixed(x,z):a.state[12]
+       const tip=[x,max(floor+.13,p[1]-l.length),z]
+       const roof=s=>[s.state[1],s.state[7]+.86,s.state[2]]
+       let target=b
+       if(l.on&&!target){
+         let reach=1.3
+         for(const s of drivers){
+           if(parked(s)||airborne(s)||busy(s)||p[1]<s.state[7]+1.15)continue
+           const d=distance(tip,roof(s))
+           if(d<reach){target=s;reach=d}
+         }
+         if(target){
+           l.b=target.id
+           requests=requests.filter(r=>!involved(r,target))
+           notice(target,'Magnet attached · T or D-pad right to detach')
+         }
+       }
+       if(l.b&&(parked(target)||airborne(target)||distance(p,roof(target))>l.length+5)){
+         l.b=0;l.on=false;target=null
+       }
+       const q=target?roof(target):tip
+       l.data=[a.id,l.b,-2,l.length,...p,...q,0,0,0,0,+l.on,a.state[5],a.state[6]].map(round)
+       return true
+     }
+     if(airborne(a)||(l.b&&(parked(b)||airborne(b))))return false
      const p=hook(a.state,!!b),q=b?hook(b.state):anchor(l.index)
      const d=distance(p,q)
      if(d>40||d-l.length>9)return false
@@ -223,7 +264,7 @@ export function updateTruck(s,a){
  const key=a.slice(17,44).join(',')
  if(s.key!==key){
    s.key=key
-   s.mass=tune(fleet[a[17]],a.slice(18,44)).mass
+   s.mass=a[17]===2?4:tune(fleet[a[17]],a.slice(18,44)).mass
  }
  s.lastUpdate=Date.now()
  s.state=[s.id,...a]

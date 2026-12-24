@@ -8,7 +8,12 @@ import {tune,clean} from './tuning.js'
 import {buildWorld,tiles,places as rockPlaces,region as rockRegion,wash,extent as rockExtent,cells} from './world.js'
 import {createWeather,mesaGeometry,sandstone,bladeGeometry,grassMaterial,saguaro} from './weather.js'
 import {buildVehicle,fitVehicle,pose,contactShadows} from './vehicle.js'
-import {fleet} from './models.js'
+import {fleet as trucks} from './models.js'
+import {aircraft,fly} from './helicopter.js'
+const fleet=[...trucks,{...trucks[0],id:'kestrel-h1',body:'heli'}]
+function makeRig(scene,model){
+ return model.body==='heli'?aircraft(scene,model):buildVehicle(scene,model)
+}
 import {Crawler,STEP,collideRigs,supportOnRigs} from './physics.js'
 import * as T from './node_modules/three/build/three.module.js'
 const $=id=>document.getElementById(id),desert=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.05,350),gl=new T.WebGLRenderer({antialias:true,alpha:true})
@@ -114,7 +119,7 @@ function loadCourse(index){
 }
 loadCourse(1)
 let selection=0
-try{if(localStorage.getItem('rig')===fleet[1].id)selection=1}catch{}
+try{selection=Math.max(0,fleet.findIndex(m=>m.id===localStorage.getItem('rig')))}catch{}
 
 const builds=fleet.map(model=>{
  let saved
@@ -134,15 +139,16 @@ let sim=createTruck(builds[selection])
 const sound=createSound()
 let low=false,accumulator=0
 function shift(){
+ if(selection===2)return rescueMenu()
  low=!low
  $('gear').textContent=low?'4L':'4H'
 }
 $('gear').onclick=shift
-let car=buildVehicle(scene,sim.model),x=0,z=0,a=0,speed=0,view=0,keys={},orbit=.48,drag=null
+let car=makeRig(scene,sim.model),x=0,z=0,a=0,speed=0,view=0,keys={},orbit=.48,drag=null
 const rigs=new Map()
 function shadows(rig){
  const root=group(scene)
- const shade=contactShadows(root,rig,terrainHeight)
+ const shade=rig.fly?()=>{}:contactShadows(root,rig,terrainHeight)
  return {root,shade,rig}
 }
 rigs.set(selection,shadows(car))
@@ -150,9 +156,11 @@ function choose(index){
  if(index===selection)return
  const slot=stable()?{x,z,a}:safe.at(-1)
  car.p.visible=rigs.get(selection).root.visible=false
+ rescue.release()
  selection=index
+ flightUI()
  sim=createTruck(builds[index])
- if(!rigs.has(index))rigs.set(index,shadows(buildVehicle(scene,sim.model)))
+ if(!rigs.has(index))rigs.set(index,shadows(makeRig(scene,sim.model)))
  car=rigs.get(index).rig
  car.p.visible=rigs.get(index).root.visible=true
  try{localStorage.setItem('rig',sim.model.id)}catch{}
@@ -161,12 +169,20 @@ function choose(index){
 const camp={x:0,z:0,a:0}
 let safe=[camp]
 function stable(){
+ if(selection===2)return false
  return Math.abs(x)<96&&Math.abs(z)<96&&sim.wheels.every(w=>w.load>.06)
   &&sim.omega.length()<1.1&&sim.q.x**2+sim.q.z**2<.052
 }
 function teleport(point){
  rescue.release()
+ sim.supportHeight=null
  sim.reset(point.x,point.z,point.a)
+ if(selection===2){
+   sim.p.set(point.x,terrainHeight(point.x,point.z)+4.7,point.z)
+   sim.yaw=point.a;sim.q.setFromAxisAngle(new V(0,1,0),point.a)
+   sim.v.setScalar(0);sim.omega.setScalar(0)
+   sim.wheels.forEach(w=>w.load=w.spin=0)
+ }
  x=sim.p.x;z=sim.p.z;a=sim.yaw
  cameraHeight=sim.p.y;speed=accumulator=orbit=0
 }
@@ -191,6 +207,7 @@ const garage=createGarage(gl,resize,settings=>{
  teleport(slot)
 })
 function openGarage(){
+ if(selection===2)return show('FLIGHT CONTROLS')
  rescue.release()
  keys={};drag=null
  panel.close();atlas.close()
@@ -199,6 +216,7 @@ function openGarage(){
 $('garageBtn').onclick=openGarage
 function key(e){
  let k=e.key.toLowerCase()
+ if(k===' '&&!panel.open&&!atlas.open&&!garage.openNow)e.preventDefault()
  if(garage.openNow){
    if(e.type==='keydown'){if(k.startsWith('arrow')||k==='enter')e.preventDefault();garage.key(k)}
    return
@@ -276,7 +294,7 @@ function connect(){
  const other=others.get(uid)
  if(other?.model.base!==base){
    if(other)scene.remove(other.p)
-   others.set(uid,buildVehicle(scene,tune(base,settings)))
+   others.set(uid,makeRig(scene,tune(base,settings)))
  }else if(settings.some((n,i)=>n!==other.model.settings[i])){
    fitVehicle(other,tune(base,settings))
  }
@@ -385,6 +403,7 @@ async function toggleJolt(){
  finally{loadingJolt=false;physicsButton()}
 }
 function rescueMenu(){
+ if(selection===2)return rescue.magnet()
  if(rescue.attached){rescue.release();return}
  show('RESCUE')
 }
@@ -398,12 +417,13 @@ function show(title){
  $('info').prepend(help)
  $('actions').replaceChildren()
  for(let [label,fn] of Object.entries({'Return to camp':()=>recover(true),Garage:openGarage,'World map':toggleMap,Recover:()=>recover(),Camera:()=>view=(view+1)%3,'New private room':()=>location.search='?room='+Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''),'Copy room link':async()=>{try{await navigator.clipboard.writeText(location.href)}catch{prompt('Room URL',location.href)}}})){
+ if(selection===2&&label==='Garage')continue
  let b=document.createElement('button');b.textContent=label;b.onclick=()=>{fn();panel.close()};$('actions').append(b)
  }
  const chooser=document.createElement('div')
  chooser.id='vehicles'
  chooser.innerHTML='<small>VEHICLE · FREE ROAM</small>'
- ;['Summit 01','1976 Jeep CJ-5'].forEach((name,index)=>{
+ ;['Summit 01','1976 Jeep CJ-5','Kestrel H1 · RC helicopter'].forEach((name,index)=>{
    const button=document.createElement('button')
    button.textContent=name
    button.setAttribute('aria-pressed',index===selection)
@@ -436,6 +456,10 @@ function show(title){
  rescue.menu($('actions'),sim,states,course,host===id)
  if(title==='RESCUE'){
    $('info').textContent='Select an orange anchor or offer a tow. Hold Q / F or D-pad up / down to reel in or pay out. T or D-pad right detaches. The winch bumper increases pulling force.'
+ }
+ if(selection===2){
+   $('info').textContent='Hover above a truck. Lower the magnet near its roof and switch it on to pick up automatically. Switch off to drop. Release flight controls to hover. '+flightHelp()
+   for(const name of ['driveEngine','diff0','diff1','jolt'])$(name).hidden=true
  }
  panel.showModal()
  if(title==='RESCUE')$('tools').querySelector('button')?.focus()
@@ -520,6 +544,19 @@ function hud(){
 let last=performance.now(),cameraHeight=sim.p.y
 const hints=document.querySelector('nav'),keyboardHints=hints.innerHTML
 let activePad=null,previous=[],menuStick=0
+function flightHelp(){
+ return activePad===null?'W/S fly · A/D turn · Z/X strafe · Space/Shift altitude · Q/F winch · T magnet · C view':'LS fly · RS turn · RT/LT altitude · D-pad ↑↓ winch · X magnet · Y view'
+}
+function flightUI(){
+ const air=selection===2
+ $('collective').hidden=!air
+ $('garageBtn').textContent=air?'Flight':'Garage'
+ $('gear').textContent=air?'H1':low?'4L':'4H'
+ $('gear').title=air?'Toggle magnet':'Shift range (G)'
+ if(air)hints.textContent=flightHelp()
+ else hints.innerHTML=activePad===null?keyboardHints:'RT / LT drive · A brake · X shift · Y camera · B recover'
+}
+flightUI()
 function axis(value,dead=.13){
  return Math.sign(value)*max(0,(abs(value)-dead)/(1-dead))
 }
@@ -532,6 +569,7 @@ function controller(dt){
    activePad=pad?.index??null
    previous=[];menuStick=0
    hints.innerHTML=pad?'<kbd>RT / LT</kbd> Drive <kbd>A</kbd> Brake <kbd>X</kbd> Shift <kbd>Y</kbd> Camera <kbd>B</kbd> Recover <kbd>☰</kbd> Menu':keyboardHints
+   if(selection===2)flightUI()
    document.body.classList.toggle('controller',!!pad)
  }
  if(!pad||!document.hasFocus())return {}
@@ -564,7 +602,8 @@ function controller(dt){
    const look=axis(pad.axes[2]||0,.17)
    orbit-=look*dt*3
    const throttle=axis(pad.buttons[7].value-pad.buttons[6].value,.035)
-   result={reel:Number(!!down[13])-Number(!!down[12]),gas:throttle*(down[4]?.35:1),steering:axis(-pad.axes[0]),brake:down[0],look}
+   if(selection===2)result={lift:throttle,gas:axis(-pad.axes[1]),strafe:axis(pad.axes[0]),steering:-look,reel:Number(!!down[13])-Number(!!down[12])}
+   else result={reel:Number(!!down[13])-Number(!!down[12]),gas:throttle*(down[4]?.35:1),steering:axis(-pad.axes[0]),brake:down[0],look}
  }
  previous=down
  return result
@@ -647,7 +686,7 @@ function frame(now){
    sound.update(sim,low,course,dt,0,true)
    garage.render();return
  }
- if(keys.shift)gas*=.35
+ if(selection!==2&&keys.shift)gas*=.35
  gas=gas||input.gas||0
  steering=steering||input.steering||0
  const brake=keys[' ']||input.brake
@@ -659,10 +698,18 @@ function frame(now){
  while(accumulator>=STEP){
    accumulator-=STEP
 
-   supportOnRigs(sim,joining?[]:others.values())
+   const vx=sim.v.x,vz=sim.v.z
+   if(selection===2){
+     const paused=panel.open||atlas.open
+     const lift=Number(!!keys[' '])-Number(!!keys.shift)||input.lift||0
+     const strafe=Number(!!keys.x)-Number(!!keys.z)||input.strafe||0
+     fly(sim,STEP,gas,paused?0:steering,paused?0:lift,paused?0:strafe,rescue.loaded)
+     sim.steer=terrainHeight(sim.p.x,sim.p.z)
+   }else{
+   supportOnRigs(sim,joining?[]:Array.from(others.values()).filter(o=>!o.fly))
    rescue.pull(sim,STEP)
    sim.freewheel=rescue.towed&&!gas&&!brake
-   const vx=sim.v.x,vz=sim.v.z
+
    try{
      sim.step(gas,steering,brake||panel.open||atlas.open,low,chassis)
      if(chassis&&!Number.isFinite(sim.p.lengthSq()+sim.v.lengthSq()+sim.q.lengthSq()+sim.omega.lengthSq()))throw Error('Invalid chassis state')
@@ -673,14 +720,15 @@ function frame(now){
      break
    }
    if(course)bumpProps(sim,rescue.live)
+   }
    for(const [uid,o] of others){
      const b=o.proxy
      b.age+=STEP
      if(b.age<.12&&!b.parked)b.p.addScaledVector(b.v,STEP)
      else {b.parked=true;b.v.setScalar(0);b.omega.y=0}
-     if(!joining)collideRigs(sim,b,id<uid?1:-1)
+     if(!joining&&!o.fly&&selection!==2)collideRigs(sim,b,id<uid?1:-1)
    }
-   if(jolt){
+   if(jolt&&selection!==2){
      try{jolt.step(sim,scene,STEP)}catch(error){stopJolt(error)}
    }
    impact=max(impact,hypot(vx-sim.v.x,vz-sim.v.z)-.16)
@@ -690,20 +738,24 @@ function frame(now){
  }
  sound.update(sim,low,course,dt,impact,panel.open||atlas.open)
  remember()
+ if(car.fly)car.fly(sim.p,sim.q,1)
+ else{
  car.lamp.color.set(brake?0xff8062:0xff240d)
  pose(car,sim.p,sim.q,sim.steer,sim.wheels.map(w=>w.spin),sim.wheels.map(w=>w.length))
  rigs.get(selection).shade()
+ }
  for(let o of others.values()){
  const [,,,,,steer,spin,...lengths]=o.body
  const b=o.proxy
  const near=b.p.distanceToSquared(sim.p)<25
- pose(o,b.p,b.q,steer,o.body.length===45?o.body.slice(41):spin,lengths,o.ready&&!near?min(1,dt*14):1)
+ if(o.fly)o.fly(b.p,b.q,o.ready?min(1,dt*18):1)
+ else pose(o,b.p,b.q,steer,o.body.length===45?o.body.slice(41):spin,lengths,o.ready&&!near?min(1,dt*14):1)
  o.ready=true
  }
  if(!input.look&&drag===null&&abs(speed)>.1)orbit*=Math.exp(-dt*3)
  cameraHeight+=(sim.p.y-cameraHeight)*(1-Math.exp(-dt*10))
  let y=cameraHeight+(selection?0:.08),dist=(selection?[5.1,8,3.88]:[5.8,8,4.42])[view]*max(1,1/cam.aspect*.83),t=a+orbit
- const close=selection&&view===2
+ const close=selection===1&&view===2
  const fov=close?39:55
  if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
  if(close)dist*=1.32
@@ -716,6 +768,13 @@ function frame(now){
   cam.position.y=max(cam.position.y,y+.25+(obstruction-y+.12)/f)
  }
  cam.lookAt(x-(close?0:2)*sin(t),y+(close?.26:view===2?.16:course?.83:.48),z-(close?0:2)*cos(t))
+ if(selection===2){
+   const line=rescue.length
+   const distance=[9+line*.42,4.5,13][view]
+   cam.position.set(x+distance*sin(t),y+[4,9,2.5][view],z+distance*cos(t))
+   cam.position.y=max(cam.position.y,terrainHeight(cam.position.x,cam.position.z)+1)
+   cam.lookAt(x,y-min(line+.7,y-terrainHeight(x,z))*.48,z)
+ }
  if(course)kitchen.update(dt,x,z)
  else {sun.target.position.set(x,y,z);weather.update(dt,cam,car,sim,gl.domElement.height)
  for(const batch of details){

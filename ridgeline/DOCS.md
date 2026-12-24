@@ -1,8 +1,27 @@
 # Ridgeline RC
 
+## Kestrel H1 rescue helicopter
+
+Choose **Kestrel H1** in the trail menu on either course. Release the controls to hover. The Flight button shows pilot controls in place of the truck garage.
+
+| Action | Keyboard | Xbox |
+| --- | --- | --- |
+| Forward and reverse | W / S | Left stick up / down |
+| Strafe | Z / X | Left stick left / right |
+| Turn | A / D | Right stick left / right |
+| Rise and descend | Space / Shift | RT / LT |
+| Reel in and pay out | Q / F | D-pad up / down |
+| Toggle magnet | T | X or D-pad right |
+| Cycle camera | C | Y |
+| Recover | R | B |
+
+For a pickup, switch to the overhead view and hover above a truck. The starting altitude and line length work on flat ground. Use the winch to position the puck near the roof. Switch the magnet on to grab the nearest available truck within 1.3 game units. No driver approval is needed. An armed magnet glows green and the HUD shows the attached driver's number. Ascend, carry the truck, lower it gently and switch off to release. The line adjusts from 0.75 to 12 game units. Carrying a truck reduces climbing and forward speed.
+
+Drivers can detach with T or D-pad right. The magnet ignores aircraft, trucks in the garage and vehicles already on a line. A disconnect, recovery or vehicle change also releases the load. Truck-to-truck towing still requires acceptance.
+
 ## Garage
 
-Select a vehicle in the trail menu, then open **Garage** with the toolbar, E or Xbox RB. Drag to rotate and scroll to zoom. Use the D-pad to move between parts and options, the right stick to orbit, and the left stick to scroll stats. Press A to apply, B to cancel or Y to preview factory settings. Apply the reset to keep it.
+Select a truck in the trail menu, then open **Garage** with the toolbar, E or Xbox RB. Drag to rotate and scroll to zoom. Use the D-pad to move between parts and options, the right stick to orbit, and the left stick to scroll stats. Press A to apply, B to cancel or Y to preview factory settings. Apply the reset to keep it.
 
 Option cards show a key resulting statistic. Hover over a card for changes from the current preview. The full stats panel compares your preview with the saved build. Each vehicle saves separately on the current browser and site. Applying parts settles the rig on nearby stable ground.
 

@@ -54,6 +54,12 @@ function engine(ctx){
  let last,steer=0,gear
  function drive(sim,low,table,dt,impact){
    const {pick,drive:d}=sim.model
+   if(sim.model.body==='heli'){
+     const hz=64+sim.throttle*42,beat=.65+.35*Math.sin(ctx.currentTime*hz*2)
+     shaft(hz,.14);pinion(hz*6,.04);brush(620,.23*beat)
+     tread(145,.2*beat);scrub(1100,0);resonance(hz*.5,.09);servo(540,0)
+     last=sim;steer=0;return
+   }
    const speed=sim.v.length(),wheel=abs(sim.drive)
    const rpm=wheel/(low?d.low:d.high),throttle=abs(sim.throttle)
    const load=unit(abs(throttle-rpm)*1.8)*throttle
