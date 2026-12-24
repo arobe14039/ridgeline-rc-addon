@@ -1,5 +1,7 @@
 # Ridgeline RC • A designer’s guide
 
+[Phased quality checklist](quality-roadmap.md)
+
 Ridgeline RC is a browser-based multiplayer RC sandbox written in JavaScript. **Three.js r188** renders the game in WebGL 2. **Jolt Physics 1.1.2** runs as WebAssembly and simulates rigid bodies. The game supplies its own tire model, drivetrain, course tools, flight controls, stunt behavior and multiplayer rules.
 
 ![Apex 27 approaching the triple in Playroom Speedway](playroom-triple.jpg)
