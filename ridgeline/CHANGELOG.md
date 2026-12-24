@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.3
+
+- Much stronger, responsive airborne pitch control for cars and trucks. Removed the takeoff delay, increased input response 15× and pitch acceleration roughly 28×, and raised the controlled rotation speed ceiling 5×.
+- Pull the left stick back, press Down arrow or drag the phone wheel down to recover a nose dive. Push forward/up to lower the nose. Holding input keeps rotating; there is no automatic level target or extra lift. Ground contact still disables air control.
+
 ## 1.11.2
 
 - Sluggish air pitch control for the cars and trucks. Pull the left stick back to gradually raise the nose; push forward to lower it. Up/Down arrows or dragging the phone wheel vertically do the same.
