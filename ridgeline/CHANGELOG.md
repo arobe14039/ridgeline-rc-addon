@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.6
+
+- Rescue is now a compact vehicle shortcut: recovery, return to camp, righting, nearby winch anchors and tow requests, garage and camera. Course selection, room actions, vehicle selection and general settings stay in the full menu.
+- Controller navigation skips hidden course buttons in the compact menu. Existing reel controls and quick-detach/magnet shortcuts are unchanged.
+
 ## 1.11.5
 
 - Jeep underside: curved three-leaf packs connect to frame hangers and spring eyes, with axle plates and U-bolts. Leaf centers follow suspension travel while the mounting ends stay attached to the frame.

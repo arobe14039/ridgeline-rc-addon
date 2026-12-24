@@ -416,6 +416,21 @@ function rescueMenu(){
 }
 $('rescue').onclick=rescueMenu
 function show(title){
+ const compact=title==='RESCUE'
+ panel.classList.toggle('compact',compact)
+ if(compact){
+   $('title').textContent='RESCUE'
+   $('info').textContent='Recover or right your vehicle, attach a winch or offer a tow. Hold Q / F or D-pad up / down to reel in / pay out; T detaches.'
+   $('actions').replaceChildren()
+   for(const [label,fn] of Object.entries({Recover:()=>recover(),'Return to camp':()=>recover(true),Garage:openGarage,Camera:()=>view=(view+1)%3})){
+     const b=document.createElement('button')
+     b.textContent=label;b.onclick=()=>{fn();panel.close()};$('actions').append(b)
+   }
+   rescue.menu($('actions'),sim,states,course,host===id,true)
+   panel.showModal()
+   $('tools').querySelector('button')?.focus()
+   return
+ }
  courseMenu()
  $('title').textContent=title
  $('info').innerHTML=(course===2?'Launch from the bed down the Mega Drop, hold the throttle through the loop and line up early for the Gap Jump. Crawlers can climb Blanket Mountain to reach the start.':course?'Take 4L up the Flour Alps or over Pantry Pass. Head south in 4H for the Kitchen Cup circuit.':'Explore in any direction. Use 4L for rock climbs and 4H for open ground. Recover returns you to stable terrain.')+'<hr>'+states.map(([uid,X,Z])=>(uid===id?'You':'Driver '+uid)+' · '+region(X,Z)[0]).join('<br>')
@@ -615,7 +630,7 @@ function controller(dt){
    if(hit(1)||hit(8)||hit(9)||hit(0))atlas.close()
  }else if(hit(8))toggleMap()
  else if(panel.open){
-   const choices=Array.from(panel.querySelectorAll('button:enabled:not([hidden])'))
+   const choices=Array.from(panel.querySelectorAll('button:enabled:not([hidden])')).filter(b=>b.getClientRects().length)
    if(hit(1)||hit(9))panel.close()
    else if(move){
      const index=choices.indexOf(document.activeElement)
