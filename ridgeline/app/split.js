@@ -23,6 +23,7 @@ export function localPlayers(resize,canJoin,key,release,flying){
    body.classList.add('joiningLocal')
    frame.onload=()=>body.classList.remove('joiningLocal')
    frame.src=location.pathname+'?'+new URLSearchParams({room:new URLSearchParams(location.search).get('room')??'public'})
+   if(new URLSearchParams(location.search).get('benchmark')==='split')frame.src+='&benchmark=split'
    button.textContent='P1 · End split'
    body.classList.add('duo')
    body.append(frame)
@@ -73,5 +74,5 @@ export function localPlayers(resize,canJoin,key,release,flying){
    }
    return pads.find(g=>g.index===active&&g.index!==second)||pads.find(g=>g.index!==second)
  }
- return {select,focused:()=>guest?parent.document.hasFocus():document.hasFocus(),leave:host.leave}
+ return {select,join,focused:()=>guest?parent.document.hasFocus():document.hasFocus(),leave:host.leave}
 }

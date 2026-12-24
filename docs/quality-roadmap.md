@@ -8,11 +8,13 @@ Baseline · [1.17.0](../ridgeline/CHANGELOG.md) · [Architecture](game-architect
 
 ## Phase 1 · Measure and stabilize performance
 
-- [ ] **1A** Add a switchable performance overlay and local report export. Record median and 95th-percentile frame times, frames over 100 ms, draw calls, triangles, resolution, physics time, network latency and time to first controllable frame.
-- [ ] **1B** Record repeatable 90-second runs through Kitchen Cup in the Apex, Razorback in the K10 and the Playroom loop. Include the helicopter overhead and a two-player Kitchen Cup run. Save inputs and camera paths so comparisons use the same route.
+[1.18.0 measurements, test instructions and remaining device checks](performance.md). The instrumented build is ready for hardware validation. The exit targets remain unverified.
+
+- [x] **1A** Add a switchable performance overlay and local report export. Record median and 95th-percentile frame times, frames over 100 ms, draw calls, triangles, resolution, physics time, network latency and time to first controllable frame.
+- [x] **1B** Record repeatable 90-second runs through Kitchen Cup in the Apex, Razorback in the K10 and the Playroom loop. Include the helicopter overhead and a two-player Kitchen Cup run. Save inputs and camera paths so comparisons use the same route.
 - [ ] **1C** Run three passes on the problem laptop, desktop and phone. Record hardware, browser, power mode and graphics preset. Compare cold and warm loads, including the first minute when spare courses are prepared.
-- [ ] **1D** Fix the largest measured stalls first. Profile deferred geometry work, shader compilation, split-screen duplication and per-frame allocations. Break long jobs into smaller steps and use distance-based detail where it helps.
-- [ ] **1E** Automate a before-and-after report. Keep the 180 Hz physics step and compare identical handling tests at every graphics setting.
+- [x] **1D** Fix the largest measured stalls first. Profile deferred geometry work, shader compilation, split-screen duplication and per-frame allocations. Break long jobs into smaller steps and use distance-based detail where it helps.
+- [x] **1E** Automate a before-and-after report. Keep the 180 Hz physics step and compare identical handling tests at every graphics setting.
 
 **Exit** — On agreed reference hardware, aim for 60 FPS on High desktop and 30 FPS on Laptop, phone and split screen. At least 95% of driving frames should finish within 18 ms and 35 ms respectively, with no repeatable 100 ms stall. Publish actual cold and warm results and identify unsupported combinations.
 

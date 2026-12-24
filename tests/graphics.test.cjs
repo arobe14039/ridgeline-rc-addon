@@ -12,7 +12,7 @@ const assert=require('node:assert/strict')
      const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','')+`
       window.graphicsState=()=>[gl.domElement.width,gl.domElement.height,gl.shadowMap.enabled,trailTarget.width]
       window.sampleRate=fps=>{sampleStart=0;for(let i=0;i<=fps*3;i++)adaptResolution(1000+i*1000/fps)}
-      window.draw=()=>frame(last+16)`
+      window.draw=()=>{frame(last+16);return [gl.info.render.calls,gl.info.render.triangles]}`
      await route.fulfill({response,body})
    })
    const state=()=>page.evaluate(()=>graphicsState())
@@ -33,16 +33,16 @@ const assert=require('node:assert/strict')
    assert.deepEqual(await state(),[1280,720,false,1])
    await page.setViewportSize({width:640,height:360})
    await page.waitForFunction(()=>graphicsState()[0]===576)
-   await page.evaluate(()=>draw())
+   assert.ok((await page.evaluate(()=>draw())).every(n=>n>0))
    assert.deepEqual(await state(),[576,324,false,1])
    await page.click('#menu')
    await page.click('#actions [data-graphics]')
    assert.deepEqual(await state(),[1024,576,true,1])
    await page.click('#close')
-   await page.evaluate(()=>draw())
+   assert.ok((await page.evaluate(()=>draw())).every(n=>n>0))
    assert.equal((await state())[3],1024)
    await page.keyboard.press('F8')
-   await page.evaluate(()=>draw())
+   assert.ok((await page.evaluate(()=>draw())).every(n=>n>0))
    assert.deepEqual(await state(),[576,324,false,1])
    assert.deepEqual(errors,[])
    console.log('Graphics presets, adaptive resolution, persistence and live rendering passed')

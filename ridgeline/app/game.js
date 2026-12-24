@@ -1,16 +1,18 @@
+import {diagnostics,routes as benchmarks} from './metrics.js'
+import {driver} from './benchmark.js'
 import {guest,localPlayers} from './split.js'
 import {createRescue} from './rescue.js'
 import {diffNames} from './drivetrain.js'
 import {createSound} from './audio.js'
 import {buildKitchen} from './kitchen.js'
-import {buildPlayroom} from './bedroom.js'
+import {playroomSteps} from './bedroom.js'
 import {items} from './shared.js'
 import {playPlaces,playRegion,offRoom,guard,pilot,roomWidth,roomDepth,marks,dropStart,chartColor,loop,lane} from './playroom.js'
 import {createStunts} from './stunts.js'
 import {tablePlaces,tableCenter,tableDepth,cupStart,cupStarts,offTable,bumpProps,tableRegion,raceLine} from './tabletop.js'
 import {createGarage} from './garage.js'
 import {tune,clean} from './tuning.js'
-import {buildWorld,tiles,places as rockPlaces,region as rockRegion,wash,extent as rockExtent,cells} from './world.js'
+import {worldSteps,tiles,places as rockPlaces,region as rockRegion,wash,extent as rockExtent,cells} from './world.js'
 import {createWeather,mesaGeometry,sandstone,bladeGeometry,grassMaterial,saguaro} from './weather.js'
 import {buildVehicle,fitVehicle,pose,contactShadows} from './vehicle.js'
 import {vehicles as fleet} from './models.js'
@@ -83,7 +85,7 @@ addEventListener('storage',e=>{
  if(e.key===graphicsKey)applyGraphics(e.newValue==='laptop')
 })
 addEventListener('keydown',e=>{
- if(e.key==='F8'&&!e.repeat&&!garage.openNow){e.preventDefault();toggleGraphics()}
+ if(!run&&e.key==='F8'&&!e.repeat&&!garage.openNow){e.preventDefault();toggleGraphics()}
 })
 const {sin,cos,PI,abs,atan2,hypot,min,max,floor}=Math,V=T.Vector3
 let seed=432
@@ -103,7 +105,7 @@ const terrainHeight=(x,z,y=level)=>course?rescue.height(x,z,y):rockHeight(x,z)
 terrainHeight.grip=(x,z)=>course?stages[course].height.grip(x,z):rockHeight.grip(x,z)
 let rockHeight,sun,weather,kitchen,playroom
 const details=[]
-function buildDesert(){
+function* desertSteps(){
  const scene=desert
  scene.fog=new T.FogExp2(0xffc29a,.014)
  sun=new T.DirectionalLight(0xffdfaf,3.1)
@@ -113,12 +115,12 @@ function buildDesert(){
  const ambient=new T.HemisphereLight(0xfff3ef,0xbf948b,1.65)
  scene.add(sun,sun.target,ambient)
  weather=createWeather(scene,sun,ambient)
- const {terrain,height}=buildWorld()
+ const {terrain,height}=yield* worldSteps()
  rockHeight=height
  const data=document.createElement('canvas');data.width=data.height=1024
  let ctx=data.getContext('2d')
  ctx.fillStyle='#eee';ctx.fillRect(0,0,1024,1024)
- for(let i=0;i<210000;i++){ctx.fillStyle='rgba(35,16,8,'+rand()*.46+')';ctx.fillRect(rand()*1024,rand()*1024,rand()*4,rand()*3)}
+ for(let i=0;i<210000;i++){if(i%1024===0)yield;ctx.fillStyle='rgba(35,16,8,'+rand()*.46+')';ctx.fillRect(rand()*1024,rand()*1024,rand()*4,rand()*3)}
  let tex=new T.CanvasTexture(data);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(27,27);tex.anisotropy=2
  const rockMaterial=sandstone(tex)
  for(const tile of tiles(terrain))mesh(tile,rockMaterial,0,0,0,scene).castShadow=false
@@ -146,6 +148,7 @@ function buildDesert(){
   instance(mesa,[0x9e4634,0xa94c35,0xbb6040,0x8c4736][i%4],x,-7,z,w,h,w*.78,t)
  }
  for(let i=0;i<25500;i++){
+  if(i%512===0)yield
   let x=rand()*200-100,z=rand()*200-100,d=wash(x,z),y=rockHeight(x,z),r=(.025+rand()**5*.23)*(d<2?.22:1)
   instance(r>.175?cobble:stone,[0xa05439,0xce8256,0x904635,0xe8ae78][i%4],x,y,z,r,r*.72,r*.8,i)
   if(d>2.4&&i%11===0)for(let j=0;j<15;j++)instance(grass,j%3?0x938446:0xe2bb65,x+.07*sin(j),y-.05,z+.07*cos(j),.052,.26+rand()*.56,.42,j,rand()*.48)
@@ -159,6 +162,7 @@ function buildDesert(){
  for(let [geo,groups] of batches){
   const material=geo===grass?grassMaterial():new T.MeshStandardMaterial({flatShading:geo!==mesa&&geo!==cactus,vertexColors:geo===mesa||geo===cactus})
   for(const items of groups.values()){
+   yield
   let a=new T.InstancedMesh(geo,material,items.length)
   items.forEach(([m,c],i)=>{a.setMatrixAt(i,m);a.setColorAt(i,c)})
   a.castShadow=geo!==mesa;a.receiveShadow=true;scene.add(a)
@@ -167,10 +171,19 @@ function buildDesert(){
  }
 }
 const stages=[null,null,null],stunts=createStunts()
-function prepareCourse(index){
- if(index===0&&!rockHeight)buildDesert()
+// Background steps and a foreground course change consume the same job.
+const jobs=[desertSteps(),null,playroomSteps()]
+function prepareCourse(index,budget=Infinity){
+ const start=performance.now()
  if(index===1&&!kitchen)stages[1]=kitchen=Object.assign(buildKitchen(),{items})
- if(index===2&&!playroom)stages[2]=playroom=buildPlayroom()
+ while(jobs[index]){
+   const step=jobs[index].next()
+   if(step.done){
+     if(index===2)stages[2]=playroom=step.value
+     jobs[index]=null
+   }else if(performance.now()-start>=budget)return false
+ }
+ return true
 }
 rescue=createRescue(stages,packet=>{
  if(packet.action==='right'){
@@ -194,6 +207,16 @@ function loadCourse(index){
  for(const el of document.querySelectorAll('header section:first-child small,#atlas strong'))el.textContent=courses[course].toUpperCase()
 }
 const boot=window.boot
+const params=new URLSearchParams(location.search)
+const requested=params.get('benchmark')
+const run=params.get('room')?.startsWith('test-')&&Object.hasOwn(benchmarks,requested)&&benchmarks[requested][1]===boot.initial?requested:null
+const autoDriver=run?driver(run,guest):null
+if(run){
+ document.body.classList.add('testing')
+ gl.domElement.style.pointerEvents='none'
+}
+let ticks=0,running=false,finished=false,segment=0
+performance.mark('course-start')
 boot.done('modules','Preparing '+courses[boot.initial])
 await boot.ready
 const paintLoading=()=>new Promise(resolve=>{
@@ -203,29 +226,31 @@ const paintLoading=()=>new Promise(resolve=>{
 })
 await paintLoading()
 loadCourse(boot.initial)
+performance.measure('rc.course','course-start')
 boot.done('terrain','Fitting vehicle and suspension')
 await paintLoading()
 const storage=guest?'p2:':''
 let selection=0
 try{selection=Math.max(0,fleet.findIndex(m=>m.id===localStorage.getItem(storage+'rig')))}catch{}
 
+if(run)selection=benchmarks[run][2]
 const builds=fleet.map(model=>{
  let saved
  try{saved=JSON.parse(localStorage.getItem(storage+'build:'+model.id))}catch{}
- return tune(model,saved)
+ return tune(model,run?[]:saved)
 })
 function createTruck(model){
  const truck=new Crawler(terrainHeight,model)
 
  try{
    const saved=JSON.parse(localStorage.getItem(storage+'diffs:'+model.id))
-   if(Array.isArray(saved)&&saved.length===2&&saved.every(n=>[0,1,2].includes(n)))truck.diffs=saved
+   if(!run&&Array.isArray(saved)&&saved.length===2&&saved.every(n=>[0,1,2].includes(n)))truck.diffs=saved
  }catch{}
  return truck
 }
 let sim=createTruck(builds[selection])
 const sound=createSound()
-let low=false,accumulator=0
+let low=run==='ridge',accumulator=0
 function shift(){
  if(selection===2)return rescueMenu()
  low=!low
@@ -308,7 +333,7 @@ function openGarage(){
 }
 $('garageBtn').onclick=openGarage
 function key(e){
- if(home.active)return
+ if(home.active||run||$('performancePanel').open)return
  let k=e.key.toLowerCase()
  if(k===' '&&!panel.open&&!atlas.open&&!garage.openNow)e.preventDefault()
  if(garage.openNow){
@@ -338,6 +363,10 @@ gl.domElement.onpointerdown=e=>drag=e.clientX
 onpointermove=e=>{if(drag!==null){orbit-=(e.clientX-drag)*.008;drag=e.clientX}}
 onpointerup=()=>drag=null
 let socket,id,others=new Map(),states=[],sequence=0,joining=true
+setInterval(()=>{
+ if(socket?.readyState===1&&revision>=0&&!document.hidden&&!socket.bufferedAmount)
+   socket.send(JSON.stringify({revision,ping:performance.now()}))
+},1500)
 function freeSpot(point){
  for(let row=0;row<8;row++)for(const column of [0,1,-1,2,-2,3,-3]){
    const X=point.x+column*2.65,Z=point.z+row*4
@@ -383,6 +412,7 @@ function connect(){
  socket.onmessage=e=>{
  let msg=JSON.parse(e.data)
  if(typeof msg==='number'){id=msg;return}
+ if(Number.isFinite(msg.pong)){stats.pong(performance.now()-msg.pong);return}
  if(msg.notice){rescue.notify(msg.notice);return}
  if(msg.world){if(msg.revision===revision)rescue.receive(msg,id);return}
  if(!Array.isArray(msg)){roomUpdate(msg);return}
@@ -533,7 +563,10 @@ function show(title){
  quality.dataset.graphics=''
  graphicsLabel(quality)
  quality.onclick=toggleGraphics
- $('actions').prepend(quality)
+ const performanceButton=document.createElement('button')
+ performanceButton.textContent='Performance · F9'
+ performanceButton.onclick=()=>{panel.close();keys={};stats.open()}
+ $('actions').prepend(performanceButton,quality)
  const chooser=document.createElement('div')
  chooser.id='vehicles'
  chooser.innerHTML='<small>VEHICLE · FREE ROAM</small>'
@@ -617,13 +650,25 @@ const m=$('map').getContext('2d'),atlas=$('atlas'),large=$('relief').getContext(
 const chart=document.createElement('canvas')
 chart.width=chart.height=cells
 const paper=chart.getContext('2d'),image=paper.createImageData(cells,cells)
+performance.mark('map-start')
 chartTerrain()
+performance.measure('rc.map','map-start')
 boot.done('map','Compiling shaders')
 function chartTerrain(){
-const chartHeight=course?stages[course].height:rockHeight
-for(let j=0;j<cells;j++)for(let i=0;i<cells;i++){
- const u=i*unit-extent,v=j*unit-extent+mapZ,h=chartHeight(u,v)
- const east=chartHeight(u+unit,v),north=chartHeight(u,v-unit)
+ // Reuse the host's unmarked terrain bitmap. Driver markers are drawn separately.
+ if(guest&&parent.terrainChart?.course===course){
+   paper.drawImage(parent.terrainChart.canvas,0,0)
+   return
+ }
+ const chartHeight=course?stages[course].height:rockHeight
+const row=new Float64Array(cells+1)
+for(let j=0;j<cells;j++){
+ const v=j*unit-extent+mapZ
+ let east=chartHeight(-extent,v)
+ for(let i=0;i<cells;i++){
+ const u=i*unit-extent,h=east,north=j?row[i]:chartHeight(u,v-unit)
+ row[i]=h
+ east=chartHeight((i+1)*unit-extent,v)
  const light=max(.34,min(1.35,.84+1.1*(east-north)))
  const contour=floor(h/2)!==floor(east/2)||floor(h/2)!==floor(north/2)
  const shade=(contour?.71:1)*light
@@ -646,7 +691,9 @@ for(let j=0;j<cells;j++)for(let i=0;i<cells;i++){
  }
  image.data[ink+3]=(course===2?offRoom(u,v):course&&offTable(u,v,0))?0:255
 }
+}
 paper.putImageData(image,0,0)
+if(!guest)window.terrainChart={course,canvas:chart}
 }
 function marker(ctx,u,v,color,size){
  ctx.beginPath();ctx.arc(u,v,size,0,7);ctx.fillStyle=color;ctx.fill()
@@ -705,7 +752,7 @@ function hud(){
 const viewHeight=(u,v)=>course!==2?terrainHeight(u,v):offRoom(u,v,1)?0:min(terrainHeight(u,v),level+7)
 const lookTarget=new V(),stuntSpot=new V()
 let stuntView=0
-let last=performance.now(),cameraHeight=sim.p.y
+let lastHud=-Infinity,last=performance.now(),cameraHeight=sim.p.y
 const hints=document.querySelector('nav'),keyboardHints=hints.innerHTML
 let activePad=null,previous=[],menuStick=0
 function flightHelp(){
@@ -726,7 +773,7 @@ flightUI()
 function axis(value,dead=.13){
  return Math.sign(value)*max(0,(abs(value)-dead)/(1-dead))
 }
-const seats=localPlayers(resize,()=>revision>=0&&!home.active&&!garage.openNow&&!panel.open&&!atlas.open,key,()=>{keys={}},()=>selection===2)
+const seats=localPlayers(resize,()=>revision>=0&&!home.active&&!garage.openNow&&!panel.open&&!atlas.open&&!$('performancePanel').open,key,()=>{keys={}},()=>selection===2)
 function controller(dt){
  let pads=[]
  try{pads=Array.from(navigator.getGamepads?.()||[]).filter(g=>g?.connected!==false&&g?.mapping==='standard')}
@@ -747,7 +794,15 @@ function controller(dt){
  const move=hit(13)||hit(15)?1:hit(12)||hit(14)?-1:stick!==menuStick?stick:0
  menuStick=stick
  let result={}
- if(home.active)home.pad(hit,move)
+ if($('performancePanel').open){
+   const choices=Array.from($('performancePanel').querySelectorAll('button,select')).filter(b=>b.getClientRects().length)
+   const active=document.activeElement
+   if(hit(1)||hit(9))$('performancePanel').close()
+   else if(active===$('perfRoute')&&(hit(14)||hit(15))){
+     active.selectedIndex=(active.selectedIndex+(hit(14)?-1:1)+active.length)%active.length
+   }else if(move)choices[(choices.indexOf(active)+move+choices.length)%choices.length].focus()
+   else if(hit(0)&&choices.includes(active))active.click()
+ }else if(home.active)home.pad(hit,move)
  else if(garage.openNow)garage.pad(hit,pad.axes,dt)
  else if(atlas.open){
    if(hit(1)||hit(8)||hit(9)||hit(0))atlas.close()
@@ -852,6 +907,20 @@ function keepCameraInside(){
  cam.position.x=max(-w,min(w,cam.position.x))
  cam.position.z=max(-d,min(d,cam.position.z))
 }
+let stats
+const groundPeers=[]
+function beginRun(){
+ if(joining||revision<0)return false
+ if(run==='split'){
+   if(!guest&&!window.localSeat.active){seats.join(null);return false}
+   if(others.size===0)return false
+   if(guest&&!parent.benchmarkStarted)return false
+   if(!guest)window.benchmarkStarted=true
+ }
+ teleport(autoDriver.start)
+ running=true;stats.reset()
+ return true
+}
 function frame(now){
  // Garage frames return before driving. Keep scheduling input and renders
  // even when the preview is clean or the garage closes between frames.
@@ -859,10 +928,13 @@ function frame(now){
  let dt=min(.1,(now-last)/1000);last=now
  let gas=+(keys.w||keys.arrowup||false)-(keys.s||keys.arrowdown||false)
  let steering=+(keys.a||keys.arrowleft||false)-(keys.d||keys.arrowright||false)
- const input=controller(dt)
+ if(finished)return
+ if(run&&(document.hidden||joining||!running&&!beginRun())){stats.pause();return}
+ if($('performancePanel').open){keys={};stats.pause()}
+ const input=run?{}:controller(dt)
  if(garage.openNow){
    sound.update(sim,low,course,dt,0,true)
-   garage.render();return
+   stats.pause();garage.render();return
  }
  adaptResolution(now)
  if(selection!==2&&keys.shift)gas*=.35
@@ -872,7 +944,7 @@ function frame(now){
  let airPitch=panel.open||atlas.open||home.active?0:
    Number(!!keys.arrowdown)-Number(!!keys.arrowup)||touchWheel.pitch||input.pitch||0
  let brake=keys[' ']||input.brake
- if(panel.open||atlas.open)gas=0
+ if(panel.open||atlas.open||$('performancePanel').open)gas=0
  const touring=home.active
  if(touring){
    const auto=tour(dt,now)
@@ -881,11 +953,25 @@ function frame(now){
  }
 
  rescue.update(scene,sim,dt,panel.open||atlas.open?0:input.reel||Number(!!keys.f)-Number(!!keys.q))
+ groundPeers.length=0
+ if(!joining)for(const peer of others.values())if(!peer.fly)groundPeers.push(peer)
+ const stepStart=performance.now()
  let impact=0
  accumulator+=dt
  while(accumulator>=STEP){
    accumulator-=STEP
 
+   if(run){
+     if(run==='ridge'&&sim.p.z<=-57){
+       const carry=accumulator
+       teleport(autoDriver.start);accumulator=carry;segment++
+     }
+     const command=autoDriver.controls(sim,ticks)
+     gas=command.gas;steering=command.steering;brake=!!command.brake
+     airPitch=command.airPitch||0;input.lift=command.lift||0
+     stats.inputs.push([gas,steering,+brake,airPitch,input.lift])
+     ticks++
+   }
    const vx=sim.v.x,vz=sim.v.z
    if(selection===2){
      const paused=panel.open||atlas.open
@@ -896,7 +982,7 @@ function frame(now){
    }else if(course===2&&stunts.step(sim,panel.open||atlas.open?0:gas,STEP)){
      // The loop rail carries the car this step.
    }else{
-   supportOnRigs(sim,joining?[]:Array.from(others.values()).filter(o=>!o.fly))
+   supportOnRigs(sim,groundPeers)
    rescue.pull(sim,STEP)
    sim.freewheel=rescue.towed&&!gas&&!brake
 
@@ -918,8 +1004,10 @@ function frame(now){
    impact=max(impact,hypot(vx-sim.v.x,vz-sim.v.z)-.16)
    for(const w of sim.wheels)impact=max(impact,(w.load-9)*.10)
    x=sim.p.x;z=sim.p.z;a=sim.yaw;speed=sim.v.length()
+   if(run&&ticks>=90*180)break
    if(course===2?offRoom(x,z,.6):course?offTable(x,z,.55):max(abs(x),abs(z))>extent-3){recover();break}
  }
+ const physicsMs=performance.now()-stepStart
  sound.update(sim,low,course,dt,impact,panel.open||atlas.open||touring)
  remember()
  if(car.fly)car.fly(sim.p,sim.q,1)
@@ -979,14 +1067,34 @@ function frame(now){
   batch.visible=center.distanceToSquared(sim.p)<(radius+(laptop?28:52))**2
  }
  }
- hud();if(selection||course)trailCamera(cam.position.distanceTo(sim.p),view===2);else gl.render(scene,cam)
+ if(run){
+   const round=v=>+v.toFixed(4)
+   stats.trace.push([ticks,segment,gas,steering,+!!brake,airPitch,input.lift||0,x,sim.p.y,z,...cam.position.toArray(),...cam.quaternion.toArray()].map(round))
+ }
+ gl.info.reset()
+ if(now-lastHud>=50||now<lastHud){hud();lastHud=now}
+ if(selection||course)trailCamera(cam.position.distanceTo(sim.p),view===2);else gl.render(scene,cam)
+ if(home.active||!joining)stats.ready()
+ if(!home.active&&!joining&&!$('performancePanel').open){
+   stats.sample(now,physicsMs,run?ticks*STEP:null)
+   if(run&&ticks>=90*180){
+     finished=true
+     if(guest){parent.secondaryReport=stats.report();if(parent.benchmarkResult)parent.benchmarkResult.secondPlayer=parent.secondaryReport}
+     stats.finish()
+   }
+ }else stats.pause()
 }
 // Compile with the actual lighting and selected vehicle before allowing input.
 if(home.active)tourStart()
 await paintLoading()
+performance.mark('shader-start')
 const shaderJobs=[gl.compileAsync(scene,cam)]
 if(!laptop&&(selection||course))shaderJobs.push(trailCamera.compile())
 await Promise.all(shaderJobs)
+performance.measure('rc.shaders','shader-start')
+gl.info.autoReset=false
+stats=diagnostics(gl,()=>({vehicle:sim.model.id,course:courses[course],preset:laptop?'Laptop':'High',
+ split:guest||window.localSeat.active,viewport:[innerWidth,innerHeight,devicePixelRatio]}),run,guest)
 boot.done('shaders','Ready')
 boot.finish()
 if(!home.active)connect()
@@ -994,18 +1102,18 @@ last=performance.now()
 requestAnimationFrame(frame)
 if(home.active)requestAnimationFrame(()=>home.ready())
 
-// Build one spare course per idle interval. Avoid long geometry jobs during a drive.
-const waiting=[1,2,0].filter(i=>i!==course)
-function prepareNext(){
- if(!waiting.length)return
- if(!document.hidden&&(home.active||panel.open||garage.openNow||Math.abs(speed)<.1)){
-   const index=waiting.shift()
-   if(index)for(const file of ['kitchen.jpg','oak.jpg'])boot.texture(file)
-   prepareCourse(index)
+// Never speculate on geometry during a live session or in the second viewport.
+const waiting=[2,0].filter(i=>jobs[i])
+function prepareNext(deadline){
+ if(!home.active||!waiting.length)return
+ if(!document.hidden){
+   const budget=deadline?Math.min(5,deadline.timeRemaining()):4
+   if(budget>1&&prepareCourse(waiting[0],budget))waiting.shift()
  }
- if(waiting.length)scheduleNext()
+ if(waiting.length)setTimeout(scheduleNext,document.hidden?1000:16)
 }
 function scheduleNext(){
- setTimeout(()=>window.requestIdleCallback?requestIdleCallback(prepareNext,{timeout:3000}):prepareNext(),2500)
+ if(window.requestIdleCallback)requestIdleCallback(prepareNext,{timeout:500})
+ else prepareNext()
 }
-scheduleNext()
+if(home.active)setTimeout(scheduleNext,2500)

@@ -52,6 +52,12 @@ function relief(x,z){
 }
 
 export function buildWorld(){
+ const job=worldSteps()
+ let result
+ do{result=job.next()}while(!result.done)
+ return result.value
+}
+export function* worldSteps(){
  const terrain=new T.PlaneGeometry(extent*2,extent*2,cells,cells).rotateX(-Math.PI/2)
  const pos=terrain.attributes.position,stride=cells+1
  const hills=new Float32Array(pos.count)
@@ -59,6 +65,7 @@ export function buildWorld(){
  const rand=()=> (seed=seed*16807%2147483647)/2147483647
  // Stamp rock outcrops into the mesh itself so a tire can climb each face.
  for(let k=0;k<1450;k++){
+  if(k%128===0)yield
   const x=rand()*188-94,z=rand()*188-94,d=wash(x,z)
   if(hypot(x,z)<8||d<3.8||hypot(x*.75,z-76)<15)continue
   if((z>15&&abs(x+52-4*sin(z*.18))<8)||(z< -12&&abs(x-48-6*sin(z*.115))<7))continue
@@ -77,6 +84,7 @@ export function buildWorld(){
  const colors=new Float32Array(pos.count*3)
  const sand=new T.Color(0xe2a473),rock=new T.Color(0x994e39),c=new T.Color()
  for(let i=0;i<pos.count;i++){
+  if(i%4096===0)yield
   const x=pos.getX(i),z=pos.getZ(i)
   // Keep alternate approaches open through the outcrops.
   const spine=min(abs(x-48+6*sin(z*.115))+max(0,z-1),abs(x+52-4*sin(z*.18))+max(0,-z-1))

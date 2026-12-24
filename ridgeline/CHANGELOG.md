@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.18.0
+
+- Added an F9 performance overlay, local JSON export and five stock-vehicle benchmarks with camera and input traces.
+- Reduced repeated map calculations, shared the map in split screen, limited HUD refreshes and reused the nearby vehicle list between physics steps.
+- Split spare-course preparation into home-screen jobs and stopped scheduling it during live play.
+
 ## 1.17.0
 
 - Added a loading screen with rotating vehicle previews, driving tips, startup progress and a retry button.

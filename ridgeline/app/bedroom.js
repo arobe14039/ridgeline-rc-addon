@@ -7,7 +7,7 @@ import {track,marks,jumps,loop,lane,rail,deck,bedTop,roomWidth,roomDepth,wallHei
  blanket,blanketHeight,pillow,storybooks,playHeight,floorAt,deckAt,playItems} from './playroom.js'
 import {stock} from './toys.js'
 const {sin,cos,PI,abs,max,min,hypot,atan,atan2}=Math
-export function buildPlayroom(){
+export function* playroomSteps(){
  const scene=new T.Scene(),loader=new T.TextureLoader()
  const image=file=>{
    const source=globalThis.boot?.texture(file)
@@ -167,6 +167,7 @@ export function buildPlayroom(){
    const m=new T.Mesh(g,pane);m.position.set(11+i*10.4,.045,-30+j*8.2);m.rotation.y=-.42;m.renderOrder=2
    scene.add(m)
  }
+ yield
  // Door on the south wall and a socket for scale.
  box(white,-10,29,D-.5,27,58,1.2,.3)
  const doorMat=mat(0xfbf6ec,{roughness:.5})
@@ -177,6 +178,7 @@ export function buildPlayroom(){
    box(white,x,9,z,2.6,3.9,.5,.2,0,turn)
    for(const s of [-1,1])box(dark,x+.25*sin(turn)+s*.42*cos(turn),9.2,z+.25*cos(turn)-s*.42*sin(turn),.16,.7,.2,0,0,turn)
  }
+ yield
  // Posters.
  function poster(x,y,z,turn,w,h,draw){
    const face=mat(0xffffff,{map:paint(512,Math.round(512*h/w),draw),roughness:.8})
@@ -209,6 +211,7 @@ export function buildPlayroom(){
    c.fillStyle='#ff7a1a';c.textAlign='center';c.font='italic 800 86px B, sans-serif';c.fillText('PLAYROOM SPEEDWAY',256,h/2+30,480)
  })
 
+ yield
  // ---- Furniture ------------------------------------------------------------
  const navy=mat(0x2c5884,{roughness:.5})
  const fabric=paint(512,512,(c,w,h)=>{
@@ -236,6 +239,7 @@ export function buildPlayroom(){
  box(navy,-W+.9,13,bed.z,1.6,26,bed.d,.5)
  ball(white,pillow.x,bedTop,pillow.z,1,pillow.w/2,pillow.h,pillow.d/2)
  shade(bed.x,bed.z+bed.d/2+1.5,bed.w+4,7);shade(bed.x+bed.w/2+1.5,bed.z,7,bed.d+4)
+ yield
  // Blanket slipping off the south side: the crawler climb.
  const drape=new T.PlaneGeometry(blanket.w,blanket.d,96,96).rotateX(-PI/2)
  for(let i=0,p=drape.attributes.position;i<p.count;i++)p.setY(i,.03+blanketHeight(p.getX(i),p.getZ(i)))
@@ -249,6 +253,7 @@ export function buildPlayroom(){
    ball(fur,-24+s*1.5,bedTop+8,-59.8,.75);ball(dark,-24+s*.75,bedTop+6.9,-57.9,.2)
    ball(fur,-24+s*2.6,bedTop+3.4,-58.8,.95,1,1.5,1);ball(fur,-24+s*1.7,bedTop+.9,-57.6,1.1,1,.8,1.6)
  }
+ yield
  // Toy chest, lid open against the wall.
  const crate=mat(0xd8442f,{roughness:.5})
  box(crate,chest.x,6,chest.z,chest.w,12,chest.d,.6)
@@ -275,6 +280,7 @@ export function buildPlayroom(){
  }
  box(mat(0x2a8f96,{roughness:.6}),shelf.x-shelf.w/2-.2,1.2,shelf.z,.5,2.4,shelf.d,.1)
  shade(shelf.x-shelf.w/2-1.5,shelf.z,6,shelf.d+4)
+ yield
  // Desk and chair: open underneath, legs are the only obstacles.
  const birch=mat(0xf0cf9f,{map:wood,roughness:.45})
  box(birch,desk.x,desk.h+.75,desk.z,desk.w,1.5,desk.d,.3)
@@ -295,6 +301,7 @@ export function buildPlayroom(){
  corduroy.repeat.set(10,4)
  add(new T.SphereGeometry(1,48,24,0,2*PI,0,PI/2).scale(beanBag.r,beanBag.h,beanBag.r),mat(0xffffff,{map:corduroy,bumpMap:corduroy,bumpScale:.06,roughness:1}),beanBag.x,0,beanBag.z)
  shade(beanBag.x,beanBag.z,beanBag.r*2.7,beanBag.r*2.7)
+ yield
  // Skateboard with a ruler leaning on the tail.
  const grip=mat(0x23262b,{roughness:1,side:T.DoubleSide})
  const plate=new T.PlaneGeometry(board.length,board.width,56,8).rotateX(-PI/2)
@@ -318,6 +325,7 @@ export function buildPlayroom(){
  }),roughness:.4})
  box(ruler,board.x+board.length/2+4.5,1.6,board.z,9.7,.18,4.4,.05,0,0,-atan(.36))
  shade(board.x,board.z,board.length+3,board.width+3)
+ yield
  // Storybooks.
  const pages=mat(0xfff0d0,{roughness:.9})
  storybooks.forEach(([x,z,w,d,y],i)=>{
@@ -328,6 +336,7 @@ export function buildPlayroom(){
  })
  shade(22,57.5,21,17)
 
+ yield
  // ---- Stunt track ------------------------------------------------------------
  const plastic=new T.MeshPhysicalMaterial({color:0xff5a0c,roughness:.36,clearcoat:.55,clearcoatRoughness:.3})
  const joiner=mat(0x1859c9,{roughness:.4}),strut=mat(0x2a7de0,{roughness:.45})
@@ -378,14 +387,15 @@ export function buildPlayroom(){
  for(const list of frames){
    const body=new T.Mesh(ribbon(list),plastic)
    body.castShadow=body.receiveShadow=true;scene.add(body)
-   list.forEach((f,i)=>{
+   for(const [i,f] of list.entries()){
+     if(i%100===0)yield
      const K=f.half+rail
      // Blue joiners clip round the channel from below.
      if(i%24===12||i===0||i===list.length-1){
        mount(new T.BoxGeometry(1.1,.1,2*K+.3),joiner,f,0,-deck-.04)
        for(const s of [-1,1])mount(new RoundedBoxGeometry(1.1,deck+.5,.16,1,.04),joiner,f,s*(K+.07),.16-deck/2)
      }
-     if(i%10!==5)return
+     if(i%10!==5)continue
      // Trestles wherever the deck leaves the ground, unless another deck is below.
      const brace=[]
      for(const s of [-1,1]){
@@ -398,7 +408,7 @@ export function buildPlayroom(){
        brace.push(s)
      }
      if(brace.length)mount(new T.BoxGeometry(.6,.3,2*K+1.3),strut,f,0,-deck-.15)
-   })
+   }
  }
  // The loop: same channel wrapped round the rail path.
  const ring=[]
@@ -466,6 +476,7 @@ export function buildPlayroom(){
  arch('drop',-2.5,'MEGA DROP','#ffd21f','#1b2430',5)
  arch('launch',1,'GAP JUMP','#e0372b','#ffffff',4.8)
  arch('hairpin',2,'WALL RIDE','#1859c9','#ffffff',4.8)
+ yield
  // Chequered start line and chevrons.
  const chequer=mat(0xffffff,{roughness:.6,map:paint(256,64,(c,w,h)=>{
    for(let i=0;i<16;i++)for(let j=0;j<4;j++){c.fillStyle=(i+j)%2?'#fff':'#15191e';c.fillRect(i*16,j*16,16,16)}
@@ -479,6 +490,7 @@ export function buildPlayroom(){
    add(g.rotateX(-PI/2),m,k.x+k.dx*along,k.y+.012,k.z+k.dz*along,0,atan2(-k.dz,k.dx))
  }
  decal('start',3,new T.PlaneGeometry(1.3,lane),chequer)
+ yield
  // Boosters: housings, an arch and two spinning foam wheels.
  const foam=mat(0xffe23a,{roughness:.8,map:paint(128,128,c=>{
    c.fillStyle='#ffe23a';c.fillRect(0,0,128,128);c.fillStyle='#d99a00'
@@ -520,8 +532,10 @@ export function buildPlayroom(){
  }
  const kit={T,scene,put,add,box,faceUV,cylinder,ball,mat,paint,shade,part,endPart,rand,plateText,RoundedBoxGeometry,
    white,cream,dark,red,blue,yellow,green,steel,spine,wood,joiner,strut}
+ yield
  const animate=stock(kit)
  for(const [m,parts] of batches){
+   yield
    const item=new T.Mesh(mergeGeometries(parts),m)
    item.castShadow=item.receiveShadow=m!==blob
    if(m===blob)item.renderOrder=1

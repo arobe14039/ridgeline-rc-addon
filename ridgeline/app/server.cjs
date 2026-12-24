@@ -2,7 +2,7 @@ const fs=require('fs'), {WebSocketServer}=require('ws')
 const {createHash}=require('node:crypto')
 // One build revision detects updates. Each resource has its own immutable URL.
 const files=[
- 'showcase-k10.jpg','showcase-apex.jpg','showcase-cup.jpg','split.js','height.js','helicopter.js','shared.js','rescue.js','touch.js',
+ 'metrics.js','benchmark.js','showcase-k10.jpg','showcase-apex.jpg','showcase-cup.jpg','split.js','height.js','helicopter.js','shared.js','rescue.js','touch.js',
  'jolt.js','vendor/jolt-1.1.2.js','vendor/JOLT-LICENSE.txt',
  'kitchen.js','workshop.js','tabletop.js','playroom.js','stunts.js','bedroom.js','toys.js','kitchen.jpg','oak.jpg','red-rock.jpg','workshop.jpg','playroom.jpg','game.js','home.js','audio.js','garage.js','tuning.js','physics.js','drivetrain.js','vehicle.js','models.js','weather.js','world.js',
  'node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js',
@@ -37,7 +37,7 @@ const html=template.replaceAll('__ASSET_ROOT__/', '/')
  .replace(/url\(['"]?\/([^'")]+)['"]?\)/g,(match,file)=>urls[file]?'url("'+urls[file]+'")':match)
  .replace('__IMPORTS__',JSON.stringify({imports}))
  .replace('__IMAGES__',JSON.stringify(Object.fromEntries(Object.entries(urls).filter(([name])=>name.endsWith('.jpg')))))
- .replace('__ENTRY__',prefix+'/game.js').replace('__BUILD_ID__',build)
+ .replace('__ENTRY__',prefix+'/game.js').replaceAll('__BUILD_ID__',build)
 const server=require('http').createServer((req,res)=>{
  const path=req.url.split('?')[0]
  res.setHeader('Cache-Control','no-store')
@@ -90,6 +90,7 @@ hub.on('connection',(s,r)=>{
    try{
      const packet=JSON.parse(data)
      if(packet?.revision!==room.revision)return
+     if(Number.isFinite(packet.ping)){s.send(JSON.stringify({pong:packet.ping}));return}
      if([0,1,2].includes(packet.course)&&packet.course!==room.course&&room.drivers.values().next().value===s){
        room.course=packet.course
        room.revision++

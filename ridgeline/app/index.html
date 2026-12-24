@@ -363,6 +363,32 @@ body.loading .hfoot .hload{display:flex}body.loading .hfoot .hhint{display:none}
 @keyframes revealLoad{to{visibility:visible}}
 @media(prefers-reduced-motion:reduce){#startup img{transition:none}}
 </style>
+<style>
+#perfHud{position:fixed;z-index:4;left:3%;bottom:25%;margin:0;pointer-events:none;background:#08131eeb;color:#cffade;border-left:3px solid #76e2aa;padding:10px;font:12px/1.5 monospace;border-radius:6px}
+#perfCancel{position:fixed;top:3%;right:3%;z-index:5}
+#performancePanel{width:min(450px,95vw);padding:22px;line-height:1.5}
+#performancePanel h2{font:28px B;margin:0}
+#performancePanel button{padding:10px 12px}
+#performancePanel input,#performancePanel select{display:block;background:#243240;color:white;font:14px A;border:1px solid #657182;border-radius:7px;width:100%;padding:10px;margin:5px 0 12px}
+#perfResult{white-space:pre-line;color:#abedc9;line-height:1.65}
+#performancePanel #perfRun,#performancePanel #perfExit{background:#ed601f}
+#perfClose{float:right}
+body.testing header,body.testing #joinLocal,body.testing #touch,body.testing #recovery,body.testing nav{display:none}
+@media(max-width:600px){#perfHud{font-size:10px;bottom:36%}}
+</style>
+<pre id="perfHud" hidden></pre>
+<button id="perfCancel" hidden>Stop test</button>
+<dialog id="performancePanel">
+<button id="perfClose" aria-label="Close performance panel">✕</button>
+<h2>PERFORMANCE</h2>
+<p id="perfResult"></p>
+<label>Device and power mode (optional)<input id="deviceNote" maxlength="72" placeholder="Laptop · plugged in"></label>
+<button id="perfToggle">Show overlay</button><button id="perfExport">Export JSON</button><button id="perfReset">Reset samples</button>
+<div id="perfLaunch"><hr><label>Benchmark route<select id="perfRoute"></select></label>
+<p>Leaves this session for a private 90-second automated drive. Keep the tab visible. Repeat to compare results.</p>
+<button id="perfRun">Start benchmark</button></div>
+<button id="perfExit" hidden>Return home</button>
+</dialog>
 <div id="startup"><main>
 <h2>RIDGELINE <em>RC</em></h2>
 <figure><img alt=""><figcaption></figcaption></figure>
@@ -418,7 +444,7 @@ window.boot=(()=>{
  const ready=Promise.all(pending)
  ready.catch(()=>{})
  retry.onclick=()=>location.reload()
- return {initial,texture,ready,done,
+ return {initial,texture,ready,done,build:"__BUILD_ID__",
    finish(){clearInterval(timer);panel.remove()},
    fail(error){
      clearInterval(timer);console.error(error)

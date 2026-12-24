@@ -4,9 +4,15 @@
 
 The loading screen shows vehicle previews and driving tips while the engine starts. The percentage counts completed tasks, including texture decoding, physics, terrain, vehicle setup, mapping and shader compilation. Large tasks can take longer than small ones. If a required download fails, select **Retry loading**.
 
-Room links prioritize the current course. The home screen starts on Kitchen Workshop. Spare courses are built one at a time while the game is idle, in menus or at rest. Selecting a course early can still cause a short pause while it is built.
+Room links prioritize the current course. The home screen starts on Kitchen Workshop. Spare courses are prepared in stages on the home screen. Background construction stops when you join a room. Selecting a course early can still cause a short pause while it is built.
 
 The game checks for a new release on reconnect and while open. Unchanged textures, fonts, libraries and modules can stay in the browser cache across releases. Your browser can evict these files. Vehicles, courses and GPU programs still need initialization each session.
+
+## Performance tests
+
+Open the trail menu and choose **Performance · F9**. Select **Show overlay** or press F9 to see FPS, frame times, stalls, rendering work, physics time and network latency. Use **Reset samples** before measuring a new section. **Export JSON** saves the report to your device.
+
+Choose a route and select **Start benchmark** to leave the room and start a private automated run. Each route covers 90 seconds of simulation. Keep the tab visible. Repeat the same route and preset for a comparison. The report includes hardware information and your optional device note. [Measurement guide](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/performance.md)
 
 ## Laptop graphics
 
