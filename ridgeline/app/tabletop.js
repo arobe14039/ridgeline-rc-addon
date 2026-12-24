@@ -1,24 +1,26 @@
 import {heightField} from './height.js'
 
 // All measurements are in the same game units as the original 40 x 33 board.
-export const tableWidth=120,tableDepth=110
+export const tableWidth=120,tableDepth=154,tableCenter=22
 export const tablePlaces=[
  ['Pit Lane',0,1,'Tabletop'],['Paper Peaks',-11,-10,'Papier-mâché'],
  ['Tin Can Crossing',0,-11,'Stick bridge'],['The Library',11,-11,'Book steps'],
  ['Pencil Flats',-10,7,'Rollers'],['Soda Slalom',12,7,'Tin cans'],
  ['Pantry Pass',0,-37,'High bridge'],['Flour Alps',-39,-27,'Baking slopes'],
  ['Dish Stack',39,-30,'Porcelain steps'],['Rolling Pins',-39,6,'Log crawl'],
- ['Citrus Grove',39,5,'Fruit slalom'],['The Mixer',-38,31,'Banked turn'],
+ ['Citrus Grove',39,5,'Fruit slalom'],['The Mixer',-45,29,'Banked turn'],
  ['Kitchen Cup',0,47,'Rhythm jumps'],['Toast Bend',38,31,'Banked turn'],
- ['Pit Paddock',0,32,'RC service']
+ ['Pit Paddock',0,32,'RC service'],['Whisk Alley',-50,53,'Slalom'],
+ ['Batter Bend',-42,81,'Drift turn'],['Waffle Run',-15,84,'Triple'],
+ ['Cocoa Curve',26,74,'Hairpin'],['Sugar Rush',-4,64,'Double'],['Caramel Hook',-32,54,'Reverse bank']
 ]
-export const offTable=(x,z,pad=0)=>Math.abs(x)>tableWidth/2-pad||Math.abs(z)>tableDepth/2-pad
+export const offTable=(x,z,pad=0)=>Math.abs(x)>tableWidth/2-pad||Math.abs(z-tableCenter)>tableDepth/2-pad
 const {min,max,abs,sin,cos,hypot,PI}=Math
 export function tableRegion(x,z){
  if(z< -33&&z> -41&&abs(x)<27)return tablePlaces[6]
  if(x>24&&z< -6)return tablePlaces[8]
  if(x< -23&&z< -3)return tablePlaces[7]
- if(z>14&&abs(x)<48){
+ if(z>14&&z<49&&abs(x)<48){
    if(abs(x)>29)return tablePlaces[x<0?11:13]
    if(abs(z-32)>6)return tablePlaces[12]
    return tablePlaces[14]
@@ -74,8 +76,100 @@ function terrainGrid(x,z,w,d,step,fn){
  const sample=heightField(data,cols,rows,0,0)
  return {x,z,w,d,cols,rows,data,at:(u,v)=>sample((u+w/2)*.3*cols/w,(v+d/2)*.3*rows/d)}
 }
-export function raceLine(u,v){
- return hypot(max(0,abs(u)-29),v)-12
+// One continuous path for the printed raceway, height mesh, grip and map.
+// Positive offset is to the driver's right. Positive banking raises that edge.
+export const cupBounds={x:-4,z:52,w:112,d:80}
+export const cupStart={x:-12,z:44,a:-PI/2}
+export const cupStarts=[["Kitchen Cup start",cupStart],["Waffle Run triple",{x:-27,z:84,a:-PI/2}],["Sugar Rush double",{x:7,z:64,a:PI/2}]]
+export const cupPath=[]
+const cupBins=new Map()
+function section(length,point){
+ const n=Math.ceil(length/.4)
+ for(let i=0;i<n;i++){
+   const [x,z,bank,jump=0]=point(i/n)
+   cupPath.push({x,z,bank,jump})
+ }
+}
+function bend(x,z,r,angle,turn,height){
+ section(r*abs(turn),t=>{
+   const a=angle+turn*t
+   return [x+r*cos(a),z+r*sin(a),-Math.sign(turn)*height]
+ })
+}
+const eastBank=u=>smooth((u-26)/6)*2.25
+section(52,t=>{
+ const x=-23+52*t
+ const bank=eastBank(x)-2.1*smooth((-x-16)/7)
+ return [x,44,bank,3*peak(x-16,0,4.6,1)+2.4*peak(x-5,0,4,1)+1.8*peak(x+6,0,3.4,1)]
+})
+// Match the original Toast Bend camber through the straight transitions.
+section(12*PI,t=>{
+ const a=PI/2-PI*t,x=29+12*cos(a)
+ return [x,32+12*sin(a),eastBank(x)]
+})
+section(63,t=>{
+ const x=29-63*t
+ return [x,20,eastBank(x)+2.25*smooth((-x-27)/7),1.35*peak(x+16,0,3,1)+.8*peak(x+9,0,2.8,1)]
+})
+bend(-34,32,12,-PI/2,-PI/2,2.25)
+section(40,t=>{
+ const wave=sin(PI*t)**2
+ return [-46-4*wave,32+40*t,2.25*cos(2*PI*t)]
+})
+bend(-34,72,12,PI,-PI/2,2.25)
+section(50,t=>{
+ const x=-34+50*t
+ const rollers=1.05*peak(x+23,0,2.5,1)+1.38*peak(x+16,0,2.8,1)+1.68*peak(x+9,0,3,1)
+ return [x,84,2.25*smooth((-x-27)/7)+2.45*smooth((x-8)/8),rollers]
+})
+bend(16,74,10,PI/2,-PI,2.45)
+section(39,t=>{
+ const x=16-39*t
+ return [x,64,2.45*smooth((x-8)/8)-2.1*smooth((-x-16)/7),1.6*peak(x-4,0,3.1,1)+1.85*peak(x+6,0,3.35,1)]
+})
+bend(-23,54,10,PI/2,PI,2.1)
+let distance=0
+for(const [i,p] of cupPath.entries()){
+ const q=cupPath[(i+1)%cupPath.length],dx=q.x-p.x,dz=q.z-p.z
+ const length=hypot(dx,dz)
+ Object.assign(p,{i,dx:dx/length,dz:dz/length,length,distance})
+ distance+=length
+ for(let a=Math.floor((p.x-7)/4);a<=Math.floor((p.x+7)/4);a++)
+ for(let b=Math.floor((p.z-7)/4);b<=Math.floor((p.z+7)/4);b++){
+   const key=a*128+b
+   if(!cupBins.has(key))cupBins.set(key,[])
+   cupBins.get(key).push(p)
+ }
+}
+export const cupLength=distance
+// Precompute the nearest lane sample. The tire hot path reads the terrain
+// grid directly and only queries this index for the surface material.
+function nearest(x,z){
+ const bin=cupBins.get(Math.floor(x/4)*128+Math.floor(z/4))
+ let best=Infinity,hit=null
+ if(bin)for(const p of bin){
+   const d=(p.x-x)**2+(p.z-z)**2
+   if(d<best){best=d;hit=p}
+ }
+ return hit
+}
+export function raceLine(x,z){
+ const p=nearest(x,z)
+ if(!p)return Infinity
+ return (z-p.z)*p.dx-(x-p.x)*p.dz
+}
+function cupHeight(x,z){
+ const p=nearest(x,z)
+ if(!p)return 0
+ const d=hypot(x-p.x,z-p.z)
+ if(d>=6)return 0
+ const offset=(z-p.z)*p.dx-(x-p.x)*p.dz
+ const along=(x-p.x)*p.dx+(z-p.z)*p.dz
+ const q=cupPath[(p.i+(along<0?-1:1)+cupPath.length)%cupPath.length]
+ const f=clamp(abs(along)/(along<0?q.length:p.length))
+ const slope=p.bank+(q.bank-p.bank)*f
+ const bank=abs(slope)*smooth((Math.sign(slope)*offset+3)/7)
+ return smooth((6-d)/2.5)*(.08+bank+p.jump+(q.jump-p.jump)*f)
 }
 export function terrainPatches(){
  return [
@@ -87,14 +181,7 @@ export function terrainPatches(){
    const rampClearance=smooth((13-u+min(3,max(-5,v+5)))*.33)
    return edge*rampClearance*(.33+ridge+folds+.056*cos(4*u)*sin(3*v))
  }),
- terrainGrid(0,32,96,36,.25,(u,v)=>{
-   const t=raceLine(u,v)
-   if(abs(t)>=6)return 0
-   const bank=smooth((abs(u)-26)/6)*smooth((t+3)/7)*2.25
-   const jumps=v>0?3*peak(u-16,0,4.6,1)+2.4*peak(u-5,0,4,1)+1.8*peak(u+6,0,3.4,1)
-     :1.35*peak(u+16,0,3,1)+.8*peak(u+9,0,2.8,1)
-   return smooth((6-abs(t))/2.5)*(.08+bank+jumps)
- }),
+ terrainGrid(cupBounds.x,cupBounds.z,cupBounds.w,cupBounds.d,.25,(u,v)=>cupHeight(u+cupBounds.x,v+cupBounds.z)),
  terrainGrid(49,-23,12,36,.15,(u,v)=>{
    const edge=smooth(min(6-abs(u),18-abs(v))*.6)
    return edge*(.29+.22*sin(v*1.16+.4*cos(u))+.043*cos(v*2.32+.44*cos(u))+.018*cos(6*u)*sin(6*v))
@@ -104,13 +191,19 @@ export const highRoad=x=>max(0,min(6.6,(26-abs(x))*.5))
 export const dishes=Array.from({length:16},(_,i)=>[32+.85*sin(i*.52),-23,9.2-i*.31,34-i*1.95,.235*(i+1)])
 export const pins=Array.from({length:12},(_,i)=>[-52+i*2.26,5+.8*sin(i),.102+(i%4)*.009])
 export const fruit=[[26,-1],[31,6],[36,-3],[40,4],[44,-1],[48,8],[52,1],[54,-7],[-54,-1],[-25,-5]]
-export const bowls=[[-51,-48,4.5,4.8],[-30,-48,3.8,4],[-53,26,4.5,4.8],[53,-49,4.5,4.8],[53,27,4,4.2]]
-export const jars=[[-20,-27],[-15,-29],[-9,-27],[10,-28],[16,-29],[21,-27],[-25,13],[25,13],[-25,49],[25,49]]
-export const towers=[[-19,-47,0],[-8,-48,1],[4,-47,2],[16,-48,0],[-5,-29,2],[5,-29,1]]
+export const bowls=[[-51,-48,4.5,4.8],[-30,-48,3.8,4],[-54,19,4.5,4.8],[53,-49,4.5,4.8],[53,27,4,4.2]]
+export const jars=[[-20,-27],[-15,-29],[-9,-27],[10,-28],[16,-29],[21,-27],[-25,13],[25,13],[-21,54],[25,51],[-38,44],[-39,65],[-48,89],[18,74],[36,63],[36,77],[10,54]]
+export const towers=[[-19,-47,0],[-8,-48,1],[4,-47,2],[16,-48,0],[-5,-29,2],[5,-29,1],[-12,94,0],[3,94,2],[18,94,1],[44,54,0],[44,86,2]]
+export const cookies=[[-30,74,3],[-2,74,4],[12,74,2],[-29,94,5],[-42,51,3],[33,52,4],[34,87,4],[-52,76,2]]
+export const waffles=[[-18,74],[46,69]]
+export const arches=[[-34,84],[11,64]]
 const supports=cans.slice(0,4)
 const looseFruit=fruit.map(([x,z])=>[x,z,1.65,3.24])
 const extraProps=[
  ...bowls,
+ ...cookies.map(([x,z,n])=>[x,z,2.15,n*.63]),
+ ...waffles.map(([x,z])=>[x,z,4.1,1.65]),
+ ...arches.flatMap(([x,z])=>[-6.6,6.6].map(d=>[x,z+d,1,2.3])),
  ...jars.map(([x,z])=>[x,z,1.48,4.9]),
  ...towers.flatMap(([x,z])=>[-2.4,0,2.4].map(d=>[x+d,z,1.75,10.4])),
  ...[39.4,48.6].map(z=>[0,z,.3,5]),
@@ -170,7 +263,7 @@ export function kitchenGrip(x,z){
  if(z< -3&&z> -47&&x> -55&&x< -23&&!(z< -33&&z> -41&&x> -26))return .9
  if(z< -6&&z> -40&&Math.abs(x-32)<4.6)return .84
  if(z< -5&&z> -41&&Math.abs(x-49)<6)return 1.12
- if(Math.abs(raceLine(x,z-32))<4.8)return 1.06
+ if(Math.abs(raceLine(x,z))<4.8)return 1.06
  if(Math.abs(x)<1.91&&z< -3&&z> -19)return 1.05
  return 1
 }

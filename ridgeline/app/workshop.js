@@ -1,5 +1,5 @@
 import * as T from './node_modules/three/build/three.module.js'
-import {dishes,fruit,bowls,jars,towers,pins,highRoad} from './tabletop.js'
+import {cupBounds,cupPath,cookies,waffles,arches,dishes,fruit,bowls,jars,towers,pins,highRoad} from './tabletop.js'
 const {sin,cos,PI}=Math
 
 export function furnish({part,endPart,scene,patches,box,mat,add,paint,ring,cylinder,shade,flag,placard,foil,cream,card,dark,red,blue,yellow,rand}){
@@ -27,37 +27,57 @@ export function furnish({part,endPart,scene,patches,box,mat,add,paint,ring,cylin
    for(let i=0;i<w;i+=3){c.fillRect(i,0,1,h);c.fillRect(0,i,w,1)}
  })
  cloth.repeat.set(2,6)
- const race=paint(3072,1152,(c,w,h)=>{
-   c.fillStyle='#24655f';c.fillRect(0,0,w,h)
-   c.translate(w/2,h/2);c.scale(32,32)
-   c.beginPath();c.moveTo(-29,-12);c.lineTo(29,-12);c.arc(29,0,12,-PI/2,PI/2);c.lineTo(-29,12);c.arc(-29,0,12,PI/2,1.5*PI);c.closePath()
-   for(const [size,color,dash] of [[10,'#ffe3b2',[]],[10,'#d54322',[1.2,1.2]],[8.15,'#173638',[]],[7.92,'#ce975d',[]],[.07,'#fff6c9',[1,1.1]]]){
+ // Print the curbs, skid marks and racing line from the suspension path.
+ const race=paint(cupBounds.w*28,cupBounds.d*28,(c,w,h)=>{
+   c.translate(w/2,h/2);c.scale(28,28);c.translate(-cupBounds.x,-cupBounds.z)
+   c.lineJoin='round'
+   c.beginPath()
+   for(const p of cupPath)c.lineTo(p.x,p.z)
+   c.closePath()
+   for(const [size,color,dash] of [[11.95,'#205a54',[]],[10.3,'#102e31',[]],[10,'#ffe8bd',[]],[10,'#da4627',[1.15,1.15]],[8.18,'#173638',[]],[7.9,'#ce975d',[]],[.075,'#fff6c9',[1,1.1]]]){
      c.lineWidth=size;c.strokeStyle=color;c.setLineDash(dash);c.stroke()
    }
+   c.save()
+   c.globalCompositeOperation='source-atop'
+   for(let i=0;i<95000;i++){
+     c.fillStyle=rand()<.5?'#fff2':'#26160b1c'
+     c.fillRect(rand()*112-60,rand()*80+12,.03+rand()*.18,.05)
+   }
+   c.setLineDash([])
+   for(let i=0;i<13;i++){
+     c.beginPath()
+     for(const p of cupPath){
+       const d=(i%2?1:-1)*(.54+.11*i)+.36*sin(p.distance*.29+i)
+       const x=p.x-p.dz*d,z=p.z+p.dx*d
+       if(Math.abs(p.bank)<1.6)c.moveTo(x,z)
+       else c.lineTo(x,z)
+     }
+     c.lineWidth=.13;c.strokeStyle='#45241523';c.stroke()
+   }
+   c.restore()
    for(let i=0;i<16;i++)for(let j=0;j<2;j++){
      c.fillStyle=(i+j)%2?'#fff9dc':'#121922'
-     c.fillRect((j-1)*.5,8+i*.5,.5,.5)
+     c.fillRect((j-1)*.5,40+i*.5,.5,.5)
    }
-   for(let i=0;i<60000;i++){
-     c.fillStyle=rand()<.5?'#fff2':'#26160b1c'
-     c.fillRect(rand()*96-48,rand()*36-18,.03+rand()*.19,.05)
-   }
-   for(const side of [-1,1])for(let i=-26;i<28;i+=9){
-     c.save();c.translate(i,side*12);c.scale(side,1)
+   for(let i=16;i<cupPath.length;i+=31){
+     const p=cupPath[i]
+     if(Math.abs(p.x)<3&&Math.abs(p.z-44)<2)continue
+     c.save();c.translate(p.x,p.z);c.rotate(Math.atan2(p.dz,p.dx))
      c.fillStyle='#fff4ca'
      for(let j=0;j<3;j++){
        c.beginPath();c.moveTo(0,-1);c.lineTo(.55,0);c.lineTo(0,1);c.lineTo(.38,1);c.lineTo(.93,0);c.lineTo(.38,-1);c.fill();c.translate(.72,0)
      }
      c.restore()
    }
+   // Short ochre bars make the jump crests visible from a low chase camera.
+   for(const [z,xs] of [[44,[-6,5,16]],[84,[-23,-16,-9]],[64,[-6,4]],[20,[-16,-9]]]){
+     for(const x of xs)for(const side of [-1,1]){
+       c.fillStyle='#ffe987';c.fillRect(x-.2,z+side*2.87-.8,.4,1.6)
+     }
+   }
  })
- // Flip V once so the printed lane follows the same X/Z curve as the suspension.
  race.flipY=false;race.anisotropy=8
- const road=mat(0xffffff,{map:race,roughness:.82})
- road.onBeforeCompile=shader=>{
-   shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',
-    '#include <map_fragment>\n if(abs(length(vec2(max(0.,abs((vMapUv.x-.5)*96.)-29.),(vMapUv.y-.5)*36.))-12.)>5.99)discard;')
- }
+ const road=mat(0xffffff,{map:race,roughness:.82,alphaTest:.5})
  const surfaces=[mat(0xfff5e5,{map:speckle,bumpMap:speckle,bumpScale:.033,roughness:.97}),road,
    mat(0xffffff,{map:cloth,bumpMap:cloth,bumpScale:.048})]
  patches.forEach(({x,z,w,d,cols,rows,data},i)=>{
@@ -232,16 +252,80 @@ export function furnish({part,endPart,scene,patches,box,mat,add,paint,ring,cylin
  }
  box(dark,0,5.62,44,.59,2.36,9.74,.08)
  for(const side of [-1,1])label(logo,side*.31,5.62,44,9.43,2.29,side*PI/2)
- for(const s of [-1,1]){
-   for(let i=0;i<13;i++){
-     const a=i*PI/12
-     const x=s*(29+18.7*sin(a)),z=32+18.7*cos(a)
+ // Keep race furniture clear of the racing line and the free-roam entries.
+ for(let i=0;i<cupPath.length;i+=11){
+   const p=cupPath[i],d=6.65*Math.sign(p.bank)
+   const x=p.x-p.dz*d,z=p.z+p.dx*d
+   if(Math.abs(p.bank)>1.85){
      box(orange,x,.063,z,.86,.12,.86,.055)
      add(new T.ConeGeometry(.36,1.27,16),orange,x,.75,z)
      cylinder(cream,x,.75,z,.199,.16,16)
-   }
-   for(let i=-24;i<=24;i+=6)flag(i,0,32+s*18.42,i%12?red:yellow)
+   }else if(Math.abs(p.bank)<.1&&i%2===0)flag(p.x-p.dz*6.5,0,p.z+p.dx*6.5,i%4?red:yellow)
  }
+ // Cookie stacks and crumbs around the infield. Tops share the collider heights.
+ const biscuit=mat(0xc48140,{roughness:.87}),choc=mat(0x54271c,{roughness:.36})
+ const icing=mat(0xff769b,{roughness:.29}),syrup=mat(0xae4811,{roughness:.16})
+ const butter=mat(0xffdd75,{roughness:.48})
+ for(const [x,z,n] of cookies){
+   shade(x,z,6.3,6.3)
+   for(let k=0;k<n;k++){
+     const a=x+.11*sin(k*4),b=z+.09*cos(k),y=k*.63
+     cylinder(biscuit,a,y+.32,b,2.02,.6,32)
+     ring(biscuit,a,y+.33,b,1.93,.21)
+     for(let j=0;j<10;j++){
+       const t=j*2.4+k,r=.44+1.23*rand()
+       box(choc,a+r*cos(t),y+.613,b+r*sin(t),.31,.13,.26,.05,0,t)
+     }
+   }
+   for(let j=0;j<17;j++){
+     const t=j*2.38,r=2.36+rand()*1.02
+     box(j%4?biscuit:choc,x+cos(t)*r,.05,z+sin(t)*r,.07+rand()*.14,.1,.12,0,t,t)
+   }
+ }
+ // Round waffles with baked grid ridges, maple syrup and butter.
+ for(const [x,z] of waffles){
+   shade(x,z,11,11);cylinder(porcelain,x,.22,z,4.53,.35)
+   ring(mint,x,.41,z,4.29,.14)
+   cylinder(biscuit,x,.86,z,3.83,.99)
+   for(let i=-4;i<=4;i++){
+     const u=i*.8,l=2*Math.sqrt(3.72**2-u*u)
+     box(card,x+u,1.42,z,.17,.24,l,.065)
+     box(card,x,1.42,z+u,l,.24,.17,.065)
+   }
+   ring(card,x,1.41,z,3.7,.126)
+   for(let i=0;i<3;i++)add(new T.SphereGeometry(1,20,10).scale(1.95,.105,.72),syrup,x,1.52,z+i-.96,0,i*.35)
+   box(butter,x,1.78,z,1.7,.43,1.45,.12,0,.43)
+ }
+ // Frosted doughnut gates. The clear opening is wider than the curbs.
+ for(const [i,[x,z]] of arches.entries()){
+   const frosting=i?choc:icing,side=i?-1:1
+   const hoop=(m,r,y,dx)=>add(new T.TorusGeometry(6.6,r,16,64,PI),m,x+dx,y,z,0,PI/2)
+   hoop(biscuit,1.04,.1,0);hoop(frosting,.93,.35,-side*.29)
+   for(let j=0;j<124;j++){
+     const a=.06+rand()*3.02,r=6.6+(rand()-.5)*1.26
+     const depth=Math.sqrt(.95**2-(r-6.6)**2)+.29
+     box([cream,mint,yellow,red][j%4],x-side*depth,.35+r*sin(a),z+r*cos(a),.097,.33,.11,.045,j*.73)
+   }
+   for(const k of [-1,1]){
+     cylinder(ink,x,.28,z+k*6.6,1.43,.56)
+     ring(yellow,x,.48,z+k*6.6,1.39,.085)
+   }
+ }
+ // Bunting on toothpicks along the long straights.
+ for(const [z,left,right] of [[93,-37,-19],[93,23,36],[54,-15,4],[74,-24,-9]]){
+   const mid=(left+right)/2
+   for(const x of [left,right]){cylinder(card,x,2.8,z,.092,5.6,10);cylinder(red,x,.12,z,.63,.24,16)}
+   tube(cream,[[left,5.4,z],[mid,4.1,z],[right,5.4,z]],.043)
+   for(let j=1;j<=11;j++){
+     const x=left+(right-left)*j/12,y=4.1+1.3*((j-6)/6)**2
+     const g=new T.BufferGeometry()
+     g.setAttribute('position',new T.Float32BufferAttribute([-.52,0,0,.52,0,0,.07,-1.02,.15],3))
+     g.setAttribute('uv',new T.Float32BufferAttribute([0,1,1,1,.5,0],2))
+     g.computeVertexNormals()
+     const m=colors[j%4];m.side=T.DoubleSide;add(g,m,x,y,z)
+   }
+ }
+ for(const [x,z,name,sub,dir] of [[-40,91,'WAFFLE RUN','03   /   JUMPS',2.2],[33,74,'COCOA','DRIFT   180',-PI/2],[-15,58,'CARAMEL','HAIRPIN',1.1],[-57,43,'WHISK','S   BEND',2.9],[8,58,'SUGAR RUSH','DOUBLE',1.2]])placard(x,z,name,sub,dir)
  for(const [x,z] of [[-45,-18],[-34,-31],[-46,-39],[-31,-13]]){
    flag(x,patches[0].at(x+39,z+25),z,red)
  }

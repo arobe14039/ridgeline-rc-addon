@@ -3,7 +3,7 @@ import {furnish} from './workshop.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
-import {terrainPatches,tableWidth,tableDepth,books,cans,rollers,deck,paperHeight,surface,heightFieldGrid} from './tabletop.js'
+import {terrainPatches,tableWidth,tableDepth,tableCenter,books,cans,rollers,deck,paperHeight,surface,heightFieldGrid} from './tabletop.js'
 const {max,sin,cos,hypot,PI}=Math
 export function buildKitchen(){
  const scene=new T.Scene(),loader=new T.TextureLoader()
@@ -85,11 +85,11 @@ export function buildKitchen(){
  })})
  const shade=(x,z,w,d,y=.012)=>add(new T.PlaneGeometry(w,d),shadow,x,y,z,-PI/2)
  const wood=image('oak.jpg')
- wood.wrapS=wood.wrapT=T.RepeatWrapping;wood.repeat.set(2,1.7);wood.anisotropy=8
+ wood.wrapS=wood.wrapT=T.RepeatWrapping;wood.repeat.set(2,1.7*tableDepth/110);wood.anisotropy=8
  const oak=mat(0xffdbb1,{map:wood,bumpMap:wood,bumpScale:.04,roughness:.4})
  // Join the old worktop to the rest of the counter without stretching its grain.
  for(const x of [-tableWidth/3,0,tableWidth/3])for(const z of [-tableDepth/3,0,tableDepth/3]){
-   box(oak,x,-.63,z,tableWidth/3,1.26,tableDepth/3,.055)
+   box(oak,x,-.63,z+tableCenter,tableWidth/3,1.26,tableDepth/3,.055)
  }
  const patches=terrainPatches()
  const foil=mat(0xebe8db,{metalness:.84,roughness:.24})
@@ -269,7 +269,7 @@ export function buildKitchen(){
    scene.add(item)
  }
  const dust=new T.BufferGeometry()
- dust.setAttribute('position',new T.Float32BufferAttribute(Array.from({length:1350},()=>[(rand()-.5)*tableWidth,rand()*14,(rand()-.5)*tableDepth]).flat(),3))
+ dust.setAttribute('position',new T.Float32BufferAttribute(Array.from({length:1350},()=>[(rand()-.5)*tableWidth,rand()*14,(rand()-.5)*tableDepth+tableCenter]).flat(),3))
  const flecks=new T.Points(dust,new T.PointsMaterial({size:.032,color:0xffeabd,transparent:true,opacity:.52,depthWrite:false}))
  scene.add(flecks)
  let time=0

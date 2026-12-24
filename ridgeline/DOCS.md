@@ -119,7 +119,13 @@ Rails only hold the Apex. Trucks drive over them and are too slow for the loop w
 
 ## Kitchen Workshop routes
 
-The original workbench sits in the middle of a 120 × 110 counter. Open the map with M or Xbox View. Head north to cross Pantry Pass from either end, northwest for flour climbs, or northeast for the dish steps and kitchen towel. The rolling pins are west of the starting area and the citrus slalom is east. Head south in high range to drive the Kitchen Cup loop around the RC pit mat. The circuit is free roam, with no required checkpoints or lap timer.
+The original workbench sits on a 120 × 154 counter. Open the map with M or Xbox View. Head north to cross Pantry Pass from either end, northwest for flour climbs, or northeast for the dish steps and kitchen towel. The rolling pins are west of the starting area and the citrus slalom is east. Head south in high range to drive the Kitchen Cup loop around the RC pit mat. The circuit is free roam, with no required checkpoints or lap timer.
+
+Follow the cream arrows through The Mixer and weave down Whisk Alley. Drift through Batter Bend, straighten up under the pink doughnut and line up for the Waffle Run triple. Ease off before the 180-degree Cocoa Curve. The chocolate doughnut marks the Sugar Rush double. Caramel Hook brings you back to the original jumps.
+
+In the Apex 27, open the trail menu and choose **Waffle Run triple** or **Sugar Rush double** to practice either section in 4H. Tap Xbox A or Space as you turn to start a drift.
+
+[Kitchen Cup screenshot](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/kitchen-cup.jpg) · [Course map](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/kitchen-map.jpg)
 
 ## Driving physics
 

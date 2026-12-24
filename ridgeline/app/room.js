@@ -9,7 +9,7 @@ const clamp=(n,a,b)=>min(b,max(a,n))
 const fixed=surface(paperHeight,undefined,true)
 // Per course: loose props, the fixed ground and its sample grid.
 const stages=[null,
- {items,sample:fixed,origin:-64,pitch:.5,outside:offTable},
+ {items,sample:fixed,origin:-128,pitch:.5,count:512,outside:offTable},
  {items:playItems,sample:(x,z)=>playHeight(x,z,1.5),origin:-153.6,pitch:.6,count:512,outside:(x,z)=>offRoom(x,z,.4)}
 ]
 const grounds=[]

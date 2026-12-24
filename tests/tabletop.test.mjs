@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {offTable,tableWidth,tableDepth,tableRegion,raceLine,surface,paperHeight,heightFieldGrid,bumpProps} from '../ridgeline/app/tabletop.js'
+import {cupStarts,cupPath,cupLength,offTable,tableWidth,tableDepth,tableRegion,raceLine,surface,paperHeight,heightFieldGrid,bumpProps} from '../ridgeline/app/tabletop.js'
 import {Crawler} from '../ridgeline/app/physics.js'
 import {tune} from '../ridgeline/app/tuning.js'
 import {fleet,racer} from '../ridgeline/app/models.js'
@@ -34,12 +34,12 @@ for(const base of fleet)test(base.id+' stops at the side of a can',()=>{
  assert.ok(rig.p.z<5.6&&rig.p.y<1)
 })
 
-test('ten times the previous counter area with room for the original spawn lanes',()=>{
- assert.equal(tableWidth*tableDepth,10*40*33)
+test('extended kitchen counter with room for the original spawn lanes',()=>{
+ assert.ok(tableWidth*tableDepth>120*110)
  for(const s of [-1,1]){
    assert.equal(offTable(59*s,54*s,.55),false)
    assert.equal(offTable(60*s,0,.55),true)
-   assert.equal(offTable(0,55*s,.55),true)
+   assert.equal(offTable(0,s>0?99:-55,.55),true)
  }
  for(let i=-3;i<=3;i++)assert.equal(height(i*2.65,0),0)
  assert.equal(tableRegion(-21,-37)[0],'Pantry Pass')
@@ -65,22 +65,40 @@ for(const base of fleet)for(const [name,x,z,yaw,length,minimum] of [
  })
 }
 
-const path=[]
-for(let i=0;i<58;i++)path.push([-29+i,44])
-for(let i=0;i<38;i++)path.push([29+12*Math.sin(i*Math.PI/38),32+12*Math.cos(i*Math.PI/38)])
-for(let i=0;i<58;i++)path.push([29-i,20])
-for(let i=0;i<38;i++)path.push([-29-12*Math.sin(i*Math.PI/38),32-12*Math.cos(i*Math.PI/38)])
+const path=cupPath.filter((p,i)=>i%2===0).map(p=>[p.x,p.z])
+test('cup doubles the original stadium lap and stays on the counter',()=>{
+ assert.ok(Math.abs(cupLength/(116+24*Math.PI)-2)<.01)
+ for(const {x,z} of cupPath)assert.ok(!offTable(x,z,6))
+})
 for(const m of [...fleet,racer])test(m.id+' follows the Kitchen Cup loop in high range',()=>{
  const rig=new Crawler(height,tune(m,[]))
- rig.reset(-29,44,-Math.PI/2)
+ rig.reset(-23,44,-Math.PI/2)
  let i=0,maxDev=0
- for(let k=0;k<18000&&i<path.length;k++){
+ for(let k=0;k<26000&&i<path.length;k++){
    const [x,z]=path[i],dx=x-rig.p.x,dz=z-rig.p.z
    const e=Math.atan2(-dx,-dz)-rig.yaw
    rig.step(.56,Math.max(-1,Math.min(1,2.2*Math.sin(e))),false,false);bumpProps(rig)
-   maxDev=Math.max(maxDev,Math.abs(raceLine(rig.p.x,rig.p.z-32)))
+   maxDev=Math.max(maxDev,Math.abs(raceLine(rig.p.x,rig.p.z)))
    if(Math.hypot(dx,dz)<2.6)i++
  }
- assert.equal(i,path.length)
- assert.ok(maxDev<2)
+ assert.equal(i,path.length,JSON.stringify({i,p:rig.p,maxDev}))
+ assert.ok(maxDev<2,String(maxDev))
+})
+
+for(const [name,{x,z,a}] of cupStarts)test(name+' launches the Apex straight and upright',()=>{
+ const end={44:25,84:13,64:-19}[z]
+ for(const gas of [.56,.75,.85,1]){
+   const rig=new Crawler(height,racer)
+   rig.reset(x,z,a)
+   let air=0,longest=0
+   const remaining=()=>Math.sign(end-x)*(end-rig.p.x)
+   for(let i=0;i<1800&&remaining()>0;i++){
+     rig.step(gas,0)
+     bumpProps(rig)
+     assert.ok(1-2*(rig.q.x**2+rig.q.z**2)>.5,'tilted at '+gas)
+     air=rig.wheels.every(w=>!w.load)?air+1:0
+     longest=Math.max(longest,air)
+   }
+   assert.ok(remaining()<=0&&Math.abs(rig.p.z-z)<1&&longest>54,'launch at '+gas)
+ }
 })

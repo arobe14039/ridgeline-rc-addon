@@ -6,7 +6,7 @@ import {buildPlayroom} from './bedroom.js'
 import {items} from './shared.js'
 import {playPlaces,playRegion,offRoom,guard,pilot,roomWidth,roomDepth,marks,dropStart,chartColor,loop,lane} from './playroom.js'
 import {createStunts} from './stunts.js'
-import {tablePlaces,offTable,bumpProps,tableRegion,raceLine} from './tabletop.js'
+import {tablePlaces,tableCenter,tableDepth,cupStart,cupStarts,offTable,bumpProps,tableRegion,raceLine} from './tabletop.js'
 import {createGarage} from './garage.js'
 import {tune,clean} from './tuning.js'
 import {buildWorld,tiles,places as rockPlaces,region as rockRegion,wash,extent as rockExtent,cells} from './world.js'
@@ -22,7 +22,7 @@ function makeRig(scene,model){
 import {Crawler,STEP,collideRigs,supportOnRigs} from './physics.js'
 import * as T from './node_modules/three/build/three.module.js'
 const $=id=>document.getElementById(id),desert=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.05,350),gl=new T.WebGLRenderer({antialias:true,alpha:true})
-let scene=desert,course=0,revision=-1,host=null,places,extent,unit
+let scene=desert,course=0,revision=-1,host=null,places,extent,unit,mapZ
 const courses=['Red Rock Pass','Kitchen Workshop','Playroom Speedway']
 function region(x,z){
  return course===2?playRegion(x,z):course?tableRegion(x,z):rockRegion(x,z)
@@ -122,7 +122,8 @@ function loadCourse(index){
  level=Infinity
  rescue.course(scene,index,course?stages[course].solid:rockHeight)
  places=[rockPlaces,tablePlaces,playPlaces][course]
- extent=[rockExtent,66,roomWidth/2+3][course]
+ mapZ=index===1?tableCenter:0
+ extent=[rockExtent,tableDepth/2+4,roomWidth/2+3][course]
  unit=extent/360
  document.title='Ridgeline RC • '+courses[course]
  for(const el of document.querySelectorAll('header section:first-child small,#atlas strong'))el.textContent=courses[course].toUpperCase()
@@ -181,7 +182,7 @@ const camp={x:0,z:0,a:0}
 let safe=[camp]
 function stable(){
  if(selection===2)return false
- return (course===2?!offRoom(x,z,2):Math.abs(x)<96&&Math.abs(z)<96)&&sim.wheels.every(w=>w.load>.06)
+ return (course===2?!offRoom(x,z,2):course===1?!offTable(x,z,2):Math.abs(x)<96&&Math.abs(z)<96)&&sim.wheels.every(w=>w.load>.06)
   &&sim.omega.length()<1.1&&sim.q.x**2+sim.q.z**2<.052
 }
 function teleport(point){
@@ -342,7 +343,7 @@ function connect(){
 let query=location.search,escort=null,tourClock=0,idle=0
 const routes=[
  {x:0,z:14,a:-PI/2,line:(u,v)=>hypot(u,v)-14},
- {x:-26,z:44,a:-PI/2,line:(u,v)=>raceLine(u,v-32)},
+ {...cupStart,line:raceLine},
  // Trucks cannot hold the loop: they join after the jump.
  {...dropStart,pilot:true,truck:{x:10,z:-20.6,a:PI/2}}
 ]
@@ -381,6 +382,7 @@ function tour(dt,now){
  if(routes[course].pilot)return pilot(sim)
  const {line}=routes[course],e=.2,d=line(x,z)
  const gx=(line(x+e,z)-line(x-e,z))/(2*e),gz=(line(x,z+e)-line(x,z-e))/(2*e)
+ if(!Number.isFinite(gx+gz+d)){tourStart();return {gas:0,steering:0}}
  const pull=max(-1,min(1,d*.35))
  let turn=atan2(-(gz-pull*gx),gx+pull*gz)-a
  turn=atan2(sin(turn),cos(turn))
@@ -470,14 +472,17 @@ function show(title){
  if(selection===3&&title!=='RESCUE'){
    $('info').textContent='Apex 27 · Hold throttle, steer and tap Space or Xbox A to slide. Release the brake and ease the steering back to straighten out.'
    if(course===1){
-     const grid=document.createElement('button')
-     grid.textContent='Kitchen Cup start'
-     grid.onclick=()=>{
-       if(low)shift()
-       const start=freeSpot({x:-26,z:44,a:-PI/2})
-       teleport(start);safe.push(start);panel.close()
+     $('info').textContent='Kitchen Cup · Follow the cream arrows. Feather the throttle over the jumps and tap Space or Xbox A as you turn to drift.'
+     for(const [name,spot] of [...cupStarts].reverse()){
+       const grid=document.createElement('button')
+       grid.textContent=name
+       grid.onclick=()=>{
+         if(low)shift()
+         const start=freeSpot(spot)
+         teleport(start);safe.push(start);panel.close()
+       }
+       chooser.after(grid)
      }
-     chooser.after(grid)
    }
  }
  if(course===2&&selection!==2&&title!=='RESCUE'){
@@ -526,7 +531,7 @@ chartTerrain()
 function chartTerrain(){
 const chartHeight=course?stages[course].height:rockHeight
 for(let j=0;j<cells;j++)for(let i=0;i<cells;i++){
- const u=i*unit-extent,v=j*unit-extent,h=chartHeight(u,v)
+ const u=i*unit-extent,v=j*unit-extent+mapZ,h=chartHeight(u,v)
  const east=chartHeight(u+unit,v),north=chartHeight(u,v-unit)
  const light=max(.34,min(1.35,.84+1.1*(east-north)))
  const contour=floor(h/2)!==floor(east/2)||floor(h/2)!==floor(north/2)
@@ -541,7 +546,7 @@ for(let j=0;j<cells;j++)for(let i=0;i<cells;i++){
    if(rgb)for(let c=0;c<3;c++)image.data[ink+c]=(rgb[c]*.8+value*50)*min(1.1,shade)
  }else if(course){
    let rgb
-   if(abs(raceLine(u,v-32))<4.8)rgb=[216,136,58]
+   if(abs(raceLine(u,v))<4.8)rgb=[216,136,58]
    else if(abs(u)<24&&abs(v-32)<5)rgb=[48,86,107]
    else if(abs(v+37)<3.2&&abs(u)<26)rgb=[182,135,61]
    else if(u< -23&&v< -3&&h>.04)rgb=[183,175,158]
@@ -569,7 +574,7 @@ function drawMap(){
  for(const [i,[name,u,v,feature]] of places.entries()){
   if(course===1&&i>0&&i<6)continue
   const compact=course===2&&mapOffsets[name]
-  const px=max(58,min(662,360+u/unit)),py=360+v/unit+(course?18:0)
+  const px=max(58,min(662,360+u/unit)),py=360+(v-mapZ)/unit+(course?18:0)
   if(compact){
     const [ox,oy]=mapOffsets[name]
     large.font='14px B'
@@ -583,8 +588,8 @@ function drawMap(){
    large.fillText(label,px,py-32+line*21)
   }
  }
- for(const o of others.values())marker(large,360+o.X/unit,360+o.Z/unit,'#52e2ff',7)
- vehicleArrow(large,360+x/unit,360+z/unit,-a)
+ for(const o of others.values())marker(large,360+o.X/unit,360+(o.Z-mapZ)/unit,'#52e2ff',7)
+ vehicleArrow(large,360+x/unit,360+(z-mapZ)/unit,-a)
 }
 function toggleMap(){
  if(atlas.open){atlas.close();return}
@@ -598,7 +603,7 @@ function hud(){
  const up=new V(0,1,0).applyQuaternion(sim.q)
  $('tilt').textContent=Math.round(Math.acos(max(-1,min(1,up.y)))*180/PI)+'°'
  m.clearRect(0,0,320,320);m.save();m.translate(160,160);m.rotate(a);m.scale(course?4:5,course?4:5);m.translate(-x,-z)
- m.drawImage(chart,-extent,-extent,extent*2,extent*2)
+ m.drawImage(chart,-extent,mapZ-extent,extent*2,extent*2)
  marker(m,0,0,'#ff9a36',course?.68:1.32)
  for(const o of others.values())marker(m,o.X,o.Z,'#52e2ff',1.12)
  m.restore();vehicleArrow(m,160,160,0)

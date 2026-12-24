@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.13.0
+
+- Doubled the Kitchen Cup lap from 191 to 383 units. The original jump straights and Toast Bend now lead into a slalom, a new triple, a double and banked hairpins.
+- Added sprinkle doughnut arches, waffle stacks, cereal boxes, bunting, tire marks and racing curbs.
+- Updated the map and recovery points. Apex 27 drivers can jump straight to Waffle Run or Sugar Rush from the menu.
+
 ## 1.12.0
 
 - Expanded Playroom Speedway from 521 to 1,573 units of orange track, keeping the bed launch, loop, gap jump and Sky Helix.
