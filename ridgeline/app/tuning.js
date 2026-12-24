@@ -37,7 +37,8 @@ export function tune(base,values){
  const settings=clean(values)
  const pick=Object.fromEntries(slots.map(([k],i)=>[k,settings[i]]))
  const {motor,gear,battery,esc,brake,servo,tire,size,rim,axle,lift,spring,shock,front,rear,rails,lights,cargo,skid,ballast,response}=pick
- const stock=base.body==='jeep'?2.81:3.42
+ const racing=base.body==='racer'
+ const stock=racing?1.28:base.body==='jeep'?2.81:3.42
  const grams=[0,64,85][motor]+[0,-174,192][battery]+[0,34,-28][tire]+[0,118,132][size]+[0,-122,215][rim]+[0,82,-29][axle]+[0,42,-14][lift]+[0,44,21][shock]+[0,125,258][front]+[0,87,172][rear]+[0,102,190][rails]+[0,48,72][lights]+[0,22,14][servo]+[0,118,265][cargo]+[0,68,165][skid]+[0,110,230][ballast]
  const mass=stock+grams/1000,ratio=stock/mass
  const radius=base.radius*[1,1.085,1][size],width=base.width*[1,1.04,1.24][size]
@@ -45,8 +46,8 @@ export function tune(base,values){
  const speed=[1,.79,1.29][motor]*gearing*[1,1,1.16][battery]
  const thrust=ratio*[1,1.28,1.08][motor]*[1,1,1.15][battery]/gearing
  const trackChange=[0,.19,-.086][axle]+(width-base.width)*.8
- const height=[0,.102,-.038][lift]+(radius-base.radius)
- const extension=[0,.079,0][shock]
+ const height=(racing?[0,.026,-.014]:[0,.102,-.038])[lift]+(radius-base.radius)
+ const extension=[0,racing?.026:.079,0][shock]
  const drive={stiffness:[105,76,136][response],low:stockDrive.low*speed,high:stockDrive.high*speed,thrust,
   loss:[.16,.235,.105][tire]+[0,.018,.036][size],
   spinMass:[.19,.15,.255][rim]+[0,.017,.021][size],
@@ -54,6 +55,12 @@ export function tune(base,values){
   ramp:[4,1.55,8][esc],drag:[10,18,3][brake]*ratio,
   rate:[3.7,3.1,6.8][servo],lock:[.62,.72,.58][servo],
   damping:[1,.88,1.32][shock]*ratio}
+ if(racing){
+   drive.high=17.8*speed;drive.low=9.6*speed
+   drive.thrust*=1.54;drive.loss*=.72;drive.drag*=.18
+   drive.grip+=.21;drive.rate*=1.54;drive.ramp*=1.45
+   drive.damping*=1.42
+ }
  const shell=base.shell.slice(),jeep=base.body==='jeep'
  if(skid)for(const z of [-.35,0,.35])shell.push([0,-.19-skid*.025,z,.094])
  if(cargo)shell.push([0,(jeep?.53:1.27)+(cargo===2?.14:0),jeep?.91:.44,.19])
@@ -78,8 +85,8 @@ export function stats(model){
  const ride=model.droop-9.81/(4*model.spring)
  const clearance=model.radius+ride+Math.min(...model.shell.map(([,y,,r])=>y-r))
  return {
-  'Top speed · 4H':[top('high',3),'km/h',1,55],
-  'Top speed · 4L':[top('low',10),'km/h',1,18],
+  'Top speed · 4H':[top('high',3),'km/h',1,model.body==='racer'?125:55],
+  'Top speed · 4L':[top('low',10),'km/h',1,model.body==='racer'?65:18],
   'Weight':[model.mass,'kg',2,5,-1],
   'Traction':[d.grip,'μ',2,1.75],
   'Wheel force · 4L':[15*d.thrust*model.mass,'N',1,96],

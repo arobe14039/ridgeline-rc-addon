@@ -1,7 +1,7 @@
 import {createWorld} from './jolt.js'
 import {items,anchors,span,ramp,hook} from './shared.js'
 import {surface,paperHeight,offTable} from './tabletop.js'
-import {fleet} from './models.js'
+import {vehicles as fleet} from './models.js'
 import {tune} from './tuning.js'
 const {min,max,hypot,sin,cos,abs}=Math
 const clamp=(n,a,b)=>min(b,max(a,n))
@@ -21,7 +21,7 @@ const send=(s,msg)=>{if(s.readyState===1)s.send(JSON.stringify(msg))}
 // Fixed terrain samples are shared between rooms, but the bodies are not.
 async function kitchenWorld(){
  const {J,world,bodies,pos,rot}=await createWorld(true)
- const all=new Set(),cars=new Map()
+ const all=new Set(),cars=new Map(),shapes=new WeakMap()
  const tmp=new J.Vec3()
  function create(shape,x,y,z,type,mass=1,angle=0){
    pos.Set(x,y,z);rot.Set(sin(angle/2),0,0,cos(angle/2))
@@ -67,21 +67,22 @@ async function kitchenWorld(){
  }
  const loose=items.map(spawn)
  function step(drivers,dt){
-   for(const [s,b] of cars)if(!drivers.has(s)||airborne(s)||!s.state){remove(b);cars.delete(s)}
+   for(const [s,b] of cars)if(!drivers.has(s)||airborne(s)||!s.state||shapes.get(s)!==s.state[18]){remove(b);cars.delete(s)}
    for(const s of drivers){
      if(airborne(s)||!s.state||(!cars.has(s)&&cars.size>=64))continue
      const a=s.state
      let b=cars.get(s)
      if(!b){
-       tmp.Set(.88,.49,1.56)
-       b=create(new J.BoxShape(tmp,.09),a[1],a[7]+.28,a[2],J.EMotionType_Kinematic)
-       cars.set(s,b)
+       if(a[18]===3)tmp.Set(.61,.29,1.17)
+       else tmp.Set(.88,.49,1.56)
+       b=create(new J.BoxShape(tmp,.09),a[1],a[7]+(a[18]===3?.13:.28),a[2],J.EMotionType_Kinematic)
+       cars.set(s,b);shapes.set(s,a[18])
      }
      const q=a.slice(8,12),norm=hypot(...q)
      if(norm<.9||norm>1.1)continue
      rot.Set(...q.map(v=>v/norm))
-     pos.Set(a[1],a[7]+.28,a[2])
-     const d=distance(xyz(b.GetPosition()),[a[1],a[7]+.28,a[2]])
+     pos.Set(a[1],a[7]+(a[18]===3?.13:.28),a[2])
+     const d=distance(xyz(b.GetPosition()),[a[1],a[7]+(a[18]===3?.13:.28),a[2]])
      if(d>1.5)bodies.SetPositionAndRotation(b.GetID(),pos,rot,J.EActivation_Activate)
      bodies.MoveKinematic(b.GetID(),pos,rot,max(dt,d/16))
    }
@@ -205,7 +206,7 @@ export function sharedRoom(room){
        const [x,y,z]=bodyPos(a),p=[x,y-.74,z]
        const floor=room.course?fixed(x,z):a.state[12]
        const tip=[x,max(floor+.13,p[1]-l.length),z]
-       const roof=s=>[s.state[1],s.state[7]+.86,s.state[2]]
+       const roof=s=>[s.state[1],s.state[7]+(fleet[s.state[18]].roof??.86),s.state[2]]
        let target=b
        if(l.on&&!target){
          let reach=1.3

@@ -791,6 +791,7 @@ function accessory(parent,type,level,jeep){
  return copy
 }
 export function fitVehicle(rig,model){
+ if(rig.fit)return rig.fit(model)
  const {pick,base}=model
  if(!pick)return
  rig.model=model
@@ -830,6 +831,7 @@ export function fitVehicle(rig,model){
 const builders={expedition,jeep}
 const presets=new Map()
 export function buildVehicle(scene,config,color=config.color){
+ if(config.body==='racer')return apex(scene,config)
  const model=config.base??config
  const p=group(scene),wheels=[]
  const key=model.id+':'+color
@@ -880,6 +882,7 @@ export function buildVehicle(scene,config,color=config.color){
 }
 const down=new V(0,-1,0),axis=new V()
 export function pose(car,position,rotation,steer,spin,lengths,blend=1){
+ if(car.whip)car.whip.rotation.z=steer*.42+.034*sin(performance.now()*.014)
  if(car.handwheel)car.handwheel.rotation.z=steer*8
  car.p.position.lerp(position,blend)
  car.p.quaternion.slerp(rotation,blend)
@@ -889,6 +892,7 @@ export function pose(car,position,rotation,steer,spin,lengths,blend=1){
    mount.rotation.y=steerAngle(steer,hub.x,hub.z,car.model)
    const angle=Array.isArray(spin)?spin[i]:spin
    tire.rotation.x+=Math.atan2(sin(angle-tire.rotation.x),cos(angle-tire.rotation.x))*blend
+   if(!shock)return
    axis.subVectors(hub,shock.position)
    shock.scale.y=axis.length()
    shock.quaternion.setFromUnitVectors(down,axis.normalize())
@@ -901,4 +905,110 @@ export function pose(car,position,rotation,steer,spin,lengths,blend=1){
    link.scale.y=axis.length()
    link.quaternion.setFromUnitVectors(down,axis.normalize())
  })
+}
+
+// Apex 27. Loft transverse sections through the wheel arches, hood and fastback.
+function apex(scene,model){
+ const p=group(scene),body=group(p),wheels=[]
+ const paint=new T.MeshPhysicalMaterial({color:model.color,metalness:.45,roughness:.21,clearcoat:1,envMap,envMapIntensity:.84})
+ const lamp=new T.MeshBasicMaterial({color:0xff240d}),rim=mat(0xede6cb,.68,.22),tint=glass.clone()
+ const cream=mat(0xfff2d5),accent=mat(0xff5016),ink=mat(0x0c1c32)
+ const badge=mat(0xffffff,.05,.38,{map:texture(512,256,c=>{
+   c.fillStyle='#0c1c32';c.fillRect(0,0,512,256)
+   c.fillStyle='#ff521c';c.fillRect(0,0,52,256)
+   c.fillStyle='#fff3db';c.font='italic 1000 250px sans-serif';c.textAlign='center';c.fillText('27',273,217)
+ })})
+ function skin(material,rows){
+   const g=new T.BufferGeometry(),xyz=[],uv=[],ix=[],n=rows[0].length
+   rows.forEach((row,i)=>row.forEach(([x,y,z],j)=>{
+     xyz.push(x,y,z);uv.push(j/(n-1),i/(rows.length-1))
+     const k=i*n+j
+     if(i&&j)ix.push(k-n-1,k-1,k,k-n-1,k,k-n)
+   }))
+   g.setIndex(ix);g.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
+   g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals()
+   material.side=T.DoubleSide;mesh(body,g,material)
+ }
+ const sections=[],stripe=[],edge=[]
+ for(let i=0;i<=128;i++){
+   const z=(i-64)*1.13/64,u=Math.abs(z),d=Math.abs(u-.73)
+   const arch=d<.277?-.077+Math.sqrt(.277**2-d*d):-.153
+   const w=.566+.04*Math.exp(-d*d*20)-.068*Math.max(0,u-.94)/.19
+   const y=.222+.036*z-.088*Math.max(0,-z-.8)/.33
+   const h=Math.max(y,arch+.04)
+   const row=[[w,arch,z],[w+.006,h-.044,z],[w-.018,h-.012,z],[w-.08,h,z],[.34,y+.01,z],[.19,y+.018,z]]
+   sections.push([...row.map(([x,y,z])=>[-x,y,z]),[0,y+.018,z],...row.reverse()])
+   stripe.push([[-.115,y+.021,z],[.046,y+.021,z]])
+   edge.push([[.069,y+.021,z],[.115,y+.021,z]])
+ }
+ skin(paint,sections);skin(cream,stripe);skin(accent,edge)
+ const roof=[[-.54,.44,.205],[-.44,.425,.294],[-.16,.37,.471],[-.075,.365,.497],[.28,.356,.496],[.39,.36,.47],[.79,.46,.25]]
+ skin(tint,roof.map(([z,w,h])=>[[-w,.198,z],[-w+.029,h-.05,z],[-w+.055,h-.013,z],[0,h,z],[w-.055,h-.013,z],[w-.029,h-.05,z],[w,.198,z]]))
+ box(body,paint,0,.491,.104,.681,.037,.475,.018)
+ box(body,cream,-.034,.511,.104,.16,.007,.445)
+ box(body,accent,.092,.511,.104,.045,.007,.445)
+ box(body,ink,0,-.099,0,.91,.107,2.27,.035)
+ box(body,paint,0,-.022,-1.106,1.05,.276,.134,.062)
+ box(body,paint,0,.038,1.097,1.07,.425,.136,.06)
+ box(body,ink,0,.079,1.156,.966,.173,.028,.012)
+ box(body,ink,0,-.033,-1.174,.57,.133,.02,.01)
+ box(body,trim,0,-.142,-1.09,1.13,.04,.25,.016)
+ box(body,accent,0,-.136,-1.214,.83,.017,.015)
+ for(let j=-5;j<=5;j++)box(body,alloy,j*.046,-.03,-1.186,.009,.113,.012)
+ for(const s of [-1,1]){
+   const x=s*.574
+   tube(body,paint,.022,roof.map(([z,w,h])=>[s*(w-.042),h-.011,z]))
+   tube(body,ink,.021,[[s*.405,.22,.192],[s*.32,.482,.184]])
+   box(body,ink,x,-.126,0,.073,.078,.91,.026)
+   box(body,accent,x*1.07,-.128,0,.01,.027,.84)
+   mesh(body,new T.PlaneGeometry(.49,.245),badge,s*.58,.028,0).rotation.y=s*PI/2
+   box(body,ink,s*.458,.296,-.301,.168,.063,.092,.03)
+   box(body,steel,s*.48,.296,-.254,.107,.038,.01)
+   box(body,ink,s*.394,.028,-1.162,.196,.09,.029,.014)
+   box(body,led,s*.394,.044,-1.178,.164,.027,.009)
+   for(let j=0;j<2;j++){
+     disc(body,seal,s*(.294+.122*j),.082,1.178,.059,.026)
+     ring(body,lamp,s*(.294+.122*j),.082,1.192,.04,.009)
+   }
+   disc(body,steel,s*.33,-.101,1.173,.047,.107)
+   disc(body,seal,s*.33,-.101,1.229,.036,.006)
+   box(body,ink,s*.324,.337,1.014,.035,.218,.088).rotation.x=.29
+   box(body,accent,s*.601,.438,1.059,.025,.109,.246,.01)
+   for(let j=0;j<4;j++)box(body,ink,s*.27,.215+j*.005,-.831+.052*j,.155,.02,.022)
+ }
+ box(body,ink,0,.442,1.045,1.205,.045,.212,.016).rotation.x=-.12
+ box(body,cream,0,.469,1.14,1.18,.013,.02)
+ bake(body)
+ const whip=group(p,.226,.26,.838)
+ tube(whip,steel,.034,[[0,0,0],[0,.095,0]])
+ tube(whip,seal,.012,[[0,.05,0],[0,.6,.045],[0,1.04,.16]])
+ mesh(whip,new T.SphereGeometry(.042,16,12),accent,0,1.04,.16)
+ for(const [x,z] of model.corners){
+   const mount=group(p,x,-.1,z),tire=group(mount),s=Math.sign(x)
+   const discX=(m,offset,r,d)=>{const a=disc(tire,m,s*offset,0,0,r,d,48);a.rotation.set(0,0,PI/2)}
+   discX(rubber,0,.219,.163)
+   for(const dx of [-.068,.068])ring(tire,tread,dx,0,0,.197,.026).rotation.y=PI/2
+   discX(ink,.084,.158,.013)
+   ring(tire,rim,s*.093,0,0,.145,.009).rotation.y=PI/2
+   for(let j=0;j<8;j++){
+     const a=j*PI/4
+     box(tire,rim,s*.093,.085*cos(a),.085*sin(a),.018,.125,.025,.006).rotation.x=a+.16
+   }
+   discX(rim,.099,.05,.017);discX(accent,.111,.026,.012)
+   bake(tire);wheels.push({mount,tire})
+ }
+ const rig={p,wheels,lamp,whip,fit(m){
+   rig.model=m
+   const k=m.pick
+   paint.color.setHex(palette[k.paint]??m.color)
+   paint.roughness=[.21,.69,.105][k.finish];paint.clearcoat=k.finish===1?.08:1
+   rim.color.setHex([0xede6cb,0x454751,0xb99357,0xf6ffff][k.wheel])
+   tint.color.setHex([0x233844,0x101116,0x2281bd][k.glass])
+   wheels.forEach(({mount,tire},i)=>{
+     const [x,z]=m.corners[i];mount.position.set(x,-.1,z)
+     tire.scale.set(m.width/.183,m.radius/.223,m.radius/.223)
+   })
+ }}
+ rig.fit(model)
+ return rig
 }

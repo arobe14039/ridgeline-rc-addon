@@ -170,7 +170,7 @@ export function createRescue(kitchen,send){
        m.visible=true;m.material=data[14]?active:steel
        m.position.copy(b)
        if(data[0]===me)a.copy(sim.p).y-=.74
-       if(data[1]===me){b.copy(sim.p).y+=.86;m.position.copy(b)}
+       if(data[1]===me){b.copy(sim.p).y+=sim.model.roof??.86;m.position.copy(b)}
      }
      const sag=min(.85,max(0,data[3]-a.distanceTo(b))*.38)
      let prev=a
@@ -190,7 +190,7 @@ export function createRescue(kitchen,send){
    if(own?.[2]===-2&&own[1]===me){
      // Damped sling. Take up slack before lifting and never push a load down.
      const dx=own[4]-sim.p.x,dz=own[6]-sim.p.z
-     const dy=own[5]-sim.p.y-.86-own[3]
+     const dy=own[5]-sim.p.y-(sim.model.roof??.86)-own[3]
      const k=1-Math.exp(-dt*6)
      sim.v.x+=k*(dx*3+own[15]-sim.v.x)
      sim.v.z+=k*(dz*3+own[16]-sim.v.z)
@@ -202,7 +202,7 @@ export function createRescue(kitchen,send){
    const follower=own[1]===me
    f.fromArray(own,11).multiplyScalar((follower?-1:1)*own[10]*dt/sim.model.mass)
    sim.v.add(f)
-   arm.set(0,.04,!follower&&own[1]?1.55:-1.55).applyQuaternion(sim.q)
+   arm.set(0,.04,(sim.model.halfLength??1.55)*(!follower&&own[1]?1:-1)).applyQuaternion(sim.q)
    torque.crossVectors(arm,f).multiplyScalar(.55).clampLength(0,dt*9)
    sim.omega.add(torque)
  }

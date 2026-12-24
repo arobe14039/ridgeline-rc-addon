@@ -1,4 +1,4 @@
-import {heightField} from './physics.js'
+import {heightField} from './height.js'
 
 // All measurements are in the same game units as the original 40 x 33 board.
 export const tableWidth=120,tableDepth=110
@@ -155,7 +155,7 @@ export function bumpProps(rig,live=false){
  for(const [x,z,r,h] of (live?fixedProps:props)){
    if(p.y>h+.12||abs(p.x-x)>r+2||abs(p.z-z)>r+2)continue
    const dx=(p.x-x)*c-(p.z-z)*s,dz=(p.x-x)*s+(p.z-z)*c
-   const u=dx-max(-width,min(width,dx)),w=dz-max(model.pick.rear?-1.76:-1.57,min(model.pick.front?1.76:1.54,dz))
+   const u=dx-max(-width,min(width,dx)),w=dz-max(model.halfLength?-model.halfLength:model.pick.rear?-1.76:-1.57,min(model.halfLength??(model.pick.front?1.76:1.54),dz))
    const d=hypot(u,w)
    if(d>=r||d<1e-6)continue
    const nx=(u*c+w*s)/d,nz=(w*c-u*s)/d

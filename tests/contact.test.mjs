@@ -9,6 +9,7 @@ test('mixed rigs exchange momentum and separate',()=>{
  const a=rig(),b=rig(cj5)
  b.p.z=3
  a.v.z=7
+ b.v.z=0
  assert.ok(collideRigs(a,b))
  assert.ok(b.v.z>a.v.z&&a.v.z<7)
  assert.ok(Math.abs((7-a.v.z)*a.model.mass-b.v.z*b.model.mass)<1e-8)

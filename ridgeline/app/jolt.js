@@ -1,5 +1,4 @@
-// Optional single-threaded Jolt world. Only poses flow from the RC solver.
-// The WASM module is reused across tests, while each world owns its bodies.
+// Single-threaded Jolt worlds share the WASM runtime.
 import init from './vendor/jolt-1.1.2.js'
 import * as T from './node_modules/three/build/three.module.js'
 let runtime
@@ -26,70 +25,7 @@ export async function createWorld(collisions){
  const pos=new J.RVec3(0,0,0),rot=new J.Quat(0,0,0,1)
  return {J,world,bodies,pos,rot}
 }
-export async function startJolt(){
- const {J,world,bodies,pos,rot}=await createWorld(true)
- const root=new T.Group()
- const wire=new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry()),new T.LineBasicMaterial({color:0x45ffde,depthTest:false}))
- wire.renderOrder=50
- const ball=new T.Mesh(new T.SphereGeometry(.25,24,16),new T.MeshStandardMaterial({color:0xff5312,emissive:0x802006}))
- root.add(wire,ball)
- let proxy,probe,last,age=0
- function create(shape,type){
-   const config=new J.BodyCreationSettings(shape,pos,rot,type,0)
-   config.mRestitution=.66
-   const body=bodies.CreateBody(config)
-   J.destroy(config)
-   bodies.AddBody(body.GetID(),J.EActivation_Activate)
-   return body
- }
- function remove(body){
-   if(!body)return
-   const id=body.GetID()
-   bodies.RemoveBody(id)
-   bodies.DestroyBody(id)
- }
- function step(sim,scene,dt){
-   const {p,q,model}=sim
-   const top=model.body==='jeep'?1:1.2
-   const reset=last!==p||scene!==root.parent
-   if(reset){
-     scene.add(root)
-     remove(proxy)
-     proxy=null
-     wire.scale.set(model.track+model.width,top+.2,3.1+.2*Number(!!model.pick.front)+.2*Number(!!model.pick.rear))
-   }
-   wire.position.set(0,(top-.2)/2,.1*(Number(!!model.pick.rear)-Number(!!model.pick.front))).applyQuaternion(q).add(p)
-   wire.quaternion.copy(q)
-   pos.Set(wire.position.x,wire.position.y,wire.position.z)
-   rot.Set(q.x,q.y,q.z,q.w)
-   if(reset){
-     const half=new J.Vec3(wire.scale.x/2,wire.scale.y/2,wire.scale.z/2)
-     proxy=create(new J.BoxShape(half,.025),J.EMotionType_Kinematic)
-     J.destroy(half)
-     last=p
-   }else bodies.MoveKinematic(proxy.GetID(),pos,rot,dt)
-   if(reset||age>=3||ball.position.y<p.y-2){
-     remove(probe)
-     probe=null
-     pos.Set(p.x,p.y+top+1.65,p.z)
-     probe=create(new J.SphereShape(.25),J.EMotionType_Dynamic)
-     age=0
-   }
-   world.Step(dt,1)
-   age+=dt
-   const center=probe.GetPosition()
-   ball.position.set(center.GetX(),center.GetY(),center.GetZ())
- }
- function dispose(){
-   root.removeFromParent()
-   for(const item of [wire,ball]){item.geometry.dispose();item.material.dispose()}
-   remove(probe);remove(proxy)
-   J.destroy(pos);J.destroy(rot);J.destroy(world)
- }
- return {step,dispose}
-}
-
-// Phase 2. Five dynamic bodies with four sprung, travel-limited sliders.
+// Five dynamic bodies with four sprung, travel-limited sliders.
 // Contact geometry still comes from the shared RC terrain/tread sampler.
 export async function createChassis(){
  const {J,world,bodies,pos,rot}=await createWorld(false)
@@ -151,7 +87,7 @@ export async function createChassis(){
      spring.mMode=J.ESpringMode_StiffnessAndDamping
      spring.mStiffness=m.spring*mass*.84
      // Higher roll damping for the taller Summit body.
-     spring.mDamping=mass*m.drive.damping*(m.body==='jeep' ? 3.1 : 3.875)
+     spring.mDamping=mass*m.drive.damping*(m.body==='jeep' ? 3.038 : 3.875)
      const link=J.castObject(cfg.Create(frame,hub),J.SliderConstraint)
      J.destroy(cfg)
      system.AddConstraint(link)

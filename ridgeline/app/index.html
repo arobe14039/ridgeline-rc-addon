@@ -41,7 +41,7 @@ body.editing #recovery{display:none}
 </style>
 <footer><div><section><span id="speed">0.0</span><div><small>KM/H</small><strong style="font-size:21px;color:#ff893e;cursor:pointer" id="gear" title="Shift range (G)">4H</strong></div></section><section style="margin-top:14px"><small>BODY TILT</small><span id="tilt">0°</span></section></div>
 <nav class="center"><kbd>W A S D</kbd> Drive <kbd>Space</kbd> Brake <kbd>G</kbd> Shift <kbd>C</kbd> Camera <kbd>R</kbd> Recover <kbd>M</kbd> Map</nav><canvas width="320" height="320" id="map" title="World map (M)"></canvas></footer>
-<div id="touch"><section><button data-key="a">◀</button><button data-key="d">▶</button></section><section><button data-key="s">▼</button><button data-key="w">▲</button></section></div>
+<div id="touch"><button hidden id="drift" data-key=" ">Drift</button><section><button data-key="a">◀</button><button data-key="d">▶</button></section><section><button data-key="s">▼</button><button data-key="w">▲</button></section></div>
 <dialog id="atlas"><button id="fold" aria-label="Close map">✕</button><small>FREE ROAM · NORTH UP</small><strong>KITCHEN WORKSHOP</strong><canvas width="720" height="720" id="relief"></canvas><section>▲ You　 <span style="color:#52e2ff">● Other drivers</span></section></dialog>
 <dialog id="panel"><button id="close">✕</button><strong id="title"></strong><div id="courses"><small>COURSE</small><button>Red Rock Pass<span>Desert trails</span></button><button>Kitchen Workshop<span>Tabletop RC</span></button></div><div id="info"></div><div id="actions"></div></dialog>
 <style>
@@ -61,6 +61,7 @@ body.editing #recovery{display:none}
 #glist,#gstats{grid-row:2/4;border-radius:12px;background:#10161de6;border:1px solid #ffffff16;padding:12px}
 #gstats{grid-column:3;padding:16px}
 #garage small{font-size:10px;letter-spacing:1.65px;color:#b3c2d4}
+#garage #glist [hidden]{display:none}
 #glist small{padding:14px 8px 7px}
 #garage #glist button{display:flex;align-items:center;text-align:left;gap:8px;justify-content:space-between;width:100%;font-size:13px;margin:2px 0;padding:10px 8px}
 #garage #glist button[aria-pressed=false]{border-color:transparent;background:transparent}

@@ -1,5 +1,5 @@
 import * as T from './node_modules/three/build/three.module.js'
-import {heightField} from './physics.js'
+import {heightField} from './height.js'
 const {sin,cos,abs,max,min,hypot}=Math
 const smooth=T.MathUtils.smoothstep
 export const extent=108, cells=720

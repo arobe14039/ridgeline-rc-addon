@@ -37,3 +37,17 @@ export const cj5=defineVehicle({
  shell:jeepShell.map(([x,y,z,r])=>[x*inch,y*inch-ride,z*inch,r*inch])
 })
 export const fleet=[summit,cj5]
+
+// Compact die-cast touring car. Keep the antenna and rear wing out of the contact shell.
+const raceShell=[]
+for(const s of [-1,1]){
+ for(const z of [-1.04,-.46,.45,1.03])raceShell.push([s*.43,-.035,z,.116])
+ for(const z of [-.24,.49])raceShell.push([s*.31,.355,z,.116])
+}
+export const racer=defineVehicle({
+ id:'apex-27',body:'racer',color:0x008ec7,track:1.08,rearTrack:1.1,wheelbase:1.46,
+ radius:.223,width:.183,droop:.151,bump:.036,spring:48,offset:0,
+ inertia:[.44,.57,.175],shell:raceShell,halfLength:1.17,roof:.49
+})
+// Stable multiplayer IDs, including the existing aircraft at index 2.
+export const vehicles=[...fleet,{...summit,id:'kestrel-h1',body:'heli'},racer]

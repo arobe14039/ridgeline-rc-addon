@@ -10,36 +10,15 @@ const assert=require('node:assert/strict')
  await page.route('**/game.js',async route=>{
    const response=await route.fetch()
    const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replace('if(selection||course)trailCamera','if(false)trailCamera').replaceAll('gl.render(scene,cam)','void 0')+
-   `\nwindow.driveState=()=>[!!chassis,sim.model.id,sim.p.z,sim.wheels.map(w=>w.length)]
-     window.testFrames=n=>{
-     const results=[]
-     for(let i=0;i<n;i++){
-       frame(last+20)
-       const group=scene.children.find(g=>g.children[0]?.isLineSegments&&g.children[1]?.isMesh)
-       if(group)results.push(group.children[1].position.y-sim.p.y)
-     }
-     return results
-   }`
+   `\nwindow.driveState=()=>[sim.wheels.every(w=>Number.isFinite(w.hubSpeed)),sim.model.id,sim.p.z,sim.wheels.map(w=>w.length)]
+     window.testFrames=n=>{for(let i=0;i<n;i++)frame(last+20)}`
    await route.fulfill({response,body})
  })
  await page.goto((process.env.GAME_URL||'http://localhost:3000')+'/?room=jolt')
  await page.waitForFunction(()=>document.querySelector('#players').textContent.includes('ONLINE'))
- assert.ok(!requests.some(r=>r.includes('jolt-1.')))
- async function toggle(){
-   await page.click('#menu');await page.click('#jolt')
-   await page.waitForFunction(()=>!document.querySelector('#panel').open)
- }
- for(let i=0;i<2;i++){
-   await toggle()
-   const ys=await page.evaluate(()=>testFrames(110))
-   assert.ok(ys[0]>2.6&&Math.min(...ys)>1.32&&Math.min(...ys)<1.5)
-   assert.ok(Math.max(...ys.slice(32))>1.8)
-   await toggle()
-   assert.deepEqual(await page.evaluate(()=>testFrames(2)),[])
- }
  await page.click('#menu')
- await page.click('#driveEngine')
- await page.waitForFunction(()=>driveState()[0])
+ assert.equal(await page.locator('#driveEngine,#jolt').count(),0)
+ assert.ok(await page.evaluate(()=>driveState()[0]))
  await page.click('#diff0')
  await page.click('#diff0')
  await page.click('#diff1')
@@ -62,11 +41,21 @@ const assert=require('node:assert/strict')
  assert.ok(await page.evaluate(()=>driveState()[0]&&driveState()[3].every(Number.isFinite)))
  await page.click('#menu')
  assert.equal(await page.textContent('#diff0'),'Front diff · Locked')
- await page.click('#driveEngine')
- assert.ok(await page.isHidden('#diff0'))
- assert.equal(await page.evaluate(()=>driveState()[0]),false)
+ await page.getByRole('button',{name:/Apex 27/}).click()
+ await page.evaluate(()=>testFrames(10))
+ assert.equal(await page.evaluate(()=>driveState()[1]),'apex-27')
+ await page.click('#garageBtn')
+ assert.equal(await page.textContent('#gname'),'APEX 27')
+ await page.evaluate(()=>testFrames(1))
+ await page.click('#gchoices button:nth-child(2)')
+ await page.click('#gsave')
+ await page.evaluate(()=>testFrames(10))
+ assert.ok(await page.evaluate(()=>driveState()[0]))
+ await page.click('#menu')
+ await page.getByRole('button',{name:'Kitchen Cup start'}).click()
+ assert.ok(Math.abs(await page.evaluate(()=>driveState()[2])-44)<.2)
  assert.deepEqual(errors,[])
  assert.ok(requests.some(r=>r.includes('jolt-1.')))
- console.log('Local WASM, drop, impact, rebound, restart, driving, reload, rig switching and Classic fallback passed')
+ console.log('Jolt startup, driving, reload, rig switching and Apex garage passed')
  }finally{await b.close()}
 })()

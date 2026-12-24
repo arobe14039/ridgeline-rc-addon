@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {offTable,tableWidth,tableDepth,tableRegion,raceLine,surface,paperHeight,heightFieldGrid,bumpProps} from '../ridgeline/app/tabletop.js'
 import {Crawler} from '../ridgeline/app/physics.js'
 import {tune} from '../ridgeline/app/tuning.js'
-import {fleet} from '../ridgeline/app/models.js'
+import {fleet,racer} from '../ridgeline/app/models.js'
 const points=[]
 for(let j=0;j<=160;j++)for(let i=0;i<=140;i++){
  const x=i*.1-18,z=j*.1-18
@@ -70,7 +70,7 @@ for(let i=0;i<58;i++)path.push([-29+i,44])
 for(let i=0;i<38;i++)path.push([29+12*Math.sin(i*Math.PI/38),32+12*Math.cos(i*Math.PI/38)])
 for(let i=0;i<58;i++)path.push([29-i,20])
 for(let i=0;i<38;i++)path.push([-29-12*Math.sin(i*Math.PI/38),32-12*Math.cos(i*Math.PI/38)])
-for(const m of fleet)test(m.id+' follows the Kitchen Cup loop in high range',()=>{
+for(const m of [...fleet,racer])test(m.id+' follows the Kitchen Cup loop in high range',()=>{
  const rig=new Crawler(height,tune(m,[]))
  rig.reset(-29,44,-Math.PI/2)
  let i=0,maxDev=0

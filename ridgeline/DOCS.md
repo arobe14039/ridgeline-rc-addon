@@ -1,5 +1,15 @@
 # Ridgeline RC
 
+## Apex 27 RC drift racer
+
+[View the Apex 27 on the kitchen table](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/apex-27.jpg)
+
+Choose **Apex 27** in the trail menu. On Kitchen Workshop, reopen the menu and select **Kitchen Cup start** to line up on the straight. The short suspension travel and low chassis suit smooth roads. Use the trucks for steep obstacles.
+
+Accelerate in 4H, turn and briefly hold **Space**, **Xbox A** or **Drift** to slide the rear tires. Release the brake and unwind the steering to regain grip. Braking in a straight line stops the car. Try 4L for slower practice laps. The Apex starts with a limited-slip front differential and a locked rear.
+
+The garage includes paint, wheels, tires, gearing, power, suspension and steering. The antenna and wing are cosmetic. The smaller body has its own multiplayer contact dimensions, tow points and magnetic pickup height.
+
 ## Kestrel H1 rescue helicopter
 
 Choose **Kestrel H1** in the trail menu on either course. Release the controls to hover. The Flight button shows pilot controls in place of the truck garage.
@@ -21,7 +31,7 @@ Drivers can detach with T or D-pad right. The magnet ignores aircraft, trucks in
 
 ## Garage
 
-Select a truck in the trail menu, then open **Garage** with the toolbar, E or Xbox RB. Drag to rotate and scroll to zoom. Use the D-pad to move between parts and options, the right stick to orbit, and the left stick to scroll stats. Press A to apply, B to cancel or Y to preview factory settings. Apply the reset to keep it.
+Select a ground vehicle in the trail menu, then open **Garage** with the toolbar, E or Xbox RB. Drag to rotate and scroll to zoom. Use the D-pad to move between parts and options, the right stick to orbit, and the left stick to scroll stats. Press A to apply, B to cancel or Y to preview factory settings. Apply the reset to keep it.
 
 Option cards show a key resulting statistic. Hover over a card for changes from the current preview. The full stats panel compares your preview with the saved build. Each vehicle saves separately on the current browser and site. Applying parts settles the rig on nearby stable ground.
 
@@ -67,35 +77,29 @@ Sound starts after a click, tap or key press. When using a controller alone, som
 
 The original workbench sits in the middle of a 120 × 110 counter. Open the map with M or Xbox View. Head north to cross Pantry Pass from either end, northwest for flour climbs, or northeast for the dish steps and kitchen towel. The rolling pins are west of the starting area and the citrus slalom is east. Head south in high range to drive the Kitchen Cup loop around the RC pit mat. The circuit is free roam, with no required checkpoints or lap timer.
 
-## Jolt Physics • Phase 1
+## Driving physics
 
-Select **Start Jolt test** in the menu. Park on level ground and watch the orange ball bounce on the turquoise box. Drive away to see the ball fall. It drops again after three seconds or when it falls below the truck. Select **Stop Jolt test** to remove the overlay and release the physics world.
-
-The custom solver still owns driving, terrain and multiplayer. Each 180 Hz tick copies the local truck pose to an approximate kinematic box in a separate Jolt world. The ball is dynamic and local. Neither terrain nor other players are in this test world. The test is off by default and resets on reload.
+All ground vehicles use Jolt. No setup or engine selection is required.
 
 The add-on serves the single-threaded WebAssembly build locally, including over LAN HTTP. The file vendor/jolt-1.1.2.js is dist/jolt-physics.wasm-compat.js from [jolt-physics 1.1.2](https://www.npmjs.com/package/jolt-physics/v/1.1.2), distributed under the MIT license in vendor/JOLT-LICENSE.txt.
 
-## Jolt driving • Phase 2
-
-Open the menu and select **Driving · Classic** to switch to **Driving · Jolt**. Select it again to return to Classic. This choice is local to the browser and independent of the optional ball test. Classic remains the initial setting. Switch while parked to compare articulation on the same obstacle.
-
-Jolt integrates the chassis and four wheel hubs at 180 Hz. Four travel-limited slider constraints provide spring and damper response. Each hub carries 4% of total mass and the chassis carries 84%. The vehicle build supplies mass, inertia, spring rate, damping and travel. Suspension positions feed the visible wheels and multiplayer snapshots. The original RC code still samples terrain and calculates tire, drivetrain, shell and multiplayer forces. The models can handle steep side slopes differently. If Jolt fails to initialize, driving stays on Classic.
+Jolt integrates the chassis and four wheel hubs at 180 Hz. Four travel-limited slider constraints provide spring and damper response. Each hub carries 4% of total mass and the chassis carries 84%. The vehicle build supplies mass, inertia, spring rate, damping and travel. Suspension positions feed the visible wheels and multiplayer snapshots. The original RC code still samples terrain and calculates tire, drivetrain, shell and multiplayer forces.
 
 ## Tires and differentials • Phase 3
 
-Switch **Driving · Classic** to **Driving · Jolt** in the game menu. Select **Front diff** or **Rear diff** to cycle modes. Each truck starts with both axles locked. Changes apply immediately and save separately per truck in this browser.
+Select **Front diff** or **Rear diff** to cycle modes. The Summit and Jeep start with both axles locked. Changes apply immediately and save separately per truck in this browser.
 
 - **Locked** keeps both wheels on that axle at the same speed. Use it to climb when a tire lifts.
 - **Limited slip** uses a clutch to resist large differences in wheel speed while allowing some movement through turns.
 - **Open** allows the inside and outside wheels to turn freely at different speeds. A tire with little grip can spin away power.
 
-The transfer case stays locked. The RC solver samples the center and shoulders of each tire, applies load and combined slip limits, and couples each wheel’s reaction to the motor and axle. The garage’s tire inserts change vertical compliance. Flour, smooth dishes, towel fabric, the race circuit and sandstone use estimated grip values. These are simulation settings, not measured tire data. Classic keeps its original locked drivetrain.
+The transfer case stays locked. The RC solver samples the center and shoulders of each tire, applies load and combined slip limits, and couples each wheel’s reaction to the motor and axle. The garage’s tire inserts change vertical compliance. Flour, smooth dishes, towel fabric, the race circuit and sandstone use estimated grip values. These are simulation settings, not measured tire data.
 
 ## Shared course physics and rescue · Phases 4–6
 
-The Home Assistant add-on runs one Jolt simulation per occupied kitchen. Both Classic and Jolt drivers can knock over four loose cans, roll fruit and pencils and move books. The four support cans stay fixed. The deck and approaches flex with truck weight. Each room shares object poses and bridge motion. Objects off the table respawn. The host can choose **Reset loose props** to restore the setup and clear cables. The course resets when the last driver leaves.
+The Home Assistant add-on runs one Jolt simulation per occupied kitchen. Drivers can knock over four loose cans, roll fruit and pencils and move books. The four support cans stay fixed. The deck and approaches flex with truck weight. Each room shares object poses and bridge motion. Objects off the table respawn. The host can choose **Reset loose props** to restore the setup and clear cables. The course resets when the last driver leaves.
 
-The server uses simplified truck shapes to push objects. Local trucks still use their selected driving solver. Tires can ride over moving books, pencils and fallen cans. Loose objects are not a fully two-way rigid-body simulation. Latency can affect contact. Red Rock Pass retains its original terrain.
+The server uses simplified truck shapes to push objects. Jolt runs vehicle dynamics on each player’s device. Tires can ride over moving books, pencils and fallen cans. Loose objects are not a fully two-way rigid-body simulation. Latency can affect contact. Red Rock Pass retains its original terrain.
 
 Open **Rescue** on either course with T, Xbox D-pad right or the on-screen button. Choose an orange anchor by compass bearing and distance. To tow, park ahead of another driver within 32 game units and choose **Tow driver**. They have 20 seconds to open Rescue and accept. The line connects your rear bumper to their front. Release the throttle on the towed truck to freewheel. The driver who initiated the line controls its length.
 

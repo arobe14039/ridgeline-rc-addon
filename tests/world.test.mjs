@@ -26,11 +26,11 @@ const drives=[
  ['Split Rock',-52,15,72,z=>-52+4*Math.sin(z*.18)],
  ['Devil’s Garden',54,0,72,()=>54]
 ]
-for(const jolt of [false,true])for(const model of fleet)for(const [label,x,z,goal,line] of drives){
- test(model.id+' climbs or crosses '+label+' in 4L '+(jolt?'Jolt':'Classic'),async t=>{
-  const engine=jolt?await createChassis():null
-  if(engine)t.after(()=>engine.dispose())
-  const car=new Crawler(height,jolt?tune(model,[]):model),dir=Math.sign(goal-z)
+for(const model of fleet)for(const [label,x,z,goal,line] of drives){
+ test(model.id+' climbs or crosses '+label+' in 4L Jolt',async t=>{
+  const engine=await createChassis()
+  t.after(()=>engine.dispose())
+  const car=new Crawler(height,tune(model,[])),dir=Math.sign(goal-z)
   car.reset(x,z,dir===1?Math.PI:0)
   for(let i=0;i<12000&&dir*(goal-car.p.z)>0;i++){
    const target=car.p.z+dir*3

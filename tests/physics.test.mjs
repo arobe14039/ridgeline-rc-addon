@@ -10,7 +10,7 @@ const flat=()=>new Crawler(()=>0)
 test('flat static equilibrium supports weight equally',()=>{
   const c=flat()
   run(c,3,0,0)
-  assert.ok(Math.abs(c.p.y-.65)<.001)
+  assert.ok(Math.abs(c.p.y-(.65-9.81/(4*260)))<.001)
   for(const w of c.wheels)assert.ok(Math.abs(w.load-9.81/4)<.001)
 })
 test('low range climbs 45 degrees and holds on drag brake',()=>{

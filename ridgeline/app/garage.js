@@ -36,6 +36,8 @@ export function createGarage(gl,resize,apply){
  const rigs=new Map()
  let base,draft,saved,active=0,rig,angle=2.28,pitch=.29,zoom=1,drag=null,dirty=false
  const buttons=[]
+ const raceOptions={3:['Sport','Soft slick','Drift compound'],4:['Standard','Tall profile','Wide slick'],5:['Factory','Forged alloy','Steel'],6:['Standard','Wide stance','Narrow'],7:['Sport','Torque','Brushless'],11:['Sport','Strong','Coast'],13:['Stock','Raised','Lowered']}
+ const choices=i=>base.body==='racer'&&raceOptions[i]||options[i]
  let group=''
  slots.forEach(([key,name,category],i)=>{
    if(group!==category){
@@ -63,7 +65,7 @@ export function createGarage(gl,resize,apply){
    $('gpart').textContent=slots[i][1].toUpperCase()
    $('gdesc').textContent=slots[i][4]
    $('gchoices').replaceChildren()
-   options[i].forEach((name,k)=>{
+   choices(i).forEach((name,k)=>{
      const b=document.createElement('button')
      if(i===0)b.innerHTML='<b style="background:#'+(palette[k]??base.color).toString(16).padStart(6,'0')+'"></b>'
      b.append(name)
@@ -75,7 +77,7 @@ export function createGarage(gl,resize,apply){
  }
  function update(){
    const model=tune(base,draft)
-   buttons.forEach((b,i)=>b.firstElementChild.textContent=options[i][draft[i]])
+   buttons.forEach((b,i)=>b.firstElementChild.textContent=choices(i)[draft[i]])
    Array.from($('gchoices').children).forEach((b,i)=>b.setAttribute('aria-pressed',draft[active]===i))
    const initial=stats(saved),values=stats(model)
    const preferred=['','','','Traction','Clearance','Wheel inertia','Track width','Top speed · 4H','Top speed · 4L','Top speed · 4H','Throttle ramp','Drag brake','Steering lock','Clearance','Spring rate','Damping','Weight','Weight','Weight','Lamp power','','','Weight','Clearance','Roll inertia','Insert stiffness'][active]
@@ -117,10 +119,13 @@ export function createGarage(gl,resize,apply){
    if(rig)rig.p.visible=false
    if(!rigs.has(base.id))rigs.set(base.id,buildVehicle(scene,model))
    rig=rigs.get(base.id);rig.p.visible=true
-   $('gname').textContent=base.body==='jeep'?'1976 JEEP CJ-5':'SUMMIT 01'
+   const race=base.body==='racer'
+   buttons.forEach((b,i)=>b.hidden=race&&[16,17,18,19,20,22,23].includes(i))
+   for(const label of $('glist').querySelectorAll('small'))label.hidden=race&&label.textContent==='ARMOR'
+   $('gname').textContent=race?'APEX 27':base.body==='jeep'?'1976 JEEP CJ-5':'SUMMIT 01'
    document.body.classList.add('editing');root.hidden=false
    stage.append(gl.domElement)
-   zoom=1;pitch=.29;angle=2.28
+   zoom=race?.78:1;pitch=.29;angle=2.28
    select(0)
  }
  function close(save){
@@ -156,12 +161,17 @@ export function createGarage(gl,resize,apply){
   gl.setClearColor(0,0)
   cam.aspect=w/h;cam.updateProjectionMatrix()
   const d=Math.max(5.32,7.3/cam.aspect)*zoom
-  cam.position.set(d*Math.sin(angle)*Math.cos(pitch),.87+d*Math.sin(pitch),d*Math.cos(angle)*Math.cos(pitch))
-  cam.lookAt(0,.87,0)
+  const target=base.body==='racer'?.55:.87
+  cam.position.set(d*Math.sin(angle)*Math.cos(pitch),target+d*Math.sin(pitch),d*Math.cos(angle)*Math.cos(pitch))
+  cam.lookAt(0,target,0)
   gl.render(scene,cam)
  }
  function navigate(row,choice){
-   if(row)select((active+row+slots.length)%slots.length)
+   if(row){
+     let next=active
+     do{next=(next+row+slots.length)%slots.length}while(buttons[next].hidden)
+     select(next)
+   }
    if(choice){
     const n=options[active].length
     draft[active]=(draft[active]+choice+n)%n

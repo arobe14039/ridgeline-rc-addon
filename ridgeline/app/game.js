@@ -8,9 +8,8 @@ import {tune,clean} from './tuning.js'
 import {buildWorld,tiles,places as rockPlaces,region as rockRegion,wash,extent as rockExtent,cells} from './world.js'
 import {createWeather,mesaGeometry,sandstone,bladeGeometry,grassMaterial,saguaro} from './weather.js'
 import {buildVehicle,fitVehicle,pose,contactShadows} from './vehicle.js'
-import {fleet as trucks} from './models.js'
+import {vehicles as fleet} from './models.js'
 import {aircraft,fly} from './helicopter.js'
-const fleet=[...trucks,{...trucks[0],id:'kestrel-h1',body:'heli'}]
 function makeRig(scene,model){
  return model.body==='heli'?aircraft(scene,model):buildVehicle(scene,model)
 }
@@ -158,6 +157,7 @@ function choose(index){
  car.p.visible=rigs.get(selection).root.visible=false
  rescue.release()
  selection=index
+ if(selection===3)low=false
  flightUI()
  sim=createTruck(builds[index])
  if(!rigs.has(index))rigs.set(index,shadows(makeRig(scene,sim.model)))
@@ -334,73 +334,10 @@ function courseMenu(){
    }
  })
 }
-// The two engines share controls, drivetrain, contact sampling and snapshots.
-// Only the active engine integrates the chassis.
-let chassis=null,loadingDrive=false,driveError=false
-function driveButton(){
- const b=$('driveEngine')
- if(!b)return
+function updateDiffs(){
  for(const [i,name] of ['Front','Rear'].entries()){
-   const button=$('diff'+i)
-   button.hidden=!chassis
-   button.textContent=name+' diff · '+diffNames[sim.diffs[i]]
+   $('diff'+i).textContent=name+' diff · '+diffNames[sim.diffs[i]]
  }
- b.disabled=loadingDrive
- b.setAttribute('aria-pressed',String(!!chassis))
- b.textContent=loadingDrive?'Loading Jolt…':chassis?'Driving · Jolt':driveError?'Classic · Retry Jolt':'Driving · Classic'
- b.title='Switch between the Classic and Jolt chassis'
-}
-function classic(error){
- const previous=chassis
- chassis=null
- try{previous?.dispose()}catch(e){console.warn(e)}
- try{localStorage.removeItem('driveEngine')}catch{}
- driveError=!!error
- if(error)console.warn('Jolt drive unavailable. Using Classic.',error)
- driveButton()
-}
-async function toggleDrive(){
- if(loadingDrive)return
- if(chassis){classic();return}
- loadingDrive=true
- driveButton()
- try{
-   const {createChassis}=await import('./jolt.js')
-   chassis=await createChassis()
-   driveError=false
-   try{localStorage.setItem('driveEngine','jolt')}catch{}
- }catch(error){classic(error)}
- finally{loadingDrive=false;driveButton()}
-}
-try{if(localStorage.getItem('driveEngine')==='jolt')toggleDrive()}catch{}
-let jolt=null,loadingJolt=false,joltError=false
-function physicsButton(){
- const b=$('jolt')
- if(!b)return
- b.disabled=loadingJolt
- b.setAttribute('aria-pressed',String(!!jolt))
- b.textContent=loadingJolt?'Loading Jolt…':jolt?'Stop Jolt test':joltError?'Retry Jolt test':'Start Jolt test'
-}
-function stopJolt(error){
- const active=jolt
- jolt=null
- try{active?.dispose()}catch(e){console.warn(e)}
- joltError=!!error
- if(error)console.warn('Jolt test unavailable. RC physics is still running.',error)
- physicsButton()
-}
-async function toggleJolt(){
- if(loadingJolt)return
- if(jolt){stopJolt();panel.close();return}
- loadingJolt=true
- physicsButton()
- try{
-   const {startJolt}=await import('./jolt.js')
-   jolt=await startJolt()
-   joltError=false
-   panel.close()
- }catch(error){stopJolt(error)}
- finally{loadingJolt=false;physicsButton()}
 }
 function rescueMenu(){
  if(selection===2)return rescue.magnet()
@@ -423,7 +360,7 @@ function show(title){
  const chooser=document.createElement('div')
  chooser.id='vehicles'
  chooser.innerHTML='<small>VEHICLE · FREE ROAM</small>'
- ;['Summit 01','1976 Jeep CJ-5','Kestrel H1 · RC helicopter'].forEach((name,index)=>{
+ ;['Summit 01','1976 Jeep CJ-5','Kestrel H1 · RC helicopter','Apex 27 · RC drift racer'].forEach((name,index)=>{
    const button=document.createElement('button')
    button.textContent=name
    button.setAttribute('aria-pressed',index===selection)
@@ -431,35 +368,39 @@ function show(title){
    chooser.append(button)
  })
  $('actions').prepend(chooser)
- const drive=document.createElement('button')
- drive.id='driveEngine'
- drive.onclick=toggleDrive
- $('actions').insertBefore(drive,chooser.nextSibling)
  for(const i of [1,0]){
    const diff=document.createElement('button')
    diff.id='diff'+i
    diff.onclick=()=>{
      sim.diffs[i]=(sim.diffs[i]+1)%diffNames.length
      try{localStorage.setItem('diffs:'+sim.model.id,JSON.stringify(sim.diffs))}catch{}
-     driveButton()
+     updateDiffs()
    }
-   $('actions').insertBefore(diff,drive.nextSibling)
+   $('actions').insertBefore(diff,chooser.nextSibling)
  }
- driveButton()
+ updateDiffs()
  sound.menu($('actions'))
- const test=document.createElement('button')
- test.id='jolt'
- test.onclick=toggleJolt
- $('actions').append(test)
- physicsButton()
  if(!course)weather.menu($('actions'))
  rescue.menu($('actions'),sim,states,course,host===id)
+ if(selection===3&&title!=='RESCUE'){
+   $('info').textContent='Apex 27 · Hold throttle, steer and tap Space or Xbox A to slide. Release the brake and ease the steering back to straighten out.'
+   if(course){
+     const grid=document.createElement('button')
+     grid.textContent='Kitchen Cup start'
+     grid.onclick=()=>{
+       if(low)shift()
+       const start=freeSpot({x:-26,z:44,a:-PI/2})
+       teleport(start);safe.push(start);panel.close()
+     }
+     chooser.after(grid)
+   }
+ }
  if(title==='RESCUE'){
    $('info').textContent='Select an orange anchor or offer a tow. Hold Q / F or D-pad up / down to reel in or pay out. T or D-pad right detaches. The winch bumper increases pulling force.'
  }
  if(selection===2){
    $('info').textContent='Hover above a truck. Lower the magnet near its roof and switch it on to pick up automatically. Switch off to drop. Release flight controls to hover. '+flightHelp()
-   for(const name of ['driveEngine','diff0','diff1','jolt'])$(name).hidden=true
+   for(const name of ['diff0','diff1'])$(name).hidden=true
  }
  panel.showModal()
  if(title==='RESCUE')$('tools').querySelector('button')?.focus()
@@ -550,10 +491,12 @@ function flightHelp(){
 function flightUI(){
  const air=selection===2
  $('collective').hidden=!air
+ $('drift').hidden=selection!==3
  $('garageBtn').textContent=air?'Flight':'Garage'
  $('gear').textContent=air?'H1':low?'4L':'4H'
  $('gear').title=air?'Toggle magnet':'Shift range (G)'
- if(air)hints.textContent=flightHelp()
+ if(selection===3)hints.textContent='APEX 27  ·  Steer + brake to drift  ·  Space / Xbox A  ·  Straighten to grip'
+ else if(air)hints.textContent=flightHelp()
  else hints.innerHTML=activePad===null?keyboardHints:'RT / LT drive · A brake · X shift · Y camera · B recover'
 }
 flightUI()
@@ -569,7 +512,7 @@ function controller(dt){
    activePad=pad?.index??null
    previous=[];menuStick=0
    hints.innerHTML=pad?'<kbd>RT / LT</kbd> Drive <kbd>A</kbd> Brake <kbd>X</kbd> Shift <kbd>Y</kbd> Camera <kbd>B</kbd> Recover <kbd>☰</kbd> Menu':keyboardHints
-   if(selection===2)flightUI()
+   if(selection>=2)flightUI()
    document.body.classList.toggle('controller',!!pad)
  }
  if(!pad||!document.hasFocus())return {}
@@ -710,14 +653,9 @@ function frame(now){
    rescue.pull(sim,STEP)
    sim.freewheel=rescue.towed&&!gas&&!brake
 
-   try{
-     sim.step(gas,steering,brake||panel.open||atlas.open,low,chassis)
-     if(chassis&&!Number.isFinite(sim.p.lengthSq()+sim.v.lengthSq()+sim.q.lengthSq()+sim.omega.lengthSq()))throw Error('Invalid chassis state')
-   }catch(error){
-     if(!chassis)throw error
-     classic(error)
-     recover()
-     break
+   sim.step(gas,steering,brake||panel.open||atlas.open,low)
+   if(!Number.isFinite(sim.p.lengthSq()+sim.v.lengthSq()+sim.q.lengthSq()+sim.omega.lengthSq())){
+     recover();break
    }
    if(course)bumpProps(sim,rescue.live)
    }
@@ -727,9 +665,6 @@ function frame(now){
      if(b.age<.12&&!b.parked)b.p.addScaledVector(b.v,STEP)
      else {b.parked=true;b.v.setScalar(0);b.omega.y=0}
      if(!joining&&!o.fly&&selection!==2)collideRigs(sim,b,id<uid?1:-1)
-   }
-   if(jolt&&selection!==2){
-     try{jolt.step(sim,scene,STEP)}catch(error){stopJolt(error)}
    }
    impact=max(impact,hypot(vx-sim.v.x,vz-sim.v.z)-.16)
    for(const w of sim.wheels)impact=max(impact,(w.load-9)*.10)
@@ -755,6 +690,7 @@ function frame(now){
  if(!input.look&&drag===null&&abs(speed)>.1)orbit*=Math.exp(-dt*3)
  cameraHeight+=(sim.p.y-cameraHeight)*(1-Math.exp(-dt*10))
  let y=cameraHeight+(selection?0:.08),dist=(selection?[5.1,8,3.88]:[5.8,8,4.42])[view]*max(1,1/cam.aspect*.83),t=a+orbit
+ if(selection===3)dist=[4.55,7.6,3.3][view]*max(1,.83/cam.aspect)
  const close=selection===1&&view===2
  const fov=close?39:55
  if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
@@ -767,7 +703,7 @@ function frame(now){
   const obstruction=terrainHeight(x+dist*sin(t)*f,z+dist*cos(t)*f)
   cam.position.y=max(cam.position.y,y+.25+(obstruction-y+.12)/f)
  }
- cam.lookAt(x-(close?0:2)*sin(t),y+(close?.26:view===2?.16:course?.83:.48),z-(close?0:2)*cos(t))
+ cam.lookAt(x-(close?0:2)*sin(t),y+(close?.26:view===2?.16:selection===3?.28:course?.83:.48),z-(close?0:2)*cos(t))
  if(selection===2){
    const line=rescue.length
    const distance=[9+line*.42,4.5,13][view]

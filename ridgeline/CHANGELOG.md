@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.0
+
+- Added the Apex 27, a low-slung die-cast RC racer with a whip antenna, drift handling and garage tuning.
+- Added a Kitchen Cup starting position in the Apex menu.
+- All ground vehicles now use Jolt for driving, suspension and recovery. Removed the Classic solver, physics selector and bounce demo.
+
 ## 1.8.0
 
 - Fly the Kestrel H1 on either course with hover assist, rotor audio, three camera views and keyboard, Xbox or touch controls.

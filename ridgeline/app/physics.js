@@ -1,22 +1,18 @@
 import {advanceAxles,patchGrip,tractionLimit} from './drivetrain.js'
-import {stockDrive} from './tuning.js'
+import {tune} from './tuning.js'
 import {summit} from './models.js'
 import {Vector3 as V,Quaternion as Q} from './node_modules/three/build/three.module.js'
 
 export const STEP=1/180
 const {abs,min,max,sin,cos,hypot}=Math
 const clamp=(x,l,h)=>max(l,min(h,x))
-// Interpolate the two triangles actually rendered in each terrain cell.
-export function heightField(positions,cols=260,rows=320,x0=-36,z0=-74){
-  const stride=cols+1, row=3*stride
-  return (x,z)=>{
-    const u=clamp((x-x0)/.3,0,cols-.00001),v=clamp((z-z0)/.3,0,rows-.00001)
-    const i=Math.floor(u),j=Math.floor(v),k=3*(i+stride*j)+1
-    const a=u-i,b=v-j,p=positions
-    return a+b<=1?p[k]*(1-a-b)+p[k+3]*a+p[k+row]*b:
-      p[k+row+3]*(a+b-1)+p[k+3]*(1-b)+p[k+row]*(1-a)
-  }
-}
+export {heightField} from './height.js'
+import {createChassis} from './jolt.js'
+// One locally controlled chassis. Other players arrive as snapshot proxies.
+const localChassis=await createChassis().catch(error=>{
+  if(typeof document!=='undefined')document.body.textContent='Jolt could not start. Reload the game to retry.'
+  throw error
+})
 
 // Round tread envelope. Sample ahead and behind the hub to roll up ledges.
 function treadHeight(h,x,z,fx,fz,{radius,width}){
@@ -36,8 +32,8 @@ export function steerAngle(steer,x,z,{wheelbase}=summit){
 
 export class Crawler {
   constructor(height,model=summit){
-    this.diffs=[0,0]
-    this.model=model
+    this.diffs=model.body==='racer'?[1,0]:[0,0]
+    this.model=model.drive?model:tune(model,[])
     this.height=height
     this.reset(0,0,0)
   }
@@ -57,19 +53,27 @@ export class Crawler {
     // Settle the suspension at the recovery point before returning control.
     for(let i=0;i<130;i++)this.step(0,0,true)
   }
-  step(gas,steering,brake=false,low=false,chassis=null){
-    const {shell,radius,bump,droop,spring}=this.model
-    const d=this.model.drive??stockDrive
+  step(gas,steering,brake=false,low=false,chassis=localChassis){
+    const {shell,radius}=this.model
+    const d=this.model.drive
     const dt=STEP,h=this.supportHeight||this.height,{q,p,v,omega}=this
     const up=new V(0,1,0).applyQuaternion(q)
-    if(chassis)chassis.begin(this,up)
+    chassis.begin(this,up)
     const nose=new V(0,0,-1).applyQuaternion(q)
     if(hypot(nose.x,nose.z)>.2)this.yaw=Math.atan2(-nose.x,-nose.z)
-    this.steer+=clamp(steering*d.lock-this.steer,-d.rate*dt,d.rate*dt)
+    const racing=this.model.body==='racer'
+    const pace=racing?hypot(v.x,v.z):0
+    // Handbrake turn: unload the rear contact patches and keep the front tires steering.
+    const drift=racing&&brake&&abs(steering)>.08&&pace>2
+    const sideSpeed=racing?v.x*cos(this.yaw)-v.z*sin(this.yaw):0
+    const slipAngle=Math.asin(clamp(sideSpeed/max(1,pace),-1,1))
+    const slideAssist=clamp((abs(slipAngle)-.25)*3,0,1)
+    const lock=d.lock/(1+.011*pace*pace)
+    this.steer+=clamp(steering*lock-this.steer,-d.rate*dt,d.rate*dt)
     this.throttle+=clamp(gas-this.throttle,-d.ramp*dt,d.ramp*dt)
-    if(brake||!gas)this.throttle=0
+    if(brake&&!drift||!gas)this.throttle=0
     // Forces normalized by sprung mass. Inertia is in squared world units.
-    const force=new V(0,chassis?0:-9.81,0),torque=new V()
+    const force=new V(),torque=new V()
     const apply=(r,f)=>{force.add(f);torque.add(new V().crossVectors(r,f))}
     const velocity=r=>new V().crossVectors(omega,r).add(v)
     const normal=(x,z,e)=>new V(h(x-e,z)-h(x+e,z),2*e,h(x,z-e)-h(x,z+e)).normalize()
@@ -96,30 +100,28 @@ export class Crawler {
       const alignment=up.dot(n)
       const gap=(p.y+mount.y-top)*n.y/max(.35,alignment)
       w.load=w.reaction=w.slip=0
-      if(alignment<.25||gap>=(chassis?w.length:droop)){
-        if(!chassis)w.length=min(droop,w.length+dt*1.9)
+      if(alignment<.25||gap>=w.length){
         w.shear.set(0,0,0)
         if(alignment<.25)collide(mount.addScaledVector(up,-w.length),radius)
         continue
       }
-      if(!chassis)w.length=clamp(gap,bump,droop)
       const r=mount.addScaledVector(up,-w.length).addScaledVector(n,-radius)
       const vel=velocity(r)
-      if(chassis)vel.addScaledVector(up,w.hubSpeed||0)
+      vel.addScaledVector(up,w.hubSpeed||0)
       const vn=vel.dot(n)
-      // Jolt sliders carry spring and damper loads. Only tire compliance
-      // contributes here in that mode. Classic uses massless wheel stations.
-      w.load=chassis?clamp(260*[1,.8,1.22][this.model.pick.response]*(w.length-gap)-4.4*vn,0,45):clamp(spring*(droop-gap)+max(0,bump-gap)*210-vn*d.damping*(vn<0?3.2:3.8),0,45)
+      // Jolt sliders carry spring and damper loads. The tire adds compliance.
+      w.load=clamp(260*[1,.8,1.22][this.model.pick.response]*(w.length-gap)-4.4*vn,0,45)
       if(!w.load){w.shear.set(0,0,0);continue}
       forward.projectOnPlane(n).normalize()
       const side=new V().crossVectors(forward,n)
       const speed=vel.dot(forward),lateral=vel.dot(side)
-      const slip=speed-(chassis?w.speed:this.drive)
+      const slip=speed-w.speed
       w.slip=hypot(slip,lateral)
       // Elastic contact patch stores static friction even at zero velocity.
       w.shear.projectOnPlane(n).addScaledVector(forward,slip*dt).addScaledVector(side,lateral*dt)
-      const limit=chassis?tractionLimit(w.load,d.grip,patchGrip(h.grip,X,Z,fx,fz,this.model.width),slip,lateral,speed)
-        :w.load*(d.grip-.22*min(1,w.slip))
+      const rear=racing&&w.z>0
+      const slide=rear?(drift?.68-.53*slideAssist:.18*min(1,pace/8)*abs(this.throttle*steering)):0
+      const limit=(1-slide)*tractionLimit(w.load,d.grip,patchGrip(h.grip,X,Z,fx,fz,this.model.width),slip,lateral,speed)
       const stiffness=d.stiffness??105
       const tire=w.shear.clone().multiplyScalar(-stiffness).addScaledVector(forward,-4*slip).addScaledVector(side,-5*lateral)
       if(tire.length()>limit){
@@ -129,11 +131,16 @@ export class Crawler {
       w.reaction=tire.dot(forward)
       reaction+=w.reaction
       tire.addScaledVector(n,w.load)
-      if(chassis)chassis.load(index,tire,r.add(p))
-      else apply(r,tire)
+      chassis.load(index,tire,r.add(p))
     }
     // Locked transfer case, reflected motor inertia, back EMF and ESC drag brake.
     const target=this.throttle*(low?d.low:d.high)
+    if(racing){
+      const support=min(1,this.wheels.reduce((n,w)=>n+w.load,0)/9.81)
+      // Rate damping limits spin without cancelling the lateral slide.
+      torque.y-=support*(omega.y*(drift?.64:1.16)+slideAssist*slipAngle*5)
+    }
+    if(drift)brake=false
     const motor=d.thrust*clamp((target-this.drive)*(low?10:3),low?-15:-10,low?15:10)
     this.drive+=dt*((gas&&!brake?motor:0)-reaction-d.loss*this.drive)/d.spinMass
     if(!gas||brake){
@@ -141,20 +148,8 @@ export class Crawler {
       this.drive-=clamp(this.drive,-drag,drag)
     }
     this.spin=(this.spin-this.drive*dt/radius)%(2*Math.PI)
-    if(chassis){
-      advanceAxles(this.wheels,this.drive,d,this.diffs,brake,radius,dt)
-      return chassis.integrate(this,force,torque,dt)
-    }
-    for(const w of this.wheels){w.speed=this.drive;w.spin=this.spin}
-    v.addScaledVector(force,dt)
-    p.addScaledVector(v,dt)
-    // Integrate angular momentum in the body frame.
-    const inv=q.clone().invert(),local=omega.clone().applyQuaternion(inv)
-    const inertia=new V(...this.model.inertia)
-    torque.applyQuaternion(inv).sub(local.clone().cross(local.clone().multiply(inertia)))
-    omega.addScaledVector(torque.divide(inertia).applyQuaternion(q),dt).multiplyScalar(1-.16*dt)
-    const rate=omega.length()
-    if(rate>1e-8)q.premultiply(new Q().setFromAxisAngle(omega.clone().normalize(),rate*dt)).normalize()
+    advanceAxles(this.wheels,this.drive,d,this.diffs,brake,radius,dt)
+    chassis.integrate(this,force,torque,dt)
   }
 }
 
@@ -163,7 +158,7 @@ export class Crawler {
 function footprint(rig){
  const {model:m,yaw}=rig
  const right=new V(cos(yaw),0,-sin(yaw)),back=new V(sin(yaw),0,cos(yaw))
- const front=m.pick.front?1.76:1.54,rear=m.pick.rear?1.76:1.57
+ const front=m.halfLength??(m.pick.front?1.76:1.54),rear=m.halfLength??(m.pick.rear?1.76:1.57)
  const center=rig.p.clone().addScaledVector(back,(rear-front)/2)
  const width=(max(m.track,m.rearTrack)+m.width)/2
  const length=(rear+front)/2
@@ -172,7 +167,7 @@ function footprint(rig){
  function vertical(point){
    const slope=((center.x-point.x)*up.x+(center.z-point.z)*up.z)/max(.55,abs(up.y))
    const y=center.y+clamp(slope,-1,1)*Math.sign(up.y)
-   const bottom=m.radius+m.droop-.1,top=m.body==='jeep'?1:1.17
+   const bottom=m.radius+m.droop-.1,top=m.roof??(m.body==='jeep'?1:1.17)
    return up.y>=0?[y-bottom,y+top]:[y-top,y+bottom]
  }
  return {right,back,center,span,vertical}
@@ -182,7 +177,7 @@ function footprint(rig){
 // horizontal impulse solver, so a bumper cannot launch a truck onto a roof.
 function above(upper,lower){
  const top=lower.q.x**2+lower.q.z**2>.5?lower.model.radius+lower.model.droop-.1:
-   lower.model.body==='jeep'?1:1.17
+   lower.model.roof??(lower.model.body==='jeep'?1:1.17)
  return upper.p.y-lower.p.y>top+upper.model.radius-.13
 }
 export function supportOnRigs(truck,others){
