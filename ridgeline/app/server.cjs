@@ -5,7 +5,7 @@ const {createHash}=require('node:crypto')
 const files=[
  'height.js','helicopter.js','shared.js','rescue.js',
  'jolt.js','vendor/jolt-1.1.2.js','vendor/JOLT-LICENSE.txt',
- 'kitchen.js','workshop.js','tabletop.js','kitchen.jpg','oak.jpg','red-rock.jpg','workshop.jpg','game.js','audio.js','garage.js','tuning.js','physics.js','drivetrain.js','vehicle.js','models.js','weather.js','world.js',
+ 'kitchen.js','workshop.js','tabletop.js','kitchen.jpg','oak.jpg','red-rock.jpg','workshop.jpg','game.js','home.js','audio.js','garage.js','tuning.js','physics.js','drivetrain.js','vehicle.js','models.js','weather.js','world.js',
  'node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js',
  'node_modules/three/examples/jsm/utils/BufferGeometryUtils.js',
  'node_modules/three/build/three.module.js','node_modules/three/build/three.core.js',
@@ -28,6 +28,7 @@ const server=require('http').createServer((req,res)=>{
  const path=req.url.split('?')[0]
  res.setHeader('Cache-Control','no-store')
  if(path==='/'||path==='/index.html')return res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(html)
+ if(path==='/lobbies.json')return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(listLobbies(rooms)))
  if(path==='/build.json')return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({build}))
  const versioned=path.startsWith(prefix+'/')
  const data=assets.get(versioned?path.slice(prefix.length):path)
@@ -36,6 +37,7 @@ const server=require('http').createServer((req,res)=>{
  res.writeHead(200,{'Content-Type':path.endsWith('.js')?'text/javascript':path.endsWith('.jpg')?'image/jpeg':path.endsWith('.txt')?'text/plain':'font/woff2'}).end(data)
 })
 const {sharedRoom,updateTruck}=require('./room.js')
+const {createRoom,listLobbies}=require('./lobby.cjs')
 let id=0
 const rooms=new Map()
 const hub=new WebSocketServer({server,maxPayload:1024})
@@ -48,8 +50,9 @@ function announce(room){
  }
 }
 hub.on('connection',(s,r)=>{
- const key=new URL(r.url,'http://local').searchParams.get('room')||'public'
- if(!rooms.has(key))rooms.set(key,{drivers:new Set(),course:1,revision:0})
+ const params=new URL(r.url,'http://local').searchParams
+ const key=params.get('room')||'public'
+ if(!rooms.has(key))rooms.set(key,createRoom(key,params))
  const room=rooms.get(key)
  room.shared??=sharedRoom(room)
  s.full=true
@@ -93,4 +96,4 @@ setInterval(()=>{
    for(const s of drivers)if(s.readyState===1&&!s.bufferedAmount)s.send(states)
  }
 },33)
-server.listen(3000,'0.0.0.0',()=>console.log('Ridgeline RC listening on port 3000'))
+server.listen(process.env.PORT||3000,'0.0.0.0',()=>console.log('Ridgeline RC listening on port '+server.address().port))

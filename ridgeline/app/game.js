@@ -10,6 +10,7 @@ import {createWeather,mesaGeometry,sandstone,bladeGeometry,grassMaterial,saguaro
 import {buildVehicle,fitVehicle,pose,contactShadows} from './vehicle.js'
 import {vehicles as fleet} from './models.js'
 import {aircraft,fly} from './helicopter.js'
+import {createHome} from './home.js'
 function makeRig(scene,model){
  return model.body==='heli'?aircraft(scene,model):buildVehicle(scene,model)
 }
@@ -215,6 +216,7 @@ function openGarage(){
 }
 $('garageBtn').onclick=openGarage
 function key(e){
+ if(home.active)return
  let k=e.key.toLowerCase()
  if(k===' '&&!panel.open&&!atlas.open&&!garage.openNow)e.preventDefault()
  if(garage.openNow){
@@ -254,16 +256,20 @@ function clearPeers(){
  others.clear()
  states=[]
 }
+function switchCourse(index){
+ clearPeers()
+ loadCourse(index)
+ for(const {rig,root} of rigs.values())scene.add(rig.p,root)
+ if(escort)scene.add(escort.p)
+ chartTerrain()
+}
 function roomUpdate(msg){
  host=msg.host
  const firstJoin=revision===-1
  const changed=course!==msg.course
  revision=msg.revision
  if(changed){
-   clearPeers()
-   loadCourse(msg.course)
-   for(const {rig,root} of rigs.values())scene.add(rig.p,root)
-   chartTerrain()
+   switchCourse(msg.course)
  }
  if(changed||firstJoin){
    safe=[camp]
@@ -277,7 +283,7 @@ function roomUpdate(msg){
  if(panel.open)courseMenu()
 }
 function connect(){
- socket=new WebSocket(location.origin.replace('http','ws')+'/play'+location.search)
+ socket=new WebSocket(location.origin.replace('http','ws')+'/play'+query)
  socket.onopen=()=>window.checkBuild?.()
  socket.onmessage=e=>{
  let msg=JSON.parse(e.data)
@@ -316,7 +322,52 @@ function connect(){
  }
  socket.onclose=()=>{rescue.clear();clearPeers();host=null;if(panel.open)courseMenu();$('players').textContent='OFFLINE';$('dot').style.background='orange';setTimeout(connect,2000)}
 }
-connect()
+// Home screen. Until a lobby is chosen the player's own rig drives a demo
+// lap with real physics and nothing is sent to the server.
+let query=location.search,escort=null,tourClock=0,idle=0
+const routes=[
+ {x:0,z:14,a:-PI/2,line:(u,v)=>hypot(u,v)-14},
+ {x:-26,z:44,a:-PI/2,line:(u,v)=>raceLine(u,v-32)}
+]
+const home=createHome({enter(lobby){
+ const q=new URLSearchParams({room:lobby.room})
+ history.replaceState(null,'','?'+q)
+ if(lobby.create){
+   q.set('name',lobby.name);q.set('course',lobby.course)
+   if(lobby.listed)q.set('listed','1')
+ }
+ query='?'+q
+ if(escort)escort.p.visible=false
+ view=0;keys={};drag=null
+ connect()
+}})
+function tourStart(){
+ idle=0
+ safe=[routes[course]]
+ teleport(routes[course])
+}
+function tour(dt,now){
+ tourClock+=dt
+ if(tourClock>34){tourClock=0;home.fade(()=>{switchCourse(1-course);tourStart()})}
+ const up=new V(0,1,0).applyQuaternion(sim.q).y
+ idle=speed<.35||(selection!==2&&up<.35)?idle+dt:0
+ if(idle>5)tourStart()
+ if(selection!==2){
+   escort??=aircraft(scene,builds[2])
+   const t=now*.00033
+   const px=x+7.5*sin(t),pz=z+7.5*cos(t)
+   const py=max(sim.p.y,terrainHeight(px,pz))+4.2+.35*sin(now*.0011)
+   escort.fly(new V(px,py,pz),new T.Quaternion().setFromEuler(new T.Euler(-.13,t-PI/2,.22,'YXZ')),min(1,dt*4))
+ }
+ if(selection===2)return {gas:.55,steering:.28}
+ const {line}=routes[course],e=.2,d=line(x,z)
+ const gx=(line(x+e,z)-line(x-e,z))/(2*e),gz=(line(x,z+e)-line(x,z-e))/(2*e)
+ const pull=max(-1,min(1,d*.35))
+ let turn=atan2(-(gz-pull*gx),gx+pull*gz)-a
+ turn=atan2(sin(turn),cos(turn))
+ return {gas:selection===3?.42:.6,steering:max(-1,min(1,turn*1.6))}
+}
+if(!home.active)connect()
 setInterval(()=>{if(!joining&&socket.readyState===1)socket.send(JSON.stringify({revision,state:[x,z,a,speed,garage.openNow?0:sim.v.x,garage.openNow?0:sim.v.z,sim.p.y,...sim.q.toArray(),sim.steer,sim.spin,...sim.wheels.map(w=>w.length),selection,...sim.model.settings,garage.openNow?0:sim.omega.y,+garage.openNow,sequence=(sequence+1)%10000,...sim.wheels.map(w=>w.spin)].map(v=>+v.toFixed(5))}))},33)
 const panel=$('panel')
 $('close').onclick=()=>panel.close()
@@ -353,7 +404,7 @@ function show(title){
  help.textContent=activePad===null?'M opens the map · R recovers · G shifts range · C changes view.':'Xbox · LS steer · RT drive · LT reverse · A brake · LB precision · X shift · B recover · Y camera · RB garage · RS orbit · View opens map. D-pad to navigate, A to select, B to close.'
  $('info').prepend(help)
  $('actions').replaceChildren()
- for(let [label,fn] of Object.entries({'Return to camp':()=>recover(true),Garage:openGarage,'World map':toggleMap,Recover:()=>recover(),Camera:()=>view=(view+1)%3,'New private room':()=>location.search='?room='+Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''),'Copy room link':async()=>{try{await navigator.clipboard.writeText(location.href)}catch{prompt('Room URL',location.href)}}})){
+ for(let [label,fn] of Object.entries({'Return to camp':()=>recover(true),Garage:openGarage,'World map':toggleMap,Recover:()=>recover(),Camera:()=>view=(view+1)%3,'Leave to home screen':()=>location.href=location.pathname,'New private room':()=>location.search='?room='+Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''),'Copy room link':async()=>{try{await navigator.clipboard.writeText(location.href)}catch{prompt('Room URL',location.href)}}})){
  if(selection===2&&label==='Garage')continue
  let b=document.createElement('button');b.textContent=label;b.onclick=()=>{fn();panel.close()};$('actions').append(b)
  }
@@ -523,7 +574,8 @@ function controller(dt){
  const move=hit(13)||hit(15)?1:hit(12)||hit(14)?-1:stick!==menuStick?stick:0
  menuStick=stick
  let result={}
- if(garage.openNow)garage.pad(hit,pad.axes,dt)
+ if(home.active)home.pad(hit,move)
+ else if(garage.openNow)garage.pad(hit,pad.axes,dt)
  else if(atlas.open){
    if(hit(1)||hit(8)||hit(9)||hit(0))atlas.close()
  }else if(hit(8))toggleMap()
@@ -632,8 +684,14 @@ function frame(now){
  if(selection!==2&&keys.shift)gas*=.35
  gas=gas||input.gas||0
  steering=steering||input.steering||0
- const brake=keys[' ']||input.brake
+ let brake=keys[' ']||input.brake
  if(panel.open||atlas.open)gas=0
+ const touring=home.active
+ if(touring){
+   const auto=tour(dt,now)
+   gas=auto.gas;steering=auto.steering;brake=false
+   view=2
+ }
 
  rescue.update(scene,sim,dt,panel.open||atlas.open?0:input.reel||Number(!!keys.f)-Number(!!keys.q))
  let impact=0
@@ -671,7 +729,7 @@ function frame(now){
    x=sim.p.x;z=sim.p.z;a=sim.yaw;speed=sim.v.length()
    if(course?offTable(x,z,.55):max(abs(x),abs(z))>extent-3){recover();break}
  }
- sound.update(sim,low,course,dt,impact,panel.open||atlas.open)
+ sound.update(sim,low,course,dt,impact,panel.open||atlas.open||touring)
  remember()
  if(car.fly)car.fly(sim.p,sim.q,1)
  else{
@@ -688,6 +746,7 @@ function frame(now){
  o.ready=true
  }
  if(!input.look&&drag===null&&abs(speed)>.1)orbit*=Math.exp(-dt*3)
+ if(touring)orbit=2.45+.95*sin(now*.00012)
  cameraHeight+=(sim.p.y-cameraHeight)*(1-Math.exp(-dt*10))
  let y=cameraHeight+(selection?0:.08),dist=(selection?[5.1,8,3.88]:[5.8,8,4.42])[view]*max(1,1/cam.aspect*.83),t=a+orbit
  if(selection===3)dist=[4.55,7.6,3.3][view]*max(1,.83/cam.aspect)
@@ -696,6 +755,7 @@ function frame(now){
  if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
  if(close)dist*=1.32
  if(course)dist*=1.13
+ if(touring)dist*=1.3
  cam.position.set(x+dist*sin(t),y+(close?1.49:[1.9,5,1.18][view]),z+dist*cos(t))
  cam.position.y=max(cam.position.y,terrainHeight(cam.position.x,cam.position.z)+.55)
  // Lift the chase camera over ridgelines between the lens and truck.
@@ -721,3 +781,4 @@ function frame(now){
  hud();if(selection||course)trailCamera(cam.position.distanceTo(sim.p),view===2);else gl.render(scene,cam)
 }
 requestAnimationFrame(frame)
+if(home.active){tourStart();requestAnimationFrame(()=>home.ready())}
