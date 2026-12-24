@@ -1,3 +1,7 @@
+import {buildLab,stations,Recorder} from './lab.js'
+import {clearDistance} from './camera.js'
+const recorder=new Recorder()
+let boom=Infinity,reverse=0,heading=0
 import {diagnostics,routes as benchmarks} from './metrics.js'
 import {driver} from './benchmark.js'
 import {guest,localPlayers} from './split.js'
@@ -16,7 +20,8 @@ import {worldSteps,tiles,places as rockPlaces,region as rockRegion,wash,extent a
 import {createWeather,mesaGeometry,sandstone,bladeGeometry,grassMaterial,saguaro} from './weather.js'
 import {buildVehicle,fitVehicle,pose,contactShadows} from './vehicle.js'
 import {vehicles as fleet} from './models.js'
-import {aircraft,fly} from './helicopter.js'
+import {aircraft} from './helicopter.js'
+import {fly} from './flight.js'
 import {createHome} from './home.js'
 import {createTouchWheel} from './touch.js'
 function makeRig(scene,model){
@@ -26,9 +31,9 @@ import {Crawler,STEP,collideRigs,supportOnRigs} from './physics.js'
 import * as T from './node_modules/three/build/three.module.js'
 const $=id=>document.getElementById(id),desert=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.05,350),gl=new T.WebGLRenderer({antialias:true,alpha:true})
 let scene=desert,course=0,revision=-1,host=null,places,extent,unit,mapZ
-const courses=['Red Rock Pass','Kitchen Workshop','Playroom Speedway']
+const courses=['Red Rock Pass','Kitchen Workshop','Playroom Speedway','Proving Ground']
 function region(x,z){
- return course===2?playRegion(x,z):course?tableRegion(x,z):rockRegion(x,z)
+ return course===3?stations.find(([,u,v])=>abs(u-x)<5&&z<v+5)??['Test Division']:course===2?playRegion(x,z):course?tableRegion(x,z):rockRegion(x,z)
 }
 document.body.append(gl.domElement)
 // Keep physics and UI at native timing and size. Only the 3D buffer scales.
@@ -175,6 +180,7 @@ const stages=[null,null,null],stunts=createStunts()
 const jobs=[desertSteps(),null,playroomSteps()]
 function prepareCourse(index,budget=Infinity){
  const start=performance.now()
+ if(index===3&&!stages[3])stages[3]=buildLab()
  if(index===1&&!kitchen)stages[1]=kitchen=Object.assign(buildKitchen(),{items})
  while(jobs[index]){
    const step=jobs[index].next()
@@ -199,9 +205,9 @@ function loadCourse(index){
  scene=course?stages[course].scene:desert
  level=Infinity
  rescue.course(scene,index,course?stages[course].solid:rockHeight)
- places=[rockPlaces,tablePlaces,playPlaces][course]
+ places=[rockPlaces,tablePlaces,playPlaces,stations][course]
  mapZ=index===1?tableCenter:0
- extent=[rockExtent,tableDepth/2+4,roomWidth/2+3][course]
+ extent=[rockExtent,tableDepth/2+4,roomWidth/2+3,64][course]
  unit=extent/360
  document.title='Ridgeline RC • '+courses[course]
  for(const el of document.querySelectorAll('header section:first-child small,#atlas strong'))el.textContent=courses[course].toUpperCase()
@@ -286,7 +292,7 @@ const camp={x:0,z:0,a:0}
 let safe=[camp]
 function stable(){
  if(selection===2)return false
- return (course===2?!offRoom(x,z,2):course===1?!offTable(x,z,2):Math.abs(x)<96&&Math.abs(z)<96)&&sim.wheels.every(w=>w.load>.06)
+ return (course===3?max(abs(x),abs(z))<60:course===2?!offRoom(x,z,2):course===1?!offTable(x,z,2):Math.abs(x)<96&&Math.abs(z)<96)&&sim.wheels.every(w=>w.load>.06)
   &&sim.omega.length()<1.1&&sim.q.x**2+sim.q.z**2<.052
 }
 function teleport(point){
@@ -296,12 +302,14 @@ function teleport(point){
  level=point.y??Infinity
  sim.reset(point.x,point.z,point.a)
  if(selection===2){
+   sim.rotor=.6
    sim.p.set(point.x,terrainHeight(point.x,point.z)+4.7,point.z)
    sim.yaw=point.a;sim.q.setFromAxisAngle(new V(0,1,0),point.a)
    sim.v.setScalar(0);sim.omega.setScalar(0)
    sim.wheels.forEach(w=>w.load=w.spin=0)
  }
  x=sim.p.x;z=sim.p.z;a=sim.yaw
+ recorder.reset();$('labHud').textContent='';boom=Infinity;reverse=0;heading=a;stuntView=0
  level=cameraHeight=sim.p.y;speed=accumulator=orbit=0
 }
 function recover(reset=false){
@@ -370,7 +378,7 @@ setInterval(()=>{
 function freeSpot(point){
  for(let row=0;row<8;row++)for(const column of [0,1,-1,2,-2,3,-3]){
    const X=point.x+column*2.65,Z=point.z+row*4
-   if(course===2?offRoom(X,Z,3):course?offTable(X,Z,2):max(abs(X),abs(Z))>extent-4)continue
+   if(course===2?offRoom(X,Z,3):course===1?offTable(X,Z,2):max(abs(X),abs(Z))>extent-4)continue
    if(![...others.values()].some(o=>abs(o.X-X)<2.6&&abs(o.Z-Z)<3.9))return {...point,x:X,z:Z}
  }
  return point
@@ -608,6 +616,18 @@ function show(title){
      }
    }
  }
+ if(course===3){
+   $('info').textContent='Select a start. Performance → Export saves up to 90 seconds of wheel and landing data since your last reset.'
+   for(const [name,x,z] of stations.slice().reverse()){
+     const b=document.createElement('button')
+     b.textContent=name
+     b.onclick=()=>{
+       const start=freeSpot({x,z,a:0})
+       teleport(start);safe.push(start);panel.close()
+     }
+     chooser.after(b)
+   }
+ }
  if(course===2&&selection!==2&&title!=='RESCUE'){
    const gate=document.createElement('button')
    gate.textContent='Mega Drop start'
@@ -680,6 +700,8 @@ for(let j=0;j<cells;j++){
  if(course===2){
    const rgb=chartColor(u,v)
    if(rgb)for(let c=0;c<3;c++)image.data[ink+c]=(rgb[c]*.8+value*50)*min(1.1,shade)
+ }else if(course===3){
+   image.data.set([55+value*150,88+value*80,106+value*40],ink)
  }else if(course){
    let rgb
    if(abs(raceLine(u,v))<4.8)rgb=[216,136,58]
@@ -689,7 +711,7 @@ for(let j=0;j<cells;j++){
    else if(u>26&&v< -6&&h>.03)rgb=u<42?[95,160,156]:[178,81,68]
    if(rgb)for(let c=0;c<3;c++)image.data[ink+c]=(rgb[c]+value*68)*shade
  }
- image.data[ink+3]=(course===2?offRoom(u,v):course&&offTable(u,v,0))?0:255
+ image.data[ink+3]=(course===2?offRoom(u,v):course===1&&offTable(u,v,0))?0:255
 }
 }
 paper.putImageData(image,0,0)
@@ -748,8 +770,7 @@ function hud(){
  m.font='bold 21px sans-serif';m.fillText('N',152+sin(a)*130,167-cos(a)*130)
  if(atlas.open)drawMap()
 }
-// Indoors the walls and tall furniture must not launch the chase camera.
-const viewHeight=(u,v)=>course!==2?terrainHeight(u,v):offRoom(u,v,1)?0:min(terrainHeight(u,v),level+7)
+
 const lookTarget=new V(),stuntSpot=new V()
 let stuntView=0
 let lastHud=-Infinity,last=performance.now(),cameraHeight=sim.p.y
@@ -958,7 +979,7 @@ function frame(now){
  const stepStart=performance.now()
  let impact=0
  accumulator+=dt
- while(accumulator>=STEP){
+ while(accumulator+1e-10>=STEP){
    accumulator-=STEP
 
    if(run){
@@ -990,6 +1011,10 @@ function frame(now){
    if(!Number.isFinite(sim.p.lengthSq()+sim.v.lengthSq()+sim.q.lengthSq()+sim.omega.lengthSq())){
      recover();break
    }
+   if(course===3){
+     const display=recorder.step(sim)
+     if(display)$('labHud').textContent=display
+   }
    if(course===1)bumpProps(sim,rescue.live)
    else if(course===2)guard(sim,STEP)
    }
@@ -1005,12 +1030,13 @@ function frame(now){
    for(const w of sim.wheels)impact=max(impact,(w.load-9)*.10)
    x=sim.p.x;z=sim.p.z;a=sim.yaw;speed=sim.v.length()
    if(run&&ticks>=90*180)break
-   if(course===2?offRoom(x,z,.6):course?offTable(x,z,.55):max(abs(x),abs(z))>extent-3){recover();break}
+   if(course===2?offRoom(x,z,.6):course===1?offTable(x,z,.55):max(abs(x),abs(z))>extent-3){recover();break}
  }
  const physicsMs=performance.now()-stepStart
  sound.update(sim,low,course,dt,impact,panel.open||atlas.open||touring)
  remember()
- if(car.fly)car.fly(sim.p,sim.q,1)
+ $('labHud').hidden=course!==3||selection===2||panel.open||atlas.open
+ if(car.fly)car.fly(sim.p,sim.q,1,dt,sim.rotor)
  else{
  car.lamp.color.set(brake?0xff8062:0xff240d)
  pose(car,sim.p,sim.q,sim.steer,sim.wheels.map(w=>w.spin),sim.wheels.map(w=>w.length))
@@ -1020,14 +1046,19 @@ function frame(now){
  const [,,,,,steer,spin,...lengths]=o.body
  const b=o.proxy
  const near=b.p.distanceToSquared(sim.p)<25
- if(o.fly)o.fly(b.p,b.q,o.ready?min(1,dt*18):1)
+ if(o.fly)o.fly(b.p,b.q,o.ready?min(1,dt*18):1,dt)
  else pose(o,b.p,b.q,steer,o.body.length===45?o.body.slice(41):spin,lengths,o.ready&&!near?min(1,dt*14):1)
  o.ready=true
  }
  if(!input.look&&drag===null&&abs(speed)>.1)orbit*=Math.exp(-dt*3)
  if(touring)orbit=2.45+.95*sin(now*.00012)
- cameraHeight+=(sim.p.y-cameraHeight)*(1-Math.exp(-dt*10))
- let y=cameraHeight+(selection?0:.08),dist=(selection?[5.1,8,3.88]:[5.8,8,4.42])[view]*max(1,1/cam.aspect*.83),t=a+orbit
+ const inverted=sim.q.x**2+sim.q.z**2>.46
+ const delta=a-heading
+ if(!inverted)heading+=Math.atan2(sin(delta),cos(delta))*(1-Math.exp(-dt*17))
+ const backing=sim.v.x*sin(a)+sim.v.z*cos(a)
+ reverse+=(max(0,min(1,backing*.55))-reverse)*(1-Math.exp(-dt*5))
+ cameraHeight+=(sim.p.y-cameraHeight)*(1-Math.exp(-dt*(sim.v.y< -2?14:9)))
+ let y=cameraHeight+(selection?0:.08),dist=(selection?[5.1,8,3.88]:[5.8,8,4.42])[view]*max(1,1/cam.aspect*.83),t=heading+orbit
  if(selection===3)dist=[4.55,7.6,3.3][view]*max(1,.83/cam.aspect)
  const close=selection===1&&view===2
  const fov=close?39:55
@@ -1035,15 +1066,19 @@ function frame(now){
  if(close)dist*=1.32
  if(course)dist*=1.13
  if(touring)dist*=1.3
+ if(selection!==2)dist+=reverse*1.7
  cam.position.set(x+dist*sin(t),y+(close?1.49:[1.9,5,1.18][view]),z+dist*cos(t))
  keepCameraInside()
- cam.position.y=max(cam.position.y,viewHeight(cam.position.x,cam.position.z)+.55)
- // Lift the chase camera over ridgelines between the lens and truck.
- for(let f=.2;f<1;f+=.1){
-  const obstruction=viewHeight(x+dist*sin(t)*f,z+dist*cos(t)*f)
-  cam.position.y=max(cam.position.y,y+.25+(obstruction-y+.12)/f)
+ if(course!==2){
+   cam.position.y=max(cam.position.y,terrainHeight(cam.position.x,cam.position.z)+.55)
+   // Lift the chase camera over ridgelines between the lens and truck.
+   for(let f=.2;f<1;f+=.1){
+    const obstruction=terrainHeight(x+dist*sin(t)*f,z+dist*cos(t)*f)
+    cam.position.y=max(cam.position.y,y+.25+(obstruction-y+.12)/f)
+   }
  }
- lookTarget.set(x-(close?0:2)*sin(t),y+(close?.26:view===2?.16:selection===3?.28:course?.83:.48),z-(close?0:2)*cos(t))
+ const lead=close?0:2-3.2*reverse
+ lookTarget.set(x-lead*sin(t),y+(close?.26:view===2?.16:selection===3?.28:course?.83:.48),z-lead*cos(t))
  // Side-on stunt camera while the loop rail carries the car.
  stuntView+=((course===2&&stunts.riding?1:0)-stuntView)*(1-Math.exp(-dt*7))
  if(stuntView>.01){
@@ -1051,15 +1086,22 @@ function frame(now){
    cam.position.lerp(stuntSpot.set(loop.x-2,loop.y+loop.radius*.8,mid+lane+loop.radius*2.1),stuntView)
    lookTarget.lerp(stuntSpot.set(loop.x,loop.y+loop.radius*.95,mid),stuntView)
  }
- cam.lookAt(lookTarget)
  if(selection===2){
    const line=rescue.length
    const distance=[9+line*.42,4.5,13][view]
    cam.position.set(x+distance*sin(t),y+[4,9,2.5][view],z+distance*cos(t))
    keepCameraInside()
-   cam.position.y=max(cam.position.y,terrainHeight(cam.position.x,cam.position.z)+1)
-   cam.lookAt(x,y-min(line+.7,y-terrainHeight(x,z))*.48,z)
+   if(course!==2)cam.position.y=max(cam.position.y,terrainHeight(cam.position.x,cam.position.z)+1)
+   lookTarget.set(x,y-min(line+.7,y-terrainHeight(x,z))*.48,z)
  }
+ if(course===2&&stuntView<.1){
+   const pivot=stuntSpot.set(x,sim.p.y+.46,z)
+   const clear=clearDistance(pivot,cam.position)
+   boom=clear<boom?clear:boom+(clear-boom)*(1-Math.exp(-dt*5))
+   cam.position.lerp(pivot,1-boom/max(.001,pivot.distanceTo(cam.position)))
+   lookTarget.lerp(pivot,max(0,1-boom/3))
+ }
+ cam.lookAt(lookTarget)
  if(course)stages[course].update(dt,x,z)
  else {sun.target.position.set(x,y,z);weather.update(dt,cam,car,sim,gl.domElement.height)
  for(const batch of details){
@@ -1093,7 +1135,7 @@ if(!laptop&&(selection||course))shaderJobs.push(trailCamera.compile())
 await Promise.all(shaderJobs)
 performance.measure('rc.shaders','shader-start')
 gl.info.autoReset=false
-stats=diagnostics(gl,()=>({vehicle:sim.model.id,course:courses[course],preset:laptop?'Laptop':'High',
+stats=diagnostics(gl,()=>({lab:course===3?recorder.rows:undefined,vehicle:sim.model.id,course:courses[course],preset:laptop?'Laptop':'High',
  split:guest||window.localSeat.active,viewport:[innerWidth,innerHeight,devicePixelRatio]}),run,guest)
 boot.done('shaders','Ready')
 boot.finish()

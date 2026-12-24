@@ -23,7 +23,9 @@ dialog{background:#16191cf5;color:white;border:1px solid #ffffff42;border-radius
 #courses small{grid-column:span 2;color:#ffb47b}
 #courses button{border:2px solid #ffffff24;margin:0;text-align:left;padding:54px 10px 10px;font:clamp(17px,4vw,23px) B;background:linear-gradient(0deg,#0b1017f7 0%,#151b2233 80%),var(--thumbnail) center/cover;--thumbnail:url('__ASSET_ROOT__/red-rock.jpg');text-shadow:0 1px 4px black}
 #courses button+button{--thumbnail:url('__ASSET_ROOT__/workshop.jpg')}
-#courses button+button+button{--thumbnail:url('__ASSET_ROOT__/playroom.jpg');grid-column:span 2}
+#courses button+button+button{--thumbnail:url('__ASSET_ROOT__/playroom.jpg')}
+#courses button:nth-of-type(4){--thumbnail:repeating-linear-gradient(125deg,#314c59 0 19px,#42727a 20px 22px,#314c59 23px 34px)}
+#labHud{margin:0;background:#0a1524dc;border-left:3px solid #56dfd8;padding:9px;color:#efffff;font:clamp(9px,1vw,13px)/1.5 monospace;pointer-events:none}
 #courses button[aria-pressed=true]{border-color:#ff812e}
 #courses button:hover:enabled{border-color:white}
 #courses button:disabled{cursor:default;color:#eee}
@@ -36,7 +38,7 @@ dialog{background:#16191cf5;color:white;border:1px solid #ffffff42;border-radius
 <header><section><svg width="54" height="42" viewBox="0 0 54 42"><path fill="#ff702b" d="M0 37 24 2 34 17 39 10 54 37H43L38 25 29 37H18L28 24 24 17 11 37Z"/></svg><div><strong>RIDGELINE <em>RC</em></strong><small>KITCHEN WORKSHOP</small></div></section>
 <div class="center"><small>FREE ROAM</small><strong id="region">PIT LANE</strong></div>
 <section><button id="garageBtn">Garage</button><button id="online"><span id="dot"></span><span id="players">Connecting</span></button><button data-fullscreen aria-label="Enter fullscreen" aria-pressed="false" title="Enter fullscreen">⛶</button><button id="menu" aria-label="Game menu"><svg width="18" height="16"><path stroke="white" stroke-width="2" d="M0 2H18M0 8H18M0 14H18"/></svg></button></section></header>
-<div id="recovery"><div id="collective" hidden><button data-key=" ">↑ Rise</button><button data-key="shift">↓ Lower</button></div><button id="rescue">Rescue</button><div id="reel" hidden><button id="reelin">Reel in</button><button id="reelout">Pay out</button></div><span id="cableStatus" role="status"></span></div>
+<div id="recovery"><div id="collective" hidden><button data-key=" ">↑ Rise</button><button data-key="shift">↓ Lower</button></div><button id="rescue">Rescue</button><div id="reel" hidden><button id="reelin">Reel in</button><button id="reelout">Pay out</button></div><span id="cableStatus" role="status"></span><pre id="labHud" hidden></pre></div>
 <style>
 #joinLocal{position:absolute;right:3%;top:calc(4% + 52px);background:#101b26e8;border:1px solid #ffffff42;padding:7px 12px;font:14px B;text-transform:uppercase;letter-spacing:1px}
 #joinLocal b{display:inline-grid;place-items:center;border-radius:50%;background:#236be0;width:21px;height:21px;margin:0 3px;font:14px A}
@@ -93,7 +95,7 @@ body.editing #recovery{display:none}
 @media(max-height:500px) and (min-width:500px){#steeringWheel{width:126px;height:126px}footer{bottom:155px}#touch .rc-pedals button[data-key=w]{min-height:100px}}
 </style>
 <dialog id="atlas"><button id="fold" aria-label="Close map">✕</button><small>FREE ROAM · NORTH UP</small><strong>KITCHEN WORKSHOP</strong><canvas width="720" height="720" id="relief"></canvas><section>▲ You　 <span style="color:#52e2ff">● Other drivers</span></section></dialog>
-<dialog id="panel"><button id="close" aria-label="Close menu">✕</button><strong id="title"></strong><div id="courses"><small>COURSE</small><button>Red Rock Pass<span>Desert trails</span></button><button>Kitchen Workshop<span>Tabletop RC</span></button><button>Playroom Speedway<span>Stunt track</span></button></div><div id="info"></div><div id="actions"></div></dialog>
+<dialog id="panel"><button id="close" aria-label="Close menu">✕</button><strong id="title"></strong><div id="courses"><small>COURSE</small><button>Red Rock Pass<span>Desert trails</span></button><button>Kitchen Workshop<span>Tabletop RC</span></button><button>Playroom Speedway<span>Stunt track</span></button><button>Proving Ground<span>Handling lab</span></button></div><div id="info"></div><div id="actions"></div></dialog>
 <style>
 #garage{position:fixed;inset:0;z-index:5;display:grid;grid-template-columns:clamp(208px,20vw,300px) 1fr clamp(245px,22vw,320px);grid-template-rows:auto 1fr auto;gap:18px;padding:3vh 2.6vw;color:#eef1f3;background:linear-gradient(180deg,#090e15 0%,#121922 52%,#090d13 100%)}
 #garage[hidden]{display:none}
@@ -216,7 +218,8 @@ body.loading #hmenu{opacity:.28;pointer-events:none}
 #home .hpick button span{display:block;font:11px A;letter-spacing:.08em;color:#ffce95;margin-top:3px}
 #home #hcourse button{padding-top:50px;background:linear-gradient(0deg,#0b1017f7 0%,#151b2233 80%),url('__ASSET_ROOT__/red-rock.jpg') center/cover}
 #home #hcourse button+button{background:linear-gradient(0deg,#0b1017f7 0%,#151b2233 80%),url('__ASSET_ROOT__/workshop.jpg') center/cover}
-#home #hcourse button+button+button{grid-column:span 2;background:linear-gradient(0deg,#0b1017f7 0%,#151b2233 80%),url('__ASSET_ROOT__/playroom.jpg') center/cover}
+#home #hcourse button+button+button{background:linear-gradient(0deg,#0b1017f7 0%,#151b2233 80%),url('__ASSET_ROOT__/playroom.jpg') center/cover}
+#home #hcourse button:nth-of-type(4){background:repeating-linear-gradient(125deg,#223443 0 19px,#315161 20px 22px,#223443 23px 34px)}
 #home .hpick button[aria-pressed=true]{border-color:#ff812e;box-shadow:0 0 0 1px #ff812e,0 0 22px #ff702b55}
 #home .hpick button:hover,#home .hpick button:focus-visible{border-color:#fff;outline:none}
 #home .hgo{padding:15px 18px;text-align:center;font:24px/1 B;text-transform:uppercase;letter-spacing:.04em;color:#fff;background:linear-gradient(180deg,#ff8a3d,#e9561a);border-radius:9px;cursor:pointer;box-shadow:0 10px 30px #e9561a59;transition:transform .15s,filter .15s}
@@ -279,7 +282,7 @@ body.loading .hfoot .hload{display:flex}body.loading .hfoot .hhint{display:none}
 </div>
 <form data-pane="create" id="hcreate" hidden>
 <div><label for="hname">LOBBY NAME</label><input id="hname" maxlength="24" placeholder="Friday night crawl" autocomplete="off" enterkeyhint="go"></div>
-<div><span class="hlabel">COURSE</span><div class="hpick" id="hcourse"><button type="button" data-value="0">Red Rock Pass<span>Desert trails</span></button><button type="button" data-value="1">Kitchen Workshop<span>Tabletop RC</span></button><button type="button" data-value="2">Playroom Speedway<span>Stunt track</span></button></div></div>
+<div><span class="hlabel">COURSE</span><div class="hpick" id="hcourse"><button type="button" data-value="0">Red Rock Pass<span>Desert trails</span></button><button type="button" data-value="1">Kitchen Workshop<span>Tabletop RC</span></button><button type="button" data-value="2">Playroom Speedway<span>Stunt track</span></button><button type="button" data-value="3">Proving Ground<span>Handling lab</span></button></div></div>
 <div><span class="hlabel">WHO CAN JOIN</span><div class="hpick" id="hvisible"><button type="button" data-value="1">Listed<span>Anyone can find it</span></button><button type="button" data-value="0">Private<span>Link only</span></button></div></div>
 <button class="hgo">Create &amp; drive</button>
 </form>
@@ -420,7 +423,7 @@ window.boot=(()=>{
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(show,4500)
  const tasks=new Set(['physics','modules','terrain','vehicle','map','shaders'])
  const images={},pending=[]
- if(initial)for(const file of ['kitchen.jpg','oak.jpg'])tasks.add(file)
+ if(initial===1||initial===2)for(const file of ['kitchen.jpg','oak.jpg'])tasks.add(file)
  const total=tasks.size
  function done(task,label){
    if(!tasks.delete(task))return
@@ -440,7 +443,7 @@ window.boot=(()=>{
    }
    return images[file]
  }
- if(initial)for(const file of ['kitchen.jpg','oak.jpg'])texture(file)
+ if(initial===1||initial===2)for(const file of ['kitchen.jpg','oak.jpg'])texture(file)
  const ready=Promise.all(pending)
  ready.catch(()=>{})
  retry.onclick=()=>location.reload()

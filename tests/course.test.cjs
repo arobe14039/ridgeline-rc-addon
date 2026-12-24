@@ -12,7 +12,7 @@ const assert=require('node:assert/strict')
    p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
    await p.route('**/game.js',async r=>{
      const response=await r.fetch()
-     const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','')+
+     const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replaceAll('gl.compileAsync(','Promise.resolve(')+
        '\nwindow.current=()=>[course,id,host,revision,others.size,low];window.spot=()=>[sim.p.x,sim.p.z];window.requestCourse=course=>socket.send(JSON.stringify({revision,course}))'
      await r.fulfill({response,body})
    })
@@ -44,7 +44,7 @@ const assert=require('node:assert/strict')
  await guest.click('#courses button:nth-of-type(2)')
  await late.waitForFunction(()=>current()[0]===1&&current()[4]===1)
  await guest.click('#menu')
- await guest.click('#courses button:last-child')
+ await guest.click('#courses button:nth-of-type(3)')
  await late.waitForFunction(()=>current()[0]===2&&current()[4]===1)
  assert.equal(await late.title(),'Ridgeline RC • Playroom Speedway')
  await guest.click('#menu')
@@ -55,6 +55,12 @@ const assert=require('node:assert/strict')
    const [X,Z]=await guest.evaluate(()=>spot())
    assert.ok(Math.hypot(X-x,Z-z)<1,name+' shortcut')
  }
+ await guest.click('#menu')
+ await guest.click('#courses button:nth-of-type(4)')
+ await late.waitForFunction(()=>current()[0]===3)
+ await guest.click('#menu')
+ await guest.getByRole('button',{name:'Launch',exact:true}).click()
+ assert.deepEqual(await guest.evaluate(()=>spot()),[24,3])
  assert.deepEqual(errors,[])
  console.log('Host permissions, synchronized course, late join, handoff and return passed')
  }finally{await b.close()}

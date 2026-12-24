@@ -1,0 +1,27 @@
+# Phase 2 driving checks · 1.19.0
+
+## Measured changes
+
+Node 24 on Linux, stock builds, level ground, 180 Hz Jolt. Compare against 1.18.0 at commit 1d1fbde. Measure distance from rest after three seconds in 4L at 15% throttle. Hold full steering for half a second, then time return to within 0.001 radians of center. These are simulated distances and times.
+
+| Vehicle | Previous distance | New distance | Previous return | New return |
+| --- | ---: | ---: | ---: | ---: |
+| Summit 01 | 1.039 m | 0.877 m | 172 ms | 150 ms |
+| 1976 CJ-5 | 1.039 m | 0.918 m | 172 ms | 161 ms |
+| SCX30 K10 | 1.039 m | 0.841 m | 172 ms | 144 ms |
+
+## Regression checks
+
+Run `node --test --test-concurrency=2 tests/*.mjs` from the repository root. The handling suite checks all three inclines, diagonal suspension travel and 35° hill hold. The Apex must land upright before the end of the lane with both stock and upgraded motors. The air trim checks exercise all three motors. The camera tests sweep a line beneath and through the desk, track and walls. The flight tests check spool, hover, sling lag and a K10 dropped on uneven ground.
+
+With GAME_URL set to the running container, run these with Playwright and Chromium installed.
+
+- `node tests/course.test.cjs` checks course authority, host succession, late joining and the launch shortcut.
+- `node tests/helicopter.test.cjs` checks two connected clients through pickup, reel, flight and release.
+- `node tests/performance.test.cjs` drives Cup, Ridge, Loop, Flight and Split for 16,200 physics steps each. High uses 60 simulated frames per second and Laptop uses 30. Compare inputs and positions every three seconds. Rendering is skipped for these scripted routes. Use real devices for frame rate measurements.
+
+## Outstanding acceptance checks
+
+1. Obtain side and front footage of the reference rigs on known grades and staggered steps. Match wheelbase in frame and compare wheel travel, pitch, rollover onset and coast distance. Record actual configuration and surface alongside each clip.
+2. Record normal gameplay at 30 and 60 FPS through Desk Cave, under the Mega Drop, beside the walls and while reversing after a rollover. Check each camera view for sustained geometry intersections. Geometry tests alone cannot establish camera comfort.
+3. Have at least three players drive the same stock builds in both versions on Flour Alps, Kitchen Cup and a helicopter rescue. Hide version labels, vary the order and keep presets and controllers fixed. Record missed turns, resets, landing stability, camera comfort and preference before revealing versions. Keep these results separate from automated measurements.

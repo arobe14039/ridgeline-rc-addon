@@ -2,7 +2,7 @@ const fs=require('fs'), {WebSocketServer}=require('ws')
 const {createHash}=require('node:crypto')
 // One build revision detects updates. Each resource has its own immutable URL.
 const files=[
- 'metrics.js','benchmark.js','showcase-k10.jpg','showcase-apex.jpg','showcase-cup.jpg','split.js','height.js','helicopter.js','shared.js','rescue.js','touch.js',
+ 'flight.js','lab.js','camera.js','metrics.js','benchmark.js','showcase-k10.jpg','showcase-apex.jpg','showcase-cup.jpg','split.js','height.js','helicopter.js','shared.js','rescue.js','touch.js',
  'jolt.js','vendor/jolt-1.1.2.js','vendor/JOLT-LICENSE.txt',
  'kitchen.js','workshop.js','tabletop.js','playroom.js','stunts.js','bedroom.js','toys.js','kitchen.jpg','oak.jpg','red-rock.jpg','workshop.jpg','playroom.jpg','game.js','home.js','audio.js','garage.js','tuning.js','physics.js','drivetrain.js','vehicle.js','models.js','weather.js','world.js',
  'node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js',
@@ -91,7 +91,7 @@ hub.on('connection',(s,r)=>{
      const packet=JSON.parse(data)
      if(packet?.revision!==room.revision)return
      if(Number.isFinite(packet.ping)){s.send(JSON.stringify({pong:packet.ping}));return}
-     if([0,1,2].includes(packet.course)&&packet.course!==room.course&&room.drivers.values().next().value===s){
+     if([0,1,2,3].includes(packet.course)&&packet.course!==room.course&&room.drivers.values().next().value===s){
        room.course=packet.course
        room.revision++
        room.shared.reset()

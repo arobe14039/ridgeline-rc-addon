@@ -133,14 +133,14 @@ export function sharedRoom(room){
    const generation=++epoch
    physics?.dispose();physics=null;links=[];requests=[];prev=[]
    sag=roll=v=w=tick=0
-   if(!dispose&&room.course)kitchenWorld(room.course).then(next=>{
+   if(!dispose&&stages[room.course])kitchenWorld(room.course).then(next=>{
      if(epoch!==generation)next.dispose()
      else physics=next
    }).catch(e=>console.error('Course physics unavailable',e))
  }
  function anchor(index){
    const [x,z]=anchors[room.course][index]
-   return [x,(room.course===2?playHeight(x,z):room.course?fixed(x,z):rockLevels[index])+.8,z]
+   return [x,(room.course===3?0:room.course===2?playHeight(x,z):room.course?fixed(x,z):rockLevels[index])+.8,z]
  }
  function connect(s,b,index){
    const p=hook(s.state,!!b),q=b?hook(b.state):anchor(index)

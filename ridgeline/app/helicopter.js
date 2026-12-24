@@ -55,26 +55,8 @@ export function aircraft(scene,model){
  oval(white,0,-.42,-1.17,.14,.11,.1)
  const disc=mesh(new T.RingGeometry(.39,3.02,96),new T.MeshBasicMaterial({side:T.DoubleSide,transparent:true,opacity:.085,depthWrite:false,color:0xa8c5ce}),0,1.1,0)
  disc.rotation.x=-Math.PI/2;disc.castShadow=false
- return {p,model,fly(position,q,blend){
+ return {p,model,fly(position,q,blend,dt=0,rpm=1){
    p.position.lerp(position,blend);p.quaternion.slerp(q,blend)
-   rotor.rotation.y=performance.now()*.043;tail.rotation.x=-rotor.rotation.y*3.4
+   rotor.rotation.y+=dt*43*rpm;tail.rotation.x=-rotor.rotation.y*3.4
  }}
-}
-
-// Self-levelling collective and cyclic control. A suspended load reduces climb and thrust.
-const angles=new T.Euler(0,0,0,'YXZ'),target=new T.Quaternion()
-export function fly(s,dt,gas,turn,lift,strafe,loaded){
- const {v,p}=s
- const k=1-exp(-dt*3.6),speed=loaded?6:10
- s.yaw+=turn*dt*1.95
- const a=s.yaw
- v.x+=((-sin(a)*gas+cos(a)*strafe)*speed-v.x)*k
- v.z+=((-cos(a)*gas-sin(a)*strafe)*speed-v.z)*k
- v.y+=(lift*(loaded?3.3:5)-v.y)*(1-exp(-dt*6))
- p.addScaledVector(v,dt)
- const floor=s.height(p.x,p.z)+.85
- if(p.y<floor){p.y=floor;v.y=max(0,v.y)}
- if(p.y>floor+24){p.y=floor+24;v.y=min(0,v.y)}
- s.q.slerp(target.setFromEuler(angles.set(-gas*.23,a,-strafe*.28+turn*gas*.15)),k)
- s.throttle=min(1,.38+.32*Math.abs(lift)+.25*Math.abs(gas)+(loaded?.18:0))
 }

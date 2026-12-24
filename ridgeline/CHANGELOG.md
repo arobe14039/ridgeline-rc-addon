@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.19.0
+
+- Added the host-selectable Proving Ground with measured grades, staggered steps, a braking lane, a jump, a skidpad and local wheel telemetry export.
+- Tuned each crawler’s partial throttle, steering return, low-range suspension flex, hill braking and roll damping. At 15% throttle in 4L over three seconds, the K10, Summit and CJ-5 now travel 0.84, 0.88 and 0.92 simulation meters respectively. All three previously traveled 1.04.
+- Blended the Apex rear grip through drift entry and exit and increased yaw damping while countersteering.
+- Smoothed chase framing during reversing, landing and rollover recovery. The Playroom camera retracts around walls, furniture and raised track.
+- Added rotor spool, hover braking and a tension-driven sling that lets cargo swing and preserves momentum on release.
+- Real RC footage comparison, sustained camera review and blind player trials remain open in the quality roadmap.
+
 ## 1.18.0
 
 - Added an F9 performance overlay, local JSON export and five stock-vehicle benchmarks with camera and input traces.

@@ -51,7 +51,7 @@ export class Crawler {
     this.p=new V(x,max(this.height(x,z),(lf+lr+rf+rr)/4)+(radius+.34)/normal.y,z)
     this.v=new V()
     this.omega=new V()
-    this.steer=this.drive=this.spin=this.throttle=0
+    this.driftMix=this.steer=this.drive=this.spin=this.throttle=0
     this.airTime=this.airControl=0
     this.wheels=corners.map(([x,z])=>({x,z,speed:0,spin:0,reaction:0,slip:0,length:this.model.droop-9.81/(4*this.model.spring),load:0,shear:new V()}))
     // Settle the suspension at the recovery point before returning control.
@@ -65,7 +65,7 @@ export class Crawler {
     const h=(x,z)=>base(x,z,p.y)
     h.grip=base.grip
     const up=new V(0,1,0).applyQuaternion(q)
-    chassis.begin(this,up)
+    chassis.begin(this,up,low)
     const nose=new V(0,0,-1).applyQuaternion(q)
     if(hypot(nose.x,nose.z)>.2)this.yaw=Math.atan2(-nose.x,-nose.z)
     const racing=this.model.body==='racer'
@@ -76,7 +76,11 @@ export class Crawler {
     const slipAngle=Math.asin(clamp(sideSpeed/max(1,pace),-1,1))
     const slideAssist=clamp((abs(slipAngle)-.25)*3,0,1)
     const lock=d.lock/(1+.011*pace*pace)
-    this.steer+=clamp(steering*lock-this.steer,-d.rate*dt,d.rate*dt)
+    this.driftMix=clamp(this.driftMix+(drift?14:-7)*dt,0,1)
+    const profile=this.model.handling
+    const slew=d.rate*dt*(!steering&&profile?profile.center:1)
+    this.steer+=clamp(steering*lock-this.steer,-slew,slew)
+    if(profile)gas*=1-profile.expo*max(0,1-2*abs(gas))**2
     this.throttle+=clamp(gas-this.throttle,-d.ramp*dt,d.ramp*dt)
     if(brake&&!drift||!gas)this.throttle=0
     // Forces normalized by sprung mass. Inertia is in squared world units.
@@ -129,7 +133,7 @@ export class Crawler {
       // Elastic contact patch stores static friction even at zero velocity.
       w.shear.projectOnPlane(n).addScaledVector(forward,slip*dt).addScaledVector(side,lateral*dt)
       const rear=racing&&w.z>0
-      const slide=rear?(drift?.68-.53*slideAssist:.18*min(1,pace/8)*abs(this.throttle*steering)):0
+      const slide=rear?(this.driftMix*(.68-.53*slideAssist)+(1-this.driftMix)*.18*min(1,pace/8)*abs(this.throttle*steering)):0
       const limit=(1-slide)*tractionLimit(w.load,d.grip,patchGrip(h.grip,X,Z,fx,fz,this.model.width),slip,lateral,speed)
       const stiffness=d.stiffness??105
       const tire=w.shear.clone().multiplyScalar(-stiffness).addScaledVector(forward,-4*slip).addScaledVector(side,-5*lateral)
@@ -162,13 +166,20 @@ export class Crawler {
     if(racing){
       const support=min(1,this.wheels.reduce((n,w)=>n+w.load,0)/9.81)
       // Rate damping limits spin without cancelling the lateral slide.
-      torque.y-=support*(omega.y*(drift?.64:1.16)+slideAssist*slipAngle*5)
+      torque.y-=support*(omega.y*(1.16-this.driftMix*(steering*omega.y<0?.18:.52))+slideAssist*slipAngle*5)
+    }
+    // Leave slow cross-axle flex free. Dampen rapid loaded roll in turns,
+    // never apply a righting torque in the air or once on the door.
+    if(profile&&grounded&&up.y>.55&&abs(this.steer)>.02){
+      const rollRate=omega.dot(nose)
+      const gain=profile.roll*min(1,hypot(v.x,v.z)/5)*min(1,abs(this.steer)*4)
+      torque.addScaledVector(nose,-rollRate*gain*this.model.inertia[2])
     }
     if(drift)brake=false
     const motor=d.thrust*clamp((target-this.drive)*(low?10:3),low?-15:-10,low?15:10)
     this.drive+=dt*((gas&&!brake?motor:0)-reaction-d.loss*this.drive)/d.spinMass
     if(!gas||brake){
-      const drag=(brake?24:this.freewheel?.25:d.drag)*dt/d.spinMass
+      const drag=(brake?24:this.freewheel?.25:d.drag*(low&&profile?profile.hold:1))*dt/d.spinMass
       this.drive-=clamp(this.drive,-drag,drag)
     }
     this.spin=(this.spin-this.drive*dt/radius)%(2*Math.PI)

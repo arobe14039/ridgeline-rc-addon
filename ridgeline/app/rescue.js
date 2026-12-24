@@ -1,3 +1,4 @@
+import {sling} from './flight.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {anchors} from './shared.js'
 const {abs,max,min,hypot}=Math
@@ -110,7 +111,7 @@ export function createRescue(stages,send){
    if(sim.model.body==='heli'){
      group.innerHTML='<small>H1 · MAGNETIC HOIST</small>'
      option(own?.[14]?'Switch magnet off':'Switch magnet on','magnet')
-     if(index&&isHost&&!compact)option('Reset loose props','reset')
+     if(index&&index!==3&&isHost&&!compact)option('Reset loose props','reset')
      container.prepend(group)
      return
    }
@@ -129,7 +130,7 @@ export function createRescue(stages,send){
      if(!group.querySelector('button'))group.append('Move closer to an orange anchor or another driver.')
    }
    option('Right truck','right')
-   if(index&&isHost&&!compact)option('Reset loose props','reset')
+   if(index&&index!==3&&isHost&&!compact)option('Reset loose props','reset')
    container.prepend(group)
  }
  function release(){
@@ -193,14 +194,7 @@ export function createRescue(stages,send){
  }
  function pull(sim,dt){
    if(own?.[2]===-2&&own[1]===me){
-     // Damped sling. Take up slack before lifting and never push a load down.
-     const dx=own[4]-sim.p.x,dz=own[6]-sim.p.z
-     const dy=own[5]-sim.p.y-(sim.model.roof??.86)-own[3]
-     const k=1-Math.exp(-dt*6)
-     sim.v.x+=k*(dx*3+own[15]-sim.v.x)
-     sim.v.z+=k*(dz*3+own[16]-sim.v.z)
-     if(dy>-.2)sim.v.y+=k*max(0,min(15,dy*6+1.68-sim.v.y))
-     sim.omega.multiplyScalar(Math.exp(-3*dt))
+     sling(sim,dt,own)
      return
    }
    if(!own||!own[10])return

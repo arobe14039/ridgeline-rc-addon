@@ -20,11 +20,13 @@ Baseline · [1.17.0](../ridgeline/CHANGELOG.md) · [Architecture](game-architect
 
 ## Phase 2 · Driving feel and camera
 
-- [ ] **2A** Build a test area with measured slopes, diagonal steps, a skidpad, braking markers and a jump. Record wheel loads, slip, body roll and landing rebound.
+[1.19.0 handling measurements and validation instructions](handling.md). Game changes are implemented. Reference matching and player validation remain open.
+
+- [x] **2A** Build a test area with measured slopes, diagonal steps, a skidpad, braking markers and a jump. Record wheel loads, slip, body roll and landing rebound.
 - [ ] **2B** Compare each crawler against reference footage. Tune low-speed throttle, steering return, hill hold, axle articulation and rollover thresholds. Keep differences between the CJ-5, K10 and Summit.
-- [ ] **2C** Tune Apex drift entry, countersteer and recovery. Check takeoff, air trim and landings across stock and upgraded builds.
-- [ ] **2D** Add camera obstruction checks and smooth recovery after jumps, reversing and rollovers. Test under furniture, next to walls and beneath elevated track.
-- [ ] **2E** Tune helicopter hover, rotor spool and swinging cargo. Test pickup, release and a dropped truck landing on uneven terrain.
+- [x] **2C** Tune Apex drift entry, countersteer and recovery. Check takeoff, air trim and landings across stock and upgraded builds.
+- [x] **2D** Add camera obstruction checks and smooth recovery after jumps, reversing and rollovers. Test under furniture, next to walls and beneath elevated track.
+- [x] **2E** Tune helicopter hover, rotor spool and swinging cargo. Test pickup, release and a dropped truck landing on uneven terrain.
 
 **Exit** — Repeat the routes from Phase 1 at 30 and 60 FPS. Stock crawlers clear their intended obstacles, the Apex clears its jump lanes and camera footage shows no sustained clipping. Record a blind comparison of the old and new handling with at least three players.
 

@@ -98,8 +98,17 @@ export async function createChassis(){
      link.SetTargetPosition(m.droop-ride)
    }
  }
- function begin(sim,up){
+ function begin(sim,up,low){
    if(last!==sim.p)build(sim)
+   // In low range soften only the diagonal twist mode. Equal and opposite
+   // spring offsets preserve ride height and pure cornering roll stiffness.
+   const m=sim.model
+   if(m.handling){
+     const [lf,lr,rf,rr]=sim.wheels
+     const twist=(lf.length+rr.length-lr.length-rf.length)*.25
+     const bias=low?m.handling.flex*twist:0
+     for(let i=0;i<4;i++)links[i].SetTargetPosition(m.droop-ride+(i===0||i===3?bias:-bias))
+   }
    // Bring corrections from the multiplayer and prop solvers into all bodies.
    const {p,q,v,omega}=sim
    rot.Set(q.x,q.y,q.z,q.w)

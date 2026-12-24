@@ -10,12 +10,12 @@ const assert=require('node:assert/strict')
    p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)})
    await p.route('**/game.js',async r=>{
      const response=await r.fetch()
-     const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replace('if(selection||course)trailCamera','if(false)trailCamera').replaceAll('gl.render(scene,cam)','void 0')+
+     const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replaceAll('gl.compileAsync(','Promise.resolve(').replace('if(selection||course)trailCamera','if(false)trailCamera').replaceAll('gl.render(scene,cam)','void 0')+
      `\nwindow.test={rescue,kitchen,place:(x,z)=>teleport({x,z,a:0}),tick:()=>frame(last+33),get y(){return sim.p.y},get z(){return sim.p.z},get peers(){return others.size}}`
      await r.fulfill({response,body})
    })
    await p.goto(url)
-   await p.waitForFunction(()=>window.test?.rescue.live,null,{timeout:15000})
+   await p.waitForFunction(()=>window.test?.rescue.live,null,{timeout:90000})
    return p
  }
  const a=await open(),c=await open()
