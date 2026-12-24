@@ -47,3 +47,11 @@ Sound starts after a click, tap or key press. When using a controller alone, som
 ## Kitchen Workshop routes
 
 The original workbench sits in the middle of a 120 × 110 counter. Open the map with M or Xbox View. Head north to cross Pantry Pass from either end, northwest for flour climbs, or northeast for the dish steps and kitchen towel. The rolling pins are west of the starting area and the citrus slalom is east. Head south in high range to drive the Kitchen Cup loop around the RC pit mat. The circuit is free roam, with no required checkpoints or lap timer.
+
+## Jolt Physics • Phase 1
+
+Select **Start Jolt test** in the menu. Park on level ground and watch the orange ball bounce on the turquoise box. Drive away to see the ball fall. It drops again after three seconds or when it falls below the truck. Select **Stop Jolt test** to remove the overlay and release the physics world.
+
+The custom solver still owns driving, terrain and multiplayer. Each 180 Hz tick copies the local truck pose to an approximate kinematic box in a separate Jolt world. The ball is dynamic and local. Neither terrain nor other players are in this test world. The test is off by default and resets on reload.
+
+The add-on serves the single-threaded WebAssembly build locally, including over LAN HTTP. The file vendor/jolt-1.1.2.js is dist/jolt-physics.wasm-compat.js from [jolt-physics 1.1.2](https://www.npmjs.com/package/jolt-physics/v/1.1.2), distributed under the MIT license in vendor/JOLT-LICENSE.txt.

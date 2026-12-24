@@ -289,6 +289,35 @@ function courseMenu(){
    }
  })
 }
+let jolt=null,loadingJolt=false,joltError=false
+function physicsButton(){
+ const b=$('jolt')
+ if(!b)return
+ b.disabled=loadingJolt
+ b.setAttribute('aria-pressed',String(!!jolt))
+ b.textContent=loadingJolt?'Loading Jolt…':jolt?'Stop Jolt test':joltError?'Retry Jolt test':'Start Jolt test'
+}
+function stopJolt(error){
+ const active=jolt
+ jolt=null
+ try{active?.dispose()}catch(e){console.warn(e)}
+ joltError=!!error
+ if(error)console.warn('Jolt test unavailable. RC physics is still running.',error)
+ physicsButton()
+}
+async function toggleJolt(){
+ if(loadingJolt)return
+ if(jolt){stopJolt();panel.close();return}
+ loadingJolt=true
+ physicsButton()
+ try{
+   const {startJolt}=await import('./jolt.js')
+   jolt=await startJolt()
+   joltError=false
+   panel.close()
+ }catch(error){stopJolt(error)}
+ finally{loadingJolt=false;physicsButton()}
+}
 function show(title){
  courseMenu()
  $('title').textContent=title
@@ -312,6 +341,11 @@ function show(title){
  })
  $('actions').prepend(chooser)
  sound.menu($('actions'))
+ const test=document.createElement('button')
+ test.id='jolt'
+ test.onclick=toggleJolt
+ $('actions').append(test)
+ physicsButton()
  if(!course)weather.menu($('actions'))
  panel.showModal()
 }
@@ -540,6 +574,9 @@ function frame(now){
      if(b.age<.12&&!b.parked)b.p.addScaledVector(b.v,STEP)
      else {b.parked=true;b.v.setScalar(0);b.omega.y=0}
      if(!joining)collideRigs(sim,b,id<uid?1:-1)
+   }
+   if(jolt){
+     try{jolt.step(sim,scene,STEP)}catch(error){stopJolt(error)}
    }
    impact=max(impact,hypot(vx-sim.v.x,vz-sim.v.z)-.16)
    for(const w of sim.wheels)impact=max(impact,(w.load-9)*.10)

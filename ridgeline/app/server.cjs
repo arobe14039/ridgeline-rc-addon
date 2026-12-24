@@ -3,6 +3,7 @@ const {createHash}=require('node:crypto')
 // Snapshot exactly the public files. One changed dependency rotates the
 // entire module graph, including the import map and font URLs.
 const files=[
+ 'jolt.js','vendor/jolt-1.1.2.js','vendor/JOLT-LICENSE.txt',
  'kitchen.js','workshop.js','tabletop.js','kitchen.jpg','oak.jpg','red-rock.jpg','workshop.jpg','game.js','audio.js','garage.js','tuning.js','physics.js','vehicle.js','models.js','weather.js','world.js',
  'node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js',
  'node_modules/three/examples/jsm/utils/BufferGeometryUtils.js',
@@ -31,7 +32,7 @@ const server=require('http').createServer((req,res)=>{
  const data=assets.get(versioned?path.slice(prefix.length):path)
  if(!data)return res.writeHead(404).end()
  if(versioned)res.setHeader('Cache-Control','public, max-age=31536000, immutable')
- res.writeHead(200,{'Content-Type':path.endsWith('.js')?'text/javascript':path.endsWith('.jpg')?'image/jpeg':'font/woff2'}).end(data)
+ res.writeHead(200,{'Content-Type':path.endsWith('.js')?'text/javascript':path.endsWith('.jpg')?'image/jpeg':path.endsWith('.txt')?'text/plain':'font/woff2'}).end(data)
 })
 let id=0
 const rooms=new Map()

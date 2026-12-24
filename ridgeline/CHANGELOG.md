@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0
+
+- Add an optional local Jolt Physics test alongside RC physics. Start or stop it from the game menu. Driving and multiplayer are unchanged.
+
 ## 1.3.1
 
 - Start both trucks in 4H and open new rooms in Kitchen Workshop. Joining an active room keeps the host’s course selection.
