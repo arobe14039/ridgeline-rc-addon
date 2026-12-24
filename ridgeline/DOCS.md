@@ -39,3 +39,7 @@ The first connected driver in each room hosts it. Open the game menu (Xbox Menu)
 Kitchen Workshop has a smaller map and indoor lighting. Use 4L on the ramps and book steps. The edge of the table triggers recovery. Use R or Xbox B to recover manually.
 
 The kitchen panorama and oak texture are adapted from [Brown Photostudio 02](https://polyhaven.com/a/brown_photostudio_02) and [Oak Veneer 01](https://polyhaven.com/a/oak_veneer_01) from Poly Haven, licensed under [CC0](https://polyhaven.com/license).
+
+## Sound
+
+Sound starts after a click, tap or key press. When using a controller alone, some browsers require a click or tap first. The game menu has a Sound toggle saved in this browser. Motor pitch follows drivetrain speed and varies with gearing and upgrades. Sound pauses in menus and the garage.

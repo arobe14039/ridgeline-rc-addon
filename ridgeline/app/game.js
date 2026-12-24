@@ -1,3 +1,4 @@
+import {createSound} from './audio.js'
 import {buildKitchen} from './kitchen.js'
 import {tablePlaces,offTable,bumpProps} from './tabletop.js'
 import {createGarage} from './garage.js'
@@ -99,6 +100,7 @@ const builds=fleet.map(model=>{
  return tune(model,saved)
 })
 let sim=new Crawler(terrainHeight,builds[selection])
+const sound=createSound()
 let low=true,accumulator=0
 function shift(){
  low=!low
@@ -304,6 +306,7 @@ function show(title){
    chooser.append(button)
  })
  $('actions').prepend(chooser)
+ sound.menu($('actions'))
  if(!course)weather.menu($('actions'))
  panel.showModal()
 }
@@ -393,6 +396,7 @@ function controller(dt){
  if(!pad||!document.hasFocus())return {}
  const down=pad.buttons.map(b=>b.pressed)
  const hit=i=>down[i]&&!previous[i]
+ if(down.some((pressed,i)=>pressed&&!previous[i]))sound.unlock()
  const stick=abs(pad.axes[1])>.65?Math.sign(pad.axes[1]):0
  const move=hit(13)||hit(15)?1:hit(12)||hit(14)?-1:stick!==menuStick?stick:0
  menuStick=stick
@@ -490,21 +494,29 @@ const trailCamera=(()=>{
  }
 })()
 function frame(now){
+ // Garage frames return before driving. Keep scheduling input and renders
+ // even when the preview is clean or the garage closes between frames.
+ requestAnimationFrame(frame)
  let dt=min(.1,(now-last)/1000);last=now
  let gas=+(keys.w||keys.arrowup||false)-(keys.s||keys.arrowdown||false)
  let steering=+(keys.a||keys.arrowleft||false)-(keys.d||keys.arrowright||false)
  const input=controller(dt)
- if(garage.openNow){garage.render();return}
+ if(garage.openNow){
+   sound.update(sim,low,course,dt,0,true)
+   garage.render();return
+ }
  if(keys.shift)gas*=.35
  gas=gas||input.gas||0
  steering=steering||input.steering||0
  const brake=keys[' ']||input.brake
  if(panel.open||atlas.open)gas=0
 
+ let impact=0
  accumulator+=dt
  while(accumulator>=STEP){
    accumulator-=STEP
 
+   const vx=sim.v.x,vz=sim.v.z
    sim.step(gas,steering,brake||panel.open||atlas.open,low)
    if(course)bumpProps(sim)
    for(const [uid,o] of others){
@@ -514,9 +526,12 @@ function frame(now){
      else {b.parked=true;b.v.setScalar(0);b.omega.y=0}
      if(!joining)collideRigs(sim,b,id<uid?1:-1)
    }
+   impact=max(impact,hypot(vx-sim.v.x,vz-sim.v.z)-.16)
+   for(const w of sim.wheels)impact=max(impact,(w.load-9)*.10)
    x=sim.p.x;z=sim.p.z;a=sim.yaw;speed=sim.v.length()
    if(course?offTable(x,z,.55):max(abs(x),abs(z))>extent-3){recover();break}
  }
+ sound.update(sim,low,course,dt,impact,panel.open||atlas.open)
  remember()
  car.lamp.color.set(brake?0xff8062:0xff240d)
  pose(car,sim.p,sim.q,sim.steer,sim.spin,sim.wheels.map(w=>w.length))
@@ -551,6 +566,6 @@ function frame(now){
   batch.visible=center.distanceToSquared(sim.p)<(radius+52)**2
  }
  }
- hud();if(selection||course)trailCamera(cam.position.distanceTo(sim.p),view===2);else gl.render(scene,cam);requestAnimationFrame(frame)
+ hud();if(selection||course)trailCamera(cam.position.distanceTo(sim.p),view===2);else gl.render(scene,cam)
 }
 requestAnimationFrame(frame)

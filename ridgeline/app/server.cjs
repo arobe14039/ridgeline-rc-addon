@@ -3,7 +3,7 @@ const {createHash}=require('node:crypto')
 // Snapshot exactly the public files. One changed dependency rotates the
 // entire module graph, including the import map and font URLs.
 const files=[
- 'kitchen.js','tabletop.js','kitchen.jpg','oak.jpg','red-rock.jpg','workshop.jpg','game.js','garage.js','tuning.js','physics.js','vehicle.js','models.js','weather.js','world.js',
+ 'kitchen.js','tabletop.js','kitchen.jpg','oak.jpg','red-rock.jpg','workshop.jpg','game.js','audio.js','garage.js','tuning.js','physics.js','vehicle.js','models.js','weather.js','world.js',
  'node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js',
  'node_modules/three/examples/jsm/utils/BufferGeometryUtils.js',
  'node_modules/three/build/three.module.js','node_modules/three/build/three.core.js',

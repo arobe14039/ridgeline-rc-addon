@@ -10,7 +10,7 @@ const assert=require('node:assert/strict')
   page.on('pageerror',err=>errors.push(String(err)))
   await page.route('**/game.js',async r=>{
    const response=await r.fetch()
-   const body=(await response.text()).replaceAll('gl.render(scene,cam)','').replace('if(selection)trailCamera','if(false)trailCamera').replace('garage.render();return','return')+
+   const body=(await response.text()).replaceAll('gl.render(scene,cam)','void 0').replace('if(selection||course)trailCamera','if(false)trailCamera').replace('garage.render();return','return')+
     '\nwindow.rigsNow=()=>[car,...others.values()].map(o=>o.model.settings)'
    await r.fulfill({response,body})
   })

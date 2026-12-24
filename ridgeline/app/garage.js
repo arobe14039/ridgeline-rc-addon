@@ -53,7 +53,9 @@ export function createGarage(gl,resize,apply){
    if(i!==active){
     if([17,22].includes(i))angle=.64
     if([16,19].includes(i))angle=2.65
-    if([3,4,5,6,18,24].includes(i))angle=1.97
+    if([2,3,4,5,6,13,14,15,18,24,25].includes(i))angle=1.97
+    if(i===23)angle=2.48
+    pitch=i===23?.052:i===22?.53:.29
    }
    active=i
    buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
@@ -146,10 +148,12 @@ export function createGarage(gl,resize,apply){
  new ResizeObserver(()=>dirty=true).observe(stage)
  function render(){
   if(!dirty)return
-  dirty=false
   const w=stage.clientWidth,h=stage.clientHeight
   if(!w||!h)return
-  gl.setSize(w,h,false);gl.setClearColor(0,0)
+  dirty=false
+  const size=gl.getSize(new T.Vector2())
+  if(size.x!==w||size.y!==h)gl.setSize(w,h,false)
+  gl.setClearColor(0,0)
   cam.aspect=w/h;cam.updateProjectionMatrix()
   const d=Math.max(5.32,7.3/cam.aspect)*zoom
   cam.position.set(d*Math.sin(angle)*Math.cos(pitch),.87+d*Math.sin(pitch),d*Math.cos(angle)*Math.cos(pitch))

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1
+
+- Keep the 3D garage preview responsive while changing parts, rotating the view and returning to driving.
+- Add synthesized RC motor, gear, servo, tire, suspension and collision sounds. Toggle Sound in the game menu.
+
 ## 1.2.0
 
 - Choose Red Rock Pass or Kitchen Workshop in the game menu. Changing courses moves everyone in the room to the start.

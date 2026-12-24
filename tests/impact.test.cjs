@@ -10,7 +10,7 @@ const assert=require('node:assert/strict')
   page.on('pageerror',err=>errors.push(String(err)))
   await page.route('**/game.js',async r=>{
    const response=await r.fetch()
-   const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replaceAll('gl.render(scene,cam)','')+
+   const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replaceAll('gl.render(scene,cam)','void 0')+
     `\nwindow.ready=()=>!joining&&others.size===1
     window.place=(Z,A,run)=>{sim.height=()=>0;teleport({x:0,z:Z,a:A});keys={w:run};low=false}
     window.tick=()=>{frame(last+40);return [x,z,sim.v.z]}`
