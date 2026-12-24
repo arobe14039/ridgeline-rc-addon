@@ -56,7 +56,10 @@ export class Crawler {
   step(gas,steering,brake=false,low=false,chassis=localChassis){
     const {shell,radius}=this.model
     const d=this.model.drive
-    const dt=STEP,h=this.supportHeight||this.height,{q,p,v,omega}=this
+    const dt=STEP,base=this.supportHeight||this.height,{q,p,v,omega}=this
+    // Layered courses read the chassis height to tell a deck from a bridge overhead.
+    const h=(x,z)=>base(x,z,p.y)
+    h.grip=base.grip
     const up=new V(0,1,0).applyQuaternion(q)
     chassis.begin(this,up)
     const nose=new V(0,0,-1).applyQuaternion(q)
@@ -186,9 +189,9 @@ export function supportOnRigs(truck,others){
    if(truck.p.distanceToSquared(b.p)>25||!above(truck,b))continue
    const box=footprint(b),base=truck.supportHeight||truck.height
    const width=box.span(box.right),length=box.span(box.back)
-   const surface=(x,z)=>{
+   const surface=(x,z,level)=>{
      const dx=x-box.center.x,dz=z-box.center.z
-     const y=base(x,z)
+     const y=base(x,z,level)
      if(abs(dx*box.right.x+dz*box.right.z)>width||
         abs(dx*box.back.x+dz*box.back.z)>length)return y
      return max(y,box.vertical({x,z})[1])

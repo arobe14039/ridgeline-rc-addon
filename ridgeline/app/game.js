@@ -2,6 +2,10 @@ import {createRescue} from './rescue.js'
 import {diffNames} from './drivetrain.js'
 import {createSound} from './audio.js'
 import {buildKitchen} from './kitchen.js'
+import {buildPlayroom} from './bedroom.js'
+import {items} from './shared.js'
+import {playPlaces,playRegion,offRoom,guard,pilot,dropStart,chartColor,loop,lane} from './playroom.js'
+import {createStunts} from './stunts.js'
 import {tablePlaces,offTable,bumpProps,tableRegion,raceLine} from './tabletop.js'
 import {createGarage} from './garage.js'
 import {tune,clean} from './tuning.js'
@@ -18,9 +22,9 @@ import {Crawler,STEP,collideRigs,supportOnRigs} from './physics.js'
 import * as T from './node_modules/three/build/three.module.js'
 const $=id=>document.getElementById(id),desert=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.05,350),gl=new T.WebGLRenderer({antialias:true,alpha:true})
 let scene=desert,course=0,revision=-1,host=null,places,extent,unit
-const courses=['Red Rock Pass','Kitchen Workshop']
+const courses=['Red Rock Pass','Kitchen Workshop','Playroom Speedway']
 function region(x,z){
- return course?tableRegion(x,z):rockRegion(x,z)
+ return course===2?playRegion(x,z):course?tableRegion(x,z):rockRegion(x,z)
 }
 document.body.append(gl.domElement)
 function resize(){gl.setPixelRatio(Math.min(devicePixelRatio,1.6));gl.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
@@ -46,8 +50,11 @@ scene.add(sun,sun.target,ambient)
 const weather=createWeather(scene,sun,ambient)
 const {terrain,height:rockHeight}=buildWorld()
 let rescue
-const terrainHeight=(x,z)=>course?rescue.height(x,z):rockHeight(x,z)
-terrainHeight.grip=(x,z)=>course?kitchen.height.grip(x,z):rockHeight.grip(x,z)
+// `level` is the chassis height: on layered courses it picks the deck the
+// driver is on, so the camera and shadows ignore bridges overhead.
+let level=Infinity
+const terrainHeight=(x,z,y=level)=>course?rescue.height(x,z,y):rockHeight(x,z)
+terrainHeight.grip=(x,z)=>course?stages[course].height.grip(x,z):rockHeight.grip(x,z)
 const data=document.createElement('canvas');data.width=data.height=1024
 let ctx=data.getContext('2d')
 ctx.fillStyle='#eee';ctx.fillRect(0,0,1024,1024)
@@ -98,8 +105,9 @@ for(let [geo,groups] of batches){
  if(geo!==mesa){a.computeBoundingSphere();details.push(a)}
  }
 }
-const kitchen=buildKitchen()
-rescue=createRescue(kitchen,packet=>{
+const kitchen=buildKitchen(),playroom=buildPlayroom(),stunts=createStunts()
+const stages=[null,Object.assign(kitchen,{items}),playroom]
+rescue=createRescue(stages,packet=>{
  if(packet.action==='right'){
    rescue.release()
    teleport({x,z,a})
@@ -109,10 +117,11 @@ rescue=createRescue(kitchen,packet=>{
 })
 function loadCourse(index){
  course=index
- scene=course?kitchen.scene:desert
- rescue.course(scene,index,course?kitchen.solid:rockHeight)
- places=course?tablePlaces:rockPlaces
- extent=course?66:rockExtent
+ scene=course?stages[course].scene:desert
+ level=Infinity
+ rescue.course(scene,index,course?stages[course].solid:rockHeight)
+ places=[rockPlaces,tablePlaces,playPlaces][course]
+ extent=[rockExtent,66,78][course]
  unit=extent/360
  document.title='Ridgeline RC • '+courses[course]
  for(const el of document.querySelectorAll('header section:first-child small,#atlas strong'))el.textContent=courses[course].toUpperCase()
@@ -154,7 +163,7 @@ function shadows(rig){
 rigs.set(selection,shadows(car))
 function choose(index){
  if(index===selection)return
- const slot=stable()?{x,z,a}:safe.at(-1)
+ const slot=stable()?{x,z,a,y:sim.p.y}:safe.at(-1)
  car.p.visible=rigs.get(selection).root.visible=false
  rescue.release()
  selection=index
@@ -176,7 +185,9 @@ function stable(){
 }
 function teleport(point){
  rescue.release()
+ stunts.reset()
  sim.supportHeight=null
+ level=point.y??Infinity
  sim.reset(point.x,point.z,point.a)
  if(selection===2){
    sim.p.set(point.x,terrainHeight(point.x,point.z)+4.7,point.z)
@@ -185,7 +196,7 @@ function teleport(point){
    sim.wheels.forEach(w=>w.load=w.spin=0)
  }
  x=sim.p.x;z=sim.p.z;a=sim.yaw
- cameraHeight=sim.p.y;speed=accumulator=orbit=0
+ level=cameraHeight=sim.p.y;speed=accumulator=orbit=0
 }
 function recover(reset=false){
  if(reset)safe=[camp]
@@ -194,12 +205,12 @@ function recover(reset=false){
 }
 function remember(){
  if(stable()&&hypot(x-safe.at(-1).x,z-safe.at(-1).z)>3){
-  safe.push({x,z,a})
+  safe.push({x,z,a,y:sim.p.y})
   if(safe.length>64)safe.shift()
  }
 }
 const garage=createGarage(gl,resize,settings=>{
- const slot=stable()?{x,z,a}:safe.at(-1)
+ const slot=stable()?{x,z,a,y:sim.p.y}:safe.at(-1)
  const model=tune(fleet[selection],settings)
  builds[selection]=model
  try{localStorage.setItem('build:'+model.id,JSON.stringify(model.settings))}catch{}
@@ -246,7 +257,7 @@ let socket,id,others=new Map(),states=[],sequence=0,joining=true
 function freeSpot(point){
  for(let row=0;row<8;row++)for(const column of [0,1,-1,2,-2,3,-3]){
    const X=point.x+column*2.65,Z=point.z+row*4
-   if(course?offTable(X,Z,2):max(abs(X),abs(Z))>extent-4)continue
+   if(course===2?offRoom(X,Z,3):course?offTable(X,Z,2):max(abs(X),abs(Z))>extent-4)continue
    if(![...others.values()].some(o=>abs(o.X-X)<2.6&&abs(o.Z-Z)<3.9))return {...point,x:X,z:Z}
  }
  return point
@@ -327,7 +338,9 @@ function connect(){
 let query=location.search,escort=null,tourClock=0,idle=0
 const routes=[
  {x:0,z:14,a:-PI/2,line:(u,v)=>hypot(u,v)-14},
- {x:-26,z:44,a:-PI/2,line:(u,v)=>raceLine(u,v-32)}
+ {x:-26,z:44,a:-PI/2,line:(u,v)=>raceLine(u,v-32)},
+ // Trucks cannot hold the loop: they join after the jump.
+ {...dropStart,pilot:true,truck:{x:10,z:-20.6,a:PI/2}}
 ]
 const home=createHome({enter(lobby){
  const q=new URLSearchParams({room:lobby.room})
@@ -343,12 +356,13 @@ const home=createHome({enter(lobby){
 }})
 function tourStart(){
  idle=0
- safe=[routes[course]]
- teleport(routes[course])
+ const start=selection!==3&&routes[course].truck||routes[course]
+ safe=[start]
+ teleport(start)
 }
 function tour(dt,now){
  tourClock+=dt
- if(tourClock>34){tourClock=0;home.fade(()=>{switchCourse(1-course);tourStart()})}
+ if(tourClock>34){tourClock=0;home.fade(()=>{switchCourse((course+1)%3);tourStart()})}
  const up=new V(0,1,0).applyQuaternion(sim.q).y
  idle=speed<.35||(selection!==2&&up<.35)?idle+dt:0
  if(idle>5)tourStart()
@@ -360,6 +374,7 @@ function tour(dt,now){
    escort.fly(new V(px,py,pz),new T.Quaternion().setFromEuler(new T.Euler(-.13,t-PI/2,.22,'YXZ')),min(1,dt*4))
  }
  if(selection===2)return {gas:.55,steering:.28}
+ if(routes[course].pilot)return pilot(sim)
  const {line}=routes[course],e=.2,d=line(x,z)
  const gx=(line(x+e,z)-line(x-e,z))/(2*e),gz=(line(x,z+e)-line(x,z-e))/(2*e)
  const pull=max(-1,min(1,d*.35))
@@ -399,7 +414,7 @@ $('rescue').onclick=rescueMenu
 function show(title){
  courseMenu()
  $('title').textContent=title
- $('info').innerHTML=(course?'Take 4L up the Flour Alps or over Pantry Pass. Head south in 4H for the Kitchen Cup circuit.':'Explore in any direction. Use 4L for rock climbs and 4H for open ground. Recover returns you to stable terrain.')+'<hr>'+states.map(([uid,X,Z])=>(uid===id?'You':'Driver '+uid)+' · '+region(X,Z)[0]).join('<br>')
+ $('info').innerHTML=(course===2?'Launch from the bed down the Mega Drop, hold the throttle through the loop and line up early for the Gap Jump. Crawlers can climb Blanket Mountain to reach the start.':course?'Take 4L up the Flour Alps or over Pantry Pass. Head south in 4H for the Kitchen Cup circuit.':'Explore in any direction. Use 4L for rock climbs and 4H for open ground. Recover returns you to stable terrain.')+'<hr>'+states.map(([uid,X,Z])=>(uid===id?'You':'Driver '+uid)+' · '+region(X,Z)[0]).join('<br>')
  const help=document.createElement('p')
  help.textContent=activePad===null?'M opens the map · R recovers · G shifts range · C changes view.':'Xbox · LS steer · RT drive · LT reverse · A brake · LB precision · X shift · B recover · Y camera · RB garage · RS orbit · View opens map. D-pad to navigate, A to select, B to close.'
  $('info').prepend(help)
@@ -435,7 +450,7 @@ function show(title){
  rescue.menu($('actions'),sim,states,course,host===id)
  if(selection===3&&title!=='RESCUE'){
    $('info').textContent='Apex 27 · Hold throttle, steer and tap Space or Xbox A to slide. Release the brake and ease the steering back to straighten out.'
-   if(course){
+   if(course===1){
      const grid=document.createElement('button')
      grid.textContent='Kitchen Cup start'
      grid.onclick=()=>{
@@ -445,6 +460,15 @@ function show(title){
      }
      chooser.after(grid)
    }
+ }
+ if(course===2&&selection!==2&&title!=='RESCUE'){
+   const gate=document.createElement('button')
+   gate.textContent='Mega Drop start'
+   gate.onclick=()=>{
+     if(low)shift()
+     teleport(dropStart);safe.push(dropStart);panel.close()
+   }
+   chooser.after(gate)
  }
  if(title==='RESCUE'){
    $('info').textContent='Select an orange anchor or offer a tow. Hold Q / F or D-pad up / down to reel in or pay out. T or D-pad right detaches. The winch bumper increases pulling force.'
@@ -463,19 +487,22 @@ chart.width=chart.height=cells
 const paper=chart.getContext('2d'),image=paper.createImageData(cells,cells)
 chartTerrain()
 function chartTerrain(){
-const chartHeight=course?kitchen.height:rockHeight
+const chartHeight=course?stages[course].height:rockHeight
 for(let j=0;j<cells;j++)for(let i=0;i<cells;i++){
  const u=i*unit-extent,v=j*unit-extent,h=chartHeight(u,v)
  const east=chartHeight(u+unit,v),north=chartHeight(u,v-unit)
  const light=max(.34,min(1.35,.84+1.1*(east-north)))
  const contour=floor(h/2)!==floor(east/2)||floor(h/2)!==floor(north/2)
  const shade=(contour?.71:1)*light
- const value=min(1,max(0,course?h/7:(h+2)/19))
+ const value=min(1,max(0,course===2?h/16:course?h/7:(h+2)/19))
  const ink=(i+j*cells)*4
  image.data[ink]=(112+130*value)*shade
  image.data[ink+1]=(72+120*value)*shade
  image.data[ink+2]=(52+98*value)*shade
- if(course){
+ if(course===2){
+   const rgb=chartColor(u,v)
+   if(rgb)for(let c=0;c<3;c++)image.data[ink+c]=(rgb[c]*.8+value*50)*min(1.1,shade)
+ }else if(course){
    let rgb
    if(abs(raceLine(u,v-32))<4.8)rgb=[216,136,58]
    else if(abs(u)<24&&abs(v-32)<5)rgb=[48,86,107]
@@ -484,7 +511,7 @@ for(let j=0;j<cells;j++)for(let i=0;i<cells;i++){
    else if(u>26&&v< -6&&h>.03)rgb=u<42?[95,160,156]:[178,81,68]
    if(rgb)for(let c=0;c<3;c++)image.data[ink+c]=(rgb[c]+value*68)*shade
  }
- image.data[ink+3]=course&&offTable(u,v,0)?0:255
+ image.data[ink+3]=(course===2?offRoom(u,v):course&&offTable(u,v,0))?0:255
 }
 paper.putImageData(image,0,0)
 }
@@ -502,7 +529,7 @@ function drawMap(){
  large.clearRect(0,0,720,720);large.drawImage(chart,0,0)
  large.textAlign='center';large.lineJoin='round';large.strokeStyle='#1b1512';large.lineWidth=5
  for(const [i,[name,u,v,feature]] of places.entries()){
-  if(course&&i>0&&i<6)continue
+  if(course===1&&i>0&&i<6)continue
   const px=360+u/unit,py=360+v/unit+(course?18:0)
   for(const [line,label] of [name,feature].entries()){
    large.font=course?(line?'14px A':'19px B'):(line?'17px A':'27px B')
@@ -533,6 +560,10 @@ function hud(){
  m.font='bold 21px sans-serif';m.fillText('N',152+sin(a)*130,167-cos(a)*130)
  if(atlas.open)drawMap()
 }
+// Indoors the walls and tall furniture must not launch the chase camera.
+const viewHeight=(u,v)=>course!==2?terrainHeight(u,v):offRoom(u,v,1)?0:min(terrainHeight(u,v),level+7)
+const lookTarget=new V(),stuntSpot=new V()
+let stuntView=0
 let last=performance.now(),cameraHeight=sim.p.y
 const hints=document.querySelector('nav'),keyboardHints=hints.innerHTML
 let activePad=null,previous=[],menuStick=0
@@ -689,7 +720,7 @@ function frame(now){
  const touring=home.active
  if(touring){
    const auto=tour(dt,now)
-   gas=auto.gas;steering=auto.steering;brake=false
+   gas=auto.gas;steering=auto.steering;brake=!!auto.brake
    view=2
  }
 
@@ -706,6 +737,8 @@ function frame(now){
      const strafe=Number(!!keys.x)-Number(!!keys.z)||input.strafe||0
      fly(sim,STEP,gas,paused?0:steering,paused?0:lift,paused?0:strafe,rescue.loaded)
      sim.steer=terrainHeight(sim.p.x,sim.p.z)
+   }else if(course===2&&stunts.step(sim,panel.open||atlas.open?0:gas,STEP)){
+     // The loop rail carries the car this step.
    }else{
    supportOnRigs(sim,joining?[]:Array.from(others.values()).filter(o=>!o.fly))
    rescue.pull(sim,STEP)
@@ -715,8 +748,10 @@ function frame(now){
    if(!Number.isFinite(sim.p.lengthSq()+sim.v.lengthSq()+sim.q.lengthSq()+sim.omega.lengthSq())){
      recover();break
    }
-   if(course)bumpProps(sim,rescue.live)
+   if(course===1)bumpProps(sim,rescue.live)
+   else if(course===2)guard(sim,STEP)
    }
+   level=sim.p.y
    for(const [uid,o] of others){
      const b=o.proxy
      b.age+=STEP
@@ -727,7 +762,7 @@ function frame(now){
    impact=max(impact,hypot(vx-sim.v.x,vz-sim.v.z)-.16)
    for(const w of sim.wheels)impact=max(impact,(w.load-9)*.10)
    x=sim.p.x;z=sim.p.z;a=sim.yaw;speed=sim.v.length()
-   if(course?offTable(x,z,.55):max(abs(x),abs(z))>extent-3){recover();break}
+   if(course===2?offRoom(x,z,.6):course?offTable(x,z,.55):max(abs(x),abs(z))>extent-3){recover();break}
  }
  sound.update(sim,low,course,dt,impact,panel.open||atlas.open||touring)
  remember()
@@ -757,13 +792,22 @@ function frame(now){
  if(course)dist*=1.13
  if(touring)dist*=1.3
  cam.position.set(x+dist*sin(t),y+(close?1.49:[1.9,5,1.18][view]),z+dist*cos(t))
- cam.position.y=max(cam.position.y,terrainHeight(cam.position.x,cam.position.z)+.55)
+ if(course===2)cam.position.set(max(-73.6,min(73.6,cam.position.x)),cam.position.y,max(-63.6,min(63.6,cam.position.z)))
+ cam.position.y=max(cam.position.y,viewHeight(cam.position.x,cam.position.z)+.55)
  // Lift the chase camera over ridgelines between the lens and truck.
  for(let f=.2;f<1;f+=.1){
-  const obstruction=terrainHeight(x+dist*sin(t)*f,z+dist*cos(t)*f)
+  const obstruction=viewHeight(x+dist*sin(t)*f,z+dist*cos(t)*f)
   cam.position.y=max(cam.position.y,y+.25+(obstruction-y+.12)/f)
  }
- cam.lookAt(x-(close?0:2)*sin(t),y+(close?.26:view===2?.16:selection===3?.28:course?.83:.48),z-(close?0:2)*cos(t))
+ lookTarget.set(x-(close?0:2)*sin(t),y+(close?.26:view===2?.16:selection===3?.28:course?.83:.48),z-(close?0:2)*cos(t))
+ // Side-on stunt camera while the loop rail carries the car.
+ stuntView+=((course===2&&stunts.riding?1:0)-stuntView)*(1-Math.exp(-dt*7))
+ if(stuntView>.01){
+   const mid=loop.z+loop.shift/2
+   cam.position.lerp(stuntSpot.set(loop.x-2,loop.y+loop.radius*.8,mid+lane+loop.radius*2.1),stuntView)
+   lookTarget.lerp(stuntSpot.set(loop.x,loop.y+loop.radius*.95,mid),stuntView)
+ }
+ cam.lookAt(lookTarget)
  if(selection===2){
    const line=rescue.length
    const distance=[9+line*.42,4.5,13][view]
@@ -771,7 +815,7 @@ function frame(now){
    cam.position.y=max(cam.position.y,terrainHeight(cam.position.x,cam.position.z)+1)
    cam.lookAt(x,y-min(line+.7,y-terrainHeight(x,z))*.48,z)
  }
- if(course)kitchen.update(dt,x,z)
+ if(course)stages[course].update(dt,x,z)
  else {sun.target.position.set(x,y,z);weather.update(dt,cam,car,sim,gl.domElement.height)
  for(const batch of details){
   const {center,radius}=batch.boundingSphere

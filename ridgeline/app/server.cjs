@@ -5,7 +5,7 @@ const {createHash}=require('node:crypto')
 const files=[
  'height.js','helicopter.js','shared.js','rescue.js',
  'jolt.js','vendor/jolt-1.1.2.js','vendor/JOLT-LICENSE.txt',
- 'kitchen.js','workshop.js','tabletop.js','kitchen.jpg','oak.jpg','red-rock.jpg','workshop.jpg','game.js','home.js','audio.js','garage.js','tuning.js','physics.js','drivetrain.js','vehicle.js','models.js','weather.js','world.js',
+ 'kitchen.js','workshop.js','tabletop.js','playroom.js','stunts.js','bedroom.js','toys.js','kitchen.jpg','oak.jpg','red-rock.jpg','workshop.jpg','playroom.jpg','game.js','home.js','audio.js','garage.js','tuning.js','physics.js','drivetrain.js','vehicle.js','models.js','weather.js','world.js',
  'node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js',
  'node_modules/three/examples/jsm/utils/BufferGeometryUtils.js',
  'node_modules/three/build/three.module.js','node_modules/three/build/three.core.js',
@@ -71,7 +71,7 @@ hub.on('connection',(s,r)=>{
    try{
      const packet=JSON.parse(data)
      if(packet?.revision!==room.revision)return
-     if([0,1].includes(packet.course)&&packet.course!==room.course&&room.drivers.values().next().value===s){
+     if([0,1,2].includes(packet.course)&&packet.course!==room.course&&room.drivers.values().next().value===s){
        room.course=packet.course
        room.revision++
        room.shared.reset()

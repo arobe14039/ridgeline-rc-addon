@@ -1,12 +1,18 @@
 import {createWorld} from './jolt.js'
 import {items,anchors,span,ramp,hook} from './shared.js'
 import {surface,paperHeight,offTable} from './tabletop.js'
+import {playHeight,playItems,offRoom} from './playroom.js'
 import {vehicles as fleet} from './models.js'
 import {tune} from './tuning.js'
 const {min,max,hypot,sin,cos,abs}=Math
 const clamp=(n,a,b)=>min(b,max(a,n))
 const fixed=surface(paperHeight,undefined,true)
-let ground
+// Per course: loose props, the fixed ground and its sample grid.
+const stages=[null,
+ {items,sample:fixed,origin:-64,pitch:.5,outside:offTable},
+ {items:playItems,sample:(x,z)=>playHeight(x,z,1.5),origin:-76.8,pitch:.6,outside:(x,z)=>offRoom(x,z,.4)}
+]
+const grounds=[]
 // Sampled from buildWorld to avoid blocking every room on first anchor use.
 export const rockLevels=[-0.46786,0.50742,5.27561,1.7793,7.73685,9.43304,4.47339,4.86011,17.23828,-0.8254]
 const round=n=>Math.round(n*1000)/1000
@@ -19,7 +25,8 @@ const send=(s,msg)=>{if(s.readyState===1)s.send(JSON.stringify(msg))}
 
 // Jolt runs once per populated kitchen. Truck motion is a kinematic input.
 // Fixed terrain samples are shared between rooms, but the bodies are not.
-async function kitchenWorld(){
+async function kitchenWorld(course=1){
+ const stage=stages[course]
  const {J,world,bodies,pos,rot}=await createWorld(true)
  const all=new Set(),cars=new Map(),shapes=new WeakMap()
  const tmp=new J.Vec3()
@@ -43,20 +50,20 @@ async function kitchenWorld(){
    const id=b.GetID()
    bodies.RemoveBody(id);bodies.DestroyBody(id);all.delete(b)
  }
- if(!ground){
+ if(!grounds[course]){
    const cfg=new J.HeightFieldShapeSettings()
-   const count=256
+   const count=256,{origin,pitch,sample}=stage
    cfg.mSampleCount=count
-   cfg.mOffset.Set(-64,0,-64);cfg.mScale.Set(.5,1,.5)
+   cfg.mOffset.Set(origin,0,origin);cfg.mScale.Set(pitch,1,pitch)
    const samples=cfg.mHeightSamples
    samples.reserve(count*count)
-   for(let j=0;j<count;j++)for(let i=0;i<count;i++)samples.push_back(fixed(i*.5-64,j*.5-64))
+   for(let j=0;j<count;j++)for(let i=0;i<count;i++)samples.push_back(sample(i*pitch+origin,j*pitch+origin))
    const result=cfg.Create()
-   if(!result.IsValid())throw Error('Invalid kitchen terrain')
-   ground=result.Get();ground.AddRef()
+   if(!result.IsValid())throw Error('Invalid course terrain')
+   grounds[course]=result.Get();grounds[course].AddRef()
    result.Clear();J.destroy(cfg)
  }
- create(ground,0,0,0,J.EMotionType_Static)
+ create(grounds[course],0,0,0,J.EMotionType_Static)
  function spawn(o){
    let shape
    if(o.kind==='book'){
@@ -65,7 +72,7 @@ async function kitchenWorld(){
    else shape=new J.CylinderShape(o.h,o.r,.015)
    return create(shape,o.x,o.y,o.z,J.EMotionType_Dynamic,o.mass,o.kind==='pencil'?Math.PI/2:0)
  }
- const loose=items.map(spawn)
+ const loose=stage.items.map(spawn)
  function step(drivers,dt){
    for(const [s,b] of cars)if(!drivers.has(s)||airborne(s)||!s.state||shapes.get(s)!==s.state[18]){remove(b);cars.delete(s)}
    for(const s of drivers){
@@ -89,8 +96,8 @@ async function kitchenWorld(){
    world.Step(dt,2)
    loose.forEach((b,i)=>{
      const [x,y,z]=xyz(b.GetPosition())
-     if(offTable(x,z)||y< -2||y>25||!Number.isFinite(x+y+z)){
-       remove(b);loose[i]=spawn(items[i])
+     if(stage.outside(x,z)||y< -2||y>25||!Number.isFinite(x+y+z)){
+       remove(b);loose[i]=spawn(stage.items[i])
      }
    })
  }
@@ -125,14 +132,14 @@ export function sharedRoom(room){
    const generation=++epoch
    physics?.dispose();physics=null;links=[];requests=[];prev=[]
    sag=roll=v=w=tick=0
-   if(!dispose&&room.course)kitchenWorld().then(next=>{
+   if(!dispose&&room.course)kitchenWorld(room.course).then(next=>{
      if(epoch!==generation)next.dispose()
      else physics=next
-   }).catch(e=>console.error('Kitchen physics unavailable',e))
+   }).catch(e=>console.error('Course physics unavailable',e))
  }
  function anchor(index){
    const [x,z]=anchors[room.course][index]
-   return [x,(room.course?fixed(x,z):rockLevels[index])+.8,z]
+   return [x,(room.course===2?playHeight(x,z):room.course?fixed(x,z):rockLevels[index])+.8,z]
  }
  function connect(s,b,index){
    const p=hook(s.state,!!b),q=b?hook(b.state):anchor(index)
@@ -182,7 +189,7 @@ export function sharedRoom(room){
      catch(e){console.error('Shared prop simulation stopped',e);physics.dispose();physics=null;tick=0}
    }
    let load=0,tilt=0
-   if(room.course)for(const s of drivers){
+   if(room.course===1)for(const s of drivers){
      if(!s.state||airborne(s))continue
      const [x,y,z]=bodyPos(s)
      if(abs(x)>2||z< -19||z> -3||y>4.9)continue
@@ -204,7 +211,7 @@ export function sharedRoom(room){
        if(Date.now()>l.until)l.rate=0
        l.length=clamp(l.length+l.rate*3.2*dt,.75,12)
        const [x,y,z]=bodyPos(a),p=[x,y-.74,z]
-       const floor=room.course?fixed(x,z):a.state[12]
+       const floor=room.course===1?fixed(x,z):a.state[12]
        const tip=[x,max(floor+.13,p[1]-l.length),z]
        const roof=s=>[s.state[1],s.state[7]+(fleet[s.state[18]].roof??.86),s.state[2]]
        let target=b
