@@ -11,6 +11,8 @@ The game opens on the home screen. Nothing is sent to the server until you pick 
 
 A lobby closes when its last driver leaves. Lobby names are visible to anyone who can reach the game, and the list shows at most 50 lobbies. Links that already include a room open straight into that room. Use **Leave to home screen** in the trail menu to come back. On a controller, use the D-pad to move, A to confirm and B to go back.
 
+Use **Fullscreen** on the home screen or the **⛶** button in the game toolbar to fill the screen. Press it again to leave fullscreen, or use Escape on desktop. Some mobile browsers and embedded game windows do not support fullscreen; open the game in its own browser tab if the browser blocks it.
+
 ## Apex 27 RC drift racer
 
 [View the Apex 27 on the kitchen table](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/apex-27.jpg)

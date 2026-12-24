@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.7
+
+- Fullscreen buttons on the home screen and in-game toolbar toggle the entire game, including touch controls. Labels follow browser fullscreen changes, including Escape. Unsupported or blocked fullscreen requests show a short message.
+
 ## 1.11.6
 
 - Rescue is now a compact vehicle shortcut: recovery, return to camp, righting, nearby winch anchors and tow requests, garage and camera. Course selection, room actions, vehicle selection and general settings stay in the full menu.
