@@ -79,6 +79,7 @@ const wheelCache=new Map()
 function wheel(p,model){
  // Local +Z points outward until the wheel is attached to its hub.
  let w=wheelCache.get(model.id)
+ if(!w&&model.body==="k10"){w=magWheel();w.scale.setScalar(model.mm);wheelCache.set(model.id,w)}
  if(!w&&model.body==="jeep"){w=steelWheel(model);wheelCache.set(model.id,w)}
  if(!w){
  w=new T.Group()
@@ -823,7 +824,7 @@ export function fitVehicle(rig,model){
   rolling.children.forEach(o=>{
     o.userData.factoryMaterial??=o.material
     const m=o.userData.factoryMaterial
-    o.material=[ivory,alloy,bronze].includes(m)?coatings[pick.wheel]||m:m
+    o.material=[ivory,alloy,bronze,chrome].includes(m)?coatings[pick.wheel]||m:m
   })
   for(const part of ['rim','ballast']){
    const rim=accessory(parts,part,pick[part],base.body==='jeep')
@@ -834,7 +835,146 @@ export function fitVehicle(rig,model){
  })
 }
 
-const builders={expedition,jeep}
+// SCX30 K10, drawn in the same millimeter coordinate system as its shell.
+function magWheel(){
+ const w=new T.Group()
+ mesh(w,new T.LatheGeometry([[7,-6],[10,-8],[14,-7.9],[17,-6.8],[17.8,-5],[17.8,5],[17,6.8],[14,7.9],[10,8],[7,6],[7,-6]].map(p=>new T.Vector2(...p)),64),rubber).rotation.x=PI/2
+ for(let i=0;i<30;i++){
+   const row=group(w);row.rotation.z=i*tau/30
+   for(const s of [-1,1]){
+     const long=(i+(s+1)/2)%2
+     box(row,tread,s*.6,18.1,s*(long?2.2:3.1),2.45,1.8,long?5.8:3.8,.24).rotation.y=-s*.41
+     box(row,tread,0,17.4,s*6,2.9,1.5,3.2,.28).rotation.x=s*.42
+     box(row,rubber,0,15.6,s*7.55,2.1,long?3.7:2,.86,.19)
+   }
+ }
+ for(const r of [8.7,9.15,13.3])ring(w,rubber,0,0,7.94,r,.17)
+ disc(w,alloy,0,0,0,7.95,13,48)
+ disc(w,chrome,0,0,6.58,7.72,.5,64)
+ ring(w,chrome,0,0,7.25,7.53,.59)
+ ring(w,steel,0,0,6.97,6.81,.19)
+ for(let i=0;i<5;i++){
+   const spoke=group(w);spoke.rotation.z=i*tau/5
+   box(spoke,seal,0,5.3,6.89,4.45,2.3,.45,.22)
+   ring(spoke,chrome,0,5.3,7.09,1.12,.13,24).scale.x=1.96
+ }
+ for(let i=0;i<6;i++)disc(w,steel,3*cos(i*PI/3),3*sin(i*PI/3),7.3,.51,1.2,6)
+ disc(w,chrome,0,0,7.4,2.38,1.8)
+ disc(w,seal,0,0,8.32,1.86,.3,6)
+ return bake(w)
+}
+function pickup(b,model,paint,lamp){
+ const p=group(b);p.scale.setScalar(model.mm)
+ const amber=mat(0xee6818,.3,.22),bright=mat(0xe7ebf0,.72,.19),liner=mat(0x1c2127,.12,.71)
+ const rod=(m,r,...points)=>tube(p,m,r,points)
+ // Sweep the shoulder, crease, sill and rolled lips along the two cutouts.
+ for(const s of [-1,1]){
+   const rows=[],lip=[]
+   for(let j=0;j<=312;j++){
+     const z=-74+j*.5,d=Math.abs(Math.abs(z)-49.5)
+     const bottom=31+17*Math.sqrt(Math.max(0,1-(d/18.4)**2))
+     const flare=Math.max(0,1-d/21)
+     const f=(x,y)=>[s*x,y,z]
+     rows.push([f(27,bottom),f(29.5+flare,bottom),f(30.2+flare,bottom+.65),
+       f(30.6+flare,Math.max(bottom+1,39)),f(30.15,Math.max(bottom+1.3,40)),
+       f(30.65,51.5),f(30.85,52),f(30.4,52.7),f(29,54.4),f(28.7,56),f(26.9,56),f(26.9,bottom)])
+     if(d<19)lip.push(f(30.26+flare,bottom+.38))
+   }
+   const pos=[],uv=[],indices=[]
+   rows.forEach((row,i)=>row.forEach((v,j)=>{
+     pos.push(...v);uv.push(i/312,j/11)
+     const k=i*12+j
+     if(i&&j)indices.push(...(s>0?[k-13,k-12,k,k-13,k,k-1]:[k-13,k,k-12,k-13,k-1,k]))
+   }))
+   const g=new T.BufferGeometry()
+   g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+   g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+   g.setIndex(indices);g.computeVertexNormals();mesh(p,g,paint)
+   for(const end of [-1,1])tube(p,paint,.5,lip.filter(v=>v[2]*end>0))
+   for(const z of [-25,9.5,13])rod(trim,.13,[s*30,31,z],[s*30.45,42,z],[s*30.9,52,z],[s*29,55,z])
+   const side=group(p,s*30.72,0,0);side.rotation.y=s*PI/2
+   box(side,chrome,-s*3,52.4,.2,6.6,1.05,.72,.3)
+   box(side,seal,-s*3,52.45,.59,4.9,.46,.15)
+   plaque(side,s*20,51.8,.33,10,2.05,'SCX30','#252c32','#eeeeee')
+   plaque(side,s*32,47,.29,5.5,1.8,'V8','#c1c6cc','#19222a')
+   for(const z of [-69,77]){
+     box(side,chrome,-s*z,46,0,5.3,2.7,.53,.25)
+     box(side,z<0?amber:red,-s*z,46,.34,4.7,2.05,.35,.16)
+   }
+   rod(chrome,.55,[s*28,55,-18],[s*34,58,-20])
+   box(p,chrome,s*34,59,-20,5.5,3.5,1.8,.65)
+   box(p,steel,s*34,59,-19,4.9,2.9,.2)
+   box(p,trim,s*10,28,1,2.4,4,131,.7)
+   box(p,liner,s*15,42,-48,3,13,44,1.4)
+ }
+ // Hood crown, cowl and narrow vent windows on a tapered cab.
+ box(p,paint,0,52,-47,58,7.7,54,1.45)
+ box(p,paint,0,55.4,-46,31,1.55,53,.73)
+ box(p,paint,0,43,-7,55,23,38,1.6)
+ box(p,paint,0,64,10,53,19,3,1.25)
+ box(p,paint,0,73.34,-3,49.6,3.32,28,1.65)
+ box(p,glass,0,64.35,-20.5,48,21,1.3,.6).rotation.x=.586
+ box(p,seal,0,64.5,11.54,45.5,14.4,.74,.36)
+ box(p,glass,0,64.5,11.93,44.4,13.45,.46,.22)
+ for(const s of [-1,1]){
+   const side=group(p,s*27,55,0);side.rotation.z=s*.181
+   const path=new T.Shape()
+   path.moveTo(26,0);path.lineTo(15,16);path.quadraticCurveTo(14,17,12,17)
+   path.lineTo(-6,17);path.quadraticCurveTo(-8,17,-8,15);path.lineTo(-8,0);path.closePath()
+   panel(side,glass,path,.6,.18).rotation.y=PI/2
+   rod(paint,1.4,[s*27.6,55,-26.5],[s*24,72.4,-15.7])
+   rod(paint,1.65,[s*27.6,55,9],[s*23.6,72.4,8.3])
+   rod(chrome,.29,[s*27.85,55,-18],[s*25.5,67,-15.2])
+   rod(bright,.19,[s*27.9,55,-25],[s*27.9,55,8])
+   rod(trim,.4,[s*23,56,-26],[s*4,56.3,-25])
+ }
+ // Bed liner with raised wheel tubs and twin tubular sport bars.
+ box(p,liner,0,42,47,55,3,68,.8)
+ for(let x=-24;x<=24;x+=2)box(p,trim,x,43.6,47,1,.82,67,.4)
+ box(p,liner,0,49,13,55,13,2,.65)
+ for(const s of [-1,1]){
+   box(p,liner,s*26.6,49,47,1.4,13,68,.48)
+   box(p,liner,s*22,45,49.5,12,10,34,3)
+   rod(chrome,1.35,[s*21,74,17],[s*25.5,56,44])
+   box(p,chrome,s*26,56,44,5.5,1,6,.45)
+ }
+ for(const z of [15,18.3])rod(chrome,1.27,[-23,55,z],[-22,71,z],[-21,73,z],[-18,73.7,z],[0,73.7,z],[18,73.7,z],[21,73,z],[22,71,z],[23,55,z])
+ box(p,paint,0,44.6,81,59,22,3,1)
+ box(p,paint,0,45,82.5,53,15,1.25,.6)
+ box(p,paint,0,54.3,82.45,54,1.55,1,.48)
+ // Raised, body-colored tailgate lettering.
+ const glyphs={C:[7,4,4,4,7],H:[5,5,7,5,5],E:[7,4,7,4,7],V:[5,5,5,5,2],R:[6,5,6,5,5],O:[7,5,5,5,7],L:[4,4,4,4,7],T:[7,2,2,2,2]}
+ Array.from('CHEVROLET').forEach((letter,i)=>glyphs[letter].forEach((bits,j)=>{
+   for(let k=0;k<3;k++)if(bits&(4>>k))box(p,paint,4.82*(i-4)+1.12*(k-1),44.7+1.35*(2-j),83.19,1.12,1.35,.42,.055)
+ }))
+ box(p,bright,0,43,-73.4,59.7,16.7,2.4,1)
+ box(p,trim,0,43,-74.65,56.8,14.5,.7,.33)
+ for(let i=-4;i<=4;i++)box(p,steel,0,43+i*1.34,-75.11,41,.35,.4)
+ box(p,bright,0,43,-75.45,45,4.2,1,.4)
+ plaque(p,0,43,-76,28,3.78,'C H E V R O L E T','#ced1d5','#222329').rotation.y=PI
+ box(p,paint,0,52,-74,58,4.8,1.7,.8)
+ box(p,chrome,0,52,-75,6.8,2.25,.65,.25)
+ box(p,chrome,0,52,-75,3.1,3.4,.7,.25)
+ const blue=mat(0x146db4)
+ box(p,blue,0,52,-75.4,6,1.5,.3)
+ box(p,blue,0,52,-75.4,2.5,2.7,.3)
+ for(const s of [-1,1]){
+   const x=s*23
+   box(p,chrome,x,43,-75,11,14.3,1.3,.56)
+   ring(p,steel,x,44,-75.9,4.68,.74)
+   disc(p,led,x,44,-76,4,.6)
+   for(let k=-3;k<=3;k++)box(p,bright,x+k,44,-76.34,.14,2*Math.sqrt(16-k*k),.09)
+   box(p,amber,x,37.6,-75.76,7,1.5,.65,.3)
+   box(p,chrome,s*28.1,44,82.7,3.9,15,1.9,.89)
+   box(p,lamp,s*28.1,43,83.62,3.05,10.8,.92,.42)
+   box(p,bright,s*28.1,49.5,83.61,3,2,.65,.3)
+   for(const y of [39,46.8])box(p,red,s*28.1,y,84.12,3.08,.4,.16)
+ }
+ for(const z of [-74.5,82.4])box(p,bright,0,33,z,62,5.1,4,1.15)
+ box(p,trim,0,30.8,83,6.2,3.6,2.4,.5)
+ box(p,seal,0,31,84.25,3.4,2.5,.5)
+}
+const builders={expedition,jeep,k10:pickup}
 const presets=new Map()
 function jeepLeaf(parent,x,z){
  const anchor=-.205,half=.43,geometry=new T.BufferGeometry(),positions=[],indices=[]
@@ -902,26 +1042,26 @@ export function buildVehicle(scene,config,color=config.color){
   if(o.material===preset.lamp)o.material=lamp
  })
  p.add(b);b.position.y=model.offset
- const whip=rcAntenna(p,model.body==='jeep'?-.60:-.669,model.offset+(model.body==='jeep'?.57:.52),model.body==='jeep'?1.34:1.43,paint)
+ const whip=model.body==='k10'?rcAntenna(p,-27.8*model.mm,27*model.mm,74*model.mm,paint):rcAntenna(p,model.body==='jeep'?-.60:-.669,model.offset+(model.body==='jeep'?.57:.52),model.body==='jeep'?1.34:1.43,paint)
  for(const [x,z] of model.corners){
   const mount=group(p,x,0,z),tire=group(mount)
   wheel(tire,model).rotation.y=Math.sign(x)*PI/2
   const shock=group(p,x*.67,.223,z)
   disc(shock,steel,0,-.5,0,.027,1,12).rotation.x=0
-  if(model.body!=="jeep")for(let i=0;i<9;i++)ring(shock,red,0,-.07-i*.1,0,.054,.009,14).rotation.x=PI/2
+  if(model.body!=="jeep")for(let i=0;i<9;i++)ring(shock,model.body==="k10"?steel:red,0,-.07-i*.1,0,.054,.009,14).rotation.x=PI/2
   bake(shock)
   const link=model.body==='jeep'?null:box(p,alloy,0,0,0,.061,1,.065)
   const leaf=model.body==='jeep'?jeepLeaf(p,x*.56,z):null
   wheels.push({mount,tire,shock,link,leaf,parts:group(tire)})
  }
- const axles=model.body==='jeep'?[-1,1].map(end=>{
+ const axles=['jeep','k10'].includes(model.body)?[-1,1].map(end=>{
   const pair=wheels.filter(w=>Math.sign(w.mount.position.z)===end)
   const housing=group(p),bar=box(housing,alloy,0,0,0,1,.075,.075,.014)
   const diff=mesh(housing,new T.SphereGeometry(.13,16,12),alloy);diff.scale.set(1,.8,1.15)
   return {pair,housing,bar,diff}
  }):[]
  const rig={model,p,b,wheels,axles,lamp,paint,cabin,tint,whip,cabinStock:cabin.color.getHex(),tintStock:tint.color.getHex(),extras:group(p),factory:paint.color.getHex(),
-  wheelScale:{[summit.id]:new V(1,1,1),[cj5.id]:new V(cj5.radius/14,cj5.radius/14,cj5.width/7.5)},
+  wheelScale:{'scx30-k10':new V().setScalar(model.mm??1),[summit.id]:new V(1,1,1),[cj5.id]:new V(cj5.radius/14,cj5.radius/14,cj5.width/7.5)},
   handwheel:b.getObjectByName('handwheel')}
  fitVehicle(rig,config)
  return rig

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.15.0
+
+- Added the factory-green SCX30 Chevrolet K10 with a pickup bed, tubular chrome bars, five-slot mags, working suspension and a flexible RC antenna. Select it in the trail menu in single player, split screen or online.
+
 ## 1.14.0
 
 - Added optional two-player split screen in any room. Press X on a spare Xbox controller or keyboard to join. Both drivers have their own camera, vehicle, menu and garage saves.

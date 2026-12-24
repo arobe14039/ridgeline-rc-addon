@@ -84,7 +84,7 @@ hub.on('connection',(s,r)=>{
        return
      }
      const a=packet.state
-     if(Array.isArray(a)&&(a.length===47||a.length===51)&&[0,1,2,3].includes(a[17])&&a.every(n=>Number.isFinite(n)&&Math.abs(n)<10000)){if(s.state&&s.state[18]!==a[17])room.shared.release(s);updateTruck(s,a)}
+     if(Array.isArray(a)&&(a.length===47||a.length===51)&&[0,1,2,3,4].includes(a[17])&&a.every(n=>Number.isFinite(n)&&Math.abs(n)<10000)){if(s.state&&s.state[18]!==a[17])room.shared.release(s);updateTruck(s,a)}
    }catch{}
  })
 })

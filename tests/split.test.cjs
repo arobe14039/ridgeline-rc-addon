@@ -14,7 +14,7 @@ const assert=require('node:assert/strict')
  await page.route('**/game.js',async r=>{
    const response=await r.fetch()
    const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replace('if(selection||course)trailCamera','if(false)trailCamera').replaceAll('gl.render(scene,cam)','void 0')+
-   `\nwindow.tick=n=>{for(let i=0;i<n;i++)frame(last+20);return [z,activePad,low,selection,cam.aspect,course]}`
+   `\nwindow.peerModels=()=>Array.from(others.values(),r=>r.model.id);window.tick=n=>{for(let i=0;i<n;i++)frame(last+20);return [z,activePad,low,selection,cam.aspect,course]}`
    await r.fulfill({response,body})
  })
  await page.goto((process.env.GAME_URL||'http://localhost:3000')+'/?room=split-'+Date.now())
@@ -41,6 +41,13 @@ const assert=require('node:assert/strict')
  await guest.click('#menu')
  await guest.getByText('Apex 27',{exact:false}).click()
  assert.equal((await tick(guest))[3],3)
+ await guest.click('#menu')
+ await guest.getByText('SCX30',{exact:false}).click()
+ assert.equal((await tick(guest))[3],4)
+ await page.waitForFunction(()=>peerModels().includes('scx30-k10'))
+ await guest.click('#garageBtn')
+ assert.match(await guest.locator('#gname').textContent(),/K10/)
+ await guest.click('#gcancel')
  assert.equal((await tick(page))[3],0)
  await guest.click('#joinLocal')
  assert.equal((await tick(page))[4],before[4])

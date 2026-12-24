@@ -26,6 +26,14 @@ Start driving in any room. Press **X** on a second Xbox controller or the keyboa
 
 Rendering two views uses extra graphics memory and may reduce frame rate.
 
+## SCX30 Chevrolet K10
+
+Open the trail menu and choose **SCX30 · Chevrolet K10**. The factory build uses green paint, chrome bumpers, a ribbed black bed and five-slot wheels. The flexible antenna is cosmetic. Switch to 4L for slower climbs.
+
+The [Axial SCX30 K10](https://www.axialadventure.com/product/axial-1-30-scx30-chevrolet-k10-4x4-truck-brushed-rtr/AXI-2260.html) measures 161 × 77 × 75 mm with a 99 mm wheelbase. The game scales those proportions to the other crawlers. Panel shapes and tire dimensions are estimated from photos. The simulation uses game-scale mass, gearing and suspension tuning.
+
+[Front view](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/k10-front.jpg) · [Bed and tailgate](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/k10-rear.jpg)
+
 ## Apex 27 RC drift racer
 
 [View the Apex 27 on the kitchen table](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/apex-27.jpg)

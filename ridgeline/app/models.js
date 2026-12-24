@@ -36,7 +36,23 @@ export const cj5=defineVehicle({
  droop:.277,bump:.122,spring:9.81/(4*(.277-ride)),inertia:[.84,.97,.34],
  shell:jeepShell.map(([x,y,z,r])=>[x*inch,y*inch-ride,z*inch,r*inch])
 })
-export const fleet=[summit,cj5]
+// Axial SCX30 Chevrolet K10. Normalize the 99 mm wheelbase to the trail fleet.
+// Body coordinates use millimeters above the ground at static ride height.
+const mm=1.88/99
+const pickupShell=[]
+for(const s of [-1,1]){
+ for(const z of [-71,-18,17,77])pickupShell.push([s*26,36,z,4])
+ for(const z of [-12,6])pickupShell.push([s*18,70,z,5])
+ for(const z of [-68,70])pickupShell.push([s*25,51,z,5])
+}
+pickupShell.push([0,22,0,5],[0,37,-72,4],[0,36,81,4])
+export const k10=defineVehicle({
+ id:'scx30-k10',body:'k10',color:0x69b3b2,massDrop:.06,mm,
+ wheelbase:99*mm,track:61*mm,radius:19*mm,width:16*mm,
+ offset:-29*mm,droop:10*mm+.108,bump:.072,spring:9.81/(4*.108),
+ roof:46*mm,inertia:[.91,1.04,.395],
+ shell:pickupShell.map(([x,y,z,r])=>[x*mm,(y-29)*mm,z*mm,r*mm])
+})
 
 // Compact die-cast touring car. Keep the antenna and rear wing out of the contact shell.
 const raceShell=[]
@@ -50,4 +66,5 @@ export const racer=defineVehicle({
  inertia:[.44,.57,.175],shell:raceShell,halfLength:1.17,roof:.49
 })
 // Stable multiplayer IDs, including the existing aircraft at index 2.
-export const vehicles=[...fleet,{...summit,id:'kestrel-h1',body:'heli'},racer]
+export const fleet=[summit,cj5,k10]
+export const vehicles=[summit,cj5,{...summit,id:'kestrel-h1',body:'heli'},racer,k10]

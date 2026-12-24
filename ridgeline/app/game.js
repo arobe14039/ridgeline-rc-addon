@@ -459,7 +459,7 @@ function show(title){
  const chooser=document.createElement('div')
  chooser.id='vehicles'
  chooser.innerHTML='<small>VEHICLE · FREE ROAM</small>'
- ;['Summit 01','1976 Jeep CJ-5','Kestrel H1 · RC helicopter','Apex 27 · RC drift racer'].forEach((name,index)=>{
+ ;['Summit 01','1976 Jeep CJ-5','Kestrel H1 · RC helicopter','Apex 27 · RC drift racer','SCX30 · Chevrolet K10'].forEach((name,index)=>{
    const button=document.createElement('button')
    button.textContent=name
    button.setAttribute('aria-pressed',index===selection)

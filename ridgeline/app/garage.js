@@ -122,7 +122,7 @@ export function createGarage(gl,resize,apply){
    const race=base.body==='racer'
    buttons.forEach((b,i)=>b.hidden=race&&[16,17,18,19,20,22,23].includes(i))
    for(const label of $('glist').querySelectorAll('small'))label.hidden=race&&label.textContent==='ARMOR'
-   $('gname').textContent=race?'APEX 27':base.body==='jeep'?'1976 JEEP CJ-5':'SUMMIT 01'
+   $('gname').textContent=race?'APEX 27':base.body==='jeep'?'1976 JEEP CJ-5':base.body==='k10'?'SCX30 CHEVROLET K10':'SUMMIT 01'
    document.body.classList.add('editing');root.hidden=false
    stage.append(gl.domElement)
    zoom=race?.78:1;pitch=.29;angle=2.28

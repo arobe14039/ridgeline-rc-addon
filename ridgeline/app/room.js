@@ -81,6 +81,7 @@ async function kitchenWorld(course=1){
      let b=cars.get(s)
      if(!b){
        if(a[18]===3)tmp.Set(.61,.29,1.17)
+       else if(a[18]===4)tmp.Set(.731,.47,1.529)
        else tmp.Set(.88,.49,1.56)
        b=create(new J.BoxShape(tmp,.09),a[1],a[7]+(a[18]===3?.13:.28),a[2],J.EMotionType_Kinematic)
        cars.set(s,b);shapes.set(s,a[18])
