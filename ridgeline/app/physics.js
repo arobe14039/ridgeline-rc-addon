@@ -4,8 +4,8 @@ import {summit} from './models.js'
 import {Vector3 as V,Quaternion as Q} from './node_modules/three/build/three.module.js'
 
 export const STEP=1/180
-// Slow attitude influence, never an upright target or extra lift.
-export const AIR_PITCH={delay:.09,slew:1.6,acceleration:.65,rate:.6}
+// Responsive player-controlled pitch, never an upright target or extra lift.
+export const AIR_PITCH={delay:0,slew:24,acceleration:18,rate:3}
 const {abs,min,max,sin,cos,hypot}=Math
 const clamp=(x,l,h)=>max(l,min(h,x))
 export {heightField} from './height.js'
