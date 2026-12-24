@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {surface,paperHeight,heightFieldGrid,bumpProps} from '../ridgeline/app/tabletop.js'
+import {offTable,tableWidth,tableDepth,tableRegion,raceLine,surface,paperHeight,heightFieldGrid,bumpProps} from '../ridgeline/app/tabletop.js'
 import {Crawler} from '../ridgeline/app/physics.js'
 import {tune} from '../ridgeline/app/tuning.js'
 import {fleet} from '../ridgeline/app/models.js'
@@ -32,4 +32,55 @@ for(const base of fleet)test(base.id+' stops at the side of a can',()=>{
    assert.ok(rig.p.z>=5.53)
  }
  assert.ok(rig.p.z<5.6&&rig.p.y<1)
+})
+
+test('ten times the previous counter area with room for the original spawn lanes',()=>{
+ assert.equal(tableWidth*tableDepth,10*40*33)
+ for(const s of [-1,1]){
+   assert.equal(offTable(59*s,54*s,.55),false)
+   assert.equal(offTable(60*s,0,.55),true)
+   assert.equal(offTable(0,55*s,.55),true)
+ }
+ for(let i=-3;i<=3;i++)assert.equal(height(i*2.65,0),0)
+ assert.equal(tableRegion(-21,-37)[0],'Pantry Pass')
+ assert.equal(tableRegion(32,-11)[0],'Dish Stack')
+})
+for(const base of fleet)for(const [name,x,z,yaw,length,minimum] of [
+ ['pantry',-28,-37,-Math.PI/2,55,7],['flour',-45,-2,0,42,6],
+ ['trays',32,-3,0,39,4],['rolling pins',-55,5,-Math.PI/2,31,.72],
+ ['circuit straight',-25,44,-Math.PI/2,50,3.35],['towel',49,-2,0,40,.85]
+]){
+ test(base.id+' crosses '+name,()=>{
+  const rig=new Crawler(height,tune(base,[]))
+  rig.reset(x,z,yaw)
+  let top=0,travel=0
+  for(let i=0;i<length*165&&travel<length;i++){
+    rig.step(.85,0,false,true)
+    bumpProps(rig)
+    top=Math.max(top,rig.p.y)
+    travel=(x-rig.p.x)*Math.sin(yaw)+(z-rig.p.z)*Math.cos(yaw)
+  }
+  assert.ok(top>=minimum&&travel>=length,JSON.stringify({top,travel,pos:rig.p}))
+  assert.ok(rig.q.x**2+rig.q.z**2<.5)
+ })
+}
+
+const path=[]
+for(let i=0;i<58;i++)path.push([-29+i,44])
+for(let i=0;i<38;i++)path.push([29+12*Math.sin(i*Math.PI/38),32+12*Math.cos(i*Math.PI/38)])
+for(let i=0;i<58;i++)path.push([29-i,20])
+for(let i=0;i<38;i++)path.push([-29-12*Math.sin(i*Math.PI/38),32-12*Math.cos(i*Math.PI/38)])
+for(const m of fleet)test(m.id+' follows the Kitchen Cup loop in high range',()=>{
+ const rig=new Crawler(height,tune(m,[]))
+ rig.reset(-29,44,-Math.PI/2)
+ let i=0,maxDev=0
+ for(let k=0;k<18000&&i<path.length;k++){
+   const [x,z]=path[i],dx=x-rig.p.x,dz=z-rig.p.z
+   const e=Math.atan2(-dx,-dz)-rig.yaw
+   rig.step(.56,Math.max(-1,Math.min(1,2.2*Math.sin(e))),false,false);bumpProps(rig)
+   maxDev=Math.max(maxDev,Math.abs(raceLine(rig.p.x,rig.p.z-32)))
+   if(Math.hypot(dx,dz)<2.6)i++
+ }
+ assert.equal(i,path.length)
+ assert.ok(maxDev<2)
 })

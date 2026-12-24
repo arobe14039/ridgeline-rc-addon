@@ -43,3 +43,7 @@ The kitchen panorama and oak texture are adapted from [Brown Photostudio 02](htt
 ## Sound
 
 Sound starts after a click, tap or key press. When using a controller alone, some browsers require a click or tap first. The game menu has a Sound toggle saved in this browser. Motor pitch follows drivetrain speed and varies with gearing and upgrades. Sound pauses in menus and the garage.
+
+## Kitchen Workshop routes
+
+The original workbench sits in the middle of a 120 × 110 counter. Open the map with M or Xbox View. Head north to cross Pantry Pass from either end, northwest for flour climbs, or northeast for the dish steps and kitchen towel. The rolling pins are west of the starting area and the citrus slalom is east. Head south in high range to drive the Kitchen Cup loop around the RC pit mat. The circuit is free roam, with no required checkpoints or lap timer.

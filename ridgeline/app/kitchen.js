@@ -1,7 +1,8 @@
+import {furnish} from './workshop.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
-import {books,cans,rollers,deck,paperHeight,surface,heightFieldGrid} from './tabletop.js'
+import {terrainPatches,tableWidth,tableDepth,books,cans,rollers,deck,paperHeight,surface,heightFieldGrid} from './tabletop.js'
 const {max,sin,cos,hypot,PI}=Math
 export function buildKitchen(){
  const scene=new T.Scene(),loader=new T.TextureLoader()
@@ -10,6 +11,7 @@ export function buildKitchen(){
    tex.colorSpace=T.SRGBColorSpace
    return tex
  }
+ scene.fog=new T.FogExp2(0xffeacd,.008)
  const pano=image('kitchen.jpg')
  pano.mapping=T.EquirectangularReflectionMapping
  scene.background=scene.environment=pano
@@ -56,7 +58,11 @@ export function buildKitchen(){
  const wood=image('oak.jpg')
  wood.wrapS=wood.wrapT=T.RepeatWrapping;wood.repeat.set(2,1.7);wood.anisotropy=8
  const oak=mat(0xffdbb1,{map:wood,bumpMap:wood,bumpScale:.04,roughness:.4})
- box(oak,0,-.63,-5.5,40,1.26,33,.28)
+ // Join the old worktop to the rest of the counter without stretching its grain.
+ for(const x of [-tableWidth/3,0,tableWidth/3])for(const z of [-tableDepth/3,0,tableDepth/3]){
+   box(oak,x,-.63,z,tableWidth/3,1.26,tableDepth/3,.055)
+ }
+ const patches=terrainPatches()
  const foil=mat(0xebe8db,{metalness:.84,roughness:.24})
  const dark=mat(0x283039),cream=mat(0xffedbf),red=mat(0xe34222),blue=mat(0x007c89),yellow=mat(0xffad12)
  const card=mat(0xc78e55,{map:wood})
@@ -83,7 +89,7 @@ export function buildKitchen(){
  const pos=paper.attributes.position
  for(let i=0;i<pos.count;i++)pos.setY(i,.01+max(0,paperHeight(pos.getX(i),pos.getZ(i))))
  paper.computeVertexNormals()
- const height=surface(heightFieldGrid(pos.array))
+ const height=surface(heightFieldGrid(pos.array),patches)
  const papier=mat(0xfffafa,{map:news,flatShading:true,roughness:.93})
  const hill=new T.Mesh(paper,papier);hill.castShadow=hill.receiveShadow=true;scene.add(hill)
  for(const side of [-1,1])for(let i=0;i<4;i++)box(tape,-11+side*6.96,.032,-4-4*i,1.38,.025,.55,0,0,(rand()-.5)*.36)
@@ -213,6 +219,7 @@ export function buildKitchen(){
  })
  const [bx,bz,bw,bd,by]=books.at(-1)
  add(new T.PlaneGeometry(bw-.8,bd-.33),mat(0xffffff,{map:title,transparent:true}),bx,by+.009,bz,-PI/2)
+ furnish({scene,patches,box,mat,add,paint,ring,cylinder,shade,flag,placard,foil,cream,card,dark,red,blue,yellow,rand})
  // Batch static geometry by material to keep draw calls down.
  for(const [m,parts] of batches){
    const item=new T.Mesh(mergeGeometries(parts),m)
@@ -220,11 +227,14 @@ export function buildKitchen(){
    scene.add(item)
  }
  const dust=new T.BufferGeometry()
- dust.setAttribute('position',new T.Float32BufferAttribute(Array.from({length:420},()=>[(rand()-.5)*43,rand()*14,rand()*34-22]).flat(),3))
+ dust.setAttribute('position',new T.Float32BufferAttribute(Array.from({length:1350},()=>[(rand()-.5)*tableWidth,rand()*14,(rand()-.5)*tableDepth]).flat(),3))
  const flecks=new T.Points(dust,new T.PointsMaterial({size:.032,color:0xffeabd,transparent:true,opacity:.52,depthWrite:false}))
  scene.add(flecks)
  let time=0
- return {scene,height,update(dt){
+ return {scene,height,update(dt,x=0,z=0){
+   // Keep shadow resolution local even at the far corners.
+   sun.target.position.set(x,0,z)
+   sun.position.set(x-19,27,z-20)
    time+=dt
    flecks.position.set(.55*sin(time*.43),.28*sin(time*.65),.24*cos(time*.61))
  }}

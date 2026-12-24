@@ -1,6 +1,6 @@
 import {createSound} from './audio.js'
 import {buildKitchen} from './kitchen.js'
-import {tablePlaces,offTable,bumpProps} from './tabletop.js'
+import {tablePlaces,offTable,bumpProps,tableRegion,raceLine} from './tabletop.js'
 import {createGarage} from './garage.js'
 import {tune,clean} from './tuning.js'
 import {buildWorld,tiles,places as rockPlaces,region as rockRegion,wash,extent as rockExtent,cells} from './world.js'
@@ -13,9 +13,7 @@ const $=id=>document.getElementById(id),desert=new T.Scene(),cam=new T.Perspecti
 let scene=desert,kitchen,course=0,revision=-1,host=null,places=rockPlaces,extent=rockExtent,unit=.3
 const courses=['Red Rock Pass','Kitchen Workshop']
 function region(x,z){
- if(!course)return rockRegion(x,z)
- const dist=p=>Math.hypot(p[1]-x,p[2]-z)
- return places.reduce((a,b)=>dist(a)<dist(b)?a:b)
+ return course?tableRegion(x,z):rockRegion(x,z)
 }
 document.body.append(gl.domElement)
 function resize(){gl.setPixelRatio(Math.min(devicePixelRatio,1.6));gl.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
@@ -213,7 +211,7 @@ function roomUpdate(msg){
    scene=course?kitchen.scene:desert
    for(const {rig,root} of rigs.values())scene.add(rig.p,root)
    places=course?tablePlaces:rockPlaces
-   extent=course?23:rockExtent
+   extent=course?66:rockExtent
    unit=extent/360
    document.title='Ridgeline RC • '+courses[course]
    for(const el of document.querySelectorAll('header section:first-child small,#atlas strong'))el.textContent=courses[course].toUpperCase()
@@ -287,7 +285,7 @@ function courseMenu(){
 function show(title){
  courseMenu()
  $('title').textContent=title
- $('info').innerHTML=(course?'Crawl over paper peaks, climb the books or cross the craft-stick bridge. Recover if you slip off.':'Explore in any direction. Use 4L for rock climbs and 4H for open ground. Recover returns you to stable terrain.')+'<hr>'+states.map(([uid,X,Z])=>(uid===id?'You':'Driver '+uid)+' · '+region(X,Z)[0]).join('<br>')
+ $('info').innerHTML=(course?'Take 4L up the Flour Alps or over Pantry Pass. Head south in 4H for the Kitchen Cup circuit.':'Explore in any direction. Use 4L for rock climbs and 4H for open ground. Recover returns you to stable terrain.')+'<hr>'+states.map(([uid,X,Z])=>(uid===id?'You':'Driver '+uid)+' · '+region(X,Z)[0]).join('<br>')
  const help=document.createElement('p')
  help.textContent=activePad===null?'M opens the map · R recovers · G shifts range · C changes view.':'Xbox · LS steer · RT drive · LT reverse · A brake · LB precision · X shift · B recover · Y camera · RB garage · RS orbit · View opens map. D-pad to navigate, A to select, B to close.'
  $('info').prepend(help)
@@ -323,11 +321,20 @@ for(let j=0;j<cells;j++)for(let i=0;i<cells;i++){
  const light=max(.34,min(1.35,.84+1.1*(east-north)))
  const contour=floor(h/2)!==floor(east/2)||floor(h/2)!==floor(north/2)
  const shade=(contour?.71:1)*light
- const value=min(1,max(0,course?h/4:(h+2)/19))
+ const value=min(1,max(0,course?h/7:(h+2)/19))
  const ink=(i+j*cells)*4
  image.data[ink]=(112+130*value)*shade
  image.data[ink+1]=(72+120*value)*shade
  image.data[ink+2]=(52+98*value)*shade
+ if(course){
+   let rgb
+   if(abs(raceLine(u,v-32))<4.8)rgb=[216,136,58]
+   else if(abs(u)<24&&abs(v-32)<5)rgb=[48,86,107]
+   else if(abs(v+37)<3.2&&abs(u)<26)rgb=[182,135,61]
+   else if(u< -23&&v< -3&&h>.04)rgb=[183,175,158]
+   else if(u>26&&v< -6&&h>.03)rgb=u<42?[95,160,156]:[178,81,68]
+   if(rgb)for(let c=0;c<3;c++)image.data[ink+c]=(rgb[c]+value*68)*shade
+ }
  image.data[ink+3]=course&&offTable(u,v,0)?0:255
 }
 paper.putImageData(image,0,0)
@@ -345,10 +352,11 @@ function vehicleArrow(ctx,u,v,angle){
 function drawMap(){
  large.clearRect(0,0,720,720);large.drawImage(chart,0,0)
  large.textAlign='center';large.lineJoin='round';large.strokeStyle='#1b1512';large.lineWidth=5
- for(const [name,u,v,feature] of places){
-  const px=360+u/unit,py=360+v/unit
+ for(const [i,[name,u,v,feature]] of places.entries()){
+  if(course&&i>0&&i<6)continue
+  const px=360+u/unit,py=360+v/unit+(course?18:0)
   for(const [line,label] of [name,feature].entries()){
-   large.font=line?'17px A':'27px B'
+   large.font=course?(line?'14px A':'19px B'):(line?'17px A':'27px B')
    large.fillStyle=line?'#ffce92':'white'
    large.strokeText(label,px,py-32+line*21)
    large.fillText(label,px,py-32+line*21)
@@ -368,7 +376,7 @@ function hud(){
  $('region').textContent=region(x,z)[0].toUpperCase()
  const up=new V(0,1,0).applyQuaternion(sim.q)
  $('tilt').textContent=Math.round(Math.acos(max(-1,min(1,up.y)))*180/PI)+'°'
- m.clearRect(0,0,320,320);m.save();m.translate(160,160);m.rotate(a);m.scale(course?9:5,course?9:5);m.translate(-x,-z)
+ m.clearRect(0,0,320,320);m.save();m.translate(160,160);m.rotate(a);m.scale(course?4:5,course?4:5);m.translate(-x,-z)
  m.drawImage(chart,-extent,-extent,extent*2,extent*2)
  marker(m,0,0,'#ff9a36',course?.68:1.32)
  for(const o of others.values())marker(m,o.X,o.Z,'#52e2ff',1.12)
@@ -559,7 +567,7 @@ function frame(now){
   cam.position.y=max(cam.position.y,y+.25+(obstruction-y+.12)/f)
  }
  cam.lookAt(x-(close?0:2)*sin(t),y+(close?.26:view===2?.16:course?.83:.48),z-(close?0:2)*cos(t))
- if(course)kitchen.update(dt)
+ if(course)kitchen.update(dt,x,z)
  else {sun.target.position.set(x,y,z);weather.update(dt,cam,car,sim,gl.domElement.height)
  for(const batch of details){
   const {center,radius}=batch.boundingSphere

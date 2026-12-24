@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0
+
+- Expand Kitchen Workshop from 40 × 33 to 120 × 110 game units while keeping the original obstacles and truck scale.
+- Climb the Flour Alps, cross the pantry bridge, crawl over serving trays and tackle the rolling pins and gingham towel.
+- Head south for a banked RC circuit with jumps, a start gantry and battery pit area.
+- Update the map, location names, recovery boundaries and moving shadow coverage for the larger counter.
+
 ## 1.2.1
 
 - Keep the 3D garage preview responsive while changing parts, rotating the view and returning to driving.
