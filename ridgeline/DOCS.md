@@ -74,6 +74,10 @@ The game renders on each player's device. Use a WebGL2 browser. Browser gamepad 
 
 ## Courses and hosting
 
+### Phone and tablet controls
+
+Use the RC wheel at the lower left: hold it and slide left or right to steer. A short slide gives gentle steering; a longer slide gives full lock. Release to straighten the wheels. Hold **Throttle** with your other thumb to drive; **Reverse** brakes and then reverses. The Apex also has a **Drift** button. Touch steering works in portrait and landscape, on every course. Keyboard and Xbox controls are unchanged.
+
 The first connected driver in each room hosts it. Open the game menu (Xbox Menu) and pick **Kitchen Workshop**, **Playroom Speedway** or **Red Rock Pass**. Everyone in the room moves to the new course. Use the D-pad and A on a controller. Drivers joining later load the current course. If the host leaves, the longest-connected remaining driver takes over. Empty rooms and server restarts reset the course to Kitchen Workshop.
 
 Both trucks start in 4H. Shift with G or Xbox X. Use 4L on the ramps and book steps. The edge of the table triggers recovery. Use R or Xbox B to recover manually.

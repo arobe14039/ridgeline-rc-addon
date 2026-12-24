@@ -42,7 +42,22 @@ body.editing #recovery{display:none}
 </style>
 <footer><div><section><span id="speed">0.0</span><div><small>KM/H</small><strong style="font-size:21px;color:#ff893e;cursor:pointer" id="gear" title="Shift range (G)">4H</strong></div></section><section style="margin-top:14px"><small>BODY TILT</small><span id="tilt">0°</span></section></div>
 <nav class="center"><kbd>W A S D</kbd> Drive <kbd>Space</kbd> Brake <kbd>G</kbd> Shift <kbd>C</kbd> Camera <kbd>R</kbd> Recover <kbd>M</kbd> Map</nav><canvas width="320" height="320" id="map" title="World map (M)"></canvas></footer>
-<div id="touch"><button hidden id="drift" data-key=" ">Drift</button><section><button data-key="a">◀</button><button data-key="d">▶</button></section><section><button data-key="s">▼</button><button data-key="w">▲</button></section></div>
+<div id="touch"><div class="rc-steering"><div id="steeringWheel" role="slider" aria-label="RC steering wheel" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" aria-describedby="wheelHelp"><svg viewBox="0 0 180 180" aria-hidden="true"><defs><linearGradient id="rim" x2="0" y2="1"><stop stop-color="#647482"/><stop offset="1" stop-color="#101820"/></linearGradient></defs><circle cx="90" cy="90" r="76" fill="#111820cc" stroke="url(#rim)" stroke-width="18"/><circle cx="90" cy="90" r="66" fill="none" stroke="#ffffff28" stroke-width="2"/><path d="M90 16V30" stroke="#ff8a3d" stroke-width="9"/><path d="M32 75L78 85 85 145H95L102 85 148 75V92L105 103 101 153H79L75 103 32 92Z" fill="#8895a0" stroke="#151c24" stroke-width="3"/><circle cx="90" cy="90" r="24" fill="#202a35" stroke="#ff8a3d" stroke-width="2"/><text x="90" y="96" text-anchor="middle" fill="#ffad73" font-size="19" font-weight="bold">RC</text></svg></div><small id="wheelHelp">SLIDE TO STEER</small></div><section class="rc-pedals"><button hidden id="drift" data-key=" ">Drift</button><button data-key="s" aria-label="Brake and reverse"><span>▼</span><small>REVERSE</small></button><button data-key="w" aria-label="Throttle"><span>▲</span><small>THROTTLE</small></button></section></div>
+<style>
+#touch{pointer-events:none;align-items:end;gap:12px;bottom:max(12px,env(safe-area-inset-bottom));left:max(3%,env(safe-area-inset-left));right:max(3%,env(safe-area-inset-right))}
+#touch .rc-steering{display:grid;justify-items:center;gap:3px}
+#steeringWheel{width:clamp(126px,24vw,176px);height:clamp(126px,24vw,176px);touch-action:none;pointer-events:auto;filter:drop-shadow(0 5px 12px #0009)}
+#steeringWheel svg{width:100%;height:100%;transform:rotate(var(--turn,0deg));transition:transform .16s ease-out;pointer-events:none}
+#steeringWheel.turning svg{transition:none}
+#wheelHelp{font-size:9px;text-shadow:0 2px 4px #000;letter-spacing:1px}
+#touch .rc-pedals{align-items:end;gap:8px;pointer-events:auto}
+#touch .rc-pedals button{width:72px;min-height:88px;padding:12px 6px;border:1px solid #ffffff35;border-radius:14px;background:linear-gradient(#35404de6,#111923e6);box-shadow:0 5px 12px #0006;font-size:25px}
+#touch .rc-pedals button[data-key=w]{min-height:116px;border-color:#ff914e;background:linear-gradient(#df7632e6,#8b350de6)}
+#touch .rc-pedals small{font-size:9px;letter-spacing:.5px;margin-top:8px}
+#touch .rc-pedals #drift{width:58px;min-height:54px;font-size:13px}
+@media(max-width:930px),(pointer:coarse){footer{bottom:180px}#map{width:78px}}
+@media(max-height:500px) and (min-width:500px){#steeringWheel{width:126px;height:126px}footer{bottom:155px}#touch .rc-pedals button[data-key=w]{min-height:100px}}
+</style>
 <dialog id="atlas"><button id="fold" aria-label="Close map">✕</button><small>FREE ROAM · NORTH UP</small><strong>KITCHEN WORKSHOP</strong><canvas width="720" height="720" id="relief"></canvas><section>▲ You　 <span style="color:#52e2ff">● Other drivers</span></section></dialog>
 <dialog id="panel"><button id="close">✕</button><strong id="title"></strong><div id="courses"><small>COURSE</small><button>Red Rock Pass<span>Desert trails</span></button><button>Kitchen Workshop<span>Tabletop RC</span></button><button>Playroom Speedway<span>Stunt track</span></button></div><div id="info"></div><div id="actions"></div></dialog>
 <style>
