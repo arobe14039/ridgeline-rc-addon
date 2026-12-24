@@ -1,5 +1,11 @@
 # Ridgeline RC
 
+## Laptop graphics
+
+Select **Graphics · High** at the bottom of the home screen or in the trail menu to switch to **Graphics · Laptop**. Press **F8** while driving to switch back and forth. Your browser saves the setting for this site and shares it between split-screen views. High remains the default.
+
+Laptop mode caps the 3D view at roughly 1280 × 720 pixels on a widescreen display. It reduces resolution further below 32 FPS and restores detail above 52 FPS. The interface stays sharp. Dynamic shadows and camera post-processing are disabled, and distant desert vegetation draws closer to the vehicle. The physics and network rates stay the same.
+
 ## Home screen and lobbies
 
 The game opens on the home screen. Nothing is sent to the server until you pick a lobby.

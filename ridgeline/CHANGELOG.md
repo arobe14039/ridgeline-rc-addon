@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.16.0
+
+- Added Laptop graphics on the home screen and trail menu. Press F8 to switch while driving. Each browser remembers its own setting.
+- Laptop mode adapts 3D resolution to frame rate, skips dynamic shadows and lens effects, and draws distant desert details closer to the vehicle.
+
 ## 1.15.0
 
 - Added the factory-green SCX30 Chevrolet K10 with a pickup bed, tubular chrome bars, five-slot mags, working suspension and a flexible RC antenna. Select it in the trail menu in single player, split screen or online.

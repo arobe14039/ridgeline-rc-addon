@@ -1,0 +1,50 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+;(async()=>{
+ const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']})
+ try{
+   const page=await browser.newPage({viewport:{width:1920,height:1080},deviceScaleFactor:2})
+   page.setDefaultTimeout(90000)
+   const errors=[]
+   page.on('pageerror',e=>errors.push(e.message))
+   await page.route('**/game.js',async route=>{
+     const response=await route.fetch()
+     const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','')+`
+      window.graphicsState=()=>[gl.domElement.width,gl.domElement.height,gl.shadowMap.enabled,trailTarget.width]
+      window.sampleRate=fps=>{sampleStart=0;for(let i=0;i<=fps*3;i++)adaptResolution(1000+i*1000/fps)}
+      window.draw=()=>frame(last+16)`
+     await route.fulfill({response,body})
+   })
+   const state=()=>page.evaluate(()=>graphicsState())
+   await page.goto(process.env.GAME_URL||'http://localhost:3000')
+   await page.waitForFunction(()=>window.graphicsState!==undefined)
+   assert.deepEqual(await state(),[3072,1728,true,1])
+   await page.click('#graphics')
+   assert.deepEqual(await state(),[1280,720,false,1])
+   await page.evaluate(()=>sampleRate(20))
+   const [width,height]=await state()
+   assert.ok(Math.abs(width-1120)<=1&&Math.abs(height-630)<=1)
+   await page.evaluate(()=>sampleRate(60))
+   assert.deepEqual(await state(),[1280,720,false,1])
+   await page.click('#hquick')
+   await page.waitForFunction(()=>document.querySelector('#players').textContent.includes('ONLINE'))
+   await page.reload()
+   await page.waitForFunction(()=>window.graphicsState&&document.querySelector('#players').textContent.includes('ONLINE'))
+   assert.deepEqual(await state(),[1280,720,false,1])
+   await page.setViewportSize({width:640,height:360})
+   await page.waitForFunction(()=>graphicsState()[0]===576)
+   await page.evaluate(()=>draw())
+   assert.deepEqual(await state(),[576,324,false,1])
+   await page.click('#menu')
+   await page.click('#actions [data-graphics]')
+   assert.deepEqual(await state(),[1024,576,true,1])
+   await page.click('#close')
+   await page.evaluate(()=>draw())
+   assert.equal((await state())[3],1024)
+   await page.keyboard.press('F8')
+   await page.evaluate(()=>draw())
+   assert.deepEqual(await state(),[576,324,false,1])
+   assert.deepEqual(errors,[])
+   console.log('Graphics presets, adaptive resolution, persistence and live rendering passed')
+ }finally{await browser.close()}
+})()

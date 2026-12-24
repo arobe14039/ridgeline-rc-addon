@@ -29,12 +29,62 @@ function region(x,z){
  return course===2?playRegion(x,z):course?tableRegion(x,z):rockRegion(x,z)
 }
 document.body.append(gl.domElement)
+// Keep physics and UI at native timing and size. Only the 3D buffer scales.
+const graphicsKey='ridgeline.graphics'
+let laptop=false,scale=1,sampleStart=0,frames=0
+try{laptop=localStorage.getItem(graphicsKey)==='laptop'}catch{}
 function resize(){
  const split=guest||document.body.classList.contains('duo')
  const width=split&&!guest?Math.floor(innerWidth/2):innerWidth
- gl.setPixelRatio(Math.min(devicePixelRatio,split?1.2:1.6));gl.setSize(width,innerHeight);cam.aspect=width/innerHeight;cam.updateProjectionMatrix()}
+ // Both split views share the same pixel budget.
+ const area=(guest?2:1)*innerWidth*innerHeight
+ const ratio=laptop?Math.min(devicePixelRatio,.9,Math.sqrt(1280*720/area))*scale
+   :Math.min(devicePixelRatio,split?1.2:1.6)
+ gl.setPixelRatio(ratio)
+ gl.setSize(width,innerHeight)
+ cam.aspect=width/innerHeight
+ cam.updateProjectionMatrix()
+ frames=sampleStart=0
+}
+function adaptResolution(now){
+ if(!laptop||document.hidden){sampleStart=0;return}
+ if(!sampleStart){sampleStart=now;frames=0;return}
+ frames++
+ const elapsed=now-sampleStart
+ if(elapsed<2500)return
+ const fps=frames*1000/elapsed
+ sampleStart=now;frames=0
+ // Leave a wide gap between thresholds so the buffer doesn't constantly resize.
+ const next=fps<32?Math.max(.65,scale-.125):fps>52?Math.min(1,scale+.125):scale
+ if(next!==scale){scale=next;resize()}
+}
 onresize=resize;resize()
-gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFShadowMap
+gl.shadowMap.enabled=!laptop;gl.shadowMap.type=T.PCFShadowMap
+function graphicsLabel(button){
+ button.textContent=laptop?'Graphics · Laptop':'Graphics · High'
+ button.setAttribute('aria-pressed',String(laptop))
+ button.title='Toggle laptop mode (F8) · Lower resolution, no dynamic shadows or lens effects'
+}
+function applyGraphics(enabled){
+ laptop=enabled;scale=1
+ gl.shadowMap.enabled=!laptop
+ if(laptop)trailTarget.setSize(1,1)
+ if(!garage.openNow)resize()
+ document.querySelectorAll('[data-graphics]').forEach(graphicsLabel)
+}
+function toggleGraphics(){
+ applyGraphics(!laptop)
+ try{localStorage.setItem(graphicsKey,laptop?'laptop':'high')}catch{}
+}
+const graphicsButton=$('graphics')
+graphicsLabel(graphicsButton)
+graphicsButton.onclick=toggleGraphics
+addEventListener('storage',e=>{
+ if(e.key===graphicsKey)applyGraphics(e.newValue==='laptop')
+})
+addEventListener('keydown',e=>{
+ if(e.key==='F8'&&!e.repeat&&!garage.openNow){e.preventDefault();toggleGraphics()}
+})
 const {sin,cos,PI,abs,atan2,hypot,min,max,floor}=Math,V=T.Vector3
 let seed=432
 const rand=()=> (seed=seed*16807%2147483647)/2147483647
@@ -456,6 +506,11 @@ function show(title){
    end.onclick=()=>{panel.close();seats.leave()}
    $('actions').append(end)
  }
+ const quality=document.createElement('button')
+ quality.dataset.graphics=''
+ graphicsLabel(quality)
+ quality.onclick=toggleGraphics
+ $('actions').prepend(quality)
  const chooser=document.createElement('div')
  chooser.id='vehicles'
  chooser.innerHTML='<small>VEHICLE · FREE ROAM</small>'
@@ -698,12 +753,13 @@ function controller(dt){
  return result
 }
 // Close-focus trail camera. Reuse multisampled depth for soft contact shading.
-const trailCamera=(()=>{
- const size=new T.Vector2()
- const target=new T.WebGLRenderTarget(1,1,{
+const trailTarget=new T.WebGLRenderTarget(1,1,{
    samples:Math.min(4,gl.capabilities.maxSamples),depthTexture:new T.DepthTexture(1,1),
    colorSpace:T.SRGBColorSpace
  })
+const trailCamera=(()=>{
+ const size=new T.Vector2()
+ const target=trailTarget
  const uniforms={photo:{value:target.texture},depthMap:{value:target.depthTexture},size:{value:size},
   focus:{value:4},aperture:{value:0},nearFar:{value:new T.Vector2(cam.near,cam.far)}}
  const quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
@@ -753,6 +809,7 @@ const trailCamera=(()=>{
  const camera=new T.Camera()
  quad.frustumCulled=false
  return (distance,close)=>{
+  if(laptop){gl.render(scene,cam);return}
   gl.getDrawingBufferSize(size)
   target.setSize(size.x,size.y)
   uniforms.focus.value=distance
@@ -781,6 +838,7 @@ function frame(now){
    sound.update(sim,low,course,dt,0,true)
    garage.render();return
  }
+ adaptResolution(now)
  if(selection!==2&&keys.shift)gas*=.35
  gas=gas||input.gas||0
  steering=steering||touchWheel.value||input.steering||0
@@ -892,7 +950,7 @@ function frame(now){
  else {sun.target.position.set(x,y,z);weather.update(dt,cam,car,sim,gl.domElement.height)
  for(const batch of details){
   const {center,radius}=batch.boundingSphere
-  batch.visible=center.distanceToSquared(sim.p)<(radius+52)**2
+  batch.visible=center.distanceToSquared(sim.p)<(radius+(laptop?28:52))**2
  }
  }
  hud();if(selection||course)trailCamera(cam.position.distanceTo(sim.p),view===2);else gl.render(scene,cam)
