@@ -32,7 +32,7 @@ export async function createChassis(){
  const system=world.GetPhysicsSystem()
  const vec=new J.Vec3(),spin=new J.Vec3()
  const list=[],links=[],axis=new T.Vector3(),offset=new T.Vector3(),velocity=new T.Vector3()
- let last,ride,mass
+ let last,ride,mass,drop
  const read=(v,out)=>out.set(v.GetX(),v.GetY(),v.GetZ())
  function clear(){
    for(const link of links)system.RemoveConstraint(link)
@@ -67,17 +67,19 @@ export async function createChassis(){
    clear()
    const {model:m,p,q}=sim
    last=p;mass=m.mass
+   drop=m.massDrop??0
    ride=m.droop-9.81/(4*m.spring)
    rot.Set(q.x,q.y,q.z,q.w)
    vec.Set(m.track/2,.36,m.wheelbase*.8)
-   const frame=body(new J.BoxShape(vec,.03),p,.84*mass,sim)
+   offset.set(0,-drop,0).applyQuaternion(q).add(p)
+   const frame=body(new J.BoxShape(vec,.03),offset,.84*mass,sim)
    for(const w of sim.wheels){
      offset.set(w.x,-w.length,w.z).applyQuaternion(q).add(p)
      const hub=body(new J.SphereShape(m.radius),offset,.04*mass,sim)
      const cfg=new J.SliderConstraintSettings()
      cfg.mSpace=J.EConstraintSpace_LocalToBodyCOM
      cfg.mAutoDetectPoint=false
-     cfg.mPoint1.Set(w.x,-ride,w.z)
+     cfg.mPoint1.Set(w.x,drop-ride,w.z)
      cfg.mPoint2.Set(0,0,0)
      cfg.mSliderAxis1.Set(0,-1,0);cfg.mSliderAxis2.Set(0,-1,0)
      cfg.mNormalAxis1.Set(1,0,0);cfg.mNormalAxis2.Set(1,0,0)
@@ -105,7 +107,7 @@ export async function createChassis(){
    for(let i=0;i<list.length;i++){
      const w=sim.wheels[i-1]
      if(w)offset.set(w.x,-w.length,w.z).applyQuaternion(q)
-     else offset.setScalar(0)
+     else offset.copy(up).multiplyScalar(-drop)
      pos.Set(p.x+offset.x,p.y+offset.y,p.z+offset.z)
      velocity.crossVectors(omega,offset).add(v)
      if(w)velocity.addScaledVector(up,w.hubSpeed||0)
@@ -121,7 +123,9 @@ export async function createChassis(){
  function integrate(sim,force,torque,dt){
    const frame=list[0]
    vec.Set(force.x*mass,force.y*mass,force.z*mass)
-   frame.AddForce(vec)
+   // Contact torques are relative to the chassis origin, so apply the resultant there.
+   pos.Set(sim.p.x,sim.p.y,sim.p.z)
+   frame.AddForce(vec,pos)
    vec.Set(torque.x*mass,torque.y*mass,torque.z*mass)
    frame.AddTorque(vec)
    world.Step(dt,1)
@@ -131,6 +135,9 @@ export async function createChassis(){
    read(frame.GetLinearVelocity(),sim.v)
    read(frame.GetAngularVelocity(),sim.omega)
    const up=axis.set(0,1,0).applyQuaternion(sim.q)
+   // Return position and velocity at the same origin used by wheels and network poses.
+   sim.p.addScaledVector(up,drop)
+   sim.v.addScaledVector(velocity.crossVectors(sim.omega,up),drop)
    links.forEach((link,i)=>{
      const w=sim.wheels[i]
      w.length=T.MathUtils.clamp(ride+link.GetCurrentPosition(),sim.model.bump,sim.model.droop)

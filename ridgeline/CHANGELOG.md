@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.13.1
+
+- Lowered the center of gravity of the Summit, CJ-5 and Apex 27 to reduce body roll in turns while preserving ride height and suspension travel.
+
 ## 1.13.0
 
 - Doubled the Kitchen Cup lap from 191 to 383 units. The original jump straights and Toast Bend now lead into a slalom, a new triple, a double and banked hairpins.

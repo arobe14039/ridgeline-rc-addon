@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createChassis} from '../ridgeline/app/jolt.js'
 import {Crawler} from '../ridgeline/app/physics.js'
-import {fleet} from '../ridgeline/app/models.js'
+import {fleet,racer} from '../ridgeline/app/models.js'
 import {tune} from '../ridgeline/app/tuning.js'
 import {surface} from '../ridgeline/app/tabletop.js'
 const kitchen=surface(()=>0)
@@ -44,4 +44,27 @@ for(const base of fleet)test(base.id+' Jolt drive, suspension, recovery and upgr
  const travel=rig.wheels.map(w=>w.length)
  assert.ok(Math.max(...travel)-Math.min(...travel)>.025)
  assert.ok(travel.every(v=>v>=rig.model.bump&&v<=rig.model.droop))
+})
+
+test('lower frame mass reduces cornering roll without changing ride height',async t=>{
+ const engine=await createChassis()
+ t.after(()=>engine.dispose())
+ function turn(model){
+   const rig=new Crawler(()=>0,model)
+   let peak=0,height
+   for(let i=0;i<1200;i++){
+     rig.step(1,i<850?0:1,false,false,engine)
+     if(i===849)height=rig.p.y
+     if(i>=850){
+       const {x,y,z,w}=rig.q
+       peak=Math.max(peak,Math.abs(2*(w*z+x*y)))
+     }
+   }
+   return {peak,height}
+ }
+ for(const base of [...fleet,racer]){
+   const original=turn({...base,massDrop:0}),current=turn(base)
+   assert.ok(current.peak<original.peak*.95,base.id)
+   assert.ok(Math.abs(current.height-original.height)<.002,base.id)
+ }
 })
