@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.0
+
+- Jolt driving adds independent front and rear differential choices, per-wheel slip and rotation, and grip changes across surface boundaries.
+- Tire inserts affect compression. Tire scrub audio and multiplayer wheel animation follow the individual tires.
+- Refresh older clients to receive per-wheel rotation data.
+
 ## 1.5.0
 
 - Select Driving · Classic in the menu to try Jolt chassis and suspension on either truck. The selection is saved per browser.

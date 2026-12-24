@@ -1,3 +1,4 @@
+import {advanceAxles,patchGrip,tractionLimit} from './drivetrain.js'
 import {stockDrive} from './tuning.js'
 import {summit} from './models.js'
 import {Vector3 as V,Quaternion as Q} from './node_modules/three/build/three.module.js'
@@ -35,6 +36,7 @@ export function steerAngle(steer,x,z,{wheelbase}=summit){
 
 export class Crawler {
   constructor(height,model=summit){
+    this.diffs=[0,0]
     this.model=model
     this.height=height
     this.reset(0,0,0)
@@ -51,7 +53,7 @@ export class Crawler {
     this.v=new V()
     this.omega=new V()
     this.steer=this.drive=this.spin=this.throttle=0
-    this.wheels=corners.map(([x,z])=>({x,z,length:this.model.droop-9.81/(4*this.model.spring),load:0,shear:new V()}))
+    this.wheels=corners.map(([x,z])=>({x,z,speed:0,spin:0,reaction:0,slip:0,length:this.model.droop-9.81/(4*this.model.spring),load:0,shear:new V()}))
     // Settle the suspension at the recovery point before returning control.
     for(let i=0;i<130;i++)this.step(0,0,true)
   }
@@ -93,7 +95,7 @@ export class Crawler {
       const n=normal(X,Z,.29)
       const alignment=up.dot(n)
       const gap=(p.y+mount.y-top)*n.y/max(.35,alignment)
-      w.load=0
+      w.load=w.reaction=w.slip=0
       if(alignment<.25||gap>=(chassis?w.length:droop)){
         if(!chassis)w.length=min(droop,w.length+dt*1.9)
         w.shear.set(0,0,0)
@@ -107,26 +109,30 @@ export class Crawler {
       const vn=vel.dot(n)
       // Jolt sliders carry spring and damper loads. Only tire compliance
       // contributes here in that mode. Classic uses massless wheel stations.
-      w.load=chassis?clamp(260*(w.length-gap)-4.4*vn,0,45):clamp(spring*(droop-gap)+max(0,bump-gap)*210-vn*d.damping*(vn<0?3.2:3.8),0,45)
+      w.load=chassis?clamp(260*[1,.8,1.22][this.model.pick.response]*(w.length-gap)-4.4*vn,0,45):clamp(spring*(droop-gap)+max(0,bump-gap)*210-vn*d.damping*(vn<0?3.2:3.8),0,45)
       if(!w.load){w.shear.set(0,0,0);continue}
       forward.projectOnPlane(n).normalize()
       const side=new V().crossVectors(forward,n)
-      const slip=vel.dot(forward)-this.drive,lateral=vel.dot(side)
+      const speed=vel.dot(forward),lateral=vel.dot(side)
+      const slip=speed-(chassis?w.speed:this.drive)
+      w.slip=hypot(slip,lateral)
       // Elastic contact patch stores static friction even at zero velocity.
       w.shear.projectOnPlane(n).addScaledVector(forward,slip*dt).addScaledVector(side,lateral*dt)
-      const limit=w.load*(d.grip-.22*min(1,hypot(slip,lateral)))
+      const limit=chassis?tractionLimit(w.load,d.grip,patchGrip(h.grip,X,Z,fx,fz,this.model.width),slip,lateral,speed)
+        :w.load*(d.grip-.22*min(1,w.slip))
       const stiffness=d.stiffness??105
       const tire=w.shear.clone().multiplyScalar(-stiffness).addScaledVector(forward,-4*slip).addScaledVector(side,-5*lateral)
       if(tire.length()>limit){
         tire.setLength(limit)
         w.shear.copy(tire).multiplyScalar(-1/stiffness)
       }
-      reaction+=tire.dot(forward)
+      w.reaction=tire.dot(forward)
+      reaction+=w.reaction
       tire.addScaledVector(n,w.load)
       if(chassis)chassis.load(index,tire,r.add(p))
       else apply(r,tire)
     }
-    // Locked 4WD, reflected motor inertia, back EMF and ESC drag brake.
+    // Locked transfer case, reflected motor inertia, back EMF and ESC drag brake.
     const target=this.throttle*(low?d.low:d.high)
     const motor=d.thrust*clamp((target-this.drive)*(low?10:3),low?-15:-10,low?15:10)
     this.drive+=dt*((gas&&!brake?motor:0)-reaction-d.loss*this.drive)/d.spinMass
@@ -135,7 +141,11 @@ export class Crawler {
       this.drive-=clamp(this.drive,-drag,drag)
     }
     this.spin=(this.spin-this.drive*dt/radius)%(2*Math.PI)
-    if(chassis)return chassis.integrate(this,force,torque,dt)
+    if(chassis){
+      advanceAxles(this.wheels,this.drive,d,this.diffs,brake,radius,dt)
+      return chassis.integrate(this,force,torque,dt)
+    }
+    for(const w of this.wheels){w.speed=this.drive;w.spin=this.spin}
     v.addScaledVector(force,dt)
     p.addScaledVector(v,dt)
     // Integrate angular momentum in the body frame.

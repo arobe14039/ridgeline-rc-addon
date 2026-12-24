@@ -1,3 +1,4 @@
+import {diffNames} from './drivetrain.js'
 import {createSound} from './audio.js'
 import {buildKitchen} from './kitchen.js'
 import {tablePlaces,offTable,bumpProps,tableRegion,raceLine} from './tabletop.js'
@@ -39,6 +40,7 @@ scene.add(sun,sun.target,ambient)
 const weather=createWeather(scene,sun,ambient)
 const {terrain,height:rockHeight}=buildWorld()
 const terrainHeight=(x,z)=>course?kitchen.height(x,z):rockHeight(x,z)
+terrainHeight.grip=(x,z)=>course?kitchen.height.grip(x,z):rockHeight.grip(x,z)
 const data=document.createElement('canvas');data.width=data.height=1024
 let ctx=data.getContext('2d')
 ctx.fillStyle='#eee';ctx.fillRect(0,0,1024,1024)
@@ -108,7 +110,16 @@ const builds=fleet.map(model=>{
  try{saved=JSON.parse(localStorage.getItem('build:'+model.id))}catch{}
  return tune(model,saved)
 })
-let sim=new Crawler(terrainHeight,builds[selection])
+function createTruck(model){
+ const truck=new Crawler(terrainHeight,model)
+
+ try{
+   const saved=JSON.parse(localStorage.getItem('diffs:'+model.id))
+   if(Array.isArray(saved)&&saved.length===2&&saved.every(n=>[0,1,2].includes(n)))truck.diffs=saved
+ }catch{}
+ return truck
+}
+let sim=createTruck(builds[selection])
 const sound=createSound()
 let low=false,accumulator=0
 function shift(){
@@ -129,7 +140,7 @@ function choose(index){
  const slot=stable()?{x,z,a}:safe.at(-1)
  car.p.visible=rigs.get(selection).root.visible=false
  selection=index
- sim=new Crawler(terrainHeight,builds[index])
+ sim=createTruck(builds[index])
  if(!rigs.has(index))rigs.set(index,shadows(buildVehicle(scene,sim.model)))
  car=rigs.get(index).rig
  car.p.visible=rigs.get(index).root.visible=true
@@ -163,7 +174,7 @@ const garage=createGarage(gl,resize,settings=>{
  const model=tune(fleet[selection],settings)
  builds[selection]=model
  try{localStorage.setItem('build:'+model.id,JSON.stringify(model.settings))}catch{}
- sim=new Crawler(terrainHeight,model)
+ sim=createTruck(model)
  fitVehicle(car,model)
  teleport(slot)
 })
@@ -272,7 +283,7 @@ function connect(){
  socket.onclose=()=>{clearPeers();host=null;if(panel.open)courseMenu();$('players').textContent='OFFLINE';$('dot').style.background='orange';setTimeout(connect,2000)}
 }
 connect()
-setInterval(()=>{if(!joining&&socket.readyState===1)socket.send(JSON.stringify({revision,state:[x,z,a,speed,garage.openNow?0:sim.v.x,garage.openNow?0:sim.v.z,sim.p.y,...sim.q.toArray(),sim.steer,sim.spin,...sim.wheels.map(w=>w.length),selection,...sim.model.settings,garage.openNow?0:sim.omega.y,+garage.openNow,sequence=(sequence+1)%10000].map(v=>+v.toFixed(5))}))},33)
+setInterval(()=>{if(!joining&&socket.readyState===1)socket.send(JSON.stringify({revision,state:[x,z,a,speed,garage.openNow?0:sim.v.x,garage.openNow?0:sim.v.z,sim.p.y,...sim.q.toArray(),sim.steer,sim.spin,...sim.wheels.map(w=>w.length),selection,...sim.model.settings,garage.openNow?0:sim.omega.y,+garage.openNow,sequence=(sequence+1)%10000,...sim.wheels.map(w=>w.spin)].map(v=>+v.toFixed(5))}))},33)
 const panel=$('panel')
 $('close').onclick=()=>panel.close()
 function courseMenu(){
@@ -295,6 +306,11 @@ let chassis=null,loadingDrive=false,driveError=false
 function driveButton(){
  const b=$('driveEngine')
  if(!b)return
+ for(const [i,name] of ['Front','Rear'].entries()){
+   const button=$('diff'+i)
+   button.hidden=!chassis
+   button.textContent=name+' diff · '+diffNames[sim.diffs[i]]
+ }
  b.disabled=loadingDrive
  b.setAttribute('aria-pressed',String(!!chassis))
  b.textContent=loadingDrive?'Loading Jolt…':chassis?'Driving · Jolt':driveError?'Classic · Retry Jolt':'Driving · Classic'
@@ -378,6 +394,16 @@ function show(title){
  drive.id='driveEngine'
  drive.onclick=toggleDrive
  $('actions').insertBefore(drive,chooser.nextSibling)
+ for(const i of [1,0]){
+   const diff=document.createElement('button')
+   diff.id='diff'+i
+   diff.onclick=()=>{
+     sim.diffs[i]=(sim.diffs[i]+1)%diffNames.length
+     try{localStorage.setItem('diffs:'+sim.model.id,JSON.stringify(sim.diffs))}catch{}
+     driveButton()
+   }
+   $('actions').insertBefore(diff,drive.nextSibling)
+ }
  driveButton()
  sound.menu($('actions'))
  const test=document.createElement('button')
@@ -494,7 +520,7 @@ function controller(dt){
    if(hit(1)||hit(8)||hit(9)||hit(0))atlas.close()
  }else if(hit(8))toggleMap()
  else if(panel.open){
-   const choices=Array.from(panel.querySelectorAll('button:enabled'))
+   const choices=Array.from(panel.querySelectorAll('button:enabled:not([hidden])'))
    if(hit(1)||hit(9))panel.close()
    else if(move){
      const index=choices.indexOf(document.activeElement)
@@ -633,13 +659,13 @@ function frame(now){
  sound.update(sim,low,course,dt,impact,panel.open||atlas.open)
  remember()
  car.lamp.color.set(brake?0xff8062:0xff240d)
- pose(car,sim.p,sim.q,sim.steer,sim.spin,sim.wheels.map(w=>w.length))
+ pose(car,sim.p,sim.q,sim.steer,sim.wheels.map(w=>w.spin),sim.wheels.map(w=>w.length))
  rigs.get(selection).shade()
  for(let o of others.values()){
  const [,,,,,steer,spin,...lengths]=o.body
  const b=o.proxy
  const near=b.p.distanceToSquared(sim.p)<25
- pose(o,b.p,b.q,steer,spin,lengths,o.ready&&!near?min(1,dt*14):1)
+ pose(o,b.p,b.q,steer,o.body.length===45?o.body.slice(41):spin,lengths,o.ready&&!near?min(1,dt*14):1)
  o.ready=true
  }
  if(!input.look&&drag===null&&abs(speed)>.1)orbit*=Math.exp(-dt*3)

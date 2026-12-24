@@ -61,3 +61,13 @@ The add-on serves the single-threaded WebAssembly build locally, including over 
 Open the menu and select **Driving · Classic** to switch to **Driving · Jolt**. Select it again to return to Classic. This choice is local to the browser and independent of the optional ball test. Classic remains the initial setting. Switch while parked to compare articulation on the same obstacle.
 
 Jolt integrates the chassis and four wheel hubs at 180 Hz. Four travel-limited slider constraints provide spring and damper response. Each hub carries 4% of total mass and the chassis carries 84%. The vehicle build supplies mass, inertia, spring rate, damping and travel. Suspension positions feed the visible wheels and multiplayer snapshots. The original RC code still samples terrain and calculates tire, drivetrain, shell and multiplayer forces. The models can handle steep side slopes differently. If Jolt fails to initialize, driving stays on Classic.
+
+## Tires and differentials • Phase 3
+
+Switch **Driving · Classic** to **Driving · Jolt** in the game menu. Select **Front diff** or **Rear diff** to cycle modes. Each truck starts with both axles locked. Changes apply immediately and save separately per truck in this browser.
+
+- **Locked** keeps both wheels on that axle at the same speed. Use it to climb when a tire lifts.
+- **Limited slip** uses a clutch to resist large differences in wheel speed while allowing some movement through turns.
+- **Open** allows the inside and outside wheels to turn freely at different speeds. A tire with little grip can spin away power.
+
+The transfer case stays locked. The RC solver samples the center and shoulders of each tire, applies load and combined slip limits, and couples each wheel’s reaction to the motor and axle. The garage’s tire inserts change vertical compliance. Flour, smooth dishes, towel fabric, the race circuit and sandstone use estimated grip values. These are simulation settings, not measured tire data. Classic keeps its original locked drivetrain.

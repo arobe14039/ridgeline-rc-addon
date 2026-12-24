@@ -887,7 +887,8 @@ export function pose(car,position,rotation,steer,spin,lengths,blend=1){
    const hub=mount.position
    hub.y+=(-lengths[i]-hub.y)*blend
    mount.rotation.y=steerAngle(steer,hub.x,hub.z,car.model)
-   tire.rotation.x+=Math.atan2(sin(spin-tire.rotation.x),cos(spin-tire.rotation.x))*blend
+   const angle=Array.isArray(spin)?spin[i]:spin
+   tire.rotation.x+=Math.atan2(sin(angle-tire.rotation.x),cos(angle-tire.rotation.x))*blend
    axis.subVectors(hub,shock.position)
    shock.scale.y=axis.length()
    shock.quaternion.setFromUnitVectors(down,axis.normalize())

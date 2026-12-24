@@ -90,7 +90,9 @@ export function buildWorld(){
  }
  terrain.setAttribute('color',new T.BufferAttribute(colors,3))
  terrain.computeVertexNormals()
- return {terrain,height:heightField(pos.array,cells,cells,-extent,-extent)}
+ const height=heightField(pos.array,cells,cells,-extent,-extent)
+ height.grip=()=>.96 // loose sandstone relative to dry wood
+ return {terrain,height}
 }
 
 // Shared vertex buffers, independent index ranges for frustum culling.

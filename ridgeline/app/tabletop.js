@@ -42,7 +42,7 @@ export const rollers=Array.from({length:9},(_,i)=>[-15+i*1.27,.12+(i%3)*.026])
 export const deck=z=>max(0,min(3.22,(-z-3)*.575,(z+19)*.575))
 export function surface(paper,patches=terrainPatches()){
  const outside=outerSurface(patches)
- return (x,z)=>{
+ const height=(x,z)=>{
   if(abs(x)>20||z< -22||z>11)return outside(x,z)
   let h=x< -4&&x> -18&&z< -2&&z> -18?max(0,paper(x,z)):0
   if(abs(x)<1.91&&z< -3&&z> -19)h=deck(z)+.024*cos(z*PI*5)
@@ -52,6 +52,8 @@ export function surface(paper,patches=terrainPatches()){
   if(hypot(x-16,z+15)<2.13)h=4.4
   return h
  }
+ height.grip=kitchenGrip
+ return height
 }
 // Same triangle interpolation as the desert, scaled to a 10 cm paper grid.
 export function heightFieldGrid(positions){
@@ -158,4 +160,14 @@ export function bumpProps(rig){
    const approach=min(0,v.x*nx+v.z*nz)
    v.x-=nx*approach;v.z-=nz*approach
  }
+}
+
+// Grip multipliers for the RC tires. Keep the exposed worktop neutral.
+export function kitchenGrip(x,z){
+ if(z< -3&&z> -47&&x> -55&&x< -23&&!(z< -33&&z> -41&&x> -26))return .9
+ if(z< -6&&z> -40&&Math.abs(x-32)<4.6)return .84
+ if(z< -5&&z> -41&&Math.abs(x-49)<6)return 1.12
+ if(Math.abs(raceLine(x,z-32))<4.8)return 1.06
+ if(Math.abs(x)<1.91&&z< -3&&z> -19)return 1.05
+ return 1
 }

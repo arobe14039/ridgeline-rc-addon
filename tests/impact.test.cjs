@@ -10,8 +10,10 @@ const assert=require('node:assert/strict')
   page.on('pageerror',err=>errors.push(String(err)))
   await page.route('**/game.js',async r=>{
    const response=await r.fetch()
-   const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replaceAll('gl.render(scene,cam)','void 0')+
+   const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replaceAll('gl.render(scene,cam)','void 0').replace('if(selection||course)trailCamera','if(false)trailCamera')+
     `\nwindow.ready=()=>!joining&&others.size===1
+    window.spinPacket=()=>[...others.values()][0].body.slice(41)
+    window.setSpin=()=>sim.wheels.forEach((w,i)=>w.spin=i+.25)
     window.place=(Z,A,run)=>{sim.height=()=>0;teleport({x:0,z:Z,a:A});keys={w:run};low=false}
     window.tick=()=>{frame(last+40);return [x,z,sim.v.z]}`
    await r.fulfill({response,body})
@@ -21,6 +23,8 @@ const assert=require('node:assert/strict')
  const [a,peer]=pages
  await Promise.all(pages.map(p=>p.waitForFunction(()=>window.ready?.())))
  const tick=()=>Promise.all(pages.map(p=>p.evaluate(()=>tick())))
+ await a.evaluate(()=>setSpin())
+ await peer.waitForFunction(()=>spinPacket().join(',')==='0.25,1.25,2.25,3.25')
  const start=await tick()
  assert.ok(Math.abs(start[0][0]-start[1][0])>2)
  for(const mode of ['head-on','push','parked']){

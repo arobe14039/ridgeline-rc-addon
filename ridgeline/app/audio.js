@@ -65,7 +65,7 @@ function engine(ctx){
    brush(460+rev*1500,power*(pick.motor===2?.06:.14))
    const contact=unit(sim.wheels.reduce((n,w)=>n+w.load,0)/9.81)
    const travel=unit(speed/7)*contact
-   const slip=unit((abs(wheel-speed)-.12)*.34)*contact
+   const slip=unit((Math.max(...sim.wheels.map(w=>w.slip))-.12)*.34)*contact
    tread((table?170:360)+travel*510,Math.sqrt(travel)*(table?.16:.27))
    scrub((table?1250:710)+slip*450,slip*(table?.21:.32))
    resonance(83+travel*36,table?travel*.039:0)

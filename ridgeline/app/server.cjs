@@ -4,7 +4,7 @@ const {createHash}=require('node:crypto')
 // entire module graph, including the import map and font URLs.
 const files=[
  'jolt.js','vendor/jolt-1.1.2.js','vendor/JOLT-LICENSE.txt',
- 'kitchen.js','workshop.js','tabletop.js','kitchen.jpg','oak.jpg','red-rock.jpg','workshop.jpg','game.js','audio.js','garage.js','tuning.js','physics.js','vehicle.js','models.js','weather.js','world.js',
+ 'kitchen.js','workshop.js','tabletop.js','kitchen.jpg','oak.jpg','red-rock.jpg','workshop.jpg','game.js','audio.js','garage.js','tuning.js','physics.js','drivetrain.js','vehicle.js','models.js','weather.js','world.js',
  'node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js',
  'node_modules/three/examples/jsm/utils/BufferGeometryUtils.js',
  'node_modules/three/build/three.module.js','node_modules/three/build/three.core.js',
@@ -71,7 +71,7 @@ hub.on('connection',(s,r)=>{
        return
      }
      const a=packet.state
-     if(Array.isArray(a)&&a.length===47&&[0,1].includes(a[17])&&a.every(n=>Number.isFinite(n)&&Math.abs(n)<10000))s.state=[s.id,...a]
+     if(Array.isArray(a)&&(a.length===47||a.length===51)&&[0,1].includes(a[17])&&a.every(n=>Number.isFinite(n)&&Math.abs(n)<10000))s.state=[s.id,...a]
    }catch{}
  })
 })
