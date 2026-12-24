@@ -55,3 +55,9 @@ Select **Start Jolt test** in the menu. Park on level ground and watch the orang
 The custom solver still owns driving, terrain and multiplayer. Each 180 Hz tick copies the local truck pose to an approximate kinematic box in a separate Jolt world. The ball is dynamic and local. Neither terrain nor other players are in this test world. The test is off by default and resets on reload.
 
 The add-on serves the single-threaded WebAssembly build locally, including over LAN HTTP. The file vendor/jolt-1.1.2.js is dist/jolt-physics.wasm-compat.js from [jolt-physics 1.1.2](https://www.npmjs.com/package/jolt-physics/v/1.1.2), distributed under the MIT license in vendor/JOLT-LICENSE.txt.
+
+## Jolt driving • Phase 2
+
+Open the menu and select **Driving · Classic** to switch to **Driving · Jolt**. Select it again to return to Classic. This choice is local to the browser and independent of the optional ball test. Classic remains the initial setting. Switch while parked to compare articulation on the same obstacle.
+
+Jolt integrates the chassis and four wheel hubs at 180 Hz. Four travel-limited slider constraints provide spring and damper response. Each hub carries 4% of total mass and the chassis carries 84%. The vehicle build supplies mass, inertia, spring rate, damping and travel. Suspension positions feed the visible wheels and multiplayer snapshots. The original RC code still samples terrain and calculates tire, drivetrain, shell and multiplayer forces. The models can handle steep side slopes differently. If Jolt fails to initialize, driving stays on Classic.

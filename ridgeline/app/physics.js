@@ -55,18 +55,19 @@ export class Crawler {
     // Settle the suspension at the recovery point before returning control.
     for(let i=0;i<130;i++)this.step(0,0,true)
   }
-  step(gas,steering,brake=false,low=false){
+  step(gas,steering,brake=false,low=false,chassis=null){
     const {shell,radius,bump,droop,spring}=this.model
     const d=this.model.drive??stockDrive
     const dt=STEP,h=this.height,{q,p,v,omega}=this
     const up=new V(0,1,0).applyQuaternion(q)
+    if(chassis)chassis.begin(this,up)
     const nose=new V(0,0,-1).applyQuaternion(q)
     if(hypot(nose.x,nose.z)>.2)this.yaw=Math.atan2(-nose.x,-nose.z)
     this.steer+=clamp(steering*d.lock-this.steer,-d.rate*dt,d.rate*dt)
     this.throttle+=clamp(gas-this.throttle,-d.ramp*dt,d.ramp*dt)
     if(brake||!gas)this.throttle=0
     // Forces normalized by sprung mass. Inertia is in squared world units.
-    const force=new V(0,-9.81,0),torque=new V()
+    const force=new V(0,chassis?0:-9.81,0),torque=new V()
     const apply=(r,f)=>{force.add(f);torque.add(new V().crossVectors(r,f))}
     const velocity=r=>new V().crossVectors(omega,r).add(v)
     const normal=(x,z,e)=>new V(h(x-e,z)-h(x+e,z),2*e,h(x,z-e)-h(x,z+e)).normalize()
@@ -82,7 +83,7 @@ export class Crawler {
     for(const [x,y,z,r] of shell)collide(new V(x,y,z).applyQuaternion(q),r)
 
     let reaction=0
-    for(const w of this.wheels){
+    for(const [index,w] of this.wheels.entries()){
       const mount=new V(w.x,0,w.z).applyQuaternion(q)
       const angle=steerAngle(this.steer,w.x,w.z,this.model)
       const forward=new V(-sin(angle),0,-cos(angle)).applyQuaternion(q)
@@ -93,17 +94,20 @@ export class Crawler {
       const alignment=up.dot(n)
       const gap=(p.y+mount.y-top)*n.y/max(.35,alignment)
       w.load=0
-      if(alignment<.25||gap>=droop){
-        w.length=min(droop,w.length+dt*1.9)
+      if(alignment<.25||gap>=(chassis?w.length:droop)){
+        if(!chassis)w.length=min(droop,w.length+dt*1.9)
         w.shear.set(0,0,0)
         if(alignment<.25)collide(mount.addScaledVector(up,-w.length),radius)
         continue
       }
-      w.length=clamp(gap,bump,droop)
+      if(!chassis)w.length=clamp(gap,bump,droop)
       const r=mount.addScaledVector(up,-w.length).addScaledVector(n,-radius)
-      const vel=velocity(r),vn=vel.dot(n)
-      // Progressive bump stop, separate compression and rebound damping.
-      w.load=clamp(spring*(droop-gap)+max(0,bump-gap)*210-vn*d.damping*(vn<0?3.2:3.8),0,45)
+      const vel=velocity(r)
+      if(chassis)vel.addScaledVector(up,w.hubSpeed||0)
+      const vn=vel.dot(n)
+      // Jolt sliders carry spring and damper loads. Only tire compliance
+      // contributes here in that mode. Classic uses massless wheel stations.
+      w.load=chassis?clamp(260*(w.length-gap)-4.4*vn,0,45):clamp(spring*(droop-gap)+max(0,bump-gap)*210-vn*d.damping*(vn<0?3.2:3.8),0,45)
       if(!w.load){w.shear.set(0,0,0);continue}
       forward.projectOnPlane(n).normalize()
       const side=new V().crossVectors(forward,n)
@@ -118,7 +122,9 @@ export class Crawler {
         w.shear.copy(tire).multiplyScalar(-1/stiffness)
       }
       reaction+=tire.dot(forward)
-      apply(r,tire.addScaledVector(n,w.load))
+      tire.addScaledVector(n,w.load)
+      if(chassis)chassis.load(index,tire,r.add(p))
+      else apply(r,tire)
     }
     // Locked 4WD, reflected motor inertia, back EMF and ESC drag brake.
     const target=this.throttle*(low?d.low:d.high)
@@ -129,6 +135,7 @@ export class Crawler {
       this.drive-=clamp(this.drive,-drag,drag)
     }
     this.spin=(this.spin-this.drive*dt/radius)%(2*Math.PI)
+    if(chassis)return chassis.integrate(this,force,torque,dt)
     v.addScaledVector(force,dt)
     p.addScaledVector(v,dt)
     // Integrate angular momentum in the body frame.

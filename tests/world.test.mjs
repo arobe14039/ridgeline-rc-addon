@@ -1,3 +1,5 @@
+import {createChassis} from '../ridgeline/app/jolt.js'
+import {tune} from '../ridgeline/app/tuning.js'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {buildWorld,tiles} from '../ridgeline/app/world.js'
@@ -24,15 +26,17 @@ const drives=[
  ['Split Rock',-52,15,72,z=>-52+4*Math.sin(z*.18)],
  ['Devil’s Garden',54,0,72,()=>54]
 ]
-for(const model of fleet)for(const [label,x,z,goal,line] of drives){
- test(model.id+' climbs or crosses '+label+' in 4L',()=>{
-  const car=new Crawler(height,model),dir=Math.sign(goal-z)
+for(const jolt of [false,true])for(const model of fleet)for(const [label,x,z,goal,line] of drives){
+ test(model.id+' climbs or crosses '+label+' in 4L '+(jolt?'Jolt':'Classic'),async t=>{
+  const engine=jolt?await createChassis():null
+  if(engine)t.after(()=>engine.dispose())
+  const car=new Crawler(height,jolt?tune(model,[]):model),dir=Math.sign(goal-z)
   car.reset(x,z,dir===1?Math.PI:0)
   for(let i=0;i<12000&&dir*(goal-car.p.z)>0;i++){
    const target=car.p.z+dir*3
    const yaw=Math.atan2(car.p.x-line(target),car.p.z-target)
    const steering=Math.max(-1,Math.min(1,Math.sin(yaw-car.yaw)*2.5))
-   car.step(1,steering,false,true)
+   car.step(1,steering,false,true,engine)
   }
   assert.ok(dir*(goal-car.p.z)<=0)
   assert.ok(car.q.x**2+car.q.z**2<.5)

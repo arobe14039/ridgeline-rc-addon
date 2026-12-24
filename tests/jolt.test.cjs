@@ -10,7 +10,8 @@ const assert=require('node:assert/strict')
  await page.route('**/game.js',async route=>{
    const response=await route.fetch()
    const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replace('if(selection||course)trailCamera','if(false)trailCamera').replaceAll('gl.render(scene,cam)','void 0')+
-   `\nwindow.testFrames=n=>{
+   `\nwindow.driveState=()=>[!!chassis,sim.model.id,sim.p.z,sim.wheels.map(w=>w.length)]
+     window.testFrames=n=>{
      const results=[]
      for(let i=0;i<n;i++){
        frame(last+20)
@@ -36,8 +37,29 @@ const assert=require('node:assert/strict')
    await toggle()
    assert.deepEqual(await page.evaluate(()=>testFrames(2)),[])
  }
+ await page.click('#menu')
+ await page.click('#driveEngine')
+ await page.waitForFunction(()=>driveState()[0])
+ await page.click('#close')
+ await page.keyboard.down('w')
+ await page.evaluate(()=>testFrames(55))
+ await page.keyboard.up('w')
+ assert.ok((await page.evaluate(()=>driveState()[2]))< -1)
+ await page.reload()
+ await page.waitForFunction(()=>window.driveState?.()[0]&&document.querySelector('#players').textContent.includes('ONLINE'))
+ await page.click('#menu')
+ await page.click('#vehicles button:last-child')
+ await page.evaluate(()=>testFrames(20))
+ assert.equal(await page.evaluate(()=>driveState()[1]),'cj5-1976')
+ await page.click('#garageBtn')
+ await page.click('#gsave')
+ await page.evaluate(()=>testFrames(20))
+ assert.ok(await page.evaluate(()=>driveState()[0]&&driveState()[3].every(Number.isFinite)))
+ await page.click('#menu')
+ await page.click('#driveEngine')
+ assert.equal(await page.evaluate(()=>driveState()[0]),false)
  assert.deepEqual(errors,[])
- assert.equal(requests.filter(r=>r.includes('jolt-1.')).length,1)
- console.log('Local WASM, drop, impact, rebound, shutdown and restart passed')
+ assert.ok(requests.some(r=>r.includes('jolt-1.')))
+ console.log('Local WASM, drop, impact, rebound, restart, driving, reload, rig switching and Classic fallback passed')
  }finally{await b.close()}
 })()

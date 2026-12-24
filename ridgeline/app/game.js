@@ -289,6 +289,40 @@ function courseMenu(){
    }
  })
 }
+// The two engines share controls, drivetrain, contact sampling and snapshots.
+// Only the active engine integrates the chassis.
+let chassis=null,loadingDrive=false,driveError=false
+function driveButton(){
+ const b=$('driveEngine')
+ if(!b)return
+ b.disabled=loadingDrive
+ b.setAttribute('aria-pressed',String(!!chassis))
+ b.textContent=loadingDrive?'Loading Jolt…':chassis?'Driving · Jolt':driveError?'Classic · Retry Jolt':'Driving · Classic'
+ b.title='Switch between the Classic and Jolt chassis'
+}
+function classic(error){
+ const previous=chassis
+ chassis=null
+ try{previous?.dispose()}catch(e){console.warn(e)}
+ try{localStorage.removeItem('driveEngine')}catch{}
+ driveError=!!error
+ if(error)console.warn('Jolt drive unavailable. Using Classic.',error)
+ driveButton()
+}
+async function toggleDrive(){
+ if(loadingDrive)return
+ if(chassis){classic();return}
+ loadingDrive=true
+ driveButton()
+ try{
+   const {createChassis}=await import('./jolt.js')
+   chassis=await createChassis()
+   driveError=false
+   try{localStorage.setItem('driveEngine','jolt')}catch{}
+ }catch(error){classic(error)}
+ finally{loadingDrive=false;driveButton()}
+}
+try{if(localStorage.getItem('driveEngine')==='jolt')toggleDrive()}catch{}
 let jolt=null,loadingJolt=false,joltError=false
 function physicsButton(){
  const b=$('jolt')
@@ -340,6 +374,11 @@ function show(title){
    chooser.append(button)
  })
  $('actions').prepend(chooser)
+ const drive=document.createElement('button')
+ drive.id='driveEngine'
+ drive.onclick=toggleDrive
+ $('actions').insertBefore(drive,chooser.nextSibling)
+ driveButton()
  sound.menu($('actions'))
  const test=document.createElement('button')
  test.id='jolt'
@@ -566,7 +605,15 @@ function frame(now){
    accumulator-=STEP
 
    const vx=sim.v.x,vz=sim.v.z
-   sim.step(gas,steering,brake||panel.open||atlas.open,low)
+   try{
+     sim.step(gas,steering,brake||panel.open||atlas.open,low,chassis)
+     if(chassis&&!Number.isFinite(sim.p.lengthSq()+sim.v.lengthSq()+sim.q.lengthSq()+sim.omega.lengthSq()))throw Error('Invalid chassis state')
+   }catch(error){
+     if(!chassis)throw error
+     classic(error)
+     recover()
+     break
+   }
    if(course)bumpProps(sim)
    for(const [uid,o] of others){
      const b=o.proxy
