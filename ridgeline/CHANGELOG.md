@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.29.0
+
+- Choose MPH or KM/H under Settings. The driving display and the garage's top speeds both follow it. MPH is the default, and each browser remembers its choice.
+
 ## 1.28.0
 
 - Added seven rock crawling trials for the Summit, Jeep and K10: Split Rock Slot, Devil’s Garden, The Staircase and Razorback Ridge at Red Rock Pass, Dish Stack and Flour Alps in the kitchen, and Blanket Mountain in the playroom.
