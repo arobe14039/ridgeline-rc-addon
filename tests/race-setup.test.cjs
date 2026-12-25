@@ -67,11 +67,11 @@ const assert=require('node:assert/strict')
    assert.deepEqual(a[0],[0,1,1,0])
    assert.deepEqual(b[0],[0,5,0,2])
    assert.notEqual(a[1],b[1])
-   // Each player sees both builds on the cars in the race.
-   for(const seat of seats){
-     await seat.locator('body').evaluate(()=>new Promise(r=>{const t=setInterval(()=>{if(window.worn().length===2){clearInterval(t);r()}},100)}))
-     assert.deepEqual(await seat.locator('body').evaluate(()=>window.worn()),['0,1,1,0','0,5,0,2'])
-   }
+   // Each player sees both builds, among the computer drivers' own.
+   for(const seat of seats)assert.ok(await seat.locator('body').evaluate(async()=>{
+     for(let i=0;i<600;i++){const all=window.worn();if(all.includes('0,1,1,0')&&all.includes('0,5,0,2'))return true;await new Promise(r=>setTimeout(r,100))}
+     throw Error('worn: '+window.worn().join(' | '))
+   }))
    await page.close()
    }
    if(only!=='split'){
