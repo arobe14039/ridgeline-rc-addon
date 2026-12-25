@@ -55,6 +55,9 @@ header{display:contents}
 #cableStatus:not(:empty){font:700 14px A;background:var(--plate);border:1px solid var(--line);padding:9px 13px;border-radius:9px}
 #labHud{left:var(--l);top:calc(var(--t) + 64px);margin:0;background:#0a1524dc;border-left:3px solid #56dfd8;padding:9px;color:#efffff;font:clamp(9px,1vw,13px)/1.5 monospace;pointer-events:none}
 /* ---- Time trial ------------------------------------------------------- */
+/* Only a controller player can still be silent: a tap already starts sound. */
+#soundHint{position:absolute;left:50%;bottom:calc(var(--b) + 52px);transform:translateX(-50%);max-width:90vw;padding:12px 18px;border-radius:12px;background:#0c1218eb;border:1px solid var(--hot);color:#fff;text-align:center;pointer-events:none}
+#soundHint[hidden],.home #soundHint,.editing #soundHint,.guest #soundHint,.touch:not(.controller) #soundHint{display:none}
 #trial{left:50%;top:var(--t);transform:translateX(-50%);display:grid;justify-items:center;pointer-events:none;text-align:center}
 .clock{display:flex;align-items:center;gap:8px;padding:8px;border-radius:14px;background:var(--plate);border:1px solid var(--line)}
 .clock>div{min-width:172px}
@@ -264,6 +267,7 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
 <button id="menu" title="Menu (Esc)" aria-label="Game menu"><svg class="ic"><use href="#i-menu"/></svg><span class="wide">Menu</span></button>
 </div></header>
 <style>#reel{display:flex;gap:8px}</style>
+ <div id="soundHint" role="status" hidden></div>
 <div id="cableStatus" role="status"></div><pre id="labHud" hidden></pre>
 <button id="joinLocal" title="Local split screen · Press X on a spare controller or keyboard">Press <b>X</b> to join</button>
 <div id="challenge" hidden><small>CHALLENGE</small><strong id="challengeTitle"></strong><small id="challengeDetail"></small><button id="challengeAccept"><span class="press">Press <kbd id="challengeKey">X</kbd> to accept</span><span class="tap">Tap to accept</span></button></div>
