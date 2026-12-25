@@ -1,7 +1,7 @@
 import {createWorld} from './jolt.js'
 import {items,anchors,span,ramp,hook} from './shared.js'
-import {surface,paperHeight,offTable} from './tabletop.js'
-import {playHeight,playItems,offRoom} from './playroom.js'
+import {surface,paperHeight,offTable,deck,kitchenSlabs} from './tabletop.js'
+import {playHeight,playItems,playSlabs,offRoom} from './playroom.js'
 import {yardHeight} from './yard.js'
 import {vehicles as fleet} from './models.js'
 import {tune} from './tuning.js'
@@ -11,8 +11,8 @@ const clamp=(n,a,b)=>min(b,max(a,n))
 const fixed=surface(paperHeight,undefined,true)
 // Per course: loose props, the fixed ground and its sample grid.
 const stages=[null,
- {items,sample:fixed,origin:-128,pitch:.5,count:512,outside:offTable},
- {items:playItems,sample:(x,z)=>playHeight(x,z,1.5),origin:-153.6,pitch:.6,count:512,outside:(x,z)=>offRoom(x,z,.4)}
+ {items,sample:(x,z)=>fixed(x,z,-Infinity),slabs:kitchenSlabs,origin:-128,pitch:.5,count:512,outside:offTable},
+ {items:playItems,sample:(x,z)=>playHeight(x,z,1.5,-Infinity),slabs:playSlabs,origin:-153.6,pitch:.6,count:512,outside:(x,z)=>offRoom(x,z,.4)}
 ]
 const grounds=[]
 // Sampled from buildWorld to avoid blocking every room on first anchor use.
@@ -74,6 +74,13 @@ async function kitchenWorld(course=1){
    result.Clear();J.destroy(cfg)
  }
  create(grounds[course],0,0,0,J.EMotionType_Static)
+ // Decks with room below: the ground passes under them.
+ for(const {x,y,z,half,turn,pitch} of stage.slabs){
+   tmp.Set(...half)
+   const b=create(new J.BoxShape(tmp,.02),x,y,z,J.EMotionType_Static),[s,c,u,v]=[sin(turn/2),cos(turn/2),sin(pitch/2),cos(pitch/2)]
+   pos.Set(x,y,z);rot.Set(c*u,s*v,-s*u,c*v)
+   bodies.SetPositionAndRotation(b.GetID(),pos,rot,J.EActivation_DontActivate)
+ }
  function spawn(o){
    let shape
    if(o.kind==='book'){
@@ -206,7 +213,7 @@ export function sharedRoom(room){
    if(room.course===1)for(const s of drivers){
      if(!s.state||airborne(s))continue
      const [x,y,z]=bodyPos(s)
-     if(abs(x)>2||z< -19||z> -3||y>4.9)continue
+     if(abs(x)>2||z< -19||z> -3||y>4.9||y<deck(z))continue
      const weight=s.mass/3.42*(span(z)+.34*ramp(z))
      load+=weight;tilt+=x*weight
    }
@@ -230,7 +237,7 @@ export function sharedRoom(room){
        const h=l.hoist
        let target=b
        if(!target){
-         const ground=(u,v,w)=>(room.course===1?fixed(x+u,z+w):room.course===2?playHeight(x+u,z+w,p[1]+v+.5):a.state[12])+.02-p[1]
+         const ground=(u,v,w)=>(room.course===1?fixed(x+u,z+w,p[1]+v+.5):room.course===2?playHeight(x+u,z+w,p[1]+v+.5):a.state[12])+.02-p[1]
          swing(h,motion(a),l.length,ground,dt)
        }
        const tip=p.map((n,i)=>n+h.r[i])

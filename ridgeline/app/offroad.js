@@ -4,6 +4,7 @@
 // server and the tests share this file. One unit is about 3.5 cm.
 import {heightField} from './height.js'
 import {tops} from './tops.js'
+import {createCovers} from './covers.js'
 const {abs,min,max,sin,cos,hypot,floor,round,PI,exp}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x))
 const ease=x=>clamp(x)**2*(3-2*clamp(x))
@@ -208,14 +209,19 @@ function zone(x,z,rx,rz,fn){
    bins.get(k).push(fn)
  }
 }
-for(const o of items){const r=reach(o);zone(o.x,o.z,r,r,(x,z)=>topAt(o,x,z))}
+// Boards held up at an end, or at both, are open underneath.
+const raised=items.filter(o=>o.id==='sungka'||o.id==='board'&&(o.y>1||abs(o.roll)>.3))
+const undersideOf=(o,x,z)=>o.y+o.tilt*((x-o.x)*o.n+(z-o.z)*o.c)+o.roll*((x-o.x)*o.c-(z-o.z)*o.n)
+export const offroadCovers=raised.map(o=>({x:o.x,z:o.z,reach:reach(o),top:(x,z)=>topAt(o,x,z),low:(x,z)=>undersideOf(o,x,z)}))
+const covers=createCovers(offroadCovers)
+for(const o of items)if(!raised.includes(o)){const r=reach(o);zone(o.x,o.z,r,r,(x,z)=>topAt(o,x,z))}
 const block=([x,z,w,d,,top])=>zone(x,z,w/2,d/2,(u,v)=>abs(u-x)<=w/2&&abs(v-z)<=d/2?top:-Infinity)
 block([hob.x,hob.z+hob.apron/2,hob.w,hob.d+hob.apron,0,hob.y]);bars.forEach(block)
 for(const [x,z,r] of burners)zone(x,z,r,r,(u,v)=>hypot(u-x,v-z)<r?hob.top-.16:-Infinity)
 // The bare worktop, sack or basin.
 export const bedAt=(x,z)=>onSack(x,z)?sackAt(x,z):rim(x,z)<0?basinAt(x,z):0
-export function offroadHeight(x,z){
- let h=bedAt(x,z)
+export function offroadHeight(x,z,y,head){
+ let h=max(bedAt(x,z),covers.top(x,z,y,head))
  const list=bins.get(key(floor(x/SPAN),floor(z/SPAN)))
  if(list)for(const top of list)h=max(h,top(x,z))
  return h
@@ -227,9 +233,9 @@ export function offroadGrip(x,z){
  return 1
 }
 // What the tires sound like here.
-export function offroadSurface(x,z){
- if(onSack(x,z))return offroadHeight(x,z)>sackAt(x,z)+.05?'dirt':'carpet'
- if(rim(x,z)<0)return offroadHeight(x,z)>basinAt(x,z)+.05?'stone':'water'
+export function offroadSurface(x,z,y){
+ if(onSack(x,z))return offroadHeight(x,z,y)>sackAt(x,z)+.05?'dirt':'carpet'
+ if(rim(x,z)<0)return offroadHeight(x,z,y)>basinAt(x,z)+.05?'stone':'water'
  if(abs(x-hob.x)<hob.w/2&&z<hob.z+hob.d/2+hob.apron)return 'stone'
  return 'wood'
 }

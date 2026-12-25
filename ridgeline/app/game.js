@@ -2,7 +2,7 @@ import {reconcile,advancePeer,corrections} from './network.js'
 const network=corrections()
 let epoch=0,networkLead=0
 import {buildLab,stations,Recorder} from './lab.js'
-import {clearDistance} from './camera.js'
+import {clearDistance,overhead} from './camera.js'
 const recorder=new Recorder()
 let boom=Infinity,reverse=0,heading=0
 import {diagnostics,routes as benchmarks} from './metrics.js'
@@ -16,12 +16,12 @@ import {createSound} from './audio.js'
 import {buildKitchen} from './kitchen.js'
 import {playroomSteps} from './bedroom.js'
 import {backyardSteps,washTruck} from './backyard.js'
-import {yardPlaces,yardRegion,offYard,yardExtent,yardChart,scrambleLine,wade} from './yard.js'
+import {yardPlaces,yardRegion,offYard,yardExtent,yardChart,scrambleLine,wade,yardSlabs} from './yard.js'
 import {debris as looseThings} from './props.js'
 import {items} from './shared.js'
-import {playPlaces,playRegion,offRoom,guard,pilot,roomWidth,roomDepth,marks,dropStart,chartColor,loop,lane} from './playroom.js'
+import {playPlaces,playRegion,offRoom,guard,pilot,roomWidth,roomDepth,marks,dropStart,chartColor,loop,lane,playSlabs} from './playroom.js'
 import {createStunts} from './stunts.js'
-import {tablePlaces,tableCenter,tableDepth,cupStart,cupStarts,offTable,bumpProps,tableRegion,raceLine} from './tabletop.js'
+import {tablePlaces,tableCenter,tableDepth,cupStart,cupStarts,offTable,bumpProps,tableRegion,raceLine,kitchenSlabs} from './tabletop.js'
 import {offroadChart,south as worktopEnd} from './offroad.js'
 import {createGarage} from './garage.js'
 import {tune,clean} from './tuning.js'
@@ -152,13 +152,14 @@ let rescue
 // `level` is the chassis height: on layered courses it picks the deck the
 // driver is on, so the camera and shadows ignore bridges overhead.
 let level=Infinity
-const terrainHeight=(x,z,y=level)=>course?rescue.height(x,z,y):rockHeight(x,z)
+const terrainHeight=(x,z,y=level,head)=>course?rescue.height(x,z,y,head):rockHeight(x,z)
+terrainHeight.roof=(x,z,y,head)=>stages[course]?.height.roof?.(x,z,y,head)??Infinity
 terrainHeight.grip=(x,z)=>course?stages[course].height.grip(x,z):rockHeight.grip(x,z)
 let rockHeight,sun,weather,kitchen,playroom,rally
 const details=[]
 // The plane also lands on the desk, and falls off the kitchen counter.
 const airGrounds=zones.map((_,i)=>airGround(i,terrainHeight))
-const planeHeight=(x,z,y)=>airGrounds[course](x,z,y)
+const planeHeight=(x,z,y,head)=>airGrounds[course](x,z,y,head)
 planeHeight.grip=terrainHeight.grip
 const fields=[]
 function onStrip(index,x,z,pad=0){
@@ -278,12 +279,13 @@ function stoneItems(){
 // Posts, poles and trunks that stop a vehicle, and the loose objects.
 let fixed=null,debris=null,visit=0
 function loadProps(index){
- const ground=index===2?(x,z)=>stages[2].solid(x,z,1.5):index===1?(x,z)=>offTable(x,z)?-30:kitchen.solid(x,z):index?stages[index].floor??stages[index].solid:rockHeight
+ // The ground below any deck. The decks themselves are slabs.
+ const ground=index===2?(x,z)=>stages[2].solid(x,z,1.5,-Infinity):index===1?(x,z)=>offTable(x,z)?-30:kitchen.solid(x,z,-Infinity):index?stages[index].floor??stages[index].solid:rockHeight
  const posts=solids(index,index===2?(x,z)=>stages[2].solid(x,z,-1):ground,index?[]:cacti)
  fixed=solidField(posts)
  debris?.reset();debris?.dispose();debris=null
  const turn=++visit
- createDebris(index?stages[index].props??[]:[...stoneItems(),...rally.props],{ground,posts}).then(next=>{
+ createDebris(index?stages[index].props??[]:[...stoneItems(),...rally.props],{ground,posts,slabs:[[],kitchenSlabs,playSlabs,[],yardSlabs][index]}).then(next=>{
    if(turn!==visit){next.dispose();return}
    debris=next
    if(settled?.revision===revision)next.place(settled.rows)
@@ -1662,9 +1664,9 @@ function frame(now){
    lookTarget.set(x,y-min(line+.7,y-terrainHeight(x,z))*.48,z)
  }
  cameraGrounded=cam.position.y>wantedHeight+.001
- if(course===2&&stuntView<.1){
+ if(course===2&&stuntView<.1||overhead[course]){
    const pivot=stuntSpot.set(x,sim.p.y+.46,z)
-   const clear=clearDistance(pivot,cam.position,debris?.hides)
+   const clear=clearDistance(pivot,cam.position,debris?.hides,overhead[course])
    boom=clear<boom?clear:boom+(clear-boom)*(1-Math.exp(-dt*5))
    cam.position.lerp(pivot,1-boom/max(.001,pivot.distanceTo(cam.position)))
    lookTarget.lerp(pivot,max(0,1-boom/3))
