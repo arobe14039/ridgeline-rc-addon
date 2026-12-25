@@ -142,11 +142,17 @@ window.explore=(root,buttons)=>{
      await all(page,'#raceStage','race lobby '+width)
      await shot(page,'race-'+width)
    }
-   // The stick chooses a car, then changes each part of its setup.
+   // The stick chooses a car, then moves between the reels and turns them.
    await page.evaluate(()=>{document.querySelector('.rcars button').focus();push(.9,0);press(0)})
-   const choice=()=>page.textContent('.rchoice b'),before=await choice()
-   await page.evaluate(()=>push(.9,0));assert.notEqual(await choice(),before)
-   for(let i=0;i<3;i++)await press(page,A)
+   const choice=()=>page.textContent('.bpart'),reel=()=>page.textContent('.breel.on h3')
+   assert.equal(await reel(),'Wheels');assert.equal(await choice(),'Factory')
+   await page.evaluate(()=>push(0,.9));assert.notEqual(await choice(),'Factory')
+   await page.evaluate(()=>push(.9,0));assert.equal(await reel(),'Rear')
+   // The bumpers do nothing here, and B goes back to the cars.
+   await press(page,RB);assert.equal(await reel(),'Rear')
+   await press(page,B);assert.ok(await page.isVisible('.rcars'));assert.equal(await page.isVisible('#builder'),false)
+   await press(page,A);await press(page,A)
+   await page.waitForFunction(()=>{tick();return document.querySelector('.rbuilt')})
    assert.equal(await page.evaluate(()=>document.activeElement.dataset.key),'go')
    await press(page,MENU);assert.ok(await page.isVisible('#panel'));await press(page,B)
    await page.evaluate(()=>{document.activeElement.blur();press(12)})

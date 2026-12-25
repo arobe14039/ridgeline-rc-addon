@@ -56,9 +56,10 @@ let real=performance.now();setInterval(()=>{const now=performance.now();let n=Ma
  await bo.waitForSelector('[data-key=car10]');await bo.tap('[data-key=car10]')
  await ann.click('[data-key=level1]')
  await shot(ann,'lobby')
+ assert.ok(await ann.locator('.rgo').isDisabled())
+ await ann.click('[data-key=car5]');await ann.click('[data-key=back]')
  await ann.click('[data-key=car5]');await shot(ann,'setup')
- assert.match(await text(ann,'.rchoice'),/Wing/)
- for(let i=0;i<3;i++){await ann.click('.rconfirm');await bo.tap('.rconfirm')}
+ assert.match(await text(ann,'.rcar h3'),/Your plane/)
  await shot(bo,'lobby-phone')
  await bo.tap('.rgo');await ann.click('.rgo')
  for(let r=0;r<races;r++){

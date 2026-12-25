@@ -10,11 +10,7 @@ const clamp=(x,l,h)=>max(l,min(h,x))
 // Off the shelf the biplane is a quarter slower, which no pilot can make up. A
 // racing motor brings its laps level: it still turns tighter and tops out lower.
 const race={'swift-a1':flight,'balsa-biplane':{...balsa,thrust:16.6,drag:.0455}}
-// Percentage points of speed, acceleration and turning, from the setup.
-export function raceFlight(id,[speed,launch,grip]){
- const table=race[id]??flight,k=1+launch/100,top=(1+speed/100)**2,turn=1+grip/100
- return {...table,thrust:table.thrust*k*top,drag:table.drag*k,turn:table.turn*turn,loopRate:table.loopRate*turn,rollRate:table.rollRate*turn}
-}
+export const raceFlight=id=>race[id]??flight
 
 // ---- The grid ---------------------------------------------------------------------
 // Two columns down the runway, the second half a row behind. Slot 0 is in front.

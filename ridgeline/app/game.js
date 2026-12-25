@@ -13,6 +13,7 @@ import {solids,solidField,openGround} from './props.js'
 import {createDebris} from './debris.js'
 import {diffNames} from './drivetrain.js'
 import {createSound} from './audio.js'
+import {createRumble} from './rumble.js'
 import {buildKitchen} from './kitchen.js'
 import {playroomSteps} from './bedroom.js'
 import {backyardSteps,washTruck} from './backyard.js'
@@ -40,6 +41,8 @@ import {createDriver} from './driver.js'
 import {createChallenge} from './challenge.js'
 import {createPins,createDrivers} from './pins.js'
 import {createRacing} from './racing.js'
+import {createBuilder} from './builder.js'
+import {fitRace} from './racekit.js'
 import {createArrival,within,upload,showAll} from './arrival.js'
 import {raceTune} from './race.js'
 import {createRaceItems} from './raceitems.js'
@@ -395,6 +398,7 @@ let sim=createTruck(builds[selection])
 // Both seats play through one audio output. iPads stop the first when a second opens.
 const sound=(guest&&parent.localSound?.join(window))||createSound()
 window.localSound=sound
+const rumble=createRumble(storage+'rumble')
 let low=run==='ridge',accumulator=0
 function shift(){
  if(selection===HELI)return rescueMenu()
@@ -502,7 +506,7 @@ const garage=createGarage(gl,resize,settings=>{
 // An iPad may drop the graphics context when a second view needs the memory.
 gl.domElement.addEventListener('webglcontextrestored',()=>{
  weather?.stale()
- relight(gl,[garage.scene,...stages.filter(Boolean).map(s=>s.scene)])
+ relight(gl,[garage.scene,builder.scene,...stages.filter(Boolean).map(s=>s.scene)])
 })
 const driver=createDriver(guest,()=>{
  driverLabels()
@@ -575,14 +579,16 @@ $('garageBtn').onclick=openGarage
 function key(e){
  if(home.active||run||$('performancePanel').open)return
  if(driver.open||arrival)return
+ rumble.away()
  let k=e.key.toLowerCase()
  if(k===' '&&!panel.open&&!atlas.open&&!garage.openNow)e.preventDefault()
  if(garage.openNow){
    if(e.type==='keydown'){if(k.startsWith('arrow')||k==='enter')e.preventDefault();garage.key(k)}
    return
  }
- if(racing.staged&&!panel.open&&!atlas.open&&k!=='escape'){
-   if(e.type==='keydown'){if(k.startsWith('arrow')||k==='enter')e.preventDefault();if(!e.repeat||!['enter',' '].includes(k))racing.press(k)}
+ if(racing.staged&&!panel.open&&!atlas.open&&(k!=='escape'||builder.on)){
+   if(builder.on&&(k==='backspace'||k==='escape'))e.preventDefault()
+   if(e.type==='keydown'){if(k.startsWith('arrow')||k==='enter')e.preventDefault();if(!e.repeat||!['enter',' ','r','escape','backspace'].includes(k))racing.press(k)}
    return
  }
  if(e.type==='keydown'&&panel.open&&k.startsWith('arrow')){
@@ -606,6 +612,7 @@ function key(e){
  }
  keys[k]=e.type==='keydown'
 }
+addEventListener('pointerdown',e=>{if(e.pointerType==='touch')rumble.away()},true)
 const touchWheel=createTouchWheel($('steeringWheel'),$('steerZone'))
 onkeydown=onkeyup=key;onblur=()=>keys={}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)keys={}})
@@ -637,6 +644,7 @@ function moveProps(dt){
  const hit=debris.update(dt,[...movers,...rescue.toys,...stages[course]?.movers??[]])
  struck=max(struck,hit)
  for(const {kind,power,p} of debris.knocks.splice(0)){
+   rumble.knock(power,p.distanceTo(sim.p))
    // Left and right as the camera sees it.
    const dx=p.x-cam.position.x,dz=p.z-cam.position.z,e=cam.matrixWorld.elements
    sound.knock(kind,power,p.distanceTo(sim.p),.8*(dx*e[0]+dz*e[2])/max(1,hypot(dx,dz)))
@@ -1173,6 +1181,16 @@ function settingsPane(pane){
    full.dataset.fullscreen=''
    display.append(full)
  }
+ if(activePad!==null){
+   const pads=section(pane,'Controller',[],'grid toggles'),b=button('',()=>{rumble.next();label()},{id:'rumble'})
+   const label=()=>{b.textContent=b.disabled?'Rumble unavailable':'Rumble · '+rumble.name}
+   b.disabled=!rumble.available(navigator.getGamepads()[activePad]);label();pads.append(b)
+   if(b.disabled){
+     const why=document.createElement('p')
+     why.className='note';why.textContent='This browser cannot make this controller rumble. Chrome and Edge on Windows can.'
+     pads.after(why)
+   }
+ }
  const performanceButtons=section(pane,'Performance',[],'grid toggles')
  stats.menu(performanceButtons)
  performanceButtons.append(button('Report and benchmark',act(()=>{keys={};stats.open()}),{id:'perfOpen'}))
@@ -1363,13 +1381,17 @@ function remind(){
  driven=0
  document.body.classList.remove('settled')
 }
+// This player's controller, while its window has the focus.
+let seatPad=null
 let activePad=null,previous=[],steps=createSteps()
-racing=createRacing({guest,send:packet=>{if(socket?.readyState===1)socket.send(JSON.stringify({revision,race:packet}))},
+const builder=createBuilder({gl,sound})
+racing=createRacing({guest,builder,model:index=>builds[index],send:packet=>{if(socket?.readyState===1)socket.send(JSON.stringify({revision,race:packet}))},
  names:fleetNotes.map(([title])=>title),notes:fleetNotes.map(([,,note])=>note),
  card:index=>boot.card(fleet[index].id),thumb:index=>index===3?boot.card('training'):boot.texture(['red-rock','workshop','playroom',,'backyard'][index]+'.jpg').src,
  choose(index,refit){if(index!==selection)choose(index);else if(refit){sim=createTruck(builds[index]);if(!car.fly)fitVehicle(car,sim.model)}},
  place(spot){if(low)shift();view=0;teleport(spot);safe=[spot]},
- sound,open:show,leave:leaveRoom,selection:()=>selection,
+ // The start lights, laps and the flag are felt as well as heard.
+ sound:{...sound,tone(pitch,length){sound.tone(pitch,length);rumble.pulse(length>.3?.8:.25,length>.3?.6:.4,min(.45,length+.05))}},open:show,leave:leaveRoom,selection:()=>selection,
  split:()=>document.body.classList.contains('duo')?seats.leave():seats.join(null),
  copyLink:copyRoomLink,code:shortCode,change(){keys={};if(!racing.boxed)things.clear();else if(!racing.live)things.warm(gl,cam,scene);if(panel.open)panel.close();if(atlas.open)atlas.close()}})
 const things=createRaceItems({sound,card:boot.card,me:()=>id,
@@ -1400,6 +1422,7 @@ function axis(value,dead=.13){
 const seats=localPlayers(resize,()=>revision>=0&&!arrival&&!home.active&&!garage.openNow&&!panel.open&&!atlas.open&&!$('performancePanel').open&&!driver.open,key,()=>{keys={}},()=>selection===2||challenge.visible||race&&!racing.staged,()=>race)
 function controller(dt){
  let pads=[]
+ seatPad=null
  try{pads=Array.from(navigator.getGamepads?.()||[]).filter(g=>g?.connected!==false&&g?.mapping==='standard')}
  catch{/* Browsers may deny access in an embedded preview. */}
  const pad=seats.select(pads,activePad)
@@ -1411,6 +1434,7 @@ function controller(dt){
  }
  if(!pad)mark(false)
  if(!pad||!seats.focused())return {}
+ seatPad=pad
  const down=pad.buttons.map(b=>b.pressed)
  const hit=i=>down[i]&&!previous[i]
  if(arrival){
@@ -1419,7 +1443,7 @@ function controller(dt){
    return {}
  }
  if(down.some((pressed,i)=>pressed&&!previous[i]))sound.unlock()
- const screen=driver.open?'driver':$('performancePanel').open?'performance':home.active?'home':garage.openNow?'garage':atlas.open?'map':panel.open?'menu':racing.staged?'race':''
+ const screen=driver.open?'driver':$('performancePanel').open?'performance':home.active?'home':garage.openNow?'garage':atlas.open?'map':panel.open?'menu':builder.on?'build':racing.staged?'race':''
  const {dx,dy}=steps(pad,screen,dt),move=dx||dy
  let result={}
  if(driver.open)driver.pad(hit)
@@ -1441,8 +1465,14 @@ function controller(dt){
    else if(hit(4)||hit(5))menu.step(hit(5)?1:-1)
    else if(move)menu.walk(dx,dy)
    else if(hit(0))menu.press()
- }else if(hit(9))show('drive')
- else if(racing.staged){
+ }else if(hit(9)&&!builder.on)show('drive')
+ else if(builder.on){
+   if(move)builder.key(dx?dx>0?'arrowright':'arrowleft':dy>0?'arrowdown':'arrowup')
+   else if(hit(0))builder.key('enter')
+   else if(hit(1))builder.key('escape')
+   else if(hit(3))builder.key('y')
+   builder.look(axis(pad.axes[2]||0,.17),axis(pad.axes[3]||0,.17),dt)
+ }else if(racing.staged){
    if(move)racing.press(dx?dx>0?'arrowright':'arrowleft':dy>0?'arrowdown':'arrowup')
    else if(hit(0))racing.press('enter')
  }
@@ -1558,10 +1588,12 @@ function frame(now){
  if(arrival&&!arrival.warm){
    sampleStart=0
    sound.update(sim,{dt},true)
+   rumble.clear();rumble.update(dt,seatPad)
    stats.pause();return
  }
  if(garage.openNow){
    sound.update(sim,{dt},true)
+   rumble.clear();rumble.update(dt,seatPad)
    stats.pause();garage.render();return
  }
  if(arrival)sampleStart=0;else adaptResolution(now)
@@ -1603,7 +1635,8 @@ function frame(now){
    view=2
  }
 
- rescue.update(scene,sim,dt,panel.open||atlas.open?0:input.reel||Number(!!keys.f)-Number(!!keys.q))
+ const reel=panel.open||atlas.open?0:input.reel||Number(!!keys.f)-Number(!!keys.q)
+ rescue.update(scene,sim,dt,reel)
  groundPeers.length=0
  if(!joining)for(const peer of others.values())if(!peer.fly&&!passes(peer))groundPeers.push(peer)
  const rivals=race&&winged()?[...others.values()].filter(o=>o.proxy&&!passes(o)).map(o=>o.proxy):[]
@@ -1686,6 +1719,8 @@ function frame(now){
  }
  const physicsMs=performance.now()-stepStart
  sound.update(sim,{low,course,dt,impact,hit:struck,loaded:rescue.loaded,attached:rescue.attached},panel.open||atlas.open||touring||!!arrival)
+ const parked=!!arrival||panel.open||atlas.open||touring||driver.open||$('performancePanel').open||race&&(racing.staged||racing.watching!==null)
+ rumble.update(dt,seatPad,parked?null:sim,{low,course,impact,hit:struck,brake,reel,loaded:rescue.loaded,attached:rescue.attached,fx:race?things.effects.left:undefined})
  if(race){
    if(racing.watch(sim,dt))recover()
    car.p.visible=racing.drives&&!(racing.phantom&&floor(now/110)%2)
@@ -1705,12 +1740,13 @@ function frame(now){
    if(winged())rigs.get(selection).shade(sim,dt,cam.position)
  }
  else{
+ if(race)fitRace(car,racing.setup)
  car.lamp.color.set(brake?0xff8062:0xff240d)
  pose(car,sim.p,sim.q,sim.steer,sim.wheels.map(w=>w.spin),sim.wheels.map(w=>w.length))
  rigs.get(selection).shade()
  if(race&&car.p.visible)things.dress(car,id,dt)
  }
- for(let o of others.values()){
+ for(const [uid,o] of others){
  const [,,,,,steer,spin,...lengths]=o.body
  const b=o.proxy
  const near=b.p.distanceToSquared(sim.p)<25
@@ -1718,6 +1754,8 @@ function frame(now){
  if(o.fly)o.fly(b.p,b.q,o.ready?min(1,dt*18):1,dt)
  else pose(o,b.p,b.q,steer,o.body.length>=45?o.body.slice(41,45):spin,lengths,o.ready&&!near?min(1,dt*14):1)
  o.ready=true
+  // Everyone sees the parts each driver chose.
+  if(race&&!o.fly)fitRace(o,racing.driver(uid)?.setup)
  if(race){o.p.visible=!(o.fresh>performance.now()&&floor(now/110)%2);if(!o.fly)things.dress(o,o.uid,dt)}
  }
  if(race)things.update({dt,scene,index:course,cam,sim,others,near:quality.simple?55:quality.post?130:90,on:racing.boxed,show:racing.boxed&&racing.holds&&!panel.open&&!atlas.open})
@@ -1818,9 +1856,13 @@ function frame(now){
  }
  gl.info.reset()
  if(now-lastHud>=50||now<lastHud){hud();lastHud=now}
- const settle=arrival&&showAll(scene)
- if(quality.post)trailCamera(cam.position.distanceTo(sim.p),view===2);else gl.render(scene,cam)
- if(arrival){settle();arrival.frames++}
+ // A course that is loading has to be drawn, so it goes first.
+ if(builder.on&&!arrival)builder.render(dt)
+ else{
+   const settle=arrival&&showAll(scene)
+   if(quality.post)trailCamera(cam.position.distanceTo(sim.p),view===2);else gl.render(scene,cam)
+   if(arrival){settle();arrival.frames++}
+ }
  if(home.active||!joining)stats.ready()
  if(!home.active&&!joining&&!arrival&&!$('performancePanel').open){
    stats.sample(now,physicsMs,started,run?ticks*STEP:null)

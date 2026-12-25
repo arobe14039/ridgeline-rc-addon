@@ -6,6 +6,8 @@ import {flights} from './rings.js'
 import {raceFlight,airGrid,airProgress} from './airrace.js'
 import {vehicles} from './models.js'
 import {tune,slots} from './tuning.js'
+import {validSetup,raceBias} from './raceparts.js'
+export {validSetup,raceBias}
 const {hypot,sin,cos,atan2,min,max,abs,round}=Math
 const clamp=(x,l,h)=>max(l,min(h,x))
 // Two cups on wheels, because the trucks lap at half the pace of the cars and cannot carry
@@ -117,30 +119,15 @@ export function racingLine(track,car,tracker,pace=1,side=0){
  return {gas:speed>limit?0:min(1,.8*pace),brake:speed>limit+3,steering:clamp(turn*(facing<0?2:2.2)/(1+speed*.02),-1,1)}
 }
 
-// ---- Race setup --------------------------------------------------------------
-// Each choice trades one percentage point between two attributes.
-export const setupSteps=[
- ['Tires','All-round','Corner grip','Low drag'],
- ['Gearing','Balanced','Short sprint','Long straight'],
- ['Chassis','Neutral','Quick launch','Stable turns']
-]
-// The same three trades under other names for the planes.
-const wingSteps=[
- ['Wing','All-round','Extra lift','Low drag'],
- ['Propeller','Balanced','Climb pitch','Speed pitch'],
- ['Battery','Standard','High output','Low mount']
-]
-export const stepsFor=car=>vehicles[car]?.body==='plane'?wingSteps:setupSteps
-export const validSetup=parts=>Array.isArray(parts)&&parts.length===3&&parts.every(n=>Number.isInteger(n)&&n>=0&&n<=2)
-export function raceBias(parts){
- const [t,g,c]=(validSetup(parts)?parts:[0,0,0]).map(n=>[0,1,-1][n])
- return [ -t-g, g+c, t-c ]
-}
+// ---- Race build ---------------------------------------------------------------
 const cosmetic=new Set(['paint','finish','wheel','trim','glass'])
+// Everyone races the factory chassis with their own finish. Color 0 keeps the
+// paint from the garage; every other part only moves a point between figures.
 export function raceTune(model,parts){
- const tuned=tune(model.base,slots.map(([key],i)=>cosmetic.has(key)?model.settings[i]:0))
- const [speed,launch,grip]=raceBias(parts),drive={...tuned.drive}
- if(tuned.body==='plane')return Object.freeze({...tuned,flight:raceFlight(model.base?.id??model.id,[speed,launch,grip])})
+ const color=validSetup(parts)?parts[0]:0
+ const tuned=tune(model.base,slots.map(([key],i)=>key==='paint'&&color?color:cosmetic.has(key)?model.settings[i]:0))
+ const [speed,launch,grip]=raceBias(parts,model.base),drive={...tuned.drive}
+ if(tuned.body==='plane')return Object.freeze({...tuned,flight:raceFlight(model.base?.id??model.id)})
  if(tuned.body==='atv'){drive.high=QUAD.high;drive.thrust*=QUAD.thrust}
  drive.high*=1+speed/100
  drive.thrust*=1+launch/100
