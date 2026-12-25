@@ -63,7 +63,7 @@ export function tune(base,values){
    // Narrow treaded tires and a milder motor: slower than the Apex, slides sooner.
    if(classic){drive.high*=.88;drive.thrust*=.9;drive.grip-=.09}
    // Rear-wheel drive on knobbies. thrust scales the engine in motorbike.js.
-   if(base.bike){drive.high=16*speed;drive.low=8*speed;drive.thrust/=1.54;drive.grip+=.2;drive.rate*=1.1;drive.lock=drive.lock*.95;drive.damping/=1.42}
+   if(base.bike){drive.high=16*speed;drive.low=8*speed;drive.thrust/=1.54;drive.grip+=.2;drive.rate*=1.1;drive.lock*=1.2;drive.damping/=1.42}
    // Rally tires, all-wheel drive and a quick rack: bites on dirt and keeps
    // more of its steering at speed.
    if(base.rally){drive.grip+=.47;drive.rate*=1.4;drive.fade=.006;drive.thrust*=1.12;drive.damping*=1.2}
