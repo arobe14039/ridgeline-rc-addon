@@ -30,8 +30,8 @@ export function buildLab(){
  scene.background=new T.Color(0x8fb4cc)
  scene.fog=new T.FogExp2(0x8fb4cc,.007)
  scene.userData.studio={sky:0x7fa9c8,ground:0x2c333b,ambient:.9,panels:[[2.5,.9,5,5,0xffe3bd,16],[-.5,1.1,2,10,0xd8ecff,8]]}
- const key=new T.DirectionalLight(0xffdcae,4.4)
- key.castShadow=true;key.shadow.mapSize.set(4096,4096)
+ const key=new T.DirectionalLight(0xffe4c4,3.4)
+ key.castShadow=true;key.shadow.mapSize.set(3072,3072)
  Object.assign(key.shadow.camera,{left:-28,right:28,bottom:-28,top:28,near:.5,far:120})
  key.shadow.bias=-.0002;key.shadow.normalBias=.04
  scene.add(key,key.target,new T.HemisphereLight(0xeaffff,0x94847a,.3))
@@ -84,7 +84,7 @@ export function buildLab(){
    barrier.setColorAt(i,new T.Color(i%2?0xe2eff5:0xff8314))
  }
  scene.add(barrier)
- return {scene,items:[],loose:[],solid:labHeight,height:labHeight,update(dt,x=0,z=0){follow(key,x,z,20,34,-15,56/4096)}}
+ return {scene,items:[],loose:[],solid:labHeight,height:labHeight,update(dt,x=0,z=0){follow(key,x,z,20,34,-15,56/3072)}}
 }
 
 // 180 Hz contact detection, 20 Hz samples, last 90 seconds per attempt.

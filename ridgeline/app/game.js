@@ -34,8 +34,7 @@ function makeRig(scene,model){
 }
 import {createPipeline} from './render.js'
 import {light,bake} from './lighting.js'
-import {rich} from './surface.js'
-import {tireEffects} from './weather.js'
+import {rich,tireEffects} from './weather.js'
 import {Crawler,STEP,collideRigs,supportOnRigs} from './physics.js'
 import * as T from './node_modules/three/build/three.module.js'
 const $=id=>document.getElementById(id),desert=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.05,350),gl=new T.WebGLRenderer({antialias:true,alpha:true})
@@ -217,7 +216,7 @@ function loadCourse(index){
  course=index
  scene=course?stages[course].scene:desert
  light(gl,scene)
- gl.toneMappingExposure=[1.12,1.08,1.06,1][course]
+ gl.toneMappingExposure=[1.3,1.12,1.08,1.05][course]
  level=Infinity
  rescue.course(scene,index,course?stages[course].solid:rockHeight)
  places=[rockPlaces,tablePlaces,playPlaces,stations][course]

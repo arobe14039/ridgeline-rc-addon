@@ -1,4 +1,4 @@
-import * as T from 'three'
+import * as T from './node_modules/three/build/three.module.js'
 const {min,max,cos,sin,PI}=Math
 const smooth=T.MathUtils.smoothstep
 const V=T.Vector3
@@ -26,23 +26,26 @@ function turbulence(){
  return tex
 }
 export const noise={value:turbulence()}
+// 1 enables fine relief on High. Laptop skips it.
+export const rich={value:1}
 const storm={value:0},clock={value:0},burst={value:0},boltDir={value:new V()}
 const sunward=new V(-.39,.2,-1).normalize()
 function atmosphere(scene){
  const capture={value:0}
  const sky=new T.Mesh(new T.SphereGeometry(288,36,20),new T.ShaderMaterial({
- side:T.BackSide,depthWrite:false,uniforms:{noise,storm,clock,burst,boltDir,capture,sunward:{value:sunward}},
+ side:T.BackSide,depthWrite:false,uniforms:{noise,storm,clock,burst,boltDir,capture,rich,sunward:{value:sunward}},
  vertexShader:`varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
  fragmentShader:`
  varying vec3 dir;
  uniform sampler2D noise;
- uniform float storm,clock,burst,capture;
+ uniform float storm,clock,burst,capture,rich;
  uniform vec3 boltDir,sunward;
  float clouds(vec2 uv){
    // Rotated octaves hide the lattice of the periodic texture.
    mat2 turn=mat2(.8,.6,-.6,.8);
    float a=texture2D(noise,uv).r*.56;
    uv=turn*uv*2.13+.31;a+=texture2D(noise,uv).r*.25;
+   if(rich<.5)return a+.095;
    uv=turn*uv*2.31+vec2(.17,clock*.0008);a+=texture2D(noise,uv).r*.13;
    return a+texture2D(noise,turn*uv*2.7).r*.06;
  }
@@ -50,7 +53,7 @@ function atmosphere(scene){
    vec3 d=normalize(dir),sun=sunward;
    float r=distance(d,sun);
    float y=smoothstep(.0,.45,d.y);
-   vec3 c=mix(vec3(1.05,.43,.17),mix(vec3(.62,.36,.38),vec3(.055,.16,.42),smoothstep(.12,.62,d.y)),smoothstep(-.02,.24,d.y));
+   vec3 c=mix(vec3(1.,.5,.27),mix(vec3(.55,.42,.5),vec3(.05,.15,.42),smoothstep(.08,.5,d.y)),smoothstep(-.02,.17,d.y));
    c=mix(c,vec3(1.35,.62,.2),.55*exp(-2.6*r)*(1.-y));
    c=mix(c,mix(vec3(.38,.32,.31),vec3(.018,.04,.085),y),storm);
    vec2 uv=.15*d.xz/(max(0.,d.y)+.2)+vec2(.085+clock*.003,.47);
@@ -90,22 +93,29 @@ function atmosphere(scene){
 }
 
 export function sandstone(map){
- const m=new T.MeshStandardMaterial({map,vertexColors:true,bumpMap:map,bumpScale:.014})
+ const m=new T.MeshStandardMaterial({map,vertexColors:true})
  m.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,{weatherNoise:noise,storm,sunward:{value:sunward}})
+  Object.assign(s.uniforms,{weatherNoise:noise,storm,rich})
   s.vertexShader='varying vec3 stonePos,stoneNormal;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n stonePos=position;stoneNormal=normal;')
-  s.fragmentShader=`uniform sampler2D weatherNoise;uniform float storm;uniform vec3 sunward;varying vec3 stonePos,stoneNormal;
+  s.fragmentShader=`uniform sampler2D weatherNoise;uniform float storm,rich;varying vec3 stonePos,stoneNormal;
   const mat2 turn=mat2(.8,.6,-.6,.8);
   float grain(vec2 p){return texture2D(weatherNoise,p).r;}
+  // Explicit mip levels keep the lookups stable inside branches.
+  float lodBase;
+  float fine(vec2 p,float s){return textureLod(weatherNoise,p*s,lodBase+log2(s)).r;}
   // Weathered relief: bedding planes on faces, wind ripples and grit on sand.
   float relief(vec3 p,float flatness){
-    vec2 side=vec2(p.x+p.z*.7,p.y);
-    float warp=grain(p.xz*.043);
-    float beds=grain(vec2(side.x*.021,side.y*.41+warp*.6))*.85+grain(vec2(side.x*.09,side.y*1.7))*.3;
-    float cracks=grain(turn*p.xz*.37+side.y*.13);
-    float ripple=.5+.5*sin((p.x*.55+p.z)*7.5+warp*26.+grain(p.xz*.15)*9.);
-    float sand=ripple*.075*smoothstep(.42,.6,warp)+grain(turn*p.xz*1.1)*.1+grain(p.zx*2.9)*.055;
-    return mix(beds*.62+cracks*.3+grain(side*1.3)*.12,sand,flatness);
+    float warp=fine(p.xz,.043),rock=0.,sand=0.;
+    if(flatness<.99){
+      vec2 side=vec2(p.x+p.z*.7,p.y);
+      float beds=fine(vec2(side.x*.05,side.y+warp*1.5),.41)*.85+fine(vec2(side.x*.053,side.y),1.7)*.3;
+      rock=beds*.62+fine(turn*p.xz+side.y*.35,.37)*.3+fine(side,1.3)*.12;
+    }
+    if(flatness>.01){
+      float ripple=.5+.5*sin((p.x*.55+p.z)*7.5+warp*26.+fine(p.xz,.15)*9.);
+      sand=ripple*.075*smoothstep(.42,.6,warp)+fine(turn*p.xz,1.1)*.1+fine(p.zx,2.9)*.055;
+    }
+    return mix(rock,sand,flatness);
   }
   `+s.fragmentShader.replace('#include <color_fragment>',`
    #include <color_fragment>
@@ -117,14 +127,17 @@ export function sandstone(map){
    float wet=storm*smoothstep(.18,.76,patchiness+.23*grit);
    diffuseColor.rgb*=mix(.48,1.25,grit)*(.66+.68*patchiness)*mix(.42+1.16*strata,.86+.28*strata,flatness)*(1.-.43*wet)*1.12;
    diffuseColor.rgb*=mix(mix(vec3(.74,.6,.58),vec3(1.2,1.02,.86),bed),vec3(1.1,1.04,.96),flatness);
-  `).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(.93,mix(.5,.16,flatness*smoothstep(.45,.75,patchiness)),wet);')
+  `).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(.93,mix(.52,.3,flatness*smoothstep(.45,.75,patchiness)),wet);')
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-   if(vViewPosition.z<46.){
-     vec3 n=normalize(stoneNormal);float e=.012+.0016*vViewPosition.z,h=relief(stonePos,flatness);
-     vec3 slope=vec3(relief(stonePos+vec3(e,0.,0.),flatness),relief(stonePos+vec3(0.,e,0.),flatness),relief(stonePos+vec3(0.,0.,e),flatness))-h;
-     slope=(slope/e)*.52*(1.-smoothstep(28.,46.,vViewPosition.z))*(1.-.5*storm);
-     slope-=n*dot(slope,n);
-     normal=normalize(normal-(viewMatrix*vec4(slope,0.)).xyz);
+   if(rich>.5){
+     vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),sx=dFdx(stonePos),sy=dFdy(stonePos);
+     if(vViewPosition.z<34.){
+       lodBase=log2(512.*max(length(sx),length(sy)))-.5;
+       float h=relief(stonePos,flatness),hx=relief(stonePos+sx,flatness)-h,hy=relief(stonePos+sy,flatness)-h;
+       vec3 r1=cross(py,normal),r2=cross(normal,px);float det=dot(px,r1);
+       vec3 slope=sign(det)*(hx*r1+hy*r2)/max(abs(det),1e-9)*.42*(1.-smoothstep(11.,34.,vViewPosition.z))*(1.-.5*storm);
+       normal=normalize(normal-slope/(1.+1.3*length(slope)));
+     }
    }`)
  }
  return m
@@ -295,7 +308,7 @@ function wheelMarks(scene,slipOnly=false,color=[.042,.018,.011]){
     const slot=index++%count
     ttl[slot]=14;depth[slot]=strength
     order.forEach(([s,t],j)=>{
-     const offset=length*(k+.5+.41*t)/steps+s*.012
+     const offset=length*(k+.5+(slipOnly?.5:.41)*t)/steps+(slipOnly?0:s*.012)
      const across=s*sim.model.width*.405
      const x=prev.x+dx*offset+dz*across,z=prev.z+dz*offset-dx*across
      points.setXYZ(slot*6+j,x,sim.height(x,z)+.008,z)
@@ -355,8 +368,8 @@ export function createWeather(scene,sun,ambient){
   buttons[1].onclick=()=>{flashes=!flashes;labels();try{localStorage.lightning=flashes?'on':'off'}catch{}}
   labels();container.append(...buttons)
  }
- const sunset=new T.Color(0xf09a68),rainFog=new T.Color(0x7888a1)
- const warm=new T.Color(0xffda9b),cool=new T.Color(0xc5d4f7)
+ const sunset=new T.Color(0xe3a083),rainFog=new T.Color(0x7888a1)
+ const warm=new T.Color(0xffd2a0),cool=new T.Color(0xb3c6ff)
  const fill=new T.SpotLight(0xffe1a8,0,14,.57,.66,1.6)
  scene.add(fill,fill.target)
  const forward=new V(),up=new V()
@@ -371,10 +384,10 @@ export function createWeather(scene,sun,ambient){
   scene.fog.color.copy(sunset).lerp(rainFog,amount)
   scene.fog.density=.0115+.0125*amount
   ambient.color.copy(cool).lerp(rainFog,amount*.4)
-  ambient.intensity=.34+.24*amount+burst.value*.82
+  ambient.intensity=.62-.04*amount+burst.value*.82
   scene.environmentIntensity=.8+.5*amount
   sun.color.copy(warm).lerp(cool,amount)
-  sun.intensity=6.2-5.5*amount+burst.value*1.56
+  sun.intensity=4.9-4.2*amount+burst.value*1.56
   sun.position.set(sim.p.x-13,sim.p.y+11.5+1.5*sin(time*.05236),sim.p.z-29)
   forward.set(0,0,-1).applyQuaternion(sim.q);up.set(0,1,0).applyQuaternion(sim.q)
   fill.position.copy(sim.p).addScaledVector(forward,1.57).addScaledVector(up,.27)

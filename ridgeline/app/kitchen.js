@@ -25,13 +25,13 @@ export function buildKitchen(){
  scene.background=scene.environment=pano
  scene.backgroundRotation.y=scene.environmentRotation.y=-.98
  scene.backgroundBlurriness=.02
- scene.environmentIntensity=.6
- scene.userData.studio={pano,panels:[[-.6,.75,7,4,0xffe2b8,16],[2.2,.9,2,9,0xcfe6ff,7],[1.1,1.35,3,3,0xfff4e2,9]]}
+ scene.environmentIntensity=.55
+ scene.userData.studio={pano,panels:[[-.6,.75,7,4,0xffe2b8,9],[2.2,.9,2,9,0xcfe6ff,5],[1.1,1.35,3,3,0xfff4e2,5]]}
  scene.backgroundIntensity=1.12
- const sun=new T.DirectionalLight(0xffd49a,4.7)
+ const sun=new T.DirectionalLight(0xffe0b8,3.1)
  sun.position.set(-19,27,-25);sun.target.position.set(0,0,-5)
  sun.castShadow=true
- sun.shadow.mapSize.set(4096,4096)
+ sun.shadow.mapSize.set(3072,3072)
  Object.assign(sun.shadow.camera,{left:-28,right:28,bottom:-27,top:27,near:.5,far:85})
  sun.shadow.bias=-.00013;sun.shadow.normalBias=.023;sun.shadow.radius=2
  scene.add(sun,sun.target,new T.HemisphereLight(0xfff5ed,0xe6a372,.22))
@@ -293,7 +293,7 @@ export function buildKitchen(){
  }
  return {scene,height,solid,loose,bridge,deflect,update(dt,x=0,z=0){
    // Keep shadow resolution local even at the far corners.
-   follow(sun,x,z,-19,22,-20,56/4096)
+   follow(sun,x,z,-19,22,-20,56/3072)
    time+=dt
    flecks.position.set(.55*sin(time*.43),.28*sin(time*.65),.24*cos(time*.61))
  }}

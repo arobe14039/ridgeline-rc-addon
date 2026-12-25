@@ -27,12 +27,12 @@ export function* playroomSteps(){
  pano.mapping=T.EquirectangularReflectionMapping
  scene.environment=pano
  scene.environmentRotation.y=1.9
- scene.environmentIntensity=.55
- scene.userData.studio={pano,panels:[[2.7,.7,8,5,0xfff0d4,15],[-1,.9,2,9,0xcfe4ff,6],[.6,1.35,3,3,0xfff4e2,8]]}
+ scene.environmentIntensity=.5
+ scene.userData.studio={pano,panels:[[2.7,.7,8,5,0xfff0d4,7],[-1,.9,2,9,0xcfe4ff,4],[.6,1.35,3,3,0xfff4e2,4]]}
  // Morning sun through the north window.
- const sun=new T.DirectionalLight(0xffd8a4,4.7)
+ const sun=new T.DirectionalLight(0xffe2bd,3.2)
  sun.castShadow=true
- sun.shadow.mapSize.set(4096,4096)
+ sun.shadow.mapSize.set(3072,3072)
  Object.assign(sun.shadow.camera,{left:-30,right:30,bottom:-30,top:30,near:.5,far:120})
  sun.shadow.bias=-.0004;sun.shadow.normalBias=.045;sun.shadow.radius=2
  scene.add(sun,sun.target,new T.HemisphereLight(0xf4f8ff,0xdcae80,.34))
@@ -341,7 +341,7 @@ export function* playroomSteps(){
 
  yield
  // ---- Stunt track ------------------------------------------------------------
- const plastic=grain(new T.MeshPhysicalMaterial({color:0xff4a06,roughness:.4,clearcoat:.8,clearcoatRoughness:.16}),{scale:2.2,tone:.05,bump:.0035,gloss:.3})
+ const plastic=grain(new T.MeshPhysicalMaterial({color:0xff4a06,roughness:.4,clearcoat:.5,clearcoatRoughness:.22}),{scale:2.2,tone:.05,bump:.0035,gloss:.3})
  const joiner=mat(0x1859c9,{roughness:.4}),strut=mat(0x2a7de0,{roughness:.45})
  // Extrude the channel profile along a list of frames {c, a, b, half, wallL, wallR, v}.
  function ribbon(frames){
@@ -550,7 +550,7 @@ export function* playroomSteps(){
  scene.add(flecks)
  let time=0
  return {scene,height:playHeight,solid:playHeight,loose,items:playItems,update(dt,x=0,z=0){
-   follow(sun,x,z,17,32,-31,60/4096)
+   follow(sun,x,z,17,32,-31,60/3072)
    time+=dt
    flecks.position.set(.6*sin(time*.4),.3*sin(time*.6),.3*cos(time*.55))
    for(const w of wheels)w.rotation.y+=w.userData.spin*dt

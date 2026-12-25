@@ -1,12 +1,14 @@
 // High preset image pipeline: linear HDR scene, contact shading, miniature
 // depth of field, bloom and one film curve shared with the Laptop preset.
-import * as T from 'three'
+import * as T from './node_modules/three/build/three.module.js'
 
-const filmic=`vec3 filmic(vec3 c){
- vec3 x=max(vec3(0.),c)*.72;
- vec3 film=clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);
- float l=dot(film,vec3(.2126,.7152,.0722));
- return clamp(mix(vec3(l),film,1.07),0.,1.);
+// Half of the curve acts on the brightest channel, which keeps toy colors from
+// drifting towards yellow as they get bright.
+const filmic=`vec3 filmCurve(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+vec3 filmic(vec3 c){
+ vec3 x=max(vec3(0.),c)*.66;
+ float peak=max(max(x.r,x.g),max(x.b,.0001));
+ return mix(filmCurve(x),x/peak*filmCurve(vec3(peak)),.55);
 }`
 // Direct-to-screen rendering (Laptop, garage) uses the curve inside materials.
 const original='vec3 CustomToneMapping( vec3 color ) { return color; }'
@@ -58,14 +60,14 @@ export function createPipeline(gl,cam){
    vec3 n=normalize(cross(abs(l.z)<abs(r.z)?l:r,abs(b.z)<abs(t.z)?b:t));
    float spin=dither(gl_FragCoord.xy)*6.2832,sum=0.,radius=.52+.012*-p.z;
    vec2 reach=radius/(extent*2.*-p.z);
-   for(int i=0;i<12;i++){
-     float k=(float(i)+.6)/12.,a=spin+float(i)*2.39996;
+   for(int i=0;i<10;i++){
+     float k=(float(i)+.6)/10.,a=spin+float(i)*2.39996;
      vec3 v=at(tex+vec2(cos(a),sin(a))*reach*k)-p;
      float d2=dot(v,v);
      float f=max(0.,1.-d2/(radius*radius));
      sum+=f*f*max(0.,dot(v,n)-.006*-p.z*.35-.004)/(sqrt(d2)+.006);
    }
-   gl_FragColor=vec4(clamp(1.-sum*.27,.12,1.),-p.z,0.,1.);
+   gl_FragColor=vec4(clamp(1.-sum*.32,.12,1.),-p.z,0.,1.);
  }`,{depthMap:{value:target.depthTexture},size:vec(),extent:vec(),nearFar})
  const soften=pass(common+`
  uniform sampler2D source;uniform vec2 size;
@@ -95,8 +97,8 @@ export function createPipeline(gl,cam){
  void main(){
    vec4 mid=texture2D(source,tex);
    vec3 sum=mid.rgb;float weight=1.,near=0.,spin=dither(gl_FragCoord.xy)*6.2832;
-   for(int i=0;i<26;i++){
-     float k=sqrt((float(i)+.7)/26.),a=spin*.35+float(i)*2.39996,r=aperture*k;
+   for(int i=0;i<20;i++){
+     float k=sqrt((float(i)+.7)/20.),a=spin*.35+float(i)*2.39996,r=aperture*k;
      vec4 s=texture2D(source,tex+vec2(cos(a),sin(a))*r/size);
      float c=abs(s.a);
      if(s.a>mid.a)c=min(c,abs(mid.a)*1.6);
@@ -104,7 +106,7 @@ export function createPipeline(gl,cam){
      near+=s.a<0.?w:0.;
      sum+=mix(sum/weight,s.rgb,w);weight+=1.;
    }
-   gl_FragColor=vec4(sum/weight,max(smoothstep(.5,1.9,abs(mid.a)),clamp(near/9.,0.,1.)));
+   gl_FragColor=vec4(sum/weight,max(smoothstep(.5,1.9,abs(mid.a)),clamp(near/7.,0.,1.)));
  }`,{source:texture(half),size:vec(),aperture,nearFar})
  const shrink=pass(`varying vec2 tex;uniform sampler2D source;uniform vec2 size;uniform float knee;
  void main(){
@@ -131,7 +133,7 @@ export function createPipeline(gl,cam){
    float depth=linearDepth(texture2D(depthMap,tex).r);
    vec3 c=texture2D(photo,tex).rgb*texture2D(shade,tex).r;
    if(aperture>.2){vec4 b=texture2D(blurred,tex);c=mix(c,b.rgb,b.a);}
-   c+=texture2D(glow,tex).rgb*.17;
+   c+=texture2D(glow,tex).rgb*.13;
    // Dusty shafts: march the bloom buffer towards the sun.
    if(rays>.01){
      vec2 ray=(sun-tex)*.8;float jitter=dither(gl_FragCoord.xy);vec3 shaft=vec3(0.);

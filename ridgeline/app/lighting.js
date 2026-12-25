@@ -1,6 +1,6 @@
 // Image-based lighting. Rooms reflect a photographed kitchen with HDR windows
 // and softboxes so toy paint, chrome and varnish pick up shaped highlights.
-import * as T from 'three'
+import * as T from './node_modules/three/build/three.module.js'
 const generators=new WeakMap()
 export function bake(gl,scene,far=100,previous=null){
  if(!generators.has(gl))generators.set(gl,new T.PMREMGenerator(gl))
