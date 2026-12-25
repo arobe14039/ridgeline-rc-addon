@@ -166,7 +166,10 @@ export function createRescue(stages,send){
        last=now;rate=command;send({action:'reel',rate})
      }
    }
-   if(now>expiry)$('cableStatus').textContent=own?((own[2]===-2?'MAGNET':own[1]?'TOW':'WINCH')+'  ·  '+own[3].toFixed(1)+' m  ·  '+(own[2]===-2?'T to detach':Math.round(own[10])+' N')):''
+   if(now>expiry){
+     const pad=document.body.classList.contains('controller'),magnet=own?.[2]===-2
+     $('cableStatus').textContent=own?[magnet?'MAGNET':own[1]?'TOW':'WINCH',own[3].toFixed(1)+' m',!magnet&&Math.round(own[10])+' N',pad?'RB to detach':magnet&&'T to detach'].filter(Boolean).join('  ·  '):''
+   }
    if(own?.[2]===-2&&own[0]===me){
      const h=sim.p.y-sim.height(sim.p.x,sim.p.z)
      $('cableStatus').textContent=(own[1]?'LIFTING #'+own[1]:own[14]?'ARMED':'STANDBY')+' · '+own[3].toFixed(1)+' m line · '+h.toFixed(1)+' m altitude'

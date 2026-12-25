@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.56.0
+
+- Controller shortcuts for every trial: D-pad left retries from the start and D-pad right exits to free roam. With a controller connected, each direction is shown under its on-screen button.
+- Rescue has moved from D-pad right to D-pad up. While a cable is attached, D-pad up and down work the winch as before, and RB detaches. RB opens the garage again once the cable is off.
+- The helicopter magnet is on X only. D-pad right no longer switches it, so a stray press cannot drop a load.
+
 ## 1.55.0
 
 - Rock crawls now start in 4H instead of 4L. Shift to 4L whenever you want it. Saved times and ghosts are kept.

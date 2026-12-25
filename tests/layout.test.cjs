@@ -55,6 +55,11 @@ function check(boxes,width,height,touch,label){
      check(await page.evaluate(measure,phone),width,height,true,label+' with a challenge')
      await page.evaluate(()=>{document.querySelector('#challengeAccept').click();tick(1)})
      check(await page.evaluate(measure,phone),width,height,true,label+' in a trial')
+     // Controller players also see the D-pad direction under each button.
+     await page.evaluate(()=>{document.body.classList.add('controller');document.querySelector('#trialNote').textContent='+10 s winch';document.querySelector('#trialBoard').hidden=true;document.querySelector('#cableStatus').textContent='WINCH  ·  4.2 m  ·  31 N  ·  RB to detach'})
+     assert.ok(await page.isVisible('#trialExit + .dpad'),label+' shows the D-pad shortcuts')
+     check(await page.evaluate(measure,[...phone,'#cableStatus']),width,height,false,label+' in a trial with a controller')
+     await page.evaluate(()=>{document.body.classList.remove('controller');document.querySelector('#cableStatus').textContent=''})
      await page.evaluate(()=>{document.querySelector('#trialExit').click();tick(1)})
    }
    // Every tab fits its width, with a reachable close button.
