@@ -24,8 +24,10 @@ import {createStunts} from './stunts.js'
 import {tablePlaces,tableCenter,tableDepth,cupStart,cupStarts,offTable,bumpProps,tableRegion,raceLine} from './tabletop.js'
 import {createGarage} from './garage.js'
 import {tune,clean} from './tuning.js'
-import {worldSteps,tiles,places as rockPlaces,region as rockRegion,wash,extent as rockExtent,cells} from './world.js'
+import {worldSteps,tiles,places as rockPlaces,region as rockRegion,wash,extent as rockExtent,south,offWorld,cells} from './world.js'
 import {createWeather,mesaGeometry,sandstone,bladeGeometry,grassMaterial,saguaro} from './weather.js'
+import {rallyGap,rallyHalf,rallyLine,rallyStart} from './rally.js'
+import {buildRally} from './rallyscape.js'
 import {buildVehicle,fitVehicle,pose,contactShadows} from './vehicle.js'
 import {vehicles as fleet} from './models.js'
 import {aircraft} from './helicopter.js'
@@ -143,7 +145,7 @@ let rescue
 let level=Infinity
 const terrainHeight=(x,z,y=level)=>course?rescue.height(x,z,y):rockHeight(x,z)
 terrainHeight.grip=(x,z)=>course?stages[course].height.grip(x,z):rockHeight.grip(x,z)
-let rockHeight,sun,weather,kitchen,playroom
+let rockHeight,sun,weather,kitchen,playroom,rally
 const details=[]
 // The plane also lands on the desk, and falls off the kitchen counter.
 const airGrounds=zones.map((_,i)=>airGround(i,terrainHeight))
@@ -176,6 +178,8 @@ function* desertSteps(){
  let tex=new T.CanvasTexture(data);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(27,27);tex.anisotropy=2
  const rockMaterial=sandstone(tex)
  for(const tile of tiles(terrain))mesh(tile,rockMaterial,0,0,0,scene).castShadow=false
+ rally=buildRally(scene,terrain,height)
+ yield
  // Layered sandstone towers
  const stone=new T.IcosahedronGeometry(1,0),mesa=mesaGeometry(),cactus=saguaro(),grass=bladeGeometry()
  const cobble=new T.IcosahedronGeometry(1,1)
@@ -199,7 +203,30 @@ function* desertSteps(){
  for(let i=0;i<85;i++){
   let t=i*2.4,r=(123+rand()*23)/max(abs(sin(t)),abs(cos(t))),x=r*sin(t),z=r*cos(t),h=24+rand()*31,w=3+rand()*10
 
+  // The far rim stands south of the rally valley.
+  if(z>100)z+=south-rockExtent
   instance(mesa,[0x9e4634,0xa94c35,0xbb6040,0x8c4736][i%4],x,-7,z,w,h,w*.78,t)
+ }
+ // A separate sequence for the valley keeps the older scenery as it was.
+ let next=5081
+ const more=()=> (next=next*16807%2147483647)/2147483647
+ for(let i=0;i<18;i++){
+  const w=3+more()*10
+  instance(mesa,[0x9e4634,0xa94c35,0xbb6040,0x8c4736][i%4],(i%2?1:-1)*(123+more()*23),-7,102+(i>>1)*11+more()*6,w,24+more()*31,w*.78,i*2.4)
+ }
+ for(let i=0;i<10500;i++){
+  if(i%512===0)yield
+  const x=more()*200-100,z=100+more()*90,size=more(),room=rallyGap(x,z)
+  if(room<rallyHalf+.7)continue
+  const y=rockHeight(x,z),r=.025+size**5*.23
+  const rock=instance(r>.175?cobble:stone,[0xa05439,0xce8256,0x904635,0xe8ae78][i%4],x,y,z,r,r*.72,r*.8,i)
+  if(r>.175&&!offWorld(x,z,9))stones.push({rock,x,y,z,r,turn:i})
+  if(room>6.6&&i%11===0)for(let j=0;j<15;j++)instance(grass,j%3?0x938446:0xe2bb65,x+.07*sin(j),y-.05,z+.07*cos(j),.052,.26+more()*.56,.42,j,more()*.48)
+  if(room>9.5&&i%130===0&&abs(rockHeight(x+1,z)-y)<.4&&openGround(x,z)){
+   const h=1.3+more()*2
+   cacti.push([x,z,.075*h,h])
+   instance(cactus,0x727e41,x,y,z,h,h,h,i*.7)
+  }
  }
  for(let i=0;i<25500;i++){
   if(i%512===0)yield
@@ -247,7 +274,7 @@ function loadProps(index){
  fixed=solidField(posts)
  debris?.reset();debris?.dispose();debris=null
  const turn=++visit
- createDebris(index?stages[index].props??[]:stoneItems(),{ground,posts}).then(next=>{
+ createDebris(index?stages[index].props??[]:[...stoneItems(),...rally.props],{ground,posts}).then(next=>{
    if(turn!==visit){next.dispose();return}
    debris=next
    if(settled?.revision===revision)next.place(settled.rows)
@@ -298,8 +325,8 @@ function loadCourse(index){
  fields[index]??=buildAirfield(scene,index,course?stages[course].height:rockHeight)
  loadProps(index)
  places=[rockPlaces,tablePlaces,playPlaces,stations,yardPlaces][course]
- mapZ=index===1?tableCenter:0
- extent=[rockExtent,tableDepth/2+4,roomWidth/2+3,64,yardExtent][course]
+ mapZ=index===1?tableCenter:index?0:(south-rockExtent)/2
+ extent=[(south+rockExtent)/2,tableDepth/2+4,roomWidth/2+3,64,yardExtent][course]
  unit=extent/360
  document.title='Ridgeline RC • '+courses[course]
  for(const name of ['course','atlasTitle'])$(name).textContent=courses[course].toUpperCase()
@@ -386,7 +413,7 @@ const camp={x:0,z:0,a:0}
 let safe=[camp]
 function stable(){
  if(selection===HELI||selection===PLANE)return false
- return (course===4?!offYard(x,z,2):course===3?max(abs(x),abs(z))<60:course===2?!offRoom(x,z,2):course===1?!offTable(x,z,2):Math.abs(x)<96&&Math.abs(z)<96)&&sim.wheels.every(w=>w.load>.06)
+ return (course===4?!offYard(x,z,2):course===3?max(abs(x),abs(z))<60:course===2?!offRoom(x,z,2):course===1?!offTable(x,z,2):!offWorld(x,z,12))&&sim.wheels.every(w=>w.load>.06)
   &&sim.omega.length()<1.1&&sim.q.x**2+sim.q.z**2<.052
 }
 function teleport(point,recovered=false){
@@ -546,7 +573,7 @@ setInterval(()=>{
 function freeSpot(point){
  for(let row=0;row<8;row++)for(const column of [0,1,-1,2,-2,3,-3]){
    const X=point.x+column*2.65,Z=point.z+row*4
-   if(course===4?offYard(X,Z,4):course===2?offRoom(X,Z,3):course===1?offTable(X,Z,2):max(abs(X),abs(Z))>extent-4)continue
+   if(course===4?offYard(X,Z,4):course===2?offRoom(X,Z,3):course===1?offTable(X,Z,2):course?max(abs(X),abs(Z))>extent-4:offWorld(X,Z,4))continue
    if(![...others.values()].some(o=>abs(o.X-X)<2.6&&abs(o.Z-Z)<3.9))return {...point,x:X,z:Z}
  }
  return point
@@ -792,7 +819,7 @@ function tip(){
  if(course===3)return 'Pick a start for each handling test. Performance in Settings exports the last 90 seconds of wheel data.'
  if(sporty())return course===1?'Follow the cream arrows. Ease off over the jumps, and tap the brake as you turn in to drift.':'Hold the throttle, steer in and tap the brake to slide. Ease the steering back to straighten out.'
  if(course===2)return 'Launch from the bed down the Mega Drop, hold the throttle through the loop and line up early for the Gap Jump.'
- return course===1?'Take 4L up the Flour Alps or over Pantry Pass. The Kitchen Cup circuit is south, in 4H.':'Use 4L for rock climbs and 4H for open ground.'
+ return course===1?'Take 4L up the Flour Alps or over Pantry Pass. The Kitchen Cup circuit is south, in 4H.':'Use 4L for rock climbs and 4H for open ground. The rally track is south, through the pass behind Dry Lake.'
 }
 function startPoints(){
  if(selection===PLANE)return runways[course].map(r=>button(r.name,act(()=>{if(trials.active)trials.exit();teleport({...threshold(r),strip:true});challenge.renew()})))
@@ -804,6 +831,7 @@ function startPoints(){
  })
  if(course===3)return stations.map(([name,x,z])=>button(name,go(()=>freeSpot({x,z,a:0}),false)))
  if(course===1&&sporty())return [...cupStarts].map(([name,spot])=>button(name,go(()=>freeSpot(spot))))
+ if(!course&&selection!==2)return [button('Rally start line',go(()=>freeSpot(rallyStart)))]
  if(course===4&&selection!==2)return events.filter(e=>e.course===4&&!e.ring&&eligible(e,sim.model.body)).map(e=>button(e.name,act(()=>{
    if(low!==!!e.crawl)shift()
    const start=freeSpot(e.start)
@@ -995,7 +1023,9 @@ for(let j=0;j<cells;j++){
    for(let c=0;c<3;c++)image.data[ink+c]=min(255,(rgb[c]+value*46)*min(1.25,shade))
  }else if(course===3){
    image.data.set([55+value*150,88+value*80,106+value*40],ink)
- }else if(course){
+ }else if(!course){
+   if(abs(rallyLine(u,v))<rallyHalf)image.data.set([244*light,206*light,150*light],ink)
+ }else{
    let rgb
    if(abs(raceLine(u,v))<4.8)rgb=[216,136,58]
    else if(abs(u)<24&&abs(v-32)<5)rgb=[48,86,107]
@@ -1004,7 +1034,7 @@ for(let j=0;j<cells;j++){
    else if(u>26&&v< -6&&h>.03)rgb=u<42?[95,160,156]:[178,81,68]
    if(rgb)for(let c=0;c<3;c++)image.data[ink+c]=(rgb[c]+value*68)*shade
  }
- image.data[ink+3]=(course===4?offYard(u,v):course===2?offRoom(u,v):course===1&&offTable(u,v,0))?0:255
+ image.data[ink+3]=(course===4?offYard(u,v):course===2?offRoom(u,v):course===1&&offTable(u,v,0)||!course&&offWorld(u,v))?0:255
 }
 }
 paper.putImageData(image,0,0)
@@ -1369,7 +1399,7 @@ function frame(now){
    x=sim.p.x;z=sim.p.z;a=sim.yaw;speed=sim.v.length()
    trials.step(sim,rescue.attached&&(rescue.towed?'towed':'own'))
    if(run&&ticks>=90*180)break
-   if(selection!==PLANE&&(course===4?offYard(x,z,.8):course===2?offRoom(x,z,.6):course===1?offTable(x,z,.55):max(abs(x),abs(z))>extent-3)){recover();break}
+   if(selection!==PLANE&&(course===4?offYard(x,z,.8):course===2?offRoom(x,z,.6):course===1?offTable(x,z,.55):course?max(abs(x),abs(z))>extent-3:offWorld(x,z,3))){recover();break}
  }
  const physicsMs=performance.now()-stepStart
  sound.update(sim,low,course,dt,impact,panel.open||atlas.open||touring)
@@ -1472,6 +1502,7 @@ function frame(now){
    fx(dt,car.fly||course===2&&stunts.riding?null:car,sim,gl.domElement.height)
  }
  else {sun.target.position.set(x,y,z);weather.update(dt,cam,car,sim,gl.domElement.height);weather.reflect(probe=>bake(gl,probe,600))
+ rally.root.visible=z>-10
  for(const batch of details){
   const {center,radius}=batch.boundingSphere
   batch.visible=center.distanceToSquared(sim.p)<(radius+quality.range)**2

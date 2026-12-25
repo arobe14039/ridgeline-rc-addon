@@ -5,9 +5,10 @@ import {anchors} from './shared.js'
 import {cupPath} from './tabletop.js'
 import {runways,RUNWAY} from './rings.js'
 import {crawls} from './crawls.js'
+import {rallyPath,rallyPosts,rallyGap,beside as lateral} from './rally.js'
 import {yardDebris,yardPosts} from './yard.js'
 import {track,marks,jumps,loop,lane,rail,deck,pond,floorAt,deckAt,BLOCK,towers,parked,bricks,cones,crayons,marbles} from './playroom.js'
-const {abs,min,max,hypot,sin,cos,PI,floor}=Math
+const {abs,min,max,hypot,sin,cos,PI,floor,atan2}=Math
 const clamp=(x,l,h)=>max(l,min(h,x))
 
 // ---- Loose objects ----------------------------------------------------------
@@ -47,7 +48,40 @@ const playroom=[
  ...crayons.map(([x,z,turn,tint])=>({kind:'crayon',x,z,lift:.17,pitch:PI/2,turn,tint,mass:.02,core:0,friction:.4,shapes:[['cylinder',[1.15,.17],[0,0,0]]]})),
  ...marbles.map(([x,z,tint])=>({kind:'marble',x,z,lift:.3,tint,mass:.035,core:0,friction:.3,shapes:[['sphere',[.3],[0,0,0]]]}))
 ]
-export const debris=[[],kitchen,playroom,[],yardDebris]
+// Rally furniture. Corners get bales, tires and arrow boards outside and cones
+// inside. Bendy reflector stakes line the straights.
+const rally=[]
+{
+ const n=rallyPath.length,turnOf=p=>atan2(p.dx,p.dz)
+ const put=(p,lat,make)=>{
+   const [x,z]=lateral(p,lat)
+   // Never on another part of the road, or in the gantry.
+   if(rallyGap(x,z)>5.4&&hypot(x-rallyPath[0].x,z-rallyPath[0].z)>8.5)rally.push(...make(x,z,p))
+ }
+ const bale=(x,z,p)=>[{kind:'bale',x,z,turn:turnOf(p)+PI/2,mass:.3,core:.45,friction:.9,shapes:[['box',[.85,.42,.45],[0,.42,0]]]}]
+ const tires=(x,z,p)=>[0,1,2].map(k=>({kind:'tire',x,z,lift:.165+k*.33,tint:k===1?1:0,turn:k,mass:.09,core:0,friction:.9,shapes:[['cylinder',[.16,.5],[0,0,0]]]}))
+ const board=tint=>(x,z,p)=>[{kind:'chevron',x,z,tint,turn:atan2(-p.dx,-p.dz),mass:.16,core:0,friction:.6,shapes:[['box',[1.15,.43,.05],[0,1.05,.07]],...[-1,1].flatMap(s=>[['box',[.05,.7,.05],[s*.8,.7,0]],['box',[.06,.035,.45],[s*.8,.035,0],8]])]}]
+ let since=0
+ for(let i=0;i<n;i++){
+   const p=rallyPath[i],before=rallyPath[(i+n-1)%n].curve
+   if(!p.curve){
+     if(++since%22===0)for(const side of [-1,1])put(p,side*5.75,(x,z)=>[{kind:'stake',flex:true,x,z,tint:side>0?1:0,h:1.35,r:.045}])
+     continue
+   }
+   since=0
+   if(before)continue
+   let last=i
+   while(rallyPath[(last+1)%n].curve)last=(last+1)%n
+   const count=last-i,side=Math.sign(p.curve),at=t=>rallyPath[min(last,i+floor(count*t))]
+   // The arrow boards face drivers as they arrive.
+   put(at(.3),-side*7.1,(x,z)=>board(side>0?0:1)(x,z,p))
+   put(at(.62),-side*7.1,(x,z)=>board(side>0?0:1)(x,z,at(.4)))
+   for(const t of [.4,.45,.5,.72,.77])put(at(t),-side*6.7,bale)
+   for(const t of [.12,.2,.88])put(at(t),-side*6.5,tires)
+   for(const t of [.2,.5,.8])put(at(t),side*5.7,(x,z)=>[cone(x,z,1,'cone')])
+ }
+}
+export const debris=[rally,kitchen,playroom,[],yardDebris]
 
 // ---- Fixed posts --------------------------------------------------------------
 // Trestle legs under one run of track: every tenth frame, both sides, wherever
@@ -84,6 +118,7 @@ export function solids(course,ground,extra=[]){
  for(const [x,z] of anchors[course]){stand(x,z,.14,1.02);list.at(-1).anchor=true}
  for(const strip of runways[course])stand(...sockAt(strip),.06,2.4)
  for(const post of extra)stand(...post)
+ if(course===0)for(const post of rallyPosts)stand(...post)
  if(course===4)for(const post of yardPosts)stand(...post)
  if(course===1){
    for(const [z,...ends] of poles)for(const x of ends){stand(x,z,.63,.24);stand(x,z,.1,5.6)}

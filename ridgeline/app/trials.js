@@ -2,6 +2,7 @@
 // renderer or DOM imports, so the tests drive the same code as the browser.
 import {cupPath,cupLength} from './tabletop.js'
 import {segments,marks,dropStart} from './playroom.js'
+import {rallyPath,rallyLength,rallyStart} from './rally.js'
 import {scramble,scrambleLength,laneHalf} from './yard.js'
 import {crawls} from './crawls.js'
 import {rings,pass} from './rings.js'
@@ -38,6 +39,7 @@ function kitchen(){
    .map(p=>({...p,distance:(p.distance-cupPath[first].distance+cupLength)%cupLength}))
  return circuit(1,'Kitchen Cup',points,cupLength,5.6,24,{x:-12,z:44,a:-Math.PI/2})
 }
+const rally=()=>circuit(0,'Red Rock Rally',rallyPath,rallyLength,5.6,24,rallyStart)
 function playroom(){
  // Driving order from the bed: drop, loop, hairpin, gap jump, then the rest.
  const split=segments.findIndex(s=>s.piece===1)
@@ -59,8 +61,8 @@ function backyard(){
  const [{x,z,dx,dz}]=points
  return circuit(4,'Backyard Scramble',points,scrambleLength,laneHalf+2,24,{x:x-dx*4,z:z-dz*4,a:Math.atan2(-dx,-dz)})
 }
-// Indexed by course. Red Rock and the Proving Ground have no circuit.
-export const circuits=[null,kitchen(),playroom(),null,backyard()]
+// Indexed by course. The Proving Ground has no circuit.
+export const circuits=[rally(),kitchen(),playroom(),null,backyard()]
 // Everything a driver can start. Circuits are laps; crawls run once from the
 // first gate to the last, for crawlers only. Ring courses run once, for the plane.
 export const events=[...circuits.filter(Boolean),...crawls.map(c=>({...c,version:fingerprint(c.gates)})),...rings]
@@ -181,6 +183,9 @@ export class Lap{
 const scale=[200,1000,200,32000,32000,32000,32000,16000,8000,8000,8000,8000]
 // Planes climb past the 32 units that fit at the usual height precision.
 const tall=scale.map((s,i)=>i===1?400:s)
+// The rally valley lies past the 160 units that fit at the usual precision.
+const far=scale.map((s,i)=>i===2?160:s)
+const scaleOf=event=>event.ring?tall:event.id===0?far:scale
 export function pack(rows,scales=scale){
  const data=new DataView(new ArrayBuffer(rows.length*FIELDS*2))
  rows.forEach((row,i)=>row.forEach((v,j)=>
@@ -204,7 +209,7 @@ export function loadBest(store,prefix,id,vehicle){
    if(saved?.version!==version||!(saved.time>0)||!Array.isArray(saved.build))return null
    if(saved.splits?.length!==gates.length-(single(event)?2:1)||!saved.splits.every(Number.isFinite))return null
    let rows=null
-   try{rows=saved.path?unpack(saved.path,event.ring?tall:scale):null}catch{}
+   try{rows=saved.path?unpack(saved.path,scaleOf(event)):null}catch{}
    return {time:saved.time,splits:saved.splits,build:saved.build,rows:rows?.length>1?rows:null}
  }catch{return null}
 }
@@ -221,7 +226,7 @@ export function loadFastest(store,id,vehicles){
 export function saveBest(store,prefix,event,vehicle,{time,splits,rows,build}){
  const record={version:find(event).version,time,splits,build}
  const id=key(prefix,event,vehicle)
- try{store.setItem(id,JSON.stringify({...record,path:rows&&pack(rows,find(event).ring?tall:scale)}));return true}catch{}
+ try{store.setItem(id,JSON.stringify({...record,path:rows&&pack(rows,scaleOf(find(event)))}));return true}catch{}
  // Storage full: the time matters more than the ghost.
  try{store.setItem(id,JSON.stringify(record));return true}catch{return false}
 }
