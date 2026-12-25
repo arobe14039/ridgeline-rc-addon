@@ -110,7 +110,7 @@ export function createTrials({storage,vehicles,dt,build,fit,pose,start}){
    gates.roam(here.filter(e=>e.crawl),scene,ground)
    line.removeFromParent()
    // Playroom already has a painted start line.
-   if(course<2){
+   if(course<2||course===4){
      const gate=here[0].gates[0]
      line.scale.set(course?7.4:10,1,.8)
      line.rotation.y=Math.atan2(-gate.dx,-gate.dz)

@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.40.0
+
+- Red Rock Pass is about 40% bigger. Drive south from Dry Lake through a gap in the ridge to reach a new valley. The older trails, crawls and runway have not moved.
+- New **Red Rock Rally** circuit in the valley: a dirt loop as long and as wide as the Kitchen Cup, with a fast straight, banked bends, a climb over a plateau and crests that get you airborne.
+- Time trials on the rally for trucks and the Apex, with saved bests, checkpoints and ghosts. Drive up to the start line, or pick it in the Drive tab.
+- Straw bales, tire stacks, cones and bend boards around the rally scatter when you hit them, and marker posts bend. The start gantry and timing tent are solid.
+
+## 1.39.1
+
+- Trail signs in the kitchen now have their posts fastened to the back of the board. They used to poke through the front and cover the lettering.
+- Playroom and Backyard signs now stand on posts that end under the board, so nothing shows through.
+- Moved two pantry tins that were stuck into the cereal boxes beside them.
+
+## 1.39.0
+
+- New course: **The Backyard**, a home-built RC park behind the house. Tires carve ruts in a deep mud bog, mud builds up on your paint, and the paddling pool washes it off.
+- Six competition crawls: Hog Wallow (mud bog), The Rockery (rock garden), Frame Twister (logs over mud holes), The Widowmaker (hill climb), Tank Trap (muddy canyon) and Lumber Yard (cinder blocks, planks, a pallet and a log ladder).
+- Backyard Scramble, a rutted dirt circuit with rollers, a tabletop, a mud splash, a double and a washboard, with lap times and ghosts for trucks and the Apex.
+- A patio runway and Backyard Rings for the plane.
+- About a hundred loose things to knock around: cones, soda cans, batteries, balls, bricks, paint pots, rubber ducks, flamingos and more. Gnomes, flower pots, garden lights and chair legs stay put.
+
 ## 1.38.0
 
 - Speeds now show half of what they did, on the driving display and in the garage, to match how fast the cars look. Game speed is unchanged.

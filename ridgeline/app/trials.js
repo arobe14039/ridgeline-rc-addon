@@ -3,6 +3,7 @@
 import {cupPath,cupLength} from './tabletop.js'
 import {segments,marks,dropStart} from './playroom.js'
 import {rallyPath,rallyLength,rallyStart} from './rally.js'
+import {scramble,scrambleLength,laneHalf} from './yard.js'
 import {crawls} from './crawls.js'
 import {rings,pass} from './rings.js'
 const {abs,hypot,floor,round,max,min,sqrt}=Math
@@ -53,8 +54,15 @@ function playroom(){
  })
  return circuit(2,'Playroom Speedway',points,length,0,40,dropStart)
 }
+function backyard(){
+ const first=scramble.findIndex(p=>p.x>=4)
+ const points=[...scramble.slice(first),...scramble.slice(0,first)]
+   .map(p=>({...p,distance:(p.distance-scramble[first].distance+scrambleLength)%scrambleLength}))
+ const [{x,z,dx,dz}]=points
+ return circuit(4,'Backyard Scramble',points,scrambleLength,laneHalf+2,24,{x:x-dx*4,z:z-dz*4,a:Math.atan2(-dx,-dz)})
+}
 // Indexed by course. The Proving Ground has no circuit.
-export const circuits=[rally(),kitchen(),playroom(),null]
+export const circuits=[rally(),kitchen(),playroom(),null,backyard()]
 // Everything a driver can start. Circuits are laps; crawls run once from the
 // first gate to the last, for crawlers only. Ring courses run once, for the plane.
 export const events=[...circuits.filter(Boolean),...crawls.map(c=>({...c,version:fingerprint(c.gates)})),...rings]

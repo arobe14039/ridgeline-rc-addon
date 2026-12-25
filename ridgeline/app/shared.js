@@ -1,5 +1,6 @@
 import {cans,books,rollers,fruit} from './tabletop.js'
 import {playAnchors} from './playroom.js'
+import {yardAnchors} from './yard.js'
 
 // Asset order is also the snapshot index. Body coordinates use Y up.
 export const items=[
@@ -11,7 +12,7 @@ export const items=[
 export const anchors=[
  [[-6,-9],[7,8],[-12,15],[13,-19],[-42,-51],[41,-52],[-57.5,46],[57.5,48],[4,-81],[0,73.4]],
  [[-4,-5],[4,-16],[-14,-12],[15.6,-12],[-43,-18],[-33,-31],[0,-41],[29,-23],[46,8],[-26,13],[20,13],[0,36],[-37,34],[47,33],[-40,56],[-36,93],[1,95],[38,74],[-11,54]],
- playAnchors,[[0,7],[-51,-7],[30,-6],[52,30]]
+ playAnchors,[[0,7],[-51,-7],[30,-6],[52,30]],yardAnchors
 ]
 export function span(z){
  return Math.max(0,1-((z+11)/2.4)**2)

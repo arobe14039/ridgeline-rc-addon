@@ -129,6 +129,7 @@ To land, line up with a runway and hold the slow control. The flaps come out and
 | Kitchen Workshop | Countertop strip, Paddock strip | Countertop Rings |
 | Playroom Speedway | Playmat strip, Bed Top strip | Bedroom Rings |
 | Proving Ground | Test strip | Training Rings |
+| The Backyard | Patio strip | Backyard Rings |
 
 Ring trials start from the first runway in each row. Accept the prompt there or pick the trial in the Drive tab. The clock starts on the take-off run and stops at the last ring. Fly through the rings in order, from either side. The next ring is orange, and an arrow points to it when it is out of view. If you miss one, fly back through it. After a crash you carry on from the last ring with the clock running. Best runs and ghosts work as in the other trials.
 
@@ -136,7 +137,7 @@ The plane cannot tow, be towed or be picked up by the helicopter.
 
 ## Time trials
 
-On Kitchen Workshop or Playroom Speedway, drive a ground vehicle up to the start line. A challenge appears with the fastest time. Press **X** on the keyboard or controller, or tap the button on a phone, to accept. Near the line, X accepts instead of shifting or joining split screen. Player two on a shared keyboard presses **/**. Drive on to ignore it. You can also open the game menu and choose **Time trial**.
+On Red Rock Pass, Kitchen Workshop, Playroom Speedway or The Backyard, drive a ground vehicle up to the start line. A challenge appears with the fastest time. Press **X** on the keyboard or controller, or tap the button on a phone, to accept. Near the line, X accepts instead of shifting or joining split screen. Player two on a shared keyboard presses **/**. Drive on to ignore it. You can also open the game menu and choose **Time trial**.
 
 In free roam, the fastest lap saved in this browser on that circuit drives round as a ghost, whichever vehicle set it. It appears after someone finishes a lap. During a trial it makes way for the ghost of your own best lap in that vehicle. You start in 4H behind the line. The clock runs from the line, and each finished lap starts the next one.
 
@@ -149,6 +150,8 @@ In free roam, the fastest lap saved in this browser on that circuit drives round
 
 Best laps are saved per vehicle in this browser, separately for player two in split screen. Clearing site data removes them. If storage is full, the time is kept without its ghost. Ghosts are not stored for laps over ten minutes. A changed course layout starts a fresh record.
 
+**Red Rock Rally** is in the valley south of Red Rock Pass. Drive through the gap in the ridge behind Dry Lake, or choose **Time trial** or **Rally start line** in the Drive tab. The loop is about as long as the Kitchen Cup. Ease off before the crests in the Apex, and use the banked outside of each bend.
+
 ## Rock crawling trials
 
 Drive the Summit, Jeep or K10 up to a pair of orange marker posts and accept the challenge, or pick a crawl from the Drive tab of the menu. You start in 4L.
@@ -158,6 +161,7 @@ Drive the Summit, Jeep or K10 up to a pair of orange marker posts and accept the
 | Red Rock Pass | Split Rock Slot (easy), Devil’s Garden (medium), The Staircase (hard), Razorback Ridge (hard) |
 | Kitchen Workshop | Dish Stack (easy), Flour Alps (hard) |
 | Playroom Speedway | Blanket Mountain (hard) |
+| The Backyard | Hog Wallow (medium), The Rockery (medium), Frame Twister (medium), The Widowmaker (hard), Tank Trap (hard), Lumber Yard (hard) |
 
 Drive between each pair of posts in order. The next gate glows green under a floating pointer. The run ends at the last gate, and the lowest time wins. Penalties add to your time:
 
@@ -211,7 +215,7 @@ During a jump, the steering stick also tilts the car. Push it **left or right** 
 
 For the nose, pull the **left stick back** to raise the nose or push it forward to lower the nose. Keyboard: **Down arrow** raises the nose, **Up arrow** lowers it (use W/S for throttle separately). Phone: drag the **RC wheel down** to raise the nose or up to lower it. Air control responds immediately and strongly while the wheels and body are off the ground, so a short pull visibly corrects a nose dive. It is not auto-leveling: holding input keeps rotating past level. Release to stop requesting pitch torque; push the other way to counter rotation. The helicopter and the loop rail keep their existing handling.
 
-The first connected driver in each room hosts it. Open the game menu (Esc or Xbox Menu), select **Course** and pick **Kitchen Workshop**, **Playroom Speedway**, **Red Rock Pass** or **Proving Ground**. Everyone in the room moves to the new course. Use the D-pad and A on a controller. Drivers joining later load the current course. If the host leaves, the longest-connected remaining driver takes over. Empty rooms and server restarts reset the course to Kitchen Workshop.
+The first connected driver in each room hosts it. Open the game menu (Esc or Xbox Menu), select **Course** and pick **Kitchen Workshop**, **Playroom Speedway**, **Red Rock Pass**, **The Backyard** or **Proving Ground**. Everyone in the room moves to the new course. Use the D-pad and A on a controller. Drivers joining later load the current course. If the host leaves, the longest-connected remaining driver takes over. Empty rooms and server restarts reset the course to Kitchen Workshop.
 
 Both trucks start in 4H. Shift with G or Xbox X. Use 4L on the ramps and book steps. The edge of the table triggers recovery. Use R or Xbox B to recover manually.
 
@@ -220,6 +224,16 @@ The kitchen panorama and oak texture are adapted from [Brown Photostudio 02](htt
 ## Sound
 
 Sound starts after a click, tap or key press. When using a controller alone, some browsers require a click or tap first. The game menu has a Sound toggle saved in this browser. Motor pitch follows drivetrain speed and varies with gearing and upgrades. Sound pauses in menus and the garage.
+
+## The Backyard
+
+A fenced garden turned into an RC park, built from the things people use at home: timber, cinder blocks, pavers, bricks, logs, a pallet, half a tyre, plywood and a lot of dirt. Choose a crawler for the events around the edge, or any vehicle for the dirt circuit in the middle.
+
+- **Hog Wallow**: a mud bog between timbers. The right side is deeper as you drive in. Keep moving, because mud drags and slows you.
+- **The Widowmaker**: a hill climb up a dirt pile, with ruts on one line and rocks on the other.
+- **The Rockery**, **Frame Twister**, **Tank Trap** and **Lumber Yard**: rocks, logs over mud holes, a muddy canyon and a plank course.
+- **Splash Zone**: plywood ramps in and out of a paddling pool. The water washes mud off the truck. A visit to the garage does too.
+- **Backyard Scramble**: the dirt circuit, with rollers, a tabletop, a mud splash, a double and a washboard.
 
 ## Playroom Speedway
 
@@ -276,7 +290,7 @@ The transfer case stays locked. The RC solver samples the center and shoulders o
 
 The Home Assistant add-on runs one Jolt simulation per occupied kitchen. Drivers can knock over four loose cans, roll fruit and pencils and move books. Cones and trail signs tip over, and skewer flags bend. The four support cans stay fixed. The deck and approaches flex with truck weight. Each room shares object poses and bridge motion. Objects off the table respawn. The host can choose **Reset loose props** to restore the setup and clear cables. The course resets when the last driver leaves.
 
-The server uses simplified truck shapes to push objects. Jolt runs vehicle dynamics on each player’s device. Tires can ride over moving books, pencils and fallen cans. Loose objects are not a fully two-way rigid-body simulation. Latency can affect contact. Red Rock Pass retains its original terrain.
+The server uses simplified truck shapes to push objects. Jolt runs vehicle dynamics on each player’s device. Tires can ride over moving books, pencils and fallen cans. Loose objects are not a fully two-way rigid-body simulation. Latency can affect contact. The older half of Red Rock Pass retains its original terrain.
 
 Open **Rescue** on any course with T, Xbox D-pad right or the on-screen button. Choose an orange anchor by compass bearing and distance. To tow, park ahead of another driver within 32 game units and choose **Tow driver**. They have 20 seconds to open Rescue and accept. The line connects your rear bumper to their front. Release the throttle on the towed truck to freewheel. The driver who initiated the line controls its length.
 

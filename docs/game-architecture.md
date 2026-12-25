@@ -25,8 +25,9 @@ Source files are under [ridgeline/app](../ridgeline/app).
 | Flight and recovery | helicopter.js, hoist.js, rescue.js, shared.js | Hover and flight, the swinging hoist (same model in browser and server), winches, magnetic pickups, anchors and towing |
 | Plane | wings.js, rings.js, airplane.js, airfield.js | Fixed-wing flight model, runways, flying areas and ring courses as data, plane model, runway scenery and hoops |
 | Image pipeline | quality.js, render.js, lighting.js, surface.js | HDR target, contact shading, depth of field, bloom, film curve, reflection probes, snapped shadow cameras and procedural surface grain |
-| Red Rock Pass | world.js, weather.js | Terrain mesh, desert vegetation, lighting, weather and particles |
+| Red Rock Pass | world.js, rally.js, rallyscape.js, weather.js | Terrain mesh, rally road path and heights, trackside objects, desert vegetation, lighting, weather and particles |
 | Kitchen Workshop | tabletop.js, kitchen.js, workshop.js | Surface heights, grip, kitchen scenery and Kitchen Cup |
+| The Backyard | yard.js, backyard.js, garden.js | Ground height, obstacles, mud drag and grip, loose object positions; terrain, deforming mud and grass; fence, house and household models |
 | Playroom Speedway | playroom.js, bedroom.js, toys.js, stunts.js | Track layout, lane surfaces, scenery, toys, boosters, rail contacts, demo driver and loop traversal |
 | Time trials | trials.js, crawls.js, ghost.js, gates.js, challenge.js | Checkpoints from the track layouts, lap clock, saved laps, HUD and ghost car. Raise RULES in trials.js when handling changes make old laps unfair |
 | Sound | audio.js | Web Audio oscillators, filtered noise and reactions to changing loads and speeds |

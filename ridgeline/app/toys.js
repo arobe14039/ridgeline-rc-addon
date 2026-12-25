@@ -163,7 +163,8 @@ export function stock({T,scene,put,add,box,faceUV,cylinder,ball,mat,paint,shade,
    const face=plateText(text,6,3,back,ink,sub)
    box(joiner,x,pole+1.5,z,6.3,3.3,.2,.08,0,turn)
    for(const s of [-1,1])add(new T.PlaneGeometry(6,3).rotateY(s>0?0:PI),face,x+s*.11*sin(turn),pole+1.5,z+s*.11*cos(turn),0,turn)
-   cylinder(strut,x,(pole+1)/2,z,.16,pole+1,10);cylinder(joiner,x,.1,z,.9,.2,20)
+   // The pole is thicker than the board, so it ends in a bracket underneath.
+   cylinder(strut,x,(pole-.15)/2,z,.16,pole-.15,10);box(joiner,x,pole-.23,z,.7,.24,.46,.06,0,turn);cylinder(joiner,x,.1,z,.9,.2,20)
  }
  const at=i=>signs[i].slice(0,2)
  sign(...at(0),0,'SKY HELIX','TWO TURNS UP','#1859c9','#ffffff',signs[0][2])

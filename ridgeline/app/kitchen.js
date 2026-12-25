@@ -261,9 +261,10 @@ export function buildKitchen(){
    })
    box(card,x,1.78,z,3.16,1.58,.09,.04,0,turn)
    add(new T.PlaneGeometry(3.13,1.55),mat(0xffffff,{map:face}),x+.05*sin(turn),1.78,z+.05*cos(turn),0,turn)
+   // The skewers run up the back of the board and stop below its top edge.
    for(const s of [-1,1]){
-     const u=x+s*1.14*cos(turn),v=z-s*1.14*sin(turn)
-     cylinder(card,u,1.33,v,.062,2.66,10)
+     const u=x+s*1.14*cos(turn)-.095*sin(turn),v=z-s*1.14*sin(turn)-.095*cos(turn)
+     cylinder(card,u,1.23,v,.052,2.46,10)
      box(tape,u,.04,v,.34,.08,.87,.025,0,turn)
    }
  }

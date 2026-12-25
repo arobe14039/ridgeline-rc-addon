@@ -1,6 +1,6 @@
 // Home screen: find, start or join a lobby before any connection is made.
 // The pure helpers at the top are shared with the tests.
-export const courseNames=['Red Rock Pass','Kitchen Workshop','Playroom Speedway','Proving Ground']
+export const courseNames=['Red Rock Pass','Kitchen Workshop','Playroom Speedway','Proving Ground','The Backyard']
 export function roomCode(){
  return Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
 }
@@ -22,7 +22,7 @@ export function filterLobbies(list,query){
 export function readLobbies(data){
  if(!Array.isArray(data))return []
  return data.filter(l=>l&&typeof l.room==='string'&&typeof l.name==='string').map(l=>({
-   room:l.room,name:l.name,course:[0,2,3].includes(l.course)?l.course:1,drivers:Number.isInteger(l.drivers)&&l.drivers>0?l.drivers:0
+   room:l.room,name:l.name,course:[0,2,3,4].includes(l.course)?l.course:1,drivers:Number.isInteger(l.drivers)&&l.drivers>0?l.drivers:0
  }))
 }
 

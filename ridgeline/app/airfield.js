@@ -7,7 +7,8 @@ const looks=[
  {base:'#b98257',grain:['#8d5a38','#d9a878'],paint:'#fff3dc',edge:'#fff3dc',rough:true},
  {base:'#38434c',grain:['#2a333b','#4b5862'],paint:'#fff0cf',edge:'#ff7a2c'},
  {base:'#3d4756',grain:['#343d4a','#48536a'],paint:'#ffffff',edge:'#ffc531'},
- {base:'#25313b',grain:['#1d2830','#33434f'],paint:'#d2e7ed',edge:'#55ded7'}
+ {base:'#25313b',grain:['#1d2830','#33434f'],paint:'#d2e7ed',edge:'#55ded7'},
+ {base:'#8f8a80',grain:['#767167','#aaa59a'],paint:'#fffbe8',edge:'#ffd23f'}
 ]
 function surface(look,a){
  const W=432,H=1920,k=H/RUNWAY.length,canvas=document.createElement('canvas')

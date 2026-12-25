@@ -85,7 +85,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  assert.equal(await page.locator('#crawls button').count(),0)
  await page.click('[data-tab=vehicle]')
  await page.getByRole('button',{name:/SCX30/}).click()
- for(const [button,id,name] of [[2,'flour','Flour Alps crawl'],[3,'blanket','Blanket Mountain crawl']]){
+ for(const [button,id,name] of [[2,'flour','Flour Alps crawl'],[3,'blanket','Blanket Mountain crawl'],[5,'widowmaker','The Widowmaker crawl']]){
    await page.click('#menu')
    await page.click('[data-tab=course]')
    await page.click('#courses button:nth-of-type('+button+')')

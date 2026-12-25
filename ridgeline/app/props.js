@@ -6,6 +6,7 @@ import {cupPath} from './tabletop.js'
 import {runways,RUNWAY} from './rings.js'
 import {crawls} from './crawls.js'
 import {rallyPath,rallyPosts,rallyGap,beside as lateral} from './rally.js'
+import {yardDebris,yardPosts} from './yard.js'
 import {track,marks,jumps,loop,lane,rail,deck,pond,floorAt,deckAt,BLOCK,towers,parked,bricks,cones,crayons,marbles} from './playroom.js'
 const {abs,min,max,hypot,sin,cos,PI,floor,atan2}=Math
 const clamp=(x,l,h)=>max(l,min(h,x))
@@ -24,7 +25,7 @@ const placards=[
  [9,13,'KITCHEN CUP','07   /   CIRCUIT',PI],[-49,13,'ROLLING PINS','08   /   CRAWL',-.26]
 ]
 const placard=([x,z,heading,caption,turn])=>({kind:'placard',x,z,turn,heading,caption,mass:.16,core:0,friction:.6,shapes:[
- ['box',[1.58,.79,.05],[0,1.78,0]],...[-1,1].flatMap(s=>[['box',[.06,1.33,.06],[s*1.14,1.33,0]],['box',[.17,.04,.43],[s*1.14,.04,0],8]])]})
+ ['box',[1.58,.79,.05],[0,1.78,0]],...[-1,1].flatMap(s=>[['box',[.05,1.23,.05],[s*1.14,1.23,-.095]],['box',[.17,.04,.43],[s*1.14,.04,-.095],8]])]})
 // Skewer flags stand in the counter, so they bend over and spring back.
 const flag=(x,z,tint)=>({kind:'flag',flex:true,x,z,tint,h:2.16,r:.05})
 const kitchen=[
@@ -80,7 +81,7 @@ const rally=[]
    for(const t of [.2,.5,.8])put(at(t),side*5.7,(x,z)=>[cone(x,z,1,'cone')])
  }
 }
-export const debris=[rally,kitchen,playroom,[]]
+export const debris=[rally,kitchen,playroom,[],yardDebris]
 
 // ---- Fixed posts --------------------------------------------------------------
 // Trestle legs under one run of track: every tenth frame, both sides, wherever
@@ -118,6 +119,7 @@ export function solids(course,ground,extra=[]){
  for(const strip of runways[course])stand(...sockAt(strip),.06,2.4)
  for(const post of extra)stand(...post)
  if(course===0)for(const post of rallyPosts)stand(...post)
+ if(course===4)for(const post of yardPosts)stand(...post)
  if(course===1){
    for(const [z,...ends] of poles)for(const x of ends){stand(x,z,.63,.24);stand(x,z,.1,5.6)}
    for(const x of [-1.89,1.89])for(const z of [-13.3,-8.7])span(x,z,.05,3,5.3)
