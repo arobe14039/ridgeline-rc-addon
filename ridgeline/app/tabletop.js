@@ -207,7 +207,7 @@ const extraProps=[
  ...cookies.map(([x,z,n])=>[x,z,2.15,n*.63]),
  ...waffles.map(([x,z])=>[x,z,4.1,1.65]),
  ...arches.flatMap(([x,z])=>[-6.6,6.6].map(d=>[x,z+d,1,2.3])),
- ...jars.map(([x,z])=>[x,z,1.48,4.9]),
+ ...jars.map(([x,z])=>[x,z,1.48,4]),
  ...towers.flatMap(([x,z])=>[-2.4,0,2.4].map(d=>[x+d,z,1.75,10.4])),
  ...[39.4,48.6].map(z=>[0,z,.3,5]),
  ...[-39,-31,-23,-15].flatMap(z=>[-2.6,-1.3,0,1.3,2.6].map(dx=>[40+dx,z,.68,5.62])),

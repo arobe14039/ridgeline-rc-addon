@@ -2,6 +2,7 @@ import {grain} from './surface.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {cupBounds,cupPath,cookies,waffles,arches,dishes,fruit,bowls,jars,towers,pins,highRoad} from './tabletop.js'
 import {poles} from './props.js'
+import {stock} from './pantry.js'
 const {sin,cos,PI}=Math
 
 export function furnish({part,endPart,scene,patches,box,mat,add,paint,ring,cylinder,shade,foil,cream,card,dark,red,blue,yellow,rand}){
@@ -127,18 +128,11 @@ export function furnish({part,endPart,scene,patches,box,mat,add,paint,ring,cylin
    box(card,x,10.4,z,7.5,.05,.09)
    for(let j=0;j<8;j++)box(cream,x+3.808,8-j*.25,z,.02,.06,2.42)
  }
+ // Coffee cans, oranges and tires are scans: see pantry.js.
+ const {standing,oranges}=stock(scene)
  for(const [i,[x,z]] of jars.entries()){
    shade(x,z,5.4,5.4)
-   cylinder(foil,x,2.34,z,1.4,4.6)
-   cylinder(colors[i%4],x,2.3,z,1.416,4.05)
-   for(const y of [.42,4.12])ring(cream,x,y,z,1.423,.047)
-   cylinder(dark,x,4.7,z,1.49,.36)
-   for(let j=0;j<3;j++)ring(foil,x,4.56+j*.12,z,1.49,.027)
-   const stripe=paint(512,128,(c,w,h)=>{
-     c.fillStyle='#fff0cf';c.fillRect(0,0,w,h);c.fillStyle='#192d33';c.font='bold 90px Georgia';c.textAlign='center'
-     c.fillText(['COCOA','SUGAR','COFFEE','SPICE'][i%4],256,94,470)
-   })
-   add(new T.CylinderGeometry(1.425,1.425,1.2,32,1,true,-1.31,2.62),mat(0xffffff,{map:stripe}),x,2.5,z)
+   standing('coffee',x,0,z,i*2.4+.5)
  }
  // The high road is made of plywood sheets strapped to food cartons.
  for(const s of [-1,1]){
@@ -209,14 +203,9 @@ export function furnish({part,endPart,scene,patches,box,mat,add,paint,ring,cylin
    }
    shade(x,z,1.65,12)
  }
- const matLeaf=mat(0x467426)
- const rind=[0xff8810,0xc1c82e,0xffbf18].map(c=>mat(c,{bumpMap:speckle,bumpScale:.13,roughness:.42}))
  fruit.forEach(([x,z],i)=>{
    part(4+i)
-   shade(x,z,5.9,5.9)
-   add(new T.SphereGeometry(1.65,32,24).scale(1,.978,1),rind[i%3],x,1.62,z)
-   cylinder(handle,x,3.23,z,.087,.46,9)
-   add(new T.SphereGeometry(1,12,8).scale(.72,.052,.31),matLeaf,x+.56,3.4,z,.22,.41,.32)
+   oranges(x,1.65,z,i)
    endPart()
  })
  // A pit mat, battery packs with silicone leads, and stacks of spare tires.
@@ -241,13 +230,9 @@ export function furnish({part,endPart,scene,patches,box,mat,add,paint,ring,cylin
    }
    box(yellow,x+2.57,2.35,32,.54,.42,1.21,.09)
    for(const u of [-2,0,2])for(let j=0;j<3;j++){
-     const X=18*side+u*1.36,Y=.45+j*.8
-     add(new T.TorusGeometry(.96,.37,10,28),rubber,X,Y,32,PI/2)
-     for(let k=0;k<20;k++){
-       const a=k*PI/10
-       box(dark,X+1.293*sin(a),Y,32+1.293*cos(a),.26,.58,.12,0,0,a,.21)
-     }
-     ring(yellow,X,Y+.32,32,.83,.035)
+     // Stacked by hand, so never quite straight.
+     const turn=u*3.1+j*2.3+side
+     standing('tire',18*side+u*1.36+.035*sin(turn*5),.04+j*.79,32+.035*cos(turn*7),turn,1.33,1.46,.76+.12*((j*3+u+5)%4))
    }
  }
  for(const z of [39.4,48.6]){

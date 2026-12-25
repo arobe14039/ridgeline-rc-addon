@@ -6,6 +6,7 @@ import {follow,windows} from './lighting.js'
 import {dressOffroad} from './offroadscape.js'
 import {basin,south,north} from './offroad.js'
 import {grain} from './surface.js'
+import {trafficCone} from './pantry.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -292,12 +293,7 @@ export function buildKitchen(){
  add(new T.PlaneGeometry(bw-.8,bd-.33),mat(0xffffff,{map:title,transparent:true}),bx,by+.009,bz,-PI/2)
  endPart()
  furnish({part,endPart,scene,patches,box,mat,add,paint,ring,cylinder,shade,foil,cream,card,dark,red,blue,yellow,rand})
- const cone=mat(0xfa5617)
- const models={placard,flag:({tint})=>flag(0,0,0,tint?yellow:red),cone(){
-   box(cone,0,.063,0,.86,.12,.86,.055)
-   add(new T.ConeGeometry(.36,1.27,16),cone,0,.75,0)
-   cylinder(cream,0,.75,0,.199,.16,16)
- }}
+ const models={placard,flag:({tint})=>flag(0,0,0,tint?yellow:red),cone:trafficCone({add,mat,paint,rand})}
  const scanned=dressOffroad({scene,image,loose:debris[1].filter(o=>o.scan),box,cylinder,add,mat,ring,shade})
  const drawn=drawDebris(scene,debris[1].filter(o=>!o.scan),spec=>piece(()=>models[spec.kind](spec)))
  const props=debris[1].map(spec=>spec.scan?scanned[spec.kind](spec):drawn.find(item=>item.spec===spec))
