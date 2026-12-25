@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.69.2
+
+- Split screen on iPad: shadows and lighting come back as bright as before if the iPad resets its graphics when a second player joins. Before, reflected light was lost until the page reloaded.
+- Both split-screen players share one sound output. A tap on either half can start sound, and sound that has frozen restarts, with a prompt to tap if the iPad needs one.
+
 ## 1.69.1
 
 - The Swift A1 and the Balsa Biplane no longer turn invisible when the page reloads, such as after an update. Before, they stayed invisible through every course change that followed.
