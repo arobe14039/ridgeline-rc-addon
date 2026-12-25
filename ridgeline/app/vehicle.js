@@ -4,6 +4,7 @@ import * as T from 'three'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {steerAngle} from './physics.js'
+import {hasDriveline,fitDriveline,moveDriveline} from './driveline.js'
 import {buildMidget} from './midget.js'
 const {PI,sin,cos}=Math, tau=2*PI,V=T.Vector3
 export function texture(w,h,paint){
@@ -132,10 +133,11 @@ const doorArt=mat(0xffffff,0,.55,{transparent:true,depthWrite:false,map:texture(
 const liner=mat(0x101014,0,.9)
 function expedition(b,model,paint,lamp){
  const part=(...a)=>box(b,...a)
- // Central tub and raised shoulders leave open pockets over the tires.
- part(seal,0,-.016,0,1.01,.34,2.68,.055)
+ // A high floor on the ladder frame leaves room for the drivetrain, and the
+ // raised shoulders leave open pockets over the tires.
+ part(seal,0,.13,0,.66,.08,2.68,.02)
+ part(seal,0,.13,0,1.38,.08,.9,.02)
  part(paint,0,.404,0,1.5,.142,2.94,.054)
- part(paint,0,.092,0,1.49,.55,.91,.042)
  part(paint,0,.48,-1.07,1.21,.085,.74,.04)
  part(paint,0,.71,.34,1.39,.56,2.11,.08)
  part(trim,0,1.003,.345,1.485,.105,2.19,.051)
@@ -148,6 +150,8 @@ function expedition(b,model,paint,lamp){
   }
   const graphic=mesh(b,new T.PlaneGeometry(.786,.49),doorArt,s*.748,.073,0)
   graphic.rotation.y=s*PI/2
+  part(paint,s*.695,.092,0,.1,.55,.91,.042)
+  for(const z of [-.44,.44])part(liner,s*.6,.05,z,.2,.36,.024,.008)
   part(trim,s*.747,.458,0,.028,.027,2.78)
   part(alloy,s*.77,-.163,0,.187,.062,.851,.023)
   for(let j=0;j<6;j++)part(steel,s*.805,-.131,j*.12-.30,.089,.006,.014)
@@ -160,7 +164,7 @@ function expedition(b,model,paint,lamp){
   part(trim,s*.898,.617,-.615,.145,.205,.078,.037)
   part(steel,s*.898,.62,-.577,.118,.164,.013,.006)
   for(const z of [-model.wheelbase/2,model.wheelbase/2]){
-   part(liner,s*.512,.04,z,.026,.527,.889,.012)
+   part(liner,s*.335,.23,z,.026,.28,.96,.012)
    const f=group(b,s*.723,0,z);f.rotation.y=s*PI/2
    const path=[[-.545,-.11],[-.526,.128],[-.365,.346],[-.273,.398],[.273,.398],[.365,.346],[.526,.128],[.545,-.11]]
    for(let i=1;i<path.length;i++){
@@ -418,9 +422,14 @@ function jeep(b,model,paint,lamp){
  const rod=(m,r,...pts)=>tube(p,m,r,pts)
  const side=(s,x,y,z)=>{const a=group(p,s*x,y,z);a.rotation.y=s*PI/2;return a}
  // Frame, stamped floor, rear deck and rounded quarter panels.
- for(const s of [-1,1])part(trim,s*13,1,0,2,4,135,.26)
- part(seal,0,4,12,40,2,100,.6)
- part(paint,0,5.8,2,57,1,41,.43)
+ // The ladder frame belongs to the drivetrain in driveline.js. The floor opens
+ // over the gearbox under a raised tunnel between the seats.
+ for(const s of [-1,1])part(paint,s*17.75,5.8,2,21.5,1,41,.43)
+ const tunnel=new T.Shape()
+ tunnel.moveTo(-7.9,5.4);tunnel.lineTo(-6.3,9.6);tunnel.quadraticCurveTo(-5.9,10.4,-5,10.4)
+ tunnel.lineTo(5,10.4);tunnel.quadraticCurveTo(5.9,10.4,6.3,9.6);tunnel.lineTo(7.9,5.4);tunnel.lineTo(6.9,5.4)
+ tunnel.lineTo(5.6,9.4);tunnel.lineTo(-5.6,9.4);tunnel.lineTo(-6.9,5.4);tunnel.closePath()
+ panel(p,paint,tunnel,40,.12).position.z=-18.2
  part(paint,0,7,43,36,2,43,.6)
  part(paint,0,14.6,64,56,21.4,2.2,.93)
  for(const s of [-1,1]){
@@ -474,7 +483,8 @@ function jeep(b,model,paint,lamp){
  hood.setAttribute('position',new T.Float32BufferAttribute(verts,3))
  hood.setAttribute('uv',new T.Float32BufferAttribute(uv,2));hood.setIndex(indices);hood.computeVertexNormals()
  mesh(p,hood,paint)
- part(trim,0,12,-39,32,19,43,1)
+ for(const s of [-1,1])part(seal,s*16,14.4,-39,.8,13.6,43,.3)
+ part(seal,0,14,-20.6,33,13,.8,.3)
  part(paint,0,16,-14.9,54,23.9,11,2)
  // Crown the cowl and ease the transition to the door posts.
  const cowl=new T.Shape()
@@ -655,7 +665,8 @@ function jeep(b,model,paint,lamp){
  column.removeFromParent()
  for(const x of [-2,2]){
   const h=x<0?20:16
-  rod(steel,.25,[x,7,-1],[x,h,4])
+  rod(steel,.25,[x,10,-1],[x,h,4])
+  disc(p,seal,x,10.9,-1,1.2,1.1).rotation.x=0
   mesh(p,new T.SphereGeometry(1.09,18,12),trim,x,h,4)
  }
  // Single main hoop with rear stays.
@@ -767,7 +778,7 @@ function accessory(parent,type,level,jeep){
     for(const x of [-.31,.32])part(bronze,x,y+.254,z,.041,.233,.518,.014)
    }
   }
-  if(type==='skid')part(level===1?steel:alloy,0,-.26-level*.025,0,.96,.048+level*.014,1.26,.024)
+  if(type==='skid')skidPlate(g,level)
   if(type==='ballast'){
    disc(g,bronze,0,0,.234,.067+.017*level,.059,12)
    disc(g,trim,0,0,.271,.045,.029,8)
@@ -785,6 +796,23 @@ function accessory(parent,type,level,jeep){
  const copy=accessories.get(key).clone();parent.add(copy)
  return copy
 }
+// Slotted belly plate: protects the gearbox and still shows it.
+function skidPlate(g,level){
+ const w=.31,l=level===1?.36:.52,plate=new T.Shape()
+ plate.moveTo(-w,-l);plate.lineTo(w,-l);plate.lineTo(w,l);plate.lineTo(-w,l);plate.closePath()
+ for(const x of [-.2,-.067,.067,.2])for(const z of level===1?[-.17,.17]:[-.33,0,.33]){
+  const slot=new T.Path()
+  slot.absarc(x,z+.08,.032,0,PI,false);slot.absarc(x,z-.08,.032,PI,tau,false);slot.closePath()
+  plate.holes.push(slot)
+ }
+ const m=level===1?steel:alloy,y=-.262-level*.025
+ panel(g,m,plate,.018,.004).rotation.x=-PI/2
+ g.children.at(-1).position.y=y
+ for(const s of [-1,1]){
+  box(g,m,0,y+.052,s*(l+.055),w*2,.016,.17,.004).rotation.x=-s*.62
+  for(const z of [-l*.7,l*.7]){box(g,m,s*(w-.02),y+.09,z,.03,.17,.09,.006);disc(g,steel,s*(w-.02),y-.004,z,.017,.012,6).rotation.x=0}
+ }
+}
 export function fitVehicle(rig,model){
  if(rig.fit)return rig.fit(model)
  const {pick,base}=model
@@ -798,10 +826,10 @@ export function fitVehicle(rig,model){
  rig.tint.color.setHex([rig.tintStock,0x18191b,0x2281bd][pick.glass])
  rig.extras.clear()
  for(const key of ['front','rear','rails','lights','cargo','skid'])accessory(rig.extras,key,pick[key],base.body==='jeep')
- rig.wheels.forEach(({mount,tire,shock,parts},i)=>{
+ if(hasDriveline(base))fitDriveline(rig,model)
+ rig.wheels.forEach(({mount,tire,parts},i)=>{
   const [x,z]=model.corners[i]
   mount.position.set(x,mount.position.y,z)
-  shock.position.x=x*.67
   parts.clear()
   const stock=tire.children[0]
   stock.visible=!pick.tire
@@ -892,8 +920,6 @@ function pickup(b,model,paint,lamp){
    rod(chrome,.55,[s*28,55,-18],[s*34,58,-20])
    box(p,chrome,s*34,59,-20,5.5,3.5,1.8,.65)
    box(p,steel,s*34,59,-19,4.9,2.9,.2)
-   box(p,trim,s*10,28,1,2.4,4,131,.7)
-   box(p,liner,s*15,42,-48,3,13,44,1.4)
  }
  // Hood crown, cowl and narrow vent windows on a tapered cab.
  box(p,paint,0,52,-47,58,7.7,54,1.45)
@@ -916,6 +942,7 @@ function pickup(b,model,paint,lamp){
    rod(bright,.19,[s*27.9,55,-25],[s*27.9,55,8])
    rod(trim,.4,[s*23,56,-26],[s*4,56.3,-25])
  }
+ box(p,liner,0,47.4,-47,55,1.4,52,.5)
  // Bed liner with raised wheel tubs and twin tubular sport bars.
  box(p,liner,0,42,47,55,3,68,.8)
  for(let x=-24;x<=24;x+=2)box(p,trim,x,43.6,47,1,.82,67,.4)
@@ -991,14 +1018,14 @@ function jeepLeaf(parent,x,z){
   box(clampParts,steel,side*.047,-.12,end*.051,.025,.012,.025)
  }
  bake(clampParts)
- function update(hub){
+ function update(hub,tilt=0){
   const a=geometry.attributes.position
   for(let layer=0;layer<3;layer++)for(let j=0;j<=24;j++){
    const t=(j/12-1)*(1-layer*.18),y=anchor+(hub-.084-anchor)*(1-t*t)-layer*.014
    for(let k=0;k<4;k++)a.setXYZ((layer*25+j)*4+k,x+(k<2?-.027:.027),y+(k%3===0?-.006:.006),z+t*half)
   }
   a.needsUpdate=true;geometry.computeVertexNormals();geometry.computeBoundingSphere()
-  clampParts.position.y=hub
+  clampParts.position.y=hub;clampParts.rotation.z=tilt
  }
  update(-.19)
  return {update,leaf,anchor,x,z,half}
@@ -1035,56 +1062,40 @@ export function buildVehicle(scene,config,color=config.color){
  for(const [x,z] of model.corners){
   const mount=group(p,x,0,z),tire=group(mount)
   wheel(tire,model).rotation.y=Math.sign(x)*PI/2
-  const shock=group(p,x*.67,.223,z)
-  disc(shock,steel,0,-.5,0,.027,1,12).rotation.x=0
-  if(model.body!=="jeep")for(let i=0;i<9;i++)ring(shock,model.body==="k10"?steel:red,0,-.07-i*.1,0,.054,.009,14).rotation.x=PI/2
-  bake(shock)
-  const link=model.body==='jeep'?null:box(p,alloy,0,0,0,.061,1,.065)
   const leaf=model.body==='jeep'?jeepLeaf(p,x*.56,z):null
-  wheels.push({mount,tire,shock,link,leaf,parts:group(tire)})
+  wheels.push({mount,tire,leaf,parts:group(tire)})
  }
- const axles=['jeep','k10'].includes(model.body)?[-1,1].map(end=>{
-  const pair=wheels.filter(w=>Math.sign(w.mount.position.z)===end)
-  const housing=group(p),bar=box(housing,alloy,0,0,0,1,.075,.075,.014)
-  const diff=mesh(housing,new T.SphereGeometry(.13,16,12),alloy);diff.scale.set(1,.8,1.15)
-  return {pair,housing,bar,diff}
- }):[]
- const rig={model,p,b,wheels,axles,lamp,paint,cabin,tint,whip,cabinStock:cabin.color.getHex(),tintStock:tint.color.getHex(),extras:group(p),factory:paint.color.getHex(),
+ const rig={model,p,b,wheels,lamp,paint,cabin,tint,whip,cabinStock:cabin.color.getHex(),tintStock:tint.color.getHex(),extras:group(p),factory:paint.color.getHex(),
   wheelScale:{'scx30-k10':new V().setScalar(model.mm??1),[summit.id]:new V(1,1,1),[cj5.id]:new V(cj5.radius/14,cj5.radius/14,cj5.width/7.5)},
   handwheel:b.getObjectByName('handwheel')}
  fitVehicle(rig,config)
  return rig
 }
-const down=new V(0,-1,0),axis=new V()
+const rolled=[0,0]
 export function pose(car,position,rotation,steer,spin,lengths,blend=1){
  if(car.whip)car.whip.rotation.z=steer*.42+.034*sin(performance.now()*.014)
  if(car.handwheel)car.handwheel.rotation.z=steer*8
  car.p.position.lerp(position,blend)
  car.p.quaternion.slerp(rotation,blend)
- car.wheels.forEach(({mount,tire,shock,link,leaf},i)=>{
+ rolled[0]=rolled[1]=0
+ car.wheels.forEach(({mount,tire},i)=>{
    const hub=mount.position
    hub.y+=(-lengths[i]-hub.y)*blend
    mount.rotation.y=steerAngle(steer,hub.x,hub.z,car.model)
    const angle=Array.isArray(spin)?spin[i]:spin
-   tire.rotation.x+=Math.atan2(sin(angle-tire.rotation.x),cos(angle-tire.rotation.x))*blend
-   if(!shock)return
-   axis.subVectors(hub,shock.position)
-   shock.scale.y=axis.length()
-   shock.quaternion.setFromUnitVectors(down,axis.normalize())
-   if(leaf)leaf.update(hub.y)
-   if(!link)return
-   link.position.set(0,-.03,hub.z)
-   axis.subVectors(hub,link.position)
-   link.position.addScaledVector(axis,.5)
-   link.scale.y=axis.length()
-   link.quaternion.setFromUnitVectors(down,axis.normalize())
+   const turn=Math.atan2(sin(angle-tire.rotation.x),cos(angle-tire.rotation.x))*blend
+   tire.rotation.x+=turn
+   rolled[i%2]+=turn/2
  })
- for(const {pair,housing,bar} of car.axles??[]){
-  const [left,right]=pair.map(w=>w.mount.position)
-  housing.position.copy(left).add(right).multiplyScalar(.5)
-  axis.subVectors(right,left);bar.scale.x=axis.length()
-  housing.quaternion.setFromUnitVectors(new V(1,0,0),axis.normalize())
- }
+ if(!car.driveline)return
+ moveDriveline(car.driveline,car.wheels,steer,rolled)
+ // Leaf springs follow the axle at their own perches, not at the wheels.
+ car.wheels.forEach(({mount,leaf},i)=>{
+   if(!leaf)return
+   const across=car.wheels[(i+2)%4].mount.position,hub=mount.position
+   const share=(leaf.x-hub.x)/(across.x-hub.x)
+   leaf.update(hub.y+(across.y-hub.y)*share,mount.rotation.z)
+ })
 }
 
 // Apex 27. Loft transverse sections through the wheel arches, hood and fastback.
