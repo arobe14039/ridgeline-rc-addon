@@ -120,7 +120,7 @@ It drives in 4H and 4L like the trucks, with a higher top speed, a softer ride a
 
 Choose **1987 Kawasaki KDX200** in the game menu. It follows the real enduro bike: a 56 in wheelbase, 21 and 18 in wheels, a 43 mm fork with blue gaiters and an air-cooled two-stroke. The RC antenna is the only addition and is cosmetic.
 
-Steer and the bike leans in, up to what the tires hold. Turn and briefly hold the brake to slide the rear wheel. For a wheelie, keep the throttle on and pull back: the **Down arrow** with **W**, the left stick down, or a slide down on the left of a touch screen. In the air, the same controls tilt it to match the landing. If it falls over, the throttle picks it up, and **Recover** works as usual.
+Steer and the bike leans in hard, up to about 60 degrees, with no need for the drift button. Turn and briefly hold the brake to slide the rear wheel. For a wheelie, keep the throttle on and pull back: the **Down arrow** with **W**, the left stick down, or a slide down on the left of a touch screen. In the air, the same controls tilt it to match the landing. If it falls over, the throttle picks it up, and **Recover** works as usual.
 
 It has no low range or differentials. Time trials work on every course, and crawls are for the trucks.
 
