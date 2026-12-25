@@ -37,7 +37,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  }
  const text=id=>page.textContent('#'+id)
  const start=+(process.env.COURSE??1),names=['Canyon Rings','Countertop Rings','Bedroom Rings','Training Rings']
- await page.goto((process.env.GAME_URL||'http://localhost:3000')+'/?room=plane-'+Date.now()+'&course='+start)
+ await page.goto((process.env.GAME_URL||'http://localhost:3000')+'/?room=plane-'+start+'-'+Date.now()+'&course='+start)
  await page.waitForFunction(()=>window.tick&&document.querySelector('#players').textContent.includes('ONLINE'))
  // A car parked anywhere hands over to a plane waiting on a runway.
  await page.click('#menu');await page.click('[data-tab=vehicle]')
@@ -55,15 +55,15 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  s=await page.evaluate(()=>until('s.alt>9',8))
  assert.ok(s,'climbs away')
  await page.keyboard.up('ArrowDown');await page.keyboard.up('w')
- await page.keyboard.down('Space');await page.keyboard.down('a')
- await page.evaluate(()=>tick(26));await shot('plane-roll-'+start)
- await page.evaluate(()=>tick(60))
+ await page.keyboard.down('ArrowLeft')
+ await page.evaluate(()=>tick(50));await shot('plane-roll-'+start)
+ await page.evaluate(()=>tick(130))
  assert.match(await text('cableStatus'),/Barrel roll/)
- await page.keyboard.up('a');await page.evaluate(()=>tick(50))
- await page.keyboard.down('ArrowDown');await page.evaluate(()=>tick(60));await shot('plane-loop-'+start)
- await page.evaluate(()=>tick(110))
+ await page.keyboard.up('ArrowLeft');await page.evaluate(()=>tick(330))
+ await page.keyboard.down('ArrowDown');await page.evaluate(()=>tick(95));await shot('plane-loop-'+start)
+ await page.evaluate(()=>tick(130))
  assert.match(await text('cableStatus'),/Loop/)
- await page.keyboard.up('ArrowDown');await page.keyboard.up('Space')
+ await page.keyboard.up('ArrowDown')
  s=await page.evaluate(()=>tick(60))
  assert.ok(s.air&&!s.wreck)
  // Recover sets the plane back on a runway.

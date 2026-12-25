@@ -374,7 +374,7 @@ function teleport(point,recovered=false){
  level=cameraHeight=sim.p.y;speed=accumulator=orbit=0
 }
 // After a crash: back in the air at the last ring of a run, or to the runway.
-let flightHeading=0,flightClimb=0,flightBank=0,upHeld=false,tricks=null
+let flightHeading=0,flightClimb=0,flightBank=0,upHeld=false,keyRoll=0,keyPitch=0,tricks=null
 function recoverPlane(reset){
  if(!reset&&trials.active){
    const spot=resume(trials.event,trials.flown)
@@ -698,9 +698,10 @@ const fleetNotes=[
 ]
 const fleetOrder=[0,1,3,4,5,2]
 function planeControls(){
- if(activePad!==null)return [['Throttle','RT'],['Slow down, flaps and brakes','LT'],['Bank and climb','Left stick'],['Climb','Pull the stick back'],['Loops and rolls','Push the stick all the way'],['Look around','Right stick'],['Back to the runway','B'],['Camera','Y'],['Retry trial','D-pad left'],['Map','View'],['Menu','☰']]
- if(document.body.classList.contains('touch'))return [['Bank left or right','Slide sideways'],['Climb','Slide down'],['Dive','Slide up'],['Loops and rolls','Slide all the way'],['Throttle','Hold Throttle'],['Slow down and land','Hold Slow'],['Map','Tap the small map']]
- return [['Throttle','W'],['Slow down, flaps and brakes','S'],['Bank left or right','A / D or ← →'],['Climb','↓'],['Dive','↑'],['Loops and rolls','Space + direction'],['Back to the runway','R'],['Camera','C'],['Retry trial','B'],['Map','M'],['Menu','Esc']]
+ const fly=[['Turn','Roll, then pull back']]
+ if(activePad!==null)return [['Throttle','RT'],['Slow down, flaps and brakes','LT'],['Roll left or right','Left stick'],['Climb','Pull the stick back'],['Rudder','LB / RB'],...fly,['Rolls and loops','Keep holding the stick'],['Look around','Right stick'],['Back to the runway','B'],['Camera','Y'],['Retry trial','D-pad left'],['Map','View'],['Menu','☰']]
+ if(document.body.classList.contains('touch'))return [['Roll left or right','Slide sideways'],['Climb','Slide down'],['Dive','Slide up'],...fly,['Rolls and loops','Keep holding'],['Throttle','Hold Throttle'],['Slow down and land','Hold Slow'],['Map','Tap the small map']]
+ return [['Throttle','W'],['Slow down, flaps and brakes','S'],['Roll left or right','← → or numpad 4 / 6'],['Climb','↓ or numpad 5'],['Dive','↑ or numpad 8'],['Rudder','A / D'],...fly,['Rolls and loops','Keep holding'],['Back to the runway','R'],['Camera','C'],['Retry trial','B'],['Map','M'],['Menu','Esc']]
 }
 function controlList(){
  if(selection===PLANE)return planeControls()
@@ -716,7 +717,7 @@ function controlList(){
   :[['Drive and steer','W A S D'],[selection===3?'Brake and drift':'Brake','Space'],['Slow, precise throttle','Shift'],['Tilt in the air','Arrow keys'],['Shift 4H / 4L','G'],['Recover','R'],['Camera','C'],['Garage','E'],['Rescue','T'],['Winch in / out','Q / F'],['Retry trial','B'],['Map','M'],['Menu','Esc']]
 }
 function tip(){
- if(selection===PLANE)return 'Hold the throttle and pull up to take off. With some height, push the stick all the way over and hold it for rolls and loops. To land, line up with a runway and hold '+(activePad!==null?'LT.':document.body.classList.contains('touch')?'Slow.':'S.')
+ if(selection===PLANE)return 'Hold the throttle and pull back to take off. To turn, roll to one side, then pull back gently. Let go and the plane levels out. With some height, keep holding for rolls and loops. To land, line up with a runway and hold '+(activePad!==null?'LT.':document.body.classList.contains('touch')?'Slow.':'S.')
  if(selection===2)return 'Hover above a truck, lower the magnet near its roof and switch it on to pick it up. Release the controls to hover.'
  if(course===3)return 'Pick a start for each handling test. Performance in Settings exports the last 90 seconds of wheel data.'
  if(selection===3)return course===1?'Follow the cream arrows. Ease off over the jumps, and tap the brake as you turn in to drift.':'Hold the throttle, steer in and tap the brake to slide. Ease the steering back to straighten out.'
@@ -1000,8 +1001,8 @@ const hints=$('hints')
 // Seconds of driving since the key reminders last changed.
 let driven=0
 function remind(){
- const list=selection===PLANE?activePad!==null?[['RT','Throttle'],['LS','Fly, pull back to climb'],['LS full','Flips and rolls'],['LT','Slow'],['B','Runway']]
-   :[['W','Throttle'],['↓','Climb'],['A D','Bank'],['Space','+ direction to flip'],['S','Slow'],['R','Runway']]
+ const list=selection===PLANE?activePad!==null?[['LS','Roll and climb'],['LB RB','Rudder'],['RT / LT','Throttle / slow'],['B','Runway']]
+   :[['W S','Throttle / slow'],['← →','Roll'],['↓ ↑','Climb / dive'],['A D','Rudder'],['R','Runway']]
   :activePad!==null?selection===2?[['LS','Fly'],['RS','Turn'],['RT / LT','Up / down'],['X','Magnet'],['Y','Camera']]
    :[['RT / LT','Drive'],['A',selection===3?'Drift':'Brake'],['X','Shift'],['Y','Camera'],['B','Recover'],['☰','Menu']]
   :selection===2?[['W S','Fly'],['A D','Turn'],['Space','Rise'],['Shift','Lower'],['T','Magnet'],['Esc','Menu']]
@@ -1025,7 +1026,7 @@ function flightUI(){
  document.body.classList.toggle('drifting',selection===3)
  $('garageLabel').textContent=air||wing?'Controls':'Garage'
  $('garageBtn').setAttribute('aria-label',air||wing?'Flight controls':'Garage')
- $('wheelHelp').textContent=wing?'Slide sideways to bank, down to climb. All the way for flips and rolls.':air?'Slide here to turn.':'Slide here to steer. In the air, slide to tilt.'
+ $('wheelHelp').textContent=wing?'Slide sideways to roll into a turn, down to climb. Let go to level out.':air?'Slide here to turn.':'Slide here to steer. In the air, slide to tilt.'
  $('goLabel').textContent=air?'Forward':'Throttle'
  $('backLabel').textContent=wing?'Slow':air?'Back':'Brake / reverse'
  $('gear').textContent=wing?'A1':air?'H1':low?'4L':'4H'
@@ -1076,7 +1077,7 @@ function controller(dt){
    else if(move)menu.move(0,move)
    else if(hit(0))menu.press()
  }else if(hit(9))show('drive')
- else if(hit(5))openGarage()
+ else if(hit(5)&&selection!==PLANE)openGarage()
  else{
    if(hit(15))rescueMenu()
    if(hit(2)&&!challenge.accept())shift()
@@ -1088,6 +1089,8 @@ function controller(dt){
    orbit-=look*dt*3
    const throttle=axis(pad.buttons[7].value-pad.buttons[6].value,.035)
    if(selection===2)result={lift:throttle,gas:axis(-pad.axes[1]),strafe:axis(pad.axes[0]),steering:-look,reel:Number(!!down[13])-Number(!!down[12])}
+   // The bumpers are the rudder, so they never open the garage in the air.
+   else if(selection===PLANE)result={gas:throttle,steering:axis(-pad.axes[0]),pitch:axis(pad.axes[1]||0),rudder:Number(!!down[4])-Number(!!down[5]),look}
    else result={reel:Number(!!down[13])-Number(!!down[12]),gas:throttle*(down[4]?.35:1),steering:axis(-pad.axes[0]),pitch:axis(pad.axes[1]||0),brake:down[0],look}
  }
  previous=down
@@ -1167,17 +1170,25 @@ function frame(now){
  gas=gas||input.gas||0
  steering=steering||touchWheel.value||input.steering||0
  // Pull back (LS down / Down arrow / wheel down) raises the nose in air.
- let airPitch=panel.open||atlas.open||home.active?0:
+ let rudder=0,airPitch=panel.open||atlas.open||home.active?0:
    Number(!!keys.arrowdown)-Number(!!keys.arrowup)||touchWheel.pitch||input.pitch||0
  // Left and right on the same stick tilt the car sideways in air.
  if(selection===PLANE&&!home.active){
-   // On the keyboard, Space or Shift pushes the stick all the way over.
-   const reach=keys[' ']||keys.shift?1:.8,paused=panel.open||atlas.open,up=!!keys.arrowup
+   // Same keys as other flying games: A and D are the rudder, the arrows or the
+   // number pad are the stick. Two players sharing a keyboard only have one
+   // pair of keys each for this, so there it rolls the plane.
+   const paused=panel.open||atlas.open,up=!!(keys.arrowup||keys['8']),shared=guest||document.body.classList.contains('duo')
+   const yaw=+!!keys.a-+!!keys.d,roll=(keys.arrowleft||keys['4']?1:0)-(keys.arrowright||keys['6']?1:0)+(shared?yaw:0)
    if(!up)upHeld=false
    else if(!sim.air)upHeld=true
    gas=paused?0:+!!keys.w-+!!keys.s||(!sim.air||upHeld?+up:0)||input.gas||0
-   steering=paused?0:reach*(+(keys.a||keys.arrowleft||false)-(keys.d||keys.arrowright||false))||touchWheel.value||input.steering||0
-   airPitch=paused?0:reach*(+!!keys.arrowdown-(up&&!upHeld))||touchWheel.pitch||input.pitch||0
+   // Keys have no travel, so the stick eases over while one is held.
+   const lean=(now,to)=>!to?0:now*to>0?to*min(1,abs(now)+dt*2.2):to*.3
+   keyRoll=lean(keyRoll,paused?0:max(-1,min(1,roll)))
+   keyPitch=lean(keyPitch,paused?0:+!!(keys.arrowdown||keys['5']||keys['2'])-(up&&!upHeld))
+   steering=paused?0:keyRoll||touchWheel.value||input.steering||0
+   airPitch=paused?0:keyPitch||touchWheel.pitch||input.pitch||0
+   rudder=paused?0:(shared?0:yaw)||input.rudder||0
  }
  const airRoll=run||panel.open||atlas.open||home.active?0:steering
  let brake=keys[' ']||input.brake
@@ -1211,7 +1222,7 @@ function frame(now){
    }
    const vx=sim.v.x,vz=sim.v.z
    if(selection===PLANE){
-     soar(sim,STEP,{gas,steering,pitch:airPitch},zones[course])
+     soar(sim,STEP,{gas,steering,pitch:airPitch,rudder},zones[course])
      if(sim.trick||sim.touch||sim.crashed)flightNews()
      if(sim.crashed&&!home.active){recover();break}
    }else if(selection===HELI){
