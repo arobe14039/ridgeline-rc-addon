@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.68.1
+
+- The Swift A1 and the Balsa Biplane no longer turn invisible when the page reloads, such as after an update. Before, they stayed invisible through every course change that followed.
+
 ## 1.68.0
 
 - **Race** on the home screen now asks whether to create a room or join one by code. The race lobby shows a four-letter room code beside **Invite**, and typing it on another device joins that race.
