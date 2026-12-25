@@ -14,7 +14,7 @@ const url=process.env.GAME_URL||'http://localhost:3000'
      const response=await r.fetch()
      const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replaceAll('gl.compileAsync(','Promise.resolve(')
        .replace('if(quality.post)trailCamera','if(!window.draw);else if(quality.post)trailCamera')+`
-window.tick=n=>{for(let i=0;i<n;i++)frame(last+20);return course}
+window.tick=n=>{for(let i=0;i<n;i++)frame(last+20);return arrival||joining?-1:course}
 window.pick=i=>{choose(i);tick(25)}
 // The plane always lands at its runway, so send it up instead.
 window.place=(x,z,a)=>{teleport(winged()?{x,y:14,z,a,fly:true}:{x,z,a});tick(winged()?3:25)}

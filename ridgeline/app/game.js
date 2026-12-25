@@ -2,7 +2,7 @@ import {reconcile,advancePeer,corrections} from './network.js'
 const network=corrections()
 let epoch=0,networkLead=0
 import {buildLab,stations,Recorder} from './lab.js'
-import {clearDistance} from './camera.js'
+import {clearDistance,overhead} from './camera.js'
 const recorder=new Recorder()
 let boom=Infinity,reverse=0,heading=0
 import {diagnostics,routes as benchmarks} from './metrics.js'
@@ -16,12 +16,12 @@ import {createSound} from './audio.js'
 import {buildKitchen} from './kitchen.js'
 import {playroomSteps} from './bedroom.js'
 import {backyardSteps,washTruck} from './backyard.js'
-import {yardPlaces,yardRegion,offYard,yardExtent,yardChart,scrambleLine,wade} from './yard.js'
+import {yardPlaces,yardRegion,offYard,yardExtent,yardChart,scrambleLine,wade,yardSlabs} from './yard.js'
 import {debris as looseThings} from './props.js'
 import {items} from './shared.js'
-import {playPlaces,playRegion,offRoom,guard,pilot,roomWidth,roomDepth,marks,dropStart,chartColor,loop,lane} from './playroom.js'
+import {playPlaces,playRegion,offRoom,guard,pilot,roomWidth,roomDepth,marks,dropStart,chartColor,loop,lane,playSlabs} from './playroom.js'
 import {createStunts} from './stunts.js'
-import {tablePlaces,tableCenter,tableDepth,cupStart,cupStarts,offTable,bumpProps,tableRegion,raceLine} from './tabletop.js'
+import {tablePlaces,tableCenter,tableDepth,cupStart,cupStarts,offTable,bumpProps,tableRegion,raceLine,kitchenSlabs} from './tabletop.js'
 import {offroadChart,south as worktopEnd} from './offroad.js'
 import {createGarage} from './garage.js'
 import {tune,clean} from './tuning.js'
@@ -42,6 +42,7 @@ import {createPins,createDrivers} from './pins.js'
 import {createRacing} from './racing.js'
 import {createBuilder} from './builder.js'
 import {fitRace} from './racekit.js'
+import {createArrival,within,upload,showAll} from './arrival.js'
 import {raceTune} from './race.js'
 import {events,eligible,clock} from './trials.js'
 import {createTouchWheel,createPedals} from './touch.js'
@@ -154,13 +155,14 @@ let rescue
 // `level` is the chassis height: on layered courses it picks the deck the
 // driver is on, so the camera and shadows ignore bridges overhead.
 let level=Infinity
-const terrainHeight=(x,z,y=level)=>course?rescue.height(x,z,y):rockHeight(x,z)
+const terrainHeight=(x,z,y=level,head)=>course?rescue.height(x,z,y,head):rockHeight(x,z)
+terrainHeight.roof=(x,z,y,head)=>stages[course]?.height.roof?.(x,z,y,head)??Infinity
 terrainHeight.grip=(x,z)=>course?stages[course].height.grip(x,z):rockHeight.grip(x,z)
 let rockHeight,sun,weather,kitchen,playroom,rally
 const details=[]
 // The plane also lands on the desk, and falls off the kitchen counter.
 const airGrounds=zones.map((_,i)=>airGround(i,terrainHeight))
-const planeHeight=(x,z,y)=>airGrounds[course](x,z,y)
+const planeHeight=(x,z,y,head)=>airGrounds[course](x,z,y,head)
 planeHeight.grip=terrainHeight.grip
 const fields=[]
 function onStrip(index,x,z,pad=0){
@@ -278,14 +280,15 @@ function stoneItems(){
  })
 }
 // Posts, poles and trunks that stop a vehicle, and the loose objects.
-let fixed=null,debris=null,visit=0
+let fixed=null,debris=null,visit=0,propsReady=null
 function loadProps(index){
- const ground=index===2?(x,z)=>stages[2].solid(x,z,1.5):index===1?(x,z)=>offTable(x,z)?-30:kitchen.solid(x,z):index?stages[index].floor??stages[index].solid:rockHeight
+ // The ground below any deck. The decks themselves are slabs.
+ const ground=index===2?(x,z)=>stages[2].solid(x,z,1.5,-Infinity):index===1?(x,z)=>offTable(x,z)?-30:kitchen.solid(x,z,-Infinity):index?stages[index].floor??stages[index].solid:rockHeight
  const posts=solids(index,index===2?(x,z)=>stages[2].solid(x,z,-1):ground,index?[]:cacti)
  fixed=solidField(posts)
  debris?.reset();debris?.dispose();debris=null
  const turn=++visit
- createDebris(index?stages[index].props??[]:[...stoneItems(),...rally.props],{ground,posts}).then(next=>{
+ propsReady=createDebris(index?stages[index].props??[]:[...stoneItems(),...rally.props],{ground,posts,slabs:[[],kitchenSlabs,playSlabs,[],yardSlabs][index]}).then(next=>{
    if(turn!==visit){next.dispose();return}
    debris=next
    if(settled?.revision===revision)next.place(settled.rows)
@@ -366,6 +369,9 @@ performance.measure('rc.course','course-start')
 boot.done('terrain','Fitting vehicle and suspension')
 await paintLoading()
 const storage=guest?'p2:':''
+const cover=createArrival()
+// The course on its way in, while the loading screen is up. See travel().
+let arrival=null
 let selection=0
 try{selection=Math.max(0,fleet.findIndex(m=>m.id===localStorage.getItem(storage+'rig')))}catch{}
 
@@ -535,9 +541,10 @@ const eventName=event=>event.name+(event.crawl?' crawl':event.ring?'':' time tri
 const rigNames={'summit-01':'Summit 01','cj5-1976':'Jeep CJ-7','apex-27':'Apex 27','scx30-k10':'Chevrolet K10','swift-a1':'Swift A1','balsa-biplane':'Balsa Biplane','mg-midget-1972':'MG Midget','gymkhana-sti':'Gymkhana Subaru','sportsman-570':'Sportsman 570','kdx200-1987':'Kawasaki KDX200'}
 const challenge=createChallenge(guest),pins=createPins(new V()),driverTags=createDrivers(new V())
 // Ghost traffic, start-line prompts and pins for the course on screen.
+let boardsReady=null
 function openCourse(){
  if(run)return
- times.load(course)
+ boardsReady=times.load(course)
  trials.roam(course,scene,terrainHeight)
  challenge.set(events.filter(e=>e.course===course).map(event=>({...event.gates[0],title:eventName(event),
    accept:()=>startTrial(event),open:()=>eligible(event,sim.model.body)&&!sim.air,
@@ -568,7 +575,7 @@ function openGarage(){
 $('garageBtn').onclick=openGarage
 function key(e){
  if(home.active||run||$('performancePanel').open)return
- if(driver.open)return
+ if(driver.open||arrival)return
  let k=e.key.toLowerCase()
  if(k===' '&&!panel.open&&!atlas.open&&!garage.openNow)e.preventDefault()
  if(garage.openNow){
@@ -662,6 +669,74 @@ function switchCourse(index){
  if(escort)scene.add(escort.p)
  chartTerrain()
 }
+// A new course loads behind the loading screen. The old one stays until the new
+// one can be built, and messages from the room wait until then. Nobody else in
+// the room waits: this driver is just not on the course yet.
+const DOWNLOAD=20000
+async function travel(room,queue=[]){
+ const trip=arrival={index:room.course,room,queue,states:null,here:false,warm:false,frames:0}
+ const going=()=>arrival===trip
+ let missing=[]
+ keys={};drag=null
+ for(const dialog of [panel,atlas,$('performancePanel')])if(dialog.open)dialog.close()
+ cover.show(trip.index,courses[trip.index])
+ try{
+   missing=await boot.load(trip.index,part=>{if(going())cover.progress(.45*part)},DOWNLOAD)
+   if(!going())return
+   let built=.45
+   cover.progress(built,'Building the course')
+   await paintLoading()
+   while(going()&&!prepareCourse(trip.index,40)){
+     built+=(.65-built)*.05
+     cover.progress(built)
+     await paintLoading()
+   }
+   if(!going())return
+   trip.here=true
+   roomUpdate(trip.room)
+   queue.forEach(receive)
+   if(trip.states)receive(trip.states)
+   cover.progress(.68,'Placing objects')
+   await paintLoading()
+   await within(Promise.all([propsReady,boardsReady]),5000)
+   if(!going())return
+   cover.progress(.72,'Compiling shaders')
+   await paintLoading()
+   await within(quality.post?trailCamera.compile():gl.compileAsync(scene,cam),20000)
+   if(!going())return
+   cover.progress(.85,'Loading textures')
+   await upload(gl,scene,{pause:paintLoading,going,progress:part=>cover.progress(.85+.1*part)})
+   if(!going())return
+   // Two frames of the whole course, still covered. A hidden tab draws none.
+   cover.progress(.96,'Ready to drive')
+   trip.warm=true
+   const limit=performance.now()+8000
+   while(going()&&trip.frames<2&&!document.hidden&&!garage.openNow&&performance.now()<limit)await paintLoading()
+   if(!going())return
+   cover.progress(1)
+   await cover.settled()
+   if(!going())return
+   arrival=null;keys={};last=performance.now()
+   cover.hide()
+   if(missing.length)rescue.notify('Some scenery is still downloading')
+ }catch(e){
+   console.error(e)
+   if(going())cover.fail()
+ }
+}
+// Messages that belong to the course that is still loading.
+function hold(msg){
+ if(Array.isArray(msg))arrival.states=msg
+ else if(msg.race||msg.props||msg.world)arrival.queue.push(msg)
+ else if(msg.course===arrival.index)arrival.room=msg
+ else if(msg.course===course){
+   // The host changed their mind: this course never left.
+   const {queue,states}=arrival
+   arrival=null;cover.hide()
+   roomUpdate(msg);queue.forEach(receive)
+   if(states)receive(states)
+ }else travel(msg,arrival.queue)
+}
 let lobbyCode=null
 function roomUpdate(msg){
  host=msg.host;names=msg.names??{};lobbyCode=msg.code??null
@@ -693,23 +768,16 @@ let seat=null
 try{seat=sessionStorage.getItem(storage+'seat')}catch{}
 seat??=roomCode()
 try{sessionStorage.setItem(storage+'seat',seat)}catch{}
-function connect(){
- socket=new WebSocket(location.origin.replace('http','ws')+'/play'+(query||'?')+'&seat='+seat+'&driver='+encodeURIComponent(driver.name))
- socket.onopen=()=>{
-   window.checkBuild?.()
-   // Back after a lost connection.
-   if(revision>=0&&!run)times.load()
- }
- socket.onmessage=e=>{
- let msg=JSON.parse(e.data)
+function receive(msg){
  if(typeof msg==='number'){id=msg;return}
  if(Number.isFinite(msg.pong)){const rtt=performance.now()-msg.pong;stats.pong(rtt);networkLead=Math.min(.15,rtt/1000);return}
  if(msg.times){if(!run)times.load();return}
  if(msg.notice){rescue.notify(msg.notice);return}
+ if(arrival&&!arrival.here){hold(msg);return}
  if(msg.race){racing.receive(msg.race,id,networkLead,host===id);return}
  if(msg.props){receiveProps(msg);return}
  if(msg.world){if(msg.revision===revision)rescue.receive(msg,id);return}
- if(!Array.isArray(msg)){roomUpdate(msg);return}
+ if(!Array.isArray(msg)){msg.course===course?roomUpdate(msg):travel(msg);return}
  states=msg
  // Computer drivers in a race have no name in the room.
  $('players').textContent=max(1,msg.filter(([uid])=>!race||names[uid]).length)+' ONLINE';$('dot').style.background='#99f7ab'
@@ -738,14 +806,23 @@ function connect(){
  }
  }
  for(let [k,o] of others)if(!msg.some(v=>v[0]===k)){scene.remove(o.p);others.delete(k)}
- if(joining){
+ if(joining&&!arrival){
    joining=false
    if(race)return
    const spot=freeSpot({x,z,a})
    if(spot.x!==x||spot.z!==z)teleport(spot)
  }
+}
+function connect(){
+ socket=new WebSocket(location.origin.replace('http','ws')+'/play'+(query||'?')+'&seat='+seat+'&driver='+encodeURIComponent(driver.name))
+ socket.onopen=()=>{
+   window.checkBuild?.()
+   // Back after a lost connection.
+   if(revision>=0&&!run)times.load()
  }
+ socket.onmessage=e=>receive(JSON.parse(e.data))
  socket.onclose=e=>{
+   if(arrival&&!arrival.here){arrival=null;cover.hide()}
    rescue.clear();clearPeers();host=null
    if(e.code===4008){
      if(guest){
@@ -801,7 +878,10 @@ function tourStart(){
 }
 function tour(dt,now){
  tourClock+=dt
- if(tourClock>34){tourClock=0;home.fade(()=>{switchCourse([1,2,4,0,0][course]);tourStart()})}
+ if(tourClock>34){tourClock=0;
+   const next=[1,2,4,0,0][course]
+   boot.load(next,()=>{},DOWNLOAD).then(()=>home.fade(()=>{switchCourse(next);tourStart()}))
+ }
  const up=new V(0,1,0).applyQuaternion(sim.q).y
  if(winged()){
    tourFlight??={path:flightPath(events.find(e=>e.ring&&e.course===course)),at:0}
@@ -828,7 +908,7 @@ function tour(dt,now){
  turn=atan2(sin(turn),cos(turn))
  return {gas:sporty()?.42:.6,steering:max(-1,min(1,turn*1.6))}
 }
-setInterval(()=>{if(!joining&&(!race||racing.drives)&&socket.readyState===1&&!socket.bufferedAmount)socket.send(JSON.stringify({revision,state:[x,z,a,speed,garage.openNow?0:sim.v.x,garage.openNow?0:sim.v.z,sim.p.y,...sim.q.toArray(),sim.steer,sim.spin,...sim.wheels.map(w=>w.length),selection,...sim.model.settings,garage.openNow?0:sim.omega.y,+garage.openNow,sequence=(sequence+1)%10000,...sim.wheels.map(w=>w.spin),epoch,sim.v.y].map(v=>+v.toFixed(5))}))},33)
+setInterval(()=>{if(!joining&&!arrival&&(!race||racing.drives)&&socket.readyState===1&&!socket.bufferedAmount)socket.send(JSON.stringify({revision,state:[x,z,a,speed,garage.openNow?0:sim.v.x,garage.openNow?0:sim.v.z,sim.p.y,...sim.q.toArray(),sim.steer,sim.spin,...sim.wheels.map(w=>w.length),selection,...sim.model.settings,garage.openNow?0:sim.omega.y,+garage.openNow,sequence=(sequence+1)%10000,...sim.wheels.map(w=>w.spin),epoch,sim.v.y].map(v=>+v.toFixed(5))}))},33)
 const panel=$('panel'),menu=createMenu()
 $('close').onclick=()=>panel.close()
 function courseMenu(){
@@ -1305,7 +1385,7 @@ flightUI()
 function axis(value,dead=.13){
  return Math.sign(value)*max(0,(abs(value)-dead)/(1-dead))
 }
-const seats=localPlayers(resize,()=>revision>=0&&!home.active&&!garage.openNow&&!panel.open&&!atlas.open&&!$('performancePanel').open&&!driver.open,key,()=>{keys={}},()=>selection===2||challenge.visible)
+const seats=localPlayers(resize,()=>revision>=0&&!arrival&&!home.active&&!garage.openNow&&!panel.open&&!atlas.open&&!$('performancePanel').open&&!driver.open,key,()=>{keys={}},()=>selection===2||challenge.visible)
 function controller(dt){
  let pads=[]
  try{pads=Array.from(navigator.getGamepads?.()||[]).filter(g=>g?.connected!==false&&g?.mapping==='standard')}
@@ -1321,6 +1401,11 @@ function controller(dt){
  if(!pad||!seats.focused())return {}
  const down=pad.buttons.map(b=>b.pressed)
  const hit=i=>down[i]&&!previous[i]
+ if(arrival){
+   if(cover.failed&&hit(0))location.reload()
+   previous=down
+   return {}
+ }
  if(down.some((pressed,i)=>pressed&&!previous[i]))sound.unlock()
  const screen=driver.open?'driver':$('performancePanel').open?'performance':home.active?'home':garage.openNow?'garage':atlas.open?'map':panel.open?'menu':builder.on?'build':racing.staged?'race':''
  const {dx,dy}=steps(pad,screen,dt),move=dx||dy
@@ -1464,11 +1549,16 @@ function frame(now){
  if(run&&(document.hidden||joining||!running&&!beginRun())){stats.pause();return}
  if($('performancePanel').open){keys={};stats.pause()}
  const input=run?{}:controller(dt)
+ if(arrival&&!arrival.warm){
+   sampleStart=0
+   sound.update(sim,{dt},true)
+   stats.pause();return
+ }
  if(garage.openNow){
    sound.update(sim,{dt},true)
    stats.pause();garage.render();return
  }
- adaptResolution(now)
+ if(arrival)sampleStart=0;else adaptResolution(now)
  if(!car.fly&&keys.shift)gas*=.35
  gas=gas||input.gas||0
  steering=steering||touchWheel.value||input.steering||0
@@ -1582,12 +1672,12 @@ function frame(now){
    if(!lead&&!winged()&&(course===4?offYard(x,z,.8):course===2?offRoom(x,z,.6):course===1?offTable(x,z,.55):course?max(abs(x),abs(z))>extent-3:offWorld(x,z,3))){recover();break}
  }
  const physicsMs=performance.now()-stepStart
- sound.update(sim,{low,course,dt,impact,hit:struck,loaded:rescue.loaded,attached:rescue.attached},panel.open||atlas.open||touring)
+ sound.update(sim,{low,course,dt,impact,hit:struck,loaded:rescue.loaded,attached:rescue.attached},panel.open||atlas.open||touring||!!arrival)
  if(race){
    if(racing.watch(sim,dt))recover()
    car.p.visible=racing.drives&&!(racing.phantom&&floor(now/110)%2)
    rigs.get(selection).root.visible=car.p.visible
-   racing.update(uid=>others.get(uid)?.proxy?.p)
+   if(!arrival)racing.update(uid=>others.get(uid)?.proxy?.p)
  }else remember()
  if(driven<12&&speed>1&&!touring&&!panel.open&&(driven+=dt)>=12)document.body.classList.add('settled')
  trials.draw(sim,dt,cam)
@@ -1675,9 +1765,9 @@ function frame(now){
    lookTarget.set(x,y-min(line+.7,y-terrainHeight(x,z))*.48,z)
  }
  cameraGrounded=cam.position.y>wantedHeight+.001
- if(course===2&&stuntView<.1){
+ if(course===2&&stuntView<.1||overhead[course]){
    const pivot=stuntSpot.set(x,sim.p.y+.46,z)
-   const clear=clearDistance(pivot,cam.position,debris?.hides)
+   const clear=clearDistance(pivot,cam.position,debris?.hides,overhead[course])
    boom=clear<boom?clear:boom+(clear-boom)*(1-Math.exp(-dt*5))
    cam.position.lerp(pivot,1-boom/max(.001,pivot.distanceTo(cam.position)))
    lookTarget.lerp(pivot,max(0,1-boom/3))
@@ -1711,10 +1801,15 @@ function frame(now){
  }
  gl.info.reset()
  if(now-lastHud>=50||now<lastHud){hud();lastHud=now}
- if(builder.on)builder.render(dt)
- else if(quality.post)trailCamera(cam.position.distanceTo(sim.p),view===2);else gl.render(scene,cam)
+ // A course that is loading has to be drawn, so it goes first.
+ if(builder.on&&!arrival)builder.render(dt)
+ else{
+   const settle=arrival&&showAll(scene)
+   if(quality.post)trailCamera(cam.position.distanceTo(sim.p),view===2);else gl.render(scene,cam)
+   if(arrival){settle();arrival.frames++}
+ }
  if(home.active||!joining)stats.ready()
- if(!home.active&&!joining&&!$('performancePanel').open){
+ if(!home.active&&!joining&&!arrival&&!$('performancePanel').open){
    stats.sample(now,physicsMs,started,run?ticks*STEP:null)
    if(run&&ticks>=90*180){
      finished=true
