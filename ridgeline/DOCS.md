@@ -181,7 +181,7 @@ Being towed or lifted cancels the run. If you miss a gate, go back for it or ret
 
 ## Garage
 
-Select a ground vehicle in the game menu, then open **Garage** with the toolbar, E or Xbox RB. Drag to rotate and scroll to zoom. Use the D-pad to move between parts and options, the right stick to orbit, and the left stick to scroll stats. Press A to apply, B to cancel or Y to preview factory settings. Apply the reset to keep it.
+Select a ground vehicle in the game menu, then open **Garage** with the toolbar, E or Xbox RB. Drag to rotate and scroll to zoom. Under the Summit, Jeep and K10, drag up to see the drivetrain from below. Use the D-pad to move between parts and options, the right stick to orbit, and the left stick to scroll stats. Press A to apply, B to cancel or Y to preview factory settings. Apply the reset to keep it.
 
 Option cards show a key resulting statistic. Hover over a card for changes from the current preview. The full stats panel compares your preview with the saved build. Each vehicle saves separately on the current browser and site. Applying parts settles the rig on nearby stable ground.
 
@@ -231,7 +231,15 @@ The kitchen panorama and oak texture are adapted from [Brown Photostudio 02](htt
 
 ## Sound
 
-Sound starts after a click, tap or key press. Browsers do not count controller buttons, so when you play with a controller alone the game asks you to click or press any key once. To skip that in Chrome or Edge, open the site settings from the icon beside the address and set Sound or Media autoplay to Allow. The game menu has a Sound toggle saved in this browser. Motor pitch follows drivetrain speed and varies with gearing and upgrades. Sound pauses in menus and the garage.
+Sound starts after a click, tap or key press. Browsers do not count controller buttons, so when you play with a controller alone the game asks you to click or press any key once. To skip that in Chrome or Edge, open the site settings from the icon beside the address and set Sound or Media autoplay to Allow. Settings has a Sound switch, saved in this browser. Sound pauses in menus and the garage.
+
+- Motors: the trail trucks have brushed motors with audible gears, the Apex and the MG Midget smoother brushless ones. Pitch follows the real motor speed, so gearing and motor upgrades change it, and a motor under load growls.
+- Tires sound different on dirt, rock, grass, mud, water, wood, paper, plastic track and carpet, and when they slide.
+- Landings, crashes and loose objects use recordings of real wood, plastic, tin, glass, stone and more.
+- The helicopter has blade slap and gear whine. The plane has propeller snarl and wind that build with speed.
+- Each course has a quiet background, and indoor courses echo a little.
+
+The recordings are public domain (CC0), by [Kenney](https://kenney.nl) and authors on OpenGameArt and Freesound. Motors, rotors and tire rumble are modelled. `tools/build-sounds.py` builds everything in `app/sounds`.
 
 ## The Backyard
 

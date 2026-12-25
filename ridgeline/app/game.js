@@ -585,6 +585,12 @@ function moveProps(dt){
  if(!debris)return
  const pace=hypot(sim.v.x,sim.v.z)
  const hit=debris.update(dt,[...movers,...rescue.toys])
+ struck=max(struck,hit)
+ for(const {kind,power,p} of debris.knocks.splice(0)){
+   // Left and right as the camera sees it.
+   const dx=p.x-cam.position.x,dz=p.z-cam.position.z,e=cam.matrixWorld.elements
+   sound.knock(kind,power,p.distanceTo(sim.p),.8*(dx*e[0]+dz*e[2])/max(1,hypot(dx,dz)))
+ }
  // A taxiing plane keeps its speed in one number.
  if(hit&&selection===PLANE&&!sim.air&&pace>.1)sim.pace*=min(1,hypot(sim.v.x,sim.v.z)/pace)
  if(!home.active&&!joining&&socket?.readyState===1){
@@ -594,6 +600,8 @@ function moveProps(dt){
 }
 const self={}
 let propTick=0
+// Hardest hit of this frame against something upright, for the sound of it.
+let struck=0
 function clearPeers(){
  network.reset();networkLead=0
  for(const o of others.values())scene.remove(o.p)
@@ -1294,7 +1302,7 @@ function frame(now){
  if($('performancePanel').open){keys={};stats.pause()}
  const input=run?{}:controller(dt)
  if(garage.openNow){
-   sound.update(sim,low,course,dt,0,true)
+   sound.update(sim,{dt},true)
    stats.pause();garage.render();return
  }
  adaptResolution(now)
@@ -1337,6 +1345,7 @@ function frame(now){
  if(!joining)for(const peer of others.values())if(!peer.fly)groundPeers.push(peer)
  const stepStart=performance.now()
  let impact=0
+ struck=0
  accumulator+=dt
  while(accumulator+1e-10>=STEP){
    accumulator-=STEP
@@ -1384,6 +1393,7 @@ function frame(now){
    }
    if(!stunts.riding){
      const hit=max(fixed.bump(sim,stages[course]?.train),course===3||course===1&&!rescue.live?0:rescue.shove(sim,STEP))
+     struck=max(struck,hit)
      // A plane breaks on a post at speed and stops against it while taxiing.
      if(hit&&selection===PLANE&&!sim.wreck){if(hit>4)crash(sim);else if(!sim.air&&hit>.2)sim.pace=0}
    }
@@ -1403,7 +1413,7 @@ function frame(now){
    if(selection!==PLANE&&(course===4?offYard(x,z,.8):course===2?offRoom(x,z,.6):course===1?offTable(x,z,.55):course?max(abs(x),abs(z))>extent-3:offWorld(x,z,3))){recover();break}
  }
  const physicsMs=performance.now()-stepStart
- sound.update(sim,low,course,dt,impact,panel.open||atlas.open||touring)
+ sound.update(sim,{low,course,dt,impact,hit:struck,loaded:rescue.loaded,attached:rescue.attached},panel.open||atlas.open||touring)
  remember()
  if(driven<12&&speed>1&&!touring&&!panel.open&&(driven+=dt)>=12)document.body.classList.add('settled')
  trials.draw(sim,dt,cam)

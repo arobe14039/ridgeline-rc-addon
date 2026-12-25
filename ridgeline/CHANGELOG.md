@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.45.0
+
+- Every sound is new. Impacts, water, mud, gravel, leaves and birds come from real recordings, and motors are modelled from how the parts turn.
+- Trucks have a gear-heavy brushed motor. The Apex and the MG Midget have a smoother brushless whine. Motors growl under load and whir down when you let go.
+- Tires sound right for what they are on: dirt, rock, grass, mud, water, wood, newspaper, plastic track, carpet or stone. At a crawl you hear single crunches, and slides squeal on hard floors and spray on loose ground.
+- Landings thump and rattle the body. Cones, cans, bricks, pots, balls and other loose things each sound like what they are, from the side they are on.
+- The helicopter has blade slap that deepens under load. The plane has propeller snarl, wind that builds in a dive and a proper crash.
+- Each course has a quiet background: desert wind, garden birds, a kitchen fridge, a still bedroom. Indoor courses echo slightly.
+
+## 1.44.0
+
+- The Summit, K10 and Jeep now have complete working drivetrains under them: motor, gears, gearbox, driveshafts, solid axles, steering rods, links and dampers on a ladder frame.
+- Summit: portal axles with drop boxes at each wheel, a two-speed gearbox, four-link suspension and red coilovers.
+- K10: a motor mounted across the chassis on a worm-drive gearbox, as on the Axial SCX30, with high-clearance links, a battery and a receiver on side trays.
+- Jeep: a three-speed gearbox and a cast transfer case, a front axle offset to the passenger side, a round-cover rear axle with drum brakes, leaf springs and a steering box.
+- Everything moves. Gears and driveshafts turn with the wheels, shafts slide and swivel as the axles flex, and the steering rods turn the knuckles. Wheels now lean with their axle.
+- Garage: drag up to look underneath these trucks. Axles, Motor, Final drive and Skid plate open that view, and each motor upgrade looks different. Skid plates are slotted so the gearbox still shows.
+- Driving, clearance and lap times have not changed.
+
 ## 1.43.0
 
 - The Backyard's objects are remodeled in detail. Garden gnomes, flamingos, rubber ducks, a pistol transmitter, battery packs, soda cans, paint tins, bottles, pots, balls, sandals, geraniums, pumpkins, the grill, wheelbarrow, cooler, chairs and watering can no longer look like simple rounded shapes.
