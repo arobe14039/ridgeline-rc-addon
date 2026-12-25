@@ -84,6 +84,14 @@ Accelerate in 4H, turn and briefly hold **Space**, **Xbox A** or **Drift** to sl
 
 The garage includes paint, wheels, tires, gearing, power, suspension and steering. The antenna and wing are cosmetic. The smaller body has its own multiplayer contact dimensions, tow points and magnetic pickup height.
 
+## 1972 MG Midget
+
+[View the Midget in the kitchen](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/mg-midget.jpg)
+
+Choose **1972 MG Midget** in the game menu. The body follows the real Mk III: an 80 in wheelbase, 137.6 in overall length and 13 in wheels, at the same scale as the Jeep. It has the round rear wheel arches, black sills, recessed black grille, split rear bumper and Rostyle wheels of the 1972 car. The twin racing stripes run over the bonnet and boot. The RC antenna is the only addition and is cosmetic.
+
+It drives like the Apex, with less power and grip. Accelerate in 4H, and turn while tapping the brake to slide. The low body suits roads, the Kitchen Cup and Playroom Speedway rather than rock climbs, so crawls are for the trucks. The windshield frame is part of the contact shape. The garage adds seat colors to the Apex options.
+
 ## Kestrel H1 rescue helicopter
 
 Choose **Kestrel H1** in the game menu on any course. Release the controls to hover. The Controls button lists the pilot controls in place of the truck garage.
@@ -137,7 +145,7 @@ The plane cannot tow, be towed or be picked up by the helicopter.
 
 ## Time trials
 
-On Kitchen Workshop, Playroom Speedway or The Backyard, drive a ground vehicle up to the start line. A challenge appears with the fastest time. Press **X** on the keyboard or controller, or tap the button on a phone, to accept. Near the line, X accepts instead of shifting or joining split screen. Player two on a shared keyboard presses **/**. Drive on to ignore it. You can also open the game menu and choose **Time trial**.
+On Red Rock Pass, Kitchen Workshop, Playroom Speedway or The Backyard, drive a ground vehicle up to the start line. A challenge appears with the fastest time. Press **X** on the keyboard or controller, or tap the button on a phone, to accept. Near the line, X accepts instead of shifting or joining split screen. Player two on a shared keyboard presses **/**. Drive on to ignore it. You can also open the game menu and choose **Time trial**.
 
 In free roam, the fastest lap saved in this browser on that circuit drives round as a ghost, whichever vehicle set it. It appears after someone finishes a lap. During a trial it makes way for the ghost of your own best lap in that vehicle. You start in 4H behind the line. The clock runs from the line, and each finished lap starts the next one.
 
@@ -149,6 +157,8 @@ In free roam, the fastest lap saved in this browser on that circuit drives round
 - The clock keeps running while the game menu or map is open.
 
 Best laps are saved per vehicle in this browser, separately for player two in split screen. Clearing site data removes them. If storage is full, the time is kept without its ghost. Ghosts are not stored for laps over ten minutes. A changed course layout starts a fresh record.
+
+**Red Rock Rally** is in the valley south of Red Rock Pass. Drive through the gap in the ridge behind Dry Lake, or choose **Time trial** or **Rally start line** in the Drive tab. The loop is about as long as the Kitchen Cup. Ease off before the crests in the Apex, and use the banked outside of each bend.
 
 ## Rock crawling trials
 
@@ -288,7 +298,7 @@ The transfer case stays locked. The RC solver samples the center and shoulders o
 
 The Home Assistant add-on runs one Jolt simulation per occupied kitchen. Drivers can knock over four loose cans, roll fruit and pencils and move books. Cones and trail signs tip over, and skewer flags bend. The four support cans stay fixed. The deck and approaches flex with truck weight. Each room shares object poses and bridge motion. Objects off the table respawn. The host can choose **Reset loose props** to restore the setup and clear cables. The course resets when the last driver leaves.
 
-The server uses simplified truck shapes to push objects. Jolt runs vehicle dynamics on each player’s device. Tires can ride over moving books, pencils and fallen cans. Loose objects are not a fully two-way rigid-body simulation. Latency can affect contact. Red Rock Pass retains its original terrain.
+The server uses simplified truck shapes to push objects. Jolt runs vehicle dynamics on each player’s device. Tires can ride over moving books, pencils and fallen cans. Loose objects are not a fully two-way rigid-body simulation. Latency can affect contact. The older half of Red Rock Pass retains its original terrain.
 
 Open **Rescue** on any course with T, Xbox D-pad right or the on-screen button. Choose an orange anchor by compass bearing and distance. To tow, park ahead of another driver within 32 game units and choose **Tow driver**. They have 20 seconds to open Rescue and accept. The line connects your rear bumper to their front. Release the throttle on the towed truck to freewheel. The driver who initiated the line controls its length.
 

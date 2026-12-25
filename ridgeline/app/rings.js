@@ -23,7 +23,7 @@ export function threshold({x,z,a,y},inset=1.9){
 const underDesk=(x,y,z)=>abs(x-desk.x)<desk.w/2+.2&&abs(z-desk.z)<desk.d/2+.2&&y>desk.h-1.6&&y<desk.h-.2
 // Past these lines the plane turns itself back. `pad` is the hard stop.
 export const zones=[
- {x0:-92,x1:92,z0:-92,z1:92,pad:9,ceiling:44},
+ {x0:-92,x1:92,z0:-92,z1:182,pad:9,ceiling:44},
  {x0:-64,x1:64,z0:-59,z1:103,pad:14,ceiling:42,open:offTable},
  {x0:-122,x1:122,z0:-110,z1:110,pad:12,ceiling:62,solid:underDesk},
  {x0:-54,x1:54,z0:-54,z1:54,pad:7,ceiling:36},

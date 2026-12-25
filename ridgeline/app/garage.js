@@ -42,7 +42,7 @@ export function createGarage(gl,resize,apply){
  let base,draft,saved,active=0,rig,angle=2.28,pitch=.29,zoom=1,drag=null,dirty=false
  const buttons=[]
  const raceOptions={3:['Sport','Soft slick','Drift compound'],4:['Standard','Tall profile','Wide slick'],5:['Factory','Forged alloy','Steel'],6:['Standard','Wide stance','Narrow'],7:['Sport','Torque','Brushless'],11:['Sport','Strong','Coast'],13:['Stock','Raised','Lowered']}
- const choices=i=>base.body==='racer'&&raceOptions[i]||options[i]
+ const choices=i=>base.road&&raceOptions[i]||options[i]
  let group=''
  slots.forEach(([key,name,category],i)=>{
    if(group!==category){
@@ -125,13 +125,13 @@ export function createGarage(gl,resize,apply){
    if(rig)rig.p.visible=false
    if(!rigs.has(base.id))rigs.set(base.id,buildVehicle(scene,model))
    rig=rigs.get(base.id);rig.p.visible=true
-   const race=base.body==='racer'
-   buttons.forEach((b,i)=>b.hidden=race&&[16,17,18,19,20,22,23].includes(i))
+   const race=base.road
+   buttons.forEach((b,i)=>b.hidden=race&&[16,17,18,19,20,22,23].includes(i)&&!(i===20&&base.body==='midget'))
    for(const label of $('glist').querySelectorAll('small'))label.hidden=race&&label.textContent==='ARMOR'
-   $('gname').textContent=race?'APEX 27':base.body==='jeep'?'1976 JEEP CJ-5':base.body==='k10'?'SCX30 CHEVROLET K10':'SUMMIT 01'
+   $('gname').textContent=base.body==='midget'?'1972 MG MIDGET':race?'APEX 27':base.body==='jeep'?'1976 JEEP CJ-5':base.body==='k10'?'SCX30 CHEVROLET K10':'SUMMIT 01'
    document.body.classList.add('editing');root.hidden=false
    stage.append(gl.domElement)
-   zoom=race?.78:1;pitch=.29;angle=2.28
+   zoom=base.body==='racer'?.78:base.body==='midget'?.88:1;pitch=.29;angle=2.28
    select(0)
  }
  function close(save){
@@ -167,7 +167,7 @@ export function createGarage(gl,resize,apply){
   gl.setClearColor(0,0)
   cam.aspect=w/h;cam.updateProjectionMatrix()
   const d=Math.max(5.32,7.3/cam.aspect)*zoom
-  const target=base.body==='racer'?.55:.87
+  const target=base.road?.55:.87
   cam.position.set(d*Math.sin(angle)*Math.cos(pitch),target+d*Math.sin(pitch),d*Math.cos(angle)*Math.cos(pitch))
   cam.lookAt(0,target,0)
   const exposure=gl.toneMappingExposure

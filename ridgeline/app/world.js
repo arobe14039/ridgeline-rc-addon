@@ -1,8 +1,11 @@
 import * as T from './node_modules/three/build/three.module.js'
 import {heightField} from './height.js'
-const {sin,cos,abs,max,min,hypot}=Math
+import {rallyLine,rallyRoad,rallyHalf,rallyGap,valley} from './rally.js'
+const {sin,cos,abs,max,min,hypot,floor}=Math
 const smooth=T.MathUtils.smoothstep
-export const extent=108, cells=720
+// The desert is 216 wide. It runs from 108 north of camp to 198 south.
+export const extent=108, south=198, cells=720, rows=1020
+export const offWorld=(x,z,pad=0)=>abs(x)>extent-pad||z<pad-extent||z>south-pad
 export const places=[
  ['Base Camp',0,0,'Open sand'],
  ['Staircase',-44,-50,'Stepped slabs'],
@@ -10,7 +13,8 @@ export const places=[
  ['Split Rock',-54,44,'Slot canyon'],
  ['Devil’s Garden',54,49,'Boulder field'],
  ['High Mesa',0,-81,'Summit climb'],
- ['Dry Lake',0,76,'Salt flats']
+ ['Dry Lake',0,76,'Salt flats'],
+ ['Red Rock Rally',2,120,'Dirt circuit']
 ]
 export function region(x,z){
  return places.reduce((p,q)=>hypot(x-p[1],z-p[2])<hypot(x-q[1],z-q[2])?p:q)
@@ -45,9 +49,14 @@ function relief(x,z){
  const easy=smooth(d,2,13)
  h=h*(.45+.55*easy)+easy*1.6
  h+=16*plateau(hypot(x*.87,z+84)-9,36)
- const rim=max(abs(x),abs(z))+2*sin(z*.25)+1.7*sin(x*.22)
- h+=smooth(rim,89,104)*(12+2.2*sin(x*.3+z*.4))
- h+=smooth(max(abs(x),abs(z)),99,106)*10
+ // South of the ridge the ground follows the rally road.
+ const beyond=smooth(z,100,111)
+ if(beyond)h+=(valley(x,z)+.55*roll+.2*sin(z*.56+x*.22)-h)*beyond
+ const sway=2*sin(z*.25)+1.7*sin(x*.22)
+ const wall=edge=>smooth(edge+sway,89,104)*(12+2.2*sin(x*.3+z*.4))+smooth(edge,99,106)*10
+ // A lower ridge splits the two halves. The pass follows the wash through it.
+ const gap=smooth(abs(x-5*sin(z*.083)-3*sin(z*.18)),4,12)
+ h+=max(wall(max(abs(x),-z,z-90)),gap*wall(98-abs(z-98)))
  return smooth(r,2,11)*h+.038*sin(4*x+2*z)*cos(z*2.4)
 }
 
@@ -58,11 +67,22 @@ export function buildWorld(){
  return result.value
 }
 export function* worldSteps(){
- const terrain=new T.PlaneGeometry(extent*2,extent*2,cells,cells).rotateX(-Math.PI/2)
+ const terrain=new T.PlaneGeometry(extent*2,extent+south,cells,rows).rotateX(-Math.PI/2)
  const pos=terrain.attributes.position,stride=cells+1
+ for(let i=0;i<pos.count;i++)pos.setZ(i,floor(i/stride)*(extent+south)/rows-extent)
  const hills=new Float32Array(pos.count)
  let seed=237
  const rand=()=> (seed=seed*16807%2147483647)/2147483647
+ const stamp=(x,z,r,h,k)=>{
+  const u=(x+extent)/.3,v=(z+extent)/.3,w=r/.3
+  for(let j=Math.ceil(v-w);j<=v+w;j++)for(let i=Math.ceil(u-w);i<=u+w;i++){
+   const dx=(i-u)/w,dz=(j-v)/w
+   const q=(dx+dz*sin(k)*.56)**2+dz*dz*(1+.88*cos(k*.72)**2)+.07*sin(i*.4)*cos(j*.48)
+   if(q>1)continue
+   const idx=j*stride+i
+   hills[idx]=max(hills[idx],h*min(.85+dx*.13,(1-q)*1.12)*(.96+.04*sin(i*.94+j*.57)))
+  }
+ }
  // Stamp rock outcrops into the mesh itself so a tire can climb each face.
  for(let k=0;k<1450;k++){
   if(k%128===0)yield
@@ -72,14 +92,17 @@ export function* worldSteps(){
   const garden=hypot(x-54,z-49)<30
   const r=min(d-2,garden?1+rand()*1.9:1.1+rand()**3*6)
   const h=r*(.25+rand()*(garden?.39:.94))
-  const u=(x+extent)/.3,v=(z+extent)/.3,w=r/.3
-  for(let j=Math.ceil(v-w);j<=v+w;j++)for(let i=Math.ceil(u-w);i<=u+w;i++){
-   const dx=(i-u)/w,dz=(j-v)/w
-   const q=(dx+dz*sin(k)*.56)**2+dz*dz*(1+.88*cos(k*.72)**2)+.07*sin(i*.4)*cos(j*.48)
-   if(q>1)continue
-   const idx=j*stride+i
-   hills[idx]=max(hills[idx],h*min(.85+dx*.13,(1-q)*1.12)*(.96+.04*sin(i*.94+j*.57)))
-  }
+  stamp(x,z,r,h,k)
+ }
+ // The rally valley has its own outcrops, so the older trails never change.
+ let turn=911
+ const roll=()=> (turn=turn*16807%2147483647)/2147483647
+ for(let k=0;k<760;k++){
+  if(k%64===0)yield
+  const x=roll()*188-94,z=106+roll()*82,size=1.1+roll()**2.4*6.4,h=roll(),room=rallyGap(x,z)-rallyHalf-1.6
+  if(room<1||abs(x-4)<9&&z<113)continue
+  const r=min(size,room)
+  stamp(x,z,r,r*(.3+h*.9),k)
  }
  const colors=new Float32Array(pos.count*3)
  const sand=new T.Color(0xe2a473),rock=new T.Color(0x994e39),c=new T.Color()
@@ -90,23 +113,27 @@ export function* worldSteps(){
   const spine=min(abs(x-48+6*sin(z*.115))+max(0,z-1),abs(x+52-4*sin(z*.18))+max(0,-z-1))
   const flank=min(abs(x+46)+max(0,z-1),abs(x-54)+max(0,-z-1))
   const corridor=min(spine-(x>0?2*smooth(-z,48,66):0),flank,wash(x,z))
-  hills[i]*=smooth(corridor,1.9,5.4)
-  const h=relief(x,z)+hills[i]
+  const road=rallyRoad(x,z)
+  const beyond=smooth(z,103,110)
+  hills[i]*=max(beyond,smooth(corridor,1.9,5.4))
+  let h=relief(x,z)+hills[i]
+  if(road)h+=(road.y+.022*sin(x*2.3+z*1.7)*cos(z*2.9-x)-h)*road.blend
   pos.setY(i,h)
-  c.copy(sand).lerp(rock,min(1,smooth(wash(x,z),1,10)*.69+hills[i]*.39))
+  c.copy(sand).lerp(rock,min(1,max(smooth(wash(x,z),1,10),beyond)*(1-(road?.blend??0))*.69+hills[i]*.39*(1-(road?.blend??0))))
    .multiplyScalar(.84+.13*rand()+.065*sin(h*16)+.06*cos(.32*x+z)).toArray(colors,i*3)
  }
  terrain.setAttribute('color',new T.BufferAttribute(colors,3))
  terrain.computeVertexNormals()
- const height=heightField(pos.array,cells,cells,-extent,-extent)
- height.grip=()=>.96 // loose sandstone relative to dry wood
+ const height=heightField(pos.array,cells,rows,-extent,-extent)
+ // Loose sandstone relative to dry wood. The rally road is packed dirt.
+ height.grip=(x,z)=>abs(rallyLine(x,z))<rallyHalf?1:.96
  return {terrain,height}
 }
 
 // Shared vertex buffers, independent index ranges for frustum culling.
 export function tiles(terrain){
  const pieces=[],indices=terrain.index.array
- for(let row=0;row<cells;row+=60)for(let col=0;col<cells;col+=60){
+ for(let row=0;row<rows;row+=60)for(let col=0;col<cells;col+=60){
   const g=new T.BufferGeometry()
   for(const [name,attr] of Object.entries(terrain.attributes))g.setAttribute(name,attr)
   const part=new Uint32Array(60*60*6)

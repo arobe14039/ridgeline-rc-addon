@@ -21,6 +21,7 @@ const wash=z=>5*Math.sin(z*.083)+3*Math.sin(z*.18)
 const drives=[
  ['High Mesa',0,0,-74,wash],
  ['Dry Lake',0,0,75,wash],
+ ['Rally pass',4,72,114,wash],
  ['Staircase',-46,0,-70,()=>-46],
  ['Razorback',48,0,-57,z=>48-6*Math.sin(z*.115)],
  ['Split Rock',-52,15,72,z=>-52+4*Math.sin(z*.18)],
