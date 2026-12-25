@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.75.0
+## 1.76.0
 
 - The Kitchen is dressed with real things. Cereal boxes, soup cans, the coffee mug, mixing bowls, plates, cakes, ramekins and butter dishes are now 3D scans of real ones.
 - Waffles, doughnut arches, pencils, books and serving trays are rebuilt in much finer detail, wooden rulers hold up the start banner, and the rolling pins are now chopsticks.
@@ -9,6 +9,14 @@
 - Two toy planes, a paper dart, butterflies and bees fly around, and the coffee steams. You can fly through all of them. Everyone in a room sees them in the same place.
 - Traffic cones no longer stand inside coffee cans, and cars can get closer to the mixing bowls, which lean outwards.
 - Saved times still count: the track, ramps and stacks have not moved.
+
+## 1.75.0
+
+- Changing course shows a loading screen with a picture of the course, a progress bar and a tip. It covers free roam, joining a room on another course, and each new track in a race.
+- The screen lifts only when the course is built and its shaders, textures and models are on the graphics card, so nothing pops in or stutters when you first look around.
+- Other drivers do not wait for a slow device. Its driver joins the course when it is ready.
+- A failed download is tried three times. After that, or after 20 seconds without progress, the course opens anyway and says that scenery is missing.
+- The home screen downloads the next course before showing it, so the Backyard no longer appears half finished.
 
 ## 1.74.0
 

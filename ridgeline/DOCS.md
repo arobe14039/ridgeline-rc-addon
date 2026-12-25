@@ -4,6 +4,8 @@
 
 The loading screen shows vehicle previews and driving tips while the engine starts. The percentage counts completed tasks, including texture decoding, physics, terrain, vehicle setup, mapping and shader compilation. Large tasks can take longer than small ones. If a required download fails, select **Retry loading**.
 
+Changing course shows its own loading screen. It lifts when the course, its shaders and its pictures are ready to draw. In a room, the other drivers keep driving meanwhile. If part of the scenery cannot be downloaded, the course opens without it and a message says so.
+
 Room links prioritize the current course. The home screen starts on Kitchen Workshop. Spare courses are prepared in stages on the home screen. Background construction stops when you join a room. Selecting a course early can still cause a short pause while it is built.
 
 The game checks for a new release on reconnect and while open. Unchanged textures, fonts, libraries and modules can stay in the browser cache across releases. Your browser can evict these files. Vehicles, courses and GPU programs still need initialization each session.

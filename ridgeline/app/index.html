@@ -402,6 +402,13 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
 <div id="race" hidden><div class="rplate"><div class="rpos"><b id="racePlace">1</b><span><i id="raceNth">st</i><small id="raceOf"></small></span></div><div><strong id="raceLap"></strong><span id="raceTime"></span></div></div><div id="raceNote" role="status"></div></div>
 <ol id="raceOrder" aria-label="Race order" hidden></ol><div id="raceCall" role="status" hidden></div>
 <div id="raceStage" hidden></div>
+<div id="arrival" hidden>
+<img alt="" decoding="async">
+<div><small>Now entering</small><h2></h2>
+<div class="status"><span role="status"></span><b>0%</b></div>
+<progress aria-label="Course loading" max="100" value="0"></progress>
+<p></p><button hidden>Reload</button></div>
+</div>
 <div id="trial" hidden><div class="clock"><span class="key"><button id="trialRetry" title="Retry (B or D-pad left)" aria-label="Retry time trial"><svg class="ic"><use href="#i-retry"/></svg></button><svg class="dpad" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/><path d="M9 9v6H2V9z"/></svg></span><div><strong id="trialTime">0:00.000</strong><small id="trialBest"></small></div><span class="key"><button id="trialExit" title="Exit (D-pad right)" aria-label="Exit time trial"><svg class="ic"><use href="#i-close"/></svg></button><svg class="dpad right" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/><path d="M9 9v6H2V9z"/></svg></span></div><div id="trialNote" role="status"></div><ol id="trialBoard" class="board" hidden></ol></div>
 <div id="dash"><span id="speed">0.0</span><div class="unit"><small id="speedUnit">MPH</small><button id="gear" title="Shift range (G)">4H</button></div><div id="lean"><small id="leanLabel">TILT</small><span id="tilt">0°</span></div></div>
 <div id="mapCorner"><canvas width="320" height="320" id="map" title="World map (M)"></canvas></div>
@@ -726,6 +733,24 @@ body.loading .hfoot .hload{display:flex}body.loading .hfoot .hhint{display:none}
 #startup p{margin:18px 0 0;color:#ced9e6;font:14px/1.5 A;min-height:3em}
 #startup button{background:#dc531c;margin-top:12px}
 @keyframes revealLoad{to{visibility:visible}}
+/* Between courses. Absolute, so each half of a split screen has its own. */
+#arrival{position:absolute;inset:0;z-index:20;overflow:hidden;background:#0b1118;color:#fff;display:grid;align-items:end;touch-action:none;transition:opacity .35s}
+#arrival[hidden]{display:none}#arrival.leaving{opacity:0;pointer-events:none}
+#arrival img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.02);transition:opacity .5s}
+#arrival img.ready{opacity:1;animation:arriveDrift 14s ease-out both}
+@keyframes arriveDrift{to{transform:scale(1.09)}}
+#arrival>div{position:relative;padding:22vh max(5vw,24px,env(safe-area-inset-right)) max(5vh,24px,env(safe-area-inset-bottom)) max(5vw,24px,env(safe-area-inset-left));background:linear-gradient(transparent,#080d15c9 45%,#080d15f5)}
+#arrival small{font:700 14px A;color:#ffb184}
+#arrival h2{margin:4px 0 0;font:italic clamp(34px,min(7vw,13vh),84px)/.95 B;text-transform:uppercase;text-wrap:balance}
+#arrival .status{display:flex;justify-content:space-between;margin:20px 0 9px;font:500 15px A}
+#arrival .status b{font-variant-numeric:tabular-nums}
+#arrival progress{display:block;width:100%;height:6px;appearance:none;border:none;border-radius:3px;overflow:hidden;background:#ffffff38;accent-color:#ff702b}
+#arrival progress::-webkit-progress-bar{background:#ffffff38}
+#arrival progress::-webkit-progress-value{background:linear-gradient(90deg,#dc4716,#ff994b);transition:width .25s}
+#arrival progress::-moz-progress-bar{background:#ff702b}
+#arrival p{margin:14px 0 0;color:#dbe4ee;font:15px/1.45 A;min-height:1.45em}
+#arrival button{background:#dc531c;min-height:44px;margin-top:12px;touch-action:manipulation}
+@media(prefers-reduced-motion:reduce){#arrival img.ready{animation:none}}
 @media(prefers-reduced-motion:reduce){#startup img{transition:none}}
 </style>
 <style>
@@ -804,10 +829,12 @@ window.boot=(()=>{
  show()
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(show,4500)
  const tasks=new Set(['physics','modules','terrain','vehicle','map','shaders'])
- const images={},pending=[]
- const parcel=[,'scans-kitchen.bin',,,'scans.bin'][initial],pictures=[[],['kitchen.jpg','oak.jpg',...['photo-sack','photo-concrete','scan-kitchen-color','scan-kitchen-relief','scan-kitchen-gloss','scan-pantry-color','scan-pantry-relief','scan-pantry-gloss','scan-larder-color','scan-larder-gloss'].map(name=>name+'.webp')],['kitchen.jpg','oak.jpg'],[],['rock','bark','soil','grass','boards','concrete','brick','sky'].map(name=>'photo-'+name+'.webp')][initial]
- if(parcel)tasks.add(parcel)
- for(const file of pictures)tasks.add(file)
+ const images={},decoding={},pending=[]
+ const photos=names=>names.map(name=>'photo-'+name+'.webp')
+ const parcels=[[],['scans-kitchen.bin','scans-pantry.bin','scans-larder.bin'],[],[],['scans.bin']]
+ const courseFiles=[[],['kitchen.jpg','oak.jpg',...photos(['sack','concrete']),...['kitchen','pantry'].flatMap(set=>['color','relief','gloss'].map(name=>'scan-'+set+'-'+name+'.webp')),'scan-larder-color.webp','scan-larder-gloss.webp'],['kitchen.jpg','oak.jpg'],[],photos(['rock','bark','soil','grass','boards','concrete','brick','sky'])]
+ const pictures=courseFiles[initial]
+ for(const file of [...parcels[initial],...pictures])tasks.add(file)
  const total=tasks.size
  function done(task,label){
    if(!tasks.delete(task))return
@@ -821,22 +848,48 @@ window.boot=(()=>{
      const img=images[file]=new Image()
      img.fetchPriority="high"
      img.src=urls[file]
-     const decoded=img.decode().then(()=>done(file))
+     const decoded=decoding[file]=img.decode().then(()=>done(file))
      if(tasks.has(file))pending.push(decoded)
-     decoded.catch(()=>{})
+     // Forget a failure, so that the next one to ask tries again.
+     decoded.catch(()=>{delete images[file];delete decoding[file]})
    }
    return images[file]
  }
- const parcels={}
+ const parts={}
  function data(file){
-   return parcels[file]??=fetch(urls[file]).then(r=>{if(!r.ok)throw Error(file+' '+r.status);return r.arrayBuffer()}).then(b=>{done(file);return b})
+   if(parts[file])return parts[file]
+   const job=parts[file]=fetch(urls[file]).then(r=>{if(!r.ok)throw Error(file+' '+r.status);return r.arrayBuffer()}).then(b=>{done(file);return b})
+   job.catch(()=>{delete parts[file]})
+   return job
+ }
+ const later=ms=>new Promise(r=>setTimeout(r,ms))
+ // Everything a course downloads, for a change of course. Tries each file three
+ // times and stops waiting when nothing has arrived for `patience` ms. Returns
+ // what is missing. The game goes on without it, and asks again when it builds.
+ async function load(course,progress,patience){
+   const missing=new Set([...parcels[course],...courseFiles[course],...course===4?Object.keys(urls).filter(name=>/^scan-(?!kitchen-|pantry-|larder-)/.test(name)):[]])
+   const total=missing.size
+   let heard=performance.now(),busy=total
+   for(const file of [...missing])(async()=>{
+     for(let n=0;n<3;n++){
+       if(n)await later(400*2**n)
+       try{
+         if(file.endsWith('.bin'))await data(file);else{texture(file);await decoding[file]}
+         missing.delete(file);heard=performance.now()
+         progress(1-missing.size/total);break
+       }catch{}
+     }
+     busy--
+   })()
+   while(busy&&performance.now()-heard<patience)await later(30)
+   return [...missing]
  }
  for(const file of pictures)texture(file)
- if(parcel)pending.push(data(parcel))
+ for(const file of parcels[initial])pending.push(data(file))
  const ready=Promise.all(pending)
  ready.catch(()=>{})
  retry.onclick=()=>location.reload()
- return {initial,texture,data,sounds:__SOUNDS__,card:id=>urls['card-'+id+'.webp'],ready,done,build:"__BUILD_ID__",
+ return {initial,texture,data,load,url:file=>urls[file],sounds:__SOUNDS__,card:id=>urls['card-'+id+'.webp'],ready,done,build:"__BUILD_ID__",
    finish(){clearInterval(timer);panel.remove()},
    fail(error){
      clearInterval(timer);console.error(error)
