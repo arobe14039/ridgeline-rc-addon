@@ -1,0 +1,74 @@
+// Real groceries, crockery and toys from 3D scans, packed by
+// tools/build-larder.mjs. One picture, so everything that stands still is one
+// mesh and everything loose is another.
+import * as T from './node_modules/three/build/three.module.js'
+import {scanSet,gather} from './scans.js'
+import {blockScale,lying} from './clutter.js'
+const {PI}=Math
+const up=new T.Vector3(0,1,0),flat=new T.Vector3(1,1,1)
+export function openLarder(scene,shadow){
+ const scans=scanSet('larder',{relief:false}),fixed=[],held=[],wait=[],patches=[]
+ const blot=new T.PlaneGeometry(1,1).rotateX(-PI/2)
+ const mesh=new T.Mesh(new T.BufferGeometry(),scans.material)
+ mesh.castShadow=mesh.receiveShadow=true;mesh.visible=false;scene.add(mesh)
+ const model=(id,matrix)=>{
+   const o=new T.Mesh(new T.BufferGeometry(),scans.material)
+   o.castShadow=o.receiveShadow=true;o.visible=false
+   held.push([o,id,matrix??new T.Matrix4()])
+   return o
+ }
+ scans.ready.then(shapes=>{
+   mesh.geometry=gather(shapes,fixed);mesh.visible=true
+   for(const [o,id,matrix] of held){o.geometry=gather(shapes,[{id,matrix}]);o.visible=true}
+   for(const fill of wait)fill(shapes)
+ }).catch(e=>console.error('Scans unavailable',e))
+ return {
+   // size: [wide, tall, deep] as factors of the real size.
+   stand(id,x,y,z,turn=0,size=[1,1,1],tilt=0){
+     fixed.push({id,matrix:new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(tilt,turn,0,'YXZ')),new T.Vector3(...size))})
+   },
+   // One object of its own, for whoever moves it.
+   model,
+   // The room server rolls these. They stand upright around their middle.
+   carry(group,id,turn,size,drop,x,z,r){
+     group.add(model(id,new T.Matrix4().compose(new T.Vector3(0,-drop,0),new T.Quaternion().setFromAxisAngle(up,turn),new T.Vector3(...size))))
+     const patch=new T.Mesh(blot,shadow);patch.position.set(x,.013,z);patch.scale.set(r*3.4,1,r*3.4);patch.renderOrder=1;scene.add(patch);patches.push([group,patch,drop,r])
+   },
+   // Pieces for debris.js, drawn together.
+   loose(specs,height){
+     const batch=new T.BatchedMesh(specs.length,3,3,scans.material),matrix=new T.Matrix4()
+     batch.frustumCulled=false;batch.sortObjects=false;batch.castShadow=batch.receiveShadow=true;batch.visible=false;scene.add(batch)
+     // Hardly any light gets under an object, so a soft dark patch goes with it.
+     const under=new T.InstancedMesh(blot,shadow,specs.length),spot=new T.Vector3(),size=new T.Vector3(),turn=new T.Quaternion(),face=new T.Vector3()
+     under.frustumCulled=false;under.renderOrder=1;scene.add(under)
+     const items=specs.map((spec,i)=>({spec,p:null,q:null,slot:-1,draw(p,q){
+       this.p=p;this.q=q
+       const {wide,lift}=spec,ground=height(p.x,p.z),s=Math.min(1,Math.max(0,1-(p.y-ground-(lift>.6?0:lift))/1.2)),long=spec.shapes[0][0]==='box'?spec.shapes[0][1]:null
+       face.set(0,0,1).applyQuaternion(q)
+       size.set((long?long[0]*2.6:wide*2.5)*s||1e-6,1,(long?long[2]*2.6:wide*2.5)*s||1e-6)
+       under.setMatrixAt(i,matrix.compose(spot.set(p.x,ground+.014,p.z),turn.setFromAxisAngle(up,Math.atan2(face.x,face.z)),size));under.instanceMatrix.needsUpdate=true
+       if(this.slot>=0)batch.setMatrixAt(this.slot,matrix.compose(p,q,flat))
+     }}))
+     wait.push(shapes=>{
+       const ids=new Map()
+       for(const {spec:{id}} of items)if(!ids.has(id)){
+         const s=id.startsWith('block')?blockScale:1,m=new T.Matrix4().makeScale(s,s,s)
+         if(lying[id]){const h=shapes.get(id).boundingBox??(shapes.get(id).computeBoundingBox(),shapes.get(id).boundingBox);m.makeRotationX(PI/2).setPosition(0,lying[id],-h.max.y/2)}
+         ids.set(id,gather(shapes,[{id,matrix:m}]))
+       }
+       batch.setGeometrySize([...ids.values()].reduce((n,g)=>n+g.attributes.position.count,0),[...ids.values()].reduce((n,g)=>n+g.index.count,0))
+       for(const [id,g] of ids)ids.set(id,batch.addGeometry(g))
+       for(const item of items){item.slot=batch.addInstance(ids.get(item.spec.id));if(item.p)batch.setMatrixAt(item.slot,matrix.compose(item.p,item.q,flat))}
+       batch.visible=true
+     })
+     return items
+   },
+   settle(height){
+     for(const [group,patch,drop,r] of patches){
+       const {x,y,z}=group.position,ground=height(x,z),size=1-(y-drop-ground)/1.1
+       patch.visible=size>.05;patch.position.set(x,ground+.013,z)
+       const w=Math.min(1,Math.max(.01,size))*r*3.4;patch.scale.set(w,1,w)
+     }
+   }
+ }
+}

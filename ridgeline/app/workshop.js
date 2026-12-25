@@ -5,7 +5,7 @@ import {poles} from './props.js'
 import {stock} from './pantry.js'
 const {sin,cos,PI}=Math
 
-export function furnish({shadow,part,endPart,scene,patches,box,mat,add,paint,ring,cylinder,shade,foil,cream,card,dark,red,blue,yellow,rand}){
+export function furnish({shadow,part,endPart,scene,patches,box,mat,add,paint,ring,cylinder,shade,foil,cream,card,dark,red,blue,yellow,rand,larder,bakes}){
  const porcelain=mat(0xfff8df,{roughness:.17}),ink=mat(0x15395a),mint=mat(0x73cbbb,{roughness:.23})
  const orange=mat(0xfa5617),rubber=mat(0x1d2224),steel=mat(0xb1b9b9,{metalness:.72,roughness:.32})
  const glow=mat(0xffefb2,{emissive:0xffab49,emissiveIntensity:2.1})
@@ -93,40 +93,12 @@ export function furnish({shadow,part,endPart,scene,patches,box,mat,add,paint,rin
    item.position.y=.012;item.castShadow=item.receiveShadow=true
    scene.add(item)
  })
- // Hand-lettered pantry packaging, printed with a cereal illustration.
- function print(title,tag,color,kind){
-   const map=paint(768,1024,(c,w,h)=>{
-     c.fillStyle=color;c.fillRect(0,0,w,h)
-     for(let i=0;i<28;i++){
-       c.fillStyle='#ffffff12';c.beginPath();c.moveTo(384,608)
-       for(const a of [i*.225,i*.225+.11])c.lineTo(384+900*cos(a),608+900*sin(a))
-       c.fill()
-     }
-     c.fillStyle='#fff2ce';c.textAlign='center';c.font='bold 30px sans-serif'
-     c.fillText('★   M O U N T A I N    M I L L   ★',384,96)
-     c.save();c.translate(384,310);c.rotate(-.07)
-     c.font='italic bold 200px Georgia';c.lineWidth=20;c.strokeStyle='#273645'
-     c.strokeText(title,0,0,661);c.fillText(title,0,0,661);c.restore()
-     c.font='bold 46px sans-serif';c.fillText(tag,384,418,680)
-     c.beginPath();c.ellipse(384,670,259,182,0,0,PI*2);c.fill()
-     for(let i=0;i<134;i++){
-       const a=rand()*PI*2,r=Math.sqrt(rand())
-       c.beginPath();c.ellipse(384+205*r*cos(a),645+123*r*sin(a),31,24,a,0,2*PI)
-       c.strokeStyle='#742e15';c.lineWidth=23;c.stroke()
-       c.strokeStyle=['#ffa91d','#f8d978','#d4792b','#f6b931'][i%4];c.lineWidth=15;c.stroke()
-     }
-     c.fillStyle='#152d40';c.fillRect(0,891,w,133)
-     c.fillStyle='#ffe9b7';c.font='bold 35px sans-serif';c.fillText(kind,384,970)
-   })
-   return mat(0xffffff,{map})
- }
- const cartons=[print('LOOPS','HONEY  •  OAT','#cb3424','WHOLE GRAIN    /    450 g'),print('PEAKS','MAPLE  CRUNCH','#057b79','TRAIL MIX    /    500 g'),print('RALLY','GOLDEN  RINGS','#e88513','TOASTED OATS    /    375 g')]
- for(const [x,z,i] of towers){
+ // Real packets, sized up to the family boxes the course was laid out for.
+ for(const [k,[x,z]] of towers.entries()){
    shade(x,z,12,7)
-   box(colors[i],x,5.2,z,7.6,10.4,3.4,.07)
-   for(const s of [-1,1])label(cartons[i],x,5.2,z+s*1.71,7.53,10.32,s<0?PI:0)
-   box(card,x,10.4,z,7.5,.05,.09)
-   for(let j=0;j<8;j++)box(cream,x+3.808,8-j*.25,z,.02,.06,2.42)
+   const turn=k%2?PI:0
+   if(k%4===0)for(const s of [-1,1])larder.stand('honey',x,0,z+s*.85,s<0?PI:0,[1.315,1.294,1.07])
+   else larder.stand(...[,['crackers',x,0,z,turn,[1.9,1.742,1.99]],['cakemix',x,0,z,turn,[1.78,1.87,1.675]],['fruitsnacks',x,0,z,turn,[1.225,1.417,1.37]]][k%4])
  }
  // Coffee cans, oranges and tires are scans: see pantry.js.
  const {standing,oranges,settle}=stock(scene,shadow)
@@ -140,10 +112,8 @@ export function furnish({shadow,part,endPart,scene,patches,box,mat,add,paint,rin
    box(card,19.4*s,3.17,-37,14.76,.23,6.4,.03,0,0,angle)
    for(const z of [-39.8,-34.2])box(blue,19.4*s,3.31,z,14.76,.04,.39,0,0,0,angle)
    for(let i=0;i<11;i++)box(cream,s*(14+i*1.1),highRoad(14+i*1.1)+.015,-37,.09,.045,4.64,0,0,0,angle)
-   for(const x of [4,10]){
-     box(colors[x===4?1:0],s*x,3.17,-37,4,6.34,5.9,.06)
-     for(const z of [-34.034,-39.966])label(cartons[x===4?1:0],s*x,3.18,z,3.98,6.29,z< -37?PI:0)
-   }
+   larder.stand('tea',s*4,0,-37,s*PI/2,[1.378,1.502,1.394])
+   for(const j of [0,1])larder.stand('cocoa',s*10,j*3.17,-37,s*PI/2+j*PI,[1.372,1.124,1.394])
  }
  for(let i=0;i<32;i++){
    const x=-12.4+i*.8
@@ -162,13 +132,10 @@ export function furnish({shadow,part,endPart,scene,patches,box,mat,add,paint,rin
      add(new T.SphereGeometry(.145,10,7),glow,x,y-.36,z)
    }
  }
- // Glossy enamel bowls, complete with rolled lips, feet and nested interiors.
  bowls.forEach(([x,z,r,h],i)=>{
    shade(x,z,r*2.6,r*2.6)
-   const points=[[0,.12],[r*.44,.12],[r*.46,.28],[r*.7,h*.28],[r*.88,h*.59],[r,h],[r-.16,h],[r*.82,h*.57],[r*.62,h*.28],[r*.4,.38],[0,.38]]
-   add(new T.LatheGeometry(points.map(p=>new T.Vector2(...p)),48),[mint,porcelain,red,ink,blue][i],x,0,z)
-   ring(porcelain,x,h,z,r-.08,.098);ring(cream,x,h*.86,z,r*.963,.063)
-   cylinder(foil,x,.11,z,r*.45,.2)
+   const [id,wide,tall]=[['redbowl',8.1,4.4],['earthbowl',8.09,3.76],['tealbowl',4.48,2.36],['patternbowl',4.55,2.14],['sunbowl',3.26,1.77]][i],k=2*r/wide
+   larder.stand(id,x,0,z,i*1.9,[k,h/tall,k])
  })
  // Flour scoop and balloon whisk rising out of a mixing bowl.
  for(let i=0;i<6;i++){
@@ -180,28 +147,22 @@ export function furnish({shadow,part,endPart,scene,patches,box,mat,add,paint,rin
    }
    tube(foil,loop,.058)
  }
- add(new T.CylinderGeometry(.41,.36,6.3,24),red,-49,9.8,-48,0,0,-.29)
- // Glazed ceramic serving trays with contrasting pinstripe glazes.
- dishes.forEach(([x,z,w,d,y],i)=>{
-   box(porcelain,x,y-.13,z,w,.20,d,.095)
-   box(i%2?blue:ink,x,y-.038,z,w-.08,.072,d-.08,.034)
-   box(porcelain,x,y-.009,z,w-.38,.025,d-.38,.012)
- })
+ add(new T.LatheGeometry([[0,0],[.2,0],[.24,.5],[.3,.9],[.36,2.4],[.42,4.2],[.4,5.5],[.3,6.1],[.12,6.3],[0,6.3]].map(p=>new T.Vector2(...p)),28),dark,-49.9,6.78,-48,0,0,-.29)
+ // Glazed stoneware trays, and dinner plates drying in a wire rack.
+ dishes.forEach(([x,z,w,d,y],i)=>bakes.tray(x,z,w,d,y,i))
  for(let i=0;i<4;i++){
    const x=40,z=-39+i*8
-   add(new T.TorusGeometry(3.08,.115,8,40),foil,x,2.55,z)
-   add(new T.CylinderGeometry(3,3,.19,48),i%2?mint:porcelain,x,2.55,z,PI/2)
-   add(new T.TorusGeometry(2.64,.056,8,44),ink,x,2.55,z+.1)
+   shade(x,z,8,2.6)
+   i%2?larder.stand('blueplate',x,2.8,z-.3,PI,[.88,.88,.88],-PI/2+.05):larder.stand('plate',x,2.8,z-.3,0,[.715,.715,.715],PI/2-.05)
+   for(const s of [-1,1]){
+     tube(steel,[[x+s*1.5,.12,z+.52],[x+s*1.5,1.5,z+.5],[x+s*1.5,2.1,z+.46]],.07)
+     tube(steel,[[x+s*1.5,.12,z-.52],[x+s*1.5,1.5,z-.5],[x+s*1.5,2.1,z-.46]],.07)
+   }
  }
  for(const x of [38.5,41.5])box(steel,x,.093,-27,.22,.19,29,.09)
- const handle=mat(0x984328)
- for(const [x,z,r] of pins){
-   add(new T.CylinderGeometry(r,r,9.6,18),card,x,r,z,PI/2)
-   for(const s of [-1,1]){
-     add(new T.CylinderGeometry(.084,.094,1.35,12),handle,x,r,z+s*5.37,PI/2)
-     add(new T.SphereGeometry(.15,10,8),red,x,r,z+s*5.95)
-   }
-   shade(x,z,1.65,12)
+ for(const [i,[x,z,r]] of pins.entries()){
+   bakes.chopstick(x,z,r,i)
+   shade(x,z,1.05,11)
  }
  fruit.forEach(([x,z],i)=>{
    oranges(part(4+i),x,z,i)
@@ -234,61 +195,31 @@ export function furnish({shadow,part,endPart,scene,patches,box,mat,add,paint,rin
      standing('tire',18*side+u*1.36+.035*sin(turn*5),.04+j*.79,32+.035*cos(turn*7),turn,1.33,1.46,.76+.12*((j*3+u+5)%4))
    }
  }
- for(const z of [39.4,48.6]){
-   box(orange,0,3.04,z,.53,6.08,.52,.05)
-   for(let j=0;j<6;j++)box(dark,0,.45+j*.72,z,.58,.23,.59)
- }
+ // The start banner hangs between two wooden rulers.
+ for(const z of [39.4,48.6]){bakes.ruler(0,z,6.9,.86,.16,PI/2);box(card,0,.14,z,1.5,.28,1.5,.05)}
  box(dark,0,5.62,44,.59,2.36,9.74,.08)
  for(const side of [-1,1])label(logo,side*.31,5.62,44,9.43,2.29,side*PI/2)
- // Cookie stacks and crumbs around the infield. Tops share the collider heights.
- const biscuit=mat(0xc48140,{roughness:.87}),choc=mat(0x54271c,{roughness:.36})
- const icing=mat(0xff769b,{roughness:.29}),syrup=mat(0xae4811,{roughness:.16})
- const butter=mat(0xffdd75,{roughness:.48})
- for(const [x,z,n] of cookies){
+ // Cakes, ramekins and rolls of tape around the infield. Their tops match the
+ // colliders in tabletop.js: `n` steps of .63.
+ const sweet=['carrotcake','butterdish','tape','ramekins','carrotcake','berrycake','butterdish','tape']
+ cookies.forEach(([x,z,n],i)=>{
+   const h=n*.63,turn=i*2.1
    shade(x,z,6.3,6.3)
-   for(let k=0;k<n;k++){
-     const a=x+.11*sin(k*4),b=z+.09*cos(k),y=k*.63
-     cylinder(biscuit,a,y+.32,b,2.02,.6,32)
-     ring(biscuit,a,y+.33,b,1.93,.21)
-     for(let j=0;j<10;j++){
-       const t=j*2.4+k,r=.44+1.23*rand()
-       box(choc,a+r*cos(t),y+.613,b+r*sin(t),.31,.13,.26,.05,0,t)
-     }
+   if(sweet[i]==='tape')larder.stand('gaffer',x,0,z,turn,[.98,h/1.45,.98])
+   else if(sweet[i]==='ramekins')for(const k of [0,1])larder.stand('ramekin',x+k*.05,k*h/2,z,turn+k,[1.67,h/2/1.25,1.67])
+   else{
+     const [wide,tall]={carrotcake:[6.44,2.79],butterdish:[3.6,2.43],berrycake:[6.94,2.2]}[sweet[i]]
+     larder.stand(sweet[i],x,0,z,turn,[4.3/wide,h/tall,4.3/wide])
    }
-   for(let j=0;j<17;j++){
-     const t=j*2.38,r=2.36+rand()*1.02
-     box(j%4?biscuit:choc,x+cos(t)*r,.05,z+sin(t)*r,.07+rand()*.14,.1,.12,0,t,t)
-   }
- }
- // Round waffles with baked grid ridges, maple syrup and butter.
- for(const [x,z] of waffles){
-   shade(x,z,11,11);cylinder(porcelain,x,.22,z,4.53,.35)
-   ring(mint,x,.41,z,4.29,.14)
-   cylinder(biscuit,x,.86,z,3.83,.99)
-   for(let i=-4;i<=4;i++){
-     const u=i*.8,l=2*Math.sqrt(3.72**2-u*u)
-     box(card,x+u,1.42,z,.17,.24,l,.065)
-     box(card,x,1.42,z+u,l,.24,.17,.065)
-   }
-   ring(card,x,1.41,z,3.7,.126)
-   for(let i=0;i<3;i++)add(new T.SphereGeometry(1,20,10).scale(1.95,.105,.72),syrup,x,1.52,z+i-.96,0,i*.35)
-   box(butter,x,1.78,z,1.7,.43,1.45,.12,0,.43)
- }
- // Frosted doughnut gates. The clear opening is wider than the curbs.
- for(const [i,[x,z]] of arches.entries()){
-   const frosting=i?choc:icing,side=i?-1:1
-   const hoop=(m,r,y,dx)=>add(new T.TorusGeometry(6.6,r,16,64,PI),m,x+dx,y,z,0,PI/2)
-   hoop(biscuit,1.04,.1,0);hoop(frosting,.93,.35,-side*.29)
-   for(let j=0;j<124;j++){
-     const a=.06+rand()*3.02,r=6.6+(rand()-.5)*1.26
-     const depth=Math.sqrt(.95**2-(r-6.6)**2)+.29
-     box([cream,mint,yellow,red][j%4],x-side*depth,.35+r*sin(a),z+r*cos(a),.097,.33,.11,.045,j*.73)
-   }
-   for(const k of [-1,1]){
-     cylinder(ink,x,.28,z+k*6.6,1.43,.56)
-     ring(yellow,x,.48,z+k*6.6,1.39,.085)
-   }
- }
+ })
+ waffles.forEach(([x,z],i)=>{
+   shade(x,z,11,11);larder.stand('plate',x,0,z,i,[1.15,1,1.15])
+   bakes.waffle(x,.2,z,.3+i)
+ })
+ arches.forEach(([x,z],i)=>{
+   bakes.doughnut(x,z,i)
+   for(const k of [-1,1])shade(x,z+k*6.6,4.6,4.6)
+ })
  // Bunting on toothpicks along the long straights.
  for(const [z,left,right] of poles){
    const mid=(left+right)/2

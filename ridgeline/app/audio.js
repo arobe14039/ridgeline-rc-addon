@@ -3,6 +3,7 @@
 // Loops hold what a part does in one turn. Playing them faster or slower follows
 // the simulation, and fixed filters after them are the body it all sits in.
 import {hits} from './sounds/hits.js'
+import {clips} from './sounds/items.js'
 import {groundAt} from './ground.js'
 const {abs,min,max,hypot,random,sqrt,exp}=Math
 const unit=x=>min(1,max(0,x))
@@ -21,7 +22,8 @@ const materials={cone:['plastic',.8],bigcone:['plastic',.6],placard:['wood',1.1]
  block:['wood',.7],crayon:['plastic',1.7],marble:['glass',1.6],bale:['grass',.7],tire:['soft',1.1],stone:['stone',1.6],soda:['tin',1],battery:['plastic',.75],
  radio:['plastic',.6],driver:['plastic',.9],tennis:['soft',1.5],golf:['wood',1.7],soccer:['soft',.75],duck:['plastic',.8],pot:['pot',.8],paint:['tin',.6],
  bottle:['plastic',.7],pipe:['plastic',.65],stick:['wood',1.5],bone:['plastic',.9],sandal:['soft',.9],
- baseball:['wood',1.5],spray:['tin',.8],tape:['plastic',1.1],tin:['tin',1],polish:['tin',1.3],branch:['wood',1.3],trowel:['tin',1.5],gloves:['soft',.8],flag:['wood',1.8],lime:['soft',1.3],lemon:['soft',1.2],apple:['wood',1.3]}
+ baseball:['wood',1.5],spray:['tin',.8],tape:['plastic',1.1],tin:['tin',1],polish:['tin',1.3],branch:['wood',1.3],trowel:['tin',1.5],gloves:['soft',.8],flag:['wood',1.8],lime:['soft',1.3],lemon:['soft',1.2],apple:['wood',1.3],
+ carton:['wood',.62],jar:['glass',.8],mug:['pot',1.25],cloth:['soft',.6],toy:['plastic',1.05]}
 // How each kind of motor behaves: turns per second at idle and at full speed,
 // the speed its loop was built at, and the shell's resonances.
 const voices={
@@ -41,10 +43,10 @@ export function recordings(ctx,load){
  const ready=name=>buffers[name]??=load(name).then(async data=>{
    // decodeAudioData takes the bytes away, so hand it a copy.
    const buffer=await ctx.decodeAudioData(data.slice(0))
-   if(name==='hits'){const d=buffer.getChannelData(0);ready.marker=max(0,d.findIndex(v=>abs(v)>.3))/buffer.sampleRate}
+   if(name==='hits'||name==='items'){const d=buffer.getChannelData(0);ready.marker[name]=max(0,d.findIndex(v=>abs(v)>.3))/buffer.sampleRate}
    return ready[name]=buffer
  }).catch(error=>console.warn('Sound '+name+' is missing',error))
- ready.marker=0
+ ready.marker={hits:0,items:0}
  return ready
 }
 // quiet leaves out the background of the place, for a second seat in the same one.
@@ -86,16 +88,18 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
  const last={}
  // One recorded hit. Never the same take twice in a row, never quite the same pitch.
  function hit(name,power,pitch=1,pan=0,delay=0){
-   const takes=hits[name]
-   if(!takes||!ready.hits||!(power>.01))return
+   strike('hits',hits[name],name,power,pitch,pan,delay)
+ }
+ function strike(bank,takes,name,power,pitch,pan,delay){
+   if(!takes||!ready[bank]||!(power>.01))return
    let i=Math.floor(random()*takes.length)
    if(i===last[name])i=(i+1)%takes.length
    last[name]=i
    const [at,length]=takes[i],rate=pitch*(.92+random()*.16),when=ctx.currentTime+delay
-   const source=node('BufferSource',{buffer:ready.hits,playbackRate:rate}),gain=node('Gain',{gain:min(1.3,power)})
+   const source=node('BufferSource',{buffer:ready[bank],playbackRate:rate}),gain=node('Gain',{gain:min(1.3,power)})
    // Gentle knocks are duller than hard ones.
    chain(source,node('BiquadFilter',{type:'lowpass',frequency:1400+13000*unit(power*1.2),Q:.3}),gain,panned(pan))
-   source.start(when,ready.marker+at,length)
+   source.start(when,ready.marker[bank]+at,length)
  }
  // A short piece of a rolling loop: one tread block finding its place.
  function crumb(name,power,pan){
@@ -265,6 +269,16 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
    hit(name,unit(power*.16)*.9/(1+distance*.16),pitch,pan)
  }
 
+ // ---- Race items ------------------------------------------------------------------
+ // Fetched when the first race starts. One-shots, and what is chasing somebody.
+ let chasers=null
+ function chase(vacuum,mouse){
+   if(!chasers){if(!vacuum&&!mouse)return;chasers=[loop('vacuum'),loop('clockwork')]}
+   ready('vacuum');ready('clockwork')
+   chasers[0](min(1,vacuum)*.6,.96+.05*vacuum);chasers[1](min(1,mouse)*.7,1)
+ }
+ const item=(name,power,pan)=>{ready('items');strike('items',clips[name],name,power,1,pan,0)}
+
  // ---- Surroundings -----------------------------------------------------------------
  const ambience={}
  let here=-1
@@ -314,7 +328,7 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
    for(const source of running)source.stop()
    running.clear();limiter.disconnect()
  }
- return {drive,knock,visit,tone,prime,stop,volume:v=>set(master.gain,v,.03)}
+ return {drive,knock,visit,tone,item,chase,prime,stop,volume:v=>set(master.gain,v,.03)}
 }
 
 // A slow eight-bar phrase. Schedule against the audio clock so the camera
@@ -527,7 +541,8 @@ export function createSound(){
    if(s===own)status(state.dt)
    const mixer=heard(s)
    if(mixer){mixer.visit(state.course);mixer.drive(sim,state)}
- },knock(...args){heard(s)?.knock(...args)},tone(...args){heard(s)?.tone(...args)}})
+ },knock(...args){heard(s)?.knock(...args)},tone(...args){heard(s)?.tone(...args)},
+  item(...args){heard(s)?.item(...args)},chase(...args){heard(s)?.chase(...args)}})
  // The second seat is a frame of its own. A tap there reaches only that window.
  function join(view){
    const s={paused:false,mixer:null}

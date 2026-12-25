@@ -1,11 +1,29 @@
 # Changelog
 
-## 1.76.0
+## 1.78.0
 
 - Controllers rumble now, in every vehicle. You feel landings and crashes by how hard they are, rough ground, sliding tires, the KDX200 and Sportsman engines, the strain of a hard turn in a plane, and the helicopter's rotor and magnet. The race start lights and laps are felt too.
+- Race items are felt as well: boosts, spins, banana peels, sticky tape, a jammed signal, and Bubble Wrap taking a hit.
 - In split screen, each player's controller follows their own vehicle.
 - **Menu → Settings → Controller → Rumble** switches between Full, Low and Off, with a short shake to compare.
 - It works in Chrome and Edge on Windows, and in Chrome on Android 12 or later with many controllers. Browsers on iPad and iPhone do not allow controller rumble.
+
+## 1.77.0
+
+- The Kitchen is dressed with real things. Cereal boxes, soup cans, the coffee mug, mixing bowls, plates, cakes, ramekins and butter dishes are now 3D scans of real ones.
+- Waffles, doughnut arches, pencils, books and serving trays are rebuilt in much finer detail, wooden rulers hold up the start banner, and the rolling pins are now chopsticks.
+- 91 more things fill the bare parts of the counter: soda packs, jars, fruit, dish towels, letter blocks, dinosaurs, toy cars and more. All of them move, tumble and make a sound when you hit them, and everyone in the room sees where they end up. They stay clear of the racing line, the crawls and the runways.
+- A wooden train runs around its own track east of the circuit. It stops a car that gets in its way.
+- Two toy planes, a paper dart, butterflies and bees fly around, and the coffee steams. You can fly through all of them. Everyone in a room sees them in the same place.
+- Traffic cones no longer stand inside coffee cans, and cars can get closer to the mixing bowls, which lean outwards.
+- Saved times still count: the track, ramps and stacks have not moved.
+
+## 1.76.0
+
+- Races have mystery boxes: rows of parcels across every track that hold one of 12 items. Boost with a Fresh LiPo or a Nitro Can, chase with a Wind-up Mouse, Rubber Bands or a Robot Vacuum, loosen steering with a Signal Jammer, drop a Banana Peel, Spilled Marbles or Sticky Tape, hide in Bubble Wrap, steal with a Magnet, or grow Monster Tires.
+- Use an item with E or X, X on a controller, or a tap on its picture.
+- Computer drivers use items too, and Hard drivers use them well.
+- The host can switch mystery boxes off in the race lobby. Free roam and time trials have no items.
 
 ## 1.75.0
 

@@ -43,7 +43,7 @@ setInterval(()=>{if(!window.paused)tick(window.rush??1)},16)`
    await page.screenshot({path:process.env.SHOTS+'/'+name+'.png'})
    await page.evaluate(()=>document.getElementById('still').remove())
  }
- const HUD=['#race','#raceNote','#raceOrder','.tl','.tr>#online','.tr>#menu','#recover','#camera','#dash','#map','#hints','.pedals [data-key=w]','.pedals [data-key=s]','#drift','#steeringWheel']
+ const HUD=['#race','#raceItem','#raceNote','#raceOrder','.tl','.tr>#online','.tr>#menu','#recover','#camera','#dash','#map','#hints','.pedals [data-key=w]','.pedals [data-key=s]','#drift','#steeringWheel']
  async function layout(page,sizes,label,touch){
    for(const [width,height] of sizes){
      await page.setViewportSize({width,height});await page.waitForTimeout(60)
@@ -82,6 +82,8 @@ setInterval(()=>{if(!window.paused)tick(window.rush??1)},16)`
  await layout(ann,desks,'lobby with computer drivers');await layout(bo,phones,'lobby with computer drivers',true)
  for(let n=5;n>=0;n--){await ann.click('[data-key=less]');await bo.waitForFunction(n=>document.querySelector('.rcount b').textContent===String(n),n)}
  assert.equal(await ann.isDisabled('[data-key=less]'),true)
+ // Items would shuffle the places this test counts on. race-items.test.cjs has them.
+ await ann.click('[data-key=items]');await bo.waitForSelector('[data-key=items][aria-pressed=false]')
  // The host switches cups, which swaps the cars on offer for everyone.
  await ann.click('[data-key=cup1]')
  await bo.waitForFunction(()=>state().selection===0)

@@ -1,0 +1,127 @@
+// Loose groceries and toys on the Kitchen counter, the wooden railway and the
+// paths of everything that flies. Data and path maths only: larder.js draws
+// the scans, life.js the rest. Real sizes, one unit is 3.5 cm.
+const {sin,cos,PI,hypot,atan2}=Math
+
+// ---- Loose objects ----------------------------------------------------------------
+// id: [sound, mass, shapes]. Shapes as in props.js, origin on the counter.
+const box=(w,h,d,y=h/2,x=0,z=0)=>['box',[w/2,h/2,d/2],[x,y,z]]
+const tin=(r,h,y=h/2,x=0,z=0)=>['cylinder',[h/2,r],[x,y,z]]
+const ball=(r,y=r,x=0,z=0)=>['sphere',[r],[x,y,z]]
+export const things={
+ cupcakes:['carton',.2,[box(8.5,4.9,1.55)]],donutsticks:['carton',.14,[box(8.9,3.15,1.05)]],raisins:['carton',.07,[box(4.6,2.33,.6)]],
+ cocoa:['carton',.2,[box(4.28,2.8,2.85)]],tea:['carton',.24,[box(4.26,4.2,2.85)]],sugar:['carton',.3,[box(1.4,5,2.66)]],jello:['carton',.08,[box(2.5,.84,2.85)]],
+ pepsi:['carton',.9,[box(11.5,3.95,3.6)]],fresca:['carton',.9,[box(11.5,3.65,3.9)]],crayons:['carton',.1,[box(2.05,2.9,.8)]],
+ nesquik:['plastic',.24,[box(1.7,4.05,2.95)]],instant:['jar',.26,[box(2.4,5.25,1.95)]],sprinkles:['plastic',.1,[tin(.64,3.82)]],
+ sauce:['jar',.24,[tin(.88,3.6),tin(.45,2,4.6)]],mustard:['plastic',.2,[box(2.5,3.7,1.6),tin(.55,1.7,4.55)]],
+ spam:['tin',.24,[box(2.8,2.36,1.65)]],tuna:['tin',.12,[tin(1.21,.95)]],
+ cup:['mug',.22,[tin(1.75,2.66,1.33,-.55),box(.9,1.6,.4,1.4,1.75)]],butterdish:['mug',.3,[box(3.2,.3,3.2),box(2.3,1.6,2.3,1.1)]],ramekin:['mug',.18,[tin(1.27,1.24)]],
+ dipper:['wood',.03,[tin(.28,3.12)]],spatula:['plastic',.08,[box(6.8,.4,.9)]],squeezer:['tin',.2,[box(9.4,.9,1.4)]],
+ redcloth:['cloth',.2,[box(4.7,.68,6.5)]],bluecloth:['cloth',.2,[box(4.7,.72,6.5)]],greencloth:['cloth',.2,[box(4.7,.9,6.4)]],sponge:['cloth',.03,[box(1.9,.5,3.5)]],
+ bee:['toy',.24,[box(3,2.4,2.4,1.6,-.7),tin(.8,.5,.8,-1)]],bus:['block',.12,[box(.85,.85,2.75,.6),box(.9,.4,1.9,.2)]],
+ taxi:['block',.07,[box(1.4,.5,1.7,.38)]],police:['block',.07,[box(1.4,.5,1.7,.38)]],
+ cargreen:['block',.06,[box(1.35,.6,1.2,.38)]],carred:['block',.06,[box(1.35,.6,1.2,.38)]],caryellow:['block',.06,[box(.85,.6,1.35,.38)]],
+ bunny:['block',.14,[box(2.4,1,2.3),ball(.85,1.9)]],chicken:['block',.14,[box(2.4,1,2.3),ball(.85,1.8)]],
+ mouseteal:['toy',.05,[box(1.2,.9,1.5)]],mousepink:['toy',.05,[box(1.9,.9,1,.45,.5)]],mouseyellow:['toy',.05,[box(1.3,.9,1.3)]],
+ dog:['toy',.05,[box(.9,.5,1.2),box(.7,.9,.7,.95)]],clock:['tin',.3,[['cylinder',[.62,1.45],[0,1.9,0],1,'z'],box(2,.3,1.2)]],
+ pencilcase:['cloth',.2,[box(6,2.3,2.1)]],gaffer:['plastic',.24,[tin(2.18,1.44)]],greentape:['plastic',.12,[tin(1.57,.75)]],
+ trex:['toy',.3,[box(1.6,1.6,1.4),box(6.4,1,1,2.3)]],triceratops:['toy',.3,[box(3.2,2.2,1.5),box(5.8,.8,.9,1.7)]],horse:['toy',.24,[box(3,2.1,1.1),box(3.6,1.4,1,2.7)]],
+ soup:['tin',.22,[tin(.95,2.9)]],cube:['plastic',.08,[box(1.64,1.62,1.64)]],
+ kiwi:['soft',.08,[ball(.97,.97,0,.3),ball(.97,.97,0,-.3)]],pomegranate:['soft',.26,[ball(1.58,1.58)]],avocado:['soft',.16,[ball(1.33,1.34,0,-.7),ball(.86,1.34,0,1.15)]]
+}
+// Longer fruit lie on their side: half their thickness.
+export const lying={kiwi:.98,avocado:1.34}
+const D=1.6   // letter blocks, 5.6 cm
+for(let k=0;k<6;k++)things['block'+k]=['block',.1,[box(D-.03,D-.02,D-.03)]]
+export const blockScale=D/.88
+// [id, x, z, turn, height above the counter, how far it is tipped over]
+const letters=(x,z,turn,rows)=>rows.flatMap((row,y)=>row.map(([u,k],i)=>['block'+k,x+cos(turn)*u*D,z-sin(turn)*u*D,turn+.09*sin(i*5+y*3+x),y*D]))
+export const clutter=[
+ // Behind Pantry Pass, along the back of the old counter.
+ ['fresca',29,-49.4,.12],['pepsi',42,-49.2,-.1],['soup',-2,-49.5,.4],['soup',-.2,-51.2,2.1],['tuna',-2.4,-52,1],['tuna',-2.4,-52,2.2,.96],
+ ['nesquik',10,-49,.5],['spam',10.4,-52,.2],['mustard',-14,-51.6,2.7],['sugar',-24.4,-51,.8],
+ // Between the pantry shelves and the paper hills.
+ ['instant',-9.6,-21.2,.5],['sprinkles',-6.4,-22.4,.2],['pencilcase',23.4,-14.6,1.3],['cup',10.4,-22.6,2.4],['donutsticks',22.6,-20.2,-.75],['dipper',12.8,-21.6,1.2,0,1],
+ ['mouseteal',22.6,-9.6,.8],['mousepink',21.6,-5.6,2.3],['mouseyellow',24.6,-6.6,4],['tea',-20.6,-13,1.35],['raisins',-21.6,-8.4,1.8],
+ // Around the starting tape, Soda Slalom and Citrus Grove.
+ ['bunny',22,5,2.5],['chicken',25.4,8,3.3],['kiwi',27.4,2.8,.5],['kiwi',34.6,9.2,2],['pomegranate',35.4,1,1.1],['avocado',43,10,.4],['pomegranate',54.6,5.6,3],['kiwi',49.4,-3.6,4],['raisins',56.6,-2.4,1.4],
+ ['sponge',-21.4,6.4,.5],['cube',-20.6,1.4,.6],['spatula',18,9.4,.2],['mustard',-57.2,11.4,1],['sprinkles',4.6,9.6,1],
+ // Pit paddock: dinosaurs at one end, a tool corner at the other.
+ ['trex',-31.4,29.6,.35],['triceratops',-29.8,34.6,3.4],['gaffer',-24.6,31.6,0],['greentape',-24.6,31.6,1,1.46],
+ ['clock',30.2,29.4,-.9],['squeezer',29.4,33.4,.5],
+ // Infield of the Caramel Hook.
+ ...letters(-5,54.2,.18,[[[-1.5,0],[-.5,1],[.5,2],[1.5,3]],[[-1,4],[0,5],[1,0]],[[-.5,2],[.5,1]]]),
+ ['crayons',-13.6,54.4,.4],['dog',.2,55.6,2.6],['bee',4.6,54,2.6],['horse',16.6,54.4,.4],['block3',20.4,53.4,.6],['block5',21,55.6,1.7],
+ // Infield of the Waffle Run.
+ ['cupcakes',-8.6,74,.06],['ramekin',-24.8,73.2,0],['jello',-25.6,75.8,.7],['carred',4.2,72.8,.9],['cargreen',6.6,75.4,2.4],['caryellow',3,75.8,4],['cup',-35.6,72.6,3.4],
+ // East corner, round the railway.
+ ['bus',54.2,46,.1],['taxi',53.2,51.4,.2],['police',55,55.6,3.2],...letters(54,41.4,.3,[[[-.5,1],[.5,4]],[[0,3]]]),
+ ['greencloth',43.4,60.6,1.4],['butterdish',37.6,58.8,.3],['spam',31.6,57.4,1],['mousepink',44.6,46.6,.7],
+ // Along the front and side edges.
+ ['bluecloth',-21,94.6,1.45],['sauce',-25.2,96.2,.3],['soup',10.2,95.4,1],['soup',11.8,96.2,2],['tuna',10.6,93.6,0],['cocoa',27.4,95.2,.2],['jello',31,95.6,.4],['redcloth',39.2,94.6,1.3],['pomegranate',45,94.2,0],['avocado',34.4,95,2],
+ ['bunny',-37.4,95.6,.6],['cube',-41.6,94.6,.3],['triceratops',-55.4,93.6,.5],['sprinkles',-57.6,84,0],['kiwi',-58,58,1],['sponge',-58,47,.1],['nesquik',-58,36.4,1.5],['dipper',-57.6,27,.4,0,1]
+]
+// Loose things for props.js. The ones on their side start on their round part.
+export const loose=clutter.map(([id,x,z,turn,lift=0,tipped])=>{
+ const [kind,mass,shapes]=things[id],wide=Math.max(...shapes.map(([type,size,at])=>hypot(at[0],at[2])+(type==='box'?hypot(size[0],size[2]):type==='sphere'?size[0]:size[1])))
+ return {kind,id,larder:true,x,z,turn,lift:tipped?.29:lift,pitch:tipped?PI/2:0,mass,core:mass>.15&&wide<2.6?.5:0,friction:kind==='cloth'?.95:.55,wide,shapes}
+})
+
+// ---- Railway ---------------------------------------------------------------------------
+// An oval of wooden track. `s` is the distance along it.
+export const rails={x:54.1,r:3.5,z0:38,z1:61}
+const run=rails.z1-rails.z0,arc=PI*rails.r
+export const railLength=2*(run+arc)
+export function railAt(s){
+ s=(s%railLength+railLength)%railLength
+ const {x,r,z0,z1}=rails
+ if(s<run)return {x:x+r,z:z0+s,turn:0}
+ s-=run
+ if(s<arc){const a=s/r;return {x:x+r*cos(a),z:z1+r*sin(a),turn:-a}}
+ s-=arc
+ if(s<run)return {x:x-r,z:z1-s,turn:PI}
+ const a=PI+(s-run)/r
+ return {x:x+r*cos(a),z:z0+r*sin(a),turn:-a}
+}
+// id, distance behind the front, length. Turned so that they run along +z.
+export const carriages=[['engine',0,3.36,-PI/2],['tender',2.62,1.77,-PI/2],['wagonred',4.72,2.1,PI],['wagonblue',7,2.2,PI]]
+export const carriageAt=(time,i)=>railAt(time*2.1-carriages[i][1]*1.1)
+// Two posts for each carriage, so its long sides stop a truck too.
+export const trainPosts=()=>carriages.flatMap(()=>[-1,1].map(()=>({x:0,z:0,r:.55,y0:0,y1:1.5})))
+export function moveTrain(posts,time){
+ for(let i=0;i<posts.length;i++){
+   const c=i>>1,{x,z,turn}=carriageAt(time,c),u=(i%2?1:-1)*(carriages[c][2]*.55-.5)
+   posts[i].x=x+sin(turn)*u;posts[i].z=z+cos(turn)*u
+ }
+}
+
+// ---- In the air ----------------------------------------------------------------------------
+// Everyone in a room sees the same sky, because paths only depend on the clock.
+// None of these stop a vehicle. [x, y, z] for each.
+export const flights={
+ redplane:t=>[43*sin(t*.2),14.5+3.2*sin(t*.31),24+58*sin(t*.4+.5)],
+ woodplane:t=>[-6+31*cos(t*.17),14.5+2*sin(t*.4),-22+22*sin(t*.17)],
+ dart:t=>[-4+26*cos(t*.33),11.5+2.6*sin(t*.66+1)+.7*sin(t*1.9),56+17*sin(t*.33)]
+}
+// Butterflies visit a few places near each other: fruit, cakes, flowery crockery.
+const rounds=[[[26,3.4,-1],[31,3.4,6],[36,3.4,-3],[40,3.4,4],[44,3.4,-1],[52,3.4,1]],[[-30,2.1,74],[-9,5.05,74],[-2,2.7,74],[-24.8,1.4,73.2]],
+ [[-11,5.2,-12],[18,4.5,-13],[10,3,-9],[-9.6,5.4,-21.2]],[[33,2.6,52],[43.4,1.2,60.6],[37.6,2.6,58.8]]]
+export const butterflies=[0,1,2,3,4,5,6]
+const ease=x=>x*x*(3-2*x)
+export function butterflyAt(time,i){
+ const stops=rounds[i%rounds.length],span=9+i%3,clock=time/span+i*.37,n=Math.floor(clock),f=clock-n
+ const pick=k=>stops[(((i>>2)+k)%stops.length+stops.length)%stops.length],a=pick(n),b=pick(n+1)
+ // Sits for the first part, then flutters over.
+ const go=Math.max(0,(f-.3)/.7),e=ease(go),up=sin(PI*go),far=hypot(b[0]-a[0],b[2]-a[2])
+ const away=Math.min(1,go*6,(1-go)*6)
+ return {x:a[0]+(b[0]-a[0])*e+away*(1.3*sin(time*1.7+i)+.5*sin(time*4.1+i*2)),y:a[1]+(b[1]-a[1])*e+up*(1.6+far*.07)+away*.5*sin(time*5.3+i),
+   z:a[2]+(b[2]-a[2])*e+away*(1.3*cos(time*1.3+i*3)+.5*cos(time*3.7+i)),rest:go===0,turn:atan2(b[0]-a[0],b[2]-a[2])+away*.7*sin(time*1.9+i*2)}
+}
+// Bees circle the cakes and the fruit.
+const hives=[[-30,3,74],[-30,3,74],[33,3.6,52],[33,3.6,52],[-42,3,51],[40,4.2,4],[31,4.2,6],[-2,3.6,74],[-2,3.6,74]]
+export const bees=hives.map((_,i)=>i)
+export function beeAt(time,i){
+ const [x,y,z]=hives[i],a=time*(1.5+.17*i)+i*2,r=1.9+.7*sin(time*.7+i*3)
+ return {x:x+r*cos(a)+.25*sin(time*9+i),y:y+.5*sin(time*2.3+i*2)+.12*sin(time*11+i),z:z+r*sin(a)+.25*cos(time*8+i),turn:-a}
+}
+export const airClock=()=>Date.now()/1000%43200

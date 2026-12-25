@@ -13,10 +13,17 @@ const grit={dirt:[.05,.13],grass:[.05,.07],mud:[.16,.08],water:[.12,.1],stone:[.
 // Engines shake the handlebars. Electric motors only hum under load.
 const engines={twostroke:[.02,.17],thumper:[.12,.07]}
 
+// Race items: the jolt when one takes hold (strong, weak, seconds), and the
+// shake while it lasts.
+const effects={
+ lipo:[.55,.8,.3,.16,.3],nitro:[.75,.9,.3,.24,.36],pull:[.3,.6,.2,.12,.26],monster:[.7,.4,.35,.1,.04],wrap:[.1,.35,.08,0,0],
+ spin:[1,.8,.4,.35,.25],bump:[.9,.7,.3,.25,.2],held:[.9,.9,.4,.45,.5],slide:[.5,.6,.25,.1,.3],skid:[.35,.6,.2,.12,.34],stuck:[.55,.3,.25,.3,.08],jam:[.2,.7,.2,0,.34]
+}
+
 export function createFeel(){
  const out={strong:0,weak:0,left:0,right:0}
  let pulses=[],before=null,at=null,lengths=[],work=0,air=0,settle=0,lastLand=9,lastHit=9,lastKnock=9
- let low,depth=0,wrecked=false,flying=false,sink=0,loaded=false,attached=false,ground='dirt',clock=0,travelled=0,grain=1
+ let items={},low,depth=0,wrecked=false,flying=false,sink=0,loaded=false,attached=false,ground='dirt',clock=0,travelled=0,grain=1
  // A knock that fades out. Lengths are seconds.
  function pulse(strong,weak,length){pulses.push({strong:unit(strong),weak:unit(weak),length,left:length})}
  function land(power){
@@ -95,13 +102,26 @@ export function createFeel(){
    }
    wrecked=!!s.wreck;flying=!!s.air;sink=max(0,-s.v.y)
  }
+ // left: seconds left per item effect on this car.
+ function item(left={}){
+   for(const name in left){
+     const e=effects[name],now=left[name],was=items[name]??0
+     if(!e||!(now>0))continue
+     // A second nitro while the first still burns kicks again.
+     if(now>was+.15)pulse(e[0],e[1],e[2])
+     out.strong=max(out.strong,e[3]);out.weak=max(out.weak,e[4])
+   }
+   // Bubble Wrap that goes before its time has taken a hit.
+   if(items.wrap>.3&&!left.wrap)pulse(.6,.9,.2)
+   items={...left}
+ }
  // One frame of driving. Without a vehicle only the pulses play on.
  function update(dt,s,state){
    for(const p of pulses)p.left-=dt
    pulses=pulses.filter(p=>p.left>0)
    out.strong=out.weak=out.left=out.right=0
    lastLand+=dt;lastHit+=dt;lastKnock+=dt
-   if(!s||!(dt>0)){before=null}
+   if(!s||!(dt>0)){before=null;items={}}
    else{
      // A recovery or a new vehicle is not a bump, nor is settling after one.
      const jumped=!at||!(hypot(s.p.x-at.x,s.p.y-at.y,s.p.z-at.z)<=max(2,s.v.length()*dt*3))
@@ -117,6 +137,7 @@ export function createFeel(){
      if(kind==='heli')helicopter(s,state,same)
      else if(kind==='plane')airplane(s,state,same)
      else car(s,state,same)
+     item(state.fx)
      // The magnet clangs onto what it lifts. The winch hooks on and lets go.
      if(before===s){
        if(state.loaded&&!loaded)pulse(.7,.5,.16)

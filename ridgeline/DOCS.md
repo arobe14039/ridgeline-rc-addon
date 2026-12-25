@@ -75,6 +75,29 @@ Press **Lock setup**, then **Ready**. The host can use **Start now** only after 
 
 **Computer drivers** take places that no player does. In the lobby, the host picks how many to add, from none to a full grid of eight cars, and how good they are: **Easy**, **Medium** or **Hard**. Medium and Hard take the racing line and carry more speed through bends and jumps. All levels drive on the basic setup, push harder when a player is ahead and ease off a little when they lead. They score points, and are marked CPU in the results. Your last choice is kept for the next room you host. They run on the Home Assistant machine. In testing they used about a fifth of one processor core and 100 MB of memory while a race room was open. A slower machine gets fewer of them.
 
+### Mystery boxes and items
+
+Rows of parcels hang across every race track. Drive through one to get a random item. It opens for about a second, and the parcel is back three seconds later. You carry one item at a time. Use it with **E** or **X** on the keyboard, **X** on an Xbox controller, or by tapping its picture on a touch screen. On a shared keyboard, P2 uses **/**.
+
+| Item | What it does |
+|---|---|
+| Fresh LiPo | A burst of speed |
+| Nitro Can | Three short boosts |
+| Wind-up Mouse | Runs along the road to the car ahead and spins it out |
+| Rubber Band | Three shots that fly ahead and bounce off the edges of the road |
+| Signal Jammer | Loose steering for everyone ahead, for two seconds |
+| Robot Vacuum | Rare. Hunts down the leader, swallows them and spits them out |
+| Banana Peel | Dropped behind you. Whoever hits it slides |
+| Spilled Marbles | A patch behind you that makes up to three cars skid |
+| Sticky Tape | A strip behind you that slows up to three cars |
+| Bubble Wrap | Blocks one hit within 30 seconds |
+| Magnet | Pulls you to the car ahead and takes its item when you get close |
+| Monster Tires | Six seconds of huge tires that drive through traps and squash other cars |
+
+Drivers at the back get stronger items. The leader mostly gets things to drop or hide behind. After a hit you cannot be hit again for a moment. Computer drivers use items too: on Easy after a while, on Medium and Hard when it pays off, and Hard drivers steer around everything on the road.
+
+The host can switch **Mystery boxes** off in the race lobby for plain racing. Free roam and time trials never have items, so saved times stay fair.
+
 ## Home screen and lobbies
 
 Each room supports **eight drivers**, including both split-screen seats. Full rooms appear disabled in the lobby list. If a shared link leads to a full room, choose another lobby or start a private room. A local second player can join once a seat opens.
@@ -323,6 +346,8 @@ The Kitchen's offroad end uses Poly Haven's CC0 scans [CheeseBox 01](https://pol
 
 The Kitchen's coffee cans and oranges are adapted from the scans 002_master_chef_can and 017_orange in the [Yale-CMU-Berkeley (YCB) Object and Model Set](https://registry.opendata.aws/ycb-benchmarks), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: simplified shapes, lamp reflections removed from the pictures, colors adjusted and peel texture added. The label and its trademarks belong to their owner. The tires use Poly Haven's CC0 scan [old tyre](https://polyhaven.com/a/old_tyre). `tools/build-kitchen-props.py` builds them.
 
+Most of the Kitchen's other groceries, crockery and toys are adapted from [Google Scanned Objects](https://research.google/blog/scanned-objects-by-google-research-a-dataset-of-3d-scanned-common-household-items/) by Google Research, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Its soup, tuna and meat cans, mustard, sugar, gelatin box and puzzle cube are from the YCB set above, and its cakes, kiwi, pomegranate and avocado are CC0 scans from Poly Haven. Changes: simplified shapes, smaller pictures, some sets split into single toys and some sizes changed. `tools/build-larder.mjs` lists every scan by name. Brand names on the packaging belong to their owners, who have no connection with this game.
+
 ## Sound
 
 On iPad, tap the game once after opening it from the Home Screen. In **Settings → Display and sound**, turn **Sound** on and tap **Test sound** for a short tone. If it stays silent, check media volume and the selected output in Control Center. Older iPadOS releases may also require Silent Mode to be off.
@@ -335,11 +360,13 @@ Sound starts after a click, tap or key press. Browsers do not count controller b
 - The helicopter has blade slap and gear whine. The plane has propeller snarl and wind that build with speed.
 - Each course has a quiet background, and indoor courses echo a little.
 
+The race items use Poly Haven's CC0 scans [Cardboard Box 01](https://polyhaven.com/a/cardboard_box_01), [Street Rat](https://polyhaven.com/a/street_rat), [Metal Jerrycan](https://polyhaven.com/a/metal_jerrycan), [Vintage Radio Transceiver](https://polyhaven.com/a/vintage_radio_transceiver), [Old Tyre](https://polyhaven.com/a/old_tyre), [Medical Tape](https://polyhaven.com/a/medical_tape) and the skin of [Bananas](https://polyhaven.com/a/bananas), packed by `tools/build-item-scans.mjs`. `tools/item-cards.cjs` renders their pictures and `tools/build-item-sounds.py` builds their sounds.
+
 The recordings are public domain (CC0), by [Kenney](https://kenney.nl) and authors on OpenGameArt and Freesound. Motors, rotors and tire rumble are modelled. `tools/build-sounds.py` builds everything in `app/sounds`.
 
 ## Controller rumble
 
-Every vehicle shakes the controller: landings, crashes, rough ground, sliding tires, the engines of the dirt bike and the Sportsman, the pull of a hard turn in a plane, and the helicopter's rotor and magnet. The start lights and laps of a race are felt too. In split screen each player's controller follows their own vehicle.
+Every vehicle shakes the controller: landings, crashes, rough ground, sliding tires, the engines of the dirt bike and the Sportsman, the pull of a hard turn in a plane, and the helicopter's rotor and magnet. The start lights, laps and items of a race are felt too. In split screen each player's controller follows their own vehicle.
 
 **Menu → Settings → Controller → Rumble** steps through Full, Low and Off, and shakes once so you can feel the strength. The setting is saved in this browser, separately for player two. The controller stays still in menus and while you drive with the keyboard or touch.
 
@@ -385,7 +412,7 @@ Rails only hold the Apex. Trucks drive over them and are too slow for the loop w
 
 ## Kitchen Workshop routes
 
-The original workbench sits on a 120 × 154 counter. Open the map with M or Xbox View. Head north to cross Pantry Pass from either end, northwest for flour climbs, or northeast for the dish steps and kitchen towel. The rolling pins are west of the starting area and the citrus slalom is east. Head south in high range to drive the Kitchen Cup loop around the RC pit mat. The circuit is free roam. The [time trial](#time-trials) is optional.
+The original workbench sits on a 120 × 154 counter. Open the map with M or Xbox View. Head north to cross Pantry Pass from either end, northwest for flour climbs, or northeast for the dish steps and kitchen towel. The chopsticks are west of the starting area and the citrus slalom is east. Head south in high range to drive the Kitchen Cup loop around the RC pit mat. The circuit is free roam. The [time trial](#time-trials) is optional.
 
 Follow the cream arrows through The Mixer and weave down Whisk Alley. Drift through Batter Bend, straighten up under the pink doughnut and line up for the Waffle Run triple. Ease off before the 180-degree Cocoa Curve. The chocolate doughnut marks the Sugar Rush double. Caramel Hook brings you back to the original jumps.
 
