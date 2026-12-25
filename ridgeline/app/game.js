@@ -31,6 +31,7 @@ import {createChallenge} from './challenge.js'
 import {events,eligible,clock} from './trials.js'
 import {createTouchWheel,createPedals} from './touch.js'
 import {createMenu,button,section} from './menu.js'
+import {speedText,speedUnit,toggleSpeedUnit,onSpeedUnit} from './units.js'
 function makeRig(scene,model){
  return model.body==='heli'?aircraft(scene,model):buildVehicle(scene,model)
 }
@@ -747,6 +748,12 @@ function onlinePane(pane){
  if(!guest)room.push(button('Leave to home screen',()=>location.href=location.pathname,{icon:'home'}))
  section(pane,'Room',room)
 }
+function speedUnitLabel(){
+ $('speedUnit').textContent=speedUnit()
+ const b=$('unitSwitch')
+ if(b)b.textContent='Speed · '+speedUnit()
+}
+onSpeedUnit(speedUnitLabel)
 function settingsPane(pane){
  const choices=section(pane,'Graphics',order.map(name=>{
    const b=button(levels[name].name,()=>setGraphics(name))
@@ -757,7 +764,8 @@ function settingsPane(pane){
  note.id='graphicsNote';note.textContent=quality.note
  note.setAttribute('role','status')
  choices.after(note)
- const display=section(pane,'Picture and sound',[],'grid toggles')
+ const display=section(pane,'Display and sound',[],'grid toggles')
+ display.append(button('Speed · '+speedUnit(),toggleSpeedUnit,{id:'unitSwitch'}))
  sound.menu(display)
  if(!guest){
    const full=button('',()=>{})
@@ -896,8 +904,7 @@ function toggleMap(){
 $('map').onclick=toggleMap
 $('fold').onclick=toggleMap
 function hud(){
- const kmh=abs(speed)*3.6
- $('speed').textContent=kmh<9.95?kmh.toFixed(1):kmh.toFixed(0)
+ $('speed').textContent=speedText(speed)
  $('region').textContent=region(x,z)[0].toUpperCase()
  const up=new V(0,1,0).applyQuaternion(sim.q)
  const lean=Math.round(Math.acos(max(-1,min(1,up.y)))*180/PI)
