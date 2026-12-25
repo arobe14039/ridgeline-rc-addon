@@ -486,7 +486,7 @@ const lying=(kind,x,z,r,half,mass,turn=0,tint=0)=>({kind,x,z,r,h:half*2,tint,tur
 const brick=(x,z,turn=0,lift=0,tint=0)=>({kind:'brick',x,z,turn,lift:lift+.8,tint,mass:1.1,core:.7,friction:.8,shapes:[['box',[2.5,.8,1.2],[0,0,0]]]})
 const flag=(x,z,tint=0)=>({kind:'flag',flex:true,x,z,tint,h:3.4,r:.06})
 const board=(x,z,turn,heading,caption)=>({kind:'sign',x,z,turn,heading,caption,mass:.2,core:0,friction:.6,shapes:[
- ['box',[2.1,1.05,.07],[0,2.5,0]],...[-1,1].flatMap(s=>[['box',[.09,1.7,.09],[s*1.5,1.7,0]],['box',[.2,.05,.7],[s*1.5,.05,0],8]])]})
+ ['box',[2.1,1.05,.07],[0,2.5,0]],...[-1,1].flatMap(s=>[['box',[.1,.73,.06],[s*1.5,.73,0]],['box',[.2,.05,.7],[s*1.5,.05,0],8]])]})
 // Cones line the outside of the bends.
 const markers=scramble.flatMap((p,i)=>abs(p.bend)>.5&&i%13===0?[cone(p.x-p.dz*-Math.sign(p.bend)*6.6,p.z+p.dx*-Math.sign(p.bend)*6.6,1.15)]:[])
 export const yardDebris=[

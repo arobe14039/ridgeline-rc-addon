@@ -223,8 +223,8 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,mat,grain,paint,ra
      c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff6e2';c.font='italic 800 136px B, sans-serif';c.fillText('BACKYARD BOG',w/2,118,940)
      for(let i=0;i<240;i++){c.fillStyle='rgba(62,34,16,'+rand()*.6+')';c.beginPath();c.arc(rand()*w,h-rand()**2*150,1+rand()*6,0,7);c.fill()}
    })
-   const y=relief(x,25)+6.2,length=abs(zb-za)
-   for(const s of [-1,1])add(new T.PlaneGeometry(length-.4,2.6),mat(0xffffff,{map:face,roughness:.7}),x+s*.03,y,25,0,s*PI/2)
+   const y=relief(x,25)+6,length=abs(zb-za)
+   for(const s of [-1,1])add(new T.PlaneGeometry(length-.6,2.6),mat(0xffffff,{map:face,roughness:.7}),x+s*.03,y,25,0,s*PI/2)
  }
  // Lawn sprinkler.
  {const {x,z}=sprinkler,y=relief(x,z);cylinder(yellow,x,y+.35,z,.85,.5,24,.6);cylinder(dark,x,y+.8,z,.22,.6,12)}
@@ -265,8 +265,9 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,mat,grain,paint,ra
        c.fillStyle='#8f2413';c.font='700 64px sans-serif';c.fillText(caption,384,296,640)
      })
      const m=mat(0xffffff,{map:face,emissive:0xffffff,emissiveMap:face,emissiveIntensity:.22})
+     // Lettered on both sides, so the posts stop under the board.
      box(pine,0,2.5,0,4.2,2.1,.14,.03);add(new T.PlaneGeometry(4.16,2.06),m,0,2.5,.08);add(new T.PlaneGeometry(4.16,2.06),m,0,2.5,-.08,0,PI)
-     for(const s of [-1,1]){box(pine,s*1.5,1.7,0,.18,3.4,.18,.02);box(pine,s*1.5,.05,0,.4,.1,1.4,.02)}
+     for(const s of [-1,1]){box(pine,s*1.5,.73,0,.2,1.46,.12,.02);box(pine,s*1.5,.05,0,.4,.1,1.4,.02)}
    },
    soda({tint,r,h}){lathe(drinks[tint],0,0,0,[[r*.84,.06],[r,.24],[r,h-.3],[r*.84,h]],32);cylinder(steel,0,h-.02,0,r*.82,.05);cylinder(steel,0,.05,0,r*.82,.08);add(new T.TorusGeometry(r*.84,.045,8,32),steel,0,h,0,PI/2)},
    battery(){box(pack,0,0,0,3.2,.72,1.2,.08);tube(red,[[1.6,.1,.2],[2.1,.3,.3],[2.5,-.1,.9]],.08,12);tube(dark,[[1.6,.1,-.2],[2.2,.2,-.3],[2.6,-.15,.4]],.08,12);box(yellow,2.6,-.12,.75,.42,.36,.6,.04)},

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.39.1
+
+- Trail signs in the kitchen now have their posts fastened to the back of the board. They used to poke through the front and cover the lettering.
+- Playroom and Backyard signs now stand on posts that end under the board, so nothing shows through.
+- Moved two pantry tins that were stuck into the cereal boxes beside them.
+
 ## 1.39.0
 
 - New course: **The Backyard**, a home-built RC park behind the house. Tires carve ruts in a deep mud bog, mud builds up on your paint, and the paddling pool washes it off.

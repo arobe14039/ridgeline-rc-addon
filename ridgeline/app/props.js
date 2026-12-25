@@ -24,7 +24,7 @@ const placards=[
  [9,13,'KITCHEN CUP','07   /   CIRCUIT',PI],[-49,13,'ROLLING PINS','08   /   CRAWL',-.26]
 ]
 const placard=([x,z,heading,caption,turn])=>({kind:'placard',x,z,turn,heading,caption,mass:.16,core:0,friction:.6,shapes:[
- ['box',[1.58,.79,.05],[0,1.78,0]],...[-1,1].flatMap(s=>[['box',[.06,1.33,.06],[s*1.14,1.33,0]],['box',[.17,.04,.43],[s*1.14,.04,0],8]])]})
+ ['box',[1.58,.79,.05],[0,1.78,0]],...[-1,1].flatMap(s=>[['box',[.05,1.23,.05],[s*1.14,1.23,-.095]],['box',[.17,.04,.43],[s*1.14,.04,-.095],8]])]})
 // Skewer flags stand in the counter, so they bend over and spring back.
 const flag=(x,z,tint)=>({kind:'flag',flex:true,x,z,tint,h:2.16,r:.05})
 const kitchen=[
