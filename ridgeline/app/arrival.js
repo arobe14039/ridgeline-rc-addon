@@ -1,0 +1,93 @@
+// The screen that covers a change of course, and the last loading steps behind
+// it. game.js runs the change itself (`travel`).
+import * as T from './node_modules/three/build/three.module.js'
+const pictures=['red-rock','workshop','playroom','proving','backyard']
+const tips=[
+ ['Shift into 4L for rock climbs, and back to 4H for open ground.','The rally track is south, through the pass behind Dry Lake.','Look for the pins in the sky. Each one marks a challenge.'],
+ ['The Flour Alps are easier in 4L with a steady throttle.','The Spud Quarry, the sink and the Chopping Block lie past Pantry Pass.','In the air, tilt the car to match the landing.'],
+ ['Hold the throttle all the way through the loop.','Line up early for the Gap Jump.','Launch from the bed down the Mega Drop.'],
+ ['Each lane tests one part of the handling.','Try the same lane in 4H and in 4L.'],
+ ['Keep your momentum up in the Hog Wallow.','The paddling pool washes off the mud.','Shift to 4L for the hill, the rocks and the planks.']
+]
+const wait=ms=>new Promise(r=>setTimeout(r,ms))
+// Gives up waiting after `ms`, so nothing can hold a player on the screen.
+export const within=(job,ms)=>Promise.race([job,wait(ms)])
+const MINIMUM=900
+export function createArrival(){
+ const root=document.getElementById('arrival'),find=s=>root.querySelector(s)
+ const art=find('img'),bar=find('progress'),status=find('[role=status]'),percent=find('b'),again=find('button')
+ let shown=0,value=0,visit=0
+ art.onload=()=>art.classList.add('ready')
+ again.onclick=()=>location.reload()
+ return {
+   get failed(){return !again.hidden},
+   show(index,name){
+     const wasHidden=root.hidden||root.classList.contains('leaving')
+     if(wasHidden)shown=performance.now()
+     value=0;visit++
+     root.classList.remove('leaving');again.hidden=true
+     art.classList.remove('ready')
+     art.src=boot.url('arrive-'+pictures[index]+'.webp')
+     find('h2').textContent=name
+     const list=tips[index]
+     find('p').textContent=list[Math.floor(Math.random()*list.length)]
+     root.hidden=false
+     document.activeElement?.blur?.()
+     this.progress(0,'Downloading the course')
+   },
+   // The bar never runs backwards.
+   progress(part,label){
+     value=Math.max(value,part)
+     const n=Math.round(100*value)
+     bar.value=n;percent.textContent=n+'%'
+     if(label&&status.textContent!==label)status.textContent=label
+   },
+   // A course from memory is ready at once. Do not flash the screen.
+   settled(){return wait(Math.max(0,MINIMUM-performance.now()+shown))},
+   hide(){
+     const turn=visit
+     root.classList.add('leaving')
+     setTimeout(()=>{if(turn===visit){root.hidden=true;root.classList.remove('leaving')}},400)
+   },
+   fail(){
+     status.textContent='Could not open this course'
+     find('p').textContent='Reload to join the room again.'
+     again.hidden=false;again.focus()
+   }}
+}
+// Sends every picture in the scene to the graphics card, a few per frame.
+export async function upload(gl,scene,{pause,going,progress}){
+ const list=new Set()
+ scene.traverse(o=>{
+   for(const m of o.material?[o.material].flat():[])
+     for(const v of Object.values(m))if(v?.isTexture&&!v.isRenderTargetTexture&&v.version>0)list.add(v)
+ })
+ let done=0,start=performance.now()
+ for(const map of list){
+   const {image}=map
+   done++
+   if(!image||image.complete===false)continue
+   gl.initTexture(map)
+   if(performance.now()-start<12)continue
+   progress(done/list.size)
+   await pause()
+   if(!going())return
+   start=performance.now()
+ }
+}
+// Shows a scene whole for one picture: what is out of view, far off or hidden
+// would otherwise load when it first appears. Returns how to put it back. Lights
+// stay as they are, because every shader depends on how many there are.
+export function showAll(scene){
+ const culled=[],hidden=[]
+ const lit=o=>{let found=false;o.traverse(c=>{found||=!!c.isLight});return found}
+ ;(function walk(o){
+   if(!o.visible){
+     if(lit(o))return
+     o.visible=true;hidden.push(o)
+   }
+   if(o.frustumCulled){o.frustumCulled=false;culled.push(o)}
+   for(const child of o.children)walk(child)
+ })(scene)
+ return ()=>{for(const o of culled)o.frustumCulled=true;for(const o of hidden)o.visible=false}
+}

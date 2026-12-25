@@ -9,6 +9,14 @@
 - All five ring trials are redrawn as the same courses, with tighter bends, dives, bigger hoops where the field is close together, and boosts.
 - Best times and leaderboards for the five ring trials start over, because the courses are new. Circuit and crawl times are kept.
 
+## 1.75.0
+
+- Changing course shows a loading screen with a picture of the course, a progress bar and a tip. It covers free roam, joining a room on another course, and each new track in a race.
+- The screen lifts only when the course is built and its shaders, textures and models are on the graphics card, so nothing pops in or stutters when you first look around.
+- Other drivers do not wait for a slow device. Its driver joins the course when it is ready.
+- A failed download is tried three times. After that, or after 20 seconds without progress, the course opens anyway and says that scenery is missing.
+- The home screen downloads the next course before showing it, so the Backyard no longer appears half finished.
+
 ## 1.74.0
 
 - Drive under things. The empty space below these is open now, where there used to be an invisible wall:
