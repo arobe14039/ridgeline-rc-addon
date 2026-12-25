@@ -1159,6 +1159,7 @@ function frame(now){
  else pose(o,b.p,b.q,steer,o.body.length>=45?o.body.slice(41,45):spin,lengths,o.ready&&!near?min(1,dt*14):1)
  o.ready=true
  }
+ rescue.draw(scene,sim,dt,others)
  if(!input.look&&drag===null&&abs(speed)>.1)orbit*=Math.exp(-dt*3)
  if(touring)orbit=2.45+.95*sin(now*.00012)
  const inverted=sim.q.x**2+sim.q.z**2>.46
