@@ -181,7 +181,7 @@ Being towed or lifted cancels the run. If you miss a gate, go back for it or ret
 
 ## Garage
 
-Select a ground vehicle in the game menu, then open **Garage** with the toolbar, E or Xbox RB. Drag to rotate and scroll to zoom. Use the D-pad to move between parts and options, the right stick to orbit, and the left stick to scroll stats. Press A to apply, B to cancel or Y to preview factory settings. Apply the reset to keep it.
+Select a ground vehicle in the game menu, then open **Garage** with the toolbar, E or Xbox RB. Drag to rotate and scroll to zoom. Under the Summit, Jeep and K10, drag up to see the drivetrain from below. Use the D-pad to move between parts and options, the right stick to orbit, and the left stick to scroll stats. Press A to apply, B to cancel or Y to preview factory settings. Apply the reset to keep it.
 
 Option cards show a key resulting statistic. Hover over a card for changes from the current preview. The full stats panel compares your preview with the saved build. Each vehicle saves separately on the current browser and site. Applying parts settles the rig on nearby stable ground.
 
