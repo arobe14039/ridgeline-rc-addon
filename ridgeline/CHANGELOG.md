@@ -7,6 +7,13 @@
 - Shocks firm up near full compression and tires return less energy, so jumps and drops land with less bounce.
 - Tire grip now builds with rolling distance. Vehicles straighten up sooner after a turn and crawlers corner tighter at full throttle.
 - The Apex slows down sooner when you lift off the throttle.
+- Time trial best laps start fresh, because the new handling changes what a fair lap is.
+
+## 1.21.0
+
+- Added optional time trials on Kitchen Cup and Playroom Speedway with a lap clock, checkpoints and split times against your best lap.
+- Each ground vehicle keeps its best lap in the browser. A translucent ghost replays that lap with the parts that set it.
+- Retry at once with B, D-pad left or the on-screen button. Recovering keeps the lap running.
 
 ## 1.20.0
 

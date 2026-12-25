@@ -94,6 +94,19 @@ For a pickup, switch to the overhead view and hover above a truck. The starting 
 
 Drivers can detach with T or D-pad right. The magnet ignores aircraft, trucks in the garage and vehicles already on a line. A disconnect, recovery or vehicle change also releases the load. Truck-to-truck towing still requires acceptance.
 
+## Time trials
+
+On Kitchen Workshop or Playroom Speedway, pick a ground vehicle, open the trail menu and choose **Time trial**. You start in 4H behind the line. The clock runs from the line, and each finished lap starts the next one.
+
+- The number under your best time compares you with your best lap at each checkpoint. Green is ahead, orange is behind.
+- A pale blue ghost drives your best lap. It appears once you have finished a lap and fades when it gets in your way.
+- The light dot on the minimap marks the next checkpoint. Cutting past one shows a warning, and the lap only counts if you go back for it.
+- **Retry** with B, D-pad left or the on-screen button. **Exit** returns to free roam.
+- Recover keeps the lap running. Practice starts, Return to camp and attaching a cable cancel it. Changing vehicle or parts restarts the trial.
+- The clock keeps running while the trail menu or map is open.
+
+Best laps are saved per vehicle in this browser, separately for player two in split screen. Clearing site data removes them. If storage is full, the time is kept without its ghost. Ghosts are not stored for laps over ten minutes. A changed course layout starts a fresh record.
+
 ## Garage
 
 Select a ground vehicle in the trail menu, then open **Garage** with the toolbar, E or Xbox RB. Drag to rotate and scroll to zoom. Use the D-pad to move between parts and options, the right stick to orbit, and the left stick to scroll stats. Press A to apply, B to cancel or Y to preview factory settings. Apply the reset to keep it.
@@ -171,7 +184,7 @@ Rails only hold the Apex. Trucks drive over them and are too slow for the loop w
 
 ## Kitchen Workshop routes
 
-The original workbench sits on a 120 × 154 counter. Open the map with M or Xbox View. Head north to cross Pantry Pass from either end, northwest for flour climbs, or northeast for the dish steps and kitchen towel. The rolling pins are west of the starting area and the citrus slalom is east. Head south in high range to drive the Kitchen Cup loop around the RC pit mat. The circuit is free roam, with no required checkpoints or lap timer.
+The original workbench sits on a 120 × 154 counter. Open the map with M or Xbox View. Head north to cross Pantry Pass from either end, northwest for flour climbs, or northeast for the dish steps and kitchen towel. The rolling pins are west of the starting area and the citrus slalom is east. Head south in high range to drive the Kitchen Cup loop around the RC pit mat. The circuit is free roam. The [time trial](#time-trials) is optional.
 
 Follow the cream arrows through The Mixer and weave down Whisk Alley. Drift through Batter Bend, straighten up under the pink doughnut and line up for the Waffle Run triple. Ease off before the 180-degree Cocoa Curve. The chocolate doughnut marks the Sugar Rush double. Caramel Hook brings you back to the original jumps.
 
