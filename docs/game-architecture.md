@@ -36,6 +36,7 @@ Source files are under [ridgeline/app](../ridgeline/app).
 | Time trials | trials.js, crawls.js, ghost.js, gates.js, challenge.js | Checkpoints from the track layouts, lap clock, saved laps, HUD and ghost car. Raise RULES in trials.js when handling changes make old laps unfair |
 | Shared times and names | times.cjs, times.js, driver.js | The server checks and stores each driver's best run per event in /data/times (RC_DATA in development) and tells every client when a board changes. The browser keeps its own bests and sends what the server has not seen. Driver ids never leave the server |
 | Sound | audio.js | Web Audio oscillators, filtered noise and reactions to changing loads and speeds |
+| Controller rumble | rumble.js | Turns vehicle state into levels for the two grip motors and the triggers, and sends them at most 20 times a second. `pulse(strong,weak,seconds)` plays a one-off hit. Tested by tests/rumble.test.mjs and tests/rumble.test.cjs |
 | Multiplayer | server.cjs, lobby.cjs, room.js | Node.js 24, HTTP, WebSockets via ws, lobby lifetime, host handoff and shared Jolt worlds |
 | Packaging and QA | ridgeline/Dockerfile, ridgeline/config.yaml, tests/ | Home Assistant app running in Docker, content-hashed browser assets, Node tests and Playwright browser checks |
 

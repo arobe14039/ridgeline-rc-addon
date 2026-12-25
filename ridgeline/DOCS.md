@@ -335,6 +335,19 @@ Sound starts after a click, tap or key press. Browsers do not count controller b
 
 The recordings are public domain (CC0), by [Kenney](https://kenney.nl) and authors on OpenGameArt and Freesound. Motors, rotors and tire rumble are modelled. `tools/build-sounds.py` builds everything in `app/sounds`.
 
+## Controller rumble
+
+Every vehicle shakes the controller: landings, crashes, rough ground, sliding tires, the engines of the dirt bike and the Sportsman, the pull of a hard turn in a plane, and the helicopter's rotor and magnet. The start lights and laps of a race are felt too. In split screen each player's controller follows their own vehicle.
+
+**Menu → Settings → Controller → Rumble** steps through Full, Low and Off, and shakes once so you can feel the strength. The setting is saved in this browser, separately for player two. The controller stays still in menus and while you drive with the keyboard or touch.
+
+Which devices can do this depends on the browser:
+
+- **Windows**: Chrome and Edge, with an Xbox controller. Where the browser offers the trigger motors, braking slides are felt in the left trigger and wheelspin in the right.
+- **Android 12 or later**: Chrome, if Android offers both rumble motors of the controller. Some controllers only do so over a cable.
+- **iPhone and iPad**: not possible. No browser there lets a page use a controller's rumble.
+- **Firefox**: not supported. **Mac**: Chrome, Edge and Safari 16.4 or later.
+
 ## The Backyard
 
 A fenced garden turned into an RC park, built from the things people use at home: timber, cinder blocks, pavers, bricks, logs, a pallet, half a tyre, plywood and a lot of dirt. Choose a crawler for the events around the edge, or any vehicle for the dirt circuit in the middle.
