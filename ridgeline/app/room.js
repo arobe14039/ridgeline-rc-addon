@@ -244,7 +244,7 @@ export function sharedRoom(room){
          if(target){
            l.b=target.id
            requests=requests.filter(r=>!involved(r,target))
-           notice(target,'Magnet attached · T or D-pad right to detach')
+           notice(target,'Magnet attached · T or RB to detach')
          }
        }
        if(l.b&&(parked(target)||airborne(target)||distance(p,roof(target))>l.length+5)){

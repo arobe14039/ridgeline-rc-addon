@@ -1,10 +1,16 @@
 # Changelog
 
-## 1.57.0
+## 1.58.0
 
 - New vehicle: a balsa wood biplane, modeled from a photo of the classic rubber-band flyer. It has bent balsa sheet wings, red plastic struts, nose block and propeller, wire landing gear, a printed cockpit and tail, and AADYNETICS.COM across the top wing. An RC antenna is the only addition.
 - It is slower and lighter than the Swift A1. It lifts off in about half the distance and turns tighter. The blue rubber band winds up when the propeller spins, and the balsa bends as you steer.
 - It uses every runway and can enter every ring trial.
+
+## 1.57.0
+
+- Controller shortcuts for every trial: D-pad left retries from the start and D-pad right exits to free roam. With a controller connected, each direction is shown under its on-screen button.
+- Rescue has moved from D-pad right to D-pad up. While a cable is attached, D-pad up and down work the winch as before, and RB detaches. RB opens the garage again once the cable is off.
+- The helicopter magnet is on X only. D-pad right no longer switches it, so a stray press cannot drop a load.
 
 ## 1.56.0
 

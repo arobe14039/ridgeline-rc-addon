@@ -837,7 +837,7 @@ const fleetNotes=[
 const fleetOrder=[0,1,4,8,9,7,3,6,5,10,2]
 function planeControls(){
  const fly=[['Turn','Roll, then pull back']]
- if(activePad!==null)return [['Throttle','RT'],['Slow down, flaps and brakes','LT'],['Roll left or right','Left stick'],['Climb','Pull the stick back'],['Rudder','LB / RB'],...fly,['Rolls and loops','Keep holding the stick'],['Look around, up and down','Right stick'],['Back to the runway','B'],['Camera','Y'],['Retry trial','D-pad left'],['Map','View'],['Menu','☰']]
+ if(activePad!==null)return [['Throttle','RT'],['Slow down, flaps and brakes','LT'],['Roll left or right','Left stick'],['Climb','Pull the stick back'],['Rudder','LB / RB'],...fly,['Rolls and loops','Keep holding the stick'],['Look around, up and down','Right stick'],['Back to the runway','B'],['Camera','Y'],['Retry trial','D-pad left'],['Exit trial','D-pad right'],['Map','View'],['Menu','☰']]
  if(document.body.classList.contains('touch'))return [['Roll left or right','Slide sideways'],['Climb','Slide down'],['Dive','Slide up'],...fly,['Rolls and loops','Keep holding'],['Throttle','Hold Throttle'],['Slow down and land','Hold Slow'],['Map','Tap the small map']]
  return [['Throttle','W'],['Slow down, flaps and brakes','S'],['Roll left or right','← → or numpad 4 / 6'],['Climb','↓ or numpad 5'],['Dive','↑ or numpad 8'],['Rudder','A / D'],...fly,['Rolls and loops','Keep holding'],['Back to the runway','R'],['Camera','C'],['Retry trial','B'],['Map','M'],['Menu','Esc']]
 }
@@ -848,7 +848,7 @@ function controlRows(){
  const air=selection===2,wheelie=how=>selection===KDX?[['Wheelie',how+' with the throttle on']]:[]
  if(activePad!==null)return air
   ?[['Fly','Left stick'],['Turn','Right stick left / right'],['Look up / down','Right stick up / down'],['Up / down','RT / LT'],['Magnet','X'],['Winch','D-pad up / down'],['Camera','Y'],['Menu','☰']]
-  :[['Drive / reverse','RT / LT'],['Steer, or tilt in the air','Left stick'],['Look around, up and down','Right stick'],[sporty()?'Brake and drift':'Brake','A'],...wheelie('Left stick down'),['Slow, precise throttle','LB'],['Shift 4H / 4L','X'],['Recover','B'],['Camera','Y'],['Garage','RB'],['Rescue','D-pad right'],['Retry trial','D-pad left'],['Map','View'],['Menu','☰']]
+  :[['Drive / reverse','RT / LT'],['Steer, or tilt in the air','Left stick'],['Look around, up and down','Right stick'],[sporty()?'Brake and drift':'Brake','A'],...wheelie('Left stick down'),['Slow, precise throttle','LB'],['Shift 4H / 4L','X'],['Recover','B'],['Camera','Y'],['Garage','RB'],['Rescue','D-pad up'],['Winch in / out','D-pad up / down'],['Detach cable','RB'],['Retry trial','D-pad left'],['Exit trial','D-pad right'],['Map','View'],['Menu','☰']]
  if(document.body.classList.contains('touch'))return air
   ?[['Turn','Slide on the left side'],['Fly','Forward / Back'],['Height','Rise / Lower']]
   :[['Steer','Slide on the left side'],['Tilt in the air','Slide any way'],...wheelie('Slide down'),['Drive','Hold Throttle'],['Brake, then reverse','Hold Brake'],['Swap pedals','Slide your thumb across'],['Look around','Drag the scenery'],['Shift 4H / 4L','Tap the gear'],['Map','Tap the small map']]
@@ -1024,7 +1024,7 @@ function settingsPane(pane){
 function rescuePane(pane){
  const info=document.createElement('p')
  info.id='info'
- info.textContent=activePad!==null?'Hold D-pad up or down to reel in or pay out. D-pad right detaches.'
+ info.textContent=activePad!==null?'Hold D-pad up or down to reel in or pay out. RB detaches.'
   :document.body.classList.contains('touch')?'Pick an orange anchor or offer a tow. Tap Detach when you are free.'
   :'Pick an orange anchor or offer a tow. Hold Q or F to reel in or pay out. T detaches.'
  pane.append(info)
@@ -1260,14 +1260,17 @@ function controller(dt){
    else if(move)menu.move(0,move)
    else if(hit(0))menu.press()
  }else if(hit(9))show('drive')
+ // On a cable, D-pad up reels in and RB lets go instead of opening the garage.
+ else if(hit(5)&&rescue.attached&&selection!==HELI)rescue.release()
  else if(hit(5)&&!winged())openGarage()
  else{
-   if(hit(15))rescueMenu()
+   if(hit(12)&&!rescue.attached&&selection!==HELI)rescueMenu()
    if(hit(2)&&!challenge.accept())shift()
    if(hit(3))nextView()
    if(hit(1))recover()
    if(hit(11))orbit=tilt=0
-   if(hit(14)&&trials.active)startTrial()
+   // Every vehicle keeps D-pad left and right free for these two.
+   if(trials.active){if(hit(14))startTrial();else if(hit(15))endTrial()}
    const look=axis(pad.axes[2]||0,.17)
    orbit-=look*dt*3
    // Up looks up, which lowers the camera. Stop at the ground, not beyond it.
