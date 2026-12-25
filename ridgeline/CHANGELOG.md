@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.51.0
+
+- Best times and ghosts are shared. Everyone who plays on this server sees the same records and races the same ghosts, and they survive restarts, updates and Home Assistant backups.
+- Every race, rock crawl and ring trial has a leaderboard of its three best drivers. It shows at the start line, after each run, and under Online in the game menu with the vehicle that set each time.
+- The game asks for your name before you first join. Change it on the home screen or under Settings, and your times take the new name. Other drivers see it in the room list and on tow offers.
+- A gold ghost drives the record and a pale blue one drives your own best. In a trial you can chase both. Until you have a time of your own, checkpoints compare you with the record.
+- Times already saved in a browser join the shared leaderboards the next time that browser joins a game.
+
 ## 1.50.0
 
 - Hovering pins mark every race, rock crawl and ring trial in free roam, with its name and how far away it is. They show through hills and objects, so you can find a start from across the course.

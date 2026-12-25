@@ -192,7 +192,7 @@ export function sharedRoom(room){
      if(distance(bodyPos(s),bodyPos(other))>32)return notice(s,'Move closer to that truck')
      if(requests.some(l=>involved(l,s)||involved(l,other)))return
      requests.push({a:s.id,b:target,until:Date.now()+20000})
-     notice(other,'Driver '+s.id+' offers a tow · Open Rescue')
+     notice(other,(s.name||'Driver '+s.id)+' offers a tow · Open Rescue')
    }
    if(action==='accept'&&requests.some(l=>l.a===target&&l.b===s.id&&l.until>Date.now()))connect(other,s)
  }

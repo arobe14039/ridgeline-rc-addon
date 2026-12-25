@@ -54,6 +54,24 @@ header{display:contents}
 #cableStatus{left:50%;top:calc(var(--t) + 62px);transform:translateX(-50%);white-space:nowrap;pointer-events:none}
 #cableStatus:not(:empty){font:700 14px A;background:var(--plate);border:1px solid var(--line);padding:9px 13px;border-radius:9px}
 #labHud{left:var(--l);top:calc(var(--t) + 64px);margin:0;background:#0a1524dc;border-left:3px solid #56dfd8;padding:9px;color:#efffff;font:clamp(9px,1vw,13px)/1.5 monospace;pointer-events:none}
+/* ---- Best times ------------------------------------------------------- */
+.board{display:grid;gap:3px;margin:10px 0 0;padding:0;list-style:none;font:700 14px A;text-align:left}
+.board li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:0 8px;align-items:baseline;padding:3px 8px;border-radius:6px;background:#ffffff12}
+.board i{font-style:normal;color:var(--dim)}.board li:first-child i,.board li:first-child span{color:#ffd060}
+.board b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.board span{font-variant-numeric:tabular-nums}
+.board .mine{background:#ff702b33}
+.board small{grid-column:2/-1;font:500 12px A;letter-spacing:0;color:var(--dim)}
+/* As wide as the clock or prompt above, however long the names are. */
+#trialBoard,#challengeBoard{width:0;min-width:100%}#challengeDetail:empty{display:none!important}
+#trialBoard{padding:6px;border-radius:12px;background:var(--plate);margin-top:8px}
+#boards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+#boards>div{padding:12px;border:1px solid #ffffff14;border-radius:12px;background:#ffffff08}#boards>div>b{font:21px/1 B}
+#boards>div:focus-visible{outline:3px solid #ff893e;outline-offset:2px}#boards p{margin:10px 0 0;color:var(--dim)}
+@media(max-height:500px){#trial .board,#challenge .board{gap:1px;margin-top:5px;padding:2px;font-size:12px}#trial .board li,#challenge .board li{padding:1px 6px}.touch #challenge>small:first-child{display:none}}
+#driver{width:min(400px,92vw)}#driver strong{font-size:28px;line-height:1.1}#driver p{margin:10px 0 14px;color:var(--dim)}
+#driver input{width:100%;padding:13px 14px;font:700 18px A;color:#fff;background:#060a0e;border:1px solid #ffffff40;border-radius:9px;user-select:text;-webkit-user-select:text;touch-action:manipulation}
+#driver input:focus{outline:2px solid #ff8a4a;outline-offset:1px}#driver #driverError{margin:6px 0;min-height:21px;color:#ffc09a}
+#driver form>div{display:flex;gap:10px}#driver button{flex:1;min-height:48px;font-size:15px}#driver #driverSave{background:var(--hot);color:var(--ink)}
 /* ---- Time trial ------------------------------------------------------- */
 /* Only a controller player can still be silent: a tap already starts sound. */
 #soundHint{position:absolute;left:50%;bottom:calc(var(--b) + 52px);transform:translateX(-50%);max-width:90vw;padding:12px 18px;border-radius:12px;background:#0c1218eb;border:1px solid var(--hot);color:#fff;text-align:center;pointer-events:none}
@@ -284,13 +302,14 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
  <div id="soundHint" role="status" hidden></div>
 <div id="cableStatus" role="status"></div><div id="pins" aria-hidden="true" hidden></div><pre id="labHud" hidden></pre>
 <button id="joinLocal" title="Local split screen · Press X on a spare controller or keyboard">Press <b>X</b> to join</button>
-<div id="challenge" hidden><small>CHALLENGE</small><strong id="challengeTitle"></strong><small id="challengeDetail"></small><button id="challengeAccept"><span class="press">Press <kbd id="challengeKey">X</kbd> to accept</span><span class="tap">Tap to accept</span></button></div>
-<div id="trial" hidden><div class="clock"><button id="trialRetry" title="Retry (B or D-pad left)" aria-label="Retry time trial"><svg class="ic"><use href="#i-retry"/></svg></button><div><strong id="trialTime">0:00.000</strong><small id="trialBest"></small></div><button id="trialExit" title="Exit time trial" aria-label="Exit time trial"><svg class="ic"><use href="#i-close"/></svg></button></div><div id="trialNote" role="status"></div></div>
+<div id="challenge" hidden><small>CHALLENGE</small><strong id="challengeTitle"></strong><small id="challengeDetail"></small><ol id="challengeBoard" class="board" hidden></ol><button id="challengeAccept"><span class="press">Press <kbd id="challengeKey">X</kbd> to accept</span><span class="tap">Tap to accept</span></button></div>
+<div id="trial" hidden><div class="clock"><button id="trialRetry" title="Retry (B or D-pad left)" aria-label="Retry time trial"><svg class="ic"><use href="#i-retry"/></svg></button><div><strong id="trialTime">0:00.000</strong><small id="trialBest"></small></div><button id="trialExit" title="Exit time trial" aria-label="Exit time trial"><svg class="ic"><use href="#i-close"/></svg></button></div><div id="trialNote" role="status"></div><ol id="trialBoard" class="board" hidden></ol></div>
 <div id="dash"><span id="speed">0.0</span><div class="unit"><small id="speedUnit">MPH</small><button id="gear" title="Shift range (G)">4H</button></div><div id="lean"><small id="leanLabel">TILT</small><span id="tilt">0°</span></div></div>
 <div id="mapCorner"><canvas width="320" height="320" id="map" title="World map (M)"></canvas></div>
 <div id="hints"></div>
 <div id="touch"><div class="steerZone" id="steerZone"><div id="steeringWheel" role="slider" aria-label="RC steering wheel" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" aria-describedby="wheelHelp"><svg viewBox="0 0 180 180" aria-hidden="true"><defs><linearGradient id="rim" x2="0" y2="1"><stop stop-color="#647482"/><stop offset="1" stop-color="#101820"/></linearGradient></defs><circle cx="90" cy="90" r="76" fill="#111820b0" stroke="url(#rim)" stroke-width="18"/><circle cx="90" cy="90" r="66" fill="none" stroke="#ffffff28" stroke-width="2"/><path d="M90 6V24" stroke="#ff8a3d" stroke-width="9"/><path d="M32 75L78 85 85 145H95L102 85 148 75V92L105 103 101 153H79L75 103 32 92Z" fill="#8895a0" stroke="#151c24" stroke-width="3"/><circle cx="90" cy="90" r="24" fill="#202a35" stroke="#ff8a3d" stroke-width="2"/><text x="90" y="96" text-anchor="middle" fill="#ffad73" font-size="19" font-weight="bold">RC</text></svg></div><div id="wheelHelp">Slide here to steer. In the air, slide to tilt.</div></div>
 <div class="pedals" id="pedals"><button hidden id="drift" data-key=" " data-with="w"><svg class="ic"><use href="#i-drift"/></svg>Drift</button><div id="collective" hidden><button data-key="shift"><svg class="ic"><use href="#i-down"/></svg>Lower</button><button data-key=" "><svg class="ic"><use href="#i-up"/></svg>Rise</button></div><button data-key="s" aria-label="Brake and reverse"><svg class="ic"><use href="#i-down"/></svg><span id="backLabel">Brake</span></button><button data-key="w" aria-label="Throttle"><svg class="ic"><use href="#i-up"/></svg><span id="goLabel">Throttle</span></button></div></div>
+<dialog id="driver" aria-labelledby="driverTitle"><form id="driverForm"><strong id="driverTitle"></strong><p>Other drivers see this name, and it goes next to your best times.</p><input id="driverName" aria-labelledby="driverTitle" maxlength="16" autocomplete="nickname" spellcheck="false" enterkeyhint="done"><p id="driverError" role="alert"></p><div><button type="button" id="driverCancel">Cancel</button><button id="driverSave">Save</button></div></form></dialog>
 <dialog id="atlas"><div class="bar"><div><strong id="atlasTitle">KITCHEN WORKSHOP</strong></div><button id="fold" aria-label="Close map"><svg class="ic"><use href="#i-close"/></svg></button></div><canvas width="720" height="720" id="relief"></canvas><div class="key"><span>▲ You</span><span style="color:#52e2ff">● Other drivers</span><span>North is up</span></div></dialog>
 <dialog id="panel" aria-labelledby="title"><div class="mhead"><div><strong id="title"></strong><p id="subtitle"></p></div><button id="close" aria-label="Close menu"><svg class="ic"><use href="#i-close"/></svg></button></div>
 <div id="mtabs" role="tablist" aria-label="Menu"><button role="tab" data-tab="drive"><svg class="ic"><use href="#i-flag"/></svg>Drive</button><button role="tab" data-tab="vehicle"><svg class="ic"><use href="#i-car"/></svg>Vehicle</button><button role="tab" data-tab="course"><svg class="ic"><use href="#i-route"/></svg>Course</button><button role="tab" data-tab="online"><svg class="ic"><use href="#i-users"/></svg>Online</button><button role="tab" data-tab="settings"><svg class="ic"><use href="#i-settings"/></svg>Settings</button><div class="bumpers">LB / RB to switch</div></div>
@@ -433,7 +452,7 @@ body.loading #hmenu{opacity:.28;pointer-events:none}
 #home .hgo:hover,#home .hgo:focus-visible{background:linear-gradient(180deg,#ff9a5c,#ff6a24);filter:brightness(1.12);transform:translateY(-1px);outline:2px solid #fff;outline-offset:2px}
 .hfoot{grid-area:3/1/4/-1;display:flex;gap:10px;align-items:center;font:500 13px A;color:#cbd4dd}
 .hfoot>span{margin-right:auto}.touch .hhint{display:none}.touch .hfoot{justify-content:flex-end}
-#home #graphics{cursor:pointer;border-radius:9px;letter-spacing:normal;border:1px solid #ffffff40;background:#0c121899;font:700 13px A;white-space:nowrap;padding:0 14px;min-height:44px}
+#home :is(#graphics,#homeName){cursor:pointer;border-radius:9px;letter-spacing:normal;border:1px solid #ffffff40;background:#0c121899;font:700 13px A;white-space:nowrap;padding:0 14px;min-height:44px}
 @media(max-width:520px){.hfoot{gap:4px}.hfoot .hload{font-size:0}.hfoot .hload:before{display:none}}
 .hfoot .hload{display:none;align-items:center;gap:10px;color:#ffc79e}
 body.loading .hfoot .hload{display:flex}body.loading .hfoot .hhint{display:none}
@@ -501,7 +520,7 @@ body.loading .hfoot .hload{display:flex}body.loading .hfoot .hhint{display:none}
 <p class="hnote">Private lobbies never appear in the list. Ask the host for their room link.</p>
 </form>
 </div>
-<div class="hfoot"><span class="hload">Loading world</span><span class="hhint"><span class="hkeys"><kbd>↑</kbd> <kbd>↓</kbd> Select &nbsp; <kbd>Enter</kbd> Confirm &nbsp; <kbd>Esc</kbd> Back</span><span class="hpadkeys">D-pad to select, A to confirm, B to go back</span></span><button id="graphics" data-graphics>Graphics · High</button><button data-fullscreen aria-label="Enter fullscreen" aria-pressed="false" title="Enter fullscreen">Fullscreen</button></div>
+<div class="hfoot"><span class="hload">Loading world</span><span class="hhint"><span class="hkeys"><kbd>↑</kbd> <kbd>↓</kbd> Select &nbsp; <kbd>Enter</kbd> Confirm &nbsp; <kbd>Esc</kbd> Back</span><span class="hpadkeys">D-pad to select, A to confirm, B to go back</span></span><button id="homeName" hidden></button><button id="graphics" data-graphics>Graphics · High</button><button data-fullscreen aria-label="Enter fullscreen" aria-pressed="false" title="Enter fullscreen">Fullscreen</button></div>
 </div>
 <div id="fullscreenStatus" role="status" aria-live="polite"></div>
 <script>
