@@ -22,7 +22,8 @@ Source files are under [ridgeline/app](../ridgeline/app).
 | Game loop and UI | game.js, index.html, home.js, touch.js, menu.js | Input, menus, camera, HUD, maps, fullscreen, lobby browser and attract mode |
 | Vehicles | models.js, vehicle.js, tuning.js, garage.js | Vehicle dimensions, procedural bodywork, upgrades, garage preview, statistics and locally saved builds |
 | Dynamics | jolt.js, physics.js, drivetrain.js, height.js | Jolt integration, contacts, terrain sampling, wheel slip, gearing, differentials and air control |
-| Flight and recovery | helicopter.js, rescue.js, shared.js | Hover and flight, winches, magnetic pickups, anchors and towing |
+| Flight and recovery | helicopter.js, hoist.js, rescue.js, shared.js | Hover and flight, the swinging hoist (same model in browser and server), winches, magnetic pickups, anchors and towing |
+| Plane | wings.js, rings.js, airplane.js, airfield.js | Fixed-wing flight model, runways, flying areas and ring courses as data, plane model, runway scenery and hoops |
 | Image pipeline | quality.js, render.js, lighting.js, surface.js | HDR target, contact shading, depth of field, bloom, film curve, reflection probes, snapped shadow cameras and procedural surface grain |
 | Red Rock Pass | world.js, weather.js | Terrain mesh, desert vegetation, lighting, weather and particles |
 | Kitchen Workshop | tabletop.js, kitchen.js, workshop.js | Surface heights, grip, kitchen scenery and Kitchen Cup |

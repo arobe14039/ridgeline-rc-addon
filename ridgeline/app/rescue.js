@@ -129,7 +129,7 @@ export function createRescue(stages,send){
        const dir=['N','NE','E','SE','S','SW','W','NW'][(Math.round(Math.atan2(x-sim.p.x,sim.p.z-z)*4/Math.PI)+8)%8]
        option('Anchor '+dir+' · '+d.toFixed(1)+' m','anchor',i)
      }
-     for(const state of states){const [id,x,z]=state;if(state[18]!==2&&id!==me&&hypot(x-sim.p.x,z-sim.p.z)<32)option('Tow driver '+id,'ask',id)}
+     for(const state of states){const [id,x,z]=state;if(state[18]!==2&&state[18]!==5&&id!==me&&hypot(x-sim.p.x,z-sim.p.z)<32)option('Tow driver '+id,'ask',id)}
      if(!group.querySelector('button'))group.append('Move closer to an orange anchor or another driver.')
    }
    option('Right truck','right')
@@ -176,6 +176,8 @@ export function createRescue(stages,send){
  // Cable and magnet of one helicopter. The heavy magnet swings on its own.
  // The light cable follows between the two ends, bowing in the wind and
  // going slack when the magnet rests on the ground.
+ // Where the magnet touches: the roof rack and the Jeep's roll bar.
+ const lids={expedition:[0,1.16,0],jeep:[0,.97,.48]}
  const LINKS=14,GRAVITY=-9.81
  const place=new T.Matrix4(),size=new V(),turn=new T.Quaternion(),still=new V(),axis=new V()
  function hoist(scene,data,craft,load,dt,height){
@@ -193,7 +195,7 @@ export function createRescue(stages,send){
    if(!s.length)s.length=data[3]
    const length=s.length
    if(load){
-     const roof=new V(0,load.model.roof??.86,0).add(load.p).sub(top)
+     const roof=new V(...lids[load.model.body]??[0,load.model.roof??.86,0]).applyQuaternion(load.q).add(load.p).sub(top)
      carry(s,v.toArray(),roof.toArray(),load.v.toArray(),dt)
      axis.set(0,1,0).applyQuaternion(load.q)
    }else{
@@ -215,7 +217,7 @@ export function createRescue(stages,send){
    if(h.fresh)nodes.forEach((n,i)=>{n.p.copy(end).multiplyScalar(i/LINKS);n.old.copy(n.p)})
    h.fresh=false
    // The rocking magnet leaves a little play that a taut cable never shows.
-   const reach=end.length(),rest=(reach+max(0,length-REACH-reach-.05))/LINKS
+   const reach=end.length(),rest=(reach+(load?0:max(0,length-REACH-reach-.05)))/LINKS
    const steps=max(1,Math.round(min(dt,.05)*120)),k=min(dt,.05)/steps
    const slack=rest*LINKS-reach>.03
    for(let step=0;step<steps;step++){

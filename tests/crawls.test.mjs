@@ -41,7 +41,7 @@ test('gates are drivable ground, apart and unique',()=>{
  }
 })
 test('crawls are for crawlers',()=>{
- for(const e of events){
+ for(const e of events.filter(e=>!e.ring)){
    assert.equal(eligible(e,'heli'),false)
    assert.equal(eligible(e,racer.body),!e.crawl)
    for(const m of fleet)assert.ok(eligible(e,m.body))

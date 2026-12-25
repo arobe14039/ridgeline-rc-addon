@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.32.0
+
+- Rebuilt the Kestrel H1 as a real RC helicopter: a painted canopy over open carbon frames, with the motor, battery, servos, swashplate, rotor head, belt-drive tail boom and skids all modeled. The rotor blades blur as they spin and the swashplate tips with your stick.
+- The magnet now swings on its cable. It lags when you speed up, swings through when you stop, trails in fast flight, bumps into obstacles and drags along the ground, and a longer line swings more slowly.
+- The new electromagnet has a green ring that lights when it is on. A dropped truck leaves the cable swinging.
+
+## 1.31.1
+
+- Fixed a thin black and white line that crossed the track and other surfaces on High and Ultra graphics.
+
+## 1.31.0
+
+- Added the Swift A1, a stunt plane that takes off, flies and lands on every course. Pick it in the Vehicle tab.
+- Push the stick all the way over to roll, loop or corkscrew once you are above stunt height. Ease off and the plane levels itself.
+- Short runways: a chalked strip on Dry Lake, two taped strips in the kitchen, one on the playroom rug and one on the bed, and a test strip at the Proving Ground.
+- Four ring trials against the clock: Canyon Rings, Countertop Rings, Bedroom Rings and Training Rings, with saved bests and ghosts.
+
 ## 1.30.0
 
 - Graphics now has four levels: Low, Medium, High and Ultra. Choose one under Settings in the menu, or press F8 or the home screen button to step through them.

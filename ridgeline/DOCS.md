@@ -99,9 +99,37 @@ Choose **Kestrel H1** in the game menu on any course. Release the controls to ho
 | Cycle camera | C | Y |
 | Recover | R | B |
 
-For a pickup, switch to the overhead view and hover above a truck. The starting altitude and line length work on flat ground. Use the winch to position the puck near the roof. Switch the magnet on to grab the nearest available truck within 1.3 game units. No driver approval is needed. An armed magnet glows green and the HUD shows the attached driver's number. Ascend, carry the truck, lower it gently and switch off to release. The line adjusts from 0.75 to 12 game units. Carrying a truck reduces climbing and forward speed.
+For a pickup, switch to the overhead view and hover above a truck. The starting altitude and line length work on flat ground. Use the winch to position the puck near the roof. Switch the magnet on to grab the nearest available truck within 1.3 game units. No driver approval is needed. An armed magnet glows green and the HUD shows the attached driver's number. Ascend, carry the truck, lower it gently and switch off to release. The magnet swings with your flying, so slow down early and let it settle, or reel in for a shorter, quicker swing. The line adjusts from 0.75 to 12 game units. Carrying a truck reduces climbing and forward speed.
 
 Drivers can detach with T or D-pad right. The magnet ignores aircraft, trucks in the garage and vehicles already on a line. A disconnect, recovery or vehicle change also releases the load. Truck-to-truck towing still requires acceptance.
+
+## Swift A1 stunt plane
+
+Choose **Swift A1** in the Vehicle tab on any course. It waits on the nearest runway. Hold the throttle and it lifts off about halfway down the strip. Pull back to leave sooner.
+
+| Action | Keyboard | Xbox | Phone |
+| --- | --- | --- | --- |
+| Throttle | W | RT | Throttle |
+| Slow down, flaps, brakes | S | LT | Slow |
+| Bank and turn | A / D | Left stick left / right | Slide the wheel sideways |
+| Climb and dive | Down / Up arrow | Left stick back / forward | Slide the wheel down / up |
+| Flips and rolls | Space or Shift with a direction | Stick all the way over | Wheel all the way over |
+| Back to a runway | R | B | Recover button |
+
+Part stick banks and climbs, and the plane levels itself when you let go. With the stick all the way over it keeps rolling or looping until you ease off. Hold two directions on the keyboard for a corkscrew. The readout beside **ALT** says when you are at stunt height. Rolls and loops start above 4.5 game units, and outside loops, nose down, above 15.
+
+To land, line up with a runway and hold the slow control. The flaps come out and the plane settles by itself. Hitting scenery, or the ground too hard, ends the flight and puts you back on the nearest runway. At the edge of a course the plane turns itself around.
+
+| Course | Runways | Ring trial |
+| --- | --- | --- |
+| Red Rock Pass | Dry Lake strip | Canyon Rings |
+| Kitchen Workshop | Countertop strip, Paddock strip | Countertop Rings |
+| Playroom Speedway | Playmat strip, Bed Top strip | Bedroom Rings |
+| Proving Ground | Test strip | Training Rings |
+
+Ring trials start from the first runway in each row. Accept the prompt there or pick the trial in the Drive tab. The clock starts on the take-off run and stops at the last ring. Fly through the rings in order, from either side. The next ring is orange, and an arrow points to it when it is out of view. If you miss one, fly back through it. After a crash you carry on from the last ring with the clock running. Best runs and ghosts work as in the other trials.
+
+The plane cannot tow, be towed or be picked up by the helicopter.
 
 ## Time trials
 

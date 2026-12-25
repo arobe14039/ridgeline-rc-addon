@@ -20,7 +20,9 @@ const round=n=>Math.round(n*1000)/1000
 const xyz=v=>[v.GetX(),v.GetY(),v.GetZ()]
 const bodyPos=s=>[s.state[1],s.state[7],s.state[2]]
 const distance=(a,b)=>hypot(...a.map((v,i)=>v-b[i]))
-const airborne=s=>s?.state?.[18]===2
+const hoist=s=>s?.state?.[18]===2
+// Neither the helicopter nor the plane is towed, lifted or pushes props.
+const airborne=s=>hoist(s)||s?.state?.[18]===5
 const parked=s=>!s?.state||s.state[46]||Date.now()-s.lastUpdate>1500
 const send=(s,msg)=>{if(s.readyState===1)s.send(JSON.stringify(msg))}
 
@@ -202,14 +204,14 @@ export function sharedRoom(room){
    w+=(clamp(tilt*.12,-.22,.22)-roll)*46*dt-w*5*dt
    sag+=v*dt;roll+=w*dt
    requests=requests.filter(l=>l.until>Date.now()&&!parked(driver(l.a))&&!parked(driver(l.b)))
-   for(const s of drivers)if(airborne(s)&&!parked(s)&&!busy(s)){
+   for(const s of drivers)if(hoist(s)&&!parked(s)&&!busy(s)){
      links.push({a:s.id,b:0,index:-2,length:2.5,rate:0,on:false,hoist:createHoist()})
    }
    links=links.filter(l=>{
      const a=driver(l.a),b=driver(l.b)
      if(parked(a))return false
      if(l.index===-2){
-       if(!airborne(a))return false
+       if(!hoist(a))return false
        if(Date.now()>l.until)l.rate=0
        l.length=clamp(l.length+l.rate*3.2*dt,.75,12)
        const [x,y,z]=bodyPos(a),p=[x,y-.74,z]
@@ -280,7 +282,7 @@ export function updateTruck(s,a){
  const key=a.slice(17,44).join(',')
  if(s.key!==key){
    s.key=key
-   s.mass=a[17]===2?4:tune(fleet[a[17]],a.slice(18,44)).mass
+   s.mass=a[17]===2?4:a[17]===5?1.2:tune(fleet[a[17]],a.slice(18,44)).mass
  }
  s.lastUpdate=Date.now()
  s.state=[s.id,...a]
