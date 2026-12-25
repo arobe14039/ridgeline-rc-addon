@@ -4,6 +4,10 @@
 
 - Every vehicle in the menu now shows a picture, rendered from its real model with factory paint.
 
+## 1.31.1
+
+- Fixed a thin black and white line that crossed the track and other surfaces on High and Ultra graphics.
+
 ## 1.31.0
 
 - Added the Swift A1, a stunt plane that takes off, flies and lands on every course. Pick it in the Vehicle tab.
