@@ -7,6 +7,9 @@ import {dressOffroad} from './offroadscape.js'
 import {basin,south,north} from './offroad.js'
 import {grain} from './surface.js'
 import {trafficCone} from './pantry.js'
+import {openLarder} from './larder.js'
+import {bakery} from './bakes.js'
+import {bringToLife} from './life.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -156,33 +159,12 @@ export function buildKitchen(){
  const papier=mat(0xfffafa,{map:news,flatShading:true,roughness:.93})
  const hill=new T.Mesh(paper,papier);hill.castShadow=hill.receiveShadow=true;scene.add(hill)
  for(const side of [-1,1])for(let i=0;i<4;i++)box(tape,-11+side*6.96,.032,-4-4*i,1.38,.025,.55,0,0,(rand()-.5)*.36)
- const labels=['CHERRY','CITRUS','LIME'].map((flavor,i)=>{
-   const label=paint(1024,512,(c,w,h)=>{
-     c.fillStyle=['#cf2321','#f68121','#007880'][i];c.fillRect(0,0,w,h)
-     for(let k=0;k<2;k++){
-       c.save();c.translate(256+k*512,256);c.rotate(-.13)
-       c.fillStyle='#fff0ce';c.textAlign='center'
-       c.font='bold 26px sans-serif';c.fillText('★   TRAIL   ★',0,-125)
-       c.font='italic bold 150px Georgia';c.fillText('Fizz',0,24)
-       c.lineWidth=9;c.strokeStyle='#fff0ce';c.beginPath();c.moveTo(-135,48);c.quadraticCurveTo(0,25,140,55);c.stroke()
-       c.font='bold 38px sans-serif';c.fillText(flavor,0,112)
-       c.font='18px sans-serif';c.fillText('SPARKLING   •   330 ml',0,161)
-       c.restore()
-     }
-   })
-   return mat(0xffffff,{map:label,metalness:.26,roughness:.31})
- })
+ // Soup cans hold up the bridge and roll about the slalom.
+ const larder=openLarder(scene,shadow),bakes=bakery({add,mat,paint,rand,box,ring,cylinder})
  cans.forEach(([x,z],i)=>{
-   if(i>=4)part(i-4)
-   shade(x,z,3.6,3.6)
-   const body=new T.LatheGeometry([[.85,.08],[.98,.21],[1,.27],[1,2.78],[.85,3.06]].map(v=>new T.Vector2(...v)),64)
-   for(let k=0;k<body.attributes.uv.count;k++)body.attributes.uv.setY(k,body.attributes.position.getY(k)/3.1)
-   add(body,labels[i%3],x,0,z,0,PI/2+.24*sin(i))
-   for(const y of [.086,3.09])ring(foil,x,y,z,.854,.061)
-   cylinder(foil,x,3.045,z,.846,.055)
-   ring(foil,x,3.075,z,.66,.016)
-   add(new T.TorusGeometry(.15,.05,8,22).scale(1,1.75,1),foil,x,3.1,z,PI/2)
-   endPart()
+   const size=[1.04,3.15/2.91,1.04],turn=i*2.2+.4
+   if(i<4){shade(x,z,3.6,3.6);larder.stand('soup',x,0,z,turn,size)}
+   else{larder.carry(part(i-4),'soup',turn,size,items[i-4].y,x,z,1);endPart()}
  })
  // Bend the actual ramp and slat vertices with the server spring.
  bending=true
@@ -220,35 +202,22 @@ export function buildKitchen(){
    const path=new T.CatmullRomCurve3([new T.Vector3(x,4.39,-13.3),new T.Vector3(x,3.88,-11),new T.Vector3(x,4.39,-8.7)])
    add(new T.TubeGeometry(path,18,.036,6,false),cream,0,0,0)
  }
- const pages=mat(0xffedcc,{map:paint(16,128,c=>{
-   for(let i=0;i<128;i++){c.fillStyle='hsl(40 34% '+(68+rand()*31)+'%)';c.fillRect(0,i,16,1)}
- })})
- const covers=[blue,red,dark,yellow]
- books.forEach(([x,z,w,d,y],i)=>{
-   part(23+i)
-   const m=covers[i%4]
-   box(pages,x,y-.117,z,w-.13,.17,d-.12,.025)
-   for(const dy of [-.215,-.02])box(m,x,y+dy,z,w,.04,d,.019)
-   box(m,x-w/2+.07,y-.116,z,.16,.23,d,.071)
-   for(const side of [-1,1])box(cream,x+side*(w/2-.24),y+.006,z,.024,.008,d-.48)
-   endPart()
- })
+ books.forEach(([x,z,w,d,y],i)=>{part(23+i);bakes.book(x,y,z,w,d,i);endPart()})
  for(const [i,[x,r]] of rollers.entries()){
-   part(14+i)
-   add(new T.CylinderGeometry(r,r,6.2,6),covers[i%4],x,r,6,PI/2)
-   add(new T.ConeGeometry(r,.51,6),cream,x,r,2.65,-PI/2)
-   add(new T.ConeGeometry(.045,.15,6),dark,x,r,2.4,-PI/2)
-   add(new T.CylinderGeometry(r,r,.35,16),foil,x,r,9,PI/2)
+   part(14+i);bakes.pencil(x,r,r,i);endPart()
    shade(x,6,.9,8)
-   endPart()
  }
- const glaze=mat(0x2c9095,{roughness:.16})
+ // A mug of coffee, with the froth it was poured with.
  shade(18,-15,7,7)
- const cup=new T.LatheGeometry([[0,.04],[1.74,.04],[1.93,.19],[2.12,4.3],[2.08,4.4],[1.95,4.4],[1.91,4.25],[1.8,.33],[0,.33]].map(v=>new T.Vector2(...v)),72)
- add(cup,glaze,18,0,-15)
- ring(cream,18,4.38,-15,2.02,.088)
- cylinder(mat(0x321104,{roughness:.18}),18,3.9,-15,1.935,.05)
- add(new T.TorusGeometry(1.22,.248,12,48).scale(1,1.19,1),glaze,19.96,2.34,-15)
+ larder.stand('mug',18.5,0,-15,0,[1.5,4.4/3.85,1.6])
+ const froth=paint(512,512,(c,w,h)=>{
+   const g=c.createRadialGradient(256,256,20,256,256,256);g.addColorStop(0,'#5a2f14');g.addColorStop(.72,'#43200c');g.addColorStop(.93,'#8a5a30');g.addColorStop(1,'#c79a66')
+   c.fillStyle=g;c.fillRect(0,0,w,h)
+   for(let i=0;i<900;i++){const a=rand()*7,r=232-60*rand()**3,s=1+rand()*5;c.strokeStyle='#e9c79a55';c.lineWidth=.8;c.beginPath();c.arc(256+r*cos(a),256+r*sin(a),s,0,7);c.stroke()}
+   for(let i=0;i<30;i++){c.strokeStyle='#a8713e33';c.lineWidth=2+rand()*7;c.beginPath();c.arc(256+rand()*40-20,256+rand()*40-20,40+rand()*170,rand()*7,rand()*7);c.stroke()}
+ })
+ const coffee=new T.CircleGeometry(1.72,48).rotateX(-PI/2)
+ add(coffee,mat(0xffffff,{map:froth,roughness:.22}),18,3.72,-15)
  // Tape lanes and a worn checker strip at the staging area.
  const grid=paint(1024,128,(c,w,h)=>{
    c.fillStyle='#fff2d4';c.fillRect(0,0,w,h)
@@ -292,11 +261,13 @@ export function buildKitchen(){
  target=loose.at(-1)
  add(new T.PlaneGeometry(bw-.8,bd-.33),mat(0xffffff,{map:title,transparent:true}),bx,by+.009,bz,-PI/2)
  endPart()
- const {settle}=furnish({shadow,part,endPart,scene,patches,box,mat,add,paint,ring,cylinder,shade,foil,cream,card,dark,red,blue,yellow,rand})
+ const {settle}=furnish({shadow,part,endPart,scene,patches,box,mat,add,paint,ring,cylinder,shade,foil,cream,card,dark,red,blue,yellow,rand,larder,bakes})
  const models={placard,flag:({tint})=>flag(0,0,0,tint?yellow:red),cone:trafficCone({add,mat,paint,rand})}
  const scanned=dressOffroad({scene,image,loose:debris[1].filter(o=>o.scan),box,cylinder,add,mat,ring,shade})
- const drawn=drawDebris(scene,debris[1].filter(o=>!o.scan),spec=>piece(()=>models[spec.kind](spec)))
- const props=debris[1].map(spec=>spec.scan?scanned[spec.kind](spec):drawn.find(item=>item.spec===spec))
+ const drawn=drawDebris(scene,debris[1].filter(o=>!o.scan&&!o.larder),spec=>piece(()=>models[spec.kind](spec)))
+ const goods=larder.loose(debris[1].filter(o=>o.larder),solid)
+ const props=debris[1].map(spec=>spec.larder?goods.find(item=>item.spec===spec):spec.scan?scanned[spec.kind](spec):drawn.find(item=>item.spec===spec))
+ const life=bringToLife({scene,larder,add,mat,paint,rand,shadow})
  // Batch static geometry by material to keep draw calls down.
  for(const [m,parts] of batches){
    const item=new T.Mesh(mergeGeometries(parts),m)
@@ -318,10 +289,10 @@ export function buildKitchen(){
      pos.needsUpdate=true
    }
  }
- return {scene,height,solid,loose,props,bridge,deflect,update(dt,x=0,z=0){
+ return {scene,height,solid,loose,props,train:life.train,movers:life.movers,bridge,deflect,update(dt,x=0,z=0){
    // Keep shadow resolution local even at the far corners.
    follow(sun,x,z,-19,22,-20)
-   time+=dt;settle(solid)
+   time+=dt;settle(solid);larder.settle(solid);life.update(dt,x,z)
    flecks.position.set(.55*sin(time*.43),.28*sin(time*.65),.24*cos(time*.61))
  }}
 }

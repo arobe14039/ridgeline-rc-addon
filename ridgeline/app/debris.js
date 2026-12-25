@@ -249,7 +249,7 @@ export async function createDebris(items,{ground,posts=[]}){
          bodies.SetLinearVelocity(item.body.GetID(),vec);bodies.ActivateBody(item.body.GetID())
          break
        }
-       const reach=NEAR+hypot(m.v.x,m.v.z)*.12
+       const reach=NEAR+hypot(m.v.x,m.v.z)*.12+(item.spec.wide??0)*.6
        if(dx*dx+dz*dz<reach*reach&&abs(item.p.y-m.p.y)<12){wake(item,!!m.own);break}
      }
    }
@@ -296,7 +296,7 @@ export async function createDebris(items,{ground,posts=[]}){
        }
      }else{
        if(a.dirty){a.dirty=false;if(a.own)settled.push(a)}
-       if(!vehicles.some(m=>hypot(m.p.x-a.p.x,m.p.z-a.p.z)<NEAR+3+hypot(m.v.x,m.v.z)*.15)&&![...active].some(b=>b.awake&&abs(b.p.x-a.p.x)<4&&abs(b.p.z-a.p.z)<4))rest(a)
+       if(!vehicles.some(m=>hypot(m.p.x-a.p.x,m.p.z-a.p.z)<NEAR+3+(a.spec.wide??0)*.6+hypot(m.v.x,m.v.z)*.15)&&![...active].some(b=>b.awake&&abs(b.p.x-a.p.x)<4&&abs(b.p.z-a.p.z)<4))rest(a)
      }
    }
    if(self&&(jx||jz)){

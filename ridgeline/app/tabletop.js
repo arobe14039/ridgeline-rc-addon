@@ -8,7 +8,7 @@ export const tablePlaces=[
  ['Tin Can Crossing',0,-11,'Stick bridge'],['The Library',11,-11,'Book steps'],
  ['Pencil Flats',-10,7,'Rollers'],['Soda Slalom',12,7,'Tin cans'],
  ['Pantry Pass',0,-37,'High bridge'],['Flour Alps',-39,-27,'Baking slopes'],
- ['Dish Stack',39,-30,'Porcelain steps'],['Rolling Pins',-39,6,'Log crawl'],
+ ['Dish Stack',39,-30,'Porcelain steps'],['Chopsticks',-39,6,'Log crawl'],
  ['Citrus Grove',39,5,'Fruit slalom'],['The Mixer',-45,29,'Banked turn'],
  ['Kitchen Cup',0,47,'Rhythm jumps'],['Toast Bend',38,31,'Banked turn'],
  ['Pit Paddock',0,32,'RC service'],['Whisk Alley',-50,53,'Slalom'],
