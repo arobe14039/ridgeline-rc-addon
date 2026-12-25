@@ -13,6 +13,8 @@ const files=[
  'node_modules/@fontsource/barlow/files/barlow-latin-500-normal.woff2',
  'node_modules/@fontsource/barlow/files/barlow-latin-700-normal.woff2'
 ]
+// Menu pictures, one per vehicle. See tools/vehicle-cards.cjs.
+files.push(...fs.readdirSync(__dirname).filter(name=>/^card-[\w-]+\.webp$/.test(name)))
 const template=fs.readFileSync(__dirname+'/index.html','utf8')
 const hash=createHash('sha256').update(template).update(fs.readFileSync(__filename))
 const assets=new Map()
@@ -38,7 +40,7 @@ imports.three=urls['node_modules/three/build/three.module.js']
 const html=template.replaceAll('__ASSET_ROOT__/', '/')
  .replace(/url\(['"]?\/([^'")]+)['"]?\)/g,(match,file)=>urls[file]?'url("'+urls[file]+'")':match)
  .replace('__IMPORTS__',JSON.stringify({imports}))
- .replace('__IMAGES__',JSON.stringify(Object.fromEntries(Object.entries(urls).filter(([name])=>name.endsWith('.jpg')))))
+ .replace('__IMAGES__',JSON.stringify(Object.fromEntries(Object.entries(urls).filter(([name])=>/\.(jpg|webp)$/.test(name)))))
  .replace('__ENTRY__',prefix+'/game.js').replaceAll('__BUILD_ID__',build)
 const server=require('http').createServer((req,res)=>{
  const path=req.url.split('?')[0]
@@ -55,7 +57,7 @@ const server=require('http').createServer((req,res)=>{
  const data=immutable.get(req.url)??assets.get(versioned?path.slice(prefix.length):path)
  if(!data)return res.writeHead(404).end()
  if(versioned||immutable.has(req.url))res.setHeader('Cache-Control','public, max-age=31536000, immutable')
- res.writeHead(200,{'Content-Type':path.endsWith('.js')?'text/javascript':path.endsWith('.jpg')?'image/jpeg':path.endsWith('.txt')?'text/plain':'font/woff2'}).end(data)
+ res.writeHead(200,{'Content-Type':path.endsWith('.js')?'text/javascript':path.endsWith('.jpg')?'image/jpeg':path.endsWith('.webp')?'image/webp':path.endsWith('.txt')?'text/plain':'font/woff2'}).end(data)
 })
 const {sharedRoom,updateTruck}=require('./room.js')
 const {createRoom,listLobbies}=require('./lobby.cjs')

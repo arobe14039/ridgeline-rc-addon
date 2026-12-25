@@ -782,6 +782,12 @@ function vehiclePane(pane){
    const [title,label,note]=fleetNotes[index]
    const b=button(title,act(()=>choose(index)),{lead:true,detail:note,pressed:index===selection})
    b.setAttribute('aria-label',label)
+   const src=boot.card(fleet[index].id)
+   if(src){
+     const shot=document.createElement('span'),image=new Image()
+     shot.className='shot';image.alt='';image.src=src
+     shot.append(image);b.prepend(shot)
+   }
    return b
  }),'')
  chooser.id='vehicles'
