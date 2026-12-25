@@ -108,7 +108,7 @@ export const gymkhana=defineVehicle({
 export const atvInch=.03
 const quad=[],quadRide=.13,quadHub=13*atvInch
 for(const s of [-1,1]){
- for(const z of [-28,-8,8,28])quad.push([s*6,13.5,z,3])
+ for(const z of [-28,-8,8,28])quad.push([s*6,14,z,3])
  for(const z of [-28,-16,20,36])quad.push([s*16,35,z,4])
  quad.push([s*18.5,16,4,3],[s*13,46.5,-7,2],[s*8,24,-36,3.5])
 }

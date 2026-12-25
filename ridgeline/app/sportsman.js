@@ -165,8 +165,8 @@ function finishes(){
  })
  grain.colorSpace=T.NoColorSpace;grain.wrapS=grain.wrapT=T.RepeatWrapping;grain.repeat.set(4,4)
  return shared={
-  plastic:mat(0x2b2d30,0,.66,{bumpMap:grain,bumpScale:.35}),panel:mat(0x232528,0,.72),deep:mat(0x111214,0,.85),
-  coat:mat(0x26282a,.2,.5),vinyl:mat(0x1c1d1f,0,.62,{bumpMap:grain,bumpScale:.25}),frame:mat(0x17181a,.25,.48),
+  plastic:mat(0x2b2d30,0,.84,{bumpMap:grain,bumpScale:.35}),panel:mat(0x232528,0,.86),deep:mat(0x111214,0,.85),
+  coat:mat(0x26282a,.1,.66),vinyl:mat(0x1c1d1f,0,.78,{bumpMap:grain,bumpScale:.25}),frame:mat(0x17181a,.15,.58),
   cast:mat(0x73777a,.65,.5),steel:mat(0xb9bdc0,.9,.24),dark:mat(0x4a4d50,.75,.38),rubber:mat(0x141415,0,.85),
   tread:mat(0x2a2b2c,0,.84),wall:mat(0x222324,0,.8),amber:mat(0xe87a10,.05,.25,{emissive:0x5a2400}),red:mat(0xa81410,.1,.2,{emissive:0x2a0201}),
   smoke:mat(0x120a0b,.2,.1),mirror:mat(0xdfe5e8,.9,.12),led:mat(0xffffff,.1,.2,{emissive:0xb8c4cc}),white:mat(0xe9ebec,0,.4),

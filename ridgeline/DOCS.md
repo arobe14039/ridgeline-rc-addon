@@ -106,6 +106,14 @@ Choose **Gymkhana Subaru STI** in the game menu. It copies Travis Pastrana's 202
 
 It is made for the Red Rock Rally. It grips dirt better than the Apex and the Midget, turns harder at speed and settles quickly after a crest. Hold the throttle out of bends, and turn while tapping the brake to slide. Time trials and laps work on every course. Crawls are for the trucks. The garage offers the Apex options except body paint, because the livery covers the body.
 
+## Polaris Sportsman 570
+
+[View the Sportsman on Red Rock Pass](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/sportsman-570.jpg)
+
+Choose **Polaris Sportsman 570** in the game menu. It follows the 2025 Sportsman 570 Premium in Storm Gray: a 50.5 in wheelbase, 83 in long, on 26 in tires and 14 in wheels. The struts, rear arms, drive shafts and springs move with the wheels, and the handlebar turns with the steering. The RC antenna is the only addition and is cosmetic.
+
+It drives in 4H and 4L like the trucks, with a higher top speed, a softer ride and quicker steering. It may enter every race and rock crawl. The wheelbase is short, so on a sharp crest the belly can touch before the rear wheels climb. Back up and take it with some speed. In the garage, drag up to look underneath. Bumpers, racks and lights are part of the model, so those options are hidden.
+
 ## Kestrel H1 rescue helicopter
 
 Choose **Kestrel H1** in the game menu on any course. Release the controls to hover. The Controls button lists the pilot controls in place of the truck garage.
@@ -259,7 +267,7 @@ The Kitchen's offroad end uses Poly Haven's CC0 scans [CheeseBox 01](https://pol
 
 Sound starts after a click, tap or key press. Browsers do not count controller buttons, so when you play with a controller alone the game asks you to click or press any key once. To skip that in Chrome or Edge, open the site settings from the icon beside the address and set Sound or Media autoplay to Allow. Settings has a Sound switch, saved in this browser. Sound pauses in menus and the garage.
 
-- Motors: the trail trucks have brushed motors with audible gears, the Apex and the MG Midget smoother brushless ones. Pitch follows the real motor speed, so gearing and motor upgrades change it, and a motor under load growls.
+- Motors: the trail trucks have brushed motors with audible gears, the Apex and the MG Midget smoother brushless ones. Pitch follows the real motor speed, so gearing and motor upgrades change it, and a motor under load growls. The Sportsman has a four-stroke engine that idles at a stop and revs ahead of its belt drive.
 - Tires sound different on dirt, rock, grass, mud, water, wood, paper, plastic track and carpet, and when they slide.
 - Landings, crashes and loose objects use recordings of real wood, plastic, tin, glass, stone and more.
 - The helicopter has blade slap and gear whine. The plane has propeller snarl and wind that build with speed.

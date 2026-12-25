@@ -26,10 +26,12 @@ const materials={cone:['plastic',.8],bigcone:['plastic',.6],placard:['wood',1.1]
 // the speed its loop was built at, and the shell's resonances.
 const voices={
  crawler:{loop:'brushed',base:100,idle:16,top:215,level:.5,body:[[430,2.4,7],[1050,3,6],[2700,3,3]]},
- road:{loop:'brushless',base:150,idle:24,top:390,level:.44,body:[[620,2.4,5],[1700,3,5],[3600,3,3]]}
+ road:{loop:'brushless',base:150,idle:24,top:390,level:.44,body:[[620,2.4,5],[1700,3,5],[3600,3,3]]},
+ // A four-stroke single idles at a stop, and its belt drive lets it rev ahead of the wheels.
+ thumper:{loop:'thumper',base:60,idle:21,top:104,level:.6,engine:true,body:[[120,1.6,4],[330,2.4,4],[1250,2.5,2]]}
 }
 const voiceOf=model=>voices[model.voice]??voices[model.road?'road':'crawler']
-const loops=['brushed','brushless','gears','rotor','helimotor','prop','servo','scuff','slide','wind',...['dirt','grass','mud','water','wood','plastic','stone','carpet','paper'].map(n=>'roll-'+n)]
+const loops=['brushed','brushless','gears','rotor','helimotor','prop','servo','thumper','scuff','slide','wind',...['dirt','grass','mud','water','wood','plastic','stone','carpet','paper'].map(n=>'roll-'+n)]
 
 export function engine(ctx,load){
  const node=(type,props={})=>{
@@ -159,12 +161,13 @@ export function engine(ctx,load){
    const {motor,gears,cover}=shell(kind)
    flutter+=dt
    const turns=v.idle*unit(rpm*12)+(v.top*rpm)*[1,.82,1.25][pick.motor??0]-load*7+(.5+rpm*2.2)*(.8*Math.sin(flutter*9.1)+.6*Math.sin(flutter*23.7))
+   const revs=v.engine?v.idle+(v.top-v.idle)*min(1.05,.5*throttle+.5*rpm)+.7*Math.sin(flutter*9.1)+.5*Math.sin(flutter*23.7):turns
    // A loaded motor growls. Off the throttle only the gears whir down.
-   const turning=unit(rpm*11),force=.16+.36*throttle+.4*load+.42*unit(rpm)*(.2+.8*throttle)
-   motor(turning*force*v.level,turns/v.base,undefined,.03)
-   gears(turning*(.05+.16*rpm+.13*load)*(kind==='road'?.45:1),.35+rpm*(low?1:1.35),undefined,.04)
+   const turning=v.engine?1:unit(rpm*11),force=.16+.36*throttle+.4*load+.42*unit(rpm)*(.2+.8*throttle)
+   motor(turning*force*v.level,revs/v.base,undefined,.03)
+   gears(unit(rpm*11)*(.05+.16*rpm+.13*load)*(kind==='road'?.45:1),.35+rpm*(low?1:1.35),undefined,.04)
    set(cover,1700+4200*unit(rpm)+4300*load)
-   set(chopLevel.gain,kind==='road'?0:.011*throttle*(1-unit(rpm*2.5)))
+   set(chopLevel.gain,kind!=='crawler'?0:.011*throttle*(1-unit(rpm*2.5)))
    const contact=unit(s.wheels.reduce((n,w)=>n+w.load,0)/9.81)
    const slip=max(0,...s.wheels.map(w=>w.load?w.slip:0))
    tires(speed,contact,slip,dt)

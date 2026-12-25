@@ -19,18 +19,31 @@ test('the Sportsman has the real proportions and may enter crawls',()=>{
  assert.ok(Math.abs(sportsman.radius*2/atvInch-26)<.01)
  for(const e of events)assert.equal(eligible(e,'atv'),!e.ring)
 })
-for(const event of events.filter(e=>e.crawl))test('the Sportsman clears '+event.name+' clean',()=>{
+// Creep towards each gate in 4L. When the short belly hangs on a rock, back up
+// and take it with a run, as a driver would.
+function attempt(event){
  const car=new Crawler(heights[event.course],tune(sportsman,[])),lap=new Lap(event,STEP)
  car.reset(event.start.x,event.start.z,event.start.a)
+ let still=0,back=0,run=0,stuck=0
  for(let i=0;i<115/STEP&&!lap.done;i++){
    const g=event.gates[lap.running?lap.next:0],yaw=Math.atan2(car.p.x-g.x-g.dx*.5,car.p.z-g.z-g.dz*.5)
-   car.step(Math.max(.25,Math.min(1,(1.3-car.v.length())*2.5)),Math.max(-1,Math.min(1,2.5*Math.sin(yaw-car.yaw))),false,true)
+   still=car.v.length()<.12&&i>2/STEP&&!back&&!run?still+STEP:0
+   if(still>1.5){back=1.6;still=0;stuck++}
+   const reverse=back>0;if(reverse&&(back-=STEP)<=0){back=0;run=2.5}
+   if(run>0)run=Math.max(0,run-STEP)
+   const aim=Math.max(-1,Math.min(1,2.5*Math.sin(yaw-car.yaw)))
+   car.step(reverse?-1:run?1:Math.max(.25,Math.min(1,(1.3-car.v.length())*2.5)),reverse?0:aim,false,true)
    if(event.course===1){bumpProps(car);kitchenPosts.bump(car)}else if(event.course===2)guard(car,STEP)
    else if(event.course===4){wade(car,STEP);yardPosts.bump(car)}
    lap.step(car)
  }
+ return {car,lap,stuck}
+}
+for(const event of events.filter(e=>e.crawl))test('the Sportsman clears '+event.name+' clean',()=>{
+ const {car,lap,stuck}=attempt(event)
  assert.ok(lap.done,'stopped at gate '+lap.next+' '+JSON.stringify(car.p))
  assert.equal(lap.penalty,0)
+ assert.ok(stuck<=3,'hung up '+stuck+' times')
  assert.ok(upright(car)>.2)
 })
 test('the Sportsman outruns the trucks, corners flat out upright and stops',()=>{

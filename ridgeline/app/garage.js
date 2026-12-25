@@ -7,6 +7,8 @@ import {localStats} from './units.js'
 
 const $=id=>document.getElementById(id)
 const stats=model=>localStats(metric(model))
+// Vehicles with an underside worth a look.
+const hasUnderside=base=>hasDriveline(base)||base.body==='atv'
 export function createGarage(gl,resize,apply){
  const root=$('garage'),stage=$('gstage')
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(33,1,.1,60)
@@ -72,7 +74,7 @@ export function createGarage(gl,resize,apply){
     if(i===23)angle=2.48
     pitch=i===23?.052:i===22?.53:.29
     // Axles, motor, gearing and skid plates are best seen from below.
-    if([6,7,8,23].includes(i)&&hasDriveline(base)){pitch=-.82;angle=2.05}
+    if([6,7,8,23].includes(i)&&hasUnderside(base)){pitch=-.82;angle=2.05}
    }
    active=i
    buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
@@ -137,13 +139,15 @@ export function createGarage(gl,resize,apply){
    rig=rigs.get(base.id);rig.p.visible=true
    // The Subaru's race livery covers the body, so there is no paint to choose.
    const race=base.road,wrapped=base.body==='gymkhana'
-   buttons.forEach((b,i)=>b.hidden=race&&[16,17,18,19,20,22,23].includes(i)&&!(i===20&&base.body==='midget')||wrapped&&!i)
-   for(const label of $('glist').querySelectorAll('small'))label.hidden=race&&label.textContent==='ARMOR'
-   $('ghelp').textContent='DRAG TO ORBIT'+(hasDriveline(base)?' · DRAG UP TO LOOK UNDERNEATH':'')+' · SCROLL TO ZOOM'
-   $('gname').textContent=base.body==='midget'?'1972 MG MIDGET':base.body==='gymkhana'?'GYMKHANA SUBARU STI':race?'APEX 27':base.body==='jeep'?'SCX30 JEEP CJ-7':base.body==='k10'?'SCX30 CHEVROLET K10':'SUMMIT 01'
+   // The quad has its own bumper, racks and lights. The truck accessories do not fit it.
+   const quad=base.body==='atv'
+   buttons.forEach((b,i)=>b.hidden=quad&&i>15&&i<24||race&&[16,17,18,19,20,22,23].includes(i)&&!(i===20&&base.body==='midget')||wrapped&&!i)
+   for(const label of $('glist').querySelectorAll('small'))label.hidden=(race||quad)&&label.textContent==='ARMOR'||quad&&label.textContent==='BODY'
+   $('ghelp').textContent='DRAG TO ORBIT'+(hasUnderside(base)?' · DRAG UP TO LOOK UNDERNEATH':'')+' · SCROLL TO ZOOM'
+   $('gname').textContent=quad?'POLARIS SPORTSMAN 570':base.body==='midget'?'1972 MG MIDGET':base.body==='gymkhana'?'GYMKHANA SUBARU STI':race?'APEX 27':base.body==='jeep'?'SCX30 JEEP CJ-7':base.body==='k10'?'SCX30 CHEVROLET K10':'SUMMIT 01'
    document.body.classList.add('editing');root.hidden=false
    stage.append(gl.domElement)
-   zoom=base.body==='racer'?.78:base.body==='midget'?.88:base.body==='gymkhana'?.94:1;pitch=.29;angle=2.28
+   zoom=base.body==='racer'?.78:base.body==='midget'?.88:base.body==='gymkhana'?.94:quad?.82:1;pitch=.29;angle=2.28
    select(wrapped?1:0)
  }
  function close(save){
@@ -158,7 +162,7 @@ export function createGarage(gl,resize,apply){
  $('gcancel').onclick=()=>close(false)
  $('gsave').onclick=()=>close(true)
  function orbit(x,y){
-   angle+=x;pitch=T.MathUtils.clamp(pitch+y,hasDriveline(base)?-.95:.045,1.22);dirty=true
+   angle+=x;pitch=T.MathUtils.clamp(pitch+y,hasUnderside(base)?-.95:.045,1.22);dirty=true
  }
  stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]}
  stage.onpointermove=e=>{
@@ -180,7 +184,7 @@ export function createGarage(gl,resize,apply){
   cam.aspect=w/h;cam.updateProjectionMatrix()
   const d=Math.max(5.32,7.3/cam.aspect)*zoom*(pitch<0?1+Math.max(-.06,pitch*.4):1)
   const under=Math.min(1,Math.max(0,-pitch*3))
-  const target=base.road?.55:.87-.08*under
+  const target=base.road?.55:base.body==='atv'?.66:.87-.08*under
   cam.position.set(d*Math.sin(angle)*Math.cos(pitch),target+d*Math.sin(pitch),d*Math.cos(angle)*Math.cos(pitch))
   cam.lookAt(0,target,0)
   const below=cam.position.y<.02
