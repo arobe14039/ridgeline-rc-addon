@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.55.0
+
+- New vehicle: a balsa wood biplane, modeled from a photo of the classic rubber-band flyer. It has bent balsa sheet wings, red plastic struts, nose block and propeller, wire landing gear, a printed cockpit and tail, and AADYNETICS.COM across the top wing. An RC antenna is the only addition.
+- It is slower and lighter than the Swift A1. It lifts off in about half the distance and turns tighter. The blue rubber band winds up when the propeller spins, and the balsa bends as you steer.
+- It uses every runway and can enter every ring trial.
+
 ## 1.54.0
 
 - The Polaris Sportsman 570 now matches studio photos from the side as well as the front. The side panels close the gap ahead of the seat, and the fender legs, footwells and floorboards sit where they do on the real one.

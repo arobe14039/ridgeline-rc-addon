@@ -8,38 +8,55 @@ import {Vector3 as V,Quaternion as Q} from './node_modules/three/build/three.mod
 const {abs,min,max,sin,cos,hypot,atan2,asin,exp,sign,PI}=Math
 const clamp=(x,l,h)=>max(l,min(h,x))
 const smooth=(x,a,b)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)}
-// Height of the axles' contact point below the origin, and half the span.
+// Height of the wheels' contact point below the origin, and half the span.
 export const GEAR=.62,SPAN=1.62
-// Nose-up angle while parked on the tail wheel.
-const REST=.185
+// One table per plane, found by vehicle id.
 export const flight={
+ // Shape: wheels below and ahead of the origin, half span, nose-up angle while
+ // parked on the tail, and the points that must not touch anything solid.
+ gear:GEAR,axle:.4,span:SPAN,rest:.185,run:.13,
+ probes:[[0,0,-1.35],[0,.1,1.2],[-SPAN,.06,.05],[SPAN,.06,.05]],
  // Speeds in units a second: too slow to fly, able to lift off, lifts off by itself.
  stall:6.2,rotate:7.6,unstick:9.8,cruise:.38,thrust:11.5,drag:.0295,
  // Radians a second at full stick, and heights below which it will not go over.
  rollRate:2.7,loopRate:1.9,rudder:.8,rollHeight:4.5,pushHeight:15,
  // Turn rate that comes free with a steep bank.
- turn:1.15
+ turn:1.15,
+ // Speed with full control, and the least speed carried over a loop.
+ firm:9,carry:9
 }
+// A few grams of balsa: slow and floaty, off the ground at once, and it turns
+// in its own length. Little power, so it cannot outrun the Swift.
+export const balsa={...flight,
+ gear:.88,axle:.8,span:1.69,rest:.36,run:.05,
+ probes:[[0,-.14,-1.15],[0,.1,1.4],[-1.69,.2,.04],[1.69,.2,.04],[-1.65,.72,.06],[1.65,.72,.06]],
+ stall:4.4,rotate:5.4,unstick:7,cruise:.42,thrust:9.4,drag:.044,
+ rollRate:2.5,loopRate:2.15,rudder:1,turn:1.4,firm:7,carry:7
+}
+const planes={'balsa-biplane':balsa}
+export const flightOf=model=>planes[model?.id]??flight
 const AHEAD=.6
 // Small stick movements are fine adjustments, the last third is the hard roll.
 export const curve=x=>.4*x+.6*x*x*x
 const Y=new V(0,1,0),fwd=new V(),up=new V(),right=new V(),axis=new V(),spin=new V(),dir=new V(),point=new V(),normal=new V()
 const turnQ=new Q(),goal=new Q(),tilt=new Q()
-const probes=[[0,0,-1.35],[0,.1,1.2],[-SPAN,.06,.05],[SPAN,.06,.05]]
 
 function axes(s){
  fwd.set(0,0,-1).applyQuaternion(s.q);up.set(0,1,0).applyQuaternion(s.q);right.set(1,0,0).applyQuaternion(s.q)
 }
 // `zone` may add solids the height field cannot hold, such as a table top.
 // Bridges and decks overhead are not ground. Anything the wheels could reach is.
-const ground=(s,x,z,y=s.p.y)=>s.height(x,z,y-GEAR-1.5)
-export function altitude(s){return s.p.y-GEAR-ground(s,s.p.x,s.p.z)}
+const ground=(s,x,z,y=s.p.y)=>s.height(x,z,y-flightOf(s.model).gear-1.5)
+export function altitude(s){return s.p.y-flightOf(s.model).gear-ground(s,s.p.x,s.p.z)}
 
+// Height of the origin while the wheels are down and the nose is up by `tilt`.
+const stance=({gear,axle},tilt)=>gear*cos(tilt)-axle*sin(tilt)
 export function park(s,{x,z,a,y}){
- s.yaw=a;s.q.setFromAxisAngle(Y,a).multiply(tilt.setFromAxisAngle(axis.set(1,0,0),REST))
+ const flight=flightOf(s.model)
+ s.yaw=a;s.q.setFromAxisAngle(Y,a).multiply(tilt.setFromAxisAngle(axis.set(1,0,0),flight.rest))
  s.v.set(0,0,0);s.omega.set(0,0,0)
  const h=s.height(x,z,y??Infinity)
- s.p.set(x,h+GEAR-.4*REST,z)
+ s.p.set(x,h+stance(flight,flight.rest),z)
  Object.assign(s,{air:false,wreck:0,crashed:false,pace:0,throttle:0,rotor:0,stickX:0,stickY:0,stunt:null,rudder:0,
    climbOut:false,over:false,rolled:0,looped:0,trick:null,guided:false,fuselage:0,steer:0})
 }
@@ -76,6 +93,7 @@ function tumble(s,dt){
 
 // Taxi, take-off run and landing roll.
 function taxi(s,dt,gas,steering,pitch){
+ const flight=flightOf(s.model),GEAR=flight.gear
  const n=groundNormal(s)
  axes(s)
  const a=s.yaw
@@ -98,8 +116,10 @@ function taxi(s,dt,gas,steering,pitch){
  }
  s.pace=u
  s.p.x+=dx*u*dt;s.p.z+=dz*u*dt
- // The plane tips about its main wheels, ahead of the centre.
- const h=ground(s,s.p.x,s.p.z,s.p.y+.7)+GEAR-.4*REST*(1-smooth(u,2.2,5.5))
+ // Sits on its tail, lifts it as it rolls, then raises the nose as the wing
+ // starts to carry. The plane tips about its wheels, ahead of the centre.
+ const rise=flight.rest*(1-smooth(u,2.2,5.5))+flight.run*smooth(u,5.5,flight.unstick)*(gas>=0?1:0)
+ const h=ground(s,s.p.x,s.p.z,s.p.y+.7)+stance(flight,rise)
  s.v.set(dx*u,0,dz*u)
  const lift=u>flight.rotate&&pitch>.1||u>flight.unstick&&gas>=0
  if(lift||s.p.y-h>.45){
@@ -109,9 +129,6 @@ function taxi(s,dt,gas,steering,pitch){
  }
  s.v.y=(h-s.p.y)/dt*.2
  s.p.y+=(h-s.p.y)*(1-exp(-dt*28))
- // Sits on its tail wheel, lifts the tail as it rolls, then raises the nose
- // as the wing starts to carry.
- const rise=REST*(1-smooth(u,2.2,5.5))+.13*smooth(u,5.5,flight.unstick)*(gas>=0?1:0)
  s.q.slerp(goal.setFromUnitVectors(Y,groundNormal(s)).multiply(turnQ.setFromAxisAngle(Y,s.yaw)).multiply(tilt.setFromAxisAngle(axis.set(1,0,0),rise)),1-exp(-dt*11))
 }
 
@@ -122,7 +139,7 @@ export function soar(s,dt,{gas=0,steering=0,pitch=0,rudder=0},zone){
  if(s.wreck>0){tumble(s,dt);return}
  if(!s.air){taxi(s,dt,gas,clamp(steering+rudder,-1,1),pitch);if(!s.air)return}
  axes(s)
- const {v,p}=s
+ const {v,p}=s,flight=flightOf(s.model),GEAR=flight.gear
  let speed=v.length()
  const h=altitude(s)
 
@@ -154,7 +171,7 @@ export function soar(s,dt,{gas=0,steering=0,pitch=0,rudder=0},zone){
  // ---- Attitude -------------------------------------------------------------
  const pitchNow=asin(clamp(fwd.y,-1,1)),flat=hypot(right.y,up.y)
  const bank=atan2(right.y,up.y),steep=sin(bank)
- const control=smooth(speed,2.5,9)
+ const control=smooth(speed,2.5,flight.firm)
  const near=1-smooth(h,2,9)
  // Hands off, the wings come level: slowly up high, sooner near a runway.
  // Pulling back keeps the bank, so a turn holds itself.
@@ -225,7 +242,7 @@ export function soar(s,dt,{gas=0,steering=0,pitch=0,rudder=0},zone){
  const flaps=gas<0&&!s.stunt?1-gas*1.5:1
  speed+=(flight.thrust*s.throttle-flight.drag*flaps*speed*speed-slip*speed*.9-5.2*dir.y)*dt
  // Enough push to carry any loop over the top.
- if(s.stunt==='loop'&&speed<9)speed+=(9-speed)*dt*4
+ if(s.stunt==='loop'&&speed<flight.carry)speed+=(flight.carry-speed)*dt*4
  speed=clamp(speed,.5,30)
  v.copy(dir).multiplyScalar(speed)
  v.y-=(1-lift)*8.5*dt
@@ -251,7 +268,7 @@ export function soar(s,dt,{gas=0,steering=0,pitch=0,rudder=0},zone){
  // Fell off the edge of the world.
  if(p.y<-7){s.wreck=.01;return}
  // ---- Contact --------------------------------------------------------------
- const floor=ground(s,p.x,p.z),low=p.y-GEAR
+ const floor=ground(s,p.x,p.z),low=p.y-GEAR+flight.axle*min(0,fwd.y)
  if(low<floor){
    const n=groundNormal(s),into=v.dot(n)
    if(up.dot(n)>.7&&n.y>.8&&floor-low<.75&&into>-6.5){
@@ -262,7 +279,7 @@ export function soar(s,dt,{gas=0,steering=0,pitch=0,rudder=0},zone){
    }
    if(floor-low>.12||up.dot(n)<=.7||into<=-6.5){crash(s);return}
  }
- for(const [x,y,z] of probes){
+ for(const [x,y,z] of flight.probes){
    point.set(x,y,z).applyQuaternion(s.q).add(p)
    const over=ground(s,point.x,point.z,point.y+GEAR+1.5-.3)-point.y
    if(zone?.solid?.(point.x,point.y,point.z)){crash(s);return}

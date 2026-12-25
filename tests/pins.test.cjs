@@ -17,7 +17,7 @@ const url=process.env.GAME_URL||'http://localhost:3000'
 window.tick=n=>{for(let i=0;i<n;i++)frame(last+20);return course}
 window.pick=i=>{choose(i);tick(25)}
 // The plane always lands at its runway, so send it up instead.
-window.place=(x,z,a)=>{teleport(selection===PLANE?{x,y:14,z,a,fly:true}:{x,z,a});tick(selection===PLANE?3:25)}
+window.place=(x,z,a)=>{teleport(winged()?{x,y:14,z,a,fly:true}:{x,z,a});tick(winged()?3:25)}
 window.requestCourse=course=>socket.send(JSON.stringify({revision,course}))
 window.usable=()=>events.filter(e=>e.course===course&&eligible(e,sim.model.body)).map(e=>e.name).sort()
 window.crawl=id=>{startTrial(events.find(e=>e.id===id));tick(20)}

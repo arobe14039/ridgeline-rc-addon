@@ -25,7 +25,7 @@ const hoist=s=>s?.state?.[18]===2
 // Neither the helicopter nor the plane is towed, lifted or pushes props.
 // Height of the contact box center above the chassis origin.
 const lift=vehicle=>vehicle===3||vehicle===6?.13:vehicle===7?.2:vehicle===9?.06:.28
-const airborne=s=>hoist(s)||s?.state?.[18]===5
+const airborne=s=>hoist(s)||fleet[s?.state?.[18]]?.body==='plane'
 const parked=s=>!s?.state||s.state[46]||Date.now()-s.lastUpdate>1500
 // Resting places of light course objects, reported by the driver who hit them.
 // Cosmetic: nothing in this file reads them back.
@@ -301,7 +301,7 @@ export function updateTruck(s,a){
  const key=a.slice(17,44).join(',')
  if(s.key!==key){
    s.key=key
-   s.mass=a[17]===2?4:a[17]===5?1.2:tune(fleet[a[17]],a.slice(18,44)).mass
+   s.mass=a[17]===2?4:fleet[a[17]].body==='plane'?1.2:tune(fleet[a[17]],a.slice(18,44)).mass
  }
  s.lastUpdate=Date.now()
  s.state=[s.id,...a]

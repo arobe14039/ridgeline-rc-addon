@@ -1,7 +1,7 @@
 // Runways, flying areas and ring courses for the plane. Data only: the tests
 // fly every course against the real terrain.
 import {Vector3 as V} from './node_modules/three/build/three.module.js'
-import {flight,curve} from './wings.js'
+import {flightOf,curve} from './wings.js'
 import {offTable} from './tabletop.js'
 import {desk} from './playroom.js'
 import {fence} from './yard.js'
@@ -111,6 +111,7 @@ function stickFor(rate){
 }
 // Demo pilot. `state` is {at:0} for a new flight.
 export function navigate(s,path,state){
+ const flight=flightOf(s.model)
  if(!s.air)return {gas:1,steering:0,pitch:s.pace>8?.5:0}
  const gap=i=>hypot(...['x','y','z'].map((k,j)=>path[i][j]-s.p[k]))
  for(let i=state.at;i<Math.min(path.length,state.at+14);i++)if(gap(i)<gap(state.at))state.at=i

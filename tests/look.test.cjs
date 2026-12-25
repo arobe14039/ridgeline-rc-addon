@@ -31,8 +31,8 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  for(const course of [0,1,2,3,4]){
    await page.goto((process.env.GAME_URL||'http://localhost:3000')+'/?room=look-'+course+'-'+Date.now()+'&course='+course)
    await page.waitForFunction(()=>window.tick&&document.querySelector('#players').textContent.includes('ONLINE'))
-   for(const [name,i] of [['truck',0],['jeep',1],['racer',3],['midget',6],['subaru',7],['quad',8],['bike',9],['heli',2],['plane',5]]){
-     await page.evaluate(([i,up])=>pick(i,up),[i,name==='plane'])
+   for(const [name,i] of [['truck',0],['jeep',1],['racer',3],['midget',6],['subaru',7],['quad',8],['bike',9],['heli',2],['plane',5],['biplane',10]]){
+     await page.evaluate(([i,up])=>pick(i,up),[i,name.endsWith('plane')])
      for(let view=0;view<3;view++){
        const at=name+' course '+course+' view '+view
        const rest=await page.evaluate(()=>tick(1))
@@ -54,7 +54,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
        assert.ok(again.angle>low.angle,at+' leaves the ground at once')
        // Pressing the stick recentres. Y changes the view.
        assert.ok(Math.abs((await page.evaluate(()=>press(11))).tilt)<.01,at+' recentres')
-       if(name==='plane')await page.evaluate(()=>pick(5,true))
+       if(name.endsWith('plane'))await page.evaluate(i=>pick(i,true),i)
        await page.evaluate(()=>press(3))
      }
    }

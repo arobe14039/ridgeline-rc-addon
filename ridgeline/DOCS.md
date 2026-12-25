@@ -173,7 +173,11 @@ To land, line up with a runway and hold the slow control. The flaps come out and
 
 Ring trials start from the first runway in each row. Accept the prompt there or pick the trial in the Drive tab. The clock starts on the take-off run and stops at the last ring. Fly through the rings in order, from either side. The next ring is orange, and an arrow points to it when it is out of view. If you miss one, fly back through it. After a crash you carry on from the last ring with the clock running. Best runs and ghosts work as in the other trials.
 
-The plane cannot tow, be towed or be picked up by the helicopter.
+### Balsa Biplane
+
+Choose **Balsa Biplane** in the Vehicle tab for a slower, lighter plane, modeled on a rubber-band balsa flyer. The controls, runways and ring trials are the same as for the Swift A1. It lifts off in about half the distance, turns tighter and has a lower top speed, so it suits learning to fly and the tight ring courses. It sits on its tail and tips level as it gathers speed.
+
+Planes cannot tow, be towed or be picked up by the helicopter.
 
 ## Time trials
 
