@@ -81,6 +81,24 @@ export const midget=defineVehicle({
  inertia:[.76,.94,.2],halfLength:1.55,roof:43.4*inch-midgetRide-axleHeight,
  shell:roadster.map(([x,y,z,r])=>[x*inch,y*inch-midgetRide-axleHeight,z*inch,r*inch])
 })
+// 2020 Gymkhana Subaru WRX STI: 104.3 in wheelbase, 184 in long, 25 in tires.
+// Drawn in inches at the size of a large rally RC car. The contact shell leaves
+// out the splitter, canards, wing and antenna.
+export const rallyInch=.018
+const stage=[],stageRide=.1,stageHub=12.5*rallyInch
+for(const s of [-1,1]){
+ for(const z of [-76,-26,0,26,76])stage.push([s*27,13,z,5.5])
+ for(const z of [-66,-34,36,74])stage.push([s*26,30,z,4.5])
+ for(const z of [-6,20,42])stage.push([s*17,48.5,z,4])
+}
+stage.push([0,51,8,4],[0,51,28,4],[0,14,-82,5],[0,15,82,5],[0,11,0,5])
+export const gymkhana=defineVehicle({
+ id:'gymkhana-sti',body:'gymkhana',road:true,rally:true,color:0x1559e0,massDrop:.22,ride:stageRide,
+ wheelbase:104.3*rallyInch,track:66*rallyInch,rearTrack:66*rallyInch,radius:stageHub,width:9.7*rallyInch,
+ droop:stageRide+.085,bump:.05,spring:9.81/(4*.085),offset:0,
+ inertia:[.8,.98,.24],halfLength:1.66,roof:55*rallyInch-stageRide-stageHub,
+ shell:stage.map(([x,y,z,r])=>[x*rallyInch,y*rallyInch-stageRide-stageHub,z*rallyInch,r*rallyInch])
+})
 // Stable multiplayer IDs, including the existing aircraft at index 2.
 export const fleet=[summit,cj5,k10]
-export const vehicles=[summit,cj5,{...summit,id:'kestrel-h1',body:'heli'},racer,k10,{...summit,id:'swift-a1',body:'plane'},midget]
+export const vehicles=[summit,cj5,{...summit,id:'kestrel-h1',body:'heli'},racer,k10,{...summit,id:'swift-a1',body:'plane'},midget,gymkhana]

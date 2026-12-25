@@ -135,15 +135,16 @@ export function createGarage(gl,resize,apply){
    if(rig)rig.p.visible=false
    if(!rigs.has(base.id))rigs.set(base.id,buildVehicle(scene,model))
    rig=rigs.get(base.id);rig.p.visible=true
-   const race=base.road
-   buttons.forEach((b,i)=>b.hidden=race&&[16,17,18,19,20,22,23].includes(i)&&!(i===20&&base.body==='midget'))
+   // The Subaru's race livery covers the body, so there is no paint to choose.
+   const race=base.road,wrapped=base.body==='gymkhana'
+   buttons.forEach((b,i)=>b.hidden=race&&[16,17,18,19,20,22,23].includes(i)&&!(i===20&&base.body==='midget')||wrapped&&!i)
    for(const label of $('glist').querySelectorAll('small'))label.hidden=race&&label.textContent==='ARMOR'
    $('ghelp').textContent='DRAG TO ORBIT'+(hasDriveline(base)?' · DRAG UP TO LOOK UNDERNEATH':'')+' · SCROLL TO ZOOM'
-   $('gname').textContent=base.body==='midget'?'1972 MG MIDGET':race?'APEX 27':base.body==='jeep'?'1976 JEEP CJ-5':base.body==='k10'?'SCX30 CHEVROLET K10':'SUMMIT 01'
+   $('gname').textContent=base.body==='midget'?'1972 MG MIDGET':base.body==='gymkhana'?'GYMKHANA SUBARU STI':race?'APEX 27':base.body==='jeep'?'1976 JEEP CJ-5':base.body==='k10'?'SCX30 CHEVROLET K10':'SUMMIT 01'
    document.body.classList.add('editing');root.hidden=false
    stage.append(gl.domElement)
-   zoom=base.body==='racer'?.78:base.body==='midget'?.88:1;pitch=.29;angle=2.28
-   select(0)
+   zoom=base.body==='racer'?.78:base.body==='midget'?.88:base.body==='gymkhana'?.94:1;pitch=.29;angle=2.28
+   select(wrapped?1:0)
  }
  function close(save){
    if(root.hidden)return

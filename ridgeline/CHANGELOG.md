@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.46.0
+
+- New car: Travis Pastrana's 2020 Gymkhana Subaru WRX STI, with its race livery, yellow lamps and wheels, big rear wing, roll cage and hood vents. The only addition is an RC antenna.
+- It is set up for the Red Rock Rally: all-wheel drive, strong grip on dirt, quick steering that still bites at speed, and longer suspension travel that keeps it on its wheels over the crests.
+- Parts from the garage fit it too. The livery replaces the paint choice.
+
 ## 1.45.0
 
 - Every sound is new. Impacts, water, mud, gravel, leaves and birds come from real recordings, and motors are modelled from how the parts turn.
