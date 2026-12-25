@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.32.0
+
+- Every vehicle in the menu now shows a picture, rendered from its real model with factory paint.
+
 ## 1.31.1
 
 - Fixed a thin black and white line that crossed the track and other surfaces on High and Ultra graphics.
