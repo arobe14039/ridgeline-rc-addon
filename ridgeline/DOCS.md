@@ -88,7 +88,7 @@ The garage includes paint, wheels, tires, gearing, power, suspension and steerin
 
 [View the Midget in the kitchen](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/mg-midget.jpg)
 
-Choose **1972 MG Midget** in the game menu. The body follows the real Mk III: an 80 in wheelbase, 137.6 in overall length and 13 in wheels, at the same scale as the Jeep. It has the round rear wheel arches, black sills, recessed black grille, split rear bumper and Rostyle wheels of the 1972 car. The twin racing stripes run over the bonnet and boot. The RC antenna is the only addition and is cosmetic.
+Choose **1972 MG Midget** in the game menu. The body follows the real Mk III: an 80 in wheelbase, 137.6 in overall length and 13 in wheels, at the same scale as the Jeep. It has the round rear wheel arches, recessed black grille and split rear bumper of the 1972 car. The eight-spoke wheels, white-letter tires, body-color sills and side decals copy the owner's own Midget. The twin racing stripes run over the bonnet and boot. The RC antenna is the only addition and is cosmetic.
 
 It drives like the Apex, with less power and grip. Accelerate in 4H, and turn while tapping the brake to slide. The low body suits roads, the Kitchen Cup and Playroom Speedway rather than rock climbs, so crawls are for the trucks. The windshield frame is part of the contact shape. The garage adds seat colors to the Apex options.
 
@@ -231,7 +231,7 @@ The kitchen panorama and oak texture are adapted from [Brown Photostudio 02](htt
 
 ## Sound
 
-Sound starts after a click, tap or key press. When using a controller alone, some browsers require a click or tap first. The game menu has a Sound toggle saved in this browser. Motor pitch follows drivetrain speed and varies with gearing and upgrades. Sound pauses in menus and the garage.
+Sound starts after a click, tap or key press. Browsers do not count controller buttons, so when you play with a controller alone the game asks you to click or press any key once. To skip that in Chrome or Edge, open the site settings from the icon beside the address and set Sound or Media autoplay to Allow. The game menu has a Sound toggle saved in this browser. Motor pitch follows drivetrain speed and varies with gearing and upgrades. Sound pauses in menus and the garage.
 
 ## The Backyard
 

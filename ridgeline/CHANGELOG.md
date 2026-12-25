@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.42.0
+## 1.43.0
 
 - The Summit, K10 and Jeep now have complete working drivetrains under them: motor, gears, gearbox, driveshafts, solid axles, steering rods, links and dampers on a ladder frame.
 - Summit: portal axles with drop boxes at each wheel, a two-speed gearbox, four-link suspension and red coilovers.
@@ -9,6 +9,22 @@
 - Everything moves. Gears and driveshafts turn with the wheels, shafts slide and swivel as the axles flex, and the steering rods turn the knuckles. Wheels now lean with their axle.
 - Garage: drag up to look underneath these trucks. Axles, Motor, Final drive and Skid plate open that view, and each motor upgrade looks different. Skid plates are slotted so the gearbox still shows.
 - Driving, clearance and lap times have not changed.
+
+## 1.42.2
+
+- Fixed silent games when playing only with a controller. Browsers block sound until a click, tap or key press, and a controller button does not count. The game now says so on screen, and sound starts as soon as you click or press any key.
+- If sound is switched off in Settings, the game mentions it when you start driving.
+- Sound now recovers by itself if the browser suspends it.
+
+## 1.42.1
+
+- The MG Midget's side lettering now reads "Rescues Edition", matching its owner's car.
+
+## 1.42.0
+
+- The MG Midget now wears its owner's side decals on both sides: the black band, the white line running into a big MG octagon, and "Roberts Rescue" ahead of the rear wheels.
+- Reshaped the Midget from photos of real cars: a lower body, more raked windshield, sloping tail with tall three-color lamps, egg-crate grille, a longer cockpit and a folded top under its cover.
+- It also has body-color sills, eight-spoke alloy wheels and white-letter tires, like the owner's car.
 
 ## 1.41.0
 
