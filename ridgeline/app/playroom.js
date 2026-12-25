@@ -317,7 +317,9 @@ export function guard(rig,dt){
  deckAt(p.x,p.z,p.y,rail+.2)
  const s=hit.seg
  if(!s||p.y-hit.h>1.5||p.y<hit.h-.2){rig.onDeck=false;return null}
- const lat=hit.lat
+ // A leaning bike's tires run beside its body, so the rail meets them there.
+ const {x:qx,y:qy,z:qz,w:qw}=rig.q??{},foot=model.bike?-.5:0
+ const lat=hit.lat+(foot&&foot*(2*(qy*qz+qw*qx)*s.dx-2*(qx*qy-qw*qz)*s.dz))
  if(s.boost){
    const along=v.x*s.dx+v.z*s.dz
    if(along>1&&along<21){

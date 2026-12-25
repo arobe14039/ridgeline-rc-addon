@@ -102,6 +102,20 @@ export const gymkhana=defineVehicle({
  inertia:[.8,.98,.24],halfLength:1.66,roof:55*rallyInch-stageRide-stageHub,
  shell:stage.map(([x,y,z,r])=>[x*rallyInch,y*rallyInch-stageRide-stageHub,z*rallyInch,r*rallyInch])
 })
+// 1987 Kawasaki KDX200: 56 in wheelbase, 21 in front and 18 in rear wheels, 10.6 in
+// of travel. Drawn in inches. One wheel per axle, so there is no track: see motorbike.js.
+// The contact shell is what touches down in a fall: bars, pegs, seat, tail and pipe.
+export const bikeInch=.0245
+const falls=[],bikeSag=.085,bikeRide=.3-bikeSag,bikeHub=13.3*bikeInch
+for(const s of [-1,1])falls.push([s*15,48,-8.5,1.4],[s*7.5,10.5,4,1.2],[s*6,33,-8,2],[s*4.5,26,22,2],[s*4,36,18,2])
+falls.push([0,51.5,-14,1.6],[0,37,40,1.6],[0,41,8,1.4],[0,9.6,-3,1.6])
+export const kdx=defineVehicle({
+ id:'kdx200-1987',body:'kdx',road:true,bike:true,voice:'twostroke',color:0x62c423,
+ wheelbase:56*bikeInch,track:0,rearTrack:0,radius:bikeHub,width:4.2*bikeInch,
+ droop:.3,bump:.04,spring:9.81/(4*bikeSag),offset:0,ride:bikeRide,
+ inertia:[.3,.27,.085],halfLength:42*bikeInch,halfWidth:.17,roof:50*bikeInch-bikeRide-bikeHub,
+ shell:falls.map(([x,y,z,r])=>[x*bikeInch,y*bikeInch-bikeRide-bikeHub,z*bikeInch,r*bikeInch])
+})
 // Stable multiplayer IDs, including the existing aircraft at index 2.
 export const fleet=[summit,cj7,k10]
-export const vehicles=[summit,cj7,{...summit,id:'kestrel-h1',body:'heli'},racer,k10,{...summit,id:'swift-a1',body:'plane'},midget,gymkhana]
+export const vehicles=[summit,cj7,{...summit,id:'kestrel-h1',body:'heli'},racer,k10,{...summit,id:'swift-a1',body:'plane'},midget,gymkhana,kdx]

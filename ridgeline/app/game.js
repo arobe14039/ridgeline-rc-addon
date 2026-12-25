@@ -55,7 +55,8 @@ import {createPipeline} from './render.js'
 import {light,bake} from './lighting.js'
 import {tireEffects} from './weather.js'
 import {levels,order,parse,pixelRatio,applyScene,applyGlobals} from './quality.js'
-import {Crawler,STEP,collideRigs,supportOnRigs} from './physics.js'
+import {driverOf} from './motorbike.js'
+import {STEP,collideRigs,supportOnRigs} from './physics.js'
 import * as T from './node_modules/three/build/three.module.js'
 const graphicsKey='ridgeline.graphics'
 let preset='high'
@@ -366,7 +367,7 @@ const builds=fleet.map(model=>{
  return tune(model,run?[]:saved)
 })
 function createTruck(model){
- const truck=new Crawler(model.body==='plane'?planeHeight:terrainHeight,model)
+ const truck=new (driverOf(model))(model.body==='plane'?planeHeight:terrainHeight,model)
 
  try{
    const saved=JSON.parse(localStorage.getItem(storage+'diffs:'+model.id))

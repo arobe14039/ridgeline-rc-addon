@@ -38,14 +38,14 @@ export function tune(base,values){
  const pick=Object.fromEntries(slots.map(([k],i)=>[k,settings[i]]))
  const {motor,gear,battery,esc,brake,servo,tire,size,rim,axle,lift,spring,shock,front,rear,rails,lights,cargo,skid,ballast,response}=pick
  const racing=base.road,classic=base.body==='midget'
- const stock=classic?1.62:base.rally?1.74:racing?1.28:base.body==='jeep'?2.81:base.body==='k10'?3.08:3.42
+ const stock=base.bike?1.18:classic?1.62:base.rally?1.74:racing?1.28:base.body==='jeep'?2.81:base.body==='k10'?3.08:3.42
  const grams=[0,64,85][motor]+[0,-174,192][battery]+[0,34,-28][tire]+[0,118,132][size]+[0,-122,215][rim]+[0,82,-29][axle]+[0,42,-14][lift]+[0,44,21][shock]+[0,125,258][front]+[0,87,172][rear]+[0,102,190][rails]+[0,48,72][lights]+[0,22,14][servo]+[0,118,265][cargo]+[0,68,165][skid]+[0,110,230][ballast]
  const mass=stock+grams/1000,ratio=stock/mass
  const radius=base.radius*[1,1.085,1][size],width=base.width*[1,1.04,1.24][size]
  const gearing=[1,.78,1.24][gear]*radius/base.radius
  const speed=[1,.79,1.29][motor]*gearing*[1,1,1.16][battery]
  const thrust=ratio*[1,1.28,1.08][motor]*[1,1,1.15][battery]/gearing
- const trackChange=[0,.19,-.086][axle]+(width-base.width)*.8
+ const trackChange=base.bike?0:[0,.19,-.086][axle]+(width-base.width)*.8
  const height=(racing?[0,.026,-.014]:[0,.102,-.038])[lift]+(radius-base.radius)
  const extension=[0,racing?.026:.079,0][shock]
  const drive={stiffness:[105,76,136][response],low:stockDrive.low*speed,high:stockDrive.high*speed,thrust,
@@ -62,6 +62,8 @@ export function tune(base,values){
    drive.damping*=1.42
    // Narrow treaded tires and a milder motor: slower than the Apex, slides sooner.
    if(classic){drive.high*=.88;drive.thrust*=.9;drive.grip-=.09}
+   // Rear-wheel drive on knobbies. thrust scales the engine in motorbike.js.
+   if(base.bike){drive.high=16*speed;drive.low=8*speed;drive.thrust/=1.54;drive.grip+=.2;drive.rate*=1.1;drive.lock=drive.lock*.95;drive.damping/=1.42}
    // Rally tires, all-wheel drive and a quick rack: bites on dirt and keeps
    // more of its steering at speed.
    if(base.rally){drive.grip+=.47;drive.rate*=1.4;drive.fade=.006;drive.thrust*=1.12;drive.damping*=1.2}
