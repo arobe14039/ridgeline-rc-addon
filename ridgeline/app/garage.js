@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {light} from './lighting.js'
 import {buildVehicle,fitVehicle,pose} from './vehicle.js'
+import {hasDriveline} from './driveline.js'
 import {clean,tune,slots,options,stats as metric,palette} from './tuning.js'
 import {localStats} from './units.js'
 
@@ -9,11 +10,13 @@ const stats=model=>localStats(metric(model))
 export function createGarage(gl,resize,apply){
  const root=$('garage'),stage=$('gstage')
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(33,1,.1,60)
+ // The turntable disappears when the camera drops below it.
+ const stand=new T.Group();scene.add(stand)
  const floor=new T.Mesh(new T.CylinderGeometry(2.62,2.64,.14,96),new T.MeshStandardMaterial({color:0x252f3a,roughness:.32,metalness:.35}))
- floor.position.y=-.071;floor.receiveShadow=true;scene.add(floor)
+ floor.position.y=-.071;floor.receiveShadow=true;stand.add(floor)
  for(const [radius,color] of [[2.48,0xff7028],[2.35,0x4e5865],[2,0x444f58]]){
    const ring=new T.Mesh(new T.RingGeometry(radius-.012,radius,128),new T.MeshBasicMaterial({color,side:T.DoubleSide}))
-   ring.rotation.x=-Math.PI/2;ring.position.y=.002;scene.add(ring)
+   ring.rotation.x=-Math.PI/2;ring.position.y=.002;stand.add(ring)
  }
  scene.environmentIntensity=.9
  scene.userData.studio={sky:0x2a3a4c,ground:0x10151b,ambient:.8,panels:[[2.4,.85,3,9,0xfff3e2,13],[-.9,.5,2,8,0xa9d2ff,11],[.5,1.4,7,3,0xffffff,7],[-2.6,.25,9,1,0xffa56a,6]]}
@@ -27,6 +30,11 @@ export function createGarage(gl,resize,apply){
      light.shadow.normalBias=.008
    }
  }
+ // Work lights for the undercarriage, off while the turntable is in the way.
+ const pit=[[2,-4,-2.5,0xfff2de,2.6],[-3,-3,2.5,0xb9d8ff,1.7]].map(([x,y,z,c,i])=>{
+   const light=new T.DirectionalLight(c,i)
+   light.position.set(x,y,z);light.visible=false;scene.add(light);return light
+ })
  // Soft studio contact shadows under the chassis and individual tires.
  const shadeCanvas=document.createElement('canvas')
  shadeCanvas.width=shadeCanvas.height=128
@@ -36,7 +44,7 @@ export function createGarage(gl,resize,apply){
  const shade=new T.MeshBasicMaterial({map:new T.CanvasTexture(shadeCanvas),transparent:true,depthWrite:false})
  const shadows=Array.from({length:5},(_,i)=>{
    const o=new T.Mesh(new T.PlaneGeometry(i?.91:2.65,i?.96:4.72),shade)
-   o.rotation.x=-Math.PI/2;o.position.y=.005;scene.add(o);return o
+   o.rotation.x=-Math.PI/2;o.position.y=.005;stand.add(o);return o
  })
  const rigs=new Map()
  let base,draft,saved,active=0,rig,angle=2.28,pitch=.29,zoom=1,drag=null,dirty=false
@@ -63,6 +71,8 @@ export function createGarage(gl,resize,apply){
     if([2,3,4,5,6,13,14,15,18,24,25].includes(i))angle=1.97
     if(i===23)angle=2.48
     pitch=i===23?.052:i===22?.53:.29
+    // Axles, motor, gearing and skid plates are best seen from below.
+    if([6,7,8,23].includes(i)&&hasDriveline(base)){pitch=-.82;angle=2.05}
    }
    active=i
    buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
@@ -128,6 +138,7 @@ export function createGarage(gl,resize,apply){
    const race=base.body==='racer'
    buttons.forEach((b,i)=>b.hidden=race&&[16,17,18,19,20,22,23].includes(i))
    for(const label of $('glist').querySelectorAll('small'))label.hidden=race&&label.textContent==='ARMOR'
+   $('ghelp').textContent='DRAG TO ORBIT'+(hasDriveline(base)?' · DRAG UP TO LOOK UNDERNEATH':'')+' · SCROLL TO ZOOM'
    $('gname').textContent=race?'APEX 27':base.body==='jeep'?'1976 JEEP CJ-5':base.body==='k10'?'SCX30 CHEVROLET K10':'SUMMIT 01'
    document.body.classList.add('editing');root.hidden=false
    stage.append(gl.domElement)
@@ -146,7 +157,7 @@ export function createGarage(gl,resize,apply){
  $('gcancel').onclick=()=>close(false)
  $('gsave').onclick=()=>close(true)
  function orbit(x,y){
-   angle+=x;pitch=T.MathUtils.clamp(pitch+y,.045,1.22);dirty=true
+   angle+=x;pitch=T.MathUtils.clamp(pitch+y,hasDriveline(base)?-.95:.045,1.22);dirty=true
  }
  stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]}
  stage.onpointermove=e=>{
@@ -166,10 +177,14 @@ export function createGarage(gl,resize,apply){
   if(size.x!==w||size.y!==h)gl.setSize(w,h,false)
   gl.setClearColor(0,0)
   cam.aspect=w/h;cam.updateProjectionMatrix()
-  const d=Math.max(5.32,7.3/cam.aspect)*zoom
-  const target=base.body==='racer'?.55:.87
+  const d=Math.max(5.32,7.3/cam.aspect)*zoom*(pitch<0?1+Math.max(-.16,pitch*.4):1)
+  const under=Math.min(1,Math.max(0,-pitch*3))
+  const target=base.body==='racer'?.55:.87-.08*under
   cam.position.set(d*Math.sin(angle)*Math.cos(pitch),target+d*Math.sin(pitch),d*Math.cos(angle)*Math.cos(pitch))
   cam.lookAt(0,target,0)
+  const below=cam.position.y<.02
+  stand.visible=!below
+  for(const light of pit)light.visible=below
   const exposure=gl.toneMappingExposure
   gl.toneMappingExposure=1.1;gl.render(scene,cam);gl.toneMappingExposure=exposure
  }
