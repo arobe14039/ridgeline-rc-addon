@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.44.1
+
+- The Backyard's tennis balls have real-looking felt: matted fibers with a soft outline, a flat seam sunk between the panels and a worn stamp.
+
 ## 1.44.0
 
 - The Summit, K10 and Jeep now have complete working drivetrains under them: motor, gears, gearbox, driveshafts, solid axles, steering rods, links and dampers on a ladder frame.

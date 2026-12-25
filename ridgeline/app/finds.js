@@ -86,18 +86,60 @@ export function finds({T,add,box,cylinder,ball,tube,rod,turn,mat,grain,paint,bum
  }
  // ---- Balls --------------------------------------------------------------------------
  const sphere=(r,w=40,h=26)=>new T.SphereGeometry(r,w,h)
- const seamAt=t=>{const a=.44*sin(2*t)*1.55;return [cos(t)*cos(a),sin(a),sin(t)*cos(a)]}
- const fuzz=paint(512,256,(c,w,h)=>{c.fillStyle='#b9cc35';c.fillRect(0,0,w,h);for(let i=0;i<9000;i++){c.strokeStyle=['#dcec62','#93a621','#eef59a','#7c8d1d'][i%4]+'70';c.lineWidth=.8;const x=rand()*w,y=rand()*h,a=rand()*7;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+4*cos(a),y+4*sin(a),x+7*cos(a+.9),y+7*sin(a+.9));c.stroke()}
-   c.fillStyle='#26301080';c.textAlign='center';c.font='800 26px sans-serif';c.fillText('COURT 2',w*.3,h*.55);for(let i=0;i<9;i++){c.fillStyle='#6a4a2822';c.beginPath();c.arc(rand()*w,rand()*h,8+rand()*24,0,7);c.fill()}}),felt=mat(0xffffff,{roughness:1,map:fuzz,bumpMap:fuzz,bumpScale:1.2})
+ // Tennis felt: fibers combed over the whole sphere, drawn once for color and
+ // once for height. Stacked shells keep only what stands taller than they do,
+ // and none of them cover the seam, so it lies sunken between the panels.
+ const FELT=[1024,512],[feltSkin,feltFur]=(()=>{
+   const [w,h]=FELT,sheet=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d',{willReadFrequently:true})}
+   const tone=sheet(),tall=sheet()
+   // The pole lies along y; one turn around it spans the width.
+   const spot=(x,y,z)=>[((1-atan2(z,x)/PI)/2%1+1)%1*w,acos(max(-1,min(1,y)))/PI*h]
+   const blot=(c,[x,y],r)=>{const wide=min(w/2,r/max(.03,sin(y/h*PI)));for(const o of [-w,0,w])if(x+o>-wide&&x+o<w+wide){c.beginPath();c.ellipse(x+o,y,wide,r,0,0,7);c.fill()}}
+   const anywhere=()=>{const y=1-2*rand(),a=rand()*2*PI,b=sqrt(1-y*y);return [cos(a)*b,y,sin(a)*b]}
+   const seam=Array.from({length:1400},(_,i)=>{const t=i/700*PI;return spot(.72*cos(t)+.28*cos(3*t),.898*sin(2*t),.72*sin(t)-.28*sin(3*t))})
+   tone.fillStyle='#c3cb41';tone.fillRect(0,0,w,h);tall.fillStyle='#3c3c3c';tall.fillRect(0,0,w,h)
+   // Matted clumps and a little garden dirt.
+   for(let i=0;i<900;i++){const at=spot(...anywhere()),r=4+rand()*12;tall.fillStyle=i%2?'#ffffff0d':'#0000000d';tone.fillStyle=i%2?'#e6ea7c12':'#8d962812';blot(tall,at,r);blot(tone,at,r)}
+   for(let i=0;i<26;i++){const at=spot(...anywhere());tone.fillStyle='#6b4a2a0d';for(let k=0;k<5;k++)blot(tone,at,6+k*5+rand()*8)}
+   const comb=(n,print)=>{
+     for(let i=0;i<n;i++){
+       let [x,y,z]=anywhere(),a=rand()*2*PI,last=spot(x,y,z)
+       const bend=(rand()-.5)*1.1,steps=5+floor(rand()*6),pale=rand(),path=[last]
+       for(let k=0;k<steps;k++){
+         // Step along the surface in a slowly turning direction.
+         const flat=max(.04,hypot(x,z)),e=[-z/flat,0,x/flat],n=[-x*y/flat,flat,-z*y/flat],c=cos(a)*.021,q=sin(a)*.021
+         x+=e[0]*c+n[0]*q;y+=n[1]*q;z+=e[2]*c+n[2]*q;const l=hypot(x,y,z);x/=l;y/=l;z/=l;a+=bend
+         path.push(spot(x,y,z))
+       }
+       const draw=(c,style,width)=>{c.strokeStyle=style;c.lineWidth=width;c.beginPath();path.forEach(([u,v],k)=>k&&abs(u-path[k-1][0])<60?c.lineTo(u,v):c.moveTo(u,v));c.stroke()}
+       const high=floor(70+185*rand()),dark=pale<.3
+       draw(tone,dark?'#929b2a55':pale<.75?'#dde35f70':'#f4f5a880',.8+rand()*.5)
+       if(!print)draw(tall,'rgba('+[high,high,high]+',.62)',.8+rand()*.5)
+     }
+   }
+   comb(15000)
+   // The stamp soaks into the nap; later fibers break up its edges.
+   tone.fillStyle='#20241fd8';tone.textAlign='center';tone.font='900 44px Arial, sans-serif';tone.fillText('COURT',w*.125,h*.5);tone.font='900 50px Arial, sans-serif';tone.fillText('2',w*.125,h*.6)
+   comb(3500,true)
+   tone.fillStyle='#7c822c2e';for(const at of seam)blot(tone,at,11.5)
+   for(const at of seam){tall.fillStyle='#000';blot(tall,at,8+1.3*rand())}
+   const fur=sheet(),a=tone.getImageData(0,0,w,h),b=tall.getImageData(0,0,w,h).data
+   for(let i=0;i<b.length;i+=4)a.data[i+3]=26+b[i]*.9
+   fur.putImageData(a,0,0)
+   for(const [i,at] of seam.entries()){tone.fillStyle=i%2?'#d9d6c6':'#cfccbb';blot(tone,at,10)}
+   return [tone,fur].map(c=>{const t=new T.CanvasTexture(c.canvas);t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;t.anisotropy=8;return t})
+ })()
+ const feltBase=mat(0xffffff,{roughness:.95,map:feltSkin}),nap=mat(0xffffff,{roughness:1,map:feltFur,alphaTest:.5,vertexColors:true})
  function tennis({r}){
-   const g=sphere(r,64,44),p=g.attributes.position,line=Array.from({length:160},(_,i)=>seamAt(i/160*2*PI))
-   for(let i=0;i<p.count;i++){const x=p.getX(i)/r,y=p.getY(i)/r,z=p.getZ(i)/r;let d=9;for(const s of line)d=min(d,(x-s[0])**2+(y-s[1])**2+(z-s[2])**2);const k=1-.035*Math.exp(-d/.0035);p.setXYZ(i,x*r*k,y*r*k,z*r*k)}
-   g.computeVertexNormals();add(g,felt,0,0,0);tube(white,line.filter((_,i)=>i%4===0).concat([line[0]]).map(s=>s.map(v=>v*r*.965)),.034,120,6)
-   // Loose nap around the outline.
-   const hairs=[];for(let i=0;i<700;i++){const v=1-2*rand(),a=rand()*7,b=sqrt(1-v*v),n=[cos(a)*b,v,sin(a)*b],t=rand()*7,k=r*(1.03+rand()*.03);hairs.push(...n.map(q=>q*r*.99),n[0]*r+.02*cos(t),n[1]*r*.99,n[2]*r+.02*sin(t),n[0]*k+.03*cos(t),n[1]*k+.02,n[2]*k)}
-   const f=new T.BufferGeometry();f.setAttribute('position',new T.Float32BufferAttribute(hairs,3));f.setAttribute('normal',new T.Float32BufferAttribute(hairs.map(v=>v/r),3));f.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(hairs.length/3*2).fill(.1),2));add(f,nap,0,0,0)
+   const shade=(g,v,a)=>g.setAttribute('color',new T.Float32BufferAttribute(Array.from({length:g.attributes.position.count},()=>[v,v,v,a]).flat(),4))
+   add(sphere(r*.965,44,28),feltBase,0,0,0)
+   const SHELLS=8
+   for(let k=0;k<SHELLS;k++){
+     const t=k/(SHELLS-1),g=sphere(r*(.972+.053*t),44,28)
+     // Alpha above one lets nearly every fiber through the lowest shell.
+     shade(g,.74+.34*t,.5/(.1+.9*(.2+.68*t)));add(g,nap,0,0,0)
+   }
  }
- const nap=mat(0xcfe05a,{roughness:1,side:T.DoubleSide})
  const dimples=bumps(1024,512,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);for(let i=0;i<336;i++){const v=1-2*(i+.5)/336,lat=acos(v),x=(i*2.39996%(2*PI))/(2*PI)*w,y=lat/PI*h;for(const wrap of [-w,0,w]){c.save();c.translate(x+wrap,y);c.scale(min(8,1/max(.06,sin(lat))),1);const g=c.createRadialGradient(0,0,2,0,0,14);g.addColorStop(0,'#303030');g.addColorStop(.75,'#909090');g.addColorStop(1,'#fff');c.fillStyle=g;c.beginPath();c.arc(0,0,14,0,7);c.fill();c.restore()}}})
  const golfMat=mat(0xffffff,{roughness:.2,bumpMap:dimples,bumpScale:1.6,map:paint(512,256,(c,w,h)=>{c.fillStyle='#f4f3ee';c.fillRect(0,0,w,h);c.fillStyle='#b01c1c';c.textAlign='center';c.font='900 30px Georgia';c.fillText('3',w*.25,h*.62);c.fillStyle='#1b2a55';c.font='italic 800 24px sans-serif';c.fillText('BIRDIE',w*.25,h*.5);for(let i=0;i<16;i++){c.fillStyle='#5b7a2e18';c.beginPath();c.arc(rand()*w,rand()*h,5+rand()*18,0,7);c.fill()}})})
  const golden=(1+sqrt(5))/2,centres=[]
