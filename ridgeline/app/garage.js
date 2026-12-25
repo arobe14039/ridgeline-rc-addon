@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {light} from './lighting.js'
 import {buildVehicle,fitVehicle,pose} from './vehicle.js'
 import {clean,tune,slots,options,stats,palette} from './tuning.js'
 
@@ -6,13 +7,15 @@ const $=id=>document.getElementById(id)
 export function createGarage(gl,resize,apply){
  const root=$('garage'),stage=$('gstage')
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(33,1,.1,60)
- const floor=new T.Mesh(new T.CylinderGeometry(2.62,2.64,.14,96),new T.MeshStandardMaterial({color:0x252f3a,roughness:.54}))
+ const floor=new T.Mesh(new T.CylinderGeometry(2.62,2.64,.14,96),new T.MeshStandardMaterial({color:0x252f3a,roughness:.32,metalness:.35}))
  floor.position.y=-.071;floor.receiveShadow=true;scene.add(floor)
  for(const [radius,color] of [[2.48,0xff7028],[2.35,0x4e5865],[2,0x444f58]]){
    const ring=new T.Mesh(new T.RingGeometry(radius-.012,radius,128),new T.MeshBasicMaterial({color,side:T.DoubleSide}))
    ring.rotation.x=-Math.PI/2;ring.position.y=.002;scene.add(ring)
  }
- scene.add(new T.HemisphereLight(0xf7fbff,0x9baabd,1.48))
+ scene.environmentIntensity=.9
+ scene.userData.studio={sky:0x2a3a4c,ground:0x10151b,ambient:.8,panels:[[2.4,.85,3,9,0xfff3e2,13],[-.9,.5,2,8,0xa9d2ff,11],[.5,1.4,7,3,0xffffff,7],[-2.6,.25,9,1,0xffa56a,6]]}
+ scene.add(new T.HemisphereLight(0xf7fbff,0x9baabd,.4))
  for(const [x,y,z,c,i] of [[4,6,-4,0xfff2d8,2.55],[-4,2,3,0x85bfff,3.1],[1,2,4,0xffac6b,1.28]]){
    const light=new T.DirectionalLight(c,i)
    light.position.set(x,y,z);scene.add(light)
@@ -115,6 +118,7 @@ export function createGarage(gl,resize,apply){
  }
  function open(model){
    if(!root.hidden)return
+   light(gl,scene)
    base=model.base;saved=model;draft=model.settings.slice()
    if(rig)rig.p.visible=false
    if(!rigs.has(base.id))rigs.set(base.id,buildVehicle(scene,model))
@@ -164,7 +168,8 @@ export function createGarage(gl,resize,apply){
   const target=base.body==='racer'?.55:.87
   cam.position.set(d*Math.sin(angle)*Math.cos(pitch),target+d*Math.sin(pitch),d*Math.cos(angle)*Math.cos(pitch))
   cam.lookAt(0,target,0)
-  gl.render(scene,cam)
+  const exposure=gl.toneMappingExposure
+  gl.toneMappingExposure=1.1;gl.render(scene,cam);gl.toneMappingExposure=exposure
  }
  function navigate(row,choice){
    if(row){

@@ -13,7 +13,7 @@ const assert=require('node:assert/strict')
  })
  await page.route('**/game.js',async r=>{
    const response=await r.fetch()
-   const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replaceAll('gl.compileAsync(','Promise.resolve(').replace('if(selection||course)trailCamera','if(false)trailCamera').replaceAll('gl.render(scene,cam)','void 0')+
+   const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replaceAll('gl.compileAsync(','Promise.resolve(').replace('if(!laptop)trailCamera','if(false)trailCamera').replaceAll('gl.render(scene,cam)','void 0')+
    `\nwindow.peerModels=()=>Array.from(others.values(),r=>r.model.id);window.teleport=teleport;window.tick=n=>{for(let i=0;i<n;i++)frame(last+20);return [z,activePad,low,selection,cam.aspect,course]}`
    await r.fulfill({response,body})
  })

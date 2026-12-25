@@ -1,4 +1,4 @@
-import * as T from 'three'
+import * as T from './node_modules/three/build/three.module.js'
 const {min,max,cos,sin,PI}=Math
 const smooth=T.MathUtils.smoothstep
 const V=T.Vector3
@@ -25,61 +25,120 @@ function turbulence(){
  tex.generateMipmaps=tex.needsUpdate=true
  return tex
 }
-const noise={value:turbulence()},storm={value:0},clock={value:0},burst={value:0},boltDir={value:new V()}
+export const noise={value:turbulence()}
+// 1 enables fine relief on High. Laptop skips it.
+export const rich={value:1}
+const storm={value:0},clock={value:0},burst={value:0},boltDir={value:new V()}
+const sunward=new V(-.39,.2,-1).normalize()
 function atmosphere(scene){
+ const capture={value:0}
  const sky=new T.Mesh(new T.SphereGeometry(288,36,20),new T.ShaderMaterial({
- side:T.BackSide,depthWrite:false,uniforms:{noise,storm,clock,burst,boltDir},
+ side:T.BackSide,depthWrite:false,uniforms:{noise,storm,clock,burst,boltDir,capture,rich,sunward:{value:sunward}},
  vertexShader:`varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
  fragmentShader:`
  varying vec3 dir;
  uniform sampler2D noise;
- uniform float storm,clock,burst;
- uniform vec3 boltDir;
+ uniform float storm,clock,burst,capture,rich;
+ uniform vec3 boltDir,sunward;
  float clouds(vec2 uv){
-   float a=texture2D(noise,uv).r;
-   return a*.71+texture2D(noise,uv*3.7+vec2(0.,clock*.0008)).r*.29;
+   // Rotated octaves hide the lattice of the periodic texture.
+   mat2 turn=mat2(.8,.6,-.6,.8);
+   float a=texture2D(noise,uv).r*.56;
+   uv=turn*uv*2.13+.31;a+=texture2D(noise,uv).r*.25;
+   if(rich<.5)return a+.095;
+   uv=turn*uv*2.31+vec2(.17,clock*.0008);a+=texture2D(noise,uv).r*.13;
+   return a+texture2D(noise,turn*uv*2.7).r*.06;
  }
  void main(){
-   vec3 d=normalize(dir),sun=normalize(vec3(-.39,.158,-1.));
+   vec3 d=normalize(dir),sun=sunward;
    float r=distance(d,sun);
    float y=smoothstep(.0,.45,d.y);
-   vec3 c=mix(vec3(1.,.34,.09),vec3(.07,.24,.48),y);
+   vec3 c=mix(vec3(1.,.5,.27),mix(vec3(.55,.42,.5),vec3(.05,.15,.42),smoothstep(.08,.5,d.y)),smoothstep(-.02,.17,d.y));
+   c=mix(c,vec3(1.35,.62,.2),.55*exp(-2.6*r)*(1.-y));
    c=mix(c,mix(vec3(.38,.32,.31),vec3(.018,.04,.085),y),storm);
-   vec2 uv=.19*d.xz/(max(0.,d.y)+.14)+vec2(.085+clock*.003,.47);
+   vec2 uv=.15*d.xz/(max(0.,d.y)+.2)+vec2(.085+clock*.003,.47);
    float density=clouds(uv)+.19*storm;
-   float mask=smoothstep(.39,.55,density)*smoothstep(.01,.135,d.y);
-   float edge=clamp((density-clouds(uv+vec2(.004,.012)))*7.,0.,1.);
-   vec3 shade=mix(vec3(.13,.105,.15),vec3(.029,.044,.079),storm);
-   vec3 lit=mix(vec3(1.,.36,.14),vec3(.39,.46,.58),storm);
-   vec3 cloud=mix(lit,shade,smoothstep(.41,.66,density));
+   float mask=smoothstep(.47,.62,density)*smoothstep(.02,.2,d.y);
+   float edge=clamp((density-clouds(uv+vec2(.006,.016)))*9.,0.,1.);
+   vec3 shade=mix(vec3(.24,.15,.2),vec3(.029,.044,.079),storm);
+   vec3 lit=mix(vec3(1.25,.47,.2),vec3(.39,.46,.58),storm);
+   vec3 cloud=mix(lit,shade,smoothstep(.5,.74,density));
    cloud+=lit*edge*(1.-storm*.75);
    c=mix(c,cloud,mask);
    float streak=texture2D(noise,vec2(atan(d.x-sun.x,d.y-sun.y)*.79,.3+clock*.002)).r;
    float glow=(1.-.97*storm)*(1.-mask*.62);
    c+=vec3(1.,.56,.16)*glow*(exp(-r*4.)*(.45+streak*.69)+2.2*exp(-r*19.));
-   c+=vec3(2.,1.8,1.6)*(1.-smoothstep(.031,.034,r))*(1.-smoothstep(.35,.9,storm));
+   c+=vec3(26.,18.,9.)*(1.-smoothstep(.026,.034,r))*(1.-mask*.8)*(1.-smoothstep(.35,.9,storm));
    c+=vec3(.42,.54,.94)*burst*exp(-4.5*distance(d,boltDir));
+   // Reflection probes see sunlit ground below the horizon.
+   if(capture>.5)c=mix(c,mix(vec3(.42,.2,.11),vec3(.05,.055,.07),storm),smoothstep(.03,-.06,d.y));
    gl_FragColor=vec4(c,1.);
+   #include <tonemapping_fragment>
    #include <colorspace_fragment>
  }`
  }))
  sky.renderOrder=-2;scene.add(sky)
- return sky
+ // Bake a new probe only when the weather has visibly moved on.
+ let baked=-1,probe=null
+ function reflect(bake){
+   if(Math.abs(storm.value-baked)<.24&&!(baked!==storm.value&&(storm.value===0||storm.value===1)))return
+   baked=storm.value
+   const parent=sky.parent,position=sky.position.clone(),old=probe,flash=burst.value,room=new T.Scene()
+   capture.value=1;burst.value=0;sky.position.set(0,0,0);room.add(sky)
+   probe=bake(room)
+   parent.add(sky);sky.position.copy(position);capture.value=0;burst.value=flash
+   scene.environment=probe.texture;old?.dispose()
+ }
+ return {sky,reflect}
 }
 
 export function sandstone(map){
- const m=new T.MeshStandardMaterial({map,vertexColors:true,bumpMap:map,bumpScale:.014})
+ const m=new T.MeshStandardMaterial({map,vertexColors:true})
  m.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,{weatherNoise:noise,storm})
-  s.vertexShader='varying vec3 stonePos;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n stonePos=position;')
-  s.fragmentShader='uniform sampler2D weatherNoise;uniform float storm;varying vec3 stonePos;\n'+s.fragmentShader.replace('#include <color_fragment>',`
+  Object.assign(s.uniforms,{weatherNoise:noise,storm,rich})
+  s.vertexShader='varying vec3 stonePos,stoneNormal;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n stonePos=position;stoneNormal=normal;')
+  s.fragmentShader=`uniform sampler2D weatherNoise;uniform float storm,rich;varying vec3 stonePos,stoneNormal;
+  const mat2 turn=mat2(.8,.6,-.6,.8);
+  float grain(vec2 p){return texture2D(weatherNoise,p).r;}
+  // Explicit mip levels keep the lookups stable inside branches.
+  float lodBase;
+  float fine(vec2 p,float s){return textureLod(weatherNoise,p*s,lodBase+log2(s)).r;}
+  // Weathered relief: bedding planes on faces, wind ripples and grit on sand.
+  float relief(vec3 p,float flatness){
+    float warp=fine(p.xz,.043),rock=0.,sand=0.;
+    if(flatness<.99){
+      vec2 side=vec2(p.x+p.z*.7,p.y);
+      float beds=fine(vec2(side.x*.05,side.y+warp*1.5),.41)*.85+fine(vec2(side.x*.053,side.y),1.7)*.3;
+      rock=beds*.62+fine(turn*p.xz+side.y*.35,.37)*.3+fine(side,1.3)*.12;
+    }
+    if(flatness>.01){
+      float ripple=.5+.5*sin((p.x*.55+p.z)*7.5+warp*26.+fine(p.xz,.15)*9.);
+      sand=ripple*.075*smoothstep(.42,.6,warp)+fine(turn*p.xz,1.1)*.1+fine(p.zx,2.9)*.055;
+    }
+    return mix(rock,sand,flatness);
+  }
+  `+s.fragmentShader.replace('#include <color_fragment>',`
    #include <color_fragment>
-   float grit=texture2D(weatherNoise,stonePos.xz*.32).r;
-   float patchiness=texture2D(weatherNoise,stonePos.xz*.051).r;
-   float strata=texture2D(weatherNoise,vec2(stonePos.x*.03+stonePos.z*.05,stonePos.y*.65+patchiness*.48)).r;
+   float flatness=smoothstep(.78,.95,normalize(stoneNormal).y);
+   float grit=grain(turn*stonePos.xz*.32)*.6+grain(stonePos.zx*1.7)*.4;
+   float patchiness=grain(stonePos.xz*.051);
+   float strata=grain(vec2(stonePos.x*.03+stonePos.z*.05,stonePos.y*.65+patchiness*.48));
+   float bed=smoothstep(.36,.62,grain(vec2(stonePos.x*.011+stonePos.z*.016,stonePos.y*.29+patchiness*.3)));
    float wet=storm*smoothstep(.18,.76,patchiness+.23*grit);
-   diffuseColor.rgb*=mix(.48,1.25,grit)*(.57+.82*patchiness)*(.47+1.09*strata)*(1.-.43*wet);
-  `).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(.94,.51,wet);')
+   diffuseColor.rgb*=mix(.48,1.25,grit)*(.66+.68*patchiness)*mix(.42+1.16*strata,.86+.28*strata,flatness)*(1.-.43*wet)*1.12;
+   diffuseColor.rgb*=mix(mix(vec3(.74,.6,.58),vec3(1.2,1.02,.86),bed),vec3(1.1,1.04,.96),flatness);
+  `).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(.93,mix(.52,.3,flatness*smoothstep(.45,.75,patchiness)),wet);')
+  .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+   if(rich>.5){
+     vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),sx=dFdx(stonePos),sy=dFdy(stonePos);
+     if(vViewPosition.z<34.){
+       lodBase=log2(512.*max(length(sx),length(sy)))-.5;
+       float h=relief(stonePos,flatness),hx=relief(stonePos+sx,flatness)-h,hy=relief(stonePos+sy,flatness)-h;
+       vec3 r1=cross(py,normal),r2=cross(normal,px);float det=dot(px,r1);
+       vec3 slope=sign(det)*(hx*r1+hy*r2)/max(abs(det),1e-9)*.42*(1.-smoothstep(11.,34.,vViewPosition.z))*(1.-.5*storm);
+       normal=normalize(normal-slope/(1.+1.3*length(slope)));
+     }
+   }`)
  }
  return m
 }
@@ -139,7 +198,7 @@ function lightning(scene){
 }
 
 // Fixed particle pool in world space. Fading billboards stay behind the truck.
-function spray(scene){
+function spray(scene,{sunlit=[.94,.53,.24],wet=[.45,.54,.65],alpha=.67}={},emit=null){
  const count=240,geo=new T.BufferGeometry()
  const xyz=new T.BufferAttribute(new Float32Array(count*3),3)
  const life=new T.BufferAttribute(new Float32Array(count),1)
@@ -157,7 +216,8 @@ function spray(scene){
   if(fade<=0.)discard;
   float cloud=texture2D(noise,gl_PointCoord*.75+fade*.1).r;
   float a=(1.-smoothstep(.01,.5,length(gl_PointCoord-.5)))*fade*cloud;
-  gl_FragColor=vec4(mix(vec3(.94,.53,.24),vec3(.45,.54,.65),storm),a*.67);
+  gl_FragColor=vec4(mix(vec3(${sunlit}),vec3(${wet}),storm)*(.72+.5*cloud),a*${alpha.toFixed(2)});
+  #include <tonemapping_fragment>
   #include <colorspace_fragment>
  }`})
  const points=new T.Points(geo,mat);points.frustumCulled=false;scene.add(points)
@@ -166,14 +226,14 @@ function spray(scene){
  return (dt,car,sim,scale)=>{
   mat.uniforms.scale.value=scale
   for(let i=0;i<count;i++)if(life.array[i]>0){
-    life.array[i]-=dt*(.71+storm.value)
+    life.array[i]-=dt*(emit?1.25:.71+storm.value)
     for(let j=0;j<3;j++)xyz.array[3*i+j]+=speed[3*i+j]*dt
   }
-  budget+=min(115,Math.abs(sim.drive)*35)*dt
+  budget+=(!car?0:emit?emit(sim):min(115,Math.abs(sim.drive)*35))*dt
   while(budget>=1){
    budget--
    const k=Math.floor(random()*4)
-   if(!sim.wheels[k].load)continue
+   if(!sim.wheels[k].load||emit&&sim.wheels[k].slip<1)continue
    const i=cursor++%count
    car.wheels[k].mount.getWorldPosition(v)
    v.y-=sim.model.radius-.06
@@ -210,7 +270,7 @@ function precipitation(scene){
 }
 
 // Ring of tread prints, projected on the actual terrain triangles.
-function wheelMarks(scene){
+function wheelMarks(scene,slipOnly=false,color=[.042,.018,.011]){
  const count=680,points=new T.BufferAttribute(new Float32Array(count*18),3)
  const opacity=new T.BufferAttribute(new Float32Array(count*6),1)
  const geo=new T.BufferGeometry()
@@ -220,32 +280,35 @@ function wheelMarks(scene){
   vertexShader:`attribute float opacity;varying float shade;
   void main(){shade=opacity;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
   fragmentShader:`varying float shade;
-  void main(){gl_FragColor=vec4(.042,.018,.011,shade);
+  void main(){gl_FragColor=vec4(${color},shade);
   #include <colorspace_fragment>
   }`})
  const stamps=new T.Mesh(geo,material)
  stamps.frustumCulled=false;scene.add(stamps)
  const last=Array.from({length:4},()=>new V(0,-100,0))
- const v=new V(),ttl=new Float32Array(count)
+ const v=new V(),ttl=new Float32Array(count),depth=new Float32Array(count).fill(1)
  let index=0
  const order=[[-1,-1],[1,-1],[-1,1],[1,-1],[1,1],[-1,1]]
  return (dt,car,sim)=>{
   for(let i=0;i<count;i++)if(ttl[i]>0){
    ttl[i]-=dt*(1+storm.value*3)
-   opacity.array.fill(.28*smooth(ttl[i],0,5),6*i,6*i+6)
+   opacity.array.fill(depth[i]*(slipOnly?.42:.28)*smooth(ttl[i],0,5),6*i,6*i+6)
   }
-  car.wheels.forEach(({mount},i)=>{
+  if(!car)for(const p of last)p.y=-100
+  else car.wheels.forEach(({mount},i)=>{
    mount.getWorldPosition(v)
    const prev=last[i],length=Math.hypot(v.x-prev.x,v.z-prev.z)
    if(!sim.wheels[i].load||prev.y<-50||length>.9){prev.copy(v);return}
    if(length<.1)return
    const dx=(v.x-prev.x)/length,dz=(v.z-prev.z)/length
+   const strength=slipOnly?smooth(sim.wheels[i].slip,.8,3.6):1
+   if(strength<.03){prev.copy(v);return}
    const steps=Math.ceil(length/.15)
    for(let k=0;k<steps;k++){
     const slot=index++%count
-    ttl[slot]=14
+    ttl[slot]=14;depth[slot]=strength
     order.forEach(([s,t],j)=>{
-     const offset=length*(k+.5+.41*t)/steps+s*.012
+     const offset=length*(k+.5+(slipOnly?.5:.41)*t)/steps+(slipOnly?0:s*.012)
      const across=s*sim.model.width*.405
      const x=prev.x+dx*offset+dz*across,z=prev.z+dz*offset-dx*across
      points.setXYZ(slot*6+j,x,sim.height(x,z)+.008,z)
@@ -286,7 +349,7 @@ function airParticles(scene){
 }
 
 export function createWeather(scene,sun,ambient){
- const sky=atmosphere(scene),strike=lightning(scene),rain=precipitation(scene),dust=spray(scene)
+ const {sky,reflect}=atmosphere(scene),strike=lightning(scene),rain=precipitation(scene),dust=spray(scene)
  const tracks=wheelMarks(scene),air=airParticles(scene)
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  let mode=0,flashes=!reduced
@@ -305,8 +368,8 @@ export function createWeather(scene,sun,ambient){
   buttons[1].onclick=()=>{flashes=!flashes;labels();try{localStorage.lightning=flashes?'on':'off'}catch{}}
   labels();container.append(...buttons)
  }
- const sunset=new T.Color(0xffb383),rainFog=new T.Color(0x7888a1)
- const warm=new T.Color(0xffda9b),cool=new T.Color(0xc5d4f7)
+ const sunset=new T.Color(0xe3a083),rainFog=new T.Color(0x7888a1)
+ const warm=new T.Color(0xffd2a0),cool=new T.Color(0xb3c6ff)
  const fill=new T.SpotLight(0xffe1a8,0,14,.57,.66,1.6)
  scene.add(fill,fill.target)
  const forward=new V(),up=new V()
@@ -319,12 +382,13 @@ export function createWeather(scene,sun,ambient){
   sky.position.copy(camera.position)
   strike(time,camera,flashes?smooth(amount,.49,.94):0)
   scene.fog.color.copy(sunset).lerp(rainFog,amount)
-  scene.fog.density=.015+.012*amount
+  scene.fog.density=.0115+.0125*amount
   ambient.color.copy(cool).lerp(rainFog,amount*.4)
-  ambient.intensity=1.65-.38*amount+burst.value*.82
+  ambient.intensity=.62-.04*amount+burst.value*.82
+  scene.environmentIntensity=.8+.5*amount
   sun.color.copy(warm).lerp(cool,amount)
-  sun.intensity=3.76-3.08*amount+burst.value*1.56
-  sun.position.set(sim.p.x-13,sim.p.y+15+2*sin(time*.05236),sim.p.z-29)
+  sun.intensity=4.9-4.2*amount+burst.value*1.56
+  sun.position.set(sim.p.x-13,sim.p.y+11.5+1.5*sin(time*.05236),sim.p.z-29)
   forward.set(0,0,-1).applyQuaternion(sim.q);up.set(0,1,0).applyQuaternion(sim.q)
   fill.position.copy(sim.p).addScaledVector(forward,1.57).addScaledVector(up,.27)
   fill.target.position.copy(fill.position).addScaledVector(forward,6).addScaledVector(up,-1.23)
@@ -332,7 +396,15 @@ export function createWeather(scene,sun,ambient){
   rain(time,sim.p);if(!car.fly)dust(dt,car,sim,height)
   if(!car.fly)tracks(dt,car,sim);air(time,sim)
  }
- return {menu,update}
+ return {menu,update,reflect,direction:sunward,get storm(){return storm.value}}
+}
+
+// Indoor courses: rubber on hard corners, plus flour, lint or tire smoke.
+export function tireEffects(scene,course){
+ const [sunlit,color,alpha]=[null,[[.95,.78,.55],[.07,.03,.02],.42],[[.86,.84,.82],[.05,.03,.04],.3],[[.8,.84,.88],[.01,.012,.015],.42]][course]
+ const puff=spray(scene,{sunlit,wet:sunlit,alpha},sim=>sim.wheels.reduce((n,w)=>n+(w.load?min(26,max(0,w.slip-1)*11):0),0))
+ const marks=wheelMarks(scene,true,color)
+ return (dt,car,sim,scale)=>{puff(dt,car,sim,scale);marks(dt,car,sim)}
 }
 
 // Three connected ribbed stems share one instanced geometry. Units are plant heights.

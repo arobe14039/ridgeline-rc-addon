@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.27.0
+
+- Rebuilt the High graphics image: HDR lighting with a film look, glow around bright highlights and miniature depth of field that keeps your vehicle and the track sharp.
+- Paint, chrome, glass and varnished wood now reflect the course you are driving on, including the sunset or storm sky in Red Rock Pass.
+- Red Rock Pass has lower sunlight with long shadows, sun shafts, layered cliffs, wind-rippled sand and softer clouds.
+- Sunlight falls through window panes across the Kitchen and Playroom, with sharper shadows and surface grain at tire scale. The Proving Ground now has shadows.
+- Hard cornering leaves tire marks and kicks up flour, lint or smoke on the indoor courses.
+- The garage has studio lighting and reflections.
+- Laptop graphics share the new lighting and colors but skip shadows, depth of field, glow and fine surface relief.
+
 ## 1.26.0
 
 - New driving display. Speed, gear and location sit on dark plates, so they stay readable over bright scenery. Key reminders fade after 12 seconds of driving and return when you change vehicle.

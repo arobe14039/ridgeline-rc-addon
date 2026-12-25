@@ -1,3 +1,4 @@
+import {grain} from './surface.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {cupBounds,cupPath,cookies,waffles,arches,dishes,fruit,bowls,jars,towers,pins,highRoad} from './tabletop.js'
 const {sin,cos,PI}=Math
@@ -40,7 +41,7 @@ export function furnish({part,endPart,scene,patches,box,mat,add,paint,ring,cylin
    c.save()
    c.globalCompositeOperation='source-atop'
    for(let i=0;i<95000;i++){
-     c.fillStyle=rand()<.5?'#fff2':'#26160b1c'
+     c.fillStyle=rand()<.5?'#fff1':'#26160b10'
      c.fillRect(rand()*112-60,rand()*80+12,.03+rand()*.18,.05)
    }
    c.setLineDash([])
@@ -77,7 +78,7 @@ export function furnish({part,endPart,scene,patches,box,mat,add,paint,ring,cylin
    }
  })
  race.flipY=false;race.anisotropy=8
- const road=mat(0xffffff,{map:race,roughness:.82,alphaTest:.5})
+ const road=grain(mat(0xffffff,{map:race,roughness:.8,alphaTest:.5}),{scale:4.6,tone:.4,bump:.045,gloss:.24})
  const surfaces=[mat(0xfff5e5,{map:speckle,bumpMap:speckle,bumpScale:.033,roughness:.97}),road,
    mat(0xffffff,{map:cloth,bumpMap:cloth,bumpScale:.048})]
  patches.forEach(({x,z,w,d,cols,rows,data},i)=>{

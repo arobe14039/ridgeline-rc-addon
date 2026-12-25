@@ -34,9 +34,14 @@ import {createMenu,button,section} from './menu.js'
 function makeRig(scene,model){
  return model.body==='heli'?aircraft(scene,model):buildVehicle(scene,model)
 }
+import {createPipeline} from './render.js'
+import {light,bake} from './lighting.js'
+import {rich,tireEffects} from './weather.js'
 import {Crawler,STEP,collideRigs,supportOnRigs} from './physics.js'
 import * as T from './node_modules/three/build/three.module.js'
 const $=id=>document.getElementById(id),desert=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.05,350),gl=new T.WebGLRenderer({antialias:true,alpha:true})
+gl.toneMapping=T.CustomToneMapping
+const pipeline=createPipeline(gl,cam),sunTint=new T.Color(1,.72,.42)
 let scene=desert,course=0,revision=-1,host=null,places,extent,unit,mapZ
 const courses=['Red Rock Pass','Kitchen Workshop','Playroom Speedway','Proving Ground']
 function region(x,z){
@@ -73,16 +78,18 @@ function adaptResolution(now){
  if(next!==scale){scale=next;resize()}
 }
 onresize=resize;resize()
+rich.value=+!laptop
 gl.shadowMap.enabled=!laptop;gl.shadowMap.type=T.PCFShadowMap
 function graphicsLabel(button){
  button.textContent=laptop?'Graphics · Laptop':'Graphics · High'
  button.setAttribute('aria-pressed',String(laptop))
- button.title='Toggle laptop mode (F8) · Lower resolution, no dynamic shadows or lens effects'
+ button.title='Toggle laptop mode (F8) · Lower resolution, no dynamic shadows, bloom or lens effects'
 }
 function applyGraphics(enabled){
  laptop=enabled;scale=1
  gl.shadowMap.enabled=!laptop
- if(laptop)trailTarget.setSize(1,1)
+ rich.value=+!laptop
+ if(laptop)pipeline.release()
  if(!garage.openNow)resize()
  document.querySelectorAll('[data-graphics]').forEach(graphicsLabel)
 }
@@ -210,6 +217,8 @@ function loadCourse(index){
  prepareCourse(index)
  course=index
  scene=course?stages[course].scene:desert
+ light(gl,scene)
+ gl.toneMappingExposure=[1.36,1.16,1.08,1.1][course]
  level=Infinity
  rescue.course(scene,index,course?stages[course].solid:rockHeight)
  places=[rockPlaces,tablePlaces,playPlaces,stations][course]
@@ -978,76 +987,14 @@ function controller(dt){
  previous=down
  return result
 }
-// Close-focus trail camera. Reuse multisampled depth for soft contact shading.
-const trailTarget=new T.WebGLRenderTarget(1,1,{
-   samples:Math.min(4,gl.capabilities.maxSamples),depthTexture:new T.DepthTexture(1,1),
-   colorSpace:T.SRGBColorSpace
- })
-const trailCamera=(()=>{
- const size=new T.Vector2()
- const target=trailTarget
- const uniforms={photo:{value:target.texture},depthMap:{value:target.depthTexture},size:{value:size},
-  focus:{value:4},aperture:{value:0},nearFar:{value:new T.Vector2(cam.near,cam.far)}}
- const quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
-  uniforms,depthTest:false,depthWrite:false,
-  vertexShader:`varying vec2 tex;void main(){tex=uv;gl_Position=vec4(position.xy,0.,1.);}`,
-  fragmentShader:`
-   varying vec2 tex;
-   uniform sampler2D photo,depthMap;
-   uniform vec2 size,nearFar;
-   uniform float focus,aperture;
-   float depthAt(vec2 uv){
-     float z=texture2D(depthMap,uv).r;
-     return nearFar.x*nearFar.y/mix(nearFar.y,nearFar.x,z);
-   }
-   float horizon(float dz,float r){
-     return clamp(dz/r,-1.,1.)*(1.-smoothstep(.16,.55,abs(dz)));
-   }
-   void main(){
-     float depth=depthAt(tex);
-     vec3 color=texture2D(photo,tex).rgb;
-     float coc=smoothstep(1.7,8.,depth-focus)*aperture;
-     float occ=0.;
-     vec2 ray=vec2(.885,.465);
-     for(int i=0;i<10;i++){
-       ray=mat2(-.737,.676,-.676,-.737)*ray;
-       float t=(float(i)+.5)/10.;
-       if(depth<focus+3.){
-         float r=.014+.22*t*t;
-         vec2 off=ray*r*size.y/(size*depth);
-         float a=horizon(depth-depthAt(tex+off),r);
-         float b=horizon(depth-depthAt(tex-off),r);
-         occ+=max(0.,a+b-.085);
-       }
-       if(coc>.01){
-         vec2 uv=tex+ray*sqrt(t)*coc/size;
-         color+=texture2D(photo,uv).rgb;
-       }
-     }
-     if(coc>.01)color/=11.;
-     color*=1.-min(.68,occ*.086);
-     color*=1.0-.23*dot(tex-.5,tex-.5);
-     color=pow(color,vec3(1.065))*1.045;
-     gl_FragColor=vec4(color,1.);
-     #include <colorspace_fragment>
-   }`
- }))
- const camera=new T.Camera()
- quad.frustumCulled=false
- function render(distance,close){
-  if(laptop){gl.render(scene,cam);return}
-  gl.getDrawingBufferSize(size)
-  target.setSize(size.x,size.y)
-  uniforms.focus.value=distance
-  uniforms.aperture.value=(close?6.5:course?1.7:.8)*size.y/800
-  gl.setRenderTarget(target)
-  gl.render(scene,cam)
-  gl.setRenderTarget(null)
-  gl.render(quad,camera)
- }
- render.compile=()=>gl.compileAsync(quad,camera)
- return render
-})()
+// Trail camera: rack focus on the truck, softer in close views.
+const trailTarget=pipeline.target
+function trailCamera(distance,close){
+ if(laptop){gl.render(scene,cam);return}
+ const storm=course?0:weather.storm
+ pipeline.render(scene,{distance,blur:close?8:course?2.4:2.2,sun:course?null:weather.direction,rays:.9*(1-storm),tint:sunTint})
+}
+trailCamera.compile=()=>pipeline.compile(scene)
 function keepCameraInside(){
  if(course!==2)return
  const w=roomWidth/2-1.4,d=roomDepth/2-1.4
@@ -1232,8 +1179,12 @@ function frame(now){
    lookTarget.lerp(pivot,max(0,1-boom/3))
  }
  cam.lookAt(lookTarget)
- if(course)stages[course].update(dt,x,z)
- else {sun.target.position.set(x,y,z);weather.update(dt,cam,car,sim,gl.domElement.height)
+ if(course){
+   stages[course].update(dt,x,z)
+   const fx=stages[course].effects??=tireEffects(scene,course)
+   fx(dt,car.fly||course===2&&stunts.riding?null:car,sim,gl.domElement.height)
+ }
+ else {sun.target.position.set(x,y,z);weather.update(dt,cam,car,sim,gl.domElement.height);weather.reflect(probe=>bake(gl,probe,600))
  for(const batch of details){
   const {center,radius}=batch.boundingSphere
   batch.visible=center.distanceToSquared(sim.p)<(radius+(laptop?28:52))**2
@@ -1245,7 +1196,7 @@ function frame(now){
  }
  gl.info.reset()
  if(now-lastHud>=50||now<lastHud){hud();lastHud=now}
- if(selection||course)trailCamera(cam.position.distanceTo(sim.p),view===2);else gl.render(scene,cam)
+ if(!laptop)trailCamera(cam.position.distanceTo(sim.p),view===2);else gl.render(scene,cam)
  if(home.active||!joining)stats.ready()
  if(!home.active&&!joining&&!$('performancePanel').open){
    stats.sample(now,physicsMs,run?ticks*STEP:null)
@@ -1260,9 +1211,7 @@ function frame(now){
 if(home.active)tourStart()
 await paintLoading()
 performance.mark('shader-start')
-const shaderJobs=[gl.compileAsync(scene,cam)]
-if(!laptop&&(selection||course))shaderJobs.push(trailCamera.compile())
-await Promise.all(shaderJobs)
+await (laptop?gl.compileAsync(scene,cam):trailCamera.compile())
 performance.measure('rc.shaders','shader-start')
 gl.info.autoReset=false
 stats=diagnostics(gl,()=>({network:network.report(),lab:course===3?recorder.rows:undefined,vehicle:sim.model.id,course:courses[course],preset:laptop?'Laptop':'High',

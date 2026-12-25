@@ -11,26 +11,13 @@ function texture(w,h,paint){
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8
  return t
 }
-// Distant mesas and bright horizon for the clear coat and tinted windows.
-const envMap=texture(1024,512,(c,w,h)=>{
- const g=c.createLinearGradient(0,0,0,h)
- for(const [t,col] of [[0,'#416598'],[.38,'#a7dbff'],[.48,'#fff4d5'],[.51,'#ffe4ad'],[.54,'#87604a'],[1,'#3c2824']])g.addColorStop(t,col)
- c.fillStyle=g;c.fillRect(0,0,w,h)
- for(let j=0;j<3;j++){
- c.fillStyle=['#c38665','#774431','#432d29'][j]
- for(let i=0;i<w;i++){
- let a=i*tau/w
- c.fillRect(i,242+j*12+10*sin(a*9)+5*cos(a*28+j)-23*Math.round(cos(a*5+j)),1,65)
- }}
- c.fillStyle='#fff';c.fillRect(110,155,54,46)
-})
-envMap.mapping=T.EquirectangularReflectionMapping
+// Clear coat, chrome and glass reflect the environment of the current course.
 function mat(color,metalness=.1,roughness=.42,opts={}){
- return new T.MeshStandardMaterial({color,metalness,roughness,envMap,envMapIntensity:.79,...opts})
+ return new T.MeshStandardMaterial({color,metalness,roughness,...opts})
 }
 const trim=mat(0x151619,.25,.37),seal=mat(0x090a0c,0,.71),steel=mat(0x929599,.85,.26),
  alloy=mat(0x34383b,.75,.29),bronze=mat(0xae8050,.77,.31),red=mat(0xce230c,.4,.25),
- glass=mat(0x273846,.71,.065,{envMapIntensity:1.19}),led=new T.MeshBasicMaterial({color:0xfff8da})
+ glass=mat(0x273846,.71,.065),led=new T.MeshBasicMaterial({color:0xfff8da})
 const tread=mat(0x242225,0,.87),rubber=mat(0x141416,0,.68)
 const group=(parent,x=0,y=0,z=0)=>{
  const p=new T.Group();p.position.set(x,y,z);parent.add(p);return p
@@ -285,7 +272,7 @@ const tireEmboss=texture(1024,1024,c=>{
 const sideRubber=mat(0xffffff,0,.82,{map:tireEmboss,alphaTest:.22})
 const lensGlass=new T.MeshPhysicalMaterial({
  color:0x698185,roughness:.08,metalness:.21,transparent:true,opacity:.24,depthWrite:false,
- envMap,envMapIntensity:.66,clearcoat:1,clearcoatRoughness:.046,side:T.DoubleSide
+ clearcoat:1,clearcoatRoughness:.046,side:T.DoubleSide
 })
 // A pair of soft horizon reflections, strongest at grazing angles.
 lensGlass.onBeforeCompile=shader=>{
@@ -1022,7 +1009,7 @@ export function buildVehicle(scene,config,color=config.color){
  const key=model.id+':'+color
  if(!presets.has(key)){
   const body=new T.Group()
-  const paint=new T.MeshPhysicalMaterial({color,clearcoat:1,clearcoatRoughness:.115,roughness:.29,metalness:.29,envMap,envMapIntensity:.69})
+  const paint=new T.MeshPhysicalMaterial({color,clearcoat:1,clearcoatRoughness:.06,roughness:.36,metalness:.24})
   const lamp=new T.MeshBasicMaterial({color:0xff351a})
   const controls=builders[model.body](body,model,paint,lamp)
     bake(body)
@@ -1101,7 +1088,7 @@ export function pose(car,position,rotation,steer,spin,lengths,blend=1){
 // Apex 27. Loft transverse sections through the wheel arches, hood and fastback.
 function apex(scene,model){
  const p=group(scene),body=group(p),wheels=[]
- const paint=new T.MeshPhysicalMaterial({color:model.color,metalness:.45,roughness:.21,clearcoat:1,envMap,envMapIntensity:.84})
+ const paint=new T.MeshPhysicalMaterial({color:model.color,metalness:.38,roughness:.27,clearcoat:1,clearcoatRoughness:.04})
  const lamp=new T.MeshBasicMaterial({color:0xff240d}),rim=mat(0xede6cb,.68,.22),tint=glass.clone()
  const cream=mat(0xfff2d5),accent=mat(0xff5016),ink=mat(0x0c1c32)
  const badge=mat(0xffffff,.05,.38,{map:texture(512,256,c=>{
