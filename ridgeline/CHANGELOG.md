@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.42.0
+
+- The Summit, K10 and Jeep now have complete working drivetrains under them: motor, gears, gearbox, driveshafts, solid axles, steering rods, links and dampers on a ladder frame.
+- Summit: portal axles with drop boxes at each wheel, a two-speed gearbox, four-link suspension and red coilovers.
+- K10: a motor mounted across the chassis on a worm-drive gearbox, as on the Axial SCX30, with high-clearance links, a battery and a receiver on side trays.
+- Jeep: a three-speed gearbox and a cast transfer case, a front axle offset to the passenger side, a round-cover rear axle with drum brakes, leaf springs and a steering box.
+- Everything moves. Gears and driveshafts turn with the wheels, shafts slide and swivel as the axles flex, and the steering rods turn the knuckles. Wheels now lean with their axle.
+- Garage: drag up to look underneath these trucks. Axles, Motor, Final drive and Skid plate open that view, and each motor upgrade looks different. Skid plates are slotted so the gearbox still shows.
+- Driving, clearance and lap times have not changed.
+
+## 1.41.0
+
+- Red Rock Pass is about 40% bigger. Drive south from Dry Lake through a gap in the ridge to reach a new valley. The older trails, crawls and runway have not moved.
+- New **Red Rock Rally** circuit in the valley: a dirt loop as long and as wide as the Kitchen Cup, with a fast straight, banked bends, a climb over a plateau and crests that get you airborne.
+- Time trials on the rally for trucks, the Midget and the Apex, with saved bests, checkpoints and ghosts. Drive up to the start line, or pick it in the Drive tab.
+- Straw bales, tire stacks, cones and bend boards around the rally scatter when you hit them, and marker posts bend. The start gantry and timing tent are solid.
+
+## 1.40.0
+
+- New car: a 1972 MG Midget, built from the real car's dimensions as an RC model. Deep red with twin white racing stripes and pinstripes, a recessed black grille, chrome bumpers, Rostyle wheels, an open cockpit with a working steering wheel, and an RC antenna.
+- It drives like a road car: quick in 4H, with narrower tires that slide sooner than the Apex. It can run every time trial except the crawls.
+- Its garage has paint, wheel, seat and glass colors plus the road car upgrades. The stripes stay white on every paint.
+
 ## 1.39.1
 
 - Trail signs in the kitchen now have their posts fastened to the back of the board. They used to poke through the front and cover the lettering.

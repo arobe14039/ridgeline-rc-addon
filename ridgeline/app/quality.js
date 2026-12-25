@@ -32,7 +32,8 @@ const plain=new WeakMap()
 function simplify(m){
  if(plain.has(m))return plain.get(m)
  const a=new T.MeshLambertMaterial({map:m.map,alphaTest:m.alphaTest,transparent:m.transparent,opacity:m.opacity,
-  depthWrite:m.depthWrite,side:m.side,vertexColors:m.vertexColors,flatShading:m.flatShading,emissiveIntensity:m.emissiveIntensity,reflectivity:0})
+  depthWrite:m.depthWrite,side:m.side,vertexColors:m.vertexColors,flatShading:m.flatShading,emissiveIntensity:m.emissiveIntensity,reflectivity:0,
+  polygonOffset:m.polygonOffset,polygonOffsetFactor:m.polygonOffsetFactor,polygonOffsetUnits:m.polygonOffsetUnits})
  // Shared color objects follow later changes. Bare metal has no diffuse color.
  a.color=m.color;a.emissive=m.emissive
  if(Object.hasOwn(m,'onBeforeCompile')){
