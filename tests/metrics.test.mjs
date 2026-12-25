@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {summary,compare} from '../ridgeline/app/metrics.js'
+import {summary,compare,recent} from '../ridgeline/app/metrics.js'
 import {driver} from '../ridgeline/app/benchmark.js'
 import {Crawler,STEP} from '../ridgeline/app/physics.js'
 import {racer} from '../ridgeline/app/models.js'
@@ -11,6 +11,14 @@ test('frame time percentiles and strict 100 ms threshold',()=>{
  const a=summary([...Array(18).fill(10),100,120])
  assert.deepEqual(a,{frames:20,fps:50,median:10,p95:100,over100:1,worst:120})
  assert.match(compare(a,summary([10])),/-50.0 FPS/)
+})
+test('overlay FPS follows the last second and slow frames the last ten',()=>{
+ assert.equal(recent([]),null)
+ assert.equal(recent([20,20]).low,null)
+ // Ten seconds at 20 ms push out the older 200 ms frames.
+ assert.deepEqual(recent([...Array(9).fill(200),...Array(500).fill(20)]),{fps:50,low:50,median:20,p95:20})
+ const a=recent([...Array(300).fill(10),...Array(20).fill(50)])
+ assert.deepEqual([a.fps,a.low],[20,20])
 })
 test('same stock Apex controls and physics at 30, 60 and 120 Hz display rates',()=>{
  const height=surface(()=>0)

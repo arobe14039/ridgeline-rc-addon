@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.70.0
+
+- **Menu → Settings → Performance → FPS overlay** shows live performance while you drive: FPS, the slowest 1% of frames, frame time, picture resolution, graphics level and course. Tablets and computers also show CPU and physics time, draws, triangles and ping. F9 still switches it.
+- The overlay stays on after a reload, works in split screen, and keeps clear of the driving controls on phones.
+- The JSON report includes the CPU time of each frame.
+
 ## 1.69.0
 
 - Xbox controller menus: only LB and RB change tabs. The D-pad and left stick move inside the open tab, in all four directions, and repeat while held.
