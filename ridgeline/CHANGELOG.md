@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.64.0
+
+- Customize the selected car beside the race lobby car picker. Apply returns to the lobby. Garage stats use cup rules, and factory power restrictions preserve free-roam upgrades.
+- Both local drivers can edit at once with independent builds and compact split-screen controls.
+
 ## 1.63.0
 
 - Driver names follow other vehicles in free roam and races. Free roam shows distance, and computer drivers have an amber CPU badge.

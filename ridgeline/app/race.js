@@ -109,7 +109,7 @@ export function racingLine(track,car,tracker,pace=1,side=0){
 }
 
 // ---- Race setup --------------------------------------------------------------
-const power=['motor','gear','battery'].map(name=>slots.findIndex(([key])=>key===name))
+export const power=['motor','gear','battery'].map(name=>slots.findIndex(([key])=>key===name))
 // Everyone races on factory power, so nobody wins in the garage. Paint and all
 // other parts stay on. The quad is held to the pace of the trucks.
 export function raceTune(model){

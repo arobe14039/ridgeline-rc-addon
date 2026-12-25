@@ -554,7 +554,7 @@ function openGarage(){
  keys={};drag=null
  washTruck()
  panel.close();atlas.close()
- garage.open(builds[selection])
+ garage.open(builds[selection],racing.on)
 }
 $('garageBtn').onclick=openGarage
 function key(e){
@@ -563,6 +563,9 @@ function key(e){
  let k=e.key.toLowerCase()
  if(k===' '&&!panel.open&&!atlas.open&&!garage.openNow)e.preventDefault()
  if(garage.openNow){
+   if(racing.staged&&document.body.classList.contains('duo')){
+     k=({w:'arrowup',s:'arrowdown',a:'arrowleft',d:'arrowright',' ':'enter',r:'escape'})[k]??k
+   }
    if(e.type==='keydown'){if(k.startsWith('arrow')||k==='enter')e.preventDefault();garage.key(k)}
    return
  }
@@ -1242,11 +1245,11 @@ let activePad=null,previous=[],menuStick=0
 racing=createRacing({guest,send:packet=>{if(socket?.readyState===1)socket.send(JSON.stringify({revision,race:packet}))},
  names:fleetNotes.map(([title])=>title),notes:fleetNotes.map(([,,note])=>note),
  card:index=>boot.card(fleet[index].id),thumb:index=>boot.texture(['red-rock','workshop','playroom',,'backyard'][index]+'.jpg').src,
- choose(index,refit){if(index!==selection)choose(index);else if(refit)sim=createTruck(builds[index])},
+ choose(index,refit){if(index!==selection){garage.cancel();choose(index)}else if(refit)sim=createTruck(builds[index])},
  place(spot){if(low)shift();view=0;teleport(spot);safe=[spot]},
  sound,open:what=>what==='garage'?openGarage():show(what),leave:leaveRoom,selection:()=>selection,
  split:()=>document.body.classList.contains('duo')?seats.leave():seats.join(null),
- copyLink:copyRoomLink,change(){keys={};if(panel.open)panel.close();if(atlas.open)atlas.close()}})
+ copyLink:copyRoomLink,change(){garage.cancel();keys={};if(panel.open)panel.close();if(atlas.open)atlas.close()}})
 function flightUI(){
  const air=selection===HELI,wing=winged()
  document.body.classList.toggle('winged',wing)

@@ -130,6 +130,10 @@ body.staged>:is(header,#dash,#mapCorner,#hints,#touch,#cableStatus){display:none
 .rcups button,.rcars button{display:flex;flex-direction:column;gap:5px;padding:14px;text-align:left;border:2px solid #ffffff1f;border-radius:12px;background:#1a232ddb}
 .rcups b,.rcars b{font:23px/1 B}.rbody button span:not(.shot){font:500 13px/1.3 A;color:var(--dim)}
 .rbody button[aria-pressed=true]{border-color:var(--hot);background:#4a2716e6}.rbody button:disabled{opacity:.55;cursor:default}
+.rbuild{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:10px}
+.rbuild h3{margin:0}
+.rbody .rcustom{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 12px;border:1px solid var(--hot);border-radius:10px;background:#432618;color:#ffb47f;font:700 14px A}
+.rbody .rcustom:hover,.rbody .rcustom:focus-visible{background:var(--hot);color:var(--ink)}
 .rcars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rcars button{padding:0 14px 13px;overflow:hidden}.rfair{margin:10px 0 0;font-size:13px;color:var(--dim)}
 .rfill{display:flex;flex-direction:column;gap:5px;width:100%;margin-top:10px;padding:12px 14px;text-align:left;border:2px solid #ffffff1f;border-radius:12px;background:#1a232ddb}.rfill b{font:20px/1 B}.rlist .bots{display:block;padding:11px 14px;background:none;border:1px dashed #ffffff2e}.rlist .bots b{color:var(--dim)}
 .rtable small{display:inline-block;margin-left:8px;padding:2px 5px;border-radius:4px;background:#ffffff1c;font:700 10px A;letter-spacing:.4px;color:var(--dim);vertical-align:1px}
@@ -454,13 +458,31 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
  #garage #glist{grid-area:4/1/5/2}#garage #gstats{grid-area:4/2/5/3}
  .gstat{font-size:12px}
 }
+/* The first seat occupies half the window. The guest already has a half-width iframe. */
+.duo:not(.guest) #garage{padding:10px;gap:8px}
+.duo #garage .gbar{gap:6px;padding-bottom:6px}
+.duo #garage .gbar small,.duo #garage #glist span{display:none}
+.duo #garage .gbar strong,.duo #garage #gstage #gname{font-size:18px}
+.duo #garage :is(#glist,#gstats,#goptions){padding:8px}
+.duo #garage button{padding:8px;font-size:12px}
+@media(max-width:1480px){
+ .duo:not(.guest) #garage{grid-template-columns:42% 1fr;grid-template-rows:auto 32% auto minmax(0,1fr)}
+ .duo:not(.guest) #garage #gstage{grid-area:2/1/3/3}
+ .duo:not(.guest) #garage #goptions{grid-area:3/1/4/3;max-height:23vh}
+ .duo:not(.guest) #garage #glist{grid-area:4/1/5/2}
+ .duo:not(.guest) #garage #gstats{grid-area:4/2/5/3}
+ .duo #gchoices{flex-wrap:nowrap;overflow-x:auto}
+}
+.duo #garage .gbar button{min-height:44px}
+.duo #garage #gsave{min-width:106px}
+@media(max-width:420px){#garage .gbar strong{font-size:16px}#garage .gbar{gap:4px}#garage .gbar button{padding:6px}}
 /* Fingers need taller rows than a mouse does. */
 .touch #garage button{min-height:44px;font-size:13px}.touch #garage #glist button{min-height:44px;font-size:13px;padding:8px}
 @media(max-width:690px){.touch #gchoices{flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}}
 @media(max-height:540px){.touch #gstats p,.touch #goptions p{display:none}.touch #goptions{max-height:42vh}.touch #gchoices{flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;margin-top:8px}}
 </style>
 <div id="garage" hidden>
-<div class="gbar"><strong><em>RC</em> GARAGE</strong><small id="ghelp">DRAG TO ORBIT · SCROLL TO ZOOM</small><button id="gcancel">Cancel</button><button id="gsave">Apply &amp; drive</button></div>
+<div class="gbar"><strong id="gtitle">RC Garage</strong><small id="ghelp">DRAG TO ORBIT · SCROLL TO ZOOM</small><button id="gcancel">Cancel</button><button id="gsave">Apply &amp; drive</button></div>
 <div id="glist"></div>
 <div id="gstage"><strong id="gname"></strong><small id="gstatus"></small></div>
 <div id="goptions"><strong id="gpart"></strong><p id="gdesc"></p><div id="gchoices"></div></div>
