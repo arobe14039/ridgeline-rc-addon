@@ -356,7 +356,8 @@ export function guard(rig,dt){
  return s
 }
 // Follow the centre line a little ahead of the car. Returns stick inputs.
-export function pilot(rig){
+// `push` scales the speed taken into a bend.
+export function pilot(rig,push=1){
  deckAt(rig.p.x,rig.p.z,rig.p.y)
  let s=hit.seg
  if(!s||rig.p.y-hit.h>3)return {gas:rig.p.y-(s?hit.h:0)>3?.5:0,steering:0}
@@ -371,7 +372,7 @@ export function pilot(rig){
  let far=here
  for(let n=22;n>0&&!far.last;n--)far=segments[far.index+1]
  const bend=abs(far.dx*here.dz-far.dz*here.dx)/(1+3*abs(far.bank))
- const limit=bend>.25?8.5+3/bend:99
+ const limit=bend>.25?(8.5+3/bend)*push:99
  const q=rig.q,pitch=2*(q.w*q.x-q.y*q.z),rate=rig.omega.x*cos(rig.yaw)-rig.omega.z*sin(rig.yaw)
  const airPitch=outer?clamp(-pitch*3-rate*.65,-1,1):0
  return {airPitch,gas:pace>limit?0:.85,brake:pace>limit+2.5,steering:clamp(turn*1.9/(1+pace*.03),-1,1)}

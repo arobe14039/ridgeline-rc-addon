@@ -8,9 +8,9 @@ const {floor,max,min}=Math
 const SHARE=.5
 const fields=new Map()
 // Tries the race out for a moment, and keeps as many drivers as fit.
-function afford({course,laps,bots}){
+function afford({course,laps,bots,level}){
  ground(course)
- const trial=createField({course,laps,bots});trial.go()
+ const trial=createField({course,laps,bots,level});trial.go()
  for(let i=0;i<270;i++)trial.step()
  const start=performance.now()
  for(let i=0;i<90;i++)trial.step()

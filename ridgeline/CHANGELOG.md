@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.67.0
+
+- Pick how good the computer drivers are in the race lobby: Easy, Medium or Hard. Easy is how they drove before. Medium and Hard take the racing line, brake later and level out in jumps, in the same cars on the basic setup.
+- Pick how many computer drivers to add, from none to seven. Your last choice is kept for the next race room you host.
+
 ## 1.66.1
 
 - Request media playback on supported iPads, start Web Audio on touch, and resume after returning to the app. Use **Test sound** in Settings to check output while driving sounds are paused.

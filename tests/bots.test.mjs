@@ -72,7 +72,7 @@ function begin(t,people){
 }
 test('empty places are filled, and only players hold up or end a race',()=>{
  const t=room(),a=t.join(1),b=t.join(2)
- assert.equal(t.bots.length,0);assert.equal(t.race.snapshot().fill,true)
+ assert.equal(t.bots.length,0);assert.equal(t.race.snapshot().extra,7)
  for(const s of [a,b])t.race.message(s,{setup:[0,0,0],ready:true})
  const load=begin(t,[a,b])
  assert.equal(load.bots.length,6);assert.equal(new Set(t.rows.map(d=>d.slot)).size,8)
@@ -101,8 +101,10 @@ test('a player who joins during the cup replaces the last computer driver',()=>{
 })
 test('the host can race without them, and a race goes on when they fail or cannot all run',()=>{
  const t=room(),a=t.join(1),b=t.join(2)
- t.race.message(b,{fill:false});assert.equal(t.race.snapshot().fill,true)
- t.race.message(a,{fill:false});assert.equal(t.race.snapshot().fill,false)
+ t.race.message(b,{extra:0,level:2});assert.deepEqual([t.race.snapshot().extra,t.race.snapshot().level],[7,1])
+ for(const bad of [8,-1,1.5,'3',null])t.race.message(a,{extra:bad,level:bad})
+ assert.deepEqual([t.race.snapshot().extra,t.race.snapshot().level],[7,1])
+ t.race.message(a,{extra:0});assert.equal(t.race.snapshot().extra,0)
  t.race.message(b,{setup:[0,0,0]});t.race.message(a,{setup:[0,0,0],start:true});assert.equal(t.bots.length,0)
  for(const s of [a,b])t.race.message(s,{loaded:true})
  t.wait(30);assert.equal(t.race.phase,'count')
@@ -115,6 +117,14 @@ test('the host can race without them, and a race goes on when they fail or canno
  v.race.message(d,{setup:[0,0,0],ready:true});v.race.message(d,{loaded:true});v.wait(TIMES.load)
  assert.equal(v.race.phase,'count');assert.equal(v.bots.length,0,'nobody waits for a slow server')
  assert.equal(POINTS.length,8)
+})
+test('the host picks how many and how good, and players still come first',()=>{
+ const t=room(),a=t.join(1)
+ t.race.message(a,{extra:3,level:2});t.race.message(a,{setup:[0,0,0],ready:true})
+ const load=begin(t,[a]);assert.equal(load.bots.length,3);assert.equal(load.level,2)
+ const u=room(),people=[1,2,3,4,5,6].map(i=>u.join(i))
+ for(const s of people)u.race.message(s,{setup:[0,0,0]})
+ u.race.message(people[0],{extra:5});u.race.message(people[0],{start:true});assert.equal(u.bots.length,2)
 })
 test('the drivers run in their own thread, start on the signal and stop when told',{timeout:60000},async()=>{
  const seen={},crew=createCrew({ready:ids=>seen.ready=ids,rows:r=>seen.rows=r,gates:g=>(seen.gates??=[]).push(...g),fail:()=>seen.failed=true})

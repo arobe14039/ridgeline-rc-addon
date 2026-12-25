@@ -15,6 +15,8 @@ export const cups=[
  cupOf('Speed Cup','Four tracks for the fast ones',[[1,3],[4,3],[0,3],[2,1]],['gymkhana-sti','apex-27','mg-midget-1972','kdx200-1987']),
  cupOf('Truck Cup','Three tracks for trucks and the four-wheeler',[[1,2],[4,2],[0,2]],['summit-01','cj5-1976','scx30-k10','sportsman-570'])
 ]
+// How good the computer drivers are.
+export const levels=['Easy','Medium','Hard']
 // Points for first to eighth place.
 export const POINTS=[10,8,6,5,4,3,2,1]
 // Race gates reach past the edge of the road, so running wide costs time but
