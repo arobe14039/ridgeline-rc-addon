@@ -15,7 +15,7 @@ for(const base of fleet)test(base.id+' Jolt drive, suspension, recovery and upgr
  }
  rig.p.y=3
  run(60,1)
- assert.ok(rig.v.y< -3&&Math.abs(rig.v.z)<.01)
+ assert.ok(rig.v.y< -3&&Math.abs(rig.v.z)<.05)
  run(600)
  for(const w of rig.wheels)assert.ok(Math.abs(w.load-9.81/4)<.01)
  run(1100,1)

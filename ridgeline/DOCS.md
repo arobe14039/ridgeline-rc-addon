@@ -71,7 +71,7 @@ The [Axial SCX30 K10](https://www.axialadventure.com/product/axial-1-30-scx30-ch
 
 Choose **Apex 27** in the trail menu. On Kitchen Workshop, reopen the menu and select **Kitchen Cup start** to line up on the straight. The short suspension travel and low chassis suit smooth roads. Use the trucks for steep obstacles.
 
-Accelerate in 4H, turn and briefly hold **Space**, **Xbox A** or **Drift** to slide the rear tires. Release the brake and unwind the steering to regain grip. Braking in a straight line stops the car. Try 4L for slower practice laps. The Apex starts with a limited-slip front differential and a locked rear.
+Accelerate in 4H, turn and briefly hold **Space**, **Xbox A** or **Drift** to slide the rear tires. Release the brake but keep the throttle and steering on to hold the drift. More steering holds a wider angle. Lift off, straighten or countersteer to regain grip. Braking in a straight line stops the car. Try 4L for slower practice laps. The Apex starts with a limited-slip front differential and a locked rear.
 
 The garage includes paint, wheels, tires, gearing, power, suspension and steering. The antenna and wing are cosmetic. The smaller body has its own multiplayer contact dimensions, tow points and magnetic pickup height.
 

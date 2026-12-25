@@ -4,6 +4,12 @@ import {summit} from './models.js'
 import {Vector3 as V,Quaternion as Q} from './node_modules/three/build/three.module.js'
 
 export const STEP=1/180
+// Rolling distance over which the contact patch renews its stored shear.
+const PATCH=.35
+// Foam-filled tires return less force on the way out, so landings do not trampoline.
+const HYSTERESIS=.4
+// Share of wheel and rotor inertia felt by the chassis in the air.
+const REACTION=.4
 // Responsive player-controlled pitch, never an upright target or extra lift.
 export const AIR_PITCH={delay:0,slew:24,acceleration:18,rate:3}
 const {abs,min,max,sin,cos,hypot}=Math
@@ -75,8 +81,14 @@ export class Crawler {
     const sideSpeed=racing?v.x*cos(this.yaw)-v.z*sin(this.yaw):0
     const slipAngle=Math.asin(clamp(sideSpeed/max(1,pace),-1,1))
     const slideAssist=clamp((abs(slipAngle)-.25)*3,0,1)
-    const lock=d.lock/(1+.011*pace*pace)
-    this.driftMix=clamp(this.driftMix+(drift?14:-7)*dt,0,1)
+    // High-speed lock is small. Give it back when steering into a slide.
+    const counter=steering*slipAngle<0?min(abs(slipAngle),d.lock):0
+    const lock=max(d.lock/(1+.011*pace*pace),counter)
+    // Throttle and steering into the turn carry a slide the handbrake started.
+    // Lift, straighten or countersteer and the rear tires hook up again.
+    const carry=this.driftMix&&!brake&&steering*slipAngle>0?
+      .8*clamp((abs(slipAngle)-.08)*8,0,1)*clamp(gas*1.5-.3,0,1)*min(1,abs(steering)*1.4):0
+    this.driftMix=drift?min(1,this.driftMix+14*dt):max(min(carry,this.driftMix),this.driftMix-7*dt)
     const profile=this.model.handling
     const slew=d.rate*dt*(!steering&&profile?profile.center:1)
     this.steer+=clamp(steering*lock-this.steer,-slew,slew)
@@ -85,7 +97,7 @@ export class Crawler {
     if(brake&&!drift||!gas)this.throttle=0
     // Forces normalized by sprung mass. Inertia is in squared world units.
     const force=new V(),torque=new V()
-    let touching=false
+    let touching=false,airborne=null
     const apply=(r,f)=>{force.add(f);torque.add(new V().crossVectors(r,f))}
     const velocity=r=>new V().crossVectors(omega,r).add(v)
     const normal=(x,z,e)=>new V(h(x-e,z)-h(x+e,z),2*e,h(x,z-e)-h(x,z+e)).normalize()
@@ -123,7 +135,7 @@ export class Crawler {
       vel.addScaledVector(up,w.hubSpeed||0)
       const vn=vel.dot(n)
       // Jolt sliders carry spring and damper loads. The tire adds compliance.
-      w.load=clamp(260*[1,.8,1.22][this.model.pick.response]*(w.length-gap)-4.4*vn,0,45)
+      w.load=clamp(260*[1,.8,1.22][this.model.pick.response]*(w.length-gap)*(1-HYSTERESIS*clamp(vn,0,1))-4.4*vn,0,45)
       if(!w.load){w.shear.set(0,0,0);continue}
       forward.projectOnPlane(n).normalize()
       const side=new V().crossVectors(forward,n)
@@ -131,7 +143,9 @@ export class Crawler {
       const slip=speed-w.speed
       w.slip=hypot(slip,lateral)
       // Elastic contact patch stores static friction even at zero velocity.
+      // Rolling lays down fresh tread, so stored shear fades with distance.
       w.shear.projectOnPlane(n).addScaledVector(forward,slip*dt).addScaledVector(side,lateral*dt)
+        .multiplyScalar(1/(1+abs(w.speed)*dt/PATCH))
       const rear=racing&&w.z>0
       const slide=rear?(this.driftMix*(.68-.53*slideAssist)+(1-this.driftMix)*.18*min(1,pace/8)*abs(this.throttle*steering)):0
       const limit=(1-slide)*tractionLimit(w.load,d.grip,patchGrip(h.grip,X,Z,fx,fz,this.model.width),slip,lateral,speed)
@@ -150,6 +164,9 @@ export class Crawler {
     if(grounded){this.airTime=this.airControl=0}
     else{
       this.airTime+=dt
+      // The motor reacts against the chassis: spinning the wheels up lifts
+      // the nose and stopping them drops it. Steady speed does neither.
+      airborne=this.drive
       const command=Number.isFinite(airPitch)?clamp(airPitch,-1,1):0
       if(this.airTime>AIR_PITCH.delay){
         this.airControl+=clamp(command-this.airControl,-AIR_PITCH.slew*dt,AIR_PITCH.slew*dt)
@@ -182,6 +199,7 @@ export class Crawler {
       const drag=(brake?24:this.freewheel?.25:d.drag*(low&&profile?profile.hold:1))*dt/d.spinMass
       this.drive-=clamp(this.drive,-drag,drag)
     }
+    if(airborne!==null)torque.addScaledVector(new V(1,0,0).applyQuaternion(q),REACTION*d.spinMass*radius*(this.drive-airborne)/dt)
     this.spin=(this.spin-this.drive*dt/radius)%(2*Math.PI)
     advanceAxles(this.wheels,this.drive,d,this.diffs,brake,radius,dt)
     chassis.integrate(this,force,torque,dt)

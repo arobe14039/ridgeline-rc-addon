@@ -1,3 +1,16 @@
+# Handling model · 1.22.0
+
+Compared with 1.20.0 at commit f284b42, stock builds, level ground, 180 Hz Jolt, scripted inputs.
+
+| Check | 1.20.0 | 1.22.0 |
+| --- | ---: | ---: |
+| Apex slide angle, handbrake tapped then throttle and steering held | gone after about 2 s | holds about 22° |
+| Apex coast from top speed | 59 units, 7.7 s | about 34 units, 4.2 s |
+| Rebound speed after a 1.5 unit drop, CJ-5 | 1.84 | 1.21 |
+| Rebound speed after a 1.5 unit drop, Apex | 1.85 | 1.21 |
+
+`PATCH`, `HYSTERESIS` and `REACTION` at the top of `physics.js` set the tire relaxation distance, tire energy loss and airborne motor reaction. Raising `HYSTERESIS` or `REACTION` tips the Apex further off the Waffle Run triple at full throttle, so rerun the launch tests after changing either. The K10, Summit and CJ-5 throttle, steering return and hill hold targets below are unchanged.
+
 # Phase 2 driving checks · 1.19.0
 
 ## Measured changes

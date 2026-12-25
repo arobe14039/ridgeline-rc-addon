@@ -57,7 +57,7 @@ export function tune(base,values){
   damping:[1,.88,1.32][shock]*ratio}
  if(racing){
    drive.high=17.8*speed;drive.low=9.6*speed
-   drive.thrust*=1.54;drive.loss*=.72;drive.drag*=.18
+   drive.thrust*=1.54;drive.loss*=.72;drive.drag*=.4
    drive.grip+=.21;drive.rate*=1.54;drive.ramp*=1.45
    drive.damping*=1.42
  }

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.22.0
+
+- Apex 27 drifts can now be held. Tap the handbrake as you turn, then use throttle and steering to carry the slide. Lift, straighten or countersteer to regain grip. Steering into a high-speed slide has more lock.
+- The motor now pitches every ground vehicle in the air, as on a real RC car. Throttle lifts the nose and braking drops it. The existing air pitch controls are unchanged.
+- Shocks firm up near full compression and tires return less energy, so jumps and drops land with less bounce.
+- Tire grip now builds with rolling distance. Vehicles straighten up sooner after a turn and crawlers corner tighter at full throttle.
+- The Apex slows down sooner when you lift off the throttle.
+
 ## 1.20.0
 
 - Smoothed remote vehicle position and heading, including vertical motion during jumps and helicopter lifts. Protected collision impulses from delayed snapshots and kept recoveries immediate.

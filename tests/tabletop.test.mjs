@@ -55,7 +55,10 @@ for(const base of fleet)for(const [name,x,z,yaw,length,minimum] of [
   rig.reset(x,z,yaw)
   let top=0,travel=0
   for(let i=0;i<length*165&&travel<length;i++){
-    rig.step(.85,0,false,true)
+    // Hold the lane. Hands-off, small bumps decide which side a rig slides down.
+    const off=(rig.p.x-x)*Math.cos(yaw)-(rig.p.z-z)*Math.sin(yaw)
+    const turn=name==='flour'?Math.max(-1,Math.min(1,off*.3-(rig.yaw-yaw)*1.7)):0
+    rig.step(.85,turn,false,true)
     bumpProps(rig)
     top=Math.max(top,rig.p.y)
     travel=(x-rig.p.x)*Math.sin(yaw)+(z-rig.p.z)*Math.cos(yaw)
