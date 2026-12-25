@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Crawler} from '../ridgeline/app/physics.js'
 import {summit,cj5,k10,racer} from '../ridgeline/app/models.js'
+import {tune,slots} from '../ridgeline/app/tuning.js'
 
 const flat=model=>new Crawler(()=>0,model)
 const run=(car,n,...inputs)=>{for(let i=0;i<n;i++)car.step(...inputs)}
@@ -70,4 +71,24 @@ test('crawler tires settle promptly after a full-speed turn',()=>{
    run(car,45,1,0)
    assert.ok(Math.abs(car.omega.y)<.05,model.id+' '+car.omega.y)
  }
+})
+const build=(model,parts)=>tune(model,slots.map(([name])=>parts[name]??0))
+const upright=({q})=>1-2*(q.x*q.x+q.z*q.z)
+test('tall, grippy, fast builds hold full steering on flat ground without rolling over',()=>{
+ const parts={motor:2,battery:2,gear:2,tire:1,size:1,lift:1}
+ for(const base of [racer,summit,cj5,k10])for(const turn of [()=>1,i=>i%144<72?1:-1]){
+   const car=flat(build(base,parts))
+   run(car,3000,1,0)
+   for(let i=0;i<700;i++){
+     car.step(1,turn(i))
+     assert.ok(upright(car)>.8,base.id+' leaned over at '+i)
+   }
+ }
+})
+test('a fast Apex survives a step in the surface while turning at top speed',()=>{
+ const car=new Crawler((x,z)=>z<-12?.1:0,build(racer,{motor:2,battery:2,gear:2}))
+ car.reset(0,0,0)
+ car.v.z=-32;car.drive=32
+ for(const w of car.wheels)w.speed=32
+ for(let i=0;i<400;i++){car.step(1,1);assert.ok(upright(car)>.3)}
 })

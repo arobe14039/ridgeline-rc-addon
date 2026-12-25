@@ -149,9 +149,14 @@ test('a wedged toy car stops the truck instead of vanishing inside it',async()=>
  const world=await createDebris([{spec}],{ground:wall})
  try{
   const sim=new Crawler(flat,fleet[0]);sim.reset(0,0,0)
-  // Left alone longer, the car eventually squirts out sideways.
-  drive(sim,2.5,{world})
-  assert.ok(sim.p.z>-8,'truck at '+sim.p.z)
+  // Pushed long enough, the car tips up on end or squirts out sideways. When
+  // that happens varies. Until then the truck must stay behind it.
+  let held=0
+  drive(sim,2.5,{world,each(){
+    if(world.items[0].p.y<.25){held++;assert.ok(sim.p.z>-7.8,'truck at '+sim.p.z)}
+    assert.ok(sim.p.z>-9,'truck through the wall at '+sim.p.z)
+  }})
+  assert.ok(sim.p.z<-7&&held>50,'held '+held)
  }finally{world.dispose()}
 })
 

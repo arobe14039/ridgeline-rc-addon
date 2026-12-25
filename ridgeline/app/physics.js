@@ -10,6 +10,8 @@ const PATCH=.35
 const HYSTERESIS=.4
 // Share of wheel and rotor inertia felt by the chassis in the air.
 const REACTION=.4
+// Rate at which the low Apex sheds body roll while its tires are loaded.
+const ROLL_DAMPING=7
 // Responsive player-controlled pitch, never an upright target or extra lift.
 export const AIR_PITCH={delay:0,slew:24,acceleration:18,rate:3}
 // Side tilt asks for a roll rate. The delay ignores hops over small bumps, the
@@ -88,7 +90,9 @@ export class Crawler {
     const slideAssist=clamp((abs(slipAngle)-.25)*3,0,1)
     // High-speed lock is small. Give it back when steering into a slide.
     const counter=steering*slipAngle<0?min(abs(slipAngle),d.lock):0
-    const lock=max(d.lock/(1+.011*pace*pace),counter)
+    // Upgraded crawlers can outrun their steering. Stock ones never reach this speed.
+    const fast=racing?pace*pace:4*max(0,v.x*v.x+v.z*v.z-60)
+    const lock=max(d.lock/(1+.011*fast),counter)
     // Throttle and steering into the turn carry a slide the handbrake started.
     // Lift, straighten or countersteer and the rear tires hook up again.
     const carry=this.driftMix&&!brake&&steering*slipAngle>0?
@@ -198,6 +202,8 @@ export class Crawler {
     if(racing){
       const support=min(1,this.wheels.reduce((n,w)=>n+w.load,0)/9.81)
       // Rate damping limits spin without cancelling the lateral slide.
+      // Settle body roll quickly after bumps and landings, without self-righting.
+      if(up.y>.3)torque.addScaledVector(nose,-omega.dot(nose)*support*ROLL_DAMPING*this.model.inertia[2])
       torque.y-=support*(omega.y*(1.16-this.driftMix*(steering*omega.y<0?.18:.52))+slideAssist*slipAngle*5)
     }
     // Leave slow cross-axle flex free. Dampen rapid loaded roll in turns,
