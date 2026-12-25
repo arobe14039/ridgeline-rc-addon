@@ -86,14 +86,15 @@ export const standings=list=>[...list].sort((a,b)=>{
 })
 export const nth=n=>n+(['th','st','nd','rd'][n%100>10&&n%100<14?0:n%10]??'th')
 
-// Drives a car along the road. `pace` scales how hard it pushes.
-export function racingLine(track,car,tracker,pace=1){
+// Drives a car along the road. `pace` scales how hard it pushes, `side` is how
+// far right of the middle it keeps.
+export function racingLine(track,car,tracker,pace=1,side=0){
  const {path}=track,n=path.length
  tracker.find(car.p)
  const speed=hypot(car.v.x,car.v.z),spacing=track.length/n
  const ahead=d=>path[(tracker.at+max(1,round(d/spacing)))%n]
  const q=ahead(2.4+speed*.32)
- let turn=atan2(car.p.x-q.x,car.p.z-q.z)-car.yaw
+ let turn=atan2(car.p.x-q.x+q.dz*side,car.p.z-q.z-q.dx*side)-car.yaw
  turn=atan2(sin(turn),cos(turn))
  // Slow for the sharpest change of heading in the next stretch.
  const here=path[tracker.at]
@@ -104,7 +105,7 @@ export function racingLine(track,car,tracker,pace=1){
  }
  const limit=(bend>.1?7+2/bend:30)*pace
  const facing=-sin(car.yaw)*here.dx-cos(car.yaw)*here.dz
- return {gas:speed>limit?0:.8*pace,brake:speed>limit+3,steering:clamp(turn*(facing<0?2:2.2)/(1+speed*.02),-1,1)}
+ return {gas:speed>limit?0:min(1,.8*pace),brake:speed>limit+3,steering:clamp(turn*(facing<0?2:2.2)/(1+speed*.02),-1,1)}
 }
 
 // ---- Race setup --------------------------------------------------------------

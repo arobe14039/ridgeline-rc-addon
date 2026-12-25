@@ -162,7 +162,7 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
    $('raceLap').textContent=mine?.racing?'LAP '+lapOf(max(1,passed))+' / '+laps:'WATCHING'
    const elapsed=mine?.time??(finished&&crossings.length===finishOf(race())?crossings.at(-1)/1000:startAt===null?0:max(0,(now-startAt)/1000))
    $('raceTime').textContent=clock(elapsed)
-   const text=info.phase==='load'?'Waiting for all drivers':!mine?.racing?'You join in the next race':
+   const text=info.phase==='load'?info.drivers.some(d=>d.racing&&!d.bot&&!d.loaded&&d.id!==self)?'Waiting for all drivers':'Setting up the grid':!mine?.racing?'You join in the next race':
      info.closing!==null&&!finished?'Race ends in '+max(0,Math.ceil((closeAt-now)/1000))+' s':
      finished?'Waiting for the others':missed?'Missed a checkpoint. '+hint():wrong>1?'Wrong way':off>1.5?'Off the track. '+hint():''
    if(text!==note){note=text;$('raceNote').textContent=text;$('raceNote').dataset.tone=missed||wrong>1||off>1.5?'bad':''}
@@ -243,20 +243,27 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
    const cupsRow=make('div','rcups',...cups.map((c,i)=>{
      const b=act(c.name,()=>send({cup:i}),'cup'+i,{lead:true,detail:c.note,pressed:i===info.cup});b.disabled=!host&&i!==info.cup;return b
    }))
+   // Computer drivers for the places nobody takes.
+   const fill=act('Computer drivers',()=>send({fill:!info.fill}),'fill',{lead:true,detail:info.fill?'On. They take the empty places.':'Off. Only players race.',pressed:info.fill},'rfill')
+   fill.disabled=!host
    const cars=make('div','rcars',...cup().cars.map(index=>{
      const b=act(names[index],()=>{pick(index);draw()},'car'+index,{lead:true,detail:notes[index],pressed:index===selection()})
      b.prepend(make('span','shot',picture(index)));return b
    }))
    const list=make('ul','rlist',...present.map(d=>person(d,picture(d.car),make('b','',d.name),make('span','',names[d.car]),make('i',d.ready?'yes':'',d.ready?'Ready':'Choosing'))))
+   const empty=8-present.length
+   if(info.fill&&empty)list.append(make('li','bots',make('b','',empty===1?'1 computer driver':empty+' computer drivers')))
    const go=alone?act('Start race',()=>send({ready:true}),'go',{icon:'flag'},'rgo'):mine.ready?act('Not ready',()=>send({ready:false}),'go',{},'rgo wait'):act('Ready',()=>send({ready:true}),'go',{icon:'flag'},'rgo')
-   const foot=make('div','rfoot',make('p','',alone?'You are the only driver so far. Invite friends or race alone.':ready+' of '+present.length+' ready. The race starts when everyone is.'),
+   const foot=make('div','rfoot',make('p','',alone?info.fill?'You race computer drivers. Invite friends to take their places.':'You are the only driver so far. Invite friends or race alone.':ready+' of '+present.length+' ready. The race starts when everyone is.'),
      act('Garage',()=>open('garage'),'garage',{icon:'garage'}),
      host&&!alone?act('Start now',()=>send({start:true}),'force',{}):null,go)
    show(head('Race lobby',host?'You host this race and pick the cup.':'The host picks the cup.'),
-     make('div','rbody',make('section','rcup',make('h3','','Cup'),cupsRow,strip()),make('section','rcar',make('h3','','Your car'),cars,make('p','rfair','Everyone races on factory motor, gearing and battery.')),make('section','rpeople',make('h3','','Drivers'),list)),foot)
+     make('div','rbody',make('section','rcup',make('h3','','Cup'),cupsRow,strip()),make('section','rcar',make('h3','','Your car'),cars,make('p','rfair','Everyone races on factory motor, gearing and battery.')),make('section','rpeople',make('h3','','Drivers'),list,fill)),foot)
  }
+ // Marks a computer driver.
+ const cpu=d=>d.bot?make('small','','CPU'):null
  function table(rows,cells){
-   return make('ol','rtable',...rows.map((d,i)=>person(d,make('i','',String(i+1)),picture(d.car),make('b','',d.name),...cells(d,i))))
+   return make('ol','rtable',...rows.map((d,i)=>person(d,make('i','',String(i+1)),picture(d.car),make('b','',d.name,cpu(d)),...cells(d,i))))
  }
  function drawResults(){
    const raced=info.drivers.filter(d=>d.place!==null).sort((a,b)=>a.place-b.place),[first]=raced,mine=me()
@@ -264,7 +271,7 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
    const lap=table(raced,(d,i)=>[make('span','',d.time===null?'Did not finish':i?gap(d.time-first.time):clock(d.time)),make('em','',d.gain?'+'+d.gain:'0')])
    const cupTable=table(total,d=>[make('em','',d.points+(d.points===1?' point':' points'))])
    const single=make('section','',make('h3','',last?'Last race':'This race'),lap),whole=make('section','',make('h3','',cup().name+' standings'),cupTable)
-   const waiting=info.drivers.filter(d=>d.id&&!d.ready).length
+   const waiting=info.drivers.filter(d=>d.id&&!d.bot&&!d.ready).length
    const go=mine.ready?act('Waiting for '+waiting+(waiting===1?' driver':' drivers'),()=>{},'go',{},'rgo wait'):act(last?'Back to the lobby':'Continue',()=>send({ready:true}),'go',{icon:last?'retry':'play'},'rgo')
    const next=make('p','');next.id='raceNext'
    const winner=total[0]

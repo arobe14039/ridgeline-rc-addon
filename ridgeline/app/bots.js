@@ -1,0 +1,163 @@
+// Computer drivers for race mode. They run the same physics as everyone else, on
+// the server, so every player sees the same cars. No renderer or DOM imports.
+import {Vector3 as V,Quaternion as Q} from './node_modules/three/build/three.module.js'
+import {STEP,collideRigs,supportOnRigs} from './physics.js'
+import {vehicles} from './models.js'
+import {tune} from './tuning.js'
+import {driverOf} from './motorbike.js'
+import {buildWorld} from './world.js'
+import {surface,paperHeight,bumpProps} from './tabletop.js'
+import {playHeight,guard,pilot} from './playroom.js'
+import {buildYard,wade} from './yard.js'
+import {createStunts} from './stunts.js'
+import {solids,solidField} from './props.js'
+import {crossing} from './trials.js'
+import {reconcile,advancePeer} from './network.js'
+import {tracks,finishOf,grid,roadSpot,respawnAt,gateAt,Tracker,progress,racingLine,raceTune} from './race.js'
+const {hypot,sin,cos,min,max,abs,round}=Math
+const clamp=(x,l,h)=>max(l,min(h,x))
+
+// ---- Courses -----------------------------------------------------------------
+const builders=[()=>buildWorld().height,()=>surface(paperHeight),()=>playHeight,null,buildYard],heights=[],posts=[]
+export function ground(course){
+ heights[course]??=builders[course]()
+ posts[course]??=solidField(solids(course,course===2?(x,z)=>playHeight(x,z,-1):heights[course]))
+ return heights[course]
+}
+
+// How hard they push, from the slowest to the quickest.
+// Trucks are flat out most of the way round, so their range is higher.
+export const PACE={road:[.65,1.02],truck:[.85,1.25],playroom:[.95,1.15]}
+
+// ---- One race ------------------------------------------------------------------
+// `bots` are {id,car,settings,skill,slot}. Peers are the players' cars.
+export function createField({course,laps,bots}){
+ const height=ground(course),track=tracks[course],total=finishOf({course,laps}),room=track.length/track.gates.length
+ const half=track.gates[0].half-3,peers=new Map(),news=[]
+ let time=0,racing=false,lead=null
+ const field=bots.map((bot,i)=>{
+   const model=raceTune(tune(vehicles[bot.car],bot.settings)),sim=new (driverOf(model))(height,model)
+   const lane=track.path[0].y===undefined?[-1,1,0][i%3]*min(1.1,half-1.6):0
+   const car={...bot,sim,lane,side:lane,tracker:new Tracker(track),stunts:createStunts(),passed:0,time:null,safe:0,
+     delay:.12+.5*(1-bot.skill)*((i*7)%5)/4,stuck:0,off:0,tipped:0,phantom:0,epoch:1,seq:0,last:null,recoveries:0,pace:1}
+   put(car,grid(track,bot.slot))
+   return car
+ })
+ function put(car,{x,z,y,a}){
+   car.sim.reset(x,z,a)
+   if(y!==undefined)car.sim.p.y=y
+   car.stunts.reset();car.tracker.lost=true;car.last=null
+ }
+ function cross(car){
+   car.passed++
+   if(car.passed===total)car.time=time
+   news.push([car.id,car.passed,round(time*1000)])
+ }
+ // Back on the road, with the rules a player gets.
+ function recover(car){
+   if(car.time!==null)put(car,roadSpot(track,track.path[car.tracker.at].distance))
+   else{
+     const at=respawnAt(track,car.passed,car.safe)
+     while(car.passed&&car.passed%track.gates.length&&car.passed<total-1&&at>=gateAt(track,car.passed))cross(car)
+     put(car,roadSpot(track,at))
+   }
+   car.stuck=car.off=car.tipped=0;car.phantom=2;car.epoch++;car.recoveries++
+ }
+ // Units ahead of the best placed player.
+ function gap(car){
+   return lead===null?0:(progress(track,car.passed,car.sim.p)-lead)*room
+ }
+ function traffic(car,here){
+   const {p,v}=car.sim,speed=hypot(v.x,v.z)
+   let near=null,distance=5+speed*.45
+   const look=o=>{
+     const x=o.p.x-p.x,z=o.p.z-p.z,along=x*here.dx+z*here.dz
+     if(along<=.5||along>distance||abs(o.p.y-p.y)>1.5)return
+     const across=-x*here.dz+z*here.dx
+     if(abs(across)>1.7)return
+     distance=along;near={across,along,speed:o.v.x*here.dx+o.v.z*here.dz}
+   }
+   for(const other of field)if(other!==car)look(other.sim)
+   for(const o of peers.values())look(o)
+   return near
+ }
+ function drive(car){
+   const {sim,tracker}=car
+   const flagged=car.time!==null
+   // A big lead makes a driver ease off, a big gap makes one push.
+   const chase=clamp(-gap(car)/90,-1,1)
+   const road=vehicles[car.car].road,[slow,fast]=course===2?PACE.playroom:road?PACE.road:PACE.truck
+   car.pace=flagged?(course===2?.95:road?.6:.8):slow+(fast-slow)*clamp(.15+.6*car.skill+.45*chase,0,1)
+   if(course===2){
+     const c=pilot(sim);tracker.find(sim.p)
+     return {...c,gas:min(1,c.gas*car.pace),brake:!!c.brake}
+   }
+   const here=track.path[tracker.at],ahead=flagged?null:traffic(car,here)
+   const reach=min(1.7,max(.4,half-1.3))
+   const mine=-(sim.p.x-here.x)*here.dz+(sim.p.z-here.z)*here.dx
+   let target=car.lane
+   if(ahead){
+     // Go round on the side with more road.
+     const place=mine+ahead.across
+     target=clamp(place+(place>0?-1:1)*1.9,-reach,reach)
+   }
+   car.side+=clamp(target-car.side,-2.2*STEP,2.2*STEP)
+   const c=racingLine(track,sim,tracker,car.pace,car.side)
+   if(ahead&&ahead.along<3.4&&hypot(sim.v.x,sim.v.z)>ahead.speed+.5)c.gas=min(c.gas,.25)
+   return c
+ }
+ function watch(car){
+   const {sim,tracker}=car,p=track.path[tracker.at],up=1-2*(sim.q.x**2+sim.q.z**2),speed=hypot(sim.v.x,sim.v.z)
+   const along=car.passed?((p.distance-gateAt(track,car.passed-1))%track.length+track.length)%track.length:0
+   const missed=car.time===null&&car.passed&&along>room+7&&along<track.length-room
+   if(!missed&&tracker.off<half+1&&up>.7&&speed>1)car.safe=p.distance
+   car.stuck=speed<.6?car.stuck+STEP:0
+   car.tipped=up<.35&&speed<2?car.tipped+STEP:0
+   car.off=missed||tracker.off>half+2.5?car.off+STEP:0
+   if(car.stuck>2.2||car.tipped>1.4||car.off>(missed?.6:3))recover(car)
+ }
+ function step(){
+   if(racing)time+=STEP
+   for(const o of peers.values())advancePeer(o,STEP)
+   for(const car of field){
+     const {sim}=car,go=racing&&time>car.delay
+     const c=go?drive(car):{gas:0,steering:0,brake:true}
+     if(course!==2||!car.stunts.step(sim,c.gas,STEP)){
+       supportOnRigs(sim,field.filter(o=>o!==car).map(o=>({proxy:o.sim})))
+       sim.step(c.gas,c.steering,!!c.brake,false,undefined,c.airPitch??0,0)
+       if(course===2)guard(sim,STEP);else if(course===1)bumpProps(sim);else if(course===4)wade(sim,STEP)
+     }
+     if(!Number.isFinite(sim.p.lengthSq()+sim.v.lengthSq()+sim.q.lengthSq())){recover(car);continue}
+     if(!car.stunts.riding)posts[course].bump(sim)
+     car.phantom=max(0,car.phantom-STEP)
+     if(!car.phantom)for(const [id,o] of peers)if(!(o.fresh>0)&&collideRigs(sim,o,car.id<id?1:-1)&&!o.guard)o.guard=.04
+     if(!racing)continue
+     const a=car.last;car.last={x:sim.p.x,y:sim.p.y,z:sim.p.z}
+     if(a&&car.time===null&&crossing(track.gates[car.passed%track.gates.length],a,sim.p)>=0)cross(car)
+     if(go)watch(car)
+   }
+   for(let i=0;i<field.length;i++)for(let j=0;j<i;j++)if(!field[i].phantom&&!field[j].phantom)collideRigs(field[i].sim,field[j].sim,1)
+   for(const o of peers.values())o.fresh=max(0,(o.fresh??0)-STEP)
+ }
+ // Players' cars, as the room server has them, and gates passed by each.
+ function hear(rows,gates={}){
+   for(const id of peers.keys())if(!rows.some(r=>r[0]===id))peers.delete(id)
+   lead=null
+   for(const [id,x,z,yaw,,vx,vz,y,qx,qy,qz,qw,...body] of rows){
+     const old=peers.get(id),settings=body.slice(7,33),[turn=0,parked=0,seq]=body.slice(33)
+     if(gates[id]!==undefined)lead=max(lead??0,progress(track,gates[id],{x,z}))
+     if(old&&seq!==undefined&&old.seq===seq)continue
+     const key=body[6]+':'+settings,epoch=body[40]
+     const next={model:old?.key===key?old.model:tune(vehicles[body[6]]??vehicles[0],settings),key,seq,p:new V(x,y,z),q:new Q(qx,qy,qz,qw).normalize(),
+       epoch,yaw,v:new V(vx,body[41]??0,vz).clampLength(0,36),omega:new V(0,clamp(turn,-8,8),0),parked:!!parked,age:0,fresh:old&&old.epoch!==epoch?2:old?.fresh??0}
+     peers.set(id,reconcile(old,next,.03))
+   }
+ }
+ // One row per car, in the format the players' browsers send.
+ const rows=()=>field.map(({id,sim,car,settings,epoch,...o},i)=>{
+   const seq=field[i].seq=(field[i].seq+1)%10000
+   return [id,sim.p.x,sim.p.z,sim.yaw,sim.v.length(),sim.v.x,sim.v.z,sim.p.y,...sim.q.toArray(),sim.steer,sim.spin,...sim.wheels.map(w=>w.length),
+     car,...settings,sim.omega.y,0,seq,...sim.wheels.map(w=>w.spin),epoch,sim.v.y].map(v=>+v.toFixed(5))
+ })
+ return {step,hear,rows,field,go(){racing=true},news:()=>news.splice(0),get time(){return time}}
+}

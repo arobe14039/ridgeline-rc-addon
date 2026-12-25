@@ -700,7 +700,8 @@ function connect(){
  if(msg.world){if(msg.revision===revision)rescue.receive(msg,id);return}
  if(!Array.isArray(msg)){roomUpdate(msg);return}
  states=msg
- $('players').textContent=max(1,msg.length)+' ONLINE';$('dot').style.background='#99f7ab'
+ // Computer drivers in a race have no name in the room.
+ $('players').textContent=max(1,msg.filter(([uid])=>!race||names[uid]).length)+' ONLINE';$('dot').style.background='#99f7ab'
  for(let [uid,X,Z,A,S,N,F,...body] of msg){
  if(uid===id)continue
  const base=fleet[body[11]]||fleet[0]

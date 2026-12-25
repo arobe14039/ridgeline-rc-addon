@@ -1,0 +1,51 @@
+// The thread that drives the computer cars of every race room. See crew.js.
+import {parentPort} from 'node:worker_threads'
+import {STEP} from './physics.js'
+import {createField,ground} from './bots.js'
+const {floor,max,min}=Math
+// Share of one processor core that all computer drivers together may use. A slow
+// server gets smaller fields instead of slow motion.
+const SHARE=.5
+const fields=new Map()
+// Tries the race out for a moment, and keeps as many drivers as fit.
+function afford({course,laps,bots}){
+ ground(course)
+ const trial=createField({course,laps,bots});trial.go()
+ for(let i=0;i<270;i++)trial.step()
+ const start=performance.now()
+ for(let i=0;i<90;i++)trial.step()
+ const cost=(performance.now()-start)/1000/90/STEP/bots.length
+ const busy=[...fields.values()].reduce((n,f)=>n+f.field.field.length,0)
+ const seats=max(0,min(bots.length,floor(SHARE/cost)-busy)),n=bots.length
+ return bots.filter((_,i)=>floor((i+1)*seats/n)>floor(i*seats/n))
+}
+parentPort.on('message',m=>{
+ if(m.warm!==undefined)ground(m.warm)
+ else if(m.load){
+   fields.delete(m.room)
+   const bots=afford(m.load),field=createField({...m.load,bots})
+   for(let i=0;i<120;i++)field.step()
+   fields.set(m.room,{run:m.run,field,last:Date.now(),at:null})
+   parentPort.postMessage({room:m.room,run:m.run,ready:bots.map(b=>b.id),rows:field.rows()})
+ }else if(m.stop)fields.delete(m.room)
+ else{
+   const f=fields.get(m.room)
+   if(!f)return
+   if(m.go)f.at=m.go
+   else f.field.hear(m.cars,m.gates)
+ }
+})
+setInterval(()=>{
+ const now=Date.now()
+ for(const [room,f] of fields){
+   // After a hiccup, catch up over a few rounds.
+   let steps=min(70,floor((now-f.last)/1000/STEP))
+   if(now-f.last>2000)f.last=now-steps*STEP*1000
+   for(;steps>0;steps--){
+     f.last+=STEP*1000
+     if(f.at!==null&&f.last>=f.at){f.at=null;f.field.go()}
+     f.field.step()
+   }
+   parentPort.postMessage({room,run:f.run,rows:f.field.rows(),gates:f.field.news()})
+ }
+},33)
