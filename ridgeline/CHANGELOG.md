@@ -1,8 +1,16 @@
 # Changelog
 
-## 1.30.0
+## 1.31.0
 
 - Every vehicle in the menu now shows a picture, rendered from its real model with factory paint.
+
+## 1.30.0
+
+- Graphics now has four levels: Low, Medium, High and Ultra. Choose one under Settings in the menu, or press F8 or the home screen button to step through them.
+- Low is new and much lighter than the old Laptop setting: simple lighting, no shadows and a 960 × 540 picture. Anyone using Laptop now gets Low.
+- Medium keeps shadows and reflections at up to 1600 × 900. Low and Medium lower the resolution further when frames run slow.
+- High looks as before, with less glare from sunlit paint.
+- Ultra renders above screen resolution, up to 4K, with wider and finer shadows, smoother camera effects and detail visible much farther away.
 
 ## 1.29.0
 

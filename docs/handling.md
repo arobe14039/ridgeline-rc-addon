@@ -31,7 +31,7 @@ With GAME_URL set to the running container, run these with Playwright and Chromi
 
 - `node tests/course.test.cjs` checks course authority, host succession, late joining and the launch shortcut.
 - `node tests/helicopter.test.cjs` checks two connected clients through pickup, reel, flight and release.
-- `node tests/performance.test.cjs` drives Cup, Ridge, Loop, Flight and Split for 16,200 physics steps each. High uses 60 simulated frames per second and Laptop uses 30. Compare inputs and positions every three seconds. Rendering is skipped for these scripted routes. Use real devices for frame rate measurements.
+- `node tests/performance.test.cjs` drives Cup, Ridge, Loop, Flight and Split for 16,200 physics steps each. High uses 60 simulated frames per second and Low uses 30. Compare inputs and positions every three seconds. Rendering is skipped for these scripted routes. Use real devices for frame rate measurements.
 
 ## Outstanding acceptance checks
 

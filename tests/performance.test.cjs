@@ -12,7 +12,7 @@ const assert=require('node:assert/strict')
  // Test fixed step routes independently from GPU speed. Never use these timings as FPS data.
  await p.route('**/game.js',async r=>{
   const response=await r.fetch()
-  const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replace('if(!laptop)trailCamera','if(false)trailCamera').replaceAll('gl.render(scene,cam)','void 0').replaceAll('gl.compileAsync(','Promise.resolve(')+
+  const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replace('if(quality.post)trailCamera','if(false)trailCamera').replaceAll('gl.render(scene,cam)','void 0').replaceAll('gl.compileAsync(','Promise.resolve(')+
    `\nwindow.tick=(n,ms=100)=>{for(let i=0;i<n;i++)frame(last+ms);return [ticks,x,z,segment]}`
   await r.fulfill({response,body})
  })
@@ -34,10 +34,10 @@ const assert=require('node:assert/strict')
  await p.click('#perfRun')
  await p.waitForURL('**/*benchmark=cup')
  const baseline=new Map()
- for(const preset of ['High','Laptop']){
+ for(const preset of ['High','Low']){
  await p.evaluate(value=>localStorage.setItem('ridgeline.graphics',value),preset.toLowerCase())
  for(const [name,index] of [['cup',1],['ridge',0],['loop',2],['flight',1],['split',1]]){
-   if(name!=='cup'||preset==='Laptop')await p.goto(url+'/?room=test-'+Date.now()+'&course='+index+'&benchmark='+name)
+   if(name!=='cup'||preset==='Low')await p.goto(url+'/?room=test-'+Date.now()+'&course='+index+'&benchmark='+name)
    await ready()
    if(name==='split'){
      await p.evaluate(()=>tick(1))

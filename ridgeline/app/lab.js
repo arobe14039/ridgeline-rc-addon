@@ -84,7 +84,7 @@ export function buildLab(){
    barrier.setColorAt(i,new T.Color(i%2?0xe2eff5:0xff8314))
  }
  scene.add(barrier)
- return {scene,items:[],loose:[],solid:labHeight,height:labHeight,update(dt,x=0,z=0){follow(key,x,z,20,34,-15,56/3072)}}
+ return {scene,items:[],loose:[],solid:labHeight,height:labHeight,update(dt,x=0,z=0){follow(key,x,z,20,34,-15)}}
 }
 
 // 180 Hz contact detection, 20 Hz samples, last 90 seconds per attempt.

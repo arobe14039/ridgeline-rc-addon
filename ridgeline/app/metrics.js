@@ -56,7 +56,7 @@ export function diagnostics(gl,context,route,guest){
  function describe(r){
    const a=r.timing
    if(!a)return 'Drive for a few seconds to collect samples.'
-   const budget=r.preset==='High'&&!r.split&&!matchMedia('(pointer:coarse)').matches?18:35
+   const budget=['High','Ultra'].includes(r.preset)&&!r.split&&!matchMedia('(pointer:coarse)').matches?18:35
    return a.frames+' frames  ·  '+a.fps+' FPS  ·  '+a.p95+' ms P95\n'+a.over100+' stalls over 100 ms  ·  '+budget+' ms target\n'+
      r.drawCalls+' calls  ·  '+r.triangles+' triangles per frame\n'+r.physicsMs+' ms physics  ·  '+(r.latencyMs??'—')+' ms ping'
  }
