@@ -3,7 +3,7 @@ const {createHash}=require('node:crypto')
 // One build revision detects updates. Each resource has its own immutable URL.
 const files=[
  'wings.js','rings.js','airplane.js','biplane.js','airfield.js','render.js','quality.js','lighting.js','surface.js',
- 'network.js','flight.js','hoist.js','lab.js','camera.js','metrics.js','benchmark.js','showcase-k10.jpg','showcase-apex.jpg','showcase-cup.jpg','split.js','height.js','covers.js','helicopter.js','shared.js','props.js','debris.js','rescue.js','trials.js','ghost.js','times.js','driver.js','touch.js','menu.js','units.js','challenge.js','pins.js','crawls.js','gates.js','rally.js','rallyscape.js','race.js','racing.js',
+ 'network.js','flight.js','hoist.js','lab.js','camera.js','metrics.js','benchmark.js','showcase-k10.jpg','showcase-apex.jpg','showcase-cup.jpg','split.js','height.js','covers.js','helicopter.js','shared.js','props.js','debris.js','rescue.js','trials.js','ghost.js','times.js','driver.js','touch.js','menu.js','units.js','challenge.js','pins.js','crawls.js','gates.js','rally.js','rallyscape.js','race.js','racing.js','arrival.js',
  'jolt.js','vendor/jolt-1.1.2.js','vendor/JOLT-LICENSE.txt',
  'kitchen.js','offroad.js','offroadscape.js','tops.js','workshop.js','tabletop.js','playroom.js','yard.js','backyard.js','garden.js','finds.js','scans.js','scans.bin','scans-kitchen.bin','pantry.js','scans-pantry.bin','scan-pantry-color.webp','scan-pantry-relief.webp','scan-pantry-gloss.webp','stunts.js','bedroom.js','toys.js','kitchen.jpg','oak.jpg','red-rock.jpg','workshop.jpg','playroom.jpg','backyard.jpg','game.js','home.js','audio.js','ground.js','garage.js','tuning.js','physics.js','drivetrain.js','driveline.js','vehicle.js','midget.js','jeep.js','gymkhana.js','sportsman.js','livery.js','kdx.js','motorbike.js','models.js','weather.js','world.js',
  'node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js',
@@ -14,7 +14,7 @@ const files=[
  'node_modules/@fontsource/barlow/files/barlow-latin-700-normal.woff2'
 ]
 // Menu pictures, one per vehicle. See tools/vehicle-cards.cjs.
-files.push(...fs.readdirSync(__dirname).filter(name=>/^(card|photo|scan)-[\w-]+\.webp$/.test(name)))
+files.push(...fs.readdirSync(__dirname).filter(name=>/^(card|photo|scan|arrive)-[\w-]+\.webp$/.test(name)))
 // Recordings and loops. See tools/build-sounds.py.
 files.push(...fs.readdirSync(__dirname+'/sounds').map(name=>'sounds/'+name))
 const template=fs.readFileSync(__dirname+'/index.html','utf8')
