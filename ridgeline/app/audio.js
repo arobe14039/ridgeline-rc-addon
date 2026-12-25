@@ -159,7 +159,7 @@ export function engine(ctx,load){
    flutter+=dt
    const turns=v.idle*unit(rpm*12)+(v.top*rpm)*[1,.82,1.25][pick.motor??0]-load*7+(.5+rpm*2.2)*(.8*Math.sin(flutter*9.1)+.6*Math.sin(flutter*23.7))
    // A loaded motor growls. Off the throttle only the gears whir down.
-   const turning=unit(rpm*11),force=.22+.3*throttle+.4*load+.42*unit(rpm)
+   const turning=unit(rpm*11),force=.16+.36*throttle+.4*load+.42*unit(rpm)*(.2+.8*throttle)
    motor(turning*force*v.level,turns/v.base,undefined,.03)
    gears(turning*(.05+.16*rpm+.13*load)*(kind==='road'?.45:1),.35+rpm*(low?1:1.35),undefined,.04)
    set(cover,1700+4200*unit(rpm)+4300*load)
