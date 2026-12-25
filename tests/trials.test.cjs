@@ -16,7 +16,7 @@ const assert=require('node:assert/strict')
      .replace('if(quality.post)trailCamera','if(!window.draw);else if(quality.post)trailCamera')+`
 function follow(){
  if(course===2){const {brake,airPitch,...input}=pilot(sim);input.pitch=airPitch;if(brake)input.brake=true;return input}
- const e=.2,d=raceLine(x,z),gx=(raceLine(x+e,z)-raceLine(x-e,z))/(2*e),gz=(raceLine(x,z+e)-raceLine(x,z-e))/(2*e)
+ const line=course?raceLine:rallyLine,e=.2,d=line(x,z),gx=(line(x+e,z)-line(x-e,z))/(2*e),gz=(line(x,z+e)-line(x,z-e))/(2*e)
  const pull=max(-1,min(1,d*.35)),turn=atan2(-(gz-pull*gx),gx+pull*gz)-a
  return {gas:window.gas??.5,steering:max(-1,min(1,atan2(sin(turn),cos(turn))*1.6))}
 }
@@ -141,6 +141,26 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  await page.setViewportSize({width:390,height:780})
  await page.evaluate(()=>tick(60))
  await shot('phone')
+ // Red Rock Rally: prompt, lap, saved ghost past the old map edge.
+ await page.evaluate(()=>window.autopilot=false)
+ await page.setViewportSize({width:1280,height:720})
+ await page.click('#menu')
+ await page.click('[data-tab=course]')
+ await page.click('#courses button:nth-of-type(1)')
+ await page.waitForFunction(()=>tick(1)[2]===0)
+ await page.evaluate(()=>place(-6,120,-Math.PI/2))
+ assert.equal(await text('challengeTitle'),'Red Rock Rally time trial')
+ await page.keyboard.press('x')
+ assert.equal(await text('trialNote'),'Cross the line to start')
+ await shot('rally-grid')
+ await page.evaluate(()=>window.autopilot=true)
+ assert.match(await page.evaluate(()=>until('First lap',150)),/First lap/)
+ assert.ok(await page.evaluate(()=>JSON.parse(localStorage.getItem('trial:0:apex-27')).path.length>1000))
+ await page.evaluate(()=>window.autopilot=false)
+ await page.keyboard.press('b')
+ await page.evaluate(()=>{window.gas=.45;window.autopilot=true;tick(700)})
+ await shot('rally-ghost')
+ assert.ok(await page.evaluate(()=>traffic()))
  // The helicopter has no lap.
  await page.setViewportSize({width:1280,height:720})
  await page.evaluate(()=>window.autopilot=false)
