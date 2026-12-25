@@ -95,20 +95,32 @@ function engine(ctx){
 
 export function createSound(){
  const Audio=window.AudioContext||window.webkitAudioContext
- let ctx,mixer,paused=false,enabled=true,failed=false
+ let ctx,mixer,paused=false,enabled=true,failed=false,quiet=0,retry=0,remind=8
  try{enabled=localStorage.getItem('sound')!=='off'}catch{}
+ const hint=document.getElementById('soundHint')
  function volume(){
    mixer?.volume(enabled&&!paused&&!document.hidden ? .68 : 0)
  }
  function unlock(){
    if(!Audio||failed||!enabled)return
    try{
-     if(!ctx){ctx=new Audio();mixer=engine(ctx);volume()}
+     if(!ctx||ctx.state==='closed'){ctx=new Audio();mixer=engine(ctx);volume()}
      if(ctx.state!=='running')ctx.resume().catch(()=>{})
-   }catch{failed=true}
+   }catch(error){failed=true;console.error('Sound failed to start',error)}
  }
- for(const event of ['pointerdown','pointerup','keydown'])window.addEventListener(event,unlock,{capture:true})
+ for(const event of ['pointerdown','pointerup','click','keydown'])window.addEventListener(event,unlock,{capture:true})
  document.addEventListener('visibilitychange',volume)
+ // Browsers keep audio suspended until a click, tap or key. A controller button
+ // does not count, so a controller-only player has to be told.
+ function status(dt){
+   const silent=enabled&&!failed&&ctx?.state!=='running'
+   quiet=silent?quiet+dt:0
+   if(silent&&(retry-=dt)<=0&&navigator.userActivation?.hasBeenActive){retry=1;unlock()}
+   if(!enabled)remind-=dt
+   const text=!Audio||failed?'':quiet>.7?'Click or press any key to turn on sound':!enabled&&remind>0?'Sound is off. Turn it on in Settings':''
+   if(!hint||hint.textContent===text)return
+   hint.textContent=text;hint.hidden=!text
+ }
  function menu(container){
    const b=document.createElement('button')
    b.id='sound'
@@ -118,7 +130,7 @@ export function createSound(){
      b.setAttribute('aria-pressed',String(enabled))
    }
    b.onclick=()=>{
-     enabled=!enabled
+     enabled=!enabled;remind=0
      try{localStorage.setItem('sound',enabled?'on':'off')}catch{}
      unlock();volume();label()
    }
@@ -126,6 +138,7 @@ export function createSound(){
  }
  return {menu,unlock,update(sim,low,course,dt,impact,pause){
    if(pause!==paused){paused=pause;volume()}
+   if(!paused&&!document.hidden)status(dt)
    if(enabled&&!paused&&!document.hidden&&ctx?.state==='running')mixer?.drive(sim,low,course,dt,impact)
  }}
 }

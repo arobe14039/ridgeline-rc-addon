@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.40.1
+
+- Fixed silent games when playing only with a controller. Browsers block sound until a click, tap or key press, and a controller button does not count. The game now says so on screen, and sound starts as soon as you click or press any key.
+- If sound is switched off in Settings, the game mentions it when you start driving.
+- Sound now recovers by itself if the browser suspends it.
+
 ## 1.40.0
 
 - New car: a 1972 MG Midget, built from the real car's dimensions as an RC model. Deep red with twin white racing stripes and pinstripes, a recessed black grille, chrome bumpers, Rostyle wheels, an open cockpit with a working steering wheel, and an RC antenna.

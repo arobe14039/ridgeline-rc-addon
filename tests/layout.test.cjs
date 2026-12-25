@@ -3,7 +3,7 @@
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const url=process.env.GAME_URL||'http://localhost:3000'
-const controls=['#map','#dash','#recover','#camera','#rescue','#garageBtn','#online','#menu','#joinLocal','#drift','#collective','.pedals [data-key=s]','.pedals [data-key=w]','#steeringWheel','#trial','#challenge']
+const controls=['#map','#dash','#recover','#camera','#rescue','#garageBtn','#online','#menu','#joinLocal','#drift','#collective','.pedals [data-key=s]','.pedals [data-key=w]','#steeringWheel','#trial','#challenge','#soundHint']
 // Touch screens move the tilt or altitude readout out of the dashboard.
 const phone=[...controls,'#lean']
 const problems=[]
