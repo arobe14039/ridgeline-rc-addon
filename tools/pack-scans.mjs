@@ -1,0 +1,92 @@
+// Packs Poly Haven scans (CC0) into ridgeline/app/scans.bin and scan-*.webp.
+// Usage: node tools/pack-scans.mjs <folder with one glTF folder per model>
+// Needs `npm i meshoptimizer three` next to the models and python3 with
+// Pillow and numpy. Each model is fitted so its longest listed side is `size`.
+import fs from 'node:fs'
+import {execFileSync} from 'node:child_process'
+import {createRequire} from 'node:module'
+const root=process.argv[2],need=createRequire(root+'/')
+const {MeshoptSimplifier:simplifier}=need('meshoptimizer'),T=await import(need.resolve('three'))
+const app=new URL('../ridgeline/app/',import.meta.url).pathname
+// name: [model, parts to keep, triangles, color texture size, centered]
+const list={
+ gnome:['garden_gnome',/./,4200,1024],duck:['rubber_duck_toy',/./,1500,512,1],soccer:['football',/_inflated/,1920,1024,1],baseball:['baseball_01',/./,1400,512,1],
+ pot:['planter_pot_clay',/./,1300,512],plant:['potted_plant_02',/./,9000,1024],ivy:['potted_plant_01',/./,11000,512],
+ spade:['rusted_spade_01',/./,1600,512],tyre:['old_tyre',/./,2880,1024,1],sprinklerBody:['garden_sprinkler_01',/body|wheels/,2400,512],sprinklerArm:['garden_sprinkler_01',/spinner|nozel/,1500,512,1],
+ driver:['flathead_screwdriver',/./,1000,512,1],chair:['outdoor_table_chair_set_01',/chair_01$/,3752,1024],table:['outdoor_table_chair_set_01',/_table$/,2324,1024],
+ compost:['compost_bags',/floorstacked/,2600,1024],compostUp:['compost_bags',/standing/,2600,1024],stump:['tree_stump_01',/./,5200,1024],
+ gloves:['garden_gloves_01',/./,2800,1024,1],trowel:['trowel_01',/./,1600,512,1],tape:['measuring_tape_01',/./,1500,512],
+ sprayA:['spray_paint_bottles',/bottles$/,1500,512],sprayB:['spray_paint_bottles_02',/02$/,1800,512],sprayC:['lubricant_spray',/tin|tape/,1700,512],
+ tin:['cleaner_tin_01',/./,1500,512],polish:['leather_cleaner_can',/./,1300,512],can:['watering_can_metal_01',/./,3600,1024],
+ lantern:['Lantern_01',/^Lantern_01$/,2000,512],crate:['wooden_crate_01',/./,3200,1024],propane:['propane_tank',/./,2600,1024],toolbox:['metal_toolbox',/./,5000,1024],
+ bucket:['wooden_bucket_01',/./,2600,512],hose:['garden_hose_wall_mounted_01',/./,6000,512],bin:['metal_trash_can',/can$|can_lid|can_handle/,3200,1024],basket:['plastic_crate_02',/./,5840,512],
+ branchA:['dry_branches_medium_01',/_a$/,1000,512,1],branchB:['dry_branches_medium_01',/_b$/,1000,512,1],branchC:['dry_branches_medium_01',/_c$/,1000,512,1],
+ rockA:['namaqualand_boulder_03',/./,3000,1024],rockB:['namaqualand_boulder_05',/./,3000,1024],rockC:['moon_rock_03',/./,1500,512],
+ fernA:['fern_02',/_b/,2384,512],fernB:['fern_02',/_a/,784,512],
+ gazaniaA:['flower_gazania',/_h_/,2200,512],gazaniaB:['flower_gazania',/_f_/,1700,512],gazaniaC:['flower_gazania',/_c_/,752,512],
+ periwinkle:['periwinkle_plant',/_05_/,1900,512],periwinkleB:['periwinkle_plant',/_06_/,1478,512],ursinia:['flower_ursinia',/_c_/,1700,512],sorrel:['shrub_sorrel_01',/_d$/,990,512],
+ weed:['weed_plant_02',/_a_/,1500,512],dandelion:['dandelion_01',/_d_/,1300,512]
+}
+const only=process.argv[3]?.split(','),head={},blobs=[],textures=new Map();let offset=0
+const push=a=>{const b=Buffer.from(a.buffer,a.byteOffset,a.byteLength),pad=(4-b.length%4)%4,at=offset;blobs.push(b,Buffer.alloc(pad));offset+=b.length+pad;return at}
+await simplifier.ready
+simplifier.useExperimentalFeatures=true
+for(const [name,[model,keep,budget,size,centered]] of Object.entries(list)){
+ if(only&&!only.includes(name))continue
+ const dir=root+'/'+model+'/',gltf=JSON.parse(fs.readFileSync(dir+'scene.gltf')),buffers=gltf.buffers.map(b=>fs.readFileSync(dir+b.uri))
+ const read=i=>{
+   const a=gltf.accessors[i],v=gltf.bufferViews[a.bufferView],n={SCALAR:1,VEC2:2,VEC3:3,VEC4:4}[a.type],[Kind,bytes]={5121:[Uint8Array,1],5123:[Uint16Array,2],5125:[Uint32Array,4],5126:[Float32Array,4]}[a.componentType]
+   const out=new Kind(a.count*n),src=buffers[v.buffer],step=v.byteStride||n*bytes,at=(v.byteOffset||0)+(a.byteOffset||0)
+   for(let k=0;k<a.count;k++)for(let j=0;j<n;j++){const o=at+k*step+j*bytes;out[k*n+j]=bytes===1?src[o]:bytes===2?src.readUInt16LE(o):Kind===Float32Array?src.readFloatLE(o):src.readUInt32LE(o)}
+   return out
+ }
+ const groups=new Map()
+ const walk=(i,parent)=>{
+   const node=gltf.nodes[i],m=new T.Matrix4()
+   if(node.matrix)m.fromArray(node.matrix);else m.compose(new T.Vector3(...node.translation??[0,0,0]),new T.Quaternion(...node.rotation??[0,0,0,1]),new T.Vector3(...node.scale??[1,1,1]))
+   m.premultiply(parent)
+   if(node.mesh!==undefined&&(keep.test(node.name??'')||keep.test(gltf.meshes[node.mesh].name??'')))for(const p of gltf.meshes[node.mesh].primitives){
+     if(gltf.materials[p.material]?.alphaMode==='BLEND'&&!/plant|flower|fern|shrub|dandelion|lantern/i.test(model))continue
+     if(!groups.has(p.material))groups.set(p.material,{xyz:[],nrm:[],uv:[],ix:[]})
+     const g=groups.get(p.material),base=g.xyz.length/3,P=read(p.attributes.POSITION),N=read(p.attributes.NORMAL),U=read(p.attributes.TEXCOORD_0),v=new T.Vector3(),nm=new T.Matrix3().getNormalMatrix(m)
+     for(let k=0;k<P.length;k+=3){v.fromArray(P,k).applyMatrix4(m);g.xyz.push(v.x,v.y,v.z);v.fromArray(N,k).applyMatrix3(nm).normalize();g.nrm.push(v.x,v.y,v.z)}
+     for(const u of U)g.uv.push(u)
+     for(const k of read(p.indices))g.ix.push(k+base)
+   }
+   for(const c of node.children??[])walk(c,m)
+ }
+ gltf.scenes[gltf.scene??0].nodes.forEach(i=>walk(i,new T.Matrix4()))
+ const box=new T.Box3(),total=[...groups.values()].reduce((n,g)=>n+g.ix.length/3,0),v=new T.Vector3()
+ for(const g of groups.values())for(let k=0;k<g.xyz.length;k+=3)box.expandByPoint(v.fromArray(g.xyz,k))
+ const c=box.getCenter(new T.Vector3()),s=box.getSize(new T.Vector3());if(!centered)c.y=box.min.y
+ const parts=[]
+ for(const [material,g] of groups){
+   const m=gltf.materials[material],pbr=m.pbrMetallicRoughness??{},uri=t=>t&&gltf.images[gltf.textures[t.index].source].uri
+   const xyz=new Float32Array(g.xyz),nrm=new Float32Array(g.nrm),uv=new Float32Array(g.uv);let ix=new Uint32Array(g.ix)
+   const want=Math.floor(ix.length/3*Math.min(1,budget/total))*3
+   if(want<ix.length){
+     const attr=new Float32Array(xyz.length/3*5);for(let k=0;k<xyz.length/3;k++){attr.set(nrm.subarray(k*3,k*3+3),k*5);attr.set(uv.subarray(k*2,k*2+2),k*5+3)}
+     ix=simplifier.simplifyWithAttributes(ix,xyz,3,attr,5,[.35,.35,.35,.6,.6],null,want,.2,[])[0]
+     if(ix.length>want*1.4)ix=simplifier.simplifySloppy(ix,xyz,3,null,want,.05)[0]
+   }
+   // Keep used vertices only.
+   const map=new Map(),order=[];const compact=Uint32Array.from(ix,k=>{if(!map.has(k)){map.set(k,order.length);order.push(k)}return map.get(k)})
+   const long=Math.max(s.x,s.y,s.z),P=new Int16Array(order.length*3),N=new Int8Array(order.length*3),U=new Uint16Array(order.length*2);let u0=1/0,v0=1/0,u1=-1/0,v1=-1/0
+   for(const k of order){u0=Math.min(u0,uv[k*2]);u1=Math.max(u1,uv[k*2]);v0=Math.min(v0,uv[k*2+1]);v1=Math.max(v1,uv[k*2+1])}
+   order.forEach((k,i)=>{
+     for(let j=0;j<3;j++){P[i*3+j]=Math.round((xyz[k*3+j]-c.getComponent(j))/long*32000);N[i*3+j]=Math.round(nrm[k*3+j]*127)}
+     U[i*2]=Math.round((uv[k*2]-u0)/((u1-u0)||1)*65535);U[i*2+1]=Math.round((uv[k*2+1]-v0)/((v1-v0)||1)*65535)
+   })
+   const base=uri(pbr.baseColorTexture),leafy=/plant|flower|fern|shrub|dandelion/.test(model)&&!/pot/.test(m.name??''),key=(gltf.materials.length>1?model+'-'+material:model).toLowerCase().replaceAll('_','-')
+   if(base){const old=textures.get(key);textures.set(key,{base:dir+base,normal:uri(m.normalTexture)&&dir+uri(m.normalTexture),arm:uri(pbr.metallicRoughnessTexture)&&dir+uri(pbr.metallicRoughnessTexture),size:Math.max(size,old?.size??0),alpha:m.alphaMode==='MASK'||m.alphaMode==='BLEND'||leafy})}
+   parts.push({map:base?key:null,cut:m.alphaMode==='MASK'||m.alphaMode==='BLEND'||leafy?1:0,two:m.doubleSided?1:0,verts:order.length,count:compact.length,wide:order.length>65535?1:0,p:push(P),n:push(N),u:push(U),i:push(order.length>65535?compact:Uint16Array.from(compact)),uv:[u0,v0,u1-u0,v1-v0].map(x=>+x.toFixed(5))})
+ }
+ const long=Math.max(s.x,s.y,s.z);head[name]={size:s.toArray().map(x=>+(x/long).toFixed(4)),meters:+long.toFixed(3),parts}
+ console.log(name,'tris',parts.reduce((n,p)=>n+p.count/3,0),'of',total,'size',s.toArray().map(x=>x.toFixed(2)).join(),parts.map(p=>p.map+(p.cut?' cut':'')).join())
+}
+const out=execFileSync('python3',['-I',new URL('pack-scans.py',import.meta.url).pathname,app],{input:JSON.stringify(Object.fromEntries(textures)),maxBuffer:1e8}).toString()
+const looks=JSON.parse(out.slice(out.indexOf('{')))
+for(const m of Object.values(head))for(const p of m.parts)if(p.map)Object.assign(p,looks[p.map])
+const text=Buffer.from(JSON.stringify(head)),pad=Buffer.alloc((4-(text.length+4)%4)%4,32),size=Buffer.alloc(4);size.writeUInt32LE(text.length+pad.length)
+fs.writeFileSync(app+'scans.bin',Buffer.concat([size,text,pad,...blobs]))
+console.log('scans.bin',fs.statSync(app+'scans.bin').size>>10,'KB; textures',fs.readdirSync(app).filter(f=>f.startsWith('scan-')).reduce((n,f)=>n+fs.statSync(app+f).size,0)>>10,'KB')

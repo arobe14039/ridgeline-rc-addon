@@ -66,6 +66,12 @@ Start driving in any room. Press **X** on a second Xbox controller or the keyboa
 
 Rendering two views uses extra graphics memory and may reduce frame rate.
 
+## SCX30 Jeep CJ-7 Renegade
+
+[View the Jeep on the trail](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/scx30-jeep.jpg)
+
+Open the game menu and choose **SCX30 · Jeep CJ-7 Renegade**. It follows Axial's red SCX30 CJ-7, which measures 144.5 × 73.2 × 73.2 mm with a 99 mm wheelbase, at the same scale as the K10. The body, roll cage, decals, wheels and chassis are drawn from product photos. The RC antenna is the only addition and is cosmetic. The simulation uses game-scale mass, gearing and suspension tuning.
+
 ## SCX30 Chevrolet K10
 
 Open the game menu and choose **SCX30 · Chevrolet K10**. The factory build uses green paint, chrome bumpers, a ribbed black bed and five-slot wheels. The flexible antenna is cosmetic. Switch to 4L for slower climbs.
@@ -88,9 +94,17 @@ The garage includes paint, wheels, tires, gearing, power, suspension and steerin
 
 [View the Midget in the kitchen](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/mg-midget.jpg)
 
-Choose **1972 MG Midget** in the game menu. The body follows the real Mk III: an 80 in wheelbase, 137.6 in overall length and 13 in wheels, at the same scale as the Jeep. It has the round rear wheel arches, recessed black grille and split rear bumper of the 1972 car. The eight-spoke wheels, white-letter tires, body-color sills and side decals copy the owner's own Midget. The twin racing stripes run over the bonnet and boot. The RC antenna is the only addition and is cosmetic.
+Choose **1972 MG Midget** in the game menu. The body follows the real Mk III: an 80 in wheelbase, 137.6 in overall length and 13 in wheels, sized to match the trucks. It has the round rear wheel arches, recessed black grille and split rear bumper of the 1972 car. The eight-spoke wheels, white-letter tires, body-color sills and side decals copy the owner's own Midget. The twin racing stripes run over the bonnet and boot. The RC antenna is the only addition and is cosmetic.
 
 It drives like the Apex, with less power and grip. Accelerate in 4H, and turn while tapping the brake to slide. The low body suits roads, the Kitchen Cup and Playroom Speedway rather than rock climbs, so crawls are for the trucks. The windshield frame is part of the contact shape. The garage adds seat colors to the Apex options.
+
+## Gymkhana Subaru STI
+
+[View the Subaru on the Red Rock Rally](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/gymkhana-subaru.jpg)
+
+Choose **Gymkhana Subaru STI** in the game menu. It copies Travis Pastrana's 2020 Gymkhana car: a 104.3 in wheelbase, 184 in long, with the wide body, canards, side vents, splitter, rear wing, roll cage and full race livery. The RC antenna is the only addition and is cosmetic.
+
+It is made for the Red Rock Rally. It grips dirt better than the Apex and the Midget, turns harder at speed and settles quickly after a crest. Hold the throttle out of bends, and turn while tapping the brake to slide. Time trials and laps work on every course. Crawls are for the trucks. The garage offers the Apex options except body paint, because the livery covers the body.
 
 ## Kestrel H1 rescue helicopter
 
@@ -167,7 +181,7 @@ Drive the Summit, Jeep or K10 up to a pair of orange marker posts and accept the
 | Course | Crawls |
 | --- | --- |
 | Red Rock Pass | Split Rock Slot (easy), Devil’s Garden (medium), The Staircase (hard), Razorback Ridge (hard) |
-| Kitchen Workshop | Dish Stack (easy), Flour Alps (hard) |
+| Kitchen Workshop | Dish Stack (easy), Burner Row (medium), Flour Alps, Spud Quarry, Kitchen Sink, Chopping Block (hard) |
 | Playroom Speedway | Blanket Mountain (hard) |
 | The Backyard | Hog Wallow (medium), The Rockery (medium), Frame Twister (medium), The Widowmaker (hard), Tank Trap (hard), Lumber Yard (hard) |
 
@@ -227,7 +241,9 @@ The first connected driver in each room hosts it. Open the game menu (Esc or Xbo
 
 Both trucks start in 4H. Shift with G or Xbox X. Use 4L on the ramps and book steps. The edge of the table triggers recovery. Use R or Xbox B to recover manually.
 
-The kitchen panorama and oak texture are adapted from [Brown Photostudio 02](https://polyhaven.com/a/brown_photostudio_02) and [Oak Veneer 01](https://polyhaven.com/a/oak_veneer_01) from Poly Haven, licensed under [CC0](https://polyhaven.com/license). The Backyard's photographed surfaces are adapted from Poly Haven's CC0 textures [Rock Boulder Dry](https://polyhaven.com/a/rock_boulder_dry), [Bark Brown 02](https://polyhaven.com/a/bark_brown_02), [Granular Concrete](https://polyhaven.com/a/granular_concrete), [Brown Mud Dry](https://polyhaven.com/a/brown_mud_dry), [Leafy Grass](https://polyhaven.com/a/leafy_grass), [Weathered Planks](https://polyhaven.com/a/weathered_planks) and [Weathered Brown Planks](https://polyhaven.com/a/weathered_brown_planks).
+The kitchen panorama and oak texture are adapted from [Brown Photostudio 02](https://polyhaven.com/a/brown_photostudio_02) and [Oak Veneer 01](https://polyhaven.com/a/oak_veneer_01) from Poly Haven, licensed under [CC0](https://polyhaven.com/license). The Backyard's photographed surfaces are adapted from Poly Haven's CC0 textures [Rock Boulder Dry](https://polyhaven.com/a/rock_boulder_dry), [Bark Brown 02](https://polyhaven.com/a/bark_brown_02), [Granular Concrete](https://polyhaven.com/a/granular_concrete), [Brown Mud Dry](https://polyhaven.com/a/brown_mud_dry), [Leafy Grass](https://polyhaven.com/a/leafy_grass), [Weathered Planks](https://polyhaven.com/a/weathered_planks) and [Weathered Brown Planks](https://polyhaven.com/a/weathered_brown_planks). Its bricks come from [Large Red Bricks](https://polyhaven.com/a/large_red_bricks) and the view over its fence from [Garden Nook](https://polyhaven.com/a/garden_nook). Its objects and plants are reduced from Poly Haven's CC0 models: [Lantern 01](https://polyhaven.com/a/Lantern_01), [Baseball 01](https://polyhaven.com/a/baseball_01), [Cleaner Tin 01](https://polyhaven.com/a/cleaner_tin_01), [Compost Bags](https://polyhaven.com/a/compost_bags), [Dandelion 01](https://polyhaven.com/a/dandelion_01), [Dry Branches Medium 01](https://polyhaven.com/a/dry_branches_medium_01), [Fern 02](https://polyhaven.com/a/fern_02), [Flathead Screwdriver](https://polyhaven.com/a/flathead_screwdriver), [Flower Gazania](https://polyhaven.com/a/flower_gazania), [Flower Ursinia](https://polyhaven.com/a/flower_ursinia), [Football](https://polyhaven.com/a/football), [Garden Gloves 01](https://polyhaven.com/a/garden_gloves_01), [Garden Gnome](https://polyhaven.com/a/garden_gnome), [Garden Hose Wall Mounted 01](https://polyhaven.com/a/garden_hose_wall_mounted_01), [Garden Sprinkler 01](https://polyhaven.com/a/garden_sprinkler_01), [Island Tree 01](https://polyhaven.com/a/island_tree_01), [Leather Cleaner Can](https://polyhaven.com/a/leather_cleaner_can), [Lubricant Spray](https://polyhaven.com/a/lubricant_spray), [Measuring Tape 01](https://polyhaven.com/a/measuring_tape_01), [Metal Toolbox](https://polyhaven.com/a/metal_toolbox), [Metal Trash Can](https://polyhaven.com/a/metal_trash_can), [Moon Rock 03](https://polyhaven.com/a/moon_rock_03), [Namaqualand Boulder 03](https://polyhaven.com/a/namaqualand_boulder_03), [Namaqualand Boulder 05](https://polyhaven.com/a/namaqualand_boulder_05), [Old Tyre](https://polyhaven.com/a/old_tyre), [Outdoor Table Chair Set 01](https://polyhaven.com/a/outdoor_table_chair_set_01), [Periwinkle Plant](https://polyhaven.com/a/periwinkle_plant), [Planter Pot Clay](https://polyhaven.com/a/planter_pot_clay), [Plastic Crate 02](https://polyhaven.com/a/plastic_crate_02), [Potted Plant 01](https://polyhaven.com/a/potted_plant_01), [Potted Plant 02](https://polyhaven.com/a/potted_plant_02), [Propane Tank](https://polyhaven.com/a/propane_tank), [Rubber Duck Toy](https://polyhaven.com/a/rubber_duck_toy), [Rusted Spade 01](https://polyhaven.com/a/rusted_spade_01), [Shrub Sorrel 01](https://polyhaven.com/a/shrub_sorrel_01), [Spray Paint Bottles](https://polyhaven.com/a/spray_paint_bottles), [Spray Paint Bottles 02](https://polyhaven.com/a/spray_paint_bottles_02), [Tree Stump 01](https://polyhaven.com/a/tree_stump_01), [Trowel 01](https://polyhaven.com/a/trowel_01), [Watering Can Metal 01](https://polyhaven.com/a/watering_can_metal_01), [Weed Plant 02](https://polyhaven.com/a/weed_plant_02), [Wooden Bucket 01](https://polyhaven.com/a/wooden_bucket_01), [Wooden Crate 01](https://polyhaven.com/a/wooden_crate_01).
+
+The Kitchen's offroad end uses Poly Haven's CC0 scans [CheeseBox 01](https://polyhaven.com/a/CheeseBox_01), [all purpose cleaner](https://polyhaven.com/a/all_purpose_cleaner), [bananas](https://polyhaven.com/a/bananas), [book encyclopedia set 01](https://polyhaven.com/a/book_encyclopedia_set_01), [brass pot 01](https://polyhaven.com/a/brass_pot_01), [brass pot 02](https://polyhaven.com/a/brass_pot_02), [croissant](https://polyhaven.com/a/croissant), [food apple 01](https://polyhaven.com/a/food_apple_01), [food ginger 01](https://polyhaven.com/a/food_ginger_01), [food lime 01](https://polyhaven.com/a/food_lime_01), [hamburger buns](https://polyhaven.com/a/hamburger_buns), [jug 01](https://polyhaven.com/a/jug_01), [lemon](https://polyhaven.com/a/lemon), [long life food](https://polyhaven.com/a/long_life_food), [multi cleaner bottle](https://polyhaven.com/a/multi_cleaner_bottle), [rubber duck toy](https://polyhaven.com/a/rubber_duck_toy), [sungka board 02](https://polyhaven.com/a/sungka_board_02), [sweet potato](https://polyhaven.com/a/sweet_potato), [tea set 01](https://polyhaven.com/a/tea_set_01), [vintage electric kettle](https://polyhaven.com/a/vintage_electric_kettle), [wicker basket 01](https://polyhaven.com/a/wicker_basket_01), [wooden bowl 01](https://polyhaven.com/a/wooden_bowl_01), [wooden cutting board](https://polyhaven.com/a/wooden_cutting_board), [wooden spoon](https://polyhaven.com/a/wooden_spoon), [yellow onion](https://polyhaven.com/a/yellow_onion) and the texture [hessian 230](https://polyhaven.com/a/hessian_230).
 
 ## Sound
 

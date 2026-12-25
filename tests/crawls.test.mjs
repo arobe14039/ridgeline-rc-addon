@@ -11,9 +11,9 @@ import {buildYard,wade,offYard} from '../ridgeline/app/yard.js'
 import {solids,solidField} from '../ridgeline/app/props.js'
 const crawls=events.filter(e=>e.crawl)
 const heights=[buildWorld().height,surface(paperHeight),playHeight,null,buildYard()]
-const yardPosts=solidField(solids(4,heights[4]))
+const yardPosts=solidField(solids(4,heights[4])),kitchenPosts=solidField(solids(1,heights[1]))
 // Creep towards each gate in 4L, the way a careful driver would.
-function attempt(event,model,seconds=event.course===4?115:75){
+function attempt(event,model,seconds=event.course===4||event.gates[0].z< -55?115:75){
  const car=new Crawler(heights[event.course],tune(model,[])),lap=new Lap(event,STEP)
  car.reset(event.start.x,event.start.z,event.start.a)
  for(let i=0;i<seconds/STEP;i++){
@@ -21,7 +21,7 @@ function attempt(event,model,seconds=event.course===4?115:75){
    const yaw=Math.atan2(car.p.x-g.x-g.dx*.5,car.p.z-g.z-g.dz*.5)
    const gas=Math.max(.25,Math.min(1,(1.3-car.v.length())*2.5))
    car.step(gas,Math.max(-1,Math.min(1,2.5*Math.sin(yaw-car.yaw))),false,true)
-   if(event.course===1)bumpProps(car);else if(event.course===2)guard(car,STEP)
+   if(event.course===1){bumpProps(car);kitchenPosts.bump(car)}else if(event.course===2)guard(car,STEP)
    else if(event.course===4){wade(car,STEP);yardPosts.bump(car)}
    if(lap.step(car)==='finish')return {car,lap}
  }

@@ -37,7 +37,7 @@ jeepShell.push([0,23,0,5],[0,34,-63,4],[0,32,74,4])
 // Axial SCX30 Jeep CJ-7 on the same chassis as the K10. The id is older than
 // this model: saved builds and lap times depend on it.
 export const cj7=defineVehicle({
- id:'cj5-1976',handling:{flex:.08,expo:.24,center:1.06,hold:1.14,roll:1.2},massDrop:.16,body:'jeep',color:0xd01712,mm,
+ id:'cj5-1976',handling:{flex:.08,expo:.24,center:1.06,hold:1.14,roll:1.2},massDrop:.22,body:'jeep',color:0xd01712,mm,
  wheelbase:99*mm,track:59.8*mm,radius:19.3*mm,width:15*mm,
  offset:-29.3*mm,droop:10*mm+settle,bump:.122,spring:9.81/(4*settle),roof:47.4*mm,inertia:[.84,.97,.34],
  shell:jeepShell.map(([x,y,z,r])=>[x*mm,(y-29.3)*mm,z*mm,r*mm])
@@ -84,6 +84,24 @@ export const midget=defineVehicle({
  inertia:[.76,.94,.2],halfLength:1.55,roof:43.4*inch-midgetRide-axleHeight,
  shell:roadster.map(([x,y,z,r])=>[x*inch,y*inch-midgetRide-axleHeight,z*inch,r*inch])
 })
+// 2020 Gymkhana Subaru WRX STI: 104.3 in wheelbase, 184 in long, 25 in tires.
+// Drawn in inches at the size of a large rally RC car. The contact shell leaves
+// out the splitter, canards, wing and antenna.
+export const rallyInch=.018
+const stage=[],stageRide=.1,stageHub=12.5*rallyInch
+for(const s of [-1,1]){
+ for(const z of [-76,-26,0,26,76])stage.push([s*27,13,z,5.5])
+ for(const z of [-66,-34,36,74])stage.push([s*26,30,z,4.5])
+ for(const z of [-6,20,42])stage.push([s*17,48.5,z,4])
+}
+stage.push([0,51,8,4],[0,51,28,4],[0,14,-82,5],[0,15,82,5],[0,11,0,5])
+export const gymkhana=defineVehicle({
+ id:'gymkhana-sti',body:'gymkhana',road:true,rally:true,color:0x1559e0,massDrop:.22,ride:stageRide,
+ wheelbase:104.3*rallyInch,track:66*rallyInch,rearTrack:66*rallyInch,radius:stageHub,width:9.7*rallyInch,
+ droop:stageRide+.085,bump:.05,spring:9.81/(4*.085),offset:0,
+ inertia:[.8,.98,.24],halfLength:1.66,roof:55*rallyInch-stageRide-stageHub,
+ shell:stage.map(([x,y,z,r])=>[x*rallyInch,y*rallyInch-stageRide-stageHub,z*rallyInch,r*rallyInch])
+})
 // Stable multiplayer IDs, including the existing aircraft at index 2.
 export const fleet=[summit,cj7,k10]
-export const vehicles=[summit,cj7,{...summit,id:'kestrel-h1',body:'heli'},racer,k10,{...summit,id:'swift-a1',body:'plane'},midget]
+export const vehicles=[summit,cj7,{...summit,id:'kestrel-h1',body:'heli'},racer,k10,{...summit,id:'swift-a1',body:'plane'},midget,gymkhana]

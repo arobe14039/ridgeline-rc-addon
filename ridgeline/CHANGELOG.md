@@ -1,5 +1,36 @@
 # Changelog
 
+## 1.49.0
+
+- The Jeep is rebuilt as Axial's red SCX30 Jeep CJ-7 Renegade: hood stripes and lettering, gray body armor, GenRight roll cage and windshield banner, tube fenders, stinger front bumper, bucket seats and a detailed dashboard. The RC antenna stays.
+- It has the SCX30's knobby tires on black wheels with red beadlock rings.
+- Underneath is the SCX30's chassis, with a full skid plate, solid axles, links, coil-over shocks and turning driveshafts.
+- Bumpers, light bars, cargo, paint and the other garage parts fit the new body. Trail runner tires still give the old narrow look.
+- It drives a little differently because it is wider and lower and its tires are bigger. Saved builds and lap times are kept.
+
+## 1.48.0
+
+- The Kitchen Workshop counter is about 40% longer, with four technical offroad sections at its north end. They are built from 3D scans of real food and kitchenware, and the tires roll on the scanned shapes.
+- Spud Quarry: a rock crawl over sweet potatoes, onions and ginger, spilled across a folded sack.
+- The Sink: down a chopping board, across slippery plates, spoons and tins, and up another board on the far side.
+- Burner Row: cast-iron hob grates with missing fingers, between copper pots.
+- Chopping Block: cookbook ledges, a narrow wooden bridge, two high boards, then croissants and rolls.
+- Each section has a timed crawl, a start in the Course menu, winch points and its place on the map. Limes, lemons and apples roll when you hit them.
+- The race track, older crawls, runways and saved times have not changed.
+
+## 1.47.0
+
+- The Backyard is furnished with 3D scans of real objects: garden gnomes, rubber ducks, balls, clay pots, potted plants, flowers and weeds, a table and chairs, a propane tank, compost bags, a trash can, a toolbox, spray cans, boulders, a tree stump, lanterns and more.
+- The tennis balls have real-looking felt. The bricks, grass, signs and the view over the fence come from photographs.
+- Objects that could not be made to look real are gone: the flamingos, solar lights, grill, cooler, umbrella, wheelbarrow, bird feeder, pumpkins, toadstools, RC transmitter, sandals, bone and pipes.
+- Water fills the Tank Trap from end to end and up to its banks.
+
+## 1.46.0
+
+- New car: Travis Pastrana's 2020 Gymkhana Subaru WRX STI, with its race livery, yellow lamps and wheels, big rear wing, roll cage and hood vents. The only addition is an RC antenna.
+- It is set up for the Red Rock Rally: all-wheel drive, strong grip on dirt, quick steering that still bites at speed, and longer suspension travel that keeps it on its wheels over the crests.
+- Parts from the garage fit it too. The livery replaces the paint choice.
+
 ## 1.45.0
 
 - Every sound is new. Impacts, water, mud, gravel, leaves and birds come from real recordings, and motors are modelled from how the parts turn.

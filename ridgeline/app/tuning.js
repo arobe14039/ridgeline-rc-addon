@@ -38,7 +38,7 @@ export function tune(base,values){
  const pick=Object.fromEntries(slots.map(([k],i)=>[k,settings[i]]))
  const {motor,gear,battery,esc,brake,servo,tire,size,rim,axle,lift,spring,shock,front,rear,rails,lights,cargo,skid,ballast,response}=pick
  const racing=base.road,classic=base.body==='midget'
- const stock=classic?1.62:racing?1.28:base.body==='jeep'?2.81:base.body==='k10'?3.08:3.42
+ const stock=classic?1.62:base.rally?1.74:racing?1.28:base.body==='jeep'?2.81:base.body==='k10'?3.08:3.42
  const grams=[0,64,85][motor]+[0,-174,192][battery]+[0,34,-28][tire]+[0,118,132][size]+[0,-122,215][rim]+[0,82,-29][axle]+[0,42,-14][lift]+[0,44,21][shock]+[0,125,258][front]+[0,87,172][rear]+[0,102,190][rails]+[0,48,72][lights]+[0,22,14][servo]+[0,118,265][cargo]+[0,68,165][skid]+[0,110,230][ballast]
  const mass=stock+grams/1000,ratio=stock/mass
  const radius=base.radius*[1,1.085,1][size],width=base.width*[1,1.04,1.24][size]
@@ -62,6 +62,9 @@ export function tune(base,values){
    drive.damping*=1.42
    // Narrow treaded tires and a milder motor: slower than the Apex, slides sooner.
    if(classic){drive.high*=.88;drive.thrust*=.9;drive.grip-=.09}
+   // Rally tires, all-wheel drive and a quick rack: bites on dirt and keeps
+   // more of its steering at speed.
+   if(base.rally){drive.grip+=.47;drive.rate*=1.4;drive.fade=.006;drive.thrust*=1.12;drive.damping*=1.2}
  }
  const shell=base.shell.slice(),jeep=base.body==='jeep'
  if(skid)for(const z of [-.35,0,.35])shell.push([0,-.19-skid*.025,z,.094])
@@ -90,7 +93,7 @@ export function stats(model){
   'Top speed · 4H':[top('high',3),'km/h',1,model.road?125:55],
   'Top speed · 4L':[top('low',10),'km/h',1,model.road?65:18],
   'Weight':[model.mass,'kg',2,5,-1],
-  'Traction':[d.grip,'μ',2,1.75],
+  'Traction':[d.grip,'μ',2,model.rally?2.4:1.75],
   'Wheel force · 4L':[15*d.thrust*model.mass,'N',1,96],
   'Clearance':[clearance*100,'cm',1,80],
   'Travel':[(model.droop-model.bump)*100,'cm',1,42],

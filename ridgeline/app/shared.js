@@ -11,7 +11,7 @@ export const items=[
 ]
 export const anchors=[
  [[-6,-9],[7,8],[-12,15],[13,-19],[-42,-51],[41,-52],[-57.5,46],[57.5,48],[4,-81],[0,73.4]],
- [[-4,-5],[4,-16],[-14,-12],[15.6,-12],[-43,-18],[-33,-31],[0,-41],[29,-23],[46,8],[-26,13],[20,13],[0,36],[-37,34],[47,33],[-40,56],[-36,93],[1,95],[38,74],[-11,54]],
+ [[-4,-5],[4,-16],[-14,-12],[15.6,-12],[-43,-18],[-33,-31],[0,-41],[29,-23],[46,8],[-26,13],[20,13],[0,36],[-37,34],[47,33],[-40,56],[-36,93],[1,95],[38,74],[-11,54],[-33,-59.8],[-24,-86],[-7,-66.6],[12,-86],[32,-113],[57.6,-68],[4.4,-112.4]],
  playAnchors,[[0,7],[-51,-7],[30,-6],[52,30]],yardAnchors
 ]
 export function span(z){
@@ -25,6 +25,6 @@ export function ramp(z){
 // State arrays have the server-assigned driver ID first. Tow from the
 // leader's rear bumper to the follower's front. Winch from the nose.
 export function hook(state,rear=false){
- const d=(state[18]===3?1.17:1.55)*(rear?1:-1)
+ const d=(state[18]===3?1.17:state[18]===7?1.64:1.55)*(rear?1:-1)
  return [state[1]+d*Math.sin(state[3]),state[7]+.04,state[2]+d*Math.cos(state[3])]
 }
