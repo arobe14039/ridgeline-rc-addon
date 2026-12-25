@@ -22,11 +22,13 @@ On Xbox, use the D-pad for parts and options, left stick for stats and right sti
 
 Start a lobby here or select **Proving Ground** as host. Open the game menu again to line up at a station. Use **4L** for the 15°, 25° and 35° grades and the diagonal steps. Use **4H** for the braking lane, jump and skidpad. On the braking lane, brake at the orange stripe and read stopping distance from the five-meter marks. The center circle on the skidpad has a 13-meter radius. Distances use simulation units.
 
-The readout shows body roll, peak upward velocity in the first 0.4 seconds after landing, contact loads and slip speeds. Wheel order is left front, left rear, right front, right rear. Open **Performance · F9** in the game menu and export the JSON before changing stations. The lab field holds the latest 90 seconds at 20 samples per second, including suspension lengths. Recovery, moving to another station and changing vehicle restart recording.
+The readout shows body roll, peak upward velocity in the first 0.4 seconds after landing, contact loads and slip speeds. Wheel order is left front, left rear, right front, right rear. Open **Report and benchmark** in the game menu's **Settings** and export the JSON before changing stations. The lab field holds the latest 90 seconds at 20 samples per second, including suspension lengths. Recovery, moving to another station and changing vehicle restart recording.
 
 ## Performance tests
 
-Open the game menu, pick **Settings** and choose **Performance · F9**. Select **Show overlay** or press F9 to see FPS, frame times, stalls, rendering work, physics time and network latency. Use **Reset samples** before measuring a new section. **Export JSON** saves the report to your device.
+Open the game menu, pick **Settings** and turn on **FPS overlay**, or press F9. It shows FPS, frame times, picture resolution, graphics level and course. Larger screens add CPU and physics time, rendering work and ping. The setting is kept on each device.
+
+Choose **Report and benchmark** for a report. Use **Reset samples** before measuring a new section. **Export JSON** saves the report to your device.
 
 Choose a route and select **Start benchmark** to leave the room and start a private automated run. Each route covers 90 seconds of simulation. Keep the tab visible. Repeat the same route and preset for a comparison. The report includes hardware information and your optional device note. [Measurement guide](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/performance.md)
 
