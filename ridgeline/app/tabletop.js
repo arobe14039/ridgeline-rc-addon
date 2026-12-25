@@ -1,5 +1,6 @@
 import {heightField} from './height.js'
-import {offroadHeight,offroadGrip,offroadPlaces,offroadRegion,south,north} from './offroad.js'
+import {createCovers,plank} from './covers.js'
+import {offroadHeight,offroadGrip,offroadCovers,offroadPlaces,offroadRegion,south,north} from './offroad.js'
 
 // All measurements are in the same game units as the original 40 x 33 board.
 export const tableWidth=120,tableDepth=99-north,tableCenter=(99+north)/2
@@ -44,20 +45,35 @@ export const books=Array.from({length:9},(_,i)=>[10+sin(i*.77)*.64,-10+i*.09,8.7
 export const cans=[[-2.52,-8.6],[2.52,-8.6],[-2.52,-13.4],[2.52,-13.4],[6,3],[11,6],[16,2],[-17,3]]
 export const rollers=Array.from({length:9},(_,i)=>[-15+i*1.27,.12+(i%3)*.026])
 export const deck=z=>max(0,min(3.22,(-z-3)*.575,(z+19)*.575))
+// The stick bridge and the high road carry traffic on top and let it through
+// below. Cans and cartons hold them up, and stay solid.
+const bridgeTop=(x,z)=>abs(x)<1.91&&z< -3&&z> -19?deck(z)+.024*cos(z*PI*5):-Infinity
+const roadTop=(x,z)=>abs(x)<=26&&abs(z+37)<=3.2?highRoad(x):-Infinity
+export const cartons=[-10,-4,4,10].map(x=>[x,-37,4,5.9,6.34])
+export const kitchenCovers=createCovers([
+ {x:0,z:-11,reach:8.3,top:bridgeTop,low:(x,z)=>deck(z)-(abs(z+11)<2.75?.33:.24)},
+ {x:0,z:-37,reach:26.2,top:roadTop,low:x=>highRoad(x)-.28},...offroadCovers])
+// The same decks as rigid slabs, for objects that roll underneath.
+export const kitchenSlabs=[
+ plank({x:0,z:-11,w:3.82,d:4.8,from:3.22,thick:.3}),
+ ...[-1,1].map(s=>plank({x:0,z:-11+s*5.2,w:3.82,d:5.6,from:s<0?0:3.22,to:s<0?3.22:0,thick:.2})),
+ plank({x:0,z:-37,w:25.6,d:6.4,from:6.6,thick:.27}),
+ ...[-1,1].map(s=>plank({x:s*19.4,z:-37,w:6.4,d:13.2,from:s<0?0:6.6,to:s<0?6.6:0,thick:.24,a:PI/2}))
+].map(o=>o.box)
 export function surface(paper,patches=terrainPatches(),live=false){
  const outside=outerSurface(patches,live)
- const height=(x,z)=>{
-  if(z<south)return offroadHeight(x,z)
-  if(abs(x)>20||z< -22||z>11)return outside(x,z)
+ const height=(x,z,y,head)=>{
+  if(z<south)return offroadHeight(x,z,y,head)
+  if(abs(x)>20||z< -22||z>11)return max(outside(x,z),kitchenCovers.top(x,z,y,head))
   let h=x< -4&&x> -18&&z< -2&&z> -18?max(0,paper(x,z)):0
-  if(abs(x)<1.91&&z< -3&&z> -19)h=deck(z)+.024*cos(z*PI*5)
+  if(abs(x)<1.91&&z< -3&&z> -19)h=max(h,kitchenCovers.top(x,z,y,head))
   if(!live&&x>4&&z<0)for(const [u,v,w,d,y] of books)if(abs(x-u)<w/2&&abs(z-v)<d/2)h=y
   if(!live&&x< -3&&abs(z-6)<3.1)for(const [u,r] of rollers)if(abs(x-u)<r)h=r+Math.sqrt(r*r-(x-u)**2)
   for(const [u,v] of (live?supports:cans))if(abs(x-u)<1.04&&abs(z-v)<1.04&&hypot(x-u,z-v)<1.04)h=3.15
   if(hypot(x-18,z+15)<2.13)h=4.4
   return h
  }
- height.grip=kitchenGrip
+ height.grip=kitchenGrip;height.roof=kitchenCovers.roof
  return height
 }
 // Same triangle interpolation as the desert, scaled to a 10 cm paper grid.
@@ -229,7 +245,7 @@ function outerSurface(patches,live){
  }
  for(const g of patches)zone(g.x,g.z,g.w,g.d,g.at)
  for(const x of [38.5,41.5])zone(x,-27,.22,29,()=>.19)
- zone(0,-37,52,6.4,u=>highRoad(u))
+ for(const [x,z,w,d,h] of cartons)zone(x,z,w,d,()=>h)
  for(const [x,z,w,d,y] of dishes)zone(x,z,w,d,()=>y)
  for(const [x,z,r] of pins)zone(x,z,2*r,9.6,u=>r+Math.sqrt(max(0,r*r-u*u)))
  for(const [x,z,r,h] of (live?extraProps:extraProps.concat(looseFruit)))zone(x,z,r*2,r*2,(u,v)=>u*u+v*v<=r*r?h:0)

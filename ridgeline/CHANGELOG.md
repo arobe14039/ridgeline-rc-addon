@@ -1,12 +1,27 @@
 # Changelog
 
-## 1.73.0
+## 1.75.0
 
 - Changing course shows a loading screen with a picture of the course, a progress bar and a tip. It covers free roam, joining a room on another course, and each new track in a race.
 - The screen lifts only when the course is built and its shaders, textures and models are on the graphics card, so nothing pops in or stutters when you first look around.
 - Other drivers do not wait for a slow device. Its driver joins the course when it is ready.
 - A failed download is tried three times. After that, or after 20 seconds without progress, the course opens anyway and says that scenery is missing.
 - The home screen downloads the next course before showing it, so the Backyard no longer appears half finished.
+
+## 1.74.0
+
+- Drive under things. The empty space below these is open now, where there used to be an invisible wall:
+  - Kitchen: the soda can bridge, Pantry Pass and its ramps, the chopping boards leaning into the sink, and the boards on books at the Chopping Block.
+  - Playroom: the skateboard and its ruler ramp.
+  - Backyard: the plywood ramps at the lumber yard and the paddling pool.
+- Cans, cartons, books and axles still stop you, and so does a gap too low for your vehicle.
+- The camera stays under the deck with you. Loose cans and fruit roll underneath, and planes and the helicopter fit through where there is room.
+- Driving over the top is unchanged, so saved times still count.
+
+## 1.73.0
+
+- Every lobby now has a four-letter code, shown at the top of the Online tab, not only race rooms.
+- **Join with a link** on the home screen is now **Join with a code**. It takes the code of any lobby or race, typed or picked with a controller. Pasting a room link there still works.
 
 ## 1.72.0
 
