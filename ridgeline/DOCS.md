@@ -60,6 +60,7 @@ These rooms do not appear in the lobby list. To let anyone find your race, use *
 |---|---|---|
 | Speed Cup | Kitchen Cup, Backyard Scramble and Red Rock Rally with 3 laps each, Playroom Speedway with 1 | Gymkhana Subaru, Apex 27, MG Midget, KDX200 |
 | Truck Cup | Kitchen Cup, Backyard Scramble and Red Rock Rally with 2 laps each | Summit 01, Jeep CJ-7, Chevrolet K10, Sportsman 570 |
+| Flight Cup | Countertop, Backyard, Canyon, Training and Bedroom Rings with 3 laps each | Swift A1, Balsa Biplane |
 
 The host picks the cup. Choose a vehicle and it drives onto a turntable, ready to be built. There are four reels side by side: **Color**, **Wheels**, **Rear** and **Front**. Each spins up and down without end. Whatever stops in the frame is fitted to the car at once.
 
@@ -76,6 +77,18 @@ Press **Lock it in**, then **Ready**. **Change parts** in the lobby opens the bu
 - Drive through every part of the track in order. If you miss a checkpoint or leave the road, **Recover** (R or B) puts you back.
 - The race ends 45 seconds after the first player finishes. Cars still driving are placed by distance.
 - If you join during a race, you watch the leader and drive in the next one.
+
+### Flight races
+
+The Flight Cup races planes through hoops on all five courses, against other players and computer pilots.
+
+- Everyone lines up on the runway. Hold the throttle at **Go**, take off and fly the hoops in order. The next hoop is orange and the one after it is blue. The first hoop is also the finish of every lap.
+- The small gold hoops with arrows are optional. Fly through one for about two seconds of extra speed.
+- Stay close behind another plane for a slipstream. The screen says **Slipstream** while it pulls you along.
+- If you miss a hoop, fly back through it, or press **Recover** (R or B) to go back to the last one. That also happens by itself after six seconds, and after a crash. If you miss the same hoop again, you start right in front of it.
+- Planes that touch push each other aside. They do not crash into each other.
+- The biplane gets a stronger motor for races, so both planes are about equally fast around a lap. The Swift is faster on straights and the biplane turns tighter.
+- Planes have no parts to build. Pick one and press **Ready**.
 
 **Computer drivers** take places that no player does. In the lobby, the host picks how many to add, from none to a full grid of eight cars, and how good they are: **Easy**, **Medium** or **Hard**. Medium and Hard take the racing line and carry more speed through bends and jumps. They wear random parts, but these are for show: all levels drive on the factory setup, push harder when a player is ahead and ease off a little when they lead. They score points, and are marked CPU in the results. Your last choice is kept for the next room you host. They run on the Home Assistant machine. In testing they used about a fifth of one processor core and 100 MB of memory while a race room was open. A slower machine gets fewer of them.
 
@@ -240,7 +253,7 @@ To land, line up with a runway and hold the slow control. The flaps come out and
 | Proving Ground | Test strip | Training Rings |
 | The Backyard | Patio strip | Backyard Rings |
 
-Ring trials start from the first runway in each row. Accept the prompt there or pick the trial in the Drive tab. The clock starts on the take-off run and stops at the last ring. Fly through the rings in order, from either side. The next ring is orange, and an arrow points to it when it is out of view. If you miss one, fly back through it. After a crash you carry on from the last ring with the clock running. Best runs and ghosts work as in the other trials.
+Ring trials start from the first runway in each row, except Bedroom Rings, which take off from the Bed Top strip. Each is one lap of the flight race on that course, so it is also the place to practise for the Flight Cup. The gold hoops give extra speed here too. Accept the prompt there or pick the trial in the Drive tab. The clock starts on the take-off run and stops when you fly the first ring again. Fly through the rings in order, from either side. The next ring is orange, and an arrow points to it when it is out of view. If you miss one, fly back through it. After a crash you carry on from the last ring with the clock running. Best runs and ghosts work as in the other trials.
 
 ### Balsa Biplane
 

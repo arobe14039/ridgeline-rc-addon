@@ -52,7 +52,7 @@ export function createCrew(on){
  }})
  return {
    // Builds a course ahead of time.
-   warm:course=>tell({warm:course}),
+   warm:(course,air=false)=>tell({warm:course,air}),
    load(race){run++;tell({load:race})},
    go:at=>tell({go:at}),
    // Effects of race items by driver, what lies on the road, and who is huge.

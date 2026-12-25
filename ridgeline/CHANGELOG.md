@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.80.0
+
+- New **Flight Cup** in race mode: up to eight planes, players and computer pilots, race three laps through hoops on every course. Pick the Swift A1 or the Balsa Biplane; both are tuned to race at about the same pace.
+- Gold hoops give a boost but sit off the easy line, so each one is a choice. Flying close behind another plane gives you its slipstream.
+- Planes start in pairs and take off together. Bumping wings pushes both planes apart. After a crash or a missed hoop you are back in the air at your last hoop.
+- Computer pilots fly at Easy, Medium and Hard.
+- All five ring trials are redrawn as the same courses, with tighter bends, dives, bigger hoops where the field is close together, and boosts.
+- Best times and leaderboards for the five ring trials start over, because the courses are new. Circuit and crawl times are kept.
+
 ## 1.79.0
 
 - Building your car before a race is now a stage of its own. The car drives onto a turntable, and four reels for color, wheels, rear and front spin up and down. Old parts fly off, new ones land on the car, and it drives off when you lock it in.

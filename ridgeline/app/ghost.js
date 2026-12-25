@@ -3,6 +3,7 @@ import * as T from './node_modules/three/build/three.module.js'
 import {events,Lap,PENALTY,loadBest,saveBest,ghostAt,clock,gap,RATE} from './trials.js'
 import {createGates} from './gates.js'
 import {createHoops} from './airfield.js'
+import {Rush} from './airrace.js'
 import {drawBoard} from './times.js'
 const $=id=>document.getElementById(id)
 // Blue is your own best run. Gold is the fastest anyone has driven.
@@ -29,7 +30,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start}){
  const position=new T.Vector3(),rotation=new T.Quaternion(),forward=new T.Vector3()
  // Rigs are kept per event and vehicle, so a retry is instant.
  const rigs=new Map(),gates=createGates(),hoops=createHoops()
- let rings=null,flown=1
+ let rings=null,flown=1,rush=null
  let lap=null,event=null,best=null,flash=0,cabled=false,boardTime=0
  // Free roam: the quickest run of each event on this course, on repeat.
  let world=null
@@ -84,7 +85,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start}){
  function begin(next,sim){
    exit()
    event=next;cabled=false
-   lap=new Lap(event,dt)
+   lap=new Lap(event,dt);rush=event.ring?new Rush(event):null
    best=loadBest(localStorage,storage,event.id,sim.model.id)
    dress(OWN,sim.model.id,best)
    hud.hidden=false
@@ -94,7 +95,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start}){
  }
  function exit(){
    if(!lap)return
-   lap=event=null
+   lap=event=rush=null
    gates.rest()
    removeGhost(OWN)
    hud.hidden=true
@@ -143,10 +144,14 @@ export function createTrials({storage,times,dt,build,fit,pose,start}){
    if(!lap)return
    if(recovered)lap.fine('recovery')
    else if(!lap.done){lap.void();idle();board()}
-   lap.jump()
+   lap.jump();rush?.clear()
  }
  function step(sim,cable){
    if(!lap)return
+   if(rush){
+     const hit=rush.step(sim,dt)
+     if(hit>=0){hoops.boost(hit);if(lap.running)say('Boost','good',1)}
+   }
    // A crawler may winch itself out. Being towed or carried ends the run.
    if(cable&&!(event.crawl&&cable==='own')){
      if(lap.running){lap.void();record();board();say('Run cancelled: cable attached','bad',3)}
@@ -209,7 +214,17 @@ export function createTrials({storage,times,dt,build,fit,pose,start}){
    ghost.p.visible=clear>.05
  }
  // Hoops show while a plane is on the course, so they can be practised freely.
- function drawHoops(sim,elapsed,cam){
+ // `race` holds the hoops of a flight race in place of the trial's.
+ function drawHoops(sim,elapsed,cam,race){
+   if(race){
+     const {track,passed,last,done,hit,own}=race
+     if(track!==hoops.event){hoops.show(world.scene,track);flown=passed}
+     if(passed===flown+1)hoops.pass(flown%track.gates.length)
+     flown=passed
+     if(hit>=0)hoops.boost(hit)
+     hoops.update(elapsed,passed,own?sim:null,cam,done?0:last+1-passed)
+     return
+   }
    const show=rings&&sim.model.body==='plane'?rings:null
    if(show!==hoops.event)hoops.show(world.scene,show)
    if(!show)return
@@ -218,9 +233,9 @@ export function createTrials({storage,times,dt,build,fit,pose,start}){
    flown=at
    hoops.update(elapsed,at,lap?sim:null,cam)
  }
- function draw(sim,elapsed,cam){
+ function draw(sim,elapsed,cam,race){
    const eye=cam.position
-   drawHoops(sim,elapsed,cam)
+   drawHoops(sim,elapsed,cam,race)
    if(lap){
      $('trialTime').textContent=clock(lap.total)
      if(flash>0&&(flash-=elapsed)<=0)idle()

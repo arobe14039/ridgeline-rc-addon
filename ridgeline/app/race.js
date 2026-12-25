@@ -2,20 +2,24 @@
 // grid, who is ahead, points and the driver that takes over after the flag.
 // No renderer or DOM imports.
 import {circuits} from './trials.js'
+import {flights} from './rings.js'
+import {raceFlight,airGrid,airProgress} from './airrace.js'
 import {vehicles} from './models.js'
 import {tune,slots} from './tuning.js'
 import {validSetup,raceBias} from './raceparts.js'
 export {validSetup,raceBias}
 const {hypot,sin,cos,atan2,min,max,abs,round}=Math
 const clamp=(x,l,h)=>max(l,min(h,x))
-// Two cups, because the trucks lap at half the pace of the cars and cannot carry
+// Two cups on wheels, because the trucks lap at half the pace of the cars and cannot carry
 // the Playroom loop. `races` lists course and laps in order. A Playroom lap is as
-// long as four laps of any other track.
+// long as four laps of any other track. The planes have their own, on every course.
 const id=name=>vehicles.findIndex(v=>v.id===name)
 const cupOf=(name,note,races,cars)=>({name,note,cars:cars.map(id),races:races.map(([course,laps])=>({course,laps,name:circuits[course].name}))})
 export const cups=[
  cupOf('Speed Cup','Four tracks for the fast ones',[[1,3],[4,3],[0,3],[2,1]],['gymkhana-sti','apex-27','mg-midget-1972','kdx200-1987']),
- cupOf('Truck Cup','Three tracks for trucks and the four-wheeler',[[1,2],[4,2],[0,2]],['summit-01','cj5-1976','scx30-k10','sportsman-570'])
+ cupOf('Truck Cup','Three tracks for trucks and the four-wheeler',[[1,2],[4,2],[0,2]],['summit-01','cj5-1976','scx30-k10','sportsman-570']),
+ {name:'Flight Cup',note:'Five ring races for the planes',air:true,cars:['swift-a1','balsa-biplane'].map(id),
+   races:[1,4,0,3,2].map(course=>({course,laps:flights[course].laps,name:flights[course].name,air:true}))}
 ]
 // How good the computer drivers are.
 export const levels=['Easy','Medium','Hard']
@@ -25,8 +29,10 @@ export const POINTS=[10,8,6,5,4,3,2,1]
 // not the lap. Cutting a corner still misses one.
 const WIDE=3
 export const tracks=circuits.map(c=>c&&{...c,gates:c.gates.map(g=>({...g,half:g.half+WIDE}))})
+// What a race runs on: the road, or the hoops above it.
+export const trackOf=({course,air})=>(air?flights:tracks)[course]
 // Gate crossings from the start line to the flag, both included.
-export const finishOf=({course,laps})=>laps*tracks[course].gates.length+1
+export const finishOf=race=>race.laps*trackOf(race).gates.length+1
 
 // Spot on the road, `back` units before the start line and `side` to the right.
 export function roadSpot(track,distance,side=0){
@@ -38,7 +44,7 @@ export function roadSpot(track,distance,side=0){
 }
 // Two columns, the second half a row behind. Slot 0 is pole position.
 const ROW=4.6,SIDE=1.3
-export const grid=(track,slot)=>roadSpot(track,-3-slot*ROW/2,slot%2?SIDE:-SIDE)
+export const grid=(track,slot)=>track.air?airGrid(track,slot):roadSpot(track,-3-slot*ROW/2,slot%2?SIDE:-SIDE)
 
 // Places in the road that a car can only clear at speed, such as the loop.
 const leaps=track=>track.leaps??=track.path.flatMap((p,i)=>{
@@ -73,6 +79,7 @@ export class Tracker{
 }
 // Distance raced: gates passed plus the share of the way to the next one.
 export function progress(track,passed,p){
+ if(track.air)return airProgress(track,passed,p)
  if(!passed)return 0
  const {gates}=track,n=gates.length,a=gates[(passed-1)%n],b=gates[passed%n]
  const from=hypot(p.x-a.x,p.z-a.z),to=hypot(p.x-b.x,p.z-b.z)
@@ -120,6 +127,7 @@ export function raceTune(model,parts){
  const color=validSetup(parts)?parts[0]:0
  const tuned=tune(model.base,slots.map(([key],i)=>key==='paint'&&color?color:cosmetic.has(key)?model.settings[i]:0))
  const [speed,launch,grip]=raceBias(parts,model.base),drive={...tuned.drive}
+ if(tuned.body==='plane')return Object.freeze({...tuned,flight:raceFlight(model.base?.id??model.id)})
  if(tuned.body==='atv'){drive.high=QUAD.high;drive.thrust*=QUAD.thrust}
  drive.high*=1+speed/100
  drive.thrust*=1+launch/100

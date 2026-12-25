@@ -9,6 +9,7 @@ import {buildWorld} from './world.js'
 import {surface,paperHeight,bumpProps} from './tabletop.js'
 import {playHeight,guard,pilot} from './playroom.js'
 import {buildYard,wade} from './yard.js'
+import {labHeight} from './lab.js'
 import {createStunts} from './stunts.js'
 import {solids,solidField} from './props.js'
 import {crossing} from './trials.js'
@@ -22,12 +23,14 @@ const {hypot,sin,cos,min,max,abs,round}=Math
 const clamp=(x,l,h)=>max(l,min(h,x))
 
 // ---- Courses -----------------------------------------------------------------
-const builders=[()=>buildWorld().height,()=>surface(paperHeight),()=>playHeight,null,buildYard],heights=[],posts=[]
+const builders=[()=>buildWorld().height,()=>surface(paperHeight),()=>playHeight,()=>labHeight,buildYard],heights=[],posts=[]
 export function ground(course){
  heights[course]??=builders[course]()
  posts[course]??=solidField(solids(course,course===2?(x,z)=>playHeight(x,z,-1):heights[course]))
  return heights[course]
 }
+
+export const postsOn=course=>{ground(course);return posts[course]}
 
 // Easy: how hard they push, from the slowest to the quickest.
 // Trucks are flat out most of the way round, so their range is higher.

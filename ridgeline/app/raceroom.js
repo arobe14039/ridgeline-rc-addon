@@ -2,7 +2,7 @@
 // crossings; this decides phases, places and points. `move` puts the room on
 // another course, `crew` runs the computer drivers and `hire` gives each an id.
 import {recruit} from './crew.js'
-import {validSetup,cups,levels,tracks,finishOf,progress,order,standings,POINTS} from './race.js'
+import {validSetup,cups,levels,trackOf,finishOf,progress,order,standings,POINTS} from './race.js'
 import {createItems} from './items.js'
 import {vehicles} from './models.js'
 export const TIMES={load:25000,count:4500,closing:45000,flag:3000,results:14000,final:60000,limit:720000}
@@ -43,7 +43,7 @@ export function createRace(room,{move,now=Date.now,crew:createCrew,hire}){
    if(entry?.socket&&now()-(entry.socket.lastUpdate??0)<3000){key='seat-'+s.id;entry=null}
    if(!entry)entries.set(key,entry={slot:serial++,car:cups[cup].cars[0],ready:false,racing:false,loaded:false,gates:0,at:0,time:null,points:0,gain:0,place:null,places:[]})
    entry.socket=s;entry.name=s.name;s.entry=entry
-   if(entries.size===1&&extra)crew?.warm(race().course)
+   if(entries.size===1&&extra)crew?.warm(race().course,race().air)
    dirty=true
  }
  function leave(s){
@@ -96,10 +96,10 @@ export function createRace(room,{move,now=Date.now,crew:createCrew,hire}){
    }
  }
  function finish(){
-   const track=tracks[race().course],list=field()
+   const track=trackOf(race()),list=field()
    for(const e of list){
      const p=e.socket?.state
-     e.far=e.socket?p?progress(track,e.gates,{x:p[1],z:p[2]}):e.gates:-1
+     e.far=e.socket?p?progress(track,e.gates,{x:p[1],z:p[2],y:p[7]}):e.gates:-1
    }
    // With every player home, work out when the rest would have been.
    if(list.every(e=>e.bot||e.time!==null))for(const e of list)
@@ -114,7 +114,7 @@ export function createRace(room,{move,now=Date.now,crew:createCrew,hire}){
    items=null
    if(round+1<cups[cup].races.length){
      enter('results',TIMES.results)
-     if(crewed)crew.warm(cups[cup].races[round+1].course)
+     if(crewed){const next=cups[cup].races[round+1];crew.warm(next.course,next.air)}
    }
    else enter('final',TIMES.final)
  }

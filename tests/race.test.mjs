@@ -17,9 +17,9 @@ import {solids,solidField} from '../ridgeline/app/props.js'
 const heights=[buildWorld().height,surface(paperHeight),playHeight,null,yardHeight]
 
 test('each vehicle on wheels is in exactly one cup',()=>{
- const cars=cups.flatMap(c=>c.cars)
+ const cars=cups.filter(c=>!c.air).flatMap(c=>c.cars)
  assert.deepEqual([...cars].sort((a,b)=>a-b),[0,1,3,4,6,7,8,9])
- for(const c of cups)for(const r of c.races)assert.ok(tracks[r.course]&&r.name)
+ for(const c of cups.filter(c=>!c.air))for(const r of c.races)assert.ok(tracks[r.course]&&r.name)
 })
 test('the grid is behind the line, on the road, facing it, without overlaps or posts',()=>{
  for(const course of [0,1,2,4]){
