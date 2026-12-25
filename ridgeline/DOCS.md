@@ -8,6 +8,16 @@ Room links prioritize the current course. The home screen starts on Kitchen Work
 
 The game checks for a new release on reconnect and while open. Unchanged textures, fonts, libraries and modules can stay in the browser cache across releases. Your browser can evict these files. Vehicles, courses and GPU programs still need initialization each session.
 
+## Garage build library
+
+Each ground vehicle has three local slots for each split-screen player. Your current ride stays in its existing save. A dot marks a filled slot. Pick a number, then **Save slot** to keep a copy of the parts in the preview. To replace an occupied slot, press **Replace?** a second time. These saves stay in the current browser. Cancelling a garage visit keeps explicitly saved slots.
+
+**Load slot** previews the selected build. **Undo** steps back through up to 64 edits during this visit, including loads and factory resets. **Reset** previews factory parts. **View stock** shows the factory vehicle and how its stats differ from your draft. Select **View draft** to return. **Apply & drive** always applies the draft. **Cancel** leaves your current ride alone.
+
+**Inspect** cycles through front, side, rear, full steering lock, suspension travel, motion and, where available, the underside. Motion runs a scripted steering and travel sweep on the preview model. Drag to orbit. Cycle back to normal for automatic part views.
+
+On Xbox, use the D-pad for parts and options, left stick for stats and right stick to orbit. X undoes, Y resets, LB compares and RB cycles views. View cycles slots. Click the left stick to save or the right stick to load. A applies and B cancels. Keyboard users can press U to undo.
+
 ## Proving Ground
 
 Start a lobby here or select **Proving Ground** as host. Open the game menu again to line up at a station. Use **4L** for the 15°, 25° and 35° grades and the diagonal steps. Use **4H** for the braking lane, jump and skidpad. On the braking lane, brake at the orange stripe and read stopping distance from the five-meter marks. The center circle on the skidpad has a 13-meter radius. Distances use simulation units.

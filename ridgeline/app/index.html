@@ -365,7 +365,6 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
 <div id="cableStatus" role="status"></div><div id="pins" aria-hidden="true" hidden></div><pre id="labHud" hidden></pre>
 <button id="joinLocal" title="Local split screen · Press X on a spare controller or keyboard">Press <b>X</b> to join</button>
 <div id="challenge" hidden><small>CHALLENGE</small><strong id="challengeTitle"></strong><small id="challengeDetail"></small><ol id="challengeBoard" class="board" hidden></ol><button id="challengeAccept"><span class="press">Press <kbd id="challengeKey">X</kbd> to accept</span><span class="tap">Tap to accept</span></button></div>
-<div id="trial" hidden><div class="clock"><button id="trialRetry" title="Retry (B or D-pad left)" aria-label="Retry time trial"><svg class="ic"><use href="#i-retry"/></svg></button><div><strong id="trialTime">0:00.000</strong><small id="trialBest"></small></div><button id="trialExit" title="Exit time trial" aria-label="Exit time trial"><svg class="ic"><use href="#i-close"/></svg></button></div><div id="trialNote" role="status"></div><ol id="trialBoard" class="board" hidden></ol></div>
 <div id="race" hidden><div class="rplate"><div class="rpos"><b id="racePlace">1</b><span><i id="raceNth">st</i><small id="raceOf"></small></span></div><div><strong id="raceLap"></strong><span id="raceTime"></span></div></div><div id="raceNote" role="status"></div></div>
 <ol id="raceOrder" aria-label="Race order" hidden></ol><div id="raceCall" role="status" hidden></div>
 <div id="raceStage" hidden></div>
@@ -419,7 +418,18 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
 .gstat b{color:white;white-space:nowrap;font-variant-numeric:tabular-nums}
 .gstat span{white-space:nowrap}
 .gstat i{display:block;transform:none;width:100%;border-radius:3px;height:4px;background:linear-gradient(90deg,#ef7635 var(--v),#303a46 var(--v));margin-top:6px}
-#garage #greset{width:100%}
+#gbuild{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:7px 0 12px}
+#garage #gbuild button{padding:9px 2px;font-size:12px}
+#garage #gbuild button:disabled{opacity:.45}
+#gslots,#gnotice{grid-column:1/-1}
+#gslots{display:flex;gap:4px}
+#gslots button{flex:1}
+#gnotice{font:12px A;color:#b9dcca;min-height:14px}
+#garage #gstage.stock #gname{color:#ffbf80}
+#garage #gstage.stock #gstatus{display:block;color:white;text-shadow:0 1px 4px black}
+#garage .gbar small{min-width:0;line-height:1.55}
+#garage .gbar :is(button,strong){flex-shrink:0}
+#garage #gstage #gstatus{text-shadow:0 1px 4px black}
 @media(max-width:950px),(max-height:540px){
  #garage{padding:max(9px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left));gap:8px;grid-template-columns:170px 1fr 190px;grid-template-rows:auto 1fr auto}
  #garage .gbar{gap:8px;padding-bottom:6px}#garage strong{font-size:24px}#garage .gbar small{display:none}
@@ -444,7 +454,15 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
 <div id="glist"></div>
 <div id="gstage"><strong id="gname"></strong><small id="gstatus"></small></div>
 <div id="goptions"><strong id="gpart"></strong><p id="gdesc"></p><div id="gchoices"></div></div>
-<div id="gstats"><small>BUILD STATS</small><p>Simulated on level ground. Changes compare with your saved build.</p><button id="greset">Restore factory parts</button><div id="gvalues"></div></div>
+<div id="gstats"><small>BUILD LIBRARY</small>
+<div id="gbuild">
+ <div id="gslots" role="group" aria-label="Local build slots"><button>01</button><button>02</button><button>03</button></div>
+ <button id="gstore">Save slot</button><button id="gload">Load slot</button>
+ <button id="gundo">Undo</button><button id="greset" title="Restore factory parts">Reset</button>
+ <button id="gcompare">View stock</button><button id="gview">Inspect</button>
+ <span id="gnotice" role="status"></span>
+</div>
+<small>BUILD STATS</small><p id="gbasis"></p><div id="gvalues"></div></div>
 </div>
 
 <style>

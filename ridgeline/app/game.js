@@ -487,7 +487,7 @@ const garage=createGarage(gl,resize,settings=>{
  fitVehicle(car,model)
  teleport(slot)
  if(trials.active)startTrial()
-})
+},storage)
 const driver=createDriver(guest,()=>{
  driverLabels()
  if(socket?.readyState!==1)return
