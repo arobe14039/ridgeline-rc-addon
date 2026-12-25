@@ -1,0 +1,184 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {cups,tracks,finishOf,grid,roadSpot,respawnAt,gateAt,Tracker,progress,order,standings,nth,racingLine,raceTune,POINTS} from '../ridgeline/app/race.js'
+import {createRace,TIMES} from '../ridgeline/app/raceroom.js'
+import {Lap,crossing} from '../ridgeline/app/trials.js'
+import {Crawler,STEP} from '../ridgeline/app/physics.js'
+import {driverOf} from '../ridgeline/app/motorbike.js'
+import {vehicles} from '../ridgeline/app/models.js'
+import {tune,slots} from '../ridgeline/app/tuning.js'
+import {bumpProps,surface,paperHeight} from '../ridgeline/app/tabletop.js'
+import {playHeight,guard,pilot} from '../ridgeline/app/playroom.js'
+import {buildWorld} from '../ridgeline/app/world.js'
+import {yardHeight,wade} from '../ridgeline/app/yard.js'
+import {createStunts} from '../ridgeline/app/stunts.js'
+import {solids,solidField} from '../ridgeline/app/props.js'
+const heights=[buildWorld().height,surface(paperHeight),playHeight,null,yardHeight]
+
+test('each vehicle on wheels is in exactly one cup',()=>{
+ const cars=cups.flatMap(c=>c.cars)
+ assert.deepEqual([...cars].sort((a,b)=>a-b),[0,1,3,4,6,7,8,9])
+ for(const c of cups)for(const r of c.races)assert.ok(tracks[r.course]&&r.name)
+})
+test('the grid is behind the line, on the road, facing it, without overlaps or posts',()=>{
+ for(const course of [0,1,2,4]){
+   const track=tracks[course],line=track.gates[0],posts=solidField(solids(course,heights[course]))
+   const spots=POINTS.map((_,i)=>grid(track,i))
+   spots.forEach((s,i)=>{
+     const tracker=new Tracker(track),p=tracker.find({x:s.x,z:s.z,y:s.y??0})
+     assert.ok(tracker.off<1.5,track.name+' slot '+i)
+     assert.ok(-Math.sin(s.a)*p.dx-Math.cos(s.a)*p.dz>.95)
+     assert.ok(crossing(line,s,{x:s.x-Math.sin(s.a),y:s.y,z:s.z-Math.cos(s.a)})<0,'not over the line yet')
+     for(const o of spots.slice(0,i))assert.ok(Math.hypot(o.x-s.x,o.z-s.z)>2.5)
+     const car=new Crawler(heights[course],raceTune(tune(vehicles[cups.find(c=>c.races.some(r=>r.course===course)).cars[0]],[])))
+     car.reset(s.x,s.z,s.a)
+     assert.equal(posts.bump(car),0,track.name+' slot '+i+' touches a post')
+   })
+ }
+})
+test('factory power for everyone, with the other parts kept',()=>{
+ const parts=slots.map(([name])=>({motor:2,battery:2,gear:2,tire:1,paint:4})[name]??0)
+ const fast=raceTune(tune(vehicles[7],parts)),stock=tune(vehicles[7],slots.map(([name])=>name==='tire'?1:0))
+ assert.deepEqual(fast.drive,stock.drive)
+ assert.deepEqual(fast.settings,tune(vehicles[7],parts).settings)
+ // The quad races the trucks at their pace.
+ assert.ok(Math.abs(raceTune(tune(vehicles[8],[])).drive.high/tune(vehicles[0],[]).drive.high-1)<.01)
+})
+// Slow and steady from the last grid slot, as after the flag.
+for(const [course,index,laps] of [[0,7,1],[1,3,1],[4,6,1],[0,8,1],[1,0,1],[4,4,1],[2,7,1]])
+test('the '+vehicles[index].id+' drives itself round '+tracks[course].name,()=>{
+ const track=tracks[course],model=raceTune(tune(vehicles[index],[])),car=new (driverOf(model))(heights[course],model)
+ const spot=grid(track,7),lap=new Lap(track,STEP),tracker=new Tracker(track),stunts=createStunts()
+ car.reset(spot.x,spot.z,spot.a)
+ let done=0,wide=0
+ for(let i=0;i<200/STEP&&done<laps;i++){
+   const c=course===2?pilot(car):racingLine(track,car,tracker,vehicles[index].road?.7:1)
+   if(course!==2||!stunts.step(car,c.gas,STEP)){
+     car.step(c.gas,c.steering,!!c.brake,false,undefined,c.airPitch)
+     if(course===2)guard(car,STEP);else if(course===1)bumpProps(car);else if(course===4)wade(car,STEP)
+   }
+   const event=lap.step(car)
+   assert.notEqual(event,'missed')
+   if(course!==2)wide=Math.max(wide,tracker.off)
+   if(event==='finish')done++
+ }
+ assert.equal(done,laps);assert.ok(wide<4)
+})
+test('a recovered car goes back behind its next gate and past any leap',()=>{
+ const play=tracks[2],loop=play.path.findIndex((p,i)=>i&&Math.hypot(p.x-play.path[i-1].x,p.z-play.path[i-1].z)>2.5),leap=play.path[loop].distance
+ const passed=1+Math.floor((leap-8)/(play.length/play.gates.length))
+ assert.ok(respawnAt(play,passed,leap-8)>leap)
+ for(const course of [0,1,2,4]){
+   const t=tracks[course]
+   for(let n=1;n<=t.gates.length;n++){
+     // A place from somewhere else on the lap is not used.
+     const at=respawnAt(t,n,gateAt(t,n-1)-30)
+     assert.ok(at>=gateAt(t,n-1)-.01&&at<gateAt(t,n-1)+34)
+     const s=roadSpot(t,at),tracker=new Tracker(t);tracker.find({x:s.x,z:s.z,y:s.y??0})
+     assert.ok(tracker.off<1.2)
+   }
+ }
+})
+test('places go by finish time, then distance, and points break ties by results',()=>{
+ const t=tracks[1],[a,b]=t.gates
+ assert.ok(progress(t,1,{x:a.x+5,z:a.z})<progress(t,1,{x:b.x,z:b.z-.1})&&progress(t,1,b)<2)
+ const rows=[{n:1,time:null,far:9,slot:0},{n:2,time:80,far:1,slot:1},{n:3,time:null,far:12,slot:2},{n:4,time:70,far:1,slot:3}]
+ assert.deepEqual(order(rows).map(r=>r.n),[4,2,3,1])
+ const total=[{n:1,points:18,places:[2,2],slot:0},{n:2,points:18,places:[1,3],slot:1},{n:3,points:20,places:[1,2],slot:2}]
+ assert.deepEqual(standings(total).map(r=>r.n),[3,2,1])
+ assert.deepEqual([1,2,3,4,8,11,21].map(nth),['1st','2nd','3rd','4th','8th','11th','21st'])
+})
+
+// ---- Race control --------------------------------------------------------------
+function room(){
+ let time=1e6
+ const r={course:1,drivers:new Set()},moves=[]
+ const race=createRace(r,{now:()=>time,move:course=>{r.course=course;moves.push(course)}})
+ return {r,race,moves,
+   join(id,seat='seat-token-'+id){const s={id,name:'D'+id,state:null,lastUpdate:0};r.drivers.add(s);race.join(s,seat);return s},
+   leave(s){r.drivers.delete(s);race.leave(s)},
+   wait(ms){time+=ms;return race.tick()},
+   row:id=>race.snapshot().drivers.find(d=>d.id===id)}
+}
+function start(t,drivers){
+ for(const s of drivers)t.race.message(s,{ready:true})
+ go(t,drivers)
+}
+function go(t,drivers){
+ assert.equal(t.race.phase,'load')
+ for(const s of drivers)t.race.message(s,{loaded:true})
+ t.wait(30);assert.equal(t.race.phase,'count')
+ t.wait(TIMES.count);assert.equal(t.race.phase,'race')
+}
+// Pass every gate, with the flag at `at` ms.
+function run(t,s,at,gates=finishOf(cups[t.race.snapshot().cup].races[t.race.snapshot().round])){
+ for(let g=t.row(s.id).gates+1;g<=gates;g++)t.race.message(s,{gate:g,at})
+}
+test('a full cup: ready, load, count, race, points, final and back to the lobby',()=>{
+ const t=room(),a=t.join(1),b=t.join(2),late=[]
+ t.race.message(a,{ready:true});assert.equal(t.race.phase,'lobby')
+ t.race.message(b,{ready:true})
+ cups[0].races.forEach((r,i)=>{
+   assert.equal(t.r.course,r.course)
+   go(t,[a,b])
+   const slots=[t.row(1).slot,t.row(2).slot]
+   if(i)assert.ok(slots[0]>slots[1],'the leader starts behind')
+   t.wait(60000)
+   run(t,a,60000)
+   assert.equal(t.row(1).time,60)
+   t.wait(1000);run(t,b,61000)
+   t.wait(10);t.wait(TIMES.flag)
+   assert.equal(t.race.phase,i===3?'final':'results')
+   assert.deepEqual([t.row(1).place,t.row(2).place,t.row(1).gain,t.row(2).gain],[1,2,POINTS[0],POINTS[1]])
+   if(i===0)late.push(t.join(3))
+   if(i<3){for(const s of [a,b,...late])t.race.message(s,{ready:true});if(late.length)t.race.message(late[0],{loaded:true})}
+   if(i===0){assert.equal(t.row(3).racing,true);t.leave(late.pop())}
+ })
+ assert.deepEqual([t.row(1).points,t.row(2).points],[40,32])
+ t.wait(TIMES.final)
+ assert.equal(t.race.phase,'lobby');assert.equal(t.row(1).points,0);assert.equal(t.r.course,1)
+ assert.equal(t.race.snapshot().drivers.length,2)
+})
+test('gates must come in order and the clock cannot be bent far',()=>{
+ const t=room(),a=t.join(1)
+ start(t,[a]);t.wait(50000)
+ t.race.message(a,{gate:2,at:1});assert.equal(t.row(1).gates,0)
+ t.race.message(a,{gate:1,at:1});assert.equal(t.row(1).gates,1)
+ t.race.message(a,{gate:1,at:1});assert.equal(t.row(1).gates,1)
+ run(t,a,5);assert.equal(t.row(1).time,47.5)
+ for(const bad of [null,{},{gate:NaN},{ready:'yes'},{cup:9},{car:2}])t.race.message(a,bad)
+})
+test('the race closes on stragglers, who are placed by distance',()=>{
+ const t=room(),[a,b,c]=[1,2,3].map(i=>t.join(i))
+ start(t,[a,b,c]);t.wait(60000)
+ run(t,a,60000);run(t,b,59000,4)
+ t.wait(TIMES.closing-10);assert.equal(t.race.phase,'race')
+ t.wait(20);assert.equal(t.race.phase,'results')
+ assert.deepEqual([1,2,3].map(i=>[t.row(i).place,t.row(i).gain]),[[1,10],[2,8],[3,0]])
+})
+test('a driver who never loads does not hold up the rest, and a dropped one gets the seat back',()=>{
+ const t=room(),a=t.join(1),b=t.join(2)
+ t.race.message(a,{start:true});assert.equal(t.race.phase,'load')
+ t.race.message(a,{loaded:true});t.wait(100);assert.equal(t.race.phase,'load')
+ t.wait(TIMES.load);assert.equal(t.race.phase,'count');t.wait(TIMES.count)
+ t.wait(30000);run(t,b,30000,5)
+ t.leave(b)
+ const back=t.join(7,'seat-token-2')
+ assert.equal(t.row(7).gates,5);assert.equal(t.row(7).racing,true)
+ // A newcomer watches, and cannot send a car onto the track.
+ const c=t.join(8)
+ assert.equal(t.race.drives(c),false);assert.equal(t.race.drives(back),true)
+ // Everyone gone from the race: the newcomer is not left waiting.
+ t.leave(a);t.leave(back);t.wait(10)
+ assert.equal(t.race.phase,'results')
+})
+test('only the host picks the cup or starts without the others',()=>{
+ const t=room(),a=t.join(1),b=t.join(2)
+ t.race.message(b,{cup:1});t.race.message(b,{start:true})
+ assert.equal(t.race.phase,'lobby');assert.equal(t.race.snapshot().cup,0)
+ t.race.message(b,{car:6});t.race.message(b,{ready:true})
+ t.race.message(a,{cup:1})
+ assert.equal(t.row(2).car,cups[1].cars[0]);assert.equal(t.row(2).ready,false)
+ t.race.message(b,{car:6});assert.equal(t.row(2).car,cups[1].cars[0])
+ t.race.message(b,{car:8});assert.equal(t.row(2).car,8)
+})

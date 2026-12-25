@@ -8,6 +8,16 @@ Room links prioritize the current course. The home screen starts on Kitchen Work
 
 The game checks for a new release on reconnect and while open. Unchanged textures, fonts, libraries and modules can stay in the browser cache across releases. Your browser can evict these files. Vehicles, courses and GPU programs still need initialization each session.
 
+## Garage build library
+
+Each ground vehicle has three local slots for each split-screen player. Your current ride stays in its existing save. A dot marks a filled slot. Pick a number, then **Save slot** to keep a copy of the parts in the preview. To replace an occupied slot, press **Replace?** a second time. These saves stay in the current browser. Cancelling a garage visit keeps explicitly saved slots.
+
+**Load slot** previews the selected build. **Undo** steps back through up to 64 edits during this visit, including loads and factory resets. **Reset** previews factory parts. **View stock** shows the factory vehicle and how its stats differ from your draft. Select **View draft** to return. **Apply & drive** always applies the draft. **Cancel** leaves your current ride alone.
+
+**Inspect** cycles through front, side, rear, full steering lock, suspension travel, motion and, where available, the underside. Motion runs a scripted steering and travel sweep on the preview model. Drag to orbit. Cycle back to normal for automatic part views.
+
+On Xbox, use the D-pad for parts and options, left stick for stats and right stick to orbit. X undoes, Y resets, LB compares and RB cycles views. View cycles slots. Click the left stick to save or the right stick to load. A applies and B cancels. Keyboard users can press U to undo.
+
 ## Proving Ground
 
 Start a lobby here or select **Proving Ground** as host. Open the game menu again to line up at a station. Use **4L** for the 15°, 25° and 35° grades and the diagonal steps. Use **4H** for the braking lane, jump and skidpad. On the braking lane, brake at the orange stripe and read stopping distance from the five-meter marks. The center circle on the skidpad has a 13-meter radius. Distances use simulation units.
@@ -33,6 +43,23 @@ Open **Menu → Settings** and choose a level, or use the **Graphics** button on
 
 Low and Medium reduce resolution further below 32 FPS and restore it above 52 FPS. The interface stays sharp, and physics and network rates are the same at every level. Edge smoothing changes when you reload after switching to or from Low.
 
+## Race mode
+
+**Race** on the home screen joins the open race room. For your own room, use **Start a lobby** and pick **Race cup**. Up to eight drivers race, both split-screen seats included.
+
+| Cup | Tracks | Vehicles |
+|---|---|---|
+| Speed Cup | Kitchen Cup, Backyard Scramble and Red Rock Rally with 3 laps each, Playroom Speedway with 1 | Gymkhana Subaru, Apex 27, MG Midget, KDX200 |
+| Truck Cup | Kitchen Cup, Backyard Scramble and Red Rock Rally with 2 laps each | Summit 01, Jeep CJ-7, Chevrolet K10, Sportsman 570 |
+
+The first driver in the room is the host and picks the cup. Press **Ready** when you have your car. The race starts once everyone is ready, or when the host presses **Start now**. Motor, gearing and battery are factory for everyone; other garage parts and paint stay on.
+
+- Finishes earn 10, 8, 6, 5, 4, 3, 2 and 1 points. The most points after the last track wins. Equal points go to the better single results.
+- After the first track, the leader starts at the back of the grid.
+- Drive through every part of the track in order. If you miss a checkpoint or leave the road, **Recover** (R or B) puts you back.
+- The race ends 45 seconds after the first car finishes. Cars still driving are placed by distance.
+- If you join during a race, you watch the leader and drive in the next one.
+
 ## Home screen and lobbies
 
 Each room supports **eight drivers**, including both split-screen seats. Full rooms appear disabled in the lobby list. If a shared link leads to a full room, choose another lobby or start a private room. A local second player can join once a seat opens.
@@ -43,7 +70,7 @@ The game opens on the home screen. Nothing is sent to the server until you pick 
 
 - **Find a lobby** lists open lobbies with their course and driver count. Type to search by name or course. The list refreshes every few seconds.
 - **Start a new lobby** takes a name of up to 24 characters, a starting course and a visibility. Listed lobbies can be found and joined by anyone who can open the game. Private lobbies never appear in the list. Share the room link from the game menu instead.
-- **Quick play** joins the open session that everyone shares.
+- **Free roam** joins the open session that everyone shares.
 - **Join by code** accepts a full room link or just the code.
 
 A lobby closes when its last driver leaves. Lobby names are visible to anyone who can reach the game, and the list shows at most 50 lobbies. Links that already include a room open straight into that room. Use **Leave to home screen** in the game menu to come back. On a controller, use the D-pad to move, A to confirm and B to go back.

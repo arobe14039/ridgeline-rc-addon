@@ -15,14 +15,14 @@ export function parseCode(text){
 export function filterLobbies(list,query){
  const words=String(query??'').toLowerCase().split(/\s+/).filter(Boolean)
  return list.filter(l=>{
-   const text=(l.name+' '+courseNames[l.course]).toLowerCase()
+   const text=(l.name+' '+(l.mode==='race'?'race cup ':'')+courseNames[l.course]).toLowerCase()
    return words.every(w=>text.includes(w))
  })
 }
 export function readLobbies(data){
  if(!Array.isArray(data))return []
  return data.filter(l=>l&&typeof l.room==='string'&&typeof l.name==='string').map(l=>({
-   room:l.room,name:l.name,course:[0,2,3,4].includes(l.course)?l.course:1,drivers:Number.isInteger(l.drivers)&&l.drivers>0?l.drivers:0
+   room:l.room,name:l.name,...l.mode==='race'&&{mode:'race'},course:[0,2,3,4].includes(l.course)?l.course:1,drivers:Number.isInteger(l.drivers)&&l.drivers>0?l.drivers:0
  }))
 }
 
@@ -33,7 +33,7 @@ export function createHome({enter,ready:named}){
  if(!active)return {active:false,busy:false,ready(){},fade(){},pad(){}}
  const panel=$('hpanel'),menu=$('hmenu'),list=$('hlist'),search=$('hsearch'),status=$('hstatus')
  const nameInput=$('hname'),codeInput=$('hcode')
- let course=1,listed=true
+ let course=1,listed=true,mode='roam'
  try{nameInput.value=localStorage.getItem('lobbyName')||''}catch{}
 
  // Ask for a name first if this browser has none.
@@ -57,13 +57,13 @@ export function createHome({enter,ready:named}){
      row.dataset.room=lobby.room
      const title=document.createElement('b'),meta=document.createElement('span'),count=document.createElement('span')
      title.textContent=lobby.name
-     meta.textContent=courseNames[lobby.course]
+     meta.textContent=lobby.mode==='race'?'Race cup':courseNames[lobby.course]
      count.className='hcount'
      count.textContent=lobby.drivers===1?'1 driver':lobby.drivers+' drivers'
      if(lobby.drivers>=8){row.disabled=true;count.textContent='Full · 8/8'}
      if(lobby.drivers)count.classList.add('live')
      row.append(title,meta,count)
-     row.onclick=()=>go({room:lobby.room})
+     row.onclick=()=>go({room:lobby.room,mode:lobby.mode})
      list.append(row)
      if(lobby.room===focused)row.focus()
    }
@@ -94,6 +94,7 @@ export function createHome({enter,ready:named}){
  const coarse=()=>matchMedia('(pointer:coarse)').matches
  for(const b of menu.querySelectorAll('button[data-view]'))b.onclick=()=>open(view===b.dataset.view?null:b.dataset.view)
  $('hquick').onclick=()=>go({room:'public'})
+ $('hrace').onclick=()=>go({room:'race',mode:'race'})
  $('hback').onclick=()=>open(null)
  search.oninput=draw
  function choices(group,value,set){
@@ -103,18 +104,19 @@ export function createHome({enter,ready:named}){
    }
  }
  choices($('hcourse'),course,v=>course=+v)
+ choices($('hmode'),mode,v=>{mode=v;$('hcourse').parentElement.hidden=v==='race'})
  choices($('hvisible'),'1',v=>listed=v==='1')
  $('hcreate').onsubmit=e=>{
    e.preventDefault()
    const name=nameInput.value.trim()
    try{localStorage.setItem('lobbyName',name)}catch{}
-   go({room:roomCode(),create:true,name,course,listed})
+   go({room:roomCode(),create:true,name,course,listed,mode})
  }
  $('hjoin').onsubmit=e=>{
    e.preventDefault()
    const code=parseCode(codeInput.value)
    if(!code){$('hcodeError').textContent='That doesn’t look like a room link or code.';codeInput.focus();return}
-   go({room:code})
+   go({room:code,mode:/[?&]mode=race\b/.test(codeInput.value)?'race':undefined})
  }
  codeInput.oninput=()=>$('hcodeError').textContent=''
 

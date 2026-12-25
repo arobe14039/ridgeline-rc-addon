@@ -14,7 +14,7 @@ const assert=require('node:assert/strict')
  await page.route('**/game.js',async r=>{
    const response=await r.fetch()
    const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replaceAll('gl.compileAsync(','Promise.resolve(').replace('if(quality.post)trailCamera','if(false)trailCamera').replaceAll('gl.render(scene,cam)','void 0')+
-   `\nwindow.peerModels=()=>Array.from(others.values(),r=>r.model.id);window.teleport=teleport;window.tick=n=>{for(let i=0;i<n;i++)frame(last+20);return [z,activePad,low,selection,cam.aspect,course]}`
+   `\nwindow.peerPaint=()=>[...others.values()].find(r=>r.model.body==='k10')?.model.pick.paint;window.peerModels=()=>Array.from(others.values(),r=>r.model.id);window.teleport=teleport;window.tick=n=>{for(let i=0;i<n;i++)frame(last+20);return [z,activePad,low,selection,cam.aspect,course]}`
    await r.fulfill({response,body})
  })
  await page.goto((process.env.GAME_URL||'http://localhost:3000')+'/?room=split-'+Date.now())
@@ -74,7 +74,11 @@ const assert=require('node:assert/strict')
  await page.waitForFunction(()=>peerModels().includes('scx30-k10'))
  await guest.click('#garageBtn')
  assert.match(await guest.locator('#gname').textContent(),/K10/)
- await guest.click('#gcancel')
+ await guest.click('#gchoices button:nth-child(3)')
+ await guest.click('#gstore')
+ assert.ok(await page.evaluate(()=>localStorage.getItem('p2:garage:v1:scx30-k10:0')&&!localStorage.getItem('garage:v1:scx30-k10:0')))
+ await guest.click('#gsave')
+ await page.waitForFunction(()=>peerPaint()===2)
  assert.equal((await tick(page))[3],0)
  await guest.click('#joinLocal')
  assert.equal((await tick(page))[4],before[4])

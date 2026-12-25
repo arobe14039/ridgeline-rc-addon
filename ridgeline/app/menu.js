@@ -75,8 +75,9 @@ export function createMenu(){
  }
  function step(by){
    if(panel.classList.contains('compact'))return
-   const at=tabs.findIndex(t=>t.dataset.tab===current)
-   select(tabs[(at+by+tabs.length)%tabs.length].dataset.tab,true)
+   // A race hides some tabs.
+   const open=tabs.filter(t=>t.getClientRects().length),at=open.findIndex(t=>t.dataset.tab===current)
+   select(open[(at+by+open.length)%open.length].dataset.tab,true)
  }
  return {panes,select,move,step,press(){const el=document.activeElement;if(panel.contains(el))el.click()}}
 }

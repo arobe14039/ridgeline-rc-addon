@@ -49,3 +49,9 @@ There are three kinds, all described in `props.js`.
 - The room server still owns cans, fruit, pencils, books, balls and toy cubes. The browser moves them ahead of the bumper until the server's answer arrives.
 
 `tests/props.test.mjs` checks that posts leave racing lines, crawls, runways and starting spots clear.
+
+## Races
+
+`race.js` holds the rules both sides share: cups, grid, order and points. `raceroom.js` runs one race room on the server through lobby, load, count, race, results and final. `racing.js` is the browser side.
+
+Each browser reports its own gate crossings with its own race clock, so a slow connection does not cost time. The server accepts gates only in order and limits the clock to 2.5 seconds behind its own. Crossings are sent again after a lost connection. The `seat` in the socket address, kept per browser tab, hands a returning driver the same place in the race. Race rooms refuse course changes, cables and prop resets, and ignore the position of anyone who is not in the race.

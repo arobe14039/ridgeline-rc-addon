@@ -3,7 +3,7 @@ const {createHash}=require('node:crypto')
 // One build revision detects updates. Each resource has its own immutable URL.
 const files=[
  'wings.js','rings.js','airplane.js','biplane.js','airfield.js','render.js','quality.js','lighting.js','surface.js',
- 'network.js','flight.js','hoist.js','lab.js','camera.js','metrics.js','benchmark.js','showcase-k10.jpg','showcase-apex.jpg','showcase-cup.jpg','split.js','height.js','helicopter.js','shared.js','props.js','debris.js','rescue.js','trials.js','ghost.js','times.js','driver.js','touch.js','menu.js','units.js','challenge.js','pins.js','crawls.js','gates.js','rally.js','rallyscape.js',
+ 'network.js','flight.js','hoist.js','lab.js','camera.js','metrics.js','benchmark.js','showcase-k10.jpg','showcase-apex.jpg','showcase-cup.jpg','split.js','height.js','helicopter.js','shared.js','props.js','debris.js','rescue.js','trials.js','ghost.js','times.js','driver.js','touch.js','menu.js','units.js','challenge.js','pins.js','crawls.js','gates.js','rally.js','rallyscape.js','race.js','racing.js',
  'jolt.js','vendor/jolt-1.1.2.js','vendor/JOLT-LICENSE.txt',
  'kitchen.js','offroad.js','offroadscape.js','tops.js','workshop.js','tabletop.js','playroom.js','yard.js','backyard.js','garden.js','finds.js','scans.js','scans.bin','scans-kitchen.bin','stunts.js','bedroom.js','toys.js','kitchen.jpg','oak.jpg','red-rock.jpg','workshop.jpg','playroom.jpg','backyard.jpg','game.js','home.js','audio.js','ground.js','garage.js','tuning.js','physics.js','drivetrain.js','driveline.js','vehicle.js','midget.js','jeep.js','gymkhana.js','sportsman.js','livery.js','kdx.js','motorbike.js','models.js','weather.js','world.js',
  'node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js',
@@ -95,6 +95,7 @@ const server=require('http').createServer((req,res)=>{
 })
 const {sharedRoom,updateTruck}=require('./room.js')
 const {createRoom,listLobbies}=require('./lobby.cjs')
+const {createRace}=require('./raceroom.js')
 let id=0
 const rooms=new Map()
 const hub=new WebSocketServer({server,maxPayload:1024})
@@ -103,9 +104,16 @@ function announce(room){
  const names=Object.fromEntries([...room.drivers].map(s=>[s.id,s.name]))
  let slot=0
  for(const driver of room.drivers){
-   if(driver.readyState===1)driver.send(JSON.stringify({host,course:room.course,revision:room.revision,slot,names}))
+   if(driver.readyState===1)driver.send(JSON.stringify({host,course:room.course,revision:room.revision,slot,names,...room.mode&&{mode:room.mode}}))
    slot++
  }
+}
+function moveRoom(room,course){
+ room.course=course
+ room.revision++
+ room.shared.reset()
+ for(const driver of room.drivers)driver.state=null
+ announce(room)
 }
 hub.on('connection',(s,r)=>{
  const params=new URL(r.url,'http://local').searchParams
@@ -114,16 +122,20 @@ hub.on('connection',(s,r)=>{
  const room=rooms.get(key)
  if(room.drivers.size>=8){s.close(4008,'Room full');return}
  room.shared??=sharedRoom(room)
+ if(room.mode==='race')room.race??=createRace(room,{move:course=>moveRoom(room,course)})
  s.full=true
  s.id=++id
  s.name=driverName(params.get('driver'))||'Driver '+s.id
  room.drivers.add(s)
  s.send(JSON.stringify(s.id))
+ room.race?.join(s,params.get('seat'))
  announce(room)
+ if(room.race)s.send(JSON.stringify({race:room.race.snapshot()}))
  room.shared.welcome(s)
  s.on('close',()=>{
    room.shared.release(s)
    room.drivers.delete(s)
+   room.race?.leave(s)
    if(room.drivers.size)announce(room)
    else {room.shared.reset(true);rooms.delete(key)}
  })
@@ -133,13 +145,14 @@ hub.on('connection',(s,r)=>{
      const packet=JSON.parse(data)
      if(packet?.revision!==room.revision)return
      if(Number.isFinite(packet.ping)){s.send(JSON.stringify({pong:packet.ping}));return}
-     if(driverName(packet.name)){s.name=driverName(packet.name);announce(room);return}
+     if(driverName(packet.name)){s.name=driverName(packet.name);room.race?.renamed(s);announce(room);return}
+     if(room.race){
+       if(packet.race){room.race.message(s,packet.race);return}
+       // Race control picks the course, and nobody tows or resets a race.
+       if('course' in packet||packet.action||packet.state&&!room.race.drives(s))return
+     }
      if([0,1,2,3,4].includes(packet.course)&&packet.course!==room.course&&room.drivers.values().next().value===s){
-       room.course=packet.course
-       room.revision++
-       room.shared.reset()
-       for(const driver of room.drivers)driver.state=null
-       announce(room)
+       moveRoom(room,packet.course)
        return
      }
      if(packet.action){
@@ -157,7 +170,9 @@ const profile=process.env.RC_PROFILE==='1'
 let cpu=process.cpuUsage(),start=performance.now(),samples=[],worldMs=0
 setInterval(()=>{
  const begin=profile?performance.now():0
- for(const {drivers,shared} of rooms.values()){
+ for(const {drivers,shared,race} of rooms.values()){
+   const news=race?.tick()
+   if(news){const text=JSON.stringify({race:news});for(const s of drivers)if(s.readyState===1)s.send(text)}
    const stepStart=profile?performance.now():0
    shared.advance(1/30)
    if(profile)worldMs+=performance.now()-stepStart
