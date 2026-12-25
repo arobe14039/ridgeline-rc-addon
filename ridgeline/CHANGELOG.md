@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.57.0
+
+- Controller shortcuts for every trial: D-pad left retries from the start and D-pad right exits to free roam. With a controller connected, each direction is shown under its on-screen button.
+- Rescue has moved from D-pad right to D-pad up. While a cable is attached, D-pad up and down work the winch as before, and RB detaches. RB opens the garage again once the cable is off.
+- The helicopter magnet is on X only. D-pad right no longer switches it, so a stray press cannot drop a load.
+
 ## 1.56.0
 
 - The KDX200 is rebuilt from Kawasaki's own studio photos and side view of the bike. The engine, frame and pipe sit at their real height, and both fenders, the tank, seat, headlight shell, handguards, fork and swingarm follow the real outlines.

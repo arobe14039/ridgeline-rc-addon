@@ -136,13 +136,13 @@ Choose **Kestrel H1** in the game menu on any course. Release the controls to ho
 | Look up and down | | Right stick up / down |
 | Rise and descend | Space / Shift | RT / LT |
 | Reel in and pay out | Q / F | D-pad up / down |
-| Toggle magnet | T | X or D-pad right |
+| Toggle magnet | T | X |
 | Cycle camera | C | Y |
 | Recover | R | B |
 
 For a pickup, switch to the overhead view and hover above a truck. The starting altitude and line length work on flat ground. Use the winch to position the puck near the roof. Switch the magnet on to grab the nearest available truck within 1.3 game units. No driver approval is needed. An armed magnet glows green and the HUD shows the attached driver's number. Ascend, carry the truck, lower it gently and switch off to release. The magnet swings with your flying, so slow down early and let it settle, or reel in for a shorter, quicker swing. The line adjusts from 0.75 to 12 game units. Carrying a truck reduces climbing and forward speed.
 
-Drivers can detach with T or D-pad right. The magnet ignores aircraft, trucks in the garage and vehicles already on a line. A disconnect, recovery or vehicle change also releases the load. Truck-to-truck towing still requires acceptance.
+Drivers can detach with T or RB. The magnet ignores aircraft, trucks in the garage and vehicles already on a line. A disconnect, recovery or vehicle change also releases the load. Truck-to-truck towing still requires acceptance.
 
 ## Swift A1 stunt plane
 
@@ -186,7 +186,7 @@ In free roam, the fastest lap anyone has set on that circuit drives round as a g
 - The number under your best time compares you with your best lap at each checkpoint. Green is ahead, orange is behind. Until you have one, it compares you with the record.
 - A pale blue ghost drives your best lap, and a gold one the record. Yours appears once you have finished a lap and fades when it gets in your way.
 - The light dot on the minimap marks the next checkpoint. Cutting past one shows a warning, and the lap only counts if you go back for it.
-- **Retry** with B, D-pad left or the on-screen button. **Exit** returns to free roam.
+- **Retry** with B, D-pad left or the on-screen button. **Exit** to free roam with D-pad right or the on-screen X. With a controller connected, both buttons show their D-pad direction.
 - Recover keeps the lap running. Practice starts, Return to camp and attaching a cable cancel it. Changing vehicle or parts restarts the trial.
 - The clock keeps running while the game menu or map is open.
 
@@ -352,10 +352,10 @@ The Home Assistant add-on runs one Jolt simulation per occupied kitchen. Drivers
 
 The server uses simplified truck shapes to push objects. Jolt runs vehicle dynamics on each player’s device. Tires can ride over moving books, pencils and fallen cans. Loose objects are not a fully two-way rigid-body simulation. Latency can affect contact. The older half of Red Rock Pass retains its original terrain.
 
-Open **Rescue** on any course with T, Xbox D-pad right or the on-screen button. Choose an orange anchor by compass bearing and distance. To tow, park ahead of another driver within 32 game units and choose **Tow driver**. They have 20 seconds to open Rescue and accept. The line connects your rear bumper to their front. Release the throttle on the towed truck to freewheel. The driver who initiated the line controls its length.
+Open **Rescue** on any course with T, Xbox D-pad up or the on-screen button. Choose an orange anchor by compass bearing and distance. To tow, park ahead of another driver within 32 game units and choose **Tow driver**. They have 20 seconds to open Rescue and accept. The line connects your rear bumper to their front. Release the throttle on the towed truck to freewheel. The driver who initiated the line controls its length.
 
 - Hold Q or D-pad up to reel in. Hold F or D-pad down to pay out. Touch players can hold the on-screen buttons.
-- Press T, D-pad right or **Detach** to release. Either driver can detach. Recovery, garage entry, excess stretch, disconnects and course changes clear the line.
+- Press T, RB or **Detach** to release. RB opens the garage again once the line is off. Either driver can detach. Recovery, garage entry, excess stretch, disconnects and course changes clear the line.
 - Choose **Right truck** to set the truck upright where it sits. R or Xbox B still returns to a recent stable spot.
 - All builds have a basic 46 N line. Fit the front winch bumper for 68 N anchor pull or the rear tow package for 68 N towing pull.
 
