@@ -20,7 +20,7 @@ function follow(){
  const pull=max(-1,min(1,d*.35)),turn=atan2(-(gz-pull*gx),gx+pull*gz)-a
  return {gas:window.gas??.5,steering:max(-1,min(1,atan2(sin(turn),cos(turn))*1.6))}
 }
-window.tick=n=>{for(let i=0;i<n;i++)frame(last+1000/60);return [x,z,course,selection]}
+window.tick=n=>{for(let i=0;i<n;i++)frame(last+1000/60);return [x,z,arrival||joining?-1:course,selection]}
 window.place=(x,z,a)=>{teleport({x,z,a});frame(last+20)}
 window.traffic=()=>trials.ghosts[0]?.toArray()??null
 window.until=(text,seconds)=>{for(let i=0;i<seconds*60;i++){frame(last+1000/60);if($('trialNote').textContent.includes(text))return $('trialNote').textContent}return null}
