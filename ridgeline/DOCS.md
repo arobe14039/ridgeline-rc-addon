@@ -60,7 +60,7 @@ The first driver in the room is the host and picks the cup. Press **Ready** when
 - The race ends 45 seconds after the first player finishes. Cars still driving are placed by distance.
 - If you join during a race, you watch the leader and drive in the next one.
 
-**Computer drivers** take the places that no player does, so every race has eight cars. They push harder when a player is ahead and ease off when they lead. They score points, and are marked CPU in the results. The host can switch them off in the lobby. They run on the Home Assistant machine: about a fifth of one processor core and 100 MB of memory on a desktop computer while a race room is open. A slower machine gets fewer of them.
+**Computer drivers** take the places that no player does, so every race has eight cars. They push harder when a player is ahead and ease off when they lead. They score points, and are marked CPU in the results. The host can switch them off in the lobby. They run on the Home Assistant machine. In testing they used about a fifth of one processor core and 100 MB of memory while a race room was open. A slower machine gets fewer of them.
 
 ## Home screen and lobbies
 

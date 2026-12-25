@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.61.0
+
+- Computer drivers fill the empty places in a race, so there are always eight cars on the grid. They drive the same vehicles with the same physics, pass, bump and crash like everyone else, and score points for the cup.
+- They push harder when you are ahead and ease off when they lead. The host can switch them off in the race lobby.
+- A player who joins during a cup takes the place of the last computer driver. The race ends once every player is home, without waiting for them.
+- They run on the server in a thread of their own. A slower machine gets fewer of them instead of a slow race.
+
 ## 1.60.0
 
 - New vehicle: a balsa wood biplane, modeled from a photo of the classic rubber-band flyer. It has bent balsa sheet wings, red plastic struts, nose block and propeller, wire landing gear, a printed cockpit and tail, and AADYNETICS.COM across the top wing. An RC antenna is the only addition.
