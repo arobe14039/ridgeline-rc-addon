@@ -1,9 +1,11 @@
 import * as T from 'three'
 import {light} from './lighting.js'
 import {buildVehicle,fitVehicle,pose} from './vehicle.js'
-import {clean,tune,slots,options,stats,palette} from './tuning.js'
+import {clean,tune,slots,options,stats as metric,palette} from './tuning.js'
+import {localStats} from './units.js'
 
 const $=id=>document.getElementById(id)
+const stats=model=>localStats(metric(model))
 export function createGarage(gl,resize,apply){
  const root=$('garage'),stage=$('gstage')
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(33,1,.1,60)

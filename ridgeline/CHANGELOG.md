@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.30.0
+
+- Added the Swift A1, a stunt plane that takes off, flies and lands on every course. Pick it in the Vehicle tab.
+- Push the stick all the way over to roll, loop or corkscrew once you are above stunt height. Ease off and the plane levels itself.
+- Short runways: a chalked strip on Dry Lake, two taped strips in the kitchen, one on the playroom rug and one on the bed, and a test strip at the Proving Ground.
+- Four ring trials against the clock: Canyon Rings, Countertop Rings, Bedroom Rings and Training Rings, with saved bests and ghosts.
+
+## 1.29.0
+
+- Choose MPH or KM/H under Settings. The driving display and the garage's top speeds both follow it. MPH is the default, and each browser remembers its choice.
+
 ## 1.28.0
 
 - Added seven rock crawling trials for the Summit, Jeep and K10: Split Rock Slot, Devil’s Garden, The Staircase and Razorback Ridge at Red Rock Pass, Dish Stack and Flour Alps in the kitchen, and Blanket Mountain in the playroom.
