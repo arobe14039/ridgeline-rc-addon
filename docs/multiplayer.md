@@ -39,3 +39,13 @@ The run reused a warming process with settling props. Lower later CPU samples do
 Run the Chromium scripts in tests with GAME_URL pointing to the container. Use impact, split, rescue, course and helicopter. They exercise collision separation, simulated gamepad disconnect and replacement, keyboard rejoin, a third WebSocket participant, host handoff, switching during an anchor rescue and airborne pickup and release.
 
 Still pending on the player's Home Assistant hardware is a continuous 30-minute wall-clock session with eight seats, real controllers and live network conditions. Compare both ends of collisions and check controls, cables and course revisions after each transition. The accelerated replay and short container tests do not establish sustained hardware performance.
+
+## Course objects
+
+There are three kinds, all described in `props.js`.
+
+- Fixed posts are upright cylinders. Every physics step pushes a vehicle out of any it touches and turns it by the off-centre part of the hit.
+- Light objects run in a Jolt world in each browser at a fixed 90 Hz (`debris.js`), with vehicles as moving solids. A vehicle loses the momentum an object gains. Bodies and ground tiles exist only near vehicles. When an object a driver touched comes to rest, that browser sends its pose; the room keeps the latest one, relays it and gives it to late joiners. The server checks the numbers but does not simulate these objects, so two drivers can briefly see a cone roll differently.
+- The room server still owns cans, fruit, pencils, books, balls and toy cubes. The browser moves them ahead of the bumper until the server's answer arrives.
+
+`tests/props.test.mjs` checks that posts leave racing lines, crawls, runways and starting spots clear.

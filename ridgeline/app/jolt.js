@@ -2,13 +2,13 @@
 import init from './vendor/jolt-1.1.2.js'
 import * as T from './node_modules/three/build/three.module.js'
 let runtime
-export async function createWorld(collisions){
+export async function createWorld(collisions,{bodies:most=128,pairs:touching=256,contacts=128}={}){
  const J=await (runtime??=init())
  const settings=new J.JoltSettings()
  settings.mMaxWorkerThreads=0
- settings.mMaxBodies=128
- settings.mMaxBodyPairs=256
- settings.mMaxContactConstraints=128
+ settings.mMaxBodies=most
+ settings.mMaxBodyPairs=touching
+ settings.mMaxContactConstraints=contacts
  const pairs=new J.ObjectLayerPairFilterTable(1)
  if(collisions)pairs.EnableCollision(0,0)
  const layers=new J.BroadPhaseLayerInterfaceTable(1,1)

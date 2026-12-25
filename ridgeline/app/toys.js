@@ -1,6 +1,7 @@
 // Toys for Playroom Speedway: the city rug, block towers, parked cars,
 // loose props, signs and the wooden train.
-import {rug,blocks,houses,BLOCK,parked,posts,bricks,gates,pond,playItems,marks,lane,rail} from './playroom.js'
+import {rug,blocks,houses,BLOCK,posts,gates,pond,playItems} from './playroom.js'
+import {signs,trainAt} from './props.js'
 const {sin,cos,PI,hypot,atan2,floor}=Math
 export function stock({T,scene,put,add,box,faceUV,cylinder,ball,mat,paint,shade,part,endPart,rand,plateText,RoundedBoxGeometry,
  white,cream,dark,red,blue,yellow,green,steel,spine,wood,joiner,strut}){
@@ -93,9 +94,9 @@ export function stock({T,scene,put,add,box,faceUV,cylinder,ball,mat,paint,shade,
  // ---- Die-cast cars, cones, trees, bricks ---------------------------------------
  const paints=[0xd42a2a,0x1d74d8,0xf2b705,0x2aa85a,0x7b3fc4,0xf4f4f0].map(c=>mat(c,{metalness:.55,roughness:.28}))
  const glass=mat(0x16202c,{metalness:.6,roughness:.12}),tyre=mat(0x17181a,{roughness:.9})
- for(const [x,z,quarter,tint] of parked){
-   const turn=quarter?PI/2:0,c=cos(turn),s=sin(turn)
-   const at=(dx,dz)=>[x+dx*c+dz*s,z-dx*s+dz*c]
+ const models={}
+ models.car=({tint})=>{
+   const x=0,z=0,turn=0,at=(dx,dz)=>[dx,dz]
    add(new RoundedBoxGeometry(2.5,.4,1.16,2,.13),paints[tint],x,.4,z,0,turn)
    const [cx,cz]=at(-.12,0)
    add(new RoundedBoxGeometry(1.3,.34,.98,2,.13),glass,cx,.7,cz,0,turn)
@@ -105,33 +106,33 @@ export function stock({T,scene,put,add,box,faceUV,cylinder,ball,mat,paint,shade,
      add(new T.CylinderGeometry(.25,.25,.18,18),tyre,wx,.25,wz,PI/2,turn)
      add(new T.CylinderGeometry(.13,.13,.2,12),steel,wx,.25,wz,PI/2,turn)
    }
-   shade(x,z,quarter?2:3.4,quarter?3.4:2,.05)
  }
  const cone=mat(0xff6a13,{roughness:.6}),leaf=mat(0x2f9e4f,{roughness:.8}),bark=mat(0x9b6a3c,{roughness:.8})
- for(const [x,z,r,h] of posts){
-   if(h===1.9){
-     add(new T.ConeGeometry(.6,1.8,24),cone,x,.95,z);box(cone,x,.07,z,1.4,.14,1.4,.04)
-     add(new T.CylinderGeometry(.34,.44,.3,24),white,x,.95,z)
-   }else if(h===5.2){
+ models.bigcone=()=>{
+   add(new T.ConeGeometry(.6,1.8,24),cone,0,.95,0);box(cone,0,.07,0,1.4,.14,1.4,.04)
+   add(new T.CylinderGeometry(.34,.44,.3,24),white,0,.95,0)
+ }
+ models.block=({tint})=>add(faceUV(new RoundedBoxGeometry(BLOCK-.06,BLOCK-.04,BLOCK-.06,2,.16)),letters[tint],0,0,0)
+ for(const [x,z,,h] of posts){
+   if(h===5.2){
      cylinder(bark,x,.9,z,.4,1.8,12);cylinder(bark,x,.1,z,1.1,.2,24)
      for(const [y,q] of [[2.3,1.5],[3.4,1.15],[4.4,.8]])add(new T.ConeGeometry(q,1.6,20),leaf,x,y,z)
      shade(x,z,4,4,.05)
    }
  }
  const stud=tints.map(c=>mat(c,{roughness:.3}))
- for(const [x,z,w,d,h,tint] of bricks){
+ models.brick=({w,d,h,tint})=>{
+   const x=0,z=0
    box(stud[tint],x,h/2,z,w-.03,h,d-.03,.04)
    for(let i=0;i<w/.8;i++)for(let j=0;j<d/.8;j++)cylinder(stud[tint],x-w/2+.4+i*.8,h+.07,z-d/2+.4+j*.8,.24,.14,14)
  }
- // Crayons and marbles: too small to stop a wheel.
  const wax=[0xe0372b,0x1f6fd0,0xffc21a,0x3fa652,0x8a4fb8,0xf08a2c].map(c=>mat(c,{roughness:.7}))
- for(const [cx,cz] of [[-10,50],[8,-29],[60,-12],[-60,34],[-34,-10]])for(let i=0;i<5;i++){
-   const x=cx+rand()*7-3.5,z=cz+rand()*6-3,turn=rand()*PI
-   add(new T.CylinderGeometry(.17,.17,2.3,10),wax[(i+floor(cx))%6+0]||wax[i],x,.17,z,PI/2,turn)
-   add(new T.ConeGeometry(.17,.5,10),wax[(i+3)%6],x+1.4*sin(turn),.17,z+1.4*cos(turn),PI/2,turn)
+ models.crayon=({tint})=>{
+   add(new T.CylinderGeometry(.17,.17,2.3,10),wax[tint],0,0,0)
+   add(new T.ConeGeometry(.17,.5,10),wax[tint],0,1.4,0)
  }
  const marble=[0x35c8ff,0xff5fa2,0x9be564,0xffffff].map(c=>mat(c,{metalness:.2,roughness:.05}))
- for(let i=0;i<14;i++)ball(marble[i%4],-66+rand()*130,.3,44+rand()*18,.3)
+ models.marble=({tint})=>add(new T.SphereGeometry(.3,24,16),marble[tint],0,0,0)
 
  // ---- Loose toys driven by the room server ----------------------------------------
  const soccer=mat(0xffffff,{roughness:.5,map:paint(512,256,(c,w,h)=>{
@@ -164,10 +165,11 @@ export function stock({T,scene,put,add,box,faceUV,cylinder,ball,mat,paint,shade,
    for(const s of [-1,1])add(new T.PlaneGeometry(6,3).rotateY(s>0?0:PI),face,x+s*.11*sin(turn),pole+1.5,z+s*.11*cos(turn),0,turn)
    cylinder(strut,x,(pole+1)/2,z,.16,pole+1,10);cylinder(joiner,x,.1,z,.9,.2,20)
  }
- sign(-59,-25,0,'SKY HELIX','TWO TURNS UP','#1859c9','#ffffff',16)
- sign(-27,-11.5,PI,'BLANKET MTN','CRAWLERS ONLY','#3fa652','#ffffff')
- sign(-5,-13,0,'PIT PLAZA','SLOW ZONE','#ffd21f','#1b2430')
- sign(marks.turbo.x+9,marks.turbo.z-5.6,PI/2,'TURBO','HOLD ON','#15191e','#5fd8ff')
+ const at=i=>signs[i].slice(0,2)
+ sign(...at(0),0,'SKY HELIX','TWO TURNS UP','#1859c9','#ffffff',signs[0][2])
+ sign(...at(1),PI,'BLANKET MTN','CRAWLERS ONLY','#3fa652','#ffffff')
+ sign(...at(2),0,'PIT PLAZA','SLOW ZONE','#ffd21f','#1b2430')
+ sign(...at(3),PI/2,'TURBO','HOLD ON','#15191e','#5fd8ff')
 
  // ---- Wooden train circling the pond ------------------------------------------------
  add(new T.RingGeometry(pond.r+1.6,pond.r+2.9,72),mat(0xe9c48c,{map:wood,roughness:.6}),pond.x,.07,pond.z,-PI/2)
@@ -192,10 +194,9 @@ export function stock({T,scene,put,add,box,faceUV,cylinder,ball,mat,paint,shade,
    scene.add(g)
    return g
  })
- const radius=pond.r+2.25
- return time=>cars.forEach((g,i)=>{
-   const a=time*.42-i*.31
-   g.position.set(pond.x+radius*cos(a),.1,pond.z+radius*sin(a))
-   g.rotation.y=-a-PI/2
- })
+ return {models,animate:time=>cars.forEach((g,i)=>{
+   const {x,z,turn}=trainAt(time,i)
+   g.position.set(x,.1,z)
+   g.rotation.y=turn
+ })}
 }

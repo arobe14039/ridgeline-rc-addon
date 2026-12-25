@@ -1,5 +1,7 @@
 import {items,span,ramp} from './shared.js'
 import {furnish} from './workshop.js'
+import {debris} from './props.js'
+import {drawDebris} from './debris.js'
 import {follow,windows} from './lighting.js'
 import {grain} from './surface.js'
 import * as T from './node_modules/three/build/three.module.js'
@@ -63,6 +65,14 @@ export function buildKitchen(){
    target=loose[index]=group
  }
  const endPart=()=>{target=null}
+ // Build one loose object around its own origin.
+ function piece(draw){
+   target=new T.Group();target.userData.inverse=new T.Matrix4()
+   draw()
+   const parts=target.children.map(o=>({geometry:o.geometry,material:o.material}))
+   target=null
+   return parts
+ }
  function add(g,m,x,y,z,rx=0,ry=0,rz=0){
    g.applyMatrix4(new T.Matrix4().makeRotationFromEuler(new T.Euler(rx,ry,rz,'YXZ')).setPosition(x,y,z))
    if(bending&&m!==shadow){
@@ -197,7 +207,6 @@ export function buildKitchen(){
    const path=new T.CatmullRomCurve3([new T.Vector3(x,4.39,-13.3),new T.Vector3(x,3.88,-11),new T.Vector3(x,4.39,-8.7)])
    add(new T.TubeGeometry(path,18,.036,6,false),cream,0,0,0)
  }
- for(const [x,z] of [[-14,-9],[-8,-13],[7,-7],[13,-15]])flag(x,height(x,z),z,red)
  const pages=mat(0xffedcc,{map:paint(16,128,c=>{
    for(let i=0;i<128;i++){c.fillStyle='hsl(40 34% '+(68+rand()*31)+'%)';c.fillRect(0,i,16,1)}
  })})
@@ -241,7 +250,8 @@ export function buildKitchen(){
    for(let i=0;i<3;i++)box(yellow,s*(3+i*.57),.019,-1,.33,.018,.86,0,0,-.38)
  }
  // Printed kraft sign fastened to a pair of skewers.
- function placard(x,z,heading,caption,turn){
+ function placard({heading,caption}){
+   const x=0,z=0,turn=0
    const face=paint(768,384,(c,w,h)=>{
      c.fillStyle='#e7bf86';c.fillRect(0,0,w,h)
      for(let i=0;i<22000;i++){c.fillStyle=rand()<.4?'#74421419':'#fff2';c.fillRect(rand()*w,rand()*h,5,1)}
@@ -257,8 +267,6 @@ export function buildKitchen(){
      box(tape,u,.04,v,.34,.08,.87,.025,0,turn)
    }
  }
- placard(-17.5,-18.9,'PAPER PEAKS','TRAIL   01',.48)
- placard(6,-20,'THE LIBRARY','TRAIL   03',-.27)
  const title=paint(1024,512,(c,w,h)=>{
    c.fillStyle='#ffdb85';c.textAlign='center'
    c.strokeStyle='#ffdb85';c.lineWidth=8;c.strokeRect(38,38,948,436)
@@ -270,7 +278,14 @@ export function buildKitchen(){
  target=loose.at(-1)
  add(new T.PlaneGeometry(bw-.8,bd-.33),mat(0xffffff,{map:title,transparent:true}),bx,by+.009,bz,-PI/2)
  endPart()
- furnish({part,endPart,scene,patches,box,mat,add,paint,ring,cylinder,shade,flag,placard,foil,cream,card,dark,red,blue,yellow,rand})
+ furnish({part,endPart,scene,patches,box,mat,add,paint,ring,cylinder,shade,foil,cream,card,dark,red,blue,yellow,rand})
+ const cone=mat(0xfa5617)
+ const models={placard,flag:({tint})=>flag(0,0,0,tint?yellow:red),cone(){
+   box(cone,0,.063,0,.86,.12,.86,.055)
+   add(new T.ConeGeometry(.36,1.27,16),cone,0,.75,0)
+   cylinder(cream,0,.75,0,.199,.16,16)
+ }}
+ const props=drawDebris(scene,debris[1],spec=>piece(()=>models[spec.kind](spec)))
  // Batch static geometry by material to keep draw calls down.
  for(const [m,parts] of batches){
    const item=new T.Mesh(mergeGeometries(parts),m)
@@ -292,7 +307,7 @@ export function buildKitchen(){
      pos.needsUpdate=true
    }
  }
- return {scene,height,solid,loose,bridge,deflect,update(dt,x=0,z=0){
+ return {scene,height,solid,loose,props,bridge,deflect,update(dt,x=0,z=0){
    // Keep shadow resolution local even at the far corners.
    follow(sun,x,z,-19,22,-20)
    time+=dt

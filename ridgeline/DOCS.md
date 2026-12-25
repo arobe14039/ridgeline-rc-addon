@@ -242,7 +242,7 @@ The orange circuit has about 1,573 units of deck. After Turbo Straight, follow t
 
 Yellow map sections mark the widened jumps. Blue strips mark boosters. For a closer look at how the game works, see the [designer’s guide](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/game-architecture.md).
 
-Rails only hold the Apex. Trucks drive over them and are too slow for the loop without the booster. Crawlers reach the bed in 4L by **Blanket Mountain** on the south side of the bed. The city rug, the skateboard ramp, the storybook steps, the bean bag and the space under the desk are open for free roaming. The block wall on the rug, the bowling pins and the balls are loose and shared with everyone in the room. The host can reset them from the game menu.
+Rails only hold the Apex. Trucks drive over them and are too slow for the loop without the booster. Crawlers reach the bed in 4L by **Blanket Mountain** on the south side of the bed. The city rug, the skateboard ramp, the storybook steps, the bean bag and the space under the desk are open for free roaming. The block wall on the rug, the bowling pins and the balls are loose and shared with everyone in the room. Cones, parked toy cars, bricks, crayons, marbles and most block towers are loose too. The host can reset them from the game menu.
 
 ## Kitchen Workshop routes
 
@@ -274,7 +274,7 @@ The transfer case stays locked. The RC solver samples the center and shoulders o
 
 ## Shared course physics and rescue · Phases 4–6
 
-The Home Assistant add-on runs one Jolt simulation per occupied kitchen. Drivers can knock over four loose cans, roll fruit and pencils and move books. The four support cans stay fixed. The deck and approaches flex with truck weight. Each room shares object poses and bridge motion. Objects off the table respawn. The host can choose **Reset loose props** to restore the setup and clear cables. The course resets when the last driver leaves.
+The Home Assistant add-on runs one Jolt simulation per occupied kitchen. Drivers can knock over four loose cans, roll fruit and pencils and move books. Cones and trail signs tip over, and skewer flags bend. The four support cans stay fixed. The deck and approaches flex with truck weight. Each room shares object poses and bridge motion. Objects off the table respawn. The host can choose **Reset loose props** to restore the setup and clear cables. The course resets when the last driver leaves.
 
 The server uses simplified truck shapes to push objects. Jolt runs vehicle dynamics on each player’s device. Tires can ride over moving books, pencils and fallen cans. Loose objects are not a fully two-way rigid-body simulation. Latency can affect contact. Red Rock Pass retains its original terrain.
 

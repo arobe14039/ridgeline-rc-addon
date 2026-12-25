@@ -1,0 +1,197 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Vector3 as V,Quaternion as Q} from '../ridgeline/app/node_modules/three/build/three.module.js'
+import {Crawler,STEP} from '../ridgeline/app/physics.js'
+import {fleet,racer,vehicles} from '../ridgeline/app/models.js'
+import {debris,solids,solidField,overlap,strike,openGround} from '../ridgeline/app/props.js'
+import {createDebris,bend} from '../ridgeline/app/debris.js'
+import {segments,floorAt,playHeight,playPlaces} from '../ridgeline/app/playroom.js'
+import {cupPath,cupStarts,tablePlaces,surface,paperHeight} from '../ridgeline/app/tabletop.js'
+import {runways,RUNWAY} from '../ridgeline/app/rings.js'
+import {crawls} from '../ridgeline/app/crawls.js'
+import {places} from '../ridgeline/app/world.js'
+import {tune} from '../ridgeline/app/tuning.js'
+import {anchors} from '../ridgeline/app/shared.js'
+import {sharedRoom} from '../ridgeline/app/room.js'
+const {hypot,abs,cos,sin,max,min}=Math
+const flat=()=>0
+flat.grip=()=>1
+const grounds=[flat,surface(paperHeight),floorAt,flat]
+const posts=grounds.map((g,i)=>solids(i,g))
+const mover=(sim,id='self')=>({id,own:id==='self',model:sim.model,p:sim.p,q:sim.q,yaw:sim.yaw,v:sim.v,omega:sim.omega})
+const frame=6*STEP
+// Drive a rig at full throttle, with the loose objects stepped once a frame.
+function drive(sim,seconds,{world,field,gas=1,each}={}){
+ for(let t=0;t<seconds;t+=frame){
+   for(let i=0;i<6;i++){sim.step(gas,0);field?.bump(sim)}
+   world?.update(frame,[mover(sim)])
+   each?.()
+ }
+}
+
+test('fixed posts leave every racing line, crawl, runway and start clear',()=>{
+ for(const o of posts[1])assert.ok(cupPath.every(p=>hypot(p.x-o.x,p.z-o.z)>5+o.r),`Kitchen Cup ${o.x},${o.z}`)
+ for(const o of posts[2])for(const s of segments){
+   const t=(o.x-s.x)*s.dx+(o.z-s.z)*s.dz
+   if(t< -.3||t>s.len+.3||o.y1<s.y+.1||o.y0>s.y+1.4)continue
+   assert.ok(abs((o.z-s.z)*s.dx-(o.x-s.x)*s.dz)>s.half+o.r,`Speedway ${o.x},${o.z}`)
+ }
+ // Scripted routes: the ridge run and the lap of camp on the home screen.
+ for(const o of posts[0]){
+   for(let z=0;z>-60;z--)assert.ok(hypot(48-6*sin(z*.115)-o.x,z-o.z)>2.5,`ridge ${o.x},${o.z}`)
+   assert.ok(abs(hypot(o.x,o.z)-14)>1.8,`camp ${o.x},${o.z}`)
+ }
+ posts.forEach((list,course)=>{
+   for(const o of list){
+     for(const r of runways[course]){
+       const u=o.x-r.x,v=o.z-r.z
+       assert.ok(abs(u*cos(r.a)-v*sin(r.a))>RUNWAY.width/2+o.r||abs(u*sin(r.a)+v*cos(r.a))>RUNWAY.length/2)
+     }
+     for(const c of crawls)if(c.course===course)[c.start,...c.gates].forEach((a,i,all)=>{
+       const b=all[i+1]??a,l=(b.x-a.x)**2+(b.z-a.z)**2,t=l?max(0,min(1,((o.x-a.x)*(b.x-a.x)+(o.z-a.z)*(b.z-a.z))/l)):0
+       assert.ok(hypot(a.x+(b.x-a.x)*t-o.x,a.z+(b.z-a.z)*t-o.z)>1.7,`${c.id} ${o.x},${o.z}`)
+     })
+     const spots=[places.map(p=>p.slice(1,3)),[...tablePlaces.map(p=>p.slice(1,3)),...cupStarts.map(s=>[s[1].x,s[1].z])],playPlaces.map(p=>p.slice(1,3)),[]][course]
+     for(const [x,z] of [[0,0],...spots])if(o.y0<1)assert.ok(hypot(o.x-x,o.z-z)>1.9+o.r,`start ${x},${z}`)
+   }
+ })
+ assert.ok(!openGround(crawls[0].gates[0].x+1,crawls[0].gates[0].z))
+})
+
+for(const model of [...fleet,racer])test(model.id+' cannot drive through a winch point',()=>{
+ for(const side of [0,.35,.7]){
+   const field=solidField([{x:side,z:-9,r:.14,y0:-.3,y1:1.02}])
+   const sim=new Crawler(flat,model)
+   sim.reset(0,0,0)
+   let hit=0
+   for(let i=0;i<4/STEP;i++){sim.step(1,0);hit=max(hit,field.bump(sim));assert.ok(!overlap(sim,side,-9,.05,-.3,1.02))}
+   assert.ok(hit>1)
+   assert.ok(sim.q.x**2+sim.q.z**2<.2,'stays on its wheels')
+   if(!side)assert.ok(sim.p.z>-9,'is still in front of the post')
+ }
+})
+
+test('aircraft stop at posts at any height the post reaches',()=>{
+ for(const i of [2,5]){
+   const rig={model:tune(vehicles[i],[]),p:new V(0,.9,0),q:new Q(),yaw:0,v:new V(0,0,-8),omega:new V()}
+   const field=solidField([{x:.1,z:-1.4,r:.1,y0:0,y1:1.02}])
+   assert.ok(field.bump(rig)>6);assert.ok(rig.v.z>=0)
+   rig.p.set(0,3,0);assert.equal(field.bump(rig),0)
+ }
+})
+
+test('a cone is knocked away at once and costs little speed',async()=>{
+ const spec={...debris[1].find(d=>d.kind==='cone'),x:.2,z:-12}
+ const world=await createDebris([{spec}],{ground:flat}),[cone]=world.items
+ try{
+  const sim=new Crawler(flat,racer);sim.reset(0,0,0)
+  const free=new Crawler(flat,racer);free.reset(0,0,0)
+  let reached=0
+  for(let t=0;t<2.2;t+=frame){
+    drive(sim,frame/2,{world});drive(free,frame/2)
+    if(!reached&&sim.p.z-1.17< -11.6)reached=cone.p.z
+    // Never inside the car: the bumper stays behind the cone's stem.
+    assert.ok(!overlap(sim,cone.p.x,cone.p.z,.05,cone.p.y+.1,cone.p.y+.3)||cone.p.y>.2||1-2*(cone.q.x**2+cone.q.z**2)<.9)
+  }
+  assert.ok(cone.p.distanceTo(cone.home.p)>1.5,'moved '+cone.p.distanceTo(cone.home.p))
+  assert.ok(sim.v.length()>.85*free.v.length()&&sim.v.length()<free.v.length()+.01)
+  sim.p.set(60,1,0)
+  for(let i=0;i<400;i++)world.update(frame,[mover(sim)])
+  assert.equal(world.active,0)
+  const [row]=world.report()
+  assert.equal(row[0],0)
+  assert.ok(cone.p.y>-.05&&cone.p.y<.6)
+  world.reset();assert.ok(cone.p.distanceTo(cone.home.p)<1e-6)
+  world.place([row]);assert.ok(abs(cone.p.x-row[1])<1e-6)
+ }finally{world.dispose()}
+})
+
+test('a block tower stands until it is hit, then falls and slows the truck',async()=>{
+ const specs=debris[2].filter(d=>d.kind==='block').slice(0,4).map((d,k)=>({...d,x:0,z:-14,lift:1.2+2.4*k}))
+ const world=await createDebris(specs.map(spec=>({spec})),{ground:flat})
+ try{
+  const sim=new Crawler(flat,fleet[0]);sim.reset(0,-6,0)
+  for(let i=0;i<60;i++)world.update(frame,[mover(sim)])
+  assert.ok(world.items.every(o=>o.p.distanceTo(o.home.p)<.05),'stands by itself')
+  const free=new Crawler(flat,fleet[0]);free.reset(0,-6,0)
+  drive(sim,2.5,{world});drive(free,2.5)
+  assert.ok(world.items.some(o=>o.p.y<o.home.p.y-1),'topples')
+  assert.ok(free.p.z<sim.p.z-.3,'weight is felt')
+  assert.ok(Number.isFinite(sim.p.lengthSq())&&sim.p.y<2)
+ }finally{world.dispose()}
+})
+
+test('every loose object rests where it is drawn',async()=>{
+ for(const course of [1,2]){
+   const base=grounds[course],ground=course===2?(x,z)=>playHeight(x,z,1.5):surface(paperHeight,undefined,true)
+   const world=await createDebris(debris[course].map(spec=>({spec})),{ground,posts:posts[course]})
+   try{
+    const rig={model:tune(fleet[0],[]),p:new V(),q:new Q(),yaw:0,v:new V(),omega:new V()}
+    const drift=[]
+    for(const item of world.items){
+      if(!item.home)continue
+      const {x,z}=item.home.p
+      // Look from close by without touching, then disturb gently.
+      rig.p.set(x+4.5,base(x+4.5,z)+30,z)
+      rig.p.y=13.05
+      world.update(frame,[mover(rig)])
+      const d=item.p.distanceTo(item.home.p)
+      if(d>.2)drift.push(item.spec.kind+' '+x.toFixed(1)+','+z.toFixed(1)+' '+d.toFixed(2))
+    }
+    assert.deepEqual(drift,[])
+   }finally{world.dispose()}
+ }
+})
+
+test('a wedged toy car stops the truck instead of vanishing inside it',async()=>{
+ const spec={...debris[2].find(d=>d.kind==='car'),x:0,z:-8,turn:Math.PI/2}
+ const wall=(x,z)=>z< -10.5?20:0
+ const world=await createDebris([{spec}],{ground:wall})
+ try{
+  const sim=new Crawler(flat,fleet[0]);sim.reset(0,0,0)
+  // Left alone longer, the car eventually squirts out sideways.
+  drive(sim,2.5,{world})
+  assert.ok(sim.p.z>-8,'truck at '+sim.p.z)
+ }finally{world.dispose()}
+})
+
+test('flexible markers bend away and spring back',()=>{
+ const s={x:.3,z:-6,y:0,h:1.7,r:.09},q=new Q(),sim=new Crawler(flat,fleet[0])
+ sim.reset(0,0,0)
+ let most=0
+ for(let t=0;t<4;t+=frame){for(let i=0;i<6;i++)sim.step(1,0);bend(s,[mover(sim)],frame,false,q);most=max(most,hypot(s.lx,s.lz))}
+ assert.ok(most>1);assert.ok(hypot(s.lx,s.lz)<.05)
+ for(let i=0;i<200;i++)bend(s,[],frame,true,q)
+ assert.ok(hypot(s.lx,s.lz)>1.3)
+})
+
+test('stones are dug out by a tire, not by a truck passing nearby',async()=>{
+ const stone=x=>({spec:{kind:'stone',kick:true,size:.11,x,z:-5,y:0,turn:1,mass:.05,core:0,friction:.9,shapes:[['box',[.17,.1,.13],[0,0,0]]]}})
+ const world=await createDebris([stone(.8),stone(2.2)],{ground:flat})
+ try{
+  const sim=new Crawler(flat,fleet[0]);sim.reset(0,0,0)
+  drive(sim,3,{world})
+  assert.ok(world.items[0].moved);assert.ok(!world.items[1].moved)
+ }finally{world.dispose()}
+})
+
+test('momentum is shared between a vehicle and what it hits',()=>{
+ const rig={model:{...tune(fleet[0],[])},p:new V(),q:new Q(),yaw:0,v:new V(0,0,-10),omega:new V()}
+ const m=rig.model.mass,bump=strike(rig,overlap(rig,0,-1.7,.4,-.5,.5),m,0)
+ assert.ok(abs(rig.v.z+5)<1e-6);assert.ok(abs(bump-5)<1e-6)
+})
+
+test('rooms relay resting places, reject bad rows and brief late drivers',()=>{
+ const client=id=>({id,readyState:1,bufferedAmount:0,sent:[],send(d){this.sent.push(JSON.parse(d))}})
+ const a=client(1),b=client(2),room={course:0,drivers:new Set([a,b]),revision:4},shared=sharedRoom(room)
+ const row=[3,1,2,3,0,0,0,1]
+ shared.settle(a,[row])
+ assert.deepEqual(b.sent,[{props:[row],revision:4}]);assert.equal(a.sent.length,0)
+ for(const bad of [null,{},[[3,1,2]],[[-1,1,2,3,0,0,0,1]],[[3,1e6,2,3,0,0,0,1]],[[3,1,2,3,0,0,0,9]],Array(9).fill(row),[[3,1,'2',3,0,0,0,1]]])shared.settle(a,bad)
+ assert.equal(b.sent.length,1)
+ const c=client(3);shared.welcome(c);assert.deepEqual(c.sent[0].props,[row])
+ shared.reset(true);const d=client(4);shared.welcome(d);assert.equal(d.sent.length,0)
+})
+test('winch points are listed once per course as solid posts',()=>{
+ posts.forEach((list,i)=>assert.equal(list.filter(o=>o.anchor).length,anchors[i].length))
+})

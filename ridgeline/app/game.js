@@ -9,6 +9,8 @@ import {diagnostics,routes as benchmarks} from './metrics.js'
 import {driver} from './benchmark.js'
 import {guest,localPlayers} from './split.js'
 import {createRescue} from './rescue.js'
+import {solids,solidField,openGround} from './props.js'
+import {createDebris} from './debris.js'
 import {diffNames} from './drivetrain.js'
 import {createSound} from './audio.js'
 import {buildKitchen} from './kitchen.js'
@@ -38,7 +40,7 @@ function makeRig(scene,model){
  return model.body==='heli'?aircraft(scene,model):buildVehicle(scene,model)
 }
 import {airplane,airEffects} from './airplane.js'
-import {soar,park,launch,altitude,flight} from './wings.js'
+import {soar,park,launch,altitude,flight,crash} from './wings.js'
 import {runways,threshold,zones,airGround,resume,flightPath,navigate,RUNWAY} from './rings.js'
 import {buildAirfield} from './airfield.js'
 import {createPipeline} from './render.js'
@@ -185,7 +187,9 @@ function* desertSteps(){
   if(!batches.has(g))batches.set(g,new Map())
   if(!batches.get(g).has(tile))batches.get(g).set(tile,[])
   let a=new T.Object3D();a.position.set(x,y,z);a.scale.set(w,h,d);a.rotation.set(tilt,rot,0);a.updateMatrix()
-  batches.get(g).get(tile).push([a.matrix,new T.Color(c)])
+  const entry=[a.matrix,new T.Color(c)]
+  batches.get(g).get(tile).push(entry)
+  return entry
  }
  for(let i=0;i<85;i++){
   let t=i*2.4,r=(123+rand()*23)/max(abs(sin(t)),abs(cos(t))),x=r*sin(t),z=r*cos(t),h=24+rand()*31,w=3+rand()*10
@@ -197,11 +201,14 @@ function* desertSteps(){
   let x=rand()*200-100,z=rand()*200-100
   if(onStrip(0,x,z,3.5))continue
   let d=wash(x,z),y=rockHeight(x,z),r=(.025+rand()**5*.23)*(d<2?.22:1)
-  instance(r>.175?cobble:stone,[0xa05439,0xce8256,0x904635,0xe8ae78][i%4],x,y,z,r,r*.72,r*.8,i)
+  const rock=instance(r>.175?cobble:stone,[0xa05439,0xce8256,0x904635,0xe8ae78][i%4],x,y,z,r,r*.72,r*.8,i)
+  // Fist-sized stones lie loose. Smaller ones are grit.
+  if(r>.175&&max(abs(x),abs(z))<99)stones.push({rock,x,y,z,r,turn:i})
   if(d>2.4&&i%11===0)for(let j=0;j<15;j++)instance(grass,j%3?0x938446:0xe2bb65,x+.07*sin(j),y-.05,z+.07*cos(j),.052,.26+rand()*.56,.42,j,rand()*.48)
   if(d>3&&i%171===0){
   let h=1.3+rand()*2
-  if(hypot(x,z)<10||abs(rockHeight(x+1,z)-y)>.4)continue
+  if(hypot(x,z)<10||abs(rockHeight(x+1,z)-y)>.4||!openGround(x,z))continue
+  cacti.push([x,z,.075*h,h])
   instance(cactus,0x727e41,x,y,z,h,h,h,i*.7)
   }
  }
@@ -211,11 +218,43 @@ function* desertSteps(){
   for(const items of groups.values()){
    yield
   let a=new T.InstancedMesh(geo,material,items.length)
-  items.forEach(([m,c],i)=>{a.setMatrixAt(i,m);a.setColorAt(i,c)})
+  items.forEach((entry,i)=>{a.setMatrixAt(i,entry[0]);a.setColorAt(i,entry[1]);entry.push(a,i)})
   a.castShadow=geo!==mesa;a.receiveShadow=true;scene.add(a)
   if(geo!==mesa){a.computeBoundingSphere();details.push(a)}
   }
  }
+}
+const cacti=[],stones=[]
+// Loose stones share the scenery's instanced meshes.
+function stoneItems(){
+ const m=new T.Matrix4()
+ return stones.map(({rock,x,y,z,r,turn})=>{
+   const [original,,mesh,index]=rock,scale=new V(r,r*.72,r*.8)
+   return {spec:{kind:'stone',kick:true,size:r*.5,x,y,z,turn,mass:.05,core:0,friction:.9,shapes:[['box',[r*.78,r*.44,r*.62],[0,0,0]]]},
+     draw(p,q,home){mesh.setMatrixAt(index,home?original:m.compose(p,q,scale));mesh.instanceMatrix.needsUpdate=true}}
+ })
+}
+// Posts, poles and trunks that stop a vehicle, and the loose objects.
+let fixed=null,debris=null,visit=0
+function loadProps(index){
+ const ground=index===2?(x,z)=>stages[2].solid(x,z,1.5):index===1?(x,z)=>offTable(x,z)?-30:kitchen.solid(x,z):index?stages[index].solid:rockHeight
+ const posts=solids(index,index===2?(x,z)=>stages[2].solid(x,z,-1):ground,index?[]:cacti)
+ fixed=solidField(posts)
+ debris?.reset();debris?.dispose();debris=null
+ const turn=++visit
+ createDebris(index?stages[index].props??[]:stoneItems(),{ground,posts}).then(next=>{
+   if(turn!==visit){next.dispose();return}
+   debris=next
+   if(settled?.revision===revision)next.place(settled.rows)
+   settled=null
+ }).catch(e=>console.error('Loose objects unavailable',e))
+}
+// Rows that arrive before the course has loaded.
+let settled=null
+function receiveProps({props,revision:r}){
+ if(r!==revision)return
+ if(debris)debris.place(props)
+ else settled={revision:r,rows:[...(settled?.revision===r?settled.rows:[]),...props]}
 }
 const stages=[null,null,null],stunts=createStunts()
 // Background steps and a foreground course change consume the same job.
@@ -251,6 +290,7 @@ function loadCourse(index){
  level=Infinity
  rescue.course(scene,index,course?stages[course].solid:rockHeight)
  fields[index]??=buildAirfield(scene,index,course?stages[course].height:rockHeight)
+ loadProps(index)
  places=[rockPlaces,tablePlaces,playPlaces,stations][course]
  mapZ=index===1?tableCenter:0
  extent=[rockExtent,tableDepth/2+4,roomWidth/2+3,64][course]
@@ -425,6 +465,7 @@ const trials=createTrials({storage,dt:STEP,
 // Retry the current event, or start another.
 function startTrial(event=trials.event){
  if(!event||event.course!==course||!eligible(event,sim.model.body)){trials.exit();return}
+ debris?.reset()
  trials.begin(event,sim)
 }
 const eventName=event=>event.name+(event.crawl?' crawl':event.ring?'':' time trial')
@@ -503,6 +544,22 @@ function freeSpot(point){
  }
  return point
 }
+function moveProps(dt){
+ const movers=[Object.assign(self,{id:'self',own:true,model:sim.model,p:sim.p,q:sim.q,yaw:sim.yaw,v:sim.v,omega:sim.omega})]
+ if(!joining)for(const [uid,o] of others)if(o.proxy)movers.push({id:uid,model:o.proxy.model,p:o.proxy.p,q:o.proxy.q,yaw:o.proxy.yaw,v:o.proxy.v,omega:o.proxy.omega})
+ trials.bend(movers,dt)
+ if(!debris)return
+ const pace=hypot(sim.v.x,sim.v.z)
+ const hit=debris.update(dt,[...movers,...rescue.toys])
+ // A taxiing plane keeps its speed in one number.
+ if(hit&&selection===PLANE&&!sim.air&&pace>.1)sim.pace*=min(1,hypot(sim.v.x,sim.v.z)/pace)
+ if(!home.active&&!joining&&socket?.readyState===1){
+   const rows=debris.report()
+   if(rows.length)socket.send(JSON.stringify({revision,props:rows}))
+ }
+}
+const self={}
+let propTick=0
 function clearPeers(){
  network.reset();networkLead=0
  for(const o of others.values())scene.remove(o.p)
@@ -521,6 +578,7 @@ function roomUpdate(msg){
  host=msg.host
  const firstJoin=revision===-1
  const changed=course!==msg.course
+ if(revision!==msg.revision)debris?.reset()
  revision=msg.revision
  if(changed){
    switchCourse(msg.course)
@@ -545,6 +603,7 @@ function connect(){
  if(typeof msg==='number'){id=msg;return}
  if(Number.isFinite(msg.pong)){const rtt=performance.now()-msg.pong;stats.pong(rtt);networkLead=Math.min(.15,rtt/1000);return}
  if(msg.notice){rescue.notify(msg.notice);return}
+ if(msg.props){receiveProps(msg);return}
  if(msg.world){if(msg.revision===revision)rescue.receive(msg,id);return}
  if(!Array.isArray(msg)){roomUpdate(msg);return}
  states=msg
@@ -1272,12 +1331,19 @@ function frame(now){
    if(course===1)bumpProps(sim,rescue.live)
    else if(course===2)guard(sim,STEP)
    }
+   if(!stunts.riding){
+     const hit=max(fixed.bump(sim,stages[course]?.train),course===3||course===1&&!rescue.live?0:rescue.shove(sim,STEP))
+     // A plane breaks on a post at speed and stops against it while taxiing.
+     if(hit&&selection===PLANE&&!sim.wreck){if(hit>4)crash(sim);else if(!sim.air&&hit>.2)sim.pace=0}
+   }
    level=sim.p.y
    for(const [uid,o] of others){
      const b=o.proxy
      advancePeer(b,STEP)
      if(!joining&&!o.fly&&!car.fly&&collideRigs(sim,b,id<uid?1:-1)&&!b.guard)b.guard=networkLead+.04
    }
+   // Fixed 90 Hz, so a hit costs the same speed at any frame rate.
+   if(++propTick%2===0)moveProps(STEP*2)
    impact=max(impact,hypot(vx-sim.v.x,vz-sim.v.z)-.16)
    for(const w of sim.wheels)impact=max(impact,(w.load-9)*.10)
    x=sim.p.x;z=sim.p.z;a=sim.yaw;speed=sim.v.length()
@@ -1365,7 +1431,7 @@ function frame(now){
  cameraGrounded=cam.position.y>wantedHeight+.001
  if(course===2&&stuntView<.1){
    const pivot=stuntSpot.set(x,sim.p.y+.46,z)
-   const clear=clearDistance(pivot,cam.position)
+   const clear=clearDistance(pivot,cam.position,debris?.hides)
    boom=clear<boom?clear:boom+(clear-boom)*(1-Math.exp(-dt*5))
    cam.position.lerp(pivot,1-boom/max(.001,pivot.distanceTo(cam.position)))
    lookTarget.lerp(pivot,max(0,1-boom/3))

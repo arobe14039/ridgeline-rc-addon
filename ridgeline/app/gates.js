@@ -2,6 +2,7 @@
 // shows them all, with a floating pointer over the next one.
 import * as T from './node_modules/three/build/three.module.js'
 import {posts} from './trials.js'
+import {bend} from './debris.js'
 const paint=(color,glow=0)=>new T.MeshStandardMaterial({color,roughness:.5,emissive:color,emissiveIntensity:glow})
 export function createGates(){
  const stem=new T.CylinderGeometry(.055,.075,1.5,10).translate(0,.75,0),ball=new T.SphereGeometry(.15,14,10).translate(0,1.55,0)
@@ -16,17 +17,16 @@ export function createGates(){
    const gates=event.gates.map(gate=>posts(gate).map(([x,z],side)=>{
      const post=new T.Group(),lean=new T.Group()
      post.position.set(x,ground(x,z),z)
-     post.rotation.y=Math.atan2(-gate.dx,-gate.dz)
-     const flag=[new T.Mesh(stem,waiting),new T.Mesh(ball,waiting)]
+       const flag=[new T.Mesh(stem,waiting),new T.Mesh(ball,waiting)]
      for(const mesh of flag)mesh.castShadow=true
      lean.add(...flag);post.add(lean,new T.Mesh(foot,dark));group.add(post)
-     return {post,lean,flag,side:side?1:-1}
+     return {post,lean,flag,x,y:post.position.y,z,h:1.7,r:.09,down:false,dx:-gate.dz*(side?1:-1),dz:gate.dx*(side?1:-1)}
    }))
    return {group,gates}
  }
- function paintPost({lean,flag},material,down,side){
-   for(const mesh of flag)mesh.material=material
-   lean.rotation.z=down?-side*1.15:0
+ function paintPost(post,material,down){
+   for(const mesh of post.flag)mesh.material=material
+   post.down=down
  }
  return {
    // Draw the start gates of every crawl on a course.
@@ -42,8 +42,14 @@ export function createGates(){
    rest(){
      pointer.visible=false
      for(const {gates} of sets.values())gates.forEach((pair,i)=>{
-       for(const p of pair){p.post.visible=i===0;paintPost(p,waiting,false,p.side)}
+       for(const p of pair){p.post.visible=i===0;paintPost(p,waiting,false)}
      })
+   },
+   // Flexible stems: vehicles knock them over and they spring back up. A
+   // marker touched during a run stays down.
+   bend(movers,dt){
+     for(const {gates} of sets.values())for(const pair of gates)for(const p of pair)
+       if(p.post.visible)bend(p,movers,dt,p.down,p.lean.quaternion)
    },
    update(event,lap,dt){
      const set=sets.get(event.id)
@@ -53,7 +59,7 @@ export function createGates(){
      set.gates.forEach((pair,i)=>pair.forEach((p,side)=>{
        const down=lap.touched.has(i*2+side)
        p.post.visible=true
-       paintPost(p,down?hit:i===next?target:i<next?passed:waiting,down,p.side)
+       paintPost(p,down?hit:i===next?target:i<next?passed:waiting,down)
      }))
      const pair=set.gates[next]
      pointer.visible=!!pair
