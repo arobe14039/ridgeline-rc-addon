@@ -14,7 +14,7 @@ const stages=[null,
 ]
 const grounds=[]
 // Sampled from buildWorld to avoid blocking every room on first anchor use.
-export const rockLevels=[-0.46786,0.50742,5.27561,1.7793,7.73685,9.43304,5.29875,5.10147,19.36692,-0.82958]
+export const rockLevels=[-0.46786,0.50742,5.27561,1.7793,7.73685,7.63393,5.29875,5.10147,19.36692,-0.82958]
 const round=n=>Math.round(n*1000)/1000
 const xyz=v=>[v.GetX(),v.GetY(),v.GetZ()]
 const bodyPos=s=>[s.state[1],s.state[7],s.state[2]]

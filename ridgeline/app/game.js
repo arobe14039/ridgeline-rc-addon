@@ -548,7 +548,7 @@ function moveProps(dt){
  const movers=[Object.assign(self,{id:'self',own:true,model:sim.model,p:sim.p,q:sim.q,yaw:sim.yaw,v:sim.v,omega:sim.omega})]
  if(!joining)for(const [uid,o] of others)if(o.proxy)movers.push({id:uid,model:o.proxy.model,p:o.proxy.p,q:o.proxy.q,yaw:o.proxy.yaw,v:o.proxy.v,omega:o.proxy.omega})
  trials.bend(movers,dt)
- if(!debris)return 0
+ if(!debris)return
  const pace=hypot(sim.v.x,sim.v.z)
  const hit=debris.update(dt,rescue.live?[...movers,...rescue.toys]:movers)
  // A taxiing plane keeps its speed in one number.
@@ -557,9 +557,9 @@ function moveProps(dt){
    const rows=debris.report()
    if(rows.length)socket.send(JSON.stringify({revision,props:rows}))
  }
- return hit
 }
 const self={}
+let propTick=0
 function clearPeers(){
  network.reset();networkLead=0
  for(const o of others.values())scene.remove(o.p)
@@ -1325,6 +1325,8 @@ function frame(now){
      advancePeer(b,STEP)
      if(!joining&&!o.fly&&!car.fly&&collideRigs(sim,b,id<uid?1:-1)&&!b.guard)b.guard=networkLead+.04
    }
+   // Fixed 90 Hz, so a hit costs the same speed at any frame rate.
+   if(++propTick%2===0)moveProps(STEP*2)
    impact=max(impact,hypot(vx-sim.v.x,vz-sim.v.z)-.16)
    for(const w of sim.wheels)impact=max(impact,(w.load-9)*.10)
    x=sim.p.x;z=sim.p.z;a=sim.yaw;speed=sim.v.length()
@@ -1332,7 +1334,6 @@ function frame(now){
    if(run&&ticks>=90*180)break
    if(selection!==PLANE&&(course===2?offRoom(x,z,.6):course===1?offTable(x,z,.55):max(abs(x),abs(z))>extent-3)){recover();break}
  }
- impact=max(impact,moveProps(dt)*1.5)
  const physicsMs=performance.now()-stepStart
  sound.update(sim,low,course,dt,impact,panel.open||atlas.open||touring)
  remember()
