@@ -43,7 +43,7 @@ import {createRacing} from './racing.js'
 import {raceTune} from './race.js'
 import {events,eligible,clock} from './trials.js'
 import {createTouchWheel,createPedals} from './touch.js'
-import {createMenu,button,section} from './menu.js'
+import {createMenu,createSteps,mark,button,section} from './menu.js'
 import {speedText,speedUnit,toggleSpeedUnit,onSpeedUnit} from './units.js'
 const HELI=2,BIPLANE=10,MIDGET=6,SUBARU=7,SPORTSMAN=8,KDX=9
 // Low road cars: high range, handbrake drifts and the race circuits.
@@ -926,7 +926,17 @@ function shortCode(){
 async function copyRoomLink(e){
  const b=e.currentTarget
  try{await navigator.clipboard.writeText(location.href);b.lastChild.textContent='Link copied'}
- catch{panel.close();prompt('Room URL',location.href)}
+ catch{
+   // Browsers only allow the clipboard on https. Copy the older way.
+   const field=document.createElement('textarea')
+   field.value=location.href;b.after(field);field.select()
+   const copied=document.execCommand('copy')
+   field.remove();b.focus()
+   if(copied)b.lastChild.textContent='Link copied'
+   // A controller could not close the browser's prompt.
+   else if(activePad!==null)b.lastChild.textContent='Use a mouse to copy'
+   else{panel.close();prompt('Room URL',location.href)}
+ }
 }
 // During a race the menu keeps to what helps in one.
 function racePane(pane){
@@ -991,16 +1001,12 @@ function vehiclePane(pane){
  updateDiffs()
 }
 function onlinePane(pane){
- const list=section(pane,'Drivers in this room',[],'')
- const rows=document.createElement('ul')
- rows.id='drivers'
- for(const [uid,X,Z] of states){
-   const row=document.createElement('li'),where=document.createElement('span')
-   where.textContent=region(X,Z)[0]
-   row.append(uid===id?driver.name+' (you)':nameOf(uid),where)
-   rows.append(row)
- }
- list.append(rows)
+ const room=[button('Copy room link',copyRoomLink,{icon:'link'})]
+ if(!guest)room.push(button('New private room',()=>location.search='?room='+roomCode(),{icon:'lock'}))
+ if(document.body.classList.contains('duo'))room.push(button('End split screen',act(()=>seats.leave()),{icon:'split'}))
+ else if(!document.body.classList.contains('touch'))room.push(button('Split screen',act(()=>seats.join(null)),{icon:'split'}))
+ if(!guest)room.push(button('Leave to home screen',leaveRoom,{icon:'home'}))
+ section(pane,shortCode()?'Room code '+shortCode():'Room',room)
  const cards=events.filter(e=>e.course===course).map(event=>{
    const card=document.createElement('div'),title=document.createElement('b'),rows=document.createElement('ol'),none=document.createElement('p')
    title.textContent=event.name;rows.className='board';rows.dataset.event=event.id;none.textContent='No time set yet'
@@ -1011,12 +1017,16 @@ function onlinePane(pane){
  })
  if(cards.length)section(pane,'Best times on this course',cards,'').id='boards'
  fillBoards()
- const room=[button('Copy room link',copyRoomLink,{icon:'link'})]
- if(!guest)room.push(button('New private room',()=>location.search='?room='+roomCode(),{icon:'lock'}))
- if(document.body.classList.contains('duo'))room.push(button('End split screen',act(()=>seats.leave()),{icon:'split'}))
- else if(!document.body.classList.contains('touch'))room.push(button('Split screen',act(()=>seats.join(null)),{icon:'split'}))
- if(!guest)room.push(button('Leave to home screen',leaveRoom,{icon:'home'}))
- section(pane,shortCode()?'Room code '+shortCode():'Room',room)
+ const list=section(pane,'Drivers in this room',[],'')
+ const rows=document.createElement('ul')
+ rows.id='drivers'
+ for(const [uid,X,Z] of states){
+   const row=document.createElement('li'),where=document.createElement('span')
+   where.textContent=region(X,Z)[0]
+   row.append(uid===id?driver.name+' (you)':nameOf(uid),where)
+   rows.append(row)
+ }
+ list.append(rows)
 }
 function fillBoards(){
  for(const rows of document.querySelectorAll('#boards ol')){
@@ -1093,7 +1103,7 @@ function show(tab){
  menu.select(tab)
  window.syncFullscreen?.()
  if(!panel.open)panel.showModal()
- panes[tab].querySelector('#tools button,button:enabled')?.focus()
+ menu.enter()
 }
 $('menu').onclick=()=>show('drive');$('online').onclick=()=>show('online')
 const m=$('map').getContext('2d'),atlas=$('atlas'),large=$('relief').getContext('2d')
@@ -1243,7 +1253,7 @@ function remind(){
  driven=0
  document.body.classList.remove('settled')
 }
-let activePad=null,previous=[],menuStick=0
+let activePad=null,previous=[],steps=createSteps()
 racing=createRacing({guest,send:packet=>{if(socket?.readyState===1)socket.send(JSON.stringify({revision,race:packet}))},
  names:fleetNotes.map(([title])=>title),notes:fleetNotes.map(([,,note])=>note),
  card:index=>boot.card(fleet[index].id),thumb:index=>boot.texture(['red-rock','workshop','playroom',,'backyard'][index]+'.jpg').src,
@@ -1281,28 +1291,28 @@ function controller(dt){
  const pad=seats.select(pads,activePad)
  if((pad?.index??null)!==activePad){
    activePad=pad?.index??null
-   previous=guest&&pad?pad.buttons.map(b=>b.pressed):[];menuStick=0
+   previous=guest&&pad?pad.buttons.map(b=>b.pressed):[]
    remind()
    document.body.classList.toggle('controller',!!pad)
  }
+ if(!pad)mark(false)
  if(!pad||!seats.focused())return {}
  const down=pad.buttons.map(b=>b.pressed)
  const hit=i=>down[i]&&!previous[i]
  if(down.some((pressed,i)=>pressed&&!previous[i]))sound.unlock()
- const stick=abs(pad.axes[1])>.65?Math.sign(pad.axes[1]):0
- const move=hit(13)||hit(15)?1:hit(12)||hit(14)?-1:stick!==menuStick?stick:0
- menuStick=stick
+ const screen=driver.open?'driver':$('performancePanel').open?'performance':home.active?'home':garage.openNow?'garage':atlas.open?'map':panel.open?'menu':racing.staged?'race':''
+ const {dx,dy}=steps(pad,screen,dt),move=dx||dy
  let result={}
  if(driver.open)driver.pad(hit)
  else if($('performancePanel').open){
    const choices=Array.from($('performancePanel').querySelectorAll('button,select')).filter(b=>b.getClientRects().length)
    const active=document.activeElement
    if(hit(1)||hit(9))$('performancePanel').close()
-   else if(active===$('perfRoute')&&(hit(14)||hit(15))){
-     active.selectedIndex=(active.selectedIndex+(hit(14)?-1:1)+active.length)%active.length
+   else if(active===$('perfRoute')&&dx){
+     active.selectedIndex=(active.selectedIndex+dx+active.length)%active.length
    }else if(move)choices[(choices.indexOf(active)+move+choices.length)%choices.length].focus()
    else if(hit(0)&&choices.includes(active))active.click()
- }else if(home.active)home.pad(hit,move)
+ }else if(home.active)home.pad(hit,dx,dy)
  else if(garage.openNow)garage.pad(hit,pad.axes,dt)
  else if(atlas.open){
    if(hit(1)||hit(8)||hit(9)||hit(0))atlas.close()
@@ -1310,12 +1320,11 @@ function controller(dt){
  else if(panel.open){
    if(hit(1)||hit(9))panel.close()
    else if(hit(4)||hit(5))menu.step(hit(5)?1:-1)
-   else if(hit(14)||hit(15))menu.move(hit(15)?1:-1,0)
-   else if(move)menu.move(0,move)
+   else if(move)menu.walk(dx,dy)
    else if(hit(0))menu.press()
  }else if(hit(9))show('drive')
  else if(racing.staged){
-   if(move)racing.press({12:'arrowup',13:'arrowdown',14:'arrowleft',15:'arrowright'}[[12,13,14,15].find(hit)]??(move>0?'arrowdown':'arrowup'))
+   if(move)racing.press(dx?dx>0?'arrowright':'arrowleft':dy>0?'arrowdown':'arrowup')
    else if(hit(0))racing.press('enter')
  }
  // On a cable, D-pad up reels in and RB lets go instead of opening the garage.
@@ -1340,6 +1349,7 @@ function controller(dt){
    else if(winged())result={gas:throttle,steering:axis(-pad.axes[0]),pitch:axis(pad.axes[1]||0),rudder:Number(!!down[4])-Number(!!down[5]),look:look||nod}
    else result={reel:Number(!!down[13])-Number(!!down[12]),gas:throttle*(down[4]?.35:1),steering:axis(-pad.axes[0]),pitch:axis(pad.axes[1]||0),brake:down[0],look:look||nod}
  }
+ mark(screen&&screen!=='garage'&&screen!=='map')
  previous=down
  return result
 }
@@ -1554,6 +1564,9 @@ function frame(now){
  trials.draw(sim,dt,cam)
  challenge.update(sim.p,!run&&!race&&!touring&&!joining&&!trials.active&&selection!==HELI&&!rescue.attached&&!panel.open&&!atlas.open)
  $('labHud').hidden=course!==3||car.fly||panel.open||atlas.open
+ // Set, not eased: easing can never leave a position that is not a number, and
+ // the model would stay invisible for good.
+ car.p.position.copy(sim.p);car.p.quaternion.copy(sim.q)
  if(car.fly){
    car.fly(sim.p,sim.q,1,dt,sim.rotor,sim)
    if(winged())rigs.get(selection).shade(sim,dt,cam.position)
@@ -1679,6 +1692,8 @@ function frame(now){
 }
 // Compile with the actual lighting and selected vehicle before allowing input.
 if(home.active)tourStart()
+// Frames run before the room answers, and a plane has no state until it is parked.
+else teleport(camp)
 await paintLoading()
 performance.mark('shader-start')
 await (quality.post?trailCamera.compile():gl.compileAsync(scene,cam))

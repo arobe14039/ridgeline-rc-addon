@@ -285,7 +285,12 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
 #mtabs button{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 14px;text-align:left;font-size:15px;color:#c9d3de;background:none;border-radius:10px;flex:none}
 #mtabs button[aria-selected=true]{background:#ff702b24;color:#fff;box-shadow:inset 3px 0 var(--hot)}
 #mtabs button[aria-selected=true] .ic{color:var(--hot)}
-.bumpers{display:none;margin-top:auto;padding:10px 14px;font-size:12px;color:var(--dim)}.controller .bumpers{display:block}
+/* First thing in the tabs, whichever way they run. */
+.bumpers{display:none;order:-1;align-items:center;justify-content:center;gap:6px;flex:none;margin-bottom:8px;padding:9px 8px;font:700 15px A;white-space:nowrap;color:#fff;border-radius:10px;background:#ff702b2e;border:1px solid #ff8a4a}.controller .bumpers{display:flex}
+.bumpers b{padding:4px 8px;font:700 15px/1.1 A;color:var(--ink);background:#fff;border:0;border-radius:7px}
+/* What a controller has selected, in every menu. */
+.controller [data-aim]{outline:3px solid #fff!important;outline-offset:2px;box-shadow:0 0 0 7px #ff702b!important}
+.controller #mbody :is(button,[data-focus]){scroll-margin:46px 0 16px}
 #mbody{overflow:auto;touch-action:pan-y;overscroll-behavior:contain;padding:20px 24px 26px;scrollbar-width:thin;scrollbar-color:#45505c transparent}
 .pane>*{margin:0}.pane>*+*{margin-top:22px}
 .pane h3,#tools small,#courses small{margin:0 0 10px;font:700 13px A;letter-spacing:.2px;color:var(--dim);text-transform:none}
@@ -349,7 +354,7 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
  #panel[open]{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr)}
  #mtabs{flex-direction:row;gap:2px;padding:6px 8px;border-right:0;border-bottom:1px solid var(--line)}
  #mtabs button{flex:1;flex-direction:column;justify-content:center;gap:4px;min-height:56px;padding:0 2px;font-size:12px}
- #mtabs button[aria-selected=true]{box-shadow:inset 0 -3px var(--hot)}.controller .bumpers{display:none}
+ #mtabs button[aria-selected=true]{box-shadow:inset 0 -3px var(--hot)}#mtabs{flex-wrap:wrap}.bumpers{flex:1 0 100%;margin-bottom:4px;padding:6px}
  #mbody{padding:16px 16px calc(24px + env(safe-area-inset-bottom))}.mhead{padding:12px 12px 12px 16px}.mhead strong{font-size:26px}
  .touch #panel:not(.compact){width:100vw;max-width:none;height:calc(100dvh - 40px);margin:auto 0 0;border-radius:18px 18px 0 0;border-width:1px 0 0}
  .touch #panel.compact{width:100vw;max-width:none;margin:auto 0 0;border-radius:18px 18px 0 0}
@@ -358,7 +363,7 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
 .duo:not(.guest) #panel[open]{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr)}
 .duo:not(.guest) #mtabs{flex-direction:row;border-right:0;border-bottom:1px solid var(--line)}
 .duo:not(.guest) #mtabs button{flex:1;flex-direction:column;justify-content:center;gap:4px;padding:6px 2px;font-size:12px}
-.duo:not(.guest) #mtabs .bumpers{display:none}
+.duo:not(.guest) #mtabs{flex-wrap:wrap}.duo:not(.guest) .bumpers{flex:1 0 100%;margin-bottom:4px;padding:6px}
 /* ---- Map -------------------------------------------------------------- */
 #atlas{width:min(94vw,76dvh,768px);padding:18px}
 #atlas .bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -405,7 +410,7 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
 <dialog id="driver" aria-labelledby="driverTitle"><form id="driverForm"><strong id="driverTitle"></strong><p>Other drivers see this name, and it goes next to your best times.</p><input id="driverName" aria-labelledby="driverTitle" maxlength="16" autocomplete="nickname" spellcheck="false" enterkeyhint="done"><p id="driverError" role="alert"></p><div><button type="button" id="driverCancel">Cancel</button><button id="driverSave">Save</button></div></form></dialog>
 <dialog id="atlas"><div class="bar"><div><strong id="atlasTitle">KITCHEN WORKSHOP</strong></div><button id="fold" aria-label="Close map"><svg class="ic"><use href="#i-close"/></svg></button></div><canvas width="720" height="720" id="relief"></canvas><div class="key"><span>▲ You</span><span style="color:#52e2ff">● Other drivers</span><span>North is up</span></div></dialog>
 <dialog id="panel" aria-labelledby="title"><div class="mhead"><div><strong id="title"></strong><p id="subtitle"></p></div><button id="close" aria-label="Close menu"><svg class="ic"><use href="#i-close"/></svg></button></div>
-<div id="mtabs" role="tablist" aria-label="Menu"><button role="tab" data-tab="drive"><svg class="ic"><use href="#i-flag"/></svg>Drive</button><button role="tab" data-tab="vehicle"><svg class="ic"><use href="#i-car"/></svg>Vehicle</button><button role="tab" data-tab="course"><svg class="ic"><use href="#i-route"/></svg>Course</button><button role="tab" data-tab="online"><svg class="ic"><use href="#i-users"/></svg>Online</button><button role="tab" data-tab="settings"><svg class="ic"><use href="#i-settings"/></svg>Settings</button><div class="bumpers">LB / RB to switch</div></div>
+<div id="mtabs" role="tablist" aria-label="Menu"><button role="tab" data-tab="drive"><svg class="ic"><use href="#i-flag"/></svg>Drive</button><button role="tab" data-tab="vehicle"><svg class="ic"><use href="#i-car"/></svg>Vehicle</button><button role="tab" data-tab="course"><svg class="ic"><use href="#i-route"/></svg>Course</button><button role="tab" data-tab="online"><svg class="ic"><use href="#i-users"/></svg>Online</button><button role="tab" data-tab="settings"><svg class="ic"><use href="#i-settings"/></svg>Settings</button><div class="bumpers"><b>LB</b><b>RB</b> to switch</div></div>
 <div id="mbody"><div class="pane" data-pane="drive"></div><div class="pane" data-pane="vehicle"></div><div class="pane" data-pane="course"><div id="courses"><small></small><button>Red Rock Pass<span>Desert trails</span></button><button>Kitchen Workshop<span>Tabletop RC</span></button><button>Playroom Speedway<span>Stunt track</span></button><button>Proving Ground<span>Handling lab</span></button><button>The Backyard<span>Mud bog and rocks</span></button></div><div id="sky"></div></div><div class="pane" data-pane="online"></div><div class="pane" data-pane="settings"></div><div class="pane" data-pane="rescue"></div></div></dialog>
 <style>
 #garage{position:fixed;inset:0;z-index:5;display:grid;grid-template-columns:clamp(208px,20vw,300px) 1fr clamp(245px,22vw,320px);grid-template-rows:auto 1fr auto;gap:18px;padding:max(3vh,env(safe-area-inset-top)) max(2.6vw,env(safe-area-inset-right)) max(3vh,env(safe-area-inset-bottom)) max(2.6vw,env(safe-area-inset-left));color:#eef1f3;background:linear-gradient(180deg,#090e15 0%,#121922 52%,#090d13 100%)}
@@ -653,7 +658,7 @@ body.loading .hfoot .hload{display:flex}body.loading .hfoot .hhint{display:none}
 <p class="hnote">Private lobbies never appear in the list. Ask the host for their room link.</p>
 </form>
 </div>
-<div class="hfoot"><span class="hload">Loading world</span><span class="hhint"><span class="hkeys"><kbd>↑</kbd> <kbd>↓</kbd> Select &nbsp; <kbd>Enter</kbd> Confirm &nbsp; <kbd>Esc</kbd> Back</span><span class="hpadkeys">D-pad to select, A to confirm, B to go back</span></span><button id="homeName" hidden></button><button id="graphics" data-graphics>Graphics · High</button><button data-fullscreen aria-label="Enter fullscreen" aria-pressed="false" title="Enter fullscreen">Fullscreen</button></div>
+<div class="hfoot"><span class="hload">Loading world</span><span class="hhint"><span class="hkeys"><kbd>↑</kbd> <kbd>↓</kbd> Select &nbsp; <kbd>Enter</kbd> Confirm &nbsp; <kbd>Esc</kbd> Back</span><span class="hpadkeys">D-pad or left stick to select, A to confirm, B to go back</span></span><button id="homeName" hidden></button><button id="graphics" data-graphics>Graphics · High</button><button data-fullscreen aria-label="Enter fullscreen" aria-pressed="false" title="Enter fullscreen">Fullscreen</button></div>
 </div>
 <div id="fullscreenStatus" role="status" aria-live="polite"></div>
 <script>

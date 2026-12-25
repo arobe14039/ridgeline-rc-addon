@@ -21,6 +21,66 @@ export function nextFocus(boxes,from,dx,dy){
  return best
 }
 
+// A controller moves by rows: down goes to the nearest row below, then to the
+// item closest to this column. Sideways stays in the row. No row is skipped.
+export function nextInRows(boxes,from,dx,dy){
+ if(dx){
+   const a=boxes[from]
+   const row=boxes.map((b,i)=>[b,i]).filter(([b,i])=>i!==from&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>4&&dx*((b.left+b.right)-(a.left+a.right))>0)
+   return row.sort(([p],[q])=>dx*(p.left-q.left))[0]?.[1]??from
+ }
+ const a=boxes[from],gap=b=>dy>0?b.top-a.bottom:a.top-b.bottom
+ const ahead=boxes.map((b,i)=>[b,i]).filter(([b,i])=>i!==from&&gap(b)>=-4)
+ if(!ahead.length)return from
+ const [near]=ahead.reduce((p,q)=>gap(q[0])<gap(p[0])?q:p)
+ const side=b=>Math.max(0,a.left-b.right,b.left-a.right)*1e3+Math.abs(a.left-b.left)
+ return ahead.filter(([b])=>Math.min(near.bottom,b.bottom)-Math.max(near.top,b.top)>4).reduce((p,q)=>side(q[0])<side(p[0])?q:p)[1]
+}
+// D-pad or left stick as single steps. A held direction repeats, but not one
+// already held when the screen opened, such as steering.
+export function createSteps(){
+ let held='',screen=null,armed=false,wait=0
+ return (pad,on,dt)=>{
+   const down=i=>+!!pad.buttons[i]?.pressed
+   let dx=down(15)-down(14),dy=dx?0:down(13)-down(12)
+   if(!dx&&!dy){
+     const x=pad.axes[0]||0,y=pad.axes[1]||0
+     // Let go further in than it takes to press, so a shaky thumb counts once.
+     if(Math.max(Math.abs(x),Math.abs(y))>(held?.4:.6))Math.abs(x)>Math.abs(y)?dx=Math.sign(x):dy=Math.sign(y)
+   }
+   const now=dx||dy?dx+','+dy:'',fresh=now!==held
+   if(fresh){held=now;armed=true;wait=.4}
+   else if(screen!==on)armed=false
+   screen=on
+   if(!now||!fresh&&(!armed||(wait-=dt)>0))return {dx:0,dy:0}
+   if(!fresh)wait=.12
+   return {dx,dy}
+ }
+}
+// What a controller has selected. Browsers hide the focus ring after a mouse
+// click, and drop the focus when the other half of a split screen takes it, so
+// remember the selection and mark it ourselves.
+let aimed=null,spot=null
+const visible=el=>el?.isConnected&&el.getClientRects().length>0
+export function selected(){
+ const el=document.activeElement
+ return el?.matches('button,select,input,[data-focus]')&&visible(el)||!visible(aimed)?el:aimed
+}
+export function mark(on){
+ const el=on?selected():null,next=el&&el!==document.body?el:null
+ if(next!==aimed){aimed?.removeAttribute('data-aim');next?.setAttribute('data-aim','');aimed=next}
+ if(next)spot=next.getBoundingClientRect()
+ if(!on)spot=null
+}
+// Go back to where the selection was when its button went away or was disabled.
+export function regain(list){
+ if(list.includes(selected()))return false
+ const far=b=>{const r=b.getBoundingClientRect();return spot?Math.hypot(r.left-spot.left,r.top-spot.top):0}
+ const el=list.length?list.reduce((p,q)=>far(q)<far(p)?q:p):null
+ el?.focus({preventScroll:true});el?.scrollIntoView({block:'nearest'})
+ return true
+}
+
 export function button(label,run,{icon,detail,id,pressed,lead}={}){
  const b=document.createElement('button')
  if(id)b.id=id
@@ -49,7 +109,7 @@ export function createMenu(){
  const panel=$('panel'),body=$('mbody'),tabs=[...$('mtabs').querySelectorAll('[role=tab]')]
  const panes=Object.fromEntries([...body.querySelectorAll('[data-pane]')].map(p=>[p.dataset.pane,p]))
  let current='drive'
- function select(name,focus=false){
+ function select(name){
    current=name
    for(const [key,pane] of Object.entries(panes)){
      pane.hidden=key!==name
@@ -59,7 +119,6 @@ export function createMenu(){
      const on=tab.dataset.tab===name
      tab.id='tab-'+tab.dataset.tab
      tab.setAttribute('aria-selected',String(on))
-     if(on&&focus)tab.focus()
    }
    body.scrollTop=0
  }
@@ -77,7 +136,27 @@ export function createMenu(){
    if(panel.classList.contains('compact'))return
    // A race hides some tabs.
    const open=tabs.filter(t=>t.getClientRects().length),at=open.findIndex(t=>t.dataset.tab===current)
-   select(open[(at+by+open.length)%open.length].dataset.tab,true)
+   select(open[(at+by+open.length)%open.length].dataset.tab)
+   enter()
  }
- return {panes,select,move,step,press(){const el=document.activeElement;if(panel.contains(el))el.click()}}
+ // Start on the current vehicle or course, or else the first button.
+ function enter(){
+   const list=inside(),el=list.find(b=>b.matches('#vehicles [aria-pressed=true],#courses [aria-pressed=true]'))||list[0]
+   if(el){el.focus({preventScroll:true});el.scrollIntoView({block:'nearest'})}
+   else document.activeElement?.blur()
+ }
+ // A controller stays inside the open tab. LB, RB and B do the rest.
+ const inside=()=>items().filter(b=>body.contains(b))
+ function walk(dx,dy){
+   const list=inside(),scroll=()=>{if(dy)body.scrollTop+=dy*body.clientHeight*.4}
+   if(!list.length)return scroll()
+   if(regain(list))return
+   const now=selected(),r=now.getBoundingClientRect(),view=body.getBoundingClientRect()
+   // Text past the last button was scrolled into view. Come back to the button.
+   if(dy<0&&r.bottom<view.top+8||dy>0&&r.top>view.bottom-8)return now.scrollIntoView({block:'nearest'})
+   const next=list[nextInRows(list.map(b=>b.getBoundingClientRect()),list.indexOf(now),dx,dy)]
+   if(next===now)return scroll()
+   next.focus({preventScroll:true});next.scrollIntoView({block:'nearest'})
+ }
+ return {panes,select,move,step,enter,walk,press(){const list=inside();if(!regain(list))selected().click()}}
 }

@@ -67,8 +67,24 @@ export function* backyardSteps(props){
    return tex
  }
  const mat=(color,opts={})=>new T.MeshStandardMaterial({color,roughness:.8,...opts})
- // A photographed garden beyond the fence, turned so its sun is ours.
- scene.background=image('photo-sky.webp');scene.background.mapping=T.EquirectangularReflectionMapping;scene.background.wrapT=T.ClampToEdgeWrapping
+ // The sky and the garden beyond the fence: a photograph from straight up to 45
+ // degrees down, on a dome around the camera. Its sun is where ours is. See
+ // tools/pack-sky.py. Plain blue until the picture is here.
+ scene.background=new T.Color(0x7fb2ea)
+ {
+   const g=new T.PlaneGeometry(1,1,72,25),at=g.attributes.position,uv=g.attributes.uv
+   for(let i=0;i<at.count;i++){
+     const row=Math.floor(i/73),a=(uv.getX(i)-.5)*PI*2,up=row>24?-PI/2:PI*(.5-row/24*.75)
+     at.setXYZ(i,100*cos(up)*cos(a),100*sin(up),100*cos(up)*sin(a));uv.setY(i,max(0,1-row/24))
+   }
+   const paper=new T.MeshBasicMaterial({side:T.DoubleSide,depthWrite:false,fog:false}),dome=new T.Mesh(g,paper)
+   const photo=image('photo-sky.webp');photo.wrapS=photo.wrapT=T.ClampToEdgeWrapping
+   dome.visible=false;dome.frustumCulled=false;dome.renderOrder=-2
+   const show=()=>{paper.map=photo;dome.visible=true}
+   if(photo.image.complete&&photo.image.naturalWidth)show();else photo.image.addEventListener('load',show,{once:true})
+   dome.onBeforeRender=(gl,s,camera)=>dome.matrixWorld.setPosition(camera.matrixWorld.elements[12],camera.matrixWorld.elements[13],camera.matrixWorld.elements[14])
+   scene.add(dome)
+ }
  scene.fog=new T.FogExp2(0xdfe3d6,.0021)
  scene.environmentIntensity=.62
  scene.userData.studio={sky:0x9cc4ea,ground:0x4a5a2c,ambient:1,panels:[[-2.35,.75,3,3,0xffedc8,42],[.8,1.1,9,5,0xdcecff,2.4]]}
