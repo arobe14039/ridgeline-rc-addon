@@ -52,6 +52,10 @@ Low and Medium reduce resolution further below 32 FPS and restore it above 52 FP
 | Speed Cup | Kitchen Cup, Backyard Scramble and Red Rock Rally with 3 laps each, Playroom Speedway with 1 | Gymkhana Subaru, Apex 27, MG Midget, KDX200 |
 | Truck Cup | Kitchen Cup, Backyard Scramble and Red Rock Rally with 2 laps each | Summit 01, Jeep CJ-7, Chevrolet K10, Sportsman 570 |
 
+Choose a car and press **Customize** beside **Your car**. Both seats can tune at once. On a shared keyboard, P1 uses WASD, Space to apply and R to cancel. P2 uses arrows, Enter to apply and Backspace to cancel. On a controller use the D-pad, A to apply and B to cancel.
+
+**Apply & return** saves to that seat’s current build, including for free roam. Race stats use factory power while your free-roam power upgrades stay saved. Customizing clears Ready. If the host changes cups or forces a start, the editor closes and unapplied edits are discarded.
+
 The first driver in the room is the host and picks the cup. Press **Ready** when you have your car. The race starts once everyone is ready, or when the host presses **Start now**. Motor, gearing and battery are factory for everyone; other garage parts and paint stay on.
 
 - Finishes earn 10, 8, 6, 5, 4, 3, 2 and 1 points. The most points after the last track wins. Equal points go to the better single results.

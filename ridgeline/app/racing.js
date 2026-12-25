@@ -31,7 +31,7 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
  }
  // Ignore the server's idea of the car until it has heard about this one.
  let picked=-Infinity
- function pick(index,refit){picked=performance.now();choose(index,refit);send({car:index})}
+ function pick(index,refit){picked=performance.now();choose(index,refit);send({car:index,ready:false})}
  // Tell the server what it has not heard, also after a lost connection.
  function flush(){for(;sent<crossings.length;sent++)send({gate:sent+1,at:crossings[sent]})}
  function begin(mine){
@@ -251,14 +251,14 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
      b.prepend(make('span','shot',picture(index)));return b
    }))
    const list=make('ul','rlist',...present.map(d=>person(d,picture(d.car),make('b','',d.name),make('span','',names[d.car]),make('i',d.ready?'yes':'',d.ready?'Ready':'Choosing'))))
+   const customize=act('Customize',()=>{send({ready:false});open('garage')},'garage',{icon:'garage'},'rcustom')
    const empty=8-present.length
    if(info.fill&&empty)list.append(make('li','bots',make('b','',empty===1?'1 computer driver':empty+' computer drivers')))
    const go=alone?act('Start race',()=>send({ready:true}),'go',{icon:'flag'},'rgo'):mine.ready?act('Not ready',()=>send({ready:false}),'go',{},'rgo wait'):act('Ready',()=>send({ready:true}),'go',{icon:'flag'},'rgo')
    const foot=make('div','rfoot',make('p','',alone?info.fill?'You race computer drivers. Invite friends to take their places.':'You are the only driver so far. Invite friends or race alone.':ready+' of '+present.length+' ready. The race starts when everyone is.'),
-     act('Garage',()=>open('garage'),'garage',{icon:'garage'}),
      host&&!alone?act('Start now',()=>send({start:true}),'force',{}):null,go)
    show(head('Race lobby',host?'You host this race and pick the cup.':'The host picks the cup.'),
-     make('div','rbody',make('section','rcup',make('h3','','Cup'),cupsRow,strip()),make('section','rcar',make('h3','','Your car'),cars,make('p','rfair','Everyone races on factory motor, gearing and battery.')),make('section','rpeople',make('h3','','Drivers'),list,fill)),foot)
+     make('div','rbody',make('section','rcup',make('h3','','Cup'),cupsRow,strip()),make('section','rcar',make('div','rbuild',make('h3','','Your car'),customize),cars,make('p','rfair',names[selection()]+' · Factory motor, gearing and battery.')),make('section','rpeople',make('h3','','Drivers'),list,fill)),foot)
  }
  // Marks a computer driver.
  const cpu=d=>d.bot?make('small','','CPU'):null

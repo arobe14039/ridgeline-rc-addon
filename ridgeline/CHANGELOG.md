@@ -1,8 +1,13 @@
 # Changelog
 
-## 1.64.0
+## 1.65.0
 
 - The KDX200's rims are solid from every side. Before, you could see through the near side of both rims to the inside of the tires.
+
+## 1.64.0
+
+- Customize the selected car beside the race lobby car picker. Apply returns to the lobby. Garage stats use cup rules, and factory power restrictions preserve free-roam upgrades.
+- Both local drivers can edit at once with independent builds and compact split-screen controls.
 
 ## 1.63.0
 

@@ -49,7 +49,7 @@ export function localPlayers(resize,canJoin,key,release,flying){
      }
      return
    }
-   if(e.type==='keydown'&&(document.querySelector('dialog[open]')||body.classList.contains('editing')))return
+   if(e.type==='keydown'&&(document.querySelector('dialog[open]')||body.classList.contains('editing')&&!body.classList.contains('staged')))return
    const mapped=Object.hasOwn(bindings,k)
    if(!mapped&&!['w','a','s','d',' ','g','c','r','shift'].includes(k))return
    e.preventDefault();e.stopImmediatePropagation()
