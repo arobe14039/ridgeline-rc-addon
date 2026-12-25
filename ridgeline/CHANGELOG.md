@@ -1,10 +1,17 @@
 # Changelog
 
-## 1.41.0
+## 1.42.0
 
 - The MG Midget now wears its owner's side decals on both sides: the black band, the white line running into a big MG octagon, and "Roberts Rescue" ahead of the rear wheels.
 - Reshaped the Midget from photos of real cars: a lower body, more raked windshield, sloping tail with tall three-color lamps, egg-crate grille, a longer cockpit and a folded top under its cover.
 - It also has body-color sills, eight-spoke alloy wheels and white-letter tires, like the owner's car.
+
+## 1.41.0
+
+- Red Rock Pass is about 40% bigger. Drive south from Dry Lake through a gap in the ridge to reach a new valley. The older trails, crawls and runway have not moved.
+- New **Red Rock Rally** circuit in the valley: a dirt loop as long and as wide as the Kitchen Cup, with a fast straight, banked bends, a climb over a plateau and crests that get you airborne.
+- Time trials on the rally for trucks, the Midget and the Apex, with saved bests, checkpoints and ghosts. Drive up to the start line, or pick it in the Drive tab.
+- Straw bales, tire stacks, cones and bend boards around the rally scatter when you hit them, and marker posts bend. The start gantry and timing tent are solid.
 
 ## 1.40.0
 
