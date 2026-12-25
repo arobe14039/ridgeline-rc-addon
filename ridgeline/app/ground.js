@@ -1,0 +1,34 @@
+// What a tire is rolling on, for the sound of it. Grip lives with each course.
+import {rallyRoad} from './rally.js'
+import {deckAt,floorAt,rug,blanket,bed,beanBag,pillow} from './playroom.js'
+import {stackAt,relief,soil,lap,laneHalf,patio,pool,fence} from './yard.js'
+const {abs,max,hypot}=Math
+const inside=(o,x,z)=>abs(x-o.x)<o.w/2&&abs(z-o.z)<o.d/2
+const courses=[
+ (x,z,y,height)=>{
+   if(rallyRoad(x,z))return 'dirt'
+   // Sand lies in the wash. Steep faces are bare sandstone.
+   const e=.5,slope=hypot(height(x+e,z)-height(x-e,z),height(x,z+e)-height(x,z-e))/(2*e)
+   return slope>.45?'stone':'dirt'
+ },
+ (x,z)=>{
+   if(z< -3&&z> -47&&x> -55&&x< -23&&!(z< -33&&z> -41&&x> -26))return 'paper'
+   if(z< -6&&z> -40&&abs(x-32)<4.6)return 'stone'
+   if(abs(x-10)<5&&z<1&&z> -19)return 'paper'
+   return 'wood'
+ },
+ (x,z,y)=>{
+   const deck=deckAt(x,z,y)
+   if(deck>-1&&deck>=floorAt(x,z)-.05)return 'plastic'
+   return inside(rug,x,z)||inside(blanket,x,z)||inside(bed,x,z)||inside(pillow,x,z)||hypot(x-beanBag.x,z-beanBag.z)<beanBag.r?'carpet':'wood'
+ },
+ ()=>'stone',
+ (x,z)=>{
+   const top=stackAt(x,z)
+   if(top>relief(x,z)+.05)return hypot(x-pool.x,z-pool.z)<16?'plastic':abs(x-60)<20&&z<26?'stone':'wood'
+   if(hypot(x,z)<14||inside(patio,x,z))return 'stone'
+   return abs(lap(x,z).off)<laneHalf+.6||soil(x,z)>.5||max(abs(x),abs(z))>fence?'dirt':'grass'
+ }
+]
+// y is the chassis height, for bridges. height(x, z) is the course's ground.
+export const groundAt=(course,x,z,y,height)=>courses[course]?.(x,z,y,height)??'dirt'

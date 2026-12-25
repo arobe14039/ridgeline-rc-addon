@@ -5,7 +5,7 @@ const files=[
  'wings.js','rings.js','airplane.js','airfield.js','render.js','quality.js','lighting.js','surface.js',
  'network.js','flight.js','hoist.js','lab.js','camera.js','metrics.js','benchmark.js','showcase-k10.jpg','showcase-apex.jpg','showcase-cup.jpg','split.js','height.js','helicopter.js','shared.js','props.js','debris.js','rescue.js','trials.js','ghost.js','touch.js','menu.js','units.js','challenge.js','crawls.js','gates.js','rally.js','rallyscape.js',
  'jolt.js','vendor/jolt-1.1.2.js','vendor/JOLT-LICENSE.txt',
- 'kitchen.js','workshop.js','tabletop.js','playroom.js','yard.js','backyard.js','garden.js','finds.js','sculpt.js','stunts.js','bedroom.js','toys.js','kitchen.jpg','oak.jpg','red-rock.jpg','workshop.jpg','playroom.jpg','backyard.jpg','game.js','home.js','audio.js','garage.js','tuning.js','physics.js','drivetrain.js','driveline.js','vehicle.js','midget.js','models.js','weather.js','world.js',
+ 'kitchen.js','workshop.js','tabletop.js','playroom.js','yard.js','backyard.js','garden.js','finds.js','sculpt.js','stunts.js','bedroom.js','toys.js','kitchen.jpg','oak.jpg','red-rock.jpg','workshop.jpg','playroom.jpg','backyard.jpg','game.js','home.js','audio.js','ground.js','garage.js','tuning.js','physics.js','drivetrain.js','driveline.js','vehicle.js','midget.js','models.js','weather.js','world.js',
  'node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js',
  'node_modules/three/examples/jsm/utils/BufferGeometryUtils.js',
  'node_modules/three/build/three.module.js','node_modules/three/build/three.core.js',
@@ -15,6 +15,8 @@ const files=[
 ]
 // Menu pictures, one per vehicle. See tools/vehicle-cards.cjs.
 files.push(...fs.readdirSync(__dirname).filter(name=>/^(card|photo)-[\w-]+\.webp$/.test(name)))
+// Recordings and loops. See tools/build-sounds.py.
+files.push(...fs.readdirSync(__dirname+'/sounds').map(name=>'sounds/'+name))
 const template=fs.readFileSync(__dirname+'/index.html','utf8')
 const hash=createHash('sha256').update(template).update(fs.readFileSync(__filename))
 const assets=new Map()
@@ -41,6 +43,7 @@ const html=template.replaceAll('__ASSET_ROOT__/', '/')
  .replace(/url\(['"]?\/([^'")]+)['"]?\)/g,(match,file)=>urls[file]?'url("'+urls[file]+'")':match)
  .replace('__IMPORTS__',JSON.stringify({imports}))
  .replace('__IMAGES__',JSON.stringify(Object.fromEntries(Object.entries(urls).filter(([name])=>/\.(jpg|webp)$/.test(name)))))
+ .replace('__SOUNDS__',JSON.stringify(Object.fromEntries(Object.entries(urls).filter(([name])=>name.endsWith('.mp3')))))
  .replace('__ENTRY__',prefix+'/game.js').replaceAll('__BUILD_ID__',build)
 const server=require('http').createServer((req,res)=>{
  const path=req.url.split('?')[0]
@@ -57,7 +60,7 @@ const server=require('http').createServer((req,res)=>{
  const data=immutable.get(req.url)??assets.get(versioned?path.slice(prefix.length):path)
  if(!data)return res.writeHead(404).end()
  if(versioned||immutable.has(req.url))res.setHeader('Cache-Control','public, max-age=31536000, immutable')
- res.writeHead(200,{'Content-Type':path.endsWith('.js')?'text/javascript':path.endsWith('.jpg')?'image/jpeg':path.endsWith('.webp')?'image/webp':path.endsWith('.txt')?'text/plain':'font/woff2'}).end(data)
+ res.writeHead(200,{'Content-Type':path.endsWith('.js')?'text/javascript':path.endsWith('.jpg')?'image/jpeg':path.endsWith('.webp')?'image/webp':path.endsWith('.mp3')?'audio/mpeg':path.endsWith('.txt')?'text/plain':'font/woff2'}).end(data)
 })
 const {sharedRoom,updateTruck}=require('./room.js')
 const {createRoom,listLobbies}=require('./lobby.cjs')
