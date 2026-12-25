@@ -85,7 +85,7 @@ let real=performance.now();setInterval(()=>{const now=performance.now();let n=Ma
    console.log('Course',s.course,await text(ann,'#raceCall'),await text(ann,'#raceTime'))
    await shot(ann,'finish-'+s.course)
    await ann.waitForSelector('.rtable',{timeout:180000})
-   assert.equal(await ann.locator('.results section:first-of-type li').count()>=8,true)
+   assert.equal(await ann.locator('.rtable').first().locator('li').count(),8)
    await shot(ann,'results-'+s.course)
    for(const p of [ann,bo])if(await p.locator('.rgo').count())await p.click('.rgo').catch(()=>{})
  }
