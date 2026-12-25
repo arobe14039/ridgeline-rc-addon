@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.38.0
+
+- Speeds now show half of what they did, on the driving display and in the garage, to match how fast the cars look. Game speed is unchanged.
+- The Apex, Summit, CJ-5 and K10 are harder to tip, with a lower center of gravity. The Apex also settles faster after bumps and landings.
+- Trucks with speed upgrades turn their wheels less at high speed, so full steering no longer rolls a tall, fast build on flat ground.
+- Time trial best laps start fresh, because the new handling changes what a fair lap is.
+
 ## 1.37.0
 
 - Winch points, wind socks, sign poles, cacti, bunting poles, arches, track legs and turbo housings are now solid. The wooden train is solid too.
