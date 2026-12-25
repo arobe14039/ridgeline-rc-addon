@@ -350,7 +350,7 @@ function shift(){
  $('gear').textContent=low?'4L':'4H'
 }
 $('gear').onclick=shift
-let car=makeRig(scene,sim.model),x=0,z=0,a=0,speed=0,view=0,keys={},orbit=.48,drag=null
+let car=makeRig(scene,sim.model),x=0,z=0,a=0,speed=0,view=0,keys={},orbit=.48,tilt=0,drag=null
 const rigs=new Map()
 function shadows(rig){
  const root=group(scene)
@@ -411,7 +411,7 @@ function teleport(point,recovered=false){
  }
  x=sim.p.x;z=sim.p.z;a=sim.yaw
  recorder.reset();$('labHud').textContent='';boom=Infinity;reverse=0;heading=a;stuntView=0
- level=cameraHeight=sim.p.y;speed=accumulator=orbit=0
+ level=cameraHeight=sim.p.y;speed=accumulator=orbit=tilt=0
 }
 // After a crash: back in the air at the last ring of a run, or to the runway.
 let flightHeading=0,flightClimb=0,flightBank=0,upHeld=false,keyRoll=0,keyPitch=0,tricks=null
@@ -758,7 +758,7 @@ const fleetNotes=[
 const fleetOrder=[0,1,3,4,5,2]
 function planeControls(){
  const fly=[['Turn','Roll, then pull back']]
- if(activePad!==null)return [['Throttle','RT'],['Slow down, flaps and brakes','LT'],['Roll left or right','Left stick'],['Climb','Pull the stick back'],['Rudder','LB / RB'],...fly,['Rolls and loops','Keep holding the stick'],['Look around','Right stick'],['Back to the runway','B'],['Camera','Y'],['Retry trial','D-pad left'],['Map','View'],['Menu','☰']]
+ if(activePad!==null)return [['Throttle','RT'],['Slow down, flaps and brakes','LT'],['Roll left or right','Left stick'],['Climb','Pull the stick back'],['Rudder','LB / RB'],...fly,['Rolls and loops','Keep holding the stick'],['Look around, up and down','Right stick'],['Back to the runway','B'],['Camera','Y'],['Retry trial','D-pad left'],['Map','View'],['Menu','☰']]
  if(document.body.classList.contains('touch'))return [['Roll left or right','Slide sideways'],['Climb','Slide down'],['Dive','Slide up'],...fly,['Rolls and loops','Keep holding'],['Throttle','Hold Throttle'],['Slow down and land','Hold Slow'],['Map','Tap the small map']]
  return [['Throttle','W'],['Slow down, flaps and brakes','S'],['Roll left or right','← → or numpad 4 / 6'],['Climb','↓ or numpad 5'],['Dive','↑ or numpad 8'],['Rudder','A / D'],...fly,['Rolls and loops','Keep holding'],['Back to the runway','R'],['Camera','C'],['Retry trial','B'],['Map','M'],['Menu','Esc']]
 }
@@ -766,8 +766,8 @@ function controlList(){
  if(selection===PLANE)return planeControls()
  const air=selection===2
  if(activePad!==null)return air
-  ?[['Fly','Left stick'],['Turn','Right stick'],['Up / down','RT / LT'],['Magnet','X'],['Winch','D-pad up / down'],['Camera','Y'],['Menu','☰']]
-  :[['Drive / reverse','RT / LT'],['Steer, or tilt in the air','Left stick'],['Look around','Right stick'],[selection===3?'Brake and drift':'Brake','A'],['Slow, precise throttle','LB'],['Shift 4H / 4L','X'],['Recover','B'],['Camera','Y'],['Garage','RB'],['Rescue','D-pad right'],['Retry trial','D-pad left'],['Map','View'],['Menu','☰']]
+  ?[['Fly','Left stick'],['Turn','Right stick left / right'],['Look up / down','Right stick up / down'],['Up / down','RT / LT'],['Magnet','X'],['Winch','D-pad up / down'],['Camera','Y'],['Menu','☰']]
+  :[['Drive / reverse','RT / LT'],['Steer, or tilt in the air','Left stick'],['Look around, up and down','Right stick'],[selection===3?'Brake and drift':'Brake','A'],['Slow, precise throttle','LB'],['Shift 4H / 4L','X'],['Recover','B'],['Camera','Y'],['Garage','RB'],['Rescue','D-pad right'],['Retry trial','D-pad left'],['Map','View'],['Menu','☰']]
  if(document.body.classList.contains('touch'))return air
   ?[['Turn','Slide on the left side'],['Fly','Forward / Back'],['Height','Rise / Lower']]
   :[['Steer','Slide on the left side'],['Tilt in the air','Slide any way'],['Drive','Hold Throttle'],['Brake, then reverse','Hold Brake'],['Swap pedals','Slide your thumb across'],['Look around','Drag the scenery'],['Shift 4H / 4L','Tap the gear'],['Map','Tap the small map']]
@@ -1148,15 +1148,18 @@ function controller(dt){
    if(hit(2)&&!challenge.accept())shift()
    if(hit(3))nextView()
    if(hit(1))recover()
-   if(hit(11))orbit=0
+   if(hit(11))orbit=tilt=0
    if(hit(14)&&trials.active)startTrial()
    const look=axis(pad.axes[2]||0,.17)
    orbit-=look*dt*3
+   // Up looks up, which lowers the camera. Stop at the ground, not beyond it.
+   const nod=axis(pad.axes[3]||0,.17)
+   if(nod>0||!cameraGrounded)tilt+=nod*dt*2
    const throttle=axis(pad.buttons[7].value-pad.buttons[6].value,.035)
-   if(selection===2)result={lift:throttle,gas:axis(-pad.axes[1]),strafe:axis(pad.axes[0]),steering:-look,reel:Number(!!down[13])-Number(!!down[12])}
+   if(selection===2)result={lift:throttle,gas:axis(-pad.axes[1]),strafe:axis(pad.axes[0]),steering:-look,nod,reel:Number(!!down[13])-Number(!!down[12])}
    // The bumpers are the rudder, so they never open the garage in the air.
-   else if(selection===PLANE)result={gas:throttle,steering:axis(-pad.axes[0]),pitch:axis(pad.axes[1]||0),rudder:Number(!!down[4])-Number(!!down[5]),look}
-   else result={reel:Number(!!down[13])-Number(!!down[12]),gas:throttle*(down[4]?.35:1),steering:axis(-pad.axes[0]),pitch:axis(pad.axes[1]||0),brake:down[0],look}
+   else if(selection===PLANE)result={gas:throttle,steering:axis(-pad.axes[0]),pitch:axis(pad.axes[1]||0),rudder:Number(!!down[4])-Number(!!down[5]),look:look||nod}
+   else result={reel:Number(!!down[13])-Number(!!down[12]),gas:throttle*(down[4]?.35:1),steering:axis(-pad.axes[0]),pitch:axis(pad.axes[1]||0),brake:down[0],look:look||nod}
  }
  previous=down
  return result
@@ -1179,6 +1182,19 @@ function flightNews(){
  else if(onStrip(course,sim.p.x,sim.p.z))rescue.notify(sim.touch<.7?'Perfect landing':'Landed')
  sim.touch=0
 }
+// Swing the camera over or under the vehicle at the same distance. lowest is
+// the smallest angle above level, in radians.
+let cameraGrounded=false,wantedHeight=0
+function tiltCamera(lowest){
+ if(tilt){
+   const dx=cam.position.x-x,dy=cam.position.y-sim.p.y-.46,dz=cam.position.z-z
+   const flat=hypot(dx,dz),reach=hypot(flat,dy),angle=atan2(dy,flat)
+   tilt=max(min(0,lowest-angle),min(max(0,1.4-angle),tilt))
+   const k=reach*cos(angle+tilt)/flat
+   cam.position.set(x+dx*k,sim.p.y+.46+reach*sin(angle+tilt),z+dz*k)
+ }
+ wantedHeight=cam.position.y
+}
 // Follow the flight path rather than the nose, so a loop plays out in view.
 function flightCamera(dt,touring){
  const flat=hypot(sim.v.x,sim.v.z),ease=k=>1-Math.exp(-dt*k)
@@ -1190,6 +1206,7 @@ function flightCamera(dt,touring){
  flightBank+=((sim.air&&!sim.stunt&&!sim.wreck?atan2(side.y,up.y):0)-flightBank)*ease(4)
  const t=flightHeading+orbit,dist=[5.8,9.6,4.2][view]*max(1,.83/cam.aspect)*(touring?1.3:1)
  cam.position.set(x+dist*sin(t),sim.p.y+[1.9,3.3,1][view]-flightClimb*dist*.6,z+dist*cos(t))
+ tiltCamera(-.7)
  keepCameraInside()
  if(course!==2)cam.position.y=max(cam.position.y,terrainHeight(cam.position.x,cam.position.z)+.6)
  else cam.position.y=max(.5,cam.position.y)
@@ -1359,8 +1376,8 @@ function frame(now){
  o.ready=true
  }
  rescue.draw(scene,sim,dt,others)
- if(!input.look&&drag===null&&abs(speed)>.1)orbit*=Math.exp(-dt*3)
- if(touring)orbit=2.45+.95*sin(now*.00012)
+ if(!input.look&&drag===null&&abs(speed)>.1){orbit*=Math.exp(-dt*3);if(!input.nod)tilt*=Math.exp(-dt*3)}
+ if(touring){orbit=2.45+.95*sin(now*.00012);tilt=0}
  const inverted=sim.q.x**2+sim.q.z**2>.46
  const delta=a-heading
  if(!inverted)heading+=Math.atan2(sin(delta),cos(delta))*(1-Math.exp(-dt*17))
@@ -1377,12 +1394,13 @@ function frame(now){
  if(touring)dist*=1.3
  if(selection!==2)dist+=reverse*1.7
  cam.position.set(x+dist*sin(t),y+(close?1.49:[1.9,5,1.18][view]),z+dist*cos(t))
+ if(selection!==PLANE&&selection!==HELI)tiltCamera(.05)
  keepCameraInside()
  if(course!==2){
    cam.position.y=max(cam.position.y,terrainHeight(cam.position.x,cam.position.z)+.55)
    // Lift the chase camera over ridgelines between the lens and truck.
    for(let f=.2;f<1;f+=.1){
-    const obstruction=terrainHeight(x+dist*sin(t)*f,z+dist*cos(t)*f)
+    const obstruction=terrainHeight(x+(cam.position.x-x)*f,z+(cam.position.z-z)*f)
     cam.position.y=max(cam.position.y,y+.25+(obstruction-y+.12)/f)
    }
  }
@@ -1396,14 +1414,21 @@ function frame(now){
    lookTarget.lerp(stuntSpot.set(loop.x,loop.y+loop.radius*.95,mid),stuntView)
  }
  if(selection===PLANE)flightCamera(dt,touring)
+ // From high above, aim at the vehicle instead of the road ahead.
+ if(tilt>0&&selection!==HELI){
+   const k=min(1,tilt)*.8*(1-stuntView)
+   lookTarget.x+=(x-lookTarget.x)*k;lookTarget.z+=(z-lookTarget.z)*k
+ }
  if(selection===HELI){
    const line=rescue.length
    const distance=[9+line*.42,4.5,13][view]
    cam.position.set(x+distance*sin(t),y+[4,9,2.5][view],z+distance*cos(t))
+   tiltCamera(-.7)
    keepCameraInside()
    if(course!==2)cam.position.y=max(cam.position.y,terrainHeight(cam.position.x,cam.position.z)+1)
    lookTarget.set(x,y-min(line+.7,y-terrainHeight(x,z))*.48,z)
  }
+ cameraGrounded=cam.position.y>wantedHeight+.001
  if(course===2&&stuntView<.1){
    const pivot=stuntSpot.set(x,sim.p.y+.46,z)
    const clear=clearDistance(pivot,cam.position,debris?.hides)
