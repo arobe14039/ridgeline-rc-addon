@@ -3,7 +3,7 @@
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const url=process.env.GAME_URL||'http://localhost:3000'
-const controls=['#map','#dash','#recover','#camera','#rescue','#garageBtn','#online','#menu','#joinLocal','#drift','#collective','.pedals [data-key=s]','.pedals [data-key=w]','#steeringWheel','#trial','#challenge','#soundHint']
+const controls=['#map','#dash','#recover','#camera','#rescue','#garageBtn','#online','#menu','#joinLocal','#drift','#collective','.pedals [data-key=s]','.pedals [data-key=w]','#steeringWheel','#trial','#challenge','#soundHint','#perfHud']
 // Touch screens move the tilt or altitude readout out of the dashboard.
 const phone=[...controls,'#lean']
 const problems=[]
@@ -12,7 +12,7 @@ function check(boxes,width,height,touch,label){
  assert.ok(boxes.length>5,label+' shows its controls')
  for(const [s,l,t,r,b] of boxes){
    if(!(l>=0&&t>=0&&r<=width&&b<=height))problems.push(label+': '+s+' is off screen')
-   if(touch&&!['#dash','#lean','#trial','#challenge'].includes(s)&&(r-l<44||b-t<44))problems.push(label+': '+s+' is under 44 px')
+   if(touch&&!['#dash','#lean','#trial','#challenge','#perfHud'].includes(s)&&(r-l<44||b-t<44))problems.push(label+': '+s+' is under 44 px')
  }
  boxes.forEach((a,i)=>boxes.slice(i+1).forEach(b=>
    a[3]<=b[1]+.5||b[3]<=a[1]+.5||a[4]<=b[2]+.5||b[4]<=a[2]+.5||problems.push(label+': '+a[0]+' overlaps '+b[0])))
@@ -23,6 +23,8 @@ function check(boxes,width,height,touch,label){
  async function open(options){
    const page=await browser.newPage(options)
    page.setDefaultTimeout(120000)
+   // The performance overlay has to fit beside everything else.
+   await page.addInitScript(()=>localStorage.setItem('ridgeline.perf','on'))
    page.on('pageerror',e=>errors.push(e.message))
    await page.route('**/game.js',async r=>{
      const response=await r.fetch()
@@ -34,7 +36,8 @@ function check(boxes,width,height,touch,label){
    await page.route('**/times.json*',r=>r.fulfill({json:{store:'0',boards:Object.fromEntries([1,'counter-rings'].map(id=>[id,['Sideways Badger','Midnight Lizard','Mmmmmmmmmmmmmmmm'].map((name,i)=>({name,vehicle:'apex-27',time:61.5+i,build:[],splits:[],ghost:null}))]))}}))
    await page.goto(url+'/?room=layout-'+Date.now()+Math.random())
    await page.waitForFunction(()=>window.tick&&document.querySelector('#players').textContent.includes('ONLINE'))
-   await page.evaluate(()=>tick(1))
+   await page.evaluate(()=>tick(5))
+   assert.match(await page.textContent('#perfHud'),/50FPS.*Picture.*×.*Course/s)
    return page
  }
  try{

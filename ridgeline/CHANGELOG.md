@@ -1,9 +1,31 @@
 # Changelog
 
-## 1.70.0
+## 1.73.0
 
 - Every lobby now has a four-letter code, shown at the top of the Online tab, not only race rooms.
 - **Join with a link** on the home screen is now **Join with a code**. It takes the code of any lobby or race, typed or picked with a controller. Pasting a room link there still works.
+
+## 1.72.0
+
+- **Menu → Settings → Performance → FPS overlay** shows live performance while you drive: FPS, the slowest 1% of frames, frame time, picture resolution, graphics level and course. Tablets and computers also show CPU and physics time, draws, triangles and ping. F9 still switches it.
+- The overlay stays on after a reload, works in split screen, and keeps clear of the driving controls on phones.
+- The JSON report includes the CPU time of each frame.
+
+## 1.71.0
+
+- The Kitchen's coffee cans, oranges and tire stacks are now real 3D scans. The cans carry a real label, ribbed steel sides and a plastic lid, the oranges have pitted peel and a stem, and the tires have real tread.
+- The Kitchen's traffic cones are rebuilt like RC scale rubber ones: a hollow, scuffed shell with two reflective sleeves on a heavy black base.
+- Coffee cans are their real size, a little shorter than the tins they replace.
+
+## 1.70.1
+
+- Split screen on iPad: shadows and lighting come back as bright as before if the iPad resets its graphics when a second player joins. Before, reflected light was lost until the page reloaded.
+- Both split-screen players share one sound output. A tap on either half can start sound, and sound that has frozen restarts, with a prompt to tap if the iPad needs one.
+
+## 1.70.0
+
+- The Backyard has a real sky: photographed clouds with the sun where the light comes from, and trees beyond the fence.
+- The sky no longer stays one flat color after switching to the Backyard from another course.
 
 ## 1.69.1
 

@@ -32,6 +32,7 @@ export function localPlayers(resize,canJoin,key,release,flying){
  }
  function leave(){
    if(!frame)return
+   frame.contentWindow?.localSound?.leave?.()
    frame.remove()
    frame=null;second=null;first=null
    body.classList.remove('duo','joiningLocal')
