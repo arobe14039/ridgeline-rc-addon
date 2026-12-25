@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.28.0
+
+- Added seven rock crawling trials for the Summit, Jeep and K10: Split Rock Slot, Devil’s Garden, The Staircase and Razorback Ridge at Red Rock Pass, Dish Stack and Flour Alps in the kitchen, and Blanket Mountain in the playroom.
+- Drive between marker posts from the first gate to the last. Touching a marker adds 5 seconds, attaching your winch 10 and a recovery 20.
+- Crawls use the same start prompt, saved bests and free-roam ghosts as time trials. Every trial start is marked in orange on the maps.
+
 ## 1.27.0
 
 - Rebuilt the High graphics image: HDR lighting with a film look, glow around bright highlights and miniature depth of field that keeps your vehicle and the track sharp.

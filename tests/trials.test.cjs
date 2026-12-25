@@ -22,7 +22,7 @@ function follow(){
 }
 window.tick=n=>{for(let i=0;i<n;i++)frame(last+1000/60);return [x,z,course,selection]}
 window.place=(x,z,a)=>{teleport({x,z,a});frame(last+20)}
-window.traffic=()=>trials.ghost?.toArray()??null
+window.traffic=()=>trials.ghosts[0]?.toArray()??null
 window.until=(text,seconds)=>{for(let i=0;i<seconds*60;i++){frame(last+1000/60);if($('trialNote').textContent.includes(text))return $('trialNote').textContent}return null}
 window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return gl.domElement.toDataURL('image/jpeg',.9)}`
    await r.fulfill({response,body})
@@ -125,7 +125,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  await touch.send('Emulation.setEmulatedMedia',{features:[{name:'pointer',value:'coarse'}]})
  await touch.send('Emulation.setTouchEmulationEnabled',{enabled:true})
  await touch.send('Emulation.setDeviceMetricsOverride',{width:390,height:780,deviceScaleFactor:1,mobile:true})
- assert.equal(await page.innerText('#challengeAccept'),'Tap to accept')
+ await page.waitForFunction(()=>document.querySelector('#challengeAccept').innerText==='Tap to accept')
  await touch.send('Emulation.setTouchEmulationEnabled',{enabled:false})
  await touch.send('Emulation.clearDeviceMetricsOverride')
  await page.click('#challengeAccept')
