@@ -1,7 +1,7 @@
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 ;(async()=>{
- const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']})
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']})
  try{
  const url=(process.env.GAME_URL||'http://localhost:3000')+'/?room=live-'+Date.now()
  const p=await b.newPage({viewport:{width:760,height:540}})

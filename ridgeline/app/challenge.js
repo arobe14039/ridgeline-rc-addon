@@ -35,6 +35,8 @@ export function createChallenge(guest){
  $('challengeAccept').onclick=accept
  return {accept,get visible(){return !!shown},
    set(list){offers=list;declined=null;display(null)},
+   // Offer again without driving away first.
+   renew(){declined=null},
    // After leaving an activity, wait until the driver comes back to the line.
    rest(p){declined=inRange(offers,p,true)},
    update(p,allowed){
