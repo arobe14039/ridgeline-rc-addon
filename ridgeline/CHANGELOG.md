@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.26.0
+
+- Rebuilt the High graphics image: HDR lighting with a film look, glow around bright highlights and miniature depth of field that keeps your vehicle and the track sharp.
+- Paint, chrome, glass and varnished wood now reflect the course you are driving on, including the sunset or storm sky in Red Rock Pass.
+- Red Rock Pass has lower sunlight with long shadows, sun shafts, layered cliffs, wind-rippled sand and softer clouds.
+- Sunlight falls through window panes across the Kitchen and Playroom, with sharper shadows and surface grain at tire scale. The Proving Ground now has shadows.
+- Hard cornering leaves tire marks and kicks up flour, lint or smoke on the indoor courses.
+- The garage has studio lighting and reflections.
+- Laptop graphics share the new lighting and colors but skip shadows, depth of field, glow and fine surface relief.
+
+## 1.25.0
+
+- Drive up to a start line on Kitchen Cup or Playroom Speedway and a challenge appears with the fastest time. Press X, or tap the button on a phone, to start at the line.
+- The fastest saved lap on each circuit now drives as a ghost in free roam, with a pale blue dot on the minimap.
+- Kitchen Cup always shows its start line.
+
+## 1.22.1
+
+- The steering stick now tilts ground vehicles left and right in the air as well as front and back. Center it to stop the roll. Works on Xbox controllers, keyboard and the phone wheel.
+
 ## 1.22.0
 
 - Apex 27 drifts can now be held. Tap the handbrake as you turn, then use throttle and steering to carry the slide. Lift, straighten or countersteer to regain grip. Steering into a high-speed slide has more lock.

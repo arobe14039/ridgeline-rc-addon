@@ -24,7 +24,7 @@ Choose a route and select **Start benchmark** to leave the room and start a priv
 
 Select **Graphics · High** at the bottom of the home screen or in the trail menu to switch to **Graphics · Laptop**. Press **F8** while driving to switch back and forth. Your browser saves the setting for this site and shares it between split-screen views. High remains the default.
 
-Laptop mode caps the 3D view at roughly 1280 × 720 pixels on a widescreen display. It reduces resolution further below 32 FPS and restores detail above 52 FPS. The interface stays sharp. Dynamic shadows and camera post-processing are disabled, and distant desert vegetation draws closer to the vehicle. The physics and network rates stay the same.
+Laptop mode caps the 3D view at roughly 1280 × 720 pixels on a widescreen display. It reduces resolution further below 32 FPS and restores detail above 52 FPS. The interface stays sharp. Dynamic shadows, fine surface relief and camera effects (depth of field, glow and contact shading) are disabled, and distant desert vegetation draws closer to the vehicle. The physics and network rates stay the same.
 
 ## Home screen and lobbies
 
@@ -96,7 +96,9 @@ Drivers can detach with T or D-pad right. The magnet ignores aircraft, trucks in
 
 ## Time trials
 
-On Kitchen Workshop or Playroom Speedway, pick a ground vehicle, open the trail menu and choose **Time trial**. You start in 4H behind the line. The clock runs from the line, and each finished lap starts the next one.
+On Kitchen Workshop or Playroom Speedway, drive a ground vehicle up to the start line. A challenge appears with the fastest time. Press **X** on the keyboard or controller, or tap the button on a phone, to accept. Near the line, X accepts instead of shifting or joining split screen. Player two on a shared keyboard presses **/**. Drive on to ignore it. You can also open the trail menu and choose **Time trial**.
+
+In free roam, the fastest lap saved in this browser on that circuit drives round as a ghost, whichever vehicle set it. It appears after someone finishes a lap. During a trial it makes way for the ghost of your own best lap in that vehicle. You start in 4H behind the line. The clock runs from the line, and each finished lap starts the next one.
 
 - The number under your best time compares you with your best lap at each checkpoint. Green is ahead, orange is behind.
 - A pale blue ghost drives your best lap. It appears once you have finished a lap and fades when it gets in your way.
@@ -147,7 +149,9 @@ Use the RC wheel at the lower left: hold it and slide left or right to steer. A 
 
 ### Air pitch control
 
-During a jump, pull the **left stick back** to raise the nose or push it forward to lower the nose. Keyboard: **Down arrow** raises the nose, **Up arrow** lowers it (use W/S for throttle separately). Phone: drag the **RC wheel down** to raise the nose or up to lower it; horizontal dragging still steers. Air control responds immediately and strongly while the wheels and body are off the ground, so a short pull visibly corrects a nose dive. It is not auto-leveling: holding input keeps rotating past level. Release to stop requesting pitch torque; push the other way to counter rotation. The helicopter and the loop rail keep their existing handling.
+During a jump, the steering stick also tilts the car. Push it **left or right** to tilt that way; center it to stop. On the keyboard use **Left** and **Right** or **A** and **D**, and on a phone drag the **RC wheel** sideways. Tilt begins at about half stick, so small steering corrections do not tip the car. If you are still steering from the ground at takeoff, tilt waits about half a second, so center the stick and push again to tilt at once.
+
+For the nose, pull the **left stick back** to raise the nose or push it forward to lower the nose. Keyboard: **Down arrow** raises the nose, **Up arrow** lowers it (use W/S for throttle separately). Phone: drag the **RC wheel down** to raise the nose or up to lower it. Air control responds immediately and strongly while the wheels and body are off the ground, so a short pull visibly corrects a nose dive. It is not auto-leveling: holding input keeps rotating past level. Release to stop requesting pitch torque; push the other way to counter rotation. The helicopter and the loop rail keep their existing handling.
 
 The first connected driver in each room hosts it. Open the game menu (Xbox Menu) and pick **Kitchen Workshop**, **Playroom Speedway**, **Red Rock Pass** or **Proving Ground**. Everyone in the room moves to the new course. Use the D-pad and A on a controller. Drivers joining later load the current course. If the host leaves, the longest-connected remaining driver takes over. Empty rooms and server restarts reset the course to Kitchen Workshop.
 

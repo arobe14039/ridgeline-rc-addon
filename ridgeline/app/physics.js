@@ -12,6 +12,10 @@ const HYSTERESIS=.4
 const REACTION=.4
 // Responsive player-controlled pitch, never an upright target or extra lift.
 export const AIR_PITCH={delay:0,slew:24,acceleration:18,rate:3}
+// Side tilt asks for a roll rate. The delay ignores hops over small bumps, the
+// dead zone ignores small steering corrections, and steering still held from
+// the ground waits longer so that lining up a landing does not tip the car.
+export const AIR_ROLL={delay:.1,held:.6,dead:.45,gain:14,limit:20,rate:2.4}
 const {abs,min,max,sin,cos,hypot}=Math
 const clamp=(x,l,h)=>max(l,min(h,x))
 export {heightField} from './height.js'
@@ -59,11 +63,12 @@ export class Crawler {
     this.omega=new V()
     this.driftMix=this.steer=this.drive=this.spin=this.throttle=0
     this.airTime=this.airControl=0
+    this.rolling=false;this.heldSide=0
     this.wheels=corners.map(([x,z])=>({x,z,speed:0,spin:0,reaction:0,slip:0,length:this.model.droop-9.81/(4*this.model.spring),load:0,shear:new V()}))
     // Settle the suspension at the recovery point before returning control.
     for(let i=0;i<130;i++)this.step(0,0,true)
   }
-  step(gas,steering,brake=false,low=false,chassis=localChassis,airPitch=0){
+  step(gas,steering,brake=false,low=false,chassis=localChassis,airPitch=0,airRoll=0){
     const {shell,radius}=this.model
     const d=this.model.drive
     const dt=STEP,base=this.supportHeight||this.height,{q,p,v,omega}=this
@@ -161,7 +166,7 @@ export class Crawler {
       chassis.load(index,tire,r.add(p))
     }
     const grounded=touching||this.wheels.some(w=>w.load>0)
-    if(grounded){this.airTime=this.airControl=0}
+    if(grounded){this.airTime=this.airControl=0;this.rolling=false;this.heldSide=abs(airRoll)>AIR_ROLL.dead?Math.sign(airRoll):0}
     else{
       this.airTime+=dt
       // The motor reacts against the chassis: spinning the wheels up lifts
@@ -176,6 +181,16 @@ export class Crawler {
         const rate=omega.dot(right)*Math.sign(this.airControl)
         const authority=clamp(1-rate/AIR_PITCH.rate,0,1)
         torque.addScaledVector(right,this.model.inertia[0]*AIR_PITCH.acceleration*this.airControl*authority)
+      }
+      // Positive input tilts left, like steering. Once used, centering the
+      // stick stops the roll where it is. Untouched jumps tumble naturally.
+      const stick=Number.isFinite(airRoll)?clamp(airRoll,-1,1):0
+      const tilt=Math.sign(stick)*max(0,abs(stick)-AIR_ROLL.dead)/(1-AIR_ROLL.dead)
+      if(Math.sign(tilt)!==this.heldSide)this.heldSide=0
+      if(this.airTime>(this.heldSide?AIR_ROLL.held:AIR_ROLL.delay)&&(tilt||this.rolling)){
+        this.rolling=true
+        const error=-tilt*AIR_ROLL.rate-omega.dot(nose)
+        torque.addScaledVector(nose,this.model.inertia[2]*clamp(error*AIR_ROLL.gain,-AIR_ROLL.limit,AIR_ROLL.limit))
       }
     }
     // Locked transfer case, reflected motor inertia, back EMF and ESC drag brake.

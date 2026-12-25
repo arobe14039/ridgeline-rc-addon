@@ -55,3 +55,14 @@ export function follow(sun,x,z,dx,dy,dz,texel){
  sun.target.position.copy(center)
  sun.position.set(dx,dy,dz).add(center)
 }
+// Off-screen window frames that only exist for the shadow map. They break flat
+// room light into sunlit panes across the course.
+export function windows(scene,{width,depth,height,x=0,z=0,pane=[17,23]}){
+ const matrices=[],o=new T.Object3D()
+ const bar=(u,v,w,d)=>{o.position.set(x+u,height,z+v);o.scale.set(w,.2,d);o.updateMatrix();matrices.push(o.matrix.clone())}
+ for(let u=-width/2,i=0;u<=width/2;u+=pane[0]/2,i++)bar(u,0,i%2?.4:1.9,depth)
+ for(let v=-depth/2,i=0;v<=depth/2;v+=pane[1]/3,i++)bar(0,v,width,i%3?.4:2.2)
+ const frames=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial({colorWrite:false,depthWrite:false}),matrices.length)
+ matrices.forEach((m,i)=>frames.setMatrixAt(i,m))
+ frames.castShadow=true;scene.add(frames)
+}

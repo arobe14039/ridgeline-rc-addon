@@ -1,6 +1,6 @@
 import {items,span,ramp} from './shared.js'
 import {furnish} from './workshop.js'
-import {follow} from './lighting.js'
+import {follow,windows} from './lighting.js'
 import {grain} from './surface.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
@@ -25,17 +25,18 @@ export function buildKitchen(){
  scene.background=scene.environment=pano
  scene.backgroundRotation.y=scene.environmentRotation.y=-.98
  scene.backgroundBlurriness=.02
- scene.environmentIntensity=.55
+ scene.environmentIntensity=.56
  scene.userData.studio={pano,panels:[[-.6,.75,7,4,0xffe2b8,9],[2.2,.9,2,9,0xcfe6ff,5],[1.1,1.35,3,3,0xfff4e2,5]]}
  scene.backgroundIntensity=1.12
- const sun=new T.DirectionalLight(0xffe0b8,3.1)
+ const sun=new T.DirectionalLight(0xffd9a6,5.2)
  sun.position.set(-19,27,-25);sun.target.position.set(0,0,-5)
  sun.castShadow=true
  sun.shadow.mapSize.set(3072,3072)
  Object.assign(sun.shadow.camera,{left:-28,right:28,bottom:-27,top:27,near:.5,far:85})
  sun.shadow.bias=-.00013;sun.shadow.normalBias=.023;sun.shadow.radius=2
- scene.add(sun,sun.target,new T.HemisphereLight(0xfff5ed,0xe6a372,.22))
- const bounce=new T.DirectionalLight(0xbdeaff,.4)
+ scene.add(sun,sun.target,new T.HemisphereLight(0xfff5ed,0xe6a372,.1))
+ windows(scene,{width:200,depth:220,height:19,z:tableCenter})
+ const bounce=new T.DirectionalLight(0xbdeaff,.3)
  bounce.position.set(9,7,9);scene.add(bounce)
  let seed=31
  const rand=()=> (seed=seed*16807%2147483647)/2147483647

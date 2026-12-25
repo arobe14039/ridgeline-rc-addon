@@ -76,6 +76,24 @@ dialog{background:#16191cf5;color:white;border:1px solid #ffffff42;border-radius
 body.editing #recovery{display:none}
 @media(max-height:520px){#recovery{top:22%}}
 </style>
+<div id="challenge" hidden><small>CHALLENGE</small><strong id="challengeTitle"></strong><small id="challengeDetail"></small><button id="challengeAccept"><span class="press">Press <kbd id="challengeKey">X</kbd> to accept</span><span class="tap">Tap to accept</span></button></div>
+<style>
+#challenge{position:absolute;left:50%;top:calc(4% + 62px);transform:translateX(-50%);z-index:1;text-align:center;white-space:nowrap;padding:13px 20px 15px;background:#101b26ed;border:1px solid #ff893e;border-radius:14px;animation:challenge .22s ease-out}
+#challengeTitle{display:block;font:27px/1.15 B;margin:4px 0}
+#challenge>small:first-child{color:#ffb376}#challengeDetail{color:#a9e8ff;letter-spacing:.5px;font-size:12px}
+#challengeAccept{background:#c9480f;margin-top:11px;min-height:44px;font-size:15px;padding:9px 18px}
+#challengeKey{display:inline-grid;place-items:center;width:25px;height:25px;padding:0;margin:0 4px;border-radius:50%;background:#236be0;border:0;font:14px A}
+#challenge .tap{display:none}
+@media(pointer:coarse){body:not(.controller) #challenge .press{display:none}body:not(.controller) #challenge .tap{display:inline}}
+body.touch:not(.controller) #challenge .press{display:none}body.touch:not(.controller) #challenge .tap{display:inline}
+.home #challenge,.editing #challenge,.challenged #joinLocal{display:none}
+.duo.challenged #joinLocal{display:block}
+.duo #challenge{top:calc(4% + 80px)}
+@media(max-width:930px),(pointer:coarse){#challenge{top:calc(4% + 100px)}#challengeTitle{font-size:22px}}
+@media(max-width:600px){#challenge{top:calc(4% + 136px)}}
+@keyframes challenge{from{opacity:0;transform:translate(-50%,-12px)}}
+@media(prefers-reduced-motion:reduce){#challenge{animation:none}}
+</style>
 <div id="trial" hidden><strong id="trialTime">0:00.000</strong><small id="trialBest"></small><div id="trialNote" role="status"></div><div><button id="trialRetry" title="Retry (B or D-pad left)">Retry</button><button id="trialExit">Exit</button></div></div>
 <style>
 #trial{position:absolute;left:50%;top:calc(4% + 58px);transform:translateX(-50%);text-align:center;pointer-events:none;text-shadow:0 2px 6px #000a}

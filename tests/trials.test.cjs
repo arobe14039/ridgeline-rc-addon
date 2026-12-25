@@ -13,14 +13,16 @@ const assert=require('node:assert/strict')
    const response=await r.fetch()
    const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replaceAll('gl.compileAsync(','Promise.resolve(')
      .replace('const input=run?{}:controller(dt)','const input=window.autopilot?follow():controller(dt)')
-     .replace('if(selection||course)trailCamera','if(!window.draw);else if(selection||course)trailCamera')+`
+     .replace('if(!laptop)trailCamera','if(!window.draw);else if(selection||course)trailCamera')+`
 function follow(){
- if(course===2){const {brake,...input}=pilot(sim);if(brake)input.brake=true;return input}
+ if(course===2){const {brake,airPitch,...input}=pilot(sim);input.pitch=airPitch;if(brake)input.brake=true;return input}
  const e=.2,d=raceLine(x,z),gx=(raceLine(x+e,z)-raceLine(x-e,z))/(2*e),gz=(raceLine(x,z+e)-raceLine(x,z-e))/(2*e)
  const pull=max(-1,min(1,d*.35)),turn=atan2(-(gz-pull*gx),gx+pull*gz)-a
  return {gas:window.gas??.5,steering:max(-1,min(1,atan2(sin(turn),cos(turn))*1.6))}
 }
 window.tick=n=>{for(let i=0;i<n;i++)frame(last+1000/60);return [x,z,course,selection]}
+window.place=(x,z,a)=>{teleport({x,z,a});frame(last+20)}
+window.traffic=()=>trials.ghost?.toArray()??null
 window.until=(text,seconds)=>{for(let i=0;i<seconds*60;i++){frame(last+1000/60);if($('trialNote').textContent.includes(text))return $('trialNote').textContent}return null}
 window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return gl.domElement.toDataURL('image/jpeg',.9)}`
    await r.fulfill({response,body})
@@ -38,8 +40,16 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  await page.waitForFunction(()=>window.tick&&document.querySelector('#players').textContent.includes('ONLINE'))
  await page.click('#menu')
  await page.getByRole('button',{name:/Apex 27/}).click()
- await page.click('#menu')
- await page.click('#trialStart')
+ // The prompt appears near the line and X accepts it instead of joining.
+ assert.equal(await page.isVisible('#challenge'),false)
+ await page.evaluate(()=>place(-17,44,-Math.PI/2))
+ assert.equal(await page.isVisible('#challenge'),true)
+ assert.equal(await text('challengeDetail'),'No time set yet')
+ assert.equal(await page.isVisible('#joinLocal'),false)
+ await shot('challenge')
+ await page.keyboard.press('x')
+ assert.equal(page.frames().length,1)
+ assert.equal(await page.isVisible('#challenge'),false)
  assert.equal(await page.isVisible('#trial'),true)
  assert.equal(await text('trialBest'),'NO BEST YET')
  assert.equal(await text('trialNote'),'Cross the line to start')
@@ -75,16 +85,48 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  await page.click('#menu')
  await page.getByRole('button',{name:/Summit 01/}).click()
  assert.equal(await text('trialBest'),'NO BEST YET')
+ await page.evaluate(()=>tick(2))
  await page.click('#trialExit')
  assert.equal(await page.isVisible('#trial'),false)
+ // Leaving a trial at the line does not ask again until the driver returns.
+ await page.evaluate(()=>tick(2))
+ assert.equal(await page.isVisible('#challenge'),false)
+ await page.evaluate(()=>{place(-30,20,Math.PI/2);place(-14,44,-Math.PI/2)})
+ assert.match(await text('challengeDetail'),/^Fastest 0:\d\d\.\d{3} · Apex 27$/)
+ // The fastest lap keeps driving in free roam, here in a different vehicle.
+ await page.evaluate(()=>{place(-20,44,-Math.PI/2);tick(30)})
+ const one=await page.evaluate(()=>traffic())
+ const two=await page.evaluate(()=>{tick(60);return traffic()})
+ assert.ok(Math.hypot(two[0]-one[0],two[2]-one[2])>2)
+ await page.evaluate(()=>{for(let i=0;i<6000;i++){tick(1);const g=traffic();if(g&&g[0]>-8&&g[0]<-4&&Math.abs(g[2]-44)<3)break}})
+ await shot('traffic')
+ // A controller already driving accepts with X without shifting.
+ await page.evaluate(()=>{window.pad={index:0,mapping:'standard',connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};navigator.getGamepads=()=>[pad];tick(2);place(-14,44,-Math.PI/2);tick(2);pad.buttons[2].pressed=true;tick(1);pad.buttons[2].pressed=false;tick(1)})
+ assert.equal(page.frames().length,1)
+ assert.equal(await page.isVisible('#trial'),true)
+ assert.equal(await text('gear'),'4H')
+ await page.evaluate(()=>{navigator.getGamepads=()=>[];tick(2)})
+ await page.click('#trialExit')
  await page.click('#menu')
  await page.getByRole('button',{name:/Apex 27/}).click()
  await page.click('#menu')
  assert.match(await text('trialStart'),/best 0:\d\d\.\d{3}/)
  await page.click('#courses button:nth-of-type(3)')
  await page.waitForFunction(()=>tick(1)[2]===2)
- await page.click('#menu')
- await page.click('#trialStart')
+ await page.evaluate(()=>place(-52,-50,-Math.PI/2))
+ await page.setViewportSize({width:390,height:780})
+ await page.evaluate(()=>tick(2))
+ await shot('phone-challenge')
+ const touch=await page.context().newCDPSession(page)
+ await touch.send('Emulation.setEmulatedMedia',{features:[{name:'pointer',value:'coarse'}]})
+ await touch.send('Emulation.setTouchEmulationEnabled',{enabled:true})
+ await touch.send('Emulation.setDeviceMetricsOverride',{width:390,height:780,deviceScaleFactor:1,mobile:true})
+ assert.equal(await page.innerText('#challengeAccept'),'Tap to accept')
+ await touch.send('Emulation.setTouchEmulationEnabled',{enabled:false})
+ await touch.send('Emulation.clearDeviceMetricsOverride')
+ await page.click('#challengeAccept')
+ await page.setViewportSize({width:1280,height:720})
+ assert.equal(await page.isVisible('#trial'),true)
  await shot('playroom-grid')
  await page.evaluate(()=>window.autopilot=true)
  assert.match(await page.evaluate(()=>until('First lap',200)),/First lap/)
