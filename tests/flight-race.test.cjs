@@ -18,9 +18,12 @@ const url=process.env.GAME_URL||'http://localhost:3000',room='flight-'+Date.now(
        .replace('if(quality.post)trailCamera','if(!window.draw);else if(quality.post)trailCamera')+`
 import {racePilot} from './airrace.js'
 import {flights} from './rings.js'
-let nav={lost:true},on=-1
+let nav={lost:true},on=-1,from=null
 function follow(){
  if(on!==course){on=course;nav={lost:true}}
+ // Put back at a hoop after a miss or a crash: find the route again.
+ if(!from||from.distanceTo(sim.p)>3)nav.lost=true
+ from=sim.p.clone()
  return racePilot(sim,flights[course],nav,{gas:.9,greedy:true})
 }
 window.tick=(n=1)=>{for(let i=0;i<n;i++)frame(last+1000/60)}
