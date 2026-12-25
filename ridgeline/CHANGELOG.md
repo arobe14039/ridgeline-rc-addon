@@ -7,6 +7,7 @@
 - Soup cans, fruit, balls and toy cubes now move the moment you touch them instead of a beat later.
 - Flags and crawl markers bend over and spring back. A marker you touch during a crawl stays down.
 - Loose objects end up in the same place for everyone in a lobby. Starting a trial or choosing Reset loose props puts them back.
+- The helicopter's swinging magnet knocks loose objects around.
 - Nine winch points moved a little so none stands on a trail, runway or starting spot.
 
 ## 1.34.0

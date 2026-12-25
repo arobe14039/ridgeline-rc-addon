@@ -550,7 +550,7 @@ function moveProps(dt){
  trials.bend(movers,dt)
  if(!debris)return
  const pace=hypot(sim.v.x,sim.v.z)
- const hit=debris.update(dt,rescue.live?[...movers,...rescue.toys]:movers)
+ const hit=debris.update(dt,[...movers,...rescue.toys])
  // A taxiing plane keeps its speed in one number.
  if(hit&&selection===PLANE&&!sim.air&&pace>.1)sim.pace*=min(1,hypot(sim.v.x,sim.v.z)/pace)
  if(!home.active&&!joining&&socket?.readyState===1){

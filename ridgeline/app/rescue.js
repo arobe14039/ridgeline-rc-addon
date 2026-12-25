@@ -59,7 +59,7 @@ export function createRescue(stages,send){
  const cable=new T.CylinderGeometry(.033,.033,1,7),vertical=new V(0,1,0)
  const hoists=new Map(),wire=new T.CylinderGeometry(.021,.021,1,6)
  const braid=new T.MeshStandardMaterial({color:0xaeb4b8,metalness:.6,roughness:.4})
- const lines=[],posts=new T.Group()
+ const lines=[],posts=new T.Group(),weight=[['cylinder',[.16,.33],[0,0,0]]]
  const f=new V(),arm=new V(),torque=new V()
  function course(scene,index,height){
    clear()
@@ -344,13 +344,10 @@ export function createRescue(stages,send){
    b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);held=sign}
    b.onlostpointercapture=()=>held=0
  }
-<<<<<<< HEAD
- return {course,clear,receive,menu,notify,release,update,pull,shove,height,
-   get toys(){return loose.map(o=>o.solid).filter(Boolean)},
-=======
- return {course,clear,receive,menu,notify,release,update,draw,pull,height,
+ return {course,clear,receive,menu,notify,release,update,draw,pull,shove,height,
+   // What loose objects can be hit by: server toys and swinging magnets.
+   get toys(){return [...live?loose.map(o=>o.solid).filter(Boolean):[],...[...hoists].map(([id,{magnet:{p}}])=>({id:'magnet'+id,shape:weight,p:p.position,q:p.quaternion}))]},
    get hoists(){return hoists},
->>>>>>> origin/main
    magnet(){send({action:'magnet'})},
    get loaded(){return own?.[2]===-2&&!!own[1]},
    get length(){return own?.[3]||2.5},
