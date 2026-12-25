@@ -23,7 +23,7 @@ window.fly=on=>{window.autopilot=on;route=null}
 window.tick=n=>{for(let i=0;i<n;i++)frame(last+1000/60);return {x,z,y:sim.p.y,air:sim.air,course,speed,alt:altitude(sim),stunt:sim.stunt,flown:trials.flown,wreck:sim.wreck}}
 window.until=(test,seconds)=>{const f=new Function('s','note','return '+test);for(let i=0;i<seconds*60;i++){const s=tick(1);if(f(s,$('trialNote').textContent))return {...s,note:$('trialNote').textContent,after:i/60}}return null}
 window.pick=i=>{choose(i);tick(1)}
-window.aloft=(x,y,z,a)=>{teleport({x,y,z,a,fly:true});tick(1)}
+window.runways=runways;Object.defineProperty(window,'course',{get:()=>course});window.aloft=(x,y,z,a)=>{teleport({x,y,z,a,fly:true});tick(1)}
 window.traffic=()=>trials.ghosts.length
 window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return gl.domElement.toDataURL('image/jpeg',.9)}`
    await r.fulfill({response,body})
@@ -59,7 +59,8 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  await page.evaluate(()=>tick(50));await shot('plane-roll-'+start)
  await page.evaluate(()=>tick(130))
  assert.match(await text('cableStatus'),/Barrel roll/)
- await page.keyboard.up('ArrowLeft');await page.evaluate(()=>tick(330))
+ await page.keyboard.up('ArrowLeft')
+ await page.evaluate(()=>{const {x,z,a}=runways[course][0];aloft(x,12,z,a);tick(20)})
  await page.keyboard.down('ArrowDown');await page.evaluate(()=>tick(95));await shot('plane-loop-'+start)
  await page.evaluate(()=>tick(130))
  assert.match(await text('cableStatus'),/Loop/)

@@ -173,7 +173,7 @@ export function soar(s,dt,{gas=0,steering=0,pitch=0,rudder=0},zone){
  // The horizon the nose drifts back to. In a banked pull it keeps the turn flat.
  const quiet=out?1:1-smooth(abs(sy),.05,.4)
  let nose=(s.climbOut?.24:0)-pitchNow
- nose=clamp(nose*(s.climbOut||out?3:.7+1.1*near),-1.2,1.2)*quiet+(1-quiet)*clamp(-pitchNow*1.3,-1,1)*steep*steep
+ nose=clamp(nose*(s.climbOut||out?3:1.1+.7*near),-1.2,1.2)*quiet+(1-quiet)*clamp(-pitchNow*1.3,-1,1)*steep*steep
  const free=idle>.5
  nose*=up.y>.2||free?1:.3
  if(up.y>.2||free){
