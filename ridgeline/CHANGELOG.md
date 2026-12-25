@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.50.0
+
+- Hovering pins mark every race, rock crawl and ring trial in free roam, with its name and how far away it is. They show through hills and objects, so you can find a start from across the course.
+- A flag is a race, a mountain is a crawl and a plane is a ring trial. You see the ones your vehicle can enter. The helicopter sees every race and crawl.
+- Where pins crowd together, the farther ones shrink to their symbol. Pins never cover buttons or gauges.
+- They disappear when a challenge starts and return when you leave it.
+
 ## 1.49.0
 
 - The Jeep is rebuilt as Axial's red SCX30 Jeep CJ-7 Renegade: hood stripes and lettering, gray body armor, GenRight roll cage and windshield banner, tube fenders, stinger front bumper, bucket seats and a detailed dashboard. The RC antenna stays.
