@@ -15,15 +15,15 @@ export function grain(material,{scale=1.4,tone=.16,bump=.02,gloss=.2}={}){
    `+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
     vec2 grainP=grainUv(),grainX=dFdx(grainP),grainY=dFdy(grainP);
     if(rich>.5)grainValue=grainAt(grainP);
-    diffuseColor.rgb*=1.+rich*(grainValue-.5)*2.*${values[1]};`)
+    diffuseColor.rgb*=1.+min(rich,1.)*(grainValue-.5)*2.*${values[1]};`)
     .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
     roughnessFactor=clamp(roughnessFactor+(grainValue-.5)*${values[3]},.04,1.);`)
     .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-    if(rich>.5&&vViewPosition.z<16.){
+    if(rich>.5&&vViewPosition.z<16.*rich){
       vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);
       float hx=grainAt(grainP+grainX)-grainValue,hy=grainAt(grainP+grainY)-grainValue;
       vec3 r1=cross(py,normal),r2=cross(normal,px);float det=dot(px,r1);
-      float fade=1.-smoothstep(9.,16.,vViewPosition.z);
+      float fade=1.-smoothstep(9.*rich,16.*rich,vViewPosition.z);
       vec3 slope=sign(det)*(hx*r1+hy*r2)*${values[2]}*fade;
       normal=normalize(abs(det)*normal-slope);
     }`)

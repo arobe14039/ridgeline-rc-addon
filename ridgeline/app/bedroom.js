@@ -551,7 +551,7 @@ export function* playroomSteps(){
  scene.add(flecks)
  let time=0
  return {scene,height:playHeight,solid:playHeight,loose,items:playItems,update(dt,x=0,z=0){
-   follow(sun,x,z,17,32,-31,60/3072)
+   follow(sun,x,z,17,32,-31)
    time+=dt
    flecks.position.set(.6*sin(time*.4),.3*sin(time*.6),.3*cos(time*.55))
    for(const w of wheels)w.rotation.y+=w.userData.spin*dt

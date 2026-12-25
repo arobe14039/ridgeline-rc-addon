@@ -37,7 +37,7 @@ Run three cold and warm passes on the affected laptop, a desktop and a phone. Re
 | Physical hardware | Goal | Status |
 | --- | --- | --- |
 | Desktop, High | 60 FPS and P95 ≤ 18 ms | Unverified |
-| Affected laptop, Laptop | 30 FPS and P95 ≤ 35 ms | Unverified |
+| Affected laptop, Low | 30 FPS and P95 ≤ 35 ms | Unverified |
 | Phone | 30 FPS and P95 ≤ 35 ms | Unverified |
 | Two local players | 30 FPS and P95 ≤ 35 ms | Unverified |
 
@@ -52,4 +52,4 @@ GAME_URL=http://localhost:3000 DEVICE="Laptop on AC" node tools/benchmark.cjs ba
 GAME_URL=http://localhost:3000 DEVICE="Laptop on AC" node tools/benchmark.cjs candidate baseline
 ```
 
-The default matrix runs five routes in both presets, three fresh browser contexts per combination, each followed by a warm run. Allow at least 90 minutes. Set ROUTE to cup, ridge, loop, flight or split, PRESET to high or laptop, and PASSES to a positive integer to shorten the run. CHROME can specify the browser executable. The runner writes individual reports, summary.json and a Markdown comparison with median results and deltas. Use the in-game tests on a physical phone.
+The default matrix runs five routes at all four levels, three fresh browser contexts per combination, each followed by a warm run. Allow at least three hours, or set PRESET to one level. Set ROUTE to cup, ridge, loop, flight or split, PRESET to high or laptop, and PASSES to a positive integer to shorten the run. CHROME can specify the browser executable. The runner writes individual reports, summary.json and a Markdown comparison with median results and deltas. Use the in-game tests on a physical phone.

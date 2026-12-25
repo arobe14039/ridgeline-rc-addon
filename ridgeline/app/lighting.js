@@ -47,7 +47,8 @@ export function light(gl,scene){
 }
 // Move a shadow camera with the player in whole texels so edges never crawl.
 const right=new T.Vector3(),up=new T.Vector3(),back=new T.Vector3(),center=new T.Vector3()
-export function follow(sun,x,z,dx,dy,dz,texel){
+export function follow(sun,x,z,dx,dy,dz){
+ const texel=(sun.shadow.camera.right-sun.shadow.camera.left)/sun.shadow.mapSize.x
  back.set(dx,dy,dz).normalize();right.set(0,1,0).cross(back).normalize();up.crossVectors(back,right)
  center.set(x,0,z)
  const a=center.dot(right),b=center.dot(up)

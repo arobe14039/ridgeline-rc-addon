@@ -9,7 +9,7 @@ const assert=require('node:assert/strict')
  page.on('request',req=>requests.push(req.url()))
  await page.route('**/game.js',async route=>{
    const response=await route.fetch()
-   const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replace('if(!laptop)trailCamera','if(false)trailCamera').replaceAll('gl.render(scene,cam)','void 0')+
+   const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replace('if(quality.post)trailCamera','if(false)trailCamera').replaceAll('gl.render(scene,cam)','void 0')+
    `\nwindow.driveState=()=>[sim.wheels.every(w=>Number.isFinite(w.hubSpeed)),sim.model.id,sim.p.z,sim.wheels.map(w=>w.length)]
      window.testFrames=n=>{for(let i=0;i<n;i++)frame(last+20)}`
    await route.fulfill({response,body})

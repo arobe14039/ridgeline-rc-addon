@@ -8,7 +8,7 @@ const output=process.argv[2]
 if(!output)throw Error('Supply an output directory')
 const runs=Number(process.env.PASSES||3)
 const subset=process.env.ROUTE
-const presets=process.env.PRESET?[process.env.PRESET]:['high','laptop']
+const presets=process.env.PRESET?[process.env.PRESET]:['low','medium','high','ultra']
 const median=a=>a.sort((x,y)=>x-y)[Math.floor(a.length/2)]
 const summary={}
 ;(async()=>{
