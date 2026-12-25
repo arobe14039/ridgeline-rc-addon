@@ -5,6 +5,7 @@ import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/R
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {steerAngle} from './physics.js'
 import {buildMidget} from './midget.js'
+import {buildGymkhana} from './gymkhana.js'
 const {PI,sin,cos}=Math, tau=2*PI,V=T.Vector3
 export function texture(w,h,paint){
  const c=document.createElement('canvas');c.width=w;c.height=h
@@ -1006,6 +1007,7 @@ function jeepLeaf(parent,x,z){
 export function buildVehicle(scene,config,color=config.color){
  if(config.body==='racer')return apex(scene,config)
  if(config.body==='midget')return buildMidget(scene,config)
+ if(config.body==='gymkhana')return buildGymkhana(scene,config)
  const model=config.base??config
  const p=group(scene),wheels=[]
  const key=model.id+':'+color
