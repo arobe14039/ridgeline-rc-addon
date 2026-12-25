@@ -1,15 +1,37 @@
 // Race control for one room, on the server. Drivers report their own gate
 // crossings; this decides phases, places and points. `move` puts the room on
-// another course.
+// another course, `crew` runs the computer drivers and `hire` gives each an id.
+import {recruit} from './crew.js'
 import {cups,tracks,finishOf,progress,order,standings,POINTS} from './race.js'
 export const TIMES={load:25000,count:4500,closing:45000,flag:3000,results:14000,final:60000,limit:720000}
+const SEATS=8
 const text=v=>typeof v==='string'&&/^[\w-]{8,64}$/.test(v)?v:null
-export function createRace(room,{move,now=Date.now}){
+export function createRace(room,{move,now=Date.now,crew:createCrew,hire}){
  let phase='lobby',cup=0,round=0,since=now(),until=Infinity,closing=null,dirty=true,serial=0
+ // Computer drivers take the places nobody else does.
+ let fill=true,crewed=false
  const entries=new Map()
  const race=()=>cups[cup].races[round],elapsed=()=>now()-since
- const all=()=>[...entries.values()],here=()=>all().filter(e=>e.socket),field=()=>all().filter(e=>e.racing)
+ const all=()=>[...entries.values()],here=()=>all().filter(e=>e.socket&&!e.bot),bots=()=>all().filter(e=>e.bot),field=()=>all().filter(e=>e.racing)
  const host=()=>room.drivers.values().next().value
+ const crew=createCrew?.({
+   ready(ids){
+     // A slow server takes fewer.
+     for(const [key,e] of entries)if(e.bot&&!ids.includes(e.socket.id))entries.delete(key)
+     for(const e of bots())e.loaded=true
+     dirty=true
+   },
+   rows(rows){for(const row of rows){const e=bots().find(e=>e.socket.id===row[0]);if(e)e.socket.state=row}},
+   gates(list){
+     if(phase!=='race')return
+     for(const [id,gate,at] of list){const e=bots().find(e=>e.socket.id===id);if(e?.gates===gate-1&&e.time===null)pass(e,at)}
+   },
+   fail:dismiss
+ })
+ function dismiss(){
+   for(const [key,e] of entries)if(e.bot){entries.delete(key);dirty=true}
+   crewed=false
+ }
  function enter(next,ms=Infinity){phase=next;since=now();until=since+ms;dirty=true}
  function join(s,seat){
    let key=text(seat)??'seat-'+s.id,entry=entries.get(key)
@@ -17,6 +39,7 @@ export function createRace(room,{move,now=Date.now}){
    if(entry?.socket&&now()-(entry.socket.lastUpdate??0)<3000){key='seat-'+s.id;entry=null}
    if(!entry)entries.set(key,entry={slot:serial++,car:cups[cup].cars[0],ready:false,racing:false,loaded:false,gates:0,at:0,time:null,points:0,gain:0,place:null,places:[]})
    entry.socket=s;entry.name=s.name;s.entry=entry
+   if(entries.size===1&&fill)crew?.warm(race().course)
    dirty=true
  }
  function leave(s){
@@ -27,7 +50,7 @@ export function createRace(room,{move,now=Date.now}){
  }
  function tidy(){for(const [key,e] of entries)if(!e.socket)entries.delete(key)}
  function lobby(){
-   tidy()
+   dismiss();crew?.stop();tidy()
    for(const e of entries.values())Object.assign(e,{ready:false,racing:false,points:0,gain:0,place:null,places:[],gates:0,time:null})
    round=0
    enter('lobby')
@@ -35,12 +58,37 @@ export function createRace(room,{move,now=Date.now}){
  }
  function load(next){
    round=next;closing=null
+   if(!next&&fill&&crew)staff()
+   // A player who joined during the cup takes the place of the last one.
+   const spare=standings(bots())
+   while(spare.length&&here().length+spare.length>SEATS)for(const [key,e] of entries)if(e===spare.at(-1)){entries.delete(key);spare.pop();break}
    // Leaders start at the back.
    const grid=round?standings(all()).reverse():all()
    let slot=0
    for(const e of grid)Object.assign(e,{racing:!!e.socket,ready:false,loaded:false,gates:0,at:0,time:null,gain:0,place:null,slot:e.socket?slot++:e.slot})
+   for(const e of bots())e.socket.state=null
    enter('load',TIMES.load)
    move(race().course)
+   crewed=spare.length>0
+   if(crewed)crew.load({...race(),bots:bots().map(e=>({id:e.socket.id,car:e.car,settings:e.settings,skill:e.skill,slot:e.slot}))})
+   else crew?.stop()
+ }
+ function staff(){
+   const people=here()
+   for(const bot of recruit(SEATS-people.length,cups[cup].cars,{names:people.map(e=>e.name),cars:people.map(e=>e.car)})){
+     const id=hire()
+     entries.set('bot-'+id,{...bot,bot:true,socket:{id,name:bot.name,state:null},points:0,places:[],slot:serial++})
+   }
+ }
+ function pass(e,reported){
+   // The car's own clock, within what a slow connection can explain.
+   const at=Math.max(e.at,Math.min(elapsed()+300,Math.max(elapsed()-2500,reported)))
+   e.gates++;e.at=at;dirty=true
+   if(e.gates===finishOf(race())){
+     e.time=Math.round(at)/1000
+     // Computer drivers never put the players under time pressure.
+     if(!e.bot)closing??=now()+TIMES.closing
+   }
  }
  function finish(){
    const track=tracks[race().course],list=field()
@@ -48,6 +96,9 @@ export function createRace(room,{move,now=Date.now}){
      const p=e.socket?.state
      e.far=e.socket?p?progress(track,e.gates,{x:p[1],z:p[2]}):e.gates:-1
    }
+   // With every player home, work out when the rest would have been.
+   if(list.every(e=>e.bot||e.time!==null))for(const e of list)
+     if(e.time===null&&e.far>0)e.time=Math.round(elapsed()*Math.max(1,finishOf(race())/e.far))/1000
    order(list).forEach((e,i)=>{
      e.place=i+1
      // Nothing for a car that never left the grid or a driver who left.
@@ -55,7 +106,10 @@ export function createRace(room,{move,now=Date.now}){
      e.points+=e.gain;e.places.push(e.place)
    })
    for(const e of all())e.ready=false
-   if(round+1<cups[cup].races.length)enter('results',TIMES.results)
+   if(round+1<cups[cup].races.length){
+     enter('results',TIMES.results)
+     if(crewed)crew.warm(cups[cup].races[round+1].course)
+   }
    else enter('final',TIMES.final)
  }
  // After the results screen, or as soon as everyone has seen it.
@@ -69,6 +123,7 @@ export function createRace(room,{move,now=Date.now}){
        for(const x of all()){x.ready=false;if(!cups[cup].cars.includes(x.car))x.car=cups[cup].cars[0]}
        dirty=true
      }
+     if(typeof packet.fill==='boolean'&&s===host()){fill=packet.fill;dirty=true}
      if(cups[cup].cars.includes(packet.car)){e.car=packet.car;dirty=true}
      if(typeof packet.ready==='boolean'){e.ready=packet.ready;dirty=true}
      if(here().every(x=>x.ready)||packet.start===true&&s===host())load(0)
@@ -76,13 +131,7 @@ export function createRace(room,{move,now=Date.now}){
    }
    if(packet.loaded===true&&phase==='load'){e.loaded=true;dirty=true}
    if(phase==='race'&&e.racing&&e.time===null&&packet.gate===e.gates+1&&Number.isFinite(packet.at)){
-     // The car's own clock, within what a slow connection can explain.
-     const at=Math.max(e.at,Math.min(elapsed()+300,Math.max(elapsed()-2500,packet.at)))
-     e.gates++;e.at=at;dirty=true
-     if(e.gates===finishOf(race())){
-       e.time=Math.round(at)/1000
-       closing??=now()+TIMES.closing
-     }
+     pass(e,packet.at)
    }
    if((phase==='results'||phase==='final')&&packet.ready===true){
      e.ready=true;dirty=true
@@ -90,12 +139,22 @@ export function createRace(room,{move,now=Date.now}){
    }
  }
  function tick(){
-   const racing=field().filter(e=>e.socket)
-   if(phase==='load'&&(racing.every(e=>e.loaded)||now()>=until))enter('count',TIMES.count)
+   const racing=field().filter(e=>e.socket),people=racing.filter(e=>!e.bot)
+   if(crewed&&phase==='race'){
+     // Computer drivers watch the players for contact and to keep up with them.
+     const cars=people.filter(e=>e.socket.state&&!e.socket.state[46])
+     crew.hear(cars.map(e=>e.socket.state),Object.fromEntries(cars.filter(e=>e.time===null).map(e=>[e.socket.id,e.gates])))
+   }
+   if(phase==='load'&&(racing.every(e=>e.loaded)||now()>=until)){
+     // Nobody waits for a computer.
+     if(!bots().every(e=>e.loaded)){dismiss();crew.stop()}
+     enter('count',TIMES.count)
+     if(crewed)crew.go(until)
+   }
    else if(phase==='count'&&now()>=until){const go=until;enter('race',TIMES.limit);since=go}
    else if(phase==='race'){
      // A moment to enjoy the flag once the last car is in.
-     if(racing.every(e=>e.time!==null))closing=Math.min(closing??Infinity,now()+(racing.length?TIMES.flag:0))
+     if(people.every(e=>e.time!==null))closing=Math.min(closing??Infinity,now()+(people.length?TIMES.flag:0))
      if(now()>=Math.min(until,closing??Infinity))finish()
    }else if(now()>=until)next()
    if(!dirty)return null
@@ -104,12 +163,15 @@ export function createRace(room,{move,now=Date.now}){
  }
  function snapshot(){
    const clock=phase==='count'?now()-until:phase==='race'?elapsed():Number.isFinite(until)?until-now():null
-   return {phase,cup,round,clock:clock===null?null:Math.round(clock),closing:closing!==null&&phase==='race'?Math.max(0,Math.round(closing-now())):null,
-     drivers:all().map(e=>({id:e.socket?.id??0,name:e.name,car:e.car,ready:e.ready,racing:e.racing,loaded:e.loaded,gates:e.gates,time:e.time,place:e.place,gain:e.gain,points:e.points,places:e.places,slot:e.slot}))}
+   return {phase,cup,round,fill:!!crew&&fill,clock:clock===null?null:Math.round(clock),closing:closing!==null&&phase==='race'?Math.max(0,Math.round(closing-now())):null,
+     drivers:all().map(e=>({id:e.socket?.id??0,name:e.name,...e.bot&&{bot:true},car:e.car,ready:e.ready,racing:e.racing,loaded:e.loaded,gates:e.gates,time:e.time,place:e.place,gain:e.gain,points:e.points,places:e.places,slot:e.slot}))}
  }
  return {join,leave,message,tick,snapshot,
    renamed(s){if(s.entry){s.entry.name=s.name;dirty=true}},
    // Only cars in the race, or waiting in the lobby, are on the course.
    drives:s=>phase==='lobby'||!!s.entry?.racing,
+   // Computer drivers on the course, each with an id and a state like a player.
+   get cars(){return bots().map(e=>e.socket)},
+   close(){crew?.close()},
    get phase(){return phase}}
 }

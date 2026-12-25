@@ -1,0 +1,84 @@
+// One player against seven computer drivers: the grid, the race, the results and
+// the next track. Set SHOTS to a folder to keep screenshots.
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+const url=process.env.GAME_URL||'http://localhost:3000'
+;(async()=>{
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']})
+ const errors=[]
+ try{
+ const page=await (await b.newContext({viewport:{width:1280,height:720}})).newPage()
+ page.setDefaultTimeout(+process.env.WAIT||90000)
+ page.on('pageerror',e=>{errors.push(e.message);console.log(e.stack)})
+ await page.addInitScript(()=>{localStorage.driverName??='Eve'})
+ await page.route('**/game.js',async r=>{
+   const response=await r.fetch()
+   const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replaceAll('gl.compileAsync(','Promise.resolve(')
+     .replace("import {raceTune} from './race.js'","import {raceTune,racingLine,tracks,Tracker} from './race.js'")
+     .replace('const input=run?{}:controller(dt)','const input=window.autopilot?follow():controller(dt)')
+     .replace('if(quality.post)trailCamera','if(!window.draw);else if(quality.post)trailCamera')+`
+let seen=null
+function follow(){
+ if(seen?.track!==tracks[course])seen=new Tracker(tracks[course])
+ return racingLine(tracks[course],sim,seen,window.pace??.7)
+}
+window.tick=(n=1)=>{for(let i=0;i<n;i++)frame(last+1000/60)}
+window.state=()=>({x:sim.p.x,z:sim.p.z,course,live:racing.live,others:[...others.values()].map(o=>({x:o.proxy.p.x,z:o.proxy.p.z,v:o.proxy.v.length(),paint:o.model.settings[0]}))})
+window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return gl.domElement.toDataURL('image/jpeg',.9)}
+setInterval(()=>tick(window.rush??1),16)`
+   await r.fulfill({response,body})
+ })
+ const shot=async name=>{
+   if(!process.env.SHOTS)return
+   const src=await page.evaluate(()=>shoot())
+   await page.evaluate(src=>{const i=new Image();i.id='still';i.src=src;i.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:-2';document.body.append(i);return i.decode()},src)
+   await page.screenshot({path:process.env.SHOTS+'/'+name+'.png'})
+   await page.evaluate(()=>document.getElementById('still').remove())
+ }
+ const state=()=>page.evaluate(()=>state()),text=s=>page.textContent(s)
+ await page.goto(url+'/?mode=race&room=bots-'+Date.now())
+ await page.waitForSelector('.rgo')
+ assert.match(await text('.rlist'),/7 computer drivers/)
+ await shot('bots-lobby')
+ await page.click('.rgo')
+ // ---- On the grid
+ await page.waitForFunction(()=>window.tick&&/^[123]$/.test(document.querySelector('#raceCall').textContent)&&state().others.length===7)
+ let s=await state()
+ assert.ok(s.others.every(o=>o.v<.3),'held on the grid')
+ s.others.forEach((o,i)=>{for(const p of [s,...s.others.slice(0,i)])assert.ok(Math.hypot(o.x-p.x,o.z-p.z)>2.2,'on separate grid slots')})
+ assert.equal(new Set(s.others.map(o=>o.paint)).size,7)
+ assert.equal(await text('#players'),'1 ONLINE')
+ await shot('bots-grid')
+ // ---- They race while the player waits, then the player follows.
+ await page.waitForFunction(()=>state().live)
+ await page.waitForFunction(()=>state().others.filter(o=>o.v>3).length>=6)
+ await page.evaluate(()=>window.autopilot=true)
+ await page.waitForTimeout(2500);await shot('bots-start')
+ await page.waitForFunction(()=>document.querySelectorAll('#raceOrder li').length===8)
+ await page.waitForTimeout(6000);await shot('bots-racing')
+ assert.notEqual(await text('#racePlace'),'1','the player is behind')
+ // Eight names fit beside the other controls.
+ for(const [width,height] of [[1280,720],[1024,640],[800,600]]){
+   await page.setViewportSize({width,height});await page.waitForTimeout(60)
+   const clash=await page.evaluate(()=>{const a=document.querySelector('#raceOrder').getBoundingClientRect();return ['#dash','.tl','#race','#map','#hints'].filter(s=>{const r=document.querySelector(s).getBoundingClientRect();return r.width&&a.right>r.left+.5&&r.right>a.left+.5&&a.bottom>r.top+.5&&r.bottom>a.top+.5})})
+   assert.deepEqual(clash,[],width+'x'+height)
+ }
+ await page.setViewportSize({width:1280,height:720})
+ // ---- To the flag at several times the speed, so the player wins.
+ await page.evaluate(()=>{window.rush=6})
+ await page.waitForFunction(()=>/Finish/.test(document.querySelector('#raceCall').textContent))
+ assert.match(await text('#raceCall'),/1st/)
+ await page.evaluate(()=>window.rush=1)
+ await page.waitForSelector('.rtable')
+ const rows=await page.$$eval('.rtable:first-of-type li',list=>list.map(e=>e.textContent))
+ console.log(rows.slice(0,8))
+ assert.equal(rows.slice(0,8).filter(t=>/CPU\+\d/.test(t)).length,7,'each computer driver has a time')
+ await shot('bots-results')
+ // ---- Next track, without waiting for anyone else
+ await page.click('.rgo')
+ await page.waitForFunction(()=>state().course===4&&state().live&&state().others.filter(o=>o.v>3).length>=6)
+ await page.waitForTimeout(3000);await shot('bots-yard')
+ assert.deepEqual(errors,[])
+ console.log('Racing against computer drivers passed')
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

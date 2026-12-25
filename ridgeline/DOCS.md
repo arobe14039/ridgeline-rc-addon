@@ -57,8 +57,10 @@ The first driver in the room is the host and picks the cup. Press **Ready** when
 - Finishes earn 10, 8, 6, 5, 4, 3, 2 and 1 points. The most points after the last track wins. Equal points go to the better single results.
 - After the first track, the leader starts at the back of the grid.
 - Drive through every part of the track in order. If you miss a checkpoint or leave the road, **Recover** (R or B) puts you back.
-- The race ends 45 seconds after the first car finishes. Cars still driving are placed by distance.
+- The race ends 45 seconds after the first player finishes. Cars still driving are placed by distance.
 - If you join during a race, you watch the leader and drive in the next one.
+
+**Computer drivers** take the places that no player does, so every race has eight cars. They push harder when a player is ahead and ease off when they lead. They score points, and are marked CPU in the results. The host can switch them off in the lobby. They run on the Home Assistant machine: about a fifth of one processor core and 100 MB of memory on a desktop computer while a race room is open. A slower machine gets fewer of them.
 
 ## Home screen and lobbies
 

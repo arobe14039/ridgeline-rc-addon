@@ -75,6 +75,11 @@ setInterval(()=>{if(!window.paused)tick(window.rush??1)},16)`
  const bo=await open('Bo',{viewport:{width:844,height:390},hasTouch:true,isMobile:true})
  await ann.waitForFunction(()=>document.querySelectorAll('.rlist li').length===2)
  assert.equal(await bo.isDisabled('[data-key=cup1]'),true)
+ // This race is for players only. race-bots.test.cjs has the computer drivers.
+ assert.match(await text(ann,'.rlist'),/6 computer drivers/);assert.equal(await bo.isDisabled('[data-key=fill]'),true)
+ await layout(ann,desks,'lobby with computer drivers');await layout(bo,phones,'lobby with computer drivers',true)
+ await ann.click('[data-key=fill]')
+ await bo.waitForFunction(()=>!/computer/.test(document.querySelector('.rlist').textContent))
  // The host switches cups, which swaps the cars on offer for everyone.
  await ann.click('[data-key=cup1]')
  await bo.waitForFunction(()=>state().selection===0)

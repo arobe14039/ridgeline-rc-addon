@@ -96,6 +96,7 @@ const server=require('http').createServer((req,res)=>{
 const {sharedRoom,updateTruck}=require('./room.js')
 const {createRoom,listLobbies}=require('./lobby.cjs')
 const {createRace}=require('./raceroom.js')
+const {createCrew}=require('./crew.js')
 let id=0
 const rooms=new Map()
 const hub=new WebSocketServer({server,maxPayload:1024})
@@ -122,7 +123,7 @@ hub.on('connection',(s,r)=>{
  const room=rooms.get(key)
  if(room.drivers.size>=8){s.close(4008,'Room full');return}
  room.shared??=sharedRoom(room)
- if(room.mode==='race')room.race??=createRace(room,{move:course=>moveRoom(room,course)})
+ if(room.mode==='race')room.race??=createRace(room,{move:course=>moveRoom(room,course),crew:createCrew,hire:()=>++id})
  s.full=true
  s.id=++id
  s.name=driverName(params.get('driver'))||'Driver '+s.id
@@ -137,7 +138,7 @@ hub.on('connection',(s,r)=>{
    room.drivers.delete(s)
    room.race?.leave(s)
    if(room.drivers.size)announce(room)
-   else {room.shared.reset(true);rooms.delete(key)}
+   else {room.race?.close();room.shared.reset(true);rooms.delete(key)}
  })
  s.on('error',()=>s.terminate())
  s.on('message',data=>{
@@ -177,7 +178,7 @@ setInterval(()=>{
    shared.advance(1/30)
    if(profile)worldMs+=performance.now()-stepStart
    shared.broadcast()
-   const states=JSON.stringify([...drivers].map(s=>s.state).filter(Boolean))
+   const states=JSON.stringify([...drivers,...race?.cars??[]].map(s=>s.state).filter(Boolean))
    for(const s of drivers)if(s.readyState===1&&!s.bufferedAmount)s.send(states)
  }
  if(profile){

@@ -199,7 +199,7 @@ export function sharedRoom(room){
  }
  function advance(dt){
    if(physics){
-     try{physics.step(drivers,dt)}
+     try{physics.step(room.race?new Set([...drivers,...room.race.cars]):drivers,dt)}
      catch(e){console.error('Shared prop simulation stopped',e);physics.dispose();physics=null;tick=0}
    }
    let load=0,tilt=0
