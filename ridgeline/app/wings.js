@@ -46,7 +46,8 @@ function axes(s){
 }
 // `zone` may add solids the height field cannot hold, such as a table top.
 // Bridges and decks overhead are not ground. Anything the wheels could reach is.
-const ground=(s,x,z,y=s.p.y)=>s.height(x,z,y-flightOf(s.model).gear-1.5)
+// `at` is the height of the part being checked: a raised road is open below it.
+const ground=(s,x,z,y=s.p.y,at=s.p.y)=>{const level=y-flightOf(s.model).gear-1.5;return s.height(x,z,level,at-level)}
 export function altitude(s){return s.p.y-flightOf(s.model).gear-ground(s,s.p.x,s.p.z)}
 
 // Height of the origin while the wheels are down and the nose is up by `tilt`.
@@ -281,9 +282,9 @@ export function soar(s,dt,{gas=0,steering=0,pitch=0,rudder=0},zone){
  }
  for(const [x,y,z] of flight.probes){
    point.set(x,y,z).applyQuaternion(s.q).add(p)
-   const over=ground(s,point.x,point.z,point.y+GEAR+1.5-.3)-point.y
+   const over=ground(s,point.x,point.z,point.y+GEAR+1.5-.3,point.y)-point.y
    if(zone?.solid?.(point.x,point.y,point.z)){crash(s);return}
-   if(over<=0||over>6&&s.height(point.x,point.z,point.y-1.9)<point.y)continue
+   if(over<=0||over>6&&s.height(point.x,point.z,point.y-1.9,1.9)<point.y)continue
    // A wingtip brushing the ground levels out. Anything solid is a crash.
    if(over<.4&&low-floor<1.3&&up.y>.55){p.y+=over*.5;v.y=max(v.y,.4);continue}
    crash(s);return
