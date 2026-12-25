@@ -24,6 +24,7 @@ Source files are under [ridgeline/app](../ridgeline/app).
 | SCX30 Jeep | jeep.js | Body, roll cage, cabin, decals and wheels of the CJ-7, in millimeters |
 | Drivetrain models | driveline.js | Visible motors, gearboxes, driveshafts, axles, steering and links of the Summit, K10 and Jeep. One skinned mesh per truck with a bone per moving part, plus a small-parts mesh hidden on Low and Medium |
 | Dynamics | jolt.js, physics.js, drivetrain.js, height.js | Jolt integration, contacts, terrain sampling, wheel slip, gearing, differentials and air control |
+| Things to pass under | covers.js | Decks, ramps and boards with open space below. By chassis height each is a floor, a wall or nothing. Holds vehicles under a deck, and lists rigid slabs for the loose objects. Tested by tests/under.test.mjs |
 | Flight and recovery | helicopter.js, hoist.js, rescue.js, shared.js | Hover and flight, the swinging hoist (same model in browser and server), winches, magnetic pickups, anchors and towing |
 | Planes | wings.js, rings.js, airplane.js, biplane.js, airfield.js | Fixed-wing flight model with one table of numbers per plane, runways, flying areas and ring courses as data, plane models, runway scenery and hoops |
 | Image pipeline | quality.js, render.js, lighting.js, surface.js | HDR target, contact shading, depth of field, bloom, film curve, reflection probes, snapped shadow cameras and procedural surface grain |

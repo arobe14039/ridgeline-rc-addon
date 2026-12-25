@@ -1,4 +1,5 @@
 import * as T from './node_modules/three/build/three.module.js'
+import {HEAD,roofOver,keepUnder} from './covers.js'
 const {sin,cos,exp,max,min}=Math
 // Self-levelling collective and cyclic control. A suspended load reduces climb and thrust.
 const angles=new T.Euler(0,0,0,'YXZ'),target=new T.Quaternion()
@@ -12,8 +13,9 @@ export function fly(s,dt,gas,turn,lift,strafe,loaded){
  v.x+=((-sin(a)*gas+cos(a)*strafe)*speed-v.x)*k
  v.z+=((-cos(a)*gas-sin(a)*strafe)*speed-v.z)*k
  v.y+=(collective-v.y)*(1-exp(-dt*6))
- p.addScaledVector(v,dt)
- const floor=s.height(p.x,p.z)+.85
+ const lid=roofOver(s,s.height,HEAD)
+ p.addScaledVector(v,dt);keepUnder(s,s.height,lid,HEAD)
+ const floor=s.height(p.x,p.z,p.y)+.85
  if(p.y<floor){p.y=floor;v.y=max(0,v.y)}
  if(p.y>floor+24){p.y=floor+24;v.y=min(0,v.y)}
  s.q.slerp(target.setFromEuler(angles.set(-gas*.23,a,-strafe*.28+turn*gas*.15)),k)

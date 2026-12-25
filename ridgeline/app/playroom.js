@@ -1,6 +1,7 @@
 // Playroom Speedway. A bedroom floor at die-cast scale with an oversized
 // orange stunt track. No renderer imports: the browser physics, the room
 // server and the tests all read the same layout.
+import {createCovers,plank} from './covers.js'
 const {abs,min,max,sin,cos,hypot,PI,floor,ceil,atan2,sqrt,sign,round}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x))
 const smooth=x=>clamp(x)**2*(3-2*clamp(x))
@@ -272,6 +273,17 @@ export const playItems=[
 ]
 export const playAnchors=[[-112,50],[-70,101],[70,101],[108,23],[108,-68],[47,-98],[-65,-98],[-111,-47],[-2,-6],[-28.5,-9],[-37,-46],[-50,42],[30,-30],[46,44],[-18,48],[62,-12],[8,24],[-55.5,-25],[66,-58],[-8,-58]]
 
+// The skateboard and its ruler ramp stand clear of the floor between the axles.
+const curl=(x,z)=>abs(x-board.x)<=board.length/2&&abs(z-board.z)<=board.width/2?board.h+max(0,abs(x-board.x)-board.length/2+4)*.3:-Infinity
+const leaning=(x,z)=>abs(x-board.x-board.length/2-4.5)<=4.5&&abs(z-board.z)<=2.2?max(0,board.h+.9-(x-board.x-board.length/2)*.36):-Infinity
+export const playCovers=createCovers([
+ {x:board.x,z:board.z,reach:14.6,top:curl,low:(x,z)=>curl(x,z)-.32},
+ {x:board.x+board.length/2+4.5,z:board.z,reach:5.1,top:leaning,low:(x,z)=>leaning(x,z)-.2}])
+export const playSlabs=[
+ plank({x:board.x,z:board.z,w:20,d:board.width,from:board.h,thick:.3}),
+ ...[-1,1].map(s=>plank({x:board.x+s*12,z:board.z,w:board.width,d:4,from:board.h+(s<0?1.2:0),to:board.h+(s<0?0:1.2),thick:.3,a:PI/2})),
+ plank({x:board.x+board.length/2+4.5,z:board.z,w:4.4,d:9,from:board.h+.9,to:0,thick:.18,a:PI/2})
+].map(o=>o.box)
 const bins=new Map()
 function zone(x,z,w,d,fn){
  for(let i=floor((x-w/2)/6);i<=floor((x+w/2)/6);i++)for(let j=floor((z-d/2)/6);j<=floor((z+d/2)/6);j++){
@@ -285,16 +297,16 @@ slab(bed);slab(chest);slab(shelf)
 zone(blanket.x,blanket.z,blanket.w,blanket.d,blanketHeight)
 zone(beanBag.x,beanBag.z,beanBag.r*2,beanBag.r*2,(u,v)=>beanBag.h*sqrt(max(0,1-(u*u+v*v)/beanBag.r**2)))
 // Skateboard deck with a ruler leaning on its east end.
-zone(board.x,board.z,board.length,board.width,u=>board.h+max(0,abs(u)-board.length/2+4)*.3)
-zone(board.x+board.length/2+4.5,board.z,9,4.4,u=>max(0,board.h+.9-(u+4.5)*.36))
+// Its axles and wheels, up to the underside.
+for(const s of [-1,1])zone(board.x+s*8.6,board.z,1.9,board.width,()=>board.h-.3)
 zone(pillow.x,pillow.z,pillow.w,pillow.d,(u,v)=>bedTop+pillow.h*sqrt(max(0,1-(2*u/pillow.w)**2-(2*v/pillow.d)**2)))
 for(const [x,z,w,d,h] of storybooks)zone(x,z,w,d,()=>h)
 for(const [x,z,n] of blocks)zone(x,z,BLOCK,BLOCK,()=>n*BLOCK)
 for(const [x,z,r,h] of posts)zone(x,z,r*2,r*2,(u,v)=>u*u+v*v<=r*r?h:0)
-export function floorAt(x,z){
+export function floorAt(x,z,y,head){
  if(offRoom(x,z))return wallHeight
  const entries=bins.get(cellKey(floor(x/6),floor(z/6)))
- let h=0
+ let h=max(0,playCovers.top(x,z,y,head))
  if(entries)for(const sample of entries)h=max(h,sample(x,z))
  return h
 }
@@ -305,10 +317,10 @@ export function playGrip(x,z){
  return .97
 }
 // Third argument: chassis height, so a bridge overhead is not a floor.
-export function playHeight(x,z,y=Infinity){
- return max(floorAt(x,z),deckAt(x,z,y))
+export function playHeight(x,z,y=Infinity,head){
+ return max(floorAt(x,z,y,head),deckAt(x,z,y))
 }
-playHeight.grip=playGrip
+playHeight.grip=playGrip;playHeight.roof=playCovers.roof
 
 // ---- Rails, boosters and the demo driver ----------------------------------
 // Side rails hold the low racer on the deck. Trucks climb over them.
