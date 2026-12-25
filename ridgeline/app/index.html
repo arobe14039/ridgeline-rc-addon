@@ -73,9 +73,8 @@ header{display:contents}
 #driver input:focus{outline:2px solid #ff8a4a;outline-offset:1px}#driver #driverError{margin:6px 0;min-height:21px;color:#ffc09a}
 #driver form>div{display:flex;gap:10px}#driver button{flex:1;min-height:48px;font-size:15px}#driver #driverSave{background:var(--hot);color:var(--ink)}
 /* ---- Time trial ------------------------------------------------------- */
-/* Only a controller player can still be silent: a tap already starts sound. */
 #soundHint{position:absolute;left:50%;bottom:calc(var(--b) + 52px);transform:translateX(-50%);max-width:90vw;padding:12px 18px;border-radius:12px;background:#0c1218eb;border:1px solid var(--hot);color:#fff;text-align:center;pointer-events:none}
-#soundHint[hidden],.home #soundHint,.editing #soundHint,.guest #soundHint,.touch:not(.controller) #soundHint{display:none}
+#soundHint[hidden],.home #soundHint,.editing #soundHint,.guest #soundHint{display:none}
 #trial{left:50%;top:var(--t);transform:translateX(-50%);display:grid;justify-items:center;pointer-events:none;text-align:center}
 .clock{display:flex;align-items:center;gap:8px;padding:8px;border-radius:14px;background:var(--plate);border:1px solid var(--line)}
 .clock>div{min-width:172px}

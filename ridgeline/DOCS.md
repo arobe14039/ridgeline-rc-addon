@@ -312,6 +312,8 @@ The Kitchen's offroad end uses Poly Haven's CC0 scans [CheeseBox 01](https://pol
 
 ## Sound
 
+On iPad, tap the game once after opening it from the Home Screen. In **Settings → Display and sound**, turn **Sound** on and tap **Test sound** for a short tone. If it stays silent, check media volume and the selected output in Control Center. Older iPadOS releases may also require Silent Mode to be off.
+
 Sound starts after a click, tap or key press. Browsers do not count controller buttons, so when you play with a controller alone the game asks you to click or press any key once. To skip that in Chrome or Edge, open the site settings from the icon beside the address and set Sound or Media autoplay to Allow. Settings has a Sound switch, saved in this browser. Sound pauses in menus and the garage.
 
 - Motors: the trail trucks have brushed motors with audible gears, the Apex and the MG Midget smoother brushless ones. Pitch follows the real motor speed, so gearing and motor upgrades change it, and a motor under load growls. The Sportsman has a four-stroke engine that idles at a stop and revs ahead of its belt drive.

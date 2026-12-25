@@ -33,12 +33,12 @@ const {writeFileSync}=require('node:fs')
      throw Error('Home music must be quiet, audible and fade to silence on exit')
    window.render=async({vehicle=0,seconds=3,at='wood',script,mute})=>{
      const ctx=new OfflineAudioContext(2,seconds*44100,44100),mixer=engine(ctx,load)
-     // Buffers have to be decoded before the clock starts.
-     await new Promise(r=>setTimeout(r,900))
      const [course,x,z]=Array.isArray(at)?at:spots[at],model=vehicles[vehicle].body==='heli'||vehicles[vehicle].body==='plane'?vehicles[vehicle]:tune(vehicles[vehicle])
      const sim={model,p:new V(x,1,z),v:new V(),omega:new V(),yaw:0,height:()=>0,drive:0,throttle:0,steer:0,rotor:.2,depth:0,mud:0,
        wheels:[0,1,2,3].map(()=>({load:2.45,slip:0,length:.2}))}
      mixer.volume(mute?0:.85);mixer.visit(course)
+     // visit starts the course ambience decode. Give it the same head start as vehicle loops.
+     await new Promise(r=>setTimeout(r,900))
      const step=1024/44100
      for(let t=step;t<seconds;t+=step)ctx.suspend(t).then(()=>{
        const state={course,low:false,dt:step,impact:0,hit:0,...eval('('+script+')')(sim,t,mixer)}

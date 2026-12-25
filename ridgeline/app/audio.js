@@ -296,7 +296,15 @@ export function engine(ctx,load){
    o.start(t);o.stop(t+length+.05)
  }
  for(const name of ['hits',...loops])ready(name)
- return {drive,knock,visit,tone,volume:v=>set(master.gain,v,.03)}
+ // WebKit needs a source started synchronously within the tap, before
+ // the recorded loops have finished decoding.
+ function prime(){
+   const source=ctx.createBufferSource()
+   source.buffer=ctx.createBuffer(1,1,ctx.sampleRate)
+   source.connect(master)
+   source.start()
+ }
+ return {drive,knock,visit,tone,prime,volume:v=>set(master.gain,v,.03)}
 }
 
 // A slow eight-bar phrase. Schedule against the audio clock so the camera
@@ -364,44 +372,110 @@ export function createSound(){
    theme?.(enabled&&!document.hidden&&document.body.classList.contains('home'))
    mixer?.volume(enabled&&!paused&&!document.hidden ? .85 : 0)
  }
- function unlock(){
-   if(!Audio||failed||!enabled)return
+ // iPadOS can route Web Audio through the ringer even in a Home Screen app.
+ // Request media playback before constructing the context and after interruptions.
+ function playback(){
+   try{
+     const session=navigator.audioSession
+     if(session&&session.type!=='playback')session.type='playback'
+   }catch{} // Optional API, unavailable on older Safari releases.
+ }
+ let needsTap=true,inBackground=false
+ function unlock(event){
+   if(!Audio||!enabled||document.hidden||inBackground||failed&&!event)return
+   if(ctx?.state==='running'&&!needsTap)return
+   playback()
    try{
      if(!ctx||ctx.state==='closed'){
-       ctx=new Audio();mixer=engine(ctx,load)
+       theme?.(false);theme=null
+       ctx=new Audio()
+       mixer=engine(ctx,load)
        if(document.body.classList.contains('home'))theme=homeTheme(ctx)
        volume()
      }
      if(ctx.state!=='running')ctx.resume().catch(()=>{})
-   }catch(error){failed=true;console.error('Sound failed to start',error)}
+     if(needsTap||ctx.state!=='running')mixer.prime()
+     needsTap=event?.type==='pointerdown'&&event.pointerType==='touch';failed=false
+   }catch(error){
+     failed=true;needsTap=true
+     ctx?.close().catch(()=>{})
+     ctx=mixer=null
+     console.warn('Sound will retry on the next tap',error)
+   }
  }
- for(const event of ['pointerdown','pointerup','click','keydown'])window.addEventListener(event,unlock,{capture:true})
- document.addEventListener('visibilitychange',volume)
- // Browsers keep audio suspended until a click, tap or key. A controller button
- // does not count, so a controller-only player has to be told.
+ for(const event of ['touchend','pointerdown','pointerup','click','keydown'])
+   window.addEventListener(event,unlock,{capture:true,passive:true})
+ function background(){
+   inBackground=true;needsTap=true
+   theme?.(false);mixer?.volume(0)
+   if(ctx?.state==='running'){
+     const current=ctx
+     current.suspend().then(()=>{
+       if(current===ctx&&!document.hidden&&!inBackground&&enabled)return current.resume()
+     }).catch(()=>{})
+   }
+ }
+ function foreground(){
+   if(document.hidden)return
+   inBackground=false
+   if(!ctx)return
+   volume()
+   if(enabled){
+     playback()
+     // A running context can still have a frozen clock on return to iPadOS.
+     if(ctx.state!=='closed')ctx.resume().catch(()=>{})
+     else unlock()
+   }
+ }
+ document.addEventListener('visibilitychange',()=>document.hidden?background():foreground())
+ window.addEventListener('pagehide',background)
+ window.addEventListener('pageshow',foreground)
  function status(dt){
    const silent=enabled&&!failed&&ctx?.state!=='running'
    quiet=silent?quiet+dt:0
-   if(silent&&(retry-=dt)<=0&&navigator.userActivation?.hasBeenActive){retry=1;unlock()}
+   if(silent&&(retry-=dt)<=0&&(ctx||navigator.userActivation?.hasBeenActive)){retry=1;unlock()}
    if(!enabled)remind-=dt
-   const text=!Audio||failed?'':quiet>.7?'Click or press any key to turn on sound':!enabled&&remind>0?'Sound is off. Turn it on in Settings':''
+   let text=''
+   if(Audio){
+     if(!enabled&&remind>0)text='Sound is off. Turn it on in Settings'
+     else if(enabled&&failed)text='Tap to retry sound'
+     else if(quiet>.7)text=navigator.maxTouchPoints?'Tap to turn on sound':'Click or press any key to turn on sound'
+   }
    if(!hint||hint.textContent===text)return
    hint.textContent=text;hint.hidden=!text
  }
  function menu(container){
    const b=document.createElement('button')
    b.id='sound'
+   const test=document.createElement('button')
+   test.id='testSound';test.textContent='Test sound'
+   test.onclick=e=>{
+     unlock(e)
+     if(!ctx||!enabled)return
+     // The settings menu mutes the driving mixer, so audition separately.
+     const voice=ctx.createOscillator(),level=ctx.createGain(),t=ctx.currentTime
+     voice.connect(level);level.connect(ctx.destination)
+     level.gain.setValueAtTime(0,t)
+     level.gain.linearRampToValueAtTime(.09,t+.015)
+     level.gain.exponentialRampToValueAtTime(.0001,t+.55)
+     voice.start(t);voice.stop(t+.56)
+   }
    const label=()=>{
-     b.disabled=!Audio||failed
+     b.disabled=!Audio
+     test.disabled=!enabled||!Audio
      b.textContent=b.disabled?'Sound unavailable':'Sound · '+(enabled?'On':'Off')
      b.setAttribute('aria-pressed',String(enabled))
    }
-   b.onclick=()=>{
+   b.onclick=e=>{
      enabled=!enabled;remind=0
      try{localStorage.setItem('sound',enabled?'on':'off')}catch{}
-     unlock();volume();label()
+     if(!enabled){
+       needsTap=true
+       try{if(navigator.audioSession?.type==='playback')navigator.audioSession.type='auto'}catch{}
+     }
+     unlock(e);volume();label()
    }
-   label();container.append(b)
+   label();container.append(b,test)
  }
  if(Audio&&enabled)for(const name of ['hits',...loops])load(name).catch(()=>{})
  // state: {low, course, dt, impact, hit, loaded, attached}. impact is how hard
