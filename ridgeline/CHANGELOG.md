@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.79.0
+
+- Building your car before a race is now a stage of its own. The car drives onto a turntable, and four reels for color, wheels, rear and front spin up and down. Old parts fly off, new ones land on the car, and it drives off when you lock it in.
+- Every pick is a real 3D part: mesh, dish and paddle wheels, wings, wheelie bars, splitters, light bars, crash bars and more, with separate sets for cars, trucks and the KDX200.
+- Everyone sees your build in the race, and computer drivers arrive with random parts of their own.
+- Parts still trade one percentage point between speed, launch and grip, so no build is ahead. Color is for looks only. Your last build of each vehicle is remembered.
+- Works with a controller, touch, mouse, keyboard and both halves of split screen.
+
 ## 1.78.0
 
 - Controllers rumble now, in every vehicle. You feel landings and crashes by how hard they are, rough ground, sliding tires, the KDX200 and Sportsman engines, the strain of a hard turn in a plane, and the helicopter's rotor and magnet. The race start lights and laps are felt too.

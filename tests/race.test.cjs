@@ -90,6 +90,12 @@ setInterval(()=>{if(!window.paused)tick(window.rush??1)},16)`
  await ann.click('[data-key=cup0]')
  await bo.waitForSelector('[data-key=car6]')
  await bo.tap('[data-key=car6]');await ann.click('[data-key=car7]')
+ // Each builds a different car, one with a mouse and one by touch.
+ await ann.click('#builder [data-key=down1]');await bo.tap('#builder [data-key=up2]')
+ await ann.waitForFunction(()=>document.querySelector('.bpart').textContent==='Gold mesh slicks')
+ await bo.waitForFunction(()=>document.querySelector('.bpart').textContent==='Wheelie bar')
+ await ann.click('#builder .bgo');await bo.tap('#builder .bgo')
+ await ann.waitForSelector('.rbuilt');await bo.waitForSelector('.rbuilt')
  await ann.waitForFunction(()=>/MG Midget/.test(document.querySelector('.rlist').textContent)&&state().selection===7)
  // The arrow keys and Enter work the lobby.
  await ann.keyboard.press('ArrowDown');await ann.keyboard.press('ArrowUp')
@@ -97,7 +103,6 @@ setInterval(()=>{if(!window.paused)tick(window.rush??1)},16)`
  await shot(ann,'lobby');await shot(bo,'lobby-phone')
  await layout(ann,desks,'lobby');await layout(bo,phones,'lobby',true)
  await ann.setViewportSize({width:1280,height:720});await bo.setViewportSize({width:844,height:390})
- for(let i=0;i<3;i++){await ann.click('.rconfirm');await bo.tap('.rconfirm')}
  await bo.tap('.rgo')
  await ann.waitForFunction(()=>/1 of 2 ready/.test(document.querySelector('.rfoot').textContent))
  // ---- Start

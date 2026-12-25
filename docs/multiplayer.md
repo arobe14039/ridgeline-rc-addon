@@ -56,6 +56,8 @@ Every room has a four-letter code, sent to its drivers with the host and course.
 
 `race.js` holds the rules both sides share: cups, grid, order and points. `raceroom.js` runs one race room on the server through lobby, load, count, race, results and final. `racing.js` is the browser side.
 
+A driver's build is four numbers, `[color, wheels, rear, front]`, sent as `setup`. `raceparts.js` names the parts and holds what each one trades; the server checks builds with it, so it must not import three.js. `racekit.js` models the parts and fits them to a vehicle at the mounting points in `mounts`. `builder.js` is the build screen. It draws on the game's own canvas and makes the part pictures with the same models. A new race vehicle needs its mounting points, and a list of names if it is neither a car, a truck nor a bike.
+
 Each browser reports its own gate crossings with its own race clock, so a slow connection does not cost time. The server accepts gates only in order and limits the clock to 2.5 seconds behind its own. Crossings are sent again after a lost connection. The `seat` in the socket address, kept per browser tab, hands a returning driver the same place in the race. Race rooms refuse course changes, cables and prop resets, and ignore the position of anyone who is not in the race.
 
 The room server also runs the items. `items.js` holds the boxes, the odds and what happens on the road, and works from the car positions that browsers send anyway. It sends news of boxes, traps and hits as `items` messages. Each browser then applies the effect to its own car through `effects.js`, and the computer drivers' thread uses the same file for theirs. `raceitems.js` draws it all and `itemmodels.js` holds the models. Browsers send only `use`.

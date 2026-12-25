@@ -74,7 +74,7 @@ setInterval(()=>tick(1),16)`
  for(let i=4;i--;){await host.evaluate(()=>document.querySelector('[data-key=less]').click());await host.waitForFunction(n=>document.querySelector('.rcount b').textContent===n,String(i+2))}
  for(const page of [ann,bo]){
    await page.evaluate(()=>{document.querySelector('.rcars button').click()})
-   for(let i=0;i<3;i++)await page.evaluate(()=>document.querySelector('.rconfirm').click())
+   await page.evaluate(()=>document.querySelector('#builder .bgo').click());await page.waitForSelector('.rbuilt')
    await page.evaluate(()=>document.querySelector('.rgo').click())
  }
  await ann.waitForFunction(()=>state().live)
