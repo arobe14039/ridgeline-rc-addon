@@ -20,7 +20,7 @@ function creep(){
  const yaw=atan2(x-g.x-g.dx*.5,z-g.z-g.dz*.5)
  return {gas:max(.25,min(1,(1.3-speed)*2.5)),steering:max(-1,min(1,2.5*sin(yaw-a)))}
 }
-window.tick=n=>{for(let i=0;i<n;i++)frame(last+1000/60);return [x,z,course,low]}
+window.tick=n=>{for(let i=0;i<n;i++)frame(last+1000/60);return [x,z,arrival||joining?-1:course,low]}
 window.until=(text,seconds)=>{for(let i=0;i<seconds*60;i++){frame(last+1000/60);if($('trialNote').textContent.includes(text))return $('trialNote').textContent}return null}
 window.place=(x,z,a)=>{teleport({x,z,a});frame(last+20)}
 window.approach=id=>{const s=events.find(e=>e.id===id).start;place(s.x,s.z,s.a)}
