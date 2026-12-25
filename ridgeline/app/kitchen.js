@@ -1,5 +1,7 @@
 import {items,span,ramp} from './shared.js'
 import {furnish} from './workshop.js'
+import {follow,windows} from './lighting.js'
+import {grain} from './surface.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -23,16 +25,18 @@ export function buildKitchen(){
  scene.background=scene.environment=pano
  scene.backgroundRotation.y=scene.environmentRotation.y=-.98
  scene.backgroundBlurriness=.02
- scene.environmentIntensity=.62
+ scene.environmentIntensity=.56
+ scene.userData.studio={pano,panels:[[-.6,.75,7,4,0xffe2b8,9],[2.2,.9,2,9,0xcfe6ff,5],[1.1,1.35,3,3,0xfff4e2,5]]}
  scene.backgroundIntensity=1.12
- const sun=new T.DirectionalLight(0xffe0ad,2.55)
+ const sun=new T.DirectionalLight(0xffd9a6,5.2)
  sun.position.set(-19,27,-25);sun.target.position.set(0,0,-5)
  sun.castShadow=true
- sun.shadow.mapSize.set(2048,2048)
+ sun.shadow.mapSize.set(3072,3072)
  Object.assign(sun.shadow.camera,{left:-28,right:28,bottom:-27,top:27,near:.5,far:85})
  sun.shadow.bias=-.00013;sun.shadow.normalBias=.023;sun.shadow.radius=2
- scene.add(sun,sun.target,new T.HemisphereLight(0xfff5ed,0xe6a372,.85))
- const bounce=new T.DirectionalLight(0xbdeaff,.64)
+ scene.add(sun,sun.target,new T.HemisphereLight(0xfff5ed,0xe6a372,.1))
+ windows(scene,{width:200,depth:220,height:19,z:tableCenter})
+ const bounce=new T.DirectionalLight(0xbdeaff,.3)
  bounce.position.set(9,7,9);scene.add(bounce)
  let seed=31
  const rand=()=> (seed=seed*16807%2147483647)/2147483647
@@ -91,7 +95,7 @@ export function buildKitchen(){
  const shade=(x,z,w,d,y=.012)=>add(new T.PlaneGeometry(w,d),shadow,x,y,z,-PI/2)
  const wood=image('oak.jpg')
  wood.wrapS=wood.wrapT=T.RepeatWrapping;wood.repeat.set(2,1.7*tableDepth/110);wood.anisotropy=8
- const oak=mat(0xffdbb1,{map:wood,bumpMap:wood,bumpScale:.04,roughness:.4})
+ const oak=grain(mat(0xffdbb1,{map:wood,bumpMap:wood,bumpScale:.09,roughness:.36}),{scale:1.1,tone:.1,bump:.004,gloss:.34})
  // Join the old worktop to the rest of the counter without stretching its grain.
  for(const x of [-tableWidth/3,0,tableWidth/3])for(const z of [-tableDepth/3,0,tableDepth/3]){
    box(oak,x,-.63,z+tableCenter,tableWidth/3,1.26,tableDepth/3,.055)
@@ -99,7 +103,7 @@ export function buildKitchen(){
  const patches=terrainPatches()
  const foil=mat(0xebe8db,{metalness:.84,roughness:.24})
  const dark=mat(0x283039),cream=mat(0xffedbf),red=mat(0xe34222),blue=mat(0x007c89),yellow=mat(0xffad12)
- const card=mat(0xc78e55,{map:wood})
+ const card=grain(mat(0xc78e55,{map:wood,roughness:.86}),{scale:2,tone:.16,bump:.02})
  const tape=mat(0x168caa,{roughness:.47})
  // Typeset a fictional newspaper, then lay strips across a crumpled height field.
  const news=paint(1536,1536,(c,w,h)=>{
@@ -290,8 +294,7 @@ export function buildKitchen(){
  }
  return {scene,height,solid,loose,bridge,deflect,update(dt,x=0,z=0){
    // Keep shadow resolution local even at the far corners.
-   sun.target.position.set(x,0,z)
-   sun.position.set(x-19,27,z-20)
+   follow(sun,x,z,-19,22,-20,56/3072)
    time+=dt
    flecks.position.set(.55*sin(time*.43),.28*sin(time*.65),.24*cos(time*.61))
  }}

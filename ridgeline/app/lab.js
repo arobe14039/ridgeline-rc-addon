@@ -1,3 +1,5 @@
+import {follow} from './lighting.js'
+import {grain} from './surface.js'
 import * as T from './node_modules/three/build/three.module.js'
 
 const slopes=[15,25,35],clamp=n=>Math.min(1,Math.max(0,n))
@@ -25,11 +27,14 @@ export function labHeight(x,z){
 labHeight.grip=()=>1
 export function buildLab(){
  const scene=new T.Scene()
- scene.background=new T.Color(0xc2dbe6)
- scene.fog=new T.FogExp2(0xc2dbe6,.009)
- const key=new T.DirectionalLight(0xffe1b6,2.4)
- key.position.set(30,48,-22)
- scene.add(key,new T.HemisphereLight(0xeaffff,0x94847a,1.8))
+ scene.background=new T.Color(0x8fb4cc)
+ scene.fog=new T.FogExp2(0x8fb4cc,.007)
+ scene.userData.studio={sky:0x7fa9c8,ground:0x2c333b,ambient:.9,panels:[[2.5,.9,5,5,0xffe3bd,16],[-.5,1.1,2,10,0xd8ecff,8]]}
+ const key=new T.DirectionalLight(0xffe4c4,3.4)
+ key.castShadow=true;key.shadow.mapSize.set(3072,3072)
+ Object.assign(key.shadow.camera,{left:-28,right:28,bottom:-28,top:28,near:.5,far:120})
+ key.shadow.bias=-.0002;key.shadow.normalBias=.04
+ scene.add(key,key.target,new T.HemisphereLight(0xeaffff,0x94847a,.3))
  const canvas=document.createElement('canvas')
  canvas.width=canvas.height=2048
  const c=canvas.getContext('2d')
@@ -67,9 +72,10 @@ export function buildLab(){
  const p=geo.attributes.position
  for(let i=0;i<p.count;i++)p.setY(i,labHeight(p.getX(i),p.getZ(i)))
  geo.computeVertexNormals()
- const floor=new T.Mesh(geo,new T.MeshStandardMaterial({map}))
+ const floor=new T.Mesh(geo,grain(new T.MeshStandardMaterial({map,roughness:.78}),{scale:2.6,tone:.34,bump:.03,gloss:.4}))
  floor.receiveShadow=true;scene.add(floor)
- const barrier=new T.InstancedMesh(new T.BoxGeometry(4,1.4,.6),new T.MeshStandardMaterial(),128)
+ const barrier=new T.InstancedMesh(new T.BoxGeometry(4,1.4,.6),new T.MeshStandardMaterial({roughness:.4}),128)
+ barrier.castShadow=barrier.receiveShadow=true
  const o=new T.Object3D()
  for(let i=0;i<128;i++){
    o.rotation.y=Math.floor(i/32)*Math.PI/2
@@ -78,7 +84,7 @@ export function buildLab(){
    barrier.setColorAt(i,new T.Color(i%2?0xe2eff5:0xff8314))
  }
  scene.add(barrier)
- return {scene,items:[],loose:[],solid:labHeight,height:labHeight,update(){}}
+ return {scene,items:[],loose:[],solid:labHeight,height:labHeight,update(dt,x=0,z=0){follow(key,x,z,20,34,-15,56/3072)}}
 }
 
 // 180 Hz contact detection, 20 Hz samples, last 90 seconds per attempt.

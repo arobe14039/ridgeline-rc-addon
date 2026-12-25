@@ -13,7 +13,7 @@ const assert=require('node:assert/strict')
    const response=await r.fetch()
    const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replaceAll('gl.compileAsync(','Promise.resolve(')
      .replace('const input=run?{}:controller(dt)','const input=window.autopilot?creep():controller(dt)')
-     .replace('if(selection||course)trailCamera','if(!window.draw);else if(selection||course)trailCamera')+`
+     .replace('if(!laptop)trailCamera','if(!window.draw);else if(!laptop)trailCamera')+`
 function creep(){
  const g=trials.next
  if(!g)return {gas:0,steering:0}

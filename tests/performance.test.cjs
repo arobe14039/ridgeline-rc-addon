@@ -12,7 +12,7 @@ const assert=require('node:assert/strict')
  // Test fixed step routes independently from GPU speed. Never use these timings as FPS data.
  await p.route('**/game.js',async r=>{
   const response=await r.fetch()
-  const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replace('if(selection||course)trailCamera','if(false)trailCamera').replaceAll('gl.render(scene,cam)','void 0').replaceAll('gl.compileAsync(','Promise.resolve(')+
+  const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replace('if(!laptop)trailCamera','if(false)trailCamera').replaceAll('gl.render(scene,cam)','void 0').replaceAll('gl.compileAsync(','Promise.resolve(')+
    `\nwindow.tick=(n,ms=100)=>{for(let i=0;i<n;i++)frame(last+ms);return [ticks,x,z,segment]}`
   await r.fulfill({response,body})
  })

@@ -1,10 +1,20 @@
 # Changelog
 
-## 1.27.0
+## 1.28.0
 
 - Added seven rock crawling trials for the Summit, Jeep and K10: Split Rock Slot, Devil’s Garden, The Staircase and Razorback Ridge at Red Rock Pass, Dish Stack and Flour Alps in the kitchen, and Blanket Mountain in the playroom.
 - Drive between marker posts from the first gate to the last. Touching a marker adds 5 seconds, attaching your winch 10 and a recovery 20.
 - Crawls use the same start prompt, saved bests and free-roam ghosts as time trials. Every trial start is marked in orange on the maps.
+
+## 1.27.0
+
+- Rebuilt the High graphics image: HDR lighting with a film look, glow around bright highlights and miniature depth of field that keeps your vehicle and the track sharp.
+- Paint, chrome, glass and varnished wood now reflect the course you are driving on, including the sunset or storm sky in Red Rock Pass.
+- Red Rock Pass has lower sunlight with long shadows, sun shafts, layered cliffs, wind-rippled sand and softer clouds.
+- Sunlight falls through window panes across the Kitchen and Playroom, with sharper shadows and surface grain at tire scale. The Proving Ground now has shadows.
+- Hard cornering leaves tire marks and kicks up flour, lint or smoke on the indoor courses.
+- The garage has studio lighting and reflections.
+- Laptop graphics share the new lighting and colors but skip shadows, depth of field, glow and fine surface relief.
 
 ## 1.26.0
 

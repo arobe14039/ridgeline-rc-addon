@@ -13,7 +13,7 @@ const assert=require('node:assert/strict')
    const response=await r.fetch()
    const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replaceAll('gl.compileAsync(','Promise.resolve(')
      .replace('const input=run?{}:controller(dt)','const input=window.autopilot?follow():controller(dt)')
-     .replace('if(selection||course)trailCamera','if(!window.draw);else if(selection||course)trailCamera')+`
+     .replace('if(!laptop)trailCamera','if(!window.draw);else if(!laptop)trailCamera')+`
 function follow(){
  if(course===2){const {brake,airPitch,...input}=pilot(sim);input.pitch=airPitch;if(brake)input.brake=true;return input}
  const e=.2,d=raceLine(x,z),gx=(raceLine(x+e,z)-raceLine(x-e,z))/(2*e),gz=(raceLine(x,z+e)-raceLine(x,z-e))/(2*e)
