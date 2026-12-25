@@ -313,5 +313,5 @@ export function createGarage(gl,resize,apply,prefix=''){
    if(k==='enter')close(true)
    navigate(+(k==='arrowdown')-(k==='arrowup'),+(k==='arrowright')-(k==='arrowleft'))
  }
- return {get openNow(){return !root.hidden},open,render,key,pad}
+ return {scene,get openNow(){return !root.hidden},open,render,key,pad}
 }

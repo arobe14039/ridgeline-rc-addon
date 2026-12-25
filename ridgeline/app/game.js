@@ -59,7 +59,7 @@ import {soar,park,launch,altitude,flightOf,crash} from './wings.js'
 import {runways,threshold,zones,airGround,resume,flightPath,navigate,RUNWAY} from './rings.js'
 import {buildAirfield} from './airfield.js'
 import {createPipeline} from './render.js'
-import {light,bake} from './lighting.js'
+import {light,bake,relight} from './lighting.js'
 import {tireEffects} from './weather.js'
 import {levels,order,parse,pixelRatio,applyScene,applyGlobals} from './quality.js'
 import {driverOf} from './motorbike.js'
@@ -385,7 +385,9 @@ function createTruck(model){
  return truck
 }
 let sim=createTruck(builds[selection])
-const sound=createSound()
+// Both seats play through one audio output. iPads stop the first when a second opens.
+const sound=(guest&&parent.localSound?.join(window))||createSound()
+window.localSound=sound
 let low=run==='ridge',accumulator=0
 function shift(){
  if(selection===HELI)return rescueMenu()
@@ -490,6 +492,11 @@ const garage=createGarage(gl,resize,settings=>{
  teleport(slot)
  if(trials.active)startTrial()
 },storage)
+// An iPad may drop the graphics context when a second view needs the memory.
+gl.domElement.addEventListener('webglcontextrestored',()=>{
+ weather?.stale()
+ relight(gl,[garage.scene,...stages.filter(Boolean).map(s=>s.scene)])
+})
 const driver=createDriver(guest,()=>{
  driverLabels()
  if(socket?.readyState!==1)return

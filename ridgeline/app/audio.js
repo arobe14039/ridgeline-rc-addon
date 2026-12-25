@@ -35,7 +35,20 @@ const voices={
 const voiceOf=model=>voices[model.voice]??voices[model.road?'road':'crawler']
 const loops=['brushed','brushless','gears','rotor','helimotor','prop','servo','thumper','twostroke','scuff','slide','wind',...['dirt','grass','mud','water','wood','plastic','stone','carpet','paper'].map(n=>'roll-'+n)]
 
-export function engine(ctx,load){
+// Decoded recordings, shared by every engine on one context.
+export function recordings(ctx,load){
+ const buffers={}
+ const ready=name=>buffers[name]??=load(name).then(async data=>{
+   // decodeAudioData takes the bytes away, so hand it a copy.
+   const buffer=await ctx.decodeAudioData(data.slice(0))
+   if(name==='hits'){const d=buffer.getChannelData(0);ready.marker=max(0,d.findIndex(v=>abs(v)>.3))/buffer.sampleRate}
+   return ready[name]=buffer
+ }).catch(error=>console.warn('Sound '+name+' is missing',error))
+ ready.marker=0
+ return ready
+}
+// quiet leaves out the background of the place, for a second seat in the same one.
+export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
  const node=(type,props={})=>{
    const n=ctx['create'+type]()
    for(const [k,v] of Object.entries(props))if(n[k] instanceof AudioParam)n[k].value=v;else n[k]=v
@@ -50,14 +63,7 @@ export function engine(ctx,load){
  chain(master,limiter,ctx.destination)
  const dry=node('Gain'),send=node('Gain',{gain:0}),echo=node('Convolver')
  dry.connect(master);chain(dry,send,echo,master)
- const buffers={}
- let marker=0
- const ready=name=>buffers[name]??=load(name).then(async data=>{
-   // decodeAudioData takes the bytes away, so hand it a copy.
-   const buffer=await ctx.decodeAudioData(data.slice(0))
-   if(name==='hits'){const d=buffer.getChannelData(0);marker=max(0,d.findIndex(v=>abs(v)>.3))/buffer.sampleRate}
-   return ready[name]=buffer
- }).catch(error=>console.warn('Sound '+name+' is missing',error))
+ const running=new Set()
  // A loop that starts playing the first time it is audible.
  function loop(name,target=dry){
    const gain=node('Gain',{gain:0}),tone=node('BiquadFilter',{type:'lowpass',frequency:12000,Q:.4})
@@ -66,7 +72,7 @@ export function engine(ctx,load){
    return (level,rate=1,cut,lag=.05)=>{
      if(!source&&level>.0005&&ready[name]){
        source=node('BufferSource',{buffer:ready[name],loop:true,loopStart:PAD,loopEnd:ready[name].duration-PAD})
-       source.connect(tone);source.start(0,PAD+random()*(source.loopEnd-PAD))
+       source.connect(tone);source.start(0,PAD+random()*(source.loopEnd-PAD));running.add(source)
      }
      if(!source)return
      set(gain.gain,level,lag);set(source.playbackRate,min(6,max(.05,rate)),lag)
@@ -89,7 +95,7 @@ export function engine(ctx,load){
    const source=node('BufferSource',{buffer:ready.hits,playbackRate:rate}),gain=node('Gain',{gain:min(1.3,power)})
    // Gentle knocks are duller than hard ones.
    chain(source,node('BiquadFilter',{type:'lowpass',frequency:1400+13000*unit(power*1.2),Q:.3}),gain,panned(pan))
-   source.start(when,marker+at,length)
+   source.start(when,ready.marker+at,length)
  }
  // A short piece of a rolling loop: one tread block finding its place.
  function crumb(name,power,pan){
@@ -114,7 +120,7 @@ export function engine(ctx,load){
  const rotor=loop('rotor'),helimotor=loop('helimotor'),prop=loop('prop')
  // The speed controller chops the current. It sings when a motor pulls without turning.
  const chop=node('Oscillator',{type:'triangle',frequency:1950}),chopLevel=node('Gain',{gain:0})
- chain(chop,chopLevel,dry);chop.start()
+ chain(chop,chopLevel,dry);chop.start();running.add(chop)
  const rolls={}
  let before=null,steer=0,gear,body='',lastHit=-9,lastLand=-9,lastTick=0,air=0,cog=0,lengths=[],travelled=0,next=.3,depth=0,wrecked=false,loaded=false,attached=false
  let ground='dirt',groundClock=0,flutter=0
@@ -267,11 +273,11 @@ export function engine(ctx,load){
    here=course
    for(const a of Object.values(ambience))set(a.gain.gain,0,.4)
    const name='place-'+places[course]
-   ready(name).then(buffer=>{
+   if(!quiet)ready(name).then(buffer=>{
      if(!buffer)return
      if(!ambience[name]){
        const source=node('BufferSource',{buffer,loop:true,loopStart:PAD,loopEnd:buffer.duration-PAD}),gain=node('Gain',{gain:0})
-       chain(source,gain,master);source.start(0,PAD+random()*8);ambience[name]={gain}
+       chain(source,gain,master);source.start(0,PAD+random()*8);running.add(source);ambience[name]={gain}
      }
      if(here===course)set(ambience[name].gain.gain,calm[course],.8)
    })
@@ -304,7 +310,11 @@ export function engine(ctx,load){
    source.connect(master)
    source.start()
  }
- return {drive,knock,visit,tone,prime,volume:v=>set(master.gain,v,.03)}
+ function stop(){
+   for(const source of running)source.stop()
+   running.clear();limiter.disconnect()
+ }
+ return {drive,knock,visit,tone,prime,stop,volume:v=>set(master.gain,v,.03)}
 }
 
 // A slow eight-bar phrase. Schedule against the audio clock so the camera
@@ -365,12 +375,14 @@ export function createSound(){
    if(!files.has(name))files.set(name,url?fetch(url,{priority:'low'}).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}):Promise.reject(Error('No such file')))
    return files.get(name)
  }
- let ctx,mixer,theme,paused=false,enabled=true,failed=false,quiet=0,retry=0,remind=8
+ // One seat per player on this screen, each with its own engine and pause.
+ const own={paused:false,mixer:null},seats=new Set([own])
+ let ctx,ready,theme,enabled=true,failed=false,quiet=0,retry=0,remind=8
  try{enabled=localStorage.getItem('sound')!=='off'}catch{}
  const hint=document.getElementById('soundHint')
  function volume(){
    theme?.(enabled&&!document.hidden&&document.body.classList.contains('home'))
-   mixer?.volume(enabled&&!paused&&!document.hidden ? .85 : 0)
+   for(const s of seats)s.mixer?.volume(enabled&&!s.paused&&!document.hidden ? .85 : 0)
  }
  // iPadOS can route Web Audio through the ringer even in a Home Screen app.
  // Request media playback before constructing the context and after interruptions.
@@ -381,33 +393,58 @@ export function createSound(){
    }catch{} // Optional API, unavailable on older Safari releases.
  }
  let needsTap=true,inBackground=false
+ const seat=s=>{s.mixer=engine(ctx,load,{ready,quiet:s!==own})}
+ function discard(){
+   theme?.(false);theme=null
+   ctx?.close().catch(()=>{})
+   ctx=null;asked=0
+   for(const s of seats)s.mixer=null
+ }
+ // An iPad short of memory can restart its audio. The old context then stays
+ // stopped, or claims to run while its clock stands still. Only a new one plays.
+ let asked=0,clock=0,frozen=0,patience=1.5
+ function watch(dt){
+   if(ctx?.state!=='running'){frozen=0;return}
+   if(ctx.currentTime!==clock){clock=ctx.currentTime;frozen=0;return}
+   if((frozen+=dt)<patience)return
+   frozen=0;patience=min(30,patience*2)
+   discard();needsTap=true;unlock()
+ }
  function unlock(event){
    if(!Audio||!enabled||document.hidden||inBackground||failed&&!event)return
    if(ctx?.state==='running'&&!needsTap)return
    playback()
    try{
+     if(event&&ctx){
+       const now=performance.now()
+       if(ctx.state==='running')asked=0
+       else if(!asked)asked=now
+       else if(now-asked>2000)discard()
+     }
      if(!ctx||ctx.state==='closed'){
-       theme?.(false);theme=null
-       ctx=new Audio()
-       mixer=engine(ctx,load)
+       discard()
+       ctx=new Audio();ready=recordings(ctx,load)
+       seats.forEach(seat)
        if(document.body.classList.contains('home'))theme=homeTheme(ctx)
        volume()
      }
      if(ctx.state!=='running')ctx.resume().catch(()=>{})
-     if(needsTap||ctx.state!=='running')mixer.prime()
+     if(needsTap||ctx.state!=='running')own.mixer.prime()
      needsTap=event?.type==='pointerdown'&&event.pointerType==='touch';failed=false
    }catch(error){
      failed=true;needsTap=true
-     ctx?.close().catch(()=>{})
-     ctx=mixer=null
+     discard()
      console.warn('Sound will retry on the next tap',error)
    }
  }
- for(const event of ['touchend','pointerdown','pointerup','click','keydown'])
-   window.addEventListener(event,unlock,{capture:true,passive:true})
+ const listen=target=>{
+   for(const event of ['touchend','pointerdown','pointerup','click','keydown'])
+     target.addEventListener(event,unlock,{capture:true,passive:true})
+ }
+ listen(window)
  function background(){
    inBackground=true;needsTap=true
-   theme?.(false);mixer?.volume(0)
+   theme?.(false);for(const s of seats)s.mixer?.volume(0)
    if(ctx?.state==='running'){
      const current=ctx
      current.suspend().then(()=>{
@@ -431,6 +468,7 @@ export function createSound(){
  window.addEventListener('pagehide',background)
  window.addEventListener('pageshow',foreground)
  function status(dt){
+   watch(dt)
    const silent=enabled&&!failed&&ctx?.state!=='running'
    quiet=silent?quiet+dt:0
    if(silent&&(retry-=dt)<=0&&(ctx||navigator.userActivation?.hasBeenActive)){retry=1;unlock()}
@@ -444,8 +482,10 @@ export function createSound(){
    if(!hint||hint.textContent===text)return
    hint.textContent=text;hint.hidden=!text
  }
+ // Each seat's settings show the same switch.
+ const labels=new Map()
  function menu(container){
-   const b=document.createElement('button')
+   const document=container.ownerDocument,b=document.createElement('button')
    b.id='sound'
    const test=document.createElement('button')
    test.id='testSound';test.textContent='Test sound'
@@ -473,21 +513,36 @@ export function createSound(){
        needsTap=true
        try{if(navigator.audioSession?.type==='playback')navigator.audioSession.type='auto'}catch{}
      }
-     unlock(e);volume();label()
+     unlock(e);volume();for(const [button,update] of labels)button.isConnected?update():labels.delete(button)
    }
-   label();container.append(b,test)
+   label();container.append(b,test);labels.set(b,label)
  }
  if(Audio&&enabled)for(const name of ['hits',...loops])load(name).catch(()=>{})
  // state: {low, course, dt, impact, hit, loaded, attached}. impact is how hard
  // the ground pushed back, hit is the closing speed against something upright.
- return {menu,unlock,leaveHome(){theme?.(false)},update(sim,state,pause){
-   if(pause!==paused){paused=pause;volume()}
-   if(paused||document.hidden)return
-   status(state.dt)
-   if(enabled&&mixer&&ctx.state==='running'){mixer.visit(state.course);mixer.drive(sim,state)}
- },knock(...args){
-   if(enabled&&!paused&&!document.hidden&&ctx?.state==='running')mixer?.knock(...args)
- },tone(...args){
-   if(enabled&&!paused&&!document.hidden&&ctx?.state==='running')mixer?.tone(...args)
- }}
+ const heard=s=>enabled&&!s.paused&&!document.hidden&&ctx?.state==='running'?s.mixer:null
+ const controls=s=>({menu,unlock,leaveHome(){if(s===own)theme?.(false)},update(sim,state,pause){
+   if(pause!==s.paused){s.paused=pause;volume()}
+   if(s.paused||document.hidden)return
+   if(s===own)status(state.dt)
+   const mixer=heard(s)
+   if(mixer){mixer.visit(state.course);mixer.drive(sim,state)}
+ },knock(...args){heard(s)?.knock(...args)},tone(...args){heard(s)?.tone(...args)}})
+ // The second seat is a frame of its own. A tap there reaches only that window.
+ function join(view){
+   const s={paused:false,mixer:null}
+   const enter=()=>{
+     if(seats.has(s))return
+     seats.add(s)
+     if(ctx&&ctx.state!=='closed'){seat(s);volume()}
+   }
+   const leave=()=>{
+     if(!seats.delete(s))return
+     s.mixer?.stop();s.mixer=null
+   }
+   enter();listen(view)
+   view.addEventListener('pagehide',leave);view.addEventListener('pageshow',enter)
+   return {...controls(s),leave}
+ }
+ return {...controls(own),join}
 }
