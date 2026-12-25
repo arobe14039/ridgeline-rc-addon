@@ -5,6 +5,10 @@
 - Every lobby now has a four-letter code, shown at the top of the Online tab, not only race rooms.
 - **Join with a link** on the home screen is now **Join with a code**. It takes the code of any lobby or race, typed or picked with a controller. Pasting a room link there still works.
 
+## 1.69.1
+
+- The Swift A1 and the Balsa Biplane no longer turn invisible when the page reloads, such as after an update. Before, they stayed invisible through every course change that followed.
+
 ## 1.69.0
 
 - Xbox controller menus: only LB and RB change tabs. The D-pad and left stick move inside the open tab, in all four directions, and repeat while held.
