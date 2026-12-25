@@ -287,7 +287,7 @@ box('timber',-14,-9,2,9,-.3,.85,{a:.5});box('timber',14.5,-9,2,9,-.3,.85,{a:-.5,
 // Tractor tyre, half buried: the hump by the circuit's infield.
 export const tyre={x:6,z:47,r:6.2,w:4.4,sink:4.1}
 // Garden hose across the lawn. Drawn as one tube, felt as short bars.
-export const hoses=[[[34,72],[28,62],[14,64],[3,62],[-8,65],[-20,63],[-31,66],[-41,60]],[[38,33],[35,26],[37,18],[36,8],[38,-1]]]
+export const hoses=[[[25,70],[24,63],[14,64],[3,62],[-8,65],[-20,63],[-31,66],[-41,60]],[[38,33],[35,26],[37,18],[36,8],[38,-1]]]
 export const hoseRadius=.3
 
 // ---- Upright and bulky things ---------------------------------------------------
@@ -301,11 +301,11 @@ export const scenery=[
  ...gnomes.map(([x,z,s])=>({scan:'gnome',x,z,s:6.8*s,r:1.35*s,h:6.8*s,a:s<1?0:atan2(-x,-z)})),
  ...lanterns.map(([x,z],i)=>({scan:'lantern',x,z,s:4.6,r:.75,h:3.4,a:i})),
  ...[[-28,69,2.6],[28,69,2.6],[-17,-14,1.9],[18,-13,1.9]].map(([x,z,r],i)=>({scan:'plant',x,z,s:r*3.9,r:r*.95,h:r*2,a:i*1.7})),
- ...[[-28,96,2.9],[28,96,2.9]].map(([x,z,r],i)=>({scan:'ivy',x,z,s:r*7,r:r*.95,h:r*3,a:i*2})),
+ ...[[-28,96,2.9],[43,93,2.9]].map(([x,z,r],i)=>({scan:'ivy',x,z,s:r*7,r:r*.95,h:r*3,a:i*2})),
  // Patio: two chairs, a table, a gas bottle and a tool chest.
  ...[[-20,88,.5],[-9,91,-.3]].map(([x,z,a])=>({scan:'chair',x,z,y:0,s:20.4,a:a+PI,at:legs(5.6,6),r:.4,h:9.5})),
- {scan:'table',x:18.7,z:88,y:0,s:16,a:0,at:legs(6.3,6.3),r:.4,h:16},
- {scan:'propane',x:33,z:93,y:0,s:13,r:3.9,h:13},{scan:'crate',x:-33,z:87,y:0,s:13,a:1.4,at:[[-4,0],[0,0],[4,0]],r:3,h:5.4},
+ {scan:'table',x:22,z:92.3,y:0,s:16,a:0,at:legs(6.3,6.3),r:.4,h:16},
+ {scan:'propane',x:35.2,z:92.5,y:0,s:13,r:3.9,h:13},{scan:'crate',x:-33,z:87,y:0,s:13,a:1.4,at:[[-4,0],[0,0],[4,0]],r:3,h:5.4},
  // Tools and garden odds and ends.
  {scan:'compost',x:29,z:-72,s:20,a:2.5,at:[[0,-6],[0,0],[0,6]],r:6.4,h:4},{scan:'compostUp',x:22,z:-86,s:16.5,a:.4,at:[[-4,0],[0,0],[4,0]],r:4,h:16},
  {scan:'spade',x:-5.5,z:-83,s:26,a:.4,rz:.09,sink:4.5,r:.55,h:21},{scan:'can',x:-82,z:40,s:13.5,a:1.1,r:3.2,h:5.6},
@@ -507,24 +507,24 @@ export const yardDebris=[
    [-49,63,-.9,'SPLASH ZONE','TRUCK WASH'],[13,19,-.35,'SCRAMBLE','FULL SEND']].map(a=>board(...a)),
  // Pit crew: paint, batteries, tools.
  ...[[-8.6,-10.5],[-6.4,-11.6],[-9.9,-12.9]].map(([x,z],i)=>upright('spray',x,z,.8,[2.65,2.6,1.95][i],.09,i,i*1.3)),
- ...[[10,-10],[11.6,-11],[10.6,-12.4]].map(([x,z],i)=>({kind:'battery',x,z,turn:.4+i*.7,lift:.36,mass:.3,core:.4,friction:.6,shapes:[['box',[1.6,.36,.6],[0,0,0]]]})),
+ ...[[9.6,-9.2],[12,-11.2],[9.2,-12.6]].map(([x,z],i)=>({kind:'battery',x,z,turn:.4+i*.5,lift:.36,mass:.3,core:.4,friction:.6,shapes:[['box',[1.6,.36,.6],[0,0,0]]]})),
  {kind:'tape',x:-11.6,z:2.6,turn:1.1,d:2.1,mass:.2,core:.4,friction:.7,shapes:[['box',[.5,.85,1],[0,.85,-1]],['box',[.3,.1,1],[0,.1,1]]]},
  lying('driver',-12,8,.36,3.1,.14,.7),
  // Balls the dog left behind.
  ...[[-21,16],[24,1],[-46,-8],[37,-36],[-25,-24],[14,63]].map(([x,z])=>ball('tennis',x,z,.8,.06)),
  ...[[8,-22],[-10,20],[40,28],[-30,44],[46,-40]].map(([x,z])=>ball('baseball',x,z,.88,.14)),
  ball('soccer',-24,46,2.6,.38),ball('soccer',36,-52,2.6,.38),
- ...[[-60,70],[-67,77],[-62,79],[-69,71]].map(([x,z],i)=>({kind:'duck',x,z,turn:i*1.7,lift:.62,mass:.05,core:.5,friction:.4,shapes:[['sphere',[.62],[0,0,.1]],['sphere',[.4],[0,.68,-.2]]]})),
+ ...[[-60,70],[-67,77],[-62,79],[-69,71]].map(([x,z],i)=>({kind:'duck',x,z,turn:i*1.7,lift:.62,mass:.05,core:.5,friction:.4,shapes:[['cylinder',[.52,.62],[0,-.1,.08]],['sphere',[.4],[0,.68,-.2]]]})),
  // Bricks to shove, a wall to knock down.
- ...[0,1,2].flatMap(k=>[0,1,2].slice(k?1:0).map(i=>brick(31+i*5.15-(k%2)*2.57,64,0,k*1.62,(i+k)%3))),
+ ...[0,1,2].flatMap(k=>[0,1,2].slice(k?1:0,k===2?2:3).map(i=>brick(29.4+i*5.15-(k%2)*2.57,64,0,k*1.62,(i+k)%3))),
  brick(38,58,.7),brick(-24,-46,1.9,0,1),brick(80,41,.4,0,2),
  // Empty pots, tins, branches and forgotten tools.
- ...[[-22,64],[-19.5,66.4],[18.5,65.5],[-37,-40]].map(([x,z])=>({kind:'pot',x,z,mass:.4,core:.9,friction:.6,shapes:[['cylinder',[.75,1.05],[0,.75,0]],['cylinder',[.35,1.3],[0,1.85,0]]]})),
+ ...[[-23.5,68],[-20.6,69.6],[18.5,65.5],[-37,-40]].map(([x,z])=>({kind:'pot',x,z,mass:.4,core:.9,friction:.6,shapes:[['cylinder',[.75,1.05],[0,.75,0]],['cylinder',[.35,1.3],[0,1.85,0]]]})),
  upright('tin',43.5,52,1.35,2.1,.35),upright('tin',44.6,56.8,1.35,2.1,.35,0,2),
  ...[[-44,18],[33,37],[-20,-45]].map(([x,z],i)=>upright('polish',x,z,.8,2,.08,0,i*2)),
  ...[[-40,-34,.4],[22,-41,1.4],[-26,30,2.2],[40,-6,.2],[-48,-46,1.1],[-70,48,2.8]].map(([x,z,turn],i)=>{const d=2.2+(i%3)*.5;return {kind:'branch',x,z,turn,d,tint:i%2,lift:.32,mass:.06,core:0,friction:.6,shapes:[['box',[.24,.24,d*.95],[0,0,0]]]}}),
- ...[[-34,-50,1],[-15,64,.2]].map(([x,z,turn])=>({kind:'trowel',x,z,turn,d:3.9,lift:1.1,mass:.2,core:0,friction:.6,shapes:[['box',[.9,.35,2],[0,-.5,1.9]],['cylinder',[.4,.4],[0,.4,-2.6]]]})),
- ...[[-6.5,61,.5],[17,71,2.3]].map(([x,z,turn])=>({kind:'gloves',x,z,turn,d:3.4,lift:.85,mass:.12,core:0,friction:.9,shapes:[['box',[2.4,.7,3.1],[0,0,0]]]})),
+ ...[[-34,-50,1],[-15,64,.2]].map(([x,z,turn])=>({kind:'trowel',x,z,turn,d:3.9,lift:1.15,mass:.2,core:0,friction:.6,shapes:[['box',[.9,.3,2],[0,-.83,1.9]],['cylinder',[.4,.4],[0,.4,-2.6]]]})),
+ ...[[-3.5,67,.5,.83],[17,71,2.3,.7]].map(([x,z,turn,lift])=>({kind:'gloves',x,z,turn,d:3.4,lift,mass:.12,core:0,friction:.9,shapes:[['box',[2.4,.7,3.1],[0,0,0]]]})),
  // Flags lean over and spring back.
  ...[-1,1].flatMap(s=>[-20,-7,7,20].map(v=>flag(bog.x+s*(bog.w+4),bog.z+v,s>0?1:0))),
  ...[[-7,-41],[7,-45],[canyon(-46)-5.5,-45],[canyon(-46)+5.5,-45],[-65.5,-36],[-54.5,-36],[45,43],[55,43]].map(([x,z],i)=>flag(x,z,i%2))

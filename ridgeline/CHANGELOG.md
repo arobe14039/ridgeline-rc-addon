@@ -1,8 +1,20 @@
 # Changelog
 
-## 1.44.1
+## 1.46.0
 
-- The Backyard's tennis balls have real-looking felt: matted fibers with a soft outline, a flat seam sunk between the panels and a worn stamp.
+- The Backyard is furnished with 3D scans of real objects: garden gnomes, rubber ducks, balls, clay pots, potted plants, flowers and weeds, a table and chairs, a propane tank, compost bags, a trash can, a toolbox, spray cans, boulders, a tree stump, lanterns and more.
+- The tennis balls have real-looking felt. The bricks, grass, signs and the view over the fence come from photographs.
+- Objects that could not be made to look real are gone: the flamingos, solar lights, grill, cooler, umbrella, wheelbarrow, bird feeder, pumpkins, toadstools, RC transmitter, sandals, bone and pipes.
+- Water fills the Tank Trap from end to end and up to its banks.
+
+## 1.45.0
+
+- Every sound is new. Impacts, water, mud, gravel, leaves and birds come from real recordings, and motors are modelled from how the parts turn.
+- Trucks have a gear-heavy brushed motor. The Apex and the MG Midget have a smoother brushless whine. Motors growl under load and whir down when you let go.
+- Tires sound right for what they are on: dirt, rock, grass, mud, water, wood, newspaper, plastic track, carpet or stone. At a crawl you hear single crunches, and slides squeal on hard floors and spray on loose ground.
+- Landings thump and rattle the body. Cones, cans, bricks, pots, balls and other loose things each sound like what they are, from the side they are on.
+- The helicopter has blade slap that deepens under load. The plane has propeller snarl, wind that builds in a dive and a proper crash.
+- Each course has a quiet background: desert wind, garden birds, a kitchen fridge, a still bedroom. Indoor courses echo slightly.
 
 ## 1.44.0
 

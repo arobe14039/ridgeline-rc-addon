@@ -18,7 +18,7 @@ const list={
  gloves:['garden_gloves_01',/./,2800,1024,1],trowel:['trowel_01',/./,1600,512,1],tape:['measuring_tape_01',/./,1500,512],
  sprayA:['spray_paint_bottles',/bottles$/,1500,512],sprayB:['spray_paint_bottles_02',/02$/,1800,512],sprayC:['lubricant_spray',/tin|tape/,1700,512],
  tin:['cleaner_tin_01',/./,1500,512],polish:['leather_cleaner_can',/./,1300,512],can:['watering_can_metal_01',/./,3600,1024],
- lantern:['Lantern_01',/^Lantern_01$/,3600,512],crate:['wooden_crate_01',/./,3200,1024],propane:['propane_tank',/./,2600,1024],toolbox:['metal_toolbox',/./,5000,1024],
+ lantern:['Lantern_01',/^Lantern_01$/,2000,512],crate:['wooden_crate_01',/./,3200,1024],propane:['propane_tank',/./,2600,1024],toolbox:['metal_toolbox',/./,5000,1024],
  bucket:['wooden_bucket_01',/./,2600,512],hose:['garden_hose_wall_mounted_01',/./,6000,512],bin:['metal_trash_can',/can$|can_lid|can_handle/,3200,1024],basket:['plastic_crate_02',/./,5840,512],
  branchA:['dry_branches_medium_01',/_a$/,1000,512,1],branchB:['dry_branches_medium_01',/_b$/,1000,512,1],branchC:['dry_branches_medium_01',/_c$/,1000,512,1],
  rockA:['namaqualand_boulder_03',/./,3000,1024],rockB:['namaqualand_boulder_05',/./,3000,1024],rockC:['moon_rock_03',/./,1500,512],

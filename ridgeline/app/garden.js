@@ -45,7 +45,11 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
    pickets.forEach(([m],i)=>[[-.9,-13.6],[.9,-13.6],[-.9,13.4],[.9,13.4]].forEach(([u,v],j)=>{dummy.position.set(u,v,.4);dummy.rotation.set(0,0,0);dummy.updateMatrix();nail.setMatrixAt(i*4+j,dummy.matrix.premultiply(m));}))
    scene.add(nail)
    const rail=wooden(0xa87d55)
-   for(const y of [7,34])for(const s of [-1,1]){box(rail,0,y,s*(fence+1),208,3,1,.1);box(rail,s*(fence+1),y,0,1,3,208,.1)}
+   for(const y of [7,34])for(const s of [-1,1]){
+     box(rail,s*(fence+1),y,0,1,3,208,.1)
+     // The house stands in the south side.
+     if(s<0)box(rail,0,y,-fence-1,208,3,1,.1);else for(const k of [-1,1])box(rail,k*75,y,fence+1,58,3,1,.1)
+   }
  }
  const siding=grain(mat(0xdfe3da,{roughness:.75}),{scale:.6,tone:.08,bump:.006}),trim=mat(0xffffff,{roughness:.5}),pane=mat(0x33485a,{roughness:.05,metalness:.35})
  for(let i=0;i<20;i++)box(siding,0,1.7+i*3.4,fence+2.2,92,3.55,1.2,.06,.1)
@@ -144,7 +148,9 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
    for(const s of [-1,1])add(new T.PlaneGeometry(length-.6,2.6),mat(0xffffff,{map:face,roughness:.7}),x+s*.03,y,25,0,s*PI/2)
  }
  const DROPS=260,wetness=new Float32Array(DROPS*3),mist=new T.BufferAttribute(wetness,3),jet=new T.BufferGeometry();jet.setAttribute('position',mist)
- const rain=new T.Points(jet,new T.PointsMaterial({color:0xe8f6ff,size:.09,transparent:true,opacity:.75,depthWrite:false}))
+ const drop=new T.PointsMaterial({color:0xe8f6ff,size:.06,transparent:true,opacity:.6,depthWrite:false})
+ drop.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.a*=smoothstep(.5,.2,length(gl_PointCoord-.5));')}
+ const rain=new T.Points(jet,drop)
  const sy=arm.position.y;rain.frustumCulled=false;scene.add(rain)
 
  // ---- Butterflies ----------------------------------------------------------------------------------------------

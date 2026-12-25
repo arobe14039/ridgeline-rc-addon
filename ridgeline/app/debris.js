@@ -92,6 +92,8 @@ export async function createDebris(items,{ground,posts=[]}){
  const vec=new J.Vec3(),shapes=new Map(),tiles=new Map(),cars=new Map(),active=new Set()
  const v0=new V(),out=new V(),up=new V(0,1,0),turnQ=new Q()
  let clock=0,settled=[]
+ // What was knocked, and how fast, for the driver to hear.
+ const knocks=[]
  const flexes=[],loose=[]
  items.forEach((item,index)=>{
    const {spec}=item
@@ -269,6 +271,8 @@ export async function createDebris(items,{ground,posts=[]}){
        v0.copy(a.v);a.v.set(v.GetX(),v.GetY(),v.GetZ())
        if(!Number.isFinite(a.p.x+a.p.y+a.p.z)||a.p.y< -4){home(a);continue}
        a.moved=a.dirty=true
+       const jolt=hypot(a.v.x-v0.x,a.v.y-v0.y,a.v.z-v0.z)
+       if(self&&jolt>1.2&&clock>(a.heard??0)&&knocks.length<6&&a.p.distanceToSquared(self.p)<600){a.heard=clock+.09;knocks.push({kind:a.spec.kind,power:jolt,p:a.p})}
        a.draw?.(a.p,a.q)
        if(self&&a.p.distanceToSquared(self.p)<(a.reach+3)**2){
          a.own=true
@@ -311,7 +315,7 @@ export async function createDebris(items,{ground,posts=[]}){
  const bulky=loose.filter(o=>o.spec.core>1)
  const hides=(x,y,z)=>bulky.some(o=>abs(o.p.x-x)<1.7&&abs(o.p.y-y)<1.7&&abs(o.p.z-z)<1.7&&(o.p.x-x)**2+(o.p.y-y)**2+(o.p.z-z)**2<3.2)
  const round=n=>Math.round(n*1000)/1000
- return {items,update,hides,
+ return {items,update,hides,knocks,
    get active(){return [...active].filter(a=>a.awake).length},
    // Resting places of objects this driver moved, a few at a time.
    report(){

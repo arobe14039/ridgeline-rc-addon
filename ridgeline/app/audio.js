@@ -1,110 +1,298 @@
-// Continuous Web Audio voices follow shaft speed, motor load and tire contact.
-// No samples, streaming or network traffic. Create the graph on a user gesture.
-const {abs,min,max}=Math
+// Sound of the vehicle, the ground under it and the place around it.
+// Recordings and modelled loops come from sounds/, see tools/build-sounds.py.
+// Loops hold what a part does in one turn. Playing them faster or slower follows
+// the simulation, and fixed filters after them are the body it all sits in.
+import {hits} from './sounds/hits.js'
+import {groundAt} from './ground.js'
+const {abs,min,max,hypot,random,sqrt,exp}=Math
 const unit=x=>min(1,max(0,x))
-function engine(ctx){
- const master=ctx.createGain()
- master.gain.value=0
- const limiter=ctx.createDynamicsCompressor()
- limiter.threshold.value=-13
- limiter.ratio.value=5
- master.connect(limiter).connect(ctx.destination)
- const noise=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate)
- const samples=noise.getChannelData(0)
- for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1
- function voice(type,q){
-   const gain=ctx.createGain()
-   gain.gain.value=0
-   gain.connect(master)
-   let source,filter
-   if(q){
-     source=ctx.createBufferSource()
-     source.buffer=noise;source.loop=true
-     filter=ctx.createBiquadFilter();filter.type=type;filter.Q.value=q
-     source.connect(filter).connect(gain)
-   }else{
-     source=ctx.createOscillator();source.type=type;source.connect(gain)
-   }
-   source.start()
-   return (pitch,level,lag=.035)=>{
-     const now=ctx.currentTime
-     ;(filter||source).frequency.setTargetAtTime(pitch,now,lag)
-     gain.gain.setTargetAtTime(level,now,lag)
+const PAD=.12
+// Background loudness per course, under everything the vehicle does.
+const calm=[.13,.45,.5,.4,.22]
+const places=['desert','kitchen','bedroom','bench','garden']
+// Room echo per course: seconds and how much of it. Nothing answers outdoors.
+const rooms=[null,[.42,.2],[.3,.13],[.8,.2],null]
+const loose=new Set(['dirt','grass','mud','water'])
+// First sound and quieter second sound of a landing or a dropped object.
+const surfaces={dirt:['dirt','soft'],grass:['grass','soft'],mud:['squish','soft'],water:['splash','soft'],wood:['wood','soft'],
+ plastic:['plastic','wood'],stone:['stone','plastic'],carpet:['carpet','soft'],paper:['book','soft']}
+// Loose things and how deep they sound.
+const materials={cone:['plastic',.8],bigcone:['plastic',.6],placard:['wood',1.1],sign:['wood',.75],chevron:['wood',.95],car:['plastic',1.25],brick:['plastic',1.3],
+ block:['wood',.7],crayon:['plastic',1.7],marble:['glass',1.6],bale:['grass',.7],tire:['soft',1.1],stone:['stone',1.6],soda:['tin',1],battery:['plastic',.75],
+ radio:['plastic',.6],driver:['plastic',.9],tennis:['soft',1.5],golf:['wood',1.7],soccer:['soft',.75],duck:['plastic',.8],pot:['pot',.8],paint:['tin',.6],
+ bottle:['plastic',.7],pipe:['plastic',.65],stick:['wood',1.5],bone:['plastic',.9],sandal:['soft',.9],
+ baseball:['wood',1.5],spray:['tin',.8],tape:['plastic',1.1],tin:['tin',1],polish:['tin',1.3],branch:['wood',1.3],trowel:['tin',1.5],gloves:['soft',.8],flag:['wood',1.8]}
+// How each kind of motor behaves: turns per second at idle and at full speed,
+// the speed its loop was built at, and the shell's resonances.
+const voices={
+ crawler:{loop:'brushed',base:100,idle:16,top:215,level:.5,body:[[430,2.4,7],[1050,3,6],[2700,3,3]]},
+ road:{loop:'brushless',base:150,idle:24,top:390,level:.44,body:[[620,2.4,5],[1700,3,5],[3600,3,3]]}
+}
+const voiceOf=model=>voices[model.voice]??voices[model.road?'road':'crawler']
+const loops=['brushed','brushless','gears','rotor','helimotor','prop','servo','scuff','slide','wind',...['dirt','grass','mud','water','wood','plastic','stone','carpet','paper'].map(n=>'roll-'+n)]
+
+export function engine(ctx,load){
+ const node=(type,props={})=>{
+   const n=ctx['create'+type]()
+   for(const [k,v] of Object.entries(props))if(n[k] instanceof AudioParam)n[k].value=v;else n[k]=v
+   return n
+ }
+ const chain=(...nodes)=>nodes.reduce((a,b)=>(a.connect(b),b))
+ // A bad number from the simulation must never reach a parameter: some would
+ // throw, and a filter fed one stays silent for good.
+ const set=(param,value,lag=.04)=>{if(Number.isFinite(value))param.setTargetAtTime(value,ctx.currentTime,lag)}
+ const master=node('Gain',{gain:0})
+ const limiter=node('DynamicsCompressor',{threshold:-9,knee:8,ratio:8,attack:.003,release:.18})
+ chain(master,limiter,ctx.destination)
+ const dry=node('Gain'),send=node('Gain',{gain:0}),echo=node('Convolver')
+ dry.connect(master);chain(dry,send,echo,master)
+ const buffers={}
+ let marker=0
+ const ready=name=>buffers[name]??=load(name).then(async data=>{
+   // decodeAudioData takes the bytes away, so hand it a copy.
+   const buffer=await ctx.decodeAudioData(data.slice(0))
+   if(name==='hits'){const d=buffer.getChannelData(0);marker=max(0,d.findIndex(v=>abs(v)>.3))/buffer.sampleRate}
+   return ready[name]=buffer
+ }).catch(error=>console.warn('Sound '+name+' is missing',error))
+ // A loop that starts playing the first time it is audible.
+ function loop(name,target=dry){
+   const gain=node('Gain',{gain:0}),tone=node('BiquadFilter',{type:'lowpass',frequency:12000,Q:.4})
+   chain(tone,gain,target)
+   let source=null
+   return (level,rate=1,cut,lag=.05)=>{
+     if(!source&&level>.0005&&ready[name]){
+       source=node('BufferSource',{buffer:ready[name],loop:true,loopStart:PAD,loopEnd:ready[name].duration-PAD})
+       source.connect(tone);source.start(0,PAD+random()*(source.loopEnd-PAD))
+     }
+     if(!source)return
+     set(gain.gain,level,lag);set(source.playbackRate,min(6,max(.05,rate)),lag)
+     if(cut)set(tone.frequency,min(18000,cut),lag)
    }
  }
- const shaft=voice('triangle'),pinion=voice('sine'),brush=voice('bandpass',2)
- const tread=voice('lowpass',.85),scrub=voice('bandpass',1.3)
- const servo=voice('triangle'),resonance=voice('sine')
- let lastHit=-1
- function knock(power,hz){
+ const panned=pan=>{
+   if(!ctx.createStereoPanner||!pan)return dry
+   const p=node('StereoPanner',{pan:max(-1,min(1,pan))});p.connect(dry);return p
+ }
+ const last={}
+ // One recorded hit. Never the same take twice in a row, never quite the same pitch.
+ function hit(name,power,pitch=1,pan=0,delay=0){
+   const takes=hits[name]
+   if(!takes||!ready.hits||!(power>.01))return
+   let i=Math.floor(random()*takes.length)
+   if(i===last[name])i=(i+1)%takes.length
+   last[name]=i
+   const [at,length]=takes[i],rate=pitch*(.92+random()*.16),when=ctx.currentTime+delay
+   const source=node('BufferSource',{buffer:ready.hits,playbackRate:rate}),gain=node('Gain',{gain:min(1.3,power)})
+   // Gentle knocks are duller than hard ones.
+   chain(source,node('BiquadFilter',{type:'lowpass',frequency:1400+13000*unit(power*1.2),Q:.3}),gain,panned(pan))
+   source.start(when,marker+at,length)
+ }
+ // A short piece of a rolling loop: one tread block finding its place.
+ function crumb(name,power,pan){
+   const buffer=ready['roll-'+name]
+   if(!buffer||!(power>.01))return
+   const now=ctx.currentTime,length=.05+random()*.09
+   const source=node('BufferSource',{buffer,playbackRate:.75+random()*.5}),gain=node('Gain',{gain:0})
+   gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(power,now+.004);gain.gain.exponentialRampToValueAtTime(.0008,now+length)
+   chain(source,gain,panned(pan));source.start(now,PAD+random()*(buffer.duration-PAD*2-.2),length+.1)
+ }
+
+ // ---- Vehicle ------------------------------------------------------------------
+ const shells={}
+ function shell(name){
+   if(shells[name])return shells[name]
+   const v=voices[name],entry=node('Gain')
+   const cover=node('BiquadFilter',{type:'lowpass',frequency:4000,Q:.5})
+   chain(entry,...v.body.map(([frequency,Q,gain])=>node('BiquadFilter',{type:'peaking',frequency,Q,gain})),cover,dry)
+   return shells[name]={motor:loop(v.loop,entry),gears:loop('gears',entry),cover:cover.frequency}
+ }
+ const servo=loop('servo'),scuff=loop('scuff'),slide=loop('slide'),wind=loop('wind')
+ const rotor=loop('rotor'),helimotor=loop('helimotor'),prop=loop('prop')
+ // The speed controller chops the current. It sings when a motor pulls without turning.
+ const chop=node('Oscillator',{type:'triangle',frequency:1950}),chopLevel=node('Gain',{gain:0})
+ chain(chop,chopLevel,dry);chop.start()
+ const rolls={}
+ let before=null,steer=0,gear,body='',lastHit=-9,lastLand=-9,lastTick=0,air=0,lengths=[],travelled=0,next=.3,depth=0,wrecked=false,loaded=false,attached=false
+ let ground='dirt',groundClock=0,flutter=0
+ function land(power,speed){
    const now=ctx.currentTime
-   if(power<.07||now-lastHit<.09||ctx.state!=='running')return
+   if(power<.05||now-lastLand<.13)return
+   lastLand=now
+   const [a,b]=surfaces[ground]??surfaces.dirt
+   hit(a,power,.95-.2*power);hit(b,power*.7,.9,0,.006)
+   // Shocks bottom out and the body rattles on its posts.
+   if(power>.25){hit('plastic',power*.42,.8,-.1,.018);hit('plastic',power*.22,1.2,.15,.055)}
+   if(loose.has(ground)&&power>.3)crumb(ground==='water'?'water':ground,power*.8,0)
+ }
+ function crash(power,pan=0){
+   const now=ctx.currentTime
+   if(power<.05||now-lastHit<.1)return
    lastHit=now
-   const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),env=ctx.createGain()
-   src.buffer=noise
-   filter.type='lowpass';filter.Q.value=3.4
-   filter.frequency.setValueAtTime(hz*3,now)
-   filter.frequency.exponentialRampToValueAtTime(hz,now+.048)
-   env.gain.setValueAtTime(.001,now)
-   env.gain.exponentialRampToValueAtTime(power,now+.003)
-   env.gain.exponentialRampToValueAtTime(.001,now+.16)
-   src.connect(filter).connect(env).connect(master)
-   src.start(now);src.stop(now+.17)
+   hit('plastic',power*1.1,.78,pan);hit('soft',power*.8,1.1,pan)
+   if(power>.4){hit('plastic',power*.5,1.15,pan,.03);hit('shift',power*.25,1.2,pan,.05)}
  }
- let last,steer=0,gear
- function drive(sim,low,table,dt,impact){
-   const {pick,drive:d}=sim.model
-   if(sim.model.body==='heli'){
-     const hz=64+sim.throttle*42,beat=.65+.35*Math.sin(ctx.currentTime*hz*2)
-     shaft(hz,.14);pinion(hz*6,.04);brush(620,.23*beat)
-     tread(145,.2*beat);scrub(1100,0);resonance(hz*.5,.09);servo(540,0)
-     last=sim;steer=0;return
-   }
-   if(sim.model.body==='plane'){
-     // Prop buzz follows the motor. Wind and G load come in with speed.
-     const pace=unit(sim.v.length()/22),load=unit(sim.omega.length()*.3),hz=58+sim.rotor*118+pace*22
-     shaft(hz,.05+.1*sim.rotor);pinion(hz*2.98,.012+.03*sim.rotor);brush(420+sim.rotor*980,.05+.13*sim.rotor)
-     tread(260+pace*520,sim.air?.2*pace*pace+.08*load*pace:.2*pace);scrub(1500+pace*900,.03*pace+.07*load*pace)
-     resonance(hz*.5,.06*sim.rotor);servo(540,0)
-     if(last===sim)knock(unit(impact*.34),table?155:108)
-     last=sim;steer=0;return
-   }
-   const speed=sim.v.length(),wheel=abs(sim.drive)
-   const rpm=wheel/(low?d.low:d.high),throttle=abs(sim.throttle)
-   const load=unit(abs(throttle-rpm)*1.8)*throttle
-   const rev=min(1.45,rpm)*[1,.79,1.29][pick.motor]*(pick.battery===2?1.16:1)
-   const power=unit(rpm*7)*(.27+.55*throttle)+.18*load
-   const hz=74+430*rev+load*29
-   shaft(hz,power*.115)
-   pinion(hz*(pick.motor===2?3.94:3.03),power*(.035+.03*load))
-   brush(460+rev*1500,power*(pick.motor===2?.06:.14))
-   const contact=unit(sim.wheels.reduce((n,w)=>n+w.load,0)/9.81)
-   const travel=unit(speed/7)*contact
-   const slip=unit((Math.max(...sim.wheels.map(w=>w.slip))-.12)*.34)*contact
-   tread((table?170:360)+travel*510,Math.sqrt(travel)*(table?.16:.27))
-   scrub((table?1250:710)+slip*450,slip*(table?.21:.32))
-   resonance(83+travel*36,table?travel*.039:0)
-   const motion=last===sim?unit(abs(sim.steer-steer)/max(.001,dt*d.rate)):0
-   servo(540+motion*266+pick.servo*62,motion*.036,.016)
-   if(gear!==undefined&&gear!==low)knock(.52,580)
-   if(last===sim)knock(unit(impact*.34),table?155:108)
-   last=sim;gear=low;steer=sim.steer
+ function quietCars(){
+   for(const s of Object.values(shells)){s.motor(0);s.gears(0)}
+   servo(0);scuff(0);slide(0);set(chopLevel.gain,0)
  }
- return {drive,volume:v=>master.gain.setTargetAtTime(v,ctx.currentTime,.023)}
+ function quietAircraft(){rotor(0);helimotor(0);prop(0)}
+ // Tires on whatever is underneath, from separate crunches at a crawl to a steady roar.
+ function tires(speed,contact,slip,dt,width=1){
+   const pace=speed*contact,level=sqrt(unit(pace/9))*.42*unit(pace/1.2)
+   rolls[ground]??=loop('roll-'+ground)
+   for(const [name,voice] of Object.entries(rolls)){
+     const on=name===ground
+     voice(on?level*width*(loose.has(name)?1.15:.9):0,.62+.6*unit(speed/14),1100+speed*900,.07)
+   }
+   travelled+=(speed+slip*.5)*contact*dt
+   if(travelled>next){
+     travelled=0;next=.12+random()*(loose.has(ground)?.3:.9)
+     crumb(ground,(.3+.25*random())*(1-unit(speed/6))*unit(speed+slip),random()*.7-.35)
+   }
+ }
+ function car(s,{low,dt,impact,hit:struck}){
+   const {model}=s,d=model.drive,pick=model.pick??{}
+   const kind=model.voice in voices?model.voice:model.road?'road':'crawler',v=voices[kind]
+   if(body!==kind){quietCars();body=kind}
+   const same=before===s,speed=s.v.length(),wheel=abs(s.drive),throttle=abs(s.throttle)
+   const rpm=min(1.5,wheel/(low?d.low:d.high)),load=unit(abs(throttle-rpm)*1.8)*throttle
+   const {motor,gears,cover}=shell(kind)
+   flutter+=dt
+   const turns=v.idle*unit(rpm*12)+(v.top*rpm)*[1,.82,1.25][pick.motor??0]-load*7+(.5+rpm*2.2)*(.8*Math.sin(flutter*9.1)+.6*Math.sin(flutter*23.7))
+   // A loaded motor growls. Off the throttle only the gears whir down.
+   const turning=unit(rpm*11),force=.16+.36*throttle+.4*load+.42*unit(rpm)*(.2+.8*throttle)
+   motor(turning*force*v.level,turns/v.base,undefined,.03)
+   gears(turning*(.05+.16*rpm+.13*load)*(kind==='road'?.45:1),.35+rpm*(low?1:1.35),undefined,.04)
+   set(cover,1700+4200*unit(rpm)+4300*load)
+   set(chopLevel.gain,kind==='road'?0:.011*throttle*(1-unit(rpm*2.5)))
+   const contact=unit(s.wheels.reduce((n,w)=>n+w.load,0)/9.81)
+   const slip=max(0,...s.wheels.map(w=>w.load?w.slip:0))
+   tires(speed,contact,slip,dt)
+   const skid=unit((slip-.5)*.24)*contact,soft=loose.has(ground)
+   slide(soft?skid*(ground==='grass'?.2:.34):0,.75+.35*unit(slip/9),1800+slip*900,.05)
+   const squeal={wood:1,plastic:1,stone:.8,paper:.35,carpet:.12}[ground]??0
+   scuff(skid*squeal*(kind==='road'?.42:.22),(kind==='road'?1:.72)+.22*unit(slip/8),1500+slip*700,.035)
+   wind(unit((speed-7)/22)*.16,.8+speed*.02,900+speed*120,.15)
+   const move=same?unit(abs(s.steer-steer)/max(.001,dt*d.rate)):0
+   servo(move*.055,.85+.25*move,5200,.02)
+   steer=s.steer
+   if(same&&gear!==undefined&&gear!==low){hit('shift',.4);servo(.09,1.2,5200,.01)}
+   gear=low
+   // Suspension: links click and the body ticks when the wheels work hard.
+   const work=same&&dt?s.wheels.reduce((n,w,i)=>n+abs(w.length-(lengths[i]??w.length)),0)/dt:0
+   s.wheels.forEach((w,i)=>lengths[i]=w.length)
+   if(work>2.6&&ctx.currentTime>lastTick){
+     lastTick=ctx.currentTime+.05+random()*.16
+     hit('plastic',min(.2,.018*work),.95+random()*.7,random()*.6-.3)
+   }
+   const flown=air;air=contact?0:air+dt
+   if(same){
+     if(struck>.4)crash(unit(struck*.14))
+     // Weight on the wheels rises on every bump. Only a real drop thumps.
+     if(impact>.25)land(unit(impact*(flown>.12?.3:.17)))
+   }
+   const deep=s.depth??0
+   if(deep>.05&&deep-depth>.03&&speed>1)hit(s.mud>0?'squish':'splash',unit(speed*.09)*.8,.8,random()*.6-.3)
+   depth+=(deep-depth)*min(1,dt*5)
+ }
+ function helicopter(s,{loaded:carrying},dt){
+   const spin=s.rotor??0,work=s.throttle??.4,sink=unit(-s.v.y*.3)
+   const wobble=1+.006*Math.sin((flutter+=dt)*7.3)
+   // Blades bite harder with a load, and slap when settling into their own wash.
+   rotor(spin*(.42+.26*work+.12*sink),spin*(.95+.1*work)*wobble,2600+4200*work+2200*sink,.08)
+   helimotor(spin*(.055+.075*work),spin*(.95+.1*work)*wobble,9000,.08)
+   wind(unit(s.v.length()/14)*.14,.8,1400,.2)
+   for(const voice of Object.values(rolls))voice(0)
+ }
+ function airplane(s,{impact,hit:struck},dt){
+   const spin=unit(s.rotor??0),speed=s.v.length(),pace=unit(speed/24),strain=unit(s.omega.length()*.28)
+   const running=s.wreck?0:1
+   // The propeller unloads in a dive and labours in a climb.
+   const rate=.42+.95*spin+.16*pace-.1*unit(s.v.y*.08)
+   prop(running*(.18+.48*spin),rate,1500+6500*spin,.06)
+   wind(.34*pace*pace+.16*strain*pace,.75+.5*pace,700+3600*pace+1500*strain,.1)
+   tires(s.air?0:speed,1,0,dt,.5)
+   if(before===s){
+     if(s.wreck&&!wrecked){hit('wood',1.1,.7);hit('plastic',1,.7,-.2,.03);hit('wood',.6,1.3,.3,.09);hit('plastic',.4,1.2,.1,.2)}
+     else if(struck>.4)crash(unit(struck*.14))
+     else if(!s.air&&air>.2)land(unit(.16+abs(impact)*.12))
+   }
+   air=s.air?air+dt:0;wrecked=!!s.wreck
+ }
+ function drive(s,state){
+   const {dt}=state,kind=s.model.body
+   if((groundClock-=dt)<=0){
+     groundClock=.09
+     ground=(s.depth??0)>.08?s.mud>0?'mud':'water':groundAt(state.course,s.p.x,s.p.z,s.p.y,s.height)
+   }
+   if(before!==s){air=0;depth=0;wrecked=!!s.wreck}
+   if(kind==='heli'){quietCars();prop(0);helicopter(s,state,dt);body=kind}
+   else if(kind==='plane'){quietCars();rotor(0);helimotor(0);airplane(s,state,dt);body=kind}
+   else{quietAircraft();car(s,state)}
+   // The winch latches; the magnet clangs onto what it lifts.
+   if(state.loaded&&!loaded)hit('clang',.55)
+   else if(state.attached!==attached&&!state.loaded&&before===s)hit('shift',.45,.8)
+   loaded=state.loaded;attached=state.attached
+   before=s
+ }
+ // Something loose was knocked. distance is in world units from the vehicle.
+ function knock(kind,power,distance,pan){
+   const [name,pitch]=materials[kind]??['wood',1]
+   hit(name,unit(power*.16)*.9/(1+distance*.16),pitch,pan)
+ }
+
+ // ---- Surroundings -----------------------------------------------------------------
+ const ambience={}
+ let here=-1
+ function visit(course){
+   if(course===here)return
+   here=course
+   for(const a of Object.values(ambience))set(a.gain.gain,0,.4)
+   const name='place-'+places[course]
+   ready(name).then(buffer=>{
+     if(!buffer)return
+     if(!ambience[name]){
+       const source=node('BufferSource',{buffer,loop:true,loopStart:PAD,loopEnd:buffer.duration-PAD}),gain=node('Gain',{gain:0})
+       chain(source,gain,master);source.start(0,PAD+random()*8);ambience[name]={gain}
+     }
+     if(here===course)set(ambience[name].gain.gain,calm[course],.8)
+   })
+   const room=rooms[course]
+   set(send.gain,room?room[1]:0,.1)
+   if(room){
+     const length=Math.floor(ctx.sampleRate*room[0]),ir=ctx.createBuffer(2,length,ctx.sampleRate)
+     for(let c=0;c<2;c++){
+       const d=ir.getChannelData(c)
+       let smooth=0
+       // Walls a few feet away: a short gap, then a tail that loses its highs first.
+       for(let i=Math.floor(ctx.sampleRate*.006);i<length;i++){const t=i/length;smooth+=(random()*2-1-smooth)*(.75-.6*t);d[i]=smooth*exp(-6.5*t)}
+     }
+     echo.buffer=ir
+   }
+ }
+ for(const name of ['hits',...loops])ready(name)
+ return {drive,knock,visit,volume:v=>set(master.gain,v,.03)}
 }
 
 export function createSound(){
  const Audio=window.AudioContext||window.webkitAudioContext
+ // Fetch early, so sound is there as soon as the browser allows it.
+ const files=new Map(),urls=window.boot?.sounds??{}
+ const load=name=>{
+   const url=urls['sounds/'+name+'.mp3']
+   if(!files.has(name))files.set(name,url?fetch(url,{priority:'low'}).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}):Promise.reject(Error('No such file')))
+   return files.get(name)
+ }
  let ctx,mixer,paused=false,enabled=true,failed=false,quiet=0,retry=0,remind=8
  try{enabled=localStorage.getItem('sound')!=='off'}catch{}
  const hint=document.getElementById('soundHint')
  function volume(){
-   mixer?.volume(enabled&&!paused&&!document.hidden ? .68 : 0)
+   mixer?.volume(enabled&&!paused&&!document.hidden ? .85 : 0)
  }
  function unlock(){
    if(!Audio||failed||!enabled)return
    try{
-     if(!ctx||ctx.state==='closed'){ctx=new Audio();mixer=engine(ctx);volume()}
+     if(!ctx||ctx.state==='closed'){ctx=new Audio();mixer=engine(ctx,load);volume()}
      if(ctx.state!=='running')ctx.resume().catch(()=>{})
    }catch(error){failed=true;console.error('Sound failed to start',error)}
  }
@@ -136,9 +324,15 @@ export function createSound(){
    }
    label();container.append(b)
  }
- return {menu,unlock,update(sim,low,course,dt,impact,pause){
+ if(Audio&&enabled)for(const name of ['hits',...loops])load(name).catch(()=>{})
+ // state: {low, course, dt, impact, hit, loaded, attached}. impact is how hard
+ // the ground pushed back, hit is the closing speed against something upright.
+ return {menu,unlock,update(sim,state,pause){
    if(pause!==paused){paused=pause;volume()}
-   if(!paused&&!document.hidden)status(dt)
-   if(enabled&&!paused&&!document.hidden&&ctx?.state==='running')mixer?.drive(sim,low,course,dt,impact)
+   if(paused||document.hidden)return
+   status(state.dt)
+   if(enabled&&mixer&&ctx.state==='running'){mixer.visit(state.course);mixer.drive(sim,state)}
+ },knock(...args){
+   if(enabled&&!paused&&!document.hidden&&ctx?.state==='running')mixer?.knock(...args)
  }}
 }
