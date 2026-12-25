@@ -6,6 +6,11 @@
 - The Kitchen's traffic cones are rebuilt like RC scale rubber ones: a hollow, scuffed shell with two reflective sleeves on a heavy black base.
 - Coffee cans are their real size, a little shorter than the tins they replace.
 
+## 1.70.1
+
+- Split screen on iPad: shadows and lighting come back as bright as before if the iPad resets its graphics when a second player joins. Before, reflected light was lost until the page reloaded.
+- Both split-screen players share one sound output. A tap on either half can start sound, and sound that has frozen restarts, with a prompt to tap if the iPad needs one.
+
 ## 1.70.0
 
 - The Backyard has a real sky: photographed clouds with the sun where the light comes from, and trees beyond the fence.
