@@ -204,7 +204,7 @@ The server keeps the times and the ghosts of the top three in the add-on's data 
 
 ## Rock crawling trials
 
-Drive the Summit, Jeep or K10 up to a pair of orange marker posts and accept the challenge, or pick a crawl from the Drive tab of the menu. You start in 4L.
+Drive the Summit, Jeep or K10 up to a pair of orange marker posts and accept the challenge, or pick a crawl from the Drive tab of the menu. You start in 4H and can shift to 4L at any time for the steep parts.
 
 | Course | Crawls |
 | --- | --- |

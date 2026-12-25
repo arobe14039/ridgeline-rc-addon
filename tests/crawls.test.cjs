@@ -44,7 +44,12 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  assert.equal(await text('challengeDetail'),'Medium · No time set yet')
  await shot('crawl-challenge')
  await page.keyboard.press('x')
+ assert.equal(await text('gear'),'4H')
+ // Low range is one shift away, and a retry starts in 4H again.
+ await page.keyboard.press('g')
  assert.equal(await text('gear'),'4L')
+ await page.keyboard.press('b')
+ assert.equal(await text('gear'),'4H')
  // Recover and winch cost time; the run goes on.
  await page.evaluate(()=>{window.autopilot=true;tick(420)})
  await page.keyboard.press('r')

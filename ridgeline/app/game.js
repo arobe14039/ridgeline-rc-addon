@@ -496,9 +496,9 @@ const trials=createTrials({storage,times,dt:STEP,
  pose:(rig,p,q,...rest)=>rig.fly?rig.fly(p,q,1,1/60):pose(rig,p,q,...rest),
  build:(scene,id,settings)=>makeRig(scene,tune(fleet.find(m=>m.id===id),settings)),
  fit:(rig,id,settings)=>rig.fly||fitVehicle(rig,tune(fleet.find(m=>m.id===id),settings)),
- start({start:point,crawl,ring}){
+ start({start:point,ring}){
    if(ring)return teleport({...point,strip:true})
-   if(low!==!!crawl)shift()
+   if(low)shift()
    // Queue behind the line when other drivers are waiting on it.
    let spot=point
    for(let back=0;back<20;back+=4){
@@ -874,11 +874,7 @@ function startPoints(){
  if(course===3)return stations.map(([name,x,z])=>button(name,go(()=>freeSpot({x,z,a:0}),false)))
  if(course===1&&sporty())return [...cupStarts].map(([name,spot])=>button(name,go(()=>freeSpot(spot))))
  if(!course&&selection!==2)return [button('Rally start line',go(()=>freeSpot(rallyStart)))]
- if((course===4||course===1)&&selection!==2)return events.filter(e=>e.course===course&&!e.ring&&eligible(e,sim.model.body)).map(e=>button(e.name,act(()=>{
-   if(low!==!!e.crawl)shift()
-   const start=freeSpot(e.start)
-   teleport(start);safe.push(start)
- })))
+ if((course===4||course===1)&&selection!==2)return events.filter(e=>e.course===course&&!e.ring&&eligible(e,sim.model.body)).map(e=>button(e.name,go(()=>freeSpot(e.start))))
  if(course!==2||selection===2)return []
  return [button('Mega Drop start',go(()=>dropStart)),
   ...[['Whoop Alley','whoops'],['Double & triple','sprint'],['Vortex climb','climb'],['Big Air','north']].map(([label,key])=>button(label,act(()=>{
