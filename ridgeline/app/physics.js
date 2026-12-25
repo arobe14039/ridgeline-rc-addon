@@ -47,7 +47,7 @@ export function steerAngle(steer,x,z,{wheelbase}=summit){
 
 export class Crawler {
   constructor(height,model=summit){
-    this.diffs=model.body==='racer'?[1,0]:[0,0]
+    this.diffs=model.road?[1,0]:[0,0]
     this.model=model.drive?model:tune(model,[])
     this.height=height
     this.reset(0,0,0)
@@ -81,7 +81,7 @@ export class Crawler {
     chassis.begin(this,up,low)
     const nose=new V(0,0,-1).applyQuaternion(q)
     if(hypot(nose.x,nose.z)>.2)this.yaw=Math.atan2(-nose.x,-nose.z)
-    const racing=this.model.body==='racer'
+    const racing=this.model.road
     const pace=racing?hypot(v.x,v.z):0
     // Handbrake turn: unload the rear contact patches and keep the front tires steering.
     const drift=racing&&brake&&abs(steering)>.08&&pace>2

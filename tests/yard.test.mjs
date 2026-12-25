@@ -4,7 +4,7 @@ import {buildYard,wade,wet,liquidAt,offYard,yardAnchors,yardPlaces,scramble,bog,
 import {solids,solidField,debris} from '../ridgeline/app/props.js'
 import {circuits,Lap} from '../ridgeline/app/trials.js'
 import {Crawler,STEP} from '../ridgeline/app/physics.js'
-import {fleet,racer} from '../ridgeline/app/models.js'
+import {fleet,racer,midget} from '../ridgeline/app/models.js'
 import {tune} from '../ridgeline/app/tuning.js'
 const height=buildYard(),posts=solidField(solids(4,height)),circuit=circuits[4]
 const truck=(x,z,a,model=fleet[0])=>{const car=new Crawler(height,tune(model,[]));car.reset(x,z,a);return car}
@@ -24,7 +24,7 @@ function around(model,gas,seconds){
  }
  return Infinity
 }
-for(const [model,gas] of [[fleet[0],1],[fleet[1],1],[fleet[2],.6],[racer,.55]])
+for(const [model,gas] of [[fleet[0],1],[fleet[1],1],[fleet[2],.6],[racer,.55],[midget,.55]])
  test(model.id+' laps the Backyard Scramble',()=>assert.ok(around(model,gas,110)<110))
 
 test('mud drags a truck down but never holds it',()=>{

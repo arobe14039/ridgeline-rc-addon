@@ -1,11 +1,17 @@
 # Changelog
 
-## 1.40.0
+## 1.41.0
 
 - Red Rock Pass is about 40% bigger. Drive south from Dry Lake through a gap in the ridge to reach a new valley. The older trails, crawls and runway have not moved.
 - New **Red Rock Rally** circuit in the valley: a dirt loop as long and as wide as the Kitchen Cup, with a fast straight, banked bends, a climb over a plateau and crests that get you airborne.
-- Time trials on the rally for trucks and the Apex, with saved bests, checkpoints and ghosts. Drive up to the start line, or pick it in the Drive tab.
+- Time trials on the rally for trucks, the Midget and the Apex, with saved bests, checkpoints and ghosts. Drive up to the start line, or pick it in the Drive tab.
 - Straw bales, tire stacks, cones and bend boards around the rally scatter when you hit them, and marker posts bend. The start gantry and timing tent are solid.
+
+## 1.40.0
+
+- New car: a 1972 MG Midget, built from the real car's dimensions as an RC model. Deep red with twin white racing stripes and pinstripes, a recessed black grille, chrome bumpers, Rostyle wheels, an open cockpit with a working steering wheel, and an RC antenna.
+- It drives like a road car: quick in 4H, with narrower tires that slide sooner than the Apex. It can run every time trial except the crawls.
+- Its garage has paint, wheel, seat and glass colors plus the road car upgrades. The stripes stay white on every paint.
 
 ## 1.39.1
 
