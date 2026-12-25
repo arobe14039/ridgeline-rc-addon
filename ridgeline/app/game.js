@@ -26,6 +26,8 @@ import {vehicles as fleet} from './models.js'
 import {aircraft} from './helicopter.js'
 import {fly} from './flight.js'
 import {createHome} from './home.js'
+import {createTrials} from './ghost.js'
+import {circuits,clock} from './trials.js'
 import {createTouchWheel} from './touch.js'
 function makeRig(scene,model){
  return model.body==='heli'?aircraft(scene,model):buildVehicle(scene,model)
@@ -205,7 +207,7 @@ function prepareCourse(index,budget=Infinity){
 rescue=createRescue(stages,packet=>{
  if(packet.action==='right'){
    rescue.release()
-   teleport({x,z,a})
+   teleport({x,z,a},true)
    return
  }
  if(socket?.readyState===1)socket.send(JSON.stringify({revision,...packet}))
@@ -300,6 +302,7 @@ function choose(index){
  car.p.visible=rigs.get(index).root.visible=true
  try{localStorage.setItem(storage+'rig',sim.model.id)}catch{}
  teleport(slot)
+ if(trials.active)startTrial()
 }
 const camp={x:0,z:0,a:0}
 let safe=[camp]
@@ -308,7 +311,8 @@ function stable(){
  return (course===3?max(abs(x),abs(z))<60:course===2?!offRoom(x,z,2):course===1?!offTable(x,z,2):Math.abs(x)<96&&Math.abs(z)<96)&&sim.wheels.every(w=>w.load>.06)
   &&sim.omega.length()<1.1&&sim.q.x**2+sim.q.z**2<.052
 }
-function teleport(point){
+function teleport(point,recovered=false){
+ trials.moved(recovered)
  epoch=(epoch+1)%10000
  rescue.release()
  stunts.reset()
@@ -329,7 +333,7 @@ function teleport(point){
 function recover(reset=false){
  if(reset)safe=[camp]
  else if(safe.length>1&&hypot(x-safe.at(-1).x,z-safe.at(-1).z)<1.5)safe.pop()
- teleport(freeSpot(safe.at(-1)))
+ teleport(freeSpot(safe.at(-1)),!reset)
 }
 function remember(){
  if(stable()&&hypot(x-safe.at(-1).x,z-safe.at(-1).z)>3){
@@ -345,7 +349,29 @@ const garage=createGarage(gl,resize,settings=>{
  sim=createTruck(model)
  fitVehicle(car,model)
  teleport(slot)
+ if(trials.active)startTrial()
 })
+const trials=createTrials({storage,dt:STEP,pose,
+ build:(scene,settings)=>makeRig(scene,tune(fleet[selection],settings)),
+ fit:(rig,settings)=>fitVehicle(rig,tune(fleet[selection],settings)),
+ start(point){
+   if(low)shift()
+   // Queue behind the line when other drivers are waiting on it.
+   let spot=point
+   for(let back=0;back<20;back+=4){
+     const X=point.x+back*sin(point.a),Z=point.z+back*cos(point.a)
+     if([...others.values()].some(o=>hypot(o.X-X,o.Z-Z)<3.4))continue
+     spot={...point,x:X,z:Z};break
+   }
+   teleport(spot);safe=[spot]
+ }
+})
+function startTrial(){
+ if(selection===2||!circuits[course]){trials.exit();return}
+ trials.begin(course,sim,scene,terrainHeight)
+}
+$('trialRetry').onclick=startTrial
+$('trialExit').onclick=()=>trials.exit()
 function openGarage(){
  if(selection===2)return show('FLIGHT CONTROLS')
  rescue.release()
@@ -369,6 +395,7 @@ function key(e){
  if(k==='t')rescueMenu()
  if(k==='g')shift()
  if(k==='r')recover()
+ if(k==='b'&&trials.active)startTrial()
  if(k==='c')view=(view+1)%3
  }
  keys[k]=e.type==='keydown'
@@ -404,6 +431,7 @@ function clearPeers(){
  states=[]
 }
 function switchCourse(index){
+ trials.exit()
  clearPeers()
  loadCourse(index)
  for(const {rig,root} of rigs.values())scene.add(rig.p,root)
@@ -634,7 +662,7 @@ function show(title){
  if(!course)weather.menu($('actions'))
  rescue.menu($('actions'),sim,states,course,host===id)
  if(selection===3&&title!=='RESCUE'){
-   $('info').textContent='Apex 27 · Hold throttle, steer and tap Space or Xbox A to slide. Release the brake and ease the steering back to straighten out.'
+   $('info').textContent='Apex 27 · Hold throttle, steer and tap Space or Xbox A to slide. Keep the throttle and steering on to hold the drift. Straighten or lift off to regain grip.'
    if(course===1){
      $('info').textContent='Kitchen Cup · Follow the cream arrows. Feather the throttle over the jumps and tap Space or Xbox A as you turn to drift.'
      for(const [name,spot] of [...cupStarts].reverse()){
@@ -687,6 +715,14 @@ function show(title){
      }
      gate.before(b)
    }
+ }
+ if(circuits[course]&&selection!==2){
+   const {name}=circuits[course],best=trials.best(course,sim.model.id)
+   const trial=document.createElement('button')
+   trial.id='trialStart'
+   trial.textContent=trials.active?'Exit time trial':'Time trial · '+name+(best?' · best '+clock(best.time):'')
+   trial.onclick=()=>{trials.active?trials.exit():startTrial();panel.close()}
+   chooser.after(trial)
  }
  if(title==='RESCUE'){
    $('info').textContent='Select an orange anchor or offer a tow. Hold Q / F or D-pad up / down to reel in or pay out. T or D-pad right detaches. The winch bumper increases pulling force.'
@@ -799,6 +835,7 @@ function hud(){
  m.drawImage(chart,-extent,mapZ-extent,extent*2,extent*2)
  marker(m,0,0,'#ff9a36',course?.68:1.32)
  for(const o of others.values())marker(m,o.X,o.Z,'#52e2ff',1.12)
+ if(trials.next)marker(m,trials.next.x,trials.next.z,'#fff6e6',1.4)
  m.restore();vehicleArrow(m,160,160,0)
  m.font='bold 21px sans-serif';m.fillText('N',152+sin(a)*130,167-cos(a)*130)
  if(atlas.open)drawMap()
@@ -819,7 +856,7 @@ function flightUI(){
  $('garageBtn').textContent=air?'Flight':'Garage'
  $('gear').textContent=air?'H1':low?'4L':'4H'
  $('gear').title=air?'Toggle magnet':'Shift range (G)'
- if(selection===3)hints.textContent='APEX 27  ·  Steer + brake to drift  ·  Space / Xbox A  ·  Straighten to grip'
+ if(selection===3)hints.textContent='APEX 27  ·  Steer + brake to drift  ·  Space / Xbox A  ·  Hold throttle to carry it'
  else if(air)hints.textContent=flightHelp()
  else hints.innerHTML=activePad===null?keyboardHints:'RT / LT drive · A brake · X shift · Y camera · B recover'
 }
@@ -876,6 +913,7 @@ function controller(dt){
    if(hit(3))view=(view+1)%3
    if(hit(1))recover()
    if(hit(11))orbit=0
+   if(hit(14)&&trials.active)startTrial()
    const look=axis(pad.axes[2]||0,.17)
    orbit-=look*dt*3
    const throttle=axis(pad.buttons[7].value-pad.buttons[6].value,.035)
@@ -998,12 +1036,14 @@ function frame(now){
    impact=max(impact,hypot(vx-sim.v.x,vz-sim.v.z)-.16)
    for(const w of sim.wheels)impact=max(impact,(w.load-9)*.10)
    x=sim.p.x;z=sim.p.z;a=sim.yaw;speed=sim.v.length()
+   trials.step(sim,rescue.attached,scene)
    if(run&&ticks>=90*180)break
    if(course===2?offRoom(x,z,.6):course===1?offTable(x,z,.55):max(abs(x),abs(z))>extent-3){recover();break}
  }
  const physicsMs=performance.now()-stepStart
  sound.update(sim,low,course,dt,impact,panel.open||atlas.open||touring)
  remember()
+ trials.draw(sim,dt,cam.position)
  $('labHud').hidden=course!==3||selection===2||panel.open||atlas.open
  if(car.fly)car.fly(sim.p,sim.q,1,dt,sim.rotor)
  else{

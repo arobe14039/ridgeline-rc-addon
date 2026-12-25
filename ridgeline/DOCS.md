@@ -71,7 +71,7 @@ The [Axial SCX30 K10](https://www.axialadventure.com/product/axial-1-30-scx30-ch
 
 Choose **Apex 27** in the trail menu. On Kitchen Workshop, reopen the menu and select **Kitchen Cup start** to line up on the straight. The short suspension travel and low chassis suit smooth roads. Use the trucks for steep obstacles.
 
-Accelerate in 4H, turn and briefly hold **Space**, **Xbox A** or **Drift** to slide the rear tires. Release the brake and unwind the steering to regain grip. Braking in a straight line stops the car. Try 4L for slower practice laps. The Apex starts with a limited-slip front differential and a locked rear.
+Accelerate in 4H, turn and briefly hold **Space**, **Xbox A** or **Drift** to slide the rear tires. Release the brake but keep the throttle and steering on to hold the drift. More steering holds a wider angle. Lift off, straighten or countersteer to regain grip. Braking in a straight line stops the car. Try 4L for slower practice laps. The Apex starts with a limited-slip front differential and a locked rear.
 
 The garage includes paint, wheels, tires, gearing, power, suspension and steering. The antenna and wing are cosmetic. The smaller body has its own multiplayer contact dimensions, tow points and magnetic pickup height.
 
@@ -93,6 +93,19 @@ Choose **Kestrel H1** in the trail menu on any course. Release the controls to h
 For a pickup, switch to the overhead view and hover above a truck. The starting altitude and line length work on flat ground. Use the winch to position the puck near the roof. Switch the magnet on to grab the nearest available truck within 1.3 game units. No driver approval is needed. An armed magnet glows green and the HUD shows the attached driver's number. Ascend, carry the truck, lower it gently and switch off to release. The line adjusts from 0.75 to 12 game units. Carrying a truck reduces climbing and forward speed.
 
 Drivers can detach with T or D-pad right. The magnet ignores aircraft, trucks in the garage and vehicles already on a line. A disconnect, recovery or vehicle change also releases the load. Truck-to-truck towing still requires acceptance.
+
+## Time trials
+
+On Kitchen Workshop or Playroom Speedway, pick a ground vehicle, open the trail menu and choose **Time trial**. You start in 4H behind the line. The clock runs from the line, and each finished lap starts the next one.
+
+- The number under your best time compares you with your best lap at each checkpoint. Green is ahead, orange is behind.
+- A pale blue ghost drives your best lap. It appears once you have finished a lap and fades when it gets in your way.
+- The light dot on the minimap marks the next checkpoint. Cutting past one shows a warning, and the lap only counts if you go back for it.
+- **Retry** with B, D-pad left or the on-screen button. **Exit** returns to free roam.
+- Recover keeps the lap running. Practice starts, Return to camp and attaching a cable cancel it. Changing vehicle or parts restarts the trial.
+- The clock keeps running while the trail menu or map is open.
+
+Best laps are saved per vehicle in this browser, separately for player two in split screen. Clearing site data removes them. If storage is full, the time is kept without its ghost. Ghosts are not stored for laps over ten minutes. A changed course layout starts a fresh record.
 
 ## Garage
 
@@ -171,7 +184,7 @@ Rails only hold the Apex. Trucks drive over them and are too slow for the loop w
 
 ## Kitchen Workshop routes
 
-The original workbench sits on a 120 × 154 counter. Open the map with M or Xbox View. Head north to cross Pantry Pass from either end, northwest for flour climbs, or northeast for the dish steps and kitchen towel. The rolling pins are west of the starting area and the citrus slalom is east. Head south in high range to drive the Kitchen Cup loop around the RC pit mat. The circuit is free roam, with no required checkpoints or lap timer.
+The original workbench sits on a 120 × 154 counter. Open the map with M or Xbox View. Head north to cross Pantry Pass from either end, northwest for flour climbs, or northeast for the dish steps and kitchen towel. The rolling pins are west of the starting area and the citrus slalom is east. Head south in high range to drive the Kitchen Cup loop around the RC pit mat. The circuit is free roam. The [time trial](#time-trials) is optional.
 
 Follow the cream arrows through The Mixer and weave down Whisk Alley. Drift through Batter Bend, straighten up under the pink doughnut and line up for the Waffle Run triple. Ease off before the 180-degree Cocoa Curve. The chocolate doughnut marks the Sugar Rush double. Caramel Hook brings you back to the original jumps.
 

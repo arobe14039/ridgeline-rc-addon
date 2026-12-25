@@ -1,0 +1,180 @@
+// Time trial rules: gates, lap clock, saved laps and ghost playback. No
+// renderer or DOM imports, so the tests drive the same code as the browser.
+import {cupPath,cupLength} from './tabletop.js'
+import {segments,marks,dropStart} from './playroom.js'
+const {abs,hypot,floor,round,max,min,sqrt}=Math
+// Raise this when a handling change makes older laps unfair to chase.
+const RULES=2
+// Ghosts store 15 poses a second. Laps over ten minutes keep only the time.
+export const RATE=15,LIMIT=RATE*600
+const FIELDS=12
+
+// A gate is a line across the lane. The height window keeps stacked decks
+// apart but still counts a car that crosses in the air.
+function circuit(name,points,length,half,spacing,start){
+ const count=round(length/spacing),gates=[]
+ let k=0
+ for(let i=0;i<count;i++){
+   while(k+1<points.length&&points[k].distance<i*length/count)k++
+   const {x,z,y,dx,dz}=points[k]
+   gates.push({x,z,y,dx,dz,half:points[k].half??half})
+ }
+ // Laps set on an older layout do not match and are ignored.
+ let hash=RULES
+ for(const {x,z,y=0} of points)for(const v of [x,z,y])hash=(Math.imul(hash,31)+round(v*20))|0
+ return {name,gates,start,length,version:hash>>>0}
+}
+function kitchen(){
+ const first=cupPath.findIndex(p=>p.x>=-9.8)
+ const points=[...cupPath.slice(first),...cupPath.slice(0,first)]
+   .map(p=>({...p,distance:(p.distance-cupPath[first].distance+cupLength)%cupLength}))
+ return circuit('Kitchen Cup',points,cupLength,5.6,24,{x:-12,z:44,a:-Math.PI/2})
+}
+function playroom(){
+ // Driving order from the bed: drop, loop, hairpin, gap jump, then the rest.
+ const split=segments.findIndex(s=>s.piece===1)
+ const exit=segments.slice(0,split),rest=segments.slice(split)
+ const at=rest.findIndex(s=>s.y>13&&hypot(s.x-marks.start.x,s.z-marks.start.z)<.3)+6
+ // Six samples on is the painted start line.
+ let length=0
+ const points=[...rest.slice(at),...exit,...rest.slice(0,at)].map(s=>{
+   const p={x:s.x,z:s.z,y:s.y,dx:s.dx,dz:s.dz,half:s.half+.8,distance:length}
+   length+=s.len
+   return p
+ })
+ return circuit('Playroom Speedway',points,length,0,40,dropStart)
+}
+// Indexed by course. Red Rock and the Proving Ground have no circuit.
+export const circuits=[null,kitchen(),playroom(),null]
+
+// Fraction of the step at which a car moving from a to b crosses, or -1.
+export function crossing(gate,a,b){
+ const s0=(a.x-gate.x)*gate.dx+(a.z-gate.z)*gate.dz
+ const s1=(b.x-gate.x)*gate.dx+(b.z-gate.z)*gate.dz
+ if(s0>=0||s1<0)return -1
+ const t=s0/(s0-s1),x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t
+ if(abs((z-gate.z)*gate.dx-(x-gate.x)*gate.dz)>gate.half)return -1
+ if(gate.y!==undefined){
+   const y=a.y+(b.y-a.y)*t-gate.y
+   if(y< -2||y>5)return -1
+ }
+ return t
+}
+
+// Runs on physics steps, so slow frames never cost or gain time.
+export class Lap{
+ constructor(circuit,dt){
+   this.circuit=circuit;this.dt=dt
+   this.last=null;this.void()
+ }
+ void(){
+   this.running=false;this.missed=false;this.time=0;this.next=0
+   this.splits=[];this.rows=[]
+ }
+ // A recovery keeps the lap but must not count as crossing a gate.
+ jump(){this.last=null}
+ begin(offset,car){
+   this.void()
+   this.running=true;this.time=offset;this.next=1
+   this.sample(car)
+ }
+ sample(car){
+   if(this.rows.length>=LIMIT)return
+   const {p,q}=car
+   this.rows.push([p.x,p.y,p.z,q.x,q.y,q.z,q.w,car.steer,...car.wheels.map(w=>w.length)])
+ }
+ // Returns an event name, or null. A finished lap starts the next one.
+ step(car){
+   const {gates}=this.circuit,{dt}=this
+   const a=this.last,b=car.p
+   this.last={x:b.x,y:b.y,z:b.z}
+   if(this.running)this.time+=dt
+   let event=null
+   if(a){
+     const line=crossing(gates[0],a,b)
+     if(line>=0){
+       const over=(1-line)*dt
+       if(this.running&&this.next===gates.length){
+         this.time-=over
+         this.sample(car)
+         this.finished={time:this.time,splits:this.splits,rows:this.rows.length<LIMIT?this.rows:null}
+         this.begin(over,car)
+         return 'finish'
+       }
+       this.begin(over,car)
+       return 'start'
+     }
+     if(this.running&&this.next<gates.length){
+       const t=crossing(gates[this.next],a,b)
+       if(t>=0){
+         this.splits.push(this.time-(1-t)*dt)
+         this.next++;this.missed=false
+         event='split'
+       }else if(!this.missed){
+         for(let i=this.next+1;i<min(gates.length,this.next+4);i++)if(crossing(gates[i],a,b)>=0){
+           this.missed=true;event='missed'
+         }
+       }
+     }
+   }
+   if(this.running&&this.time*RATE>=this.rows.length)this.sample(car)
+   return event
+ }
+}
+
+// ---- Saved laps -----------------------------------------------------------
+// Poses pack into 16-bit integers: about 50 KB for a Playroom lap.
+const scale=[200,1000,200,32000,32000,32000,32000,16000,8000,8000,8000,8000]
+export function pack(rows){
+ const data=new DataView(new ArrayBuffer(rows.length*FIELDS*2))
+ rows.forEach((row,i)=>row.forEach((v,j)=>
+   data.setInt16((i*FIELDS+j)*2,max(-32767,min(32767,round(v*scale[j])||0)),true)))
+ const bytes=new Uint8Array(data.buffer)
+ let text=''
+ for(let i=0;i<bytes.length;i+=8192)text+=String.fromCharCode(...bytes.subarray(i,i+8192))
+ return btoa(text)
+}
+export function unpack(text){
+ const raw=atob(text),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0)),data=new DataView(bytes.buffer)
+ return Array.from({length:floor(bytes.length/2/FIELDS)},(_,i)=>
+   scale.map((s,j)=>data.getInt16((i*FIELDS+j)*2,true)/s))
+}
+const key=(prefix,course,vehicle)=>prefix+'trial:'+course+':'+vehicle
+export function loadBest(store,prefix,course,vehicle){
+ try{
+   const saved=JSON.parse(store.getItem(key(prefix,course,vehicle)))
+   const {version,gates}=circuits[course]
+   if(saved?.version!==version||!(saved.time>0)||!Array.isArray(saved.build))return null
+   if(saved.splits?.length!==gates.length-1||!saved.splits.every(Number.isFinite))return null
+   let rows=null
+   try{rows=saved.path?unpack(saved.path):null}catch{}
+   return {time:saved.time,splits:saved.splits,build:saved.build,rows:rows?.length>1?rows:null}
+ }catch{return null}
+}
+// Returns false if the browser refused to keep the lap.
+export function saveBest(store,prefix,course,vehicle,{time,splits,rows,build}){
+ const record={version:circuits[course].version,time,splits,build}
+ const id=key(prefix,course,vehicle)
+ try{store.setItem(id,JSON.stringify({...record,path:rows&&pack(rows)}));return true}catch{}
+ // Storage full: the time matters more than the ghost.
+ try{store.setItem(id,JSON.stringify(record));return true}catch{return false}
+}
+
+// Interpolated ghost pose, or null once the lap is over.
+export function ghostAt(rows,time){
+ const u=time*RATE,i=floor(u)
+ if(!rows||i<0||i+1>=rows.length)return null
+ const a=rows[i],b=rows[i+1],t=u-i
+ const flip=a[3]*b[3]+a[4]*b[4]+a[5]*b[5]+a[6]*b[6]<0?-1:1
+ const pose=a.map((v,j)=>v+((j>2&&j<7?flip:1)*b[j]-v)*t)
+ const n=sqrt(pose[3]**2+pose[4]**2+pose[5]**2+pose[6]**2)||1
+ for(let j=3;j<7;j++)pose[j]/=n
+ return pose
+}
+export function clock(time){
+ const ms=round(time*1000),minutes=floor(ms/60000)
+ return minutes+':'+(ms%60000/1000).toFixed(3).padStart(6,'0')
+}
+export function gap(delta){
+ return (delta<0?'−':'+')+abs(delta).toFixed(3)
+}

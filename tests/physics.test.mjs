@@ -1,9 +1,18 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Crawler,STEP,steerAngle,heightField} from '../ridgeline/app/physics.js'
+import {Vector3 as V} from '../ridgeline/app/node_modules/three/build/three.module.js'
 
 function run(car,seconds,...inputs){
   for(let i=0;i<Math.round(seconds/STEP);i++)car.step(...inputs)
+}
+// Velocity of the combined center of mass: frame 84%, each hub 4%.
+function momentum(c){
+  const up=new V(0,1,0).applyQuaternion(c.q)
+  const at=r=>new V().crossVectors(c.omega,r).add(c.v)
+  const total=at(up.clone().multiplyScalar(-(c.model.massDrop??0))).multiplyScalar(.84)
+  for(const w of c.wheels)total.addScaledVector(at(new V(w.x,-w.length,w.z).applyQuaternion(c.q)).addScaledVector(up,w.hubSpeed||0),.04)
+  return total
 }
 const flat=()=>new Crawler(()=>0)
 
@@ -27,7 +36,9 @@ test('airborne wheels cannot accelerate chassis, landing settles',()=>{
   c.p.y=3
   run(c,.35,1,0)
   assert.ok(c.drive>1 && c.wheels.every(w=>!w.load))
-  assert.ok(Math.abs(c.v.z)<.001 && c.v.y< -3)
+  // The motor may pitch the chassis about the rig's center of mass, but the
+  // frame and four hubs together must gain no horizontal momentum.
+  assert.ok(Math.abs(momentum(c).z)<.01 && c.v.y< -3)
   run(c,4,0,0,true)
   assert.ok(Math.abs(c.p.y-.65)<.01 && c.v.length()<.01)
 })
