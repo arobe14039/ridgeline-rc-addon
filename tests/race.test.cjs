@@ -76,10 +76,12 @@ setInterval(()=>{if(!window.paused)tick(window.rush??1)},16)`
  await ann.waitForFunction(()=>document.querySelectorAll('.rlist li').length===2)
  assert.equal(await bo.isDisabled('[data-key=cup1]'),true)
  // This race is for players only. race-bots.test.cjs has the computer drivers.
- assert.match(await text(ann,'.rlist'),/6 computer drivers/);assert.equal(await bo.isDisabled('[data-key=fill]'),true)
+ assert.equal(await text(ann,'.rcount b'),'6');assert.equal(await ann.isDisabled('[data-key=more]'),true)
+ assert.equal(await bo.isDisabled('[data-key=less]'),true);assert.equal(await bo.isDisabled('[data-key=level2]'),true)
+ await ann.click('[data-key=level2]');await bo.waitForSelector('[data-key=level2][aria-pressed=true]')
  await layout(ann,desks,'lobby with computer drivers');await layout(bo,phones,'lobby with computer drivers',true)
- await ann.click('[data-key=fill]')
- await bo.waitForFunction(()=>!/computer/.test(document.querySelector('.rlist').textContent))
+ for(let n=5;n>=0;n--){await ann.click('[data-key=less]');await bo.waitForFunction(n=>document.querySelector('.rcount b').textContent===String(n),n)}
+ assert.equal(await ann.isDisabled('[data-key=less]'),true)
  // The host switches cups, which swaps the cars on offer for everyone.
  await ann.click('[data-key=cup1]')
  await bo.waitForFunction(()=>state().selection===0)

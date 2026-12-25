@@ -38,7 +38,8 @@ setInterval(()=>tick(window.rush??1),16)`
  const state=()=>page.evaluate(()=>state()),text=s=>page.textContent(s)
  await page.goto(url+'/?mode=race&room=bots-'+Date.now())
  await page.waitForSelector('.rgo')
- assert.match(await text('.rlist'),/7 computer drivers/)
+ assert.equal(await text('.rcount b'),'7')
+ await page.click('[data-key=level2]');await page.waitForSelector('[data-key=level2][aria-pressed=true]')
  await shot('bots-lobby')
  await page.click('.rgo')
  // ---- On the grid

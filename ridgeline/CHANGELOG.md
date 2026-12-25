@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.64.0
+
+- Pick how good the computer drivers are in the race lobby: Easy, Medium or Hard. Easy is how they drove before. Medium and Hard take the racing line, brake later and level out in jumps, in the same factory cars as everyone.
+- Pick how many computer drivers to add, from none to seven. Your last choice is kept for the next race room you host.
+
 ## 1.63.0
 
 - Driver names follow other vehicles in free roam and races. Free roam shows distance, and computer drivers have an amber CPU badge.

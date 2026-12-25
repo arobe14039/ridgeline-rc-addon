@@ -1,6 +1,6 @@
 // Race mode in the browser: lobby, start, gates, places, results. The rules are in
 // race.js and the room server has the last word on phases and points.
-import {cups,tracks,finishOf,grid,roadSpot,respawnAt,gateAt,Tracker,progress,order,standings,nth,racingLine} from './race.js'
+import {cups,levels,tracks,finishOf,grid,roadSpot,respawnAt,gateAt,Tracker,progress,order,standings,nth,racingLine} from './race.js'
 import {crossing,clock,gap} from './trials.js'
 import {pilot} from './playroom.js'
 import {button,nextFocus} from './menu.js'
@@ -238,27 +238,44 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
  }
  const person=(d,...rest)=>make('li',d.id===self?'mine':d.id?'':'gone',...rest)
  const picture=index=>{const i=new Image();i.alt='';i.src=card(index);return i}
+ // The host's choice of computer drivers, kept for the next race room.
+ function settle(change){
+   send(change)
+   try{localStorage.raceBots=JSON.stringify({extra:info.extra,level:info.level,...change})}catch{}
+ }
+ let settled=false
+ function resettle(){
+   if(settled||!host)return
+   settled=true
+   // Only in a room that nobody else has set up.
+   if(info.drivers.length===1)try{const {extra,level}=JSON.parse(localStorage.raceBots);send({extra,level})}catch{}
+ }
  function drawLobby(){
+   resettle()
    const mine=me(),present=info.drivers.filter(d=>d.id),alone=present.length===1,ready=present.filter(d=>d.ready).length
    const cupsRow=make('div','rcups',...cups.map((c,i)=>{
      const b=act(c.name,()=>send({cup:i}),'cup'+i,{lead:true,detail:c.note,pressed:i===info.cup});b.disabled=!host&&i!==info.cup;return b
    }))
-   // Computer drivers for the places nobody takes.
-   const fill=act('Computer drivers',()=>send({fill:!info.fill}),'fill',{lead:true,detail:info.fill?'On. They take the empty places.':'Off. Only players race.',pressed:info.fill},'rfill')
-   fill.disabled=!host
+   // Computer drivers for the places nobody takes. The host decides.
+   const empty=8-present.length,extra=min(info.extra,empty)
+   const count=(label,by,key)=>{
+     const b=act(label,()=>settle({extra:extra+by}),key);b.disabled=!host||extra+by<0||extra+by>empty
+     b.setAttribute('aria-label',by>0?'One more computer driver':'One computer driver less');return b
+   }
+   const computers=make('div','rcpu',make('div','rcount',count('−',-1,'less'),make('p','',make('b','',String(extra)),make('span','',extra===1?'driver':'drivers')),count('+',1,'more')),
+     make('div','rlevel',...levels.map((name,i)=>{const b=act(name,()=>settle({level:i}),'level'+i,{pressed:i===info.level});b.disabled=!host||!extra;return b})))
+   computers.lastChild.setAttribute('role','group');computers.lastChild.setAttribute('aria-label','Difficulty')
    const cars=make('div','rcars',...cup().cars.map(index=>{
      const b=act(names[index],()=>{pick(index);draw()},'car'+index,{lead:true,detail:notes[index],pressed:index===selection()})
      b.prepend(make('span','shot',picture(index)));return b
    }))
    const list=make('ul','rlist',...present.map(d=>person(d,picture(d.car),make('b','',d.name),make('span','',names[d.car]),make('i',d.ready?'yes':'',d.ready?'Ready':'Choosing'))))
-   const empty=8-present.length
-   if(info.fill&&empty)list.append(make('li','bots',make('b','',empty===1?'1 computer driver':empty+' computer drivers')))
    const go=alone?act('Start race',()=>send({ready:true}),'go',{icon:'flag'},'rgo'):mine.ready?act('Not ready',()=>send({ready:false}),'go',{},'rgo wait'):act('Ready',()=>send({ready:true}),'go',{icon:'flag'},'rgo')
-   const foot=make('div','rfoot',make('p','',alone?info.fill?'You race computer drivers. Invite friends to take their places.':'You are the only driver so far. Invite friends or race alone.':ready+' of '+present.length+' ready. The race starts when everyone is.'),
+   const foot=make('div','rfoot',make('p','',alone?extra?'You race computer drivers. Invite friends to take their places.':'You are the only driver so far. Invite friends or race alone.':ready+' of '+present.length+' ready. The race starts when everyone is.'),
      act('Garage',()=>open('garage'),'garage',{icon:'garage'}),
      host&&!alone?act('Start now',()=>send({start:true}),'force',{}):null,go)
    show(head('Race lobby',host?'You host this race and pick the cup.':'The host picks the cup.'),
-     make('div','rbody',make('section','rcup',make('h3','','Cup'),cupsRow,strip()),make('section','rcar',make('h3','','Your car'),cars,make('p','rfair','Everyone races on factory motor, gearing and battery.')),make('section','rpeople',make('h3','','Drivers'),list,fill)),foot)
+     make('div','rbody',make('section','rcup',make('h3','','Cup'),cupsRow,strip()),make('section','rcar',make('h3','','Your car'),cars,make('p','rfair','Everyone races on factory motor, gearing and battery.')),make('section','rpeople',make('h3','','Drivers'),list,make('h3','','Computer drivers'),computers)),foot)
  }
  // Marks a computer driver.
  const cpu=d=>d.bot?make('small','','CPU'):null

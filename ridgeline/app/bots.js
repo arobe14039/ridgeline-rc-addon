@@ -13,6 +13,8 @@ import {createStunts} from './stunts.js'
 import {solids,solidField} from './props.js'
 import {crossing} from './trials.js'
 import {reconcile,advancePeer} from './network.js'
+import {plan,follow,sideAt} from './line.js'
+import {speeds} from './speeds.js'
 import {tracks,finishOf,grid,roadSpot,respawnAt,gateAt,Tracker,progress,racingLine,raceTune} from './race.js'
 const {hypot,sin,cos,min,max,abs,round}=Math
 const clamp=(x,l,h)=>max(l,min(h,x))
@@ -25,13 +27,19 @@ export function ground(course){
  return heights[course]
 }
 
-// How hard they push, from the slowest to the quickest.
+// Easy: how hard they push, from the slowest to the quickest.
 // Trucks are flat out most of the way round, so their range is higher.
 export const PACE={road:[.65,1.02],truck:[.85,1.25],playroom:[.95,1.15]}
+// Medium and Hard follow the racing line. Share of the best speeds, from the
+// slowest to the quickest, and the push into bends on the Playroom.
+export const LEVELS=[null,{pace:[.82,.93],playroom:[1.03,1.12]},{pace:[.95,1],playroom:[1.12,1.25]}]
+
+// Trucks are flat out all the way round.
+const FLAT=[20]
 
 // ---- One race ------------------------------------------------------------------
 // `bots` are {id,car,settings,skill,slot}. Peers are the players' cars.
-export function createField({course,laps,bots}){
+export function createField({course,laps,bots,level=0}){
  const height=ground(course),track=tracks[course],total=finishOf({course,laps}),room=track.length/track.gates.length
  const half=track.gates[0].half-3,peers=new Map(),news=[]
  let time=0,racing=false,lead=null
@@ -40,6 +48,7 @@ export function createField({course,laps,bots}){
    const lane=track.path[0].y===undefined?[-1,1,0][i%3]*min(1.1,half-1.6):0
    const car={...bot,sim,lane,side:lane,tracker:new Tracker(track),stunts:createStunts(),passed:0,time:null,safe:0,
      delay:.12+.5*(1-bot.skill)*((i*7)%5)/4,stuck:0,off:0,tipped:0,phantom:0,epoch:1,seq:0,last:null,recoveries:0,pace:1}
+   if(level&&course!==2)car.plan=plan(track,height,speeds[course]?.[vehicles[bot.car].id]??FLAT)
    put(car,grid(track,bot.slot))
    return car
  })
@@ -72,9 +81,10 @@ export function createField({course,laps,bots}){
    let near=null,distance=5+speed*.45
    const look=o=>{
      const x=o.p.x-p.x,z=o.p.z-p.z,along=x*here.dx+z*here.dz
-     if(along<=.5||along>distance||abs(o.p.y-p.y)>1.5)return
+     // Good drivers stay on their side until they are past.
+     if(along<=(level?-3.2:.5)||along>distance||abs(o.p.y-p.y)>1.5)return
      const across=-x*here.dz+z*here.dx
-     if(abs(across)>1.7)return
+     if(abs(across)>(level?2.8:1.7))return
      distance=along;near={across,along,speed:o.v.x*here.dx+o.v.z*here.dz}
    }
    for(const other of field)if(other!==car)look(other.sim)
@@ -86,24 +96,29 @@ export function createField({course,laps,bots}){
    const flagged=car.time!==null
    // A big lead makes a driver ease off, a big gap makes one push.
    const chase=clamp(-gap(car)/90,-1,1)
-   const road=vehicles[car.car].road,[slow,fast]=course===2?PACE.playroom:road?PACE.road:PACE.truck
+   const road=vehicles[car.car].road,better=!flagged&&LEVELS[level]
+   const [slow,fast]=better?better[course===2?'playroom':'pace']:course===2?PACE.playroom:road?PACE.road:PACE.truck
    car.pace=flagged?(course===2?.95:road?.6:.8):slow+(fast-slow)*clamp(.15+.6*car.skill+.45*chase,0,1)
    if(course===2){
-     const c=pilot(sim);tracker.find(sim.p)
+     // Two wheels do not take the bends any faster.
+     const c=pilot(sim,better&&!vehicles[car.car].bike?car.pace:1);tracker.find(sim.p)
      return {...c,gas:min(1,c.gas*car.pace),brake:!!c.brake}
    }
    const here=track.path[tracker.at],ahead=flagged?null:traffic(car,here)
-   const reach=min(1.7,max(.4,half-1.3))
+   const reach=better?half-1.9:min(1.7,max(.4,half-1.3))
    const mine=-(sim.p.x-here.x)*here.dz+(sim.p.z-here.z)*here.dx
-   let target=car.lane
+   if(better)tracker.find(sim.p)
+   const line=better?sideAt(car.plan,track,tracker.at):0
+   let target=better?car.lane*.4:car.lane
    if(ahead){
      // Go round on the side with more road.
      const place=mine+ahead.across
-     target=clamp(place+(place>0?-1:1)*1.9,-reach,reach)
+     const side=better&&abs(ahead.across)>.8?-Math.sign(ahead.across):place>0?-1:1
+     target=clamp(place+side*(better?2.2:1.9),-reach,reach)-line
    }
    car.side+=clamp(target-car.side,-2.2*STEP,2.2*STEP)
-   const c=racingLine(track,sim,tracker,car.pace,car.side)
-   if(ahead&&ahead.along<3.4&&hypot(sim.v.x,sim.v.z)>ahead.speed+.5)c.gas=min(c.gas,.25)
+   const c=better?follow(car.plan,track,sim,tracker.at,car.pace,car.side):racingLine(track,sim,tracker,car.pace,car.side)
+   if(ahead&&ahead.along<3.4&&(!better||ahead.along>1&&abs(ahead.across)<1.4)&&hypot(sim.v.x,sim.v.z)>ahead.speed+.5)c.gas=min(c.gas,.25)
    return c
  }
  function watch(car){
@@ -124,7 +139,7 @@ export function createField({course,laps,bots}){
      const c=go?drive(car):{gas:0,steering:0,brake:true}
      if(course!==2||!car.stunts.step(sim,c.gas,STEP)){
        supportOnRigs(sim,field.filter(o=>o!==car).map(o=>({proxy:o.sim})))
-       sim.step(c.gas,c.steering,!!c.brake,false,undefined,c.airPitch??0,0)
+       sim.step(c.gas,c.steering,!!c.brake,false,undefined,c.airPitch??0,c.airRoll??0)
        if(course===2)guard(sim,STEP);else if(course===1)bumpProps(sim);else if(course===4)wade(sim,STEP)
      }
      if(!Number.isFinite(sim.p.lengthSq()+sim.v.lengthSq()+sim.q.lengthSq())){recover(car);continue}
