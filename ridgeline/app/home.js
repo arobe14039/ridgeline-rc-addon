@@ -13,7 +13,7 @@ export function parseCode(text){
  }
  return code&&code.length<=64&&!/\s/.test(code)?code:null
 }
-// The short code of a race room, as typed: any case, spaces and dashes ignored.
+// The short code of a room, as typed: any case, spaces and dashes ignored.
 export const typedCode=text=>String(text??'').toUpperCase().replace(/[^A-Z]/g,'')
 export const isRaceCode=code=>/^[A-Z]{4}$/.test(code??'')
 export function filterLobbies(list,query){
@@ -36,7 +36,7 @@ export function createHome({enter,ready:named}){
  let active=document.body.classList.contains('home'),fading=false,view=null,lobbies=[],timer=null,failed=false
  if(!active)return {active:false,busy:false,ready(){},fade(){},pad(){}}
  const panel=$('hpanel'),menu=$('hmenu'),list=$('hlist'),search=$('hsearch'),status=$('hstatus')
- const nameInput=$('hname'),codeInput=$('hcode'),raceInput=$('hracecode'),raceError=$('hraceError')
+ const nameInput=$('hname'),raceInput=$('hracecode'),raceError=$('hraceError')
  let course=1,listed=true,mode='roam',asking=false
  try{nameInput.value=localStorage.getItem('lobbyName')||''}catch{}
 
@@ -86,15 +86,14 @@ export function createHome({enter,ready:named}){
    view=name
    clearInterval(timer)
    root.classList.toggle('paneled',!!name)
-   $('hpaneltitle').textContent={find:'Lobbies',create:'New lobby',code:'Join with a link',race:'Race',racecode:'Join by code'}[name]||''
+   $('hpaneltitle').textContent={find:'Lobbies',create:'New lobby',code:'Join with a code',race:'Race',racecode:'Join by code'}[name]||''
    panel.hidden=!name
-   for(const part of panel.querySelectorAll('[data-pane]'))part.hidden=part.dataset.pane!==name
+   for(const part of panel.querySelectorAll('[data-pane]'))part.hidden=part.dataset.pane!==(name==='code'?'racecode':name)
    for(const b of menu.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.view===name||b.id==='hrace'&&/^race/.test(name))
    if(name==='find'){draw();refresh();timer=setInterval(refresh,3000);if(!coarse())search.focus()}
    if(name==='create'&&!coarse())nameInput.focus()
-   if(name==='code'&&!coarse())codeInput.focus()
    if(name==='race'){$('hraceStatus').textContent='';$('hracenew').focus()}
-   if(name==='racecode'){
+   if(name==='racecode'||name==='code'){
      raceInput.value=raceError.textContent=''
      if(document.body.classList.contains('controller'))keypad.firstChild.focus()
      else raceInput.focus()
@@ -119,35 +118,34 @@ export function createHome({enter,ready:named}){
    finally{asking=false}
  }
  const offline='Can’t reach the game server. Try again.'
- async function createRace(status,options={}){
+ async function host(status,options){
    status.textContent=''
-   const answer=await ask('/race-code.json')
-   if(answer)go({name:'Race',course:1,listed:false,...options,room:answer.code,create:true,mode:'race'})
+   const answer=await ask('/room-code.json')
+   if(answer)go({...options,room:answer.code,create:true})
    else if(answer===null)status.textContent=offline
  }
- async function joinRace(code,status,input){
+ async function join(code,status,input){
    status.textContent=''
-   const answer=await ask('/race.json?code='+code)
+   const answer=await ask('/room.json?code='+code)
    if(answer===undefined)return
-   if(answer?.found&&!answer.full){go({room:code,mode:'race'});return}
-   status.textContent=!answer?offline:answer.full?'That race is full. All eight seats are taken.':'No race has the code '+code+'. Check it with the host.'
+   if(answer?.found&&!answer.full){go({room:answer.room,mode:answer.mode});return}
+   status.textContent=!answer?offline:answer.full?'That lobby is full. All eight seats are taken.':'No lobby has the code '+code+'. Check it with the host.'
    if(!document.body.classList.contains('controller'))input.select()
  }
- $('hracenew').onclick=()=>createRace($('hraceStatus'))
+ $('hracenew').onclick=()=>host($('hraceStatus'),{name:'Race',course:1,listed:false,mode:'race'})
  $('hracejoin').onclick=()=>open('racecode')
+ const linkOrKey=text=>/[=/]/.test(text)||/^\s*[0-9a-f]{32}\s*$/i.test(text)
  function submitRace(){
-   // A pasted invite works here too.
-   if(raceInput.value.includes('room=')){
-     const room=parseCode(raceInput.value)
-     if(room){go({room,mode:'race'});return}
-   }
+   // A pasted link works here too, and so does the long key of an older room.
+   const pasted=linkOrKey(raceInput.value)?parseCode(raceInput.value):null
+   if(pasted){go({room:pasted,mode:/[?&]mode=race\b/.test(raceInput.value)?'race':undefined});return}
    const code=typedCode(raceInput.value)
-   if(isRaceCode(code))joinRace(code,raceError,raceInput)
-   else{raceError.textContent='A race code has four letters.';raceInput.focus()}
+   if(isRaceCode(code))join(code,raceError,raceInput)
+   else{raceError.textContent='A code has four letters.';raceInput.focus()}
  }
  function typed(){
    raceError.textContent=''
-   if(/[=/]/.test(raceInput.value))return
+   if(linkOrKey(raceInput.value))return
    raceInput.value=typedCode(raceInput.value).slice(0,4)
    if(isRaceCode(raceInput.value))submitRace()
  }
@@ -180,17 +178,8 @@ export function createHome({enter,ready:named}){
    e.preventDefault()
    const name=nameInput.value.trim()
    try{localStorage.setItem('lobbyName',name)}catch{}
-   if(mode==='race')createRace($('hcreateError'),{name,listed})
-   else go({room:roomCode(),create:true,name,course,listed,mode})
+   host($('hcreateError'),{name,course:mode==='race'?1:course,listed,mode})
  }
- $('hjoin').onsubmit=e=>{
-   e.preventDefault()
-   const code=parseCode(codeInput.value)
-   if(!code){$('hcodeError').textContent='That doesn’t look like a room link or code.';codeInput.focus();return}
-   if(isRaceCode(typedCode(code))&&!codeInput.value.includes('room='))return joinRace(typedCode(code),$('hcodeError'),codeInput)
-   go({room:code,mode:/[?&]mode=race\b/.test(codeInput.value)?'race':undefined})
- }
- codeInput.oninput=()=>$('hcodeError').textContent=''
 
  const layer=()=>Array.from((view?panel:menu).querySelectorAll('button,input')).filter(el=>el.offsetParent&&!el.disabled)
  function step(move){

@@ -33,7 +33,7 @@ import {buildVehicle,fitVehicle,pose,contactShadows} from './vehicle.js'
 import {vehicles as fleet} from './models.js'
 import {aircraft} from './helicopter.js'
 import {fly} from './flight.js'
-import {createHome,roomCode,isRaceCode} from './home.js'
+import {createHome,roomCode} from './home.js'
 import {createTrials} from './ghost.js'
 import {createTimes,drawBoard} from './times.js'
 import {createDriver} from './driver.js'
@@ -661,8 +661,9 @@ function switchCourse(index){
  if(escort)scene.add(escort.p)
  chartTerrain()
 }
+let lobbyCode=null
 function roomUpdate(msg){
- host=msg.host;names=msg.names??{}
+ host=msg.host;names=msg.names??{};lobbyCode=msg.code??null
  const firstJoin=revision===-1
  const changed=course!==msg.course
  if(revision!==msg.revision)debris?.reset()
@@ -927,11 +928,8 @@ function startPoints(){
    else{teleport(start);safe.push(start)}
   })))]
 }
-// The code to read out for a race room. Rooms from older links have none.
-function shortCode(){
- const room=new URLSearchParams(location.search).get('room')
- return race&&isRaceCode(room)?room:null
-}
+// The code to read out, or null before the room answers.
+const shortCode=()=>lobbyCode
 async function copyRoomLink(e){
  const b=e.currentTarget
  try{await navigator.clipboard.writeText(location.href);b.lastChild.textContent='Link copied'}
@@ -956,6 +954,11 @@ function racePane(pane){
   button('World map',toggleMap,{icon:'map'}),
   ...guest?[]:[button('Leave race',leaveRoom,{icon:'home'})]
  ])
+}
+async function newPrivateRoom(){
+ let code
+ try{code=(await (await fetch('/room-code.json',{cache:'no-store'})).json()).code}catch{}
+ location.search='?room='+(code||roomCode())
 }
 const leaveRoom=()=>location.href=location.pathname
 function drivePane(pane){
@@ -1011,11 +1014,17 @@ function vehiclePane(pane){
 }
 function onlinePane(pane){
  const room=[button('Copy room link',copyRoomLink,{icon:'link'})]
- if(!guest)room.push(button('New private room',()=>location.search='?room='+roomCode(),{icon:'lock'}))
+ if(!guest)room.push(button('New private room',newPrivateRoom,{icon:'lock'}))
  if(document.body.classList.contains('duo'))room.push(button('End split screen',act(()=>seats.leave()),{icon:'split'}))
  else if(!document.body.classList.contains('touch'))room.push(button('Split screen',act(()=>seats.join(null)),{icon:'split'}))
  if(!guest)room.push(button('Leave to home screen',leaveRoom,{icon:'home'}))
- section(pane,shortCode()?'Room code '+shortCode():'Room',room)
+ const rows=section(pane,'Room',room)
+ if(shortCode()){
+   const code=document.createElement('div'),letters=document.createElement('b')
+   letters.textContent=shortCode()
+   code.id='lobbyCode';code.append('Lobby code',letters)
+   rows.before(code)
+ }
  const cards=events.filter(e=>e.course===course).map(event=>{
    const card=document.createElement('div'),title=document.createElement('b'),rows=document.createElement('ol'),none=document.createElement('p')
    title.textContent=event.name;rows.className='board';rows.dataset.event=event.id;none.textContent='No time set yet'
@@ -1027,15 +1036,15 @@ function onlinePane(pane){
  if(cards.length)section(pane,'Best times on this course',cards,'').id='boards'
  fillBoards()
  const list=section(pane,'Drivers in this room',[],'')
- const rows=document.createElement('ul')
- rows.id='drivers'
+ const people=document.createElement('ul')
+ people.id='drivers'
  for(const [uid,X,Z] of states){
    const row=document.createElement('li'),where=document.createElement('span')
    where.textContent=region(X,Z)[0]
    row.append(uid===id?driver.name+' (you)':nameOf(uid),where)
-   rows.append(row)
+   people.append(row)
  }
- list.append(rows)
+ list.append(people)
 }
 function fillBoards(){
  for(const rows of document.querySelectorAll('#boards ol')){
