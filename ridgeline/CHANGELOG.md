@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.42.2
+
+- Fixed silent games when playing only with a controller. Browsers block sound until a click, tap or key press, and a controller button does not count. The game now says so on screen, and sound starts as soon as you click or press any key.
+- If sound is switched off in Settings, the game mentions it when you start driving.
+- Sound now recovers by itself if the browser suspends it.
+
 ## 1.42.1
 
 - The MG Midget's side lettering now reads "Rescues Edition", matching its owner's car.
