@@ -117,7 +117,9 @@ export function createBuilder({gl,sound}){
  // Drawn by the same renderer into a corner of the canvas, a few per frame.
  const booth=new T.Scene(),lens=new T.PerspectiveCamera(22,1,.01,30),pictures=new Map(),queue=[]
  booth.environmentIntensity=1.25;booth.add(new T.HemisphereLight(0xffffff,0x9aa8b8,1.1))
- for(const [x,y,z,i] of [[3,5,4,3],[-4,2,2,1.6]]){const l=new T.DirectionalLight(0xffffff,i);l.position.set(x,y,z);booth.add(l)}
+ // The same kinds of lights as the stage, so a part's shaders are ready before it is picked.
+ for(const [x,y,z,i] of [[3,5,4,3],[-4,2,2,1.6],[0,-3,1,.2]]){const l=new T.DirectionalLight(0xffffff,i);l.position.set(x,y,z);if(y===5){l.castShadow=true;l.shadow.mapSize.set(256,256);l.shadow.normalBias=.008}booth.add(l)}
+ booth.add(new T.PointLight(0xffffff,0,1))
  function subject(rig,base,reel,index,own){
   const g=new T.Group()
   if(!reel){
@@ -179,7 +181,7 @@ export function createBuilder({gl,sound}){
  hint(back,'B');hint(mix,'Y');hint(done,'A')
  stats.replaceChildren(...['Top speed','Launch','Grip'].map(name=>make('div','',make('span','',name),make('i','',...Array.from({length:5},()=>make('b'))),make('em'))))
  root.append(view,make('div','bhead',make('small','','Build your racer'),title),make('div','bpanel',make('div','bname',label,trade),stats,track),make('div','bfoot',back,mix,done),stamp)
- let rig,model,parts=[...FACTORY],focus=0,columns=[],finish=null,cancel=null,on=false
+ let rig,model,parts=[...FACTORY],focus=0,columns=[],visit=0,ready=false,finish=null,cancel=null,on=false
  function column(reel,names){
   const n=names.length,window_=make('div','bwindow'),up=act('','up'+reel,()=>{aim(reel);step(-1)},'bstep'),down=act('','down'+reel,()=>{aim(reel);step(1)},'bstep down')
   up.setAttribute('aria-label','Previous '+reels[reel].toLowerCase());down.setAttribute('aria-label','Next '+reels[reel].toLowerCase());up.tabIndex=down.tabIndex=-1
@@ -405,6 +407,10 @@ export function createBuilder({gl,sound}){
   track.replaceChildren(...columns.map(c=>c.el));track.style.setProperty('--reels',columns.length)
   // The first look has the factory parts and the build already on.
   fitVehicle(rig,raceTune(model,parts));fitRace(rig,parts)
+  // The car waits in the wings until the graphics card is ready to draw it.
+  const mine=visit=(visit+1)%1e6;ready=false
+  const start=()=>{if(mine===visit)ready=true}
+  gl.compileAsync(scene,cam).then(start,start);setTimeout(start,4000)
   title.textContent=options.title;focus=-1;aim(1);stamp.classList.remove('show')
   root.hidden=false;root.classList.remove('leaving');on=true;document.body.classList.add('building');document.activeElement?.blur()
  }
@@ -416,6 +422,7 @@ export function createBuilder({gl,sound}){
  function confirm(){
   if(leaving||!on)return
   if(enter<1)enter=1
+  ready=true
   wantShot=true;leaving=.001;root.classList.add('leaving');stamp.classList.add('show')
   sound.tone(880,.08);setTimeout(()=>sound.tone(1320,.22),110)
  }
@@ -438,6 +445,7 @@ export function createBuilder({gl,sound}){
  function render(dt){
   if(!on)return
   dt=min(dt,.05);time+=dt
+  if(!ready){turnReels(dt);gl.setClearColor(0x0b2430,1);gl.clear();return}
   spin*=exp(-dt*2.6);turn+=spin*dt
   // Come to rest facing the same way as before.
   if(spin<.9){spin=0;const rest=round(turn/(2*PI))*2*PI;turn+=(rest-turn)*(1-exp(-dt*5))}

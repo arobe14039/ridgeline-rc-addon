@@ -408,6 +408,7 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
  .bfoot{left:12px;right:12px}.bfoot button{padding:0 13px;font-size:14px}#builder .bgo{flex:1;min-width:0;font-size:24px}.breel h3{font-size:15px}.bname{min-height:30px;justify-content:space-between}.bpart{font-size:24px}}
 /* Half of a split screen, or a small window: give the reels more of the height. */
 @container build (max-aspect-ratio:1/1) and (max-height:760px){.bview{bottom:62%}.bpanel{top:38%}.bhead small{display:none}}
+@container build (max-width:480px){.bfoot{left:8px;right:8px;gap:6px}#builder .bfoot button{padding:0 9px;font-size:13px}#builder .bfoot .bgo{flex:1;min-width:0;font-size:21px}#builder .bkey{width:19px;height:19px;font-size:11px;margin-right:-4px}}
 @media(prefers-reduced-motion:reduce){#builder *{animation-duration:.01s!important}}
 /* The finished car in the lobby. */
 .rbuilt{align-self:start;padding:14px;border:1px solid #ffffff29;border-radius:16px;background:radial-gradient(ellipse at 50% 34%,#2b6b88cc,#10202bf2 70%)}.rbuilt>:is(img,canvas){display:block;width:100%;height:clamp(110px,32vh,300px);object-fit:contain;animation:bdrop .5s cubic-bezier(.2,1.2,.4,1)}

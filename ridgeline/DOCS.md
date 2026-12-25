@@ -59,11 +59,15 @@ These rooms do not appear in the lobby list. To let anyone find your race, use *
 | Speed Cup | Kitchen Cup, Backyard Scramble and Red Rock Rally with 3 laps each, Playroom Speedway with 1 | Gymkhana Subaru, Apex 27, MG Midget, KDX200 |
 | Truck Cup | Kitchen Cup, Backyard Scramble and Red Rock Rally with 2 laps each | Summit 01, Jeep CJ-7, Chevrolet K10, Sportsman 570 |
 
-The host picks the cup. Choose a vehicle, then confirm **Tires**, **Gearing** and **Chassis** in order. Both split-screen drivers can choose independently. Use the arrows on screen or D-pad left and right, then A to confirm. On a shared keyboard, P1 uses A/D and Space, P2 uses the arrow keys and Enter.
+The host picks the cup. Choose a vehicle and it drives onto a turntable, ready to be built. There are four reels side by side: **Color**, **Wheels**, **Rear** and **Front**. Each spins up and down without end. Whatever stops in the frame is fitted to the car at once.
 
-Each choice is neutral or trades one percentage point between Speed, Launch and Grip. The readout shows the combined change from your vehicle’s baseline. Free-roam performance parts stay in the garage. Paint and cosmetic finishes carry over.
+- Touch or mouse: flick or drag a reel, tap a part, use the arrows or the mouse wheel. Drag the car to look around it.
+- Keyboard: left and right change reel, up and down turn it. **Enter** or **Space** locks the car in, **R** picks parts at random and **Esc** goes back to the cars. In split screen on one keyboard, P1 uses W, A, S, D and Space, P2 the arrow keys and Enter.
+- Controller: the left stick or D-pad does the same, the right stick turns the car. **A** locks it in, **Y** picks at random and **B** goes back.
 
-Press **Lock setup**, then **Ready**. The host can use **Start now** only after every driver has locked a setup. Changing cups resets everyone’s choices. The setup lasts for the cup.
+Cars, trucks and the KDX200 have parts of their own, six for each reel with the factory ones. Everyone in the race sees them on your car. A part is neutral or trades one percentage point between Speed, Launch and Grip, so no build is ahead of another. The readout shows the total. Color is for looks only, and **My paint** keeps the finish from your garage. Performance parts from the garage stay in free roam.
+
+Press **Lock it in**, then **Ready**. **Change parts** in the lobby opens the builder again. The host can use **Start now** only after every driver has locked in a car. Changing cups resets everyone's choices. The build lasts for the cup, and your last build of each vehicle is remembered on that device.
 
 - Finishes earn 10, 8, 6, 5, 4, 3, 2 and 1 points. The most points after the last track wins. Equal points go to the better single results.
 - After the first track, the leader starts at the back of the grid.
@@ -71,7 +75,7 @@ Press **Lock setup**, then **Ready**. The host can use **Start now** only after 
 - The race ends 45 seconds after the first player finishes. Cars still driving are placed by distance.
 - If you join during a race, you watch the leader and drive in the next one.
 
-**Computer drivers** take places that no player does. In the lobby, the host picks how many to add, from none to a full grid of eight cars, and how good they are: **Easy**, **Medium** or **Hard**. Medium and Hard take the racing line and carry more speed through bends and jumps. All levels drive on the basic setup, push harder when a player is ahead and ease off a little when they lead. They score points, and are marked CPU in the results. Your last choice is kept for the next room you host. They run on the Home Assistant machine. In testing they used about a fifth of one processor core and 100 MB of memory while a race room was open. A slower machine gets fewer of them.
+**Computer drivers** take places that no player does. In the lobby, the host picks how many to add, from none to a full grid of eight cars, and how good they are: **Easy**, **Medium** or **Hard**. Medium and Hard take the racing line and carry more speed through bends and jumps. They wear random parts, but these are for show: all levels drive on the factory setup, push harder when a player is ahead and ease off a little when they lead. They score points, and are marked CPU in the results. Your last choice is kept for the next room you host. They run on the Home Assistant machine. In testing they used about a fifth of one processor core and 100 MB of memory while a race room was open. A slower machine gets fewer of them.
 
 ## Home screen and lobbies
 
