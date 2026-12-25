@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.41.0
+
+- The MG Midget now wears its owner's side decals on both sides: the black band, the white line running into a big MG octagon, and "Roberts Rescue" ahead of the rear wheels.
+- Reshaped the Midget from photos of real cars: a lower body, more raked windshield, sloping tail with tall three-color lamps, egg-crate grille, a longer cockpit and a folded top under its cover.
+- It also has body-color sills, eight-spoke alloy wheels and white-letter tires, like the owner's car.
+
 ## 1.40.0
 
 - New car: a 1972 MG Midget, built from the real car's dimensions as an RC model. Deep red with twin white racing stripes and pinstripes, a recessed black grille, chrome bumpers, Rostyle wheels, an open cockpit with a working steering wheel, and an RC antenna.

@@ -88,7 +88,7 @@ The garage includes paint, wheels, tires, gearing, power, suspension and steerin
 
 [View the Midget in the kitchen](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/mg-midget.jpg)
 
-Choose **1972 MG Midget** in the game menu. The body follows the real Mk III: an 80 in wheelbase, 137.6 in overall length and 13 in wheels, at the same scale as the Jeep. It has the round rear wheel arches, black sills, recessed black grille, split rear bumper and Rostyle wheels of the 1972 car. The twin racing stripes run over the bonnet and boot. The RC antenna is the only addition and is cosmetic.
+Choose **1972 MG Midget** in the game menu. The body follows the real Mk III: an 80 in wheelbase, 137.6 in overall length and 13 in wheels, at the same scale as the Jeep. It has the round rear wheel arches, recessed black grille and split rear bumper of the 1972 car. The eight-spoke wheels, white-letter tires, body-color sills and side decals copy the owner's own Midget. The twin racing stripes run over the bonnet and boot. The RC antenna is the only addition and is cosmetic.
 
 It drives like the Apex, with less power and grip. Accelerate in 4H, and turn while tapping the brake to slide. The low body suits roads, the Kitchen Cup and Playroom Speedway rather than rock climbs, so crawls are for the trucks. The windshield frame is part of the contact shape. The garage adds seat colors to the Apex options.
 

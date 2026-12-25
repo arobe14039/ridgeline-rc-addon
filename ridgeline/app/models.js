@@ -69,16 +69,16 @@ export const racer=defineVehicle({
 // The contact shell leaves out the bumpers, mirrors and antenna.
 const roadster=[],midgetRide=.1,axleHeight=11.4*inch
 for(const s of [-1,1]){
- for(const z of [-57,-24,0,24,59])roadster.push([s*19,12.6,z,4])
- for(const z of [-50,-24,34,58])roadster.push([s*20,26,z,4])
- roadster.push([s*18,43.8,-1,1.6])
+ for(const z of [-57,-24,0,24,59])roadster.push([s*19,11.4,z,4])
+ for(const z of [-50,-24,34,58])roadster.push([s*20,24.6,z,4])
+ roadster.push([s*18,41.4,5.5,1.6])
 }
-roadster.push([0,44,-1.5,1.6],[0,17,-61,3],[0,17,66,3],[0,11.5,0,3])
+roadster.push([0,41.8,3.5,1.6],[0,17,-61,3],[0,17,66,3],[0,11.5,0,3])
 export const midget=defineVehicle({
  id:'mg-midget-1972',body:'midget',road:true,color:0x8a0814,massDrop:.15,ride:midgetRide,
  wheelbase:80*inch,track:46.3*inch,rearTrack:44.75*inch,radius:axleHeight,width:6.1*inch,
  droop:midgetRide+.052,bump:.034,spring:9.81/(4*.052),offset:0,
- inertia:[.76,.94,.2],halfLength:1.55,roof:45.4*inch-midgetRide-axleHeight,
+ inertia:[.76,.94,.2],halfLength:1.55,roof:43.4*inch-midgetRide-axleHeight,
  shell:roadster.map(([x,y,z,r])=>[x*inch,y*inch-midgetRide-axleHeight,z*inch,r*inch])
 })
 // Stable multiplayer IDs, including the existing aircraft at index 2.
