@@ -1,10 +1,21 @@
 # Changelog
 
-## 1.55.0
+## 1.57.0
 
 - New vehicle: a balsa wood biplane, modeled from a photo of the classic rubber-band flyer. It has bent balsa sheet wings, red plastic struts, nose block and propeller, wire landing gear, a printed cockpit and tail, and AADYNETICS.COM across the top wing. An RC antenna is the only addition.
 - It is slower and lighter than the Swift A1. It lifts off in about half the distance and turns tighter. The blue rubber band winds up when the propeller spins, and the balsa bends as you steer.
 - It uses every runway and can enter every ring trial.
+
+## 1.56.0
+
+- The KDX200 is rebuilt from Kawasaki's own studio photos and side view of the bike. The engine, frame and pipe sit at their real height, and both fenders, the tank, seat, headlight shell, handguards, fork and swingarm follow the real outlines.
+- It now has the white number plates, ribbed fork gaiters with their guide rods, finned engine with bolts and carburetor, blue-label shock reservoir, side stand, spring clips, toothed pegs and lettered tires.
+- Plastic, castings, rubber and vinyl have a fine grain and uneven gloss, with soft shade where parts crowd together.
+- The KDX200 corners much harder without the drift button. At speed it turns in less than half the space, leans further and flicks from side to side without hopping.
+
+## 1.55.0
+
+- Rock crawls now start in 4H instead of 4L. Shift to 4L whenever you want it. Saved times and ghosts are kept.
 
 ## 1.54.0
 

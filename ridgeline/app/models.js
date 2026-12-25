@@ -125,10 +125,10 @@ export const sportsman=defineVehicle({
 // The contact shell is what touches down in a fall: bars, pegs, seat, tail and pipe.
 export const bikeInch=.0245
 const falls=[],bikeSag=.085,bikeRide=.3-bikeSag,bikeHub=13.3*bikeInch
-for(const s of [-1,1])falls.push([s*15,48,-8.5,1.4],[s*7.5,10.5,4,1.2],[s*6,33,-8,2],[s*4.5,26,22,2],[s*4,36,18,2])
-falls.push([0,51.5,-14,1.6],[0,37,40,1.6],[0,41,8,1.4],[0,9.6,-3,1.6])
+for(const s of [-1,1])falls.push([s*15,48,-8.5,1.4],[s*6,15.6,6.3,1],[s*6,33,-8,2],[s*4.5,26,22,2],[s*4,36,18,2])
+falls.push([0,51.5,-14,1.6],[0,37,40,1.6],[0,41,8,1.4],[0,15.8,-3,1.6])
 export const kdx=defineVehicle({
- id:'kdx200-1987',body:'kdx',road:true,bike:true,voice:'twostroke',color:0x62c423,
+ id:'kdx200-1987',body:'kdx',road:true,bike:true,voice:'twostroke',color:0x5cb92b,
  wheelbase:56*bikeInch,track:0,rearTrack:0,radius:bikeHub,width:4.2*bikeInch,
  droop:.3,bump:.04,spring:9.81/(4*bikeSag),offset:0,ride:bikeRide,
  inertia:[.3,.27,.085],halfLength:42*bikeInch,halfWidth:.17,roof:50*bikeInch-bikeRide-bikeHub,

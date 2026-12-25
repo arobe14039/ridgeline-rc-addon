@@ -8,11 +8,12 @@ const {abs,min,max,sin,cos,tan,atan,atan2,asin,hypot,sqrt,sign,PI}=Math
 const clamp=(x,l,h)=>max(l,min(h,x))
 const G=9.81
 // Lean controller: stiffness, damping and the most it can push.
-const GYRO={hold:250,damp:27,limit:200}
-// Sideways acceleration asked for at full steering.
-const CORNER=10.2
+const GYRO={hold:280,damp:30,limit:320}
+// Sideways acceleration asked for at full steering, and the lean that goes with
+// it. The shoulder knobs of a leaned tire bite this much harder than its crown.
+const CORNER=16.5,LEAN=1.07,SHOULDER=1.75
 // Fastest change of lean, so that a flick from side to side stays planted.
-const LEAN_RATE=3.1
+const LEAN_RATE=3.3,LEAN_PUSH=30
 // Past this lean the bike is down and slides until the throttle picks it up.
 const DOWN=1.4
 const FRONT_SPIN=.05,REAR_SPIN=.105
@@ -28,7 +29,7 @@ export class Motorbike extends Crawler{
    const ride=m.droop-G/(4*m.spring)
    this.p=new V(x,max(h(x,z),(front+rear)/2)+m.radius+ride+.03,z)
    this.v=new V();this.omega=new V()
-   this.driftMix=this.steer=this.drive=this.spin=this.throttle=0
+   this.driftMix=this.steer=this.aim=this.drive=this.spin=this.throttle=0
    this.airTime=this.airControl=this.lean=this.leanRate=0
    this.rolling=this.down=false;this.heldSide=0
    const wheel=z=>({x:0,z,speed:0,spin:0,reaction:0,slip:0,length:ride,load:0,hubSpeed:0,shear:new V()})
@@ -57,7 +58,10 @@ export class Motorbike extends Crawler{
    const counter=steering*slipAngle<0?min(.5,abs(slipAngle)):0
    const lock=max(min(d.lock,atan(m.wheelbase*CORNER/max(1,pace*pace))),counter)
    const slew=d.rate*dt
-   this.steer+=clamp(steering*lock-this.steer,-slew,slew)
+   this.aim+=clamp(steering*lock-this.aim,-slew,slew)
+   // The bike leans first; the front wheel only turns as far as that lean holds.
+   const held=max(atan(m.wheelbase*(5+G*tan(min(LEAN,max(0,lean*sign(this.aim)))))/max(1,pace*pace)),counter)
+   this.steer+=clamp(clamp(this.aim,-held,held)-this.steer,-slew,slew)
 
    // Throttle. Reverse is a slow walk; at speed it brakes instead.
    const stopping=gas<0&&pace>.8
@@ -88,7 +92,8 @@ export class Motorbike extends Crawler{
    const contact=new V(0,0,0)
    for(const [index,w] of this.axles.entries()){
      const mount=new V(0,0,w.z).applyQuaternion(q),angle=index?0:this.steer
-     const forward=new V(-sin(angle),0,-cos(angle)).applyQuaternion(q)
+     // Turned about a leaning axis, the wheel points less far round on the ground.
+     const bar=atan(tan(angle)/max(.45,up.y)),forward=new V(-sin(bar),0,-cos(bar)).applyQuaternion(q)
      const yaw=this.yaw+angle,fx=-sin(yaw),fz=-cos(yaw)
      const X=p.x+mount.x-up.x*w.length,Z=p.z+mount.z-up.z*w.length
      const n=normal(X,Z,.22),alignment=up.dot(n)
@@ -131,7 +136,8 @@ export class Motorbike extends Crawler{
      const limit=(1-loose)*tractionLimit(load/2,d.grip,patchGrip(base.grip,X,Z,fx,fz,m.width),slip,lateral,speed)*2
      const stiffness=d.stiffness??105
      const tire=w.shear.clone().multiplyScalar(-stiffness*1.6).addScaledVector(forward,-5*slip).addScaledVector(side,-9*lateral)
-     if(tire.length()>limit){tire.setLength(limit);w.shear.copy(tire).multiplyScalar(-1/(stiffness*1.6))}
+     const across=tire.dot(side),along=tire.dot(forward),used=hypot(along,across/(1+(SHOULDER-1)*(1-this.driftMix)))
+     if(used>limit){tire.multiplyScalar(limit/used);w.shear.copy(tire).multiplyScalar(-1/(stiffness*1.6))}
      w.reaction=tire.dot(forward)
      apply(r,tire.addScaledVector(n,load))
    }
@@ -163,10 +169,12 @@ export class Motorbike extends Crawler{
 
    if(grounded){
      // Lean until gravity and cornering force line up through the tires.
-     const turn=pace*tan(this.steer)/m.wheelbase
-     const wanted=this.down?0:clamp(atan(abs(pace)*clamp(turn,-CORNER/max(1,abs(pace)),CORNER/max(1,abs(pace)))*sign(pace)/G),-.9,.9)
-     const eased=this.lean+clamp((wanted-this.lean)*min(1,dt*9),-LEAN_RATE*dt,LEAN_RATE*dt)
-     this.leanRate=(eased-this.lean)/dt;this.lean=eased
+     const turn=pace*tan(this.steer)/m.wheelbase,aimed=pace*tan(this.aim)/m.wheelbase
+     const wanted=this.down?0:clamp(atan(abs(pace)*clamp(aimed,-CORNER/max(1,abs(pace)),CORNER/max(1,abs(pace)))*sign(pace)/G),-LEAN,LEAN)
+     this.leanRate+=clamp(clamp((wanted-this.lean)*9,-LEAN_RATE,LEAN_RATE)-this.leanRate,-LEAN_PUSH*dt,LEAN_PUSH*dt)
+     this.lean+=this.leanRate*dt
+     // The rider presses the bike down through a quick change of lean.
+     if(rolling)force.y-=2.6*abs(this.leanRate)
      const able=this.down?+(abs(gas)>.15&&ground<3)*.3:min(1,support*1.6+.45)
      // omega about the nose is positive to the right.
      const push=able*clamp(GYRO.hold*wrap(this.lean-lean)-GYRO.damp*(-omega.dot(nose)-this.leanRate),-GYRO.limit,GYRO.limit)
@@ -174,7 +182,7 @@ export class Motorbike extends Crawler{
      if(rolling&&!this.down){
        // Follow the bars. A slide is left alone, then settles.
        const slide=clamp(1-this.driftMix-abs(slipAngle)*1.2,0,1)
-       torque.y+=inertiaY*support*(9*slide*(turn-omega.y)-1.6*omega.y*this.driftMix-7*(1-slide)*slipAngle*sign(pace||1)*(1-this.driftMix))
+       torque.y+=inertiaY*support*(14*slide*(turn-omega.y)-1.6*omega.y*this.driftMix-7*(1-slide)*slipAngle*sign(pace||1)*(1-this.driftMix))
        // Body weight: lean back on the throttle to lift the front wheel.
        const pull=clamp(Number.isFinite(airPitch)?airPitch:0,-1,1),body=sign(pull)*max(0,abs(pull)-.3)/.7
        if(body>0&&gas>.2&&rear.load)torque.addScaledVector(right,clamp(26*(.62*body-pitch)-7*pitchRate,-6,5.2*body))
@@ -208,8 +216,8 @@ export class Motorbike extends Crawler{
      if(this.airTime>(this.heldSide?AIR_ROLL.held:AIR_ROLL.delay)&&tiltBy)torque.addScaledVector(nose,inertiaZ*clamp((-tiltBy*AIR_ROLL.rate*1.2-rollRate)*AIR_ROLL.gain,-AIR_ROLL.limit,AIR_ROLL.limit))
      else if(up.y>0){
        // Hold the lean over a crest, then come upright for the landing.
-       if(this.airTime>.3)this.lean*=1-min(1,5*dt)
-       torque.addScaledVector(nose,inertiaZ*clamp(60*wrap(lean-this.lean)-14*rollRate,-26,26))
+       if(this.airTime>.12)this.lean*=1-min(1,5*dt)
+       torque.addScaledVector(nose,inertiaZ*clamp(150*wrap(lean-this.lean)-24*rollRate,-90,90))
      }
      if(tiltBy)this.lean=lean
      this.leanRate=0
