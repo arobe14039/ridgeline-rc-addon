@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Vector3 as V,Quaternion as Q} from '../ridgeline/app/node_modules/three/build/three.module.js'
-import {soar,park,launch,altitude,flight} from '../ridgeline/app/wings.js'
+import {soar,park,launch,altitude} from '../ridgeline/app/wings.js'
 import {RUNWAY,RING,runways,threshold,rings,zones,airGround,pass,resume,flightPath,navigate} from '../ridgeline/app/rings.js'
 import {events,eligible,Lap,saveBest,loadBest} from '../ridgeline/app/trials.js'
 import {vehicles} from '../ridgeline/app/models.js'
@@ -42,16 +42,42 @@ for(const [course,list] of runways.entries())for(const strip of list)test('take 
 test('full stick rolls and loops with height in hand, then levels out',()=>{
  for(const [stick,y,name] of [[{steering:1},8,'roll'],[{steering:-1},8,'roll'],[{pitch:1},8,'loop'],[{pitch:-1},24,'loop']]){
    const s=airborne(y)
-   assert.ok(fly(s,3,stick).includes(name),JSON.stringify(stick))
+   assert.ok(fly(s,3.6,stick).includes(name),JSON.stringify(stick))
    assert.equal(s.wreck,0)
-   fly(s,2,{});assert.ok(upright(s)>.95&&s.air&&!s.wreck,'recovers after '+JSON.stringify(stick))
+   fly(s,8,{});assert.ok(upright(s)>.95&&s.air&&!s.wreck,'recovers after '+JSON.stringify(stick))
  }
 })
-test('there are no flips near the ground or at part stick',()=>{
- let s=airborne(2.6)
- assert.deepEqual(fly(s,1,{steering:1}),[]);assert.ok(upright(s)>.2)
- s=airborne(12)
- assert.deepEqual(fly(s,4,{steering:flight.edge-.04}),[]);assert.ok(upright(s)>.2)
+test('a tap banks into a smooth turn that holds, then levels by itself',()=>{
+ const s=airborne(10),bank=()=>{const r=new V(1,0,0).applyQuaternion(s.q),u=new V(0,1,0).applyQuaternion(s.q);return Math.atan2(r.y,u.y)}
+ fly(s,.5,{steering:1});assert.ok(bank()>.5&&bank()<1.1,'half a second is a moderate bank, not a flip')
+ fly(s,1,{});assert.ok(bank()>.5,'the bank holds');assert.ok(s.yaw>.4,'and turns the plane')
+ assert.ok(Math.abs(s.p.y-10)<1.5,'without losing height')
+ fly(s,8,{});assert.ok(bank()<.1&&s.air)
+})
+test('pulling back in a bank tightens the turn without going over',()=>{
+ const heading=pitch=>{
+   const s=airborne(10);let turned=0,last=0
+   fly(s,.6,{steering:1})
+   const tricks=fly(s,2,{pitch},s=>{const a=Math.atan2(-s.v.x,-s.v.z),d=a-last;turned+=Math.atan2(Math.sin(d),Math.cos(d));last=a})
+   assert.deepEqual(tricks,[]);assert.ok(Math.abs(s.p.y-10)<4&&!s.wreck)
+   return turned
+ }
+ assert.ok(heading(.8)>heading(0)*1.4)
+})
+test('the rudder swings the nose with little bank, in the air and on the ground',()=>{
+ let s=airborne(10);fly(s,1.5,{rudder:1})
+ assert.ok(s.yaw>.5&&upright(s)>.95)
+ s=craft();park(s,{x:0,z:0,a:0});fly(s,1.2,{gas:1,rudder:1});assert.ok(!s.air&&s.yaw>.2)
+})
+test('there are no rolls just above the ground',()=>{
+ const s=airborne(2.6)
+ assert.deepEqual(fly(s,3,{steering:1}),[]);assert.ok(upright(s)>.5&&!s.wreck)
+})
+test('letting go upside down recovers',()=>{
+ for(const stick of [{steering:1},{pitch:1},{pitch:-1}]){
+   const s=airborne(22);fly(s,1.35,stick);fly(s,12,{})
+   assert.ok(upright(s)>.9&&s.air&&!s.wreck,JSON.stringify(stick))
+ }
 })
 test('a held dive rounds out and a wall ends the flight',()=>{
  const s=airborne(14);fly(s,5,{pitch:-.8});assert.ok(s.air&&!s.wreck)
