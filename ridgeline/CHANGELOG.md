@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.76.0
+## 1.77.0
 
 - The Kitchen is dressed with real things. Cereal boxes, soup cans, the coffee mug, mixing bowls, plates, cakes, ramekins and butter dishes are now 3D scans of real ones.
 - Waffles, doughnut arches, pencils, books and serving trays are rebuilt in much finer detail, wooden rulers hold up the start banner, and the rolling pins are now chopsticks.
@@ -9,6 +9,13 @@
 - Two toy planes, a paper dart, butterflies and bees fly around, and the coffee steams. You can fly through all of them. Everyone in a room sees them in the same place.
 - Traffic cones no longer stand inside coffee cans, and cars can get closer to the mixing bowls, which lean outwards.
 - Saved times still count: the track, ramps and stacks have not moved.
+
+## 1.76.0
+
+- Races have mystery boxes: rows of parcels across every track that hold one of 12 items. Boost with a Fresh LiPo or a Nitro Can, chase with a Wind-up Mouse, Rubber Bands or a Robot Vacuum, loosen steering with a Signal Jammer, drop a Banana Peel, Spilled Marbles or Sticky Tape, hide in Bubble Wrap, steal with a Magnet, or grow Monster Tires.
+- Use an item with E or X, X on a controller, or a tap on its picture.
+- Computer drivers use items too, and Hard drivers use them well.
+- The host can switch mystery boxes off in the race lobby. Free roam and time trials have no items.
 
 ## 1.75.0
 

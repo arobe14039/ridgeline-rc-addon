@@ -1,7 +1,7 @@
 // The second view is a regular same-origin room client with its own Jolt world.
 // Only input ownership and the viewport lifecycle cross the frame boundary.
 export const guest=window!==parent && window.frameElement?.id==='copilot'
-export function localPlayers(resize,canJoin,key,release,flying){
+export function localPlayers(resize,canJoin,key,release,flying,racing=()=>false){
  const body=document.body,button=document.getElementById('joinLocal')
  let first=null
  let frame=null,second=null,held=new Set(),used=null
@@ -52,7 +52,7 @@ export function localPlayers(resize,canJoin,key,release,flying){
    }
    if(e.type==='keydown'&&(document.querySelector('dialog[open]')||body.classList.contains('editing')))return
    const mapped=Object.hasOwn(bindings,k)
-   if(!mapped&&!['w','a','s','d',' ','g','c','r','shift'].includes(k))return
+   if(!mapped&&!['w','a','s','d',' ','g','c','r','shift'].includes(k)&&!(k==='e'&&racing()))return
    e.preventDefault();e.stopImmediatePropagation()
    const target=mapped?(guest?local:frame?.contentWindow.localSeat):host
    target?.key({key:mapped?bindings[k]:k,type:e.type,repeat:e.repeat,preventDefault(){}})
