@@ -207,6 +207,8 @@ export function createItems({course,pace,level=0,random=Math.random}){
    }
    const target=m.kind==='vacuum'?order[0]:active(m.to)&&cars.has(m.to.car)?m.to:null
    if(m.kind==='vacuum'&&!target)return false
+   // Whoever it is after gets a warning.
+   m.hunts=target?.car.id??0
    // Just past somebody: let them catch up. Anyone else is ahead, however far.
    let gap=target?((target.at-m.at)%L+L)%L:Infinity
    if(gap>L-pace*1.6&&target)gap-=L
@@ -295,7 +297,7 @@ export function createItems({course,pace,level=0,random=Math.random}){
          ...c.fx.pull&&{to:c.to.car.id},
          fx:Object.fromEntries(Object.entries(c.fx).map(([k,t])=>[k,Math.max(1,Math.round(t-now))]))}]))
      }
-     if(full||moving||movers.length)out.movers=movers.map(m=>[m.id,m.kind,m.x,m.y,m.z,m.a??0,m.prey?m.prey.car.id:0].map(short))
+     if(full||moving||movers.length)out.movers=movers.map(m=>[m.id,m.kind,m.x,m.y,m.z,m.a??0,m.prey?m.prey.car.id:-(m.hunts??0)].map(short))
      if(news.length&&!all)out.news=news.splice(0)
      if(!all){moving=movers.length>0;dirty=false}
      return Object.keys(out).length?out:null

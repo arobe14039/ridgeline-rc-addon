@@ -41,6 +41,7 @@ import {createChallenge} from './challenge.js'
 import {createPins,createDrivers} from './pins.js'
 import {createRacing} from './racing.js'
 import {raceTune} from './race.js'
+import {createRaceItems} from './raceitems.js'
 import {events,eligible,clock} from './trials.js'
 import {createTouchWheel,createPedals} from './touch.js'
 import {createMenu,createSteps,mark,button,section} from './menu.js'
@@ -585,13 +586,14 @@ function key(e){
  if(e.type==='keydown'&&!e.repeat){
  // Prevent the same press from closing the dialog it just opened.
  if(k==='escape'&&!panel.open&&!atlas.open){e.preventDefault();return show('drive')}
- if(k==='e')return openGarage()
+ if(k==='e'&&!race)return openGarage()
  if(k==='m')toggleMap()
  if(atlas.open||panel.open)return
  if(k==='t'&&!racing.on)rescueMenu()
  if(k==='g'&&!racing.on)shift()
  if(k==='r')recover()
  if(k==='b'&&trials.active)startTrial()
+ if((k==='x'||k==='e')&&race){things.use();return}
  if(k==='x'&&challenge.accept())return
  if(k==='c')nextView()
  }
@@ -641,7 +643,7 @@ function moveProps(dt){
 }
 const self={}
 // Cars that were just recovered in a race do not collide.
-const passes=o=>race&&(racing.phantom||o.fresh>performance.now())
+const passes=o=>race&&(racing.phantom||o.fresh>performance.now()||things.monster(id)||things.monster(o.uid))
 let propTick=0
 // Hardest hit of this frame against something upright, for the sound of it.
 let struck=0
@@ -654,6 +656,7 @@ function clearPeers(){
 function switchCourse(index){
  trials.exit()
  clearPeers()
+ things.clear();things.reset()
  loadCourse(index)
  for(const {rig,root} of rigs.values())scene.add(rig.p,root)
  if(escort)scene.add(escort.p)
@@ -703,6 +706,7 @@ function connect(){
  if(msg.times){if(!run)times.load();return}
  if(msg.notice){rescue.notify(msg.notice);return}
  if(msg.race){racing.receive(msg.race,id,networkLead,host===id);return}
+ if(msg.items){if(racing.boxed)things.receive(msg.items);return}
  if(msg.props){receiveProps(msg);return}
  if(msg.world){if(msg.revision===revision)rescue.receive(msg,id);return}
  if(!Array.isArray(msg)){roomUpdate(msg);return}
@@ -733,6 +737,7 @@ function connect(){
    Object.assign(rig,{X,Z,body,proxy:reconcile(old,proxy,networkLead,network.record),seq})
  }
  }
+ for(const [uid,o] of others)o.uid=uid
  for(let [k,o] of others)if(!msg.some(v=>v[0]===k)){scene.remove(o.p);others.delete(k)}
  if(joining){
    joining=false
@@ -1241,7 +1246,7 @@ function hud(){
 }
 
 const lookTarget=new V(),stuntSpot=new V()
-let stuntView=0
+let stuntView=0,rushing=0
 let lastHud=-Infinity,last=performance.now(),cameraHeight=sim.p.y
 const hints=$('hints')
 // Seconds of driving since the key reminders last changed.
@@ -1250,9 +1255,9 @@ function remind(){
  const list=winged()?activePad!==null?[['LS','Roll and climb'],['LB RB','Rudder'],['RT / LT','Throttle / slow'],['B','Runway']]
    :[['W S','Throttle / slow'],['← →','Roll'],['↓ ↑','Climb / dive'],['A D','Rudder'],['R','Runway']]
   :activePad!==null?selection===2?[['LS','Fly'],['RS','Turn'],['RT / LT','Up / down'],['X','Magnet'],['Y','Camera']]
-   :[['RT / LT','Drive'],['A',sporty()?'Drift':'Brake'],['X','Shift'],['Y','Camera'],['B','Recover'],['☰','Menu']]
+   :[['RT / LT','Drive'],['A',sporty()?'Drift':'Brake'],['X',race?'Use item':'Shift'],['Y','Camera'],['B','Recover'],['☰','Menu']]
   :selection===2?[['W S','Fly'],['A D','Turn'],['Space','Rise'],['Shift','Lower'],['T','Magnet'],['Esc','Menu']]
-   :[['W A S D','Drive'],['Space',sporty()?'Drift':'Brake'],['R','Recover'],['C','Camera'],['G','Shift'],['M','Map'],['Esc','Menu']]
+   :[['W A S D','Drive'],['Space',sporty()?'Drift':'Brake'],...race?[['E','Use item']]:[],['R','Recover'],['C','Camera'],['G','Shift'],['M','Map'],['Esc','Menu']]
  hints.replaceChildren(...list.filter(([,action])=>selection!==KDX&&!race||action!=='Shift').flatMap(([key,action],i)=>{
    const k=document.createElement('kbd'),label=document.createElement('span')
    k.textContent=key;label.textContent=action
@@ -1270,7 +1275,11 @@ racing=createRacing({guest,send:packet=>{if(socket?.readyState===1)socket.send(J
  place(spot){if(low)shift();view=0;teleport(spot);safe=[spot]},
  sound,open:show,leave:leaveRoom,selection:()=>selection,
  split:()=>document.body.classList.contains('duo')?seats.leave():seats.join(null),
- copyLink:copyRoomLink,code:shortCode,change(){keys={};if(panel.open)panel.close();if(atlas.open)atlas.close()}})
+ copyLink:copyRoomLink,code:shortCode,change(){keys={};if(!racing.boxed)things.clear();else if(!racing.live)things.warm(gl,cam,scene);if(panel.open)panel.close();if(atlas.open)atlas.close()}})
+const things=createRaceItems({sound,card:boot.card,me:()=>id,
+ send:packet=>{if(socket?.readyState===1)socket.send(JSON.stringify({revision,race:packet}))},
+ height:(x,z,y=Infinity)=>terrainHeight(x,z,y),name:uid=>names[uid]??racing.driver(uid)?.name??'Someone',
+ keyName:()=>activePad!==null?'X':guest?'/':'E'})
 function flightUI(){
  const air=selection===HELI,wing=winged()
  document.body.classList.toggle('winged',wing)
@@ -1292,7 +1301,7 @@ flightUI()
 function axis(value,dead=.13){
  return Math.sign(value)*max(0,(abs(value)-dead)/(1-dead))
 }
-const seats=localPlayers(resize,()=>revision>=0&&!home.active&&!garage.openNow&&!panel.open&&!atlas.open&&!$('performancePanel').open&&!driver.open,key,()=>{keys={}},()=>selection===2||challenge.visible)
+const seats=localPlayers(resize,()=>revision>=0&&!home.active&&!garage.openNow&&!panel.open&&!atlas.open&&!$('performancePanel').open&&!driver.open,key,()=>{keys={}},()=>selection===2||challenge.visible||race&&!racing.staged,()=>race)
 function controller(dt){
  let pads=[]
  try{pads=Array.from(navigator.getGamepads?.()||[]).filter(g=>g?.connected!==false&&g?.mapping==='standard')}
@@ -1341,7 +1350,7 @@ function controller(dt){
  else if(hit(5)&&!winged()&&!race)openGarage()
  else{
    if(hit(12)&&!race&&!rescue.attached&&selection!==HELI)rescueMenu()
-   if(hit(2)&&!race&&!challenge.accept())shift()
+   if(hit(2)){if(race)things.use();else if(!challenge.accept())shift()}
    if(hit(3))nextView()
    if(hit(1))recover()
    if(hit(11))orbit=tilt=0
@@ -1477,7 +1486,10 @@ function frame(now){
  let airRoll=run||panel.open||atlas.open||home.active?0:steering
  let brake=keys[' ']||input.brake
  if(panel.open||atlas.open||$('performancePanel').open)gas=0
- if(race&&racing.on)({gas,steering,brake,airPitch,airRoll}=racing.controls(sim,{gas,steering,brake,airPitch,airRoll}))
+ if(race&&racing.on){
+   ({gas,steering,brake,airPitch,airRoll}=racing.controls(sim,{gas,steering,brake,airPitch,airRoll}))
+   if(racing.live)({gas,steering,brake,airPitch,airRoll}=things.effects.controls({gas,steering,brake,airPitch,airRoll}))
+ }
  const touring=home.active,showing=touring||racing.touring
  if(touring){
    const auto=tour(dt,now)
@@ -1508,6 +1520,7 @@ function frame(now){
    }
    const vx=sim.v.x,vz=sim.v.z
    const lead=race&&others.get(racing.watching)?.proxy
+   if(race)things.effects.before(sim)
    if(race&&racing.watching!==null){
      // Ride along with the leader.
      if(lead){sim.p.copy(lead.p);sim.q.copy(lead.q);sim.yaw=lead.yaw;sim.v.copy(lead.v)}
@@ -1540,6 +1553,7 @@ function frame(now){
    else if(course===2)guard(sim,STEP)
    else if(course===4)wade(sim,STEP)
    }
+   if(race&&!lead)things.effects.after(sim,STEP,stunts.riding,things.aim)
    if(!stunts.riding&&!lead){
      const hit=max(fixed.bump(sim,stages[course]?.train),course===3||course===1&&!rescue.live?0:rescue.shove(sim,STEP))
      struck=max(struck,hit)
@@ -1576,6 +1590,7 @@ function frame(now){
  $('labHud').hidden=course!==3||car.fly||panel.open||atlas.open
  // Set, not eased: easing can never leave a position that is not a number, and
  // the model would stay invisible for good.
+ things.undress(car)
  car.p.position.copy(sim.p);car.p.quaternion.copy(sim.q)
  if(car.fly){
    car.fly(sim.p,sim.q,1,dt,sim.rotor,sim)
@@ -1585,16 +1600,19 @@ function frame(now){
  car.lamp.color.set(brake?0xff8062:0xff240d)
  pose(car,sim.p,sim.q,sim.steer,sim.wheels.map(w=>w.spin),sim.wheels.map(w=>w.length))
  rigs.get(selection).shade()
+ if(race&&car.p.visible)things.dress(car,id,dt)
  }
  for(let o of others.values()){
  const [,,,,,steer,spin,...lengths]=o.body
  const b=o.proxy
  const near=b.p.distanceToSquared(sim.p)<25
+ things.undress(o)
  if(o.fly)o.fly(b.p,b.q,o.ready?min(1,dt*18):1,dt)
  else pose(o,b.p,b.q,steer,o.body.length>=45?o.body.slice(41,45):spin,lengths,o.ready&&!near?min(1,dt*14):1)
  o.ready=true
- if(race)o.p.visible=!(o.fresh>performance.now()&&floor(now/110)%2)
+ if(race){o.p.visible=!(o.fresh>performance.now()&&floor(now/110)%2);if(!o.fly)things.dress(o,o.uid,dt)}
  }
+ if(race)things.update({dt,scene,index:course,cam,sim,others,near:quality.simple?55:quality.post?130:90,on:racing.boxed,show:racing.boxed&&racing.holds&&!panel.open&&!atlas.open})
  rescue.draw(scene,sim,dt,others)
  if(!input.look&&drag===null&&abs(speed)>.1){orbit*=Math.exp(-dt*3);if(!input.nod)tilt*=Math.exp(-dt*3)}
  if(showing){orbit=2.45+.95*sin(now*.00012);tilt=0}
@@ -1611,11 +1629,14 @@ function frame(now){
  if(selection===SPORTSMAN)dist=[4.7,7.5,3.6][view]*max(1,.83/cam.aspect)
  if(selection===KDX)dist=[4,7,3][view]*max(1,.83/cam.aspect)
  const close=selection===1&&view===2
- const fov=close?39:winged()?Math.round(55+12*min(1,max(0,(speed-12)/9))):55
+ const wide=race?things.rush():0
+ rushing+=(wide-rushing)*(1-Math.exp(-dt*(wide?9:3)))
+ const fov=close?39:winged()?Math.round(55+12*min(1,max(0,(speed-12)/9))):55+Math.round(18*rushing)/2
  if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
  if(close)dist*=1.32
  if(course)dist*=1.13
  if(touring)dist*=1.3
+ if(race)dist*=things.back(car)
  if(selection!==2)dist+=reverse*1.7
  cam.position.set(x+dist*sin(t),y+(close?1.49:[1.9,5,1.18][view]),z+dist*cos(t))
  if(!winged()&&selection!==HELI)tiltCamera(.05)

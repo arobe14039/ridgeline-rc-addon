@@ -73,7 +73,7 @@ export function createRace(room,{move,now=Date.now,crew:createCrew,hire}){
    for(const e of bots())e.socket.state=null
    enter('load',TIMES.load)
    move(race().course)
-   items=boxes?createItems({course:race().course,pace:Math.max(...cups[cup].cars.map(car=>vehicles[car].road?18:7.7)),level}):null
+   items=boxes&&!cups[cup].air?createItems({course:race().course,pace:Math.max(...cups[cup].cars.map(car=>vehicles[car].road?18:7.7)),level}):null
    crewed=spare.length>0
    if(crewed)crew.load({...race(),level,bots:bots().map(e=>({id:e.socket.id,car:e.car,settings:e.settings,skill:e.skill,slot:e.slot}))})
    else crew?.stop()
