@@ -1,0 +1,57 @@
+// Image-based lighting. Rooms reflect a photographed kitchen with HDR windows
+// and softboxes so toy paint, chrome and varnish pick up shaped highlights.
+import * as T from 'three'
+const generators=new WeakMap()
+export function bake(gl,scene,far=100,previous=null){
+ if(!generators.has(gl))generators.set(gl,new T.PMREMGenerator(gl))
+ const result=generators.get(gl).fromScene(scene,.012,.1,far)
+ previous?.dispose()
+ return result
+}
+// panels: [azimuth, elevation, width, height, color, intensity] on a 10 unit sphere.
+export function studio({pano=null,sky=0x9fb4c8,ground=0x5b4634,ambient=1,panels=[]}){
+ const scene=new T.Scene()
+ const dome=new T.Mesh(new T.SphereGeometry(20,48,24),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,
+   uniforms:{photo:{value:pano},hasPhoto:{value:pano?1:0},sky:{value:new T.Color(sky)},ground:{value:new T.Color(ground)},ambient:{value:ambient}},
+   vertexShader:'varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+   fragmentShader:`varying vec3 dir;uniform sampler2D photo;uniform float hasPhoto,ambient;uniform vec3 sky,ground;
+   void main(){
+     vec3 d=normalize(dir),c=mix(ground,sky,smoothstep(-.25,.35,d.y));
+     if(hasPhoto>.5){
+       c=texture2D(photo,vec2(atan(d.z,d.x)*.1591549+.5,asin(clamp(d.y,-1.,1.))*.3183099+.5)).rgb;
+       // The photo clips at white. Give its windows back some of their energy.
+       c*=1.+5.*smoothstep(.72,1.,dot(c,vec3(.3333)));
+     }
+     gl_FragColor=vec4(c*ambient,1.);
+   }`}))
+ scene.add(dome)
+ for(const [azimuth,elevation,w,h,color,intensity] of panels){
+   const panel=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(color).multiplyScalar(intensity),side:T.DoubleSide}))
+   panel.position.setFromSphericalCoords(10,Math.PI/2-elevation,azimuth);panel.lookAt(0,0,0);scene.add(panel)
+ }
+ return scene
+}
+// Scenes describe their reflections in userData.studio. Baked once per course.
+export function light(gl,scene){
+ const spec=scene.userData.studio
+ if(!spec)return
+ const image=spec.pano?.image
+ if(image&&!(image.complete&&image.naturalWidth)){
+   if(!spec.waiting){spec.waiting=true;image.addEventListener('load',()=>{if(scene.userData.studio)light(gl,scene)},{once:true})}
+   return
+ }
+ delete scene.userData.studio
+ const room=studio(spec)
+ scene.environment=bake(gl,room).texture
+ room.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})
+}
+// Move a shadow camera with the player in whole texels so edges never crawl.
+const right=new T.Vector3(),up=new T.Vector3(),back=new T.Vector3(),center=new T.Vector3()
+export function follow(sun,x,z,dx,dy,dz,texel){
+ back.set(dx,dy,dz).normalize();right.set(0,1,0).cross(back).normalize();up.crossVectors(back,right)
+ center.set(x,0,z)
+ const a=center.dot(right),b=center.dot(up)
+ center.addScaledVector(right,Math.round(a/texel)*texel-a).addScaledVector(up,Math.round(b/texel)*texel-b)
+ sun.target.position.copy(center)
+ sun.position.set(dx,dy,dz).add(center)
+}

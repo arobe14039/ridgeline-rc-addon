@@ -1,5 +1,7 @@
 // Playroom Speedway renderer: the room, its furniture and the stunt track.
 // Every solid shape here mirrors a collider in playroom.js.
+import {follow} from './lighting.js'
+import {grain} from './surface.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -25,15 +27,16 @@ export function* playroomSteps(){
  pano.mapping=T.EquirectangularReflectionMapping
  scene.environment=pano
  scene.environmentRotation.y=1.9
- scene.environmentIntensity=.5
+ scene.environmentIntensity=.55
+ scene.userData.studio={pano,panels:[[2.7,.7,8,5,0xfff0d4,15],[-1,.9,2,9,0xcfe4ff,6],[.6,1.35,3,3,0xfff4e2,8]]}
  // Morning sun through the north window.
- const sun=new T.DirectionalLight(0xffe1b4,2.75)
+ const sun=new T.DirectionalLight(0xffd8a4,4.7)
  sun.castShadow=true
- sun.shadow.mapSize.set(2048,2048)
+ sun.shadow.mapSize.set(4096,4096)
  Object.assign(sun.shadow.camera,{left:-30,right:30,bottom:-30,top:30,near:.5,far:120})
  sun.shadow.bias=-.0004;sun.shadow.normalBias=.045;sun.shadow.radius=2
- scene.add(sun,sun.target,new T.HemisphereLight(0xf4f8ff,0xdcae80,.92))
- const fill=new T.DirectionalLight(0xc4e2ff,.5)
+ scene.add(sun,sun.target,new T.HemisphereLight(0xf4f8ff,0xdcae80,.34))
+ const fill=new T.DirectionalLight(0xc4e2ff,.35)
  fill.position.set(-12,14,16);scene.add(fill)
  let seed=77
  const rand=()=>(seed=seed*16807%2147483647)/2147483647
@@ -104,7 +107,7 @@ export function* playroomSteps(){
      planks.push(g.toNonIndexed())
    }
  }
- const floor=new T.Mesh(mergeGeometries(planks),mat(0xecd0ac,{map:wood,bumpMap:wood,bumpScale:.03,roughness:.42,vertexColors:true}))
+ const floor=new T.Mesh(mergeGeometries(planks),grain(mat(0xecd0ac,{map:wood,bumpMap:wood,bumpScale:.08,roughness:.36,vertexColors:true}),{scale:1.1,tone:.1,bump:.004,gloss:.34}))
  floor.receiveShadow=true;scene.add(floor)
  add(new T.PlaneGeometry(roomWidth,roomDepth),mat(0x3a2414),0,-.03,0,-PI/2)
  const paper=paint(512,512,(c,w,h)=>{
@@ -338,7 +341,7 @@ export function* playroomSteps(){
 
  yield
  // ---- Stunt track ------------------------------------------------------------
- const plastic=new T.MeshPhysicalMaterial({color:0xff5a0c,roughness:.36,clearcoat:.55,clearcoatRoughness:.3})
+ const plastic=grain(new T.MeshPhysicalMaterial({color:0xff4a06,roughness:.4,clearcoat:.8,clearcoatRoughness:.16}),{scale:2.2,tone:.05,bump:.0035,gloss:.3})
  const joiner=mat(0x1859c9,{roughness:.4}),strut=mat(0x2a7de0,{roughness:.45})
  // Extrude the channel profile along a list of frames {c, a, b, half, wallL, wallR, v}.
  function ribbon(frames){
@@ -547,8 +550,7 @@ export function* playroomSteps(){
  scene.add(flecks)
  let time=0
  return {scene,height:playHeight,solid:playHeight,loose,items:playItems,update(dt,x=0,z=0){
-   sun.target.position.set(x,0,z)
-   sun.position.set(x+17,38,z-31)
+   follow(sun,x,z,17,32,-31,60/4096)
    time+=dt
    flecks.position.set(.6*sin(time*.4),.3*sin(time*.6),.3*cos(time*.55))
    for(const w of wheels)w.rotation.y+=w.userData.spin*dt
