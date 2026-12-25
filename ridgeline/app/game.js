@@ -1074,7 +1074,9 @@ function settingsPane(pane){
    full.dataset.fullscreen=''
    display.append(full)
  }
- display.append(button('Performance · F9',act(()=>{keys={};stats.open()})))
+ const performanceButtons=section(pane,'Performance',[],'grid toggles')
+ stats.menu(performanceButtons)
+ performanceButtons.append(button('Report and benchmark',act(()=>{keys={};stats.open()}),{id:'perfOpen'}))
  const controls=section(pane,'Controls',[],''),keysList=document.createElement('dl')
  keysList.id='keys'
  for(const [action,key] of controlList()){
@@ -1432,6 +1434,7 @@ function frame(now){
  // Garage frames return before driving. Keep scheduling input and renders
  // even when the preview is clean or the garage closes between frames.
  requestAnimationFrame(frame)
+ const started=performance.now()
  let dt=min(.1,(now-last)/1000);last=now
  let gas=+(keys.w||keys.arrowup||false)-(keys.s||keys.arrowdown||false)
  let steering=+(keys.a||keys.arrowleft||false)-(keys.d||keys.arrowright||false)
@@ -1689,7 +1692,7 @@ function frame(now){
  if(quality.post)trailCamera(cam.position.distanceTo(sim.p),view===2);else gl.render(scene,cam)
  if(home.active||!joining)stats.ready()
  if(!home.active&&!joining&&!$('performancePanel').open){
-   stats.sample(now,physicsMs,run?ticks*STEP:null)
+   stats.sample(now,physicsMs,started,run?ticks*STEP:null)
    if(run&&ticks>=90*180){
      finished=true
      if(guest){parent.secondaryReport=stats.report();if(parent.benchmarkResult)parent.benchmarkResult.secondPlayer=parent.secondaryReport}
@@ -1707,7 +1710,7 @@ await (quality.post?trailCamera.compile():gl.compileAsync(scene,cam))
 performance.measure('rc.shaders','shader-start')
 gl.info.autoReset=false
 stats=diagnostics(gl,()=>({network:network.report(),lab:course===3?recorder.rows:undefined,vehicle:sim.model.id,course:courses[course],preset:quality.name,
- split:guest||window.localSeat.active,viewport:[innerWidth,innerHeight,devicePixelRatio]}),run,guest)
+ split:guest||window.localSeat.active,viewport:[innerWidth,innerHeight,devicePixelRatio]}),()=>({course:courses[course],preset:quality.name}),run,guest)
 boot.done('shaders','Ready')
 boot.finish()
 if(run)connect()
