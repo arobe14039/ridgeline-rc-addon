@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.43.0
+
+- The Backyard's objects are remodeled in detail. Garden gnomes, flamingos, rubber ducks, a pistol transmitter, battery packs, soda cans, paint tins, bottles, pots, balls, sandals, geraniums, pumpkins, the grill, wheelbarrow, cooler, chairs and watering can no longer look like simple rounded shapes.
+- Rocks, bark, logs, timber, fence boards, bricks, concrete, soil and lawn use surfaces made from real photographs.
+- Mud flies as ragged clods instead of round drops, and tree crowns have real leaf shapes.
+- Lettering on lit signs stays readable at the Low graphics level.
+
 ## 1.41.0
 
 - Red Rock Pass is about 40% bigger. Drive south from Dry Lake through a gap in the ridge to reach a new valley. The older trails, crawls and runway have not moved.

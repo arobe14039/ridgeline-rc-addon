@@ -250,9 +250,10 @@ export function* backyardSteps(props){
  // ---- Timber, blocks and pavers --------------------------------------------------------
  const barkPhoto=picture('bark'),boards=picture('boards'),grit=picture('concrete'),bark=color=>photo(mat(color,{roughness:.96}),{map:barkPhoto,uv:true,depth:.2})
  const rings=paint(256,256,(c,w)=>{
-   c.fillStyle='#d3a86f';c.fillRect(0,0,w,w)
-   for(let r=6;r<130;r+=5+rand()*5){c.strokeStyle='rgba(110,68,30,'+(.25+rand()*.4)+')';c.lineWidth=1+rand()*2;c.beginPath();c.ellipse(128,128,r,r*(.94+rand()*.08),rand(),0,7);c.stroke()}
-   c.strokeStyle='#5c391d';c.lineWidth=3;c.beginPath();c.moveTo(128,128);c.lineTo(210,96);c.stroke()
+   const glow=c.createRadialGradient(128,128,8,128,128,128);glow.addColorStop(0,'#b98060');glow.addColorStop(.45,'#d9a886');glow.addColorStop(.88,'#e6c3a4');glow.addColorStop(.93,'#8a6250');glow.addColorStop(1,'#4a382e')
+   c.fillStyle=glow;c.fillRect(0,0,w,w)
+   for(let r=4;r<119;r+=2.5+rand()*4){c.strokeStyle='rgba(104,58,34,'+(.15+rand()*.4)+')';c.lineWidth=.7+rand()*1.5;c.beginPath();for(let a=0;a<6.29;a+=.1)c.lineTo(128+cos(a)*r*(1+.025*sin(a*3+1)+.012*sin(a*7)),128+sin(a)*r*(1+.025*sin(a*3+1)+.012*sin(a*7)));c.closePath();c.stroke()}
+   for(let i=0;i<13;i++){const a=rand()*7,r=30+rand()*85,s=rand()*25;c.strokeStyle='rgba(58,32,20,'+(.35+rand()*.5)+')';c.lineWidth=.8+rand()*2.4;c.beginPath();c.moveTo(128+cos(a)*s,128+sin(a)*s);c.lineTo(128+cos(a+.05)*(s+r)/2,128+sin(a+.05)*(s+r)/2);c.lineTo(128+cos(a)*r,128+sin(a)*r);c.stroke()}
  })
  const wooden=(color,roughness=.86)=>{const m=photo(mat(color,{roughness}),{map:boards,uv:true,depth:.05});m.userData.wood=true;return m}
  const mineral=(color,scale,depth)=>photo(mat(color,{roughness:.95}),{map:grit,scale,depth})
