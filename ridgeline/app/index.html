@@ -254,7 +254,7 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
 .touch:has(#trial:not([hidden])) .tl{display:none}
 /* Over the throttle, so a thumb rolls up to it. */
 .touch #itemSlot{bottom:calc(var(--b) + 136px);width:82px}.touch.drifting #itemSlot{bottom:calc(var(--b) + 192px)}.touch #raceItem{width:82px;height:82px}.touch #raceNews{font-size:13px;padding:6px 11px}
-.touch #itemName{right:calc(100% + 10px);bottom:12px}
+.touch #itemName{right:calc(100% + 10px);bottom:-6px}
 .touch .tr>button{width:46px;height:46px;padding:0}
 .touch .tr>#online{width:auto;padding:0 12px}
 .touch #challenge{padding:10px 14px 12px}.touch #challengeTitle{font-size:21px;margin:2px 0}.touch #challengeAccept{margin-top:8px}
@@ -272,6 +272,7 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
  .touch.controller:has(#trial:not([hidden])) #cableStatus{top:calc(var(--t) + 218px)}.touch.winged.controller:has(#trial:not([hidden])) #cableStatus{top:calc(var(--t) + 248px)}
  .touch:has(#trial:not([hidden])) #joinLocal{display:none}
  .touch #rail{right:var(--r);bottom:calc(var(--b) + 150px);flex-direction:row;flex-wrap:wrap;justify-content:flex-end;max-width:210px}
+ .touch #itemName{right:0;bottom:calc(100% + 9px)}
  .touch #itemSlot{bottom:calc(var(--b) + 210px)}.touch.drifting #itemSlot{bottom:calc(var(--b) + 262px)}
  .drifting #rail{bottom:calc(var(--b) + 202px)}.flying #rail{bottom:calc(var(--b) + 176px)}
  .steerZone{height:42%}#steeringWheel{width:142px}#wheelHelp{bottom:calc(var(--b) + 212px)}.drifting #wheelHelp{bottom:calc(var(--b) + 262px)}.flying #wheelHelp{bottom:calc(var(--b) + 238px)}

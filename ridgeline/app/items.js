@@ -24,12 +24,12 @@ export const KINDS=Object.keys(ITEMS)
 // Seconds that each effect lasts.
 export const LAST={lipo:1.5,nitro:.8,spin:1.15,bump:.75,slide:1.1,skid:1.2,stuck:1.8,jam:2,held:1.1,pull:2.6,wrap:30,monster:6}
 // How long the parcel takes to open, and to come back.
-export const OPEN=900,RETURN=4000
+export const OPEN=900,RETURN=3000
 // Rows of boxes round each lap, in units from the start line: straight, level
 // places clear of posts and of jumps that need speed.
 const rows=[[34,162,332],[86,227,309],[22,188,353,512,653,772,940,1066,1222,1335,1535],null,[50,188,315]]
 export const boxes=rows.map((list,course)=>list?.flatMap(d=>{
- const track=tracks[course],half=roadSpot(track,d)&&(track.path.find(p=>p.distance>=d)?.half??track.gates[0].half-3),n=half>5?4:3,gap=min(2.4,(2*half-1.6)/(n-1))
+ const track=tracks[course],half=roadSpot(track,d)&&(track.path.find(p=>p.distance>=d)?.half??track.gates[0].half-3),n=half>5?5:3,gap=min(2.4,(2*half-1.6)/(n-1))
  return Array.from({length:n},(_,i)=>{
    const {x,z,y,a}=roadSpot(track,d,(i-(n-1)/2)*gap)
    // Null where the ground has one level and the browser can look it up.
