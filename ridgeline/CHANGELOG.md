@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.36.0
+
+- On an Xbox controller, the right stick now raises and lowers the camera as well as turning it, in every vehicle and view. Push up to look up from low behind, pull down to look from above. Click the stick to recentre.
+
 ## 1.34.0
 
 - Rebuilt the Kestrel H1 as a real RC helicopter: a painted canopy over open carbon frames, with the motor, battery, servos, swashplate, rotor head, belt-drive tail boom and skids all modeled. The rotor blades blur as they spin and the swashplate tips with your stick.
