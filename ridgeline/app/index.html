@@ -119,7 +119,8 @@ body.staged>:is(header,#dash,#mapCorner,#hints,#touch,#cableStatus){display:none
 #raceStage{container:race/inline-size;position:absolute;inset:0;z-index:2;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:linear-gradient(180deg,#080d13e6,#080d13c4 45%,#080d13f0)}
 .rhead,.rfoot{display:flex;align-items:center;gap:10px 16px;padding:18px var(--r) 14px var(--l)}
 .rhead h2{margin:0;font:clamp(28px,3.4vw,46px)/1 B;text-transform:uppercase}.rhead p,.rfoot p{margin:6px 0 0;color:var(--dim);font-size:14px;line-height:1.35}
-.rtools{display:flex;gap:8px;margin-left:auto}.rtools button,.rfoot button{display:flex;align-items:center;justify-content:center;gap:9px;min-height:46px;border:1px solid var(--line);white-space:nowrap}
+.rtools{display:flex;gap:8px;margin-left:auto}.rcode{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 14px;border:1px solid var(--hot-soft);border-radius:9px;color:var(--dim);font-size:13px;line-height:1.1;white-space:nowrap}.rcode b{font:30px/1 B;font-weight:normal;letter-spacing:.12em;margin-right:-.12em;color:#fff;user-select:text;-webkit-user-select:text}
+.rtools button,.rfoot button{display:flex;align-items:center;justify-content:center;gap:9px;min-height:46px;border:1px solid var(--line);white-space:nowrap}
 .rfoot{border-top:1px solid var(--line);background:#0c1218e0;padding:12px var(--r) max(14px,env(safe-area-inset-bottom)) var(--l)}.rfoot p{margin:0 auto 0 0}
 .rfoot .rgo{min-width:210px;min-height:56px;font:26px/1 B;background:var(--hot);color:var(--ink);border-color:transparent}.rfoot .wait{background:var(--raised);color:#fff}
 @media(hover:hover){.rfoot .rgo:not(.wait):hover{background:#ff8f57}}
@@ -170,7 +171,8 @@ body.staged>:is(header,#dash,#mapCorner,#hints,#touch,#cableStatus){display:none
 /* By the width of the screen's own half, so split screen fits too. */
 @container race (max-width:1000px){.rbody{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr}.rbody>.rcar{grid-area:1/1/3/2}.rbody>.rpeople{grid-area:1/2}.rbody>.rcup{grid-area:2/2}.rfoot p{font-size:13px}}
 @container race (max-width:760px){.rtools button{font-size:0;gap:0;padding:0 13px}}
-@container race (max-width:640px){.rbody,.rbody.results{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.rbody>:is(.rcar,.rpeople,.rcup){grid-area:auto}.rbody>.rcar{order:-2}.rbody>.rpeople{order:-1}.rcars{gap:8px}.rcars b{font-size:20px}.rcars span:not(.shot){display:none}
+@container race (max-width:640px){.rhead:has(.rcode){flex-wrap:wrap}.rhead:has(.rcode)>div:first-child{flex:1 0 100%}.rhead .rcode{margin-right:auto;padding:0 9px;gap:7px;white-space:normal}.rhead:has(.rcode) .rtools{gap:6px}.rhead:has(.rcode) .rtools button{padding:0 11px}.rhead:has(.rcode) .rtools{flex:1}
+ .rbody,.rbody.results{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.rbody>:is(.rcar,.rpeople,.rcup){grid-area:auto}.rbody>.rcar{order:-2}.rbody>.rpeople{order:-1}.rcars{gap:8px}.rcars b{font-size:20px}.rcars span:not(.shot){display:none}
  .rfoot{flex-wrap:wrap}.rfoot p{flex:1 0 100%}.rfoot .rgo{flex:1}.rtable li{gap:9px;padding:4px 11px}.rtable img{width:44px}.rtable b{font-size:14px}.rtable span{font-size:13px}.rwinner{gap:14px}}
 @media(orientation:portrait) and (max-width:700px){.touch #race{top:calc(var(--t) + 84px)}}
 /* The D-pad row makes the clock taller. */
@@ -539,7 +541,14 @@ body.loading #hmenu{opacity:.28;pointer-events:none}
 #hpanel input:focus{outline:2px solid #ff8a4a;outline-offset:1px;border-color:transparent}
 #hpanel input::placeholder{color:#8894a2}
 #hstatus,.hnote{margin:0;font:500 13px/1.5 A;color:#aab6c4;letter-spacing:.04em}
-#hcodeError{margin:0;min-height:18px;font:12px A;color:#ff9b7a}
+.herror{margin:0;min-height:18px;font:500 14px/1.3 A;color:#ff9b7a}#hcreateError:empty{display:none}
+#home .hbig{padding:20px 18px;text-align:left;border:2px solid #ffffff24;border-radius:9px;background:#ffffff0d;cursor:pointer}
+#home .hbig b{display:block;font:28px/1 B;font-weight:normal;text-transform:uppercase}#home .hbig span{display:block;font:500 14px A;color:#ffce95;margin-top:6px}
+#home .hbig:hover,#home .hbig:focus-visible{border-color:#ff812e;background:#ff702b2b;outline:none}
+#hpanel #hracecode{font:44px/1 B;letter-spacing:.3em;text-indent:.3em;text-align:center;text-transform:uppercase}
+#hkeys{display:none}.controller #hkeys{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+#home #hkeys button{min-height:44px;font:24px/1 B;text-align:center;border:1px solid #ffffff24;border-radius:7px;background:#ffffff0d;cursor:pointer}
+#home #hkeys button:hover,#home #hkeys button:focus-visible,#home #hkeys button:focus{background:#ff702b;color:var(--ink);outline:2px solid #fff}
 #hlist{display:flex;flex-direction:column;gap:6px;overflow:auto;touch-action:pan-y;max-height:min(46vh,420px);scrollbar-width:thin;scrollbar-color:#45505c transparent;padding:2px}
 #home .hrow{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:12px 14px;background:#ffffff0d;border:1px solid #ffffff1a;border-radius:9px;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
 #home .hrow:hover,#home .hrow:focus-visible{background:#ff702b2b;border-color:#ff8a4a;outline:none;transform:translateX(3px)}
@@ -613,6 +622,17 @@ body.loading .hfoot .hload{display:flex}body.loading .hfoot .hhint{display:none}
 </div>
 <div id="hpanel" hidden>
 <div class="hhead"><h2 id="hpaneltitle">Lobbies</h2><button id="hback">Back</button></div>
+<div data-pane="race" hidden>
+<button class="hbig" id="hracenew"><b>Create a room</b><span>Get a code for others to join with</span></button>
+<button class="hbig" id="hracejoin"><b>Join by code</b><span>Type the four letters from the host</span></button>
+<p id="hraceStatus" class="herror" role="alert"></p>
+</div>
+<form data-pane="racecode" id="hracego" hidden>
+<div><label for="hracecode">ROOM CODE</label><input id="hracecode" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"></div>
+<div id="hkeys" role="group" aria-label="Letters"></div>
+<p id="hraceError" class="herror" role="alert"></p>
+<button class="hgo">Join race</button>
+</form>
 <div data-pane="find" hidden>
 <div><label for="hsearch">SEARCH LOBBIES</label><input id="hsearch" type="search" placeholder="Lobby name or course" autocomplete="off" enterkeyhint="search"></div>
 <p id="hstatus" role="status"></p>
@@ -623,11 +643,12 @@ body.loading .hfoot .hload{display:flex}body.loading .hfoot .hhint{display:none}
 <div><span class="hlabel">GAME</span><div class="hpick" id="hmode"><button type="button" data-value="roam">Free roam<span>Explore one course</span></button><button type="button" data-value="race">Race cup<span>Track after track</span></button></div></div>
 <div><span class="hlabel">COURSE</span><div class="hpick" id="hcourse"><button type="button" data-value="0">Red Rock Pass<span>Desert trails</span></button><button type="button" data-value="1">Kitchen Workshop<span>Tabletop RC</span></button><button type="button" data-value="2">Playroom Speedway<span>Stunt track</span></button><button type="button" data-value="3">Proving Ground<span>Handling lab</span></button><button type="button" data-value="4">The Backyard<span>Mud bog and rocks</span></button></div></div>
 <div><span class="hlabel">WHO CAN JOIN</span><div class="hpick" id="hvisible"><button type="button" data-value="1">Listed<span>Anyone can find it</span></button><button type="button" data-value="0">Private<span>Link only</span></button></div></div>
+<p id="hcreateError" class="herror" role="alert"></p>
 <button class="hgo">Create &amp; drive</button>
 </form>
 <form data-pane="code" id="hjoin" hidden>
 <div><label for="hcode">ROOM LINK OR CODE</label><input id="hcode" placeholder="Paste a link or code" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"></div>
-<p id="hcodeError" role="alert"></p>
+<p id="hcodeError" class="herror" role="alert"></p>
 <button class="hgo">Join lobby</button>
 <p class="hnote">Private lobbies never appear in the list. Ask the host for their room link.</p>
 </form>
