@@ -54,3 +54,51 @@ test('wheel contact and roof contact disable air trim; recovery clears it',()=>{
  c.airControl=1;c.airTime=2;c.reset(0,0,0)
  assert.equal(c.airControl,0);assert.equal(c.airTime,0)
 })
+
+const bank=c=>Math.asin(new V(1,0,0).applyQuaternion(c.q).y)
+for(const model of [racer,summit])test(model.id+' side input tilts that way in the air, stops when centered and combines with pitch',()=>{
+ const fly=(roll,seconds,air=0,yaw=0)=>{
+  const c=new Crawler(()=>0,model);c.p.y=30
+  c.q.setFromAxisAngle(new V(0,1,0),yaw)
+  for(let i=0;i<Math.round(seconds/STEP);i++)c.step(0,0,false,false,undefined,air,roll)
+  return c
+ }
+ // Tilting left lifts the right side.
+ for(const yaw of [0,Math.PI/2]){
+  assert.ok(bank(fly(1,.5,0,yaw))>.4)
+  assert.ok(bank(fly(-1,.5,0,yaw))<-.4)
+ }
+ assert.ok(bank(fly(.4,.5))<bank(fly(1,.5)))
+ assert.equal(fly(0,.5).rolling,false)
+ const both=fly(1,.35,1)
+ assert.ok(pitch(both)>.2&&bank(both)>.2)
+ const c=fly(1,.4)
+ for(let i=0;i<30;i++)c.step(0,0)
+ const held=bank(c)
+ for(let i=0;i<60;i++)c.step(0,0)
+ assert.ok(Math.abs(bank(c)-held)<.05,'centering holds the tilt')
+})
+test('side input does nothing on the ground or over a brief hop',()=>{
+ const c=new Crawler(()=>0,racer),plain=new Crawler(()=>0,racer)
+ for(let i=0;i<360;i++){c.step(1,.5,false,false,undefined,0,1)}
+ for(let i=0;i<360;i++){plain.step(1,.5)}
+ assert.ok(c.p.distanceTo(plain.p)<1e-6)
+ c.reset(0,0,0);c.p.y+=.03
+ for(let i=0;i<120;i++)c.step(0,0,false,false,undefined,0,1)
+ assert.ok(Math.abs(bank(c))<.01)
+})
+test('steering held through takeoff waits, a fresh push tilts at once and small corrections never do',()=>{
+ const leap=(before,...after)=>{
+  const c=new Crawler(()=>0,racer)
+  for(let i=0;i<20;i++)c.step(0,0,false,false,undefined,0,before)
+  c.p.y=30
+  for(const [roll,ticks] of after)for(let i=0;i<ticks;i++)c.step(0,0,false,false,undefined,0,roll)
+  return bank(c)
+ }
+ assert.ok(Math.abs(leap(1,[1,90]))<.01)
+ assert.ok(leap(1,[1,160])>.4)
+ assert.ok(leap(1,[0,3],[1,87])>.4)
+ assert.ok(leap(1,[-1,90])<-.4)
+ assert.ok(leap(.05,[1,90])>.4)
+ assert.ok(Math.abs(leap(0,[.25,180]))<.01)
+})

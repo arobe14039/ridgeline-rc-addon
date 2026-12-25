@@ -57,7 +57,7 @@ test('the Apex drives a full lap: drop, loop, hairpin, jump, helix and back',()=
  for(let i=0;i<160/STEP&&!lap;i++){
   const {gas,steering,brake,airPitch}=pilot(car)
   const riding=stunts.riding
-  if(!stunts.step(car,gas,STEP)){car.step(gas,steering,brake,false,undefined,airPitch);guard(car,STEP)}
+  if(!stunts.step(car,gas,STEP)){car.step(gas,steering,brake,false,undefined,airPitch,steering);guard(car,STEP)}
   if(riding&&!stunts.riding)looped=car.p.x>loop.x&&Math.abs(car.p.z-loop.z-loop.shift)<1&&car.v.x>8
   seen.add(playRegion(car.p.x,car.p.z)[0])
   if(car.p.y<2)left=true

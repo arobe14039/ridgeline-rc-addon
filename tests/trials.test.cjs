@@ -15,7 +15,7 @@ const assert=require('node:assert/strict')
      .replace('const input=run?{}:controller(dt)','const input=window.autopilot?follow():controller(dt)')
      .replace('if(selection||course)trailCamera','if(!window.draw);else if(selection||course)trailCamera')+`
 function follow(){
- if(course===2){const {brake,...input}=pilot(sim);if(brake)input.brake=true;return input}
+ if(course===2){const {brake,airPitch,...input}=pilot(sim);input.pitch=airPitch;if(brake)input.brake=true;return input}
  const e=.2,d=raceLine(x,z),gx=(raceLine(x+e,z)-raceLine(x-e,z))/(2*e),gz=(raceLine(x,z+e)-raceLine(x,z-e))/(2*e)
  const pull=max(-1,min(1,d*.35)),turn=atan2(-(gz-pull*gx),gx+pull*gz)-a
  return {gas:window.gas??.5,steering:max(-1,min(1,atan2(sin(turn),cos(turn))*1.6))}
