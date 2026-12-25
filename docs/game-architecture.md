@@ -37,3 +37,5 @@ Source files are under [ridgeline/app](../ridgeline/app).
 The Playroom uses a track built from straight runs, arcs and elevation profiles. The same samples define the orange ribbon, driving surface and overhead clearances. A lower deck stays drivable under a flyover because contact queries account for chassis height. The vertical loop has a separate rail simulation that depends on entry speed, gravity and throttle. Ordinary jumps use free flight.
 
 To change a jump, adjust the spacing, height or width in the track plan. Test the approach at several speeds, check the landing and sightline in the chase camera, then run the complete lap. A jump can look good from above and still hide the next corner or pitch the car onto its roof.
+
+Vehicle pictures in the menu are `card-<id>.webp`. With the server running, `node tools/vehicle-cards.cjs <id>` renders one from the model; without an id it renders them all. The server picks up new files by name.

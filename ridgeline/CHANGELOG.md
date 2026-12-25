@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.30.0
+
+- Every vehicle in the menu now shows a picture, rendered from its real model with factory paint.
+
 ## 1.29.0
 
 - Choose MPH or KM/H under Settings. The driving display and the garage's top speeds both follow it. MPH is the default, and each browser remembers its choice.
