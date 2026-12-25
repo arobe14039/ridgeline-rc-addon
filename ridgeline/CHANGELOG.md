@@ -1,12 +1,19 @@
 # Changelog
 
-## 1.76.0
+## 1.77.0
 
 - Building your car before a race is now a stage of its own. The car drives onto a turntable, and four reels for color, wheels, rear and front spin up and down. Old parts fly off, new ones land on the car, and it drives off when you lock it in.
 - Every pick is a real 3D part: mesh, dish and paddle wheels, wings, wheelie bars, splitters, light bars, crash bars and more, with separate sets for cars, trucks and the KDX200.
 - Everyone sees your build in the race, and computer drivers arrive with random parts of their own.
 - Parts still trade one percentage point between speed, launch and grip, so no build is ahead. Color is for looks only. Your last build of each vehicle is remembered.
 - Works with a controller, touch, mouse, keyboard and both halves of split screen.
+
+## 1.76.0
+
+- Races have mystery boxes: rows of parcels across every track that hold one of 12 items. Boost with a Fresh LiPo or a Nitro Can, chase with a Wind-up Mouse, Rubber Bands or a Robot Vacuum, loosen steering with a Signal Jammer, drop a Banana Peel, Spilled Marbles or Sticky Tape, hide in Bubble Wrap, steal with a Magnet, or grow Monster Tires.
+- Use an item with E or X, X on a controller, or a tap on its picture.
+- Computer drivers use items too, and Hard drivers use them well.
+- The host can switch mystery boxes off in the race lobby. Free roam and time trials have no items.
 
 ## 1.75.0
 

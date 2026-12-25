@@ -55,6 +55,8 @@ export function createCrew(on){
    warm:course=>tell({warm:course}),
    load(race){run++;tell({load:race})},
    go:at=>tell({go:at}),
+   // Effects of race items by driver, what lies on the road, and who is huge.
+   items:(fx,drops,giants)=>tell({fx,drops,giants}),
    hear:(rows,gates)=>tell({cars:rows,gates}),
    stop(){run++;if(worker)tell({stop:true})},
    close(){

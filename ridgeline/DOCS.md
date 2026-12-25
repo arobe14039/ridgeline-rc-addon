@@ -79,6 +79,29 @@ Press **Lock it in**, then **Ready**. **Change parts** in the lobby opens the bu
 
 **Computer drivers** take places that no player does. In the lobby, the host picks how many to add, from none to a full grid of eight cars, and how good they are: **Easy**, **Medium** or **Hard**. Medium and Hard take the racing line and carry more speed through bends and jumps. They wear random parts, but these are for show: all levels drive on the factory setup, push harder when a player is ahead and ease off a little when they lead. They score points, and are marked CPU in the results. Your last choice is kept for the next room you host. They run on the Home Assistant machine. In testing they used about a fifth of one processor core and 100 MB of memory while a race room was open. A slower machine gets fewer of them.
 
+### Mystery boxes and items
+
+Rows of parcels hang across every race track. Drive through one to get a random item. It opens for about a second, and the parcel is back three seconds later. You carry one item at a time. Use it with **E** or **X** on the keyboard, **X** on an Xbox controller, or by tapping its picture on a touch screen. On a shared keyboard, P2 uses **/**.
+
+| Item | What it does |
+|---|---|
+| Fresh LiPo | A burst of speed |
+| Nitro Can | Three short boosts |
+| Wind-up Mouse | Runs along the road to the car ahead and spins it out |
+| Rubber Band | Three shots that fly ahead and bounce off the edges of the road |
+| Signal Jammer | Loose steering for everyone ahead, for two seconds |
+| Robot Vacuum | Rare. Hunts down the leader, swallows them and spits them out |
+| Banana Peel | Dropped behind you. Whoever hits it slides |
+| Spilled Marbles | A patch behind you that makes up to three cars skid |
+| Sticky Tape | A strip behind you that slows up to three cars |
+| Bubble Wrap | Blocks one hit within 30 seconds |
+| Magnet | Pulls you to the car ahead and takes its item when you get close |
+| Monster Tires | Six seconds of huge tires that drive through traps and squash other cars |
+
+Drivers at the back get stronger items. The leader mostly gets things to drop or hide behind. After a hit you cannot be hit again for a moment. Computer drivers use items too: on Easy after a while, on Medium and Hard when it pays off, and Hard drivers steer around everything on the road.
+
+The host can switch **Mystery boxes** off in the race lobby for plain racing. Free roam and time trials never have items, so saved times stay fair.
+
 ## Home screen and lobbies
 
 Each room supports **eight drivers**, including both split-screen seats. Full rooms appear disabled in the lobby list. If a shared link leads to a full room, choose another lobby or start a private room. A local second player can join once a seat opens.
@@ -338,6 +361,8 @@ Sound starts after a click, tap or key press. Browsers do not count controller b
 - Landings, crashes and loose objects use recordings of real wood, plastic, tin, glass, stone and more.
 - The helicopter has blade slap and gear whine. The plane has propeller snarl and wind that build with speed.
 - Each course has a quiet background, and indoor courses echo a little.
+
+The race items use Poly Haven's CC0 scans [Cardboard Box 01](https://polyhaven.com/a/cardboard_box_01), [Street Rat](https://polyhaven.com/a/street_rat), [Metal Jerrycan](https://polyhaven.com/a/metal_jerrycan), [Vintage Radio Transceiver](https://polyhaven.com/a/vintage_radio_transceiver), [Old Tyre](https://polyhaven.com/a/old_tyre), [Medical Tape](https://polyhaven.com/a/medical_tape) and the skin of [Bananas](https://polyhaven.com/a/bananas), packed by `tools/build-item-scans.mjs`. `tools/item-cards.cjs` renders their pictures and `tools/build-item-sounds.py` builds their sounds.
 
 The recordings are public domain (CC0), by [Kenney](https://kenney.nl) and authors on OpenGameArt and Freesound. Motors, rotors and tire rumble are modelled. `tools/build-sounds.py` builds everything in `app/sounds`.
 
