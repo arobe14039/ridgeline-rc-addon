@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.64.0
+
+- The KDX200's rims are solid from every side. Before, you could see through the near side of both rims to the inside of the tires.
+
 ## 1.63.0
 
 - Driver names follow other vehicles in free roam and races. Free roam shows distance, and computer drivers have an amber CPU badge.

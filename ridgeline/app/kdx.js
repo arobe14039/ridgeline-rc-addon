@@ -618,9 +618,9 @@ function wheel(m,{radius,rim,half,count,front}){
   for(const k of knobs[i%2])put(...k)
   for(const s of [-1,1]){put(s*1.02,front?.5:.52,front?.52:.66,.5*(i%2));if(!front||i%2)put(s*1.36,.34,.3,.5)}
  }
- // Polished rim with rolled lips, hub, crossed spokes and their nipples.
+ // Polished rim with rolled lips (its outline runs so that the faces point out), hub, crossed spokes and their nipples.
  const wide=half*.64
- lathe(m.rim,[[rim-.05,-wide+.1],[rim+.22,-wide-.02],[rim+.24,-wide-.14],[rim+.1,-wide-.2],[rim-.12,-wide-.1],[rim-.4,-wide+.12],[rim-.62,-wide*.5],[rim-.78,-wide*.22],[rim-.82,0],[rim-.78,wide*.22],[rim-.62,wide*.5],[rim-.4,wide-.12],[rim-.12,wide+.1],[rim+.1,wide+.2],[rim+.24,wide+.14],[rim+.22,wide+.02],[rim-.05,wide-.1]],96)
+ lathe(m.rim,[[rim-.05,-wide+.1],[rim+.22,-wide-.02],[rim+.24,-wide-.14],[rim+.1,-wide-.2],[rim-.12,-wide-.1],[rim-.4,-wide+.12],[rim-.62,-wide*.5],[rim-.78,-wide*.22],[rim-.82,0],[rim-.78,wide*.22],[rim-.62,wide*.5],[rim-.4,wide-.12],[rim-.12,wide+.1],[rim+.1,wide+.2],[rim+.24,wide+.14],[rim+.22,wide+.02],[rim-.05,wide-.1]].reverse(),96)
  const flange=front?1.5:2.75,hx=front?1.3:1.6
  lathe(m.alloy,front?[[.5,-2.2],[1.1,-2.2],[1.2,-1.75],[flange+.28,-1.45],[flange+.28,-1.15],[1.15,-.9],[1,0],[1.15,.9],[flange+.28,1.15],[flange+.28,1.45],[1.2,1.8],[1.05,2.1],[.5,2.1]]
   :[[.5,-2.3],[1.4,-2.3],[1.6,-1.95],[2.2,-1.8],[flange+.28,-1.72],[flange+.28,-1.45],[2.62,-1.25],[2.6,-.4],[2.68,-.35],[2.68,-.2],[2.6,-.15],[2.6,.4],[2.68,.45],[2.68,.6],[2.6,.65],[2.62,1.2],[flange+.28,1.45],[flange+.28,1.9],[2.8,2.1],[.6,2.3]],56)
