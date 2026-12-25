@@ -25,11 +25,12 @@ import {buildVehicle,fitVehicle,pose,contactShadows} from './vehicle.js'
 import {vehicles as fleet} from './models.js'
 import {aircraft} from './helicopter.js'
 import {fly} from './flight.js'
-import {createHome} from './home.js'
+import {createHome,roomCode} from './home.js'
 import {createTrials} from './ghost.js'
 import {createChallenge} from './challenge.js'
 import {circuits,clock} from './trials.js'
-import {createTouchWheel} from './touch.js'
+import {createTouchWheel,createPedals} from './touch.js'
+import {createMenu,button,section} from './menu.js'
 function makeRig(scene,model){
  return model.body==='heli'?aircraft(scene,model):buildVehicle(scene,model)
 }
@@ -225,7 +226,7 @@ function loadCourse(index){
  extent=[rockExtent,tableDepth/2+4,roomWidth/2+3,64][course]
  unit=extent/360
  document.title='Ridgeline RC • '+courses[course]
- for(const el of document.querySelectorAll('header section:first-child small,#atlas strong'))el.textContent=courses[course].toUpperCase()
+ for(const name of ['course','atlasTitle'])$(name).textContent=courses[course].toUpperCase()
 }
 const boot=window.boot
 const params=new URLSearchParams(location.search)
@@ -383,8 +384,11 @@ function openCourse(){
 $('trialRetry').onclick=startTrial
 function endTrial(){trials.exit();challenge.rest(sim.p)}
 $('trialExit').onclick=endTrial
+const nextView=()=>{view=(view+1)%3}
+$('recover').onclick=()=>recover()
+$('camera').onclick=nextView
 function openGarage(){
- if(selection===2)return show('FLIGHT CONTROLS')
+ if(selection===2)return show('settings')
  rescue.release()
  keys={};drag=null
  panel.close();atlas.close()
@@ -399,7 +403,14 @@ function key(e){
    if(e.type==='keydown'){if(k.startsWith('arrow')||k==='enter')e.preventDefault();garage.key(k)}
    return
  }
+ if(e.type==='keydown'&&panel.open&&k.startsWith('arrow')){
+   e.preventDefault()
+   menu.move((k==='arrowright')-(k==='arrowleft'),(k==='arrowdown')-(k==='arrowup'))
+   return
+ }
  if(e.type==='keydown'&&!e.repeat){
+ // Prevent the same press from closing the dialog it just opened.
+ if(k==='escape'&&!panel.open&&!atlas.open){e.preventDefault();return show('drive')}
  if(k==='e')return openGarage()
  if(k==='m')toggleMap()
  if(atlas.open||panel.open)return
@@ -408,18 +419,14 @@ function key(e){
  if(k==='r')recover()
  if(k==='b'&&trials.active)startTrial()
  if(k==='x'&&challenge.accept())return
- if(k==='c')view=(view+1)%3
+ if(k==='c')nextView()
  }
  keys[k]=e.type==='keydown'
 }
-const touchWheel=createTouchWheel($('steeringWheel'))
+const touchWheel=createTouchWheel($('steeringWheel'),$('steerZone'))
 onkeydown=onkeyup=key;onblur=()=>keys={}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)keys={}})
-for(let b of document.querySelectorAll('[data-key]')){
- b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys[b.dataset.key]=true}
- b.onpointerup=b.onpointercancel=()=>keys[b.dataset.key]=false
- b.onlostpointercapture=()=>keys[b.dataset.key]=false
-}
+createPedals($('pedals'),(key,down)=>{keys[key]=down})
 gl.domElement.onpointerdown=e=>drag=e.clientX
 onpointermove=e=>{if(drag!==null){orbit-=(e.clientX-drag)*.008;drag=e.clientX}}
 onpointerup=()=>drag=null
@@ -520,8 +527,11 @@ function connect(){
      }else{
        $('players').textContent='ROOM FULL'
        $('dot').style.background='orange'
-       if(!panel.open)show('ROOM FULL')
-       $('info').textContent='All eight seats are taken. Return home to choose a lobby or start a private room.'
+       show('online')
+       const full=document.createElement('p')
+       full.id='info'
+       full.textContent='All eight seats are taken. Leave to the home screen to choose a lobby, or start a private room.'
+       menu.panes.online.prepend(full)
      }
      return
    }
@@ -580,12 +590,12 @@ function tour(dt,now){
  return {gas:selection===3?.42:.6,steering:max(-1,min(1,turn*1.6))}
 }
 setInterval(()=>{if(!joining&&socket.readyState===1&&!socket.bufferedAmount)socket.send(JSON.stringify({revision,state:[x,z,a,speed,garage.openNow?0:sim.v.x,garage.openNow?0:sim.v.z,sim.p.y,...sim.q.toArray(),sim.steer,sim.spin,...sim.wheels.map(w=>w.length),selection,...sim.model.settings,garage.openNow?0:sim.omega.y,+garage.openNow,sequence=(sequence+1)%10000,...sim.wheels.map(w=>w.spin),epoch,sim.v.y].map(v=>+v.toFixed(5))}))},33)
-const panel=$('panel')
+const panel=$('panel'),menu=createMenu()
 $('close').onclick=()=>panel.close()
 function courseMenu(){
  const picker=$('courses')
  const canChoose=host!=null&&host===id
- picker.querySelector('small').textContent='COURSE · '+(canChoose?'YOU HOST':host==null?'CONNECTING':'DRIVER '+host+' HOSTS')
+ picker.querySelector('small').textContent=canChoose?'You host this room. Picking a course moves everyone.':host==null?'Connecting…':'Driver '+host+' hosts this room and picks the course.'
  courses.forEach((name,i)=>{
    const b=picker.querySelectorAll('button')[i]
    b.disabled=!canChoose
@@ -604,150 +614,172 @@ function updateDiffs(){
 function rescueMenu(){
  if(selection===2)return rescue.magnet()
  if(rescue.attached){rescue.release();return}
- show('RESCUE')
+ show('rescue')
 }
 $('rescue').onclick=rescueMenu
-function show(title){
- const compact=title==='RESCUE'
- panel.classList.toggle('compact',compact)
- if(compact){
-   $('title').textContent='RESCUE'
-   $('info').textContent='Recover or right your vehicle, attach a winch or offer a tow. Hold Q / F or D-pad up / down to reel in / pay out; T detaches.'
-   $('actions').replaceChildren()
-   for(const [label,fn] of Object.entries({Recover:()=>recover(),'Return to camp':()=>recover(true),Garage:openGarage,Camera:()=>view=(view+1)%3})){
-     const b=document.createElement('button')
-     b.textContent=label;b.onclick=()=>{fn();panel.close()};$('actions').append(b)
-   }
-   rescue.menu($('actions'),sim,states,course,host===id,true)
-   panel.showModal()
-   $('tools').querySelector('button')?.focus()
-   return
- }
- courseMenu()
- $('title').textContent=title
- $('info').innerHTML=(course===2?'Launch from the bed down the Mega Drop, hold the throttle through the loop and line up early for the Gap Jump. Crawlers can climb Blanket Mountain to reach the start.':course?'Take 4L up the Flour Alps or over Pantry Pass. Head south in 4H for the Kitchen Cup circuit.':'Explore in any direction. Use 4L for rock climbs and 4H for open ground. Recover returns you to stable terrain.')+'<hr>'+states.map(([uid,X,Z])=>(uid===id?'You':'Driver '+uid)+' · '+region(X,Z)[0]).join('<br>')
- const help=document.createElement('p')
- help.textContent=activePad===null?'M opens the map · R recovers · G shifts range · C changes view. In air: Down and Up tilt the nose, Left and Right tilt the car sideways; phone: drag the wheel the same ways.':'Xbox · LS steer / tilt the car any way in the air · RT drive · LT reverse · A brake · LB precision · X shift · B recover · Y camera · RB garage · RS orbit · View opens map. D-pad to navigate, A to select, B to close.'
- $('info').prepend(help)
- $('actions').replaceChildren()
- for(let [label,fn] of Object.entries({'Return to camp':()=>recover(true),Garage:openGarage,'World map':toggleMap,Recover:()=>recover(),Camera:()=>view=(view+1)%3,'Leave to home screen':()=>location.href=location.pathname,'New private room':()=>location.search='?room='+Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''),'Copy room link':async()=>{try{await navigator.clipboard.writeText(location.href)}catch{prompt('Room URL',location.href)}}})){
- if(guest&&['New private room','Leave to home screen'].includes(label))continue
- if(selection===2&&label==='Garage')continue
- let b=document.createElement('button');b.textContent=label;b.onclick=()=>{fn();panel.close()};$('actions').append(b)
- }
- if(document.body.classList.contains('duo')){
-   const end=document.createElement('button')
-   end.textContent='End split screen'
-   end.onclick=()=>{panel.close();seats.leave()}
-   $('actions').append(end)
- }
- const quality=document.createElement('button')
- quality.dataset.graphics=''
- graphicsLabel(quality)
- quality.onclick=toggleGraphics
- const performanceButton=document.createElement('button')
- performanceButton.textContent='Performance · F9'
- performanceButton.onclick=()=>{panel.close();keys={};stats.open()}
- $('actions').prepend(performanceButton,quality)
- const chooser=document.createElement('div')
- chooser.id='vehicles'
- chooser.innerHTML='<small>VEHICLE · FREE ROAM</small>'
- ;['Summit 01','1976 Jeep CJ-5','Kestrel H1 · RC helicopter','Apex 27 · RC drift racer','SCX30 · Chevrolet K10'].forEach((name,index)=>{
-   const button=document.createElement('button')
-   button.textContent=name
-   button.setAttribute('aria-pressed',index===selection)
-   button.onclick=()=>{choose(index);panel.close()}
-   chooser.append(button)
+// Actions that leave the menu close it first.
+const act=run=>()=>{panel.close();run()}
+// Indexed like `fleet`: title, spoken name, what it is for.
+const fleetNotes=[
+ ['Summit 01','Summit 01','Trail truck. Climbs almost anything in 4L.'],
+ ['1976 Jeep CJ-5','1976 Jeep CJ-5','Short and light. Turns tightly on narrow trails.'],
+ ['Kestrel H1','Kestrel H1 · RC helicopter','Flies, and lifts other trucks with a magnet.'],
+ ['Apex 27','Apex 27 · RC drift racer','Low and fast. Built for the race circuits.'],
+ ['SCX30 Chevrolet K10','SCX30 · Chevrolet K10','Classic pickup crawler with a soft suspension.']
+]
+const fleetOrder=[0,1,3,4,2]
+function controlList(){
+ const air=selection===2
+ if(activePad!==null)return air
+  ?[['Fly','Left stick'],['Turn','Right stick'],['Up / down','RT / LT'],['Magnet','X'],['Winch','D-pad up / down'],['Camera','Y'],['Menu','☰']]
+  :[['Drive / reverse','RT / LT'],['Steer, or tilt in the air','Left stick'],['Look around','Right stick'],[selection===3?'Brake and drift':'Brake','A'],['Slow, precise throttle','LB'],['Shift 4H / 4L','X'],['Recover','B'],['Camera','Y'],['Garage','RB'],['Rescue','D-pad right'],['Retry time trial','D-pad left'],['Map','View'],['Menu','☰']]
+ if(document.body.classList.contains('touch'))return air
+  ?[['Turn','Slide on the left side'],['Fly','Forward / Back'],['Height','Rise / Lower']]
+  :[['Steer','Slide on the left side'],['Tilt in the air','Slide any way'],['Drive','Hold Throttle'],['Brake, then reverse','Hold Brake'],['Swap pedals','Slide your thumb across'],['Look around','Drag the scenery'],['Shift 4H / 4L','Tap the gear'],['Map','Tap the small map']]
+ return air
+  ?[['Fly','W / S'],['Turn','A / D'],['Strafe','Z / X'],['Up / down','Space / Shift'],['Magnet','T'],['Winch','Q / F'],['Camera','C'],['Menu','Esc']]
+  :[['Drive and steer','W A S D'],[selection===3?'Brake and drift':'Brake','Space'],['Slow, precise throttle','Shift'],['Tilt in the air','Arrow keys'],['Shift 4H / 4L','G'],['Recover','R'],['Camera','C'],['Garage','E'],['Rescue','T'],['Winch in / out','Q / F'],['Retry time trial','B'],['Map','M'],['Menu','Esc']]
+}
+function tip(){
+ if(selection===2)return 'Hover above a truck, lower the magnet near its roof and switch it on to pick it up. Release the controls to hover.'
+ if(course===3)return 'Pick a start for each handling test. Performance in Settings exports the last 90 seconds of wheel data.'
+ if(selection===3)return course===1?'Follow the cream arrows. Ease off over the jumps, and tap the brake as you turn in to drift.':'Hold the throttle, steer in and tap the brake to slide. Ease the steering back to straighten out.'
+ if(course===2)return 'Launch from the bed down the Mega Drop, hold the throttle through the loop and line up early for the Gap Jump.'
+ return course===1?'Take 4L up the Flour Alps or over Pantry Pass. The Kitchen Cup circuit is south, in 4H.':'Use 4L for rock climbs and 4H for open ground.'
+}
+function startPoints(){
+ // Line up on a named start in high range.
+ const go=(spot,shiftUp=true)=>act(()=>{
+   if(shiftUp&&low)shift()
+   const start=spot()
+   teleport(start);safe.push(start)
  })
- $('actions').prepend(chooser)
- for(const i of [1,0]){
-   const diff=document.createElement('button')
-   diff.id='diff'+i
-   diff.onclick=()=>{
-     sim.diffs[i]=(sim.diffs[i]+1)%diffNames.length
-     try{localStorage.setItem(storage+'diffs:'+sim.model.id,JSON.stringify(sim.diffs))}catch{}
-     updateDiffs()
-   }
-   $('actions').insertBefore(diff,chooser.nextSibling)
- }
- updateDiffs()
- sound.menu($('actions'))
- if(!course)weather.menu($('actions'))
- rescue.menu($('actions'),sim,states,course,host===id)
- if(selection===3&&title!=='RESCUE'){
-   $('info').textContent='Apex 27 · Hold throttle, steer and tap Space or Xbox A to slide. Keep the throttle and steering on to hold the drift. Straighten or lift off to regain grip.'
-   if(course===1){
-     $('info').textContent='Kitchen Cup · Follow the cream arrows. Feather the throttle over the jumps and tap Space or Xbox A as you turn to drift.'
-     for(const [name,spot] of [...cupStarts].reverse()){
-       const grid=document.createElement('button')
-       grid.textContent=name
-       grid.onclick=()=>{
-         if(low)shift()
-         const start=freeSpot(spot)
-         teleport(start);safe.push(start);panel.close()
-       }
-       chooser.after(grid)
-     }
-   }
- }
- if(course===3){
-   $('info').textContent='Select a start. Performance → Export saves up to 90 seconds of wheel and landing data since your last reset.'
-   for(const [name,x,z] of stations.slice().reverse()){
-     const b=document.createElement('button')
-     b.textContent=name
-     b.onclick=()=>{
-       const start=freeSpot({x,z,a:0})
-       teleport(start);safe.push(start);panel.close()
-     }
-     chooser.after(b)
-   }
- }
- if(course===2&&selection!==2&&title!=='RESCUE'){
-   const gate=document.createElement('button')
-   gate.textContent='Mega Drop start'
-   gate.onclick=()=>{
-     if(low)shift()
-     teleport(dropStart);safe.push(dropStart);panel.close()
-   }
-   chooser.after(gate)
-   const shortcuts=[['Whoop Alley','whoops'],['Double & triple','sprint'],['Vortex climb','climb'],['Big Air','north']]
-   for(const [label,key] of shortcuts){
-     const b=document.createElement('button')
-     b.textContent=label
-     b.onclick=()=>{
-       if(low)shift()
-       const {x,z,dx,dz}=marks[key]
-       // Queue on the approach in the direction of travel.
-       const start={x:x-5*dx,z:z-5*dz,a:Math.atan2(-dx,-dz)}
-       if([...others.values()].some(o=>hypot(o.X-start.x,o.Z-start.z)<3)){
-         rescue.notify('Start occupied · try again shortly')
-       }else{
-         teleport(start);safe.push(start)
-       }
-       panel.close()
-     }
-     gate.before(b)
-   }
- }
+ if(course===3)return stations.map(([name,x,z])=>button(name,go(()=>freeSpot({x,z,a:0}),false)))
+ if(course===1&&selection===3)return [...cupStarts].map(([name,spot])=>button(name,go(()=>freeSpot(spot))))
+ if(course!==2||selection===2)return []
+ return [button('Mega Drop start',go(()=>dropStart)),
+  ...[['Whoop Alley','whoops'],['Double & triple','sprint'],['Vortex climb','climb'],['Big Air','north']].map(([label,key])=>button(label,act(()=>{
+   if(low)shift()
+   const {x,z,dx,dz}=marks[key]
+   // Queue on the approach in the direction of travel.
+   const start={x:x-5*dx,z:z-5*dz,a:Math.atan2(-dx,-dz)}
+   if([...others.values()].some(o=>hypot(o.X-start.x,o.Z-start.z)<3))rescue.notify('Start occupied · try again shortly')
+   else{teleport(start);safe.push(start)}
+  })))]
+}
+async function copyRoomLink(e){
+ const b=e.currentTarget
+ try{await navigator.clipboard.writeText(location.href);b.lastChild.textContent='Link copied'}
+ catch{panel.close();prompt('Room URL',location.href)}
+}
+function drivePane(pane){
+ const resume=button('Resume',()=>panel.close(),{icon:'play',lead:true}),lead=[resume]
+ resume.className='go'
  if(circuits[course]&&selection!==2){
    const {name}=circuits[course],best=trials.best(course,sim.model.id)
-   const trial=document.createElement('button')
-   trial.id='trialStart'
-   trial.textContent=trials.active?'Exit time trial':'Time trial · '+name+(best?' · best '+clock(best.time):'')
-   trial.onclick=()=>{trials.active?endTrial():startTrial();panel.close()}
-   chooser.after(trial)
+   lead.push(button(trials.active?'Exit time trial':'Time trial',act(()=>trials.active?endTrial():startTrial()),
+    {icon:'flag',lead:true,id:'trialStart',detail:trials.active?'Go back to free roam':best?name+', best '+clock(best.time):name+', set a first lap'}))
  }
- if(title==='RESCUE'){
-   $('info').textContent='Select an orange anchor or offer a tow. Hold Q / F or D-pad up / down to reel in or pay out. T or D-pad right detaches. The winch bumper increases pulling force.'
- }
- if(selection===2){
-   $('info').textContent='Hover above a truck. Lower the magnet near its roof and switch it on to pick up automatically. Switch off to drop. Release flight controls to hover. '+flightHelp()
-   for(const name of ['diff0','diff1'])$(name).hidden=true
- }
- panel.showModal()
- if(title==='RESCUE')$('tools').querySelector('button')?.focus()
+ section(pane,'',lead,'lead')
+ const info=document.createElement('p')
+ info.id='info';info.textContent=tip()
+ pane.append(info)
+ section(pane,'',[
+  button('Recover',act(()=>recover()),{icon:'recover'}),
+  button('Return to camp',act(()=>recover(true)),{icon:'camp'}),
+  button('World map',toggleMap,{icon:'map'}),
+  button('Camera',act(nextView),{icon:'camera'})
+ ])
+ const starts=startPoints()
+ if(starts.length)section(pane,'Start points',starts)
+ rescue.menu(pane,sim,states,course,host===id)
 }
-$('menu').onclick=()=>show('TRAIL MENU');$('online').onclick=()=>show('MULTIPLAYER')
+function vehiclePane(pane){
+ const chooser=section(pane,'',fleetOrder.map(index=>{
+   const [title,label,note]=fleetNotes[index]
+   const b=button(title,act(()=>choose(index)),{lead:true,detail:note,pressed:index===selection})
+   b.setAttribute('aria-label',label)
+   return b
+ }),'')
+ chooser.id='vehicles'
+ if(selection===2)return
+ section(pane,'',[button('Open garage',openGarage,{icon:'garage',lead:true,detail:'Paint, tires, suspension and motor'})],'lead')
+ section(pane,'Differentials',[0,1].map(i=>button('',()=>{
+   sim.diffs[i]=(sim.diffs[i]+1)%diffNames.length
+   try{localStorage.setItem(storage+'diffs:'+sim.model.id,JSON.stringify(sim.diffs))}catch{}
+   updateDiffs()
+ },{id:'diff'+i})))
+ updateDiffs()
+}
+function onlinePane(pane){
+ const list=section(pane,'Drivers in this room',[],'')
+ const rows=document.createElement('ul')
+ rows.id='drivers'
+ for(const [uid,X,Z] of states){
+   const row=document.createElement('li'),where=document.createElement('span')
+   where.textContent=region(X,Z)[0]
+   row.append(uid===id?'You':'Driver '+uid,where)
+   rows.append(row)
+ }
+ list.append(rows)
+ const room=[button('Copy room link',copyRoomLink,{icon:'link'})]
+ if(!guest)room.push(button('New private room',()=>location.search='?room='+roomCode(),{icon:'lock'}))
+ if(document.body.classList.contains('duo'))room.push(button('End split screen',act(()=>seats.leave()),{icon:'split'}))
+ else if(!document.body.classList.contains('touch'))room.push(button('Split screen',act(()=>seats.join(null)),{icon:'split'}))
+ if(!guest)room.push(button('Leave to home screen',()=>location.href=location.pathname,{icon:'home'}))
+ section(pane,'Room',room)
+}
+function settingsPane(pane){
+ const display=section(pane,'Picture and sound',[],'grid toggles')
+ const quality=button('',toggleGraphics)
+ quality.dataset.graphics=''
+ graphicsLabel(quality)
+ display.append(quality)
+ sound.menu(display)
+ if(!guest){
+   const full=button('',()=>{})
+   full.dataset.fullscreen=''
+   display.append(full)
+ }
+ display.append(button('Performance · F9',act(()=>{keys={};stats.open()})))
+ const controls=section(pane,'Controls',[],''),keysList=document.createElement('dl')
+ keysList.id='keys'
+ for(const [action,key] of controlList()){
+   const row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd')
+   dt.textContent=action;dd.textContent=key
+   row.append(dt,dd);keysList.append(row)
+ }
+ controls.append(keysList)
+}
+function rescuePane(pane){
+ const info=document.createElement('p')
+ info.id='info'
+ info.textContent=activePad!==null?'Hold D-pad up or down to reel in or pay out. D-pad right detaches.'
+  :document.body.classList.contains('touch')?'Pick an orange anchor or offer a tow. Tap Detach when you are free.'
+  :'Pick an orange anchor or offer a tow. Hold Q or F to reel in or pay out. T detaches.'
+ pane.append(info)
+ section(pane,'',[button('Recover',act(()=>recover()),{icon:'recover'}),button('Return to camp',act(()=>recover(true)),{icon:'camp'})])
+ rescue.menu(pane,sim,states,course,host===id,true)
+}
+function show(tab){
+ const compact=tab==='rescue',{panes}=menu
+ panel.classList.toggle('compact',compact)
+ for(const name of ['drive','vehicle','online','settings','rescue'])panes[name].replaceChildren()
+ if(compact)rescuePane(panes.rescue)
+ else{
+   drivePane(panes.drive);vehiclePane(panes.vehicle);onlinePane(panes.online);settingsPane(panes.settings)
+   courseMenu()
+   $('sky').replaceChildren()
+   if(!course)weather.menu(section($('sky'),'Weather',[],'grid toggles'))
+ }
+ $('title').textContent=compact?'Rescue':courses[course]
+ $('subtitle').textContent=compact?'':fleetNotes[selection][0]+' at '+region(x,z)[0]
+ menu.select(tab)
+ window.syncFullscreen?.()
+ if(!panel.open)panel.showModal()
+ panes[tab].querySelector('#tools button,button:enabled')?.focus()
+}
+$('menu').onclick=()=>show('drive');$('online').onclick=()=>show('online')
 const m=$('map').getContext('2d'),atlas=$('atlas'),large=$('relief').getContext('2d')
 const chart=document.createElement('canvas')
 chart.width=chart.height=cells
@@ -840,10 +872,13 @@ function toggleMap(){
 $('map').onclick=toggleMap
 $('fold').onclick=toggleMap
 function hud(){
- $('speed').textContent=(abs(speed)*3.6).toFixed(1)
+ const kmh=abs(speed)*3.6
+ $('speed').textContent=kmh<9.95?kmh.toFixed(1):kmh.toFixed(0)
  $('region').textContent=region(x,z)[0].toUpperCase()
  const up=new V(0,1,0).applyQuaternion(sim.q)
- $('tilt').textContent=Math.round(Math.acos(max(-1,min(1,up.y)))*180/PI)+'°'
+ const lean=Math.round(Math.acos(max(-1,min(1,up.y)))*180/PI)
+ $('tilt').textContent=lean+'°'
+ $('lean').classList.toggle('warn',lean>=22&&selection!==2)
  m.clearRect(0,0,320,320);m.save();m.translate(160,160);m.rotate(a);m.scale(course?4:5,course?4:5);m.translate(-x,-z)
  m.drawImage(chart,-extent,mapZ-extent,extent*2,extent*2)
  marker(m,0,0,'#ff9a36',course?.68:1.32)
@@ -858,21 +893,38 @@ function hud(){
 const lookTarget=new V(),stuntSpot=new V()
 let stuntView=0
 let lastHud=-Infinity,last=performance.now(),cameraHeight=sim.p.y
-const hints=document.querySelector('nav'),keyboardHints=hints.innerHTML
-let activePad=null,previous=[],menuStick=0
-function flightHelp(){
- return activePad===null?'W/S fly · A/D turn · Z/X strafe · Space/Shift altitude · Q/F winch · T magnet · C view':'LS fly · RS turn · RT/LT altitude · D-pad ↑↓ winch · X magnet · Y view'
+const hints=$('hints')
+// Seconds of driving since the key reminders last changed.
+let driven=0
+function remind(){
+ const list=activePad!==null?selection===2?[['LS','Fly'],['RS','Turn'],['RT / LT','Up / down'],['X','Magnet'],['Y','Camera']]
+   :[['RT / LT','Drive'],['A',selection===3?'Drift':'Brake'],['X','Shift'],['Y','Camera'],['B','Recover'],['☰','Menu']]
+  :selection===2?[['W S','Fly'],['A D','Turn'],['Space','Rise'],['Shift','Lower'],['T','Magnet'],['Esc','Menu']]
+   :[['W A S D','Drive'],['Space',selection===3?'Drift':'Brake'],['R','Recover'],['C','Camera'],['G','Shift'],['M','Map'],['Esc','Menu']]
+ hints.replaceChildren(...list.flatMap(([key,action],i)=>{
+   const k=document.createElement('kbd'),label=document.createElement('span')
+   k.textContent=key;label.textContent=action
+   if(['G','M'].includes(key))k.className=label.className='extra'
+   return [k,label]
+ }))
+ driven=0
+ document.body.classList.remove('settled')
 }
+let activePad=null,previous=[],menuStick=0
 function flightUI(){
  const air=selection===2
  $('collective').hidden=!air
  $('drift').hidden=selection!==3
- $('garageBtn').textContent=air?'Flight':'Garage'
+ document.body.classList.toggle('flying',air)
+ document.body.classList.toggle('drifting',selection===3)
+ $('garageLabel').textContent=air?'Controls':'Garage'
+ $('garageBtn').setAttribute('aria-label',air?'Flight controls':'Garage')
+ $('wheelHelp').textContent=air?'Slide here to turn.':'Slide here to steer. In the air, slide to tilt.'
+ $('goLabel').textContent=air?'Forward':'Throttle'
+ $('backLabel').textContent=air?'Back':'Brake / reverse'
  $('gear').textContent=air?'H1':low?'4L':'4H'
  $('gear').title=air?'Toggle magnet':'Shift range (G)'
- if(selection===3)hints.textContent='APEX 27  ·  Steer + brake to drift  ·  Space / Xbox A  ·  Hold throttle to carry it'
- else if(air)hints.textContent=flightHelp()
- else hints.innerHTML=activePad===null?keyboardHints:'RT / LT drive · A brake · X shift · Y camera · B recover'
+ remind()
 }
 flightUI()
 function axis(value,dead=.13){
@@ -887,8 +939,7 @@ function controller(dt){
  if((pad?.index??null)!==activePad){
    activePad=pad?.index??null
    previous=guest&&pad?pad.buttons.map(b=>b.pressed):[];menuStick=0
-   hints.innerHTML=pad?'<kbd>RT / LT</kbd> Drive <kbd>A</kbd> Brake <kbd>X</kbd> Shift <kbd>Y</kbd> Camera <kbd>B</kbd> Recover <kbd>☰</kbd> Menu':keyboardHints
-   if(selection>=2)flightUI()
+   remind()
    document.body.classList.toggle('controller',!!pad)
  }
  if(!pad||!seats.focused())return {}
@@ -913,18 +964,17 @@ function controller(dt){
    if(hit(1)||hit(8)||hit(9)||hit(0))atlas.close()
  }else if(hit(8))toggleMap()
  else if(panel.open){
-   const choices=Array.from(panel.querySelectorAll('button:enabled:not([hidden])')).filter(b=>b.getClientRects().length)
    if(hit(1)||hit(9))panel.close()
-   else if(move){
-     const index=choices.indexOf(document.activeElement)
-     choices[(index+move+choices.length)%choices.length].focus()
-   }else if(hit(0)&&choices.includes(document.activeElement))document.activeElement.click()
- }else if(hit(9))show('TRAIL MENU')
+   else if(hit(4)||hit(5))menu.step(hit(5)?1:-1)
+   else if(hit(14)||hit(15))menu.move(hit(15)?1:-1,0)
+   else if(move)menu.move(0,move)
+   else if(hit(0))menu.press()
+ }else if(hit(9))show('drive')
  else if(hit(5))openGarage()
  else{
    if(hit(15))rescueMenu()
    if(hit(2)&&!challenge.accept())shift()
-   if(hit(3))view=(view+1)%3
+   if(hit(3))nextView()
    if(hit(1))recover()
    if(hit(11))orbit=0
    if(hit(14)&&trials.active)startTrial()
@@ -1059,6 +1109,7 @@ function frame(now){
  const physicsMs=performance.now()-stepStart
  sound.update(sim,low,course,dt,impact,panel.open||atlas.open||touring)
  remember()
+ if(driven<12&&speed>1&&!touring&&!panel.open&&(driven+=dt)>=12)document.body.classList.add('settled')
  trials.draw(sim,dt,cam.position)
  challenge.update(sim.p,!run&&!touring&&!joining&&!trials.active&&selection!==2&&!rescue.attached&&!panel.open&&!atlas.open)
  $('labHud').hidden=course!==3||selection===2||panel.open||atlas.open

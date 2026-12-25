@@ -13,7 +13,7 @@ const assert=require('node:assert/strict')
    const response=await r.fetch()
    const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replaceAll('gl.compileAsync(','Promise.resolve(')
      .replace('const input=run?{}:controller(dt)','const input=window.autopilot?follow():controller(dt)')
-     .replace('if(!laptop)trailCamera','if(!window.draw);else if(selection||course)trailCamera')+`
+     .replace('if(!laptop)trailCamera','if(!window.draw);else if(!laptop)trailCamera')+`
 function follow(){
  if(course===2){const {brake,airPitch,...input}=pilot(sim);input.pitch=airPitch;if(brake)input.brake=true;return input}
  const e=.2,d=raceLine(x,z),gx=(raceLine(x+e,z)-raceLine(x-e,z))/(2*e),gz=(raceLine(x,z+e)-raceLine(x,z-e))/(2*e)
@@ -39,6 +39,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  await page.goto((process.env.GAME_URL||'http://localhost:3000')+'/?room=trial-'+Date.now())
  await page.waitForFunction(()=>window.tick&&document.querySelector('#players').textContent.includes('ONLINE'))
  await page.click('#menu')
+ await page.click('[data-tab=vehicle]')
  await page.getByRole('button',{name:/Apex 27/}).click()
  // The prompt appears near the line and X accepts it instead of joining.
  assert.equal(await page.isVisible('#challenge'),false)
@@ -83,6 +84,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  // Changing vehicle restarts with that vehicle's own record.
  await page.evaluate(()=>window.autopilot=false)
  await page.click('#menu')
+ await page.click('[data-tab=vehicle]')
  await page.getByRole('button',{name:/Summit 01/}).click()
  assert.equal(await text('trialBest'),'NO BEST YET')
  await page.evaluate(()=>tick(2))
@@ -108,9 +110,11 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  await page.evaluate(()=>{navigator.getGamepads=()=>[];tick(2)})
  await page.click('#trialExit')
  await page.click('#menu')
+ await page.click('[data-tab=vehicle]')
  await page.getByRole('button',{name:/Apex 27/}).click()
  await page.click('#menu')
  assert.match(await text('trialStart'),/best 0:\d\d\.\d{3}/)
+ await page.click('[data-tab=course]')
  await page.click('#courses button:nth-of-type(3)')
  await page.waitForFunction(()=>tick(1)[2]===2)
  await page.evaluate(()=>place(-52,-50,-Math.PI/2))
@@ -141,6 +145,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  await page.setViewportSize({width:1280,height:720})
  await page.evaluate(()=>window.autopilot=false)
  await page.click('#menu')
+ await page.click('[data-tab=vehicle]')
  await page.getByRole('button',{name:/Kestrel/}).click()
  assert.equal(await page.isVisible('#trial'),false)
  assert.deepEqual(errors,[])

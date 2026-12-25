@@ -2,7 +2,7 @@
 
 ## What changed in 1.18.0
 
-**Trail menu → Performance** opens the local report. F9 toggles the overlay. Its median, P95 and stall count use the last 180 frames. The printed draw calls, triangles and physics time are for the latest frame. The JSON summary uses the full sample interval, with a reset at 18,000 frames in ordinary driving. Reset before comparing two graphics settings. Ping is the browser-to-room round trip, including event-loop delays.
+**Menu → Settings → Performance** opens the local report. F9 toggles the overlay. Its median, P95 and stall count use the last 180 frames. The printed draw calls, triangles and physics time are for the latest frame. The JSON summary uses the full sample interval, with a reset at 18,000 frames in ordinary driving. Reset before comparing two graphics settings. Ping is the browser-to-room round trip, including event-loop delays.
 
 Benchmarks run stock vehicles in a new, unlisted room. Starting a run leaves the current session. Each run covers 16,200 fixed physics steps (90 simulation seconds). Keep the page visible. Slow devices can take longer than 90 wall-clock seconds. The summary compares the last run on the same route, preset, viewport and pixel ratio. The detailed report stays local unless exported. Reports include browser and GPU information, so review them before sharing.
 
