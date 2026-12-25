@@ -4,41 +4,42 @@ import * as T from 'three'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {steerAngle} from './physics.js'
+import {buildMidget} from './midget.js'
 const {PI,sin,cos}=Math, tau=2*PI,V=T.Vector3
-function texture(w,h,paint){
+export function texture(w,h,paint){
  const c=document.createElement('canvas');c.width=w;c.height=h
  paint(c.getContext('2d'),w,h)
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8
  return t
 }
 // Clear coat, chrome and glass reflect the environment of the current course.
-function mat(color,metalness=.1,roughness=.42,opts={}){
+export function mat(color,metalness=.1,roughness=.42,opts={}){
  return new T.MeshStandardMaterial({color,metalness,roughness,...opts})
 }
 const trim=mat(0x151619,.25,.37),seal=mat(0x090a0c,0,.71),steel=mat(0x929599,.85,.26),
  alloy=mat(0x34383b,.75,.29),bronze=mat(0xae8050,.77,.31),red=mat(0xce230c,.4,.25),
  glass=mat(0x273846,.71,.065),led=new T.MeshBasicMaterial({color:0xfff8da})
 const tread=mat(0x242225,0,.87),rubber=mat(0x141416,0,.68)
-const group=(parent,x=0,y=0,z=0)=>{
+export const group=(parent,x=0,y=0,z=0)=>{
  const p=new T.Group();p.position.set(x,y,z);parent.add(p);return p
 }
-function mesh(p,g,m,x=0,y=0,z=0){
+export function mesh(p,g,m,x=0,y=0,z=0){
  const a=new T.Mesh(g,m);a.position.set(x,y,z);p.add(a)
  a.receiveShadow=true;a.castShadow=m!==lensGlass
  return a
 }
-function box(p,m,x,y,z,w,h,d,r=0){
+export function box(p,m,x,y,z,w,h,d,r=0){
  return mesh(p,r?new RoundedBoxGeometry(w,h,d,1,r):new T.BoxGeometry(w,h,d),m,x,y,z)
 }
-function disc(p,m,x,y,z,r,d,n=32){
+export function disc(p,m,x,y,z,r,d,n=32){
  const a=mesh(p,new T.CylinderGeometry(r,r,d,n),m,x,y,z)
  a.rotation.x=PI/2;return a
 }
-function ring(p,m,x,y,z,r,t,n=48){
+export function ring(p,m,x,y,z,r,t,n=48){
  return mesh(p,new T.TorusGeometry(r,t,6,n),m,x,y,z)
 }
 // Bake rigid parts once per material. Articulated subassemblies stay independent.
-function bake(p){
+export function bake(p){
  const parts=new Map()
  p.updateWorldMatrix(true,true)
  const inv=p.matrixWorld.clone().invert()
@@ -270,7 +271,7 @@ const tireEmboss=texture(1024,1024,c=>{
  }
 })
 const sideRubber=mat(0xffffff,0,.82,{map:tireEmboss,alphaTest:.22})
-const lensGlass=new T.MeshPhysicalMaterial({
+export const lensGlass=new T.MeshPhysicalMaterial({
  color:0x698185,roughness:.08,metalness:.21,transparent:true,opacity:.24,depthWrite:false,
  clearcoat:1,clearcoatRoughness:.046,side:T.DoubleSide
 })
@@ -287,19 +288,19 @@ lensGlass.onBeforeCompile=shader=>{
  `)
 }
 
-function tube(p,m,r,pts){
+export function tube(p,m,r,pts){
  const path=new T.CatmullRomCurve3(pts.map(v=>new V(...v)))
  return mesh(p,new T.TubeGeometry(path,pts.length===2?1:pts.length*5,r,12,false),m)
 }
 // Visual-only RC whip: keep it articulated and outside the contact shell.
-function rcAntenna(parent,x,y,z,tip){
+export function rcAntenna(parent,x,y,z,tip){
  const whip=group(parent,x,y,z)
  tube(whip,steel,.034,[[0,0,0],[0,.095,0]])
  tube(whip,seal,.012,[[0,.05,0],[0,.6,.045],[0,1.04,.16]])
  mesh(whip,new T.SphereGeometry(.042,16,12),tip,0,1.04,.16)
  return whip
 }
-function panel(p,m,path,depth,bevel=.16){
+export function panel(p,m,path,depth,bevel=.16){
  return mesh(p,new T.ExtrudeGeometry(path,{depth,bevelThickness:bevel,bevelSize:bevel,bevelSegments:3,curveSegments:18}),m)
 }
 function steelWheel(model){
@@ -1004,6 +1005,7 @@ function jeepLeaf(parent,x,z){
 }
 export function buildVehicle(scene,config,color=config.color){
  if(config.body==='racer')return apex(scene,config)
+ if(config.body==='midget')return buildMidget(scene,config)
  const model=config.base??config
  const p=group(scene),wheels=[]
  const key=model.id+':'+color
