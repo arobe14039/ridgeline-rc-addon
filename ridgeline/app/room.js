@@ -24,7 +24,7 @@ const distance=(a,b)=>hypot(...a.map((v,i)=>v-b[i]))
 const hoist=s=>s?.state?.[18]===2
 // Neither the helicopter nor the plane is towed, lifted or pushes props.
 // Height of the contact box center above the chassis origin.
-const lift=vehicle=>vehicle===3||vehicle===6?.13:vehicle===7?.2:vehicle===8?.06:.28
+const lift=vehicle=>vehicle===3||vehicle===6?.13:vehicle===7?.2:vehicle===9?.06:.28
 const airborne=s=>hoist(s)||s?.state?.[18]===5
 const parked=s=>!s?.state||s.state[46]||Date.now()-s.lastUpdate>1500
 // Resting places of light course objects, reported by the driver who hit them.
@@ -94,7 +94,7 @@ async function kitchenWorld(course=1){
        else if(a[18]===4)tmp.Set(.731,.47,1.529)
        else if(a[18]===6)tmp.Set(.61,.3,1.55)
        else if(a[18]===7)tmp.Set(.68,.4,1.66)
-       else if(a[18]===8)tmp.Set(.18,.5,.98)
+       else if(a[18]===9)tmp.Set(.18,.5,.98)
        else tmp.Set(.88,.49,1.56)
        b=create(new J.BoxShape(tmp,.09),a[1],a[7]+lift(a[18]),a[2],J.EMotionType_Kinematic)
        cars.set(s,b);shapes.set(s,a[18])

@@ -1,12 +1,19 @@
 # Changelog
 
-## 1.52.0
+## 1.53.0
 
 - New vehicle: a 1987 Kawasaki KDX200 dirt bike, modeled from photos of a restored one. It has the lime green plastics, blue seat and tool bag, blue fork gaiters, black two-stroke with its expansion chamber, spoked 21 and 18 inch wheels, chain, disc brake and period decals. The RC antenna is the only addition.
 - It rides like a bike. It leans into turns, dives and squats on long-travel suspension, slides its rear wheel and soaks up big jumps. If it falls over, the throttle picks it up.
 - Wheelies: pull back with the throttle on. That is the Down arrow with W, the left stick down, or a slide down on a touch screen.
 - It has its own two-stroke engine sound with six gears.
 - It can enter the time trials on every course. The garage has tires, wheels, exhaust, gearing and suspension for it.
+
+## 1.52.0
+
+- New vehicle: a 2025 Polaris Sportsman 570 Premium in Storm Gray, drawn from the real one's dimensions. It has the headlight pod, front bumper, both racks, tread blocks, digital gauge and a working independent suspension. The handlebar turns with the front wheels. The RC antenna is the only addition.
+- It is lighter and quicker than the trucks, soaks up rough ground and may enter every race and rock crawl. Its short belly can hang on a sharp crest, so take those with some speed.
+- It has its own four-stroke engine sound, which idles at a stop.
+- The garage offers paint, wheels, tires, power and suspension for it.
 
 ## 1.51.0
 
