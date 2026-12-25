@@ -52,7 +52,7 @@ test('they push when a player is ahead, ease off when far in front, and can be s
 function room(){
  let time=1e6,ids=100,on
  const sent=[],r={course:1,drivers:new Set()}
- const crew=h=>{on=h;return Object.fromEntries(['warm','load','go','hear','stop','close'].map(k=>[k,(...a)=>{if(k!=='hear')sent.push([k,...a])}]))}
+ const crew=h=>{on=h;return Object.fromEntries(['warm','load','go','hear','items','stop','close'].map(k=>[k,(...a)=>{if(k!=='hear'&&k!=='items')sent.push([k,...a])}]))}
  const race=createRace(r,{now:()=>time,move:c=>{r.course=c},crew,hire:()=>++ids})
  return {r,race,sent,get on(){return on},
    join(id){const s={id,name:'D'+id,state:null,lastUpdate:0};r.drivers.add(s);race.join(s,'seat-token-'+id);return s},
