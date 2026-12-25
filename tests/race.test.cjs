@@ -130,15 +130,14 @@ setInterval(()=>{if(!window.paused)tick(window.rush??1)},16)`
  await cy.waitForFunction(()=>state().watching!==null&&state().others===2)
  assert.equal(await cy.evaluate(()=>state().visible),false)
  assert.match(await text(cy,'#raceNote'),/next race/)
- await ann.evaluate(()=>{window.autopilot=true;window.rush=5})
+ await ann.evaluate(()=>{window.autopilot=true;window.rush=5;});await bo.evaluate(()=>window.rush=4)
  await ann.waitForFunction(()=>/LAP 3/.test(document.querySelector('#raceLap').textContent))
  await cy.waitForTimeout(500)
  const lead=await ann.evaluate(()=>state()),view=await cy.evaluate(()=>state())
  console.log('leader',lead.x|0,lead.z|0,'watched',view.x|0,view.z|0)
  await shot(cy,'watching')
  await ann.waitForFunction(()=>/Finish/.test(document.querySelector('#raceCall').textContent))
- // Bo hurries only now, so Ann always wins.
- await ann.evaluate(()=>window.rush=1);await bo.evaluate(()=>window.rush=4)
+ await ann.evaluate(()=>window.rush=1)
  await shot(ann,'finish')
  // ---- Results
  await ann.waitForSelector('.rtable')
