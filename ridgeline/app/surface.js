@@ -37,3 +37,40 @@ export function grain(material,{scale=1.4,tone=.16,bump=.02,gloss=.2}={}){
  material.customProgramCacheKey=()=>'grain'+values
  return material
 }
+// A photographed surface over a tinted material. The picture is evened out, so
+// the material's own color decides the tint; its alpha holds the height.
+// scale: repeats per unit, depth: relief. uv: follow the shape's own mapping.
+// lawn: a second picture for ground that is painted green.
+export function photo(material,{map,scale=.16,depth=.1,uv=false,lawn=null}){
+ const flat=!!lawn,n=v=>v.toFixed(4)
+ material.onBeforeCompile=s=>{
+   Object.assign(s.uniforms,{photoMap:{value:map},lawnMap:{value:lawn},rich})
+   s.vertexShader='varying vec3 photoPos,photoNormal;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+    ${uv?'photoPos=vec3(uv,0.)':`photoPos=(modelMatrix*vec4(position,1.)).xyz*${n(scale)}`};photoNormal=mat3(modelMatrix)*normal;`)
+   const pick=(call)=>uv||flat?call('photoMap',uv?'xy':'xz'):`${call('photoMap','zy')}*w.x+${call('photoMap','xz')}*w.y+${call('photoMap','xy')}*w.z`
+   s.fragmentShader=`uniform sampler2D photoMap${flat?',lawnMap':''};uniform float rich;varying vec3 photoPos,photoNormal;float photoHigh=.5,photoLawn=0.;
+   vec4 photoAt(vec3 p,vec3 x,vec3 y,vec3 w){
+    vec4 c=${pick((t,a)=>`textureGrad(${t},p.${a},x.${a},y.${a})`)};
+    ${flat?'c=mix(c,textureGrad(lawnMap,p.xz*1.3,x.xz*1.3,y.xz*1.3),photoLawn);':''}
+    return c;
+   }
+   `+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+    vec3 photoX=dFdx(photoPos),photoY=dFdy(photoPos),photoW=pow(abs(photoNormal),vec3(6.));photoW/=photoW.x+photoW.y+photoW.z+1e-6;
+    ${flat?'photoLawn=smoothstep(1.05,1.6,vColor.g/max(vColor.r,.001));':''}
+    vec4 photoTone=photoAt(photoPos,photoX,photoY,photoW);
+    photoHigh=(photoTone.a-.4)/.6;
+    diffuseColor.rgb*=photoTone.rgb*3.125*(.72+.5*photoHigh);`)
+    .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+    roughnessFactor=clamp(roughnessFactor+(.5-photoHigh)*.24,.04,1.);`)
+    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+    vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);
+    if(rich>.5&&vViewPosition.z<26.*rich){
+      float hx=(photoAt(photoPos+photoX,photoX,photoY,photoW).a-photoTone.a)/.6,hy=(photoAt(photoPos+photoY,photoX,photoY,photoW).a-photoTone.a)/.6;
+      vec3 r1=cross(sy,normal),r2=cross(normal,sx);float det=dot(sx,r1);
+      float fade=1.-smoothstep(14.*rich,26.*rich,vViewPosition.z);
+      normal=normalize(normal-sign(det)*(hx*r1+hy*r2)*${n(depth)}*fade/max(abs(det),1e-9));
+    }`)
+ }
+ material.customProgramCacheKey=()=>'photo'+[scale,depth,uv,flat]
+ return material
+}

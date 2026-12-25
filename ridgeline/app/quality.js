@@ -35,7 +35,7 @@ function simplify(m){
   depthWrite:m.depthWrite,side:m.side,vertexColors:m.vertexColors,flatShading:m.flatShading,emissiveIntensity:m.emissiveIntensity,reflectivity:0,
   polygonOffset:m.polygonOffset,polygonOffsetFactor:m.polygonOffsetFactor,polygonOffsetUnits:m.polygonOffsetUnits})
  // Shared color objects follow later changes. Bare metal has no diffuse color.
- a.color=m.color;a.emissive=m.emissive
+ a.color=m.color;a.emissive=m.emissive;a.emissiveMap=m.emissiveMap??null
  if(Object.hasOwn(m,'onBeforeCompile')){
    a.onBeforeCompile=m.onBeforeCompile
    const key=m.customProgramCacheKey()

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.43.0
+
+- The Backyard's objects are remodeled in detail. Garden gnomes, flamingos, rubber ducks, a pistol transmitter, battery packs, soda cans, paint tins, bottles, pots, balls, sandals, geraniums, pumpkins, the grill, wheelbarrow, cooler, chairs and watering can no longer look like simple rounded shapes.
+- Rocks, bark, logs, timber, fence boards, bricks, concrete, soil and lawn use surfaces made from real photographs.
+- Mud flies as ragged clods instead of round drops, and tree crowns have real leaf shapes.
+- Lettering on lit signs stays readable at the Low graphics level.
+
 ## 1.42.2
 
 - Fixed silent games when playing only with a controller. Browsers block sound until a click, tap or key press, and a controller button does not count. The game now says so on screen, and sound starts as soon as you click or press any key.
