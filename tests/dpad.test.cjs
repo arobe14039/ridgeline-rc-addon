@@ -54,19 +54,19 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  await page.evaluate(()=>finish())
  assert.equal((await press(RIGHT)).trial,false)
  assert.equal(await page.isVisible('#trial'),false)
- for(const vehicle of [0,1,3,4,5,6,7,8,9]){
+ for(const vehicle of [0,1,3,4,5,6,7,8,9,10]){
    await page.evaluate(i=>{cable(false);pick(i)},vehicle)
    const name='vehicle '+vehicle
    let r=await press(RIGHT)
    assert.ok(!r.menu&&!r.garage&&!r.log.length,name+': right does nothing in free roam')
    r=await press(UP)
-   assert.equal(r.menu,vehicle!==5,name+': up opens Rescue, except in the plane')
+   assert.equal(r.menu,vehicle!==5&&vehicle!==10,name+': up opens Rescue, except in the planes')
    await page.evaluate(()=>{document.querySelector('#panel').close();tick(1)})
    const id=await page.evaluate(()=>first())
    assert.equal(await page.evaluate(id=>enter(id),id),true)
    assert.equal((await press(LEFT)).trial,true,name+': left retries')
    assert.equal((await press(RIGHT)).trial,false,name+': right exits')
-   if(vehicle===5)continue
+   if(vehicle===5||vehicle===10)continue
    // On a cable, up and down reel and RB lets go.
    await page.evaluate(()=>{cable(true);tick(1)})
    r=await press(UP);assert.ok(r.reel===-1&&!r.menu&&!r.log.length,name+': up reels in')

@@ -2,7 +2,7 @@ const fs=require('fs'), {WebSocketServer}=require('ws')
 const {createHash}=require('node:crypto')
 // One build revision detects updates. Each resource has its own immutable URL.
 const files=[
- 'wings.js','rings.js','airplane.js','airfield.js','render.js','quality.js','lighting.js','surface.js',
+ 'wings.js','rings.js','airplane.js','biplane.js','airfield.js','render.js','quality.js','lighting.js','surface.js',
  'network.js','flight.js','hoist.js','lab.js','camera.js','metrics.js','benchmark.js','showcase-k10.jpg','showcase-apex.jpg','showcase-cup.jpg','split.js','height.js','helicopter.js','shared.js','props.js','debris.js','rescue.js','trials.js','ghost.js','times.js','driver.js','touch.js','menu.js','units.js','challenge.js','pins.js','crawls.js','gates.js','rally.js','rallyscape.js','race.js','racing.js',
  'jolt.js','vendor/jolt-1.1.2.js','vendor/JOLT-LICENSE.txt',
  'kitchen.js','offroad.js','offroadscape.js','tops.js','workshop.js','tabletop.js','playroom.js','yard.js','backyard.js','garden.js','finds.js','scans.js','scans.bin','scans-kitchen.bin','stunts.js','bedroom.js','toys.js','kitchen.jpg','oak.jpg','red-rock.jpg','workshop.jpg','playroom.jpg','backyard.jpg','game.js','home.js','audio.js','ground.js','garage.js','tuning.js','physics.js','drivetrain.js','driveline.js','vehicle.js','midget.js','jeep.js','gymkhana.js','sportsman.js','livery.js','kdx.js','motorbike.js','models.js','weather.js','world.js',
@@ -162,7 +162,7 @@ hub.on('connection',(s,r)=>{
      }
      if(packet.props){room.shared.settle(s,packet.props);return}
      const a=packet.state
-     if(Array.isArray(a)&&(a.length===47||a.length===51||a.length===53)&&[0,1,2,3,4,5,6,7,8,9].includes(a[17])&&a.every(n=>Number.isFinite(n)&&Math.abs(n)<10000)){if(s.state&&(s.state[18]!==a[17]||s.state[52]!==a[51]))room.shared.release(s);updateTruck(s,a)}
+     if(Array.isArray(a)&&(a.length===47||a.length===51||a.length===53)&&[0,1,2,3,4,5,6,7,8,9,10].includes(a[17])&&a.every(n=>Number.isFinite(n)&&Math.abs(n)<10000)){if(s.state&&(s.state[18]!==a[17]||s.state[52]!==a[51]))room.shared.release(s);updateTruck(s,a)}
    }catch{}
  })
 })

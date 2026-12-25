@@ -1,5 +1,6 @@
 // Browser check of the plane: take-off by keyboard, stunts, crash recovery,
-// ring trial, ghost, menu and landing. Set SHOTS to a folder to keep screenshots.
+// ring trial, ghost, menu and landing. PLANE='Balsa Biplane' checks the other plane.
+// Set SHOTS to a folder to keep screenshots.
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 ;(async()=>{
@@ -41,7 +42,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  await page.waitForFunction(()=>window.tick&&document.querySelector('#players').textContent.includes('ONLINE'))
  // A car parked anywhere hands over to a plane waiting on a runway.
  await page.click('#menu');await page.click('[data-tab=vehicle]')
- await page.getByRole('button',{name:/Swift A1/}).click()
+ await page.getByRole('button',{name:process.env.PLANE||'Swift A1'}).click()
  let s=await page.evaluate(()=>tick(30))
  assert.equal(s.air,false);assert.ok(s.alt<.05)
  await page.evaluate(()=>{document.querySelector('#menu').click();[...document.querySelectorAll('.pane button')].find(b=>b.textContent.includes('Main runway')).click();tick(20)})
