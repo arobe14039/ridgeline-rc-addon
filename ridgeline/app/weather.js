@@ -406,7 +406,7 @@ export function createWeather(scene,sun,ambient){
 
 // Indoor courses: rubber on hard corners, plus flour, lint or tire smoke.
 export function tireEffects(scene,course){
- const [sunlit,color,alpha]=[null,[[.95,.78,.55],[.07,.03,.02],.42],[[.86,.84,.82],[.05,.03,.04],.3],[[.8,.84,.88],[.01,.012,.015],.42]][course]
+ const [sunlit,color,alpha]=[null,[[.95,.78,.55],[.07,.03,.02],.42],[[.86,.84,.82],[.05,.03,.04],.3],[[.8,.84,.88],[.01,.012,.015],.42],[[.62,.46,.3],[.05,.03,.015],.45]][course]
  const puff=spray(scene,{sunlit,wet:sunlit,alpha},sim=>sim.wheels.reduce((n,w)=>n+(w.load?min(26,max(0,w.slip-1)*11):0),0))
  const marks=wheelMarks(scene,true,color)
  return (dt,car,sim,scale)=>{puff(dt,car,sim,scale);marks(dt,car,sim)}
