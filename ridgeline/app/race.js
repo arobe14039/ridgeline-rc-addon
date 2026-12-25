@@ -1,0 +1,122 @@
+// Race rules shared by the browser, the room server and the tests: the cup, the
+// grid, who is ahead, points and the driver that takes over after the flag.
+// No renderer or DOM imports.
+import {circuits} from './trials.js'
+import {vehicles} from './models.js'
+import {tune,slots} from './tuning.js'
+const {hypot,sin,cos,atan2,min,max,abs,round}=Math
+const clamp=(x,l,h)=>max(l,min(h,x))
+// Two cups, because the trucks lap at half the pace of the cars and cannot carry
+// the Playroom loop. `races` lists course and laps in order. A Playroom lap is as
+// long as four laps of any other track.
+const id=name=>vehicles.findIndex(v=>v.id===name)
+const cupOf=(name,note,races,cars)=>({name,note,cars:cars.map(id),races:races.map(([course,laps])=>({course,laps,name:circuits[course].name}))})
+export const cups=[
+ cupOf('Speed Cup','Four tracks for the fast ones',[[1,3],[4,3],[0,3],[2,1]],['gymkhana-sti','apex-27','mg-midget-1972','kdx200-1987']),
+ cupOf('Truck Cup','Three tracks for trucks and the four-wheeler',[[1,2],[4,2],[0,2]],['summit-01','cj5-1976','scx30-k10','sportsman-570'])
+]
+// Points for first to eighth place.
+export const POINTS=[10,8,6,5,4,3,2,1]
+// Race gates reach past the edge of the road, so running wide costs time but
+// not the lap. Cutting a corner still misses one.
+const WIDE=3
+export const tracks=circuits.map(c=>c&&{...c,gates:c.gates.map(g=>({...g,half:g.half+WIDE}))})
+// Gate crossings from the start line to the flag, both included.
+export const finishOf=({course,laps})=>laps*tracks[course].gates.length+1
+
+// Spot on the road, `back` units before the start line and `side` to the right.
+export function roadSpot(track,distance,side=0){
+ const {path,length}=track,at=(distance%length+length)%length
+ let i=0,j=path.length-1
+ while(i<j){const mid=(i+j+1)>>1;path[mid].distance<=at?i=mid:j=mid-1}
+ const p=path[i],step=at-p.distance
+ return {x:p.x+p.dx*step-p.dz*side,z:p.z+p.dz*step+p.dx*side,y:p.y===undefined?undefined:p.y+1,a:atan2(-p.dx,-p.dz)}
+}
+// Two columns, the second half a row behind. Slot 0 is pole position.
+const ROW=4.6,SIDE=1.3
+export const grid=(track,slot)=>roadSpot(track,-3-slot*ROW/2,slot%2?SIDE:-SIDE)
+
+// Places in the road that a car can only clear at speed, such as the loop.
+const leaps=track=>track.leaps??=track.path.flatMap((p,i)=>{
+ const q=track.path[i+1]
+ return q&&hypot(q.x-p.x,q.z-p.z)>2.5?[q.distance]:[]
+})
+export const gateAt=(track,passed)=>(passed%track.gates.length)*track.length/track.gates.length
+// Where a recovered car goes back on the road, as a distance into the lap: the
+// last safe place, never ahead of the gates it has passed. From a standstill it
+// could not clear a leap, so it goes past one.
+export function respawnAt(track,passed,safe){
+ if(!passed)return -3
+ const from=gateAt(track,passed-1),gap=track.length/track.gates.length
+ const along=((safe-from)%track.length+track.length)%track.length
+ const at=from+(along<gap+1?along:0),leap=leaps(track).find(d=>at<d+1&&at>d-26)
+ return leap===undefined?at:leap+6
+}
+// Follows a car along the road. Decks that cross are told apart by height, and
+// by looking near the last place first.
+export class Tracker{
+ constructor(track){this.track=track;this.at=0;this.lost=true;this.off=0}
+ find(p){
+   const {path}=this.track,n=path.length
+   const cost=q=>hypot(q.x-p.x,q.z-p.z)+(q.y===undefined?0:3*max(0,abs(q.y+.6-p.y)-1.5))
+   let best=Infinity,at=this.at
+   const look=i=>{const c=cost(path[i]);if(c<best){best=c;at=i}}
+   if(!this.lost)for(let k=-12;k<=40;k++)look((this.at+k+n)%n)
+   if(this.lost||best>9)for(let i=0;i<n;i++)look(i)
+   this.at=at;this.lost=best>14;this.off=best
+   return path[at]
+ }
+}
+// Distance raced: gates passed plus the share of the way to the next one.
+export function progress(track,passed,p){
+ if(!passed)return 0
+ const {gates}=track,n=gates.length,a=gates[(passed-1)%n],b=gates[passed%n]
+ const from=hypot(p.x-a.x,p.z-a.z),to=hypot(p.x-b.x,p.z-b.z)
+ return passed+min(.999,from/(from+to||1))
+}
+// Finished cars by time, then everyone else by distance.
+export const order=list=>[...list].sort((a,b)=>
+ (a.time??Infinity)-(b.time??Infinity)||b.far-a.far||a.slot-b.slot)
+// Total points, then the better single results, then the last race.
+export const standings=list=>[...list].sort((a,b)=>{
+ if(a.points!==b.points)return b.points-a.points
+ const p=[...a.places].sort((x,y)=>x-y),q=[...b.places].sort((x,y)=>x-y)
+ for(let i=0;i<max(p.length,q.length);i++)if(p[i]!==q[i])return (p[i]??99)-(q[i]??99)
+ return (a.places.at(-1)??99)-(b.places.at(-1)??99)||a.slot-b.slot
+})
+export const nth=n=>n+(['th','st','nd','rd'][n%100>10&&n%100<14?0:n%10]??'th')
+
+// Drives a car along the road. `pace` scales how hard it pushes.
+export function racingLine(track,car,tracker,pace=1){
+ const {path}=track,n=path.length
+ tracker.find(car.p)
+ const speed=hypot(car.v.x,car.v.z),spacing=track.length/n
+ const ahead=d=>path[(tracker.at+max(1,round(d/spacing)))%n]
+ const q=ahead(2.4+speed*.32)
+ let turn=atan2(car.p.x-q.x,car.p.z-q.z)-car.yaw
+ turn=atan2(sin(turn),cos(turn))
+ // Slow for the sharpest change of heading in the next stretch.
+ const here=path[tracker.at]
+ let bend=0
+ for(const d of [4,7,10,13,16].map(d=>d*(.5+speed/18))){
+   const f=ahead(d),g=ahead(d+3)
+   bend=max(bend,abs(f.dx*g.dz-f.dz*g.dx))
+ }
+ const limit=(bend>.1?7+2/bend:30)*pace
+ const facing=-sin(car.yaw)*here.dx-cos(car.yaw)*here.dz
+ return {gas:speed>limit?0:.8*pace,brake:speed>limit+3,steering:clamp(turn*(facing<0?2:2.2)/(1+speed*.02),-1,1)}
+}
+
+// ---- Race setup --------------------------------------------------------------
+const power=['motor','gear','battery'].map(name=>slots.findIndex(([key])=>key===name))
+// Everyone races on factory power, so nobody wins in the garage. Paint and all
+// other parts stay on. The quad is held to the pace of the trucks.
+export function raceTune(model){
+ const parts=[...model.settings]
+ for(const i of power)parts[i]=0
+ // The settings stay as chosen: the garage and other drivers' screens read them.
+ const tuned={...tune(model.base,parts),settings:model.settings}
+ if(tuned.body!=='atv')return Object.freeze(tuned)
+ return Object.freeze({...tuned,drive:{...tuned.drive,high:QUAD.high,thrust:tuned.drive.thrust*QUAD.thrust}})
+}
+const QUAD={high:7.7,thrust:.85}

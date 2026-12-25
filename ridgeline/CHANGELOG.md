@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.59.0
+
+- New race mode, separate from free roam. Choose **Race** on the home screen, pick a car and race other players on one track after another. Each finish earns points, and the driver with the most points wins the cup.
+- Two cups. The Speed Cup runs the Kitchen Cup, Backyard Scramble, Red Rock Rally and Playroom Speedway with the Subaru, Apex, Midget and KDX200. The Truck Cup runs the first three with the Summit, Jeep, K10 and Sportsman.
+- Up to eight drivers, split screen included. A race starts when everyone is ready, or when the host says so. There is a grid, a countdown, your place, laps and the running order on screen, and results after each race.
+- Everyone races on factory motor, gearing and battery. Paint and other parts stay on.
+- Recover puts you back on the road facing the right way, and other cars pass through you for two seconds. Late arrivals watch the leader and join the next race. A reload or a lost connection keeps your place and points while someone else is in the room.
+- **Start a lobby** can make a private race room. Quick play is now called **Free roam**.
+
 ## 1.58.0
 
 - Added three local garage build slots per ground vehicle and split-screen player, with a second press to replace a saved slot.

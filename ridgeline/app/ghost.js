@@ -113,14 +113,14 @@ export function createTrials({storage,times,dt,build,fit,pose,start}){
    for(const id of fastest.keys())refresh(id)
    if(lap&&(boardTime>0||!lap.running))board(boardTime)
  }
- // Call once a course is on screen.
- function roam(course,scene,ground){
+ // Call once a course is on screen. A race has the start line but no ghosts.
+ function roam(course,scene,ground,racing=false){
    exit()
    for(const id of [...ghosts.keys()])removeGhost(id)
    world={scene}
    const here=events.filter(e=>e.course===course)
    rings=here.find(e=>e.ring);hoops.show(scene,null)
-   gates.roam(here.filter(e=>e.crawl),scene,ground)
+   gates.roam(racing?[]:here.filter(e=>e.crawl),scene,ground)
    line.removeFromParent()
    // Playroom already has a painted start line.
    if(course<2||course===4){
@@ -131,7 +131,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start}){
      scene.add(line)
    }
    fastest.clear()
-   for(const {id} of here)refresh(id)
+   if(!racing)for(const {id} of here)refresh(id)
  }
  // The other split-screen seat, or another tab, saved a run.
  addEventListener('storage',e=>{

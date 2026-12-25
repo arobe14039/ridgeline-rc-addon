@@ -39,6 +39,8 @@ import {createTimes,drawBoard} from './times.js'
 import {createDriver} from './driver.js'
 import {createChallenge} from './challenge.js'
 import {createPins} from './pins.js'
+import {createRacing} from './racing.js'
+import {raceTune} from './race.js'
 import {events,eligible,clock} from './trials.js'
 import {createTouchWheel,createPedals} from './touch.js'
 import {createMenu,button,section} from './menu.js'
@@ -369,7 +371,9 @@ const builds=fleet.map(model=>{
  try{saved=JSON.parse(localStorage.getItem(storage+'build:'+model.id))}catch{}
  return tune(model,run?[]:saved)
 })
+let racing,race=false
 function createTruck(model){
+ if(racing?.on)model=raceTune(model)
  const truck=new (driverOf(model))(model.body==='plane'?planeHeight:terrainHeight,model)
 
  try{
@@ -462,6 +466,7 @@ function recoverPlane(reset){
  teleport(reset?runways[course][0]:sim.p);challenge.renew()
 }
 function recover(reset=false){
+ if(racing.recover())return
  if(selection===PLANE)return recoverPlane(reset)
  if(reset)safe=[camp]
  else if(safe.length>1&&hypot(x-safe.at(-1).x,z-safe.at(-1).z)<1.5)safe.pop()
@@ -541,12 +546,13 @@ const nextView=()=>{view=(view+1)%3}
 $('recover').onclick=()=>recover()
 $('camera').onclick=nextView
 function openGarage(){
+ if(racing.on&&!racing.staged)return
  if(car.fly)return show('settings')
  rescue.release()
  keys={};drag=null
  washTruck()
  panel.close();atlas.close()
- garage.open(sim.model)
+ garage.open(builds[selection])
 }
 $('garageBtn').onclick=openGarage
 function key(e){
@@ -556,6 +562,10 @@ function key(e){
  if(k===' '&&!panel.open&&!atlas.open&&!garage.openNow)e.preventDefault()
  if(garage.openNow){
    if(e.type==='keydown'){if(k.startsWith('arrow')||k==='enter')e.preventDefault();garage.key(k)}
+   return
+ }
+ if(racing.staged&&!panel.open&&!atlas.open&&k!=='escape'){
+   if(e.type==='keydown'){if(k.startsWith('arrow')||k==='enter')e.preventDefault();racing.press(k)}
    return
  }
  if(e.type==='keydown'&&panel.open&&k.startsWith('arrow')){
@@ -569,8 +579,8 @@ function key(e){
  if(k==='e')return openGarage()
  if(k==='m')toggleMap()
  if(atlas.open||panel.open)return
- if(k==='t')rescueMenu()
- if(k==='g')shift()
+ if(k==='t'&&!racing.on)rescueMenu()
+ if(k==='g'&&!racing.on)shift()
  if(k==='r')recover()
  if(k==='b'&&trials.active)startTrial()
  if(k==='x'&&challenge.accept())return
@@ -601,7 +611,7 @@ function freeSpot(point){
  return point
 }
 function moveProps(dt){
- const movers=[Object.assign(self,{id:'self',own:true,model:sim.model,p:sim.p,q:sim.q,yaw:sim.yaw,v:sim.v,omega:sim.omega})]
+ const movers=race&&racing.watching!==null?[]:[Object.assign(self,{id:'self',own:true,model:sim.model,p:sim.p,q:sim.q,yaw:sim.yaw,v:sim.v,omega:sim.omega})]
  if(!joining)for(const [uid,o] of others)if(o.proxy)movers.push({id:uid,model:o.proxy.model,p:o.proxy.p,q:o.proxy.q,yaw:o.proxy.yaw,v:o.proxy.v,omega:o.proxy.omega})
  trials.bend(movers,dt)
  if(!debris)return
@@ -621,6 +631,8 @@ function moveProps(dt){
  }
 }
 const self={}
+// Cars that were just recovered in a race do not collide.
+const passes=o=>race&&(racing.phantom||o.fresh>performance.now())
 let propTick=0
 // Hardest hit of this frame against something upright, for the sound of it.
 let struck=0
@@ -647,7 +659,11 @@ function roomUpdate(msg){
  if(changed){
    switchCourse(msg.course)
  }
- if(changed||firstJoin){
+ if(msg.mode==='race'&&!race){race=true;remind()}
+ if(race){
+   // Race control puts everyone on the grid.
+   if(changed||firstJoin){trials.roam(course,scene,terrainHeight,true);joining=true;orbit=0;keys={}}
+ }else if(changed||firstJoin){
    openCourse()
    safe=[camp]
    joining=true
@@ -659,8 +675,13 @@ function roomUpdate(msg){
  }
  if(panel.open)courseMenu()
 }
+// Holds this seat's place in a race through a reload or a lost connection.
+let seat=null
+try{seat=sessionStorage.getItem(storage+'seat')}catch{}
+seat??=roomCode()
+try{sessionStorage.setItem(storage+'seat',seat)}catch{}
 function connect(){
- socket=new WebSocket(location.origin.replace('http','ws')+'/play'+(query||'?')+'&driver='+encodeURIComponent(driver.name))
+ socket=new WebSocket(location.origin.replace('http','ws')+'/play'+(query||'?')+'&seat='+seat+'&driver='+encodeURIComponent(driver.name))
  socket.onopen=()=>{
    window.checkBuild?.()
    // Back after a lost connection.
@@ -672,6 +693,7 @@ function connect(){
  if(Number.isFinite(msg.pong)){const rtt=performance.now()-msg.pong;stats.pong(rtt);networkLead=Math.min(.15,rtt/1000);return}
  if(msg.times){if(!run)times.load();return}
  if(msg.notice){rescue.notify(msg.notice);return}
+ if(msg.race){racing.receive(msg.race,id,networkLead,host===id);return}
  if(msg.props){receiveProps(msg);return}
  if(msg.world){if(msg.revision===revision)rescue.receive(msg,id);return}
  if(!Array.isArray(msg)){roomUpdate(msg);return}
@@ -695,6 +717,8 @@ function connect(){
    const proxy={model:rig.model,p:new V(X,height,Z),q:new T.Quaternion(qx,qy,qz,qw).normalize(),
      epoch:body[45],yaw:A,v:new V(N,body[46]??0,F).clampLength(0,36),omega:new V(0,T.MathUtils.clamp(turn,-8,8),0),parked:!!parked,age:0}
    const old=rig.proxy
+   // Just put back on the road: drive through it for a moment, as it does.
+   if(old&&old.epoch!==proxy.epoch&&racing.live)rig.fresh=performance.now()+2000
    if(!old||old.epoch!==proxy.epoch||old.p.distanceToSquared(proxy.p)>16)rig.ready=false
    Object.assign(rig,{X,Z,body,proxy:reconcile(old,proxy,networkLead,network.record),seq})
  }
@@ -702,6 +726,7 @@ function connect(){
  for(let [k,o] of others)if(!msg.some(v=>v[0]===k)){scene.remove(o.p);others.delete(k)}
  if(joining){
    joining=false
+   if(race)return
    const spot=freeSpot({x,z,a})
    if(spot.x!==x||spot.z!==z)teleport(spot)
  }
@@ -740,6 +765,8 @@ const routes=[
 ]
 const home=createHome({ready:next=>driver.ready(next),enter(lobby){
  const q=new URLSearchParams({room:lobby.room})
+ // Kept in the link, so a race room is one again after everyone has left.
+ if(lobby.mode==='race'&&lobby.room!=='race')q.set('mode','race')
  history.replaceState(null,'','?'+q)
  if(lobby.create){
    q.set('name',lobby.name);q.set('course',lobby.course)
@@ -786,7 +813,7 @@ function tour(dt,now){
  turn=atan2(sin(turn),cos(turn))
  return {gas:sporty()?.42:.6,steering:max(-1,min(1,turn*1.6))}
 }
-setInterval(()=>{if(!joining&&socket.readyState===1&&!socket.bufferedAmount)socket.send(JSON.stringify({revision,state:[x,z,a,speed,garage.openNow?0:sim.v.x,garage.openNow?0:sim.v.z,sim.p.y,...sim.q.toArray(),sim.steer,sim.spin,...sim.wheels.map(w=>w.length),selection,...sim.model.settings,garage.openNow?0:sim.omega.y,+garage.openNow,sequence=(sequence+1)%10000,...sim.wheels.map(w=>w.spin),epoch,sim.v.y].map(v=>+v.toFixed(5))}))},33)
+setInterval(()=>{if(!joining&&(!race||racing.drives)&&socket.readyState===1&&!socket.bufferedAmount)socket.send(JSON.stringify({revision,state:[x,z,a,speed,garage.openNow?0:sim.v.x,garage.openNow?0:sim.v.z,sim.p.y,...sim.q.toArray(),sim.steer,sim.spin,...sim.wheels.map(w=>w.length),selection,...sim.model.settings,garage.openNow?0:sim.omega.y,+garage.openNow,sequence=(sequence+1)%10000,...sim.wheels.map(w=>w.spin),epoch,sim.v.y].map(v=>+v.toFixed(5))}))},33)
 const panel=$('panel'),menu=createMenu()
 $('close').onclick=()=>panel.close()
 function courseMenu(){
@@ -891,7 +918,19 @@ async function copyRoomLink(e){
  try{await navigator.clipboard.writeText(location.href);b.lastChild.textContent='Link copied'}
  catch{panel.close();prompt('Room URL',location.href)}
 }
+// During a race the menu keeps to what helps in one.
+function racePane(pane){
+ section(pane,'',[button('Resume',()=>panel.close(),{icon:'play',lead:true})],'lead').firstChild.className='go'
+ section(pane,'',[
+  button('Recover',act(()=>recover()),{icon:'recover'}),
+  button('Camera',act(nextView),{icon:'camera'}),
+  button('World map',toggleMap,{icon:'map'}),
+  ...guest?[]:[button('Leave race',leaveRoom,{icon:'home'})]
+ ])
+}
+const leaveRoom=()=>location.href=location.pathname
 function drivePane(pane){
+ if(racing.on)return racePane(pane)
  const resume=button('Resume',()=>panel.close(),{icon:'play',lead:true}),lead=[resume]
  resume.className='go'
  const open=events.filter(e=>e.course===course&&eligible(e,sim.model.body))
@@ -966,7 +1005,7 @@ function onlinePane(pane){
  if(!guest)room.push(button('New private room',()=>location.search='?room='+roomCode(),{icon:'lock'}))
  if(document.body.classList.contains('duo'))room.push(button('End split screen',act(()=>seats.leave()),{icon:'split'}))
  else if(!document.body.classList.contains('touch'))room.push(button('Split screen',act(()=>seats.join(null)),{icon:'split'}))
- if(!guest)room.push(button('Leave to home screen',()=>location.href=location.pathname,{icon:'home'}))
+ if(!guest)room.push(button('Leave to home screen',leaveRoom,{icon:'home'}))
  section(pane,'Room',room)
 }
 function fillBoards(){
@@ -1185,7 +1224,7 @@ function remind(){
    :[['RT / LT','Drive'],['A',sporty()?'Drift':'Brake'],['X','Shift'],['Y','Camera'],['B','Recover'],['☰','Menu']]
   :selection===2?[['W S','Fly'],['A D','Turn'],['Space','Rise'],['Shift','Lower'],['T','Magnet'],['Esc','Menu']]
    :[['W A S D','Drive'],['Space',sporty()?'Drift':'Brake'],['R','Recover'],['C','Camera'],['G','Shift'],['M','Map'],['Esc','Menu']]
- hints.replaceChildren(...list.filter(([,action])=>selection!==KDX||action!=='Shift').flatMap(([key,action],i)=>{
+ hints.replaceChildren(...list.filter(([,action])=>selection!==KDX&&!race||action!=='Shift').flatMap(([key,action],i)=>{
    const k=document.createElement('kbd'),label=document.createElement('span')
    k.textContent=key;label.textContent=action
    if(['G','M'].includes(key))k.className=label.className='extra'
@@ -1195,6 +1234,14 @@ function remind(){
  document.body.classList.remove('settled')
 }
 let activePad=null,previous=[],menuStick=0
+racing=createRacing({guest,send:packet=>{if(socket?.readyState===1)socket.send(JSON.stringify({revision,race:packet}))},
+ names:fleetNotes.map(([title])=>title),notes:fleetNotes.map(([,,note])=>note),
+ card:index=>boot.card(fleet[index].id),thumb:index=>boot.texture(['red-rock','workshop','playroom',,'backyard'][index]+'.jpg').src,
+ choose(index,refit){if(index!==selection)choose(index);else if(refit)sim=createTruck(builds[index])},
+ place(spot){if(low)shift();view=0;teleport(spot);safe=[spot]},
+ sound,open:what=>what==='garage'?openGarage():show(what),leave:leaveRoom,selection:()=>selection,
+ split:()=>document.body.classList.contains('duo')?seats.leave():seats.join(null),
+ copyLink:copyRoomLink,change(){keys={};if(panel.open)panel.close();if(atlas.open)atlas.close()}})
 function flightUI(){
  const air=selection===HELI,wing=selection===PLANE
  document.body.classList.toggle('winged',wing)
@@ -1257,12 +1304,16 @@ function controller(dt){
    else if(move)menu.move(0,move)
    else if(hit(0))menu.press()
  }else if(hit(9))show('drive')
+ else if(racing.staged){
+   if(move)racing.press({12:'arrowup',13:'arrowdown',14:'arrowleft',15:'arrowright'}[[12,13,14,15].find(hit)]??(move>0?'arrowdown':'arrowup'))
+   else if(hit(0))racing.press('enter')
+ }
  // On a cable, D-pad up reels in and RB lets go instead of opening the garage.
  else if(hit(5)&&rescue.attached&&selection!==HELI)rescue.release()
- else if(hit(5)&&selection!==PLANE)openGarage()
+ else if(hit(5)&&selection!==PLANE&&!race)openGarage()
  else{
-   if(hit(12)&&!rescue.attached&&selection!==HELI)rescueMenu()
-   if(hit(2)&&!challenge.accept())shift()
+   if(hit(12)&&!race&&!rescue.attached&&selection!==HELI)rescueMenu()
+   if(hit(2)&&!race&&!challenge.accept())shift()
    if(hit(3))nextView()
    if(hit(1))recover()
    if(hit(11))orbit=tilt=0
@@ -1393,10 +1444,11 @@ function frame(now){
    airPitch=paused?0:keyPitch||touchWheel.pitch||input.pitch||0
    rudder=paused?0:(shared?0:yaw)||input.rudder||0
  }
- const airRoll=run||panel.open||atlas.open||home.active?0:steering
+ let airRoll=run||panel.open||atlas.open||home.active?0:steering
  let brake=keys[' ']||input.brake
  if(panel.open||atlas.open||$('performancePanel').open)gas=0
- const touring=home.active
+ if(race&&racing.on)({gas,steering,brake,airPitch,airRoll}=racing.controls(sim,{gas,steering,brake,airPitch,airRoll}))
+ const touring=home.active,showing=touring||racing.touring
  if(touring){
    const auto=tour(dt,now)
    airPitch=auto.airPitch||auto.pitch||0;gas=auto.gas;steering=auto.steering;brake=!!auto.brake
@@ -1405,7 +1457,7 @@ function frame(now){
 
  rescue.update(scene,sim,dt,panel.open||atlas.open?0:input.reel||Number(!!keys.f)-Number(!!keys.q))
  groundPeers.length=0
- if(!joining)for(const peer of others.values())if(!peer.fly)groundPeers.push(peer)
+ if(!joining)for(const peer of others.values())if(!peer.fly&&!passes(peer))groundPeers.push(peer)
  const stepStart=performance.now()
  let impact=0
  struck=0
@@ -1425,7 +1477,11 @@ function frame(now){
      ticks++
    }
    const vx=sim.v.x,vz=sim.v.z
-   if(selection===PLANE){
+   const lead=race&&others.get(racing.watching)?.proxy
+   if(race&&racing.watching!==null){
+     // Ride along with the leader.
+     if(lead){sim.p.copy(lead.p);sim.q.copy(lead.q);sim.yaw=lead.yaw;sim.v.copy(lead.v)}
+   }else if(selection===PLANE){
      soar(sim,STEP,{gas,steering,pitch:airPitch,rudder},zones[course])
      if(sim.trick||sim.touch||sim.crashed)flightNews()
      if(sim.crashed&&!home.active){recover();break}
@@ -1454,7 +1510,7 @@ function frame(now){
    else if(course===2)guard(sim,STEP)
    else if(course===4)wade(sim,STEP)
    }
-   if(!stunts.riding){
+   if(!stunts.riding&&!lead){
      const hit=max(fixed.bump(sim,stages[course]?.train),course===3||course===1&&!rescue.live?0:rescue.shove(sim,STEP))
      struck=max(struck,hit)
      // A plane breaks on a post at speed and stops against it while taxiing.
@@ -1464,23 +1520,29 @@ function frame(now){
    for(const [uid,o] of others){
      const b=o.proxy
      advancePeer(b,STEP)
-     if(!joining&&!o.fly&&!car.fly&&collideRigs(sim,b,id<uid?1:-1)&&!b.guard)b.guard=networkLead+.04
+     if(!joining&&!o.fly&&!car.fly&&!lead&&!passes(o)&&collideRigs(sim,b,id<uid?1:-1)&&!b.guard)b.guard=networkLead+.04
    }
    // Fixed 90 Hz, so a hit costs the same speed at any frame rate.
    if(++propTick%2===0)moveProps(STEP*2)
    impact=max(impact,hypot(vx-sim.v.x,vz-sim.v.z)-.16)
    for(const w of sim.wheels)impact=max(impact,(w.load-9)*.10)
    x=sim.p.x;z=sim.p.z;a=sim.yaw;speed=sim.v.length()
+   if(race)racing.step(sim,performance.now()-accumulator*1000)
    trials.step(sim,rescue.attached&&(rescue.towed?'towed':'own'))
    if(run&&ticks>=90*180)break
-   if(selection!==PLANE&&(course===4?offYard(x,z,.8):course===2?offRoom(x,z,.6):course===1?offTable(x,z,.55):course?max(abs(x),abs(z))>extent-3:offWorld(x,z,3))){recover();break}
+   if(!lead&&selection!==PLANE&&(course===4?offYard(x,z,.8):course===2?offRoom(x,z,.6):course===1?offTable(x,z,.55):course?max(abs(x),abs(z))>extent-3:offWorld(x,z,3))){recover();break}
  }
  const physicsMs=performance.now()-stepStart
  sound.update(sim,{low,course,dt,impact,hit:struck,loaded:rescue.loaded,attached:rescue.attached},panel.open||atlas.open||touring)
- remember()
+ if(race){
+   if(racing.watch(sim,dt))recover()
+   car.p.visible=racing.drives&&!(racing.phantom&&floor(now/110)%2)
+   rigs.get(selection).root.visible=car.p.visible
+   racing.update(uid=>others.get(uid)?.proxy?.p)
+ }else remember()
  if(driven<12&&speed>1&&!touring&&!panel.open&&(driven+=dt)>=12)document.body.classList.add('settled')
  trials.draw(sim,dt,cam)
- challenge.update(sim.p,!run&&!touring&&!joining&&!trials.active&&selection!==HELI&&!rescue.attached&&!panel.open&&!atlas.open)
+ challenge.update(sim.p,!run&&!race&&!touring&&!joining&&!trials.active&&selection!==HELI&&!rescue.attached&&!panel.open&&!atlas.open)
  $('labHud').hidden=course!==3||car.fly||panel.open||atlas.open
  if(car.fly){
    car.fly(sim.p,sim.q,1,dt,sim.rotor,sim)
@@ -1498,10 +1560,11 @@ function frame(now){
  if(o.fly)o.fly(b.p,b.q,o.ready?min(1,dt*18):1,dt)
  else pose(o,b.p,b.q,steer,o.body.length>=45?o.body.slice(41,45):spin,lengths,o.ready&&!near?min(1,dt*14):1)
  o.ready=true
+ if(race)o.p.visible=!(o.fresh>performance.now()&&floor(now/110)%2)
  }
  rescue.draw(scene,sim,dt,others)
  if(!input.look&&drag===null&&abs(speed)>.1){orbit*=Math.exp(-dt*3);if(!input.nod)tilt*=Math.exp(-dt*3)}
- if(touring){orbit=2.45+.95*sin(now*.00012);tilt=0}
+ if(showing){orbit=2.45+.95*sin(now*.00012);tilt=0}
  const inverted=sim.q.x**2+sim.q.z**2>.46
  const delta=a-heading
  if(!inverted)heading+=Math.atan2(sin(delta),cos(delta))*(1-Math.exp(-dt*17))
@@ -1567,7 +1630,7 @@ function frame(now){
  cam.lookAt(lookTarget)
  // Lean a little with the plane.
  if(selection===PLANE)cam.rotateZ(flightBank*.2)
- pins.update(sim.p,cam,gl.domElement.clientWidth,gl.domElement.clientHeight,dt,!run&&!touring&&!joining&&!trials.active)
+ pins.update(sim.p,cam,gl.domElement.clientWidth,gl.domElement.clientHeight,dt,!run&&!touring&&!joining&&!race&&!trials.active)
  fields[course]?.update(dt)
  if(course){
    stages[course].update(dt,x,z,sim.p.y)

@@ -287,8 +287,15 @@ export function engine(ctx,load){
      echo.buffer=ir
    }
  }
+ // The start box at a real RC track: a short tone per light, then a long one.
+ function tone(pitch,length){
+   const t=ctx.currentTime,o=node('Oscillator',{type:'square',frequency:pitch}),gain=node('Gain',{gain:0})
+   chain(o,node('BiquadFilter',{type:'lowpass',frequency:pitch*3,Q:.5}),gain,dry)
+   gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.16,t+.004);gain.gain.setValueAtTime(.16,t+length);gain.gain.linearRampToValueAtTime(0,t+length+.03)
+   o.start(t);o.stop(t+length+.05)
+ }
  for(const name of ['hits',...loops])ready(name)
- return {drive,knock,visit,volume:v=>set(master.gain,v,.03)}
+ return {drive,knock,visit,tone,volume:v=>set(master.gain,v,.03)}
 }
 
 export function createSound(){
@@ -351,5 +358,7 @@ export function createSound(){
    if(enabled&&mixer&&ctx.state==='running'){mixer.visit(state.course);mixer.drive(sim,state)}
  },knock(...args){
    if(enabled&&!paused&&!document.hidden&&ctx?.state==='running')mixer?.knock(...args)
+ },tone(...args){
+   if(enabled&&!paused&&!document.hidden&&ctx?.state==='running')mixer?.tone(...args)
  }}
 }
