@@ -1,11 +1,21 @@
 # Changelog
 
-## 1.74.0
+## 1.75.0
 
 - Races have mystery boxes: rows of parcels across every track that hold one of 12 items. Boost with a Fresh LiPo or a Nitro Can, chase with a Wind-up Mouse, Rubber Bands or a Robot Vacuum, loosen steering with a Signal Jammer, drop a Banana Peel, Spilled Marbles or Sticky Tape, hide in Bubble Wrap, steal with a Magnet, or grow Monster Tires.
 - Use an item with E or X, X on a controller, or a tap on its picture.
 - Computer drivers use items too, and Hard drivers use them well.
 - The host can switch mystery boxes off in the race lobby. Free roam and time trials have no items.
+
+## 1.74.0
+
+- Drive under things. The empty space below these is open now, where there used to be an invisible wall:
+  - Kitchen: the soda can bridge, Pantry Pass and its ramps, the chopping boards leaning into the sink, and the boards on books at the Chopping Block.
+  - Playroom: the skateboard and its ruler ramp.
+  - Backyard: the plywood ramps at the lumber yard and the paddling pool.
+- Cans, cartons, books and axles still stop you, and so does a gap too low for your vehicle.
+- The camera stays under the deck with you. Loose cans and fruit roll underneath, and planes and the helicopter fit through where there is room.
+- Driving over the top is unchanged, so saved times still count.
 
 ## 1.73.0
 

@@ -3,6 +3,7 @@
 // wheelies, stoppies and slides come from the forces at the two tires.
 import {Crawler,STEP,AIR_PITCH,AIR_ROLL} from './physics.js'
 import {patchGrip,tractionLimit} from './drivetrain.js'
+import {headOf,roofOver,keepUnder} from './covers.js'
 import {Vector3 as V,Quaternion as Q} from './node_modules/three/build/three.module.js'
 const {abs,min,max,sin,cos,tan,atan,atan2,asin,hypot,sqrt,sign,PI}=Math
 const clamp=(x,l,h)=>max(l,min(h,x))
@@ -42,7 +43,8 @@ export class Motorbike extends Crawler{
  step(gas,steering,brake=false,low=false,chassis,airPitch=0,airRoll=0){
    const m=this.model,d=m.drive,dt=STEP,power=this.power??1,hold=this.hold??1,{q,p,v,omega}=this,[inertiaX,inertiaY,inertiaZ]=m.inertia
    const base=this.supportHeight||this.height
-   const h=(x,z)=>base(x,z,p.y)
+   const head=headOf(m),lid=roofOver(this,base,head,m.halfWidth,m.halfLength)
+   const h=(x,z)=>base(x,z,p.y,head)
    gas=clamp(+gas||0,-1,1);steering=clamp(+steering||0,-1,1)
    const up=new V(0,1,0).applyQuaternion(q),right=new V(1,0,0).applyQuaternion(q),nose=new V(0,0,-1).applyQuaternion(q)
    if(hypot(nose.x,nose.z)>.2)this.yaw=atan2(-nose.x,-nose.z)
@@ -231,7 +233,7 @@ export class Motorbike extends Crawler{
    spin.multiplyScalar(1-.18*dt)
    if(spin.length()>16)spin.setLength(16)
    omega.copy(spin.applyQuaternion(q))
-   p.addScaledVector(v,dt)
+   p.addScaledVector(v,dt);keepUnder(this,base,lid,head,m.halfWidth,m.halfLength)
    const turnBy=omega.length()*dt
    if(turnBy>1e-9)q.premultiply(new Q().setFromAxisAngle(omega.clone().normalize(),turnBy)).normalize()
  }

@@ -1,5 +1,6 @@
 import {advanceAxles,patchGrip,tractionLimit} from './drivetrain.js'
 import {tune} from './tuning.js'
+import {headOf,roofOver,keepUnder} from './covers.js'
 import {summit} from './models.js'
 import {Vector3 as V,Quaternion as Q} from './node_modules/three/build/three.module.js'
 
@@ -77,7 +78,8 @@ export class Crawler {
     const power=this.power??1,hold=this.hold??1
     const dt=STEP,base=this.supportHeight||this.height,{q,p,v,omega}=this
     // Layered courses read the chassis height to tell a deck from a bridge overhead.
-    const h=(x,z)=>base(x,z,p.y)
+    const head=headOf(this.model),half=this.model.track/2,length=this.model.halfLength??1.76,lid=roofOver(this,base,head,half,length)
+    const h=(x,z)=>base(x,z,p.y,head)
     h.grip=base.grip
     const up=new V(0,1,0).applyQuaternion(q)
     chassis.begin(this,up,low)
@@ -226,6 +228,7 @@ export class Crawler {
     this.spin=(this.spin-this.drive*dt/radius)%(2*Math.PI)
     advanceAxles(this.wheels,this.drive,d,this.diffs,brake,radius,dt)
     chassis.integrate(this,force,torque,dt)
+    keepUnder(this,base,lid,head,half,length)
   }
 }
 
@@ -262,14 +265,14 @@ export function supportOnRigs(truck,others){
    if(truck.p.distanceToSquared(b.p)>25||!above(truck,b))continue
    const box=footprint(b),base=truck.supportHeight||truck.height
    const width=box.span(box.right),length=box.span(box.back)
-   const surface=(x,z,level)=>{
+   const surface=(x,z,level,head)=>{
      const dx=x-box.center.x,dz=z-box.center.z
-     const y=base(x,z,level)
+     const y=base(x,z,level,head)
      if(abs(dx*box.right.x+dz*box.right.z)>width||
         abs(dx*box.back.x+dz*box.back.z)>length)return y
      return max(y,box.vertical({x,z})[1])
    }
-   surface.grip=base.grip
+   surface.grip=base.grip;surface.roof=base.roof
    truck.supportHeight=surface
  }
 }
