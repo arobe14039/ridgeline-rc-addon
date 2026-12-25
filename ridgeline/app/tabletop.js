@@ -1,7 +1,8 @@
 import {heightField} from './height.js'
+import {offroadHeight,offroadGrip,offroadPlaces,offroadRegion,south,north} from './offroad.js'
 
 // All measurements are in the same game units as the original 40 x 33 board.
-export const tableWidth=120,tableDepth=154,tableCenter=22
+export const tableWidth=120,tableDepth=99-north,tableCenter=(99+north)/2
 export const tablePlaces=[
  ['Pit Lane',0,1,'Tabletop'],['Paper Peaks',-11,-10,'Papier-mâché'],
  ['Tin Can Crossing',0,-11,'Stick bridge'],['The Library',11,-11,'Book steps'],
@@ -12,11 +13,12 @@ export const tablePlaces=[
  ['Kitchen Cup',0,47,'Rhythm jumps'],['Toast Bend',38,31,'Banked turn'],
  ['Pit Paddock',0,32,'RC service'],['Whisk Alley',-50,53,'Slalom'],
  ['Batter Bend',-42,81,'Drift turn'],['Waffle Run',-15,84,'Triple'],
- ['Cocoa Curve',26,74,'Hairpin'],['Sugar Rush',-4,64,'Double'],['Caramel Hook',-32,54,'Reverse bank']
+ ['Cocoa Curve',26,74,'Hairpin'],['Sugar Rush',-4,64,'Double'],['Caramel Hook',-32,54,'Reverse bank'],...offroadPlaces
 ]
 export const offTable=(x,z,pad=0)=>Math.abs(x)>tableWidth/2-pad||Math.abs(z-tableCenter)>tableDepth/2-pad
 const {min,max,abs,sin,cos,hypot,PI}=Math
 export function tableRegion(x,z){
+ if(z<south)return offroadRegion(x,z)
  if(z< -33&&z> -41&&abs(x)<27)return tablePlaces[6]
  if(x>24&&z< -6)return tablePlaces[8]
  if(x< -23&&z< -3)return tablePlaces[7]
@@ -45,6 +47,7 @@ export const deck=z=>max(0,min(3.22,(-z-3)*.575,(z+19)*.575))
 export function surface(paper,patches=terrainPatches(),live=false){
  const outside=outerSurface(patches,live)
  const height=(x,z)=>{
+  if(z<south)return offroadHeight(x,z)
   if(abs(x)>20||z< -22||z>11)return outside(x,z)
   let h=x< -4&&x> -18&&z< -2&&z> -18?max(0,paper(x,z)):0
   if(abs(x)<1.91&&z< -3&&z> -19)h=deck(z)+.024*cos(z*PI*5)
@@ -260,6 +263,7 @@ export function bumpProps(rig,live=false){
 
 // Grip multipliers for the RC tires. Keep the exposed worktop neutral.
 export function kitchenGrip(x,z){
+ if(z<south)return offroadGrip(x,z)
  if(z< -3&&z> -47&&x> -55&&x< -23&&!(z< -33&&z> -41&&x> -26))return .9
  if(z< -6&&z> -40&&Math.abs(x-32)<4.6)return .84
  if(z< -5&&z> -41&&Math.abs(x-49)<6)return 1.12

@@ -2,6 +2,7 @@
 // start to finish. The lines were searched so all three stock crawlers can
 // clear them in 4L, both creeping and at full throttle, without rolling.
 import {rockeryLine,canyon} from './yard.js'
+import {quarryLine} from './offroad.js'
 const {hypot,atan2,max,min}=Math
 // Distance from the centre of a gate to each marker post.
 export const POST=2.1
@@ -23,6 +24,10 @@ export const crawls=[
  crawl('razorback',0,'Razorback Ridge','Hard',[[43.2,-19.5],[46.8,-25.7],[51.1,-31.9],[53.8,-38.1],[53.6,-44.3],[50.7,-50.4],[46.6,-56.6],[43.2,-62.8],[42.1,-69]]),
  crawl('dishes',1,'Dish Stack','Easy',[[32,-6],[32,-12.6],[32,-19.2],[32,-25.8],[32,-32.4],[32,-39]]),
  crawl('flour',1,'Flour Alps','Hard',[[-41.9,-4],[-40.2,-10.7],[-40.4,-17.3],[-42.2,-24],[-43.1,-30.7],[-41.9,-37.3],[-40.2,-44]]),
+ crawl('spuds',1,'Spud Quarry','Hard',along(quarryLine,-60,-6.8,8)),
+ crawl('sink',1,'Kitchen Sink','Hard',[[-16,-64],[-16,-70],[-16,-77],[-14.5,-84],[-8.5,-87],[-2,-88.2],[2,-93.5],[2,-100],[2,-107]]),
+ crawl('burners',1,'Burner Row','Medium',[[7,-104.5],[14,-104.5],[21,-104],[28,-102],[34,-96],[41,-93.5],[48,-93.5],[55.5,-93.5]]),
+ crawl('chop',1,'Chopping Block','Hard',[[15,-65],[21,-65],[28,-65],[34.5,-65],[41,-65],[47,-65],[52,-69],[52,-75],[46.5,-78],[40,-78],[33,-78],[26,-78],[18,-78]]),
  crawl('blanket',2,'Blanket Mountain','Hard',[[-34.1,-11.5],[-31.4,-17.8],[-33,-24.1],[-34.5,-30.4],[-31.8,-36.7],[-32.3,-43]]),
  crawl('hog-wallow',4,'Hog Wallow','Medium',along(()=>-58,44,-8,10)),
  crawl('rockery',4,'The Rockery','Medium',along(rockeryLine,28,-6.5,10)),

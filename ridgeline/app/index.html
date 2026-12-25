@@ -617,7 +617,8 @@ window.boot=(()=>{
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(show,4500)
  const tasks=new Set(['physics','modules','terrain','vehicle','map','shaders'])
  const images={},pending=[]
- for(const file of [[],['kitchen.jpg','oak.jpg'],['kitchen.jpg','oak.jpg'],[],['rock','bark','soil','grass','boards','concrete'].map(name=>'photo-'+name+'.webp')][initial])tasks.add(file)
+ const wanted=[[],['kitchen.jpg','oak.jpg','photo-sack.webp','photo-concrete.webp',...['.bin','-color.webp','-relief.webp','-gloss.webp'].map(name=>'scans-kitchen'+name)],['kitchen.jpg','oak.jpg'],[],['rock','bark','soil','grass','boards','concrete'].map(name=>'photo-'+name+'.webp')][initial]
+ for(const file of wanted)tasks.add(file)
  const total=tasks.size
  function done(task,label){
    if(!tasks.delete(task))return
@@ -637,11 +638,18 @@ window.boot=(()=>{
    }
    return images[file]
  }
- for(const file of [[],['kitchen.jpg','oak.jpg'],['kitchen.jpg','oak.jpg'],[],['rock','bark','soil','grass','boards','concrete'].map(name=>'photo-'+name+'.webp')][initial])texture(file)
+ // Meshes of scanned objects. `data` holds the ones that have arrived.
+ const data={}
+ function load(file){
+   const got=fetch(urls[file]).then(r=>{if(!r.ok)throw Error(file+' '+r.status);return r.arrayBuffer()}).then(b=>{data[file]=b;done(file);return b})
+   if(tasks.has(file))pending.push(got)
+   return got
+ }
+ for(const file of wanted)file.endsWith('.bin')?load(file):texture(file)
  const ready=Promise.all(pending)
  ready.catch(()=>{})
  retry.onclick=()=>location.reload()
- return {initial,texture,sounds:__SOUNDS__,card:id=>urls['card-'+id+'.webp'],ready,done,build:"__BUILD_ID__",
+ return {initial,texture,data,fetch:load,sounds:__SOUNDS__,card:id=>urls['card-'+id+'.webp'],ready,done,build:"__BUILD_ID__",
    finish(){clearInterval(timer);panel.remove()},
    fail(error){
      clearInterval(timer);console.error(error)

@@ -3,12 +3,14 @@ import {furnish} from './workshop.js'
 import {debris} from './props.js'
 import {drawDebris} from './debris.js'
 import {follow,windows} from './lighting.js'
+import {dressOffroad} from './offroadscape.js'
+import {basin,south,north} from './offroad.js'
 import {grain} from './surface.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {terrainPatches,tableWidth,tableDepth,tableCenter,books,cans,rollers,deck,paperHeight,surface,heightFieldGrid} from './tabletop.js'
-const {max,sin,cos,hypot,PI}=Math
+const {abs,max,sin,cos,hypot,PI}=Math
 export function buildKitchen(){
  const scene=new T.Scene(),loader=new T.TextureLoader()
  const image=file=>{
@@ -37,7 +39,7 @@ export function buildKitchen(){
  Object.assign(sun.shadow.camera,{left:-28,right:28,bottom:-27,top:27,near:.5,far:85})
  sun.shadow.bias=-.00013;sun.shadow.normalBias=.023;sun.shadow.radius=2
  scene.add(sun,sun.target,new T.HemisphereLight(0xfff5ed,0xe6a372,.1))
- windows(scene,{width:200,depth:220,height:19,z:tableCenter})
+ windows(scene,{width:200,depth:tableDepth+66,height:19,z:tableCenter})
  const bounce=new T.DirectionalLight(0xbdeaff,.3)
  bounce.position.set(9,7,9);scene.add(bounce)
  let seed=31
@@ -104,11 +106,21 @@ export function buildKitchen(){
  })})
  const shade=(x,z,w,d,y=.012)=>add(new T.PlaneGeometry(w,d),shadow,x,y,z,-PI/2)
  const wood=image('oak.jpg')
- wood.wrapS=wood.wrapT=T.RepeatWrapping;wood.repeat.set(2,1.7*tableDepth/110);wood.anisotropy=8
+ wood.wrapS=wood.wrapT=T.RepeatWrapping;wood.repeat.set(2,2.38);wood.anisotropy=8
  const oak=grain(mat(0xffdbb1,{map:wood,bumpMap:wood,bumpScale:.09,roughness:.36}),{scale:1.1,tone:.1,bump:.004,gloss:.34})
  // Join the old worktop to the rest of the counter without stretching its grain.
- for(const x of [-tableWidth/3,0,tableWidth/3])for(const z of [-tableDepth/3,0,tableDepth/3]){
-   box(oak,x,-.63,z+tableCenter,tableWidth/3,1.26,tableDepth/3,.055)
+ for(const x of [-tableWidth/3,0,tableWidth/3])for(const z of [-29.33,22,73.33])box(oak,x,-.63,z,tableWidth/3,1.26,51.34,.055)
+ // The offroad end, with a hole cut for the sink. Same grain, same size.
+ {
+   const west=basin.x-basin.w/2,east=basin.x+basin.w/2,front=basin.z+basin.d/2,back=basin.z-basin.d/2
+   const plank=(x0,x1,z0,z1)=>{
+     const w=x1-x0,d=z1-z0,g=new T.BoxGeometry(w,1.26,d),{uv,normal}=g.attributes
+     for(let i=0;i<uv.count;i++)if(abs(normal.getY(i))>.5)uv.setXY(i,(x0+60+uv.getX(i)*w)/40,(uv.getY(i)*d-z1)/51.34)
+     else uv.setXY(i,uv.getX(i)*max(w,d)/40,uv.getY(i)*1.26/51.34)
+     add(g,oak,(x0+x1)/2,-.63,(z0+z1)/2)
+   }
+   for(const [x0,x1] of [[-60,west],[east,60]])plank(x0,x1,north,south)
+   plank(west,east,front,south);plank(west,east,north,back)
  }
  const patches=terrainPatches()
  const foil=mat(0xebe8db,{metalness:.84,roughness:.24})
@@ -286,7 +298,9 @@ export function buildKitchen(){
    add(new T.ConeGeometry(.36,1.27,16),cone,0,.75,0)
    cylinder(cream,0,.75,0,.199,.16,16)
  }}
- const props=drawDebris(scene,debris[1],spec=>piece(()=>models[spec.kind](spec)))
+ const scanned=dressOffroad({scene,image,loose:debris[1].filter(o=>o.scan),box,cylinder,add,mat,ring,shade})
+ const drawn=drawDebris(scene,debris[1].filter(o=>!o.scan),spec=>piece(()=>models[spec.kind](spec)))
+ const props=debris[1].map(spec=>spec.scan?scanned[spec.kind](spec):drawn.find(item=>item.spec===spec))
  // Batch static geometry by material to keep draw calls down.
  for(const [m,parts] of batches){
    const item=new T.Mesh(mergeGeometries(parts),m)

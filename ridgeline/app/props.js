@@ -7,6 +7,7 @@ import {runways,RUNWAY} from './rings.js'
 import {crawls} from './crawls.js'
 import {rallyPath,rallyPosts,rallyGap,beside as lateral} from './rally.js'
 import {yardDebris,yardPosts} from './yard.js'
+import {offroadPosts,looseFruit} from './offroad.js'
 import {track,marks,jumps,loop,lane,rail,deck,pond,floorAt,deckAt,BLOCK,towers,parked,bricks,cones,crayons,marbles} from './playroom.js'
 const {abs,min,max,hypot,sin,cos,PI,floor,atan2}=Math
 const clamp=(x,l,h)=>max(l,min(h,x))
@@ -22,12 +23,15 @@ const placards=[
  [-40,91,'WAFFLE RUN','03   /   JUMPS',2.2],[33,74,'COCOA','DRIFT   180',-PI/2],[-15,58,'CARAMEL','HAIRPIN',1.1],
  [-57,43,'WHISK','S   BEND',2.9],[8,58,'SUGAR RUSH','DOUBLE',1.2],[-32,-2,'FLOUR ALPS','04   /   CLIMB',.18],
  [-17,-33,'PANTRY PASS','05   /   HIGH ROAD',.15],[28,-3,'DISH STACK','06   /   STEPS',-.36],
- [9,13,'KITCHEN CUP','07   /   CIRCUIT',PI],[-49,13,'ROLLING PINS','08   /   CRAWL',-.26]
+ [9,13,'KITCHEN CUP','07   /   CIRCUIT',PI],[-49,13,'ROLLING PINS','08   /   CRAWL',-.26],
+ [-49.5,-57.6,'SPUD QUARRY','09   /   CRAWL',.3],[-22.4,-62,'THE SINK','10   /   DISHES',.35],
+ [10.4,-107.8,'BURNER ROW','11   /   GRATES',1.2],[15,-60.4,'CHOPPING BLOCK','12   /   LEDGES',.5]
 ]
 const placard=([x,z,heading,caption,turn])=>({kind:'placard',x,z,turn,heading,caption,mass:.16,core:0,friction:.6,shapes:[
  ['box',[1.58,.79,.05],[0,1.78,0]],...[-1,1].flatMap(s=>[['box',[.05,1.23,.05],[s*1.14,1.23,-.095]],['box',[.17,.04,.43],[s*1.14,.04,-.095],8]])]})
 // Skewer flags stand in the counter, so they bend over and spring back.
 const flag=(x,z,tint)=>({kind:'flag',flex:true,x,z,tint,h:2.16,r:.05})
+const fruitSize={lime:1.02,lemon:.97,apple:1.22}
 const kitchen=[
  ...placards.map(placard),
  ...[[-14,-9],[-8,-13],[7,-7],[13,-15],[-45,-18],[-34,-31],[-46,-39],[-31,-13]].map(([x,z])=>flag(x,z,0)),
@@ -35,7 +39,9 @@ const kitchen=[
    if(i%11)return []
    if(abs(p.bank)>1.85){const d=6.65*Math.sign(p.bank);return [cone(p.x-p.dz*d,p.z+p.dx*d,1,'cone')]}
    return abs(p.bank)<.1&&i%2===0?[flag(p.x-p.dz*6.5,p.z+p.dx*6.5,i%4?0:1)]:[]
- })
+ }),
+ // Last, so the other objects keep their numbers. `size` is the half height.
+ ...looseFruit.map(([kind,x,z],i)=>({kind,scan:true,x,z,turn:i*1.7,size:fruitSize[kind],lift:fruitSize[kind],mass:.12,core:0,friction:.6,shapes:[['sphere',[fruitSize[kind]],[0,0,0]]]}))
 ]
 const playroom=[
  ...cones.map(([x,z])=>cone(x,z,1.5,'bigcone')),
@@ -121,6 +127,7 @@ export function solids(course,ground,extra=[]){
  if(course===0)for(const post of rallyPosts)stand(...post)
  if(course===4)for(const post of yardPosts)stand(...post)
  if(course===1){
+   for(const post of offroadPosts)stand(...post)
    for(const [z,...ends] of poles)for(const x of ends){stand(x,z,.63,.24);stand(x,z,.1,5.6)}
    for(const x of [-1.89,1.89])for(const z of [-13.3,-8.7])span(x,z,.05,3,5.3)
  }
