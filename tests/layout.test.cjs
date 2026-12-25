@@ -26,7 +26,7 @@ function check(boxes,width,height,touch,label){
    page.on('pageerror',e=>errors.push(e.message))
    await page.route('**/game.js',async r=>{
      const response=await r.fetch()
-     const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replaceAll('gl.compileAsync(','Promise.resolve(').replace('if(!laptop)trailCamera','if(false)trailCamera').replaceAll('gl.render(scene,cam)','void 0')+
+     const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replaceAll('gl.compileAsync(','Promise.resolve(').replace('if(quality.post)trailCamera','if(false)trailCamera').replaceAll('gl.render(scene,cam)','void 0')+
      '\nwindow.tick=n=>{for(let i=0;i<n;i++)frame(last+20);return {z,speed,steer:sim.steer,keys:Object.keys(keys).filter(k=>keys[k]),view}};window.pick=i=>{choose(i);frame(last+20)};window.near=i=>{if(i===5){teleport({...threshold(runways[course][0]),strip:true});frame(last+20);return}teleport({x:-30,z:20,a:0});frame(last+20);teleport({x:-17,z:44,a:-Math.PI/2});frame(last+20)}'
      await r.fulfill({response,body})
    })

@@ -1,5 +1,5 @@
-// High preset image pipeline: linear HDR scene, contact shading, miniature
-// depth of field, bloom and one film curve shared with the Laptop preset.
+// High and Ultra image pipeline: linear HDR scene, contact shading, miniature
+// depth of field, bloom and one film curve shared with Low and Medium.
 import * as T from './node_modules/three/build/three.module.js'
 
 // Half of the curve acts on the brightest channel, which keeps toy colors from
@@ -10,7 +10,7 @@ vec3 filmic(vec3 c){
  float peak=max(max(x.r,x.g),max(x.b,.0001));
  return mix(filmCurve(x),x/peak*filmCurve(vec3(peak)),.55);
 }`
-// Direct-to-screen rendering (Laptop, garage) uses the curve inside materials.
+// Direct-to-screen rendering (Low, Medium, garage) uses the curve inside materials.
 const original='vec3 CustomToneMapping( vec3 color ) { return color; }'
 if(!T.ShaderChunk.tonemapping_pars_fragment.includes(original))console.warn('Film curve unavailable in this three.js build')
 T.ShaderChunk.tonemapping_pars_fragment=T.ShaderChunk.tonemapping_pars_fragment.replace(original,
@@ -43,7 +43,7 @@ export function createPipeline(gl,cam){
  const camera=new T.Camera(),plane=new T.PlaneGeometry(2,2)
  const passes=[]
  function pass(fragmentShader,uniforms,options={}){
-   const quad=new T.Mesh(plane,new T.ShaderMaterial({uniforms,vertexShader,fragmentShader,depthTest:false,depthWrite:false,toneMapped:false,...options}))
+   const quad=new T.Mesh(plane,new T.ShaderMaterial({uniforms,vertexShader,fragmentShader,depthTest:false,depthWrite:false,toneMapped:false,defines:{},...options}))
    quad.frustumCulled=false;passes.push(quad)
    return quad
  }
@@ -60,14 +60,14 @@ export function createPipeline(gl,cam){
    vec3 n=normalize(cross(abs(l.z)<abs(r.z)?l:r,abs(b.z)<abs(t.z)?b:t));
    float spin=dither(gl_FragCoord.xy)*6.2832,sum=0.,radius=.52+.012*-p.z;
    vec2 reach=radius/(extent*2.*-p.z);
-   for(int i=0;i<10;i++){
-     float k=(float(i)+.6)/10.,a=spin+float(i)*2.39996;
+   for(int i=0;i<TAPS;i++){
+     float k=(float(i)+.6)/float(TAPS),a=spin+float(i)*2.39996;
      vec3 v=at(tex+vec2(cos(a),sin(a))*reach*k)-p;
      float d2=dot(v,v);
      float f=max(0.,1.-d2/(radius*radius));
      sum+=f*f*max(0.,dot(v,n)-.006*-p.z*.35-.004)/(sqrt(d2)+.006);
    }
-   gl_FragColor=vec4(clamp(1.-sum*.32,.12,1.),-p.z,0.,1.);
+   gl_FragColor=vec4(clamp(1.-sum*3.2/float(TAPS),.12,1.),-p.z,0.,1.);
  }`,{depthMap:{value:target.depthTexture},size:vec(),extent:vec(),nearFar})
  const soften=pass(common+`
  uniform sampler2D source;uniform vec2 size;
@@ -85,7 +85,7 @@ export function createPipeline(gl,cam){
  void main(){
    vec3 sum=vec3(0.);float weight=0.;
    for(int i=0;i<4;i++){
-     vec3 c=min(texture2D(photo,tex+(vec2(float(i%2),float(i/2))-.5)/size).rgb,vec3(24.));
+     vec3 c=min(texture2D(photo,tex+(vec2(float(i%2),float(i/2))-.5)/size).rgb,vec3(4.));
      float w=1./(1.+max(c.r,max(c.g,c.b)));
      sum+=c*w;weight+=w;
    }
@@ -97,8 +97,8 @@ export function createPipeline(gl,cam){
  void main(){
    vec4 mid=texture2D(source,tex);
    vec3 sum=mid.rgb;float weight=1.,near=0.,spin=dither(gl_FragCoord.xy)*6.2832;
-   for(int i=0;i<20;i++){
-     float k=sqrt((float(i)+.7)/20.),a=spin*.35+float(i)*2.39996,r=aperture*k;
+   for(int i=0;i<TAPS;i++){
+     float k=sqrt((float(i)+.7)/float(TAPS)),a=spin*.35+float(i)*2.39996,r=aperture*k;
      vec4 s=texture2D(source,tex+vec2(cos(a),sin(a))*r/size);
      float c=abs(s.a);
      if(s.a>mid.a)c=min(c,abs(mid.a)*1.6);
@@ -106,7 +106,7 @@ export function createPipeline(gl,cam){
      near+=s.a<0.?w:0.;
      sum+=mix(sum/weight,s.rgb,w);weight+=1.;
    }
-   gl_FragColor=vec4(sum/weight,max(smoothstep(.5,1.9,abs(mid.a)),clamp(near/7.,0.,1.)));
+   gl_FragColor=vec4(sum/weight,max(smoothstep(.5,1.9,abs(mid.a)),clamp(near*2.86/float(TAPS),0.,1.)));
  }`,{source:texture(half),size:vec(),aperture,nearFar})
  const shrink=pass(`varying vec2 tex;uniform sampler2D source;uniform vec2 size;uniform float knee;
  void main(){
@@ -133,13 +133,13 @@ export function createPipeline(gl,cam){
    float depth=linearDepth(texture2D(depthMap,tex).r);
    vec3 c=texture2D(photo,tex).rgb*texture2D(shade,tex).r;
    if(aperture>.2){vec4 b=texture2D(blurred,tex);c=mix(c,b.rgb,b.a);}
-   c+=texture2D(glow,tex).rgb*.13;
+   c+=texture2D(glow,tex).rgb*.1;
    // Dusty shafts: march the bloom buffer towards the sun.
    if(rays>.01){
      vec2 ray=(sun-tex)*.8;float jitter=dither(gl_FragCoord.xy);vec3 shaft=vec3(0.);
-     for(int i=0;i<14;i++)shaft+=texture2D(glow,tex+ray*(float(i)+jitter)/14.).rgb;
+     for(int i=0;i<TAPS;i++)shaft+=texture2D(glow,tex+ray*(float(i)+jitter)/float(TAPS)).rgb;
      float reach=exp(-1.7*length((sun-tex)*vec2(aspect,1.)));
-     c+=rayTint*shaft/14.*rays*reach;
+     c+=rayTint*shaft/float(TAPS)*rays*reach;
    }
    vec2 q=(tex-.5)*vec2(min(aspect,1.8)/1.6,1.);
    c*=exposure*(1.-.46*dot(q,q));
@@ -199,6 +199,12 @@ export function createPipeline(gl,cam){
    }
    draw(develop,null)
  }
+ function sampling({occlusion,bokeh,shafts}){
+   for(const [quad,n] of [[shading,occlusion],[gather,bokeh],[develop,shafts]]){
+     if(quad.material.defines.TAPS===n)continue
+     quad.material.defines.TAPS=n;quad.material.needsUpdate=true
+   }
+ }
  function release(){
    for(const t of [target,occlusion,smoothed,half,bokeh,...levels])t.setSize(1,1)
  }
@@ -211,5 +217,6 @@ export function createPipeline(gl,cam){
    jobs.push(gl.compileAsync(develop,camera))
    return Promise.all(jobs)
  }
- return {target,render,release,compile}
+ sampling({occlusion:10,bokeh:20,shafts:14})
+ return {target,render,release,compile,sampling}
 }

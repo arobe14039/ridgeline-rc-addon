@@ -26,8 +26,10 @@ function turbulence(){
  return tex
 }
 export const noise={value:turbulence()}
-// 1 enables fine relief on High. Laptop skips it.
+// Fine relief: 0 off, 1 near the vehicle, 2 twice as far.
 export const rich={value:1}
+// Share of the usual rain and dust particles.
+export const density={value:1}
 const storm={value:0},clock={value:0},burst={value:0},boltDir={value:new V()}
 const sunward=new V(-.39,.2,-1).normalize()
 function atmosphere(scene){
@@ -131,11 +133,11 @@ export function sandstone(map){
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
    if(rich>.5){
      vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),sx=dFdx(stonePos),sy=dFdy(stonePos);
-     if(vViewPosition.z<34.){
+     if(vViewPosition.z<34.*rich){
        lodBase=log2(512.*max(length(sx),length(sy)))-.5;
        float h=relief(stonePos,flatness),hx=relief(stonePos+sx,flatness)-h,hy=relief(stonePos+sy,flatness)-h;
        vec3 r1=cross(py,normal),r2=cross(normal,px);float det=dot(px,r1);
-       vec3 slope=sign(det)*(hx*r1+hy*r2)/max(abs(det),1e-9)*.42*(1.-smoothstep(11.,34.,vViewPosition.z))*(1.-.5*storm);
+       vec3 slope=sign(det)*(hx*r1+hy*r2)/max(abs(det),1e-9)*.42*(1.-smoothstep(11.*rich,34.*rich,vViewPosition.z))*(1.-.5*storm);
        normal=normalize(normal-slope/(1.+1.3*length(slope)));
      }
    }`)
@@ -248,15 +250,17 @@ function spray(scene,{sunlit=[.94,.53,.24],wet=[.45,.54,.65],alpha=.67}={},emit=
 }
 
 function precipitation(scene){
- const n=2200,geo=new T.BufferGeometry()
- const pos=new T.BufferAttribute(new Float32Array(n*6),3)
- const droplets=Float32Array.from({length:n*3},random)
+ const most=4400,geo=new T.BufferGeometry()
+ const pos=new T.BufferAttribute(new Float32Array(most*6),3)
+ const droplets=Float32Array.from({length:most*3},random)
  geo.setAttribute('position',pos)
  const rain=new T.LineSegments(geo,new T.LineBasicMaterial({color:0xc6dcf2,transparent:true,depthWrite:false}))
  rain.frustumCulled=false;scene.add(rain)
  return (time,center)=>{
   rain.visible=storm.value>.28
   if(!rain.visible)return
+  const n=Math.floor(2200*density.value)
+  geo.setDrawRange(0,n*2)
   rain.material.opacity=.32*smooth(storm.value,.28,1)
   const wrap=a=>a-Math.floor(a)-.5
   for(let i=0;i<n;i++){
@@ -321,15 +325,16 @@ function wheelMarks(scene,slipOnly=false,color=[.042,.018,.011]){
 }
 
 function airParticles(scene){
- const n=560,geometry=new T.BufferGeometry()
- const data=new T.BufferAttribute(new Float32Array(3*n),3)
- const offset=Float32Array.from({length:n*3},random)
+ const most=1120,geometry=new T.BufferGeometry()
+ const data=new T.BufferAttribute(new Float32Array(3*most),3)
+ const offset=Float32Array.from({length:most*3},random)
  geometry.setAttribute('position',data)
  const points=new T.Points(geometry,new T.PointsMaterial({color:0xffdb85,size:.022,
   blending:T.AdditiveBlending,depthWrite:false,transparent:true}))
  points.frustumCulled=false;scene.add(points)
  return (time,sim)=>{
-  const wet=storm.value>.5
+  const wet=storm.value>.5,n=Math.floor(560*density.value)
+  geometry.setDrawRange(0,n)
   points.material.opacity=.5*Math.abs(1-2*storm.value)
   points.material.color.set(wet?0xb6dafe:0xffd884)
   points.material.size=wet?.027:.017

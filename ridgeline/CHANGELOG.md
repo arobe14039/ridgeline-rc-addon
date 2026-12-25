@@ -1,11 +1,19 @@
 # Changelog
 
-## 1.30.0
+## 1.31.0
 
 - Added the Swift A1, a stunt plane that takes off, flies and lands on every course. Pick it in the Vehicle tab.
 - Push the stick all the way over to roll, loop or corkscrew once you are above stunt height. Ease off and the plane levels itself.
 - Short runways: a chalked strip on Dry Lake, two taped strips in the kitchen, one on the playroom rug and one on the bed, and a test strip at the Proving Ground.
 - Four ring trials against the clock: Canyon Rings, Countertop Rings, Bedroom Rings and Training Rings, with saved bests and ghosts.
+
+## 1.30.0
+
+- Graphics now has four levels: Low, Medium, High and Ultra. Choose one under Settings in the menu, or press F8 or the home screen button to step through them.
+- Low is new and much lighter than the old Laptop setting: simple lighting, no shadows and a 960 × 540 picture. Anyone using Laptop now gets Low.
+- Medium keeps shadows and reflections at up to 1600 × 900. Low and Medium lower the resolution further when frames run slow.
+- High looks as before, with less glare from sunlit paint.
+- Ultra renders above screen resolution, up to 4K, with wider and finer shadows, smoother camera effects and detail visible much farther away.
 
 ## 1.29.0
 

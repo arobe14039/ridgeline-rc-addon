@@ -194,6 +194,10 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
 #keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 24px;margin:0}
 #keys div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #ffffff14}
 #keys dt{color:#dfe6ed}#keys dd{margin:0;font-weight:700;color:var(--hot-soft);text-align:right}
+#mbody .levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#mbody .levels button{min-height:48px;padding:9px 6px;font-size:15px;border:1px solid #ffffff14}
+#mbody .levels button[aria-pressed=true]{border-color:var(--hot)}
+#graphicsNote{margin:10px 0 0;font-size:14px;line-height:1.4;color:var(--dim)}
 #mbody .toggles button[aria-pressed=true]{background:var(--raised);border-color:#ffffff14}
 @media(min-height:700px) and (min-width:900px){#courses button{padding-top:120px}}
 /* Rescue opens as a small card, so the vehicle stays in view. */
@@ -404,7 +408,6 @@ body.loading #hmenu{opacity:.28;pointer-events:none}
 .hfoot{grid-area:3/1/4/-1;display:flex;gap:10px;align-items:center;font:500 13px A;color:#cbd4dd}
 .hfoot>span{margin-right:auto}.touch .hhint{display:none}.touch .hfoot{justify-content:flex-end}
 #home #graphics{cursor:pointer;border-radius:9px;letter-spacing:normal;border:1px solid #ffffff40;background:#0c121899;font:700 13px A;white-space:nowrap;padding:0 14px;min-height:44px}
-#home #graphics[aria-pressed=true],[data-graphics][aria-pressed=true]{background:#294139;color:#acffd6;border:1px solid #9cffcf88}
 @media(max-width:520px){.hfoot{gap:4px}.hfoot .hload{font-size:0}.hfoot .hload:before{display:none}}
 .hfoot .hload{display:none;align-items:center;gap:10px;color:#ffc79e}
 body.loading .hfoot .hload{display:flex}body.loading .hfoot .hhint{display:none}
