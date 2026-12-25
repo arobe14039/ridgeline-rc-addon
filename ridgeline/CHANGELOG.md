@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.66.1
+
+- Request media playback on supported iPads, start Web Audio on touch, and resume after returning to the app. Use **Test sound** in Settings to check output while driving sounds are paused.
+
 ## 1.66.0
 
 - Choose tires, gearing and chassis before readying up. Each seat sees its own Speed, Launch and Grip changes.
