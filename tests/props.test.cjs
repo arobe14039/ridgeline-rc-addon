@@ -60,11 +60,11 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
    await shot(page,'stones')
  }
  if([1,2,4].includes(course)){
-   const kinds=course===4?['cone','soda','golf']:course===1?['cone','placard']:['bigcone','car','block']
+   const kinds=course===4?['cone','tin','baseball']:course===1?['cone','placard']:['bigcone','car','block']
    for(const kind of kinds){
      const list=await page.evaluate(k=>items(k),kind)
      // In the Backyard, pick ones on level ground.
-     const o=course===4?list[{cone:13,soda:0,golf:0}[kind]]:kind==='block'?list.find(o=>o.x<-100):kind==='placard'?list[4]:list[kind==='car'?18:3]
+     const o=course===4?list[{cone:13,tin:0,baseball:0}[kind]]:kind==='block'?list.find(o=>o.x<-100):kind==='placard'?list[4]:list[kind==='car'?18:3]
      await page.evaluate(o=>spot({x:o.x+.15,z:o.z,a:0,back:6}),o);await shot(page,kind+'-before')
      await page.keyboard.down('w')
      await page.evaluate(()=>tick(75));await shot(page,kind+'-hit')

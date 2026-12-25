@@ -76,7 +76,7 @@ const sackAt=(x,z)=>onSack(x,z)?sackField((x-sack.x+sack.w/2)*.3/sack.step,(z-sa
  }
  for(let z=-62,i=0;z>-107;z-=1.55,i++){
    const side=i%2?1:-1
-   bury(i%5===3?'onion':'potato',quarryLine(z)+side*(.35+rand()*1.1),z,.62+rand()*.2,.46+rand()*.2)
+   bury(i%5===3?'onion':'potato',quarryLine(z)+side*(.35+rand()*1.1),z,.62+rand()*.2,.34+rand()*.17)
  }
  for(let i=0;i<74;i++){
    const z=-60.5-rand()*47,side=i%2?1:-1,d=3+rand()*8.5,x=quarryLine(z)+side*d

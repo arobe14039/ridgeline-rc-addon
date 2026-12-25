@@ -53,7 +53,7 @@ export function dressOffroad({scene,image,loose,box,cylinder,add,mat,ring,shade}
  cylinder(chrome,drain.x,base-.03,drain.z,1.34,.06)
  for(let r=0;r<3;r++)for(let i=0;i<(r?r*7:1);i++){const a=i*2*PI/(r*7||1);cylinder(black,drain.x+r*.42*cos(a),base+.004,drain.z+r*.42*sin(a),.11,.012,10)}
  // A little washing-up water left in the bottom.
- const pool=new T.Mesh(new T.ShapeGeometry(new T.Shape(outline(.985).map(([x,z])=>new T.Vector2(x,-z)))).rotateX(-PI/2),mat(0xb9d3d6,{transparent:true,opacity:.3,roughness:.04,metalness:0,depthWrite:false}))
+ const pool=new T.Mesh(new T.ShapeGeometry(new T.Shape(outline(.985).map(([x,z])=>new T.Vector2(x,-z)))).rotateX(-PI/2),mat(0xb9d3d6,{transparent:true,opacity:.15,roughness:.03,metalness:0,depthWrite:false}))
  pool.position.y=basin.water;pool.receiveShadow=true;scene.add(pool)
  // Mixer tap.
  {
@@ -81,25 +81,28 @@ export function dressOffroad({scene,image,loose,box,cylinder,add,mat,ring,shade}
    box(alloy,x,hob.y+h+.01,z-r*.42,.07,.03,r*.7)
  }
  // Scans, one mesh for each of the four sections.
- const scans=scanSet('scans-kitchen',image)
+ const scans=scanSet('kitchen'),filled=[]
  const all=[...items,...scenery]
+ const baked=new T.Color(1,.84,.66)
  let k=0
  const list=all.map(o=>{
    // No two potatoes are quite the same shade.
    const t=/potato|onion|ginger/.test(o.id)?.8+.34*((k++*.618)%1):1
-   return {id:o.id,matrix:matrixOf(o),tint:t===1?null:new T.Color(t,t*(.97+.05*((k*.37)%1)),t*.96),part:offroadPlaces.indexOf(offroadRegion(o.x,o.z))}
+   return {id:o.id,matrix:matrixOf(o),tint:/bun|roll/.test(o.id)?baked:t===1?null:new T.Color(t,t*(.97+.05*((k*.37)%1)),t*.96),part:offroadPlaces.indexOf(offroadRegion(o.x,o.z))}
  })
  for(const part of offroadPlaces.keys()){
    const mesh=new T.Mesh(new T.BufferGeometry(),scans.material)
    mesh.castShadow=mesh.receiveShadow=true;mesh.visible=false;scene.add(mesh)
-   scans.whenReady(shapes=>{mesh.geometry=gather(shapes,list.filter(o=>o.part===part));mesh.visible=true})
+   filled.push(shapes=>{mesh.geometry=gather(shapes,list.filter(o=>o.part===part));mesh.visible=true})
  }
  // Loose fruit, moved by debris.js. One instanced mesh for each kind.
  const kinds=[...new Set(loose.map(o=>o.kind))],one=new T.Vector3(1,1,1),m=new T.Matrix4(),drop=new T.Matrix4()
- return Object.fromEntries(kinds.map(kind=>{
+ const models=Object.fromEntries(kinds.map(kind=>{
    const specs=loose.filter(o=>o.kind===kind),mesh=new T.InstancedMesh(new T.BufferGeometry(),scans.material,specs.length)
    mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;mesh.visible=false;scene.add(mesh)
-   scans.whenReady(shapes=>{const {size}=specs[0];mesh.geometry=gather(shapes,[{id:kind,matrix:drop.makeTranslation(0,-size,0)}]);mesh.visible=true})
+   filled.push(shapes=>{const {size}=specs[0];mesh.geometry=gather(shapes,[{id:kind,matrix:drop.makeTranslation(0,-size,0)}]);mesh.visible=true})
    return [kind,spec=>{const i=specs.indexOf(spec);return {spec,draw(p,q){mesh.setMatrixAt(i,m.compose(p,q,one));mesh.instanceMatrix.needsUpdate=true}}}]
  }))
+ scans.ready.then(shapes=>filled.forEach(fill=>fill(shapes))).catch(e=>console.error('Scans unavailable',e))
+ return models
 }

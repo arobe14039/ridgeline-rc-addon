@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.48.0
+
+- The Kitchen Workshop counter is about 40% longer, with four technical offroad sections at its north end. They are built from 3D scans of real food and kitchenware, and the tires roll on the scanned shapes.
+- Spud Quarry: a rock crawl over sweet potatoes, onions and ginger, spilled across a folded sack.
+- The Sink: down a chopping board, across slippery plates, spoons and tins, and up another board on the far side.
+- Burner Row: cast-iron hob grates with missing fingers, between copper pots.
+- Chopping Block: cookbook ledges, a narrow wooden bridge, two high boards, then croissants and rolls.
+- Each section has a timed crawl, a start in the Course menu, winch points and its place on the map. Limes, lemons and apples roll when you hit them.
+- The race track, older crawls, runways and saved times have not changed.
+
+## 1.47.0
+
+- The Backyard is furnished with 3D scans of real objects: garden gnomes, rubber ducks, balls, clay pots, potted plants, flowers and weeds, a table and chairs, a propane tank, compost bags, a trash can, a toolbox, spray cans, boulders, a tree stump, lanterns and more.
+- The tennis balls have real-looking felt. The bricks, grass, signs and the view over the fence come from photographs.
+- Objects that could not be made to look real are gone: the flamingos, solar lights, grill, cooler, umbrella, wheelbarrow, bird feeder, pumpkins, toadstools, RC transmitter, sandals, bone and pipes.
+- Water fills the Tank Trap from end to end and up to its banks.
+
 ## 1.46.0
 
 - New car: Travis Pastrana's 2020 Gymkhana Subaru WRX STI, with its race livery, yellow lamps and wheels, big rear wing, roll cage and hood vents. The only addition is an RC antenna.

@@ -1,0 +1,116 @@
+// Photographed 3D scans from Poly Haven (CC0), packed by tools/pack-scans.mjs.
+// scans.bin holds every shape; scan-*.webp hold the surfaces.
+import * as T from 'three'
+let pack=null
+const load=()=>globalThis.boot.data('scans.bin').then(b=>pack??=read(b))
+function read(buffer){
+ const size=new DataView(buffer).getUint32(0,true),head=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,4,size))),at=4+size
+ return {head,at,buffer}
+}
+const pictures=new Map(),materials=new Map(),shapes=new Map()
+function picture(file,color){
+ if(pictures.has(file))return pictures.get(file)
+ const image=globalThis.boot.texture(file),map=new T.Texture(image)
+ // Scans keep the glTF convention: the picture's first row is v = 0.
+ map.flipY=false;map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=4
+ if(color)map.colorSpace=T.SRGBColorSpace
+ if(image.complete&&image.naturalWidth)map.needsUpdate=true;else image.addEventListener('load',()=>{map.needsUpdate=true},{once:true})
+ pictures.set(file,map)
+ return map
+}
+// Light leaves the same from both sides. `up` turns them towards the sky.
+export function leafy(m,up=0){
+ m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
+   normal=normalize(normal*faceDirection+${up.toFixed(2)}*(viewMatrix*vec4(0.,1.,0.,0.)).xyz);`)}
+ m.customProgramCacheKey=()=>'leafy'+up
+ return m
+}
+function surface(p){
+ const key=[p.map,p.cut,p.two].join()
+ if(!materials.has(key)){
+   const m=new T.MeshStandardMaterial({map:p.map?picture('scan-'+p.map+'.webp',true):null,normalMap:p.bumps?picture('scan-'+p.map+'-n.webp'):null,
+   roughness:p.rough??.8,metalness:p.metal??0,alphaTest:p.cut?.5:0,side:p.cut||p.two?T.DoubleSide:T.FrontSide,color:new T.Color().setScalar(p.cut?1.5:1)})
+   materials.set(key,p.cut?leafy(m):m)
+ }
+ return materials.get(key)
+}
+// Parts of a scan as {geometry, material}. The longest side is 1. The origin
+// is under the middle, or at the middle for things that roll or lie about.
+function parts(name){
+ if(shapes.has(name))return shapes.get(name)
+ const {head,at,buffer}=pack,list=head[name].parts.map(p=>{
+   const P=new Int16Array(buffer,at+p.p,p.verts*3),N=new Int8Array(buffer,at+p.n,p.verts*3),U=new Uint16Array(buffer,at+p.u,p.verts*2),I=new (p.wide?Uint32Array:Uint16Array)(buffer,at+p.i,p.count),g=new T.BufferGeometry()
+   g.setAttribute('position',new T.BufferAttribute(Float32Array.from(P,v=>v/32000),3))
+   g.setAttribute('normal',new T.BufferAttribute(Float32Array.from(N,v=>v/127),3))
+   g.setAttribute('uv',new T.BufferAttribute(Float32Array.from(U,(v,i)=>p.uv[i%2]+v/65535*p.uv[2+i%2]),2))
+   // Thin leaves glow with the light behind them, whichever way they face.
+   if(p.cut){const n=g.attributes.normal,v=new T.Vector3();for(let i=0;i<n.count;i++){v.fromBufferAttribute(n,i);v.y=Math.abs(v.y)+.9;v.normalize();n.setXYZ(i,v.x,v.y,v.z)}}
+   g.setIndex(new T.BufferAttribute(I,1))
+   return {geometry:g,material:surface(p)}
+ })
+ shapes.set(name,list)
+ return list
+}
+// Runs `fill` once the shapes are here: at once when this course was the first
+// one loaded, a moment later after a change of course.
+export function whenScanned(fill){pack?fill():load().then(fill).catch(e=>console.error('Scans unavailable',e))}
+// Copies of a scan standing about: [{x, y, z, s, a, rx, rz}], s is the longest side.
+export function stand(scene,name,places,{shadow=true}={}){
+ const o=new T.Object3D();o.rotation.order='YXZ'
+ return parts(name).map(({geometry,material})=>{
+   const mesh=new T.InstancedMesh(geometry,material,places.length)
+   places.forEach(({x,y,z,s,a=0,rx=0,rz=0},i)=>{o.position.set(x,y,z);o.rotation.set(rx,a,rz);o.scale.setScalar(s);o.updateMatrix();mesh.setMatrixAt(i,o.matrix)})
+   mesh.castShadow=shadow;mesh.receiveShadow=true;scene.add(mesh)
+   return mesh
+ })
+}
+// The same as loose pieces for drawDebris, turned and moved into place.
+export function loose(name,s,{rx=0,ry=0,rz=0,y=0}={}){
+ const m=new T.Matrix4().compose(new T.Vector3(0,y,0),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz,'YXZ')),new T.Vector3(s,s,s))
+ return parts(name).map(({geometry,material})=>({geometry:geometry.clone().applyMatrix4(m),material}))
+}
+
+// ---- Shared sets ------------------------------------------------------------------
+// Scans that share one picture merge into one mesh, however many there are.
+// Written by tools/build-kitchen-scans.mjs, in game units, standing on y = 0.
+function unpack(buffer){
+ const {head,at}=read(buffer),shapes=new Map()
+ for(const [id,{size,vertices:n,indices,p,n:q,u,i}] of Object.entries(head)){
+   const g=new T.BufferGeometry()
+   g.setAttribute('position',new T.BufferAttribute(Float32Array.from(new Int16Array(buffer,at+p,n*3),(v,k)=>v/32767*size[k%3]),3))
+   g.setAttribute('normal',new T.BufferAttribute(Float32Array.from(new Int8Array(buffer,at+q,n*3),v=>v/127),3))
+   g.setAttribute('uv',new T.BufferAttribute(Float32Array.from(new Uint16Array(buffer,at+u,n*2),v=>v/65535),2))
+   g.setIndex(new T.BufferAttribute(new Uint16Array(buffer,at+i,indices),1))
+   shapes.set(id,g)
+ }
+ return shapes
+}
+// `ready` resolves to the shapes by id. The material can be used before that.
+export function scanSet(name){
+ const at=part=>picture('scan-'+name+'-'+part+'.webp',part==='color'),gloss=at('gloss')
+ const material=new T.MeshStandardMaterial({map:at('color'),normalMap:at('relief'),roughnessMap:gloss,metalnessMap:gloss,roughness:1,metalness:1,vertexColors:true})
+ return {material,ready:globalThis.boot.data('scans-'+name+'.bin').then(unpack)}
+}
+// One geometry from many placed copies: [{id, matrix, tint}].
+export function gather(shapes,list){
+ let points=0,corners=0
+ for(const {id} of list){const g=shapes.get(id);points+=g.attributes.position.count;corners+=g.index.count}
+ const pos=new Float32Array(points*3),nor=new Float32Array(points*3),uv=new Float32Array(points*2),col=new Float32Array(points*3).fill(1),index=new Uint32Array(corners)
+ const v=new T.Vector3(),m=new T.Matrix3()
+ let at=0,k=0
+ for(const {id,matrix,tint} of list){
+   const g=shapes.get(id),{position:P,normal:N,uv:U}=g.attributes
+   m.getNormalMatrix(matrix);uv.set(U.array,at*2)
+   for(let i=0;i<P.count;i++){
+     v.fromBufferAttribute(P,i).applyMatrix4(matrix).toArray(pos,(at+i)*3)
+     v.fromBufferAttribute(N,i).applyMatrix3(m).normalize().toArray(nor,(at+i)*3)
+     if(tint)tint.toArray(col,(at+i)*3)
+   }
+   for(let i=0;i<g.index.count;i++)index[k++]=at+g.index.array[i]
+   at+=P.count
+ }
+ const out=new T.BufferGeometry()
+ for(const [name,data,n] of [['position',pos,3],['normal',nor,3],['uv',uv,2],['color',col,3]])out.setAttribute(name,new T.BufferAttribute(data,n))
+ out.setIndex(new T.BufferAttribute(index,1))
+ return out
+}

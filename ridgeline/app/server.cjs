@@ -5,7 +5,7 @@ const files=[
  'wings.js','rings.js','airplane.js','airfield.js','render.js','quality.js','lighting.js','surface.js',
  'network.js','flight.js','hoist.js','lab.js','camera.js','metrics.js','benchmark.js','showcase-k10.jpg','showcase-apex.jpg','showcase-cup.jpg','split.js','height.js','helicopter.js','shared.js','props.js','debris.js','rescue.js','trials.js','ghost.js','touch.js','menu.js','units.js','challenge.js','crawls.js','gates.js','rally.js','rallyscape.js',
  'jolt.js','vendor/jolt-1.1.2.js','vendor/JOLT-LICENSE.txt',
- 'kitchen.js','offroad.js','offroadscape.js','scans.js','tops.js','scans-kitchen.bin','workshop.js','tabletop.js','playroom.js','yard.js','backyard.js','garden.js','finds.js','sculpt.js','stunts.js','bedroom.js','toys.js','kitchen.jpg','oak.jpg','red-rock.jpg','workshop.jpg','playroom.jpg','backyard.jpg','game.js','home.js','audio.js','ground.js','garage.js','tuning.js','physics.js','drivetrain.js','driveline.js','vehicle.js','midget.js','gymkhana.js','livery.js','models.js','weather.js','world.js',
+ 'kitchen.js','offroad.js','offroadscape.js','tops.js','workshop.js','tabletop.js','playroom.js','yard.js','backyard.js','garden.js','finds.js','scans.js','scans.bin','scans-kitchen.bin','stunts.js','bedroom.js','toys.js','kitchen.jpg','oak.jpg','red-rock.jpg','workshop.jpg','playroom.jpg','backyard.jpg','game.js','home.js','audio.js','ground.js','garage.js','tuning.js','physics.js','drivetrain.js','driveline.js','vehicle.js','midget.js','gymkhana.js','livery.js','models.js','weather.js','world.js',
  'node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js',
  'node_modules/three/examples/jsm/utils/BufferGeometryUtils.js',
  'node_modules/three/build/three.module.js','node_modules/three/build/three.core.js',
@@ -14,7 +14,7 @@ const files=[
  'node_modules/@fontsource/barlow/files/barlow-latin-700-normal.woff2'
 ]
 // Menu pictures, one per vehicle. See tools/vehicle-cards.cjs.
-files.push(...fs.readdirSync(__dirname).filter(name=>/^(card|photo|scans)-[\w-]+\.webp$/.test(name)))
+files.push(...fs.readdirSync(__dirname).filter(name=>/^(card|photo|scan)-[\w-]+\.webp$/.test(name)))
 // Recordings and loops. See tools/build-sounds.py.
 files.push(...fs.readdirSync(__dirname+'/sounds').map(name=>'sounds/'+name))
 const template=fs.readFileSync(__dirname+'/index.html','utf8')
@@ -60,7 +60,7 @@ const server=require('http').createServer((req,res)=>{
  const data=immutable.get(req.url)??assets.get(versioned?path.slice(prefix.length):path)
  if(!data)return res.writeHead(404).end()
  if(versioned||immutable.has(req.url))res.setHeader('Cache-Control','public, max-age=31536000, immutable')
- res.writeHead(200,{'Content-Type':path.endsWith('.js')?'text/javascript':path.endsWith('.jpg')?'image/jpeg':path.endsWith('.webp')?'image/webp':path.endsWith('.mp3')?'audio/mpeg':path.endsWith('.bin')?'application/octet-stream':path.endsWith('.txt')?'text/plain':'font/woff2'}).end(data)
+ res.writeHead(200,{'Content-Type':path.endsWith('.js')?'text/javascript':path.endsWith('.jpg')?'image/jpeg':path.endsWith('.webp')?'image/webp':path.endsWith('.bin')?'application/octet-stream':path.endsWith('.mp3')?'audio/mpeg':path.endsWith('.txt')?'text/plain':'font/woff2'}).end(data)
 })
 const {sharedRoom,updateTruck}=require('./room.js')
 const {createRoom,listLobbies}=require('./lobby.cjs')

@@ -15,7 +15,7 @@ const cache=process.argv[2]||'scans',app=new URL('../ridgeline/app/',import.meta
 // One unit is 3.5 cm. id: [asset, part, turn in degrees, triangles, driven on]
 const UNIT=.035,D=Math.PI/180
 const list={
- potato:['sweet_potato',/./,[0,0,90],520,1],onion:['yellow_onion',/./,[0,0,68],600,1],ginger:['food_ginger_01',/./,[90,0,0],1700,1],
+ potato:['sweet_potato',/./,[0,0,90],820,1],onion:['yellow_onion',/./,[0,0,68],600,1],ginger:['food_ginger_01',/./,[90,0,0],1700,1],
  board:['wooden_cutting_board',/./,[0,0,0],500,1],book1:['book_encyclopedia_set_01',/book01$/,[0,0,90],420,1],book2:['book_encyclopedia_set_01',/book04$/,[0,0,90],420,1],
  croissant:['croissant',/./,[0,0,0],900,1],bun:['hamburger_buns',/_01$/,[0,0,0],560,1],roll:['hamburger_buns',/_03$/,[0,0,0],560,1],
  spoon:['wooden_spoon',/./,[0,0,0],800,1],sungka:['sungka_board_02',/02$/,[0,0,0],2600,1],plate:['tea_set_01',/plate_large_circular_03/,[0,0,0],640,1],sardines:['long_life_food',/sardines/,[0,0,0],500,1],
@@ -115,5 +115,5 @@ fs.writeFileSync(new URL('scans-kitchen.bin',app),Buffer.concat([size,head,pad,.
 // Colour, relief, and gloss with metal. The last two can be smaller.
 for(const [k,name,share,quality,blank] of [[0,'color',1,82,'#777'],[1,'relief',.5,80,'#8080ff'],[2,'gloss',.25,80,'#ff8000']]){
  const parts=await Promise.all([...tiles.values()].map(async s=>({input:await sharp(s.maps[k]).resize(s.size*share,s.size*share).removeAlpha().png().toBuffer(),left:s.x*share,top:s.y*share})))
- await sharp({create:{width:WIDE*share,height:HIGH*share,channels:3,background:blank}}).composite(parts).webp({quality,effort:6}).toFile(new URL('scans-kitchen-'+name+'.webp',app).pathname)
+ await sharp({create:{width:WIDE*share,height:HIGH*share,channels:3,background:blank}}).composite(parts).webp({quality,effort:6}).toFile(new URL('scan-kitchen-'+name+'.webp',app).pathname)
 }
