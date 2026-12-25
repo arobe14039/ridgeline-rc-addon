@@ -10,13 +10,14 @@ import {cupPath,cupStarts,tablePlaces,surface,paperHeight} from '../ridgeline/ap
 import {runways,RUNWAY} from '../ridgeline/app/rings.js'
 import {crawls} from '../ridgeline/app/crawls.js'
 import {places} from '../ridgeline/app/world.js'
+import {buildYard,liquidAt,yardPlaces,scramble,laneHalf} from '../ridgeline/app/yard.js'
 import {tune} from '../ridgeline/app/tuning.js'
 import {anchors} from '../ridgeline/app/shared.js'
 import {sharedRoom} from '../ridgeline/app/room.js'
 const {hypot,abs,cos,sin,max,min}=Math
 const flat=()=>0
 flat.grip=()=>1
-const grounds=[flat,surface(paperHeight),floorAt,flat]
+const grounds=[flat,surface(paperHeight),floorAt,flat,buildYard()]
 const posts=grounds.map((g,i)=>solids(i,g))
 const mover=(sim,id='self')=>({id,own:id==='self',model:sim.model,p:sim.p,q:sim.q,yaw:sim.yaw,v:sim.v,omega:sim.omega})
 const frame=6*STEP
@@ -36,6 +37,7 @@ test('fixed posts leave every racing line, crawl, runway and start clear',()=>{
    if(t< -.3||t>s.len+.3||o.y1<s.y+.1||o.y0>s.y+1.4)continue
    assert.ok(abs((o.z-s.z)*s.dx-(o.x-s.x)*s.dz)>s.half+o.r,`Speedway ${o.x},${o.z}`)
  }
+ for(const o of posts[4])if(o.y0<2)assert.ok(scramble.every(p=>hypot(p.x-o.x,p.z-o.z)>laneHalf+o.r),`Scramble ${o.x},${o.z}`)
  // Scripted routes: the ridge run and the lap of camp on the home screen.
  for(const o of posts[0]){
    for(let z=0;z>-60;z--)assert.ok(hypot(48-6*sin(z*.115)-o.x,z-o.z)>2.5,`ridge ${o.x},${o.z}`)
@@ -51,7 +53,7 @@ test('fixed posts leave every racing line, crawl, runway and start clear',()=>{
        const b=all[i+1]??a,l=(b.x-a.x)**2+(b.z-a.z)**2,t=l?max(0,min(1,((o.x-a.x)*(b.x-a.x)+(o.z-a.z)*(b.z-a.z))/l)):0
        assert.ok(hypot(a.x+(b.x-a.x)*t-o.x,a.z+(b.z-a.z)*t-o.z)>1.7,`${c.id} ${o.x},${o.z}`)
      })
-     const spots=[places.map(p=>p.slice(1,3)),[...tablePlaces.map(p=>p.slice(1,3)),...cupStarts.map(s=>[s[1].x,s[1].z])],playPlaces.map(p=>p.slice(1,3)),[]][course]
+     const spots=[places.map(p=>p.slice(1,3)),[...tablePlaces.map(p=>p.slice(1,3)),...cupStarts.map(s=>[s[1].x,s[1].z])],playPlaces.map(p=>p.slice(1,3)),[],yardPlaces.map(p=>p.slice(1,3))][course]
      for(const [x,z] of [[0,0],...spots])if(o.y0<1)assert.ok(hypot(o.x-x,o.z-z)>1.9+o.r,`start ${x},${z}`)
    }
  })
@@ -122,8 +124,8 @@ test('a block tower stands until it is hit, then falls and slows the truck',asyn
 })
 
 test('every loose object rests where it is drawn',async()=>{
- for(const course of [1,2]){
-   const base=grounds[course],ground=course===2?(x,z)=>playHeight(x,z,1.5):surface(paperHeight,undefined,true)
+ for(const course of [1,2,4]){
+   const base=grounds[course],ground=course===4?(x,z)=>max(base(x,z,1),liquidAt(x,z)):course===2?(x,z)=>playHeight(x,z,1.5):surface(paperHeight,undefined,true)
    const world=await createDebris(debris[course].map(spec=>({spec})),{ground,posts:posts[course]})
    try{
     const rig={model:tune(fleet[0],[]),p:new V(),q:new Q(),yaw:0,v:new V(),omega:new V()}

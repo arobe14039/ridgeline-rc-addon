@@ -12,7 +12,7 @@ function createRoom(key,params){
  const open=key===OPEN.room
  return {
   drivers:new Set(),revision:0,
-  course:!open&&['0','2','3'].includes(params.get('course'))?+params.get('course'):1,
+  course:!open&&['0','2','3','4'].includes(params.get('course'))?+params.get('course'):1,
   listed:open||(params.get('listed')==='1'&&key.length<=MAX_KEY),
   name:open?OPEN.name:cleanName(params.get('name'))||'Unnamed lobby'
  }

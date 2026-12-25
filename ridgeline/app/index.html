@@ -182,6 +182,7 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
 #courses button{border:2px solid #ffffff24;text-align:left;padding:70px 14px 12px;font:24px/1.05 B;border-radius:12px;background:linear-gradient(0deg,#0b1017f2 0%,#151b2226 80%),var(--thumbnail) center/cover;--thumbnail:url('__ASSET_ROOT__/red-rock.jpg');text-shadow:0 1px 4px black}
 #courses button:nth-of-type(2){--thumbnail:url('__ASSET_ROOT__/workshop.jpg')}
 #courses button:nth-of-type(3){--thumbnail:url('__ASSET_ROOT__/playroom.jpg')}
+#courses button:nth-of-type(5){--thumbnail:url('__ASSET_ROOT__/backyard.jpg')}
 #courses button:nth-of-type(4){--thumbnail:repeating-linear-gradient(125deg,#314c59 0 19px,#42727a 20px 22px,#314c59 23px 34px)}
 #mbody #courses button[aria-pressed=true]{opacity:1;background:linear-gradient(0deg,#0b1017f2 0%,#151b2226 80%),var(--thumbnail) center/cover;box-shadow:0 0 0 1px var(--hot)}
 #courses button:hover:enabled{border-color:white}
@@ -275,7 +276,7 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
 <dialog id="atlas"><div class="bar"><div><strong id="atlasTitle">KITCHEN WORKSHOP</strong></div><button id="fold" aria-label="Close map"><svg class="ic"><use href="#i-close"/></svg></button></div><canvas width="720" height="720" id="relief"></canvas><div class="key"><span>▲ You</span><span style="color:#52e2ff">● Other drivers</span><span>North is up</span></div></dialog>
 <dialog id="panel" aria-labelledby="title"><div class="mhead"><div><strong id="title"></strong><p id="subtitle"></p></div><button id="close" aria-label="Close menu"><svg class="ic"><use href="#i-close"/></svg></button></div>
 <div id="mtabs" role="tablist" aria-label="Menu"><button role="tab" data-tab="drive"><svg class="ic"><use href="#i-flag"/></svg>Drive</button><button role="tab" data-tab="vehicle"><svg class="ic"><use href="#i-car"/></svg>Vehicle</button><button role="tab" data-tab="course"><svg class="ic"><use href="#i-route"/></svg>Course</button><button role="tab" data-tab="online"><svg class="ic"><use href="#i-users"/></svg>Online</button><button role="tab" data-tab="settings"><svg class="ic"><use href="#i-settings"/></svg>Settings</button><div class="bumpers">LB / RB to switch</div></div>
-<div id="mbody"><div class="pane" data-pane="drive"></div><div class="pane" data-pane="vehicle"></div><div class="pane" data-pane="course"><div id="courses"><small></small><button>Red Rock Pass<span>Desert trails</span></button><button>Kitchen Workshop<span>Tabletop RC</span></button><button>Playroom Speedway<span>Stunt track</span></button><button>Proving Ground<span>Handling lab</span></button></div><div id="sky"></div></div><div class="pane" data-pane="online"></div><div class="pane" data-pane="settings"></div><div class="pane" data-pane="rescue"></div></div></dialog>
+<div id="mbody"><div class="pane" data-pane="drive"></div><div class="pane" data-pane="vehicle"></div><div class="pane" data-pane="course"><div id="courses"><small></small><button>Red Rock Pass<span>Desert trails</span></button><button>Kitchen Workshop<span>Tabletop RC</span></button><button>Playroom Speedway<span>Stunt track</span></button><button>Proving Ground<span>Handling lab</span></button><button>The Backyard<span>Mud bog and rocks</span></button></div><div id="sky"></div></div><div class="pane" data-pane="online"></div><div class="pane" data-pane="settings"></div><div class="pane" data-pane="rescue"></div></div></dialog>
 <style>
 #garage{position:fixed;inset:0;z-index:5;display:grid;grid-template-columns:clamp(208px,20vw,300px) 1fr clamp(245px,22vw,320px);grid-template-rows:auto 1fr auto;gap:18px;padding:max(3vh,env(safe-area-inset-top)) max(2.6vw,env(safe-area-inset-right)) max(3vh,env(safe-area-inset-bottom)) max(2.6vw,env(safe-area-inset-left));color:#eef1f3;background:linear-gradient(180deg,#090e15 0%,#121922 52%,#090d13 100%)}
 #garage[hidden]{display:none}
@@ -407,6 +408,7 @@ body.loading #hmenu{opacity:.28;pointer-events:none}
 #home #hcourse button+button{background:linear-gradient(0deg,#0b1017f7 0%,#151b2233 80%),url('__ASSET_ROOT__/workshop.jpg') center/cover}
 #home #hcourse button+button+button{background:linear-gradient(0deg,#0b1017f7 0%,#151b2233 80%),url('__ASSET_ROOT__/playroom.jpg') center/cover}
 #home #hcourse button:nth-of-type(4){background:repeating-linear-gradient(125deg,#223443 0 19px,#315161 20px 22px,#223443 23px 34px)}
+#home #hcourse button:nth-of-type(5){background:linear-gradient(0deg,#0b1017f7 0%,#151b2233 80%),url('__ASSET_ROOT__/backyard.jpg') center/cover}
 #home .hpick button[aria-pressed=true]{border-color:#ff812e;box-shadow:0 0 0 1px #ff812e,0 0 22px #ff702b55}
 #home .hpick button:hover,#home .hpick button:focus-visible{border-color:#fff;outline:none}
 #home .hgo{padding:15px 18px;text-align:center;font:24px/1 B;text-transform:uppercase;letter-spacing:.02em;color:var(--ink);background:linear-gradient(180deg,#ff9a5c,#ff6a24);border-radius:9px;cursor:pointer;box-shadow:0 10px 30px #e9561a59;transition:transform .15s,filter .15s}
@@ -470,7 +472,7 @@ body.loading .hfoot .hload{display:flex}body.loading .hfoot .hhint{display:none}
 </div>
 <form data-pane="create" id="hcreate" hidden>
 <div><label for="hname">LOBBY NAME</label><input id="hname" maxlength="24" placeholder="Friday night crawl" autocomplete="off" enterkeyhint="go"></div>
-<div><span class="hlabel">COURSE</span><div class="hpick" id="hcourse"><button type="button" data-value="0">Red Rock Pass<span>Desert trails</span></button><button type="button" data-value="1">Kitchen Workshop<span>Tabletop RC</span></button><button type="button" data-value="2">Playroom Speedway<span>Stunt track</span></button><button type="button" data-value="3">Proving Ground<span>Handling lab</span></button></div></div>
+<div><span class="hlabel">COURSE</span><div class="hpick" id="hcourse"><button type="button" data-value="0">Red Rock Pass<span>Desert trails</span></button><button type="button" data-value="1">Kitchen Workshop<span>Tabletop RC</span></button><button type="button" data-value="2">Playroom Speedway<span>Stunt track</span></button><button type="button" data-value="3">Proving Ground<span>Handling lab</span></button><button type="button" data-value="4">The Backyard<span>Mud bog and rocks</span></button></div></div>
 <div><span class="hlabel">WHO CAN JOIN</span><div class="hpick" id="hvisible"><button type="button" data-value="1">Listed<span>Anyone can find it</span></button><button type="button" data-value="0">Private<span>Link only</span></button></div></div>
 <button class="hgo">Create &amp; drive</button>
 </form>
@@ -611,7 +613,7 @@ window.boot=(()=>{
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(show,4500)
  const tasks=new Set(['physics','modules','terrain','vehicle','map','shaders'])
  const images={},pending=[]
- if(initial===1||initial===2)for(const file of ['kitchen.jpg','oak.jpg'])tasks.add(file)
+ for(const file of [[],['kitchen.jpg','oak.jpg'],['kitchen.jpg','oak.jpg'],[],['oak.jpg']][initial])tasks.add(file)
  const total=tasks.size
  function done(task,label){
    if(!tasks.delete(task))return
@@ -631,7 +633,7 @@ window.boot=(()=>{
    }
    return images[file]
  }
- if(initial===1||initial===2)for(const file of ['kitchen.jpg','oak.jpg'])texture(file)
+ for(const file of [[],['kitchen.jpg','oak.jpg'],['kitchen.jpg','oak.jpg'],[],['oak.jpg']][initial])texture(file)
  const ready=Promise.all(pending)
  ready.catch(()=>{})
  retry.onclick=()=>location.reload()
