@@ -1,9 +1,10 @@
 import {grain} from './surface.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {cupBounds,cupPath,cookies,waffles,arches,dishes,fruit,bowls,jars,towers,pins,highRoad} from './tabletop.js'
+import {poles} from './props.js'
 const {sin,cos,PI}=Math
 
-export function furnish({part,endPart,scene,patches,box,mat,add,paint,ring,cylinder,shade,flag,placard,foil,cream,card,dark,red,blue,yellow,rand}){
+export function furnish({part,endPart,scene,patches,box,mat,add,paint,ring,cylinder,shade,foil,cream,card,dark,red,blue,yellow,rand}){
  const porcelain=mat(0xfff8df,{roughness:.17}),ink=mat(0x15395a),mint=mat(0x73cbbb,{roughness:.23})
  const orange=mat(0xfa5617),rubber=mat(0x1d2224),steel=mat(0xb1b9b9,{metalness:.72,roughness:.32})
  const glow=mat(0xffefb2,{emissive:0xffab49,emissiveIntensity:2.1})
@@ -253,16 +254,6 @@ export function furnish({part,endPart,scene,patches,box,mat,add,paint,ring,cylin
  }
  box(dark,0,5.62,44,.59,2.36,9.74,.08)
  for(const side of [-1,1])label(logo,side*.31,5.62,44,9.43,2.29,side*PI/2)
- // Keep race furniture clear of the racing line and the free-roam entries.
- for(let i=0;i<cupPath.length;i+=11){
-   const p=cupPath[i],d=6.65*Math.sign(p.bank)
-   const x=p.x-p.dz*d,z=p.z+p.dx*d
-   if(Math.abs(p.bank)>1.85){
-     box(orange,x,.063,z,.86,.12,.86,.055)
-     add(new T.ConeGeometry(.36,1.27,16),orange,x,.75,z)
-     cylinder(cream,x,.75,z,.199,.16,16)
-   }else if(Math.abs(p.bank)<.1&&i%2===0)flag(p.x-p.dz*6.5,0,p.z+p.dx*6.5,i%4?red:yellow)
- }
  // Cookie stacks and crumbs around the infield. Tops share the collider heights.
  const biscuit=mat(0xc48140,{roughness:.87}),choc=mat(0x54271c,{roughness:.36})
  const icing=mat(0xff769b,{roughness:.29}),syrup=mat(0xae4811,{roughness:.16})
@@ -313,7 +304,7 @@ export function furnish({part,endPart,scene,patches,box,mat,add,paint,ring,cylin
    }
  }
  // Bunting on toothpicks along the long straights.
- for(const [z,left,right] of [[93,-37,-19],[93,23,36],[54,-15,4],[74,-24,-9]]){
+ for(const [z,left,right] of poles){
    const mid=(left+right)/2
    for(const x of [left,right]){cylinder(card,x,2.8,z,.092,5.6,10);cylinder(red,x,.12,z,.63,.24,16)}
    tube(cream,[[left,5.4,z],[mid,4.1,z],[right,5.4,z]],.043)
@@ -326,9 +317,4 @@ export function furnish({part,endPart,scene,patches,box,mat,add,paint,ring,cylin
      const m=colors[j%4];m.side=T.DoubleSide;add(g,m,x,y,z)
    }
  }
- for(const [x,z,name,sub,dir] of [[-40,91,'WAFFLE RUN','03   /   JUMPS',2.2],[33,74,'COCOA','DRIFT   180',-PI/2],[-15,58,'CARAMEL','HAIRPIN',1.1],[-57,43,'WHISK','S   BEND',2.9],[8,58,'SUGAR RUSH','DOUBLE',1.2]])placard(x,z,name,sub,dir)
- for(const [x,z] of [[-45,-18],[-34,-31],[-46,-39],[-31,-13]]){
-   flag(x,patches[0].at(x+39,z+25),z,red)
- }
- for(const [x,z,text,sub,a] of [[-32,-2,'FLOUR ALPS','04   /   CLIMB',.18],[-17,-33,'PANTRY PASS','05   /   HIGH ROAD',.15],[28,-3,'DISH STACK','06   /   STEPS',-.36],[9,13,'KITCHEN CUP','07   /   CIRCUIT',PI],[-49,13,'ROLLING PINS','08   /   CRAWL',-.26]])placard(x,z,text,sub,a)
 }

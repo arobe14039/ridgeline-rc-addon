@@ -8,11 +8,13 @@ export function blocked(x,y,z){
 }
 
 // Sweep from the roof so a bridge above the entire boom stays overhead.
-export function clearDistance(pivot,lens){
+// `loose` answers for objects that are not part of the course, such as blocks.
+export function clearDistance(pivot,lens,loose){
  const length=pivot.distanceTo(lens),steps=Math.ceil(length/.17)
  for(let i=1;i<=steps;i++){
    const f=i/steps
-   if(blocked(pivot.x+(lens.x-pivot.x)*f,pivot.y+(lens.y-pivot.y)*f,pivot.z+(lens.z-pivot.z)*f))
+   const x=pivot.x+(lens.x-pivot.x)*f,y=pivot.y+(lens.y-pivot.y)*f,z=pivot.z+(lens.z-pivot.z)*f
+   if(blocked(x,y,z)||loose?.(x,y,z))
      return Math.max(.18,(i-1)*length/steps)
  }
  return length

@@ -3,6 +3,7 @@ import {liftMagnet,REACH} from './helicopter.js'
 import {createHoist,swing,carry} from './hoist.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {anchors} from './shared.js'
+import {overlap,strike} from './props.js'
 const {abs,max,min,hypot}=Math
 const V=T.Vector3,$=id=>document.getElementById(id)
 
@@ -46,8 +47,11 @@ export function createRescue(stages,send){
    const mesh=s.loose[i]
    return {shape,mesh,initial:mesh.position.clone(),rotation:mesh.quaternion.clone(),
     p:mesh.position.clone(),q:mesh.quaternion.clone(),inv:new T.Quaternion(),up:new V(),local:new V(),
-    range:shape.w?hypot(shape.w,shape.d):shape.h+shape.r}
+    range:shape.w?hypot(shape.w,shape.d):shape.h+shape.r,vx:0,vz:0,touch:0,
+    solid:shape.kind==='pencil'?null:{id:'toy'+i,p:mesh.position,q:mesh.quaternion,shape:[shape.kind==='fruit'?['sphere',[shape.r],[0,0,0]]:
+      shape.kind==='can'?['cylinder',[shape.h,shape.r],[0,0,0]]:['box',[shape.w,shape.h,shape.d],[0,0,0]]]}}
  }):[]
+ const cube=s=>s.kind==='book'&&s.h>.5
  let stage=null,loose=[]
  const post=new T.CylinderGeometry(.082,.125,.7,12),eye=new T.TorusGeometry(.19,.058,8,24)
  const steel=new T.MeshStandardMaterial({color:0x333943,metalness:.48})
@@ -55,7 +59,7 @@ export function createRescue(stages,send){
  const cable=new T.CylinderGeometry(.033,.033,1,7),vertical=new V(0,1,0)
  const hoists=new Map(),wire=new T.CylinderGeometry(.021,.021,1,6)
  const braid=new T.MeshStandardMaterial({color:0xaeb4b8,metalness:.6,roughness:.4})
- const lines=[],posts=new T.Group()
+ const lines=[],posts=new T.Group(),weight=[['cylinder',[.16,.33],[0,0,0]]]
  const f=new V(),arm=new V(),torque=new V()
  function course(scene,index,height){
    clear()
@@ -149,7 +153,7 @@ export function createRescue(stages,send){
      for(const o of loose){
        const {mesh,p,q,shape}=o
        mesh.position.lerp(p,t);mesh.quaternion.slerp(q,t)
-       if(shape.kind==='fruit'||mesh.position.distanceToSquared(sim.p)>(o.range+5)**2)continue
+       if(shape.kind==='fruit'||cube(shape)||mesh.position.distanceToSquared(sim.p)>(o.range+5)**2)continue
        o.inv.copy(mesh.quaternion).invert()
        o.up.set(0,1,0).applyQuaternion(o.inv)
        if(shape.kind!=='can'||abs(o.up.y)<.3)nearby.push(o)
@@ -282,6 +286,39 @@ export function createRescue(stages,send){
      }
    }
  }
+ // Balls, cans and cubes are pushed by the room server, which answers a
+ // moment later. Move them ahead of the bumper at once, and let their weight
+ // slow the vehicle. One that is wedged stops it.
+ function shove(rig,dt){
+   let hard=0
+   for(const o of loose){
+     const {shape:s,mesh}=o,p=mesh.position
+     if(s.kind==='pencil'||s.kind==='book'&&!cube(s))continue
+     if(o.touch>0&&(o.touch-=dt)<=0)o.vx=o.vz=0
+     if(p.distanceToSquared(rig.p)>(o.range+3)**2)continue
+     if(s.kind==='can'&&abs(1-2*(mesh.quaternion.x**2+mesh.quaternion.z**2))<.8)continue
+     const r=cube(s)?s.w*1.08:s.r,tall=s.h??s.r,hit=overlap(rig,p.x,p.z,r,p.y-tall,p.y+tall)
+     if(!hit)continue
+     o.touch=.4
+     if(!live){
+       rig.p.x+=hit.nx*hit.depth;rig.p.z+=hit.nz*hit.depth
+       hard=max(hard,strike(rig,hit))
+       continue
+     }
+     const bump=strike(rig,hit,s.mass,0,o.vx,o.vz),gain=bump*rig.model.mass/s.mass
+     o.vx-=hit.nx*gain;o.vz-=hit.nz*gain
+     hard=max(hard,bump)
+     const lead=hypot(p.x-hit.nx*hit.depth-o.p.x,p.z-hit.nz*hit.depth-o.p.z)
+     const give=lead>1.1?max(0,hit.depth-(lead-1.1)):hit.depth
+     p.x-=hit.nx*give;p.z-=hit.nz*give
+     const stuck=hit.depth-give
+     if(stuck>0){
+       rig.p.x+=hit.nx*stuck;rig.p.z+=hit.nz*stuck
+       strike(rig,hit,s.mass*10,0)
+     }
+   }
+   return hard
+ }
  function pull(sim,dt){
    if(own?.[2]===-2&&own[1]===me){
      sling(sim,dt,own)
@@ -307,7 +344,9 @@ export function createRescue(stages,send){
    b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);held=sign}
    b.onlostpointercapture=()=>held=0
  }
- return {course,clear,receive,menu,notify,release,update,draw,pull,height,
+ return {course,clear,receive,menu,notify,release,update,draw,pull,shove,height,
+   // What loose objects can be hit by: server toys and swinging magnets.
+   get toys(){return [...live?loose.map(o=>o.solid).filter(Boolean):[],...[...hoists].map(([id,{magnet:{p}}])=>({id:'magnet'+id,shape:weight,p:p.position,q:p.quaternion}))]},
    get hoists(){return hoists},
    magnet(){send({action:'magnet'})},
    get loaded(){return own?.[2]===-2&&!!own[1]},

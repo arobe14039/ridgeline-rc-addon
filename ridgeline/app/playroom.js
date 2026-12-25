@@ -15,7 +15,7 @@ export const playPlaces=[
  ['Vortex',105,50,'Spiral climb'],['Sky Dive',118,6,'High plunge'],['Big Air',40,-108,'Super double'],
  ['Snake Run',-39,-91,'Banked esses'],['Pit Plaza',2,4,'City rug'],['Mega Drop',0,-50,'Bed launch'],['The Loop',32,-47,'Full loop'],
  ['Wall Ride',62,-32,'Banked hairpin'],['Gap Jump',28,-20.6,'Launch ramp'],['Block City',36,17,'Play mat'],
- ['Chicane',-17,5,'S-bends'],['Turbo Straight',-42,33,'Booster'],['Sky Helix',-59,-25,'Two-turn climb'],
+ ['Chicane',-17,5,'S-bends'],['Turbo Straight',-42,33,'Booster'],['Sky Helix',-59,-21.5,'Two-turn climb'],
  ['Blanket Mountain',-33,-27,'Crawler climb'],['Bed Top',-45,-52,'Start gate'],['Toy Chest',-63,52,'Corner'],
  ['Desk Cave',55,56,'Under the desk'],['Skate Park',-38,57,'Board and ramp'],['Bean Bag Hill',-44,6,'Soft climb']
 ]
@@ -212,20 +212,23 @@ export const storybooks=Array.from({length:6},(_,i)=>[22+.6*sin(i*1.3),57.5,17-i
 let seed=91
 const rand=()=>(seed=seed*16807%2147483647)/2147483647
 export const BLOCK=2.4
-export const blocks=[]
-function tower(x,z,levels){blocks.push([x,z,levels,floor(rand()*6)])}
+// `blocks` are fixed: houses and the gate towers that hold up bunting. `towers`
+// are loose stacks and topple; they are not part of the ground.
+export const blocks=[],towers=[]
+function tower(x,z,levels,list=towers){list.push([x,z,levels,floor(rand()*6)])}
 // Downtown towers, a row of houses and the fire station lot on the rug.
 for(const [x,z,n] of [[33,-3],[36,-3,4],[39,-3,2],[43,-3.5,4],[46,-3,3],[49.5,-3,2],[33,2,2],[37,2.5,3],[44,2,5],[47,2,2],[49.5,2.5,3],[33,11,1],[49.5,11,2]])tower(x,z,n||3)
 export const houses=[[33,23],[38,23],[43,23],[48,23],[33,36],[38.5,36],[44,36],[49,36]]
-for(const [x,z] of houses)tower(x,z,1)
+for(const [x,z] of houses)tower(x,z,1,blocks)
 for(const [x,z,n] of [[13,-3,2],[15.4,-3,2],[17.8,-3,2],[20.2,-3,1],[13,-.6,1],[20.2,-.6,1],[23,-3,3]])tower(x,z,n)
 // Gate posts either side of the deck at named spots.
 export const gates=['chicane','apex','city','turbo','hump'].map(name=>{
  const m=marks[name],side=lane/2+rail+BLOCK/2+.35
  return [-1,1].map(k=>[m.x-m.dz*side*k,m.z+m.dx*side*k])
 })
-for(const pair of gates)for(const [x,z] of pair)tower(x,z,3)
-// Parked die-cast cars: x, z, quarter turns, colour index.
+for(const pair of gates)for(const [x,z] of pair)tower(x,z,3,blocks)
+// Parked die-cast cars: x, z, quarter turns, colour index. Loose, like the
+// bricks, crayons, marbles and cones below. See props.js for their physics.
 export const parked=[
  [36,18.6,0,0],[47,18.6,0,1],[29.6,3,1,2],[29.6,9,1,3],[10,-9.6,0,4],[20,-9.6,0,5],[44,-9.6,0,1],[55.6,6,1,2],[55.6,30,1,0],
  [12,43.6,0,3],[40,43.6,0,5],[61,-2,1,1],[62,44,0,2],[-8,40,1,4],[-3,46,0,3],[5,-33,0,5],[-2,-36,1,2],[30,-33,0,0],[26,-36,0,4],[-56,14,1,1],[-30,-6,0,3],
@@ -240,20 +243,24 @@ export const bricks=[[-50,46],[-12,-33],[62,46],[10,52],[-28,-8]].flatMap(([cx,c
 for(const {x,z,dx,dz,i,name} of jumps){
  const side=name==='bigAir'||name==='triple'?1:-1
  const u=x-dz*side*8,v=z+dx*side*8
- blocks.push([u,v,2+i%3,i%6])
+ towers.push([u,v,2+i%3,i%6])
  parked.push([u+dx*2.5,v+dz*2.5,dx?1:0,(i+2)%6])
 }
 for(const [x,z] of [[-106,80],[-92,94],[94,79],[94,-83],[-91,-82],[-100,-54],[105,50]]){
- for(let i=-2;i<=2;i++)blocks.push([x+i*2.6,z,1+2*(2-abs(i)),i+2])
+ for(let i=-2;i<=2;i++)towers.push([x+i*2.6,z,1+2*(2-abs(i)),i+2])
 }
 // Upright posts with solid sides: x, z, radius, height.
 export const posts=[
  ...[-1,1].flatMap(sx=>[-1,1].map(sz=>[desk.x+sx*(desk.w/2-1.4),desk.z+sz*(desk.d/2-1.4),1.1,desk.h])),
  ...[-1,1].flatMap(sx=>[-1,1].map(sz=>[52+sx*5.2,41+sz*5.2,.8,12])),
  [70,-8,2.2,40],[66,60,3,9],[-24,-60,3,bedTop+6],
- ...[[27,-27.2],[31,-27.2],[27,-14],[31,-14]].map(([x,z])=>[x,z,.75,1.9]),
  ...[[14,8],[21,10.5],[3,21.5],[23,21.5],[3,37.6],[23,37.6],[40,12]].map(([x,z])=>[x,z,1.5,5.2])
 ]
+export const cones=[[27,-27.2],[31,-27.2],[27,-14],[31,-14]]
+// Crayons: x, z, turn, colour. Marbles: x, z, colour.
+export const crayons=[[-10,50],[8,-29],[60,-12],[-60,34],[-23,-9]].flatMap(([cx,cz])=>
+ Array.from({length:5},(_,i)=>[cx+rand()*7-3.5,cz+rand()*6-3,rand()*PI,i]))
+export const marbles=Array.from({length:14},(_,i)=>[-66+rand()*130,44+rand()*18,i%4])
 // Loose toys simulated by the room server. Same kinds as the kitchen.
 export const playItems=[
  ...[0,1,2].flatMap(i=>[0,1].map(j=>({kind:'book',x:43,y:.9+j*1.8,z:14.6+i*2.4,w:.9,h:.9,d:.9,mass:.16}))),
@@ -263,7 +270,7 @@ export const playItems=[
  {kind:'fruit',x:4,y:.85,z:-30,r:.85,mass:.1},
  {kind:'fruit',x:-12,y:1.5,z:52,r:1.5,mass:.2}
 ]
-export const playAnchors=[[-112,50],[-70,101],[70,101],[108,23],[108,-68],[47,-98],[-65,-98],[-111,-47],[-2,-6],[-33,-10],[-33,-44],[-50,42],[30,-30],[46,44],[-18,48],[62,-12],[8,24],[-59,-25],[66,-58],[-8,-58]]
+export const playAnchors=[[-112,50],[-70,101],[70,101],[108,23],[108,-68],[47,-98],[-65,-98],[-111,-47],[-2,-6],[-28.5,-9],[-37,-46],[-50,42],[30,-30],[46,44],[-18,48],[62,-12],[8,24],[-55.5,-25],[66,-58],[-8,-58]]
 
 const bins=new Map()
 function zone(x,z,w,d,fn){
@@ -282,9 +289,7 @@ zone(board.x,board.z,board.length,board.width,u=>board.h+max(0,abs(u)-board.leng
 zone(board.x+board.length/2+4.5,board.z,9,4.4,u=>max(0,board.h+.9-(u+4.5)*.36))
 zone(pillow.x,pillow.z,pillow.w,pillow.d,(u,v)=>bedTop+pillow.h*sqrt(max(0,1-(2*u/pillow.w)**2-(2*v/pillow.d)**2)))
 for(const [x,z,w,d,h] of storybooks)zone(x,z,w,d,()=>h)
-for(const [x,z,w,d,h] of bricks)zone(x,z,w,d,()=>h)
 for(const [x,z,n] of blocks)zone(x,z,BLOCK,BLOCK,()=>n*BLOCK)
-for(const [x,z,q] of parked)zone(x,z,q?1.2:2.5,q?2.5:1.2,()=>.78)
 for(const [x,z,r,h] of posts)zone(x,z,r*2,r*2,(u,v)=>u*u+v*v<=r*r?h:0)
 export function floorAt(x,z){
  if(offRoom(x,z))return wallHeight

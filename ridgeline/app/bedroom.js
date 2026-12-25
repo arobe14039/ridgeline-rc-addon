@@ -6,8 +6,10 @@ import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {track,marks,jumps,loop,lane,rail,deck,bedTop,roomWidth,roomDepth,wallHeight,bed,chest,shelf,desk,beanBag,board,
- blanket,blanketHeight,pillow,storybooks,playHeight,floorAt,deckAt,playItems} from './playroom.js'
+ blanket,blanketHeight,pillow,storybooks,playHeight,playItems} from './playroom.js'
 import {stock} from './toys.js'
+import {debris,legs,archHeights,archShift,boosters,trainAt} from './props.js'
+import {drawDebris} from './debris.js'
 const {sin,cos,PI,abs,max,min,hypot,atan,atan2}=Math
 export function* playroomSteps(){
  const scene=new T.Scene(),loader=new T.TextureLoader()
@@ -62,6 +64,14 @@ export function* playroomSteps(){
    target=loose[index]=group
  }
  const endPart=()=>{target=null}
+ // Build one loose object around its own origin.
+ function piece(draw){
+   target=new T.Group();target.userData.inverse=new T.Matrix4()
+   draw()
+   const parts=target.children.map(o=>({geometry:o.geometry,material:o.material}))
+   target=null
+   return parts
+ }
  // Geometry arrives in world space and is merged per material.
  function put(g,m){
    if(target){
@@ -388,7 +398,7 @@ export function* playroomSteps(){
    put(g.applyMatrix4(matrix.makeBasis(X,Y,Z).setPosition(
      f.c.x+f.dx*along-f.dz*lat,f.c.y+f.bank*lat+lift,f.c.z+f.dz*along+f.dx*lat)),m)
  }
- for(const list of frames){
+ for(const [run,list] of frames.entries()){
    const body=new T.Mesh(ribbon(list),plastic)
    body.castShadow=body.receiveShadow=true;scene.add(body)
    for(const [i,f] of list.entries()){
@@ -401,15 +411,10 @@ export function* playroomSteps(){
      }
      if(i%10!==5)continue
      // Trestles wherever the deck leaves the ground, unless another deck is below.
-     const brace=[]
-     for(const s of [-1,1]){
-       const lat=s*(K+.38),x=f.c.x-f.dz*lat,z=f.c.z+f.dx*lat
-       const top=f.c.y+f.bank*s*K-deck,ground=floorAt(x,z)
-       // Even a floor-level lane needs clearance under a flyover.
-       if(top-ground<.9||ground>20||deckAt(x,z,top-2.2,1.2)>-Infinity)continue
+     const brace=legs[run].filter(leg=>leg.i===i)
+     for(const {x,z,top,ground} of brace){
        box(strut,x,(top+ground)/2,z,.5,top-ground,.5,.08)
        box(joiner,x,ground+.08,z,1.3,.16,1.3,.05)
-       brace.push(s)
      }
      if(brace.length)mount(new T.BoxGeometry(.6,.3,2*K+1.3),strut,f,0,-deck-.15)
    }
@@ -441,7 +446,8 @@ export function* playroomSteps(){
  add(new T.PlaneGeometry(9,2.2),plateText('THE LOOP',9,2.2,'#ffd21f','#1b2430'),loop.x-.8,top+2.1,lz,0,-PI/2)
  box(joiner,loop.x-.5,top+2.1,lz,.5,2.6,9.4,.1)
  // Arch over the deck at a named mark, facing oncoming cars.
- function arch(name,along,text,back,ink,height=5.2,lights=false){
+ function arch(name,text,back,ink,lights=false){
+   const along=archShift(name),height=archHeights[name]
    const m=marks[name],f={c:new T.Vector3(m.x+m.dx*along,m.y,m.z+m.dz*along),dx:m.dx,dz:m.dz,slope:0,bank:0}
    const K=lane/2+rail+.55
    for(const s of [-1,1]){
@@ -455,7 +461,7 @@ export function* playroomSteps(){
      mount(new T.SphereGeometry(.34,16,12),mat(color,{emissive:color,emissiveIntensity:1.6}),f,i*1.1,height-.75,-.5)
  }
  for(const [name,title] of [['whoops','WHOOPS ×7'],['double','DOUBLE'],['triple','TRIPLE'],['plunge','SKY DIVE'],['rollers','ROLLERS'],['bigAir','BIG AIR'],['switch','SNAKE RUN']]){
-   arch(name,-1,title,name==='plunge'?'#1962d5':'#22234a','#ffdf44',5.7)
+   arch(name,title,name==='plunge'?'#1962d5':'#22234a','#ffdf44')
  }
  // Each jump gets a striped crown and alternating rail tabs. Concentric
  // hoops frame the long jumps without obstructing the landing zone.
@@ -476,10 +482,10 @@ export function* playroomSteps(){
    const outside=Math.sign(f.bank)
    mount(new T.BoxGeometry(.52,.065,.29),Math.floor(f.travelled/2)%2?white:red,f,outside*(f.half-.16),.035)
  }
- arch('start',0,'START','#1b2430','#ffffff',5.4,true)
- arch('drop',-2.5,'MEGA DROP','#ffd21f','#1b2430',5)
- arch('launch',1,'GAP JUMP','#e0372b','#ffffff',4.8)
- arch('hairpin',2,'WALL RIDE','#1859c9','#ffffff',4.8)
+ arch('start','START','#1b2430','#ffffff',true)
+ arch('drop','MEGA DROP','#ffd21f','#1b2430')
+ arch('launch','GAP JUMP','#e0372b','#ffffff')
+ arch('hairpin','WALL RIDE','#1859c9','#ffffff')
  yield
  // Chequered start line and chevrons.
  const chequer=mat(0xffffff,{roughness:.6,map:paint(256,64,(c,w,h)=>{
@@ -502,7 +508,7 @@ export function* playroomSteps(){
  })})
  const glow=mat(0x8fe6ff,{emissive:0x35c8ff,emissiveIntensity:2.2})
  const wheels=[]
- for(const name of ['boost','turbo','sprint','north','climb']){
+ for(const name of boosters){
    const k=marks[name],f={c:new T.Vector3(k.x+k.dx*1.5,k.y,k.z+k.dz*1.5),dx:k.dx,dz:k.dz,slope:0,bank:0}
    const K=lane/2+rail
    for(const s of [-1,1]){
@@ -537,7 +543,10 @@ export function* playroomSteps(){
  const kit={T,scene,put,add,box,faceUV,cylinder,ball,mat,paint,shade,part,endPart,rand,plateText,RoundedBoxGeometry,
    white,cream,dark,red,blue,yellow,green,steel,spine,wood,joiner,strut}
  yield
- const animate=stock(kit)
+ const {animate,models}=stock(kit)
+ yield
+ const props=drawDebris(scene,debris[2],spec=>piece(()=>models[spec.kind](spec)))
+ const train=[0,1,2].map(()=>({x:0,z:0,r:.85,y0:-.3,y1:1.9}))
  for(const [m,parts] of batches){
    yield
    const item=new T.Mesh(mergeGeometries(parts),m)
@@ -550,11 +559,12 @@ export function* playroomSteps(){
  const flecks=new T.Points(dust,new T.PointsMaterial({size:.05,color:0xfff0c8,transparent:true,opacity:.5,depthWrite:false}))
  scene.add(flecks)
  let time=0
- return {scene,height:playHeight,solid:playHeight,loose,items:playItems,update(dt,x=0,z=0){
+ return {scene,height:playHeight,solid:playHeight,loose,items:playItems,props,train,update(dt,x=0,z=0){
    follow(sun,x,z,17,32,-31)
    time+=dt
    flecks.position.set(.6*sin(time*.4),.3*sin(time*.6),.3*cos(time*.55))
    for(const w of wheels)w.rotation.y+=w.userData.spin*dt
    animate(time)
+   train.forEach((o,i)=>{const at=trainAt(time,i);o.x=at.x;o.z=at.z})
  }}
 }

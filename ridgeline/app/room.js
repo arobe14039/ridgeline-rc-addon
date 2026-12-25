@@ -15,7 +15,7 @@ const stages=[null,
 ]
 const grounds=[]
 // Sampled from buildWorld to avoid blocking every room on first anchor use.
-export const rockLevels=[-0.46786,0.50742,5.27561,1.7793,7.73685,9.43304,4.47339,4.86011,17.23828,-0.8254]
+export const rockLevels=[-0.46786,0.50742,5.27561,1.7793,7.73685,7.63393,5.29875,5.10147,19.36692,-0.82958]
 const round=n=>Math.round(n*1000)/1000
 const xyz=v=>[v.GetX(),v.GetY(),v.GetZ()]
 const bodyPos=s=>[s.state[1],s.state[7],s.state[2]]
@@ -24,6 +24,10 @@ const hoist=s=>s?.state?.[18]===2
 // Neither the helicopter nor the plane is towed, lifted or pushes props.
 const airborne=s=>hoist(s)||s?.state?.[18]===5
 const parked=s=>!s?.state||s.state[46]||Date.now()-s.lastUpdate>1500
+// Resting places of light course objects, reported by the driver who hit them.
+// Cosmetic: nothing in this file reads them back.
+const validRow=r=>Array.isArray(r)&&r.length===8&&Number.isInteger(r[0])&&r[0]>=0&&r[0]<4000&&
+ r.every(n=>Number.isFinite(n)&&(n===r[0]||abs(n)<200))&&abs(hypot(...r.slice(4))-1)<.05
 const send=(s,msg)=>{if(s.readyState===1)s.send(JSON.stringify(msg))}
 
 // Jolt runs once per populated kitchen. Truck motion is a kinematic input.
@@ -123,7 +127,7 @@ export {kitchenWorld}
 // for a prop or another driver.
 export function sharedRoom(room){
  let physics=null,epoch=0,links=[],requests=[],tick=0,prev=[],sag=0,roll=0,v=0,w=0
- const drivers=room.drivers
+ const drivers=room.drivers,settled=new Map()
  const driver=id=>[...drivers].find(s=>s.id===id)
  const involved=(l,s)=>l.a===s.id||l.b===s.id
  const busy=s=>links.some(l=>involved(l,s))
@@ -135,7 +139,7 @@ export function sharedRoom(room){
  function reset(dispose=false){
    const generation=++epoch
    physics?.dispose();physics=null;links=[];requests=[];prev=[]
-   sag=roll=v=w=tick=0
+   sag=roll=v=w=tick=0;settled.clear()
    if(!dispose&&stages[room.course])kitchenWorld(room.course).then(next=>{
      if(epoch!==generation)next.dispose()
      else physics=next
@@ -258,6 +262,15 @@ export function sharedRoom(room){
      return true
    })
  }
+ function settle(s,rows){
+   if(!Array.isArray(rows)||rows.length>8||!rows.every(validRow))return
+   for(const row of rows)settled.set(row[0],row)
+   for(const d of drivers)if(d!==s)send(d,{props:rows,revision:room.revision})
+ }
+ // A driver who joins late sees the course as the others left it.
+ function welcome(s){
+   if(settled.size)send(s,{props:[...settled.values()],revision:room.revision})
+ }
  function broadcast(){
    const objects=physics?.snapshot()||[]
    const changed=[]
@@ -276,7 +289,7 @@ export function sharedRoom(room){
    tick++
  }
  reset()
- return {release,reset,action,advance,broadcast}
+ return {release,reset,action,advance,broadcast,settle,welcome}
 }
 export function updateTruck(s,a){
  const key=a.slice(17,44).join(',')
