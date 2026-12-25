@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.71.0
+
+- The Kitchen's coffee cans, oranges and tire stacks are now real 3D scans. The cans carry a real label, ribbed steel sides and a plastic lid, the oranges have pitted peel and a stem, and the tires have real tread.
+- The Kitchen's traffic cones are rebuilt like RC scale rubber ones: a hollow, scuffed shell with two reflective sleeves on a heavy black base.
+- Coffee cans are their real size, a little shorter than the tins they replace.
+
 ## 1.70.1
 
 - Split screen on iPad: shadows and lighting come back as bright as before if the iPad resets its graphics when a second player joins. Before, reflected light was lost until the page reloaded.

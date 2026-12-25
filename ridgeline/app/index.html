@@ -788,7 +788,7 @@ window.boot=(()=>{
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(show,4500)
  const tasks=new Set(['physics','modules','terrain','vehicle','map','shaders'])
  const images={},pending=[]
- const parcel=[,'scans-kitchen.bin',,,'scans.bin'][initial],pictures=[[],['kitchen.jpg','oak.jpg',...['photo-sack','photo-concrete','scan-kitchen-color','scan-kitchen-relief','scan-kitchen-gloss'].map(name=>name+'.webp')],['kitchen.jpg','oak.jpg'],[],['rock','bark','soil','grass','boards','concrete','brick','sky'].map(name=>'photo-'+name+'.webp')][initial]
+ const parcel=[,'scans-kitchen.bin',,,'scans.bin'][initial],pictures=[[],['kitchen.jpg','oak.jpg',...['photo-sack','photo-concrete','scan-kitchen-color','scan-kitchen-relief','scan-kitchen-gloss','scan-pantry-color','scan-pantry-relief','scan-pantry-gloss'].map(name=>name+'.webp')],['kitchen.jpg','oak.jpg'],[],['rock','bark','soil','grass','boards','concrete','brick','sky'].map(name=>'photo-'+name+'.webp')][initial]
  if(parcel)tasks.add(parcel)
  for(const file of pictures)tasks.add(file)
  const total=tasks.size
