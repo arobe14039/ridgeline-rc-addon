@@ -1,5 +1,6 @@
 // Home screen: find, start or join a lobby before any connection is made.
 // The pure helpers at the top are shared with the tests.
+import {nextInRows,regain,selected} from './menu.js'
 export const courseNames=['Red Rock Pass','Kitchen Workshop','Playroom Speedway','Proving Ground','The Backyard']
 export function roomCode(){
  return Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
@@ -244,17 +245,15 @@ export function createHome({enter,ready:named}){
        setTimeout(()=>fading=false,900)
      },750)
    },
-   pad(hit,move){
-     const key=Array.from(keypad.children).indexOf(document.activeElement)
-     // Up and down move between the rows of seven letters.
-     const row=key<0?0:hit(12)?-7:hit(13)?7:0
-     if(row&&keypad.children[key+row])keypad.children[key+row].focus()
-     else if(row)(row<0?$('hback'):$('hracego').querySelector('.hgo')).focus()
-     else if(move)step(move)
-     else if(hit(0)){
-       const el=document.activeElement
-       if(el?.tagName==='BUTTON'&&root.contains(el))el.click()
-       else step(1)
+   // Only buttons: a controller cannot type.
+   pad(hit,dx,dy){
+     const list=[...layer(),...view?[]:root.querySelectorAll('.hfoot button')].filter(el=>el.tagName==='BUTTON'&&el.offsetParent)
+     if(dx||dy){
+       if(!list.length||regain(list))return
+       const next=list[nextInRows(list.map(b=>b.getBoundingClientRect()),list.indexOf(selected()),dx,dy)]
+       next.focus({preventScroll:true});next.scrollIntoView({block:'nearest'})
+     }else if(hit(0)){
+       if(!regain(list))selected().click()
      }else if(hit(1)&&view)back()
    }
  }

@@ -307,6 +307,8 @@ During a jump, the steering stick also tilts the car. Push it **left or right** 
 
 For the nose, pull the **left stick back** to raise the nose or push it forward to lower the nose. Keyboard: **Down arrow** raises the nose, **Up arrow** lowers it (use W/S for throttle separately). Phone: drag the **RC wheel down** to raise the nose or up to lower it. Air control responds immediately and strongly while the wheels and body are off the ground, so a short pull visibly corrects a nose dive. It is not auto-leveling: holding input keeps rotating past level. Release to stop requesting pitch torque; push the other way to counter rotation. The helicopter and the loop rail keep their existing handling.
 
+With a controller, LB and RB switch menu tabs. The D-pad or left stick selects inside the tab, A chooses and B closes.
+
 The first connected driver in each room hosts it. Open the game menu (Esc or Xbox Menu), select **Course** and pick **Kitchen Workshop**, **Playroom Speedway**, **Red Rock Pass**, **The Backyard** or **Proving Ground**. Everyone in the room moves to the new course. Use the D-pad and A on a controller. Drivers joining later load the current course. If the host leaves, the longest-connected remaining driver takes over. Empty rooms and server restarts reset the course to Kitchen Workshop.
 
 Both trucks start in 4H. Shift with G or Xbox X. Use 4L on the ramps and book steps. The edge of the table triggers recovery. Use R or Xbox B to recover manually.

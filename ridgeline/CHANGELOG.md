@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.69.1
+
+- The Swift A1 and the Balsa Biplane no longer turn invisible when the page reloads, such as after an update. Before, they stayed invisible through every course change that followed.
+
+## 1.69.0
+
+- Xbox controller menus: only LB and RB change tabs. The D-pad and left stick move inside the open tab, in all four directions, and repeat while held.
+- The selected item always has a bright outline. It no longer disappears after using a mouse, in split screen, or when the selected button goes away.
+- Every button in the menu, Rescue, home screen and race lobby can be reached, and the whole tab scrolls into view.
+- The **LB RB to switch** hint is larger, at the top of the tabs, and also shows in split screen and narrow windows.
+- The Online tab starts with the room buttons, then best times, then drivers.
+- **Copy room link** works on connections without https.
+
 ## 1.68.0
 
 - **Race** on the home screen now asks whether to create a room or join one by code. The race lobby shows a four-letter room code beside **Invite**, and typing it on another device joins that race.
