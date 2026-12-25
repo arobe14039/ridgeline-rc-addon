@@ -22,6 +22,7 @@ import {items} from './shared.js'
 import {playPlaces,playRegion,offRoom,guard,pilot,roomWidth,roomDepth,marks,dropStart,chartColor,loop,lane} from './playroom.js'
 import {createStunts} from './stunts.js'
 import {tablePlaces,tableCenter,tableDepth,cupStart,cupStarts,offTable,bumpProps,tableRegion,raceLine} from './tabletop.js'
+import {offroadChart,south as worktopEnd} from './offroad.js'
 import {createGarage} from './garage.js'
 import {tune,clean} from './tuning.js'
 import {worldSteps,tiles,places as rockPlaces,region as rockRegion,wash,extent as rockExtent,south,offWorld,cells} from './world.js'
@@ -828,7 +829,7 @@ function tip(){
  if(course===3)return 'Pick a start for each handling test. Performance in Settings exports the last 90 seconds of wheel data.'
  if(sporty())return course===1?'Follow the cream arrows. Ease off over the jumps, and tap the brake as you turn in to drift.':'Hold the throttle, steer in and tap the brake to slide. Ease the steering back to straighten out.'
  if(course===2)return 'Launch from the bed down the Mega Drop, hold the throttle through the loop and line up early for the Gap Jump.'
- return course===1?'Take 4L up the Flour Alps or over Pantry Pass. The Kitchen Cup circuit is south, in 4H.':'Use 4L for rock climbs and 4H for open ground. The rally track is south, through the pass behind Dry Lake.'
+ return course===1?'Take 4L up the Flour Alps or over Pantry Pass. Past them lie the Spud Quarry, the sink, the hob and the Chopping Block. The Kitchen Cup circuit is south, in 4H.':'Use 4L for rock climbs and 4H for open ground. The rally track is south, through the pass behind Dry Lake.'
 }
 function startPoints(){
  if(selection===PLANE)return runways[course].map(r=>button(r.name,act(()=>{if(trials.active)trials.exit();teleport({...threshold(r),strip:true});challenge.renew()})))
@@ -841,7 +842,7 @@ function startPoints(){
  if(course===3)return stations.map(([name,x,z])=>button(name,go(()=>freeSpot({x,z,a:0}),false)))
  if(course===1&&sporty())return [...cupStarts].map(([name,spot])=>button(name,go(()=>freeSpot(spot))))
  if(!course&&selection!==2)return [button('Rally start line',go(()=>freeSpot(rallyStart)))]
- if(course===4&&selection!==2)return events.filter(e=>e.course===4&&!e.ring&&eligible(e,sim.model.body)).map(e=>button(e.name,act(()=>{
+ if((course===4||course===1)&&selection!==2)return events.filter(e=>e.course===course&&!e.ring&&eligible(e,sim.model.body)).map(e=>button(e.name,act(()=>{
    if(low!==!!e.crawl)shift()
    const start=freeSpot(e.start)
    teleport(start);safe.push(start)
@@ -1036,7 +1037,8 @@ for(let j=0;j<cells;j++){
    if(abs(rallyLine(u,v))<rallyHalf)image.data.set([244*light,206*light,150*light],ink)
  }else{
    let rgb
-   if(abs(raceLine(u,v))<4.8)rgb=[216,136,58]
+   if(v<worktopEnd)rgb=offroadChart(u,v)
+   else if(abs(raceLine(u,v))<4.8)rgb=[216,136,58]
    else if(abs(u)<24&&abs(v-32)<5)rgb=[48,86,107]
    else if(abs(v+37)<3.2&&abs(u)<26)rgb=[182,135,61]
    else if(u< -23&&v< -3&&h>.04)rgb=[183,175,158]

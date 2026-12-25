@@ -617,8 +617,9 @@ window.boot=(()=>{
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(show,4500)
  const tasks=new Set(['physics','modules','terrain','vehicle','map','shaders'])
  const images={},pending=[]
- if(initial===4)tasks.add('scans.bin')
- for(const file of [[],['kitchen.jpg','oak.jpg'],['kitchen.jpg','oak.jpg'],[],['rock','bark','soil','grass','boards','concrete','brick','sky'].map(name=>'photo-'+name+'.webp')][initial])tasks.add(file)
+ const parcel=[,'scans-kitchen.bin',,,'scans.bin'][initial],pictures=[[],['kitchen.jpg','oak.jpg',...['photo-sack','photo-concrete','scan-kitchen-color','scan-kitchen-relief','scan-kitchen-gloss'].map(name=>name+'.webp')],['kitchen.jpg','oak.jpg'],[],['rock','bark','soil','grass','boards','concrete','brick','sky'].map(name=>'photo-'+name+'.webp')][initial]
+ if(parcel)tasks.add(parcel)
+ for(const file of pictures)tasks.add(file)
  const total=tasks.size
  function done(task,label){
    if(!tasks.delete(task))return
@@ -642,8 +643,8 @@ window.boot=(()=>{
  function data(file){
    return parcels[file]??=fetch(urls[file]).then(r=>{if(!r.ok)throw Error(file+' '+r.status);return r.arrayBuffer()}).then(b=>{done(file);return b})
  }
- for(const file of [[],['kitchen.jpg','oak.jpg'],['kitchen.jpg','oak.jpg'],[],['rock','bark','soil','grass','boards','concrete','brick','sky'].map(name=>'photo-'+name+'.webp')][initial])texture(file)
- if(initial===4)pending.push(data('scans.bin'))
+ for(const file of pictures)texture(file)
+ if(parcel)pending.push(data(parcel))
  const ready=Promise.all(pending)
  ready.catch(()=>{})
  retry.onclick=()=>location.reload()

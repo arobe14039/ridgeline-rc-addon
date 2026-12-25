@@ -1,6 +1,7 @@
 // What a tire is rolling on, for the sound of it. Grip lives with each course.
 import {rallyRoad} from './rally.js'
 import {deckAt,floorAt,rug,blanket,bed,beanBag,pillow} from './playroom.js'
+import {offroadSurface,south} from './offroad.js'
 import {stackAt,relief,soil,lap,laneHalf,patio,pool,fence} from './yard.js'
 const {abs,max,hypot}=Math
 const inside=(o,x,z)=>abs(x-o.x)<o.w/2&&abs(z-o.z)<o.d/2
@@ -12,6 +13,7 @@ const courses=[
    return slope>.45?'stone':'dirt'
  },
  (x,z)=>{
+   if(z<south)return offroadSurface(x,z)
    if(z< -3&&z> -47&&x> -55&&x< -23&&!(z< -33&&z> -41&&x> -26))return 'paper'
    if(z< -6&&z> -40&&abs(x-32)<4.6)return 'stone'
    if(abs(x-10)<5&&z<1&&z> -19)return 'paper'

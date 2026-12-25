@@ -28,6 +28,7 @@ Source files are under [ridgeline/app](../ridgeline/app).
 | Image pipeline | quality.js, render.js, lighting.js, surface.js | HDR target, contact shading, depth of field, bloom, film curve, reflection probes, snapped shadow cameras and procedural surface grain |
 | Red Rock Pass | world.js, rally.js, rallyscape.js, weather.js | Terrain mesh, rally road path and heights, trackside objects, desert vegetation, lighting, weather and particles |
 | Kitchen Workshop | tabletop.js, kitchen.js, workshop.js | Surface heights, grip, kitchen scenery and Kitchen Cup |
+| Kitchen offroad end | offroad.js, offroadscape.js, tops.js, scans-kitchen.bin | Layout and surfaces, drawing, tops of the scanned objects the trucks climb, and their shapes. Built by tools/build-kitchen-scans.mjs |
 | The Backyard | yard.js, backyard.js, garden.js, finds.js, scans.js, scans.bin | Ground height, obstacles, mud drag and grip, loose object positions; terrain, deforming mud and grass; fence, house and garden models; loose items; scanned objects, packed with their scan-*.webp textures by tools/pack-scans.mjs. photo-*.webp hold photographed color with height in the alpha channel |
 | Playroom Speedway | playroom.js, bedroom.js, toys.js, stunts.js | Track layout, lane surfaces, scenery, toys, boosters, rail contacts, demo driver and loop traversal |
 | Time trials | trials.js, crawls.js, ghost.js, gates.js, challenge.js | Checkpoints from the track layouts, lap clock, saved laps, HUD and ghost car. Raise RULES in trials.js when handling changes make old laps unfair |

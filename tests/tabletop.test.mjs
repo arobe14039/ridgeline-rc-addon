@@ -39,7 +39,7 @@ test('extended kitchen counter with room for the original spawn lanes',()=>{
  for(const s of [-1,1]){
    assert.equal(offTable(59*s,54*s,.55),false)
    assert.equal(offTable(60*s,0,.55),true)
-   assert.equal(offTable(0,s>0?99:-55,.55),true)
+   assert.equal(offTable(0,s>0?99:-115,.55),true)
  }
  for(let i=-3;i<=3;i++)assert.equal(height(i*2.65,0),0)
  assert.equal(tableRegion(-21,-37)[0],'Pantry Pass')

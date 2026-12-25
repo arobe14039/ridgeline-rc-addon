@@ -69,3 +69,48 @@ export function loose(name,s,{rx=0,ry=0,rz=0,y=0}={}){
  const m=new T.Matrix4().compose(new T.Vector3(0,y,0),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz,'YXZ')),new T.Vector3(s,s,s))
  return parts(name).map(({geometry,material})=>({geometry:geometry.clone().applyMatrix4(m),material}))
 }
+
+// ---- Shared sets ------------------------------------------------------------------
+// Scans that share one picture merge into one mesh, however many there are.
+// Written by tools/build-kitchen-scans.mjs, in game units, standing on y = 0.
+function unpack(buffer){
+ const {head,at}=read(buffer),shapes=new Map()
+ for(const [id,{size,vertices:n,indices,p,n:q,u,i}] of Object.entries(head)){
+   const g=new T.BufferGeometry()
+   g.setAttribute('position',new T.BufferAttribute(Float32Array.from(new Int16Array(buffer,at+p,n*3),(v,k)=>v/32767*size[k%3]),3))
+   g.setAttribute('normal',new T.BufferAttribute(Float32Array.from(new Int8Array(buffer,at+q,n*3),v=>v/127),3))
+   g.setAttribute('uv',new T.BufferAttribute(Float32Array.from(new Uint16Array(buffer,at+u,n*2),v=>v/65535),2))
+   g.setIndex(new T.BufferAttribute(new Uint16Array(buffer,at+i,indices),1))
+   shapes.set(id,g)
+ }
+ return shapes
+}
+// `ready` resolves to the shapes by id. The material can be used before that.
+export function scanSet(name){
+ const at=part=>picture('scan-'+name+'-'+part+'.webp',part==='color'),gloss=at('gloss')
+ const material=new T.MeshStandardMaterial({map:at('color'),normalMap:at('relief'),roughnessMap:gloss,metalnessMap:gloss,roughness:1,metalness:1,vertexColors:true})
+ return {material,ready:globalThis.boot.data('scans-'+name+'.bin').then(unpack)}
+}
+// One geometry from many placed copies: [{id, matrix, tint}].
+export function gather(shapes,list){
+ let points=0,corners=0
+ for(const {id} of list){const g=shapes.get(id);points+=g.attributes.position.count;corners+=g.index.count}
+ const pos=new Float32Array(points*3),nor=new Float32Array(points*3),uv=new Float32Array(points*2),col=new Float32Array(points*3).fill(1),index=new Uint32Array(corners)
+ const v=new T.Vector3(),m=new T.Matrix3()
+ let at=0,k=0
+ for(const {id,matrix,tint} of list){
+   const g=shapes.get(id),{position:P,normal:N,uv:U}=g.attributes
+   m.getNormalMatrix(matrix);uv.set(U.array,at*2)
+   for(let i=0;i<P.count;i++){
+     v.fromBufferAttribute(P,i).applyMatrix4(matrix).toArray(pos,(at+i)*3)
+     v.fromBufferAttribute(N,i).applyMatrix3(m).normalize().toArray(nor,(at+i)*3)
+     if(tint)tint.toArray(col,(at+i)*3)
+   }
+   for(let i=0;i<g.index.count;i++)index[k++]=at+g.index.array[i]
+   at+=P.count
+ }
+ const out=new T.BufferGeometry()
+ for(const [name,data,n] of [['position',pos,3],['normal',nor,3],['uv',uv,2],['color',col,3]])out.setAttribute(name,new T.BufferAttribute(data,n))
+ out.setIndex(new T.BufferAttribute(index,1))
+ return out
+}
