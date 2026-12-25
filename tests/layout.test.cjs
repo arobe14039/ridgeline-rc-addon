@@ -4,13 +4,15 @@ const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const url=process.env.GAME_URL||'http://localhost:3000'
 const controls=['#map','#dash','#recover','#camera','#rescue','#garageBtn','#online','#menu','#joinLocal','#drift','#collective','.pedals [data-key=s]','.pedals [data-key=w]','#steeringWheel','#trial','#challenge']
+// Touch screens move the tilt or altitude readout out of the dashboard.
+const phone=[...controls,'#lean']
 const problems=[]
 const measure=list=>list.map(s=>[s,document.querySelector(s)]).filter(([,e])=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden').map(([s,e])=>{const r=e.getBoundingClientRect();return [s,r.left,r.top,r.right,r.bottom]})
 function check(boxes,width,height,touch,label){
  assert.ok(boxes.length>5,label+' shows its controls')
  for(const [s,l,t,r,b] of boxes){
    if(!(l>=0&&t>=0&&r<=width&&b<=height))problems.push(label+': '+s+' is off screen')
-   if(touch&&!['#dash','#trial','#challenge'].includes(s)&&(r-l<44||b-t<44))problems.push(label+': '+s+' is under 44 px')
+   if(touch&&!['#dash','#lean','#trial','#challenge'].includes(s)&&(r-l<44||b-t<44))problems.push(label+': '+s+' is under 44 px')
  }
  boxes.forEach((a,i)=>boxes.slice(i+1).forEach(b=>
    a[3]<=b[1]+.5||b[3]<=a[1]+.5||a[4]<=b[2]+.5||b[4]<=a[2]+.5||problems.push(label+': '+a[0]+' overlaps '+b[0])))
@@ -25,7 +27,7 @@ function check(boxes,width,height,touch,label){
    await page.route('**/game.js',async r=>{
      const response=await r.fetch()
      const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replaceAll('gl.compileAsync(','Promise.resolve(').replace('if(!laptop)trailCamera','if(false)trailCamera').replaceAll('gl.render(scene,cam)','void 0')+
-     '\nwindow.tick=n=>{for(let i=0;i<n;i++)frame(last+20);return {z,speed,steer:sim.steer,keys:Object.keys(keys).filter(k=>keys[k]),view}};window.pick=i=>{choose(i);frame(last+20)};window.near=()=>{teleport({x:-30,z:20,a:0});frame(last+20);teleport({x:-17,z:44,a:-Math.PI/2});frame(last+20)}'
+     '\nwindow.tick=n=>{for(let i=0;i<n;i++)frame(last+20);return {z,speed,steer:sim.steer,keys:Object.keys(keys).filter(k=>keys[k]),view}};window.pick=i=>{choose(i);frame(last+20)};window.near=i=>{if(i===5){teleport({...threshold(runways[course][0]),strip:true});frame(last+20);return}teleport({x:-30,z:20,a:0});frame(last+20);teleport({x:-17,z:44,a:-Math.PI/2});frame(last+20)}'
      await r.fulfill({response,body})
    })
    await page.goto(url+'/?room=layout-'+Date.now()+Math.random())
@@ -37,20 +39,20 @@ function check(boxes,width,height,touch,label){
  const page=await open({viewport:{width:844,height:390},hasTouch:true,isMobile:true})
  for(const [width,height] of [[844,390],[667,375],[932,430],[390,844],[360,640],[430,932],[1080,810],[810,1080]]){
    await page.setViewportSize({width,height})
-   for(const [vehicle,index] of [['truck',0],['drift car',3],['helicopter',2]]){
+   for(const [vehicle,index] of [['truck',0],['drift car',3],['helicopter',2],['plane',5]]){
      await page.evaluate(i=>pick(i),index)
      const label=vehicle+' at '+width+'x'+height
-     check(await page.evaluate(measure,controls),width,height,true,label)
+     check(await page.evaluate(measure,phone),width,height,true,label)
      // A connected winch adds reel buttons.
      await page.evaluate(()=>{document.querySelector('#reel').hidden=false;document.querySelector('#rescueLabel').textContent='Accept tow?'})
-     check(await page.evaluate(measure,[...controls,'#reelin','#reelout']),width,height,true,label+' with a winch')
+     check(await page.evaluate(measure,[...phone,'#reelin','#reelout']),width,height,true,label+' with a winch')
      await page.evaluate(()=>{document.querySelector('#reel').hidden=true;document.querySelector('#rescueLabel').textContent='Rescue'})
      if(index===2)continue
-     await page.evaluate(()=>near())
+     await page.evaluate(i=>near(i),index)
      assert.ok(await page.isVisible('#challenge'),label+' offers the challenge')
-     check(await page.evaluate(measure,controls),width,height,true,label+' with a challenge')
+     check(await page.evaluate(measure,phone),width,height,true,label+' with a challenge')
      await page.evaluate(()=>{document.querySelector('#challengeAccept').click();tick(1)})
-     check(await page.evaluate(measure,controls),width,height,true,label+' in a trial')
+     check(await page.evaluate(measure,phone),width,height,true,label+' in a trial')
      await page.evaluate(()=>{document.querySelector('#trialExit').click();tick(1)})
    }
    // Every tab fits its width, with a reachable close button.

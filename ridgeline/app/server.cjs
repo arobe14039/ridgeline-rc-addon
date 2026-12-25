@@ -2,7 +2,7 @@ const fs=require('fs'), {WebSocketServer}=require('ws')
 const {createHash}=require('node:crypto')
 // One build revision detects updates. Each resource has its own immutable URL.
 const files=[
- 'render.js','lighting.js','surface.js',
+ 'wings.js','rings.js','airplane.js','airfield.js','render.js','lighting.js','surface.js',
  'network.js','flight.js','lab.js','camera.js','metrics.js','benchmark.js','showcase-k10.jpg','showcase-apex.jpg','showcase-cup.jpg','split.js','height.js','helicopter.js','shared.js','rescue.js','trials.js','ghost.js','touch.js','menu.js','challenge.js','crawls.js','gates.js',
  'jolt.js','vendor/jolt-1.1.2.js','vendor/JOLT-LICENSE.txt',
  'kitchen.js','workshop.js','tabletop.js','playroom.js','stunts.js','bedroom.js','toys.js','kitchen.jpg','oak.jpg','red-rock.jpg','workshop.jpg','playroom.jpg','game.js','home.js','audio.js','garage.js','tuning.js','physics.js','drivetrain.js','vehicle.js','models.js','weather.js','world.js',
@@ -107,7 +107,7 @@ hub.on('connection',(s,r)=>{
        return
      }
      const a=packet.state
-     if(Array.isArray(a)&&(a.length===47||a.length===51||a.length===53)&&[0,1,2,3,4].includes(a[17])&&a.every(n=>Number.isFinite(n)&&Math.abs(n)<10000)){if(s.state&&(s.state[18]!==a[17]||s.state[52]!==a[51]))room.shared.release(s);updateTruck(s,a)}
+     if(Array.isArray(a)&&(a.length===47||a.length===51||a.length===53)&&[0,1,2,3,4,5].includes(a[17])&&a.every(n=>Number.isFinite(n)&&Math.abs(n)<10000)){if(s.state&&(s.state[18]!==a[17]||s.state[52]!==a[51]))room.shared.release(s);updateTruck(s,a)}
    }catch{}
  })
 })

@@ -67,4 +67,4 @@ export const racer=defineVehicle({
 })
 // Stable multiplayer IDs, including the existing aircraft at index 2.
 export const fleet=[summit,cj5,k10]
-export const vehicles=[summit,cj5,{...summit,id:'kestrel-h1',body:'heli'},racer,k10]
+export const vehicles=[summit,cj5,{...summit,id:'kestrel-h1',body:'heli'},racer,k10,{...summit,id:'swift-a1',body:'plane'}]

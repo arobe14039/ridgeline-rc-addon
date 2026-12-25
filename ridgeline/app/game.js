@@ -31,9 +31,15 @@ import {createChallenge} from './challenge.js'
 import {events,eligible,clock} from './trials.js'
 import {createTouchWheel,createPedals} from './touch.js'
 import {createMenu,button,section} from './menu.js'
+const HELI=2,PLANE=5
 function makeRig(scene,model){
+ if(model.body==='plane')return airplane(scene,model)
  return model.body==='heli'?aircraft(scene,model):buildVehicle(scene,model)
 }
+import {airplane,airEffects} from './airplane.js'
+import {soar,park,launch,altitude,flight} from './wings.js'
+import {runways,threshold,zones,airGround,resume,flightPath,navigate,RUNWAY} from './rings.js'
+import {buildAirfield} from './airfield.js'
 import {createPipeline} from './render.js'
 import {light,bake} from './lighting.js'
 import {rich,tireEffects} from './weather.js'
@@ -124,6 +130,18 @@ const terrainHeight=(x,z,y=level)=>course?rescue.height(x,z,y):rockHeight(x,z)
 terrainHeight.grip=(x,z)=>course?stages[course].height.grip(x,z):rockHeight.grip(x,z)
 let rockHeight,sun,weather,kitchen,playroom
 const details=[]
+// The plane also lands on the desk, and falls off the kitchen counter.
+const airGrounds=zones.map((_,i)=>airGround(i,terrainHeight))
+const planeHeight=(x,z,y)=>airGrounds[course](x,z,y)
+planeHeight.grip=terrainHeight.grip
+const fields=[]
+function onStrip(index,x,z,pad=0){
+ return runways[index].find(r=>{
+   const u=x-r.x,v=z-r.z,c=cos(r.a),s=sin(r.a)
+   return abs(u*c-v*s)<RUNWAY.width/2+pad&&abs(u*s+v*c)<RUNWAY.length/2+pad
+ })
+}
+const nearestRunway=(x,z)=>runways[course].reduce((p,q)=>hypot(q.x-x,q.z-z)<hypot(p.x-x,p.z-z)?q:p)
 function* desertSteps(){
  const scene=desert
  scene.fog=new T.FogExp2(0xffc29a,.014)
@@ -168,7 +186,9 @@ function* desertSteps(){
  }
  for(let i=0;i<25500;i++){
   if(i%512===0)yield
-  let x=rand()*200-100,z=rand()*200-100,d=wash(x,z),y=rockHeight(x,z),r=(.025+rand()**5*.23)*(d<2?.22:1)
+  let x=rand()*200-100,z=rand()*200-100
+  if(onStrip(0,x,z,3.5))continue
+  let d=wash(x,z),y=rockHeight(x,z),r=(.025+rand()**5*.23)*(d<2?.22:1)
   instance(r>.175?cobble:stone,[0xa05439,0xce8256,0x904635,0xe8ae78][i%4],x,y,z,r,r*.72,r*.8,i)
   if(d>2.4&&i%11===0)for(let j=0;j<15;j++)instance(grass,j%3?0x938446:0xe2bb65,x+.07*sin(j),y-.05,z+.07*cos(j),.052,.26+rand()*.56,.42,j,rand()*.48)
   if(d>3&&i%171===0){
@@ -221,6 +241,7 @@ function loadCourse(index){
  gl.toneMappingExposure=[1.36,1.16,1.08,1.1][course]
  level=Infinity
  rescue.course(scene,index,course?stages[course].solid:rockHeight)
+ fields[index]??=buildAirfield(scene,index,course?stages[course].height:rockHeight)
  places=[rockPlaces,tablePlaces,playPlaces,stations][course]
  mapZ=index===1?tableCenter:0
  extent=[rockExtent,tableDepth/2+4,roomWidth/2+3,64][course]
@@ -262,7 +283,7 @@ const builds=fleet.map(model=>{
  return tune(model,run?[]:saved)
 })
 function createTruck(model){
- const truck=new Crawler(terrainHeight,model)
+ const truck=new Crawler(model.body==='plane'?planeHeight:terrainHeight,model)
 
  try{
    const saved=JSON.parse(localStorage.getItem(storage+'diffs:'+model.id))
@@ -274,7 +295,8 @@ let sim=createTruck(builds[selection])
 const sound=createSound()
 let low=run==='ridge',accumulator=0
 function shift(){
- if(selection===2)return rescueMenu()
+ if(selection===HELI)return rescueMenu()
+ if(selection===PLANE)return
  low=!low
  $('gear').textContent=low?'4L':'4H'
 }
@@ -283,7 +305,7 @@ let car=makeRig(scene,sim.model),x=0,z=0,a=0,speed=0,view=0,keys={},orbit=.48,dr
 const rigs=new Map()
 function shadows(rig){
  const root=group(scene)
- const shade=rig.fly?()=>{}:contactShadows(root,rig,terrainHeight)
+ const shade=rig.model.body==='plane'?airEffects(root,rig,planeHeight):rig.fly?()=>{}:contactShadows(root,rig,terrainHeight)
  return {root,shade,rig}
 }
 rigs.set(selection,shadows(car))
@@ -308,7 +330,7 @@ function choose(index){
 const camp={x:0,z:0,a:0}
 let safe=[camp]
 function stable(){
- if(selection===2)return false
+ if(selection===HELI||selection===PLANE)return false
  return (course===3?max(abs(x),abs(z))<60:course===2?!offRoom(x,z,2):course===1?!offTable(x,z,2):Math.abs(x)<96&&Math.abs(z)<96)&&sim.wheels.every(w=>w.load>.06)
   &&sim.omega.length()<1.1&&sim.q.x**2+sim.q.z**2<.052
 }
@@ -320,7 +342,18 @@ function teleport(point,recovered=false){
  sim.supportHeight=null
  level=point.y??Infinity
  sim.reset(point.x,point.z,point.a)
- if(selection===2){
+ if(selection===PLANE){
+   if(point.fly)launch(sim,point)
+   else{
+     // Always set down at the end of a runway, ready to go.
+     const strip=onStrip(course,point.x,point.z)&&point.a!==undefined&&point.strip?point:threshold(nearestRunway(point.x,point.z))
+     park(sim,strip)
+   }
+   sim.wheels.forEach(w=>w.load=w.spin=0)
+   flightHeading=sim.yaw;flightClimb=flightBank=0;upHeld=true
+   rigs.get(PLANE).shade.clear()
+ }
+ if(selection===HELI){
    sim.rotor=.6
    sim.p.set(point.x,terrainHeight(point.x,point.z)+4.7,point.z)
    sim.yaw=point.a;sim.q.setFromAxisAngle(new V(0,1,0),point.a)
@@ -331,7 +364,18 @@ function teleport(point,recovered=false){
  recorder.reset();$('labHud').textContent='';boom=Infinity;reverse=0;heading=a;stuntView=0
  level=cameraHeight=sim.p.y;speed=accumulator=orbit=0
 }
+// After a crash: back in the air at the last ring of a run, or to the runway.
+let flightHeading=0,flightClimb=0,flightBank=0,upHeld=false,tricks=null
+function recoverPlane(reset){
+ if(!reset&&trials.active){
+   const spot=resume(trials.event,trials.flown)
+   if(spot)return teleport({...spot,fly:true},true)
+   return startTrial()
+ }
+ teleport(reset?runways[course][0]:sim.p);challenge.renew()
+}
 function recover(reset=false){
+ if(selection===PLANE)return recoverPlane(reset)
  if(reset)safe=[camp]
  else if(safe.length>1&&hypot(x-safe.at(-1).x,z-safe.at(-1).z)<1.5)safe.pop()
  teleport(freeSpot(safe.at(-1)),!reset)
@@ -352,10 +396,12 @@ const garage=createGarage(gl,resize,settings=>{
  teleport(slot)
  if(trials.active)startTrial()
 })
-const trials=createTrials({storage,dt:STEP,pose,vehicles:fleet.map(m=>m.id),
+const trials=createTrials({storage,dt:STEP,
+ pose:(rig,p,q,...rest)=>rig.fly?rig.fly(p,q,1,1/60):pose(rig,p,q,...rest),vehicles:fleet.map(m=>m.id),
  build:(scene,id,settings)=>makeRig(scene,tune(fleet.find(m=>m.id===id),settings)),
- fit:(rig,id,settings)=>fitVehicle(rig,tune(fleet.find(m=>m.id===id),settings)),
- start({start:point,crawl}){
+ fit:(rig,id,settings)=>rig.fly||fitVehicle(rig,tune(fleet.find(m=>m.id===id),settings)),
+ start({start:point,crawl,ring}){
+   if(ring)return teleport({...point,strip:true})
    if(low!==!!crawl)shift()
    // Queue behind the line when other drivers are waiting on it.
    let spot=point
@@ -369,18 +415,18 @@ const trials=createTrials({storage,dt:STEP,pose,vehicles:fleet.map(m=>m.id),
 })
 // Retry the current event, or start another.
 function startTrial(event=trials.event){
- if(!event||event.course!==course||!eligible(event,sim.model.body)||selection===2){trials.exit();return}
+ if(!event||event.course!==course||!eligible(event,sim.model.body)){trials.exit();return}
  trials.begin(event,sim)
 }
-const eventName=event=>event.name+(event.crawl?' crawl':' time trial')
-const rigNames={'summit-01':'Summit 01','cj5-1976':'Jeep CJ-5','apex-27':'Apex 27','scx30-k10':'Chevrolet K10'}
+const eventName=event=>event.name+(event.crawl?' crawl':event.ring?'':' time trial')
+const rigNames={'summit-01':'Summit 01','cj5-1976':'Jeep CJ-5','apex-27':'Apex 27','scx30-k10':'Chevrolet K10','swift-a1':'Swift A1'}
 const challenge=createChallenge(guest)
 // Ghost traffic and the start-line prompt for the course on screen.
 function openCourse(){
  if(run)return
  trials.roam(course,scene,terrainHeight)
  challenge.set(events.filter(e=>e.course===course).map(event=>({...event.gates[0],title:eventName(event),
-   accept:()=>startTrial(event),open:()=>selection!==2&&eligible(event,sim.model.body),
+   accept:()=>startTrial(event),open:()=>eligible(event,sim.model.body)&&!sim.air,
    detail:()=>{
      const best=trials.fastest(event.id)
      return (event.grade?event.grade+' · ':'')+(best?'Fastest '+clock(best.time)+' · '+rigNames[best.vehicle]:'No time set yet')
@@ -393,7 +439,7 @@ const nextView=()=>{view=(view+1)%3}
 $('recover').onclick=()=>recover()
 $('camera').onclick=nextView
 function openGarage(){
- if(selection===2)return show('settings')
+ if(car.fly)return show('settings')
  rescue.release()
  keys={};drag=null
  panel.close();atlas.close()
@@ -565,8 +611,9 @@ const home=createHome({enter(lobby){
  view=0;keys={};drag=null
  connect()
 }})
+let tourFlight=null
 function tourStart(){
- idle=0
+ idle=0;tourFlight=null
  const start=selection!==3&&routes[course].truck||routes[course]
  safe=[start]
  teleport(start)
@@ -575,6 +622,12 @@ function tour(dt,now){
  tourClock+=dt
  if(tourClock>34){tourClock=0;home.fade(()=>{switchCourse((course+1)%3);tourStart()})}
  const up=new V(0,1,0).applyQuaternion(sim.q).y
+ if(selection===PLANE){
+   tourFlight??={path:flightPath(events.find(e=>e.ring&&e.course===course)),at:0}
+   if(sim.wreck||tourFlight.at>=tourFlight.path.length-3)tourStart()
+   else return navigate(sim,tourFlight.path,tourFlight)
+   return {gas:0,steering:0}
+ }
  idle=speed<.35||(selection!==2&&up<.35)?idle+dt:0
  if(idle>5)tourStart()
  if(selection!==2){
@@ -617,6 +670,7 @@ function updateDiffs(){
  }
 }
 function rescueMenu(){
+ if(selection===PLANE)return
  if(selection===2)return rescue.magnet()
  if(rescue.attached){rescue.release();return}
  show('rescue')
@@ -630,10 +684,17 @@ const fleetNotes=[
  ['1976 Jeep CJ-5','1976 Jeep CJ-5','Short and light. Turns tightly on narrow trails.'],
  ['Kestrel H1','Kestrel H1 · RC helicopter','Flies, and lifts other trucks with a magnet.'],
  ['Apex 27','Apex 27 · RC drift racer','Low and fast. Built for the race circuits.'],
- ['SCX30 Chevrolet K10','SCX30 · Chevrolet K10','Classic pickup crawler with a soft suspension.']
+ ['SCX30 Chevrolet K10','SCX30 · Chevrolet K10','Classic pickup crawler with a soft suspension.'],
+ ['Swift A1','Swift A1 · RC stunt plane','Short take-offs, loops and rolls. Flies the ring trials.']
 ]
-const fleetOrder=[0,1,3,4,2]
+const fleetOrder=[0,1,3,4,5,2]
+function planeControls(){
+ if(activePad!==null)return [['Throttle','RT'],['Slow down, flaps and brakes','LT'],['Bank and climb','Left stick'],['Climb','Pull the stick back'],['Loops and rolls','Push the stick all the way'],['Look around','Right stick'],['Back to the runway','B'],['Camera','Y'],['Retry trial','D-pad left'],['Map','View'],['Menu','☰']]
+ if(document.body.classList.contains('touch'))return [['Bank left or right','Slide sideways'],['Climb','Slide down'],['Dive','Slide up'],['Loops and rolls','Slide all the way'],['Throttle','Hold Throttle'],['Slow down and land','Hold Slow'],['Map','Tap the small map']]
+ return [['Throttle','W'],['Slow down, flaps and brakes','S'],['Bank left or right','A / D or ← →'],['Climb','↓'],['Dive','↑'],['Loops and rolls','Space + direction'],['Back to the runway','R'],['Camera','C'],['Retry trial','B'],['Map','M'],['Menu','Esc']]
+}
 function controlList(){
+ if(selection===PLANE)return planeControls()
  const air=selection===2
  if(activePad!==null)return air
   ?[['Fly','Left stick'],['Turn','Right stick'],['Up / down','RT / LT'],['Magnet','X'],['Winch','D-pad up / down'],['Camera','Y'],['Menu','☰']]
@@ -646,6 +707,7 @@ function controlList(){
   :[['Drive and steer','W A S D'],[selection===3?'Brake and drift':'Brake','Space'],['Slow, precise throttle','Shift'],['Tilt in the air','Arrow keys'],['Shift 4H / 4L','G'],['Recover','R'],['Camera','C'],['Garage','E'],['Rescue','T'],['Winch in / out','Q / F'],['Retry trial','B'],['Map','M'],['Menu','Esc']]
 }
 function tip(){
+ if(selection===PLANE)return 'Hold the throttle and pull up to take off. With some height, push the stick all the way over and hold it for rolls and loops. To land, line up with a runway and hold '+(activePad!==null?'LT.':document.body.classList.contains('touch')?'Slow.':'S.')
  if(selection===2)return 'Hover above a truck, lower the magnet near its roof and switch it on to pick it up. Release the controls to hover.'
  if(course===3)return 'Pick a start for each handling test. Performance in Settings exports the last 90 seconds of wheel data.'
  if(selection===3)return course===1?'Follow the cream arrows. Ease off over the jumps, and tap the brake as you turn in to drift.':'Hold the throttle, steer in and tap the brake to slide. Ease the steering back to straighten out.'
@@ -653,6 +715,7 @@ function tip(){
  return course===1?'Take 4L up the Flour Alps or over Pantry Pass. The Kitchen Cup circuit is south, in 4H.':'Use 4L for rock climbs and 4H for open ground.'
 }
 function startPoints(){
+ if(selection===PLANE)return runways[course].map(r=>button(r.name,act(()=>{if(trials.active)trials.exit();teleport({...threshold(r),strip:true});challenge.renew()})))
  // Line up on a named start in high range.
  const go=(spot,shiftUp=true)=>act(()=>{
    if(shiftUp&&low)shift()
@@ -680,13 +743,13 @@ async function copyRoomLink(e){
 function drivePane(pane){
  const resume=button('Resume',()=>panel.close(),{icon:'play',lead:true}),lead=[resume]
  resume.className='go'
- const open=selection===2?[]:events.filter(e=>e.course===course&&eligible(e,sim.model.body))
+ const open=events.filter(e=>e.course===course&&eligible(e,sim.model.body))
  const entry=event=>{
    const best=trials.best(event.id,sim.model.id)
-   return (event.grade?event.grade+', ':'')+(best?'best '+clock(best.time):event.crawl?'no run yet':'set a first lap')
+   return (event.grade?event.grade+', ':'')+(best?'best '+clock(best.time):event.crawl||event.ring?'no run yet':'set a first lap')
  }
- if(trials.active)lead.push(button(trials.event.crawl?'Exit crawl':'Exit time trial',act(endTrial),{icon:'flag',lead:true,id:'trialStart',detail:'Go back to free roam'}))
- else for(const event of open.filter(e=>!e.crawl))lead.push(button('Time trial',act(()=>startTrial(event)),{icon:'flag',lead:true,id:'trialStart',detail:event.name+', '+entry(event)}))
+ if(trials.active)lead.push(button(trials.event.crawl?'Exit crawl':trials.event.ring?'Exit ring trial':'Exit time trial',act(endTrial),{icon:'flag',lead:true,id:'trialStart',detail:'Go back to free roam'}))
+ else for(const event of open.filter(e=>!e.crawl))lead.push(button(event.ring?'Ring trial':'Time trial',act(()=>startTrial(event)),{icon:'flag',lead:true,id:'trialStart',detail:event.name+', '+entry(event)}))
 
  section(pane,'',lead,'lead')
  const crawls=trials.active?[]:open.filter(e=>e.crawl)
@@ -696,7 +759,7 @@ function drivePane(pane){
  pane.append(info)
  section(pane,'',[
   button('Recover',act(()=>recover()),{icon:'recover'}),
-  button('Return to camp',act(()=>recover(true)),{icon:'camp'}),
+  button(selection===PLANE?'Main runway':'Return to camp',act(()=>recover(true)),{icon:'camp'}),
   button('World map',toggleMap,{icon:'map'}),
   button('Camera',act(nextView),{icon:'camera'})
  ])
@@ -712,7 +775,7 @@ function vehiclePane(pane){
    return b
  }),'')
  chooser.id='vehicles'
- if(selection===2)return
+ if(car.fly)return
  section(pane,'',[button('Open garage',openGarage,{icon:'garage',lead:true,detail:'Paint, tires, suspension and motor'})],'lead')
  section(pane,'Differentials',[0,1].map(i=>button('',()=>{
    sim.diffs[i]=(sim.diffs[i]+1)%diffNames.length
@@ -873,6 +936,8 @@ function drawMap(){
   }
  }
  for(const o of others.values())marker(large,360+o.X/unit,360+(o.Z-mapZ)/unit,'#52e2ff',7)
+ large.fillStyle='#ffffffd0'
+ for(const r of runways[course]){large.save();large.translate(360+r.x/unit,360+(r.z-mapZ)/unit);large.rotate(-r.a);large.fillRect(-RUNWAY.width/4/unit,-RUNWAY.length/2/unit,RUNWAY.width/2/unit,RUNWAY.length/unit);large.restore()}
  for(const {course:c,gates:[g]} of events)if(c===course)marker(large,360+g.x/unit,360+(g.z-mapZ)/unit,'#ff893e',6)
  vehicleArrow(large,360+x/unit,360+(z-mapZ)/unit,-a)
 }
@@ -888,12 +953,18 @@ function hud(){
  $('region').textContent=region(x,z)[0].toUpperCase()
  const up=new V(0,1,0).applyQuaternion(sim.q)
  const lean=Math.round(Math.acos(max(-1,min(1,up.y)))*180/PI)
- $('tilt').textContent=lean+'°'
- $('lean').classList.toggle('warn',lean>=22&&selection!==2)
+ if(selection===PLANE){
+   const high=max(0,altitude(sim))
+   $('leanLabel').textContent='ALT'
+   $('tilt').textContent=high.toFixed(1)+' m'+(sim.air&&high>flight.rollHeight?' · stunt height':'')
+ }else{$('leanLabel').textContent='TILT';$('tilt').textContent=lean+'°'}
+ $('lean').classList.toggle('warn',lean>=22&&!car.fly)
  m.clearRect(0,0,320,320);m.save();m.translate(160,160);m.rotate(a);m.scale(course?4:5,course?4:5);m.translate(-x,-z)
  m.drawImage(chart,-extent,mapZ-extent,extent*2,extent*2)
  marker(m,0,0,'#ff9a36',course?.68:1.32)
  for(const o of others.values())marker(m,o.X,o.Z,'#52e2ff',1.12)
+ m.fillStyle='#ffffffd0'
+ for(const r of runways[course]){m.save();m.translate(r.x,r.z);m.rotate(-r.a);m.fillRect(-RUNWAY.width/4,-RUNWAY.length/2,RUNWAY.width/2,RUNWAY.length);m.restore()}
  for(const ghost of trials.ghosts)marker(m,ghost.x,ghost.z,'#a9e8ff',1)
  if(!trials.active)for(const {course:c,gates:[g]} of events)if(c===course)marker(m,g.x,g.z,'#ff893e',1)
  if(trials.next)marker(m,trials.next.x,trials.next.z,'#fff6e6',1.4)
@@ -909,7 +980,9 @@ const hints=$('hints')
 // Seconds of driving since the key reminders last changed.
 let driven=0
 function remind(){
- const list=activePad!==null?selection===2?[['LS','Fly'],['RS','Turn'],['RT / LT','Up / down'],['X','Magnet'],['Y','Camera']]
+ const list=selection===PLANE?activePad!==null?[['RT','Throttle'],['LS','Fly, pull back to climb'],['LS full','Flips and rolls'],['LT','Slow'],['B','Runway']]
+   :[['W','Throttle'],['↓','Climb'],['A D','Bank'],['Space','+ direction to flip'],['S','Slow'],['R','Runway']]
+  :activePad!==null?selection===2?[['LS','Fly'],['RS','Turn'],['RT / LT','Up / down'],['X','Magnet'],['Y','Camera']]
    :[['RT / LT','Drive'],['A',selection===3?'Drift':'Brake'],['X','Shift'],['Y','Camera'],['B','Recover'],['☰','Menu']]
   :selection===2?[['W S','Fly'],['A D','Turn'],['Space','Rise'],['Shift','Lower'],['T','Magnet'],['Esc','Menu']]
    :[['W A S D','Drive'],['Space',selection===3?'Drift':'Brake'],['R','Recover'],['C','Camera'],['G','Shift'],['M','Map'],['Esc','Menu']]
@@ -924,17 +997,18 @@ function remind(){
 }
 let activePad=null,previous=[],menuStick=0
 function flightUI(){
- const air=selection===2
+ const air=selection===HELI,wing=selection===PLANE
+ document.body.classList.toggle('winged',wing)
  $('collective').hidden=!air
  $('drift').hidden=selection!==3
  document.body.classList.toggle('flying',air)
  document.body.classList.toggle('drifting',selection===3)
- $('garageLabel').textContent=air?'Controls':'Garage'
- $('garageBtn').setAttribute('aria-label',air?'Flight controls':'Garage')
- $('wheelHelp').textContent=air?'Slide here to turn.':'Slide here to steer. In the air, slide to tilt.'
+ $('garageLabel').textContent=air||wing?'Controls':'Garage'
+ $('garageBtn').setAttribute('aria-label',air||wing?'Flight controls':'Garage')
+ $('wheelHelp').textContent=wing?'Slide sideways to bank, down to climb. All the way for flips and rolls.':air?'Slide here to turn.':'Slide here to steer. In the air, slide to tilt.'
  $('goLabel').textContent=air?'Forward':'Throttle'
- $('backLabel').textContent=air?'Back':'Brake / reverse'
- $('gear').textContent=air?'H1':low?'4L':'4H'
+ $('backLabel').textContent=wing?'Slow':air?'Back':'Brake / reverse'
+ $('gear').textContent=wing?'A1':air?'H1':low?'4L':'4H'
  $('gear').title=air?'Toggle magnet':'Shift range (G)'
  remind()
 }
@@ -1004,9 +1078,35 @@ const trailTarget=pipeline.target
 function trailCamera(distance,close){
  if(laptop){gl.render(scene,cam);return}
  const storm=course?0:weather.storm
- pipeline.render(scene,{distance,blur:close?8:course?2.4:2.2,sun:course?null:weather.direction,rays:.9*(1-storm),tint:sunTint})
+ pipeline.render(scene,{distance,blur:selection===PLANE?.7:close?8:course?2.4:2.2,sun:course?null:weather.direction,rays:.9*(1-storm),tint:sunTint})
 }
 trailCamera.compile=()=>pipeline.compile(scene)
+const trickNames={roll:'Barrel roll',loop:'Loop'}
+function flightNews(){
+ if(sim.trick){
+   const now=performance.now(),again=tricks?.name===sim.trick&&now-tricks.at<3000
+   tricks={name:sim.trick,count:again?tricks.count+1:1,at:now}
+   rescue.notify(trickNames[sim.trick]+(tricks.count>1?' ×'+tricks.count:''))
+ }else if(sim.crashed)rescue.notify('Crashed')
+ else if(onStrip(course,sim.p.x,sim.p.z))rescue.notify(sim.touch<.7?'Perfect landing':'Landed')
+ sim.touch=0
+}
+// Follow the flight path rather than the nose, so a loop plays out in view.
+function flightCamera(dt,touring){
+ const flat=hypot(sim.v.x,sim.v.z),ease=k=>1-Math.exp(-dt*k)
+ const goal=sim.air&&flat>2?atan2(-sim.v.x,-sim.v.z):sim.yaw,turn=goal-flightHeading
+ if(!sim.stunt?.includes('loop')&&!sim.wreck)flightHeading+=atan2(sin(turn),cos(turn))*ease(4.2)
+ const climb=sim.air&&!sim.stunt?.includes('loop')?sim.v.y/max(4,speed):0
+ flightClimb+=(climb-flightClimb)*ease(3)
+ const side=new V(1,0,0).applyQuaternion(sim.q),up=new V(0,1,0).applyQuaternion(sim.q)
+ flightBank+=((sim.air&&!sim.stunt&&!sim.wreck?atan2(side.y,up.y):0)-flightBank)*ease(4)
+ const t=flightHeading+orbit,dist=[6.6,10.5,4.7][view]*max(1,.83/cam.aspect)*(touring?1.3:1)
+ cam.position.set(x+dist*sin(t),sim.p.y+[1.9,3.3,1][view]-flightClimb*dist*.6,z+dist*cos(t))
+ keepCameraInside()
+ if(course!==2)cam.position.y=max(cam.position.y,terrainHeight(cam.position.x,cam.position.z)+.6)
+ else cam.position.y=max(.5,cam.position.y)
+ lookTarget.set(x-3.2*sin(t),sim.p.y+.5+flightClimb*2.2,z-3.2*cos(t))
+}
 function keepCameraInside(){
  if(course!==2)return
  const w=roomWidth/2-1.4,d=roomDepth/2-1.4
@@ -1043,20 +1143,29 @@ function frame(now){
    stats.pause();garage.render();return
  }
  adaptResolution(now)
- if(selection!==2&&keys.shift)gas*=.35
+ if(!car.fly&&keys.shift)gas*=.35
  gas=gas||input.gas||0
  steering=steering||touchWheel.value||input.steering||0
  // Pull back (LS down / Down arrow / wheel down) raises the nose in air.
  let airPitch=panel.open||atlas.open||home.active?0:
    Number(!!keys.arrowdown)-Number(!!keys.arrowup)||touchWheel.pitch||input.pitch||0
  // Left and right on the same stick tilt the car sideways in air.
+ if(selection===PLANE&&!home.active){
+   // On the keyboard, Space or Shift pushes the stick all the way over.
+   const reach=keys[' ']||keys.shift?1:.8,paused=panel.open||atlas.open,up=!!keys.arrowup
+   if(!up)upHeld=false
+   else if(!sim.air)upHeld=true
+   gas=paused?0:+!!keys.w-+!!keys.s||(!sim.air||upHeld?+up:0)||input.gas||0
+   steering=paused?0:reach*(+(keys.a||keys.arrowleft||false)-(keys.d||keys.arrowright||false))||touchWheel.value||input.steering||0
+   airPitch=paused?0:reach*(+!!keys.arrowdown-(up&&!upHeld))||touchWheel.pitch||input.pitch||0
+ }
  const airRoll=run||panel.open||atlas.open||home.active?0:steering
  let brake=keys[' ']||input.brake
  if(panel.open||atlas.open||$('performancePanel').open)gas=0
  const touring=home.active
  if(touring){
    const auto=tour(dt,now)
-   airPitch=auto.airPitch||0;gas=auto.gas;steering=auto.steering;brake=!!auto.brake
+   airPitch=auto.airPitch||auto.pitch||0;gas=auto.gas;steering=auto.steering;brake=!!auto.brake
    view=2
  }
 
@@ -1081,7 +1190,11 @@ function frame(now){
      ticks++
    }
    const vx=sim.v.x,vz=sim.v.z
-   if(selection===2){
+   if(selection===PLANE){
+     soar(sim,STEP,{gas,steering,pitch:airPitch},zones[course])
+     if(sim.trick||sim.touch||sim.crashed)flightNews()
+     if(sim.crashed&&!home.active){recover();break}
+   }else if(selection===HELI){
      const paused=panel.open||atlas.open
      const lift=Number(!!keys[' '])-Number(!!keys.shift)||input.lift||0
      const strafe=Number(!!keys.x)-Number(!!keys.z)||input.strafe||0
@@ -1109,23 +1222,26 @@ function frame(now){
    for(const [uid,o] of others){
      const b=o.proxy
      advancePeer(b,STEP)
-     if(!joining&&!o.fly&&selection!==2&&collideRigs(sim,b,id<uid?1:-1)&&!b.guard)b.guard=networkLead+.04
+     if(!joining&&!o.fly&&!car.fly&&collideRigs(sim,b,id<uid?1:-1)&&!b.guard)b.guard=networkLead+.04
    }
    impact=max(impact,hypot(vx-sim.v.x,vz-sim.v.z)-.16)
    for(const w of sim.wheels)impact=max(impact,(w.load-9)*.10)
    x=sim.p.x;z=sim.p.z;a=sim.yaw;speed=sim.v.length()
    trials.step(sim,rescue.attached&&(rescue.towed?'towed':'own'))
    if(run&&ticks>=90*180)break
-   if(course===2?offRoom(x,z,.6):course===1?offTable(x,z,.55):max(abs(x),abs(z))>extent-3){recover();break}
+   if(selection!==PLANE&&(course===2?offRoom(x,z,.6):course===1?offTable(x,z,.55):max(abs(x),abs(z))>extent-3)){recover();break}
  }
  const physicsMs=performance.now()-stepStart
  sound.update(sim,low,course,dt,impact,panel.open||atlas.open||touring)
  remember()
  if(driven<12&&speed>1&&!touring&&!panel.open&&(driven+=dt)>=12)document.body.classList.add('settled')
- trials.draw(sim,dt,cam.position)
- challenge.update(sim.p,!run&&!touring&&!joining&&!trials.active&&selection!==2&&!rescue.attached&&!panel.open&&!atlas.open)
- $('labHud').hidden=course!==3||selection===2||panel.open||atlas.open
- if(car.fly)car.fly(sim.p,sim.q,1,dt,sim.rotor)
+ trials.draw(sim,dt,cam)
+ challenge.update(sim.p,!run&&!touring&&!joining&&!trials.active&&selection!==HELI&&!rescue.attached&&!panel.open&&!atlas.open)
+ $('labHud').hidden=course!==3||car.fly||panel.open||atlas.open
+ if(car.fly){
+   car.fly(sim.p,sim.q,1,dt,sim.rotor,sim)
+   if(selection===PLANE)rigs.get(PLANE).shade(sim,dt,cam.position)
+ }
  else{
  car.lamp.color.set(brake?0xff8062:0xff240d)
  pose(car,sim.p,sim.q,sim.steer,sim.wheels.map(w=>w.spin),sim.wheels.map(w=>w.length))
@@ -1150,7 +1266,7 @@ function frame(now){
  let y=cameraHeight+(selection?0:.08),dist=(selection?[5.1,8,3.88]:[5.8,8,4.42])[view]*max(1,1/cam.aspect*.83),t=heading+orbit
  if(selection===3)dist=[4.55,7.6,3.3][view]*max(1,.83/cam.aspect)
  const close=selection===1&&view===2
- const fov=close?39:55
+ const fov=close?39:selection===PLANE?Math.round(55+12*min(1,max(0,(speed-12)/9))):55
  if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
  if(close)dist*=1.32
  if(course)dist*=1.13
@@ -1175,7 +1291,8 @@ function frame(now){
    cam.position.lerp(stuntSpot.set(loop.x-2,loop.y+loop.radius*.8,mid+lane+loop.radius*2.1),stuntView)
    lookTarget.lerp(stuntSpot.set(loop.x,loop.y+loop.radius*.95,mid),stuntView)
  }
- if(selection===2){
+ if(selection===PLANE)flightCamera(dt,touring)
+ if(selection===HELI){
    const line=rescue.length
    const distance=[9+line*.42,4.5,13][view]
    cam.position.set(x+distance*sin(t),y+[4,9,2.5][view],z+distance*cos(t))
@@ -1191,6 +1308,9 @@ function frame(now){
    lookTarget.lerp(pivot,max(0,1-boom/3))
  }
  cam.lookAt(lookTarget)
+ // Lean a little with the plane.
+ if(selection===PLANE)cam.rotateZ(flightBank*.2)
+ fields[course]?.update(dt)
  if(course){
    stages[course].update(dt,x,z)
    const fx=stages[course].effects??=tireEffects(scene,course)

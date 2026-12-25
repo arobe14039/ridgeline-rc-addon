@@ -112,7 +112,8 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
 .touch #speed{font-size:44px}.touch .unit{gap:3px}
 .touch #gear{position:relative;min-height:30px;background:var(--plate)}.touch #gear:after{content:'';position:absolute;inset:-6px -12px -10px}
 .touch #lean{display:none}
-.touch #lean.warn{display:flex;position:absolute;top:62px;left:0;margin:0;padding:5px 9px;border-radius:8px;background:var(--plate);white-space:nowrap}
+.winged :is(#rescue,#drift){display:none}
+.touch.winged #lean,.touch #lean.warn{display:flex;position:absolute;top:62px;left:0;margin:0;padding:5px 9px;border-radius:8px;background:var(--plate);white-space:nowrap}
 .touch .tl{left:50%;transform:translateX(-50%);text-align:center}.touch .tl .mark{display:none}
 .touch #region{font-size:20px;white-space:nowrap}.touch .where{justify-content:center}.touch .where small{white-space:nowrap}
 .touch:has(#trial:not([hidden])) .tl{display:none}
@@ -126,8 +127,10 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
  .touch{--b:max(26px,env(safe-area-inset-bottom))}
  .touch #online{display:none}
  .touch .tl{top:calc(var(--t) + 88px)}.touch :is(#trial,#challenge){top:calc(var(--t) + 84px)}
- .touch #lean.warn{top:auto;bottom:-46px}
+ .touch.winged #lean,.touch #lean.warn{top:auto;bottom:-46px}
+ .touch.winged :is(.tl,#trial,#challenge){top:calc(var(--t) + 114px)}
  .touch #cableStatus{top:calc(var(--t) + 150px)}.touch:has(#trial:not([hidden])) #cableStatus{top:calc(var(--t) + 196px)}
+ .touch.winged #cableStatus{top:calc(var(--t) + 178px)}.touch.winged:has(#trial:not([hidden])) #cableStatus{top:calc(var(--t) + 226px)}
  .touch #rail{right:var(--r);bottom:calc(var(--b) + 150px);flex-direction:row;flex-wrap:wrap;justify-content:flex-end;max-width:210px}
  .drifting #rail{bottom:calc(var(--b) + 202px)}.flying #rail{bottom:calc(var(--b) + 176px)}
  .steerZone{height:42%}#steeringWheel{width:142px}#wheelHelp{bottom:calc(var(--b) + 212px)}.drifting #wheelHelp{bottom:calc(var(--b) + 262px)}.flying #wheelHelp{bottom:calc(var(--b) + 238px)}
@@ -254,7 +257,7 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
 <button id="joinLocal" title="Local split screen · Press X on a spare controller or keyboard">Press <b>X</b> to join</button>
 <div id="challenge" hidden><small>CHALLENGE</small><strong id="challengeTitle"></strong><small id="challengeDetail"></small><button id="challengeAccept"><span class="press">Press <kbd id="challengeKey">X</kbd> to accept</span><span class="tap">Tap to accept</span></button></div>
 <div id="trial" hidden><div class="clock"><button id="trialRetry" title="Retry (B or D-pad left)" aria-label="Retry time trial"><svg class="ic"><use href="#i-retry"/></svg></button><div><strong id="trialTime">0:00.000</strong><small id="trialBest"></small></div><button id="trialExit" title="Exit time trial" aria-label="Exit time trial"><svg class="ic"><use href="#i-close"/></svg></button></div><div id="trialNote" role="status"></div></div>
-<div id="dash"><span id="speed">0.0</span><div class="unit"><small>KM/H</small><button id="gear" title="Shift range (G)">4H</button></div><div id="lean"><small>TILT</small><span id="tilt">0°</span></div></div>
+<div id="dash"><span id="speed">0.0</span><div class="unit"><small>KM/H</small><button id="gear" title="Shift range (G)">4H</button></div><div id="lean"><small id="leanLabel">TILT</small><span id="tilt">0°</span></div></div>
 <div id="mapCorner"><canvas width="320" height="320" id="map" title="World map (M)"></canvas></div>
 <div id="hints"></div>
 <div id="touch"><div class="steerZone" id="steerZone"><div id="steeringWheel" role="slider" aria-label="RC steering wheel" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" aria-describedby="wheelHelp"><svg viewBox="0 0 180 180" aria-hidden="true"><defs><linearGradient id="rim" x2="0" y2="1"><stop stop-color="#647482"/><stop offset="1" stop-color="#101820"/></linearGradient></defs><circle cx="90" cy="90" r="76" fill="#111820b0" stroke="url(#rim)" stroke-width="18"/><circle cx="90" cy="90" r="66" fill="none" stroke="#ffffff28" stroke-width="2"/><path d="M90 6V24" stroke="#ff8a3d" stroke-width="9"/><path d="M32 75L78 85 85 145H95L102 85 148 75V92L105 103 101 153H79L75 103 32 92Z" fill="#8895a0" stroke="#151c24" stroke-width="3"/><circle cx="90" cy="90" r="24" fill="#202a35" stroke="#ff8a3d" stroke-width="2"/><text x="90" y="96" text-anchor="middle" fill="#ffad73" font-size="19" font-weight="bold">RC</text></svg></div><div id="wheelHelp">Slide here to steer. In the air, slide to tilt.</div></div>

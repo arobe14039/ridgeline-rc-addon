@@ -126,7 +126,7 @@ export function createRescue(stages,send){
        const dir=['N','NE','E','SE','S','SW','W','NW'][(Math.round(Math.atan2(x-sim.p.x,sim.p.z-z)*4/Math.PI)+8)%8]
        option('Anchor '+dir+' · '+d.toFixed(1)+' m','anchor',i)
      }
-     for(const state of states){const [id,x,z]=state;if(state[18]!==2&&id!==me&&hypot(x-sim.p.x,z-sim.p.z)<32)option('Tow driver '+id,'ask',id)}
+     for(const state of states){const [id,x,z]=state;if(state[18]!==2&&state[18]!==5&&id!==me&&hypot(x-sim.p.x,z-sim.p.z)<32)option('Tow driver '+id,'ask',id)}
      if(!group.querySelector('button'))group.append('Move closer to an orange anchor or another driver.')
    }
    option('Right truck','right')

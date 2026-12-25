@@ -27,7 +27,7 @@ async function stop(){
   const first=await version()
   for(const path of ['/','/index.html','/build.json','/physics.js'])
     assert.equal((await fetch(origin+path)).headers.get('cache-control'),'no-store')
-  browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']})
+  browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']})
   const page=await browser.newPage({viewport:{width:420,height:340}})
   page.setDefaultTimeout(90000)
   const errors=[]
