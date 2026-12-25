@@ -311,6 +311,7 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
 #vehicles button[aria-pressed=true] .shot{background:radial-gradient(ellipse 42% 9% at 50% 88%,#000a,#0000),radial-gradient(ellipse at 50% 62%,#8a5234,#2b1d18 74%)}
 @media(hover:hover){#vehicles button:hover img{transform:scale(1.05)}}#vehicles button:focus-visible img{transform:scale(1.05)}
 #vehicles b{font:22px/1 B}#vehicles span{font:500 13px/1.3 A;color:var(--dim)}
+#lobbyCode{display:flex;align-items:center;gap:14px;margin:0 0 10px;padding:10px 16px;border:1px solid var(--hot-soft);border-radius:10px;font:700 15px A}#lobbyCode b{font:34px/1 B;letter-spacing:.14em;color:#fff;user-select:all}
 #drivers{display:grid;gap:6px;margin:0;padding:0;list-style:none}
 #drivers li{display:flex;justify-content:space-between;gap:12px;padding:11px 14px;border-radius:9px;background:#ffffff0d}
 #drivers span{color:var(--dim)}
@@ -662,7 +663,7 @@ body.loading .hfoot .hload{display:flex}body.loading .hfoot .hhint{display:none}
 <button id="hrace"><b>Race</b><span>Pick a car and race a cup of tracks for points</span></button>
 <button data-view="find"><b>Find a lobby</b><span>See who is driving and join them</span></button>
 <button data-view="create"><b>Start a lobby</b><span>Pick a course and host your own room</span></button>
-<button data-view="code"><b>Join with a link</b><span>For private rooms</span></button>
+<button data-view="code"><b>Join with a code</b><span>For any lobby or race</span></button>
 </div>
 <div id="hpanel" hidden>
 <div class="hhead"><h2 id="hpaneltitle">Lobbies</h2><button id="hback">Back</button></div>
@@ -675,7 +676,8 @@ body.loading .hfoot .hload{display:flex}body.loading .hfoot .hhint{display:none}
 <div><label for="hracecode">ROOM CODE</label><input id="hracecode" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"></div>
 <div id="hkeys" role="group" aria-label="Letters"></div>
 <p id="hraceError" class="herror" role="alert"></p>
-<button class="hgo">Join race</button>
+<button class="hgo">Join</button>
+<p class="hnote">The code is in the game menu, under Online. You can paste a room link here too.</p>
 </form>
 <div data-pane="find" hidden>
 <div><label for="hsearch">SEARCH LOBBIES</label><input id="hsearch" type="search" placeholder="Lobby name or course" autocomplete="off" enterkeyhint="search"></div>
@@ -686,15 +688,9 @@ body.loading .hfoot .hload{display:flex}body.loading .hfoot .hhint{display:none}
 <div><label for="hname">LOBBY NAME</label><input id="hname" maxlength="24" placeholder="Friday night crawl" autocomplete="off" enterkeyhint="go"></div>
 <div><span class="hlabel">GAME</span><div class="hpick" id="hmode"><button type="button" data-value="roam">Free roam<span>Explore one course</span></button><button type="button" data-value="race">Race cup<span>Track after track</span></button></div></div>
 <div><span class="hlabel">COURSE</span><div class="hpick" id="hcourse"><button type="button" data-value="0">Red Rock Pass<span>Desert trails</span></button><button type="button" data-value="1">Kitchen Workshop<span>Tabletop RC</span></button><button type="button" data-value="2">Playroom Speedway<span>Stunt track</span></button><button type="button" data-value="3">Proving Ground<span>Handling lab</span></button><button type="button" data-value="4">The Backyard<span>Mud bog and rocks</span></button></div></div>
-<div><span class="hlabel">WHO CAN JOIN</span><div class="hpick" id="hvisible"><button type="button" data-value="1">Listed<span>Anyone can find it</span></button><button type="button" data-value="0">Private<span>Link only</span></button></div></div>
+<div><span class="hlabel">WHO CAN JOIN</span><div class="hpick" id="hvisible"><button type="button" data-value="1">Listed<span>Anyone can find it</span></button><button type="button" data-value="0">Private<span>Code or link only</span></button></div></div>
 <p id="hcreateError" class="herror" role="alert"></p>
 <button class="hgo">Create &amp; drive</button>
-</form>
-<form data-pane="code" id="hjoin" hidden>
-<div><label for="hcode">ROOM LINK OR CODE</label><input id="hcode" placeholder="Paste a link or code" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"></div>
-<p id="hcodeError" class="herror" role="alert"></p>
-<button class="hgo">Join lobby</button>
-<p class="hnote">Private lobbies never appear in the list. Ask the host for their room link.</p>
 </form>
 </div>
 <div class="hfoot"><span class="hload">Loading world</span><span class="hhint"><span class="hkeys"><kbd>↑</kbd> <kbd>↓</kbd> Select &nbsp; <kbd>Enter</kbd> Confirm &nbsp; <kbd>Esc</kbd> Back</span><span class="hpadkeys">D-pad or left stick to select, A to confirm, B to go back</span></span><button id="homeName" hidden></button><button id="graphics" data-graphics>Graphics · High</button><button data-fullscreen aria-label="Enter fullscreen" aria-pressed="false" title="Enter fullscreen">Fullscreen</button></div>

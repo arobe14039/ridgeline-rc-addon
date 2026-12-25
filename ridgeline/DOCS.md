@@ -82,9 +82,9 @@ Peer movement smooths between updates. Recoveries and course changes take effect
 The game opens on the home screen. Nothing is sent to the server until you pick a lobby.
 
 - **Find a lobby** lists open lobbies with their course and driver count. Type to search by name or course. The list refreshes every few seconds.
-- **Start a new lobby** takes a name of up to 24 characters, a starting course and a visibility. Listed lobbies can be found and joined by anyone who can open the game. Private lobbies never appear in the list. Share the room link from the game menu instead.
+- **Start a new lobby** takes a name of up to 24 characters, a starting course and a visibility. Listed lobbies can be found and joined by anyone who can open the game. Private lobbies never appear in the list. Share the lobby code or room link from the game menu instead.
 - **Free roam** joins the open session that everyone shares.
-- **Join with a link** accepts a full room link, a private room's code or a race code.
+- **Join with a code** takes the four-letter code of any lobby or race. The code is at the top of the Online tab in the game menu. You can paste a room link here too.
 
 A lobby closes when its last driver leaves. Lobby names are visible to anyone who can reach the game, and the list shows at most 50 lobbies. Links that already include a room open straight into that room. Use **Leave to home screen** in the game menu to come back. On a controller, use the D-pad to move, A to confirm and B to go back.
 

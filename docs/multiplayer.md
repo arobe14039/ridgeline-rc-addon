@@ -52,7 +52,7 @@ There are three kinds, all described in `props.js`.
 
 ## Races
 
-A race room made on the home screen has a four-letter code as its room name. `/race-code.json` gives out one that no open room uses. `/race.json?code=` says whether someone is in that race and whether it is full, so a mistyped code does not open an empty room. Codes use 20 consonants, which gives 160,000 of them. They keep a race out of the lobby list but are not a password.
+Every room has a four-letter code, sent to its drivers with the host and course. Rooms made in the game use the code as their room name. `/room-code.json` gives out one that no open room uses. The open session and rooms from older links get one from the server. `/room.json?code=` finds the room and says whether it is full, so a mistyped code does not open an empty room. Codes use 20 consonants, which gives 160,000 of them. They keep a private room out of the lobby list but are not a password.
 
 `race.js` holds the rules both sides share: cups, grid, order and points. `raceroom.js` runs one race room on the server through lobby, load, count, race, results and final. `racing.js` is the browser side.
 
