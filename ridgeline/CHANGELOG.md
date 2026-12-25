@@ -1,8 +1,15 @@
 # Changelog
 
-## 1.31.0
+## 1.32.0
 
 - Every vehicle in the menu now shows a picture, rendered from its real model with factory paint.
+
+## 1.31.0
+
+- Added the Swift A1, a stunt plane that takes off, flies and lands on every course. Pick it in the Vehicle tab.
+- Push the stick all the way over to roll, loop or corkscrew once you are above stunt height. Ease off and the plane levels itself.
+- Short runways: a chalked strip on Dry Lake, two taped strips in the kitchen, one on the playroom rug and one on the bed, and a test strip at the Proving Ground.
+- Four ring trials against the clock: Canyon Rings, Countertop Rings, Bedroom Rings and Training Rings, with saved bests and ghosts.
 
 ## 1.30.0
 

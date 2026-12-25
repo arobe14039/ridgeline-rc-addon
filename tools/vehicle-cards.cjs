@@ -10,12 +10,13 @@ const page=`<!doctype html><script type="importmap">{"imports":{"three":"/node_m
 import * as T from 'three'
 import {buildVehicle,pose} from '/vehicle.js'
 import {aircraft} from '/helicopter.js'
+import {airplane} from '/airplane.js'
 import {vehicles} from '/models.js'
 import {tune} from '/tuning.js'
 import {light} from '/lighting.js'
 import '/render.js'
 // Bodies that are not wheeled vehicles: a builder that returns {p}.
-const flying={heli:aircraft}
+const flying={heli:aircraft,plane:airplane}
 const W=560,H=350,SCALE=3
 const gl=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})
 gl.setSize(W*SCALE,H*SCALE);gl.toneMapping=T.CustomToneMapping;gl.toneMappingExposure=1.25

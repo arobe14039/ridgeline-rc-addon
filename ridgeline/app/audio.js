@@ -60,6 +60,15 @@ function engine(ctx){
      tread(145,.2*beat);scrub(1100,0);resonance(hz*.5,.09);servo(540,0)
      last=sim;steer=0;return
    }
+   if(sim.model.body==='plane'){
+     // Prop buzz follows the motor. Wind and G load come in with speed.
+     const pace=unit(sim.v.length()/22),load=unit(sim.omega.length()*.3),hz=58+sim.rotor*118+pace*22
+     shaft(hz,.05+.1*sim.rotor);pinion(hz*2.98,.012+.03*sim.rotor);brush(420+sim.rotor*980,.05+.13*sim.rotor)
+     tread(260+pace*520,sim.air?.2*pace*pace+.08*load*pace:.2*pace);scrub(1500+pace*900,.03*pace+.07*load*pace)
+     resonance(hz*.5,.06*sim.rotor);servo(540,0)
+     if(last===sim)knock(unit(impact*.34),table?155:108)
+     last=sim;steer=0;return
+   }
    const speed=sim.v.length(),wheel=abs(sim.drive)
    const rpm=wheel/(low?d.low:d.high),throttle=abs(sim.throttle)
    const load=unit(abs(throttle-rpm)*1.8)*throttle

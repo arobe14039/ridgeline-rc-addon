@@ -2,6 +2,7 @@
 import * as T from './node_modules/three/build/three.module.js'
 import {events,Lap,PENALTY,loadBest,loadFastest,saveBest,ghostAt,clock,gap,RATE} from './trials.js'
 import {createGates} from './gates.js'
+import {createHoops} from './airfield.js'
 const $=id=>document.getElementById(id)
 const shell=()=>new T.MeshLambertMaterial({color:0x7fdcff,emissive:0x1c7fb8,transparent:true,opacity:.34})
 function checker(){
@@ -23,7 +24,8 @@ export function createTrials({storage,vehicles,dt,build,fit,pose,start}){
  const hud=$('trial'),label=$('mode'),free=label.textContent
  const position=new T.Vector3(),rotation=new T.Quaternion(),forward=new T.Vector3()
  // Rigs are kept per event and vehicle, so a retry is instant.
- const rigs=new Map(),gates=createGates()
+ const rigs=new Map(),gates=createGates(),hoops=createHoops()
+ let rings=null,flown=1
  let lap=null,event=null,best=null,flash=0,cabled=false
  // Free roam: the quickest run of each event on this course, on repeat.
  let world=null
@@ -37,8 +39,8 @@ export function createTrials({storage,vehicles,dt,build,fit,pose,start}){
  }
  function idle(){
    if(lap.done)say('Retry to go again')
-   else if(!lap.running)say(event.crawl?'Drive through the first gate to start':'Cross the line to start')
-   else if(lap.missed)say(event.crawl?'Missed a gate. Go back or retry':'Missed a checkpoint. Go back or retry','bad')
+   else if(!lap.running)say(event.ring?'Take off to start':event.crawl?'Drive through the first gate to start':'Cross the line to start')
+   else if(lap.missed)say(event.ring?'Missed a ring. Follow the arrow back':event.crawl?'Missed a gate. Go back or retry':'Missed a checkpoint. Go back or retry','bad')
    else say('')
  }
  function record(){
@@ -76,7 +78,7 @@ export function createTrials({storage,vehicles,dt,build,fit,pose,start}){
    best=loadBest(localStorage,storage,event.id,sim.model.id)
    dress(event.id,sim.model.id,best)
    hud.hidden=false
-   label.textContent=event.crawl?'CRAWL TRIAL':'TIME TRIAL'
+   label.textContent=event.crawl?'CRAWL TRIAL':event.ring?'RING TRIAL':'TIME TRIAL'
    record();idle()
    start(event)
  }
@@ -104,6 +106,7 @@ export function createTrials({storage,vehicles,dt,build,fit,pose,start}){
    for(const id of [...ghosts.keys()])removeGhost(id)
    world={scene}
    const here=events.filter(e=>e.course===course)
+   rings=here.find(e=>e.ring);hoops.show(scene,null)
    gates.roam(here.filter(e=>e.crawl),scene,ground)
    line.removeFromParent()
    // Playroom already has a painted start line.
@@ -150,13 +153,13 @@ export function createTrials({storage,vehicles,dt,build,fit,pose,start}){
      }else idle()
    }else if(news==='finish'){
      const {finished}=lap,old=best
-     const clean=event.crawl&&!finished.penalty?'Clean run · ':'',first=event.crawl?'First run ':'First lap '
+     const clean=event.crawl&&!finished.penalty?'Clean run · ':'',once=event.crawl||event.ring,first=once?'First run ':'First lap '
      if(!old||finished.time<old.time){
        best={...finished,build:[...sim.model.settings]}
        const kept=saveBest(localStorage,storage,event.id,sim.model.id,best)
        say(clean+(old?'New best '+clock(best.time)+' ('+gap(best.time-old.time)+')':first+clock(best.time))+(kept?'':' · not saved, browser storage is full'),'good',6)
        dress(event.id,sim.model.id,best)
-     }else say(clean+(event.crawl?'Run ':'Lap ')+clock(finished.time)+' ('+gap(finished.time-old.time)+')','bad',6)
+     }else say(clean+(once?'Run ':'Lap ')+clock(finished.time)+' ('+gap(finished.time-old.time)+')','bad',6)
      lap.fault=null
      record()
    }
@@ -181,7 +184,19 @@ export function createTrials({storage,vehicles,dt,build,fit,pose,start}){
    ghost.material.opacity=.42*Math.min(1,clear)
    ghost.p.visible=clear>.05
  }
- function draw(sim,elapsed,eye){
+ // Hoops show while a plane is on the course, so they can be practised freely.
+ function drawHoops(sim,elapsed,cam){
+   const show=rings&&sim.model.body==='plane'?rings:null
+   if(show!==hoops.event)hoops.show(world.scene,show)
+   if(!show)return
+   const at=lap?.running?lap.next:lap?.done?Infinity:1
+   if(at===flown+1||at===Infinity&&flown<Infinity)hoops.pass(at===Infinity?show.gates.length-1:flown)
+   flown=at
+   hoops.update(elapsed,at,lap?sim:null,cam)
+ }
+ function draw(sim,elapsed,cam){
+   const eye=cam.position
+   drawHoops(sim,elapsed,cam)
    if(lap){
      $('trialTime').textContent=clock(lap.total)
      if(flash>0&&(flash-=elapsed)<=0)idle()
@@ -196,9 +211,9 @@ export function createTrials({storage,vehicles,dt,build,fit,pose,start}){
  return {begin,exit,moved,step,draw,roam,
    best:(id,vehicle)=>loadBest(localStorage,storage,id,vehicle),fastest:id=>fastest.get(id),
    get ghosts(){return [...ghosts.values()].filter(g=>g.p.visible).map(g=>g.p.position)},
-   get event(){return event},get active(){return !!lap},
+   get flown(){return lap?.running?lap.next:0},get event(){return event},get active(){return !!lap},
    get next(){
-     if(!lap||lap.done||!lap.running&&!event.crawl)return null
-     return event.gates[(lap.running?lap.next:0)%event.gates.length]
+     if(!lap||lap.done||!lap.running&&!event.crawl&&!event.ring)return null
+     return event.gates[(lap.running?lap.next:event.ring?1:0)%event.gates.length]
    }}
 }
