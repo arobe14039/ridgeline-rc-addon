@@ -5,8 +5,8 @@ import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/R
 import {scanSet,gather} from './scans.js'
 import {grain} from './surface.js'
 const {PI,sin,cos}=Math
-export function stock(scene){
- const scans=scanSet('pantry'),fixed=[],balls=[]
+export function stock(scene,shadow){
+ const scans=scanSet('pantry'),fixed=[],balls=[],patches=[],blot=new T.PlaneGeometry(3.2,3.2).rotateX(-PI/2)
  const mesh=new T.Mesh(new T.BufferGeometry(),scans.material)
  mesh.castShadow=mesh.receiveShadow=true;mesh.visible=false;scene.add(mesh)
  scans.ready.then(shapes=>{
@@ -18,11 +18,19 @@ export function stock(scene){
      fixed.push({id,matrix:new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),turn),new T.Vector3(wide,tall,wide)),tint:tone===1?null:new T.Color(tone,tone,tone)})
    },
    // The room server rolls these. Each starts turned its own way.
-   oranges(x,y,z,i){
+   oranges(group,x,z,i){
      const o=new T.Mesh(new T.BufferGeometry(),scans.material),tone=.9+.1*((i*.618)%1)
      o.castShadow=o.receiveShadow=true;o.visible=false
-     scene.children.at(-1).add(o)
+     group.add(o)
+     // Light barely reaches under a ball, so a soft dark patch follows it.
+     const patch=new T.Mesh(blot,shadow);patch.position.set(x,.013,z);patch.renderOrder=1;scene.add(patch);patches.push([o,patch])
      balls.push([o,new T.Matrix4().compose(new T.Vector3(),new T.Quaternion().setFromEuler(new T.Euler(.25+.5*sin(i*2.1),i*2.4,.45*cos(i*1.7),'YXZ')),new T.Vector3(1.65,1.65,1.65)),new T.Color(1,tone,tone)])
+   },
+   settle(height){
+     for(const [o,patch] of patches){
+       const {x,y,z}=o.parent.position,ground=height(x,z),size=1-(y-1.65-ground)/1.1
+       patch.visible=size>.05;patch.position.set(x,ground+.013,z);patch.scale.setScalar(Math.min(1,Math.max(.01,size)))
+     }
    }
  }
 }

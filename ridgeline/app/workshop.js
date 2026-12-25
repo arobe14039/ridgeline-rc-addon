@@ -5,7 +5,7 @@ import {poles} from './props.js'
 import {stock} from './pantry.js'
 const {sin,cos,PI}=Math
 
-export function furnish({part,endPart,scene,patches,box,mat,add,paint,ring,cylinder,shade,foil,cream,card,dark,red,blue,yellow,rand}){
+export function furnish({shadow,part,endPart,scene,patches,box,mat,add,paint,ring,cylinder,shade,foil,cream,card,dark,red,blue,yellow,rand}){
  const porcelain=mat(0xfff8df,{roughness:.17}),ink=mat(0x15395a),mint=mat(0x73cbbb,{roughness:.23})
  const orange=mat(0xfa5617),rubber=mat(0x1d2224),steel=mat(0xb1b9b9,{metalness:.72,roughness:.32})
  const glow=mat(0xffefb2,{emissive:0xffab49,emissiveIntensity:2.1})
@@ -129,7 +129,7 @@ export function furnish({part,endPart,scene,patches,box,mat,add,paint,ring,cylin
    for(let j=0;j<8;j++)box(cream,x+3.808,8-j*.25,z,.02,.06,2.42)
  }
  // Coffee cans, oranges and tires are scans: see pantry.js.
- const {standing,oranges}=stock(scene)
+ const {standing,oranges,settle}=stock(scene,shadow)
  for(const [i,[x,z]] of jars.entries()){
    shade(x,z,5.4,5.4)
    standing('coffee',x,0,z,i*2.4+.5)
@@ -204,8 +204,7 @@ export function furnish({part,endPart,scene,patches,box,mat,add,paint,ring,cylin
    shade(x,z,1.65,12)
  }
  fruit.forEach(([x,z],i)=>{
-   part(4+i)
-   oranges(x,1.65,z,i)
+   oranges(part(4+i),x,z,i)
    endPart()
  })
  // A pit mat, battery packs with silicone leads, and stacks of spare tires.
@@ -304,4 +303,5 @@ export function furnish({part,endPart,scene,patches,box,mat,add,paint,ring,cylin
      const m=colors[j%4];m.side=T.DoubleSide;add(g,m,x,y,z)
    }
  }
+ return {settle}
 }

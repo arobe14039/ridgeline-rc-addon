@@ -65,7 +65,7 @@ export function buildKitchen(){
    if(item.kind==='pencil')group.rotation.x=PI/2
    group.updateMatrix()
    group.userData.inverse=group.matrix.clone().invert()
-   target=loose[index]=group
+   return target=loose[index]=group
  }
  const endPart=()=>{target=null}
  // Build one loose object around its own origin.
@@ -292,7 +292,7 @@ export function buildKitchen(){
  target=loose.at(-1)
  add(new T.PlaneGeometry(bw-.8,bd-.33),mat(0xffffff,{map:title,transparent:true}),bx,by+.009,bz,-PI/2)
  endPart()
- furnish({part,endPart,scene,patches,box,mat,add,paint,ring,cylinder,shade,foil,cream,card,dark,red,blue,yellow,rand})
+ const {settle}=furnish({shadow,part,endPart,scene,patches,box,mat,add,paint,ring,cylinder,shade,foil,cream,card,dark,red,blue,yellow,rand})
  const models={placard,flag:({tint})=>flag(0,0,0,tint?yellow:red),cone:trafficCone({add,mat,paint,rand})}
  const scanned=dressOffroad({scene,image,loose:debris[1].filter(o=>o.scan),box,cylinder,add,mat,ring,shade})
  const drawn=drawDebris(scene,debris[1].filter(o=>!o.scan),spec=>piece(()=>models[spec.kind](spec)))
@@ -321,7 +321,7 @@ export function buildKitchen(){
  return {scene,height,solid,loose,props,bridge,deflect,update(dt,x=0,z=0){
    // Keep shadow resolution local even at the far corners.
    follow(sun,x,z,-19,22,-20)
-   time+=dt
+   time+=dt;settle(solid)
    flecks.position.set(.55*sin(time*.43),.28*sin(time*.65),.24*cos(time*.61))
  }}
 }
