@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.55.0
+
+- The KDX200 is rebuilt from Kawasaki's own studio photos and side view of the bike. The engine, frame and pipe sit at their real height, and both fenders, the tank, seat, headlight shell, handguards, fork and swingarm follow the real outlines.
+- It now has the white number plates, ribbed fork gaiters with their guide rods, finned engine with bolts and carburetor, blue-label shock reservoir, side stand, spring clips, toothed pegs and lettered tires.
+- Plastic, castings, rubber and vinyl have a fine grain and uneven gloss, with soft shade where parts crowd together.
+- The KDX200 corners much harder without the drift button. At speed it turns in less than half the space, leans further and flicks from side to side without hopping.
+
 ## 1.54.0
 
 - The Polaris Sportsman 570 now matches studio photos from the side as well as the front. The side panels close the gap ahead of the seat, and the fender legs, footwells and floorboards sit where they do on the real one.

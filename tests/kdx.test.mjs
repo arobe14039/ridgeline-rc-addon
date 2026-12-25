@@ -38,11 +38,20 @@ test('it leans into turns, more with speed, and flicks over without falling',()=
    const b=new Motorbike(level,build({motor}))
    ride(b,.5,.4,0);ride(b,.4,.2,.3);const slow=leaning(b)
    b.reset(0,0,0);ride(b,3,1,0);ride(b,1,1,1);const left=leaning(b)
-   assert.ok(left>.6&&left<1&&left>slow,'left '+left+' slow '+slow)
+   assert.ok(left>.85&&left<1.15&&left>slow,'left '+left+' slow '+slow)
    assert.ok(b.omega.y>.3)
    for(let i=0;i<8;i++){ride(b,.7,1,i%2?1:-1);assert.ok(!b.down&&upright(b)>.4)}
    ride(b,1,1,-1);assert.ok(leaning(b)<-.6&&b.omega.y<-.3)
    ride(b,1.2,1,0);assert.ok(upright(b)>.98)
+ }
+})
+test('it corners hard without the drift button',()=>{
+ for(const [speed,radius] of [[4,2],[8,4.2],[11,8]]){
+   const b=new Motorbike(level,build()),hold=()=>Math.max(0,Math.min(1,(speed-b.v.length())*1.5+.15))
+   for(let i=0;i<5/STEP;i++)b.step(hold(),0)
+   for(let i=0;i<2/STEP;i++)b.step(hold(),1)
+   const r=b.v.length()/b.omega.y
+   assert.ok(!b.down&&r>.8&&r<radius,speed+' m/s turns in '+r)
  }
 })
 test('top speed matches the garage and the brakes stop it upright',()=>{
