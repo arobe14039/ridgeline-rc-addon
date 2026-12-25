@@ -1,0 +1,193 @@
+// Things on the courses that are not part of the ground: posts that stop a
+// vehicle, markers that bend, and loose objects that get knocked about.
+// Data and contact maths only. debris.js moves and draws the loose ones.
+import {anchors} from './shared.js'
+import {cupPath} from './tabletop.js'
+import {runways,RUNWAY} from './rings.js'
+import {crawls} from './crawls.js'
+import {track,marks,jumps,loop,lane,rail,deck,pond,floorAt,deckAt,BLOCK,towers,parked,bricks,cones,crayons,marbles} from './playroom.js'
+const {abs,min,max,hypot,sin,cos,PI,floor}=Math
+const clamp=(x,l,h)=>max(l,min(h,x))
+
+// ---- Loose objects ----------------------------------------------------------
+// Shapes are [type, size, centre, density] in body space, with the origin on
+// the ground unless `lift` says otherwise. The room server owns the heavier
+// toys in shared.js and playroom.js; these are the light ones.
+const cone=(x,z,s,kind)=>({kind,x,z,mass:.07*s,core:.2*s,friction:.7,shapes:[
+ ['box',[.43*s,.06*s,.43*s],[0,.06*s,0],5],['cylinder',[.31*s,.25*s],[0,.43*s,0]],['cylinder',[.3*s,.12*s],[0,1.04*s,0]]]})
+const placards=[
+ [-17.5,-18.9,'PAPER PEAKS','TRAIL   01',.48],[6,-20,'THE LIBRARY','TRAIL   03',-.27],
+ [-40,91,'WAFFLE RUN','03   /   JUMPS',2.2],[33,74,'COCOA','DRIFT   180',-PI/2],[-15,58,'CARAMEL','HAIRPIN',1.1],
+ [-57,43,'WHISK','S   BEND',2.9],[8,58,'SUGAR RUSH','DOUBLE',1.2],[-32,-2,'FLOUR ALPS','04   /   CLIMB',.18],
+ [-17,-33,'PANTRY PASS','05   /   HIGH ROAD',.15],[28,-3,'DISH STACK','06   /   STEPS',-.36],
+ [9,13,'KITCHEN CUP','07   /   CIRCUIT',PI],[-49,13,'ROLLING PINS','08   /   CRAWL',-.26]
+]
+const placard=([x,z,heading,caption,turn])=>({kind:'placard',x,z,turn,heading,caption,mass:.16,core:0,friction:.6,shapes:[
+ ['box',[1.58,.79,.05],[0,1.78,0]],...[-1,1].flatMap(s=>[['box',[.06,1.33,.06],[s*1.14,1.33,0]],['box',[.17,.04,.43],[s*1.14,.04,0],8]])]})
+// Skewer flags stand in the counter, so they bend over and spring back.
+const flag=(x,z,tint)=>({kind:'flag',flex:true,x,z,tint,h:2.16,r:.05})
+const kitchen=[
+ ...placards.map(placard),
+ ...[[-14,-9],[-8,-13],[7,-7],[13,-15],[-45,-18],[-34,-31],[-46,-39],[-31,-13]].map(([x,z])=>flag(x,z,0)),
+ ...cupPath.flatMap((p,i)=>{
+   if(i%11)return []
+   if(abs(p.bank)>1.85){const d=6.65*Math.sign(p.bank);return [cone(p.x-p.dz*d,p.z+p.dx*d,1,'cone')]}
+   return abs(p.bank)<.1&&i%2===0?[flag(p.x-p.dz*6.5,p.z+p.dx*6.5,i%4?0:1)]:[]
+ })
+]
+const playroom=[
+ ...cones.map(([x,z])=>cone(x,z,1.5,'bigcone')),
+ ...parked.map(([x,z,quarter,tint])=>({kind:'car',x,z,turn:quarter?PI/2:0,tint,mass:.4,core:.55,friction:.3,shapes:[
+   ['box',[1.24,.2,.57],[0,.42,0],3],['box',[.62,.2,.47],[-.12,.71,0]],
+   ...[-.78,.78].flatMap(u=>[-.5,.5].map(w=>['sphere',[.25],[u,.25,w]]))]})),
+ ...bricks.map(([x,z,w,d,h,tint])=>({kind:'brick',x,z,w,d,h,tint,mass:.03*w*d*h+.015,core:0,friction:.5,shapes:[['box',[w/2-.015,h/2,d/2-.015],[0,h/2,0]]]})),
+ ...towers.flatMap(([x,z,levels,tint])=>Array.from({length:levels},(_,k)=>({kind:'block',x,z,lift:k*BLOCK+BLOCK/2,tint:(tint+k)%6,
+   turn:((x*7+z*3+k*5)%1)*.12,mass:.24,core:1.05,friction:.6,shapes:[['box',[BLOCK/2-.03,BLOCK/2-.01,BLOCK/2-.03],[0,0,0]]]}))),
+ ...crayons.map(([x,z,turn,tint])=>({kind:'crayon',x,z,lift:.17,pitch:PI/2,turn,tint,mass:.02,core:0,friction:.4,shapes:[['cylinder',[1.15,.17],[0,0,0]]]})),
+ ...marbles.map(([x,z,tint])=>({kind:'marble',x,z,lift:.3,tint,mass:.035,core:0,friction:.3,shapes:[['sphere',[.3],[0,0,0]]]}))
+]
+export const debris=[[],kitchen,playroom,[]]
+
+// ---- Fixed posts --------------------------------------------------------------
+// Trestle legs under one run of track: every tenth frame, both sides, wherever
+// the deck is off the ground and no other deck passes below.
+export const legs=track.map(points=>{
+ const list=[]
+ for(let i=5;i<points.length;i+=10){
+   const p=points[i],q=points[min(points.length-1,i+1)],o=points[i-1]
+   const span=hypot(q.x-o.x,q.z-o.z),dx=(q.x-o.x)/span,dz=(q.z-o.z)/span,K=p.half+rail
+   for(const s of [-1,1]){
+     const x=p.x-dz*s*(K+.38),z=p.z+dx*s*(K+.38),top=p.y+p.bank*s*K-deck,ground=floorAt(x,z)
+     if(top-ground<.9||ground>20||deckAt(x,z,top-2.2,1.2)>-Infinity)continue
+     list.push({i,x,z,top,ground})
+   }
+ }
+ return list
+})
+export const signs=[[-59,-25,16],[-27,-11.5,2.4],[-5,-13,2.4],[marks.turbo.x+9,marks.turbo.z-5.6,2.4]]
+export const poles=[[93,-37,-19],[93,23,36],[54,-15,4],[74,-24,-9]]
+export const archHeights={whoops:5.7,double:5.7,triple:5.7,plunge:5.7,rollers:5.7,bigAir:5.7,switch:5.7,start:5.4,drop:5,launch:4.8,hairpin:4.8}
+const shift={start:0,drop:-2.5,launch:1,hairpin:2}
+export const archShift=name=>shift[name]??-1
+export const boosters=['boost','turbo','sprint','north','climb']
+export const sockAt=({x,z,a})=>{
+ const u=-RUNWAY.width/2-1.1,v=RUNWAY.length/2-3.4
+ return [x+u*cos(a)+v*sin(a),z+v*cos(a)-u*sin(a)]
+}
+const beside=(m,along,lat)=>[m.x+m.dx*along-m.dz*lat,m.z+m.dz*along+m.dx*lat]
+// {x, z, r, y0, y1}. `ground` samples the course. `extra` adds [x, z, r, height].
+export function solids(course,ground,extra=[]){
+ const list=[]
+ const stand=(x,z,r,h)=>{const y=ground(x,z);list.push({x,z,r,y0:y-.3,y1:y+h})}
+ const span=(x,z,r,y0,y1)=>list.push({x,z,r,y0,y1})
+ for(const [x,z] of anchors[course]){stand(x,z,.14,1.02);list.at(-1).anchor=true}
+ for(const strip of runways[course])stand(...sockAt(strip),.06,2.4)
+ for(const post of extra)stand(...post)
+ if(course===1){
+   for(const [z,...ends] of poles)for(const x of ends){stand(x,z,.63,.24);stand(x,z,.1,5.6)}
+   for(const x of [-1.89,1.89])for(const z of [-13.3,-8.7])span(x,z,.05,3,5.3)
+ }
+ if(course===2){
+   for(const run of legs)for(const p of run)span(p.x,p.z,.3,p.ground-.3,p.top)
+   for(const [x,z,pole] of signs)stand(x,z,.17,pole+3)
+   const K=lane/2+rail
+   for(const [name,h] of Object.entries(archHeights))for(const s of [-1,1]){
+     const m=marks[name];span(...beside(m,archShift(name),s*(K+.55)),.38,m.y-deck,m.y+h)
+   }
+   for(const name of boosters)for(const s of [-1,1])for(const u of [.7,1.5,2.3]){
+     const m=marks[name];span(...beside(m,u,s*(K+1.3)),.95,m.y-deck,m.y+2.2)
+   }
+   for(const j of jumps)if(j.length>=10)for(const s of [-1,1])span(...beside(j,0,s*5.1),.5,-.3,j.y+1.6)
+   span(loop.x,loop.z-lane/2-1.2,.62,-.3,12)
+ }
+ return list
+}
+// The wooden train circles the pond. One entry per car.
+const orbit=pond.r+2.25
+export function trainAt(time,i){
+ const a=time*.42-i*.31
+ return {x:pond.x+orbit*cos(a),z:pond.z+orbit*sin(a),turn:-a-PI/2}
+}
+
+// ---- Contact --------------------------------------------------------------------
+// Horizontal outline and height range of a vehicle, relative to its origin.
+const boxes=new WeakMap()
+export function outline(model){
+ let b=boxes.get(model)
+ if(!b){
+   const m=model
+   b=m.body==='heli'?{w:.66,front:1.42,rear:1.5,low:-.84,high:1.1}:
+     m.body==='plane'?{w:1.6,front:1.4,rear:1.25,low:-.6,high:.35}:
+     {w:(max(m.track,m.rearTrack??m.track)+m.width)/2,front:m.halfLength??(m.pick?.front?1.76:1.54),rear:m.halfLength??(m.pick?.rear?1.76:1.57),
+       low:-(m.radius+m.droop),high:m.roof??(m.body==='jeep'?1:1.17)}
+   boxes.set(model,b)
+ }
+ return b
+}
+// Overlap of a vehicle with an upright post: {nx, nz, depth, rx, rz}, with the
+// normal pointing from the post to the vehicle, or null.
+export function overlap(rig,x,z,r,y0,y1){
+ const b=outline(rig.model),{p}=rig
+ const reach=r+b.w+max(b.front,b.rear)
+ if(abs(p.x-x)>reach||abs(p.z-z)>reach)return null
+ // A step this low is the tires' business. Rolled over, the roof is the floor.
+ const flip=rig.q.x**2+rig.q.z**2>.5
+ if(p.y+(flip?-b.high:b.low)>y1-.12||p.y+(flip?-b.low:b.high)<y0)return null
+ const c=cos(rig.yaw),s=sin(rig.yaw)
+ // Post centre in the vehicle's frame: u to its right, w behind it.
+ const u=(x-p.x)*c-(z-p.z)*s,w=(x-p.x)*s+(z-p.z)*c
+ const qu=clamp(u,-b.w,b.w),qw=clamp(w,-b.front,b.rear)
+ let du=qu-u,dw=qw-w,d=hypot(du,dw),depth=r-d
+ if(depth<=0)return null
+ if(d<1e-6){
+   // Centre inside the outline: leave by the nearest side.
+   const sides=[[b.w-u,-1,0],[u+b.w,1,0],[b.rear-w,0,-1],[w+b.front,0,1]].sort((a,b)=>a[0]-b[0])[0]
+   depth=r+sides[0];du=sides[1];dw=sides[2];d=1
+ }
+ du/=d;dw/=d
+ return {nx:du*c+dw*s,nz:dw*c-du*s,depth,rx:qu*c+qw*s,rz:qw*c-qu*s}
+}
+// Take a hit from something of the given mass moving at (vx, vz). Returns the
+// closing speed. A post in the ground has infinite mass.
+export function strike(rig,hit,mass=Infinity,bounce=.18,vx=0,vz=0){
+ const {v,omega,model}=rig,{nx,nz,rx,rz}=hit
+ const lever=rz*nx-rx*nz
+ const turn=omega?omega.y:0
+ const closing=-((v.x+turn*rz-vx)*nx+(v.z-turn*rx-vz)*nz)
+ if(closing<=0)return 0
+ // Aircraft steer their own heading, so a hit only stops them.
+ const spin=model.wheelbase&&model.body!=='heli'&&model.body!=='plane'?1/(model.mass*model.inertia[1]):0
+ const share=1/(1/model.mass+lever*lever*spin+(mass===Infinity?0:1/mass))
+ const j=closing*(1+(mass===Infinity&&closing>1?bounce:0))*share
+ v.x+=nx*j/model.mass;v.z+=nz*j/model.mass
+ if(spin)omega.y+=lever*j*spin
+ return closing*share/model.mass
+}
+const CELL=8
+export function solidField(list){
+ const bins=new Map(),key=(i,j)=>(i+64)*256+j+64
+ for(const o of list)for(let i=floor((o.x-4)/CELL);i<=floor((o.x+4)/CELL);i++)for(let j=floor((o.z-4)/CELL);j<=floor((o.z+4)/CELL);j++){
+   const k=key(i,j)
+   if(!bins.has(k))bins.set(k,[])
+   bins.get(k).push(o)
+ }
+ const near=(x,z)=>bins.get(key(floor(x/CELL),floor(z/CELL)))
+ // Push a vehicle out of every post it touches. Returns the hardest hit.
+ function bump(rig,moving){
+   let hard=0
+   const test=o=>{
+     const hit=overlap(rig,o.x,o.z,o.r,o.y0,o.y1)
+     if(!hit)return
+     rig.p.x+=hit.nx*hit.depth;rig.p.z+=hit.nz*hit.depth
+     hard=max(hard,strike(rig,hit))
+   }
+   near(rig.p.x,rig.p.z)?.forEach(test)
+   moving?.forEach(test)
+   return hard
+ }
+ return {list,near,bump}
+}
+// Where cacti may stand: clear of crawl lines, winch points and runways.
+const clearOf=[...crawls.filter(c=>c.course===0).flatMap(c=>[...c.gates,c.start]),...anchors[0].map(([x,z])=>({x,z}))]
+export const openGround=(x,z,pad=4.5)=>clearOf.every(p=>hypot(p.x-x,p.z-z)>pad)
+export {crawls}

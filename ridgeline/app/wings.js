@@ -44,7 +44,7 @@ export function launch(s,{x,y,z,a},speed=13){
  s.p.set(x,y,z);s.air=true;s.rotor=.6;s.throttle=.4;s.pace=speed
  s.v.set(-sin(a)*speed,0,-cos(a)*speed)
 }
-function crash(s){
+export function crash(s){
  s.wreck=1.5;s.stunt=null;s.trick=null
  s.v.multiplyScalar(-.22);s.v.y=max(3.2,abs(s.v.y))
  s.omega.set(5.5,3,s.stickX>0?7:-7)

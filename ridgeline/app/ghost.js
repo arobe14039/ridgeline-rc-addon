@@ -208,7 +208,7 @@ export function createTrials({storage,vehicles,dt,build,fit,pose,start}){
      drawGhost(ghost,ghostAt(ghost.rows,ghost.time),sim,eye)
    }
  }
- return {begin,exit,moved,step,draw,roam,
+ return {begin,exit,moved,step,draw,roam,bend:(movers,dt)=>gates.bend(movers,dt),
    best:(id,vehicle)=>loadBest(localStorage,storage,id,vehicle),fastest:id=>fastest.get(id),
    get ghosts(){return [...ghosts.values()].filter(g=>g.p.visible).map(g=>g.p.position)},
    get flown(){return lap?.running?lap.next:0},get event(){return event},get active(){return !!lap},
