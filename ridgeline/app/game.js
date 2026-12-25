@@ -652,7 +652,7 @@ function show(title){
  if(!course)weather.menu($('actions'))
  rescue.menu($('actions'),sim,states,course,host===id)
  if(selection===3&&title!=='RESCUE'){
-   $('info').textContent='Apex 27 · Hold throttle, steer and tap Space or Xbox A to slide. Release the brake and ease the steering back to straighten out.'
+   $('info').textContent='Apex 27 · Hold throttle, steer and tap Space or Xbox A to slide. Keep the throttle and steering on to hold the drift. Straighten or lift off to regain grip.'
    if(course===1){
      $('info').textContent='Kitchen Cup · Follow the cream arrows. Feather the throttle over the jumps and tap Space or Xbox A as you turn to drift.'
      for(const [name,spot] of [...cupStarts].reverse()){
@@ -846,7 +846,7 @@ function flightUI(){
  $('garageBtn').textContent=air?'Flight':'Garage'
  $('gear').textContent=air?'H1':low?'4L':'4H'
  $('gear').title=air?'Toggle magnet':'Shift range (G)'
- if(selection===3)hints.textContent='APEX 27  ·  Steer + brake to drift  ·  Space / Xbox A  ·  Straighten to grip'
+ if(selection===3)hints.textContent='APEX 27  ·  Steer + brake to drift  ·  Space / Xbox A  ·  Hold throttle to carry it'
  else if(air)hints.textContent=flightHelp()
  else hints.innerHTML=activePad===null?keyboardHints:'RT / LT drive · A brake · X shift · Y camera · B recover'
 }

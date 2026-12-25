@@ -32,7 +32,7 @@ export async function createChassis(){
  const system=world.GetPhysicsSystem()
  const vec=new J.Vec3(),spin=new J.Vec3()
  const list=[],links=[],axis=new T.Vector3(),offset=new T.Vector3(),velocity=new T.Vector3()
- let last,ride,mass,drop
+ let last,ride,mass,drop,damping
  const read=(v,out)=>out.set(v.GetX(),v.GetY(),v.GetZ())
  function clear(){
    for(const link of links)system.RemoveConstraint(link)
@@ -89,7 +89,8 @@ export async function createChassis(){
      spring.mMode=J.ESpringMode_StiffnessAndDamping
      spring.mStiffness=m.spring*mass*.84
      // Higher roll damping for the taller Summit body.
-     spring.mDamping=mass*m.drive.damping*(m.body==='jeep' ? 3.038 : 3.875)
+     damping=mass*m.drive.damping*(m.body==='jeep' ? 3.038 : 3.875)
+     spring.mDamping=damping
      const link=J.castObject(cfg.Create(frame,hub),J.SliderConstraint)
      J.destroy(cfg)
      system.AddConstraint(link)
@@ -108,6 +109,11 @@ export async function createChassis(){
      const twist=(lf.length+rr.length-lr.length-rf.length)*.25
      const bias=low?m.handling.flex*twist:0
      for(let i=0;i<4;i++)links[i].SetTargetPosition(m.droop-ride+(i===0||i===3?bias:-bias))
+   }
+   // Oil shocks pack up over the last 40% of compression to soften landings.
+   for(let i=0;i<4;i++){
+     const w=sim.wheels[i],pack=Math.max(0,1-(w.length-m.bump)/((m.droop-m.bump)*.4))
+     links[i].GetMotorSettings().mSpringSettings.mDamping=damping*(w.hubSpeed>0?1+3*pack:1)
    }
    // Bring corrections from the multiplayer and prop solvers into all bodies.
    const {p,q,v,omega}=sim

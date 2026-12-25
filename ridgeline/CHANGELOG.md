@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.22.0
+
+- Apex 27 drifts can now be held. Tap the handbrake as you turn, then use throttle and steering to carry the slide. Lift, straighten or countersteer to regain grip. Steering into a high-speed slide has more lock.
+- The motor now pitches every ground vehicle in the air, as on a real RC car. Throttle lifts the nose and braking drops it. The existing air pitch controls are unchanged.
+- Shocks firm up near full compression and tires return less energy, so jumps and drops land with less bounce.
+- Tire grip now builds with rolling distance. Vehicles straighten up sooner after a turn and crawlers corner tighter at full throttle.
+- The Apex slows down sooner when you lift off the throttle.
+- Time trial best laps start fresh, because the new handling changes what a fair lap is.
+
 ## 1.21.0
 
 - Added optional time trials on Kitchen Cup and Playroom Speedway with a lap clock, checkpoints and split times against your best lap.
