@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.70.0
+
+- The Backyard has a real sky: photographed clouds with the sun where the light comes from, and trees beyond the fence.
+- The sky no longer stays one flat color after switching to the Backyard from another course.
+
 ## 1.69.1
 
 - The Swift A1 and the Balsa Biplane no longer turn invisible when the page reloads, such as after an update. Before, they stayed invisible through every course change that followed.
