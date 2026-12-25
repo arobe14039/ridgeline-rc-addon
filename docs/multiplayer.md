@@ -6,7 +6,7 @@ Each driver still owns their Jolt vehicle. The server relays the latest state an
 
 After impact, ignore large conflicting velocity updates during a brief window based on latency. This protects the locally predicted impulse until the remote driver can see the same collision. A new recovery counter, vehicle change, large discontinuity or course change bypasses smoothing. Older 47- and 51-value states remain accepted. The new 53-value state appends the recovery counter and vertical velocity after the wheel angles.
 
-Open **Performance** in the trail menu and export JSON. The network section summarizes the last 1,800 ordinary peer updates across the room. It includes raw position error, the 95th percentile correction requested after filtering, and the number of samples in the contact window. These are distances in simulation meters before the correction is spread across frames. Peer history clears on disconnect or a course switch.
+Open **Performance** under Settings in the menu and export JSON. The network section summarizes the last 1,800 ordinary peer updates across the room. It includes raw position error, the 95th percentile correction requested after filtering, and the number of samples in the contact window. These are distances in simulation meters before the correction is spread across frames. Peer history clears on disconnect or a course switch.
 
 ## Reproducible mixed replay
 

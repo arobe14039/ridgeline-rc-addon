@@ -2,13 +2,14 @@ const fs=require('fs'), {WebSocketServer}=require('ws')
 const {createHash}=require('node:crypto')
 // One build revision detects updates. Each resource has its own immutable URL.
 const files=[
- 'network.js','flight.js','lab.js','camera.js','metrics.js','benchmark.js','showcase-k10.jpg','showcase-apex.jpg','showcase-cup.jpg','split.js','height.js','helicopter.js','shared.js','rescue.js','trials.js','ghost.js','challenge.js','crawls.js','gates.js','touch.js',
+ 'network.js','flight.js','lab.js','camera.js','metrics.js','benchmark.js','showcase-k10.jpg','showcase-apex.jpg','showcase-cup.jpg','split.js','height.js','helicopter.js','shared.js','rescue.js','trials.js','ghost.js','touch.js','menu.js','challenge.js','crawls.js','gates.js',
  'jolt.js','vendor/jolt-1.1.2.js','vendor/JOLT-LICENSE.txt',
  'kitchen.js','workshop.js','tabletop.js','playroom.js','stunts.js','bedroom.js','toys.js','kitchen.jpg','oak.jpg','red-rock.jpg','workshop.jpg','playroom.jpg','game.js','home.js','audio.js','garage.js','tuning.js','physics.js','drivetrain.js','vehicle.js','models.js','weather.js','world.js',
  'node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js',
  'node_modules/three/examples/jsm/utils/BufferGeometryUtils.js',
  'node_modules/three/build/three.module.js','node_modules/three/build/three.core.js',
  'node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-800-italic.woff2',
+ 'node_modules/@fontsource/barlow/files/barlow-latin-500-normal.woff2',
  'node_modules/@fontsource/barlow/files/barlow-latin-700-normal.woff2'
 ]
 const template=fs.readFileSync(__dirname+'/index.html','utf8')

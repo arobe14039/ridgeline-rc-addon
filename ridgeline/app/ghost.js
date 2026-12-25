@@ -20,7 +20,7 @@ function checker(){
 // Ghosts further away than this are not drawn.
 const RANGE=60
 export function createTrials({storage,vehicles,dt,build,fit,pose,start}){
- const hud=$('trial'),label=document.querySelector('header .center small'),free=label.textContent
+ const hud=$('trial'),label=$('mode'),free=label.textContent
  const position=new T.Vector3(),rotation=new T.Quaternion(),forward=new T.Vector3()
  // Rigs are kept per event and vehicle, so a retry is instant.
  const rigs=new Map(),gates=createGates()
@@ -42,7 +42,7 @@ export function createTrials({storage,vehicles,dt,build,fit,pose,start}){
    else say('')
  }
  function record(){
-   $('trialBest').textContent=(best?'BEST '+clock(best.time):'NO BEST YET')+(lap.penalty?' · PENALTIES +'+lap.penalty+' S':'')
+   $('trialBest').textContent=(best?'BEST '+clock(best.time):'NO BEST YET')+(lap.penalty?' · +'+lap.penalty+' S':'')
  }
  function removeGhost(id){
    ghosts.get(id)?.p.removeFromParent()

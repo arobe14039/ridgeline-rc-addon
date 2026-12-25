@@ -10,19 +10,19 @@ The game checks for a new release on reconnect and while open. Unchanged texture
 
 ## Proving Ground
 
-Start a lobby here or select **Proving Ground** as host. Open the trail menu again to line up at a station. Use **4L** for the 15°, 25° and 35° grades and the diagonal steps. Use **4H** for the braking lane, jump and skidpad. On the braking lane, brake at the orange stripe and read stopping distance from the five-meter marks. The center circle on the skidpad has a 13-meter radius. Distances use simulation units.
+Start a lobby here or select **Proving Ground** as host. Open the game menu again to line up at a station. Use **4L** for the 15°, 25° and 35° grades and the diagonal steps. Use **4H** for the braking lane, jump and skidpad. On the braking lane, brake at the orange stripe and read stopping distance from the five-meter marks. The center circle on the skidpad has a 13-meter radius. Distances use simulation units.
 
-The readout shows body roll, peak upward velocity in the first 0.4 seconds after landing, contact loads and slip speeds. Wheel order is left front, left rear, right front, right rear. Open **Performance · F9** in the trail menu and export the JSON before changing stations. The lab field holds the latest 90 seconds at 20 samples per second, including suspension lengths. Recovery, moving to another station and changing vehicle restart recording.
+The readout shows body roll, peak upward velocity in the first 0.4 seconds after landing, contact loads and slip speeds. Wheel order is left front, left rear, right front, right rear. Open **Performance · F9** in the game menu and export the JSON before changing stations. The lab field holds the latest 90 seconds at 20 samples per second, including suspension lengths. Recovery, moving to another station and changing vehicle restart recording.
 
 ## Performance tests
 
-Open the trail menu and choose **Performance · F9**. Select **Show overlay** or press F9 to see FPS, frame times, stalls, rendering work, physics time and network latency. Use **Reset samples** before measuring a new section. **Export JSON** saves the report to your device.
+Open the game menu, pick **Settings** and choose **Performance · F9**. Select **Show overlay** or press F9 to see FPS, frame times, stalls, rendering work, physics time and network latency. Use **Reset samples** before measuring a new section. **Export JSON** saves the report to your device.
 
 Choose a route and select **Start benchmark** to leave the room and start a private automated run. Each route covers 90 seconds of simulation. Keep the tab visible. Repeat the same route and preset for a comparison. The report includes hardware information and your optional device note. [Measurement guide](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/performance.md)
 
 ## Laptop graphics
 
-Select **Graphics · High** at the bottom of the home screen or in the trail menu to switch to **Graphics · Laptop**. Press **F8** while driving to switch back and forth. Your browser saves the setting for this site and shares it between split-screen views. High remains the default.
+Select **Graphics · High** at the bottom of the home screen or under Settings in the menu to switch to **Graphics · Laptop**. Press **F8** while driving to switch back and forth. Your browser saves the setting for this site and shares it between split-screen views. High remains the default.
 
 Laptop mode caps the 3D view at roughly 1280 × 720 pixels on a widescreen display. It reduces resolution further below 32 FPS and restores detail above 52 FPS. The interface stays sharp. Dynamic shadows and camera post-processing are disabled, and distant desert vegetation draws closer to the vehicle. The physics and network rates stay the same.
 
@@ -35,13 +35,13 @@ Peer movement smooths between updates. Recoveries and course changes take effect
 The game opens on the home screen. Nothing is sent to the server until you pick a lobby.
 
 - **Find a lobby** lists open lobbies with their course and driver count. Type to search by name or course. The list refreshes every few seconds.
-- **Start a new lobby** takes a name of up to 24 characters, a starting course and a visibility. Listed lobbies can be found and joined by anyone who can open the game. Private lobbies never appear in the list. Share the room link from the trail menu instead.
+- **Start a new lobby** takes a name of up to 24 characters, a starting course and a visibility. Listed lobbies can be found and joined by anyone who can open the game. Private lobbies never appear in the list. Share the room link from the game menu instead.
 - **Quick play** joins the open session that everyone shares.
 - **Join by code** accepts a full room link or just the code.
 
-A lobby closes when its last driver leaves. Lobby names are visible to anyone who can reach the game, and the list shows at most 50 lobbies. Links that already include a room open straight into that room. Use **Leave to home screen** in the trail menu to come back. On a controller, use the D-pad to move, A to confirm and B to go back.
+A lobby closes when its last driver leaves. Lobby names are visible to anyone who can reach the game, and the list shows at most 50 lobbies. Links that already include a room open straight into that room. Use **Leave to home screen** in the game menu to come back. On a controller, use the D-pad to move, A to confirm and B to go back.
 
-Use **Fullscreen** on the home screen or the **⛶** button in the game toolbar to fill the screen. Press it again to leave fullscreen, or use Escape on desktop. Some mobile browsers and embedded game windows do not support fullscreen; open the game in its own browser tab if the browser blocks it.
+Use **Fullscreen** on the home screen or under Settings in the game menu to fill the screen. Press it again to leave fullscreen, or use Escape on desktop. Some mobile browsers and embedded game windows do not support fullscreen; open the game in its own browser tab if the browser blocks it.
 
 ## Local split screen
 
@@ -59,7 +59,7 @@ Rendering two views uses extra graphics memory and may reduce frame rate.
 
 ## SCX30 Chevrolet K10
 
-Open the trail menu and choose **SCX30 · Chevrolet K10**. The factory build uses green paint, chrome bumpers, a ribbed black bed and five-slot wheels. The flexible antenna is cosmetic. Switch to 4L for slower climbs.
+Open the game menu and choose **SCX30 · Chevrolet K10**. The factory build uses green paint, chrome bumpers, a ribbed black bed and five-slot wheels. The flexible antenna is cosmetic. Switch to 4L for slower climbs.
 
 The [Axial SCX30 K10](https://www.axialadventure.com/product/axial-1-30-scx30-chevrolet-k10-4x4-truck-brushed-rtr/AXI-2260.html) measures 161 × 77 × 75 mm with a 99 mm wheelbase. The game scales those proportions to the other crawlers. Panel shapes and tire dimensions are estimated from photos. The simulation uses game-scale mass, gearing and suspension tuning.
 
@@ -69,7 +69,7 @@ The [Axial SCX30 K10](https://www.axialadventure.com/product/axial-1-30-scx30-ch
 
 [View the Apex 27 on the kitchen table](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/apex-27.jpg)
 
-Choose **Apex 27** in the trail menu. On Kitchen Workshop, reopen the menu and select **Kitchen Cup start** to line up on the straight. The short suspension travel and low chassis suit smooth roads. Use the trucks for steep obstacles.
+Choose **Apex 27** in the game menu. On Kitchen Workshop, reopen the menu and select **Kitchen Cup start** to line up on the straight. The short suspension travel and low chassis suit smooth roads. Use the trucks for steep obstacles.
 
 Accelerate in 4H, turn and briefly hold **Space**, **Xbox A** or **Drift** to slide the rear tires. Release the brake but keep the throttle and steering on to hold the drift. More steering holds a wider angle. Lift off, straighten or countersteer to regain grip. Braking in a straight line stops the car. Try 4L for slower practice laps. The Apex starts with a limited-slip front differential and a locked rear.
 
@@ -77,7 +77,7 @@ The garage includes paint, wheels, tires, gearing, power, suspension and steerin
 
 ## Kestrel H1 rescue helicopter
 
-Choose **Kestrel H1** in the trail menu on any course. Release the controls to hover. The Flight button shows pilot controls in place of the truck garage.
+Choose **Kestrel H1** in the game menu on any course. Release the controls to hover. The Controls button lists the pilot controls in place of the truck garage.
 
 | Action | Keyboard | Xbox |
 | --- | --- | --- |
@@ -96,7 +96,7 @@ Drivers can detach with T or D-pad right. The magnet ignores aircraft, trucks in
 
 ## Time trials
 
-On Kitchen Workshop or Playroom Speedway, drive a ground vehicle up to the start line. A challenge appears with the fastest time. Press **X** on the keyboard or controller, or tap the button on a phone, to accept. Near the line, X accepts instead of shifting or joining split screen. Player two on a shared keyboard presses **/**. Drive on to ignore it. You can also open the trail menu and choose **Time trial**.
+On Kitchen Workshop or Playroom Speedway, drive a ground vehicle up to the start line. A challenge appears with the fastest time. Press **X** on the keyboard or controller, or tap the button on a phone, to accept. Near the line, X accepts instead of shifting or joining split screen. Player two on a shared keyboard presses **/**. Drive on to ignore it. You can also open the game menu and choose **Time trial**.
 
 In free roam, the fastest lap saved in this browser on that circuit drives round as a ghost, whichever vehicle set it. It appears after someone finishes a lap. During a trial it makes way for the ghost of your own best lap in that vehicle. You start in 4H behind the line. The clock runs from the line, and each finished lap starts the next one.
 
@@ -105,13 +105,13 @@ In free roam, the fastest lap saved in this browser on that circuit drives round
 - The light dot on the minimap marks the next checkpoint. Cutting past one shows a warning, and the lap only counts if you go back for it.
 - **Retry** with B, D-pad left or the on-screen button. **Exit** returns to free roam.
 - Recover keeps the lap running. Practice starts, Return to camp and attaching a cable cancel it. Changing vehicle or parts restarts the trial.
-- The clock keeps running while the trail menu or map is open.
+- The clock keeps running while the game menu or map is open.
 
 Best laps are saved per vehicle in this browser, separately for player two in split screen. Clearing site data removes them. If storage is full, the time is kept without its ghost. Ghosts are not stored for laps over ten minutes. A changed course layout starts a fresh record.
 
 ## Rock crawling trials
 
-Drive the Summit, Jeep or K10 up to a pair of orange marker posts and accept the challenge, or pick a crawl from the trail menu. You start in 4L.
+Drive the Summit, Jeep or K10 up to a pair of orange marker posts and accept the challenge, or pick a crawl from the Drive tab of the menu. You start in 4L.
 
 | Course | Crawls |
 | --- | --- |
@@ -129,7 +129,7 @@ Being towed or lifted cancels the run. If you miss a gate, go back for it or ret
 
 ## Garage
 
-Select a ground vehicle in the trail menu, then open **Garage** with the toolbar, E or Xbox RB. Drag to rotate and scroll to zoom. Use the D-pad to move between parts and options, the right stick to orbit, and the left stick to scroll stats. Press A to apply, B to cancel or Y to preview factory settings. Apply the reset to keep it.
+Select a ground vehicle in the game menu, then open **Garage** with the toolbar, E or Xbox RB. Drag to rotate and scroll to zoom. Use the D-pad to move between parts and options, the right stick to orbit, and the left stick to scroll stats. Press A to apply, B to cancel or Y to preview factory settings. Apply the reset to keep it.
 
 Option cards show a key resulting statistic. Hover over a card for changes from the current preview. The full stats panel compares your preview with the saved build. Each vehicle saves separately on the current browser and site. Applying parts settles the rig on nearby stable ground.
 
@@ -163,7 +163,7 @@ The game renders on each player's device. Use a WebGL2 browser. Browser gamepad 
 
 ### Phone and tablet controls
 
-Use the RC wheel at the lower left: hold it and slide left or right to steer. A short slide gives gentle steering; a longer slide gives full lock. Release to straighten the wheels. Hold **Throttle** with your other thumb to drive; **Reverse** brakes and then reverses. The Apex also has a **Drift** button. Touch steering works in portrait and landscape, on every course. Keyboard and Xbox controls are unchanged.
+Touch anywhere on the lower left and slide left or right to steer. The RC wheel moves to your thumb. A short slide gives gentle steering; a longer slide gives full lock. Release to straighten the wheels. Hold **Throttle** with your other thumb to drive; **Brake / reverse** slows the car and then reverses. Slide between the pedals without lifting your thumb. The Apex also has a **Drift** button: slide up to it from Throttle to keep the power on. The round buttons recover the vehicle, change the camera and open Rescue. Tap the gear next to the speed to shift. Touch steering works in portrait and landscape, on every course. Keyboard and Xbox controls are unchanged.
 
 ### Air pitch control
 
@@ -171,7 +171,7 @@ During a jump, the steering stick also tilts the car. Push it **left or right** 
 
 For the nose, pull the **left stick back** to raise the nose or push it forward to lower the nose. Keyboard: **Down arrow** raises the nose, **Up arrow** lowers it (use W/S for throttle separately). Phone: drag the **RC wheel down** to raise the nose or up to lower it. Air control responds immediately and strongly while the wheels and body are off the ground, so a short pull visibly corrects a nose dive. It is not auto-leveling: holding input keeps rotating past level. Release to stop requesting pitch torque; push the other way to counter rotation. The helicopter and the loop rail keep their existing handling.
 
-The first connected driver in each room hosts it. Open the game menu (Xbox Menu) and pick **Kitchen Workshop**, **Playroom Speedway**, **Red Rock Pass** or **Proving Ground**. Everyone in the room moves to the new course. Use the D-pad and A on a controller. Drivers joining later load the current course. If the host leaves, the longest-connected remaining driver takes over. Empty rooms and server restarts reset the course to Kitchen Workshop.
+The first connected driver in each room hosts it. Open the game menu (Esc or Xbox Menu), select **Course** and pick **Kitchen Workshop**, **Playroom Speedway**, **Red Rock Pass** or **Proving Ground**. Everyone in the room moves to the new course. Use the D-pad and A on a controller. Drivers joining later load the current course. If the host leaves, the longest-connected remaining driver takes over. Empty rooms and server restarts reset the course to Kitchen Workshop.
 
 Both trucks start in 4H. Shift with G or Xbox X. Use 4L on the ramps and book steps. The edge of the table triggers recovery. Use R or Xbox B to recover manually.
 
@@ -183,7 +183,7 @@ Sound starts after a click, tap or key press. When using a controller alone, som
 
 ## Playroom Speedway
 
-A bedroom floor of 276 × 252 with an orange stunt track made for the Apex 27. Choose **Apex 27**, open the trail menu and select **Mega Drop start** to line up at the gate on the bed.
+A bedroom floor of 276 × 252 with an orange stunt track made for the Apex 27. Choose **Apex 27**, open the game menu and select **Mega Drop start** to line up at the gate on the bed.
 
 - **Mega Drop**: the ramp follows the flight of a fast car, so stay on the throttle and keep the wheels straight.
 - **The Loop**: a turbo booster fires just before it. Hold the throttle and do not steer. Too slow and the car rolls back down or falls from the top. The camera moves to the side while the car is in the loop.
@@ -193,7 +193,7 @@ A bedroom floor of 276 × 252 with an orange stunt track made for the Apex 27. C
 
 [View the Playroom circuit map](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/playroom-map.jpg)
 
-The orange circuit has about 1,573 units of deck. After Turbo Straight, follow the outer circuit before returning to the Sky Helix. The trail menu also offers four practice starts. They are optional and do not change the course for other drivers.
+The orange circuit has about 1,573 units of deck. After Turbo Straight, follow the outer circuit before returning to the Sky Helix. The game menu also offers four practice starts. They are optional and do not change the course for other drivers.
 
 - **Whoop Alley** starts just before seven rollers. Keep the wheel straight over the crests.
 - **Double & triple** leads through Twin Peaks, banked S-turns and the three hoops of Triple Threat. Use the wider landing areas to line up for the next turn.
@@ -202,7 +202,7 @@ The orange circuit has about 1,573 units of deck. After Turbo Straight, follow t
 
 Yellow map sections mark the widened jumps. Blue strips mark boosters. For a closer look at how the game works, see the [designer’s guide](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/game-architecture.md).
 
-Rails only hold the Apex. Trucks drive over them and are too slow for the loop without the booster. Crawlers reach the bed in 4L by **Blanket Mountain** on the south side of the bed. The city rug, the skateboard ramp, the storybook steps, the bean bag and the space under the desk are open for free roaming. The block wall on the rug, the bowling pins and the balls are loose and shared with everyone in the room. The host can reset them from the trail menu.
+Rails only hold the Apex. Trucks drive over them and are too slow for the loop without the booster. Crawlers reach the bed in 4L by **Blanket Mountain** on the south side of the bed. The city rug, the skateboard ramp, the storybook steps, the bean bag and the space under the desk are open for free roaming. The block wall on the rug, the bowling pins and the balls are loose and shared with everyone in the room. The host can reset them from the game menu.
 
 ## Kitchen Workshop routes
 
@@ -210,7 +210,7 @@ The original workbench sits on a 120 × 154 counter. Open the map with M or Xbox
 
 Follow the cream arrows through The Mixer and weave down Whisk Alley. Drift through Batter Bend, straighten up under the pink doughnut and line up for the Waffle Run triple. Ease off before the 180-degree Cocoa Curve. The chocolate doughnut marks the Sugar Rush double. Caramel Hook brings you back to the original jumps.
 
-In the Apex 27, open the trail menu and choose **Waffle Run triple** or **Sugar Rush double** to practice either section in 4H. Tap Xbox A or Space as you turn to start a drift.
+In the Apex 27, open the game menu and choose **Waffle Run triple** or **Sugar Rush double** to practice either section in 4H. Tap Xbox A or Space as you turn to start a drift.
 
 [Kitchen Cup screenshot](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/kitchen-cup.jpg) · [Course map](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/kitchen-map.jpg)
 
