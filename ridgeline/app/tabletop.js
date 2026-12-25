@@ -219,7 +219,8 @@ export const arches=[[-34,84],[11,64]]
 const supports=cans.slice(0,4)
 const looseFruit=fruit.map(([x,z])=>[x,z,1.65,3.24])
 const extraProps=[
- ...bowls,
+ // Bowls lean outwards, so a car gets under the rim.
+ ...bowls.map(([x,z,r,h])=>[x,z,r*.84,h]),
  ...cookies.map(([x,z,n])=>[x,z,2.15,n*.63]),
  ...waffles.map(([x,z])=>[x,z,4.1,1.65]),
  ...arches.flatMap(([x,z])=>[-6.6,6.6].map(d=>[x,z+d,1,2.3])),

@@ -39,7 +39,7 @@ export function bringToLife({scene,larder,add,mat,paint,rand}){
    const o=new T.Group(),k=id==='redplane'?1:1.5
    o.add(larder.model(id,new T.Matrix4().compose(new V(0,id==='redplane'?-.6:-1.2,0),new T.Quaternion().setFromAxisAngle(up,turn),new V(k,k,k))))
    scene.add(o)
-   return [o,flights[id],.9]
+   return [o,flights[id],.5]
  })
  {
    // A folded sheet of squared paper.
@@ -134,10 +134,15 @@ export function bringToLife({scene,larder,add,mat,paint,rand}){
  })
 
  const p=new V(),q=new T.Quaternion(),w=new T.Quaternion(),m=new T.Matrix4(),e=new T.Euler(0,0,0,'YXZ'),spread=new V()
- return {train:posts,movers:cars,update(){
-   const t=airClock()
+ const run=t=>{
    cars.forEach(({o},i)=>{const {x,z,turn}=carriageAt(t,i);o.position.set(x,0,z);o.quaternion.copy(facing.setFromAxisAngle(up,turn))})
    moveTrain(posts,t)
+ }
+ // On the rails from the start: solid carriages must never wait at the origin.
+ run(airClock())
+ return {train:posts,movers:cars,update(){
+   const t=airClock()
+   run(t)
    for(const flyer of flyers)fly(flyer,t)
    for(const i of butterflies){
      const at=butterflyAt(t,i),beat=at.rest?1.05+.35*sin(t*1.4+i):.35+.95*sin(t*(21+i))

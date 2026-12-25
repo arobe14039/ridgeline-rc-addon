@@ -70,7 +70,16 @@ export function buildKitchen(){
    group.userData.inverse=group.matrix.clone().invert()
    return target=loose[index]=group
  }
- const endPart=()=>{target=null}
+ // One mesh per material, so a book is three draws and not sixteen.
+ const endPart=()=>{
+   const kinds=new Map()
+   for(const o of target.children)if(o.geometry.attributes.position?.count)kinds.set(o.material,[...kinds.get(o.material)??[],o])
+   for(const [m,list] of kinds)if(list.length>1){
+     const mesh=new T.Mesh(mergeGeometries(list.map(o=>o.geometry.index?o.geometry.toNonIndexed():o.geometry)),m)
+     mesh.castShadow=mesh.receiveShadow=true;target.remove(...list);target.add(mesh)
+   }
+   target=null
+ }
  // Build one loose object around its own origin.
  function piece(draw){
    target=new T.Group();target.userData.inverse=new T.Matrix4()
