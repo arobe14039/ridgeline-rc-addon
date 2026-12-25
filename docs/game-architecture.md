@@ -25,7 +25,7 @@ Source files are under [ridgeline/app](../ridgeline/app).
 | Drivetrain models | driveline.js | Visible motors, gearboxes, driveshafts, axles, steering and links of the Summit, K10 and Jeep. One skinned mesh per truck with a bone per moving part, plus a small-parts mesh hidden on Low and Medium |
 | Dynamics | jolt.js, physics.js, drivetrain.js, height.js | Jolt integration, contacts, terrain sampling, wheel slip, gearing, differentials and air control |
 | Flight and recovery | helicopter.js, hoist.js, rescue.js, shared.js | Hover and flight, the swinging hoist (same model in browser and server), winches, magnetic pickups, anchors and towing |
-| Plane | wings.js, rings.js, airplane.js, airfield.js | Fixed-wing flight model, runways, flying areas and ring courses as data, plane model, runway scenery and hoops |
+| Planes | wings.js, rings.js, airplane.js, biplane.js, airfield.js | Fixed-wing flight model with one table of numbers per plane, runways, flying areas and ring courses as data, plane models, runway scenery and hoops |
 | Image pipeline | quality.js, render.js, lighting.js, surface.js | HDR target, contact shading, depth of field, bloom, film curve, reflection probes, snapped shadow cameras and procedural surface grain |
 | Red Rock Pass | world.js, rally.js, rallyscape.js, weather.js | Terrain mesh, rally road path and heights, trackside objects, desert vegetation, lighting, weather and particles |
 | Kitchen Workshop | tabletop.js, kitchen.js, workshop.js | Surface heights, grip, kitchen scenery and Kitchen Cup |

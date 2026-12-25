@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.60.0
+
+- New vehicle: a balsa wood biplane, modeled from a photo of the classic rubber-band flyer. It has bent balsa sheet wings, red plastic struts, nose block and propeller, wire landing gear, a printed cockpit and tail, and AADYNETICS.COM across the top wing. An RC antenna is the only addition.
+- It is slower and lighter than the Swift A1. It lifts off in about half the distance and turns tighter. The blue rubber band winds up when the propeller spins, and the balsa bends as you steer.
+- It uses every runway and can enter every ring trial.
+
 ## 1.59.0
 
 - New race mode, separate from free roam. Choose **Race** on the home screen, pick a car and race other players on one track after another. Each finish earns points, and the driver with the most points wins the cup.

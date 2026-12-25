@@ -5,13 +5,13 @@
 import * as T from './node_modules/three/build/three.module.js'
 import {toCreasedNormals} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {assembly,canvas,finishes,smear} from './helicopter.js'
-import {GEAR,SPAN} from './wings.js'
+import {GEAR,SPAN,flightOf} from './wings.js'
 const {sin,cos,PI,abs,sign,min,max,sqrt,floor}=Math
 const ORANGE='#ff6212',BLACK='#17191e',WHITE='#f6f3ea',RUBBER=0x191a1c,SILVER=0xc3ccd3,DARK=0x25282d
 
 // Triangles from grids of points. `out(p)` says which way is outside, so
 // mirrored parts need no special care. uv(p) is a flat projection of the paint.
-function skin(sheets){
+export function skin(sheets){
  const pos=[],tex=[],a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),n=new T.Vector3(),mid=new T.Vector3()
  for(const {rows,uv,out} of sheets)for(let j=0;j+1<rows.length;j++)for(let i=0;i+1<rows[j].length;i++){
    const [p,q,r,s]=[rows[j][i],rows[j][i+1],rows[j+1][i],rows[j+1][i+1]]
@@ -367,6 +367,7 @@ export function airplane(scene,model){
 }
 // Ground shadow and wingtip vapour. They stay in the world, not on the plane.
 export function airEffects(root,rig,ground){
+ const {gear:GEAR,span:SPAN}=flightOf(rig.model)
  const map=canvas(128,128,c=>{
    c.filter='blur(5px)';c.fillStyle='#000'
    c.fillRect(6,46,116,24);c.fillRect(58,10,12,108);c.fillRect(42,100,44,13)
