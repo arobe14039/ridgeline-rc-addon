@@ -270,14 +270,14 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
  // The host's choice of computer drivers, kept for the next race room.
  function settle(change){
    send(change)
-   try{localStorage.raceBots=JSON.stringify({extra:info.extra,level:info.level,...change})}catch{}
+   try{localStorage.raceBots=JSON.stringify({extra:info.extra,level:info.level,items:info.items,...change})}catch{}
  }
  let settled=false
  function resettle(){
    if(settled||!host)return
    settled=true
    // Only in a room that nobody else has set up.
-   if(info.drivers.length===1)try{const {extra,level}=JSON.parse(localStorage.raceBots);send({extra,level})}catch{}
+   if(info.drivers.length===1)try{const {extra,level,items}=JSON.parse(localStorage.raceBots);send({extra,level,items})}catch{}
  }
  function focusSetup(key){
    drawLobby()
@@ -335,6 +335,8 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
    const computers=make('div','rcpu',make('div','rcount',count('−',-1,'less'),make('p','',make('b','',String(extra)),make('span','',extra===1?'driver':'drivers')),count('+',1,'more')),
      make('div','rlevel',...levels.map((name,i)=>{const b=act(name,()=>settle({level:i}),'level'+i,{pressed:i===info.level});b.disabled=!host||!extra;return b})))
    computers.lastChild.setAttribute('role','group');computers.lastChild.setAttribute('aria-label','Difficulty')
+   const boxes=act('Mystery boxes',()=>settle({items:!info.items}),'items',{icon:'box',lead:true,detail:info.items?'Drive through one for an item':'Plain racing, no items',pressed:info.items},'rboxes')
+   boxes.append(make('i','',info.items?'On':'Off'));boxes.disabled=!host
    const cars=make('div','rcars',...cup().cars.map(index=>{
      const b=act(names[index],()=>{parts=[0,0,0];setupIndex=0;pick(index);focusSetup('confirm')},'car'+index,{lead:true,detail:notes[index],pressed:index===selection()})
      b.prepend(make('span','shot',picture(index)));return b
@@ -345,7 +347,7 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
    const foot=make('div','rfoot',make('p','',setupIndex<0?(cup().air?'Pick a plane to begin.':'Pick a car to begin.'):setupIndex<3?'Confirm '+stepsFor(selection()).map(row=>row[0].toLowerCase()).join(', ').replace(/, ([^,]*)$/,' and $1')+'. Each trade is 1%.':alone?extra?'You race computer drivers. Invite friends to take their places.':'You are the only driver so far. Invite friends or race alone.':ready+' of '+present.length+' ready. The race starts when everyone is.'),
      host&&!alone&&setupIndex===3&&present.every(d=>d.setup)?act('Start now',()=>send({start:true}),'force',{}):null,go)
    show(head('Race lobby',host?'You host this race and pick the cup.':'The host picks the cup.'),
-     make('div','rbody',make('section','rcup',make('h3','','Cup'),cupsRow,strip()),setupIndex<0?make('section','rcar',make('h3','',cup().air?'Choose your plane':'Choose your car'),cars):setupPanel(),make('section','rpeople',make('h3','','Drivers'),list,make('h3','','Computer drivers'),computers)),foot)
+     make('div','rbody',make('section','rcup',make('h3','','Cup'),cupsRow,strip()),setupIndex<0?make('section','rcar',make('h3','',cup().air?'Choose your plane':'Choose your car'),cars):setupPanel(),make('section','rpeople',make('h3','','Drivers'),list,make('h3','','Computer drivers'),computers,cup().air?null:make('h3','','Items'),cup().air?null:boxes)),foot)
  }
  // Marks a computer driver.
  const cpu=d=>d.bot?make('small','','CPU'):null
@@ -405,6 +407,9 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
    get touring(){return staged()},
    get drives(){return !!info&&(info.phase==='lobby'||!!me()?.racing)},
    get phantom(){return performance.now()<phantom},
+   // Mystery boxes stand on this track, and whether this driver can use an item.
+   get boxed(){return !!info&&!staged()&&info.items!==false&&!cup().air},
+   get holds(){return !!me()?.racing&&!finished&&watching===null},
    get live(){return live()},
    get next(){return info&&air()&&!finished&&!staged()?track().gates[passed%track().gates.length]:null},
    // The hoops to draw: the next one, and any boost hoop flown since last asked.

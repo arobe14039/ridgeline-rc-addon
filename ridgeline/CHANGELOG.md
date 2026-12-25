@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.76.0
+## 1.77.0
 
 - New **Flight Cup** in race mode: up to eight planes, players and computer pilots, race three laps through hoops on every course. Pick the Swift A1 or the Balsa Biplane; both are tuned to race at about the same pace, and each has its own wing, propeller and battery parts.
 - Gold hoops give a boost but sit off the easy line, so each one is a choice. Flying close behind another plane gives you its slipstream.
@@ -8,6 +8,13 @@
 - Computer pilots fly at Easy, Medium and Hard.
 - All five ring trials are redrawn as the same courses, with tighter bends, dives, bigger hoops where the field is close together, and boosts.
 - Best times and leaderboards for the five ring trials start over, because the courses are new. Circuit and crawl times are kept.
+
+## 1.76.0
+
+- Races have mystery boxes: rows of parcels across every track that hold one of 12 items. Boost with a Fresh LiPo or a Nitro Can, chase with a Wind-up Mouse, Rubber Bands or a Robot Vacuum, loosen steering with a Signal Jammer, drop a Banana Peel, Spilled Marbles or Sticky Tape, hide in Bubble Wrap, steal with a Magnet, or grow Monster Tires.
+- Use an item with E or X, X on a controller, or a tap on its picture.
+- Computer drivers use items too, and Hard drivers use them well.
+- The host can switch mystery boxes off in the race lobby. Free roam and time trials have no items.
 
 ## 1.75.0
 

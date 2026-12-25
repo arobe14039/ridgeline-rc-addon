@@ -13,6 +13,8 @@ import {labHeight} from './lab.js'
 import {createStunts} from './stunts.js'
 import {solids,solidField} from './props.js'
 import {crossing} from './trials.js'
+import {createEffects} from './effects.js'
+import {trapRadius} from './items.js'
 import {reconcile,advancePeer} from './network.js'
 import {plan,follow,sideAt} from './line.js'
 import {speeds} from './speeds.js'
@@ -45,11 +47,13 @@ const FLAT=[20]
 export function createField({course,laps,bots,level=0}){
  const height=ground(course),track=tracks[course],total=finishOf({course,laps}),room=track.length/track.gates.length
  const half=track.gates[0].half-3,peers=new Map(),news=[]
+ // Race items: what lies on the road, and who drives through other cars.
+ let drops=[],giants=new Set()
  let time=0,racing=false,lead=null
  const field=bots.map((bot,i)=>{
    const model=raceTune(tune(vehicles[bot.car],bot.settings)),sim=new (driverOf(model))(height,model)
    const lane=track.path[0].y===undefined?[-1,1,0][i%3]*min(1.1,half-1.6):0
-   const car={...bot,sim,lane,side:lane,tracker:new Tracker(track),stunts:createStunts(),passed:0,time:null,safe:0,
+   const car={...bot,sim,lane,side:lane,tracker:new Tracker(track),stunts:createStunts(),effects:createEffects(),passed:0,time:null,safe:0,
      delay:.12+.5*(1-bot.skill)*((i*7)%5)/4,stuck:0,off:0,tipped:0,phantom:0,epoch:1,seq:0,last:null,recoveries:0,pace:1}
    if(level&&course!==2)car.plan=plan(track,height,speeds[course]?.[vehicles[bot.car].id]??FLAT)
    put(car,grid(track,bot.slot))
@@ -92,6 +96,11 @@ export function createField({course,laps,bots,level=0}){
    }
    for(const other of field)if(other!==car)look(other.sim)
    for(const o of peers.values())look(o)
+   // Hard drivers steer round everything on the road, Medium ones miss half.
+   if(level)for(const d of drops)if(level>1||(d.id+car.slot)%2){
+     const x=d.p.x-p.x,z=d.p.z-p.z,along=x*here.dx+z*here.dz,across=-x*here.dz+z*here.dx
+     if(along>.5&&along<distance+2&&abs(d.p.y-p.y)<1.7&&abs(across)<d.r+1&&(!near||along<near.along))near={across,along,speed:0,trap:d.r}
+   }
    return near
  }
  function drive(car){
@@ -117,11 +126,11 @@ export function createField({course,laps,bots,level=0}){
      // Go round on the side with more road.
      const place=mine+ahead.across
      const side=better&&abs(ahead.across)>.8?-Math.sign(ahead.across):place>0?-1:1
-     target=clamp(place+side*(better?2.2:1.9),-reach,reach)-line
+     target=clamp(place+side*(ahead.trap?ahead.trap+.9:better?2.2:1.9),-reach,reach)-line
    }
    car.side+=clamp(target-car.side,-2.2*STEP,2.2*STEP)
    const c=better?follow(car.plan,track,sim,tracker.at,car.pace,car.side):racingLine(track,sim,tracker,car.pace,car.side)
-   if(ahead&&ahead.along<3.4&&(!better||ahead.along>1&&abs(ahead.across)<1.4)&&hypot(sim.v.x,sim.v.z)>ahead.speed+.5)c.gas=min(c.gas,.25)
+   if(ahead&&!ahead.trap&&ahead.along<3.4&&(!better||ahead.along>1&&abs(ahead.across)<1.4)&&hypot(sim.v.x,sim.v.z)>ahead.speed+.5)c.gas=min(c.gas,.25)
    return c
  }
  function watch(car){
@@ -139,22 +148,26 @@ export function createField({course,laps,bots,level=0}){
    for(const o of peers.values())advancePeer(o,STEP)
    for(const car of field){
      const {sim}=car,go=racing&&time>car.delay
-     const c=go?drive(car):{gas:0,steering:0,brake:true}
+     const {effects}=car,c=effects.controls(go?drive(car):{gas:0,steering:0,brake:true})
+     effects.before(sim)
+     let riding=true
      if(course!==2||!car.stunts.step(sim,c.gas,STEP)){
+       riding=false
        supportOnRigs(sim,field.filter(o=>o!==car).map(o=>({proxy:o.sim})))
        sim.step(c.gas,c.steering,!!c.brake,false,undefined,c.airPitch??0,c.airRoll??0)
        if(course===2)guard(sim,STEP);else if(course===1)bumpProps(sim);else if(course===4)wade(sim,STEP)
      }
+     effects.after(sim,STEP,riding)
      if(!Number.isFinite(sim.p.lengthSq()+sim.v.lengthSq()+sim.q.lengthSq())){recover(car);continue}
      if(!car.stunts.riding)posts[course].bump(sim)
      car.phantom=max(0,car.phantom-STEP)
-     if(!car.phantom)for(const [id,o] of peers)if(!(o.fresh>0)&&collideRigs(sim,o,car.id<id?1:-1)&&!o.guard)o.guard=.04
+     if(!car.phantom)for(const [id,o] of peers)if(!(o.fresh>0)&&!giants.has(car.id)&&!giants.has(id)&&collideRigs(sim,o,car.id<id?1:-1)&&!o.guard)o.guard=.04
      if(!racing)continue
      const a=car.last;car.last={x:sim.p.x,y:sim.p.y,z:sim.p.z}
      if(a&&car.time===null&&crossing(track.gates[car.passed%track.gates.length],a,sim.p)>=0)cross(car)
      if(go)watch(car)
    }
-   for(let i=0;i<field.length;i++)for(let j=0;j<i;j++)if(!field[i].phantom&&!field[j].phantom)collideRigs(field[i].sim,field[j].sim,1)
+   for(let i=0;i<field.length;i++)for(let j=0;j<i;j++)if(!field[i].phantom&&!field[j].phantom&&!giants.has(field[i].id)&&!giants.has(field[j].id))collideRigs(field[i].sim,field[j].sim,1)
    for(const o of peers.values())o.fresh=max(0,(o.fresh??0)-STEP)
  }
  // Players' cars, as the room server has them, and gates passed by each.
@@ -171,11 +184,15 @@ export function createField({course,laps,bots,level=0}){
      peers.set(id,reconcile(old,next,.03))
    }
  }
+ function items(fx,list,big){
+   for(const car of field)car.effects.set(fx[car.id])
+   drops=list.map(([id,kind,x,y,z])=>({id,p:{x,y,z},r:trapRadius(kind)}));giants=new Set(big)
+ }
  // One row per car, in the format the players' browsers send.
  const rows=()=>field.map(({id,sim,car,settings,epoch,...o},i)=>{
    const seq=field[i].seq=(field[i].seq+1)%10000
    return [id,sim.p.x,sim.p.z,sim.yaw,sim.v.length(),sim.v.x,sim.v.z,sim.p.y,...sim.q.toArray(),sim.steer,sim.spin,...sim.wheels.map(w=>w.length),
      car,...settings,sim.omega.y,0,seq,...sim.wheels.map(w=>w.spin),epoch,sim.v.y].map(v=>+v.toFixed(5))
  })
- return {step,hear,rows,field,go(){racing=true},news:()=>news.splice(0),get time(){return time}}
+ return {step,hear,items,rows,field,go(){racing=true},news:()=>news.splice(0),get time(){return time}}
 }

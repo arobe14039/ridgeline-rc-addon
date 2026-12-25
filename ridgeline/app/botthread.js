@@ -34,6 +34,7 @@ parentPort.on('message',m=>{
    const f=fields.get(m.room)
    if(!f)return
    if(m.go)f.at=m.go
+   else if(m.fx)f.field.items(m.fx,m.drops,m.giants)
    else f.field.hear(m.cars,m.gates)
  }
 })
