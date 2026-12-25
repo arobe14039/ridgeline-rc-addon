@@ -139,7 +139,7 @@ export function createGarage(gl,resize,apply){
    buttons.forEach((b,i)=>b.hidden=race&&[16,17,18,19,20,22,23].includes(i)&&!(i===20&&base.body==='midget'))
    for(const label of $('glist').querySelectorAll('small'))label.hidden=race&&label.textContent==='ARMOR'
    $('ghelp').textContent='DRAG TO ORBIT'+(hasDriveline(base)?' · DRAG UP TO LOOK UNDERNEATH':'')+' · SCROLL TO ZOOM'
-   $('gname').textContent=base.body==='midget'?'1972 MG MIDGET':race?'APEX 27':base.body==='jeep'?'1976 JEEP CJ-5':base.body==='k10'?'SCX30 CHEVROLET K10':'SUMMIT 01'
+   $('gname').textContent=base.body==='midget'?'1972 MG MIDGET':race?'APEX 27':base.body==='jeep'?'SCX30 JEEP CJ-7':base.body==='k10'?'SCX30 CHEVROLET K10':'SUMMIT 01'
    document.body.classList.add('editing');root.hidden=false
    stage.append(gl.domElement)
    zoom=base.body==='racer'?.78:base.body==='midget'?.88:1;pitch=.29;angle=2.28

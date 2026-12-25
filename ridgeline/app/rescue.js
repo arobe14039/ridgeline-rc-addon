@@ -180,8 +180,8 @@ export function createRescue(stages,send){
  // Cable and magnet of one helicopter. The heavy magnet swings on its own.
  // The light cable follows between the two ends, bowing in the wind and
  // going slack when the magnet rests on the ground.
- // Where the magnet touches: the roof rack and the Jeep's roll bar.
- const lids={expedition:[0,1.16,0],jeep:[0,.97,.48],midget:[0,.62,.08]}
+ // Where the magnet touches: the roof rack and the Jeep's roll cage.
+ const lids={expedition:[0,1.16,0],jeep:[0,.92,.68],midget:[0,.62,.08]}
  const LINKS=14,GRAVITY=-9.81
  const place=new T.Matrix4(),size=new V(),turn=new T.Quaternion(),still=new V(),axis=new V()
  function hoist(scene,data,craft,load,dt,height){

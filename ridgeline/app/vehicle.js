@@ -1,11 +1,12 @@
 import {palette} from './tuning.js'
-import {summit,cj5} from './models.js'
+import {summit,cj7,classic} from './models.js'
 import * as T from 'three'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {steerAngle} from './physics.js'
 import {hasDriveline,fitDriveline,moveDriveline} from './driveline.js'
 import {buildMidget} from './midget.js'
+import {buildJeep,bajaWheel,seatBlack,beadlock} from './jeep.js'
 const {PI,sin,cos}=Math, tau=2*PI,V=T.Vector3
 export function texture(w,h,paint){
  const c=document.createElement('canvas');c.width=w;c.height=h
@@ -69,7 +70,8 @@ function wheel(p,model){
  // Local +Z points outward until the wheel is attached to its hub.
  let w=wheelCache.get(model.id)
  if(!w&&model.body==="k10"){w=magWheel();w.scale.setScalar(model.mm);wheelCache.set(model.id,w)}
- if(!w&&model.body==="jeep"){w=steelWheel(model);wheelCache.set(model.id,w)}
+ if(!w&&model.body==="jeep"){w=bajaWheel();w.scale.setScalar(model.mm);wheelCache.set(model.id,w)}
+ if(!w&&model===classic){w=steelWheel(model);wheelCache.set(model.id,w)}
  if(!w){
  w=new T.Group()
  const profile=[[.212,-.15],[.25,-.19],[.33,-.19],[.39,-.165],[.402,-.123],[.404,.123],[.39,.165],[.335,.19],[.29,.194],[.245,.19],[.219,.16],[.212,-.15]]
@@ -249,10 +251,8 @@ export function contactShadows(scene,car,height){
   })
  }
 }
-// 1976 short-wheelbase CJ. Build the shell in inches, then bake into world units.
+// Narrow all-terrain tire on a pressed steel wheel, for the Trail runner option.
 const ivory=mat(0xbcb9a7,.52,.26),chrome=mat(0xbabdc1,.94,.17)
-const vinyl=mat(0x292522,.04,.59),piping=mat(0x49403a,.07,.53)
-const amber=mat(0xe66b0b,.24,.19,{emissive:0x612800})
 // Molded relief follows the sidewall rather than a flat billboard.
 const tireEmboss=texture(1024,1024,c=>{
  c.translate(512,512)
@@ -346,372 +346,6 @@ function steelWheel(model){
  w.scale.set(model.radius/14,model.radius/14,model.width/7.5)
  return w
 }
-// Crown and fold the outer edge of the front wing along a curved stamping.
-function pressedWing(p,s,paint){
- const path=new T.CatmullRomCurve3([
-  [-62.2,12.75,32.12],[-62.1,15.6,32.75],[-61.3,17.6,33.24],
-  [-58.6,18.4,33.74],[-49,18.65,34],[-38,18.57,34],
-  [-32,18.34,33.95],[-28,17.3,33.5],[-25,14.2,32.95],
-  [-22.6,8.3,31.7],[-20,3.4,30.2]
- ].map(v=>new V(...v)))
- const v=[],uv=[],idx=[],lip=[]
- const cross=[[0,0],[.28,.04],[.59,0],[.8,-.09],[.9,-.21],[.969,-.54],
-  [.997,-.95],[1,-1.5],[1,-2.15],[.985,-2.4],[.946,-2.55]]
- const stride=cross.length
- for(let j=0;j<=80;j++){
-  const t=j/80,point=path.getPoint(t),dir=path.getTangent(t)
-  const norm=Math.hypot(dir.x,dir.y)
-  for(let i=0;i<stride;i++){
-   const [u,h]=cross[i]
-   const x=s*(17+(point.z-17)*u),y=point.y+h*dir.x/norm,z=point.x-h*dir.y/norm
-   if(i===stride-1&&j%4===0)lip.push([x,y,z])
-   v.push(x,y,z);uv.push(t,u)
-   const k=j*stride+i
-   if(j<80&&i<stride-1)idx.push(k,k+stride,k+1,k+1,k+stride,k+stride+1)
-  }
- }
- const g=new T.BufferGeometry()
- g.setAttribute('position',new T.Float32BufferAttribute(v,3))
- g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
- if(s<0)idx.reverse()
- g.setIndex(idx);g.computeVertexNormals()
- mesh(p,g,paint);tube(p,paint,.17,lip)
-}
-function enamel(paint){
- // Fine variations in gloss and deposits are fixed in body space after batching.
- paint.side=T.DoubleSide
- paint.roughness=.205;paint.clearcoatRoughness=.078
- paint.color.setHex(0xa6190b)
- paint.metalness=.19
- paint.onBeforeCompile=shader=>{
-   shader.vertexShader='varying vec3 panelPoint;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-    '#include <begin_vertex>\n panelPoint=position;')
-   shader.fragmentShader=`
-    varying vec3 panelPoint;
-    float fleck(vec2 a){
-     vec3 u=fract(vec3(a.xyx)*vec3(.1031,.1030,.0973));
-     u+=dot(u,u.yzx+33.33);
-     return fract((u.x+u.y)*u.z);
-    }
-    float grain(vec2 a){
-     vec2 q=floor(a),t=smoothstep(0.,1.,fract(a));
-     return mix(mix(fleck(q),fleck(q+vec2(1,0)),t.x),mix(fleck(q+vec2(0,1)),fleck(q+1.),t.x),t.y);
-    }
-   `+shader.fragmentShader.replace('#include <color_fragment>',`
-    #include <color_fragment>
-    vec2 st=panelPoint.zy+panelPoint.x*vec2(.74,.22);
-    float mist=grain(st*14.)*.42+grain(st*61.)*.34+grain(st*210.)*.24;
-    float low=1.-smoothstep(.06,.48,panelPoint.y+.17*(mist-.5));
-    float grit=grain(st*175.);
-    float dust=low*(.065+.26*mist+.45*smoothstep(.79,.96,grit));
-    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.43,.222,.104),dust);
-   `).replace('#include <roughnessmap_fragment>',`
-    #include <roughnessmap_fragment>
-    roughnessFactor+=.57*dust+.046*grit;
-   `).replace('#include <clearcoat_normal_fragment_begin>',`
-    #include <clearcoat_normal_fragment_begin>
-    clearcoatNormal=normalize(clearcoatNormal+.012*vec3(mist-.5,grit-.5,0.));
-   `)
- }
-}
-function jeep(b,model,paint,lamp){
- enamel(paint)
- const u=model.wheelbase/83.5
- const p=group(b);p.scale.setScalar(u)
- const part=(...args)=>box(p,...args)
- const rod=(m,r,...pts)=>tube(p,m,r,pts)
- const side=(s,x,y,z)=>{const a=group(p,s*x,y,z);a.rotation.y=s*PI/2;return a}
- // Frame, stamped floor, rear deck and rounded quarter panels.
- // The ladder frame belongs to the drivetrain in driveline.js. The floor opens
- // over the gearbox under a raised tunnel between the seats.
- for(const s of [-1,1])part(paint,s*17.75,5.8,2,21.5,1,41,.43)
- const tunnel=new T.Shape()
- tunnel.moveTo(-7.9,5.4);tunnel.lineTo(-6.3,9.6);tunnel.quadraticCurveTo(-5.9,10.4,-5,10.4)
- tunnel.lineTo(5,10.4);tunnel.quadraticCurveTo(5.9,10.4,6.3,9.6);tunnel.lineTo(7.9,5.4);tunnel.lineTo(6.9,5.4)
- tunnel.lineTo(5.6,9.4);tunnel.lineTo(-5.6,9.4);tunnel.lineTo(-6.9,5.4);tunnel.closePath()
- panel(p,paint,tunnel,40,.12).position.z=-18.2
- part(paint,0,7,43,36,2,43,.6)
- part(paint,0,14.6,64,56,21.4,2.2,.93)
- for(const s of [-1,1]){
-  const wall=new T.Shape()
-  wall.moveTo(-26,3);wall.lineTo(-26,25.45);wall.lineTo(-7,25.45)
-  wall.bezierCurveTo(-3,23,-9,10,-1,9)
-  wall.lineTo(7,9);wall.bezierCurveTo(14,9,14,25.45,21,25.45)
-  wall.lineTo(61,25.45);wall.quadraticCurveTo(65,25.45,65,21);wall.lineTo(65,3)
-  wall.lineTo(59,3);wall.bezierCurveTo(57,24,26.5,24,24.5,3);wall.closePath()
-  const q=panel(p,paint,wall,1,.32)
-  q.rotation.y=-PI/2;q.position.x=s*29+.5
-  part(paint,s*23.1,21.79,42.5,11.8,4.1,41,.84)
-  const arch=new T.Shape()
-  arch.moveTo(23,19);arch.lineTo(61,19);arch.lineTo(61,1)
-  arch.bezierCurveTo(56,24.5,27,24.5,23,1)
-  const liner=panel(p,seal,arch,10,.09)
-  liner.rotation.y=-PI/2;liner.position.x=s>0?28.65:-18.65
-  part(trim,s*17.65,13.2,42,.6,16,41)
-  part(paint,s*24,14.7,21.87,11,18,1,.42)
-  part(paint,s*27.25,14.7,62.03,5.1,21.6,6.28,2.54)
-  rod(paint,.39,[s*29.68,25.54,-7],[s*29.68,23.2,-5.24],[s*29.68,12.4,-4.7],[s*29.68,9.4,-1],[s*29.68,9.4,7],[s*29.68,10.4,10.65],[s*29.68,22.6,16.85],[s*29.68,25.6,21])
-  rod(paint,.41,[s*29.65,3.78,-19],[s*29.65,3.78,24])
-  part(trim,s*29.85,3.28,3,.48,.44,41,.2)
-  for(const z of [-17,-2,14,22])disc(side(s,29.97,4.65,z),steel,0,0,0,.2,.19,6)
-  rod(paint,.48,[s*29.27,3,24.5],[s*29.27,12,28.3],[s*29.27,17.29,36],[s*29.27,18.4,42],[s*29.27,17.23,48],[s*29.27,12,55],[s*29.27,3,59])
-  rod(paint,.56,[s*29,25.4,20],[s*29,25.4,60],[s*28,25.4,64],[s*24,25.4,65])
-  for(let z=22;z<62;z+=7)disc(side(s,29.68,23.8,z),chrome,0,0,0,.27,.24)
-  for(const z of [27,53]){
-    part(trim,s*29.9,21.1,z,1,1.6,3,.38)
-    disc(side(s,30.44,21.1,z),steel,0,0,0,.39,.2)
-  }
-  for(const y of [11,22]){
-   part(paint,s*29.96,y,-8,.46,2.46,4,.2)
-   rod(steel,.4,[s*30.3,y-1.52,-6],[s*30.3,y+1.52,-6])
-   for(const k of [-1,1])disc(side(s,30.26,y+k*.68,-9),steel,0,0,0,.19,.3,6)
-  }
- }
- // Tapered rolled hood with an arched crown.
- const verts=[],uv=[],indices=[]
- const rows=32,cols=108
- for(let j=0;j<=rows;j++){
-  const t=j/rows,w=19.7+6.75*t,z=-62.14+t*46.94
-  for(let i=0;i<=cols;i++){
-   const a=PI*(i/cols-.5),x=w*Math.sign(a)*Math.abs(sin(a))**.62
-   verts.push(x,20.3+t*1.9+6.65*cos(a)**.625,z);uv.push(i/cols,t)
-   const k=j*(cols+1)+i
-   if(i<cols&&j<rows)indices.push(k,k+cols+1,k+1,k+1,k+cols+1,k+cols+2)
-  }
- }
- const hood=new T.BufferGeometry()
- hood.setAttribute('position',new T.Float32BufferAttribute(verts,3))
- hood.setAttribute('uv',new T.Float32BufferAttribute(uv,2));hood.setIndex(indices);hood.computeVertexNormals()
- mesh(p,hood,paint)
- for(const s of [-1,1])part(seal,s*16,14.4,-39,.8,13.6,43,.3)
- part(seal,0,14,-20.6,33,13,.8,.3)
- part(paint,0,16,-14.9,54,23.9,11,2)
- // Crown the cowl and ease the transition to the door posts.
- const cowl=new T.Shape()
- cowl.moveTo(-29.2,21);cowl.bezierCurveTo(-29.2,28.7,-27,28.65,-19,28.7)
- cowl.quadraticCurveTo(0,29.2,19,28.7);cowl.bezierCurveTo(27,28.65,29.2,28.7,29.2,21)
- cowl.lineTo(29.2,15);cowl.lineTo(-29.2,15);cowl.closePath()
- panel(p,paint,cowl,6.15,.48).position.z=-14.8
- rod(seal,.12,[-26,23,-15.4],[-25,26.4,-15.4],[-20,28,-15.4],[0,28.96,-15.4],[20,28,-15.4],[25,26.4,-15.4],[26,23,-15.4])
- for(const s of [-1,1]){
-  part(paint,s*28.8,25,-10,2.22,6.3,4.1,1.02)
-  part(alloy,s*29.98,24.43,-9,.36,5.95,2.54,.17)
-  for(const y of [22.25,24.3,26.44])disc(side(s,30.24,y,-9),chrome,0,0,0,.24,.15,6)
- }
- for(const x of [-11,11]){
-  part(trim,x,28.52,-22,2.64,.84,2,.36)
-  part(trim,x,28.78,-28,1.75,.69,1.31,.33)
- }
- part(trim,0,25.8,-9.1,53,3.1,2.8,1.2)
- for(let i=-9;i<=9;i++)part(trim,i*.99,29.26,-13,.42,.24,3.36,.09)
- for(const s of [-1,1]){
-  const strip=side(s,22.96,20.93,-38.4)
-  strip.rotation.y+=s*.145
-  strip.rotation.order="YXZ";strip.rotation.z=-s*.041
-  box(strip,paint,0,0,0,47.4,1.8,.94,.46)
-  box(strip,seal,0,-.89,0,46.6,.15,.71)
-  box(strip,paint,0,-2.43,-.42,46.62,3.87,1.14,.32)
-  // Rolled front fenders and aprons.
-  pressedWing(p,s,paint)
-  part(paint,s*23.25,10,-20.7,9,14,5.4,1.9)
-  const latch=side(s,23.93,21.4,-34)
-  box(latch,alloy,0,-1,0,2.3,1.25,.55,.19)
-  box(latch,chrome,0,.46,.49,.68,3.2,.61,.3)
-  box(latch,chrome,0,2,.51,1.9,.58,.76,.28)
-  for(const x of [-.77,.77])disc(latch,chrome,x,-1,.34,.23,.29,8)
-  const marker=side(s,33.9,17.06,-55)
-  box(marker,steel,0,0,0,3.97,1.71,.31,.15)
-  box(marker,amber,0,0,.18,3.61,1.44,.42,.21)
-  for(let j=-6;j<=6;j++)box(marker,amber,j*.245,0,.43,.093,1.18,.09)
-  const label=side(s,29.91,16.3,-14.2)
-  const logo=texture(512,212,c=>{
-   c.fillStyle='#e7d6b9';c.font='900 180px Arial';c.textAlign='center';c.fillText('Jeep',256,161,492)
-  })
-  mesh(label,new T.PlaneGeometry(8.3,3.55),mat(0xffffff,.36,.42,{map:logo,alphaTest:.4}))
- }
- // Stamped seven-slot grille with recessed radiator and sealed beams.
- const grille=new T.Shape()
- grille.moveTo(-19,3);grille.lineTo(-19.6,20.4);grille.quadraticCurveTo(-19.6,25,-15,25.7)
- grille.quadraticCurveTo(0,28,15,25.7);grille.quadraticCurveTo(19.6,25,19.6,20.4);grille.lineTo(19,3);grille.closePath()
- for(let i=-3;i<=3;i++){
-  const hole=new T.Path(),x=i*2.91
-  hole.absarc(x,7,1.04,PI,2*PI,false);hole.absarc(x,22.2,1.04,0,PI,false);hole.closePath()
-  grille.holes.push(hole)
-  part(seal,x,14.6,-62.04,1.61,15.46,.12,.055)
-  for(const y of [7,22.2])disc(p,seal,x,y,-62.04,.81,.12)
- }
- const face=panel(p,paint,grille,1,.25)
- face.position.z=-62.15
- const edge=[]
- for(let i=-20;i<=20;i++){
-   const angle=i*PI/40
-   edge.push([19.7*Math.sign(angle)*Math.abs(sin(angle))**.62,20.3+6.65*cos(angle)**.625,-62.23])
- }
- tube(p,seal,.117,edge)
- for(let i=-3;i<=3;i++){
-   const x=i*2.91
-   for(const s of [-1,1])rod(paint,.102,[x+s*1.06,7,-62.45],[x+s*1.06,22.2,-62.45])
- }
- part(seal,0,14,-60.4,32,21,.6)
- for(let i=0;i<29;i++)part(trim,0,6.2+i*.59,-60.83,21,.15,.2)
- for(const s of [-1,1]){
-  const x=s*14.52
-  disc(p,seal,x,19.45,-62.55,4.53,.83,64)
-  ring(p,chrome,x,19.45,-63.06,3.91,.56,64)
-  disc(p,steel,x,19.45,-63.07,3.51,.61,64)
-  const light=mesh(p,new T.SphereGeometry(3.39,40,20),mat(0xfff3cc,.27,.17,{emissive:0x76664b}),x,19.45,-63.28)
-  light.scale.z=.223
-  for(let j=0;j<3;j++){
-   const a=j*2*PI/3+.5
-   disc(p,seal,x+4.18*cos(a),19.45+4.18*sin(a),-63.57,.158,.18,8)
-  }
-  for(const r of [2.45,2.63,3.08])ring(p,chrome,x,19.45,-63.75,r,.04)
-  disc(p,led,x,19.45,-64.06,.89,.07)
-  for(let i=-6;i<=6;i++){
-   const r=Math.sqrt(11.55-i*i*.23)
-   part(steel,x+i*.48,19.45,-63.3-r*.215,.052,1.56*r,.056)
-  }
-  ring(p,chrome,x,10.66,-62.64,2.41,.31)
-  disc(p,amber,x,10.66,-62.96,2.24,.7,48)
-  ring(p,amber,x,10.66,-63.4,1.8,.12)
- }
- // Stock straight steel bumper and rear crossmember.
- for(const s of [-1,1]){
-  part(alloy,0,2.55,s*68.8,54,4.23,.56,.24)
-  for(const k of [-1,1])part(alloy,0,2.55+k*2.04,s*68.13,54,.38,1.91,.17)
-  for(const k of [-1,1]){
-   part(trim,k*14,3.4,s*65,4.61,.94,7,.27)
-   part(steel,k*14,3.82,s*65.3,3.2,.23,4,.1)
-   for(const x of [-1,1])rod(alloy,.69,[k*14+x,4.04,s*66],[k*14+x,5.41,s*65],[k*14+x,5.36,s*63.3],[k*14+x,3.96,s*63.3])
-  }
-  for(const x of [-16,-12,12,16])disc(p,steel,x,2.55,s*69.24,.57,.44,6)
- }
- // Fold-down windshield, pivots, gasket, twin external wipers.
- const wind=group(p,0,27.4,-11)
- wind.rotation.x=.183
- box(wind,paint,0,1,0,55,4.1,2,1)
- box(wind,paint,0,22,0,54,2,1.8,.85)
- const pane=mesh(wind,new T.PlaneGeometry(50.7,18.6),lensGlass,0,12,0)
- pane.castShadow=false
- for(const s of [-1,1]){
-  box(wind,paint,s*26,11,0,2.25,22.4,1.85,.78)
-  box(wind,seal,s*24.78,12,0,.63,19,.96,.29)
-  box(wind,seal,0,12+9*s,0,50.5,.64,.94,.31)
-  tube(wind,alloy,.23,[[s*11,1,-1.2],[s*13,5,-1.63],[s*14,6,-1.62]])
-  box(wind,trim,s*14,5.95,-1.72,16,.52,.51,.18).rotation.z=.09
-  disc(side(s,27.26,28,-11),alloy,0,0,0,1.1,2)
-  rod(chrome,.3,[s*27,29,-11],[s*33,32,-11],[s*34,37,-11])
-  disc(p,trim,s*34,37,-11,2.78,.89)
-  ring(p,chrome,s*34,37,-11.39,2.65,.19)
-  disc(p,chrome,s*34,37,-10.47,2.47,.28)
- }
- box(wind,trim,0,20,2,8,2.6,1,.45)
- // Vinyl bucket seats with stitched pleats, dash and three-spoke wheel.
- for(const s of [-1,1]){
-  const seat=group(p,s*13.5,0,8)
-  box(seat,trim,0,9,0,15,5,13,.77)
-  box(seat,vinyl,0,13,0,19.95,5,18,2.38)
-  box(seat,trim,-s*9.9,12.4,5,1.33,6.1,1.94,.58).rotation.z=-s*.26
-  box(seat,red,-s*9.15,15.41,5,1.32,.65,1.88,.24)
-  const back=group(seat,0,14,7.24);back.rotation.x=.156
-  box(back,vinyl,0,8.3,0,20,19,4.9,2.28)
-  rodPocket(back)
-  function rodPocket(back){
-   box(back,vinyl,0,5.3,2.41,14.5,7.95,.52,.25)
-   tube(back,piping,.093,[[-7.22,9.22,2.75],[0,9,2.88],[7.22,9.22,2.75]])
-   tube(back,piping,.092,[[-9.04,1,1.82],[-9.04,14.78,1.82],[-7.92,16.9,1.82],[0,17.13,1.82],[7.92,16.9,1.82],[9.04,14.78,1.82],[9.04,1,1.82]])
-  }
-  for(let i=-3;i<=3;i++){
-   box(back,vinyl,i*1.98,8.2,-2.24,1.96,14.9,1.1,.52)
-   box(seat,vinyl,i*1.98,15.4,-1,1.96,1.14,13.5,.54)
-  }
-  for(const k of [-1,1]){
-   box(back,vinyl,k*8.03,8.5,-1.78,3.64,16.4,3.85,1.74)
-   tube(back,piping,.092,[[k*9.34,.86,-1],[k*9.72,15,-1],[k*8.14,17.18,-1],[0,17.6,-1]])
-  }
- }
- part(vinyl,0,15,43,33,4,14,1.84)
- part(vinyl,0,21.5,50.4,33,15,4.3,2)
- rod(piping,.104,[-15.85,15,51.4],[-15.65,26.5,51.4],[-14,28.5,51.4],[0,28.6,51.4],[14,28.5,51.4],[15.65,26.5,51.4],[15.85,15,51.4])
- for(const s of [-1,1]){
-   rod(trim,.48,[s*13,9,54.5],[s*13,18,53],[s*13,19,52])
-   for(const y of [15.5,18])disc(p,steel,s*13,y,53.6,.28,.42,6)
- }
- for(let i=-6;i<=6;i++)part(vinyl,i*2.01,21,48.25,2,11,.9,.41)
- part(paint,0,18,-8.2,51,16,1.52,.49)
- const dial=texture(256,256,c=>{
-  c.translate(128,128);c.fillStyle='#111';c.fillRect(-128,-128,256,256)
-  c.fillStyle='ivory';c.rotate(-2.4)
-  for(let i=0;i<49;i++){c.fillRect(-2,-113,4,i%4?9:22);c.rotate(.1)}
-  c.rotate(2.45);c.fillStyle='#ff7722';c.fillRect(-2,-85,5,100)
- })
- for(const [x,r] of [[0,4.2],[-7,1.45],[7,1.45]]){
-  ring(p,chrome,x,19,-7.18,r,.24)
-  disc(p,mat(0xffffff,0,.72,{map:dial}),x,19,-7.1,r,.36)
- }
- for(const x of [-21,-18,-9,7,10])disc(p,trim,x,13.5,-6.66,.74,1.73)
- part(trim,17,19,-7.23,12,6,.47,.21);part(steel,17,20,-6.91,1.24,.65,.31)
- rod(trim,1,[-13,16,-8],[-13,23.5,1])
- const column=group(b,-13*u,23.5*u,u)
- column.scale.setScalar(u);column.rotation.x=-.69
- const steering=group(column);steering.name='handwheel' 
- ring(steering,seal,0,0,0,7.58,.5,56)
- disc(steering,trim,0,0,0,1.9,1.9)
- for(let i=0;i<3;i++){
-   const spoke=group(steering);spoke.rotation.z=i*tau/3+PI
-   box(spoke,alloy,0,4,0,1.12,6.7,.48,.23)
- }
- bake(steering)
- column.removeFromParent()
- for(const x of [-2,2]){
-  const h=x<0?20:16
-  rod(steel,.25,[x,10,-1],[x,h,4])
-  disc(p,seal,x,10.9,-1,1.2,1.1).rotation.x=0
-  mesh(p,new T.SphereGeometry(1.09,18,12),trim,x,h,4)
- }
- // Single main hoop with rear stays.
- rod(trim,1.04,[-26,23,23],[-26,44,23],[-25.6,47,23],[-23,49.4,23],[-20,49.9,23],[20,49.9,23],[23,49.4,23],[25.6,47,23],[26,44,23],[26,23,23])
- for(const s of [-1,1]){
-  rod(trim,.95,[s*26,42,23],[s*26,24,57])
-  part(trim,s*26,24.22,57,4.1,.57,5,.2)
-  for(const z of [23,56]){
-   part(alloy,s*26,24.35,z,4.33,.28,5.62,.135)
-   for(const k of [-1,1])disc(p,steel,s*26+k*1.48,24.59,z+1.8,.25,.28,6).rotation.x=0
-  }
-  for(const x of [19.6,22,24.4])part(paint,x*s,23.99,40,.87,.41,28,.2)
-  for(let j=0;j<4;j++)part(trim,s*25.97,42+j*.5,23,2.22,.36,1.9,.17)
-  part(trim,s*24,14,65.5,6.6,7.5,1.5,.68)
-  part(red,s*24,14,66.49,5.95,6.77,1.3,.62)
-  for(const k of [-1,1])for(const l of [-1,1])disc(p,chrome,s*24+k*2.32,14+l*2.73,67.17,.155,.16,8)
-  for(let k=0;k<9;k++)part(red,s*24+(k-4)*.54,14.98,67.27,.089,3.4,.101,.044)
-  for(let j=0;j<5;j++)part(lamp,s*24,13.55+j*.69,67.17,4.98,.29,.2,.092)
-  part(led,s*24,11.91,67.16,4.73,1.21,.37,.17)
-  rod(steel,.24,[s*18,24,65.2],[s*18,22,67.25],[s*17,16,67.1],[s*16,20,65.54])
-  part(trim,s*16,5.84,65,4,1.58,2,.61)
- }
- part(seal,0,15,65.21,37.5,20.8,.65,.31)
- part(paint,0,15,65.42,36.6,19.97,1,.48)
- for(const y of [7.2,22.75])part(paint,0,y,65.99,33,.82,.86,.4)
- for(const x of [-14,14])part(paint,x,14.9,65.94,.95,15,.85,.39)
- for(const x of [-1,1]){
-  part(alloy,x*11.4,6.1,66.31,4.26,2.2,.6,.29)
-  rod(steel,.47,[x*9,5.71,66.74],[x*13.8,5.71,66.74])
-  for(const offset of [-1,1])disc(p,steel,x*11.4+offset,6.74,66.67,.18,.21,6)
- }
- const gas=side(-1,30,18,56)
- disc(gas,trim,0,0,0,2.69,.51);ring(gas,steel,0,0,.29,2.51,.15)
- disc(gas,chrome,0,0,.53,1.62,.63)
- box(gas,steel,0,0,.99,2.64,.55,.37,.18)
- part(trim,0,16,66.3,11,11,3,.84)
- const spare=wheel(p,model);spare.scale.multiplyScalar(1/u);spare.position.set(0,16,70.8)
- rod(alloy,1.09,[17,1,58],[18,.3,64],[20,-.03,70])
- disc(p,seal,20,-.03,70.05,.87,.16)
- ring(p,steel,20,-.03,70.18,.94,.12)
- part(steel,-21,6.42,69.72,12.3,5.61,.38,.18)
- plaque(p,-21,6.45,69.95,11.9,5.12,'CJ • 76','#273845','#ffedae')
- return column
-}
-
 // Reuse one chassis per vehicle. Only the changed material or accessory is cloned.
 const accessories=new Map()
 const coatings=[null,mat(0x262c35,.65,.28),mat(0xdcb16a,.73,.29),chrome]
@@ -754,7 +388,8 @@ function accessory(parent,type,level,jeep){
    }
   }
   if(type==='lights'){
-   const y=jeep?.084:.143,z=-1.59
+   // The Jeep's bar bolts to the windshield frame, clear of its lamps.
+   const roof=jeep&&level===2,y=roof?.955:jeep?.235:.143,z=roof?-.03:jeep?-1.42:-1.59
    part(trim,0,y-.09,z,.64,.051,.093,.014)
    if(level===1)for(const s of [-1,1]){
     disc(g,trim,s*.184,y,z,.117,.097)
@@ -767,8 +402,7 @@ function accessory(parent,type,level,jeep){
    }
   }
   if(type==='cargo'){
-   const y=jeep?.53:1.37,z=jeep?.893:.4
-   if(jeep)part(alloy,0,.393,z,1.14,.06,.632,.026)
+   const y=jeep?.38:1.37,z=.4
    part(trim,0,y,z,.973,.237,.54,.045)
    part(alloy,0,y+.125,z,.991,.047,.561,.018)
    for(const x of [-.32,.32])part(steel,x,y+.078,z+.274,.073,.114,.014,.006)
@@ -791,6 +425,10 @@ function accessory(parent,type,level,jeep){
     else box(g,alloy,.133*sin(a),.133*cos(a),.209,.022,.138,.019).rotation.z=-a
    }
   }
+  // Load bed behind the Jeep's rear bench.
+  if(jeep&&type==='cargo'){g.scale.z=.64;g.position.z=.99}
+  // The Jeep's own bumpers sit higher and closer in than the other trucks'.
+  if(jeep&&(type==='front'||type==='rear'))for(const o of g.children){o.position.y+=.125;o.position.z+=type==='front'?.13:-.02}
   accessories.set(key,bake(g))
  }
  const copy=accessories.get(key).clone();parent.add(copy)
@@ -833,14 +471,14 @@ export function fitVehicle(rig,model){
   parts.clear()
   const stock=tire.children[0]
   stock.visible=!pick.tire
-  const shape=pick.tire===1?summit:pick.tire===2?cj5:base
+  const shape=pick.tire===1?summit:pick.tire===2?classic:base
   const rolling=stock.visible?stock:wheel(parts,shape)
   rolling.rotation.y=Math.sign(x)*PI/2
   rolling.scale.copy(rig.wheelScale[shape.id]).multiply(new V(model.radius/shape.radius,model.radius/shape.radius,model.width/shape.width))
   rolling.children.forEach(o=>{
     o.userData.factoryMaterial??=o.material
     const m=o.userData.factoryMaterial
-    o.material=[ivory,alloy,bronze,chrome].includes(m)?coatings[pick.wheel]||m:m
+    o.material=[ivory,alloy,bronze,chrome,beadlock].includes(m)?coatings[pick.wheel]||m:m
   })
   for(const part of ['rim','ballast']){
    const rim=accessory(parts,part,pick[part],base.body==='jeep')
@@ -989,47 +627,8 @@ function pickup(b,model,paint,lamp){
  box(p,trim,0,30.8,83,6.2,3.6,2.4,.5)
  box(p,seal,0,31,84.25,3.4,2.5,.5)
 }
-const builders={expedition,jeep,k10:pickup}
+const builders={expedition,jeep:buildJeep,k10:pickup}
 const presets=new Map()
-function jeepLeaf(parent,x,z){
- const anchor=-.205,half=.43,geometry=new T.BufferGeometry(),positions=[],indices=[]
- for(let layer=0;layer<3;layer++)for(let j=0;j<=24;j++){
-  for(let k=0;k<4;k++)positions.push(0,0,0)
-  const n=(layer*25+j)*4
-  if(j<24)for(let k=0;k<4;k++){
-   const next=(k+1)%4
-   indices.push(n+k,n+4+k,n+next,n+next,n+4+k,n+4+next)
-  }
- }
- geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));geometry.setIndex(indices)
- const leaf=mesh(parent,geometry,trim)
- const hardware=group(parent)
- for(const end of [-1,1]){
-  // Hanger plates connect the spring eye directly to the longitudinal frame.
-  for(const side of [-1,1])box(hardware,alloy,x+side*.038,-.17,z+end*half,.018,.13,.075,.008)
-  const eye=ring(hardware,steel,x,anchor,z+end*half,.026,.008,16);eye.rotation.y=PI/2
-  const bolt=disc(hardware,steel,x,anchor,z+end*half,.011,.10,8);bolt.rotation.set(0,0,PI/2)
- }
- bake(hardware)
- const clampParts=group(parent,x,0,z)
- box(clampParts,alloy,0,-.105,0,.12,.023,.14)
- for(const end of [-1,1])for(const side of [-1,1]){
-  box(clampParts,steel,side*.047,-.045,end*.051,.012,.14,.012)
-  box(clampParts,steel,side*.047,-.12,end*.051,.025,.012,.025)
- }
- bake(clampParts)
- function update(hub,tilt=0){
-  const a=geometry.attributes.position
-  for(let layer=0;layer<3;layer++)for(let j=0;j<=24;j++){
-   const t=(j/12-1)*(1-layer*.18),y=anchor+(hub-.084-anchor)*(1-t*t)-layer*.014
-   for(let k=0;k<4;k++)a.setXYZ((layer*25+j)*4+k,x+(k<2?-.027:.027),y+(k%3===0?-.006:.006),z+t*half)
-  }
-  a.needsUpdate=true;geometry.computeVertexNormals();geometry.computeBoundingSphere()
-  clampParts.position.y=hub;clampParts.rotation.z=tilt
- }
- update(-.19)
- return {update,leaf,anchor,x,z,half}
-}
 export function buildVehicle(scene,config,color=config.color){
  if(config.body==='racer')return apex(scene,config)
  if(config.body==='midget')return buildMidget(scene,config)
@@ -1048,7 +647,7 @@ export function buildVehicle(scene,config,color=config.color){
  const preset=presets.get(key),b=preset.body.clone()
  const lamp=preset.lamp.clone(),paint=preset.paint.clone()
  paint.onBeforeCompile=preset.paint.onBeforeCompile
- const cabinBase=model.body==='jeep'?vinyl:trim,glassBase=model.body==='jeep'?lensGlass:glass
+ const cabinBase=model.body==='jeep'?seatBlack:trim,glassBase=model.body==='jeep'?lensGlass:glass
  const cabin=cabinBase.clone(),tint=glassBase.clone()
  tint.onBeforeCompile=glassBase.onBeforeCompile
  b.traverse(o=>{
@@ -1058,15 +657,14 @@ export function buildVehicle(scene,config,color=config.color){
   if(o.material===preset.lamp)o.material=lamp
  })
  p.add(b);b.position.y=model.offset
- const whip=model.body==='k10'?rcAntenna(p,-27.8*model.mm,27*model.mm,74*model.mm,paint):rcAntenna(p,model.body==='jeep'?-.60:-.669,model.offset+(model.body==='jeep'?.57:.52),model.body==='jeep'?1.34:1.43,paint)
+ const whip=model.body==='k10'?rcAntenna(p,-27.8*model.mm,27*model.mm,74*model.mm,paint):model.body==='jeep'?rcAntenna(p,-27.6*model.mm,model.offset+50*model.mm,74.6*model.mm,paint):rcAntenna(p,-.669,model.offset+.52,1.43,paint)
  for(const [x,z] of model.corners){
   const mount=group(p,x,0,z),tire=group(mount)
   wheel(tire,model).rotation.y=Math.sign(x)*PI/2
-  const leaf=model.body==='jeep'?jeepLeaf(p,x*.56,z):null
-  wheels.push({mount,tire,leaf,parts:group(tire)})
+  wheels.push({mount,tire,parts:group(tire)})
  }
  const rig={model,p,b,wheels,lamp,paint,cabin,tint,whip,cabinStock:cabin.color.getHex(),tintStock:tint.color.getHex(),extras:group(p),factory:paint.color.getHex(),
-  wheelScale:{'scx30-k10':new V().setScalar(model.mm??1),[summit.id]:new V(1,1,1),[cj5.id]:new V(cj5.radius/14,cj5.radius/14,cj5.width/7.5)},
+  wheelScale:{'scx30-k10':new V().setScalar(model.mm??1),[summit.id]:new V(1,1,1),[cj7.id]:new V().setScalar(cj7.mm),[classic.id]:new V(classic.radius/14,classic.radius/14,classic.width/7.5)},
   handwheel:b.getObjectByName('handwheel')}
  fitVehicle(rig,config)
  return rig
@@ -1089,13 +687,6 @@ export function pose(car,position,rotation,steer,spin,lengths,blend=1){
  })
  if(!car.driveline)return
  moveDriveline(car.driveline,car.wheels,steer,rolled)
- // Leaf springs follow the axle at their own perches, not at the wheels.
- car.wheels.forEach(({mount,leaf},i)=>{
-   if(!leaf)return
-   const across=car.wheels[(i+2)%4].mount.position,hub=mount.position
-   const share=(leaf.x-hub.x)/(across.x-hub.x)
-   leaf.update(hub.y+(across.y-hub.y)*share,mount.rotation.z)
- })
 }
 
 // Apex 27. Loft transverse sections through the wheel arches, hood and fastback.

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Crawler} from '../ridgeline/app/physics.js'
-import {summit,cj5,k10,racer} from '../ridgeline/app/models.js'
+import {summit,cj7,k10,racer} from '../ridgeline/app/models.js'
 import {tune,slots} from '../ridgeline/app/tuning.js'
 
 const flat=model=>new Crawler(()=>0,model)
@@ -45,7 +45,7 @@ test('steering alone never starts a drift',()=>{
  assert.equal(car.driftMix,0)
  assert.ok(Math.abs(slide(car))<.1)
 })
-for(const model of [summit,cj5,k10,racer])test(model.id+' pitches with the motor in the air and lands without trampolining',()=>{
+for(const model of [summit,cj7,k10,racer])test(model.id+' pitches with the motor in the air and lands without trampolining',()=>{
  const tilt=(...inputs)=>{
    const car=flat(model)
    run(car,900,.5,0)
@@ -64,7 +64,7 @@ for(const model of [summit,cj5,k10,racer])test(model.id+' pitches with the motor
  assert.ok(car.v.length()<.01)
 })
 test('crawler tires settle promptly after a full-speed turn',()=>{
- for(const model of [summit,cj5,k10]){
+ for(const model of [summit,cj7,k10]){
    const car=flat(model)
    run(car,900,1,0)
    run(car,360,1,.3)
@@ -76,7 +76,7 @@ const build=(model,parts)=>tune(model,slots.map(([name])=>parts[name]??0))
 const upright=({q})=>1-2*(q.x*q.x+q.z*q.z)
 test('tall, grippy, fast builds hold full steering on flat ground without rolling over',()=>{
  const parts={motor:2,battery:2,gear:2,tire:1,size:1,lift:1}
- for(const base of [racer,summit,cj5,k10])for(const turn of [()=>1,i=>i%144<72?1:-1]){
+ for(const base of [racer,summit,cj7,k10])for(const turn of [()=>1,i=>i%144<72?1:-1]){
    const car=flat(build(base,parts))
    run(car,3000,1,0)
    for(let i=0;i<700;i++){

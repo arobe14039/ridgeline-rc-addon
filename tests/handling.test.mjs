@@ -1,14 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Crawler,STEP} from '../ridgeline/app/physics.js'
-import {summit,cj5,k10,racer} from '../ridgeline/app/models.js'
+import {summit,cj7,k10,racer} from '../ridgeline/app/models.js'
 import {tune,slots} from '../ridgeline/app/tuning.js'
 import {labHeight,Recorder,stations} from '../ridgeline/app/lab.js'
 import {clearDistance} from '../ridgeline/app/camera.js'
 import {fly,sling} from '../ridgeline/app/flight.js'
 import {Vector3 as V} from '../ridgeline/app/node_modules/three/build/three.module.js'
 
-for(const model of [summit,cj5,k10])test(model.id+' climbs marked grades and articulates on cross steps',()=>{
+for(const model of [summit,cj7,k10])test(model.id+' climbs marked grades and articulates on cross steps',()=>{
  const s=new Crawler(labHeight,model)
  for(const [i,[,x,z]] of stations.slice(0,4).entries()){
    if(i<3)assert.ok(Math.abs(labHeight(x,-20)-10*Math.tan((15+i*10)*Math.PI/180))<1e-6)
@@ -63,7 +63,7 @@ test('rotor spools, hands-off hover settles and released K10 settles on uneven s
  assert.ok(s.p.y<2&&s.v.length()<.1&&s.wheels.some(w=>w.load))
 })
 
-for(const [m,meters,ms] of [[summit,.877,150],[cj5,.918,161],[k10,.841,144]]){
+for(const [m,meters,ms] of [[summit,.877,150],[cj7,.918,161],[k10,.841,144]]){
  test(m.id+' precision throttle, return to center and low range hill hold',()=>{
    const car=new Crawler(()=>0,m)
    for(let i=0;i<540;i++)car.step(.15,0,false,true)
