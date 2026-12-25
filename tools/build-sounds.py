@@ -91,6 +91,22 @@ def brushless():
     bearing=spectrum(n,band(2500,11000,1))*(1+.35*np.sin(TAU*p*3))
     x=(.62*mesh+.24*whine+.13*bearing+.1*np.sin(TAU*p))*(1+.09*slow(n,8))
     return ring(x,lambda f:1/np.sqrt(1+(f/9000)**4))
+def twostroke():
+    # Single-cylinder two-stroke: one bang per turn through an expansion chamber.
+    # No two burn alike, and the chamber rings between them.
+    n,p=shaft(300,75)
+    i=np.floor(p).astype(int)%300;u=p%1
+    burn=1+rng.normal(0,.16,300);burn[rng.random(300)<.05]*=.5
+    late=rng.normal(0,.012,300)
+    v=np.maximum(0,u-.03-late[i])
+    bang=burn[i]*(1-np.exp(-v*90))*(np.exp(-v*7.5)-.32*np.exp(-((v-.42)/.13)**2)+.16*np.exp(-((v-.72)/.1)**2))
+    bang-=bang.mean()
+    chamber=ring(bang,modes((190,3,1),(410,5,.8),(780,6,.5),(1650,5,.3)))
+    crackle=spectrum(n,band(700,7000,1))*burn[i]*np.exp(-v*11)
+    # Cooling fins and piston tick, the metal in ring-a-ding.
+    tick=spectrum(n,modes((2900,9,1),(4300,11,.7)))*np.exp(-((u-.55)%1)*26)
+    x=(bang/bang.std()+.8*chamber/chamber.std()+.34*crackle/crackle.std()+.13*tick/tick.std())*(1+.05*slow(n,5))
+    return ring(x,lambda f:band(45,7500,1)(f))
 def gears():
     # Transmission, transfer case and axle gears, locked to wheel speed. Loose fits rattle.
     n,p=shaft(64,20)
@@ -288,4 +304,6 @@ for name,files in hits.items():
         strip+=[x,gap];at+=(len(x)+len(gap))/SR
 save('hits',np.concatenate(strip),'112k',wrap=False)
 (out/'hits.js').write_text('// Written by tools/build-sounds.py: [start, length] in seconds after the marker click.\nexport const hits='+json.dumps(table,separators=(',',':'))+'\n')
+# Added later: its own seed keeps every file above as it was.
+rng=np.random.default_rng(87);save('twostroke',level(twostroke()),'96k')
 print(sum(f.stat().st_size for f in out.iterdir())//1024,'KB')

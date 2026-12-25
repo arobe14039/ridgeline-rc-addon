@@ -106,6 +106,16 @@ Choose **Gymkhana Subaru STI** in the game menu. It copies Travis Pastrana's 202
 
 It is made for the Red Rock Rally. It grips dirt better than the Apex and the Midget, turns harder at speed and settles quickly after a crest. Hold the throttle out of bends, and turn while tapping the brake to slide. Time trials and laps work on every course. Crawls are for the trucks. The garage offers the Apex options except body paint, because the livery covers the body.
 
+## 1987 Kawasaki KDX200
+
+[View the KDX200 at the Red Rock Rally](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/kdx200.jpg)
+
+Choose **1987 Kawasaki KDX200** in the game menu. It follows the real enduro bike: a 56 in wheelbase, 21 and 18 in wheels, a 43 mm fork with blue gaiters and an air-cooled two-stroke. The RC antenna is the only addition and is cosmetic.
+
+Steer and the bike leans in, up to what the tires hold. Turn and briefly hold the brake to slide the rear wheel. For a wheelie, keep the throttle on and pull back: the **Down arrow** with **W**, the left stick down, or a slide down on the left of a touch screen. In the air, the same controls tilt it to match the landing. If it falls over, the throttle picks it up, and **Recover** works as usual.
+
+It has no low range or differentials. Time trials work on every course, and crawls are for the trucks.
+
 ## Kestrel H1 rescue helicopter
 
 Choose **Kestrel H1** in the game menu on any course. Release the controls to hover. The Controls button lists the pilot controls in place of the truck garage.

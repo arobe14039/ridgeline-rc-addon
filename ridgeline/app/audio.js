@@ -26,10 +26,12 @@ const materials={cone:['plastic',.8],bigcone:['plastic',.6],placard:['wood',1.1]
 // the speed its loop was built at, and the shell's resonances.
 const voices={
  crawler:{loop:'brushed',base:100,idle:16,top:215,level:.5,body:[[430,2.4,7],[1050,3,6],[2700,3,3]]},
+ // One bang per turn of the crank. The gearbox keeps it between the shift points.
+ twostroke:{loop:'twostroke',base:75,idle:23,top:148,level:.5,cogs:[.17,.27,.39,.54,.74,1],body:[[230,2.2,5],[520,2.6,6],[1350,2.4,4]]},
  road:{loop:'brushless',base:150,idle:24,top:390,level:.44,body:[[620,2.4,5],[1700,3,5],[3600,3,3]]}
 }
 const voiceOf=model=>voices[model.voice]??voices[model.road?'road':'crawler']
-const loops=['brushed','brushless','gears','rotor','helimotor','prop','servo','scuff','slide','wind',...['dirt','grass','mud','water','wood','plastic','stone','carpet','paper'].map(n=>'roll-'+n)]
+const loops=['brushed','brushless','twostroke','gears','rotor','helimotor','prop','servo','scuff','slide','wind',...['dirt','grass','mud','water','wood','plastic','stone','carpet','paper'].map(n=>'roll-'+n)]
 
 export function engine(ctx,load){
  const node=(type,props={})=>{
@@ -112,7 +114,7 @@ export function engine(ctx,load){
  const chop=node('Oscillator',{type:'triangle',frequency:1950}),chopLevel=node('Gain',{gain:0})
  chain(chop,chopLevel,dry);chop.start()
  const rolls={}
- let before=null,steer=0,gear,body='',lastHit=-9,lastLand=-9,lastTick=0,air=0,lengths=[],travelled=0,next=.3,depth=0,wrecked=false,loaded=false,attached=false
+ let before=null,steer=0,gear,body='',lastHit=-9,lastLand=-9,lastTick=0,air=0,cog=0,lengths=[],travelled=0,next=.3,depth=0,wrecked=false,loaded=false,attached=false
  let ground='dirt',groundClock=0,flutter=0
  function land(power,speed){
    const now=ctx.currentTime
@@ -158,13 +160,25 @@ export function engine(ctx,load){
    const rpm=min(1.5,wheel/(low?d.low:d.high)),load=unit(abs(throttle-rpm)*1.8)*throttle
    const {motor,gears,cover}=shell(kind)
    flutter+=dt
+   if(v.cogs){
+     // Up a gear near the top of the power, down again when it bogs. The clutch slips at a standstill.
+     const need=rpm/v.cogs[cog]
+     if(need>.97&&cog<v.cogs.length-1){cog++;hit('shift',.12,1.1)}
+     else if(cog&&rpm/v.cogs[cog-1]<.68)cog--
+     const revs=max(rpm/v.cogs[cog],cog?0:.5*throttle),busy=.2+.62*throttle+.18*load
+     motor(v.level*busy*(.62+.38*unit(revs)),(v.idle+(v.top-v.idle)*min(1.08,revs)+.8*Math.sin(flutter*7.9)*(1-throttle))/v.base,undefined,.05)
+     // The chain and gearbox whir under it.
+     gears(unit(rpm*11)*(.03+.09*rpm),.5+rpm*1.2,undefined,.05)
+     set(cover,1500+2600*unit(revs)+5200*throttle)
+   }else{
    const turns=v.idle*unit(rpm*12)+(v.top*rpm)*[1,.82,1.25][pick.motor??0]-load*7+(.5+rpm*2.2)*(.8*Math.sin(flutter*9.1)+.6*Math.sin(flutter*23.7))
    // A loaded motor growls. Off the throttle only the gears whir down.
    const turning=unit(rpm*11),force=.16+.36*throttle+.4*load+.42*unit(rpm)*(.2+.8*throttle)
    motor(turning*force*v.level,turns/v.base,undefined,.03)
    gears(turning*(.05+.16*rpm+.13*load)*(kind==='road'?.45:1),.35+rpm*(low?1:1.35),undefined,.04)
    set(cover,1700+4200*unit(rpm)+4300*load)
-   set(chopLevel.gain,kind==='road'?0:.011*throttle*(1-unit(rpm*2.5)))
+   }
+   set(chopLevel.gain,kind==='crawler'?.011*throttle*(1-unit(rpm*2.5)):0)
    const contact=unit(s.wheels.reduce((n,w)=>n+w.load,0)/9.81)
    const slip=max(0,...s.wheels.map(w=>w.load?w.slip:0))
    tires(speed,contact,slip,dt)
@@ -174,9 +188,9 @@ export function engine(ctx,load){
    scuff(skid*squeal*(kind==='road'?.42:.22),(kind==='road'?1:.72)+.22*unit(slip/8),1500+slip*700,.035)
    wind(unit((speed-7)/22)*.16,.8+speed*.02,900+speed*120,.15)
    const move=same?unit(abs(s.steer-steer)/max(.001,dt*d.rate)):0
-   servo(move*.055,.85+.25*move,5200,.02)
+   servo(v.cogs?0:move*.055,.85+.25*move,5200,.02)
    steer=s.steer
-   if(same&&gear!==undefined&&gear!==low){hit('shift',.4);servo(.09,1.2,5200,.01)}
+   if(same&&!v.cogs&&gear!==undefined&&gear!==low){hit('shift',.4);servo(.09,1.2,5200,.01)}
    gear=low
    // Suspension: links click and the body ticks when the wheels work hard.
    const work=same&&dt?s.wheels.reduce((n,w,i)=>n+abs(w.length-(lengths[i]??w.length)),0)/dt:0

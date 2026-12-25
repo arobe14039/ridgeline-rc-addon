@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.52.0
+
+- New vehicle: a 1987 Kawasaki KDX200 dirt bike, modeled from photos of a restored one. It has the lime green plastics, blue seat and tool bag, blue fork gaiters, black two-stroke with its expansion chamber, spoked 21 and 18 inch wheels, chain, disc brake and period decals. The RC antenna is the only addition.
+- It rides like a bike. It leans into turns, dives and squats on long-travel suspension, slides its rear wheel and soaks up big jumps. If it falls over, the throttle picks it up.
+- Wheelies: pull back with the throttle on. That is the Down arrow with W, the left stick down, or a slide down on a touch screen.
+- It has its own two-stroke engine sound with six gears.
+- It can enter the time trials on every course. The garage has tires, wheels, exhaust, gearing and suspension for it.
+
 ## 1.51.0
 
 - Best times and ghosts are shared. Everyone who plays on this server sees the same records and races the same ghosts, and they survive restarts, updates and Home Assistant backups.

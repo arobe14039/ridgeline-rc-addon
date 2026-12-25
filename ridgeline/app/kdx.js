@@ -19,10 +19,10 @@ function materials(){
   frame:mat(0xa3a8ac,.55,.42),alloy:mat(0xb9bdc0,.82,.33),chrome:mat(0xd5d8da,.96,.13),steel:mat(0x8d9296,.85,.34),
   engine:mat(0x131315,.35,.36,{side:T.DoubleSide}),fins:mat(0x18181a,.3,.5),pipe:mat(0x1d1c1c,.42,.46,{side:T.DoubleSide}),black:mat(0x111113,.05,.52,{side:T.DoubleSide}),
   rubber:mat(0x18181a,0,.78),knob:mat(0x1b1b1c,0,.88),cable:mat(0x0d0d0f,0,.5),grip:mat(0x6f7374,0,.8),
-  boot:mat(0x1717bd,.02,.42),vinyl:mat(0x131f74,.02,.44,{side:T.DoubleSide}),piping:mat(0x111d6c,0,.6),spring:mat(0x2430c0,.2,.35),
+  boot:mat(0x1717bd,.02,.42),vinyl:mat(0x0f2f86,.02,.44,{side:T.DoubleSide}),piping:mat(0x111d6c,0,.6),spring:mat(0x2430c0,.2,.35),
   gold:mat(0xb8a477,.8,.35),flap:mat(0xd9d5bf,0,.6,{side:T.DoubleSide}),gauge:mat(0x9aa3a5,.1,.5),white:mat(0xe9ebea,.05,.4),dark:mat(0x070708,0,.9,{side:T.DoubleSide}),
   red:new T.MeshPhysicalMaterial({color:0xb5101a,roughness:.14,clearcoat:1,clearcoatRoughness:.05,emissive:0x3a0205}),
-  mirror:mat(0xf0f1ec,.95,.12,{side:T.DoubleSide}),
+  mirror:mat(0xf6f5ee,.8,.16,{side:T.DoubleSide,emissive:0xfff3d6,emissiveIntensity:.28}),
   // Stand-ins, swapped for each bike's own material.
   paint:mat(0xffffff,0,.4,{side:T.DoubleSide}),rim:mat(0xffffff),lamp:mat(0xff0000),
   // Knitted wire grille below the headlight.
@@ -315,7 +315,7 @@ function upper(p,m){
   on(m.black,9.7,.78,1.3);if(e>0){on(m.black,10.7,.95,1);box(p,m.black,e*8.9,49.1,z+1.2,2.5,1.5,1.7,.25);box(p,m.black,e*8.9,49.95,z+1.2,2.6,.25,1.8,.1)}else on(m.black,10.6,.82,.9)
   tube(p,m.alloy,.24,[[e*9.6,47.9,z+.8],[e*11,47.8,z+.3],[e*13.4,47.7,z+1],[e*16,47.8,z+2.1]]);mesh(p,new T.SphereGeometry(.38,12,10),m.alloy,e*16,47.8,z+2.1)
   const front=(x,y)=>{const d=x-13.4;return z-1.3+.055*d*d*(d>0?1.6:.7)+.03*(y-47)**2+.36*max(0,10.6-x)}
-  const guard=[[8.5,48.9,.4],[10.2,49.2,.6],[11.6,50.5,1],[16.4,50.4,1.5],[17.8,47.6,1.6],[17,42.8,1.6],[12.9,41.8,1.5],[11.2,44.8,1.2],[10,47.3,.8],[8.5,47.5,.4]]
+  const guard=[[8,48.9,.4],[10.2,49.1,.6],[12,50.6,1.2],[16.6,50.4,1.6],[18.2,48,1.6],[17.6,44.3,1.5],[13.8,43.1,1.5],[11.6,45.7,1.5],[10,47.6,.8],[8,47.6,.4]]
   molded(p,m.paint,guard,(x,y,s)=>[e*x,y,front(x,y)+s],{step:.24,thick:.45,roll:.6})
   const screw=disc(p,m.steel,e*9.2,48.2,front(9.2,48.2)-.05,.3,.24,12);screw.rotation.x=PI/2;tube(p,m.steel,.22,[[e*9.2,48.2,front(9.2,48.2)],[e*9.4,48,z+1.8]])
  }

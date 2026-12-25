@@ -43,7 +43,7 @@ import {events,eligible,clock} from './trials.js'
 import {createTouchWheel,createPedals} from './touch.js'
 import {createMenu,button,section} from './menu.js'
 import {speedText,speedUnit,toggleSpeedUnit,onSpeedUnit} from './units.js'
-const HELI=2,PLANE=5,MIDGET=6,SUBARU=7
+const HELI=2,PLANE=5,MIDGET=6,SUBARU=7,KDX=8
 // Low road cars: high range, handbrake drifts and the race circuits.
 const sporty=()=>!!fleet[selection].road
 function makeRig(scene,model){
@@ -383,7 +383,7 @@ const sound=createSound()
 let low=run==='ridge',accumulator=0
 function shift(){
  if(selection===HELI)return rescueMenu()
- if(selection===PLANE)return
+ if(selection===PLANE||selection===KDX)return
  low=!low
  $('gear').textContent=low?'4L':'4H'
 }
@@ -516,7 +516,7 @@ function startTrial(event=trials.event){
  trials.begin(event,sim)
 }
 const eventName=event=>event.name+(event.crawl?' crawl':event.ring?'':' time trial')
-const rigNames={'summit-01':'Summit 01','cj5-1976':'Jeep CJ-7','apex-27':'Apex 27','scx30-k10':'Chevrolet K10','swift-a1':'Swift A1','mg-midget-1972':'MG Midget','gymkhana-sti':'Gymkhana Subaru'}
+const rigNames={'summit-01':'Summit 01','cj5-1976':'Jeep CJ-7','apex-27':'Apex 27','scx30-k10':'Chevrolet K10','swift-a1':'Swift A1','mg-midget-1972':'MG Midget','gymkhana-sti':'Gymkhana Subaru','kdx200-1987':'Kawasaki KDX200'}
 const challenge=createChallenge(guest),pins=createPins(new V())
 // Ghost traffic, start-line prompts and pins for the course on screen.
 function openCourse(){
@@ -804,6 +804,7 @@ function courseMenu(){
  })
 }
 function updateDiffs(){
+ if(!$('diff0'))return
  for(const [i,name] of ['Front','Rear'].entries()){
    $('diff'+i).textContent=name+' diff · '+diffNames[sim.diffs[i]]
  }
@@ -826,31 +827,35 @@ const fleetNotes=[
  ['SCX30 Chevrolet K10','SCX30 · Chevrolet K10','Classic pickup crawler with a soft suspension.'],
  ['Swift A1','Swift A1 · RC stunt plane','Short take-offs, loops and rolls. Flies the ring trials.'],
  ['1972 MG Midget','1972 MG Midget','British roadster with racing stripes. Quick on roads, happy to slide.'],
- ['Gymkhana Subaru STI','Gymkhana Subaru WRX STI','Travis Pastrana’s 2020 car. All-wheel drive, made for the Red Rock Rally.']
+ ['Gymkhana Subaru STI','Gymkhana Subaru WRX STI','Travis Pastrana’s 2020 car. All-wheel drive, made for the Red Rock Rally.'],
+ ['1987 Kawasaki KDX200','1987 Kawasaki KDX200 dirt bike','Two wheels. Leans into turns, wheelies and soaks up big jumps.']
 ]
-const fleetOrder=[0,1,4,7,3,6,5,2]
+const fleetOrder=[0,1,4,7,3,6,8,5,2]
 function planeControls(){
  const fly=[['Turn','Roll, then pull back']]
  if(activePad!==null)return [['Throttle','RT'],['Slow down, flaps and brakes','LT'],['Roll left or right','Left stick'],['Climb','Pull the stick back'],['Rudder','LB / RB'],...fly,['Rolls and loops','Keep holding the stick'],['Look around, up and down','Right stick'],['Back to the runway','B'],['Camera','Y'],['Retry trial','D-pad left'],['Map','View'],['Menu','☰']]
  if(document.body.classList.contains('touch'))return [['Roll left or right','Slide sideways'],['Climb','Slide down'],['Dive','Slide up'],...fly,['Rolls and loops','Keep holding'],['Throttle','Hold Throttle'],['Slow down and land','Hold Slow'],['Map','Tap the small map']]
  return [['Throttle','W'],['Slow down, flaps and brakes','S'],['Roll left or right','← → or numpad 4 / 6'],['Climb','↓ or numpad 5'],['Dive','↑ or numpad 8'],['Rudder','A / D'],...fly,['Rolls and loops','Keep holding'],['Back to the runway','R'],['Camera','C'],['Retry trial','B'],['Map','M'],['Menu','Esc']]
 }
-function controlList(){
+// The bike has no low range.
+const controlList=()=>controlRows().filter(([name])=>selection!==KDX||!name.startsWith('Shift'))
+function controlRows(){
  if(selection===PLANE)return planeControls()
- const air=selection===2
+ const air=selection===2,wheelie=how=>selection===KDX?[['Wheelie',how+' with the throttle on']]:[]
  if(activePad!==null)return air
   ?[['Fly','Left stick'],['Turn','Right stick left / right'],['Look up / down','Right stick up / down'],['Up / down','RT / LT'],['Magnet','X'],['Winch','D-pad up / down'],['Camera','Y'],['Menu','☰']]
-  :[['Drive / reverse','RT / LT'],['Steer, or tilt in the air','Left stick'],['Look around, up and down','Right stick'],[sporty()?'Brake and drift':'Brake','A'],['Slow, precise throttle','LB'],['Shift 4H / 4L','X'],['Recover','B'],['Camera','Y'],['Garage','RB'],['Rescue','D-pad right'],['Retry trial','D-pad left'],['Map','View'],['Menu','☰']]
+  :[['Drive / reverse','RT / LT'],['Steer, or tilt in the air','Left stick'],['Look around, up and down','Right stick'],[sporty()?'Brake and drift':'Brake','A'],...wheelie('Left stick down'),['Slow, precise throttle','LB'],['Shift 4H / 4L','X'],['Recover','B'],['Camera','Y'],['Garage','RB'],['Rescue','D-pad right'],['Retry trial','D-pad left'],['Map','View'],['Menu','☰']]
  if(document.body.classList.contains('touch'))return air
   ?[['Turn','Slide on the left side'],['Fly','Forward / Back'],['Height','Rise / Lower']]
-  :[['Steer','Slide on the left side'],['Tilt in the air','Slide any way'],['Drive','Hold Throttle'],['Brake, then reverse','Hold Brake'],['Swap pedals','Slide your thumb across'],['Look around','Drag the scenery'],['Shift 4H / 4L','Tap the gear'],['Map','Tap the small map']]
+  :[['Steer','Slide on the left side'],['Tilt in the air','Slide any way'],...wheelie('Slide down'),['Drive','Hold Throttle'],['Brake, then reverse','Hold Brake'],['Swap pedals','Slide your thumb across'],['Look around','Drag the scenery'],['Shift 4H / 4L','Tap the gear'],['Map','Tap the small map']]
  return air
   ?[['Fly','W / S'],['Turn','A / D'],['Strafe','Z / X'],['Up / down','Space / Shift'],['Magnet','T'],['Winch','Q / F'],['Camera','C'],['Menu','Esc']]
-  :[['Drive and steer','W A S D'],[sporty()?'Brake and drift':'Brake','Space'],['Slow, precise throttle','Shift'],['Tilt in the air','Arrow keys'],['Shift 4H / 4L','G'],['Recover','R'],['Camera','C'],['Garage','E'],['Rescue','T'],['Winch in / out','Q / F'],['Retry trial','B'],['Map','M'],['Menu','Esc']]
+  :[['Drive and steer','W A S D'],[sporty()?'Brake and drift':'Brake','Space'],['Slow, precise throttle','Shift'],['Tilt in the air','Arrow keys'],...wheelie('Down arrow'),['Shift 4H / 4L','G'],['Recover','R'],['Camera','C'],['Garage','E'],['Rescue','T'],['Winch in / out','Q / F'],['Retry trial','B'],['Map','M'],['Menu','Esc']]
 }
 function tip(){
  if(selection===PLANE)return 'Hold the throttle and pull back to take off. To turn, roll to one side, then pull back gently. Let go and the plane levels out. With some height, keep holding for rolls and loops. To land, line up with a runway and hold '+(activePad!==null?'LT.':document.body.classList.contains('touch')?'Slow.':'S.')
  if(selection===2)return 'Hover above a truck, lower the magnet near its roof and switch it on to pick it up. Release the controls to hover.'
+ if(selection===KDX)return 'Steer and the bike leans in. Pull back with the throttle on for a wheelie: '+(activePad!==null?'left stick down.':document.body.classList.contains('touch')?'slide down on the left side.':'hold the Down arrow with W.')+' In the air, tilt it to match the landing. After a fall, the throttle picks it up.'
  if(course===4)return sporty()?'The Backyard Scramble suits the '+(selection===MIDGET?'Midget':selection===SUBARU?'Subaru':'Apex')+'. Ease off for the rollers and use the berms.':'Keep your momentum up in the Hog Wallow. For the hill, rocks and planks, shift to 4L. The paddling pool washes off the mud.'
  if(course===3)return 'Pick a start for each handling test. Performance in Settings exports the last 90 seconds of wheel data.'
  if(sporty())return course===1?'Follow the cream arrows. Ease off over the jumps, and tap the brake as you turn in to drift.':'Hold the throttle, steer in and tap the brake to slide. Ease the steering back to straighten out.'
@@ -932,7 +937,7 @@ function vehiclePane(pane){
  chooser.id='vehicles'
  if(car.fly)return
  section(pane,'',[button('Open garage',openGarage,{icon:'garage',lead:true,detail:'Paint, tires, suspension and motor'})],'lead')
- section(pane,'Differentials',[0,1].map(i=>button('',()=>{
+ if(!sim.model.bike)section(pane,'Differentials',[0,1].map(i=>button('',()=>{
    sim.diffs[i]=(sim.diffs[i]+1)%diffNames.length
    try{localStorage.setItem(storage+'diffs:'+sim.model.id,JSON.stringify(sim.diffs))}catch{}
    updateDiffs()
@@ -1183,7 +1188,7 @@ function remind(){
    :[['RT / LT','Drive'],['A',sporty()?'Drift':'Brake'],['X','Shift'],['Y','Camera'],['B','Recover'],['☰','Menu']]
   :selection===2?[['W S','Fly'],['A D','Turn'],['Space','Rise'],['Shift','Lower'],['T','Magnet'],['Esc','Menu']]
    :[['W A S D','Drive'],['Space',sporty()?'Drift':'Brake'],['R','Recover'],['C','Camera'],['G','Shift'],['M','Map'],['Esc','Menu']]
- hints.replaceChildren(...list.flatMap(([key,action],i)=>{
+ hints.replaceChildren(...list.filter(([,action])=>selection!==KDX||action!=='Shift').flatMap(([key,action],i)=>{
    const k=document.createElement('kbd'),label=document.createElement('span')
    k.textContent=key;label.textContent=action
    if(['G','M'].includes(key))k.className=label.className='extra'
@@ -1197,6 +1202,7 @@ function flightUI(){
  const air=selection===HELI,wing=selection===PLANE
  document.body.classList.toggle('winged',wing)
  $('collective').hidden=!air
+ $('gear').hidden=selection===KDX
  $('drift').hidden=!sporty()
  document.body.classList.toggle('flying',air)
  document.body.classList.toggle('drifting',sporty())
@@ -1351,6 +1357,9 @@ function frame(now){
  let dt=min(.1,(now-last)/1000);last=now
  let gas=+(keys.w||keys.arrowup||false)-(keys.s||keys.arrowdown||false)
  let steering=+(keys.a||keys.arrowleft||false)-(keys.d||keys.arrowright||false)
+ // On the bike the arrows also shift the rider's weight, so W with the Down
+ // arrow is a wheelie and not two pedals at once.
+ if(selection===KDX&&(keys.w||keys.s))gas=+!!keys.w-+!!keys.s
  if(finished)return
  if(run&&(document.hidden||joining||!running&&!beginRun())){stats.pause();return}
  if($('performancePanel').open){keys={};stats.pause()}
@@ -1503,6 +1512,7 @@ function frame(now){
  if(selection===3)dist=[4.55,7.6,3.3][view]*max(1,.83/cam.aspect)
  if(selection===MIDGET)dist=[5,7.8,3.7][view]*max(1,.83/cam.aspect)
  if(selection===SUBARU)dist=[5.4,8.1,4][view]*max(1,.83/cam.aspect)
+ if(selection===KDX)dist=[4,7,3][view]*max(1,.83/cam.aspect)
  const close=selection===1&&view===2
  const fov=close?39:selection===PLANE?Math.round(55+12*min(1,max(0,(speed-12)/9))):55
  if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
@@ -1522,7 +1532,7 @@ function frame(now){
    }
  }
  const lead=close?0:2-3.2*reverse
- lookTarget.set(x-lead*sin(t),y+(close?.26:view===2?.16:selection===3?.28:selection===MIDGET?.36:selection===SUBARU?.42:course?.83:.48),z-lead*cos(t))
+ lookTarget.set(x-lead*sin(t),y+(close?.26:view===2?.16:selection===3?.28:selection===MIDGET?.36:selection===SUBARU?.42:selection===KDX?.45:course?.83:.48),z-lead*cos(t))
  // Side-on stunt camera while the loop rail carries the car.
  stuntView+=((course===2&&stunts.riding?1:0)-stuntView)*(1-Math.exp(-dt*7))
  if(stuntView>.01){

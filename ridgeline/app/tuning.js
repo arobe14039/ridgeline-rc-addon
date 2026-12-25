@@ -91,7 +91,7 @@ export function stats(model){
  const top=(range,gain)=>3.6*d[range]/(1+d.loss/(gain*d.thrust))
  const ride=model.droop-9.81/(4*model.spring)
  const clearance=model.radius+ride+Math.min(...model.shell.map(([,y,,r])=>y-r))
- return {
+ const list={
   'Top speed · 4H':[top('high',3),'km/h',1,model.road?125:55],
   'Top speed · 4L':[top('low',10),'km/h',1,model.road?65:18],
   'Weight':[model.mass,'kg',2,5,-1],
@@ -111,4 +111,8 @@ export function stats(model){
   'Roll inertia':[model.inertia[2]*model.mass,'kg·m²',2,3],
   'Lamp power':[[0,24,42][model.pick.lights],'cd',0,45]
  }
+ // No low range, track, winch gear or work lights on two wheels.
+ if(model.bike)for(const name of ['Top speed · 4L','Wheel force · 4L','Track width','Throttle ramp','Drag brake','Lamp power'])delete list[name]
+ return list
+
 }
