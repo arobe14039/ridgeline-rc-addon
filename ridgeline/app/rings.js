@@ -1,5 +1,7 @@
 // Runways, flying areas and ring courses for the plane. Data only: the tests
 // fly every course against the real terrain.
+import {Vector3 as V} from './node_modules/three/build/three.module.js'
+import {flight,curve} from './wings.js'
 import {offTable} from './tabletop.js'
 import {desk} from './playroom.js'
 const {abs,sin,cos,hypot,round,atan2}=Math
@@ -36,7 +38,7 @@ export function airGround(course,height){
  }
 }
 
-export const RING=2.7
+export const RING=3.3
 const plans=[
  {id:'canyon-rings',course:0,name:'Canyon Rings',points:[
   [30,9,69],[52,11,47],[58,9,16],[53,12,-14],[47,17,-42],[33,22,-64],[8,27.5,-79],[-19,25,-74],[-41,17,-54],[-48,12,-27],[-50,9,2],[-53,10,28],[-50,11,46],[-37,16,63],[-17,10,76]]},
@@ -62,7 +64,8 @@ export const rings=plans.map(({id,course,name,points})=>{
    const n=hypot(u,v,w)
    return {x,y,z,dx:u/n,dy:v/n,dz:w/n,radius:RING}
  })]
- let hash=1
+ // Raise this when handling changes make old ring times unfair.
+ let hash=2
  for(const g of gates)for(const n of [g.x,g.y??0,g.z])hash=(Math.imul(hash,31)+round(n*20))|0
  return {id,course,name,ring:true,gates,start,version:hash>>>0,length:way.slice(1).reduce((s,p,i)=>s+hypot(...p.map((n,k)=>n-way[i][k])),0)}
 })
@@ -94,14 +97,27 @@ export function flightPath({gates}){
  }
  return path
 }
+const right=new V(),up=new V(),clamp=(x,m)=>Math.max(-m,Math.min(m,x))
+// Stick position that gives a share of the full rate.
+function stickFor(rate){
+ let a=0,b=1
+ for(let i=0;i<12;i++){const m=(a+b)/2;if(curve(m)<abs(rate))a=m;else b=m}
+ return Math.sign(rate)*a
+}
 // Demo pilot. `state` is {at:0} for a new flight.
 export function navigate(s,path,state){
  if(!s.air)return {gas:1,steering:0,pitch:s.pace>8?.5:0}
  const gap=i=>hypot(...['x','y','z'].map((k,j)=>path[i][j]-s.p[k]))
  for(let i=state.at;i<Math.min(path.length,state.at+14);i++)if(gap(i)<gap(state.at))state.at=i
- const [X,Y,Z]=path[Math.min(path.length-1,state.at+7)]
- const dx=X-s.p.x,dy=Y-s.p.y,dz=Z-s.p.z
+ const [X,Y,Z]=path[Math.min(path.length-1,state.at+11)]
+ const dx=X-s.p.x,dy=Y-s.p.y,dz=Z-s.p.z,far=hypot(dx,dz),pace=Math.max(1,s.v.length())
  let turn=atan2(-dx,-dz)-atan2(-s.v.x,-s.v.z);turn=atan2(sin(turn),cos(turn))
- const c=x=>Math.max(-.84,Math.min(.84,x))
- return {gas:abs(turn)>.7?-.2:.2,steering:c(turn*2-s.omega.y*.6),pitch:c(atan2(dy,hypot(dx,dz))*2)}
+ right.set(1,0,0).applyQuaternion(s.q);up.set(0,1,0).applyQuaternion(s.q)
+ const bank=atan2(right.y,up.y),nose=Math.asin(s.v.y/pace)
+ // The turn rate that curves onto the path. Bank for it, and pull back for
+ // whatever a banked plane does not give for free.
+ const rate=clamp(abs(turn)>1.4?3*Math.sign(turn):2*pace*sin(turn)/Math.max(5,far),2.4)
+ const lean=Math.asin(clamp(rate/flight.turn*.7,.93))
+ const pull=Math.max(0,abs(rate)-flight.turn*abs(sin(bank)))*abs(sin(bank))+(clamp(atan2(dy,far)*1.2,.7)-nose)*3
+ return {gas:abs(turn)>.7?-.2:.2,steering:stickFor((lean-bank)*6/flight.rollRate),pitch:stickFor(pull/flight.loopRate)}
 }

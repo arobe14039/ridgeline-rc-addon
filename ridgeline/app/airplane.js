@@ -217,7 +217,7 @@ export function airplane(scene,model){
    prop.visible=rpm<.75;disc.material.opacity=.04+.16*min(1,rpm)
    const ease=min(1,dt*18),x=stick?.stickX??0,y=stick?.stickY??0
    ailerons.forEach((f,i)=>f.rotation.x+=((i?1:-1)*x*.42-f.rotation.x)*ease)
-   elevator.rotation.x+=(-y*.42-elevator.rotation.x)*ease;rudder.rotation.y+=(x*.35-rudder.rotation.y)*ease
+   elevator.rotation.x+=(-y*.42-elevator.rotation.x)*ease;rudder.rotation.y+=((stick?.rudder||x*.3)*.42-rudder.rotation.y)*ease
  }}
  return rig
 }
