@@ -299,6 +299,55 @@ export function engine(ctx,load){
  return {drive,knock,visit,tone,volume:v=>set(master.gain,v,.03)}
 }
 
+// A slow eight-bar phrase. Schedule against the audio clock so the camera
+// tour and course loads don't determine the timing of individual notes.
+export function homeTheme(ctx){
+ const chords=[
+   [38,57,61,66,69],[33,56,59,64,73],[35,54,57,62,69],[31,54,57,62,71],
+   [38,57,61,66,76],[33,56,59,64,73],[31,54,57,62,71],[33,55,59,62,69]
+ ]
+ const bus=ctx.createGain()
+ bus.gain.value=0
+ bus.connect(ctx.destination)
+ // Soft electric keys with a short, quiet overtone.
+ function key(note,time,level,length){
+   const hz=440*2**((note-69)/12)
+   for(const partial of [1,2]){
+     const voice=ctx.createOscillator(),env=ctx.createGain()
+     voice.frequency.value=hz*partial
+     voice.connect(env).connect(bus)
+     const end=time+length/partial
+     env.gain.setValueAtTime(0,time)
+     env.gain.linearRampToValueAtTime(level/(partial===1?1:7),time+.065)
+     env.gain.exponentialRampToValueAtTime(.00001,end)
+     voice.start(time);voice.stop(end)
+   }
+ }
+ let next=0,step=0,timer=null
+ function fill(){
+   const now=ctx.currentTime
+   if(next<now)next=now+.04
+   while(next<now+1.2){
+     const bar=Math.floor(step/8),beat=step%8,c=chords[bar]
+     if(!beat){
+       key(c[0],next,.042,5)
+       for(let i=1;i<=3;i++)key(c[i],next+i*.035,.021,4.8)
+     }
+     if(beat===3||beat===6||(beat===5&&bar%2===0)){
+       key(beat===3?c[4]:beat===5?c[3]+12:c[2]+12,next,.019,2.8)
+     }
+     next+=.45
+     step=(step+1)%64
+   }
+ }
+ return playing=>{
+   if(playing===(timer!==null))return
+   bus.gain.setTargetAtTime(playing?1:0,ctx.currentTime,playing ? .45 : .08)
+   if(playing){fill();timer=setInterval(fill,350)}
+   else{clearInterval(timer);timer=null}
+ }
+}
+
 export function createSound(){
  const Audio=window.AudioContext||window.webkitAudioContext
  // Fetch early, so sound is there as soon as the browser allows it.
@@ -308,16 +357,21 @@ export function createSound(){
    if(!files.has(name))files.set(name,url?fetch(url,{priority:'low'}).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}):Promise.reject(Error('No such file')))
    return files.get(name)
  }
- let ctx,mixer,paused=false,enabled=true,failed=false,quiet=0,retry=0,remind=8
+ let ctx,mixer,theme,paused=false,enabled=true,failed=false,quiet=0,retry=0,remind=8
  try{enabled=localStorage.getItem('sound')!=='off'}catch{}
  const hint=document.getElementById('soundHint')
  function volume(){
+   theme?.(enabled&&!document.hidden&&document.body.classList.contains('home'))
    mixer?.volume(enabled&&!paused&&!document.hidden ? .85 : 0)
  }
  function unlock(){
    if(!Audio||failed||!enabled)return
    try{
-     if(!ctx||ctx.state==='closed'){ctx=new Audio();mixer=engine(ctx,load);volume()}
+     if(!ctx||ctx.state==='closed'){
+       ctx=new Audio();mixer=engine(ctx,load)
+       if(document.body.classList.contains('home'))theme=homeTheme(ctx)
+       volume()
+     }
      if(ctx.state!=='running')ctx.resume().catch(()=>{})
    }catch(error){failed=true;console.error('Sound failed to start',error)}
  }
@@ -352,7 +406,7 @@ export function createSound(){
  if(Audio&&enabled)for(const name of ['hits',...loops])load(name).catch(()=>{})
  // state: {low, course, dt, impact, hit, loaded, attached}. impact is how hard
  // the ground pushed back, hit is the closing speed against something upright.
- return {menu,unlock,update(sim,state,pause){
+ return {menu,unlock,leaveHome(){theme?.(false)},update(sim,state,pause){
    if(pause!==paused){paused=pause;volume()}
    if(paused||document.hidden)return
    status(state.dt)

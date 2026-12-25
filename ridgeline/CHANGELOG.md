@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.62.0
+
+- Soft electric piano plays on the home screen after a click, tap or keypress. It fades out when you enter a lobby and respects the Sound setting.
+
 ## 1.61.0
 
 - Computer drivers fill the empty places in a race, so there are always eight cars on the grid. They drive the same vehicles with the same physics, pass, bump and crash like everyone else, and score points for the cup.

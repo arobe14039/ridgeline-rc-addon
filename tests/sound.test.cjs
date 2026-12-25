@@ -17,13 +17,20 @@ const {writeFileSync}=require('node:fs')
  await page.evaluate(async()=>{
    const map=JSON.parse(document.querySelector('script[type=importmap]').textContent).imports
    const from=name=>import(map[Object.keys(map).find(k=>k.endsWith('/'+name))])
-   const [{engine},{summit,racer,midget,k10,vehicles},{tune},{groundAt}]=await Promise.all(['audio.js','models.js','tuning.js','ground.js'].map(from))
+   const [{engine,homeTheme},{summit,racer,midget,k10,vehicles},{tune},{groundAt}]=await Promise.all(['audio.js','models.js','tuning.js','ground.js'].map(from))
    const T=await import('three'),V=T.Vector3
    const bytes=new Map()
    const load=async name=>{if(!bytes.has(name))bytes.set(name,await (await fetch(boot.sounds['sounds/'+name+'.mp3'])).arrayBuffer());return bytes.get(name)}
    window.groundAt=groundAt
    window.fleetSize=vehicles.length
    const spots={dirt:[0,0,-40],wood:[1,0,20],plastic:null,carpet:[2,26,17],stone:[3,0,0],grass:[4,30,-20],paper:[1,-40,-20]}
+   const menu=new OfflineAudioContext(1,2*44100,44100),play=homeTheme(menu)
+   play(true)
+   menu.suspend(.8).then(()=>{play(false);menu.resume()})
+   const samples=(await menu.startRendering()).getChannelData(0)
+   const peak=part=>part.reduce((v,x)=>Math.max(v,Math.abs(x)),0)
+   if(!(peak(samples)>.005&&peak(samples)<.15&&peak(samples.slice(70000))<.00001))
+     throw Error('Home music must be quiet, audible and fade to silence on exit')
    window.render=async({vehicle=0,seconds=3,at='wood',script,mute})=>{
      const ctx=new OfflineAudioContext(2,seconds*44100,44100),mixer=engine(ctx,load)
      // Buffers have to be decoded before the clock starts.

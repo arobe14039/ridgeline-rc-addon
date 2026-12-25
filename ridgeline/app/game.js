@@ -767,6 +767,7 @@ const routes=[
  {...events.find(e=>e.id===4).start,line:scrambleLine}
 ]
 const home=createHome({ready:next=>driver.ready(next),enter(lobby){
+ sound.leaveHome()
  const q=new URLSearchParams({room:lobby.room})
  // Kept in the link, so a race room is one again after everyone has left.
  if(lobby.mode==='race'&&lobby.room!=='race')q.set('mode','race')
