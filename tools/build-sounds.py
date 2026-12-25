@@ -128,6 +128,24 @@ def prop():
     wash=spectrum(n,band(700,7000,1))*(.35+np.exp(-(u/.3)**2))
     whine=np.sin(TAU*p*42+.5*slow(n,7))
     return ring(pulse+.3*wash+.07*whine,band(60,8500,1))
+def thumper():
+    # Four-stroke single: one firing every second turn, each a little stronger or
+    # weaker, through a long muffler. Then the intake gulp, valves and belt drive.
+    dice=np.random.default_rng(570)
+    def air(shape):
+        f=np.fft.rfftfreq(n,1/SR);x=np.fft.irfft((dice.normal(size=f.size)+1j*dice.normal(size=f.size))*shape(np.maximum(f,1)),n)
+        return x/x.std()
+    n,p=shaft(256,60)
+    stroke=p/2;u=stroke%1;fire=np.floor(stroke).astype(int)
+    power=1+dice.normal(0,.09,128);late=dice.normal(0,.006,128)
+    v=(u+late[fire])%1
+    bang=np.exp(-v/.055)-.42*np.exp(-((v-.2)/.07)**2)+.2*np.exp(-((v-.36)/.06)**2)
+    bang=bang*power[fire];bang-=bang.mean()
+    gulp=np.exp(-((u-.62)/.09)**2);gulp-=gulp.mean()
+    blow=air(band(180,1500,1))*(np.exp(-v/.09)*power[fire]+.06)
+    valves=air(band(1800,6500,1))*(np.exp(-((u-.3)%1)*46)+.8*np.exp(-((u-.55)%1)*46)+.05)
+    belt=np.sin(TAU*p*9+.5*np.sin(TAU*p/4))*(1+.2*np.sin(TAU*p))
+    return ring(bang+.3*gulp+.95*blow+.5*valves+.06*belt,lambda f:band(80,6500,1)(f)*(1+modes((96,3,2.2),(205,4,1.6),(410,4,.8))(f)))
 def servo():
     n,p=shaft(120,90)
     mesh=tooth(p,9,rng.normal(0,.3,9),4)*(1+.4*np.sin(TAU*p*9/45))
@@ -253,7 +271,7 @@ def strike(name):
     m=x[:int(.1*SR)];return x*min(.9,db(-15)/np.sqrt(np.mean(m**2))/1*abs(x).max())/abs(x).max()
 
 print('turning parts')
-for name,make,rate in [('brushed',brushed,'96k'),('brushless',brushless,'96k'),('gears',gears,'80k'),('rotor',rotor,'96k'),('helimotor',helimotor,'80k'),('prop',prop,'96k'),('servo',servo,'64k')]:save(name,level(make()),rate)
+for name,make,rate in [('brushed',brushed,'96k'),('brushless',brushless,'96k'),('gears',gears,'80k'),('rotor',rotor,'96k'),('helimotor',helimotor,'80k'),('prop',prop,'96k'),('servo',servo,'64k'),('thumper',thumper,'96k')]:save(name,level(make()),rate)
 print('tires')
 stones=[load(O+'dig-1')]+[sosfiltfilt(butter(2,500,'high',fs=SR,output='sos'),load(O+f'ice-{i}')) for i in range(1,5)]+[load(O+'sprinkle-1')]
 leaves=[load(O+f'leaves-{i}') for i in range(1,6)]

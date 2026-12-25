@@ -44,7 +44,7 @@ window.shoot=id=>{
    cam.lookAt(middle);cam.updateMatrixWorld()
    let l=1e9,r=-1e9,b=1e9,t=-1e9
    rig.p.traverse(o=>{
-     if(!o.isMesh||!o.visible||rig.whip&&(o===rig.whip||hangs(o,rig.whip)))return
+     if(!o.isMesh||o.isInstancedMesh||!o.visible||rig.whip&&(o===rig.whip||hangs(o,rig.whip)))return
      const at=o.geometry.attributes.position,step=Math.max(1,Math.floor(at.count/400))
      for(let i=0;i<at.count;i+=step){point.fromBufferAttribute(at,i).applyMatrix4(o.matrixWorld).project(cam);l=Math.min(l,point.x);r=Math.max(r,point.x);b=Math.min(b,point.y);t=Math.max(t,point.y)}
    })

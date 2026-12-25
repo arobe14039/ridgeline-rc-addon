@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.52.0
+
+- New vehicle: a 2025 Polaris Sportsman 570 Premium in Storm Gray, drawn from the real one's dimensions. It has the headlight pod, front bumper, both racks, tread blocks, digital gauge and a working independent suspension. The handlebar turns with the front wheels. The RC antenna is the only addition.
+- It is lighter and quicker than the trucks, soaks up rough ground and may enter every race and rock crawl. Its short belly can hang on a sharp crest, so take those with some speed.
+- It has its own four-stroke engine sound, which idles at a stop.
+- The garage offers paint, wheels, tires, power and suspension for it.
+
 ## 1.51.0
 
 - Best times and ghosts are shared. Everyone who plays on this server sees the same records and races the same ghosts, and they survive restarts, updates and Home Assistant backups.
