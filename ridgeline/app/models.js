@@ -102,6 +102,24 @@ export const gymkhana=defineVehicle({
  inertia:[.8,.98,.24],halfLength:1.66,roof:55*rallyInch-stageRide-stageHub,
  shell:stage.map(([x,y,z,r])=>[x*rallyInch,y*rallyInch-stageRide-stageHub,z*rallyInch,r*rallyInch])
 })
+// 2025 Polaris Sportsman 570: 50.5 in wheelbase, 26 in tires. Drawn in inches at
+// the size of a large RC quad. The contact shell leaves out the racks' rails,
+// the handlebar and the antenna.
+export const atvInch=.03
+const quad=[],quadRide=.13,quadHub=13*atvInch
+for(const s of [-1,1]){
+ for(const z of [-28,-8,8,28])quad.push([s*6,13.5,z,3])
+ for(const z of [-28,-16,20,36])quad.push([s*16,35,z,4])
+ quad.push([s*18.5,16,4,3],[s*13,46.5,-7,2],[s*8,24,-36,3.5])
+}
+quad.push([0,45,-15,4],[0,36,8,4],[0,15,34,3.5])
+export const sportsman=defineVehicle({
+ id:'sportsman-570',handling:{flex:.1,expo:.3,center:1.1,hold:1.2,roll:1.5},body:'atv',voice:'thumper',color:0x7b8a8c,massDrop:.24,ride:quadRide,
+ wheelbase:50.5*atvInch,track:39*atvInch,rearTrack:38*atvInch,radius:quadHub,width:9*atvInch,
+ offset:0,droop:quadRide+.14,bump:.03,spring:9.81/(4*.14),
+ inertia:[.62,.7,.3],halfLength:1.28,roof:44*atvInch-quadRide-quadHub,
+ shell:quad.map(([x,y,z,r])=>[x*atvInch,(y-2)*atvInch-quadRide-quadHub,z*atvInch,r*atvInch])
+})
 // Stable multiplayer IDs, including the existing aircraft at index 2.
 export const fleet=[summit,cj7,k10]
-export const vehicles=[summit,cj7,{...summit,id:'kestrel-h1',body:'heli'},racer,k10,{...summit,id:'swift-a1',body:'plane'},midget,gymkhana]
+export const vehicles=[summit,cj7,{...summit,id:'kestrel-h1',body:'heli'},racer,k10,{...summit,id:'swift-a1',body:'plane'},midget,gymkhana,sportsman]

@@ -8,6 +8,7 @@ import {hasDriveline,fitDriveline,moveDriveline} from './driveline.js'
 import {buildMidget} from './midget.js'
 import {buildJeep,bajaWheel,seatBlack,beadlock} from './jeep.js'
 import {buildGymkhana} from './gymkhana.js'
+import {buildSportsman} from './sportsman.js'
 const {PI,sin,cos}=Math, tau=2*PI,V=T.Vector3
 export function texture(w,h,paint){
  const c=document.createElement('canvas');c.width=w;c.height=h
@@ -634,6 +635,7 @@ export function buildVehicle(scene,config,color=config.color){
  if(config.body==='racer')return apex(scene,config)
  if(config.body==='midget')return buildMidget(scene,config)
  if(config.body==='gymkhana')return buildGymkhana(scene,config)
+ if(config.body==='atv')return buildSportsman(scene,config)
  const model=config.base??config
  const p=group(scene),wheels=[]
  const key=model.id+':'+color
@@ -687,6 +689,7 @@ export function pose(car,position,rotation,steer,spin,lengths,blend=1){
    tire.rotation.x+=turn
    rolled[i%2]+=turn/2
  })
+ car.linkage?.(steer)
  if(!car.driveline)return
  moveDriveline(car.driveline,car.wheels,steer,rolled)
 }
