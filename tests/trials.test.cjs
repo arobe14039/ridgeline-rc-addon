@@ -3,7 +3,7 @@
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 ;(async()=>{
- const b=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']})
+ const b=require('./driver.cjs')(await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']}))
  try{
  const page=await b.newPage({viewport:{width:1280,height:720}})
  page.setDefaultTimeout(120000)
@@ -94,7 +94,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  await page.evaluate(()=>tick(2))
  assert.equal(await page.isVisible('#challenge'),false)
  await page.evaluate(()=>{place(-30,20,Math.PI/2);place(-14,44,-Math.PI/2)})
- assert.match(await text('challengeDetail'),/^Fastest 0:\d\d\.\d{3} · Apex 27$/)
+ assert.match(await text('challengeBoard'),/^1Tester0:\d\d\.\d{3}$/)
  // The fastest lap keeps driving in free roam, here in a different vehicle.
  await page.evaluate(()=>{place(-20,44,-Math.PI/2);tick(30)})
  const one=await page.evaluate(()=>traffic())

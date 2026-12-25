@@ -6,7 +6,7 @@ import {clearDistance} from './camera.js'
 const recorder=new Recorder()
 let boom=Infinity,reverse=0,heading=0
 import {diagnostics,routes as benchmarks} from './metrics.js'
-import {driver} from './benchmark.js'
+import {driver as testDriver} from './benchmark.js'
 import {guest,localPlayers} from './split.js'
 import {createRescue} from './rescue.js'
 import {solids,solidField,openGround} from './props.js'
@@ -35,7 +35,10 @@ import {aircraft} from './helicopter.js'
 import {fly} from './flight.js'
 import {createHome,roomCode} from './home.js'
 import {createTrials} from './ghost.js'
+import {createTimes,drawBoard} from './times.js'
+import {createDriver} from './driver.js'
 import {createChallenge} from './challenge.js'
+import {createPins} from './pins.js'
 import {events,eligible,clock} from './trials.js'
 import {createTouchWheel,createPedals} from './touch.js'
 import {createMenu,button,section} from './menu.js'
@@ -337,7 +340,7 @@ const boot=window.boot
 const params=new URLSearchParams(location.search)
 const requested=params.get('benchmark')
 const run=params.get('room')?.startsWith('test-')&&Object.hasOwn(benchmarks,requested)&&benchmarks[requested][1]===boot.initial?requested:null
-const autoDriver=run?driver(run,guest):null
+const autoDriver=run?testDriver(run,guest):null
 if(run){
  document.body.classList.add('testing')
  gl.domElement.style.pointerEvents='none'
@@ -480,8 +483,17 @@ const garage=createGarage(gl,resize,settings=>{
  teleport(slot)
  if(trials.active)startTrial()
 })
-const trials=createTrials({storage,dt:STEP,
- pose:(rig,p,q,...rest)=>rig.fly?rig.fly(p,q,1,1/60):pose(rig,p,q,...rest),vehicles:fleet.map(m=>m.id),
+const driver=createDriver(guest,()=>{
+ driverLabels()
+ if(socket?.readyState!==1)return
+ socket.send(JSON.stringify({revision,name:driver.name}))
+ times.load()
+})
+const times=createTimes({driver,vehicles:fleet.map(m=>m.id),changed(){
+ trials.update();challenge.refresh();fillBoards()
+}})
+const trials=createTrials({storage,times,dt:STEP,
+ pose:(rig,p,q,...rest)=>rig.fly?rig.fly(p,q,1,1/60):pose(rig,p,q,...rest),
  build:(scene,id,settings)=>makeRig(scene,tune(fleet.find(m=>m.id===id),settings)),
  fit:(rig,id,settings)=>rig.fly||fitVehicle(rig,tune(fleet.find(m=>m.id===id),settings)),
  start({start:point,crawl,ring}){
@@ -505,17 +517,22 @@ function startTrial(event=trials.event){
 }
 const eventName=event=>event.name+(event.crawl?' crawl':event.ring?'':' time trial')
 const rigNames={'summit-01':'Summit 01','cj5-1976':'Jeep CJ-7','apex-27':'Apex 27','scx30-k10':'Chevrolet K10','swift-a1':'Swift A1','mg-midget-1972':'MG Midget','gymkhana-sti':'Gymkhana Subaru'}
-const challenge=createChallenge(guest)
-// Ghost traffic and the start-line prompt for the course on screen.
+const challenge=createChallenge(guest),pins=createPins(new V())
+// Ghost traffic, start-line prompts and pins for the course on screen.
 function openCourse(){
  if(run)return
+ times.load(course)
  trials.roam(course,scene,terrainHeight)
  challenge.set(events.filter(e=>e.course===course).map(event=>({...event.gates[0],title:eventName(event),
    accept:()=>startTrial(event),open:()=>eligible(event,sim.model.body)&&!sim.air,
-   detail:()=>{
-     const best=trials.fastest(event.id)
-     return (event.grade?event.grade+' · ':'')+(best?'Fastest '+clock(best.time)+' · '+rigNames[best.vehicle]:'No time set yet')
-   }})))
+   board:()=>times.board(event.id),
+   detail:rows=>[event.grade,!rows.length&&'No time set yet'].filter(Boolean).join(' · ')})))
+ // Pins mark what this vehicle can enter. From the helicopter, all but the rings.
+ pins.set(events.filter(e=>e.course===course).map(event=>{
+   const {x,z,y=terrainHeight(x,z,Infinity)}=event.gates[0]
+   return {x,y:y+3.4,z,name:event.name,kind:event.crawl?'crawl':event.ring?'ring':'race',
+     usable:()=>selection===HELI?!event.ring:eligible(event,sim.model.body)}
+ }))
 }
 $('trialRetry').onclick=()=>startTrial()
 function endTrial(){trials.exit();challenge.rest(sim.p)}
@@ -534,6 +551,7 @@ function openGarage(){
 $('garageBtn').onclick=openGarage
 function key(e){
  if(home.active||run||$('performancePanel').open)return
+ if(driver.open)return
  let k=e.key.toLowerCase()
  if(k===' '&&!panel.open&&!atlas.open&&!garage.openNow)e.preventDefault()
  if(garage.openNow){
@@ -567,6 +585,8 @@ createPedals($('pedals'),(key,down)=>{keys[key]=down})
 gl.domElement.onpointerdown=e=>drag=e.clientX
 onpointermove=e=>{if(drag!==null){orbit-=(e.clientX-drag)*.008;drag=e.clientX}}
 onpointerup=()=>drag=null
+let names={}
+const nameOf=uid=>names[uid]??'Driver '+uid
 let socket,id,others=new Map(),states=[],sequence=0,joining=true
 setInterval(()=>{
  if(socket?.readyState===1&&revision>=0&&!document.hidden&&!socket.bufferedAmount)
@@ -611,7 +631,7 @@ function clearPeers(){
  states=[]
 }
 function switchCourse(index){
- trials.exit(false)
+ trials.exit()
  clearPeers()
  loadCourse(index)
  for(const {rig,root} of rigs.values())scene.add(rig.p,root)
@@ -619,7 +639,7 @@ function switchCourse(index){
  chartTerrain()
 }
 function roomUpdate(msg){
- host=msg.host
+ host=msg.host;names=msg.names??{}
  const firstJoin=revision===-1
  const changed=course!==msg.course
  if(revision!==msg.revision)debris?.reset()
@@ -640,12 +660,17 @@ function roomUpdate(msg){
  if(panel.open)courseMenu()
 }
 function connect(){
- socket=new WebSocket(location.origin.replace('http','ws')+'/play'+query)
- socket.onopen=()=>window.checkBuild?.()
+ socket=new WebSocket(location.origin.replace('http','ws')+'/play'+(query||'?')+'&driver='+encodeURIComponent(driver.name))
+ socket.onopen=()=>{
+   window.checkBuild?.()
+   // Back after a lost connection.
+   if(revision>=0&&!run)times.load()
+ }
  socket.onmessage=e=>{
  let msg=JSON.parse(e.data)
  if(typeof msg==='number'){id=msg;return}
  if(Number.isFinite(msg.pong)){const rtt=performance.now()-msg.pong;stats.pong(rtt);networkLead=Math.min(.15,rtt/1000);return}
+ if(msg.times){if(!run)times.load();return}
  if(msg.notice){rescue.notify(msg.notice);return}
  if(msg.props){receiveProps(msg);return}
  if(msg.world){if(msg.revision===revision)rescue.receive(msg,id);return}
@@ -713,7 +738,7 @@ const routes=[
  null,
  {...events.find(e=>e.id===4).start,line:scrambleLine}
 ]
-const home=createHome({enter(lobby){
+const home=createHome({ready:next=>driver.ready(next),enter(lobby){
  const q=new URLSearchParams({room:lobby.room})
  history.replaceState(null,'','?'+q)
  if(lobby.create){
@@ -767,7 +792,7 @@ $('close').onclick=()=>panel.close()
 function courseMenu(){
  const picker=$('courses')
  const canChoose=host!=null&&host===id
- picker.querySelector('small').textContent=canChoose?'You host this room. Picking a course moves everyone.':host==null?'Connecting…':'Driver '+host+' hosts this room and picks the course.'
+ picker.querySelector('small').textContent=canChoose?'You host this room. Picking a course moves everyone.':host==null?'Connecting…':nameOf(host)+' hosts this room and picks the course.'
  courses.forEach((name,i)=>{
    const b=picker.querySelectorAll('button')[i]
    b.disabled=!canChoose
@@ -869,8 +894,8 @@ function drivePane(pane){
  resume.className='go'
  const open=events.filter(e=>e.course===course&&eligible(e,sim.model.body))
  const entry=event=>{
-   const best=trials.best(event.id,sim.model.id)
-   return (event.grade?event.grade+', ':'')+(best?'best '+clock(best.time):event.crawl||event.ring?'no run yet':'set a first lap')
+   const best=trials.best(event.id,sim.model.id),[top]=times.board(event.id)
+   return (event.grade?event.grade+', ':'')+(best?'best '+clock(best.time):event.crawl||event.ring?'no run yet':'set a first lap')+(top?', record '+clock(top.time)+' by '+top.name:'')
  }
  if(trials.active)lead.push(button(trials.event.crawl?'Exit crawl':trials.event.ring?'Exit ring trial':'Exit time trial',act(endTrial),{icon:'flag',lead:true,id:'trialStart',detail:'Go back to free roam'}))
  else for(const event of open.filter(e=>!e.crawl))lead.push(button(event.ring?'Ring trial':'Time trial',act(()=>startTrial(event)),{icon:'flag',lead:true,id:'trialStart',detail:event.name+', '+entry(event)}))
@@ -921,10 +946,20 @@ function onlinePane(pane){
  for(const [uid,X,Z] of states){
    const row=document.createElement('li'),where=document.createElement('span')
    where.textContent=region(X,Z)[0]
-   row.append(uid===id?'You':'Driver '+uid,where)
+   row.append(uid===id?driver.name+' (you)':nameOf(uid),where)
    rows.append(row)
  }
  list.append(rows)
+ const cards=events.filter(e=>e.course===course).map(event=>{
+   const card=document.createElement('div'),title=document.createElement('b'),rows=document.createElement('ol'),none=document.createElement('p')
+   title.textContent=event.name;rows.className='board';rows.dataset.event=event.id;none.textContent='No time set yet'
+   // Lets a controller scroll through the boards.
+   card.tabIndex=0;card.dataset.focus=''
+   card.append(title,rows,none)
+   return card
+ })
+ if(cards.length)section(pane,'Best times on this course',cards,'').id='boards'
+ fillBoards()
  const room=[button('Copy room link',copyRoomLink,{icon:'link'})]
  if(!guest)room.push(button('New private room',()=>location.search='?room='+roomCode(),{icon:'lock'}))
  if(document.body.classList.contains('duo'))room.push(button('End split screen',act(()=>seats.leave()),{icon:'split'}))
@@ -932,6 +967,20 @@ function onlinePane(pane){
  if(!guest)room.push(button('Leave to home screen',()=>location.href=location.pathname,{icon:'home'}))
  section(pane,'Room',room)
 }
+function fillBoards(){
+ for(const rows of document.querySelectorAll('#boards ol')){
+   drawBoard(rows,times.board(events.find(e=>String(e.id)===rows.dataset.event).id),rigNames)
+   rows.nextSibling.hidden=!rows.hidden
+ }
+}
+function driverLabels(){
+ const b=$('nameSwitch')
+ if(b)b.lastChild.textContent='Name · '+driver.name
+ $('homeName').textContent='Name · '+driver.name
+ $('homeName').hidden=!driver.name
+}
+driverLabels()
+$('homeName').onclick=()=>driver.ask()
 function speedUnitLabel(){
  $('speedUnit').textContent=speedUnit()
  const b=$('unitSwitch')
@@ -939,6 +988,7 @@ function speedUnitLabel(){
 }
 onSpeedUnit(speedUnitLabel)
 function settingsPane(pane){
+ section(pane,'Driver',[button('Name · '+driver.name,()=>driver.ask(),{id:'nameSwitch',icon:'users'})])
  const choices=section(pane,'Graphics',order.map(name=>{
    const b=button(levels[name].name,()=>setGraphics(name))
    b.dataset.graphics=name;graphicsLabel(b)
@@ -1163,7 +1213,7 @@ flightUI()
 function axis(value,dead=.13){
  return Math.sign(value)*max(0,(abs(value)-dead)/(1-dead))
 }
-const seats=localPlayers(resize,()=>revision>=0&&!home.active&&!garage.openNow&&!panel.open&&!atlas.open&&!$('performancePanel').open,key,()=>{keys={}},()=>selection===2||challenge.visible)
+const seats=localPlayers(resize,()=>revision>=0&&!home.active&&!garage.openNow&&!panel.open&&!atlas.open&&!$('performancePanel').open&&!driver.open,key,()=>{keys={}},()=>selection===2||challenge.visible)
 function controller(dt){
  let pads=[]
  try{pads=Array.from(navigator.getGamepads?.()||[]).filter(g=>g?.connected!==false&&g?.mapping==='standard')}
@@ -1183,7 +1233,8 @@ function controller(dt){
  const move=hit(13)||hit(15)?1:hit(12)||hit(14)?-1:stick!==menuStick?stick:0
  menuStick=stick
  let result={}
- if($('performancePanel').open){
+ if(driver.open)driver.pad(hit)
+ else if($('performancePanel').open){
    const choices=Array.from($('performancePanel').querySelectorAll('button,select')).filter(b=>b.getClientRects().length)
    const active=document.activeElement
    if(hit(1)||hit(9))$('performancePanel').close()
@@ -1505,6 +1556,7 @@ function frame(now){
  cam.lookAt(lookTarget)
  // Lean a little with the plane.
  if(selection===PLANE)cam.rotateZ(flightBank*.2)
+ pins.update(sim.p,cam,gl.domElement.clientWidth,gl.domElement.clientHeight,dt,!run&&!touring&&!joining&&!trials.active)
  fields[course]?.update(dt)
  if(course){
    stages[course].update(dt,x,z,sim.p.y)
@@ -1551,7 +1603,11 @@ stats=diagnostics(gl,()=>({network:network.report(),lab:course===3?recorder.rows
  split:guest||window.localSeat.active,viewport:[innerWidth,innerHeight,devicePixelRatio]}),run,guest)
 boot.done('shaders','Ready')
 boot.finish()
-if(!home.active)connect()
+if(run)connect()
+else if(!home.active){
+ driver.required(true)
+ driver.ready(()=>{driver.required(false);connect()})
+}
 last=performance.now()
 requestAnimationFrame(frame)
 if(home.active)requestAnimationFrame(()=>home.ready())

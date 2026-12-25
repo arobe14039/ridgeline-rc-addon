@@ -59,7 +59,7 @@ window.turns=()=>fleet.map(base=>{
 window.ready=true
 </script>`
 ;(async()=>{
- const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined,args:['--no-sandbox']})
+ const browser=require('./driver.cjs')(await chromium.launch({executablePath:process.env.CHROMIUM||undefined,args:['--no-sandbox']}))
  try{
   const tab=await browser.newPage(),errors=[]
   tab.on('pageerror',e=>errors.push(String(e)))

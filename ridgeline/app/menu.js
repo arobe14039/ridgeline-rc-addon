@@ -64,7 +64,7 @@ export function createMenu(){
    body.scrollTop=0
  }
  for(const tab of tabs)tab.onclick=()=>select(tab.dataset.tab)
- const items=()=>Array.from(panel.querySelectorAll('button:enabled')).filter(b=>b.getClientRects().length)
+ const items=()=>Array.from(panel.querySelectorAll('button:enabled,[data-focus]')).filter(b=>b.getClientRects().length)
  function move(dx,dy){
    const list=items(),at=list.indexOf(document.activeElement)
    const next=list[nextFocus(list.map(b=>b.getBoundingClientRect()),at,dx,dy)]
