@@ -8,7 +8,7 @@ import {yardSteps,yardExtent,yardCells,relief,stackAt,soil,lap,laneHalf,liquidAt
 import {tiles} from './world.js'
 import {noise,rich,density} from './weather.js'
 import {follow} from './lighting.js'
-import {grain} from './surface.js'
+import {grain,photo} from './surface.js'
 import {plant} from './garden.js'
 const {sin,cos,PI,abs,max,min,hypot,sqrt,round,exp}=Math,whole=Math.floor
 const clock={value:0},press={value:new T.Vector3(0,-99,0)}
@@ -101,6 +101,7 @@ export function* backyardSteps(props){
    tex.wrapS=tex.wrapT=T.RepeatWrapping
    return tex
  }
+ const bumps=(w,h,draw)=>{const tex=paint(w,h,draw);tex.colorSpace=T.NoColorSpace;return tex}
  const image=file=>{
    const source=globalThis.boot.texture(file),tex=new T.Texture(source)
    if(source.complete&&source.naturalWidth)tex.needsUpdate=true
@@ -149,7 +150,8 @@ export function* backyardSteps(props){
  terrain.setAttribute('color',new T.BufferAttribute(colors,3))
  terrain.computeVertexNormals()
  yield
- const earth=grain(mat(0xffffff,{vertexColors:true,roughness:.95}),{scale:1.9,tone:.42,bump:.05,gloss:.2})
+ const picture=name=>image('photo-'+name+'.webp')
+ const earth=photo(mat(0xffffff,{vertexColors:true,roughness:.95}),{map:picture('soil'),lawn:picture('grass'),scale:.1,depth:.22})
  {
    // Dark soil is wet soil: let it shine.
    const before=earth.onBeforeCompile
@@ -179,15 +181,41 @@ export function* backyardSteps(props){
  }
  const euler=new T.Euler(),matrix=new T.Matrix4()
  const add=(g,m,x,y,z,rx=0,ry=0,rz=0)=>put(g.applyMatrix4(matrix.makeRotationFromEuler(euler.set(rx,ry,rz,'YXZ')).setPosition(x,y,z)),m,x,z)
- const box=(m,x,y,z,w,h,d,r=0,rx=0,ry=0,rz=0)=>add(r?new RoundedBoxGeometry(w,h,d,2,r):new T.BoxGeometry(w,h,d),m,x,y,z,rx,ry,rz)
+ // Wood grain runs along the longest side; every piece is cut from one of the
+ // eight photographed boards.
+ function saw(g,w,h,d,cut=whole(rand()*8)){
+   const p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv,shift=rand(),size=[w,h,d],long=size.indexOf(max(w,h,d)),get=[i=>p.getX(i),i=>p.getY(i),i=>p.getZ(i)],face=[i=>abs(n.getX(i)),i=>abs(n.getY(i)),i=>abs(n.getZ(i))]
+   const [a,b]=[0,1,2].filter(i=>i!==long)
+   for(let i=0;i<p.count;i++){
+     const side=face[a](i)>face[b](i)?b:a,across=min(.5,max(-.5,get[side](i)/max(size[side],1.2)))
+     uv.setXY(i,(cut+.5+across*.92)/8,(get[long](i)+(face[long](i)>.8?get[b](i):0))/24+shift)
+   }
+   return g
+ }
+ const box=(m,x,y,z,w,h,d,r=0,rx=0,ry=0,rz=0)=>{const g=r?new RoundedBoxGeometry(w,h,d,2,r):new T.BoxGeometry(w,h,d);add(m.userData.wood?saw(g,w,h,d):g,m,x,y,z,rx,ry,rz)}
  const cylinder=(m,x,y,z,r,h,sides=24,top=r)=>add(new T.CylinderGeometry(top,r,h,sides),m,x,y,z)
  const ball=(m,x,y,z,r,sx=1,sy=1,sz=1,sides=24)=>add(new T.SphereGeometry(r,sides,sides/2+2).scale(sx,sy,sz),m,x,y,z)
  const tube=(m,points,r,segments=points.length*8,sides=8)=>put(new T.TubeGeometry(new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p))),segments,r,sides),m,points[0][0],points[0][2])
+ // Turned profile. Corners sharper than 35 degrees stay crisp.
+ function turn(m,x,y,z,profile,sides=40){
+   const low=min(...profile.map(p=>p[1])),tall=max(...profile.map(p=>p[1]))-low||1
+   let run=[profile[0]]
+   const flush=()=>{
+     const g=new T.LatheGeometry(run.map(p=>new T.Vector2(...p)),sides),p=g.attributes.position,uv=g.attributes.uv
+     for(let i=0;i<p.count;i++)uv.setY(i,(p.getY(i)-low)/tall)
+     add(g,m,x,y,z)
+   }
+   for(let i=1;i<profile.length;i++){
+     run.push(profile[i])
+     const [a,b,c]=[profile[i-1],profile[i],profile[i+1]]
+     if(!c||cos(Math.atan2(c[1]-b[1],c[0]-b[0])-Math.atan2(b[1]-a[1],b[0]-a[0]))<.82){flush();run=[b]}
+   }
+ }
  // Collect the parts of one loose object around its own origin.
  const piece=draw=>{target=[];draw();const parts=target;target=null;return parts}
 
  // ---- Rocks -------------------------------------------------------------------------
- const stone=grain(mat(0xffffff,{vertexColors:true,roughness:.9}),{scale:1.5,tone:.42,bump:.06,gloss:.25})
+ const stone=photo(mat(0xffffff,{vertexColors:true,roughness:.92}),{map:picture('rock'),scale:.17,depth:.3})
  const tones=[0x9a948a,0xb3a68f,0x83817c,0xa58d74].map(c=>new T.Color(c))
  for(const [index,o] of rocks.entries()){
    if(index%40===0)yield
@@ -220,25 +248,22 @@ export function* backyardSteps(props){
  yield
 
  // ---- Timber, blocks and pavers --------------------------------------------------------
- const oak=image('oak.jpg')
- const bark=paint(256,256,(c,w,h)=>{
-   c.fillStyle='#6a5038';c.fillRect(0,0,w,h)
-   for(let i=0;i<900;i++){c.fillStyle=['#3a291b99','#8a6c4c88','#2b1e1499','#a0876366'][i%4];c.fillRect(rand()*w,rand()*h,2+rand()*5,10+rand()*46)}
- })
+ const barkPhoto=picture('bark'),boards=picture('boards'),grit=picture('concrete'),bark=color=>photo(mat(color,{roughness:.96}),{map:barkPhoto,uv:true,depth:.2})
  const rings=paint(256,256,(c,w)=>{
    c.fillStyle='#d3a86f';c.fillRect(0,0,w,w)
    for(let r=6;r<130;r+=5+rand()*5){c.strokeStyle='rgba(110,68,30,'+(.25+rand()*.4)+')';c.lineWidth=1+rand()*2;c.beginPath();c.ellipse(128,128,r,r*(.94+rand()*.08),rand(),0,7);c.stroke()}
    c.strokeStyle='#5c391d';c.lineWidth=3;c.beginPath();c.moveTo(128,128);c.lineTo(210,96);c.stroke()
  })
- const wooden=(color,opts)=>grain(mat(color,{map:oak,roughness:.86}),{scale:1.7,tone:.22,bump:.02,...opts})
+ const wooden=(color,roughness=.86)=>{const m=photo(mat(color,{roughness}),{map:boards,uv:true,depth:.05});m.userData.wood=true;return m}
+ const mineral=(color,scale,depth)=>photo(mat(color,{roughness:.95}),{map:grit,scale,depth})
  const looks={
    timber:[0x9a8a62,0x877a5a,0xa79468].map(c=>wooden(c)),board:[0xf2d49c,0xe2bd84].map(c=>wooden(c)),
    ply:[wooden(0xe9cda0)],slat:[0xcaa97c,0xb8956a,0xd8b98c].map(c=>wooden(c)),
-   paver:[0xb9b2a6,0xa79c90,0xc3b6a4].map(c=>grain(mat(c,{roughness:.93}),{scale:2.6,tone:.34,bump:.035})),
-   cinder:[grain(mat(0x9b9c98,{roughness:.98}),{scale:3.4,tone:.42,bump:.05})],
-   brick:[0xa8472f,0x8f3a2a,0xb95a3c].map(c=>grain(mat(c,{roughness:.93}),{scale:3,tone:.36,bump:.04})),
-   step:[grain(mat(0xbcb8ae,{roughness:.93}),{scale:2.2,tone:.28,bump:.03})],
-   log:[mat(0xffffff,{map:bark,bumpMap:bark,bumpScale:.6,roughness:.95}),mat(0xd8c4a8,{map:bark,bumpMap:bark,bumpScale:.6,roughness:.95})]
+   paver:[0xb9b2a6,0xa79c90,0xc3b6a4].map(c=>mineral(c,.32,.07)),
+   cinder:[mineral(0x9b9c98,.4,.16)],
+   brick:[0x96503a,0x80432f,0xa56248].map(c=>mineral(c,1.1,.05)),
+   step:[mineral(0xb6b0a4,.3,.07)],
+   log:[bark(0x8a6d50),bark(0x75604a)]
  }
  const cut=mat(0xffffff,{map:rings}),hollow=mat(0x24221f,{roughness:1}),screw=mat(0xb9bcc0,{metalness:.8,roughness:.35})
  for(const o of pieces){
@@ -247,7 +272,7 @@ export function* backyardSteps(props){
    if(o.type==='log'){
      const g=new T.CylinderGeometry(o.r,o.r,o.length,20,1,true).rotateX(PI/2)
      const uv=g.attributes.uv
-     for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*2,uv.getY(i)*o.length/5)
+     for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i),uv.getY(i)*o.length/7+o.x*.13)
      add(g,m,o.x,o.y,o.z,0,o.a)
      for(const e of [-1,1]){const [x,z]=at(0,e*o.length/2);add(new T.CircleGeometry(o.r,20),cut,x,o.y,z,0,e>0?o.a:o.a+PI)}
      continue
@@ -255,14 +280,14 @@ export function* backyardSteps(props){
    const slope=o.y1!==o.y2,thin=o.look==='board'||o.look==='slat'
    const low=v=>o.thick?o.y1+(o.y2-o.y1)*(.5-v/o.d)-o.thick:o.y0,top=v=>o.y1+(o.y2-o.y1)*(.5-v/o.d)
    const g=(slope?new T.BoxGeometry(o.w,1,o.d,1,1,1):new RoundedBoxGeometry(o.w,o.y1-low(0),o.d,2,min(.07,(o.y1-low(0))*.3)))
-   const p=g.attributes.position,uv=g.attributes.uv,shift=rand()
+   const p=g.attributes.position
    for(let i=0;i<p.count;i++){
      const v=p.getZ(i)
      if(slope)p.setY(i,p.getY(i)>0?top(v):low(v))
      else p.setY(i,p.getY(i)+(o.y1+low(0))/2)
-     if(m.map)thin&&o.w>o.d?uv.setXY(i,p.getX(i)/16+shift,p.getZ(i)/9+shift):uv.setXY(i,v/16+shift,(p.getX(i)+p.getY(i))/9+shift)
    }
    if(slope)g.computeVertexNormals()
+   if(m.userData.wood)saw(g,thin&&o.w>o.d?o.w:min(o.w,o.d-.01),o.y1-low(0),o.d)
    add(g,m,o.x,0,o.z,0,o.a)
    if(o.look==='cinder')for(const e of [-1,1])for(const u of [-2.4,0,2.4]){const [x,z]=at(u,e*(o.d/2-.02));box(hollow,x,o.y1*.5,z,1.8,o.y1*.58,.08,0,0,o.a)}
    if(o.look==='board'||o.look==='ply')for(const e of [-1,1])for(const u of [-1,1]){const v=e*(o.d/2-.5),[x,z]=at(u*(o.w/2-.28),v);cylinder(screw,x,top(v)+.01,z,.09,.03,10)}
@@ -276,7 +301,7 @@ export function* backyardSteps(props){
      else add(new RoundedBoxGeometry(2*PI*r/count-.12,.24,1.58,1,.05),m,r*sin(a),-.1+rand()*.02,r*cos(a),0,a)
    }
  }
- const slab=grain(mat(0xc9c1b1,{roughness:.9}),{scale:1.3,tone:.3,bump:.03,gloss:.3}),slab2=grain(mat(0xb8b0a2,{roughness:.9}),{scale:1.3,tone:.3,bump:.03,gloss:.3})
+ const slab=mineral(0xbcb4a5,.2,.06),slab2=mineral(0xaaa395,.2,.06)
  for(let i=0;i<6;i++)for(let j=0;j<3;j++)box((i+j)%2?slab:slab2,patio.x-patio.w/2+(i+.5)*patio.w/6,-.25,patio.z-patio.d/2+(j+.5)*patio.d/3,patio.w/6-.16,.52,patio.d/3-.16,.05)
  yield
 
@@ -381,7 +406,7 @@ export function* backyardSteps(props){
  yield
 
  // ---- Everything a garden collects -----------------------------------------------------
- const garden=plant({T,scene,put,add,box,cylinder,ball,tube,mat,grain,paint,rand,piece,oak,looks,rubber,screw,hose,RoundedBoxGeometry,mergeGeometries,clock,specs:props})
+ const garden=plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,paint,bumps,rand,piece,wooden,saw,barkPhoto,photo,looks,rubber,screw,hose,RoundedBoxGeometry,mergeGeometries,clock,specs:props})
  yield
  for(const [m,parts] of batches)for(const list of parts)if(list.length){
    const item=new T.Mesh(mergeGeometries(list),m)
@@ -419,7 +444,7 @@ export function* backyardSteps(props){
    s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);')
  }
  lawn.customProgramCacheKey=()=>'lawn'
- const SIZE=16,plots=[],object=new T.Object3D(),greens=[0x7f9c42,0x6b8c37,0x92a650,0x5e7d31].map(c=>new T.Color(c))
+ const SIZE=16,plots=[],object=new T.Object3D(),greens=[0x748c40,0x617d35,0x879650,0x566f2f].map(c=>new T.Color(c))
  for(let X=-96;X<96;X+=SIZE)for(let Z=-96;Z<96;Z+=SIZE){
    yield
    const list=[]
@@ -453,9 +478,26 @@ export function* backyardSteps(props){
  const dropGeometry=new T.BufferGeometry(),dropAt=new T.BufferAttribute(drops,3),dropLook=new T.BufferAttribute(look,4)
  dropGeometry.setAttribute('position',dropAt);dropGeometry.setAttribute('look',dropLook)
  const spit={value:600}
+ // Clods and water fly as ragged blobs, drawn out along the way they travel.
+ const dropSpeed=new T.BufferAttribute(speed,3)
+ dropGeometry.setAttribute('dash',dropSpeed)
  const droplets=new T.Points(dropGeometry,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{spit},
-   vertexShader:'attribute vec4 look;varying vec4 tone;uniform float spit;void main(){vec4 p=modelViewMatrix*vec4(position,1.);tone=look;gl_Position=projectionMatrix*p;gl_PointSize=clamp(look.a*spit/max(-p.z,.2),1.,40.);}',
-   fragmentShader:`varying vec4 tone;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(tone.rgb*(1.25-1.3*gl_PointCoord.y),1.-smoothstep(.36,.5,d));
+   vertexShader:`attribute vec4 look;attribute vec3 dash;varying vec4 tone;varying vec3 way;uniform float spit;
+   void main(){
+     vec4 p=modelViewMatrix*vec4(position,1.);vec3 v=(modelViewMatrix*vec4(dash,0.)).xyz;
+     float pace=length(v.xy),seed=fract(sin(float(gl_VertexID)*12.9898)*43758.5453),large=1.+min(pace*.16,1.5)*(.4+seed);
+     tone=vec4(look.rgb*(.7+.6*seed),seed*40.);way=vec3(pace>.01?v.xy/pace:vec2(0.,1.),large);
+     gl_Position=projectionMatrix*p;gl_PointSize=clamp(look.a*spit*large/max(-p.z,.2),1.,64.);
+   }`,
+   fragmentShader:`varying vec4 tone;varying vec3 way;
+   void main(){
+     vec2 q=(gl_PointCoord-.5)*vec2(2.,-2.),r=vec2(dot(q,way.xy),dot(q,vec2(-way.y,way.x))*way.z);
+     float a=atan(r.y,r.x),edge=.72+.14*sin(a*3.+tone.a)+.09*sin(a*5.-tone.a*1.7)+.05*sin(a*9.+tone.a*2.3);
+     r.y*=1.+.5*max(-r.x,0.);
+     float d=length(r)/edge;if(d>1.)discard;
+     float lump=sin(q.x*9.+tone.a)*sin(q.y*8.-tone.a),lit=.75+.45*q.y/max(edge,.2)+.18*lump;
+     float glint=smoothstep(.9,1.,1.-length(r-vec2(-.1,.25))*.9)*.35;
+     gl_FragColor=vec4(tone.rgb*max(lit,.25)+glint*.4,1.-smoothstep(.82,1.,d));
    #include <tonemapping_fragment>
    #include <colorspace_fragment>
    }`}))
@@ -509,7 +551,7 @@ export function* backyardSteps(props){
      for(let k=0;k<3;k++)drops[i*3+k]+=speed[i*3+k]*dt
      if(life[i]<=0||drops[i*3+1]<-1.2)life[i]=0,drops[i*3+1]=-50
    }
-   dropAt.needsUpdate=dropLook.needsUpdate=true
+   dropAt.needsUpdate=dropLook.needsUpdate=dropSpeed.needsUpdate=true
    // Mud slumps back over about a minute, a few times a second.
    relax+=dt
    if(relax>.12){

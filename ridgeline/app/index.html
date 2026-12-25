@@ -613,7 +613,7 @@ window.boot=(()=>{
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(show,4500)
  const tasks=new Set(['physics','modules','terrain','vehicle','map','shaders'])
  const images={},pending=[]
- for(const file of [[],['kitchen.jpg','oak.jpg'],['kitchen.jpg','oak.jpg'],[],['oak.jpg']][initial])tasks.add(file)
+ for(const file of [[],['kitchen.jpg','oak.jpg'],['kitchen.jpg','oak.jpg'],[],['rock','bark','soil','grass','boards','concrete'].map(name=>'photo-'+name+'.webp')][initial])tasks.add(file)
  const total=tasks.size
  function done(task,label){
    if(!tasks.delete(task))return
@@ -633,7 +633,7 @@ window.boot=(()=>{
    }
    return images[file]
  }
- for(const file of [[],['kitchen.jpg','oak.jpg'],['kitchen.jpg','oak.jpg'],[],['oak.jpg']][initial])texture(file)
+ for(const file of [[],['kitchen.jpg','oak.jpg'],['kitchen.jpg','oak.jpg'],[],['rock','bark','soil','grass','boards','concrete'].map(name=>'photo-'+name+'.webp')][initial])texture(file)
  const ready=Promise.all(pending)
  ready.catch(()=>{})
  retry.onclick=()=>location.reload()
