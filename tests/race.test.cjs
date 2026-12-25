@@ -43,7 +43,7 @@ setInterval(()=>{if(!window.paused)tick(window.rush??1)},16)`
    await page.screenshot({path:process.env.SHOTS+'/'+name+'.png'})
    await page.evaluate(()=>document.getElementById('still').remove())
  }
- const HUD=['#race','#raceNote','#raceOrder','.tl','.tr>#online','.tr>#menu','#recover','#camera','#dash','#map','#hints','.pedals [data-key=w]','.pedals [data-key=s]','#drift','#steeringWheel']
+ const HUD=['#race','#raceItem','#raceNote','#raceOrder','.tl','.tr>#online','.tr>#menu','#recover','#camera','#dash','#map','#hints','.pedals [data-key=w]','.pedals [data-key=s]','#drift','#steeringWheel']
  async function layout(page,sizes,label,touch){
    for(const [width,height] of sizes){
      await page.setViewportSize({width,height});await page.waitForTimeout(60)

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.74.0
+
+- Races have mystery boxes: rows of parcels across every track that hold one of 12 items. Boost with a Fresh LiPo or a Nitro Can, chase with a Wind-up Mouse, Rubber Bands or a Robot Vacuum, loosen steering with a Signal Jammer, drop a Banana Peel, Spilled Marbles or Sticky Tape, hide in Bubble Wrap, steal with a Magnet, or grow Monster Tires.
+- Use an item with E or X, X on a controller, or a tap on its picture.
+- Computer drivers use items too, and Hard drivers use them well.
+- The host can switch mystery boxes off in the race lobby. Free roam and time trials have no items.
+
 ## 1.73.0
 
 - Every lobby now has a four-letter code, shown at the top of the Online tab, not only race rooms.

@@ -884,7 +884,9 @@ function planeControls(){
  return [['Throttle','W'],['Slow down, flaps and brakes','S'],['Roll left or right','← → or numpad 4 / 6'],['Climb','↓ or numpad 5'],['Dive','↑ or numpad 8'],['Rudder','A / D'],...fly,['Rolls and loops','Keep holding'],['Back to the runway','R'],['Camera','C'],['Retry trial','B'],['Map','M'],['Menu','Esc']]
 }
 // The bike has no low range.
-const controlList=()=>controlRows().filter(([name])=>selection!==KDX||!name.startsWith('Shift'))
+// In a race the same buttons use items.
+const controlList=()=>[...race&&!winged()?[['Use item',activePad!==null?'X':document.body.classList.contains('touch')?'Tap its picture':guest?'/':'E or X']]:[],
+ ...controlRows().filter(([name])=>selection!==KDX&&!race||!name.startsWith('Shift')).filter(([name])=>!race||!['Garage','Rescue','Winch in / out','Detach cable','Retry trial','Exit trial'].includes(name))]
 function controlRows(){
  if(winged())return planeControls()
  const air=selection===2,wheelie=how=>selection===KDX?[['Wheelie',how+' with the throttle on']]:[]
