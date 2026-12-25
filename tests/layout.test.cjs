@@ -1,0 +1,125 @@
+// Real layout checks: driving controls never overlap or leave the screen, stay
+// large enough for a thumb, and touch input reaches the vehicle.
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+const url=process.env.GAME_URL||'http://localhost:3000'
+const controls=['#map','#dash','#recover','#camera','#rescue','#garageBtn','#online','#menu','#joinLocal','#drift','#collective','.pedals [data-key=s]','.pedals [data-key=w]','#steeringWheel','#trial','#challenge']
+const problems=[]
+const measure=list=>list.map(s=>[s,document.querySelector(s)]).filter(([,e])=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden').map(([s,e])=>{const r=e.getBoundingClientRect();return [s,r.left,r.top,r.right,r.bottom]})
+function check(boxes,width,height,touch,label){
+ assert.ok(boxes.length>5,label+' shows its controls')
+ for(const [s,l,t,r,b] of boxes){
+   if(!(l>=0&&t>=0&&r<=width&&b<=height))problems.push(label+': '+s+' is off screen')
+   if(touch&&!['#dash','#trial','#challenge'].includes(s)&&(r-l<44||b-t<44))problems.push(label+': '+s+' is under 44 px')
+ }
+ boxes.forEach((a,i)=>boxes.slice(i+1).forEach(b=>
+   a[3]<=b[1]+.5||b[3]<=a[1]+.5||a[4]<=b[2]+.5||b[4]<=a[2]+.5||problems.push(label+': '+a[0]+' overlaps '+b[0])))
+}
+;(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']})
+ const errors=[]
+ async function open(options){
+   const page=await browser.newPage(options)
+   page.setDefaultTimeout(120000)
+   page.on('pageerror',e=>errors.push(e.message))
+   await page.route('**/game.js',async r=>{
+     const response=await r.fetch()
+     const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replaceAll('gl.compileAsync(','Promise.resolve(').replace('if(selection||course)trailCamera','if(false)trailCamera').replaceAll('gl.render(scene,cam)','void 0')+
+     '\nwindow.tick=n=>{for(let i=0;i<n;i++)frame(last+20);return {z,speed,steer:sim.steer,keys:Object.keys(keys).filter(k=>keys[k]),view}};window.pick=i=>{choose(i);frame(last+20)};window.near=()=>{teleport({x:-30,z:20,a:0});frame(last+20);teleport({x:-17,z:44,a:-Math.PI/2});frame(last+20)}'
+     await r.fulfill({response,body})
+   })
+   await page.goto(url+'/?room=layout-'+Date.now()+Math.random())
+   await page.waitForFunction(()=>window.tick&&document.querySelector('#players').textContent.includes('ONLINE'))
+   await page.evaluate(()=>tick(1))
+   return page
+ }
+ try{
+ const page=await open({viewport:{width:844,height:390},hasTouch:true,isMobile:true})
+ for(const [width,height] of [[844,390],[667,375],[932,430],[390,844],[360,640],[430,932],[1080,810],[810,1080]]){
+   await page.setViewportSize({width,height})
+   for(const [vehicle,index] of [['truck',0],['drift car',3],['helicopter',2]]){
+     await page.evaluate(i=>pick(i),index)
+     const label=vehicle+' at '+width+'x'+height
+     check(await page.evaluate(measure,controls),width,height,true,label)
+     // A connected winch adds reel buttons.
+     await page.evaluate(()=>{document.querySelector('#reel').hidden=false;document.querySelector('#rescueLabel').textContent='Accept tow?'})
+     check(await page.evaluate(measure,[...controls,'#reelin','#reelout']),width,height,true,label+' with a winch')
+     await page.evaluate(()=>{document.querySelector('#reel').hidden=true;document.querySelector('#rescueLabel').textContent='Rescue'})
+     if(index===2)continue
+     await page.evaluate(()=>near())
+     assert.ok(await page.isVisible('#challenge'),label+' offers the challenge')
+     check(await page.evaluate(measure,controls),width,height,true,label+' with a challenge')
+     await page.evaluate(()=>{document.querySelector('#challengeAccept').click();tick(1)})
+     check(await page.evaluate(measure,controls),width,height,true,label+' in a trial')
+     await page.evaluate(()=>{document.querySelector('#trialExit').click();tick(1)})
+   }
+   // Every tab fits its width, with a reachable close button.
+   await page.tap('#menu')
+   for(const tab of ['vehicle','course','online','settings','drive']){
+     await page.tap('[data-tab='+tab+']')
+     const fit=await page.evaluate(()=>{const b=document.querySelector('#mbody'),c=document.querySelector('#close').getBoundingClientRect();return [b.scrollWidth-b.clientWidth,c.right,c.top]})
+     assert.ok(fit[0]<=1&&fit[1]<=width&&fit[2]>=0,tab+' tab at '+width+'x'+height)
+   }
+   await page.tap('#close')
+ }
+ assert.deepEqual(problems,[])
+ // Thumbs: steer from anywhere on the left, slide between pedals.
+ await page.setViewportSize({width:844,height:390})
+ await page.evaluate(()=>pick(3))
+ const cdp=await page.context().newCDPSession(page)
+ const touch=async(type,...points)=>{
+   await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points.map(([id,x,y])=>({id,x:Math.round(x),y:Math.round(y)}))})
+   // The browser delivers moves with its next frame.
+   await page.waitForTimeout(80)
+ }
+ const center=async s=>{const b=await page.locator(s).boundingBox();return [b.x+b.width/2,b.y+b.height/2]}
+ const gas=await center('.pedals [data-key=w]'),brake=await center('.pedals [data-key=s]'),drift=await center('#drift')
+ await touch('touchStart',[1,260,250])
+ await touch('touchStart',[1,260,250],[2,...gas])
+ await touch('touchMove',[1,320,250],[2,...gas])
+ let state=await page.evaluate(()=>tick(30))
+ assert.deepEqual(state.keys,['w'])
+ assert.ok(state.steer<-.05&&state.speed>.5,'steering and throttle together')
+ const wheel=await center('#steeringWheel')
+ assert.ok(Math.abs(wheel[0]-260)<3,'the wheel meets the thumb')
+ await touch('touchMove',[1,320,250],[2,...drift])
+ assert.deepEqual((await page.evaluate(()=>tick(1))).keys.sort(),[' ','w'])
+ await touch('touchMove',[1,320,250],[2,...brake])
+ assert.deepEqual((await page.evaluate(()=>tick(1))).keys,['s'])
+ await touch('touchEnd')
+ state=await page.evaluate(()=>tick(1))
+ assert.deepEqual(state.keys,[])
+ await page.tap('#camera')
+ assert.equal((await page.evaluate(()=>tick(1))).view,(state.view+1)%3)
+ await page.close()
+
+ // Desktop: no touch controls at any window size, and the menu works by keys.
+ const desk=await open({viewport:{width:1440,height:810}})
+ for(const [width,height] of [[1920,1080],[1440,810],[1024,640],[800,600]]){
+   await desk.setViewportSize({width,height})
+   assert.equal(await desk.isVisible('#steeringWheel'),false)
+   check(await desk.evaluate(measure,[...controls,'#hints']),width,height,false,'desktop at '+width+'x'+height)
+ }
+ await desk.setViewportSize({width:1440,height:810})
+ await desk.keyboard.press('Escape')
+ assert.ok(await desk.isVisible('#panel'),'Escape opens the menu')
+ await desk.keyboard.press('ArrowLeft')
+ await desk.keyboard.press('ArrowDown')
+ assert.equal(await desk.getAttribute('[data-tab=vehicle]','aria-selected'),'true')
+ await desk.keyboard.press('ArrowRight')
+ assert.ok(await desk.evaluate(()=>document.activeElement.closest('#vehicles')))
+ await desk.keyboard.press('Escape')
+ assert.equal(await desk.isVisible('#panel'),false)
+ // Key reminders step aside after some driving, and return for a new vehicle.
+ assert.ok(await desk.isVisible('#hints'))
+ await desk.evaluate(()=>{pick(3);tick(1)})
+ await desk.keyboard.down('w')
+ await desk.waitForFunction(()=>{tick(60);return document.body.classList.contains('settled')})
+ await desk.keyboard.up('w')
+ await desk.evaluate(()=>pick(0))
+ assert.equal(await desk.evaluate(()=>document.body.classList.contains('settled')),false)
+ assert.deepEqual(problems,[])
+ assert.deepEqual(errors,[])
+ console.log('Touch and desktop layouts, thumb input and menu keys passed')
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

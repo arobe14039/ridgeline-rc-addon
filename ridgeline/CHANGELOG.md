@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.26.0
+
+- New driving display. Speed, gear and location sit on dark plates, so they stay readable over bright scenery. Key reminders fade after 12 seconds of driving and return when you change vehicle.
+- New phone and tablet controls. Steer from anywhere on the lower left; the wheel moves to your thumb. Slide between Throttle and Brake without lifting, or from Throttle up to Drift to keep the power on. Recover, Camera and Rescue have their own buttons beside the pedals.
+- Touch controls now appear on touch devices only, not in small desktop windows, and stay clear of notches and rounded corners.
+- The long menu is now five tabs: Drive, Vehicle, Course, Online and Settings. Open it with Esc. Move with the arrow keys or D-pad, and switch tabs with LB and RB.
+- Settings lists the controls for the keyboard, controller or touch screen you are using. Fullscreen moved here.
+- The home screen leads with Quick play. The new lobby form keeps its button in view on short screens.
+- Garage buttons are larger on touch screens, and paint and part choices swipe sideways on phones.
+- Fixed the menu button showing no icon on phones, and the speed readout overlapping the steering wheel.
+
 ## 1.25.0
 
 - Drive up to a start line on Kitchen Cup or Playroom Speedway and a challenge appears with the fastest time. Press X, or tap the button on a phone, to start at the line.

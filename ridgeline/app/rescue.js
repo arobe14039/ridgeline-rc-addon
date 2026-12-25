@@ -73,7 +73,7 @@ export function createRescue(stages,send){
    for(const l of [...lines,...magnets])l.visible=false
    $('cableStatus').textContent=''
    $('reel').hidden=true
-   $('rescue').textContent='Rescue'
+   $('rescueLabel').textContent='Rescue'
  }
  function notify(msg){
    $('cableStatus').textContent=msg
@@ -94,14 +94,14 @@ export function createRescue(stages,send){
    links=msg.links;requests=msg.requests
    own=links.find(l=>l[0]===me||l[1]===me)
    const incoming=requests.some(r=>r[1]===me)
-   $('rescue').textContent=own?.[2]===-2&&own[0]===me?(own[14]?'Magnet ON':'Magnet OFF'):incoming?'Accept tow?':own?'Detach':'Rescue'
+   $('rescueLabel').textContent=own?.[2]===-2&&own[0]===me?(own[14]?'Magnet ON':'Magnet OFF'):incoming?'Accept tow?':own?'Detach':'Rescue'
    $('reel').hidden=own?.[0]!==me
    if(!own)held=rate=0
  }
  function menu(container,sim,states,index,isHost,compact=false){
    const group=document.createElement('div')
    group.id='tools'
-   group.innerHTML='<small>RECOVERY · WINCH & TOW</small>'
+   group.innerHTML='<small>Winch and tow</small>'
    function option(text,action,target){
      const b=document.createElement('button')
      b.textContent=text
@@ -109,10 +109,10 @@ export function createRescue(stages,send){
      group.append(b)
    }
    if(sim.model.body==='heli'){
-     group.innerHTML='<small>H1 · MAGNETIC HOIST</small>'
+     group.innerHTML='<small>Magnetic hoist</small>'
      option(own?.[14]?'Switch magnet off':'Switch magnet on','magnet')
      if(index&&index!==3&&isHost&&!compact)option('Reset loose props','reset')
-     container.prepend(group)
+     container.append(group)
      return
    }
    const pending=requests.find(r=>r.includes(me))
@@ -131,7 +131,7 @@ export function createRescue(stages,send){
    }
    option('Right truck','right')
    if(index&&index!==3&&isHost&&!compact)option('Reset loose props','reset')
-   container.prepend(group)
+   container.append(group)
  }
  function release(){
    if(own||requests.some(r=>r.includes(me)))send({action:'release'})
