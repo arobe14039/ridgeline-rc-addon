@@ -1,10 +1,20 @@
 # Changelog
 
-## 1.70.0
+## 1.71.0
 
 - **Menu → Settings → Performance → FPS overlay** shows live performance while you drive: FPS, the slowest 1% of frames, frame time, picture resolution, graphics level and course. Tablets and computers also show CPU and physics time, draws, triangles and ping. F9 still switches it.
 - The overlay stays on after a reload, works in split screen, and keeps clear of the driving controls on phones.
 - The JSON report includes the CPU time of each frame.
+
+## 1.70.1
+
+- Split screen on iPad: shadows and lighting come back as bright as before if the iPad resets its graphics when a second player joins. Before, reflected light was lost until the page reloaded.
+- Both split-screen players share one sound output. A tap on either half can start sound, and sound that has frozen restarts, with a prompt to tap if the iPad needs one.
+
+## 1.70.0
+
+- The Backyard has a real sky: photographed clouds with the sun where the light comes from, and trees beyond the fence.
+- The sky no longer stays one flat color after switching to the Backyard from another course.
 
 ## 1.69.1
 

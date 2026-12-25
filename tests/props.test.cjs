@@ -19,6 +19,8 @@ window.pick=i=>{choose(i);tick(1)}
 window.put=(x,z,a)=>{teleport({x,z,a});tick(1)}
 window.spot=o=>{const s=sin(o.a),c=cos(o.a);put(o.x+s*o.back,o.z+c*o.back,o.a)}
 window.items=kind=>debris.items.filter(o=>o.spec.kind===kind).map(o=>({i:o.index,x:o.p.x,y:o.p.y,z:o.p.z,moved:o.moved,off:o.home?o.p.distanceTo(o.home.p):0}))
+window.go=c=>socket.send(JSON.stringify({revision,course:c}))
+window.here=()=>course
 window.anchorsHere=()=>fixed.list.filter(o=>o.anchor)
 window.trunks=()=>fixed.list.filter(o=>o.r>.075&&!o.anchor&&course===0)
 window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return gl.domElement.toDataURL('image/jpeg',.9)}`
@@ -85,8 +87,8 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  }
  // Every course change builds and clears its objects.
  for(const next of [0,1,2,3,4].filter(c=>c!==course).concat(course)){
-   await page.evaluate(c=>socket.send(JSON.stringify({revision,course:c})),next).catch(()=>{})
-   await page.waitForFunction(()=>tick(1).ready)
+   await page.evaluate(c=>go(c),next)
+   await page.waitForFunction(c=>tick(1).ready&&here()===c,next)
  }
  assert.deepEqual(errors,[])
  console.log('Course '+course+' props passed')

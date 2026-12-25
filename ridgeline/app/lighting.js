@@ -41,9 +41,21 @@ export function light(gl,scene){
    return
  }
  delete scene.userData.studio
+ scene.userData.lit=spec
  const room=studio(spec)
  scene.environment=bake(gl,room).texture
  room.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})
+}
+// A lost graphics context takes baked reflections with it, and with them all the
+// light in the shadows. Everything else is uploaded again by three.js.
+export function relight(gl,scenes){
+ generators.delete(gl)
+ for(const scene of scenes){
+   const data=scene.userData
+   if(!data.lit)continue
+   data.studio=data.lit
+   light(gl,scene)
+ }
 }
 // Move a shadow camera with the player in whole texels so edges never crawl.
 const right=new T.Vector3(),up=new T.Vector3(),back=new T.Vector3(),center=new T.Vector3()
