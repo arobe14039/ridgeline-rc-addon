@@ -1,0 +1,117 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {circuits,Lap,crossing,pack,unpack,saveBest,loadBest,ghostAt,clock,gap,RATE} from '../ridgeline/app/trials.js'
+import {Crawler,STEP} from '../ridgeline/app/physics.js'
+import {summit,racer} from '../ridgeline/app/models.js'
+import {tune} from '../ridgeline/app/tuning.js'
+import {bumpProps,surface,paperHeight} from '../ridgeline/app/tabletop.js'
+import {playHeight,guard,pilot} from '../ridgeline/app/playroom.js'
+import {createStunts} from '../ridgeline/app/stunts.js'
+import {driver} from '../ridgeline/app/benchmark.js'
+
+const table=surface(paperHeight)
+function memory(limit=Infinity){
+ const data=new Map()
+ return {data,getItem:k=>data.get(k)??null,setItem(k,v){if(v.length>limit)throw new Error('quota');data.set(k,v)}}
+}
+function drive(course,model,laps,seconds){
+ const height=course===2?playHeight:table
+ const car=new Crawler(height,tune(model,[])),lap=new Lap(circuits[course],STEP),stunts=createStunts()
+ const route=driver('cup'),start=course===2?circuits[2].start:route.start,events=[],done=[]
+ car.reset(start.x,start.z,start.a)
+ for(let i=0;i<seconds/STEP&&done.length<laps;i++){
+   const input=course===2?pilot(car):route.controls(car,i)
+   if(course!==2||!stunts.step(car,input.gas,STEP)){
+     car.step(input.gas,input.steering,!!input.brake,false,undefined,input.airPitch)
+     course===2?guard(car,STEP):bumpProps(car)
+   }
+   const event=lap.step(car)
+   if(event)events.push(event)
+   if(event==='finish')done.push(lap.finished)
+ }
+ return {events,done,lap}
+}
+for(const [course,model,seconds] of [[1,racer,160],[1,summit,260],[2,racer,330]])
+test(circuits[course].name+' times two laps in the '+model.id,()=>{
+ const {events,done}=drive(course,model,2,seconds),{gates}=circuits[course]
+ assert.equal(done.length,2,JSON.stringify(events))
+ assert.equal(events.filter(e=>e==='start').length,1)
+ assert.ok(!events.includes('missed'))
+ for(const {time,splits,rows} of done){
+   assert.equal(splits.length,gates.length-1)
+   assert.ok(splits.every((t,i)=>t>(splits[i-1]??0)&&t<time))
+   assert.ok(Math.abs(rows.length-time*RATE)<3)
+   // The packed ghost follows the drive and fits comfortably in storage.
+   const text=pack(rows),copy=unpack(text)
+   assert.ok(text.length<160000,'ghost size '+text.length)
+   for(let i=0;i<rows.length;i+=17)rows[i].forEach((v,j)=>assert.ok(Math.abs(v-copy[i][j])<.004))
+ }
+})
+test('gates only count forwards, inside the lane and on the right deck',()=>{
+ const gate={x:0,z:0,y:7,dx:1,dz:0,half:3}
+ const at=(x,z,y=7)=>({x,z,y})
+ assert.ok(Math.abs(crossing(gate,at(-1,0),at(3,0))-.25)<1e-9)
+ assert.equal(crossing(gate,at(1,0),at(-1,0)),-1)
+ assert.equal(crossing(gate,at(-1,4),at(1,4)),-1)
+ assert.equal(crossing(gate,at(-1,0,0),at(1,0,0)),-1)
+ assert.ok(crossing(gate,at(-1,0,10),at(1,0,10))>=0)
+})
+// Slide a dummy car through chosen gates.
+function visitor(){
+ const lap=new Lap(circuits[1],STEP),events=[]
+ const car={p:{x:0,y:1,z:0},q:{x:0,y:0,z:0,w:1},steer:0,wheels:[0,0,0,0].map(()=>({length:.3}))}
+ const visit=i=>{
+   const g=circuits[1].gates[i]
+   lap.jump()
+   for(const d of [-.1,.1]){
+     Object.assign(car.p,{x:g.x+g.dx*d,z:g.z+g.dz*d})
+     const event=lap.step(car)
+     if(event)events.push(event)
+   }
+ }
+ return {lap,events,visit}
+}
+test('a shortcut is flagged and does not count as a lap',()=>{
+ const {lap,events,visit}=visitor(),n=circuits[1].gates.length
+ visit(0);visit(1);visit(3)
+ assert.deepEqual(events,['start','split','missed'])
+ visit(0)
+ assert.equal(events.at(-1),'start')
+ assert.equal(lap.finished,undefined)
+ for(let i=1;i<n;i++)visit(i)
+ visit(0)
+ assert.equal(events.at(-1),'finish')
+})
+test('teleports never cross a gate and a void clears the lap',()=>{
+ const {lap,events,visit}=visitor()
+ visit(0);lap.void()
+ assert.equal(lap.running,false)
+ visit(1)
+ assert.deepEqual(events,['start'])
+})
+test('best laps survive a reload, a full disk and bad data',()=>{
+ const n=circuits[1].gates.length-1
+ const lap={time:61.5,splits:Array.from({length:n},(_,i)=>i+1),build:[1,2],rows:Array.from({length:30},(_,i)=>[i,1,2,0,0,0,1,0,.3,.3,.3,.3])}
+ const store=memory()
+ assert.ok(saveBest(store,'p2:',1,'apex',lap))
+ const best=loadBest(store,'p2:',1,'apex')
+ assert.equal(best.time,61.5);assert.equal(best.rows.length,30)
+ assert.equal(loadBest(store,'',1,'apex'),null)
+ const small=memory(500)
+ assert.ok(saveBest(small,'',1,'apex',lap))
+ assert.equal(loadBest(small,'',1,'apex').rows,null)
+ assert.equal(saveBest(memory(10),'',1,'apex',lap),false)
+ const key=[...store.data.keys()][0],old=JSON.parse(store.data.get(key))
+ for(const bad of ['{','null',JSON.stringify({...old,version:1}),JSON.stringify({...old,splits:[1]})]){
+   store.data.set(key,bad)
+   assert.equal(loadBest(store,'p2:',1,'apex'),null)
+ }
+})
+test('ghost poses interpolate and end with the lap',()=>{
+ const rows=[[0,0,0,0,0,0,1,0,0,0,0,0],[2,0,0,0,0,0,-1,0,0,0,0,0]]
+ const pose=ghostAt(rows,.5/RATE)
+ assert.equal(pose[0],1);assert.equal(Math.abs(pose[6]),1)
+ assert.equal(ghostAt(rows,1),null)
+ assert.equal(clock(61.5),'1:01.500');assert.equal(clock(59.9999),'1:00.000')
+ assert.equal(gap(-.25),'−0.250')
+})
