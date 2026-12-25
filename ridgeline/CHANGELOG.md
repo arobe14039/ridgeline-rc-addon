@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.55.0
+
+- Rock crawls now start in 4H instead of 4L. Shift to 4L whenever you want it. Saved times and ghosts are kept.
+
 ## 1.54.0
 
 - The Polaris Sportsman 570 now matches studio photos from the side as well as the front. The side panels close the gap ahead of the seat, and the fender legs, footwells and floorboards sit where they do on the real one.
