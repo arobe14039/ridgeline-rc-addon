@@ -93,6 +93,7 @@ Choose **Kestrel H1** in the game menu on any course. Release the controls to ho
 | Forward and reverse | W / S | Left stick up / down |
 | Strafe | Z / X | Left stick left / right |
 | Turn | A / D | Right stick left / right |
+| Look up and down | | Right stick up / down |
 | Rise and descend | Space / Shift | RT / LT |
 | Reel in and pay out | Q / F | D-pad up / down |
 | Toggle magnet | T | X or D-pad right |

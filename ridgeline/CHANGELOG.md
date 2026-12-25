@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.36.0
+
+- On an Xbox controller, the right stick now raises and lowers the camera as well as turning it, in every vehicle and view. Push up to look up from low behind, pull down to look from above. Click the stick to recentre.
+
 ## 1.35.0
 
 - Rebuilt the Swift A1 to look like a real balsa and film RC plane: slim fuselage, thin wings with ribs showing under the covering, a clear canopy over a cockpit, carbon landing gear, servo linkages and separate hinged control surfaces.
