@@ -15,6 +15,9 @@ import {diffNames} from './drivetrain.js'
 import {createSound} from './audio.js'
 import {buildKitchen} from './kitchen.js'
 import {playroomSteps} from './bedroom.js'
+import {backyardSteps,washTruck} from './backyard.js'
+import {yardPlaces,yardRegion,offYard,yardExtent,yardChart,scrambleLine,wade} from './yard.js'
+import {debris as looseThings} from './props.js'
 import {items} from './shared.js'
 import {playPlaces,playRegion,offRoom,guard,pilot,roomWidth,roomDepth,marks,dropStart,chartColor,loop,lane} from './playroom.js'
 import {createStunts} from './stunts.js'
@@ -59,9 +62,9 @@ const $=id=>document.getElementById(id),desert=new T.Scene(),cam=new T.Perspecti
 gl.toneMapping=T.CustomToneMapping
 const pipeline=createPipeline(gl,cam),sunTint=new T.Color(1,.72,.42)
 let scene=desert,course=0,revision=-1,host=null,places,extent,unit,mapZ
-const courses=['Red Rock Pass','Kitchen Workshop','Playroom Speedway','Proving Ground']
+const courses=['Red Rock Pass','Kitchen Workshop','Playroom Speedway','Proving Ground','The Backyard']
 function region(x,z){
- return course===3?stations.find(([,u,v])=>abs(u-x)<5&&z<v+5)??['Test Division']:course===2?playRegion(x,z):course?tableRegion(x,z):rockRegion(x,z)
+ return course===4?yardRegion(x,z):course===3?stations.find(([,u,v])=>abs(u-x)<5&&z<v+5)??['Test Division']:course===2?playRegion(x,z):course?tableRegion(x,z):rockRegion(x,z)
 }
 document.body.append(gl.domElement)
 // Keep physics and UI at native timing and size. Only the 3D buffer scales.
@@ -239,7 +242,7 @@ function stoneItems(){
 // Posts, poles and trunks that stop a vehicle, and the loose objects.
 let fixed=null,debris=null,visit=0
 function loadProps(index){
- const ground=index===2?(x,z)=>stages[2].solid(x,z,1.5):index===1?(x,z)=>offTable(x,z)?-30:kitchen.solid(x,z):index?stages[index].solid:rockHeight
+ const ground=index===2?(x,z)=>stages[2].solid(x,z,1.5):index===1?(x,z)=>offTable(x,z)?-30:kitchen.solid(x,z):index?stages[index].floor??stages[index].solid:rockHeight
  const posts=solids(index,index===2?(x,z)=>stages[2].solid(x,z,-1):ground,index?[]:cacti)
  fixed=solidField(posts)
  debris?.reset();debris?.dispose();debris=null
@@ -258,9 +261,9 @@ function receiveProps({props,revision:r}){
  if(debris)debris.place(props)
  else settled={revision:r,rows:[...(settled?.revision===r?settled.rows:[]),...props]}
 }
-const stages=[null,null,null],stunts=createStunts()
+const stages=[null,null,null,null,null],stunts=createStunts()
 // Background steps and a foreground course change consume the same job.
-const jobs=[desertSteps(),null,playroomSteps()]
+const jobs=[desertSteps(),null,playroomSteps(),null,backyardSteps(looseThings[4])]
 function prepareCourse(index,budget=Infinity){
  const start=performance.now()
  if(index===3&&!stages[3])stages[3]=buildLab()
@@ -269,6 +272,7 @@ function prepareCourse(index,budget=Infinity){
    const step=jobs[index].next()
    if(step.done){
      if(index===2)stages[2]=playroom=step.value
+     if(index===4)stages[4]=step.value
      jobs[index]=null
    }else if(performance.now()-start>=budget)return false
  }
@@ -288,14 +292,14 @@ function loadCourse(index){
  scene=course?stages[course].scene:desert
  light(gl,scene)
  applyScene(scene,quality)
- gl.toneMappingExposure=[1.36,1.16,1.08,1.1][course]
+ gl.toneMappingExposure=[1.36,1.16,1.08,1.1,1.12][course]
  level=Infinity
  rescue.course(scene,index,course?stages[course].solid:rockHeight)
  fields[index]??=buildAirfield(scene,index,course?stages[course].height:rockHeight)
  loadProps(index)
- places=[rockPlaces,tablePlaces,playPlaces,stations][course]
+ places=[rockPlaces,tablePlaces,playPlaces,stations,yardPlaces][course]
  mapZ=index===1?tableCenter:0
- extent=[rockExtent,tableDepth/2+4,roomWidth/2+3,64][course]
+ extent=[rockExtent,tableDepth/2+4,roomWidth/2+3,64,yardExtent][course]
  unit=extent/360
  document.title='Ridgeline RC • '+courses[course]
  for(const name of ['course','atlasTitle'])$(name).textContent=courses[course].toUpperCase()
@@ -382,7 +386,7 @@ const camp={x:0,z:0,a:0}
 let safe=[camp]
 function stable(){
  if(selection===HELI||selection===PLANE)return false
- return (course===3?max(abs(x),abs(z))<60:course===2?!offRoom(x,z,2):course===1?!offTable(x,z,2):Math.abs(x)<96&&Math.abs(z)<96)&&sim.wheels.every(w=>w.load>.06)
+ return (course===4?!offYard(x,z,2):course===3?max(abs(x),abs(z))<60:course===2?!offRoom(x,z,2):course===1?!offTable(x,z,2):Math.abs(x)<96&&Math.abs(z)<96)&&sim.wheels.every(w=>w.load>.06)
   &&sim.omega.length()<1.1&&sim.q.x**2+sim.q.z**2<.052
 }
 function teleport(point,recovered=false){
@@ -494,6 +498,7 @@ function openGarage(){
  if(car.fly)return show('settings')
  rescue.release()
  keys={};drag=null
+ washTruck()
  panel.close();atlas.close()
  garage.open(sim.model)
 }
@@ -541,7 +546,7 @@ setInterval(()=>{
 function freeSpot(point){
  for(let row=0;row<8;row++)for(const column of [0,1,-1,2,-2,3,-3]){
    const X=point.x+column*2.65,Z=point.z+row*4
-   if(course===2?offRoom(X,Z,3):course===1?offTable(X,Z,2):max(abs(X),abs(Z))>extent-4)continue
+   if(course===4?offYard(X,Z,4):course===2?offRoom(X,Z,3):course===1?offTable(X,Z,2):max(abs(X),abs(Z))>extent-4)continue
    if(![...others.values()].some(o=>abs(o.X-X)<2.6&&abs(o.Z-Z)<3.9))return {...point,x:X,z:Z}
  }
  return point
@@ -667,7 +672,9 @@ const routes=[
  {x:0,z:14,a:-PI/2,line:(u,v)=>hypot(u,v)-14},
  {...cupStart,line:raceLine},
  // Trucks cannot hold the loop: they join after the jump.
- {...dropStart,pilot:true,truck:{x:10,z:-20.6,a:PI/2}}
+ {...dropStart,pilot:true,truck:{x:10,z:-20.6,a:PI/2}},
+ null,
+ {...events.find(e=>e.id===4).start,line:scrambleLine}
 ]
 const home=createHome({enter(lobby){
  const q=new URLSearchParams({room:lobby.room})
@@ -690,7 +697,7 @@ function tourStart(){
 }
 function tour(dt,now){
  tourClock+=dt
- if(tourClock>34){tourClock=0;home.fade(()=>{switchCourse((course+1)%3);tourStart()})}
+ if(tourClock>34){tourClock=0;home.fade(()=>{switchCourse([1,2,4,0,0][course]);tourStart()})}
  const up=new V(0,1,0).applyQuaternion(sim.q).y
  if(selection===PLANE){
    tourFlight??={path:flightPath(events.find(e=>e.ring&&e.course===course)),at:0}
@@ -781,6 +788,7 @@ function controlList(){
 function tip(){
  if(selection===PLANE)return 'Hold the throttle and pull back to take off. To turn, roll to one side, then pull back gently. Let go and the plane levels out. With some height, keep holding for rolls and loops. To land, line up with a runway and hold '+(activePad!==null?'LT.':document.body.classList.contains('touch')?'Slow.':'S.')
  if(selection===2)return 'Hover above a truck, lower the magnet near its roof and switch it on to pick it up. Release the controls to hover.'
+ if(course===4)return sporty()?'The Backyard Scramble suits the '+(selection===MIDGET?'Midget':'Apex')+'. Ease off for the rollers and use the berms.':'Keep your momentum up in the Hog Wallow. For the hill, rocks and planks, shift to 4L. The paddling pool washes off the mud.'
  if(course===3)return 'Pick a start for each handling test. Performance in Settings exports the last 90 seconds of wheel data.'
  if(sporty())return course===1?'Follow the cream arrows. Ease off over the jumps, and tap the brake as you turn in to drift.':'Hold the throttle, steer in and tap the brake to slide. Ease the steering back to straighten out.'
  if(course===2)return 'Launch from the bed down the Mega Drop, hold the throttle through the loop and line up early for the Gap Jump.'
@@ -796,6 +804,11 @@ function startPoints(){
  })
  if(course===3)return stations.map(([name,x,z])=>button(name,go(()=>freeSpot({x,z,a:0}),false)))
  if(course===1&&sporty())return [...cupStarts].map(([name,spot])=>button(name,go(()=>freeSpot(spot))))
+ if(course===4&&selection!==2)return events.filter(e=>e.course===4&&!e.ring&&eligible(e,sim.model.body)).map(e=>button(e.name,act(()=>{
+   if(low!==!!e.crawl)shift()
+   const start=freeSpot(e.start)
+   teleport(start);safe.push(start)
+ })))
  if(course!==2||selection===2)return []
  return [button('Mega Drop start',go(()=>dropStart)),
   ...[['Whoop Alley','whoops'],['Double & triple','sprint'],['Vortex climb','climb'],['Big Air','north']].map(([label,key])=>button(label,act(()=>{
@@ -969,7 +982,7 @@ for(let j=0;j<cells;j++){
  const light=max(.34,min(1.35,.84+1.1*(east-north)))
  const contour=floor(h/2)!==floor(east/2)||floor(h/2)!==floor(north/2)
  const shade=(contour?.71:1)*light
- const value=min(1,max(0,course===2?h/16:course?h/7:(h+2)/19))
+ const value=min(1,max(0,course===2||course===4?h/16:course?h/7:(h+2)/19))
  const ink=(i+j*cells)*4
  image.data[ink]=(112+130*value)*shade
  image.data[ink+1]=(72+120*value)*shade
@@ -977,6 +990,9 @@ for(let j=0;j<cells;j++){
  if(course===2){
    const rgb=chartColor(u,v)
    if(rgb)for(let c=0;c<3;c++)image.data[ink+c]=(rgb[c]*.8+value*50)*min(1.1,shade)
+ }else if(course===4){
+   const rgb=yardChart(u,v)??[92,132,64]
+   for(let c=0;c<3;c++)image.data[ink+c]=min(255,(rgb[c]+value*46)*min(1.25,shade))
  }else if(course===3){
    image.data.set([55+value*150,88+value*80,106+value*40],ink)
  }else if(course){
@@ -988,7 +1004,7 @@ for(let j=0;j<cells;j++){
    else if(u>26&&v< -6&&h>.03)rgb=u<42?[95,160,156]:[178,81,68]
    if(rgb)for(let c=0;c<3;c++)image.data[ink+c]=(rgb[c]+value*68)*shade
  }
- image.data[ink+3]=(course===2?offRoom(u,v):course===1&&offTable(u,v,0))?0:255
+ image.data[ink+3]=(course===4?offYard(u,v):course===2?offRoom(u,v):course===1&&offTable(u,v,0))?0:255
 }
 }
 paper.putImageData(image,0,0)
@@ -1333,6 +1349,7 @@ function frame(now){
    }
    if(course===1)bumpProps(sim,rescue.live)
    else if(course===2)guard(sim,STEP)
+   else if(course===4)wade(sim,STEP)
    }
    if(!stunts.riding){
      const hit=max(fixed.bump(sim,stages[course]?.train),course===3||course===1&&!rescue.live?0:rescue.shove(sim,STEP))
@@ -1352,7 +1369,7 @@ function frame(now){
    x=sim.p.x;z=sim.p.z;a=sim.yaw;speed=sim.v.length()
    trials.step(sim,rescue.attached&&(rescue.towed?'towed':'own'))
    if(run&&ticks>=90*180)break
-   if(selection!==PLANE&&(course===2?offRoom(x,z,.6):course===1?offTable(x,z,.55):max(abs(x),abs(z))>extent-3)){recover();break}
+   if(selection!==PLANE&&(course===4?offYard(x,z,.8):course===2?offRoom(x,z,.6):course===1?offTable(x,z,.55):max(abs(x),abs(z))>extent-3)){recover();break}
  }
  const physicsMs=performance.now()-stepStart
  sound.update(sim,low,course,dt,impact,panel.open||atlas.open||touring)
@@ -1445,7 +1462,12 @@ function frame(now){
  if(selection===PLANE)cam.rotateZ(flightBank*.2)
  fields[course]?.update(dt)
  if(course){
-   stages[course].update(dt,x,z)
+   stages[course].update(dt,x,z,sim.p.y)
+   if(stages[course].stir){
+     const rigs=car.fly?[]:[{rig:car,sim,own:true}]
+     for(const o of others.values())if(!o.fly&&o.proxy)rigs.push({rig:o,sim:o.proxy})
+     stages[course].stir(dt,rigs,gl.domElement.height)
+   }
    const fx=stages[course].effects??=tireEffects(scene,course)
    fx(dt,car.fly||course===2&&stunts.riding?null:car,sim,gl.domElement.height)
  }

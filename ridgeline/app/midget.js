@@ -438,7 +438,8 @@ export function buildMidget(scene,model){
   const m=materials()
   m.shine=mat(0xd9dde0,.96,.12,{side:T.DoubleSide});m.glass.side=T.DoubleSide;m.glass.onBeforeCompile=lensGlass.onBeforeCompile
   parts={body:build(),wheel:rostyle(m),column:steering(m)}
-  parts.body.scale.setScalar(inch)
+  // Course effects such as mud sample the mesh in world units.
+  for(const part of [parts.body,parts.wheel])for(const o of part.children)o.geometry.scale(inch,inch,inch)
  }
  const m=materials(),p=group(scene),ground=-(spec.ride+spec.radius)
  const coat=color=>new T.MeshPhysicalMaterial({color,metalness:.12,roughness:.3,clearcoat:1,clearcoatRoughness:.045})
@@ -453,7 +454,7 @@ export function buildMidget(scene,model){
  const whip=rcAntenna(p,at[0],at[1]+ground-.005,at[2],paint);whip.scale.setScalar(.82)
  const wheels=model.corners.map(([x,z])=>{
   const mount=group(p,x,-spec.ride,z),tire=group(mount),w=dress(parts.wheel.clone())
-  w.rotation.y=sign(x)*PI/2;w.scale.setScalar(inch);tire.add(w)
+  w.rotation.y=sign(x)*PI/2;tire.add(w)
   return {mount,tire}
  })
  const rig={p,wheels,lamp,whip,handwheel:cabin.getObjectByName('handwheel'),fit(next){

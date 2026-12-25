@@ -5,6 +5,7 @@ import {anchors} from './shared.js'
 import {cupPath} from './tabletop.js'
 import {runways,RUNWAY} from './rings.js'
 import {crawls} from './crawls.js'
+import {yardDebris,yardPosts} from './yard.js'
 import {track,marks,jumps,loop,lane,rail,deck,pond,floorAt,deckAt,BLOCK,towers,parked,bricks,cones,crayons,marbles} from './playroom.js'
 const {abs,min,max,hypot,sin,cos,PI,floor}=Math
 const clamp=(x,l,h)=>max(l,min(h,x))
@@ -46,7 +47,7 @@ const playroom=[
  ...crayons.map(([x,z,turn,tint])=>({kind:'crayon',x,z,lift:.17,pitch:PI/2,turn,tint,mass:.02,core:0,friction:.4,shapes:[['cylinder',[1.15,.17],[0,0,0]]]})),
  ...marbles.map(([x,z,tint])=>({kind:'marble',x,z,lift:.3,tint,mass:.035,core:0,friction:.3,shapes:[['sphere',[.3],[0,0,0]]]}))
 ]
-export const debris=[[],kitchen,playroom,[]]
+export const debris=[[],kitchen,playroom,[],yardDebris]
 
 // ---- Fixed posts --------------------------------------------------------------
 // Trestle legs under one run of track: every tenth frame, both sides, wherever
@@ -83,6 +84,7 @@ export function solids(course,ground,extra=[]){
  for(const [x,z] of anchors[course]){stand(x,z,.14,1.02);list.at(-1).anchor=true}
  for(const strip of runways[course])stand(...sockAt(strip),.06,2.4)
  for(const post of extra)stand(...post)
+ if(course===4)for(const post of yardPosts)stand(...post)
  if(course===1){
    for(const [z,...ends] of poles)for(const x of ends){stand(x,z,.63,.24);stand(x,z,.1,5.6)}
    for(const x of [-1.89,1.89])for(const z of [-13.3,-8.7])span(x,z,.05,3,5.3)

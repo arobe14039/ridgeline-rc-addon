@@ -2,6 +2,7 @@ import {createWorld} from './jolt.js'
 import {items,anchors,span,ramp,hook} from './shared.js'
 import {surface,paperHeight,offTable} from './tabletop.js'
 import {playHeight,playItems,offRoom} from './playroom.js'
+import {yardHeight} from './yard.js'
 import {vehicles as fleet} from './models.js'
 import {tune} from './tuning.js'
 import {createHoist,swing,carry} from './hoist.js'
@@ -150,7 +151,7 @@ export function sharedRoom(room){
  }
  function anchor(index){
    const [x,z]=anchors[room.course][index]
-   return [x,(room.course===3?0:room.course===2?playHeight(x,z):room.course?fixed(x,z):rockLevels[index])+.8,z]
+   return [x,(room.course===4?yardHeight(x,z):room.course===3?0:room.course===2?playHeight(x,z):room.course?fixed(x,z):rockLevels[index])+.8,z]
  }
  function connect(s,b,index){
    const p=hook(s.state,!!b),q=b?hook(b.state):anchor(index)

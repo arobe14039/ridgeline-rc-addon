@@ -4,6 +4,7 @@ import {Vector3 as V} from './node_modules/three/build/three.module.js'
 import {flight,curve} from './wings.js'
 import {offTable} from './tabletop.js'
 import {desk} from './playroom.js'
+import {fence} from './yard.js'
 const {abs,sin,cos,hypot,round,atan2}=Math
 export const RUNWAY={length:24,width:5.4}
 // Centre and take-off heading, on the flattest open ground of each course.
@@ -11,7 +12,8 @@ export const runways=[
  [{name:'Dry Lake strip',x:-.1,z:81,a:-1.309}],
  [{name:'Countertop strip',x:54,z:84.6,a:0},{name:'Paddock strip',x:10,z:26.8,a:Math.PI/2}],
  [{name:'Playmat strip',x:-3,z:14,a:0},{name:'Bed Top strip',x:-30.6,z:-42,a:-Math.PI/2}],
- [{name:'Test strip',x:-24,z:44,a:-Math.PI/2}]
+ [{name:'Test strip',x:-24,z:44,a:-Math.PI/2}],
+ [{name:'Patio strip',x:0,z:81,a:-Math.PI/2}]
 ]
 // Threshold: wheels just inside the near end.
 export function threshold({x,z,a,y},inset=1.9){
@@ -24,7 +26,8 @@ export const zones=[
  {x0:-92,x1:92,z0:-92,z1:92,pad:9,ceiling:44},
  {x0:-64,x1:64,z0:-59,z1:103,pad:14,ceiling:42,open:offTable},
  {x0:-122,x1:122,z0:-110,z1:110,pad:12,ceiling:62,solid:underDesk},
- {x0:-54,x1:54,z0:-54,z1:54,pad:7,ceiling:36}
+ {x0:-54,x1:54,z0:-54,z1:54,pad:7,ceiling:36},
+ {x0:-88,x1:88,z0:-88,z1:88,pad:fence-90,ceiling:52}
 ]
 // The ground a plane can touch: the desk top counts, the drop beside the
 // kitchen counter does not.
@@ -47,7 +50,9 @@ const plans=[
  {id:'bedroom-rings',course:2,name:'Bedroom Rings',points:[
   [-2.6,6,-14],[12,11,-38],[34,15.5,-49],[62,12,-37],[86,12,-10],[90,14,24],[80,14,50],[55,13.5,56.5],[28,12,56],[-6,8,61],[-38,8,57],[-59,13,28],[-46,13,2],[-32,20,-24],[-34,20,-46]]},
  {id:'training-rings',course:3,name:'Training Rings',points:[
-  [6,5,44],[32,7,36],[42,8,10],[36,9,-18],[12,11,-34],[-16,14,-34],[-38,14,-18],[-44,10,8],[-30,7,28]]}
+  [6,5,44],[32,7,36],[42,8,10],[36,9,-18],[12,11,-34],[-16,14,-34],[-38,14,-18],[-44,10,8],[-30,7,28]]},
+ {id:'yard-rings',course:4,name:'Backyard Rings',points:[
+  [27,7,76],[50,9.5,56],[63,9,26],[61,10,-8],[56,14,-40],[34,20,-64],[2,23.5,-75],[-30,19.5,-64],[-54,13,-44],[-61,9,-12],[-58,7.5,20],[-49,9,48],[-22,8.5,63]]}
 ]
 // Same shape as every other trial. Gate 0 is the painted line on the runway,
 // so the take-off counts. The last ring stops the clock.

@@ -9,8 +9,9 @@ import {buildWorld} from '../ridgeline/app/world.js'
 import {surface,paperHeight} from '../ridgeline/app/tabletop.js'
 import {playHeight} from '../ridgeline/app/playroom.js'
 import {labHeight} from '../ridgeline/app/lab.js'
+import {buildYard} from '../ridgeline/app/yard.js'
 const STEP=1/180,plane=vehicles[5]
-const heights=[buildWorld().height,surface(paperHeight),playHeight,labHeight].map((h,i)=>airGround(i,h))
+const heights=[buildWorld().height,surface(paperHeight),playHeight,labHeight,buildYard()].map((h,i)=>airGround(i,h))
 const craft=(height=()=>0)=>({p:new V(),v:new V(),q:new Q(),omega:new V(),height,model:plane,steer:0,wheels:Array(4).fill({length:.3})})
 const upright=s=>new V(0,1,0).applyQuaternion(s.q).y
 function fly(s,seconds,controls,each){
