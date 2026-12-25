@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.54.0
+
+- The Polaris Sportsman 570 now matches studio photos from the side as well as the front. The side panels close the gap ahead of the seat, and the fender legs, footwells and floorboards sit where they do on the real one.
+- It has the model name on the cowl, the round drive cover, wrap-around tail lamps, the boxed rear frame and the drive's warm-air duct.
+
 ## 1.53.0
 
 - New vehicle: a 1987 Kawasaki KDX200 dirt bike, modeled from photos of a restored one. It has the lime green plastics, blue seat and tool bag, blue fork gaiters, black two-stroke with its expansion chamber, spoked 21 and 18 inch wheels, chain, disc brake and period decals. The RC antenna is the only addition.

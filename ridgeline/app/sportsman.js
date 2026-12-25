@@ -5,8 +5,8 @@ import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeo
 import {mat,group,mesh,box,disc,ring,bake,texture,rcAntenna,lensGlass} from './vehicle.js'
 // 2025 Polaris Sportsman 570 Premium in Storm Gray, drawn in inches: 50.5 in
 // wheelbase, z = 0 midway between the axles, nose toward -z, driver's left at
-// -x. Panel corners were measured from Polaris's front-left studio picture by
-// solving its camera from the wheels, with the suspension hanging as shown there.
+// -x. Panel corners were measured from Polaris's studio pictures of the front
+// left and the side, with the suspension hanging as shown there.
 const {PI,sin,cos,abs,min,max,sqrt,hypot,sign}=Math,tau=2*PI,V=T.Vector3
 const HUB=13,AXLE=25.25
 // The body rides this much lower on its springs than in the picture.
@@ -209,48 +209,53 @@ function bodywork(p,m,paint){
   f:[0,31.9,-38.5],g:[4.4,31.9,-38.4],h:[7.2,33.4,-37.6],i:[9.4,35.2,-36.2],j:[15.2,36.9,-32.4],k:[18.6,37.1,-30.6],
   l:[0,29.7,-38.2],n:[3.7,29.7,-38.1],o:[5.6,31.8,-37.9]
  },['a b g f','b c i h','b h g','c d j i','d e k j','f g n l','g h o n'],{t:.5,r:.26,inside:[0,33,-24]})
- // Front fender: top strip, crease, outer face and the leg down to the footwell.
+ // Front fender: top strip, crease, outer face and the leg behind the wheel.
  pair(p,paint,{
-  a:[18.4,37.9,-30.2],b:[19,37.2,-27.4],c:[19.3,37.5,-23.8],d:[19.4,36.7,-22.6],e:[19.4,36.9,-17.8],f:[19,38.2,-16.4],g:[18.7,38.4,-12.6],
-  h:[21,35.9,-31],i:[21.1,36.5,-25],j:[21,37.1,-14.2],k:[21.2,34.1,-31.4],l:[21.4,34.7,-23],n:[21.2,35.1,-14],
-  o:[17,35.8,-7],q:[14.4,32.9,-1.2],r:[15,27.9,0],s:[16.1,23.6,-.7],t:[16.4,20.6,-1.1],
-  u:[19.5,32.6,-9.2],v:[18.3,29.4,-4.7],w:[17.6,24.7,-2.6],x:[17.4,20.8,-2]
- },['a b i h','b c d e j i','e f j','f g j','h i l k','i j n l','g o u n j','o q v u','q r w v','r s w','s t x w'],{t:.55,r:.34,inside:[4,30,-14]})
- // Side panel under the seat, then the flare round the rear wheel.
+  a:[18.4,37.9,-30.2],b:[19.4,37.2,-27.6],c:[20,37.5,-24.6],d:[20.6,36.8,-23.6],e:[21.2,37,-20.4],f:[21.2,38.2,-19.3],g:[22.4,38.4,-16.6],
+  h:[21,35.9,-31],i:[22.2,36.5,-26],j:[23.3,37.1,-17.4],k:[21.2,34.1,-31.4],l:[22.6,34.7,-25],n:[24,35.1,-18.4],
+  o:[22.4,33.4,-11.7],q:[21.9,29.2,-9.7],r:[22.3,24.6,-9.4],s:[22.5,21.4,-9.1],v:[23.7,30.6,-13.8],w:[23.7,25.4,-11.9],x:[23.3,21,-10.4]
+ },['a b i h','b c d e j i','e f j','f g j','h i l k','i j n l','g o v n j','o q w v','q r s x w'],{t:.55,r:.34,inside:[4,30,-14]})
+ // Side panel: from the cowl and the fender leg back under the seat.
  pair(p,paint,{
-  a:[12.4,35.4,12.6],b:[13.4,38.4,18],c:[17.6,38.1,17.6],d:[17.4,32.6,15.4],e:[17.2,28.5,14.3],f:[16.3,26.6,2.2],g:[15.4,31.3,5],h:[14.9,34.5,13.4],
-  i:[13.8,33.9,5.2],j:[14.9,27,1.7],
-  k:[20.2,37.5,17.8],l:[21.3,32.3,14.2],n:[21.4,27.5,13],o:[21.6,37.2,18.6],q:[22.3,34.6,19.2],r:[22.5,32.3,16.9],s:[22.5,27.8,15.8]
- },['h a b c d','g h d e f','i a h g','i g f j','c k l d','d l n e','k o r l','o q r','l r s n'],{t:.6,r:.55,inside:[4,32,8]})
+  g:[22.2,38.2,-16.5],o:[22.2,33.4,-11.5],q:[21.7,29.2,-9.5],r:[22.1,24.6,-9.2],s:[22.2,21.8,-8.9],
+  A:[12,40.2,-17.4],B:[11,40.7,-9.6],C:[9.3,39.3,-3.4],V:[15.4,37.2,-15],U:[14.2,36.8,-7.6],a:[21.3,33.8,-10.8],b:[16.1,36.7,-13.5],c:[15.2,36.4,-7.9],d:[14.3,33.5,-5.1],e:[20.9,30.7,-9.3],Y:[13,33,-4],Z:[13,27.4,-3.4],D:[10.2,35.2,1.4],E:[10.2,31.8,6],F:[10.8,33.2,12],
+  G:[10.2,28,10],H:[11.2,25.3,9.6],K:[11.8,28.9,3],L:[14.4,25.4,-4.2]
+ },['g A V o','A B U V','B C U','U C D Y','o V b a','V U c b','U Y d c','Y q e d','q o a e','a b c d e','q Y Z r','r Z L s','Y D E K Z','Z K L','E F G H K'],{t:.5,r:.4,inside:[0,31,0]})
+ // Heel side of the rear fender: a broad face behind the rider's leg, then the
+ // flare round the rear wheel.
+ pair(p,paint,{
+  a:[14.8,38.5,16.2],b:[13.2,35.3,13.2],c:[12,31.7,11],d:[11.1,25.6,9.7],e:[19.4,38.3,16.3],f:[19.3,32.6,13],g:[19.4,28.6,11.4],
+  h:[21.5,37.3,17.2],i:[22.2,32.3,13.2],j:[22.7,27.3,11.2],k:[23.1,34.8,18.5],l:[24.1,32.1,14.4],n:[24.2,27.8,13.1]
+ },['a e f c b','c f g d','e h i f','f i j g','h k l i','i l n j'],{t:.6,r:.5,inside:[6,34,30]})
  // Rear fender running back to the tail.
  pair(p,paint,{
-  a:[20.2,37.5,17.8],b:[21,37.8,21.4],c:[21,37.3,23],d:[21,37.4,27],e:[20.8,38.8,29.6],f:[19.8,40.1,41.8],g:[19.4,38.6,43.8],
-  h:[21.6,37.2,18.6],i:[22,36.7,25],j:[21.7,37.8,31],k:[20.6,39.1,41.9],l:[22.3,34.6,19.2],n:[21.9,35.6,28],o:[20.7,36.6,38.4],q:[19.9,37.7,42.4],
-  r:[13,39.8,43.6],s:[13,38,45]
- },['a b i h','b c d i','d e j i','e f k j','f g k','h i n l','i j n','j k o n','k q o','k g q','f r s g'],{t:.55,r:.32,inside:[0,40,30]})
+  a:[19.4,38.3,16.3],b:[21,38,20.4],c:[21.4,37.4,22.2],d:[21.7,37.6,26],e:[22,38.8,28.2],f:[21.6,40.1,39],g:[21.4,38.7,40.8],
+  h:[21.5,37.3,17.2],i:[22.7,36.7,24],j:[22.8,37.8,29.4],k:[22.4,39.1,39.2],l:[23.1,34.8,18.5],n:[23.1,35.6,26.6],o:[22.8,37,35.4],q:[22,37.9,39.8],
+  r:[13,39.9,40.8],s:[13,38.2,41.8]
+ },['a b i h','b c d i','d e j i','e f k j','f g k','h i n l','i j n','j k o n','k q o','k g q','f r s g'],{t:.55,r:.32,inside:[0,40,28]})
 }
 function plastics(p,m){
  // Front storage lid and rack deck.
  pair(p,m.plastic,{
   a:[0,35.2,-37.4],b:[5.2,35.2,-37.1],c:[9.2,37.4,-34.5],d:[0,37.7,-35],e:[3.9,37.8,-34.8],f:[6.6,38.7,-33],
   g:[0,39,-31],h:[6.4,39.4,-30.4],i:[14,38.3,-32.2],j:[18,38.7,-30],k:[17.6,39.7,-27],l:[11.4,40,-27],
-  n:[0,40,-27.4],o:[6,40.1,-27.2],q:[19.2,40.3,-20],r:[19,40.5,-14],s:[16.8,40.3,-11.8],t:[11,40.4,-11.6],u:[11,40.4,-20],
-  J:[18.9,37.9,-30.2],K:[20.2,38,-27.6],L:[20.2,38.3,-24.4],Q:[20.3,38.4,-18.6],R:[20.2,38.7,-14],S:[17.6,38.6,-11.4],U:[20,37,-24],W:[20,37,-18.4]
+  n:[0,40,-27.4],o:[6,40.1,-27.2],q:[20.6,40.2,-22],r:[21,40.3,-18],s:[18.8,40.2,-15.6],t:[11,40.4,-14],u:[11,40.4,-21],
+  J:[18.9,37.9,-30.2],K:[20.2,38,-27.6],L:[20.8,38.3,-25],Q:[21.8,38.3,-20.6],R:[22.1,38.6,-17.4],S:[19.6,38.5,-15]
  },['a b e d','b c f e','d e h g','e f h','g h o n','f i l o h','c i f','i j k l','k q u l','q r s t u','i J j','j J K k','k K L Q q','q Q R r','r R S s'],{t:.7,r:.3,inside:[0,30,-24]})
  // Recessed lid field and the ribs pressed into it.
  both(s=>{
   for(let i=0;i<4;i++)box(p,m.plastic,s*13.6,40.35-.02*i,-24.6+3.3*i,5.4,.5,1.7,.16)
   // Dark cargo-anchor pockets with a steel bar in the skirt.
-  box(p,m.deep,s*19.45,37.9,-21.4,1.2,1.5,4.4,.3);rod(p,m.steel,.2,[s*20.2,38,-23],[s*20.2,38,-19.9])
-  box(p,m.deep,s*20.5,38.6,25,1.2,1.6,3.8,.3);rod(p,m.steel,.2,[s*21,38.6,23.6],[s*21,38.6,26.6])
-  box(p,m.deep,s*19.6,39.8,37,1.2,1.3,3.4,.3);rod(p,m.steel,.2,[s*20.1,39.9,35.6],[s*20.1,39.9,38.4])
+  box(p,m.deep,s*20.5,38,-23,1.2,1.5,4.4,.3);rod(p,m.steel,.2,[s*21.2,38,-24.6],[s*21.5,38,-21.5])
+  box(p,m.deep,s*21,38.6,24,1.2,1.6,3.8,.3);rod(p,m.steel,.2,[s*21.6,38.6,22.6],[s*21.7,38.6,25.6])
+  box(p,m.deep,s*21.2,39.7,34.6,1.2,1.3,3.4,.3);rod(p,m.steel,.2,[s*21.7,39.8,33.2],[s*21.6,39.8,36])
  })
  // Rear rack deck with raised pads.
  pair(p,m.plastic,{
-  a:[0,40,25],b:[12.6,40.1,20.6],c:[16.8,40.3,14.4],d:[19.4,40,17],e:[20.3,40.2,24],f:[19.8,41.2,33],g:[18.2,42.1,42.2],h:[0,42.3,43.6],
-  B:[12.8,39.1,20],C:[17.8,38.5,13.2],D:[20.4,37.9,17],E:[21.2,38,24],F:[20.7,39,30.4],G:[19.1,40.4,43],H:[0,40.4,44.6]
+  a:[0,40,25],b:[12.6,40.1,20.6],c:[16.8,40.3,14.4],d:[19.4,40,17],e:[20.8,40.2,23],f:[21,41.2,31],g:[19.9,42.1,39.4],h:[0,42.3,40.8],
+  B:[12.8,39.1,20],C:[17.8,38.5,13.2],D:[20.4,37.9,17],E:[21.8,38,23.2],F:[21.9,39,28.6],G:[20.8,40.4,40.2],H:[0,40.4,41.6]
  },['a b c d e f g h','b B C c','c C D d','d D E e','e E F f','f F G g','g G H h'],{t:.6,r:.3,inside:[0,30,28]})
- for(const [x,z,w,d] of [[16,20.4,5,4.4],[14,27,8.4,7],[13.6,36,8,7.6],[0,29,15,8.4],[0,38.4,15,6.4]])for(const s of x?[-1,1]:[1]){
+ for(const [x,z,w,d] of [[16,20,5.4,4],[14.4,26,9,6.4],[14.4,34.2,9,7],[0,28,15,8],[0,36.4,15,6]])for(const s of x?[-1,1]:[1]){
   const y=39.4+(z-23)*.143+.45
   const pad=box(p,m.plastic,s*x,y,z,w,1.1,d,.35);pad.rotation.x=-.142
   for(const k of [-1,0,1]){const rib=box(p,m.panel,s*x,y+.52-k*d*.27*-.143,z+k*d*.27,w-1.8,.24,.5,.1);rib.rotation.x=-.142}
@@ -260,27 +265,29 @@ function plastics(p,m){
   a:[0,40.1,-28],b:[5.4,40,-27.4],c:[5,42.3,-24.6],d:[0,42.6,-25],e:[5.4,42.9,-10],f:[0,43.2,-10],
   g:[10.6,40,-25.4],h:[11.4,40.2,-11],i:[8.6,38.6,-3.2],j:[0,39.3,-2.6]
  },['a b c d','d c e f','b g c','c g h e','e h i','f e i j'],{r:.35,t:.5,inside:[0,30,-16]})
- // Tank sides that carry the cowl down to the frame.
- pair(p,m.panel,{a:[11.2,40.1,-11],b:[8.6,38.7,-3.2],c:[8.8,34,2],d:[11.4,33.4,-11],e:[11.6,34,-24],f:[10.6,39.9,-25]},['a b c d','f a d e'],{t:.5,r:.35,inside:[0,36,-10]})
- // Footwell: inner wall, ribbed heel board, floor and the splash guard.
+ // Footwell: inner wall, front wall, the heel board and the ribbed floor.
  pair(p,m.panel,{
-  a:[14.8,27,1.2],b:[16.2,26.4,2.2],c:[17.1,28.3,14.3],d:[16.6,17.4,12.8],e:[16.2,16,-.6],f:[15.2,16,-1.2],h:[15.5,15.4,-2]
- },['a b e f','b c d e','a f h'],{t:.5,r:.3,inside:[4,22,6]})
+  K:[11.8,28.9,3],L:[14.4,25.4,-4.2],H:[11.2,25.4,9.7],s:[22.3,21.6,-9],i:[12.4,16.6,-7],k:[12.4,16.4,8],v:[22.8,17.2,-8.6],
+  g:[19.4,28.5,11.5],f:[19.6,17.4,8.3]
+ },['L K H k i','s L i v','H g f k'],{t:.5,r:.3,inside:[0,22,2]})
  pair(p,m.plastic,{
-  c:[17.1,28.3,14.3],d:[16.6,17.4,12.8],k:[21.3,27.3,13],l:[21.2,17.6,11.4],n:[22.4,27.6,15.9],o:[22.3,24,14.4],q:[22,17.2,12.8],
-  e:[16.2,16,-1],r:[20.6,15.3,-2.8],s:[21.7,15.6,9.4],t:[20.8,13.9,-2.9],u:[22,14.2,9.6],v:[16,14.2,-2.6]
- },['c k l d','k n o q l','d l s r e','l q u s','r s u t','e r t v'],{t:.55,r:.32,inside:[0,30,20]})
+  g:[19.4,28.5,11.5],f:[19.6,17.4,8.3],j:[22.7,27.2,11.3],o:[23.3,16.6,8.3],n:[24.2,27.7,13.2],q:[24.2,18.4,9.4],
+  i:[12.4,16.6,-7],k:[12.4,16.4,8],v:[23,17.1,-8.4],t:[22.4,14.5,-5.2],u:[23.2,15.3,8.4],w:[12.4,14.4,-5]
+ },['g j o f','j n q o','i v o f k','v t u o','o q u','w t v i'],{t:.55,r:.3,inside:[0,30,24]})
  both(s=>{
-  for(let i=0;i<4;i++){const b=box(p,m.plastic,s*18.9,15.62+.05*i,-.2+2.5*i,4.4,.34,.5,.12);b.rotation.z=s*-.09}
-  for(const [x,y,z] of [[16.5,26.1,3.1],[21.95,26.6,14.3],[21.8,18.4,12.2]])disc(p,m.deep,s*x,y,z,.42,.5,14).rotation.set(0,0,PI/2)
+  for(let i=0;i<6;i++)box(p,m.plastic,s*20.2,17.15,-6.2+2.3*i,4.6,.4,.5,.12)
+  for(const [x,y,z] of [[23.6,26.4,12.2],[23.6,19,9]])disc(p,m.deep,s*x,y,z,.42,.5,14).rotation.set(0,0,PI/2)
  })
- // Liner behind the front wheel, open to the wheel side.
+ // Round drive cover, on the left only.
+ const cover=group(p,-12.6,20.6,1);cover.rotation.y=-PI/2
+ for(const [r,z,h,k] of [[4.2,0,.9,'plastic'],[3.5,.35,.9,'panel'],[1.9,.6,.9,'plastic']]){const o=mesh(cover,new T.CylinderGeometry(r-.25,r,h,40),m[k],0,0,z);o.rotation.x=PI/2}
+ // Liner behind the front wheel, creased down the middle.
  pair(p,m.deep,{
-  a:[20,35.8,-14.4],b:[8,36.4,-15],c:[17.2,30,-5.4],d:[7.6,30,-6],e:[16.4,21,-2.4],f:[7.6,21,-3.4],g:[15.4,14.6,-3.6],h:[7.6,14,-4.6],i:[20,36,-31],j:[8,36,-32]
- },['a b d c','c d f e','e f h g','a b j i'],{t:.3,r:.2,inside:[12,60,30]})
- pair(p,m.panel,{a:[16.6,34.8,-12.0],b:[19.5,34.9,-12.0],c:[15.0,26.6,-6.0],d:[16.2,24.8,-4.0],e:[17.2,21.6,-2.0],f:[17.6,31.0,-7.0],g:[15.2,23.8,-6.0],h:[15.9,22.7,-4.0]},['a b f c','c f d','c d h g','d e h'],{t:.4,r:.25,inside:[12,40,20]})
+  a:[23.2,35,-18.2],b:[16,35.4,-15.6],c:[8,36.4,-16.4],d:[22.9,30.4,-13.4],e:[16,29.4,-10.6],f:[8,30,-11.4],g:[23,25.2,-11.6],h:[16,23,-9.4],i:[8,21,-9.6],
+  j:[22.6,17,-9.4],k:[8,14,-9.8],l:[21,35.4,-31],n:[8,36,-32]
+ },['a b e d','b c f e','d e h g','e f i h','g h i k j','a b c n l'],{t:.3,r:.2,inside:[12,60,30]})
  // Inner rear arch.
- pair(p,m.deep,{a:[21.4,36.6,20],b:[8,38,20],c:[21.8,28,16.4],d:[8,28,15.4],e:[17,17,13.4],f:[8,17,13],g:[19.6,38.4,42],h:[8,39.4,42]},['a b d c','c d f e','a b h g'],{t:.3,r:.2,inside:[12,60,0]})
+ pair(p,m.deep,{a:[22.6,35.4,19],b:[8,37.4,19],c:[23.6,28,14],d:[8,28,14],e:[20,17,10.4],f:[8,17,10.4],g:[21.4,38.2,39],h:[8,39.4,40]},['a b d c','c d f e','a b h g'],{t:.3,r:.2,inside:[12,60,0]})
  box(p,m.deep,0,30,4,15,14,20,1)
 }
 function face(p,m,lamp){
@@ -355,18 +362,18 @@ function bars(p,m){
  block(p,m.coat,shelf,shelf.map(([x,y,z])=>[-x,y,z]),.12)
  for(const x of [-3.2,1.6]){const h=disc(p,m.deep,x,22.5,-42.08,.45,.12,16);h.scale.x=1.35}
  // Front rack rail: low over the lid, high along the sides.
- const L=[[0,40.2,-35.7],[5.2,40.2,-35.6],[10.2,41.7,-34],[14.8,42,-30.6],[18.2,42.2,-26],[19,42.7,-21],[19,42.6,-18.2],[19,40,-16.6]]
+ const L=[[0,40.2,-35.7],[5.2,40.2,-35.6],[10.2,41.7,-34],[14.8,42,-30.6],[18.2,42.2,-26],[19.8,42.7,-22],[20,42.6,-19.8],[20,40,-18.4]]
  pipe(p,m.coat,.46,[...L.toReversed(),...L.slice(1).map(([x,y,z])=>[-x,y,z])],1.4)
  both(s=>{
   const q=a=>flip(s,a)
   pipe(p,m.coat,.36,q([[4.2,40.2,-35.6],[3.4,37.4,-34.2]]));pipe(p,m.coat,.36,q([[18.2,42.2,-26],[18.2,39.4,-26]]));pipe(p,m.coat,.36,q([[11.8,41.8,-32.8],[11.6,38.4,-32]]))
   // Tie-down loops.
-  pipe(p,m.coat,.25,q([[18.9,42.5,-19.6],[17.6,41.1,-19.6],[17.6,41.1,-22.4],[18.9,42.5,-22.4]]),.6)
+  pipe(p,m.coat,.25,q([[19.8,42.5,-20.6],[18.5,41.1,-20.6],[18.4,41.1,-23.4],[19.6,42.5,-23.4]]),.6)
   pipe(p,m.coat,.25,q([[14.6,42,-30.8],[13.4,40.8,-29.6],[15,40.8,-27.6],[16.6,42.1,-28.2]]),.6)
   // Rear extender rail.
-  pipe(p,m.coat,.46,q([[18.8,39.8,21.8],[18.7,42,23.8],[18.4,43.6,31.6],[17.2,45,43.4],[15.4,45.3,46],[0,45.4,46.6]]),1.6)
-  pipe(p,m.coat,.36,q([[17.4,44.8,42],[17.6,41.6,41]]));pipe(p,m.coat,.36,q([[8,45.4,46.4],[7,42,43.2]]))
-  pipe(p,m.coat,.25,q([[18.3,43.8,33.4],[17,42.4,33.6],[16.9,42.6,36.4],[18,44.2,36.8]]),.6);pipe(p,m.coat,.25,q([[12.4,45.4,46.2],[12.4,43.8,45.2],[9.6,43.8,45.2],[9.6,45.4,46.4]]),.6)
+  pipe(p,m.coat,.46,q([[19.6,39.8,21],[19.6,42,22.8],[19.7,43.6,29.8],[19.2,45,40.2],[17.4,45.3,42.4],[0,45.4,43]]),1.6)
+  pipe(p,m.coat,.36,q([[19.3,44.8,39],[19.2,41.6,38]]));pipe(p,m.coat,.36,q([[8,45.4,42.9],[7,42,40.2]]))
+  pipe(p,m.coat,.25,q([[19.6,43.8,31.4],[18.3,42.4,31.6],[18.3,42.6,34.2],[19.5,44.2,34.6]]),.6);pipe(p,m.coat,.25,q([[12.4,45.4,42.8],[12.4,43.8,41.8],[9.6,43.8,41.8],[9.6,45.4,42.9]]),.6)
  })
 }
 function seat(p,m){
@@ -386,47 +393,68 @@ function seat(p,m){
  both(s=>pipe(p,m.panel,.12,range(1,stations.length-2,14).map(t=>{const [z,top,w]=at(t);return [s*(w+.03),top-1.35,z]}),.2,6))
 }
 function badges(p,m,paint){
- // Black, white and blue 570 plate ahead of the side panel.
- const art=flipped=>decal(512,640,c=>{
+ // Black, white and blue plate under the seat, and the model name on the cowl.
+ const art=flipped=>decal(512,512,c=>{
   if(flipped){c.translate(512,0);c.scale(-1,1)}
-  c.fillStyle='#0c0d0f';c.beginPath();c.moveTo(20,130);c.lineTo(490,36);c.lineTo(490,330);c.lineTo(120,410);c.fill()
-  c.fillStyle='#1657c8';c.beginPath();c.moveTo(140,440);c.lineTo(470,366);c.lineTo(450,600);c.lineTo(230,560);c.fill()
+  c.fillStyle='#0c0d0f';c.beginPath();c.moveTo(20,150);c.lineTo(500,20);c.lineTo(500,250);c.lineTo(90,330);c.fill()
+  c.fillStyle='#1657c8';c.beginPath();c.moveTo(110,365);c.lineTo(490,285);c.lineTo(440,480);c.lineTo(250,450);c.fill()
   if(flipped){c.translate(512,0);c.scale(-1,1)}
-  c.transform(1,flipped?.2:-.2,0,1,0,flipped?0:104)
-  letters(c,'SPORTSMAN',flipped?40:80,92,390,32,8,'#c7ccd0',.2);letters(c,'570',flipped?60:130,158,320,128,34,'#fff',.2)
+  c.transform(1,flipped?.22:-.22,0,1,0,flipped?0:112)
+  letters(c,'570',flipped?90:140,110,290,110,32,'#fff',.2)
  })
+ const name=flipped=>decal(1024,512,c=>{
+  if(flipped){c.translate(1024,0);c.scale(-1,1)}
+  c.fillStyle='#101113';c.beginPath();c.moveTo(20,150);c.lineTo(1000,30);c.lineTo(860,200);c.lineTo(190,490);c.fill()
+  if(flipped){c.translate(1024,0);c.scale(-1,1)}
+  c.transform(1,flipped?.16:-.16,0,1,0,flipped?20:150)
+  letters(c,'SPORTSMAN',flipped?250:170,70,600,54,12,'#d5dadd',.2);letters(c,'570',flipped?400:220,160,400,92,28,'#fff',.2)
+ })
+ const maker=decal(1024,160,c=>letters(c,'POLARIS',30,30,960,100,22,'#e6eaec',.2))
  for(const s of [-1,1]){
-  sheet(p,paint,flip(s,[[13.7,33.2,0],[13.6,34.2,5.4],[14.9,27,1.9],[14.9,27.4,.5]]),.4)
-  const a=[s*14.05,33.7,s<0?-.1:5.2],b=[s*14.05,33.7,s<0?4.9:-.1],c=[s*15.25,27.5,s<0?.2:4]
-  c[2]=s<0?-.1:5.2
-  sticker(p,art(s>0),a,b,c)
-  for(const [x,y,z] of [[14.3,33,4.6],[15,28.4,2.6]])disc(p,m.deep,s*x,y,z,.3,.4,12).rotation.set(0,0,PI/2)
-  // Star badge and gray inserts on the cowl.
+  const put=(m,tl,tr,bl)=>sticker(p,m,...flip(s,[tl,tr,bl]))
+  // Seen from the right the nose is on the right, so the corners swap.
+  if(s<0){put(art(false),[11,32,4.6],[11,32,9.6],[12.3,27.6,4.6]);put(maker,[21.2,26.1,-8.5],[14.4,28.2,-4],[21.3,24.8,-8.5])}
+  else{put(art(true),[11,32,9.6],[11,32,4.6],[12.3,27.6,9.6]);put(maker,[14.4,28.2,-4],[21.2,26.1,-8.5],[14.5,26.9,-4])}
+  // The model name sits flat on the facet between cowl and fender.
+  const on=(u,v)=>vec([12,40.2,-17.4]).lerp(vec([11,40.7,-9.6]),u).lerp(vec([15.4,37.2,-15]).lerp(vec([14.2,36.8,-7.6]),u),v).add(new V(.17,.17,.03)).toArray()
+  put(name(s>0),...s<0?[on(.2,.08),on(1.14,.08),on(.2,.98)]:[on(1.14,.08),on(.2,.08),on(1.14,.98)])
+  for(const [x,y,z] of [[10.7,32,11.2],[10.7,28,9.4]])disc(p,m.deep,s*x,y,z,.3,.4,12).rotation.set(0,0,PI/2)
+  // Star badge on the cowl.
   const star=decal(128,128,c=>{c.fillStyle='#f3f5f7';c.fillRect(6,14,116,100);c.fillStyle='#1f4fb4';c.beginPath();for(let i=0;i<8;i++){const a=i*PI/4,r=i%2?16:50;c.lineTo(64+r*sin(a),64-r*cos(a))}c.fill()})
   sticker(p,star,s<0?[-5.75,42.05,-24.3]:[5.75,42.05,-22.6],s<0?[-5.75,42.05,-22.6]:[5.75,42.05,-24.3],s<0?[-7.4,41.35,-24.4]:[7.4,41.35,-22.5])
-  sheet(p,paint,flip(s,[[10.7,40.4,-24.4],[7.6,41.8,-20.4],[6.6,42.6,-14],[7.8,42.2,-10.8],[11.5,40.6,-11.2]]),.4)
   // Rear side reflector.
-  const r=group(p,s*22.1,36.9,28.4);r.rotation.set(-.12,s*PI/2,0);box(r,m.red,0,0,0,3.4,1.1,.5,.12)
+  const r=group(p,s*23.1,36.8,27);r.rotation.set(-.12,s*PI/2,0);box(r,m.red,0,0,0,3.4,1.1,.5,.12)
  }
 }
 function tail(p,m){
- // Smoked lamp boxes hang under each fender end.
+ // Dark corner pieces under each fender end, with a lamp that wraps round to the back.
  both(s=>{
-  const q=a=>flip(s,a)
-  block(p,m.smoke,q([[19.9,35.4,27],[19.6,33,30],[19.2,33.2,33],[18.6,35.6,42.4],[19,37.4,43.6],[19.8,36.4,38]]),q([[13,35.4,27],[13,33,30],[13,33.2,33],[12.4,35.6,43],[12.4,37.6,44.4],[13,36.4,38]]),.25)
-  const l=group(p,s*15.8,36.3,43.6);l.rotation.x=.4;box(l,m.deep,0,0,-.2,6.2,2,.6,.3);box(l,m.lamp,0,.1,.14,5.2,1.1,.25,.12);for(let i=-3;i<=3;i++)box(l,m.red,i*.75,.1,.25,.1,1.15,.14)
+  const side=[[30.4,37],[35.6,38.4],[41.6,38.4],[41.8,37.7],[40,37.2],[37.7,31.2],[36.2,31],[33.2,34.2]],x=y=>19.4+(y-31)*.4
+  block(p,m.panel,side.map(([z,y])=>[s*x(y),y,z]),side.map(([z,y])=>[s*13,y,z]),.25)
+  const lens=[[35.6,37.3],[38.2,37],[38.5,34.9],[37.7,34.1],[35.7,36.1]]
+  block(p,m.smoke,lens.map(([z,y])=>[s*(x(y)+.12),y,z]),lens.map(([z,y])=>[s*(x(y)-.4),y,z]),.12)
+  const beam=[[36,36.6],[38,36.3],[38.1,35.8],[36.2,36.1]];block(p,m.lamp,beam.map(([z,y])=>[s*(x(y)+.2),y,z]),beam.map(([z,y])=>[s*x(y),y,z]),.05)
+  const l=group(p,s*17,35.5,39.5);l.rotation.x=.37;box(l,m.smoke,0,0,-.1,6.4,3,.5,.3);box(l,m.lamp,0,.4,.1,5.4,.7,.25,.12);box(l,m.red,0,-.7,.08,5.4,.8,.25,.12);for(let i=-3;i<=3;i++)box(l,m.deep,i*.75,.4,.2,.08,.75,.1)
  })
- // Tail panel, plate bracket, receiver hitch and rear guard.
- block(p,m.panel,mirror([[12.6,39.8,43.6],[12.4,35.4,43],[7,32.6,41.4]]),mirror([[12.6,39.8,42.4],[12.4,35.4,41.8],[7,32.6,40.2]]),.3)
- for(let i=0;i<5;i++)box(p,m.deep,0,34.6+i*.8,43.2+i*.12,12,.3,.3,.1)
- box(p,m.frame,0,14.6,37.4,3,2.6,8,.2);box(p,m.deep,0,14.6,41.3,1.7,1.4,.4);ring(p,m.frame,0,14.6,41.2,1.5,.35,4).rotation.z=PI/4
- both(s=>{pipe(p,m.frame,.7,flip(s,[[1.4,14.6,38.6],[5.2,16.4,38.2],[6.4,24,38.6],[6.4,32.4,40]]),2);rod(p,m.steel,.3,[s*1.6,14.6,39.4],[s*2.1,14.6,39.4])})
+ // Tail panel between them, and the receiver hitch low on the frame.
+ block(p,m.panel,mirror([[13,38.4,41.4],[13,35.2,39.4],[8,33.4,38.4]]),mirror([[13,38.4,40.2],[13,35.2,38.2],[8,33.4,37.2]]),.3)
+ for(let i=0;i<4;i++)box(p,m.deep,0,34.6+i*.8,39.3+i*.5,12,.3,.3,.1)
+ box(p,m.frame,0,14.8,33.6,3,2.6,8,.2);box(p,m.deep,0,14.8,37.5,1.7,1.4,.4);ring(p,m.frame,0,14.8,37.4,1.5,.35,4).rotation.z=PI/4
+ both(s=>{pipe(p,m.frame,.6,flip(s,[[1.4,14.8,35.4],[5,15.4,33],[6,16.4,29.6]]),1.5);rod(p,m.steel,.3,[s*1.6,14.8,35.6],[s*2.1,14.8,35.6])
+  // Upper rear frame: a boxed rail that ends in a gusset.
+  box(p,m.frame,s*6.6,30,25.4,1.2,1.4,17,.15)
+  const end=[[33.4,30.7],[37.3,30.7],[37.3,25.2],[36.2,25.2],[32.4,29.3]];block(p,m.frame,end.map(([z,y])=>[s*7.2,y,z]),end.map(([z,y])=>[s*6.6,y,z]),.1)
+  rod(p,m.frame,.55,[s*6.6,30.4,23],[s*6.8,37.4,23]);rod(p,m.frame,.55,[s*6.6,30.4,36.4],[s*7.4,35,36.8])
+ })
+ box(p,m.frame,0,30,36.7,13.6,1.2,1,.12)
+ // Belt drive's warm-air duct, left side only.
+ pipe(p,m.panel,2.6,[[-13,17,14.4],[-13.4,25,16.6],[-13.6,32.2,16.8]],3,20);ring(p,m.deep,-13.4,25,16.6,2.62,.14,28).rotation.x=PI/2
 }
 function machinery(p,m){
  // Frame rails, uprights and the tubular bulkheads.
  both(s=>{
   const q=a=>flip(s,a)
-  pipe(p,m.frame,.75,q([[4.4,28.4,-34.6],[4.6,18,-34.4],[5.6,12.8,-31],[7.2,12.2,-14],[7.4,12.2,14],[6,13,29],[5.6,18,37],[5.6,33.4,38]]),2.5)
+  pipe(p,m.frame,.75,q([[4.4,28.4,-34.6],[4.6,18,-34.4],[5.6,12.8,-31],[7.2,12.2,-14],[7.4,12.2,14],[6,13,28.6],[5.8,18,30.4],[6,30,30.4]]),2.5)
   pipe(p,m.frame,.7,q([[4.6,28.4,-34.6],[8.4,33.4,-24.6],[7.6,35.4,-12],[7,34.6,4],[7.6,35.8,22],[6.4,34.4,38]]),2)
   pipe(p,m.frame,.65,q([[7.2,12.4,-14],[8,24,-16.6],[8.6,33.4,-24]]),2);pipe(p,m.frame,.65,q([[7.4,12.4,14],[8,24,18],[7.6,35.6,22]]),2)
   // Strut towers, front and rear.
@@ -618,7 +646,7 @@ export function buildSportsman(scene,model){
  const dress=o=>{const c=o.clone();c.traverse(q=>{if(own.has(q.material))q.material=own.get(q.material)});return c}
  const shell=group(p,0,lift,0);shell.scale.setScalar(inch);shell.add(dress(kit.body))
  const post=group(shell,0,41,-13),bars=dress(kit.bars);post.add(bars)
- const whip=rcAntenna(p,16*inch,lift+41.4*inch,39.6*inch,paint)
+ const whip=rcAntenna(p,16*inch,lift+41.4*inch,37*inch,paint)
  whip.scale.setScalar(.82)
  const wheels=model.corners.map(([x,z])=>{
   const mount=group(p,x,-spec.ride,z),tire=group(mount),end=z>0?1:0,s=sign(x),w=dress(kit.wheels[end])
