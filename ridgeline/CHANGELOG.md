@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.42.1
+
+- The MG Midget's side lettering now reads "Rescues Edition", matching its owner's car.
+
 ## 1.42.0
 
 - The MG Midget now wears its owner's side decals on both sides: the black band, the white line running into a big MG octagon, and "Roberts Rescue" ahead of the rear wheels.
