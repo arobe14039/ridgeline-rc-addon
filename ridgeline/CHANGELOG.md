@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.21.0
+
+- Added optional time trials on Kitchen Cup and Playroom Speedway with a lap clock, checkpoints and split times against your best lap.
+- Each ground vehicle keeps its best lap in the browser. A translucent ghost replays that lap with the parts that set it.
+- Retry at once with B, D-pad left or the on-screen button. Recovering keeps the lap running.
+
 ## 1.20.0
 
 - Smoothed remote vehicle position and heading, including vertical motion during jumps and helicopter lifts. Protected collision impulses from delayed snapshots and kept recoveries immediate.

@@ -1,0 +1,107 @@
+// Drives real laps in the browser: HUD, saved best, ghost, retry and exit.
+// Set SHOTS to a folder to keep screenshots.
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+;(async()=>{
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']})
+ try{
+ const page=await b.newPage({viewport:{width:1280,height:720}})
+ page.setDefaultTimeout(120000)
+ const errors=[]
+ page.on('pageerror',e=>{errors.push(e.message);console.log(e.message)})
+ await page.route('**/game.js',async r=>{
+   const response=await r.fetch()
+   const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replaceAll('gl.compileAsync(','Promise.resolve(')
+     .replace('const input=run?{}:controller(dt)','const input=window.autopilot?follow():controller(dt)')
+     .replace('if(selection||course)trailCamera','if(!window.draw);else if(selection||course)trailCamera')+`
+function follow(){
+ if(course===2){const {brake,...input}=pilot(sim);if(brake)input.brake=true;return input}
+ const e=.2,d=raceLine(x,z),gx=(raceLine(x+e,z)-raceLine(x-e,z))/(2*e),gz=(raceLine(x,z+e)-raceLine(x,z-e))/(2*e)
+ const pull=max(-1,min(1,d*.35)),turn=atan2(-(gz-pull*gx),gx+pull*gz)-a
+ return {gas:window.gas??.5,steering:max(-1,min(1,atan2(sin(turn),cos(turn))*1.6))}
+}
+window.tick=n=>{for(let i=0;i<n;i++)frame(last+1000/60);return [x,z,course,selection]}
+window.until=(text,seconds)=>{for(let i=0;i<seconds*60;i++){frame(last+1000/60);if($('trialNote').textContent.includes(text))return $('trialNote').textContent}return null}
+window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return gl.domElement.toDataURL('image/jpeg',.9)}`
+   await r.fulfill({response,body})
+ })
+ const shot=async name=>{
+   if(!process.env.SHOTS)return
+   // The HUD is live DOM, so freeze the canvas pixels behind it.
+   const src=await page.evaluate(()=>shoot())
+   await page.evaluate(src=>{const i=new Image();i.id='still';i.src=src;i.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:-2';document.body.append(i);return i.decode()},src)
+   await page.screenshot({path:process.env.SHOTS+'/'+name+'.png'})
+   await page.evaluate(()=>document.getElementById('still').remove())
+ }
+ const text=id=>page.textContent('#'+id)
+ await page.goto((process.env.GAME_URL||'http://localhost:3000')+'/?room=trial-'+Date.now())
+ await page.waitForFunction(()=>window.tick&&document.querySelector('#players').textContent.includes('ONLINE'))
+ await page.click('#menu')
+ await page.getByRole('button',{name:/Apex 27/}).click()
+ await page.click('#menu')
+ await page.click('#trialStart')
+ assert.equal(await page.isVisible('#trial'),true)
+ assert.equal(await text('trialBest'),'NO BEST YET')
+ assert.equal(await text('trialNote'),'Cross the line to start')
+ await shot('grid')
+ await page.evaluate(()=>window.autopilot=true)
+ assert.match(await page.evaluate(()=>until('First lap',120)),/First lap \d:\d\d\.\d{3}$/)
+ const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('trial:1:apex-27')))
+ assert.ok(saved.path.length>1000)
+ // A recovery keeps the lap running. A practice start cancels it.
+ await page.evaluate(()=>tick(120))
+ await page.keyboard.press('r')
+ await page.evaluate(()=>tick(30))
+ assert.notEqual(await text('trialTime'),'0:00.000')
+ await page.click('#menu')
+ await page.getByRole('button',{name:'Waffle Run triple'}).click()
+ await page.evaluate(()=>tick(1))
+ assert.equal(await text('trialTime'),'0:00.000')
+ // Retry, chase the ghost and beat it.
+ await page.keyboard.press('b')
+ const [x]=await page.evaluate(()=>tick(1))
+ assert.ok(Math.abs(x+12)<1)
+ await page.evaluate(()=>{window.gas=.45;tick(400)})
+ await shot('ghost')
+ await page.keyboard.press('b')
+ await page.evaluate(()=>{window.gas=.6;tick(300)})
+ assert.match(await page.evaluate(()=>until('−',60)),/^−\d/)
+ assert.match(await page.evaluate(()=>until('New best',120)),/New best/)
+ await shot('best')
+ const faster=await page.evaluate(()=>JSON.parse(localStorage.getItem('trial:1:apex-27')))
+ assert.ok(faster.time<saved.time)
+ // Changing vehicle restarts with that vehicle's own record.
+ await page.evaluate(()=>window.autopilot=false)
+ await page.click('#menu')
+ await page.getByRole('button',{name:/Summit 01/}).click()
+ assert.equal(await text('trialBest'),'NO BEST YET')
+ await page.click('#trialExit')
+ assert.equal(await page.isVisible('#trial'),false)
+ await page.click('#menu')
+ await page.getByRole('button',{name:/Apex 27/}).click()
+ await page.click('#menu')
+ assert.match(await text('trialStart'),/best 0:\d\d\.\d{3}/)
+ await page.click('#courses button:nth-of-type(3)')
+ await page.waitForFunction(()=>tick(1)[2]===2)
+ await page.click('#menu')
+ await page.click('#trialStart')
+ await shot('playroom-grid')
+ await page.evaluate(()=>window.autopilot=true)
+ assert.match(await page.evaluate(()=>until('First lap',200)),/First lap/)
+ await page.evaluate(()=>window.autopilot=false)
+ await page.keyboard.press('b')
+ await page.evaluate(()=>{window.autopilot=true;tick(330)})
+ await shot('playroom-ghost')
+ await page.setViewportSize({width:390,height:780})
+ await page.evaluate(()=>tick(60))
+ await shot('phone')
+ // The helicopter has no lap.
+ await page.setViewportSize({width:1280,height:720})
+ await page.evaluate(()=>window.autopilot=false)
+ await page.click('#menu')
+ await page.getByRole('button',{name:/Kestrel/}).click()
+ assert.equal(await page.isVisible('#trial'),false)
+ assert.deepEqual(errors,[])
+ console.log('Laps, saved bests, ghost, recovery, retry, vehicle change and exit passed')
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})
