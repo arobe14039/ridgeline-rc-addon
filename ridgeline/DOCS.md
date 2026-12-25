@@ -96,7 +96,9 @@ Drivers can detach with T or D-pad right. The magnet ignores aircraft, trucks in
 
 ## Time trials
 
-On Kitchen Workshop or Playroom Speedway, pick a ground vehicle, open the trail menu and choose **Time trial**. You start in 4H behind the line. The clock runs from the line, and each finished lap starts the next one.
+On Kitchen Workshop or Playroom Speedway, drive a ground vehicle up to the start line. A challenge appears with the fastest time. Press **X** on the keyboard or controller, or tap the button on a phone, to accept. Near the line, X accepts instead of shifting or joining split screen. Player two on a shared keyboard presses **/**. Drive on to ignore it. You can also open the trail menu and choose **Time trial**.
+
+In free roam, the fastest lap saved in this browser on that circuit drives round as a ghost, whichever vehicle set it. It appears after someone finishes a lap. During a trial it makes way for the ghost of your own best lap in that vehicle. You start in 4H behind the line. The clock runs from the line, and each finished lap starts the next one.
 
 - The number under your best time compares you with your best lap at each checkpoint. Green is ahead, orange is behind.
 - A pale blue ghost drives your best lap. It appears once you have finished a lap and fades when it gets in your way.

@@ -38,7 +38,7 @@ export function localPlayers(resize,canJoin,key,release,flying){
    button.innerHTML='Press <b>X</b> to join'
    release();resize();window.focus()
  }
- const bindings={arrowup:'arrowup',arrowdown:'arrowdown',arrowleft:'arrowleft',arrowright:'arrowright',enter:' ',backspace:'r',period:'c',comma:'g'}
+ const bindings={arrowup:'arrowup',arrowdown:'arrowdown',arrowleft:'arrowleft',arrowright:'arrowright',enter:' ',backspace:'r',period:'c',comma:'g','/':'x'}
  window.addEventListener('keydown',route,true)
  window.addEventListener('keyup',route,true)
  function route(e){
