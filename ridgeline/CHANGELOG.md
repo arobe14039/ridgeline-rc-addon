@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.69.0
+
+- The Backyard has a real sky: photographed clouds with the sun where the light comes from, and trees beyond the fence.
+- The sky no longer stays one flat color after switching to the Backyard from another course.
+
 ## 1.68.0
 
 - **Race** on the home screen now asks whether to create a room or join one by code. The race lobby shows a four-letter room code beside **Invite**, and typing it on another device joins that race.
