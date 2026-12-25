@@ -82,6 +82,8 @@ setInterval(()=>{if(!window.paused)tick(window.rush??1)},16)`
  await layout(ann,desks,'lobby with computer drivers');await layout(bo,phones,'lobby with computer drivers',true)
  for(let n=5;n>=0;n--){await ann.click('[data-key=less]');await bo.waitForFunction(n=>document.querySelector('.rcount b').textContent===String(n),n)}
  assert.equal(await ann.isDisabled('[data-key=less]'),true)
+ // Items would shuffle the places this test counts on. race-items.test.cjs has them.
+ await ann.click('[data-key=items]');await bo.waitForSelector('[data-key=items][aria-pressed=false]')
  // The host switches cups, which swaps the cars on offer for everyone.
  await ann.click('[data-key=cup1]')
  await bo.waitForFunction(()=>state().selection===0)
