@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.35.0
+## 1.36.0
 
 - Winch points, wind socks, sign poles, cacti, bunting poles, arches, track legs and turbo housings are now solid. The wooden train is solid too.
 - Cones, trail signs, toy cars, building bricks, crayons, marbles and most block towers are loose: they tip, roll and scatter when you hit them, and heavier ones slow you down. Tires kick up loose stones at Red Rock Pass.
@@ -9,6 +9,13 @@
 - Loose objects end up in the same place for everyone in a lobby. Starting a trial or choosing Reset loose props puts them back.
 - The helicopter's swinging magnet knocks loose objects around.
 - Nine winch points moved a little so none stands on a trail, runway or starting spot.
+
+## 1.35.0
+
+- Rebuilt the Swift A1 to look like a real balsa and film RC plane: slim fuselage, thin wings with ribs showing under the covering, a clear canopy over a cockpit, carbon landing gear, servo linkages and separate hinged control surfaces.
+- New orange, black and white paint that matches the Kestrel helicopter, with bold bars under the wings.
+- It is now a tail-dragger. It rests on its tail wheel, lifts its tail on the take-off run, then climbs away.
+- The camera follows the plane a little closer.
 
 ## 1.34.0
 

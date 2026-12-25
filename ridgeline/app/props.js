@@ -117,7 +117,7 @@ export function outline(model){
  if(!b){
    const m=model
    b=m.body==='heli'?{w:.66,front:1.42,rear:1.5,low:-.84,high:1.1}:
-     m.body==='plane'?{w:1.6,front:1.4,rear:1.25,low:-.6,high:.35}:
+     m.body==='plane'?{w:1.6,front:1.42,rear:1.6,low:-.6,high:.35}:
      {w:(max(m.track,m.rearTrack??m.track)+m.width)/2,front:m.halfLength??(m.pick?.front?1.76:1.54),rear:m.halfLength??(m.pick?.rear?1.76:1.57),
        low:-(m.radius+m.droop),high:m.roof??(m.body==='jeep'?1:1.17)}
    boxes.set(model,b)

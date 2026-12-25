@@ -9,7 +9,7 @@ const Y=new T.Vector3(0,1,0)
 const ORANGE=0xff5a10,BLACK=0x15171b,WHITE=0xf1efe8,SILVER=0xc3ccd3,STEEL=0x7d868f
 const MAST=1.15,BOOM=.14,TAIL=3.55,RADIUS=3.05,ROOT=.44
 
-function canvas(w,h,draw){
+export function canvas(w,h,draw){
  const c=document.createElement('canvas')
  c.width=w;c.height=h;draw(c.getContext('2d'))
  const t=new T.CanvasTexture(c)
@@ -131,7 +131,7 @@ function livery(){
 
 // Collect parts by finish and bake each finish into one mesh. Colors live in
 // the vertices, so the whole airframe costs a handful of draw calls.
-function assembly(finish){
+export function assembly(finish){
  const lists={},m=new T.Matrix4(),q=new T.Quaternion(),one=new T.Vector3(1,1,1),tint=new T.Color()
  function add(kind,color,geometry,x=0,y=0,z=0,rotation){
    let g=geometry.index?geometry.toNonIndexed():geometry.clone()
@@ -206,7 +206,7 @@ function blade(root,tip,chord,thickness,bands){
  return g
 }
 // Motion blur left behind each blade, with the tip bands drawn as rings.
-function smear(root,tip,bands,strength){
+export function smear(root,tip,bands,strength){
  const slices=72,radii=[root]
  for(const [r] of bands.slice(1))radii.push(r,r)
  radii.push(tip)
@@ -224,7 +224,8 @@ function smear(root,tip,bands,strength){
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
  g.setAttribute('color',new T.Float32BufferAttribute(color,4))
- g.setIndex(index)
+ // Ghosts swap in a lit material, which turns black without normals.
+ g.setIndex(index);g.computeVertexNormals()
  const o=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide}))
  return o
 }
@@ -239,7 +240,7 @@ function gear(teeth,r,h){
 }
 
 let finish
-const finishes=()=>finish??={
+export const finishes=()=>finish??={
  metal:new T.MeshStandardMaterial({vertexColors:true,metalness:.82,roughness:.31}),
  plastic:new T.MeshStandardMaterial({vertexColors:true,metalness:0,roughness:.52}),
  carbon:new T.MeshPhysicalMaterial({map:weave(),metalness:.25,roughness:.42,clearcoat:.7,clearcoatRoughness:.2}),

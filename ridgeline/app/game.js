@@ -1188,7 +1188,7 @@ function flightCamera(dt,touring){
  flightClimb+=(climb-flightClimb)*ease(3)
  const side=new V(1,0,0).applyQuaternion(sim.q),up=new V(0,1,0).applyQuaternion(sim.q)
  flightBank+=((sim.air&&!sim.stunt&&!sim.wreck?atan2(side.y,up.y):0)-flightBank)*ease(4)
- const t=flightHeading+orbit,dist=[6.6,10.5,4.7][view]*max(1,.83/cam.aspect)*(touring?1.3:1)
+ const t=flightHeading+orbit,dist=[5.8,9.6,4.2][view]*max(1,.83/cam.aspect)*(touring?1.3:1)
  cam.position.set(x+dist*sin(t),sim.p.y+[1.9,3.3,1][view]-flightClimb*dist*.6,z+dist*cos(t))
  keepCameraInside()
  if(course!==2)cam.position.y=max(cam.position.y,terrainHeight(cam.position.x,cam.position.z)+.6)
