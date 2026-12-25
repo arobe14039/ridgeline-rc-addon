@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.30.1
+
+- Fixed a thin black and white line that crossed the track and other surfaces on High and Ultra graphics.
+
 ## 1.30.0
 
 - Graphics now has four levels: Low, Medium, High and Ultra. Choose one under Settings in the menu, or press F8 or the home screen button to step through them.
