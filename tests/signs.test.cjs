@@ -21,8 +21,8 @@ const assert=require('node:assert/strict')
        .replace('if(quality.post)trailCamera','if(!window.draw);else if(quality.post)trailCamera')+`
 window.ready=wanted=>{frame(last+1000/60);return !!debris&&!joining&&course===wanted}
 // Not signs: alphabet blocks touch each other, newspaper covers the paper
-// hills, soda cans have foil rims and hold up the bridge, batteries have wires.
-const lettered=words=>words?.some(w=>/[A-Z]{3}/i.test(w))&&!['THE DAILY RC','Fizz','LiPo 3S'].some(w=>words.includes(w))&&words
+// hills, and printed products have rims, handles, wires, fuzz or neighbors.
+const lettered=words=>words?.some(w=>/[A-Z]{3}/i.test(w))&&!['THE DAILY RC','Fizz','LiPo','RIDGE CELL','YARD & DECK','PVC','BIRDIE','COURT 2','Polar King'].some(w=>words.join(' ').includes(w))&&words
 window.inspect=()=>{
  const own=new Set([car.root??car,...rigs.keys()]),faces=[],cells=new Map(),SIZE=2,DEPTH=.35
  const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),n=new T.Vector3(),m=new T.Matrix4()

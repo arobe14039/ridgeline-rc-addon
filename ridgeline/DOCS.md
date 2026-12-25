@@ -227,7 +227,7 @@ The first connected driver in each room hosts it. Open the game menu (Esc or Xbo
 
 Both trucks start in 4H. Shift with G or Xbox X. Use 4L on the ramps and book steps. The edge of the table triggers recovery. Use R or Xbox B to recover manually.
 
-The kitchen panorama and oak texture are adapted from [Brown Photostudio 02](https://polyhaven.com/a/brown_photostudio_02) and [Oak Veneer 01](https://polyhaven.com/a/oak_veneer_01) from Poly Haven, licensed under [CC0](https://polyhaven.com/license).
+The kitchen panorama and oak texture are adapted from [Brown Photostudio 02](https://polyhaven.com/a/brown_photostudio_02) and [Oak Veneer 01](https://polyhaven.com/a/oak_veneer_01) from Poly Haven, licensed under [CC0](https://polyhaven.com/license). The Backyard's photographed surfaces are adapted from Poly Haven's CC0 textures [Rock Boulder Dry](https://polyhaven.com/a/rock_boulder_dry), [Bark Brown 02](https://polyhaven.com/a/bark_brown_02), [Granular Concrete](https://polyhaven.com/a/granular_concrete), [Brown Mud Dry](https://polyhaven.com/a/brown_mud_dry), [Leafy Grass](https://polyhaven.com/a/leafy_grass), [Weathered Planks](https://polyhaven.com/a/weathered_planks) and [Weathered Brown Planks](https://polyhaven.com/a/weathered_brown_planks).
 
 ## Sound
 

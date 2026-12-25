@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.43.0
+## 1.44.0
 
 - The Summit, K10 and Jeep now have complete working drivetrains under them: motor, gears, gearbox, driveshafts, solid axles, steering rods, links and dampers on a ladder frame.
 - Summit: portal axles with drop boxes at each wheel, a two-speed gearbox, four-link suspension and red coilovers.
@@ -9,6 +9,13 @@
 - Everything moves. Gears and driveshafts turn with the wheels, shafts slide and swivel as the axles flex, and the steering rods turn the knuckles. Wheels now lean with their axle.
 - Garage: drag up to look underneath these trucks. Axles, Motor, Final drive and Skid plate open that view, and each motor upgrade looks different. Skid plates are slotted so the gearbox still shows.
 - Driving, clearance and lap times have not changed.
+
+## 1.43.0
+
+- The Backyard's objects are remodeled in detail. Garden gnomes, flamingos, rubber ducks, a pistol transmitter, battery packs, soda cans, paint tins, bottles, pots, balls, sandals, geraniums, pumpkins, the grill, wheelbarrow, cooler, chairs and watering can no longer look like simple rounded shapes.
+- Rocks, bark, logs, timber, fence boards, bricks, concrete, soil and lawn use surfaces made from real photographs.
+- Mud flies as ragged clods instead of round drops, and tree crowns have real leaf shapes.
+- Lettering on lit signs stays readable at the Low graphics level.
 
 ## 1.42.2
 

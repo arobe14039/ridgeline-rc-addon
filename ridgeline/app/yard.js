@@ -498,7 +498,7 @@ export const yardDebris=[
  // Pit crew: drinks, batteries, tools.
  ...[[-8.6,-10.5],[-7,-11.3],[-9.7,-12.1]].map(([x,z],i)=>upright('soda',x,z,.8,1.45,.05,i)),
  ...[[10,-10],[11.6,-11],[10.6,-12.4]].map(([x,z],i)=>({kind:'battery',x,z,turn:.4+i*.7,lift:.36,mass:.3,core:.4,friction:.6,shapes:[['box',[1.6,.36,.6],[0,0,0]]]})),
- {kind:'radio',x:-11.6,z:2.6,turn:1.1,mass:.5,core:1.1,friction:.7,shapes:[['box',[1.7,.55,1.5],[0,.55,.3]],['box',[.8,1.5,.8],[0,1.5,1]],['cylinder',[.42,1.05],[1.7,1.2,-.2],.3]]},
+ {kind:'radio',x:-11.6,z:2.6,turn:1.1,mass:.5,core:1.1,friction:.7,shapes:[['box',[1.25,.3,1.45],[0,.3,.35]],['box',[.5,.95,.5],[0,1.5,.8]],['box',[.95,.6,1.2],[0,2.95,.2],.4],['cylinder',[.3,.9],[1.34,2.8,-.1],.3]]},
  lying('driver',-12,8,.24,2.3,.12,.7),
  // Balls the dog left behind.
  ...[[-21,16],[24,1],[-46,-8],[37,-36],[-25,-24],[14,63]].map(([x,z])=>ball('tennis',x,z,.8,.06)),
