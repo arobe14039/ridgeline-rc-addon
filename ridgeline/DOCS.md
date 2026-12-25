@@ -92,6 +92,14 @@ Choose **1972 MG Midget** in the game menu. The body follows the real Mk III: an
 
 It drives like the Apex, with less power and grip. Accelerate in 4H, and turn while tapping the brake to slide. The low body suits roads, the Kitchen Cup and Playroom Speedway rather than rock climbs, so crawls are for the trucks. The windshield frame is part of the contact shape. The garage adds seat colors to the Apex options.
 
+## Gymkhana Subaru STI
+
+[View the Subaru on the Red Rock Rally](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/gymkhana-subaru.jpg)
+
+Choose **Gymkhana Subaru STI** in the game menu. It copies Travis Pastrana's 2020 Gymkhana car: a 104.3 in wheelbase, 184 in long, with the wide body, canards, side vents, splitter, rear wing, roll cage and full race livery. The RC antenna is the only addition and is cosmetic.
+
+It is made for the Red Rock Rally. It grips dirt better than the Apex and the Midget, turns harder at speed and settles quickly after a crest. Hold the throttle out of bends, and turn while tapping the brake to slide. Time trials and laps work on every course. Crawls are for the trucks. The garage offers the Apex options except body paint, because the livery covers the body.
+
 ## Kestrel H1 rescue helicopter
 
 Choose **Kestrel H1** in the game menu on any course. Release the controls to hover. The Controls button lists the pilot controls in place of the truck garage.

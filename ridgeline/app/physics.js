@@ -92,7 +92,7 @@ export class Crawler {
     const counter=steering*slipAngle<0?min(abs(slipAngle),d.lock):0
     // Upgraded crawlers can outrun their steering. Stock ones never reach this speed.
     const fast=racing?pace*pace:4*max(0,v.x*v.x+v.z*v.z-60)
-    const lock=max(d.lock/(1+.011*fast),counter)
+    const lock=max(d.lock/(1+(d.fade??.011)*fast),counter)
     // Throttle and steering into the turn carry a slide the handbrake started.
     // Lift, straighten or countersteer and the rear tires hook up again.
     const carry=this.driftMix&&!brake&&steering*slipAngle>0?
