@@ -33,6 +33,23 @@ Open **Menu → Settings** and choose a level, or use the **Graphics** button on
 
 Low and Medium reduce resolution further below 32 FPS and restore it above 52 FPS. The interface stays sharp, and physics and network rates are the same at every level. Edge smoothing changes when you reload after switching to or from Low.
 
+## Race mode
+
+**Race** on the home screen joins the open race room. For your own room, use **Start a lobby** and pick **Race cup**. Up to eight drivers race, both split-screen seats included.
+
+| Cup | Tracks | Vehicles |
+|---|---|---|
+| Speed Cup | Kitchen Cup, Backyard Scramble and Red Rock Rally with 3 laps each, Playroom Speedway with 1 | Gymkhana Subaru, Apex 27, MG Midget, KDX200 |
+| Truck Cup | Kitchen Cup, Backyard Scramble and Red Rock Rally with 2 laps each | Summit 01, Jeep CJ-7, Chevrolet K10, Sportsman 570 |
+
+The first driver in the room is the host and picks the cup. Press **Ready** when you have your car. The race starts once everyone is ready, or when the host presses **Start now**. Motor, gearing and battery are factory for everyone; other garage parts and paint stay on.
+
+- Finishes earn 10, 8, 6, 5, 4, 3, 2 and 1 points. The most points after the last track wins. Equal points go to the better single results.
+- After the first track, the leader starts at the back of the grid.
+- Drive through every part of the track in order. If you miss a checkpoint or leave the road, **Recover** (R or B) puts you back.
+- The race ends 45 seconds after the first car finishes. Cars still driving are placed by distance.
+- If you join during a race, you watch the leader and drive in the next one.
+
 ## Home screen and lobbies
 
 Each room supports **eight drivers**, including both split-screen seats. Full rooms appear disabled in the lobby list. If a shared link leads to a full room, choose another lobby or start a private room. A local second player can join once a seat opens.
@@ -43,7 +60,7 @@ The game opens on the home screen. Nothing is sent to the server until you pick 
 
 - **Find a lobby** lists open lobbies with their course and driver count. Type to search by name or course. The list refreshes every few seconds.
 - **Start a new lobby** takes a name of up to 24 characters, a starting course and a visibility. Listed lobbies can be found and joined by anyone who can open the game. Private lobbies never appear in the list. Share the room link from the game menu instead.
-- **Quick play** joins the open session that everyone shares.
+- **Free roam** joins the open session that everyone shares.
 - **Join by code** accepts a full room link or just the code.
 
 A lobby closes when its last driver leaves. Lobby names are visible to anyone who can reach the game, and the list shows at most 50 lobbies. Links that already include a room open straight into that room. Use **Leave to home screen** in the game menu to come back. On a controller, use the D-pad to move, A to confirm and B to go back.

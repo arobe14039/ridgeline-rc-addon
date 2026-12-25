@@ -1,0 +1,307 @@
+// Race mode in the browser: lobby, start, gates, places, results. The rules are in
+// race.js and the room server has the last word on phases and points.
+import {cups,tracks,finishOf,grid,roadSpot,respawnAt,gateAt,Tracker,progress,order,standings,nth,racingLine} from './race.js'
+import {crossing,clock,gap} from './trials.js'
+import {pilot} from './playroom.js'
+import {button,nextFocus} from './menu.js'
+const {max,min,floor}=Math
+const $=id=>document.getElementById(id)
+const make=(tag,className,...parts)=>{
+ const e=document.createElement(tag)
+ if(className)e.className=className
+ e.append(...parts.filter(p=>p!==null&&p!==undefined));return e
+}
+// Cars pass through a car that has just been put back on the road.
+const PHANTOM=2000
+
+export function createRacing({guest,names,notes,card,thumb,send,choose,place,sound,open,leave,split,copyLink,selection,change}){
+ let info=null,self=0,host=false,startAt=null,shown=null,beeps=0,arriving=0
+ let passed=0,sent=0,crossings=[],last=null,missed=false,tracker=null,safe=0,wrong=0,off=0,tipped=0,phantom=0
+ let ranks=[],rankClock=0,note='',call=null,callUntil=0,finished=false,unheard=0,running='',watching=null,key=''
+ const stage=$('raceStage'),body=document.body
+ const me=()=>info?.drivers.find(d=>d.id===self)
+ const cup=()=>cups[info.cup],race=()=>cup().races[info.round],track=()=>tracks[race().course]
+ const lapOf=n=>min(race().laps,max(1,1+floor((n-1)/track().gates.length)))
+ const staged=()=>!!info&&['lobby','results','final'].includes(info.phase)
+ function announce(text,seconds=1.4,tone=''){
+   call=text;callUntil=performance.now()+seconds*1000
+   $('raceCall').textContent=text;$('raceCall').dataset.tone=tone
+   // Restart the animation.
+   $('raceCall').hidden=true;void $('raceCall').offsetWidth;$('raceCall').hidden=false
+ }
+ // Ignore the server's idea of the car until it has heard about this one.
+ let picked=-Infinity
+ function pick(index,refit){picked=performance.now();choose(index,refit);send({car:index})}
+ // Tell the server what it has not heard, also after a lost connection.
+ function flush(){for(;sent<crossings.length;sent++)send({gate:sent+1,at:crossings[sent]})}
+ function begin(mine){
+   passed=mine?.gates??0;crossings=Array(passed).fill(0);sent=passed
+   last=null;missed=false;finished=mine?.time!=null;safe=passed?gateAt(track(),passed-1):0
+   tracker=new Tracker(track());wrong=off=tipped=0;note='';beeps=0;startAt=null;phantom=0
+   if(mine?.racing)place(passed?roadSpot(track(),respawnAt(track(),passed,safe)):grid(track(),mine.slot))
+ }
+ function receive(next,id,lag,isHost){
+   const before=info
+   const back=self&&self!==id
+   info=next;self=id;host=isHost
+   const mine=me(),{phase}=info
+   // A lost connection comes back under a new id. Repeat what got lost.
+   if(back&&mine){sent=min(sent,mine.gates);if(phase==='race')flush()}
+   // A new race, a new round, or back after a lost connection.
+   const now=info.cup+':'+info.round+':'+(phase==='lobby'?'lobby':['load','count','race'].includes(phase)?'race':'end')
+   if(phase==='lobby'){
+     startAt=null;finished=false;watching=null
+     if(!mine)return
+     if(before?.phase!=='lobby'){
+       // Bring the car you last drove, if this cup allows it.
+       if(cup().cars.includes(selection()))pick(selection(),true)
+       else choose(mine.car,true)
+     }else if(mine.car!==selection()&&performance.now()-picked>800)choose(mine.car)
+     const slot=info.drivers.filter(d=>d.id).indexOf(mine)
+     if(now!==running||before?.phase!=='lobby')place(grid(tracks[cup().races[0].course],slot))
+   }else if(now.endsWith('race')&&(now!==running||!before)){
+     if(mine?.racing&&mine.car!==selection())choose(mine.car,true)
+     begin(mine);arriving=phase==='load'?3:0
+   }
+   running=now
+   if((phase==='count'||phase==='race')&&startAt===null&&info.clock!==null)startAt=performance.now()-info.clock-lag*500
+   if(mine?.time!=null&&!finished)finished=true
+   if(before?.phase!==phase)change()
+   draw()
+ }
+ function crossed(at){
+   passed++;crossings.push(max(0,at));flush();missed=false
+   const total=finishOf(race()),n=track().gates.length
+   if(passed===total){
+     finished=true;rank()
+     announce(info.drivers.filter(d=>d.racing).length>1?'Finish · '+nth(ranks.indexOf(self)+1):'Finish',4,'good');sound.tone(880,.5)
+   }else if(passed>1&&(passed-1)%n===0){
+     const lap=lapOf(passed)
+     if(lap===race().laps)announce('Final lap',2,'hot')
+     sound.tone(1320,.09)
+   }
+ }
+ // Runs on physics steps. `at` is the wall clock of this step, in ms.
+ function step(sim,at){
+   if(!live()||watching)return
+   const {p}=sim,a=last,{gates}=track(),n=gates.length
+   last={x:p.x,y:p.y,z:p.z}
+   if(finished||!a)return
+   if(crossing(gates[passed%n],a,p)>=0)return crossed(at-startAt)
+   if(passed&&!missed)for(let k=1;k<4;k++)if(crossing(gates[(passed+k)%n],a,p)>=0)missed=true
+ }
+ const live=()=>info?.phase==='race'||info?.phase==='count'&&startAt!==null&&performance.now()>=startAt
+ // Keep the last safe place, and notice a car that needs help. Returns true when
+ // it should go back on the road by itself.
+ function watch(sim,dt){
+   if(!live()||finished||watching)return false
+   const p=tracker.find(sim.p),up=1-2*(sim.q.x**2+sim.q.z**2),half=p.half??track().gates[0].half-3
+   const onRoad=tracker.off<half+1.5&&sim.wheels.every(w=>w.load>.06)&&up>.7
+   const speed=sim.v.x*p.dx+sim.v.z*p.dz
+   if(onRoad&&!missed&&speed>1&&passed)safe=p.distance
+   wrong=onRoad&&speed<-2?wrong+dt:0
+   // On another part of the lap counts as off the road too.
+   const t=track(),room=t.length/t.gates.length,along=passed?((p.distance-gateAt(t,passed-1))%t.length+t.length)%t.length:0
+   const astray=along>room*2&&along<t.length-room
+   off=tracker.off>half+2.5||astray?off+dt:0
+   tipped=up<.35&&sim.v.length()<2?tipped+dt:0
+   return tipped>2.5||off>6
+ }
+ // A recovery during a race. Returns false when there is no race to return to.
+ function recover(){
+   if(!info||staged())return !!info
+   if(!live()||watching)return true
+   if(finished){place(roadSpot(track(),track().path[tracker.at].distance));return true}
+   const t=track(),at=respawnAt(t,passed,safe)
+   // Past the loop there can be a gate the car never drove through.
+   while(passed&&passed%t.gates.length&&passed<finishOf(race())-1&&at>=gateAt(t,passed))crossed(performance.now()-startAt)
+   place(roadSpot(t,at));last=null;missed=false;tracker.lost=true
+   wrong=off=tipped=0;phantom=performance.now()+PHANTOM
+   return true
+ }
+ // The driver's inputs, or what replaces them before the start and after the flag.
+ function controls(sim,input){
+   if(!info)return input
+   const mine=me()
+   if(!live()&&info.phase!=='results'&&info.phase!=='final')return {gas:0,steering:0,brake:true,airPitch:0,airRoll:0}
+   if(!finished)return staged()?{gas:0,steering:0,brake:true,airPitch:0,airRoll:0}:input
+   if(!mine?.racing||!tracker)return {gas:0,steering:0,brake:true,airPitch:0,airRoll:0}
+   const auto=race().course===2?pilot(sim):racingLine(track(),sim,tracker,.6)
+   return {gas:auto.gas,steering:auto.steering,brake:!!auto.brake,airPitch:auto.airPitch||0,airRoll:0}
+ }
+
+ // ---- Places ------------------------------------------------------------------
+ let where=()=>null
+ function rank(){
+   const t=track()
+   ranks=order(info.drivers.filter(d=>d.racing).map(d=>{
+     const mine=d.id===self,gates=mine?max(passed,d.gates):d.gates,p=d.id?where(d.id):null
+     return {...d,time:d.time??(mine&&finished&&crossings.length===finishOf(race())?crossings.at(-1)/1000:null),far:p?progress(t,gates,p):gates}
+   })).map(d=>d.id||'gone-'+d.slot)
+   // Without a car in this race, or after the flag, follow the one in front.
+   const mine=me()
+   watching=mine?.racing?null:(info.drivers.find(d=>d.id===ranks.find(id=>info.drivers.find(d=>d.id===id)?.time===null))??info.drivers.find(d=>d.id&&d.id===ranks[0]))?.id??null
+ }
+
+ // ---- Driving display -----------------------------------------------------------
+ function display(show){
+   for(const id of ['race','raceOrder'])$(id).hidden=!show
+   if(!show){$('raceCall').hidden=true;$('raceNote').textContent=''}
+ }
+ function hud(){
+   const now=performance.now(),mine=me(),{laps,name}=race(),field=info.drivers.filter(d=>d.racing)
+   const spot=ranks.indexOf(self)+1
+   // A crossing the server never took: say it again.
+   if(!mine?.racing||mine.gates>=sent)unheard=0
+   else if(!unheard)unheard=now
+   else if(now-unheard>1500){unheard=0;sent=mine.gates;flush()}
+   $('racePlace').textContent=spot||'–'
+   $('raceNth').textContent=spot?nth(spot).slice(String(spot).length):''
+   document.querySelector('.rpos').hidden=!mine?.racing
+   $('raceOf').textContent='of '+field.length
+   $('raceLap').textContent=mine?.racing?'LAP '+lapOf(max(1,passed))+' / '+laps:'WATCHING'
+   const elapsed=mine?.time??(finished&&crossings.length===finishOf(race())?crossings.at(-1)/1000:startAt===null?0:max(0,(now-startAt)/1000))
+   $('raceTime').textContent=clock(elapsed)
+   const text=info.phase==='load'?'Waiting for all drivers':!mine?.racing?'You join in the next race':
+     info.closing!==null&&!finished?'Race ends in '+max(0,Math.ceil((closeAt-now)/1000))+' s':
+     finished?'Waiting for the others':missed?'Missed a checkpoint. '+hint():wrong>1?'Wrong way':off>1.5?'Off the track. '+hint():''
+   if(text!==note){note=text;$('raceNote').textContent=text;$('raceNote').dataset.tone=missed||wrong>1||off>1.5?'bad':''}
+   const rows=ranks.map((id,i)=>[id,i,info.drivers.find(d=>(d.id||'gone-'+d.slot)===id)]).filter(r=>r[2])
+   const mark=rows.map(([id,i,d])=>id+d.name+(d.time!==null)).join()
+   if(mark!==key){
+     key=mark
+     $('raceOrder').replaceChildren(...rows.map(([id,i,d])=>{
+       const li=make('li',id===self?'mine':'',make('i','',String(i+1)),make('b','',d.name))
+       if(d.time!==null)li.append(make('span','','✓'))
+       if(!d.id)li.classList.add('gone')
+       return li
+     }))
+   }
+ }
+ const hint=()=>body.classList.contains('controller')?'Press B to go back':body.classList.contains('touch')?'Tap Recover to go back':'Press R to go back'
+ let closeAt=0,nextAt=0
+ // Once a frame. `at` finds another driver's car.
+ function update(at){
+   if(!info)return
+   where=at
+   const now=performance.now()
+   if(arriving&&!--arriving)send({loaded:true})
+   if(startAt!==null&&!staged()){
+     const left=startAt-now,mark=left>3000?0:left>2000?1:left>1000?2:left>0?3:4
+     if(mark!==beeps){
+       beeps=mark
+       if(mark&&mark<4){announce(String(4-mark),1,'hot');sound.tone(660,.16)}
+       else if(mark===4&&now-startAt<1500){announce('Go!',1.1,'good');sound.tone(1320,.6)}
+     }
+   }
+   if(call&&now>callUntil){call=null;$('raceCall').hidden=true}
+   if(staged()){countdown();return}
+   if(now-rankClock>200||now<rankClock){rankClock=now;rank();hud()}
+ }
+
+ // ---- Lobby and results ----------------------------------------------------------
+ function countdown(){
+   const e=$('raceNext')
+   if(!e)return
+   const left=max(0,Math.ceil((nextAt-performance.now())/1000)),text=info.phase==='results'?'Next: '+cup().races[info.round+1].name+' in '+left+' s':'Back to the lobby in '+left+' s'
+   if(e.textContent!==text)e.textContent=text
+ }
+ // Rebuild without losing the focused button.
+ function show(...parts){
+   const focus=stage.contains(document.activeElement)?document.activeElement.dataset.key:null,scroll=stage.querySelector('.rbody')?.scrollTop??0
+   stage.replaceChildren(...parts)
+   if(stage.querySelector('.rbody'))stage.querySelector('.rbody').scrollTop=scroll
+   const again=focus&&stage.querySelector('[data-key="'+focus+'"]')
+   if(again)again.focus({preventScroll:true})
+   else if(shown!==info.phase)stage.querySelector('.rgo')?.focus({preventScroll:true})
+   shown=info.phase
+ }
+ const act=(label,run,key,options={},className='')=>{
+   const b=button(label,run,options)
+   b.dataset.key=key;if(className)b.className=className
+   return b
+ }
+ function head(title,sub){
+   const tools=make('div','rtools',
+     act('Invite',copyLink,'invite',{icon:'link'}),
+     !guest&&!body.classList.contains('touch')?act(body.classList.contains('duo')?'End split':'Split screen',split,'split',{icon:'split'}):null,
+     act('Settings',()=>open('settings'),'settings',{icon:'settings'}),
+     guest?null:act('Leave',leave,'leave',{icon:'home'}))
+   return make('div','rhead',make('div','',make('h2','',title),make('p','',sub)),tools)
+ }
+ function strip(){
+   return make('ol','rtracks',...cup().races.map((r,i)=>{
+     const li=make('li',info.phase!=='lobby'&&i<=info.round?'done':info.phase==='results'&&i===info.round+1?'next':'',make('b','',r.name),make('span','',r.laps===1?'1 long lap':r.laps+' laps'))
+     li.style.setProperty('--thumbnail','url("'+thumb(r.course)+'")')
+     return li
+   }))
+ }
+ const person=(d,...rest)=>make('li',d.id===self?'mine':d.id?'':'gone',...rest)
+ const picture=index=>{const i=new Image();i.alt='';i.src=card(index);return i}
+ function drawLobby(){
+   const mine=me(),present=info.drivers.filter(d=>d.id),alone=present.length===1,ready=present.filter(d=>d.ready).length
+   const cupsRow=make('div','rcups',...cups.map((c,i)=>{
+     const b=act(c.name,()=>send({cup:i}),'cup'+i,{lead:true,detail:c.note,pressed:i===info.cup});b.disabled=!host&&i!==info.cup;return b
+   }))
+   const cars=make('div','rcars',...cup().cars.map(index=>{
+     const b=act(names[index],()=>{pick(index);draw()},'car'+index,{lead:true,detail:notes[index],pressed:index===selection()})
+     b.prepend(make('span','shot',picture(index)));return b
+   }))
+   const list=make('ul','rlist',...present.map(d=>person(d,picture(d.car),make('b','',d.name),make('span','',names[d.car]),make('i',d.ready?'yes':'',d.ready?'Ready':'Choosing'))))
+   const go=alone?act('Start race',()=>send({ready:true}),'go',{icon:'flag'},'rgo'):mine.ready?act('Not ready',()=>send({ready:false}),'go',{},'rgo wait'):act('Ready',()=>send({ready:true}),'go',{icon:'flag'},'rgo')
+   const foot=make('div','rfoot',make('p','',alone?'You are the only driver so far. Invite friends or race alone.':ready+' of '+present.length+' ready. The race starts when everyone is.'),
+     act('Garage',()=>open('garage'),'garage',{icon:'garage'}),
+     host&&!alone?act('Start now',()=>send({start:true}),'force',{}):null,go)
+   show(head('Race lobby',host?'You host this race and pick the cup.':'The host picks the cup.'),
+     make('div','rbody',make('section','rcup',make('h3','','Cup'),cupsRow,strip()),make('section','rcar',make('h3','','Your car'),cars,make('p','rfair','Everyone races on factory motor, gearing and battery.')),make('section','rpeople',make('h3','','Drivers'),list)),foot)
+ }
+ function table(rows,cells){
+   return make('ol','rtable',...rows.map((d,i)=>person(d,make('i','',String(i+1)),picture(d.car),make('b','',d.name),...cells(d,i))))
+ }
+ function drawResults(){
+   const raced=info.drivers.filter(d=>d.place!==null).sort((a,b)=>a.place-b.place),[first]=raced,mine=me()
+   const total=standings(info.drivers.filter(d=>d.places.length)),last=info.phase==='final'
+   const lap=table(raced,(d,i)=>[make('span','',d.time===null?'Did not finish':i?gap(d.time-first.time):clock(d.time)),make('em','',d.gain?'+'+d.gain:'0')])
+   const cupTable=table(total,d=>[make('em','',d.points+(d.points===1?' point':' points'))])
+   const single=make('section','',make('h3','',last?'Last race':'This race'),lap),whole=make('section','',make('h3','',cup().name+' standings'),cupTable)
+   const waiting=info.drivers.filter(d=>d.id&&!d.ready).length
+   const go=mine.ready?act('Waiting for '+waiting+(waiting===1?' driver':' drivers'),()=>{},'go',{},'rgo wait'):act(last?'Back to the lobby':'Continue',()=>send({ready:true}),'go',{icon:last?'retry':'play'},'rgo')
+   const next=make('p','');next.id='raceNext'
+   const winner=total[0]
+   const top=last?make('section','rwinner',picture(winner.car),make('div','',make('small','',cup().name.toUpperCase()+' WINNER'),make('strong','',winner.name),make('span','',names[winner.car]+', '+winner.points+' points'))):null
+   show(head(last?'Final standings':mine.place?'You finished '+nth(mine.place):'Results',race().name+', race '+(info.round+1)+' of '+cup().races.length),
+     make('div','rbody results',top,...last?[whole,single]:[single,whole],last?null:make('section','rwide',strip())),
+     make('div','rfoot',next,go))
+   countdown()
+ }
+ function draw(){
+   const on=staged()
+   const now=performance.now()
+   if(info.closing!==null)closeAt=now+info.closing
+   if(on&&info.clock!==null)nextAt=now+info.clock
+   body.classList.add('race')
+   body.classList.toggle('staged',on)
+   stage.hidden=!on;display(!on)
+   $('mode').textContent=info.phase==='lobby'?'RACE LOBBY':cup().name.toUpperCase()+' '+(info.round+1)+'/'+cup().races.length
+   if(!on){shown=null;stage.replaceChildren();rank();hud()}
+   else if(me())info.phase==='lobby'?drawLobby():drawResults()
+ }
+ // Arrow keys, or W A S D for a player who shares the keyboard.
+ function press(k){
+   const list=[...stage.querySelectorAll('button:enabled')].filter(b=>b.getClientRects().length)
+   const move={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]}[k]
+   if(move)focusNext(list,...move)
+   else if(k===' '||k==='enter'){if(stage.contains(document.activeElement))document.activeElement.click();else list[0]?.focus()}
+ }
+ function focusNext(list,dx,dy){
+   const at=list.indexOf(document.activeElement),next=list[nextFocus(list.map(b=>b.getBoundingClientRect()),at,dx,dy)]
+   next?.focus();next?.scrollIntoView({block:'nearest'})
+ }
+ return {receive,step,watch,recover,controls,update,press,
+   get on(){return !!info},get staged(){return staged()},get watching(){return watching},
+   // The lobby and the results show the car from a slowly turning camera.
+   get touring(){return staged()},
+   get drives(){return !!info&&(info.phase==='lobby'||!!me()?.racing)},
+   get phantom(){return performance.now()<phantom},
+   get live(){return live()}}
+}

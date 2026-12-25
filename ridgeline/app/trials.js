@@ -31,7 +31,7 @@ function circuit(id,name,points,length,half,spacing,start){
    const {x,z,y,dx,dz}=points[k]
    gates.push({x,z,y,dx,dz,half:points[k].half??half})
  }
- return {id,course:id,name,gates,start,length,version:fingerprint(points)}
+ return {id,course:id,name,gates,start,length,path:points,version:fingerprint(points)}
 }
 function kitchen(){
  const first=cupPath.findIndex(p=>p.x>=-9.8)
