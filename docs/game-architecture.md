@@ -19,7 +19,7 @@ Source files are under [ridgeline/app](../ridgeline/app).
 
 | Component | Files | Design responsibility |
 | --- | --- | --- |
-| Game loop and UI | game.js, index.html, home.js, touch.js | Input, menus, camera, HUD, maps, fullscreen, lobby browser and attract mode |
+| Game loop and UI | game.js, index.html, home.js, touch.js, menu.js | Input, menus, camera, HUD, maps, fullscreen, lobby browser and attract mode |
 | Vehicles | models.js, vehicle.js, tuning.js, garage.js | Vehicle dimensions, procedural bodywork, upgrades, garage preview, statistics and locally saved builds |
 | Dynamics | jolt.js, physics.js, drivetrain.js, height.js | Jolt integration, contacts, terrain sampling, wheel slip, gearing, differentials and air control |
 | Flight and recovery | helicopter.js, rescue.js, shared.js | Hover and flight, winches, magnetic pickups, anchors and towing |

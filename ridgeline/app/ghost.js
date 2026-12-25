@@ -17,7 +17,7 @@ function checker(){
    new T.MeshStandardMaterial({map,roughness:.8,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}))
 }
 export function createTrials({storage,vehicles,dt,build,fit,pose,start}){
- const hud=$('trial'),label=document.querySelector('header .center small'),free=label.textContent
+ const hud=$('trial'),label=$('mode'),free=label.textContent
  const position=new T.Vector3(),rotation=new T.Quaternion(),forward=new T.Vector3(),spin=[0,0,0,0]
  // One ghost per vehicle, kept between attempts so a retry is instant.
  const ghosts=new Map()
