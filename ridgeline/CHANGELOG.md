@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.58.0
+
+- Added three local garage build slots per ground vehicle and split-screen player, with a second press to replace a saved slot.
+- Added undo for part edits, loads and resets. Compare stock appearance and stats without losing the draft.
+- Added inspection angles and an animated steering and suspension sweep using each vehicle’s existing rig. Garage controls support touch, mouse and Xbox.
+
 ## 1.57.0
 
 - Controller shortcuts for every trial: D-pad left retries from the start and D-pad right exits to free roam. With a controller connected, each direction is shown under its on-screen button.
