@@ -2,10 +2,10 @@
 // credential: a private room is never returned by the list.
 const MAX_NAME=24,MAX_LISTED=50,MAX_KEY=64
 const OPEN={room:'public',name:'Open session'}
-function cleanName(value){
+function cleanName(value,limit=MAX_NAME){
  if(typeof value!=='string')return ''
  const text=value.normalize('NFKC').replace(/[\p{C}\p{Zl}\p{Zp}]/gu,' ').replace(/\s+/g,' ').trim()
- return Array.from(text).slice(0,MAX_NAME).join('').trim()
+ return Array.from(text).slice(0,limit).join('').trim()
 }
 // Name, visibility and starting course apply only when the room is created.
 function createRoom(key,params){

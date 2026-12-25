@@ -1,10 +1,12 @@
 // Trial HUD, start line and ghost cars. Rules and storage are in trials.js.
 import * as T from './node_modules/three/build/three.module.js'
-import {events,Lap,PENALTY,loadBest,loadFastest,saveBest,ghostAt,clock,gap,RATE} from './trials.js'
+import {events,Lap,PENALTY,loadBest,saveBest,ghostAt,clock,gap,RATE} from './trials.js'
 import {createGates} from './gates.js'
 import {createHoops} from './airfield.js'
+import {drawBoard} from './times.js'
 const $=id=>document.getElementById(id)
-const shell=()=>new T.MeshLambertMaterial({color:0x7fdcff,emissive:0x1c7fb8,transparent:true,opacity:.34})
+// Blue is your own best run. Gold is the fastest anyone has driven.
+const shell=gold=>new T.MeshLambertMaterial({color:gold?0xffd060:0x7fdcff,emissive:gold?0xb06a10:0x1c7fb8,transparent:true,opacity:.34})
 function checker(){
  const canvas=document.createElement('canvas')
  canvas.width=256;canvas.height=32
@@ -20,13 +22,15 @@ function checker(){
 }
 // Ghosts further away than this are not drawn.
 const RANGE=60
-export function createTrials({storage,vehicles,dt,build,fit,pose,start}){
+// Key of your own ghost. The record ghosts use their event's id.
+const OWN='own'
+export function createTrials({storage,times,dt,build,fit,pose,start}){
  const hud=$('trial'),label=$('mode'),free=label.textContent
  const position=new T.Vector3(),rotation=new T.Quaternion(),forward=new T.Vector3()
  // Rigs are kept per event and vehicle, so a retry is instant.
  const rigs=new Map(),gates=createGates(),hoops=createHoops()
  let rings=null,flown=1
- let lap=null,event=null,best=null,flash=0,cabled=false
+ let lap=null,event=null,best=null,flash=0,cabled=false,boardTime=0
  // Free roam: the quickest run of each event on this course, on repeat.
  let world=null
  const fastest=new Map(),ghosts=new Map()
@@ -46,63 +50,72 @@ export function createTrials({storage,vehicles,dt,build,fit,pose,start}){
  function record(){
    $('trialBest').textContent=(best?'BEST '+clock(best.time):'NO BEST YET')+(lap.penalty?' · +'+lap.penalty+' S':'')
  }
+ function board(seconds=0){
+   boardTime=seconds
+   drawBoard($('trialBoard'),lap.running&&!seconds?[]:times.board(event.id))
+ }
  function removeGhost(id){
-   ghosts.get(id)?.p.removeFromParent()
+   ghosts.get(id)?.p?.removeFromParent()
    ghosts.delete(id)
  }
- // A ghost wears the parts that set the run, in one translucent material.
  function dress(id,vehicle,run){
    removeGhost(id)
-   if(!run?.rows)return
-   const key=id+':'+vehicle
+   if(run?.rows)ghosts.set(id,{vehicle,build:run.build,rows:run.rows,best:run.time,time:0})
+ }
+ // A ghost wears the parts that set the run, in one translucent material. Its
+ // model is built when it first comes near, because a course can hold many.
+ function appear(id,run){
+   const {vehicle}=run,key=(id===OWN?OWN+event.id:id)+':'+vehicle
    let ghost=rigs.get(key)
    if(!ghost){
      const rig=build(world.scene,vehicle,run.build)
-     ghost={rig,p:rig.p,material:shell(),spin:[0,0,0,0]}
+     ghost={rig,p:rig.p,material:shell(id!==OWN),spin:[0,0,0,0]}
      rigs.set(key,ghost)
    }else if(ghost.build.some((n,i)=>n!==run.build[i]))fit(ghost.rig,vehicle,run.build)
-   Object.assign(ghost,{build:run.build,rows:run.rows,time:0})
+   ghost.build=run.build
+   Object.assign(run,{rig:ghost.rig,p:ghost.p,material:ghost.material,spin:ghost.spin})
    ghost.p.traverse(o=>{
      if(!o.isMesh)return
      o.material=ghost.material
      o.castShadow=o.receiveShadow=false
    })
-   ghost.p.visible=false
    world.scene.add(ghost.p)
-   ghosts.set(id,ghost)
  }
  function begin(next,sim){
-   exit(false)
+   exit()
    event=next;cabled=false
    lap=new Lap(event,dt)
    best=loadBest(localStorage,storage,event.id,sim.model.id)
-   dress(event.id,sim.model.id,best)
+   dress(OWN,sim.model.id,best)
    hud.hidden=false
    label.textContent=event.crawl?'CRAWL TRIAL':event.ring?'RING TRIAL':'TIME TRIAL'
-   record();idle()
+   record();idle();board()
    start(event)
  }
- function exit(resume=true){
+ function exit(){
    if(!lap)return
-   const {id}=event
    lap=event=null
    gates.rest()
-   removeGhost(id)
+   removeGhost(OWN)
    hud.hidden=true
    label.textContent=free
-   if(resume)refresh(id)
  }
- function refresh(id){
-   if(!world||event?.id===id)return
-   const old=fastest.get(id),run=loadFastest(localStorage,id,vehicles)
-   // Someone saved a slower run. Leave the ghost driving.
-   if(run&&ghosts.has(id)&&run.time===old?.time)return
+ async function refresh(id){
+   const run=times.fastest(id)
    fastest.set(id,run)
-   dress(id,run?.vehicle,run)
+   // Someone saved a slower run. Leave the ghost driving.
+   if(run&&ghosts.get(id)?.best===run.time)return
+   const rows=run&&await times.rows(id,run)
+   if(fastest.get(id)===run)dress(id,run?.vehicle,run&&{...run,rows})
+ }
+ // The boards changed, here or on the server.
+ function update(){
+   for(const id of fastest.keys())refresh(id)
+   if(lap&&(boardTime>0||!lap.running))board(boardTime)
  }
  // Call once a course is on screen.
  function roam(course,scene,ground){
-   exit(false)
+   exit()
    for(const id of [...ghosts.keys()])removeGhost(id)
    world={scene}
    const here=events.filter(e=>e.course===course)
@@ -129,26 +142,28 @@ export function createTrials({storage,vehicles,dt,build,fit,pose,start}){
  function moved(recovered){
    if(!lap)return
    if(recovered)lap.fine('recovery')
-   else if(!lap.done){lap.void();idle()}
+   else if(!lap.done){lap.void();idle();board()}
    lap.jump()
  }
  function step(sim,cable){
    if(!lap)return
    // A crawler may winch itself out. Being towed or carried ends the run.
    if(cable&&!(event.crawl&&cable==='own')){
-     if(lap.running){lap.void();record();say('Run cancelled: cable attached','bad',3)}
+     if(lap.running){lap.void();record();board();say('Run cancelled: cable attached','bad',3)}
      lap.jump()
      return
    }
    if(cable&&!cabled)lap.fine('winch')
    cabled=!!cable
    const news=lap.step(sim)
-   if(news==='start'){record();say('')}
+   if(news==='start'){record();say('');board()}
    else if(news==='missed')idle()
    else if(news==='split'){
      const i=lap.splits.length-1
-     if(best){
-       const delta=lap.splits[i]-best.splits[i]
+     // Until you have a time of your own, the record is the one to chase.
+     const rival=best??fastest.get(event.id)
+     if(rival){
+       const delta=lap.splits[i]-rival.splits[i]
        say(gap(delta),delta<0?'good':'bad',2.5)
      }else idle()
    }else if(news==='finish'){
@@ -158,8 +173,10 @@ export function createTrials({storage,vehicles,dt,build,fit,pose,start}){
        best={...finished,build:[...sim.model.settings]}
        const kept=saveBest(localStorage,storage,event.id,sim.model.id,best)
        say(clean+(old?'New best '+clock(best.time)+' ('+gap(best.time-old.time)+')':first+clock(best.time))+(kept?'':' · not saved, browser storage is full'),'good',6)
-       dress(event.id,sim.model.id,best)
+       dress(OWN,sim.model.id,best)
+       times.finish(event.id,{...best,vehicle:sim.model.id})
      }else say(clean+(once?'Run ':'Lap ')+clock(finished.time)+' ('+gap(finished.time-old.time)+')','bad',6)
+     board(8)
      lap.fault=null
      record()
    }
@@ -169,11 +186,18 @@ export function createTrials({storage,vehicles,dt,build,fit,pose,start}){
      record()
    }
  }
- function drawGhost(ghost,row,sim,eye){
-   ghost.p.visible=false
+ // At most one new model a frame, to spread the work.
+ let built=false
+ function drawGhost(id,ghost,row,sim,eye){
+   if(ghost.p)ghost.p.visible=false
    if(!row)return
    position.set(row[0],row[1],row[2])
    const near=position.distanceTo(sim.p)
+   if(!ghost.p){
+     if(near>RANGE||built)return
+     built=true;appear(id,ghost)
+     ghost.p.position.copy(position)
+   }
    if(near>RANGE){ghost.p.position.copy(position);return}
    rotation.set(row[3],row[4],row[5],row[6])
    const travel=forward.set(0,0,-1).applyQuaternion(rotation).dot(ghost.p.position.sub(position))
@@ -200,17 +224,23 @@ export function createTrials({storage,vehicles,dt,build,fit,pose,start}){
    if(lap){
      $('trialTime').textContent=clock(lap.total)
      if(flash>0&&(flash-=elapsed)<=0)idle()
+     if(boardTime>0&&(boardTime-=elapsed)<=0)board()
      if(event.crawl)gates.update(event,lap,elapsed)
    }
+   built=false
    for(const [id,ghost] of ghosts){
-     if(id===event?.id){drawGhost(ghost,lap.running?ghostAt(ghost.rows,lap.time):null,sim,eye);continue}
+     // Both drive with you in a trial, unless the record is your own best.
+     if(id===OWN||id===event?.id){
+       const run=lap.running&&!(id!==OWN&&ghost.best===best?.time)
+       drawGhost(id,ghost,run?ghostAt(ghost.rows,lap.time):null,sim,eye);continue
+     }
      ghost.time=(ghost.time+elapsed)%((ghost.rows.length-1.01)/RATE)
-     drawGhost(ghost,ghostAt(ghost.rows,ghost.time),sim,eye)
+     drawGhost(id,ghost,ghostAt(ghost.rows,ghost.time),sim,eye)
    }
  }
- return {begin,exit,moved,step,draw,roam,bend:(movers,dt)=>gates.bend(movers,dt),
+ return {begin,exit,update,moved,step,draw,roam,bend:(movers,dt)=>gates.bend(movers,dt),
    best:(id,vehicle)=>loadBest(localStorage,storage,id,vehicle),fastest:id=>fastest.get(id),
-   get ghosts(){return [...ghosts.values()].filter(g=>g.p.visible).map(g=>g.p.position)},
+   get ghosts(){return [...ghosts.values()].filter(g=>g.p?.visible).map(g=>g.p.position)},
    get flown(){return lap?.running?lap.next:0},get event(){return event},get active(){return !!lap},
    get next(){
      if(!lap||lap.done||!lap.running&&!event.crawl&&!event.ring)return null

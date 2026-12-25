@@ -18,7 +18,7 @@ function check(boxes,width,height,touch,label){
    a[3]<=b[1]+.5||b[3]<=a[1]+.5||a[4]<=b[2]+.5||b[4]<=a[2]+.5||problems.push(label+': '+a[0]+' overlaps '+b[0])))
 }
 ;(async()=>{
- const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']})
+ const browser=require('./driver.cjs')(await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']}))
  const errors=[]
  async function open(options){
    const page=await browser.newPage(options)
@@ -30,6 +30,8 @@ function check(boxes,width,height,touch,label){
      '\nwindow.tick=n=>{for(let i=0;i<n;i++)frame(last+20);return {z,speed,steer:sim.steer,keys:Object.keys(keys).filter(k=>keys[k]),view}};window.pick=i=>{choose(i);frame(last+20)};window.near=i=>{if(i===5){teleport({...threshold(runways[course][0]),strip:true});frame(last+20);return}teleport({x:-30,z:20,a:0});frame(last+20);teleport({x:-17,z:44,a:-Math.PI/2});frame(last+20)}'
      await r.fulfill({response,body})
    })
+   // Full boards make the tallest prompt and trial display.
+   await page.route('**/times.json*',r=>r.fulfill({json:{store:'0',boards:Object.fromEntries([1,'counter-rings'].map(id=>[id,['Sideways Badger','Midnight Lizard','Mmmmmmmmmmmmmmmm'].map((name,i)=>({name,vehicle:'apex-27',time:61.5+i,build:[],splits:[],ghost:null}))]))}}))
    await page.goto(url+'/?room=layout-'+Date.now()+Math.random())
    await page.waitForFunction(()=>window.tick&&document.querySelector('#players').textContent.includes('ONLINE'))
    await page.evaluate(()=>tick(1))

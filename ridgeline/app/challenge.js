@@ -1,3 +1,4 @@
+import {drawBoard} from './times.js'
 // Start-line prompt. Any activity can offer one: pass a spot on the course,
 // a title, a detail line, whether it is open to this vehicle and what to do
 // when the driver accepts.
@@ -22,7 +23,14 @@ export function createChallenge(guest){
    document.body.classList.toggle('challenged',!!offer)
    if(!offer)return
    $('challengeTitle').textContent=offer.title
-   $('challengeDetail').textContent=offer.detail()
+   refresh()
+ }
+ // Call when the best times change.
+ function refresh(){
+   if(!shown)return
+   const rows=shown.board?.()??[]
+   $('challengeDetail').textContent=shown.detail(rows)
+   drawBoard($('challengeBoard'),rows)
  }
  // Returns true if there was a prompt to accept.
  function accept(){
@@ -33,7 +41,7 @@ export function createChallenge(guest){
    return true
  }
  $('challengeAccept').onclick=accept
- return {accept,get visible(){return !!shown},
+ return {accept,refresh,get visible(){return !!shown},
    set(list){offers=list;declined=null;display(null)},
    // Offer again without driving away first.
    renew(){declined=null},

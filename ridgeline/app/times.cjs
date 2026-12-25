@@ -1,0 +1,126 @@
+// Best times and ghosts shared by everyone on this server. Times live in one
+// JSON file and each ghost in its own, so a new record rewrites little.
+const fs=require('fs'),path=require('path')
+const {randomBytes}=require('node:crypto')
+const {cleanName}=require('./lobby.cjs')
+const {events,LIMIT}=require('./trials.js')
+const {vehicles}=require('./models.js')
+const {clean}=require('./tuning.js')
+const TOP=3,MAX_DRIVER=16,MAX_DRIVERS=100
+// A ghost row is 24 bytes, as base64.
+const MAX_PATH=LIMIT*32,MAX_BODY=MAX_PATH+4096
+const driverName=value=>cleanName(value,MAX_DRIVER)
+const find=id=>events.find(e=>String(e.id)===String(id))
+const isPlayer=id=>typeof id==='string'&&/^[a-f0-9]{32}$/.test(id)
+// The add-on starts as root, because Home Assistant owns /data. Hand one
+// folder in it to the user that owns the game files, then become that user.
+function openStore(root){
+ if(!root||!fs.existsSync(root))return null
+ const dir=path.join(root,'times')
+ try{
+   fs.mkdirSync(dir,{recursive:true})
+   const {uid,gid}=fs.statSync(__filename)
+   if(process.getuid?.()===0&&uid!==0)for(const file of [dir,...fs.readdirSync(dir).map(f=>path.join(dir,f))])fs.chownSync(file,uid,gid)
+   return dir
+ }catch(e){console.error('Best times cannot be saved: '+e.message);return null}
+}
+function dropRoot(){
+ const {uid,gid}=fs.statSync(__filename)
+ if(process.getuid?.()!==0||uid===0)return
+ process.setgroups([gid]);process.setgid(gid);process.setuid(uid)
+}
+function validRun(body){
+ const event=find(body?.event)
+ if(!event||!vehicles.some(v=>v.id===body.vehicle)||!isPlayer(body.player)||!driverName(body.name))return null
+ const {time,splits,path:rows}=body
+ if(!Number.isFinite(time)||time<=0||time>86400)return null
+ if(!Array.isArray(splits)||splits.length!==event.gates.length-(event.crawl||event.ring?2:1))return null
+ if(!splits.every((s,i)=>Number.isFinite(s)&&s>(splits[i-1]??0))||splits.at(-1)>=time)return null
+ if(rows!=null&&(typeof rows!=='string'||rows.length>MAX_PATH||!/^[A-Za-z0-9+/]+={0,2}$/.test(rows)))return null
+ return event
+}
+function createTimes(dir){
+ const file=dir&&path.join(dir,'times.json'),memory=new Map()
+ let store=randomBytes(8).toString('hex'),entries=[]
+ if(file&&fs.existsSync(file))try{
+   const saved=JSON.parse(fs.readFileSync(file,'utf8'))
+   store=saved.store
+   // A changed layout or handling starts a fresh board.
+   entries=saved.entries.filter(e=>find(e.event)?.version===e.version)
+ }catch(e){
+   console.error('Best times could not be read, starting again: '+e.message)
+   try{fs.renameSync(file,file+'.bad')}catch{}
+ }
+ const ghostFile=id=>path.join(dir,id+'.ghost')
+ function save(){
+   if(!dir)return
+   try{
+     fs.writeFileSync(file+'.new',JSON.stringify({store,entries}))
+     fs.renameSync(file+'.new',file)
+     const used=new Set(entries.map(e=>e.ghost&&e.ghost+'.ghost'))
+     for(const name of fs.readdirSync(dir))if(name.endsWith('.ghost')&&!used.has(name))fs.unlinkSync(path.join(dir,name))
+   }catch(e){console.error('Best times were not saved: '+e.message)}
+ }
+ function ranked(event){
+   return entries.filter(e=>String(e.event)===String(event)).sort((a,b)=>a.time-b.time||a.at-b.at)
+ }
+ // One row per name, so a driver's phone and computer count as one.
+ function top(event){
+   const names=new Set()
+   return ranked(event).filter(e=>{
+     const name=e.name.toLowerCase()
+     return !names.has(name)&&names.add(name)
+   }).slice(0,TOP)
+ }
+ function tidy(event){
+   const extra=new Set(ranked(event).slice(MAX_DRIVERS)),best=top(event)
+   entries=entries.filter(e=>!extra.has(e))
+   for(const e of entries)if(String(e.event)===String(event)&&e.ghost&&!best.includes(e)){memory.delete(e.ghost);e.ghost=null}
+ }
+ return {
+   // Player ids stay on the server: whoever knows one can rename its times.
+   list(course){
+     const boards={}
+     for(const {id} of events.filter(e=>e.course===course))
+       boards[id]=top(id).map(({name,vehicle,time,build,splits,ghost})=>({name,vehicle,time,build,splits,ghost}))
+     return {store,boards}
+   },
+   ghost(id){
+     if(!/^[a-f0-9]{16}$/.test(id)||!entries.some(e=>e.ghost===id))return null
+     if(memory.has(id))return memory.get(id)
+     try{return dir&&fs.readFileSync(ghostFile(id),'utf8')}catch{return null}
+   },
+   // Returns null for a bad run, else whether the boards may have changed.
+   submit(body){
+     const event=validRun(body)
+     if(!event||body.version!==event.version)return null
+     const old=entries.find(e=>e.event===event.id&&e.player===body.player)
+     if(old&&old.time<=body.time)return false
+     const entry={event:event.id,version:event.version,player:body.player,name:driverName(body.name),vehicle:body.vehicle,
+       time:body.time,splits:body.splits,build:clean(body.build),at:Date.now(),ghost:null}
+     entries=entries.filter(e=>e!==old)
+     entries.push(entry)
+     if(body.path&&top(event.id).includes(entry)){
+       const id=randomBytes(8).toString('hex')
+       try{
+         if(dir)fs.writeFileSync(ghostFile(id),body.path)
+         else memory.set(id,body.path)
+         entry.ghost=id
+       }catch(e){console.error('A ghost was not saved: '+e.message)}
+     }
+     tidy(event.id);save()
+     return true
+   },
+   rename(player,value){
+     const name=driverName(value)
+     if(!isPlayer(player)||!name)return null
+     const mine=entries.filter(e=>e.player===player&&e.name!==name)
+     if(!mine.length)return false
+     for(const e of mine)e.name=name
+     for(const id of new Set(mine.map(e=>e.event)))tidy(id)
+     save()
+     return true
+   }
+ }
+}
+module.exports={createTimes,openStore,dropRoot,driverName,MAX_BODY,MAX_DRIVER}

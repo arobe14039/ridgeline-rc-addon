@@ -3,7 +3,7 @@
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 ;(async()=>{
- const b=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']})
+ const b=require('./driver.cjs')(await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']}))
  try{
  const page=await b.newPage({viewport:{width:1280,height:720}})
  page.setDefaultTimeout(90000)
@@ -89,7 +89,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  await page.evaluate(()=>{document.querySelector('#menu').click();[...document.querySelectorAll('.pane button')].find(b=>b.textContent.includes('Main runway')).click()})
  await page.evaluate(()=>tick(170))
  assert.equal(await page.evaluate(()=>traffic()),1)
- assert.match(await text('challengeDetail'),/^Fastest \d:\d\d\.\d{3} · Swift A1$/)
+ assert.match(await text('challengeBoard'),/^1Tester\d:\d\d\.\d{3}$/)
  await shot('plane-ghost-'+start)
  // Fly an approach and land with the flaps out.
  if(start===1){

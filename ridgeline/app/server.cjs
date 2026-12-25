@@ -3,7 +3,7 @@ const {createHash}=require('node:crypto')
 // One build revision detects updates. Each resource has its own immutable URL.
 const files=[
  'wings.js','rings.js','airplane.js','airfield.js','render.js','quality.js','lighting.js','surface.js',
- 'network.js','flight.js','hoist.js','lab.js','camera.js','metrics.js','benchmark.js','showcase-k10.jpg','showcase-apex.jpg','showcase-cup.jpg','split.js','height.js','helicopter.js','shared.js','props.js','debris.js','rescue.js','trials.js','ghost.js','touch.js','menu.js','units.js','challenge.js','crawls.js','gates.js','rally.js','rallyscape.js',
+ 'network.js','flight.js','hoist.js','lab.js','camera.js','metrics.js','benchmark.js','showcase-k10.jpg','showcase-apex.jpg','showcase-cup.jpg','split.js','height.js','helicopter.js','shared.js','props.js','debris.js','rescue.js','trials.js','ghost.js','times.js','driver.js','touch.js','menu.js','units.js','challenge.js','crawls.js','gates.js','rally.js','rallyscape.js',
  'jolt.js','vendor/jolt-1.1.2.js','vendor/JOLT-LICENSE.txt',
  'kitchen.js','offroad.js','offroadscape.js','tops.js','workshop.js','tabletop.js','playroom.js','yard.js','backyard.js','garden.js','finds.js','scans.js','scans.bin','scans-kitchen.bin','stunts.js','bedroom.js','toys.js','kitchen.jpg','oak.jpg','red-rock.jpg','workshop.jpg','playroom.jpg','backyard.jpg','game.js','home.js','audio.js','ground.js','garage.js','tuning.js','physics.js','drivetrain.js','driveline.js','vehicle.js','midget.js','jeep.js','gymkhana.js','livery.js','models.js','weather.js','world.js',
  'node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js',
@@ -45,6 +45,29 @@ const html=template.replaceAll('__ASSET_ROOT__/', '/')
  .replace('__IMAGES__',JSON.stringify(Object.fromEntries(Object.entries(urls).filter(([name])=>/\.(jpg|webp|bin)$/.test(name)))))
  .replace('__SOUNDS__',JSON.stringify(Object.fromEntries(Object.entries(urls).filter(([name])=>name.endsWith('.mp3')))))
  .replace('__ENTRY__',prefix+'/game.js').replaceAll('__BUILD_ID__',build)
+const {createTimes,openStore,dropRoot,driverName,MAX_BODY}=require('./times.cjs')
+const times=createTimes(openStore(process.env.RC_DATA??'/data'))
+dropRoot()
+// Small JSON posts from the game itself. The content type keeps other sites
+// from posting through a visitor's browser.
+function receive(req,res,run){
+ if(req.method!=='POST'||!/^application\/json\b/.test(req.headers['content-type']||''))return res.writeHead(405).end()
+ const parts=[]
+ let size=0
+ req.on('data',part=>{
+   size+=part.length
+   if(size<=MAX_BODY)parts.push(part)
+   else if(!res.headersSent){res.writeHead(413,{Connection:'close'}).end();parts.length=0}
+ })
+ req.on('end',()=>{
+   if(res.headersSent)return
+   let changed=null
+   try{changed=run(JSON.parse(Buffer.concat(parts)))}catch{}
+   if(changed===null)return res.writeHead(400).end()
+   res.writeHead(204).end()
+   if(changed)for(const s of hub.clients)if(s.readyState===1)s.send('{"times":true}')
+ })
+}
 const server=require('http').createServer((req,res)=>{
  const path=req.url.split('?')[0]
  res.setHeader('Cache-Control','no-store')
@@ -55,6 +78,14 @@ const server=require('http').createServer((req,res)=>{
    return res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(html.replace('__COURSE__',initial))
  }
  if(path==='/lobbies.json')return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(listLobbies(rooms)))
+ if(path==='/times.json')return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(times.list(+new URL(req.url,'http://local').searchParams.get('course'))))
+ if(path==='/times')return receive(req,res,body=>times.submit(body))
+ if(path==='/driver')return receive(req,res,body=>times.rename(body.player,body.name))
+ if(path.startsWith('/ghosts/')){
+   const ghost=times.ghost(path.slice(8))
+   if(!ghost)return res.writeHead(404).end()
+   return res.writeHead(200,{'Content-Type':'text/plain','Cache-Control':'public, max-age=31536000, immutable'}).end(ghost)
+ }
  if(path==='/build.json')return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({build}))
  const versioned=path.startsWith(prefix+'/')
  const data=immutable.get(req.url)??assets.get(versioned?path.slice(prefix.length):path)
@@ -69,9 +100,10 @@ const rooms=new Map()
 const hub=new WebSocketServer({server,maxPayload:1024})
 function announce(room){
  const host=room.drivers.values().next().value.id
+ const names=Object.fromEntries([...room.drivers].map(s=>[s.id,s.name]))
  let slot=0
  for(const driver of room.drivers){
-   if(driver.readyState===1)driver.send(JSON.stringify({host,course:room.course,revision:room.revision,slot}))
+   if(driver.readyState===1)driver.send(JSON.stringify({host,course:room.course,revision:room.revision,slot,names}))
    slot++
  }
 }
@@ -84,6 +116,7 @@ hub.on('connection',(s,r)=>{
  room.shared??=sharedRoom(room)
  s.full=true
  s.id=++id
+ s.name=driverName(params.get('driver'))||'Driver '+s.id
  room.drivers.add(s)
  s.send(JSON.stringify(s.id))
  announce(room)
@@ -100,6 +133,7 @@ hub.on('connection',(s,r)=>{
      const packet=JSON.parse(data)
      if(packet?.revision!==room.revision)return
      if(Number.isFinite(packet.ping)){s.send(JSON.stringify({pong:packet.ping}));return}
+     if(driverName(packet.name)){s.name=driverName(packet.name);announce(room);return}
      if([0,1,2,3,4].includes(packet.course)&&packet.course!==room.course&&room.drivers.values().next().value===s){
        room.course=packet.course
        room.revision++
