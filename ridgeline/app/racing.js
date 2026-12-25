@@ -18,7 +18,7 @@ const PHANTOM=2000
 
 export function createRacing({guest,names,notes,card,thumb,send,choose,place,sound,open,leave,split,copyLink,code,selection,change}){
  let info=null,self=0,host=false,startAt=null,shown=null,beeps=0,arriving=0
- let passed=0,sent=0,crossings=[],last=null,missed=false,tracker=null,safe=0,wrong=0,off=0,tipped=0,phantom=0
+ let passed=0,sent=0,crossings=[],last=null,missed=false,tracker=null,safe=0,wrong=0,off=0,tipped=0,phantom=0,tries=0
  let ranks=[],rankClock=0,note='',call=null,callUntil=0,finished=false,unheard=0,running='',watching=null,key='',rush=null,nav={},stray=0,flash=-1
  const stage=$('raceStage'),body=document.body
  const me=()=>info?.drivers.find(d=>d.id===self)
@@ -38,7 +38,7 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
  function flush(){for(;sent<crossings.length;sent++)send({gate:sent+1,at:crossings[sent]})}
  function begin(mine){
    passed=mine?.gates??0;crossings=Array(passed).fill(0);sent=passed
-   last=null;missed=false;finished=mine?.time!=null;safe=passed&&!air()?gateAt(track(),passed-1):0
+   last=null;missed=false;tries=0;finished=mine?.time!=null;safe=passed&&!air()?gateAt(track(),passed-1):0
    tracker=air()?null:new Tracker(track());rush=air()?new Rush(track()):null;nav={lost:true};stray=0;flash=-1;wrong=off=tipped=0;note='';beeps=0;startAt=null;phantom=0
    if(mine?.racing)place(air()?airSpot(track(),passed,mine.slot):passed?roadSpot(track(),respawnAt(track(),passed,safe)):grid(track(),mine.slot))
  }
@@ -75,7 +75,7 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
    draw()
  }
  function crossed(at){
-   passed++;crossings.push(max(0,at));flush();missed=false
+   passed++;crossings.push(max(0,at));flush();missed=false;tries=0
    const total=finishOf(race()),n=track().gates.length
    if(passed===total){
      finished=true;rank()
@@ -132,7 +132,7 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
    if(!info||staged())return !!info
    if(!live()||watching)return true
    if(air()){
-     place(airSpot(track(),passed,me()?.slot??0));last=null;missed=false;stray=0;rush.clear();nav.lost=true;phantom=performance.now()+PHANTOM
+     place(airSpot(track(),passed,me()?.slot??0,++tries));last=null;missed=false;stray=0;rush.clear();nav.lost=true;phantom=performance.now()+PHANTOM
      return true
    }
    if(finished){place(roadSpot(track(),track().path[tracker.at].distance));return true}

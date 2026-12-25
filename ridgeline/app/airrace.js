@@ -23,8 +23,13 @@ export function airGrid({strip,front},slot){
  const along=front-slot*ROW/2,side=slot%2?SIDE:-SIDE,{x,z,a,y}=strip
  return {x:x-sin(a)*along+cos(a)*side,z:z-cos(a)*along-sin(a)*side,a,y,strip:true}
 }
-// Back in the air at the last hoop it flew, or on the grid before the first.
-export function airSpot(track,passed,slot=0){
+// Back in the air at the last hoop it flew, or on the grid before the first. Some
+// bends are too tight from there, so a second try starts right before the next hoop.
+export function airSpot(track,passed,slot=0,tries=0){
+ if(tries>1){
+   const {path}=track,i=(track.start[passed%track.gates.length]-11+path.length)%path.length,[x,y,z]=path[i],[X,,Z]=path[(i+1)%path.length]
+   return {x,y,z,a:atan2(x-X,z-Z),fly:true}
+ }
  if(!passed)return airGrid(track,slot)
  const g=track.gates[(passed-1)%track.gates.length]
  return {x:g.x,y:g.y,z:g.z,a:atan2(-g.dx,-g.dz),fly:true}

@@ -22,7 +22,7 @@ export const SKY=[{gas:[.08,.42],greed:2},{gas:[.36,.72],greed:.6},{gas:[.76,1],
 // `bots` are {id,car,settings,skill,slot}. Peers are the players' planes.
 export function createSquad({course,laps,bots,level=0}){
  const height=warmSky(course),posts=postsOn(course),track=flights[course],total=finishOf({course,laps,air:true})
- const {gates,path}=track,n=gates.length,peers=new Map(),news=[],{gas:[slow,fast],greed}=SKY[level]
+ const {gates}=track,n=gates.length,peers=new Map(),news=[],{gas:[slow,fast],greed}=SKY[level]
  let time=0,racing=false,lead=null
  const field=bots.map((bot,i)=>{
    const model=raceTune(tune(vehicles[bot.car],bot.settings))
@@ -40,12 +40,7 @@ export function createSquad({course,laps,bots,level=0}){
  // starts again right in front of it.
  function recover(car){
    car.tries++
-   let spot=airSpot(track,car.passed,car.slot)
-   if(car.tries>1){
-     const i=(track.start[car.passed%n]-14+path.length)%path.length,[x,y,z]=path[i],[X,,Z]=path[(i+1)%path.length]
-     spot={x,y,z,a:Math.atan2(x-X,z-Z),fly:true}
-   }
-   put(car,spot)
+   put(car,airSpot(track,car.passed,car.slot,car.tries))
    car.phantom=2;car.epoch++;car.recoveries++
  }
  function cross(car){

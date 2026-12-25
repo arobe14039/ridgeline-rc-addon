@@ -6,6 +6,12 @@ import {cups,finishOf,grid,progress,trackOf,levels} from '../ridgeline/app/race.
 import {flights,rings,runways,zones,airGround,RUNWAY} from '../ridgeline/app/rings.js'
 
 import {ground,postsOn} from '../ridgeline/app/bots.js'
+import {airSpot,racePilot} from '../ridgeline/app/airrace.js'
+import {launch,soar} from '../ridgeline/app/wings.js'
+import {crossing} from '../ridgeline/app/trials.js'
+import {raceTune} from '../ridgeline/app/race.js'
+import {tune} from '../ridgeline/app/tuning.js'
+import {Vector3,Quaternion} from '../ridgeline/app/node_modules/three/build/three.module.js'
 import {STEP} from '../ridgeline/app/physics.js'
 import {vehicles} from '../ridgeline/app/models.js'
 const cup=cups.find(c=>c.air),seeded=n=>()=>(n=n*16807%2147483647)/2147483647
@@ -65,5 +71,21 @@ test('both planes lap within four percent of each other',()=>{
    })
    log(name,a,b)
    assert.ok(Math.abs(a/b-1)<.04,name+' '+a+' '+b)
+ }
+})
+// Otherwise a bend right after a hoop can send a plane past the next one for ever.
+test('a second try starts where either plane makes the next hoop',()=>{
+ for(const track of flights){
+   const height=airGround(track.course,ground(track.course)),n=track.gates.length
+   for(const car of cup.cars)for(let passed=0;passed<=n;passed++){
+     const model=raceTune(tune(vehicles[car],[0,0,0])),sim={p:new Vector3(),v:new Vector3(),q:new Quaternion(),omega:new Vector3(),height,model,yaw:0,steer:0}
+     launch(sim,airSpot(track,passed,0,2))
+     const nav={lost:true};let made=false
+     for(let t=0;t<3&&!made&&!sim.crashed;t+=STEP){
+       const a=sim.p.clone();soar(sim,STEP,racePilot(sim,track,nav,{gas:.9}),zones[track.course])
+       made=crossing(track.gates[passed%n],a,sim.p)>=0
+     }
+     assert.ok(made,track.name+' hoop '+passed+' '+model.id)
+   }
  }
 })

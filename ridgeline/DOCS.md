@@ -81,7 +81,7 @@ The Flight Cup races planes through hoops on all five courses, against other pla
 - Everyone lines up on the runway. Hold the throttle at **Go**, take off and fly the hoops in order. The next hoop is orange and the one after it is blue. The first hoop is also the finish of every lap.
 - The small gold hoops with arrows are optional. Fly through one for about two seconds of extra speed.
 - Stay close behind another plane for a slipstream. The screen says **Slipstream** while it pulls you along.
-- If you miss a hoop, fly back through it, or press **Recover** (R or B) to go back to the last one. That also happens by itself after six seconds, and after a crash.
+- If you miss a hoop, fly back through it, or press **Recover** (R or B) to go back to the last one. That also happens by itself after six seconds, and after a crash. If you miss the same hoop again, you start right in front of it.
 - Planes that touch push each other aside. They do not crash into each other.
 - The biplane gets a stronger motor for races, so both planes are about equally fast around a lap. The Swift is faster on straights and the biplane turns tighter.
 - The setup steps are **Wing**, **Propeller** and **Battery**, which trade Speed, Climb and Turning.
