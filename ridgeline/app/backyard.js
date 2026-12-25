@@ -4,12 +4,13 @@ import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {yardSteps,yardExtent,yardCells,relief,stackAt,soil,lap,laneHalf,liquidAt,wet,splash,splashLevel,scramble,rocks,rockAt,pieces,
- bog,pool,patio,puddles,tyre,hoses,hoseRadius,hill,fence,trees,offYard} from './yard.js'
+ bog,pool,patio,puddles,flood,canyon,tyre,hoses,hoseRadius,hill,fence,trees,offYard} from './yard.js'
 import {tiles} from './world.js'
 import {noise,rich,density} from './weather.js'
 import {follow} from './lighting.js'
 import {grain,photo} from './surface.js'
 import {plant} from './garden.js'
+import {whenScanned,stand} from './scans.js'
 const {sin,cos,PI,abs,max,min,hypot,sqrt,round,exp}=Math,whole=Math.floor
 const clock={value:0},press={value:new T.Vector3(0,-99,0)}
 
@@ -44,50 +45,6 @@ function coat(rig){
 }
 
 // ---- Sky ------------------------------------------------------------------------------
-// Neighbours' trees and roofs over the fence, on one panorama. The fence hides
-// everything lower than about 23 degrees from the ground.
-function panorama(rand){
- const W=4096,H=2048,level=H/2,canvas=document.createElement('canvas')
- canvas.width=W;canvas.height=H
- const c=canvas.getContext('2d'),g=c.createLinearGradient(0,0,0,level)
- g.addColorStop(0,'#3f86cf');g.addColorStop(.6,'#8cc0e8');g.addColorStop(1,'#f3e6cc')
- c.fillStyle=g;c.fillRect(0,0,W,level);c.fillStyle='#4a602b';c.fillRect(0,level-150,W,level+150)
- const around=(x,r,draw)=>{for(const wrap of x<r?[0,W]:x>W-r?[0,-W]:[0]){c.save();c.translate(wrap,0);draw();c.restore()}}
- for(let i=0;i<26;i++){
-   const x=rand()*W,y=120+rand()*420,size=52+rand()*120
-   for(let j=0;j<34;j++){
-     const u=x+(rand()-.5)*size*5,v=y+(rand()-.7)*size*(1-abs(u-x)/(size*3.4)),r=size*(.25+rand()*.5)
-     const cloud=c.createRadialGradient(u,v,1,u,v,r)
-     cloud.addColorStop(0,'#fffdf650');cloud.addColorStop(1,'#fffdf600')
-     c.fillStyle=cloud;around(u,r,()=>c.fillRect(u-r,v-r,r*2,r*2))
-   }
- }
- for(const [x,w,h,wall,top] of [[520,560,250,'#d8c9b0','#6b5148'],[1960,470,215,'#b9c6cc','#4d5560'],[3240,620,265,'#dccfb8','#7a4b3c']]){
-   const y=level-350
-   c.fillStyle=wall;c.fillRect(x,y-h*.4,w,h*1.4)
-   c.fillStyle=top;c.beginPath();c.moveTo(x-34,y-h*.4);c.lineTo(x+w*.24,y-h);c.lineTo(x+w*.76,y-h);c.lineTo(x+w+34,y-h*.4);c.fill()
-   for(const u of [.2,.62]){
-     c.fillStyle='#f4efe2';c.fillRect(x+w*u-6,y-h*.24-6,w*.15+12,h*.3+12)
-     c.fillStyle='#47596a';c.fillRect(x+w*u,y-h*.24,w*.15,h*.3)
-   }
- }
- // Each tree is a heap of leafy clumps, lit from above and dark underneath.
- for(let layer=0;layer<3;layer++)for(let i=0;i<34-layer*5;i++){
-   const x=rand()*W,y=level-(170+rand()*(250-layer*50)),size=80+rand()*80,hue=82+rand()*28,shade=12+layer*3+rand()*4
-   for(let k=0;k<16;k++){
-     const a=rand()*7,d=sqrt(rand())*size,u=x+cos(a)*d*1.15,v=y+sin(a)*d*.85,r=size*(.26+rand()*.22)
-     around(u,r*1.2,()=>{for(let j=0;j<46;j++){
-       const b=j*2.4+rand(),e=sqrt(j/46)*r,up=-sin(b)*e/r*.6+(y-v)/size*.5
-       c.fillStyle='hsl('+(hue-up*10)+' '+(34+up*12)+'% '+(shade+j%4*1.6+max(0,up+.35)*17)+'%)'
-       c.beginPath();c.arc(u+cos(b)*e,v+sin(b)*e,2.5+rand()*7,0,7);c.fill()
-     }})
-   }
- }
- const map=new T.CanvasTexture(canvas)
- map.colorSpace=T.SRGBColorSpace;map.mapping=T.EquirectangularReflectionMapping
- return map
-}
-
 export function* backyardSteps(props){
  const scene=new T.Scene()
  let seed=613
@@ -110,7 +67,8 @@ export function* backyardSteps(props){
    return tex
  }
  const mat=(color,opts={})=>new T.MeshStandardMaterial({color,roughness:.8,...opts})
- scene.background=panorama(rand)
+ // A photographed garden beyond the fence, turned so its sun is ours.
+ scene.background=image('photo-sky.webp');scene.background.mapping=T.EquirectangularReflectionMapping;scene.background.wrapT=T.ClampToEdgeWrapping
  scene.fog=new T.FogExp2(0xdfe3d6,.0021)
  scene.environmentIntensity=.62
  scene.userData.studio={sky:0x9cc4ea,ground:0x4a5a2c,ambient:1,panels:[[-2.35,.75,3,3,0xffedc8,42],[.8,1.1,9,5,0xdcecff,2.4]]}
@@ -183,12 +141,12 @@ export function* backyardSteps(props){
  const add=(g,m,x,y,z,rx=0,ry=0,rz=0)=>put(g.applyMatrix4(matrix.makeRotationFromEuler(euler.set(rx,ry,rz,'YXZ')).setPosition(x,y,z)),m,x,z)
  // Wood grain runs along the longest side; every piece is cut from one of the
  // eight photographed boards.
- function saw(g,w,h,d,cut=whole(rand()*8)){
-   const p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv,shift=rand(),size=[w,h,d],long=size.indexOf(max(w,h,d)),get=[i=>p.getX(i),i=>p.getY(i),i=>p.getZ(i)],face=[i=>abs(n.getX(i)),i=>abs(n.getY(i)),i=>abs(n.getZ(i))]
+ function saw(g,w,h,d,cut=whole(rand()*8),length=24){
+   const p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv,shift=length===24?rand():.5,size=[w,h,d],long=size.indexOf(max(w,h,d)),get=[i=>p.getX(i),i=>p.getY(i),i=>p.getZ(i)],face=[i=>abs(n.getX(i)),i=>abs(n.getY(i)),i=>abs(n.getZ(i))]
    const [a,b]=[0,1,2].filter(i=>i!==long)
    for(let i=0;i<p.count;i++){
      const side=face[a](i)>face[b](i)?b:a,across=min(.5,max(-.5,get[side](i)/max(size[side],1.2)))
-     uv.setXY(i,(cut+.5+across*.92)/8,(get[long](i)+(face[long](i)>.8?get[b](i):0))/24+shift)
+     uv.setXY(i,(cut+.5+across*.92)/8,(get[long](i)+(face[long](i)>.8?get[b](i):0))/length+shift)
    }
    return g
  }
@@ -262,7 +220,7 @@ export function* backyardSteps(props){
    ply:[wooden(0xe9cda0)],slat:[0xcaa97c,0xb8956a,0xd8b98c].map(c=>wooden(c)),
    paver:[0xb9b2a6,0xa79c90,0xc3b6a4].map(c=>mineral(c,.32,.07)),
    cinder:[mineral(0x9b9c98,.4,.16)],
-   brick:[0x96503a,0x80432f,0xa56248].map(c=>mineral(c,1.1,.05)),
+   brick:[0x8f4a36,0x74402f,0x9c5f49].map(c=>{const m=photo(mat(c,{roughness:.97}),{map:picture('brick'),uv:true,depth:.12});m.userData.brick=true;return m}),
    step:[mineral(0xb6b0a4,.3,.07)],
    log:[bark(0x8a6d50),bark(0x75604a)]
  }
@@ -288,6 +246,7 @@ export function* backyardSteps(props){
      else p.setY(i,p.getY(i)+(o.y1+low(0))/2)
    }
    if(slope)g.computeVertexNormals()
+   if(m.userData.brick)saw(g,o.w,o.y1-low(0),o.d,undefined,max(o.w,o.d)*1.04)
    if(m.userData.wood)saw(g,thin&&o.w>o.d?o.w:min(o.w,o.d-.01),o.y1-low(0),o.d)
    add(g,m,o.x,0,o.z,0,o.a)
    if(o.look==='cinder')for(const e of [-1,1])for(const u of [-2.4,0,2.4]){const [x,z]=at(u,e*(o.d/2-.02));box(hollow,x,o.y1*.5,z,1.8,o.y1*.58,.08,0,0,o.a)}
@@ -308,16 +267,8 @@ export function* backyardSteps(props){
 
  // ---- Tyre, hose, pool ------------------------------------------------------------------
  const rubber=grain(mat(0x1c1d1f,{roughness:.88}),{scale:2.4,tone:.2,bump:.03})
- {
-   const {r,w}=tyre,profile=[[r-2.4,-w/2+.3],[r-.9,-w/2],[r-.25,-w/2+.35],[r,-w/2+.9],[r,w/2-.9],[r-.25,w/2-.35],[r-.9,w/2],[r-2.4,w/2-.3],[r-2.2,0]].map(v=>new T.Vector2(...v))
-   add(new T.LatheGeometry(profile,72).rotateX(PI/2),rubber,tyre.x,-tyre.sink,tyre.z)
-   for(let i=0;i<44;i++)for(const s of [-1,1]){
-     const a=i*2*PI/44+(s>0?.07:0)
-     if(cos(a)*r<tyre.sink-.6)continue
-     add(new T.BoxGeometry(.34,.22,w*.44).rotateY(s*.5).translate(0,r+.03,s*w*.22),rubber,tyre.x,-tyre.sink,tyre.z,0,0,a)
-   }
- }
- const hose=mat(0x2f9a4a,{roughness:.42})
+ whenScanned(()=>{for(const m of stand(scene,'tyre',[{x:0,y:0,z:0,s:tyre.r*2}])){m.position.set(tyre.x,-tyre.sink,tyre.z);m.scale.z=1.33}})
+ const hose=mat(0x1f5a45,{roughness:.5})
  for(const line of hoses){
    const curve=[]
    for(let i=0;i+1<line.length;i++)for(let k=0;k<8;k++){
@@ -386,7 +337,16 @@ export function* backyardSteps(props){
  const wallow=new T.Mesh(new T.PlaneGeometry(WX,WZ,NX,NZ).rotateX(-PI/2),slop(true))
  wallow.position.set(bog.x,bog.level,bog.z);wallow.receiveShadow=true;scene.add(wallow)
  const puddle=slop(false)
- for(const [x,z,rx,rz,level] of puddles)add(new T.CircleGeometry(1.2,40).scale(rx,rz,1),puddle,x,level,z,-PI/2)
+ {
+   const g=new T.PlaneGeometry(1,1,2,48).rotateX(-PI/2),at=g.attributes.position
+   for(let i=0;i<at.count;i++){
+     const z=flood.from+(flood.to-flood.from)*(.5-at.getZ(i))
+     at.setXYZ(i,canyon(z)+at.getX(i)*2*flood.half,flood.level,z)
+   }
+   g.computeBoundingSphere()
+   const trench=new T.Mesh(g,puddle);trench.receiveShadow=true;scene.add(trench)
+ }
+ for(const [x,z,rx,rz,level] of puddles)if(x<0)add(new T.CircleGeometry(1.2,40).scale(rx,rz,1),puddle,x,level,z,-PI/2)
  {
    const p=scramble.find(p=>p.distance>(splash.from+splash.to)/2)
    add(new T.PlaneGeometry(laneHalf*2+1,splash.to-splash.from+2),puddle,p.x,splashLevel,p.z,-PI/2,Math.atan2(p.dx,p.dz))
@@ -407,7 +367,7 @@ export function* backyardSteps(props){
  yield
 
  // ---- Everything a garden collects -----------------------------------------------------
- const garden=plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,paint,bumps,rand,piece,wooden,saw,barkPhoto,photo,looks,rubber,screw,hose,RoundedBoxGeometry,mergeGeometries,clock,specs:props})
+ const garden=plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,paint,bumps,rand,piece,wooden,saw,barkPhoto,photo,image,looks,rubber,screw,hose,RoundedBoxGeometry,mergeGeometries,clock,specs:props})
  yield
  for(const [m,parts] of batches)for(const list of parts)if(list.length){
    const item=new T.Mesh(mergeGeometries(list),m)
@@ -418,11 +378,11 @@ export function* backyardSteps(props){
  // ---- Grass -----------------------------------------------------------------------------
  // Knee-high to a truck. Blades lean away from the tires and sway in the wind.
  const blade=[],tint=[],index=[]
- for(let b=0;b<6;b++){
-   const a=b*1.047+.4,lean=.18+.3*((b*.37)%1),tall=.72+.28*((b*.61)%1),x=.17*cos(a*2.3),z=.17*sin(a*1.7),w=.05
+ for(let b=0;b<11;b++){
+   const a=b*2.4+.4,lean=.16+.5*((b*.37)%1)**1.5,tall=.5+.5*((b*.61)%1),x=.24*cos(a*2.3),z=.24*sin(a*1.7),w=.021+.012*((b*.77)%1)
    const k=blade.length/3
    for(const [t,q] of [[0,1],[.5,.8],[1,0]])for(const s of q?[-1,1]:[0]){
-     blade.push(x+cos(a)*lean*t*t+s*w*q*-sin(a),tall*t,z+sin(a)*lean*t*t+s*w*q*cos(a));const c=.34+.8*t;tint.push(c,c,c*.9)
+     blade.push(x+cos(a)*lean*t*t+s*w*q*-sin(a),tall*t,z+sin(a)*lean*t*t+s*w*q*cos(a));const c=(.3+.75*t)*(.8+.4*((b*.53)%1));tint.push(c*(b%5?1:1.35),c,c*.85)
    }
    index.push(k,k+1,k+2,k+1,k+3,k+2,k+2,k+3,k+4)
  }
@@ -445,7 +405,7 @@ export function* backyardSteps(props){
    s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);')
  }
  lawn.customProgramCacheKey=()=>'lawn'
- const SIZE=16,plots=[],object=new T.Object3D(),greens=[0x748c40,0x617d35,0x879650,0x566f2f].map(c=>new T.Color(c))
+ const SIZE=16,plots=[],object=new T.Object3D(),greens=[0x5f7a2f,0x4f6b29,0x6f8238,0x456025].map(c=>new T.Color(c))
  for(let X=-96;X<96;X+=SIZE)for(let Z=-96;Z<96;Z+=SIZE){
    yield
    const list=[]
