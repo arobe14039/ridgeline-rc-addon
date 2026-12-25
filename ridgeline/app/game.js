@@ -503,7 +503,7 @@ function startTrial(event=trials.event){
  trials.begin(event,sim)
 }
 const eventName=event=>event.name+(event.crawl?' crawl':event.ring?'':' time trial')
-const rigNames={'summit-01':'Summit 01','cj5-1976':'Jeep CJ-5','apex-27':'Apex 27','scx30-k10':'Chevrolet K10','swift-a1':'Swift A1','mg-midget-1972':'MG Midget','gymkhana-sti':'Gymkhana Subaru'}
+const rigNames={'summit-01':'Summit 01','cj5-1976':'Jeep CJ-7','apex-27':'Apex 27','scx30-k10':'Chevrolet K10','swift-a1':'Swift A1','mg-midget-1972':'MG Midget','gymkhana-sti':'Gymkhana Subaru'}
 const challenge=createChallenge(guest)
 // Ghost traffic and the start-line prompt for the course on screen.
 function openCourse(){
@@ -794,7 +794,7 @@ const act=run=>()=>{panel.close();run()}
 // Indexed like `fleet`: title, spoken name, what it is for.
 const fleetNotes=[
  ['Summit 01','Summit 01','Trail truck. Climbs almost anything in 4L.'],
- ['1976 Jeep CJ-5','1976 Jeep CJ-5','Short and light. Turns tightly on narrow trails.'],
+ ['SCX30 Jeep CJ-7','SCX30 · Jeep CJ-7 Renegade','Open-top crawler on big soft tires. Turns tightly on narrow trails.'],
  ['Kestrel H1','Kestrel H1 · RC helicopter','Flies, and lifts other trucks with a magnet.'],
  ['Apex 27','Apex 27 · RC drift racer','Low and fast. Built for the race circuits.'],
  ['SCX30 Chevrolet K10','SCX30 · Chevrolet K10','Classic pickup crawler with a soft suspension.'],

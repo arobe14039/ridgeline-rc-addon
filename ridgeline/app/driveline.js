@@ -15,7 +15,7 @@ const tones={
  cast:[0x74777a,.58,.55],black:[0x34373b,.46,.35],nylon:[0x2b2e32,.62,.05],gearcase:[0xa2a7ab,.42,.7],
  steel:[0xb4b8bc,.27,.88],dark:[0x4d5156,.38,.75],brass:[0xc09a52,.32,.8],chrome:[0xd3d7da,.14,.95],
  red:[0xc3301a,.4,.3],blue:[0x1d5fae,.33,.6],rubber:[0x17181a,.8,0],frame:[0x26292d,.5,.4],
- green:[0x3f8f56,.6,0],yellow:[0xd9a321,.6,0],label:[0xd8d2c2,.6,0]
+ lime:[0xb4e021,.45,0],orange:[0xf0701c,.5,0],green:[0x3f8f56,.6,0],yellow:[0xd9a321,.6,0],label:[0xd8d2c2,.6,0]
 }
 function material(){
  const m=new T.MeshStandardMaterial({vertexColors:true})
@@ -32,7 +32,7 @@ const metal=material()
 
 // Collects geometry in the truck's own drawing units, grouped by bone.
 class Kit{
- constructor(unit){this.unit=unit;this.names=['chassis'];this.core=[];this.fine=[]}
+ constructor(unit,paint={}){this.unit=unit;this.paint=paint;this.names=['chassis'];this.core=[];this.fine=[]}
  on(bone,fine=false){
   let index=this.names.indexOf(bone)
   if(index<0)index=this.names.push(bone)-1
@@ -51,6 +51,7 @@ const frame=(origin,dir,up=Y)=>{
 class Pen{
  constructor(kit,bone,list){Object.assign(this,{kit,bone,list})}
  put(tone,geometry,matrix,crease=.62){
+  tone=this.kit.paint[tone]??tone
   let g=toCreasedNormals(geometry,crease)
   if(g.index)g=g.toNonIndexed()
   g.deleteAttribute('uv')
@@ -214,7 +215,7 @@ function damper(kit,id,{r,body,coil,tone},length){
 
 // Shared assembly. Each spec below supplies its own housings and gearbox.
 function assemble(model,spec){
- const u=spec.unit,kit=new Kit(u),s=spec,half=[model.track/2/u,(model.rearTrack??model.track)/2/u]
+ const u=spec.unit,kit=new Kit(u,spec.paint),s=spec,half=[model.track/2/u,(model.rearTrack??model.track)/2/u]
  const inset=model.width/2/u+s.gap
  const links=[],shafts=[],dampers=[],spinners=[],ride=9.81/(4*model.spring)-model.droop-model.offset
  const hubY=ride/u,axleZ=model.wheelbase/2/u
@@ -388,7 +389,7 @@ const summit={
 
 // ---- K10: molded chassis, transverse motor and worm-drive gearbox of the SCX30.
 const k10={
- joint:1.35,shaft:.95,gap:.6,shaftTone:'black',bracket:'nylon',
+ ends:[-71,80],servo:0,tower:0,joint:1.35,shaft:.95,gap:.6,shaftTone:'black',bracket:'nylon',
  axles:[{x:0,output:[0,24,-14.5]},{x:0,output:[0,24,13]}],
  damper:{r:1.35,coil:2.25,tone:'steel',body:10,x:15.6,clear:5.6,top:[14.4,46,4.6],foot:[1.2,4]},
  steer:{arm:-7.8,inboard:.6,y:1,r:.62,w:1,root:1.6,tone:'nylon',rodTone:'steel',horn:[-6.5,29.5,-57.4],drop:5.5},
@@ -425,19 +426,19 @@ const k10={
   fine.bolts('steel',[-side*.85,0,0],[-side,0,0],2.3,4,.36,.35,.78)
  },
  build(kit,{link,axleZ,model,spin}){
-  const pen=kit.on('chassis'),fine=kit.on('chassis',true)
+  const pen=kit.on('chassis'),fine=kit.on('chassis',true),[bow,stern]=this.ends,high=y=>y+this.tower*(y-36)/10
   for(const s of [-1,1]){
-   rail(pen,'frame',s*10,1.9,[[-71,32,3.6],[-61,33.6,3.6],[-55,35.2,3.2],[-43,35.2,3.2],[-33,30.5,3.8],[-26,28.6,4],[26,28.6,4],[35,30.5,3.8],[43,35.2,3.2],[56,35.2,3.2],[62,33.6,3.6],[80,32,3.6]])
+   rail(pen,'frame',s*10,1.9,[[bow,32,3.6],[bow+(bow>-70?5:10),33.6,3.6],[-55,35.2,3.2],[-43,35.2,3.2],[-33,30.5,3.8],[-26,28.6,4],[26,28.6,4],[35,30.5,3.8],[43,35.2,3.2],[56,35.2,3.2],[62,33.6,3.6],[stern,32,3.6]])
    for(const end of [-1,1]){
     const z=end*(axleZ-4.6)
     // Molded shock tower with its row of mounting holes.
-    pen.plate('frame','z',[[s*9.6,33.7],[s*11.6,33.7],[s*16,44.5],[s*16,47.4],[s*12.6,47.4],[s*9.6,39]],[0,0,z+end*2.6],1.4,.2)
-    for(let i=0;i<3;i++)fine.bolt('dark',[s*(12+i*1.0),39.5+i*2.4,z+end*1.8],[0,0,-end],.5,.3)
-    pen.rod('steel',[s*14.4,46,z+end*2.6],[s*14.4,46,z-end*1.2],.55)
+    pen.plate('frame','z',[[s*9.6,33.7],[s*11.6,33.7],[s*16,high(44.5)],[s*16,high(47.4)],[s*12.6,high(47.4)],[s*9.6,high(39)]],[0,0,z+end*2.6],1.4,.2)
+    for(let i=0;i<3;i++)fine.bolt('dark',[s*(12+i*1.0),high(39.5+i*2.4),z+end*1.8],[0,0,-end],.5,.3)
+    pen.rod('steel',[s*14.4,high(46),z+end*2.6],[s*14.4,high(46),z-end*1.2],.55)
    }
    for(const z of [-21,-9,6,20])fine.bolt('steel',[s*11,28.6,z],[s,0,0],.6,.4)
   }
-  for(const z of [-68,-24,24,38,76])pen.block('frame',0,Math.abs(z)>60?32.5:Math.abs(z)>30?33:29.3,z,19,2.2,2.6)
+  for(const z of [bow+3,-24,24,38,stern-4])pen.block('frame',0,Math.abs(z)>60?32.5:Math.abs(z)>30?33:29.3,z,19,2.2,2.6)
   // One-piece gearbox: worm and output gears low, motor mount up front.
   const low=[[-12,20],[-13.5,22],[-13.5,29],[-12,31],[9,31],[12,28],[12,22],[10,20]]
   pen.plate('nylon','x',low,[0,0,0],10.6,.7)
@@ -476,9 +477,10 @@ const k10={
   fine.hose('red',.35,[17,30.6,-15],[13,33.6,-22],[15,37,-27],[17,40,-31])
   fine.hose('rubber',.35,[18.4,30.6,-15],[14.6,33.4,-22],[16.4,37,-28],[18,39,-33])
   // Steering servo between the rails.
-  pen.block('black',-4.6,30.4,-62.4,5.2,6.4,9.4);pen.block('black',-4.6,31,-60.6,8.4,1,2)
-  fine.block('label',-4.6,30.4,-67.2,3.4,3.6,.2)
-  pen.block('frame',0,33,-62.4,19,1.3,6)
+  const aft=this.servo
+  pen.block('black',-4.6,30.4,-62.4+aft,5.2,6.4,9.4);pen.block('black',-4.6,31,-60.6+aft,8.4,1,2)
+  fine.block('label',-4.6,30.4,-67.2+aft,3.4,3.6,.2)
+  pen.block('frame',0,33,-62.4+aft,19,1.3,6)
   for(const s of [-1,1]){
    for(const end of [0,1]){
     const d=end?1:-1
@@ -491,115 +493,29 @@ const k10={
  }
 }
 
-// ---- CJ-5: gearbox, cast transfer case and offset front axle of the 1976 Jeep,
-// turned by an RC motor where the engine would sit. Drawn in inches.
+// ---- Jeep CJ-7: the same SCX30 chassis with shorter frame ends, all molded in
+// black, over a full skid plate and closed electronics trays.
 const jeep={
- joint:1.5,shaft:.98,gap:.55,shaftTone:'gearcase',bracket:'black',
- axles:[{x:8,output:[8,-.6,-1.6]},{x:0,output:[0,2.4,15.4]}],
- damper:{r:1.08,coil:0,body:9.5,x:17.3,clear:3.2,top:[16.4,15.5,6.5],foot:[-1.1,4.2]},
- steer:{arm:-7.4,inboard:.7,y:.6,r:.52,w:1,root:1.6,tone:'cast',rodTone:'dark',horn:[-9.4,6.4,-49.6],drop:4.6},
- axle(kit,bone,{x,pin,end,pin0}){
-  const pen=kit.on(bone),fine=kit.on(bone,true),R=end?5.1:4.5
-  // Round-cover AMC 20 behind, Dana 30 in front.
-  const nose=carrier(kit,bone,{x,R,pin,tone:'cast',cover:'black',studs:end?12:10})
-  for(const s of [-1,1]){
-   const to=s*(pin0-(end?.1:1.7)),r=end?1.4:1.25
-   pen.rod('cast',[x+s*R*.7,0,0],[x+s*R*1.28,0,0],R*.5,r*1.18,18)
-   pen.rod('black',[x+s*R*1.2,0,0],[to,0,0],r,r,18)
-   // Leaf spring perch.
-   pen.block('black',s*14.5,-1.5,0,2.9,1.5,4.6)
-   if(end){
-    // Backing plate and finned drum brake.
-    pen.lathe('black',[to-s*.5,0,0],[s,0,0],[[1.4,0],[2.1,.05],[2.1,.35],[5.5,.5],[5.6,.8],[0,.8]],36)
-    fine.bolts('steel',[to-s*.35,0,0],[-s,0,0],1.75,4,.24,.24,.78)
-    pen.lathe('cast',[to+s*.3,0,0],[s,0,0],[[5.4,0],[5.4,.3],[5.1,.35],[5.1,.6],[5.4,.65],[5.4,.95],[5.1,1],[5.1,1.25],[5.2,1.5],[0,1.5]],36)
-    fine.hose('dark',.12,[to-s*.4,1.6,-1.4],[to-s*2.4,1.7,-.6],[x+s*7,1.8,.2],[x+s*3,4,1.5],[x,5.3,-.6])
-   }else{
-    // Open knuckle yoke with ball joints.
-    pen.plate('cast','x',[[-1,3.5],[1,3.5],[1.7,0],[1,-3.5],[-1,-3.5],[-1.7,0]],[to-s*.2,0,0],1.1,.2)
-    for(const y of [-3.2,3.2]){
-     pen.block('cast',s*(pin0-.8),y,0,2.9,.9,2.1)
-     fine.bolt('steel',[s*pin0,y+sign(y)*.45,0],[0,sign(y),0],.55,.55)
-    }
-   }
-  }
-  return nose
- },
- knuckle(kit,name,side){
-  const pen=kit.on(name),fine=kit.on(name,true)
-  pen.rod('cast',[0,-2.7,0],[0,2.7,0],1.05,1.05,12)
-  pen.lathe('cast',[-side*.2,0,0],[side,0,0],[[1.4,-.6],[2.2,-.5],[2.4,.3],[0,.3]],20)
-  // Dust shield, rotor and caliper.
-  pen.lathe('steel',[side*.55,0,0],[side,0,0],[[2,0],[5.2,0],[5.2,.2],[4.6,.22],[4.6,.42],[5.2,.44],[5.2,.64],[0,.64]],40)
-  pen.plate('cast','x',[[2.9,-2.6],[5.6,-2.2],[6.2,0],[5.6,2.2],[2.9,2.6],[3.3,0]],[side*.55,0,0],1.7,.25)
-  fine.bolts('steel',[-side*.7,0,0],[-side,0,0],1.7,6,.24,.24)
- },
- build(kit,{axleZ,model,spin}){
+ ...k10,ends:[-64,75],servo:4,tower:-5,
+ paint:{gearcase:'black',nylon:'black',steel:'dark',label:'lime',blue:'black',green:'black'},
+ damper:{...k10.damper,body:8.5,top:[14.4,41,4.6]},steer:{...k10.steer,horn:[-6.5,29.5,-53.4]},
+ build(kit,parts){
+  k10.build.call(this,kit,parts)
   const pen=kit.on('chassis'),fine=kit.on('chassis',true)
+  // Skid plate, notched where the links and driveshafts pass.
+  pen.plate('nylon','y',[[-6.4,-12.6],[-2.6,-12.6],[-2.6,-9],[2.6,-9],[2.6,-12.6],[6.4,-12.6],[6.4,-8.4],[13.4,-7],[13.4,7],[6.4,8.4],[6.4,12.6],[2.6,12.6],[2.6,9],[-2.6,9],[-2.6,12.6],[-6.4,12.6],[-6.4,8.4],[-13.4,7],[-13.4,-7],[-6.4,-8.4]],[0,18.7,0],1,.15)
   for(const s of [-1,1]){
-   rail(pen,'frame',s*13,2,[[-67.5,3.4,3.6],[-58,3.4,3.6],[-52,5.6,3.1],[-31,5.6,3.1],[-24,1.2,4],[25,1.2,4],[32,5,3.1],[52,5,3.1],[58,2.6,3.8],[67.5,2.6,3.8]])
-   for(const end of [-1,1]){
-    pen.plate('frame','x',[[end*(axleZ-10.5),6.5],[end*(axleZ-4),6.5],[end*(axleZ-5.4),16.4],[end*(axleZ-7.8),16.4]],[s*14.6,0,0],.6,.08)
-    pen.rod('steel',[s*14.4,15.5,end*(axleZ-6.5)],[s*17.6,15.5,end*(axleZ-6.5)],.45)
-   }
-   for(const z of [-20,-12,-4,12,20])fine.bolt('steel',[s*14,1.2,z],[s,0,0],.36,.3)
+   pen.plate('nylon','z',[[s*13.4,19.2],[s*13.4,18.2],[s*17,25.4],[s*17,27]],[0,0,0],13,.2)
+   for(const z of [-5,5])fine.bolt('dark',[s*9.6,18.4,z],[0,-1,0],.8,.35)
+   // Tray with a stepped, chamfered belly.
+   pen.plate('nylon','x',[[-24,29],[24,29],[24,24.6],[21.6,23.6],[9,23.6],[6,25.6],[-6,25.6],[-9,23.6],[-21.6,23.6],[-24,24.6]],[s*20.4,0,0],8.6,.6)
+   pen.block('black',s*20.4,24.2,15.4,6.4,1.2,11.4);pen.block('black',s*20.4,24.2,-15.4,6.4,1.2,11.4)
+   fine.bolt('dark',[s*18.4,23.7,-21],[0,-1,0],.8,.35)
   }
-  for(const z of [-65,-27,27,64])pen.block('frame',0,Math.abs(z)>40?3:2.6,z,25,2.4,2.4)
-  // Motor cradle and reduction gears in place of the engine.
-  const plate=[...circle(0,10.6,4.7,20).slice(0,11),[-5.4,8.4],[-3.4,1.2],[3.4,1.2],[5.4,8.4]]
-  pen.plate('gearcase','z',plate,[0,0,-27.6],.7,.12)
-  motor(kit,[0,10.6,-28],[0,0,-1],4.3,16.5,model.pick?.motor??0)
-  for(const s of [-1,1]){
-   pen.rod('dark',[s*4.6,8.6,-27.6],[s*12.4,6,-29.5],.55)
-   pen.block('rubber',s*12,5.8,-29.6,2,1.2,2.2)
-   for(const y of [4,8.6])fine.bolt('steel',[s*3.6,y,-27.9],[0,0,-1],.4,.35)
-  }
-  spin('spur',[0,3.4,-25.6],'z',2.2);spin('pinion',[0,10.6,-25.6],'z',-10.2)
-  kit.on('spur').gear('dark',[0,0,0],[0,0,1],6,46,1.2,6).lathe('steel',[0,0,-1.2],[0,0,1],[[0,0],[1.7,0],[1.7,3],[0,3]],16)
-  kit.on('pinion').gear('brass',[0,0,0],[0,0,1],1.45,12,1.5)
-  // Bell housing, three-speed case with top cover and shift tower.
-  pen.lathe('gearcase',[0,3.4,-24],[0,0,1],[[1.6,0],[5.5,.1],[5.6,1],[5.2,1.3],[4.5,5],[4.1,7.4],[4.5,7.6],[4.5,8.3],[0,8.3]],28)
-  for(let i=0;i<8;i++){const a=i*PI/4+.39;pen.block('gearcase',4.7*cos(a),3.4+4.7*sin(a),-20,.4,1,5.4,0,0,a-PI/2)}
-  fine.bolts('steel',[0,3.4,-23],[0,0,-1],5.2,8,.32,.4,.39)
-  pen.plate('cast','x',[[-16,6.9],[-16,-.2],[-13.6,-1.7],[-3.6,-1.7],[-1.4,-.4],[-1.4,6.9]],[0,0,0],7.2,.5)
-  pen.block('cast',0,7.25,-8.7,6.4,.7,12.6);pen.lathe('cast',[0,7.4,-5],[0,1,0],[[2.1,0],[1.7,1.1],[1.1,1.7],[0,1.7]],18)
-  for(const s of [-1,1]){
-   for(const z of [-13,-9.6,-6.2])pen.block('cast',s*3.7,2.6,z,.35,6.4,.45)
-   for(const z of [-14,-10.4,-6.8,-3.2])fine.bolt('steel',[s*2.8,7.6,z],[0,1,0],.28,.25)
-   fine.bolt('dark',[s*3.6,.4,-4.4],[s,0,0],.6,.35)
-  }
-  pen.lathe('cast',[0,2.8,-1.6],[0,0,1],[[4.1,0],[4.1,.7],[3.5,.9],[3.5,2.6]],24)
-  // Dana 20: gear-driven, centered rear output, front output on the right.
-  const drop=[[-3.9,5.6],[2.6,6],[5.2,3.8],[9.4,2.8],[10.8,1],[10.8,-1.8],[9,-3.4],[3,-3.7],[-1.2,-3.1],[-3.9,-1]]
-  pen.plate('cast','z',drop,[0,0,4.6],6.6,.6)
-  pen.plate('cast','z',drop.map(([x,y])=>[(x-3.4)*1.07+3.4,(y-1)*1.07+1]),[0,0,3.1],.7,.12)
-  for(const [x,y] of drop)fine.bolt('steel',[(x-3.4)*1.02+3.4,(y-1)*1.02+1,3.4],[0,0,1],.33,.35)
-  pen.block('cast',3.2,-3.7,4.7,7.4,.55,5.2)
-  for(let i=0;i<8;i++){const a=i*PI/4;fine.bolt('steel',[3.2+3.2*cos(a),-3.95,4.7+2.1*sin(a)],[0,-1,0],.26,.2)}
-  pen.lathe('cast',[8,-.6,1.4],[0,0,-1],[[2.5,-.3],[2.5,.6],[1.8,1],[1.6,2.3],[0,2.3]],22)
-  pen.lathe('cast',[8,-.6,7.7],[0,0,1],[[2.2,0],[2.2,.5],[1.6,.8],[0,.8]],22)
-  pen.lathe('cast',[0,2.4,7.7],[0,0,1],[[3,0],[3,.6],[2.3,1],[2,3.8],[2.2,4],[2.2,5],[1.4,5.2],[1.4,6.2],[0,6.2]],24)
-  fine.bolts('steel',[8,-.6,.8],[0,0,-1],2.15,4,.3,.35,.78)
-  fine.bolts('steel',[0,2.4,8.3],[0,0,1],2.65,6,.3,.35)
-  fine.rod('brass',[2,3.4,11],[3.6,4,11],.5);fine.hose('rubber',.22,[3.6,4,11],[6,4.6,9],[8.5,4.7,2],[8,4.8,-10],[6,6,-17])
-  // Transmission crossmember with rubber mounts.
-  pen.block('frame',0,-3.75,-3.1,17,.7,3)
-  for(const s of [-1,1]){
-   pen.rod('frame',[s*8,-3.7,-3.1],[s*12.6,-.4,-3.1],.95);pen.block('frame',s*12.8,-.9,-3.1,2.4,.7,3.6)
-   pen.block('rubber',s*2,-2.6,-3.1,1.8,1.6,2.2);fine.bolt('steel',[s*2,-4.1,-3.1],[0,-1,0],.42,.3)
-  }
-  // Steering box on the driver's rail, with its shaft up to the column.
-  pen.block('cast',-10.6,7.4,-52,3.6,4.2,4.4);pen.rod('cast',[-9.4,6.4,-50.4],[-9.4,6.4,-49.8],1.1)
-  pen.rod('dark',[-11,8.8,-50],[-12.8,15.6,-16],.42);pen.rod('steel',[-11.05,8.9,-49.4],[-11.2,9.5,-46.4],.72)
-  fine.bolts('steel',[-10.6,9.4,-52],[0,1,0],1.2,4,.24,.25,.78)
-  // Speed controller and receiver on the inner fender.
-  pen.block('blue',11.4,12.5,-30,3,4,7);pen.block('nylon',-12.4,13.5,-30,2.4,3.4,5)
-  for(let i=0;i<6;i++)fine.block('gearcase',9.8,12.5,-32.6+i*1.05,.7,3.6,.35)
-  fine.hose('red',.26,[10.6,14,-33],[7,17,-38],[3,16,-44],[2,13,-46])
-  fine.hose('rubber',.26,[10.6,13,-33.6],[6,15.6,-39],[1,15.4,-45],[-2,13,-46])
+  fine.block('orange',-20.6,23.55,17.4,5,.12,6);fine.bolt('steel',[-20.6,23.6,11.6],[0,-1,0],.9,.7)
  }
 }
-const specs={expedition:model=>summit,k10:model=>({...k10,unit:model.mm}),jeep:model=>({...jeep,unit:model.wheelbase/83.5})}
+const specs={expedition:model=>summit,k10:model=>({...k10,unit:model.mm}),jeep:model=>({...jeep,unit:model.mm})}
 
 const built=new Map()
 const blank=()=>new T.Object3D()

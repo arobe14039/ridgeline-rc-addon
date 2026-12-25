@@ -21,6 +21,7 @@ Source files are under [ridgeline/app](../ridgeline/app).
 | --- | --- | --- |
 | Game loop and UI | game.js, index.html, home.js, touch.js, menu.js | Input, menus, camera, HUD, maps, fullscreen, lobby browser and attract mode |
 | Vehicles | models.js, vehicle.js, tuning.js, garage.js | Vehicle dimensions, procedural bodywork, upgrades, garage preview, statistics and locally saved builds |
+| SCX30 Jeep | jeep.js | Body, roll cage, cabin, decals and wheels of the CJ-7, in millimeters |
 | Drivetrain models | driveline.js | Visible motors, gearboxes, driveshafts, axles, steering and links of the Summit, K10 and Jeep. One skinned mesh per truck with a bone per moving part, plus a small-parts mesh hidden on Low and Medium |
 | Dynamics | jolt.js, physics.js, drivetrain.js, height.js | Jolt integration, contacts, terrain sampling, wheel slip, gearing, differentials and air control |
 | Flight and recovery | helicopter.js, hoist.js, rescue.js, shared.js | Hover and flight, the swinging hoist (same model in browser and server), winches, magnetic pickups, anchors and towing |

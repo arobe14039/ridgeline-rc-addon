@@ -19,26 +19,29 @@ export const summit=defineVehicle({
  inertia:[.92,1.05,.44],shell
 })
 
-// CJ body coordinates are inches, with y=0 through the axles at ride height.
+// Real cars are drawn in inches at this scale.
 export const inch=1.88/83.5
-const ride=.19
-const jeepShell=[]
-for(const s of [-1,1]){
- for(const z of [-66,0,66])jeepShell.push([s*21,4,z,3])
- for(const z of [22,56])jeepShell.push([s*25,22,z,4])
- jeepShell.push([s*24,49,22,2],[s*23,49,-5,2],[s*16,23,-48,4])
-}
-jeepShell.push([0,0,0,4],[0,49,22,2],[0,49,-5,2],[0,16,70,5])
-export const cj5=defineVehicle({
- id:'cj5-1976',handling:{flex:.08,expo:.24,center:1.06,hold:1.14,roll:1.2},massDrop:.16,body:'jeep',color:0xb92312,
- wheelbase:83.5*inch,track:51.5*inch,rearTrack:50*inch,
- radius:14*inch,width:7.5*inch,offset:-ride,
- droop:.277,bump:.122,spring:9.81/(4*(.277-ride)),inertia:[.84,.97,.34],
- shell:jeepShell.map(([x,y,z,r])=>[x*inch,y*inch-ride,z*inch,r*inch])
-})
+// Wheel of a 1976 CJ: the narrow Trail runner option in the garage.
+export const classic=Object.freeze({id:'classic-15',radius:14*inch,width:7.5*inch})
 // Axial SCX30 Chevrolet K10. Normalize the 99 mm wheelbase to the trail fleet.
 // Body coordinates use millimeters above the ground at static ride height.
 const mm=1.88/99
+const settle=.087,jeepShell=[]
+for(const s of [-1,1]){
+ for(const z of [-18,4,26])jeepShell.push([s*26,29,z,3])
+ for(const z of [32,74])jeepShell.push([s*26,46.5,z,3])
+ for(const z of [4,36,62])jeepShell.push([s*23,73,z,2])
+ jeepShell.push([s*17,49,-54,4],[s*14,31,-66,3],[s*24,33,74,4])
+}
+jeepShell.push([0,23,0,5],[0,34,-63,4],[0,32,74,4])
+// Axial SCX30 Jeep CJ-7 on the same chassis as the K10. The id is older than
+// this model: saved builds and lap times depend on it.
+export const cj7=defineVehicle({
+ id:'cj5-1976',handling:{flex:.08,expo:.24,center:1.06,hold:1.14,roll:1.2},massDrop:.22,body:'jeep',color:0xd01712,mm,
+ wheelbase:99*mm,track:59.8*mm,radius:19.3*mm,width:15*mm,
+ offset:-29.3*mm,droop:10*mm+settle,bump:.122,spring:9.81/(4*settle),roof:47.4*mm,inertia:[.84,.97,.34],
+ shell:jeepShell.map(([x,y,z,r])=>[x*mm,(y-29.3)*mm,z*mm,r*mm])
+})
 const pickupShell=[]
 for(const s of [-1,1]){
  for(const z of [-71,-18,17,77])pickupShell.push([s*26,36,z,4])
@@ -65,7 +68,7 @@ export const racer=defineVehicle({
  radius:.223,width:.183,droop:.151,bump:.036,spring:48,offset:0,
  inertia:[.44,.57,.175],shell:raceShell,halfLength:1.17,roof:.49
 })
-// 1972 MG Midget at the Jeep's scale: 80 in wheelbase, 137 in long, 13 in wheels.
+// 1972 MG Midget, drawn in inches: 80 in wheelbase, 137 in long, 13 in wheels.
 // The contact shell leaves out the bumpers, mirrors and antenna.
 const roadster=[],midgetRide=.1,axleHeight=11.4*inch
 for(const s of [-1,1]){
@@ -100,5 +103,5 @@ export const gymkhana=defineVehicle({
  shell:stage.map(([x,y,z,r])=>[x*rallyInch,y*rallyInch-stageRide-stageHub,z*rallyInch,r*rallyInch])
 })
 // Stable multiplayer IDs, including the existing aircraft at index 2.
-export const fleet=[summit,cj5,k10]
-export const vehicles=[summit,cj5,{...summit,id:'kestrel-h1',body:'heli'},racer,k10,{...summit,id:'swift-a1',body:'plane'},midget,gymkhana]
+export const fleet=[summit,cj7,k10]
+export const vehicles=[summit,cj7,{...summit,id:'kestrel-h1',body:'heli'},racer,k10,{...summit,id:'swift-a1',body:'plane'},midget,gymkhana]

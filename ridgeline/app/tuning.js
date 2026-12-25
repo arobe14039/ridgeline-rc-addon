@@ -68,9 +68,9 @@ export function tune(base,values){
  }
  const shell=base.shell.slice(),jeep=base.body==='jeep'
  if(skid)for(const z of [-.35,0,.35])shell.push([0,-.19-skid*.025,z,.094])
- if(cargo)shell.push([0,(jeep?.53:1.27)+(cargo===2?.14:0),jeep?.91:.44,.19])
+ if(cargo)shell.push([0,(jeep?.38:1.27)+(cargo===2?.14:0),jeep?1.24:.44,.19])
  const offset=base.offset
- const bumperY=jeep?-.13:-.07
+ const bumperY=jeep?0:-.07
  for(const s of [-1,1]){
   if(front)shell.push([s*.48,bumperY,-1.64,.12])
   if(rear)shell.push([s*.48,bumperY,1.65,.11])

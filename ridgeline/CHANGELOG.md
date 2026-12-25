@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.49.0
+
+- The Jeep is rebuilt as Axial's red SCX30 Jeep CJ-7 Renegade: hood stripes and lettering, gray body armor, GenRight roll cage and windshield banner, tube fenders, stinger front bumper, bucket seats and a detailed dashboard. The RC antenna stays.
+- It has the SCX30's knobby tires on black wheels with red beadlock rings.
+- Underneath is the SCX30's chassis, with a full skid plate, solid axles, links, coil-over shocks and turning driveshafts.
+- Bumpers, light bars, cargo, paint and the other garage parts fit the new body. Trail runner tires still give the old narrow look.
+- It drives a little differently because it is wider and lower and its tires are bigger. Saved builds and lap times are kept.
+
 ## 1.48.0
 
 - The Kitchen Workshop counter is about 40% longer, with four technical offroad sections at its north end. They are built from 3D scans of real food and kitchenware, and the tires roll on the scanned shapes.

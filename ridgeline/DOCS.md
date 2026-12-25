@@ -66,6 +66,12 @@ Start driving in any room. Press **X** on a second Xbox controller or the keyboa
 
 Rendering two views uses extra graphics memory and may reduce frame rate.
 
+## SCX30 Jeep CJ-7 Renegade
+
+[View the Jeep on the trail](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/scx30-jeep.jpg)
+
+Open the game menu and choose **SCX30 · Jeep CJ-7 Renegade**. It follows Axial's red SCX30 CJ-7, which measures 144.5 × 73.2 × 73.2 mm with a 99 mm wheelbase, at the same scale as the K10. The body, roll cage, decals, wheels and chassis are drawn from product photos. The RC antenna is the only addition and is cosmetic. The simulation uses game-scale mass, gearing and suspension tuning.
+
 ## SCX30 Chevrolet K10
 
 Open the game menu and choose **SCX30 · Chevrolet K10**. The factory build uses green paint, chrome bumpers, a ribbed black bed and five-slot wheels. The flexible antenna is cosmetic. Switch to 4L for slower climbs.
@@ -88,7 +94,7 @@ The garage includes paint, wheels, tires, gearing, power, suspension and steerin
 
 [View the Midget in the kitchen](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/mg-midget.jpg)
 
-Choose **1972 MG Midget** in the game menu. The body follows the real Mk III: an 80 in wheelbase, 137.6 in overall length and 13 in wheels, at the same scale as the Jeep. It has the round rear wheel arches, recessed black grille and split rear bumper of the 1972 car. The eight-spoke wheels, white-letter tires, body-color sills and side decals copy the owner's own Midget. The twin racing stripes run over the bonnet and boot. The RC antenna is the only addition and is cosmetic.
+Choose **1972 MG Midget** in the game menu. The body follows the real Mk III: an 80 in wheelbase, 137.6 in overall length and 13 in wheels, sized to match the trucks. It has the round rear wheel arches, recessed black grille and split rear bumper of the 1972 car. The eight-spoke wheels, white-letter tires, body-color sills and side decals copy the owner's own Midget. The twin racing stripes run over the bonnet and boot. The RC antenna is the only addition and is cosmetic.
 
 It drives like the Apex, with less power and grip. Accelerate in 4H, and turn while tapping the brake to slide. The low body suits roads, the Kitchen Cup and Playroom Speedway rather than rock climbs, so crawls are for the trucks. The windshield frame is part of the contact shape. The garage adds seat colors to the Apex options.
 

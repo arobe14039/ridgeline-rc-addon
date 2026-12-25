@@ -1,12 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Crawler,collideRigs} from '../ridgeline/app/physics.js'
-import {summit,cj5} from '../ridgeline/app/models.js'
+import {summit,cj7} from '../ridgeline/app/models.js'
 import {tune} from '../ridgeline/app/tuning.js'
 
 const rig=(base=summit)=>new Crawler(()=>0,tune(base,[]))
 test('mixed rigs exchange momentum and separate',()=>{
- const a=rig(),b=rig(cj5)
+ const a=rig(),b=rig(cj7)
  b.p.z=3
  a.v.z=7
  b.v.z=0
@@ -16,7 +16,7 @@ test('mixed rigs exchange momentum and separate',()=>{
  assert.ok(b.p.z-a.p.z>=3.1)
 })
 test('offset side strike turns the other vehicle',()=>{
- const a=rig(),b=rig(cj5)
+ const a=rig(),b=rig(cj7)
  a.reset(2.1,.7,Math.PI/2)
  a.v.x=-5
  assert.ok(collideRigs(a,b))
@@ -32,7 +32,7 @@ test('vehicles on different ledges and separated trucks miss',()=>{
 
 test('truck landing from above rests on another rig and drops after it leaves',async()=>{
  const {supportOnRigs}=await import('../ridgeline/app/physics.js')
- const a=rig(cj5),b=rig()
+ const a=rig(cj7),b=rig()
  a.p.y+=2.3
  for(let i=0;i<400;i++){
   supportOnRigs(a,[{proxy:b}])

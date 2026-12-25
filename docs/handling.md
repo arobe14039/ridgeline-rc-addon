@@ -1,3 +1,7 @@
+# SCX30 Jeep · 1.49.0
+
+The CJ-7 replaces the CJ-5 below, under the same saved id. It is wider and lower with larger tires. Its 15% throttle distance and steering return still meet the CJ-5 targets in `tests/handling.test.mjs`. `massDrop` is .22: at .19 and under, the scripted driver slides off a croissant on Chopping Block and touches a marker.
+
 # Stability · 1.38.0
 
 Compared with 1.36.0. Tips per 1,000 units on Kitchen Cup by a scripted driver that keeps going at each throttle setting.
