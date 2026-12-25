@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.77.0
+## 1.78.0
 
 - New **Flight Cup** in race mode: up to eight planes, players and computer pilots, race three laps through hoops on every course. Pick the Swift A1 or the Balsa Biplane; both are tuned to race at about the same pace, and each has its own wing, propeller and battery parts.
 - Gold hoops give a boost but sit off the easy line, so each one is a choice. Flying close behind another plane gives you its slipstream.
@@ -8,6 +8,16 @@
 - Computer pilots fly at Easy, Medium and Hard.
 - All five ring trials are redrawn as the same courses, with tighter bends, dives, bigger hoops where the field is close together, and boosts.
 - Best times and leaderboards for the five ring trials start over, because the courses are new. Circuit and crawl times are kept.
+
+## 1.77.0
+
+- The Kitchen is dressed with real things. Cereal boxes, soup cans, the coffee mug, mixing bowls, plates, cakes, ramekins and butter dishes are now 3D scans of real ones.
+- Waffles, doughnut arches, pencils, books and serving trays are rebuilt in much finer detail, wooden rulers hold up the start banner, and the rolling pins are now chopsticks.
+- 91 more things fill the bare parts of the counter: soda packs, jars, fruit, dish towels, letter blocks, dinosaurs, toy cars and more. All of them move, tumble and make a sound when you hit them, and everyone in the room sees where they end up. They stay clear of the racing line, the crawls and the runways.
+- A wooden train runs around its own track east of the circuit. It stops a car that gets in its way.
+- Two toy planes, a paper dart, butterflies and bees fly around, and the coffee steams. You can fly through all of them. Everyone in a room sees them in the same place.
+- Traffic cones no longer stand inside coffee cans, and cars can get closer to the mixing bowls, which lean outwards.
+- Saved times still count: the track, ramps and stacks have not moved.
 
 ## 1.76.0
 

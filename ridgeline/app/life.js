@@ -1,0 +1,170 @@
+// What moves by itself in the Kitchen: a wooden train, toy planes, a paper
+// dart, butterflies, bees and steam. Everything follows the paths in
+// clutter.js, so all players in a room see the same. Only the train is solid.
+import * as T from './node_modules/three/build/three.module.js'
+import {flights,butterflies,butterflyAt,bees,beeAt,railAt,railLength,carriages,carriageAt,trainPosts,moveTrain,airClock} from './clutter.js'
+const {PI,sin,cos,min,max,abs}=Math
+const V=T.Vector3
+export function bringToLife({scene,larder,add,mat,paint,rand}){
+ // ---- Railway ----------------------------------------------------------------
+ const beech=paint(256,1024,(c,w,h)=>{
+   c.fillStyle='#e2b983';c.fillRect(0,0,w,h)
+   for(let i=0;i<2600;i++){c.fillStyle=rand()<.55?'#a8713c22':'#fff0cc26';c.fillRect(rand()*w,rand()*h,1+rand()*2,14+rand()*90)}
+   // Pieces of track butt together, with a dark joint.
+   c.fillStyle='#5a371c';c.fillRect(0,0,w,4);c.fillStyle='#0002';c.fillRect(0,4,w,5)
+ })
+ const track=mat(0xffffff,{map:beech,roughness:.62})
+ {
+   // Across the track: [sideways, height]. Two grooves for the wheels.
+   const profile=[[-.68,0],[-.68,.09],[-.65,.115],[-.45,.115],[-.44,.055],[-.29,.055],[-.28,.115],[.28,.115],[.29,.055],[.44,.055],[.45,.115],[.65,.115],[.68,.09],[.68,0]]
+   const pos=[],uv=[],steps=220
+   const at=(i,k)=>{const {x,z,turn}=railAt(i/steps*railLength),[u,h]=profile[k];return [x+cos(turn)*u,h,z-sin(turn)*u]}
+   for(let i=0;i<steps;i++)for(let k=1;k<profile.length;k++){
+     const a=at(i,k-1),b=at(i,k),c=at(i+1,k),d=at(i+1,k-1),v=n=>n/steps*railLength/6.2,u=n=>profile[n][0]*.7+.5
+     pos.push(...a,...d,...b,...b,...d,...c);uv.push(u(k-1),v(i),u(k-1),v(i+1),u(k),v(i),u(k),v(i),u(k-1),v(i+1),u(k),v(i+1))
+   }
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals()
+   add(g,track,0,0,0)
+ }
+ const facing=new T.Quaternion(),one=new V(1,1,1),up=new V(0,1,0)
+ const cars=carriages.map(([id,,length,turn])=>{
+   const o=larder.model(id,new T.Matrix4().compose(new V(0,.06,0),new T.Quaternion().setFromAxisAngle(up,turn),new V(1.1,1.1,1.1)))
+   scene.add(o)
+   return {id:'train-'+id,o,p:o.position,q:o.quaternion,shape:[['box',[.55,.72,length*.55],[0,.74,0]]]}
+ })
+ const posts=trainPosts()
+
+ // ---- Planes ------------------------------------------------------------------------
+ const flyers=[['redplane',PI*.75],['woodplane',PI*.75]].map(([id,turn])=>{
+   const o=new T.Group(),k=id==='redplane'?1:1.5
+   o.add(larder.model(id,new T.Matrix4().compose(new V(0,id==='redplane'?-.6:-1.2,0),new T.Quaternion().setFromAxisAngle(up,turn),new V(k,k,k))))
+   scene.add(o)
+   return [o,flights[id],.5]
+ })
+ {
+   // A folded sheet of squared paper.
+   const sheet=paint(512,512,(c,w,h)=>{
+     c.fillStyle='#fbfaf4';c.fillRect(0,0,w,h);c.strokeStyle='#7fb0d855';c.lineWidth=1.4
+     for(let i=0;i<=32;i++){c.beginPath();c.moveTo(i*16,0);c.lineTo(i*16,h);c.moveTo(0,i*16);c.lineTo(w,i*16);c.stroke()}
+     c.strokeStyle='#d8605a88';c.lineWidth=2.4;c.beginPath();c.moveTo(80,0);c.lineTo(80,h);c.stroke()
+     for(const [a,b] of [[0,.34],[.34,.66],[.66,1]]){const g=c.createLinearGradient(a*w,0,b*w,0);g.addColorStop(0,'#0000');g.addColorStop(.92,'#0000');g.addColorStop(1,'#0002');c.fillStyle=g;c.fillRect(a*w,0,(b-a)*w,h)}
+   })
+   const g=new T.BufferGeometry(),pos=[],uv=[]
+   const tri=(...p)=>p.forEach(v=>{pos.push(...v);uv.push(v[0]*.24+.5+v[1]*.2,v[2]*.24+.5)})
+   const nose=[0,.06,-2.1],tail=[0,-.62,1.5]
+   for(const s of [-1,1]){
+     const root=[s*.07,.05,1.5],tip=[s*1.55,.26,1.62],lip=[s*1.55,.5,1.5],mid=[s*.5,.12,-.75]
+     // Keel, wing, the extra layer of the first folds and a turned-up tip.
+     tri(nose,root,tail);tri(nose,tip,root);tri([0,.075,-2.08],[s*1.02,.215,.45],[s*.08,.07,.45]);tri(mid,lip,tip)
+   }
+   g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals()
+   const m=new T.Mesh(g,mat(0xffffff,{map:sheet,roughness:.9,side:T.DoubleSide}));m.castShadow=true
+   const o=new T.Group();o.add(m);scene.add(o);flyers.push([o,flights.dart,.65])
+ }
+ const a=new V(),b=new V(),c=new V(),f=new V(),side=new V(),lift=new V(),basis=new T.Matrix4()
+ // Nose along the path, leaning into each turn.
+ function fly([o,path,lean],t){
+   const d=.12
+   a.set(...path(t-d));b.set(...path(t));c.set(...path(t+d))
+   f.subVectors(c,a).normalize()
+   lift.addVectors(a,c).addScaledVector(b,-2).multiplyScalar(1/(d*d)).multiplyScalar(lean*.55).add(up).normalize()
+   side.crossVectors(lift,f).normalize().negate();lift.crossVectors(side,f).normalize()
+   o.position.copy(b);o.quaternion.setFromRotationMatrix(basis.makeBasis(side,lift,f.negate()))
+ }
+
+ // ---- Butterflies ------------------------------------------------------------------------
+ // Half a butterfly seen from above, body on the left. White where the colour goes.
+ const wings=paint(512,512,(c,w,h)=>{
+   c.clearRect(0,0,w,h)
+   const fore=new Path2D('M8 262 C40 190 150 60 330 26 C420 8 498 22 500 62 C502 112 452 170 398 222 C320 292 120 296 8 276 Z')
+   const hind=new Path2D('M8 268 C90 262 250 262 330 300 C392 332 398 400 352 446 C300 494 210 500 150 462 C84 420 30 340 8 286 Z')
+   for(const [p,cx,cy] of [[hind,60,276],[fore,40,262]]){
+     c.save();c.clip(p);c.fillStyle='#14100e';c.fillRect(0,0,w,h)
+     c.save();c.translate(cx,cy);c.scale(.86,.84);c.translate(-cx,-cy)
+     const g=c.createRadialGradient(cx,cy,20,cx,cy,430);g.addColorStop(0,'#c9c2ba');g.addColorStop(.35,'#ffffff');g.addColorStop(1,'#e4d6c4');c.fillStyle=g;c.fill(p);c.restore()
+     // Veins fan out from the root.
+     c.strokeStyle='#17110d';c.lineCap='round'
+     const fan=p===fore?[-.98,-.84,-.7,-.56,-.42,-.28,-.14,0]:[.02,.2,.4,.6,.8,1,1.2]
+     for(const t of fan){c.lineWidth=5.5;c.beginPath();c.moveTo(cx,cy);c.quadraticCurveTo(cx+190*cos(t+.1),cy+190*sin(t+.1),cx+520*cos(t),cy+520*sin(t));c.stroke()}
+     c.lineWidth=7;c.beginPath();p===fore?c.ellipse(cx+120,cy-82,120,34,-.6,0,7):c.ellipse(cx+90,cy+70,86,36,.75,0,7);c.stroke()
+     if(p===fore){c.fillStyle='#14100e';c.beginPath();c.moveTo(512,0);c.lineTo(300,0);c.quadraticCurveTo(360,110,470,190);c.lineTo(512,120);c.fill()}
+     c.restore()
+     c.save();c.clip(p);c.fillStyle='#fffdf4'
+     for(let i=0;i<64;i++){
+       const t=(p===fore?-1.02+1.1*i/64:-.05+1.35*i/64),k=p===fore?1:.86
+       for(const [r,s] of [[.93,4.6],[.86,3.6]]){const q=[cx+cos(t)*(p===fore?482:348)*r*k,cy+sin(t)*(p===fore?330:262)*r*k];c.beginPath();c.arc(...q,s*(i%2?1:.7),0,7);c.fill()}
+     }
+     if(p===fore)for(const [x,y,s] of [[400,70,9],[430,92,8],[372,60,7],[404,118,7],[452,60,6]]){c.beginPath();c.ellipse(x,y,s*1.5,s,-.6,0,7);c.fill()}
+     c.restore()
+   }
+ })
+ wings.wrapS=wings.wrapT=T.ClampToEdgeWrapping
+ const scale=mat(0xffffff,{map:wings,alphaTest:.5,side:T.DoubleSide,roughness:.75}),tints=[0xff8a1e,0x4a9cff,0xffd84a,0xff8a1e,0xf4f1e6,0xff7a1a,0x57b8ff]
+ const size=1.45,sheet=new T.PlaneGeometry(size,size,4,1).rotateX(-PI/2).translate(size/2,0,0),P=sheet.attributes.position
+ for(let i=0;i<P.count;i++)P.setY(i,.09*sin(P.getX(i)/size*PI))
+ sheet.computeVertexNormals()
+ const other=sheet.clone().scale(-1,1,1)
+ {const I=other.index;for(let i=0;i<I.count;i+=3){const k=I.getX(i);I.setX(i,I.getX(i+1));I.setX(i+1,k)}other.computeVertexNormals()}
+ const crowd=(g,m,n)=>{const o=new T.InstancedMesh(g,m,n);o.frustumCulled=false;o.castShadow=true;scene.add(o);return o}
+ const right=crowd(sheet,scale,butterflies.length),left=crowd(other,scale,butterflies.length)
+ const furry=mat(0x1d1612,{roughness:.95})
+ const trunk=new T.LatheGeometry([[0,-.62],[.035,-.55],[.05,-.3],[.045,-.05],[.075,.08],[.07,.22],[.045,.28],[.06,.34],[.045,.41],[0,.43]].map(p=>new T.Vector2(...p)),10).rotateX(-PI/2)
+ const trunks=crowd(trunk,furry,butterflies.length)
+ tints.forEach((v,i)=>{const color=new T.Color(v);right.setColorAt(i,color);left.setColorAt(i,color)})
+
+ // ---- Bees ------------------------------------------------------------------------------------
+ const fuzz=paint(16,128,(c,w,h)=>{
+   c.fillStyle='#1c1208';c.fillRect(0,0,w,h);c.fillStyle='#e09a1c'
+   for(const [y,n] of [[8,12],[30,11],[52,12],[74,22]])c.fillRect(0,h-y-n,w,n)
+   for(let i=0;i<500;i++){c.fillStyle=rand()<.5?'#0003':'#ffd87a33';c.fillRect(rand()*w,rand()*h,1,3)}
+ })
+ const beeBody=new T.LatheGeometry([[0,-.3],[.05,-.26],[.1,-.16],[.12,-.04],[.1,.05],[.07,.08],[.11,.15],[.1,.23],[.06,.26],[.075,.31],[.05,.37],[0,.39]].map(p=>new T.Vector2(...p)),12).rotateX(-PI/2)
+ const swarm=crowd(beeBody,mat(0xffffff,{map:fuzz,roughness:.95}),bees.length)
+ const gauze=new T.MeshBasicMaterial({color:0xf3f6ff,transparent:true,opacity:.34,side:T.DoubleSide,depthWrite:false})
+ const beeWings=new T.InstancedMesh(new T.CircleGeometry(.19,12).rotateX(-PI/2).scale(1,1,.55).translate(.2,0,0),gauze,bees.length*2)
+ beeWings.frustumCulled=false;scene.add(beeWings)
+
+ // ---- Steam ---------------------------------------------------------------------------------------
+ const puff=paint(128,128,(c,w,h)=>{
+   c.clearRect(0,0,w,h)
+   for(let i=0;i<26;i++){const x=40+rand()*48,y=40+rand()*48,r=16+rand()*24,g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'#ffffff16');g.addColorStop(1,'#ffffff00');c.fillStyle=g;c.fillRect(0,0,w,h)}
+ })
+ const puffs=Array.from({length:7},()=>{
+   const s=new T.Sprite(new T.SpriteMaterial({map:puff,transparent:true,depthWrite:false,opacity:0}));scene.add(s);return s
+ })
+
+ const p=new V(),q=new T.Quaternion(),w=new T.Quaternion(),m=new T.Matrix4(),e=new T.Euler(0,0,0,'YXZ'),spread=new V()
+ const run=t=>{
+   cars.forEach(({o},i)=>{const {x,z,turn}=carriageAt(t,i);o.position.set(x,0,z);o.quaternion.copy(facing.setFromAxisAngle(up,turn))})
+   moveTrain(posts,t)
+ }
+ // On the rails from the start: solid carriages must never wait at the origin.
+ run(airClock())
+ return {train:posts,movers:cars,update(){
+   const t=airClock()
+   run(t)
+   for(const flyer of flyers)fly(flyer,t)
+   for(const i of butterflies){
+     const at=butterflyAt(t,i),beat=at.rest?1.05+.35*sin(t*1.4+i):.35+.95*sin(t*(21+i))
+     p.set(at.x,at.y+(at.rest?.12:-.1*sin(t*(21+i))),at.z);q.setFromEuler(e.set(at.rest?.1:.3,at.turn+PI,0))
+     trunks.setMatrixAt(i,m.compose(p,q,one))
+     right.setMatrixAt(i,m.compose(p,w.copy(q).multiply(facing.setFromAxisAngle(spread.set(0,0,1),beat)),one))
+     left.setMatrixAt(i,m.compose(p,w.copy(q).multiply(facing.setFromAxisAngle(spread.set(0,0,1),-beat)),one))
+   }
+   for(const i of bees){
+     const at=beeAt(t,i)
+     p.set(at.x,at.y,at.z);q.setFromEuler(e.set(.35,at.turn+PI,.2*sin(t*5+i)))
+     swarm.setMatrixAt(i,m.compose(p,q,one))
+     for(const s of [0,1]){
+       w.copy(q).multiply(facing.setFromEuler(e.set(-.2,s?PI:0,.35+.5*sin(t*97+i*3))))
+       beeWings.setMatrixAt(i*2+s,m.compose(spread.set(0,.1,0).applyQuaternion(q).add(p),w,one))
+     }
+   }
+   for(const o of [trunks,right,left,swarm,beeWings])o.instanceMatrix.needsUpdate=true
+   puffs.forEach((s,i)=>{
+     const f=(t*.16+i/puffs.length)%1,k=Math.floor(t*.16+i/puffs.length)*7+i
+     s.position.set(18+.5*sin(k*2.3)+.7*f*sin(t*.5+k),4+4.6*f,-15+.5*cos(k*1.7)+.5*f*cos(t*.4+k))
+     s.scale.setScalar(1.2+3.2*f);s.material.rotation=k+f*.8;s.material.opacity=1.5*min(1,f*5)*(1-f)**1.5
+   })
+ }}
+}

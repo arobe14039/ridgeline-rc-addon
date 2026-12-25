@@ -849,8 +849,8 @@ window.boot=(()=>{
  const tasks=new Set(['physics','modules','terrain','vehicle','map','shaders'])
  const images={},decoding={},pending=[]
  const photos=names=>names.map(name=>'photo-'+name+'.webp')
- const parcels=[[],['scans-kitchen.bin','scans-pantry.bin'],[],[],['scans.bin']]
- const courseFiles=[[],['kitchen.jpg','oak.jpg',...photos(['sack','concrete']),...['kitchen','pantry'].flatMap(set=>['color','relief','gloss'].map(name=>'scan-'+set+'-'+name+'.webp'))],['kitchen.jpg','oak.jpg'],[],photos(['rock','bark','soil','grass','boards','concrete','brick','sky'])]
+ const parcels=[[],['scans-kitchen.bin','scans-pantry.bin','scans-larder.bin'],[],[],['scans.bin']]
+ const courseFiles=[[],['kitchen.jpg','oak.jpg',...photos(['sack','concrete']),...['kitchen','pantry'].flatMap(set=>['color','relief','gloss'].map(name=>'scan-'+set+'-'+name+'.webp')),'scan-larder-color.webp','scan-larder-gloss.webp'],['kitchen.jpg','oak.jpg'],[],photos(['rock','bark','soil','grass','boards','concrete','brick','sky'])]
  const pictures=courseFiles[initial]
  for(const file of [...parcels[initial],...pictures])tasks.add(file)
  const total=tasks.size
@@ -885,7 +885,7 @@ window.boot=(()=>{
  // times and stops waiting when nothing has arrived for `patience` ms. Returns
  // what is missing. The game goes on without it, and asks again when it builds.
  async function load(course,progress,patience){
-   const missing=new Set([...parcels[course],...courseFiles[course],...course===4?Object.keys(urls).filter(name=>/^scan-(?!kitchen-|pantry-)/.test(name)):[]])
+   const missing=new Set([...parcels[course],...courseFiles[course],...course===4?Object.keys(urls).filter(name=>/^scan-(?!kitchen-|pantry-|larder-)/.test(name)):[]])
    const total=missing.size
    let heard=performance.now(),busy=total
    for(const file of [...missing])(async()=>{

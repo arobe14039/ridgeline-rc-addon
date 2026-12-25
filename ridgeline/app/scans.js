@@ -86,9 +86,9 @@ function unpack(buffer){
  return shapes
 }
 // `ready` resolves to the shapes by id. The material can be used before that.
-export function scanSet(name){
+export function scanSet(name,{relief=true}={}){
  const at=part=>picture('scan-'+name+'-'+part+'.webp',part==='color'),gloss=at('gloss')
- const material=new T.MeshStandardMaterial({map:at('color'),normalMap:at('relief'),roughnessMap:gloss,metalnessMap:gloss,roughness:1,metalness:1,vertexColors:true})
+ const material=new T.MeshStandardMaterial({map:at('color'),normalMap:relief?at('relief'):null,roughnessMap:gloss,metalnessMap:gloss,roughness:1,metalness:1,vertexColors:true})
  return {material,ready:globalThis.boot.data('scans-'+name+'.bin').then(unpack)}
 }
 // One geometry from many placed copies: [{id, matrix, tint}].
