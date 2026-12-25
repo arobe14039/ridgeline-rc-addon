@@ -4,7 +4,7 @@ const {hypot,exp,min,max,sin,sqrt}=Math
 const G=9.81,STEP=1/120
 // The arcade flight model changes speed faster than a real helicopter can.
 // Limit the pull this puts on the load, so it swings wide but never loops.
-const PULL=7
+const PULL=5.5
 
 export function createHoist(){
  return {r:[0,-1,0],u:[0,0,0],a:[0,0,0],v:null,t:0,length:0,grounded:false}
