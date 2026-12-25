@@ -84,6 +84,14 @@ Accelerate in 4H, turn and briefly hold **Space**, **Xbox A** or **Drift** to sl
 
 The garage includes paint, wheels, tires, gearing, power, suspension and steering. The antenna and wing are cosmetic. The smaller body has its own multiplayer contact dimensions, tow points and magnetic pickup height.
 
+## 1972 MG Midget
+
+[View the Midget in the kitchen](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/mg-midget.jpg)
+
+Choose **1972 MG Midget** in the game menu. The body follows the real Mk III: an 80 in wheelbase, 137.6 in overall length and 13 in wheels, at the same scale as the Jeep. It has the round rear wheel arches, black sills, recessed black grille, split rear bumper and Rostyle wheels of the 1972 car. The twin racing stripes run over the bonnet and boot. The RC antenna is the only addition and is cosmetic.
+
+It drives like the Apex, with less power and grip. Accelerate in 4H, and turn while tapping the brake to slide. The low body suits roads, the Kitchen Cup and Playroom Speedway rather than rock climbs, so crawls are for the trucks. The windshield frame is part of the contact shape. The garage adds seat colors to the Apex options.
+
 ## Kestrel H1 rescue helicopter
 
 Choose **Kestrel H1** in the game menu on any course. Release the controls to hover. The Controls button lists the pilot controls in place of the truck garage.

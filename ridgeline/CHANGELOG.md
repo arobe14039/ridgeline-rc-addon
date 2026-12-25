@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.39.0
+
+- New car: a 1972 MG Midget, built from the real car's dimensions as an RC model. Deep red with twin white racing stripes and pinstripes, a recessed black grille, chrome bumpers, Rostyle wheels, an open cockpit with a working steering wheel, and an RC antenna.
+- It drives like a road car: quick in 4H, with narrower tires that slide sooner than the Apex. It can run every time trial except the crawls.
+- Its garage has paint, wheel, seat and glass colors plus the road car upgrades. The stripes stay white on every paint.
+
 ## 1.38.0
 
 - Speeds now show half of what they did, on the driving display and in the garage, to match how fast the cars look. Game speed is unchanged.

@@ -22,6 +22,8 @@ const bodyPos=s=>[s.state[1],s.state[7],s.state[2]]
 const distance=(a,b)=>hypot(...a.map((v,i)=>v-b[i]))
 const hoist=s=>s?.state?.[18]===2
 // Neither the helicopter nor the plane is towed, lifted or pushes props.
+// Height of the contact box center above the chassis origin.
+const lift=vehicle=>vehicle===3||vehicle===6?.13:.28
 const airborne=s=>hoist(s)||s?.state?.[18]===5
 const parked=s=>!s?.state||s.state[46]||Date.now()-s.lastUpdate>1500
 // Resting places of light course objects, reported by the driver who hit them.
@@ -89,15 +91,16 @@ async function kitchenWorld(course=1){
      if(!b){
        if(a[18]===3)tmp.Set(.61,.29,1.17)
        else if(a[18]===4)tmp.Set(.731,.47,1.529)
+       else if(a[18]===6)tmp.Set(.61,.3,1.55)
        else tmp.Set(.88,.49,1.56)
-       b=create(new J.BoxShape(tmp,.09),a[1],a[7]+(a[18]===3?.13:.28),a[2],J.EMotionType_Kinematic)
+       b=create(new J.BoxShape(tmp,.09),a[1],a[7]+lift(a[18]),a[2],J.EMotionType_Kinematic)
        cars.set(s,b);shapes.set(s,a[18])
      }
      const q=a.slice(8,12),norm=hypot(...q)
      if(norm<.9||norm>1.1)continue
      rot.Set(...q.map(v=>v/norm))
-     pos.Set(a[1],a[7]+(a[18]===3?.13:.28),a[2])
-     const d=distance(xyz(b.GetPosition()),[a[1],a[7]+(a[18]===3?.13:.28),a[2]])
+     pos.Set(a[1],a[7]+lift(a[18]),a[2])
+     const d=distance(xyz(b.GetPosition()),[a[1],a[7]+lift(a[18]),a[2]])
      if(d>1.5)bodies.SetPositionAndRotation(b.GetID(),pos,rot,J.EActivation_Activate)
      bodies.MoveKinematic(b.GetID(),pos,rot,max(dt,d/16))
    }

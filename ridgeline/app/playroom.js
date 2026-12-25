@@ -325,7 +325,7 @@ export function guard(rig,dt){
      v.x+=s.dx*push;v.z+=s.dz*push
    }
  }
- if(model.body==='racer'){
+ if(model.road){
    const fx=-sin(rig.yaw),fz=-cos(rig.yaw)
    // Half extent of the chassis footprint across the lane.
    const skew=abs(fx*s.dz-fz*s.dx),square=abs(fx*s.dx+fz*s.dz)

@@ -57,7 +57,7 @@ export const circuits=[null,kitchen(),playroom(),null]
 // first gate to the last, for crawlers only. Ring courses run once, for the plane.
 export const events=[...circuits.filter(Boolean),...crawls.map(c=>({...c,version:fingerprint(c.gates)})),...rings]
 const find=id=>events.find(e=>e.id===id)
-export const eligible=(event,body)=>event.ring?body==='plane':body!=='heli'&&body!=='plane'&&!(event.crawl&&body==='racer')
+export const eligible=(event,body)=>event.ring?body==='plane':body!=='heli'&&body!=='plane'&&!(event.crawl&&(body==='racer'||body==='midget'))
 const single=event=>!!(event.crawl||event.ring)
 
 // Fraction of the step at which a car moving from a to b crosses, or -1.

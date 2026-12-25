@@ -61,10 +61,26 @@ for(const s of [-1,1]){
  for(const z of [-.24,.49])raceShell.push([s*.31,.355,z,.116])
 }
 export const racer=defineVehicle({
- id:'apex-27',massDrop:.12,body:'racer',color:0x008ec7,track:1.08,rearTrack:1.1,wheelbase:1.46,
+ id:'apex-27',massDrop:.12,body:'racer',road:true,color:0x008ec7,track:1.08,rearTrack:1.1,wheelbase:1.46,
  radius:.223,width:.183,droop:.151,bump:.036,spring:48,offset:0,
  inertia:[.44,.57,.175],shell:raceShell,halfLength:1.17,roof:.49
 })
+// 1972 MG Midget at the Jeep's scale: 80 in wheelbase, 137 in long, 13 in wheels.
+// The contact shell leaves out the bumpers, mirrors and antenna.
+const roadster=[],midgetRide=.1,axleHeight=11.4*inch
+for(const s of [-1,1]){
+ for(const z of [-57,-24,0,24,59])roadster.push([s*19,12.6,z,4])
+ for(const z of [-50,-24,34,58])roadster.push([s*20,26,z,4])
+ roadster.push([s*18,43.8,-1,1.6])
+}
+roadster.push([0,44,-1.5,1.6],[0,17,-61,3],[0,17,66,3],[0,11.5,0,3])
+export const midget=defineVehicle({
+ id:'mg-midget-1972',body:'midget',road:true,color:0x8a0814,massDrop:.15,ride:midgetRide,
+ wheelbase:80*inch,track:46.3*inch,rearTrack:44.75*inch,radius:axleHeight,width:6.1*inch,
+ droop:midgetRide+.052,bump:.034,spring:9.81/(4*.052),offset:0,
+ inertia:[.76,.94,.2],halfLength:1.55,roof:45.4*inch-midgetRide-axleHeight,
+ shell:roadster.map(([x,y,z,r])=>[x*inch,y*inch-midgetRide-axleHeight,z*inch,r*inch])
+})
 // Stable multiplayer IDs, including the existing aircraft at index 2.
 export const fleet=[summit,cj5,k10]
-export const vehicles=[summit,cj5,{...summit,id:'kestrel-h1',body:'heli'},racer,k10,{...summit,id:'swift-a1',body:'plane'}]
+export const vehicles=[summit,cj5,{...summit,id:'kestrel-h1',body:'heli'},racer,k10,{...summit,id:'swift-a1',body:'plane'},midget]
