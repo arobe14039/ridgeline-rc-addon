@@ -71,7 +71,7 @@ Baseline · [1.17.0](../ridgeline/CHANGELOG.md) · [Architecture](game-architect
 ## Phase 7 · Reasons to explore and return
 
 - [ ] **7A** Add optional discovery journals for handmade landmarks, hidden routes and spectacular viewpoints. Keep the default map uncluttered.
-- [ ] **7B** Prototype a precision crawl, a Kitchen Cup time trial, a Playroom stunt line and a cooperative helicopter recovery. Allow instant retry or exit.
+- [ ] **7B** Prototype a precision crawl (shipped in 1.26.0), a Kitchen Cup time trial (shipped in 1.21.0), a Playroom stunt line and a cooperative helicopter recovery. Allow instant retry or exit.
 - [ ] **7C** Save personal bests by vehicle and build. Add local ghost runs with course-version checks (time trials and ghosts shipped in 1.21.0), plus photo mode with HUD hiding and camera controls.
 - [ ] **7D** Add cosmetic rewards and save export/import. Preserve existing garage builds during upgrades and make every activity optional.
 

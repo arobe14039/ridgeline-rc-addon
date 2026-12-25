@@ -28,7 +28,7 @@ import {fly} from './flight.js'
 import {createHome} from './home.js'
 import {createTrials} from './ghost.js'
 import {createChallenge} from './challenge.js'
-import {circuits,clock} from './trials.js'
+import {events,eligible,clock} from './trials.js'
 import {createTouchWheel} from './touch.js'
 function makeRig(scene,model){
  return model.body==='heli'?aircraft(scene,model):buildVehicle(scene,model)
@@ -345,8 +345,8 @@ const garage=createGarage(gl,resize,settings=>{
 const trials=createTrials({storage,dt:STEP,pose,vehicles:fleet.map(m=>m.id),
  build:(scene,id,settings)=>makeRig(scene,tune(fleet.find(m=>m.id===id),settings)),
  fit:(rig,id,settings)=>fitVehicle(rig,tune(fleet.find(m=>m.id===id),settings)),
- start(point){
-   if(low)shift()
+ start({start:point,crawl}){
+   if(low!==!!crawl)shift()
    // Queue behind the line when other drivers are waiting on it.
    let spot=point
    for(let back=0;back<20;back+=4){
@@ -357,21 +357,26 @@ const trials=createTrials({storage,dt:STEP,pose,vehicles:fleet.map(m=>m.id),
    teleport(spot);safe=[spot]
  }
 })
-function startTrial(){
- if(selection===2||!circuits[course]){trials.exit();return}
- trials.begin(course,sim,scene)
+// Retry the current event, or start another.
+function startTrial(event=trials.event){
+ if(!event||event.course!==course||!eligible(event,sim.model.body)||selection===2){trials.exit();return}
+ trials.begin(event,sim)
 }
+const eventName=event=>event.name+(event.crawl?' crawl':' time trial')
 const rigNames={'summit-01':'Summit 01','cj5-1976':'Jeep CJ-5','apex-27':'Apex 27','scx30-k10':'Chevrolet K10'}
 const challenge=createChallenge(guest)
 // Ghost traffic and the start-line prompt for the course on screen.
 function openCourse(){
  if(run)return
  trials.roam(course,scene,terrainHeight)
- const circuit=circuits[course]
- challenge.set(circuit?[{...circuit.gates[0],title:circuit.name+' time trial',accept:startTrial,
-   detail:()=>trials.fastest?'Fastest '+clock(trials.fastest.time)+' · '+rigNames[trials.fastest.vehicle]:'No time set yet'}]:[])
+ challenge.set(events.filter(e=>e.course===course).map(event=>({...event.gates[0],title:eventName(event),
+   accept:()=>startTrial(event),open:()=>selection!==2&&eligible(event,sim.model.body),
+   detail:()=>{
+     const best=trials.fastest(event.id)
+     return (event.grade?event.grade+' · ':'')+(best?'Fastest '+clock(best.time)+' · '+rigNames[best.vehicle]:'No time set yet')
+   }})))
 }
-$('trialRetry').onclick=startTrial
+$('trialRetry').onclick=()=>startTrial()
 function endTrial(){trials.exit();challenge.rest(sim.p)}
 $('trialExit').onclick=endTrial
 function openGarage(){
@@ -720,12 +725,12 @@ function show(title){
      gate.before(b)
    }
  }
- if(circuits[course]&&selection!==2){
-   const {name}=circuits[course],best=trials.best(course,sim.model.id)
+ if(selection!==2)for(const event of trials.active?[null]:events.filter(e=>e.course===course&&eligible(e,sim.model.body)).reverse()){
+   const best=event&&trials.best(event.id,sim.model.id)
    const trial=document.createElement('button')
-   trial.id='trialStart'
-   trial.textContent=trials.active?'Exit time trial':'Time trial · '+name+(best?' · best '+clock(best.time):'')
-   trial.onclick=()=>{trials.active?endTrial():startTrial();panel.close()}
+   trial.className='trialStart'
+   trial.textContent=event?(event.crawl?'Crawl · ':'Time trial · ')+event.name+(best?' · best '+clock(best.time):''):'Exit trial'
+   trial.onclick=()=>{event?startTrial(event):endTrial();panel.close()}
    chooser.after(trial)
  }
  if(title==='RESCUE'){
@@ -822,6 +827,7 @@ function drawMap(){
   }
  }
  for(const o of others.values())marker(large,360+o.X/unit,360+(o.Z-mapZ)/unit,'#52e2ff',7)
+ for(const {course:c,gates:[g]} of events)if(c===course)marker(large,360+g.x/unit,360+(g.z-mapZ)/unit,'#ff893e',6)
  vehicleArrow(large,360+x/unit,360+(z-mapZ)/unit,-a)
 }
 function toggleMap(){
@@ -839,7 +845,8 @@ function hud(){
  m.drawImage(chart,-extent,mapZ-extent,extent*2,extent*2)
  marker(m,0,0,'#ff9a36',course?.68:1.32)
  for(const o of others.values())marker(m,o.X,o.Z,'#52e2ff',1.12)
- if(trials.ghost)marker(m,trials.ghost.x,trials.ghost.z,'#a9e8ff',1)
+ for(const ghost of trials.ghosts)marker(m,ghost.x,ghost.z,'#a9e8ff',1)
+ if(!trials.active)for(const {course:c,gates:[g]} of events)if(c===course)marker(m,g.x,g.z,'#ff893e',1)
  if(trials.next)marker(m,trials.next.x,trials.next.z,'#fff6e6',1.4)
  m.restore();vehicleArrow(m,160,160,0)
  m.font='bold 21px sans-serif';m.fillText('N',152+sin(a)*130,167-cos(a)*130)
@@ -1105,7 +1112,7 @@ function frame(now){
    impact=max(impact,hypot(vx-sim.v.x,vz-sim.v.z)-.16)
    for(const w of sim.wheels)impact=max(impact,(w.load-9)*.10)
    x=sim.p.x;z=sim.p.z;a=sim.yaw;speed=sim.v.length()
-   trials.step(sim,rescue.attached,scene)
+   trials.step(sim,rescue.attached&&(rescue.towed?'towed':'own'))
    if(run&&ticks>=90*180)break
    if(course===2?offRoom(x,z,.6):course===1?offTable(x,z,.55):max(abs(x),abs(z))>extent-3){recover();break}
  }

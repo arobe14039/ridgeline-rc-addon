@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.26.0
+
+- Added seven rock crawling trials for the Summit, Jeep and K10: Split Rock Slot, Devil’s Garden, The Staircase and Razorback Ridge at Red Rock Pass, Dish Stack and Flour Alps in the kitchen, and Blanket Mountain in the playroom.
+- Drive between marker posts from the first gate to the last. Touching a marker adds 5 seconds, attaching your winch 10 and a recovery 20.
+- Crawls use the same start prompt, saved bests and free-roam ghosts as time trials. Every trial start is marked in orange on the maps.
+
 ## 1.25.0
 
 - Drive up to a start line on Kitchen Cup or Playroom Speedway and a challenge appears with the fastest time. Press X, or tap the button on a phone, to start at the line.

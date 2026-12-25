@@ -109,6 +109,24 @@ In free roam, the fastest lap saved in this browser on that circuit drives round
 
 Best laps are saved per vehicle in this browser, separately for player two in split screen. Clearing site data removes them. If storage is full, the time is kept without its ghost. Ghosts are not stored for laps over ten minutes. A changed course layout starts a fresh record.
 
+## Rock crawling trials
+
+Drive the Summit, Jeep or K10 up to a pair of orange marker posts and accept the challenge, or pick a crawl from the trail menu. You start in 4L.
+
+| Course | Crawls |
+| --- | --- |
+| Red Rock Pass | Split Rock Slot (easy), Devil’s Garden (medium), The Staircase (hard), Razorback Ridge (hard) |
+| Kitchen Workshop | Dish Stack (easy), Flour Alps (hard) |
+| Playroom Speedway | Blanket Mountain (hard) |
+
+Drive between each pair of posts in order. The next gate glows green under a floating pointer. The run ends at the last gate, and the lowest time wins. Penalties add to your time:
+
+- **5 seconds** for each marker you touch. It falls over, and counts once.
+- **10 seconds** each time you attach your winch.
+- **20 seconds** for a recovery or for righting the truck.
+
+Being towed or lifted cancels the run. If you miss a gate, go back for it or retry. Orange dots on both maps mark where trials start.
+
 ## Garage
 
 Select a ground vehicle in the trail menu, then open **Garage** with the toolbar, E or Xbox RB. Drag to rotate and scroll to zoom. Use the D-pad to move between parts and options, the right stick to orbit, and the left stick to scroll stats. Press A to apply, B to cancel or Y to preview factory settings. Apply the reset to keep it.

@@ -1,6 +1,7 @@
-// Time trial HUD, start line and ghost car. Rules and storage are in trials.js.
+// Trial HUD, start line and ghost cars. Rules and storage are in trials.js.
 import * as T from './node_modules/three/build/three.module.js'
-import {circuits,Lap,loadBest,loadFastest,saveBest,ghostAt,clock,gap,RATE} from './trials.js'
+import {events,Lap,PENALTY,loadBest,loadFastest,saveBest,ghostAt,clock,gap,RATE} from './trials.js'
+import {createGates} from './gates.js'
 const $=id=>document.getElementById(id)
 const shell=()=>new T.MeshLambertMaterial({color:0x7fdcff,emissive:0x1c7fb8,transparent:true,opacity:.34})
 function checker(){
@@ -16,14 +17,17 @@ function checker(){
  return new T.Mesh(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),
    new T.MeshStandardMaterial({map,roughness:.8,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}))
 }
+// Ghosts further away than this are not drawn.
+const RANGE=60
 export function createTrials({storage,vehicles,dt,build,fit,pose,start}){
  const hud=$('trial'),label=document.querySelector('header .center small'),free=label.textContent
- const position=new T.Vector3(),rotation=new T.Quaternion(),forward=new T.Vector3(),spin=[0,0,0,0]
- // One ghost per vehicle, kept between attempts so a retry is instant.
- const ghosts=new Map()
- let lap=null,course=0,best=null,car=null,ghost=null,material=null,flash=0
- // Free roam: the quickest lap on this course drives round and round.
- let fastest=null,world=null,clockTime=0
+ const position=new T.Vector3(),rotation=new T.Quaternion(),forward=new T.Vector3()
+ // Rigs are kept per event and vehicle, so a retry is instant.
+ const rigs=new Map(),gates=createGates()
+ let lap=null,event=null,best=null,flash=0,cabled=false
+ // Free roam: the quickest run of each event on this course, on repeat.
+ let world=null
+ const fastest=new Map(),ghosts=new Map()
  const line=checker()
  line.receiveShadow=true
  function say(text,tone='',seconds=0){
@@ -32,137 +36,169 @@ export function createTrials({storage,vehicles,dt,build,fit,pose,start}){
    flash=seconds
  }
  function idle(){
-   if(!lap.running)say('Cross the line to start')
-   else if(lap.missed)say('Missed a checkpoint. Go back or retry','bad')
+   if(lap.done)say('Retry to go again')
+   else if(!lap.running)say(event.crawl?'Drive through the first gate to start':'Cross the line to start')
+   else if(lap.missed)say(event.crawl?'Missed a gate. Go back or retry':'Missed a checkpoint. Go back or retry','bad')
    else say('')
  }
  function record(){
-   $('trialBest').textContent=best?'BEST '+clock(best.time):'NO BEST YET'
+   $('trialBest').textContent=(best?'BEST '+clock(best.time):'NO BEST YET')+(lap.penalty?' · PENALTIES +'+lap.penalty+' S':'')
  }
- function removeGhost(){
-   ghost?.p.removeFromParent()
-   ghost=null
+ function removeGhost(id){
+   ghosts.get(id)?.p.removeFromParent()
+   ghosts.delete(id)
  }
- // The ghost wears the parts that set the lap, in one translucent material.
- function dress(scene,id,best){
-   removeGhost()
-   if(!best?.rows)return
-   ghost=ghosts.get(id)
+ // A ghost wears the parts that set the run, in one translucent material.
+ function dress(id,vehicle,run){
+   removeGhost(id)
+   if(!run?.rows)return
+   const key=id+':'+vehicle
+   let ghost=rigs.get(key)
    if(!ghost){
-     const rig=build(scene,id,best.build)
-     ghost={rig,p:rig.p,build:best.build}
-     ghosts.set(id,ghost)
-   }else if(ghost.build.some((n,i)=>n!==best.build[i])){
-     fit(ghost.rig,id,best.build)
-     ghost.build=best.build
-   }
-   material??=shell()
+     const rig=build(world.scene,vehicle,run.build)
+     ghost={rig,p:rig.p,material:shell(),spin:[0,0,0,0]}
+     rigs.set(key,ghost)
+   }else if(ghost.build.some((n,i)=>n!==run.build[i]))fit(ghost.rig,vehicle,run.build)
+   Object.assign(ghost,{build:run.build,rows:run.rows,time:0})
    ghost.p.traverse(o=>{
      if(!o.isMesh)return
-     o.material=material
+     o.material=ghost.material
      o.castShadow=o.receiveShadow=false
    })
    ghost.p.visible=false
-   scene.add(ghost.p)
+   world.scene.add(ghost.p)
+   ghosts.set(id,ghost)
  }
- function begin(index,sim,scene){
+ function begin(next,sim){
    exit(false)
-   course=index;car=sim
-   lap=new Lap(circuits[index],dt)
-   best=loadBest(localStorage,storage,course,sim.model.id)
-   dress(scene,sim.model.id,best)
+   event=next;cabled=false
+   lap=new Lap(event,dt)
+   best=loadBest(localStorage,storage,event.id,sim.model.id)
+   dress(event.id,sim.model.id,best)
    hud.hidden=false
-   label.textContent='TIME TRIAL'
+   label.textContent=event.crawl?'CRAWL TRIAL':'TIME TRIAL'
    record();idle()
-   start(lap.circuit.start)
+   start(event)
  }
  function exit(resume=true){
    if(!lap)return
-   lap=null
-   removeGhost()
+   const {id}=event
+   lap=event=null
+   gates.rest()
+   removeGhost(id)
    hud.hidden=true
    label.textContent=free
-   if(resume)refresh()
+   if(resume)refresh(id)
  }
- function refresh(){
-   if(lap||!world)return
-   const {time}=fastest??{}
-   fastest=loadFastest(localStorage,world.index,vehicles)
-   if(fastest?.time!==time)clockTime=0
-   dress(world.scene,fastest?.vehicle,fastest)
+ function refresh(id){
+   if(!world||event?.id===id)return
+   const old=fastest.get(id),run=loadFastest(localStorage,id,vehicles)
+   // Someone saved a slower run. Leave the ghost driving.
+   if(run&&ghosts.has(id)&&run.time===old?.time)return
+   fastest.set(id,run)
+   dress(id,run?.vehicle,run)
  }
  // Call once a course is on screen.
- function roam(index,scene,ground){
+ function roam(course,scene,ground){
    exit(false)
-   world={index,scene}
+   for(const id of [...ghosts.keys()])removeGhost(id)
+   world={scene}
+   const here=events.filter(e=>e.course===course)
+   gates.roam(here.filter(e=>e.crawl),scene,ground)
    line.removeFromParent()
    // Playroom already has a painted start line.
-   if(index===1){
-     const gate=circuits[index].gates[0]
+   if(course===1){
+     const gate=here[0].gates[0]
      line.scale.set(7.4,1,.8)
      line.rotation.y=Math.atan2(-gate.dx,-gate.dz)
      line.position.set(gate.x,ground(gate.x,gate.z)+.015,gate.z)
      scene.add(line)
    }
-   refresh()
+   fastest.clear()
+   for(const {id} of here)refresh(id)
  }
- // The other split-screen seat, or another tab, saved a lap.
- addEventListener('storage',e=>{if(e.key?.includes('trial:'))refresh()})
- // Any teleport other than a recovery ends the lap.
+ // The other split-screen seat, or another tab, saved a run.
+ addEventListener('storage',e=>{
+   const id=e.key?.match(/^(?:p2:)?trial:([^:]+):/)?.[1]
+   if(id)for(const known of fastest.keys())if(String(known)===id)refresh(known)
+ })
+ // Any teleport other than a recovery ends the run.
  function moved(recovered){
    if(!lap)return
-   if(recovered)lap.jump()
-   else{lap.void();lap.jump();idle()}
+   if(recovered)lap.fine('recovery')
+   else if(!lap.done){lap.void();idle()}
+   lap.jump()
  }
- function step(sim,cable,scene){
+ function step(sim,cable){
    if(!lap)return
-   if(cable){
-     if(lap.running){lap.void();say('Lap cancelled: cable attached','bad',3)}
+   // A crawler may winch itself out. Being towed or carried ends the run.
+   if(cable&&!(event.crawl&&cable==='own')){
+     if(lap.running){lap.void();record();say('Run cancelled: cable attached','bad',3)}
      lap.jump()
      return
    }
-   const event=lap.step(sim)
-   if(event==='start'){spin.fill(0);say('')}
-   else if(event==='missed')idle()
-   else if(event==='split'){
+   if(cable&&!cabled)lap.fine('winch')
+   cabled=!!cable
+   const news=lap.step(sim)
+   if(news==='start'){record();say('')}
+   else if(news==='missed')idle()
+   else if(news==='split'){
      const i=lap.splits.length-1
      if(best){
        const delta=lap.splits[i]-best.splits[i]
        say(gap(delta),delta<0?'good':'bad',2.5)
      }else idle()
-   }else if(event==='finish'){
-     spin.fill(0)
+   }else if(news==='finish'){
      const {finished}=lap,old=best
+     const clean=event.crawl&&!finished.penalty?'Clean run · ':'',first=event.crawl?'First run ':'First lap '
      if(!old||finished.time<old.time){
        best={...finished,build:[...sim.model.settings]}
-       const kept=saveBest(localStorage,storage,course,sim.model.id,best)
-       say((old?'New best '+clock(best.time)+' ('+gap(best.time-old.time)+')':'First lap '+clock(best.time))+(kept?'':' · not saved, browser storage is full'),'good',6)
-       record();dress(scene,sim.model.id,best)
-     }else say('Lap '+clock(finished.time)+' ('+gap(finished.time-old.time)+')','bad',6)
+       const kept=saveBest(localStorage,storage,event.id,sim.model.id,best)
+       say(clean+(old?'New best '+clock(best.time)+' ('+gap(best.time-old.time)+')':first+clock(best.time))+(kept?'':' · not saved, browser storage is full'),'good',6)
+       dress(event.id,sim.model.id,best)
+     }else say(clean+(event.crawl?'Run ':'Lap ')+clock(finished.time)+' ('+gap(finished.time-old.time)+')','bad',6)
+     lap.fault=null
+     record()
    }
+   if(lap.fault){
+     say('+'+PENALTY[lap.fault]+' s '+lap.fault,'bad',2.5)
+     lap.fault=null
+     record()
+   }
+ }
+ function drawGhost(ghost,row,sim,eye){
+   ghost.p.visible=false
+   if(!row)return
+   position.set(row[0],row[1],row[2])
+   const near=position.distanceTo(sim.p)
+   if(near>RANGE){ghost.p.position.copy(position);return}
+   rotation.set(row[3],row[4],row[5],row[6])
+   const travel=forward.set(0,0,-1).applyQuaternion(rotation).dot(ghost.p.position.sub(position))
+   if(Math.abs(travel)<3)ghost.spin.fill((ghost.spin[0]+travel/ghost.rig.model.radius)%(2*Math.PI))
+   pose(ghost.rig,position,rotation,row[7],ghost.spin,row.slice(8))
+   // Fade when it would cover the player's car or fill the camera.
+   const clear=Math.min((near-.6)/3,(position.distanceTo(eye)-4.5)/3)
+   ghost.material.opacity=.42*Math.min(1,clear)
+   ghost.p.visible=clear>.05
  }
  function draw(sim,elapsed,eye){
    if(lap){
-     $('trialTime').textContent=clock(lap.time)
+     $('trialTime').textContent=clock(lap.total)
      if(flash>0&&(flash-=elapsed)<=0)idle()
+     if(event.crawl)gates.update(event,lap,elapsed)
    }
-   if(!ghost)return
-   if(!lap)clockTime=(clockTime+elapsed)%fastest.time
-   const row=!lap?ghostAt(fastest.rows,Math.min(clockTime,(fastest.rows.length-1.01)/RATE)):lap.running?ghostAt(best.rows,lap.time):null
-   ghost.p.visible=!!row
-   if(!row)return
-   position.set(row[0],row[1],row[2])
-   rotation.set(row[3],row[4],row[5],row[6])
-   const travel=forward.set(0,0,-1).applyQuaternion(rotation).dot(ghost.p.position.sub(position))
-   if(Math.abs(travel)<3)spin.fill((spin[0]+travel/ghost.rig.model.radius)%(2*Math.PI))
-   pose(ghost.rig,position,rotation,row[7],spin,row.slice(8))
-   // Fade when it would cover the player's car or fill the camera.
-   const clear=Math.min((position.distanceTo(sim.p)-.6)/3,(position.distanceTo(eye)-4.5)/3)
-   material.opacity=.42*Math.min(1,clear)
-   ghost.p.visible=clear>.05
+   for(const [id,ghost] of ghosts){
+     if(id===event?.id){drawGhost(ghost,lap.running?ghostAt(ghost.rows,lap.time):null,sim,eye);continue}
+     ghost.time=(ghost.time+elapsed)%((ghost.rows.length-1.01)/RATE)
+     drawGhost(ghost,ghostAt(ghost.rows,ghost.time),sim,eye)
+   }
  }
  return {begin,exit,moved,step,draw,roam,
-   get ghost(){return ghost?.p.visible?ghost.p.position:null},get fastest(){return fastest},
-   best:(index,vehicle)=>loadBest(localStorage,storage,index,vehicle),
-   get active(){return !!lap},get next(){return lap?.running?lap.circuit.gates[lap.next%lap.circuit.gates.length]:null}}
+   best:(id,vehicle)=>loadBest(localStorage,storage,id,vehicle),fastest:id=>fastest.get(id),
+   get ghosts(){return [...ghosts.values()].filter(g=>g.p.visible).map(g=>g.p.position)},
+   get event(){return event},get active(){return !!lap},
+   get next(){
+     if(!lap||lap.done||!lap.running&&!event.crawl)return null
+     return event.gates[(lap.running?lap.next:0)%event.gates.length]
+   }}
 }
