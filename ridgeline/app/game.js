@@ -824,7 +824,7 @@ function controlList(){
 function tip(){
  if(selection===PLANE)return 'Hold the throttle and pull back to take off. To turn, roll to one side, then pull back gently. Let go and the plane levels out. With some height, keep holding for rolls and loops. To land, line up with a runway and hold '+(activePad!==null?'LT.':document.body.classList.contains('touch')?'Slow.':'S.')
  if(selection===2)return 'Hover above a truck, lower the magnet near its roof and switch it on to pick it up. Release the controls to hover.'
- if(course===4)return sporty()?'The Backyard Scramble suits the '+(selection===MIDGET?'Midget':'Apex')+'. Ease off for the rollers and use the berms.':'Keep your momentum up in the Hog Wallow. For the hill, rocks and planks, shift to 4L. The paddling pool washes off the mud.'
+ if(course===4)return sporty()?'The Backyard Scramble suits the '+(selection===MIDGET?'Midget':selection===SUBARU?'Subaru':'Apex')+'. Ease off for the rollers and use the berms.':'Keep your momentum up in the Hog Wallow. For the hill, rocks and planks, shift to 4L. The paddling pool washes off the mud.'
  if(course===3)return 'Pick a start for each handling test. Performance in Settings exports the last 90 seconds of wheel data.'
  if(sporty())return course===1?'Follow the cream arrows. Ease off over the jumps, and tap the brake as you turn in to drift.':'Hold the throttle, steer in and tap the brake to slide. Ease the steering back to straighten out.'
  if(course===2)return 'Launch from the bed down the Mega Drop, hold the throttle through the loop and line up early for the Gap Jump.'
@@ -1448,6 +1448,7 @@ function frame(now){
  let y=cameraHeight+(selection?0:.08),dist=(selection?[5.1,8,3.88]:[5.8,8,4.42])[view]*max(1,1/cam.aspect*.83),t=heading+orbit
  if(selection===3)dist=[4.55,7.6,3.3][view]*max(1,.83/cam.aspect)
  if(selection===MIDGET)dist=[5,7.8,3.7][view]*max(1,.83/cam.aspect)
+ if(selection===SUBARU)dist=[5.4,8.1,4][view]*max(1,.83/cam.aspect)
  const close=selection===1&&view===2
  const fov=close?39:selection===PLANE?Math.round(55+12*min(1,max(0,(speed-12)/9))):55
  if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
@@ -1467,7 +1468,7 @@ function frame(now){
    }
  }
  const lead=close?0:2-3.2*reverse
- lookTarget.set(x-lead*sin(t),y+(close?.26:view===2?.16:selection===3?.28:selection===MIDGET?.36:course?.83:.48),z-lead*cos(t))
+ lookTarget.set(x-lead*sin(t),y+(close?.26:view===2?.16:selection===3?.28:selection===MIDGET?.36:selection===SUBARU?.42:course?.83:.48),z-lead*cos(t))
  // Side-on stunt camera while the loop rail carries the car.
  stuntView+=((course===2&&stunts.riding?1:0)-stuntView)*(1-Math.exp(-dt*7))
  if(stuntView>.01){

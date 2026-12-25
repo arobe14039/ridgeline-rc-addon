@@ -93,9 +93,9 @@ for(const s of [-1,1]){
 }
 stage.push([0,51,8,4],[0,51,28,4],[0,14,-82,5],[0,15,82,5],[0,11,0,5])
 export const gymkhana=defineVehicle({
- id:'gymkhana-sti',body:'gymkhana',road:true,rally:true,color:0x1559e0,massDrop:.17,ride:stageRide,
+ id:'gymkhana-sti',body:'gymkhana',road:true,rally:true,color:0x1559e0,massDrop:.22,ride:stageRide,
  wheelbase:104.3*rallyInch,track:66*rallyInch,rearTrack:66*rallyInch,radius:stageHub,width:9.7*rallyInch,
- droop:stageRide+.075,bump:.05,spring:9.81/(4*.075),offset:0,
+ droop:stageRide+.085,bump:.05,spring:9.81/(4*.085),offset:0,
  inertia:[.8,.98,.24],halfLength:1.66,roof:55*rallyInch-stageRide-stageHub,
  shell:stage.map(([x,y,z,r])=>[x*rallyInch,y*rallyInch-stageRide-stageHub,z*rallyInch,r*rallyInch])
 })
