@@ -45,7 +45,12 @@ Low and Medium reduce resolution further below 32 FPS and restore it above 52 FP
 
 ## Race mode
 
-**Race** on the home screen joins the open race room. For your own room, use **Start a lobby** and pick **Race cup**. Up to eight drivers race, both split-screen seats included.
+**Race** on the home screen asks you to choose:
+
+- **Create a room** opens a race that you host. Its four-letter room code is shown beside **Invite** in the race lobby, and in the game menu during a race. Read the code out, or use **Invite** to copy a link.
+- **Join by code** takes the four letters, in upper or lower case, and joins as soon as the last one is in. On a controller, pick them from the letters on screen. You are told if no race has that code or if the race is full.
+
+These rooms do not appear in the lobby list. To let anyone find your race, use **Start a lobby**, pick **Race cup** and leave it on **Listed**. A code works while someone is in the room. Up to eight drivers race, both split-screen seats included.
 
 | Cup | Tracks | Vehicles |
 |---|---|---|
@@ -77,7 +82,7 @@ The game opens on the home screen. Nothing is sent to the server until you pick 
 - **Find a lobby** lists open lobbies with their course and driver count. Type to search by name or course. The list refreshes every few seconds.
 - **Start a new lobby** takes a name of up to 24 characters, a starting course and a visibility. Listed lobbies can be found and joined by anyone who can open the game. Private lobbies never appear in the list. Share the room link from the game menu instead.
 - **Free roam** joins the open session that everyone shares.
-- **Join by code** accepts a full room link or just the code.
+- **Join with a link** accepts a full room link, a private room's code or a race code.
 
 A lobby closes when its last driver leaves. Lobby names are visible to anyone who can reach the game, and the list shows at most 50 lobbies. Links that already include a room open straight into that room. Use **Leave to home screen** in the game menu to come back. On a controller, use the D-pad to move, A to confirm and B to go back.
 

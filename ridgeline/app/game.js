@@ -33,7 +33,7 @@ import {buildVehicle,fitVehicle,pose,contactShadows} from './vehicle.js'
 import {vehicles as fleet} from './models.js'
 import {aircraft} from './helicopter.js'
 import {fly} from './flight.js'
-import {createHome,roomCode} from './home.js'
+import {createHome,roomCode,isRaceCode} from './home.js'
 import {createTrials} from './ghost.js'
 import {createTimes,drawBoard} from './times.js'
 import {createDriver} from './driver.js'
@@ -918,6 +918,11 @@ function startPoints(){
    else{teleport(start);safe.push(start)}
   })))]
 }
+// The code to read out for a race room. Rooms from older links have none.
+function shortCode(){
+ const room=new URLSearchParams(location.search).get('room')
+ return race&&isRaceCode(room)?room:null
+}
 async function copyRoomLink(e){
  const b=e.currentTarget
  try{await navigator.clipboard.writeText(location.href);b.lastChild.textContent='Link copied'}
@@ -926,7 +931,7 @@ async function copyRoomLink(e){
 // During a race the menu keeps to what helps in one.
 function racePane(pane){
  section(pane,'',[button('Resume',()=>panel.close(),{icon:'play',lead:true})],'lead').firstChild.className='go'
- section(pane,'',[
+ section(pane,shortCode()?'Room code '+shortCode():'',[
   button('Recover',act(()=>recover()),{icon:'recover'}),
   button('Camera',act(nextView),{icon:'camera'}),
   button('World map',toggleMap,{icon:'map'}),
@@ -1011,7 +1016,7 @@ function onlinePane(pane){
  if(document.body.classList.contains('duo'))room.push(button('End split screen',act(()=>seats.leave()),{icon:'split'}))
  else if(!document.body.classList.contains('touch'))room.push(button('Split screen',act(()=>seats.join(null)),{icon:'split'}))
  if(!guest)room.push(button('Leave to home screen',leaveRoom,{icon:'home'}))
- section(pane,'Room',room)
+ section(pane,shortCode()?'Room code '+shortCode():'Room',room)
 }
 function fillBoards(){
  for(const rows of document.querySelectorAll('#boards ol')){
@@ -1246,7 +1251,7 @@ racing=createRacing({guest,send:packet=>{if(socket?.readyState===1)socket.send(J
  place(spot){if(low)shift();view=0;teleport(spot);safe=[spot]},
  sound,open:show,leave:leaveRoom,selection:()=>selection,
  split:()=>document.body.classList.contains('duo')?seats.leave():seats.join(null),
- copyLink:copyRoomLink,change(){keys={};if(panel.open)panel.close();if(atlas.open)atlas.close()}})
+ copyLink:copyRoomLink,code:shortCode,change(){keys={};if(panel.open)panel.close();if(atlas.open)atlas.close()}})
 function flightUI(){
  const air=selection===HELI,wing=winged()
  document.body.classList.toggle('winged',wing)

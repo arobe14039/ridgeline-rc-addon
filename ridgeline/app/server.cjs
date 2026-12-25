@@ -78,6 +78,8 @@ const server=require('http').createServer((req,res)=>{
    return res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(html.replace('__COURSE__',initial))
  }
  if(path==='/lobbies.json')return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(listLobbies(rooms)))
+ if(path==='/race-code.json')return res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify({code:raceCode(rooms)}))
+ if(path==='/race.json')return res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify(findRace(rooms,new URL(req.url,'http://local').searchParams.get('code'))))
  if(path==='/times.json')return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(times.list(+new URL(req.url,'http://local').searchParams.get('course'))))
  if(path==='/times')return receive(req,res,body=>times.submit(body))
  if(path==='/driver')return receive(req,res,body=>times.rename(body.player,body.name))
@@ -94,7 +96,7 @@ const server=require('http').createServer((req,res)=>{
  res.writeHead(200,{'Content-Type':path.endsWith('.js')?'text/javascript':path.endsWith('.jpg')?'image/jpeg':path.endsWith('.webp')?'image/webp':path.endsWith('.bin')?'application/octet-stream':path.endsWith('.mp3')?'audio/mpeg':path.endsWith('.txt')?'text/plain':'font/woff2'}).end(data)
 })
 const {sharedRoom,updateTruck}=require('./room.js')
-const {createRoom,listLobbies}=require('./lobby.cjs')
+const {createRoom,listLobbies,raceCode,findRace}=require('./lobby.cjs')
 const {createRace}=require('./raceroom.js')
 const {createCrew}=require('./crew.js')
 let id=0

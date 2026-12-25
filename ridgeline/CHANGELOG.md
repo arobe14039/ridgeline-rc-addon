@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.68.0
+
+- **Race** on the home screen now asks whether to create a room or join one by code. The race lobby shows a four-letter room code beside **Invite**, and typing it on another device joins that race.
+- A wrong code or a full race says so instead of opening an empty room. With a controller, pick the letters on screen.
+
 ## 1.67.0
 
 - Pick how good the computer drivers are in the race lobby: Easy, Medium or Hard. Easy is how they drove before. Medium and Hard take the racing line, brake later and level out in jumps, in the same cars on the basic setup.

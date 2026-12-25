@@ -14,7 +14,7 @@ const make=(tag,className,...parts)=>{
 // Cars pass through a car that has just been put back on the road.
 const PHANTOM=2000
 
-export function createRacing({guest,names,notes,card,thumb,send,choose,place,sound,open,leave,split,copyLink,selection,change}){
+export function createRacing({guest,names,notes,card,thumb,send,choose,place,sound,open,leave,split,copyLink,code,selection,change}){
  let info=null,self=0,host=false,startAt=null,shown=null,beeps=0,arriving=0
  let passed=0,sent=0,crossings=[],last=null,missed=false,tracker=null,safe=0,wrong=0,off=0,tipped=0,phantom=0
  let ranks=[],rankClock=0,note='',call=null,callUntil=0,finished=false,unheard=0,running='',watching=null,key=''
@@ -225,7 +225,9 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
    return b
  }
  function head(title,sub){
+   const short=code()
    const tools=make('div','rtools',
+     short?make('div','rcode','Room code',make('b','',short)):null,
      act('Invite',copyLink,'invite',{icon:'link'}),
      !guest&&!body.classList.contains('touch')?act(body.classList.contains('duo')?'End split':'Split screen',split,'split',{icon:'split'}):null,
      act('Settings',()=>open('settings'),'settings',{icon:'settings'}),

@@ -52,6 +52,8 @@ There are three kinds, all described in `props.js`.
 
 ## Races
 
+A race room made on the home screen has a four-letter code as its room name. `/race-code.json` gives out one that no open room uses. `/race.json?code=` says whether someone is in that race and whether it is full, so a mistyped code does not open an empty room. Codes use 20 consonants, which gives 160,000 of them. They keep a race out of the lobby list but are not a password.
+
 `race.js` holds the rules both sides share: cups, grid, order and points. `raceroom.js` runs one race room on the server through lobby, load, count, race, results and final. `racing.js` is the browser side.
 
 Each browser reports its own gate crossings with its own race clock, so a slow connection does not cost time. The server accepts gates only in order and limits the clock to 2.5 seconds behind its own. Crossings are sent again after a lost connection. The `seat` in the socket address, kept per browser tab, hands a returning driver the same place in the race. Race rooms refuse course changes, cables and prop resets, and ignore the position of anyone who is not in the race.

@@ -1,8 +1,9 @@
 // Lobby rules shared by the server and its tests. Room keys stay the join
 // credential: a private room is never returned by the list.
+const {randomInt}=require('node:crypto')
 const MAX_NAME=24,MAX_LISTED=50,MAX_KEY=64
 const OPEN={room:'public',name:'Open session'}
-// The race room that the Race button on the home screen joins.
+// Older race links lead here. New race rooms have a code instead.
 const RACE={room:'race',name:'Open race'}
 function cleanName(value,limit=MAX_NAME){
  if(typeof value!=='string')return ''
@@ -27,4 +28,18 @@ function listLobbies(rooms){
  list.sort((a,b)=>b.drivers-a.drivers||a.name.localeCompare(b.name))
  return [{...OPEN,course:open?open.course:1,drivers:open?open.drivers.size:0},...list].slice(0,MAX_LISTED)
 }
-module.exports={cleanName,createRoom,listLobbies,MAX_NAME,MAX_LISTED}
+// Race rooms are named by a code that is easy to read out and type: no vowels,
+// so it never spells a word, and no digits, so phones keep one keyboard.
+const LETTERS='BCDFGHJKLMNPQRSTVWXZ',CODE=4
+function raceCode(rooms,random=randomInt){
+ let code
+ do code=Array.from({length:CODE},()=>LETTERS[random(LETTERS.length)]).join('')
+ while(rooms.has(code))
+ return code
+}
+// What someone typing a code needs to know before joining.
+function findRace(rooms,code){
+ const room=rooms.get(code)
+ return room?.mode==='race'&&room.drivers.size?{found:true,full:room.drivers.size>=8}:{found:false}
+}
+module.exports={cleanName,createRoom,listLobbies,raceCode,findRace,MAX_NAME,MAX_LISTED}
