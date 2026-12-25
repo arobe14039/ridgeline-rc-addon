@@ -2,16 +2,25 @@
 // renderer or DOM imports, so the tests drive the same code as the browser.
 import {cupPath,cupLength} from './tabletop.js'
 import {segments,marks,dropStart} from './playroom.js'
+import {crawls} from './crawls.js'
 const {abs,hypot,floor,round,max,min,sqrt}=Math
 // Raise this when a handling change makes older laps unfair to chase.
 const RULES=2
 // Ghosts store 15 poses a second. Laps over ten minutes keep only the time.
 export const RATE=15,LIMIT=RATE*600
 const FIELDS=12
+// Seconds added to a crawl. Circuits have no penalties.
+export const PENALTY={marker:5,winch:10,recovery:20}
 
 // A gate is a line across the lane. The height window keeps stacked decks
 // apart but still counts a car that crosses in the air.
-function circuit(name,points,length,half,spacing,start){
+// Laps set on an older layout do not match and are ignored.
+function fingerprint(points){
+ let hash=RULES
+ for(const {x,z,y=0} of points)for(const v of [x,z,y])hash=(Math.imul(hash,31)+round(v*20))|0
+ return hash>>>0
+}
+function circuit(id,name,points,length,half,spacing,start){
  const count=round(length/spacing),gates=[]
  let k=0
  for(let i=0;i<count;i++){
@@ -19,16 +28,13 @@ function circuit(name,points,length,half,spacing,start){
    const {x,z,y,dx,dz}=points[k]
    gates.push({x,z,y,dx,dz,half:points[k].half??half})
  }
- // Laps set on an older layout do not match and are ignored.
- let hash=RULES
- for(const {x,z,y=0} of points)for(const v of [x,z,y])hash=(Math.imul(hash,31)+round(v*20))|0
- return {name,gates,start,length,version:hash>>>0}
+ return {id,course:id,name,gates,start,length,version:fingerprint(points)}
 }
 function kitchen(){
  const first=cupPath.findIndex(p=>p.x>=-9.8)
  const points=[...cupPath.slice(first),...cupPath.slice(0,first)]
    .map(p=>({...p,distance:(p.distance-cupPath[first].distance+cupLength)%cupLength}))
- return circuit('Kitchen Cup',points,cupLength,5.6,24,{x:-12,z:44,a:-Math.PI/2})
+ return circuit(1,'Kitchen Cup',points,cupLength,5.6,24,{x:-12,z:44,a:-Math.PI/2})
 }
 function playroom(){
  // Driving order from the bed: drop, loop, hairpin, gap jump, then the rest.
@@ -42,10 +48,15 @@ function playroom(){
    length+=s.len
    return p
  })
- return circuit('Playroom Speedway',points,length,0,40,dropStart)
+ return circuit(2,'Playroom Speedway',points,length,0,40,dropStart)
 }
 // Indexed by course. Red Rock and the Proving Ground have no circuit.
 export const circuits=[null,kitchen(),playroom(),null]
+// Everything a driver can start. Circuits are laps; crawls run once from the
+// first gate to the last, for crawlers only.
+export const events=[...circuits.filter(Boolean),...crawls.map(c=>({...c,version:fingerprint(c.gates)}))]
+const find=id=>events.find(e=>e.id===id)
+export const eligible=(event,body)=>body!=='heli'&&!(event.crawl&&body==='racer')
 
 // Fraction of the step at which a car moving from a to b crosses, or -1.
 export function crossing(gate,a,b){
@@ -61,6 +72,13 @@ export function crossing(gate,a,b){
  return t
 }
 
+// Marker posts at each end of a gate.
+export const posts=({x,z,dx,dz,half})=>[-1,1].map(s=>[x-dz*half*s,z+dx*half*s])
+// Do the tires or bumpers reach this post?
+function touches(car,[x,z]){
+ const {p,yaw,model}=car,u=x-p.x,v=z-p.z,c=Math.cos(yaw),s=Math.sin(yaw)
+ return abs(u*c-v*s)<(model.track+model.width)/2+.06&&abs(u*s+v*c)<model.wheelbase/2+model.radius
+}
 // Runs on physics steps, so slow frames never cost or gain time.
 export class Lap{
  constructor(circuit,dt){
@@ -70,7 +88,14 @@ export class Lap{
  void(){
    this.running=false;this.missed=false;this.time=0;this.next=0
    this.splits=[];this.rows=[]
+   this.penalty=0;this.fault=null;this.done=false;this.touched=new Set()
  }
+ // Penalties count in crawls only. The HUD reads and clears `fault`.
+ fine(kind){
+   if(!this.running||!this.circuit.crawl)return
+   this.penalty+=PENALTY[kind];this.fault=kind
+ }
+ get total(){return this.time+this.penalty}
  // A recovery keeps the lap but must not count as crossing a gate.
  jump(){this.last=null}
  begin(offset,car){
@@ -104,10 +129,21 @@ export class Lap{
        this.begin(over,car)
        return 'start'
      }
+     if(this.running&&this.circuit.crawl)for(let i=this.next-1;i<=min(this.next,gates.length-1);i++)posts(gates[i]).forEach((post,side)=>{
+       const id=i*2+side
+       if(!this.touched.has(id)&&touches(car,post)){this.touched.add(id);this.fine('marker')}
+     })
      if(this.running&&this.next<gates.length){
        const t=crossing(gates[this.next],a,b)
+       if(t>=0&&this.circuit.crawl&&this.next===gates.length-1){
+         this.time-=(1-t)*dt
+         this.sample(car)
+         this.finished={time:this.total,penalty:this.penalty,splits:this.splits,rows:this.rows.length<LIMIT?this.rows:null}
+         this.running=false;this.done=true;this.next++
+         return 'finish'
+       }
        if(t>=0){
-         this.splits.push(this.time-(1-t)*dt)
+         this.splits.push(this.total-(1-t)*dt)
          this.next++;this.missed=false
          event='split'
        }else if(!this.missed){
@@ -139,31 +175,32 @@ export function unpack(text){
  return Array.from({length:floor(bytes.length/2/FIELDS)},(_,i)=>
    scale.map((s,j)=>data.getInt16((i*FIELDS+j)*2,true)/s))
 }
-const key=(prefix,course,vehicle)=>prefix+'trial:'+course+':'+vehicle
-export function loadBest(store,prefix,course,vehicle){
+// Circuits use their course number as id, crawls a name.
+const key=(prefix,id,vehicle)=>prefix+'trial:'+id+':'+vehicle
+export function loadBest(store,prefix,id,vehicle){
  try{
-   const saved=JSON.parse(store.getItem(key(prefix,course,vehicle)))
-   const {version,gates}=circuits[course]
+   const saved=JSON.parse(store.getItem(key(prefix,id,vehicle)))
+   const {version,gates,crawl}=find(id)
    if(saved?.version!==version||!(saved.time>0)||!Array.isArray(saved.build))return null
-   if(saved.splits?.length!==gates.length-1||!saved.splits.every(Number.isFinite))return null
+   if(saved.splits?.length!==gates.length-(crawl?2:1)||!saved.splits.every(Number.isFinite))return null
    let rows=null
    try{rows=saved.path?unpack(saved.path):null}catch{}
    return {time:saved.time,splits:saved.splits,build:saved.build,rows:rows?.length>1?rows:null}
  }catch{return null}
 }
-// The quickest saved lap on a course across vehicles and split-screen seats.
-export function loadFastest(store,course,vehicles){
+// The quickest saved run of an event across vehicles and split-screen seats.
+export function loadFastest(store,id,vehicles){
  let fastest=null
- if(circuits[course])for(const prefix of ['','p2:'])for(const vehicle of vehicles){
-   const best=loadBest(store,prefix,course,vehicle)
+ for(const prefix of ['','p2:'])for(const vehicle of vehicles){
+   const best=loadBest(store,prefix,id,vehicle)
    if(best&&!(best.time>=fastest?.time))fastest={...best,vehicle}
  }
  return fastest
 }
 // Returns false if the browser refused to keep the lap.
-export function saveBest(store,prefix,course,vehicle,{time,splits,rows,build}){
- const record={version:circuits[course].version,time,splits,build}
- const id=key(prefix,course,vehicle)
+export function saveBest(store,prefix,event,vehicle,{time,splits,rows,build}){
+ const record={version:find(event).version,time,splits,build}
+ const id=key(prefix,event,vehicle)
  try{store.setItem(id,JSON.stringify({...record,path:rows&&pack(rows)}));return true}catch{}
  // Storage full: the time matters more than the ghost.
  try{store.setItem(id,JSON.stringify(record));return true}catch{return false}

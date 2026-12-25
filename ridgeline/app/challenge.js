@@ -1,5 +1,6 @@
 // Start-line prompt. Any activity can offer one: pass a spot on the course,
-// a title, a detail line and what to do when the driver accepts.
+// a title, a detail line, whether it is open to this vehicle and what to do
+// when the driver accepts.
 const NEAR=9,FAR=12
 // The offer in range, or null. An offer already showing holds a little longer
 // so it does not flicker at the edge.
@@ -7,7 +8,7 @@ export function inRange(offers,p,current=null){
  let found=null,closest=Infinity
  for(const offer of offers){
    const d=Math.hypot(offer.x-p.x,offer.z-p.z)
-   if(d<(offer===current?FAR:NEAR)&&Math.abs(p.y-(offer.y??p.y))<4&&d<closest){found=offer;closest=d}
+   if(d<(current===true||offer===current?FAR:NEAR)&&Math.abs(p.y-(offer.y??p.y))<4&&d<closest){found=offer;closest=d}
  }
  return found
 }
@@ -35,9 +36,9 @@ export function createChallenge(guest){
  return {accept,get visible(){return !!shown},
    set(list){offers=list;declined=null;display(null)},
    // After leaving an activity, wait until the driver comes back to the line.
-   rest(p){declined=inRange(offers,p,offers[0])},
+   rest(p){declined=inRange(offers,p,true)},
    update(p,allowed){
-     const offer=inRange(offers,p,shown??declined)
+     const offer=inRange(offers.filter(o=>o.open()),p,shown??declined)
      if(offer!==declined)declined=null
      // Player two's half of the keyboard has no X.
      $('challengeKey').textContent=guest&&!document.body.classList.contains('controller')?'/':'X'

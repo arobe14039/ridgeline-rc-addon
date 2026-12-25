@@ -20,11 +20,18 @@ Open the game menu, pick **Settings** and choose **Performance · F9**. Select *
 
 Choose a route and select **Start benchmark** to leave the room and start a private automated run. Each route covers 90 seconds of simulation. Keep the tab visible. Repeat the same route and preset for a comparison. The report includes hardware information and your optional device note. [Measurement guide](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/performance.md)
 
-## Laptop graphics
+## Graphics levels
 
-Select **Graphics · High** at the bottom of the home screen or under Settings in the menu to switch to **Graphics · Laptop**. Press **F8** while driving to switch back and forth. Your browser saves the setting for this site and shares it between split-screen views. High remains the default.
+Open **Menu → Settings** and choose a level, or use the **Graphics** button on the home screen. **F8** steps through them while driving. Your browser saves the choice for this site and shares it between split-screen views. High is the default.
 
-Laptop mode caps the 3D view at roughly 1280 × 720 pixels on a widescreen display. It reduces resolution further below 32 FPS and restores detail above 52 FPS. The interface stays sharp. Dynamic shadows, fine surface relief and camera effects (depth of field, glow and contact shading) are disabled, and distant desert vegetation draws closer to the vehicle. The physics and network rates stay the same.
+| Level | Picture | For |
+|---|---|---|
+| Low | Up to 960 × 540, simple lighting, no shadows | Very old computers |
+| Medium | Up to 1600 × 900, shadows and reflections | Laptops and phones |
+| High | Up to 1.6× display scale, depth of field, glow and surface detail | Most desktops |
+| Ultra | At least 1.5× display scale up to 4K, widest shadows, longest views | Powerful graphics cards |
+
+Low and Medium reduce resolution further below 32 FPS and restore it above 52 FPS. The interface stays sharp, and physics and network rates are the same at every level. Edge smoothing changes when you reload after switching to or from Low.
 
 ## Home screen and lobbies
 
@@ -108,6 +115,24 @@ In free roam, the fastest lap saved in this browser on that circuit drives round
 - The clock keeps running while the game menu or map is open.
 
 Best laps are saved per vehicle in this browser, separately for player two in split screen. Clearing site data removes them. If storage is full, the time is kept without its ghost. Ghosts are not stored for laps over ten minutes. A changed course layout starts a fresh record.
+
+## Rock crawling trials
+
+Drive the Summit, Jeep or K10 up to a pair of orange marker posts and accept the challenge, or pick a crawl from the Drive tab of the menu. You start in 4L.
+
+| Course | Crawls |
+| --- | --- |
+| Red Rock Pass | Split Rock Slot (easy), Devil’s Garden (medium), The Staircase (hard), Razorback Ridge (hard) |
+| Kitchen Workshop | Dish Stack (easy), Flour Alps (hard) |
+| Playroom Speedway | Blanket Mountain (hard) |
+
+Drive between each pair of posts in order. The next gate glows green under a floating pointer. The run ends at the last gate, and the lowest time wins. Penalties add to your time:
+
+- **5 seconds** for each marker you touch. It falls over, and counts once.
+- **10 seconds** each time you attach your winch.
+- **20 seconds** for a recovery or for righting the truck.
+
+Being towed or lifted cancels the run. If you miss a gate, go back for it or retry. Orange dots on both maps mark where trials start.
 
 ## Garage
 

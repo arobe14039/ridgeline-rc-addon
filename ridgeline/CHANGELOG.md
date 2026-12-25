@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.29.0
+
+- Graphics now has four levels: Low, Medium, High and Ultra. Choose one under Settings in the menu, or press F8 or the home screen button to step through them.
+- Low is new and much lighter than the old Laptop setting: simple lighting, no shadows and a 960 × 540 picture. Anyone using Laptop now gets Low.
+- Medium keeps shadows and reflections at up to 1600 × 900. Low and Medium lower the resolution further when frames run slow.
+- High looks as before, with less glare from sunlit paint.
+- Ultra renders above screen resolution, up to 4K, with wider and finer shadows, smoother camera effects and detail visible much farther away.
+
+## 1.28.0
+
+- Added seven rock crawling trials for the Summit, Jeep and K10: Split Rock Slot, Devil’s Garden, The Staircase and Razorback Ridge at Red Rock Pass, Dish Stack and Flour Alps in the kitchen, and Blanket Mountain in the playroom.
+- Drive between marker posts from the first gate to the last. Touching a marker adds 5 seconds, attaching your winch 10 and a recovery 20.
+- Crawls use the same start prompt, saved bests and free-roam ghosts as time trials. Every trial start is marked in orange on the maps.
+
 ## 1.27.0
 
 - Rebuilt the High graphics image: HDR lighting with a film look, glow around bright highlights and miniature depth of field that keeps your vehicle and the track sharp.

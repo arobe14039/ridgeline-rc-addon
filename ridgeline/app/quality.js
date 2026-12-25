@@ -18,7 +18,7 @@ export const levels={
   taps:{occlusion:20,bokeh:44,shafts:28}}
 }
 export const order=Object.keys(levels)
-// "laptop" was the only reduced setting before 1.28.
+// "laptop" was the only reduced setting before 1.29.0.
 export const parse=value=>Object.hasOwn(levels,value??'')?value:value==='laptop'?'low':'high'
 
 export function pixelRatio(q,device,area,split){

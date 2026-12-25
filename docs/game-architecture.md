@@ -23,11 +23,11 @@ Source files are under [ridgeline/app](../ridgeline/app).
 | Vehicles | models.js, vehicle.js, tuning.js, garage.js | Vehicle dimensions, procedural bodywork, upgrades, garage preview, statistics and locally saved builds |
 | Dynamics | jolt.js, physics.js, drivetrain.js, height.js | Jolt integration, contacts, terrain sampling, wheel slip, gearing, differentials and air control |
 | Flight and recovery | helicopter.js, rescue.js, shared.js | Hover and flight, winches, magnetic pickups, anchors and towing |
-| Image pipeline | render.js, lighting.js, surface.js | HDR target, contact shading, depth of field, bloom, film curve, reflection probes, snapped shadow cameras and procedural surface grain |
+| Image pipeline | quality.js, render.js, lighting.js, surface.js | HDR target, contact shading, depth of field, bloom, film curve, reflection probes, snapped shadow cameras and procedural surface grain |
 | Red Rock Pass | world.js, weather.js | Terrain mesh, desert vegetation, lighting, weather and particles |
 | Kitchen Workshop | tabletop.js, kitchen.js, workshop.js | Surface heights, grip, kitchen scenery and Kitchen Cup |
 | Playroom Speedway | playroom.js, bedroom.js, toys.js, stunts.js | Track layout, lane surfaces, scenery, toys, boosters, rail contacts, demo driver and loop traversal |
-| Time trials | trials.js, ghost.js, challenge.js | Checkpoints from the track layouts, lap clock, saved laps, HUD and ghost car. Raise RULES in trials.js when handling changes make old laps unfair |
+| Time trials | trials.js, crawls.js, ghost.js, gates.js, challenge.js | Checkpoints from the track layouts, lap clock, saved laps, HUD and ghost car. Raise RULES in trials.js when handling changes make old laps unfair |
 | Sound | audio.js | Web Audio oscillators, filtered noise and reactions to changing loads and speeds |
 | Multiplayer | server.cjs, lobby.cjs, room.js | Node.js 24, HTTP, WebSockets via ws, lobby lifetime, host handoff and shared Jolt worlds |
 | Packaging and QA | ridgeline/Dockerfile, ridgeline/config.yaml, tests/ | Home Assistant app running in Docker, content-hashed browser assets, Node tests and Playwright browser checks |
