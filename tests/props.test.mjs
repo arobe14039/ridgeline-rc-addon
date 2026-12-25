@@ -8,6 +8,7 @@ import {createDebris,bend} from '../ridgeline/app/debris.js'
 import {segments,floorAt,playHeight,playPlaces} from '../ridgeline/app/playroom.js'
 import {cupPath,cupStarts,tablePlaces,surface,paperHeight} from '../ridgeline/app/tabletop.js'
 import {runways,RUNWAY} from '../ridgeline/app/rings.js'
+import {rallyPath} from '../ridgeline/app/rally.js'
 import {crawls} from '../ridgeline/app/crawls.js'
 import {places} from '../ridgeline/app/world.js'
 import {tune} from '../ridgeline/app/tuning.js'
@@ -36,6 +37,7 @@ test('fixed posts leave every racing line, crawl, runway and start clear',()=>{
    if(t< -.3||t>s.len+.3||o.y1<s.y+.1||o.y0>s.y+1.4)continue
    assert.ok(abs((o.z-s.z)*s.dx-(o.x-s.x)*s.dz)>s.half+o.r,`Speedway ${o.x},${o.z}`)
  }
+ for(const o of [...posts[0],...debris[0]])assert.ok(rallyPath.every(p=>hypot(p.x-o.x,p.z-o.z)>5.4+(o.r??0)),`Rally ${o.x},${o.z}`)
  // Scripted routes: the ridge run and the lap of camp on the home screen.
  for(const o of posts[0]){
    for(let z=0;z>-60;z--)assert.ok(hypot(48-6*sin(z*.115)-o.x,z-o.z)>2.5,`ridge ${o.x},${o.z}`)
