@@ -45,10 +45,10 @@ function check(boxes,width,height,touch,label){
      await page.evaluate(i=>pick(i),index)
      const label=vehicle+' at '+width+'x'+height
      check(await page.evaluate(measure,phone),width,height,true,label)
-     // A connected winch adds reel buttons.
-     await page.evaluate(()=>{document.querySelector('#reel').hidden=false;document.querySelector('#rescueLabel').textContent='Accept tow?'})
+     // A connected winch adds reel buttons, and rules out a challenge.
+     await page.evaluate(()=>{document.querySelector('#challenge').hidden=true;document.querySelector('#reel').hidden=false;document.querySelector('#rescueLabel').textContent='Accept tow?'})
      check(await page.evaluate(measure,[...phone,'#reelin','#reelout']),width,height,true,label+' with a winch')
-     await page.evaluate(()=>{document.querySelector('#reel').hidden=true;document.querySelector('#rescueLabel').textContent='Rescue'})
+     await page.evaluate(()=>{document.querySelector('#reel').hidden=true;document.querySelector('#rescueLabel').textContent='Rescue'});await page.evaluate(()=>{const c=document.querySelector('#challenge');if(document.body.classList.contains('challenged'))c.hidden=false})
      if(index===2)continue
      await page.evaluate(i=>near(i),index)
      assert.ok(await page.isVisible('#challenge'),label+' offers the challenge')

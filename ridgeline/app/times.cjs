@@ -20,7 +20,11 @@ function openStore(root){
  try{
    fs.mkdirSync(dir,{recursive:true})
    const {uid,gid}=fs.statSync(__filename)
-   if(process.getuid?.()===0&&uid!==0)for(const file of [dir,...fs.readdirSync(dir).map(f=>path.join(dir,f))])fs.chownSync(file,uid,gid)
+   if(process.getuid?.()===0&&uid!==0){
+     for(const file of [dir,...fs.readdirSync(dir).map(f=>path.join(dir,f))])fs.chownSync(file,uid,gid)
+     // Let that user pass through /data, without listing it.
+     fs.chmodSync(root,fs.statSync(root).mode&0o7777|0o001)
+   }
    return dir
  }catch(e){console.error('Best times cannot be saved: '+e.message);return null}
 }

@@ -16,6 +16,10 @@ export function speedText(metres){
  const value=fromKmh(Math.abs(metres)*3.6)
  return value<9.95?value.toFixed(1):value.toFixed(0)
 }
+// World units to display text, on the same scale as the speeds. Feet go with MPH.
+export function distanceText(units){
+ return current==='mph'?Math.round(units*DISPLAY/.3048/5)*5+' ft':Math.round(units*DISPLAY)+' m'
+}
 export function toggleSpeedUnit(){
  current=current==='mph'?'kmh':'mph'
  try{localStorage.setItem(KEY,current)}catch{}

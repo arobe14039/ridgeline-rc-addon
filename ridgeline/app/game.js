@@ -38,6 +38,7 @@ import {createTrials} from './ghost.js'
 import {createTimes,drawBoard} from './times.js'
 import {createDriver} from './driver.js'
 import {createChallenge} from './challenge.js'
+import {createPins} from './pins.js'
 import {events,eligible,clock} from './trials.js'
 import {createTouchWheel,createPedals} from './touch.js'
 import {createMenu,button,section} from './menu.js'
@@ -515,8 +516,8 @@ function startTrial(event=trials.event){
 }
 const eventName=event=>event.name+(event.crawl?' crawl':event.ring?'':' time trial')
 const rigNames={'summit-01':'Summit 01','cj5-1976':'Jeep CJ-7','apex-27':'Apex 27','scx30-k10':'Chevrolet K10','swift-a1':'Swift A1','mg-midget-1972':'MG Midget','gymkhana-sti':'Gymkhana Subaru'}
-const challenge=createChallenge(guest)
-// Ghost traffic and the start-line prompt for the course on screen.
+const challenge=createChallenge(guest),pins=createPins(new V())
+// Ghost traffic, start-line prompts and pins for the course on screen.
 function openCourse(){
  if(run)return
  times.load(course)
@@ -525,6 +526,12 @@ function openCourse(){
    accept:()=>startTrial(event),open:()=>eligible(event,sim.model.body)&&!sim.air,
    board:()=>times.board(event.id),
    detail:rows=>[event.grade,!rows.length&&'No time set yet'].filter(Boolean).join(' · ')})))
+ // Pins mark what this vehicle can enter. From the helicopter, all but the rings.
+ pins.set(events.filter(e=>e.course===course).map(event=>{
+   const {x,z,y=terrainHeight(x,z,Infinity)}=event.gates[0]
+   return {x,y:y+3.4,z,name:event.name,kind:event.crawl?'crawl':event.ring?'ring':'race',
+     usable:()=>selection===HELI?!event.ring:eligible(event,sim.model.body)}
+ }))
 }
 $('trialRetry').onclick=()=>startTrial()
 function endTrial(){trials.exit();challenge.rest(sim.p)}
@@ -1548,6 +1555,7 @@ function frame(now){
  cam.lookAt(lookTarget)
  // Lean a little with the plane.
  if(selection===PLANE)cam.rotateZ(flightBank*.2)
+ pins.update(sim.p,cam,gl.domElement.clientWidth,gl.domElement.clientHeight,dt,!run&&!touring&&!joining&&!trials.active)
  fields[course]?.update(dt)
  if(course){
    stages[course].update(dt,x,z,sim.p.y)
