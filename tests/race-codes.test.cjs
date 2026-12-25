@@ -66,7 +66,7 @@ const url=process.env.GAME_URL||'http://localhost:3000'
  const bob=await open('Bob')
  await bob.click('#hrace');await bob.click('#hracejoin');await fits(bob,'code entry')
  await bob.keyboard.type('aeiu')
- await bob.waitForFunction(()=>/No race has the code AEIU/.test(document.querySelector('#hraceError').textContent))
+ await bob.waitForFunction(()=>/No lobby has the code AEIU/.test(document.querySelector('#hraceError').textContent))
  await shot(bob,'desktop-wrong')
  assert.ok(await bob.isVisible('#home'))
  await bob.keyboard.type(code.toLowerCase())
@@ -99,6 +99,35 @@ const url=process.env.GAME_URL||'http://localhost:3000'
  await press(dan,0);await press(dan,13);await press(dan,0);await press(dan,1)
  assert.ok(await dan.isVisible('#hracenew'));await press(dan,1)
  assert.equal(await dan.isVisible('#hpanel'),false)
+
+ // Free roam lobbies have a code too: at the top of the Online tab, for a
+ // private lobby and for the open session, and it works from Join with a code.
+ const fay=await open('Fay')
+ await fay.click('[data-view=create]');await fay.click('#hvisible [data-value="0"]');await fay.click('#hcourse [data-value="4"]');await fay.click('#hcreate .hgo')
+ const lobbyCode=async page=>{
+   await page.waitForFunction(()=>{tick();return document.querySelector('#players').textContent.includes('ONLINE')})
+   await page.click('#menu');await page.click('[data-tab=online]')
+   const text=await page.textContent('#lobbyCode b')
+   assert.match(text,/^[A-Z]{4}$/)
+   assert.ok(await page.evaluate(()=>{const top=s=>document.querySelector(s).getBoundingClientRect().top,pane=document.querySelector('[data-pane=online]');return pane.firstChild.contains(document.querySelector('#lobbyCode'))&&top('#lobbyCode')<top('#boards')}))
+   return text
+ }
+ const roam=await lobbyCode(fay);await shot(fay,'desktop-online')
+ assert.equal(new URL(fay.url()).searchParams.get('room'),roam)
+ const gus=await open('Gus',phone)
+ await gus.tap('[data-view=code]');await fits(gus,'join with a code');await shot(gus,'phone-join');await gus.fill('#hracecode',roam.toLowerCase())
+ assert.equal(await lobbyCode(gus),roam);await shot(gus,'phone-online')
+ assert.equal(await gus.evaluate(()=>document.body.classList.contains('race')),false)
+ await gus.waitForFunction(()=>(tick(),document.querySelector('#title').textContent==='The Backyard'))
+ const hal=await open('Hal');await hal.click('#hquick')
+ const open1=await lobbyCode(hal)
+ const ivy=await open('Ivy',{},true)
+ await ivy.evaluate(()=>document.querySelector('[data-view=code]').focus())
+ await press(ivy,0);assert.ok(await ivy.isVisible('#hkeys'));await press(ivy,1);assert.equal(await ivy.isVisible('#hpanel'),false)
+ await press(ivy,0);await ivy.evaluate(code=>{for(const l of code)[...document.querySelectorAll('#hkeys button')].find(b=>b.textContent===l).click()},open1)
+ assert.equal(await lobbyCode(ivy),open1)
+ await hal.waitForFunction(()=>(tick(),/2/.test(document.querySelector('#players').textContent)))
+ for(const p of [fay,gus,hal,ivy])await p.close()
 
  // Eight seats taken: the ninth is told so and stays on the home screen.
  for(let i=0;i<5;i++)sockets.push(new (require('../ridgeline/app/node_modules/ws'))(url.replace('http','ws')+'/play?mode=race&room='+code))
