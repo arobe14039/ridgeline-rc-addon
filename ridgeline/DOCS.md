@@ -99,7 +99,7 @@ Choose **Kestrel H1** in the game menu on any course. Release the controls to ho
 | Cycle camera | C | Y |
 | Recover | R | B |
 
-For a pickup, switch to the overhead view and hover above a truck. The starting altitude and line length work on flat ground. Use the winch to position the puck near the roof. Switch the magnet on to grab the nearest available truck within 1.3 game units. No driver approval is needed. An armed magnet glows green and the HUD shows the attached driver's number. Ascend, carry the truck, lower it gently and switch off to release. The line adjusts from 0.75 to 12 game units. Carrying a truck reduces climbing and forward speed.
+For a pickup, switch to the overhead view and hover above a truck. The starting altitude and line length work on flat ground. Use the winch to position the puck near the roof. Switch the magnet on to grab the nearest available truck within 1.3 game units. No driver approval is needed. An armed magnet glows green and the HUD shows the attached driver's number. Ascend, carry the truck, lower it gently and switch off to release. The magnet swings with your flying, so slow down early and let it settle, or reel in for a shorter, quicker swing. The line adjusts from 0.75 to 12 game units. Carrying a truck reduces climbing and forward speed.
 
 Drivers can detach with T or D-pad right. The magnet ignores aircraft, trucks in the garage and vehicles already on a line. A disconnect, recovery or vehicle change also releases the load. Truck-to-truck towing still requires acceptance.
 

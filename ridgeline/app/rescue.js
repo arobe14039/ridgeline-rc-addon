@@ -1,4 +1,6 @@
 import {sling} from './flight.js'
+import {liftMagnet,REACH} from './helicopter.js'
+import {createHoist,swing,carry} from './hoist.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {anchors} from './shared.js'
 const {abs,max,min,hypot}=Math
@@ -51,8 +53,8 @@ export function createRescue(stages,send){
  const steel=new T.MeshStandardMaterial({color:0x333943,metalness:.48})
  const orange=new T.MeshStandardMaterial({color:0xff740e,emissive:0x8e3003})
  const cable=new T.CylinderGeometry(.033,.033,1,7),vertical=new V(0,1,0)
- const magnets=[],puck=new T.CylinderGeometry(.33,.33,.21,32)
- const active=new T.MeshStandardMaterial({color:0x20ffca,emissive:0x00ab87})
+ const hoists=new Map(),wire=new T.CylinderGeometry(.021,.021,1,6)
+ const braid=new T.MeshStandardMaterial({color:0xaeb4b8,metalness:.6,roughness:.4})
  const lines=[],posts=new T.Group()
  const f=new V(),arm=new V(),torque=new V()
  function course(scene,index,height){
@@ -70,7 +72,8 @@ export function createRescue(stages,send){
    links=[];requests=[];own=null;held=rate=0;live=false;nearby=[]
    bridge=[0,0];bend=lean=0;stage?.bridge?.(0,0)
    for(const o of loose){o.mesh.position.copy(o.initial);o.mesh.quaternion.copy(o.rotation)}
-   for(const l of [...lines,...magnets])l.visible=false
+   for(const l of lines)l.visible=false
+   for(const pilot of hoists.keys())drop(pilot)
    $('cableStatus').textContent=''
    $('reel').hidden=true
    $('rescueLabel').textContent='Rescue'
@@ -164,20 +167,107 @@ export function createRescue(stages,send){
      const h=sim.p.y-sim.height(sim.p.x,sim.p.z)
      $('cableStatus').textContent=(own[1]?'LIFTING #'+own[1]:own[14]?'ARMED':'STANDBY')+' · '+own[3].toFixed(1)+' m line · '+h.toFixed(1)+' m altitude'
    }
-   magnets.forEach(m=>m.visible=false)
-   let count=0
+ }
+ function drop(pilot){
+   const h=hoists.get(pilot)
+   h.cable.removeFromParent();h.cable.dispose();h.magnet.p.removeFromParent()
+   hoists.delete(pilot)
+ }
+ // Cable and magnet of one helicopter. The heavy magnet swings on its own.
+ // The light cable follows between the two ends, bowing in the wind and
+ // going slack when the magnet rests on the ground.
+ // Where the magnet touches: the roof rack and the Jeep's roll bar.
+ const lids={expedition:[0,1.16,0],jeep:[0,.97,.48]}
+ const LINKS=14,GRAVITY=-9.81
+ const place=new T.Matrix4(),size=new V(),turn=new T.Quaternion(),still=new V(),axis=new V()
+ function hoist(scene,data,craft,load,dt,height){
+   let h=hoists.get(data[0])
+   if(!h){
+     h={swing:createHoist(),magnet:liftMagnet(),cable:new T.InstancedMesh(wire,braid,LINKS),
+      axis:new V(0,1,0),spin:new V(),nodes:Array.from({length:LINKS+1},()=>({p:new V(),old:new V()})),fresh:true}
+     h.cable.frustumCulled=false;h.cable.castShadow=true
+     hoists.set(data[0],h)
+   }
+   if(h.cable.parent!==scene)scene.add(h.cable,h.magnet.p)
+   const {nodes,magnet}=h,s=h.swing,v=craft.v
+   const top=new V(0,-.74,0).applyQuaternion(craft.q).add(craft.p)
+   s.length+=((s.length?data[3]:0)-s.length)*(1-Math.exp(-dt*14))
+   if(!s.length)s.length=data[3]
+   const length=s.length
+   if(load){
+     const roof=new V(...lids[load.model.body]??[0,load.model.roof??.86,0]).applyQuaternion(load.q).add(load.p).sub(top)
+     carry(s,v.toArray(),roof.toArray(),load.v.toArray(),dt)
+     axis.set(0,1,0).applyQuaternion(load.q)
+   }else{
+     swing(s,v.toArray(),length,(x,y,z)=>height(top.x+x,top.z+z,top.y+y+.5)+.02-top.y,dt)
+     if(s.grounded)axis.set(0,1,0)
+     else axis.fromArray(s.r).multiplyScalar(-1).normalize()
+   }
+   // The magnet rocks on its shackle instead of tracking the cable exactly.
+   for(let t=min(dt,.1);t>0;t-=1/120){
+     const k=min(t,1/120),stiff=load||s.grounded?420:190
+     h.spin.addScaledVector(f.subVectors(axis,h.axis),stiff*k).multiplyScalar(Math.exp(-k*(load||s.grounded?22:3.2)))
+     h.axis.addScaledVector(h.spin,k).normalize()
+   }
+   magnet.power(data[14])
+   const end=arm.fromArray(s.r).addScaledVector(h.axis,REACH)
+   magnet.p.position.copy(top).add(end)
+   magnet.p.quaternion.setFromUnitVectors(vertical,h.axis)
+   const first=nodes[0],last=nodes[LINKS]
+   if(h.fresh)nodes.forEach((n,i)=>{n.p.copy(end).multiplyScalar(i/LINKS);n.old.copy(n.p)})
+   h.fresh=false
+   // The rocking magnet leaves a little play that a taut cable never shows.
+   const reach=end.length(),rest=(reach+(load?0:max(0,length-REACH-reach-.05)))/LINKS
+   const steps=max(1,Math.round(min(dt,.05)*120)),k=min(dt,.05)/steps
+   const slack=rest*LINKS-reach>.03
+   for(let step=0;step<steps;step++){
+     const damp=Math.exp(-k*2.4)
+     for(let i=1;i<LINKS;i++){
+       const {p,old}=nodes[i]
+       f.subVectors(p,old).multiplyScalar(damp)
+       old.copy(p);p.add(f)
+       p.x-=(s.a[0]+v.x*.4)*k*k;p.z-=(s.a[2]+v.z*.4)*k*k
+       p.y+=GRAVITY*k*k
+     }
+     for(let pass=0;pass<14;pass++){
+       first.p.copy(still);last.p.copy(end)
+       for(let i=0;i<LINKS;i++){
+         const a=nodes[i],b=nodes[i+1]
+         f.subVectors(b.p,a.p)
+         const d=f.length()||1e-6,fix=(d-rest)/d
+         const wa=i?1:0,wb=i+1<LINKS?1:0
+         a.p.addScaledVector(f,fix*wa/(wa+wb));b.p.addScaledVector(f,-fix*wb/(wa+wb))
+       }
+     }
+   }
+   if(slack)for(let i=1;i<LINKS;i++){
+     const p=nodes[i].p,floor=height(top.x+p.x,top.z+p.z,top.y+p.y+.5)+.025-top.y
+     if(p.y<floor){p.y=floor;nodes[i].old.lerp(p,.6)}
+   }
+   for(let i=0;i<LINKS;i++){
+     const a=nodes[i].p,b=nodes[i+1].p
+     f.subVectors(b,a)
+     const d=f.length()||1e-6
+     turn.setFromUnitVectors(vertical,f.multiplyScalar(1/d))
+     torque.addVectors(a,b).multiplyScalar(.5).add(top)
+     h.cable.setMatrixAt(i,place.compose(torque,turn,size.set(1,d*1.02,1)))
+   }
+   h.cable.instanceMatrix.needsUpdate=true
+ }
+ // Draw after the vehicles have moved, so lines stay on their hooks.
+ function draw(scene,sim,dt,others){
+   const body=id=>id===me?sim:others.get(id)?.proxy
+   for(const pilot of hoists.keys())if(!links.some(l=>l[2]===-2&&l[0]===pilot))drop(pilot)
    lines.forEach(l=>l.visible=false)
    let n=0
    for(const data of links){
-     const a=new V().fromArray(data,4),b=new V().fromArray(data,7)
      if(data[2]===-2){
-       const m=magnets[count++]??=new T.Mesh(puck,steel)
-       if(m.parent!==scene)scene.add(m)
-       m.visible=true;m.material=data[14]?active:steel
-       m.position.copy(b)
-       if(data[0]===me)a.copy(sim.p).y-=.74
-       if(data[1]===me){b.copy(sim.p).y+=sim.model.roof??.86;m.position.copy(b)}
+       const craft=body(data[0])
+       if(craft)hoist(scene,data,craft,data[1]?body(data[1]):null,dt,sim.height)
+       else if(hoists.has(data[0]))drop(data[0])
+       continue
      }
+     const a=new V().fromArray(data,4),b=new V().fromArray(data,7)
      const sag=min(.85,max(0,data[3]-a.distanceTo(b))*.38)
      let prev=a
      for(let i=1;i<=10;i++){
@@ -217,7 +307,8 @@ export function createRescue(stages,send){
    b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);held=sign}
    b.onlostpointercapture=()=>held=0
  }
- return {course,clear,receive,menu,notify,release,update,pull,height,
+ return {course,clear,receive,menu,notify,release,update,draw,pull,height,
+   get hoists(){return hoists},
    magnet(){send({action:'magnet'})},
    get loaded(){return own?.[2]===-2&&!!own[1]},
    get length(){return own?.[3]||2.5},

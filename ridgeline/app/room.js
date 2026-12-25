@@ -4,6 +4,7 @@ import {surface,paperHeight,offTable} from './tabletop.js'
 import {playHeight,playItems,offRoom} from './playroom.js'
 import {vehicles as fleet} from './models.js'
 import {tune} from './tuning.js'
+import {createHoist,swing,carry} from './hoist.js'
 const {min,max,hypot,sin,cos,abs}=Math
 const clamp=(n,a,b)=>min(b,max(a,n))
 const fixed=surface(paperHeight,undefined,true)
@@ -204,7 +205,7 @@ export function sharedRoom(room){
    sag+=v*dt;roll+=w*dt
    requests=requests.filter(l=>l.until>Date.now()&&!parked(driver(l.a))&&!parked(driver(l.b)))
    for(const s of drivers)if(hoist(s)&&!parked(s)&&!busy(s)){
-     links.push({a:s.id,b:0,index:-2,length:2.5,rate:0,on:false})
+     links.push({a:s.id,b:0,index:-2,length:2.5,rate:0,on:false,hoist:createHoist()})
    }
    links=links.filter(l=>{
      const a=driver(l.a),b=driver(l.b)
@@ -214,10 +215,15 @@ export function sharedRoom(room){
        if(Date.now()>l.until)l.rate=0
        l.length=clamp(l.length+l.rate*3.2*dt,.75,12)
        const [x,y,z]=bodyPos(a),p=[x,y-.74,z]
-       const floor=room.course===1?fixed(x,z):a.state[12]
-       const tip=[x,max(floor+.13,p[1]-l.length),z]
+       const motion=s=>[s.state[5],s.state[53]||0,s.state[6]]
        const roof=s=>[s.state[1],s.state[7]+(fleet[s.state[18]].roof??.86),s.state[2]]
+       const h=l.hoist
        let target=b
+       if(!target){
+         const ground=(u,v,w)=>(room.course===1?fixed(x+u,z+w):room.course===2?playHeight(x+u,z+w,p[1]+v+.5):a.state[12])+.02-p[1]
+         swing(h,motion(a),l.length,ground,dt)
+       }
+       const tip=p.map((n,i)=>n+h.r[i])
        if(l.on&&!target){
          let reach=1.3
          for(const s of drivers){
@@ -234,6 +240,7 @@ export function sharedRoom(room){
        if(l.b&&(parked(target)||airborne(target)||distance(p,roof(target))>l.length+5)){
          l.b=0;l.on=false;target=null
        }
+       if(target)carry(h,motion(a),roof(target).map((n,i)=>n-p[i]),motion(target),dt)
        const q=target?roof(target):tip
        l.data=[a.id,l.b,-2,l.length,...p,...q,0,0,0,0,+l.on,a.state[5],a.state[6]].map(round)
        return true

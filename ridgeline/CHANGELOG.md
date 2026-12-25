@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.34.0
+
+- Rebuilt the Kestrel H1 as a real RC helicopter: a painted canopy over open carbon frames, with the motor, battery, servos, swashplate, rotor head, belt-drive tail boom and skids all modeled. The rotor blades blur as they spin and the swashplate tips with your stick.
+- The magnet now swings on its cable. It lags when you speed up, swings through when you stop, trails in fast flight, bumps into obstacles and drags along the ground, and a longer line swings more slowly.
+- The new electromagnet has a green ring that lights when it is on. A dropped truck leaves the cable swinging.
+
 ## 1.33.0
 
 - The Swift A1 has new, easier flying controls. The left stick rolls and pitches, LB and RB are the rudder, and the triggers are throttle and slow.
