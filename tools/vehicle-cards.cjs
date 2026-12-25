@@ -6,7 +6,7 @@ const fs=require('node:fs')
 const path=require('node:path')
 const url=process.env.GAME_URL||'http://localhost:3000'
 const wanted=process.argv.slice(2)
-const page=`<!doctype html><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script><script type="module">
+const page=`<!doctype html><style>@font-face{font-family:B;src:url(/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-800-italic.woff2)}</style><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script><script type="module">
 import * as T from 'three'
 import {buildVehicle,pose} from '/vehicle.js'
 import {aircraft} from '/helicopter.js'
@@ -57,6 +57,7 @@ window.shoot=id=>{
  return out.toDataURL('image/webp',.88)
 }
 const hangs=(o,root)=>{for(let p=o.parent;p;p=p.parent)if(p===root)return true;return false}
+await document.fonts.load('100px B')
 window.ready=true
 </script>`
 ;(async()=>{
