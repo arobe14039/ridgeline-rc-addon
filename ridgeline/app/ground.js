@@ -12,8 +12,8 @@ const courses=[
    const e=.5,slope=hypot(height(x+e,z)-height(x-e,z),height(x,z+e)-height(x,z-e))/(2*e)
    return slope>.45?'stone':'dirt'
  },
- (x,z)=>{
-   if(z<south)return offroadSurface(x,z)
+ (x,z,y)=>{
+   if(z<south)return offroadSurface(x,z,y)
    if(z< -3&&z> -47&&x> -55&&x< -23&&!(z< -33&&z> -41&&x> -26))return 'paper'
    if(z< -6&&z> -40&&abs(x-32)<4.6)return 'stone'
    if(abs(x-10)<5&&z<1&&z> -19)return 'paper'
@@ -25,8 +25,8 @@ const courses=[
    return inside(rug,x,z)||inside(blanket,x,z)||inside(bed,x,z)||inside(pillow,x,z)||hypot(x-beanBag.x,z-beanBag.z)<beanBag.r?'carpet':'wood'
  },
  ()=>'stone',
- (x,z)=>{
-   const top=stackAt(x,z)
+ (x,z,y)=>{
+   const top=stackAt(x,z,y)
    if(top>relief(x,z)+.05)return hypot(x-pool.x,z-pool.z)<16?'plastic':abs(x-60)<20&&z<26?'stone':'wood'
    if(hypot(x,z)<14||inside(patio,x,z))return 'stone'
    return abs(lap(x,z).off)<laneHalf+.6||soil(x,z)>.5||max(abs(x),abs(z))>fence?'dirt':'grass'

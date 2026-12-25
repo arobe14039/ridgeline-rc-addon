@@ -87,7 +87,8 @@ export function drawDebris(scene,specs,model){
 // ---- Simulation -------------------------------------------------------------------
 // items: [{spec, draw}]. ground(x, z): height of the fixed course.
 // posts: entries of props.js solids().
-export async function createDebris(items,{ground,posts=[]}){
+// slabs: decks from covers.js that stand clear of that ground.
+export async function createDebris(items,{ground,posts=[],slabs=[]}){
  const {J,world,bodies,pos,rot}=await createWorld(true,{bodies:1024,pairs:4096,contacts:2048})
  const vec=new J.Vec3(),shapes=new Map(),tiles=new Map(),cars=new Map(),active=new Set()
  const v0=new V(),out=new V(),up=new V(0,1,0),turnQ=new Q()
@@ -168,6 +169,12 @@ export async function createDebris(items,{ground,posts=[]}){
        for(const o of posts)if(o.x>=x0&&o.x<x0+TILE&&o.z>=z0&&o.z<z0+TILE){
          const half=(o.y1-o.y0)/2
          tile.bodies.push(create(new J.CylinderShape(half,o.r,min(.02,o.r*.3)),out.set(o.x,o.y0+half,o.z),still,J.EMotionType_Static))
+       }
+       for(const {x,y,z,half,turn,pitch} of slabs){
+         const reach=hypot(half[0],half[2])
+         if(x+reach<x0||x-reach>x0+TILE||z+reach<z0||z-reach>z0+TILE)continue
+         vec.Set(...half)
+         tile.bodies.push(create(new J.BoxShape(vec,.02),out.set(x,y,z),turnQ.setFromEuler(euler.set(pitch,turn,0,'YXZ')),J.EMotionType_Static))
        }
        tiles.set(key,tile)
      }

@@ -6,7 +6,7 @@ import {createRequire} from 'node:module'
 import {fileURLToPath} from 'node:url'
 import {parseCode,filterLobbies,readLobbies,typedCode,isRaceCode} from '../ridgeline/app/home.js'
 const require=createRequire(import.meta.url)
-const {cleanName,createRoom,listLobbies,raceCode,findRace}=require('../ridgeline/app/lobby.cjs')
+const {cleanName,createRoom,listLobbies,newCode,codeOf,findRoom}=require('../ridgeline/app/lobby.cjs')
 const WebSocket=require('../ridgeline/app/node_modules/ws')
 const app=fileURLToPath(new URL('../ridgeline/app/',import.meta.url))
 const room=(key,query='')=>createRoom(key,new URLSearchParams(query))
@@ -110,21 +110,26 @@ test('server lists a lobby while it has drivers and old room links still join',a
  }finally{server.kill()}
 })
 
-test('race codes are four clear letters and never one in use',()=>{
- const code=raceCode(new Map())
+test('room codes are four clear letters and never one in use',()=>{
+ const code=newCode(new Map())
  assert.match(code,/^[BCDFGHJKLMNPQRSTVWXZ]{4}$/)
  const picks=[0,0,0,0,1,1,1,1]
- assert.equal(raceCode(new Map([['BBBB',{}]]),()=>picks.shift()),'CCCC')
+ assert.equal(newCode(new Map([['BBBB',{}]]),()=>picks.shift()),'CCCC')
  assert.ok(isRaceCode(typedCode(' kt-rw ')))
  assert.equal(typedCode(' kt-rw '),'KTRW')
  for(const bad of ['KTR','KTRWX','',null])assert.equal(isRaceCode(bad),false)
 })
 
-test('a code finds a race that someone is in, and says when it is full',()=>{
- const rooms=new Map([['KTRW',seat(room('KTRW','mode=race'))],['BCDF',room('BCDF','mode=race')],['ROAM',seat(room('ROAM'))]])
- assert.deepEqual(findRace(rooms,'KTRW'),{found:true,full:false})
- for(const code of ['BCDF','ROAM','ZZZZ',null])assert.deepEqual(findRace(rooms,code),{found:false})
+test('a code finds any lobby that someone is in, and says when it is full',()=>{
+ const rooms=new Map([['KTRW',seat(room('KTRW','mode=race'))],['BCDF',room('BCDF','mode=race')],['RMGG',seat(room('RMGG'))],['old-link',seat(room('old-link'))],['public',seat(room('public'))]])
+ for(const [key,r] of rooms)r.code=codeOf(rooms,key)
+ assert.equal(rooms.get('RMGG').code,'RMGG')
+ assert.deepEqual(findRoom(rooms,'KTRW'),{found:true,full:false,room:'KTRW',mode:'race'})
+ assert.deepEqual(findRoom(rooms,'RMGG'),{found:true,full:false,room:'RMGG'})
+ for(const key of ['old-link','public'])assert.deepEqual(findRoom(rooms,rooms.get(key).code),{found:true,full:false,room:key})
+ assert.equal(codeOf(new Map(),'public'),rooms.get('public').code,'the open session keeps its code')
+ for(const code of ['BCDF','ZZZZ','public','old-link',null])assert.deepEqual(findRoom(rooms,code),{found:false})
  while(rooms.get('KTRW').drivers.size<8)seat(rooms.get('KTRW'))
- assert.deepEqual(findRace(rooms,'KTRW'),{found:true,full:true})
+ assert.deepEqual(findRoom(rooms,'KTRW'),{found:true,full:true,room:'KTRW',mode:'race'})
  assert.ok(!listLobbies(rooms).some(l=>l.room==='KTRW'),'a race with a code is private')
 })

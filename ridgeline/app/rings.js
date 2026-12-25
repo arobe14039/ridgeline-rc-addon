@@ -33,10 +33,10 @@ export const zones=[
 // kitchen counter does not.
 export function airGround(course,height){
  const {open}=zones[course]
- if(open)return (x,z,y)=>open(x,z)?-40:height(x,z,y)
+ if(open)return (x,z,y,head)=>open(x,z)?-40:height(x,z,y,head)
  if(course!==2)return height
- return (x,z,y=Infinity)=>{
-   const h=height(x,z,y)
+ return (x,z,y=Infinity,head)=>{
+   const h=height(x,z,y,head)
    return abs(x-desk.x)<desk.w/2&&abs(z-desk.z)<desk.d/2&&y+2>=desk.h?Math.max(h,desk.h):h
  }
 }

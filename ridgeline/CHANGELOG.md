@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.74.0
+
+- Drive under things. The empty space below these is open now, where there used to be an invisible wall:
+  - Kitchen: the soda can bridge, Pantry Pass and its ramps, the chopping boards leaning into the sink, and the boards on books at the Chopping Block.
+  - Playroom: the skateboard and its ruler ramp.
+  - Backyard: the plywood ramps at the lumber yard and the paddling pool.
+- Cans, cartons, books and axles still stop you, and so does a gap too low for your vehicle.
+- The camera stays under the deck with you. Loose cans and fruit roll underneath, and planes and the helicopter fit through where there is room.
+- Driving over the top is unchanged, so saved times still count.
+
+## 1.73.0
+
+- Every lobby now has a four-letter code, shown at the top of the Online tab, not only race rooms.
+- **Join with a link** on the home screen is now **Join with a code**. It takes the code of any lobby or race, typed or picked with a controller. Pasting a room link there still works.
+
 ## 1.72.0
 
 - **Menu → Settings → Performance → FPS overlay** shows live performance while you drive: FPS, the slowest 1% of frames, frame time, picture resolution, graphics level and course. Tablets and computers also show CPU and physics time, draws, triangles and ping. F9 still switches it.

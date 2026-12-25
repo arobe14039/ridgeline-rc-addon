@@ -3,7 +3,7 @@ const {createHash}=require('node:crypto')
 // One build revision detects updates. Each resource has its own immutable URL.
 const files=[
  'wings.js','rings.js','airplane.js','biplane.js','airfield.js','render.js','quality.js','lighting.js','surface.js',
- 'network.js','flight.js','hoist.js','lab.js','camera.js','metrics.js','benchmark.js','showcase-k10.jpg','showcase-apex.jpg','showcase-cup.jpg','split.js','height.js','helicopter.js','shared.js','props.js','debris.js','rescue.js','trials.js','ghost.js','times.js','driver.js','touch.js','menu.js','units.js','challenge.js','pins.js','crawls.js','gates.js','rally.js','rallyscape.js','race.js','airrace.js','racing.js',
+ 'network.js','flight.js','hoist.js','lab.js','camera.js','metrics.js','benchmark.js','showcase-k10.jpg','showcase-apex.jpg','showcase-cup.jpg','split.js','height.js','covers.js','helicopter.js','shared.js','props.js','debris.js','rescue.js','trials.js','ghost.js','times.js','driver.js','touch.js','menu.js','units.js','challenge.js','pins.js','crawls.js','gates.js','rally.js','rallyscape.js','race.js','airrace.js','racing.js',
  'jolt.js','vendor/jolt-1.1.2.js','vendor/JOLT-LICENSE.txt',
  'kitchen.js','offroad.js','offroadscape.js','tops.js','workshop.js','tabletop.js','playroom.js','yard.js','backyard.js','garden.js','finds.js','scans.js','scans.bin','scans-kitchen.bin','pantry.js','scans-pantry.bin','scan-pantry-color.webp','scan-pantry-relief.webp','scan-pantry-gloss.webp','stunts.js','bedroom.js','toys.js','kitchen.jpg','oak.jpg','red-rock.jpg','workshop.jpg','playroom.jpg','backyard.jpg','game.js','home.js','audio.js','ground.js','garage.js','tuning.js','physics.js','drivetrain.js','driveline.js','vehicle.js','midget.js','jeep.js','gymkhana.js','sportsman.js','livery.js','kdx.js','motorbike.js','models.js','weather.js','world.js',
  'node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js',
@@ -78,8 +78,8 @@ const server=require('http').createServer((req,res)=>{
    return res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(html.replace('__COURSE__',initial))
  }
  if(path==='/lobbies.json')return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(listLobbies(rooms)))
- if(path==='/race-code.json')return res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify({code:raceCode(rooms)}))
- if(path==='/race.json')return res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify(findRace(rooms,new URL(req.url,'http://local').searchParams.get('code'))))
+ if(path==='/room-code.json')return res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify({code:newCode(rooms)}))
+ if(path==='/room.json')return res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify(findRoom(rooms,new URL(req.url,'http://local').searchParams.get('code'))))
  if(path==='/times.json')return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(times.list(+new URL(req.url,'http://local').searchParams.get('course'))))
  if(path==='/times')return receive(req,res,body=>times.submit(body))
  if(path==='/driver')return receive(req,res,body=>times.rename(body.player,body.name))
@@ -96,7 +96,7 @@ const server=require('http').createServer((req,res)=>{
  res.writeHead(200,{'Content-Type':path.endsWith('.js')?'text/javascript':path.endsWith('.jpg')?'image/jpeg':path.endsWith('.webp')?'image/webp':path.endsWith('.bin')?'application/octet-stream':path.endsWith('.mp3')?'audio/mpeg':path.endsWith('.txt')?'text/plain':'font/woff2'}).end(data)
 })
 const {sharedRoom,updateTruck}=require('./room.js')
-const {createRoom,listLobbies,raceCode,findRace}=require('./lobby.cjs')
+const {createRoom,listLobbies,newCode,codeOf,findRoom}=require('./lobby.cjs')
 const {createRace}=require('./raceroom.js')
 const {createCrew}=require('./crew.js')
 let id=0
@@ -107,7 +107,7 @@ function announce(room){
  const names=Object.fromEntries([...room.drivers].map(s=>[s.id,s.name]))
  let slot=0
  for(const driver of room.drivers){
-   if(driver.readyState===1)driver.send(JSON.stringify({host,course:room.course,revision:room.revision,slot,names,...room.mode&&{mode:room.mode}}))
+   if(driver.readyState===1)driver.send(JSON.stringify({host,code:room.code,course:room.course,revision:room.revision,slot,names,...room.mode&&{mode:room.mode}}))
    slot++
  }
 }
@@ -123,6 +123,7 @@ hub.on('connection',(s,r)=>{
  const key=params.get('room')||'public'
  if(!rooms.has(key))rooms.set(key,createRoom(key,params))
  const room=rooms.get(key)
+ room.code??=codeOf(rooms,key)
  if(room.drivers.size>=8){s.close(4008,'Room full');return}
  room.shared??=sharedRoom(room)
  if(room.mode==='race')room.race??=createRace(room,{move:course=>moveRoom(room,course),crew:createCrew,hire:()=>++id})

@@ -3,6 +3,7 @@
 // Layout, surfaces and contact only. backyard.js draws it. No renderer
 // imports: the browser physics, the room server and the tests share this file.
 import {heightField} from './height.js'
+import {createCovers,plank} from './covers.js'
 const {abs,min,max,sin,cos,hypot,PI,floor,ceil,atan2,sqrt,exp}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x))
 const ease=x=>clamp(x)**2*(3-2*clamp(x))
@@ -349,7 +350,12 @@ for(const o of rocks)zone(o.x,o.z,o.r*1.25,(x,z)=>{
  const f=rockAt(o,u,v)
  return f>-.2*o.h?o.base+f:NONE
 })
-for(const o of pieces){
+// Plywood ramps with nothing under them but the ground they lean over.
+const leaning=o=>o.type==='box'&&o.thick&&o.y1!==o.y2&&max(o.y1,o.y2)>1.3
+const ramps=pieces.filter(leaning).map(({x,z,w,d,y1,y2,thick,a})=>plank({x,z,w,d,from:y2,to:y1,thick,a}))
+export const yardCovers=createCovers(ramps)
+export const yardSlabs=ramps.map(o=>o.box)
+for(const o of pieces)if(!leaning(o)){
  const c=cos(o.a),s=sin(o.a),half=(o.type==='box'?o.d:o.length)/2,side=o.type==='box'?o.w/2:o.r
  zone(o.x,o.z,hypot(half,side),o.type==='box'?(x,z,y)=>{
    const X=x-o.x,Z=z-o.z,u=X*c-Z*s,v=X*s+Z*c
@@ -380,9 +386,9 @@ for(const line of hoses)for(let i=0;i+1<line.length;i++){
 }
 // Everything stacked on the ground, without the ground. `y` is the chassis
 // height, so a plank overhead is not a floor.
-export function stackAt(x,z,y=Infinity){
+export function stackAt(x,z,y=Infinity,head){
  const list=bins.get(binKey(floor(x/SPAN),floor(z/SPAN)))
- let h=NONE
+ let h=max(NONE,yardCovers.top(x,z,y,head))
  if(list)for(const f of list)h=max(h,f(x,z,y))
  return h
 }
@@ -394,8 +400,8 @@ export function* yardSteps(data){
    for(let i=0;i<n;i++)grid[3*(j*n+i)+1]=relief(i*.3-yardExtent,j*.3-yardExtent)
  }
  const ground=heightField(grid,yardCells,yardCells,-yardExtent,-yardExtent)
- const height=(x,z,y)=>max(ground(x,z),stackAt(x,z,y))
- height.grip=yardGrip
+ const height=(x,z,y,head)=>max(ground(x,z),stackAt(x,z,y,head))
+ height.grip=yardGrip;height.roof=yardCovers.roof
  height.ground=ground
  return {height,grid}
 }
