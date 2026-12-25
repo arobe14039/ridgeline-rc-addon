@@ -3,7 +3,7 @@
 import {setupSteps,raceBias,cups,levels,tracks,finishOf,grid,roadSpot,respawnAt,gateAt,Tracker,progress,order,standings,nth,racingLine} from './race.js'
 import {crossing,clock,gap} from './trials.js'
 import {pilot} from './playroom.js'
-import {button,nextFocus} from './menu.js'
+import {button,nextFocus,regain,selected} from './menu.js'
 const {max,min,floor}=Math
 const $=id=>document.getElementById(id)
 const make=(tag,className,...parts)=>{
@@ -211,7 +211,7 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
  }
  // Rebuild without losing the focused button.
  function show(...parts){
-   const focus=stage.contains(document.activeElement)?document.activeElement.dataset.key:null,scroll=stage.querySelector('.rbody')?.scrollTop??0
+   const focus=stage.contains(selected())?selected().dataset.key:null,scroll=stage.querySelector('.rbody')?.scrollTop??0
    stage.replaceChildren(...parts)
    if(stage.querySelector('.rbody'))stage.querySelector('.rbody').scrollTop=scroll
    const again=focus&&stage.querySelector('[data-key="'+focus+'"]')
@@ -358,16 +358,18 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
  // Arrow keys, or W A S D for a player who shares the keyboard.
  function press(k){
    const list=[...stage.querySelectorAll('button:enabled')].filter(b=>b.getClientRects().length)
-   if(document.activeElement?.dataset.key==='confirm'&&['a','d','arrowleft','arrowright'].includes(k)){
+   if(selected()?.dataset.key==='confirm'&&['a','d','arrowleft','arrowright'].includes(k)){
      stage.querySelector(['a','arrowleft'].includes(k)?'[data-key=prev]':'[data-key=next]')?.click()
      return
    }
    const move={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]}[k]
+   if(!move&&k!==' '&&k!=='enter')return
+   if(regain(list))return
    if(move)focusNext(list,...move)
-   else if(k===' '||k==='enter'){if(stage.contains(document.activeElement))document.activeElement.click();else list[0]?.focus()}
+   else selected().click()
  }
  function focusNext(list,dx,dy){
-   const at=list.indexOf(document.activeElement),next=list[nextFocus(list.map(b=>b.getBoundingClientRect()),at,dx,dy)]
+   const at=list.indexOf(selected()),next=list[nextFocus(list.map(b=>b.getBoundingClientRect()),at,dx,dy)]
    next?.focus();next?.scrollIntoView({block:'nearest'})
  }
  return {receive,step,watch,recover,controls,update,press,
