@@ -637,7 +637,7 @@ function moveProps(dt){
  trials.bend(movers,dt)
  if(!debris)return
  const pace=hypot(sim.v.x,sim.v.z)
- const hit=debris.update(dt,[...movers,...rescue.toys])
+ const hit=debris.update(dt,[...movers,...rescue.toys,...stages[course]?.movers??[]])
  struck=max(struck,hit)
  for(const {kind,power,p} of debris.knocks.splice(0)){
    // Left and right as the camera sees it.

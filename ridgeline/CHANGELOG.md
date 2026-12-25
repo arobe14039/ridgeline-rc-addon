@@ -1,12 +1,22 @@
 # Changelog
 
-## 1.77.0
+## 1.78.0
 
 - Building your car before a race is now a stage of its own. The car drives onto a turntable, and four reels for color, wheels, rear and front spin up and down. Old parts fly off, new ones land on the car, and it drives off when you lock it in.
 - Every pick is a real 3D part: mesh, dish and paddle wheels, wings, wheelie bars, splitters, light bars, crash bars and more, with separate sets for cars, trucks and the KDX200.
 - Everyone sees your build in the race, and computer drivers arrive with random parts of their own.
 - Parts still trade one percentage point between speed, launch and grip, so no build is ahead. Color is for looks only. Your last build of each vehicle is remembered.
 - Works with a controller, touch, mouse, keyboard and both halves of split screen.
+
+## 1.77.0
+
+- The Kitchen is dressed with real things. Cereal boxes, soup cans, the coffee mug, mixing bowls, plates, cakes, ramekins and butter dishes are now 3D scans of real ones.
+- Waffles, doughnut arches, pencils, books and serving trays are rebuilt in much finer detail, wooden rulers hold up the start banner, and the rolling pins are now chopsticks.
+- 91 more things fill the bare parts of the counter: soda packs, jars, fruit, dish towels, letter blocks, dinosaurs, toy cars and more. All of them move, tumble and make a sound when you hit them, and everyone in the room sees where they end up. They stay clear of the racing line, the crawls and the runways.
+- A wooden train runs around its own track east of the circuit. It stops a car that gets in its way.
+- Two toy planes, a paper dart, butterflies and bees fly around, and the coffee steams. You can fly through all of them. Everyone in a room sees them in the same place.
+- Traffic cones no longer stand inside coffee cans, and cars can get closer to the mixing bowls, which lean outwards.
+- Saved times still count: the track, ramps and stacks have not moved.
 
 ## 1.76.0
 

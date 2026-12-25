@@ -350,6 +350,8 @@ The Kitchen's offroad end uses Poly Haven's CC0 scans [CheeseBox 01](https://pol
 
 The Kitchen's coffee cans and oranges are adapted from the scans 002_master_chef_can and 017_orange in the [Yale-CMU-Berkeley (YCB) Object and Model Set](https://registry.opendata.aws/ycb-benchmarks), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: simplified shapes, lamp reflections removed from the pictures, colors adjusted and peel texture added. The label and its trademarks belong to their owner. The tires use Poly Haven's CC0 scan [old tyre](https://polyhaven.com/a/old_tyre). `tools/build-kitchen-props.py` builds them.
 
+Most of the Kitchen's other groceries, crockery and toys are adapted from [Google Scanned Objects](https://research.google/blog/scanned-objects-by-google-research-a-dataset-of-3d-scanned-common-household-items/) by Google Research, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Its soup, tuna and meat cans, mustard, sugar, gelatin box and puzzle cube are from the YCB set above, and its cakes, kiwi, pomegranate and avocado are CC0 scans from Poly Haven. Changes: simplified shapes, smaller pictures, some sets split into single toys and some sizes changed. `tools/build-larder.mjs` lists every scan by name. Brand names on the packaging belong to their owners, who have no connection with this game.
+
 ## Sound
 
 On iPad, tap the game once after opening it from the Home Screen. In **Settings → Display and sound**, turn **Sound** on and tap **Test sound** for a short tone. If it stays silent, check media volume and the selected output in Control Center. Older iPadOS releases may also require Silent Mode to be off.
@@ -401,7 +403,7 @@ Rails only hold the Apex. Trucks drive over them and are too slow for the loop w
 
 ## Kitchen Workshop routes
 
-The original workbench sits on a 120 × 154 counter. Open the map with M or Xbox View. Head north to cross Pantry Pass from either end, northwest for flour climbs, or northeast for the dish steps and kitchen towel. The rolling pins are west of the starting area and the citrus slalom is east. Head south in high range to drive the Kitchen Cup loop around the RC pit mat. The circuit is free roam. The [time trial](#time-trials) is optional.
+The original workbench sits on a 120 × 154 counter. Open the map with M or Xbox View. Head north to cross Pantry Pass from either end, northwest for flour climbs, or northeast for the dish steps and kitchen towel. The chopsticks are west of the starting area and the citrus slalom is east. Head south in high range to drive the Kitchen Cup loop around the RC pit mat. The circuit is free roam. The [time trial](#time-trials) is optional.
 
 Follow the cream arrows through The Mixer and weave down Whisk Alley. Drift through Batter Bend, straighten up under the pink doughnut and line up for the Waffle Run triple. Ease off before the 180-degree Cocoa Curve. The chocolate doughnut marks the Sugar Rush double. Caramel Hook brings you back to the original jumps.
 
