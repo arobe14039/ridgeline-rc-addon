@@ -21,7 +21,6 @@ window.spot=o=>{const s=sin(o.a),c=cos(o.a);put(o.x+s*o.back,o.z+c*o.back,o.a)}
 window.items=kind=>debris.items.filter(o=>o.spec.kind===kind).map(o=>({i:o.index,x:o.p.x,y:o.p.y,z:o.p.z,moved:o.moved,off:o.home?o.p.distanceTo(o.home.p):0}))
 window.anchorsHere=()=>fixed.list.filter(o=>o.anchor)
 window.trunks=()=>fixed.list.filter(o=>o.r>.075&&!o.anchor&&course===0)
-window.calls=()=>gl.info.render.calls
 window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return gl.domElement.toDataURL('image/jpeg',.9)}`
      await r.fulfill({response,body})
    })
@@ -50,9 +49,12 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
    const [trunk]=await page.evaluate(()=>trunks())
    assert.ok(trunk)
    assert.ok((await page.evaluate(()=>items('stone').length))>500)
-   const o=(await page.evaluate(()=>items('stone').filter(o=>Math.hypot(o.x,o.z-20)<30)))[0]
-   await page.evaluate(o=>spot({x:o.x+.8,z:o.z,a:0,back:1.6}),o);await page.keyboard.down('w')
-   await page.evaluate(()=>tick(90));await page.keyboard.up('w')
+   // Hills turn some runs aside, so try a few stones.
+   const near=(await page.evaluate(()=>items('stone').filter(o=>Math.hypot(o.x,o.z)<45))).slice(0,10)
+   for(const o of near){
+     await page.evaluate(o=>spot({x:o.x+.8,z:o.z,a:0,back:1.6}),o);await page.keyboard.down('w')
+     await page.evaluate(()=>tick(70));await page.keyboard.up('w')
+   }
    const kicked=await page.evaluate(()=>items('stone').filter(o=>o.moved&&o.off>.2).length)
    console.log('stones kicked',kicked);assert.ok(kicked>0)
    await shot(page,'stones')

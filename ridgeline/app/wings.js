@@ -10,6 +10,8 @@ const clamp=(x,l,h)=>max(l,min(h,x))
 const smooth=(x,a,b)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)}
 // Height of the axles' contact point below the origin, and half the span.
 export const GEAR=.62,SPAN=1.62
+// Nose-up angle while parked on the tail wheel.
+const REST=.185
 export const flight={
  // Speeds in units a second: too slow to fly, able to lift off, lifts off by itself.
  stall:6.2,rotate:7.6,unstick:9.8,cruise:.38,thrust:11.5,drag:.0295,
@@ -34,17 +36,17 @@ const ground=(s,x,z,y=s.p.y)=>s.height(x,z,y-GEAR-1.5)
 export function altitude(s){return s.p.y-GEAR-ground(s,s.p.x,s.p.z)}
 
 export function park(s,{x,z,a,y}){
- s.yaw=a;s.q.setFromAxisAngle(Y,a)
+ s.yaw=a;s.q.setFromAxisAngle(Y,a).multiply(tilt.setFromAxisAngle(axis.set(1,0,0),REST))
  s.v.set(0,0,0);s.omega.set(0,0,0)
  const h=s.height(x,z,y??Infinity)
- s.p.set(x,h+GEAR,z)
+ s.p.set(x,h+GEAR-.4*REST,z)
  Object.assign(s,{air:false,wreck:0,crashed:false,pace:0,throttle:0,rotor:0,stickX:0,stickY:0,stunt:null,rudder:0,
    climbOut:false,over:false,rolled:0,looped:0,trick:null,guided:false,fuselage:0,steer:0})
 }
 // Put the plane straight into the air, for restarts at a ring.
 export function launch(s,{x,y,z,a},speed=13){
  park(s,{x,z,a,y})
- s.p.set(x,y,z);s.air=true;s.rotor=.6;s.throttle=.4;s.pace=speed
+ s.q.setFromAxisAngle(Y,a);s.p.set(x,y,z);s.air=true;s.rotor=.6;s.throttle=.4;s.pace=speed
  s.v.set(-sin(a)*speed,0,-cos(a)*speed)
 }
 export function crash(s){
@@ -96,7 +98,8 @@ function taxi(s,dt,gas,steering,pitch){
  }
  s.pace=u
  s.p.x+=dx*u*dt;s.p.z+=dz*u*dt
- const h=ground(s,s.p.x,s.p.z,s.p.y+.7)+GEAR
+ // The plane tips about its main wheels, ahead of the centre.
+ const h=ground(s,s.p.x,s.p.z,s.p.y+.7)+GEAR-.4*REST*(1-smooth(u,2.2,5.5))
  s.v.set(dx*u,0,dz*u)
  const lift=u>flight.rotate&&pitch>.1||u>flight.unstick&&gas>=0
  if(lift||s.p.y-h>.45){
@@ -106,8 +109,9 @@ function taxi(s,dt,gas,steering,pitch){
  }
  s.v.y=(h-s.p.y)/dt*.2
  s.p.y+=(h-s.p.y)*(1-exp(-dt*28))
- // The nose comes up as the wing starts to carry.
- const rise=.13*smooth(u,5,flight.unstick)*(gas>=0?1:0)
+ // Sits on its tail wheel, lifts the tail as it rolls, then raises the nose
+ // as the wing starts to carry.
+ const rise=REST*(1-smooth(u,2.2,5.5))+.13*smooth(u,5.5,flight.unstick)*(gas>=0?1:0)
  s.q.slerp(goal.setFromUnitVectors(Y,groundNormal(s)).multiply(turnQ.setFromAxisAngle(Y,s.yaw)).multiply(tilt.setFromAxisAngle(axis.set(1,0,0),rise)),1-exp(-dt*11))
 }
 

@@ -93,19 +93,20 @@ Choose **Kestrel H1** in the game menu on any course. Release the controls to ho
 | Forward and reverse | W / S | Left stick up / down |
 | Strafe | Z / X | Left stick left / right |
 | Turn | A / D | Right stick left / right |
+| Look up and down | | Right stick up / down |
 | Rise and descend | Space / Shift | RT / LT |
 | Reel in and pay out | Q / F | D-pad up / down |
 | Toggle magnet | T | X or D-pad right |
 | Cycle camera | C | Y |
 | Recover | R | B |
 
-For a pickup, switch to the overhead view and hover above a truck. The starting altitude and line length work on flat ground. Use the winch to position the puck near the roof. Switch the magnet on to grab the nearest available truck within 1.3 game units. No driver approval is needed. An armed magnet glows green and the HUD shows the attached driver's number. Ascend, carry the truck, lower it gently and switch off to release. The line adjusts from 0.75 to 12 game units. Carrying a truck reduces climbing and forward speed.
+For a pickup, switch to the overhead view and hover above a truck. The starting altitude and line length work on flat ground. Use the winch to position the puck near the roof. Switch the magnet on to grab the nearest available truck within 1.3 game units. No driver approval is needed. An armed magnet glows green and the HUD shows the attached driver's number. Ascend, carry the truck, lower it gently and switch off to release. The magnet swings with your flying, so slow down early and let it settle, or reel in for a shorter, quicker swing. The line adjusts from 0.75 to 12 game units. Carrying a truck reduces climbing and forward speed.
 
 Drivers can detach with T or D-pad right. The magnet ignores aircraft, trucks in the garage and vehicles already on a line. A disconnect, recovery or vehicle change also releases the load. Truck-to-truck towing still requires acceptance.
 
 ## Swift A1 stunt plane
 
-Choose **Swift A1** in the Vehicle tab on any course. It waits on the nearest runway. Hold the throttle and it lifts off about halfway down the strip. Pull back to leave sooner.
+Choose **Swift A1** in the Vehicle tab on any course. It waits on the nearest runway. It is modelled on 60 inch balsa and film aerobatic planes, and sits on its tail wheel until it gathers speed. Hold the throttle and it lifts off about halfway down the strip. Pull back to leave sooner.
 
 | Action | Keyboard | Xbox | Phone |
 | --- | --- | --- | --- |
@@ -241,7 +242,7 @@ The orange circuit has about 1,573 units of deck. After Turbo Straight, follow t
 
 Yellow map sections mark the widened jumps. Blue strips mark boosters. For a closer look at how the game works, see the [designer’s guide](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/game-architecture.md).
 
-Rails only hold the Apex. Trucks drive over them and are too slow for the loop without the booster. Crawlers reach the bed in 4L by **Blanket Mountain** on the south side of the bed. The city rug, the skateboard ramp, the storybook steps, the bean bag and the space under the desk are open for free roaming. The block wall on the rug, the bowling pins and the balls are loose and shared with everyone in the room. The host can reset them from the game menu.
+Rails only hold the Apex. Trucks drive over them and are too slow for the loop without the booster. Crawlers reach the bed in 4L by **Blanket Mountain** on the south side of the bed. The city rug, the skateboard ramp, the storybook steps, the bean bag and the space under the desk are open for free roaming. The block wall on the rug, the bowling pins and the balls are loose and shared with everyone in the room. Cones, parked toy cars, bricks, crayons, marbles and most block towers are loose too. The host can reset them from the game menu.
 
 ## Kitchen Workshop routes
 
@@ -273,7 +274,7 @@ The transfer case stays locked. The RC solver samples the center and shoulders o
 
 ## Shared course physics and rescue · Phases 4–6
 
-The Home Assistant add-on runs one Jolt simulation per occupied kitchen. Drivers can knock over four loose cans, roll fruit and pencils and move books. The four support cans stay fixed. The deck and approaches flex with truck weight. Each room shares object poses and bridge motion. Objects off the table respawn. The host can choose **Reset loose props** to restore the setup and clear cables. The course resets when the last driver leaves.
+The Home Assistant add-on runs one Jolt simulation per occupied kitchen. Drivers can knock over four loose cans, roll fruit and pencils and move books. Cones and trail signs tip over, and skewer flags bend. The four support cans stay fixed. The deck and approaches flex with truck weight. Each room shares object poses and bridge motion. Objects off the table respawn. The host can choose **Reset loose props** to restore the setup and clear cables. The course resets when the last driver leaves.
 
 The server uses simplified truck shapes to push objects. Jolt runs vehicle dynamics on each player’s device. Tires can ride over moving books, pencils and fallen cans. Loose objects are not a fully two-way rigid-body simulation. Latency can affect contact. Red Rock Pass retains its original terrain.
 

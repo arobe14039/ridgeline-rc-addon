@@ -1,5 +1,5 @@
 // Loose course objects: cones, signs, toy cars, bricks, block towers, stones.
-// Each browser simulates them itself, so they react in the frame they are hit.
+// Each browser simulates them itself, so they react as they are hit.
 // Bodies exist only near a vehicle. Where an object comes to rest is shared
 // through the room, so every driver ends up with the same course.
 import {createWorld} from './jolt.js'

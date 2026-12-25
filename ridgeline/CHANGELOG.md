@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.37.0
+
+- Winch points, wind socks, sign poles, cacti, bunting poles, arches, track legs and turbo housings are now solid. The wooden train is solid too.
+- Cones, trail signs, toy cars, building bricks, crayons, marbles and most block towers are loose: they tip, roll and scatter when you hit them, and heavier ones slow you down. Tires kick up loose stones at Red Rock Pass.
+- Soup cans, fruit, balls and toy cubes now move the moment you touch them instead of a beat later.
+- Flags and crawl markers bend over and spring back. A marker you touch during a crawl stays down.
+- Loose objects end up in the same place for everyone in a lobby. Starting a trial or choosing Reset loose props puts them back.
+- The helicopter's swinging magnet knocks loose objects around.
+- Nine winch points moved a little so none stands on a trail, runway or starting spot.
+
+## 1.36.0
+
+- On an Xbox controller, the right stick now raises and lowers the camera as well as turning it, in every vehicle and view. Push up to look up from low behind, pull down to look from above. Click the stick to recentre.
+
+## 1.35.0
+
+- Rebuilt the Swift A1 to look like a real balsa and film RC plane: slim fuselage, thin wings with ribs showing under the covering, a clear canopy over a cockpit, carbon landing gear, servo linkages and separate hinged control surfaces.
+- New orange, black and white paint that matches the Kestrel helicopter, with bold bars under the wings.
+- It is now a tail-dragger. It rests on its tail wheel, lifts its tail on the take-off run, then climbs away.
+- The camera follows the plane a little closer.
+
+## 1.34.0
+
+- Rebuilt the Kestrel H1 as a real RC helicopter: a painted canopy over open carbon frames, with the motor, battery, servos, swashplate, rotor head, belt-drive tail boom and skids all modeled. The rotor blades blur as they spin and the swashplate tips with your stick.
+- The magnet now swings on its cable. It lags when you speed up, swings through when you stop, trails in fast flight, bumps into obstacles and drags along the ground, and a longer line swings more slowly.
+- The new electromagnet has a green ring that lights when it is on. A dropped truck leaves the cable swinging.
+
 ## 1.33.0
 
 - The Swift A1 has new, easier flying controls. The left stick rolls and pitches, LB and RB are the rudder, and the triggers are throttle and slow.
