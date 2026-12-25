@@ -52,7 +52,11 @@ Low and Medium reduce resolution further below 32 FPS and restore it above 52 FP
 | Speed Cup | Kitchen Cup, Backyard Scramble and Red Rock Rally with 3 laps each, Playroom Speedway with 1 | Gymkhana Subaru, Apex 27, MG Midget, KDX200 |
 | Truck Cup | Kitchen Cup, Backyard Scramble and Red Rock Rally with 2 laps each | Summit 01, Jeep CJ-7, Chevrolet K10, Sportsman 570 |
 
-The first driver in the room is the host and picks the cup. Press **Ready** when you have your car. The race starts once everyone is ready, or when the host presses **Start now**. Motor, gearing and battery are factory for everyone; other garage parts and paint stay on.
+The host picks the cup. Choose a vehicle, then confirm **Tires**, **Gearing** and **Chassis** in order. Both split-screen drivers can choose independently. Use the arrows on screen or D-pad left and right, then A to confirm. On a shared keyboard, P1 uses A/D and Space, P2 uses the arrow keys and Enter.
+
+Each choice is neutral or trades one percentage point between Speed, Launch and Grip. The readout shows the combined change from your vehicle’s baseline. Free-roam performance parts stay in the garage. Paint and cosmetic finishes carry over.
+
+Press **Lock setup**, then **Ready**. The host can use **Start now** only after every driver has locked a setup. Changing cups resets everyone’s choices. The setup lasts for the cup.
 
 - Finishes earn 10, 8, 6, 5, 4, 3, 2 and 1 points. The most points after the last track wins. Equal points go to the better single results.
 - After the first track, the leader starts at the back of the grid.
@@ -60,7 +64,7 @@ The first driver in the room is the host and picks the cup. Press **Ready** when
 - The race ends 45 seconds after the first player finishes. Cars still driving are placed by distance.
 - If you join during a race, you watch the leader and drive in the next one.
 
-**Computer drivers** take places that no player does. In the lobby, the host picks how many to add, from none to a full grid of eight cars, and how good they are: **Easy**, **Medium** or **Hard**. Medium and Hard take the racing line and carry more speed through bends and jumps. All levels drive factory cars, push harder when a player is ahead and ease off a little when they lead. They score points, and are marked CPU in the results. Your last choice is kept for the next room you host. They run on the Home Assistant machine. In testing they used about a fifth of one processor core and 100 MB of memory while a race room was open. A slower machine gets fewer of them.
+**Computer drivers** take places that no player does. In the lobby, the host picks how many to add, from none to a full grid of eight cars, and how good they are: **Easy**, **Medium** or **Hard**. Medium and Hard take the racing line and carry more speed through bends and jumps. All levels drive on the basic setup, push harder when a player is ahead and ease off a little when they lead. They score points, and are marked CPU in the results. Your last choice is kept for the next room you host. They run on the Home Assistant machine. In testing they used about a fifth of one processor core and 100 MB of memory while a race room was open. A slower machine gets fewer of them.
 
 ## Home screen and lobbies
 

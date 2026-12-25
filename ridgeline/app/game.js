@@ -375,12 +375,12 @@ const builds=fleet.map(model=>{
 })
 let racing,race=false
 function createTruck(model){
- if(racing?.on)model=raceTune(model)
+ if(racing?.on)model=raceTune(model,racing.setup)
  const truck=new (driverOf(model))(model.body==='plane'?planeHeight:terrainHeight,model)
 
  try{
    const saved=JSON.parse(localStorage.getItem(storage+'diffs:'+model.id))
-   if(!run&&Array.isArray(saved)&&saved.length===2&&saved.every(n=>[0,1,2].includes(n)))truck.diffs=saved
+   if(!run&&!racing?.on&&Array.isArray(saved)&&saved.length===2&&saved.every(n=>[0,1,2].includes(n)))truck.diffs=saved
  }catch{}
  return truck
 }
@@ -548,7 +548,7 @@ const nextView=()=>{view=(view+1)%3}
 $('recover').onclick=()=>recover()
 $('camera').onclick=nextView
 function openGarage(){
- if(racing.on&&!racing.staged)return
+ if(racing.on)return
  if(car.fly)return show('settings')
  rescue.release()
  keys={};drag=null
@@ -567,7 +567,7 @@ function key(e){
    return
  }
  if(racing.staged&&!panel.open&&!atlas.open&&k!=='escape'){
-   if(e.type==='keydown'){if(k.startsWith('arrow')||k==='enter')e.preventDefault();racing.press(k)}
+   if(e.type==='keydown'){if(k.startsWith('arrow')||k==='enter')e.preventDefault();if(!e.repeat||!['enter',' '].includes(k))racing.press(k)}
    return
  }
  if(e.type==='keydown'&&panel.open&&k.startsWith('arrow')){
@@ -1242,9 +1242,9 @@ let activePad=null,previous=[],menuStick=0
 racing=createRacing({guest,send:packet=>{if(socket?.readyState===1)socket.send(JSON.stringify({revision,race:packet}))},
  names:fleetNotes.map(([title])=>title),notes:fleetNotes.map(([,,note])=>note),
  card:index=>boot.card(fleet[index].id),thumb:index=>boot.texture(['red-rock','workshop','playroom',,'backyard'][index]+'.jpg').src,
- choose(index,refit){if(index!==selection)choose(index);else if(refit)sim=createTruck(builds[index])},
+ choose(index,refit){if(index!==selection)choose(index);else if(refit){sim=createTruck(builds[index]);fitVehicle(car,sim.model)}},
  place(spot){if(low)shift();view=0;teleport(spot);safe=[spot]},
- sound,open:what=>what==='garage'?openGarage():show(what),leave:leaveRoom,selection:()=>selection,
+ sound,open:show,leave:leaveRoom,selection:()=>selection,
  split:()=>document.body.classList.contains('duo')?seats.leave():seats.join(null),
  copyLink:copyRoomLink,change(){keys={};if(panel.open)panel.close();if(atlas.open)atlas.close()}})
 function flightUI(){

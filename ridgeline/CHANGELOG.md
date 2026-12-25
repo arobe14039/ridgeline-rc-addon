@@ -1,9 +1,23 @@
 # Changelog
 
+## 1.67.0
+
+- Pick how good the computer drivers are in the race lobby: Easy, Medium or Hard. Easy is how they drove before. Medium and Hard take the racing line, brake later and level out in jumps, in the same cars on the basic setup.
+- Pick how many computer drivers to add, from none to seven. Your last choice is kept for the next race room you host.
+
+## 1.66.0
+
+- Choose tires, gearing and chassis before readying up. Each seat sees its own Speed, Launch and Grip changes.
+- Race setups trade up to two percentage points per stat. Free-roam performance upgrades no longer affect cup races.
+
+## 1.65.0
+
+- The KDX200's rims are solid from every side. Before, you could see through the near side of both rims to the inside of the tires.
+
 ## 1.64.0
 
-- Pick how good the computer drivers are in the race lobby: Easy, Medium or Hard. Easy is how they drove before. Medium and Hard take the racing line, brake later and level out in jumps, in the same factory cars as everyone.
-- Pick how many computer drivers to add, from none to seven. Your last choice is kept for the next race room you host.
+- Customize the selected car beside the race lobby car picker. Apply returns to the lobby. Garage stats use cup rules, and factory power restrictions preserve free-roam upgrades.
+- Both local drivers can edit at once with independent builds and compact split-screen controls.
 
 ## 1.63.0
 

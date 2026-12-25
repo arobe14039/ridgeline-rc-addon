@@ -134,6 +134,21 @@ body.staged>:is(header,#dash,#mapCorner,#hints,#touch,#cableStatus){display:none
 .rpeople h3:nth-of-type(2){margin-top:18px}
 .rcpu{display:grid;gap:8px}.rcount{display:flex;align-items:center;border-radius:12px;background:#1a232ddb}.rcount p{flex:1;margin:0;text-align:center}.rcount b{font:28px/1 B}.rcount span{margin-left:7px;font:500 13px A;color:var(--dim)}
 .rcpu button{min-height:46px;border:2px solid #ffffff1f;border-radius:12px;background:#1a232ddb;font:700 14px A}.rcount button{width:56px;font:28px/1 B;background:#ffffff14}.rlevel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rsetup{align-self:start;background:linear-gradient(150deg,#233244ee,#10151df7);padding:12px;border:1px solid #ffffff29;border-radius:16px}
+.rsetup>img{display:block;width:100%;height:clamp(74px,19vh,180px);object-fit:contain}
+.rline,.rsummary{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.rline h3{margin:0;color:white;font:22px B}
+.rsetup button{border:1px solid #ffffff38;border-radius:10px;background:#ffffff0b;min-height:44px;padding:0 12px;white-space:nowrap}
+.rsetup .rarrow{width:46px;font:28px A;color:#ffb270}
+.rchoice{text-align:center}.rchoice small{color:#ffad70;text-transform:uppercase;letter-spacing:1px}.rchoice b{display:block;font:25px B}
+.rstats{margin:12px 0;font:700 13px A}
+.rstats div{display:grid;grid-template-columns:58px 1fr 44px;align-items:center;margin:7px 0}
+.rstats b{text-align:right;color:#cde7ef}
+.rstats i{height:6px;border-radius:5px;background:linear-gradient(90deg,#76deff var(--value),#ffffff20 var(--value))}
+.rsetup .rconfirm{width:100%;background:var(--hot);color:var(--ink);font:22px B}
+.rsummary{flex-wrap:wrap;justify-content:center}.rsummary span{padding:5px 8px;background:#ffffff12;border-radius:7px;font-size:13px}
+.rfoot .rgo:disabled{background:#303b48;color:#b8c6d5;cursor:default}
+@container race (max-width:760px){.rsetup{padding:8px}.rsetup>img{height:86px}.rchoice b{font-size:20px}.rline h3{font-size:18px}.rsetup .rback{font-size:12px}}
 .rtable small{display:inline-block;margin-left:8px;padding:2px 5px;border-radius:4px;background:#ffffff1c;font:700 10px A;letter-spacing:.4px;color:var(--dim);vertical-align:1px}
 .rtracks{display:grid;gap:8px;margin:10px 0 0;padding:0;list-style:none;counter-reset:race}
 .rtracks li{counter-increment:race;display:flex;align-items:baseline;gap:10px;padding:15px 14px;border-radius:10px;background:linear-gradient(90deg,#0b1017f2 20%,#0b101766),var(--thumbnail) center/cover}
