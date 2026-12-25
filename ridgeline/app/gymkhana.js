@@ -7,11 +7,11 @@ const {PI,sin,cos,abs,min,max,sqrt,hypot,sign}=Math
 // 104.3 in wheelbase, y = 0 on the ground at ride height, z = 0 midway between
 // the axles, nose toward -z and the driver's left at -x.
 const HUB=12.5,AXLE=52.15
-const smooth=(a,b,x)=>{const t=min(1,max(0,(x-a)/(b-a)));return t*t*(3-2*t)}
-const range=(a,b,n)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n)
+export const smooth=(a,b,x)=>{const t=min(1,max(0,(x-a)/(b-a)));return t*t*(3-2*t)}
+export const range=(a,b,n)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n)
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t)
 // Smooth curve through [t, value] pairs.
-function curve(points){
+export function curve(points){
  return t=>{
   let i=0
   while(i<points.length-2&&t>points[i+1][0])i++
@@ -22,7 +22,7 @@ function curve(points){
  }
 }
 // Signed distance to a polygon, positive inside.
-function within(poly,x,y){
+export function within(poly,x,y){
  let d=1e9,inside=false
  for(let i=0,j=poly.length-1;i<poly.length;j=i++){
   const [ax,ay]=poly[i],[bx,by]=poly[j],ex=bx-ax,ey=by-ay,wx=x-ax,wy=y-ay
@@ -71,7 +71,7 @@ function skin(s,y,lift=0){
 // skin() for places given as z on the left or right flank.
 const side=(e,z,y,lift)=>skin(e*findZ(z),y,lift)
 // --- Meshing. A grid of points is cut along field(…)=0 without jagged edges.
-function facet(at,rows,cols,{keep,uv,turn=false}){
+export function facet(at,rows,cols,{keep,uv,turn=false}){
  const xyz=[],nor=[],tex=[],index=[],cell=new Map(),p=rows.map(a=>cols.map(b=>at(a,b)))
  const f=keep?rows.map((a,i)=>cols.map((b,j)=>keep(a,b,p[i][j]))):null
  const u=new T.Vector3(),v=new T.Vector3(),d=.02
@@ -95,7 +95,7 @@ function facet(at,rows,cols,{keep,uv,turn=false}){
  g.setIndex(index);return g
 }
 // A smooth two-sided sheet through rows of points.
-function sheet(p,m,rows,crisp=false){
+export function sheet(p,m,rows,crisp=false){
  const n=rows[0].length,xyz=rows.flat(2),uv=[],index=[]
  rows.forEach((row,i)=>row.forEach((_,j)=>{uv.push(j/(n-1),i/(rows.length-1));const k=i*n+j;if(i&&j)index.push(k-n-1,k-n,k,k-n-1,k,k-1)}))
  let g=new T.BufferGeometry()
@@ -123,7 +123,7 @@ function pocket(p,at,poly,depth,wall,floor,{shrink=.94,lip,r=.3}={}){
  if(lip)rope(p,lip,r,loop.map(q=>at(...q,.04)))
 }
 // Straight-sided tube that keeps the corners of a loop.
-function rope(p,m,r,points,sides=8){
+export function rope(p,m,r,points,sides=8){
  const path=new T.CurvePath();for(let i=1;i<points.length;i++)if(hypot(...points[i].map((v,k)=>v-points[i-1][k]))>1e-6)path.add(new T.LineCurve3(new T.Vector3(...points[i-1]),new T.Vector3(...points[i])))
  return mesh(p,new T.TubeGeometry(path,points.length*2,r,sides,false),m)
 }
@@ -219,7 +219,7 @@ function wall(e,z,y,lift=0){
  return cabin(e,a,c,lift)
 }
 // Flat art mapped over a patch of a curved surface.
-function decal(p,at,w,h,draw,{px=60,n=16,k=6,solid=false,m}={}){
+export function decal(p,at,w,h,draw,{px=60,n=16,k=6,solid=false,m}={}){
  const map=texture(Math.round(w*px),Math.round(h*px),(c,W,H)=>{c.setTransform(W/w,0,0,-H/h,0,H);draw(c)})
  const s=mat(0xffffff,.05,.4,{map,...m,...(solid?{}:{transparent:true,depthWrite:false}),polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:T.DoubleSide})
  const o=sheet(p,s,range(0,h,k).map(y=>range(0,w,n).map(x=>at(x,y))));o.castShadow=false

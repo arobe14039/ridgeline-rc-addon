@@ -7,6 +7,7 @@ import {items,scenery,topAt,offroadHeight,offroadSurface,offroadRegion,offroadPl
 import {surface,paperHeight,offTable,tableRegion,terrainPatches} from '../ridgeline/app/tabletop.js'
 import {tops} from '../ridgeline/app/tops.js'
 import {Crawler,STEP} from '../ridgeline/app/physics.js'
+import {driverOf} from '../ridgeline/app/motorbike.js'
 import {vehicles,fleet} from '../ridgeline/app/models.js'
 import {anchors} from '../ridgeline/app/shared.js'
 const app=new URL('../ridgeline/app/',import.meta.url)
@@ -54,7 +55,7 @@ test('nothing solid blocks a loose fruit or a winch point',()=>{
  }
 })
 for(const model of vehicles.filter(m=>m.wheelbase&&m.body!=='heli'&&m.body!=='plane'))test(model.id+' drops into the sink and lands on its wheels',()=>{
- const rig=new Crawler(height,model)
+ const rig=new (driverOf(model))(height,model)
  rig.reset(basin.x+1,-73.5,0)
  for(let i=0;i<2/STEP;i++)rig.step(0,0,true)
  assert.ok(rig.q.x**2+rig.q.z**2<.1&&rig.v.length()<.3&&rig.p.y< -2)

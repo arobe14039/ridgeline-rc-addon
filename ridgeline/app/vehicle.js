@@ -9,6 +9,7 @@ import {buildMidget} from './midget.js'
 import {buildJeep,bajaWheel,seatBlack,beadlock} from './jeep.js'
 import {buildGymkhana} from './gymkhana.js'
 import {buildSportsman} from './sportsman.js'
+import {buildKdx} from './kdx.js'
 const {PI,sin,cos}=Math, tau=2*PI,V=T.Vector3
 export function texture(w,h,paint){
  const c=document.createElement('canvas');c.width=w;c.height=h
@@ -235,14 +236,15 @@ const contactMap=texture(128,128,c=>{
 })
 // Conform the contact shadow to the same triangle surface as the tires.
 export function contactShadows(scene,car,height){
- const g=new T.PlaneGeometry(.84,1.04,8,8).rotateX(-PI/2)
- const points=car.wheels.map(()=>mesh(scene,g.clone(),new T.MeshBasicMaterial({
+ const g=new T.PlaneGeometry(car.model.bike?.42:.84,1.04,8,8).rotateX(-PI/2)
+ // A bike lists its two wheels twice.
+ const wheels=[...new Set(car.wheels)],points=wheels.map(()=>mesh(scene,g.clone(),new T.MeshBasicMaterial({
   map:contactMap,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2
  })))
  for(const a of points)a.castShadow=false
  const v=new V()
  return ()=>{
-  car.wheels.forEach(({mount},i)=>{
+  wheels.forEach(({mount},i)=>{
    mount.getWorldPosition(v)
    const a=points[i],h=height(v.x,v.z)
    a.material.opacity=Math.max(0,1-Math.max(0,v.y-h-car.model.radius)*3)*.93
@@ -636,6 +638,7 @@ export function buildVehicle(scene,config,color=config.color){
  if(config.body==='midget')return buildMidget(scene,config)
  if(config.body==='gymkhana')return buildGymkhana(scene,config)
  if(config.body==='atv')return buildSportsman(scene,config)
+ if(config.body==='kdx')return buildKdx(scene,config)
  const model=config.base??config
  const p=group(scene),wheels=[]
  const key=model.id+':'+color
@@ -679,6 +682,7 @@ export function pose(car,position,rotation,steer,spin,lengths,blend=1){
  if(car.handwheel)car.handwheel.rotation.z=steer*8
  car.p.position.lerp(position,blend)
  car.p.quaternion.slerp(rotation,blend)
+ if(car.ride)return car.ride(steer,spin,lengths,blend)
  rolled[0]=rolled[1]=0
  car.wheels.forEach(({mount,tire},i)=>{
    const hub=mount.position

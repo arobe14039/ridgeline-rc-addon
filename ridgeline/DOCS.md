@@ -114,6 +114,16 @@ Choose **Polaris Sportsman 570** in the game menu. It follows the 2025 Sportsman
 
 It drives in 4H and 4L like the trucks, with a higher top speed, a softer ride and quicker steering. It may enter every race and rock crawl. The wheelbase is short, so on a sharp crest the belly can touch before the rear wheels climb. Back up and take it with some speed. In the garage, drag up to look underneath. Bumpers, racks and lights are part of the model, so those options are hidden.
 
+## 1987 Kawasaki KDX200
+
+[View the KDX200 at the Red Rock Rally](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/kdx200.jpg)
+
+Choose **1987 Kawasaki KDX200** in the game menu. It follows the real enduro bike: a 56 in wheelbase, 21 and 18 in wheels, a 43 mm fork with blue gaiters and an air-cooled two-stroke. The RC antenna is the only addition and is cosmetic.
+
+Steer and the bike leans in, up to what the tires hold. Turn and briefly hold the brake to slide the rear wheel. For a wheelie, keep the throttle on and pull back: the **Down arrow** with **W**, the left stick down, or a slide down on the left of a touch screen. In the air, the same controls tilt it to match the landing. If it falls over, the throttle picks it up, and **Recover** works as usual.
+
+It has no low range or differentials. Time trials work on every course, and crawls are for the trucks.
+
 ## Kestrel H1 rescue helicopter
 
 Choose **Kestrel H1** in the game menu on any course. Release the controls to hover. The Controls button lists the pilot controls in place of the truck garage.

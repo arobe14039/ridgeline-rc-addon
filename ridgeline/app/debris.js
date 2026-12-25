@@ -196,7 +196,7 @@ export async function createDebris(items,{ground,posts=[]}){
    const b=outline(model),mid=(b.rear-b.front)/2,half=(b.rear+b.front)/2
    if(model.body==='plane')return [['box',[.3,.36,half],[0,-.02,mid]],['box',[b.w,.05,.34],[0,.06,.05]],['sphere',[.16],[-.55,-.44,-.35]],['sphere',[.16],[.55,-.44,-.35]]]
    if(model.body==='heli')return [['box',[b.w,.86,half],[0,.06,mid]]]
-   const w=model.droop-9.81/(4*model.spring),wide=max(model.track,model.rearTrack??0)/2,low=-min(.12,w*.5)
+   const w=model.droop-9.81/(4*model.spring),wide=model.halfWidth??max(model.track,model.rearTrack??0)/2,low=-min(.12,w*.5)
    return [['box',[wide,(b.high-low)*.5,half],[0,(b.high+low)*.5,mid]],
      ...model.corners.map(([x,z])=>['sphere',[model.radius*.98],[x,-w,z]])]
  }

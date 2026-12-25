@@ -234,7 +234,7 @@ function footprint(rig){
  const right=new V(cos(yaw),0,-sin(yaw)),back=new V(sin(yaw),0,cos(yaw))
  const front=m.halfLength??(m.pick.front?1.76:1.54),rear=m.halfLength??(m.pick.rear?1.76:1.57)
  const center=rig.p.clone().addScaledVector(back,(rear-front)/2)
- const width=(max(m.track,m.rearTrack)+m.width)/2
+ const width=m.halfWidth??(max(m.track,m.rearTrack)+m.width)/2
  const length=(rear+front)/2
  const span=n=>abs(right.dot(n))*width+abs(back.dot(n))*length
  const up=new V(0,1,0).applyQuaternion(rig.q)

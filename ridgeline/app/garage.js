@@ -52,7 +52,8 @@ export function createGarage(gl,resize,apply){
  let base,draft,saved,active=0,rig,angle=2.28,pitch=.29,zoom=1,drag=null,dirty=false
  const buttons=[]
  const raceOptions={3:['Sport','Soft slick','Drift compound'],4:['Standard','Tall profile','Wide slick'],5:['Factory','Forged alloy','Steel'],6:['Standard','Wide stance','Narrow'],7:['Sport','Torque','Brushless'],11:['Sport','Strong','Coast'],13:['Stock','Raised','Lowered']}
- const choices=i=>base.road&&raceOptions[i]||options[i]
+ const bikeOptions={3:['Knobby','Soft terrain','Hard terrain'],4:['Standard','Tall profile','Wide'],5:['Factory','Light alloy','Heavy duty'],7:['Stock','Torque pipe','Race pipe'],13:['Stock','Raised','Lowered']}
+ const choices=i=>base.bike&&bikeOptions[i]||base.road&&raceOptions[i]||options[i]
  let group=''
  slots.forEach(([key,name,category],i)=>{
    if(group!==category){
@@ -97,7 +98,7 @@ export function createGarage(gl,resize,apply){
    buttons.forEach((b,i)=>b.firstElementChild.textContent=choices(i)[draft[i]])
    Array.from($('gchoices').children).forEach((b,i)=>b.setAttribute('aria-pressed',draft[active]===i))
    const initial=stats(saved),values=stats(model)
-   const preferred=['','','','Traction','Clearance','Wheel inertia','Track width','Top speed · 4H','Top speed · 4L','Top speed · 4H','Throttle ramp','Drag brake','Steering lock','Clearance','Spring rate','Damping','Weight','Weight','Weight','Lamp power','','','Weight','Clearance','Roll inertia','Insert stiffness'][active]
+   const wanted=['','','','Traction','Clearance','Wheel inertia','Track width','Top speed · 4H','Top speed · 4L','Top speed · 4H','Throttle ramp','Drag brake','Steering lock','Clearance','Spring rate','Damping','Weight','Weight','Weight','Lamp power','','','Weight','Clearance','Roll inertia','Insert stiffness'][active],preferred=wanted in initial?wanted:base.bike&&wanted?.startsWith('Top speed')?'Top speed · 4H':''
    if(preferred)Array.from($('gchoices').children).forEach((button,k)=>{
      const variant=draft.slice();variant[active]=k
      const result=stats(tune(base,variant))
@@ -110,7 +111,7 @@ export function createGarage(gl,resize,apply){
      button.title=changes.join(' · ')||'Currently fitted'
      const tag=button.querySelector('span')||document.createElement('span')
      const [v,unit,places]=result[preferred]
-     tag.textContent=preferred+'  '+v.toFixed(places)+' '+unit
+     tag.textContent=(base.bike?preferred.replace(' · 4H',''):preferred)+'  '+v.toFixed(places)+' '+unit
      button.append(tag)
    })
    model.corners.forEach(([x,z],i)=>shadows[i+1].position.set(x,.006,z))
@@ -120,7 +121,7 @@ export function createGarage(gl,resize,apply){
      const [v,unit,places,cap,direction=1]=values[label]
      const delta=+(v-initial[label][0]).toFixed(places)
      const badge=delta?'<span style="color:'+(delta*direction>0?'#74e9b2':'#ff9878')+'">'+(delta>0?'+':'')+delta+'</span>':''
-     return '<div class="gstat"><div>'+label+'<b>'+v.toFixed(places)+' '+unit+' '+badge+'</b></div><i style="--v:'+Math.min(100,v/cap*100)+'%"></i></div>'
+     return '<div class="gstat"><div>'+(base.bike?label.replace(' · 4H',''):label)+'<b>'+v.toFixed(places)+' '+unit+' '+badge+'</b></div><i style="--v:'+Math.min(100,v/cap*100)+'%"></i></div>'
    }).join('')
    $('gstats').scrollTop=0
    const count=draft.filter((v,i)=>v!==saved.settings[i]).length
@@ -135,19 +136,21 @@ export function createGarage(gl,resize,apply){
    light(gl,scene)
    base=model.base;saved=model;draft=model.settings.slice()
    if(rig)rig.p.visible=false
+   // A bike throws a narrow shadow under the body and small ones at its two tires.
+   shadows.forEach((o,i)=>o.scale.set(base.bike?i?.5:.34:1,base.bike?i?.7:.6:1,1))
    if(!rigs.has(base.id))rigs.set(base.id,buildVehicle(scene,model))
    rig=rigs.get(base.id);rig.p.visible=true
    // The Subaru's race livery covers the body, so there is no paint to choose.
    const race=base.road,wrapped=base.body==='gymkhana'
    // The quad has its own bumper, racks and lights. The truck accessories do not fit it.
    const quad=base.body==='atv'
-   buttons.forEach((b,i)=>b.hidden=quad&&i>15&&i<24||race&&[16,17,18,19,20,22,23].includes(i)&&!(i===20&&base.body==='midget')||wrapped&&!i)
+   buttons.forEach((b,i)=>b.hidden=quad&&i>15&&i<24||race&&[16,17,18,19,20,22,23].includes(i)&&!(i===20&&base.body==='midget')||wrapped&&!i||base.bike&&[6,9,10,11,21,24].includes(i))
    for(const label of $('glist').querySelectorAll('small'))label.hidden=(race||quad)&&label.textContent==='ARMOR'||quad&&label.textContent==='BODY'
    $('ghelp').textContent='DRAG TO ORBIT'+(hasUnderside(base)?' · DRAG UP TO LOOK UNDERNEATH':'')+' · SCROLL TO ZOOM'
-   $('gname').textContent=quad?'POLARIS SPORTSMAN 570':base.body==='midget'?'1972 MG MIDGET':base.body==='gymkhana'?'GYMKHANA SUBARU STI':race?'APEX 27':base.body==='jeep'?'SCX30 JEEP CJ-7':base.body==='k10'?'SCX30 CHEVROLET K10':'SUMMIT 01'
+   $('gname').textContent=quad?'POLARIS SPORTSMAN 570':base.body==='midget'?'1972 MG MIDGET':base.body==='gymkhana'?'GYMKHANA SUBARU STI':base.bike?'1987 KAWASAKI KDX200':race?'APEX 27':base.body==='jeep'?'SCX30 JEEP CJ-7':base.body==='k10'?'SCX30 CHEVROLET K10':'SUMMIT 01'
    document.body.classList.add('editing');root.hidden=false
    stage.append(gl.domElement)
-   zoom=base.body==='racer'?.78:base.body==='midget'?.88:base.body==='gymkhana'?.94:quad?.82:1;pitch=.29;angle=2.28
+   zoom=base.body==='racer'?.78:base.body==='midget'?.88:base.body==='gymkhana'?.94:quad?.82:base.bike?.72:1;pitch=.29;angle=2.28
    select(wrapped?1:0)
  }
  function close(save){
@@ -184,7 +187,7 @@ export function createGarage(gl,resize,apply){
   cam.aspect=w/h;cam.updateProjectionMatrix()
   const d=Math.max(5.32,7.3/cam.aspect)*zoom*(pitch<0?1+Math.max(-.06,pitch*.4):1)
   const under=Math.min(1,Math.max(0,-pitch*3))
-  const target=base.road?.55:base.body==='atv'?.66:.87-.08*under
+  const target=base.bike?.7:base.road?.55:base.body==='atv'?.66:.87-.08*under
   cam.position.set(d*Math.sin(angle)*Math.cos(pitch),target+d*Math.sin(pitch),d*Math.cos(angle)*Math.cos(pitch))
   cam.lookAt(0,target,0)
   const below=cam.position.y<.02
