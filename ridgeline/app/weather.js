@@ -91,7 +91,7 @@ function atmosphere(scene){
    parent.add(sky);sky.position.copy(position);capture.value=0;burst.value=flash
    scene.environment=probe.texture;old?.dispose()
  }
- return {sky,reflect}
+ return {sky,reflect,stale(){baked=-1}}
 }
 
 export function sandstone(map){
@@ -354,7 +354,7 @@ function airParticles(scene){
 }
 
 export function createWeather(scene,sun,ambient){
- const {sky,reflect}=atmosphere(scene),strike=lightning(scene),rain=precipitation(scene),dust=spray(scene)
+ const {sky,reflect,stale}=atmosphere(scene),strike=lightning(scene),rain=precipitation(scene),dust=spray(scene)
  const tracks=wheelMarks(scene),air=airParticles(scene)
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  let mode=0,flashes=!reduced
@@ -401,7 +401,7 @@ export function createWeather(scene,sun,ambient){
   rain(time,sim.p);if(!car.fly)dust(dt,car,sim,height)
   if(!car.fly)tracks(dt,car,sim);air(time,sim)
  }
- return {menu,update,reflect,direction:sunward,get storm(){return storm.value}}
+ return {menu,update,reflect,stale,direction:sunward,get storm(){return storm.value}}
 }
 
 // Indoor courses: rubber on hard corners, plus flour, lint or tire smoke.
