@@ -14,7 +14,7 @@ const assert=require('node:assert/strict')
  await page.route('**/game.js',async r=>{
    const response=await r.fetch()
    const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replaceAll('gl.compileAsync(','Promise.resolve(').replace('if(selection||course)trailCamera','if(false)trailCamera').replaceAll('gl.render(scene,cam)','void 0')+
-   `\nwindow.peerModels=()=>Array.from(others.values(),r=>r.model.id);window.tick=n=>{for(let i=0;i<n;i++)frame(last+20);return [z,activePad,low,selection,cam.aspect,course]}`
+   `\nwindow.peerModels=()=>Array.from(others.values(),r=>r.model.id);window.teleport=teleport;window.tick=n=>{for(let i=0;i<n;i++)frame(last+20);return [z,activePad,low,selection,cam.aspect,course]}`
    await r.fulfill({response,body})
  })
  await page.goto((process.env.GAME_URL||'http://localhost:3000')+'/?room=split-'+Date.now())
@@ -87,6 +87,13 @@ const assert=require('node:assert/strict')
  await page.keyboard.down('w')
  assert.ok((await tick(page,60))[0]<first[0]-.4)
  await page.keyboard.up('w')
+ // Player two accepts a challenge with / while player one keeps driving.
+ await other.evaluate(()=>{teleport({x:-17,z:44,a:-Math.PI/2});tick(1)})
+ assert.equal(await other.isVisible('#challenge'),true)
+ assert.equal(await other.textContent('#challengeKey'),'/')
+ await page.keyboard.press('/')
+ assert.equal(await other.isVisible('#trial'),true)
+ assert.equal(await page.isVisible('#trial'),false)
  await page.click('#joinLocal')
  assert.equal(page.frames().length,1)
  assert.deepEqual(errors,[])

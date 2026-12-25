@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.25.0
+
+- Drive up to a start line on Kitchen Cup or Playroom Speedway and a challenge appears with the fastest time. Press X, or tap the button on a phone, to start at the line.
+- The fastest saved lap on each circuit now drives as a ghost in free roam, with a pale blue dot on the minimap.
+- Kitchen Cup always shows its start line.
+
 ## 1.22.1
 
 - The steering stick now tilts ground vehicles left and right in the air as well as front and back. Center it to stop the roll. Works on Xbox controllers, keyboard and the phone wheel.

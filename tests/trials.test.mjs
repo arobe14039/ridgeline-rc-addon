@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {circuits,Lap,crossing,pack,unpack,saveBest,loadBest,ghostAt,clock,gap,RATE} from '../ridgeline/app/trials.js'
+import {inRange} from '../ridgeline/app/challenge.js'
+import {circuits,Lap,crossing,pack,unpack,saveBest,loadBest,loadFastest,ghostAt,clock,gap,RATE} from '../ridgeline/app/trials.js'
 import {Crawler,STEP} from '../ridgeline/app/physics.js'
 import {summit,racer} from '../ridgeline/app/models.js'
 import {tune} from '../ridgeline/app/tuning.js'
@@ -106,6 +107,23 @@ test('best laps survive a reload, a full disk and bad data',()=>{
    store.data.set(key,bad)
    assert.equal(loadBest(store,'p2:',1,'apex'),null)
  }
+})
+test('the fastest ghost is picked across vehicles and both seats',()=>{
+ const n=circuits[1].gates.length-1,store=memory()
+ const lap=time=>({time,splits:Array(n).fill(1),build:[],rows:null})
+ assert.equal(loadFastest(store,1,['a','b']),null)
+ saveBest(store,'',1,'a',lap(50));saveBest(store,'',1,'b',lap(48));saveBest(store,'p2:',1,'a',lap(47))
+ const best=loadFastest(store,1,['a','b'])
+ assert.equal(best.time,47);assert.equal(best.vehicle,'a')
+ assert.equal(loadFastest(store,0,['a']),null)
+})
+test('the start-line prompt appears nearby, holds a little and respects height',()=>{
+ const line={x:0,z:0,y:14},at=(x,y=14)=>({x,y,z:0})
+ assert.equal(inRange([line],at(10)),null)
+ assert.equal(inRange([line],at(8)),line)
+ assert.equal(inRange([line],at(10),line),line)
+ assert.equal(inRange([line],at(13),line),null)
+ assert.equal(inRange([line],at(0,0)),null)
 })
 test('ghost poses interpolate and end with the lap',()=>{
  const rows=[[0,0,0,0,0,0,1,0,0,0,0,0],[2,0,0,0,0,0,-1,0,0,0,0,0]]

@@ -151,6 +151,15 @@ export function loadBest(store,prefix,course,vehicle){
    return {time:saved.time,splits:saved.splits,build:saved.build,rows:rows?.length>1?rows:null}
  }catch{return null}
 }
+// The quickest saved lap on a course across vehicles and split-screen seats.
+export function loadFastest(store,course,vehicles){
+ let fastest=null
+ if(circuits[course])for(const prefix of ['','p2:'])for(const vehicle of vehicles){
+   const best=loadBest(store,prefix,course,vehicle)
+   if(best&&!(best.time>=fastest?.time))fastest={...best,vehicle}
+ }
+ return fastest
+}
 // Returns false if the browser refused to keep the lap.
 export function saveBest(store,prefix,course,vehicle,{time,splits,rows,build}){
  const record={version:circuits[course].version,time,splits,build}
