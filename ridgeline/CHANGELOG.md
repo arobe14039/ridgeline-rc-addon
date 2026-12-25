@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.22.1
+
+- The steering stick now tilts ground vehicles left and right in the air as well as front and back. Center it to stop the roll. Works on Xbox controllers, keyboard and the phone wheel.
+
 ## 1.22.0
 
 - Apex 27 drifts can now be held. Tap the handbrake as you turn, then use throttle and steering to carry the slide. Lift, straighten or countersteer to regain grip. Steering into a high-speed slide has more lock.
