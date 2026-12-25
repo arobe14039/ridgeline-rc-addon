@@ -220,8 +220,10 @@ export function furnish({part,endPart,scene,patches,box,mat,add,paint,ring,cylin
    endPart()
  })
  // A pit mat, battery packs with silicone leads, and stacks of spare tires.
- box(ink,0,.022,32,48,.038,10,.014)
- for(let i=-22;i<=22;i++)box(mint,i,.047,27.55,.05,.01,i%5===0?.94:.42)
+ // Keep the mat and ruler beyond the paddock runway lamps (z=29.72).
+ const matEdge=30,matBack=37
+ box(ink,0,.022,(matEdge+matBack)/2,48,.038,matBack-matEdge,.014)
+ for(let i=-22;i<=22;i++)box(mint,i,.047,matEdge+.55,.05,.01,i%5===0?.94:.42)
  const sticker=paint(1024,256,(c,w,h)=>{
    c.fillStyle='#162633';c.fillRect(0,0,w,h);c.fillStyle='#ff5c13'
    c.fillRect(0,0,24,h);c.fillRect(w-24,0,24,h)

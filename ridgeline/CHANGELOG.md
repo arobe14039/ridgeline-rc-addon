@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.62.1
+
+- Trimmed the kitchen pit mat so the full paddock runway and its lights are visible.
+
 ## 1.62.0
 
 - Soft electric piano plays on the home screen after a click, tap or keypress. It fades out when you enter a lobby and respects the Sound setting.
