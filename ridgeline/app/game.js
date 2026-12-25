@@ -40,6 +40,8 @@ import {createDriver} from './driver.js'
 import {createChallenge} from './challenge.js'
 import {createPins,createDrivers} from './pins.js'
 import {createRacing} from './racing.js'
+import {createBuilder} from './builder.js'
+import {fitRace} from './racekit.js'
 import {raceTune} from './race.js'
 import {events,eligible,clock} from './trials.js'
 import {createTouchWheel,createPedals} from './touch.js'
@@ -495,7 +497,7 @@ const garage=createGarage(gl,resize,settings=>{
 // An iPad may drop the graphics context when a second view needs the memory.
 gl.domElement.addEventListener('webglcontextrestored',()=>{
  weather?.stale()
- relight(gl,[garage.scene,...stages.filter(Boolean).map(s=>s.scene)])
+ relight(gl,[garage.scene,builder.scene,...stages.filter(Boolean).map(s=>s.scene)])
 })
 const driver=createDriver(guest,()=>{
  driverLabels()
@@ -573,8 +575,9 @@ function key(e){
    if(e.type==='keydown'){if(k.startsWith('arrow')||k==='enter')e.preventDefault();garage.key(k)}
    return
  }
- if(racing.staged&&!panel.open&&!atlas.open&&k!=='escape'){
-   if(e.type==='keydown'){if(k.startsWith('arrow')||k==='enter')e.preventDefault();if(!e.repeat||!['enter',' '].includes(k))racing.press(k)}
+ if(racing.staged&&!panel.open&&!atlas.open&&(k!=='escape'||builder.on)){
+   if(builder.on&&(k==='backspace'||k==='escape'))e.preventDefault()
+   if(e.type==='keydown'){if(k.startsWith('arrow')||k==='enter')e.preventDefault();if(!e.repeat||!['enter',' ','r','escape','backspace'].includes(k))racing.press(k)}
    return
  }
  if(e.type==='keydown'&&panel.open&&k.startsWith('arrow')){
@@ -1263,7 +1266,8 @@ function remind(){
  document.body.classList.remove('settled')
 }
 let activePad=null,previous=[],steps=createSteps()
-racing=createRacing({guest,send:packet=>{if(socket?.readyState===1)socket.send(JSON.stringify({revision,race:packet}))},
+const builder=createBuilder({gl,sound})
+racing=createRacing({guest,builder,model:index=>builds[index],send:packet=>{if(socket?.readyState===1)socket.send(JSON.stringify({revision,race:packet}))},
  names:fleetNotes.map(([title])=>title),notes:fleetNotes.map(([,,note])=>note),
  card:index=>boot.card(fleet[index].id),thumb:index=>boot.texture(['red-rock','workshop','playroom',,'backyard'][index]+'.jpg').src,
  choose(index,refit){if(index!==selection)choose(index);else if(refit){sim=createTruck(builds[index]);fitVehicle(car,sim.model)}},
@@ -1309,7 +1313,7 @@ function controller(dt){
  const down=pad.buttons.map(b=>b.pressed)
  const hit=i=>down[i]&&!previous[i]
  if(down.some((pressed,i)=>pressed&&!previous[i]))sound.unlock()
- const screen=driver.open?'driver':$('performancePanel').open?'performance':home.active?'home':garage.openNow?'garage':atlas.open?'map':panel.open?'menu':racing.staged?'race':''
+ const screen=driver.open?'driver':$('performancePanel').open?'performance':home.active?'home':garage.openNow?'garage':atlas.open?'map':panel.open?'menu':builder.on?'build':racing.staged?'race':''
  const {dx,dy}=steps(pad,screen,dt),move=dx||dy
  let result={}
  if(driver.open)driver.pad(hit)
@@ -1331,8 +1335,14 @@ function controller(dt){
    else if(hit(4)||hit(5))menu.step(hit(5)?1:-1)
    else if(move)menu.walk(dx,dy)
    else if(hit(0))menu.press()
- }else if(hit(9))show('drive')
- else if(racing.staged){
+ }else if(hit(9)&&!builder.on)show('drive')
+ else if(builder.on){
+   if(move)builder.key(dx?dx>0?'arrowright':'arrowleft':dy>0?'arrowdown':'arrowup')
+   else if(hit(0))builder.key('enter')
+   else if(hit(1))builder.key('escape')
+   else if(hit(3))builder.key('y')
+   builder.look(axis(pad.axes[2]||0,.17),axis(pad.axes[3]||0,.17),dt)
+ }else if(racing.staged){
    if(move)racing.press(dx?dx>0?'arrowright':'arrowleft':dy>0?'arrowdown':'arrowup')
    else if(hit(0))racing.press('enter')
  }
@@ -1582,17 +1592,20 @@ function frame(now){
    if(winged())rigs.get(selection).shade(sim,dt,cam.position)
  }
  else{
+ if(race)fitRace(car,racing.setup)
  car.lamp.color.set(brake?0xff8062:0xff240d)
  pose(car,sim.p,sim.q,sim.steer,sim.wheels.map(w=>w.spin),sim.wheels.map(w=>w.length))
  rigs.get(selection).shade()
  }
- for(let o of others.values()){
+ for(const [uid,o] of others){
  const [,,,,,steer,spin,...lengths]=o.body
  const b=o.proxy
  const near=b.p.distanceToSquared(sim.p)<25
  if(o.fly)o.fly(b.p,b.q,o.ready?min(1,dt*18):1,dt)
  else pose(o,b.p,b.q,steer,o.body.length>=45?o.body.slice(41,45):spin,lengths,o.ready&&!near?min(1,dt*14):1)
  o.ready=true
+ // Everyone sees the parts each driver chose.
+ if(race&&!o.fly)fitRace(o,racing.driver(uid)?.setup)
  if(race)o.p.visible=!(o.fresh>performance.now()&&floor(now/110)%2)
  }
  rescue.draw(scene,sim,dt,others)
@@ -1689,7 +1702,8 @@ function frame(now){
  }
  gl.info.reset()
  if(now-lastHud>=50||now<lastHud){hud();lastHud=now}
- if(quality.post)trailCamera(cam.position.distanceTo(sim.p),view===2);else gl.render(scene,cam)
+ if(builder.on)builder.render(dt)
+ else if(quality.post)trailCamera(cam.position.distanceTo(sim.p),view===2);else gl.render(scene,cam)
  if(home.active||!joining)stats.ready()
  if(!home.active&&!joining&&!$('performancePanel').open){
    stats.sample(now,physicsMs,started,run?ticks*STEP:null)

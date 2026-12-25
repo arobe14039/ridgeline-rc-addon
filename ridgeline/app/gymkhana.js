@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {rallyInch as inch,gymkhana as spec} from './models.js'
+import {palette} from './tuning.js'
 import {mat,group,mesh,box,disc,ring,bake,tube,texture,rcAntenna,lensGlass} from './vehicle.js'
 import {spot,wrap,word,stars,sti,pill,hoonigan,ink} from './livery.js'
 const {PI,sin,cos,abs,min,max,sqrt,hypot,sign}=Math
@@ -446,7 +447,10 @@ function rear(p,m){
  sheet(p,m.carbon,[[17.9,92.8],[17.5,87]].map(([y,z])=>range(-28,28,8).map(x=>[x,y,z])))
  for(const x of [-14.6,-7.4,7.4,14.6])plate(p,m.carbon,[[x,17.4,92.6],[x,6.6,91.4],[x,5.8,72],[x,8.6,74],[x,14,86]],.28)
  for(const e of [-1,1])plate(p,m.carbon,[[e*29.4,17.6,93],[e*30.4,7.4,92],[e*30.6,6.4,80],[e*30.6,7,70],[e*30.8,15,80]],.4)
- // Wing: black inner fins, lime outer fins, box ducts between and two elements.
+}
+// The wing is a part of its own, so a race build can swap it.
+function wing(p,m){
+ // Black inner fins, lime outer fins, box ducts between and two elements.
  const inner=[[98.4,54.6],[84,53.8],[78,53],[67,44],[66,39.4],[84,40],[90,45.4]],outside=[[94.8,51],[80,51],[67,39.2],[83.6,39.6],[88.4,45.6]]
  for(const e of [-1,1]){
   plate(p,m.carbon,inner.map(([z,y])=>[e*24.4,y,z]),.4)
@@ -515,6 +519,7 @@ function steering(m){
  for(const a of [PI/2,-PI/2,PI]){const s=group(w);s.rotation.z=a;box(s,m.black,0,3.6,-.2,1.3,4.6,.4,.1)}
  box(w,m.lime,0,6.2,0,1.2,1.5,1.5,.3);bake(w);column.removeFromParent();return column
 }
+const airfoil=()=>{const p=new T.Group();wing(p,materials());return bake(p)}
 function build(){
  const m=materials(),p=new T.Group()
  hull(p,m);upper(p,m);lamps(p,m);front(p,m);bonnet(p,m);flanks(p,m);rear(p,m);signs(p,m);interior(p,m)
@@ -528,22 +533,32 @@ export function buildGymkhana(scene,model){
   m.glass.side=T.DoubleSide;m.glass.onBeforeCompile=lensGlass.onBeforeCompile;m.paint2=mat(0x1246b4,.05,.45)
   const small=globalThis.localStorage?.getItem('ridgeline.graphics')==='low'||globalThis.matchMedia?.('(pointer:coarse)').matches
   m.sheet=wrap(small)
-  parts={body:build(),wheel:rallyWheel(m),column:steering(m)}
-  for(const part of [parts.body,parts.wheel])for(const o of part.children)o.geometry.scale(inch,inch,inch)
+  parts={body:build(),wing:airfoil(),wheel:rallyWheel(m),column:steering(m)}
+  for(const part of [parts.body,parts.wing,parts.wheel])for(const o of part.children)o.geometry.scale(inch,inch,inch)
  }
  const p=group(scene),ground=-(spec.ride+spec.radius)
  const paint=new T.MeshPhysicalMaterial({map:m.sheet,metalness:.06,roughness:.42,clearcoat:.55,clearcoatRoughness:.22}),rim=m.rim.clone(),tint=m.glass.clone()
  tint.onBeforeCompile=m.glass.onBeforeCompile
+ // The livery keeps its drawing in every color: only the blue and red ink turn.
+ const wash={value:new T.Color(0x1559e0)},strength={value:0}
+ paint.onBeforeCompile=shader=>{
+  Object.assign(shader.uniforms,{wash,strength})
+  shader.fragmentShader='uniform vec3 wash;uniform float strength;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+   float high=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),low=min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b));
+   float blue=smoothstep(.12,.5,(high-low)/(high+.02))*step(diffuseColor.r,diffuseColor.b)*strength;
+   diffuseColor.rgb=mix(diffuseColor.rgb,wash*(.35+high*.9),blue);`)
+ }
  const lamp=new T.MeshBasicMaterial({color:0xff240d}),own=new Map([[m.paint,paint],[m.rim,rim],[m.glass,tint],[m.lamp,lamp]])
  const dress=o=>{o.traverse(c=>{if(own.has(c.material))c.material=own.get(c.material)});return o}
- const shell=group(p,0,ground,0);shell.add(dress(parts.body.clone()),dress(parts.column.clone()))
+ const shell=group(p,0,ground,0);const foils=dress(parts.wing.clone());shell.add(dress(parts.body.clone()),foils,dress(parts.column.clone()))
  const at=cabin(-1,37,.8).map(v=>v*inch),whip=rcAntenna(p,at[0],at[1]+ground-.01,at[2],m.lime);whip.scale.setScalar(.72)
  const wheels=model.corners.map(([x,z])=>{
   const mount=group(p,x,-spec.ride,z),tire=group(mount),w=dress(parts.wheel.clone())
   w.rotation.set(0,sign(x)*PI/2,x>0?PI:0);tire.add(w);return {mount,tire}
  })
- const rig={p,wheels,lamp,whip,handwheel:shell.getObjectByName('handwheel'),fit(next){
-  rig.model=next;const k=next.pick,f=k?.finish??0
+ const rig={p,wheels,lamp,whip,wing:foils,handwheel:shell.getObjectByName('handwheel'),fit(next){
+  rig.model=next;const k=next.pick,f=k?.finish??0,color=palette[k?.paint??0]
+  strength.value=color===null||color===undefined?0:1;if(strength.value)wash.value.setHex(color)
   paint.roughness=[.42,.72,.16][f];paint.clearcoat=[.55,.05,1][f];paint.clearcoatRoughness=[.22,.5,.04][f]
   rim.color.setHex([0xdcf500,0x3c4046,0xb99357,0xf2f6f8][k?.wheel??0]);rim.metalness=k?.wheel?.65:.05
   tint.color.setHex([0x59626b,0x18191b,0x2281bd][k?.glass??0])

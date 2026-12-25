@@ -857,7 +857,7 @@ export function buildKdx(scene,model){
  const f={mount:front,tire:tireF},r={mount:rear,tire:tireR},span=(AXLE-PIVOT[1])*inch
  const roll=(tire,angle,blend)=>{tire.rotation.x+=Math.atan2(sin(angle-tire.rotation.x),cos(angle-tire.rotation.x))*blend}
  const now=[spec.ride,spec.ride]
- const rig={p,lamp,whip,wheels:[f,r,f,r],
+ const rig={p,lamp,whip,wheels:[f,r,f,r],bars,radii:[FRONT*inch,REAR*inch],
   // Suspension and steering, from the same numbers the cars use.
   ride(steer,spin,lengths,blend){
    for(const i of [0,1])now[i]+=(lengths[i]-now[i])*blend

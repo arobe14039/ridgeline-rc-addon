@@ -42,7 +42,7 @@ setInterval(()=>tick(window.rush??1),16)`
  await page.click('[data-key=level2]');await page.waitForSelector('[data-key=level2][aria-pressed=true]')
  await shot('bots-lobby')
  await page.click('[data-key=car7]')
- for(let i=0;i<3;i++)await page.click('.rconfirm')
+ await page.click('#builder .bgo');await page.waitForSelector('.rbuilt')
  await page.click('.rgo')
  // ---- On the grid
  await page.waitForFunction(()=>window.tick&&/^[123]$/.test(document.querySelector('#raceCall').textContent)&&state().others.length===7)

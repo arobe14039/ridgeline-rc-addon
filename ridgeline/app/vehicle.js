@@ -478,6 +478,8 @@ export function fitVehicle(rig,model){
   const shape=pick.tire===1?summit:pick.tire===2?classic:base
   const rolling=stock.visible?stock:wheel(parts,shape)
   rolling.rotation.y=Math.sign(x)*PI/2
+  // A race wheel stays on in place of these.
+  if(rig.race?.now[1])stock.visible=false
   rolling.scale.copy(rig.wheelScale[shape.id]).multiply(new V(model.radius/shape.radius,model.radius/shape.radius,model.width/shape.width))
   rolling.children.forEach(o=>{
     o.userData.factoryMaterial??=o.material
@@ -700,7 +702,7 @@ export function pose(car,position,rotation,steer,spin,lengths,blend=1){
 
 // Apex 27. Loft transverse sections through the wheel arches, hood and fastback.
 function apex(scene,model){
- const p=group(scene),body=group(p),wheels=[]
+ const p=group(scene),body=group(p),wing=group(p),wheels=[]
  const paint=new T.MeshPhysicalMaterial({color:model.color,metalness:.38,roughness:.27,clearcoat:1,clearcoatRoughness:.04})
  const lamp=new T.MeshBasicMaterial({color:0xff240d}),rim=mat(0xede6cb,.68,.22),tint=glass.clone()
  const cream=mat(0xfff2d5),accent=mat(0xff5016),ink=mat(0x0c1c32)
@@ -763,13 +765,13 @@ function apex(scene,model){
    }
    disc(body,steel,s*.33,-.101,1.173,.047,.107)
    disc(body,seal,s*.33,-.101,1.229,.036,.006)
-   box(body,ink,s*.324,.337,1.014,.035,.218,.088).rotation.x=.29
-   box(body,accent,s*.601,.438,1.059,.025,.109,.246,.01)
+   box(wing,ink,s*.324,.337,1.014,.035,.218,.088).rotation.x=.29
+   box(wing,accent,s*.601,.438,1.059,.025,.109,.246,.01)
    for(let j=0;j<4;j++)box(body,ink,s*.27,.215+j*.005,-.831+.052*j,.155,.02,.022)
  }
- box(body,ink,0,.442,1.045,1.205,.045,.212,.016).rotation.x=-.12
- box(body,cream,0,.469,1.14,1.18,.013,.02)
- bake(body)
+ box(wing,ink,0,.442,1.045,1.205,.045,.212,.016).rotation.x=-.12
+ box(wing,cream,0,.469,1.14,1.18,.013,.02)
+ bake(body);bake(wing)
  const whip=rcAntenna(p,.226,.26,.838,accent)
  for(const [x,z] of model.corners){
    const mount=group(p,x,-.1,z),tire=group(mount),s=Math.sign(x)
@@ -785,7 +787,7 @@ function apex(scene,model){
    discX(rim,.099,.05,.017);discX(accent,.111,.026,.012)
    bake(tire);wheels.push({mount,tire})
  }
- const rig={p,wheels,lamp,whip,fit(m){
+ const rig={p,wheels,lamp,whip,wing,fit(m){
    rig.model=m
    const k=m.pick
    paint.color.setHex(palette[k.paint]??m.color)

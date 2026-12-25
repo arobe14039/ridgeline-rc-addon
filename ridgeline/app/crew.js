@@ -3,6 +3,7 @@
 // never holds up the players' connections.
 import {Worker} from 'node:worker_threads'
 import {clean,slots,options} from './tuning.js'
+import {randomSetup} from './raceparts.js'
 
 export const NAMES=['Pinion','Servo','Dusty','Spur','Gizmo','Rusty','Sprocket','Turbo','Biscuit','Fender','Ziptie','Pogo','Marble','Bodge','Clutch','Noodle']
 const PAINT=slots.findIndex(([key])=>key==='paint'),PAINTS=options[PAINT].length
@@ -15,7 +16,9 @@ export function recruit(count,cars,taken,random=Math.random){
    const car=[...use].sort((a,b)=>a[1]-b[1])[0][0]
    use.set(car,use.get(car)+1)
    // Spread from the slowest to the quickest, so there is always somebody near.
-   return {name:names[i],car,skill:count>1?i/(count-1):.5,settings:clean(slots.map((_,k)=>k===PAINT?paints[i%PAINTS]:0))}
+   const paint=paints[i%PAINTS]
+   // Parts on a computer driver are for show. It drives the stock car its lines were made for.
+   return {name:names[i],car,skill:count>1?i/(count-1):.5,settings:clean(slots.map((_,k)=>k===PAINT?paint:0)),setup:[paint,...randomSetup(random).slice(1)]}
  })
 }
 
