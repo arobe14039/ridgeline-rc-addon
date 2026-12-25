@@ -3,6 +3,7 @@
 import {cupPath,cupLength} from './tabletop.js'
 import {segments,marks,dropStart} from './playroom.js'
 import {crawls} from './crawls.js'
+import {rings,pass} from './rings.js'
 const {abs,hypot,floor,round,max,min,sqrt}=Math
 // Raise this when a handling change makes older laps unfair to chase.
 const RULES=2
@@ -53,13 +54,18 @@ function playroom(){
 // Indexed by course. Red Rock and the Proving Ground have no circuit.
 export const circuits=[null,kitchen(),playroom(),null]
 // Everything a driver can start. Circuits are laps; crawls run once from the
-// first gate to the last, for crawlers only.
-export const events=[...circuits.filter(Boolean),...crawls.map(c=>({...c,version:fingerprint(c.gates)}))]
+// first gate to the last, for crawlers only. Ring courses run once, for the plane.
+export const events=[...circuits.filter(Boolean),...crawls.map(c=>({...c,version:fingerprint(c.gates)})),...rings]
 const find=id=>events.find(e=>e.id===id)
-export const eligible=(event,body)=>body!=='heli'&&!(event.crawl&&body==='racer')
+export const eligible=(event,body)=>event.ring?body==='plane':body!=='heli'&&body!=='plane'&&!(event.crawl&&body==='racer')
+const single=event=>!!(event.crawl||event.ring)
 
 // Fraction of the step at which a car moving from a to b crosses, or -1.
 export function crossing(gate,a,b){
+ if(gate.radius){
+   const hit=pass(gate,a,b)
+   return hit&&hit.off<=gate.radius?hit.t:-1
+ }
  const s0=(a.x-gate.x)*gate.dx+(a.z-gate.z)*gate.dz
  const s1=(b.x-gate.x)*gate.dx+(b.z-gate.z)*gate.dz
  if(s0>=0||s1<0)return -1
@@ -116,7 +122,8 @@ export class Lap{
    if(this.running)this.time+=dt
    let event=null
    if(a){
-     const line=crossing(gates[0],a,b)
+     // Flying back over the runway does not restart a ring run.
+     const line=this.circuit.ring&&car.air?-1:crossing(gates[0],a,b)
      if(line>=0){
        const over=(1-line)*dt
        if(this.running&&this.next===gates.length){
@@ -135,7 +142,7 @@ export class Lap{
      })
      if(this.running&&this.next<gates.length){
        const t=crossing(gates[this.next],a,b)
-       if(t>=0&&this.circuit.crawl&&this.next===gates.length-1){
+       if(t>=0&&single(this.circuit)&&this.next===gates.length-1){
          this.time-=(1-t)*dt
          this.sample(car)
          this.finished={time:this.total,penalty:this.penalty,splits:this.splits,rows:this.rows.length<LIMIT?this.rows:null}
@@ -146,6 +153,9 @@ export class Lap{
          this.splits.push(this.total-(1-t)*dt)
          this.next++;this.missed=false
          event='split'
+       }else if(this.circuit.ring){
+         const near=this.missed?null:pass(gates[this.next],a,b)
+         if(near&&near.off<gates[this.next].radius*4){this.missed=true;event='missed'}
        }else if(!this.missed){
          for(let i=this.next+1;i<min(gates.length,this.next+4);i++)if(crossing(gates[i],a,b)>=0){
            this.missed=true;event='missed'
@@ -161,30 +171,32 @@ export class Lap{
 // ---- Saved laps -----------------------------------------------------------
 // Poses pack into 16-bit integers: about 50 KB for a Playroom lap.
 const scale=[200,1000,200,32000,32000,32000,32000,16000,8000,8000,8000,8000]
-export function pack(rows){
+// Planes climb past the 32 units that fit at the usual height precision.
+const tall=scale.map((s,i)=>i===1?400:s)
+export function pack(rows,scales=scale){
  const data=new DataView(new ArrayBuffer(rows.length*FIELDS*2))
  rows.forEach((row,i)=>row.forEach((v,j)=>
-   data.setInt16((i*FIELDS+j)*2,max(-32767,min(32767,round(v*scale[j])||0)),true)))
+   data.setInt16((i*FIELDS+j)*2,max(-32767,min(32767,round(v*scales[j])||0)),true)))
  const bytes=new Uint8Array(data.buffer)
  let text=''
  for(let i=0;i<bytes.length;i+=8192)text+=String.fromCharCode(...bytes.subarray(i,i+8192))
  return btoa(text)
 }
-export function unpack(text){
+export function unpack(text,scales=scale){
  const raw=atob(text),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0)),data=new DataView(bytes.buffer)
  return Array.from({length:floor(bytes.length/2/FIELDS)},(_,i)=>
-   scale.map((s,j)=>data.getInt16((i*FIELDS+j)*2,true)/s))
+   scales.map((s,j)=>data.getInt16((i*FIELDS+j)*2,true)/s))
 }
 // Circuits use their course number as id, crawls a name.
 const key=(prefix,id,vehicle)=>prefix+'trial:'+id+':'+vehicle
 export function loadBest(store,prefix,id,vehicle){
  try{
    const saved=JSON.parse(store.getItem(key(prefix,id,vehicle)))
-   const {version,gates,crawl}=find(id)
+   const event=find(id),{version,gates}=event
    if(saved?.version!==version||!(saved.time>0)||!Array.isArray(saved.build))return null
-   if(saved.splits?.length!==gates.length-(crawl?2:1)||!saved.splits.every(Number.isFinite))return null
+   if(saved.splits?.length!==gates.length-(single(event)?2:1)||!saved.splits.every(Number.isFinite))return null
    let rows=null
-   try{rows=saved.path?unpack(saved.path):null}catch{}
+   try{rows=saved.path?unpack(saved.path,event.ring?tall:scale):null}catch{}
    return {time:saved.time,splits:saved.splits,build:saved.build,rows:rows?.length>1?rows:null}
  }catch{return null}
 }
@@ -201,7 +213,7 @@ export function loadFastest(store,id,vehicles){
 export function saveBest(store,prefix,event,vehicle,{time,splits,rows,build}){
  const record={version:find(event).version,time,splits,build}
  const id=key(prefix,event,vehicle)
- try{store.setItem(id,JSON.stringify({...record,path:rows&&pack(rows)}));return true}catch{}
+ try{store.setItem(id,JSON.stringify({...record,path:rows&&pack(rows,find(event).ring?tall:scale)}));return true}catch{}
  // Storage full: the time matters more than the ghost.
  try{store.setItem(id,JSON.stringify(record));return true}catch{return false}
 }
