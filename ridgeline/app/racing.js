@@ -1,6 +1,6 @@
 // Race mode in the browser: lobby, start, gates, places, results. The rules are in
 // race.js and the room server has the last word on phases and points.
-import {cups,tracks,finishOf,grid,roadSpot,respawnAt,gateAt,Tracker,progress,order,standings,nth,racingLine} from './race.js'
+import {setupSteps,raceBias,cups,tracks,finishOf,grid,roadSpot,respawnAt,gateAt,Tracker,progress,order,standings,nth,racingLine} from './race.js'
 import {crossing,clock,gap} from './trials.js'
 import {pilot} from './playroom.js'
 import {button,nextFocus} from './menu.js'
@@ -30,7 +30,7 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
    $('raceCall').hidden=true;void $('raceCall').offsetWidth;$('raceCall').hidden=false
  }
  // Ignore the server's idea of the car until it has heard about this one.
- let picked=-Infinity
+ let setupIndex=-1,parts=[0,0,0],picked=-Infinity
  function pick(index,refit){picked=performance.now();choose(index,refit);send({car:index,ready:false})}
  // Tell the server what it has not heard, also after a lost connection.
  function flush(){for(;sent<crossings.length;sent++)send({gate:sent+1,at:crossings[sent]})}
@@ -49,6 +49,9 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
    if(back&&mine){sent=min(sent,mine.gates);if(phase==='race')flush()}
    // A new race, a new round, or back after a lost connection.
    const now=info.cup+':'+info.round+':'+(phase==='lobby'?'lobby':['load','count','race'].includes(phase)?'race':'end')
+   if(phase==='lobby'&&(before?.phase!=='lobby'||before.cup!==info.cup)){
+     setupIndex=-1;parts=[0,0,0]
+   }
    if(phase==='lobby'){
      startAt=null;finished=false;watching=null
      if(!mine)return
@@ -56,11 +59,11 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
        // Bring the car you last drove, if this cup allows it.
        if(cup().cars.includes(selection()))pick(selection(),true)
        else choose(mine.car,true)
-     }else if(mine.car!==selection()&&performance.now()-picked>800)choose(mine.car)
+     }else if(mine.car!==selection()&&(before.cup!==info.cup||performance.now()-picked>800)){setupIndex=-1;choose(mine.car)}
      const slot=info.drivers.filter(d=>d.id).indexOf(mine)
      if(now!==running||before?.phase!=='lobby')place(grid(tracks[cup().races[0].course],slot))
    }else if(now.endsWith('race')&&(now!==running||!before)){
-     if(mine?.racing&&mine.car!==selection())choose(mine.car,true)
+     if(mine?.racing){parts=mine.setup??[0,0,0];choose(mine.car,true)}
      begin(mine);arriving=phase==='load'?3:0
    }
    running=now
@@ -213,7 +216,7 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
    if(stage.querySelector('.rbody'))stage.querySelector('.rbody').scrollTop=scroll
    const again=focus&&stage.querySelector('[data-key="'+focus+'"]')
    if(again)again.focus({preventScroll:true})
-   else if(shown!==info.phase)stage.querySelector('.rgo')?.focus({preventScroll:true})
+   else if(shown!==info.phase)stage.querySelector('.rcars [aria-pressed=true],.rgo')?.focus({preventScroll:true})
    shown=info.phase
  }
  const act=(label,run,key,options={},className='')=>{
@@ -238,6 +241,46 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
  }
  const person=(d,...rest)=>make('li',d.id===self?'mine':d.id?'':'gone',...rest)
  const picture=index=>{const i=new Image();i.alt='';i.src=card(index);return i}
+ function focusSetup(key){
+   drawLobby()
+   const target=stage.querySelector('[data-key="'+key+'"]')
+   target?.focus({preventScroll:true})
+   target?.scrollIntoView({block:'nearest'})
+ }
+ function setupPanel(){
+   const done=setupIndex===setupSteps.length
+   const back=act(setupIndex?'Back':'Change car',()=>{
+     if(done)send({car:selection()})
+     setupIndex--
+     focusSetup(setupIndex<0?'car'+selection():'confirm')
+   },'back',{},'rback')
+   const panel=make('section','rcar rsetup',
+     make('div','rline',make('h3','',names[selection()]),back),picture(selection()))
+   if(!done){
+     const options=setupSteps[setupIndex]
+     const cycle=dir=>{parts[setupIndex]=(parts[setupIndex]+dir+3)%3;focusSetup('confirm')}
+     const arrow=dir=>{
+       const b=act(dir<0?'‹':'›',()=>cycle(dir),dir<0?'prev':'next',{},'rarrow')
+       b.setAttribute('aria-label',(dir<0?'Previous ':'Next ')+options[0])
+       return b
+     }
+     panel.append(make('div','rline',arrow(-1),make('div','rchoice',
+       make('small','',(setupIndex+1)+' / 3 · '+options[0]),make('b','',options[parts[setupIndex]+1])),arrow(1)))
+   }else panel.append(make('div','rsummary',...setupSteps.map((row,i)=>make('span','',row[parts[i]+1]))))
+   const stats=make('div','rstats'),bias=raceBias(parts)
+   for(const [i,title] of ['Speed','Launch','Grip'].entries()){
+     const v=bias[i],meter=make('i','')
+     meter.style.setProperty('--value',50+v*20+'%')
+     stats.append(make('div','',title,meter,make('b','',v?(v>0?'+':'')+v+'%':'Base')))
+   }
+   panel.append(stats)
+   if(!done)panel.append(act(setupIndex===2?'Lock setup':'Confirm '+setupSteps[setupIndex][0].toLowerCase(),()=>{
+     setupIndex++
+     if(setupIndex===3)send({setup:parts})
+     focusSetup(setupIndex===3?'go':'confirm')
+   },'confirm',{},'rconfirm'))
+   return panel
+ }
  function drawLobby(){
    const mine=me(),present=info.drivers.filter(d=>d.id),alone=present.length===1,ready=present.filter(d=>d.ready).length
    const cupsRow=make('div','rcups',...cups.map((c,i)=>{
@@ -247,18 +290,18 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
    const fill=act('Computer drivers',()=>send({fill:!info.fill}),'fill',{lead:true,detail:info.fill?'On. They take the empty places.':'Off. Only players race.',pressed:info.fill},'rfill')
    fill.disabled=!host
    const cars=make('div','rcars',...cup().cars.map(index=>{
-     const b=act(names[index],()=>{pick(index);draw()},'car'+index,{lead:true,detail:notes[index],pressed:index===selection()})
+     const b=act(names[index],()=>{parts=[0,0,0];setupIndex=0;pick(index);focusSetup('confirm')},'car'+index,{lead:true,detail:notes[index],pressed:index===selection()})
      b.prepend(make('span','shot',picture(index)));return b
    }))
-   const list=make('ul','rlist',...present.map(d=>person(d,picture(d.car),make('b','',d.name),make('span','',names[d.car]),make('i',d.ready?'yes':'',d.ready?'Ready':'Choosing'))))
-   const customize=act('Customize',()=>{send({ready:false});open('garage')},'garage',{icon:'garage'},'rcustom')
+   const list=make('ul','rlist',...present.map(d=>person(d,picture(d.car),make('b','',d.name),make('span','',names[d.car]),make('i',d.ready?'yes':'',d.ready?'Ready':d.setup?'Set':'Choosing'))))
    const empty=8-present.length
    if(info.fill&&empty)list.append(make('li','bots',make('b','',empty===1?'1 computer driver':empty+' computer drivers')))
    const go=alone?act('Start race',()=>send({ready:true}),'go',{icon:'flag'},'rgo'):mine.ready?act('Not ready',()=>send({ready:false}),'go',{},'rgo wait'):act('Ready',()=>send({ready:true}),'go',{icon:'flag'},'rgo')
-   const foot=make('div','rfoot',make('p','',alone?info.fill?'You race computer drivers. Invite friends to take their places.':'You are the only driver so far. Invite friends or race alone.':ready+' of '+present.length+' ready. The race starts when everyone is.'),
-     host&&!alone?act('Start now',()=>send({start:true}),'force',{}):null,go)
+   go.disabled=setupIndex!==3
+   const foot=make('div','rfoot',make('p','',setupIndex<0?'Pick a car to begin.':setupIndex<3?'Confirm tires, gearing and chassis. Each trade is 1%.':alone?info.fill?'You race computer drivers. Invite friends to take their places.':'You are the only driver so far. Invite friends or race alone.':ready+' of '+present.length+' ready. The race starts when everyone is.'),
+     host&&!alone&&setupIndex===3&&present.every(d=>d.setup)?act('Start now',()=>send({start:true}),'force',{}):null,go)
    show(head('Race lobby',host?'You host this race and pick the cup.':'The host picks the cup.'),
-     make('div','rbody',make('section','rcup',make('h3','','Cup'),cupsRow,strip()),make('section','rcar',make('div','rbuild',make('h3','','Your car'),customize),cars,make('p','rfair',names[selection()]+' · Factory motor, gearing and battery.')),make('section','rpeople',make('h3','','Drivers'),list,fill)),foot)
+     make('div','rbody',make('section','rcup',make('h3','','Cup'),cupsRow,strip()),setupIndex<0?make('section','rcar',make('h3','','Choose your car'),cars):setupPanel(),make('section','rpeople',make('h3','','Drivers'),list,fill)),foot)
  }
  // Marks a computer driver.
  const cpu=d=>d.bot?make('small','','CPU'):null
@@ -296,6 +339,10 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
  // Arrow keys, or W A S D for a player who shares the keyboard.
  function press(k){
    const list=[...stage.querySelectorAll('button:enabled')].filter(b=>b.getClientRects().length)
+   if(document.activeElement?.dataset.key==='confirm'&&['a','d','arrowleft','arrowright'].includes(k)){
+     stage.querySelector(['a','arrowleft'].includes(k)?'[data-key=prev]':'[data-key=next]')?.click()
+     return
+   }
    const move={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]}[k]
    if(move)focusNext(list,...move)
    else if(k===' '||k==='enter'){if(stage.contains(document.activeElement))document.activeElement.click();else list[0]?.focus()}
@@ -305,6 +352,7 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
    next?.focus();next?.scrollIntoView({block:'nearest'})
  }
  return {receive,step,watch,recover,controls,update,press,
+   get setup(){return parts},
    get on(){return !!info},get staged(){return staged()},get watching(){return watching},
    // The lobby and the results show the car from a slowly turning camera.
    driver:id=>info?.drivers.find(d=>d.id===id),

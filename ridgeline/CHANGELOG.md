@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.66.0
+
+- Choose tires, gearing and chassis before readying up. Each seat sees its own Speed, Launch and Grip changes.
+- Race setups trade up to two percentage points per stat. Free-roam performance upgrades no longer affect cup races.
+
 ## 1.65.0
 
 - The KDX200's rims are solid from every side. Before, you could see through the near side of both rims to the inside of the tires.

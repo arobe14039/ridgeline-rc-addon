@@ -40,6 +40,8 @@ setInterval(()=>tick(window.rush??1),16)`
  await page.waitForSelector('.rgo')
  assert.match(await text('.rlist'),/7 computer drivers/)
  await shot('bots-lobby')
+ await page.click('[data-key=car7]')
+ for(let i=0;i<3;i++)await page.click('.rconfirm')
  await page.click('.rgo')
  // ---- On the grid
  await page.waitForFunction(()=>window.tick&&/^[123]$/.test(document.querySelector('#raceCall').textContent)&&state().others.length===7)

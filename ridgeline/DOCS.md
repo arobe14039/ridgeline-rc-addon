@@ -52,11 +52,11 @@ Low and Medium reduce resolution further below 32 FPS and restore it above 52 FP
 | Speed Cup | Kitchen Cup, Backyard Scramble and Red Rock Rally with 3 laps each, Playroom Speedway with 1 | Gymkhana Subaru, Apex 27, MG Midget, KDX200 |
 | Truck Cup | Kitchen Cup, Backyard Scramble and Red Rock Rally with 2 laps each | Summit 01, Jeep CJ-7, Chevrolet K10, Sportsman 570 |
 
-Choose a car and press **Customize** beside **Your car**. Both seats can tune at once. On a shared keyboard, P1 uses WASD, Space to apply and R to cancel. P2 uses arrows, Enter to apply and Backspace to cancel. On a controller use the D-pad, A to apply and B to cancel.
+The host picks the cup. Choose a vehicle, then confirm **Tires**, **Gearing** and **Chassis** in order. Both split-screen drivers can choose independently. Use the arrows on screen or D-pad left and right, then A to confirm. On a shared keyboard, P1 uses A/D and Space, P2 uses the arrow keys and Enter.
 
-**Apply & return** saves to that seat’s current build, including for free roam. Race stats use factory power while your free-roam power upgrades stay saved. Customizing clears Ready. If the host changes cups or forces a start, the editor closes and unapplied edits are discarded.
+Each choice is neutral or trades one percentage point between Speed, Launch and Grip. The readout shows the combined change from your vehicle’s baseline. Free-roam performance parts stay in the garage. Paint and cosmetic finishes carry over.
 
-The first driver in the room is the host and picks the cup. Press **Ready** when you have your car. The race starts once everyone is ready, or when the host presses **Start now**. Motor, gearing and battery are factory for everyone; other garage parts and paint stay on.
+Press **Lock setup**, then **Ready**. The host can use **Start now** only after every driver has locked a setup. Changing cups resets everyone’s choices. The setup lasts for the cup.
 
 - Finishes earn 10, 8, 6, 5, 4, 3, 2 and 1 points. The most points after the last track wins. Equal points go to the better single results.
 - After the first track, the leader starts at the back of the grid.

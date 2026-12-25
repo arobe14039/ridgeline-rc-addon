@@ -13,43 +13,43 @@ const assert=require('node:assert/strict')
      const response=await route.fetch()
      const body=(await response.text()).replaceAll('gl.compileAsync(','Promise.resolve(')
        .replace('if(quality.post)trailCamera','if(!window.draw);else if(quality.post)trailCamera')+
-       '\nwindow.parts=()=>sim.model.settings'
+       '\nwindow.parts=()=>[racing.setup,sim.model.drive.high]'
      await route.fulfill({response,body})
    })
    await page.goto((process.env.GAME_URL||'http://localhost:3000')+'/?mode=race&room=garage-'+Date.now())
    await page.click('[data-key=split]')
    const right=page.frameLocator('#copilot')
-   await right.locator('.rcustom').waitFor()
+   await right.locator('.rcars').waitFor()
    const seats=[page,right]
    for(const seat of seats){
      await seat.locator('[data-key=car6]').click()
-     await seat.locator('.rcustom').click()
-     await seat.locator('#gstage canvas').waitFor()
-     assert.equal(await seat.locator('#glist button:visible').filter({hasText:'Motor'}).count(),0)
-     assert.equal(await seat.locator('#gsave').textContent(),'Apply & return')
+     assert.ok(await seat.locator('.rgo').isDisabled())
+     assert.equal(await seat.locator('.rstats div').count(),3)
    }
    for(const width of [1280,1024,1600]){
      await page.setViewportSize({width,height:720})
      for(const seat of seats){
-       const box=await seat.locator('#garage').boundingBox()
-       assert.ok(box.width<=width/2+1)
-       for(const key of ['#gsave','#gstats','#glist','#gstage','#goptions']){
+       const box=await seat.locator('#raceStage').boundingBox()
+       for(const key of ['.rconfirm','.rstats','.rchoice','.rgo']){
          const r=await seat.locator(key).boundingBox()
-         assert.ok(r.width>=100&&r.x>=box.x-1&&r.x+r.width<=box.x+box.width+1&&r.y+r.height<=721,key+JSON.stringify(r))
+         assert.ok(r.x>=box.x-1&&r.x+r.width<=box.x+box.width+1,key+JSON.stringify(r))
        }
      }
    }
    for(const [i,seat] of seats.entries()){
-     await seat.locator('#gchoices button').nth(i+1).click()
-     await seat.locator('#gsave').click()
-     await seat.locator('.rcustom').waitFor()
-     assert.equal(await seat.locator('body').evaluate(()=>window.parts()[0]),i+1)
+     await seat.locator(i?'[data-key=prev]':'[data-key=next]').click()
+     for(let j=0;j<3;j++){
+       assert.ok(await seat.locator('.rgo').isDisabled())
+       await seat.locator('.rconfirm').click()
+     }
+     await seat.locator('.rgo').click()
    }
-   await page.click('.rcustom')
-   await page.click('#greset')
-   await page.click('#gcancel')
-   assert.equal(await page.evaluate(()=>window.parts()[0]),1)
+   await page.waitForSelector('#raceStage',{state:'hidden'})
+   const [a,b]=await Promise.all(seats.map(seat=>seat.locator('body').evaluate(()=>window.parts())))
+   assert.deepEqual(a[0],[1,0,0])
+   assert.deepEqual(b[0],[2,0,0])
+   assert.ok(a[1]<b[1])
    assert.deepEqual(errors,[])
-   console.log('Split race garage passed')
+   console.log('Split race setup passed')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

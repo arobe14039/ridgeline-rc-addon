@@ -36,11 +36,12 @@ test('the grid is behind the line, on the road, facing it, without overlaps or p
    })
  }
 })
-test('factory power for everyone, with the other parts kept',()=>{
+test('garage performance upgrades stay out of the cup',()=>{
  const parts=slots.map(([name])=>({motor:2,battery:2,gear:2,tire:1,paint:4})[name]??0)
- const fast=raceTune(tune(vehicles[7],parts)),stock=tune(vehicles[7],slots.map(([name])=>name==='tire'?1:0))
+ const fast=raceTune(tune(vehicles[7],parts)),stock=tune(vehicles[7],[])
  assert.deepEqual(fast.drive,stock.drive)
- assert.deepEqual(fast.settings,tune(vehicles[7],parts).settings)
+ assert.equal(fast.settings[0],4)
+ assert.equal(fast.settings[3],0)
  // The quad races the trucks at their pace.
  assert.ok(Math.abs(raceTune(tune(vehicles[8],[])).drive.high/tune(vehicles[0],[]).drive.high-1)<.01)
 })
@@ -101,7 +102,7 @@ function room(){
    row:id=>race.snapshot().drivers.find(d=>d.id===id)}
 }
 function start(t,drivers){
- for(const s of drivers)t.race.message(s,{ready:true})
+ for(const s of drivers)t.race.message(s,{setup:[0,0,0],ready:true})
  go(t,drivers)
 }
 function go(t,drivers){
@@ -116,8 +117,8 @@ function run(t,s,at,gates=finishOf(cups[t.race.snapshot().cup].races[t.race.snap
 }
 test('a full cup: ready, load, count, race, points, final and back to the lobby',()=>{
  const t=room(),a=t.join(1),b=t.join(2),late=[]
- t.race.message(a,{ready:true});assert.equal(t.race.phase,'lobby')
- t.race.message(b,{ready:true})
+ t.race.message(a,{setup:[0,0,0],ready:true});assert.equal(t.race.phase,'lobby')
+ t.race.message(b,{setup:[0,0,0],ready:true})
  cups[0].races.forEach((r,i)=>{
    assert.equal(t.r.course,r.course)
    go(t,[a,b])
@@ -131,7 +132,7 @@ test('a full cup: ready, load, count, race, points, final and back to the lobby'
    assert.equal(t.race.phase,i===3?'final':'results')
    assert.deepEqual([t.row(1).place,t.row(2).place,t.row(1).gain,t.row(2).gain],[1,2,POINTS[0],POINTS[1]])
    if(i===0)late.push(t.join(3))
-   if(i<3){for(const s of [a,b,...late])t.race.message(s,{ready:true});if(late.length)t.race.message(late[0],{loaded:true})}
+   if(i<3){for(const s of [a,b,...late])t.race.message(s,{setup:[0,0,0],ready:true});if(late.length)t.race.message(late[0],{loaded:true})}
    if(i===0){assert.equal(t.row(3).racing,true);t.leave(late.pop())}
  })
  assert.deepEqual([t.row(1).points,t.row(2).points],[40,32])
@@ -158,7 +159,7 @@ test('the race closes on stragglers, who are placed by distance',()=>{
 })
 test('a driver who never loads does not hold up the rest, and a dropped one gets the seat back',()=>{
  const t=room(),a=t.join(1),b=t.join(2)
- t.race.message(a,{start:true});assert.equal(t.race.phase,'load')
+ t.race.message(b,{setup:[0,0,0]});t.race.message(a,{setup:[0,0,0],start:true});assert.equal(t.race.phase,'load')
  t.race.message(a,{loaded:true});t.wait(100);assert.equal(t.race.phase,'load')
  t.wait(TIMES.load);assert.equal(t.race.phase,'count');t.wait(TIMES.count)
  t.wait(30000);run(t,b,30000,5)
@@ -176,9 +177,31 @@ test('only the host picks the cup or starts without the others',()=>{
  const t=room(),a=t.join(1),b=t.join(2)
  t.race.message(b,{cup:1});t.race.message(b,{start:true})
  assert.equal(t.race.phase,'lobby');assert.equal(t.race.snapshot().cup,0)
- t.race.message(b,{car:6});t.race.message(b,{ready:true})
+ t.race.message(b,{car:6});t.race.message(b,{setup:[0,0,0],ready:true})
  t.race.message(a,{cup:1})
  assert.equal(t.row(2).car,cups[1].cars[0]);assert.equal(t.row(2).ready,false)
  t.race.message(b,{car:6});assert.equal(t.row(2).car,cups[1].cars[0])
  t.race.message(b,{car:8});assert.equal(t.row(2).car,8)
+})
+test('incomplete setups block ready and host start',()=>{
+ const t=room(),a=t.join(1)
+ for(const setup of [null,[1],[0,3,1],[0,.5,1]]){
+   t.race.message(a,{setup,ready:true,start:true})
+   assert.equal(t.race.phase,'lobby')
+   assert.equal(t.row(1).ready,false)
+ }
+ t.race.message(a,{setup:[1,2,0]})
+ t.race.message(a,{car:6,ready:true})
+ assert.equal(t.race.phase,'lobby')
+})
+test('all 27 setups trade equally within two percent for each cup vehicle',()=>{
+ for(const i of cups.flatMap(c=>c.cars)){
+   const model=tune(vehicles[i],[]),base=raceTune(model).drive
+   for(let j=0;j<27;j++){
+     const d=raceTune(model,[j%3,Math.floor(j/3)%3,Math.floor(j/9)]).drive
+     const changes=['high','thrust','grip'].map(k=>d[k]/base[k]-1)
+     assert.ok(changes.every(v=>Math.abs(v)<.020001))
+     assert.ok(Math.abs(changes.reduce((a,b)=>a+b))<1e-8)
+   }
+ }
 })

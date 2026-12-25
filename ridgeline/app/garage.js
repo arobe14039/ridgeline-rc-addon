@@ -3,7 +3,6 @@ import {light} from './lighting.js'
 import {buildVehicle,fitVehicle,pose} from './vehicle.js'
 import {hasDriveline} from './driveline.js'
 import {clean,tune,slots,options,stats as metric,palette} from './tuning.js'
-import {power,raceTune} from './race.js'
 import {localStats} from './units.js'
 
 const $=id=>document.getElementById(id)
@@ -91,11 +90,8 @@ export function createGarage(gl,resize,apply,prefix=''){
      library('Saved to slot '+(slot+1))
    }catch{library('Storage unavailable')}
  }
- let cup=false
- const preview=model=>cup?raceTune(model):model
  function edit(next){
    if(!next)return
-   if(cup)for(const i of power)next[i]=saved.settings[i]
    if(next.some((value,i)=>draft[i]!==value)){
      history.push(draft)
      if(history.length>64)history.shift()
@@ -160,23 +156,22 @@ export function createGarage(gl,resize,apply,prefix=''){
    update()
  }
  function update(){
-   const model=preview(tune(base,stock?[]:draft)),shown=model.settings
+   const model=tune(base,stock?[]:draft),shown=model.settings
    library()
    $('gcompare').setAttribute('aria-pressed',stock)
    $('gcompare').textContent=stock?'View draft':'View stock'
    $('gname').textContent=stock?'FACTORY PREVIEW':name
    stage.classList.toggle('stock',stock)
    $('gbasis').textContent=stock?'Factory values compared with your draft.':'Simulated on level ground. Changes compare with your applied build.'
-   if(cup)$('gbasis').textContent='Race stats · Factory motor, gearing and battery.'
    $('gview').textContent=views[view][0]
    $('gview').title='Next view · '+views[(view+1)%views.length][0]
    buttons.forEach((b,i)=>b.firstElementChild.textContent=choices(i)[shown[i]])
    Array.from($('gchoices').children).forEach((b,i)=>b.setAttribute('aria-pressed',shown[active]===i))
-   const initial=stats(preview(stock?tune(base,draft):saved)),values=stats(model)
+   const initial=stats(stock?tune(base,draft):saved),values=stats(model)
    const wanted=['','','','Traction','Clearance','Wheel inertia','Track width','Top speed · 4H','Top speed · 4L','Top speed · 4H','Throttle ramp','Drag brake','Steering lock','Clearance','Spring rate','Damping','Weight','Weight','Weight','Lamp power','','','Weight','Clearance','Roll inertia','Insert stiffness'][active],preferred=wanted in initial?wanted:base.bike&&wanted?.startsWith('Top speed')?'Top speed · 4H':''
    if(preferred)Array.from($('gchoices').children).forEach((button,k)=>{
      const variant=shown.slice();variant[active]=k
-     const result=stats(preview(tune(base,variant)))
+     const result=stats(tune(base,variant))
      const changes=[]
      for(const label of Object.keys(result)){
        const [v,unit,places]=result[label]
@@ -207,11 +202,8 @@ export function createGarage(gl,resize,apply,prefix=''){
    pose(rig,new T.Vector3(0,ride+model.radius,0),new T.Quaternion(),view===4||view===5?model.drive.lock:0,0,view===5?[model.bump,model.droop,model.droop,model.bump]:Array(4).fill(ride))
    dirty=true
  }
- function open(model,inCup=false){
+ function open(model){
    if(!root.hidden)return
-   cup=inCup
-   $('gsave').textContent=cup?'Apply & return':'Apply & drive'
-   $('gtitle').textContent=cup?(prefix?'P2':'P1')+' · Race garage':'RC Garage'
    light(gl,scene)
    base=model.base;saved=model;draft=model.settings.slice()
    history.length=0;slot=view=0;stock=false
@@ -227,7 +219,7 @@ export function createGarage(gl,resize,apply,prefix=''){
    const race=base.road,wrapped=base.body==='gymkhana'
    // The quad has its own bumper, racks and lights. The truck accessories do not fit it.
    const quad=base.body==='atv'
-   buttons.forEach((b,i)=>b.hidden=cup&&power.includes(i)||quad&&i>15&&i<24||race&&[16,17,18,19,20,22,23].includes(i)&&!(i===20&&base.body==='midget')||wrapped&&!i||base.bike&&[6,9,10,11,21,24].includes(i))
+   buttons.forEach((b,i)=>b.hidden=quad&&i>15&&i<24||race&&[16,17,18,19,20,22,23].includes(i)&&!(i===20&&base.body==='midget')||wrapped&&!i||base.bike&&[6,9,10,11,21,24].includes(i))
    for(const label of $('glist').querySelectorAll('small'))label.hidden=(race||quad)&&label.textContent==='ARMOR'||quad&&label.textContent==='BODY'
    $('ghelp').textContent='DRAG TO ORBIT'+(hasUnderside(base)?' · DRAG UP TO LOOK UNDERNEATH':'')+' · SCROLL TO ZOOM'
    $('gname').textContent=quad?'POLARIS SPORTSMAN 570':base.body==='midget'?'1972 MG MIDGET':base.body==='gymkhana'?'GYMKHANA SUBARU STI':base.bike?'1987 KAWASAKI KDX200':race?'APEX 27':base.body==='jeep'?'SCX30 JEEP CJ-7':base.body==='k10'?'SCX30 CHEVROLET K10':'SUMMIT 01'
@@ -244,7 +236,6 @@ export function createGarage(gl,resize,apply,prefix=''){
    document.body.append(gl.domElement)
    gl.setClearColor(0,1);resize()
    if(save)apply(draft)
-   if(cup)document.querySelector('#raceStage [data-key=garage]')?.focus({preventScroll:true})
  }
  $('greset').onclick=()=>edit(clean([]))
  $('gcancel').onclick=()=>close(false)
@@ -322,5 +313,5 @@ export function createGarage(gl,resize,apply,prefix=''){
    if(k==='enter')close(true)
    navigate(+(k==='arrowdown')-(k==='arrowup'),+(k==='arrowright')-(k==='arrowleft'))
  }
- return {get openNow(){return !root.hidden},open,render,key,pad,cancel:()=>close(false)}
+ return {get openNow(){return !root.hidden},open,render,key,pad}
 }

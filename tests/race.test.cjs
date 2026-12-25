@@ -93,6 +93,7 @@ setInterval(()=>{if(!window.paused)tick(window.rush??1)},16)`
  await shot(ann,'lobby');await shot(bo,'lobby-phone')
  await layout(ann,desks,'lobby');await layout(bo,phones,'lobby',true)
  await ann.setViewportSize({width:1280,height:720});await bo.setViewportSize({width:844,height:390})
+ for(let i=0;i<3;i++){await ann.click('.rconfirm');await bo.tap('.rconfirm')}
  await bo.tap('.rgo')
  await ann.waitForFunction(()=>/1 of 2 ready/.test(document.querySelector('.rfoot').textContent))
  // ---- Start

@@ -109,15 +109,25 @@ export function racingLine(track,car,tracker,pace=1,side=0){
 }
 
 // ---- Race setup --------------------------------------------------------------
-export const power=['motor','gear','battery'].map(name=>slots.findIndex(([key])=>key===name))
-// Everyone races on factory power, so nobody wins in the garage. Paint and all
-// other parts stay on. The quad is held to the pace of the trucks.
-export function raceTune(model){
- const parts=[...model.settings]
- for(const i of power)parts[i]=0
- // The settings stay as chosen: the garage and other drivers' screens read them.
- const tuned={...tune(model.base,parts),settings:model.settings}
- if(tuned.body!=='atv')return Object.freeze(tuned)
- return Object.freeze({...tuned,drive:{...tuned.drive,high:QUAD.high,thrust:tuned.drive.thrust*QUAD.thrust}})
+// Each choice trades one percentage point between two attributes.
+export const setupSteps=[
+ ['Tires','All-round','Corner grip','Low drag'],
+ ['Gearing','Balanced','Short sprint','Long straight'],
+ ['Chassis','Neutral','Quick launch','Stable turns']
+]
+export const validSetup=parts=>Array.isArray(parts)&&parts.length===3&&parts.every(n=>Number.isInteger(n)&&n>=0&&n<=2)
+export function raceBias(parts){
+ const [t,g,c]=(validSetup(parts)?parts:[0,0,0]).map(n=>[0,1,-1][n])
+ return [ -t-g, g+c, t-c ]
+}
+const cosmetic=new Set(['paint','finish','wheel','trim','glass'])
+export function raceTune(model,parts){
+ const tuned=tune(model.base,slots.map(([key],i)=>cosmetic.has(key)?model.settings[i]:0))
+ const [speed,launch,grip]=raceBias(parts),drive={...tuned.drive}
+ if(tuned.body==='atv'){drive.high=QUAD.high;drive.thrust*=QUAD.thrust}
+ drive.high*=1+speed/100
+ drive.thrust*=1+launch/100
+ drive.grip*=1+grip/100
+ return Object.freeze({...tuned,drive})
 }
 const QUAD={high:7.7,thrust:.85}
