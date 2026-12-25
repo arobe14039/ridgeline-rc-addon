@@ -2,11 +2,12 @@
 // renderer or DOM imports, so the tests drive the same code as the browser.
 import {cupPath,cupLength} from './tabletop.js'
 import {segments,marks,dropStart} from './playroom.js'
+import {scramble,scrambleLength,laneHalf} from './yard.js'
 import {crawls} from './crawls.js'
 import {rings,pass} from './rings.js'
 const {abs,hypot,floor,round,max,min,sqrt}=Math
 // Raise this when a handling change makes older laps unfair to chase.
-const RULES=2
+const RULES=3
 // Ghosts store 15 poses a second. Laps over ten minutes keep only the time.
 export const RATE=15,LIMIT=RATE*600
 const FIELDS=12
@@ -51,8 +52,15 @@ function playroom(){
  })
  return circuit(2,'Playroom Speedway',points,length,0,40,dropStart)
 }
+function backyard(){
+ const first=scramble.findIndex(p=>p.x>=4)
+ const points=[...scramble.slice(first),...scramble.slice(0,first)]
+   .map(p=>({...p,distance:(p.distance-scramble[first].distance+scrambleLength)%scrambleLength}))
+ const [{x,z,dx,dz}]=points
+ return circuit(4,'Backyard Scramble',points,scrambleLength,laneHalf+2,24,{x:x-dx*4,z:z-dz*4,a:Math.atan2(-dx,-dz)})
+}
 // Indexed by course. Red Rock and the Proving Ground have no circuit.
-export const circuits=[null,kitchen(),playroom(),null]
+export const circuits=[null,kitchen(),playroom(),null,backyard()]
 // Everything a driver can start. Circuits are laps; crawls run once from the
 // first gate to the last, for crawlers only. Ring courses run once, for the plane.
 export const events=[...circuits.filter(Boolean),...crawls.map(c=>({...c,version:fingerprint(c.gates)})),...rings]

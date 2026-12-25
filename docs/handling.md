@@ -1,3 +1,18 @@
+# Stability · 1.38.0
+
+Compared with 1.36.0. Tips per 1,000 units on Kitchen Cup by a scripted driver that keeps going at each throttle setting.
+
+| Build | 1.36.0 | 1.38.0 |
+| --- | ---: | ---: |
+| Apex, stock | 4.7 | 4.4 |
+| Apex, fastest motor, battery and gearing | 14.1 | 7.9 |
+| Apex, fast with tall grippy tires and lift | 17.5 | 9.9 |
+| Summit, fast | 4.6 | 1.2 |
+| CJ-5, fast | 6.1 | 2.0 |
+| K10, fast | 6.6 | 3.3 |
+
+Tips come from bumps and jump landings, not from flat turns. `massDrop` in `models.js` sets each center of gravity. `ROLL_DAMPING` in `physics.js` settles the Apex after a bump. Crawlers faster than stock lose steering lock with speed. `DISPLAY` in `units.js` scales shown speeds only.
+
 # Handling model · 1.22.0
 
 Compared with 1.20.0 at commit f284b42, stock builds, level ground, 180 Hz Jolt, scripted inputs.

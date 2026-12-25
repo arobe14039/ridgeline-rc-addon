@@ -21,8 +21,8 @@ const assert=require('node:assert/strict')
        .replace('if(quality.post)trailCamera','if(!window.draw);else if(quality.post)trailCamera')+`
 window.ready=wanted=>{frame(last+1000/60);return !!debris&&!joining&&course===wanted}
 // Not signs: alphabet blocks touch each other, newspaper covers the paper
-// hills, and soda cans have foil rims and hold up the bridge.
-const lettered=words=>words?.some(w=>/[A-Z]{3}/i.test(w))&&!words.includes('THE DAILY RC')&&!words.includes('Fizz')&&words
+// hills, soda cans have foil rims and hold up the bridge, batteries have wires.
+const lettered=words=>words?.some(w=>/[A-Z]{3}/i.test(w))&&!['THE DAILY RC','Fizz','LiPo 3S'].some(w=>words.includes(w))&&words
 window.inspect=()=>{
  const own=new Set([car.root??car,...rigs.keys()]),faces=[],cells=new Map(),SIZE=2,DEPTH=.35
  const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),n=new T.Vector3(),m=new T.Matrix4()
@@ -96,9 +96,9 @@ window.inspect=()=>{
    await page.close()
    return result
  }
- const results=await Promise.all([0,1,2,3].map(visit))
+ const results=await Promise.all([0,1,2,3,4].map(visit))
  results.forEach((r,course)=>console.log('Course',course,'lettered surfaces:',r.signs.length,process.env.LIST?r.signs:'',r.found))
- assert.ok(results[1].signs.some(s=>s.includes('PAPER PEAKS'))&&results[2].signs.some(s=>s.includes('SKY HELIX')),'Signs were inspected')
+ assert.ok(results[1].signs.some(s=>s.includes('PAPER PEAKS'))&&results[2].signs.some(s=>s.includes('SKY HELIX'))&&results[4].signs.some(s=>s.includes('HOG WALLOW')),'Signs were inspected')
  results.forEach((r,course)=>assert.deepEqual(Object.keys(r.found),[],'Course '+course+' has something in front of a sign'))
  console.log('Every sign is clear')
  }finally{await b.close()}

@@ -59,11 +59,12 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
    console.log('stones kicked',kicked);assert.ok(kicked>0)
    await shot(page,'stones')
  }
- if(course===1||course===2){
-   const kinds=course===1?['cone','placard']:['bigcone','car','block']
+ if([1,2,4].includes(course)){
+   const kinds=course===4?['cone','soda','golf']:course===1?['cone','placard']:['bigcone','car','block']
    for(const kind of kinds){
      const list=await page.evaluate(k=>items(k),kind)
-     const o=kind==='block'?list.find(o=>o.x<-100):kind==='placard'?list[4]:list[kind==='car'?18:3]
+     // In the Backyard, pick ones on level ground.
+     const o=course===4?list[{cone:13,soda:0,golf:0}[kind]]:kind==='block'?list.find(o=>o.x<-100):kind==='placard'?list[4]:list[kind==='car'?18:3]
      await page.evaluate(o=>spot({x:o.x+.15,z:o.z,a:0,back:6}),o);await shot(page,kind+'-before')
      await page.keyboard.down('w')
      await page.evaluate(()=>tick(75));await shot(page,kind+'-hit')
@@ -83,7 +84,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
    await late.close()
  }
  // Every course change builds and clears its objects.
- for(const next of [0,1,2,3].filter(c=>c!==course).concat(course)){
+ for(const next of [0,1,2,3,4].filter(c=>c!==course).concat(course)){
    await page.evaluate(c=>socket.send(JSON.stringify({revision,course:c})),next).catch(()=>{})
    await page.waitForFunction(()=>tick(1).ready)
  }
