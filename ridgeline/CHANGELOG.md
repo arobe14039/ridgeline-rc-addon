@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.47.0
+
+- The Backyard is furnished with 3D scans of real objects: garden gnomes, rubber ducks, balls, clay pots, potted plants, flowers and weeds, a table and chairs, a propane tank, compost bags, a trash can, a toolbox, spray cans, boulders, a tree stump, lanterns and more.
+- The tennis balls have real-looking felt. The bricks, grass, signs and the view over the fence come from photographs.
+- Objects that could not be made to look real are gone: the flamingos, solar lights, grill, cooler, umbrella, wheelbarrow, bird feeder, pumpkins, toadstools, RC transmitter, sandals, bone and pipes.
+- Water fills the Tank Trap from end to end and up to its banks.
+
 ## 1.46.0
 
 - New car: Travis Pastrana's 2020 Gymkhana Subaru WRX STI, with its race livery, yellow lamps and wheels, big rear wing, roll cage and hood vents. The only addition is an RC antenna.

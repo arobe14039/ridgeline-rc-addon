@@ -100,6 +100,8 @@ export const pool={x:-64,z:74,r:12.5,tube:1.05,level:.62}
 export const patio={x:0,z:83,w:68,d:34}
 const twister={x:-60,from:-38,to:-94}
 // Still water and mud: [x, z, radius x, radius z, level].
+// One sheet of water fills the canyon floor from end to end, up to the banks.
+export const flood={from:-44,to:-92.5,half:5.4,level:-.1}
 export const puddles=[
  [-60,-52,5.2,2.8,-.12],[-60,-73,5.4,3,-.12],[canyon(-58),-58,2.9,4,-.1],[canyon(-78),-78,3,4.4,-.1]
 ]
@@ -143,7 +145,9 @@ export function relief(x,z){
    const bank=smooth(d,2.6,6.2)*(1-smooth(d,8,15))
    h+=along*(5.4+.9*sin(z*.5+lateral*.2))*bank
    const floorOf=along*plateau(d,3,2.2)
-   h+=floorOf*(.36*sin(z*.72)*clamp(lateral/1.2,-1,1)+.2*sin(z*1.7+1)-.28)
+   h+=floorOf*(.36*sin(z*.72)*clamp(lateral/1.2,-1,1)+.2*sin(z*1.7+1)-.42)
+   // A sill at the far end holds the water in.
+   h+=.5*exp(-(((z-flood.to)/1.6)**2))*plateau(d,6,3)
  }
  // Frame twister: humps under one side at a time, with holes between.
  const across=x-twister.x
@@ -283,25 +287,37 @@ box('timber',-14,-9,2,9,-.3,.85,{a:.5});box('timber',14.5,-9,2,9,-.3,.85,{a:-.5,
 // Tractor tyre, half buried: the hump by the circuit's infield.
 export const tyre={x:6,z:47,r:6.2,w:4.4,sink:4.1}
 // Garden hose across the lawn. Drawn as one tube, felt as short bars.
-export const hoses=[[[34,72],[28,62],[14,64],[3,62],[-8,65],[-20,63],[-31,66],[-41,60]],[[38,33],[35,26],[37,18],[36,8],[38,-1]]]
+export const hoses=[[[25,70],[24,63],[14,64],[3,62],[-8,65],[-20,63],[-31,66],[-41,60]],[[38,33],[35,26],[37,18],[36,8],[38,-1]]]
 export const hoseRadius=.3
 
 // ---- Upright and bulky things ---------------------------------------------------
-// [x, z, radius, height]: posts for props.js. These have sides, never tops.
-export const planters=[[-28,69,2.6],[28,69,2.6],[-28,96,2.9],[28,96,2.9],[-17,-14,1.9],[18,-13,1.9]]
-export const lights=[[-13,14],[13,14],[-13.5,-3],[13.5,-3],[-38,64],[38,66],[-38,99],[38,99],[44,33],[-44,40],[-44,-24],[30,-46],[-32,-44]]
-export const gnomes=[[0,-76,.62],[-79,-20,1],[82,-36,1],[40,92,1],[-42,96,1]]
-export const chairs=[[-20,90,.5],[-9,93,-.3]]
-export const table={x:18,z:93,w:15,d:9,h:15.5}
-export const grill={x:33,z:93,r:5.6,h:19}
-export const barrow={x:29,z:-72,a:2.5}
-export const spade={x:-5.5,z:-83}
-export const can={x:-82,z:40,r:3.4,h:7.2}
+// What stands about, as scans: s is the longest side, r and h the post that
+// stops a truck, `at` further posts from the middle.
 export const trees=[{x:88,z:-8,r:6.5},{x:-88,z:-46,r:5.4}]
-export const feeder={x:-90,z:12}
-export const cooler={x:-29,z:91,w:6.4,d:9.6,h:8.6,a:0}
+export const gnomes=[[0,-76,.62],[-79,-20,1],[82,-36,1],[40,92,1],[-42,96,1]]
+const lanterns=[[-13,14],[13,14],[-13.5,-3],[13.5,-3],[-38,64],[38,66],[-38,99],[38,99],[44,33],[-44,40],[-44,-24],[30,-46],[-32,-44]]
+const legs=(u,v)=>[[-u,-v],[u,-v],[-u,v],[u,v]]
+export const scenery=[
+ ...gnomes.map(([x,z,s])=>({scan:'gnome',x,z,s:6.8*s,r:1.35*s,h:6.8*s,a:s<1?0:atan2(-x,-z)})),
+ ...lanterns.map(([x,z],i)=>({scan:'lantern',x,z,s:4.6,r:.75,h:3.4,a:i})),
+ ...[[-28,69,2.6],[28,69,2.6],[-17,-14,1.9],[18,-13,1.9]].map(([x,z,r],i)=>({scan:'plant',x,z,s:r*3.9,r:r*.95,h:r*2,a:i*1.7})),
+ ...[[-28,96,2.9],[43,93,2.9]].map(([x,z,r],i)=>({scan:'ivy',x,z,s:r*7,r:r*.95,h:r*3,a:i*2})),
+ // Patio: two chairs, a table, a gas bottle and a tool chest.
+ ...[[-20,88,.5],[-9,91,-.3]].map(([x,z,a])=>({scan:'chair',x,z,y:0,s:20.4,a:a+PI,at:legs(5.6,6),r:.4,h:9.5})),
+ {scan:'table',x:22,z:92.3,y:0,s:16,a:0,at:legs(6.3,6.3),r:.4,h:16},
+ {scan:'propane',x:35.2,z:92.5,y:0,s:13,r:3.9,h:13},{scan:'crate',x:-33,z:87,y:0,s:13,a:1.4,at:[[-4,0],[0,0],[4,0]],r:3,h:5.4},
+ // Tools and garden odds and ends.
+ {scan:'compost',x:29,z:-72,s:20,a:2.5,at:[[0,-6],[0,0],[0,6]],r:6.4,h:4},{scan:'compostUp',x:22,z:-86,s:16.5,a:.4,at:[[-4,0],[0,0],[4,0]],r:4,h:16},
+ {scan:'spade',x:-5.5,z:-83,s:26,a:.4,rz:.09,sink:4.5,r:.55,h:21},{scan:'can',x:-82,z:40,s:13.5,a:1.1,r:3.2,h:5.6},
+ {scan:'toolbox',x:-22,z:-5,s:9.5,a:.9,at:[[-2.6,0],[0,0],[2.6,0]],r:2.9,h:6.8},
+ {scan:'bin',x:-90,z:12,s:21,a:1.8,sink:.3,r:7,h:20},{scan:'basket',x:-90,z:25,s:9.8,a:.35,r:4.2,h:6},
+ {scan:'bucket',x:-93,z:55,s:13,a:.5,r:4.3,h:8.4},{scan:'stump',x:91,z:71,s:15,a:.8,sink:.5,r:4.2,h:5},
+ {scan:'hose',x:-28,z:98.6,y:14,s:13.5,a:PI},
+ {scan:'rockA',x:-91,z:-88,s:17,a:.6,sink:.8,r:6.6,h:7.5},{scan:'rockA',x:92,z:26,s:13,a:2.2,sink:.8,r:5,h:5.5},{scan:'rockB',x:91,z:-91,s:18,a:.9,sink:.6,r:5.4,h:6.5},
+ {scan:'sprinklerBody',x:22,z:-7,s:3.6,a:.4,r:1.3,h:1.6}
+]
 export const steps={x:4,z:97,w:22}
-export const sprinkler={x:22,z:-7,r:.85,h:1.5}
+export const sprinkler={x:22,z:-7}
 // Croquet hoops over the lawn paths.
 export const hoops=[[-20,8,.5],[-19,-19,-.6],[19,6,-.4],[20,-19,.7],[-48,56,.9],[52,33,1.5]]
 export const hoopHalf=2.5
@@ -309,17 +325,10 @@ const beside=(x,z,a,u,v=0)=>[x+cos(a)*u+sin(a)*v,z-sin(a)*u+cos(a)*v]
 export const bannerPosts=[-1,1].map(s=>[4,25+s*(laneHalf+1.8)])
 // Two steps up to the back door.
 box('step',steps.x,steps.z+.6,steps.w,6.8,-.2,1.7);box('step',steps.x,steps.z+1.9,steps.w-4,4.2,-.2,3.4)
+// [x, z, radius, height]: posts for props.js. These have sides, never tops.
 export const yardPosts=[
- ...planters.map(([x,z,r])=>[x,z,r*.9,r*2]),
- ...lights.map(([x,z])=>[x,z,.22,4.6]),
- ...gnomes.map(([x,z,s])=>[x,z,1.35*s,6.8*s]),
- ...chairs.flatMap(([x,z,a])=>[[-4.6,-4.2],[4.6,-4.2],[-4.6,4.2],[4.6,4.2]].map(([u,v])=>[...beside(x,z,a,u,v),.34,9.4])),
- ...[-1,1].flatMap(i=>[-1,1].map(j=>[table.x+i*(table.w/2-1),table.z+j*(table.d/2-1),.5,table.h])),
- ...[0,1,2].map(i=>[grill.x+3.4*sin(i*2.094),grill.z+3.4*cos(i*2.094),.32,12]),
- [...beside(barrow.x,barrow.z,barrow.a,0,-7.6),1.6,4.2],...[-3,3].map(u=>[...beside(barrow.x,barrow.z,barrow.a,u,5),.4,6]),
- [sprinkler.x,sprinkler.z,sprinkler.r,sprinkler.h],[spade.x,spade.z,.55,22],[can.x,can.z,can.r,can.h],
- ...trees.map(({x,z,r})=>[x,z,r,60]),[feeder.x,feeder.z,.9,14],
- ...[-2.6,0,2.6].map(v=>[...beside(cooler.x,cooler.z,cooler.a,0,v),3,cooler.h]),
+ ...scenery.filter(o=>o.r).flatMap(({x,z,a=0,r,h,at=[[0,0]]})=>at.map(([u,v])=>[...beside(x,z,a,u,v),r,h])),
+ ...trees.map(({x,z,r})=>[x,z,r,60]),
  ...hoops.flatMap(([x,z,a])=>[-1,1].map(s=>[...beside(x,z,a,s*hoopHalf),.1,4.4])),
  ...bannerPosts.map(([x,z])=>[x,z,.32,7.4])
 ]
@@ -408,6 +417,7 @@ export function liquidAt(x,z){
  if(abs(u)<bog.w+1&&abs(v)<bog.l+1){wet.mud=1;return bog.level}
  const p=(x-pool.x)**2+(z-pool.z)**2
  if(p<(pool.r-.6)**2){wet.mud=0;return pool.level}
+ if(z<flood.from&&z>flood.to&&abs(x-canyon(z))<flood.half){wet.mud=1;return flood.level}
  for(const [px,pz,rx,rz,level] of puddles)if(((x-px)/rx)**2+((z-pz)/rz)**2<1.3){wet.mud=1;return level}
  const {off,s}=lap(x,z)
  if(abs(off)<laneHalf&&s>splash.from&&s<splash.to){wet.mud=1;return splashLevel}
@@ -495,29 +505,27 @@ export const yardDebris=[
  ...[[-50,46.5,.3,'HOG WALLOW','MUD BOG'],[-17,-41,.12,'WIDOWMAKER','HILL CLIMB'],[51,31.5,-.2,'THE ROCKERY','ROCK CRAWL'],
    [73,-42,-.35,'TANK TRAP','BRING A WINCH'],[-51,-33,.2,'FRAME TWISTER','LOGS + HOLES'],[42,41,.5,'LUMBER YARD','MIND THE GAP'],
    [-49,63,-.9,'SPLASH ZONE','TRUCK WASH'],[13,19,-.35,'SCRAMBLE','FULL SEND']].map(a=>board(...a)),
- // Pit crew: drinks, batteries, tools.
- ...[[-8.6,-10.5],[-7,-11.3],[-9.7,-12.1]].map(([x,z],i)=>upright('soda',x,z,.8,1.45,.05,i)),
- ...[[10,-10],[11.6,-11],[10.6,-12.4]].map(([x,z],i)=>({kind:'battery',x,z,turn:.4+i*.7,lift:.36,mass:.3,core:.4,friction:.6,shapes:[['box',[1.6,.36,.6],[0,0,0]]]})),
- {kind:'radio',x:-11.6,z:2.6,turn:1.1,mass:.5,core:1.1,friction:.7,shapes:[['box',[1.25,.3,1.45],[0,.3,.35]],['box',[.5,.95,.5],[0,1.5,.8]],['box',[.95,.6,1.2],[0,2.95,.2],.4],['cylinder',[.3,.9],[1.34,2.8,-.1],.3]]},
- lying('driver',-12,8,.24,2.3,.12,.7),
+ // Pit crew: paint, batteries, tools.
+ ...[[-8.6,-10.5],[-6.4,-11.6],[-9.9,-12.9]].map(([x,z],i)=>upright('spray',x,z,.8,[2.65,2.6,1.95][i],.09,i,i*1.3)),
+ ...[[9.6,-9.2],[12,-11.2],[9.2,-12.6]].map(([x,z],i)=>({kind:'battery',x,z,turn:.4+i*.5,lift:.36,mass:.3,core:.4,friction:.6,shapes:[['box',[1.6,.36,.6],[0,0,0]]]})),
+ {kind:'tape',x:-11.6,z:2.6,turn:1.1,d:2.1,mass:.2,core:.4,friction:.7,shapes:[['box',[.5,.85,1],[0,.85,-1]],['box',[.3,.1,1],[0,.1,1]]]},
+ lying('driver',-12,8,.36,3.1,.14,.7),
  // Balls the dog left behind.
  ...[[-21,16],[24,1],[-46,-8],[37,-36],[-25,-24],[14,63]].map(([x,z])=>ball('tennis',x,z,.8,.06)),
- ...[[8,-22],[-10,20],[40,28],[-30,44],[46,-40]].map(([x,z])=>ball('golf',x,z,.5,.045)),
- ball('soccer',-24,46,2.6,.38),ball('soccer',36,-52,2.6,.38,1),
- ...[[-60,70],[-67,77],[-62,79],[-69,71]].map(([x,z],i)=>({kind:'duck',x,z,turn:i*1.7,lift:.62,tint:i===2?1:0,mass:.05,core:.5,friction:.4,shapes:[['sphere',[.62],[0,0,.1]],['sphere',[.4],[0,.8,-.34]]]})),
+ ...[[8,-22],[-10,20],[40,28],[-30,44],[46,-40]].map(([x,z])=>ball('baseball',x,z,.88,.14)),
+ ball('soccer',-24,46,2.6,.38),ball('soccer',36,-52,2.6,.38),
+ ...[[-60,70],[-67,77],[-62,79],[-69,71]].map(([x,z],i)=>({kind:'duck',x,z,turn:i*1.7,lift:.62,mass:.05,core:.5,friction:.4,shapes:[['cylinder',[.52,.62],[0,-.1,.08]],['sphere',[.4],[0,.68,-.2]]]})),
  // Bricks to shove, a wall to knock down.
- ...[0,1,2].flatMap(k=>[0,1,2].slice(k?1:0).map(i=>brick(31+i*5.15-(k%2)*2.57,64,0,k*1.62,(i+k)%3))),
+ ...[0,1,2].flatMap(k=>[0,1,2].slice(k?1:0,k===2?2:3).map(i=>brick(29.4+i*5.15-(k%2)*2.57,64,0,k*1.62,(i+k)%3))),
  brick(38,58,.7),brick(-24,-46,1.9,0,1),brick(80,41,.4,0,2),
- // Empty pots, a paint tin, bottles, pipe offcuts and sticks.
- ...[[-22,64],[-19.5,66.4],[18.5,65.5],[-37,-40]].map(([x,z],i)=>({kind:'pot',x,z,tint:i%2,mass:.4,core:.9,friction:.6,shapes:[['cylinder',[.75,1.05],[0,.75,0]],['cylinder',[.35,1.3],[0,1.85,0]]]})),
- upright('paint',43.5,52,1.95,2.1,.45),upright('paint',44.6,56.8,1.95,2.1,.45,1),
- ...[[-44,18],[33,37],[-20,-45]].map(([x,z],i)=>upright('bottle',x,z,.8,2.3,.05,i)),
- ...[0,1,2,3].map(i=>lying('pipe',84,64+i*1.7,.62,4.6,.22,PI/2)),
- ...[[-40,-34,.4],[22,-41,1.4],[-26,30,2.2],[40,-6,.2],[-48,-46,1.1],[-70,48,2.8]].map(([x,z,t],i)=>lying('stick',x,z,.17,1.9+(i%3)*.5,.04,t)),
- ...[[-34,-50,1],[-15,64,.2]].map(([x,z,turn])=>({kind:'bone',x,z,turn,lift:.45,mass:.16,core:.3,friction:.6,shapes:[['cylinder',[.3,.3],[0,0,0]],...[-1,1].flatMap(s=>[-1,1].map(t=>['sphere',[.45],[s*1.7,0,t*.36]]))]})),
- ...[[-6.5,61,.5],[17,71,2.3]].map(([x,z,turn],i)=>({kind:'sandal',x,z,turn,lift:.3,tint:i,mass:.09,core:0,friction:.9,shapes:[['box',[1.3,.3,3.2],[0,0,0]]]})),
- // Flags and plastic flamingos lean over and spring back.
+ // Empty pots, tins, branches and forgotten tools.
+ ...[[-23.5,68],[-20.6,69.6],[18.5,65.5],[-37,-40]].map(([x,z])=>({kind:'pot',x,z,mass:.4,core:.9,friction:.6,shapes:[['cylinder',[.75,1.05],[0,.75,0]],['cylinder',[.35,1.3],[0,1.85,0]]]})),
+ upright('tin',43.5,52,1.35,2.1,.35),upright('tin',44.6,56.8,1.35,2.1,.35,0,2),
+ ...[[-44,18],[33,37],[-20,-45]].map(([x,z],i)=>upright('polish',x,z,.8,2,.08,0,i*2)),
+ ...[[-40,-34,.4],[22,-41,1.4],[-26,30,2.2],[40,-6,.2],[-48,-46,1.1],[-70,48,2.8]].map(([x,z,turn],i)=>{const d=2.2+(i%3)*.5;return {kind:'branch',x,z,turn,d,tint:i%2,lift:.32,mass:.06,core:0,friction:.6,shapes:[['box',[.24,.24,d*.95],[0,0,0]]]}}),
+ ...[[-34,-50,1],[-15,64,.2]].map(([x,z,turn])=>({kind:'trowel',x,z,turn,d:3.9,lift:1.15,mass:.2,core:0,friction:.6,shapes:[['box',[.9,.3,2],[0,-.83,1.9]],['cylinder',[.4,.4],[0,.4,-2.6]]]})),
+ ...[[-3.5,67,.5,.83],[17,71,2.3,.7]].map(([x,z,turn,lift])=>({kind:'gloves',x,z,turn,d:3.4,lift,mass:.12,core:0,friction:.9,shapes:[['box',[2.4,.7,3.1],[0,0,0]]]})),
+ // Flags lean over and spring back.
  ...[-1,1].flatMap(s=>[-20,-7,7,20].map(v=>flag(bog.x+s*(bog.w+4),bog.z+v,s>0?1:0))),
- ...[[-7,-41],[7,-45],[canyon(-46)-5.5,-45],[canyon(-46)+5.5,-45],[-65.5,-36],[-54.5,-36],[45,43],[55,43]].map(([x,z],i)=>flag(x,z,i%2)),
- ...[[-86,24,.6],[-83,28,-.4],[-88,30,1.8]].map(([x,z,turn])=>({kind:'flamingo',flex:true,x,z,turn,h:7,r:.12}))
+ ...[[-7,-41],[7,-45],[canyon(-46)-5.5,-45],[canyon(-46)+5.5,-45],[-65.5,-36],[-54.5,-36],[45,43],[55,43]].map(([x,z],i)=>flag(x,z,i%2))
 ]

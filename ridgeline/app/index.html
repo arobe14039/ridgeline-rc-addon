@@ -617,7 +617,8 @@ window.boot=(()=>{
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(show,4500)
  const tasks=new Set(['physics','modules','terrain','vehicle','map','shaders'])
  const images={},pending=[]
- for(const file of [[],['kitchen.jpg','oak.jpg'],['kitchen.jpg','oak.jpg'],[],['rock','bark','soil','grass','boards','concrete'].map(name=>'photo-'+name+'.webp')][initial])tasks.add(file)
+ if(initial===4)tasks.add('scans.bin')
+ for(const file of [[],['kitchen.jpg','oak.jpg'],['kitchen.jpg','oak.jpg'],[],['rock','bark','soil','grass','boards','concrete','brick','sky'].map(name=>'photo-'+name+'.webp')][initial])tasks.add(file)
  const total=tasks.size
  function done(task,label){
    if(!tasks.delete(task))return
@@ -637,11 +638,16 @@ window.boot=(()=>{
    }
    return images[file]
  }
- for(const file of [[],['kitchen.jpg','oak.jpg'],['kitchen.jpg','oak.jpg'],[],['rock','bark','soil','grass','boards','concrete'].map(name=>'photo-'+name+'.webp')][initial])texture(file)
+ const parcels={}
+ function data(file){
+   return parcels[file]??=fetch(urls[file]).then(r=>{if(!r.ok)throw Error(file+' '+r.status);return r.arrayBuffer()}).then(b=>{done(file);return b})
+ }
+ for(const file of [[],['kitchen.jpg','oak.jpg'],['kitchen.jpg','oak.jpg'],[],['rock','bark','soil','grass','boards','concrete','brick','sky'].map(name=>'photo-'+name+'.webp')][initial])texture(file)
+ if(initial===4)pending.push(data('scans.bin'))
  const ready=Promise.all(pending)
  ready.catch(()=>{})
  retry.onclick=()=>location.reload()
- return {initial,texture,sounds:__SOUNDS__,card:id=>urls['card-'+id+'.webp'],ready,done,build:"__BUILD_ID__",
+ return {initial,texture,data,sounds:__SOUNDS__,card:id=>urls['card-'+id+'.webp'],ready,done,build:"__BUILD_ID__",
    finish(){clearInterval(timer);panel.remove()},
    fail(error){
      clearInterval(timer);console.error(error)
