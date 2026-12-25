@@ -13,7 +13,7 @@ const assert=require('node:assert/strict')
    await p.route('**/game.js',async r=>{
      const response=await r.fetch()
      const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replaceAll('gl.compileAsync(','Promise.resolve(')+
-       '\nwindow.current=()=>[course,id,host,revision,others.size,low];window.spot=()=>[sim.p.x,sim.p.z];window.requestCourse=course=>socket.send(JSON.stringify({revision,course}))'
+       '\nwindow.events=events;window.current=()=>[course,id,host,revision,others.size,low];window.spot=()=>[sim.p.x,sim.p.z];window.requestCourse=course=>socket.send(JSON.stringify({revision,course}))'
      await r.fulfill({response,body})
    })
    await p.goto(url)
@@ -67,6 +67,15 @@ const assert=require('node:assert/strict')
  await guest.click('#menu')
  await guest.getByRole('button',{name:'Launch',exact:true}).click()
  assert.deepEqual(await guest.evaluate(()=>spot()),[24,3])
+ await guest.click('#menu')
+ await guest.click('[data-tab=course]')
+ await guest.click('#courses button:nth-of-type(5)')
+ await late.waitForFunction(()=>current()[0]===4)
+ assert.equal(await late.title(),'Ridgeline RC • The Backyard')
+ await guest.click('#menu')
+ await guest.getByRole('button',{name:'Backyard Scramble',exact:true}).click()
+ const [startX,startZ]=await guest.evaluate(()=>[spot()[0]-events.find(e=>e.id===4).start.x,spot()[1]-events.find(e=>e.id===4).start.z])
+ assert.ok(Math.hypot(startX,startZ)<1,'Scramble shortcut')
  assert.deepEqual(errors,[])
  console.log('Host permissions, synchronized course, late join, handoff and return passed')
  }finally{await b.close()}

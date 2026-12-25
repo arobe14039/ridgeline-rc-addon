@@ -125,10 +125,10 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,mat,grain,paint,ra
      const a=k*2.4,d=sqrt(k/26)*r*.8,tall=r*(1+rand()*1.3)
      rod(stem,[x+cos(a)*d*.6,y+h*.8,z+sin(a)*d*.6],[x+cos(a)*d*1.5,y+h+tall,z+sin(a)*d*1.5],.07,.04,5)
      const bloom=k%3===0
-     if(bloom)for(let j=0;j<6;j++)ball(i%2?red:yellow,x+cos(a)*d*1.5+cos(j*1.05)*.3,y+h+tall+(j%2)*.14,z+sin(a)*d*1.5+sin(j*1.05)*.3,.27,1,.8,1)
+     if(bloom)for(let j=0;j<6;j++)ball(i%2?red:yellow,x+cos(a)*d*1.5+cos(j*1.05)*.3,y+h+tall+(j%2)*.14,z+sin(a)*d*1.5+sin(j*1.05)*.3,.27,1,.8,1,6)
      for(let j=0;j<(bloom?1:3);j++){
        const b=a+j*2.1+rand(),up=bloom?.35:.45+j*.24
-       ball(leafy,x+cos(a)*d*(.6+.9*up)+cos(b)*.35,y+h*.9+tall*up,z+sin(a)*d*(.6+.9*up)+sin(b)*.35,.5,1,.22,.8)
+       ball(leafy,x+cos(a)*d*(.6+.9*up)+cos(b)*.35,y+h*.9+tall*up,z+sin(a)*d*(.6+.9*up)+sin(b)*.35,.5,1,.22,.8,6)
      }
    }
  })

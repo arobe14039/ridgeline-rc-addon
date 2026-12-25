@@ -28,7 +28,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  })
  const {writeFileSync}=require('node:fs')
  const shot=async name=>{if(process.env.SHOTS)writeFileSync(process.env.SHOTS+'/'+name+'.jpg',Buffer.from((await page.evaluate(()=>shoot())).split(',')[1],'base64'))}
- for(const course of [0,1,2,3]){
+ for(const course of [0,1,2,3,4]){
    await page.goto((process.env.GAME_URL||'http://localhost:3000')+'/?room=look-'+course+'-'+Date.now()+'&course='+course)
    await page.waitForFunction(()=>window.tick&&document.querySelector('#players').textContent.includes('ONLINE'))
    for(const [name,i] of [['truck',0],['jeep',1],['racer',3],['heli',2],['plane',5]]){

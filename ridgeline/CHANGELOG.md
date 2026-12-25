@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.38.0
+
+- New course: **The Backyard**, a home-built RC park behind the house. Tires carve ruts in a deep mud bog, mud builds up on your paint, and the paddling pool washes it off.
+- Six competition crawls: Hog Wallow (mud bog), The Rockery (rock garden), Frame Twister (logs over mud holes), The Widowmaker (hill climb), Tank Trap (muddy canyon) and Lumber Yard (cinder blocks, planks, a pallet and a log ladder).
+- Backyard Scramble, a rutted dirt circuit with rollers, a tabletop, a mud splash, a double and a washboard, with lap times and ghosts for trucks and the Apex.
+- A patio runway and Backyard Rings for the plane.
+- About a hundred loose things to knock around: cones, soda cans, batteries, balls, bricks, paint pots, rubber ducks, flamingos and more. Gnomes, flower pots, garden lights and chair legs stay put.
+
 ## 1.37.0
 
 - Winch points, wind socks, sign poles, cacti, bunting poles, arches, track legs and turbo housings are now solid. The wooden train is solid too.

@@ -36,7 +36,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
    await page.evaluate(()=>document.getElementById('still').remove())
  }
  const text=id=>page.textContent('#'+id)
- const start=+(process.env.COURSE??1),names=['Canyon Rings','Countertop Rings','Bedroom Rings','Training Rings']
+ const start=+(process.env.COURSE??1),names=['Canyon Rings','Countertop Rings','Bedroom Rings','Training Rings','Backyard Rings']
  await page.goto((process.env.GAME_URL||'http://localhost:3000')+'/?room=plane-'+start+'-'+Date.now()+'&course='+start)
  await page.waitForFunction(()=>window.tick&&document.querySelector('#players').textContent.includes('ONLINE'))
  // A car parked anywhere hands over to a plane waiting on a runway.

@@ -10,7 +10,7 @@ import {cupPath,cupStarts,tablePlaces,surface,paperHeight} from '../ridgeline/ap
 import {runways,RUNWAY} from '../ridgeline/app/rings.js'
 import {crawls} from '../ridgeline/app/crawls.js'
 import {places} from '../ridgeline/app/world.js'
-import {buildYard,liquidAt,yardPlaces,scrambleLine,laneHalf} from '../ridgeline/app/yard.js'
+import {buildYard,liquidAt,yardPlaces,scramble,laneHalf} from '../ridgeline/app/yard.js'
 import {tune} from '../ridgeline/app/tuning.js'
 import {anchors} from '../ridgeline/app/shared.js'
 import {sharedRoom} from '../ridgeline/app/room.js'
@@ -37,7 +37,7 @@ test('fixed posts leave every racing line, crawl, runway and start clear',()=>{
    if(t< -.3||t>s.len+.3||o.y1<s.y+.1||o.y0>s.y+1.4)continue
    assert.ok(abs((o.z-s.z)*s.dx-(o.x-s.x)*s.dz)>s.half+o.r,`Speedway ${o.x},${o.z}`)
  }
- for(const o of posts[4])if(o.y0<2)assert.ok(scrambleLine.every(p=>hypot(p.x-o.x,p.z-o.z)>laneHalf+o.r),`Scramble ${o.x},${o.z}`)
+ for(const o of posts[4])if(o.y0<2)assert.ok(scramble.every(p=>hypot(p.x-o.x,p.z-o.z)>laneHalf+o.r),`Scramble ${o.x},${o.z}`)
  // Scripted routes: the ridge run and the lap of camp on the home screen.
  for(const o of posts[0]){
    for(let z=0;z>-60;z--)assert.ok(hypot(48-6*sin(z*.115)-o.x,z-o.z)>2.5,`ridge ${o.x},${o.z}`)

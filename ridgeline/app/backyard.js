@@ -31,7 +31,7 @@ function coat(rig){
      s.fragmentShader='varying vec3 muckLocal;varying float muckHigh;uniform float muck;uniform sampler2D muckNoise;float muckCover=0.;\n'+s.fragmentShader
        .replace('#include <color_fragment>',`#include <color_fragment>
        float muckSpot=texture2D(muckNoise,muckLocal.xz*.31+muckLocal.y*.23).r*.6+texture2D(muckNoise,muckLocal.zy*1.3+.4).r*.4;
-       muckCover=smoothstep(.0,.16,muck*1.25-.55*smoothstep(-.5,.9,muckHigh)-(1.-muckSpot)*.75+.04*muck)*step(.01,muck);
+       muckCover=smoothstep(.0,.16,muck*1.25-.8*smoothstep(-.5,.9,muckHigh)-(1.-muckSpot)*.75+.04*muck)*step(.01,muck);
        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.105,.058,.028)*(.7+.7*muckSpot),muckCover*.94);`)
        .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
        roughnessFactor=mix(roughnessFactor,.5+.4*muckSpot,muckCover);`)
@@ -155,8 +155,8 @@ export function* backyardSteps(props){
    const before=earth.onBeforeCompile
    earth.onBeforeCompile=s=>{
      before(s)
-     s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',`roughnessFactor*=mix(.42,1.,smoothstep(.012,.09,vColor.r));
-     #include <normal_fragment_begin>`)
+     s.fragmentShader=s.fragmentShader.replace('#include <metalnessmap_fragment>',`roughnessFactor*=mix(.42,1.,smoothstep(.012,.09,vColor.r));
+     #include <metalnessmap_fragment>`)
    }
    earth.customProgramCacheKey=()=>'yard-earth'
  }
@@ -181,7 +181,7 @@ export function* backyardSteps(props){
  const add=(g,m,x,y,z,rx=0,ry=0,rz=0)=>put(g.applyMatrix4(matrix.makeRotationFromEuler(euler.set(rx,ry,rz,'YXZ')).setPosition(x,y,z)),m,x,z)
  const box=(m,x,y,z,w,h,d,r=0,rx=0,ry=0,rz=0)=>add(r?new RoundedBoxGeometry(w,h,d,2,r):new T.BoxGeometry(w,h,d),m,x,y,z,rx,ry,rz)
  const cylinder=(m,x,y,z,r,h,sides=24,top=r)=>add(new T.CylinderGeometry(top,r,h,sides),m,x,y,z)
- const ball=(m,x,y,z,r,sx=1,sy=1,sz=1)=>add(new T.SphereGeometry(r,24,16).scale(sx,sy,sz),m,x,y,z)
+ const ball=(m,x,y,z,r,sx=1,sy=1,sz=1,sides=24)=>add(new T.SphereGeometry(r,sides,sides/2+2).scale(sx,sy,sz),m,x,y,z)
  const tube=(m,points,r,segments=points.length*8,sides=8)=>put(new T.TubeGeometry(new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p))),segments,r,sides),m,points[0][0],points[0][2])
  // Collect the parts of one loose object around its own origin.
  const piece=draw=>{target=[];draw();const parts=target;target=null;return parts}
@@ -340,7 +340,10 @@ export function* backyardSteps(props){
      s.fragmentShader='varying vec3 mudAt;uniform sampler2D mudField,mudNoise;uniform vec4 mudBox;float mudLump;\n'+s.fragmentShader
        .replace('#include <color_fragment>',`#include <color_fragment>
        mudLump=texture2D(mudNoise,mudAt.xz*.09).r*.55+texture2D(mudNoise,mudAt.zx*.41).r*.45;
-       diffuseColor.rgb*=.55+.95*mudLump;`)
+       diffuseColor.rgb*=.55+.95*mudLump;
+       #ifdef LAMBERT
+       diffuseColor.rgb=mix(vec3(.13,.13,.15),diffuseColor.rgb*.8,smoothstep(.4,.52,mudLump));
+       #endif`)
        .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
        roughnessFactor=mix(.1,.62,smoothstep(.42,.62,mudLump));`)
        .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
