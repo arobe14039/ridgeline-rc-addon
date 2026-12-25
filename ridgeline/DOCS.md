@@ -50,7 +50,7 @@ A lobby closes when its last driver leaves. Lobby names are visible to anyone wh
 
 Use **Fullscreen** on the home screen or under Settings in the game menu to fill the screen. Press it again to leave fullscreen, or use Escape on desktop. Some mobile browsers and embedded game windows do not support fullscreen; open the game in its own browser tab if the browser blocks it.
 
-Use **Speed** under Settings to switch between MPH and KM/H. MPH is the default. The driving display and garage both follow it.
+Use **Speed** under Settings to switch between MPH and KM/H. MPH is the default. The driving display and garage both follow it. Shown speeds are scaled to half of the physics speed, to match how fast the small cars look. This does not change how anything drives.
 
 ## Local split screen
 
