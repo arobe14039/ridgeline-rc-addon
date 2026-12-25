@@ -40,7 +40,7 @@ export class Motorbike extends Crawler{
    for(let i=0;i<130;i++)this.step(0,0,true)
  }
  step(gas,steering,brake=false,low=false,chassis,airPitch=0,airRoll=0){
-   const m=this.model,d=m.drive,dt=STEP,{q,p,v,omega}=this,[inertiaX,inertiaY,inertiaZ]=m.inertia
+   const m=this.model,d=m.drive,dt=STEP,power=this.power??1,hold=this.hold??1,{q,p,v,omega}=this,[inertiaX,inertiaY,inertiaZ]=m.inertia
    const base=this.supportHeight||this.height
    const h=(x,z)=>base(x,z,p.y)
    gas=clamp(+gas||0,-1,1);steering=clamp(+steering||0,-1,1)
@@ -70,7 +70,7 @@ export class Motorbike extends Crawler{
    const ask=brake?0:gas
    this.throttle+=clamp(ask-this.throttle,-d.ramp*2*dt,d.ramp*dt)
    if(!ask)this.throttle=0
-   const target=this.throttle*(this.throttle<0?2.6:low?d.low:d.high)
+   const target=this.throttle*(this.throttle<0?2.6:low?d.low:d.high)*power
 
    const force=new V(0,-G,0),torque=new V()
    const apply=(r,f)=>{force.add(f);torque.add(new V().crossVectors(r,f))}
@@ -133,7 +133,7 @@ export class Motorbike extends Crawler{
      w.shear.projectOnPlane(n).addScaledVector(forward,slip*dt).addScaledVector(side,lateral*dt).multiplyScalar(1/(1+abs(w.speed)*dt/.3))
      // Knobs under a locked or spinning rear wheel stop holding sideways.
      const loose=index?this.driftMix*.5:0
-     const limit=(1-loose)*tractionLimit(load/2,d.grip,patchGrip(base.grip,X,Z,fx,fz,m.width),slip,lateral,speed)*2
+     const limit=hold*(1-loose)*tractionLimit(load/2,d.grip,patchGrip(base.grip,X,Z,fx,fz,m.width),slip,lateral,speed)*2
      const stiffness=d.stiffness??105
      const tire=w.shear.clone().multiplyScalar(-stiffness*1.6).addScaledVector(forward,-5*slip).addScaledVector(side,-9*lateral)
      const across=tire.dot(side),along=tire.dot(forward),used=hypot(along,across/(1+(SHOULDER-1)*(1-this.driftMix)))
@@ -155,7 +155,7 @@ export class Motorbike extends Crawler{
    const clamping=[hard&&!sliding?9*clamp(1+(pitch+.1)*6,0,1):0,hard?sliding?16:6:0]
    this.driftMix+=clamp((sliding?1:0)-this.driftMix,-5*dt,9*dt)
    front.speed-=front.reaction*dt/FRONT_SPIN
-   const pulling=clamp((target-this.drive)*(low?8:3.4),-9,11.4)*d.thrust*clamp(1-(pitch-.85)*4,0,1)*(abs(lean)>.25&&!this.down?clamp(1.5-(this.drive-pace)/3,.12,1):1)
+   const pulling=clamp((target-this.drive)*(low?8:3.4),-9,11.4)*d.thrust*power*clamp(1-(pitch-.85)*4,0,1)*(abs(lean)>.25&&!this.down?clamp(1.5-(this.drive-pace)/3,.12,1):1)
    const was=this.drive
    this.drive+=dt*((ask?pulling:0)-rear.reaction-d.loss*this.drive)/REAR_SPIN
    const engine=!ask?(this.freewheel?.2:d.drag*.45):0

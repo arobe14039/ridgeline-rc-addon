@@ -3,9 +3,9 @@ const {createHash}=require('node:crypto')
 // One build revision detects updates. Each resource has its own immutable URL.
 const files=[
  'wings.js','rings.js','airplane.js','biplane.js','airfield.js','render.js','quality.js','lighting.js','surface.js',
- 'network.js','flight.js','hoist.js','lab.js','camera.js','metrics.js','benchmark.js','showcase-k10.jpg','showcase-apex.jpg','showcase-cup.jpg','split.js','height.js','helicopter.js','shared.js','props.js','debris.js','rescue.js','trials.js','ghost.js','times.js','driver.js','touch.js','menu.js','units.js','challenge.js','pins.js','crawls.js','gates.js','rally.js','rallyscape.js','race.js','racing.js',
+ 'network.js','flight.js','hoist.js','lab.js','camera.js','metrics.js','benchmark.js','showcase-k10.jpg','showcase-apex.jpg','showcase-cup.jpg','split.js','height.js','helicopter.js','shared.js','props.js','debris.js','rescue.js','trials.js','ghost.js','times.js','driver.js','touch.js','menu.js','units.js','challenge.js','pins.js','crawls.js','gates.js','rally.js','rallyscape.js','race.js','racing.js','items.js','effects.js','itemmodels.js','raceitems.js','sounds/items.js',
  'jolt.js','vendor/jolt-1.1.2.js','vendor/JOLT-LICENSE.txt',
- 'kitchen.js','offroad.js','offroadscape.js','tops.js','workshop.js','tabletop.js','playroom.js','yard.js','backyard.js','garden.js','finds.js','scans.js','scans.bin','scans-kitchen.bin','stunts.js','bedroom.js','toys.js','kitchen.jpg','oak.jpg','red-rock.jpg','workshop.jpg','playroom.jpg','backyard.jpg','game.js','home.js','audio.js','ground.js','garage.js','tuning.js','physics.js','drivetrain.js','driveline.js','vehicle.js','midget.js','jeep.js','gymkhana.js','sportsman.js','livery.js','kdx.js','motorbike.js','models.js','weather.js','world.js',
+ 'kitchen.js','offroad.js','offroadscape.js','tops.js','workshop.js','tabletop.js','playroom.js','yard.js','backyard.js','garden.js','finds.js','scans.js','scans.bin','scans-kitchen.bin','scans-items.bin','stunts.js','bedroom.js','toys.js','kitchen.jpg','oak.jpg','red-rock.jpg','workshop.jpg','playroom.jpg','backyard.jpg','game.js','home.js','audio.js','ground.js','garage.js','tuning.js','physics.js','drivetrain.js','driveline.js','vehicle.js','midget.js','jeep.js','gymkhana.js','sportsman.js','livery.js','kdx.js','motorbike.js','models.js','weather.js','world.js',
  'node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js',
  'node_modules/three/examples/jsm/utils/BufferGeometryUtils.js',
  'node_modules/three/build/three.module.js','node_modules/three/build/three.core.js',
@@ -133,7 +133,11 @@ hub.on('connection',(s,r)=>{
  s.send(JSON.stringify(s.id))
  room.race?.join(s,params.get('seat'))
  announce(room)
- if(room.race)s.send(JSON.stringify({race:room.race.snapshot()}))
+ if(room.race){
+   s.send(JSON.stringify({race:room.race.snapshot()}))
+   const things=room.race.allThings
+   if(things)s.send(JSON.stringify({items:things}))
+ }
  room.shared.welcome(s)
  s.on('close',()=>{
    room.shared.release(s)
@@ -174,8 +178,9 @@ let cpu=process.cpuUsage(),start=performance.now(),samples=[],worldMs=0
 setInterval(()=>{
  const begin=profile?performance.now():0
  for(const {drivers,shared,race} of rooms.values()){
-   const news=race?.tick()
+   const news=race?.tick(),things=race?.things()
    if(news){const text=JSON.stringify({race:news});for(const s of drivers)if(s.readyState===1)s.send(text)}
+   if(things){const text=JSON.stringify({items:things});for(const s of drivers)if(s.readyState===1)s.send(text)}
    const stepStart=profile?performance.now():0
    shared.advance(1/30)
    if(profile)worldMs+=performance.now()-stepStart

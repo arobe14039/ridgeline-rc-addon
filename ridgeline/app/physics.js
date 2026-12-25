@@ -73,6 +73,8 @@ export class Crawler {
   step(gas,steering,brake=false,low=false,chassis=localChassis,airPitch=0,airRoll=0){
     const {shell,radius}=this.model
     const d=this.model.drive
+    // Race items change these for a moment: motor strength and tire grip.
+    const power=this.power??1,hold=this.hold??1
     const dt=STEP,base=this.supportHeight||this.height,{q,p,v,omega}=this
     // Layered courses read the chassis height to tell a deck from a bridge overhead.
     const h=(x,z)=>base(x,z,p.y)
@@ -157,7 +159,7 @@ export class Crawler {
         .multiplyScalar(1/(1+abs(w.speed)*dt/PATCH))
       const rear=racing&&w.z>0
       const slide=rear?(this.driftMix*(.68-.53*slideAssist)+(1-this.driftMix)*.18*min(1,pace/8)*abs(this.throttle*steering)):0
-      const limit=(1-slide)*tractionLimit(w.load,d.grip,patchGrip(h.grip,X,Z,fx,fz,this.model.width),slip,lateral,speed)
+      const limit=hold*(1-slide)*tractionLimit(w.load,d.grip,patchGrip(h.grip,X,Z,fx,fz,this.model.width),slip,lateral,speed)
       const stiffness=d.stiffness??105
       const tire=w.shear.clone().multiplyScalar(-stiffness).addScaledVector(forward,-4*slip).addScaledVector(side,-5*lateral)
       if(tire.length()>limit){
@@ -198,7 +200,7 @@ export class Crawler {
       }
     }
     // Locked transfer case, reflected motor inertia, back EMF and ESC drag brake.
-    const target=this.throttle*(low?d.low:d.high)
+    const target=this.throttle*(low?d.low:d.high)*power
     if(racing){
       const support=min(1,this.wheels.reduce((n,w)=>n+w.load,0)/9.81)
       // Rate damping limits spin without cancelling the lateral slide.
@@ -214,7 +216,7 @@ export class Crawler {
       torque.addScaledVector(nose,-rollRate*gain*this.model.inertia[2])
     }
     if(drift)brake=false
-    const motor=d.thrust*clamp((target-this.drive)*(low?10:3),low?-15:-10,low?15:10)
+    const motor=power*d.thrust*clamp((target-this.drive)*(low?10:3),low?-15:-10,low?15:10)
     this.drive+=dt*((gas&&!brake?motor:0)-reaction-d.loss*this.drive)/d.spinMass
     if(!gas||brake){
       const drag=(brake?24:this.freewheel?.25:d.drag*(low&&profile?profile.hold:1))*dt/d.spinMass
