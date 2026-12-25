@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.33.0
+
+- The Swift A1 has new, easier flying controls. The left stick rolls and pitches, LB and RB are the rudder, and the triggers are throttle and slow.
+- Turns are slower and smoother: roll a little, let go and the plane holds the turn, then levels itself. Pull back to turn harder.
+- On the keyboard, the arrows or number pad are the stick and A / D are the rudder. Hold a direction for rolls and loops. Space is no longer needed.
+- The right bumper no longer opens the controls page while you fly.
+- The rings are larger. Ring times start fresh, because the plane handles differently.
+
+## 1.32.0
+
+- Every vehicle in the menu now shows a picture, rendered from its real model with factory paint.
+
+## 1.31.1
+
+- Fixed a thin black and white line that crossed the track and other surfaces on High and Ultra graphics.
+
 ## 1.31.0
 
 - Added the Swift A1, a stunt plane that takes off, flies and lands on every course. Pick it in the Vehicle tab.

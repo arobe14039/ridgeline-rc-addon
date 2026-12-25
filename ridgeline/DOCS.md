@@ -111,12 +111,14 @@ Choose **Swift A1** in the Vehicle tab on any course. It waits on the nearest ru
 | --- | --- | --- | --- |
 | Throttle | W | RT | Throttle |
 | Slow down, flaps, brakes | S | LT | Slow |
-| Bank and turn | A / D | Left stick left / right | Slide the wheel sideways |
-| Climb and dive | Down / Up arrow | Left stick back / forward | Slide the wheel down / up |
-| Flips and rolls | Space or Shift with a direction | Stick all the way over | Wheel all the way over |
+| Roll | Left / Right arrow, numpad 4 / 6 | Left stick left / right | Slide the wheel sideways |
+| Climb and dive | Down / Up arrow, numpad 5 / 8 | Left stick back / forward | Slide the wheel down / up |
+| Rudder | A / D | LB / RB | |
 | Back to a runway | R | B | Recover button |
 
-Part stick banks and climbs, and the plane levels itself when you let go. With the stick all the way over it keeps rolling or looping until you ease off. Hold two directions on the keyboard for a corkscrew. The readout beside **ALT** says when you are at stunt height. Rolls and loops start above 4.5 game units, and outside loops, nose down, above 15.
+The stick sets how fast the plane rolls and pitches. To turn, roll to one side and let go: the plane holds the bank, comes round, and slowly levels itself. Pull back while banked to tighten the turn. The rudder swings the nose for small corrections and steers on the ground. With two players on one keyboard, A / D and Left / Right roll instead.
+
+Keep holding the stick for a roll or a loop. The readout beside **ALT** says when you are at stunt height, 4.5 game units. Below it the plane will not roll over. Outside loops, nose down, need 15.
 
 To land, line up with a runway and hold the slow control. The flaps come out and the plane settles by itself. Hitting scenery, or the ground too hard, ends the flight and puts you back on the nearest runway. At the edge of a course the plane turns itself around.
 

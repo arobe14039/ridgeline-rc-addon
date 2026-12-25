@@ -112,6 +112,11 @@ function check(boxes,width,height,touch,label){
  assert.ok(await desk.evaluate(()=>document.activeElement.closest('#vehicles')))
  await desk.keyboard.press('Escape')
  assert.equal(await desk.isVisible('#panel'),false)
+ // Every vehicle card shows its own picture.
+ await desk.click('#menu');await desk.click('[data-tab=vehicle]')
+ const shots=await desk.evaluate(async()=>{const list=[...document.querySelectorAll('#vehicles button')].map(b=>b.querySelector('img'));await Promise.all(list.map(i=>i?.decode()));return list.map(i=>i?.naturalWidth?i.src:null)})
+ assert.ok(shots.length>=5&&shots.every(Boolean)&&new Set(shots).size===shots.length,'each vehicle needs its picture: run tools/vehicle-cards.cjs')
+ await desk.click('#close')
  // Speeds start in MPH. The switch changes the display and garage, and is kept.
  const speeds=()=>desk.evaluate(()=>{document.querySelector('#garageBtn').click();const text=document.querySelector('#gvalues .gstat').textContent;document.querySelector('#gcancel').click();return [document.querySelector('#speedUnit').textContent,parseFloat(text.match(/([\d.]+) (mph|km\/h)/)[1]),RegExp.$2]})
  const [unit,miles,garageUnit]=await speeds()
