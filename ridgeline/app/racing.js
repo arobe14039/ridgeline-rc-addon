@@ -1,8 +1,10 @@
 // Race mode in the browser: lobby, start, gates, places, results. The rules are in
 // race.js and the room server has the last word on phases and points.
-import {setupSteps,raceBias,cups,levels,tracks,finishOf,grid,roadSpot,respawnAt,gateAt,Tracker,progress,order,standings,nth,racingLine} from './race.js'
+import {stepsFor,raceBias,cups,levels,trackOf,finishOf,grid,roadSpot,respawnAt,gateAt,Tracker,progress,order,standings,nth,racingLine} from './race.js'
 import {crossing,clock,gap} from './trials.js'
 import {pilot} from './playroom.js'
+import {pass} from './rings.js'
+import {airSpot,racePilot,Rush,jostle} from './airrace.js'
 import {button,nextFocus,regain,selected} from './menu.js'
 const {max,min,floor}=Math
 const $=id=>document.getElementById(id)
@@ -17,10 +19,10 @@ const PHANTOM=2000
 export function createRacing({guest,names,notes,card,thumb,send,choose,place,sound,open,leave,split,copyLink,code,selection,change}){
  let info=null,self=0,host=false,startAt=null,shown=null,beeps=0,arriving=0
  let passed=0,sent=0,crossings=[],last=null,missed=false,tracker=null,safe=0,wrong=0,off=0,tipped=0,phantom=0
- let ranks=[],rankClock=0,note='',call=null,callUntil=0,finished=false,unheard=0,running='',watching=null,key=''
+ let ranks=[],rankClock=0,note='',call=null,callUntil=0,finished=false,unheard=0,running='',watching=null,key='',rush=null,nav={},stray=0,flash=-1
  const stage=$('raceStage'),body=document.body
  const me=()=>info?.drivers.find(d=>d.id===self)
- const cup=()=>cups[info.cup],race=()=>cup().races[info.round],track=()=>tracks[race().course]
+ const cup=()=>cups[info.cup],race=()=>cup().races[info.round],track=()=>trackOf(race()),air=()=>!!race().air
  const lapOf=n=>min(race().laps,max(1,1+floor((n-1)/track().gates.length)))
  const staged=()=>!!info&&['lobby','results','final'].includes(info.phase)
  function announce(text,seconds=1.4,tone=''){
@@ -36,9 +38,9 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
  function flush(){for(;sent<crossings.length;sent++)send({gate:sent+1,at:crossings[sent]})}
  function begin(mine){
    passed=mine?.gates??0;crossings=Array(passed).fill(0);sent=passed
-   last=null;missed=false;finished=mine?.time!=null;safe=passed?gateAt(track(),passed-1):0
-   tracker=new Tracker(track());wrong=off=tipped=0;note='';beeps=0;startAt=null;phantom=0
-   if(mine?.racing)place(passed?roadSpot(track(),respawnAt(track(),passed,safe)):grid(track(),mine.slot))
+   last=null;missed=false;finished=mine?.time!=null;safe=passed&&!air()?gateAt(track(),passed-1):0
+   tracker=air()?null:new Tracker(track());rush=air()?new Rush(track()):null;nav={lost:true};stray=0;flash=-1;wrong=off=tipped=0;note='';beeps=0;startAt=null;phantom=0
+   if(mine?.racing)place(air()?airSpot(track(),passed,mine.slot):passed?roadSpot(track(),respawnAt(track(),passed,safe)):grid(track(),mine.slot))
  }
  function receive(next,id,lag,isHost){
    const before=info
@@ -61,7 +63,7 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
        else choose(mine.car,true)
      }else if(mine.car!==selection()&&(before.cup!==info.cup||performance.now()-picked>800)){setupIndex=-1;choose(mine.car)}
      const slot=info.drivers.filter(d=>d.id).indexOf(mine)
-     if(now!==running||before?.phase!=='lobby')place(grid(tracks[cup().races[0].course],slot))
+     if(now!==running||before?.phase!=='lobby')place(grid(trackOf(cup().races[0]),slot))
    }else if(now.endsWith('race')&&(now!==running||!before)){
      if(mine?.racing){parts=mine.setup??[0,0,0];choose(mine.car,true)}
      begin(mine);arriving=phase==='load'?3:0
@@ -85,19 +87,34 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
    }
  }
  // Runs on physics steps. `at` is the wall clock of this step, in ms.
- function step(sim,at){
+ function step(sim,at,dt,others){
    if(!live()||watching)return
    const {p}=sim,a=last,{gates}=track(),n=gates.length
    last={x:p.x,y:p.y,z:p.z}
+   if(rush)fly(sim,dt,others)
    if(finished||!a)return
    if(crossing(gates[passed%n],a,p)>=0)return crossed(at-startAt)
-   if(passed&&!missed)for(let k=1;k<4;k++)if(crossing(gates[(passed+k)%n],a,p)>=0)missed=true
+   if(air()){
+     const ring=gates[passed%n],near=missed?null:pass(ring,a,p)
+     if(near&&near.off<ring.radius*4)missed=true
+   }else if(passed&&!missed)for(let k=1;k<4;k++)if(crossing(gates[(passed+k)%n],a,p)>=0)missed=true
+ }
+ // Boost hoops, slipstream, and rivals close enough to touch.
+ function fly(sim,dt,others){
+   const hit=rush.step(sim,dt,others)
+   if(hit>=0){flash=hit;announce('Boost',.9,'good');sound.tone(990,.12);setTimeout(()=>sound.tone(1480,.2),90)}
+   if(!(performance.now()<phantom))for(const o of others)jostle(sim,o,dt)
  }
  const live=()=>info?.phase==='race'||info?.phase==='count'&&startAt!==null&&performance.now()>=startAt
  // Keep the last safe place, and notice a car that needs help. Returns true when
  // it should go back on the road by itself.
  function watch(sim,dt){
    if(!live()||finished||watching)return false
+   if(air()){
+     // Missed a hoop and still not through it, or sitting on the ground.
+     stray=missed||passed&&!sim.air?stray+dt:0
+     return stray>6
+   }
    const p=tracker.find(sim.p),up=1-2*(sim.q.x**2+sim.q.z**2),half=p.half??track().gates[0].half-3
    const onRoad=tracker.off<half+1.5&&sim.wheels.every(w=>w.load>.06)&&up>.7
    const speed=sim.v.x*p.dx+sim.v.z*p.dz
@@ -114,6 +131,10 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
  function recover(){
    if(!info||staged())return !!info
    if(!live()||watching)return true
+   if(air()){
+     place(airSpot(track(),passed,me()?.slot??0));last=null;missed=false;stray=0;rush.clear();nav.lost=true;phantom=performance.now()+PHANTOM
+     return true
+   }
    if(finished){place(roadSpot(track(),track().path[tracker.at].distance));return true}
    const t=track(),at=respawnAt(t,passed,safe)
    // Past the loop there can be a gate the car never drove through.
@@ -128,10 +149,13 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
    const mine=me()
    if(!live()&&info.phase!=='results'&&info.phase!=='final')return {gas:0,steering:0,brake:true,airPitch:0,airRoll:0}
    if(!finished)return staged()?{gas:0,steering:0,brake:true,airPitch:0,airRoll:0}:input
+   if(mine?.racing&&air())return {brake:false,airRoll:0,...autopilot(sim)}
    if(!mine?.racing||!tracker)return {gas:0,steering:0,brake:true,airPitch:0,airRoll:0}
    const auto=race().course===2?pilot(sim):racingLine(track(),sim,tracker,.6)
    return {gas:auto.gas,steering:auto.steering,brake:!!auto.brake,airPitch:auto.airPitch||0,airRoll:0}
  }
+
+ const autopilot=sim=>{const {gas,steering,pitch}=racePilot(sim,track(),nav,{gas:0,up:1});return {gas,steering,airPitch:pitch}}
 
  // ---- Places ------------------------------------------------------------------
  let where=()=>null
@@ -167,7 +191,7 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
    $('raceTime').textContent=clock(elapsed)
    const text=info.phase==='load'?info.drivers.some(d=>d.racing&&!d.bot&&!d.loaded&&d.id!==self)?'Waiting for all drivers':'Setting up the grid':!mine?.racing?'You join in the next race':
      info.closing!==null&&!finished?'Race ends in '+max(0,Math.ceil((closeAt-now)/1000))+' s':
-     finished?'Waiting for the others':missed?'Missed a checkpoint. '+hint():wrong>1?'Wrong way':off>1.5?'Off the track. '+hint():''
+     finished?'Waiting for the others':missed?(air()?'Missed a hoop. ':'Missed a checkpoint. ')+hint():wrong>1?'Wrong way':off>1.5?'Off the track. '+hint():rush?.draft>.5?'Slipstream':''
    if(text!==note){note=text;$('raceNote').textContent=text;$('raceNote').dataset.tone=missed||wrong>1||off>1.5?'bad':''}
    const rows=ranks.map((id,i)=>[id,i,info.drivers.find(d=>(d.id||'gone-'+d.slot)===id)]).filter(r=>r[2])
    const mark=rows.map(([id,i,d])=>id+d.name+(d.time!==null)).join()
@@ -262,8 +286,9 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
    target?.scrollIntoView({block:'nearest'})
  }
  function setupPanel(){
-   const done=setupIndex===setupSteps.length
-   const back=act(setupIndex?'Back':'Change car',()=>{
+   const steps=stepsFor(selection()),wings=cup().air
+   const done=setupIndex===3
+   const back=act(setupIndex?'Back':wings?'Change plane':'Change car',()=>{
      if(done)send({car:selection()})
      setupIndex--
      focusSetup(setupIndex<0?'car'+selection():'confirm')
@@ -271,7 +296,7 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
    const panel=make('section','rcar rsetup',
      make('div','rline',make('h3','',names[selection()]),back),picture(selection()))
    if(!done){
-     const options=setupSteps[setupIndex]
+     const options=steps[setupIndex]
      const cycle=dir=>{parts[setupIndex]=(parts[setupIndex]+dir+3)%3;focusSetup('confirm')}
      const arrow=dir=>{
        const b=act(dir<0?'‹':'›',()=>cycle(dir),dir<0?'prev':'next',{},'rarrow')
@@ -280,15 +305,15 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
      }
      panel.append(make('div','rline',arrow(-1),make('div','rchoice',
        make('small','',(setupIndex+1)+' / 3 · '+options[0]),make('b','',options[parts[setupIndex]+1])),arrow(1)))
-   }else panel.append(make('div','rsummary',...setupSteps.map((row,i)=>make('span','',row[parts[i]+1]))))
+   }else panel.append(make('div','rsummary',...steps.map((row,i)=>make('span','',row[parts[i]+1]))))
    const stats=make('div','rstats'),bias=raceBias(parts)
-   for(const [i,title] of ['Speed','Launch','Grip'].entries()){
+   for(const [i,title] of (wings?['Speed','Climb','Turning']:['Speed','Launch','Grip']).entries()){
      const v=bias[i],meter=make('i','')
      meter.style.setProperty('--value',50+v*20+'%')
      stats.append(make('div','',title,meter,make('b','',v?(v>0?'+':'')+v+'%':'Base')))
    }
    panel.append(stats)
-   if(!done)panel.append(act(setupIndex===2?'Lock setup':'Confirm '+setupSteps[setupIndex][0].toLowerCase(),()=>{
+   if(!done)panel.append(act(setupIndex===2?'Lock setup':'Confirm '+steps[setupIndex][0].toLowerCase(),()=>{
      setupIndex++
      if(setupIndex===3)send({setup:parts})
      focusSetup(setupIndex===3?'go':'confirm')
@@ -317,10 +342,10 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
    const list=make('ul','rlist',...present.map(d=>person(d,picture(d.car),make('b','',d.name),make('span','',names[d.car]),make('i',d.ready?'yes':'',d.ready?'Ready':d.setup?'Set':'Choosing'))))
    const go=alone?act('Start race',()=>send({ready:true}),'go',{icon:'flag'},'rgo'):mine.ready?act('Not ready',()=>send({ready:false}),'go',{},'rgo wait'):act('Ready',()=>send({ready:true}),'go',{icon:'flag'},'rgo')
    go.disabled=setupIndex!==3
-   const foot=make('div','rfoot',make('p','',setupIndex<0?'Pick a car to begin.':setupIndex<3?'Confirm tires, gearing and chassis. Each trade is 1%.':alone?extra?'You race computer drivers. Invite friends to take their places.':'You are the only driver so far. Invite friends or race alone.':ready+' of '+present.length+' ready. The race starts when everyone is.'),
+   const foot=make('div','rfoot',make('p','',setupIndex<0?(cup().air?'Pick a plane to begin.':'Pick a car to begin.'):setupIndex<3?'Confirm '+stepsFor(selection()).map(row=>row[0].toLowerCase()).join(', ').replace(/, ([^,]*)$/,' and $1')+'. Each trade is 1%.':alone?extra?'You race computer drivers. Invite friends to take their places.':'You are the only driver so far. Invite friends or race alone.':ready+' of '+present.length+' ready. The race starts when everyone is.'),
      host&&!alone&&setupIndex===3&&present.every(d=>d.setup)?act('Start now',()=>send({start:true}),'force',{}):null,go)
    show(head('Race lobby',host?'You host this race and pick the cup.':'The host picks the cup.'),
-     make('div','rbody',make('section','rcup',make('h3','','Cup'),cupsRow,strip()),setupIndex<0?make('section','rcar',make('h3','','Choose your car'),cars):setupPanel(),make('section','rpeople',make('h3','','Drivers'),list,make('h3','','Computer drivers'),computers)),foot)
+     make('div','rbody',make('section','rcup',make('h3','','Cup'),cupsRow,strip()),setupIndex<0?make('section','rcar',make('h3','',cup().air?'Choose your plane':'Choose your car'),cars):setupPanel(),make('section','rpeople',make('h3','','Drivers'),list,make('h3','','Computer drivers'),computers)),foot)
  }
  // Marks a computer driver.
  const cpu=d=>d.bot?make('small','','CPU'):null
@@ -380,5 +405,13 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
    get touring(){return staged()},
    get drives(){return !!info&&(info.phase==='lobby'||!!me()?.racing)},
    get phantom(){return performance.now()<phantom},
-   get live(){return live()}}
+   get live(){return live()},
+   get next(){return info&&air()&&!finished&&!staged()?track().gates[passed%track().gates.length]:null},
+   // The hoops to draw: the next one, and any boost hoop flown since last asked.
+   get hoops(){
+     if(!info||!air())return null
+     const hit=flash;flash=-1
+     const flown=watching?me()?.gates??info.drivers.find(d=>d.id===watching)?.gates??0:passed
+     return {track:track(),passed:flown,last:finishOf(race())-1,done:finished,hit,own:!watching}
+   }}
 }

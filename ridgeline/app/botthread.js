@@ -2,15 +2,17 @@
 import {parentPort} from 'node:worker_threads'
 import {STEP} from './physics.js'
 import {createField,ground} from './bots.js'
+import {createSquad,warmSky} from './pilots.js'
 const {floor,max,min}=Math
 // Share of one processor core that all computer drivers together may use. A slow
 // server gets smaller fields instead of slow motion.
 const SHARE=.5
 const fields=new Map()
 // Tries the race out for a moment, and keeps as many drivers as fit.
-function afford({course,laps,bots,level}){
- ground(course)
- const trial=createField({course,laps,bots,level});trial.go()
+const open=race=>race.air?createSquad(race):createField(race)
+function afford(race){
+ const {bots}=race
+ const trial=open(race);trial.go()
  for(let i=0;i<270;i++)trial.step()
  const start=performance.now()
  for(let i=0;i<90;i++)trial.step()
@@ -20,10 +22,10 @@ function afford({course,laps,bots,level}){
  return bots.filter((_,i)=>floor((i+1)*seats/n)>floor(i*seats/n))
 }
 parentPort.on('message',m=>{
- if(m.warm!==undefined)ground(m.warm)
+ if(m.warm!==undefined)(m.air?warmSky:ground)(m.warm)
  else if(m.load){
    fields.delete(m.room)
-   const bots=afford(m.load),field=createField({...m.load,bots})
+   const bots=afford(m.load),field=open({...m.load,bots})
    for(let i=0;i<120;i++)field.step()
    fields.set(m.room,{run:m.run,field,last:Date.now(),at:null})
    parentPort.postMessage({room:m.room,run:m.run,ready:bots.map(b=>b.id),rows:field.rows()})

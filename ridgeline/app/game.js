@@ -718,7 +718,8 @@ function connect(){
    if(other)scene.remove(other.p)
    others.set(uid,makeRig(scene,tune(base,settings)))
  }else if(settings.some((n,i)=>n!==other.model.settings[i])){
-   fitVehicle(other,tune(base,settings))
+   const model=tune(base,settings)
+   if(other.fly)other.model=model;else fitVehicle(other,model)
  }
  const rig=others.get(uid)
  const [height,qx,qy,qz,qw]=body
@@ -791,7 +792,7 @@ const home=createHome({ready:next=>driver.ready(next),enter(lobby){
 let tourFlight=null
 function tourStart(){
  idle=0;tourFlight=null
- const start=winged()?{...threshold(runways[course][0]),strip:true}:!sporty()&&routes[course].truck||routes[course]
+ const start=winged()?{...events.find(e=>e.ring&&e.course===course).start,strip:true}:!sporty()&&routes[course].truck||routes[course]
  safe=[start]
  teleport(start)
 }
@@ -1234,6 +1235,8 @@ function hud(){
  for(const r of runways[course]){m.save();m.translate(r.x,r.z);m.rotate(-r.a);m.fillRect(-RUNWAY.width/4,-RUNWAY.length/2,RUNWAY.width/2,RUNWAY.length);m.restore()}
  for(const ghost of trials.ghosts)marker(m,ghost.x,ghost.z,'#a9e8ff',1)
  if(!trials.active)for(const {course:c,gates:[g]} of events)if(c===course)marker(m,g.x,g.z,'#ff893e',1)
+ const hoop=race&&racing.next
+ if(hoop)marker(m,hoop.x,hoop.z,'#fff6e6',1.4)
  if(trials.next)marker(m,trials.next.x,trials.next.z,'#fff6e6',1.4)
  m.restore();vehicleArrow(m,160,160,0)
  m.font='bold 21px sans-serif';m.fillText('N',152+sin(a)*130,167-cos(a)*130)
@@ -1247,8 +1250,8 @@ const hints=$('hints')
 // Seconds of driving since the key reminders last changed.
 let driven=0
 function remind(){
- const list=winged()?activePad!==null?[['LS','Roll and climb'],['LB RB','Rudder'],['RT / LT','Throttle / slow'],['B','Runway']]
-   :[['W S','Throttle / slow'],['← →','Roll'],['↓ ↑','Climb / dive'],['A D','Rudder'],['R','Runway']]
+ const list=winged()?activePad!==null?[['LS','Roll and climb'],['LB RB','Rudder'],['RT / LT','Throttle / slow'],['B',race?'Back to hoop':'Runway']]
+   :[['W S','Throttle / slow'],['← →','Roll'],['↓ ↑','Climb / dive'],['A D','Rudder'],['R',race?'Back to hoop':'Runway']]
   :activePad!==null?selection===2?[['LS','Fly'],['RS','Turn'],['RT / LT','Up / down'],['X','Magnet'],['Y','Camera']]
    :[['RT / LT','Drive'],['A',sporty()?'Drift':'Brake'],['X','Shift'],['Y','Camera'],['B','Recover'],['☰','Menu']]
   :selection===2?[['W S','Fly'],['A D','Turn'],['Space','Rise'],['Shift','Lower'],['T','Magnet'],['Esc','Menu']]
@@ -1265,8 +1268,8 @@ function remind(){
 let activePad=null,previous=[],steps=createSteps()
 racing=createRacing({guest,send:packet=>{if(socket?.readyState===1)socket.send(JSON.stringify({revision,race:packet}))},
  names:fleetNotes.map(([title])=>title),notes:fleetNotes.map(([,,note])=>note),
- card:index=>boot.card(fleet[index].id),thumb:index=>boot.texture(['red-rock','workshop','playroom',,'backyard'][index]+'.jpg').src,
- choose(index,refit){if(index!==selection)choose(index);else if(refit){sim=createTruck(builds[index]);fitVehicle(car,sim.model)}},
+ card:index=>boot.card(fleet[index].id),thumb:index=>index===3?boot.card('training'):boot.texture(['red-rock','workshop','playroom',,'backyard'][index]+'.jpg').src,
+ choose(index,refit){if(index!==selection)choose(index);else if(refit){sim=createTruck(builds[index]);if(!car.fly)fitVehicle(car,sim.model)}},
  place(spot){if(low)shift();view=0;teleport(spot);safe=[spot]},
  sound,open:show,leave:leaveRoom,selection:()=>selection,
  split:()=>document.body.classList.contains('duo')?seats.leave():seats.join(null),
@@ -1477,7 +1480,7 @@ function frame(now){
  let airRoll=run||panel.open||atlas.open||home.active?0:steering
  let brake=keys[' ']||input.brake
  if(panel.open||atlas.open||$('performancePanel').open)gas=0
- if(race&&racing.on)({gas,steering,brake,airPitch,airRoll}=racing.controls(sim,{gas,steering,brake,airPitch,airRoll}))
+ if(race&&racing.on)({gas,steering,brake,airPitch,airRoll,rudder}=racing.controls(sim,{gas,steering,brake,airPitch,airRoll,rudder}))
  const touring=home.active,showing=touring||racing.touring
  if(touring){
    const auto=tour(dt,now)
@@ -1488,6 +1491,7 @@ function frame(now){
  rescue.update(scene,sim,dt,panel.open||atlas.open?0:input.reel||Number(!!keys.f)-Number(!!keys.q))
  groundPeers.length=0
  if(!joining)for(const peer of others.values())if(!peer.fly&&!passes(peer))groundPeers.push(peer)
+ const rivals=race&&winged()?[...others.values()].filter(o=>o.proxy&&!passes(o)).map(o=>o.proxy):[]
  const stepStart=performance.now()
  let impact=0
  struck=0
@@ -1512,6 +1516,7 @@ function frame(now){
      // Ride along with the leader.
      if(lead){sim.p.copy(lead.p);sim.q.copy(lead.q);sim.yaw=lead.yaw;sim.v.copy(lead.v)}
    }else if(winged()){
+     if(!race&&!trials.active)sim.rush=0
      soar(sim,STEP,{gas,steering,pitch:airPitch,rudder},zones[course])
      if(sim.trick||sim.touch||sim.crashed)flightNews()
      if(sim.crashed&&!home.active){recover();break}
@@ -1557,7 +1562,7 @@ function frame(now){
    impact=max(impact,hypot(vx-sim.v.x,vz-sim.v.z)-.16)
    for(const w of sim.wheels)impact=max(impact,(w.load-9)*.10)
    x=sim.p.x;z=sim.p.z;a=sim.yaw;speed=sim.v.length()
-   if(race)racing.step(sim,performance.now()-accumulator*1000)
+   if(race)racing.step(sim,performance.now()-accumulator*1000,STEP,rivals)
    trials.step(sim,rescue.attached&&(rescue.towed?'towed':'own'))
    if(run&&ticks>=90*180)break
    if(!lead&&!winged()&&(course===4?offYard(x,z,.8):course===2?offRoom(x,z,.6):course===1?offTable(x,z,.55):course?max(abs(x),abs(z))>extent-3:offWorld(x,z,3))){recover();break}
@@ -1571,7 +1576,7 @@ function frame(now){
    racing.update(uid=>others.get(uid)?.proxy?.p)
  }else remember()
  if(driven<12&&speed>1&&!touring&&!panel.open&&(driven+=dt)>=12)document.body.classList.add('settled')
- trials.draw(sim,dt,cam)
+ trials.draw(sim,dt,cam,race?racing.hoops:null)
  challenge.update(sim.p,!run&&!race&&!touring&&!joining&&!trials.active&&selection!==HELI&&!rescue.attached&&!panel.open&&!atlas.open)
  $('labHud').hidden=course!==3||car.fly||panel.open||atlas.open
  // Set, not eased: easing can never leave a position that is not a number, and

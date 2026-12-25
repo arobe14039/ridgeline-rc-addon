@@ -1,6 +1,6 @@
 // Runways, windsocks and hoops. Positions come from rings.js.
 import * as T from './node_modules/three/build/three.module.js'
-import {runways,RUNWAY,RING} from './rings.js'
+import {runways,RUNWAY,RING,GOLD} from './rings.js'
 const {sin,cos,PI,max,round,exp}=Math
 // Surface, grain, paint, edge line: packed dirt, grip tape, play mat, tarmac.
 const looks=[
@@ -80,7 +80,7 @@ export function buildAirfield(scene,course,height){
  }}
 }
 
-// Hoops for one ring course, plus an arrow that points the way when the next
+// Hoops for one ring course or flight race, plus an arrow that points the way when the next
 // hoop is out of view.
 export function createHoops(){
  const root=new T.Group(),hoop=new T.TorusGeometry(RING+.12,.115,12,72),band=new T.TorusGeometry(RING+.12,.15,10,6,PI/7)
@@ -92,7 +92,13 @@ export function createHoops(){
  const film=new T.Mesh(new T.CircleGeometry(RING,48),new T.MeshBasicMaterial({map:new T.CanvasTexture(canvas),transparent:true,depthWrite:false,side:T.DoubleSide,fog:false}))
  const arrow=new T.Group(),head=new T.Mesh(new T.ConeGeometry(.17,.5,4).rotateX(-PI/2),new T.MeshBasicMaterial({color:0xff7a2c,transparent:true,opacity:.95,depthTest:false}))
  head.scale.y=.45;head.renderOrder=5;arrow.add(head)
- let event=null,meshes=[],time=0,flash=null
+ // Boost hoops: slim gold rings with chevrons that run through them.
+ const goldRing=new T.TorusGeometry(GOLD+.08,.085,12,56),goldRim=new T.TorusGeometry(GOLD-.14,.03,8,56),chevron=new T.Shape()
+ for(const [i,[x,y]] of [[-.62,-.34],[0,.2],[.62,-.34],[.62,0],[0,.54],[-.62,0]].entries())i?chevron.lineTo(x,y):chevron.moveTo(x,y)
+ const arrowShape=new T.ShapeGeometry(chevron).rotateX(PI/2)
+ const gold=new T.MeshStandardMaterial({color:0xf2b632,emissive:0xc77a08,emissiveIntensity:.7,roughness:.28,metalness:.85,fog:false}),spent=new T.MeshStandardMaterial({color:0x8dffb0,emissive:0x8dffb0,emissiveIntensity:1.6,fog:false})
+ const streak=[0,1,2].map(()=>new T.MeshBasicMaterial({color:0xffd66b,transparent:true,depthWrite:false,side:T.DoubleSide,fog:false}))
+ let event=null,meshes=[],boosts=[],time=0,flash=null
  const v=new T.Vector3(),z=new T.Vector3(0,0,1)
  function show(scene,e){
    root.removeFromParent();arrow.removeFromParent()
@@ -107,31 +113,48 @@ export function createHoops(){
      // Candy stripes read as a hoop from any distance.
      for(let i=0;i<7;i++){const b=new T.Mesh(band);b.rotation.z=i*2*PI/7;o.add(b)}
      o.position.set(g.x,g.y,g.z);o.quaternion.setFromUnitVectors(z,v.set(g.dx,g.dy,g.dz))
+     o.userData.size=g.radius/RING
      root.add(o);return o
+   })
+   boosts=(e.boosts??[]).map(g=>{
+     const o=new T.Group();o.add(new T.Mesh(goldRing,gold),new T.Mesh(goldRim,gold))
+     // Flat arrows on the floor of the hoop, pointing the way through.
+     streak.forEach((m,i)=>{const a=new T.Mesh(arrowShape,m);a.position.set(0,-GOLD+.55,(i-1)*.75);o.add(a)})
+     o.position.set(g.x,g.y,g.z);o.lookAt(g.x+g.dx,g.y+g.dy,g.z+g.dz)
+     o.userData.glow=0;root.add(o);return o
    })
    root.add(film)
  }
  const white=look(0xfff6e4,.5,1)
  // next: index of the hoop to fly, or 0 before the start.
- function update(dt,next,plane,cam){
+ // On a lap (`left` hoops to go) the numbers wrap round and hoop 0 is a hoop too.
+ function update(dt,next,plane,cam,left){
    if(!event)return
    time+=dt
-   const aim=max(1,next)
+   const n=event.gates.length,laps=left!==undefined,aim=laps?left>0?next%n:-1:max(1,next)
    meshes.forEach((o,i)=>{
      if(!o)return
-     const gone=i<aim
+     // How many hoops from now. On a trial the first is also the last: draw one.
+     const k=laps?aim<0?-1:(i-aim+n)%n:i-aim,size=o.userData.size
+     const gone=k<0||laps&&k>=left||!laps&&k>0&&i===n-1&&aim===1
      o.visible=!gone||flash?.i===i
-     const m=i===aim?looks.next:i===aim+1?looks.after:looks.later
-     o.children.forEach((q,k)=>{q.material=flash?.i===i?looks.flash:k&&i===aim?white:m;q.visible=!k||i<=aim+1})
-     o.scale.setScalar(i===aim?1+.025*sin(time*5):1)
+     const m=!k?looks.next:k===1?looks.after:looks.later
+     o.children.forEach((q,j)=>{q.material=flash?.i===i?looks.flash:j&&!k?white:m;q.visible=!j||k<2})
+     o.scale.setScalar(size*(k?1:1+.025*sin(time*5)))
    })
    if(flash){
-     flash.t+=dt;meshes[flash.i]?.scale.setScalar(1+flash.t*1.7)
+     flash.t+=dt;meshes[flash.i]?.scale.setScalar(meshes[flash.i].userData.size*(1+flash.t*1.7))
      if(flash.t>.32)flash=null
+   }
+   streak.forEach((m,i)=>m.opacity=.25+.7*max(0,sin(time*7-i*1.3)))
+   for(const o of boosts){
+     o.userData.glow=max(0,o.userData.glow-dt*1.6)
+     o.children[0].material=o.children[1].material=o.userData.glow?spent:gold
+     o.scale.setScalar(1+o.userData.glow*.25)
    }
    const g=event.gates[aim]
    film.visible=!!g
-   if(g){film.position.set(g.x,g.y,g.z);film.quaternion.copy(meshes[aim].quaternion)}
+   if(g){film.position.set(g.x,g.y,g.z);film.quaternion.copy(meshes[aim].quaternion);film.scale.setScalar(g.radius/RING)}
    arrow.visible=!!g&&!!plane
    if(arrow.visible){
      // Only needed when the hoop is off to the side or behind.
@@ -143,5 +166,5 @@ export function createHoops(){
      arrow.visible=head.material.opacity>.03
    }
  }
- return {show,update,pass(i){flash={i,t:0}},get event(){return event}}
+ return {show,update,pass(i){flash={i,t:0}},boost(i){if(boosts[i])boosts[i].userData.glow=1},get event(){return event}}
 }

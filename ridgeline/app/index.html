@@ -126,7 +126,7 @@ body.staged>:is(header,#dash,#mapCorner,#hints,#touch,#cableStatus){display:none
 @media(hover:hover){.rfoot .rgo:not(.wait):hover{background:#ff8f57}}
 .rbody{overflow:auto;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#45505c transparent;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.6fr) minmax(250px,.9fr);align-content:start;gap:18px 26px;padding:8px var(--r) 20px var(--l)}
 .rbody h3{margin:0 0 10px;font:700 13px A;color:var(--dim)}
-.rcups{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rcups{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rcups button:last-child:nth-child(odd){grid-column:1/-1}
 .rcups button,.rcars button{display:flex;flex-direction:column;gap:5px;padding:14px;text-align:left;border:2px solid #ffffff1f;border-radius:12px;background:#1a232ddb}
 .rcups b,.rcars b{font:23px/1 B}.rbody button span:not(.shot){font:500 13px/1.3 A;color:var(--dim)}
 .rbody button[aria-pressed=true]{border-color:var(--hot);background:#4a2716e6}.rbody button:disabled{opacity:.55;cursor:default}

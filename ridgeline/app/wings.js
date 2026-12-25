@@ -34,7 +34,8 @@ export const balsa={...flight,
  rollRate:2.5,loopRate:2.15,rudder:1,turn:1.4,firm:7,carry:7
 }
 const planes={'balsa-biplane':balsa}
-export const flightOf=model=>planes[model?.id]??flight
+// A race brings its own table, so both planes are worth picking.
+export const flightOf=model=>model?.flight??planes[model?.id]??flight
 const AHEAD=.6
 // Small stick movements are fine adjustments, the last third is the hard roll.
 export const curve=x=>.4*x+.6*x*x*x
@@ -58,7 +59,7 @@ export function park(s,{x,z,a,y}){
  const h=s.height(x,z,y??Infinity)
  s.p.set(x,h+stance(flight,flight.rest),z)
  Object.assign(s,{air:false,wreck:0,crashed:false,pace:0,throttle:0,rotor:0,stickX:0,stickY:0,stunt:null,rudder:0,
-   climbOut:false,over:false,rolled:0,looped:0,trick:null,guided:false,fuselage:0,steer:0})
+   climbOut:false,over:false,rolled:0,looped:0,trick:null,guided:false,rush:0,fuselage:0,steer:0})
 }
 // Put the plane straight into the air, for restarts at a ring.
 export function launch(s,{x,y,z,a},speed=13){
@@ -240,7 +241,8 @@ export function soar(s,dt,{gas=0,steering=0,pitch=0,rudder=0},zone){
  const grip=1-exp(-dt*(1.2+6.3*control)),slip=1-clamp(dir.dot(fwd),-1,1)
  dir.lerp(fwd,grip).normalize()
  const flaps=gas<0&&!s.stunt?1-gas*1.5:1
- speed+=(flight.thrust*s.throttle-flight.drag*flaps*speed*speed-slip*speed*.9-5.2*dir.y)*dt
+ // `rush` is extra push from boost hoops and slipstreams, in races and trials.
+ speed+=(flight.thrust*(s.throttle+(s.rush||0))-flight.drag*flaps*speed*speed-slip*speed*.9-5.2*dir.y)*dt
  // Enough push to carry any loop over the top.
  if(s.stunt==='loop'&&speed<flight.carry)speed+=(flight.carry-speed)*dt*4
  speed=clamp(speed,.5,30)
