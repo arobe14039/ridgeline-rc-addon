@@ -6,7 +6,7 @@ const fs=require('node:fs')
 const path=require('node:path')
 const url=process.env.GAME_URL||'http://localhost:3000',wanted=process.argv.slice(2),out=process.env.OUT||path.join(__dirname,'../ridgeline/app')
 // Turn, height of the camera, and how much closer to go.
-const angles={lipo:[2.75,.5],nitro:[2.6,.3],mouse:[2.2,.32],band:[.5,.95],jammer:[-.45,.25],vacuum:[2.7,.5],peel:[.6,.5],marbles:[.4,.6,1.9],tape:[.6,.55],wrap:[.6,.35],magnet:[.35,.15],monster:[.75,.25]}
+const angles={lipo:[2.75,.5],nitro:[2.6,.3],mouse:[2.2,.32],band:[.5,.95],jammer:[-.45,.25],vacuum:[2.7,.5],peel:[.6,.5],marbles:[.4,.75,1],tape:[.6,.55],wrap:[.6,.35],magnet:[.35,.15],monster:[.75,.25]}
 const images=Object.fromEntries(fs.readdirSync(path.join(__dirname,'../ridgeline/app')).filter(n=>/^scans?-items/.test(n)).map(n=>[n,'/'+n]))
 const page=`<!doctype html><style>@font-face{font-family:A;font-weight:700;src:url(/node_modules/@fontsource/barlow/files/barlow-latin-700-normal.woff2)}@font-face{font-family:B;src:url(/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-800-italic.woff2)}</style><script>
 const files=${JSON.stringify(images)}
