@@ -1567,6 +1567,9 @@ function frame(now){
  trials.draw(sim,dt,cam)
  challenge.update(sim.p,!run&&!race&&!touring&&!joining&&!trials.active&&selection!==HELI&&!rescue.attached&&!panel.open&&!atlas.open)
  $('labHud').hidden=course!==3||car.fly||panel.open||atlas.open
+ // Set, not eased: easing can never leave a position that is not a number, and
+ // the model would stay invisible for good.
+ car.p.position.copy(sim.p);car.p.quaternion.copy(sim.q)
  if(car.fly){
    car.fly(sim.p,sim.q,1,dt,sim.rotor,sim)
    if(winged())rigs.get(selection).shade(sim,dt,cam.position)
@@ -1692,6 +1695,8 @@ function frame(now){
 }
 // Compile with the actual lighting and selected vehicle before allowing input.
 if(home.active)tourStart()
+// Frames run before the room answers, and a plane has no state until it is parked.
+else teleport(camp)
 await paintLoading()
 performance.mark('shader-start')
 await (quality.post?trailCamera.compile():gl.compileAsync(scene,cam))
