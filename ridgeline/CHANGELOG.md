@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.37.1
+
+- Trail signs in the kitchen now have their posts fastened to the back of the board. They used to poke through the front and cover the lettering.
+- Playroom signs stand on a bracket under the board, so the pole no longer shows through.
+- Moved two pantry tins that were stuck into the cereal boxes beside them.
+
 ## 1.37.0
 
 - Winch points, wind socks, sign poles, cacti, bunting poles, arches, track legs and turbo housings are now solid. The wooden train is solid too.

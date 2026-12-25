@@ -250,7 +250,7 @@ export function furnish({part,endPart,scene,patches,box,mat,add,paint,ring,cylin
  }
  for(const z of [39.4,48.6]){
    box(orange,0,3.04,z,.53,6.08,.52,.05)
-   for(let j=0;j<7;j++)box(dark,0,.45+j*.72,z,.58,.23,.59)
+   for(let j=0;j<6;j++)box(dark,0,.45+j*.72,z,.58,.23,.59)
  }
  box(dark,0,5.62,44,.59,2.36,9.74,.08)
  for(const side of [-1,1])label(logo,side*.31,5.62,44,9.43,2.29,side*PI/2)
