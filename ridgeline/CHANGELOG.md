@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.78.0
+
+- Controllers rumble now, in every vehicle. You feel landings and crashes by how hard they are, rough ground, sliding tires, the KDX200 and Sportsman engines, the strain of a hard turn in a plane, and the helicopter's rotor and magnet. The race start lights and laps are felt too.
+- Race items are felt as well: boosts, spins, banana peels, sticky tape, a jammed signal, and Bubble Wrap taking a hit.
+- In split screen, each player's controller follows their own vehicle.
+- **Menu → Settings → Controller → Rumble** switches between Full, Low and Off, with a short shake to compare.
+- It works in Chrome and Edge on Windows, and in Chrome on Android 12 or later with many controllers. Browsers on iPad and iPhone do not allow controller rumble.
+
 ## 1.77.0
 
 - The Kitchen is dressed with real things. Cereal boxes, soup cans, the coffee mug, mixing bowls, plates, cakes, ramekins and butter dishes are now 3D scans of real ones.

@@ -13,6 +13,7 @@ import {solids,solidField,openGround} from './props.js'
 import {createDebris} from './debris.js'
 import {diffNames} from './drivetrain.js'
 import {createSound} from './audio.js'
+import {createRumble} from './rumble.js'
 import {buildKitchen} from './kitchen.js'
 import {playroomSteps} from './bedroom.js'
 import {backyardSteps,washTruck} from './backyard.js'
@@ -395,6 +396,7 @@ let sim=createTruck(builds[selection])
 // Both seats play through one audio output. iPads stop the first when a second opens.
 const sound=(guest&&parent.localSound?.join(window))||createSound()
 window.localSound=sound
+const rumble=createRumble(storage+'rumble')
 let low=run==='ridge',accumulator=0
 function shift(){
  if(selection===HELI)return rescueMenu()
@@ -575,6 +577,7 @@ $('garageBtn').onclick=openGarage
 function key(e){
  if(home.active||run||$('performancePanel').open)return
  if(driver.open||arrival)return
+ rumble.away()
  let k=e.key.toLowerCase()
  if(k===' '&&!panel.open&&!atlas.open&&!garage.openNow)e.preventDefault()
  if(garage.openNow){
@@ -606,6 +609,7 @@ function key(e){
  }
  keys[k]=e.type==='keydown'
 }
+addEventListener('pointerdown',e=>{if(e.pointerType==='touch')rumble.away()},true)
 const touchWheel=createTouchWheel($('steeringWheel'),$('steerZone'))
 onkeydown=onkeyup=key;onblur=()=>keys={}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)keys={}})
@@ -637,6 +641,7 @@ function moveProps(dt){
  const hit=debris.update(dt,[...movers,...rescue.toys,...stages[course]?.movers??[]])
  struck=max(struck,hit)
  for(const {kind,power,p} of debris.knocks.splice(0)){
+   rumble.knock(power,p.distanceTo(sim.p))
    // Left and right as the camera sees it.
    const dx=p.x-cam.position.x,dz=p.z-cam.position.z,e=cam.matrixWorld.elements
    sound.knock(kind,power,p.distanceTo(sim.p),.8*(dx*e[0]+dz*e[2])/max(1,hypot(dx,dz)))
@@ -1172,6 +1177,16 @@ function settingsPane(pane){
    full.dataset.fullscreen=''
    display.append(full)
  }
+ if(activePad!==null){
+   const pads=section(pane,'Controller',[],'grid toggles'),b=button('',()=>{rumble.next();label()},{id:'rumble'})
+   const label=()=>{b.textContent=b.disabled?'Rumble unavailable':'Rumble · '+rumble.name}
+   b.disabled=!rumble.available(navigator.getGamepads()[activePad]);label();pads.append(b)
+   if(b.disabled){
+     const why=document.createElement('p')
+     why.className='note';why.textContent='This browser cannot make this controller rumble. Chrome and Edge on Windows can.'
+     pads.after(why)
+   }
+ }
  const performanceButtons=section(pane,'Performance',[],'grid toggles')
  stats.menu(performanceButtons)
  performanceButtons.append(button('Report and benchmark',act(()=>{keys={};stats.open()}),{id:'perfOpen'}))
@@ -1360,13 +1375,16 @@ function remind(){
  driven=0
  document.body.classList.remove('settled')
 }
+// This player's controller, while its window has the focus.
+let seatPad=null
 let activePad=null,previous=[],steps=createSteps()
 racing=createRacing({guest,send:packet=>{if(socket?.readyState===1)socket.send(JSON.stringify({revision,race:packet}))},
  names:fleetNotes.map(([title])=>title),notes:fleetNotes.map(([,,note])=>note),
  card:index=>boot.card(fleet[index].id),thumb:index=>boot.texture(['red-rock','workshop','playroom',,'backyard'][index]+'.jpg').src,
  choose(index,refit){if(index!==selection)choose(index);else if(refit){sim=createTruck(builds[index]);fitVehicle(car,sim.model)}},
  place(spot){if(low)shift();view=0;teleport(spot);safe=[spot]},
- sound,open:show,leave:leaveRoom,selection:()=>selection,
+ // The start lights, laps and the flag are felt as well as heard.
+ sound:{...sound,tone(pitch,length){sound.tone(pitch,length);rumble.pulse(length>.3?.8:.25,length>.3?.6:.4,min(.45,length+.05))}},open:show,leave:leaveRoom,selection:()=>selection,
  split:()=>document.body.classList.contains('duo')?seats.leave():seats.join(null),
  copyLink:copyRoomLink,code:shortCode,change(){keys={};if(!racing.boxed)things.clear();else if(!racing.live)things.warm(gl,cam,scene);if(panel.open)panel.close();if(atlas.open)atlas.close()}})
 const things=createRaceItems({sound,card:boot.card,me:()=>id,
@@ -1397,6 +1415,7 @@ function axis(value,dead=.13){
 const seats=localPlayers(resize,()=>revision>=0&&!arrival&&!home.active&&!garage.openNow&&!panel.open&&!atlas.open&&!$('performancePanel').open&&!driver.open,key,()=>{keys={}},()=>selection===2||challenge.visible||race&&!racing.staged,()=>race)
 function controller(dt){
  let pads=[]
+ seatPad=null
  try{pads=Array.from(navigator.getGamepads?.()||[]).filter(g=>g?.connected!==false&&g?.mapping==='standard')}
  catch{/* Browsers may deny access in an embedded preview. */}
  const pad=seats.select(pads,activePad)
@@ -1408,6 +1427,7 @@ function controller(dt){
  }
  if(!pad)mark(false)
  if(!pad||!seats.focused())return {}
+ seatPad=pad
  const down=pad.buttons.map(b=>b.pressed)
  const hit=i=>down[i]&&!previous[i]
  if(arrival){
@@ -1555,10 +1575,12 @@ function frame(now){
  if(arrival&&!arrival.warm){
    sampleStart=0
    sound.update(sim,{dt},true)
+   rumble.clear();rumble.update(dt,seatPad)
    stats.pause();return
  }
  if(garage.openNow){
    sound.update(sim,{dt},true)
+   rumble.clear();rumble.update(dt,seatPad)
    stats.pause();garage.render();return
  }
  if(arrival)sampleStart=0;else adaptResolution(now)
@@ -1600,7 +1622,8 @@ function frame(now){
    view=2
  }
 
- rescue.update(scene,sim,dt,panel.open||atlas.open?0:input.reel||Number(!!keys.f)-Number(!!keys.q))
+ const reel=panel.open||atlas.open?0:input.reel||Number(!!keys.f)-Number(!!keys.q)
+ rescue.update(scene,sim,dt,reel)
  groundPeers.length=0
  if(!joining)for(const peer of others.values())if(!peer.fly&&!passes(peer))groundPeers.push(peer)
  const stepStart=performance.now()
@@ -1681,6 +1704,8 @@ function frame(now){
  }
  const physicsMs=performance.now()-stepStart
  sound.update(sim,{low,course,dt,impact,hit:struck,loaded:rescue.loaded,attached:rescue.attached},panel.open||atlas.open||touring||!!arrival)
+ const parked=!!arrival||panel.open||atlas.open||touring||driver.open||$('performancePanel').open||race&&(racing.staged||racing.watching!==null)
+ rumble.update(dt,seatPad,parked?null:sim,{low,course,impact,hit:struck,brake,reel,loaded:rescue.loaded,attached:rescue.attached,fx:race?things.effects.left:undefined})
  if(race){
    if(racing.watch(sim,dt))recover()
    car.p.visible=racing.drives&&!(racing.phantom&&floor(now/110)%2)
