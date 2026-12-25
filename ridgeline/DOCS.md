@@ -161,18 +161,28 @@ The plane cannot tow, be towed or be picked up by the helicopter.
 
 On Red Rock Pass, Kitchen Workshop, Playroom Speedway or The Backyard, drive a ground vehicle up to the start line. A challenge appears with the fastest time. Press **X** on the keyboard or controller, or tap the button on a phone, to accept. Near the line, X accepts instead of shifting or joining split screen. Player two on a shared keyboard presses **/**. Drive on to ignore it. You can also open the game menu and choose **Time trial**.
 
-In free roam, the fastest lap saved in this browser on that circuit drives round as a ghost, whichever vehicle set it. It appears after someone finishes a lap. During a trial it makes way for the ghost of your own best lap in that vehicle. You start in 4H behind the line. The clock runs from the line, and each finished lap starts the next one.
+In free roam, hovering pins show where each challenge starts and how far away it is, in feet or meters to match the speed setting. A flag is a race, a mountain is a rock crawl and a plane is a ring trial. Only challenges your vehicle can enter have a pin, except in the helicopter, which sees every race and crawl. Pins are hidden during a challenge.
 
-- The number under your best time compares you with your best lap at each checkpoint. Green is ahead, orange is behind.
-- A pale blue ghost drives your best lap. It appears once you have finished a lap and fades when it gets in your way.
+In free roam, the fastest lap anyone has set on that circuit drives round as a gold ghost, whichever vehicle set it. It appears after someone finishes a lap. In a trial it starts when you do, next to the ghost of your own best lap in that vehicle. You start in 4H behind the line. The clock runs from the line, and each finished lap starts the next one.
+
+- The number under your best time compares you with your best lap at each checkpoint. Green is ahead, orange is behind. Until you have one, it compares you with the record.
+- A pale blue ghost drives your best lap, and a gold one the record. Yours appears once you have finished a lap and fades when it gets in your way.
 - The light dot on the minimap marks the next checkpoint. Cutting past one shows a warning, and the lap only counts if you go back for it.
 - **Retry** with B, D-pad left or the on-screen button. **Exit** returns to free roam.
 - Recover keeps the lap running. Practice starts, Return to camp and attaching a cable cancel it. Changing vehicle or parts restarts the trial.
 - The clock keeps running while the game menu or map is open.
 
-Best laps are saved per vehicle in this browser, separately for player two in split screen. Clearing site data removes them. If storage is full, the time is kept without its ghost. Ghosts are not stored for laps over ten minutes. A changed course layout starts a fresh record.
+Your best lap in each vehicle is saved in this browser, separately for player two in split screen. If storage is full, the time is kept without its ghost. Ghosts are not stored for laps over ten minutes. A changed course layout starts a fresh record.
 
 **Red Rock Rally** is in the valley south of Red Rock Pass. Drive through the gap in the ridge behind Dry Lake, or choose **Time trial** or **Rally start line** in the Drive tab. The loop is about as long as the Kitchen Cup. Ease off before the crests in the Apex, and use the banked outside of each bend.
+
+## Leaderboards and your name
+
+Every race, rock crawl and ring trial has a leaderboard with the three best drivers. It shows at the start line, before and after a run, and under **Online** in the game menu, where each time also names its vehicle. Leaderboards are shared by every room on this server, private ones included. A driver appears once, with their best time in any vehicle.
+
+The game asks for a name of up to 16 characters before you first join a room. Change it on the home screen or with **Name** under Settings. Your times take the new name. In split screen, player two starts with player one's name and P2, and can change it in their own Settings. There are no passwords: two people who use the same name share one row, and so do your phone and computer if you give both the same name.
+
+The server keeps the times and the ghosts of the top three in the add-on's data folder. They survive restarts and updates and are part of Home Assistant backups. Removing the add-on deletes them. If the server is away when you finish, your time is sent the next time you join. A changed course layout, or a handling change that makes old times unfair, starts a fresh leaderboard.
 
 ## Rock crawling trials
 

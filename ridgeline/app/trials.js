@@ -200,6 +200,8 @@ export function unpack(text,scales=scale){
  return Array.from({length:floor(bytes.length/2/FIELDS)},(_,i)=>
    scales.map((s,j)=>data.getInt16((i*FIELDS+j)*2,true)/s))
 }
+export const packed=(id,rows)=>pack(rows,scaleOf(find(id)))
+export const unpacked=(id,text)=>unpack(text,scaleOf(find(id)))
 // Circuits use their course number as id, crawls a name.
 const key=(prefix,id,vehicle)=>prefix+'trial:'+id+':'+vehicle
 export function loadBest(store,prefix,id,vehicle){
@@ -214,9 +216,9 @@ export function loadBest(store,prefix,id,vehicle){
  }catch{return null}
 }
 // The quickest saved run of an event across vehicles and split-screen seats.
-export function loadFastest(store,id,vehicles){
+export function loadFastest(store,id,vehicles,prefixes=['','p2:']){
  let fastest=null
- for(const prefix of ['','p2:'])for(const vehicle of vehicles){
+ for(const prefix of prefixes)for(const vehicle of vehicles){
    const best=loadBest(store,prefix,id,vehicle)
    if(best&&!(best.time>=fastest?.time))fastest={...best,vehicle}
  }
@@ -226,7 +228,7 @@ export function loadFastest(store,id,vehicles){
 export function saveBest(store,prefix,event,vehicle,{time,splits,rows,build}){
  const record={version:find(event).version,time,splits,build}
  const id=key(prefix,event,vehicle)
- try{store.setItem(id,JSON.stringify({...record,path:rows&&pack(rows,scaleOf(find(event)))}));return true}catch{}
+ try{store.setItem(id,JSON.stringify({...record,path:rows&&packed(event,rows)}));return true}catch{}
  // Storage full: the time matters more than the ghost.
  try{store.setItem(id,JSON.stringify(record));return true}catch{return false}
 }

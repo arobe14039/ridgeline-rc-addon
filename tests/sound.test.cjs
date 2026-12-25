@@ -6,7 +6,7 @@ const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const {writeFileSync}=require('node:fs')
 ;(async()=>{
- const b=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox']})
+ const b=require('./driver.cjs')(await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox']}))
  try{
  const page=await b.newPage()
  const url=process.env.GAME_URL||'http://localhost:3000',problems=[]

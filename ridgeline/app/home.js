@@ -26,7 +26,7 @@ export function readLobbies(data){
  }))
 }
 
-export function createHome({enter}){
+export function createHome({enter,ready:named}){
  const $=id=>document.getElementById(id)
  const root=$('home')
  let active=document.body.classList.contains('home'),fading=false,view=null,lobbies=[],timer=null,failed=false
@@ -36,7 +36,9 @@ export function createHome({enter}){
  let course=1,listed=true
  try{nameInput.value=localStorage.getItem('lobbyName')||''}catch{}
 
- function go(lobby){
+ // Ask for a name first if this browser has none.
+ const go=lobby=>{if(active)named(()=>start(lobby))}
+ function start(lobby){
    if(!active)return
    active=false
    clearInterval(timer)
@@ -124,7 +126,7 @@ export function createHome({enter}){
    items[index<0?(move>0?0:items.length-1):(index+move+items.length)%items.length].focus()
  }
  addEventListener('keydown',e=>{
-   if(!active)return
+   if(!active||document.querySelector('dialog[open]'))return
    if(e.key==='Escape'&&view){open(null);return}
    const typing=document.activeElement?.tagName==='INPUT'
    if(e.key==='ArrowDown'||(!typing&&e.key==='ArrowRight')){e.preventDefault();step(1)}
