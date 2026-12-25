@@ -4,6 +4,13 @@
 
 - On an Xbox controller, the right stick now raises and lowers the camera as well as turning it, in every vehicle and view. Push up to look up from low behind, pull down to look from above. Click the stick to recentre.
 
+## 1.35.0
+
+- Rebuilt the Swift A1 to look like a real balsa and film RC plane: slim fuselage, thin wings with ribs showing under the covering, a clear canopy over a cockpit, carbon landing gear, servo linkages and separate hinged control surfaces.
+- New orange, black and white paint that matches the Kestrel helicopter, with bold bars under the wings.
+- It is now a tail-dragger. It rests on its tail wheel, lifts its tail on the take-off run, then climbs away.
+- The camera follows the plane a little closer.
+
 ## 1.34.0
 
 - Rebuilt the Kestrel H1 as a real RC helicopter: a painted canopy over open carbon frames, with the motor, battery, servos, swashplate, rotor head, belt-drive tail boom and skids all modeled. The rotor blades blur as they spin and the swashplate tips with your stick.

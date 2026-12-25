@@ -106,7 +106,7 @@ Drivers can detach with T or D-pad right. The magnet ignores aircraft, trucks in
 
 ## Swift A1 stunt plane
 
-Choose **Swift A1** in the Vehicle tab on any course. It waits on the nearest runway. Hold the throttle and it lifts off about halfway down the strip. Pull back to leave sooner.
+Choose **Swift A1** in the Vehicle tab on any course. It waits on the nearest runway. It is modelled on 60 inch balsa and film aerobatic planes, and sits on its tail wheel until it gathers speed. Hold the throttle and it lifts off about halfway down the strip. Pull back to leave sooner.
 
 | Action | Keyboard | Xbox | Phone |
 | --- | --- | --- | --- |
