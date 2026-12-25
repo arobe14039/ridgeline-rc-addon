@@ -509,7 +509,7 @@ export const yardDebris=[
  ...[0,1,2].flatMap(k=>[0,1,2].slice(k?1:0).map(i=>brick(31+i*5.15-(k%2)*2.57,64,0,k*1.62,(i+k)%3))),
  brick(38,58,.7),brick(-24,-46,1.9,0,1),brick(80,41,.4,0,2),
  // Empty pots, a paint tin, bottles, pipe offcuts and sticks.
- ...[[-22,64],[-19.5,66.4],[23,64.5],[-37,-40]].map(([x,z],i)=>({kind:'pot',x,z,tint:i%2,mass:.09,core:.9,friction:.6,shapes:[['cylinder',[.75,1.05],[0,.75,0]],['cylinder',[.35,1.3],[0,1.85,0]]]})),
+ ...[[-22,64],[-19.5,66.4],[18.5,65.5],[-37,-40]].map(([x,z],i)=>({kind:'pot',x,z,tint:i%2,mass:.4,core:.9,friction:.6,shapes:[['cylinder',[.75,1.05],[0,.75,0]],['cylinder',[.35,1.3],[0,1.85,0]]]})),
  upright('paint',43.5,52,1.95,2.1,.45),upright('paint',44.6,56.8,1.95,2.1,.45,1),
  ...[[-44,18],[33,37],[-20,-45]].map(([x,z],i)=>upright('bottle',x,z,.8,2.3,.05,i)),
  ...[0,1,2,3].map(i=>lying('pipe',84,64+i*1.7,.62,4.6,.22,PI/2)),

@@ -7,7 +7,7 @@ import {crawls} from './crawls.js'
 import {rings,pass} from './rings.js'
 const {abs,hypot,floor,round,max,min,sqrt}=Math
 // Raise this when a handling change makes older laps unfair to chase.
-const RULES=2
+const RULES=3
 // Ghosts store 15 poses a second. Laps over ten minutes keep only the time.
 export const RATE=15,LIMIT=RATE*600
 const FIELDS=12
