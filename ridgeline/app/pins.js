@@ -64,7 +64,7 @@ export function createPins(point){
      })
      layer.replaceChildren(...pins.map(p=>p.root))
    },
-   update(p,cam,width,height,dt,allowed){
+   update(p,cam,width,height,dt,allowed,reserved=[]){
      layer.hidden=!allowed||!pins.length
      if(layer.hidden){clock=Infinity;return}
      cam.updateMatrixWorld()
@@ -85,7 +85,7 @@ export function createPins(point){
      }
      if((clock+=dt)>.3)measure()
      // Phones have less room, so only the two nearest carry a name.
-     for(const spot of arrange(spots.map(pin=>({pin,x:pin.sx,y:pin.sy,d:pin.d,width:pin.width,open:pin.open})),width,height,blocked,min(width,height)<500?2:Infinity))Object.assign(spot.pin,{shown:spot.shown,named:spot.named,lift:spot.lift})
+     for(const spot of arrange(spots.map(pin=>({pin,x:pin.sx,y:pin.sy,d:pin.d,width:pin.width,open:pin.open})),width,height,blocked.concat(reserved),min(width,height)<500?2:Infinity))Object.assign(spot.pin,{shown:spot.shown,named:spot.named,lift:spot.lift})
      for(const pin of pins){
        pin.root.classList.toggle('shown',pin.shown)
        if(!pin.shown)continue
@@ -96,4 +96,80 @@ export function createPins(point){
        pin.root.style.zIndex=1000-min(999,pin.d|0)
      }
    }}
+}
+
+// Reserve the closest drivers' labels before placing event pins.
+export function placeDriver(x,y,w,width,occupied){
+ if(x<0||x>width||w>width-8)return null
+ const l=max(4,min(width-w-4,x-w/2))
+ for(let lift=0;lift<=128;lift+=32){
+   const b=y-lift,box={l,r:l+w,t:b-26,b}
+   if(box.t<4)break
+   if(!occupied.some(other=>overlaps(box,other,3))){
+     occupied.push(box)
+     return box
+   }
+ }
+ return null
+}
+
+export function createDrivers(point){
+ const layer=document.getElementById('driverPlates'),tags=new Map()
+ let clock=Infinity,hud=[]
+ return (others,names,racing,p,cam,width,height,dt,allowed)=>{
+   layer.hidden=!allowed||!others.size
+   for(const [id,tag] of tags)if(!others.has(id)){tag.root.remove();tags.delete(id)}
+   if(layer.hidden){clock=Infinity;return []}
+   cam.updateMatrixWorld()
+   const list=[]
+   for(const [id,rig] of others){
+     const driver=racing?.driver(id)
+     const name=names[id]||driver?.name
+     let tag=tags.get(id)
+     if(!tag){
+       const root=document.createElement('div'),label=document.createElement('b'),detail=document.createElement('span')
+       root.className='driverTag'
+       root.append(label,detail);layer.append(root)
+       tags.set(id,tag={root,label,detail})
+     }
+     const pos=rig.p.position
+     point.copy(pos);point.y+=rig.fly?1.45:1.12
+     point.applyMatrix4(cam.matrixWorldInverse)
+     if(tag.bot!==!!driver?.bot){
+       tag.bot=!!driver?.bot
+       tag.root.classList.toggle('cpu',tag.bot)
+     }
+     if(!name||point.z>-.5){tag.root.style.visibility='hidden';continue}
+     point.applyMatrix4(cam.projectionMatrix)
+     tag.x=(1+point.x)*width/2
+     tag.y=(1-point.y)*height/2-9
+     tag.d=p.distanceTo(pos)
+     if(tag.d>25)tag.y=max(68,tag.y)
+     if(!tag.width)clock=Infinity
+     if(tag.label.textContent!==name){
+       tag.label.textContent=name;clock=Infinity
+     }
+     list.push(tag)
+   }
+   if((clock+=dt)>.25){
+     clock=0
+     hud=[...document.querySelectorAll(HUD+',#race,#raceOrder,#raceCall')].filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden')
+       .map(el=>{const {left:l,right:r,top:t,bottom:b}=el.getBoundingClientRect();return {l,r,t,b}})
+     for(const tag of list){
+       tag.detail.textContent=tag.bot?'CPU':racing?'':distanceText(tag.d)
+     }
+     for(const tag of list)tag.width=tag.root.offsetWidth
+   }
+   const occupied=hud.slice()
+   for(const tag of list.sort((a,b)=>a.bot-b.bot||a.d-b.d)){
+     const {root,x,y}=tag
+     const box=y<=height?placeDriver(x,y,tag.width,width,occupied):null
+     root.style.visibility=box?'visible':'hidden'
+     if(!box)continue
+     root.style.transform='translate('+Math.round(box.l)+'px,'+Math.round(box.t)+'px)'
+     root.style.setProperty('--tip',max(5,min(tag.width-5,x-box.l))+'px')
+     root.style.setProperty('--stem',y-box.b+7+'px')
+   }
+   return occupied.slice(hud.length)
+ }
 }

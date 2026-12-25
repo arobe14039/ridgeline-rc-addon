@@ -49,6 +49,8 @@ setInterval(()=>tick(window.rush??1),16)`
  assert.equal(new Set(s.others.map(o=>o.paint)).size,7)
  assert.equal(await text('#players'),'1 ONLINE')
  await shot('bots-grid')
+ await page.waitForSelector('.driverTag.cpu:visible b')
+ assert.equal(await page.locator('.driverTag.cpu').count(),7)
  // ---- They race while the player waits, then the player follows.
  await page.waitForFunction(()=>state().live)
  await page.waitForFunction(()=>state().others.filter(o=>o.v>3).length>=6)

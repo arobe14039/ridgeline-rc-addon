@@ -38,7 +38,7 @@ import {createTrials} from './ghost.js'
 import {createTimes,drawBoard} from './times.js'
 import {createDriver} from './driver.js'
 import {createChallenge} from './challenge.js'
-import {createPins} from './pins.js'
+import {createPins,createDrivers} from './pins.js'
 import {createRacing} from './racing.js'
 import {raceTune} from './race.js'
 import {events,eligible,clock} from './trials.js'
@@ -524,7 +524,7 @@ function startTrial(event=trials.event){
 }
 const eventName=event=>event.name+(event.crawl?' crawl':event.ring?'':' time trial')
 const rigNames={'summit-01':'Summit 01','cj5-1976':'Jeep CJ-7','apex-27':'Apex 27','scx30-k10':'Chevrolet K10','swift-a1':'Swift A1','balsa-biplane':'Balsa Biplane','mg-midget-1972':'MG Midget','gymkhana-sti':'Gymkhana Subaru','sportsman-570':'Sportsman 570','kdx200-1987':'Kawasaki KDX200'}
-const challenge=createChallenge(guest),pins=createPins(new V())
+const challenge=createChallenge(guest),pins=createPins(new V()),driverTags=createDrivers(new V())
 // Ghost traffic, start-line prompts and pins for the course on screen.
 function openCourse(){
  if(run)return
@@ -1635,7 +1635,8 @@ function frame(now){
  cam.lookAt(lookTarget)
  // Lean a little with the plane.
  if(winged())cam.rotateZ(flightBank*.2)
- pins.update(sim.p,cam,gl.domElement.clientWidth,gl.domElement.clientHeight,dt,!run&&!touring&&!joining&&!race&&!trials.active)
+ const reserved=driverTags(others,names,race?racing:null,sim.p,cam,gl.domElement.clientWidth,gl.domElement.clientHeight,dt,!run&&!showing&&!joining&&!panel.open&&!atlas.open)
+ pins.update(sim.p,cam,gl.domElement.clientWidth,gl.domElement.clientHeight,dt,!run&&!touring&&!joining&&!race&&!trials.active,reserved)
  fields[course]?.update(dt)
  if(course){
    stages[course].update(dt,x,z,sim.p.y)

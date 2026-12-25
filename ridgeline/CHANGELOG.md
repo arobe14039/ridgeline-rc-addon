@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.63.0
+
+- Driver names follow other vehicles in free roam and races. Free roam shows distance, and computer drivers have an amber CPU badge.
+
 ## 1.62.1
 
 - Trimmed the kitchen pit mat so the full paddock runway and its lights are visible.

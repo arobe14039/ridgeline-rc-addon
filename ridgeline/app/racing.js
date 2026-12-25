@@ -307,6 +307,7 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
  return {receive,step,watch,recover,controls,update,press,
    get on(){return !!info},get staged(){return staged()},get watching(){return watching},
    // The lobby and the results show the car from a slowly turning camera.
+   driver:id=>info?.drivers.find(d=>d.id===id),
    get touring(){return staged()},
    get drives(){return !!info&&(info.phase==='lobby'||!!me()?.racing)},
    get phantom(){return performance.now()<phantom},

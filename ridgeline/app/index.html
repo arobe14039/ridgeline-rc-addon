@@ -161,7 +161,15 @@ body.staged>:is(header,#dash,#mapCorner,#hints,#touch,#cableStatus){display:none
 body.controller:has(#trial:not([hidden])) #cableStatus{top:calc(var(--t) + 134px)}.duo.controller:has(#trial:not([hidden])) #cableStatus{top:calc(var(--t) + 192px)}
 /* ---- Challenge pins --------------------------------------------------- */
 /* Behind every button and gauge. The tip of each pin marks the start. */
-#pins{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+#driverPlates,#pins{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.editing #driverPlates,.home #driverPlates{display:none}
+.driverTag{--accent:#52e2ff;position:absolute;top:0;left:0;display:flex;align-items:center;height:26px;padding:0 10px;gap:7px;border-radius:13px;background:#09131ff0;color:white;box-shadow:0 0 0 1px #ffffff38,0 3px 10px #0006;white-space:nowrap;font:700 13px A}
+.driverTag.cpu{--accent:#ffc078}
+.driverTag:before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 7px var(--accent)}
+.driverTag:after{content:'';position:absolute;top:100%;left:var(--tip);width:2px;height:var(--stem);background:linear-gradient(var(--accent),transparent 18px)}
+.driverTag b{max-width:min(145px,30vw);overflow:hidden;text-overflow:ellipsis}
+.driverTag span{color:var(--accent);font-size:11px}
+.driverTag span:empty{display:none}
 .pin{--tint:var(--hot);position:absolute;left:0;top:0;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
 .pin.shown{opacity:1;visibility:visible}
 .pin[data-kind=crawl]{--tint:#ffc24a}.pin[data-kind=ring]{--tint:#7fdcff}
@@ -364,7 +372,7 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
 </div></header>
 <style>#reel{display:flex;gap:8px}</style>
  <div id="soundHint" role="status" hidden></div>
-<div id="cableStatus" role="status"></div><div id="pins" aria-hidden="true" hidden></div><pre id="labHud" hidden></pre>
+<div id="cableStatus" role="status"></div><div id="driverPlates" aria-hidden="true" hidden></div><div id="pins" aria-hidden="true" hidden></div><pre id="labHud" hidden></pre>
 <button id="joinLocal" title="Local split screen · Press X on a spare controller or keyboard">Press <b>X</b> to join</button>
 <div id="challenge" hidden><small>CHALLENGE</small><strong id="challengeTitle"></strong><small id="challengeDetail"></small><ol id="challengeBoard" class="board" hidden></ol><button id="challengeAccept"><span class="press">Press <kbd id="challengeKey">X</kbd> to accept</span><span class="tap">Tap to accept</span></button></div>
 <div id="race" hidden><div class="rplate"><div class="rpos"><b id="racePlace">1</b><span><i id="raceNth">st</i><small id="raceOf"></small></span></div><div><strong id="raceLap"></strong><span id="raceTime"></span></div></div><div id="raceNote" role="status"></div></div>

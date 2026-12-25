@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {arrange,ICON,TALL} from '../ridgeline/app/pins.js'
+import {arrange,ICON,TALL,placeDriver} from '../ridgeline/app/pins.js'
 import {distanceText,toggleSpeedUnit} from '../ridgeline/app/units.js'
 const spot=(x,y,d,open)=>({x,y,d,width:140,open})
 const box=s=>{const w=s.named?s.width:ICON;return [s.x-w/2,s.y-s.lift-TALL,s.x+w/2,s.y-s.lift]}
@@ -35,4 +35,12 @@ test('distances follow the speed unit and its scale',()=>{
  toggleSpeedUnit()
  assert.equal(distanceText(100),'50 m')
  toggleSpeedUnit()
+})
+test('driver labels stack at the screen edge and reserve space ahead of event pins',()=>{
+ const occupied=[]
+ const a=placeDriver(10,180,120,400,occupied),b=placeDriver(10,180,120,400,occupied)
+ assert.ok(a.l>=0&&b.b<a.t)
+ const event=arrange([spot(60,180,50)],400,300,occupied)[0]
+ assert.ok(!event.shown||event.y-event.lift<=b.t)
+ assert.equal(placeDriver(-20,180,120,400,occupied),null)
 })
