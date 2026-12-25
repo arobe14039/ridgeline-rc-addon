@@ -7,10 +7,13 @@ import {tune} from '../ridgeline/app/tuning.js'
 import {bumpProps,surface,paperHeight,offTable} from '../ridgeline/app/tabletop.js'
 import {playHeight,guard,offRoom} from '../ridgeline/app/playroom.js'
 import {buildWorld} from '../ridgeline/app/world.js'
+import {buildYard,wade,offYard} from '../ridgeline/app/yard.js'
+import {solids,solidField} from '../ridgeline/app/props.js'
 const crawls=events.filter(e=>e.crawl)
-const heights=[buildWorld().height,surface(paperHeight),playHeight]
+const heights=[buildWorld().height,surface(paperHeight),playHeight,null,buildYard()]
+const yardPosts=solidField(solids(4,heights[4]))
 // Creep towards each gate in 4L, the way a careful driver would.
-function attempt(event,model,seconds=75){
+function attempt(event,model,seconds=event.course===4?115:75){
  const car=new Crawler(heights[event.course],tune(model,[])),lap=new Lap(event,STEP)
  car.reset(event.start.x,event.start.z,event.start.a)
  for(let i=0;i<seconds/STEP;i++){
@@ -19,6 +22,7 @@ function attempt(event,model,seconds=75){
    const gas=Math.max(.25,Math.min(1,(1.3-car.v.length())*2.5))
    car.step(gas,Math.max(-1,Math.min(1,2.5*Math.sin(yaw-car.yaw))),false,true)
    if(event.course===1)bumpProps(car);else if(event.course===2)guard(car,STEP)
+   else if(event.course===4){wade(car,STEP);yardPosts.bump(car)}
    if(lap.step(car)==='finish')return {car,lap}
  }
  return {car,lap}
@@ -36,7 +40,7 @@ for(const event of crawls)for(const model of fleet)test(model.id+' clears '+even
 test('gates are drivable ground, apart and unique',()=>{
  assert.equal(new Set(events.map(e=>e.id)).size,events.length)
  for(const {gates,course} of crawls)for(const [i,g] of gates.entries()){
-   for(const [x,z] of posts(g))assert.ok(course===0?Math.max(Math.abs(x),Math.abs(z))<95:course===1?!offTable(x,z,1):!offRoom(x,z,1))
+   for(const [x,z] of posts(g))assert.ok(course===0?Math.max(Math.abs(x),Math.abs(z))<95:course===1?!offTable(x,z,1):course===4?!offYard(x,z,1):!offRoom(x,z,1))
    if(i)assert.ok(Math.hypot(g.x-gates[i-1].x,g.z-gates[i-1].z)>5)
  }
 })
