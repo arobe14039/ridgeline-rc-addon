@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.89.0
+
+**Races on wheels are rebuilt to be fast, bouncy and fun.** Free roam, time trials and the Flight Cup drive as before.
+
+- **Drift for boosts.** Hold **Drift** (Space, Xbox A or the Drift button) in a bend. The sparks turn blue, orange, then purple. Let go for a boost: the later the color, the longer it lasts.
+- **More ways to go fast:** a rocket start when you press the throttle just after the 2, a boost for a trick in the air, slipstreams, boost pads on every track and gold cogs that raise your top speed.
+- **14 cartoon items.** New are the Shrink Zapper, Whoopee Cushion, Bottle Rocket and Air Horn. They replace the Signal Jammer and Sticky Tape, which were no fun to be hit by. The other ten are stronger, sillier or both.
+- **Carry two items**, hold one behind the car as a shield, and throw traps up the road or bands backwards.
+- **Hits are funnier and shorter.** The car spins, somersaults or goes flat, but you keep your direction, your view and some speed.
+- Boxes come back after one second. The strength of an item depends on how far behind you are, not only on your place.
+- Cars right themselves, and you are back on the road within about two seconds after leaving it.
+- Trucks race about 70 percent faster, so the Truck Cup now has 3 laps per track. Computer drivers use all of this too. On Easy they do not drift for boosts.
+- Race music for each track that speeds up on the last lap, new cartoon sounds, comic words, smoke, stars and confetti. Turn the music off in **Settings**, under **Sound**.
+- On touch screens the car holds the throttle by itself in races. Turn it off with **Auto throttle** in **Settings**.
+- A throttle that you hold during the countdown no longer lets go at the start.
+
 ## 1.88.0
 
 - Players can make an **account**, under **Settings → Account**. It is optional: everything stays free, and nobody has to sign in to play. An account keeps your name on every device. You can change the password, download your data or delete the account there.

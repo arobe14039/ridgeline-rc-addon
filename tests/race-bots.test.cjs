@@ -14,13 +14,13 @@ const url=process.env.GAME_URL||'http://localhost:3000'
  await page.route('**/game.js',async r=>{
    const response=await r.fetch()
    const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replaceAll('gl.compileAsync(','Promise.resolve(')
-     .replace("import {raceTune} from './race.js'","import {raceTune,racingLine,tracks,Tracker} from './race.js'")
+     .replace("import {raceTune,tracks} from './race.js'","import {raceTune,racingLine,tracks,Tracker} from './race.js'")
      .replace('const input=run?{}:controller(dt)','const input=window.autopilot?follow():controller(dt)')
      .replace('if(quality.post)trailCamera','if(!window.draw);else if(quality.post)trailCamera')+`
 let seen=null
 function follow(){
  if(seen?.track!==tracks[course])seen=new Tracker(tracks[course])
- return racingLine(tracks[course],sim,seen,window.pace??.7)
+ return {...racingLine(tracks[course],sim,seen,window.pace??.7),brake:false}
 }
 window.tick=(n=1)=>{for(let i=0;i<n;i++)frame(last+1000/60)}
 window.state=()=>({x:sim.p.x,z:sim.p.z,course,live:racing.live,others:[...others.values()].map(o=>({x:o.proxy.p.x,z:o.proxy.p.z,v:o.proxy.v.length(),paint:o.model.settings[0]}))})
@@ -71,8 +71,8 @@ setInterval(()=>tick(window.rush??1),16)`
  await page.setViewportSize({width:1280,height:720})
  // ---- To the flag at several times the speed, so the player wins.
  await page.evaluate(()=>{window.rush=6})
- await page.waitForFunction(()=>/Finish/.test(document.querySelector('#raceCall').textContent))
- assert.match(await text('#raceCall'),/1st/)
+ await page.waitForFunction(()=>/win|place/.test(document.querySelector('#raceCall').textContent))
+ assert.match(await text('#raceCall'),/You win/)
  await page.evaluate(()=>window.rush=1)
  await page.waitForSelector('.rtable')
  const rows=await page.$$eval('.rtable:first-of-type li',list=>list.map(e=>e.textContent))

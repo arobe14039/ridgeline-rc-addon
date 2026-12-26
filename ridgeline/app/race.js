@@ -17,7 +17,7 @@ const id=name=>vehicles.findIndex(v=>v.id===name)
 const cupOf=(name,note,races,cars)=>({name,note,cars:cars.map(id),races:races.map(([course,laps])=>({course,laps,name:circuits[course].name}))})
 export const cups=[
  cupOf('Speed Cup','Four tracks for the fast ones',[[1,3],[4,3],[0,3],[2,1]],['gymkhana-sti','apex-27','mg-midget-1972','kdx200-1987']),
- cupOf('Truck Cup','Three tracks for trucks and the four-wheeler',[[1,2],[4,2],[0,2]],['summit-01','cj5-1976','scx30-k10','sportsman-570','scx30-rubicon']),
+ cupOf('Truck Cup','Three tracks for trucks and the four-wheeler',[[1,3],[4,3],[0,3]],['summit-01','cj5-1976','scx30-k10','sportsman-570','scx30-rubicon']),
  {name:'Flight Cup',note:'Five ring races for the planes',air:true,cars:['swift-a1','balsa-biplane','paper-plane'].map(id),
    races:[1,4,0,3,2].map(course=>({course,laps:flights[course].laps,name:flights[course].name,air:true}))}
 ]
@@ -116,7 +116,7 @@ export function racingLine(track,car,tracker,pace=1,side=0){
  }
  const limit=(bend>.1?7+2/bend:30)*pace
  const facing=-sin(car.yaw)*here.dx-cos(car.yaw)*here.dz
- return {gas:speed>limit?0:min(1,.8*pace),brake:speed>limit+3,steering:clamp(turn*(facing<0?2:2.2)/(1+speed*.02),-1,1)}
+ return {limit,gas:speed>limit?0:min(1,.8*pace),brake:speed>limit+3,steering:clamp(turn*(facing<0?2:2.2)/(1+speed*.02),-1,1)}
 }
 
 // ---- Race build ---------------------------------------------------------------
@@ -128,10 +128,11 @@ export function raceTune(model,parts){
  const tuned=tune(model.base,slots.map(([key],i)=>key==='paint'&&color?color:cosmetic.has(key)?model.settings[i]:0))
  const [speed,launch,grip]=raceBias(parts,model.base),drive={...tuned.drive}
  if(tuned.body==='plane')return Object.freeze({...tuned,flight:raceFlight(model.base?.id??model.id)})
- if(tuned.body==='atv'){drive.high=QUAD.high;drive.thrust*=QUAD.thrust}
+ // Trucks get racing gears. kart.js keeps them on their wheels at that speed.
+ if(!tuned.road)Object.assign(drive,{high:RACE.high,thrust:drive.thrust*RACE.thrust,grip:drive.grip*RACE.grip,ramp:5.8,rate:5.4,fade:RACE.fade,drag:4})
  drive.high*=1+speed/100
  drive.thrust*=1+launch/100
  drive.grip*=1+grip/100
  return Object.freeze({...tuned,drive})
 }
-const QUAD={high:7.7,thrust:.85}
+const RACE={high:13,thrust:1.35,grip:1.12,fade:.0035}

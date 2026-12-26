@@ -124,6 +124,22 @@ body:has(#trial:not([hidden])) #cableStatus{top:calc(var(--t) + 118px)}
 #itemKey{display:none;position:absolute;left:-9px;bottom:-7px;min-width:26px;height:26px;padding:0 6px;place-items:center;border-radius:13px;background:#e8edf2;color:#10161d;font:700 14px A}#raceItem.full #itemKey{display:grid}.controller #itemKey{background:#236be0;color:#fff}.touch:not(.controller) #raceItem #itemKey{display:none}
 #itemUses{position:absolute;right:7px;top:7px;display:grid;gap:4px}#itemUses i{width:9px;height:9px;border-radius:50%;background:var(--hot-soft);box-shadow:0 0 0 2px #0d131a}
 #itemName[hidden]{display:none}#itemName{position:absolute;right:0;bottom:calc(100% + 9px);margin:0;padding:7px 12px;border-radius:9px;background:var(--plate);font:500 13px/1.25 A;color:#dfe6ed;text-align:right;white-space:nowrap}#itemName b{display:block;font:20px/1.05 B;color:#fff}
+.race.drifting #lean{display:none!important}
+#raceItem.holding{border-color:var(--good);box-shadow:0 0 0 3px #49d17f66,0 6px 18px #0007}
+#itemNext{position:absolute;right:calc(100% + 7px);top:0;width:46px;height:46px;border:2px solid #ffffff33;border-radius:13px;background:#10161de0}#itemNext[hidden]{display:none}#itemNext img{width:100%;height:100%;object-fit:contain}
+#raceCogs{display:flex;align-items:center;gap:6px;padding-left:14px;border-left:1px solid var(--line);font:26px/1 B;color:#ffd23c}#raceCogs[hidden]{display:none}#cogCount{min-width:.95em}
+#raceCogs i{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle,#0000 0 26%,#ffc21f 28% 66%,#0000 68%),repeating-conic-gradient(#ffc21f 0 22deg,#0000 22deg 45deg)}
+#raceCogs.bump{animation:land .22s ease-out}
+.rpos.up{animation:placeUp .45s cubic-bezier(.2,1.6,.4,1)}.rpos.down{animation:placeDown .4s ease-out}
+@media(max-width:900px){.rplate{gap:10px;padding:8px 12px 8px 10px}.rpos{padding-right:10px}#raceLap{min-width:96px;font-size:22px}#raceCogs{padding-left:9px;font-size:20px}#raceCogs i{width:16px;height:16px}}
+@keyframes placeUp{0%{transform:scale(1.5) translateY(6px)}}@keyframes placeDown{0%{transform:translateY(12px);opacity:.3}}
+#racePlace[data-place='1']{color:#ffd23c}#racePlace[data-place='2']{color:#dfe7ef}#racePlace[data-place='3']{color:#e9a066}
+#raceNews.pop{animation:land .2s ease-out}
+/* Lines that rush past during a boost. */
+#raceRush,#raceFlash{position:absolute;inset:0;pointer-events:none;opacity:0}
+#raceRush{background:repeating-conic-gradient(from 3deg at 50% 46%,#fff0 0 4deg,#ffffffb0 4.6deg 5.1deg,#fff0 5.8deg 9deg,#ffffff80 9.5deg 9.8deg,#fff0 10.5deg 17deg);-webkit-mask:radial-gradient(ellipse at 50% 46%,#0000 46%,#000 88%);mask:radial-gradient(ellipse at 50% 46%,#0000 46%,#000 88%);animation:rush .16s steps(2) infinite}
+@keyframes rush{to{transform:scale(1.12) rotate(4deg)}}
+#raceFlash.go{animation:flash .45s ease-out}#raceFlash{background:#bff4ff}@keyframes flash{0%{opacity:.6}100%{opacity:0}}
 @keyframes land{from{transform:scale(1.25)}}
 #raceOrder{position:absolute;left:var(--l);top:calc(var(--t) + 68px);display:grid;gap:3px;width:186px;margin:0;padding:0;list-style:none;pointer-events:none;font:700 14px A}
 #raceOrder li{display:flex;gap:9px;padding:5px 10px;border-radius:7px;background:var(--plate)}#raceOrder .mine{background:#c4501ad9}
@@ -169,7 +185,7 @@ body.staged>:is(#itemSlot,header,#dash,#mapCorner,#hints,#touch,#cableStatus){di
 .rtable span{font-variant-numeric:tabular-nums;color:#dfe6ed}.rtable em{min-width:2.75rem;text-align:right;font:1.375rem/1 B;color:var(--hot-soft)}
 .rwinner{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:1.625rem;padding:0.75rem;border-radius:1rem;background:radial-gradient(ellipse at 30% 50%,#ffb04a4d,#1a232ddb 62%)}
 .rwinner img{width:min(16.25rem,34vw);max-height:24dvh;object-fit:contain;filter:drop-shadow(0 0.875rem 1rem #0009)}.rwinner small{color:#ffd060}.rwinner strong{display:block;font:clamp(2.25rem,5vw,4.25rem)/1 B}.rwinner span{color:var(--dim)}
-.touch #racePlace{font-size:42px}.touch #raceNth{font-size:17px}.touch #raceLap{font-size:20px;min-width:92px}.touch .rplate{gap:11px;padding:6px 13px 6px 10px}.touch .rpos{padding-right:11px}.touch #raceTime,.touch #raceNote{font-size:14px}
+.touch #raceCogs{font-size:19px;padding-left:10px;gap:4px}.touch #raceCogs i{width:16px;height:16px}.touch #racePlace{font-size:42px}.touch #raceNth{font-size:17px}.touch #raceLap{font-size:20px;min-width:92px}.touch .rplate{gap:11px;padding:6px 13px 6px 10px}.touch .rpos{padding-right:11px}.touch #raceTime,.touch #raceNote{font-size:14px}
 .duo #race{top:calc(var(--t) + 58px)}
 .rtools button,.rfoot button{font-size:1rem}
 /* By the width of the screen's own half, so split screen fits too. */
@@ -211,7 +227,7 @@ body.controller:has(#trial:not([hidden])) #cableStatus{top:calc(var(--t) + 134px
 .pin.named span{position:static;visibility:visible}
 .pin b{display:block;font:700 13px/1.15 A}.pin i{display:block;font:500 12px/1.15 A;color:var(--dim);font-variant-numeric:tabular-nums}
 @keyframes hover{from{translate:0 0}to{translate:0 -4px}}
-.home :is(#itemSlot,#race,#raceOrder,#raceCall,#pins,#trial,#challenge,#joinLocal,#cableStatus,#labHud),.editing :is(#itemSlot,#race,#raceOrder,#raceCall,#pins,#trial,#challenge,#joinLocal,#cableStatus,#labHud),
+.home :is(#itemSlot,#race,#raceOrder,#raceCall,#raceRush,#pins,#trial,#challenge,#joinLocal,#cableStatus,#labHud),.editing :is(#itemSlot,#race,#raceOrder,#raceCall,#raceRush,#pins,#trial,#challenge,#joinLocal,#cableStatus,#labHud),
 body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#dash,#mapCorner,#hints,#touch){display:none!important}
 @media(max-width:1180px){.tr .wide,#rail kbd,.tr kbd{display:none}#hints{font-size:12px;gap:5px}#hints .extra{display:none}}
 @media(max-width:860px){#hints{display:none}.tl .mark{display:none}#region{font-size:22px}.tr button:not(#menu),#rail button{padding:0 10px}}
@@ -255,7 +271,7 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
 .touch:has(#trial:not([hidden])) .tl{display:none}
 /* Over the throttle, so a thumb rolls up to it. */
 .touch #itemSlot{bottom:calc(var(--b) + 136px);width:82px}.touch.drifting #itemSlot{bottom:calc(var(--b) + 192px)}.touch #raceItem{width:82px;height:82px}.touch #raceNews{font-size:13px;padding:6px 11px}
-.touch #itemName{right:calc(100% + 10px);bottom:-6px}
+.touch #itemName{right:calc(100% + 60px);bottom:-6px}
 .touch .tr>button{width:46px;height:46px;padding:0}
 .touch .tr>#online{width:auto;padding:0 12px}
 .touch #challenge{padding:10px 14px 12px}.touch #challengeTitle{font-size:21px;margin:2px 0}.touch #challengeAccept{margin-top:8px}
@@ -432,7 +448,7 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
 .upright #atlas[open]{grid-template:auto auto auto/auto;justify-items:center}.upright #atlas .bar{grid-area:1/1;align-items:center;width:100%}.upright #relief{grid-area:2/1}
 .upright #atlas .key{grid-area:3/1;display:flex;flex-wrap:wrap;gap:.3rem 1rem;font-size:.9375rem}.upright #atlas .key i{width:1.3rem}
 .short #atlas{padding:.75rem}
-@media(prefers-reduced-motion:reduce){.shot img{transition:none}#panel[open],#challenge,.pin>div{animation:none}#hints,#joinLocal,#wheelHelp,#steeringWheel,.pedals button{transition:none}#raceCall{animation:none}}
+@media(prefers-reduced-motion:reduce){.shot img{transition:none}#panel[open],#challenge,.pin>div{animation:none}#hints,#joinLocal,#wheelHelp,#steeringWheel,.pedals button{transition:none}#raceCall,#raceRush,#raceFlash,.rpos,#raceNews,#raceCogs{animation:none!important}}
 /* The race build screen. The car is drawn on the canvas behind it. */
 .building>:is(#raceStage,header,#hints,#raceCall){display:none!important}
 #builder{position:absolute;inset:0;z-index:3;overflow:hidden;user-select:none;-webkit-user-select:none}
@@ -582,9 +598,9 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
 <div id="cableStatus" role="status"></div><div id="driverPlates" aria-hidden="true" hidden></div><div id="pins" aria-hidden="true" hidden></div><pre id="labHud" hidden></pre>
 <button id="joinLocal" title="Local split screen · Press X on a spare controller or keyboard">Press <b>X</b> to join</button>
 <div id="challenge" hidden><small>CHALLENGE</small><strong id="challengeTitle"></strong><small id="challengeDetail"></small><ol id="challengeBoard" class="board" hidden></ol><button id="challengeAccept"><span class="press">Press <kbd id="challengeKey">X</kbd> to accept</span><span class="tap">Tap to accept</span></button></div>
-<div id="race" hidden><div class="rplate"><div class="rpos"><b id="racePlace">1</b><span><i id="raceNth">st</i><small id="raceOf"></small></span></div><div><strong id="raceLap"></strong><span id="raceTime"></span></div></div><div id="raceNote" role="status"></div><div id="raceNews" role="status" hidden></div></div>
-<div id="itemSlot"><button id="raceItem" aria-label="No item" hidden disabled><img id="itemPicture" alt="" hidden><span id="itemUses"></span><kbd id="itemKey"></kbd></button><p id="itemName" role="status" hidden></p></div>
-<ol id="raceOrder" aria-label="Race order" hidden></ol><div id="raceCall" role="status" hidden></div>
+<div id="race" hidden><div class="rplate"><div class="rpos"><b id="racePlace">1</b><span><i id="raceNth">st</i><small id="raceOf"></small></span></div><div><strong id="raceLap"></strong><span id="raceTime"></span></div><div id="raceCogs" hidden aria-label="Gold cogs"><i></i><b id="cogCount">0</b></div></div><div id="raceNote" role="status"></div><div id="raceNews" role="status" hidden></div></div>
+<div id="itemSlot"><div id="itemNext" hidden><img id="nextPicture" alt=""></div><button id="raceItem" aria-label="No item" hidden disabled><img id="itemPicture" alt="" hidden><span id="itemUses"></span><kbd id="itemKey"></kbd></button><p id="itemName" role="status" hidden></p></div>
+<div id="raceRush" aria-hidden="true"></div><div id="raceFlash" aria-hidden="true"></div><ol id="raceOrder" aria-label="Race order" hidden></ol><div id="raceCall" role="status" hidden></div>
 <div id="raceStage" hidden></div>
 <div id="arrival" hidden>
 <img alt="" decoding="async">

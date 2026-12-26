@@ -7,7 +7,7 @@ import {FACTORY,namesFor,reels,validSetup} from './raceparts.js'
 import {pass} from './rings.js'
 import {airSpot,racePilot,Rush,jostle} from './airrace.js'
 import {button,nextFocus,prompts,regain,selected} from './menu.js'
-const {max,min,floor}=Math
+const {max,min,floor,abs}=Math
 const $=id=>document.getElementById(id)
 const make=(tag,className,...parts)=>{
  const e=document.createElement(tag)
@@ -17,10 +17,10 @@ const make=(tag,className,...parts)=>{
 // Cars pass through a car that has just been put back on the road.
 const PHANTOM=2000
 
-export function createRacing({guest,account,names,notes,card,thumb,send,choose,place,sound,open,leave,split,copyLink,code,selection,change,builder,model}){
+export function createRacing({guest,account,names,notes,card,thumb,send,choose,place,sound,open,leave,split,copyLink,code,selection,change,builder,model,kart,cheer}){
  let info=null,self=0,host=false,startAt=null,shown=null,beeps=0,arriving=0
  let passed=0,sent=0,crossings=[],last=null,missed=false,tracker=null,safe=0,wrong=0,off=0,tipped=0,phantom=0,tries=0
- let ranks=[],rankClock=0,note='',call=null,callUntil=0,finished=false,unheard=0,running='',watching=null,key='',rush=null,nav={},stray=0,flash=-1
+ let ranks=[],rankClock=0,note='',call=null,callUntil=0,finished=false,unheard=0,running='',watching=null,key='',rush=null,nav={},stray=0,flash=-1,late=0,still=0,far=0,spotted=0,gone=false
  const stage=$('raceStage'),body=document.body
  const me=()=>info?.drivers.find(d=>d.id===self)
  const cup=()=>cups[info.cup],race=()=>cup().races[info.round],track=()=>trackOf(race()),air=()=>!!race().air
@@ -61,7 +61,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
  function begin(mine){
    passed=mine?.gates??0;crossings=Array(passed).fill(0);sent=passed
    last=null;missed=false;tries=0;finished=mine?.time!=null;safe=passed&&!air()?gateAt(track(),passed-1):0
-   tracker=air()?null:new Tracker(track());rush=air()?new Rush(track()):null;nav={lost:true};stray=0;flash=-1;wrong=off=tipped=0;note='';beeps=0;startAt=null;phantom=0
+   tracker=air()?null:new Tracker(track());rush=air()?new Rush(track()):null;nav={lost:true};stray=0;flash=-1;wrong=off=tipped=late=still=spotted=0;gone=false;kart.catchup=0;note='';beeps=0;startAt=null;phantom=0
    if(mine?.racing)place(air()?airSpot(track(),passed,mine.slot):passed?roadSpot(track(),respawnAt(track(),passed,safe)):grid(track(),mine.slot))
  }
  function receive(next,id,lag,isHost){
@@ -93,7 +93,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    running=now
    if((phase==='count'||phase==='race')&&startAt===null&&info.clock!==null)startAt=performance.now()-info.clock-lag*500
    if(mine?.time!=null&&!finished)finished=true
-   if(before?.phase!==phase)change()
+   if(before?.phase!==phase)change(phase)
    draw()
  }
  function crossed(at){
@@ -101,11 +101,13 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    const total=finishOf(race()),n=track().gates.length
    if(passed===total){
      finished=true;rank()
-     announce(info.drivers.filter(d=>d.racing).length>1?'Finish · '+nth(ranks.indexOf(self)+1):'Finish',4,'good');sound.tone(880,.5)
+     const spot=ranks.indexOf(self)+1,alone=info.drivers.filter(d=>d.racing).length<2
+     announce(alone?'Finish':spot===1?'You win!':nth(spot)+' place',4,'good')
+     cheer(alone?1:spot)
    }else if(passed>1&&(passed-1)%n===0){
      const lap=lapOf(passed)
-     if(lap===race().laps)announce('Final lap',2,'hot')
-     sound.tone(1320,.09)
+     if(lap===race().laps&&race().laps>1){announce('Final lap!',2,'hot');sound.item?.('final',.8,0)}
+     else{announce('Lap '+lap,1.2);sound.tone(1320,.09)}
    }
  }
  // Runs on physics steps. `at` is the wall clock of this step, in ms.
@@ -130,13 +132,14 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
  const live=()=>info?.phase==='race'||info?.phase==='count'&&startAt!==null&&performance.now()>=startAt
  // Keep the last safe place, and notice a car that needs help. Returns true when
  // it should go back on the road by itself.
- function watch(sim,dt){
+ function watch(sim,dt,busy=false){
    if(!live()||finished||watching)return false
    if(air()){
      // Missed a hoop and still not through it, or sitting on the ground.
      stray=missed||passed&&!sim.air?stray+dt:0
      return stray>6
    }
+   if(busy){off=late=still=wrong=0;const p=tracker.find(sim.p);if(passed)safe=p.distance;return false}
    const p=tracker.find(sim.p),up=1-2*(sim.q.x**2+sim.q.z**2),half=p.half??track().gates[0].half-3
    const onRoad=tracker.off<half+1.5&&sim.wheels.every(w=>w.load>.06)&&up>.7
    const speed=sim.v.x*p.dx+sim.v.z*p.dz
@@ -145,9 +148,14 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    // On another part of the lap counts as off the road too.
    const t=track(),room=t.length/t.gates.length,along=passed?((p.distance-gateAt(t,passed-1))%t.length+t.length)%t.length:0
    const astray=along>room*2&&along<t.length-room
-   off=tracker.off>half+2.5||astray?off+dt:0
+   // Coming back to the road by itself is fine.
+   const wide=tracker.off>half+2.5
+   off=wide||astray?off+(wide&&!astray&&tracker.off<far-dt?0:dt):0;far=tracker.off
    tipped=up<.35&&sim.v.length()<2?tipped+dt:0
-   return tipped>2.5||off>6
+   late=missed?late+dt:0
+   // Against something, with the throttle down.
+   still=abs(sim.throttle)>.5&&sim.v.length()<1&&!kart.stalled?still+dt:0
+   return tipped>1.2||off>1.5||late>2.2||still>2
  }
  // A recovery during a race. Returns false when there is no race to return to.
  function recover(){
@@ -161,14 +169,17 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    const t=track(),at=respawnAt(t,passed,safe)
    // Past the loop there can be a gate the car never drove through.
    while(passed&&passed%t.gates.length&&passed<finishOf(race())-1&&at>=gateAt(t,passed))crossed(performance.now()-startAt)
-   place(roadSpot(t,at));last=null;missed=false;tracker.lost=true
-   wrong=off=tipped=0;phantom=performance.now()+PHANTOM
+   place(roadSpot(t,at),.5);last=null;missed=false;tracker.lost=true
+   wrong=off=tipped=late=still=0;phantom=performance.now()+PHANTOM
    return true
  }
  // The driver's inputs, or what replaces them before the start and after the flag.
- function controls(sim,input){
+ // `push` is the throttle pedal itself, for the rocket start.
+ function controls(sim,input,push=input.gas){
    if(!info)return input
    const mine=me()
+   if(!air()&&info.phase==='count'&&startAt!==null&&!live())kart.ready(push,(startAt-performance.now())/1000)
+   else if(live()&&!gone){gone=true;if(!air()&&!passed)kart.go()}
    if(!live()&&info.phase!=='results'&&info.phase!=='final')return {gas:0,steering:0,brake:true,airPitch:0,airRoll:0}
    if(!finished)return staged()?{gas:0,steering:0,brake:true,airPitch:0,airRoll:0}:input
    if(mine?.racing&&air())return {brake:false,airRoll:0,...autopilot(sim)}
@@ -183,10 +194,14 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
  let where=()=>null
  function rank(){
    const t=track()
-   ranks=order(info.drivers.filter(d=>d.racing).map(d=>{
+   const spots=order(info.drivers.filter(d=>d.racing).map(d=>{
      const mine=d.id===self,gates=mine?max(passed,d.gates):d.gates,p=d.id?where(d.id):null
      return {...d,time:d.time??(mine&&finished&&crossings.length===finishOf(race())?crossings.at(-1)/1000:null),far:p?progress(t,gates,p):gates}
-   })).map(d=>d.id||'gone-'+d.slot)
+   }))
+   ranks=spots.map(d=>d.id||'gone-'+d.slot)
+   // The further behind, the faster the car: a little, so skill still counts.
+   const mineNow=spots.find(d=>d.id===self),ahead=spots.find(d=>d.time===null)
+   kart.catchup=!air()&&mineNow?.racing&&ahead&&!finished?.08*max(0,min(1,((ahead.far-mineNow.far)*t.length/t.gates.length-12)/110)):0
    // Without a car in this race, or after the flag, follow the one in front.
    const mine=me()
    watching=mine?.racing?null:(info.drivers.find(d=>d.id===ranks.find(id=>info.drivers.find(d=>d.id===id)?.time===null))??info.drivers.find(d=>d.id&&d.id===ranks[0]))?.id??null
@@ -205,16 +220,24 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    else if(!unheard)unheard=now
    else if(now-unheard>1500){unheard=0;sent=mine.gates;flush()}
    $('racePlace').textContent=spot||'–'
+   // A place won or lost.
+   if(live()&&!finished&&mine?.racing&&spotted&&spot&&spot!==spotted&&startAt!==null&&now-startAt>2500){
+     const plate=$('racePlace').parentElement;plate.classList.remove('up','down');void plate.offsetWidth;plate.classList.add(spot<spotted?'up':'down')
+     sound.item?.(spot<spotted?'up':'down',.4,0)
+   }
+   spotted=spot;$('racePlace').dataset.place=spot<4&&spot?spot:''
+   $('raceCogs').hidden=air()||!mine?.racing||finished
+   if($('cogCount').textContent!==String(kart.cogs))$('cogCount').textContent=kart.cogs
    $('raceNth').textContent=spot?nth(spot).slice(String(spot).length):''
    document.querySelector('.rpos').hidden=!mine?.racing
    $('raceOf').textContent='of '+field.length
    $('raceLap').textContent=mine?.racing?'LAP '+lapOf(max(1,passed))+' / '+laps:'WATCHING'
    const elapsed=mine?.time??(finished&&crossings.length===finishOf(race())?crossings.at(-1)/1000:startAt===null?0:max(0,(now-startAt)/1000))
    $('raceTime').textContent=clock(elapsed)
-   const text=info.phase==='load'?info.drivers.some(d=>d.racing&&!d.bot&&!d.loaded&&d.id!==self)?'Waiting for all drivers':'Setting up the grid':!mine?.racing?'You join in the next race':
+   const text=info.phase==='load'?info.drivers.some(d=>d.racing&&!d.bot&&!d.loaded&&d.id!==self)?'Waiting for all drivers':'Setting up the grid':info.phase==='count'?tip():!mine?.racing?'You join in the next race':
      info.closing!==null&&!finished?'Race ends in '+max(0,Math.ceil((closeAt-now)/1000))+' s':
-     finished?'Waiting for the others':missed?(air()?'Missed a hoop. ':'Missed a checkpoint. ')+hint():wrong>1?'Wrong way':off>1.5?'Off the track. '+hint():rush?.draft>.5?'Slipstream':''
-   if(text!==note){note=text;$('raceNote').textContent=text;$('raceNote').dataset.tone=missed||wrong>1||off>1.5?'bad':''}
+     finished?'Waiting for the others':missed?(air()?'Missed a hoop. ':'Missed a checkpoint. ')+hint():wrong>1?'Wrong way':off>.5?'Off the track. '+hint():rush?.draft>.5?'Slipstream':''
+   if(text!==note){note=text;$('raceNote').textContent=text;$('raceNote').dataset.tone=missed||wrong>1||off>.5?'bad':''}
    const rows=ranks.map((id,i)=>[id,i,info.drivers.find(d=>(d.id||'gone-'+d.slot)===id)]).filter(r=>r[2])
    const mark=rows.map(([id,i,d])=>id+d.name+(d.time!==null)).join()
    if(mark!==key){
@@ -228,6 +251,10 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    }
  }
  const hint=()=>body.classList.contains('controller')?'Press B to go back':body.classList.contains('touch')?'Tap Recover to go back':'Press R to go back'
+ const throttle=()=>body.classList.contains('controller')?'RT':body.classList.contains('touch')?'the throttle':guest?'Up':'W'
+ const drift=()=>body.classList.contains('controller')?'A':body.classList.contains('touch')?'Drift':guest?'Enter':'Space'
+ const tip=()=>air()?'':[()=>'Press '+throttle()+' just after the 2 for a rocket start',()=>'Hold '+drift()+' in a bend. When the sparks change color, let go for a boost',
+   ()=>'Tap '+drift()+' as you leave a jump for a boost when you land',()=>'Gold cogs raise your top speed. Hits make you drop some'][info.round%4]()
  let closeAt=0,nextAt=0
  // Once a frame. `at` finds another driver's car.
  function update(at){
@@ -332,7 +359,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    const computers=make('div','rcpu',make('div','rcount',count('−',-1,'less'),make('p','',make('b','',String(extra)),make('span','',extra===1?'driver':'drivers')),count('+',1,'more')),
      make('div','rlevel',...levels.map((name,i)=>{const b=act(name,()=>settle({level:i}),'level'+i,{pressed:i===info.level});b.disabled=!host||!extra;return b})))
    computers.lastChild.setAttribute('role','group');computers.lastChild.setAttribute('aria-label','Difficulty')
-   const boxes=act('Mystery boxes',()=>settle({items:!info.items}),'items',{icon:'box',lead:true,detail:info.items?'Drive through one for an item':'Plain racing, no items',pressed:info.items},'rboxes')
+   const boxes=act('Mystery boxes',()=>settle({items:!info.items}),'items',{icon:'box',lead:true,detail:info.items?'14 items, from banana peels to bottle rockets':'Drifts, boosts and cogs, but no items',pressed:info.items},'rboxes')
    boxes.append(make('i','',info.items?'On':'Off'));boxes.disabled=!host
    const cars=make('div','rcars',...cup().cars.filter(index=>!account.hidden('vehicle',index)).map(index=>{
      const b=act(names[index],()=>{pick(index);cup().air?settlePlane():build()},'car'+index,{lead:true,detail:notes[index],pressed:index===selection()})
@@ -407,6 +434,15 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    get boxed(){return !!info&&!staged()&&info.items!==false&&!cup().air},
    get holds(){return !!me()?.racing&&!finished&&watching===null},
    get live(){return live()},
+   shout:(text,seconds=1.1)=>announce(text,seconds,'good'),
+   // On the road in a race, with cogs and boost pads.
+   get road(){return !!info&&!staged()&&!cup().air},
+   // This player has the wheel of a car that is racing.
+   get driving(){return !!info&&!air()&&!!me()?.racing&&live()&&!finished&&watching===null},
+   get over(){return finished},
+   get last(){return !!info&&!staged()&&race().laps>1&&!finished&&lapOf(max(1,passed))===race().laps},
+   // Seconds to the start.
+   get until(){return !info||startAt===null||staged()?null:(startAt-performance.now())/1000},
    get next(){return info&&air()&&!finished&&!staged()?track().gates[passed%track().gates.length]:null},
    // The hoops to draw: the next one, and any boost hoop flown since last asked.
    get hoops(){

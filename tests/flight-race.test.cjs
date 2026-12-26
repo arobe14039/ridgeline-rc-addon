@@ -85,7 +85,7 @@ let real=performance.now();setInterval(()=>{const now=performance.now();let n=Ma
      await ann.evaluate(()=>{window.autopilot=true;lose()})
    }
    for(const n of [6,9,12]){await ann.waitForFunction(n=>state().passed>=n,n);await shot(ann,'race-'+s.course+'-'+n)}
-   await ann.waitForFunction(()=>/Finish/.test(document.querySelector('#raceCall').textContent),null,{timeout:180000})
+   await ann.waitForFunction(()=>/win|place/.test(document.querySelector('#raceCall').textContent),null,{timeout:180000})
    console.log('Course',s.course,await text(ann,'#raceCall'),await text(ann,'#raceTime'))
    await shot(ann,'finish-'+s.course)
    await ann.waitForSelector('.rtable',{timeout:180000})

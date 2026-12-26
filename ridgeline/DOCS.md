@@ -55,7 +55,7 @@ These rooms do not appear in the lobby list. To let anyone find your race, pick 
 | Cup | Tracks | Vehicles |
 |---|---|---|
 | Speed Cup | Kitchen Cup, Backyard Scramble and Red Rock Rally with 3 laps each, Playroom Speedway with 1 | Gymkhana Subaru, Apex 27, MG Midget, KDX200 |
-| Truck Cup | Kitchen Cup, Backyard Scramble and Red Rock Rally with 2 laps each | Summit 01, Jeep CJ-7, Jeep Wrangler, Chevrolet K10, Sportsman 570 |
+| Truck Cup | Kitchen Cup, Backyard Scramble and Red Rock Rally with 3 laps each | Summit 01, Jeep CJ-7, Jeep Wrangler, Chevrolet K10, Sportsman 570 |
 | Flight Cup | Countertop, Backyard, Canyon, Training and Bedroom Rings with 3 laps each | Swift A1, Balsa Biplane, Paper Plane |
 
 The host picks the cup. Choose a vehicle and it drives onto a turntable, ready to be built. There are four reels side by side: **Color**, **Wheels**, **Rear** and **Front**. Each spins up and down without end. Whatever stops in the frame is fitted to the car at once.
@@ -70,9 +70,24 @@ Press **Lock it in**, then **Ready**. **Change parts** in the lobby opens the bu
 
 - Finishes earn 10, 8, 6, 5, 4, 3, 2 and 1 points. The most points after the last track wins. Equal points go to the better single results.
 - After the first track, the leader starts at the back of the grid.
-- Drive through every part of the track in order. If you miss a checkpoint or leave the road, **Recover** (R or B) puts you back.
+- Drive through every part of the track in order. If you miss a checkpoint, leave the road or get stuck, you are back on it within about two seconds, already rolling. **Recover** (R or B) does it at once. A car on its roof lands back on its wheels by itself.
 - The race ends 45 seconds after the first player finishes. Cars still driving are placed by distance.
 - If you join during a race, you watch the leader and drive in the next one.
+
+### Driving in a race
+
+Races on wheels have a handling of their own. Free roam and time trials are not affected.
+
+| Move | How |
+|---|---|
+| Rocket start | Press the throttle just after the **2** in the countdown. Too early and the motor stalls |
+| Drift boost | Hold **Drift** (Space, Xbox A or the Drift button) while you steer. Steer in for a tight bend, out for a wide one. The sparks turn blue, orange, then purple. Let go for a boost: the later the color, the longer it lasts |
+| Trick | Tap **Drift** in the air. You get a boost when you land |
+| Slipstream | Stay close behind another car for about a second |
+| Boost pads | Drive over the orange strips with arrows |
+| Gold cogs | Each one raises your top speed a little, up to ten. A hit makes you drop three |
+
+There is no brake button to hit by mistake: **Drift** never slows the car, and reverse still brakes. Trucks race about 70 percent faster than they drive off road. Drivers far behind get up to 8 percent more speed. On a touch screen the car holds the throttle by itself. Switch that off with **Auto throttle** in **Settings**. Each track has its own **race music**, which speeds up on the last lap. You can turn it off under **Sound**.
 
 ### Flight races
 
@@ -90,26 +105,30 @@ The Flight Cup races planes through hoops on all five courses, against other pla
 
 ### Mystery boxes and items
 
-Rows of parcels hang across every race track. Drive through one to get a random item. It opens for about a second, and the parcel is back three seconds later. You carry one item at a time. Use it with **E** or **X** on the keyboard, **X** on an Xbox controller, or by tapping its picture on a touch screen. On a shared keyboard, P2 uses **/**.
+Rows of bright boxes hang across every race track. Drive through one to get a random item. It opens for about a second, and the box is back a second later. You can carry two items: the second waits in the small frame. Use the first with **E** or **X** on the keyboard, **X** on an Xbox controller, or by tapping its picture on a touch screen. On a shared keyboard, P2 uses **/**.
+
+Hold the button to keep a trap, a mouse or a rubber band **behind your car**. It takes the first hit from there. Let go to use it. To send it the **other way**, such as a banana peel thrown up the road, press **Q** (P2: **,**), hold the stick up as you let go of X, or swipe the picture up.
 
 | Item | What it does |
 |---|---|
-| Fresh LiPo | A burst of speed |
-| Nitro Can | Three short boosts |
-| Wind-up Mouse | Runs along the road to the car ahead and spins it out |
-| Rubber Band | Three shots that fly ahead and bounce off the edges of the road |
-| Signal Jammer | Loose steering for everyone ahead, for two seconds |
+| Turbo LiPo | One huge boost |
+| Nitro Can | Three boosts |
+| Wind-up Mouse | Runs along the road to the car ahead and bonks it |
+| Rubber Bands | Three shots that bounce off the edges of the road, ahead or behind |
+| Shrink Zapper | Rare. Shrinks everyone ahead, the leader longest. They lose their items, and you can squash them flat |
 | Robot Vacuum | Rare. Hunts down the leader, swallows them and spits them out |
-| Banana Peel | Dropped behind you. Whoever hits it slides |
-| Spilled Marbles | A patch behind you that makes up to three cars skid |
-| Sticky Tape | A strip behind you that slows up to three cars |
-| Bubble Wrap | Blocks one hit within 30 seconds |
-| Magnet | Pulls you to the car ahead and takes its item when you get close |
-| Monster Tires | Six seconds of huge tires that drive through traps and squash other cars |
+| Banana Peel | Drop it or throw it. Whoever hits it spins |
+| Giant Marbles | A wide spill that spins up to three cars |
+| Whoopee Cushion | Launches up to two cars into a double somersault |
+| Bubble Wrap | Blocks one hit within 30 seconds, then pops into a boost |
+| Mega Magnet | Pulls you to the car ahead and takes an item and three cogs |
+| Monster Tires | Seven seconds of huge tires that shrug off everything and flatten other cars |
+| Bottle Rocket | Straps the car to a rocket that flies along the road, past everyone in the way |
+| Air Horn | Blasts everything close to you, even the Robot Vacuum |
 
-Drivers at the back get stronger items. The leader mostly gets things to drop or hide behind. After a hit you cannot be hit again for a moment. Computer drivers use items too: on Easy after a while, on Medium and Hard when it pays off, and Hard drivers steer around everything on the road.
+The further behind you are, the stronger the items. The leader mostly gets things to drop or hide behind. A hit spins the car for about a second, but you keep your direction and some speed, and you cannot be hit again for a moment. Computer drivers use items too: on Easy after a while, on Medium and Hard when it pays off, and Hard drivers steer around everything on the road.
 
-The host can switch **Mystery boxes** off in the race lobby for plain racing. Free roam and time trials never have items, so saved times stay fair.
+The host can switch **Mystery boxes** off in the race lobby. Drift boosts, cogs and boost pads stay. Free roam and time trials never have any of this, so saved times stay fair. The Flight Cup has no items.
 
 ## Home screen and lobbies
 
@@ -427,7 +446,7 @@ Sound starts after a click, tap or key press. Browsers do not count controller b
 - The helicopter has blade slap and gear whine. The plane has propeller snarl and wind that build with speed.
 - Each course has a quiet background, and indoor courses echo a little.
 
-The race items use Poly Haven's CC0 scans [Cardboard Box 01](https://polyhaven.com/a/cardboard_box_01), [Street Rat](https://polyhaven.com/a/street_rat), [Metal Jerrycan](https://polyhaven.com/a/metal_jerrycan), [Vintage Radio Transceiver](https://polyhaven.com/a/vintage_radio_transceiver), [Old Tyre](https://polyhaven.com/a/old_tyre), [Medical Tape](https://polyhaven.com/a/medical_tape) and the skin of [Bananas](https://polyhaven.com/a/bananas), packed by `tools/build-item-scans.mjs`. `tools/item-cards.cjs` renders their pictures and `tools/build-item-sounds.py` builds their sounds.
+The race items, their effects and the race music are made for this game, without downloads. `tools/item-cards.cjs` renders the pictures of the items and `tools/build-item-sounds.py` makes their sounds.
 
 The recordings are public domain (CC0), by [Kenney](https://kenney.nl) and authors on OpenGameArt and Freesound. Motors, rotors and tire rumble are modelled. `tools/build-sounds.py` builds everything in `app/sounds`.
 

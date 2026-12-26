@@ -34,7 +34,7 @@ parentPort.on('message',m=>{
    const f=fields.get(m.room)
    if(!f)return
    if(m.go)f.at=m.go
-   else if(m.fx)f.field.items(m.fx,m.drops,m.giants)
+   else if(m.fx)f.field.items(m.fx,m.drops,m.giants,m.cogs)
    else f.field.hear(m.cars,m.gates)
  }
 })
@@ -49,6 +49,6 @@ setInterval(()=>{
      if(f.at!==null&&f.last>=f.at){f.at=null;f.field.go()}
      f.field.step()
    }
-   parentPort.postMessage({room,run:f.run,rows:f.field.rows(),gates:f.field.news()})
+   parentPort.postMessage({room,run:f.run,rows:f.field.rows(),looks:f.field.looks?.(),gates:f.field.news()})
  }
 },33)

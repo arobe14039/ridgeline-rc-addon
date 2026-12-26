@@ -4,6 +4,7 @@
 // the simulation, and fixed filters after them are the body it all sits in.
 import {hits} from './sounds/hits.js'
 import {clips} from './sounds/items.js'
+import {raceBand} from './music.js'
 import {groundAt} from './ground.js'
 import {choice,setChoice,cycle} from './menu.js'
 const {abs,min,max,hypot,random,sqrt,exp}=Math
@@ -91,12 +92,12 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
  function hit(name,power,pitch=1,pan=0,delay=0){
    strike('hits',hits[name],name,power,pitch,pan,delay)
  }
- function strike(bank,takes,name,power,pitch,pan,delay){
+ function strike(bank,takes,name,power,pitch,pan,delay,exact=false){
    if(!takes||!ready[bank]||!(power>.01))return
    let i=Math.floor(random()*takes.length)
    if(i===last[name])i=(i+1)%takes.length
    last[name]=i
-   const [at,length]=takes[i],rate=pitch*(.92+random()*.16),when=ctx.currentTime+delay
+   const [at,length]=takes[i],rate=pitch*(exact?1:.92+random()*.16),when=ctx.currentTime+delay
    const source=node('BufferSource',{buffer:ready[bank],playbackRate:rate}),gain=node('Gain',{gain:min(1.3,power)})
    // Gentle knocks are duller than hard ones.
    chain(source,node('BiquadFilter',{type:'lowpass',frequency:1400+13000*unit(power*1.2),Q:.3}),gain,panned(pan))
@@ -279,7 +280,13 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
    ready('vacuum');ready('clockwork')
    chasers[0](min(1,vacuum)*.6,.96+.05*vacuum);chasers[1](min(1,mouse)*.7,1)
  }
- const item=(name,power,pan)=>{ready('items');strike('items',clips[name],name,power,1,pan,0)}
+ // With a pitch, the sound is a note and keeps to it.
+ const item=(name,power,pan=0,pitch)=>{ready('items');strike('items',clips[name],name,power,pitch??1,pan,0,pitch!==undefined)}
+ let band=null
+ function music(level,course,last){
+   if(quiet||!band&&!level)return
+   band??=raceBand(ctx,master);band.set(level,course,last)
+ }
 
  // ---- Surroundings -----------------------------------------------------------------
  const ambience={}
@@ -327,10 +334,11 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
    source.start()
  }
  function stop(){
+   band?.stop()
    for(const source of running)source.stop()
    running.clear();limiter.disconnect()
  }
- return {drive,knock,visit,tone,item,chase,prime,stop,volume:v=>set(master.gain,v,.03)}
+ return {drive,knock,visit,tone,item,chase,music,prime,stop,volume:v=>set(master.gain,v,.03)}
 }
 
 // A slow eight-bar phrase. Schedule against the audio clock so the camera
@@ -395,8 +403,8 @@ export function createSound(){
  const own={paused:false,mixer:null},seats=new Set([own])
  let ctx,ready,theme,enabled=true,failed=false,quiet=0,retry=0,remind=8
  const levels=[.25,.5,.75,1]
- let loud=1
- try{enabled=localStorage.getItem('sound')!=='off';loud=levels.find(v=>v===+localStorage.getItem('volume'))??1}catch{}
+ let loud=1,tunes=true
+ try{enabled=localStorage.getItem('sound')!=='off';loud=levels.find(v=>v===+localStorage.getItem('volume'))??1;tunes=localStorage.getItem('raceMusic')!=='off'}catch{}
  const hint=document.getElementById('soundHint')
  function volume(){
    theme?.(enabled&&!document.hidden&&document.body.classList.contains('home'),loud)
@@ -518,6 +526,11 @@ export function createSound(){
      try{localStorage.setItem('volume',loud)}catch{}
      volume();relabel()
    },{id:'volume'})
+   const songs=choice('Race music','',()=>{
+     tunes=!tunes
+     try{localStorage.setItem('raceMusic',tunes?'on':'off')}catch{}
+     relabel()
+   },{id:'raceMusic'})
    const test=choice('Test sound',null,(by,e)=>{
      unlock(e)
      if(!ctx||!enabled)return
@@ -531,11 +544,12 @@ export function createSound(){
    },{id:'testSound'})
    const label=()=>{
      b.disabled=!Audio
-     test.disabled=level.disabled=!enabled||!Audio
+     test.disabled=level.disabled=songs.disabled=!enabled||!Audio
+     setChoice(songs,tunes?'On':'Off');songs.setAttribute('aria-pressed',String(tunes))
      setChoice(b,b.disabled?'Unavailable':enabled?'On':'Off');setChoice(level,Math.round(loud*100)+'%')
      b.setAttribute('aria-pressed',String(enabled))
    }
-   label();container.append(b,level,test);labels.set(b,label)
+   label();container.append(b,level,songs,test);labels.set(b,label)
  }
  if(Audio&&enabled)for(const name of ['hits',...loops])load(name).catch(()=>{})
  // state: {low, course, dt, impact, hit, loaded, attached}. impact is how hard
@@ -548,7 +562,9 @@ export function createSound(){
    const mixer=heard(s)
    if(mixer){mixer.visit(state.course);mixer.drive(sim,state)}
  },knock(...args){heard(s)?.knock(...args)},tone(...args){heard(s)?.tone(...args)},
-  item(...args){heard(s)?.item(...args)},chase(...args){heard(s)?.chase(...args)}})
+  item(...args){heard(s)?.item(...args)},chase(...args){heard(s)?.chase(...args)},
+  // `on`: a race is running. Called every frame.
+  music(on,course,last){s.mixer?.music(on&&tunes&&!s.paused?.5:0,course,last)}})
  // The second seat is a frame of its own. A tap there reaches only that window.
  function join(view){
    const s={paused:false,mixer:null}

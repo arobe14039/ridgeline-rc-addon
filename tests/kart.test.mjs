@@ -1,0 +1,64 @@
+// Race handling: drifts, boosts, starts, tricks, slipstreams and boost pads.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {createKart,TIERS,ROCKET,pads,COGS} from '../ridgeline/app/kart.js'
+import {cups,tracks,raceTune,Tracker} from '../ridgeline/app/race.js'
+import {safeZone} from '../ridgeline/app/items.js'
+import {vehicles} from '../ridgeline/app/models.js'
+import {tune} from '../ridgeline/app/tuning.js'
+import {driverOf} from '../ridgeline/app/motorbike.js'
+import {STEP} from '../ridgeline/app/physics.js'
+const flat=()=>0,wheeled=cups.filter(c=>!c.air).flatMap(c=>c.cars)
+function drive(index){
+ const model=raceTune(tune(vehicles[index],[])),sim=new (driverOf(model))(flat,model),kart=createKart()
+ sim.reset(0,0,0)
+ const t={sim,kart,news:[],up:1,turned:0,speed:()=>Math.hypot(sim.v.x,sim.v.z),run(seconds,input={},rest={}){
+   const c={gas:1,steering:0,brake:false,...input}
+   for(let i=0;i<seconds/STEP;i++){
+     t.turned+=sim.omega.y*STEP
+     const d=kart.controls(sim,c);sim.power=sim.hold=1;kart.before(sim);sim.step(d.gas,d.steering,d.brake,false,undefined,d.airPitch??0,d.airRoll??0);kart.after(sim,STEP,{c,height:flat,...rest})
+     t.up=Math.min(t.up,1-2*(sim.q.x**2+sim.q.z**2));t.news.push(...kart.news())
+   }
+   assert.ok(Number.isFinite(sim.p.lengthSq()+sim.q.lengthSq()+sim.v.lengthSq()));return t.speed()}}
+ return t
+}
+for(const index of wheeled)test('the '+vehicles[index].id+' drifts, charges three boosts and stays on its wheels',()=>{
+ const t=drive(index),top=t.run(6)
+ t.run(.4,{steering:1,brake:true});assert.ok(t.kart.drifting);assert.equal(t.kart.tier,0)
+ t.turned=0;t.run(2.6,{steering:1,brake:true});assert.equal(t.kart.tier,3);assert.ok(t.turned>2,'turns');assert.ok(t.speed()>top*.7,'keeps its speed '+t.speed()/top)
+ assert.deepEqual(t.news.filter(n=>n[0]==='spark').map(n=>n[1]),[1,2,3])
+ t.run(.8);assert.ok(t.news.some(n=>n[0]==='boost'&&n[1]==='drift3'));assert.ok(t.speed()>top*1.15,'boost '+t.speed()/top)
+ // Out of the slide, straight ahead.
+ const way=Math.atan2(-t.sim.v.x,-t.sim.v.z);assert.ok(Math.abs(Math.atan2(Math.sin(way-t.sim.yaw),Math.cos(way-t.sim.yaw)))<.15)
+ t.run(3);assert.ok(t.speed()<top*1.1);t.run(1.5,{steering:-1});assert.ok(t.up>(t.sim.model.bike?.3:.6),'leans to '+t.up)
+})
+test('a short drift gives nothing, and the drift button never brakes',()=>{
+ const t=drive(7),top=t.run(6);t.run(.4,{steering:1,brake:true});t.run(.1);assert.ok(!t.news.some(n=>n[0]==='boost'))
+ assert.ok(t.run(1,{brake:true})>top*.95)
+})
+test('the start: right on time, too late and too early',()=>{
+ const start=(press,release=-1)=>{const k=createKart();for(let left=4;left>0;left-=.01)k.ready(left<press&&left>release?1:0,left);k.go();return k}
+ const good=start((ROCKET[0]+ROCKET[1])/2);assert.deepEqual(good.news()[0].slice(0,2),['boost','rocket']);assert.ok(good.boosting)
+ assert.equal(start(.6).news()[0][1],'start');assert.deepEqual(start(2.6).news(),[['stall']]);assert.ok(start(2.6).stalled)
+ assert.deepEqual(start(1.5,.5).news(),[],'let go again');assert.deepEqual(start(0).news(),[])
+ const t=drive(3),plain=drive(3);t.kart.ready(1,1.5);t.kart.go();t.run(1);plain.run(1);assert.ok(t.speed()>plain.speed()*1.15)
+})
+test('a trick in the air boosts on landing, and the car lands level',()=>{
+ const t=drive(6);t.run(5);t.sim.v.y=7;t.run(.15);t.run(.02,{brake:true});assert.equal(t.kart.look[2],1);t.run(.3,{airPitch:1,airRoll:1});assert.ok(1-2*(t.sim.q.x**2+t.sim.q.z**2)<.97,'the stick tilts it')
+ t.run(1.2,{airPitch:1,airRoll:1});assert.ok(t.news.some(n=>n[0]==='land'));assert.ok(t.news.some(n=>n[0]==='boost'&&n[1]==='trick'));t.run(1);assert.ok(1-2*(t.sim.q.x**2+t.sim.q.z**2)>.9)
+})
+test('a car on its roof is back on its wheels within a second',()=>{
+ for(const index of wheeled){const t=drive(index);t.sim.q.setFromAxisAngle({x:0,y:0,z:1},Math.PI);t.sim.p.y=1.2;t.run(1);assert.ok(1-2*(t.sim.q.x**2+t.sim.q.z**2)>.85,vehicles[index].id)}
+})
+test('close behind another car, a slipstream builds up',()=>{
+ const t=drive(3);t.run(5);const o={p:t.sim.p.clone(),v:t.sim.v};for(let i=0;i<14;i++){o.p.copy(t.sim.p);o.p.z-=6;t.run(.1,{},{others:[o]})}
+ assert.ok(t.news.some(n=>n[0]==='boost'&&n[1]==='draft'))
+})
+test('cogs and being far behind raise the top speed a little',()=>{
+ const a=drive(7),b=drive(7);b.kart.cogs=COGS;b.kart.catchup=.08;const x=a.run(8),y=b.run(8);assert.ok(y>x*1.06&&y<x*1.25,'by '+y/x)
+})
+test('boost pads lie on the road, clear of stunts',()=>{
+ for(const [course,list] of pads.entries())for(const p of list??[]){
+   const t=new Tracker(tracks[course]);t.find({x:p.x,z:p.z,y:p.y??0});assert.ok(t.off<2.5,tracks[course].name);if(course!==2)assert.ok(!safeZone(course,p.d))
+ }
+})

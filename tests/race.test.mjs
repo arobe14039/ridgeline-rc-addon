@@ -39,12 +39,12 @@ test('the grid is behind the line, on the road, facing it, without overlaps or p
 })
 test('garage performance upgrades stay out of the cup',()=>{
  const parts=slots.map(([name])=>({motor:2,battery:2,gear:2,tire:1,paint:4})[name]??0)
- const fast=raceTune(tune(vehicles[7],parts)),stock=tune(vehicles[7],[])
- assert.deepEqual(fast.drive,stock.drive)
+ const fast=raceTune(tune(vehicles[7],parts))
+ assert.deepEqual(fast.drive,raceTune(tune(vehicles[7],[])).drive)
  assert.equal(fast.settings[0],4)
  assert.equal(fast.settings[3],0)
- // The quad races the trucks at their pace.
- assert.ok(Math.abs(raceTune(tune(vehicles[8],[])).drive.high/tune(vehicles[0],[]).drive.high-1)<.01)
+ // Trucks and the quad all race at one pace, well above the one off road.
+ for(const index of cups[1].cars){const top=raceTune(tune(vehicles[index],[])).drive.high;assert.equal(top,raceTune(tune(vehicles[8],[])).drive.high);assert.ok(top>12)}
 })
 // Slow and steady from the last grid slot, as after the flag.
 for(const [course,index,laps] of [[0,7,1],[1,3,1],[4,6,1],[0,8,1],[1,0,1],[4,4,1],[2,7,1]])

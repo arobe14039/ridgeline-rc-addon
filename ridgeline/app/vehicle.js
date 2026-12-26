@@ -245,13 +245,14 @@ export function contactShadows(scene,car,height){
  })))
  for(const a of points)a.castShadow=false
  const v=new V()
- return ()=>{
+ // `size` is for a car that is drawn smaller or larger than it is.
+ return (size=1)=>{
   wheels.forEach(({mount},i)=>{
    mount.getWorldPosition(v)
    const a=points[i],h=height(v.x,v.z)
    a.material.opacity=Math.max(0,1-Math.max(0,v.y-h-car.model.radius)*3)*.93
    const pos=a.geometry.attributes.position
-   a.position.set(v.x,h,v.z)
+   a.position.set(v.x,h,v.z);a.scale.set(size,1,size)
    for(let j=0;j<pos.count;j++)pos.setY(j,height(v.x+pos.getX(j),v.z+pos.getZ(j))-h+.012)
    pos.needsUpdate=true
   })
