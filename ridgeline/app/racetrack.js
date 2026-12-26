@@ -56,8 +56,9 @@ function centreline(corners,start){
 // wide: half of the road. inner, outer: sugar beside it. lift: height of the
 // road, bank: how much higher the outer edge is in a bend, crests: jumps as
 // [from, lip, height, landing]. humps: [distance, height, width]. islands: things
-// in the middle, as [from, to, half, side the computer drivers take].
-export function layTrack({corners,start,wide,left,right,lift,bank,ramps=[],humps=[],islands=[],bounds}){
+// in the middle, as [from, to, half, side the computer drivers take]. kickers:
+// ramps on part of the road, as [from, lip, height, first and last place across].
+export function layTrack({corners,start,wide,left,right,lift,bank,ramps=[],humps=[],islands=[],kickers=[],bounds}){
  const points=centreline(corners,start),n=points.length,path=[]
  let length=0
  for(let i=0;i<n;i++){
@@ -80,9 +81,11 @@ export function layTrack({corners,start,wide,left,right,lift,bank,ramps=[],humps
    // Where a car can be. An island leaves room on both sides, and the
    // computer drivers are told which side to take.
    p.lo=-p.half;p.hi=p.half
+   // The way round on the other side, for some of them.
+   const other=p.other={lo:p.lo,hi:p.hi}
    for(const [from,to,half,side,soft=14] of islands){
      const t=min(ease((d-from+soft)/soft),ease((to+soft-d)/soft))
-     if(t>0)side>0?p.lo=max(p.lo,p.lo+(half+p.half)*t):p.hi=min(p.hi,p.hi-(half+p.half)*t)
+     if(t>0)for(const [o,s] of [[p,side],[other,-side]])s>0?o.lo=max(o.lo,-p.half+(half+p.half)*t):o.hi=min(o.hi,p.half-(half+p.half)*t)
    }
  }
  // ---- Nearest place on the road
@@ -100,11 +103,21 @@ export function layTrack({corners,start,wide,left,right,lift,bank,ramps=[],humps
    spot.p=p;spot.off=(z-p.z)*p.dx-(x-p.x)*p.dz;spot.along=(x-p.x)*p.dx+(z-p.z)*p.dz
    return spot
  }
+ // How far a kicker lifts the road: a curve up to the lip, then straight down.
+ function kick(p,off){
+   let high=0
+   for(const [from,lip,h,lo,hi] of kickers){
+     const d=p.distance;if(d<=from||d>=lip+.6||off<=lo-.5||off>=hi+.5)continue
+     const u=min(1,(d-from)/(lip-from)),side=ease(min(off-lo+.5,hi+.5-off)/.8)
+     high=max(high,h*u*u*(1.5-.5*u)*side*(d>lip?1-(d-lip)/.6:1))
+   }
+   return high
+ }
  // Height of the road surface at `off` from the middle. The camber leans into
  // the bend like a saucer: flat inside, steeper outside.
- function level(p,off,along=0){
+ function level(p,off,along=0,bare=false){
    const q=path[(p.i+(along<0?n-1:1))%n],f=clamp(abs(along)/PITCH)
-   const at=p=>{const t=clamp((off*sign(p.bank)+p.half)/(p.left+p.half));return p.lift+abs(p.bank)*t**1.6}
+   const at=p=>{const t=clamp((off*sign(p.bank)+p.half)/(p.left+p.half));return p.lift+abs(p.bank)*t**1.6+(bare||!kickers.length?0:kick(p,off))}
    return at(p)*(1-f)+at(q)*f
  }
  // Ground of the whole counter, on a grid, as the tires feel it.
@@ -157,5 +170,5 @@ export function layTrack({corners,start,wide,left,right,lift,bank,ramps=[],humps
      if(need>0){const k=need*(s.off<0?-1:1);p.x-=s.p.dz*k;p.z+=s.p.dx*k}
    }
  }
- return {path,length,aside,start,near,level,ground,rough,rails,islands,ramps,bounds}
+ return {path,length,aside,kickers,start,near,level,ground,rough,rails,islands,ramps,bounds}
 }

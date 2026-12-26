@@ -21,6 +21,8 @@ export const kitchen=layTrack({
  // Off the chopping board into the tablecloth bend.
  ramps:[[300,315,1.3,331]],
  humps:[[630,.75,3.4],[641,.85,3.4],[652,.75,3.4]],
+ // A leap into the sink for whoever took the boost pad beside the toaster.
+ kickers:[[185,196,1.5,3.4,8.8]],
  islands:[[toaster.from,toaster.to,toaster.half,-1]]
 })
 // [distance, place across the road]. Pads boost, so each asks for something.
@@ -67,7 +69,7 @@ const cone=(d,side)=>{const {x,z}=beside(d,side);return {kind:'cone',x,z,mass:.0
 const cube=(d,side,k)=>{const {x,z,turn}=beside(d,side),h=.42;return {kind:'sugar',x:x+.03*k,z,lift:h+k*h*2,turn:turn+k*.7+d,mass:.05,core:0,friction:.7,shapes:[['box',[h-.01,h-.01,h-.01],[0,0,0]]]}}
 const pile=(d,side)=>[cube(d-.5,side,0),cube(d+.5,side,0),cube(d,side,1)]
 export const loose=[
- ...[[158,0],[156,-1.6],[156,1.6],[186,0]].map(([d,s])=>cone(d,s)),
+ ...[[158,0],[156,-1.6],[156,1.6],[183,0],[184,2.1]].map(([d,s])=>cone(d,s)),
  ...[[243,-11.5],[262,-11.5],[357,12.4],[372,12.4],[386,12.4],[482,-11.6],[496,-11.6],[508,-11.6]].flatMap(([d,s])=>pile(d,s)),
  ...[546,553,560].flatMap(d=>pile(d,-9.6))
 ]

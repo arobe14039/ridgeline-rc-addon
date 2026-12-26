@@ -68,7 +68,7 @@ export function createField({course,laps,bots,level=0}){
    const car={...bot,sim,lane,side:lane,tracker:new Tracker(track),stunts:createStunts(),effects:createEffects(),kart:createKart(),bend:0,keen:false,flight:false,chance:bot.slot*7919+13,passed:0,time:null,safe:0,
      delay:.12+.5*(1-bot.skill)*((i*7)%5)/4,stuck:0,off:0,tipped:0,phantom:0,epoch:1,seq:0,last:null,recoveries:0,pace:1}
    car.kart.set(course,true)
-   if(level&&course!==2)car.plan=plan(track,height,speeds[course]?.[vehicles[bot.car].id]??FLAT)
+   if(level&&course!==2)car.plans=[0,1].map(way=>way&&!lone?null:plan(track,height,speeds[course]?.[vehicles[bot.car].id]??FLAT,way))
    put(car,grid(track,bot.slot))
    return car
  })
@@ -121,7 +121,10 @@ export function createField({course,laps,bots,level=0}){
    const {sim,tracker}=car,p=track.path[tracker.at],half=roadHalf(track,p)
    // Where the road leaves room from here to a little further on.
    let lo=-Infinity,hi=Infinity
-   if(lone)for(let k=0;k<=60;k+=10){const q=track.path[(tracker.at+k)%track.path.length];lo=max(lo,q.lo+2.4);hi=min(hi,q.hi-2.4)}
+   // Half of them pass what stands in the road on the other side, turn about.
+   const way=lone?(car.slot+Math.floor(car.passed/track.gates.length))%2:0
+   if(car.plans)car.plan=car.plans[way]
+   if(lone)for(let k=0;k<=60;k+=10){const p=track.path[(tracker.at+k)%track.path.length],q=way?p.other:p;lo=max(lo,q.lo+2.4);hi=min(hi,q.hi-2.4)}
    const flagged=car.time!==null
    // A big lead makes a driver ease off, a big gap makes one push.
    const chase=clamp(-gap(car)/90,-1,1)

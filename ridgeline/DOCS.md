@@ -100,7 +100,7 @@ This track is built for races and only opens in race mode. The Kitchen Cup in fr
 | Part | What to do there |
 |---|---|
 | Chalk Straight | Rocket start, two boost pads near the barriers and the first row of boxes |
-| Breadboard Sweep | A long banked left. Then pick a side of the toaster: boxes on the left, a boost pad on the right |
+| Breadboard Sweep | A long banked left. Then pick a side of the toaster: boxes on the left, a boost pad on the right that lines you up with a ramp into the sink |
 | The Sink | Down into the basin and 180 degrees around the running tap. Hold one drift all the way |
 | Breadboard Jump | Off the end of the board. Tap **Drift** in the air for a trick |
 | Tablecloth Turn | The longest drift of the lap, to the right |
