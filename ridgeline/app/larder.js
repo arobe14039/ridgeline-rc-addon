@@ -14,15 +14,22 @@ export function openLarder(scene,shadow,placed){
  const blot=new T.PlaneGeometry(1,1).rotateX(-PI/2)
  const mesh=new T.Mesh(new T.BufferGeometry(),scans.material)
  mesh.castShadow=mesh.receiveShadow=true;mesh.visible=false;scene.add(mesh)
- const model=(id,matrix)=>{
+ // `keep` can leave out part of a scan: it gets the middle of each triangle.
+ const model=(id,matrix,keep)=>{
    const o=new T.Mesh(new T.BufferGeometry(),scans.material)
    o.castShadow=o.receiveShadow=true;o.visible=false
-   held.push([o,id,matrix??new T.Matrix4()])
+   held.push([o,id,matrix??new T.Matrix4(),keep])
    return o
  }
  Promise.all([scans.ready,placed]).then(([shapes])=>{
    mesh.geometry=gather(shapes,fixed);mesh.visible=true;split(mesh,24)
-   for(const [o,id,matrix] of held){o.geometry=gather(shapes,[{id,matrix}]);o.visible=true}
+   for(const [o,id,matrix,keep] of held){
+     const g=o.geometry=gather(shapes,[{id,matrix}]);o.visible=true
+     if(!keep)continue
+     const {array:P}=g.attributes.position,I=g.index.array,mid=k=>i=>(P[I[i]*3+k]+P[I[i+1]*3+k]+P[I[i+2]*3+k])/3,axes=[mid(0),mid(1),mid(2)],left=[]
+     for(let i=0;i<I.length;i+=3)if(keep(...axes.map(f=>f(i))))left.push(I[i],I[i+1],I[i+2])
+     g.setIndex(left)
+   }
    for(const fill of wait)fill(shapes)
  }).catch(e=>console.error('Scans unavailable',e))
  return {
