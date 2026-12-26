@@ -52,12 +52,14 @@ import {createRaceItems} from './raceitems.js'
 import {createKart} from './kart.js'
 import {events,eligible,clock} from './trials.js'
 import {createTouchWheel,createPedals} from './touch.js'
-import {createMenu,createSteps,mark,button,choice,prompts,section,setChoice} from './menu.js'
+import {createMenu,createSteps,mark,activate,button,choice,prompts,section,setChoice,turning} from './menu.js'
 import {speedText,speedUnit,toggleSpeedUnit,onSpeedUnit} from './units.js'
 const HELI=2,BIPLANE=10,PAPER=12,MIDGET=6,SUBARU=7,SPORTSMAN=8,KDX=9
 // Low road cars: high range, handbrake drifts and the race circuits.
 const sporty=()=>!!fleet[selection].road
 const winged=()=>fleet[selection].body==='plane'
+// Everything on wheels drifts. In 4L a truck's brake is only a brake.
+const drifts=()=>selection!==HELI&&!winged()&&(race||!low)
 function makeRig(scene,model){
  if(model.body==='plane')return ({'balsa-biplane':biplane,'paper-plane':paperplane}[model.id]??airplane)(scene,model)
  if(model.body==='heli')return aircraft(scene,model)
@@ -469,7 +471,7 @@ let selection=0
 try{selection=Math.max(0,fleet.findIndex(m=>m.id===localStorage.getItem(storage+'rig')))}catch{}
 
 // What this player may use. Only the picks of a private test run are not checked.
-const account=createAccount(guest)
+const account=createAccount(guest,file=>boot.url(file))
 await account.ready
 const openRig=()=>fleet.findIndex((m,i)=>!account.barred('vehicle',i))
 if(account.barred('vehicle',selection))selection=max(0,openRig())
@@ -503,7 +505,7 @@ function shift(){
  if(selection===HELI)return rescueMenu()
  if(winged()||selection===KDX)return
  low=!low
- $('gear').textContent=low?'4L':'4H'
+ flightUI()
 }
 $('gear').onclick=shift
 let car=makeRig(scene,sim.model),x=0,z=0,a=0,speed=0,view=0,keys={},orbit=.48,tilt=0,drag=null
@@ -518,7 +520,7 @@ boot.done('vehicle','Charting '+courses[course])
 await paintLoading()
 function choose(index){
  if(index===selection)return
- if(account.barred('vehicle',index)&&!run){if(account.locked('vehicle',index))account.offer('vehicle',index);return}
+ if(account.barred('vehicle',index)&&!run)return
  const slot=stable()?{x,z,a,y:sim.p.y}:safe.at(-1)
  car.p.visible=rigs.get(selection).root.visible=false
  rescue.release()
@@ -880,18 +882,22 @@ function hold(msg){
 // Signed in or out, bought something, or the owner changed what is locked.
 function locksChanged({member},old){
  if(socket?.readyState===1&&(member||old.member))socket.send(JSON.stringify({pass:account.pass}))
- if(!run&&!race&&account.barred('vehicle',selection)&&openRig()>=0){choose(openRig());window.notice('That vehicle is locked now')}
+ if(!run&&!race&&account.barred('vehicle',selection)&&openRig()>=0){choose(openRig());window.notice('That vehicle is not unlocked')}
  lockCourses()
  racing.redraw()
  const tab=panel.open&&!panel.classList.contains('compact')&&document.querySelector('#mtabs [aria-selected=true]')
  if(tab)show(home.active?'settings':tab.dataset.tab)
 }
-// The course picker of a new lobby. A press on a locked course never reaches it.
-function lockCourses(){for(const b of $('hcourse').children)account.tag(b,'course',+b.dataset.value)}
-$('hcourse').addEventListener('click',e=>{
- const b=e.target.closest('.locked')
- if(b){e.stopPropagation();account.offer('course',+b.dataset.value)}
-},true)
+// The home screen: the way to the shop, and the courses for a new lobby.
+function lockCourses(){
+ $('homeShop').hidden=!account.shop
+ document.body.classList.toggle('shop',account.shop)
+ const list=[...$('hcourse').children]
+ for(const b of list)b.hidden=account.barred('course',+b.dataset.value)
+ // A picked course that went away leaves the Kitchen, which is always free.
+ if(list.some(b=>b.hidden&&b.getAttribute('aria-pressed')==='true'))list[1].click()
+}
+$('homeShop').onclick=()=>account.show('shop')
 let lobbyCode=null,crashNews=sentinel.crashed
 function roomUpdate(msg){
  host=msg.host;names=msg.names??{};lobbyCode=msg.code??null
@@ -1093,8 +1099,10 @@ function courseMenu(){
      if(canChoose&&socket.readyState===1)socket.send(JSON.stringify({revision,course:i}))
      panel.close()
    }
-   if(canChoose&&i!==course)account.lock(b,'course',i)
+   b.hidden=i!==course&&account.barred('course',i)
  })
+ picker.dataset.shown=courses.filter((name,i)=>i===course||!account.barred('course',i)).length
+ $('courseShop').replaceChildren(...[account.shopRow('course')].filter(Boolean))
 }
 function updateDiffs(){
  if(!$('diff0'))return
@@ -1143,24 +1151,24 @@ function controlRows(){
  const air=selection===2,wheelie=how=>selection===KDX?[['Wheelie',how+' with the throttle on']]:[]
  if(activePad!==null)return air
   ?[['Fly','Left stick'],['Turn','Right stick left / right'],['Look up / down','Right stick up / down'],['Up / down','RT / LT'],['Magnet','X'],['Winch','D-pad up / down'],['Camera','Y'],['Menu','☰']]
-  :[['Drive / reverse','RT / LT'],['Steer, or tilt in the air','Left stick'],['Look around, up and down','Right stick'],...race?[['Drift, or trick in the air','A'],['Use item, hold to keep it behind you','X'],['Throw it ahead or back','Left stick with X']]:[[sporty()?'Brake and drift':'Brake','A']],...wheelie('Left stick down'),['Slow, precise throttle','LB'],['Shift 4H / 4L','X'],['Recover','B'],['Camera','Y'],['Garage','RB'],['Rescue','D-pad up'],['Winch in / out','D-pad up / down'],['Detach cable','RB'],['Retry trial','D-pad left'],['Exit trial','D-pad right'],['Map','View'],['Menu','☰']]
+  :[['Drive / reverse','RT / LT'],['Steer, or tilt in the air','Left stick'],['Look around, up and down','Right stick'],...race?[['Drift, or trick in the air','A'],['Use item, hold to keep it behind you','X'],['Throw it ahead or back','Left stick with X']]:[[drifts()?'Brake and drift':'Brake','A']],...wheelie('Left stick down'),['Slow, precise throttle','LB'],['Shift 4H / 4L','X'],['Recover','B'],['Camera','Y'],['Garage','RB'],['Rescue','D-pad up'],['Winch in / out','D-pad up / down'],['Detach cable','RB'],['Retry trial','D-pad left'],['Exit trial','D-pad right'],['Map','View'],['Menu','☰']]
  if(document.body.classList.contains('touch'))return air
   ?[['Turn','Slide on the left side'],['Fly','Forward / Back'],['Height','Rise / Lower']]
-  :[['Steer','Slide on the left side'],['Tilt in the air','Slide any way'],...wheelie('Slide down'),['Drive','Hold Throttle'],...race?[['Drift, or trick in the air','Hold Drift while you steer'],['Use item, hold to keep it behind you','Tap the item'],['Throw it ahead or back','Swipe the item up or down']]:[],['Brake, then reverse','Hold Brake'],['Swap pedals','Slide your thumb across'],['Look around','Drag the scenery'],['Shift 4H / 4L','Tap the gear'],['Map','Tap the small map']]
+  :[['Steer','Slide on the left side'],['Tilt in the air','Slide any way'],...wheelie('Slide down'),['Drive','Hold Throttle'],...drifts()&&!race?[['Drift','Tap Drift while you steer']]:[],...race?[['Drift, or trick in the air','Hold Drift while you steer'],['Use item, hold to keep it behind you','Tap the item'],['Throw it ahead or back','Swipe the item up or down']]:[],['Brake, then reverse','Hold Brake'],['Swap pedals','Slide your thumb across'],['Look around','Drag the scenery'],['Shift 4H / 4L','Tap the gear'],['Map','Tap the small map']]
  return air
   ?[['Fly','W / S'],['Turn','A / D'],['Strafe','Z / X'],['Up / down','Space / Shift'],['Magnet','T'],['Winch','Q / F'],['Camera','C'],['Menu','Esc']]
-  :[['Drive and steer','W A S D'],...race?[['Drift, or trick in the air','Space'],['Use item, hold to keep it behind you',guest?'/':'E'],['Throw it the other way',guest?',':'Q']]:[[sporty()?'Brake and drift':'Brake','Space']],['Slow, precise throttle','Shift'],['Tilt in the air','Arrow keys'],...wheelie('Down arrow'),['Shift 4H / 4L','G'],['Recover','R'],['Camera','C'],['Garage','E'],['Rescue','T'],['Winch in / out','Q / F'],['Retry trial','B'],['Map','M'],['Menu','Esc']]
+  :[['Drive and steer','W A S D'],...race?[['Drift, or trick in the air','Space'],['Use item, hold to keep it behind you',guest?'/':'E'],['Throw it the other way',guest?',':'Q']]:[[drifts()?'Brake and drift':'Brake','Space']],['Slow, precise throttle','Shift'],['Tilt in the air','Arrow keys'],...wheelie('Down arrow'),['Shift 4H / 4L','G'],['Recover','R'],['Camera','C'],['Garage','E'],['Rescue','T'],['Winch in / out','Q / F'],['Retry trial','B'],['Map','M'],['Menu','Esc']]
 }
 function tip(){
  if(race&&!winged())return 'Hold drift while you steer, wait for the sparks to change color and let go for a boost. Press the throttle just after the 2 for a rocket start. Tap drift as you leave a jump for another boost.'
  if(winged())return 'Hold the throttle and pull back to take off. To turn, roll to one side, then pull back gently. Let go and the plane levels out. With some height, keep holding for rolls and loops. To land, line up with a runway and hold '+(activePad!==null?'LT.':document.body.classList.contains('touch')?'Slow.':'S.')
  if(selection===2)return 'Hover above a truck, lower the magnet near its roof and switch it on to pick it up. Release the controls to hover.'
- if(selection===KDX)return 'Steer and the bike leans in. Pull back with the throttle on for a wheelie: '+(activePad!==null?'left stick down.':document.body.classList.contains('touch')?'slide down on the left side.':'hold the Down arrow with W.')+' In the air, tilt it to match the landing. After a fall, the throttle picks it up.'
+ if(selection===KDX)return 'Steer and the bike leans in. Tap the brake as you steer to slide the rear wheel. Pull back with the throttle on for a wheelie: '+(activePad!==null?'left stick down.':document.body.classList.contains('touch')?'slide down on the left side.':'hold the Down arrow with W.')+' In the air, tilt it to match the landing. After a fall, the throttle picks it up.'
  if(course===4)return sporty()?'The Backyard Scramble suits the '+(selection===MIDGET?'Midget':selection===SUBARU?'Subaru':'Apex')+'. Ease off for the rollers and use the berms.':'Keep your momentum up in the Hog Wallow. For the hill, rocks and planks, shift to 4L. The paddling pool washes off the mud.'
  if(course===3)return 'Pick a start for each handling test. Performance in Settings exports the last 90 seconds of wheel data.'
  if(sporty())return course===1?'Follow the cream arrows. Ease off over the jumps, and tap the brake as you turn in to drift.':'Hold the throttle, steer in and tap the brake to slide. Ease the steering back to straighten out.'
  if(course===2)return 'Launch from the bed down the Mega Drop, hold the throttle through the loop and line up early for the Gap Jump.'
- return course===1?'Take 4L up the Flour Alps or over Pantry Pass. Past them lie the Spud Quarry, the sink, the hob and the Chopping Block. The Kitchen Cup circuit is south, in 4H.':'Use 4L for rock climbs and 4H for open ground. The rally track is south, through the pass behind Dry Lake.'
+ return course===1?'Take 4L up the Flour Alps or over Pantry Pass. Past them lie the Spud Quarry, the sink, the hob and the Chopping Block. The Kitchen Cup circuit is south, in 4H.':'Use 4L for rock climbs and 4H for open ground. In 4H, tap the brake as you turn to drift. The rally track is south, through the pass behind Dry Lake.'
 }
 function startPoints(){
  if(winged())return runways[course].map(r=>button(r.name,act(()=>{if(trials.active)trials.exit();teleport({...threshold(r),strip:true});challenge.renew()})))
@@ -1262,7 +1270,7 @@ function vehiclePane(pane){
    sim.diffs[i]=(sim.diffs[i]+by+diffNames.length)%diffNames.length
    try{localStorage.setItem(storage+'diffs:'+sim.model.id,JSON.stringify(sim.diffs))}catch{}
    updateDiffs()
- },{id:'diff'+i})))
+ },{id:'diff'+i,turns:true})))
  updateDiffs()
  const card=index=>{
    const [title,label,note]=fleetNotes[index]
@@ -1270,9 +1278,11 @@ function vehiclePane(pane){
    b.setAttribute('aria-label',label)
    const src=boot.card(fleet[index].id)
    if(src)b.prepend(picture(src))
-   return account.lock(b,'vehicle',index)
+   return b
  }
- const chooser=section(pane,'Change vehicle',fleetGroups.map(([heading,list])=>[heading,list.filter(i=>!account.hidden('vehicle',i))]).filter(([,list])=>list.length).flatMap(([heading,list])=>{
+ const shop=account.shopRow('vehicle')
+ if(shop)section(pane,'',[shop],'lead')
+ const chooser=section(pane,'Change vehicle',fleetGroups.map(([heading,list])=>[heading,list.filter(i=>i===selection||!account.barred('vehicle',i))]).filter(([,list])=>list.length).flatMap(([heading,list])=>{
    const h=document.createElement('h4')
    h.textContent=heading
    return [h,...list.map(card)]
@@ -1349,7 +1359,7 @@ function speedUnitLabel(){
 }
 onSpeedUnit(speedUnitLabel)
 function settingsPane(pane){
-  section(pane,'Driver',[choice('Name',driver.name,()=>driver.ask(),{id:'nameSwitch',detail:'Shown to others and beside your best times'}),...[guest?null:account.row()].filter(Boolean)],'rows').firstChild.turn=null
+  section(pane,'Driver',[choice('Name',driver.name,()=>driver.ask(),{id:'nameSwitch',detail:'Shown to others and beside your best times'}),...[guest?null:account.row()].filter(Boolean)],'rows')
   const choices=section(pane,'Graphics',['auto',...order].map(name=>{
     const b=button(levels[name]?.name??'Auto',()=>setGraphics(name))
    b.dataset.graphics=name;graphicsLabel(b)
@@ -1361,16 +1371,16 @@ function settingsPane(pane){
  choices.after(note)
  const display=section(pane,'Display',[],'rows')
  display.append(choice('Speed',speedUnit(),toggleSpeedUnit,{id:'unitSwitch'}))
- const size=choice('Text size',fitMenus(0),by=>setChoice(size,fitMenus(by)),{id:'textSize',detail:'For every menu'})
+ const size=choice('Text size',fitMenus(0),by=>setChoice(size,fitMenus(by)),{id:'textSize',detail:'For every menu',turns:true})
  display.append(size)
  if(!guest){
    const full=choice('Fullscreen','',()=>{})
-   full.dataset.fullscreen='';full.turn=null
+   full.dataset.fullscreen=''
    display.append(full)
  }
  sound.menu(section(pane,'Sound',[],'rows'))
  if(activePad!==null){
-   const pads=section(pane,'Controller',[],'rows'),b=choice('Rumble','',by=>{rumble.next(by);label()},{id:'rumble'})
+   const pads=section(pane,'Controller',[],'rows'),b=choice('Rumble','',by=>{rumble.next(by);label()},{id:'rumble',turns:true})
    const label=()=>setChoice(b,b.disabled?'Unavailable':rumble.name)
    b.disabled=!rumble.available(navigator.getGamepads()[activePad]);label();pads.append(b)
    if(b.disabled){
@@ -1599,9 +1609,9 @@ function remind(){
  const list=winged()?activePad!==null?[['LS','Roll and climb'],['LB RB','Rudder'],['RT / LT','Throttle / slow'],['B',race?'Back to hoop':'Runway']]
    :[['W S','Throttle / slow'],['← →','Roll'],['↓ ↑','Climb / dive'],['A D','Rudder'],['R',race?'Back to hoop':'Runway']]
   :activePad!==null?selection===2?[['LS','Fly'],['RS','Turn'],['RT / LT','Up / down'],['X','Magnet'],['Y','Camera']]
-   :[['RT / LT','Drive'],['A',sporty()||race?'Drift':'Brake'],['X',race?'Use item':'Shift'],['Y','Camera'],['B','Recover'],['☰','Menu']]
+   :[['RT / LT','Drive'],['A',drifts()?'Drift':'Brake'],['X',race?'Use item':'Shift'],['Y','Camera'],['B','Recover'],['☰','Menu']]
   :selection===2?[['W S','Fly'],['A D','Turn'],['Space','Rise'],['Shift','Lower'],['T','Magnet'],['Esc','Menu']]
-   :[['W A S D','Drive'],['Space',sporty()||race?'Drift':'Brake'],...race?[['E','Use item']]:[],['R','Recover'],['C','Camera'],['G','Shift'],['M','Map'],['Esc','Menu']]
+   :[['W A S D','Drive'],['Space',drifts()?'Drift':'Brake'],...race?[['E','Use item']]:[],['R','Recover'],['C','Camera'],['G','Shift'],['M','Map'],['Esc','Menu']]
  hints.replaceChildren(...list.filter(([,action])=>selection!==KDX&&!race||action!=='Shift').flatMap(([key,action],i)=>{
    const k=document.createElement('kbd'),label=document.createElement('span')
    k.textContent=key;label.textContent=action
@@ -1669,7 +1679,7 @@ function flightUI(){
  document.body.classList.toggle('winged',wing)
  $('collective').hidden=!air
  $('gear').hidden=selection===KDX
- $('drift').hidden=!sporty()&&!(race&&!air&&!wing)
+ $('drift').hidden=!drifts()
  document.body.classList.toggle('flying',air)
  document.body.classList.toggle('drifting',!$('drift').hidden)
  $('garageLabel').textContent=air||wing?'Controls':'Garage'
@@ -1724,19 +1734,20 @@ function controller(dt){
  else if(account.open)account.pad(hit,dx,dy)
  else if($('performancePanel').open){
    const choices=Array.from($('performancePanel').querySelectorAll('button,select')).filter(b=>b.getClientRects().length)
-   const active=document.activeElement
-   if(hit(1)||hit(9))$('performancePanel').close()
-   else if(active===$('perfRoute')&&dx){
-     active.selectedIndex=(active.selectedIndex+dx+active.length)%active.length
-   }else if(move)choices[(choices.indexOf(active)+move+choices.length)%choices.length].focus()
-   else if(hit(0)&&choices.includes(active))active.click()
+   const active=document.activeElement,route=$('perfRoute')
+   route.turn=by=>{route.selectedIndex=(route.selectedIndex+by+route.length)%route.length}
+   if(turning(hit,dx,dy)){/* The open row took it. */}
+   else if(hit(1)||hit(9))$('performancePanel').close()
+   else if(move)choices[(choices.indexOf(active)+move+choices.length)%choices.length].focus()
+   else if(hit(0)&&choices.includes(active))activate(active)
  }else if(home.active&&!panel.open)home.pad(hit,dx,dy)
  else if(garage.openNow)buildPad(pad,hit,dx,dy,dt)
  else if(atlas.open){
    if(hit(1)||hit(8)||hit(9)||hit(0))atlas.close()
  }else if(hit(8)&&!home.active)toggleMap()
  else if(panel.open){
-   if(hit(1)||hit(9))panel.close()
+   if(turning(hit,dx,dy)){/* The open row took it. */}
+   else if(hit(1)||hit(9))panel.close()
    else if(hit(4)||hit(5))menu.step(hit(5)?1:-1)
    else if(move)menu.walk(dx,dy)
    else if(hit(0))menu.press()

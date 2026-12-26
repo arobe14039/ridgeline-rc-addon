@@ -186,6 +186,8 @@ Open the Ridgeline RC page in Home Assistant, turn on **Show in sidebar** and pi
 - **Sales**: every payment, with refunds and a download.
 - **Playing now**, **Best times**, **Settings** and **Activity**.
 
+While locks are on, what is **For sale** is not in the vehicle and course lists of a player who does not own it. It is in the **Shop**, on the home screen and in the Vehicle and Course tabs. The Shop shows each pack with pictures and its price. What you buy joins the lists right away. With **Testers only**, just the accounts you mark as testers get the Shop. All others keep everything for free.
+
 Races still visit a course that is for sale. A driver who has unlocked a course can take the whole room there.
 
 ### Turning payments on
@@ -241,6 +243,12 @@ The [Axial SCX30 K10](https://www.axialadventure.com/product/axial-1-30-scx30-ch
 
 [Front view](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/k10-front.jpg) · [Bed and tailgate](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/k10-rear.jpg)
 
+## Drifting
+
+Every land vehicle drifts. Turn and tap **Space**, **Xbox A** or **Drift**, then keep the throttle and the steering on to hold the slide. More steering holds a wider angle. Lift off, straighten or countersteer to regain grip. Braking in a straight line stops the vehicle.
+
+Trucks, Jeeps and the ATV drift in 4H once they are rolling. In 4L, at a crawl and on steep faces the same button only brakes, and the touch **Drift** button is hidden in 4L.
+
 ## Apex 27 RC drift racer
 
 [View the Apex 27 on the kitchen table](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/apex-27.jpg)
@@ -281,7 +289,7 @@ It drives in 4H and 4L like the trucks, with a higher top speed, a softer ride a
 
 Choose **1987 Kawasaki KDX200** in the game menu. It follows the real enduro bike: a 56 in wheelbase, 21 and 18 in wheels, a 43 mm fork with blue gaiters and an air-cooled two-stroke. The RC antenna is the only addition and is cosmetic.
 
-Steer and the bike leans in hard, up to about 60 degrees, with no need for the drift button. Turn and briefly hold the brake to slide the rear wheel. For a wheelie, keep the throttle on and pull back: the **Down arrow** with **W**, the left stick down, or a slide down on the left of a touch screen. In the air, the same controls tilt it to match the landing. If it falls over, the throttle picks it up, and **Recover** works as usual.
+Steer and the bike leans in hard, up to about 60 degrees, with no need for the drift button. Turn and tap the brake to slide the rear wheel, then hold the throttle and the steering to keep it sliding. For a wheelie, keep the throttle on and pull back: the **Down arrow** with **W**, the left stick down, or a slide down on the left of a touch screen. In the air, the same controls tilt it to match the landing. If it falls over, the throttle picks it up, and **Recover** works as usual.
 
 It has no low range or differentials. Time trials work on every course, and crawls are for the trucks.
 
@@ -440,7 +448,7 @@ During a jump, the steering stick also tilts the car. Push it **left or right** 
 
 For the nose, pull the **left stick back** to raise the nose or push it forward to lower the nose. Keyboard: **Down arrow** raises the nose, **Up arrow** lowers it (use W/S for throttle separately). Phone: drag the **RC wheel down** to raise the nose or up to lower it. Air control responds immediately and strongly while the wheels and body are off the ground, so a short pull visibly corrects a nose dive. It is not auto-leveling: holding input keeps rotating past level. Release to stop requesting pitch torque; push the other way to counter rotation. The helicopter and the loop rail keep their existing handling.
 
-With a controller, LB and RB switch menu tabs. The D-pad or left stick selects inside the tab, A chooses and B closes. On a setting, left and right change the value. The foot of each menu shows the buttons it uses. On a TV remote, the arrows and OK reach everything and Back goes back.
+With a controller, LB and RB switch menu tabs. The D-pad or left stick selects inside the tab, A chooses and B closes. On a setting with several values, such as **Front diff**, A opens it, left and right change it, and A again keeps it. B brings the old value back. Moving over a setting never changes it. With a mouse or a finger, use the arrows beside the value. The foot of each menu shows the buttons it uses. On a TV remote, the arrows and OK reach everything and Back goes back.
 
 The first connected driver in each room hosts it. Open the game menu (Esc or Xbox Menu), select **Course** and pick **Kitchen Workshop**, **Playroom Speedway**, **Red Rock Pass**, **The Backyard** or **Proving Ground**. Everyone in the room moves to the new course. Use the D-pad and A on a controller. Drivers joining later load the current course. If the host leaves, the longest-connected remaining driver takes over. Empty rooms and server restarts reset the course to Kitchen Workshop.
 
@@ -450,9 +458,9 @@ The kitchen panorama and oak texture are adapted from [Brown Photostudio 02](htt
 
 The Kitchen's offroad end uses Poly Haven's CC0 scans [CheeseBox 01](https://polyhaven.com/a/CheeseBox_01), [all purpose cleaner](https://polyhaven.com/a/all_purpose_cleaner), [bananas](https://polyhaven.com/a/bananas), [book encyclopedia set 01](https://polyhaven.com/a/book_encyclopedia_set_01), [brass pot 01](https://polyhaven.com/a/brass_pot_01), [brass pot 02](https://polyhaven.com/a/brass_pot_02), [croissant](https://polyhaven.com/a/croissant), [food apple 01](https://polyhaven.com/a/food_apple_01), [food ginger 01](https://polyhaven.com/a/food_ginger_01), [food lime 01](https://polyhaven.com/a/food_lime_01), [hamburger buns](https://polyhaven.com/a/hamburger_buns), [jug 01](https://polyhaven.com/a/jug_01), [lemon](https://polyhaven.com/a/lemon), [long life food](https://polyhaven.com/a/long_life_food), [multi cleaner bottle](https://polyhaven.com/a/multi_cleaner_bottle), [rubber duck toy](https://polyhaven.com/a/rubber_duck_toy), [sungka board 02](https://polyhaven.com/a/sungka_board_02), [sweet potato](https://polyhaven.com/a/sweet_potato), [tea set 01](https://polyhaven.com/a/tea_set_01), [vintage electric kettle](https://polyhaven.com/a/vintage_electric_kettle), [wicker basket 01](https://polyhaven.com/a/wicker_basket_01), [wooden bowl 01](https://polyhaven.com/a/wooden_bowl_01), [wooden cutting board](https://polyhaven.com/a/wooden_cutting_board), [wooden spoon](https://polyhaven.com/a/wooden_spoon), [yellow onion](https://polyhaven.com/a/yellow_onion) and the texture [hessian 230](https://polyhaven.com/a/hessian_230).
 
-The Kitchen's coffee cans and oranges are adapted from the scans 002_master_chef_can and 017_orange in the [Yale-CMU-Berkeley (YCB) Object and Model Set](https://registry.opendata.aws/ycb-benchmarks), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: simplified shapes, lamp reflections removed from the pictures, colors adjusted and peel texture added. The label and its trademarks belong to their owner. The tires use Poly Haven's CC0 scan [old tyre](https://polyhaven.com/a/old_tyre). `tools/build-kitchen-props.py` builds them.
+The Kitchen's coffee cans and oranges are adapted from the scans 002_master_chef_can and 017_orange in the [Yale-CMU-Berkeley (YCB) Object and Model Set](https://registry.opendata.aws/ycb-benchmarks), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: simplified shapes, lamp reflections removed from the pictures, colors adjusted, peel texture added, and the can's label replaced with a made-up one. The tires use Poly Haven's CC0 scan [old tyre](https://polyhaven.com/a/old_tyre). `tools/build-kitchen-props.py` builds them, then `tools/relabel.mjs` prints the label.
 
-Most of the Kitchen's other groceries, crockery and toys are adapted from [Google Scanned Objects](https://research.google/blog/scanned-objects-by-google-research-a-dataset-of-3d-scanned-common-household-items/) by Google Research, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The toaster, bowl and kitchen tools on the Kitchen Grand Prix are from the same set, and its brass pans are CC0 scans from Poly Haven. The Kitchen's soup, tuna and meat cans, mustard, sugar, gelatin box and puzzle cube are from the YCB set above, and its cakes, kiwi, pomegranate and avocado are CC0 scans from Poly Haven. Changes: simplified shapes, smaller pictures, some sets split into single toys and some sizes changed. `tools/build-larder.mjs` lists every scan by name. Brand names on the packaging belong to their owners, who have no connection with this game.
+Most of the Kitchen's other groceries, crockery and toys are adapted from [Google Scanned Objects](https://research.google/blog/scanned-objects-by-google-research-a-dataset-of-3d-scanned-common-household-items/) by Google Research, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The toaster, bowl and kitchen tools on the Kitchen Grand Prix are from the same set, and its brass pans are CC0 scans from Poly Haven. The Kitchen's soup, tuna and meat cans, mustard, sugar, gelatin box and puzzle cube are from the YCB set above, and its cakes, kiwi, pomegranate and avocado are CC0 scans from Poly Haven. Changes: simplified shapes, smaller pictures, some sets split into single toys, some sizes changed, all packaging replaced with made-up brands, and maker names, logos and characters removed from the toys and crockery. `tools/build-larder.mjs` lists every scan by name. The new labels are drawn by `tools/label-art.js` and put on by `tools/relabel.mjs`. Every product name on the five courses is made up.
 
 ## Sound
 

@@ -210,7 +210,7 @@ export function bakerCorner({put,mat,add,lathe,cylinder,claim,shade,paint,cork,r
  mill(-47,8.6,1.05,mat(0x4a2413,{roughness:.24}),mat(0x4a2413,{roughness:.24}));mill(-37,10.4,.9,mat(0xeadfc9,{roughness:.3}),mat(0xeadfc9,{roughness:.3}))
  const corn=new T.SphereGeometry(.34,9,7),pepper=mat(0x2b1a12,{roughness:.9})
  for(let i=0;i<40;i++){const a=i*2.4,r=3+sqrt(i)*1.1;add(corn.clone().scale(1,.94,1),pepper,-44+cos(a)*r*1.2,.3,14+sin(a)*r*.6)}
- for(const [id,u,v,a,k,r] of [['l:earthbowl',-118,-22,.3,1.7,7.4],['l:nesquik',-62,-92,.6,2.2,4],['l:cakemix',-80,-92.6,.1,1.9,5.4],['l:bundt',-94,-90,.4,1.5,6.4],['k:milk',-110,-91,.7,2.2,4],['l:sprinkles',-122,-60,.2,1.8,1.8],['l:dipper',-52,-50,.4,2.2,1.4],['l:patternbowl',-124,-6,1,1.6,4],['k:book1',-72,-54,.4,1.7,7]])put(id,u,v,a,k,r)
+ for(const [id,u,v,a,k,r] of [['l:earthbowl',-118,-22,.3,1.7,7.4],['l:cocoamix',-62,-92,.6,2.2,4],['l:cakemix',-80,-92.6,.1,1.9,5.4],['l:bundt',-94,-90,.4,1.5,6.4],['k:milk',-110,-91,.7,2.2,4],['l:sprinkles',-122,-60,.2,1.8,1.8],['l:dipper',-52,-50,.4,2.2,1.4],['l:patternbowl',-124,-6,1,1.6,4],['k:book1',-72,-54,.4,1.7,7]])put(id,u,v,a,k,r)
 }
 
 // ---- The paddock inside the track ---------------------------------------------------------------------
@@ -228,7 +228,7 @@ export function infield({put,mat,add,box,paint,claim,shade,sets,rand,bakes,cylin
    sets.l(['carred','taxi','cargreen','police','caryellow','bus'][i],x,.06,47.2,PI/2+.1*sin(i*3),[1.4,1.4,1.4]);shade(x,47.2,4,3.4,.07)
  }
  for(const [id,u,v,a,k,r] of [['p:coffee',-54,40,.4,1.5,2.6],['p:coffee',14,40,2,1.5,2.6],['l:gaffer',19,46,0,1.3,3.2],['l:clock',13.6,49.4,-2.7,1.3,2.4],['l:pencilcase',24.6,51,.5,1.4,4.6],['l:crayons',31.4,49.8,.3,1.5,2],['l:squeezer',44,48.4,.2,1.1,5.4],['l:trex',-36,30,.9,1.35,5.4],['l:triceratops',-24,22,3.6,1.3,4.4],['l:horse',-42,18,2.2,1.3,4.6],
-   ['k:bananas',-28,34,2,1.35,4.4],['k:bowl',-40,40-1.6,.2,.9,4.2],['l:avocado',-16,34,1,1.4,2.4],['l:kiwi',-12,29,2,1.4,1.8],['k:tomatoes',-7,34,1,1.4,2.6],['l:mug',-16,12,1.2,1.7,3.4],['l:cube',-8,18,.5,1.6,2],['k:sardines',-12,3,.7,1.5,3],['l:tuna',-30,8,.4,1.8,2.4],['l:spam',-25,2,.2,1.6,2.8],
+   ['k:bananas',-28,34,2,1.35,4.4],['k:bowl',-40,40-1.6,.2,.9,4.2],['l:avocado',-16,34,1,1.4,2.4],['l:kiwi',-12,29,2,1.4,1.8],['k:tomatoes',-7,34,1,1.4,2.6],['l:mug',-16,12,1.2,1.7,3.4],['l:cube',-8,18,.5,1.6,2],['k:sardines',-12,3,.7,1.5,3],['l:tuna',-30,8,.4,1.8,2.4],['l:meat',-25,2,.2,1.6,2.8],
    ['l:redcloth',-72,2,.3,1.4,5],['l:bee',-83,8,1,1.4,4.4],['l:chicken',-88,40,2,1.4,2.6],['l:bunny',-81,46.6,2.6,1.4,2.6],['l:greentape',-73,46,.4,1.4,2.4],['k:apple',-88,20,.6,1.4,2.2],['k:onion',-86.6,28,1,1.5,2],
    ['l:tea',76,46,.2,1.6,4],['l:cocoa',74,34,1.5,1.6,4],['k:basket',75,18,1.3,1.15,7],['k:lemon',79,5,.2,1.6,2.2],['k:lime',74,3,1,1.6,1.8],['l:avocado',71,-1.6,2.6,1.4,2.4],['l:butterdish',76,-9,.6,1.4,2.8],['l:sunbowl',71,-15,0,1.7,3],['k:beans',78,-19,.4,1.4,2.2],['l:soup',73,-23,.8,1.6,2],['l:sprinkles',66,8,.3,1.7,1.6],['l:ramekin',69,-30,0,1.6,2.4],['l:raisins',69,40,.8,1.5,3.4]])put(id,u,v,a,k,r)
  bakes.waffle(1,.0,24,.4);claim(1,24,4.4);shade(1,24,10,10)
@@ -237,8 +237,8 @@ export function infield({put,mat,add,box,paint,claim,shade,sets,rand,bakes,cylin
 // ---- Along the edges of the counter: what stands on a kitchen worktop ------------------------------------------
 export function edges({put,free,rand}){
  // Tall at the back, then smaller things until every gap is filled.
- const tall=[['l:honey',1.7,5.2],['l:crackers',1.9,4],['l:cakemix',1.8,4.2],['l:pepsi',1.35,8],['l:fruitsnacks',1.6,5.4],['k:cleaner',1.8,4.4],['l:fresca',1.35,8],['k:jug',1.5,6]]
- const small=[['l:soup',1.7,1.9],['l:sauce',1.8,1.9],['k:beans',1.6,2.2],['l:tuna',1.7,2.2],['l:spam',1.6,2.7],['p:orange',1.7,1.9],['k:apple',1.4,2],['l:cup',1.4,2.8],['l:jello',1.6,3],['k:potato',1.5,2.2],['l:kiwi',1.4,1.6],['k:tomatoes',1.5,2.6],['l:mustard',1.5,2.5],['k:onion',1.5,1.9],['l:raisins',1.5,3.6],['p:coffee',1.4,2.4],['l:instant',1.5,2.8],['k:bun',1.5,2.6],['l:ramekin',1.6,2.2],['k:lime',1.5,1.5]]
+ const tall=[['l:honey',1.7,5.2],['l:crackers',1.9,4],['l:cakemix',1.8,4.2],['l:cola',1.35,8],['l:fruitsnacks',1.6,5.4],['k:cleaner',1.8,4.4],['l:soda',1.35,8],['k:jug',1.5,6]]
+ const small=[['l:soup',1.7,1.9],['l:sauce',1.8,1.9],['k:beans',1.6,2.2],['l:tuna',1.7,2.2],['l:meat',1.6,2.7],['p:orange',1.7,1.9],['k:apple',1.4,2],['l:cup',1.4,2.8],['l:gelatin',1.6,3],['k:potato',1.5,2.2],['l:kiwi',1.4,1.6],['k:tomatoes',1.5,2.6],['l:mustard',1.5,2.5],['k:onion',1.5,1.9],['l:raisins',1.5,3.6],['p:coffee',1.4,2.4],['l:instant',1.5,2.8],['k:bun',1.5,2.6],['l:ramekin',1.6,2.2],['k:lime',1.5,1.5]]
  let t=0,s=0
  for(let k=0;k<900;k++){
    const x=bounds.x0+4+rand()*(bounds.x1-bounds.x0-8),z=bounds.z0+4+rand()*(bounds.z1-bounds.z0-8)

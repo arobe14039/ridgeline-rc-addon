@@ -10,11 +10,11 @@ const tin=(r,h,y=h/2,x=0,z=0)=>['cylinder',[h/2,r],[x,y,z]]
 const ball=(r,y=r,x=0,z=0)=>['sphere',[r],[x,y,z]]
 export const things={
  cupcakes:['carton',.2,[box(8.5,4.9,1.55)]],donutsticks:['carton',.14,[box(8.9,3.15,1.05)]],raisins:['carton',.07,[box(4.6,2.33,.6)]],
- cocoa:['carton',.2,[box(4.28,2.8,2.85)]],tea:['carton',.24,[box(4.26,4.2,2.85)]],sugar:['carton',.3,[box(1.4,5,2.66)]],jello:['carton',.08,[box(2.5,.84,2.85)]],
- pepsi:['carton',.9,[box(11.5,3.95,3.6)]],fresca:['carton',.9,[box(11.5,3.65,3.9)]],crayons:['carton',.1,[box(2.05,2.9,.8)]],
- nesquik:['plastic',.24,[box(1.7,4.05,2.95)]],instant:['jar',.26,[box(2.4,5.25,1.95)]],sprinkles:['plastic',.1,[tin(.64,3.82)]],
+ cocoa:['carton',.2,[box(4.28,2.8,2.85)]],tea:['carton',.24,[box(4.26,4.2,2.85)]],sugar:['carton',.3,[box(1.4,5,2.66)]],gelatin:['carton',.08,[box(2.5,.84,2.85)]],
+ cola:['carton',.9,[box(11.5,3.95,3.6)]],soda:['carton',.9,[box(11.5,3.65,3.9)]],crayons:['carton',.1,[box(2.05,2.9,.8)]],
+ cocoamix:['plastic',.24,[box(1.7,4.05,2.95)]],instant:['jar',.26,[box(2.4,5.25,1.95)]],sprinkles:['plastic',.1,[tin(.64,3.82)]],
  sauce:['jar',.24,[tin(.88,3.6),tin(.45,2,4.6)]],mustard:['plastic',.2,[box(2.5,3.7,1.6),tin(.55,1.7,4.55)]],
- spam:['tin',.24,[box(2.8,2.36,1.65)]],tuna:['tin',.12,[tin(1.21,.95)]],
+ meat:['tin',.24,[box(2.8,2.36,1.65)]],tuna:['tin',.12,[tin(1.21,.95)]],
  cup:['mug',.22,[tin(1.75,2.66,1.33,-.55),box(.9,1.6,.4,1.4,1.75)]],butterdish:['mug',.3,[box(3.2,.3,3.2),box(2.3,1.6,2.3,1.1)]],ramekin:['mug',.18,[tin(1.27,1.24)]],
  dipper:['wood',.03,[tin(.28,3.12)]],spatula:['plastic',.08,[box(6.8,.4,.9)]],squeezer:['tin',.2,[box(9.4,.9,1.4)]],
  redcloth:['cloth',.2,[box(4.7,.68,6.5)]],bluecloth:['cloth',.2,[box(4.7,.72,6.5)]],greencloth:['cloth',.2,[box(4.7,.9,6.4)]],sponge:['cloth',.03,[box(1.9,.5,3.5)]],
@@ -38,8 +38,8 @@ export const blockScale=D/.88
 const letters=(x,z,turn,rows)=>rows.flatMap((row,y)=>row.map(([u,k],i)=>['block'+k,x+cos(turn)*u*D,z-sin(turn)*u*D,turn+.09*sin(i*5+y*3+x),y*D]))
 export const clutter=[
  // Behind Pantry Pass, along the back of the old counter.
- ['fresca',29,-49.4,.12],['pepsi',42,-49.2,-.1],['soup',-2,-49.5,.4],['soup',-.2,-51.2,2.1],['tuna',-2.4,-52,1],['tuna',-2.4,-52,2.2,.96],
- ['nesquik',10,-49,.5],['spam',10.4,-52,.2],['mustard',-14,-51.6,2.7],['sugar',-24.4,-51,.8],
+ ['soda',29,-49.4,.12],['cola',42,-49.2,-.1],['soup',-2,-49.5,.4],['soup',-.2,-51.2,2.1],['tuna',-2.4,-52,1],['tuna',-2.4,-52,2.2,.96],
+ ['cocoamix',10,-49,.5],['meat',10.4,-52,.2],['mustard',-14,-51.6,2.7],['sugar',-24.4,-51,.8],
  // Between the pantry shelves and the paper hills.
  ['instant',-9.6,-21.2,.5],['sprinkles',-6.4,-22.4,.2],['pencilcase',23.4,-14.6,1.3],['cup',10.4,-22.6,2.4],['donutsticks',22.6,-20.2,-.75],['dipper',12.8,-21.6,1.2,0,1],
  ['mouseteal',22.6,-9.6,.8],['mousepink',21.6,-5.6,2.3],['mouseyellow',24.6,-6.6,4],['tea',-20.6,-13,1.35],['raisins',-21.6,-8.4,1.8],
@@ -53,13 +53,13 @@ export const clutter=[
  ...letters(-5,54.2,.18,[[[-1.5,0],[-.5,1],[.5,2],[1.5,3]],[[-1,4],[0,5],[1,0]],[[-.5,2],[.5,1]]]),
  ['crayons',-13.6,54.4,.4],['dog',.2,55.6,2.6],['bee',4.6,54,2.6],['horse',16.6,54.4,.4],['block3',20.4,53.4,.6],['block5',21,55.6,1.7],
  // Infield of the Waffle Run.
- ['cupcakes',-8.6,74,.06],['ramekin',-24.8,73.2,0],['jello',-25.6,75.8,.7],['carred',4.2,72.8,.9],['cargreen',6.6,75.4,2.4],['caryellow',3,75.8,4],['cup',-35.6,72.6,3.4],
+ ['cupcakes',-8.6,74,.06],['ramekin',-24.8,73.2,0],['gelatin',-25.6,75.8,.7],['carred',4.2,72.8,.9],['cargreen',6.6,75.4,2.4],['caryellow',3,75.8,4],['cup',-35.6,72.6,3.4],
  // East corner, round the railway.
  ['bus',54.2,46,.1],['taxi',53.2,51.4,.2],['police',55,55.6,3.2],...letters(54,41.4,.3,[[[-.5,1],[.5,4]],[[0,3]]]),
- ['greencloth',43.4,60.6,1.4],['butterdish',37.6,58.8,.3],['spam',31.6,57.4,1],['mousepink',44.6,46.6,.7],
+ ['greencloth',43.4,60.6,1.4],['butterdish',37.6,58.8,.3],['meat',31.6,57.4,1],['mousepink',44.6,46.6,.7],
  // Along the front and side edges.
- ['bluecloth',-21,94.6,1.45],['sauce',-25.2,96.2,.3],['soup',10.2,95.4,1],['soup',11.8,96.2,2],['tuna',10.6,93.6,0],['cocoa',27.4,95.2,.2],['jello',31,95.6,.4],['redcloth',39.2,94.6,1.3],['pomegranate',45,94.2,0],['avocado',34.4,95,2],
- ['bunny',-37.4,95.6,.6],['cube',-41.6,94.6,.3],['triceratops',-55.4,93.6,.5],['sprinkles',-57.6,84,0],['kiwi',-58,58,1],['sponge',-58,47,.1],['nesquik',-58,36.4,1.5],['dipper',-57.6,27,.4,0,1]
+ ['bluecloth',-21,94.6,1.45],['sauce',-25.2,96.2,.3],['soup',10.2,95.4,1],['soup',11.8,96.2,2],['tuna',10.6,93.6,0],['cocoa',27.4,95.2,.2],['gelatin',31,95.6,.4],['redcloth',39.2,94.6,1.3],['pomegranate',45,94.2,0],['avocado',34.4,95,2],
+ ['bunny',-37.4,95.6,.6],['cube',-41.6,94.6,.3],['triceratops',-55.4,93.6,.5],['sprinkles',-57.6,84,0],['kiwi',-58,58,1],['sponge',-58,47,.1],['cocoamix',-58,36.4,1.5],['dipper',-57.6,27,.4,0,1]
 ]
 // Loose things for props.js. The ones on their side start on their round part.
 export const loose=clutter.map(([id,x,z,turn,lift=0,tipped])=>{

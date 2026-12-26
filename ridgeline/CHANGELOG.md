@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.93.1
+
+- **No more real brands on the courses.** Every can, box, bottle and toy in the Kitchen now has made-up packaging: Old Camp Cola, Honey Hubs, Scribble Sticks, Low Range Coffee and more. The Backyard's lubricant can is now Trail Lube. Shapes, sizes and the way things roll and tip are the same.
+
+## 1.93.0
+
+**Every land vehicle can drift, not only the race cars.**
+
+- The trucks, both Jeeps, the ATV and the dirt bike now drift in free roam. Steer and tap **Space**, **Xbox A** or the new **Drift** button, then hold the throttle and the steering to keep sliding. Less steering holds a smaller angle.
+- Lift off, straighten or steer the other way to grip again.
+- Trucks and the ATV drift in 4H once they are rolling. In 4L, at a crawl and on steep faces the brake is still only a brake, so rock crawling has not changed.
+- The dirt bike used to spin around when you braked in a turn. It now holds its slide.
+- The Apex 27, the MG Midget and the Subaru drive as before, and so do races.
+
+## 1.92.1
+
+- Moving through a menu with a controller no longer changes or gets stuck on settings with several values, such as **Front diff**, **Text size**, **Volume**, **Rumble** and **Weather**. Press **A** to open one, left or right to change it, and **A** to keep it. **B** brings the old value back.
+- With a mouse or a finger, those settings have an arrow on each side of the value, so you can also go back.
+
+## 1.92.0
+
+- New **Shop** for vehicles and courses that are for sale. It is on the home screen and in the Vehicle and Course tabs, and shows each pack with pictures and its price.
+- While locks are on, vehicles and courses you do not own are only in the Shop. They no longer show in the vehicle, course, race or new lobby lists. What you buy or are given joins the lists right away.
+- While locks are off, nothing changes: there is no Shop and everything is free. With **Testers only**, just the accounts marked as testers see it.
+
 ## 1.91.1
 
 - The **Garage** button shows a garage door instead of a wrench.

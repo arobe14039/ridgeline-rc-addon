@@ -70,6 +70,7 @@ export function mark(on){
  const el=on?selected():null,next=el&&el!==document.body?el:null
  if(next!==aimed){aimed?.removeAttribute('data-aim');next?.setAttribute('data-aim','');aimed=next}
  if(next)spot=next.getBoundingClientRect()
+ if(opened&&opened!==next)shut()
  if(!on)spot=null
 }
 // Go back to where the selection was when its button went away or was disabled.
@@ -78,6 +79,30 @@ export function regain(list){
  const far=b=>{const r=b.getBoundingClientRect();return spot?Math.hypot(r.left-spot.left,r.top-spot.top):0}
  const el=list.length?list.reduce((p,q)=>far(q)<far(p)?q:p):null
  el?.focus({preventScroll:true});el?.scrollIntoView({block:'nearest'})
+ return true
+}
+
+// Rows with several values. Moving over one never changes it: A opens it, left
+// and right change it, then A keeps the new value and B brings the old one back.
+let opened=null,moved=0
+function shut(undo=false){
+ const el=opened,by=Math.sign(moved)
+ if(!el)return
+ opened=null;el.classList.remove('open');document.body.classList.remove('turning')
+ if(undo)for(;moved;moved-=by)el.turn(-by)
+ moved=0
+}
+export function activate(el){
+ if(!el.turn)return el.click()
+ opened=el;moved=0;el.classList.add('open');document.body.classList.add('turning')
+}
+// Whether an open row took this controller input. Up and down close the row and
+// move on, so nobody gets stuck in it.
+export function turning(hit,dx,dy){
+ if(!opened)return false
+ if(opened!==selected()||opened.disabled||dy||hit(4)||hit(5)||hit(9)){shut();return false}
+ if(hit(0)||hit(1))shut(hit(1))
+ else if(dx){opened.turn(dx);moved+=dx}
  return true
 }
 
@@ -96,21 +121,25 @@ export function button(label,run,{icon,detail,id,pressed,lead}={}){
  return b
 }
 // A setting on one row: its name on the left, its value on the right. A press
-// moves to the next value, and a controller can also push left or right.
+// moves to the next value. `turns` is for more than two values: it adds an arrow
+// on each side, and a controller opens the row before it can change.
 // Without a value the row is an action.
-export function choice(label,value,run,{id,detail,icon}={}){
+export function choice(label,value,run,{id,detail,icon,turns}={}){
  const b=document.createElement('button'),name=document.createElement('span'),now=document.createElement('b')
  b.className='choice';name.textContent=label;now.textContent=value??''
  if(id)b.id=id
  if(detail){const small=document.createElement('small');small.textContent=detail;name.append(' ',small)}
  if(icon)b.innerHTML='<svg class="ic"><use href="#i-'+icon+'"/></svg>'
  b.append(name,' ',now)
- b.onclick=e=>run(1,e)
- if(value!==null)b.turn=run
- else b.classList.add('action')
+ b.onclick=e=>run(+e.target.dataset?.by||1,e)
+ if(turns){
+   const arrow=by=>{const i=document.createElement('i');i.dataset.by=by;return i}
+   now.before(arrow(-1));now.after(arrow(1));b.turn=run;b.classList.add('turns')
+ }
+ if(value===null)b.classList.add('action')
  return b
 }
-export const setChoice=(b,value)=>{b.lastChild.textContent=value}
+export const setChoice=(b,value)=>{b.querySelector('b').textContent=value}
 // The value `by` places along, round the ends.
 export const cycle=(list,now,by)=>list[(list.indexOf(now)+by+list.length)%list.length]
 // Which buttons select and go back, for a controller and for a keyboard. A
@@ -118,7 +147,7 @@ export const cycle=(list,now,by)=>list[(list.indexOf(now)+by+list.length)%list.l
 export function prompts(menu=false){
  const box=document.createElement('div')
  box.className='prompts';box.setAttribute('aria-hidden','true')
- box.innerHTML='<span class="pad"><b class="a">A</b>Select</span>'+(menu?'<span class="pad"><b>☰</b>Menu</span>':'<span class="pad"><b class="b">B</b>Back</span>')+'<span class="keys"><kbd>↑</kbd><kbd>↓</kbd>Move</span><span class="keys"><kbd>Enter</kbd>Select</span><span class="keys"><kbd>Esc</kbd>'+(menu?'Menu':'Back')+'</span>'
+ box.innerHTML='<span class="pad now"><b>◂</b><b>▸</b>Change</span><span class="pad now"><b class="a">A</b>Done</span><span class="pad now"><b class="b">B</b>Undo</span><span class="pad"><b class="a">A</b>Select</span>'+(menu?'<span class="pad"><b>☰</b>Menu</span>':'<span class="pad"><b class="b">B</b>Back</span>')+'<span class="keys"><kbd>↑</kbd><kbd>↓</kbd>Move</span><span class="keys"><kbd>Enter</kbd>Select</span><span class="keys"><kbd>Esc</kbd>'+(menu?'Menu':'Back')+'</span>'
  return box
 }
 // Arrow keys for a small dialog, so a TV remote can leave the text field.
@@ -187,7 +216,6 @@ export function createMenu(){
    const list=inside(),scroll=()=>{if(dy)body.scrollTop+=dy*body.clientHeight*.4}
    if(!list.length)return scroll()
    if(regain(list))return
-   if(dx&&selected().turn)return selected().turn(dx)
    const now=selected(),r=now.getBoundingClientRect(),view=body.getBoundingClientRect()
    // Text past the last button was scrolled into view. Come back to the button.
    if(dy<0&&r.bottom<view.top+8||dy>0&&r.top>view.bottom-8)return now.scrollIntoView({block:'nearest'})
@@ -195,5 +223,5 @@ export function createMenu(){
    if(next===now)return scroll()
    next.focus({preventScroll:true});next.scrollIntoView({block:'nearest'})
  }
- return {panes,select,move,step,enter,walk,press(){const list=inside();if(!regain(list))selected().click()}}
+ return {panes,select,move,step,enter,walk,press(){const list=inside();if(!regain(list))activate(selected())}}
 }

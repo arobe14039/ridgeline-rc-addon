@@ -525,7 +525,7 @@ export function createSound(){
      loud=cycle(levels,loud,by)
      try{localStorage.setItem('volume',loud)}catch{}
      volume();relabel()
-   },{id:'volume'})
+   },{id:'volume',turns:true})
    const songs=choice('Race music','',()=>{
      tunes=!tunes
      try{localStorage.setItem('raceMusic',tunes?'on':'off')}catch{}
