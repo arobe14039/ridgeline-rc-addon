@@ -13,6 +13,20 @@ const HYSTERESIS=.4
 const REACTION=.4
 // Rate at which the low Apex sheds body roll while its tires are loaded.
 const ROLL_DAMPING=7
+// Trucks and the bike are held near a slide angle, in radians at full steering.
+// `gain` closes the angle, `grip` is how firmly and `limit` caps the push.
+// `loose` is the side grip the rear tires lose, `follow` how far the front wheels
+// point along the path. `grace` lets a quick tap of the brake grow into a slide, seconds.
+export const SLIDE={angle:.42,gain:5,grip:9,limit:16,loose:.65,follow:.8,grace:.45}
+// Turning push for a slide, per unit of yaw inertia. `course` is the rate at
+// which the path itself bends; the body follows it at the wanted angle.
+export function swing(rig,steering,slipAngle,dt,limit=SLIDE.limit){
+  const course=Math.atan2(-rig.v.x,-rig.v.z),bend=Math.atan2(sin(course-rig.course),cos(course-rig.course))/dt
+  rig.course=course
+  rig.bend+=(clamp(bend,-4,4)-rig.bend)*min(1,dt*10)
+  const wanted=rig.bend+SLIDE.gain*(Math.sign(steering)*(.3+.7*abs(steering))*SLIDE.angle-slipAngle)
+  return clamp((wanted-rig.omega.y)*SLIDE.grip,-limit,limit)
+}
 // Responsive player-controlled pitch, never an upright target or extra lift.
 export const AIR_PITCH={delay:0,slew:24,acceleration:18,rate:3}
 // Side tilt asks for a roll rate. The delay ignores hops over small bumps, the
@@ -68,6 +82,7 @@ export class Crawler {
     this.v=new V()
     this.omega=new V()
     this.driftMix=this.steer=this.drive=this.spin=this.throttle=0
+    this.course=yaw;this.bend=this.grace=0
     this.airTime=this.airControl=0
     this.rolling=false;this.heldSide=0
     this.wheels=corners.map(([x,z])=>({x,z,speed:0,spin:0,reaction:0,slip:0,length:this.model.droop-9.81/(4*this.model.spring),load:0,shear:new V()}))
@@ -90,11 +105,14 @@ export class Crawler {
     const nose=new V(0,0,-1).applyQuaternion(q)
     if(hypot(nose.x,nose.z)>.2)this.yaw=Math.atan2(-nose.x,-nose.z)
     const racing=this.model.road
-    const pace=racing?hypot(v.x,v.z):0
+    const ground=hypot(v.x,v.z),pace=racing?ground:0
     // Handbrake turn: unload the rear contact patches and keep the front tires steering.
-    const drift=racing&&brake&&abs(steering)>.08&&pace>2
-    const sideSpeed=racing?v.x*cos(this.yaw)-v.z*sin(this.yaw):0
-    const slipAngle=Math.asin(clamp(sideSpeed/max(1,pace),-1,1))
+    // Trucks slide in 4H once they are rolling. In 4L, on a steep face or at a
+    // crawl the brake stays a brake.
+    const drift=brake&&abs(steering)>(racing?.08:.25)&&(racing?ground>2:!low&&ground>3&&up.y>.85&&-v.x*sin(this.yaw)-v.z*cos(this.yaw)>ground*.5)
+    const sliding=racing||drift||this.driftMix>0
+    const sideSpeed=sliding?v.x*cos(this.yaw)-v.z*sin(this.yaw):0
+    const slipAngle=Math.asin(clamp(sideSpeed/max(1,ground),-1,1))
     const slideAssist=clamp((abs(slipAngle)-.25)*3,0,1)
     // High-speed lock is small. Give it back when steering into a slide.
     const counter=steering*slipAngle<0?min(abs(slipAngle),d.lock):0
@@ -103,12 +121,18 @@ export class Crawler {
     const lock=max(d.lock/(1+(d.fade??.011)*fast),counter)
     // Throttle and steering into the turn carry a slide the handbrake started.
     // Lift, straighten or countersteer and the rear tires hook up again.
-    const carry=this.driftMix&&!brake&&steering*slipAngle>0?
-      .8*clamp((abs(slipAngle)-.08)*8,0,1)*clamp(gas*1.5-.3,0,1)*min(1,abs(steering)*1.4):0
-    this.driftMix=drift?min(1,this.driftMix+14*dt):max(min(carry,this.driftMix),this.driftMix-7*dt)
+    const carry=this.driftMix&&!brake&&(racing||!low)&&steering*slipAngle>0?
+      .8*clamp((abs(slipAngle)-(racing?.08:.05))*(racing?8:16),0,1)*clamp(gas*1.5-.3,0,1)*min(1,abs(steering)*(racing?1.4:2)):0
+    // A truck needs a moment to swing round after a quick tap.
+    this.grace=drift&&!racing?SLIDE.grace:max(0,this.grace-dt)
+    const start=this.grace&&!low&&gas>.3&&abs(steering)>.25&&steering*slipAngle> -.02?1:0
+    this.driftMix=drift?min(1,this.driftMix+14*dt):max(min(max(carry,start),this.driftMix),this.driftMix-7*dt)
     const profile=this.model.handling
     const slew=d.rate*dt*(!steering&&profile?profile.center:1)
-    this.steer+=clamp(steering*lock-this.steer,-slew,slew)
+    // In a truck's slide the front wheels follow the way it travels, so they do
+    // not plough off the speed.
+    const follow=racing||steering*slipAngle<0?0:this.driftMix,turned=steering*lock
+    this.steer+=clamp(turned+(clamp(-SLIDE.follow*slipAngle,-d.lock,d.lock)-turned)*follow-this.steer,-slew,slew)
     if(profile)gas*=1-profile.expo*max(0,1-2*abs(gas))**2
     this.throttle+=clamp(gas-this.throttle,-d.ramp*dt,d.ramp*dt)
     if(brake&&!drift||!gas)this.throttle=0
@@ -163,8 +187,8 @@ export class Crawler {
       // Rolling lays down fresh tread, so stored shear fades with distance.
       w.shear.projectOnPlane(n).addScaledVector(forward,slip*dt).addScaledVector(side,lateral*dt)
         .multiplyScalar(1/(1+abs(w.speed)*dt/PATCH))
-      const rear=racing&&w.z>0
-      const slide=rear?(this.driftMix*(.68-.53*slideAssist)+(1-this.driftMix)*.18*min(1,pace/8)*abs(this.throttle*steering)):0
+      const rear=sliding&&w.z>0
+      const slide=rear?(this.driftMix*(racing?.68-.53*slideAssist:SLIDE.loose)+(1-this.driftMix)*.18*min(1,pace/8)*abs(this.throttle*steering)):0
       const limit=hold*(1-slide)*tractionLimit(w.load,d.grip,patchGrip(h.grip,X,Z,fx,fz,this.model.width),slip,lateral,speed)
       const stiffness=d.stiffness??105
       const tire=w.shear.clone().multiplyScalar(-stiffness).addScaledVector(forward,-4*slip).addScaledVector(side,-5*lateral)
@@ -214,6 +238,11 @@ export class Crawler {
       if(up.y>.3)torque.addScaledVector(nose,-omega.dot(nose)*support*ROLL_DAMPING*this.model.inertia[2])
       torque.y-=support*(omega.y*(1.16-this.driftMix*(steering*omega.y<0?.18:.52))+slideAssist*slipAngle*5)
     }
+    else if(this.driftMix){
+      // A truck is guided only while it slides.
+      const support=this.driftMix*min(1,this.wheels.reduce((n,w)=>n+w.load,0)/9.81)
+      torque.y+=this.model.inertia[1]*support*swing(this,steering,slipAngle,dt)
+    }else{this.course=Math.atan2(-v.x,-v.z);this.bend=0}
     // Leave slow cross-axle flex free. Dampen rapid loaded roll in turns,
     // never apply a righting torque in the air or once on the door.
     if(profile&&grounded&&up.y>.55&&abs(this.steer)>.02){

@@ -103,6 +103,16 @@ function check(boxes,width,height,touch,label){
  assert.deepEqual(state.keys,[])
  await page.tap('#camera')
  assert.equal((await page.evaluate(()=>tick(1))).view,(state.view+1)%3)
+ // Every land vehicle has the Drift button. In 4L a truck only brakes.
+ for(const [index,shown] of [[0,true],[1,true],[4,true],[8,true],[9,true],[11,true],[2,false],[5,false]]){
+   await page.evaluate(i=>pick(i),index)
+   assert.equal(await page.locator('#drift').isVisible(),shown,'Drift button for vehicle '+index)
+ }
+ await page.evaluate(()=>pick(0))
+ await page.tap('#gear')
+ assert.equal(await page.locator('#drift').isVisible(),false,'no Drift button in 4L')
+ await page.tap('#gear')
+ assert.ok(await page.locator('#drift').isVisible(),'the Drift button returns in 4H')
  await page.close()
 
  // Desktop: no touch controls at any window size, and the menu works by keys.
