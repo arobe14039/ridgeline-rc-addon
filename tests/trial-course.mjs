@@ -14,7 +14,7 @@ export function trialCourse(course,height,inside){
  test('course '+course+' has a trial of each grade',()=>assert.deepEqual(trials.map(e=>e.grade),['Medium','Hard','Extreme']))
  for(const event of trials){
    test(event.name+' can be finished by every offroad vehicle',()=>{
-     assert.ok(drivers.length>=6)
+     assert.ok(drivers.length>=9)
      for(const model of drivers){
        const r=run(event,model,height)
        assert.ok(r.done,`${model.id} gave up after checkpoint ${r.gate}: ${JSON.stringify(r.reasons)}`)

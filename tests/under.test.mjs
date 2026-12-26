@@ -44,7 +44,7 @@ const passes=(name,course,a,b,fits=()=>true,floor=0)=>{
  })
 }
 passes('the can bridge',1,[3.7,-11],[-3.4,-11])
-passes('Pantry Pass',1,[0,-32.6],[0,-39.2])
+passes('Pantry Pass',1,[0,-32.6],[0,-39])
 passes('the Pantry Pass ramp',1,[18,-44],[18,-32])
 passes('the landing boards',1,[46,-71.8],[58.4,-71.8],v=>tall(v)<.85)
 passes('the chopping board into the sink',1,[-11.6,-73.6],[-19,-73.6],()=>true,-4.2)

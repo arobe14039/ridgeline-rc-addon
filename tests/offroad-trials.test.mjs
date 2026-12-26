@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {events,eligible,Lap,Watch,FAULT,medalOf,saveBest,loadBest} from '../ridgeline/app/trials.js'
 import {STEP} from '../ridgeline/app/physics.js'
-import {fleet,racer,midget,gymkhana,sportsman,kdx} from '../ridgeline/app/models.js'
+import {fleet,racer,midget,gymkhana,sportsman,kdx,tallorder,cragjack,baron,skitter,comet} from '../ridgeline/app/models.js'
 import {pen,createStage} from '../ridgeline/app/stagekit.js'
 const trials=events.filter(e=>e.offroad),event=trials[0]
 const at=(gate,along,across=0,y=0)=>({p:{x:gate.x+gate.dx*along-gate.dz*across,y:gate.y+.5+y,z:gate.z+gate.dz*along+gate.dx*across},q:{x:0,y:0,z:0,w:1},steer:0,model:fleet[0],wheels:Array(4).fill({length:.3})})
@@ -18,8 +18,8 @@ test('three trials on each course, with fair medal times',()=>{
  }
 })
 test('trials are for anything with ground clearance',()=>{
- for(const m of [...fleet,sportsman,kdx])assert.ok(eligible(event,m.body),m.id)
- for(const body of ['heli','plane',racer.body,midget.body,gymkhana.body])assert.ok(!eligible(event,body),body)
+ for(const m of [...fleet,sportsman,kdx,tallorder,cragjack,baron])assert.ok(eligible(event,m.body),m.id)
+ for(const body of ['heli','plane',racer.body,midget.body,gymkhana.body,skitter.body,comet.body])assert.ok(!eligible(event,body),body)
 })
 test('faults add time, and only during a run',()=>{
  const lap=new Lap(event,STEP),g=event.gates[0]

@@ -68,7 +68,7 @@ export const circuits=[rally(),kitchen(),playroom(),null,backyard()]
 // ground clearance. Ring courses run once, for the plane.
 export const events=[...circuits.filter(Boolean),...stages.map(({pieces,props,...s})=>({...s,offroad:true,version:fingerprint(s.path)})),...rings]
 const find=id=>events.find(e=>e.id===id)
-export const eligible=(event,body)=>event.ring?body==='plane':body!=='heli'&&body!=='plane'&&!(event.offroad&&['racer','midget','gymkhana'].includes(body))
+export const eligible=(event,body)=>event.ring?body==='plane':body!=='heli'&&body!=='plane'&&!(event.offroad&&['racer','midget','gymkhana','buggy','sprint'].includes(body))
 const single=event=>!!(event.offroad||event.ring)
 // What a finished trial earns. Platinum takes a run without a fault.
 export function medalOf({medals},{time,faults=0}){
