@@ -6,7 +6,7 @@ import * as T from 'three'
 import {ITEMS,KINDS,OPEN,THROW,boxes,cogs} from './items.js'
 import {createEffects,tumble} from './effects.js'
 import {pads,PAD} from './kart.js'
-import {crate,cog,peel,marbles,spring,mouse,vacuum,band,shell,breathe,jet,wind,pictures,boostPad} from './itemmodels.js'
+import {crate,cog,peel,marbles,spring,mouse,vacuum,band,shell,breathe,jet,pictures,boostPad} from './itemmodels.js'
 import {createRaceFx,SPARKS,SMOKE,DUST} from './racefx.js'
 const {sin,cos,min,max,abs,hypot,exp,floor,random,PI}=Math,V=T.Vector3
 const $=id=>document.getElementById(id)
@@ -218,14 +218,6 @@ export function createRaceItems({send,sound,height,card,me,name,keys,kart}){
      jets.position.set(0,on('rocket')?s.low-.22:s.low+.4*(s.high-s.low),on('rocket')?s.back+.55:s.back-.06)
      if(boost)jets.children.forEach((j,i)=>j.burn(clock+i*.7,on('rocket')?2.2:on('nitro')?1.6:strong?1.4:1,on('nitro')?0x3f8cff:0xff6a1a))
    }
-   if(mine){
-     // Air rushes over the car while it charges a slipstream.
-     g.wind=(g.wind??0)+((kart.towed?1:0)-(g.wind??0))*ease(dt,7)
-     if(g.wind>.02||rig.items?.wind){
-       const w=attach(rig,'wind',s=>wind(rig.p,s));w.visible=g.wind>.02
-       if(w.visible)w.blow(dt,g.wind,kart.drafting)
-     }
-   }
    const wear=(part,on,make)=>{if(on||rig.items?.[part])attach(rig,part,make).visible=on}
    wear('wrap',on('wrap'),s=>shell(rig.p,{long:s.long+.12,wide:s.wide+.1,low:s.low+.12,high:min(s.high,s.low+1.7)+.1}))
    wear('lipo',on('lipo'),s=>{const o=pictures.lipo(rig.p);o.position.set(0,min(s.high,s.low+1.5)-.04,.15);o.rotation.y=PI/2;o.scale.setScalar(.8);return o})
@@ -243,7 +235,8 @@ export function createRaceItems({send,sound,height,card,me,name,keys,kart}){
    const back=s.back-.15,low=s.low+.1,wide=s.wide*.9,puff=(x,y,z,o)=>show.add('smoke',at(x,y,z),{size:.35,grow:1.7,life:.45,v:[show.off(.4),.35,show.off(.4)],spin:show.off(1),turn:random()*6,alpha:.32,tint:SMOKE,...o})
    if(look[0])for(const x of [-wide,wide]){
      const p=at(x,low,back)
-     puff(x,low,back)
+     // Thick smoke off both rear tires.
+     puff(x,low,back,{size:.5,grow:2.4,life:.6,alpha:.42})
      if(tier){
        // The color says how strong the boost will be.
        const tint=SPARKS[tier]
@@ -380,9 +373,9 @@ export function createRaceItems({send,sound,height,card,me,name,keys,kart}){
  const reel=(kind,until)=>kind&&clock<until?KINDS[floor(clock*14)%KINDS.length]:kind
  // How near the slipstream is to its boost.
  const tow=$('raceTow'),fill=$('towFill')
- let towAt=0
+ let towAt=0,air=0
  function drawTow(on){
-   // On a phone the news takes its place, and the rushing air says the same.
+   // On a phone the news takes its place, and the streaks at the edges say the same.
    const charge=kart.drafting,room=$('raceNews').hidden||!document.body.classList.contains('touch'),seen=on&&room&&(kart.towed&&charge>.03||charge>.2)
    tow.hidden=!seen
    if(!seen){towAt=0;return}
@@ -475,7 +468,7 @@ export function createRaceItems({send,sound,height,card,me,name,keys,kart}){
      if(!pools.warm){pools.warm=[]
        const o=new T.Group();root.add(o)
        for(const kind of ['lipo','magnet','rocket','horn'])pictures[kind](o)
-       shell(o,{long:1.5,wide:.8,low:0,high:1});jet(o);wind(o,{front:-1,back:1,wide:.6,low:0,high:1})
+       shell(o,{long:1.5,wide:.8,low:0,high:1});jet(o)
        if(scene!==root.parent)scene.add(root)
        gl.compileAsync(root,cam,scene).catch(()=>{}).then(()=>root.remove(o))
      }
@@ -501,7 +494,10 @@ export function createRaceItems({send,sound,height,card,me,name,keys,kart}){
        if(row[1]==='vacuum')humming=max(humming,near);else if(row[1]==='mouse')ticking=max(ticking,near)
      }
      sound.chase?.(humming,ticking)
-     const speed=clamp(rushing,0,1.5)/1.5;$('raceRush').style.opacity=speed<.05?0:(speed*.38).toFixed(2)
+     // The streaks of a boost at the edges of the screen. In a slipstream they come
+     // up as it charges, so they lead into the boost.
+     air+=((hud&&kart.towed?.2+.4*kart.drafting:0)-air)*ease(dt,6)
+     const streaks=max(clamp(rushing,0,1.5)/1.5*.45,air);$('raceRush').style.opacity=streaks<.02?0:streaks.toFixed(2)
      show.update(dt)
      draw(hud&&open);drawTow(hud)
    },
