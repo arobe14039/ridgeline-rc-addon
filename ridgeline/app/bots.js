@@ -14,6 +14,7 @@ import {createStunts} from './stunts.js'
 import {solids,solidField} from './props.js'
 import {crossing} from './trials.js'
 import {createEffects} from './effects.js'
+import {createKart,TIERS} from './kart.js'
 import {trapRadius} from './items.js'
 import {reconcile,advancePeer} from './network.js'
 import {plan,follow,sideAt} from './line.js'
@@ -33,13 +34,12 @@ export function ground(course){
 export const postsOn=course=>{ground(course);return posts[course]}
 
 // Easy: how hard they push, from the slowest to the quickest.
-// Trucks are flat out most of the way round, so their range is higher.
-export const PACE={road:[.65,1.02],truck:[.85,1.25],playroom:[.95,1.15]}
+export const PACE={road:[.65,1.02],truck:[.7,1.02],playroom:[.95,1.15]}
 // Medium and Hard follow the racing line. Share of the best speeds, from the
 // slowest to the quickest, and the push into bends on the Playroom.
-export const LEVELS=[null,{pace:[.82,.93],playroom:[1.03,1.12]},{pace:[.95,1],playroom:[1.12,1.25]}]
+export const LEVELS=[null,{pace:[.74,.85],truck:[.84,.92],playroom:[1.03,1.12]},{pace:[.95,1],playroom:[1.12,1.25]}]
 
-// Trucks are flat out all the way round.
+// Without measured speeds, a car is flat out all the way round.
 const FLAT=[20]
 
 // ---- One race ------------------------------------------------------------------
@@ -53,8 +53,9 @@ export function createField({course,laps,bots,level=0}){
  const field=bots.map((bot,i)=>{
    const model=raceTune(tune(vehicles[bot.car],bot.settings)),sim=new (driverOf(model))(height,model)
    const lane=track.path[0].y===undefined?[-1,1,0][i%3]*min(1.1,half-1.6):0
-   const car={...bot,sim,lane,side:lane,tracker:new Tracker(track),stunts:createStunts(),effects:createEffects(),passed:0,time:null,safe:0,
+   const car={...bot,sim,lane,side:lane,tracker:new Tracker(track),stunts:createStunts(),effects:createEffects(),kart:createKart(),corner:0,passed:0,time:null,safe:0,
      delay:.12+.5*(1-bot.skill)*((i*7)%5)/4,stuck:0,off:0,tipped:0,phantom:0,epoch:1,seq:0,last:null,recoveries:0,pace:1}
+   car.kart.set(course,true)
    if(level&&course!==2)car.plan=plan(track,height,speeds[course]?.[vehicles[bot.car].id]??FLAT)
    put(car,grid(track,bot.slot))
    return car
@@ -62,6 +63,7 @@ export function createField({course,laps,bots,level=0}){
  function put(car,{x,z,y,a}){
    car.sim.reset(x,z,a)
    if(y!==undefined)car.sim.p.y=y
+   car.kart.clear();car.corner=0
    car.stunts.reset();car.tracker.lost=true;car.last=null
  }
  function cross(car){
@@ -109,7 +111,7 @@ export function createField({course,laps,bots,level=0}){
    // A big lead makes a driver ease off, a big gap makes one push.
    const chase=clamp(-gap(car)/90,-1,1)
    const road=vehicles[car.car].road,better=!flagged&&LEVELS[level]
-   const [slow,fast]=better?better[course===2?'playroom':'pace']:course===2?PACE.playroom:road?PACE.road:PACE.truck
+   const [slow,fast]=better?better[course===2?'playroom':!road&&better.truck?'truck':'pace']:course===2?PACE.playroom:road?PACE.road:PACE.truck
    car.pace=flagged?(course===2?.95:road?.6:.8):slow+(fast-slow)*clamp(.15+.6*car.skill+.45*chase,0,1)
    if(course===2){
      // Two wheels do not take the bends any faster.
@@ -138,26 +140,44 @@ export function createField({course,laps,bots,level=0}){
    const along=car.passed?((p.distance-gateAt(track,car.passed-1))%track.length+track.length)%track.length:0
    const missed=car.time===null&&car.passed&&along>room+7&&along<track.length-room
    if(!missed&&tracker.off<half+1&&up>.7&&speed>1)car.safe=p.distance
-   car.stuck=speed<.6?car.stuck+STEP:0
+   car.stuck=speed<.6&&!car.effects.lost?car.stuck+STEP:0
    car.tipped=up<.35&&speed<2?car.tipped+STEP:0
    car.off=missed||tracker.off>half+2.5?car.off+STEP:0
    if(car.stuck>2.2||car.tipped>1.4||car.off>(missed?.6:3))recover(car)
+ }
+ // Long bends charge a boost, as a drift does for a player. Better drivers get
+ // more out of them, and Easy ones nothing.
+ function corner(car){
+   if(!level||course===2)return
+   const {path}=track,n=path.length,p=path[car.tracker.at],q=path[(car.tracker.at+round(5*n/track.length))%n],bend=abs(p.dx*q.dz-p.dz*q.dx)/5
+   if(bend>.045&&car.sim.v.length()>car.sim.model.drive.high*.45){car.corner+=STEP*(level>1?1.35:1);return}
+   if(bend>.03||!car.corner)return
+   const tier=TIERS.filter(t=>car.corner>=t.charge).length,able=min(tier,level>1?2+(car.skill>.6):1)
+   car.corner=0
+   if(able&&(level>1||car.skill>.4))car.kart.boost(TIERS[able-1].boost,1,'drift')
  }
  function step(){
    if(racing)time+=STEP
    for(const o of peers.values())advancePeer(o,STEP)
    for(const car of field){
      const {sim}=car,go=racing&&time>car.delay
-     const {effects}=car,c=effects.controls(go?drive(car):{gas:0,steering:0,brake:true})
-     effects.before(sim)
+     const {effects,kart}=car,c=effects.controls(go?drive(car):{gas:0,steering:0,brake:true})
+     effects.before(sim);kart.before(sim)
      let riding=true
-     if(course!==2||!car.stunts.step(sim,c.gas,STEP)){
+     if(effects.flying)effects.fly(sim,STEP,track,height)
+     else if(course!==2||!car.stunts.step(sim,c.gas,STEP)){
        riding=false
        supportOnRigs(sim,field.filter(o=>o!==car).map(o=>({proxy:o.sim})))
        sim.step(c.gas,c.steering,!!c.brake,false,undefined,c.airPitch??0,c.airRoll??0)
        if(course===2)guard(sim,STEP);else if(course===1)bumpProps(sim);else if(course===4)wade(sim,STEP)
      }
      effects.after(sim,STEP,riding)
+     if(go&&!effects.flying){
+       if(!car.went){car.went=true;if(level&&car.skill>(level>1?.15:.5))kart.boost(level>1?1.5:.6,1,'start')}
+       const lead=gap(car);kart.cap=c.limit??Infinity;kart.catchup=level?clamp(-lead/900,-.03,.05):0
+       kart.after(sim,STEP,{riding,lost:effects.lost,c,others:level?rivals(car):[],height:sim.height})
+       if(!riding&&!effects.lost)corner(car)
+     }
      if(!Number.isFinite(sim.p.lengthSq()+sim.v.lengthSq()+sim.q.lengthSq())){recover(car);continue}
      if(!car.stunts.riding)posts[course].bump(sim)
      car.phantom=max(0,car.phantom-STEP)
@@ -184,15 +204,24 @@ export function createField({course,laps,bots,level=0}){
      peers.set(id,reconcile(old,next,.03))
    }
  }
- function items(fx,list,big){
-   for(const car of field)car.effects.set(fx[car.id])
+ function items(fx,list,big,cogs={}){
+   for(const car of field){car.effects.set(fx[car.id]);car.kart.cogs=cogs[car.id]??0}
    drops=list.map(([id,kind,x,y,z])=>({id,p:{x,y,z},r:trapRadius(kind)}));giants=new Set(big)
  }
+ const near=[]
+ function rivals(car){
+   near.length=0
+   for(const o of field)if(o!==car)near.push(o.sim)
+   for(const o of peers.values())near.push(o)
+   return near
+ }
+ // What the others see of a boost or of the sparks in a bend.
+ const looks=()=>Object.fromEntries(field.map(car=>[car.id,[TIERS.filter(t=>car.corner>=t.charge).length,car.kart.boosting?1:0,0]]))
  // One row per car, in the format the players' browsers send.
  const rows=()=>field.map(({id,sim,car,settings,epoch,...o},i)=>{
    const seq=field[i].seq=(field[i].seq+1)%10000
    return [id,sim.p.x,sim.p.z,sim.yaw,sim.v.length(),sim.v.x,sim.v.z,sim.p.y,...sim.q.toArray(),sim.steer,sim.spin,...sim.wheels.map(w=>w.length),
      car,...settings,sim.omega.y,0,seq,...sim.wheels.map(w=>w.spin),epoch,sim.v.y].map(v=>+v.toFixed(5))
  })
- return {step,hear,items,rows,field,go(){racing=true},news:()=>news.splice(0),get time(){return time}}
+ return {step,hear,items,rows,looks,field,go(){racing=true},news:()=>news.splice(0),get time(){return time}}
 }

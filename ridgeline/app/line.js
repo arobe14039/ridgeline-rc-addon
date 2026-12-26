@@ -68,6 +68,6 @@ export function follow({line,speed},track,car,at,pace=1,shift=0){
  const {x,y,z,w}=car.q,c=cos(car.yaw),d=sin(car.yaw)
  const nose=2*(w*x-y*z),spin=car.omega.x*c-car.omega.z*d
  const roll=2*(w*z+x*y),lean=car.omega.x*d+car.omega.z*c
- return {gas:v>limit?0:min(1,pace+.02),brake:v>limit+1.2,steering:clamp(turn*2.4/(1+v*.02),-1,1),
+ return {limit,gas:v>limit?0:min(1,pace+.02),brake:v>limit+1.2,steering:clamp(turn*2.4/(1+v*.02),-1,1),
    airPitch:clamp(-nose*3-spin*.65,-1,1),airRoll:abs(roll)>.12?clamp(-roll*3-lean*.5,-1,1):0}
 }

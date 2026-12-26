@@ -25,7 +25,7 @@ export function createRace(room,{move,now=Date.now,crew:createCrew,hire}){
      for(const e of bots())e.loaded=true
      dirty=true
    },
-   rows(rows){for(const row of rows){const e=bots().find(e=>e.socket.id===row[0]);if(e)e.socket.state=row}},
+   rows(rows,looks={}){for(const row of rows){const e=bots().find(e=>e.socket.id===row[0]);if(e){e.socket.state=row;e.look=looks[row[0]]??null}}},
    gates(list){
      if(phase!=='race')return
      for(const [id,gate,at] of list){const e=bots().find(e=>e.socket.id===id);if(e?.gates===gate-1&&e.time===null)pass(e,at)}
@@ -69,11 +69,11 @@ export function createRace(room,{move,now=Date.now,crew:createCrew,hire}){
    // Leaders start at the back.
    const grid=round?standings(all()).reverse():all()
    let slot=0
-   for(const e of grid)Object.assign(e,{racing:!!e.socket,ready:false,loaded:false,gates:0,at:0,time:null,gain:0,place:null,slot:e.socket?slot++:e.slot})
+   for(const e of grid)Object.assign(e,{look:null,racing:!!e.socket,ready:false,loaded:false,gates:0,at:0,time:null,gain:0,place:null,slot:e.socket?slot++:e.slot})
    for(const e of bots())e.socket.state=null
    enter('load',TIMES.load)
    move(race().course)
-   items=boxes&&!cups[cup].air?createItems({course:race().course,pace:Math.max(...cups[cup].cars.map(car=>vehicles[car].road?18:7.7)),level}):null
+   items=cups[cup].air?null:createItems({course:race().course,pace:Math.max(...cups[cup].cars.map(car=>vehicles[car].road?18:13)),level,open:boxes})
    crewed=spare.length>0
    if(crewed)crew.load({...race(),level,bots:bots().map(e=>({id:e.socket.id,car:e.car,settings:e.settings,skill:e.skill,slot:e.slot}))})
    else crew?.stop()
@@ -144,7 +144,13 @@ export function createRace(room,{move,now=Date.now,crew:createCrew,hire}){
    if(phase==='race'&&e.racing&&e.time===null&&packet.gate===e.gates+1&&Number.isFinite(packet.at)){
      pass(e,packet.at)
    }
-   if(phase==='race'&&packet.use===true&&e.racing)items?.use(e,now())
+   if(phase==='race'&&e.racing&&items){
+     // Pressing the item button holds it behind the car, letting go uses it.
+     if(packet.hold===true)items.hold(e,now())
+     if(packet.use===true)items.use(e,now(),Math.sign(packet.way)||0)
+     // Sparks, boosts and tricks, for the others to see.
+     if(Array.isArray(packet.look)&&packet.look.length===3&&packet.look.every(n=>Number.isInteger(n)&&n>=0&&n<4))e.look=packet.look
+   }
    if((phase==='results'||phase==='final')&&packet.ready===true){
      e.ready=true;dirty=true
      if(here().every(x=>x.ready))next()
@@ -191,7 +197,7 @@ export function createRace(room,{move,now=Date.now,crew:createCrew,hire}){
    const news=items.report(t)
    // The computer drivers need to know what hit them and what is in the way.
    if(crewed&&news?.cars)crew.items(Object.fromEntries(bots().map(e=>[e.socket.id,news.cars[e.socket.id]?.fx??{}])),items.drops.map(d=>[d.id,d.kind,d.x,d.level,d.z]),
-     [...items.cars].filter(([,c])=>c.fx.monster>t).map(([e])=>e.id))
+     [...items.cars].filter(([,c])=>c.fx.monster>t||c.fx.rocket>t).map(([e])=>e.id),Object.fromEntries(bots().map(e=>[e.socket.id,news.cars[e.socket.id]?.cogs??0])))
    return news
  }
  return {join,leave,message,tick,snapshot,things,

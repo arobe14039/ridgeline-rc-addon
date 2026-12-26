@@ -15,14 +15,14 @@ const url=process.env.GAME_URL||'http://localhost:3000',room='race-'+Date.now()
    await page.route('**/game.js',async r=>{
      const response=await r.fetch()
      const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replaceAll('gl.compileAsync(','Promise.resolve(')
-       .replace("import {raceTune} from './race.js'","import {raceTune,racingLine,tracks,Tracker} from './race.js'")
+       .replace("import {raceTune,tracks} from './race.js'","import {raceTune,racingLine,tracks,Tracker} from './race.js'")
        .replace('const input=run?{}:controller(dt)','const input=window.autopilot?follow():controller(dt)')
        .replace('if(quality.post)trailCamera','if(!window.draw);else if(quality.post)trailCamera')+`
 let seen=null
 function follow(){
- if(course===2){const {brake,airPitch,...input}=pilot(sim);input.pitch=airPitch;if(brake)input.brake=true;return input}
+ if(course===2){const {brake,airPitch,...input}=pilot(sim);input.pitch=airPitch;return input}
  if(seen?.track!==tracks[course])seen=new Tracker(tracks[course])
- return racingLine(tracks[course],sim,seen,window.pace??.7)
+ return {...racingLine(tracks[course],sim,seen,window.pace??.7),brake:false}
 }
 window.tick=(n=1)=>{for(let i=0;i<n;i++)frame(last+1000/60)}
 window.place=(x,z,a)=>{teleport({x,z,a});frame(last+20)}
@@ -143,7 +143,7 @@ setInterval(()=>{if(!window.paused)tick(window.rush??1)},16)`
  const lead=await ann.evaluate(()=>state()),view=await cy.evaluate(()=>state())
  console.log('leader',lead.x|0,lead.z|0,'watched',view.x|0,view.z|0)
  await shot(cy,'watching')
- await ann.waitForFunction(()=>/Finish/.test(document.querySelector('#raceCall').textContent))
+ await ann.waitForFunction(()=>/win|place/.test(document.querySelector('#raceCall').textContent))
  await ann.evaluate(()=>window.rush=1)
  await shot(ann,'finish')
  // ---- Results

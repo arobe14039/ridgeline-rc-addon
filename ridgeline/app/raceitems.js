@@ -1,73 +1,104 @@
-// Race items in the browser: boxes, traps and everything that moves on the road,
-// what they do to the cars on screen, and the button that uses them. The room
-// server decides all of it, see items.js.
+// Race items in the browser: boxes, cogs, boost pads, traps and everything that
+// moves on the road, what they do to the cars on screen, and the button that uses
+// them. The room server decides all of it, see items.js. What this driver does
+// shows at once, without waiting for the answer.
 import * as T from 'three'
-import {ITEMS,KINDS,LAST,OPEN,boxes} from './items.js'
-import {createEffects} from './effects.js'
-import {parcel,peel,marbles,strip,mouse,vacuum,band,shell,jet,pictures} from './itemmodels.js'
+import {ITEMS,KINDS,OPEN,THROW,boxes,cogs} from './items.js'
+import {createEffects,tumble} from './effects.js'
+import {pads,PAD} from './kart.js'
+import {crate,cog,peel,marbles,cushion,mouse,vacuum,band,shell,breathe,jet,pictures,boostPad} from './itemmodels.js'
+import {createRaceFx,SPARKS} from './racefx.js'
 const {sin,cos,min,max,abs,hypot,exp,floor,random,PI}=Math,V=T.Vector3
 const $=id=>document.getElementById(id)
-const ease=(dt,k)=>1-exp(-dt*k)
-const drops={peel,marbles},movers={mouse,vacuum,band}
-const SCRAPS=90
-// `me` and `name` say who is who, `height` finds the ground, `keyName` the button.
-export function createRaceItems({send,sound,height,card,me,name,keyName}){
- const root=new T.Group(),fx=createEffects(),m=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),v=new V(),n=new V(),up=new V(0,1,0),size=new V()
- let state={gone:[],cars:{}},course=-1,spots=[],box=null,ready=false,clock=0,laid=new Map(),moving=new Map(),pools={},calls={}
- let held=null,openUntil=0,flip=0,shownAt=0,line='',lineUntil=0,hunter='',range=90
- root.name='race-items'
+const ease=(dt,k)=>1-exp(-dt*k),clamp=(x,l,h)=>max(l,min(h,x))
+const drops={peel,marbles,cushion},movers={mouse,vacuum,band}
+// What is written over a car that this hits, and the sound of it.
+const hits={peel:['WHOOPS!','slip'],marbles:['WHOOPS!','marbles'],cushion:['PFFT!','toot'],mouse:['BONK!','hit'],band:['BONK!','twang'],zapper:['ZAP!','zapper'],vacuum:['POP!','gulp'],monster:['SPLAT!','squash'],squash:['SPLAT!','squash'],rocket:['BONK!','hit'],horn:['HONK!','hit']}
+const self=['lipo','nitro','wrap','monster','rocket']
+// Each cog in a row rings a little higher.
+const scale=[0,2,4,5,7,9,11,12,14,16]
+// `me` and `name` say who is who, `height` finds the ground, `keys` names the
+// buttons, `kart` is how this player's car drives.
+export function createRaceItems({send,sound,height,card,me,name,keys,kart}){
+ const root=new T.Group(),fx=createEffects(),show=createRaceFx(height),m=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),v=new V(),n=new V(),up=new V(0,1,0),size=new V(),hue=new T.Color()
+ let state={gone:[],cogs:[],cars:{}},course=-1,spots=[],wheels=[],box=null,strips=null,clock=0,laid=new Map(),moving=new Map(),pools={}
+ let held=null,spare=null,openUntil=0,spareUntil=0,spentUntil=0,pressed=null,shownAt=0,lineUntil=0,hunter='',beep=0,range=90,taught=false
+ root.name='race-items';root.add(show.object)
 
- // ---- Boxes ---------------------------------------------------------------------
+ // ---- Boxes, cogs and boost pads ------------------------------------------------------
  function crates(){
    if(box)return
-   const {material,ready:shape,sticker,labels}=parcel(),many=(g,mat,count)=>{
-     const o=new T.InstancedMesh(g,mat,count);o.count=0;o.frustumCulled=false;o.castShadow=o.receiveShadow=true;root.add(o);return o
-   }
+   const many=(g,mat,count,cast=true)=>{const o=new T.InstancedMesh(g,mat,count);o.count=0;o.frustumCulled=false;o.castShadow=cast;o.receiveShadow=false;root.add(o);return o}
    const spot=document.createElement('canvas');spot.width=spot.height=64
    const c=spot.getContext('2d'),g=c.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'rgba(10,8,6,.62)');g.addColorStop(1,'rgba(10,8,6,0)');c.fillStyle=g;c.fillRect(0,0,64,64)
-   box={body:many(new T.BufferGeometry(),material,48),label:many(labels,sticker,48),
+   const a=crate(),w=cog(),BOXES=64,COGS=96
+   show.ready()
+   box={body:many(a.body,a.skin,BOXES),rim:many(a.body,a.ink,BOXES,false),bow:many(a.bow,a.gold,BOXES),
      // A soft patch below shows how high it floats, also without shadows.
-     patch:many(new T.PlaneGeometry(1.7,1.7).rotateX(-PI/2),new T.MeshBasicMaterial({map:new T.CanvasTexture(spot),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3}),48),
-     scrap:many(new T.BoxGeometry(1,.06,.8),new T.MeshStandardMaterial({roughness:.8}),SCRAPS),bits:[]}
-   box.label.castShadow=box.patch.castShadow=box.patch.receiveShadow=box.scrap.castShadow=false
-   box.scrap.instanceColor=new T.InstancedBufferAttribute(new Float32Array(SCRAPS*3).fill(1),3)
-   shape.then(g=>{box.body.geometry=g;ready=true}).catch(e=>console.error('Item scans unavailable',e))
+     patch:many(new T.PlaneGeometry(1.7,1.7).rotateX(-PI/2),new T.MeshBasicMaterial({map:new T.CanvasTexture(spot),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3}),BOXES,false),
+     cog:many(w.shape,w.gold,COGS),cogRim:many(w.shape,w.ink,COGS,false)}
+   box.body.instanceColor=new T.InstancedBufferAttribute(new Float32Array(BOXES*3).fill(1),3)
  }
  function place(next){
    course=next
-   spots=(boxes[course]??[]).map((b,i)=>({...b,y:b.y??height(b.x,b.z),turn:i*2.4,grown:1}))
+   spots=(boxes[course]??[]).map((b,i)=>({...b,y:b.y??height(b.x,b.z),turn:i*2.4,grown:1,until:0}))
+   wheels=(cogs[course]??[]).map((b,i)=>({...b,y:b.y??height(b.x,b.z),turn:i*.35,grown:1,until:0}))
+   if(strips){root.remove(strips);for(const o of strips.children)o.geometry.dispose()}
+   strips=new T.Group();root.add(strips)
+   for(const p of pads[course]??[]){
+     const y=p.y===undefined?height(p.x,p.z):p.y-1,c=cos(p.a),s=sin(p.a)
+     const o=boostPad(strips,PAD.wide*2,PAD.long*2,(u,w)=>clamp(height(p.x+u*c+w*s,p.z-u*s+w*c,y+.8)-y,-.5,.5))
+     o.position.set(p.x,y+.035,p.z);o.rotation.y=p.a
+   }
  }
- function burst(p,colors,count,force=3.4,big=.26){
-   for(let i=0;i<count&&box.bits.length<SCRAPS;i++)box.bits.push({p:new V(p.x+random()-.5,p.y+random()*.9,p.z+random()-.5),v:new V((random()-.5)*2*force,1.6+random()*force,(random()-.5)*2*force),
-     r:[random()*6,random()*6,random()*6],w:(random()-.5)*16,s:big*(.4+random()),c:new T.Color(colors[i%colors.length]),left:.9+random()*.7})
+ const candy=[0xff4f8b,0xff9a1f,0xffd62e,0x3ddc6f,0x2fb4ff,0xa55cff]
+ function opened(b){
+   b.grown=0
+   const p=v.set(b.x,b.y+.9,b.z)
+   show.stars(p,7,{tint:0xffe25a});show.confetti(p,12,4.5);show.add('glow',p,{size:3.2,life:.22,tint:0xfff0b0,glow:1})
  }
+ function gathered(w){w.grown=0;show.add('spark',v.set(w.x,w.y+.9,w.z),{size:1.5,life:.28,tint:0xfff1a0,glow:1,spin:5});for(let i=0;i<3;i++)show.add('spark',v,{size:.35,life:.45,tint:0xffc21f,glow:.6,v:[show.off(2.5),2+random()*2,show.off(2.5)],fall:6})}
+ // The car touches it here first, and the server agrees a moment later.
+ function touch(){
+   if(!own)return
+   for(const [list,reach] of [[boxed?spots:[],1.5],[wheels,1.3]])for(const b of list){
+     if(b.grown<1||b.until>clock||abs(b.x-own.x)>reach||abs(b.y+.5-own.y)>1.6||hypot(b.x-own.x,b.z-own.z)>reach)continue
+     b.until=clock+.7;b.mine=clock
+     if(list===spots){opened(b);sound.item?.('box',.9,0);kick(.35,.6,.12)}else{gathered(b);ring()}
+   }
+ }
+ let rung=0,rungAt=0
+ function ring(){
+   if(clock-rungAt>1.3)rung=min(6,kart.cogs)
+   rungAt=clock;sound.item?.('cog',.5,0,2**(scale[min(scale.length-1,rung++)]/12))
+   const el=$('raceCogs');el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')
+ }
+ let boxed=true,kick=()=>{}
  function drawBoxes(dt,eye){
    const gone=new Set(state.gone)
    let count=0
-   spots.forEach((b,i)=>{
-     b.grown=gone.has(i)?0:min(1,b.grown+dt*3.2)
-     if(!b.grown||!ready||hypot(b.x-eye.x,b.z-eye.z)>range)return
-     // Comes back with a little overshoot.
-     const g=b.grown,s=1.08*(g<1?g*(1+.9*(1-g)):1),y=b.y+.3+.08*sin(clock*2.1+b.turn)
-     m.compose(v.set(b.x,y,b.z),q.setFromEuler(e.set(.07*sin(clock*1.3+b.turn),clock*.9+b.turn,.05,'YXZ')),size.setScalar(s))
-     box.body.setMatrixAt(count,m);box.label.setMatrixAt(count,m)
+   if(boxed)spots.forEach((b,i)=>{
+     if(gone.has(i)||b.until>clock)b.grown=0
+     else b.grown=min(1,b.grown+dt*4.5)
+     if(!b.grown||hypot(b.x-eye.x,b.z-eye.z)>range)return
+     // Comes back with a little overshoot, and breathes.
+     const g=b.grown,s=1.02*(g<1?g*(1+1.4*(1-g)):1),y=b.y+.18+.12*sin(clock*2.6+b.turn),beat=.05*sin(clock*5.2+b.turn)
+     m.compose(v.set(b.x,y,b.z),q.setFromEuler(e.set(.1*sin(clock*1.7+b.turn),clock*1.6+b.turn,.1*cos(clock*1.4+b.turn),'YXZ')),size.set(s*(1-beat),s*(1+beat),s*(1-beat)))
+     for(const o of [box.body,box.rim,box.bow])o.setMatrixAt(count,m)
+     box.body.setColorAt(count,hue.setHex(candy[(i+floor(i/5))%candy.length]))
      m.makeTranslation(b.x,b.y+.04,b.z);box.patch.setMatrixAt(count++,m)
    })
-   for(const o of [box.body,box.label,box.patch]){o.count=count;o.visible=count>0;o.instanceMatrix.needsUpdate=true}
-   for(let i=box.bits.length-1;i>=0;i--){
-     const b=box.bits[i]
-     b.v.y-=13*dt;b.p.addScaledVector(b.v,dt)
-     const floor=height(b.p.x,b.p.z,b.p.y+1)+.03
-     if(b.p.y<floor){b.p.y=floor;b.v.multiplyScalar(.35).setY(abs(b.v.y)*.3);b.w*=.4}
-     b.r[0]+=b.w*dt;b.r[1]+=b.w*.7*dt
-     if((b.left-=dt)<=0)box.bits.splice(i,1)
-   }
-   box.bits.forEach((b,i)=>{
-     m.compose(b.p,q.setFromEuler(e.set(...b.r)),size.setScalar(b.s*min(1,b.left*4)))
-     box.scrap.setMatrixAt(i,m);box.scrap.setColorAt(i,b.c)
+   for(const o of [box.body,box.rim,box.bow,box.patch]){o.count=count;o.visible=count>0;o.instanceMatrix.needsUpdate=true}
+   box.body.instanceColor.needsUpdate=true
+   const away=new Set(state.cogs);count=0
+   wheels.forEach((w,i)=>{
+     if(away.has(i)||w.until>clock)w.grown=0
+     else w.grown=min(1,w.grown+dt*4)
+     if(!w.grown||hypot(w.x-eye.x,w.z-eye.z)>range*.9||count>=96)return
+     m.compose(v.set(w.x,w.y+.06*sin(clock*3+w.turn),w.z),q.setFromAxisAngle(up,clock*3.4+w.turn),size.setScalar(w.grown))
+     box.cog.setMatrixAt(count,m);box.cogRim.setMatrixAt(count++,m)
    })
-   box.scrap.count=box.bits.length;box.scrap.visible=box.bits.length>0
-   if(box.bits.length){box.scrap.instanceMatrix.needsUpdate=true;box.scrap.instanceColor.needsUpdate=true}
+   for(const o of [box.cog,box.cogRim]){o.count=count;o.visible=count>0;o.instanceMatrix.needsUpdate=true}
  }
 
  // ---- Things on the road ----------------------------------------------------------
@@ -80,27 +111,32 @@ export function createRaceItems({send,sound,height,card,me,name,keyName}){
    if(n.y<max(abs(n.x),abs(n.z)))n.set(0,1,0)
    return q.setFromUnitVectors(up,n.normalize()).multiply(new T.Quaternion().setFromAxisAngle(up,a))
  }
- function lay([id,kind,x,y,z,a]){
-   const ground=y??height(x,z)
-   let o
-   const c=cos(a),s=sin(a)
+ function lay([id,kind,x,y,z,a,from]){
+   const ground=y??height(x,z),c=cos(a),s=sin(a)
    // A post or a ledge beside the road must not lift one end of it.
-   const under=(u,w)=>max(-.6,min(.6,height(x+u*c+w*s,z-u*s+w*c,ground+.8)-ground))
-   if(kind==='tape'){o=strip(root,under);o.rotation.y=a}
-   else if(kind==='marbles'){o=take(kind,marbles);o.rotation.set(0,a,0);o.settle(under)}
-   else{o=take(kind,drops[kind]);o.quaternion.copy(slope(x,z,ground,a))}
+   const under=(u,w)=>clamp(height(x+u*c+w*s,z-u*s+w*c,ground+.8)-ground,-.6,.6)
+   const o=take(kind,drops[kind])
+   if(kind==='marbles'){o.rotation.set(0,a,0);o.settle(under)}
+   else o.quaternion.copy(slope(x,z,ground,a))
+   const thrower=from&&where(from)
+   laid.set(id,{o,kind,age:0,x,y:ground,z,turn:o.quaternion.clone(),span:thrower?THROW/1000:.35,from:thrower?thrower.clone():null})
    o.position.set(x,ground,z)
-   laid.set(id,{o,kind,age:0,y:ground})
+   if(!thrower)show.puffs(o.position,3,{size:.45,force:1.2,life:.35})
  }
- function lift(id){
-   const d=laid.get(id);laid.delete(id)
-   if(d.kind!=='tape')return give(d.kind,d.o)
-   root.remove(d.o);d.o.children[0].geometry.dispose()
- }
+ function lift(id){const d=laid.get(id);laid.delete(id);d.o.scale.setScalar(1);give(d.kind,d.o)}
  function drive(dt){
-   for(const d of laid.values())if(d.age<.35){
+   for(const d of laid.values()){
+     d.o.tick?.(clock+d.x)
+     if(d.age>=d.span)continue
      d.age+=dt
-     const t=min(1,d.age/.35);d.o.scale.setScalar(.4+.6*t);d.o.position.y=d.y+1.5*t*(1-t)
+     const t=min(1,d.age/d.span)
+     d.o.scale.setScalar(.4+.6*min(1,t*1.6))
+     if(d.from){
+       // Tumbles through the air to where it lands.
+       d.o.position.set(d.from.x+(d.x-d.from.x)*t,d.from.y+(d.y-d.from.y)*t+13*t*(1-t),d.from.z+(d.z-d.from.z)*t)
+       d.o.quaternion.copy(d.turn).multiply(q.setFromAxisAngle(n.set(1,0,0),-(1-t)*2*PI))
+       if(t===1)show.puffs(d.o.position,5,{size:.55,force:2})
+     }else d.o.position.y=d.y+1.5*t*(1-t)
    }
    for(const [id,k] of moving){
      const [,kind,x,y,z,a,prey]=k.row,o=k.o,ground=y??height(x,z)
@@ -111,6 +147,11 @@ export function createRaceItems({send,sound,height,card,me,name,keyName}){
      else o.quaternion.slerp(slope(o.position.x,o.position.z,ground,a),k.fresh?1:ease(dt,12))
      k.speed=was.distanceTo(o.position)/max(.001,dt);k.fresh=false
      o.move(dt,k.speed,prey>0)
+     if((k.puff=(k.puff??0)-dt)<0){
+       k.puff=kind==='band'?.03:.09
+       if(kind==='band')show.add('glow',o.position.clone().setY(o.position.y+.45),{size:1,grow:-2,life:.28,tint:0x3dff6e,glow:.8})
+       else show.add('puff',o.position.clone().setY(o.position.y+.2),{size:kind==='vacuum'?.7:.4,grow:1,life:.4,v:[0,.7,0],spin:show.off(2)})
+     }
    }
  }
 
@@ -138,92 +179,170 @@ export function createRaceItems({send,sound,height,card,me,name,keyName}){
  }
  // Before the car is posed, take off what the last frame added.
  function undress(rig){
-   if(!rig.grown)return
-   rig.p.position.sub(rig.grown.offset)
-   if(rig.grown.hub)for(const {mount} of new Set(rig.wheels)){mount.position.y+=rig.grown.hub;mount.scale.setScalar(1)}
-   rig.p.scale.setScalar(1);rig.grown=null
+   const g=rig.grown
+   if(!g)return
+   rig.p.position.copy(g.position);rig.p.quaternion.copy(g.quaternion);rig.p.scale.setScalar(1)
+   if(g.hub)for(const {mount} of new Set(rig.wheels)){mount.position.y+=g.hub;mount.scale.setScalar(1)}
+   rig.grown=null
  }
- const powers=['lipo','nitro','pull','wrap','monster','held']
+ const still=new V(),mid=new V(),spin=new T.Quaternion(),turned=new T.Quaternion()
  function dress(rig,id,dt){
-   const left=id===me()?fx.left:state.cars[id]?.fx??{},on=k=>(left[k]??0)>0,used=calls[id]>clock
-   if(!rig.items&&!used&&!powers.some(on))return
-   const s=extent(rig),grow=rig.grow??={monster:0,held:0,speed:0}
+   const mine=id===me(),row=state.cars[id],left=mine?fx.left:row?.fx??{},look=mine?kart.look:row?.look??[0,0,0],on=k=>(left[k]??0)>0
+   const g=rig.grow??={monster:0,speed:0,small:0,flip:0,did:0,spark:0,dizzy:0}
+   if(look[2]&&!g.did)g.flip=.55
+   g.did=look[2];g.flip=max(0,g.flip-dt)
    // A spring, so tires pop up to size.
-   grow.speed+=((on('monster')?1:0)-grow.monster)*150*dt-grow.speed*min(1,15*dt)
-   grow.monster+=grow.speed*dt;grow.held+=((on('held')?1:0)-grow.held)*ease(dt,on('held')?9:14)
-   if(abs(grow.monster)<.004&&!on('monster'))grow.monster=grow.speed=0
-   const k=(1+(rig.ride?.45:.27)*grow.monster)*(1-.68*grow.held)
-   if(grow.monster||grow.held>.01){
-     const hub=!rig.ride&&rig.wheels&&grow.monster?.38*grow.monster*rig.model.radius:0
-     rig.grown={hub,offset:new V(0,-s.low*(k-1)+hub*k*1.9,0).applyQuaternion(rig.p.quaternion)}
+   g.speed+=((on('monster')?1:0)-g.monster)*150*dt-g.speed*min(1,13*dt)
+   g.monster+=g.speed*dt
+   if(abs(g.monster)<.004&&!on('monster'))g.monster=g.speed=0
+   g.small+=((on('tiny')?1:0)-g.small)*ease(dt,8)
+   const s=extent(rig),t=tumble(left),k=1+(rig.ride?.6:.38)*g.monster,flip=g.flip?1-g.flip/.55:0
+   if(g.monster||g.flip||t.yaw||t.pitch||t.roll||t.lift||t.wide!==1||t.high!==1){
+     const hub=!rig.ride&&rig.wheels&&g.monster?.42*g.monster*rig.model.radius:0
+     rig.grown={hub,position:rig.p.position.clone(),quaternion:rig.p.quaternion.clone()}
      // The wheels grow more than the body and carry it higher.
-     if(hub)for(const {mount} of new Set(rig.wheels)){mount.position.y-=hub;mount.scale.setScalar(1+.38*grow.monster)}
-     rig.p.scale.setScalar(k);rig.p.position.add(rig.grown.offset)
+     if(hub)for(const {mount} of new Set(rig.wheels)){mount.position.y-=hub;mount.scale.setScalar(1+.5*g.monster)}
+     // Scaled from where the tires stand, turned about the middle.
+     size.set(k*t.wide,k*t.high,k*t.long)
+     const middle=(s.low+min(s.high,s.low+1.4))/2*size.y
+     spin.setFromEuler(e.set(t.pitch,t.yaw,t.roll+(flip?2*PI*flip*flip*(3-2*flip):0),'YXZ'))
+     still.set(0,s.low-s.low*size.y+hub*k*1.9,0)
+     mid.set(0,middle,0)
+     still.sub(mid).applyQuaternion(spin).add(mid)
+     rig.p.position.add(still.applyQuaternion(rig.p.quaternion));rig.p.position.y+=t.lift
+     rig.p.quaternion.multiply(spin);rig.p.scale.copy(size)
    }
-   const boost=on('lipo')||on('nitro')
+   const at=(x,y,z)=>v.set(x,y,z).applyMatrix4(m.compose(rig.p.position,rig.p.quaternion,rig.p.scale))
+   const tier=clamp(look[0]-1,0,3),strong=on('lipo')||on('rocket')||on('monster'),boost=on('lipo')||on('nitro')||on('rocket')||on('pull')||look[1]>0
    if(boost||rig.items?.jets){
-     const jets=attach(rig,'jets',s=>{const p=new T.Group();for(const x of [-.2,.2]){const j=jet(p);j.position.set(x*min(1,s.wide),0,0)}p.position.set(0,s.low+.42*(s.high-s.low),s.back-.06);rig.p.add(p);return p})
+     const jets=attach(rig,'jets',s=>{const p=new T.Group();for(const x of [-.24,.24]){const j=jet(p);j.position.set(x*min(1.2,s.wide*1.4),0,0)}rig.p.add(p);return p})
      jets.visible=boost
-     if(boost)for(const j of jets.children){
-       const u=j.material.uniforms
-       u.time.value=clock+j.position.x;u.hot.value.setHex(on('nitro')?0xff8a2a:0x9fd4ff);u.tip.value.setHex(on('nitro')?0x3f6dff:0x2a5cff)
-       j.scale.set(1.7,1.7,(on('nitro')?2.3:1.7)*(.85+.3*random()))
-     }
+     jets.position.set(0,on('rocket')?s.low-.22:s.low+.4*(s.high-s.low),on('rocket')?s.back+.55:s.back-.06)
+     if(boost)jets.children.forEach((j,i)=>j.burn(clock+i*.7,on('rocket')?2.4:on('nitro')?1.9:strong?1.6:1.25,on('nitro')?0x2f9bff:on('pull')?0xff3d5a:0xff6a1a))
    }
-   const wear=(kind,show,make)=>{if(show||rig.items?.[kind])attach(rig,kind,make).visible=show}
-   wear('wrap',on('wrap'),s=>shell(rig.p,{long:s.long+.12,wide:s.wide+.1,low:s.low+.12,high:s.high+.1}))
-   wear('lipo',on('lipo'),s=>{const o=pictures.lipo(rig.p);o.position.set(0,s.high-.04,.15);o.rotation.y=PI/2;o.scale.setScalar(.72);return o})
-   wear('magnet',on('pull'),s=>{const o=pictures.magnet(rig.p);o.position.set(0,s.low+.45,s.front-.62);o.rotation.x=PI/2;o.scale.setScalar(.95);return o})
-   wear('radio',!!used,s=>{const o=pictures.jammer(rig.p);o.position.set(0,s.high-.05,.1);o.scale.setScalar(.8);return o})
+   const wear=(part,on,make)=>{if(on||rig.items?.[part])attach(rig,part,make).visible=on}
+   wear('wrap',on('wrap'),s=>shell(rig.p,{long:s.long+.12,wide:s.wide+.1,low:s.low+.12,high:min(s.high,s.low+1.7)+.1}))
+   wear('lipo',on('lipo'),s=>{const o=pictures.lipo(rig.p);o.position.set(0,min(s.high,s.low+1.5)-.04,.15);o.rotation.y=PI/2;o.scale.setScalar(.8);return o})
+   wear('magnet',on('pull'),s=>{const o=pictures.magnet(rig.p);o.position.set(0,s.low+.45,s.front-.72);o.rotation.x=PI/2;o.scale.setScalar(1.05);return o})
+   wear('rocket',on('rocket'),s=>{const o=pictures.rocket(rig.p);o.position.set(0,s.low-.62,.1);o.scale.set(1,1,max(1,s.long*.75));return o})
+   wear('horn',(rig.honk??0)>clock,s=>{const o=pictures.horn(rig.p);o.position.set(0,min(s.high,s.low+1.4)-.05,.1);o.scale.setScalar(1);return o})
+   // What it holds behind it.
+   const trail=row?.trail?row.item:mine&&pressed?.trail?held:null
+   for(const kind of ['peel','marbles','cushion','mouse','band'])wear('trail-'+kind,kind===trail,s=>{const o=movers[kind]?.(rig.p)??drops[kind](rig.p);o.position.set(0,s.low+.03,s.back+(kind==='marbles'?1.1:1));o.scale.setScalar(kind==='marbles'?.62:kind==='cushion'?.7:.85);return o})
+   if(trail)rig.items['trail-'+trail].move?.(dt*.6,4,false)
+   // ---- Sparks, smoke and stars
+   g.spark-=dt
+   if(g.spark>0||rig.p.position.distanceToSquared(eyes?.position??rig.p.position)>3600)return
+   g.spark=range<60?.055:.028
+   const back=s.back-.15,low=s.low+.1,wide=s.wide*.9,puff=(x,y,z,o)=>show.add('puff',at(x,y,z),{size:.38,grow:1.5,life:.38,v:[show.off(.6),.8,show.off(.6)],spin:show.off(3),turn:random()*6,alpha:.85,...o})
+   if(look[0])for(const x of [-wide,wide]){
+     const p=at(x,low,back)
+     if(tier){
+       const tint=SPARKS[tier]
+       show.add('glow',p,{size:.7+.25*tier+random()*.3,life:.09,tint,glow:1})
+       for(let i=0;i<tier;i++)show.add('spark',p,{size:.4+.12*tier,life:.3,tint,glow:.8,v:[show.off(3),1.5+random()*3,show.off(3)],fall:11,turn:random()*3})
+     }else puff(x,low,back,{size:.3,alpha:.6})
+   }
+   if(boost){
+     show.add('spark',at(show.off(wide),low+random()*.6,back),{size:.5,life:.3,tint:on('nitro')?0x7fd4ff:0xffd24a,glow:1,v:[show.off(1.5),1+random(),show.off(1.5)]})
+     if(on('rocket')||on('lipo'))puff(show.off(.2),low,back+1.2,{size:.7,grow:2.4,life:.6})
+   }
+   if(g.monster>.5)puff(show.off(wide),low,back,{size:.7,grow:2,tint:0xe9d9bd})
+   if(on('pull'))show.add('bolt',at(show.off(.5),s.low+.5,s.front-1.4),{size:.6,life:.2,tint:0xffe34a,turn:random()*6})
+   if(on('flat')&&random()<.4)puff(show.off(wide),low,0,{size:.25})
+   if(fx.lost&&mine||['spin','bump','toss','held'].some(on)){
+     // Dizzy stars go round above the car.
+     g.dizzy+=.5
+     const p=v.copy(rig.p.position);p.x+=1.1*cos(g.dizzy);p.z+=1.1*sin(g.dizzy);p.y+=1.3
+     show.add('star',p,{size:.42,life:.3,tint:0xffd83c,spin:4})
+   }
+   if(g.flip)show.add('star',at(show.off(wide),s.low+.4,show.off(.8)),{size:.38,life:.5,tint:show.party[floor(random()*6)],spin:5,v:[show.off(1),show.off(1),show.off(1)]})
  }
 
  // ---- News from the server -------------------------------------------------------------
- const whose=id=>id===me()?'Your':name(id)+'’s'
  function tell(text,tone='',seconds=2.3){
-   line=text;lineUntil=clock+seconds
+   lineUntil=clock+seconds
    const el=$('raceNews');el.textContent=text;el.dataset.tone=tone;el.hidden=false
+   el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')
  }
  const where=id=>id===me()?own:peers.get(id)?.p.position
- let own=null,peers=new Map(),eyes=null
+ let own=null,peers=new Map(),eyes=null,shake=0
  // Loudness and side for something at p, as the camera hears it.
  function play(clip,p,power=1){
    if(!p||!own)return sound.item?.(clip,power,0)
    const d=p.distanceTo(own),c=eyes?.matrixWorld.elements,x=p.x-(eyes?.position.x??0),z=p.z-(eyes?.position.z??0)
    if(d<75)sound.item?.(clip,power/(1+d*.11),c?.75*(x*c[0]+z*c[2])/max(1,hypot(x,z)):0)
  }
- function event([what,a,b,c]){
+ function flash(kind){const el=$('raceFlash');el.dataset.kind=kind;el.classList.remove('go');void el.offsetWidth;el.classList.add('go')}
+ const title=kind=>ITEMS[kind]?.name??'tires'
+ function event([what,a,b,c,d]){
    const mine=a===me()
    if(what==='box'){
-     const s=spots[b];if(!s)return
-     s.grown=0;burst(s,[0xb98d5e,0xa67b4d,0xc9a173,0xefece3],14);play('box',v.set(s.x,s.y,s.z),mine?1:.8)
+     const s=spots[b];if(!s||mine&&clock-(s.mine??-9)<1.5)return
+     opened(s);play('box',v.set(s.x,s.y,s.z),mine?.9:.55)
+   }else if(what==='cog'){
+     const w=wheels[b];if(!w||mine&&clock-(w.mine??-9)<1.5)return
+     gathered(w);if(mine)ring()
    }else if(what==='use'){
-     play(b,where(a));if(b==='jammer')calls[a]=clock+LAST.jam
+     const p=where(a);if(!p)return
+     if(!mine||b!==stolen)play(b,p,mine?1:.85)
+     else stolen=null
+     if(b==='horn'){honk(a,p)}
+     else if(b==='zapper'){flash('zap');show.add('bolt',[p.x,p.y+2.6,p.z],{size:3,life:.35,tint:0x7df3ff,glow:.6})}
+     else if(b==='wrap')show.ring(p,3.4,0xbff0ff,.3)
+     else if(b==='monster')show.puffs(p,10,{size:.9,force:3.4})
    }else if(what==='hit'){
-     const p=where(a);play(b==='vacuum'?'gulp':b==='marbles'?'marbles':b==='jammer'?'static':'hit',p)
-     if(b==='peel'||b==='mouse')play('slip',p,.8)
-     if(mine)tell(c===me()?'You ran into your own '+ITEMS[b].name:name(c)+'’s '+ITEMS[b].name+' got you','bad')
-     else if(c===me())tell(whose(c)+' '+ITEMS[b].name+' got '+name(a),'good')
+     const p=where(a),[word,clip]=hits[b]??hits.mouse,by=c===me()&&!mine
+     play(clip,p);if(p){
+       show.word(word,p,mine?1.75:2.1);show.stars(p,mine?10:7)
+       if(b==='zapper')for(let i=0;i<3;i++)show.add('bolt',[p.x+show.off(1.6),p.y+.6+random(),p.z+show.off(1.6)],{size:1.1,life:.25+random()*.2,tint:0x7df3ff,glow:.5,turn:show.off(.6)})
+       else if(b==='cushion')show.puffs(p,mine?8:12,{tint:0xb7e86a,size:mine?.75:1.1,force:3.4,life:mine?.6:.9})
+       else show.puffs(p,6,{size:.8,force:3})
+       for(let i=0;i<(d??0);i++)show.add('spark',p,{size:.6,life:.9,tint:0xffc21f,glow:.4,v:[show.off(4),5+random()*3,show.off(4)],fall:13,spin:6})
+     }
+     if(mine){shake=.5;tell(!c||c===me()?'You ran into your own '+title(b):b==='squash'||b==='monster'?name(c)+' squashed you':name(c)+'’s '+title(b)+' got you','bad')}
+     else if(by){tell(b==='squash'||b==='monster'?'You squashed '+name(a):'Your '+title(b)+' got '+name(a),'good');sound.item?.('ready',.45,0,1.5)}
    }else if(what==='block'){
-     const p=where(a);if(p)burst(v.copy(p),[0xf4fbff,0xdfeef4],16,3.8,.2)
+     const p=where(a);if(p){show.word('POP!',p);show.ring(p,4.5,0xbff0ff);for(let i=0;i<9;i++)show.add('ring',p,{size:.3+random()*.3,life:.5,tint:0xcdf4ff,v:[show.off(4),1+random()*3,show.off(4)],drag:2})}
      play('pop',p)
      if(mine)tell('Bubble Wrap took the hit','good');else if(c===me())tell(name(a)+'’s Bubble Wrap blocked it')
+   }else if(what==='guard'){
+     const p=where(a);if(p){show.word('BONK!',p,1.7);show.stars(p,6)}
+     play('guard',p)
+     if(mine)tell('Blocked the '+title(b),'good')
    }else if(what==='steal'){
-     play('magnet',where(a))
-     if(mine)tell('You took '+name(c)+'’s '+ITEMS[b].name,'good');else if(c===me())tell(name(a)+' took your '+ITEMS[b].name,'bad')
+     const p=where(a);play('magnet',p,.8);if(p)show.word('YOINK!',p)
+     const loot=b==='cogs'?'cogs':title(b)
+     if(mine)tell('You took '+name(c)+'’s '+loot,'good');else if(c===me()){tell(name(a)+' took your '+loot,'bad');shake=.3}
    }else if(what==='deny'){
      if(mine){tell(held==='magnet'?'Nobody close enough ahead':'Nobody ahead of you');sound.item?.('deny',.7,0)}
-   }else if(what==='bounce'){const k=moving.get(a);if(k)play('twang',k.o.position,.7)}
-   else if(what==='snag'){const k=moving.get(a);if(k)play('hit',k.o.position,.5)}
+   }else if(what==='bounce'){const k=moving.get(a);if(k){play('twang',k.o.position,.6);show.stars(k.o.position,3,{force:3,size:.3,tint:0x9dffb5})}}
+   else if(what==='snag'){const k=moving.get(a);if(k){play('hit',k.o.position,.5);show.word('BONK!',k.o.position,1.4)}}
+   else if(what==='blast'){const k=moving.get(a);if(k){show.word('BONK!',k.o.position);show.stars(k.o.position,12);play('hit',k.o.position)}}
+   else if(what==='gone'){const k=moving.get(a);if(k)show.puffs(k.o.position.clone().setY(k.o.position.y+.4),7,{size:.7})}
+   else if(what==='spit'){const p=where(a);play('spit',p);if(p){show.puffs(p,14,{size:1.1,force:4.5});show.stars(p,8)}if(mine)shake=.5}
  }
+ let stolen=null
+ function honk(id,p){
+   const rig=id===me()?ownRig:peers.get(id);if(rig)rig.honk=clock+.8
+   show.word('HONK!',p,id===me()?1.9:2.8);show.ring(p,16,0xffe34a,.45);show.ring(p,11,0xff5a3a,.55);show.puffs(p,8,{size:.7,force:7})
+   if(own&&p.distanceTo(own)<14)shake=max(shake,.35)
+ }
+ let ownRig=null
  function receive(packet){
    if(packet.gone)state.gone=packet.gone
+   if(packet.cogs)state.cogs=packet.cogs
    if(packet.cars){
-     const mine=packet.cars[me()]
+     const mine=packet.cars[me()],was=state.cars[me()]
      // The box is being opened: shuffle through the pictures first.
-     if(mine?.item&&mine.wait>OPEN*.6&&!state.cars[me()]?.item)openUntil=clock+mine.wait/1000
+     if(mine?.item&&mine.wait>OPEN*.6&&!was?.item)openUntil=clock+mine.wait/1000
+     if(mine?.spare&&mine.open>OPEN*.6&&!was?.spare)spareUntil=clock+mine.open/1000
+     // It moved up before it had opened.
+     if(mine?.item&&!mine.spare&&was?.spare&&spareUntil>clock){openUntil=spareUntil;spareUntil=0}
      state.cars=packet.cars
      for(const c of Object.values(state.cars))for(const k in c.fx)c.fx[k]/=1000
      fx.set(Object.fromEntries(Object.entries(mine?.fx??{}).map(([k,t])=>[k,t*1000])))
+     kart.cogs=mine?.cogs??0
    }
    for(const row of packet.news??[])event(row)
    if(packet.drops){
@@ -247,89 +366,130 @@ export function createRaceItems({send,sound,height,card,me,name,keyName}){
  function clear(){
    for(const id of [...laid.keys()])lift(id)
    for(const [id,k] of moving){moving.delete(id);give(k.row[1],k.o)}
-   state={gone:[],cars:{}};fx.clear();calls={};held=null;openUntil=0;hunter='';lineUntil=0;line=''
-   if(box)box.bits.length=0
-   $('raceNews').hidden=$('raceItem').hidden=true;sound.chase?.(0,0)
+   state={gone:[],cogs:[],cars:{}};fx.clear();held=spare=pressed=stolen=null;openUntil=spareUntil=spentUntil=0;hunter='';lineUntil=0;shake=0;kart.cogs=0
+   for(const b of [...spots,...wheels])b.until=0
+   show.clear();show.update(0)
+   $('raceNews').hidden=$('raceItem').hidden=$('itemNext').hidden=true;$('raceRush').style.opacity=0;sound.chase?.(0,0)
  }
 
  // ---- The button ------------------------------------------------------------------------
- const button=$('raceItem'),picture=$('itemPicture'),pips=$('itemUses'),label=$('itemName')
- let shown=null
- function draw(show){
-   const mine=state.cars[me()],item=show?mine?.item??null:null,opening=item&&clock<openUntil
-   button.hidden=!show
-   if(!show){$('raceNews').hidden=true;return}
-   const kind=opening?KINDS[floor(clock*13)%KINDS.length]:item
+ const button=$('raceItem'),picture=$('itemPicture'),pips=$('itemUses'),label=$('itemName'),next=$('itemNext'),nextPicture=$('nextPicture')
+ let shown=null,shownNext=null
+ const reel=(kind,until)=>kind&&clock<until?KINDS[floor(clock*14)%KINDS.length]:kind
+ function draw(on){
+   const mine=state.cars[me()],item=on?mine?.item??null:null,opening=item&&clock<openUntil
+   button.hidden=!on
+   if(!on){$('raceNews').hidden=next.hidden=true;return}
+   const kind=reel(item,openUntil),second=reel(mine?.spare??null,spareUntil)
    if(kind!==shown){
      shown=kind;picture.hidden=!kind
      if(kind)picture.src=card('item-'+kind)
      if(opening)sound.item?.('tick',.35,0)
    }
+   next.hidden=!second
+   if(second!==shownNext){shownNext=second;if(second)nextPicture.src=card('item-'+second)}
+   next.classList.toggle('opening',clock<spareUntil)
    if(item&&!opening&&held!==item){
-     held=item;shownAt=clock;sound.item?.('ready',.6,0)
+     held=item;shownAt=clock;sound.item?.('ready',.6,0);pressed=null
      label.replaceChildren(Object.assign(document.createElement('b'),{textContent:ITEMS[item].name}),ITEMS[item].note)
      button.setAttribute('aria-label','Use '+ITEMS[item].name)
+     if(!taught&&ITEMS[item].trail){taught=true;tell(keys().hint,'',4)}
    }else if(!item&&held){held=null;button.setAttribute('aria-label','No item')}
-   button.classList.toggle('full',!!item&&!opening);button.classList.toggle('opening',!!opening)
+   button.classList.toggle('full',!!item&&!opening);button.classList.toggle('opening',!!opening);button.classList.toggle('holding',!!mine?.trail)
    button.disabled=!item||opening
-   label.hidden=!(item&&!opening&&clock-shownAt<4)
+   label.hidden=!(item&&!opening&&clock-shownAt<3)
    const uses=item&&!opening?mine.uses??1:0
    if(pips.childElementCount!==(uses>1?uses:0))pips.replaceChildren(...Array.from({length:uses>1?uses:0},()=>document.createElement('i')))
-   if($('itemKey').textContent!==keyName())$('itemKey').textContent=keyName()
+   if($('itemKey').textContent!==keys().use)$('itemKey').textContent=keys().use
    // Something is after this car.
-   let next=''
-   for(const {row,o} of moving.values())if(row[6]===-me()&&own&&o.position.distanceTo(own)<75)next=ITEMS[row[1]].name+' is coming for you'
-   if(next&&next!==hunter)sound.item?.('warn',.8,0)
-   hunter=next
+   let coming='',near=75
+   for(const {row,o} of moving.values())if(row[6]===-me()&&own){const d=o.position.distanceTo(own);if(d<near){near=d;coming=title(row[1])+' behind you!'}}
+   if(coming&&clock>beep){beep=clock+(near<25?.22:near<45?.4:.65);sound.item?.('warn',.7,0)}
+   if(coming!==hunter)hunter=coming
    const el=$('raceNews')
    if(clock<lineUntil)return
-   if(el.textContent!==next){el.textContent=next;el.dataset.tone='bad'}
-   el.hidden=!next
+   if(el.textContent!==coming){el.textContent=coming;el.dataset.tone='bad'}
+   el.hidden=!coming
  }
- function use(){
-   if(!held||clock<openUntil)return false
-   send({use:true});button.classList.remove('press');void button.offsetWidth;button.classList.add('press')
+ // Down on the button: a trap or a missile goes behind the car, the rest is used.
+ function press(way=0){
+   if(!held||clock<openUntil||clock<spentUntil||fx.lost||fx.flying)return false
+   pressed={item:held,trail:ITEMS[held].trail,way}
+   button.classList.remove('press');void button.offsetWidth;button.classList.add('press')
+   if(pressed.trail&&!way)send({hold:true})
+   else release(way)
    return true
  }
- button.onclick=use
- return {receive,clear,use,undress,dress,effects:fx,
+ // Up again: off it goes. `way` is 1 for ahead and -1 for behind.
+ function release(way=0){
+   if(!pressed)return false
+   const {item}=pressed;pressed=null
+   // It went another way in the meantime.
+   if(item!==held||state.cars[me()]?.item!==item)return false
+   send({use:true,way:way});spentUntil=clock+.3
+   if(way>0&&item in drops)sound.item?.('throw',.7,0)
+   if(self.includes(item)){fx.begin(item);sound.item?.(item,1,0);stolen=item}
+   if(item==='nitro'||item==='lipo'||item==='rocket')shake=max(shake,.2)
+   return true
+ }
+ let finger=null
+ button.onpointerdown=e=>{if(e.button)return;e.preventDefault();finger=e.clientY;try{button.setPointerCapture(e.pointerId)}catch{}press()}
+ button.onpointerup=e=>{if(finger===null)return;const d=e.clientY-finger;finger=null;release(abs(d)<26?0:d<0?1:-1)}
+ button.onpointercancel=()=>{if(finger!==null){finger=null;release()}}
+ // Without a pointer, such as a screen reader's click.
+ button.onclick=e=>{if(!e.detail&&finger===null&&press())release()}
+ return {receive,clear,press,release,undress,dress,effects:fx,show,
+   use(way=0){return press(way)&&(release(way)||true)},
    get holding(){return !!held},
+   // The way this item does not usually go.
+   get other(){return held==='band'?-1:1},
    // Where a magnet pulls to.
    get aim(){const to=state.cars[me()]?.to;return to?peers.get(to)?.proxy?.p??null:null},
-   monster:id=>(state.cars[id]?.fx?.monster??0)>0,
+   // Too big, or too fast, to bump into.
+   mighty:id=>{const f=id===me()?fx.left:state.cars[id]?.fx;return (f?.monster??0)>0||(f?.rocket??0)>0||(f?.held??0)>0},
    // How much further back the camera should be, and how much wider.
-   back(rig){return 1+.3*max(0,rig.grow?.monster??0)},
-   rush:()=>fx.on('lipo')||fx.on('nitro')||fx.on('pull')?1:0,
+   back:rig=>1+.32*max(0,rig.grow?.monster??0)-.26*(rig.grow?.small??0),
+   rush:()=>fx.on('rocket')?1.5:fx.on('lipo')||fx.on('nitro')||fx.on('pull')||kart.boosting?1:0,
+   jolt(power){shake=max(shake,power)},
+   // Shakes the camera for a moment after a hit.
+   shake(dt){shake=max(0,shake-dt*1.1);return shake*shake*1.6},
+   feel(run){kick=run},
    // Shows everything once out of sight, so that the first use never stutters.
    warm(gl,cam,scene){
      crates();sound.item?.('tick',0,0)
      for(const [kind,make] of Object.entries({...drops,...movers}))if(!pools[kind])give(kind,make(root))
      if(!pools.warm){pools.warm=[]
        const o=new T.Group();root.add(o)
-       for(const kind of ['lipo','magnet','jammer'])pictures[kind](o)
+       for(const kind of ['lipo','magnet','rocket','horn'])pictures[kind](o)
        shell(o,{long:1.5,wide:.8,low:0,high:1});jet(o)
        if(scene!==root.parent)scene.add(root)
        gl.compileAsync(root,cam,scene).catch(()=>{}).then(()=>root.remove(o))
      }
    },
-   // Once a frame, after the cars are in place.
-   update({dt,scene,index,cam,sim,others,on,show,near=90}){
-     clock+=dt;range=near
+   // Once a frame, after the cars are in place. `rushing` is 0 to 1.5.
+   update({dt,scene,index,cam,sim,car,others,on,boxes:open,show:hud,rushing=0,near=90}){
+     clock+=dt;range=near;boxed=open;ownRig=car
      own=sim.p;peers=others;eyes=cam
      root.visible=on
-     if(!on){if(!button.hidden)draw(false);return}
+     if(!on){if(!button.hidden)draw(false);$('raceRush').style.opacity=0;return}
      crates()
      if(root.parent!==scene)scene.add(root)
      if(course!==index)place(index)
-     for(const c of Object.values(state.cars))for(const k in c.fx)c.fx[k]=max(0,c.fx[k]-dt)
+     show.simple=near<60
+     for(const [id,c] of Object.entries(state.cars))if(+id!==me())for(const k in c.fx)c.fx[k]=max(0,c.fx[k]-dt)
+     breathe(clock)
+     if(hud||held)touch()
      drawBoxes(dt,cam.position);drive(dt)
+     for(const o of strips.children)o.material.map.offset.y=-(clock*1.6%1)
      let humming=0,ticking=0
      for(const {o,row} of moving.values()){
        const near=1/(1+(o.position.distanceTo(own)*.09)**2)
        if(row[1]==='vacuum')humming=max(humming,near);else if(row[1]==='mouse')ticking=max(ticking,near)
      }
      sound.chase?.(humming,ticking)
-     draw(show)
+     const speed=clamp(rushing,0,1.5)/1.5;$('raceRush').style.opacity=speed<.05?0:(speed*.85).toFixed(2)
+     show.update(dt)
+     draw(hud&&open)
    },
    reset(){course=-1}}
 }

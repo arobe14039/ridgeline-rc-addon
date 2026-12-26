@@ -6,21 +6,18 @@ const fs=require('node:fs')
 const path=require('node:path')
 const url=process.env.GAME_URL||'http://localhost:3000',wanted=process.argv.slice(2),out=process.env.OUT||path.join(__dirname,'../ridgeline/app')
 // Turn, height of the camera, and how much closer to go.
-const angles={lipo:[2.75,.5],nitro:[2.6,.3],mouse:[2.2,.32],band:[.5,.95],jammer:[-.45,.25],vacuum:[2.7,.5],peel:[.6,.5],marbles:[.4,.75,1],tape:[.6,.55],wrap:[.6,.35],magnet:[.35,.15],monster:[.75,.25]}
-const images=Object.fromEntries(fs.readdirSync(path.join(__dirname,'../ridgeline/app')).filter(n=>/^scans?-items/.test(n)).map(n=>[n,'/'+n]))
+const angles={lipo:[.55,.4],nitro:[.35,.25],mouse:[2.65,.3],band:[.5,.75],zapper:[2.1,.25],vacuum:[2.75,.42],peel:[.6,.45],marbles:[.4,.6],cushion:[.75,.75],wrap:[.6,.2],magnet:[.3,.12],monster:[.15,.12],rocket:[2.3,.3],horn:[2.35,.2]}
 const page=`<!doctype html><style>@font-face{font-family:A;font-weight:700;src:url(/node_modules/@fontsource/barlow/files/barlow-latin-700-normal.woff2)}@font-face{font-family:B;src:url(/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-800-italic.woff2)}</style><script>
-const files=${JSON.stringify(images)}
-window.boot={done(){},texture(f){const i=new Image();i.src=files[f];return i},data:f=>fetch(files[f]).then(r=>r.arrayBuffer())}
+window.boot={done(){},texture(){return new Image()}}
 </script><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script><script type="module">
 import * as T from 'three'
 import '/render.js'
 import {light} from '/lighting.js'
 const S=256,SCALE=3,angles=${JSON.stringify(angles)}
 await Promise.all([document.fonts.load('100px B'),document.fonts.load('700 100px A')])
-const {pictures,scansReady}=await import('/itemmodels.js')
+const {pictures}=await import('/itemmodels.js')
 const gl=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})
 gl.setSize(S*SCALE,S*SCALE);gl.toneMapping=T.CustomToneMapping;gl.toneMappingExposure=1.25
-await scansReady()
 window.kinds=Object.keys(pictures)
 window.shoot=async kind=>{
  const scene=new T.Scene();scene.environmentIntensity=1.15
@@ -28,8 +25,7 @@ window.shoot=async kind=>{
  light(gl,scene)
  scene.add(new T.HemisphereLight(0xf7fbff,0x9baabd,.8))
  for(const [x,y,z,c,i] of [[4,6,-4,0xfff2d8,2.8],[-4,2,3,0x85bfff,2.4],[1,4,5,0xfff0e0,2.2]]){const l=new T.DirectionalLight(c,i);l.position.set(x,y,z);scene.add(l)}
- const p=pictures[kind](scene),waits=[];p.traverse(o=>o.userData.ready&&waits.push(o.userData.ready));await Promise.all(waits)
- for(const i of [...new Set(Object.keys(files))])if(i.endsWith('webp')){const im=new Image();im.src=files[i];await im.decode()}
+ const p=pictures[kind](scene)
  await new Promise(r=>setTimeout(r,60))
  scene.updateMatrixWorld(true)
  const [angle,pitch,near=1]=angles[kind],cam=new T.PerspectiveCamera(24,1,.1,60),point=new T.Vector3(),middle=new T.Vector3(0,.4,0)

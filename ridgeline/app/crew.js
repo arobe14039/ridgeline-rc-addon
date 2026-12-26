@@ -47,7 +47,7 @@ export function createCrew(on){
  rooms.set(room,{fail:on.fail,hear(news){
    if(news.run!==run)return
    if(news.ready)on.ready(news.ready)
-   if(news.rows)on.rows(news.rows)
+   if(news.rows)on.rows(news.rows,news.looks)
    if(news.gates?.length)on.gates(news.gates)
  }})
  return {
@@ -55,8 +55,8 @@ export function createCrew(on){
    warm:(course,air=false)=>tell({warm:course,air}),
    load(race){run++;tell({load:race})},
    go:at=>tell({go:at}),
-   // Effects of race items by driver, what lies on the road, and who is huge.
-   items:(fx,drops,giants)=>tell({fx,drops,giants}),
+   // Effects of race items by driver, what lies on the road, who is huge, and cogs.
+   items:(fx,drops,giants,cogs)=>tell({fx,drops,giants,cogs}),
    hear:(rows,gates)=>tell({cars:rows,gates}),
    stop(){run++;if(worker)tell({stop:true})},
    close(){

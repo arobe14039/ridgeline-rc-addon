@@ -16,8 +16,8 @@ const engines={twostroke:[.02,.17],thumper:[.12,.07]}
 // Race items: the jolt when one takes hold (strong, weak, seconds), and the
 // shake while it lasts.
 const effects={
- lipo:[.55,.8,.3,.16,.3],nitro:[.75,.9,.3,.24,.36],pull:[.3,.6,.2,.12,.26],monster:[.7,.4,.35,.1,.04],wrap:[.1,.35,.08,0,0],
- spin:[1,.8,.4,.35,.25],bump:[.9,.7,.3,.25,.2],held:[.9,.9,.4,.45,.5],slide:[.5,.6,.25,.1,.3],skid:[.35,.6,.2,.12,.34],stuck:[.55,.3,.25,.3,.08],jam:[.2,.7,.2,0,.34]
+ lipo:[.7,.9,.35,.2,.34],nitro:[.75,.9,.3,.24,.36],pull:[.3,.6,.2,.12,.26],monster:[.8,.5,.35,.12,.05],wrap:[.1,.35,.08,0,0],rocket:[1,.9,.5,.34,.3],
+ spin:[1,.8,.35,.3,.25],bump:[.9,.7,.3,.25,.2],toss:[1,1,.45,.1,.15],held:[.9,.9,.4,.45,.5],flat:[1,.8,.4,.1,.1],tiny:[.5,.9,.3,0,.08]
 }
 
 export function createFeel(){
