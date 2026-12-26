@@ -9,6 +9,10 @@
 - The Tablecloth Turn has a skyline: a crock of wooden spoons, a tall bottle and a small grandstand. Two more grandstands stand further round the lap.
 - The Sink no longer glares white in the sun, nothing stands inside a barrier, and a faint dotted line across the road is gone.
 
+## 1.97.1
+
+- Avocados and kiwis beside the Kitchen Grand Prix lie on their side instead of standing on end.
+
 ## 1.97.0
 
 **Races: a drift you can throw around, and computer drivers that race like players.**
