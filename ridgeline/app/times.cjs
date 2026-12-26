@@ -126,6 +126,21 @@ function createTimes(dir){
      tidy(event);save()
      return true
    },
+   // One player on two devices: the faster time of each event stays.
+   adopt(from,to){
+     if(!isPlayer(from)||!isPlayer(to)||from===to)return false
+     const moved=entries.filter(e=>e.player===from)
+     for(const e of moved){
+       const other=entries.find(o=>o.player===to&&o.event===e.event)
+       if(other&&other.time<=e.time){entries=entries.filter(o=>o!==e);continue}
+       if(other)entries=entries.filter(o=>o!==other)
+       e.player=to
+       if(other)e.name=other.name
+     }
+     for(const id of new Set(moved.map(e=>e.event)))tidy(id)
+     if(moved.length)save()
+     return moved.length>0
+   },
    rename(player,value){
      const name=driverName(value)
      if(!isPlayer(player)||!name)return null

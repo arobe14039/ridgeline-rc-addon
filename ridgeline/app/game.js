@@ -610,6 +610,7 @@ const garage=createGarage(builder,rigNames,settings=>{
  fitVehicle(car,model);fitKit(car)
  teleport(slot)
  if(trials.active)startTrial()
+ setTimeout(()=>{if(!arrival&&!race)account.invite('garage')},900)
 },storage)
 // An iPad may drop the graphics context when a second view needs the memory.
 // Most resets are over at once, so the screen waits a moment before it shows.
@@ -641,7 +642,7 @@ const driver=createDriver(guest,(name,fromAccount)=>{
 })
 const times=createTimes({driver,vehicles:fleet.map(m=>m.id),changed(){
  trials.update();challenge.refresh();fillBoards()
-}})
+},podium(){setTimeout(()=>{if(!arrival&&!race)account.invite('board')},1800)}})
 const trials=createTrials({storage,times,dt:STEP,
  pose:(rig,p,q,...rest)=>rig.fly?rig.fly(p,q,1,1/60):pose(rig,p,q,...rest),
  build:(scene,id,settings)=>makeRig(scene,tune(fleet.find(m=>m.id===id),settings)),
@@ -886,6 +887,21 @@ function locksChanged({member},old){
  const tab=panel.open&&!panel.classList.contains('compact')&&document.querySelector('#mtabs [aria-selected=true]')
  if(tab)show(home.active?'settings':tab.dataset.tab)
 }
+// Builds and best times came in from the account, on a device that did not have them.
+function restore(keys){
+ fleet.forEach((model,i)=>{
+   if(!keys.has('build:'+model.id)||garage.openNow)return
+   let saved
+   try{saved=JSON.parse(localStorage.getItem(storage+'build:'+model.id))}catch{}
+   builds[i]=tune(model,saved)
+   if(i!==selection||race)return
+   const slot=stable()?{x,z,a,y:sim.p.y}:safe.at(-1)
+   sim=createTruck(builds[i])
+   if(!car.fly){fitVehicle(car,sim.model);fitKit(car)}
+   teleport(slot)
+ })
+ times.renew()
+}
 // The home screen: the way to the shop, and the courses for a new lobby.
 function lockCourses(){
  $('homeShop').hidden=!account.shop
@@ -1098,7 +1114,7 @@ function courseMenu(){
    b.hidden=i!==course&&account.barred('course',i)
  })
  picker.dataset.shown=courses.filter((name,i)=>i===course||!account.barred('course',i)).length
- $('courseShop').replaceChildren(...[account.shopRow('course')].filter(Boolean))
+ $('courseShop').replaceChildren(...[account.perkRow('course'),account.shopRow('course')].filter(Boolean))
 }
 function updateDiffs(){
  if(!$('diff0'))return
@@ -1276,8 +1292,8 @@ function vehiclePane(pane){
    if(src)b.prepend(picture(src))
    return b
  }
- const shop=account.shopRow('vehicle')
- if(shop)section(pane,'',[shop],'lead')
+ const more=[account.perkRow('vehicle'),account.shopRow('vehicle')].filter(Boolean)
+ if(more.length)section(pane,'',more,'lead')
  const chooser=section(pane,'Change vehicle',fleetGroups.map(([heading,list])=>[heading,list.filter(i=>i===selection||!account.barred('vehicle',i))]).filter(([,list])=>list.length).flatMap(([heading,list])=>{
    const h=document.createElement('h4')
    h.textContent=heading
@@ -1317,6 +1333,7 @@ function onlinePane(pane){
    boards.id='boards';none.id='noTimes';boards.after(none)
  }
  fillBoards()
+ if(times.closed&&!guest)section(pane,'',[button('Join the leaderboard',()=>account.show('signin'),{icon:'flag',lead:true,detail:'Times here are shared by players with a free account'})],'lead')
  const list=section(pane,states.length===1?'Drivers in this room':states.length+' drivers in this room',[],'')
  const people=document.createElement('ul')
  people.id='drivers'
@@ -1355,7 +1372,7 @@ function speedUnitLabel(){
 }
 onSpeedUnit(speedUnitLabel)
 function settingsPane(pane){
-  section(pane,'Driver',[choice('Name',driver.name,()=>driver.ask(),{id:'nameSwitch',detail:'Shown to others and beside your best times'}),...[guest?null:account.row()].filter(Boolean)],'rows')
+  section(pane,'Driver',[choice('Name',driver.name,()=>driver.ask(),{id:'nameSwitch',detail:'Shown to others and beside your best times'}),...[guest?null:account.row(),guest?null:account.previewRow()].filter(Boolean)],'rows')
   const choices=section(pane,'Graphics',['auto',...order].map(name=>{
     const b=button(levels[name]?.name??'Auto',()=>setGraphics(name))
    b.dataset.graphics=name;graphicsLabel(b)
@@ -1633,6 +1650,12 @@ racing=createRacing({guest,builder,account,model:index=>builds[index],send:packe
  copyLink:copyRoomLink,code:shortCode,change(phase){
    // A throttle held for the start stays down.
    if(phase!=='count'&&phase!=='race')keys={}
+   if(['load','count','race'].includes(phase))account.hush()
+   else if(['results','final'].includes(phase)&&racing.driver(id)?.racing){
+     let done=0
+     try{done=(+localStorage.getItem('racesDone')||0)+1;localStorage.setItem('racesDone',done)}catch{}
+     if(done>2)setTimeout(()=>{if(racing.staged)account.invite('races')},2500)
+   }
    if(!racing.road)things.clear();else if(!racing.live)things.warm(gl,cam,scene);if(panel.open)panel.close();if(atlas.open)atlas.close()}})
 const things=createRaceItems({sound,kart,card:boot.card,me:()=>id,
  send:packet=>{if(socket?.readyState===1)socket.send(JSON.stringify({revision,race:packet}))},
@@ -2215,6 +2238,6 @@ else if(!home.active){
 }
 last=performance.now()
 requestAnimationFrame(frame)
-account.start({driver,changed:locksChanged,typing(){keys={};drag=null}})
+account.start({driver,changed:locksChanged,restored:restore,typing(){keys={};drag=null}})
 lockCourses()
 if(home.active)requestAnimationFrame(()=>home.ready())
