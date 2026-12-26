@@ -56,7 +56,7 @@ test('the brake slides the left trigger, wheelspin the right',()=>{
  const drift=drive(car,feel,.6,s=>s.step(1,1,true),{brake:true})
  assert.ok(drift.left>.05,JSON.stringify(drift))
 })
-for(const id of ['swift-a1','balsa-biplane'])test(id+' hums, strains in turns, lands and crashes',()=>{
+for(const id of ['swift-a1','balsa-biplane','paper-plane'])test(id+' hums, strains in turns, lands and crashes',()=>{
  const plane=new Crawler(()=>0,byId(id)),feel=createFeel()
  park(plane,{x:0,z:0,a:0})
  const idle=drive(plane,feel,1,s=>soar(s,STEP,{}))

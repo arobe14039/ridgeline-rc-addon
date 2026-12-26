@@ -37,8 +37,8 @@ window.settings=()=>{show('settings');tick(1)}`
  await page.evaluate(()=>tick(60))
  // Untouched, then in use.
  assert.equal(await page.evaluate(()=>bang()),0,'an untouched controller stays still')
- for(const vehicle of [0,1,2,3,4,5,6,7,8,9,10]){
-   const [run,hit]=await page.evaluate(i=>{pick(i);pads[0].buttons[7].value=1;const run=peak(90),hit=i===5||i===10?null:bang();pads[0].buttons[7].value=0;return [run,hit]},vehicle)
+ for(const vehicle of [0,1,2,3,4,5,6,7,8,9,10,12]){
+   const [run,hit]=await page.evaluate(i=>{pick(i);pads[0].buttons[7].value=1;const run=peak(90),hit=i===5||i===10||i===12?null:bang();pads[0].buttons[7].value=0;return [run,hit]},vehicle)
    console.log('vehicle',vehicle,'driving',run.toFixed(2),'crash',hit?.toFixed(2)??'(planes: see rumble.test.mjs)')
    assert.ok(run>.03,'vehicle '+vehicle+' driving '+run);assert.ok(hit===null||hit>.7,'vehicle '+vehicle+' crash '+hit)
  }

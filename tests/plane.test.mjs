@@ -26,7 +26,7 @@ function fly(s,seconds,controls,each){
 }
 const airborne=(y,height)=>{const s=craft(height);launch(s,{x:0,y,z:0,a:0});return s}
 
-// Both planes pass everything here.
+// All planes pass everything here.
 for(const plane of vehicles.filter(v=>v.body==='plane')){
 const check=(name,run)=>test(plane.id+': '+name,()=>{model=plane;run()})
 for(const [course,list] of runways.entries())for(const strip of list)check('take off and land within '+strip.name,()=>{
@@ -134,7 +134,7 @@ test('rings count inside the hoop, from either side',()=>{
 test('only planes fly rings',()=>{
  for(const e of events)for(const v of vehicles)if(e.ring||v.body==='plane')assert.equal(eligible(e,v.body),!!e.ring&&v.body==='plane')
 })
-test('the biplane is slower than the Swift, lifts off shorter and turns tighter',()=>{
+test('the biplane is slower than the Swift, lifts off shorter and turns tighter, and the paper plane more so',()=>{
  const trial=id=>{
    model=vehicles.find(v=>v.id===id)
    const s=craft();park(s,{x:0,z:0,a:0});fly(s,6,{gas:1},s=>s.air);const run=-s.p.z
@@ -143,7 +143,8 @@ test('the biplane is slower than the Swift, lifts off shorter and turns tighter'
    fly(s,8,{pitch:.5,steering:.12},s=>{left=Math.min(left,s.p.x);right=Math.max(right,s.p.x)})
    return {run,top,wide:right-left}
  }
- const swift=trial('swift-a1'),balsa=trial('balsa-biplane')
- console.log(swift,balsa)
+ const swift=trial('swift-a1'),balsa=trial('balsa-biplane'),sheet=trial('paper-plane')
+ console.log(swift,balsa,sheet)
  assert.ok(balsa.run<swift.run&&balsa.top<swift.top*.8&&balsa.wide<swift.wide)
+ assert.ok(sheet.run<balsa.run&&sheet.top<balsa.top*.93&&sheet.wide<balsa.wide)
 })

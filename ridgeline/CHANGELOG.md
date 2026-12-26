@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.82.0
+
+- New vehicle: the **Paper Plane**, after the DIY kits that turn a folded sheet of A4 into an RC plane. A black clip-on module holds the keel, with two propellers on side arms, struts taped under the wings, a foil battery with red leads and tall spoked wheels. An RC antenna is added.
+- The sheet is really folded in the game, so the flaps, locked corners and cut edges sit where they do on a real one. The paper bends under load and shivers in the wind.
+- It is the slowest and gentlest plane, lifts off within a few lengths and turns the tightest. It rests on its wheels and tail until it rolls.
+- It flies all ring trials, and races in the Flight Cup with stronger motors, level with the other two planes.
+
 ## 1.81.0
 
 - New vehicle: the **SCX30 Jeep Wrangler Rubicon**, after Axial's green four-door ready-to-run truck. It has the lamp bar and mounts, both roof racks, the recovery board, cases, jack, shovel, axe, fuel and water cans, stinger bumper, spare wheel, Geolandar X-MT tires and Atlas wheels of the real one, plus an RC antenna.

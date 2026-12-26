@@ -60,7 +60,7 @@ These rooms do not appear in the lobby list. To let anyone find your race, use *
 |---|---|---|
 | Speed Cup | Kitchen Cup, Backyard Scramble and Red Rock Rally with 3 laps each, Playroom Speedway with 1 | Gymkhana Subaru, Apex 27, MG Midget, KDX200 |
 | Truck Cup | Kitchen Cup, Backyard Scramble and Red Rock Rally with 2 laps each | Summit 01, Jeep CJ-7, Jeep Wrangler, Chevrolet K10, Sportsman 570 |
-| Flight Cup | Countertop, Backyard, Canyon, Training and Bedroom Rings with 3 laps each | Swift A1, Balsa Biplane |
+| Flight Cup | Countertop, Backyard, Canyon, Training and Bedroom Rings with 3 laps each | Swift A1, Balsa Biplane, Paper Plane |
 
 The host picks the cup. Choose a vehicle and it drives onto a turntable, ready to be built. There are four reels side by side: **Color**, **Wheels**, **Rear** and **Front**. Each spins up and down without end. Whatever stops in the frame is fitted to the car at once.
 
@@ -87,7 +87,7 @@ The Flight Cup races planes through hoops on all five courses, against other pla
 - Stay close behind another plane for a slipstream. The screen says **Slipstream** while it pulls you along.
 - If you miss a hoop, fly back through it, or press **Recover** (R or B) to go back to the last one. That also happens by itself after six seconds, and after a crash. If you miss the same hoop again, you start right in front of it.
 - Planes that touch push each other aside. They do not crash into each other.
-- The biplane gets a stronger motor for races, so both planes are about equally fast around a lap. The Swift is faster on straights and the biplane turns tighter.
+- The biplane and the paper plane get stronger motors for races, so all planes are about equally fast around a lap. The Swift is faster on straights and the other two turn tighter.
 - Planes have no parts to build. Pick one and press **Ready**.
 
 **Computer drivers** take places that no player does. In the lobby, the host picks how many to add, from none to a full grid of eight cars, and how good they are: **Easy**, **Medium** or **Hard**. Medium and Hard take the racing line and carry more speed through bends and jumps. They wear random parts, but these are for show: all levels drive on the factory setup, push harder when a player is ahead and ease off a little when they lead. They score points, and are marked CPU in the results. Your last choice is kept for the next room you host. They run on the Home Assistant machine. In testing they used about a fifth of one processor core and 100 MB of memory while a race room was open. A slower machine gets fewer of them.
@@ -264,6 +264,10 @@ Ring trials start from the first runway in each row, except Bedroom Rings, which
 ### Balsa Biplane
 
 Choose **Balsa Biplane** in the Vehicle tab for a slower, lighter plane, modeled on a rubber-band balsa flyer. The controls, runways and ring trials are the same as for the Swift A1. It lifts off in about half the distance, turns tighter and has a lower top speed, so it suits learning to fly and the tight ring courses. It sits on its tail and tips level as it gathers speed.
+
+### Paper Plane
+
+Choose **Paper Plane** in the Vehicle tab for the gentlest plane: one folded sheet of A4 carried by a clip-on module with two small propellers, modeled on the DIY kits. The controls, runways and ring trials are the same as for the other planes. It lifts off almost at once, is slower than the biplane and turns tighter. It has no flaps. As on the real kit, one propeller runs faster than the other to steer.
 
 Planes cannot tow, be towed or be picked up by the helicopter.
 
