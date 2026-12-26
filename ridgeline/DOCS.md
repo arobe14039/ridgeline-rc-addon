@@ -273,7 +273,7 @@ The antenna and wing are cosmetic. The smaller body has its own multiplayer cont
 
 Choose **1972 MG Midget** in the game menu. The body follows the real Mk III: an 80 in wheelbase, 137.6 in overall length and 13 in wheels, sized to match the trucks. It has the round rear wheel arches, recessed black grille and split rear bumper of the 1972 car. The eight-spoke wheels, white-letter tires, body-color sills and side decals copy the owner's own Midget. The twin racing stripes run over the bonnet and boot. The RC antenna is the only addition and is cosmetic.
 
-It drives like the Apex, with less power and grip. Accelerate in 4H, and turn while tapping the brake to slide. The low body suits roads, the Kitchen Cup and Playroom Speedway rather than rock climbs, so crawls are for the trucks. The windshield frame is part of the contact shape.
+It drives like the Apex, with less power and grip. Accelerate in 4H, and turn while tapping the brake to slide. The low body suits roads, the Kitchen Cup and Playroom Speedway rather than rock climbs, so offroad trials are for the trucks. The windshield frame is part of the contact shape.
 
 ## Gymkhana Subaru STI
 
@@ -299,7 +299,7 @@ Five vehicles designed for this game. They follow the proportions and working pa
 
 - **Wheelies** in Tall Order work as on the KDX200: keep the throttle on and pull back, with the **Down arrow** and **W**, the left stick down, or a slide down on the left of a touch screen. Push forward to drop the nose.
 - **Clay Comet 14** slides when you give full throttle with more than half steering. Ease off the throttle and it grips again. The wing presses it down the faster you go.
-- **Tall Order, Cragjack 4 and Dust Baron 52** have 4H and 4L and may enter every rock crawl. All five run the races and time trials, and drift with the drift button like every land vehicle.
+- **Tall Order, Cragjack 4 and Dust Baron 52** have 4H and 4L and may enter every offroad trial. All five run the races and time trials, and drift with the drift button like every land vehicle.
 
 Every shock, link, axle and drive shaft moves with the wheels. The garage and the race builder fit them like the other cars.
 
@@ -309,7 +309,7 @@ Every shock, link, axle and drive shaft moves with the wheels. The garage and th
 
 Choose **Polaris Sportsman 570** in the game menu. It follows the 2025 Sportsman 570 Premium in Storm Gray: a 50.5 in wheelbase, 83 in long, on 26 in tires and 14 in wheels. The struts, rear arms, drive shafts and springs move with the wheels, and the handlebar turns with the steering. The RC antenna is the only addition and is cosmetic.
 
-It drives in 4H and 4L like the trucks, with a higher top speed, a softer ride and quicker steering. It may enter every race and rock crawl. The wheelbase is short, so on a sharp crest the belly can touch before the rear wheels climb. Back up and take it with some speed.
+It drives in 4H and 4L like the trucks, with a higher top speed, a softer ride and quicker steering. It may enter every race and offroad trial. The wheelbase is short, so on a sharp crest the belly can touch before the rear wheels climb. Back up and take it with some speed.
 
 ## 1987 Kawasaki KDX200
 
@@ -319,7 +319,7 @@ Choose **1987 Kawasaki KDX200** in the game menu. It follows the real enduro bik
 
 Steer and the bike leans in hard, up to about 60 degrees, with no need for the drift button. Turn and tap the brake to slide the rear wheel, then hold the throttle and the steering to keep it sliding. For a wheelie, keep the throttle on and pull back: the **Down arrow** with **W**, the left stick down, or a slide down on the left of a touch screen. In the air, the same controls tilt it to match the landing. If it falls over, the throttle picks it up, and **Recover** works as usual.
 
-It has no low range or differentials. Time trials work on every course, and crawls are for the trucks.
+It has no low range or differentials. Time trials and offroad trials work on every course.
 
 ## Kestrel H1 rescue helicopter
 
@@ -384,7 +384,7 @@ Planes cannot tow, be towed or be picked up by the helicopter.
 
 On Red Rock Pass, Kitchen Workshop, Playroom Speedway or The Backyard, drive a ground vehicle up to the start line. A challenge appears with the fastest time. Press **X** on the keyboard or controller, or tap the button on a phone, to accept. Near the line, X accepts instead of shifting or joining split screen. Player two on a shared keyboard presses **/**. Drive on to ignore it. You can also open the game menu and choose **Time trial**.
 
-In free roam, hovering pins show where each challenge starts and how far away it is, in feet or meters to match the speed setting. A flag is a race, a mountain is a rock crawl and a plane is a ring trial. Only challenges your vehicle can enter have a pin, except in the helicopter, which sees every race and crawl. Pins are hidden during a challenge.
+In free roam, hovering pins show where each challenge starts and how far away it is, in feet or meters to match the speed setting. A flag is a race, a mountain is an offroad trial and a plane is a ring trial. Only challenges your vehicle can enter have a pin, except in the helicopter, which sees every race and offroad trial. Pins are hidden during a challenge.
 
 In free roam, the fastest lap anyone has set on that circuit drives round as a gold ghost, whichever vehicle set it. It appears after someone finishes a lap. In a trial it starts when you do, next to the ghost of your own best lap in that vehicle. You start in 4H behind the line. The clock runs from the line, and each finished lap starts the next one.
 
@@ -401,30 +401,33 @@ Your best lap in each vehicle is saved in this browser, separately for player tw
 
 ## Leaderboards and your name
 
-Every race, rock crawl and ring trial has a leaderboard with the three best drivers. It shows at the start line, before and after a run, and under **Online** in the game menu, where each time also names its vehicle. Leaderboards are shared by every room on this server, private ones included. A driver appears once, with their best time in any vehicle.
+Every race, offroad trial and ring trial has a leaderboard with the three best drivers. It shows at the start line, before and after a run, and under **Online** in the game menu, where each time also names its vehicle. Leaderboards are shared by every room on this server, private ones included. A driver appears once, with their best time in any vehicle.
 
 The game asks for a name of up to 16 characters before you first join a room. Change it on the home screen or with **Name** under Settings. Your times take the new name. In split screen, player two starts with player one's name and P2, and can change it in their own Settings. There are no passwords: two people who use the same name share one row, and so do your phone and computer if you give both the same name.
 
 The server keeps the times and the ghosts of the top three in the add-on's data folder. They survive restarts and updates and are part of Home Assistant backups. Removing the add-on deletes them. If the server is away when you finish, your time is sent the next time you join. A changed course layout, or a handling change that makes old times unfair, starts a fresh leaderboard.
 
-## Rock crawling trials
+## Offroad trials
 
-Drive the Summit, either Jeep or the K10 up to a pair of orange marker posts and accept the challenge, or pick a crawl from the Drive tab of the menu. You start in 4H and can shift to 4L at any time for the steep parts.
+Twelve obstacle courses, three on each map, that ask everything of a vehicle: walls, balance beams, seesaws, boulders, gaps and long climbs, high above the ground. Any offroad vehicle may enter: the trucks, the Jeeps, the Sportsman, the KDX200, Tall Order, Cragjack 4 and Dust Baron 52. Drive up to the marker posts and accept the challenge, or pick a trial from the Drive tab of the menu. You start in 4H and can shift to 4L at any time.
 
-| Course | Crawls |
-| --- | --- |
-| Red Rock Pass | Split Rock Slot (easy), Devil’s Garden (medium), The Staircase (hard), Razorback Ridge (hard) |
-| Kitchen Workshop | Dish Stack (easy), Burner Row (medium), Flour Alps, Spud Quarry, Kitchen Sink, Chopping Block (hard) |
-| Playroom Speedway | Blanket Mountain (hard) |
-| The Backyard | Hog Wallow (medium), The Rockery (medium), Frame Twister (medium), The Widowmaker (hard), Tank Trap (hard), Lumber Yard (hard) |
+| Course | Medium | Hard | Extreme |
+| --- | --- | --- | --- |
+| Red Rock Pass | Prospector’s Trail | Broken Trestle | Devil’s Ladder |
+| Kitchen Workshop | Chopping Block | Sink or Swim | Tower of Books |
+| Playroom Speedway | Toy Box Trail | Shelf Life | Block Party |
+| The Backyard | Timber Yard | Frame Twister | The Widowmaker |
 
-Drive between each pair of posts in order. The next gate glows green under a floating pointer. The run ends at the last gate, and the lowest time wins. Penalties add to your time:
+Drive through the pairs of posts in order. Each pair is a checkpoint, and the next one glows green under a floating pointer. The clock runs from the first pair to the last.
 
-- **5 seconds** for each marker you touch. It falls over, and counts once.
-- **10 seconds** each time you attach your winch.
-- **20 seconds** for a recovery or for righting the truck.
+- **Faults**: fall off, roll over or leave the course and you are back at the last checkpoint within a moment, with **5 seconds** added. Recover does the same, so use it when you are stuck.
+- **Medals**: finishing earns Bronze. Silver and Gold have a time to beat, shown at the start line. Platinum also has to be without a fault.
+- Speed is not everything. Climbs and gaps need a run-up. Beams, seesaws and boulders need a steady hand. Lean the vehicle with the stick while it is in the air.
+- Beams are as wide apart as the wheels. On the KDX200, ride along one of them.
+- A seesaw tips once you are past its middle. Wait for it to come down.
+- Attaching a cable or being lifted cancels the run. If you miss a checkpoint, go back for it or retry.
 
-Being towed or lifted cancels the run. If you miss a gate, go back for it or retry. Orange dots on both maps mark where trials start.
+Orange dots on both maps mark where trials start.
 
 ## Garage
 
@@ -521,11 +524,11 @@ Which devices can do this depends on the browser:
 
 ## The Backyard
 
-A fenced garden turned into an RC park, built from the things people use at home: timber, cinder blocks, pavers, bricks, logs, a pallet, half a tyre, plywood and a lot of dirt. Choose a crawler for the events around the edge, or any vehicle for the dirt circuit in the middle.
+A fenced garden turned into an RC park, built from the things people use at home: timber, cinder blocks, pavers, bricks, logs, a pallet, half a tyre, plywood and a lot of dirt. Choose an offroad vehicle for the trials around the edge, or any vehicle for the dirt circuit in the middle.
 
 - **Hog Wallow**: a mud bog between timbers. The right side is deeper as you drive in. Keep moving, because mud drags and slows you.
-- **The Widowmaker**: a hill climb up a dirt pile, with ruts on one line and rocks on the other.
-- **The Rockery**, **Frame Twister**, **Tank Trap** and **Lumber Yard**: rocks, logs over mud holes, a muddy canyon and a plank course.
+- **Timber Yard**, **Frame Twister** and **The Widowmaker**: three [offroad trials](#offroad-trials) of planks, cinder blocks, logs and stones. The last one climbs the dirt pile and goes on up.
+- **The Rockery** and **Tank Trap**: rocks and a muddy canyon to explore.
 - **Splash Zone**: plywood ramps in and out of a paddling pool. The water washes mud off the truck. A visit to the garage does too.
 - **Backyard Scramble**: the dirt circuit, with rollers, a tabletop, a mud splash, a double and a washboard.
 
@@ -550,7 +553,7 @@ The orange circuit has about 1,573 units of deck. After Turbo Straight, follow t
 
 Yellow map sections mark the widened jumps. Blue strips mark boosters. For a closer look at how the game works, see the [designer’s guide](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/game-architecture.md).
 
-Rails only hold the Apex. Trucks drive over them and are too slow for the loop without the booster. Crawlers reach the bed in 4L by **Blanket Mountain** on the south side of the bed. The city rug, the skateboard ramp, the storybook steps, the bean bag and the space under the desk are open for free roaming. The block wall on the rug, the bowling pins and the balls are loose and shared with everyone in the room. Cones, parked toy cars, bricks, crayons, marbles and most block towers are loose too. The host can reset them from the game menu.
+Rails only hold the Apex. Trucks drive over them and are too slow for the loop without the booster. Trucks reach the bed in 4L by **Blanket Mountain** on the south side of the bed. The city rug, the skateboard ramp, the storybook steps, the bean bag and the space under the desk are open for free roaming. The block wall on the rug, the bowling pins and the balls are loose and shared with everyone in the room. Cones, parked toy cars, bricks, crayons, marbles and most block towers are loose too. The host can reset them from the game menu.
 
 ## Kitchen Workshop routes
 

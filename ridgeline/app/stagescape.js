@@ -272,6 +272,8 @@ export function dressTrials(scene,course,ground){
    }
  }
  lay(batches,scene)
+ // The desert is not cut into tiles as a whole, unlike the other courses.
+ if(desert)for(const mesh of scene.children.filter(o=>o.isMesh&&batches.has(o.material)))split(mesh,24)
  for(const {group,parts} of movers)lay(parts,group)
  if(scanned.length){
    const set=scanSet('kitchen'),holders=[null,...new Set(scanned.map(o=>o.own).filter(Boolean))].map(own=>{

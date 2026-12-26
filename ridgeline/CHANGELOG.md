@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.99.0
+
+**The offroad challenges are rebuilt from the ground up: twelve trials that push a vehicle to its limit.**
+
+- Three trials on each of Red Rock Pass, the Kitchen, the Playroom and the Backyard: one Medium, one Hard and one Extreme. They replace all the old rock crawls.
+- Climb walls, balance on beams, tip seesaws, pick through boulders, jump gaps and drive back down again, high above the ground.
+- Checkpoints all the way. Fall off or roll over and you are back at the last one in a moment, with 5 seconds added.
+- Medals: Bronze for finishing, Silver and Gold for time, and Platinum for a fast run without a single fault.
+- Every offroad vehicle may enter, now also the KDX200 dirt bike. All of them can finish every trial.
+- Seesaws and wobble boards move under your weight, and under other players’ vehicles too.
+- Tires stand on the edge of a board until their middle is over the side.
+- The old crawl times are gone with the crawls. Race, time trial and other ring times stay. Canyon Rings and Countertop Rings fly a little higher to clear the new trials, so their times start fresh.
+- Two new boards lead out of the kitchen sink, on its right side.
+
 ## 1.98.0
 
 **Five original vehicles, designed for this game.**
