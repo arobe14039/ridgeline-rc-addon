@@ -1,11 +1,19 @@
 # Changelog
 
-## 1.94.1
+## 1.94.2
 
 - The Kitchen's toy planes now really fly. They point where they are going, lean into turns, speed up in a dive and slow down in a climb, rock a little in the air, and their propellers spin. Before, both flew partly sideways with still propellers.
 - The red plane rolls over once each lap, and the planes never fly through each other.
 - The paper dart is thrown from beside the counter, swoops and sinks as paper does, and drops off the far side.
 - Butterflies have six legs and feelers. They stand on oranges, books, cakes and waffles instead of floating above them, stay longer, and take off if what they sit on rolls away.
+
+## 1.94.1
+
+**Offroad vehicles now drift like the race cars.**
+
+- The front wheels no longer countersteer by themselves when you press **A**, **Space** or **Drift**. They stay turned the way you steer.
+- The slide builds, holds and ends as it does in the Apex 27, at about the same angle, and keeps more speed.
+- It starts with light steering too.
 
 ## 1.94.0
 
