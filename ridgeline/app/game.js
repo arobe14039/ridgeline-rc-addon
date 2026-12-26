@@ -46,6 +46,8 @@ import {createBuilder} from './builder.js'
 import {fitRace,fitKit} from './racekit.js'
 import {createArrival,within,upload,showAll} from './arrival.js'
 import {raceTune,tracks} from './race.js'
+import {COURSE as GRANDPRIX,kitchen as grandprix,places as grandprixPlaces,regionAt as grandprixRegion} from './grandprix.js'
+import {grandprixSteps} from './grandprixscape.js'
 import {createRaceItems} from './raceitems.js'
 import {createKart} from './kart.js'
 import {events,eligible,clock} from './trials.js'
@@ -125,9 +127,9 @@ const $=id=>document.getElementById(id),desert=new T.Scene(),cam=new T.Perspecti
 gl.toneMapping=T.CustomToneMapping
 const pipeline=createPipeline(gl,cam),sunTint=new T.Color(1,.72,.42)
 let scene=desert,course=0,revision=-1,host=null,places,extent,unit,mapZ
-const courses=['Red Rock Pass','Kitchen Workshop','Playroom Speedway','Proving Ground','The Backyard']
+const courses=['Red Rock Pass','Kitchen Workshop','Playroom Speedway','Proving Ground','The Backyard','Kitchen Grand Prix']
 function region(x,z){
- return course===4?yardRegion(x,z):course===3?stations.find(([,u,v])=>abs(u-x)<5&&z<v+5)??['Test Division']:course===2?playRegion(x,z):course?tableRegion(x,z):rockRegion(x,z)
+ return course===GRANDPRIX?grandprixRegion(x,z):course===4?yardRegion(x,z):course===3?stations.find(([,u,v])=>abs(u-x)<5&&z<v+5)??['Test Division']:course===2?playRegion(x,z):course?tableRegion(x,z):rockRegion(x,z)
 }
 document.body.append(gl.domElement)
 // Keep physics and UI at native timing and size. Only the 3D buffer scales.
@@ -352,7 +354,7 @@ function loadProps(index){
  fixed=solidField(posts)
  debris?.reset();debris?.dispose();debris=null
  const turn=++visit
- propsReady=createDebris(index?stages[index].props??[]:[...stoneItems(),...rally.props],{ground,posts,slabs:[[],kitchenSlabs,playSlabs,[],yardSlabs][index]}).then(next=>{
+ propsReady=createDebris(index?stages[index].props??[]:[...stoneItems(),...rally.props],{ground,posts,slabs:[[],kitchenSlabs,playSlabs,[],yardSlabs,[]][index]}).then(next=>{
    if(turn!==visit){next.dispose();return}
    debris=next
    if(settled?.revision===revision)next.place(settled.rows)
@@ -366,9 +368,9 @@ function receiveProps({props,revision:r}){
  if(debris)debris.place(props)
  else settled={revision:r,rows:[...(settled?.revision===r?settled.rows:[]),...props]}
 }
-const stages=[null,null,null,null,null],stunts=createStunts()
+const stages=[null,null,null,null,null,null],stunts=createStunts()
 // Courses are built when first needed, and again after retire() let them go.
-const makers=[desertSteps,null,playroomSteps,null,()=>backyardSteps(looseThings[4])],jobs=[null,null,null,null,null]
+const makers=[desertSteps,null,playroomSteps,null,()=>backyardSteps(looseThings[4]),()=>grandprixSteps(looseThings[GRANDPRIX])],jobs=[null,null,null,null,null,null]
 const built=index=>index?!!stages[index]:!!rockHeight&&!jobs[0]
 function prepareCourse(index,budget=Infinity){
  const start=performance.now()
@@ -379,7 +381,7 @@ function prepareCourse(index,budget=Infinity){
    const step=jobs[index].next()
    if(step.done){
      if(index===2)stages[2]=playroom=step.value
-     if(index===4)stages[4]=step.value
+     if(index>3)stages[index]=step.value
      jobs[index]=null
    }else if(performance.now()-start>=budget)return false
  }
@@ -427,14 +429,14 @@ function loadCourse(index){
  if(course&&!scene.userData.split){scene.userData.split=true;splitLarge(scene)}
  light(gl,scene)
  applyScene(scene,quality)
- gl.toneMappingExposure=[1.36,1.16,1.08,1.1,1.12][course]
+ gl.toneMappingExposure=[1.36,1.16,1.08,1.1,1.12,1.16][course]
  level=Infinity
  rescue.course(scene,index,course?stages[course].solid:rockHeight)
- fields[index]??=buildAirfield(scene,index,course?stages[course].height:rockHeight)
+ if(runways[index].length)fields[index]??=buildAirfield(scene,index,course?stages[course].height:rockHeight)
  loadProps(index)
- places=[rockPlaces,tablePlaces,playPlaces,stations,yardPlaces][course]
- mapZ=index===1?tableCenter:index?0:(south-rockExtent)/2
- extent=[(south+rockExtent)/2,tableDepth/2+4,roomWidth/2+3,64,yardExtent][course]
+ places=[rockPlaces,tablePlaces,playPlaces,stations,yardPlaces,grandprixPlaces][course]
+ mapZ=index===GRANDPRIX?grandprix.chart.z:index===1?tableCenter:index?0:(south-rockExtent)/2
+ extent=[(south+rockExtent)/2,tableDepth/2+4,roomWidth/2+3,64,yardExtent,grandprix.chart.extent][course]
  unit=extent/360
  document.title='Ridgeline RC • '+courses[course]
  for(const name of ['course','atlasTitle'])$(name).textContent=courses[course].toUpperCase()
@@ -544,7 +546,7 @@ const camp={x:0,z:0,a:0}
 let safe=[camp]
 function stable(){
  if(selection===HELI||winged())return false
- return (course===4?!offYard(x,z,2):course===3?max(abs(x),abs(z))<60:course===2?!offRoom(x,z,2):course===1?!offTable(x,z,2):!offWorld(x,z,12))&&sim.wheels.every(w=>w.load>.06)
+ return (course===GRANDPRIX?!grandprix.outside(x,z):course===4?!offYard(x,z,2):course===3?max(abs(x),abs(z))<60:course===2?!offRoom(x,z,2):course===1?!offTable(x,z,2):!offWorld(x,z,12))&&sim.wheels.every(w=>w.load>.06)
   &&sim.omega.length()<1.1&&sim.q.x**2+sim.q.z**2<.052
 }
 function teleport(point,recovered=false){
@@ -611,6 +613,7 @@ const garage=createGarage(builder,rigNames,settings=>{
  fitVehicle(car,model);fitKit(car)
  teleport(slot)
  if(trials.active)startTrial()
+ setTimeout(()=>{if(!arrival&&!race)account.invite('garage')},900)
 },storage)
 // An iPad may drop the graphics context when a second view needs the memory.
 // Most resets are over at once, so the screen waits a moment before it shows.
@@ -642,7 +645,7 @@ const driver=createDriver(guest,(name,fromAccount)=>{
 })
 const times=createTimes({driver,vehicles:fleet.map(m=>m.id),changed(){
  trials.update();challenge.refresh();fillBoards()
-}})
+},podium(){setTimeout(()=>{if(!arrival&&!race)account.invite('board')},1800)}})
 const trials=createTrials({storage,times,dt:STEP,
  pose:(rig,p,q,...rest)=>rig.fly?rig.fly(p,q,1,1/60):pose(rig,p,q,...rest),
  build:(scene,id,settings)=>makeRig(scene,tune(fleet.find(m=>m.id===id),settings)),
@@ -759,7 +762,7 @@ setInterval(()=>{
 function freeSpot(point){
  for(let row=0;row<8;row++)for(const column of [0,1,-1,2,-2,3,-3]){
    const X=point.x+column*2.65,Z=point.z+row*4
-   if(course===4?offYard(X,Z,4):course===2?offRoom(X,Z,3):course===1?offTable(X,Z,2):course?max(abs(X),abs(Z))>extent-4:offWorld(X,Z,4))continue
+   if(course===GRANDPRIX?grandprix.outside(X,Z):course===4?offYard(X,Z,4):course===2?offRoom(X,Z,3):course===1?offTable(X,Z,2):course?max(abs(X),abs(Z))>extent-4:offWorld(X,Z,4))continue
    if(![...others.values()].some(o=>abs(o.X-X)<2.6&&abs(o.Z-Z)<3.9))return {...point,x:X,z:Z}
  }
  return point
@@ -886,6 +889,21 @@ function locksChanged({member},old){
  racing.redraw()
  const tab=panel.open&&!panel.classList.contains('compact')&&document.querySelector('#mtabs [aria-selected=true]')
  if(tab)show(home.active?'settings':tab.dataset.tab)
+}
+// Builds and best times came in from the account, on a device that did not have them.
+function restore(keys){
+ fleet.forEach((model,i)=>{
+   if(!keys.has('build:'+model.id)||garage.openNow)return
+   let saved
+   try{saved=JSON.parse(localStorage.getItem(storage+'build:'+model.id))}catch{}
+   builds[i]=tune(model,saved)
+   if(i!==selection||race)return
+   const slot=stable()?{x,z,a,y:sim.p.y}:safe.at(-1)
+   sim=createTruck(builds[i])
+   if(!car.fly){fitVehicle(car,sim.model);fitKit(car)}
+   teleport(slot)
+ })
+ times.renew()
 }
 // The home screen: the way to the shop, and the courses for a new lobby.
 function lockCourses(){
@@ -1090,6 +1108,8 @@ function courseMenu(){
  picker.querySelector('small').textContent=canChoose?'You host this room. Picking a course moves everyone.':host==null?'Connecting…':nameOf(host)+' hosts this room and picks the course.'
  courses.forEach((name,i)=>{
    const b=picker.querySelectorAll('button')[i]
+   // Tracks made for racing are not in free roam.
+   if(!b)return
    b.disabled=!canChoose
    b.setAttribute('aria-pressed',i===course)
    b.onclick=()=>{
@@ -1099,7 +1119,7 @@ function courseMenu(){
    b.hidden=i!==course&&account.barred('course',i)
  })
  picker.dataset.shown=courses.filter((name,i)=>i===course||!account.barred('course',i)).length
- $('courseShop').replaceChildren(...[account.shopRow('course')].filter(Boolean))
+ $('courseShop').replaceChildren(...[account.perkRow('course'),account.shopRow('course')].filter(Boolean))
 }
 function updateDiffs(){
  if(!$('diff0'))return
@@ -1277,8 +1297,8 @@ function vehiclePane(pane){
    if(src)b.prepend(picture(src))
    return b
  }
- const shop=account.shopRow('vehicle')
- if(shop)section(pane,'',[shop],'lead')
+ const more=[account.perkRow('vehicle'),account.shopRow('vehicle')].filter(Boolean)
+ if(more.length)section(pane,'',more,'lead')
  const chooser=section(pane,'Change vehicle',fleetGroups.map(([heading,list])=>[heading,list.filter(i=>i===selection||!account.barred('vehicle',i))]).filter(([,list])=>list.length).flatMap(([heading,list])=>{
    const h=document.createElement('h4')
    h.textContent=heading
@@ -1318,6 +1338,7 @@ function onlinePane(pane){
    boards.id='boards';none.id='noTimes';boards.after(none)
  }
  fillBoards()
+ if(times.closed&&!guest)section(pane,'',[button('Join the leaderboard',()=>account.show('signin'),{icon:'flag',lead:true,detail:'Times here are shared by players with a free account'})],'lead')
  const list=section(pane,states.length===1?'Drivers in this room':states.length+' drivers in this room',[],'')
  const people=document.createElement('ul')
  people.id='drivers'
@@ -1356,7 +1377,7 @@ function speedUnitLabel(){
 }
 onSpeedUnit(speedUnitLabel)
 function settingsPane(pane){
-  section(pane,'Driver',[choice('Name',driver.name,()=>driver.ask(),{id:'nameSwitch',detail:'Shown to others and beside your best times'}),...[guest?null:account.row()].filter(Boolean)],'rows')
+  section(pane,'Driver',[choice('Name',driver.name,()=>driver.ask(),{id:'nameSwitch',detail:'Shown to others and beside your best times'}),...[guest?null:account.row(),guest?null:account.previewRow()].filter(Boolean)],'rows')
   const choices=section(pane,'Graphics',['auto',...order].map(name=>{
     const b=button(levels[name]?.name??'Auto',()=>setGraphics(name))
    b.dataset.graphics=name;graphicsLabel(b)
@@ -1480,6 +1501,9 @@ for(let j=0;j<cells;j++){
  }else if(course===4){
    const rgb=yardChart(u,v)??[92,132,64]
    for(let c=0;c<3;c++)image.data[ink+c]=min(255,(rgb[c]+value*46)*min(1.25,shade))
+ }else if(course===GRANDPRIX){
+   const rgb=grandprix.colorAt(u,v)
+   if(rgb)for(let c=0;c<3;c++)image.data[ink+c]=min(255,rgb[c]*min(1.25,shade))
  }else if(course===3){
    image.data.set([55+value*150,88+value*80,106+value*40],ink)
  }else if(!course){
@@ -1494,7 +1518,7 @@ for(let j=0;j<cells;j++){
    else if(u>26&&v< -6&&h>.03)rgb=u<42?[95,160,156]:[178,81,68]
    if(rgb)for(let c=0;c<3;c++)image.data[ink+c]=(rgb[c]+value*68)*shade
  }
- image.data[ink+3]=(course===4?offYard(u,v):course===2?offRoom(u,v):course===1&&offTable(u,v,0)||!course&&offWorld(u,v))?0:255
+ image.data[ink+3]=(course===GRANDPRIX?!grandprix.colorAt(u,v):course===4?offYard(u,v):course===2?offRoom(u,v):course===1&&offTable(u,v,0)||!course&&offWorld(u,v))?0:255
 }
 }
 paper.putImageData(image,0,0)
@@ -1620,7 +1644,7 @@ let seatPad=null
 let activePad=null,previous=[],steps=createSteps()
 racing=createRacing({guest,builder,account,model:index=>builds[index],send:packet=>{if(socket?.readyState===1)socket.send(JSON.stringify({revision,race:packet}))},
  names:fleetNotes.map(([title])=>title),notes:fleetNotes.map(([,,note])=>note),
- card:index=>boot.card(fleet[index].id),thumb:index=>index===3?boot.card('training'):boot.texture(['red-rock','workshop','playroom',,'backyard'][index]+'.jpg').src,
+ card:index=>boot.card(fleet[index].id),thumb:index=>index===3?boot.card('training'):boot.texture(['red-rock','workshop','playroom',,'backyard','grandprix'][index]+'.jpg').src,
  choose(index,refit){if(index!==selection)choose(index);else if(refit){sim=createTruck(builds[index]);if(!car.fly)fitVehicle(car,sim.model)}},
  place(spot,roll=0){
    if(low)shift()
@@ -1634,6 +1658,12 @@ racing=createRacing({guest,builder,account,model:index=>builds[index],send:packe
  copyLink:copyRoomLink,code:shortCode,change(phase){
    // A throttle held for the start stays down.
    if(phase!=='count'&&phase!=='race')keys={}
+   if(['load','count','race'].includes(phase))account.hush()
+   else if(['results','final'].includes(phase)&&racing.driver(id)?.racing){
+     let done=0
+     try{done=(+localStorage.getItem('racesDone')||0)+1;localStorage.setItem('racesDone',done)}catch{}
+     if(done>2)setTimeout(()=>{if(racing.staged)account.invite('races')},2500)
+   }
    if(!racing.road)things.clear();else if(!racing.live)things.warm(gl,cam,scene);if(panel.open)panel.close();if(atlas.open)atlas.close()}})
 const things=createRaceItems({sound,kart,card:boot.card,me:()=>id,
  send:packet=>{if(socket?.readyState===1)socket.send(JSON.stringify({revision,race:packet}))},
@@ -1831,6 +1861,7 @@ function flightCamera(dt,touring){
  lookTarget.set(x-3.2*sin(t),sim.p.y+.5+flightClimb*2.2,z-3.2*cos(t))
 }
 function keepCameraInside(){
+ if(course===GRANDPRIX)grandprix.aside(cam.position)
  if(course!==2)return
  const w=roomWidth/2-1.4,d=roomDepth/2-1.4
  cam.position.x=max(-w,min(w,cam.position.x))
@@ -1993,6 +2024,7 @@ function frame(now){
    if(course===1)bumpProps(sim,rescue.live)
    else if(course===2)guard(sim,STEP)
    else if(course===4)wade(sim,STEP)
+   else if(course===GRANDPRIX){const bump=grandprix.rails(sim,STEP);if(bump>1.5)struck=max(struck,bump)}
    }
    if(race&&!lead){
      things.effects.after(sim,STEP,stunts.riding,things.aim)
@@ -2026,7 +2058,7 @@ function frame(now){
    if(race)racing.step(sim,performance.now()-accumulator*1000,STEP,rivals)
    trials.step(sim,rescue.attached&&(rescue.towed?'towed':'own'))
    if(run&&ticks>=90*180)break
-   if(!lead&&!winged()&&(course===4?offYard(x,z,.8):course===2?offRoom(x,z,.6):course===1?offTable(x,z,.55):course?max(abs(x),abs(z))>extent-3:offWorld(x,z,3))){recover();break}
+   if(!lead&&!winged()&&(course===GRANDPRIX?grandprix.outside(x,z):course===4?offYard(x,z,.8):course===2?offRoom(x,z,.6):course===1?offTable(x,z,.55):course?max(abs(x),abs(z))>extent-3:offWorld(x,z,3))){recover();break}
  }
  const physicsMs=performance.now()-stepStart
  sound.update(sim,{low,course,dt,impact,hit:struck,loaded:rescue.loaded,attached:rescue.attached},panel.open||atlas.open||touring||!!arrival)
@@ -2168,6 +2200,7 @@ function frame(now){
  fields[course]?.update(dt)
  if(course){
    stages[course].update(dt,x,z,sim.p.y)
+   stages[course].signal?.(!race||racing.live)
    if(stages[course].stir){
      const rigs=car.fly?[]:[{rig:car,sim,own:true}]
      for(const o of others.values())if(!o.fly&&o.proxy)rigs.push({rig:o,sim:o.proxy})
@@ -2239,6 +2272,6 @@ else if(!home.active){
 }
 last=performance.now()
 requestAnimationFrame(frame)
-account.start({driver,changed:locksChanged,typing(){keys={};drag=null}})
+account.start({driver,changed:locksChanged,restored:restore,typing(){keys={};drag=null}})
 lockCourses()
 if(home.active)requestAnimationFrame(()=>home.ready())

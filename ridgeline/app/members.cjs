@@ -5,10 +5,12 @@ const {randomBytes,randomInt,scrypt,createHash,timingSafeEqual}=require('node:cr
 const {driverName}=require('./times.cjs')
 const {catalog,itemOf,ALWAYS_FREE}=require('./catalog.js')
 const {cups}=require('./race.js')
+const {suggested,drafts}=require('./plan.cjs')
+const {savable,merge,MAX_SAVES}=require('./saves.js')
 const DAY=86400000,SESSION=90*DAY,BACKUPS=7
 const currencies=['usd','eur','gbp','cad','aud']
 const modes=['off','test','on']
-const defaults={mode:'off',signups:'1',currency:'usd',managed:'1',address:'',owner:'',contact:'',law:'',minAge:'13',termsReviewed:'',rightsReviewed:'',privacy:'',terms:''}
+const defaults={mode:'off',signups:'1',currency:'usd',managed:'1',address:'',owner:'',contact:'',law:'',minAge:'13',termsReviewed:'',rightsReviewed:'',privacy:'',terms:'',drafts:''}
 
 // ---- Passwords and codes ---------------------------------------------------------
 // OWASP's scrypt setting for little memory: 16 MiB, five passes. Two at a time, so
@@ -68,6 +70,7 @@ CREATE TABLE IF NOT EXISTS purchases(id TEXT PRIMARY KEY,member TEXT NOT NULL,pa
 CREATE INDEX IF NOT EXISTS purchases_member ON purchases(member);
 CREATE TABLE IF NOT EXISTS grants(id TEXT PRIMARY KEY,member TEXT NOT NULL,pack TEXT,items TEXT NOT NULL,purchase TEXT UNIQUE,created INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS grants_member ON grants(member);
+CREATE TABLE IF NOT EXISTS saves(member TEXT NOT NULL,key TEXT NOT NULL,value TEXT NOT NULL,rev INTEGER NOT NULL,PRIMARY KEY(member,key));
 CREATE TABLE IF NOT EXISTS staff(id TEXT PRIMARY KEY,name TEXT NOT NULL,role TEXT NOT NULL,seen INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY,value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS log(id INTEGER PRIMARY KEY,at INTEGER NOT NULL,who TEXT NOT NULL,what TEXT NOT NULL);
@@ -147,7 +150,7 @@ function createMembers(dir,{now=Date.now}={}){
  // Null when the change is fine, else why not.
  function stateProblem(key,state){
    const item=itemOf(key)
-   if(!item||!['free','paid','hidden'].includes(state))return 'Unknown item.'
+   if(!item||!['free','member','paid','hidden'].includes(state))return 'Unknown item.'
    if(state==='free')return null
    if(ALWAYS_FREE.includes(key))return item.name+' has to stay free. The game starts with it.'
    if(item.kind==='course'&&state==='hidden')return 'Courses cannot be hidden, because the race cups run on them.'
@@ -175,6 +178,26 @@ function createMembers(dir,{now=Date.now}={}){
    reload();changed()
    return null
  }
+ // The packs from Alex's plan, once, for the owner to look at. Not on sale.
+ if(db){
+   // Those with vehicles that are not in the game yet wait for them.
+   const made=settings.drafts.split(',').filter(Boolean)
+   for(const {also,...pack} of drafts){
+     if(made.includes(pack.name)||!pack.items.every(itemOf))continue
+     if(!db.prepare('SELECT id FROM packs WHERE name=?').get(pack.name))savePack({...pack,active:false})
+     // A big pack that nobody has touched yet grows with it.
+     const big=also&&packs.find(p=>p.name===also.name&&!p.active&&p.price===also.was)
+     if(big)savePack({...big,price:also.price,items:[...big.items,...pack.items]})
+     made.push(pack.name)
+   }
+   if(made.join()!==settings.drafts)set('drafts',made.join())
+ }
+ // Marks everything the way the plan suggests. What the plan does not name stays as it is.
+ function usePlan(){
+   const left=[]
+   for(const [state,keys] of Object.entries(suggested))for(const key of keys)if(itemOf(key)&&setState(key,state))left.push(itemOf(key).name)
+   return left
+ }
  function removePack(id){run('UPDATE packs SET removed=1,active=0 WHERE id=?',id);reload();changed()}
 
  // ---- What a member may use ----
@@ -193,19 +216,42 @@ function createMembers(dir,{now=Date.now}={}){
    }
    return {keys,packs:owns}
  }
- const selling=m=>settings.mode==='on'||settings.mode==='test'&&!!m?.tester
- function access(m){
+ // `preview` is a browser that asked to see the game as it is with locks on.
+ const selling=(m,preview=false)=>settings.mode==='on'||settings.mode==='test'&&(!!m?.tester||preview)
+ function access(m,preview){
    const {keys}=owned(m),locked=[],hidden=[]
    if(db)for(const {key} of catalog){
      const state=stateOf(key)
      if(state==='hidden')hidden.push(key)
-     else if(state==='paid'&&selling(m)&&!keys.has(key))locked.push(key)
+     else if((state==='paid'&&!keys.has(key)||state==='member'&&!m)&&selling(m,preview))locked.push(key)
    }
    return {locked,hidden}
  }
 
  // ---- Accounts ----
+ // Player names belong to one member each. Where older accounts share one, the first keeps it.
+ const nameKey=name=>(driverName(name)??'').toLowerCase()
+ const names=new Map()
+ function readNames(){
+   names.clear()
+   for(const {id,name} of db.prepare('SELECT id,name FROM members WHERE deleted IS NULL ORDER BY created').all())if(!names.has(nameKey(name)))names.set(nameKey(name),id)
+ }
+ if(db)readNames()
+ const nameTaken=(name,id=null)=>names.has(nameKey(name))&&names.get(nameKey(name))!==id
  const refuse=(message,status=400)=>Object.assign(Error(message),{status,plain:true})
+ // An emailed code is enough to join. Those accounts have no password.
+ function join({email,name}){
+   const address=cleanEmail(email),shown=driverName(name)
+   if(!address)throw refuse('Check the email address.')
+   if(!shown)throw refuse('Type a name first.')
+   if(settings.signups!=='1')throw refuse('New accounts are closed right now.',403)
+   if(byEmail(address))throw refuse('This email already has an account. Sign in instead.',409)
+   if(nameTaken(shown))throw refuse('Another member has that name. Pick another one.',409)
+   const id=newId()
+   run('INSERT INTO members(id,email,name,verified,created,seen) VALUES(?,?,?,1,?,?)',id,address,shown,now(),now())
+   readNames()
+   return member(id)
+ }
  async function signUp({email,password,name}){
    const address=cleanEmail(email),shown=driverName(name)
    if(!address)throw refuse('Check the email address.')
@@ -215,9 +261,12 @@ function createMembers(dir,{now=Date.now}={}){
    if(settings.signups!=='1')throw refuse('New accounts are closed right now.',403)
    const taken=()=>get('SELECT id FROM members WHERE email=?',address)
    if(taken())throw refuse('This email already has an account. Sign in instead.',409)
+   if(nameTaken(shown))throw refuse('Another member has that name. Pick another one.',409)
    const hash=await hashPassword(password),id=newId()
    if(taken())throw refuse('This email already has an account. Sign in instead.',409)
+   if(nameTaken(shown))throw refuse('Another member has that name. Pick another one.',409)
    run('INSERT INTO members(id,email,name,hash,created,seen) VALUES(?,?,?,?,?,?)',id,address,shown,hash,now(),now())
+   readNames()
    return member(id)
  }
  async function signIn({email,password}){
@@ -227,7 +276,7 @@ function createMembers(dir,{now=Date.now}={}){
    if(m.blocked)throw refuse('This account is blocked.'+(settings.contact?' Write to '+settings.contact+'.':''),403)
    return member(m.id)
  }
- async function samePassword(m,password){return checkPassword(typeof password==='string'?password.slice(0,200):'',m.hash)}
+ async function samePassword(m,password){return !!m.hash&&checkPassword(typeof password==='string'?password.slice(0,200):'',m.hash)}
  async function setPassword(id,password){
    const m=member(id),weak=passwordProblem(password,m?.email??'')
    if(!m)throw refuse('That account is gone.')
@@ -283,23 +332,42 @@ function createMembers(dir,{now=Date.now}={}){
  const byEmail=email=>{const address=cleanEmail(email);return address?get('SELECT * FROM members WHERE email=? AND deleted IS NULL',address)??null:null}
  function rename(id,value){
    const name=driverName(value)
-   if(name)run('UPDATE members SET name=? WHERE id=?',name,id)
-   return !!name
+   if(!name)return false
+   if(nameTaken(name,id))throw refuse('Another member has that name. Pick another one.',409)
+   run('UPDATE members SET name=? WHERE id=?',name,id);readNames()
+   return true
  }
  // Sales records have to be kept for the books, without who it was.
  function remove(id){
    together(()=>{
      run("UPDATE members SET email=NULL,name='Deleted account',hash=NULL,verified=0,tester=0,note='',deleted=? WHERE id=?",now(),id)
-     for(const table of ['sessions','codes','grants'])run('DELETE FROM '+table+' WHERE member=?',id)
+     for(const table of ['sessions','codes','grants','saves'])run('DELETE FROM '+table+' WHERE member=?',id)
      run("UPDATE purchases SET url=NULL WHERE member=?",id)
      run("UPDATE purchases SET status='cancelled' WHERE member=? AND status='pending'",id)
    })
-   changed(id)
+   readNames();changed(id)
+ }
+ // ---- Builds, best times and settings of a member ----
+ // Keeps what a device sends and answers with what it has not seen. A device
+ // that is new to the account never overwrites what the account has.
+ function save(id,{since=0,items={}}){
+   const stored=new Map(all('SELECT key,value,rev FROM saves WHERE member=?',id).map(r=>[r.key,r]))
+   let rev=Math.max(0,...[...stored.values()].map(r=>r.rev))
+   const changes=[]
+   for(const [key,value] of Object.entries(items)){
+     if(!savable(key,value)||!stored.has(key)&&stored.size>=MAX_SAVES)continue
+     const old=stored.get(key),next=old?merge(key,old.value,value,!since):value
+     if(old?.value===next)continue
+     stored.set(key,{key,value:next,rev:++rev});changes.push(key)
+   }
+   if(changes.length)together(()=>{for(const key of changes){const r=stored.get(key);run('INSERT INTO saves(member,key,value,rev) VALUES(?,?,?,?) ON CONFLICT(member,key) DO UPDATE SET value=excluded.value,rev=excluded.rev',id,key,r.value,r.rev)}})
+   return {rev,items:Object.fromEntries([...stored.values()].filter(r=>(r.rev>since||r.key in items)&&items[r.key]!==r.value).map(r=>[r.key,r.value]))}
  }
  const purchasesOf=id=>all('SELECT id,pack_name AS pack,amount,tax,currency,live,status,created,paid FROM purchases WHERE member=? ORDER BY created DESC',id)
  function everything(m){
    return {account:{email:m.email,name:m.name,emailConfirmed:!!m.verified,created:new Date(m.created).toISOString(),lastSeen:new Date(m.seen).toISOString()},
      signedInOn:all('SELECT created,seen FROM sessions WHERE member=?',m.id).map(s=>({since:new Date(s.created).toISOString(),lastUsed:new Date(s.seen).toISOString()})),
+     saved:Object.fromEntries(all('SELECT key,value FROM saves WHERE member=?',m.id).map(r=>[r.key,r.value])),
      unlocked:[...owned(m).keys].map(key=>itemOf(key)?.name??key),
      purchases:purchasesOf(m.id).map(p=>({...p,live:!!p.live,created:new Date(p.created).toISOString(),paid:p.paid?new Date(p.paid).toISOString():null}))}
  }
@@ -382,7 +450,7 @@ function createMembers(dir,{now=Date.now}={}){
  return {ok:!!db,failed,settings,set,log,get,all,run,together,flush,tidy,count,
    onChange(run){listener=run},changed,
    get packs(){return packs},stateOf,setState,stateProblem,savePack,removePack,
-   member,owned,access,selling,signUp,signIn,samePassword,setPassword,startSession,session,endSession,endSessions,newCode,useCode,verify,byEmail,rename,remove,everything,refuse,
+   member,owned,access,selling,signUp,signIn,samePassword,setPassword,startSession,session,endSession,endSessions,newCode,useCode,verify,byEmail,join,nameTaken,save,usePlan,rename,remove,everything,refuse,
    purchase,purchasesOf,newPurchase,openPurchase,attach,settle,closePurchase,marked,give,takeBack,grantsOf,
    backups:()=>dir?backups(dir):[],close(){flush();db?.close();db=null}}
 }

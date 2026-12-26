@@ -15,9 +15,12 @@ const REACTION=.4
 const ROLL_DAMPING=7
 // Trucks and the bike are held near a slide angle, in radians at full steering.
 // `gain` closes the angle, `grip` is how firmly and `limit` caps the push.
-// `loose` is the side grip the rear tires lose, `follow` how far the front wheels
-// point along the path. `grace` lets a quick tap of the brake grow into a slide, seconds.
-export const SLIDE={angle:.42,gain:5,grip:9,limit:16,loose:.65,follow:.8,grace:.45}
+// `loose` and `float` are the grip the rear and front tires lose, the front only
+// with the throttle on so that braking still stops a truck. `lock` caps the
+// steering in a slide: the front wheels stay turned the way the driver steers and
+// never countersteer by themselves. `grace` lets a quick tap of the brake grow
+// into a slide, seconds.
+export const SLIDE={angle:.36,gain:5,grip:9,limit:16,loose:.75,float:.5,lock:.12,grace:.45}
 // Turning push for a slide, per unit of yaw inertia. `course` is the rate at
 // which the path itself bends; the body follows it at the wanted angle.
 export function swing(rig,steering,slipAngle,dt,limit=SLIDE.limit){
@@ -109,7 +112,7 @@ export class Crawler {
     // Handbrake turn: unload the rear contact patches and keep the front tires steering.
     // Trucks slide in 4H once they are rolling. In 4L, on a steep face or at a
     // crawl the brake stays a brake.
-    const drift=brake&&abs(steering)>(racing?.08:.25)&&(racing?ground>2:!low&&ground>3&&up.y>.85&&-v.x*sin(this.yaw)-v.z*cos(this.yaw)>ground*.5)
+    const drift=brake&&abs(steering)>(racing?.08:.12)&&ground>2&&(racing||!low&&up.y>.85&&-v.x*sin(this.yaw)-v.z*cos(this.yaw)>ground*.5)
     const sliding=racing||drift||this.driftMix>0
     const sideSpeed=sliding?v.x*cos(this.yaw)-v.z*sin(this.yaw):0
     const slipAngle=Math.asin(clamp(sideSpeed/max(1,ground),-1,1))
@@ -118,21 +121,20 @@ export class Crawler {
     const counter=steering*slipAngle<0?min(abs(slipAngle),d.lock):0
     // Upgraded crawlers can outrun their steering. Stock ones never reach this speed.
     const fast=racing?pace*pace:4*max(0,v.x*v.x+v.z*v.z-60)
-    const lock=max(d.lock/(1+(d.fade??.011)*fast),counter)
+    // A truck slides on a small lock, as the road cars do at speed.
+    const full=d.lock/(1+(d.fade??.011)*fast)
+    const lock=max(racing?full:full+(min(full,SLIDE.lock)-full)*this.driftMix,counter)
     // Throttle and steering into the turn carry a slide the handbrake started.
     // Lift, straighten or countersteer and the rear tires hook up again.
     const carry=this.driftMix&&!brake&&(racing||!low)&&steering*slipAngle>0?
       .8*clamp((abs(slipAngle)-(racing?.08:.05))*(racing?8:16),0,1)*clamp(gas*1.5-.3,0,1)*min(1,abs(steering)*(racing?1.4:2)):0
     // A truck needs a moment to swing round after a quick tap.
     this.grace=drift&&!racing?SLIDE.grace:max(0,this.grace-dt)
-    const start=this.grace&&!low&&gas>.3&&abs(steering)>.25&&steering*slipAngle> -.02?1:0
+    const start=this.grace&&!low&&gas>.3&&abs(steering)>.12&&steering*slipAngle> -.02?1:0
     this.driftMix=drift?min(1,this.driftMix+14*dt):max(min(max(carry,start),this.driftMix),this.driftMix-7*dt)
     const profile=this.model.handling
     const slew=d.rate*dt*(!steering&&profile?profile.center:1)
-    // In a truck's slide the front wheels follow the way it travels, so they do
-    // not plough off the speed.
-    const follow=racing||steering*slipAngle<0?0:this.driftMix,turned=steering*lock
-    this.steer+=clamp(turned+(clamp(-SLIDE.follow*slipAngle,-d.lock,d.lock)-turned)*follow-this.steer,-slew,slew)
+    this.steer+=clamp(steering*lock-this.steer,-slew,slew)
     if(profile)gas*=1-profile.expo*max(0,1-2*abs(gas))**2
     this.throttle+=clamp(gas-this.throttle,-d.ramp*dt,d.ramp*dt)
     if(brake&&!drift||!gas)this.throttle=0
@@ -188,7 +190,7 @@ export class Crawler {
       w.shear.projectOnPlane(n).addScaledVector(forward,slip*dt).addScaledVector(side,lateral*dt)
         .multiplyScalar(1/(1+abs(w.speed)*dt/PATCH))
       const rear=sliding&&w.z>0
-      const slide=rear?(this.driftMix*(racing?.68-.53*slideAssist:SLIDE.loose)+(1-this.driftMix)*.18*min(1,pace/8)*abs(this.throttle*steering)):0
+      const slide=!racing&&w.z<0?(gas>.3?this.driftMix*SLIDE.float:0):rear?(this.driftMix*(racing?.68-.53*slideAssist:SLIDE.loose)+(1-this.driftMix)*.18*min(1,pace/8)*abs(this.throttle*steering)):0
       const limit=hold*(1-slide)*tractionLimit(w.load,d.grip,patchGrip(h.grip,X,Z,fx,fz,this.model.width),slip,lateral,speed)
       const stiffness=d.stiffness??105
       const tire=w.shear.clone().multiplyScalar(-stiffness).addScaledVector(forward,-4*slip).addScaledVector(side,-5*lateral)

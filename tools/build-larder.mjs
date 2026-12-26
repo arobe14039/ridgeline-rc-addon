@@ -1,7 +1,7 @@
 // Packs the Kitchen's groceries, crockery and toys into one mesh file and two
 // shared pictures, in the format tools/build-kitchen-scans.mjs writes.
-//   npm i meshoptimizer sharp @gltf-transform/core
-//   node tools/build-larder.mjs <cache folder>
+//   npm i meshoptimizer sharp @gltf-transform/core playwright
+//   node tools/build-larder.mjs <cache folder> [larder | hob]
 // Run it from a folder with those packages. It downloads what the cache lacks.
 // Sources:
 //   Google Scanned Objects (CC BY 4.0), YCB (CC BY 4.0), Poly Haven (CC0)
@@ -18,7 +18,7 @@ const UNIT=.035,G='google',Y='ycb',P='polyhaven'
 // id: [source, name, picture size in pixels, triangles, roughness, metal, options]
 // cut: keep only what lies in this box [x0, x1, y0, y1], as scanned, in units.
 // whole: keep separate pieces whole, by where their middle is.
-const list={
+const lists={larder:{
  honey:[G,'Vans_Cereal_Honey_Nut_Crunch_11_oz_box',900,140,.62,0],
  crackers:[G,'VANS_FIRE_ROASTED_VEGGIE_CRACKERS_GLUTEN_FREE',900,140,.62,0],
  cakemix:[G,'Nestle_Carnation_Cinnamon_Coffeecake_Kit_1913OZ',900,140,.6,0],
@@ -28,7 +28,7 @@ const list={
  cupcakes:[G,'Little_Debbie_Chocolate_Cupcakes_8_ct',620,200,.5,0],
  donutsticks:[G,'Little_Debbie_Donut_Sticks_6_cake_donuts_10_oz_total',520,180,.5,0],
  raisins:[G,'Nestle_Raisinets_Milk_Chocolate_35_oz_992_g',420,160,.5,0],
- nesquik:[G,'Nestle_Nesquik_Chocolate_Powder_Flavored_Milk_Additive_109_Oz_Canister',560,900,.38,0],
+ cocoamix:[G,'Nestle_Nesquik_Chocolate_Powder_Flavored_Milk_Additive_109_Oz_Canister',560,900,.38,0],
  instant:[G,'Nescafe_Tasters_Choice_Instant_Coffee_Decaf_House_Blend_Light_7_oz',520,900,.3,0],
  sprinkles:[G,'Wilton_Pearlized_Sugar_Sprinkles_525_oz_Gold',420,700,.35,0],
  sauce:[G,'Weston_No_33_Signature_Sausage_Tonic_12_fl_oz',480,900,.2,0],
@@ -50,8 +50,8 @@ const list={
  redcloth:[G,'Cole_Hardware_Dishtowel_Red',460,900,.95,0],
  bluecloth:[G,'Cole_Hardware_Dishtowel_BlueWhite',460,900,.95,0],
  greencloth:[G,'Tag_Dishtowel_Green',460,900,.95,0],
- pepsi:[G,'Diet_Pepsi_Soda_Cola12_Pack_12_oz_Cans',680,200,.4,0],
- fresca:[G,'Fresca_Peach_Citrus_Sparkling_Flavored_Soda_12_PK',680,220,.4,0],
+ cola:[G,'Diet_Pepsi_Soda_Cola12_Pack_12_oz_Cans',680,200,.4,0],
+ soda:[G,'Fresca_Peach_Citrus_Sparkling_Flavored_Soda_12_PK',680,220,.4,0],
  redplane:[G,'Air_Hogs_Wind_Flyers_Set_Airplane_Red',560,1500,.5,0],
  woodplane:[G,'TURBOPROP_AIRPLANE_WITH_PILOT',560,2600,.5,0],
  bee:[G,'Fisher_price_Classic_Toys_Buzzy_Bee',560,2200,.4,0],
@@ -83,17 +83,26 @@ const list={
  soup:[Y,'005_tomato_soup_can',640,900,.34,.1],
  mustard:[Y,'006_mustard_bottle',520,1200,.35,0],
  sugar:[Y,'004_sugar_box',620,260,.6,0],
- spam:[Y,'010_potted_meat_can',420,500,.35,.1],
+ meat:[Y,'010_potted_meat_can',420,500,.35,.1],
  tuna:[Y,'007_tuna_fish_can',360,600,.35,.2],
  cube:[Y,'077_rubiks_cube',360,300,.35,0],
- jello:[Y,'009_gelatin_box',360,200,.55,0],
+ gelatin:[Y,'009_gelatin_box',360,200,.55,0],
  carrotcake:[P,'carrot_cake',560,2600,.75,0],
  berrycake:[P,'strawberry_chocolate_cake',560,2800,.6,0],
  kiwi:[P,'food_kiwi_01',260,500,.85,0],
  pomegranate:[P,'food_pomegranate_01',320,800,.5,0],
  avocado:[P,'food_avocado_01',300,700,.6,0],
  blocks:[G,'Wooden_ABC_123_Blocks_50_pack',760,0,.6,0]
-}
+},
+// Only the Kitchen Grand Prix loads these.
+hob:{
+ toaster:[G,'Black_Decker_Stainless_Steel_Toaster_4_Slice',1024,3600,.28,.45],
+ frypan:[G,'Calphalon_Kitchen_Essentials_12_Cast_Iron_Fry_Pan_Black',700,2600,.5,.2],
+ brasspan:[P,'brass_pan_01',640,2400,.34,.85],
+ brasspot:[P,'brass_pot_01',760,2800,.34,.85],
+ kitchentools:[G,'BIA_Cordon_Bleu_White_Porcelain_Utensil_Holder_900028',420,1200,.2,0]
+}}
+const set=process.argv[3]||'larder',list=lists[set]
 const agent={headers:{'User-Agent':'asset-build/1.0'}}
 const get=async url=>{const r=await fetch(url,agent);if(!r.ok)throw Error(r.status+' '+url);return Buffer.from(await r.arrayBuffer())}
 async function keep(file,url){
@@ -255,7 +264,7 @@ for(const [id,[source,name,pixels,triangles,rough,metal,{cut,whole}={}]] of Obje
  parts.push({id,tile:crop(m),mesh:normals(m,triangles<500?.5:.1),count})
 }
 // ---- One picture. Tallest first, on shelves; shorter ones fill what is left.
-const WIDE=4096,PAD=6,todo=[]
+const WIDE=set==='larder'?4096:2048,PAD=6,todo=[]
 for(const t of tiles.values()){
  const meta=await sharp(t.image,{limitInputPixels:false}).metadata(),[x0,y0,x1,y1]=t.box.map((v,k)=>Math.min(1,Math.max(0,v+(k<2?-.002:.002))))
  t.from={left:Math.floor(x0*meta.width),top:Math.floor(y0*meta.height)}
@@ -328,8 +337,11 @@ for(const {id,tile:t,mesh:{pos,uv,nor,idx},count} of parts){
 }
 const head=Buffer.from(JSON.stringify(meshes)),size=Buffer.alloc(4),pad=Buffer.alloc((4-head.length%4)%4,32)
 size.writeUInt32LE(head.length+pad.length)
-fs.writeFileSync(new URL('scans-larder.bin',app),Buffer.concat([size,head,pad,...blobs]))
+fs.writeFileSync(new URL('scans-'+set+'.bin',app),Buffer.concat([size,head,pad,...blobs]))
 await Promise.all([
- sharp(color,{raw:{width:WIDE,height:HIGH,channels:3}}).webp({quality:80,effort:5}).toFile(new URL('scan-larder-color.webp',app).pathname),
- sharp(gloss,{raw:{width:WIDE/SMALL,height:HIGH/SMALL,channels:3}}).webp({quality:85}).toFile(new URL('scan-larder-gloss.webp',app).pathname)])
+ // Real labels: only for relabel.mjs, which writes the larder picture the game loads.
+ set==='larder'?sharp(color,{raw:{width:WIDE,height:HIGH,channels:3}}).png({compressionLevel:3}).toFile(cache+'/larder-color.png')
+  :sharp(color,{raw:{width:WIDE,height:HIGH,channels:3}}).webp({quality:80,effort:5}).toFile(new URL('scan-'+set+'-color.webp',app).pathname),
+ sharp(gloss,{raw:{width:WIDE/SMALL,height:HIGH/SMALL,channels:3}}).webp({quality:85}).toFile(new URL('scan-'+set+'-gloss.webp',app).pathname)])
 console.log(total,'triangles')
+if(set==='larder')await import('./relabel.mjs')

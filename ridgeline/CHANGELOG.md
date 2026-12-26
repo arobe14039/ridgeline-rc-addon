@@ -1,5 +1,59 @@
 # Changelog
 
+## 1.96.2
+
+- Auto graphics starts on Low on Xbox and when the browser hides hardware details or reports an unfamiliar GPU. These devices also cache fewer courses and vehicles.
+
+## 1.96.1
+
+- Steering servos are about 2 dB louder while the wheels turn. Gear changes keep their previous volume.
+
+## 1.96.0
+
+- Electric trucks, racers and aircraft now use real recordings of RC vehicles and small mechanisms. Steering servos, gear noise and motor pitch follow the vehicle as you drive.
+- The race countdown clicks like a start gate, with a double clack at launch. Lap and boost cues now use mechanical sounds too.
+
+## 1.95.0
+
+**Races have a Kitchen track of their own: the Kitchen Grand Prix.**
+
+- It opens the Speed Cup and the Truck Cup. The road is nearly twice as wide as the Kitchen Cup, with room for items, two lines through every bend and long corners to drift through.
+- Banked sweeps, a dive into the kitchen sink around a running tap, a jump off the breadboard, a gingham tablecloth, a tunnel of cereal boxes, a bend around a lit gas ring and a run of flour rollers.
+- A toaster stands in the middle of the road. Pass on the left for mystery boxes, on the right for a boost pad.
+- Tube barriers turn a car back along the road. Spilled sugar inside the bends slows you down, unless you have a boost to spend on the shortcut.
+- Start lights, a pit lane, a toy crowd that hops as you pass, popping toast, bubbles, butterflies, a toy train and planes overhead.
+- Computer drivers know the new track at every level.
+- Free roam has not changed. The Kitchen Cup, its time trial and its best times are where they were.
+
+## 1.94.1
+
+**Offroad vehicles now drift like the race cars.**
+
+- The front wheels no longer countersteer by themselves when you press **A**, **Space** or **Drift**. They stay turned the way you steer.
+- The slide builds, holds and ends as it does in the Apex 27, at about the same angle, and keeps more speed.
+- It starts with light steering too.
+
+## 1.94.0
+
+**A free account is now worth having.**
+
+- An account saves your builds, race setups, best times and a few game settings, and brings them to every device. Graphics, volume and text size stay with each device.
+- **Join or sign in with a code** sent to your email, without a password. This needs email to be connected in Home Assistant. Until then, accounts use a password as before.
+- **Your name is yours.** Nobody else can race under a member's name.
+- Signing out leaves the device as new, after saving everything to the account.
+
+For the owner. Players see none of this until locks are on:
+
+- **Content** has a new choice, **Members**: free for everyone who is signed in. **Use the suggested split** sets who gets what in one press.
+- Guests see what a free account opens, and are invited to join after a top 3 time, a third race and a finished build. Each invitation shows once.
+- The shared leaderboard is for members. Guests keep their times on their device, and those count as soon as they join.
+- The **Sky Pack**, **Track Pack** and **Everything Pack** wait under **Packs and prices** as drafts, not on sale.
+- **See it as a guest** under **Overview** shows the game to you the way a new player will see it.
+
+## 1.93.1
+
+- **No more real brands on the courses.** Every can, box, bottle and toy in the Kitchen now has made-up packaging: Old Camp Cola, Honey Hubs, Scribble Sticks, Low Range Coffee and more. The Backyard's lubricant can is now Trail Lube. Shapes, sizes and the way things roll and tip are the same.
+
 ## 1.93.0
 
 **Every land vehicle can drift, not only the race cars.**

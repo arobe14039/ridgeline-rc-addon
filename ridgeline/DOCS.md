@@ -56,8 +56,8 @@ These rooms do not appear in the lobby list. To let anyone find your race, pick 
 
 | Cup | Tracks | Vehicles |
 |---|---|---|
-| Speed Cup | Kitchen Cup, Backyard Scramble and Red Rock Rally with 3 laps each, Playroom Speedway with 1 | Gymkhana Subaru, Apex 27, MG Midget, KDX200 |
-| Truck Cup | Kitchen Cup, Backyard Scramble and Red Rock Rally with 3 laps each | Summit 01, Jeep CJ-7, Jeep Wrangler, Chevrolet K10, Sportsman 570 |
+| Speed Cup | Kitchen Grand Prix, Backyard Scramble and Red Rock Rally with 3 laps each, Playroom Speedway with 1 | Gymkhana Subaru, Apex 27, MG Midget, KDX200 |
+| Truck Cup | Kitchen Grand Prix with 2 laps, Backyard Scramble and Red Rock Rally with 3 laps each | Summit 01, Jeep CJ-7, Jeep Wrangler, Chevrolet K10, Sportsman 570 |
 | Flight Cup | Countertop, Backyard, Canyon, Training and Bedroom Rings with 3 laps each | Swift A1, Balsa Biplane, Paper Plane |
 
 The host picks the cup. Choose a vehicle and it drives onto a turntable, ready to be built. There are four reels side by side: **Color**, **Wheels**, **Rear** and **Front**. Each spins up and down without end. Whatever stops in the frame is fitted to the car at once.
@@ -90,6 +90,24 @@ Races on wheels have a handling of their own. Free roam and time trials are not 
 | Gold cogs | Each one raises your top speed a little, up to ten. A hit makes you drop three |
 
 There is no brake button to hit by mistake: **Drift** never slows the car, and reverse still brakes. Trucks race about 70 percent faster than they drive off road. Drivers far behind get up to 8 percent more speed. On a touch screen the car holds the throttle by itself. Switch that off with **Auto throttle** in **Settings**. Each track has its own **race music**, which speeds up on the last lap. You can turn it off under **Sound**.
+
+### Kitchen Grand Prix
+
+This track is built for races and only opens in race mode. The Kitchen Cup in free roam, its time trial and its best times stay as they were. The road is nearly twice as wide as the Kitchen Cup all the way, with tube barriers that turn a car back along the road instead of stopping it.
+
+| Part | What to do there |
+|---|---|
+| Chalk Straight | Rocket start, two boost pads near the barriers and the first row of boxes |
+| Breadboard Sweep | A long banked left. Then pick a side of the toaster: boxes on the left, a boost pad on the right |
+| The Sink | Down into the basin and 180 degrees around the running tap. Hold one drift all the way |
+| Breadboard Jump | Off the end of the board. Tap **Drift** in the air for a trick |
+| Tablecloth Turn | The longest drift of the lap, to the right |
+| Cereal Tunnel | Between the packets, with a full row of boxes |
+| The Hob | A banked left around the gas ring |
+| Peppercorn | The tightest bend, to the right |
+| Flour Drifts | Three rollers with a jump on each |
+
+Spilled sugar lies inside the bends. It slows a car down, so it is a shortcut only with a boost to spare.
 
 ### Flight races
 
@@ -157,20 +175,26 @@ Use **Speed** under Settings to switch between MPH and KM/H. MPH is the default.
 
 Accounts are optional. Players find them under **Settings → Account**. Everything is free until the owner turns locks on.
 
+With email connected, a player signs in or joins with a code sent to their address and needs no password. Without it, accounts use a password. An account keeps builds, race setups, best times and a few game settings, and brings them to every device. Graphics, volume and text size stay with each device, and so does the path of a best time that is not in the top 3. A member's name cannot be used by anyone else.
+
+With locks on, guests see what a free account opens, are invited to join after a top 3 time, after their third race and after building a car (once each), and keep their best times on their own device. The shared leaderboard is then for members. A guest's times join it when they sign up.
+
 ### The control room
 
 Open the Ridgeline RC page in Home Assistant, turn on **Show in sidebar** and pick **Ridgeline** in the sidebar. The first person to open it owns it. Others with a Home Assistant login need the owner's permission, under **Settings** in the control room. It cannot be reached from the game's own address.
 
 - **Overview**: the main switch for locks, what is left to do before selling, visits, members and sales.
 - **Members**: search, edit, block, delete, mark as tester, give or take back unlocks and make password reset codes.
-- **Content**: each vehicle and course is Free, For sale or Hidden. Summit 01 and the Kitchen are always free, and each race cup keeps at least one free vehicle.
-- **Packs and prices**: what players buy. One payment, no subscription.
+- **Content**: each vehicle and course is Free, Members (free with an account), For sale or Hidden. **Use the suggested split** sets them all at once. Summit 01 and the Kitchen are always free, and each race cup keeps at least one free vehicle.
+- **Packs and prices**: what players buy. One payment, no subscription. A few packs are there as drafts, not on sale.
 - **Sales**: every payment, with refunds and a download.
 - **Playing now**, **Best times**, **Settings** and **Activity**.
 
 While locks are on, what is **For sale** is not in the vehicle and course lists of a player who does not own it. It is in the **Shop**, on the home screen and in the Vehicle and Course tabs. The Shop shows each pack with pictures and its price. What you buy joins the lists right away. With **Testers only**, just the accounts you mark as testers get the Shop. All others keep everything for free.
 
 Races still visit a course that is for sale. A driver who has unlocked a course can take the whole room there.
+
+To see the game as a new player will, choose **Testers only** and open the address under **See it as a guest** in a private browser window.
 
 ### Turning payments on
 
@@ -440,9 +464,9 @@ The kitchen panorama and oak texture are adapted from [Brown Photostudio 02](htt
 
 The Kitchen's offroad end uses Poly Haven's CC0 scans [CheeseBox 01](https://polyhaven.com/a/CheeseBox_01), [all purpose cleaner](https://polyhaven.com/a/all_purpose_cleaner), [bananas](https://polyhaven.com/a/bananas), [book encyclopedia set 01](https://polyhaven.com/a/book_encyclopedia_set_01), [brass pot 01](https://polyhaven.com/a/brass_pot_01), [brass pot 02](https://polyhaven.com/a/brass_pot_02), [croissant](https://polyhaven.com/a/croissant), [food apple 01](https://polyhaven.com/a/food_apple_01), [food ginger 01](https://polyhaven.com/a/food_ginger_01), [food lime 01](https://polyhaven.com/a/food_lime_01), [hamburger buns](https://polyhaven.com/a/hamburger_buns), [jug 01](https://polyhaven.com/a/jug_01), [lemon](https://polyhaven.com/a/lemon), [long life food](https://polyhaven.com/a/long_life_food), [multi cleaner bottle](https://polyhaven.com/a/multi_cleaner_bottle), [rubber duck toy](https://polyhaven.com/a/rubber_duck_toy), [sungka board 02](https://polyhaven.com/a/sungka_board_02), [sweet potato](https://polyhaven.com/a/sweet_potato), [tea set 01](https://polyhaven.com/a/tea_set_01), [vintage electric kettle](https://polyhaven.com/a/vintage_electric_kettle), [wicker basket 01](https://polyhaven.com/a/wicker_basket_01), [wooden bowl 01](https://polyhaven.com/a/wooden_bowl_01), [wooden cutting board](https://polyhaven.com/a/wooden_cutting_board), [wooden spoon](https://polyhaven.com/a/wooden_spoon), [yellow onion](https://polyhaven.com/a/yellow_onion) and the texture [hessian 230](https://polyhaven.com/a/hessian_230).
 
-The Kitchen's coffee cans and oranges are adapted from the scans 002_master_chef_can and 017_orange in the [Yale-CMU-Berkeley (YCB) Object and Model Set](https://registry.opendata.aws/ycb-benchmarks), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: simplified shapes, lamp reflections removed from the pictures, colors adjusted and peel texture added. The label and its trademarks belong to their owner. The tires use Poly Haven's CC0 scan [old tyre](https://polyhaven.com/a/old_tyre). `tools/build-kitchen-props.py` builds them.
+The Kitchen's coffee cans and oranges are adapted from the scans 002_master_chef_can and 017_orange in the [Yale-CMU-Berkeley (YCB) Object and Model Set](https://registry.opendata.aws/ycb-benchmarks), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: simplified shapes, lamp reflections removed from the pictures, colors adjusted, peel texture added, and the can's label replaced with a made-up one. The tires use Poly Haven's CC0 scan [old tyre](https://polyhaven.com/a/old_tyre). `tools/build-kitchen-props.py` builds them, then `tools/relabel.mjs` prints the label.
 
-Most of the Kitchen's other groceries, crockery and toys are adapted from [Google Scanned Objects](https://research.google/blog/scanned-objects-by-google-research-a-dataset-of-3d-scanned-common-household-items/) by Google Research, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Its soup, tuna and meat cans, mustard, sugar, gelatin box and puzzle cube are from the YCB set above, and its cakes, kiwi, pomegranate and avocado are CC0 scans from Poly Haven. Changes: simplified shapes, smaller pictures, some sets split into single toys and some sizes changed. `tools/build-larder.mjs` lists every scan by name. Brand names on the packaging belong to their owners, who have no connection with this game.
+Most of the Kitchen's other groceries, crockery and toys are adapted from [Google Scanned Objects](https://research.google/blog/scanned-objects-by-google-research-a-dataset-of-3d-scanned-common-household-items/) by Google Research, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The toaster, bowl and kitchen tools on the Kitchen Grand Prix are from the same set, and its brass pans are CC0 scans from Poly Haven. The Kitchen's soup, tuna and meat cans, mustard, sugar, gelatin box and puzzle cube are from the YCB set above, and its cakes, kiwi, pomegranate and avocado are CC0 scans from Poly Haven. Changes: simplified shapes, smaller pictures, some sets split into single toys, some sizes changed, all packaging replaced with made-up brands, and maker names, logos and characters removed from the toys and crockery. `tools/build-larder.mjs` lists every scan by name. The new labels are drawn by `tools/label-art.js` and put on by `tools/relabel.mjs`. Every product name on the five courses is made up.
 
 ## Sound
 
@@ -458,7 +482,7 @@ Sound starts after a click, tap or key press. Browsers do not count controller b
 
 The race items, their effects and the race music are made for this game, without downloads. `tools/item-cards.cjs` renders the pictures of the items and `tools/build-item-sounds.py` makes their sounds.
 
-The recordings are public domain (CC0), by [Kenney](https://kenney.nl) and authors on OpenGameArt and Freesound. Motors, rotors and tire rumble are modelled. `tools/build-sounds.py` builds everything in `app/sounds`.
+The recordings are public domain (CC0), by [Kenney](https://kenney.nl) and authors on OpenGameArt and Freesound. Electric motor, gear, steering and aircraft loops use seven [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) recordings. The [source list](../tools/rc-recordings.json) includes authors, original pages, download links and SHA-256 checksums. `tools/build-rc-audio.py` filters, blends and loops those recordings. `tools/build-sounds.py` makes the combustion engines, tire rumble, impacts and ambience.
 
 ## Controller rumble
 

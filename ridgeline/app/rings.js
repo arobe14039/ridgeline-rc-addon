@@ -13,7 +13,9 @@ export const runways=[
  [{name:'Countertop strip',x:54,z:84.6,a:0},{name:'Paddock strip',x:10,z:26.8,a:Math.PI/2}],
  [{name:'Playmat strip',x:-3,z:14,a:0},{name:'Bed Top strip',x:-30.6,z:-42,a:-Math.PI/2}],
  [{name:'Test strip',x:-24,z:44,a:-Math.PI/2}],
- [{name:'Patio strip',x:0,z:81,a:-Math.PI/2}]
+ [{name:'Patio strip',x:0,z:81,a:-Math.PI/2}],
+ // The race-only Kitchen Grand Prix has none.
+ []
 ]
 // Threshold: wheels just inside the near end.
 export function threshold({x,z,a,y},inset=1.9){
@@ -27,7 +29,8 @@ export const zones=[
  {x0:-64,x1:64,z0:-119,z1:103,pad:14,ceiling:42,open:offTable},
  {x0:-122,x1:122,z0:-110,z1:110,pad:12,ceiling:62,solid:underDesk},
  {x0:-54,x1:54,z0:-54,z1:54,pad:7,ceiling:36},
- {x0:-88,x1:88,z0:-88,z1:88,pad:fence-90,ceiling:52}
+ {x0:-88,x1:88,z0:-88,z1:88,pad:fence-90,ceiling:52},
+ {x0:-128,x1:122,z0:-98,z1:88,pad:14,ceiling:42}
 ]
 // The ground a plane can touch: the desk top counts, the drop beside the
 // kitchen counter does not.

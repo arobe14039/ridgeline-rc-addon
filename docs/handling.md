@@ -1,15 +1,19 @@
-# Drifting for every land vehicle · 1.93.0
+# Drifting for every land vehicle · 1.94.1
 
-Stock builds, level ground, 180 Hz Jolt. Top speed in 4H, full steering, brake tapped for 0.28 seconds, then throttle and steering held. Simulated speeds.
+Stock builds, level ground, 180 Hz Jolt. Top speed in 4H, full steering, brake tapped for 0.28 seconds, then throttle and steering held for 3 seconds. Simulated speeds. The wheel angle is positive when the front wheels point the way the driver steers.
 
-| Vehicle | Speed before | Slide angle held | Speed after 3 seconds |
-| --- | ---: | ---: | ---: |
-| Summit 01 | 7.3 | 24° | 6.0 |
-| SCX30 K10 | 7.3 | 26° | 6.1 |
-| Sportsman 570 | 10.3 | 27° | 9.2 |
-| KDX200 | 15.5 | 34° | about 11 |
+| Vehicle | Speed before | Slide angle held | Front wheels | Speed after |
+| --- | ---: | ---: | ---: | ---: |
+| Apex 27 | 17.4 | 18° | 9° to 11° | 14.6 |
+| Subaru | 17.4 | 19° | 13° to 17° | 13.4 |
+| Summit 01 | 7.3 | 20° | 7° to 13° | 5.4 |
+| SCX30 K10 | 7.3 | 21° | 7° to 13° | 5.5 |
+| Sportsman 570 | 10.3 | 22° | 7° to 10° | 8.4 |
+| KDX200 | 15.5 | 22° | 3° to 7° | 11.6 |
 
-Drifting is slower than gripping, so saved times stay fair and `RULES` was not raised. `SLIDE` at the top of `physics.js` sets the angle and how firmly it is held. `swing` turns the body at the rate the path bends, plus a push toward the wanted angle. The road cars keep their own model. Braking hard while turning takes about a quarter longer to stop than before in a truck, because the rear slides.
+In 1.93.0 the front wheels followed the path in a slide, which looked and felt like automatic countersteering. Alex asked for the race cars' drift instead, so the wheels now stay turned into the corner on a small lock.
+
+Drifting is slower than gripping, so saved times stay fair and `RULES` was not raised. `SLIDE` at the top of `physics.js` sets the angle and how firmly it is held. `swing` turns the body at the rate the path bends, plus a push toward the wanted angle. The road cars keep their own model. Braking hard while turning takes about a third longer to stop than braking straight, because the rear slides.
 
 # SCX30 Jeep · 1.49.0
 

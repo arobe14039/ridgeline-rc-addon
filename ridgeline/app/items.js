@@ -1,7 +1,7 @@
 // Race items: what they are, who gets which, and what happens to them on the
 // road. The room server runs createItems. Cars only report where they are.
 // No renderer or DOM imports, and nothing here may import physics.js.
-import {tracks,roadSpot,Tracker,progress} from './race.js'
+import {tracks,roadSpot,roadHalf,aside,Tracker,progress} from './race.js'
 import {LAST,knocks} from './effects.js'
 import {playHeight} from './playroom.js'
 export {LAST}
@@ -36,8 +36,11 @@ export const COGS=10
 // Rows of boxes round each lap, in units from the start line: straight, level
 // places clear of posts and of jumps that need speed.
 const rows=[[34,162,332],[86,227,309],[22,188,353,512,653,772,940,1066,1222,1335,1535],null,[50,188,315]]
-export const boxes=rows.map((list,course)=>list?.flatMap(d=>{
- const track=tracks[course],half=roadSpot(track,d)&&(track.path.find(p=>p.distance>=d)?.half??track.gates[0].half-3),n=half>5?5:3,gap=min(2.4,(2*half-1.6)/(n-1))
+export const boxes=tracks.map((track,course)=>track?.boxes?track.boxes.flatMap(([d,from,to,n])=>Array.from({length:n},(_,i)=>{
+ const {x,z,a}=roadSpot(track,d,from+(to-from)*i/(n-1))
+ return {x,z,y:null,a}
+})):rows[course]?.flatMap(d=>{
+ const half=roadSpot(track,d)&&(track.path.find(p=>p.distance>=d)?.half??track.gates[0].half-3),n=half>5?5:3,gap=min(2.4,(2*half-1.6)/(n-1))
  return Array.from({length:n},(_,i)=>{
    const {x,z,y,a}=roadSpot(track,d,(i-(n-1)/2)*gap)
    // Null where the ground has one level and the browser can look it up.
@@ -46,8 +49,8 @@ export const boxes=rows.map((list,course)=>list?.flatMap(d=>{
 }))
 // Lines of four gold cogs, each on its own side of the road.
 const lines=[[58,100,136,186,216,262,312],[48,104,140,206,268,286,344],[100,130,210,250,310,380,420,480,590,690,790,830,870,980,1120,1180,1260,1380,1450,1490,1550],null,[24,76,106,128,204,226,280,344]]
-export const cogs=lines.map((list,course)=>list?.flatMap((d,k)=>Array.from({length:4},(_,i)=>{
- const {x,z,y,a}=roadSpot(tracks[course],d+i*2.6,[0,1.7,-1.7][k%3])
+export const cogs=tracks.map((track,course)=>(track?.cogs??lines[course]?.map((d,k)=>[d,[0,1.7,-1.7][k%3]]))?.flatMap(([d,side])=>Array.from({length:4},(_,i)=>{
+ const {x,z,y,a}=roadSpot(track,d+i*2.6,side)
  return {x,z,y:course===2?deck({x,z,y}):null,a}
 })))
 const REACH=1.55,COG_REACH=1.35,DROPS=30,DROP_LIFE=60000
@@ -263,13 +266,20 @@ export function createItems({course,pace,level=0,open=true,random=Math.random}){
    m.was={x:m.x,z:m.z}
    if(m.kind==='band'){
      m.x+=m.dx*m.speed*dt;m.z+=m.dz*m.speed*dt
-     const p=m.tracker.find({x:m.x,z:m.z,y:m.level}),half=(p.half??track.gates[0].half-3)+.5,off=-(m.x-p.x)*p.dz+(m.z-p.z)*p.dx,out=-m.dx*p.dz+m.dz*p.dx
+     const p=m.tracker.find({x:m.x,z:m.z,y:m.level}),half=(p.right?min(p.left,p.right):roadHalf(track,p)+.5),off=-(m.x-p.x)*p.dz+(m.z-p.z)*p.dx,out=-m.dx*p.dz+m.dz*p.dx
      if(p.y!==undefined)m.level=p.y+.5
      if(!flat)m.y=p.y+.45
      if(abs(off)>half&&off*out>0){
        // Off the edge of the road and back.
        m.dx+=2*out*p.dz;m.dz-=2*out*p.dx
        m.x+=p.dz*(off-Math.sign(off)*half);m.z-=p.dx*(off-Math.sign(off)*half)
+       say('bounce',m.id)
+       if(++m.bounces>9)return false
+     }
+     // Nor through what stands in the road: back the way it came.
+     const along=m.dx*p.dx+m.dz*p.dz
+     if(track.layout?.islands.some(([from,to,wide])=>abs(off)<wide+.4&&(along>0?p.distance>=from-.4&&p.distance<from+4:p.distance<=to+.4&&p.distance>to-4))){
+       m.dx-=2*along*p.dx;m.dz-=2*along*p.dz
        say('bounce',m.id)
        if(++m.bounces>9)return false
      }
@@ -295,8 +305,8 @@ export function createItems({course,pace,level=0,open=true,random=Math.random}){
    const wanted=gap<0?pace*.25:max(target?hypot(target.vx,target.vz)*1.35:0,pace*(m.kind==='vacuum'?2:1.5))
    m.speed+=clamp(wanted-m.speed,-pace*4*dt,pace*2.5*dt)
    m.at=(m.at+m.speed*dt)%L
-   const goal=target&&gap<pace*.7?sideOf(target):0
-   m.side+=clamp(goal-m.side,-6*dt,6*dt)
+   const goal=target&&gap<pace*.7&&!track.layout?.islands.some(([from,to])=>m.at>from-30&&m.at<to)?sideOf(target):aside(track,m.at,0,1)
+   m.side+=clamp(goal-m.side,-8*dt,8*dt)
    const {x,z,y,a}=roadSpot(track,m.at,m.side)
    Object.assign(m,{x,z,y:flat?null:deck({x,z,y}),level:y-.5,a})
    for(const c of order){

@@ -31,8 +31,8 @@ const {writeFileSync}=require('node:fs')
    const peak=part=>part.reduce((v,x)=>Math.max(v,Math.abs(x)),0)
    if(!(peak(samples)>.005&&peak(samples)<.15&&peak(samples.slice(70000))<.00001))
      throw Error('Home music must be quiet, audible and fade to silence on exit')
-   window.render=async({vehicle=0,seconds=3,at='wood',script,mute})=>{
-     const ctx=new OfflineAudioContext(2,seconds*44100,44100),mixer=engine(ctx,load)
+   window.render=async({vehicle=0,seconds=3,at='wood',script,mute,quiet=false})=>{
+     const ctx=new OfflineAudioContext(2,seconds*44100,44100),mixer=engine(ctx,load,{quiet})
      const [course,x,z]=Array.isArray(at)?at:spots[at],model=vehicles[vehicle].body==='heli'||vehicles[vehicle].body==='plane'?vehicles[vehicle]:tune(vehicles[vehicle])
      const sim={model,p:new V(x,1,z),v:new V(),omega:new V(),yaw:0,height:()=>0,drive:0,throttle:0,steer:0,rotor:.2,depth:0,mud:0,
        wheels:[0,1,2,3].map(()=>({load:2.45,slip:0,length:.2}))}
@@ -77,6 +77,15 @@ const {writeFileSync}=require('node:fs')
    console.log(name.padEnd(20),'start',db(r.early.rms),'end',db(r.late.rms),'peak',db(r.all.peak),'centre',Math.round(r.early.centre),'to',Math.round(r.late.centre))
    return r
  }
+ const steering=await render('steering',{quiet:true,at:'dirt',script:(s,t)=>{
+   s.steer=Math.sin(Math.min(t,1.5)*12)*.5
+ }})
+ assert.ok(steering.early.rms>.001&&steering.late.peak<.0001,'servo sounds during steering and stops at a held angle')
+ const gate=await render('start-gate',{seconds:4,script:(s,t,m)=>{
+   const light=Math.floor(t)
+   if(light!==s.light){s.light=light;light===3?m.tone(1320,.6):m.tone(660,.16)}
+ }})
+ assert.ok(gate.all.peak>.12,'start gate is audible')
  // Full throttle from a stop.
  const launch=(s,t)=>{const top=s.model.drive.high,k=Math.min(1,t/2.4);s.throttle=1;s.drive=top*k;s.v.z=-s.drive*.96;s.wheels.forEach(w=>w.slip=.2)}
  const count=await page.evaluate(()=>fleetSize)

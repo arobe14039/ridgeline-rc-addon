@@ -22,11 +22,20 @@ export function createDriver(guest,changed){
  // Player two joins at the press of a button, so starts with a name that says
  // whose screen it is. Settings can change it.
  if(guest&&!name)name=tidy(tidy(read('driverName')||'Player').slice(0,MAX-3)+' P2')
- let player=read(prefix+'driverId')
- if(!/^[a-f0-9]{32}$/.test(player)){
-   player=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
+ // Read each time, because an account brings its own to a new device.
+ let player=null
+ function seat(){
+   const saved=read(prefix+'driverId')
+   if(/^[a-f0-9]{32}$/.test(saved))return player=saved
+   player??=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
    keep(prefix+'driverId',player)
+   return player
  }
+ seat()
+ // A member's name is theirs alone. Without an answer the name is let through,
+ // and the server changes it for others if it has to.
+ const free=async next=>{try{return (await (await fetch('/name.json?name='+encodeURIComponent(next),{cache:'no-store',signal:AbortSignal.timeout(4000)})).json()).free!==false}catch{return true}}
+ let asking=false
  function ask(run=null){
    done=run
    $('driverTitle').textContent=name?'Change your name':'What’s your name?'
@@ -37,9 +46,17 @@ export function createDriver(guest,changed){
    if(!matchMedia('(pointer:coarse)').matches){input.focus();input.select()}
    else $('driverSave').focus()
  }
- function save(){
+ async function save(){
    const next=tidy(input.value)
    if(!next){$('driverError').textContent='Type a name first.';input.focus();return}
+   if(asking)return
+   if(next!==name){
+     asking=true
+     const open=await free(next)
+     asking=false
+     if(!dialog.open)return
+     if(!open){$('driverError').textContent='A member has this name. Pick another one, or sign in if it is yours.';input.focus();return}
+   }
    const old=name,run=done
    name=next;done=null
    keep(prefix+'driverName',name)
@@ -58,7 +75,7 @@ export function createDriver(guest,changed){
    if(!next||next===name)return
    name=next;keep(prefix+'driverName',name);changed(name,true)
  }
- return {prefix,player,ask,take,get name(){return name},get open(){return dialog.open},
+ return {prefix,get player(){return seat()},free,ask,take,get name(){return name},get open(){return dialog.open},
    // Run once there is a name to show.
    ready(run){name?run():ask(run)},
    // A link straight into a room has nothing to go back to.
