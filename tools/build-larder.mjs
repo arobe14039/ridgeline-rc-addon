@@ -1,7 +1,7 @@
 // Packs the Kitchen's groceries, crockery and toys into one mesh file and two
 // shared pictures, in the format tools/build-kitchen-scans.mjs writes.
 //   npm i meshoptimizer sharp @gltf-transform/core playwright
-//   node tools/build-larder.mjs <cache folder>
+//   node tools/build-larder.mjs <cache folder> [larder | hob]
 // Run it from a folder with those packages. It downloads what the cache lacks.
 // Sources:
 //   Google Scanned Objects (CC BY 4.0), YCB (CC BY 4.0), Poly Haven (CC0)
@@ -18,7 +18,7 @@ const UNIT=.035,G='google',Y='ycb',P='polyhaven'
 // id: [source, name, picture size in pixels, triangles, roughness, metal, options]
 // cut: keep only what lies in this box [x0, x1, y0, y1], as scanned, in units.
 // whole: keep separate pieces whole, by where their middle is.
-const list={
+const lists={larder:{
  honey:[G,'Vans_Cereal_Honey_Nut_Crunch_11_oz_box',900,140,.62,0],
  crackers:[G,'VANS_FIRE_ROASTED_VEGGIE_CRACKERS_GLUTEN_FREE',900,140,.62,0],
  cakemix:[G,'Nestle_Carnation_Cinnamon_Coffeecake_Kit_1913OZ',900,140,.6,0],
@@ -93,7 +93,16 @@ const list={
  pomegranate:[P,'food_pomegranate_01',320,800,.5,0],
  avocado:[P,'food_avocado_01',300,700,.6,0],
  blocks:[G,'Wooden_ABC_123_Blocks_50_pack',760,0,.6,0]
-}
+},
+// Only the Kitchen Grand Prix loads these.
+hob:{
+ toaster:[G,'Black_Decker_Stainless_Steel_Toaster_4_Slice',1024,3600,.28,.45],
+ frypan:[G,'Calphalon_Kitchen_Essentials_12_Cast_Iron_Fry_Pan_Black',700,2600,.5,.2],
+ brasspan:[P,'brass_pan_01',640,2400,.34,.85],
+ brasspot:[P,'brass_pot_01',760,2800,.34,.85],
+ kitchentools:[G,'BIA_Cordon_Bleu_White_Porcelain_Utensil_Holder_900028',420,1200,.2,0]
+}}
+const set=process.argv[3]||'larder',list=lists[set]
 const agent={headers:{'User-Agent':'asset-build/1.0'}}
 const get=async url=>{const r=await fetch(url,agent);if(!r.ok)throw Error(r.status+' '+url);return Buffer.from(await r.arrayBuffer())}
 async function keep(file,url){
@@ -255,7 +264,7 @@ for(const [id,[source,name,pixels,triangles,rough,metal,{cut,whole}={}]] of Obje
  parts.push({id,tile:crop(m),mesh:normals(m,triangles<500?.5:.1),count})
 }
 // ---- One picture. Tallest first, on shelves; shorter ones fill what is left.
-const WIDE=4096,PAD=6,todo=[]
+const WIDE=set==='larder'?4096:2048,PAD=6,todo=[]
 for(const t of tiles.values()){
  const meta=await sharp(t.image,{limitInputPixels:false}).metadata(),[x0,y0,x1,y1]=t.box.map((v,k)=>Math.min(1,Math.max(0,v+(k<2?-.002:.002))))
  t.from={left:Math.floor(x0*meta.width),top:Math.floor(y0*meta.height)}
@@ -328,10 +337,11 @@ for(const {id,tile:t,mesh:{pos,uv,nor,idx},count} of parts){
 }
 const head=Buffer.from(JSON.stringify(meshes)),size=Buffer.alloc(4),pad=Buffer.alloc((4-head.length%4)%4,32)
 size.writeUInt32LE(head.length+pad.length)
-fs.writeFileSync(new URL('scans-larder.bin',app),Buffer.concat([size,head,pad,...blobs]))
+fs.writeFileSync(new URL('scans-'+set+'.bin',app),Buffer.concat([size,head,pad,...blobs]))
 await Promise.all([
- // Real labels: only for relabel.mjs, which writes the picture the game loads.
- sharp(color,{raw:{width:WIDE,height:HIGH,channels:3}}).png({compressionLevel:3}).toFile(cache+'/larder-color.png'),
- sharp(gloss,{raw:{width:WIDE/SMALL,height:HIGH/SMALL,channels:3}}).webp({quality:85}).toFile(new URL('scan-larder-gloss.webp',app).pathname)])
+ // Real labels: only for relabel.mjs, which writes the larder picture the game loads.
+ set==='larder'?sharp(color,{raw:{width:WIDE,height:HIGH,channels:3}}).png({compressionLevel:3}).toFile(cache+'/larder-color.png')
+  :sharp(color,{raw:{width:WIDE,height:HIGH,channels:3}}).webp({quality:80,effort:5}).toFile(new URL('scan-'+set+'-color.webp',app).pathname),
+ sharp(gloss,{raw:{width:WIDE/SMALL,height:HIGH/SMALL,channels:3}}).webp({quality:85}).toFile(new URL('scan-'+set+'-gloss.webp',app).pathname)])
 console.log(total,'triangles')
-await import('./relabel.mjs')
+if(set==='larder')await import('./relabel.mjs')

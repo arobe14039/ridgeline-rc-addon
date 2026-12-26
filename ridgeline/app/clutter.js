@@ -67,61 +67,67 @@ export const loose=clutter.map(([id,x,z,turn,lift=0,tipped])=>{
  return {kind,id,larder:true,x,z,turn,lift:tipped?.29:lift,pitch:tipped?PI/2:0,mass,core:mass>.15&&wide<2.6?.5:0,friction:kind==='cloth'?.95:.55,wide,shapes}
 })
 
-// ---- Railway ---------------------------------------------------------------------------
-// An oval of wooden track. `s` is the distance along it.
-export const rails={x:54.1,r:3.5,z0:38,z1:61}
-const run=rails.z1-rails.z0,arc=PI*rails.r
-export const railLength=2*(run+arc)
-export function railAt(s){
- s=(s%railLength+railLength)%railLength
- const {x,r,z0,z1}=rails
- if(s<run)return {x:x+r,z:z0+s,turn:0}
- s-=run
- if(s<arc){const a=s/r;return {x:x+r*cos(a),z:z1+r*sin(a),turn:-a}}
- s-=arc
- if(s<run)return {x:x-r,z:z1-s,turn:PI}
- const a=PI+(s-run)/r
- return {x:x+r*cos(a),z:z0+r*sin(a),turn:-a}
-}
+// ---- What moves by itself -----------------------------------------------------------
+// Everyone in a room sees the same, because every path only depends on the clock.
+// `rails`: an oval of wooden track. `flights`: [x, y, z] at a time. `rounds`:
+// places that butterflies visit, near each other. `hives`: what bees circle.
+// `steam`: [x, y, z] of hot things.
+export const airClock=()=>Date.now()/1000%43200
 // id, distance behind the front, length. Turned so that they run along +z.
 export const carriages=[['engine',0,3.36,-PI/2],['tender',2.62,1.77,-PI/2],['wagonred',4.72,2.1,PI],['wagonblue',7,2.2,PI]]
-export const carriageAt=(time,i)=>railAt(time*2.1-carriages[i][1]*1.1)
-// Two posts for each carriage, so its long sides stop a truck too.
-export const trainPosts=()=>carriages.flatMap(()=>[-1,1].map(()=>({x:0,z:0,r:.55,y0:0,y1:1.5})))
-export function moveTrain(posts,time){
- for(let i=0;i<posts.length;i++){
-   const c=i>>1,{x,z,turn}=carriageAt(time,c),u=(i%2?1:-1)*(carriages[c][2]*.55-.5)
-   posts[i].x=x+sin(turn)*u;posts[i].z=z+cos(turn)*u
+const ease=x=>x*x*(3-2*x)
+export function wildlife({rails,flights,rounds,hives,steam}){
+ const run=rails.z1-rails.z0,arc=PI*rails.r,railLength=2*(run+arc)
+ // `s` is the distance along the track.
+ function railAt(s){
+   s=(s%railLength+railLength)%railLength
+   const {x,r,z0,z1}=rails
+   if(s<run)return {x:x+r,z:z0+s,turn:0}
+   s-=run
+   if(s<arc){const a=s/r;return {x:x+r*cos(a),z:z1+r*sin(a),turn:-a}}
+   s-=arc
+   if(s<run)return {x:x-r,z:z1-s,turn:PI}
+   const a=PI+(s-run)/r
+   return {x:x+r*cos(a),z:z0+r*sin(a),turn:-a}
+ }
+ const carriageAt=(time,i)=>railAt(time*2.1-carriages[i][1]*1.1)
+ return {rails,flights,steam,railLength,railAt,carriageAt,
+   // Two posts for each carriage, so its long sides stop a truck too.
+   trainPosts:()=>carriages.flatMap(()=>[-1,1].map(()=>({x:0,z:0,r:.55,y0:0,y1:1.5}))),
+   moveTrain(posts,time){
+     for(let i=0;i<posts.length;i++){
+       const c=i>>1,{x,z,turn}=carriageAt(time,c),u=(i%2?1:-1)*(carriages[c][2]*.55-.5)
+       posts[i].x=x+sin(turn)*u;posts[i].z=z+cos(turn)*u
+     }
+   },
+   butterflies:[0,1,2,3,4,5,6],
+   butterflyAt(time,i){
+     const stops=rounds[i%rounds.length],span=9+i%3,clock=time/span+i*.37,n=Math.floor(clock),f=clock-n
+     const pick=k=>stops[(((i>>2)+k)%stops.length+stops.length)%stops.length],a=pick(n),b=pick(n+1)
+     // Sits for the first part, then flutters over.
+     const go=Math.max(0,(f-.3)/.7),e=ease(go),up=sin(PI*go),far=hypot(b[0]-a[0],b[2]-a[2])
+     const away=Math.min(1,go*6,(1-go)*6)
+     return {x:a[0]+(b[0]-a[0])*e+away*(1.3*sin(time*1.7+i)+.5*sin(time*4.1+i*2)),y:a[1]+(b[1]-a[1])*e+up*(1.6+far*.07)+away*.5*sin(time*5.3+i),
+       z:a[2]+(b[2]-a[2])*e+away*(1.3*cos(time*1.3+i*3)+.5*cos(time*3.7+i)),rest:go===0,turn:atan2(b[0]-a[0],b[2]-a[2])+away*.7*sin(time*1.9+i*2)}
+   },
+   bees:hives.map((_,i)=>i),
+   beeAt(time,i){
+     const [x,y,z]=hives[i],a=time*(1.5+.17*i)+i*2,r=1.9+.7*sin(time*.7+i*3)
+     return {x:x+r*cos(a)+.25*sin(time*9+i),y:y+.5*sin(time*2.3+i*2)+.12*sin(time*11+i),z:z+r*sin(a)+.25*cos(time*8+i),turn:-a}
+   }
  }
 }
-
-// ---- In the air ----------------------------------------------------------------------------
-// Everyone in a room sees the same sky, because paths only depend on the clock.
-// None of these stop a vehicle. [x, y, z] for each.
-export const flights={
- redplane:t=>[43*sin(t*.2),14.5+3.2*sin(t*.31),24+58*sin(t*.4+.5)],
- woodplane:t=>[-6+31*cos(t*.17),14.5+2*sin(t*.4),-22+22*sin(t*.17)],
- dart:t=>[-4+26*cos(t*.33),11.5+2.6*sin(t*.66+1)+.7*sin(t*1.9),56+17*sin(t*.33)]
-}
-// Butterflies visit a few places near each other: fruit, cakes, flowery crockery.
-const rounds=[[[26,3.4,-1],[31,3.4,6],[36,3.4,-3],[40,3.4,4],[44,3.4,-1],[52,3.4,1]],[[-30,2.1,74],[-9,5.05,74],[-2,2.7,74],[-24.8,1.4,73.2]],
- [[-11,5.2,-12],[18,4.5,-13],[10,3,-9],[-9.6,5.4,-21.2]],[[33,2.6,52],[43.4,1.2,60.6],[37.6,2.6,58.8]]]
-export const butterflies=[0,1,2,3,4,5,6]
-const ease=x=>x*x*(3-2*x)
-export function butterflyAt(time,i){
- const stops=rounds[i%rounds.length],span=9+i%3,clock=time/span+i*.37,n=Math.floor(clock),f=clock-n
- const pick=k=>stops[(((i>>2)+k)%stops.length+stops.length)%stops.length],a=pick(n),b=pick(n+1)
- // Sits for the first part, then flutters over.
- const go=Math.max(0,(f-.3)/.7),e=ease(go),up=sin(PI*go),far=hypot(b[0]-a[0],b[2]-a[2])
- const away=Math.min(1,go*6,(1-go)*6)
- return {x:a[0]+(b[0]-a[0])*e+away*(1.3*sin(time*1.7+i)+.5*sin(time*4.1+i*2)),y:a[1]+(b[1]-a[1])*e+up*(1.6+far*.07)+away*.5*sin(time*5.3+i),
-   z:a[2]+(b[2]-a[2])*e+away*(1.3*cos(time*1.3+i*3)+.5*cos(time*3.7+i)),rest:go===0,turn:atan2(b[0]-a[0],b[2]-a[2])+away*.7*sin(time*1.9+i*2)}
-}
-// Bees circle the cakes and the fruit.
-const hives=[[-30,3,74],[-30,3,74],[33,3.6,52],[33,3.6,52],[-42,3,51],[40,4.2,4],[31,4.2,6],[-2,3.6,74],[-2,3.6,74]]
-export const bees=hives.map((_,i)=>i)
-export function beeAt(time,i){
- const [x,y,z]=hives[i],a=time*(1.5+.17*i)+i*2,r=1.9+.7*sin(time*.7+i*3)
- return {x:x+r*cos(a)+.25*sin(time*9+i),y:y+.5*sin(time*2.3+i*2)+.12*sin(time*11+i),z:z+r*sin(a)+.25*cos(time*8+i),turn:-a}
-}
-export const airClock=()=>Date.now()/1000%43200
+// None of the flyers stop a vehicle.
+export const workshopLife=wildlife({
+ rails:{x:54.1,r:3.5,z0:38,z1:61},
+ flights:{
+   redplane:t=>[43*sin(t*.2),14.5+3.2*sin(t*.31),24+58*sin(t*.4+.5)],
+   woodplane:t=>[-6+31*cos(t*.17),14.5+2*sin(t*.4),-22+22*sin(t*.17)],
+   dart:t=>[-4+26*cos(t*.33),11.5+2.6*sin(t*.66+1)+.7*sin(t*1.9),56+17*sin(t*.33)]
+ },
+ // Fruit, cakes and flowery crockery.
+ rounds:[[[26,3.4,-1],[31,3.4,6],[36,3.4,-3],[40,3.4,4],[44,3.4,-1],[52,3.4,1]],[[-30,2.1,74],[-9,5.05,74],[-2,2.7,74],[-24.8,1.4,73.2]],
+  [[-11,5.2,-12],[18,4.5,-13],[10,3,-9],[-9.6,5.4,-21.2]],[[33,2.6,52],[43.4,1.2,60.6],[37.6,2.6,58.8]]],
+ hives:[[-30,3,74],[-30,3,74],[33,3.6,52],[33,3.6,52],[-42,3,51],[40,4.2,4],[31,4.2,6],[-2,3.6,74],[-2,3.6,74]],
+ steam:[[18,4,-15]]
+})

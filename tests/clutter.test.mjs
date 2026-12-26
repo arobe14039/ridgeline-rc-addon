@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import {Vector3 as V,Quaternion as Q} from '../ridgeline/app/node_modules/three/build/three.module.js'
-import {loose,clutter,things,flights,butterflies,butterflyAt,bees,beeAt,railAt,railLength,carriages,trainPosts,moveTrain} from '../ridgeline/app/clutter.js'
+import {loose,clutter,things,carriages,workshopLife} from '../ridgeline/app/clutter.js'
 import {cupPath,cupStarts,tablePlaces,offTable,surface,paperHeight,terrainPatches} from '../ridgeline/app/tabletop.js'
 import {debris,solids,solidField} from '../ridgeline/app/props.js'
 import {createDebris} from '../ridgeline/app/debris.js'
@@ -11,6 +11,7 @@ import {runways,RUNWAY} from '../ridgeline/app/rings.js'
 import {Crawler,STEP} from '../ridgeline/app/physics.js'
 import {fleet} from '../ridgeline/app/models.js'
 const {hypot,abs,sin,cos,min,max}=Math
+const {flights,butterflies,butterflyAt,bees,beeAt,railAt,railLength,trainPosts,moveTrain}=workshopLife
 const height=surface(paperHeight),live=surface(paperHeight,terrainPatches(),true),posts=solids(1,height)
 const {size}=(()=>{
  const b=fs.readFileSync(new URL('../ridgeline/app/scans-larder.bin',import.meta.url)),n=b.readUInt32LE(0)

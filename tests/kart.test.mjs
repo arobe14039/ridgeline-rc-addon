@@ -65,6 +65,6 @@ test('cogs and being far behind raise the top speed a little',()=>{
 })
 test('boost pads lie on the road, clear of stunts',()=>{
  for(const [course,list] of pads.entries())for(const p of list??[]){
-   const t=new Tracker(tracks[course]);t.find({x:p.x,z:p.z,y:p.y??0});assert.ok(t.off<2.5,tracks[course].name);if(course!==2)assert.ok(!safeZone(course,p.d))
+   const t=new Tracker(tracks[course]);t.find({x:p.x,z:p.z,y:p.y??0});assert.ok(t.off<(tracks[course].layout?tracks[course].path[t.at].half-1:2.5),tracks[course].name);if(course!==2)assert.ok(!safeZone(course,p.d))
  }
 })
