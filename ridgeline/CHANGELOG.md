@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.96.5
+
+- The course no longer jerks past at speed. On displays faster than 60 Hz the vehicle looked smooth while the world jumped, most of all in the planes. Every vehicle and the camera now move evenly at any refresh rate.
+- Opening the game straight onto a course now gets all of its scenery ready behind the loading screen, not when it first comes into view.
+- TV browsers from around 2022 open the game again. They could not since 1.95.0.
+- Item tips no longer run into the driver list in a small window.
+
 ## 1.96.4
 
 - The Kitchen's toy planes now really fly. They point where they are going, lean into turns, speed up in a dive and slow down in a climb, rock a little in the air, and their propellers spin. Before, both flew partly sideways with still propellers.
