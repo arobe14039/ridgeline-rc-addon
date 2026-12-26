@@ -1,5 +1,5 @@
 import {advanceAxles,patchGrip,tractionLimit} from './drivetrain.js'
-import {tune} from './tuning.js'
+import {tune,noseOf,tailOf} from './tuning.js'
 import {headOf,roofOver,keepUnder} from './covers.js'
 import {summit} from './models.js'
 import {Vector3 as V,Quaternion as Q} from './node_modules/three/build/three.module.js'
@@ -237,7 +237,7 @@ export class Crawler {
 function footprint(rig){
  const {model:m,yaw}=rig
  const right=new V(cos(yaw),0,-sin(yaw)),back=new V(sin(yaw),0,cos(yaw))
- const front=m.halfLength??(m.pick.front?1.76:1.54),rear=m.halfLength??(m.pick.rear?1.76:1.57)
+ const front=noseOf(m),rear=tailOf(m)
  const center=rig.p.clone().addScaledVector(back,(rear-front)/2)
  const width=m.halfWidth??(max(m.track,m.rearTrack)+m.width)/2
  const length=(rear+front)/2

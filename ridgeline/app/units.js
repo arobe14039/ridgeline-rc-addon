@@ -26,9 +26,6 @@ export function toggleSpeedUnit(){
  notify()
 }
 export function onSpeedUnit(run){watchers.add(run);run()}
-// Vehicle stats with their speeds, and the bar scale, in the chosen unit.
-export const localStats=stats=>Object.fromEntries(Object.entries(stats).map(([name,[value,unit,places,full,...rest]])=>
- [name,unit==='km/h'?[fromKmh(value),speedUnit().toLowerCase(),places,fromKmh(full),...rest]:[value,unit,places,full,...rest]]))
 // The other split-screen player, or another tab, changed it.
 if(typeof window!=='undefined')window.addEventListener('storage',e=>{
  if(e.key===KEY||e.key===null){current=read(e.newValue);notify()}

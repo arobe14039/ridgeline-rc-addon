@@ -87,7 +87,7 @@ setInterval(()=>tick(1),16)`
  await shot(ann,'items-first')
  assert.ok(await ann.evaluate(()=>document.querySelector('#itemPicture').naturalWidth>0||new Promise(r=>document.querySelector('#itemPicture').onload=()=>r(true))))
  // Nobody may be ahead for some items, so keep collecting until one works.
- await ann.keyboard.press('e');assert.equal(await ann.evaluate(()=>window.uses),1);assert.ok(!await ann.isVisible('#garage'))
+ await ann.keyboard.press('e');assert.equal(await ann.evaluate(()=>window.uses),1);assert.ok(!await ann.isVisible('#builder'))
  await bo.waitForFunction(()=>state().holding);await bo.tap('#raceItem');assert.equal(await bo.evaluate(()=>window.uses),1)
  // ---- Every way to press it
  await ann.evaluate(()=>{window.autopilot=false;pretend('lipo')});await ann.keyboard.press('x');assert.equal(await ann.evaluate(()=>window.uses),2)

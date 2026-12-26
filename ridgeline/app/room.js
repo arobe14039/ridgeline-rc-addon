@@ -4,7 +4,7 @@ import {surface,paperHeight,offTable,deck,kitchenSlabs} from './tabletop.js'
 import {playHeight,playItems,playSlabs,offRoom} from './playroom.js'
 import {yardHeight} from './yard.js'
 import {vehicles as fleet} from './models.js'
-import {tune} from './tuning.js'
+import {tune,pullOf} from './tuning.js'
 import {createHoist,swing,carry} from './hoist.js'
 const {min,max,hypot,sin,cos,abs}=Math
 const clamp=(n,a,b)=>min(b,max(a,n))
@@ -270,7 +270,7 @@ export function sharedRoom(room){
      l.length=clamp(l.length+l.rate*3.2*dt,1,35)
      const delta=q.map((n,i)=>(n-p[i])/max(.01,d))
      const rel=delta[0]*((b?.state[5]||0)-a.state[5])+delta[2]*((b?.state[6]||0)-a.state[6])
-     const force=d<=l.length?0:clamp((d-l.length)*32+rel*6,0,a.state[b?36:35]===2?68:46)
+     const force=d<=l.length?0:clamp((d-l.length)*32+rel*6,0,pullOf(fleet[a.state[18]],a.state[b?36:35]))
      l.data=[l.a,l.b,l.index,l.length,...p,...q,force,...delta].map(round)
      return true
    })

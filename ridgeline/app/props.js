@@ -1,6 +1,7 @@
 // Things on the courses that are not part of the ground: posts that stop a
 // vehicle, markers that bend, and loose objects that get knocked about.
 // Data and contact maths only. debris.js moves and draws the loose ones.
+import {noseOf,tailOf} from './tuning.js'
 import {anchors} from './shared.js'
 import {cupPath,jars,cookies} from './tabletop.js'
 import {runways,RUNWAY} from './rings.js'
@@ -171,7 +172,7 @@ export function outline(model){
      m.id==='balsa-biplane'?{w:1.69,front:1.15,rear:1.45,low:-.85,high:.72}:
      m.id==='paper-plane'?{w:1.18,front:1.24,rear:1.6,low:-1.26,high:.5}:
      m.body==='plane'?{w:1.6,front:1.42,rear:1.6,low:-.6,high:.35}:
-     {w:m.halfWidth??(max(m.track,m.rearTrack??m.track)+m.width)/2,front:m.halfLength??(m.pick?.front?1.76:1.54),rear:m.halfLength??(m.pick?.rear?1.76:1.57),
+     {w:m.halfWidth??(max(m.track,m.rearTrack??m.track)+m.width)/2,front:noseOf(m),rear:tailOf(m),
        low:-(m.radius+m.droop),high:m.roof??(m.body==='jeep'?1:1.17)}
    boxes.set(model,b)
  }

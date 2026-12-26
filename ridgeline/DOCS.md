@@ -10,16 +10,6 @@ Room links prioritize the current course. The home screen starts on Kitchen Work
 
 The game checks for a new release on reconnect and while open. Unchanged textures, fonts, libraries and modules can stay in the browser cache across releases. Your browser can evict these files. Vehicles, courses and GPU programs still need initialization each session.
 
-## Garage build library
-
-Each ground vehicle has three local slots for each split-screen player. Your current ride stays in its existing save. A dot marks a filled slot. Pick a number, then **Save slot** to keep a copy of the parts in the preview. To replace an occupied slot, press **Replace?** a second time. These saves stay in the current browser. Cancelling a garage visit keeps explicitly saved slots.
-
-**Load slot** previews the selected build. **Undo** steps back through up to 64 edits during this visit, including loads and factory resets. **Reset** previews factory parts. **View stock** shows the factory vehicle and how its stats differ from your draft. Select **View draft** to return. **Apply & drive** always applies the draft. **Cancel** leaves your current ride alone.
-
-**Inspect** cycles through front, side, rear, full steering lock, suspension travel, motion and, where available, the underside. Motion runs a scripted steering and travel sweep on the preview model. Drag to orbit. Cycle back to normal for automatic part views.
-
-On Xbox, use the D-pad for parts and options, left stick for stats and right stick to orbit. X undoes, Y resets, LB compares and RB cycles views. View cycles slots. Click the left stick to save or the right stick to load. A applies and B cancels. Keyboard users can press U to undo.
-
 ## Proving Ground
 
 Start a lobby here or select **Proving Ground** as host. Open the game menu again to line up at a station. Use **4L** for the 15°, 25° and 35° grades and the diagonal steps. Use **4H** for the braking lane, jump and skidpad. On the braking lane, brake at the orange stripe and read stopping distance from the five-meter marks. The center circle on the skidpad has a 13-meter radius. Distances use simulation units.
@@ -74,7 +64,7 @@ The host picks the cup. Choose a vehicle and it drives onto a turntable, ready t
 - Keyboard: left and right change reel, up and down turn it. **Enter** or **Space** locks the car in, **R** picks parts at random and **Esc** goes back to the cars. In split screen on one keyboard, P1 uses W, A, S, D and Space, P2 the arrow keys and Enter.
 - Controller: the left stick or D-pad does the same, the right stick turns the car. **A** locks it in, **Y** picks at random and **B** goes back.
 
-Cars, trucks and the KDX200 have parts of their own, six for each reel with the factory ones. Everyone in the race sees them on your car. A part is neutral or trades one percentage point between Speed, Launch and Grip, so no build is ahead of another. The readout shows the total. Color is for looks only, and **My paint** keeps the finish from your garage. Performance parts from the garage stay in free roam.
+Cars, trucks and the KDX200 have parts of their own, six for each reel with the factory ones. Everyone in the race sees them on your car. A part is neutral or trades one percentage point between Speed, Launch and Grip, so no build is ahead of another. The readout shows the total. Color is for looks only, and **My paint** keeps the finish from your garage. Wheels, body kits and setups from the garage stay in free roam.
 
 Press **Lock it in**, then **Ready**. **Change parts** in the lobby opens the builder again. The host can use **Start now** only after every driver has locked in a car. Changing cups resets everyone's choices. The build lasts for the cup, and your last build of each vehicle is remembered on that device.
 
@@ -140,7 +130,7 @@ Use **Fullscreen** on the home screen or under Settings in the game menu to fill
 
 Use **Text size** under Settings to make every menu Large or Largest. The setting is kept on each device. Menus also grow with the screen, and more on a TV.
 
-Use **Speed** under Settings to switch between MPH and KM/H. MPH is the default. The driving display and garage both follow it. Shown speeds are scaled to half of the physics speed, to match how fast the small cars look. This does not change how anything drives.
+Use **Speed** under Settings to switch between MPH and KM/H. MPH is the default. The driving display follows it. Shown speeds are scaled to half of the physics speed, to match how fast the small cars look. This does not change how anything drives.
 
 ## Local split screen
 
@@ -166,7 +156,7 @@ Open the game menu and choose **SCX30 · Jeep CJ-7 Renegade**. It follows Axial'
 
 ![Axial SCX30 Jeep Wrangler Rubicon](https://raw.githubusercontent.com/arobe14039/ridgeline-rc-addon/main/docs/scx30-wrangler.jpg)
 
-Open the game menu and choose **SCX30 · Jeep Wrangler Rubicon**. It follows Axial's green SCX30 Wrangler (AXI-2261T1), which has a 99 mm wheelbase and measures about 152 × 70 × 70 mm, at the same scale as the CJ-7 and K10. The racks, tools, cans, decals, wheels and tires are modeled from Axial's photos. The antenna is the only addition. Lights, bumpers and cargo from the garage mount on the stinger, the bumpers and the roof cases.
+Open the game menu and choose **SCX30 · Jeep Wrangler Rubicon**. It follows Axial's green SCX30 Wrangler (AXI-2261T1), which has a 99 mm wheelbase and measures about 152 × 70 × 70 mm, at the same scale as the CJ-7 and K10. The racks, tools, cans, decals, wheels and tires are modeled from Axial's photos. The antenna is the only addition.
 
 ## SCX30 Chevrolet K10
 
@@ -184,7 +174,7 @@ Choose **Apex 27** in the game menu. On Kitchen Workshop, reopen the menu and se
 
 Accelerate in 4H, turn and briefly hold **Space**, **Xbox A** or **Drift** to slide the rear tires. Release the brake but keep the throttle and steering on to hold the drift. More steering holds a wider angle. Lift off, straighten or countersteer to regain grip. Braking in a straight line stops the car. Try 4L for slower practice laps. The Apex starts with a limited-slip front differential and a locked rear.
 
-The garage includes paint, wheels, tires, gearing, power, suspension and steering. The antenna and wing are cosmetic. The smaller body has its own multiplayer contact dimensions, tow points and magnetic pickup height.
+The antenna and wing are cosmetic. The smaller body has its own multiplayer contact dimensions, tow points and magnetic pickup height.
 
 ## 1972 MG Midget
 
@@ -192,7 +182,7 @@ The garage includes paint, wheels, tires, gearing, power, suspension and steerin
 
 Choose **1972 MG Midget** in the game menu. The body follows the real Mk III: an 80 in wheelbase, 137.6 in overall length and 13 in wheels, sized to match the trucks. It has the round rear wheel arches, recessed black grille and split rear bumper of the 1972 car. The eight-spoke wheels, white-letter tires, body-color sills and side decals copy the owner's own Midget. The twin racing stripes run over the bonnet and boot. The RC antenna is the only addition and is cosmetic.
 
-It drives like the Apex, with less power and grip. Accelerate in 4H, and turn while tapping the brake to slide. The low body suits roads, the Kitchen Cup and Playroom Speedway rather than rock climbs, so crawls are for the trucks. The windshield frame is part of the contact shape. The garage adds seat colors to the Apex options.
+It drives like the Apex, with less power and grip. Accelerate in 4H, and turn while tapping the brake to slide. The low body suits roads, the Kitchen Cup and Playroom Speedway rather than rock climbs, so crawls are for the trucks. The windshield frame is part of the contact shape.
 
 ## Gymkhana Subaru STI
 
@@ -200,7 +190,7 @@ It drives like the Apex, with less power and grip. Accelerate in 4H, and turn wh
 
 Choose **Gymkhana Subaru STI** in the game menu. It copies Travis Pastrana's 2020 Gymkhana car: a 104.3 in wheelbase, 184 in long, with the wide body, canards, side vents, splitter, rear wing, roll cage and full race livery. The RC antenna is the only addition and is cosmetic.
 
-It is made for the Red Rock Rally. It grips dirt better than the Apex and the Midget, turns harder at speed and settles quickly after a crest. Hold the throttle out of bends, and turn while tapping the brake to slide. Time trials and laps work on every course. Crawls are for the trucks. The garage offers the Apex options except body paint, because the livery covers the body.
+It is made for the Red Rock Rally. It grips dirt better than the Apex and the Midget, turns harder at speed and settles quickly after a crest. Hold the throttle out of bends, and turn while tapping the brake to slide. Time trials and laps work on every course. Crawls are for the trucks.
 
 ## Polaris Sportsman 570
 
@@ -208,7 +198,7 @@ It is made for the Red Rock Rally. It grips dirt better than the Apex and the Mi
 
 Choose **Polaris Sportsman 570** in the game menu. It follows the 2025 Sportsman 570 Premium in Storm Gray: a 50.5 in wheelbase, 83 in long, on 26 in tires and 14 in wheels. The struts, rear arms, drive shafts and springs move with the wheels, and the handlebar turns with the steering. The RC antenna is the only addition and is cosmetic.
 
-It drives in 4H and 4L like the trucks, with a higher top speed, a softer ride and quicker steering. It may enter every race and rock crawl. The wheelbase is short, so on a sharp crest the belly can touch before the rear wheels climb. Back up and take it with some speed. In the garage, drag up to look underneath. Bumpers, racks and lights are part of the model, so those options are hidden.
+It drives in 4H and 4L like the trucks, with a higher top speed, a softer ride and quicker steering. It may enter every race and rock crawl. The wheelbase is short, so on a sharp crest the belly can touch before the rear wheels climb. Back up and take it with some speed.
 
 ## 1987 Kawasaki KDX200
 
@@ -327,11 +317,16 @@ Being towed or lifted cancels the run. If you miss a gate, go back for it or ret
 
 ## Garage
 
-Select a ground vehicle in the game menu, then open **Garage** with the toolbar, E or Xbox RB. Drag to rotate and scroll to zoom. Under the Summit, both Jeeps and the K10, drag up to see the drivetrain from below. Use the D-pad to move between parts and options, the right stick to orbit, and the left stick to scroll stats. Press A to apply, B to cancel or Y to preview factory settings. Apply the reset to keep it.
+Select a ground vehicle in the game menu, then open **Garage** with the toolbar, E or Xbox RB. It works like the build screen before a race, with four reels:
 
-Option cards show a key resulting statistic. Hover over a card for changes from the current preview. The full stats panel compares your preview with the saved build. Each vehicle saves separately on the current browser and site. Applying parts settles the rig on nearby stable ground.
+- **Color**: nine paints. The Gymkhana Subaru keeps its livery, so it has no color reel.
+- **Wheels**: the race wheels, and here they also drive differently. Some grip more, others roll faster and slide more. Sand paddles stand taller.
+- **Body**: complete kits, shown on your vehicle. They are looks only, except that **Rescue** on a truck adds weight and pulls harder with the winch (68 instead of 46 N) and on tows.
+- **Setup**: one pick for the motor, gearing, ride height and springs together. Trucks have All-round, Climber, Speed and Jumper. Cars have All-round, Launch, Speed and Dirt. The KDX200 has All-round, Launch, Speed and Jumper.
 
-Stats use the game's simulated units. Speed is a level-ground estimate at full throttle. Tires, gearing, mass, throttle response, suspension and collision geometry affect driving. Paint, wheel color, upholstery or trim and glass tint are cosmetic. Winch and tow upgrades also improve cable pull.
+The line beside the name says what a pick does, and the three bars compare the whole build with the factory vehicle. Swipe a reel, tap its arrows, use the mouse wheel, or use the arrow keys or D-pad. Drag the vehicle or use the right stick to look around it. **Drive** (A or Enter) keeps the build and settles the vehicle on nearby stable ground. **Reset** (Y or R) returns to factory parts. **Cancel** (B or Esc) leaves everything as it was. Each vehicle remembers its last build on this device, separately for each split-screen player.
+
+If you built something in the garage before 1.86.0 that these cards cannot make, it stays on your vehicle and on the reels. The build you had on is **My old**, and builds from the numbered slots are **Saved 1** to **Saved 3**. Players who never used the old garage do not see them.
 
 ## Repository updates
 
@@ -471,7 +466,7 @@ Select **Front diff** or **Rear diff** to cycle modes. The Summit and Jeep start
 - **Limited slip** uses a clutch to resist large differences in wheel speed while allowing some movement through turns.
 - **Open** allows the inside and outside wheels to turn freely at different speeds. A tire with little grip can spin away power.
 
-The transfer case stays locked. The RC solver samples the center and shoulders of each tire, applies load and combined slip limits, and couples each wheel’s reaction to the motor and axle. The garage’s tire inserts change vertical compliance. Flour, smooth dishes, towel fabric, the race circuit and sandstone use estimated grip values. These are simulation settings, not measured tire data.
+The transfer case stays locked. The RC solver samples the center and shoulders of each tire, applies load and combined slip limits, and couples each wheel’s reaction to the motor and axle. Flour, smooth dishes, towel fabric, the race circuit and sandstone use estimated grip values. These are simulation settings, not measured tire data.
 
 ## Shared course physics and rescue · Phases 4–6
 

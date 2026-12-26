@@ -20,7 +20,7 @@ Source files are under [ridgeline/app](../ridgeline/app).
 | Component | Files | Design responsibility |
 | --- | --- | --- |
 | Game loop and UI | game.js, index.html, home.js, touch.js, menu.js | Input, menus, camera, HUD, maps, fullscreen, lobby browser and attract mode |
-| Vehicles | models.js, vehicle.js, tuning.js, garage.js | Vehicle dimensions, procedural bodywork, upgrades, garage preview, statistics and locally saved builds |
+| Vehicles | models.js, vehicle.js, tuning.js, garage.js, garagebuilds.js, builder.js | Vehicle dimensions, procedural bodywork, upgrades, the build screen shared by races and the garage, and locally saved builds |
 | SCX30 Jeep | jeep.js | Body, roll cage, cabin, decals and wheels of the CJ-7, in millimeters |
 | SCX30 Wrangler | wrangler.js | Body, racks, tools, bumpers, decals and wheels of the Wrangler Rubicon, in millimeters |
 | Drivetrain models | driveline.js | Visible motors, gearboxes, driveshafts, axles, steering and links of the Summit, K10 and both Jeeps. One skinned mesh per truck with a bone per moving part, plus a small-parts mesh hidden on Low and Medium |

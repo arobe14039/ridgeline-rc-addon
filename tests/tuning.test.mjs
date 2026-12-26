@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {fleet} from '../ridgeline/app/models.js'
 import {Crawler} from '../ridgeline/app/physics.js'
-import {tune,options,stats,clean} from '../ridgeline/app/tuning.js'
+import {tune,options,stats,clean,KIT} from '../ridgeline/app/tuning.js'
 
 for(const base of fleet){
  test(base.id+' every part fits and alters stats unless cosmetic',()=>{
@@ -10,7 +10,9 @@ for(const base of fleet){
    for(const [i,list] of options.entries())for(let k=1;k<list.length;k++){
      const choices=clean([]);choices[i]=k
      const m=tune(base,choices),c=new Crawler(()=>0,m)
-     if([0,1,2,20,21].includes(i))assert.deepEqual(stats(m),baseline)
+     // Race parts are looks too, but a truck pays for the winch and the tow gear.
+     const kit=[5,16,17].includes(i)&&k>=KIT&&(i===5||base.road||k!==KIT+1)
+     if(kit||[0,1,2,20,21].includes(i))assert.deepEqual(stats(m),baseline)
      else assert.notDeepEqual(stats(m),baseline)
      assert.ok(c.wheels.every(w=>w.load>0))
    }

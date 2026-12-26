@@ -1,4 +1,4 @@
-import {palette} from './tuning.js'
+import {palette,KIT} from './tuning.js'
 import {summit,cj7,wrangler,classic} from './models.js'
 import * as T from 'three'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
@@ -474,15 +474,17 @@ export function fitVehicle(rig,model){
  rig.cabin.color.setHex([rig.cabinStock,0xa5683e,0x778897][pick.trim])
  rig.tint.color.setHex([rig.tintStock,0x18191b,0x2281bd][pick.glass])
  rig.extras.clear()
- for(const key of ['front','rear','rails','lights','cargo','skid'])accessory(rig.extras,key,pick[key],fit)
+ for(const key of ['front','rear','rails','lights','cargo','skid'])if(!(['front','rear'].includes(key)&&pick[key]>=KIT))accessory(rig.extras,key,pick[key],fit)
  if(hasDriveline(base))fitDriveline(rig,model)
+ // Race wheels replace the whole wheel: see fitKit in racekit.js.
+ const raced=pick.rim>=KIT,tread=raced?0:pick.tire
  rig.wheels.forEach(({mount,tire,parts},i)=>{
   const [x,z]=model.corners[i]
   mount.position.set(x,mount.position.y,z)
   parts.clear()
   const stock=tire.children[0]
-  stock.visible=!pick.tire
-  const shape=pick.tire===1?summit:pick.tire===2?classic:base
+  stock.visible=!tread
+  const shape=tread===1?summit:tread===2?classic:base
   const rolling=stock.visible?stock:wheel(parts,shape)
   rolling.rotation.y=Math.sign(x)*PI/2
   // A race wheel stays on in place of these.
@@ -494,6 +496,7 @@ export function fitVehicle(rig,model){
     o.material=[ivory,alloy,bronze,chrome,beadlock,rimGray].includes(m)?coatings[pick.wheel]||m:m
   })
   for(const part of ['rim','ballast']){
+   if(raced)break
    const rim=accessory(parts,part,pick[part],fit)
    if(!rim)continue
    rim.rotation.y=rolling.rotation.y

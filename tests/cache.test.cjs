@@ -61,8 +61,8 @@ async function stop(){
   assert.equal((await fetch(origin+'/assets/'+first+'/physics.js')).status,404)
   assert.match((await fetch(origin+'/assets/'+next+'/physics.js')).headers.get('cache-control'),/immutable/)
   await page.evaluate(()=>window.checkBuild())
-  assert.ok(await page.isVisible('#garage'))
-  await Promise.all([page.waitForEvent('load'),page.evaluate(()=>document.querySelector('#gcancel').click())])
+  assert.ok(await page.isVisible('#builder'))
+  await Promise.all([page.waitForEvent('load'),page.evaluate(()=>document.querySelector('#builder [data-key=back]').click())])
   const updated=await verify(next)
   assert.notEqual(updated[physics].url,cold[physics].url)
   for(const path of [jolt,'/content/kitchen.jpg','/content/oak.jpg','/content/node_modules/three/build/three.module.js']){
