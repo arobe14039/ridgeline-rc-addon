@@ -660,10 +660,30 @@ function cog(p,m,x,y,r,n,web){
  rod(g,m,0,0,0,r,.07,64);for(let i=0;i<n;i++){const a=i*tau/n;box(g,m,(r+.012)*cos(a),(r+.012)*sin(a),0,.034,r*3.1/n,.07,.004).rotation.z=a}
  rod(g,web,0,0,.036,r*.72,.006,48);rod(g,m,0,0,.045,r*.3,.03,32);rod(g,web,0,0,.063,r*.13,.006,6)
 }
+function can(p,m,x,body,bell,{label,tag='#15161a',fins=0,fan=false,long=.22}){
+ const g=group(p,x,0,0)
+ rod(g,body,0,0,0,.08,long,48);rod(g,bell,0,0,long/2,.082,.03,48);rod(g,bell,0,0,-long/2,.082,.03,48)
+ for(let i=0;i<fins;i++)rod(g,body,0,0,-long*.42+i*long*.84/(fins-1),.094,.008,48)
+ rod(g,m.chrome,0,0,long/2+.05,.012,.09,14);cog(g,m.gold,0,0,.026,12,m.dark);g.children.at(-1).position.z=long/2+.06;g.children.at(-1).scale.z=.5
+ for(let i=0;i<3;i++){const a=i*tau/3;nut(g,m.alloy,.05*cos(a),.05*sin(a),long/2+.018,.01)}
+ const band=words(g,label,long*.75,.045,'#f4f2ec',tag);band.position.set(.0675,.0675,0);band.rotation.set(0,PI/2,0);band.rotation.order='ZYX';band.rotation.z=PI/4
+ m.wire.forEach((c,i)=>pipe(g,c,.011,[(i-1)*.04,.03,-long/2],[(i-1)*.05,.04,-long/2-.07],[(i-1)*.06,-.04,-long/2-.13]))
+ if(fan){
+  const f=group(g,0,.125,0);f.rotation.x=-PI/2
+  plate(f,m.black,[[-.07,-.07],[.07,-.07],[.07,.07],[-.07,.07]],.03,{round:.015,holes:[[0,0,.06]]}).position.z=-.015
+  rod(f,m.black,0,0,0,.018,.03,18);for(let i=0;i<7;i++){const a=group(f);a.rotation.z=i*tau/7;box(a,m.white,0,.037,0,.022,.04,.003).rotation.y=.6}
+ }
+}
 const setups={
  stock(p,m){coilover(p,m,0,.6,m.alloy,m.dark)},
  pull(p,m){cog(p,m.gold,-.07,.05,.2,34,m.dark);cog(p,m.alloy,.18,-.115,.072,13,m.dark)},
- speed(p,m){frontParts.motor(p,m,{hood:[0,0],nose:[0,0,.3]},false)},
+ low(p,m){coilover(p,m,0,.4,m.blue,m.dark)},
+ motor0(p,m){can(p,m,0,m.alloy,m.dark,{label:'35T'})},
+ motor1(p,m){can(p,m,0,m.black,m.dark,{label:'55T',tag:'#c23a22',long:.27})},
+ motor2(p,m){can(p,m,0,m.blue,m.black,{label:'3300 KV',fins:9})},
+ motor3(p,m){can(p,m,0,m.red,m.black,{label:'5700 KV',fins:11,fan:true})},
+ // Two on one pinion shaft.
+ motor4(p,m){for(const s of [-1,1])can(p,m,s*.1,m.gold,m.black,{label:'8000 KV',fins:11,fan:true})},
  travel(p,m){for(const s of [-1,1])coilover(p,m,s*.125,.72,m.orange,m.gold)}
 }
 const drawn=new Map()

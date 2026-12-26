@@ -5,7 +5,7 @@ const {randomBytes}=require('node:crypto')
 const {cleanName}=require('./lobby.cjs')
 const {events,LIMIT}=require('./trials.js')
 const {vehicles}=require('./models.js')
-const {clean}=require('./tuning.js')
+const {clean,isWild}=require('./tuning.js')
 const TOP=3,MAX_DRIVER=16,MAX_DRIVERS=100
 // A ghost row is 24 bytes, as base64.
 const MAX_PATH=LIMIT*32,MAX_BODY=MAX_PATH+4096
@@ -41,6 +41,8 @@ function validRun(body){
  if(!Array.isArray(splits)||splits.length!==event.gates.length-(event.crawl||event.ring?2:1))return null
  if(!splits.every((s,i)=>Number.isFinite(s)&&s>(splits[i-1]??0))||splits.at(-1)>=time)return null
  if(rows!=null&&(typeof rows!=='string'||rows.length>MAX_PATH||!/^[A-Za-z0-9+/]+={0,2}$/.test(rows)))return null
+ // Laps with the garage's wild motors are for fun only.
+ if(isWild(clean(body.build)))return null
  return event
 }
 function createTimes(dir){

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.87.0
+
+- The garage has a **Motor** reel: Factory, Torque, Brushless and two that are just for fun, **Modified** and **Insane**. Insane makes the trucks 2.6 times as fast as the factory motor, and the cars and the KDX200 1.9 times.
+- Trials and laps with Modified or Insane are timed but not saved, so the best times and leaderboards stay fair.
+- **Setup** no longer changes the motor. Fast motors now go with any setup. Low replaces Speed, and Sharp replaces Launch on the cars.
+
 ## 1.86.0
 
 - The free-roam **garage** starts over, on the same stage as the build screen before a race. There are four reels (**Color**, **Wheels**, **Body** and **Setup**) and three buttons: Cancel, Reset and Drive. It replaces the 26 part lists, the stats panel, the build slots and the view buttons.

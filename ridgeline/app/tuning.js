@@ -9,6 +9,9 @@ export const pullOf=(base,v)=>!base?.road&&strong(v)?68:46
 // How far the body reaches forward and back of its center, for contacts.
 export const noseOf=m=>m.halfLength??(m.pick?.front&&(m.pick.front<KIT||m.body==='expedition')?1.76:1.54)
 export const tailOf=m=>m.halfLength??(m.pick?.rear&&m.pick.rear<KIT?1.76:1.57)
+// Motors from here on are for fun: laps driven with one are not saved.
+export const WILD=3
+export const isWild=build=>build[slots.findIndex(([key])=>key==='motor')]>=WILD
 // Stable order for saves and network packets. Each row is one independent socket.
 export const slots=[
  ['paint','Body paint','Finish','Factory|Glacier|Obsidian|Lagoon|Rally red|Saffron|Juniper|Cobalt|Copper','Body color only.'],
@@ -18,7 +21,7 @@ export const slots=[
  ['size','Tire size','Wheels','Standard|Tall profile|Wide flotation','Taller tires raise gearing and clearance. Wider tires add grip and weight.'],
  ['rim','Wheel assembly','Wheels','Factory|Forged alloy|Steel beadlock'+kits,'Light rims accelerate quicker. Beadlocks add rotating mass and traction.'],
  ['axle','Axles','Wheels','Standard|Wide stance|Narrow trail','Wider tracks resist rollovers. Narrow axles fit tighter gaps.'],
- ['motor','Motor','Drive','Trail 35T|Torque 55T|Brushless 3300','Higher revs raise top speed. Torque windings pull harder on climbs.'],
+ ['motor','Motor','Drive','Trail 35T|Torque 55T|Brushless 3300|Modified 5700|Insane 8000','Higher revs raise top speed. Torque windings pull harder on climbs.'],
  ['gear','Final drive','Drive','Balanced|Underdrive|Overdrive','Short gearing multiplies wheel force at the expense of speed.'],
  ['battery','Battery','Drive','Standard 2S|Compact 2S|High output 3S','A smaller pack sheds weight. Higher voltage adds speed and torque.'],
  ['esc','Speed controller','Drive','Linear|Feather|Race','Sets how fast the throttle reaches full power.'],
@@ -51,12 +54,13 @@ export function tune(base,values){
  const rim=pick.rim<KIT?pick.rim:0,front=weigh(pick.front),rear=weigh(pick.rear)
  const racing=base.road,classic=base.body==='midget'
  const stock=base.bike?1.18:classic?1.62:base.rally?1.74:racing?1.28:base.body==='jeep'?2.81:base.body==='wrangler'?2.94:base.body==='k10'?3.08:base.body==='atv'?2.95:3.42
- const grams=[0,64,85][motor]+[0,-174,192][battery]+[0,34,-28][tire]+[0,118,132][size]+[0,-122,215][rim]+[0,82,-29][axle]+[0,42,-14][lift]+[0,44,21][shock]+[0,125,258][front]+[0,87,172][rear]+[0,102,190][rails]+[0,48,72][lights]+[0,22,14][servo]+[0,118,265][cargo]+[0,68,165][skid]+[0,110,230][ballast]
+ const grams=[0,64,85,85,85][motor]+[0,-174,192][battery]+[0,34,-28][tire]+[0,118,132][size]+[0,-122,215][rim]+[0,82,-29][axle]+[0,42,-14][lift]+[0,44,21][shock]+[0,125,258][front]+[0,87,172][rear]+[0,102,190][rails]+[0,48,72][lights]+[0,22,14][servo]+[0,118,265][cargo]+[0,68,165][skid]+[0,110,230][ballast]
  const mass=stock+grams/1000,ratio=stock/mass
  const radius=base.radius*[1,1.085,1][size],width=base.width*[1,1.04,1.24][size]
  const gearing=[1,.78,1.24][gear]*radius/base.radius
- const speed=[1,.79,1.29][motor]*gearing*[1,1,1.16][battery]
- const thrust=ratio*[1,1.28,1.08][motor]*[1,1,1.15][battery]/gearing
+ // The cars are quick already, so their wild motors gain less.
+ const speed=(base.road?[1,.79,1.29,1.55,1.9]:[1,.79,1.29,1.85,2.6])[motor]*gearing*[1,1,1.16][battery]
+ const thrust=ratio*[1,1.28,1.08,1.55,2.1][motor]*[1,1,1.15][battery]/gearing
  const trackChange=base.bike?0:[0,.19,-.086][axle]+(width-base.width)*.8
  const height=(racing?[0,.026,-.014]:[0,.102,-.038])[lift]+(radius-base.radius)
  const extension=[0,racing?.026:.079,0][shock]
