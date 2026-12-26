@@ -53,7 +53,7 @@ export function tune(base,values){
  const weigh=v=>v<KIT?v:!base.road&&strong(v)?2:0
  const rim=pick.rim<KIT?pick.rim:0,front=weigh(pick.front),rear=weigh(pick.rear)
  const racing=base.road,classic=base.body==='midget'
- const stock=base.bike?1.18:classic?1.62:base.rally?1.74:racing?1.28:base.body==='jeep'?2.81:base.body==='wrangler'?2.94:base.body==='k10'?3.08:base.body==='atv'?2.95:3.42
+ const stock=base.tuned?.mass??(base.bike?1.18:classic?1.62:base.rally?1.74:racing?1.28:base.body==='jeep'?2.81:base.body==='wrangler'?2.94:base.body==='k10'?3.08:base.body==='atv'?2.95:3.42)
  const grams=[0,64,85,85,85][motor]+[0,-174,192][battery]+[0,34,-28][tire]+[0,118,132][size]+[0,-122,215][rim]+[0,82,-29][axle]+[0,42,-14][lift]+[0,44,21][shock]+[0,125,258][front]+[0,87,172][rear]+[0,102,190][rails]+[0,48,72][lights]+[0,22,14][servo]+[0,118,265][cargo]+[0,68,165][skid]+[0,110,230][ballast]
  const mass=stock+grams/1000,ratio=stock/mass
  const radius=base.radius*[1,1.085,1][size],width=base.width*[1,1.04,1.24][size]
@@ -86,6 +86,9 @@ export function tune(base,values){
  }
  // A light quad on long independent springs: quicker than the trucks in 4H.
  if(base.body==='atv'){drive.high*=1.4;drive.thrust*=1.2;drive.rate*=1.2}
+ // The game's own designs carry their numbers with them, as factors on the stock
+ // truck or road car. Grip is added.
+ for(const [key,by] of Object.entries(base.tuned??{}))if(key!=='mass')key==='grip'||key==='fade'?drive[key]=(drive[key]??0)+by:drive[key]*=by
  const shell=base.shell.slice(),jlu=base.body==='wrangler',jeep=base.body==='jeep'||jlu
  if(skid)for(const z of [-.35,0,.35])shell.push([0,-.19-skid*.025,z,.094])
  if(cargo)shell.push([0,(jlu?.93:jeep?.38:1.27)+(cargo===2?.14:0),jlu?.66:jeep?1.24:.44,.19])

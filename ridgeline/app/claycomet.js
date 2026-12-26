@@ -28,9 +28,9 @@ const tank=loft([
 const WY=z=>206+.17*(z+86)+.0011*(z+86)**2,SPAN=86
 const BOARD=[[-104,184],[88,214],[98,288],[-94,246]]
 // The car's own sign: a ball of clay with a burning tail.
-function star(c,x,y,r,way=1){
- c.save();c.translate(x,y);c.scale(way,1)
- for(const [k,w,l] of [[key.accent,1.25,8.4],[key.second,.82,6.2],[key.paint,.42,4.2]]){c.fillStyle=k;c.beginPath();c.moveTo(0,r*w);c.bezierCurveTo(r*l*.4,r*w*1.1,r*l*.7,r*w*.5,r*l,r*.2);c.bezierCurveTo(r*l*.7,r*.1,r*l*.45,-r*w*.5,0,-r*w);c.closePath();c.fill()}
+function star(c,x,y,r,tail=1){
+ c.save();c.translate(x,y)
+ for(const [k,w,l] of [[key.accent,1.25,8.4],[key.second,.82,6.2],[key.paint,.42,4.2]]){c.fillStyle=k;c.beginPath();c.moveTo(0,r*w);c.bezierCurveTo(r*l*tail*.4,r*w*1.1,r*l*tail*.7,r*w*.5,r*l*tail,r*.2);c.bezierCurveTo(r*l*tail*.7,r*.1,r*l*tail*.45,-r*w*.5,0,-r*w);c.closePath();c.fill()}
  c.fillStyle=key.accent;c.beginPath();c.arc(0,0,r*1.25,0,tau);c.fill();c.fillStyle=key.second;c.beginPath();c.arc(0,0,r*.92,0,tau);c.fill()
  c.fillStyle=key.paint;for(const [u,v,q] of [[-.3,.25,.24],[.25,-.2,.3],[.1,.45,.14],[-.35,-.4,.15]]){c.beginPath();c.arc(u*r,v*r,q*r,0,tau);c.fill()}
  c.restore()
@@ -39,18 +39,18 @@ const streaks=(c,x0,x1,rows)=>{for(const [k,y0,h0,y1,h1] of rows)area(c,k,[[x0,y
 const hoodArt=left=>c=>{const s=left?1:-1,w=hood.reach;c.fillStyle=key.paint;c.fillRect(-170,-5,340,w[4]+20);c.save();c.scale(s,1)
  streaks(c,-160,-10,[[key.accent,w[2]-8,5,w[2]-18,16],[key.second,w[2]-5,3,w[2]-12,8]]);streaks(c,-160,-10,[[key.accent,w[4]-8,14,w[4]-22,30],[key.second,w[4]-5,14,w[4]-15,30]]);streaks(c,-160,-10,[[key.black,-5,8,-5,22]])
  c.restore()}
-const flankArt=left=>c=>{const s=left?1:-1,w=flank.reach[2];c.fillStyle=key.paint;c.fillRect(-120,-5,240,w+20);c.save();c.scale(s,1);streaks(c,-16,100,[[key.black,-5,22,-5,24],[key.accent,22,3,30,3]]);c.restore();word(c,'CLAY COMET',left?0:-92,32,92,16,key.second,{weight:.2,lean:.2})}
+const flankArt=left=>c=>{const s=left?1:-1,w=flank.reach[2];c.fillStyle=key.paint;c.fillRect(-120,-5,240,w+20);c.save();c.scale(s,1);streaks(c,-16,100,[[key.black,-5,22,-5,24],[key.accent,22,3,30,3]]);c.restore();word(c,'CLAY COMET',left?0:-92,32,92,16,key.second,{weight:.17,lean:.18,curl:.8})}
 const tankArt=left=>c=>{const s=left?1:-1;c.fillStyle=key.paint;c.fillRect(-200,-5,400,130);c.save();c.scale(s,1);streaks(c,90,196,[[key.black,-5,14,-5,12],[key.accent,12,4,20,2]]);c.restore();word(c,'14',s>0?108:-150,22,42,34,key.second,{weight:.24,lean:.14})}
 const boardArt=left=>c=>{
  const s=left?1:-1;c.fillStyle=key.paint;c.fillRect(-110,180,220,115)
- c.save();c.scale(s,1);area(c,key.black,[[-110,180],[110,180],[110,222],[-110,190]]);star(c,-68,219,14,1);c.restore()
+ c.save();c.scale(s,1);area(c,key.black,[[-110,180],[110,180],[110,222],[-110,190]]);star(c,-68,220,14,.62);c.restore()
  c.save();c.transform(1,s*.156,0,1,0,0);word(c,'14',left?26:-86,230,60,44,key.second,{weight:.25,lean:.14})
- word(c,'CLAY COMET',left?-14:-88,207,102,15,key.second,{weight:.22,lean:.18});c.restore()
+ word(c,'CLAY COMET',left?-22:-88,206,110,16,key.second,{weight:.17,lean:.16,curl:.8});c.restore()
  c.save();c.scale(s,1);c.lineWidth=3;c.strokeStyle=key.accent;c.beginPath();for(const p of BOARD)c.lineTo(...p);c.closePath();c.stroke();c.restore()
 }
 const topArt=c=>{ // a to the right with the nose up, b forward
  c.fillStyle=key.paint;c.fillRect(-90,-90,180,180);c.save();c.translate(0,6);c.rotate(-PI/2);star(c,-46,0,24,1);c.restore()
- c.fillStyle=key.black;c.fillRect(-90,-90,180,30);word(c,'CLAY COMET',-74,-83,148,17,key.second,{weight:.22,lean:.12})
+ c.fillStyle=key.black;c.fillRect(-90,-90,180,30);word(c,'CLAY COMET',-74,-83,148,17,key.second,{weight:.18,lean:.12,curl:.8})
  c.fillStyle=key.accent;c.fillRect(-90,-60,180,3)
 }
 const noseArt=c=>{c.fillStyle=key.paint;c.fillRect(-60,-34,120,68);c.fillStyle=key.accent;c.fillRect(-60,-34,120,9);word(c,'14',-19,-18,38,36,key.second,{weight:.24,lean:.1})}

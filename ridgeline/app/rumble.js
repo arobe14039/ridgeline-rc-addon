@@ -11,7 +11,7 @@ const loose=new Set(['dirt','grass','mud','water'])
 // Constant buzz of the surface at speed: heavy motor, light motor.
 const grit={dirt:[.05,.13],grass:[.05,.07],mud:[.16,.08],water:[.12,.1],stone:[.02,.12],carpet:[.02,.03],paper:[0,.05],wood:[0,.04],plastic:[0,.04]}
 // Engines shake the handlebars. Electric motors only hum under load.
-const engines={twostroke:[.02,.17],thumper:[.12,.07]}
+const engines={twostroke:[.02,.17],thumper:[.12,.07],bigblock:[.14,.05],smallblock:[.09,.09]}
 
 // Race items: the jolt when one takes hold (strong, weak, seconds), and the
 // shake while it lasts.

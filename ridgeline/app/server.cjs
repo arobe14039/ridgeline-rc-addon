@@ -6,7 +6,7 @@ const files=[
  'wings.js','rings.js','airplane.js','biplane.js','paperplane.js','airfield.js','render.js','quality.js','device.js','memory.js','cull.js','crowd.js','lighting.js','surface.js',
  'network.js','flight.js','hoist.js','lab.js','camera.js','metrics.js','benchmark.js','showcase-k10.jpg','showcase-apex.jpg','showcase-cup.jpg','split.js','height.js','covers.js','helicopter.js','shared.js','props.js','debris.js','rescue.js','trials.js','ghost.js','times.js','driver.js','touch.js','menu.js','units.js','challenge.js','pins.js','crawls.js','gates.js','rally.js','rallyscape.js','race.js','airrace.js','racing.js','raceparts.js','racekit.js','builder.js','arrival.js','items.js','kart.js','racefx.js','music.js','effects.js','itemmodels.js','raceitems.js',
  'jolt.js','vendor/jolt-1.1.2.js','vendor/JOLT-LICENSE.txt',
- 'kitchen.js','offroad.js','offroadscape.js','tops.js','workshop.js','tabletop.js','playroom.js','yard.js','backyard.js','garden.js','finds.js','scans.js','scans.bin','scans-kitchen.bin','pantry.js','larder.js','clutter.js','bakes.js','life.js','scans-larder.bin','scans-pantry.bin','scan-pantry-color.webp','scan-pantry-relief.webp','scan-pantry-gloss.webp','stunts.js','bedroom.js','toys.js','kitchen.jpg','oak.jpg','red-rock.jpg','workshop.jpg','playroom.jpg','backyard.jpg','game.js','home.js','audio.js','rumble.js','ground.js','garage.js','garagebuilds.js','tuning.js','physics.js','drivetrain.js','driveline.js','vehicle.js','midget.js','jeep.js','wrangler.js','gymkhana.js','sportsman.js','livery.js','kdx.js','rigkit.js','tallorder.js','skitter.js','claycomet.js','motorbike.js','models.js','weather.js','world.js','catalog.js','account.js',
+ 'kitchen.js','offroad.js','offroadscape.js','tops.js','workshop.js','tabletop.js','playroom.js','yard.js','backyard.js','garden.js','finds.js','scans.js','scans.bin','scans-kitchen.bin','pantry.js','larder.js','clutter.js','bakes.js','life.js','scans-larder.bin','scans-pantry.bin','scan-pantry-color.webp','scan-pantry-relief.webp','scan-pantry-gloss.webp','stunts.js','bedroom.js','toys.js','kitchen.jpg','oak.jpg','red-rock.jpg','workshop.jpg','playroom.jpg','backyard.jpg','game.js','home.js','audio.js','rumble.js','ground.js','garage.js','garagebuilds.js','tuning.js','physics.js','drivetrain.js','driveline.js','vehicle.js','midget.js','jeep.js','wrangler.js','gymkhana.js','sportsman.js','livery.js','kdx.js','rigkit.js','tallorder.js','skitter.js','claycomet.js','cragjack.js','dustbaron.js','motorbike.js','models.js','weather.js','world.js','catalog.js','account.js','saves.js','sync.js',
  'node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js',
  'node_modules/three/examples/jsm/utils/BufferGeometryUtils.js',
  'node_modules/three/build/three.module.js','node_modules/three/build/three.core.js',
@@ -108,7 +108,7 @@ dropRoot()
 const members=createMembers(memberStore)
 const payments=createPayments({key:secrets('stripe_key'),webhook:secrets('stripe_webhook_secret')})
 const mail=createMail({host:secrets('mail_host'),port:secrets('mail_port')||587,user:secrets('mail_user'),password:secrets('mail_password'),from:secrets('mail_from')})
-const accounts=createAccounts({members,mail,payments})
+const accounts=createAccounts({members,mail,payments,adopt(was,player){if(times.adopt(was,player))newTimes()}})
 // Small JSON posts from the game itself. The content type keeps other sites
 // from posting through a visitor's browser.
 function receive(req,res,run){
@@ -141,16 +141,22 @@ const server=require('http').createServer((req,res)=>{
  res.setHeader('Cache-Control','no-store')
  if(path==='/'||path==='/index.html'){
    const params=new URL(req.url,'http://local').searchParams
-   const key=params.get('room')
+   const key=params.get('room'),preview=params.get('preview')
+   // The owner's look at the game as a new player would see it with locks on.
+   if(preview)res.setHeader('Set-Cookie','rc_preview='+(preview==='guest'?'1; Path=/':'; Path=/; Max-Age=0')+'; HttpOnly; SameSite=Lax')
    const initial=key?(rooms.get(key)??createRoom(key,params)).course:1
    return send(req,res,pages[initial],{'Content-Type':'text/html; charset=utf-8'})
  }
  if(path==='/lobbies.json')return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(listLobbies(rooms)))
  if(path==='/room-code.json')return res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify({code:newCode(rooms)}))
  if(path==='/room.json')return res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify(findRoom(rooms,new URL(req.url,'http://local').searchParams.get('code'))))
- if(path==='/times.json')return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(shownTimes(+new URL(req.url,'http://local').searchParams.get('course'))))
- if(path==='/times')return receive(req,res,body=>accounts.barred(req).has('vehicle:'+body?.vehicle)?null:times.submit(body))
- if(path==='/driver')return receive(req,res,body=>times.rename(body.player,body.name))
+ if(path==='/times.json')return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({...shownTimes(+new URL(req.url,'http://local').searchParams.get('course')),closed:accounts.boardClosed(req)}))
+ // A guest cannot race under a member's name.
+ const named=body=>typeof body?.name==='string'&&typeof body.player==='string'?{...body,name:accounts.nameFor(accounts.who(req)?.id,driverName(body.name),body.player.slice(0,3))}:body
+ if(path==='/times'||path==='/driver'){
+   if(accounts.boardClosed(req)){req.resume();return res.writeHead(403).end()}
+   return receive(req,res,path==='/driver'?body=>times.rename(body.player,named(body).name):body=>accounts.barred(req).has('vehicle:'+body?.vehicle)?null:times.submit(named(body)))
+ }
  if(path.startsWith('/ghosts/')){
    const ghost=times.ghost(path.slice(8))
    if(!ghost)return res.writeHead(404).end()
@@ -190,6 +196,14 @@ function announce(room){
    slot++
  }
 }
+// Returns whether the name changed.
+function callName(s,wanted){
+ const old=s.name
+ s.wanted=driverName(wanted)||'Driver '+s.id
+ s.name=accounts.nameFor(s.member,s.wanted,s.id%1000)
+ if(s.name!==s.wanted&&s.name!==old&&s.readyState===1)s.send(JSON.stringify({notice:'A member has the name '+s.wanted+'. Others see you as '+s.name+'.'}))
+ return s.name!==old
+}
 function moveRoom(room,course){
  room.course=course
  room.revision++
@@ -222,7 +236,7 @@ hub.on('connection',(s,r)=>{
  s.full=true
  s.on('pong',()=>{s.quiet=0})
  s.id=++id
- s.name=driverName(params.get('driver'))||'Driver '+s.id
+ callName(s,params.get('driver')||'Driver '+s.id)
  room.drivers.add(s)
  members.count('visit')
  members.count('course',keyOf('course',room.course))
@@ -246,10 +260,10 @@ hub.on('connection',(s,r)=>{
  s.on('message',data=>{
    try{
      const packet=JSON.parse(data)
-     if(packet&&'pass' in packet){accounts.present(s,packet.pass);return}
+     if(packet&&'pass' in packet){accounts.present(s,packet.pass);if(callName(s,s.wanted)){room.race?.renamed(s);announce(room)};return}
      if(packet?.revision!==room.revision)return
      if(Number.isFinite(packet.ping)){s.send(JSON.stringify({pong:packet.ping}));return}
-     if(driverName(packet.name)){s.name=driverName(packet.name);room.race?.renamed(s);announce(room);return}
+     if(driverName(packet.name)){callName(s,packet.name);room.race?.renamed(s);announce(room);return}
      if(room.race){
        if(packet.race){room.race.message(s,packet.race);return}
        // Race control picks the course, and nobody tows or resets a race.

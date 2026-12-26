@@ -33,6 +33,9 @@ const voices={
  // One bang per turn of the crank. The gearbox keeps it between the shift points.
  twostroke:{loop:'twostroke',base:75,idle:23,top:148,level:.5,cogs:[.17,.27,.39,.54,.74,1],body:[[230,2.2,5],[520,2.6,6],[1350,2.4,4]]},
  road:{loop:'brushless',base:150,idle:24,top:390,level:.44,body:[[620,2.4,5],[1700,3,5],[3600,3,3]]},
+ // Big V8s, from the same recording turned fast enough for the bangs to run together.
+ bigblock:{loop:'thumper',base:60,idle:36,top:152,level:.62,engine:true,body:[[95,1.4,6],[240,2,5],[900,2.5,3]]},
+ smallblock:{loop:'thumper',base:60,idle:46,top:205,level:.56,engine:true,body:[[140,1.6,4],[460,2.2,5],[1700,2.5,4]]},
  // A four-stroke single idles at a stop, and its belt drive lets it rev ahead of the wheels.
  thumper:{loop:'thumper',base:60,idle:21,top:104,level:.6,engine:true,body:[[120,1.6,4],[330,2.4,4],[1250,2.5,2]]}
 }

@@ -20,11 +20,11 @@ const ROLL_DAMPING=7
 export const SLIDE={angle:.42,gain:5,grip:9,limit:16,loose:.65,follow:.8,grace:.45}
 // Turning push for a slide, per unit of yaw inertia. `course` is the rate at
 // which the path itself bends; the body follows it at the wanted angle.
-export function swing(rig,steering,slipAngle,dt,limit=SLIDE.limit){
+export function swing(rig,steering,slipAngle,dt,limit=SLIDE.limit,reach=SLIDE.angle){
   const course=Math.atan2(-rig.v.x,-rig.v.z),bend=Math.atan2(sin(course-rig.course),cos(course-rig.course))/dt
   rig.course=course
   rig.bend+=(clamp(bend,-4,4)-rig.bend)*min(1,dt*10)
-  const wanted=rig.bend+SLIDE.gain*(Math.sign(steering)*(.3+.7*abs(steering))*SLIDE.angle-slipAngle)
+  const wanted=rig.bend+SLIDE.gain*(Math.sign(steering)*(.3+.7*abs(steering))*reach-slipAngle)
   return clamp((wanted-rig.omega.y)*SLIDE.grip,-limit,limit)
 }
 // Responsive player-controlled pitch, never an upright target or extra lift.
@@ -33,6 +33,10 @@ export const AIR_PITCH={delay:0,slew:24,acceleration:18,rate:3}
 // dead zone ignores small steering corrections, and steering still held from
 // the ground waits longer so that lining up a landing does not tip the car.
 export const AIR_ROLL={delay:.1,held:.6,dead:.45,gain:14,limit:20,rate:2.4}
+// Riding on the back wheels, for a model with `wheelie`. Full throttle from a
+// near stop pops the nose up; pulling the stick back holds it there and pushing
+// it forward puts it down. It never tips over backwards by itself.
+export const WHEELIE={pop:.42,hold:.78,time:1.1,pace:3.5,gain:26,damping:7,limit:15}
 const {abs,min,max,sin,cos,hypot}=Math
 const clamp=(x,l,h)=>max(l,min(h,x))
 export {heightField} from './height.js'
@@ -56,8 +60,15 @@ function treadHeight(h,x,z,fx,fz,{radius,width}){
   return top
 }
 
-export function steerAngle(steer,x,z,{wheelbase}=summit){
-  return z>0?0:Math.atan2(wheelbase*Math.tan(steer),wheelbase+x*Math.tan(steer))
+// With `rearSteer` the back wheels turn the other way, most near full lock, so a
+// long truck turns tight at a crawl and stays calm when fast.
+export function steerAngle(steer,x,z,{wheelbase,rearSteer=0}=summit){
+  if(z>0){
+    if(!rearSteer)return 0
+    const back=rearSteer*steer*min(1,abs(steer)/.5)
+    return -Math.atan2(wheelbase*Math.tan(back),wheelbase+x*Math.tan(back))
+  }
+  return Math.atan2(wheelbase*Math.tan(steer),wheelbase+x*Math.tan(steer))
 }
 
 // A wild motor can throw a car up a wall. Jumps stay below this climb rate, m/s.
@@ -82,7 +93,7 @@ export class Crawler {
     this.v=new V()
     this.omega=new V()
     this.driftMix=this.steer=this.drive=this.spin=this.throttle=0
-    this.course=yaw;this.bend=this.grace=0
+    this.course=yaw;this.bend=this.grace=0;this.pop=null
     this.airTime=this.airControl=0
     this.rolling=false;this.heldSide=0
     this.wheels=corners.map(([x,z])=>({x,z,speed:0,spin:0,reaction:0,slip:0,length:this.model.droop-9.81/(4*this.model.spring),load:0,shear:new V()}))
@@ -127,12 +138,12 @@ export class Crawler {
     this.grace=drift&&!racing?SLIDE.grace:max(0,this.grace-dt)
     const start=this.grace&&!low&&gas>.3&&abs(steering)>.25&&steering*slipAngle> -.02?1:0
     this.driftMix=drift?min(1,this.driftMix+14*dt):max(min(max(carry,start),this.driftMix),this.driftMix-7*dt)
-    const profile=this.model.handling
+    const profile=this.model.handling,feel=this.model.slide??SLIDE
     const slew=d.rate*dt*(!steering&&profile?profile.center:1)
     // In a truck's slide the front wheels follow the way it travels, so they do
     // not plough off the speed.
     const follow=racing||steering*slipAngle<0?0:this.driftMix,turned=steering*lock
-    this.steer+=clamp(turned+(clamp(-SLIDE.follow*slipAngle,-d.lock,d.lock)-turned)*follow-this.steer,-slew,slew)
+    this.steer+=clamp(turned+(clamp(-(feel.follow??SLIDE.follow)*slipAngle,-d.lock,d.lock)-turned)*follow-this.steer,-slew,slew)
     if(profile)gas*=1-profile.expo*max(0,1-2*abs(gas))**2
     this.throttle+=clamp(gas-this.throttle,-d.ramp*dt,d.ramp*dt)
     if(brake&&!drift||!gas)this.throttle=0
@@ -188,7 +199,7 @@ export class Crawler {
       w.shear.projectOnPlane(n).addScaledVector(forward,slip*dt).addScaledVector(side,lateral*dt)
         .multiplyScalar(1/(1+abs(w.speed)*dt/PATCH))
       const rear=sliding&&w.z>0
-      const slide=rear?(this.driftMix*(racing?.68-.53*slideAssist:SLIDE.loose)+(1-this.driftMix)*.18*min(1,pace/8)*abs(this.throttle*steering)):0
+      const slide=rear?(this.driftMix*(racing?(this.model.slide?.loose??.68)-.53*slideAssist:feel.loose??SLIDE.loose)+(1-this.driftMix)*(this.model.tail??.18)*min(1,pace/8)*abs(this.throttle*steering)):0
       const limit=hold*(1-slide)*tractionLimit(w.load,d.grip,patchGrip(h.grip,X,Z,fx,fz,this.model.width),slip,lateral,speed)
       const stiffness=d.stiffness??105
       const tire=w.shear.clone().multiplyScalar(-stiffness).addScaledVector(forward,-4*slip).addScaledVector(side,-5*lateral)
@@ -215,8 +226,8 @@ export class Crawler {
         // natural tumbling, gravity and collision impulses remain untouched.
         const right=new V(1,0,0).applyQuaternion(q)
         const rate=omega.dot(right)*Math.sign(this.airControl)
-        const authority=clamp(1-rate/AIR_PITCH.rate,0,1)
-        torque.addScaledVector(right,this.model.inertia[0]*AIR_PITCH.acceleration*this.airControl*authority)
+        const quick=this.model.air??1,authority=clamp(1-rate/(AIR_PITCH.rate*quick),0,1)
+        torque.addScaledVector(right,this.model.inertia[0]*AIR_PITCH.acceleration*quick*this.airControl*authority)
       }
       // Positive input tilts left, like steering. Once used, centering the
       // stick stops the roll where it is. Untouched jumps tumble naturally.
@@ -241,8 +252,23 @@ export class Crawler {
     else if(this.driftMix){
       // A truck is guided only while it slides.
       const support=this.driftMix*min(1,this.wheels.reduce((n,w)=>n+w.load,0)/9.81)
-      torque.y+=this.model.inertia[1]*support*swing(this,steering,slipAngle,dt)
+      torque.y+=this.model.inertia[1]*support*swing(this,steering,slipAngle,dt,SLIDE.limit,feel.angle??SLIDE.angle)
     }else{this.course=Math.atan2(-v.x,-v.z);this.bend=0}
+    if(this.model.wheelie&&grounded&&!low){
+      const push=clamp(this.throttle,0,1),lean=Number.isFinite(airPitch)?clamp(airPitch,-1,1):0
+      if(push<.2)this.pop=null
+      else if(this.pop===null)this.pop=ground<WHEELIE.pace?WHEELIE.time:0
+      else this.pop=max(0,this.pop-dt)
+      const rear=this.wheels.some(w=>w.z>0&&w.load>0),want=(lean>.2?WHEELIE.hold*lean:lean< -.2||!this.pop||abs(steering)>.6?0:WHEELIE.pop)*push*this.model.wheelie
+      if(rear&&want&&up.y>.4&&!this.driftMix){
+        const right=new V(1,0,0).applyQuaternion(q),slope=Math.asin(clamp(nose.y,-1,1))
+        torque.addScaledVector(right,this.model.inertia[0]*clamp((want-slope)*WHEELIE.gain-omega.dot(right)*WHEELIE.damping,slope>want?-WHEELIE.limit:0,WHEELIE.limit))
+        // With the front wheels off the ground, lean steers.
+        if(this.wheels.every(w=>w.z>0||!w.load))torque.y+=this.model.inertia[1]*clamp((steering*1.1-omega.y)*6,-8,8)
+      }
+    }
+    // Wings press the car down harder the faster it goes.
+    if(this.model.downforce&&grounded&&up.y>.3)force.addScaledVector(up,-min(9,this.model.downforce*ground*ground))
     // Leave slow cross-axle flex free. Dampen rapid loaded roll in turns,
     // never apply a righting torque in the air or once on the door.
     if(profile&&grounded&&up.y>.55&&abs(this.steer)>.02){

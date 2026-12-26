@@ -251,7 +251,6 @@ export const shockLinks=(name,parts,list,near)=>[
 export function link(m,r,tone,{ends=1.9,flats=true}={}){
  const g=new T.Group(),caps=new T.Group()
  rod(g,tone,r,[0,0,.06*10],[0,0,9.4],14)
- for(const s of [0,1])void s
  ball(caps,m.nylon,[0,0,0],r*ends);lathe(caps,m.nylon,[0,0,0],[0,0,1],[[r*1.25,0],[r*1.3,r*4.6],[r*.9,r*5]],12)
  barrel(caps,m.steel,[0,0,0],[1,0,0],r*.7,r*ends*2.15,10)
  if(flats)barrel(caps,m.steel,[0,0,r*5.6],[0,0,1],r*1.35,r*1.1,6)
@@ -447,4 +446,3 @@ function mirrored(g){
  if(!mirrors.has(g)){const c=g.index?g.toNonIndexed():g.clone();c.applyMatrix4(N.makeScale(-1,1,1));flip(c);mirrors.set(g,c)}
  return mirrors.get(g)
 }
-// Hands of a driver figure and the like follow nothing: they are part of the body.

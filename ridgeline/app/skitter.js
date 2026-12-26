@@ -88,7 +88,7 @@ function tub(p,m){
 }
 function wing(m){
  const p=new T.Group(),skin=m.wingTone,span=196,at=(k,o,y,z,w=span)=>{const g=group(p,0,y,z);g.rotation.x=k;plate(g,skin,'x',o,[0,0,0],w,{bevel:0});return g}
- const main=at(.2,aerofoil(74,5,7),152,178),flap=at(.72,aerofoil(28,3,3),142,250);void main;void flap
+ at(.2,aerofoil(74,5,7),152,178);at(.72,aerofoil(28,3,3),142,250)
  for(let i=-4;i<=4;i++)if(abs(i)<4)plate(p,skin,'x',[[186,143],[212,136],[246,132],[250,144],[214,142]],[i*22,0,0],1.6,{round:1})
  for(const s of [-1,1]){
   plate(p,m.plateTone,'x',[[170,130],[246,120],[284,132],[284,172],[262,176],[176,160]],[s*(span/2+1.4),0,0],2.6,{round:7,bevel:.5});for(const [z,y] of [[190,147],[226,140],[258,143]])screw(p,m.steel,[s*(span/2+2.8),y,z],[s,0,0],2)
