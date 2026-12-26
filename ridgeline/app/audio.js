@@ -1,7 +1,6 @@
 // Sound of the vehicle, the ground under it and the place around it.
-// Recordings and modelled loops come from sounds/, see tools/build-sounds.py.
-// Loops hold what a part does in one turn. Playing them faster or slower follows
-// the simulation, and fixed filters after them are the body it all sits in.
+// See tools/build-rc-audio.py and tools/build-sounds.py for the sample banks.
+// Playback speed follows the simulation. Fixed filters model body resonances.
 import {hits} from './sounds/hits.js'
 import {clips} from './sounds/items.js'
 import {raceBand} from './music.js'
@@ -26,13 +25,12 @@ const materials={cone:['plastic',.8],bigcone:['plastic',.6],placard:['wood',1.1]
  bottle:['plastic',.7],pipe:['plastic',.65],stick:['wood',1.5],bone:['plastic',.9],sandal:['soft',.9],
  baseball:['wood',1.5],spray:['tin',.8],tape:['plastic',1.1],tin:['tin',1],polish:['tin',1.3],branch:['wood',1.3],trowel:['tin',1.5],gloves:['soft',.8],flag:['wood',1.8],lime:['soft',1.3],lemon:['soft',1.2],apple:['wood',1.3],
  carton:['wood',.62],jar:['glass',.8],mug:['pot',1.25],cloth:['soft',.6],toy:['plastic',1.05]}
-// How each kind of motor behaves: turns per second at idle and at full speed,
-// the speed its loop was built at, and the shell's resonances.
+// Electric recordings have a narrower natural pitch range than combustion loops.
 const voices={
- crawler:{loop:'brushed',base:100,idle:16,top:215,level:.5,body:[[430,2.4,7],[1050,3,6],[2700,3,3]]},
+ crawler:{loop:'brushed',floor:.44,range:.8,level:.55,body:[[430,1.6,3],[1050,2,-1]]},
  // One bang per turn of the crank. The gearbox keeps it between the shift points.
  twostroke:{loop:'twostroke',base:75,idle:23,top:148,level:.5,cogs:[.17,.27,.39,.54,.74,1],body:[[230,2.2,5],[520,2.6,6],[1350,2.4,4]]},
- road:{loop:'brushless',base:150,idle:24,top:390,level:.44,body:[[620,2.4,5],[1700,3,5],[3600,3,3]]},
+ road:{loop:'brushless',floor:.49,range:1.05,level:.5,body:[[620,1.8,3],[1700,2,-1]]},
  // A four-stroke single idles at a stop, and its belt drive lets it rev ahead of the wheels.
  thumper:{loop:'thumper',base:60,idle:21,top:104,level:.6,engine:true,body:[[120,1.6,4],[330,2.4,4],[1250,2.5,2]]}
 }
@@ -124,9 +122,6 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
  }
  const servo=loop('servo'),scuff=loop('scuff'),slide=loop('slide'),wind=loop('wind')
  const rotor=loop('rotor'),helimotor=loop('helimotor'),prop=loop('prop')
- // The speed controller chops the current. It sings when a motor pulls without turning.
- const chop=node('Oscillator',{type:'triangle',frequency:1950}),chopLevel=node('Gain',{gain:0})
- chain(chop,chopLevel,dry);chop.start();running.add(chop)
  const rolls={}
  let before=null,steer=0,gear,body='',lastHit=-9,lastLand=-9,lastTick=0,air=0,cog=0,lengths=[],travelled=0,next=.3,depth=0,wrecked=false,loaded=false,attached=false
  let ground='dirt',groundClock=0,flutter=0
@@ -149,7 +144,7 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
  }
  function quietCars(){
    for(const s of Object.values(shells)){s.motor(0);s.gears(0)}
-   servo(0);scuff(0);slide(0);set(chopLevel.gain,0)
+   servo(0);scuff(0);slide(0)
  }
  function quietAircraft(){rotor(0);helimotor(0);prop(0)}
  // Tires on whatever is underneath, from separate crunches at a crawl to a steady roar.
@@ -185,15 +180,20 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
      gears(unit(rpm*11)*(.03+.09*rpm),.5+rpm*1.2,undefined,.05)
      set(cover,1500+2600*unit(revs)+5200*throttle)
    }else{
-   const turns=v.idle*unit(rpm*12)+(v.top*rpm)*[1,.82,1.25,1.45,1.7][pick.motor??0]-load*7+(.5+rpm*2.2)*(.8*Math.sin(flutter*9.1)+.6*Math.sin(flutter*23.7))
-   const revs=v.engine?v.idle+(v.top-v.idle)*min(1.05,.5*throttle+.5*rpm)+.7*Math.sin(flutter*9.1)+.5*Math.sin(flutter*23.7):turns
-   // A loaded motor growls. Off the throttle only the gears whir down.
-   const turning=v.engine?1:unit(rpm*11),force=.16+.36*throttle+.4*load+.42*unit(rpm)*(.2+.8*throttle)
-   motor(turning*force*v.level,revs/v.base,undefined,.03)
-   gears(unit(rpm*11)*(.05+.16*rpm+.13*load)*(kind==='road'?.45:1),.35+rpm*(low?1:1.35),undefined,.04)
-   set(cover,1700+4200*unit(rpm)+4300*load)
+     const force=.16+.36*throttle+.4*load+.42*unit(rpm)*(.2+.8*throttle)
+     if(v.engine){
+       const revs=v.idle+(v.top-v.idle)*min(1.05,.5*throttle+.5*rpm)+.7*Math.sin(flutter*9.1)+.5*Math.sin(flutter*23.7)
+       motor(force*v.level,revs/v.base,undefined,.03)
+     }else{
+       // Limit transposition so even upgraded pinions retain the recorded texture.
+       const trim=[1,.93,1.06,1.1,1.14][pick.motor]??1
+       const rate=v.floor+v.range*min(1.1,rpm)*trim-.055*load
+       motor(unit(rpm*11)*force*v.level,rate,1500+4600*unit(rpm)+1700*load,.045)
+     }
+     // A freewheeling transmission stays audible after throttle release.
+     gears(unit(rpm*11)*(.05+.16*rpm+.13*load)*(kind==='road'?.45:1),.42+rpm*(low?.83:1.12),undefined,.04)
+     set(cover,v.engine?1400+7500*unit(rpm)+900*load:1700+4200*unit(rpm)+4300*load)
    }
-   set(chopLevel.gain,kind!=='crawler'?0:.011*throttle*(1-unit(rpm*2.5)))
    const contact=unit(s.wheels.reduce((n,w)=>n+w.load,0)/9.81)
    const slip=max(0,...s.wheels.map(w=>w.load?w.slip:0))
    tires(speed,contact,slip,dt)
@@ -317,12 +317,19 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
      echo.buffer=ir
    }
  }
- // The start box at a real RC track: a short tone per light, then a long one.
+ // Keep race timing and rumble in sync with the existing cue calls.
  function tone(pitch,length){
-   const t=ctx.currentTime,o=node('Oscillator',{type:'square',frequency:pitch}),gain=node('Gain',{gain:0})
-   chain(o,node('BiquadFilter',{type:'lowpass',frequency:pitch*3,Q:.5}),gain,dry)
-   gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.16,t+.004);gain.gain.setValueAtTime(.16,t+length);gain.gain.linearRampToValueAtTime(0,t+length+.03)
-   o.start(t);o.stop(t+length+.05)
+   if(length>.3){
+     // Gate release, then the latch bouncing back.
+     hit('shift',1.05,.82)
+     hit('plastic',.78,.68,0,.028)
+     hit('shift',.55,1.32,0,.105)
+   }else if(pitch===660){
+     hit('shift',.72,1.04)
+   }else{
+     hit('plastic',.42,pitch/1050)
+     hit('shift',.32,pitch/1150,0,.018)
+   }
  }
  for(const name of ['hits',...loops])ready(name)
  // WebKit needs a source started synchronously within the tap, before

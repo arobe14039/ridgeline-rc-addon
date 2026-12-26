@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.96.0
+
+- Electric trucks, racers and aircraft now use real recordings of RC vehicles and small mechanisms. Steering servos, gear noise and motor pitch follow the vehicle as you drive.
+- The race countdown clicks like a start gate, with a double clack at launch. Lap and boost cues now use mechanical sounds too.
+
 ## 1.95.0
 
 **Races have a Kitchen track of their own: the Kitchen Grand Prix.**

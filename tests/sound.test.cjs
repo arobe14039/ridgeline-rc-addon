@@ -77,6 +77,11 @@ const {writeFileSync}=require('node:fs')
    console.log(name.padEnd(20),'start',db(r.early.rms),'end',db(r.late.rms),'peak',db(r.all.peak),'centre',Math.round(r.early.centre),'to',Math.round(r.late.centre))
    return r
  }
+ const gate=await render('start-gate',{seconds:4,script:(s,t,m)=>{
+   const light=Math.floor(t)
+   if(light!==s.light){s.light=light;light===3?m.tone(1320,.6):m.tone(660,.16)}
+ }})
+ assert.ok(gate.all.peak>.12,'start gate is audible')
  // Full throttle from a stop.
  const launch=(s,t)=>{const top=s.model.drive.high,k=Math.min(1,t/2.4);s.throttle=1;s.drive=top*k;s.v.z=-s.drive*.96;s.wheels.forEach(w=>w.slip=.2)}
  const count=await page.evaluate(()=>fleetSize)
