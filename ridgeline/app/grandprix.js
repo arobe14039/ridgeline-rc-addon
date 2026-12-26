@@ -3,6 +3,7 @@
 // Distances run from the start line. One unit is about 3.5 cm.
 import {layTrack} from './racetrack.js'
 import {wildlife} from './clutter.js'
+import {circuit,glide} from './airshow.js'
 const {abs,max,sin,cos}=Math
 export const COURSE=5
 // The toaster stands in the middle of the road, in a stretch twice as wide.
@@ -76,12 +77,17 @@ export const loose=[
 // ---- What moves round the track -----------------------------------------------------
 export const life=wildlife({
  rails:{x:-62,r:7,z0:22,z1:34},
+ // In step with each other, so they never meet: see airshow.js.
  flights:{
-   redplane:t=>[62*sin(t*.17),17+3*sin(t*.31),4+58*sin(t*.34+.5)],
-   woodplane:t=>[-58+34*cos(t*.17),16+2*sin(t*.4),6+30*sin(t*.17)],
-   dart:t=>[26+40*cos(t*.29),13+2.6*sin(t*.58+1)+.7*sin(t*1.9),36+22*sin(t*.29)]
+   redplane:circuit({speed:16,laps:1250,rolls:[.02],points:[[0,20,5],[36,19,-30],[66,19,-54],[92,23,-30],[92,22,20],[66,18,52],[34,19,40],[0,20,5],[-36,18,-28],[-66,19,-54],[-94,23,-28],[-94,22,24],[-66,18,54],[-34,19,38]]}),
+   woodplane:circuit({speed:10.5,laps:2250,late:8.4,seed:1,points:[[-24,17,6],[-32,15,30],[-54,17,38],[-80,15,30],[-94,17,6],[-82,15,-22],[-58,18,-34],[-36,16,-22]]}),
+   dart:glide({gap:28.8,throws:[
+     {from:[138,27,26],heading:-1,speed:12,bends:[[1,.06],[5,-.06],[9,.05]],drop:15.5},
+     {from:[52,27,-114],heading:.55,speed:12.5,bends:[[1.5,-.08],[6,.08]],drop:15.5},
+     {from:[-26,27,104],heading:-2.2,speed:12,bends:[[1,-.05],[5,.1],[9,-.08]],drop:15.5}
+   ]})
  },
- rounds:[[[31,5.4,6],[27,2.6,-6],[35,2.6,-12]],[[-40,3.4,40],[-28,3.4,34],[-18,3,42]],[[75,2.6,20],[78,4.2,2],[73,2.8,-12]],[[31,5.4,6],[33,3,-24],[29,2.6,-16]]],
+ rounds:[[[31,4.15,6],[26.7,1.54,-29.2],[40.6,2.89,-52]],[[-12,3.52,29],[-8,2.6,18],[-25,3.57,2],[-30,1.53,8]],[[74,4.5,34],[76,6.73,46],[79,3.07,5],[76,3.33,-9]],[[1,2.65,24],[-12,.9,3],[19,1.85,47.9]]],
  hives:[[31,6,6],[31,6,6],[31,6,6],[75,4,20],[75,4,20],[-28,4,34],[-28,4,34]],
  steam:[[31,5.2,7],[-17,5.4,-38]]
 })

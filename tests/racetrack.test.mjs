@@ -119,8 +119,18 @@ test('the walls turn a car back along the road at any speed, all the way round',
 })
 
 test('nothing in the air comes down on the road, and the train keeps off it',()=>{
- for(const [id,flight] of Object.entries(life.flights))for(let t=0,last=flight(0);t<300;t+=.1){
-   const [x,y,z]=flight(t);assert.ok(y>height(x,z)+5,`${id} at ${t}`);assert.ok(hypot(x-last[0],y-last[1],z-last[2])<3,id+' jumps');last=[x,y,z]
+ for(const [id,flight] of Object.entries(life.flights))for(let t=0,last=null;t<300;t+=.1){
+   const at=flight(t),{x0,x1,z0,z1}=kitchen.bounds
+   // Between two darts there is nothing in the air.
+   if(!at){assert.equal(id,'dart');last=null;continue}
+   const [x,y,z]=at
+   if(x>x0&&x<x1&&z>z0&&z<z1)assert.ok(y>height(x,z)+5,`${id} at ${t}`)
+   if(last)assert.ok(hypot(x-last[0],y-last[1],z-last[2])<3,id+' jumps')
+   last=at
+ }
+ for(let t=0;t<43200;t+=.7){
+   const at=Object.values(life.flights).map(flight=>flight(t))
+   for(const [a,b] of [[0,1],[0,2],[1,2]])if(at[a]&&at[b])assert.ok(hypot(...at[a].map((v,k)=>v-at[b][k]))>6,`${a} and ${b} meet at ${t}`)
  }
  for(let s=0;s<life.railLength;s+=.5){const {x,z}=life.railAt(s),n=kitchen.near(x,z);if(n)assert.ok(n.off>n.p.right+1||-n.off>n.p.left+1,'train on the road at '+s)}
 })
