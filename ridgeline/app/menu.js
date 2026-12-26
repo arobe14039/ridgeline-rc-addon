@@ -95,6 +95,42 @@ export function button(label,run,{icon,detail,id,pressed,lead}={}){
  b.onclick=run
  return b
 }
+// A setting on one row: its name on the left, its value on the right. A press
+// moves to the next value, and a controller can also push left or right.
+// Without a value the row is an action.
+export function choice(label,value,run,{id,detail,icon}={}){
+ const b=document.createElement('button'),name=document.createElement('span'),now=document.createElement('b')
+ b.className='choice';name.textContent=label;now.textContent=value??''
+ if(id)b.id=id
+ if(detail){const small=document.createElement('small');small.textContent=detail;name.append(' ',small)}
+ if(icon)b.innerHTML='<svg class="ic"><use href="#i-'+icon+'"/></svg>'
+ b.append(name,' ',now)
+ b.onclick=e=>run(1,e)
+ if(value!==null)b.turn=run
+ else b.classList.add('action')
+ return b
+}
+export const setChoice=(b,value)=>{b.lastChild.textContent=value}
+// The value `by` places along, round the ends.
+export const cycle=(list,now,by)=>list[(list.indexOf(now)+by+list.length)%list.length]
+// Which buttons select and go back, for a controller and for a keyboard. A
+// screen with nothing behind it names the menu button instead.
+export function prompts(menu=false){
+ const box=document.createElement('div')
+ box.className='prompts';box.setAttribute('aria-hidden','true')
+ box.innerHTML='<span class="pad"><b class="a">A</b>Select</span>'+(menu?'<span class="pad"><b>☰</b>Menu</span>':'<span class="pad"><b class="b">B</b>Back</span>')+'<span class="keys"><kbd>↑</kbd><kbd>↓</kbd>Move</span><span class="keys"><kbd>Enter</kbd>Select</span><span class="keys"><kbd>Esc</kbd>'+(menu?'Menu':'Back')+'</span>'
+ return box
+}
+// Arrow keys for a small dialog, so a TV remote can leave the text field.
+export function arrows(dialog){
+ dialog.addEventListener('keydown',e=>{
+   const dx=(e.key==='ArrowRight')-(e.key==='ArrowLeft'),dy=(e.key==='ArrowDown')-(e.key==='ArrowUp'),now=document.activeElement
+   if(!dx&&!dy||dx&&now.matches('input,select')||dy&&now.matches('select')&&e.altKey)return
+   const list=[...dialog.querySelectorAll('button:enabled,input,select')].filter(visible)
+   e.preventDefault()
+   list[nextInRows(list.map(b=>b.getBoundingClientRect()),list.indexOf(now),dx,dy)]?.focus()
+ })
+}
 // A titled group. Returns the grid so callers can append more buttons.
 export function section(pane,title,buttons=[],className='grid'){
  const box=document.createElement('div'),grid=document.createElement('div')
@@ -133,7 +169,7 @@ export function createMenu(){
    if(next?.role==='tab'&&next.dataset.tab!==current)select(next.dataset.tab)
  }
  function step(by){
-   if(panel.classList.contains('compact'))return
+   if(panel.matches('.compact,.solo'))return
    // A race hides some tabs.
    const open=tabs.filter(t=>t.getClientRects().length),at=open.findIndex(t=>t.dataset.tab===current)
    select(open[(at+by+open.length)%open.length].dataset.tab)
@@ -142,7 +178,7 @@ export function createMenu(){
  // Start on the current vehicle or course, or else the first button.
  function enter(){
    const list=inside(),el=list.find(b=>b.matches('#vehicles [aria-pressed=true],#courses [aria-pressed=true]'))||list[0]
-   if(el){el.focus({preventScroll:true});el.scrollIntoView({block:'nearest'})}
+   if(el){el.focus({preventScroll:true});if(!document.body.matches('.touch:not(.controller)'))el.scrollIntoView({block:'nearest'})}
    else document.activeElement?.blur()
  }
  // A controller stays inside the open tab. LB, RB and B do the rest.
@@ -151,6 +187,7 @@ export function createMenu(){
    const list=inside(),scroll=()=>{if(dy)body.scrollTop+=dy*body.clientHeight*.4}
    if(!list.length)return scroll()
    if(regain(list))return
+   if(dx&&selected().turn)return selected().turn(dx)
    const now=selected(),r=now.getBoundingClientRect(),view=body.getBoundingClientRect()
    // Text past the last button was scrolled into view. Come back to the button.
    if(dy<0&&r.bottom<view.top+8||dy>0&&r.top>view.bottom-8)return now.scrollIntoView({block:'nearest'})

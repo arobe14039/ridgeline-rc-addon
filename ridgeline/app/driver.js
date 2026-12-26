@@ -1,5 +1,6 @@
 // Who is driving: a name shown to others, and a private id that ties this
 // seat's times to it. The name is asked once, before the first game.
+import {arrows} from './menu.js'
 const MAX=16
 const first=['Rowdy','Dusty','Muddy','Turbo','Lucky','Rusty','Sideways','Midnight','Gravel','Full-Send']
 const last=['Badger','Coyote','Otter','Lizard','Goat','Beetle','Falcon','Gecko','Moose','Fox']
@@ -48,6 +49,7 @@ export function createDriver(guest,changed){
  }
  $('driverForm').onsubmit=e=>{e.preventDefault();save()}
  $('driverCancel').onclick=()=>dialog.close()
+ arrows(dialog)
  // Typing must not steer, shift or join split screen.
  for(const type of ['keydown','keyup'])dialog.addEventListener(type,e=>e.stopPropagation())
  return {prefix,player,ask,get name(){return name},get open(){return dialog.open},

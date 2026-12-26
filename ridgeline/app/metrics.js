@@ -1,3 +1,4 @@
+import {choice,setChoice,arrows} from './menu.js'
 // Local diagnostics. No room identifiers or telemetry leave the device.
 export function summary(values){
  if(!values.length)return null
@@ -63,13 +64,13 @@ export function diagnostics(gl,context,glance,route,guest){
    if(b)paint(b)
  }
  function paint(b){
-   b.textContent='FPS overlay · '+(visible?'On':'Off')
+   setChoice(b,visible?'On':'Off')
    b.setAttribute('aria-pressed',String(visible))
  }
  // The switch in Settings. It is rebuilt each time the menu opens.
  function menu(container){
-   const b=document.createElement('button')
-   b.id='perfSwitch';b.title='Click or press F9 to change.';b.onclick=toggle
+   const b=choice('FPS overlay','',toggle,{id:'perfSwitch',detail:'Frame rate and timing while you drive'})
+   b.title='Click or press F9 to change.'
    paint(b);container.append(b)
  }
  const fields=Object.fromEntries([...box.querySelectorAll('[data-perf]')].map(e=>[e.dataset.perf,e]))
@@ -107,6 +108,7 @@ export function diagnostics(gl,context,glance,route,guest){
    if(!completed)result.textContent=describe(report())
    dialog.showModal()
  }
+ arrows(dialog)
  byId('perfToggle').onclick=toggle
  byId('perfClose').onclick=()=>dialog.close()
  byId('perfReset').onclick=()=>{reset();result.textContent='Samples cleared'}

@@ -207,8 +207,8 @@ export function createRumble(key='rumble',now=()=>performance.now()){
    pulse:feel.pulse,knock:feel.knock,clear:feel.clear,
    available:pad=>!!usable(pad),
    get name(){return strengths[level][0]},
-   next(){
-     level=(level+1)%strengths.length
+   next(by=1){
+     level=(level+by+strengths.length)%strengths.length
      try{localStorage.setItem(key,strengths[level][0])}catch{}
      feel.clear();inUse=true
      // Let the new strength be felt.
