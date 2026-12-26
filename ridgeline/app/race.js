@@ -112,11 +112,20 @@ export const standings=list=>[...list].sort((a,b)=>{
 })
 export const nth=n=>n+(['th','st','nd','rd'][n%100>10&&n%100<14?0:n%10]??'th')
 
+// Where to be across the road to get round what stands in it, for `side` as
+// asked. Starts in time to move over.
+export function aside(track,at,side,room=1.6,soon=36){
+ for(const [from,to,half,way] of track.layout?.islands??[]){
+   const d=((at-from+soon)%track.length+track.length)%track.length
+   if(d<to-from+soon+2&&abs(side)<half+room)return (abs(side)>.5?Math.sign(side):way)*(half+room)
+ }
+ return side
+}
 // Drives a car along the road. `pace` scales how hard it pushes, `side` is how
 // far right of the middle it keeps.
 export function racingLine(track,car,tracker,pace=1,side=0){
  const {path}=track,n=path.length
- tracker.find(car.p)
+ side=aside(track,tracker.find(car.p).distance,side)
  const speed=hypot(car.v.x,car.v.z),spacing=track.length/n
  const ahead=d=>path[(tracker.at+max(1,round(d/spacing)))%n]
  const q=ahead(2.4+speed*.32)

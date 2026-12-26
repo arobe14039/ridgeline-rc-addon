@@ -1,7 +1,7 @@
 // Race items: what they are, who gets which, and what happens to them on the
 // road. The room server runs createItems. Cars only report where they are.
 // No renderer or DOM imports, and nothing here may import physics.js.
-import {tracks,roadSpot,roadHalf,Tracker,progress} from './race.js'
+import {tracks,roadSpot,roadHalf,aside,Tracker,progress} from './race.js'
 import {LAST,knocks} from './effects.js'
 import {playHeight} from './playroom.js'
 export {LAST}
@@ -276,6 +276,13 @@ export function createItems({course,pace,level=0,open=true,random=Math.random}){
        say('bounce',m.id)
        if(++m.bounces>9)return false
      }
+     // Nor through what stands in the road: back the way it came.
+     const along=m.dx*p.dx+m.dz*p.dz
+     if(track.layout?.islands.some(([from,to,wide])=>abs(off)<wide+.4&&(along>0?p.distance>=from-.4&&p.distance<from+4:p.distance<=to+.4&&p.distance>to-4))){
+       m.dx-=2*along*p.dx;m.dz-=2*along*p.dz
+       say('bounce',m.id)
+       if(++m.bounces>9)return false
+     }
      m.a=atan2(-m.dx,-m.dz)
      for(const c of order)if((c.car!==m.by||now>m.own)&&abs(c.p.y-(flat?c.p.y:m.level))<1.7&&near(m.was,m,c.p)<1.3&&(guarded(c,m,now)||strike(c,'bump','band',m.by,now)))return false
      return !snag(m,now)
@@ -298,8 +305,8 @@ export function createItems({course,pace,level=0,open=true,random=Math.random}){
    const wanted=gap<0?pace*.25:max(target?hypot(target.vx,target.vz)*1.35:0,pace*(m.kind==='vacuum'?2:1.5))
    m.speed+=clamp(wanted-m.speed,-pace*4*dt,pace*2.5*dt)
    m.at=(m.at+m.speed*dt)%L
-   const goal=target&&gap<pace*.7?sideOf(target):0
-   m.side+=clamp(goal-m.side,-6*dt,6*dt)
+   const goal=target&&gap<pace*.7&&!track.layout?.islands.some(([from,to])=>m.at>from-30&&m.at<to)?sideOf(target):aside(track,m.at,0,1)
+   m.side+=clamp(goal-m.side,-8*dt,8*dt)
    const {x,z,y,a}=roadSpot(track,m.at,m.side)
    Object.assign(m,{x,z,y:flat?null:deck({x,z,y}),level:y-.5,a})
    for(const c of order){

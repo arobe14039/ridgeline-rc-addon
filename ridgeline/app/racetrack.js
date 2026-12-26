@@ -148,5 +148,14 @@ export function layTrack({corners,start,wide,left,right,lift,bank,ramps=[],humps
    rig.omega.x-=fx*roll*k;rig.omega.z-=fz*roll*k
    return max(0,out)
  }
- return {path,length,start,near,level,ground,rough,rails,islands,ramps,bounds}
+ // Moves a camera out of what stands in the road, to the side it is on. It
+ // starts early, so a camera that follows a car past it glides out.
+ function aside(p){
+   const s=near(p.x,p.z);if(!s)return
+   for(const [from,to,half] of islands){
+     const d=s.p.distance+s.along,t=min(ease((d-from+9)/7),ease((to+9-d)/7)),need=(half+1.1)*t-abs(s.off)
+     if(need>0){const k=need*(s.off<0?-1:1);p.x-=s.p.dz*k;p.z+=s.p.dx*k}
+   }
+ }
+ return {path,length,aside,start,near,level,ground,rough,rails,islands,ramps,bounds}
 }

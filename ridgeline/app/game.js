@@ -1826,6 +1826,7 @@ function flightCamera(dt,touring){
  lookTarget.set(x-3.2*sin(t),sim.p.y+.5+flightClimb*2.2,z-3.2*cos(t))
 }
 function keepCameraInside(){
+ if(course===GRANDPRIX)grandprix.aside(cam.position)
  if(course!==2)return
  const w=roomWidth/2-1.4,d=roomDepth/2-1.4
  cam.position.x=max(-w,min(w,cam.position.x))

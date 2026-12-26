@@ -67,7 +67,7 @@ const credits=`Ridgeline RC is an independent game. It is not made, sponsored or
 ## Real objects
 - Groceries, crockery and toys in the Kitchen: Google Scanned Objects by Google Research, licensed under CC BY 4.0 (creativecommons.org/licenses/by/4.0). Shapes simplified, pictures made smaller, some sets split and some sizes changed.
 - Coffee cans, oranges, food cans, mustard, sugar, gelatin box and puzzle cube: Yale-CMU-Berkeley (YCB) Object and Model Set, licensed under CC BY 4.0 (creativecommons.org/licenses/by/4.0). Shapes simplified and colors adjusted.
-- Garden objects, plants, rocks, cakes, fruit, tires, skies and surfaces: Poly Haven (polyhaven.com), public domain (CC0).
+- Garden objects, plants, rocks, cakes, fruit, brass pans, tires, skies and surfaces: Poly Haven (polyhaven.com), public domain (CC0).
 
 ## Sounds
 Kenney (kenney.nl) and authors on OpenGameArt and Freesound, public domain (CC0).
