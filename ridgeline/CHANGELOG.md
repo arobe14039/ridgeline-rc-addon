@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.91.2
+
+- Moving through a menu with a controller no longer changes or gets stuck on settings with several values, such as **Front diff**, **Text size**, **Volume**, **Rumble** and **Weather**. Press **A** to open one, left or right to change it, and **A** to keep it. **B** brings the old value back.
+- With a mouse or a finger, those settings have an arrow on each side of the value, so you can also go back.
+
 ## 1.91.1
 
 - The **Garage** button shows a garage door instead of a wrench.

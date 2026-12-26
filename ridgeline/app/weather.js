@@ -366,7 +366,7 @@ export function createWeather(scene,sun,ambient){
  }catch{}
  function menu(container){
   const buttons=[
-   choice('Weather','',by=>{mode=(mode+by+3)%3;labels();try{localStorage.weather=names[mode]}catch{}}),
+   choice('Weather','',by=>{mode=(mode+by+3)%3;labels();try{localStorage.weather=names[mode]}catch{}},{turns:true}),
    choice('Lightning','',()=>{flashes=!flashes;labels();try{localStorage.lightning=flashes?'on':'off'}catch{}})]
   function labels(){
    setChoice(buttons[0],names[mode])
