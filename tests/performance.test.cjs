@@ -41,7 +41,7 @@ const assert=require('node:assert/strict')
  await p.waitForURL('**/*benchmark=cup')
  const baseline=new Map()
  for(const preset of ['High','Low']){
- await p.evaluate(value=>localStorage.setItem('ridgeline.graphics',value),preset.toLowerCase())
+ await p.evaluate(value=>localStorage.setItem('ridgeline.level',value),preset.toLowerCase())
  for(const [name,index] of [['cup',1],['ridge',0],['loop',2],['flight',1],['split',1]]){
    await p.goto(url+'/?room=test-'+Date.now()+'&course='+index+'&benchmark='+name)
    await ready()

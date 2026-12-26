@@ -16,7 +16,7 @@ const assert=require('node:assert/strict')
       window.draw=()=>{frame(last+16);return [gl.info.render.calls,gl.info.render.triangles]}`
      await route.fulfill({response,body})
    })
-   await page.addInitScript(()=>{localStorage['ridgeline.graphics']??='high'})
+   await page.addInitScript(()=>{localStorage['ridgeline.level']??='high'})
    const state=()=>page.evaluate(()=>graphicsState())
    await page.goto(process.env.GAME_URL||'http://localhost:3000')
    await page.waitForFunction(()=>window.graphicsState!==undefined)

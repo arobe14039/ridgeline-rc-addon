@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.85.0
+
+- Every device opens on **Auto** graphics once after this update, whatever level it had before. Pick another level in **Settings** afterwards and it is kept.
+
 ## 1.84.0
 
 - New vehicle: the **Paper Plane**, after the DIY kits that turn a folded sheet of A4 into an RC plane. A black clip-on module holds the keel, with two propellers on side arms, struts taped under the wings, a foil battery with red leads and tall spoked wheels. An RC antenna is added.

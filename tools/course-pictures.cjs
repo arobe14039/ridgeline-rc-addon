@@ -36,7 +36,7 @@ window.shoot=({at,camera:[f,s,u],look:[F,S,U],fov})=>{
      if(wanted.length&&!wanted.includes(course))return
      const page=await browser.newPage({viewport:{width:1600,height:900}})
      page.setDefaultTimeout(240000)
-     await page.addInitScript(id=>{localStorage.driverName='Tester';localStorage.rig=id;localStorage['ridgeline.graphics']='high';Date.now=()=>1800000010000},views[course].vehicle)
+     await page.addInitScript(id=>{localStorage.driverName='Tester';localStorage.rig=id;localStorage['ridgeline.level']='high';Date.now=()=>1800000010000},views[course].vehicle)
      await page.route('**/game.js',async r=>{
        const response=await r.fetch()
        await r.fulfill({response,body:(await response.text()).replaceAll('requestAnimationFrame(frame)','').replace('await (quality.post?trailCamera.compile():gl.compileAsync(scene,cam))','')
