@@ -47,6 +47,25 @@ test('a trick in the air boosts on landing, and the car lands level',()=>{
  const t=drive(6);t.run(5);t.sim.v.y=7;t.run(.15);t.run(.02,{brake:true});assert.equal(t.kart.look[2],1);t.run(.3,{airPitch:1,airRoll:1});assert.ok(1-2*(t.sim.q.x**2+t.sim.q.z**2)<.97,'the stick tilts it')
  t.run(1.2,{airPitch:1,airRoll:1});assert.ok(t.news.some(n=>n[0]==='land'));assert.ok(t.news.some(n=>n[0]==='boost'&&n[1]==='trick'));t.run(1);assert.ok(1-2*(t.sim.q.x**2+t.sim.q.z**2)>.9)
 })
+test('low over a bump the button gets a drift ready instead of a stunt',()=>{
+ // A bump throws the car up a little: no stunt, and it lands sliding.
+ for(const up of [1.5,2.5,3.5]){
+   const t=drive(7);t.run(5);t.sim.v.y=up;t.run(.05);assert.ok(!t.sim.wheels.some(w=>w.load>0),'in the air')
+   t.run(.6,{brake:true,steering:1});assert.ok(!t.news.some(n=>n[0]==='trick'),'no stunt at '+up);assert.ok(t.kart.drifting,'drifts at '+up)
+ }
+ // A real jump: a stunt at the top, and a drift ready just before the landing.
+ const t=drive(7);t.run(5);t.sim.v.y=6;t.run(.3);assert.ok(t.kart.airborne)
+ t.run(.75);assert.ok(!t.kart.airborne&&!t.sim.wheels.some(w=>w.load>0));t.run(.4,{brake:true,steering:-1});assert.ok(!t.news.some(n=>n[0]==='trick'));assert.ok(t.kart.drifting)
+})
+test('a slide follows the stick: tight, wide or nearly straight, at full speed',()=>{
+ for(const index of wheeled){
+   const turn=stick=>{const t=drive(index),top=t.run(5);t.run(.3,{steering:1,brake:true});const way=()=>Math.atan2(-t.sim.v.x,-t.sim.v.z),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));let last=way(),sum=0,slip=0
+     for(let i=0;i<12;i++){t.run(.1,{steering:stick,brake:true});const now=way();sum+=wrap(now-last);last=now;slip=wrap(t.sim.yaw-now)}
+     assert.ok(t.speed()>top*.95,vehicles[index].id+' keeps its speed');assert.ok(slip>.2,vehicles[index].id+' hangs its tail out '+slip);return sum}
+   const [out,middle,into]=[-1,0,1].map(turn)
+   assert.ok(out>0&&middle>out*1.4&&into>middle*1.6,vehicles[index].id+' '+[out,middle,into])
+ }
+})
 test('a car on its roof is back on its wheels within a second',()=>{
  for(const index of wheeled){const t=drive(index);t.sim.q.setFromAxisAngle({x:0,y:0,z:1},Math.PI);t.sim.p.y=1.2;t.run(1);assert.ok(1-2*(t.sim.q.x**2+t.sim.q.z**2)>.85,vehicles[index].id)}
 })

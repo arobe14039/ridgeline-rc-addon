@@ -344,24 +344,5 @@ export function jet(parent){
  const outer=make(0xff6a1a,4),inner=make(0xfff0d0,5)
  return Object.assign(p,{burn(t,size,color){const f=1+.14*sin(t*61)+.1*sin(t*97+1);outer.scale.set(.13*sqrt(size),.13*sqrt(size),size*.8*f);inner.scale.set(.07*sqrt(size),.07*sqrt(size),size*.4*(2-f));outer.material.color.setHex(color)}})
 }
-// ---- Slipstream -----------------------------------------------------------------------------------
-// Streaks of air that run over a car in the wake of another. `show(charge)` is 0 to 1.
-export function wind(parent,{front,back,wide,low,high}){
- const N=26,rand=seeded(77),m=new T.Matrix4(),paintwork=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false})
- const o=new T.InstancedMesh(new T.BoxGeometry(.028,.028,1),paintwork,N),from=front-5.5,run=back+2-from
- const lines=Array.from({length:N},(_,i)=>{const a=(i+rand())/N*PI,r=1+rand()*.35;return {x:cos(a)*(wide+.3)*r,y:low+.15+sin(a)*(min(high,low+1.5)-low+.1)*r,at:rand(),pace:.8+rand()*.5,long:1.1+rand()*1.4}})
- o.frustumCulled=false;o.castShadow=o.receiveShadow=false;o.renderOrder=6;parent.add(o)
- const calm=new T.Color(0xdfeeff),ready=new T.Color(0xffa04a)
- return Object.assign(o,{blow(dt,power,charge){
-   lines.forEach((l,i)=>{
-     l.at=(l.at+dt*l.pace*(1.5+1.5*charge))%1
-     // Thin at both ends of its way, and more of them as the charge builds.
-     const k=i%5/5<=.25+charge?sin(l.at*PI):0
-     o.setMatrixAt(i,m.makeScale(k,k,l.long*k).setPosition(l.x,l.y,from+run*l.at))
-   })
-   o.instanceMatrix.needsUpdate=true
-   paintwork.opacity=power*(.22+.5*charge);paintwork.color.copy(calm).lerp(ready,max(0,charge-.6)/.4)
- }})
-}
 // The picture of each item on the button, and what a driver holds.
 export const pictures={lipo,nitro,mouse,band,zapper,vacuum,peel,marbles,cushion:spring,wrap:bubble,magnet,monster,rocket,horn}

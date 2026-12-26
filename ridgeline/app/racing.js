@@ -254,7 +254,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
  const throttle=()=>body.classList.contains('controller')?'RT':body.classList.contains('touch')?'the throttle':guest?'Up':'W'
  const drift=()=>body.classList.contains('controller')?'A':body.classList.contains('touch')?'Drift':guest?'Enter':'Space'
  const tip=()=>air()?'':[()=>'Press '+throttle()+' just after the 2 for a rocket start',()=>'Hold '+drift()+' in a bend. When the sparks change color, let go for a boost',
-   ()=>'Tap '+drift()+' as you leave a jump for a boost when you land',()=>'Gold cogs raise your top speed. Hits make you drop some'][info.round%4]()
+   ()=>'Tap '+drift()+' high up in a jump for a boost when you land',()=>'Gold cogs raise your top speed. Hits make you drop some'][info.round%4]()
  let closeAt=0,nextAt=0
  // Once a frame. `at` finds another driver's car.
  function update(at){
