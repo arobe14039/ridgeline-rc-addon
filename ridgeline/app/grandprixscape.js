@@ -101,7 +101,9 @@ export function* grandprixSteps(loose){
    g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.BufferAttribute(up,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
    const top=new T.Mesh(g,oak);top.receiveShadow=true;scene.add(top);split(top,32)
    const w=bounds.x1-bounds.x0,d=bounds.z1-bounds.z0,x=(bounds.x0+bounds.x1)/2,z=(bounds.z0+bounds.z1)/2
-   for(const s of [-1,1]){box(oak,x,-.7,z+s*(d/2-.02),w,1.38,.1,.04);box(oak,x+s*(w/2-.02),-.7,z,.1,1.38,d,.04)}
+   // The edge in short lengths: one long thin box bled through the road in dots.
+   const side=(long,u,v,turn)=>{const k=Math.ceil(long/16);for(let i=0;i<k;i++){const o=(i+.5)*long/k-long/2;add(new T.PlaneGeometry(long/k,1.4),oak,u+o*cos(turn),-.7,v-o*sin(turn),0,turn)}}
+   side(w,x,z+d/2,0);side(w,x,z-d/2,PI);side(d,x+w/2,z,PI/2);side(d,x-w/2,z,-PI/2)
  }
  yield
 
