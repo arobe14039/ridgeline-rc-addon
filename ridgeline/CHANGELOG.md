@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.96.0
+
+**Five original vehicles, designed for this game.**
+
+- **Tall Order**, a monster truck: wheelies from a standstill and quick flips in the air.
+- **Skitter 8**, a four-wheel-drive race buggy made for jumps.
+- **Clay Comet 14**, a winged sprint car that hangs its tail out on the throttle.
+- **Cragjack 4**, a rock bouncer that steers with all four wheels.
+- **Dust Baron 52**, a desert race truck with long, soft suspension.
+- They are modelled after kinds of real RC machines, with their own bodies, names and made-up sponsors, and working shocks, links, axles and drive shafts.
+- Skitter 8 and Clay Comet 14 join the Speed Cup. Tall Order, Cragjack 4 and Dust Baron 52 join the Truck Cup and the rock crawls. Computer drivers use them too.
+- New V8 engine sounds with matching controller rumble.
+
 ## 1.95.0
 
 **Races have a Kitchen track of their own: the Kitchen Grand Prix.**

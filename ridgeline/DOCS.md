@@ -56,8 +56,8 @@ These rooms do not appear in the lobby list. To let anyone find your race, pick 
 
 | Cup | Tracks | Vehicles |
 |---|---|---|
-| Speed Cup | Kitchen Grand Prix, Backyard Scramble and Red Rock Rally with 3 laps each, Playroom Speedway with 1 | Gymkhana Subaru, Apex 27, MG Midget, KDX200 |
-| Truck Cup | Kitchen Grand Prix with 2 laps, Backyard Scramble and Red Rock Rally with 3 laps each | Summit 01, Jeep CJ-7, Jeep Wrangler, Chevrolet K10, Sportsman 570 |
+| Speed Cup | Kitchen Grand Prix, Backyard Scramble and Red Rock Rally with 3 laps each, Playroom Speedway with 1 | Gymkhana Subaru, Apex 27, MG Midget, KDX200, Skitter 8, Clay Comet 14 |
+| Truck Cup | Kitchen Grand Prix with 2 laps, Backyard Scramble and Red Rock Rally with 3 laps each | Summit 01, Jeep CJ-7, Jeep Wrangler, Chevrolet K10, Sportsman 570, Tall Order, Cragjack 4, Dust Baron 52 |
 | Flight Cup | Countertop, Backyard, Canyon, Training and Bedroom Rings with 3 laps each | Swift A1, Balsa Biplane, Paper Plane |
 
 The host picks the cup. Choose a vehicle and it drives onto a turntable, ready to be built. There are four reels side by side: **Color**, **Wheels**, **Rear** and **Front**. Each spins up and down without end. Whatever stops in the frame is fitted to the car at once.
@@ -281,6 +281,26 @@ Choose **Gymkhana Subaru STI** in the game menu. It copies Travis Pastrana's 202
 
 It is made for the Red Rock Rally. It grips dirt better than the Apex and the Midget, turns harder at speed and settles quickly after a crest. Hold the throttle out of bends, and turn while tapping the brake to slide. Time trials and laps work on every course. Crawls are for the trucks.
 
+## Ridgeline originals
+
+[View the five originals](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/originals.jpg)
+
+Five vehicles designed for this game. They follow the proportions and working parts of real RC machines, with their own bodies, names and made-up sponsors. No real maker's name, logo or livery is on them.
+
+| Vehicle | Kind | What it is good at |
+|---|---|---|
+| **Tall Order** | Solid-axle monster truck | Pops wheelies from a standstill, rides them, and flips quickly in the air |
+| **Skitter 8** | Four-wheel-drive race buggy | Jumps far, levels easily in the air and lands softly |
+| **Clay Comet 14** | Winged dirt sprint car | Hangs its tail out on the throttle alone, no drift button needed |
+| **Cragjack 4** | Tube-frame rock bouncer | Steers with all four wheels and climbs what stops the other trucks |
+| **Dust Baron 52** | Long-travel desert race truck | Stays calm and fast over ruts, rollers and big landings |
+
+- **Wheelies** in Tall Order work as on the KDX200: keep the throttle on and pull back, with the **Down arrow** and **W**, the left stick down, or a slide down on the left of a touch screen. Push forward to drop the nose.
+- **Clay Comet 14** slides when you give full throttle with more than half steering. Ease off the throttle and it grips again. The wing presses it down the faster you go.
+- **Tall Order, Cragjack 4 and Dust Baron 52** have 4H and 4L and may enter every rock crawl. All five run the races and time trials, and drift with the drift button like every land vehicle.
+
+Every shock, link, axle and drive shaft moves with the wheels. The garage and the race builder fit them like the other cars.
+
 ## Polaris Sportsman 570
 
 [View the Sportsman on Red Rock Pass](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/sportsman-570.jpg)
@@ -474,7 +494,7 @@ On iPad, tap the game once after opening it from the Home Screen. In **Settings 
 
 Sound starts after a click, tap or key press. Browsers do not count controller buttons, so when you play with a controller alone the game asks you to click or press any key once. To skip that in Chrome or Edge, open the site settings from the icon beside the address and set Sound or Media autoplay to Allow. Settings has a Sound switch, saved in this browser. Sound pauses in menus and the garage.
 
-- Motors: the trail trucks have brushed motors with audible gears, the Apex and the MG Midget smoother brushless ones. Pitch follows the real motor speed, so gearing and motor upgrades change it, and a motor under load growls. The Sportsman has a four-stroke engine that idles at a stop and revs ahead of its belt drive.
+- Motors: the trail trucks have brushed motors with audible gears, the Apex and the MG Midget smoother brushless ones. Pitch follows the real motor speed, so gearing and motor upgrades change it, and a motor under load growls. The Sportsman has a four-stroke engine that idles at a stop and revs ahead of its belt drive. Tall Order and Dust Baron 52 have a big V8, Clay Comet 14 and Cragjack 4 a higher-revving small one.
 - Tires sound different on dirt, rock, grass, mud, water, wood, paper, plastic track and carpet, and when they slide.
 - Landings, crashes and loose objects use recordings of real wood, plastic, tin, glass, stone and more.
 - The helicopter has blade slap and gear whine. The plane has propeller snarl and wind that build with speed.
@@ -486,7 +506,7 @@ The recordings are public domain (CC0), by [Kenney](https://kenney.nl) and autho
 
 ## Controller rumble
 
-Every vehicle shakes the controller: landings, crashes, rough ground, sliding tires, the engines of the dirt bike and the Sportsman, the pull of a hard turn in a plane, and the helicopter's rotor and magnet. The start lights, laps and items of a race are felt too. In split screen each player's controller follows their own vehicle.
+Every vehicle shakes the controller: landings, crashes, rough ground, sliding tires, the engines of the dirt bike, the Sportsman and the V8 trucks, the pull of a hard turn in a plane, and the helicopter's rotor and magnet. The start lights, laps and items of a race are felt too. In split screen each player's controller follows their own vehicle.
 
 **Menu → Settings → Controller → Rumble** steps through Full, Low and Off, and shakes once so you can feel the strength. The setting is saved in this browser, separately for player two. The controller stays still in menus and while you drive with the keyboard or touch.
 
