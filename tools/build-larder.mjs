@@ -1,6 +1,6 @@
 // Packs the Kitchen's groceries, crockery and toys into one mesh file and two
 // shared pictures, in the format tools/build-kitchen-scans.mjs writes.
-//   npm i meshoptimizer sharp @gltf-transform/core
+//   npm i meshoptimizer sharp @gltf-transform/core playwright
 //   node tools/build-larder.mjs <cache folder>
 // Run it from a folder with those packages. It downloads what the cache lacks.
 // Sources:
@@ -28,7 +28,7 @@ const list={
  cupcakes:[G,'Little_Debbie_Chocolate_Cupcakes_8_ct',620,200,.5,0],
  donutsticks:[G,'Little_Debbie_Donut_Sticks_6_cake_donuts_10_oz_total',520,180,.5,0],
  raisins:[G,'Nestle_Raisinets_Milk_Chocolate_35_oz_992_g',420,160,.5,0],
- nesquik:[G,'Nestle_Nesquik_Chocolate_Powder_Flavored_Milk_Additive_109_Oz_Canister',560,900,.38,0],
+ cocoamix:[G,'Nestle_Nesquik_Chocolate_Powder_Flavored_Milk_Additive_109_Oz_Canister',560,900,.38,0],
  instant:[G,'Nescafe_Tasters_Choice_Instant_Coffee_Decaf_House_Blend_Light_7_oz',520,900,.3,0],
  sprinkles:[G,'Wilton_Pearlized_Sugar_Sprinkles_525_oz_Gold',420,700,.35,0],
  sauce:[G,'Weston_No_33_Signature_Sausage_Tonic_12_fl_oz',480,900,.2,0],
@@ -50,8 +50,8 @@ const list={
  redcloth:[G,'Cole_Hardware_Dishtowel_Red',460,900,.95,0],
  bluecloth:[G,'Cole_Hardware_Dishtowel_BlueWhite',460,900,.95,0],
  greencloth:[G,'Tag_Dishtowel_Green',460,900,.95,0],
- pepsi:[G,'Diet_Pepsi_Soda_Cola12_Pack_12_oz_Cans',680,200,.4,0],
- fresca:[G,'Fresca_Peach_Citrus_Sparkling_Flavored_Soda_12_PK',680,220,.4,0],
+ cola:[G,'Diet_Pepsi_Soda_Cola12_Pack_12_oz_Cans',680,200,.4,0],
+ soda:[G,'Fresca_Peach_Citrus_Sparkling_Flavored_Soda_12_PK',680,220,.4,0],
  redplane:[G,'Air_Hogs_Wind_Flyers_Set_Airplane_Red',560,1500,.5,0],
  woodplane:[G,'TURBOPROP_AIRPLANE_WITH_PILOT',560,2600,.5,0],
  bee:[G,'Fisher_price_Classic_Toys_Buzzy_Bee',560,2200,.4,0],
@@ -83,10 +83,10 @@ const list={
  soup:[Y,'005_tomato_soup_can',640,900,.34,.1],
  mustard:[Y,'006_mustard_bottle',520,1200,.35,0],
  sugar:[Y,'004_sugar_box',620,260,.6,0],
- spam:[Y,'010_potted_meat_can',420,500,.35,.1],
+ meat:[Y,'010_potted_meat_can',420,500,.35,.1],
  tuna:[Y,'007_tuna_fish_can',360,600,.35,.2],
  cube:[Y,'077_rubiks_cube',360,300,.35,0],
- jello:[Y,'009_gelatin_box',360,200,.55,0],
+ gelatin:[Y,'009_gelatin_box',360,200,.55,0],
  carrotcake:[P,'carrot_cake',560,2600,.75,0],
  berrycake:[P,'strawberry_chocolate_cake',560,2800,.6,0],
  kiwi:[P,'food_kiwi_01',260,500,.85,0],
@@ -330,6 +330,8 @@ const head=Buffer.from(JSON.stringify(meshes)),size=Buffer.alloc(4),pad=Buffer.a
 size.writeUInt32LE(head.length+pad.length)
 fs.writeFileSync(new URL('scans-larder.bin',app),Buffer.concat([size,head,pad,...blobs]))
 await Promise.all([
- sharp(color,{raw:{width:WIDE,height:HIGH,channels:3}}).webp({quality:80,effort:5}).toFile(new URL('scan-larder-color.webp',app).pathname),
+ // Real labels: only for relabel.mjs, which writes the picture the game loads.
+ sharp(color,{raw:{width:WIDE,height:HIGH,channels:3}}).png({compressionLevel:3}).toFile(cache+'/larder-color.png'),
  sharp(gloss,{raw:{width:WIDE/SMALL,height:HIGH/SMALL,channels:3}}).webp({quality:85}).toFile(new URL('scan-larder-gloss.webp',app).pathname)])
 console.log(total,'triangles')
+await import('./relabel.mjs')
