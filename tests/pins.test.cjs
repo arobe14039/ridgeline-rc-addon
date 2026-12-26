@@ -73,7 +73,7 @@ window.shoot=()=>{window.draw=true;frame(last+20);window.draw=false;return gl.do
  assert.ok((await names(page)).includes('Flour Alps'))
  await page.click('#garageBtn')
  assert.equal(await page.isVisible('#pins'),false)
- await page.click('#gcancel')
+ await page.click('#builder [data-key=back]')
  for(const [i,id] of [[0,'split-rock'],[4,'rockery'],[2,'blanket']]){
    await course(i)
    await page.evaluate(id=>aim(id),id)

@@ -3,7 +3,7 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mat,texture,group,mesh,bake} from './vehicle.js'
-import {palette} from './tuning.js'
+import {palette,KIT} from './tuning.js'
 import {kindOf} from './raceparts.js'
 const {PI,sin,cos,sign,max,min,abs,hypot}=Math,tau=2*PI
 const range=(a,b,n)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n)
@@ -599,7 +599,7 @@ export function fitRace(rig,build){
  if(!build&&!rig.race)return
  const base=rig.model.base??rig.model
  rig.race??={now:[...none],coat:null,holders:{}}
- const {race}=rig,color=palette[rig.model.pick?.paint??0]??base.color
+ const {race}=rig,{pick}=rig.model,color=palette[pick?.paint??0]??base.color
  if(!race.coat){materials();race.coat=M.paint.clone()}
  race.coat.color.setHex(color)
  if(race.now[1]!==parts[1])[...new Set(rig.wheels)].forEach(({mount,tire},i)=>{
@@ -608,12 +608,19 @@ export function fitRace(rig,build){
   race.wheels[i]=null
   // Garage tires hide the factory wheel themselves; a race build has none.
   for(const o of race.stock[i])o.visible=!parts[1]
+  // Tires from the old garage stand in for a truck's factory wheel.
+  if(!parts[1]&&rig.wheels[i].parts&&pick?.tire)race.stock[i][0].visible=false
   if(!parts[1])return
   const w=dress(part(base,1,parts[1]),race.coat),s=base.bike?1:sign(mount.position.x)||1
   w.rotation.y=s*PI/2
   const k=base.bike&&rig.radii?rig.radii[i]/base.radius:1
-  w.scale.set(k,k,1);tire.add(w);race.wheels[i]=w
+  w.userData.size=k;w.scale.set(k,k,1);tire.add(w);race.wheels[i]=w
  })
+ // Rigs that fit themselves scale the whole tire for a larger size.
+ if(!rig.fit)for(const w of race.wheels??[])if(w){
+  const k=w.userData.size*(rig.model.radius??base.radius)/base.radius
+  w.scale.set(k,k,(rig.model.width??base.width)/base.width)
+ }
  for(const [reel,parent] of [[2,rig.p],[3,base.bike&&parts[3]!==5?rig.bars:rig.p]]){
   if(race.now[reel]===parts[reel])continue
   race.holders[reel]?.removeFromParent();race.holders[reel]=null
@@ -632,4 +639,35 @@ export function fitRace(rig,build){
   race.holders[reel]=o
  }
  race.now=[...parts]
+}
+
+// The same parts in free roam, where they are part of the garage build.
+export const kitOf=({rim=0,rear=0,front=0}={})=>rim<KIT&&rear<KIT&&front<KIT?null:[0,...[rim,rear,front].map(v=>max(0,v-KIT+1))]
+export function fitKit(rig){if(rig.wheels)fitRace(rig,kitOf(rig.model?.pick))}
+
+// ---- Setup pictures ---------------------------------------------------------------
+function coilover(p,m,x,length,spring,body){
+ const g=group(p,x,0,0),h=length
+ rod(g,m.chrome,0,0,0,.016,h,16).rotation.x=0;rod(g,body,0,h*.2,0,.044,h*.52,28).rotation.x=0
+ for(let i=0;i<5;i++)rod(g,m.black,0,h*.34+i*.02,0,.05,.008,28).rotation.x=0
+ for(const y of [h*.4,-h*.4])rod(g,m.alloy,0,y,0,.083,.016,28).rotation.x=0
+ const turns=7,points=range(0,1,turns*16).map(t=>new T.Vector3(.066*cos(t*turns*tau),h*(t-.5)*.77,.066*sin(t*turns*tau)))
+ mesh(g,new T.TubeGeometry(new T.CatmullRomCurve3(points),turns*24,.0105,8),spring)
+ for(const s of [-1,1]){hoop(g,m.black,0,s*(h/2+.03),0,.026,.013,24);rod(g,m.alloy,0,s*(h/2+.03),0,.015,.05,16)}
+}
+function cog(p,m,x,y,r,n,web){
+ const g=group(p,x,y,0)
+ rod(g,m,0,0,0,r,.07,64);for(let i=0;i<n;i++){const a=i*tau/n;box(g,m,(r+.012)*cos(a),(r+.012)*sin(a),0,.034,r*3.1/n,.07,.004).rotation.z=a}
+ rod(g,web,0,0,.036,r*.72,.006,48);rod(g,m,0,0,.045,r*.3,.03,32);rod(g,web,0,0,.063,r*.13,.006,6)
+}
+const setups={
+ stock(p,m){coilover(p,m,0,.6,m.alloy,m.dark)},
+ pull(p,m){cog(p,m.gold,-.07,.05,.2,34,m.dark);cog(p,m.alloy,.18,-.115,.072,13,m.dark)},
+ speed(p,m){frontParts.motor(p,m,{hood:[0,0],nose:[0,0,.3]},false)},
+ travel(p,m){for(const s of [-1,1])coilover(p,m,s*.125,.72,m.orange,m.gold)}
+}
+const drawn=new Map()
+export function setupModel(name){
+ if(!drawn.has(name)){const g=new T.Group();setups[name](g,materials());drawn.set(name,bake(g))}
+ return drawn.get(name)
 }

@@ -42,7 +42,7 @@ import {createChallenge} from './challenge.js'
 import {createPins,createDrivers} from './pins.js'
 import {createRacing} from './racing.js'
 import {createBuilder} from './builder.js'
-import {fitRace} from './racekit.js'
+import {fitRace,fitKit} from './racekit.js'
 import {createArrival,within,upload,showAll} from './arrival.js'
 import {raceTune} from './race.js'
 import {createRaceItems} from './raceitems.js'
@@ -56,7 +56,9 @@ const sporty=()=>!!fleet[selection].road
 const winged=()=>fleet[selection].body==='plane'
 function makeRig(scene,model){
  if(model.body==='plane')return (model.id==='balsa-biplane'?biplane:airplane)(scene,model)
- return model.body==='heli'?aircraft(scene,model):buildVehicle(scene,model)
+ if(model.body==='heli')return aircraft(scene,model)
+ const rig=buildVehicle(scene,model)
+ fitKit(rig);return rig
 }
 import {airplane,airEffects} from './airplane.js'
 import {biplane} from './biplane.js'
@@ -489,20 +491,22 @@ function remember(){
   if(safe.length>64)safe.shift()
  }
 }
-const garage=createGarage(gl,resize,settings=>{
+const rigNames={'summit-01':'Summit 01','cj5-1976':'Jeep CJ-7','apex-27':'Apex 27','scx30-k10':'Chevrolet K10','swift-a1':'Swift A1','balsa-biplane':'Balsa Biplane','scx30-rubicon':'Jeep Wrangler','mg-midget-1972':'MG Midget','gymkhana-sti':'Gymkhana Subaru','sportsman-570':'Sportsman 570','kdx200-1987':'Kawasaki KDX200'}
+const builder=createBuilder({gl,sound})
+const garage=createGarage(builder,rigNames,settings=>{
  const slot=stable()?{x,z,a,y:sim.p.y}:safe.at(-1)
  const model=tune(fleet[selection],settings)
  builds[selection]=model
  try{localStorage.setItem(storage+'build:'+model.id,JSON.stringify(model.settings))}catch{}
  sim=createTruck(model)
- fitVehicle(car,model)
+ fitVehicle(car,model);fitKit(car)
  teleport(slot)
  if(trials.active)startTrial()
 },storage)
 // An iPad may drop the graphics context when a second view needs the memory.
 gl.domElement.addEventListener('webglcontextrestored',()=>{
  weather?.stale()
- relight(gl,[garage.scene,builder.scene,...stages.filter(Boolean).map(s=>s.scene)])
+ relight(gl,[builder.scene,...stages.filter(Boolean).map(s=>s.scene)])
 })
 const driver=createDriver(guest,()=>{
  driverLabels()
@@ -516,7 +520,7 @@ const times=createTimes({driver,vehicles:fleet.map(m=>m.id),changed(){
 const trials=createTrials({storage,times,dt:STEP,
  pose:(rig,p,q,...rest)=>rig.fly?rig.fly(p,q,1,1/60):pose(rig,p,q,...rest),
  build:(scene,id,settings)=>makeRig(scene,tune(fleet.find(m=>m.id===id),settings)),
- fit:(rig,id,settings)=>rig.fly||fitVehicle(rig,tune(fleet.find(m=>m.id===id),settings)),
+ fit:(rig,id,settings)=>{if(!rig.fly){fitVehicle(rig,tune(fleet.find(m=>m.id===id),settings));fitKit(rig)}},
  start({start:point,ring}){
    if(ring)return teleport({...point,strip:true})
    if(low)shift()
@@ -537,7 +541,6 @@ function startTrial(event=trials.event){
  trials.begin(event,sim)
 }
 const eventName=event=>event.name+(event.crawl?' crawl':event.ring?'':' time trial')
-const rigNames={'summit-01':'Summit 01','cj5-1976':'Jeep CJ-7','apex-27':'Apex 27','scx30-k10':'Chevrolet K10','swift-a1':'Swift A1','balsa-biplane':'Balsa Biplane','scx30-rubicon':'Jeep Wrangler','mg-midget-1972':'MG Midget','gymkhana-sti':'Gymkhana Subaru','sportsman-570':'Sportsman 570','kdx200-1987':'Kawasaki KDX200'}
 const challenge=createChallenge(guest),pins=createPins(new V()),driverTags=createDrivers(new V())
 // Ghost traffic, start-line prompts and pins for the course on screen.
 let boardsReady=null
@@ -579,7 +582,7 @@ function key(e){
  let k=e.key.toLowerCase()
  if(k===' '&&!panel.open&&!atlas.open&&!garage.openNow)e.preventDefault()
  if(garage.openNow){
-   if(e.type==='keydown'){if(k.startsWith('arrow')||k==='enter')e.preventDefault();garage.key(k)}
+   if(e.type==='keydown'){if(k.startsWith('arrow')||[' ','enter','escape','backspace'].includes(k))e.preventDefault();if(!e.repeat||k.startsWith('arrow'))garage.key(k)}
    return
  }
  if(racing.staged&&!panel.open&&!atlas.open&&(k!=='escape'||builder.on)){
@@ -1438,7 +1441,6 @@ function remind(){
 // This player's controller, while its window has the focus.
 let seatPad=null
 let activePad=null,previous=[],steps=createSteps()
-const builder=createBuilder({gl,sound})
 racing=createRacing({guest,builder,model:index=>builds[index],send:packet=>{if(socket?.readyState===1)socket.send(JSON.stringify({revision,race:packet}))},
  names:fleetNotes.map(([title])=>title),notes:fleetNotes.map(([,,note])=>note),
  card:index=>boot.card(fleet[index].id),thumb:index=>index===3?boot.card('training'):boot.texture(['red-rock','workshop','playroom',,'backyard'][index]+'.jpg').src,
@@ -1474,6 +1476,14 @@ function axis(value,dead=.13){
  return Math.sign(value)*max(0,(abs(value)-dead)/(1-dead))
 }
 const seats=localPlayers(resize,()=>revision>=0&&!arrival&&!home.active&&!garage.openNow&&!panel.open&&!atlas.open&&!$('performancePanel').open&&!driver.open,key,()=>{keys={}},()=>selection===2||challenge.visible||race&&!racing.staged,()=>race)
+// The build screen of races and the garage.
+function buildPad(pad,hit,dx,dy,dt){
+ if(dx||dy)builder.key(dx?dx>0?'arrowright':'arrowleft':dy>0?'arrowdown':'arrowup')
+ else if(hit(0))builder.key('enter')
+ else if(hit(1))builder.key('escape')
+ else if(hit(3))builder.key('y')
+ builder.look(axis(pad.axes[2]||0,.17),axis(pad.axes[3]||0,.17),dt)
+}
 function controller(dt){
  let pads=[]
  seatPad=null
@@ -1510,7 +1520,7 @@ function controller(dt){
    }else if(move)choices[(choices.indexOf(active)+move+choices.length)%choices.length].focus()
    else if(hit(0)&&choices.includes(active))active.click()
  }else if(home.active&&!panel.open)home.pad(hit,dx,dy)
- else if(garage.openNow)garage.pad(hit,pad.axes,dt)
+ else if(garage.openNow)buildPad(pad,hit,dx,dy,dt)
  else if(atlas.open){
    if(hit(1)||hit(8)||hit(9)||hit(0))atlas.close()
  }else if(hit(8)&&!home.active)toggleMap()
@@ -1520,13 +1530,8 @@ function controller(dt){
    else if(move)menu.walk(dx,dy)
    else if(hit(0))menu.press()
  }else if(hit(9)&&!builder.on)show('drive')
- else if(builder.on){
-   if(move)builder.key(dx?dx>0?'arrowright':'arrowleft':dy>0?'arrowdown':'arrowup')
-   else if(hit(0))builder.key('enter')
-   else if(hit(1))builder.key('escape')
-   else if(hit(3))builder.key('y')
-   builder.look(axis(pad.axes[2]||0,.17),axis(pad.axes[3]||0,.17),dt)
- }else if(racing.staged){
+ else if(builder.on)buildPad(pad,hit,dx,dy,dt)
+ else if(racing.staged){
    if(move)racing.press(dx?dx>0?'arrowright':'arrowleft':dy>0?'arrowdown':'arrowup')
    else if(hit(0))racing.press('enter')
  }
@@ -1648,7 +1653,7 @@ function frame(now){
  if(garage.openNow){
    sound.update(sim,{dt},true)
    rumble.clear();rumble.update(dt,seatPad)
-   stats.pause();garage.render();return
+   stats.pause();garage.render(dt);return
  }
  if(arrival)sampleStart=0;else adaptResolution(now)
  if(!car.fly&&keys.shift)gas*=.35
@@ -1794,7 +1799,7 @@ function frame(now){
    if(winged())rigs.get(selection).shade(sim,dt,cam.position)
  }
  else{
- if(race)fitRace(car,racing.setup)
+ if(race)fitRace(car,racing.setup);else fitKit(car)
  car.lamp.color.set(brake?0xff8062:0xff240d)
  pose(car,sim.p,sim.q,sim.steer,sim.wheels.map(w=>w.spin),sim.wheels.map(w=>w.length))
  rigs.get(selection).shade()
@@ -1809,7 +1814,7 @@ function frame(now){
  else pose(o,b.p,b.q,steer,o.body.length>=45?o.body.slice(41,45):spin,lengths,o.ready&&!near?min(1,dt*14):1)
  o.ready=true
   // Everyone sees the parts each driver chose.
-  if(race&&!o.fly)fitRace(o,racing.driver(uid)?.setup)
+  if(!o.fly)race?fitRace(o,racing.driver(uid)?.setup):fitKit(o)
  if(race){o.p.visible=!(o.fresh>performance.now()&&floor(now/110)%2);if(!o.fly)things.dress(o,o.uid,dt)}
  }
  if(race)things.update({dt,scene,index:course,cam,sim,others,near:quality.simple?55:quality.post?130:90,on:racing.boxed,show:racing.boxed&&racing.holds&&!panel.open&&!atlas.open})

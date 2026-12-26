@@ -1,10 +1,10 @@
-// The race build screen: a live car on a stage, one endless reel per part, and
-// parts that fly off and on as the reels turn. What the parts are is in
-// raceparts.js, their models in racekit.js.
+// The build screen of races and of the free-roam garage: a live car on a stage, one
+// endless reel per part, and parts that fly off and on as the reels turn. Race parts
+// are in raceparts.js, garage parts in garagebuilds.js, their models in racekit.js.
 import * as T from 'three'
 import {light} from './lighting.js'
 import {buildVehicle,fitVehicle,pose} from './vehicle.js'
-import {fitRace,part} from './racekit.js'
+import {fitRace,part,setupModel,standing} from './racekit.js'
 import {reels,namesFor,raceBias,randomSetup,FACTORY} from './raceparts.js'
 import {palette} from './tuning.js'
 import {raceTune} from './race.js'
@@ -17,8 +17,25 @@ const ease=t=>1-(1-clamp(t,0,1))**3
 const ICON=168
 // Where the camera goes for each reel: angle, pitch, share of the full distance,
 // then how far it looks towards the back of the car.
-const views=[[2.36,.2,1,0],[2.02,.09,.76,-.2],[.66,.27,.8,.24],[2.72,.2,.86,-.22]]
-const notes=['Cosmetic only','Grip or top speed','Launch or grip','Top speed or launch']
+const views={color:[2.36,.2,1,0],wheels:[2.02,.09,.76,-.2],rear:[.66,.27,.8,.24],front:[2.72,.2,.86,-.22],body:[2.3,.24,1.02,0],setup:[1.75,.06,1,0]}
+// What a screen offers: its reels, how a pick changes the car and what it says.
+// Races use this one; the garage brings its own.
+function racePlan(model){
+ const kinds=['color','wheels','rear','front'],{base}=model,names=namesFor(base),figure=['Top speed','Launch','Grip']
+ return {heading:'Build your racer',stamp:'Locked in',back:'Change car',other:'Surprise me',go:'Lock it in',start:1,photo:true,
+  reels:kinds.map((kind,reel)=>({kind,name:reels[reel],cards:names[reel].map((name,i)=>({name,
+   look:kind==='color'?i?palette[i]:palette[model.settings[0]]:kind==='rear'?[i,0]:kind==='front'?[0,i]:i}))})),
+  tune:parts=>raceTune(model,parts),
+  fit(rig,tuned,parts){fitVehicle(rig,tuned);fitRace(rig,parts)},
+  figures:parts=>raceBias(parts,base).map((change,i)=>({name:figure[i],change,lit:3+change})),
+  // What one part trades by itself.
+  trade(parts,focus){
+   const alone=FACTORY.slice();alone[focus]=parts[focus]
+   const own=raceBias(alone,base).flatMap((v,i)=>v?[make('b',v>0?'up':'down',(v>0?'+':'−')+abs(v)+'% '+figure[i].toLowerCase())]:[])
+   return own.length?own:[make('span','',focus?parts[focus]?'Balanced':'As it comes: balanced':'Cosmetic only')]
+  },
+  remix:()=>randomSetup()}
+}
 
 export function createBuilder({gl,sound}){
  const root=make('section');root.id='builder';root.hidden=true;root.setAttribute('aria-label','Build your car')
@@ -120,16 +137,16 @@ export function createBuilder({gl,sound}){
  // The same kinds of lights as the stage, so a part's shaders are ready before it is picked.
  for(const [x,y,z,i] of [[3,5,4,3],[-4,2,2,1.6],[0,-3,1,.2]]){const l=new T.DirectionalLight(0xffffff,i);l.position.set(x,y,z);if(y===5){l.castShadow=true;l.shadow.mapSize.set(256,256);l.shadow.normalBias=.008}booth.add(l)}
  booth.add(new T.PointLight(0xffffff,0,1))
- function subject(rig,base,reel,index,own){
+ function subject(rig,base,kind,index,look){
   const g=new T.Group()
-  if(!reel){
-   const color=index?palette[index]:own,m=new T.MeshPhysicalMaterial({color,clearcoat:1,clearcoatRoughness:.05,roughness:.3,metalness:.2})
+  if(kind==='color'){
+   const m=new T.MeshPhysicalMaterial({color:look,clearcoat:1,clearcoatRoughness:.05,roughness:.3,metalness:.2})
    // A sprayed test panel, bent like a fender.
    const p=new T.PlaneGeometry(1,.74,40,24),q=p.attributes.position
    for(let i=0;i<q.count;i++){const x=q.getX(i),y=q.getY(i);q.setZ(i,-.55*x*x-.5*max(0,y)**2+.06*Math.tanh((y+.1)*16))}
    p.computeVertexNormals();m.side=T.DoubleSide;g.add(new T.Mesh(p,m));g.userData.dispose=()=>{p.dispose();m.dispose()};g.rotation.set(-.25,.5,.08);return [g,0,.1]
   }
-  if(reel===1){
+  if(kind==='wheels'){
    const {tire,mount}=rig.wheels[0],w=index?part(base,1,index).clone():new T.Group()
    if(!index)for(const o of rig.race?.stock?.[0]??tire.children){const c=o.clone();c.visible=true;w.add(c)}
    const h=new T.Group();h.add(w)
@@ -137,18 +154,33 @@ export function createBuilder({gl,sound}){
    if(!index)h.rotation.y=base.bike?-PI/2:mount.position.x<0?PI/2:-PI/2
    g.add(h);return [g,.62,.16]
   }
-  const o=index?part(base,reel,index).clone():reel===2&&rig.wing?rig.wing.clone():null
+  if(kind==='setup'){g.add(setupModel(look).clone());return [g,.5,look==='speed'?.4:.12]}
+  const [rear,front]=look,back=rear?part(base,2,rear).clone():kind!=='front'&&rig.wing?rig.wing.clone():null,nose=front?part(base,3,front).clone():null
+  if(kind==='body'){
+   // The whole vehicle with the kit on. Parts hang from the ground at rest.
+   const o=mini.clone(),wing=o.getObjectByName('wing')
+   if(rear){back.position.y=-standing(base);o.add(back);if(wing)wing.visible=rear===5}
+   if(nose){nose.position.y=-standing(base);o.add(nose)}
+   g.add(o);return [g,2.25,.2,size[0]*.5,size[1]/2-standing(base)+.06]
+  }
+  const o=back??nose
   if(!o)return null
-  o.visible=true;g.add(o);return [g,reel===2?.86:PI-.8,.34]
+  o.visible=true;g.add(o);return [g,back?.86:PI-.8,.34]
  }
  function picture(job){
-  const {base,rig,reel,index,own,canvas}=job,found=subject(rig,base,reel,index,own),c=canvas.getContext('2d')
+  const {base,rig,kind,index,card,canvas}=job,c=canvas.getContext('2d')
+  if(card.old&&kind!=='color'){
+   // A build from the old garage: a bookmark, with the number of its slot.
+   c.fillStyle='#ffb27d';c.beginPath();c.moveTo(44,22);c.lineTo(124,22);c.lineTo(124,146);c.lineTo(84,114);c.lineTo(44,146);c.fill()
+   c.fillStyle='#16202a';c.font='900 56px Arial,sans-serif';c.textAlign='center';c.fillText(card.name.match(/\d/)?.[0]??'★',84,84);return
+  }
+  const found=subject(rig,base,kind,index,card.look)
   if(!found){
    c.strokeStyle='#9fb1bf';c.lineWidth=7;c.beginPath();c.arc(ICON/2,ICON/2,36,0,2*PI);c.moveTo(ICON/2-25,ICON/2+25);c.lineTo(ICON/2+25,ICON/2-25);c.stroke();return
   }
-  const [o,angle,pitch]=found;booth.environment=scene.environment;booth.add(o)
-  const box=new T.Box3().setFromObject(o),mid=box.getCenter(new T.Vector3()),r=box.getSize(new T.Vector3()).length()/2
-  lens.position.set(sin(angle)*cos(pitch),sin(pitch),cos(angle)*cos(pitch)).multiplyScalar(r/sin(11*PI/180)*(reel===1?.8:reel?.7:.84)).add(mid);lens.lookAt(mid)
+  const [o,angle,pitch,reach,height]=found;booth.environment=scene.environment;booth.add(o)
+  const box=new T.Box3().setFromObject(o),mid=reach?new T.Vector3(0,height,0):box.getCenter(new T.Vector3()),r=reach??box.getSize(new T.Vector3()).length()/2
+  lens.position.set(sin(angle)*cos(pitch),sin(pitch),cos(angle)*cos(pitch)).multiplyScalar(r/sin(11*PI/180)*(kind==='wheels'?.8:kind==='color'?.84:kind==='setup'?1.14:reach?1:.7)).add(mid);lens.lookAt(mid)
   lens.near=r*.1;lens.far=r*20;lens.updateProjectionMatrix()
   snap(booth,lens,ICON,ICON,canvas,1.15);booth.remove(o);o.userData.dispose?.()
  }
@@ -162,12 +194,12 @@ export function createBuilder({gl,sound}){
   const c=canvas.getContext('2d');c.clearRect(0,0,canvas.width,canvas.height);c.drawImage(el,0,el.height-h,w,h,0,0,canvas.width,canvas.height)
   gl.setScissorTest(false);const size=gl.getSize(new T.Vector2());gl.setViewport(0,0,size.x,size.y);gl.toneMappingExposure=before
  }
- function icon(reel,index){
+ function icon(kind,index,card){
   // Paint depends on nothing but its color; parts depend on the vehicle.
-  const own=palette[model.settings[0]]??model.base.color,key=reel?[model.base.id,reel,index].join(':'):'paint:'+(index||own.toString(16))
+  const look=kind==='color'?card.look??model.base.color:card.look,key=kind==='color'?'paint:'+look.toString(16):[model.base.id,kind,card.old?card.name:index,kind==='body'?rig.model.pick.paint:''].join(':')
   if(!pictures.has(key)){
    const canvas=make('canvas');canvas.width=canvas.height=ICON;pictures.set(key,canvas)
-   queue.push({base:model.base,rig,reel,index,own,canvas})
+   queue.push({base:model.base,rig,kind,index,card:{...card,look},canvas})
   }
   return pictures.get(key)
  }
@@ -177,19 +209,20 @@ export function createBuilder({gl,sound}){
  label.setAttribute('aria-live','polite')
  const act=(text,key,run,cls='')=>{const b=make('button',cls,text);b.dataset.key=key;b.onclick=run;return b}
  const back=act('Change car','back',()=>leave()),mix=act('Surprise me','mix',()=>shuffle()),done=act('Lock it in','confirm',()=>confirm(),'bgo')
+ const head=make('small'),words=[back,mix,done].map(b=>b.firstChild)
  const hint=(b,key)=>{const k=make('kbd','bkey',key);k.setAttribute('aria-hidden','true');b.prepend(k)}
  hint(back,'B');hint(mix,'Y');hint(done,'A')
- stats.replaceChildren(...['Top speed','Launch','Grip'].map(name=>make('div','',make('span','',name),make('i','',...Array.from({length:5},()=>make('b'))),make('em'))))
- root.append(view,make('div','bhead',make('small','','Build your racer'),title),make('div','bpanel',make('div','bname',label,trade),stats,track),make('div','bfoot',back,mix,done),stamp)
- let rig,model,parts=[...FACTORY],focus=0,columns=[],visit=0,ready=false,finish=null,cancel=null,on=false
- function column(reel,names){
-  const n=names.length,window_=make('div','bwindow'),up=act('','up'+reel,()=>{aim(reel);step(-1)},'bstep'),down=act('','down'+reel,()=>{aim(reel);step(1)},'bstep down')
-  up.setAttribute('aria-label','Previous '+reels[reel].toLowerCase());down.setAttribute('aria-label','Next '+reels[reel].toLowerCase());up.tabIndex=down.tabIndex=-1
-  const el=make('div','breel',make('h3','',reels[reel]),up,window_,down),col={el,window_,n,names,at:parts[reel],speed:0,goal:parts[reel],drag:null,cards:[]}
-  window_.tabIndex=0;window_.setAttribute('role','listbox');window_.setAttribute('aria-label',reels[reel]);window_.dataset.key='reel'+reel
+ stats.replaceChildren(...[0,1,2].map(()=>make('div','',make('span'),make('i','',...Array.from({length:5},()=>make('b'))),make('em'))))
+ root.append(view,make('div','bhead',head,title),make('div','bpanel',make('div','bname',label,trade),stats,track),make('div','bfoot',back,mix,done),stamp)
+ let rig,mini,model,plan,parts=[...FACTORY],focus=0,columns=[],visit=0,ready=false,finish=null,cancel=null,on=false
+ function column(reel){
+  const {kind,name:heading,cards}=plan.reels[reel],n=cards.length,window_=make('div','bwindow'),up=act('','up'+reel,()=>{aim(reel);step(-1)},'bstep'),down=act('','down'+reel,()=>{aim(reel);step(1)},'bstep down')
+  up.setAttribute('aria-label','Previous '+heading.toLowerCase());down.setAttribute('aria-label','Next '+heading.toLowerCase());up.tabIndex=down.tabIndex=-1
+  const el=make('div','breel',make('h3','',heading),up,window_,down),col={el,window_,n,at:parts[reel],speed:0,goal:parts[reel],drag:null,cards:[]}
+  window_.tabIndex=0;window_.setAttribute('role','listbox');window_.setAttribute('aria-label',heading);window_.dataset.key='reel'+reel
   window_.onfocus=()=>aim(reel)
-  col.cards=names.map((name,i)=>{
-   const card=make('div','bcard',icon(reel,i));card.setAttribute('role','option');card.setAttribute('aria-label',name)
+  col.cards=cards.map((c,i)=>{
+   const card=make('div','bcard',icon(kind,i,c));card.setAttribute('role','option');card.setAttribute('aria-label',c.name)
    window_.append(card);return card
   })
   window_.append(make('div','bframe'))
@@ -229,14 +262,12 @@ export function createBuilder({gl,sound}){
   const next=parts.slice();next[reel]=index;parts=next;swap(reel);say()
  }
  function say(){
-  const col=columns[focus],index=parts[focus],bias=raceBias(parts,model.base),alone=FACTORY.slice();alone[focus]=index
-  const own=raceBias(alone,model.base),names=['top speed','launch','grip']
-  label.textContent=col.names[index]
-  trade.replaceChildren(...own.flatMap((v,i)=>v?[make('b',v>0?'up':'down',(v>0?'+':'−')+abs(v)+'% '+names[i])]:[]))
-  if(!trade.children.length)trade.append(make('span','',focus?index?'Balanced':'As it comes: balanced':notes[0]))
+  const card=plan.reels[focus].cards[parts[focus]],figures=plan.figures(parts)
+  label.textContent=card.name
+  trade.replaceChildren(...(plan.trade?.(parts,focus)??[make('span','',card.note)]))
   ;[...stats.children].forEach((row,i)=>{
-   const v=bias[i];[...row.children[1].children].forEach((b,k)=>b.classList.toggle('lit',k<3+v))
-   const text=v?(v>0?'+':'−')+abs(v)+'%':'Base'
+   const {name,change:v,lit}=figures[i];row.firstChild.textContent=name;[...row.children[1].children].forEach((b,k)=>b.classList.toggle('lit',k<lit))
+   const text=v?(v>0?'+':'−')+abs(v)+'%':plan.trade?'Base':''
    if(row.lastChild.textContent!==text){row.lastChild.textContent=text;row.classList.remove('bump');void row.offsetWidth;row.classList.add('bump')}
    row.dataset.sign=Math.sign(v)
   })
@@ -244,9 +275,9 @@ export function createBuilder({gl,sound}){
  }
  function shuffle(){
   if(leaving)return
-  const next=randomSetup()
+  const next=plan.remix(parts)
   next.forEach((index,reel)=>{
-   const col=columns[reel],from=round(col.goal);col.goal=from+col.n+mod(index-from,col.n)
+   const col=columns[reel],from=round(col.goal);if(index!==parts[reel]||plan.photo)col.goal=from+col.n+mod(index-from,col.n)
    if(index!==parts[reel]){parts=parts.slice();parts[reel]=index;swap(reel)}
   })
   say()
@@ -267,20 +298,24 @@ export function createBuilder({gl,sound}){
   ghosts.push({g:holder,vx,vy,vz,rx:vz*2.2,rz:-vx*2.2,t:0})
  }
  function swap(reel){
-  const race=rig.race,tuned=raceTune(model,parts)
+  const race=rig.race,{kind}=plan.reels[reel]
   rig.p.updateWorldMatrix(true,true)
   const across=v=>new T.Vector3(v,0,0).applyQuaternion(rig.p.quaternion)
-  if(reel===1){
+  if(kind==='wheels'){
    const seats=[...new Set(rig.wheels)]
    seats.forEach(({mount,tire},i)=>{const s=model.base.bike?(i?1:-1):Math.sign(mount.position.x),d=across(s*2.6);toss(race?.wheels?.[i]??tire,d.x,1.6+Math.random(),d.z)})
   }
-  if(reel===2)toss(race?.holders[2]??(rig.wing?.visible?rig.wing:null),0,3,2.4)
-  if(reel===3)toss(race?.holders[3],0,2,-2.8)
+  if(kind==='rear'||kind==='body')toss(race?.holders[2]??(rig.wing?.visible?rig.wing:null),0,3,2.4)
+  if(kind==='front'||kind==='body')toss(race?.holders[3],0,2,-2.8)
   while(ghosts.length>10)drop(ghosts.shift())
-  fitVehicle(rig,tuned);fitRace(rig,parts)
-  moves=moves.filter(m=>m.reel!==reel);moves.push({reel,t:0,hit:false})
-  if(!reel){spin=7.5;rise=max(rise,.9)}
-  if(reel===1)rise=2.5
+  plan.fit(rig,plan.tune(parts),parts)
+  // A body kit is a rear and a front at once.
+  const added=kind==='body'?['rear','front']:[kind]
+  moves=moves.filter(m=>!added.includes(m.kind));for(const k of added)moves.push({kind:k,t:0,hit:false})
+  if(kind==='color'){spin=7.5;rise=max(rise,.9)}
+  if(kind==='wheels')rise=2.5
+  // The new ride height shows as the car drops onto its springs.
+  if(kind==='setup')rise=1.9
  }
  const drop=o=>o.g.removeFromParent()
  function land(power){squash=max(squash,power);kick=min(1,kick+power*.8);sound.knock('radio',5*power,0,0)}
@@ -291,7 +326,7 @@ export function createBuilder({gl,sound}){
   }
   for(const m of [...moves]){
    m.t+=dt
-   if(m.reel===1){
+   if(m.kind==='wheels'){
     const seats=[...new Set(rig.wheels)]
     seats.forEach(({tire},i)=>{
      const w=rig.race?.wheels?.[i],list=w?[w]:tire.children,t=(m.t-.05-i*.045)/.3,k=over(t),side=model.base.bike?0:Math.sign(rig.wheels[i].mount.position.x)
@@ -300,20 +335,20 @@ export function createBuilder({gl,sound}){
     })
     if(!m.hit&&m.t>.38){m.hit=true;sound.knock('tire',5,0,0)}
    }
-   if(m.reel>1){
-    const o=rig.race?.holders[m.reel]??(m.reel===2?rig.wing:null)
+   if(m.kind==='rear'||m.kind==='front'){
+    const o=rig.race?.holders[m.kind==='rear'?2:3]??(m.kind==='rear'?rig.wing:null)
     if(o){
      o.userData.home??=o.position.clone();const t=(m.t-.06)/.3,k=over(t),far=1-k
-     o.position.copy(o.userData.home);m.reel===2?(o.position.y+=far*1.1,o.position.z+=far*.7):(o.position.y+=far*.25,o.position.z-=far*1.4)
+     o.position.copy(o.userData.home);m.kind==='rear'?(o.position.y+=far*1.1,o.position.z+=far*.7):(o.position.y+=far*.25,o.position.z-=far*1.4)
      o.scale.setScalar(max(.01,.5+.5*min(1.04,k)))
      if(t>=1)o.scale.setScalar(1)
     }
     if(!m.hit&&m.t>.27){
-     m.hit=true;land(.75)
+     m.hit=true;if(o||m.kind==='rear')land(.75)
      if(o){const p=new T.Box3().setFromObject(o).getCenter(new T.Vector3());puff(p.x,p.y,p.z,9,true)}
     }
    }
-   if(!m.reel){
+   if(m.kind==='color'){
     // A light runs over the fresh paint.
     const t=m.t/.6;flash.intensity=t<1?38*sin(PI*t):0;flash.position.set(1.1,1.7,-2.4+4.8*t);if(!m.hit&&t>.2){m.hit=true;sound.knock('spray',3,0,0)}
    }
@@ -329,7 +364,7 @@ export function createBuilder({gl,sound}){
  const spring={x:0,v:0}
  function place(dt){
   const base=model.base,m=rig.model,ride=m.droop-9.81/(4*m.spring),q=new T.Quaternion(),stage=turn
-  let z=0,dive=0,steer=.32*sin(time*.5)*(focus===1?1.4:.8)
+  let z=0,dive=0,steer=.32*sin(time*.5)*(plan.reels[focus].kind==='wheels'?1.4:.8)
   if(enter<1){enter=min(1,enter+dt/.85);const k=ease(enter);z=(1-k)*7;roll-=dt*(1-k)*26;dive=sin(PI*min(1,enter*1.05))*-.05*(enter>.45?1:-.4);if(enter===1){land(.5);kick=.6}}
   if(leaving){
    const t=leaving-.32;roll-=dt*(26+leaving*20);dive=.05*min(1,leaving*5);steer=0
@@ -345,9 +380,9 @@ export function createBuilder({gl,sound}){
  }
  function aimCamera(dt,z){
   const W=root.clientWidth,H=root.clientHeight,r=view.getBoundingClientRect(),o=root.getBoundingClientRect(),cx=r.left-o.left+r.width/2,cy=r.top-o.top+r.height/2
-  const [A,P,Z,S]=enter<1||leaving?views[0]:views[focus],k=1-exp(-dt*5.5)
+  const [A,P,Z,S]=enter<1||leaving?views.color:views[plan.reels[focus].kind],k=1-exp(-dt*5.5)
   const sway=focus?.1*sin(time*.45):.28*sin(time*.32)
-  angle+=(A+sway+orbit-angle)*k;pitch+=(clamp(P+tilt,.03,1.2)-pitch)*k;zoom+=(Z-zoom)*k;shift+=(S*size[0]-shift)*k
+  angle+=(A+sway+orbit-angle)*k;pitch+=(clamp(P+tilt,.03,1.2)-pitch)*k;zoom+=(Z*(plan.zoom??1)-zoom)*k;shift+=(S*size[0]-shift)*k
   cam.aspect=W/H
   const half=Math.tan(cam.fov*PI/360),wide=size[0]*(.62+.38*abs(sin(angle)))+.25,high=size[1]+.75+.25*wide*sin(pitch)
   const d=max(wide*H/r.width,high*H/r.height)/(2*half)*zoom*(leaving?1+leaving*.05:1)+size[0]*.18
@@ -355,7 +390,7 @@ export function createBuilder({gl,sound}){
   cam.position.set(d*sin(angle)*cos(pitch),aim+d*sin(pitch),shift+d*cos(angle)*cos(pitch));cam.lookAt(0,aim,shift+z*.1)
   cam.setViewOffset(W,H,W/2-cx,H/2-cy,W,H);cam.updateProjectionMatrix()
   const u=backdrop.material.uniforms;u.center.value.set(cx/W,1-cy/H);u.aspect.value=W/H;u.time.value=time;u.kick.value=kick
-  hue.setHex(palette[parts[0]||model.settings[0]]??model.base.color);u.accent.value.lerp(hue,1-exp(-dt*3));glow.material.color.copy(u.accent.value).lerp(hue.set(0xffb070),.35)
+  hue.setHex(palette[rig.model.pick.paint]??model.base.color);u.accent.value.lerp(hue,1-exp(-dt*3));glow.material.color.copy(u.accent.value).lerp(hue.set(0xffb070),.35)
   cloud.material.uniforms.scale.value=H*gl.getPixelRatio()/(2*half)
  }
  function turnReels(dt){
@@ -392,27 +427,32 @@ export function createBuilder({gl,sound}){
  }
  function open(options){
   light(gl,scene)
-  model=options.model;parts=options.parts.slice();finish=options.done;cancel=options.back
+  model=options.model;plan=options.plan??racePlan(model);parts=options.parts.slice();finish=options.done;cancel=options.back
   if(rig)rig.p.visible=false
   const key=model.base.id
-  if(!rigs.has(key))rigs.set(key,buildVehicle(scene,raceTune(model,FACTORY)))
+  const bare=plan.reels.map(()=>0),stock=plan.tune(bare)
+  if(!rigs.has(key))rigs.set(key,buildVehicle(scene,stock))
   rig=rigs.get(key);rig.p.visible=true
   for(const o of ghosts)drop(o)
   ghosts=[];moves=[];queue.length=0;leaving=0;enter=0;lift=rise=0;spin=turn=0;orbit=tilt=0;zoom=1.15;angle=2.7;shot=null;wantShot=false
-  fitVehicle(rig,raceTune(model,FACTORY));fitRace(rig,FACTORY)
-  pose(rig,new T.Vector3(),new T.Quaternion(),0,0,Array(4).fill(.1));measure()
+  plan.fit(rig,stock,bare)
+  pose(rig,new T.Vector3(),new T.Quaternion(),0,0,Array(4).fill(standing(model.base)-model.base.radius));measure()
+  // A plain copy for the pictures of body kits.
+  if(rig.wing)rig.wing.name='wing'
+  mini=plan.reels.some(r=>r.kind==='body')?rig.p.clone():null
   // Unfinished pictures from the last visit are drawn again.
   for(const [k,c] of pictures)if(!c.done)pictures.delete(k)
-  columns=namesFor(model.base).map((names,reel)=>column(reel,names))
+  columns=plan.reels.map((_,reel)=>column(reel))
   track.replaceChildren(...columns.map(c=>c.el));track.style.setProperty('--reels',columns.length)
   // The first look has the factory parts and the build already on.
-  fitVehicle(rig,raceTune(model,parts));fitRace(rig,parts)
+  plan.fit(rig,plan.tune(parts),parts)
   // The car waits in the wings until the graphics card is ready to draw it.
   const mine=visit=(visit+1)%1e6;ready=false
   const start=()=>{if(mine===visit)ready=true}
   gl.compileAsync(scene,cam).then(start,start);setTimeout(start,4000)
-  title.textContent=options.title;focus=-1;aim(1);stamp.classList.remove('show')
-  root.hidden=false;root.classList.remove('leaving');on=true;document.body.classList.add('building');document.activeElement?.blur()
+  title.textContent=options.title;head.textContent=plan.heading;stamp.textContent=plan.stamp;[plan.back,plan.other,plan.go].forEach((text,i)=>words[i].data=text)
+  focus=-1;aim(plan.start);stamp.classList.remove('show')
+  root.classList.toggle('garage',!!options.plan);root.hidden=false;root.classList.remove('leaving');on=true;document.body.classList.add('building');document.activeElement?.blur()
  }
  function close(){
   if(!on)return
@@ -423,7 +463,7 @@ export function createBuilder({gl,sound}){
   if(leaving||!on)return
   if(enter<1)enter=1
   ready=true
-  wantShot=true;leaving=.001;root.classList.add('leaving');stamp.classList.add('show')
+  wantShot=!!plan.photo;leaving=.001;root.classList.add('leaving');stamp.classList.add('show')
   sound.tone(880,.08);setTimeout(()=>sound.tone(1320,.22),110)
  }
  view.onpointerdown=e=>{view.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]}

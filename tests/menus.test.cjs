@@ -48,12 +48,10 @@ const screens=[[1920,1080],[1366,768],[1180,820],[820,1180],[1024,640],[883,412]
        await page.evaluate(()=>{document.querySelector('#panel').close();map_()})
        add(label('map'),await problems(page,'#atlas'))
        await page.evaluate(()=>{map_();garage_()})
-       for(const side of ['parts','stats','saves']){
-         if(await page.isVisible('#gtabs'))await page.click('#gtabs [data-side='+side+']')
-         add(label('garage '+side),await problems(page,'#garage','#glist'))
-       }
-       assert.ok(await page.evaluate(()=>document.querySelector('#gstage').clientHeight>=100),label('the vehicle stays in view'))
-       await page.click('#gcancel')
+       add(label('garage'),await problems(page,'#builder','.breels'))
+       assert.ok(await page.evaluate(()=>document.querySelector('.bview').clientHeight>=100),label('the vehicle stays in view'))
+       assert.ok(await page.evaluate(()=>document.querySelector('.breels').clientHeight>=100),label('the reels have room'))
+       await page.click('#builder [data-key=back]')
      }
    }
    // A setting shows its value, and moves on with each press.
@@ -76,7 +74,7 @@ const screens=[[1920,1080],[1366,768],[1180,820],[820,1180],[1024,640],[883,412]
    await page.keyboard.press('Enter');assert.ok(await page.isVisible('#panel.solo'))
    assert.equal(await page.isVisible('#mtabs'),false)
    await page.keyboard.press('ArrowDown');await page.keyboard.press('e');await page.keyboard.press('m')
-   assert.equal(await page.isVisible('#garage')||await page.isVisible('#atlas'),false,'driving keys do nothing at home')
+   assert.equal(await page.isVisible('#builder')||await page.isVisible('#atlas'),false,'driving keys do nothing at home')
    await back();assert.equal(await page.isVisible('#panel'),false)
    await page.click('#hrace');await back();assert.equal(await page.isVisible('#hpanel'),false)
    for(const [width,height] of screens){

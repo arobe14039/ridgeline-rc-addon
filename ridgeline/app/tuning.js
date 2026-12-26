@@ -1,5 +1,14 @@
 import {defineVehicle} from './models.js'
 
+// From KIT on, a wheel or bumper is one of the five race parts in racekit.js.
+export const KIT=3
+const kits='|Kit 1|Kit 2|Kit 3|Kit 4|Kit 5'
+// The winch bumper and the loaded rear pull harder. Only trucks have them.
+const strong=v=>v===2||v===KIT+1
+export const pullOf=(base,v)=>!base?.road&&strong(v)?68:46
+// How far the body reaches forward and back of its center, for contacts.
+export const noseOf=m=>m.halfLength??(m.pick?.front&&(m.pick.front<KIT||m.body==='expedition')?1.76:1.54)
+export const tailOf=m=>m.halfLength??(m.pick?.rear&&m.pick.rear<KIT?1.76:1.57)
 // Stable order for saves and network packets. Each row is one independent socket.
 export const slots=[
  ['paint','Body paint','Finish','Factory|Glacier|Obsidian|Lagoon|Rally red|Saffron|Juniper|Cobalt|Copper','Body color only.'],
@@ -7,7 +16,7 @@ export const slots=[
  ['wheel','Wheel finish','Finish','Factory|Graphite|Champagne|Polished','Rim color only.'],
  ['tire','Tires','Wheels','Factory|Rock claws|Trail runner','Soft rubber grips stone. Firmer tires reduce rolling resistance.'],
  ['size','Tire size','Wheels','Standard|Tall profile|Wide flotation','Taller tires raise gearing and clearance. Wider tires add grip and weight.'],
- ['rim','Wheel assembly','Wheels','Factory|Forged alloy|Steel beadlock','Light rims accelerate quicker. Beadlocks add rotating mass and traction.'],
+ ['rim','Wheel assembly','Wheels','Factory|Forged alloy|Steel beadlock'+kits,'Light rims accelerate quicker. Beadlocks add rotating mass and traction.'],
  ['axle','Axles','Wheels','Standard|Wide stance|Narrow trail','Wider tracks resist rollovers. Narrow axles fit tighter gaps.'],
  ['motor','Motor','Drive','Trail 35T|Torque 55T|Brushless 3300','Higher revs raise top speed. Torque windings pull harder on climbs.'],
  ['gear','Final drive','Drive','Balanced|Underdrive|Overdrive','Short gearing multiplies wheel force at the expense of speed.'],
@@ -18,8 +27,8 @@ export const slots=[
  ['lift','Ride height','Chassis','Factory|Trail lift|Low stance','More clearance helps over ledges but raises rollover risk.'],
  ['spring','Springs','Chassis','Standard|Soft flex|Heavy duty','Soft springs settle lower. Heavy springs support accessories.'],
  ['shock','Dampers','Chassis','Standard|Long travel|Firm control','Alters wheel extension and resistance to suspension motion.'],
- ['front','Front bumper','Armor','Factory|Brush guard|Winch bumper','The winch bumper raises anchor pull from 46 to 68 N. Longer bumpers reduce approach space.'],
- ['rear','Rear bumper','Armor','Factory|Tube guard|Tow package','The tow package raises towing pull from 46 to 68 N. Adds overhang and mass.'],
+ ['front','Front bumper','Armor','Factory|Brush guard|Winch bumper'+kits,'The winch bumper raises anchor pull from 46 to 68 N. Longer bumpers reduce approach space.'],
+ ['rear','Rear bumper','Armor','Factory|Tube guard|Tow package'+kits,'The tow package raises towing pull from 46 to 68 N. Adds overhang and mass.'],
  ['rails','Rock sliders','Armor','None|Tube sliders|Steel steps','Adds rocker contacts and mass on both sides.'],
  ['lights','Auxiliary lights','Armor','Factory|Twin spots|LED bar','Adds forward lighting and mounting weight.'],
  ['trim','Cabin & trim','Body','Factory|Saddle tan|Arctic grey','Seat upholstery on the CJ-7 and Midget, trim on the Summit. Cosmetic only.'],
@@ -36,7 +45,10 @@ export const stockDrive={low:2.45,high:7.7,thrust:1,loss:.16,spinMass:.19,drag:1
 export function tune(base,values){
  const settings=clean(values)
  const pick=Object.fromEntries(slots.map(([k],i)=>[k,settings[i]]))
- const {motor,gear,battery,esc,brake,servo,tire,size,rim,axle,lift,spring,shock,front,rear,rails,lights,cargo,skid,ballast,response}=pick
+ const {motor,gear,battery,esc,brake,servo,tire,size,axle,lift,spring,shock,rails,lights,cargo,skid,ballast,response}=pick
+ // Race parts are looks, apart from the winch and the tow gear.
+ const weigh=v=>v<KIT?v:!base.road&&strong(v)?2:0
+ const rim=pick.rim<KIT?pick.rim:0,front=weigh(pick.front),rear=weigh(pick.rear)
  const racing=base.road,classic=base.body==='midget'
  const stock=base.bike?1.18:classic?1.62:base.rally?1.74:racing?1.28:base.body==='jeep'?2.81:base.body==='wrangler'?2.94:base.body==='k10'?3.08:base.body==='atv'?2.95:3.42
  const grams=[0,64,85][motor]+[0,-174,192][battery]+[0,34,-28][tire]+[0,118,132][size]+[0,-122,215][rim]+[0,82,-29][axle]+[0,42,-14][lift]+[0,44,21][shock]+[0,125,258][front]+[0,87,172][rear]+[0,102,190][rails]+[0,48,72][lights]+[0,22,14][servo]+[0,118,265][cargo]+[0,68,165][skid]+[0,110,230][ballast]
@@ -76,8 +88,8 @@ export function tune(base,values){
  const offset=base.offset
  const bumperY=jeep?0:-.07
  for(const s of [-1,1]){
-  if(front)shell.push([s*.48,bumperY,-1.64,.12])
-  if(rear)shell.push([s*.48,jlu?-.12:bumperY,jlu?1.43:1.65,.11])
+  if(front&&pick.front<KIT)shell.push([s*.48,bumperY,-1.64,.12])
+  if(rear&&pick.rear<KIT)shell.push([s*.48,jlu?-.12:bumperY,jlu?1.43:1.65,.11])
   if(rails)shell.push([s*(jeep?.715:.83),-.114,0,.086])
  }
  const model=defineVehicle({...base,base,settings,pick,drive,mass,shell,width,radius,offset,

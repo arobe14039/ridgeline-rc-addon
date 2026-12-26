@@ -127,18 +127,15 @@ function check(boxes,width,height,touch,label){
  const shots=await desk.evaluate(async()=>{const list=[...document.querySelectorAll('#vehicles button')].map(b=>b.querySelector('img'));await Promise.all(list.map(i=>i?.decode()));return list.map(i=>i?.naturalWidth?i.src:null)})
  assert.ok(shots.length>=5&&shots.every(Boolean)&&new Set(shots).size===shots.length,'each vehicle needs its picture: run tools/vehicle-cards.cjs')
  await desk.click('#close')
- // Speeds start in MPH. The switch changes the display and garage, and is kept.
- const speeds=()=>desk.evaluate(()=>{document.querySelector('#garageBtn').click();const text=document.querySelector('#gvalues .gstat').textContent;document.querySelector('#gcancel').click();return [document.querySelector('#speedUnit').textContent,parseFloat(text.match(/([\d.]+) (mph|km\/h)/)[1]),RegExp.$2]})
- const [unit,miles,garageUnit]=await speeds()
- assert.deepEqual([unit,garageUnit],['MPH','mph'])
+ // Speeds start in MPH. The switch changes the display, and is kept.
+ const speeds=()=>desk.textContent('#speedUnit')
+ assert.equal(await speeds(),'MPH')
  await desk.click('#menu');await desk.click('[data-tab=settings]')
  assert.equal(await desk.textContent('#unitSwitch'),'Speed MPH')
  await desk.click('#unitSwitch')
  assert.equal(await desk.textContent('#unitSwitch'),'Speed KM/H')
  await desk.click('#close')
- const [other,kilometres,otherGarage]=await speeds()
- assert.deepEqual([other,otherGarage],['KM/H','km/h'])
- assert.ok(Math.abs(kilometres/miles-1.609)<.01)
+ assert.equal(await speeds(),'KM/H')
  assert.equal(await desk.evaluate(()=>localStorage.getItem('ridgeline.speedUnit')),'kmh')
  // Key reminders step aside after some driving, and return for a new vehicle.
  assert.ok(await desk.isVisible('#hints'))
