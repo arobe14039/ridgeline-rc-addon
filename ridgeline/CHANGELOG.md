@@ -13,6 +13,13 @@
 - Less camera shake, fainter speed lines and flashes, and smaller flames.
 - Hits sound like plastic, metal springs and tires instead of slide whistles and boings.
 
+## 1.90.0
+
+- The race lobby shows its steps: **Pick a car**, **Customize**, then **Start** or **Ready up**. The step you are on is orange.
+- **Pick your car** now comes first and is the only highlighted panel until you choose. No car looks chosen before you pick one.
+- The gray Start button is gone from that step. In its place, **Pick a car** takes you to the cars from anywhere in the lobby.
+- The driver list says who is still picking a car.
+
 ## 1.89.2
 
 - The opening around the MG Midget's grille is matte black. Its lower edge no longer shines pale blue.

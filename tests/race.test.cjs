@@ -71,7 +71,7 @@ setInterval(()=>{if(!window.paused)tick(window.rush??1)},16)`
  // ---- Lobby
  const ann=await open('Ann')
  await ann.waitForSelector('.rgo')
- assert.match(await text(ann,'.rgo'),/Start race/)
+ assert.match(await text(ann,'.rgo'),/Pick a car/)
  const bo=await open('Bo',{viewport:{width:844,height:390},hasTouch:true,isMobile:true})
  await ann.waitForFunction(()=>document.querySelectorAll('.rlist li').length===2)
  assert.equal(await bo.isDisabled('[data-key=cup1]'),true)
