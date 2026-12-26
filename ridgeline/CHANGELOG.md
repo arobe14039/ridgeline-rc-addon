@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.97.1
+
+- Avocados and kiwis beside the Kitchen Grand Prix lie on their side instead of standing on end.
+
 ## 1.97.0
 
 **Races: a drift you can throw around, and computer drivers that race like players.**
