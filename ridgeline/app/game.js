@@ -1197,7 +1197,7 @@ const ways={
  [SKITTER]:()=>'Hit the jumps flat out and level it in the air: '+back()+' raises the nose. To slide, hold the drift button a little longer than in other cars.',
  [COMET]:()=>'More than half steering at full throttle swings the tail out by itself. Ease off the throttle and it grips again. The wing presses it down the faster you go.',
  [CRAG]:()=>'All four wheels steer, most at full lock, so it turns on the spot at low speed. For rocks and hills, shift to 4L and keep a steady throttle.',
- [BARON]:()=>'Let the suspension work: keep the throttle on over ruts and rollers. Tap the brake as you steer to slide it through long corners.'
+ [BARON]:()=>'Let the suspension work: keep the throttle on over ruts and rollers. Hold full throttle and full steering and it slides by itself. Ease off and it grips again.'
 }
 function tip(){
  if(race&&!winged())return 'Hold drift while you steer, wait for the sparks to change color and let go for a boost. Press the throttle just after the 2 for a rocket start. Tap drift as you leave a jump for another boost.'
@@ -2259,7 +2259,7 @@ function frame(now){
  // A course that is loading has to be drawn, so it goes first.
  if(builder.on&&!arrival)builder.render(dt)
  else{
-   const settle=arrival&&showAll(scene)
+   const settle=arrival&&showAll(scene,trials.samples())
    drawCourse()
    if(arrival){settle();arrival.frames++}
  }
@@ -2288,7 +2288,7 @@ performance.measure('rc.shaders','shader-start')
 // The whole course once, still covered. Otherwise each part would go to the
 // graphics chip when it first comes into view, which jerks at speed.
 {
- const settle=showAll(scene)
+ const settle=showAll(scene,trials.samples())
  drawCourse();settle()
 }
 gl.info.autoReset=false

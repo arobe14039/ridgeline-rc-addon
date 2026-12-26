@@ -26,6 +26,7 @@ export function createGates(){
  }
  function paintPost(post,material){for(const mesh of post.flag)mesh.material=material}
  return {
+   samples:()=>[new T.Mesh(pointer.geometry,pointer.material)],
    // Draw the start gates of every trial on a course.
    roam(events,scene,ground){
      for(const {group} of sets.values())group.removeFromParent()

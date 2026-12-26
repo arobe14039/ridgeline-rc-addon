@@ -100,7 +100,7 @@ This track is built for races and only opens in race mode. The Kitchen Cup in fr
 | Part | What to do there |
 |---|---|
 | Chalk Straight | Rocket start, two boost pads near the barriers and the first row of boxes |
-| Breadboard Sweep | A long banked left. Then pick a side of the toaster: boxes on the left, a boost pad on the right |
+| Breadboard Sweep | A long banked left. Then pick a side of the toaster: boxes on the left, a boost pad on the right that lines you up with a ramp into the sink |
 | The Sink | Down into the basin and 180 degrees around the running tap. Hold one drift all the way |
 | Breadboard Jump | Off the end of the board. Tap **Drift** in the air for a trick |
 | Tablecloth Turn | The longest drift of the lap, to the right |
@@ -299,6 +299,7 @@ Five vehicles designed for this game. They follow the proportions and working pa
 
 - **Wheelies** in Tall Order work as on the KDX200: keep the throttle on and pull back, with the **Down arrow** and **W**, the left stick down, or a slide down on the left of a touch screen. Push forward to drop the nose.
 - **Clay Comet 14** slides when you give full throttle with more than half steering. Ease off the throttle and it grips again. The wing presses it down the faster you go.
+- **Dust Baron 52** goes into a long slide by itself when you hold full throttle and full steering in free roam. Ease off either one and it grips again.
 - **Tall Order, Cragjack 4 and Dust Baron 52** have 4H and 4L and may enter every offroad trial. All five run the races and time trials, and drift with the drift button like every land vehicle.
 
 Every shock, link, axle and drive shaft moves with the wheels. The garage and the race builder fit them like the other cars.

@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.99.0
+## 1.100.0
 
 **The offroad challenges are rebuilt from the ground up: twelve trials that push a vehicle to its limit.**
 
@@ -13,6 +13,28 @@
 - Tires stand on the edge of a board until their middle is over the side.
 - The old crawl times are gone with the crawls. Race, time trial and other ring times stay. Canyon Rings and Countertop Rings fly a little higher to clear the new trials, so their times start fresh.
 - Two new boards lead out of the kitchen sink, on its right side.
+
+## 1.99.2
+
+**The original vehicles, second round.**
+
+- Dust Baron 52 slides by itself in free roam: hold full throttle and full steering and the tail swings round into a long slide that gets tighter. Ease off and it grips again. A quick turn still grips.
+- All five carry stickers from made-up sponsors, as real race machines do.
+- Tall Order's headlights sit in the fenders like on an old truck.
+- Skitter 8 wears its name on the wing, where you see it as you drive. The number on Cragjack 4 is easier to read.
+
+## 1.99.1
+
+- Flying hoops, trial pointers and ghosts are made ready behind the loading screen, so the first one no longer causes a short hitch.
+
+## 1.99.0
+
+**Kitchen Grand Prix, second round.**
+
+- A birch ramp on the right after the toaster throws you into the Sink. Take it with the boost pad for a long jump and a stunt.
+- Computer drivers now pass the toaster on both sides, and some take the ramp.
+- The Tablecloth Turn has a skyline: a crock of wooden spoons, a tall bottle and a small grandstand. Two more grandstands stand further round the lap.
+- The Sink no longer glares white in the sun, nothing stands inside a barrier, and a faint dotted line across the road is gone.
 
 ## 1.98.0
 

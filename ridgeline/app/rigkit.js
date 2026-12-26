@@ -368,6 +368,18 @@ export function liveryPaint(map,color,second,accent,black=0x0d0e10){
  m.userData.tones=tones;return m
 }
 export const key={paint:'#ff0000',second:'#00ff00',accent:'#0000ff',black:'#000000'}
+// Made-up sponsors, as a race car wears them: [field, ink, shape].
+const SPONSORS={'HONEY HUBS':['accent','black','pill'],'TUMBLE TIRES':['black','second','bar'],'SIXPENNY SHOCKS':['second','black','box'],'TRAIL CRISPS':['second','paint','pill'],'OLD KETTLE OIL':['black','accent','box'],'BISCUIT AND BOLT':['second','black','bar']}
+// A row of stickers from x to the right, h high, up to `room` wide.
+export function stickers(c,x,y,h,names,room=1e3){
+ const wide=names.map(n=>n.length*h*.44+h*.9),gap=h*.22,fit=min(1,room/(wide.reduce((a,b)=>a+b+gap,-gap)))
+ names.forEach((name,i)=>{
+  const [field,ink,shape]=SPONSORS[name],w=wide[i]*fit
+  c.fillStyle=key[field];c.beginPath();shape==='pill'?c.roundRect(x,y,w,h,h/2):shape==='box'?c.roundRect(x,y,w,h,h*.12):(c.moveTo(x+h*.3,y+h),c.lineTo(x+w,y+h),c.lineTo(x+w-h*.3,y),c.lineTo(x,y),c.closePath());c.fill()
+  if(shape!=='bar'){c.strokeStyle=key[ink];c.lineWidth=h*.06;c.beginPath();c.roundRect(x+h*.1,y+h*.1,w-h*.2,h*.8,shape==='pill'?h*.4:h*.06);c.stroke()}
+  word(c,name,x+h*.5,y+h*.25,w-h,h*.5,key[ink],{weight:.19,lean:shape==='bar'?.2:0,curl:.8});x+=w+gap*fit
+ })
+}
 export function area(c,color,points){c.fillStyle=color;c.beginPath();for(const p of points)c.lineTo(...p);c.closePath();c.fill()}
 
 // ---- The rig ----------------------------------------------------------------------

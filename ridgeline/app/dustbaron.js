@@ -6,7 +6,7 @@ import {baron as spec} from './models.js'
 import {mat} from './vehicle.js'
 import {within} from './gymkhana.js'
 import {word} from './livery.js'
-import {finishes,range,group,mesh,box,sheet,bake,sweep,rod,bar,pair,hose,ball,lathe,barrel,screw,plate,tire,sidewall,turned,shock,shockLinks,link,linkRows,halfshaft,battery,motor,esc,servo,driver,loft,skinned,painted,sheetOf,liveryPaint,small,key,area,assemble} from './rigkit.js'
+import {finishes,range,group,mesh,box,sheet,bake,sweep,rod,bar,pair,hose,ball,lathe,barrel,screw,plate,tire,sidewall,turned,shock,shockLinks,link,linkRows,halfshaft,battery,motor,esc,servo,driver,loft,skinned,painted,sheetOf,liveryPaint,stickers,small,key,area,assemble} from './rigkit.js'
 const {PI,sin,cos,abs,min,max,hypot}=Math,tau=2*PI
 const HUB=58,AXLE=165
 // ---- Shell ------------------------------------------------------------------------
@@ -47,6 +47,8 @@ const sideArt=left=>c=>{
  tongues(c,key.black,[[-280,R[3]+4,240,13],[60,R[3]-2,250,14]])
  area(c,key.black,[[-90,R[3]-3],[96,R[3]-3],[96,total+8],[-90,total+8]]);area(c,key.accent,[[-88,R[3]-6],[92,R[3]-6],[92,R[3]-3.4],[-88,R[3]-3.4]])
  c.restore();word(c,'DUST BARON',left?-72:-14,49,88,18,key.second,{weight:.145,lean:.14,curl:.5});word(c,'52',left?28:-78,39,50,38,key.second,{weight:.2,lean:.12,curl:.2})
+ // Sponsors on the bedside and the front fender.
+ stickers(c,left?-210:124,R[3]-14,11,['SIXPENNY SHOCKS'],86);stickers(c,left?-210:124,R[3]-27,11,['OLD KETTLE OIL'],86);stickers(c,left?112:-196,R[3]-17,10,['TUMBLE TIRES'],84)
  word(c,'SAND AND MANNERS',left?-68:-12,38,76,5.6,key.second,{weight:.17,lean:.12})
 }
 // The Baron: a top hat, an eyeglass and a very good mustache.

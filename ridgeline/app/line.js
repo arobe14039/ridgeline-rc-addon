@@ -4,14 +4,16 @@ const {hypot,sin,cos,atan2,min,max,abs,round,floor,sqrt}=Math
 import {roadHalf} from './race.js'
 const G=9.81,PITCH=.8,STOP=.6
 const clamp=(x,l,h)=>max(l,min(h,x))
-const lines=new WeakMap()
+const lines=[new WeakMap(),new WeakMap()]
+// Room at a point of the road. `other`: the other way round what stands in it.
+const span=(track,p,other)=>{const r=other&&p.other||p,half=roadHalf(track,p);return [r.lo??-half,r.hi??half]}
 // Points along the lap with the offset from the middle, positive to the right,
 // that makes the bends as wide as the road allows.
-function lineOf(track,height){
- if(lines.has(track))return lines.get(track)
+function lineOf(track,height,other=0){
+ if(lines[other].has(track))return lines[other].get(track)
  const {path,length}=track
  let n=round(length/12.8),side=Array(n).fill(0)
- const at=(s,n)=>{const p=path[round(s*path.length/n)%path.length],half=roadHalf(track,p);return {x:p.x,z:p.z,nx:-p.dz,nz:p.dx,lo:(p.lo??-half)+1.9,hi:(p.hi??half)-1.9}}
+ const at=(s,n)=>{const p=path[round(s*path.length/n)%path.length],[lo,hi]=span(track,p,other);return {x:p.x,z:p.z,nx:-p.dz,nz:p.dx,lo:lo+1.9,hi:hi-1.9}}
  let road
  // Coarse to fine, so long bends settle quickly.
  for(;;){
@@ -35,15 +37,15 @@ function lineOf(track,height){
    p.bend=abs(turn)*2/(u+v)
    p.crest=max(0,((p.y-a.y)/u-(b.y-p.y)/v)*2/(u+v))
  })
- lines.set(track,line)
+ lines[other].set(track,line)
  return line
 }
 // Speeds from grip and shape alone. `corner` is the sideways grip to use in g,
 // `hop` how far over the speed at which a crest throws the car.
 export const guess=(track,height,corner,hop)=>lineOf(track,height).map(p=>min(40,sqrt(corner*G/max(1e-4,p.bend)),hop*sqrt(G/max(1e-4,p.crest))))
 // `top` holds the highest speeds round the lap, evenly spaced from the start.
-export function plan(track,height,top){
- const line=lineOf(track,height),n=line.length,speed=line.map((_,i)=>{
+export function plan(track,height,top,other=0){
+ const line=lineOf(track,height,other),n=line.length,speed=line.map((_,i)=>{
    const at=i/n*top.length,k=floor(at)
    return top[k]+(top[(k+1)%top.length]-top[k])*(at-k)
  })
@@ -52,15 +54,15 @@ export function plan(track,height,top){
    const k=i%n,next=speed[(k+1)%n]
    speed[k]=min(speed[k],sqrt(next*next+2*STOP*G*line[k].step))
  }
- return {line,speed}
+ return {line,speed,other}
 }
 // Where the line is across the road, at path point `at`.
 export const sideAt=({line},track,at)=>line[round(at*line.length/track.path.length)%line.length].side
 // Stick inputs for a car on the road at path point `at`, `shift` right of the line.
-export function follow({line,speed},track,car,at,pace=1,shift=0){
+export function follow({line,speed,other},track,car,at,pace=1,shift=0){
  const n=line.length,here=at*n/track.path.length,v=hypot(car.v.x,car.v.z),pitch=track.length/n
  const spot=round(here+(1.8+v*.24)/pitch)%n,q=line[spot],r=track.path[round(spot*track.path.length/n)%track.path.length]
- const half=roadHalf(track,r),move=clamp(q.side+shift,(r.lo??-half)+1.2,(r.hi??half)-1.2)-q.side
+ const [lo,hi]=span(track,r,other),move=clamp(q.side+shift,lo+1.2,hi-1.2)-q.side
  let turn=atan2(car.p.x-q.x+r.dz*move,car.p.z-q.z-r.dx*move)-car.yaw
  turn=atan2(sin(turn),cos(turn))
  const limit=speed[round(here+v*.09/pitch)%n]*pace

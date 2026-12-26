@@ -10,7 +10,7 @@ Stock builds, level ground, 180 Hz Jolt, top speed in 4H. Slide angles are measu
 | Cragjack 4 | 9.3 | 3.4 | 25° | 7.3 |
 | Dust Baron 52 | 11.1 | 9.5 | 25° | 8.8 |
 
-Each has its own character in `models.js`: `tuned` scales the stock drive, `slide` its own drift angle and grip, `tail` how much the throttle frees the rear tires, `air` the pitch control in a jump, `rearSteer`, `downforce` and `wheelie`. Races level the trucks' top gear, so none of them is faster for being sold. `tests/originals.test.mjs` checks what each is good at.
+Each has its own character in `models.js`: `tuned` scales the stock drive, `slide` its own drift angle and grip, `tail` how much the throttle frees the rear tires, `air` the pitch control in a jump, `rearSteer`, `downforce`, `wheelie` and `eager`, which starts a slide from held throttle and steering outside races. Races level the trucks' top gear, so none of them is faster for being sold. `tests/originals.test.mjs` checks what each is good at.
 
 # Steering at speed · 1.96.3
 

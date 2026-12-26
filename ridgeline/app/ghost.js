@@ -270,7 +270,9 @@ export function createTrials({storage,times,dt,build,fit,pose,start}){
      drawGhost(id,ghost,ghostAt(ghost.rows,ghost.time),sim,eye)
    }
  }
- return {begin,exit,update,moved,respawn,step,draw,roam,bend:(movers,dt)=>gates.bend(movers,dt),
+ // Hoops, gate pointers and ghosts first show in the middle of a drive.
+ const samples=()=>[...hoops.samples(),...gates.samples(),new T.Mesh(line.geometry,shell(false))]
+ return {samples,begin,exit,update,moved,respawn,step,draw,roam,bend:(movers,dt)=>gates.bend(movers,dt),
    best:(id,vehicle)=>loadBest(localStorage,storage,id,vehicle),fastest:id=>fastest.get(id),
    get ghosts(){return [...ghosts.values()].filter(g=>g.p?.visible).map(g=>g.p.position)},
    get flown(){return lap?.running?lap.next:0},get event(){return event},get active(){return !!lap},
