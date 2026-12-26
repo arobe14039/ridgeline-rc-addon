@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.91.0
+
+**Item races are calmer and look more like the RC world, and slipstreams are clearer.**
+
+- A **slipstream** now takes two to three seconds behind another car, not one, and its boost is stronger. Streaks of air run over your car while you are close enough, and a **Slipstream** bar shows how near the boost is. Both turn orange just before it. A short slip out of line does not lose the charge.
+- The items are now things from an RC workshop or a kitchen drawer: a labeled battery pack, a pistol transmitter, a tin mouse, a robot vacuum. The thick outlines, eyes and teeth are gone.
+- The **Shock Spring**, a big coil spring, replaces the Whoopee Cushion. It works the same way.
+- Tire smoke, road dust, small sparks and a few loose nuts replace the comic words, stars and cartoon clouds. The drift colors are still blue, orange and purple, but smaller.
+- Hits are drawn more softly: one spin or one flip instead of two, and less shrinking and squashing.
+- Mystery boxes are plain parts boxes that turn slowly. Boost pads are dark rubber mats with orange arrows.
+- Less camera shake, fainter speed lines and flashes, and smaller flames.
+- Hits sound like plastic, metal springs and tires instead of slide whistles and boings.
+
 ## 1.90.0
 
 - The race lobby shows its steps: **Pick a car**, **Customize**, then **Start** or **Ready up**. The step you are on is orange.

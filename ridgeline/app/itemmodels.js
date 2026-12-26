@@ -1,10 +1,10 @@
-// What the race items look like: chunky toys in bright colors with a dark
-// outline, big enough to read at speed. Nothing here needs a download.
+// What the race items look like: things from an RC workshop and a kitchen drawer,
+// a little larger than life so that they read at speed. Nothing here needs a download.
 import * as T from 'three'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {texture,group,mesh,bake} from './vehicle.js'
-const {PI,sin,cos,min,max,abs,hypot,sqrt}=Math,V=T.Vector3
+const {PI,sin,cos,min,max,abs,sqrt}=Math,V=T.Vector3
 const seeded=n=>()=>(n=n*16807%2147483647)/2147483647
 const once=make=>{let made;return ()=>made??=make()}
 // A strip of quads through rows of points, with texture positions.
@@ -17,63 +17,43 @@ function sheet(rows,uvs){
  return g
 }
 
-// ---- Toy materials --------------------------------------------------------------------
-// The outline is the same shape again, a little fatter and seen from inside.
-export const ink=once(()=>{
- const m=new T.MeshBasicMaterial({color:0x17111f,side:T.BackSide})
- m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normal*.035;')}
- m.customProgramCacheKey=()=>'ink'
- return m
-})
+// ---- Materials ------------------------------------------------------------------------
 const paints=new Map()
-function paint(color,{map=null,rough=.32,glow=.2,side=T.FrontSide}={}){
- const key=[color,map?.uuid,rough,glow,side].join()
+function paint(color,{map=null,rough=.45,glow=.05,metal=0,side=T.FrontSide}={}){
+ const key=[color,map?.uuid,rough,glow,metal,side].join()
  if(!paints.has(key)){
-   const m=new T.MeshStandardMaterial({color,map,roughness:rough,metalness:0,envMapIntensity:.8,emissive:color,emissiveIntensity:glow,side})
+   const m=new T.MeshStandardMaterial({color,map,roughness:rough,metalness:metal,envMapIntensity:.9,emissive:color,emissiveIntensity:glow,side})
    if(map)m.emissiveMap=map
    paints.set(key,m)
  }
  return paints.get(key)
 }
-// One part of a toy, with its outline. `thin` parts go without.
-function part(p,g,color,x=0,y=0,z=0,{thin=false,...look}={}){
- const o=mesh(p,g,paint(color,look),x,y,z)
- if(!thin){const line=new T.Mesh(g,ink());line.castShadow=line.receiveShadow=false;o.add(line)}
- return o
-}
+const part=(p,g,color,x=0,y=0,z=0,look={})=>mesh(p,g,paint(color,look),x,y,z)
+const STEEL={metal:.8,rough:.35},BLACK=0x1e2125
 const ball=(r,n=20)=>new T.SphereGeometry(r,n,Math.ceil(n*.7)),rod=(a,b,h,n=20)=>new T.CylinderGeometry(a,b,h,n)
-// Googly eyes that look forward, -z. `cross` slants the lids.
-function eyes(p,y,z,r=.2,gap=.21,cross=0,lid=0x000000){
- for(const s of [-1,1]){
-   part(p,ball(r),0xffffff,s*gap,y,z,{glow:.35})
-   part(p,ball(r*.52,14),0x10101a,s*gap*.86,y-r*.02,z-r*.62,{thin:true,glow:0})
-   part(p,ball(r*.17,8),0xffffff,s*gap*.86-r*.2,y+r*.22,z-r*1.1,{thin:true,glow:.6})
-   if(cross){const l=part(p,new T.SphereGeometry(r*1.09,18,8,0,2*PI,0,PI*.36),lid,s*gap,y,z,{thin:true});l.rotation.set(-.55,0,s*cross)}
- }
-}
 const finish=p=>bake(p)
 // Merged shapes are kept: each new one of a kind shares them.
 const kept=new Map()
 function copy(parent,name,make){
  if(!kept.has(name)){const g=new T.Group();make(g);kept.set(name,finish(g))}
  const p=group(parent)
- for(const o of kept.get(name).children){const c=mesh(p,o.geometry,o.material);if(o.material===ink())c.castShadow=c.receiveShadow=false}
+ for(const o of kept.get(name).children)mesh(p,o.geometry,o.material)
  return p
 }
 
 // ---- The mystery box ------------------------------------------------------------------
 const face=once(()=>texture(256,256,(c,w)=>{
- const g=c.createLinearGradient(0,0,w,w);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#c9c9d6');c.fillStyle=g;c.fillRect(0,0,w,w)
- c.fillStyle='rgba(20,10,40,.16)'
- for(let i=-4;i<8;i++){c.beginPath();c.moveTo(i*64,0);c.lineTo(i*64+32,0);c.lineTo(i*64+32-w,w);c.lineTo(i*64-w,w);c.fill()}
- c.strokeStyle='#ffffff';c.lineWidth=20;c.beginPath();c.roundRect(12,12,w-24,w-24,34);c.stroke()
- c.font='210px B';c.textAlign='center';c.lineJoin='round'
- c.strokeStyle='#1c1230';c.lineWidth=34;c.strokeText('?',w/2-8,204);c.fillStyle='#fff';c.fillText('?',w/2-8,204)
+ // A parts box: printed card with a white band and a question mark.
+ c.fillStyle='#f4f1ea';c.fillRect(0,0,w,w)
+ c.fillStyle='rgba(20,18,16,.13)';c.fillRect(0,0,w,10);c.fillRect(0,w-10,w,10);c.fillRect(0,0,10,w);c.fillRect(w-10,0,10,w)
+ c.fillStyle='rgba(20,18,16,.78)';c.fillRect(0,w*.8,w,w*.075)
+ c.font='190px B';c.textAlign='center';c.fillStyle='rgba(255,255,255,.95)';c.strokeStyle='rgba(20,18,16,.85)';c.lineWidth=16;c.lineJoin='round'
+ c.strokeText('?',w/2-6,176);c.fillText('?',w/2-6,176)
 }))
 // Shapes and materials for the rows of boxes, which are drawn as instances. Each
 // box has a color of its own.
 export function crate(){
- const S=1.3,body=new RoundedBoxGeometry(S,S,S,3,.16).translate(0,S/2+.12,0)
+ const S=1.3,body=new RoundedBoxGeometry(S,S,S,2,.06).translate(0,S/2+.12,0)
  // The whole picture on each side.
  const at=body.attributes.position,n=body.attributes.normal,uv=body.attributes.uv
  for(let i=0;i<at.count;i++){
@@ -81,13 +61,10 @@ export function crate(){
    const [u,v]=abs(a)>=abs(b)&&abs(a)>=abs(c)?[-z*Math.sign(a),y]:abs(b)>=abs(c)?[x,-z*Math.sign(b)]:[x*Math.sign(c),y]
    uv.setXY(i,u+.5,v+.5)
  }
- const bow=[]
- for(const s of [-1,1]){const g=new T.TorusGeometry(.2,.07,8,18);g.scale(1.25,.8,1.5).rotateZ(s*.5).translate(s*.27,S+.27,0);bow.push(g)}
- bow.push(ball(.13,14).translate(0,S+.2,0))
- const skin=new T.MeshStandardMaterial({map:face(),emissiveMap:face(),emissive:0xffffff,emissiveIntensity:.16,roughness:.25,envMapIntensity:.9})
+ const skin=new T.MeshStandardMaterial({map:face(),emissiveMap:face(),emissive:0xffffff,emissiveIntensity:.1,roughness:.5,envMapIntensity:.8})
  // Glows in its own color.
  skin.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n#ifdef USE_COLOR\ntotalEmissiveRadiance*=vColor.rgb*2.;\n#endif')}
- return {body,skin,bow:mergeGeometries(bow),gold:paint(0xffd23c,{glow:.35}),ink:ink()}
+ return {body,skin}
 }
 // ---- Gold cogs -------------------------------------------------------------------------
 export function cog(){
@@ -95,7 +72,7 @@ export function cog(){
  for(let i=0;i<N;i++)for(const [t,r] of [[.0,.34],[.16,.34],[.24,.46],[.52,.46],[.6,.34],[1,.34]]){const a=(i+t)/N*2*PI;i||t?s.lineTo(r*cos(a),r*sin(a)):s.moveTo(r,0)}
  s.holes.push(new T.Path().absarc(0,0,.14,0,2*PI,true))
  const g=new T.ExtrudeGeometry(s,{depth:.1,bevelEnabled:true,bevelSize:.03,bevelThickness:.03,bevelSegments:2,curveSegments:14}).translate(0,.62,-.05)
- return {shape:g,gold:new T.MeshStandardMaterial({color:0xffc21f,metalness:.35,roughness:.25,emissive:0xff9a00,emissiveIntensity:.45}),ink:ink()}
+ return {shape:g,gold:new T.MeshStandardMaterial({color:0xffc21f,metalness:.75,roughness:.3,emissive:0xff9a00,emissiveIntensity:.2})}
 }
 
 // ---- Boost pad -------------------------------------------------------------------------
@@ -103,9 +80,9 @@ export function cog(){
 // far the road is above the middle.
 const arrows=once(()=>{
  const t=texture(128,128,(c,w)=>{
-   c.fillStyle='#ff5a1f';c.fillRect(0,0,w,w);c.fillStyle='#ffe34a'
+   c.fillStyle='#24282d';c.fillRect(0,0,w,w);c.fillStyle='#f0702b'
    c.beginPath();for(const [x,y] of [[64,14],[118,68],[118,104],[64,50],[10,104],[10,68]])c.lineTo(x,y);c.fill()
-   c.fillStyle='#fff';c.fillRect(0,0,7,w);c.fillRect(w-7,0,7,w)
+   c.fillStyle='#d9d5cc';c.fillRect(0,0,4,w);c.fillRect(w-4,0,4,w)
  })
  t.wrapS=t.wrapT=T.RepeatWrapping
  return new T.MeshBasicMaterial({map:t,color:0xffffff,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4})
@@ -150,9 +127,9 @@ const peelShape=once(()=>{
  return [outer,mergeGeometries(inside.map(g=>g.toNonIndexed()))]
 })
 export const peel=parent=>copy(parent,'peel',p=>{
- const [outer,inner]=peelShape(),o=part(p,outer,0xffd21f,0,0,0,{side:T.DoubleSide,thin:true,glow:.3}),i=mesh(p,inner,paint(0xfff3bf,{side:T.DoubleSide,glow:.25}))
- part(p,rod(.075,.1,.16),0x6b4a1c,.02,.62,0)
- const line=mesh(p,outer,ink());for(const q of [o,i,line])q.scale.setScalar(1.3)
+ const [outer,inner]=peelShape(),o=part(p,outer,0xe8bd2c,0,0,0,{side:T.DoubleSide,glow:.08}),i=part(p,inner,0xeee0b0,0,0,0,{side:T.DoubleSide})
+ part(p,rod(.075,.1,.16),0x5c431f,.02,.62,0)
+ for(const q of [o,i])q.scale.setScalar(1.3)
 })
 
 // ---- Giant marbles --------------------------------------------------------------------
@@ -192,8 +169,8 @@ const pile=once(()=>{
  return mergeGeometries(parts)
 })
 export function marbles(parent){
- const p=group(parent),g=pile().clone(),flat=pile().attributes.position,o=mesh(p,g,glass()),line=mesh(p,g,ink())
- line.castShadow=line.receiveShadow=false
+ const p=group(parent),g=pile().clone(),flat=pile().attributes.position
+ mesh(p,g,glass())
  // Each one rests on the ground under it.
  return Object.assign(p,{settle(ground){
    const at=g.attributes.position,ball=g.attributes.ball
@@ -206,147 +183,148 @@ export function marbles(parent){
  }})
 }
 
-// ---- Whoopee cushion --------------------------------------------------------------------
-const pfft=once(()=>texture(256,256,(c,w)=>{
- c.fillStyle='#ff4f8b';c.fillRect(0,0,w,w);c.font='88px B';c.textAlign='center';c.lineJoin='round';c.lineWidth=20;c.strokeStyle='#7a1038';c.save();c.translate(w/2,w/2);c.rotate(-.12);c.strokeText('PFFT!',0,30);c.fillStyle='#fff';c.fillText('PFFT!',0,30);c.restore()
-}))
-export function cushion(parent){
- const p=group(parent),body=copy(p,'cushion',q=>{
-   const curve=[[0,0],[.8,.02],[1.02,.12],[1.08,.27],[1,.42],[.7,.56],[.3,.62],[0,.63]].map(a=>new T.Vector2(...a))
-   part(q,new T.LatheGeometry(curve,30),0xff4f8b)
-   const top=new T.CircleGeometry(.78,30),at=top.attributes.position
-   for(let i=0;i<at.count;i++)at.setZ(i,.665-.16*(hypot(at.getX(i),at.getY(i))/.78)**2.4)
-   top.rotateX(-PI/2);top.computeVertexNormals();part(q,top,0xffffff,0,0,0,{map:pfft(),thin:true})
-   part(q,new T.TorusGeometry(1.07,.06,8,34).rotateX(PI/2),0xd42a68,0,.27,0)
-   part(q,rod(.3,.17,.62).rotateX(PI/2),0xd42a68,0,.26,1.32)
-   part(q,new T.TorusGeometry(.29,.07,8,20),0xff8ab3,0,.26,1.62)
- })
- // It breathes.
- return Object.assign(p,{tick(t){const s=.06*sin(t*5);body.scale.set(1-s*.4,1+s,1-s*.4)}})
+// ---- Shock spring ------------------------------------------------------------------------
+class Coil extends T.Curve{
+ constructor(r,h,n){super();Object.assign(this,{r,h,n})}
+ getPoint(t,to=new V()){const a=t*this.n*2*PI,flat=min(1,min(t,1-t)*this.n*1.2);return to.set(this.r*cos(a),this.h*(t+.03*(1-flat)*(t<.5?-1:1)),this.r*sin(a))}
+}
+// A big coil spring off a shock, with its cups. It pops up what drives over it.
+export function spring(parent){
+ const p=group(parent),coil=group(p,0,.12,0)
+ copy(p,'cup',q=>{part(q,rod(.92,1,.12,34),BLACK,0,.06,0);part(q,rod(.42,.46,.3,26),0x8d9299,0,.2,0,STEEL)})
+ copy(coil,'coil',q=>part(q,new T.TubeGeometry(new Coil(.72,.78,4),150,.085,9),0xe0561f,0,.06,0,{rough:.3,glow:.08}))
+ const lid=copy(p,'lid',q=>{part(q,rod(.9,.84,.12,34),BLACK);part(q,rod(.3,.3,.16,24),0x8d9299,0,.02,0,STEEL)})
+ lid.position.y=1.02
+ // Trembles a little under its load.
+ return Object.assign(p,{tick(t){const s=1+.025*sin(t*6);coil.scale.y=s;lid.position.y=.24+.78*s}})
 }
 
 // ---- Wind-up mouse ----------------------------------------------------------------------
 function windKey(parent){
  const k=group(parent)
- for(const s of [-1,1])part(k,new T.TorusGeometry(.17,.06,8,20),0xffc21f,s*.2,.42,0)
- part(k,rod(.06,.06,.4),0xffc21f,0,.18,0)
+ for(const s of [-1,1])part(k,new T.TorusGeometry(.15,.04,8,20),0xb8924a,s*.17,.4,0,STEEL)
+ part(k,rod(.045,.045,.4),0xb8924a,0,.18,0,STEEL)
  return finish(k)
 }
 export function mouse(parent){
  const p=group(parent),body=group(p)
+ // Tin and felt, on rubber wheels.
  copy(body,'mouse',q=>{
-   const egg=part(q,ball(.62,26),0x8f7bff,0,.6,.12);egg.scale.set(.95,.9,1.35)
-   const belly=part(q,ball(.5,20),0xd9d0ff,0,.42,-.3,{thin:true});belly.scale.set(.9,.75,1.2)
+   const tin={rough:.38,metal:.35}
+   const egg=part(q,ball(.6,28),0x858b94,0,.5,.15,tin);egg.scale.set(.88,.78,1.5)
+   const snout=part(q,ball(.36,20),0x858b94,0,.44,-.62,tin);snout.scale.set(.85,.8,1.3)
    for(const s of [-1,1]){
-     const ear=part(q,rod(.36,.36,.12,24).rotateX(PI/2),0x8f7bff,s*.5,1.22,-.05);ear.rotation.y=-s*.25
-     const pink=part(q,rod(.24,.24,.13,24).rotateX(PI/2),0xff9ac0,s*.5,1.22,-.075,{thin:true});pink.rotation.y=-s*.25
-     part(q,rod(.24,.24,.16,18).rotateZ(PI/2),0x3b2f7a,s*.55,.22,.45);part(q,rod(.2,.2,.16,18).rotateZ(PI/2),0x3b2f7a,s*.5,.2,-.4)
-     for(const a of [-.2,.12]){const w=part(q,rod(.012,.012,.6,5).rotateZ(PI/2),0x17111f,s*.42,.62+a*.4,-.82,{thin:true});w.rotation.z=s*a}
+     const ear=part(q,rod(.24,.24,.05,24).rotateX(PI/2),0x6a6f77,s*.36,.98,-.22);ear.rotation.y=-s*.3
+     const pink=part(q,rod(.17,.17,.055,24).rotateX(PI/2),0xb98a86,s*.36,.98,-.228);pink.rotation.y=-s*.3
+     part(q,ball(.055,12),0x0c0d0f,s*.2,.66,-.88,{rough:.12})
+     part(q,rod(.2,.2,.13,20).rotateZ(PI/2),BLACK,s*.5,.2,.55);part(q,rod(.2,.2,.13,20).rotateZ(PI/2),BLACK,s*.44,.2,-.35)
+     for(const y of [.2,.55])part(q,rod(.08,.08,.14,12).rotateZ(PI/2),0xb8bcc2,s*(y>.3?.5:.44),.2,y>.3?.55:-.35,STEEL)
    }
-   part(q,ball(.13,14),0xff5a8f,0,.66,-.8);eyes(q,.93,-.52,.2,.21)
-   part(q,new T.BoxGeometry(.2,.17,.05),0xffffff,0,.4,-.74)
-   part(q,new T.TubeGeometry(new T.CatmullRomCurve3([[0,.4,.9],[.12,.35,1.3],[-.1,.5,1.7],[.12,.75,1.95]].map(a=>new V(...a))),20,.06,7),0xff9ac0)
+   part(q,ball(.075,14),0x2b2224,0,.46,-1.08)
+   part(q,new T.TubeGeometry(new T.CatmullRomCurve3([[0,.42,.95],[.1,.3,1.35],[-.08,.32,1.7],[.08,.42,2]].map(a=>new V(...a))),20,.035,7),0x4a4446)
  })
- const key=windKey(body);key.position.set(0,1.05,.35)
+ const key=windKey(body);key.position.set(0,.88,.3)
  return Object.assign(p,{move(dt){
    const t=p.userData.t=(p.userData.t??0)+dt
-   key.rotation.y-=dt*14
-   body.rotation.y=.16*sin(t*21);body.rotation.z=.1*sin(t*27);body.position.y=.12*abs(sin(t*15))
+   key.rotation.y-=dt*9
+   body.rotation.y=.06*sin(t*17);body.rotation.z=.03*sin(t*23);body.position.y=.03*abs(sin(t*19))
  }})
 }
 
 // ---- Robot vacuum -------------------------------------------------------------------------
 export function vacuum(parent){
- const p=group(parent),body=group(p)
+ const p=group(parent),body=group(p),sweeps=[]
  copy(body,'vacuum',q=>{
-   part(q,new T.LatheGeometry([[0,.08],[1.1,.08],[1.28,.2],[1.32,.42],[1.22,.62],[.9,.74],[0,.78]].map(a=>new T.Vector2(...a)),40),0x25c9c0)
-   part(q,new T.TorusGeometry(1.3,.09,10,44).rotateX(PI/2),0x12414f,0,.34,0)
-   part(q,rod(.5,.56,.12,30),0x12414f,0,.8,.35)
-   // A mouth full of teeth.
-   const jaw=part(q,new T.SphereGeometry(.62,24,14),0x3a0c22,0,.3,-.92);jaw.scale.set(1.15,.42,.7)
-   for(let i=0;i<5;i++)for(const s of [1,-1]){const t=part(q,new T.ConeGeometry(.1,.22,8),0xffffff,(i-2)*.24,.3+s*.16,-1.3+.05*(i-2)**2,{thin:true,glow:.4});if(s>0)t.rotation.z=PI}
-   eyes(q,.98,-.55,.27,.3,.5,0x12414f)
+   part(q,new T.LatheGeometry([[0,.1],[1.18,.1],[1.26,.16],[1.27,.42],[1.22,.5],[0,.52]].map(a=>new T.Vector2(...a)),48),0xdfe2e5,0,0,0,{rough:.3})
+   part(q,new T.TorusGeometry(1.26,.075,10,48,PI).rotateX(-PI/2),0x33383e,0,.28,0)
+   part(q,rod(.98,.98,.03,44),0x2b3036,0,.53,0,{rough:.22})
+   part(q,rod(.3,.32,.17,30),0xdfe2e5,0,.62,.3,{rough:.3});part(q,rod(.305,.325,.05,30),BLACK,0,.62,.3)
+   for(const s of [-1,1])part(q,rod(.24,.24,.12,20).rotateZ(PI/2),BLACK,s*.95,.18,.1)
  })
- const lamp=part(body,ball(.17,16),0xff3a2a,0,.98,.35,{glow:.9})
+ for(const s of [-1,1])sweeps.push(Object.assign(copy(body,'sweep',q=>{for(let i=0;i<3;i++){const a=part(q,new RoundedBoxGeometry(.62,.03,.06,1,.01),0x3b4046,.3*cos(i*2.094),0,-.3*sin(i*2.094));a.rotation.y=i*2.094}}),{side:s}))
+ for(const o of sweeps)o.position.set(o.side*.85,.08,-.95)
+ const lamp=part(body,rod(.09,.09,.03,18),0xff4a2a,0,.555,-.6,{glow:1.4})
  return Object.assign(p,{move(dt,speed,holding){
    const t=p.userData.t=(p.userData.t??0)+dt
-   body.rotation.y=holding?body.rotation.y+dt*14:.14*sin(t*9);body.position.y=.08*abs(sin(t*18));body.rotation.x=holding?0:-.07
-   lamp.scale.setScalar(1+.35*max(0,sin(t*13)))
+   body.rotation.y=holding?body.rotation.y+dt*7:.04*sin(t*7)
+   for(const o of sweeps)o.rotation.y+=o.side*dt*16
+   lamp.scale.setScalar(1+.25*max(0,sin(t*9)))
  }})
 }
 
 // ---- Rubber band ----------------------------------------------------------------------------
 export function band(parent){
- const p=group(parent),spin=group(p,0,.45,0)
- copy(spin,'band',q=>part(q,new T.TorusGeometry(.72,.16,10,34).rotateX(PI/2),0x3dff6e,0,0,0,{glow:.45}))
- return Object.assign(p,{move(dt){const t=p.userData.t=(p.userData.t??0)+dt;spin.rotation.y+=dt*15;spin.rotation.z=.3*sin(t*9);spin.scale.set(1+.22*sin(t*24),1,1-.22*sin(t*24))}})
+ const p=group(parent),spin=group(p,0,.4,0)
+ copy(spin,'band',q=>part(q,new T.TorusGeometry(.68,.1,10,40).scale(1,1,1.5).rotateX(PI/2),0xd2452f,0,0,0,{rough:.6,glow:.12}))
+ return Object.assign(p,{move(dt){const t=p.userData.t=(p.userData.t??0)+dt;spin.rotation.y+=dt*11;spin.rotation.z=.16*sin(t*9);const s=.1*sin(t*20);spin.scale.set(1+s,1,1-s)}})
 }
 
 // ---- Things for the button, and what a driver wears ----------------------------------------
-const bolt=(size=1)=>{
- const s=new T.Shape([[.08,.62],[-.34,-.08],[-.05,-.08],[-.14,-.62],[.34,.14],[.04,.14],[.24,.62]].map(([x,y])=>new T.Vector2(x*size,y*size)))
- return new T.ExtrudeGeometry(s,{depth:.08*size,bevelEnabled:true,bevelSize:.02,bevelThickness:.02,bevelSegments:1})
-}
+const packLabel=once(()=>texture(512,256,(c,w,h)=>{
+ c.fillStyle='#20252c';c.fillRect(0,0,w,h);c.fillStyle='#e8662a';c.fillRect(0,h*.62,w,h*.2);c.fillStyle='#d9d5cc';c.fillRect(0,h*.82,w,6)
+ c.fillStyle='#f4f1ea';c.textAlign='left';c.font='118px B';c.fillText('LiPo',34,132);c.font='700 38px A';c.textAlign='right';c.fillText('11.1 V',w-34,84);c.fillText('5000 mAh',w-34,132)
+}))
 export const lipo=parent=>copy(parent,'lipo',p=>{
- part(p,new RoundedBoxGeometry(1.5,.72,.76,3,.14),0xff7a1a,0,.4,0)
- part(p,new RoundedBoxGeometry(.34,.76,.8,3,.12),0x2b2140,.56,.4,0)
- for(const s of [-1,1]){const b=part(p,bolt(.5),0xffe94a,-.22,.4,s*.42,{glow:.5,thin:true});if(s<0)b.rotation.y=PI}
- for(const [z,c] of [[.2,0xff3030],[-.2,0x2b2140]])part(p,new T.TubeGeometry(new T.CatmullRomCurve3([[.7,.5,z],[1,.6,z],[1.1,.95,z*.6]].map(a=>new V(...a))),14,.08,8),c)
- part(p,new RoundedBoxGeometry(.3,.26,.46,2,.06),0xffe94a,1.1,1.05,0)
+ part(p,new RoundedBoxGeometry(1.7,.62,.74,3,.07),0xffffff,0,.36,0,{map:packLabel(),rough:.35})
+ for(const [z,c] of [[.14,0xb3261e],[-.14,0x17191c]])part(p,new T.TubeGeometry(new T.CatmullRomCurve3([[.82,.5,z],[1.05,.56,z],[1.15,.8,z*.7]].map(a=>new V(...a))),14,.055,8),c)
+ part(p,new RoundedBoxGeometry(.2,.26,.36,2,.03),0xe0b23a,1.15,.9,0)
 })
-const flameLabel=once(()=>texture(512,256,(c,w,h)=>{
- c.fillStyle='#ff2f3a';c.fillRect(0,0,w,h)
- for(const [color,k] of [['#ff9a1f',1],['#ffe34a',.62]]){c.fillStyle=color;c.beginPath();c.moveTo(0,h);for(let i=0;i<=16;i++)c.quadraticCurveTo((i-.5)*w/16,h-(i%2?120:60)*k-20,i*w/16,h-(i%2?20:110)*k);c.lineTo(w,h);c.fill()}
- c.font='92px B';c.textAlign='center';c.lineJoin='round'
- for(const x of [w*.25,w*.75]){c.strokeStyle='#5a0a14';c.lineWidth=18;c.strokeText('NITRO',x,112);c.fillStyle='#fff';c.fillText('NITRO',x,112)}
+const canLabel=once(()=>texture(512,256,(c,w,h)=>{
+ c.fillStyle='#b8281f';c.fillRect(0,0,w,h);c.fillStyle='#f1eee7';c.fillRect(0,h*.2,w,h*.46)
+ for(let i=0;i<32;i++)for(const j of [0,1]){c.fillStyle=(i+j)%2?'#f1eee7':'#1e2125';c.fillRect(i*16,h*.76+j*16,16,16)}
+ c.font='88px B';c.textAlign='center';c.fillStyle='#1e2125';for(const x of [w*.25,w*.75])c.fillText('NITRO',x,h*.55)
 }))
 const nitro=parent=>copy(parent,'nitro',p=>{
- part(p,rod(.5,.5,1.2,30),0xffffff,0,.68,0,{map:flameLabel()})
- part(p,new T.SphereGeometry(.5,28,10,0,2*PI,0,PI/2),0xe8e8f0,0,1.28,0).scale.y=.55
- part(p,new T.TorusGeometry(.49,.07,8,30).rotateX(PI/2),0xe8e8f0,0,.1,0);part(p,rod(.15,.15,.3),0x2b2140,0,1.65,0);part(p,rod(.24,.24,.14),0xffe34a,0,1.82,0)
+ part(p,rod(.5,.5,1.2,36),0xffffff,0,.68,0,{map:canLabel(),rough:.3,metal:.2})
+ part(p,new T.SphereGeometry(.5,32,10,0,2*PI,0,PI/2),0xc4c8cd,0,1.28,0,STEEL).scale.y=.4
+ part(p,new T.TorusGeometry(.49,.035,8,36).rotateX(PI/2),0xc4c8cd,0,.09,0,STEEL);part(p,new T.TorusGeometry(.49,.035,8,36).rotateX(PI/2),0xc4c8cd,0,1.28,0,STEEL)
+ part(p,rod(.14,.14,.2),0xc4c8cd,0,1.52,0,STEEL);part(p,rod(.19,.19,.16),BLACK,0,1.66,0)
 })
+// A pistol transmitter with its wheel, trigger and aerial.
 const zapper=parent=>copy(parent,'zapper',p=>{
- const b=part(p,ball(.42,24),0x7a3cff,0,.95,.15);b.scale.set(.85,.85,1.35)
- for(const [z,r] of [[-.45,.34],[-.68,.28],[-.88,.22]])part(p,new T.TorusGeometry(r,.075,9,24),0x36f0ff,0,.95,z,{glow:.6})
- part(p,rod(.1,.16,.9).rotateX(PI/2),0xeeeeff,0,.95,-.65);part(p,ball(.18,16),0xff3d7f,0,.95,-1.15,{glow:.7})
- const grip=part(p,new RoundedBoxGeometry(.26,.75,.32,3,.1),0xffc21f,0,.42,.42);grip.rotation.x=-.3
- const fin=part(p,new RoundedBoxGeometry(.1,.42,.5,2,.05),0xffc21f,0,1.38,.4);fin.rotation.x=.5
+ part(p,new RoundedBoxGeometry(.5,.46,1,3,.1),0x2c3138,0,1.12,-.05);part(p,new RoundedBoxGeometry(.52,.1,.7,2,.04),0xe8662a,0,1.3,-.05)
+ const grip=part(p,new RoundedBoxGeometry(.32,.8,.36,3,.12),BLACK,0,.6,.2);grip.rotation.x=.18
+ part(p,new RoundedBoxGeometry(.62,.2,.8,3,.08),0x2c3138,0,.16,.22)
+ const guard=part(p,new T.TorusGeometry(.17,.035,8,22),BLACK,0,.78,-.18);guard.rotation.y=PI/2
+ part(p,new T.TorusGeometry(.31,.09,12,30).rotateY(PI/2),BLACK,.4,1.12,.05,{rough:.9});part(p,rod(.22,.22,.12,26).rotateZ(PI/2),0xb8bcc2,.38,1.12,.05,STEEL)
+ const aerial=part(p,rod(.018,.022,.95,8),0xb8bcc2,-.12,1.75,-.3,STEEL);aerial.rotation.x=-.22
+ part(p,ball(.045,10),0xe8662a,-.12,2.22,-.41);part(p,ball(.04,10),0x5fe08a,.12,1.37,-.25,{glow:1.2})
 })
 const bubble=parent=>{const p=group(parent);const s=mesh(p,new T.SphereGeometry(.8,40,28),film(),0,.8,0);s.castShadow=false;return p}
 export const magnet=parent=>copy(parent,'magnet',p=>{
- const R=.5,arc=new T.TorusGeometry(R,.21,12,26,PI)
- part(p,arc,0xff2f3a,0,.95,0)
- for(const x of [-R,R]){part(p,rod(.21,.21,.4,20),0xff2f3a,x,.75,0);part(p,rod(.215,.215,.3,20),0xf4f4ff,x,.4,0)}
- for(const s of [-1,1]){const b=part(p,bolt(.34),0xffe94a,s*1,.42,0,{glow:.6});b.rotation.z=-s*.5}
+ const R=.5
+ part(p,new T.TorusGeometry(R,.19,14,30,PI),0xb8281f,0,.95,0,{rough:.35})
+ for(const x of [-R,R]){part(p,rod(.19,.19,.4,22),0xb8281f,x,.75,0,{rough:.35});part(p,rod(.192,.192,.3,22),0xc4c8cd,x,.4,0,STEEL)}
 })
 const monster=parent=>copy(parent,'monster',p=>{
  const q=group(p,0,.95,0)
- part(q,new T.TorusGeometry(.6,.34,14,34),0x2b2736,0,0,0,{glow:.1})
- for(let i=0;i<14;i++){const a=i/14*2*PI,k=part(q,new RoundedBoxGeometry(.24,.2,.72,2,.06),0x3c3650,.92*cos(a),.92*sin(a),0,{glow:.1});k.rotation.z=a+PI/2}
- part(q,rod(.36,.36,.4,24).rotateX(PI/2),0xffc21f);part(q,rod(.14,.14,.5,14).rotateX(PI/2),0xff2f3a)
+ part(q,new T.TorusGeometry(.6,.34,14,34),BLACK,0,0,0,{rough:.85,glow:0})
+ for(let i=0;i<14;i++){const a=i/14*2*PI,k=part(q,new RoundedBoxGeometry(.24,.2,.72,2,.06),0x2a2d31,.92*cos(a),.92*sin(a),0,{rough:.85,glow:0});k.rotation.z=a+PI/2}
+ part(q,rod(.36,.36,.4,28).rotateX(PI/2),0xb8bcc2,0,0,0,STEEL);part(q,rod(.11,.11,.5,6).rotateX(PI/2),0xe8662a)
  q.rotation.y=.45
 })
-const stripes=once(()=>{const t=texture(256,128,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);c.fillStyle='#2a6bff';for(let i=-2;i<6;i++){c.beginPath();c.moveTo(i*64,0);c.lineTo(i*64+32,0);c.lineTo(i*64+96,h);c.lineTo(i*64+64,h);c.fill()}});return t})
+const stripes=once(()=>texture(256,128,(c,w,h)=>{c.fillStyle='#e9e4da';c.fillRect(0,0,w,h);c.fillStyle='#2f5d85';for(const x of [0,128])c.fillRect(x,0,64,h)}))
 // Points forward, -z, and is about three units long.
 export const rocket=parent=>copy(parent,'rocket',p=>{
- part(p,rod(.36,.36,1.7,28).rotateX(PI/2),0xffffff,0,.5,.1,{map:stripes()})
- part(p,new T.ConeGeometry(.46,.85,28).rotateX(-PI/2),0xff2f3a,0,.5,-1.15)
- part(p,new T.TorusGeometry(.38,.08,8,28),0xffc21f,0,.5,.92);part(p,rod(.22,.3,.24).rotateX(PI/2),0x2b2140,0,.5,1.05)
- for(let i=0;i<3;i++){const a=i*2.094+PI/2,f=part(p,new RoundedBoxGeometry(.5,.07,.55,2,.03),0xffc21f,.52*cos(a),.5+.52*sin(a),.72);f.rotation.z=a}
- eyes(p,.72,-.62,.15,.17)
+ part(p,rod(.34,.34,1.7,30).rotateX(PI/2),0xffffff,0,.5,.1,{map:stripes(),rough:.7})
+ part(p,new T.ConeGeometry(.35,.75,30).rotateX(-PI/2),0xb8281f,0,.5,-1.12)
+ part(p,new T.TorusGeometry(.345,.03,8,30),0xb8bcc2,0,.5,.92,STEEL);part(p,rod(.18,.26,.22).rotateX(PI/2),BLACK,0,.5,1.03)
+ part(p,rod(.045,.045,2.9,8).rotateX(PI/2),0xb99566,0,.12,.75,{rough:.8})
+ for(let i=0;i<3;i++){const a=i*2.094+PI/2,f=part(p,new RoundedBoxGeometry(.42,.045,.5,1,.02),0xb8281f,.5*cos(a),.5+.5*sin(a),.7);f.rotation.z=a}
 })
 const horn=parent=>copy(parent,'horn',p=>{
- part(p,rod(.36,.36,.95,26),0x2a8bff,0,.5,.25);part(p,new T.TorusGeometry(.35,.06,8,26).rotateX(PI/2),0xffffff,0,.05,.25)
- part(p,rod(.16,.2,.24),0xffffff,0,1.08,.25)
- const bell=[[.12,-.5],[.14,-.1],[.22,.25],[.4,.5],[.6,.6]].map(a=>new T.Vector2(...a))
- part(p,new T.LatheGeometry(bell,28).rotateX(-PI/2),0xff2f3a,0,1.25,-.25,{side:T.DoubleSide})
- part(p,ball(.2,16),0xffc21f,0,1.25,.3)
+ part(p,rod(.36,.36,.95,30),0xe9e4da,0,.5,.25,{rough:.3});part(p,rod(.363,.363,.36,30),0xb8281f,0,.52,.25,{rough:.3})
+ part(p,new T.TorusGeometry(.35,.03,8,30).rotateX(PI/2),0xc4c8cd,0,.04,.25,STEEL);part(p,new T.TorusGeometry(.35,.03,8,30).rotateX(PI/2),0xc4c8cd,0,.97,.25,STEEL)
+ part(p,rod(.16,.2,.24),BLACK,0,1.08,.25)
+ const bell=[[.12,-.5],[.13,-.1],[.18,.25],[.32,.5],[.5,.6]].map(a=>new T.Vector2(...a))
+ part(p,new T.LatheGeometry(bell,32).rotateX(-PI/2),0xb8281f,0,1.25,-.25,{side:T.DoubleSide})
+ part(p,ball(.17,18),BLACK,0,1.25,.3)
 })
 
 // ---- The bubble -------------------------------------------------------------------------------
 const film=once(()=>new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{time:{value:0}},
- vertexShader:'varying vec3 vn,ve,vp;uniform float time;void main(){vec3 p=position;p+=normal*.03*sin(p.y*5.+time*5.)*(1.+sin(p.x*4.+time*3.));vp=p;vec4 q=modelViewMatrix*vec4(p,1.);vn=normalMatrix*normal;ve=q.xyz;gl_Position=projectionMatrix*q;}',
- fragmentShader:'varying vec3 vn,ve,vp;uniform float time;void main(){vec3 n=normalize(vn),e=normalize(-ve);float f=1.-abs(dot(n,e));vec3 c=.55+.45*cos(6.28*(f*1.3+vp.y*.18+time*.12+vec3(0.,.33,.67)));float s=pow(max(0.,dot(reflect(-e,n),normalize(vec3(-.45,.8,.5)))),60.);float a=.07+.75*pow(f,2.2)+s;gl_FragColor=vec4(mix(c,vec3(1.),s),min(1.,a));}'}))
+ vertexShader:'varying vec3 vn,ve,vp;uniform float time;void main(){vec3 p=position;p+=normal*.012*sin(p.y*5.+time*5.)*(1.+sin(p.x*4.+time*3.));vp=p;vec4 q=modelViewMatrix*vec4(p,1.);vn=normalMatrix*normal;ve=q.xyz;gl_Position=projectionMatrix*q;}',
+ fragmentShader:'varying vec3 vn,ve,vp;uniform float time;void main(){vec3 n=normalize(vn),e=normalize(-ve);float f=1.-abs(dot(n,e));vec3 c=.72+.28*cos(6.28*(f*1.3+vp.y*.18+time*.12+vec3(0.,.33,.67)));float s=pow(max(0.,dot(reflect(-e,n),normalize(vec3(-.45,.8,.5)))),60.);float a=.04+.42*pow(f,2.4)+s*.8;gl_FragColor=vec4(mix(c,vec3(1.),s),min(1.,a));}'}))
 export function shell(parent,{long,wide,low,high}){
  const p=group(parent),o=mesh(p,new T.SphereGeometry(1,36,24),film(),0,(low+high)/2,0)
  o.scale.set(max(wide*1.5,1.1),max((high-low)*.8,.95),long*1.22);o.castShadow=o.receiveShadow=false;o.renderOrder=6
@@ -355,12 +333,35 @@ export function shell(parent,{long,wide,low,high}){
 export const breathe=t=>{film().uniforms.time.value=t}
 
 // ---- Boost flame --------------------------------------------------------------------------------
-// A cartoon flame: a white heart in a bright body, flickering in steps.
-const tongue=once(()=>new T.LatheGeometry([[0,0],[.7,.12],[1,.36],[.82,.6],[.45,.82],[0,1]].map(a=>new T.Vector2(...a)),14).rotateX(PI/2))
+// A flame that adds its light and fades out towards the tip.
+const tongue=once(()=>{
+ const g=new T.LatheGeometry([[0,0],[.75,.04],[1,.2],[.8,.5],[.42,.8],[0,1]].map(a=>new T.Vector2(...a)),16).rotateX(PI/2),at=g.attributes.position
+ g.setAttribute('color',new T.Float32BufferAttribute(Array.from({length:at.count},(_,i)=>Array(3).fill((1-at.getZ(i))**1.5)).flat(),3))
+ return g
+})
 export function jet(parent){
- const p=group(parent),make=(color,k,order)=>{const o=mesh(p,tongue(),new T.MeshBasicMaterial({color,transparent:true,opacity:.94,depthWrite:false,toneMapped:false}));o.scale.set(.2*k,.2*k,k);o.castShadow=o.receiveShadow=false;o.renderOrder=order;return o}
- const outer=make(0xff6a1a,1,4),inner=make(0xfff2a8,.6,5)
- return Object.assign(p,{burn(t,size,color){const f=1+.22*sin(t*61)+.13*sin(t*97+1);outer.scale.z=size*f;inner.scale.z=size*.55*(2-f);outer.scale.x=outer.scale.y=.24*sqrt(size);inner.scale.x=inner.scale.y=.13*sqrt(size);outer.material.color.setHex(color)}})
+ const p=group(parent),make=(color,order)=>{const o=mesh(p,tongue(),new T.MeshBasicMaterial({color,vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));o.castShadow=o.receiveShadow=false;o.renderOrder=order;return o}
+ const outer=make(0xff6a1a,4),inner=make(0xfff0d0,5)
+ return Object.assign(p,{burn(t,size,color){const f=1+.14*sin(t*61)+.1*sin(t*97+1);outer.scale.set(.13*sqrt(size),.13*sqrt(size),size*.8*f);inner.scale.set(.07*sqrt(size),.07*sqrt(size),size*.4*(2-f));outer.material.color.setHex(color)}})
+}
+// ---- Slipstream -----------------------------------------------------------------------------------
+// Streaks of air that run over a car in the wake of another. `show(charge)` is 0 to 1.
+export function wind(parent,{front,back,wide,low,high}){
+ const N=26,rand=seeded(77),m=new T.Matrix4(),paintwork=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false})
+ const o=new T.InstancedMesh(new T.BoxGeometry(.028,.028,1),paintwork,N),from=front-5.5,run=back+2-from
+ const lines=Array.from({length:N},(_,i)=>{const a=(i+rand())/N*PI,r=1+rand()*.35;return {x:cos(a)*(wide+.3)*r,y:low+.15+sin(a)*(min(high,low+1.5)-low+.1)*r,at:rand(),pace:.8+rand()*.5,long:1.1+rand()*1.4}})
+ o.frustumCulled=false;o.castShadow=o.receiveShadow=false;o.renderOrder=6;parent.add(o)
+ const calm=new T.Color(0xdfeeff),ready=new T.Color(0xffa04a)
+ return Object.assign(o,{blow(dt,power,charge){
+   lines.forEach((l,i)=>{
+     l.at=(l.at+dt*l.pace*(1.5+1.5*charge))%1
+     // Thin at both ends of its way, and more of them as the charge builds.
+     const k=i%5/5<=.25+charge?sin(l.at*PI):0
+     o.setMatrixAt(i,m.makeScale(k,k,l.long*k).setPosition(l.x,l.y,from+run*l.at))
+   })
+   o.instanceMatrix.needsUpdate=true
+   paintwork.opacity=power*(.22+.5*charge);paintwork.color.copy(calm).lerp(ready,max(0,charge-.6)/.4)
+ }})
 }
 // The picture of each item on the button, and what a driver holds.
-export const pictures={lipo,nitro,mouse,band,zapper,vacuum,peel,marbles,cushion,wrap:bubble,magnet,monster,rocket,horn}
+export const pictures={lipo,nitro,mouse,band,zapper,vacuum,peel,marbles,cushion:spring,wrap:bubble,magnet,monster,rocket,horn}

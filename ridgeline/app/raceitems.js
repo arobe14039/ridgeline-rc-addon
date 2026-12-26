@@ -6,14 +6,14 @@ import * as T from 'three'
 import {ITEMS,KINDS,OPEN,THROW,boxes,cogs} from './items.js'
 import {createEffects,tumble} from './effects.js'
 import {pads,PAD} from './kart.js'
-import {crate,cog,peel,marbles,cushion,mouse,vacuum,band,shell,breathe,jet,pictures,boostPad} from './itemmodels.js'
-import {createRaceFx,SPARKS} from './racefx.js'
+import {crate,cog,peel,marbles,spring,mouse,vacuum,band,shell,breathe,jet,wind,pictures,boostPad} from './itemmodels.js'
+import {createRaceFx,SPARKS,SMOKE,DUST} from './racefx.js'
 const {sin,cos,min,max,abs,hypot,exp,floor,random,PI}=Math,V=T.Vector3
 const $=id=>document.getElementById(id)
 const ease=(dt,k)=>1-exp(-dt*k),clamp=(x,l,h)=>max(l,min(h,x))
-const drops={peel,marbles,cushion},movers={mouse,vacuum,band}
-// What is written over a car that this hits, and the sound of it.
-const hits={peel:['WHOOPS!','slip'],marbles:['WHOOPS!','marbles'],cushion:['PFFT!','toot'],mouse:['BONK!','hit'],band:['BONK!','twang'],zapper:['ZAP!','zapper'],vacuum:['POP!','gulp'],monster:['SPLAT!','squash'],squash:['SPLAT!','squash'],rocket:['BONK!','hit'],horn:['HONK!','hit']}
+const drops={peel,marbles,cushion:spring},movers={mouse,vacuum,band}
+// The sound of a car that this hits.
+const hits={peel:'slip',marbles:'marbles',cushion:'spring',mouse:'hit',band:'twang',zapper:'zapper',vacuum:'gulp',monster:'squash',squash:'squash',rocket:'hit',horn:'hit'}
 const self=['lipo','nitro','wrap','monster','rocket']
 // Each cog in a row rings a little higher.
 const scale=[0,2,4,5,7,9,11,12,14,16]
@@ -33,10 +33,10 @@ export function createRaceItems({send,sound,height,card,me,name,keys,kart}){
    const c=spot.getContext('2d'),g=c.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'rgba(10,8,6,.62)');g.addColorStop(1,'rgba(10,8,6,0)');c.fillStyle=g;c.fillRect(0,0,64,64)
    const a=crate(),w=cog(),BOXES=64,COGS=96
    show.ready()
-   box={body:many(a.body,a.skin,BOXES),rim:many(a.body,a.ink,BOXES,false),bow:many(a.bow,a.gold,BOXES),
+   box={body:many(a.body,a.skin,BOXES),
      // A soft patch below shows how high it floats, also without shadows.
      patch:many(new T.PlaneGeometry(1.7,1.7).rotateX(-PI/2),new T.MeshBasicMaterial({map:new T.CanvasTexture(spot),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3}),BOXES,false),
-     cog:many(w.shape,w.gold,COGS),cogRim:many(w.shape,w.ink,COGS,false)}
+     cog:many(w.shape,w.gold,COGS)}
    box.body.instanceColor=new T.InstancedBufferAttribute(new Float32Array(BOXES*3).fill(1),3)
  }
  function place(next){
@@ -51,13 +51,13 @@ export function createRaceItems({send,sound,height,card,me,name,keys,kart}){
      o.position.set(p.x,y+.035,p.z);o.rotation.y=p.a
    }
  }
- const candy=[0xff4f8b,0xff9a1f,0xffd62e,0x3ddc6f,0x2fb4ff,0xa55cff]
+ const cards=[0xe8662a,0xe0b23a,0x2f7f95,0xc23b2e,0x4a6f9e]
  function opened(b){
    b.grown=0
    const p=v.set(b.x,b.y+.9,b.z)
-   show.stars(p,7,{tint:0xffe25a});show.confetti(p,12,4.5);show.add('glow',p,{size:3.2,life:.22,tint:0xfff0b0,glow:1})
+   show.puffs(p,4,{size:.6,force:1.6,alpha:.4});show.sparks(p,5,{force:3,nuts:3})
  }
- function gathered(w){w.grown=0;show.add('spark',v.set(w.x,w.y+.9,w.z),{size:1.5,life:.28,tint:0xfff1a0,glow:1,spin:5});for(let i=0;i<3;i++)show.add('spark',v,{size:.35,life:.45,tint:0xffc21f,glow:.6,v:[show.off(2.5),2+random()*2,show.off(2.5)],fall:6})}
+ function gathered(w){w.grown=0;show.add('glow',v.set(w.x,w.y+.9,w.z),{size:.9,life:.18,tint:0xffd98a,glow:.8,alpha:.7});show.sparks(v,3,{force:2.2,tint:0xffd070})}
  // The car touches it here first, and the server agrees a moment later.
  function touch(){
    if(!own)return
@@ -81,24 +81,23 @@ export function createRaceItems({send,sound,height,card,me,name,keys,kart}){
      if(gone.has(i)||b.until>clock)b.grown=0
      else b.grown=min(1,b.grown+dt*4.5)
      if(!b.grown||hypot(b.x-eye.x,b.z-eye.z)>range)return
-     // Comes back with a little overshoot, and breathes.
-     const g=b.grown,s=1.02*(g<1?g*(1+1.4*(1-g)):1),y=b.y+.18+.12*sin(clock*2.6+b.turn),beat=.05*sin(clock*5.2+b.turn)
-     m.compose(v.set(b.x,y,b.z),q.setFromEuler(e.set(.1*sin(clock*1.7+b.turn),clock*1.6+b.turn,.1*cos(clock*1.4+b.turn),'YXZ')),size.set(s*(1-beat),s*(1+beat),s*(1-beat)))
-     for(const o of [box.body,box.rim,box.bow])o.setMatrixAt(count,m)
-     box.body.setColorAt(count,hue.setHex(candy[(i+floor(i/5))%candy.length]))
+     const g=b.grown,s=g*(2-g),y=b.y+.18+.07*sin(clock*2+b.turn)
+     m.compose(v.set(b.x,y,b.z),q.setFromAxisAngle(up,clock*.9+b.turn),size.setScalar(s))
+     box.body.setMatrixAt(count,m)
+     box.body.setColorAt(count,hue.setHex(cards[(i+floor(i/5))%cards.length]))
      m.makeTranslation(b.x,b.y+.04,b.z);box.patch.setMatrixAt(count++,m)
    })
-   for(const o of [box.body,box.rim,box.bow,box.patch]){o.count=count;o.visible=count>0;o.instanceMatrix.needsUpdate=true}
+   for(const o of [box.body,box.patch]){o.count=count;o.visible=count>0;o.instanceMatrix.needsUpdate=true}
    box.body.instanceColor.needsUpdate=true
    const away=new Set(state.cogs);count=0
    wheels.forEach((w,i)=>{
      if(away.has(i)||w.until>clock)w.grown=0
      else w.grown=min(1,w.grown+dt*4)
      if(!w.grown||hypot(w.x-eye.x,w.z-eye.z)>range*.9||count>=96)return
-     m.compose(v.set(w.x,w.y+.06*sin(clock*3+w.turn),w.z),q.setFromAxisAngle(up,clock*3.4+w.turn),size.setScalar(w.grown))
-     box.cog.setMatrixAt(count,m);box.cogRim.setMatrixAt(count++,m)
+     m.compose(v.set(w.x,w.y+.06*sin(clock*3+w.turn),w.z),q.setFromAxisAngle(up,clock*2.2+w.turn),size.setScalar(w.grown))
+     box.cog.setMatrixAt(count++,m)
    })
-   for(const o of [box.cog,box.cogRim]){o.count=count;o.visible=count>0;o.instanceMatrix.needsUpdate=true}
+   box.cog.count=count;box.cog.visible=count>0;box.cog.instanceMatrix.needsUpdate=true
  }
 
  // ---- Things on the road ----------------------------------------------------------
@@ -133,9 +132,9 @@ export function createRaceItems({send,sound,height,card,me,name,keys,kart}){
      d.o.scale.setScalar(.4+.6*min(1,t*1.6))
      if(d.from){
        // Tumbles through the air to where it lands.
-       d.o.position.set(d.from.x+(d.x-d.from.x)*t,d.from.y+(d.y-d.from.y)*t+13*t*(1-t),d.from.z+(d.z-d.from.z)*t)
+       d.o.position.set(d.from.x+(d.x-d.from.x)*t,d.from.y+(d.y-d.from.y)*t+9*t*(1-t),d.from.z+(d.z-d.from.z)*t)
        d.o.quaternion.copy(d.turn).multiply(q.setFromAxisAngle(n.set(1,0,0),-(1-t)*2*PI))
-       if(t===1)show.puffs(d.o.position,5,{size:.55,force:2})
+       if(t===1)show.puffs(d.o.position,3,{size:.5,force:1.6})
      }else d.o.position.y=d.y+1.5*t*(1-t)
    }
    for(const [id,k] of moving){
@@ -148,9 +147,8 @@ export function createRaceItems({send,sound,height,card,me,name,keys,kart}){
      k.speed=was.distanceTo(o.position)/max(.001,dt);k.fresh=false
      o.move(dt,k.speed,prey>0)
      if((k.puff=(k.puff??0)-dt)<0){
-       k.puff=kind==='band'?.03:.09
-       if(kind==='band')show.add('glow',o.position.clone().setY(o.position.y+.45),{size:1,grow:-2,life:.28,tint:0x3dff6e,glow:.8})
-       else show.add('puff',o.position.clone().setY(o.position.y+.2),{size:kind==='vacuum'?.7:.4,grow:1,life:.4,v:[0,.7,0],spin:show.off(2)})
+       k.puff=.09
+       show.add('puff',o.position.clone().setY(o.position.y+.15),{size:kind==='vacuum'?.6:.35,grow:1,life:.45,alpha:.35,tint:DUST,v:[0,.3,0],turn:random()*6})
      }
    }
  }
@@ -188,15 +186,15 @@ export function createRaceItems({send,sound,height,card,me,name,keys,kart}){
  const still=new V(),mid=new V(),spin=new T.Quaternion(),turned=new T.Quaternion()
  function dress(rig,id,dt){
    const mine=id===me(),row=state.cars[id],left=mine?fx.left:row?.fx??{},look=mine?kart.look:row?.look??[0,0,0],on=k=>(left[k]??0)>0
-   const g=rig.grow??={monster:0,speed:0,small:0,flip:0,did:0,spark:0,dizzy:0}
+   const g=rig.grow??={monster:0,speed:0,small:0,flip:0,did:0,spark:0}
    if(look[2]&&!g.did)g.flip=.55
    g.did=look[2];g.flip=max(0,g.flip-dt)
-   // A spring, so tires pop up to size.
-   g.speed+=((on('monster')?1:0)-g.monster)*150*dt-g.speed*min(1,13*dt)
+   // A firm spring brings the tires up to size.
+   g.speed+=((on('monster')?1:0)-g.monster)*150*dt-g.speed*min(1,21*dt)
    g.monster+=g.speed*dt
    if(abs(g.monster)<.004&&!on('monster'))g.monster=g.speed=0
    g.small+=((on('tiny')?1:0)-g.small)*ease(dt,8)
-   const s=extent(rig),t=tumble(left),k=1+(rig.ride?.6:.38)*g.monster,flip=g.flip?1-g.flip/.55:0
+   const s=extent(rig),t=tumble(left),k=1+(rig.ride?.45:.3)*g.monster,flip=g.flip?1-g.flip/.55:0
    if(g.monster||g.flip||t.yaw||t.pitch||t.roll||t.lift||t.wide!==1||t.high!==1){
      const hub=!rig.ride&&rig.wheels&&g.monster?.42*g.monster*rig.model.radius:0
      rig.grown={hub,position:rig.p.position.clone(),quaternion:rig.p.quaternion.clone()}
@@ -218,45 +216,50 @@ export function createRaceItems({send,sound,height,card,me,name,keys,kart}){
      const jets=attach(rig,'jets',s=>{const p=new T.Group();for(const x of [-.24,.24]){const j=jet(p);j.position.set(x*min(1.2,s.wide*1.4),0,0)}rig.p.add(p);return p})
      jets.visible=boost
      jets.position.set(0,on('rocket')?s.low-.22:s.low+.4*(s.high-s.low),on('rocket')?s.back+.55:s.back-.06)
-     if(boost)jets.children.forEach((j,i)=>j.burn(clock+i*.7,on('rocket')?2.4:on('nitro')?1.9:strong?1.6:1.25,on('nitro')?0x2f9bff:on('pull')?0xff3d5a:0xff6a1a))
+     if(boost)jets.children.forEach((j,i)=>j.burn(clock+i*.7,on('rocket')?2.2:on('nitro')?1.6:strong?1.4:1,on('nitro')?0x3f8cff:0xff6a1a))
+   }
+   if(mine){
+     // Air rushes over the car while it charges a slipstream.
+     g.wind=(g.wind??0)+((kart.towed?1:0)-(g.wind??0))*ease(dt,7)
+     if(g.wind>.02||rig.items?.wind){
+       const w=attach(rig,'wind',s=>wind(rig.p,s));w.visible=g.wind>.02
+       if(w.visible)w.blow(dt,g.wind,kart.drafting)
+     }
    }
    const wear=(part,on,make)=>{if(on||rig.items?.[part])attach(rig,part,make).visible=on}
    wear('wrap',on('wrap'),s=>shell(rig.p,{long:s.long+.12,wide:s.wide+.1,low:s.low+.12,high:min(s.high,s.low+1.7)+.1}))
    wear('lipo',on('lipo'),s=>{const o=pictures.lipo(rig.p);o.position.set(0,min(s.high,s.low+1.5)-.04,.15);o.rotation.y=PI/2;o.scale.setScalar(.8);return o})
    wear('magnet',on('pull'),s=>{const o=pictures.magnet(rig.p);o.position.set(0,s.low+.45,s.front-.72);o.rotation.x=PI/2;o.scale.setScalar(1.05);return o})
    wear('rocket',on('rocket'),s=>{const o=pictures.rocket(rig.p);o.position.set(0,s.low-.62,.1);o.scale.set(1,1,max(1,s.long*.75));return o})
-   wear('horn',(rig.honk??0)>clock,s=>{const o=pictures.horn(rig.p);o.position.set(0,min(s.high,s.low+1.4)-.05,.1);o.scale.setScalar(1);return o})
+   wear('horn',(rig.honk??0)>clock,s=>{const o=pictures.horn(rig.p);o.position.set(0,min(s.high,s.low+1.4)-.05,.1);o.scale.setScalar(.65);return o})
    // What it holds behind it.
    const trail=row?.trail?row.item:mine&&pressed?.trail?held:null
-   for(const kind of ['peel','marbles','cushion','mouse','band'])wear('trail-'+kind,kind===trail,s=>{const o=movers[kind]?.(rig.p)??drops[kind](rig.p);o.position.set(0,s.low+.03,s.back+(kind==='marbles'?1.1:1));o.scale.setScalar(kind==='marbles'?.62:kind==='cushion'?.7:.85);return o})
+   for(const kind of ['peel','marbles','cushion','mouse','band'])wear('trail-'+kind,kind===trail,s=>{const o=movers[kind]?.(rig.p)??drops[kind](rig.p);o.position.set(0,s.low+.03,s.back+(kind==='marbles'?1.1:1));o.scale.setScalar(kind==='marbles'?.62:kind==='cushion'?.6:.8);return o})
    if(trail)rig.items['trail-'+trail].move?.(dt*.6,4,false)
-   // ---- Sparks, smoke and stars
+   // ---- Sparks and smoke
    g.spark-=dt
    if(g.spark>0||rig.p.position.distanceToSquared(eyes?.position??rig.p.position)>3600)return
    g.spark=range<60?.055:.028
-   const back=s.back-.15,low=s.low+.1,wide=s.wide*.9,puff=(x,y,z,o)=>show.add('puff',at(x,y,z),{size:.38,grow:1.5,life:.38,v:[show.off(.6),.8,show.off(.6)],spin:show.off(3),turn:random()*6,alpha:.85,...o})
+   const back=s.back-.15,low=s.low+.1,wide=s.wide*.9,puff=(x,y,z,o)=>show.add('smoke',at(x,y,z),{size:.35,grow:1.7,life:.45,v:[show.off(.4),.35,show.off(.4)],spin:show.off(1),turn:random()*6,alpha:.32,tint:SMOKE,...o})
    if(look[0])for(const x of [-wide,wide]){
      const p=at(x,low,back)
+     puff(x,low,back)
      if(tier){
+       // The color says how strong the boost will be.
        const tint=SPARKS[tier]
-       show.add('glow',p,{size:.7+.25*tier+random()*.3,life:.09,tint,glow:1})
-       for(let i=0;i<tier;i++)show.add('spark',p,{size:.4+.12*tier,life:.3,tint,glow:.8,v:[show.off(3),1.5+random()*3,show.off(3)],fall:11,turn:random()*3})
-     }else puff(x,low,back,{size:.3,alpha:.6})
+       show.add('glow',p,{size:.4+.12*tier+random()*.12,life:.08,tint,glow:.9,alpha:.8})
+       show.sparks(p,tier,{force:2.4+.4*tier,tint})
+     }
    }
    if(boost){
-     show.add('spark',at(show.off(wide),low+random()*.6,back),{size:.5,life:.3,tint:on('nitro')?0x7fd4ff:0xffd24a,glow:1,v:[show.off(1.5),1+random(),show.off(1.5)]})
-     if(on('rocket')||on('lipo'))puff(show.off(.2),low,back+1.2,{size:.7,grow:2.4,life:.6})
+     if(random()<.4)show.sparks(at(show.off(wide),low+random()*.4,back),1,{force:1.6,tint:on('nitro')?0x9fcaff:0xffc46a})
+     if(on('rocket')||on('lipo'))puff(show.off(.2),low,back+1.2,{size:.6,grow:2.2,life:.6})
    }
-   if(g.monster>.5)puff(show.off(wide),low,back,{size:.7,grow:2,tint:0xe9d9bd})
-   if(on('pull'))show.add('bolt',at(show.off(.5),s.low+.5,s.front-1.4),{size:.6,life:.2,tint:0xffe34a,turn:random()*6})
-   if(on('flat')&&random()<.4)puff(show.off(wide),low,0,{size:.25})
-   if(fx.lost&&mine||['spin','bump','toss','held'].some(on)){
-     // Dizzy stars go round above the car.
-     g.dizzy+=.5
-     const p=v.copy(rig.p.position);p.x+=1.1*cos(g.dizzy);p.z+=1.1*sin(g.dizzy);p.y+=1.3
-     show.add('star',p,{size:.42,life:.3,tint:0xffd83c,spin:4})
-   }
-   if(g.flip)show.add('star',at(show.off(wide),s.low+.4,show.off(.8)),{size:.38,life:.5,tint:show.party[floor(random()*6)],spin:5,v:[show.off(1),show.off(1),show.off(1)]})
+   if(g.monster>.5)puff(show.off(wide),low,back,{size:.6,tint:DUST})
+   if(on('pull')&&random()<.4)show.add('arc',at(show.off(.4),s.low+.5,s.front-1.1),{size:.5,life:.1,tint:0xa9d4ff,glow:.8,turn:random()*6})
+   // Radio trouble: small sparks where the aerial stands.
+   if(on('tiny')&&random()<.12)show.sparks(at(show.off(.2),s.high,show.off(.4)),2,{force:1.6,tint:0x9fd8ff})
+   if(['spin','bump'].some(on))for(const x of [-wide,wide])puff(x,low,back)
  }
 
  // ---- News from the server -------------------------------------------------------------
@@ -288,45 +291,44 @@ export function createRaceItems({send,sound,height,card,me,name,keys,kart}){
      if(!mine||b!==stolen)play(b,p,mine?1:.85)
      else stolen=null
      if(b==='horn'){honk(a,p)}
-     else if(b==='zapper'){flash('zap');show.add('bolt',[p.x,p.y+2.6,p.z],{size:3,life:.35,tint:0x7df3ff,glow:.6})}
-     else if(b==='wrap')show.ring(p,3.4,0xbff0ff,.3)
-     else if(b==='monster')show.puffs(p,10,{size:.9,force:3.4})
+     else if(b==='zapper'){flash('zap');show.add('arc',[p.x,p.y+1.7,p.z],{size:1.8,life:.16,tint:0x9fd8ff,glow:.8});show.sparks(p,6,{tint:0x9fd8ff})}
+     else if(b==='wrap')show.ring(p,3,0xe6f4fa,.3)
+     else if(b==='monster')show.puffs(p,7,{size:.8,force:2.6})
    }else if(what==='hit'){
-     const p=where(a),[word,clip]=hits[b]??hits.mouse,by=c===me()&&!mine
+     const p=where(a),clip=hits[b]??'hit',by=c===me()&&!mine
      play(clip,p);if(p){
-       show.word(word,p,mine?1.75:2.1);show.stars(p,mine?10:7)
-       if(b==='zapper')for(let i=0;i<3;i++)show.add('bolt',[p.x+show.off(1.6),p.y+.6+random(),p.z+show.off(1.6)],{size:1.1,life:.25+random()*.2,tint:0x7df3ff,glow:.5,turn:show.off(.6)})
-       else if(b==='cushion')show.puffs(p,mine?8:12,{tint:0xb7e86a,size:mine?.75:1.1,force:3.4,life:mine?.6:.9})
-       else show.puffs(p,6,{size:.8,force:3})
-       for(let i=0;i<(d??0);i++)show.add('spark',p,{size:.6,life:.9,tint:0xffc21f,glow:.4,v:[show.off(4),5+random()*3,show.off(4)],fall:13,spin:6})
+       show.puffs(p,mine?5:7,{size:.75,force:2.6})
+       show.sparks(p,mine?8:10,{tint:b==='zapper'?0x9fd8ff:0xffc46a,nuts:b==='zapper'?0:3})
+       if(b==='zapper')show.add('arc',[p.x,p.y+.8,p.z],{size:1.3,life:.14,tint:0x9fd8ff,glow:.8,turn:show.off(.6)})
+       for(let i=0;i<(d??0);i++)show.add('nut',p,{size:.2,life:1,tint:0xf0b43a,v:[show.off(3),3.5+random()*2,show.off(3)],fall:12,spin:show.off(9),ground:true})
      }
-     if(mine){shake=.5;tell(!c||c===me()?'You ran into your own '+title(b):b==='squash'||b==='monster'?name(c)+' squashed you':name(c)+'’s '+title(b)+' got you','bad')}
+     if(mine){shake=.35;tell(!c||c===me()?'You ran into your own '+title(b):b==='squash'||b==='monster'?name(c)+' squashed you':name(c)+'’s '+title(b)+' got you','bad')}
      else if(by){tell(b==='squash'||b==='monster'?'You squashed '+name(a):'Your '+title(b)+' got '+name(a),'good');sound.item?.('ready',.45,0,1.5)}
    }else if(what==='block'){
-     const p=where(a);if(p){show.word('POP!',p);show.ring(p,4.5,0xbff0ff);for(let i=0;i<9;i++)show.add('ring',p,{size:.3+random()*.3,life:.5,tint:0xcdf4ff,v:[show.off(4),1+random()*3,show.off(4)],drag:2})}
+     const p=where(a);if(p){show.ring(p,3.6,0xe6f4fa);for(let i=0;i<6;i++)show.add('ring',p,{size:.16+random()*.2,life:.45,tint:0xe6f4fa,alpha:.6,v:[show.off(3),1+random()*2,show.off(3)],drag:2})}
      play('pop',p)
      if(mine)tell('Bubble Wrap took the hit','good');else if(c===me())tell(name(a)+'’s Bubble Wrap blocked it')
    }else if(what==='guard'){
-     const p=where(a);if(p){show.word('BONK!',p,1.7);show.stars(p,6)}
+     const p=where(a);if(p){show.puffs(p,4,{size:.6});show.sparks(p,8,{nuts:1})}
      play('guard',p)
      if(mine)tell('Blocked the '+title(b),'good')
    }else if(what==='steal'){
-     const p=where(a);play('magnet',p,.8);if(p)show.word('YOINK!',p)
+     const p=where(a);play('magnet',p,.8);if(p)show.sparks(p,6,{tint:0xa9d4ff})
      const loot=b==='cogs'?'cogs':title(b)
      if(mine)tell('You took '+name(c)+'’s '+loot,'good');else if(c===me()){tell(name(a)+' took your '+loot,'bad');shake=.3}
    }else if(what==='deny'){
      if(mine){tell(held==='magnet'?'Nobody close enough ahead':'Nobody ahead of you');sound.item?.('deny',.7,0)}
-   }else if(what==='bounce'){const k=moving.get(a);if(k){play('twang',k.o.position,.6);show.stars(k.o.position,3,{force:3,size:.3,tint:0x9dffb5})}}
-   else if(what==='snag'){const k=moving.get(a);if(k){play('hit',k.o.position,.5);show.word('BONK!',k.o.position,1.4)}}
-   else if(what==='blast'){const k=moving.get(a);if(k){show.word('BONK!',k.o.position);show.stars(k.o.position,12);play('hit',k.o.position)}}
+   }else if(what==='bounce'){const k=moving.get(a);if(k){play('twang',k.o.position,.6);show.puffs(k.o.position,2,{size:.4})}}
+   else if(what==='snag'){const k=moving.get(a);if(k){play('hit',k.o.position,.5);show.puffs(k.o.position,4,{size:.6})}}
+   else if(what==='blast'){const k=moving.get(a);if(k){show.puffs(k.o.position,6);show.sparks(k.o.position,10,{nuts:4});play('hit',k.o.position)}}
    else if(what==='gone'){const k=moving.get(a);if(k)show.puffs(k.o.position.clone().setY(k.o.position.y+.4),7,{size:.7})}
-   else if(what==='spit'){const p=where(a);play('spit',p);if(p){show.puffs(p,14,{size:1.1,force:4.5});show.stars(p,8)}if(mine)shake=.5}
+   else if(what==='spit'){const p=where(a);play('spit',p);if(p)show.puffs(p,9,{size:.9,force:3.2});if(mine)shake=.35}
  }
  let stolen=null
  function honk(id,p){
    const rig=id===me()?ownRig:peers.get(id);if(rig)rig.honk=clock+.8
-   show.word('HONK!',p,id===me()?1.9:2.8);show.ring(p,16,0xffe34a,.45);show.ring(p,11,0xff5a3a,.55);show.puffs(p,8,{size:.7,force:7})
-   if(own&&p.distanceTo(own)<14)shake=max(shake,.35)
+   show.ring(p,15,0xf4efe4,.4,.3);show.ring(p,10,0xf4efe4,.5,.22);show.puffs(p,8,{size:.6,force:5,alpha:.35})
+   if(own&&p.distanceTo(own)<14)shake=max(shake,.25)
  }
  let ownRig=null
  function receive(packet){
@@ -376,6 +378,18 @@ export function createRaceItems({send,sound,height,card,me,name,keys,kart}){
  const button=$('raceItem'),picture=$('itemPicture'),pips=$('itemUses'),label=$('itemName'),next=$('itemNext'),nextPicture=$('nextPicture')
  let shown=null,shownNext=null
  const reel=(kind,until)=>kind&&clock<until?KINDS[floor(clock*14)%KINDS.length]:kind
+ // How near the slipstream is to its boost.
+ const tow=$('raceTow'),fill=$('towFill')
+ let towAt=0
+ function drawTow(on){
+   // On a phone the news takes its place, and the rushing air says the same.
+   const charge=kart.drafting,room=$('raceNews').hidden||!document.body.classList.contains('touch'),seen=on&&room&&(kart.towed&&charge>.03||charge>.2)
+   tow.hidden=!seen
+   if(!seen){towAt=0;return}
+   fill.style.transform='scaleX('+charge.toFixed(3)+')';tow.classList.toggle('near',charge>.7);tow.classList.toggle('lost',!kart.towed)
+   // A light tap in the hands for each third.
+   const third=floor(charge*3);if(third>towAt)kick(.05,.12+.1*third,.08);towAt=third
+ }
  function draw(on){
    const mine=state.cars[me()],item=on?mine?.item??null:null,opening=item&&clock<openUntil
    button.hidden=!on
@@ -429,7 +443,7 @@ export function createRaceItems({send,sound,height,card,me,name,keys,kart}){
    send({use:true,way:way});spentUntil=clock+.3
    if(way>0&&item in drops)sound.item?.('throw',.7,0)
    if(self.includes(item)){fx.begin(item);sound.item?.(item,1,0);stolen=item}
-   if(item==='nitro'||item==='lipo'||item==='rocket')shake=max(shake,.2)
+   if(item==='nitro'||item==='lipo'||item==='rocket')shake=max(shake,.15)
    return true
  }
  let finger=null
@@ -448,11 +462,11 @@ export function createRaceItems({send,sound,height,card,me,name,keys,kart}){
    // Too big, or too fast, to bump into.
    mighty:id=>{const f=id===me()?fx.left:state.cars[id]?.fx;return (f?.monster??0)>0||(f?.rocket??0)>0||(f?.held??0)>0},
    // How much further back the camera should be, and how much wider.
-   back:rig=>1+.32*max(0,rig.grow?.monster??0)-.26*(rig.grow?.small??0),
+   back:rig=>1+.22*max(0,rig.grow?.monster??0)-.14*(rig.grow?.small??0),
    rush:()=>fx.on('rocket')?1.5:fx.on('lipo')||fx.on('nitro')||fx.on('pull')||kart.boosting?1:0,
    jolt(power){shake=max(shake,power)},
    // Shakes the camera for a moment after a hit.
-   shake(dt){shake=max(0,shake-dt*1.1);return shake*shake*1.6},
+   shake(dt){shake=max(0,shake-dt*1.1);return shake*shake*1.2},
    feel(run){kick=run},
    // Shows everything once out of sight, so that the first use never stutters.
    warm(gl,cam,scene){
@@ -461,7 +475,7 @@ export function createRaceItems({send,sound,height,card,me,name,keys,kart}){
      if(!pools.warm){pools.warm=[]
        const o=new T.Group();root.add(o)
        for(const kind of ['lipo','magnet','rocket','horn'])pictures[kind](o)
-       shell(o,{long:1.5,wide:.8,low:0,high:1});jet(o)
+       shell(o,{long:1.5,wide:.8,low:0,high:1});jet(o);wind(o,{front:-1,back:1,wide:.6,low:0,high:1})
        if(scene!==root.parent)scene.add(root)
        gl.compileAsync(root,cam,scene).catch(()=>{}).then(()=>root.remove(o))
      }
@@ -471,7 +485,7 @@ export function createRaceItems({send,sound,height,card,me,name,keys,kart}){
      clock+=dt;range=near;boxed=open;ownRig=car
      own=sim.p;peers=others;eyes=cam
      root.visible=on
-     if(!on){if(!button.hidden)draw(false);$('raceRush').style.opacity=0;return}
+     if(!on){if(!button.hidden)draw(false);drawTow(false);$('raceRush').style.opacity=0;return}
      crates()
      if(root.parent!==scene)scene.add(root)
      if(course!==index)place(index)
@@ -487,9 +501,9 @@ export function createRaceItems({send,sound,height,card,me,name,keys,kart}){
        if(row[1]==='vacuum')humming=max(humming,near);else if(row[1]==='mouse')ticking=max(ticking,near)
      }
      sound.chase?.(humming,ticking)
-     const speed=clamp(rushing,0,1.5)/1.5;$('raceRush').style.opacity=speed<.05?0:(speed*.85).toFixed(2)
+     const speed=clamp(rushing,0,1.5)/1.5;$('raceRush').style.opacity=speed<.05?0:(speed*.38).toFixed(2)
      show.update(dt)
-     draw(hud&&open)
+     draw(hud&&open);drawTow(hud)
    },
    reset(){course=-1}}
 }

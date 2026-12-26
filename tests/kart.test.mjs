@@ -1,7 +1,7 @@
 // Race handling: drifts, boosts, starts, tricks, slipstreams and boost pads.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {createKart,TIERS,ROCKET,pads,COGS} from '../ridgeline/app/kart.js'
+import {createKart,TIERS,ROCKET,DRAFT,pads,COGS} from '../ridgeline/app/kart.js'
 import {cups,tracks,raceTune,Tracker} from '../ridgeline/app/race.js'
 import {safeZone} from '../ridgeline/app/items.js'
 import {vehicles} from '../ridgeline/app/models.js'
@@ -51,8 +51,14 @@ test('a car on its roof is back on its wheels within a second',()=>{
  for(const index of wheeled){const t=drive(index);t.sim.q.setFromAxisAngle({x:0,y:0,z:1},Math.PI);t.sim.p.y=1.2;t.run(1);assert.ok(1-2*(t.sim.q.x**2+t.sim.q.z**2)>.85,vehicles[index].id)}
 })
 test('close behind another car, a slipstream builds up',()=>{
- const t=drive(3);t.run(5);const o={p:t.sim.p.clone(),v:t.sim.v};for(let i=0;i<14;i++){o.p.copy(t.sim.p);o.p.z-=6;t.run(.1,{},{others:[o]})}
- assert.ok(t.news.some(n=>n[0]==='boost'&&n[1]==='draft'))
+ const t=drive(3);t.run(5);const o={p:t.sim.p.clone(),v:t.sim.v};const follow=(seconds,gap=6)=>{for(let i=0;i<seconds*10-.5;i++){o.p.copy(t.sim.p);o.p.z-=gap;t.run(.1,{},{others:[o]})}},boosts=()=>t.news.filter(n=>n[0]==='boost'&&n[1]==='draft').length
+ follow(2);assert.ok(t.kart.towed);assert.equal(boosts(),0,'not yet after two seconds');assert.ok(t.kart.drafting>.6)
+ // A short slip out of line costs nothing, a long one does.
+ const before=t.kart.drafting;t.run(.2);assert.equal(t.kart.drafting,before)
+ follow(1);assert.equal(boosts(),1);assert.ok(t.kart.boosting)
+ follow(1);assert.equal(t.kart.drafting,0,'waits for the boost to end');t.run(2)
+ follow(1.5);t.run(DRAFT.grace+DRAFT.fade);assert.equal(t.kart.drafting,0);assert.ok(!t.kart.towed)
+ follow(3,DRAFT.far+2);assert.equal(t.kart.drafting,0,'too far back');assert.equal(boosts(),1)
 })
 test('cogs and being far behind raise the top speed a little',()=>{
  const a=drive(7),b=drive(7);b.kart.cogs=COGS;b.kart.catchup=.08;const x=a.run(8),y=b.run(8);assert.ok(y>x*1.06&&y<x*1.25,'by '+y/x)
