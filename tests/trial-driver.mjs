@@ -5,6 +5,10 @@ import {STEP} from '../ridgeline/app/physics.js'
 import {driverOf} from '../ridgeline/app/motorbike.js'
 import {Lap,Watch} from '../ridgeline/app/trials.js'
 import {byCourse} from '../ridgeline/app/stages.js'
+import {solids,solidField} from '../ridgeline/app/props.js'
+import {bumpProps} from '../ridgeline/app/tabletop.js'
+import {guard} from '../ridgeline/app/playroom.js'
+import {wade} from '../ridgeline/app/yard.js'
 const {abs,min,max,sin,cos,hypot,atan2}=Math
 const clamp=(x,l,h)=>max(l,min(h,x))
 export const PACES=[1,.8,.6,1.4,.7,1.8,.5,1.2,.9,2.2]
@@ -23,10 +27,11 @@ export function follow(car,path,at,k){
  return {gas:clamp((here.pace*k-speed)*1.6+.25,-.4,1),steer:clamp(e*3,-1,1),
    pitch:car.airTime>.08?clamp((slope-nose.y)*3-car.omega.dot(new V(1,0,0).applyQuaternion(car.q))*.4,-1,1):0}
 }
+const posts=[]
 // One whole run. `control` replaces the driver. Returns the finished lap, or
 // where it gave up.
 export function run(event,model,height,{control,paces=PACES,limit=600,patience=18}={}){
- const kit=byCourse[event.course],lap=new Lap(event,STEP),watch=new Watch(event),car=new (driverOf(model))(height,model)
+ const kit=byCourse[event.course],lap=new Lap(event,STEP),watch=new Watch(event),field=posts[event.course]??=solidField(solids(event.course,height)),car=new (driverOf(model))(height,model)
  const place=i=>{const g=event.gates[i];kit.reset();car.reset(g.x,g.z,atan2(-g.dx,-g.dz));car.v.set(0,0,0);lap.jump();watch.from(i)}
  place(0);lap.begin(0,car)
  let tries=0,since=0,next=1
@@ -34,6 +39,8 @@ export function run(event,model,height,{control,paces=PACES,limit=600,patience=1
  for(let t=0;t<limit;t+=STEP){
    const c=control?control(car,t):follow(car,event.path,watch.at,paces[tries%paces.length])
    car.step(c.gas,c.steer,!!c.brake,false,undefined,c.pitch??0,0)
+   if(event.course===1)bumpProps(car);else if(event.course===2)guard(car,STEP);else if(event.course===4)wade(car,STEP)
+   field.bump(car)
    kit.move([car],STEP)
    if(lap.step(car)==='finish')return {done:true,...lap.finished,reasons}
    if(lap.next>next){next=lap.next;tries=0;since=0}

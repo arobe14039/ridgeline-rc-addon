@@ -69,10 +69,11 @@ function treadHeight(h,x,z,fx,fz,{radius,width}){
 }
 
 // Ground slope under a wheel. Past the edge of a board there is nothing to lean
-// on, so a tire stands on the board until its middle is over the side.
+// on, so a tire stands on the board until its middle is over the side. Low road
+// cars slip off the side instead.
 const DROP=1.2
-export function footing(h,x,z,e){
-  const y=h(x,z),at=(X,Z)=>{const n=h(X,Z);return n<y-DROP?y:n}
+export function footing(h,x,z,e,slips=false){
+  const y=h(x,z),at=(X,Z)=>{const n=h(X,Z);return !slips&&n<y-DROP?y:n}
   return new V(at(x-e,z)-at(x+e,z),2*e,at(x,z-e)-at(x,z+e)).normalize()
 }
 
@@ -186,7 +187,7 @@ export class Crawler {
       const yaw=this.yaw+angle,fx=-sin(yaw),fz=-cos(yaw)
       const X=p.x+mount.x-up.x*w.length,Z=p.z+mount.z-up.z*w.length
       const top=treadHeight(h,X,Z,fx,fz,this.model)
-      const n=footing(h,X,Z,.29)
+      const n=footing(h,X,Z,.29,racing)
       const alignment=up.dot(n)
       const gap=(p.y+mount.y-top)*n.y/max(.35,alignment)
       w.load=w.reaction=w.slip=0

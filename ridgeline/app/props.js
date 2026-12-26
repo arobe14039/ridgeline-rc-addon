@@ -134,7 +134,12 @@ export function solids(course,ground,extra=[]){
  for(const strip of runways[course])stand(...sockAt(strip),.06,2.4)
  for(const post of extra)stand(...post)
  // Legs under the trials' decks.
- for(const {x,z,y1} of byCourse[course]?.posts??[])span(x,z,.17,min(byCourse[course].without(()=>ground(x,z)),y1)-.3,y1)
+ // The legs of a trial stop who drives underneath. They end well below the
+ // boards around them, so nobody up there is held by one.
+ for(const {x,z,clear} of byCourse[course]?.posts??[]){
+   const y=byCourse[course].without(()=>ground(x,z))
+   if(clear>y+.3)span(x,z,.17,y-.3,clear)
+ }
  if(course===0)for(const post of rallyPosts)stand(...post)
  if(course===4)for(const post of yardPosts)stand(...post)
  if(course===1){

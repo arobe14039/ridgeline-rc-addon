@@ -14,7 +14,7 @@ test('the Midget keeps its network index and real proportions',()=>{
  const inch=midget.wheelbase/80
  assert.ok(Math.abs(midget.halfLength*2/inch-137.6)<1)
  assert.ok(Math.abs(midget.track/inch-46.3)<.01)
- for(const e of events)assert.equal(eligible(e,'midget'),!e.crawl&&!e.ring)
+ for(const e of events)assert.equal(eligible(e,'midget'),!e.offroad&&!e.ring)
 })
 test('the Midget is a little slower than the Apex, drifts, recovers and stops upright',()=>{
  const car=new Crawler(()=>0,midget),top=stats(car.model)['Top speed · 4H'][0]

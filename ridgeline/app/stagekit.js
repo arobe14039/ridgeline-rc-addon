@@ -235,6 +235,12 @@ export function supports(pieces){
 }
 
 // ---- One course's trials -----------------------------------------------------------
+// The lowest a driver on the boards can be near a leg, less the sag of a body.
+const clearOf=(stages,o)=>{
+ let low=Infinity
+ for(const s of stages)for(const p of s.path)if(abs(p.x-o.x)<2.6&&abs(p.z-o.z)<2.6&&p.y>o.y1-3)low=min(low,p.y)
+ return low-.9
+}
 export function createStage(stages,gripOf=()=>1.04){
  const pieces=stages.flatMap(s=>s.pieces),covers=createCovers(pieces.map(o=>Object.assign(cover(o),{piece:o})))
  const tips=pieces.filter(o=>o.type==='tip')
@@ -244,7 +250,7 @@ export function createStage(stages,gripOf=()=>1.04){
    busy[(i+128)*SIZE+j+128]=1
  let away=false
  const near=(x,z)=>!away&&busy[(floor(x/CELL)+128)*SIZE+floor(z/CELL)+128]
- return {pieces,tips,covers,bed:groundwork(stages),posts:stages.flatMap(s=>supports(s.pieces)).flatMap(o=>[-1,1].map(s=>({x:o.x+s*(o.rail?GAUGE:o.wide/2-.3)*o.c,z:o.z-s*(o.rail?GAUGE:o.wide/2-.3)*o.s,y1:o.y1}))),supports:stages.flatMap(s=>supports(s.pieces)),
+ return {pieces,tips,covers,bed:groundwork(stages),posts:stages.flatMap(s=>supports(s.pieces)).flatMap(o=>[-1,1].map(s=>({x:o.x+s*(o.rail?GAUGE:o.wide/2-.3)*o.c,z:o.z-s*(o.rail?GAUGE:o.wide/2-.3)*o.s,y1:o.y1}))).map(p=>({...p,clear:min(p.y1,clearOf(stages,p))})),supports:stages.flatMap(s=>supports(s.pieces)),
    top:(x,z,y,head)=>near(x,z)?covers.top(x,z,y,head):NONE,
    roof:(x,z,y,head)=>near(x,z)?covers.roof(x,z,y,head):Infinity,
    on(x,z){

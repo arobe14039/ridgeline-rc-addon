@@ -34,7 +34,7 @@ test('the Subaru keeps its network index and real proportions',()=>{
  assert.equal(vehicles.indexOf(gymkhana),7)
  assert.ok(Math.abs(gymkhana.wheelbase/rallyInch-104.3)<.01)
  assert.ok(Math.abs(gymkhana.halfLength*2/rallyInch-184)<1)
- for(const e of events)assert.equal(eligible(e,'gymkhana'),!e.crawl&&!e.ring)
+ for(const e of events)assert.equal(eligible(e,'gymkhana'),!e.offroad&&!e.ring)
 })
 test('the Subaru takes the rally bends faster than the Apex and stays on the road',()=>{
  // The quickest cornering pace each car can hold for a lap without running wide.

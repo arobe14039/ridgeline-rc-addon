@@ -23,7 +23,7 @@ test('the KDX keeps its network index and real proportions',()=>{
  assert.equal(driverOf(kdx),Motorbike)
  assert.notEqual(driverOf(racer),Motorbike)
  assert.ok(Math.abs(kdx.wheelbase/bikeInch-56)<.01)
- for(const e of events)assert.equal(eligible(e,'kdx'),!e.crawl&&!e.ring)
+ for(const e of events)assert.equal(eligible(e,'kdx'),!e.ring)
 })
 test('it balances at rest, on a side slope and parked on a hill',()=>{
  for(const height of [level,(x,z)=>-x*.5,(x,z)=>-z*.3]){

@@ -6,7 +6,7 @@ import {loose,clutter,things,carriages,workshopLife} from '../ridgeline/app/clut
 import {cupPath,cupStarts,tablePlaces,offTable,surface,paperHeight,terrainPatches} from '../ridgeline/app/tabletop.js'
 import {debris,solids,solidField} from '../ridgeline/app/props.js'
 import {createDebris} from '../ridgeline/app/debris.js'
-import {crawls} from '../ridgeline/app/crawls.js'
+import {events} from '../ridgeline/app/trials.js'
 import {runways,RUNWAY} from '../ridgeline/app/rings.js'
 import {Crawler,STEP} from '../ridgeline/app/physics.js'
 import {fleet} from '../ridgeline/app/models.js'
@@ -24,16 +24,14 @@ test('every loose thing and carriage has a scan',()=>{
  assert.ok(loose.every(o=>debris[1].includes(o)))
 })
 
-test('loose groceries keep off the race, the crawls, the runways and the starts',()=>{
+test('loose groceries keep off the race, the trials, the runways and the starts',()=>{
  for(const o of loose){
    const at=`${o.id} ${o.x},${o.z}`
    assert.ok(!offTable(o.x,o.z,1.2),at+' hangs over the edge')
    // The road is 5 wide each side of its middle.
    assert.ok(cupPath.every(p=>hypot(p.x-o.x,p.z-o.z)>5.4+min(o.wide,2.6)),at+' on the Kitchen Cup')
-   for(const c of crawls)if(c.course===1)[c.start,...c.gates].forEach((a,i,all)=>{
-     const b=all[i+1]??a,l=(b.x-a.x)**2+(b.z-a.z)**2,t=l?max(0,min(1,((o.x-a.x)*(b.x-a.x)+(o.z-a.z)*(b.z-a.z))/l)):0
-     assert.ok(hypot(a.x+(b.x-a.x)*t-o.x,a.z+(b.z-a.z)*t-o.z)>2+o.wide,at+' on '+c.id)
-   })
+   // High boards pass over what lies on the counter.
+   for(const e of events)if(e.offroad&&e.course===1)for(const p of e.path)if(p.y<2.5)assert.ok(hypot(p.x-o.x,p.z-o.z)>p.half+.3+o.wide,at+' on '+e.id)
    for(const r of runways[1]){
      const u=o.x-r.x,v=o.z-r.z
      assert.ok(abs(u*cos(r.a)-v*sin(r.a))>RUNWAY.width/2+min(o.wide,2.6)||abs(u*sin(r.a)+v*cos(r.a))>RUNWAY.length/2+o.wide,at+' on a runway')
