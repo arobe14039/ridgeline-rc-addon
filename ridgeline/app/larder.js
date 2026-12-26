@@ -7,7 +7,9 @@ import {split} from './cull.js'
 import {blockScale,lying} from './clutter.js'
 const {PI}=Math
 const up=new T.Vector3(0,1,0),flat=new T.Vector3(1,1,1)
-export function openLarder(scene,shadow){
+// A course built in steps passes `placed`, a promise for when it has asked for
+// everything. The scans may be here before that.
+export function openLarder(scene,shadow,placed){
  const scans=scanSet('larder',{relief:false}),fixed=[],held=[],wait=[],patches=[]
  const blot=new T.PlaneGeometry(1,1).rotateX(-PI/2)
  const mesh=new T.Mesh(new T.BufferGeometry(),scans.material)
@@ -18,7 +20,7 @@ export function openLarder(scene,shadow){
    held.push([o,id,matrix??new T.Matrix4()])
    return o
  }
- scans.ready.then(shapes=>{
+ Promise.all([scans.ready,placed]).then(([shapes])=>{
    mesh.geometry=gather(shapes,fixed);mesh.visible=true;split(mesh,24)
    for(const [o,id,matrix] of held){o.geometry=gather(shapes,[{id,matrix}]);o.visible=true}
    for(const fill of wait)fill(shapes)

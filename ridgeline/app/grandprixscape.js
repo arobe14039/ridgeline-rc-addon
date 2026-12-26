@@ -265,11 +265,13 @@ export function* grandprixSteps(loose){
  yield
 
  // ---- Scans, placed clear of the road and of each other ----------------------------------------
- const larder=openLarder(scene,shadow),bakes=bakery({add,mat,paint,rand,box,ring,cylinder}),taken=[]
+ // The scans are often here first, so nothing is packed until it all has its place.
+ let allPlaced;const placed=new Promise(resolve=>{allPlaced=resolve})
+ const larder=openLarder(scene,shadow,placed),bakes=bakery({add,mat,paint,rand,box,ring,cylinder}),taken=[]
  const shelf=name=>{
    const scans=scanSet(name,{relief:name!=='hob'}),list=[],mesh=new T.Mesh(new T.BufferGeometry(),scans.material)
    mesh.castShadow=mesh.receiveShadow=true;mesh.visible=false;scene.add(mesh)
-   scans.ready.then(shapes=>{mesh.geometry=gather(shapes,list);mesh.visible=true;split(mesh,32)}).catch(e=>console.error('Scans unavailable',e))
+   Promise.all([scans.ready,placed]).then(([shapes])=>{mesh.geometry=gather(shapes,list);mesh.visible=true;split(mesh,32)}).catch(e=>console.error('Scans unavailable',e))
    return (id,x,y,z,turn=0,size=[1,1,1],tilt=0)=>list.push({id,matrix:new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(tilt,turn,0,'YXZ')),new T.Vector3(...size))})
  }
  const sets={l:larder.stand,k:shelf('kitchen'),p:shelf('pantry'),h:shelf('hob')}
@@ -307,6 +309,7 @@ export function* grandprixSteps(loose){
  const flecks=new T.Points(motes,new T.PointsMaterial({size:.035,color:0xffeabd,transparent:true,opacity:.5,depthWrite:false}));scene.add(flecks)
  const height=(x,z)=>kitchen.ground(x,z)
  height.grip=()=>1.06
+ allPlaced()
  return {scene,height,solid:height,props,signal:kit.signal,items:[],loose:[],movers:things.movers,update(dt,x=0,z=0){
    follow(sun,x,z,-19,22,-20)
    time.value=airClock()%3600
