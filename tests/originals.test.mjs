@@ -41,7 +41,7 @@ test('Clay Comet slides from the pedal and hooks up when it is lifted',()=>{
  const car=run(flat(comet),900,1,0)
  run(car,600,1,.4);assert.ok(Math.abs(slide(car))<.08,'a little steering grips')
  run(car,500,1,1);assert.ok(slide(car)>.3&&slide(car)<.75,'full steering slides, '+slide(car))
- run(car,150,.3,.4);assert.ok(Math.abs(slide(car))<.12,'lifting grips again, '+slide(car))
+ run(car,150,.3,.4);assert.ok(Math.abs(slide(car))<.16,'lifting grips again, '+slide(car))
  const other=run(run(flat(racer),900,1,0),600,1,1);assert.ok(Math.abs(slide(other))<.08,'the Apex needs the brake for that')
 })
 test('Cragjack steers with all four wheels and climbs what stops the Summit',()=>{

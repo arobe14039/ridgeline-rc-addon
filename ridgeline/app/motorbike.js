@@ -19,8 +19,8 @@ const LEAN_RATE=3.3,LEAN_PUSH=30
 const DOWN=1.4
 // Strongest turning push in a slide, and how far the bike still leans into it.
 const SWING=45,BACKED=.45
-// Side grip the rear knobs lose in a slide.
-const SPIN=.7
+// Grip the rear and front knobs lose in a slide.
+const SPIN=.7,FLOAT=.65
 const FRONT_SPIN=.05,REAR_SPIN=.105
 const wrap=a=>atan2(sin(a),cos(a))
 
@@ -69,18 +69,17 @@ export class Motorbike extends Crawler{
    this.aim+=clamp(steering*lock-this.aim,-slew,slew)
    // The bike leans first; the front wheel only turns as far as that lean holds.
    const held=max(atan(m.wheelbase*(5+G*tan(min(LEAN,max(0,lean*sign(this.aim)))))/max(1,pace*pace)),counter)
-   // In a slide the front wheel follows the way the bike travels.
-   const bars=clamp(this.aim,-held,held),follow=steering*slipAngle<0?0:this.driftMix
-   this.steer+=clamp(bars+(clamp(-SLIDE.follow*slipAngle,-.6,.6)-bars)*follow-this.steer,-slew*(1+this.driftMix),slew*(1+this.driftMix))
+   const most=steering*slipAngle<0?held:held+(min(held,SLIDE.lock)-held)*this.driftMix
+   this.steer+=clamp(clamp(this.aim,-most,most)-this.steer,-slew*(1+this.driftMix),slew*(1+this.driftMix))
 
    // Throttle. Reverse is a slow walk; at speed it brakes instead.
    const stopping=gas<0&&pace>.8
    if(stopping){brake=true}
    // The brake kicks the rear wheel out. The throttle and the bars keep it out.
    // With the throttle on, the rear wheel spins through the slide; without it, it locks.
-   const kick=brake&&!stopping&&abs(steering)>.25&&pace>2
+   const kick=brake&&!stopping&&abs(steering)>.12&&pace>2
    this.grace=kick?SLIDE.grace:max(0,this.grace-dt)
-   const into=gas>.3&&abs(steering)>.25&&pace>2,sliding=kick||this.driftMix>.3&&into&&steering*slipAngle> -.02&&(this.grace>0||abs(slipAngle)>.1)
+   const into=gas>.3&&abs(steering)>.12&&pace>2,sliding=kick||this.driftMix>.3&&into&&steering*slipAngle> -.02&&(this.grace>0||abs(slipAngle)>.1)
    const powered=sliding&&gas>.3
    const ask=brake&&!powered?0:gas
    this.throttle+=clamp(ask-this.throttle,-d.ramp*2*dt,d.ramp*dt)
@@ -147,7 +146,7 @@ export class Motorbike extends Crawler{
      w.slip=hypot(slip,lateral)
      w.shear.projectOnPlane(n).addScaledVector(forward,slip*dt).addScaledVector(side,lateral*dt).multiplyScalar(1/(1+abs(w.speed)*dt/.3))
      // Knobs under a locked or spinning rear wheel stop holding sideways.
-     const loose=index?this.driftMix*SPIN:0
+     const loose=this.driftMix*(index?SPIN:powered?FLOAT:0)
      const limit=hold*(1-loose)*tractionLimit(load/2,d.grip,patchGrip(base.grip,X,Z,fx,fz,m.width),slip,lateral,speed)*2
      const stiffness=d.stiffness??105
      const tire=w.shear.clone().multiplyScalar(-stiffness*1.6).addScaledVector(forward,-5*slip).addScaledVector(side,-9*lateral)

@@ -159,8 +159,8 @@ const design=({unit,wheelbase,track,rearTrack=track,radius,width,ride,sag,up,lon
 }
 // Solid-axle monster truck with a diner on its mind.
 export const tallorder=design({
- id:'tall-order',voice:'bigblock',wheelie:1,air:1.7,slide:{angle:.5,loose:.7},
- tuned:{mass:4.6,high:1.5,low:1.15,thrust:1.4,grip:.04,rate:1.15,lock:1.05,damping:.8,ramp:1.6},
+ id:'tall-order',voice:'bigblock',wheelie:1,air:1.7,slide:{angle:.42},
+ tuned:{mass:4.6,high:1.5,low:1.15,thrust:1.4,grip:.04,rate:1.15,lock:1.05,damping:.95,ramp:1.6},
  body:'monster',unit:.0054,color:0xc4161c,massDrop:.3,handling:{flex:.1,expo:.2,center:1.2,hold:1.1,roll:1.7},
  wheelbase:343,track:290,radius:84,width:96,ride:.3,sag:.15,up:.2,long:236,roof:336,inertia:[1,1.1,.62],
  shell:[[46,112,0,9],[46,112,-60,9],[46,112,60,9],[92,182,-215,12],[96,176,0,14],[92,182,210,12],[84,245,-190,10],[88,245,195,10],[66,318,-10,10],[66,318,42,10],[0,205,-230,12],[0,205,224,12]]
@@ -183,7 +183,7 @@ export const comet=design({
 export const fleet=[summit,cj7,k10,wrangler]
 // Rear-engined tube rock bouncer on portal axles. Both ends steer.
 export const cragjack=design({
- id:'cragjack',voice:'smallblock',slide:{angle:.55,loose:.7},
+ id:'cragjack',voice:'smallblock',slide:{angle:.46},
  tuned:{mass:3.6,high:1.25,low:1.2,thrust:1.45,grip:.2,rate:1.5,lock:.95,damping:.75,ramp:1.8},
  body:'crag',unit:.0058,color:0x8fc31f,massDrop:.3,rearSteer:.6,handling:{flex:.25,expo:.2,center:1.1,hold:1.1,roll:1.2},
  wheelbase:354,track:270,radius:70,width:52,ride:.33,sag:.15,up:.22,long:216,roof:286,inertia:[.9,1,.5],
@@ -191,10 +191,10 @@ export const cragjack=design({
 })
 // Long-travel desert race truck: arms in front, live axle behind.
 export const baron=design({
- id:'dust-baron',voice:'bigblock',slide:{angle:.52,loose:.72},
- tuned:{mass:3.9,high:1.48,thrust:1.25,grip:.02,rate:1.2,damping:.62,loss:.8,ramp:1.4},
+ id:'dust-baron',voice:'bigblock',slide:{angle:.44,loose:.8},
+ tuned:{mass:3.9,high:1.48,low:1.15,thrust:1.35,grip:.1,rate:1.2,damping:.5,loss:.8,ramp:1.4},
  body:'desert',unit:.0062,color:0xd9601a,massDrop:.26,handling:{flex:.1,expo:.2,center:1.15,hold:1.1,roll:1.5},
- wheelbase:330,track:258,radius:58,width:42,ride:.3,sag:.13,up:.24,long:272,roof:264,inertia:[1.05,1.15,.55],
- shell:[[40,70,-60,8],[40,70,70,8],[96,92,-60,8],[96,92,70,8],[0,92,-240,10],[100,140,-245,12],[112,178,-165,12],[112,180,165,12],[108,150,255,12],[0,150,262,12],[70,250,-10,10],[72,250,62,10]]
+ wheelbase:330,track:258,radius:58,width:42,ride:.3,sag:.16,up:.25,long:272,roof:264,inertia:[1.05,1.15,.55],
+ shell:[[40,88,-60,8],[40,88,70,8],[96,92,-60,8],[96,92,70,8],[0,92,-240,10],[100,140,-245,12],[112,178,-165,12],[112,180,165,12],[108,150,255,12],[0,150,262,12],[70,250,-10,10],[72,250,62,10]]
 })
 export const vehicles=[summit,cj7,{...summit,id:'kestrel-h1',body:'heli'},racer,k10,{...summit,id:'swift-a1',body:'plane'},midget,gymkhana,sportsman,kdx,{...summit,id:'balsa-biplane',body:'plane'},wrangler,{...summit,id:'paper-plane',body:'plane'},tallorder,skitter,comet,cragjack,baron]

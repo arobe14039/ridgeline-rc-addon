@@ -45,7 +45,13 @@ const start=index=>new (driverOf(vehicles[index]))(()=>0,vehicles[index])
 test('a tapped brake starts a drift in every other land vehicle too',()=>{
  for(const index of loose){
   const {id}=vehicles[index],held=start(index)
-  run(held,500,1,0);run(held,50,1,1,true);run(held,450,1,1)
+  run(held,500,1,0)
+  // The front wheels stay turned the way the driver steers, as on the road cars.
+  for(let i=0;i<500;i++){
+   held.step(1,1,i<50)
+   if(i>40)assert.ok(held.steer>.03,`${id} steers itself to ${held.steer}`)
+  }
+  assert.ok(held.v.length()>7*.7,`${id} keeps its speed`)
   assert.ok(slide(held)>.25&&slide(held)<.75,`${id} holds ${slide(held)}`)
   assert.ok(1-2*(held.q.x**2+held.q.z**2)>.8&&held.v.length()>3,`${id} keeps rolling`)
   const angle=slide(held)
