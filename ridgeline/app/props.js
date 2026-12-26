@@ -170,6 +170,7 @@ export function outline(model){
    const m=model
    b=m.body==='heli'?{w:.66,front:1.42,rear:1.5,low:-.84,high:1.1}:
      m.id==='balsa-biplane'?{w:1.69,front:1.15,rear:1.45,low:-.85,high:.72}:
+     m.id==='paper-plane'?{w:1.18,front:1.24,rear:1.6,low:-1.26,high:.5}:
      m.body==='plane'?{w:1.6,front:1.42,rear:1.6,low:-.6,high:.35}:
      {w:m.halfWidth??(max(m.track,m.rearTrack??m.track)+m.width)/2,front:noseOf(m),rear:tailOf(m),
        low:-(m.radius+m.droop),high:m.roof??(m.body==='jeep'?1:1.17)}

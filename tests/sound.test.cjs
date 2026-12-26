@@ -80,7 +80,7 @@ const {writeFileSync}=require('node:fs')
  // Full throttle from a stop.
  const launch=(s,t)=>{const top=s.model.drive.high,k=Math.min(1,t/2.4);s.throttle=1;s.drive=top*k;s.v.z=-s.drive*.96;s.wheels.forEach(w=>w.slip=.2)}
  const count=await page.evaluate(()=>fleetSize)
- for(const v of Array.from({length:count},(_,i)=>i).filter(i=>i!==2&&i!==5&&i!==10)){
+ for(const v of Array.from({length:count},(_,i)=>i).filter(i=>i!==2&&i!==5&&i!==10&&i!==12)){
    const r=await render('launch-'+v,{vehicle:v,script:launch})
    assert.ok(r.late.rms>.03,'vehicle '+v+' is audible at speed');assert.ok(r.late.centre>r.early.centre*1.08,'vehicle '+v+' rises with speed')
  }
@@ -99,7 +99,8 @@ const {writeFileSync}=require('node:fs')
  const heli=await render('helicopter',{vehicle:2,at:[1,0,20],script:(s,t)=>{s.rotor=Math.min(1,t);s.throttle=t>2?.9:.4;s.v.y=t>2?4:0;return {loaded:t>2.3,attached:t>2}}})
  const plane=await render('plane',{vehicle:5,at:'dirt',seconds:4,script:(s,t)=>{s.rotor=Math.min(1,.22+t*.4);s.air=t>2;s.v.z=-Math.min(20,t*6)}})
  const balsa=await render('biplane',{vehicle:10,at:'dirt',seconds:4,script:(s,t)=>{s.rotor=Math.min(1,.22+t*.4);s.air=t>2;s.v.z=-Math.min(14,t*6)}})
- assert.ok(heli.late.rms>.03&&plane.late.rms>.03&&balsa.late.rms>.02,'aircraft are audible')
+ const paper=await render('paper plane',{vehicle:12,at:'dirt',seconds:4,script:(s,t)=>{s.rotor=Math.min(1,.22+t*.4);s.air=t>2;s.v.z=-Math.min(12,t*6)}})
+ assert.ok(heli.late.rms>.03&&plane.late.rms>.03&&balsa.late.rms>.02&&paper.late.rms>.015,'aircraft are audible')
  await render('knocks',{seconds:5,script:(s,t,m)=>{const n=Math.floor(t/.25);if(n!==s.n){s.n=n;m.knock(['cone','soda','pot','brick','stone','tennis','bale','marble','block','pipe','sign','car','tire','bottle','duck','unknown'][n%16],6,2,0)}}})
  for(const [course,at] of [[0,'dirt'],[1,'wood'],[2,'carpet'],[3,'stone'],[4,'grass']]){
    const r=await render('place-'+course,{at,seconds:6,script:()=>{}})

@@ -62,19 +62,19 @@ for(const track of flights){
    assert.equal(f.rows()[0].length,54);assert.ok(f.rows().flat().every(Number.isFinite))
  })
 }
-test('both planes lap within four percent of each other',()=>{
+test('all planes lap within four percent of each other',()=>{
  for(const {course,laps,name} of flights){
-   const [a,b]=cup.cars.map(car=>{
+   const times=cup.cars.map(car=>{
      const f=createSquad({course,laps,level:2,bots:[{...team(1,[car])[0],skill:1}]});f.go()
      while(f.field[0].time===null&&f.time<150)f.step()
      return f.field[0].time
    })
-   log(name,a,b)
-   assert.ok(Math.abs(a/b-1)<.04,name+' '+a+' '+b)
+   log(name,...times)
+   assert.ok(Math.max(...times)/Math.min(...times)<1.04,name+' '+times)
  }
 })
 // Otherwise a bend right after a hoop can send a plane past the next one for ever.
-test('a second try starts where either plane makes the next hoop',()=>{
+test('a second try starts where every plane makes the next hoop',()=>{
  for(const track of flights){
    const height=airGround(track.course,ground(track.course)),n=track.gates.length
    for(const car of cup.cars)for(let passed=0;passed<=n;passed++){

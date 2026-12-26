@@ -43,7 +43,8 @@ export function light(gl,scene){
  delete scene.userData.studio
  scene.userData.lit=spec
  const room=studio(spec)
- scene.environment=bake(gl,room).texture
+ const target=bake(gl,room)
+ scene.userData.baked=target;scene.environment=target.texture
  room.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})
 }
 // A lost graphics context takes baked reflections with it, and with them all the

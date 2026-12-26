@@ -18,7 +18,7 @@ const cupOf=(name,note,races,cars)=>({name,note,cars:cars.map(id),races:races.ma
 export const cups=[
  cupOf('Speed Cup','Four tracks for the fast ones',[[1,3],[4,3],[0,3],[2,1]],['gymkhana-sti','apex-27','mg-midget-1972','kdx200-1987']),
  cupOf('Truck Cup','Three tracks for trucks and the four-wheeler',[[1,2],[4,2],[0,2]],['summit-01','cj5-1976','scx30-k10','sportsman-570','scx30-rubicon']),
- {name:'Flight Cup',note:'Five ring races for the planes',air:true,cars:['swift-a1','balsa-biplane'].map(id),
+ {name:'Flight Cup',note:'Five ring races for the planes',air:true,cars:['swift-a1','balsa-biplane','paper-plane'].map(id),
    races:[1,4,0,3,2].map(course=>({course,laps:flights[course].laps,name:flights[course].name,air:true}))}
 ]
 // How good the computer drivers are.

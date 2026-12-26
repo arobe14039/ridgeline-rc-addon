@@ -118,7 +118,7 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
  // The king of the hill waves the flag you are climbing for.
  {const [x,z]=gnomes[0],y=relief(x,z);rod(white,[x+1.6,y,z],[x+1.6,y+7.5,z],.08);const g=new T.PlaneGeometry(2.6,1.5,8,1),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,.2*sin(p.getX(i)*2.4));g.computeVertexNormals();const cloth=orange.clone();cloth.side=T.DoubleSide;add(g,cloth,x+2.95,y+6.6,z)}
  whenScanned(()=>{
-   for(const [name,list] of [...Object.entries(beds),...Object.entries(wild)])if(list.length)for(const mesh of stand(scene,name,list))flora.push([mesh,list.length])
+   for(const [name,list] of [...Object.entries(beds),...Object.entries(wild)])if(list.length)for(const mesh of stand(scene,name,list))flora.push([mesh,mesh.count])
    // Everything that stands still, from yard.js.
    const groups=Object.groupBy(scenery,o=>o.scan)
    for(const [name,list] of Object.entries(groups))stand(scene,name,list.map(o=>({...o,y:o.y??relief(o.x,o.z)-(o.sink??.04)})))

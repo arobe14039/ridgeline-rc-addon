@@ -2,6 +2,7 @@
 import * as T from './node_modules/three/build/three.module.js'
 import {photo,grain} from './surface.js'
 import {scanSet,gather} from './scans.js'
+import {split} from './cull.js'
 import {items,scenery,sack,sackCols,sackRows,sackData,basin,basinAt,drain,hob,burners,bars,knobs,tap,offroadRegion,offroadPlaces} from './offroad.js'
 const {PI,sin,cos,max}=Math
 // Lean is a shear: see topAt in offroad.js.
@@ -93,7 +94,7 @@ export function dressOffroad({scene,image,loose,box,cylinder,add,mat,ring,shade}
  for(const part of offroadPlaces.keys()){
    const mesh=new T.Mesh(new T.BufferGeometry(),scans.material)
    mesh.castShadow=mesh.receiveShadow=true;mesh.visible=false;scene.add(mesh)
-   filled.push(shapes=>{mesh.geometry=gather(shapes,list.filter(o=>o.part===part));mesh.visible=true})
+   filled.push(shapes=>{mesh.geometry=gather(shapes,list.filter(o=>o.part===part));mesh.visible=true;split(mesh,24)})
  }
  // Loose fruit, moved by debris.js. One instanced mesh for each kind.
  const kinds=[...new Set(loose.map(o=>o.kind))],one=new T.Vector3(1,1,1),m=new T.Matrix4(),drop=new T.Matrix4()

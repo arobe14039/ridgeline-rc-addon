@@ -6,7 +6,7 @@ The loading screen shows vehicle previews and driving tips while the engine star
 
 Changing course shows its own loading screen. It lifts when the course, its shaders and its pictures are ready to draw. In a room, the other drivers keep driving meanwhile. If part of the scenery cannot be downloaded, the course opens without it and a message says so.
 
-Room links prioritize the current course. The home screen starts on Kitchen Workshop. Spare courses are prepared in stages on the home screen. Background construction stops when you join a room. Selecting a course early can still cause a short pause while it is built.
+Room links prioritize the current course. The home screen starts on Kitchen Workshop. On a computer the home screen drives past a few places and builds them in stages. Phones, tablets and TVs stay in the Kitchen to save memory. A course is built when you choose it, behind its loading screen, and a computer also keeps the one you just left.
 
 The game checks for a new release on reconnect and while open. Unchanged textures, fonts, libraries and modules can stay in the browser cache across releases. Your browser can evict these files. Vehicles, courses and GPU programs still need initialization each session.
 
@@ -26,7 +26,7 @@ Choose a route and select **Start the drive** to leave the room and start a priv
 
 ## Graphics levels
 
-Open **Menu → Settings** and choose a level, or **Settings** on the home screen. **F8** steps through them while driving. Your browser saves the choice for this site and shares it between split-screen views. High is the default.
+Open **Menu → Settings** and choose a level, or **Settings** on the home screen. **F8** steps through them while driving. Your browser saves the choice for this site and shares it between split-screen views. **Auto** is the default. It picks the level for the device: Low on TVs and computers without a graphics card, Medium on most phones, tablets and laptops, High on computers with a graphics card. It goes down a level if frames stay slow, and remembers that. A level you pick by hand is kept.
 
 | Level | Picture | For |
 |---|---|---|
@@ -35,7 +35,13 @@ Open **Menu → Settings** and choose a level, or **Settings** on the home scree
 | High | Up to 1.6× display scale, depth of field, glow and surface detail | Most desktops |
 | Ultra | At least 1.5× display scale up to 4K, widest shadows, longest views | Powerful graphics cards |
 
-Low and Medium reduce resolution further below 32 FPS and restore it above 52 FPS. The interface stays sharp, and physics and network rates are the same at every level. Edge smoothing changes when you reload after switching to or from Low.
+Every level lowers its resolution while frames run slow and restores it when they are quick again. Low and Medium also use smaller pictures on objects, and distant vehicles are drawn with fewer triangles. The interface stays sharp, and physics and network rates are the same at every level. Edge smoothing changes when you reload after switching to or from Low.
+
+## Phones, tablets and TVs
+
+The game needs a browser with WebGL 2: Chrome or Edge, Firefox, or Safari 15 and later. TV browsers from about 2022 on should work. An older browser gets a message that says so instead of an empty page. Use the remote's arrows, OK and Back in the menus. Driving needs a controller or keyboard.
+
+A device can only give a browser so much memory, so the game drops courses and vehicles you have left. If the graphics chip resets, the picture returns by itself. If the browser closes the page, the next visit starts one graphics level lower and tells you. If that keeps happening, choose **Low** and close other tabs.
 
 ## Race mode
 
@@ -50,7 +56,7 @@ These rooms do not appear in the lobby list. To let anyone find your race, pick 
 |---|---|---|
 | Speed Cup | Kitchen Cup, Backyard Scramble and Red Rock Rally with 3 laps each, Playroom Speedway with 1 | Gymkhana Subaru, Apex 27, MG Midget, KDX200 |
 | Truck Cup | Kitchen Cup, Backyard Scramble and Red Rock Rally with 2 laps each | Summit 01, Jeep CJ-7, Jeep Wrangler, Chevrolet K10, Sportsman 570 |
-| Flight Cup | Countertop, Backyard, Canyon, Training and Bedroom Rings with 3 laps each | Swift A1, Balsa Biplane |
+| Flight Cup | Countertop, Backyard, Canyon, Training and Bedroom Rings with 3 laps each | Swift A1, Balsa Biplane, Paper Plane |
 
 The host picks the cup. Choose a vehicle and it drives onto a turntable, ready to be built. There are four reels side by side: **Color**, **Wheels**, **Rear** and **Front**. Each spins up and down without end. Whatever stops in the frame is fitted to the car at once.
 
@@ -77,7 +83,7 @@ The Flight Cup races planes through hoops on all five courses, against other pla
 - Stay close behind another plane for a slipstream. The screen says **Slipstream** while it pulls you along.
 - If you miss a hoop, fly back through it, or press **Recover** (R or B) to go back to the last one. That also happens by itself after six seconds, and after a crash. If you miss the same hoop again, you start right in front of it.
 - Planes that touch push each other aside. They do not crash into each other.
-- The biplane gets a stronger motor for races, so both planes are about equally fast around a lap. The Swift is faster on straights and the biplane turns tighter.
+- The biplane and the paper plane get stronger motors for races, so all planes are about equally fast around a lap. The Swift is faster on straights and the other two turn tighter.
 - Planes have no parts to build. Pick one and press **Ready**.
 
 **Computer drivers** take places that no player does. In the lobby, the host picks how many to add, from none to a full grid of eight cars, and how good they are: **Easy**, **Medium** or **Hard**. Medium and Hard take the racing line and carry more speed through bends and jumps. They wear random parts, but these are for show: all levels drive on the factory setup, push harder when a player is ahead and ease off a little when they lead. They score points, and are marked CPU in the results. Your last choice is kept for the next room you host. They run on the Home Assistant machine. In testing they used about a fifth of one processor core and 100 MB of memory while a race room was open. A slower machine gets fewer of them.
@@ -256,6 +262,10 @@ Ring trials start from the first runway in each row, except Bedroom Rings, which
 ### Balsa Biplane
 
 Choose **Balsa Biplane** in the Vehicle tab for a slower, lighter plane, modeled on a rubber-band balsa flyer. The controls, runways and ring trials are the same as for the Swift A1. It lifts off in about half the distance, turns tighter and has a lower top speed, so it suits learning to fly and the tight ring courses. It sits on its tail and tips level as it gathers speed.
+
+### Paper Plane
+
+Choose **Paper Plane** in the Vehicle tab for the gentlest plane: one folded sheet of A4 carried by a clip-on module with two small propellers, modeled on the DIY kits. The controls, runways and ring trials are the same as for the other planes. It lifts off almost at once, is slower than the biplane and turns tighter. It has no flaps. As on the real kit, one propeller runs faster than the other to steer.
 
 Planes cannot tow, be towed or be picked up by the helicopter.
 

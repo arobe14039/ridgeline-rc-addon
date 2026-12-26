@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.85.0
+
+- The free-roam **garage** starts over, on the same stage as the build screen before a race. There are four reels (**Color**, **Wheels**, **Body** and **Setup**) and three buttons: Cancel, Reset and Drive. It replaces the 26 part lists, the stats panel, the build slots and the view buttons.
+- Every pick changes the real vehicle in front of you, with one short line on what it does. Three bars show top speed, power and grip.
+- The race wheels and body kits now fit in free roam as well. Everyone in the room sees them, and so do ghosts.
+- One **Setup** pick replaces the separate motor, gearing, spring and ride height parts: for example Climber, Speed or Jumper on a truck.
+- Builds from the old garage are kept. Parts the new cards cannot make appear on the reels as **My old** or **Saved 1** to **Saved 3**. Best times are kept.
+
+## 1.84.0
+
+- New vehicle: the **Paper Plane**, after the DIY kits that turn a folded sheet of A4 into an RC plane. A black clip-on module holds the keel, with two propellers on side arms, struts taped under the wings, a foil battery with red leads and tall spoked wheels. An RC antenna is added.
+- The sheet is really folded in the game, so the flaps, locked corners and cut edges sit where they do on a real one. The paper bends under load and shivers in the wind.
+- It is the slowest and gentlest plane, lifts off within a few lengths and turns the tightest. It rests on its wheels and tail until it rolls.
+- It flies all ring trials, and races in the Flight Cup with stronger motors, level with the other two planes.
+
+## 1.83.0
+
+- **Lighter on memory.** Courses and vehicles you leave are now released. After a tour of all five courses the game holds less than half the graphics memory it did.
+- New graphics choice, **Auto**, now the default. It picks the level for the device and goes down one if frames stay slow. A level you picked before is kept.
+- **Less to draw.** Scenery outside the view is skipped in smaller pieces, and distant vehicles use fewer triangles and shadows. Up close nothing changes.
+- **Faster to open.** The home screen downloads a third less, and the server sends files compressed.
+- **Fewer crashes.** The first load retries by itself. If the graphics chip resets, a message shows until the picture is back. If the browser closes the page, the next visit starts one graphics level lower.
+- Browsers that cannot run the game now say why. Older TV browsers get the parts they were missing.
+- The server drops players whose connection died, and closes cleanly on an update so everyone reconnects.
+
 ## 1.82.0
 
 - Every menu is remade to one layout, after a comparison with console, Apple and TV guidelines. Text and buttons are larger, and grow with the screen. Phones, sideways phones, tablets, desktops, TVs and split screen each get an arrangement of their own.

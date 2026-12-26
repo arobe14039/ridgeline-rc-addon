@@ -132,7 +132,7 @@ export function createRescue(stages,send){
        const dir=['N','NE','E','SE','S','SW','W','NW'][(Math.round(Math.atan2(x-sim.p.x,sim.p.z-z)*4/Math.PI)+8)%8]
        option('Anchor '+dir+' · '+d.toFixed(1)+' m','anchor',i)
      }
-     for(const state of states){const [id,x,z]=state;if(state[18]!==2&&state[18]!==5&&state[18]!==10&&id!==me&&hypot(x-sim.p.x,z-sim.p.z)<32)option('Tow driver '+id,'ask',id)}
+     for(const state of states){const [id,x,z]=state;if(state[18]!==2&&state[18]!==5&&state[18]!==10&&state[18]!==12&&id!==me&&hypot(x-sim.p.x,z-sim.p.z)<32)option('Tow driver '+id,'ask',id)}
      if(!group.querySelector('button'))group.append('Move closer to an orange anchor or another driver.')
    }
    option('Right truck','right')
@@ -346,7 +346,7 @@ export function createRescue(stages,send){
    b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);held=sign}
    b.onlostpointercapture=()=>held=0
  }
- return {course,clear,receive,menu,notify,release,update,draw,pull,shove,height,
+ return {course,forget(index){sets[index]=undefined},clear,receive,menu,notify,release,update,draw,pull,shove,height,
    // What loose objects can be hit by: server toys and swinging magnets.
    get toys(){return [...live?loose.map(o=>o.solid).filter(Boolean):[],...[...hoists].map(([id,{magnet:{p}}])=>({id:'magnet'+id,shape:weight,p:p.position,q:p.quaternion}))]},
    get hoists(){return hoists},

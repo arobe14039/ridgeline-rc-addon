@@ -49,9 +49,16 @@ export function createArrival(){
      root.classList.add('leaving')
      setTimeout(()=>{if(turn===visit){root.hidden=true;root.classList.remove('leaving')}},400)
    },
-   fail(){
-     status.textContent='Could not open this course'
-     find('p').textContent='Reload to join the room again.'
+   // The graphics chip was reset, which phones do when memory runs short. The
+   // same screen covers the wait, and offers a reload if it does not end.
+   lost(index,name){
+     this.show(index,name)
+     find('p').textContent='The device needed its graphics memory for a moment.'
+     this.progress(.5,'Restoring graphics')
+   },
+   fail(message='Could not open this course',advice='Reload to join the room again.'){
+     status.textContent=message
+     find('p').textContent=advice
      again.hidden=false;again.focus()
    }}
 }

@@ -12,6 +12,7 @@ import {buildVehicle,pose} from '/vehicle.js'
 import {aircraft} from '/helicopter.js'
 import {airplane} from '/airplane.js'
 import {biplane} from '/biplane.js'
+import {paperplane} from '/paperplane.js'
 import {vehicles} from '/models.js'
 import {tune} from '/tuning.js'
 import {light} from '/lighting.js'
@@ -30,14 +31,14 @@ window.shoot=id=>{
  light(gl,scene)
  scene.add(new T.HemisphereLight(0xf7fbff,0x9baabd,.8))
  for(const [x,y,z,c,i] of [[4,6,-4,0xfff2d8,2.8],[-4,2,3,0x85bfff,3.1],[1,2,4,0xffac6b,1.28]]){const l=new T.DirectionalLight(c,i);l.position.set(x,y,z);scene.add(l)}
- const fly=id==='balsa-biplane'?biplane:flying[model.body],rig=(fly??buildVehicle)(scene,model)
+ const fly={'balsa-biplane':biplane,'paper-plane':paperplane}[id]??flying[model.body],rig=(fly??buildVehicle)(scene,model)
  if(!fly){
    const ride=model.droop-9.81/(model.spring*4)
    pose(rig,new T.Vector3(0,ride+model.radius,0),new T.Quaternion(),-.35,0,Array(4).fill(ride))
  }
  scene.updateMatrixWorld(true)
  // Fit what is visible to the frame. The thin antenna may leave the top.
- const cam=new T.PerspectiveCamera(24,W/H,.1,80),angle=2.28,pitch=id==='balsa-biplane'?.52:fly?.2:.24
+ const cam=new T.PerspectiveCamera(24,W/H,.1,80),angle=id==='paper-plane'?-2.45:2.28,pitch=id==='balsa-biplane'?.52:id==='paper-plane'?-.28:fly?.2:.24
  const point=new T.Vector3(),middle=new T.Vector3(0,.8,0)
  let distance=14
  for(let pass=0;pass<8;pass++){
