@@ -66,15 +66,51 @@ import {buildAirfield} from './airfield.js'
 import {createPipeline} from './render.js'
 import {light,bake,relight} from './lighting.js'
 import {tireEffects} from './weather.js'
-import {levels,order,parse,pixelRatio,applyScene,applyGlobals} from './quality.js'
+import {levels,order,parse,pixelRatio,applyScene,applyGlobals,limitTextures} from './quality.js'
+import {describe,suggest,isTight,below,createGovernor,createSentinel} from './device.js'
+import {free} from './memory.js'
+import {splitLarge} from './cull.js'
+import {createCrowd} from './crowd.js'
 import {driverOf} from './motorbike.js'
 import {STEP,collideRigs,supportOnRigs} from './physics.js'
 import * as T from './node_modules/three/build/three.module.js'
 const graphicsKey='ridgeline.graphics'
-let preset='high'
-try{preset=parse(localStorage.getItem(graphicsKey))}catch{}
+// Auto starts on the level that suits the device and remembers when it had to
+// step down. A level picked by hand is kept.
+const autoKey='ridgeline.auto'
+const about=(()=>{
+ // Asked of a throwaway context, because antialiasing is fixed when the real one is made.
+ const c=document.createElement('canvas').getContext('webgl2'),found=describe(c)
+ c?.getExtension('WEBGL_lose_context')?.loseContext()
+ return found
+})()
+const tight=isTight(about)
+let choice='auto',autoLevel=suggest(about)
+try{
+ const saved=localStorage.getItem(graphicsKey)
+ if(saved&&saved!=='auto')choice=parse(saved)
+ // Only ever a step down, and a new graphics card starts over.
+ const [level,gpu]=JSON.parse(localStorage.getItem(autoKey)??'[]')
+ if(gpu===about.gpu&&order.includes(level)&&order.indexOf(level)<order.indexOf(autoLevel))autoLevel=level
+}catch{}
+// Notes that survive a page the browser had to kill. The second seat shares them.
+const sentinel=createSentinel(guest?{getItem:()=>null,setItem(){},removeItem(){}}:sessionStorage)
+if(sentinel.crashed){
+ const lower=below(sentinel.level)
+ if(choice==='auto'){if(order.indexOf(lower)<order.indexOf(autoLevel)){autoLevel=lower;rememberAuto()}}
+ // This visit only: the choice in Settings stays.
+ else choice=lower
+}
+function rememberAuto(){try{localStorage.setItem(autoKey,JSON.stringify([autoLevel,about.gpu]))}catch{}}
+let preset=choice==='auto'?autoLevel:choice
 let quality=levels[preset]
-const $=id=>document.getElementById(id),desert=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.05,350),gl=new T.WebGLRenderer({antialias:!quality.simple,alpha:true})
+sentinel.mark(preset)
+// Leaving or hiding the page is not a crash: phones close pages out of view.
+addEventListener('pagehide',()=>sentinel.clear())
+addEventListener('pageshow',()=>sentinel.mark(preset))
+document.addEventListener('visibilitychange',()=>document.hidden?sentinel.clear():sentinel.mark(preset))
+setInterval(()=>{if(!document.hidden)sentinel.mark(preset)},60000)
+const $=id=>document.getElementById(id),desert=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.05,350),gl=new T.WebGLRenderer({antialias:!quality.simple,alpha:true,powerPreference:'high-performance'})
 gl.toneMapping=T.CustomToneMapping
 const pipeline=createPipeline(gl,cam),sunTint=new T.Color(1,.72,.42)
 let scene=desert,course=0,revision=-1,host=null,places,extent,unit,mapZ
@@ -84,64 +120,83 @@ function region(x,z){
 }
 document.body.append(gl.domElement)
 // Keep physics and UI at native timing and size. Only the 3D buffer scales.
-let scale=1,sampleStart=0,frames=0
+const governor=createGovernor()
+let sampleStart=0,frames=0
 function resize(){
  const split=guest||document.body.classList.contains('duo')
  const width=split&&!guest?Math.floor(innerWidth/2):innerWidth
  // Both split views share the same pixel budget.
  const area=(guest?2:1)*innerWidth*innerHeight
- gl.setPixelRatio(pixelRatio(quality,devicePixelRatio,area,split)*scale)
+ gl.setPixelRatio(pixelRatio(quality,devicePixelRatio,area,split)*governor.scale)
  gl.setSize(width,innerHeight)
  cam.aspect=width/innerHeight
  cam.updateProjectionMatrix()
  frames=sampleStart=0
 }
 function adaptResolution(now){
- if(!quality.adaptive||document.hidden){sampleStart=0;return}
+ if(document.hidden){sampleStart=0;return}
  if(!sampleStart){sampleStart=now;frames=0;return}
  frames++
  const elapsed=now-sampleStart
  if(elapsed<2500)return
  const fps=frames*1000/elapsed
  sampleStart=now;frames=0
- // Leave a wide gap between thresholds so the buffer doesn't constantly resize.
- const next=fps<32?Math.max(quality.adaptive,scale-.125):fps>52?Math.min(1,scale+.125):scale
- if(next!==scale){scale=next;resize()}
+ const {changed,strained}=governor.sample(fps,run?0:quality.adaptive)
+ if(changed)resize()
+ // Not in the middle of a race: a new level compiles its shaders first.
+ if(strained&&choice==='auto'&&preset!=='low'&&!run&&!(race&&racing.live)&&!trials.active)stepDown()
+}
+function stepDown(){
+ autoLevel=below(preset);rememberAuto()
+ applyGraphics(autoLevel)
+ if(!home.active)rescue.notify('Graphics set to '+quality.name+' for smoother driving')
 }
 onresize=resize;resize()
 applyGlobals(gl,quality)
+// Two views on a small device share the memory of one.
+const textureLimit=()=>tight&&guest?Math.min(1024,quality.texture):quality.texture
+limitTextures(gl,textureLimit())
 gl.shadowMap.type=T.PCFShadowMap
 if(quality.taps)pipeline.sampling(quality.taps)
+const noteOf=name=>name==='auto'?'Picks the level for this device, and lowers it if frames run slow. Now on '+levels[autoLevel].name+'.':levels[name].note
 function graphicsLabel(button){
- if(button.dataset.graphics)button.setAttribute('aria-pressed',String(button.dataset.graphics===preset))
- else button.textContent='Graphics · '+quality.name
- button.title=levels[button.dataset.graphics||preset].note+(button.dataset.graphics?'':' Click or press F8 to change.')
+ if(button.dataset.graphics)button.setAttribute('aria-pressed',String(button.dataset.graphics===choice))
+ else button.textContent='Graphics · '+(choice==='auto'?'Auto':quality.name)
+ button.title=noteOf(button.dataset.graphics||choice)+(button.dataset.graphics?'':' Click or press F8 to change.')
 }
 function applyGraphics(next){
- if(next===preset)return
- preset=next;quality=levels[next];scale=1
+ if(next!==preset)changeLevel(next)
+ document.querySelectorAll('[data-graphics]').forEach(graphicsLabel)
+ graphicsLabel(graphicsButton)
+ const note=$('graphicsNote')
+ if(note)note.textContent=noteOf(choice)
+}
+function changeLevel(next){
+ preset=next;quality=levels[next];governor.reset()
+ sentinel.mark(preset)
  applyGlobals(gl,quality)
+ limitTextures(gl,textureLimit(),[scene,garage.scene,builder.scene])
  if(quality.taps)pipeline.sampling(quality.taps)
  else pipeline.release()
  applyScene(scene,quality)
  if(!garage.openNow)resize()
- document.querySelectorAll('[data-graphics]').forEach(graphicsLabel)
- const note=$('graphicsNote')
- if(note)note.textContent=quality.note
 }
 function setGraphics(next){
- applyGraphics(next)
+ choice=next
+ applyGraphics(choice==='auto'?autoLevel:choice)
  try{localStorage.setItem(graphicsKey,next)}catch{}
 }
-const nextGraphics=()=>setGraphics(order[(order.indexOf(preset)+1)%order.length])
+const nextGraphics=()=>setGraphics(['auto',...order][(order.indexOf(choice)+2)%(order.length+1)])
 const graphicsButton=$('graphics')
 graphicsLabel(graphicsButton)
 graphicsButton.onclick=nextGraphics
 addEventListener('storage',e=>{
- if(e.key===graphicsKey)applyGraphics(parse(e.newValue))
+ if(e.key!==graphicsKey)return
+ choice=!e.newValue||e.newValue==='auto'?'auto':parse(e.newValue)
+ applyGraphics(choice==='auto'?autoLevel:choice)
 })
 addEventListener('keydown',e=>{
- if(!run&&e.key==='F8'&&!e.repeat&&!garage.openNow){e.preventDefault();nextGraphics();rescue.notify('Graphics · '+quality.name)}
+ if(!run&&e.key==='F8'&&!e.repeat&&!garage.openNow){e.preventDefault();nextGraphics();rescue.notify('Graphics · '+(choice==='auto'?'Auto, '+quality.name:quality.name))}
 })
 const {sin,cos,PI,abs,atan2,hypot,min,max,floor}=Math,V=T.Vector3
 let seed=432
@@ -207,7 +262,8 @@ function* desertSteps(){
  cobble.computeVertexNormals()
  let batches=new Map()
  function instance(g,c,x,y,z,w,h,d,rot=0,tilt=0){
-  const tile=g===mesa?'outer':floor(x/30)+','+floor(z/30)
+  // The far rim surrounds the course, so it is cut like a cake.
+  const tile=g===mesa?'rim'+floor(atan2(z-20,x)*4/PI):floor(x/30)+','+floor(z/30)
   if(!batches.has(g))batches.set(g,new Map())
   if(!batches.get(g).has(tile))batches.get(g).set(tile,[])
   let a=new T.Object3D();a.position.set(x,y,z);a.scale.set(w,h,d);a.rotation.set(tilt,rot,0);a.updateMatrix()
@@ -305,12 +361,14 @@ function receiveProps({props,revision:r}){
  else settled={revision:r,rows:[...(settled?.revision===r?settled.rows:[]),...props]}
 }
 const stages=[null,null,null,null,null],stunts=createStunts()
-// Background steps and a foreground course change consume the same job.
-const jobs=[desertSteps(),null,playroomSteps(),null,backyardSteps(looseThings[4])]
+// Courses are built when first needed, and again after retire() let them go.
+const makers=[desertSteps,null,playroomSteps,null,()=>backyardSteps(looseThings[4])],jobs=[null,null,null,null,null]
+const built=index=>index?!!stages[index]:!!rockHeight&&!jobs[0]
 function prepareCourse(index,budget=Infinity){
  const start=performance.now()
  if(index===3&&!stages[3])stages[3]=buildLab()
- if(index===1&&!kitchen)stages[1]=kitchen=Object.assign(buildKitchen(),{items})
+ if(index===1&&!stages[1])stages[1]=kitchen=Object.assign(buildKitchen(),{items})
+ if(makers[index]&&!built(index))jobs[index]??=makers[index]()
  while(jobs[index]){
    const step=jobs[index].next()
    if(step.done){
@@ -329,10 +387,38 @@ rescue=createRescue(stages,packet=>{
  }
  if(socket?.readyState===1)socket.send(JSON.stringify({revision,...packet}))
 })
+// Every course costs up to 400 MB, so only the last ones visited are kept: two on
+// a computer, one on phones, tablets and TVs.
+const visited=[]
+function retire(){
+ visited.splice(0,visited.length,course,...visited.filter(i=>i!==course))
+ const live=()=>[scene,garage.scene,builder.scene,...visited.filter(i=>i!==course).map(i=>i?stages[i].scene:desert),...[...rigs.values()].map(r=>r.rig.p)]
+ for(const index of visited.splice(tight?1:2)){
+   const old=index?stages[index].scene:desert
+   // A course that starts with nothing left of the last visit.
+   if(index)stages[index]=null
+   else{weather.dispose();rockHeight=sun=weather=rally=null;details.length=stones.length=cacti.length=0;seed=432}
+   if(index===1)kitchen=null
+   if(index===2)playroom=null
+   fields[index]=null
+   rescue.forget(index)
+   free([old],live())
+   old.userData.baked?.dispose()
+   old.clear();old.environment=old.background=null;old.userData={}
+ }
+ free(discarded.splice(0),live())
+}
+// Vehicles that left. What they alone used goes at the next good moment.
+const discarded=[]
+function discard(rig){
+ scene.remove(rig.p);discarded.push(rig.p)
+}
 function loadCourse(index){
  prepareCourse(index)
  course=index
  scene=course?stages[course].scene:desert
+ // Red Rock Pass is built in tiles.
+ if(course&&!scene.userData.split){scene.userData.split=true;splitLarge(scene)}
  light(gl,scene)
  applyScene(scene,quality)
  gl.toneMappingExposure=[1.36,1.16,1.08,1.1,1.12][course]
@@ -395,6 +481,7 @@ function createTruck(model){
  return truck
 }
 let sim=createTruck(builds[selection])
+visited.push(course)
 // Both seats play through one audio output. iPads stop the first when a second opens.
 const sound=(guest&&parent.localSound?.join(window))||createSound()
 window.localSound=sound
@@ -429,6 +516,12 @@ function choose(index){
  if(!rigs.has(index))rigs.set(index,shadows(makeRig(scene,sim.model)))
  car=rigs.get(index).rig
  car.p.visible=rigs.get(index).root.visible=true
+ // Keep the last few vehicles for a quick change back.
+ const kept=rigs.get(index);rigs.delete(index);rigs.set(index,kept)
+ for(const [i,{rig,root}] of rigs){
+   if(rigs.size<=(tight?2:4))break
+   rigs.delete(i);root.removeFromParent();discard(rig);discarded.push(root)
+ }
  try{localStorage.setItem(storage+'rig',sim.model.id)}catch{}
  teleport(slot)
  if(trials.active)startTrial()
@@ -504,7 +597,23 @@ const garage=createGarage(gl,resize,settings=>{
  if(trials.active)startTrial()
 },storage)
 // An iPad may drop the graphics context when a second view needs the memory.
+// Most resets are over at once, so the screen waits a moment before it shows.
+let lostTimer=null,lostCover=false,losses=0
+gl.domElement.addEventListener('webglcontextlost',()=>{
+ losses++
+ lostTimer??=setTimeout(()=>{
+   if(!arrival){lostCover=true;cover.lost(course,courses[course])}
+   lostTimer=setTimeout(()=>{
+     if(!arrival&&!lostCover)cover.show(course,courses[course])
+     cover.fail('The graphics stopped working','Reload to carry on. Closing other tabs and apps frees memory.')
+   },10000)
+ },400)
+})
 gl.domElement.addEventListener('webglcontextrestored',()=>{
+ clearTimeout(lostTimer);lostTimer=null
+ if(lostCover){lostCover=false;cover.progress(1);cover.hide()}
+ // Once can be chance. Twice is a device short of memory.
+ if(losses>1&&choice==='auto'&&preset!=='low')stepDown()
  weather?.stale()
  relight(gl,[garage.scene,builder.scene,...stages.filter(Boolean).map(s=>s.scene)])
 })
@@ -664,7 +773,7 @@ let propTick=0
 let struck=0
 function clearPeers(){
  network.reset();networkLead=0
- for(const o of others.values())scene.remove(o.p)
+ for(const o of others.values())discard(o)
  others.clear()
  states=[]
 }
@@ -675,6 +784,8 @@ function switchCourse(index){
  loadCourse(index)
  for(const {rig,root} of rigs.values())scene.add(rig.p,root)
  if(escort)scene.add(escort.p)
+ retire()
+ governor.reset(false)
  chartTerrain()
 }
 // A new course loads behind the loading screen. The old one stays until the new
@@ -747,7 +858,7 @@ function hold(msg){
    if(states)receive(states)
  }else travel(msg,arrival.queue)
 }
-let lobbyCode=null
+let lobbyCode=null,crashNews=sentinel.crashed
 function roomUpdate(msg){
  host=msg.host;names=msg.names??{};lobbyCode=msg.code??null
  const firstJoin=revision===-1
@@ -798,7 +909,7 @@ function receive(msg){
  const settings=clean(body.slice(12))
  const other=others.get(uid)
  if(other?.model.base!==base){
-   if(other)scene.remove(other.p)
+   if(other)discard(other)
    others.set(uid,makeRig(scene,tune(base,settings)))
  }else if(settings.some((n,i)=>n!==other.model.settings[i])){
    const model=tune(base,settings)
@@ -818,9 +929,10 @@ function receive(msg){
  }
  }
  for(const [uid,o] of others)o.uid=uid
- for(let [k,o] of others)if(!msg.some(v=>v[0]===k)){scene.remove(o.p);others.delete(k)}
+ for(let [k,o] of others)if(!msg.some(v=>v[0]===k)){discard(o);others.delete(k)}
  if(joining&&!arrival){
    joining=false
+   if(crashNews){crashNews=false;rescue.notify('The game closed unexpectedly. Graphics are on '+quality.name+' now.')}
    if(race)return
    const spot=freeSpot({x,z,a})
    if(spot.x!==x||spot.z!==z)teleport(spot)
@@ -889,11 +1001,19 @@ function tourStart(){
  safe=[start]
  teleport(start)
 }
+let tourStops=0
+// Build the next place a few milliseconds at a time behind the menu.
+async function tourOn(next){
+ await boot.load(next,()=>{},DOWNLOAD)
+ while(home.active&&!prepareCourse(next,5))await new Promise(r=>setTimeout(r,document.hidden?1000:16))
+ if(home.active)home.fade(()=>{switchCourse(next);tourStart()})
+}
 function tour(dt,now){
  tourClock+=dt
- if(tourClock>34){tourClock=0;
-   const next=[1,2,4,0,0][course]
-   boot.load(next,()=>{},DOWNLOAD).then(()=>home.fade(()=>{switchCourse(next);tourStart()}))
+ // Small devices stay in one place, and nobody tours all night.
+ if(tourClock>34&&!tight&&tourStops<8){
+   tourClock=0;tourStops++
+   tourOn([1,2,4,0,0][course])
  }
  const up=new V(0,1,0).applyQuaternion(sim.q).y
  if(winged()){
@@ -1165,13 +1285,13 @@ function speedUnitLabel(){
 onSpeedUnit(speedUnitLabel)
 function settingsPane(pane){
  section(pane,'Driver',[button('Name · '+driver.name,()=>driver.ask(),{id:'nameSwitch',icon:'users'})])
- const choices=section(pane,'Graphics',order.map(name=>{
-   const b=button(levels[name].name,()=>setGraphics(name))
+ const choices=section(pane,'Graphics',['auto',...order].map(name=>{
+   const b=button(levels[name]?.name??'Auto',()=>setGraphics(name))
    b.dataset.graphics=name;graphicsLabel(b)
    return b
  }),'levels')
  const note=document.createElement('p')
- note.id='graphicsNote';note.textContent=quality.note
+ note.id='graphicsNote';note.textContent=noteOf(choice)
  note.setAttribute('role','status')
  choices.after(note)
  const display=section(pane,'Display and sound',[],'grid toggles')
@@ -1558,7 +1678,7 @@ function keepCameraInside(){
  cam.position.z=max(-d,min(d,cam.position.z))
 }
 let stats
-const groundPeers=[]
+const groundPeers=[],crowd=createCrowd()
 function beginRun(){
  if(joining||revision<0)return false
  if(run==='split'){
@@ -1855,6 +1975,7 @@ function frame(now){
    const round=v=>+v.toFixed(4)
    stats.trace.push([ticks,segment,gas,steering,+!!brake,airPitch,input.lift||0,x,sim.p.y,z,...cam.position.toArray(),...cam.quaternion.toArray()].map(round))
  }
+ crowd.update(others.values(),cam.position,quality.crowd)
  gl.info.reset()
  if(now-lastHud>=50||now<lastHud){hud();lastHud=now}
  // A course that is loading has to be drawn, so it goes first.
@@ -1880,12 +2001,14 @@ if(home.active)tourStart()
 else teleport(camp)
 await paintLoading()
 performance.mark('shader-start')
-await (quality.post?trailCamera.compile():gl.compileAsync(scene,cam))
+await within(quality.post?trailCamera.compile():gl.compileAsync(scene,cam),30000)
+boot.done('shaders','Loading textures')
+await upload(gl,scene,{pause:paintLoading,going:()=>true,progress(){}})
 performance.measure('rc.shaders','shader-start')
 gl.info.autoReset=false
 stats=diagnostics(gl,()=>({network:network.report(),lab:course===3?recorder.rows:undefined,vehicle:sim.model.id,course:courses[course],preset:quality.name,
  split:guest||window.localSeat.active,viewport:[innerWidth,innerHeight,devicePixelRatio]}),()=>({course:courses[course],preset:quality.name}),run,guest)
-boot.done('shaders','Ready')
+boot.done('textures','Ready')
 boot.finish()
 if(run)connect()
 else if(!home.active){
@@ -1895,19 +2018,3 @@ else if(!home.active){
 last=performance.now()
 requestAnimationFrame(frame)
 if(home.active)requestAnimationFrame(()=>home.ready())
-
-// Never speculate on geometry during a live session or in the second viewport.
-const waiting=[2,0].filter(i=>jobs[i])
-function prepareNext(deadline){
- if(!home.active||!waiting.length)return
- if(!document.hidden){
-   const budget=deadline?Math.min(5,deadline.timeRemaining()):4
-   if(budget>1&&prepareCourse(waiting[0],budget))waiting.shift()
- }
- if(waiting.length)setTimeout(scheduleNext,document.hidden?1000:16)
-}
-function scheduleNext(){
- if(window.requestIdleCallback)requestIdleCallback(prepareNext,{timeout:500})
- else prepareNext()
-}
-if(home.active)setTimeout(scheduleNext,2500)

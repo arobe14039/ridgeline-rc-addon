@@ -3,6 +3,7 @@
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {scanSet,gather} from './scans.js'
+import {split} from './cull.js'
 import {grain} from './surface.js'
 const {PI,sin,cos}=Math
 export function stock(scene,shadow){
@@ -10,7 +11,7 @@ export function stock(scene,shadow){
  const mesh=new T.Mesh(new T.BufferGeometry(),scans.material)
  mesh.castShadow=mesh.receiveShadow=true;mesh.visible=false;scene.add(mesh)
  scans.ready.then(shapes=>{
-   mesh.geometry=gather(shapes,fixed);mesh.visible=true
+   mesh.geometry=gather(shapes,fixed);mesh.visible=true;split(mesh,24)
    for(const [o,matrix,tint] of balls){o.geometry=gather(shapes,[{id:'orange',matrix,tint}]);o.visible=true}
  }).catch(e=>console.error('Scans unavailable',e))
  return {
