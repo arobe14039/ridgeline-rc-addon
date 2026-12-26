@@ -2,6 +2,7 @@ import {heightField} from './height.js'
 import {createCovers,plank} from './covers.js'
 import {offroadHeight,offroadGrip,offroadCovers,offroadPlaces,offroadRegion,south,north} from './offroad.js'
 import {noseOf,tailOf} from './tuning.js'
+import {byCourse} from './stages.js'
 
 // All measurements are in the same game units as the original 40 x 33 board.
 export const tableWidth=120,tableDepth=99-north,tableCenter=(99+north)/2
@@ -62,6 +63,9 @@ export const kitchenSlabs=[
  ...[-1,1].map(s=>plank({x:s*19.4,z:-37,w:6.4,d:13.2,from:s<0?0:6.6,to:s<0?6.6:0,thick:.24,a:PI/2}))
 ].map(o=>o.box)
 export function surface(paper,patches=terrainPatches(),live=false){
+ return byCourse[1].over(counter(paper,patches,live))
+}
+function counter(paper,patches,live){
  const outside=outerSurface(patches,live)
  const height=(x,z,y,head)=>{
   if(z<south)return offroadHeight(x,z,y,head)

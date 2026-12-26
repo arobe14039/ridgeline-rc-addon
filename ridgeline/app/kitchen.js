@@ -5,6 +5,8 @@ import {drawDebris} from './debris.js'
 import {follow,windows} from './lighting.js'
 import {dressOffroad} from './offroadscape.js'
 import {basin,south,north} from './offroad.js'
+import {dressTrials} from './stagescape.js'
+import {byCourse} from './stages.js'
 import {grain} from './surface.js'
 import {trafficCone} from './pantry.js'
 import {openLarder} from './larder.js'
@@ -276,6 +278,7 @@ export function buildKitchen(){
  const drawn=drawDebris(scene,debris[1].filter(o=>!o.scan&&!o.larder),spec=>piece(()=>models[spec.kind](spec)))
  const goods=larder.loose(debris[1].filter(o=>o.larder),solid)
  const props=debris[1].map(spec=>spec.larder?goods.find(item=>item.spec===spec):spec.scan?scanned[spec.kind](spec):drawn.find(item=>item.spec===spec))
+ const trialScene=dressTrials(scene,1,(x,z)=>byCourse[1].without(()=>solid(x,z,-Infinity)))
  const life=bringToLife({scene,larder,add,mat,paint,rand,shadow})
  // Batch static geometry by material to keep draw calls down.
  for(const [m,parts] of batches){
@@ -301,7 +304,7 @@ export function buildKitchen(){
  return {scene,height,solid,loose,props,train:life.train,movers:life.movers,bridge,deflect,update(dt,x=0,z=0){
    // Keep shadow resolution local even at the far corners.
    follow(sun,x,z,-19,22,-20)
-   time+=dt;settle(solid);larder.settle(solid);life.update(dt)
+   time+=dt;trialScene.update();settle(solid);larder.settle(solid);life.update(dt)
    flecks.position.set(.55*sin(time*.43),.28*sin(time*.65),.24*cos(time*.61))
  }}
 }

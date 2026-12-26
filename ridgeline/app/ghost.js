@@ -1,7 +1,8 @@
 // Trial HUD, start line and ghost cars. Rules and storage are in trials.js.
 import * as T from './node_modules/three/build/three.module.js'
-import {events,Lap,PENALTY,loadBest,saveBest,ghostAt,clock,gap,RATE} from './trials.js'
+import {events,Lap,Watch,FAULT,medalOf,loadBest,saveBest,ghostAt,clock,gap,RATE} from './trials.js'
 import {createGates} from './gates.js'
+import {byCourse} from './stages.js'
 import {isWild} from './tuning.js'
 import {createHoops} from './airfield.js'
 import {Rush} from './airrace.js'
@@ -26,13 +27,15 @@ function checker(){
 const RANGE=60
 // Key of your own ghost. The record ghosts use their event's id.
 const OWN='own'
+const FAULTS={rolled:'Rolled over',fell:'Fell off',left:'Off the course',reset:'Back to the checkpoint'}
+const faultsOf=n=>n===1?'1 fault':n+' faults'
 export function createTrials({storage,times,dt,build,fit,pose,start}){
  const hud=$('trial'),label=$('mode'),free=label.textContent
  const position=new T.Vector3(),rotation=new T.Quaternion(),forward=new T.Vector3()
  // Rigs are kept per event and vehicle, so a retry is instant.
  const rigs=new Map(),gates=createGates(),hoops=createHoops()
  let rings=null,flown=1,rush=null
- let lap=null,event=null,best=null,flash=0,cabled=false,boardTime=0
+ let lap=null,event=null,best=null,watch=null,flash=0,boardTime=0
  // Free roam: the quickest run of each event on this course, on repeat.
  let world=null
  const fastest=new Map(),ghosts=new Map()
@@ -45,12 +48,14 @@ export function createTrials({storage,times,dt,build,fit,pose,start}){
  }
  function idle(){
    if(lap.done)say('Retry to go again')
-   else if(!lap.running)say(event.ring?'Take off to start':event.crawl?'Drive through the first gate to start':'Cross the line to start')
-   else if(lap.missed)say(event.ring?'Missed a ring. Follow the arrow back':event.crawl?'Missed a gate. Go back or retry':'Missed a checkpoint. Go back or retry','bad')
+   else if(!lap.running)say(event.ring?'Take off to start':event.offroad?'Drive through the flags to start':'Cross the line to start')
+   else if(lap.missed)say(event.ring?'Missed a ring. Follow the arrow back':event.offroad?'Missed a checkpoint. Go back for it':'Missed a checkpoint. Go back or retry','bad')
    else say('')
  }
  function record(){
-   $('trialBest').textContent=(best?'BEST '+clock(best.time):'NO BEST YET')+(lap.penalty?' · +'+lap.penalty+' S':'')
+   const parts=[best?'BEST '+clock(best.time)+(event.offroad?' '+medalOf(event,best).toUpperCase():''):'NO BEST YET']
+   if(event.offroad&&(lap.running||lap.done))parts.push((lap.running?lap.next-1+'/'+(event.gates.length-1)+' · ':'')+faultsOf(lap.faults).toUpperCase())
+   $('trialBest').textContent=parts.join(' · ')
  }
  function board(seconds=0){
    boardTime=seconds
@@ -85,18 +90,18 @@ export function createTrials({storage,times,dt,build,fit,pose,start}){
  }
  function begin(next,sim){
    exit()
-   event=next;cabled=false
-   lap=new Lap(event,dt);rush=event.ring?new Rush(event):null
+   event=next
+   lap=new Lap(event,dt);watch=event.offroad?new Watch(event):null;byCourse[event.course]?.reset();rush=event.ring?new Rush(event):null
    best=loadBest(localStorage,storage,event.id,sim.model.id)
    dress(OWN,sim.model.id,best)
    hud.hidden=false
-   label.textContent=event.crawl?'CRAWL TRIAL':event.ring?'RING TRIAL':'TIME TRIAL'
+   label.textContent=event.offroad?'OFFROAD TRIAL · '+event.grade.toUpperCase():event.ring?'RING TRIAL':'TIME TRIAL'
    record();idle();board()
    start(event)
  }
  function exit(){
    if(!lap)return
-   lap=event=rush=null
+   lap=event=rush=watch=null
    gates.rest()
    removeGhost(OWN)
    hud.hidden=true
@@ -122,7 +127,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start}){
    world={scene}
    const here=events.filter(e=>e.course===course)
    rings=here.find(e=>e.ring);hoops.show(scene,null)
-   gates.roam(racing?[]:here.filter(e=>e.crawl),scene,ground)
+   gates.roam(racing?[]:here.filter(e=>e.offroad),scene,ground)
    line.removeFromParent()
    // Playroom already has a painted start line.
    if(course<2||course===4){
@@ -143,28 +148,37 @@ export function createTrials({storage,times,dt,build,fit,pose,start}){
  // Any teleport other than a recovery ends the run.
  function moved(recovered){
    if(!lap)return
-   if(recovered)lap.fine('recovery')
-   else if(!lap.done){lap.void();idle();board()}
+   if(!recovered&&!lap.done){lap.void();idle();board()}
    lap.jump();rush?.clear()
  }
+ // Where the last checkpoint puts a driver back, or null outside a trial run.
+ // Taking it costs a fault. The boards on pivots go back to where they rest.
+ function respawn(why='reset'){
+   if(!watch||!lap.running)return null
+   const i=lap.next-1,{x,z,y,dx,dz}=event.gates[i]
+   lap.fault();watch.from(i);lap.missed=false
+   byCourse[event.course].reset()
+   say(FAULTS[why]+' · +'+FAULT+' s','bad',2.5);record()
+   return {x,z,y:y+.8,a:Math.atan2(-dx,-dz)}
+ }
+ // Returns where to put the driver after a fault.
  function step(sim,cable){
    if(!lap)return
    if(rush){
      const hit=rush.step(sim,dt)
      if(hit>=0){hoops.boost(hit);if(lap.running)say('Boost','good',1)}
    }
-   // A crawler may winch itself out. Being towed or carried ends the run.
-   if(cable&&!(event.crawl&&cable==='own')){
+   // No winching, towing or carrying through a run.
+   if(cable){
      if(lap.running){lap.void();record();board();say('Run cancelled: cable attached','bad',3)}
      lap.jump()
      return
    }
-   if(cable&&!cabled)lap.fine('winch')
-   cabled=!!cable
    const news=lap.step(sim)
-   if(news==='start'){record();say('');board()}
+   if(news==='start'){watch?.from(0);record();say('');board()}
    else if(news==='missed')idle()
    else if(news==='split'){
+     if(watch)record()
      const i=lap.splits.length-1
      // Until you have a time of your own, the record is the one to chase.
      const rival=best??fastest.get(event.id)
@@ -174,7 +188,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start}){
      }else idle()
    }else if(news==='finish'){
      const {finished}=lap,old=best
-     const clean=event.crawl&&!finished.penalty?'Clean run · ':'',once=event.crawl||event.ring,first=once?'First run ':'First lap '
+     const clean=event.offroad?medalOf(event,finished)+(finished.faults?' · '+faultsOf(finished.faults):' · no faults')+' · ':'',once=event.offroad||event.ring,first=once?'First run ':'First lap '
      // Laps with one of the wild garage motors are for fun only.
      if(isWild(sim.model.settings))say(clean+(once?'Run ':'Lap ')+clock(finished.time)+' · not saved with this motor','good',6)
      else if(!old||finished.time<old.time){
@@ -185,14 +199,11 @@ export function createTrials({storage,times,dt,build,fit,pose,start}){
        times.finish(event.id,{...best,vehicle:sim.model.id})
      }else say(clean+(once?'Run ':'Lap ')+clock(finished.time)+' ('+gap(finished.time-old.time)+')','bad',6)
      board(8)
-     lap.fault=null
      record()
+     return
    }
-   if(lap.fault){
-     say('+'+PENALTY[lap.fault]+' s '+lap.fault,'bad',2.5)
-     lap.fault=null
-     record()
-   }
+   const why=lap.running&&watch?.step(sim,lap.next,dt)
+   if(why)return respawn(why)
  }
  // At most one new model a frame, to spread the work.
  let built=false
@@ -243,7 +254,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start}){
      $('trialTime').textContent=clock(lap.total)
      if(flash>0&&(flash-=elapsed)<=0)idle()
      if(boardTime>0&&(boardTime-=elapsed)<=0)board()
-     if(event.crawl)gates.update(event,lap,elapsed)
+     if(event.offroad)gates.update(event,lap,elapsed)
    }
    built=false
    for(const [id,ghost] of ghosts){
@@ -256,12 +267,12 @@ export function createTrials({storage,times,dt,build,fit,pose,start}){
      drawGhost(id,ghost,ghostAt(ghost.rows,ghost.time),sim,eye)
    }
  }
- return {begin,exit,update,moved,step,draw,roam,bend:(movers,dt)=>gates.bend(movers,dt),
+ return {begin,exit,update,moved,respawn,step,draw,roam,bend:(movers,dt)=>gates.bend(movers,dt),
    best:(id,vehicle)=>loadBest(localStorage,storage,id,vehicle),fastest:id=>fastest.get(id),
    get ghosts(){return [...ghosts.values()].filter(g=>g.p?.visible).map(g=>g.p.position)},
    get flown(){return lap?.running?lap.next:0},get event(){return event},get active(){return !!lap},
    get next(){
-     if(!lap||lap.done||!lap.running&&!event.crawl&&!event.ring)return null
+     if(!lap||lap.done||!lap.running&&!event.offroad&&!event.ring)return null
      return event.gates[(lap.running?lap.next:event.ring?1:0)%event.gates.length]
    }}
 }

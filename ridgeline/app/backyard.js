@@ -11,6 +11,8 @@ import {follow} from './lighting.js'
 import {grain,photo} from './surface.js'
 import {plant} from './garden.js'
 import {whenScanned,stand} from './scans.js'
+import {dressTrials} from './stagescape.js'
+import {byCourse} from './stages.js'
 const {sin,cos,PI,abs,max,min,hypot,sqrt,round,exp}=Math,whole=Math.floor
 const clock={value:0},press={value:new T.Vector3(0,-99,0)}
 
@@ -539,12 +541,13 @@ export function* backyardSteps(props){
    }
    if(changed)upload()
  }
+ const trialScene=dressTrials(scene,4,height.ground)
  let time=0
  // Loose things float on mud and water, and roll under the planks.
  const floor=(x,z)=>max(height(x,z,1,-Infinity),liquidAt(x,z))
  return {scene,height,solid:height,floor,items:[],loose:[],props:garden.props,stir,
    update(dt,x=0,z=0,y=0){
-     time+=dt;clock.value=time
+     time+=dt;clock.value=time;trialScene.update()
      press.value.set(x,y,z)
      follow(sun,x,z,-27,34,-19)
      const range=18+30*min(2,density.value),share=min(1,.3+density.value*.7)

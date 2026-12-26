@@ -1,10 +1,11 @@
 // The Kitchen's offroad end: potatoes spilled over a sack, a sink full of
-// dishes, a gas hob and a chopping block. Layout, surfaces and contact only.
+// dishes and a gas hob, with trials built over them. Layout, surfaces and contact only.
 // offroadscape.js draws it. No renderer imports: the browser physics, the room
 // server and the tests share this file. One unit is about 3.5 cm.
 import {heightField} from './height.js'
 import {tops} from './tops.js'
 import {createCovers} from './covers.js'
+import {byCourse,beside} from './stages.js'
 const {abs,min,max,sin,cos,hypot,floor,round,PI,exp}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x))
 const ease=x=>clamp(x)**2*(3-2*clamp(x))
@@ -13,8 +14,8 @@ const rand=()=>(seed=seed*16807%2147483647)/2147483647
 // Everything here lies north of the original counter, which ends at `south`.
 export const south=-55,north=-115
 export const offroadPlaces=[
- ['Spud Quarry',-42,-84,'Potato crawl'],['The Sink',-7,-86,'Dirty dishes'],
- ['Burner Row',32,-99,'Cast-iron grates'],['Chopping Block',35,-70,'Cookbook ledges']
+ ['Spud Quarry',-42,-84,'Tower of Books'],['The Sink',-7,-86,'Sink or Swim'],
+ ['Burner Row',32,-99,'Cast-iron grates'],['Chopping Block',35,-70,'Offroad trial']
 ]
 export function offroadRegion(x,z){
  if(x< -25)return offroadPlaces[0]
@@ -22,6 +23,9 @@ export function offroadRegion(x,z){
  return offroadPlaces[z< -85.5?2:3]
 }
 
+// The trials run over all this. Highest that anything may reach below them.
+const ceiling=(x,z)=>byCourse[1].bed(x,z,99)
+const fits=(x,z,r,top)=>beside(1,x,z)>r||[0,1,2,3,4].every(i=>top<ceiling(x+(i&&r*cos(i*PI/2)),z+(i&&r*sin(i*PI/2))))
 // ---- Scanned objects ---------------------------------------------------------
 // {id, x, z, y, a, s, tilt, roll}: y is the underside, a the heading, s the size
 // [x, y, z] against the scan, tilt and roll the rise per unit along its own
@@ -48,7 +52,7 @@ const reach=o=>{const m=maps[o.id];return hypot(m.cols*o.s[0],m.rows*o.s[2])*m.p
 
 // ---- Spud Quarry: a hessian sack in deep folds ----------------------------------
 export const sack={x:-42,z:-84,w:32,d:54,step:.25}
-export const quarryLine=z=>-42+5.5*sin((z+60)*.125)
+const quarryLine=z=>-42+5.5*sin((z+60)*.125)
 const peak=(x,z,w,d)=>exp(-((x/w)**2+(z/d)**2))
 function cloth(x,z){
  const u=x-sack.x,v=z-sack.z,edge=ease(min(sack.w/2-abs(u),sack.d/2-abs(v))/3.4)
@@ -64,7 +68,7 @@ export const sackCols=round(sack.w/sack.step),sackRows=round(sack.d/sack.step)
 export const sackData=new Float32Array((sackCols+1)*(sackRows+1)*3)
 for(let j=0,k=0;j<=sackRows;j++)for(let i=0;i<=sackCols;i++){
  const x=sack.x-sack.w/2+i*sack.step,z=sack.z-sack.d/2+j*sack.step
- sackData[k++]=x;sackData[k++]=max(0,cloth(x,z));sackData[k++]=z
+ sackData[k++]=x;sackData[k++]=max(0,byCourse[1].bed(x,z,cloth(x,z)));sackData[k++]=z
 }
 const sackField=heightField(sackData,sackCols,sackRows,0,0)
 const onSack=(x,z)=>abs(x-sack.x)<sack.w/2&&abs(z-sack.z)<sack.d/2
@@ -73,7 +77,8 @@ const sackAt=(x,z)=>onSack(x,z)?sackField((x-sack.x+sack.w/2)*.3/sack.step,(z-sa
  // Half buried in the trail, larger beside it.
  const bury=(id,x,z,size,show)=>{
    const s=[0,1,2].map(()=>size*(.88+rand()*.24)),high=maps[id].high*s[1]
-   place(id,x,z,{a:rand()*2*PI,s,y:min(sackAt(x,z),sackAt(x+.7,z),sackAt(x-.7,z),sackAt(x,z+.7),sackAt(x,z-.7))-high*(1-show)})
+   const y=min(sackAt(x,z),sackAt(x+.7,z),sackAt(x-.7,z),sackAt(x,z+.7),sackAt(x,z-.7))-high*(1-show),a=rand()*2*PI
+   if(fits(x,z,1.4*size,y+high))place(id,x,z,{a,s,y})
  }
  for(let z=-62,i=0;z>-107;z-=1.55,i++){
    const side=i%2?1:-1
@@ -85,7 +90,7 @@ const sackAt=(x,z)=>onSack(x,z)?sackField((x-sack.x+sack.w/2)*.3/sack.step,(z-sa
    bury(['potato','potato','onion','potato'][i%4],x,z,1.05+rand()*.6,.62+rand()*.2)
  }
  for(const [x,z,a,s] of [[-52,-71,.4,.62],[-32.5,-80,2.7,.6],[-51,-97,1.1,.7],[-31.5,-101,.2,.58]])
-   place('ginger',x,z,{a,s,y:sackAt(x,z)-.9})
+   if(fits(x,z,3*s,sackAt(x,z)+maps.ginger.high*s-.9))place('ginger',x,z,{a,s,y:sackAt(x,z)-.9})
 }
 
 // ---- The Sink --------------------------------------------------------------------
@@ -150,31 +155,6 @@ const smallRamp=(x0,x1,z,y0,y1)=>{
 }
 smallRamp(9.6,15.4,-104.5,.06,.98);smallRamp(49,55.4,-93.5,.98,.06)
 
-// ---- Chopping Block -------------------------------------------------------------------
-{
- const step=.5,z=-65
- // Cookbooks stacked into steps.
- for(let k=0;k<3;k++)for(let i=0;i<=k;i++)
-   place(i%2?'book1':'book2',20+k*4.3,z,{a:PI/2+(rand()-.5)*.12,s:[1.06,step/maps[i%2?'book1':'book2'].high,1],y:i*step})
- // A wooden game board bridges the gap, cups up.
- place('sungka',38.9,z-.86,{s:[.67,.66,1.15],y:1.18})
- for(const x of [34.2,45.4])for(let i=0;i<2;i++)place('book2',x,z,{a:PI/2,s:[.8,.59/maps.book2.high,.7],y:i*.59})
- for(let i=0;i<3;i++)place('book1',48.6,z,{a:PI/2,s:[1.06,step/maps.book1.high,1],y:i*step})
- // Two boards on stacked books make the landing.
- for(let i=0;i<3;i++)place('book2',52.2,-66,{a:0,s:[1.1,step/maps.book2.high,1.5],y:i*step})
- for(let i=0;i<3;i++)place('book1',52.2,-77.6,{a:0,s:[1.1,step/maps.book1.high,1.5],y:i*step})
- place('board',52.2,-68.4,{a:PI/2,s:[1,.42,1.08],y:1.5})
- place('board',52.2,-77,{a:PI/2+.03,s:[1,.42,1.08],y:1.98})
- // Down again over two books.
- for(let k=0;k<2;k++)for(let i=0;i<=1-k;i++)place(i?'book1':'book2',46+-k*4.4,-78,{a:PI/2,s:[1.06,.62/maps[i?'book1':'book2'].high,1],y:i*.62})
- // Breakfast on a bread board.
- place('board',28.5,-78,{s:[1.62,.36,1.42],y:0})
- const deck=maps.board.high*.36-.03
- for(const [id,x,z,a,s,sink] of [['croissant',36.4,-77,.3,1,.7],['bun',34,-79.3,1,.95,.85],['roll',31.4,-77,2,1,.8],['croissant',29,-79.2,1.9,1,.75],['bun',26.4,-76.8,.4,.9,.8],['roll',24.2,-79,2.6,.95,.75],['croissant',21.6,-77.3,1.2,1,.8],
-   ['croissant',33,-82,.2,1.15,.3],['bun',27,-82,2,1.1,.2],['roll',36.8,-82,1,1.1,.2],['bun',30,-74,1.4,1.1,.2],['croissant',23.4,-74,2.9,1.1,.3]])
-   place(id,x,z,{a,s:[s,s*.62,s],y:deck-sink*.35})
-}
-
 // ---- Upright things: posts for props.js, [x, z, radius, height] -----------------------
 export const tap={x:-7,z:-108.4}
 // Scans nobody drives on.
@@ -188,15 +168,15 @@ stand('pot',23,-92.6,7.4,[[0,0,4.2]],{y:hob.top,a:.6})
 stand('casserole',41,-105.4,3,[[0,0,4.2],[-4.4,0,.6],[4.4,0,.6]],{y:hob.top,a:.25})
 stand('kettle',55,-106.4,8.4,[[0,0,3.6],[3.6,0,.8]],{a:2.2})
 stand('jug',11.4,-94.6,6,[[0,0,2.2]],{a:1.9})
-stand('teapot',12.4,-73,4.6,[[0,0,2.2],[0,2.6,.8]],{a:.5});stand('cup',14.6,-69.6,1.9,[[0,0,1.45]],{a:2})
+stand('teapot',11.4,-81,4.6,[[0,0,2.2],[0,2.6,.8]],{a:.5});stand('cup',15.4,-80.6,1.9,[[0,0,1.45]],{a:2})
 stand('bananas',56.6,-87.6,3.4,[[0,0,2.2]],{a:.3})
 stand('milk',57.6,-58.4,6.6,[[-.6,0,1],[.6,0,1]],{a:.4});stand('tomatoes',27.6,-58.4,3.3,[[0,0,1.6]],{a:.7});stand('beans',23.4,-58.2,4.2,[[0,0,1.25]],{a:-.5})
 stand('cheesebox',-30,-57.2,1.8,[[-2.3,0,1.2],[0,0,1.4],[2.3,0,1.2]],{a:.2})
 stand('soap',-18.6,-108.8,6.5,[[0,0,1.25]],{a:.5});stand('cleaner',-14.4,-109.6,9,[[-.8,0,1.5],[.8,0,1.5]],{a:-.3})
-stand('duck',.6,-74.9,7.6,[[0,.9,2.7],[0,-1.8,2.2]],{y:floorOf,a:2.5,s:.9});stand('bowl',-8.1,-75.1,2.6,[[0,0,3.9]],{y:floorOf,a:1,s:.92})
-stand('basket',-3.4,-60.4,3.3,[[-3.3,-2,2],[-3.3,2,2],[0,-2,2],[0,2,2],[3.3,-2,2],[3.3,2,2]],{a:.12})
+stand('duck',5.1,-76,7.6,[[0,.9,2.7],[0,-1.8,2.2]],{y:floorOf,a:2.5,s:.9});stand('bowl',-8.1,-75.1,2.6,[[0,0,3.9]],{y:floorOf,a:1,s:.92})
+stand('basket',-9.5,-60.4,3.3,[[-3.3,-2,2],[-3.3,2,2],[0,-2,2],[0,2,2],[3.3,-2,2],[3.3,2,2]],{a:.12})
 for(const [id,x,z,y,a] of [['onion',-6.2,-61.4,.6,1],['potato',-3.9,-61.8,.6,2.2],['onion',-1.2,-61.4,.7,4],['potato',-5.6,-58.9,.8,.4],['lemon',-2.8,-59.3,.7,1],['onion',-.6,-58.8,.6,2.6],['potato',-3.6,-60.4,1.9,1.2],['lemon',-1.6,-60.2,1.9,.3],['onion',-5.2,-60.3,1.9,3]])
- place(id,x,z,{y,a},scenery)
+ place(id,x-6.1,z,{y,a},scenery)
 // Loose fruit for props.js: [kind, x, z].
 export const looseFruit=[['lime',30.6,-57.6],['lime',19.4,-57.4],['lime',10.6,-88.4],['lime',-23.8,-59.4],['lemon',34.4,-58.2],['lemon',9.8,-58.6],['lemon',-24.2,-112],['apple',45.4,-58],['apple',5.4,-58.8],['apple',12.4,-111.4]]
 

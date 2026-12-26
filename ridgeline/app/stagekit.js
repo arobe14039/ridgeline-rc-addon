@@ -66,7 +66,7 @@ export function pen({x,z,a=0,y=0,floor:ground=0,w=3.4,skin,seed=1}){
    width(v){w=v;return api},
    move(dx,dz,dy=0){x+=dx;z+=dz;y+=dy;fresh=true;return api},
    // Bare ground between obstacles.
-   soil(L,opts={}){fresh=true;go(L,opts);return api},
+   soil(L,opts={}){fresh=true;go(L,{soil:true,...opts});return api},
    run(L,{rise=0,w:W=w,...o}={}){
      const D=hypot(L,0)
      deck(0,L/2,W,D,{y:y+rise/2,rise,...o});fresh=false
@@ -139,6 +139,19 @@ export function pen({x,z,a=0,y=0,floor:ground=0,w=3.4,skin,seed=1}){
      const [X,Z]=spot(frame(),0,R);pieces.push({type:'rock',look,x:X,z:Z,r:R*1.2,h:H,base:y-sink*H,floor:ground,tint:tint++,...boulder(rand,{lean:.1})})
      go(R*2);return api
    },
+   // Out to one side and back, on three decks that only just overlap. Nobody
+   // gets through here flat out.
+   chicane(side=1,{off=2.6,L=9.6,w:W=w}={}){
+     const part=L/3,lap=.55
+     for(let i=0;i<3;i++)deck(i===1?side*off:0,(i+.5)*part,W,part+(i===1?lap*2:0),{y:y-(i===1?.012:0)})
+     fresh=false
+     const n=ceil(L/.5),X=x,Z=z,c=cos(a),s=sin(a),a0=a
+     for(let i=1;i<=n;i++){
+       const t=i/n,q=clamp((t<.5?t-.18:.82-t)/.3),u=side*off*q*q*(3-2*q)
+       x=X+u*c-t*L*s;z=Z-u*s-t*L*c;mark(W/2)
+     }
+     x=X-L*s;z=Z-L*c;a=a0;return api
+   },
    // A square landing, driven round a quarter bend. 1 turns right, -1 left.
    turn(side,{size=7,look=skin.pad??skin.deck,solid=false,bare=false}={}){
      if(!bare)deck(0,size/2,size,size,{look,solid});fresh=false
@@ -159,8 +172,41 @@ export function pen({x,z,a=0,y=0,floor:ground=0,w=3.4,skin,seed=1}){
    done(){return {pieces,path,gates,props}}
  }
  const {round}=Math
- mark(w/2)
+ mark(w/2,{soil:true})
  return api
+}
+
+// ---- Ground ----------------------------------------------------------------------
+// Level the ground where a trial starts and ends on it, and dig it out from
+// under the decks, so a course's own hills never poke through. Returns the new
+// height for a point whose ground was at h.
+const BANK=1.1,REACH=16
+export function groundwork(stages){
+ const bins=new Map(),CELL=8,key=(i,j)=>(i+64)*256+j+64
+ const add=p=>{
+   for(let i=floor((p.x-REACH)/CELL);i<=floor((p.x+REACH)/CELL);i++)for(let j=floor((p.z-REACH)/CELL);j<=floor((p.z+REACH)/CELL);j++){
+     const k=key(i,j);if(!bins.has(k))bins.set(k,[]);bins.get(k).push(p)
+   }
+ }
+ for(const {path} of stages){
+   path.forEach((p,i)=>{if(i%2===0||p.soil)add(p)})
+   // Room to queue behind the start, and to stop past the finish.
+   for(const [p,s] of [[path[0],-1],[path.at(-1),1]])for(let t=1;t<6;t++)add({...p,x:p.x-sin(p.a)*t*s,z:p.z-cos(p.a)*t*s,soil:true})
+ }
+ return (x,z,h)=>{
+   const near=bins.get(key(floor(x/CELL),floor(z/CELL)))
+   if(!near)return h
+   let limit=Infinity,flat=0,level=0
+   for(const p of near){
+     const d=hypot(p.x-x,p.z-z)-p.half
+     if(d>REACH)continue
+     if(p.soil){const f=1-clamp((d-.8)/5);if(f>flat){flat=f;level=p.y}}
+     else limit=min(limit,p.y-min(1.6,max(.4,(p.y-p.floor)*.5))+max(0,d-1)*BANK)
+   }
+   h=min(h,limit)
+   flat=flat*flat*(3-2*flat)
+   return min(h+(level-h)*flat,limit)
+ }
 }
 
 // ---- Supports --------------------------------------------------------------------
@@ -196,8 +242,9 @@ export function createStage(stages,gripOf=()=>1.04){
  const CELL=2,SIZE=256,busy=new Uint8Array(SIZE*SIZE)
  for(const {x,z,reach} of covers.list)for(let i=floor((x-reach)/CELL);i<=floor((x+reach)/CELL);i++)for(let j=floor((z-reach)/CELL);j<=floor((z+reach)/CELL);j++)
    busy[(i+128)*SIZE+j+128]=1
- const near=(x,z)=>busy[(floor(x/CELL)+128)*SIZE+floor(z/CELL)+128]
- return {pieces,tips,covers,supports:stages.flatMap(s=>supports(s.pieces)),
+ let away=false
+ const near=(x,z)=>!away&&busy[(floor(x/CELL)+128)*SIZE+floor(z/CELL)+128]
+ return {pieces,tips,covers,bed:groundwork(stages),posts:stages.flatMap(s=>supports(s.pieces)).flatMap(o=>[-1,1].map(s=>({x:o.x+s*(o.rail?GAUGE:o.wide/2-.3)*o.c,z:o.z-s*(o.rail?GAUGE:o.wide/2-.3)*o.s,y1:o.y1}))),supports:stages.flatMap(s=>supports(s.pieces)),
    top:(x,z,y,head)=>near(x,z)?covers.top(x,z,y,head):NONE,
    roof:(x,z,y,head)=>near(x,z)?covers.roof(x,z,y,head):Infinity,
    on(x,z){
@@ -205,6 +252,8 @@ export function createStage(stages,gripOf=()=>1.04){
      if(near(x,z))for(const o of covers.list){if(hypot(o.x-x,o.z-z)>o.reach)continue;const h=o.top(x,z);if(h>best){best=h;hit=o.piece}}
      return hit
    },
+   // Ask about a course as if its trials were not there.
+   without(ask){away=true;try{return ask()}finally{away=false}},
    grip:(x,z)=>near(x,z)&&covers.top(x,z)>NONE?gripOf(x,z):0,
    // Lay a course's trials over its own ground.
    over(height){

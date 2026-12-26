@@ -4,7 +4,7 @@ import {cupPath,cupLength} from './tabletop.js'
 import {segments,marks,dropStart} from './playroom.js'
 import {rallyPath,rallyLength,rallyStart} from './rally.js'
 import {scramble,scrambleLength,laneHalf} from './yard.js'
-import {crawls} from './crawls.js'
+import {stages} from './stages.js'
 import {rings,pass} from './rings.js'
 const {abs,hypot,floor,round,max,min,sqrt}=Math
 // Raise this when a handling change makes older laps unfair to chase.
@@ -12,8 +12,8 @@ const RULES=3
 // Ghosts store 15 poses a second. Laps over ten minutes keep only the time.
 export const RATE=15,LIMIT=RATE*600
 const FIELDS=12
-// Seconds added to a crawl. Circuits have no penalties.
-export const PENALTY={marker:5,winch:10,recovery:20}
+// Seconds added for each fault in an offroad trial. The clock never stops.
+export const FAULT=5
 
 // A gate is a line across the lane. The height window keeps stacked decks
 // apart but still counts a car that crosses in the air.
@@ -63,12 +63,18 @@ function backyard(){
 }
 // Indexed by course. The Proving Ground has no circuit.
 export const circuits=[rally(),kitchen(),playroom(),null,backyard()]
-// Everything a driver can start. Circuits are laps; crawls run once from the
-// first gate to the last, for crawlers only. Ring courses run once, for the plane.
-export const events=[...circuits.filter(Boolean),...crawls.map(c=>({...c,version:fingerprint(c.gates)})),...rings]
+// Everything a driver can start. Circuits are laps. Offroad trials run once from
+// the first gate to the last, from checkpoint to checkpoint, for anything with
+// ground clearance. Ring courses run once, for the plane.
+export const events=[...circuits.filter(Boolean),...stages.map(({pieces,props,...s})=>({...s,offroad:true,version:fingerprint(s.path)})),...rings]
 const find=id=>events.find(e=>e.id===id)
-export const eligible=(event,body)=>event.ring?body==='plane':body!=='heli'&&body!=='plane'&&!(event.crawl&&['racer','midget','gymkhana','kdx'].includes(body))
-const single=event=>!!(event.crawl||event.ring)
+export const eligible=(event,body)=>event.ring?body==='plane':body!=='heli'&&body!=='plane'&&!(event.offroad&&['racer','midget','gymkhana'].includes(body))
+const single=event=>!!(event.offroad||event.ring)
+// What a finished trial earns. Platinum takes a run without a fault.
+export function medalOf({medals},{time,faults=0}){
+ const [platinum,gold,silver]=medals
+ return !faults&&time<=platinum?'Platinum':time<=gold?'Gold':time<=silver?'Silver':'Bronze'
+}
 
 // Fraction of the step at which a car moving from a to b crosses, or -1.
 export function crossing(gate,a,b){
@@ -90,10 +96,32 @@ export function crossing(gate,a,b){
 
 // Marker posts at each end of a gate.
 export const posts=({x,z,dx,dz,half})=>[-1,1].map(s=>[x-dz*half*s,z+dx*half*s])
-// Do the tires or bumpers reach this post?
-function touches(car,[x,z]){
- const {p,yaw,model}=car,u=x-p.x,v=z-p.z,c=Math.cos(yaw),s=Math.sin(yaw)
- return abs(u*c-v*s)<(model.track+model.width)/2+.06&&abs(u*s+v*c)<model.wheelbase/2+model.radius
+// Watches a driver between two checkpoints of an offroad trial. A fault is
+// lying on the roof or a side, dropping off the course, or wandering away.
+const LOW=1.3,AWAY=2.6
+export class Watch{
+ constructor(event){this.event=event;this.from(0)}
+ // Start again at gate i.
+ from(i){this.gate=i;this.at=this.event.gates[i].at-1;this.over=this.lost=0}
+ step(car,next,dt){
+   const {path,gates}=this.event,{p,q}=car
+   // A gate cleared moves the window on.
+   if(next-1>this.gate)this.gate=next-1
+   const last=min(path.length-1,(gates[next]?.at??path.length)+7)
+   let best=Infinity
+   for(let i=max(0,this.at-8);i<=min(last,this.at+14);i++){
+     const d=hypot(path[i].x-p.x,path[i].z-p.z)
+     if(d<best){best=d;this.at=i}
+   }
+   const {at}=this,up=1-2*(q.x*q.x+q.z*q.z)
+   this.over=up<.3?this.over+dt*(up<-.3?1.6:1):0
+   if(this.over>1)return 'rolled'
+   let low=Infinity
+   for(let i=max(0,at-3);i<=min(path.length-1,at+3);i++)low=min(low,path[i].y)
+   this.lost=p.y<low-.1&&best>path[at].half?this.lost+dt:0
+   if(p.y<low-LOW+(car.model.radius??.4)||this.lost>1.5)return 'fell'
+   return best>path[at].half+AWAY?'left':null
+ }
 }
 // Runs on physics steps, so slow frames never cost or gain time.
 export class Lap{
@@ -104,14 +132,10 @@ export class Lap{
  void(){
    this.running=false;this.missed=false;this.time=0;this.next=0
    this.splits=[];this.rows=[]
-   this.penalty=0;this.fault=null;this.done=false;this.touched=new Set()
+   this.faults=0;this.done=false
  }
- // Penalties count in crawls only. The HUD reads and clears `fault`.
- fine(kind){
-   if(!this.running||!this.circuit.crawl)return
-   this.penalty+=PENALTY[kind];this.fault=kind
- }
- get total(){return this.time+this.penalty}
+ fault(){if(this.running&&this.circuit.offroad)this.faults++}
+ get total(){return this.time+this.faults*FAULT}
  // A recovery keeps the lap but must not count as crossing a gate.
  jump(){this.last=null}
  begin(offset,car){
@@ -132,8 +156,9 @@ export class Lap{
    if(this.running)this.time+=dt
    let event=null
    if(a){
-     // Flying back over the runway does not restart a ring run.
-     const line=this.circuit.ring&&car.air?-1:crossing(gates[0],a,b)
+     // Flying back over the runway does not restart a ring run, and a trial
+     // under way is only restarted by the driver.
+     const line=this.circuit.ring&&car.air||this.circuit.offroad&&this.running?-1:crossing(gates[0],a,b)
      if(line>=0){
        const over=(1-line)*dt
        if(this.running&&this.next===gates.length){
@@ -146,16 +171,12 @@ export class Lap{
        this.begin(over,car)
        return 'start'
      }
-     if(this.running&&this.circuit.crawl)for(let i=this.next-1;i<=min(this.next,gates.length-1);i++)posts(gates[i]).forEach((post,side)=>{
-       const id=i*2+side
-       if(!this.touched.has(id)&&touches(car,post)){this.touched.add(id);this.fine('marker')}
-     })
      if(this.running&&this.next<gates.length){
        const t=crossing(gates[this.next],a,b)
        if(t>=0&&single(this.circuit)&&this.next===gates.length-1){
          this.time-=(1-t)*dt
          this.sample(car)
-         this.finished={time:this.total,penalty:this.penalty,splits:this.splits,rows:this.rows.length<LIMIT?this.rows:null}
+         this.finished={time:this.total,faults:this.faults,splits:this.splits,rows:this.rows.length<LIMIT?this.rows:null}
          this.running=false;this.done=true;this.next++
          return 'finish'
        }
@@ -202,7 +223,7 @@ export function unpack(text,scales=scale){
 }
 export const packed=(id,rows)=>pack(rows,scaleOf(find(id)))
 export const unpacked=(id,text)=>unpack(text,scaleOf(find(id)))
-// Circuits use their course number as id, crawls a name.
+// Circuits use their course number as id, trials a name.
 const key=(prefix,id,vehicle)=>prefix+'trial:'+id+':'+vehicle
 export function loadBest(store,prefix,id,vehicle){
  try{
@@ -212,7 +233,7 @@ export function loadBest(store,prefix,id,vehicle){
    if(saved.splits?.length!==gates.length-(single(event)?2:1)||!saved.splits.every(Number.isFinite))return null
    let rows=null
    try{rows=saved.path?unpack(saved.path,scaleOf(event)):null}catch{}
-   return {time:saved.time,splits:saved.splits,build:saved.build,rows:rows?.length>1?rows:null}
+   return {time:saved.time,faults:saved.faults??0,splits:saved.splits,build:saved.build,rows:rows?.length>1?rows:null}
  }catch{return null}
 }
 // The quickest saved run of an event across vehicles and split-screen seats.
@@ -225,8 +246,8 @@ export function loadFastest(store,id,vehicles,prefixes=['','p2:']){
  return fastest
 }
 // Returns false if the browser refused to keep the lap.
-export function saveBest(store,prefix,event,vehicle,{time,splits,rows,build}){
- const record={version:find(event).version,time,splits,build}
+export function saveBest(store,prefix,event,vehicle,{time,faults,splits,rows,build}){
+ const record={version:find(event).version,time,faults,splits,build}
  const id=key(prefix,event,vehicle)
  try{store.setItem(id,JSON.stringify({...record,path:rows&&packed(event,rows)}));return true}catch{}
  // Storage full: the time matters more than the ghost.

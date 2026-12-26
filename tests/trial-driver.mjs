@@ -1,0 +1,49 @@
+// Drives an offroad trial the way a player does: from checkpoint to checkpoint,
+// taking a fault and trying again at another pace. Shared by the tests.
+import {Vector3 as V} from '../ridgeline/app/node_modules/three/build/three.module.js'
+import {STEP} from '../ridgeline/app/physics.js'
+import {driverOf} from '../ridgeline/app/motorbike.js'
+import {Lap,Watch} from '../ridgeline/app/trials.js'
+import {byCourse} from '../ridgeline/app/stages.js'
+const {abs,min,max,sin,cos,hypot,atan2}=Math
+const clamp=(x,l,h)=>max(l,min(h,x))
+export const PACES=[1,.8,.6,1.4,.7,1.8,.5,1.2,.9,2.2]
+// Steering, throttle and lean along the line of a trial.
+export function follow(car,path,at,k){
+ const speed=hypot(car.v.x,car.v.z),here=path[at],reach=1.4+speed*.22
+ let j=at,s=0
+ while(j<path.length-1&&s<reach){s+=hypot(path[j+1].x-path[j].x,path[j+1].z-path[j].z);j++}
+ const q=path[j],soon=path[min(path.length-1,at+9)]
+ // A bike takes the left rail.
+ const off=car.model.bike?-(q.rail??here.rail??soon.rail??0):0
+ let x=q.x+off*cos(q.a),z=q.z-off*sin(q.a)
+ if(j===path.length-1){x-=sin(q.a)*2;z-=cos(q.a)*2}
+ let e=atan2(car.p.x-x,car.p.z-z)-car.yaw;e=atan2(sin(e),cos(e))
+ const nose=new V(0,0,-1).applyQuaternion(car.q),slope=clamp((path[min(path.length-1,at+3)].y-here.y)/1.5,-.6,.6)
+ return {gas:clamp((here.pace*k-speed)*1.6+.25,-.4,1),steer:clamp(e*3,-1,1),
+   pitch:car.airTime>.08?clamp((slope-nose.y)*3-car.omega.dot(new V(1,0,0).applyQuaternion(car.q))*.4,-1,1):0}
+}
+// One whole run. `control` replaces the driver. Returns the finished lap, or
+// where it gave up.
+export function run(event,model,height,{control,paces=PACES,limit=600,patience=18}={}){
+ const kit=byCourse[event.course],lap=new Lap(event,STEP),watch=new Watch(event),car=new (driverOf(model))(height,model)
+ const place=i=>{const g=event.gates[i];kit.reset();car.reset(g.x,g.z,atan2(-g.dx,-g.dz));car.v.set(0,0,0);lap.jump();watch.from(i)}
+ place(0);lap.begin(0,car)
+ let tries=0,since=0,next=1
+ const reasons={}
+ for(let t=0;t<limit;t+=STEP){
+   const c=control?control(car,t):follow(car,event.path,watch.at,paces[tries%paces.length])
+   car.step(c.gas,c.steer,!!c.brake,false,undefined,c.pitch??0,0)
+   kit.move([car],STEP)
+   if(lap.step(car)==='finish')return {done:true,...lap.finished,reasons}
+   if(lap.next>next){next=lap.next;tries=0;since=0}
+   since+=STEP
+   const why=watch.step(car,lap.next,STEP)??(since>patience?'stuck':null)
+   if(why){
+     reasons[lap.next-1]=(reasons[lap.next-1]??'')+why[0]
+     if(++tries>=paces.length||control)return {done:false,gate:lap.next-1,why,faults:lap.faults,reasons}
+     lap.fault();place(lap.next-1);since=0
+   }
+ }
+ return {done:false,gate:lap.next-1,why:'time',faults:lap.faults,reasons}
+}
