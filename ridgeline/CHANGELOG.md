@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.99.1
+## 1.99.2
 
 **The original vehicles, second round.**
 
@@ -8,6 +8,10 @@
 - All five carry stickers from made-up sponsors, as real race machines do.
 - Tall Order's headlights sit in the fenders like on an old truck.
 - Skitter 8 wears its name on the wing, where you see it as you drive. The number on Cragjack 4 is easier to read.
+
+## 1.99.1
+
+- Flying hoops, trial pointers and ghosts are made ready behind the loading screen, so the first one no longer causes a short hitch.
 
 ## 1.99.0
 

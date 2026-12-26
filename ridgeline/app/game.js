@@ -2246,7 +2246,7 @@ function frame(now){
  // A course that is loading has to be drawn, so it goes first.
  if(builder.on&&!arrival)builder.render(dt)
  else{
-   const settle=arrival&&showAll(scene)
+   const settle=arrival&&showAll(scene,trials.samples())
    drawCourse()
    if(arrival){settle();arrival.frames++}
  }
@@ -2275,7 +2275,7 @@ performance.measure('rc.shaders','shader-start')
 // The whole course once, still covered. Otherwise each part would go to the
 // graphics chip when it first comes into view, which jerks at speed.
 {
- const settle=showAll(scene)
+ const settle=showAll(scene,trials.samples())
  drawCourse();settle()
 }
 gl.info.autoReset=false
