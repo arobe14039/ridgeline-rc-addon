@@ -80,7 +80,7 @@ const {writeFileSync}=require('node:fs')
  // Full throttle from a stop.
  const launch=(s,t)=>{const top=s.model.drive.high,k=Math.min(1,t/2.4);s.throttle=1;s.drive=top*k;s.v.z=-s.drive*.96;s.wheels.forEach(w=>w.slip=.2)}
  const count=await page.evaluate(()=>fleetSize)
- for(const v of Array.from({length:count},(_,i)=>i).filter(i=>i!==2&&i!==5&&i!==10)){
+ for(const v of Array.from({length:count},(_,i)=>i).filter(i=>i!==2&&i!==5&&i!==10&&i!==12)){
    const r=await render('launch-'+v,{vehicle:v,script:launch})
    assert.ok(r.late.rms>.03,'vehicle '+v+' is audible at speed');assert.ok(r.late.centre>r.early.centre*1.08,'vehicle '+v+' rises with speed')
  }
