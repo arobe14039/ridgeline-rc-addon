@@ -1,5 +1,5 @@
 import {advanceAxles,patchGrip,tractionLimit} from './drivetrain.js'
-import {tune,noseOf,tailOf} from './tuning.js'
+import {tune,noseOf,tailOf,WILD} from './tuning.js'
 import {headOf,roofOver,keepUnder} from './covers.js'
 import {summit} from './models.js'
 import {Vector3 as V,Quaternion as Q} from './node_modules/three/build/three.module.js'
@@ -46,6 +46,9 @@ export function steerAngle(steer,x,z,{wheelbase}=summit){
   return z>0?0:Math.atan2(wheelbase*Math.tan(steer),wheelbase+x*Math.tan(steer))
 }
 
+// A wild motor can throw a car up a wall. Jumps stay below this climb rate, m/s.
+const CLIMB=15
+export const tame=sim=>{if(sim.model.pick.motor>=WILD&&sim.v.y>CLIMB)sim.v.y=CLIMB}
 export class Crawler {
   constructor(height,model=summit){
     this.diffs=model.road?[1,0]:[0,0]
@@ -72,6 +75,7 @@ export class Crawler {
     for(let i=0;i<130;i++)this.step(0,0,true)
   }
   step(gas,steering,brake=false,low=false,chassis=localChassis,airPitch=0,airRoll=0){
+    tame(this)
     const {shell,radius}=this.model
     const d=this.model.drive
     // Race items change these for a moment: motor strength and tire grip.

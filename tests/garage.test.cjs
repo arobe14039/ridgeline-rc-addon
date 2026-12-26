@@ -38,7 +38,7 @@ setInterval(()=>tick(2),50)`
  const text=s=>a.textContent('#builder '+s),spin=(reel,n,by='down')=>a.evaluate(([reel,n,by])=>{for(let i=0;i<n;i++)document.querySelector('#builder [data-key='+by+reel+']').click()},[reel,n,by])
  const current=()=>a.evaluate(()=>rigsNow()[0]),shut=()=>a.waitForFunction(()=>!document.body.classList.contains('editing'))
  await a.click('#garageBtn');await a.waitForSelector('#builder')
- assert.deepEqual([await a.locator('.breel').count(),await a.locator('.bfoot button').count(),await a.locator('.bstats>div').count()],[4,3,3])
+ assert.deepEqual([await a.locator('.breel').count(),await a.locator('.bfoot button').count(),await a.locator('.bstats>div').count()],[5,3,3])
  assert.equal(await text('.bpart'),'My old color')
  // Nothing changes until Drive, and an untouched old build stays as it is.
  await spin(0,1);await a.click('[data-key=back]');await shut();assert.deepEqual(await current(),used)
@@ -59,13 +59,16 @@ setInterval(()=>tick(2),50)`
  await a.reload();await a.waitForFunction(()=>window.tick);assert.deepEqual(await current(),built);assert.equal(await a.evaluate(()=>worn()[0]),'0,1,2,2')
  // Keyboard and controller.
  await a.keyboard.press('e');await a.waitForSelector('#builder')
- for(const k of ['ArrowRight','ArrowRight','ArrowRight','ArrowDown'])await a.keyboard.press(k)
+ for(const k of ['ArrowLeft','ArrowDown'])await a.keyboard.press(k)
  assert.equal(await text('.bpart'),'Climber')
  await a.keyboard.press('Escape');await shut();assert.deepEqual(await current(),built)
  await a.evaluate(()=>{navigator.getGamepads=()=>[pad];document.hasFocus=()=>true;tick(2);press(5)});await a.waitForSelector('#builder')
  await a.evaluate(()=>{press(15);press(13)});assert.equal(await text('.bpart'),'Dish step pins')
  await a.evaluate(()=>press(3));assert.equal(await text('.bpart'),'Factory')
  await a.evaluate(()=>press(1));await shut();assert.deepEqual(await current(),built)
+ // A wild motor goes on, and the last reel is one step left of the first.
+ await a.click('#garageBtn');await spin(3,4);assert.equal(await text('.bpart'),'Insane');await a.click('.bgo');await shut()
+ assert.equal((await current())[7],4)
  // Every card on every vehicle.
  const seen=await a.evaluate(()=>rides.map(([index,id])=>{
   go(index)

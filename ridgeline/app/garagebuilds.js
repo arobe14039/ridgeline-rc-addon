@@ -1,4 +1,4 @@
-// What the free-roam garage offers: up to four reels of cards. One card sets
+// What the free-roam garage offers: up to five reels of cards. One card sets
 // every slot of its group in tuning.js, so a build is still one list of slots and
 // saves, ghosts and network packets are as before. No renderer or DOM imports.
 import {slots,clean,palette,tune,stats,KIT} from './tuning.js'
@@ -7,7 +7,8 @@ const groups={
  color:['paint','finish'],
  wheels:['wheel','tire','size','rim'],
  body:['front','rear','rails','lights','trim','glass','cargo','skid'],
- setup:['axle','motor','gear','battery','esc','brake','servo','lift','spring','shock','ballast','response']
+ motor:['motor'],
+ setup:['axle','gear','battery','esc','brake','servo','lift','spring','shock','ballast','response']
 }
 const at=Object.fromEntries(slots.map(([key],i)=>[key,i]))
 const pickOf=(kind,build)=>groups[kind].map(key=>build[at[key]])
@@ -29,17 +30,20 @@ const kits={
 const body=base=>[{name:'Factory',note:'As it came',set:{},look:[0,0]},
  ...kits[kindOf(base)].map(([name,note,front,rear])=>({name,note,set:{front:KIT+front-1,rear:KIT+rear-1},look:[rear,front]}))]
 const setups={
- truck:[['Climber','Crawls up anything, slowly','pull',{motor:1,gear:1,lift:1,spring:1,shock:1,servo:1}],['Speed','Fast and low','speed',{motor:2,lift:2,spring:2}],['Jumper','Tall, with soft landings','travel',{battery:2,lift:1,shock:1}]],
- car:[['Launch','Quick off the line','pull',{motor:1,esc:2}],['Speed','Fast and low','speed',{motor:2,lift:2}],['Dirt','Tall and soft for bumps','travel',{lift:1,spring:1,shock:1}]],
- bike:[['Launch','Quick off the line','pull',{motor:1}],['Speed','Fast and low','speed',{motor:2,lift:2}],['Jumper','Tall, with soft landings','travel',{lift:1,shock:1}]]
+ truck:[['Climber','Crawls up anything, slowly','pull',{gear:1,lift:1,spring:1,shock:1,servo:1}],['Low','Steady at speed','low',{lift:2,spring:2}],['Jumper','Tall, with soft landings','travel',{battery:2,lift:1,shock:1}]],
+ car:[['Low','Steady at speed','low',{lift:2}],['Sharp','Throttle answers at once','pull',{esc:2}],['Dirt','Tall and soft for bumps','travel',{lift:1,spring:1,shock:1}]],
+ bike:[['Low','Steady at speed','low',{lift:2}],['Jumper','Tall, with soft landings','travel',{lift:1,shock:1}]]
 }
+// How far each is over the top is in tuning.js.
+const motors=[['Factory','The one it came with'],['Torque','Pulls hard, slower'],['Brushless','Faster'],['Modified','Very fast, times not saved'],['Insane','Hold on! Times not saved']]
+ .map(([name,note],i)=>({name,note,set:{motor:i},look:'motor'+i}))
 const setup=base=>[{name:'All-round',note:'Good at everything',set:{},look:'stock'},...setups[kindOf(base)].map(([name,note,look,set])=>({name,note,look,set}))]
 const paints=()=>colors.map((name,i)=>({name:i?name:'Factory',note:'Looks only',set:{paint:i},look:palette[i]}))
 
 // `old` holds builds from the earlier garage as [label, build]. What the cards
 // cannot make is kept as a card of its own, so nothing a player saved is lost.
 export function reelsFor(base,old=[]){
- const reels=[['color','Color',paints()],['wheels','Wheels',wheels(base)],['body','Body',body(base)],['setup','Setup',setup(base)]]
+ const reels=[['color','Color',paints()],['wheels','Wheels',wheels(base)],['body','Body',body(base)],['motor','Motor',motors],['setup','Setup',setup(base)]]
   // The Subaru's livery covers the body.
   .filter(([kind])=>kind!=='color'||base.body!=='gymkhana')
   .map(([kind,name,cards])=>({kind,name,cards:cards.map(card=>({...card,values:groups[kind].map(key=>card.set[key]??0)}))}))

@@ -64,7 +64,7 @@ The host picks the cup. Choose a vehicle and it drives onto a turntable, ready t
 - Keyboard: left and right change reel, up and down turn it. **Enter** or **Space** locks the car in, **R** picks parts at random and **Esc** goes back to the cars. In split screen on one keyboard, P1 uses W, A, S, D and Space, P2 the arrow keys and Enter.
 - Controller: the left stick or D-pad does the same, the right stick turns the car. **A** locks it in, **Y** picks at random and **B** goes back.
 
-Cars, trucks and the KDX200 have parts of their own, six for each reel with the factory ones. Everyone in the race sees them on your car. A part is neutral or trades one percentage point between Speed, Launch and Grip, so no build is ahead of another. The readout shows the total. Color is for looks only, and **My paint** keeps the finish from your garage. Wheels, body kits and setups from the garage stay in free roam.
+Cars, trucks and the KDX200 have parts of their own, six for each reel with the factory ones. Everyone in the race sees them on your car. A part is neutral or trades one percentage point between Speed, Launch and Grip, so no build is ahead of another. The readout shows the total. Color is for looks only, and **My paint** keeps the finish from your garage. Wheels, body kits, motors and setups from the garage stay in free roam.
 
 Press **Lock it in**, then **Ready**. **Change parts** in the lobby opens the builder again. The host can use **Start now** only after every driver has locked in a car. Changing cups resets everyone's choices. The build lasts for the cup, and your last build of each vehicle is remembered on that device.
 
@@ -317,12 +317,13 @@ Being towed or lifted cancels the run. If you miss a gate, go back for it or ret
 
 ## Garage
 
-Select a ground vehicle in the game menu, then open **Garage** with the toolbar, E or Xbox RB. It works like the build screen before a race, with four reels:
+Select a ground vehicle in the game menu, then open **Garage** with the toolbar, E or Xbox RB. It works like the build screen before a race, with five reels:
 
 - **Color**: nine paints. The Gymkhana Subaru keeps its livery, so it has no color reel.
 - **Wheels**: the race wheels, and here they also drive differently. Some grip more, others roll faster and slide more. Sand paddles stand taller.
 - **Body**: complete kits, shown on your vehicle. They are looks only, except that **Rescue** on a truck adds weight and pulls harder with the winch (68 instead of 46 N) and on tows.
-- **Setup**: one pick for the motor, gearing, ride height and springs together. Trucks have All-round, Climber, Speed and Jumper. Cars have All-round, Launch, Speed and Dirt. The KDX200 has All-round, Launch, Speed and Jumper.
+- **Motor**: Factory, Torque, Brushless, Modified and Insane. Insane reaches 2.6 times the factory speed in the trucks and the Sportsman, and 1.9 times in the cars and the KDX200. Trials and laps with Modified or Insane are timed but not saved, so best times stay fair.
+- **Setup**: one pick for the ride height, springs, gearing and controls together. Trucks have All-round, Climber, Low and Jumper. Cars have All-round, Low, Sharp and Dirt. The KDX200 has All-round, Low and Jumper.
 
 The line beside the name says what a pick does, and the three bars compare the whole build with the factory vehicle. Swipe a reel, tap its arrows, use the mouse wheel, or use the arrow keys or D-pad. Drag the vehicle or use the right stick to look around it. **Drive** (A or Enter) keeps the build and settles the vehicle on nearby stable ground. **Reset** (Y or R) returns to factory parts. **Cancel** (B or Esc) leaves everything as it was. Each vehicle remembers its last build on this device, separately for each split-screen player.
 

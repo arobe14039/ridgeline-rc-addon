@@ -184,7 +184,7 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
      gears(unit(rpm*11)*(.03+.09*rpm),.5+rpm*1.2,undefined,.05)
      set(cover,1500+2600*unit(revs)+5200*throttle)
    }else{
-   const turns=v.idle*unit(rpm*12)+(v.top*rpm)*[1,.82,1.25][pick.motor??0]-load*7+(.5+rpm*2.2)*(.8*Math.sin(flutter*9.1)+.6*Math.sin(flutter*23.7))
+   const turns=v.idle*unit(rpm*12)+(v.top*rpm)*[1,.82,1.25,1.45,1.7][pick.motor??0]-load*7+(.5+rpm*2.2)*(.8*Math.sin(flutter*9.1)+.6*Math.sin(flutter*23.7))
    const revs=v.engine?v.idle+(v.top-v.idle)*min(1.05,.5*throttle+.5*rpm)+.7*Math.sin(flutter*9.1)+.5*Math.sin(flutter*23.7):turns
    // A loaded motor growls. Off the throttle only the gears whir down.
    const turning=v.engine?1:unit(rpm*11),force=.16+.36*throttle+.4*load+.42*unit(rpm)*(.2+.8*throttle)

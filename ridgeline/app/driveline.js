@@ -179,10 +179,10 @@ function linkage(kit,name,length,r,tone,lift=0){
 // 540-size motor with vent slots, end bell and leads. Points along dir.
 function motor(kit,origin,dir,r,length,type){
  const pen=kit.on('chassis'),fine=kit.on('chassis',true),m=frame(vec(origin),vec(dir)),at=(x,y,z)=>new V(x,y,z).applyMatrix4(m).toArray()
- const can=type===1?'black':type===2?'blue':'gearcase'
+ const can=type===1?'black':type>1?['blue','red','brass'][type-2]:'gearcase'
  pen.lathe(can,origin,dir,[[0,0],[r*.93,0],[r,r*.08],[r,length*.8],[r*.94,length*.82],[0,length*.82]],32)
- pen.lathe(type===2?'black':'nylon',origin,dir,[[0,length*.8],[r*.97,length*.8],[r*.97,length*.93],[r*.8,length*.97],[r*.36,length*.97],[r*.36,length*1.05],[0,length*1.05]],32)
- if(type===2)for(let i=0;i<7;i++)pen.lathe('blue',origin,dir,[[r*.9,length*(.12+i*.09)],[r*1.09,length*(.12+i*.09)],[r*1.09,length*(.145+i*.09)],[r*.9,length*(.145+i*.09)]],28)
+ pen.lathe(type>1?'black':'nylon',origin,dir,[[0,length*.8],[r*.97,length*.8],[r*.97,length*.93],[r*.8,length*.97],[r*.36,length*.97],[r*.36,length*1.05],[0,length*1.05]],32)
+ if(type>1)for(let i=0;i<7;i++)pen.lathe(can,origin,dir,[[r*.9,length*(.12+i*.09)],[r*1.09,length*(.12+i*.09)],[r*1.09,length*(.145+i*.09)],[r*.9,length*(.145+i*.09)]],28)
  else{
   pen.lathe(type===1?'red':'label',origin,dir,[[r*1.004,length*.3],[r*1.012,length*.3],[r*1.012,length*.58],[r*1.004,length*.58]],32)
   for(let i=0;i<3;i++){

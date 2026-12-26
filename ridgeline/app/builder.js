@@ -17,7 +17,7 @@ const ease=t=>1-(1-clamp(t,0,1))**3
 const ICON=168
 // Where the camera goes for each reel: angle, pitch, share of the full distance,
 // then how far it looks towards the back of the car.
-const views={color:[2.36,.2,1,0],wheels:[2.02,.09,.76,-.2],rear:[.66,.27,.8,.24],front:[2.72,.2,.86,-.22],body:[2.3,.24,1.02,0],setup:[1.75,.06,1,0]}
+const views={color:[2.36,.2,1,0],wheels:[2.02,.09,.76,-.2],rear:[.66,.27,.8,.24],front:[2.72,.2,.86,-.22],body:[2.3,.24,1.02,0],motor:[.95,.17,1,0],setup:[1.75,.06,1,0]}
 // What a screen offers: its reels, how a pick changes the car and what it says.
 // Races use this one; the garage brings its own.
 function racePlan(model){
@@ -154,7 +154,7 @@ export function createBuilder({gl,sound}){
    if(!index)h.rotation.y=base.bike?-PI/2:mount.position.x<0?PI/2:-PI/2
    g.add(h);return [g,.62,.16]
   }
-  if(kind==='setup'){g.add(setupModel(look).clone());return [g,.5,look==='speed'?.4:.12]}
+  if(kind==='setup'||kind==='motor'){g.add(setupModel(look).clone());return kind==='motor'?[g,.75,.42]:[g,.5,.12]}
   const [rear,front]=look,back=rear?part(base,2,rear).clone():kind!=='front'&&rig.wing?rig.wing.clone():null,nose=front?part(base,3,front).clone():null
   if(kind==='body'){
    // The whole vehicle with the kit on. Parts hang from the ground at rest.
@@ -180,7 +180,7 @@ export function createBuilder({gl,sound}){
   }
   const [o,angle,pitch,reach,height]=found;booth.environment=scene.environment;booth.add(o)
   const box=new T.Box3().setFromObject(o),mid=reach?new T.Vector3(0,height,0):box.getCenter(new T.Vector3()),r=reach??box.getSize(new T.Vector3()).length()/2
-  lens.position.set(sin(angle)*cos(pitch),sin(pitch),cos(angle)*cos(pitch)).multiplyScalar(r/sin(11*PI/180)*(kind==='wheels'?.8:kind==='color'?.84:kind==='setup'?1.14:reach?1:.7)).add(mid);lens.lookAt(mid)
+  lens.position.set(sin(angle)*cos(pitch),sin(pitch),cos(angle)*cos(pitch)).multiplyScalar(r/sin(11*PI/180)*(kind==='wheels'?.8:kind==='color'?.84:kind==='motor'?.96:kind==='setup'?1.14:reach?1:.7)).add(mid);lens.lookAt(mid)
   lens.near=r*.1;lens.far=r*20;lens.updateProjectionMatrix()
   snap(booth,lens,ICON,ICON,canvas,1.15);booth.remove(o);o.userData.dispose?.()
  }
@@ -285,7 +285,7 @@ export function createBuilder({gl,sound}){
 
  // ---- Motion -----------------------------------------------------------------------
  let time=0,orbit=0,tilt=0,drag=null,spin=0,turn=0,angle=2.36,pitch=.2,zoom=1,shift=0,size=[3.6,1.2,.55]
- let lift=0,rise=0,squat=0,squash=0,enter=0,leaving=0,moves=[],ghosts=[],roll=0,shot=null,wantShot=false,kick=0
+ let revs=0,wild=0,lift=0,rise=0,squat=0,squash=0,enter=0,leaving=0,moves=[],ghosts=[],roll=0,shot=null,wantShot=false,kick=0
  const hue=new T.Color()
  // The old part is thrown clear, the new one comes in from its own side.
  function toss(object,vx,vy,vz){
@@ -310,12 +310,18 @@ export function createBuilder({gl,sound}){
   while(ghosts.length>10)drop(ghosts.shift())
   plan.fit(rig,plan.tune(parts),parts)
   // A body kit is a rear and a front at once.
-  const added=kind==='body'?['rear','front']:[kind]
+  const added=kind==='body'?['rear','front']:kind==='motor'?[]:[kind]
   moves=moves.filter(m=>!added.includes(m.kind));for(const k of added)moves.push({kind:k,t:0,hit:false})
   if(kind==='color'){spin=7.5;rise=max(rise,.9)}
   if(kind==='wheels')rise=2.5
   // The new ride height shows as the car drops onto its springs.
   if(kind==='setup')rise=1.9
+  if(kind==='motor'){
+   // The motor drops in and the wheels spin up, longer for a wilder one.
+   const card=plan.reels[reel].cards[parts[reel]],g=setupModel(card.look??'motor0').clone();scene.add(g)
+   for(const m of moves)m.g?.removeFromParent()
+   moves=moves.filter(m=>!m.g);moves.push({kind,t:0,hit:false,g});revs=0;wild=card.values[0]
+  }
  }
  const drop=o=>o.g.removeFromParent()
  function land(power){squash=max(squash,power);kick=min(1,kick+power*.8);sound.knock('radio',5*power,0,0)}
@@ -352,7 +358,12 @@ export function createBuilder({gl,sound}){
     // A light runs over the fresh paint.
     const t=m.t/.6;flash.intensity=t<1?38*sin(PI*t):0;flash.position.set(1.1,1.7,-2.4+4.8*t);if(!m.hit&&t>.2){m.hit=true;sound.knock('spray',3,0,0)}
    }
-   if(m.t>.9){moves.splice(moves.indexOf(m),1)}
+   if(m.kind==='motor'){
+    const t=m.t/.34,k=ease(t);m.g.visible=t<1.15
+    m.g.position.set(0,size[1]*.55+(1-k)*1.5,-size[0]*.1);m.g.rotation.set(0,3*(1-k),0);m.g.scale.setScalar(1.7*(t<1?1:max(.01,(1.15-t)/.15)))
+    if(!m.hit&&t>=1){m.hit=true;land(.5);puff(0,size[1]*.55,-size[0]*.1,8,true);revs=.6+wild*.25}
+   }
+   if(m.t>.9){m.g?.removeFromParent();moves.splice(moves.indexOf(m),1)}
   }
   // The body hops off the ground for a wheel change and drops back on its springs.
   const falling=lift>0||rise>0
@@ -366,6 +377,11 @@ export function createBuilder({gl,sound}){
   const base=model.base,m=rig.model,ride=m.droop-9.81/(4*m.spring),q=new T.Quaternion(),stage=turn
   let z=0,dive=0,steer=.32*sin(time*.5)*(plan.reels[focus].kind==='wheels'?1.4:.8)
   if(enter<1){enter=min(1,enter+dt/.85);const k=ease(enter);z=(1-k)*7;roll-=dt*(1-k)*26;dive=sin(PI*min(1,enter*1.05))*-.05*(enter>.45?1:-.4);if(enter===1){land(.5);kick=.6}}
+  if(revs>0){
+   // A burnout on the spot, with the tail down.
+   revs=max(0,revs-dt);const k=min(1,revs*3);roll-=dt*k*(22+wild*14);dive=.014*k*(1+wild*.4)
+   for(const s of [-1,1])if(Math.random()<k*(.25+wild*.18)){const p=new T.Vector3(model.base.bike?0:s*model.base.track/2,0,base.wheelbase/2).applyAxisAngle(new T.Vector3(0,1,0),stage);puff(p.x,.05,p.z,1)}
+  }
   if(leaving){
    const t=leaving-.32;roll-=dt*(26+leaving*20);dive=.05*min(1,leaving*5);steer=0
    if(t>0)z=-9*t*t*2.4
@@ -434,7 +450,8 @@ export function createBuilder({gl,sound}){
   if(!rigs.has(key))rigs.set(key,buildVehicle(scene,stock))
   rig=rigs.get(key);rig.p.visible=true
   for(const o of ghosts)drop(o)
-  ghosts=[];moves=[];queue.length=0;leaving=0;enter=0;lift=rise=0;spin=turn=0;orbit=tilt=0;zoom=1.15;angle=2.7;shot=null;wantShot=false
+  for(const m of moves)m.g?.removeFromParent()
+  revs=0;ghosts=[];moves=[];queue.length=0;leaving=0;enter=0;lift=rise=0;spin=turn=0;orbit=tilt=0;zoom=1.15;angle=2.7;shot=null;wantShot=false
   plan.fit(rig,stock,bare)
   pose(rig,new T.Vector3(),new T.Quaternion(),0,0,Array(4).fill(standing(model.base)-model.base.radius));measure()
   // A plain copy for the pictures of body kits.

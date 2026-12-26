@@ -26,6 +26,7 @@ test('the board keeps the three best drivers and their ghosts',()=>{
  assert.deepEqual(rows(t),[['Bo',40],['Di',45],['Ann',50]])
  assert.equal(readdirSync(dir).filter(f=>f.endsWith('.ghost')).length,3)
  assert.equal(t.submit(run(2,'Bo',41)),false,'a slower run changes nothing')
+ assert.equal(t.submit(run(2,'Bo',20,{build:Array(26).fill(0).fill(4,7,8)})),null,'an insane motor sets no record')
  const old=t.list(1).boards[1][0].ghost
  assert.equal(t.submit(run(2,'Bo',39,{path:'BBBB'})),true)
  assert.equal(t.ghost(old),null)

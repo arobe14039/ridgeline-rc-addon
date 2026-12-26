@@ -2,6 +2,7 @@
 import * as T from './node_modules/three/build/three.module.js'
 import {events,Lap,PENALTY,loadBest,saveBest,ghostAt,clock,gap,RATE} from './trials.js'
 import {createGates} from './gates.js'
+import {isWild} from './tuning.js'
 import {createHoops} from './airfield.js'
 import {Rush} from './airrace.js'
 import {drawBoard} from './times.js'
@@ -174,7 +175,9 @@ export function createTrials({storage,times,dt,build,fit,pose,start}){
    }else if(news==='finish'){
      const {finished}=lap,old=best
      const clean=event.crawl&&!finished.penalty?'Clean run · ':'',once=event.crawl||event.ring,first=once?'First run ':'First lap '
-     if(!old||finished.time<old.time){
+     // Laps with one of the wild garage motors are for fun only.
+     if(isWild(sim.model.settings))say(clean+(once?'Run ':'Lap ')+clock(finished.time)+' · not saved with this motor','good',6)
+     else if(!old||finished.time<old.time){
        best={...finished,build:[...sim.model.settings]}
        const kept=saveBest(localStorage,storage,event.id,sim.model.id,best)
        say(clean+(old?'New best '+clock(best.time)+' ('+gap(best.time-old.time)+')':first+clock(best.time))+(kept?'':' · not saved, browser storage is full'),'good',6)

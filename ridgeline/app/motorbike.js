@@ -1,7 +1,7 @@
 // Two-wheeled physics for the KDX200. Real RC motorcycles stay up with a
 // spinning gyro, so balance is a bounded torque about the roll axis. Leaning,
 // wheelies, stoppies and slides come from the forces at the two tires.
-import {Crawler,STEP,AIR_PITCH,AIR_ROLL} from './physics.js'
+import {Crawler,STEP,AIR_PITCH,AIR_ROLL,tame} from './physics.js'
 import {patchGrip,tractionLimit} from './drivetrain.js'
 import {headOf,roofOver,keepUnder} from './covers.js'
 import {Vector3 as V,Quaternion as Q} from './node_modules/three/build/three.module.js'
@@ -41,6 +41,7 @@ export class Motorbike extends Crawler{
    for(let i=0;i<130;i++)this.step(0,0,true)
  }
  step(gas,steering,brake=false,low=false,chassis,airPitch=0,airRoll=0){
+   tame(this)
    const m=this.model,d=m.drive,dt=STEP,power=this.power??1,hold=this.hold??1,{q,p,v,omega}=this,[inertiaX,inertiaY,inertiaZ]=m.inertia
    const base=this.supportHeight||this.height
    const head=headOf(m),lid=roofOver(this,base,head,m.halfWidth,m.halfLength)
