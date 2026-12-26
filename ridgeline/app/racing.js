@@ -1,6 +1,6 @@
 // Race mode in the browser: lobby, start, gates, places, results. The rules are in
 // race.js and the room server has the last word on phases and points.
-import {cups,levels,trackOf,finishOf,grid,roadSpot,respawnAt,gateAt,Tracker,progress,order,standings,nth,racingLine} from './race.js'
+import {cups,levels,trackOf,finishOf,grid,roadSpot,respawnAt,gateAt,Tracker,progress,order,standings,nth,racingLine,roadHalf} from './race.js'
 import {crossing,clock,gap} from './trials.js'
 import {pilot} from './playroom.js'
 import {FACTORY,namesFor,reels,validSetup} from './raceparts.js'
@@ -140,7 +140,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
      return stray>6
    }
    if(busy){off=late=still=wrong=0;const p=tracker.find(sim.p);if(passed)safe=p.distance;return false}
-   const p=tracker.find(sim.p),up=1-2*(sim.q.x**2+sim.q.z**2),half=p.half??track().gates[0].half-3
+   const p=tracker.find(sim.p),up=1-2*(sim.q.x**2+sim.q.z**2),half=roadHalf(track(),p)+(p.right?max(p.left,p.right)-p.half:0)
    const onRoad=tracker.off<half+1.5&&sim.wheels.every(w=>w.load>.06)&&up>.7
    const speed=sim.v.x*p.dx+sim.v.z*p.dz
    if(onRoad&&!missed&&speed>1&&passed)safe=p.distance

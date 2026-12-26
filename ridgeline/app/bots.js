@@ -9,6 +9,7 @@ import {buildWorld} from './world.js'
 import {surface,paperHeight,bumpProps} from './tabletop.js'
 import {playHeight,guard,pilot} from './playroom.js'
 import {buildYard,wade} from './yard.js'
+import {COURSE as GRANDPRIX} from './grandprix.js'
 import {labHeight} from './lab.js'
 import {createStunts} from './stunts.js'
 import {solids,solidField} from './props.js'
@@ -19,12 +20,18 @@ import {trapRadius} from './items.js'
 import {reconcile,advancePeer} from './network.js'
 import {plan,follow,sideAt} from './line.js'
 import {speeds} from './speeds.js'
-import {tracks,finishOf,grid,roadSpot,respawnAt,gateAt,Tracker,progress,racingLine,raceTune} from './race.js'
+import {tracks,finishOf,grid,roadSpot,respawnAt,gateAt,Tracker,progress,racingLine,raceTune,roadHalf} from './race.js'
 const {hypot,sin,cos,min,max,abs,round}=Math
 const clamp=(x,l,h)=>max(l,min(h,x))
 
+// Ground of a track that only exists for racing.
+export function raceGround(course){
+ const {ground}=tracks[course].layout,height=(x,z)=>ground(x,z)
+ height.grip=()=>1.06
+ return height
+}
 // ---- Courses -----------------------------------------------------------------
-const builders=[()=>buildWorld().height,()=>surface(paperHeight),()=>playHeight,()=>labHeight,buildYard],heights=[],posts=[]
+const builders=[()=>buildWorld().height,()=>surface(paperHeight),()=>playHeight,()=>labHeight,buildYard,()=>raceGround(GRANDPRIX)],heights=[],posts=[]
 export function ground(course){
  heights[course]??=builders[course]()
  posts[course]??=solidField(solids(course,course===2?(x,z)=>playHeight(x,z,-1):heights[course]))
@@ -46,13 +53,13 @@ const FLAT=[20]
 // `bots` are {id,car,settings,skill,slot}. Peers are the players' cars.
 export function createField({course,laps,bots,level=0}){
  const height=ground(course),track=tracks[course],total=finishOf({course,laps}),room=track.length/track.gates.length
- const half=track.gates[0].half-3,peers=new Map(),news=[]
+ const lone=!!track.lone,peers=new Map(),news=[]
  // Race items: what lies on the road, and who drives through other cars.
  let drops=[],giants=new Set()
  let time=0,racing=false,lead=null
  const field=bots.map((bot,i)=>{
    const model=raceTune(tune(vehicles[bot.car],bot.settings)),sim=new (driverOf(model))(height,model)
-   const lane=track.path[0].y===undefined?[-1,1,0][i%3]*min(1.1,half-1.6):0
+   const lane=track.path[0].y===undefined?[-1,1,0][i%3]*min(1.1,roadHalf(track)-1.6)*(lone?3.4:1):0
    const car={...bot,sim,lane,side:lane,tracker:new Tracker(track),stunts:createStunts(),effects:createEffects(),kart:createKart(),corner:0,passed:0,time:null,safe:0,
      delay:.12+.5*(1-bot.skill)*((i*7)%5)/4,stuck:0,off:0,tipped:0,phantom:0,epoch:1,seq:0,last:null,recoveries:0,pace:1}
    car.kart.set(course,true)
@@ -63,7 +70,7 @@ export function createField({course,laps,bots,level=0}){
  function put(car,{x,z,y,a}){
    car.sim.reset(x,z,a)
    if(y!==undefined)car.sim.p.y=y
-   car.kart.clear();car.corner=0
+   car.kart.clear();car.corner=0;car.side=0
    car.stunts.reset();car.tracker.lost=true;car.last=null
  }
  function cross(car){
@@ -106,7 +113,10 @@ export function createField({course,laps,bots,level=0}){
    return near
  }
  function drive(car){
-   const {sim,tracker}=car
+   const {sim,tracker}=car,p=track.path[tracker.at],half=roadHalf(track,p)
+   // Where the road leaves room from here to a little further on.
+   let lo=-Infinity,hi=Infinity
+   if(lone)for(let k=0;k<=60;k+=10){const q=track.path[(tracker.at+k)%track.path.length];lo=max(lo,q.lo+2.4);hi=min(hi,q.hi-2.4)}
    const flagged=car.time!==null
    // A big lead makes a driver ease off, a big gap makes one push.
    const chase=clamp(-gap(car)/90,-1,1)
@@ -119,24 +129,25 @@ export function createField({course,laps,bots,level=0}){
      return {...c,gas:min(1,c.gas*car.pace),brake:!!c.brake}
    }
    const here=track.path[tracker.at],ahead=flagged?null:traffic(car,here)
-   const reach=better?half-1.9:min(1.7,max(.4,half-1.3))
+   const reach=better||lone?half-1.9:min(1.7,max(.4,half-1.3))
    const mine=-(sim.p.x-here.x)*here.dz+(sim.p.z-here.z)*here.dx
    if(better)tracker.find(sim.p)
    const line=better?sideAt(car.plan,track,tracker.at):0
-   let target=better?car.lane*.4:car.lane
+   let target=better?car.lane*.4:lone?clamp(car.lane,lo,hi):car.lane
    if(ahead){
      // Go round on the side with more road.
      const place=mine+ahead.across
      const side=better&&abs(ahead.across)>.8?-Math.sign(ahead.across):place>0?-1:1
-     target=clamp(place+side*(ahead.trap?ahead.trap+.9:better?2.2:1.9),-reach,reach)-line
+     target=clamp(place+side*(ahead.trap?ahead.trap+.9:better?2.2:1.9),lone?lo:-reach,lone?hi:reach)-line
    }
-   car.side+=clamp(target-car.side,-2.2*STEP,2.2*STEP)
+   const slide=(lone?4:2.2)*STEP
+   car.side+=clamp(target-car.side,-slide,slide)
    const c=better?follow(car.plan,track,sim,tracker.at,car.pace,car.side):racingLine(track,sim,tracker,car.pace,car.side)
    if(ahead&&!ahead.trap&&ahead.along<3.4&&(!better||ahead.along>1&&abs(ahead.across)<1.4)&&hypot(sim.v.x,sim.v.z)>ahead.speed+.5)c.gas=min(c.gas,.25)
    return c
  }
  function watch(car){
-   const {sim,tracker}=car,p=track.path[tracker.at],up=1-2*(sim.q.x**2+sim.q.z**2),speed=hypot(sim.v.x,sim.v.z)
+   const {sim,tracker}=car,p=track.path[tracker.at],half=p.right?max(p.left,p.right):roadHalf(track,p),up=1-2*(sim.q.x**2+sim.q.z**2),speed=hypot(sim.v.x,sim.v.z)
    const along=car.passed?((p.distance-gateAt(track,car.passed-1))%track.length+track.length)%track.length:0
    const missed=car.time===null&&car.passed&&along>room+7&&along<track.length-room
    if(!missed&&tracker.off<half+1&&up>.7&&speed>1)car.safe=p.distance
@@ -169,7 +180,7 @@ export function createField({course,laps,bots,level=0}){
        riding=false
        supportOnRigs(sim,field.filter(o=>o!==car).map(o=>({proxy:o.sim})))
        sim.step(c.gas,c.steering,!!c.brake,false,undefined,c.airPitch??0,c.airRoll??0)
-       if(course===2)guard(sim,STEP);else if(course===1)bumpProps(sim);else if(course===4)wade(sim,STEP)
+       if(course===2)guard(sim,STEP);else if(course===1)bumpProps(sim);else if(course===4)wade(sim,STEP);else track.layout?.rails(sim,STEP)
      }
      effects.after(sim,STEP,riding)
      if(go&&!effects.flying){

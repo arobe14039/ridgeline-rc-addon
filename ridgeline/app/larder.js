@@ -30,6 +30,13 @@ export function openLarder(scene,shadow){
    },
    // One object of its own, for whoever moves it.
    model,
+   // Many of one kind that move by themselves.
+   crowd(id,count){
+     const o=new T.InstancedMesh(new T.BufferGeometry(),scans.material,count)
+     o.castShadow=o.receiveShadow=true;o.frustumCulled=false;o.visible=false
+     held.push([o,id,new T.Matrix4()])
+     return o
+   },
    // The room server rolls these. They stand upright around their middle.
    carry(group,id,turn,size,drop,x,z,r){
      group.add(model(id,new T.Matrix4().compose(new T.Vector3(0,-drop,0),new T.Quaternion().setFromAxisAngle(up,turn),new T.Vector3(...size))))
