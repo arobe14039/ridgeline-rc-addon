@@ -53,10 +53,13 @@ const topArt=c=>{ // a to the right with the nose up, b forward
  c.fillStyle=key.black;c.fillRect(-90,-90,180,30);word(c,'CLAY COMET',-74,-83,148,17,key.second,{weight:.18,lean:.12,curl:.8})
  c.fillStyle=key.accent;c.fillRect(-90,-60,180,3)
 }
+// The driver sees this side all race long: the number, upright from behind.
+const underArt=c=>{c.fillStyle=key.second;c.fillRect(-90,-90,180,180);c.fillStyle=key.accent;c.fillRect(-90,52,180,38)
+ word(c,'14',-60,-48,120,92,key.paint,{weight:.27,lean:.12})}
 const noseArt=c=>{c.fillStyle=key.paint;c.fillRect(-60,-34,120,68);c.fillStyle=key.accent;c.fillRect(-60,-34,120,9);word(c,'14',-19,-18,38,36,key.second,{weight:.24,lean:.1})}
 const twin=(x,y,draw)=>({left:{x,y,draw:draw(true)},right:{x,y,draw:draw(false)}})
 const H=twin([-160,160],[0,hood.reach[4]],hoodArt),F=twin([-100,100],[0,flank.reach[2]],flankArt),K=twin([-200,200],[0,tank.reach[5]],tankArt),B=twin([-106,106],[182,290],boardArt)
-const wrap=sheetOf({hoodleft:H.left,hoodright:H.right,flankleft:F.left,flankright:F.right,tankleft:K.left,tankright:K.right,boardleft:B.left,boardright:B.right,top:{x:[-SPAN,SPAN],y:[-86,86],draw:topArt},nose:{x:[-58,58],y:[-32,32],draw:noseArt}},5.4)
+const wrap=sheetOf({hoodleft:H.left,hoodright:H.right,flankleft:F.left,flankright:F.right,tankleft:K.left,tankright:K.right,boardleft:B.left,boardright:B.right,top:{x:[-SPAN,SPAN],y:[-86,86],draw:topArt},under:{x:[-SPAN,SPAN],y:[-86,86],draw:underArt},nose:{x:[-58,58],y:[-32,32],draw:noseArt}},5.4)
 const uv=part=>(e,a,b)=>wrap.uv(part+e,a,b)
 function bodywork(p,m){
  skinned(p,m,hood,{step:4,uv:uv('hood'),rim:.6});skinned(p,m,flank,{step:4,uv:uv('flank'),rim:.6});skinned(p,m,tank,{step:4,uv:uv('tank'),rim:.6})
@@ -104,9 +107,9 @@ function engine(p,m){
 }
 function wings(p,m){
  const skin=(z,l)=>WY(z)+l
- // Top wing: painted above, ribs and a black sheet below, wicker bill behind.
+ // Top wing: painted above, ribs and the number below, wicker bill behind.
  painted(p,m,wrap.uv,'top',[-SPAN,SPAN],[-86,86],(x,b)=>[x,skin(-b,1.4),-b],{n:8,k:22,turn:true})
- sheet(p,m.black,range(-86,86,20).map(z=>[-SPAN,SPAN].map(x=>[x,skin(z,-5*(1-((z)/90)**4)),z])));sweep(p,m.black,1.6,[[-SPAN,skin(-86,.4),-86.4],[SPAN,skin(-86,.4),-86.4]],10);plate(p,m.black,'z',[[-SPAN,skin(86,-1)],[SPAN,skin(86,-1)],[SPAN,skin(86,12)],[-SPAN,skin(86,12)]],[0,0,87],1.4)
+ painted(p,m,wrap.uv,'under',[-SPAN,SPAN],[-86,86],(x,z)=>[x,skin(z,-5*(1-(z/90)**4)),z],{n:4,k:20,turn:true});sweep(p,m.black,1.6,[[-SPAN,skin(-86,.4),-86.4],[SPAN,skin(-86,.4),-86.4]],10);plate(p,m.plateTone,'z',[[-SPAN,skin(86,-1)],[SPAN,skin(86,-1)],[SPAN,skin(86,12)],[-SPAN,skin(86,12)]],[0,0,87],1.4)
  for(const x of [-52,-18,18,52])plate(p,m.gun,'x',range(-80,80,12).map(z=>[z,skin(z,0)]).concat(range(80,-80,12).map(z=>[z,skin(z,-7)])),[x,0,0],1.2)
  for(const e of [-1,1]){
   const name=e<0?'boardleft':'boardright',at=(u,v)=>{const lo=[BOARD[0][0]+(BOARD[1][0]-BOARD[0][0])*u,BOARD[0][1]+(BOARD[1][1]-BOARD[0][1])*u],hi=[BOARD[3][0]+(BOARD[2][0]-BOARD[3][0])*u,BOARD[3][1]+(BOARD[2][1]-BOARD[3][1])*u];return [lo[0]+(hi[0]-lo[0])*v,lo[1]+(hi[1]-lo[1])*v]}
