@@ -2,7 +2,7 @@
 // when frames run slow, and what is remembered after a crash. Tested by
 // tests/device.test.mjs.
 export const order=['low','medium','high','ultra']
-const tv=/\b(smart-?tv|tizen|web0s|webos|hbbtv|netcast|viera|bravia|crkey|google ?tv|android ?tv|apple ?tv|roku|aft[a-z]{1,4})\b|\btv\b/i
+const tv=/\b(xbox|smart-?tv|tizen|web0s|webos|hbbtv|netcast|viera|bravia|crkey|google ?tv|android ?tv|apple ?tv|roku|aft[a-z]{1,4})\b|\btv\b/i
 // `about` comes from describe(). kind: tv, phone, tablet or computer.
 export function kindOf({agent='',touchPoints=0,mobile=false,short=Infinity}){
  if(tv.test(agent))return 'tv'
@@ -12,10 +12,12 @@ export function kindOf({agent='',touchPoints=0,mobile=false,short=Infinity}){
  if(/android/i.test(agent)||mobile)return /mobile/i.test(agent)||short<600?'phone':'tablet'
  return 'computer'
 }
-// The level to start on. Unknown computers start on High, as before: the
-// governor below takes them down if they cannot hold it.
-export function suggest(about){
- const kind=kindOf(about),{gpu='',memory,cores}=about
+// A missing hardware signal is common in privacy-restricted browsers. Start
+// conservatively because the frame governor cannot help during course loading.
+export function suggest(about={}){
+ const kind=kindOf(about),{gpu,memory,cores}=about
+ if(!Number.isFinite(memory)||memory<=0||!Number.isInteger(cores)||cores<=0)return 'low'
+ if(typeof gpu!=='string'||!/nvidia|geforce|quadro|radeon|\bvega\b|\barc\b|apple (gpu|m\d)|intel|adreno|mali/i.test(gpu))return 'low'
  if(/swiftshader|llvmpipe|softpipe|basic render|software/i.test(gpu))return 'low'
  if(kind==='tv')return 'low'
  if(kind!=='computer'){
@@ -24,16 +26,19 @@ export function suggest(about){
  }
  if(memory<=2||cores<=2)return 'low'
  if(/nvidia|geforce|quadro|radeon (rx|pro)|\barc\b|apple m\d/i.test(gpu))return 'high'
- if(memory<=4||/intel|radeon|\bvega\b|adreno|mali|videocore/i.test(gpu))return 'medium'
- return 'high'
+ return 'medium'
 }
 // Small devices share one pool of memory between the page and the graphics
 // chip, and the browser closes a page that takes too much of it.
-export const isTight=about=>kindOf(about)!=='computer'||about.memory<=4
+export const isTight=about=>kindOf(about)!=='computer'||about.memory<=4||suggest(about)==='low'
 export function describe(gl){
- const info=gl?.getExtension('WEBGL_debug_renderer_info')
+ let gpu=''
+ try{
+   const info=gl?.getExtension('WEBGL_debug_renderer_info')
+   if(info)gpu=gl.getParameter(info.UNMASKED_RENDERER_WEBGL)||''
+ }catch{} // Renderer information can be blocked.
  return {agent:navigator.userAgent,touchPoints:navigator.maxTouchPoints,mobile:!!navigator.userAgentData?.mobile,short:Math.min(screen.width,screen.height),
-  memory:navigator.deviceMemory,cores:navigator.hardwareConcurrency,gpu:info?String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)):''}
+  memory:navigator.deviceMemory,cores:navigator.hardwareConcurrency,gpu}
 }
 export const below=level=>order[Math.max(0,order.indexOf(level)-1)]
 

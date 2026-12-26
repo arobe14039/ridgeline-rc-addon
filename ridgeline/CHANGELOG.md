@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.96.2
+
+- Auto graphics starts on Low on Xbox and when the browser hides hardware details or reports an unfamiliar GPU. These devices also cache fewer courses and vehicles.
+
 ## 1.96.1
 
 - Steering servos are about 2 dB louder while the wheels turn. Gear changes keep their previous volume.
