@@ -103,7 +103,10 @@ function shell(p,paint,white){
    for(let i=1;i<24;i++)loop.push(add(...bend(w-2*w*i/24,b,z)))
    const [mw,my,mh]=front?MOUTH:[12,17.5,2]
    const goal=loop.map(k=>{
-     const x=xyz[3*k],y=xyz[3*k+1]-my,a=Math.atan2(y/(y>0?front?5:7:front?8:5),x/w),c=cos(a),s=sin(a),q=(abs(c)**5+abs(s)**5)**-.2
+     const x=xyz[3*k]
+     // The headlamp pods run to the sides of the mouth. Aimed at its top edge,
+     // the panel would cut across the dip and stand above the bonnet.
+     const y=(xyz[3*k+1]-my)*(front&&xyz[3*k+1]>my?1-.9*smooth(12.5,18.5,abs(x)):1),a=Math.atan2(y/(y>0?front?5:7:front?8:5),x/w),c=cos(a),s=sin(a),q=(abs(c)**5+abs(s)**5)**-.2
      return [mw*c*q,my+mh*s*q]
    })
    let last=loop
@@ -136,7 +139,7 @@ function shell(p,paint,white){
  const e=.03,u=new T.Vector3(),v=new T.Vector3()
  rows.forEach((row,i)=>{
    const z=zs[i]
-   if(z<NOSE+6||z>TAIL-7)return
+   if(z<NOSE+.05||z>TAIL-7)return
    row.forEach((k,j)=>{
      const x=xyz[3*k],y=xyz[3*k+1],side=min(j,cols-1-j)<FLANK,s=sign(x)||1
      const at=(a,b)=>side?flank(s,y+a,z+b):top(x+a,z+b)
@@ -294,7 +297,7 @@ function build(){
  // Egg-crate bars, the bright inner frame and the octagon.
  const grid=(x,y,back)=>{const [X,Y,z]=bend(x,y,NOSE);return [X,Y,z+back]}
  const inside=x=>MOUTH[2]*(1-abs(x/MOUTH[0])**5)**.2-.15
- sheet(p,m.dark,range(16,24,3).map(y=>range(16.4,-16.4,14).map(x=>grid(x,y,3))))
+ sheet(p,m.dark,[[15.8,.9],[16,3],[24,3]].map(([y,back])=>range(16.4,-16.4,14).map(x=>grid(x,y,back))))
  for(let i=-3;i<=3;i++)line(m.satin,.13,range(-15.3,15.3,14).map(x=>grid(x,MOUTH[1]+i*.95*min(1,inside(x)/2.9),.75)))
  for(let i=-13;i<=13;i++){const x=i*1.15,h=inside(x);box(p,m.satin,...grid(x,MOUTH[1],1.1),.16,2*h,.7)}
  const frame=range(0,2*PI,44).map(a=>{const c=cos(a),d=sin(a),q=(abs(c)**5+abs(d)**5)**-.2;return grid(13.9*c*q,MOUTH[1]+.1+1.95*d*q,.35)})
@@ -307,7 +310,7 @@ function build(){
  for(const s of [-1,1]){
   // Headlamp: painted wing pod, chrome bezel, fluted sealed beam.
   const [cx,y]=LAMP,x=s*cx,z=bend(cx,y,NOSE)[2]-1.1
-  const pod=mesh(p,new T.LatheGeometry([[3.95,0],[4.15,.2],[4.23,.8],[4.25,3.4]].map(v=>new T.Vector2(...v)),48),m.paint,x,y,z);pod.rotation.x=PI/2
+  const pod=mesh(p,new T.LatheGeometry([[3.95,0],[4.15,.2],[4.23,.8],[4.25,1.6]].map(v=>new T.Vector2(...v)),48),m.paint,x,y,z);pod.rotation.x=PI/2
   const lamp=group(p,x,y,z);lamp.rotation.y=PI;lamp.scale.setScalar(.93)
   mesh(lamp,new T.LatheGeometry([[4.42,-.2],[4.4,.35],[4.1,.8],[3.6,.95],[3.45,.6],[3.4,0]].map(v=>new T.Vector2(...v)),48),m.chrome).rotation.x=PI/2
   disc(lamp,m.steel,0,0,.1,3.5,.1,40)
@@ -385,7 +388,7 @@ const DECAL={x:27.2,low:5.7,high:16.9,line:9.6,at:18.2,r:4.75}
 function sideDecals(p,m,s){
  const {x:end,low,high,line,at,r}=DECAL,W=4096,k=W/(2*end),H=Math.round((high-low)*k)
  // The band wraps from the sill over the wing to the bonnet.
- const z0=-18.2,z1=-12.3,wrap=z=>[...range(0,.985,26).map(t=>flank(s,5.6+(crestAt(z)-5.6)*sin(PI/2*t),z,.04)),...range(0,1,7).map(t=>top(s*(rail(z)+(15.3-rail(z))*t),z,.04))]
+ const z0=-18.2,z1=-12.3,wrap=z=>[...range(0,.985,26).map(t=>flank(s,5.6+(crestAt(z)-5.6)*sin(PI/2*t),z,.04)),...range(0,1,7).map(t=>top(s*(rail(z)+(15.3-rail(z))*t),z,.04+.12*sin(PI*min(1,2*t)/2)))]
  const strips=range(z0,z1,5).map(wrap)
  sheet(p,m.vinyl,strips[0].map((_,i)=>(s>0?[...strips].reverse():strips).map(q=>q[i])))
  const map=texture(W,H,c=>{
