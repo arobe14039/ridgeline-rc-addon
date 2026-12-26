@@ -74,7 +74,10 @@ import {createCrowd} from './crowd.js'
 import {driverOf} from './motorbike.js'
 import {STEP,collideRigs,supportOnRigs} from './physics.js'
 import * as T from './node_modules/three/build/three.module.js'
-const graphicsKey='ridgeline.graphics'
+// Levels picked before 1.84.0 were under ridgeline.graphics. They are dropped
+// once, at Alex's request, so every device opens on Auto.
+const graphicsKey='ridgeline.level'
+try{localStorage.removeItem('ridgeline.graphics')}catch{}
 // Auto starts on the level that suits the device and remembers when it had to
 // step down. A level picked by hand is kept.
 const autoKey='ridgeline.auto'

@@ -14,6 +14,7 @@ const url=process.env.GAME_URL||'http://localhost:3000',only=process.env.ONLY?.s
    if(init)await page.addInitScript(init,arg)
    await page.route('**/game.js',async r=>{const response=await r.fetch();await r.fulfill({response,body:await response.text()+`
 window.go=i=>socket.send(JSON.stringify({revision:arrival?.room.revision??revision,course:i}))
+window.pickLevel=setGraphics
 window.look=()=>({course,busy:!!arrival||joining,preset,choice:picked,built:stages.map((s,i)=>+(i?!!s:!!rockHeight)).join(''),textures:gl.info.memory.textures,geometries:gl.info.memory.geometries,limit:gl.capabilities.maxTextureSize,note:document.querySelector('#cableStatus').textContent})
 const loser=gl.getContext().getExtension('WEBGL_lose_context');window.context=()=>loser`})})
    if(route)await route(page)
@@ -33,6 +34,17 @@ const loser=gl.getContext().getExtension('WEBGL_lose_context');window.context=()
      assert.equal(again.built,'00100')
      console.log('tablet',JSON.stringify([first,again]))
      assert.ok(again.textures<=first.textures+6&&again.geometries<=first.geometries+30,'a second visit holds no more than the first')
+     await page.context().close()
+   },
+   // A level from before 1.84.0 gives way to Auto. One picked since then is kept.
+   async forget(){
+     const page=await open({init:()=>{if(!sessionStorage.seen){sessionStorage.seen=1;localStorage['ridgeline.graphics']='ultra'}}})
+     assert.equal((await page.evaluate(()=>look())).choice,'auto')
+     assert.equal(await page.evaluate(()=>localStorage.getItem('ridgeline.graphics')),null)
+     await page.evaluate(()=>pickLevel('medium'))
+     await page.reload()
+     await page.waitForFunction(()=>window.look&&!look().busy)
+     assert.deepEqual(await page.evaluate(()=>[look().choice,look().preset]),['medium','medium'])
      await page.context().close()
    },
    async computer(){
@@ -62,7 +74,7 @@ const loser=gl.getContext().getExtension('WEBGL_lose_context');window.context=()
    },
    // The last page was closed by the browser and not by the player.
    async crash(){
-     const init=()=>{if(!sessionStorage.seen){sessionStorage.seen=1;localStorage['ridgeline.graphics']='high';sessionStorage['ridgeline.open']=JSON.stringify({level:'high',at:Date.now()-5000})}}
+     const init=()=>{if(!sessionStorage.seen){sessionStorage.seen=1;localStorage['ridgeline.level']='high';sessionStorage['ridgeline.open']=JSON.stringify({level:'high',at:Date.now()-5000})}}
      const page=await open({init})
      const s=await page.evaluate(()=>look())
      assert.equal(s.preset,'medium');assert.match(s.note,/closed unexpectedly/)

@@ -11,7 +11,7 @@ const only=process.env.ONLY
    const page=await b.newPage({viewport:{width,height}})
    page.setDefaultTimeout(100000)
    page.on('pageerror',e=>errors.push(room+': '+e.stack))
-   await page.addInitScript(level=>{localStorage['ridgeline.graphics']=level},graphics)
+   await page.addInitScript(level=>{localStorage['ridgeline.level']=level},graphics)
    await page.route('**/game.js',async r=>{
      const response=await r.fetch()
      let body=(await response.text()).replace('DOWNLOAD=20000','DOWNLOAD=1500')

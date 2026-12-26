@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.84.0
+
+- Every device opens on **Auto** graphics once after this update, whatever level it had before. Pick another level in **Settings** afterwards and it is kept.
+
 ## 1.83.0
 
 - **Lighter on memory.** Courses and vehicles you leave are now released. After a tour of all five courses the game holds less than half the graphics memory it did.
