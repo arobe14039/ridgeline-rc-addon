@@ -4,7 +4,7 @@ import * as T from 'three'
 import {cragjack as spec} from './models.js'
 import {mat} from './vehicle.js'
 import {word} from './livery.js'
-import {finishes,range,group,box,bake,sweep,rod,bar,pair,hose,ball,lathe,barrel,screw,plate,tire,sidewall,turned,shock,shockLinks,link,linkRows,battery,motor,esc,servo,driver,sheetOf,liveryPaint,small,key,area,assemble} from './rigkit.js'
+import {finishes,range,group,box,bake,sweep,rod,bar,pair,hose,ball,lathe,barrel,screw,plate,tire,sidewall,turned,shock,shockLinks,link,linkRows,battery,motor,esc,servo,driver,sheetOf,liveryPaint,stickers,small,key,area,assemble} from './rigkit.js'
 const {PI,sin,cos,abs,hypot,atan2}=Math,tau=2*PI
 const HUB=70,AXLE=177
 // ---- Skins: folded sheet panels bolted to the cage ------------------------------
@@ -16,11 +16,11 @@ const doorArt=left=>c=>{
  shards(c,key.paint,[[[-120,-6],[-120,98],[-70,98],[-78,60],[-52,66],[-58,38],[-24,44],[-40,20],[-2,22],[-18,-6]]])
  shards(c,key.accent,[[[-78,60],[-52,66],[-58,38],[-24,44],[-40,20],[-2,22],[-18,-6],[-9,-6],[10,27],[-29,25],[-12,50],[-50,46],[-43,74],[-70,69],[-62,98],[-70,98]]])
  shards(c,key.second,[[[-112,8],[-84,14],[-98,22]],[[-104,62],[-92,40],[-88,56]],[[-66,10],[-48,8],[-56,18]]]);shards(c,key.paint,[[[58,60],[80,40],[86,58],[70,74]],[[66,-2],[84,14],[80,-4]]])
- c.restore();c.save();c.rotate(-S*.085);word(c,'CRAGJACK',left?-52:-54,13,106,24,key.second,{weight:.2,lean:.16,curl:.8});c.restore()
+ c.restore();c.save();c.rotate(-S*.085);word(c,'CRAGJACK',left?-52:-54,13,106,24,key.second,{weight:.2,lean:.16,curl:.8});stickers(c,left?-37:-6,3.5,7,['TUMBLE TIRES'],62);c.restore()
 }
 const hoodArt=c=>{
  c.fillStyle=key.paint;c.fillRect(-60,-70,120,140);shards(c,key.black,[[[-60,70],[60,70],[60,30],[34,44],[26,18],[8,40],[-6,14],[-20,42],[-34,22],[-60,36]]]);shards(c,key.accent,[[[-60,36],[-34,22],[-20,42],[-6,14],[8,40],[26,18],[34,44],[60,30],[60,24],[36,36],[26,10],[8,32],[-6,6],[-20,34],[-36,15],[-60,30]]])
- word(c,'4',-13,-50,28,46,key.second,{weight:.25,lean:.12})
+ word(c,'4',-17,-52,36,46,key.second,{weight:.17,lean:.1})
 }
 const roofArt=c=>{c.fillStyle=key.black;c.fillRect(-50,-50,100,100);shards(c,key.paint,[[[-50,50],[50,50],[50,22],[22,30],[10,8],[-10,28],[-26,12],[-50,24]]]);word(c,'CRAGJACK',-35,-24,70,13,key.second,{weight:.22,lean:.15})}
 const tailArt=c=>{c.fillStyle=key.black;c.fillRect(-45,-5,90,60);word(c,'EAT ROCKS',-31,14,62,13,key.accent,{weight:.22,lean:.15})}

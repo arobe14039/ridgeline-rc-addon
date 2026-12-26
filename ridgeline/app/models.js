@@ -191,7 +191,7 @@ export const cragjack=design({
 })
 // Long-travel desert race truck: arms in front, live axle behind.
 export const baron=design({
- id:'dust-baron',voice:'bigblock',slide:{angle:.44,loose:.8},
+ id:'dust-baron',voice:'bigblock',eager:true,slide:{angle:.44,loose:.8,turn:8},
  tuned:{mass:3.9,high:1.48,low:1.15,thrust:1.35,grip:.1,rate:1.2,damping:.5,loss:.8,ramp:1.4},
  body:'desert',unit:.0062,color:0xd9601a,massDrop:.26,handling:{flex:.1,expo:.2,center:1.15,hold:1.1,roll:1.5},
  wheelbase:330,track:258,radius:58,width:42,ride:.3,sag:.16,up:.25,long:272,roof:264,inertia:[1.05,1.15,.55],

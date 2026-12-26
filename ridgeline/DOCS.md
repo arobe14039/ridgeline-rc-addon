@@ -299,6 +299,7 @@ Five vehicles designed for this game. They follow the proportions and working pa
 
 - **Wheelies** in Tall Order work as on the KDX200: keep the throttle on and pull back, with the **Down arrow** and **W**, the left stick down, or a slide down on the left of a touch screen. Push forward to drop the nose.
 - **Clay Comet 14** slides when you give full throttle with more than half steering. Ease off the throttle and it grips again. The wing presses it down the faster you go.
+- **Dust Baron 52** goes into a long slide by itself when you hold full throttle and full steering in free roam. Ease off either one and it grips again.
 - **Tall Order, Cragjack 4 and Dust Baron 52** have 4H and 4L and may enter every rock crawl. All five run the races and time trials, and drift with the drift button like every land vehicle.
 
 Every shock, link, axle and drive shaft moves with the wheels. The garage and the race builder fit them like the other cars.

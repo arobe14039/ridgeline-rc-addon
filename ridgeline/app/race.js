@@ -157,6 +157,6 @@ export function raceTune(model,parts){
  drive.high*=1+speed/100
  drive.thrust*=1+launch/100
  drive.grip*=1+grip/100
- return Object.freeze({...tuned,drive})
+ return Object.freeze({...tuned,eager:false,drive})
 }
 const RACE={high:13,thrust:1.35,grip:1.12,fade:.0035}
