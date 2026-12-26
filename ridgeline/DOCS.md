@@ -175,20 +175,26 @@ Use **Speed** under Settings to switch between MPH and KM/H. MPH is the default.
 
 Accounts are optional. Players find them under **Settings → Account**. Everything is free until the owner turns locks on.
 
+With email connected, a player signs in or joins with a code sent to their address and needs no password. Without it, accounts use a password. An account keeps builds, race setups, best times and a few game settings, and brings them to every device. Graphics, volume and text size stay with each device, and so does the path of a best time that is not in the top 3. A member's name cannot be used by anyone else.
+
+With locks on, guests see what a free account opens, are invited to join after a top 3 time, after their third race and after building a car (once each), and keep their best times on their own device. The shared leaderboard is then for members. A guest's times join it when they sign up.
+
 ### The control room
 
 Open the Ridgeline RC page in Home Assistant, turn on **Show in sidebar** and pick **Ridgeline** in the sidebar. The first person to open it owns it. Others with a Home Assistant login need the owner's permission, under **Settings** in the control room. It cannot be reached from the game's own address.
 
 - **Overview**: the main switch for locks, what is left to do before selling, visits, members and sales.
 - **Members**: search, edit, block, delete, mark as tester, give or take back unlocks and make password reset codes.
-- **Content**: each vehicle and course is Free, For sale or Hidden. Summit 01 and the Kitchen are always free, and each race cup keeps at least one free vehicle.
-- **Packs and prices**: what players buy. One payment, no subscription.
+- **Content**: each vehicle and course is Free, Members (free with an account), For sale or Hidden. **Use the suggested split** sets them all at once. Summit 01 and the Kitchen are always free, and each race cup keeps at least one free vehicle.
+- **Packs and prices**: what players buy. One payment, no subscription. A few packs are there as drafts, not on sale.
 - **Sales**: every payment, with refunds and a download.
 - **Playing now**, **Best times**, **Settings** and **Activity**.
 
 While locks are on, what is **For sale** is not in the vehicle and course lists of a player who does not own it. It is in the **Shop**, on the home screen and in the Vehicle and Course tabs. The Shop shows each pack with pictures and its price. What you buy joins the lists right away. With **Testers only**, just the accounts you mark as testers get the Shop. All others keep everything for free.
 
 Races still visit a course that is for sale. A driver who has unlocked a course can take the whole room there.
+
+To see the game as a new player will, choose **Testers only** and open the address under **See it as a guest** in a private browser window.
 
 ### Turning payments on
 

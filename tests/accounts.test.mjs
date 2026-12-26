@@ -16,6 +16,7 @@ const WebSocket=require('../ridgeline/app/node_modules/ws')
 const {createMembers,passwordProblem,cleanEmail}=require('../ridgeline/app/members.cjs')
 const {csv}=require('../ridgeline/app/admin.cjs')
 const {catalog,keyOf}=require('../ridgeline/app/catalog.js')
+const {mailbox}=require('./mailbox.cjs')
 const app=fileURLToPath(new URL('../ridgeline/app/',import.meta.url))
 const folder=()=>fs.mkdtempSync(path.join(os.tmpdir(),'rc-'))
 const words='purple tractor sings loudly'
@@ -219,7 +220,7 @@ test('testers see locks first, and the server holds them',async()=>{
  assert.equal(await mine(),3);race.send({race:{car:7}});assert.equal(await mine(),3);race.send({race:{car:6}});assert.equal(await mine(),6)
  race.close()
  // A gift opens it, also on the running connection.
- const {packs}=await ok(alex.get('packs'))
+ const packs=(await ok(alex.get('packs'))).packs.filter(p=>p.active)
  await ok(alex.post('give',{id:annId,pack:packs[0].id}))
  assert.deepEqual((await ann.state()).locked,[])
  seatA.drive(7,11);assert.ok(await seatB.until(m=>Array.isArray(m)&&m.some(r=>r[1]===11)))
@@ -258,7 +259,7 @@ test('buying, refunds and practice money',async()=>{
  const pay=await stripe(),data=folder(),secret='whsec_test'
  let server=await start(data,{STRIPE_API:pay.url,RC_STRIPE_KEY:'sk_test_abc',RC_STRIPE_WEBHOOK_SECRET:secret})
  const alex=server.owner(),ann=server.browser(),bob=server.browser()
- await ok(ann.post('signup',person('ann@example.com')));await ok(bob.post('signup',person('bob@example.com')))
+ await ok(ann.post('signup',person('ann@example.com')));await ok(bob.post('signup',person('bob@example.com','Bob')))
  await ok(alex.post('content',{key:'vehicle:apex-27',state:'paid'}))
  await ok(alex.post('pack',{name:'Drift',about:'',price:499,active:true,items:['vehicle:apex-27']}))
  await ok(alex.post('settings',{address:'https://play.example.com/some/page'}))
@@ -313,7 +314,7 @@ test('refunds made in Stripe are found without a message, and unpaid checkouts s
  let t=Date.now()
  const m=createMembers(dir,{now:()=>t}),payments=createPayments({key:'sk_live_x'}),accounts=createAccounts({members:m,mail:{ready:false},payments}),ann=await m.signUp(person('ann@example.com'))
  m.setState('vehicle:apex-27','paid');m.savePack({name:'Drift',price:499,items:['vehicle:apex-27'],active:true})
- const p=m.newPurchase(ann,m.packs[0],true),c=await payments.checkout({purchase:p,email:ann.email,address:'https://x.example',managed:false});m.attach(p.id,c.session,c.url)
+ const p=m.newPurchase(ann,m.packs.find(p=>p.active),true),c=await payments.checkout({purchase:p,email:ann.email,address:'https://x.example',managed:false});m.attach(p.id,c.session,c.url)
  await accounts.sweep();assert.equal(m.owned(ann).keys.size,0)
  pay.pay(c.session);await accounts.sweep();assert.equal(m.owned(ann).keys.size,1)
  pay.payments.get('pi_'+c.session).disputed=true
@@ -327,4 +328,118 @@ test('a damaged file is put back from the last copy',async()=>{
  await m.signUp(person('ann@example.com'));m.tidy();m.close()
  fs.writeFileSync(dir+'/members.db','not a database at all, sorry'.repeat(500))
  m=createMembers(dir);assert.ok(m.ok);assert.ok(m.byEmail('ann@example.com'));m.close()
+})
+
+test('an emailed code is enough to join, come back and leave',async()=>{
+ const mail=await mailbox(),server=await start(folder(),mail.env),ann=server.browser(),email='ann@example.com'
+ assert.equal((await ann.post('enter',{email:'nope'})).status,400)
+ await ok(ann.post('enter',{email}));const code=mail.codes.get(email);assert.match(code,/^\d{6}$/)
+ assert.equal((await ann.post('redeem',{email,code:code==='000000'?'111111':'000000'})).status,400)
+ const {ticket}=await ok(ann.post('redeem',{email,code}))
+ assert.match(ticket,/^[A-Z]{10}$/);assert.equal((await ann.state()).member,null,'no account before the name')
+ assert.equal((await ann.post('redeem',{email,code})).status,400,'a code works once')
+ assert.equal((await ann.post('join',{email,ticket,name:'Ann',year:new Date().getFullYear()-9})).status,403)
+ assert.equal((await ann.post('join',{email:'other@example.com',ticket,name:'Ann',year:1990})).status,400,'only for the address that got the code')
+ const made=await ok(ann.post('join',{email,ticket,name:'Ann',year:1990}))
+ assert.deepEqual([made.member.name,made.member.verified,made.member.password],['Ann',true,false])
+ // A second device signs in with a code and needs nothing else.
+ const phone=server.browser();await ok(phone.post('enter',{email}))
+ assert.equal((await ok(phone.post('redeem',{email,code:mail.codes.get(email)}))).member.name,'Ann')
+ // No password can open it, not even an empty one.
+ for(const password of ['',null,'null',words])assert.equal((await server.browser().post('login',{email,password})).status,401)
+ // Leaving takes a code of its own.
+ assert.equal((await ann.post('delete',{old:''})).status,400)
+ await ok(ann.post('sure'));await ok(ann.post('delete',{code:mail.codes.get(email)}));assert.equal((await phone.state()).member,null)
+ await server.stop();mail.close()
+})
+
+test('a player name belongs to one member',async()=>{
+ const server=await start(),ann=server.browser(),bob=server.browser(),alex=server.owner()
+ await ok(ann.post('signup',person('ann@example.com','Dusty Otter')))
+ assert.equal((await bob.post('signup',person('bob@example.com','dusty  OTTER'))).status,409)
+ await ok(bob.post('signup',person('bob@example.com','Bob')));assert.equal((await bob.post('name',{name:'Dusty Otter'})).status,409)
+ const free=async(b,name)=>(await b.go('/name.json?name='+encodeURIComponent(name))).data.free
+ assert.deepEqual([await free(bob,'DUSTY otter'),await free(ann,'Dusty Otter'),await free(bob,'Someone')],[false,true,true])
+ // A guest under that name gets another one, and is told. The member keeps it.
+ const guest=await seat(server,null,'room=n&driver=Dusty%20Otter'),own=await seat(server,ann,'room=n&driver=Dusty%20Otter')
+ assert.match((await guest.until(m=>m.notice)).notice,/A member has the name Dusty Otter/)
+ const names=Object.values((await own.until(m=>m.names&&Object.keys(m.names).length===2)).names)
+ assert.equal(names.filter(n=>n==='Dusty Otter').length,1);assert.ok(names.every(n=>n.length<=16))
+ // Signing in on the open connection gives the name back.
+ guest.send({pass:(await ann.state()).pass});assert.ok(await own.until(m=>m.names&&Object.values(m.names).every(n=>n==='Dusty Otter')))
+ guest.close();own.close()
+ const card=(await ok(alex.get('members?q=bob@'))).list[0]
+ assert.equal((await alex.post('edit',{...card,name:'Dusty Otter'})).status,400)
+ // It is free again once the account is gone.
+ await ok(ann.post('delete',{old:words}));await ok(bob.post('name',{name:'Dusty Otter'}))
+ await server.stop()
+})
+
+const events=(await import('../ridgeline/app/trials.js')).events,{createSync}=await import('../ridgeline/app/sync.js'),{MAX_VALUE}=await import('../ridgeline/app/saves.js')
+const lapOf=(time,event=events[0],extra={})=>JSON.stringify({version:event.version,time,splits:[1],build:[0],...extra})
+function device(b,values={}){
+ const map=new Map(Object.entries(values)),store={get length(){return map.size},key:i=>[...map.keys()][i],getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,String(v)),removeItem:k=>map.delete(k)}
+ return {map,store,saves:createSync({store,async post(action,body){const r=await b.post(action,body);if(r.status!==200)throw Error(r.data?.error);return r.data}})}
+}
+test('builds, best times and settings follow an account',async()=>{
+ const server=await start(),ann=server.browser(),bob=server.browser(),id='trial:'+events[0].id+':apex-27',other='trial:'+events[1].id+':apex-27'
+ const a='a'.repeat(32),b='b'.repeat(32),long='x'.repeat(50000)
+ const {member}=await ok(ann.post('signup',person('ann@example.com')))
+ const pc=device(ann,{driverId:a,'build:apex-27':'[1]',[id]:lapOf(60,events[0],{path:long}),volume:'.5','ridgeline.level':'high'})
+ assert.equal((await pc.saves.run(member.id)).size,0);assert.ok(!pc.saves.changed())
+ // A phone that was used before: its slower time and its build give way, its new things are added.
+ const phoneB=server.browser();await ok(phoneB.post('login',person('ann@example.com')))
+ const phone=device(phoneB,{driverId:b,timesSent:'{}','build:apex-27':'[2]','build:summit-01':'[3]',[id]:lapOf(70,events[0],{path:long}),[other]:lapOf(40,events[1])})
+ const got=await phone.saves.run(member.id)
+ assert.deepEqual([...got].sort(),['build:apex-27','driverId',id].sort())
+ assert.deepEqual([phone.map.get('driverId'),phone.map.get('build:apex-27'),JSON.parse(phone.map.get(id)).time,phone.map.has('timesSent'),phone.map.has('volume')],[a,'[1]',60,false,false])
+ assert.deepEqual([...await pc.saves.run(member.id)].sort(),['build:summit-01',other].sort());assert.equal(JSON.parse(pc.map.get(id)).path,long,'the driven path stays')
+ // Later changes win, a slower time never does.
+ phone.map.set('build:apex-27','[9]');phone.map.set(id,lapOf(65));assert.ok(phone.saves.changed())
+ await phone.saves.run(member.id);assert.equal(JSON.parse(phone.map.get(id)).time,60)
+ await pc.saves.run(member.id);assert.equal(pc.map.get('build:apex-27'),'[9]')
+ // Changed while the answer is on its way: the newer value stays and goes next.
+ pc.map.set('rig','summit-01');const slow=pc.saves.run(member.id);pc.map.set('rig','apex-27');await slow
+ assert.equal(pc.map.get('rig'),'apex-27');assert.ok(pc.saves.changed());await pc.saves.run(member.id);await phone.saves.run(member.id);assert.equal(phone.map.get('rig'),'apex-27')
+ // Someone else signs in on this device and takes nothing along.
+ const bobs=(await ok(bob.post('signup',person('bob@example.com','Bob')))).member,shared=device(bob,Object.fromEntries(pc.map))
+ await shared.saves.run(bobs.id);assert.ok(!shared.map.has(id)&&!shared.map.has('build:apex-27'));assert.equal(shared.map.get('volume'),'.5')
+ // Junk is not kept.
+ const junk=(await ok(ann.post('save',{since:0,items:{evil:'1','build:x':'y'.repeat(MAX_VALUE+1),driverId:'zz',[id]:'{"time":-1}','build:ok':'[4]'}}))).saved
+ const copy=(await ann.go('/account/export')).data.saved
+ assert.ok(junk&&copy['build:ok']&&!copy.evil&&!copy['build:x']&&copy.driverId===a)
+ assert.equal((await server.browser().post('save',{since:0,items:{}})).status,401)
+ await server.stop()
+})
+
+test('a guest preview shows locks, gifts and the members’ leaderboard',async()=>{
+ const server=await start(),alex=server.owner(),ann=server.browser()
+ // The packs of the plan wait as drafts, and only once.
+ const packs=(await ok(alex.get('packs'))).packs;for(const name of ['Sky Pack','Track Pack','Everything Pack'])assert.equal(packs.filter(p=>p.name===name&&!p.active).length,1)
+ await ok(alex.post('removePack',{id:packs[0].id}))
+ await ok(alex.post('plan'));await ok(alex.post('pack',{...packs.find(p=>p.name==='Everything Pack'),items:(await ok(alex.get('content'))).items.filter(i=>i.state==='paid').map(i=>i.key),active:true}))
+ const preview=headers=>({headers:{Cookie:'rc_preview=1',...headers}})
+ const look=async()=>(await fetch(server.url+'/account.json',preview())).json()
+ assert.deepEqual([(await look()).locked,(await look()).live],[[],false],'nothing while locks are off')
+ await ok(alex.post('mode',{mode:'test'}))
+ const guest=await look();assert.ok(guest.preview&&guest.live&&guest.perks.includes('course:red-rock')&&guest.locked.includes('vehicle:swift-a1')&&guest.locked.includes('course:red-rock'))
+ assert.deepEqual([(await server.browser().state()).locked,(await server.browser().state()).live],[[],false],'only for who asks')
+ assert.match((await fetch(server.url+'/?preview=guest')).headers.get('set-cookie'),/rc_preview=1/)
+ // Times: a guest keeps them, a member shares them.
+ const event=events[0],lap={event:event.id,version:event.version,vehicle:'apex-27',time:99,splits:event.gates.slice(1).map((_,i)=>i+1),build:[],path:null,player:'c'.repeat(32),name:'Cat'}
+ const send=(headers,body=lap)=>fetch(server.url+'/times',{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(body)}).then(r=>r.status)
+ const board=async cookie=>(await fetch(server.url+'/times.json?course='+event.course,{headers:{Cookie:cookie}})).json()
+ assert.equal(await send({Cookie:'rc_preview=1'}),403);assert.equal((await board('rc_preview=1')).closed,true)
+ await ok(ann.post('signup',person('ann@example.com','Cat')))
+ const both=ann.cookie+'; rc_preview=1';assert.equal(await send({Cookie:both}),204)
+ const seen=await board(both);assert.equal(seen.closed,false);assert.equal(seen.boards[event.id][0].name,'Cat')
+ const member=await (await fetch(server.url+'/account.json',{headers:{Cookie:both}})).json();assert.ok(!member.locked.includes('course:red-rock')&&member.locked.includes('vehicle:swift-a1')&&!member.perks.length)
+ // Without locks a guest still shares, but not under a member's name.
+ assert.equal(await send({},{...lap,player:'d'.repeat(32),time:98}),204);assert.equal((await board('')).boards[event.id][0].name,'Cat ddd')
+ // Times from before joining move to the account's own seat, the faster one stays.
+ await ok(ann.post('save',{since:0,items:{driverId:'c'.repeat(32)}}));await ok(ann.post('save',{since:0,was:'d'.repeat(32),items:{driverId:'d'.repeat(32)}}))
+ const rows=(await ok(alex.get('times'))).list;assert.deepEqual(rows.map(r=>[r.player[0],r.time,r.name]),[['c',98,'Cat']])
+ await server.stop()
+ const again=await start(server.data),after=(await ok(again.owner().get('packs'))).packs;assert.ok(!after.some(p=>p.name===packs[0].name),'a removed draft stays away')
+ await again.stop()
 })

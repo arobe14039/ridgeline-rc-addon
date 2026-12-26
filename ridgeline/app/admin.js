@@ -83,6 +83,7 @@ const pages={
          if(mode==='off'&&!await ask('Make everything free?','All locks open for everyone. What people bought stays theirs.','Turn off',false))return
          act('mode',{mode})
        },{'aria-pressed':String(d.mode===mode)})))),
+     card('See it as a guest',el('p',{class:'dim'},d.mode==='test'?'Open this address in a private browser window. It shows the game to a new player the way it will be with locks on. To stop, close the window or use Settings in the game.':'Choose Testers only first. Then you can see the game as a new player will, before anyone else does.'),d.mode==='test'&&el('p',{},el('code',{style:'overflow-wrap:anywhere;user-select:all'},gameAt(d.address)+'?preview=guest'))),
      card(left.length?'Before you can sell: '+(d.checklist.length-left.length)+' of '+d.checklist.length+' done':'Ready to sell',el('ol',{class:'steps'},d.checklist.map(c=>el('li',{},el('i',{class:c.done?'good':'dim','aria-label':c.done?'Done':'To do'},c.done?'✓':'○'),el('div',{},el('b',{},c.title),el('p',{class:'dim small'},c.detail)),!c.done&&button('Open',()=>show(c.where)))))),
      el('div',{class:'tiles'},[[d.playing,'playing now'],[d.members,'members, '+d.fresh+' new this week'],[money(d.month.total,d.currency),plural(d.month.n,'sale')+' in 30 days'],[money(d.total.total,d.currency),plural(d.total.n,'sale')+' in all']].map(([n,t])=>el('div',{class:'card tile'},el('b',{},String(n)),el('span',{class:'dim'},t)))),
      el('p',{class:'dim small'},'Sales are without tax and before Stripe’s fees. Practice payments do not count.'),
@@ -105,20 +106,22 @@ const pages={
    const d=await load('content')
    const section=(kind,title)=>[el('h2',{},title),el('div',{class:'items'},d.items.filter(i=>i.kind===kind).map(i=>el('section',{class:'card item'},el('img',{class:kind==='course'?'photo':'',src:'pictures/'+i.picture,alt:'',loading:'lazy'}),
      el('div',{},el('h3',{},i.name),el('p',{class:'dim small'},'Picked '+plural(i.plays,'time')+' in 30 days'),i.state==='paid'&&el('p',{class:i.packs.length?'dim small':'bad small'},i.packs.length?'In '+i.packs.join(', '):'Not in a pack on sale yet')),
-     el('div',{class:'wide'},i.fixed?el('p',{class:'dim'},'Always free. The game starts with this one.'):el('div',{class:'pick',role:'group','aria-label':i.name},[['free','Free'],['paid','For sale'],kind==='vehicle'&&['hidden','Hidden']].filter(Boolean).map(([state,name])=>button(name,async()=>{
+     el('div',{class:'wide'},i.fixed?el('p',{class:'dim'},'Always free. The game starts with this one.'):el('div',{class:'pick',role:'group','aria-label':i.name},[['free','Free'],['member','Members'],['paid','For sale'],kind==='vehicle'&&['hidden','Hidden']].filter(Boolean).map(([state,name])=>button(name,async()=>{
        if(state===i.state)return
        if(state==='hidden'&&!await ask('Hide '+i.name+'?','Nobody can drive it until you show it again, not even people who bought it.','Hide'))return
        act('content',{key:i.key,state})
      },{'aria-pressed':String(state===i.state)})))),
      el('p',{class:'wide small'},el('span',{class:'tag '+({ask:'bad',own:'good'}[i.rights[0]]??'dim')},i.rights[1]),' ',i.rights[2]))))]
    const s=await load('settings')
-   return [card('What costs money',el('p',{class:'dim'},d.mode==='off'?'Locks are off, so everything is free for now. Your choices here count once you turn locks on in Overview.':'Changes count right away.'),el('p',{class:'dim'},'Races still visit a course that is For sale, so everyone gets a taste of it. Otherwise it is only in the Shop until a player buys it.')),
+   return [card('What costs money',el('p',{class:'dim'},d.mode==='off'?'Locks are off, so everything is free for now. Your choices here count once you turn locks on in Overview.':'Changes count right away.'),el('p',{class:'dim'},'Races still visit a course that is For sale, so everyone gets a taste of it. Otherwise it is only in the Shop until a player buys it.'),el('p',{class:'dim'},'Members means free for everyone who is signed in. Guests are told that a free account opens it.')),
+     card('The suggested split',el('p',{class:'dim'},'Sets everything below at once. Real-brand vehicles stay as they are.'),el('ul',{class:'small'},[['free','Free for everyone'],['member','Members'],['paid','For sale']].map(([state,name])=>el('li',{},el('b',{},name+': '),d.plan[state].join(', ')))),
+       el('div',{},button('Use the suggested split',async()=>{if(await ask('Use the suggested split?','This changes the vehicles and courses listed here. You can still change each one after.','Use it',false))act('plan')}))),
      ...section('vehicle','Vehicles'),...section('course','Courses'),
      card('Brand rights',el('p',{},'The notes above are a first look, not legal advice. Take them to a lawyer before you charge money.'),el('div',{},button(s.rightsReviewed?'Checked on '+s.rightsReviewed+'. Undo':'A lawyer has checked these',()=>act('settings',{rightsReviewed:!s.rightsReviewed}))))]
  }],
  packs:['Packs and prices',async()=>{
    const d=await load('packs')
-   return [card('Packs',el('p',{class:'dim'},'Players buy packs. A pack can hold one item or many, and is paid once. If you add something to a pack later, people who bought it get that too.'),el('div',{},button('New pack',()=>pack(d),{class:'main'}))),
+   return [card('Packs',el('p',{class:'dim'},'Drafts say Not on sale. Open one with Edit to put it on sale. Players buy packs. A pack can hold one item or many, and is paid once. If you add something to a pack later, people who bought it get that too.'),el('div',{},button('New pack',()=>pack(d),{class:'main'}))),
      el('div',{class:'items'},d.packs.map(p=>el('section',{class:'card stack'},el('div',{class:'row'},el('h2',{},p.name),el('span',{class:'tag right '+(p.active?'good':'dim')},p.active?'On sale':'Not on sale')),el('p',{},el('b',{},money(p.price,d.currency)),' · '+plural(p.sold,'sale')),p.about&&el('p',{class:'dim'},p.about),
        el('p',{class:'small'},p.items.map(key=>d.items.find(i=>i.key===key)?.name).join(', ')),el('div',{class:'row'},button('Edit',()=>pack(d,p)),button('Remove',async()=>{if(await ask('Remove '+p.name+'?','Nobody can buy it any more. People who bought it keep what was in it.','Remove'))act('removePack',{id:p.id})},{class:'risk right'}))))) ]
  }],
@@ -222,11 +225,12 @@ async function show(name,state){
  }catch(e){if(mine===turn){tab=name;main.replaceChildren(el('section',{class:'card stack'},el('p',{},e.message),el('div',{},button('Try again',()=>show(name,state)))))}}
  head()
 }
+const gameAt=address=>address?address+'/':'http://'+location.hostname+':3188/'
 async function head(){
  try{
    const s=await load('settings')
    $('mode').hidden=false;$('mode').textContent={off:'Everything is free',test:'Locks for testers',on:'Selling'}[s.mode]
-   $('play').href=s.address||'http://'+location.hostname+':3188/'
+   $('play').href=gameAt(s.address)
  }catch{}
 }
 $('tabs').append(...Object.entries(pages).map(([name,[title]])=>button(title,()=>show(name),{'data-tab':name})))

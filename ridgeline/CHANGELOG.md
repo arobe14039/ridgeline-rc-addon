@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.94.0
+## 1.95.0
 
 **Races have a Kitchen track of their own: the Kitchen Grand Prix.**
 
@@ -11,6 +11,23 @@
 - Start lights, a pit lane, a toy crowd that hops as you pass, popping toast, bubbles, butterflies, a toy train and planes overhead.
 - Computer drivers know the new track at every level.
 - Free roam has not changed. The Kitchen Cup, its time trial and its best times are where they were.
+
+## 1.94.0
+
+**A free account is now worth having.**
+
+- An account saves your builds, race setups, best times and a few game settings, and brings them to every device. Graphics, volume and text size stay with each device.
+- **Join or sign in with a code** sent to your email, without a password. This needs email to be connected in Home Assistant. Until then, accounts use a password as before.
+- **Your name is yours.** Nobody else can race under a member's name.
+- Signing out leaves the device as new, after saving everything to the account.
+
+For the owner. Players see none of this until locks are on:
+
+- **Content** has a new choice, **Members**: free for everyone who is signed in. **Use the suggested split** sets who gets what in one press.
+- Guests see what a free account opens, and are invited to join after a top 3 time, a third race and a finished build. Each invitation shows once.
+- The shared leaderboard is for members. Guests keep their times on their device, and those count as soon as they join.
+- The **Sky Pack**, **Track Pack** and **Everything Pack** wait under **Packs and prices** as drafts, not on sale.
+- **See it as a guest** under **Overview** shows the game to you the way a new player will see it.
 
 ## 1.93.1
 
