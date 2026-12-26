@@ -149,6 +149,32 @@ export const kdx=defineVehicle({
  inertia:[.3,.27,.085],halfLength:42*bikeInch,halfWidth:.17,roof:50*bikeInch-bikeRide-bikeHub,
  shell:falls.map(([x,y,z,r])=>[x*bikeInch,y*bikeInch-bikeRide-bikeHub,z*bikeInch,r*bikeInch])
 })
+// ---- The game's own RC designs, drawn in millimeters of the model at `unit` each.
+// Shell rows are [x, height above the ground, z, radius] on one side of the car.
+const design=({unit,wheelbase,track,rearTrack=track,radius,width,ride,sag,up,long,roof,shell,...config})=>{
+ const base=ride+radius*unit
+ return defineVehicle({...config,unit,wheelbase:wheelbase*unit,track:track*unit,rearTrack:rearTrack*unit,radius:radius*unit,width:width*unit,
+  ride,droop:ride+sag,bump:ride-up,spring:9.81/(4*sag),offset:0,halfLength:long*unit,roof:roof*unit-base,
+  shell:shell.flatMap(([x,y,z,r])=>(x?[-1,1]:[1]).map(s=>[s*x*unit,y*unit-base,z*unit,r*unit]))})
+}
+// Solid-axle monster truck with a diner on its mind.
+export const tallorder=design({
+ id:'tall-order',body:'monster',unit:.0058,color:0xc4161c,massDrop:.3,handling:{flex:.1,expo:.2,center:1.2,hold:1.1,roll:1.7},
+ wheelbase:343,track:290,radius:84,width:96,ride:.3,sag:.15,up:.2,long:236,roof:336,inertia:[1,1.1,.62],
+ shell:[[46,112,0,9],[46,112,-60,9],[46,112,60,9],[92,182,-215,12],[96,176,0,14],[92,182,210,12],[84,245,-190,10],[88,245,195,10],[66,318,-10,10],[66,318,42,10],[0,205,-230,12],[0,205,224,12]]
+})
+// Four-wheel-drive off-road race buggy.
+export const skitter=design({
+ id:'skitter-8',body:'buggy',road:true,buggy:true,unit:.0049,color:0x0fb0ab,massDrop:.13,
+ wheelbase:325,track:266,radius:57,width:43,ride:.16,sag:.07,up:.13,long:238,roof:128,inertia:[.62,.74,.22],
+ shell:[[26,32,-150,6],[52,32,-60,6],[56,32,20,6],[50,32,90,6],[24,34,150,6],[20,62,-168,8],[22,118,-150,8],[20,110,0,8],[24,122,158,8],[60,150,205,10],[24,52,190,8]]
+})
+// Winged dirt sprint car: rear-wheel drive and never quite straight.
+export const comet=design({
+ id:'clay-comet',body:'sprint',road:true,sprint:true,unit:.0058,color:0x1436a8,massDrop:.12,
+ wheelbase:262,track:196,rearTrack:206,radius:45,width:46,ride:.13,sag:.06,up:.1,long:210,roof:268,inertia:[.6,.7,.24],
+ shell:[[24,26,-120,6],[34,26,-30,6],[36,26,50,6],[26,30,120,6],[28,54,-165,8],[24,84,-60,8],[30,182,52,8],[30,180,8,8],[26,64,165,8],[84,212,-46,8],[84,238,60,8]]
+})
 // Stable multiplayer IDs, including the existing aircraft at index 2.
 export const fleet=[summit,cj7,k10,wrangler]
-export const vehicles=[summit,cj7,{...summit,id:'kestrel-h1',body:'heli'},racer,k10,{...summit,id:'swift-a1',body:'plane'},midget,gymkhana,sportsman,kdx,{...summit,id:'balsa-biplane',body:'plane'},wrangler,{...summit,id:'paper-plane',body:'plane'}]
+export const vehicles=[summit,cj7,{...summit,id:'kestrel-h1',body:'heli'},racer,k10,{...summit,id:'swift-a1',body:'plane'},midget,gymkhana,sportsman,kdx,{...summit,id:'balsa-biplane',body:'plane'},wrangler,{...summit,id:'paper-plane',body:'plane'},tallorder,skitter,comet]
