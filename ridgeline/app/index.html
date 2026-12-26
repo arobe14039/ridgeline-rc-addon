@@ -338,7 +338,7 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
 .prompts b{display:inline-grid;place-items:center;min-width:1.6rem;height:1.6rem;padding:0 .45rem;border-radius:.8rem;font:700 .8125rem/1 A;color:var(--ink);background:#e8edf2}
 .prompts .a{background:#7ed957}.prompts .b{color:#fff;background:#d8402f}.prompts .x{color:#fff;background:#236be0}.prompts .y{background:#ffc93c}
 .prompts kbd{min-width:1.6rem;height:1.6rem;padding:0 .4rem;font-size:.8125rem;border-radius:.35rem}
-.prompts .pad,.controller .prompts .keys,.touch:not(.controller) .prompts{display:none}.controller .prompts .pad{display:flex}
+.prompts .pad,.controller .prompts .keys,.touch:not(.controller) .prompts{display:none}.controller .prompts .pad{display:flex}.prompts .now,.controller:not(.turning) .prompts .now,.controller.turning .prompts .pad:not(.now){display:none}
 #panel{width:min(74rem,94vw);height:min(47rem,90vh);height:min(47rem,90dvh);max-height:none;padding:0;overflow:hidden;box-shadow:0 30px 90px #000a}
 #panel[open]{display:grid;grid-template:auto minmax(0,1fr) auto/14rem minmax(0,1fr);animation:menuIn .18s ease-out}
 @keyframes menuIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -380,6 +380,18 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
 #mbody button.choice{display:flex;align-items:center;gap:1rem;width:100%;min-height:3.25rem;margin:0;padding:.5rem 1rem;text-align:left;font:500 1.0625rem/1.25 A;border:1px solid #ffffff14;border-radius:.625rem;background:var(--raised)}
 .choice small{display:block;margin-top:.15rem;font:500 .875rem/1.3 A;letter-spacing:0;color:var(--dim)}
 .choice b{margin-left:auto;font:700 1.0625rem A;color:var(--hot-soft);text-align:right}
+.choice i{flex:none;display:grid;place-items:center;width:2.25rem;height:2.25rem;border-radius:.5rem;background:#ffffff14;font-style:normal}
+.choice i:after{content:'';width:.6rem;height:.6rem;border:solid currentColor;border-width:0 0 .16rem .16rem;transform:translateX(.12rem) rotate(45deg)}.choice b~i:after{transform:translateX(-.12rem) rotate(225deg)}
+.choice.turns{gap:.5rem!important}.choice.turns>span{margin-right:auto}.choice.turns b{margin:0;min-width:5.75rem;text-align:center}
+.touch:not(.controller) .choice i{width:2.75rem;height:2.75rem;margin:-.25rem 0}
+@media(hover:hover){.choice i:hover{background:var(--hot);color:var(--ink)}}
+/* A controller shows the arrows once A has opened the row. */
+.controller .choice:not(.open):not(:hover) i{visibility:hidden}
+#mbody button.choice.open{border-color:var(--hot);background:#4a2716}.choice.open i{background:var(--hot);color:var(--ink)}.choice.open b{color:#fff}
+#perfRoute.open{border-color:var(--hot);background:#4a2716}#perfRoute+i{display:none;font-style:normal;color:var(--hot-soft)}#perfRoute.open+i{display:inline}
+#ride .choice.turns{flex-wrap:wrap;justify-content:space-between;gap:.25rem!important;padding:.5rem}#ride .choice.turns>span{flex:1 0 100%;text-align:center;font-size:.9375rem;color:var(--dim)}#ride .choice.turns b{flex:1;min-width:0;font-size:1rem}
+.short #ride .choice i{width:2rem}.short #ride .choice.turns{padding:.35rem}.short #ride .choice b{font-size:.9375rem;line-height:1.05}
+.tiny .choice.turns{flex-wrap:wrap;justify-content:flex-end}.tiny .choice.turns>span{flex:1 1 auto}.tiny .choice.turns b{min-width:5.25rem}
 .choice.action b:after{content:'›';font-size:1.5rem;line-height:1}
 #mbody .grid button.choice{gap:.5rem;font-size:1rem}
 @media(hover:hover){#mbody button.choice:hover:enabled{background:#364454}}
@@ -944,7 +956,7 @@ body.testing :is(header,#joinLocal,#touch,#hints){display:none!important}
 <p id="perfResult"></p>
 <div class="actions"><button id="perfToggle">Show overlay</button><button id="perfExport">Save report</button><button id="perfReset">Start over</button></div>
 <div id="perfLaunch"><h3>90-second automated drive</h3>
-<label>Route<select id="perfRoute"></select></label>
+<label>Route<select id="perfRoute"></select><i aria-hidden="true">◂ ▸</i></label>
 <label>Note for the report (optional)<input id="deviceNote" maxlength="72" placeholder="Laptop, plugged in"></label>
 <p>This leaves the room you are in. Keep the tab visible, and repeat the drive to compare.</p>
 <button id="perfRun">Start the drive</button></div>
