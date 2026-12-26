@@ -1,3 +1,4 @@
+import {circuit,glide} from './airshow.js'
 // Loose groceries and toys on the Kitchen counter, the wooden railway and the
 // paths of everything that flies. Data and path maths only: larder.js draws
 // the scans, life.js the rest. Real sizes, one unit is 3.5 cm.
@@ -97,25 +98,38 @@ export function moveTrain(posts,time){
 
 // ---- In the air ----------------------------------------------------------------------------
 // Everyone in a room sees the same sky, because paths only depend on the clock.
-// None of these stop a vehicle. [x, y, z] for each.
+// None of these stop a vehicle.
 export const flights={
- redplane:t=>[43*sin(t*.2),14.5+3.2*sin(t*.31),24+58*sin(t*.4+.5)],
- woodplane:t=>[-6+31*cos(t*.17),14.5+2*sin(t*.4),-22+22*sin(t*.17)],
- dart:t=>[-4+26*cos(t*.33),11.5+2.6*sin(t*.66+1)+.7*sin(t*1.9),56+17*sin(t*.33)]
+ // A figure of eight over the whole counter, low where it crosses the middle.
+ redplane:circuit({speed:15,laps:1252,rolls:[.02],points:[[0,11.5,2],[32,13,-22],[46,17,-54],[22,23,-88],[-22,22,-88],[-46,15,-54],[-32,12,-22],[0,11.5,2],[32,13,30],[48,17,56],[24,23,90],[-24,22,90],[-48,15,56],[-32,12,30]]}),
+ woodplane:circuit({speed:10.5,laps:1878,late:20.1,seed:1,points:[[-40,13,-30],[-28,15,-58],[-2,17,-64],[14,17,-46],[28,16,-28],[44,14,-10],[34,12,14],[8,12,16],[-6,13,-2],[-24,14,8],[-44,14,-4]]}),
+ // Someone in the room keeps folding them.
+ dart:glide({gap:43200/1878,late:11.3,throws:[
+   {from:[-74,20,43],heading:1.4,speed:12,bends:[[1,.06],[5,-.06],[9,.06]],drop:15},
+   {from:[72,19,-24],heading:-1.3,speed:12.5,bends:[[1.5,-.1],[6,.08]],drop:15},
+   {from:[-66,18,16],heading:1.1,speed:12,bends:[[1,-.06],[5,.14],[9,-.1]],drop:17}
+ ]})
 }
 // Butterflies visit a few places near each other: fruit, cakes, flowery crockery.
-const rounds=[[[26,3.4,-1],[31,3.4,6],[36,3.4,-3],[40,3.4,4],[44,3.4,-1],[52,3.4,1]],[[-30,2.1,74],[-9,5.05,74],[-2,2.7,74],[-24.8,1.4,73.2]],
- [[-11,5.2,-12],[18,4.5,-13],[10,3,-9],[-9.6,5.4,-21.2]],[[33,2.6,52],[43.4,1.2,60.6],[37.6,2.6,58.8]]]
+// The tops of things, [x, y, z]. A 1 marks what can roll or slide away: life.js
+// finds out where that is. The rest must be exact, or feet hang in the air.
+const rounds=[[[26,3.4,-1,1],[31,3.42,6,1],[36,3.39,-3,1],[40,3.31,4,1],[44,3.41,-1,1],[52,3.4,1,1]],[[-30,1.71,74.8],[-34,7.76,84],[-18,1.6,74],[-29,1.83,94]],
+ [[10,2.1,-9,1],[4,6.6,-37],[13,1.4,-8.2,1],[10,6.6,-37.4]],[[11,7.75,64],[46,1.6,69],[12,1.25,75.5]]]
 export const butterflies=[0,1,2,3,4,5,6]
-const ease=x=>x*x*(3-2*x)
+const ease=x=>x*x*(3-2*x),REST=.45
 export function butterflyAt(time,i){
- const stops=rounds[i%rounds.length],span=9+i%3,clock=time/span+i*.37,n=Math.floor(clock),f=clock-n
+ const stops=rounds[i%rounds.length],span=13+i%4%3,clock=time/span+i*.37,n=Math.floor(clock),f=clock-n
  const pick=k=>stops[(((i>>2)+k)%stops.length+stops.length)%stops.length],a=pick(n),b=pick(n+1)
  // Sits for the first part, then flutters over.
- const go=Math.max(0,(f-.3)/.7),e=ease(go),up=sin(PI*go),far=hypot(b[0]-a[0],b[2]-a[2])
+ const go=Math.max(0,(f-REST)/(1-REST)),e=ease(go),up=sin(PI*go),far=hypot(b[0]-a[0],b[2]-a[2])
  const away=Math.min(1,go*6,(1-go)*6)
+ // It arrives facing one way and shuffles round before it leaves for the next.
+ const was=pick(n-1),to=atan2(b[0]-a[0],b[2]-a[2]),from=atan2(a[0]-was[0],a[2]-was[2]),shuffle=ease(Math.min(1,Math.max(0,(f/REST-.45)/.35)))
+ const heading=to-(1-shuffle)*atan2(sin(to-from),cos(to-from))
  return {x:a[0]+(b[0]-a[0])*e+away*(1.3*sin(time*1.7+i)+.5*sin(time*4.1+i*2)),y:a[1]+(b[1]-a[1])*e+up*(1.6+far*.07)+away*.5*sin(time*5.3+i),
-   z:a[2]+(b[2]-a[2])*e+away*(1.3*cos(time*1.3+i*3)+.5*cos(time*3.7+i)),rest:go===0,turn:atan2(b[0]-a[0],b[2]-a[2])+away*.7*sin(time*1.9+i*2)}
+   z:a[2]+(b[2]-a[2])*e+away*(1.3*cos(time*1.3+i*3)+.5*cos(time*3.7+i)),rest:go===0,
+   // Where it sits or is about to, and how near that is: 1 while it sits.
+   stop:go<.5?a:b,land:ease(Math.max(0,1-Math.min(go,1-go)*9)),turn:heading+away*.7*sin(time*1.9+i*2)}
 }
 // Bees circle the cakes and the fruit.
 const hives=[[-30,3,74],[-30,3,74],[33,3.6,52],[33,3.6,52],[-42,3,51],[40,4.2,4],[31,4.2,6],[-2,3.6,74],[-2,3.6,74]]
