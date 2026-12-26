@@ -1,3 +1,16 @@
+# Drifting for every land vehicle · 1.93.0
+
+Stock builds, level ground, 180 Hz Jolt. Top speed in 4H, full steering, brake tapped for 0.28 seconds, then throttle and steering held. Simulated speeds.
+
+| Vehicle | Speed before | Slide angle held | Speed after 3 seconds |
+| --- | ---: | ---: | ---: |
+| Summit 01 | 7.3 | 24° | 6.0 |
+| SCX30 K10 | 7.3 | 26° | 6.1 |
+| Sportsman 570 | 10.3 | 27° | 9.2 |
+| KDX200 | 15.5 | 34° | about 11 |
+
+Drifting is slower than gripping, so saved times stay fair and `RULES` was not raised. `SLIDE` at the top of `physics.js` sets the angle and how firmly it is held. `swing` turns the body at the rate the path bends, plus a push toward the wanted angle. The road cars keep their own model. Braking hard while turning takes about a quarter longer to stop than before in a truck, because the rear slides.
+
 # SCX30 Jeep · 1.49.0
 
 The CJ-7 replaces the CJ-5 below, under the same saved id. It is wider and lower with larger tires. Its 15% throttle distance and steering return still meet the CJ-5 targets in `tests/handling.test.mjs`. `massDrop` is .22: at .19 and under, the scripted driver slides off a croissant on Chopping Block and touches a marker.

@@ -6,6 +6,7 @@ const {catalog,itemOf,ALWAYS_FREE}=require('./catalog.js')
 const {cleanEmail,currencies,modes,DAY}=require('./members.cjs')
 const {rights,levels}=require('./rights.cjs')
 const {drafts}=require('./legal.cjs')
+const {suggested}=require('./plan.cjs')
 const GATE=process.env.RC_ADMIN_FROM||'172.30.32.2'
 const PAGE=50
 const plain=text=>Object.assign(Error(text),{plain:true})
@@ -71,7 +72,7 @@ function openAdmin({members,payments,mail,times,newTimes,rooms,hub,pictures,rese
    overview(){
      members.flush()
      const t=Date.now()
-     return {members:members.get('SELECT COUNT(*) AS n FROM members WHERE deleted IS NULL').n,fresh:members.get('SELECT COUNT(*) AS n FROM members WHERE deleted IS NULL AND created>?',t-7*DAY).n,
+     return {address:settings.address,members:members.get('SELECT COUNT(*) AS n FROM members WHERE deleted IS NULL').n,fresh:members.get('SELECT COUNT(*) AS n FROM members WHERE deleted IS NULL AND created>?',t-7*DAY).n,
        playing:live().reduce((n,r)=>n+r.drivers.length,0),month:income(t-30*DAY),total:income(0),currency:settings.currency,checklist:checklist(),
        visits:counted('visit',30),joined:series(members.all("SELECT strftime('%Y-%m-%d',created/1000,'unixepoch') AS day,COUNT(*) AS n FROM members WHERE created>? GROUP BY day",t-30*DAY),30),
        plays:(n=>catalog.map(i=>({name:i.name,kind:i.kind,n:n[i.key]??0})))(plays()).sort((a,b)=>b.n-a.n)}
@@ -88,7 +89,7 @@ function openAdmin({members,payments,mail,times,newTimes,rooms,hub,pictures,rese
    content(){
      members.flush()
      const n=plays()
-     return {items:catalog.map(i=>({key:i.key,kind:i.kind,name:i.name,picture:i.picture,state:members.stateOf(i.key),fixed:ALWAYS_FREE.includes(i.key),plays:n[i.key]??0,packs:members.packs.filter(p=>p.active&&p.items.includes(i.key)).map(p=>p.name),
+     return {plan:Object.fromEntries(Object.entries(suggested).map(([state,keys])=>[state,keys.map(key=>itemOf(key)?.name).filter(Boolean)])),items:catalog.map(i=>({key:i.key,kind:i.kind,name:i.name,picture:i.picture,state:members.stateOf(i.key),fixed:ALWAYS_FREE.includes(i.key),plays:n[i.key]??0,packs:members.packs.filter(p=>p.active&&p.items.includes(i.key)).map(p=>p.name),
        rights:[rights[i.key]?.[0]??'check',levels[rights[i.key]?.[0]??'check'],rights[i.key]?.[1]??'Not looked at yet.']}))}
    },
    packs(){
@@ -116,7 +117,11 @@ function openAdmin({members,payments,mail,times,newTimes,rooms,hub,pictures,rese
    async content({key,state}){
      const problem=members.setState(key,state)
      if(problem)throw plain(problem)
-     return itemOf(key).name+' is now '+{free:'free',paid:'for sale',hidden:'hidden'}[state]
+     return itemOf(key).name+' is now '+{free:'free',member:'free with an account',paid:'for sale',hidden:'hidden'}[state]
+   },
+   async plan(){
+     const left=members.usePlan()
+     return 'Used the suggested split'+(left.length?'. Not changed: '+left.join(', '):'')
    },
    async pack(body){
      const problem=members.savePack(body)

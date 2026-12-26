@@ -1,7 +1,7 @@
 // Two-wheeled physics for the KDX200. Real RC motorcycles stay up with a
 // spinning gyro, so balance is a bounded torque about the roll axis. Leaning,
 // wheelies, stoppies and slides come from the forces at the two tires.
-import {Crawler,STEP,AIR_PITCH,AIR_ROLL,tame} from './physics.js'
+import {Crawler,STEP,AIR_PITCH,AIR_ROLL,SLIDE,swing,tame} from './physics.js'
 import {patchGrip,tractionLimit} from './drivetrain.js'
 import {headOf,roofOver,keepUnder} from './covers.js'
 import {Vector3 as V,Quaternion as Q} from './node_modules/three/build/three.module.js'
@@ -17,6 +17,10 @@ const CORNER=16.5,LEAN=1.07,SHOULDER=1.75
 const LEAN_RATE=3.3,LEAN_PUSH=30
 // Past this lean the bike is down and slides until the throttle picks it up.
 const DOWN=1.4
+// Strongest turning push in a slide, and how far the bike still leans into it.
+const SWING=45,BACKED=.45
+// Side grip the rear knobs lose in a slide.
+const SPIN=.7
 const FRONT_SPIN=.05,REAR_SPIN=.105
 const wrap=a=>atan2(sin(a),cos(a))
 
@@ -30,6 +34,7 @@ export class Motorbike extends Crawler{
    const ride=m.droop-G/(4*m.spring)
    this.p=new V(x,max(h(x,z),(front+rear)/2)+m.radius+ride+.03,z)
    this.v=new V();this.omega=new V()
+   this.course=yaw;this.bend=this.grace=0
    this.driftMix=this.steer=this.aim=this.drive=this.spin=this.throttle=0
    this.airTime=this.airControl=this.lean=this.leanRate=0
    this.rolling=this.down=false;this.heldSide=0
@@ -64,13 +69,20 @@ export class Motorbike extends Crawler{
    this.aim+=clamp(steering*lock-this.aim,-slew,slew)
    // The bike leans first; the front wheel only turns as far as that lean holds.
    const held=max(atan(m.wheelbase*(5+G*tan(min(LEAN,max(0,lean*sign(this.aim)))))/max(1,pace*pace)),counter)
-   this.steer+=clamp(clamp(this.aim,-held,held)-this.steer,-slew,slew)
+   // In a slide the front wheel follows the way the bike travels.
+   const bars=clamp(this.aim,-held,held),follow=steering*slipAngle<0?0:this.driftMix
+   this.steer+=clamp(bars+(clamp(-SLIDE.follow*slipAngle,-.6,.6)-bars)*follow-this.steer,-slew*(1+this.driftMix),slew*(1+this.driftMix))
 
    // Throttle. Reverse is a slow walk; at speed it brakes instead.
    const stopping=gas<0&&pace>.8
    if(stopping){brake=true}
-   const sliding=brake&&!stopping&&abs(steering)>.25&&pace>2
-   const ask=brake?0:gas
+   // The brake kicks the rear wheel out. The throttle and the bars keep it out.
+   // With the throttle on, the rear wheel spins through the slide; without it, it locks.
+   const kick=brake&&!stopping&&abs(steering)>.25&&pace>2
+   this.grace=kick?SLIDE.grace:max(0,this.grace-dt)
+   const into=gas>.3&&abs(steering)>.25&&pace>2,sliding=kick||this.driftMix>.3&&into&&steering*slipAngle> -.02&&(this.grace>0||abs(slipAngle)>.1)
+   const powered=sliding&&gas>.3
+   const ask=brake&&!powered?0:gas
    this.throttle+=clamp(ask-this.throttle,-d.ramp*2*dt,d.ramp*dt)
    if(!ask)this.throttle=0
    const target=this.throttle*(this.throttle<0?2.6:low?d.low:d.high)*power
@@ -135,7 +147,7 @@ export class Motorbike extends Crawler{
      w.slip=hypot(slip,lateral)
      w.shear.projectOnPlane(n).addScaledVector(forward,slip*dt).addScaledVector(side,lateral*dt).multiplyScalar(1/(1+abs(w.speed)*dt/.3))
      // Knobs under a locked or spinning rear wheel stop holding sideways.
-     const loose=index?this.driftMix*.5:0
+     const loose=index?this.driftMix*SPIN:0
      const limit=hold*(1-loose)*tractionLimit(load/2,d.grip,patchGrip(base.grip,X,Z,fx,fz,m.width),slip,lateral,speed)*2
      const stiffness=d.stiffness??105
      const tire=w.shear.clone().multiplyScalar(-stiffness*1.6).addScaledVector(forward,-5*slip).addScaledVector(side,-9*lateral)
@@ -155,7 +167,7 @@ export class Motorbike extends Crawler{
    // Wheel brakes. The front lets go before the bike goes over the bars.
    const idle=!gas&&abs(pace)<.35
    const hard=brake||idle
-   const clamping=[hard&&!sliding?9*clamp(1+(pitch+.1)*6,0,1):0,hard?sliding?16:6:0]
+   const clamping=powered?[0,0]:[hard?(sliding?6:9)*clamp(1+(pitch+.1)*6,0,1):0,hard?sliding?16:6:0]
    this.driftMix+=clamp((sliding?1:0)-this.driftMix,-5*dt,9*dt)
    front.speed-=front.reaction*dt/FRONT_SPIN
    const pulling=clamp((target-this.drive)*(low?8:3.4),-9,11.4)*d.thrust*power*clamp(1-(pitch-.85)*4,0,1)*(abs(lean)>.25&&!this.down?clamp(1.5-(this.drive-pace)/3,.12,1):1)
@@ -171,9 +183,11 @@ export class Motorbike extends Crawler{
    this.spin=rear.spin
 
    if(grounded){
+     // Stay more upright until the rear wheel is back in line.
+     const slack=max(this.driftMix,clamp((abs(slipAngle)-.12)*5,0,1))
      // Lean until gravity and cornering force line up through the tires.
      const turn=pace*tan(this.steer)/m.wheelbase,aimed=pace*tan(this.aim)/m.wheelbase
-     const wanted=this.down?0:clamp(atan(abs(pace)*clamp(aimed,-CORNER/max(1,abs(pace)),CORNER/max(1,abs(pace)))*sign(pace)/G),-LEAN,LEAN)
+     const wanted=this.down?0:clamp(atan(abs(pace)*clamp(aimed,-CORNER/max(1,abs(pace)),CORNER/max(1,abs(pace)))*sign(pace)/G)*(1-(1-BACKED)*slack),-LEAN,LEAN)
      this.leanRate+=clamp(clamp((wanted-this.lean)*9,-LEAN_RATE,LEAN_RATE)-this.leanRate,-LEAN_PUSH*dt,LEAN_PUSH*dt)
      this.lean+=this.leanRate*dt
      // The rider presses the bike down through a quick change of lean.
@@ -185,7 +199,9 @@ export class Motorbike extends Crawler{
      if(rolling&&!this.down){
        // Follow the bars. A slide is left alone, then settles.
        const slide=clamp(1-this.driftMix-abs(slipAngle)*1.2,0,1)
-       torque.y+=inertiaY*support*(14*slide*(turn-omega.y)-1.6*omega.y*this.driftMix-7*(1-slide)*slipAngle*sign(pace||1)*(1-this.driftMix))
+       torque.y+=inertiaY*support*(14*slide*(turn-omega.y)-7*(1-slide)*slipAngle*sign(pace||1)*(1-this.driftMix))
+       if(sliding)torque.y+=inertiaY*support*this.driftMix*swing(this,steering,slipAngle,dt,SWING)
+       else{torque.y-=inertiaY*support*1.6*omega.y*this.driftMix;this.course=atan2(-v.x,-v.z);this.bend=0}
        // Body weight: lean back on the throttle to lift the front wheel.
        const pull=clamp(Number.isFinite(airPitch)?airPitch:0,-1,1),body=sign(pull)*max(0,abs(pull)-.3)/.7
        if(body>0&&gas>.2&&rear.load)torque.addScaledVector(right,clamp(26*(.62*body-pitch)-7*pitchRate,-6,5.2*body))

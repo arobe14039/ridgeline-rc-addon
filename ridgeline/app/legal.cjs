@@ -4,14 +4,15 @@ const escape=text=>String(text).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const privacy=`## Playing
 You can play without an account. The game then keeps your name, settings, builds and best times in your own browser.
 
-When you finish a time trial, your chosen name, the time, the vehicle and the path you drove are saved on the game server and shown to other players. In a room, others see your name and your vehicle. Pick a name that does not say who you are.
+When you finish a time trial, your chosen name, the time, the vehicle and the path you drove can be saved on the game server and shown to other players. In a room, others see your name and your vehicle. Pick a name that does not say who you are.
 
 The server counts how often each vehicle and course is used. These counts are not linked to anyone.
 
 ## With an account
 We keep:
 - your email address and player name
-- your password, scrambled so that nobody can read it
+- your password, scrambled so that nobody can read it, if you chose one
+- your builds, best times, race setups and a few game settings, so that every device has them
 - when you joined, when you were last here and which devices are signed in
 - what you unlocked and what you bought
 

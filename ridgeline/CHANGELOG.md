@@ -1,5 +1,43 @@
 # Changelog
 
+## 1.94.1
+
+- The Kitchen's toy planes now really fly. They point where they are going, lean into turns, speed up in a dive and slow down in a climb, rock a little in the air, and their propellers spin. Before, both flew partly sideways with still propellers.
+- The red plane rolls over once each lap, and the planes never fly through each other.
+- The paper dart is thrown from beside the counter, swoops and sinks as paper does, and drops off the far side.
+- Butterflies have six legs and feelers. They stand on oranges, books, cakes and waffles instead of floating above them, stay longer, and take off if what they sit on rolls away.
+
+## 1.94.0
+
+**A free account is now worth having.**
+
+- An account saves your builds, race setups, best times and a few game settings, and brings them to every device. Graphics, volume and text size stay with each device.
+- **Join or sign in with a code** sent to your email, without a password. This needs email to be connected in Home Assistant. Until then, accounts use a password as before.
+- **Your name is yours.** Nobody else can race under a member's name.
+- Signing out leaves the device as new, after saving everything to the account.
+
+For the owner. Players see none of this until locks are on:
+
+- **Content** has a new choice, **Members**: free for everyone who is signed in. **Use the suggested split** sets who gets what in one press.
+- Guests see what a free account opens, and are invited to join after a top 3 time, a third race and a finished build. Each invitation shows once.
+- The shared leaderboard is for members. Guests keep their times on their device, and those count as soon as they join.
+- The **Sky Pack**, **Track Pack** and **Everything Pack** wait under **Packs and prices** as drafts, not on sale.
+- **See it as a guest** under **Overview** shows the game to you the way a new player will see it.
+
+## 1.93.1
+
+- **No more real brands on the courses.** Every can, box, bottle and toy in the Kitchen now has made-up packaging: Old Camp Cola, Honey Hubs, Scribble Sticks, Low Range Coffee and more. The Backyard's lubricant can is now Trail Lube. Shapes, sizes and the way things roll and tip are the same.
+
+## 1.93.0
+
+**Every land vehicle can drift, not only the race cars.**
+
+- The trucks, both Jeeps, the ATV and the dirt bike now drift in free roam. Steer and tap **Space**, **Xbox A** or the new **Drift** button, then hold the throttle and the steering to keep sliding. Less steering holds a smaller angle.
+- Lift off, straighten or steer the other way to grip again.
+- Trucks and the ATV drift in 4H once they are rolling. In 4L, at a crawl and on steep faces the brake is still only a brake, so rock crawling has not changed.
+- The dirt bike used to spin around when you braked in a turn. It now holds its slide.
+- The Apex 27, the MG Midget and the Subaru drive as before, and so do races.
+
 ## 1.92.1
 
 - Moving through a menu with a controller no longer changes or gets stuck on settings with several values, such as **Front diff**, **Text size**, **Volume**, **Rumble** and **Weather**. Press **A** to open one, left or right to change it, and **A** to keep it. **B** brings the old value back.

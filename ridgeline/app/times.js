@@ -9,8 +9,9 @@ export function rank(rows){
  for(const row of [...rows].sort((a,b)=>a.time-b.time))if(!best.some(r=>same(r.name,row.name)))best.push(row)
  return best.slice(0,TOP)
 }
-export function createTimes({driver,vehicles,changed,store=localStorage}){
- let boards={},server=null,course=null,busy=false,again=false
+export function createTimes({driver,vehicles,changed,podium=()=>{},store=localStorage}){
+ // `closed` is a guest on a server where only members share their times.
+ let boards={},server=null,course=null,busy=false,again=false,closed=false
  const ghosts=new Map(),own=new Map(),sentKey=driver.prefix+'timesSent'
  const mine=id=>{
    if(!own.has(id))own.set(id,loadFastest(store,id,vehicles,[driver.prefix]))
@@ -52,7 +53,7 @@ export function createTimes({driver,vehicles,changed,store=localStorage}){
    }
  }
  async function sync(){
-   if(!server)return
+   if(!server||closed)return
    again=true
    if(busy)return
    busy=true
@@ -67,16 +68,18 @@ export function createTimes({driver,vehicles,changed,store=localStorage}){
      if(!response.ok)return
      const data=await response.json()
      if(next!==course)return
-     boards=data.boards;server=data.store
+     boards=data.boards;server=data.store;closed=!!data.closed
    }catch{return}
    changed()
    sync()
  }
  function board(id){
    const run=mine(id)
-   return rank([...boards[id]??[],...run?[{...run,name:driver.name}]:[]]).map(row=>({...row,mine:same(row.name,driver.name)}))
+   return rank([...boards[id]??[],...run?[{...run,name:driver.name}]:[]]).map(row=>{const mine=same(row.name,driver.name);return {...row,mine,local:closed&&mine&&row.time===run?.time}})
  }
- return {load,board,
+ return {load,board,get closed(){return closed},
+   // Signed in, or best times came in from the account.
+   renew(){own.clear();load()},
    // The time to beat, from anyone. `rows` is only there when saved here.
    fastest(id){
      const [top]=boards[id]??[],local=loadFastest(store,id,vehicles)
@@ -92,6 +95,7 @@ export function createTimes({driver,vehicles,changed,store=localStorage}){
    finish(id,run){
      if(!(mine(id)?.time<run.time))own.set(id,run)
      sync();changed()
+     if(closed&&board(id).some(row=>row.mine))podium(id)
    }
  }
 }
@@ -104,6 +108,7 @@ export function drawBoard(list,rows,vehicleNames){
      const part=document.createElement(tag)
      part.textContent=text;li.append(part)
    }
+   if(row.local)li.append(Object.assign(document.createElement('small'),{textContent:'Only on this device'}))
    return li
  }))
  list.hidden=!rows.length

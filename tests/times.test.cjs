@@ -97,7 +97,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  await ann.click('#menu');await ann.click('[data-tab=settings]');
  await ann.screenshot({path:(process.env.SHOTS||'/tmp')+'/settings.png'})
  await ann.click('#nameSwitch')
- await ann.fill('#driverName','Annie');await ann.keyboard.press('Enter')
+ await ann.fill('#driverName','Annie');await ann.keyboard.press('Enter');await ann.waitForFunction(()=>!document.querySelector('#driver').open)
  assert.equal(await ann.textContent('#nameSwitch b'),'Annie')
  assert.ok(await ann.isVisible('#panel'),'the menu stays open')
  await ann.click('[data-tab=online]')
