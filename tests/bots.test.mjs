@@ -14,7 +14,7 @@ test('computer drivers get their own name and color, and fill up on unused cars'
    const list=recruit(7,cars,{names:['Pinion'],cars:[cars[0]]},seeded(3))
    assert.equal(new Set(list.map(b=>b.name)).size,7);assert.ok(!list.some(b=>b.name==='Pinion'))
    assert.equal(new Set(list.map(b=>b.settings[0])).size,7)
-   for(const car of cars)assert.equal(list.filter(b=>b.car===car).length+(car===cars[0]),8/cars.length)
+   for(const car of cars)assert.ok(Math.abs(list.filter(b=>b.car===car).length+(car===cars[0])-8/cars.length)<1)
  }
 })
 for(const [cup,course,laps] of [[0,1,1],[0,4,1],[0,0,1],[0,2,1],[1,1,1],[1,4,1],[1,0,1]])

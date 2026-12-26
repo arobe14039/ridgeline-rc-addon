@@ -541,7 +541,7 @@ function startTrial(event=trials.event){
  trials.begin(event,sim)
 }
 const eventName=event=>event.name+(event.crawl?' crawl':event.ring?'':' time trial')
-const rigNames={'summit-01':'Summit 01','cj5-1976':'Jeep CJ-7','apex-27':'Apex 27','scx30-k10':'Chevrolet K10','swift-a1':'Swift A1','balsa-biplane':'Balsa Biplane','mg-midget-1972':'MG Midget','gymkhana-sti':'Gymkhana Subaru','sportsman-570':'Sportsman 570','kdx200-1987':'Kawasaki KDX200'}
+const rigNames={'summit-01':'Summit 01','cj5-1976':'Jeep CJ-7','apex-27':'Apex 27','scx30-k10':'Chevrolet K10','swift-a1':'Swift A1','balsa-biplane':'Balsa Biplane','scx30-rubicon':'Jeep Wrangler','mg-midget-1972':'MG Midget','gymkhana-sti':'Gymkhana Subaru','sportsman-570':'Sportsman 570','kdx200-1987':'Kawasaki KDX200'}
 const challenge=createChallenge(guest),pins=createPins(new V()),driverTags=createDrivers(new V())
 // Ghost traffic, start-line prompts and pins for the course on screen.
 let boardsReady=null
@@ -965,9 +965,10 @@ const fleetNotes=[
  ['Gymkhana Subaru STI','Gymkhana Subaru WRX STI','Travis Pastrana’s 2020 car. All-wheel drive, made for the Red Rock Rally.'],
  ['Polaris Sportsman 570','2025 Polaris Sportsman 570 Premium','Four-wheeler in Storm Gray. Quicker than the trucks, with a cushy ride on rough ground.'],
  ['1987 Kawasaki KDX200','1987 Kawasaki KDX200 dirt bike','Two wheels. Leans into turns, wheelies and soaks up big jumps.'],
- ['Balsa Biplane','Balsa Biplane · rubber-band flyer','Slow, light and easy to turn. Flies the ring trials.']
+ ['Balsa Biplane','Balsa Biplane · rubber-band flyer','Slow, light and easy to turn. Flies the ring trials.'],
+ ['SCX30 Jeep Wrangler','SCX30 · Jeep Wrangler Rubicon','Four-door crawler with a loaded roof rack. Steady climber with a planted ride.']
 ]
-const fleetOrder=[0,1,4,8,9,7,3,6,5,10,2]
+const fleetOrder=[0,1,11,4,8,9,7,3,6,5,10,2]
 function planeControls(){
  const fly=[['Turn','Roll, then pull back']]
  if(activePad!==null)return [['Throttle','RT'],['Slow down, flaps and brakes','LT'],['Roll left or right','Left stick'],['Climb','Pull the stick back'],['Rudder','LB / RB'],...fly,['Rolls and loops','Keep holding the stick'],['Look around, up and down','Right stick'],['Back to the runway','B'],['Camera','Y'],['Retry trial','D-pad left'],['Exit trial','D-pad right'],['Map','View'],['Menu','☰']]

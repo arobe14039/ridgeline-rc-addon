@@ -12,12 +12,12 @@ export const seatBlack=mat(0x20232a,0,.74),beadlock=mat(0xbd1a20,.08,.4)
 const tireRubber=mat(0x161617,0,.82),lugRubber=mat(0x1d1d1e,0,.9)
 // The body is drawn this much higher than it sits over the frame.
 const SIT=1.6
-const smooth=(a,b,x)=>{const t=min(1,max(0,(x-a)/(b-a)));return t*t*(3-2*t)}
-const mix=(a,b,t)=>a+(b-a)*t
+export const smooth=(a,b,x)=>{const t=min(1,max(0,(x-a)/(b-a)));return t*t*(3-2*t)}
+export const mix=(a,b,t)=>a+(b-a)*t
 
-const tube=(p,m,r,points)=>mesh(p,new T.TubeGeometry(new T.CatmullRomCurve3(points.map(v=>new T.Vector3(...v))),points.length>2?points.length*3:1,r,r<.5?6:10,false),m)
+export const tube=(p,m,r,points)=>mesh(p,new T.TubeGeometry(new T.CatmullRomCurve3(points.map(v=>new T.Vector3(...v))),points.length>2?points.length*3:1,r,r<.5?6:10,false),m)
 // Closed outline through [x, y, corner radius].
-function outline(points,Kind=T.Shape){
+export function outline(points,Kind=T.Shape){
  const s=new Kind(),n=points.length
  points.forEach(([x,y,r=0],i)=>{
   const [px,py]=points[(i+n-1)%n],[qx,qy]=points[(i+1)%n]
@@ -28,9 +28,9 @@ function outline(points,Kind=T.Shape){
  })
  s.closePath();return s
 }
-const extrude=(shape,depth,bevel,fine=2)=>new T.ExtrudeGeometry(shape,{depth:max(.01,depth-2*bevel),bevelEnabled:bevel>0,bevelThickness:bevel,bevelSize:bevel,bevelOffset:-bevel,bevelSegments:fine,curveSegments:fine*3}).translate(0,0,bevel)
+export const extrude=(shape,depth,bevel,fine=2)=>new T.ExtrudeGeometry(shape,{depth:max(.01,depth-2*bevel),bevelEnabled:bevel>0,bevelThickness:bevel,bevelSize:bevel,bevelOffset:-bevel,bevelSegments:fine,curveSegments:fine*3}).translate(0,0,bevel)
 // Upright sheet on side s, outlined in [z, y], from x inward by depth.
-function sheet(p,m,s,x,depth,points,bevel=.12,holes=[]){
+export function sheet(p,m,s,x,depth,points,bevel=.12,holes=[]){
  const shape=outline(points.map(([z,y,r])=>[-z,y,r]))
  for(const h of holes)shape.holes.push(outline(h.map(([z,y,r])=>[-z,y,r]),T.Path))
  const a=mesh(p,extrude(shape,depth,bevel),m)
@@ -38,16 +38,16 @@ function sheet(p,m,s,x,depth,points,bevel=.12,holes=[]){
  return a
 }
 // Sheet that faces the nose or tail, outlined in [x, y], starting at z.
-const front=(p,m,z,depth,points,bevel=.12,holes=[])=>{
+export const front=(p,m,z,depth,points,bevel=.12,holes=[])=>{
  const shape=outline(points)
  for(const h of holes)shape.holes.push(outline(h,T.Path))
  return mesh(p,extrude(shape,depth,bevel),m,0,0,z)
 }
-const mirror=points=>[...points,...points.toReversed().map(([x,y,r])=>[-x,y,r])]
-const decal=(map,opts)=>mat(0xffffff,0,.38,{map,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,...opts})
-const FACE='"Helvetica Neue",Helvetica,Arial,"Liberation Sans",Roboto,sans-serif'
+export const mirror=points=>[...points,...points.toReversed().map(([x,y,r])=>[-x,y,r])]
+export const decal=(map,opts)=>mat(0xffffff,0,.38,{map,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,...opts})
+export const FACE='"Helvetica Neue",Helvetica,Arial,"Liberation Sans",Roboto,sans-serif'
 // Text stretched to an exact box, so every device's own font fills it alike.
-function lettering(c,text,x,y,w,h,weight=700){
+export function lettering(c,text,x,y,w,h,weight=700){
  c.save();c.font=weight+' 200px '+FACE;c.textAlign='left';c.textBaseline='alphabetic'
  const m=c.measureText(text),cap=m.actualBoundingBoxAscent,wide=m.actualBoundingBoxRight+m.actualBoundingBoxLeft
  c.translate(x,y+h);c.scale(w/wide,h/cap);c.translate(m.actualBoundingBoxLeft,0)
@@ -120,7 +120,7 @@ function hoodArt(){
 // ---- Body -------------------------------------------------------------------
 const ARCH=[[66,32],[62.8,38.4,3],[56.6,42,4],[48.6,43.4,5],[40.6,42.8,4],[34.6,39,3],[30.4,32.8,3],[28.4,26.6]]
 const SKIN=29.6
-const badge=(p,m,s,x,y,z,w,h)=>{const a=mesh(p,new T.PlaneGeometry(w,h),m,s*x,y,z);a.rotation.y=s*PI/2;a.castShadow=false;return a}
+export const badge=(p,m,s,x,y,z,w,h)=>{const a=mesh(p,new T.PlaneGeometry(w,h),m,s*x,y,z);a.rotation.y=s*PI/2;a.castShadow=false;return a}
 let art
 function decals(){
  return art??={

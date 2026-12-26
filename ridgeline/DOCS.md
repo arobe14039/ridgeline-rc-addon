@@ -59,7 +59,7 @@ These rooms do not appear in the lobby list. To let anyone find your race, use *
 | Cup | Tracks | Vehicles |
 |---|---|---|
 | Speed Cup | Kitchen Cup, Backyard Scramble and Red Rock Rally with 3 laps each, Playroom Speedway with 1 | Gymkhana Subaru, Apex 27, MG Midget, KDX200 |
-| Truck Cup | Kitchen Cup, Backyard Scramble and Red Rock Rally with 2 laps each | Summit 01, Jeep CJ-7, Chevrolet K10, Sportsman 570 |
+| Truck Cup | Kitchen Cup, Backyard Scramble and Red Rock Rally with 2 laps each | Summit 01, Jeep CJ-7, Jeep Wrangler, Chevrolet K10, Sportsman 570 |
 | Flight Cup | Countertop, Backyard, Canyon, Training and Bedroom Rings with 3 laps each | Swift A1, Balsa Biplane |
 
 The host picks the cup. Choose a vehicle and it drives onto a turntable, ready to be built. There are four reels side by side: **Color**, **Wheels**, **Rear** and **Front**. Each spins up and down without end. Whatever stops in the frame is fitted to the car at once.
@@ -153,6 +153,12 @@ Rendering two views uses extra graphics memory and may reduce frame rate.
 [View the Jeep on the trail](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/scx30-jeep.jpg)
 
 Open the game menu and choose **SCX30 · Jeep CJ-7 Renegade**. It follows Axial's red SCX30 CJ-7, which measures 144.5 × 73.2 × 73.2 mm with a 99 mm wheelbase, at the same scale as the K10. The body, roll cage, decals, wheels and chassis are drawn from product photos. The RC antenna is the only addition and is cosmetic. The simulation uses game-scale mass, gearing and suspension tuning.
+
+## SCX30 Jeep Wrangler Rubicon
+
+![Axial SCX30 Jeep Wrangler Rubicon](https://raw.githubusercontent.com/arobe14039/ridgeline-rc-addon/main/docs/scx30-wrangler.jpg)
+
+Open the game menu and choose **SCX30 · Jeep Wrangler Rubicon**. It follows Axial's green SCX30 Wrangler (AXI-2261T1), which has a 99 mm wheelbase and measures about 152 × 70 × 70 mm, at the same scale as the CJ-7 and K10. The racks, tools, cans, decals, wheels and tires are modeled from Axial's photos. The antenna is the only addition. Lights, bumpers and cargo from the garage mount on the stinger, the bumpers and the roof cases.
 
 ## SCX30 Chevrolet K10
 
@@ -290,7 +296,7 @@ The server keeps the times and the ghosts of the top three in the add-on's data 
 
 ## Rock crawling trials
 
-Drive the Summit, Jeep or K10 up to a pair of orange marker posts and accept the challenge, or pick a crawl from the Drive tab of the menu. You start in 4H and can shift to 4L at any time for the steep parts.
+Drive the Summit, either Jeep or the K10 up to a pair of orange marker posts and accept the challenge, or pick a crawl from the Drive tab of the menu. You start in 4H and can shift to 4L at any time for the steep parts.
 
 | Course | Crawls |
 | --- | --- |
@@ -309,7 +315,7 @@ Being towed or lifted cancels the run. If you miss a gate, go back for it or ret
 
 ## Garage
 
-Select a ground vehicle in the game menu, then open **Garage** with the toolbar, E or Xbox RB. Drag to rotate and scroll to zoom. Under the Summit, Jeep and K10, drag up to see the drivetrain from below. Use the D-pad to move between parts and options, the right stick to orbit, and the left stick to scroll stats. Press A to apply, B to cancel or Y to preview factory settings. Apply the reset to keep it.
+Select a ground vehicle in the game menu, then open **Garage** with the toolbar, E or Xbox RB. Drag to rotate and scroll to zoom. Under the Summit, both Jeeps and the K10, drag up to see the drivetrain from below. Use the D-pad to move between parts and options, the right stick to orbit, and the left stick to scroll stats. Press A to apply, B to cancel or Y to preview factory settings. Apply the reset to keep it.
 
 Option cards show a key resulting statistic. Hover over a card for changes from the current preview. The full stats panel compares your preview with the saved build. Each vehicle saves separately on the current browser and site. Applying parts settles the rig on nearby stable ground.
 

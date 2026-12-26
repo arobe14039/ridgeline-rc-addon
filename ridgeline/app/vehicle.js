@@ -1,5 +1,5 @@
 import {palette} from './tuning.js'
-import {summit,cj7,classic} from './models.js'
+import {summit,cj7,wrangler,classic} from './models.js'
 import * as T from 'three'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -7,6 +7,7 @@ import {steerAngle} from './physics.js'
 import {hasDriveline,fitDriveline,moveDriveline} from './driveline.js'
 import {buildMidget} from './midget.js'
 import {buildJeep,bajaWheel,seatBlack,beadlock} from './jeep.js'
+import {buildWrangler,yokohama,rimGray,smoke} from './wrangler.js'
 import {buildGymkhana} from './gymkhana.js'
 import {buildSportsman} from './sportsman.js'
 import {buildKdx} from './kdx.js'
@@ -74,6 +75,7 @@ function wheel(p,model){
  let w=wheelCache.get(model.id)
  if(!w&&model.body==="k10"){w=magWheel();w.scale.setScalar(model.mm);wheelCache.set(model.id,w)}
  if(!w&&model.body==="jeep"){w=bajaWheel();w.scale.setScalar(model.mm);wheelCache.set(model.id,w)}
+ if(!w&&model.body==="wrangler"){w=yokohama();w.scale.setScalar(model.mm);wheelCache.set(model.id,w)}
  if(!w&&model===classic){w=steelWheel(model);wheelCache.set(model.id,w)}
  if(!w){
  w=new T.Group()
@@ -353,11 +355,12 @@ function steelWheel(model){
 // Reuse one chassis per vehicle. Only the changed material or accessory is cloned.
 const accessories=new Map()
 const coatings=[null,mat(0x262c35,.65,.28),mat(0xdcb16a,.73,.29),chrome]
-function accessory(parent,type,level,jeep){
+// `body` is set for the two Jeeps, whose parts sit elsewhere than on the Summit.
+function accessory(parent,type,level,body){
  if(!level)return
- const key=[type,level,jeep].join(':')
+ const key=[type,level,body].join(':')
  if(!accessories.has(key)){
-  const g=new T.Group(),width=jeep?.65:.81
+  const cj=body==='jeep',jlu=body==='wrangler',g=new T.Group(),width=body?.65:.81
   const bar=(m,r,...points)=>tube(g,m,r,points)
   const part=(...args)=>box(g,...args)
   if(type==='front'||type==='rear'){
@@ -392,8 +395,9 @@ function accessory(parent,type,level,jeep){
    }
   }
   if(type==='lights'){
-   // The Jeep's bar bolts to the windshield frame, clear of its lamps.
-   const roof=jeep&&level===2,y=roof?.955:jeep?.235:.143,z=roof?-.03:jeep?-1.42:-1.59
+   // On the CJ-7 the bar bolts to the windshield frame, clear of its lamps. On
+   // the Wrangler it stands on the roof rack, and the spots on the stinger.
+   const roof=level===2,[y,z]=cj?roof?[.955,-.03]:[.235,-1.42]:jlu?roof?[.9,-.266]:[.375,-1.43]:[.143,-1.59]
    part(trim,0,y-.09,z,.64,.051,.093,.014)
    if(level===1)for(const s of [-1,1]){
     disc(g,trim,s*.184,y,z,.117,.097)
@@ -406,7 +410,7 @@ function accessory(parent,type,level,jeep){
    }
   }
   if(type==='cargo'){
-   const y=jeep?.38:1.37,z=.4
+   const y=cj?.38:jlu?.98:1.37,z=.4
    part(trim,0,y,z,.973,.237,.54,.045)
    part(alloy,0,y+.125,z,.991,.047,.561,.018)
    for(const x of [-.32,.32])part(steel,x,y+.078,z+.274,.073,.114,.014,.006)
@@ -429,10 +433,12 @@ function accessory(parent,type,level,jeep){
     else box(g,alloy,.133*sin(a),.133*cos(a),.209,.022,.138,.019).rotation.z=-a
    }
   }
-  // Load bed behind the Jeep's rear bench.
-  if(jeep&&type==='cargo'){g.scale.z=.64;g.position.z=.99}
-  // The Jeep's own bumpers sit higher and closer in than the other trucks'.
-  if(jeep&&(type==='front'||type==='rear'))for(const o of g.children){o.position.y+=.125;o.position.z+=type==='front'?.13:-.02}
+  // Load bed behind the CJ-7's rear bench, or the Wrangler's roof cases.
+  if(body&&type==='cargo'){g.scale.z=.64;g.position.z=cj?.99:.4}
+  // Both bumpers sit higher and closer in than the Summit's. The Wrangler's rear
+  // one stays below the spare wheel.
+  const shift=cj?{front:[.125,.13],rear:[.125,-.02]}[type]:jlu?{front:[.13,.15],rear:[-.06,-.22]}[type]:null
+  if(shift)for(const o of g.children){o.position.y+=shift[0];o.position.z+=shift[1]}
   accessories.set(key,bake(g))
  }
  const copy=accessories.get(key).clone();parent.add(copy)
@@ -460,14 +466,15 @@ export function fitVehicle(rig,model){
  const {pick,base}=model
  if(!pick)return
  rig.model=model
+ const fit=['jeep','wrangler'].includes(base.body)?base.body:'',glossy=!!fit
  rig.paint.color.setHex(palette[pick.paint]??rig.factory)
- rig.paint.roughness=[base.body==='jeep'?.205:.29,.68,.145][pick.finish]
+ rig.paint.roughness=[glossy?.205:.29,.68,.145][pick.finish]
  rig.paint.clearcoat=[1,.12,1][pick.finish]
- rig.paint.clearcoatRoughness=[base.body==='jeep'?.078:.115,.62,.025][pick.finish]
+ rig.paint.clearcoatRoughness=[glossy?.078:.115,.62,.025][pick.finish]
  rig.cabin.color.setHex([rig.cabinStock,0xa5683e,0x778897][pick.trim])
  rig.tint.color.setHex([rig.tintStock,0x18191b,0x2281bd][pick.glass])
  rig.extras.clear()
- for(const key of ['front','rear','rails','lights','cargo','skid'])accessory(rig.extras,key,pick[key],base.body==='jeep')
+ for(const key of ['front','rear','rails','lights','cargo','skid'])accessory(rig.extras,key,pick[key],fit)
  if(hasDriveline(base))fitDriveline(rig,model)
  rig.wheels.forEach(({mount,tire,parts},i)=>{
   const [x,z]=model.corners[i]
@@ -484,10 +491,10 @@ export function fitVehicle(rig,model){
   rolling.children.forEach(o=>{
     o.userData.factoryMaterial??=o.material
     const m=o.userData.factoryMaterial
-    o.material=[ivory,alloy,bronze,chrome,beadlock].includes(m)?coatings[pick.wheel]||m:m
+    o.material=[ivory,alloy,bronze,chrome,beadlock,rimGray].includes(m)?coatings[pick.wheel]||m:m
   })
   for(const part of ['rim','ballast']){
-   const rim=accessory(parts,part,pick[part],base.body==='jeep')
+   const rim=accessory(parts,part,pick[part],fit)
    if(!rim)continue
    rim.rotation.y=rolling.rotation.y
    rim.scale.set(model.radius/.44,model.radius/.44,model.width/.38)
@@ -633,7 +640,7 @@ function pickup(b,model,paint,lamp){
  box(p,trim,0,30.8,83,6.2,3.6,2.4,.5)
  box(p,seal,0,31,84.25,3.4,2.5,.5)
 }
-const builders={expedition,jeep:buildJeep,k10:pickup}
+const builders={expedition,jeep:buildJeep,wrangler:buildWrangler,k10:pickup}
 const presets=new Map()
 export function buildVehicle(scene,config,color=config.color){
  if(config.body==='racer')return apex(scene,config)
@@ -656,7 +663,7 @@ export function buildVehicle(scene,config,color=config.color){
  const preset=presets.get(key),b=preset.body.clone()
  const lamp=preset.lamp.clone(),paint=preset.paint.clone()
  paint.onBeforeCompile=preset.paint.onBeforeCompile
- const cabinBase=model.body==='jeep'?seatBlack:trim,glassBase=model.body==='jeep'?lensGlass:glass
+ const cabinBase=model.body==='jeep'?seatBlack:trim,glassBase=model.body==='jeep'?lensGlass:model.body==='wrangler'?smoke:glass
  const cabin=cabinBase.clone(),tint=glassBase.clone()
  tint.onBeforeCompile=glassBase.onBeforeCompile
  b.traverse(o=>{
@@ -666,14 +673,14 @@ export function buildVehicle(scene,config,color=config.color){
   if(o.material===preset.lamp)o.material=lamp
  })
  p.add(b);b.position.y=model.offset
- const whip=model.body==='k10'?rcAntenna(p,-27.8*model.mm,27*model.mm,74*model.mm,paint):model.body==='jeep'?rcAntenna(p,-27.6*model.mm,model.offset+50*model.mm,74.6*model.mm,paint):rcAntenna(p,-.669,model.offset+.52,1.43,paint)
+ const whip=model.body==='k10'?rcAntenna(p,-27.8*model.mm,27*model.mm,74*model.mm,paint):model.body==='jeep'?rcAntenna(p,-27.6*model.mm,model.offset+50*model.mm,74.6*model.mm,paint):model.body==='wrangler'?rcAntenna(p,27.2*model.mm,model.offset+41*model.mm,-37*model.mm,paint):rcAntenna(p,-.669,model.offset+.52,1.43,paint)
  for(const [x,z] of model.corners){
   const mount=group(p,x,0,z),tire=group(mount)
   wheel(tire,model).rotation.y=Math.sign(x)*PI/2
   wheels.push({mount,tire,parts:group(tire)})
  }
  const rig={model,p,b,wheels,lamp,paint,cabin,tint,whip,cabinStock:cabin.color.getHex(),tintStock:tint.color.getHex(),extras:group(p),factory:paint.color.getHex(),
-  wheelScale:{'scx30-k10':new V().setScalar(model.mm??1),[summit.id]:new V(1,1,1),[cj7.id]:new V().setScalar(cj7.mm),[classic.id]:new V(classic.radius/14,classic.radius/14,classic.width/7.5)},
+  wheelScale:{'scx30-k10':new V().setScalar(model.mm??1),[summit.id]:new V(1,1,1),[cj7.id]:new V().setScalar(cj7.mm),[wrangler.id]:new V().setScalar(wrangler.mm),[classic.id]:new V(classic.radius/14,classic.radius/14,classic.width/7.5)},
   handwheel:b.getObjectByName('handwheel')}
  fitVehicle(rig,config)
  return rig

@@ -75,7 +75,7 @@ window.ready=true
    assert.ok(r.low<.05,r.id+' hangs below its contact shell')
    assert.ok(r.meshes===2&&r.cheap&&r.triangles<45000,r.id+' costs too much')
   }
-  assert.deepEqual(await tab.evaluate(()=>turns()),[true,true,true])
+  assert.deepEqual(await tab.evaluate(()=>turns()),[true,true,true,true])
   assert.deepEqual(errors,[])
   console.log('Drivetrains stay connected on every build, at full flex and full lock')
  }finally{await browser.close()}

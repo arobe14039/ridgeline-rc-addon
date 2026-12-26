@@ -222,7 +222,7 @@ export function createGarage(gl,resize,apply,prefix=''){
    buttons.forEach((b,i)=>b.hidden=quad&&i>15&&i<24||race&&[16,17,18,19,20,22,23].includes(i)&&!(i===20&&base.body==='midget')||wrapped&&!i||base.bike&&[6,9,10,11,21,24].includes(i))
    for(const label of $('glist').querySelectorAll('small'))label.hidden=(race||quad)&&label.textContent==='ARMOR'||quad&&label.textContent==='BODY'
    $('ghelp').textContent='DRAG TO ORBIT'+(hasUnderside(base)?' · DRAG UP TO LOOK UNDERNEATH':'')+' · SCROLL TO ZOOM'
-   $('gname').textContent=quad?'POLARIS SPORTSMAN 570':base.body==='midget'?'1972 MG MIDGET':base.body==='gymkhana'?'GYMKHANA SUBARU STI':base.bike?'1987 KAWASAKI KDX200':race?'APEX 27':base.body==='jeep'?'SCX30 JEEP CJ-7':base.body==='k10'?'SCX30 CHEVROLET K10':'SUMMIT 01'
+   $('gname').textContent=quad?'POLARIS SPORTSMAN 570':base.body==='midget'?'1972 MG MIDGET':base.body==='gymkhana'?'GYMKHANA SUBARU STI':base.bike?'1987 KAWASAKI KDX200':race?'APEX 27':base.body==='jeep'?'SCX30 JEEP CJ-7':base.body==='wrangler'?'SCX30 JEEP WRANGLER':base.body==='k10'?'SCX30 CHEVROLET K10':'SUMMIT 01'
    name=$('gname').textContent
    document.body.classList.add('editing');root.hidden=false
    stage.append(gl.domElement)

@@ -42,6 +42,21 @@ export const cj7=defineVehicle({
  offset:-29.3*mm,droop:10*mm+settle,bump:.122,spring:9.81/(4*settle),roof:47.4*mm,inertia:[.84,.97,.34],
  shell:jeepShell.map(([x,y,z,r])=>[x*mm,(y-29.3)*mm,z*mm,r*mm])
 })
+// Axial SCX30 Jeep Wrangler JLU Rubicon, on the same chassis with 34 x 12.5 mm
+// tires. The contact shell leaves out the mirrors, tools and antenna.
+const hardtop=[]
+for(const s of [-1,1]){
+ for(const z of [-20,4,28])hardtop.push([s*24.5,28,z,3])
+ for(const z of [-14,20,60])hardtop.push([s*20,68,z,3.5])
+ hardtop.push([s*17,43,-58,4],[s*13,28.5,-68,4],[s*21,33,64,4],[s*8,44,77,5])
+}
+hardtop.push([0,20.5,0,5],[0,37,-71,4],[0,28,66,4],[0,43,75,8])
+export const wrangler=defineVehicle({
+ id:'scx30-rubicon',handling:{flex:.09,expo:.32,center:1.12,hold:1.22,roll:1.55},massDrop:.2,body:'wrangler',color:0x84cc00,mm,
+ wheelbase:99*mm,track:57.5*mm,radius:17*mm,width:12.5*mm,
+ offset:-27*mm,droop:10*mm+settle,bump:.1,spring:9.81/(4*settle),roof:45.6*mm,inertia:[.9,1.03,.38],
+ shell:hardtop.map(([x,y,z,r])=>[x*mm,(y-27)*mm,z*mm,r*mm])
+})
 const pickupShell=[]
 for(const s of [-1,1]){
  for(const z of [-71,-18,17,77])pickupShell.push([s*26,36,z,4])
@@ -135,5 +150,5 @@ export const kdx=defineVehicle({
  shell:falls.map(([x,y,z,r])=>[x*bikeInch,y*bikeInch-bikeRide-bikeHub,z*bikeInch,r*bikeInch])
 })
 // Stable multiplayer IDs, including the existing aircraft at index 2.
-export const fleet=[summit,cj7,k10]
-export const vehicles=[summit,cj7,{...summit,id:'kestrel-h1',body:'heli'},racer,k10,{...summit,id:'swift-a1',body:'plane'},midget,gymkhana,sportsman,kdx,{...summit,id:'balsa-biplane',body:'plane'}]
+export const fleet=[summit,cj7,k10,wrangler]
+export const vehicles=[summit,cj7,{...summit,id:'kestrel-h1',body:'heli'},racer,k10,{...summit,id:'swift-a1',body:'plane'},midget,gymkhana,sportsman,kdx,{...summit,id:'balsa-biplane',body:'plane'},wrangler]
