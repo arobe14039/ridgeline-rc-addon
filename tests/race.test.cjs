@@ -123,7 +123,7 @@ setInterval(()=>{if(!window.paused)tick(window.rush??1)},16)`
  await layout(ann,desks,'race');await layout(bo,phones,'race',true)
  await ann.setViewportSize({width:1280,height:720});await bo.setViewportSize({width:844,height:390})
  // R puts the car back on the road, still in the race.
- await ann.evaluate(()=>{window.autopilot=false;place(state().x+14,state().z+9,0)})
+ await ann.evaluate(()=>{window.autopilot=false;place(state().x,state().z-26,0)})
  await ann.waitForFunction(()=>/Off the track|Missed/.test(document.querySelector('#raceNote').textContent))
  await ann.keyboard.press('r')
  await ann.waitForFunction(()=>document.querySelector('#raceNote').textContent==='')
@@ -137,14 +137,15 @@ setInterval(()=>{if(!window.paused)tick(window.rush??1)},16)`
  await cy.waitForFunction(()=>state().watching!==null&&state().others===2)
  assert.equal(await cy.evaluate(()=>state().visible),false)
  assert.match(await text(cy,'#raceNote'),/next race/)
- await ann.evaluate(()=>{window.autopilot=true;window.rush=5;});await bo.evaluate(()=>window.rush=4)
+ await ann.evaluate(()=>{window.autopilot=true;window.rush=5;});await bo.evaluate(()=>window.rush=3)
  await ann.waitForFunction(()=>/LAP 3/.test(document.querySelector('#raceLap').textContent))
  await cy.waitForTimeout(500)
  const lead=await ann.evaluate(()=>state()),view=await cy.evaluate(()=>state())
  console.log('leader',lead.x|0,lead.z|0,'watched',view.x|0,view.z|0)
  await shot(cy,'watching')
  await ann.waitForFunction(()=>/win|place/.test(document.querySelector('#raceCall').textContent))
- await ann.evaluate(()=>window.rush=1)
+ // Bo stays behind until Ann is home, then hurries to make the 45 seconds.
+ await ann.evaluate(()=>window.rush=1);await bo.evaluate(()=>window.rush=6)
  await shot(ann,'finish')
  // ---- Results
  await ann.waitForSelector('.rtable')

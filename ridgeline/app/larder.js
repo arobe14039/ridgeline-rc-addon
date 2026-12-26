@@ -7,7 +7,9 @@ import {split} from './cull.js'
 import {blockScale,lying} from './clutter.js'
 const {PI}=Math
 const up=new T.Vector3(0,1,0),flat=new T.Vector3(1,1,1)
-export function openLarder(scene,shadow){
+// A course built in steps passes `placed`, a promise for when it has asked for
+// everything. The scans may be here before that.
+export function openLarder(scene,shadow,placed){
  const scans=scanSet('larder',{relief:false}),fixed=[],held=[],wait=[],patches=[]
  const blot=new T.PlaneGeometry(1,1).rotateX(-PI/2)
  const mesh=new T.Mesh(new T.BufferGeometry(),scans.material)
@@ -19,7 +21,7 @@ export function openLarder(scene,shadow){
    held.push([o,id,matrix??new T.Matrix4(),keep])
    return o
  }
- scans.ready.then(shapes=>{
+ Promise.all([scans.ready,placed]).then(([shapes])=>{
    mesh.geometry=gather(shapes,fixed);mesh.visible=true;split(mesh,24)
    for(const [o,id,matrix,keep] of held){
      const g=o.geometry=gather(shapes,[{id,matrix}]);o.visible=true
@@ -37,6 +39,13 @@ export function openLarder(scene,shadow){
    },
    // One object of its own, for whoever moves it.
    model,
+   // Many of one kind that move by themselves.
+   crowd(id,count){
+     const o=new T.InstancedMesh(new T.BufferGeometry(),scans.material,count)
+     o.castShadow=o.receiveShadow=true;o.frustumCulled=false;o.visible=false
+     held.push([o,id,new T.Matrix4()])
+     return o
+   },
    // The room server rolls these. They stand upright around their middle.
    carry(group,id,turn,size,drop,x,z,r){
      group.add(model(id,new T.Matrix4().compose(new T.Vector3(0,-drop,0),new T.Quaternion().setFromAxisAngle(up,turn),new T.Vector3(...size))))

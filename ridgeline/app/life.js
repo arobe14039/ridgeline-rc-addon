@@ -3,10 +3,11 @@
 // clutter.js, so all players in a room see the same. Only the train is solid.
 import * as T from './node_modules/three/build/three.module.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
-import {flights,butterflies,butterflyAt,bees,beeAt,railAt,railLength,carriages,carriageAt,trainPosts,moveTrain,airClock} from './clutter.js'
+import {carriages,airClock,workshopLife} from './clutter.js'
 const {PI,sin,cos,min,max,abs,hypot,exp}=Math
 const V=T.Vector3
-export function bringToLife({scene,larder,add,mat,paint,rand}){
+export function bringToLife({scene,larder,add,mat,paint,rand,life=workshopLife}){
+ const {flights,butterflies,butterflyAt,bees,beeAt,railAt,railLength,carriageAt,trainPosts,moveTrain,steam}=life
  // ---- Railway ----------------------------------------------------------------
  const beech=paint(256,1024,(c,w,h)=>{
    c.fillStyle='#e2b983';c.fillRect(0,0,w,h)
@@ -159,7 +160,7 @@ export function bringToLife({scene,larder,add,mat,paint,rand}){
    c.clearRect(0,0,w,h)
    for(let i=0;i<26;i++){const x=40+rand()*48,y=40+rand()*48,r=16+rand()*24,g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'#ffffff16');g.addColorStop(1,'#ffffff00');c.fillStyle=g;c.fillRect(0,0,w,h)}
  })
- const puffs=Array.from({length:7},()=>{
+ const puffs=Array.from({length:7*steam.length},()=>{
    const s=new T.Sprite(new T.SpriteMaterial({map:puff,transparent:true,depthWrite:false,opacity:0}));scene.add(s);return s
  })
 
@@ -216,8 +217,9 @@ export function bringToLife({scene,larder,add,mat,paint,rand}){
    }
    for(const o of [trunks,legs,right,left,swarm,beeWings])o.instanceMatrix.needsUpdate=true
    puffs.forEach((s,i)=>{
-     const f=(t*.16+i/puffs.length)%1,k=Math.floor(t*.16+i/puffs.length)*7+i
-     s.position.set(18+.5*sin(k*2.3)+.7*f*sin(t*.5+k),4+4.6*f,-15+.5*cos(k*1.7)+.5*f*cos(t*.4+k))
+     const f=(t*.16+i/7)%1,k=Math.floor(t*.16+i/7)*7+i
+     const [x,y,z]=steam[Math.floor(i/7)]
+     s.position.set(x+.5*sin(k*2.3)+.7*f*sin(t*.5+k),y+4.6*f,z+.5*cos(k*1.7)+.5*f*cos(t*.4+k))
      s.scale.setScalar(1.2+3.2*f);s.material.rotation=k+f*.8;s.material.opacity=1.5*min(1,f*5)*(1-f)**1.5
    })
  }}

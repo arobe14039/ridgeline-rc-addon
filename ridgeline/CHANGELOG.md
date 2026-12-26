@@ -1,11 +1,37 @@
 # Changelog
 
-## 1.94.2
+## 1.96.3
 
 - The Kitchen's toy planes now really fly. They point where they are going, lean into turns, speed up in a dive and slow down in a climb, rock a little in the air, and their propellers spin. Before, both flew partly sideways with still propellers.
 - The red plane rolls over once each lap, and the planes never fly through each other.
 - The paper dart is thrown from beside the counter, swoops and sinks as paper does, and drops off the far side.
 - Butterflies have six legs and feelers. They stand on oranges, books, cakes and waffles instead of floating above them, stay longer, and take off if what they sit on rolls away.
+- The Kitchen Grand Prix has the same planes, dart and butterflies.
+
+## 1.96.2
+
+- Auto graphics starts on Low on Xbox and when the browser hides hardware details or reports an unfamiliar GPU. These devices also cache fewer courses and vehicles.
+
+## 1.96.1
+
+- Steering servos are about 2 dB louder while the wheels turn. Gear changes keep their previous volume.
+
+## 1.96.0
+
+- Electric trucks, racers and aircraft now use real recordings of RC vehicles and small mechanisms. Steering servos, gear noise and motor pitch follow the vehicle as you drive.
+- The race countdown clicks like a start gate, with a double clack at launch. Lap and boost cues now use mechanical sounds too.
+
+## 1.95.0
+
+**Races have a Kitchen track of their own: the Kitchen Grand Prix.**
+
+- It opens the Speed Cup and the Truck Cup. The road is nearly twice as wide as the Kitchen Cup, with room for items, two lines through every bend and long corners to drift through.
+- Banked sweeps, a dive into the kitchen sink around a running tap, a jump off the breadboard, a gingham tablecloth, a tunnel of cereal boxes, a bend around a lit gas ring and a run of flour rollers.
+- A toaster stands in the middle of the road. Pass on the left for mystery boxes, on the right for a boost pad.
+- Tube barriers turn a car back along the road. Spilled sugar inside the bends slows you down, unless you have a boost to spend on the shortcut.
+- Start lights, a pit lane, a toy crowd that hops as you pass, popping toast, bubbles, butterflies, a toy train and planes overhead.
+- Computer drivers know the new track at every level.
+- Free roam has not changed. The Kitchen Cup, its time trial and its best times are where they were.
 
 ## 1.94.1
 

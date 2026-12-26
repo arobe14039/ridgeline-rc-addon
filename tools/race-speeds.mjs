@@ -6,7 +6,7 @@
 import {readFileSync,writeFileSync} from 'node:fs'
 import {ground} from '../ridgeline/app/bots.js'
 import {guess,plan,follow} from '../ridgeline/app/line.js'
-import {cups,tracks,grid,Tracker,raceTune} from '../ridgeline/app/race.js'
+import {cups,tracks,grid,Tracker,raceTune,roadHalf} from '../ridgeline/app/race.js'
 import {vehicles} from '../ridgeline/app/models.js'
 import {tune} from '../ridgeline/app/tuning.js'
 import {driverOf} from '../ridgeline/app/motorbike.js'
@@ -24,15 +24,15 @@ const TOP=vehicle=>vehicle.road?20:15
 const [minutes=4,onlyCourse,onlyCar]=process.argv.slice(2)
 
 function drive(course,vehicle,top,{pace=1,shift=0,slot=0}){
- const track=tracks[course],height=ground(course),route=plan(track,height,top),half=track.gates[0].half-3
+ const track=tracks[course],height=ground(course),route=plan(track,height,top),{layout}=track
  const posts=solidField(solids(course,height)),car=new (driverOf(vehicle))(height,raceTune(tune(vehicle,[]))),tracker=new Tracker(track),spot=grid(track,slot),kart=createKart()
  kart.set(-1,true)
  car.reset(spot.x,spot.z,spot.a)
  for(let i=0,laps=0,before=0,still=0;i*STEP<200;i++){
-   const time=i*STEP,{distance}=tracker.find(car.p),c=follow(route,track,car,tracker.at,pace,shift)
+   const time=i*STEP,p=tracker.find(car.p),{distance}=p,half=p.right?Math.max(p.left,p.right):roadHalf(track,p),c=follow(route,track,car,tracker.at,pace,shift)
    car.power=car.hold=1;kart.before(car)
    car.step(c.gas,c.steering,c.brake,false,undefined,c.airPitch,c.airRoll)
-   if(course===1)bumpProps(car);else if(course===4)wade(car,STEP)
+   if(course===1)bumpProps(car);else if(course===4)wade(car,STEP);else layout?.rails(car,STEP)
    kart.after(car,STEP,{c})
    posts.bump(car)
    if(before>track.length*.8&&distance<track.length*.2&&time>4&&++laps===LAPS)return {time}

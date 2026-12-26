@@ -3,6 +3,7 @@
 // No renderer or DOM imports.
 import {circuits} from './trials.js'
 import {flights} from './rings.js'
+import {kitchen as grandprix,COURSE as GRANDPRIX,pads,boxes,cogs} from './grandprix.js'
 import {raceFlight,airGrid,airProgress} from './airrace.js'
 import {vehicles} from './models.js'
 import {tune,slots} from './tuning.js'
@@ -10,14 +11,30 @@ import {validSetup,raceBias} from './raceparts.js'
 export {validSetup,raceBias}
 const {hypot,sin,cos,atan2,min,max,abs,round}=Math
 const clamp=(x,l,h)=>max(l,min(h,x))
+// Race gates reach past the edge of the road, so running wide costs time but
+// not the lap. Cutting a corner still misses one.
+const WIDE=3
+// A track made for racing, see racetrack.js. It exists in race mode only: free
+// roam, time trials and pins never list it. `lone`: no other scene has it.
+function raceOnly(course,name,layout,extra){
+ const {path,length}=layout,count=round(length/24),gates=Array.from({length:count},(_,i)=>{
+   const {x,z,dx,dz,left,right}=path[round(i*path.length/count)]
+   return {x,z,dx,dz,half:max(left,right)+1}
+ })
+ return {id:course,course,name,gates,length,path,layout,lone:true,side:2.7,...extra}
+}
+export const tracks=[...circuits.map(c=>c&&{...c,gates:c.gates.map(g=>({...g,half:g.half+WIDE}))}),
+ raceOnly(GRANDPRIX,'Kitchen Grand Prix',grandprix,{pads,boxes,cogs})]
+// Half the width of the road at a point of its path.
+export const roadHalf=(track,p)=>p?.half??track.gates[0].half-WIDE
 // Two cups on wheels, because the trucks lap at half the pace of the cars and cannot carry
 // the Playroom loop. `races` lists course and laps in order. A Playroom lap is as
 // long as four laps of any other track. The planes have their own, on every course.
 const id=name=>vehicles.findIndex(v=>v.id===name)
-const cupOf=(name,note,races,cars)=>({name,note,cars:cars.map(id),races:races.map(([course,laps])=>({course,laps,name:circuits[course].name}))})
+const cupOf=(name,note,races,cars)=>({name,note,cars:cars.map(id),races:races.map(([course,laps])=>({course,laps,name:tracks[course].name}))})
 export const cups=[
- cupOf('Speed Cup','Four tracks for the fast ones',[[1,3],[4,3],[0,3],[2,1]],['gymkhana-sti','apex-27','mg-midget-1972','kdx200-1987']),
- cupOf('Truck Cup','Three tracks for trucks and the four-wheeler',[[1,3],[4,3],[0,3]],['summit-01','cj5-1976','scx30-k10','sportsman-570','scx30-rubicon']),
+ cupOf('Speed Cup','Four tracks for the fast ones',[[GRANDPRIX,3],[4,3],[0,3],[2,1]],['gymkhana-sti','apex-27','mg-midget-1972','kdx200-1987']),
+ cupOf('Truck Cup','Three tracks for trucks and the four-wheeler',[[GRANDPRIX,2],[4,3],[0,3]],['summit-01','cj5-1976','scx30-k10','sportsman-570','scx30-rubicon']),
  {name:'Flight Cup',note:'Five ring races for the planes',air:true,cars:['swift-a1','balsa-biplane','paper-plane'].map(id),
    races:[1,4,0,3,2].map(course=>({course,laps:flights[course].laps,name:flights[course].name,air:true}))}
 ]
@@ -25,10 +42,6 @@ export const cups=[
 export const levels=['Easy','Medium','Hard']
 // Points for first to eighth place.
 export const POINTS=[10,8,6,5,4,3,2,1]
-// Race gates reach past the edge of the road, so running wide costs time but
-// not the lap. Cutting a corner still misses one.
-const WIDE=3
-export const tracks=circuits.map(c=>c&&{...c,gates:c.gates.map(g=>({...g,half:g.half+WIDE}))})
 // What a race runs on: the road, or the hoops above it.
 export const trackOf=({course,air})=>(air?flights:tracks)[course]
 // Gate crossings from the start line to the flag, both included.
@@ -44,7 +57,7 @@ export function roadSpot(track,distance,side=0){
 }
 // Two columns, the second half a row behind. Slot 0 is pole position.
 const ROW=4.6,SIDE=1.3
-export const grid=(track,slot)=>track.air?airGrid(track,slot):roadSpot(track,-3-slot*ROW/2,slot%2?SIDE:-SIDE)
+export const grid=(track,slot)=>track.air?airGrid(track,slot):roadSpot(track,-3-slot*ROW/2,(slot%2?1:-1)*(track.side??SIDE))
 
 // Places in the road that a car can only clear at speed, such as the loop.
 const leaps=track=>track.leaps??=track.path.flatMap((p,i)=>{
@@ -60,7 +73,9 @@ export function respawnAt(track,passed,safe){
  const from=gateAt(track,passed-1),gap=track.length/track.gates.length
  const along=((safe-from)%track.length+track.length)%track.length
  const at=from+(along<gap+1?along:0),leap=leaps(track).find(d=>at<d+1&&at>d-26)
- return leap===undefined?at:leap+6
+ // Nor in front of something that stands in the road.
+ const block=track.layout?.islands.find(([a,b])=>at>a-36&&at<b+3)
+ return block?block[0]-36:leap===undefined?at:leap+6
 }
 // Follows a car along the road. Decks that cross are told apart by height, and
 // by looking near the last place first.
@@ -97,11 +112,20 @@ export const standings=list=>[...list].sort((a,b)=>{
 })
 export const nth=n=>n+(['th','st','nd','rd'][n%100>10&&n%100<14?0:n%10]??'th')
 
+// Where to be across the road to get round what stands in it, for `side` as
+// asked. Starts in time to move over.
+export function aside(track,at,side,room=1.6,soon=36){
+ for(const [from,to,half,way] of track.layout?.islands??[]){
+   const d=((at-from+soon)%track.length+track.length)%track.length
+   if(d<to-from+soon+2&&abs(side)<half+room)return (abs(side)>.5?Math.sign(side):way)*(half+room)
+ }
+ return side
+}
 // Drives a car along the road. `pace` scales how hard it pushes, `side` is how
 // far right of the middle it keeps.
 export function racingLine(track,car,tracker,pace=1,side=0){
  const {path}=track,n=path.length
- tracker.find(car.p)
+ side=aside(track,tracker.find(car.p).distance,side)
  const speed=hypot(car.v.x,car.v.z),spacing=track.length/n
  const ahead=d=>path[(tracker.at+max(1,round(d/spacing)))%n]
  const q=ahead(2.4+speed*.32)

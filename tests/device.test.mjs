@@ -30,16 +30,16 @@ test('each device starts on a level it can hold',()=>{
  assert.equal(on('windows',{gpu:'ANGLE (Intel, Intel(R) Arc(TM) A750 Graphics Direct3D11, D3D11)',memory:8,cores:12}),'high')
  assert.equal(on('windows',{gpu:'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device), SwiftShader driver)',memory:8,cores:8}),'low')
  assert.equal(on('windows',{gpu:uhd,memory:2,cores:2}),'low')
- assert.equal(on('windows',{}),'high','nothing known')
- assert.equal(on('ipad',{touchPoints:5,gpu:'Apple GPU',cores:8}),'medium')
- assert.equal(on('ipad',{touchPoints:0,gpu:'ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)',cores:8}),'high')
- assert.equal(on('iphone',{touchPoints:5,gpu:'Apple GPU',cores:4}),'medium')
+ assert.equal(on('windows',{}),'low','nothing known')
+ assert.equal(on('ipad',{touchPoints:5,gpu:'Apple GPU',memory:8,cores:8}),'medium')
+ assert.equal(on('ipad',{touchPoints:0,gpu:'ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)',memory:8,cores:8}),'high')
+ assert.equal(on('iphone',{touchPoints:5,gpu:'Apple GPU',memory:8,cores:4}),'medium')
  assert.equal(on('pixel',{gpu:'ANGLE (ARM, Mali-G715, OpenGL ES 3.2)',memory:8,cores:8}),'medium')
  assert.equal(on('pixel',{gpu:'Adreno (TM) 740',memory:8,cores:8}),'medium')
  assert.equal(on('pixel',{gpu:'Adreno (TM) 506',memory:4,cores:8}),'low')
  assert.equal(on('pixel',{gpu:'Mali-G52',memory:4,cores:8}),'low')
  assert.equal(on('samsungTv',{gpu:'Mali-G57',cores:4}),'low')
- assert.ok(isTight({agent:agents.ipad,touchPoints:5})&&isTight({agent:agents.windows,memory:4})&&!isTight({agent:agents.windows,memory:8})&&!isTight({agent:agents.windows}))
+ assert.ok(isTight({agent:agents.ipad,touchPoints:5})&&isTight({agent:agents.windows,memory:4})&&!isTight({agent:agents.windows,memory:8,cores:8,gpu:nvidia})&&isTight({agent:agents.windows}))
  assert.equal(below('ultra'),'high');assert.equal(below('low'),'low')
 })
 // A device whose frame rate depends on the resolution, up to a limit.
@@ -85,4 +85,16 @@ test('a page that was killed is noticed once',()=>{
  open().mark('high');time+=3600e3
  assert.equal(open().crashed,false,'long ago')
  assert.equal(createSentinel({getItem(){throw 1},setItem(){throw 1},removeItem(){throw 1}}).crashed,false,'storage is blocked')
+})
+
+test('Auto uses Low and limits caching on Xbox or incomplete hardware reports',()=>{
+ const desktop={agent:agents.windows,gpu:'NVIDIA GeForce RTX 3060',cores:12,memory:8}
+ for(const change of [{agent:'Mozilla/5.0 (Windows NT 10.0; Xbox; Xbox One) Edg/120'},
+   {gpu:undefined},{gpu:''},{gpu:'WebKit WebGL'},{gpu:'Unknown GPU',memory:4},
+   {memory:undefined},{memory:NaN},{memory:0},{cores:undefined},{cores:0},
+   {agent:agents.pixel,gpu:''},{agent:agents.ipad,touchPoints:5,memory:undefined}]){
+   const device={...desktop,...change}
+   assert.equal(suggest(device),'low')
+   assert.ok(isTight(device))
+ }
 })

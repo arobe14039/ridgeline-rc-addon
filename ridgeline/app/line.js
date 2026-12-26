@@ -1,6 +1,7 @@
 // The quick way round a circuit: a smooth line across the road, and how fast a
 // car can be at each point of it. Computer drivers on Medium and Hard follow it.
 const {hypot,sin,cos,atan2,min,max,abs,round,floor,sqrt}=Math
+import {roadHalf} from './race.js'
 const G=9.81,PITCH=.8,STOP=.6
 const clamp=(x,l,h)=>max(l,min(h,x))
 const lines=new WeakMap()
@@ -8,9 +9,9 @@ const lines=new WeakMap()
 // that makes the bends as wide as the road allows.
 function lineOf(track,height){
  if(lines.has(track))return lines.get(track)
- const {path,length}=track,reach=track.gates[0].half-3-1.9
+ const {path,length}=track
  let n=round(length/12.8),side=Array(n).fill(0)
- const at=(s,n)=>{const p=path[round(s*path.length/n)%path.length];return {x:p.x,z:p.z,nx:-p.dz,nz:p.dx}}
+ const at=(s,n)=>{const p=path[round(s*path.length/n)%path.length],half=roadHalf(track,p);return {x:p.x,z:p.z,nx:-p.dz,nz:p.dx,lo:(p.lo??-half)+1.9,hi:(p.hi??half)-1.9}}
  let road
  // Coarse to fine, so long bends settle quickly.
  for(;;){
@@ -19,7 +20,7 @@ function lineOf(track,height){
    for(let k=0;k<600;k++)for(let i=0;i<n;i++){
      const a=(i+n-2)%n,b=(i+n-1)%n,c=(i+1)%n,d=(i+2)%n,r=road[i]
      const X=(4*(x(b)+x(c))-x(a)-x(d))/6,Z=(4*(z(b)+z(c))-z(a)-z(d))/6
-     side[i]=clamp((X-r.x)*r.nx+(Z-r.z)*r.nz,-reach,reach)
+     side[i]=clamp((X-r.x)*r.nx+(Z-r.z)*r.nz,r.lo,r.hi)
    }
    if(length/n<=PITCH*1.01)break
    side=Array.from({length:2*n},(_,i)=>i%2?(side[i>>1]+side[((i>>1)+1)%n])/2:side[i>>1]);n*=2
@@ -58,9 +59,8 @@ export const sideAt=({line},track,at)=>line[round(at*line.length/track.path.leng
 // Stick inputs for a car on the road at path point `at`, `shift` right of the line.
 export function follow({line,speed},track,car,at,pace=1,shift=0){
  const n=line.length,here=at*n/track.path.length,v=hypot(car.v.x,car.v.z),pitch=track.length/n
- const reach=track.gates[0].half-3-1.2
  const spot=round(here+(1.8+v*.24)/pitch)%n,q=line[spot],r=track.path[round(spot*track.path.length/n)%track.path.length]
- const move=clamp(q.side+shift,-reach,reach)-q.side
+ const half=roadHalf(track,r),move=clamp(q.side+shift,(r.lo??-half)+1.2,(r.hi??half)-1.2)-q.side
  let turn=atan2(car.p.x-q.x+r.dz*move,car.p.z-q.z-r.dx*move)-car.yaw
  turn=atan2(sin(turn),cos(turn))
  const limit=speed[round(here+v*.09/pitch)%n]*pace

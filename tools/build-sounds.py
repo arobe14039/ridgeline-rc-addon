@@ -2,8 +2,7 @@
 """Build ridgeline/app/sounds/*.mp3.
 
 Real recordings (CC0) supply the impacts, birds, water, mud, gravel and leaves.
-Motors, gears, rotors and tire rumble are modelled from how the part works,
-because their pitch must follow the simulation over a wide range.
+Run build-rc-audio.py separately for the recorded electric drivetrain and aircraft.
 
   mkdir /tmp/sfx && curl -s https://registry.npmjs.org/game-sound-effects/-/game-sound-effects-0.2.5.tgz | tar xz -C /tmp/sfx
   pip install numpy scipy
@@ -70,27 +69,6 @@ def tooth(phase,teeth,error,sharp):
     t=phase*teeth;i=np.floor(t).astype(int)%len(error)
     u=t%1
     return (1+error[i])*(np.exp(-u*sharp)-(1-np.exp(-sharp))/sharp)
-def brushed():
-    # Three-slot motor: six commutations a turn, 14 tooth pinion on a 64 tooth spur.
-    n,p=shaft(256,100)
-    slots=np.array([0,.22,-.16,.09,-.2,.13])
-    comm=tooth(p,6,slots,5)
-    wander=1+.12*slow(n,9)
-    mesh=tooth(p,14,np.tile(rng.normal(0,.16,14),1),4.5)*(1+.24*np.sin(TAU*p*14/64+1)+.1*np.sin(TAU*p))
-    second=np.sin(TAU*p*14*2+.8*np.sin(TAU*p*14/64))
-    # Sparking brushes hiss once for every commutator bar.
-    hiss=spectrum(n,band(1800,9000,1))*np.exp(-((p*6)%1)*4)*(1+slots[np.floor(p*6).astype(int)%6]*2)
-    x=(.5*comm+.62*mesh+.13*second+.05*np.sin(TAU*p)+.2*hiss)*wander
-    return ring(x,lambda f:1/np.sqrt(1+(f/6500)**4))
-def brushless():
-    # Four poles and twelve slots under a 22 tooth pinion. Smoother, with a clear whine.
-    n,p=shaft(384,150)
-    drift=.35*slow(n,6)
-    mesh=tooth(p,22,rng.normal(0,.11,22),3)*(1+.16*np.sin(TAU*p*22/66)+.05*np.sin(TAU*p))
-    whine=np.sin(TAU*p*12+drift)+.35*np.sin(TAU*p*24+2*drift)+.12*np.sin(TAU*p*36)
-    bearing=spectrum(n,band(2500,11000,1))*(1+.35*np.sin(TAU*p*3))
-    x=(.62*mesh+.24*whine+.13*bearing+.1*np.sin(TAU*p))*(1+.09*slow(n,8))
-    return ring(x,lambda f:1/np.sqrt(1+(f/9000)**4))
 def twostroke():
     # Single-cylinder two-stroke: one bang per turn through an expansion chamber.
     # No two burn alike, and the chamber rings between them.
@@ -107,43 +85,6 @@ def twostroke():
     tick=spectrum(n,modes((2900,9,1),(4300,11,.7)))*np.exp(-((u-.55)%1)*26)
     x=(bang/bang.std()+.8*chamber/chamber.std()+.34*crackle/crackle.std()+.13*tick/tick.std())*(1+.05*slow(n,5))
     return ring(x,lambda f:band(45,7500,1)(f))
-def gears():
-    # Transmission, transfer case and axle gears, locked to wheel speed. Loose fits rattle.
-    n,p=shaft(64,20)
-    axle=tooth(p*3,8,rng.normal(0,.3,24),6)
-    case=tooth(p*5,17,rng.normal(0,.2,85),5)*(1+.3*np.sin(TAU*p*5))
-    joint=np.sin(TAU*p*2)**8
-    rattle=spectrum(n,band(900,5200,1))*np.exp(-((p*24)%1)*7)*(.4+.6*joint)*(1+.5*slow(n,14))
-    return ring(.6*axle+.45*case+.5*rattle,band(70,5500,1))
-def rotor():
-    # Two blades. Each pass is a pressure pulse followed by a swish of turbulent air.
-    n,p=shaft(80,27)
-    u=(p*2)%1;blade=np.floor(p*2).astype(int)%2
-    d=np.minimum(u,1-u)
-    slap=-np.exp(-(d/.055)**2)+.55*np.exp(-(((u-.12)%1)/.07)**2)
-    slap=(slap-slap.mean())*(1+.16*blade)*(1+.08*slow(n,5))
-    air=spectrum(n,lambda f:band(260,2600,1)(f)*(500/np.maximum(f,500))**.4)
-    swish=air*(.22+np.exp(-(((u-.06)%1)/.22)**2))*(1+.12*blade)
-    # The tail rotor turns 4.6 times as fast and sits in the main wash.
-    v=(p*4.6*2)%1
-    tail=np.exp(-(np.minimum(v,1-v)/.12)**2);tail=(tail-tail.mean())*(1+.4*np.exp(-(d/.2)**2))
-    return ring(1.05*slap+.42*swish+.24*tail,band(38,7000,1))
-def helimotor():
-    # 10 tooth pinion on a 150 tooth main gear, seen from the rotor shaft.
-    n,p=shaft(54,27)
-    mesh=tooth(p,150,rng.normal(0,.12,150),2.6)*(1+.22*np.sin(TAU*p)+.12*np.sin(TAU*p*15))
-    motor=np.sin(TAU*p*15*6+.3*slow(n,8))+.3*np.sin(TAU*p*15*12)
-    air=spectrum(n,band(3000,10000,1))
-    return ring(.8*mesh+.4*motor+.12*air,band(500,9500,1))
-def prop():
-    # Two-blade propeller on an outrunner. Sharp blade pulses give the snarl.
-    n,p=shaft(240,100)
-    u=(p*2)%1;blade=np.floor(p*2).astype(int)%2;d=np.minimum(u,1-u)
-    pulse=-np.exp(-d/.05)+.5*np.exp(-(((u-.16)%1)/.1)**2)
-    pulse=(pulse-pulse.mean())*(1+.2*blade)*(1+.1*slow(n,11))
-    wash=spectrum(n,band(700,7000,1))*(.35+np.exp(-(u/.3)**2))
-    whine=np.sin(TAU*p*42+.5*slow(n,7))
-    return ring(pulse+.3*wash+.07*whine,band(60,8500,1))
 def thumper():
     # Four-stroke single: one firing every second turn, each a little stronger or
     # weaker, through a long muffler. Then the intake gulp, valves and belt drive.
@@ -162,11 +103,6 @@ def thumper():
     valves=air(band(1800,6500,1))*(np.exp(-((u-.3)%1)*46)+.8*np.exp(-((u-.55)%1)*46)+.05)
     belt=np.sin(TAU*p*9+.5*np.sin(TAU*p/4))*(1+.2*np.sin(TAU*p))
     return ring(bang+.3*gulp+.95*blow+.5*valves+.06*belt,lambda f:band(80,6500,1)(f)*(1+modes((96,3,2.2),(205,4,1.6),(410,4,.8))(f)))
-def servo():
-    n,p=shaft(120,90)
-    mesh=tooth(p,9,rng.normal(0,.3,9),4)*(1+.4*np.sin(TAU*p*9/45))
-    return ring(mesh+.25*spectrum(n,band(1500,8000,1))*(1+.6*np.sin(TAU*p)),band(350,8000,1))
-
 # ---- Tires -------------------------------------------------------------------------------
 def scatter(seconds,sources,per_second,length=(.03,.11),pitch=(.75,1.4),spread=.7,low=90):
     """Thousands of tiny pieces of real recordings, laid down like stones under a tread."""
@@ -287,7 +223,10 @@ def strike(name):
     m=x[:int(.1*SR)];return x*min(.9,db(-15)/np.sqrt(np.mean(m**2))/1*abs(x).max())/abs(x).max()
 
 print('turning parts')
-for name,make,rate in [('brushed',brushed,'96k'),('brushless',brushless,'96k'),('gears',gears,'80k'),('rotor',rotor,'96k'),('helimotor',helimotor,'80k'),('prop',prop,'96k'),('servo',servo,'64k'),('thumper',thumper,'96k')]:save(name,level(make()),rate)
+# Skip the random draws formerly used by the electric loops to keep all
+# subsequent seeded combustion, terrain and room assets reproducible.
+rng.bit_generator.advance(1698023)
+save('thumper',level(thumper()),'96k')
 print('tires')
 stones=[load(O+'dig-1')]+[sosfiltfilt(butter(2,500,'high',fs=SR,output='sos'),load(O+f'ice-{i}')) for i in range(1,5)]+[load(O+'sprinkle-1')]
 leaves=[load(O+f'leaves-{i}') for i in range(1,6)]
