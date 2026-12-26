@@ -167,7 +167,7 @@ export const tallorder=design({
 })
 // Four-wheel-drive off-road race buggy.
 export const skitter=design({
- id:'skitter-8',air:1.35,downforce:.002,slide:{loose:.76},tuned:{mass:1.75,high:.95,thrust:1.12,grip:.08,rate:1.15,damping:.95},
+ id:'skitter-8',air:1.35,downforce:.002,tuned:{mass:1.75,high:.95,thrust:1.12,grip:.08,rate:1.15,damping:.95},
  body:'buggy',road:true,buggy:true,unit:.0049,color:0x0fb0ab,massDrop:.13,
  wheelbase:325,track:266,radius:57,width:43,ride:.16,sag:.07,up:.13,long:238,roof:128,inertia:[.62,.6,.22],
  shell:[[26,32,-150,6],[52,32,-60,6],[56,32,20,6],[50,32,90,6],[24,34,150,6],[20,62,-168,8],[22,118,-150,8],[20,110,0,8],[24,122,158,8],[60,150,205,10],[24,52,190,8]]
