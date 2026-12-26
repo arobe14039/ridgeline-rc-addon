@@ -10,6 +10,11 @@
 - The dirt bike used to spin around when you braked in a turn. It now holds its slide.
 - The Apex 27, the MG Midget and the Subaru drive as before, and so do races.
 
+## 1.92.1
+
+- Moving through a menu with a controller no longer changes or gets stuck on settings with several values, such as **Front diff**, **Text size**, **Volume**, **Rumble** and **Weather**. Press **A** to open one, left or right to change it, and **A** to keep it. **B** brings the old value back.
+- With a mouse or a finger, those settings have an arrow on each side of the value, so you can also go back.
+
 ## 1.92.0
 
 - New **Shop** for vehicles and courses that are for sale. It is on the home screen and in the Vehicle and Course tabs, and shows each pack with pictures and its price.

@@ -29,13 +29,14 @@ window.pick=i=>{choose(i);tick(2)}
 // Press each direction on each button of a screen, then follow the presses.
 window.explore=(root,buttons)=>{
  const items=()=>[...document.querySelector(root).querySelectorAll('button:enabled,[data-focus]')].filter(e=>e.getClientRects().length)
- const list=items(),start=list.indexOf(document.activeElement),next=list.map(()=>[]),wrong=[]
+ const list=items(),start=list.indexOf(document.activeElement),next=list.map(()=>[]),wrong=[],values=()=>list.map(e=>e.matches('.choice')?e.textContent:'').join(),before=values()
  list.forEach((e,i)=>{for(const d of [12,13,14,15]){
    e.focus();press(d)
    const to=items().indexOf(document.activeElement)
    if(to<0)wrong.push(e.textContent+' '+d+' to '+document.activeElement.textContent.slice(0,20))
    else next[i].push(to)
  }})
+ if(values()!==before)wrong.push('moving changed a setting: '+before+' to '+values())
  const seen=new Set([start]);for(const i of seen)for(const j of next[i]??[])seen.add(j)
  return {count:list.length,start,wrong,missed:list.filter((e,i)=>!seen.has(i)).map(e=>e.textContent)}
 }`})
@@ -112,6 +113,25 @@ window.explore=(root,buttons)=>{
        // Name dialog and map opened from the menu go back to a working menu.
        await press(page,MENU);await press(page,LB);await press(page,A);assert.ok(await page.isVisible('#driver'))
        await press(page,B);await press(page,DOWN);good(await at(page),'settings','after the name dialog')
+       await press(page,B)
+       // A setting changes only after A opens it. A keeps the value, B undoes it.
+       await press(page,MENU);await press(page,RB)
+       const row=()=>page.evaluate(()=>{const b=document.querySelector('#diff0');return {value:b.querySelector('b').textContent,open:b.matches('.open'),aimed:b.hasAttribute('data-aim'),arrows:getComputedStyle(b.querySelector('i')).visibility==='visible',hint:document.querySelector('#panel>.prompts').innerText.replace(/\s+/g,' ')}})
+       await page.evaluate(()=>{document.querySelector('#diff0').focus();tick()});const shut=await row()
+       assert.ok(shut.aimed&&!shut.open&&!shut.arrows,JSON.stringify(shut));assert.match(shut.hint,/Select/)
+       await press(page,RIGHT);assert.deepEqual([(await row()).value,(await row()).aimed],[shut.value,false],'right moves on')
+       await press(page,LEFT);assert.ok((await row()).aimed,'left comes back')
+       await press(page,A);let now=await row();assert.ok(now.open&&now.arrows,'A opens it');assert.match(now.hint,/Change.*Done.*Undo/);assert.doesNotMatch(now.hint,/Select/)
+       await shot(page,'open-row')
+       await press(page,RIGHT);now=await row();assert.ok(now.open&&now.aimed);assert.notEqual(now.value,shut.value)
+       await press(page,B);now=await row();assert.deepEqual([now.value,now.open],[shut.value,false],'B undoes');assert.ok(await page.isVisible('#panel'))
+       await press(page,A);await press(page,LEFT);const kept=(await row()).value;assert.notEqual(kept,shut.value)
+       await press(page,A);now=await row();assert.deepEqual([now.value,now.open],[kept,false],'A keeps')
+       await press(page,A);await press(page,DOWN);now=await row();assert.ok(!now.open&&!now.aimed,'down leaves an open row')
+       await page.evaluate(()=>{document.querySelector('#diff0').focus();tick();press(0);press(5)});assert.ok(!(await row()).open);assert.equal((await at(page)).tab,'course','RB leaves an open row')
+       await press(page,LB)
+       // A mouse has an arrow for each way.
+       await page.hover('#diff0');await page.click('#diff0 [data-by="1"]');assert.equal((await row()).value,shut.value);await page.click('#diff0 [data-by="-1"]');assert.equal((await row()).value,kept)
        await press(page,B)
        // Rescue has no tabs.
        await press(page,UP);assert.ok(await page.isVisible('#panel.compact'));await press(page,RB)
