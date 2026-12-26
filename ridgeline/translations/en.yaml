@@ -1,0 +1,23 @@
+configuration:
+  stripe_key:
+    name: Stripe key
+    description: Your secret or restricted key from Stripe. One with "test" in it only makes practice payments. Leave empty while the game is free.
+  stripe_webhook_secret:
+    name: Stripe webhook secret
+    description: Optional. Lets Stripe tell the game about payments right away. Without it the game asks Stripe every few minutes.
+  mail_host:
+    name: Mail server
+    description: The SMTP address from your email provider, for example smtp.example.com. Used for confirmation and password codes.
+  mail_port:
+    name: Mail port
+    description: Usually 587 or 465.
+  mail_user:
+    name: Mail user name
+  mail_password:
+    name: Mail password
+  mail_from:
+    name: Send emails from
+    description: The address players see as the sender.
+  reset_control_room:
+    name: Forget who may open the control room
+    description: Turn on, restart, open the control room yourself, then turn it off again.

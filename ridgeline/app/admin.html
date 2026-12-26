@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ridgeline control room</title>
+<style>
+:root{color-scheme:light dark;--page:#f4f5f7;--card:#fff;--line:#d9dde3;--ink:#17202a;--dim:#5a6674;--hot:#b93f0a;--on:#fff;--bar:#d9581c;--soft:#fdeee5;--good:#1b7a3d;--bad:#b3261e;--shade:#0b111833}
+@media(prefers-color-scheme:dark){:root{--page:#11161c;--card:#1b222b;--line:#323c48;--ink:#eef2f6;--dim:#a5b1be;--hot:#ff9a5f;--on:#241005;--bar:#f0743a;--soft:#3a2417;--good:#6fd18c;--bad:#ff9b90;--shade:#000a}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--ink);font:1rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;padding:1rem 1.25rem .75rem}
+h1{margin:0;font-size:1.375rem}h2{margin:0 0 .25rem;font-size:1.125rem}h3{margin:0;font-size:1rem}p{margin:0}
+nav{position:sticky;top:0;z-index:2;display:flex;gap:.25rem;overflow-x:auto;padding:0 1.25rem;background:var(--page);border-bottom:1px solid var(--line);scrollbar-width:thin}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--dim);white-space:nowrap;min-height:2.875rem;padding:0 .75rem;font-weight:600}
+nav button[aria-current=page]{color:var(--ink);border-color:var(--hot)}
+main{max-width:70rem;margin:0 auto;padding:1.25rem;display:grid;gap:1rem}
+.card{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:.75rem;padding:1rem 1.125rem}
+.dim{color:var(--dim)}.small{font-size:.875rem}.right{margin-left:auto}.bad{color:var(--bad)}.good{color:var(--good)}
+.row{display:flex;flex-wrap:wrap;gap:.5rem .75rem;align-items:center}.stack{display:grid;gap:.75rem;min-width:0}
+button,.button,input,select,textarea{font:inherit;color:inherit}
+button,.button{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:2.75rem;padding:.375rem 1rem;border:1px solid var(--line);border-radius:.5rem;background:var(--card);cursor:pointer;text-decoration:none;font-weight:600}
+button:hover,.button:hover{border-color:var(--dim)}button:disabled{opacity:.5;cursor:default}
+button.main{background:var(--hot);border-color:var(--hot);color:var(--on)}button.risk{color:var(--bad)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+input:not([type=checkbox]),select,textarea{width:100%;min-height:2.75rem;padding:.5rem .75rem;border:1px solid var(--line);border-radius:.5rem;background:var(--page)}
+textarea{min-height:5rem;resize:vertical}label{display:grid;gap:.25rem;font-weight:600}label .dim{font-weight:400}
+label.tick{display:flex;gap:.625rem;align-items:flex-start;min-height:2.75rem;padding:.5rem 0;cursor:pointer}label.tick input{width:1.25rem;height:1.25rem;margin:.125rem 0 0;flex:none;accent-color:var(--hot)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:1rem}.tile b{display:block;font-size:1.875rem;line-height:1.2}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1rem}
+.switch{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.625rem}.switch button{display:grid;justify-items:start;justify-content:start;text-align:left;padding:.75rem 1rem;border-width:2px;align-content:start}.switch button span{font-weight:400;color:var(--dim);font-size:.9375rem}.switch [aria-pressed=true]{border-color:var(--hot);background:var(--soft)}
+.steps{list-style:none;margin:.5rem 0 0;padding:0;display:grid}.steps li{display:grid;grid-template-columns:1.75rem 1fr auto;gap:.25rem .5rem;align-items:center;padding:.625rem 0;border-top:1px solid var(--line)}.steps i{font-style:normal;font-weight:700}
+.items{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,20rem),1fr))}
+.item{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:.5rem .875rem;align-content:start}.item img{width:7rem;height:4.5rem;object-fit:contain;border-radius:.5rem;background:#3a4653}.item img.photo{object-fit:cover}.item .wide{grid-column:1/-1}
+.pick{display:flex;border:1px solid var(--line);border-radius:.5rem;overflow:hidden}.pick button{flex:1;border:0;border-radius:0;background:none;padding:.25rem .5rem}.pick button+button{border-left:1px solid var(--line)}.pick [aria-pressed=true]{background:var(--hot);color:var(--on)}
+.tag{display:inline-block;padding:.0625rem .5rem;border:1px solid currentColor;border-radius:1rem;font-size:.8125rem;font-weight:600;white-space:nowrap}
+.scroll{overflow-x:auto}table{width:100%;white-space:nowrap;border-collapse:collapse}th,td{text-align:left;padding:.625rem .75rem .625rem 0;border-top:1px solid var(--line);vertical-align:middle}th{border:0;font-size:.875rem;color:var(--dim);white-space:nowrap}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.linkish{border:0;background:none;padding:0;min-height:2.75rem;color:var(--hot);text-align:left;justify-content:start;overflow-wrap:anywhere}
+td.long{white-space:normal;min-width:14rem}.head{display:flex;gap:.75rem;align-items:flex-start}.head h2{flex:1;min-width:0;overflow-wrap:anywhere}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr));gap:0 1rem}
+.chart{position:relative;display:flex;align-items:flex-end;gap:2px;height:8rem;margin-top:.75rem;border-bottom:1px solid var(--line)}.chart div{flex:1;height:100%;display:flex;align-items:flex-end}.chart div:hover{background:var(--soft)}.chart i{display:block;width:100%;background:var(--bar);border-radius:3px 3px 0 0}
+.ends{display:flex;justify-content:space-between;margin-top:.25rem}
+.tip{position:absolute;bottom:100%;transform:translateX(-50%);padding:.25rem .5rem;border-radius:.375rem;background:var(--ink);color:var(--card);font-size:.875rem;white-space:nowrap;pointer-events:none}
+.bars{display:grid;gap:.375rem;margin-top:.75rem}.bars div{display:grid;grid-template-columns:minmax(7rem,12rem) 1fr 3.5rem;gap:.625rem;align-items:center}.bars i{display:block;height:.75rem;background:var(--bar);border-radius:0 3px 3px 0}.bars b{text-align:right;font-variant-numeric:tabular-nums}
+dialog{width:min(44rem,calc(100vw - 1.5rem));max-height:calc(100dvh - 2rem);overflow:auto;border:1px solid var(--line);border-radius:.875rem;padding:1.25rem;background:var(--card);color:var(--ink)}dialog::backdrop{background:var(--shade)}
+.code{font:700 1.75rem/1.3 ui-monospace,monospace;letter-spacing:.1em;user-select:all;overflow-wrap:anywhere}
+#say{position:fixed;left:50%;bottom:1.25rem;transform:translateX(-50%);z-index:9;max-width:92vw;padding:.75rem 1.125rem;border-radius:.625rem;background:var(--ink);color:var(--card);box-shadow:0 .5rem 2rem var(--shade)}#say:empty{display:none}
+details summary{cursor:pointer;min-height:2.75rem;display:flex;align-items:center;font-weight:600}summary:before{content:'▸';margin-right:.5rem}details[open]>summary:before{content:'▾'}
+@media(max-width:40rem){main{padding:.875rem}nav{padding:0 .5rem}header{padding:.875rem .875rem .5rem}.item{grid-template-columns:5.5rem minmax(0,1fr)}.item img{width:5.5rem;height:4rem}.steps li{grid-template-columns:1.5rem 1fr}.steps button{grid-column:2;justify-self:start}}
+</style>
+<header><h1>Ridgeline control room</h1><span class="tag" id="mode" hidden></span><a class="button right" id="play" target="_blank" rel="noopener">Play the game</a></header>
+<nav id="tabs" aria-label="Sections"></nav>
+<main id="main"><p class="dim">Loading…</p></main>
+<dialog id="box"></dialog><div id="say" role="status"></div>
+<script src="admin.js"></script></html>

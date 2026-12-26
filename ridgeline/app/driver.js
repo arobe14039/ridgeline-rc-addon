@@ -52,7 +52,13 @@ export function createDriver(guest,changed){
  arrows(dialog)
  // Typing must not steer, shift or join split screen.
  for(const type of ['keydown','keyup'])dialog.addEventListener(type,e=>e.stopPropagation())
- return {prefix,player,ask,get name(){return name},get open(){return dialog.open},
+ // The name kept with an account. Nobody has to press Save for it.
+ function take(value){
+   const next=tidy(value)
+   if(!next||next===name)return
+   name=next;keep(prefix+'driverName',name);changed(name,true)
+ }
+ return {prefix,player,ask,take,get name(){return name},get open(){return dialog.open},
    // Run once there is a name to show.
    ready(run){name?run():ask(run)},
    // A link straight into a room has nothing to go back to.

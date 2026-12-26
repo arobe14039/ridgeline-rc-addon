@@ -17,7 +17,7 @@ const make=(tag,className,...parts)=>{
 // Cars pass through a car that has just been put back on the road.
 const PHANTOM=2000
 
-export function createRacing({guest,names,notes,card,thumb,send,choose,place,sound,open,leave,split,copyLink,code,selection,change,builder,model}){
+export function createRacing({guest,account,names,notes,card,thumb,send,choose,place,sound,open,leave,split,copyLink,code,selection,change,builder,model}){
  let info=null,self=0,host=false,startAt=null,shown=null,beeps=0,arriving=0
  let passed=0,sent=0,crossings=[],last=null,missed=false,tracker=null,safe=0,wrong=0,off=0,tipped=0,phantom=0,tries=0
  let ranks=[],rankClock=0,note='',call=null,callUntil=0,finished=false,unheard=0,running='',watching=null,key='',rush=null,nav={},stray=0,flash=-1
@@ -334,9 +334,9 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
    computers.lastChild.setAttribute('role','group');computers.lastChild.setAttribute('aria-label','Difficulty')
    const boxes=act('Mystery boxes',()=>settle({items:!info.items}),'items',{icon:'box',lead:true,detail:info.items?'Drive through one for an item':'Plain racing, no items',pressed:info.items},'rboxes')
    boxes.append(make('i','',info.items?'On':'Off'));boxes.disabled=!host
-   const cars=make('div','rcars',...cup().cars.map(index=>{
+   const cars=make('div','rcars',...cup().cars.filter(index=>!account.hidden('vehicle',index)).map(index=>{
      const b=act(names[index],()=>{pick(index);cup().air?settlePlane():build()},'car'+index,{lead:true,detail:notes[index],pressed:index===selection()})
-     b.prepend(make('span','shot',picture(index)));return b
+     b.prepend(make('span','shot',picture(index)));return account.lock(b,'vehicle',index)
    }))
    const list=make('ul','rlist',...present.map(d=>person(d,picture(d.car),make('b','',d.name),make('span','',names[d.car]),make('i',d.ready?'yes':'',d.ready?'Ready':d.setup?'Set':'Choosing'))))
    const go=alone?act('Start race',()=>send({ready:true}),'go',{icon:'flag'},'rgo'):mine.ready?act('Not ready',()=>send({ready:false}),'go',{},'rgo wait'):act('Ready',()=>send({ready:true}),'go',{icon:'flag'},'rgo')
@@ -394,7 +394,8 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
    const at=list.indexOf(selected()),next=list[nextFocus(list.map(b=>b.getBoundingClientRect()),at,dx,dy)]
    next?.focus();next?.scrollIntoView({block:'nearest'})
  }
- return {receive,step,watch,recover,controls,update,press,
+ return {redraw(){if(info?.phase==='lobby'&&me()&&!builder.on)drawLobby()},
+   receive,step,watch,recover,controls,update,press,
    get setup(){return parts},
    get on(){return !!info},get staged(){return staged()},get watching(){return watching},
    // The lobby and the results show the car from a slowly turning camera.
