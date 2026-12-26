@@ -73,6 +73,26 @@ test('whatever steers down the middle goes round the toaster',()=>{
  }
 })
 
+test('the kicker throws a car into the sink and it lands on the road',()=>{
+ const [from,lip,,lo,hi]=kitchen.kickers[0],side=(lo+hi)/2
+ for(const [id,pace] of [['apex-27',14],['apex-27',21],['gymkhana-sti',18],['summit-01',11],['kdx200-1987',16],['skitter-8',19],['clay-comet',18],['tall-order',12],['cragjack',12],['dust-baron',12]]){
+   const vehicle=vehicles.find(v=>v.id===id),car=new (driverOf(vehicle))(height,raceTune(tune(vehicle,[]))),spot=beside(from-6,side),kart=createKart()
+   kart.set(COURSE,true);car.reset(spot.x,spot.z,spot.turn);car.v.set(-sin(spot.turn)*pace,0,-cos(spot.turn)*pace)
+   let air=0,most=0,top=0
+   for(let i=0;i<2.4/STEP;i++){
+     const n=kitchen.near(car.p.x,car.p.z),goal=beside(n.p.distance+9,n.p.distance<215?side:2),a=Math.atan2(car.p.x-goal.x,car.p.z-goal.z)-car.yaw
+     kart.before(car);car.step(1,max(-1,min(1,2*Math.atan2(sin(a),cos(a)))),false,false);kitchen.rails(car,STEP);kart.after(car,STEP,{c:{gas:1}})
+     if(car.wheels.some(w=>w.load>0))air=0;else most=max(most,air+=STEP)
+     top=max(top,car.p.y-height(car.p.x,car.p.z))
+     assert.ok(1-2*(car.q.x**2+car.q.z**2)>.35,`${id} at ${pace} rolls over`)
+   }
+   const n=kitchen.near(car.p.x,car.p.z)
+   if(process.env.SHOW)console.log(id,pace,'air',most.toFixed(2),'height',top.toFixed(1),'ends at',n.p.distance|0,n.off.toFixed(1),'pace',car.v.length().toFixed(1))
+   assert.ok(most>.35&&most<1.6,`${id} at ${pace}: ${most.toFixed(2)} s in the air`)
+   assert.ok(n.p.distance>lip+10&&abs(n.off)<n.p.right,`${id} at ${pace} ends off the road`)
+ }
+})
+
 test('the camera stays out of the toaster',()=>{
  let last=0
  for(let d=toaster.from-16;d<toaster.to+12;d+=.5){
