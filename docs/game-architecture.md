@@ -41,6 +41,8 @@ Source files are under [ridgeline/app](../ridgeline/app).
 | Sound | audio.js | Web Audio oscillators, filtered noise and reactions to changing loads and speeds |
 | Controller rumble | rumble.js | Turns vehicle state into levels for the two grip motors and the triggers, and sends them at most 20 times a second. `pulse(strong,weak,seconds)` plays a one-off hit. Tested by tests/rumble.test.mjs and tests/rumble.test.cjs |
 | Multiplayer | server.cjs, lobby.cjs, room.js | Node.js 24, HTTP, WebSockets via ws, lobby lifetime, host handoff and shared Jolt worlds |
+| Accounts and selling | members.cjs, account.cjs, account.js, payments.cjs, mail.cjs, catalog.js | Optional accounts, locks, packs and sales in one SQLite file. account.cjs serves players, payments.cjs talks to Stripe. A new vehicle or course needs a line in catalog.js and a brand note in rights.cjs. Tested by tests/accounts.test.mjs and tests/accounts.test.cjs |
+| Control room | admin.cjs, admin.html, admin.js, rights.cjs, legal.cjs | The owner's pages on port 8099, open only to Home Assistant's ingress address |
 | Packaging and QA | ridgeline/Dockerfile, ridgeline/config.yaml, tests/ | Home Assistant app running in Docker, content-hashed browser assets, Node tests and Playwright browser checks |
 
 ## How to design a stunt

@@ -6,7 +6,7 @@ const files=[
  'wings.js','rings.js','airplane.js','biplane.js','paperplane.js','airfield.js','render.js','quality.js','device.js','memory.js','cull.js','crowd.js','lighting.js','surface.js',
  'network.js','flight.js','hoist.js','lab.js','camera.js','metrics.js','benchmark.js','showcase-k10.jpg','showcase-apex.jpg','showcase-cup.jpg','split.js','height.js','covers.js','helicopter.js','shared.js','props.js','debris.js','rescue.js','trials.js','ghost.js','times.js','driver.js','touch.js','menu.js','units.js','challenge.js','pins.js','crawls.js','gates.js','rally.js','rallyscape.js','race.js','airrace.js','racing.js','raceparts.js','racekit.js','builder.js','arrival.js','items.js','kart.js','racefx.js','music.js','effects.js','itemmodels.js','raceitems.js',
  'jolt.js','vendor/jolt-1.1.2.js','vendor/JOLT-LICENSE.txt',
- 'kitchen.js','offroad.js','offroadscape.js','tops.js','workshop.js','tabletop.js','playroom.js','yard.js','backyard.js','garden.js','finds.js','scans.js','scans.bin','scans-kitchen.bin','pantry.js','larder.js','clutter.js','bakes.js','life.js','scans-larder.bin','scans-pantry.bin','scan-pantry-color.webp','scan-pantry-relief.webp','scan-pantry-gloss.webp','stunts.js','bedroom.js','toys.js','kitchen.jpg','oak.jpg','red-rock.jpg','workshop.jpg','playroom.jpg','backyard.jpg','game.js','home.js','audio.js','rumble.js','ground.js','garage.js','garagebuilds.js','tuning.js','physics.js','drivetrain.js','driveline.js','vehicle.js','midget.js','jeep.js','wrangler.js','gymkhana.js','sportsman.js','livery.js','kdx.js','motorbike.js','models.js','weather.js','world.js',
+ 'kitchen.js','offroad.js','offroadscape.js','tops.js','workshop.js','tabletop.js','playroom.js','yard.js','backyard.js','garden.js','finds.js','scans.js','scans.bin','scans-kitchen.bin','pantry.js','larder.js','clutter.js','bakes.js','life.js','scans-larder.bin','scans-pantry.bin','scan-pantry-color.webp','scan-pantry-relief.webp','scan-pantry-gloss.webp','stunts.js','bedroom.js','toys.js','kitchen.jpg','oak.jpg','red-rock.jpg','workshop.jpg','playroom.jpg','backyard.jpg','game.js','home.js','audio.js','rumble.js','ground.js','garage.js','garagebuilds.js','tuning.js','physics.js','drivetrain.js','driveline.js','vehicle.js','midget.js','jeep.js','wrangler.js','gymkhana.js','sportsman.js','livery.js','kdx.js','motorbike.js','models.js','weather.js','world.js','catalog.js','account.js',
  'node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js',
  'node_modules/three/examples/jsm/utils/BufferGeometryUtils.js',
  'node_modules/three/build/three.module.js','node_modules/three/build/three.core.js',
@@ -92,8 +92,23 @@ function send(req,res,data,headers){
  res.end(req.method==='HEAD'?undefined:body)
 }
 const {createTimes,openStore,dropRoot,driverName,MAX_BODY}=require('./times.cjs')
-const times=createTimes(openStore(process.env.RC_DATA??'/data'))
+const {createMembers}=require('./members.cjs'),{createAccounts}=require('./account.cjs'),{createPayments}=require('./payments.cjs'),{createMail}=require('./mail.cjs'),{openAdmin}=require('./admin.cjs')
+const {catalog,itemOf,keyOf}=require('./catalog.js')
+const DATA=process.env.RC_DATA??'/data'
+const times=createTimes(openStore(DATA))
+const memberStore=openStore(DATA,'members','Accounts')
+// Keys and passwords from the Configuration tab in Home Assistant, readable only
+// before the server gives up root. A server elsewhere sets them in its environment.
+const secrets=(()=>{
+ let saved={}
+ try{saved=JSON.parse(fs.readFileSync(DATA+'/options.json','utf8'))}catch{}
+ return name=>String(process.env['RC_'+name.toUpperCase()]??saved[name]??'')
+})()
 dropRoot()
+const members=createMembers(memberStore)
+const payments=createPayments({key:secrets('stripe_key'),webhook:secrets('stripe_webhook_secret')})
+const mail=createMail({host:secrets('mail_host'),port:secrets('mail_port')||587,user:secrets('mail_user'),password:secrets('mail_password'),from:secrets('mail_from')})
+const accounts=createAccounts({members,mail,payments})
 // Small JSON posts from the game itself. The content type keeps other sites
 // from posting through a visitor's browser.
 function receive(req,res,run){
@@ -111,9 +126,16 @@ function receive(req,res,run){
    try{changed=run(JSON.parse(Buffer.concat(parts)))}catch{}
    if(changed===null)return res.writeHead(400).end()
    res.writeHead(204).end()
-   if(changed)for(const s of hub.clients)if(s.readyState===1)s.send('{"times":true}')
+   if(changed)newTimes()
  })
 }
+// A vehicle taken out of the game leaves the boards too, but its times are kept.
+function shownTimes(course){
+ const list=times.list(course)
+ for(const [id,rows] of Object.entries(list.boards))list.boards[id]=rows.filter(row=>members.stateOf('vehicle:'+row.vehicle)!=='hidden')
+ return list
+}
+const newTimes=()=>{for(const s of hub.clients)if(s.readyState===1)s.send('{"times":true}')}
 const server=require('http').createServer((req,res)=>{
  const path=req.url.split('?')[0]
  res.setHeader('Cache-Control','no-store')
@@ -126,14 +148,15 @@ const server=require('http').createServer((req,res)=>{
  if(path==='/lobbies.json')return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(listLobbies(rooms)))
  if(path==='/room-code.json')return res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify({code:newCode(rooms)}))
  if(path==='/room.json')return res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify(findRoom(rooms,new URL(req.url,'http://local').searchParams.get('code'))))
- if(path==='/times.json')return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(times.list(+new URL(req.url,'http://local').searchParams.get('course'))))
- if(path==='/times')return receive(req,res,body=>times.submit(body))
+ if(path==='/times.json')return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(shownTimes(+new URL(req.url,'http://local').searchParams.get('course'))))
+ if(path==='/times')return receive(req,res,body=>accounts.barred(req).has('vehicle:'+body?.vehicle)?null:times.submit(body))
  if(path==='/driver')return receive(req,res,body=>times.rename(body.player,body.name))
  if(path.startsWith('/ghosts/')){
    const ghost=times.ghost(path.slice(8))
    if(!ghost)return res.writeHead(404).end()
    return res.writeHead(200,{'Content-Type':'text/plain','Cache-Control':'public, max-age=31536000, immutable'}).end(ghost)
  }
+ if(accounts.serve(req,res,path))return
  if(path==='/build.json')return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({build}))
  const versioned=path.startsWith(prefix+'/')
  const data=immutable.get(req.url)??assets.get(versioned?path.slice(prefix.length):path)
@@ -145,6 +168,7 @@ const {sharedRoom,updateTruck}=require('./room.js')
 const {createRoom,listLobbies,newCode,codeOf,findRoom}=require('./lobby.cjs')
 const {createRace}=require('./raceroom.js')
 const {createCrew}=require('./crew.js')
+const {vehicles}=require('./models.js')
 let id=0
 const rooms=new Map()
 const hub=new WebSocketServer({server,maxPayload:1024})
@@ -173,20 +197,35 @@ function moveRoom(room,course){
  for(const driver of room.drivers)driver.state=null
  announce(room)
 }
+// The locks a connection has to respect changed: its own, or everyone's.
+members.onChange(member=>{
+ for(const s of hub.clients)if(member===null||s.member===member){
+   accounts.refresh(s)
+   if(s.readyState===1)s.send('{"account":true}')
+ }
+})
 hub.on('connection',(s,r)=>{
  const params=new URL(r.url,'http://local').searchParams
  const key=params.get('room')||'public'
- if(!rooms.has(key))rooms.set(key,createRoom(key,params))
+ accounts.greet(s,r)
+ if(!rooms.has(key)){
+   const made=createRoom(key,params)
+   // Whoever opens a room can only open it on a course they may use.
+   if(!accounts.may(s,'course',made.course))made.course=1
+   rooms.set(key,made)
+ }
  const room=rooms.get(key)
  room.code??=codeOf(rooms,key)
  if(room.drivers.size>=8){s.close(4008,'Room full');return}
  room.shared??=sharedRoom(room)
- if(room.mode==='race')room.race??=createRace(room,{move:course=>moveRoom(room,course),crew:createCrew,hire:()=>++id})
+ if(room.mode==='race')room.race??=createRace(room,{move:course=>moveRoom(room,course),crew:createCrew,hire:()=>++id,may:(s,car)=>accounts.may(s,'vehicle',car),shown:car=>members.stateOf(keyOf('vehicle',car))!=='hidden'})
  s.full=true
  s.on('pong',()=>{s.quiet=0})
  s.id=++id
  s.name=driverName(params.get('driver'))||'Driver '+s.id
  room.drivers.add(s)
+ members.count('visit')
+ members.count('course',keyOf('course',room.course))
  s.send(JSON.stringify(s.id))
  room.race?.join(s,params.get('seat'))
  announce(room)
@@ -207,6 +246,7 @@ hub.on('connection',(s,r)=>{
  s.on('message',data=>{
    try{
      const packet=JSON.parse(data)
+     if(packet&&'pass' in packet){accounts.present(s,packet.pass);return}
      if(packet?.revision!==room.revision)return
      if(Number.isFinite(packet.ping)){s.send(JSON.stringify({pong:packet.ping}));return}
      if(driverName(packet.name)){s.name=driverName(packet.name);room.race?.renamed(s);announce(room);return}
@@ -216,6 +256,8 @@ hub.on('connection',(s,r)=>{
        if('course' in packet||packet.action||packet.state&&!room.race.drives(s))return
      }
      if([0,1,2,3,4].includes(packet.course)&&packet.course!==room.course&&room.drivers.values().next().value===s){
+       if(!accounts.may(s,'course',packet.course)){s.send(JSON.stringify({notice:itemOf(keyOf('course',packet.course)).name+' is locked.'}));return}
+       members.count('course',keyOf('course',packet.course),room.drivers.size)
        moveRoom(room,packet.course)
        return
      }
@@ -225,7 +267,7 @@ hub.on('connection',(s,r)=>{
      }
      if(packet.props){room.shared.settle(s,packet.props);return}
      const a=packet.state
-     if(Array.isArray(a)&&(a.length===47||a.length===51||a.length===53)&&[0,1,2,3,4,5,6,7,8,9,10,11].includes(a[17])&&a.every(n=>Number.isFinite(n)&&Math.abs(n)<10000)){if(s.state&&(s.state[18]!==a[17]||s.state[52]!==a[51]))room.shared.release(s);updateTruck(s,a)}
+     if(Array.isArray(a)&&(a.length===47||a.length===51||a.length===53)&&vehicles[a[17]]&&a.every(n=>Number.isFinite(n)&&Math.abs(n)<10000)){if(!accounts.may(s,'vehicle',a[17]))return;if(s.driving!==a[17]){s.driving=a[17];members.count('vehicle',keyOf('vehicle',a[17]))}if(s.state&&(s.state[18]!==a[17]||s.state[52]!==a[51]))room.shared.release(s);updateTruck(s,a)}
    }catch{}
  })
 })
@@ -256,8 +298,19 @@ setInterval(()=>{
    }
  }
 },33)
+// Housekeeping: usage counts, a daily copy of the member file, unpaid purchases.
+if(members.ok){
+ const tidy=()=>{try{members.tidy()}catch(e){console.error('The member file could not be tidied: '+e.message)}}
+ tidy()
+ setInterval(()=>{try{members.flush()}catch(e){console.error('Usage was not saved: '+e.message)}},60000).unref()
+ setInterval(tidy,3600000).unref()
+ setInterval(accounts.sweep,300000).unref();accounts.sweep()
+}
+// The owner's control room has its own port, which only Home Assistant can reach.
+openAdmin({members,payments,mail,times,newTimes,rooms,hub,pictures:name=>assets.get('/'+name),reset:secrets('reset_control_room')==='true'})
 // Update or restart: hang up properly, so browsers reconnect at once.
 for(const signal of ['SIGTERM','SIGINT'])process.once(signal,()=>{
+ try{members.close()}catch(e){console.error(e)}
  for(const s of hub.clients)s.close(1012,'Restarting')
  server.close(()=>process.exit(0));server.closeIdleConnections?.()
  setTimeout(()=>process.exit(0),1500).unref()

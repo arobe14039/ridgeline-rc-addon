@@ -8,13 +8,15 @@ import {vehicles} from './models.js'
 export const TIMES={load:25000,count:4500,closing:45000,flag:3000,results:14000,final:60000,limit:720000}
 const SEATS=8
 const text=v=>typeof v==='string'&&/^[\w-]{8,64}$/.test(v)?v:null
-export function createRace(room,{move,now=Date.now,crew:createCrew,hire}){
+export function createRace(room,{move,now=Date.now,crew:createCrew,hire,may=()=>true,shown=()=>true}){
  let phase='lobby',cup=0,round=0,since=now(),until=Infinity,closing=null,dirty=true,serial=0
  // How many computer drivers to add, as far as there is room, and how good.
  let extra=SEATS-1,level=1,crewed=false
  // Mystery boxes: whether the host wants them, and this race's.
  let boxes=true,items=null,itemsAt=0
  const entries=new Map()
+ // The first vehicle of the cup that this driver may use.
+ const firstCar=s=>cups[cup].cars.find(car=>s&&may(s,car))??cups[cup].cars.find(shown)
  const race=()=>cups[cup].races[round],elapsed=()=>now()-since
  const all=()=>[...entries.values()],here=()=>all().filter(e=>e.socket&&!e.bot),bots=()=>all().filter(e=>e.bot),field=()=>all().filter(e=>e.racing)
  const host=()=>room.drivers.values().next().value
@@ -41,7 +43,7 @@ export function createRace(room,{move,now=Date.now,crew:createCrew,hire}){
    let key=text(seat)??'seat-'+s.id,entry=entries.get(key)
    // Two tabs can carry the same seat. A dropped connection hands it over.
    if(entry?.socket&&now()-(entry.socket.lastUpdate??0)<3000){key='seat-'+s.id;entry=null}
-   if(!entry)entries.set(key,entry={slot:serial++,car:cups[cup].cars[0],ready:false,racing:false,loaded:false,gates:0,at:0,time:null,points:0,gain:0,place:null,places:[]})
+   if(!entry)entries.set(key,entry={slot:serial++,car:firstCar(s),ready:false,racing:false,loaded:false,gates:0,at:0,time:null,points:0,gain:0,place:null,places:[]})
    entry.socket=s;entry.name=s.name;s.entry=entry
    if(entries.size===1&&extra)crew?.warm(race().course,race().air)
    dirty=true
@@ -80,7 +82,7 @@ export function createRace(room,{move,now=Date.now,crew:createCrew,hire}){
  }
  function staff(){
    const people=here()
-   for(const bot of recruit(Math.min(extra,SEATS-people.length),cups[cup].cars,{names:people.map(e=>e.name),cars:people.map(e=>e.car)})){
+   for(const bot of recruit(Math.min(extra,SEATS-people.length),cups[cup].cars.filter(shown),{names:people.map(e=>e.name),cars:people.map(e=>e.car)})){
      const id=hire()
      entries.set('bot-'+id,{...bot,bot:true,socket:{id,name:bot.name,state:null},points:0,places:[],slot:serial++})
    }
@@ -126,7 +128,7 @@ export function createRace(room,{move,now=Date.now,crew:createCrew,hire}){
    if(phase==='lobby'){
      if(cups[packet.cup]&&s===host()&&packet.cup!==cup){
        cup=packet.cup
-       for(const x of all()){x.ready=false;x.setup=null;if(!cups[cup].cars.includes(x.car))x.car=cups[cup].cars[0]}
+       for(const x of all()){x.ready=false;x.setup=null;if(!cups[cup].cars.includes(x.car))x.car=firstCar(x.socket)}
        dirty=true
      }
      if(s===host()){
@@ -134,8 +136,8 @@ export function createRace(room,{move,now=Date.now,crew:createCrew,hire}){
        if(Number.isInteger(packet.level)&&levels[packet.level]){level=packet.level;dirty=true}
        if(typeof packet.items==='boolean'){boxes=packet.items;dirty=true}
      }
-     if(cups[cup].cars.includes(packet.car)){e.car=packet.car;e.setup=null;e.ready=false;dirty=true}
-     if(validSetup(packet.setup)){e.setup=packet.setup.slice();e.ready=false;dirty=true}
+     if(cups[cup].cars.includes(packet.car)&&may(s,packet.car)){e.car=packet.car;e.setup=null;e.ready=false;dirty=true}
+     if(validSetup(packet.setup)&&may(s,e.car)){e.setup=packet.setup.slice();e.ready=false;dirty=true}
      if(typeof packet.ready==='boolean'){e.ready=packet.ready&&!!e.setup;dirty=true}
      if(here().every(x=>x.setup)&&(here().every(x=>x.ready)||packet.start===true&&s===host()))load(0)
      return

@@ -14,9 +14,9 @@ const find=id=>events.find(e=>String(e.id)===String(id))
 const isPlayer=id=>typeof id==='string'&&/^[a-f0-9]{32}$/.test(id)
 // The add-on starts as root, because Home Assistant owns /data. Hand one
 // folder in it to the user that owns the game files, then become that user.
-function openStore(root){
+function openStore(root,folder='times',what='Best times'){
  if(!root||!fs.existsSync(root))return null
- const dir=path.join(root,'times')
+ const dir=path.join(root,folder)
  try{
    fs.mkdirSync(dir,{recursive:true})
    const {uid,gid}=fs.statSync(__filename)
@@ -26,7 +26,7 @@ function openStore(root){
      fs.chmodSync(root,fs.statSync(root).mode&0o7777|0o001)
    }
    return dir
- }catch(e){console.error('Best times cannot be saved: '+e.message);return null}
+ }catch(e){console.error(what+' cannot be saved: '+e.message);return null}
 }
 function dropRoot(){
  const {uid,gid}=fs.statSync(__filename)
@@ -115,6 +115,15 @@ function createTimes(dir){
        }catch(e){console.error('A ghost was not saved: '+e.message)}
      }
      tidy(event.id);save()
+     return true
+   },
+   // Everything on the boards, and a way to take one off, for the owner.
+   all:()=>events.flatMap(({id,name,course})=>ranked(id).slice(0,20).map(({player,name:driver,vehicle,time,at})=>({event:String(id),title:name,course,player,name:driver,vehicle,time,at}))),
+   remove(event,player){
+     const before=entries.length
+     entries=entries.filter(e=>String(e.event)!==String(event)||e.player!==player)
+     if(entries.length===before)return false
+     tidy(event);save()
      return true
    },
    rename(player,value){

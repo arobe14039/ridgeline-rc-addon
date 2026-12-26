@@ -32,6 +32,7 @@ import {rallyGap,rallyHalf,rallyLine,rallyStart} from './rally.js'
 import {buildRally} from './rallyscape.js'
 import {buildVehicle,fitVehicle,pose,contactShadows} from './vehicle.js'
 import {vehicles as fleet} from './models.js'
+import {createAccount} from './account.js'
 import {aircraft} from './helicopter.js'
 import {fly} from './flight.js'
 import {createHome,roomCode} from './home.js'
@@ -465,6 +466,11 @@ let arrival=null
 let selection=0
 try{selection=Math.max(0,fleet.findIndex(m=>m.id===localStorage.getItem(storage+'rig')))}catch{}
 
+// What this player may use. Only the picks of a private test run are not checked.
+const account=createAccount(guest)
+await account.ready
+const openRig=()=>fleet.findIndex((m,i)=>!account.barred('vehicle',i))
+if(account.barred('vehicle',selection))selection=max(0,openRig())
 if(run)selection=benchmarks[run][2]
 const builds=fleet.map(model=>{
  let saved
@@ -510,6 +516,7 @@ boot.done('vehicle','Charting '+courses[course])
 await paintLoading()
 function choose(index){
  if(index===selection)return
+ if(account.barred('vehicle',index)&&!run){if(account.locked('vehicle',index))account.offer('vehicle',index);return}
  const slot=stable()?{x,z,a,y:sim.p.y}:safe.at(-1)
  car.p.visible=rigs.get(selection).root.visible=false
  rescue.release()
@@ -623,8 +630,9 @@ gl.domElement.addEventListener('webglcontextrestored',()=>{
  weather?.stale()
  relight(gl,[builder.scene,...stages.filter(Boolean).map(s=>s.scene)])
 })
-const driver=createDriver(guest,()=>{
+const driver=createDriver(guest,(name,fromAccount)=>{
  driverLabels()
+ if(!fromAccount)account.renamed()
  if(socket?.readyState!==1)return
  socket.send(JSON.stringify({revision,name:driver.name}))
  times.load()
@@ -692,7 +700,7 @@ function openGarage(){
 $('garageBtn').onclick=openGarage
 function key(e){
  if(home.active&&!panel.open||run||$('performancePanel').open)return
- if(driver.open||arrival)return
+ if(driver.open||account.open||arrival)return
  rumble.away()
  let k=e.key.toLowerCase()
  if(k===' '&&!panel.open&&!atlas.open&&!garage.openNow)e.preventDefault()
@@ -867,6 +875,21 @@ function hold(msg){
    if(states)receive(states)
  }else travel(msg,arrival.queue)
 }
+// Signed in or out, bought something, or the owner changed what is locked.
+function locksChanged({member},old){
+ if(socket?.readyState===1&&(member||old.member))socket.send(JSON.stringify({pass:account.pass}))
+ if(!run&&!race&&account.barred('vehicle',selection)&&openRig()>=0){choose(openRig());window.notice('That vehicle is locked now')}
+ lockCourses()
+ racing.redraw()
+ const tab=panel.open&&!panel.classList.contains('compact')&&document.querySelector('#mtabs [aria-selected=true]')
+ if(tab)show(home.active?'settings':tab.dataset.tab)
+}
+// The course picker of a new lobby. A press on a locked course never reaches it.
+function lockCourses(){for(const b of $('hcourse').children)account.tag(b,'course',+b.dataset.value)}
+$('hcourse').addEventListener('click',e=>{
+ const b=e.target.closest('.locked')
+ if(b){e.stopPropagation();account.offer('course',+b.dataset.value)}
+},true)
 let lobbyCode=null,crashNews=sentinel.crashed
 function roomUpdate(msg){
  host=msg.host;names=msg.names??{};lobbyCode=msg.code??null
@@ -901,6 +924,7 @@ try{sessionStorage.setItem(storage+'seat',seat)}catch{}
 function receive(msg){
  if(typeof msg==='number'){id=msg;return}
  if(Number.isFinite(msg.pong)){const rtt=performance.now()-msg.pong;stats.pong(rtt);networkLead=Math.min(.15,rtt/1000);return}
+ if(msg.account){account.reload();return}
  if(msg.times){if(!run)times.load();return}
  if(msg.notice){rescue.notify(msg.notice);return}
  if(arrival&&!arrival.here){hold(msg);return}
@@ -1065,6 +1089,7 @@ function courseMenu(){
      if(canChoose&&socket.readyState===1)socket.send(JSON.stringify({revision,course:i}))
      panel.close()
    }
+   if(canChoose&&i!==course)account.lock(b,'course',i)
  })
 }
 function updateDiffs(){
@@ -1241,9 +1266,9 @@ function vehiclePane(pane){
    b.setAttribute('aria-label',label)
    const src=boot.card(fleet[index].id)
    if(src)b.prepend(picture(src))
-   return b
+   return account.lock(b,'vehicle',index)
  }
- const chooser=section(pane,'Change vehicle',fleetGroups.flatMap(([heading,list])=>{
+ const chooser=section(pane,'Change vehicle',fleetGroups.map(([heading,list])=>[heading,list.filter(i=>!account.hidden('vehicle',i))]).filter(([,list])=>list.length).flatMap(([heading,list])=>{
    const h=document.createElement('h4')
    h.textContent=heading
    return [h,...list.map(card)]
@@ -1320,7 +1345,7 @@ function speedUnitLabel(){
 }
 onSpeedUnit(speedUnitLabel)
 function settingsPane(pane){
-  section(pane,'Driver',[choice('Name',driver.name,()=>driver.ask(),{id:'nameSwitch',detail:'Shown to others and beside your best times'})],'rows').firstChild.turn=null
+  section(pane,'Driver',[choice('Name',driver.name,()=>driver.ask(),{id:'nameSwitch',detail:'Shown to others and beside your best times'}),...[guest?null:account.row()].filter(Boolean)],'rows').firstChild.turn=null
   const choices=section(pane,'Graphics',['auto',...order].map(name=>{
     const b=button(levels[name]?.name??'Auto',()=>setGraphics(name))
    b.dataset.graphics=name;graphicsLabel(b)
@@ -1350,7 +1375,13 @@ function settingsPane(pane){
      pads.after(why)
    }
  }
- if(home.active)return
+ const about=document.createElement('p')
+ about.id='about'
+ for(const [href,text] of [['/credits','Credits'],['/terms','Terms'],['/privacy','Privacy']]){
+   const a=document.createElement('a')
+   a.href=href;a.target='_blank';a.rel='noopener';a.textContent=text;a.dataset.focus='';about.append(a)
+ }
+ if(home.active){pane.append(about);return}
  const performanceButtons=section(pane,'Performance',[],'rows')
  stats.menu(performanceButtons)
  performanceButtons.append(choice('Performance test',null,act(()=>{keys={};stats.open()}),{id:'perfOpen',detail:'A report, and a 90-second automated drive'}))
@@ -1365,7 +1396,7 @@ function settingsPane(pane){
    dt.textContent=action;dd.textContent=key
    row.append(dt,dd);keysList.append(row)
  }
- controls.append(keysList)
+ controls.append(keysList);pane.append(about)
 }
 function rescuePane(pane){
  const info=document.createElement('p')
@@ -1576,7 +1607,7 @@ function remind(){
 // This player's controller, while its window has the focus.
 let seatPad=null
 let activePad=null,previous=[],steps=createSteps()
-racing=createRacing({guest,builder,model:index=>builds[index],send:packet=>{if(socket?.readyState===1)socket.send(JSON.stringify({revision,race:packet}))},
+racing=createRacing({guest,builder,account,model:index=>builds[index],send:packet=>{if(socket?.readyState===1)socket.send(JSON.stringify({revision,race:packet}))},
  names:fleetNotes.map(([title])=>title),notes:fleetNotes.map(([,,note])=>note),
  card:index=>boot.card(fleet[index].id),thumb:index=>index===3?boot.card('training'):boot.texture(['red-rock','workshop','playroom',,'backyard'][index]+'.jpg').src,
  choose(index,refit){if(index!==selection)choose(index);else if(refit){sim=createTruck(builds[index]);if(!car.fly)fitVehicle(car,sim.model)}},
@@ -1647,7 +1678,7 @@ flightUI()
 function axis(value,dead=.13){
  return Math.sign(value)*max(0,(abs(value)-dead)/(1-dead))
 }
-const seats=localPlayers(resize,()=>revision>=0&&!arrival&&!home.active&&!garage.openNow&&!panel.open&&!atlas.open&&!$('performancePanel').open&&!driver.open,key,()=>{keys={}},()=>selection===2||challenge.visible||race&&!racing.staged,()=>race)
+const seats=localPlayers(resize,()=>revision>=0&&!arrival&&!home.active&&!garage.openNow&&!panel.open&&!atlas.open&&!$('performancePanel').open&&!driver.open&&!account.open,key,()=>{keys={}},()=>selection===2||challenge.visible||race&&!racing.staged,()=>race)
 // The build screen of races and the garage.
 function buildPad(pad,hit,dx,dy,dt){
  if(dx||dy)builder.key(dx?dx>0?'arrowright':'arrowleft':dy>0?'arrowdown':'arrowup')
@@ -1679,10 +1710,11 @@ function controller(dt){
    return {}
  }
  if(down.some((pressed,i)=>pressed&&!previous[i]))sound.unlock()
- const screen=driver.open?'driver':$('performancePanel').open?'performance':home.active&&!panel.open?'home':garage.openNow?'garage':atlas.open?'map':panel.open?'menu':builder.on?'build':racing.staged?'race':''
+ const screen=driver.open?'driver':account.open?'account':$('performancePanel').open?'performance':home.active&&!panel.open?'home':garage.openNow?'garage':atlas.open?'map':panel.open?'menu':builder.on?'build':racing.staged?'race':''
  const {dx,dy}=steps(pad,screen,dt),move=dx||dy
  let result={}
  if(driver.open)driver.pad(hit)
+ else if(account.open)account.pad(hit,dx,dy)
  else if($('performancePanel').open){
    const choices=Array.from($('performancePanel').querySelectorAll('button,select')).filter(b=>b.getClientRects().length)
    const active=document.activeElement
@@ -1980,7 +2012,7 @@ function frame(now){
  }
  const physicsMs=performance.now()-stepStart
  sound.update(sim,{low,course,dt,impact,hit:struck,loaded:rescue.loaded,attached:rescue.attached},panel.open||atlas.open||touring||!!arrival)
- const parked=!!arrival||panel.open||atlas.open||touring||driver.open||$('performancePanel').open||race&&(racing.staged||racing.watching!==null)
+ const parked=!!arrival||panel.open||atlas.open||touring||driver.open||account.open||$('performancePanel').open||race&&(racing.staged||racing.watching!==null)
  rumble.update(dt,seatPad,parked?null:sim,{low,course,impact,hit:struck,brake,reel,loaded:rescue.loaded,attached:rescue.attached,fx:race?things.effects.left:undefined})
  if(race){
    if(racing.watch(sim,dt,things.effects.flying))recover()
@@ -2172,4 +2204,6 @@ else if(!home.active){
 }
 last=performance.now()
 requestAnimationFrame(frame)
+account.start({driver,changed:locksChanged,typing(){keys={};drag=null}})
+lockCourses()
 if(home.active)requestAnimationFrame(()=>home.ready())
