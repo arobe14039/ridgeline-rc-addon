@@ -43,15 +43,17 @@ setInterval(()=>tick(1),16)`
    await page.evaluate(src=>{const i=new Image();i.id='still';i.src=src;i.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:-2';document.body.append(i);return i.decode()},src)
    await page.screenshot({path:process.env.SHOTS+'/'+name+'.png'});await page.evaluate(()=>document.getElementById('still').remove())
  }
- const HUD=['#raceItem','#itemNext','#itemName','#raceNews','.rplate','#raceNote','#raceOrder','.tl','.tr>#online','.tr>#menu','#recover','#camera','#dash','#map','#hints','.pedals [data-key=w]','.pedals [data-key=s]','#drift','#steeringWheel']
+ const HUD=['#raceItem','#itemNext','#itemName','#raceNews','.rplate','#raceNote','#raceTow','#raceOrder','.tl','.tr>#online','.tr>#menu','#recover','#camera','#dash','#map','#hints','.pedals [data-key=w]','.pedals [data-key=s]','#drift','#steeringWheel']
  async function layout(page,sizes,label){
+   // The slipstream bar as well, which only shows behind another car, and on phones never with news.
+   const bar=await page.addStyleTag({content:'body:not(.touch) #raceTow{display:flex!important}'})
    for(const [width,height] of sizes){
      await page.setViewportSize({width,height});await page.waitForTimeout(80)
      // The longest news there is, while a name is showing.
      await page.evaluate(()=>pretend('band',{},[['hit','me','cushion',0,3]],{spare:'rocket',open:0,cogs:10}))
      const found=await page.evaluate(list=>{
        const out=[],boxes=list.map(s=>[s,document.querySelector(s)]).filter(([,e])=>e&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden').map(([s,e])=>[s,e.getBoundingClientRect()]).filter(([,r])=>r.width&&r.height)
-       for(const s of ['#raceItem','#itemNext','#itemName','#raceNews'])if(!boxes.some(([t])=>t===s))out.push(s+' is missing')
+       for(const s of ['#raceItem','#itemNext','#itemName','#raceNews',...document.body.classList.contains('touch')?[]:['#raceTow']])if(!boxes.some(([t])=>t===s))out.push(s+' is missing')
        for(const [s,r] of boxes)if(r.left<0||r.top<0||r.right>innerWidth||r.bottom>innerHeight)out.push(s+' is off screen')
        boxes.forEach(([s,a],i)=>boxes.slice(i+1).forEach(([t,b])=>{if(a.right>b.left+.5&&b.right>a.left+.5&&a.bottom>b.top+.5&&b.bottom>a.top+.5)out.push(s+' overlaps '+t)}))
        return out
@@ -59,6 +61,7 @@ setInterval(()=>tick(1),16)`
      problems.push(...found.map(p=>label+' '+width+'x'+height+': '+p))
      if(width===sizes[0][0]||height>width)await shot(page,'layout-'+label+'-'+width+'x'+height)
    }
+   await bar.evaluate(e=>e.remove())
  }
  try{
  const [ann,bo]=await Promise.all([open('Ann'),open('Bo',{viewport:{width:844,height:390},hasTouch:true,isMobile:true})])

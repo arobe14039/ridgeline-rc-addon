@@ -83,7 +83,7 @@ Races on wheels have a handling of their own. Free roam and time trials are not 
 | Rocket start | Press the throttle just after the **2** in the countdown. Too early and the motor stalls |
 | Drift boost | Hold **Drift** (Space, Xbox A or the Drift button) while you steer. Steer in for a tight bend, out for a wide one. The sparks turn blue, orange, then purple. Let go for a boost: the later the color, the longer it lasts |
 | Trick | Tap **Drift** in the air. You get a boost when you land |
-| Slipstream | Stay close behind another car for about a second |
+| Slipstream | Stay close behind another car for two to three seconds. Air rushes over your car and the **Slipstream** bar fills. When it is full, you get a boost |
 | Boost pads | Drive over the orange strips with arrows |
 | Gold cogs | Each one raises your top speed a little, up to ten. A hit makes you drop three |
 
@@ -113,16 +113,16 @@ Hold the button to keep a trap, a mouse or a rubber band **behind your car**. It
 |---|---|
 | Turbo LiPo | One huge boost |
 | Nitro Can | Three boosts |
-| Wind-up Mouse | Runs along the road to the car ahead and bonks it |
+| Wind-up Mouse | Runs along the road to the car ahead and bumps it |
 | Rubber Bands | Three shots that bounce off the edges of the road, ahead or behind |
-| Shrink Zapper | Rare. Shrinks everyone ahead, the leader longest. They lose their items, and you can squash them flat |
+| Shrink Zapper | Rare. Shrinks everyone ahead, the leader longest. They lose their items, and you can roll over them |
 | Robot Vacuum | Rare. Hunts down the leader, swallows them and spits them out |
 | Banana Peel | Drop it or throw it. Whoever hits it spins |
 | Giant Marbles | A wide spill that spins up to three cars |
-| Whoopee Cushion | Launches up to two cars into a double somersault |
+| Shock Spring | A big coil spring that flips up to two cars into the air |
 | Bubble Wrap | Blocks one hit within 30 seconds, then pops into a boost |
 | Mega Magnet | Pulls you to the car ahead and takes an item and three cogs |
-| Monster Tires | Seven seconds of huge tires that shrug off everything and flatten other cars |
+| Monster Tires | Seven seconds of huge tires that shrug off everything and roll over other cars |
 | Bottle Rocket | Straps the car to a rocket that flies along the road, past everyone in the way |
 | Air Horn | Blasts everything close to you, even the Robot Vacuum |
 

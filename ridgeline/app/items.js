@@ -22,10 +22,10 @@ export const ITEMS={
  vacuum:{name:'Robot Vacuum',note:'Hunts down the leader',odds:[0,.6,2.4],ahead:true,rare:true},
  peel:{name:'Banana Peel',note:'Drop it or throw it ahead',odds:[8,3,.2],trail:true},
  marbles:{name:'Giant Marbles',note:'A wide spill of trouble',odds:[5,3,.2],trail:true},
- cushion:{name:'Whoopee Cushion',note:'Launches whoever hits it',odds:[5,4,.6],trail:true},
+ cushion:{name:'Shock Spring',note:'Flips whoever hits it',odds:[5,4,.6],trail:true},
  wrap:{name:'Bubble Wrap',note:'Blocks one hit, then pops into a boost',odds:[5,2,.6]},
  magnet:{name:'Mega Magnet',note:'Pulls you in and steals an item',odds:[0,4,2],ahead:true},
- monster:{name:'Monster Tires',note:'Grow huge and flatten everybody',odds:[0,1,5]},
+ monster:{name:'Monster Tires',note:'Roll right over everybody',odds:[0,1,5]},
  rocket:{name:'Bottle Rocket',note:'Hold on tight',odds:[0,.2,4.5],ahead:true},
  horn:{name:'Air Horn',note:'Blasts everything near you',odds:[2.4,1.6,.3]}
 }
