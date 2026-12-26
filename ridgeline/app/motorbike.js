@@ -21,6 +21,8 @@ const DOWN=1.4
 const SWING=45,BACKED=.45
 // Grip the rear and front knobs lose in a slide.
 const SPIN=.7,FLOAT=.65
+// How hard a slide pulls the path round, in units per second squared.
+const TURN=12
 const FRONT_SPIN=.05,REAR_SPIN=.105
 const wrap=a=>atan2(sin(a),cos(a))
 
@@ -69,8 +71,7 @@ export class Motorbike extends Crawler{
    this.aim+=clamp(steering*lock-this.aim,-slew,slew)
    // The bike leans first; the front wheel only turns as far as that lean holds.
    const held=max(atan(m.wheelbase*(5+G*tan(min(LEAN,max(0,lean*sign(this.aim)))))/max(1,pace*pace)),counter)
-   const most=steering*slipAngle<0?held:held+(min(held,SLIDE.lock)-held)*this.driftMix
-   this.steer+=clamp(clamp(this.aim,-most,most)-this.steer,-slew*(1+this.driftMix),slew*(1+this.driftMix))
+   this.steer+=clamp(clamp(this.aim,-held,held)-this.steer,-slew*(1+this.driftMix),slew*(1+this.driftMix))
 
    // Throttle. Reverse is a slow walk; at speed it brakes instead.
    const stopping=gas<0&&pace>.8
@@ -199,7 +200,10 @@ export class Motorbike extends Crawler{
        // Follow the bars. A slide is left alone, then settles.
        const slide=clamp(1-this.driftMix-abs(slipAngle)*1.2,0,1)
        torque.y+=inertiaY*support*(14*slide*(turn-omega.y)-7*(1-slide)*slipAngle*sign(pace||1)*(1-this.driftMix))
-       if(sliding)torque.y+=inertiaY*support*this.driftMix*swing(this,steering,slipAngle,dt,SWING)
+       if(sliding){
+         torque.y+=inertiaY*support*this.driftMix*swing(this,steering,slipAngle,dt,SWING)
+         if(gas>0)force.addScaledVector(new V(v.z,0,-v.x).divideScalar(max(1,hypot(v.x,v.z))),TURN*steering*support*this.driftMix)
+       }
        else{torque.y-=inertiaY*support*1.6*omega.y*this.driftMix;this.course=atan2(-v.x,-v.z);this.bend=0}
        // Body weight: lean back on the throttle to lift the front wheel.
        const pull=clamp(Number.isFinite(airPitch)?airPitch:0,-1,1),body=sign(pull)*max(0,abs(pull)-.3)/.7
