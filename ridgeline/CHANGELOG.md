@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.93.1
+
+- **No more real brands on the courses.** Every can, box, bottle and toy in the Kitchen now has made-up packaging: Old Camp Cola, Honey Hubs, Scribble Sticks, Low Range Coffee and more. The Backyard's lubricant can is now Trail Lube. Shapes, sizes and the way things roll and tip are the same.
+
 ## 1.93.0
 
 **Every land vehicle can drift, not only the race cars.**

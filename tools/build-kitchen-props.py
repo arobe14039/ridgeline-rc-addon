@@ -8,6 +8,7 @@ Sources, downloaded when the cache lacks them:
   Poly Haven (CC0): old_tyre
 The YCB scans were lit by a ring of lamps, whose reflections are baked into
 their pictures. This removes them, so the game's own light does the work.
+The coffee can comes with a real brand's label: run tools/relabel.mjs after this.
 """
 import io, json, os, sys, tarfile, urllib.request
 import numpy as np
