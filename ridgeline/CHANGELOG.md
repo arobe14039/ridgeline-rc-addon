@@ -13,6 +13,10 @@
 - Skitter 8 and Clay Comet 14 join the Speed Cup. Tall Order, Cragjack 4 and Dust Baron 52 join the Truck Cup and the rock crawls. Computer drivers use them too.
 - New V8 engine sounds with matching controller rumble.
 
+## 1.97.1
+
+- Avocados and kiwis beside the Kitchen Grand Prix lie on their side instead of standing on end.
+
 ## 1.97.0
 
 **Races: a drift you can throw around, and computer drivers that race like players.**
