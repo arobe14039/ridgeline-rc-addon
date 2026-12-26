@@ -54,7 +54,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  await page.evaluate(()=>finish())
  assert.equal((await press(RIGHT)).trial,false)
  assert.equal(await page.isVisible('#trial'),false)
- for(const vehicle of [0,1,3,4,5,6,7,8,9,10]){
+ for(const vehicle of [0,1,3,4,5,6,7,8,9,10,11]){
    await page.evaluate(i=>{cable(false);pick(i)},vehicle)
    const name='vehicle '+vehicle
    let r=await press(RIGHT)

@@ -22,7 +22,7 @@ export const slots=[
  ['rear','Rear bumper','Armor','Factory|Tube guard|Tow package','The tow package raises towing pull from 46 to 68 N. Adds overhang and mass.'],
  ['rails','Rock sliders','Armor','None|Tube sliders|Steel steps','Adds rocker contacts and mass on both sides.'],
  ['lights','Auxiliary lights','Armor','Factory|Twin spots|LED bar','Adds forward lighting and mounting weight.'],
- ['trim','Cabin & trim','Body','Factory|Saddle tan|Arctic grey','Seat upholstery on the Jeep and Midget, trim on the Summit. Cosmetic only.'],
+ ['trim','Cabin & trim','Body','Factory|Saddle tan|Arctic grey','Seat upholstery on the CJ-7 and Midget, trim on the Summit. Cosmetic only.'],
  ['glass','Glazing','Body','Factory|Smoke|Ice blue','Windshield and window tint. Cosmetic only.'],
  ['cargo','Cargo','Body','Empty|Tool chest|Expedition kit','Storage on the rack or rear deck adds weight and changes roll inertia.'],
  ['skid','Skid plate','Body','Factory|Alloy skid|Steel belly pan','A flat underbody contact surface adds mass and reduces clearance.'],
@@ -38,7 +38,7 @@ export function tune(base,values){
  const pick=Object.fromEntries(slots.map(([k],i)=>[k,settings[i]]))
  const {motor,gear,battery,esc,brake,servo,tire,size,rim,axle,lift,spring,shock,front,rear,rails,lights,cargo,skid,ballast,response}=pick
  const racing=base.road,classic=base.body==='midget'
- const stock=base.bike?1.18:classic?1.62:base.rally?1.74:racing?1.28:base.body==='jeep'?2.81:base.body==='k10'?3.08:base.body==='atv'?2.95:3.42
+ const stock=base.bike?1.18:classic?1.62:base.rally?1.74:racing?1.28:base.body==='jeep'?2.81:base.body==='wrangler'?2.94:base.body==='k10'?3.08:base.body==='atv'?2.95:3.42
  const grams=[0,64,85][motor]+[0,-174,192][battery]+[0,34,-28][tire]+[0,118,132][size]+[0,-122,215][rim]+[0,82,-29][axle]+[0,42,-14][lift]+[0,44,21][shock]+[0,125,258][front]+[0,87,172][rear]+[0,102,190][rails]+[0,48,72][lights]+[0,22,14][servo]+[0,118,265][cargo]+[0,68,165][skid]+[0,110,230][ballast]
  const mass=stock+grams/1000,ratio=stock/mass
  const radius=base.radius*[1,1.085,1][size],width=base.width*[1,1.04,1.24][size]
@@ -70,14 +70,14 @@ export function tune(base,values){
  }
  // A light quad on long independent springs: quicker than the trucks in 4H.
  if(base.body==='atv'){drive.high*=1.4;drive.thrust*=1.2;drive.rate*=1.2}
- const shell=base.shell.slice(),jeep=base.body==='jeep'
+ const shell=base.shell.slice(),jlu=base.body==='wrangler',jeep=base.body==='jeep'||jlu
  if(skid)for(const z of [-.35,0,.35])shell.push([0,-.19-skid*.025,z,.094])
- if(cargo)shell.push([0,(jeep?.38:1.27)+(cargo===2?.14:0),jeep?1.24:.44,.19])
+ if(cargo)shell.push([0,(jlu?.93:jeep?.38:1.27)+(cargo===2?.14:0),jlu?.66:jeep?1.24:.44,.19])
  const offset=base.offset
  const bumperY=jeep?0:-.07
  for(const s of [-1,1]){
   if(front)shell.push([s*.48,bumperY,-1.64,.12])
-  if(rear)shell.push([s*.48,bumperY,1.65,.11])
+  if(rear)shell.push([s*.48,jlu?-.12:bumperY,jlu?1.43:1.65,.11])
   if(rails)shell.push([s*(jeep?.715:.83),-.114,0,.086])
  }
  const model=defineVehicle({...base,base,settings,pick,drive,mass,shell,width,radius,offset,

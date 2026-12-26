@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.81.0
+
+- New vehicle: the **SCX30 Jeep Wrangler Rubicon**, after Axial's green four-door ready-to-run truck. It has the lamp bar and mounts, both roof racks, the recovery board, cases, jack, shovel, axe, fuel and water cans, stinger bumper, spare wheel, Geolandar X-MT tires and Atlas wheels of the real one, plus an RC antenna.
+- It is a separate vehicle, so the CJ-7 is as it was. It has the same working drivetrain, lower on its 34 mm tires.
+- The Wrangler takes every garage part, enters all rock crawls and races in the Truck Cup with its own set of race parts.
+
 ## 1.80.0
 
 - New **Flight Cup** in race mode: up to eight planes, players and computer pilots, race three laps through hoops on every course. Pick the Swift A1 or the Balsa Biplane; both are tuned to race at about the same pace.

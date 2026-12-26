@@ -1,14 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Crawler,STEP} from '../ridgeline/app/physics.js'
-import {summit,cj7,k10,racer} from '../ridgeline/app/models.js'
+import {summit,cj7,k10,wrangler,racer} from '../ridgeline/app/models.js'
 import {tune,slots} from '../ridgeline/app/tuning.js'
 import {labHeight,Recorder,stations} from '../ridgeline/app/lab.js'
 import {clearDistance} from '../ridgeline/app/camera.js'
 import {fly,sling} from '../ridgeline/app/flight.js'
 import {Vector3 as V} from '../ridgeline/app/node_modules/three/build/three.module.js'
 
-for(const model of [summit,cj7,k10])test(model.id+' climbs marked grades and articulates on cross steps',()=>{
+for(const model of [summit,cj7,k10,wrangler])test(model.id+' climbs marked grades and articulates on cross steps',()=>{
  const s=new Crawler(labHeight,model)
  for(const [i,[,x,z]] of stations.slice(0,4).entries()){
    if(i<3)assert.ok(Math.abs(labHeight(x,-20)-10*Math.tan((15+i*10)*Math.PI/180))<1e-6)

@@ -217,7 +217,7 @@ function damper(kit,id,{r,body,coil,tone},length){
 function assemble(model,spec){
  const u=spec.unit,kit=new Kit(u,spec.paint),s=spec,half=[model.track/2/u,(model.rearTrack??model.track)/2/u]
  const inset=model.width/2/u+s.gap
- const links=[],shafts=[],dampers=[],spinners=[],ride=9.81/(4*model.spring)-model.droop-model.offset
+ const links=[],shafts=[],dampers=[],spinners=[],ride=9.81/(4*model.spring)-model.droop-model.offset+(s.drop??0)*u
  const hubY=ride/u,axleZ=model.wheelbase/2/u
  const reach=(bone,p)=>bone==='chassis'?vec(p):vec(p).add(new V(0,hubY,bone==='axle0'?-axleZ:axleZ))
  const link=(name,a,b,r,tone,lift)=>{
@@ -467,7 +467,7 @@ const k10={
   }
   for(const s of [-1,1]){
    pen.block('frame',s*18.6,28.1,-5,13.4,.9,31)
-   pen.rod('frame',[s*25.2,28.6,-20.5],[s*25.2,28.6,10.5],.95)
+   pen.rod('frame',[s*(this.step??25.2),28.6,-20.5],[s*(this.step??25.2),28.6,10.5],.95)
    for(const z of [-16,-5,6])pen.block('frame',s*14,27.3,z,8,1,1.4)
   }
   pen.block('blue',-17.6,30,-4.5,9.6,3,24)
@@ -515,7 +515,13 @@ const jeep={
   fine.block('orange',-20.6,23.55,17.4,5,.12,6);fine.bolt('steel',[-20.6,23.6,11.6],[0,-1,0],.9,.7)
  }
 }
-const specs={expedition:model=>summit,k10:model=>({...k10,unit:model.mm}),jeep:model=>({...jeep,unit:model.mm})}
+// ---- Jeep Wrangler: the CJ-7's chassis with longer frame ends, sitting lower
+// over smaller tires. The body carries the bumpers.
+const rubicon={
+ ...jeep,ends:[-65,67],drop:2.3,step:23.9,damper:{...jeep.damper,tone:'chrome'},
+ paint:{gearcase:'nylon',black:'nylon',steel:'nylon',dark:'nylon',frame:'nylon',label:'lime',blue:'nylon',green:'nylon'}
+}
+const specs={expedition:model=>summit,k10:model=>({...k10,unit:model.mm}),jeep:model=>({...jeep,unit:model.mm}),wrangler:model=>({...rubicon,unit:model.mm})}
 
 const built=new Map()
 const blank=()=>new T.Object3D()
@@ -548,7 +554,7 @@ export function fitDriveline(rig,model){
  }
  rig.p.add(root)
  const at=Object.fromEntries(plan.names.map((name,i)=>[name,bones[i]]))
- at.chassis.position.y=model.offset
+ at.chassis.position.y=model.offset-(specs[model.body](model).drop??0)*plan.unit
  rig.driveline={key,root,skeleton,core,fine,plan,at,turn:old?.turn??[0,0]}
 }
 const a=new V(),b=new V(),x=new V(),y=new V(),z=new V(),basis=new T.Matrix4(),roll=new T.Quaternion()
