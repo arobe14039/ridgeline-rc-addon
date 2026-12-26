@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.92.2
+
+- **No more real brands on the courses.** Every can, box, bottle and toy in the Kitchen now has made-up packaging: Old Camp Cola, Honey Hubs, Scribble Sticks, Low Range Coffee and more. The Backyard's lubricant can is now Trail Lube. Shapes, sizes and the way things roll and tip are the same.
+
 ## 1.92.1
 
 - Moving through a menu with a controller no longer changes or gets stuck on settings with several values, such as **Front diff**, **Text size**, **Volume**, **Rumble** and **Weather**. Press **A** to open one, left or right to change it, and **A** to keep it. **B** brings the old value back.
