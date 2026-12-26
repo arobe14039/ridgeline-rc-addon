@@ -1897,7 +1897,7 @@ function frame(now){
  let steering=+(keys.a||keys.arrowleft||false)-(keys.d||keys.arrowright||false)
  // On the bike the arrows also shift the rider's weight, so W with the Down
  // arrow is a wheelie and not two pedals at once.
- if(selection===KDX&&(keys.w||keys.s))gas=+!!keys.w-+!!keys.s
+ if((selection===KDX||selection===TALL)&&(keys.w||keys.s))gas=+!!keys.w-+!!keys.s
  if(finished)return
  if(run&&(document.hidden||joining||!running&&!beginRun())){stats.pause();return}
  if($('performancePanel').open){keys={};stats.pause()}

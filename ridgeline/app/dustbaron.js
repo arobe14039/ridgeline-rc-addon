@@ -46,7 +46,7 @@ const sideArt=left=>c=>{
  tongues(c,key.accent,[[-262,33,120,10],[-120,12,220,8],[82,20,170,10],[110,74,150,6],[-190,76,110,6]])
  tongues(c,key.black,[[-280,R[3]+4,240,13],[60,R[3]-2,250,14]])
  area(c,key.black,[[-90,R[3]-3],[96,R[3]-3],[96,total+8],[-90,total+8]]);area(c,key.accent,[[-88,R[3]-6],[92,R[3]-6],[92,R[3]-3.4],[-88,R[3]-3.4]])
- c.restore();word(c,'DUST BARON',left?-72:-14,49,88,18,key.second,{weight:.145,lean:.14,curl:.5});word(c,'52',left?28:-78,39,50,38,key.second,{weight:.22,lean:.12,curl:.7})
+ c.restore();word(c,'DUST BARON',left?-72:-14,49,88,18,key.second,{weight:.145,lean:.14,curl:.5});word(c,'52',left?28:-78,39,50,38,key.second,{weight:.2,lean:.12,curl:.2})
  word(c,'SAND AND MANNERS',left?-68:-12,38,76,5.6,key.second,{weight:.17,lean:.12})
 }
 // The Baron: a top hat, an eyeglass and a very good mustache.
@@ -57,7 +57,7 @@ function baronHead(c,x,y,s,k){
  c.beginPath();c.moveTo(-14,15);c.quadraticCurveTo(0,12.4,14,15);c.lineTo(14,17);c.lineTo(8.6,17);c.lineTo(9.6,30);c.quadraticCurveTo(0,28,-9.6,30);c.lineTo(-8.6,17);c.lineTo(-14,17);c.closePath();c.fill();c.fillStyle=key.accent;c.fillRect(-8.8,18,17.6,3);c.restore()
 }
 const hoodArt=c=>{c.fillStyle=key.black;c.fillRect(-70,-90,140,180);area(c,key.paint,[[-70,-90],[70,-90],[46,20],[24,90],[-24,90],[-46,20]]);area(c,key.accent,[[-51,-10],[-46,20],[-24,90],[-28,90],[-50,20]]);area(c,key.accent,[[51,-10],[46,20],[24,90],[28,90],[50,20]]);baronHead(c,0,-28,1.75,key.second);word(c,'DUST BARON',-40,-60,80,14,key.second,{weight:.16,lean:0,curl:.5})}
-const roofArt=c=>{c.fillStyle=key.black;c.fillRect(-60,-50,120,100);word(c,'52',-34,-28,68,46,key.second,{weight:.22,lean:.1,curl:.7})}
+const roofArt=c=>{c.fillStyle=key.black;c.fillRect(-60,-50,120,100);word(c,'52',-34,-28,68,46,key.second,{weight:.2,lean:.1,curl:.2})}
 const wrap=sheetOf({left:{x:[-275,275],y:[0,total],draw:sideArt(true)},right:{x:[-275,275],y:[0,total],draw:sideArt(false)},hood:{x:[-60,60],y:[-80,80],draw:hoodArt},roof:{x:[-56,56],y:[-40,40],draw:roofArt}},4.7)
 const across=(body,lo,hi)=>(x,z,lift)=>{let a=lo,b=hi;for(let i=0;i<22;i++){const c=(a+b)/2;body.at(1,z,c)[0]>abs(x)?a=c:b=c}const o=body.at(x<0?-1:1,z,(a+b)/2,lift);o[0]=x;return o}
 const onHood=across(hull,3,6),onRoof=across(cab,2,4)
