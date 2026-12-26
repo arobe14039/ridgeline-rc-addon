@@ -1,0 +1,236 @@
+// Building blocks for the offroad trials: a pen that lays decks, ledges, logs,
+// rails, seesaws and boulders one after another, and the contact surface of
+// what it laid. No renderer imports: the browser physics, the room server and
+// the tests share this file. stages.js holds the layouts, stagescape.js draws.
+import {createCovers} from './covers.js'
+import {boulder,rockAt} from './boulders.js'
+const {sin,cos,abs,min,max,hypot,sqrt,tan,floor,ceil,PI,sign}=Math
+const clamp=(x,l=0,h=1)=>max(l,min(h,x))
+const NONE=-Infinity,GAUGE=.69
+
+// Local axes of a piece: u to the right of travel, t along it.
+export const across=(o,x,z)=>(x-o.x)*o.c-(z-o.z)*o.s
+export const along=(o,x,z)=>-(x-o.x)*o.s-(z-o.z)*o.c
+export const spot=(o,u,t)=>[o.x+u*o.c-t*o.s,o.z-u*o.s-t*o.c]
+
+// ---- Surfaces --------------------------------------------------------------------
+// Each piece answers with its top and its underside at a point.
+const shapes={
+ deck:o=>({reach:hypot(o.w,o.d)/2,
+   top:(x,z)=>{const u=across(o,x,z),t=along(o,x,z);return abs(u)<=o.w/2&&abs(t)<=o.d/2?o.y+o.rise*t/o.d+o.bank*u/o.w:NONE},
+   low:(x,z)=>o.y+o.rise*along(o,x,z)/o.d+o.bank*across(o,x,z)/o.w-o.thick}),
+ // A round bar. `lengthwise` lies along the lane, the others across it.
+ bar:o=>({reach:hypot(o.r,o.length/2),
+   top:(x,z)=>{const u=across(o,x,z),t=along(o,x,z),[q,l]=o.lengthwise?[u,t]:[t,u];return abs(l)<=o.length/2&&abs(q)<o.r?o.y+sqrt(o.r*o.r-q*q):NONE},
+   low:()=>o.solid?NONE:o.y-o.r}),
+ rock:o=>({reach:o.r*1.25,
+   top:(x,z)=>{const u=x-o.x,v=z-o.z;if(u*u+v*v>o.r*o.r*1.6)return NONE;const f=rockAt(o,u,v);return f>-.2*o.h?o.base+f:NONE},
+   low:()=>NONE}),
+ // A board on a pivot. It tips along the lane, or sideways when `rolls`.
+ tip:o=>({reach:hypot(o.w,o.d)/2+.1,
+   top:(x,z)=>{const u=across(o,x,z),t=along(o,x,z);return abs(u)<=o.w/2&&abs(t)<=o.d/2?o.y+(o.rolls?u:t)*tan(o.angle):NONE},
+   low:(x,z)=>o.y+(o.rolls?across(o,x,z):along(o,x,z))*tan(o.angle)-o.thick})
+}
+export const cover=o=>({x:o.x,z:o.z,...shapes[o.type](o)})
+
+// ---- The pen ---------------------------------------------------------------------
+// `skin` names what a part is made of on this course. Heights are the top of
+// the lane. `floor` is the ground below it, where the supports stand.
+export function pen({x,z,a=0,y=0,floor:ground=0,w=3.4,skin,seed=1}){
+ const pieces=[],path=[],gates=[],props=[]
+ let random=seed*7919%2147483647
+ const rand=()=>(random=random*16807%2147483647)/2147483647
+ let tint=0,fresh=true,pace=3
+ const frame=()=>({x,z,a,c:cos(a),s:sin(a)})
+ const put=(type,u,t,o)=>{
+   const f=frame(),[X,Z]=spot(f,u,t)
+   const piece={type,...f,x:X,z:Z,floor:ground,tint:tint++,...o}
+   if(o.turn){piece.a=a+o.turn;piece.c=cos(piece.a);piece.s=sin(piece.a)}
+   pieces.push(piece)
+   return piece
+ }
+ const mark=(half,extra)=>path.push({x,z,y,half,a,pace,floor:ground,...extra})
+ // Advance along the lane, sampling the line a driver follows.
+ function go(L,{rise=0,half=w/2,shape=t=>t,...extra}={}){
+   const y0=y,n=max(1,ceil(L/.5)),{x:X,z:Z}={x,z},s=sin(a),c=cos(a)
+   for(let i=1;i<=n;i++){const t=i/n;x=X-s*L*t;z=Z-c*L*t;y=y0+rise*shape(t);mark(half,extra)}
+ }
+ const deck=(u,t,W,D,{look=skin.deck,y:Y=y,rise=0,bank=0,thick=.24,solid=false,legs=true,...rest}={})=>
+   put('deck',u,t,{look,w:W,d:D,y:Y,rise,bank,thick:solid?max(thick,Y-abs(rise)/2-ground+.3):thick,solid,legs:legs&&!solid,near:fresh,...rest})
+ const pin=(t,r,Y,{look=skin.bar,length=w,u=0,...rest}={})=>put('bar',u,t,{look,r,y:Y,length,...rest})
+ const api={
+   get at(){return {x,z,a,y}},
+   // Speed a scripted driver aims for from here on.
+   pace(v){pace=v;return api},
+   ground(v){ground=v;return api},
+   width(v){w=v;return api},
+   move(dx,dz,dy=0){x+=dx;z+=dz;y+=dy;fresh=true;return api},
+   // Bare ground between obstacles.
+   soil(L,opts={}){fresh=true;go(L,opts);return api},
+   run(L,{rise=0,w:W=w,...o}={}){
+     const D=hypot(L,0)
+     deck(0,L/2,W,D,{y:y+rise/2,rise,...o});fresh=false
+     go(L,{rise,half:W/2});return api
+   },
+   // Up or down a ledge, onto a block.
+   step(h,L=2.4,{look=skin.step,w:W=w,...o}={}){
+     y+=h;deck(0,L/2,W,L,{look,thick:max(.3,h+.24),...o});fresh=false;go(L,{half:W/2});return api
+   },
+   stairs(n,h,L=2,o={}){for(let i=0;i<n;i++)api.step(h,L,o);return api},
+   gap(L,{rise=0}={}){go(L,{rise,half:w/2});fresh=true;return api},
+   // Two narrow tracks, one for each side's wheels. A bike takes the left one.
+   rails(L,{rise=0,wide=.74,gauge=GAUGE,look=skin.beam,...o}={}){
+     for(const s of [-1,1])deck(s*gauge,L/2,wide,L,{y:y+rise/2,rise,look,rail:true,...o})
+     fresh=false;go(L,{rise,half:gauge+wide/2,rail:gauge});return api
+   },
+   // Logs across a deck. `h` is how far each stands proud of it.
+   logs(n,{h=.4,r=h*1.3,space=2.2,skew=0,look=skin.bar,...o}={}){
+     const L=(n+.5)*space;deck(0,L/2,w,L,o);fresh=false
+     for(let i=0;i<n;i++)pin((i+.75)*space,r,y+h-r,{look,length:w/cos(skew),turn:skew*(i%2?1:-1),legs:false,solid:true})
+     go(L);return api
+   },
+   // Drums with nothing between them.
+   drums(n,{r=1.1,space=r*2+.08,look=skin.drum??skin.bar,rise=0}={}){
+     for(let i=0;i<n;i++)pin((i+.5)*space,r,y-r+rise*(i+1),{look,legs:true})
+     go(n*space,{rise:rise*n});fresh=true;return api
+   },
+   // Blocks under one side at a time.
+   twist(n,{h=.6,space=2.3,d=1.1,look=skin.step,round=false}={}){
+     const L=(n+.4)*space;deck(0,L/2,w,L);fresh=false
+     for(let i=0;i<n;i++){
+       const u=(i%2?1:-1)*w*.27,t=(i+.7)*space
+       if(round)pin(t,h*1.25,y+h-h*1.25,{u,length:w*.46,legs:false,solid:true})
+       else deck(u,t,w*.46,d,{look,y:y+h,thick:h+.1,legs:false})
+     }
+     go(L);return api
+   },
+   // A lane that leans to one side. Positive lifts the right.
+   lean(L,bank,{rise=0,...o}={}){deck(0,L/2,w,L,{y:y+rise/2,rise,bank,...o});fresh=false;go(L,{rise});return api},
+   // Up and straight down again. The crest catches bellies.
+   crest(h,L=4,o={}){api.run(L/2,{rise:h,...o});return api.run(L/2,{rise:-h,...o})},
+   // Straight up or down at an angle, in degrees. `land` goes all the way down.
+   climb(h,deg=40,o={}){return api.run(abs(h)/tan(deg*PI/180),{rise:h,...o})},
+   land(deg=35,o={}){return api.climb(ground+.02-y,deg,o)},
+   // A take-off, then nothing. `lip` is how far the take-off rises, `drop` how
+   // much lower the landing is.
+   jump(L,{lip=.6,up=2.4,drop=0}={}){api.run(up,{rise:lip});return api.gap(L,{rise:-lip-drop})},
+   // The near end rests low, so it takes weight past the pivot to tip it.
+   seesaw(L=7,{tilt=.2,w:W=w,look=skin.tip??skin.deck,rise=0}={}){
+     put('tip',0,L/2,{look,w:W,d:L,y:y+tan(tilt)*L/2-.02,thick:.2,angle:tilt,rate:0,limit:tilt,rest:1})
+     fresh=true;go(L,{half:W/2});return api
+   },
+   // A board on a ridge that rolls to whichever side carries more.
+   wobble(L=5,{tilt=.2,w:W=w,look=skin.tip??skin.deck}={}){
+     put('tip',0,L/2,{look,w:W,d:L,y,thick:.2,angle:0,rate:0,limit:tilt,rest:0,rolls:true})
+     fresh=true;go(L,{half:W/2});return api
+   },
+   // Boulders on a tray, or on the ground, with no flat line through them.
+   rocks(L,{n=round(L*1.5),h=[.35,.65],r=[.75,1.3],tray=true,look=skin.rock}={}){
+     if(tray){deck(0,L/2,w+.5,L,{look:skin.tray??skin.deck});fresh=false}
+     for(let i=0;i<n;i++){
+       const t=(i+.5)/n*L+(rand()-.5)*.5,u=((i*.618+.2)%1-.5)*(w-.4),R=r[0]+rand()*(r[1]-r[0]),H=h[0]+rand()*(h[1]-h[0])
+       const [X,Z]=spot(frame(),u,clamp(t,R*.8,L-R*.8))
+       pieces.push({type:'rock',look,x:X,z:Z,r:R,h:H,base:y-.1*H,floor:ground,tint:tint++,...boulder(rand)})
+     }
+     go(L);return api
+   },
+   // One big boulder to climb over.
+   boulder(R,H,{look=skin.rock,sink=.12}={}){
+     const [X,Z]=spot(frame(),0,R);pieces.push({type:'rock',look,x:X,z:Z,r:R*1.2,h:H,base:y-sink*H,floor:ground,tint:tint++,...boulder(rand,{lean:.1})})
+     go(R*2);return api
+   },
+   // A square landing, driven round a quarter bend. 1 turns right, -1 left.
+   turn(side,{size=7,look=skin.pad??skin.deck,solid=false,bare=false}={}){
+     if(!bare)deck(0,size/2,size,size,{look,solid});fresh=false
+     const R=size/2,a0=a,X=x,Z=z,c=cos(a),s=sin(a)
+     for(let i=1;i<=8;i++){
+       const q=i/8*PI/2,u=side*R*(1-cos(q)),t=R*sin(q)
+       x=X+u*c-t*s;z=Z-u*s-t*c;a=a0-side*q;mark(size/2-.4)
+     }
+     a=a0-side*PI/2;return api
+   },
+   // Drivers start again from here. Give it a flat run-up.
+   gate(half=w/2+.25){
+     gates.push({x,z,y,dx:-sin(a),dz:-cos(a),half,at:path.length});return api
+   },
+   // Anything else on this course: piece(type, u, t, options).
+   piece(type,u,t,o){put(type,u,t,{legs:false,...o});return api},
+   prop(kind,u,t,o={}){const [X,Z]=spot(frame(),u,t);props.push({kind,x:X,z:Z,y,a,...o});return api},
+   done(){return {pieces,path,gates,props}}
+ }
+ const {round}=Math
+ mark(w/2)
+ return api
+}
+
+// ---- Supports --------------------------------------------------------------------
+// Where decks need holding up: [x, z, foot, top, along, wide]. Drawn and solid.
+export function supports(pieces){
+ const list=[]
+ const add=(o,t,top,wide)=>{
+   const [x,z]=spot(o,0,t)
+   if(top-o.floor<.35||list.some(p=>hypot(p.x-x,p.z-z)<1.1))return
+   list.push({x,z,y0:o.floor,y1:top,a:o.a,c:o.c,s:o.s,wide,look:o.look,rail:!!o.rail})
+ }
+ for(const o of pieces){
+   if(o.type==='tip')add(o,0,o.y-o.thick,o.w)
+   else if(!o.legs)continue
+   else if(o.type==='bar')add(o,0,o.y-o.r,o.length)
+   else{
+     const e=o.d/2-.55,at=t=>o.y+o.rise*t/o.d-o.thick-abs(o.bank)/2
+     if(o.d<2.6)add(o,0,at(0),o.w)
+     else{
+       if(o.near)add(o,-e,at(-e),o.w)
+       const n=ceil((e*2)/7);for(let i=1;i<=n;i++){const t=-e+i*2*e/n;add(o,t,at(t),o.w)}
+     }
+   }
+ }
+ return list
+}
+
+// ---- One course's trials -----------------------------------------------------------
+export function createStage(stages,gripOf=()=>1.04){
+ const pieces=stages.flatMap(s=>s.pieces),covers=createCovers(pieces.map(o=>Object.assign(cover(o),{piece:o})))
+ const tips=pieces.filter(o=>o.type==='tip')
+ // Most of a course has no trial on it. One byte per cell answers that.
+ const CELL=2,SIZE=256,busy=new Uint8Array(SIZE*SIZE)
+ for(const {x,z,reach} of covers.list)for(let i=floor((x-reach)/CELL);i<=floor((x+reach)/CELL);i++)for(let j=floor((z-reach)/CELL);j<=floor((z+reach)/CELL);j++)
+   busy[(i+128)*SIZE+j+128]=1
+ const near=(x,z)=>busy[(floor(x/CELL)+128)*SIZE+floor(z/CELL)+128]
+ return {pieces,tips,covers,supports:stages.flatMap(s=>supports(s.pieces)),
+   top:(x,z,y,head)=>near(x,z)?covers.top(x,z,y,head):NONE,
+   roof:(x,z,y,head)=>near(x,z)?covers.roof(x,z,y,head):Infinity,
+   on(x,z){
+     let best=NONE,hit=null
+     if(near(x,z))for(const o of covers.list){if(hypot(o.x-x,o.z-z)>o.reach)continue;const h=o.top(x,z);if(h>best){best=h;hit=o.piece}}
+     return hit
+   },
+   grip:(x,z)=>near(x,z)&&covers.top(x,z)>NONE?gripOf(x,z):0,
+   // Lay a course's trials over its own ground.
+   over(height){
+     const h=(x,z,y,head)=>{const g=height(x,z,y,head);return near(x,z)?max(g,covers.top(x,z,y,head)):g}
+     h.grip=(x,z)=>near(x,z)&&covers.top(x,z)>=height(x,z)?gripOf(x,z):height.grip(x,z)
+     h.roof=(x,z,y,head)=>{const g=height.roof?.(x,z,y,head)??Infinity;return near(x,z)?min(g,covers.roof(x,z,y,head)):g}
+     return h
+   },
+   // Boards on pivots follow the weight on them.
+   move(rigs,dt){
+     for(const o of tips){
+       let push=0
+       for(const {p,model} of rigs){
+         const u=across(o,p.x,p.z),t=along(o,p.x,p.z)
+         if(abs(u)>o.w/2+.4||abs(t)>o.d/2+.3)continue
+         const over=p.y-o.y-(o.rolls?u:t)*tan(o.angle)
+         if(over<0||over>1.5)continue
+         push-=(o.rolls?u:t)*(o.rolls?5:2.6)*clamp((model?.mass??3)/3,.5,1.4)
+       }
+       // Unloaded, a seesaw falls back to its near end and a wobble board levels.
+       const home=o.rest?o.rest*1.5:-o.angle*9
+       o.rate+=(push+home-o.rate*(o.rolls?5:2.4))*dt
+       o.angle+=o.rate*dt
+       if(abs(o.angle)>o.limit){o.angle=sign(o.angle)*o.limit;o.rate*=-.12}
+     }
+   },
+   reset(){for(const o of tips){o.angle=o.rest*o.limit;o.rate=0}}
+ }
+}
