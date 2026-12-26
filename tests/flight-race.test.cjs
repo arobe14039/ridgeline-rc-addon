@@ -56,7 +56,7 @@ let real=performance.now();setInterval(()=>{const now=performance.now();let n=Ma
  await bo.waitForSelector('[data-key=car10]');await bo.tap('[data-key=car10]')
  await ann.click('[data-key=level1]')
  await shot(ann,'lobby')
- assert.ok(await ann.locator('.rgo').isDisabled())
+ assert.equal(await ann.locator('[data-key=go]').count(),0);assert.equal(await ann.locator('.rsteps li').count(),2)
  await ann.click('[data-key=car5]');await ann.click('[data-key=back]')
  await ann.click('[data-key=car5]');await shot(ann,'setup')
  assert.match(await text(ann,'.rcar h3'),/Your plane/)

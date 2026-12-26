@@ -40,11 +40,18 @@ const assert=require('node:assert/strict')
    const seats=[page,right]
    const step=async(seat,reel,by)=>{for(let i=0;i<by;i++)await seat.locator('#builder [data-key=down'+reel+']').click()}
    for(const seat of seats){
+     // Until a car is picked, that is the only thing the lobby asks for.
+     assert.equal(await seat.locator('.rsteps [aria-current]').textContent(),'1Pick a car')
+     assert.equal(await seat.locator('.rcars [aria-pressed=true]').count(),0,'no car looks picked')
+     assert.match(await seat.locator('.rlist .mine').textContent(),/Picking a car/)
+     await seat.locator('.rgo').click()
+     assert.ok(await seat.locator('body').evaluate(()=>document.activeElement.matches('.rcars button')),'the button leads to the cars')
      await seat.locator('[data-key=car6]').click();await seat.locator('#builder').waitFor()
      assert.equal(await seat.locator('.breel').count(),4)
      assert.equal(await seat.locator('.bcard').count(),9+3*6)
      assert.equal(await seat.locator('.bstats>div').count(),3)
-     assert.ok(await seat.locator('.rgo').isDisabled(),'not ready before the car is built')
+     assert.equal(await seat.locator('.rsteps [aria-current]').textContent(),'2Customize')
+     assert.equal(await seat.locator('[data-key=go]').count(),0,'not ready before the car is built')
    }
    // Everything fits on every shape of screen, whole or halved.
    for(const [width,height] of [[1280,720],[1024,768],[1600,720],[844,390]]){
@@ -56,10 +63,10 @@ const assert=require('node:assert/strict')
    await step(page,1,1);await step(right,1,5);await step(right,3,2)
    assert.equal(await page.locator('.bpart').textContent(),'Gold mesh slicks')
    for(const seat of seats)await seat.locator('.bgo').click()
-   for(const seat of seats){await seat.locator('.rbuilt').waitFor();assert.ok(await seat.locator('.rgo').isEnabled())}
+   for(const seat of seats){await seat.locator('.rbuilt').waitFor();assert.equal(await seat.locator('.rsteps [aria-current]').textContent(),'3Ready up');assert.ok(await seat.locator('[data-key=go]').isEnabled())}
    // Going back to the builder keeps the parts, and has to be locked in again.
    await page.locator('.rbuilt [data-key=parts]').click();await page.locator('#builder').waitFor()
-   assert.ok(await page.locator('.rgo').isDisabled())
+   assert.equal(await page.locator('[data-key=go]').count(),0)
    await step(page,2,1);await page.locator('.bgo').click();await page.locator('.rbuilt').waitFor()
    for(const seat of seats)await seat.locator('.rgo').click()
    await page.waitForSelector('#raceStage',{state:'hidden'})

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.90.0
+
+- The race lobby shows its steps: **Pick a car**, **Customize**, then **Start** or **Ready up**. The step you are on is orange.
+- **Pick your car** now comes first and is the only highlighted panel until you choose. No car looks chosen before you pick one.
+- The gray Start button is gone from that step. In its place, **Pick a car** takes you to the cars from anywhere in the lobby.
+- The driver list says who is still picking a car.
+
 ## 1.89.0
 
 **Races on wheels are rebuilt to be fast, bouncy and fun.** Free roam, time trials and the Flight Cup drive as before.
