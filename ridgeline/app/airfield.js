@@ -166,5 +166,8 @@ export function createHoops(){
      arrow.visible=head.material.opacity>.03
    }
  }
- return {show,update,pass(i){flash={i,t:0}},boost(i){if(boosts[i])boosts[i].userData.glow=1},get event(){return event}}
+ // One of everything a course can show, to get it ready behind the loading screen.
+ const samples=()=>[[hoop,looks.next],[band,white],[hoop,looks.after],[film.geometry,film.material],[head.geometry,head.material],
+   [goldRing,gold],[goldRim,spent],[arrowShape,streak[0]]].map(([g,m])=>new T.Mesh(g,m))
+ return {show,update,samples,pass(i){flash={i,t:0}},boost(i){if(boosts[i])boosts[i].userData.glow=1},get event(){return event}}
 }

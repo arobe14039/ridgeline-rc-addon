@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.97.3
+
+- Flying hoops, trial pointers and ghosts are made ready behind the loading screen, so the first one no longer causes a short hitch.
+
 ## 1.97.2
 
 - Kitchen: no more dark cracks on the apples, limes and kettle, seen from afar and on Low graphics.
