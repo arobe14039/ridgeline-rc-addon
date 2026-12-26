@@ -7,6 +7,8 @@ import {split} from './cull.js'
 import {blockScale,lying} from './clutter.js'
 const {PI}=Math
 const up=new T.Vector3(0,1,0),flat=new T.Vector3(1,1,1)
+// The avocado's photo is almost black. Lift it to a dark green.
+const tints={avocado:new T.Color(4.2,4.6,3)}
 // Some fruit was scanned on its end. This lays it on its side.
 function laid(shapes,id){
  const g=shapes.get(id)
@@ -28,7 +30,7 @@ export function openLarder(scene,shadow,placed){
    return o
  }
  Promise.all([scans.ready,placed]).then(([shapes])=>{
-   for(const o of fixed)if(lying[o.id])o.matrix.multiply(laid(shapes,o.id))
+   for(const o of fixed){o.tint=tints[o.id];if(lying[o.id])o.matrix.multiply(laid(shapes,o.id))}
    mesh.geometry=gather(shapes,fixed);mesh.visible=true;split(mesh,24)
    for(const [o,id,matrix,keep] of held){
      const g=o.geometry=gather(shapes,[{id,matrix}]);o.visible=true
@@ -78,7 +80,7 @@ export function openLarder(scene,shadow,placed){
        for(const {spec:{id}} of items)if(!ids.has(id)){
          const s=id.startsWith('block')?blockScale:1,m=new T.Matrix4().makeScale(s,s,s)
          if(lying[id])m.copy(laid(shapes,id))
-         ids.set(id,gather(shapes,[{id,matrix:m}]))
+         ids.set(id,gather(shapes,[{id,matrix:m,tint:tints[id]}]))
        }
        batch.setGeometrySize([...ids.values()].reduce((n,g)=>n+g.attributes.position.count,0),[...ids.values()].reduce((n,g)=>n+g.index.count,0))
        for(const [id,g] of ids)ids.set(id,batch.addGeometry(g))

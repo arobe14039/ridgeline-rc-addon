@@ -73,7 +73,8 @@ function search(course,vehicle){
  console.log(tracks[course].name,vehicle.id,(best.time/LAPS).toFixed(1)+' s a lap')
  return top.map(s=>+s.toFixed(1))
 }
-for(const cup of cups)if(!cup.air)for(const {course} of cup.races)if(course!==2&&(onlyCourse===undefined||course===+onlyCourse))for(const i of cup.cars){
+// A named course need not be in a cup.
+for(const cup of cups)if(!cup.air)for(const course of onlyCourse===undefined?cup.races.map(r=>r.course):[+onlyCourse])if(course!==2)for(const i of cup.cars){
  const vehicle=vehicles[i]
  if(onlyCar&&vehicle.id!==onlyCar)continue
  const found=search(course,vehicle)

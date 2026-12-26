@@ -41,7 +41,7 @@ test('lifting, straightening and countersteering each end the drift',()=>{
  }
 })
 // Every truck, Jeep and the ATV, then the dirt bike.
-const loose=[0,1,4,8,9,11]
+const loose=[0,1,4,8,9,11,13,16,17]
 const start=index=>new (driverOf(vehicles[index]))(()=>0,vehicles[index])
 test('a tapped brake starts a drift in every other land vehicle too',()=>{
  for(const index of loose){
@@ -87,7 +87,7 @@ test('trucks drift only when they roll in high range',()=>{
 })
 test('the front wheels stay turned at top speed, and a fast turn is a hard one',()=>{
  // Largest turning circle allowed at full throttle, in units.
- for(const [index,radius] of [[3,18],[6,15],[7,15],[0,5.5],[1,5.5],[4,5.5],[8,10],[11,5.5]]){
+ for(const [index,radius] of [[3,18],[6,15],[7,15],[0,5.5],[1,5.5],[4,5.5],[8,10],[11,5.5],[13,12],[14,18],[15,15],[16,8],[17,13]]){
   const {id}=vehicles[index]
   for(const drift of [false,true]){
    const car=start(index)

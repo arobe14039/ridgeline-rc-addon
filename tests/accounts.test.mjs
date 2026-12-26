@@ -90,7 +90,7 @@ test('emails and passwords are checked',()=>{
  assert.ok(passwordProblem('annabelle12','annabelle@example.com'))
 })
 test('every item has one lasting name',()=>{
- assert.equal(new Set(catalog.map(i=>i.key)).size,18)
+ assert.equal(new Set(catalog.map(i=>i.key)).size,23)
  assert.equal(keyOf('vehicle',0),'vehicle:summit-01');assert.equal(keyOf('course',4),'course:backyard')
  for(const i of catalog)assert.ok(fs.existsSync(app+i.picture),i.picture)
 })

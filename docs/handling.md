@@ -1,3 +1,17 @@
+# Original vehicles · 1.98.0
+
+Stock builds, level ground, 180 Hz Jolt, top speed in 4H. Slide angles are measured as in the drifting table below. Simulated speeds.
+
+| Vehicle | Top speed | Turning radius at full throttle | Slide angle held | Speed in the slide |
+| --- | ---: | ---: | ---: | ---: |
+| Tall Order | 11.1 | 9.6 | 23° | 9.0 |
+| Skitter 8 | 16.5 | 12.5 | 19° | 13.2 |
+| Clay Comet 14 | 16.5 | 6.7 | 21° | 13.0 |
+| Cragjack 4 | 9.3 | 3.4 | 25° | 7.3 |
+| Dust Baron 52 | 11.1 | 9.5 | 25° | 8.8 |
+
+Each has its own character in `models.js`: `tuned` scales the stock drive, `slide` its own drift angle and grip, `tail` how much the throttle frees the rear tires, `air` the pitch control in a jump, `rearSteer`, `downforce` and `wheelie`. Races level the trucks' top gear, so none of them is faster for being sold. `tests/originals.test.mjs` checks what each is good at.
+
 # Steering at speed · 1.96.3
 
 Stock builds, level ground, 180 Hz Jolt, top speed in 4H, then full throttle and full steering. Radius of the path after two to three seconds, in units.
