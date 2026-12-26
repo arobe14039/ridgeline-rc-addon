@@ -98,7 +98,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  await ann.screenshot({path:(process.env.SHOTS||'/tmp')+'/settings.png'})
  await ann.click('#nameSwitch')
  await ann.fill('#driverName','Annie');await ann.keyboard.press('Enter')
- assert.equal(await ann.textContent('#nameSwitch'),'Name · Annie')
+ assert.equal(await ann.textContent('#nameSwitch b'),'Annie')
  assert.ok(await ann.isVisible('#panel'),'the menu stays open')
  await ann.click('[data-tab=online]')
  assert.match(await ann.textContent('#boards'),/Kitchen Cup1Annie.*Apex 272Bo/)
@@ -111,7 +111,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  assert.match(await bo.textContent('#trialStart'),/best 0:.*record 0:.* by Annie/)
  // The name is remembered, and only asked for once.
  await ann.goto(url+'/');await ann.waitForFunction(()=>window.tick)
- assert.equal(await ann.textContent('#homeName'),'Name · Annie')
+ assert.equal(await ann.textContent('#homeName span'),'Annie')
  await ann.screenshot({path:(process.env.SHOTS||'/tmp')+'/home.png'})
  await ann.click('#hquick');await online(ann)
  assert.deepEqual(errors,[])

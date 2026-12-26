@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.83.0
+
+- **Lighter on memory.** Courses and vehicles you leave are now released. After a tour of all five courses the game holds less than half the graphics memory it did.
+- New graphics choice, **Auto**, now the default. It picks the level for the device and goes down one if frames stay slow. A level you picked before is kept.
+- **Less to draw.** Scenery outside the view is skipped in smaller pieces, and distant vehicles use fewer triangles and shadows. Up close nothing changes.
+- **Faster to open.** The home screen downloads a third less, and the server sends files compressed.
+- **Fewer crashes.** The first load retries by itself. If the graphics chip resets, a message shows until the picture is back. If the browser closes the page, the next visit starts one graphics level lower.
+- Browsers that cannot run the game now say why. Older TV browsers get the parts they were missing.
+- The server drops players whose connection died, and closes cleanly on an update so everyone reconnects.
+
+## 1.82.0
+
+- Every menu is remade to one layout, after a comparison with console, Apple and TV guidelines. Text and buttons are larger, and grow with the screen. Phones, sideways phones, tablets, desktops, TVs and split screen each get an arrangement of their own.
+- **Drive** starts with Resume and one row for Recover, Back to camp, Rescue, Map and Camera. Trials, rock crawls and start points follow.
+- **Vehicle** shows what you drive at the top, with the garage and differentials beside it. The others are grouped by what they are for.
+- **Settings** has one row per setting with its value beside it, and opens from the home screen too. New: **Text size** and **Volume**.
+- The **map** fills the screen, with readable names that no longer overlap, and a key for the start lines.
+- The **garage** on a phone has pages for parts, stats and saved builds. The vehicle stays in view.
+- In the **race lobby** on a phone the cup comes first, then your car, then the drivers.
+- On the home screen, panels open beside the menu. A race room can be listed for anyone when you create it, so **Start a lobby** is only for free roam.
+- The foot of each menu shows the controller or keyboard buttons it uses. TV remotes work, including their Back button.
+- **Reset loose props** is now **Put everything back** in the Course tab.
+
 ## 1.81.0
 
 - New vehicle: the **SCX30 Jeep Wrangler Rubicon**, after Axial's green four-door ready-to-run truck. It has the lamp bar and mounts, both roof racks, the recovery board, cases, jack, shovel, axe, fuel and water cans, stinger bumper, spare wheel, Geolandar X-MT tires and Atlas wheels of the real one, plus an RC antenna.

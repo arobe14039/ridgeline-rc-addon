@@ -6,7 +6,7 @@ import {pilot} from './playroom.js'
 import {FACTORY,namesFor,reels,validSetup} from './raceparts.js'
 import {pass} from './rings.js'
 import {airSpot,racePilot,Rush,jostle} from './airrace.js'
-import {button,nextFocus,regain,selected} from './menu.js'
+import {button,nextFocus,prompts,regain,selected} from './menu.js'
 const {max,min,floor}=Math
 const $=id=>document.getElementById(id)
 const make=(tag,className,...parts)=>{
@@ -342,9 +342,9 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
    const go=alone?act('Start race',()=>send({ready:true}),'go',{icon:'flag'},'rgo'):mine.ready?act('Not ready',()=>send({ready:false}),'go',{},'rgo wait'):act('Ready',()=>send({ready:true}),'go',{icon:'flag'},'rgo')
    go.disabled=making!=='set'
    const foot=make('div','rfoot',make('p','',making!=='set'?(cup().air?'Pick a plane to begin.':'Pick a car and build it to begin.'):alone?extra?'You race computer drivers. Invite friends to take their places.':'You are the only driver so far. Invite friends or race alone.':ready+' of '+present.length+' ready. The race starts when everyone is.'),
-     host&&!alone&&making==='set'&&present.every(d=>d.setup)?act('Start now',()=>send({start:true}),'force',{}):null,go)
+     host&&!alone&&making==='set'&&present.every(d=>d.setup)?act('Start now',()=>send({start:true}),'force',{}):null,prompts(true),go)
    show(head('Race lobby',host?'You host this race and pick the cup.':'The host picks the cup.'),
-     make('div','rbody',make('section','rcup',make('h3','','Cup'),cupsRow,strip()),making==='set'?builtPanel():make('section','rcar',make('h3','',cup().air?'Choose your plane':'Choose your car'),cars),make('section','rpeople',make('h3','','Drivers'),list,make('h3','','Computer drivers'),computers,cup().air?null:make('h3','','Items'),cup().air?null:boxes)),foot)
+     make('div','rbody',make('section','rcup',make('h3','',host?'Pick the cup':'The cup'),cupsRow,strip()),making==='set'?builtPanel():make('section','rcar',make('h3','',cup().air?'Choose your plane':'Choose your car'),cars),make('section','rpeople',make('h3','','Drivers'),list,make('h3','','Computer drivers'),computers,cup().air?null:make('h3','','Items'),cup().air?null:boxes)),foot)
  }
  // Marks a computer driver.
  const cpu=d=>d.bot?make('small','','CPU'):null
@@ -364,7 +364,7 @@ export function createRacing({guest,names,notes,card,thumb,send,choose,place,sou
    const top=last?make('section','rwinner',picture(winner.car),make('div','',make('small','',cup().name.toUpperCase()+' WINNER'),make('strong','',winner.name),make('span','',names[winner.car]+', '+winner.points+' points'))):null
    show(head(last?'Final standings':mine.place?'You finished '+nth(mine.place):'Results',race().name+', race '+(info.round+1)+' of '+cup().races.length),
      make('div','rbody results',top,...last?[whole,single]:[single,whole],last?null:make('section','rwide',strip())),
-     make('div','rfoot',next,go))
+     make('div','rfoot',next,prompts(true),go))
    countdown()
  }
  function draw(){

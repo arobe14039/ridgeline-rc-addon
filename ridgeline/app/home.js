@@ -37,7 +37,7 @@ export function createHome({enter,ready:named}){
  if(!active)return {active:false,busy:false,ready(){},fade(){},pad(){}}
  const panel=$('hpanel'),menu=$('hmenu'),list=$('hlist'),search=$('hsearch'),status=$('hstatus')
  const nameInput=$('hname'),raceInput=$('hracecode'),raceError=$('hraceError')
- let course=1,listed=true,mode='roam',asking=false
+ let course=1,listed=true,raceListed=false,asking=false
  try{nameInput.value=localStorage.getItem('lobbyName')||''}catch{}
 
  // Ask for a name first if this browser has none.
@@ -86,7 +86,7 @@ export function createHome({enter,ready:named}){
    view=name
    clearInterval(timer)
    root.classList.toggle('paneled',!!name)
-   $('hpaneltitle').textContent={find:'Lobbies',create:'New lobby',code:'Join with a code',race:'Race',racecode:'Join by code'}[name]||''
+   $('hpaneltitle').textContent={find:'Find a lobby',create:'Start a lobby',code:'Join with a code',race:'Race',racecode:'Join a race'}[name]||''
    panel.hidden=!name
    for(const part of panel.querySelectorAll('[data-pane]'))part.hidden=part.dataset.pane!==(name==='code'?'racecode':name)
    for(const b of menu.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.view===name||b.id==='hrace'&&/^race/.test(name))
@@ -132,7 +132,7 @@ export function createHome({enter,ready:named}){
    status.textContent=!answer?offline:answer.full?'That lobby is full. All eight seats are taken.':'No lobby has the code '+code+'. Check it with the host.'
    if(!document.body.classList.contains('controller'))input.select()
  }
- $('hracenew').onclick=()=>host($('hraceStatus'),{name:'Race',course:1,listed:false,mode:'race'})
+ $('hracenew').onclick=()=>host($('hraceStatus'),{name:'Race',course:1,listed:raceListed,mode:'race'})
  $('hracejoin').onclick=()=>open('racecode')
  const linkOrKey=text=>/[=/]/.test(text)||/^\s*[0-9a-f]{32}\s*$/i.test(text)
  function submitRace(){
@@ -172,28 +172,30 @@ export function createHome({enter,ready:named}){
    }
  }
  choices($('hcourse'),course,v=>course=+v)
- choices($('hmode'),mode,v=>{mode=v;$('hcourse').parentElement.hidden=v==='race'})
+ choices($('hraceListed'),'0',v=>raceListed=v==='1')
  choices($('hvisible'),'1',v=>listed=v==='1')
  $('hcreate').onsubmit=e=>{
    e.preventDefault()
    const name=nameInput.value.trim()
    try{localStorage.setItem('lobbyName',name)}catch{}
-   host($('hcreateError'),{name,course:mode==='race'?1:course,listed,mode})
+   host($('hcreateError'),{name,course,listed,mode:'roam'})
  }
 
- const layer=()=>Array.from((view?panel:menu).querySelectorAll('button,input')).filter(el=>el.offsetParent&&!el.disabled)
- function step(move){
-   const items=layer()
-   if(!items.length)return
-   const index=items.indexOf(document.activeElement)
-   items[index<0?(move>0?0:items.length-1):(index+move+items.length)%items.length].focus()
+ // The open panel, or the menu with the row of buttons under it.
+ const layer=()=>Array.from(view?panel.querySelectorAll('button,input'):root.querySelectorAll('#hmenu button,.hfoot button')).filter(el=>el.offsetParent&&!el.disabled)
+ function step(list,dx,dy){
+   if(!list.length||regain(list))return
+   const at=list.indexOf(selected()),to=nextInRows(list.map(b=>b.getBoundingClientRect()),at,dx,dy)
+   // The menu is one list, so it joins up at the ends.
+   const next=list[to===at&&dy&&!view?dy>0?0:list.length-1:to]
+   next.focus({preventScroll:true});next.scrollIntoView({block:'nearest'})
  }
  addEventListener('keydown',e=>{
    if(!active||document.querySelector('dialog[open]'))return
    if(e.key==='Escape'&&view){back();return}
    const typing=document.activeElement?.tagName==='INPUT'
-   if(e.key==='ArrowDown'||(!typing&&e.key==='ArrowRight')){e.preventDefault();step(1)}
-   if(e.key==='ArrowUp'||(!typing&&e.key==='ArrowLeft')){e.preventDefault();step(-1)}
+   const dx=typing?0:(e.key==='ArrowRight')-(e.key==='ArrowLeft'),dy=(e.key==='ArrowDown')-(e.key==='ArrowUp')
+   if(dx||dy){e.preventDefault();step(layer(),dx,dy)}
  })
 
  // Drifting dust in front of the scene.
@@ -236,12 +238,9 @@ export function createHome({enter,ready:named}){
    },
    // Only buttons: a controller cannot type.
    pad(hit,dx,dy){
-     const list=[...layer(),...view?[]:root.querySelectorAll('.hfoot button')].filter(el=>el.tagName==='BUTTON'&&el.offsetParent)
-     if(dx||dy){
-       if(!list.length||regain(list))return
-       const next=list[nextInRows(list.map(b=>b.getBoundingClientRect()),list.indexOf(selected()),dx,dy)]
-       next.focus({preventScroll:true});next.scrollIntoView({block:'nearest'})
-     }else if(hit(0)){
+     const list=layer().filter(el=>el.tagName==='BUTTON')
+     if(dx||dy)step(list,dx,dy)
+     else if(hit(0)){
        if(!regain(list))selected().click()
      }else if(hit(1)&&view)back()
    }

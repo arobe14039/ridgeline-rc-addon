@@ -61,8 +61,10 @@ window.open_=1`})
    async broken(){
      const room=id('broken'),host=await open(room,3),guest=await open(room,3,{block:{files:'**/scans.bin*'}})
      await host.evaluate(()=>go(4))
-     await Promise.all([arrived(host,4),arrived(guest,4)])
-     assert.match(await guest.textContent('body'),/Some scenery is still downloading/)
+     // The message is only up for a few seconds, so look before the host is in.
+     await arrived(guest,4)
+     assert.match(await guest.textContent('#cableStatus'),/Some scenery is still downloading/)
+     await arrived(host,4)
      await Promise.all([host.close(),guest.close()])
    },
    async stalled(){

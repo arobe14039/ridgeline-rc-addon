@@ -14,7 +14,7 @@ const url=process.env.GAME_URL||'http://localhost:3000',only=process.env.ONLY?.s
    if(init)await page.addInitScript(init,arg)
    await page.route('**/game.js',async r=>{const response=await r.fetch();await r.fulfill({response,body:await response.text()+`
 window.go=i=>socket.send(JSON.stringify({revision:arrival?.room.revision??revision,course:i}))
-window.look=()=>({course,busy:!!arrival||joining,preset,choice,built:stages.map((s,i)=>+(i?!!s:!!rockHeight)).join(''),textures:gl.info.memory.textures,geometries:gl.info.memory.geometries,limit:gl.capabilities.maxTextureSize,note:document.querySelector('#cableStatus').textContent})
+window.look=()=>({course,busy:!!arrival||joining,preset,choice:picked,built:stages.map((s,i)=>+(i?!!s:!!rockHeight)).join(''),textures:gl.info.memory.textures,geometries:gl.info.memory.geometries,limit:gl.capabilities.maxTextureSize,note:document.querySelector('#cableStatus').textContent})
 const loser=gl.getContext().getExtension('WEBGL_lose_context');window.context=()=>loser`})})
    if(route)await route(page)
    await page.goto(url+path)
