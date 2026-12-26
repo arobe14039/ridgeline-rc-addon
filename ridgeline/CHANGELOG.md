@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.99.1
+
+**The original vehicles, second round.**
+
+- Dust Baron 52 slides by itself in free roam: hold full throttle and full steering and the tail swings round into a long slide that gets tighter. Ease off and it grips again. A quick turn still grips.
+- All five carry stickers from made-up sponsors, as real race machines do.
+- Tall Order's headlights sit in the fenders like on an old truck.
+- Skitter 8 wears its name on the wing, where you see it as you drive. The number on Cragjack 4 is easier to read.
+
 ## 1.99.0
 
 **Kitchen Grand Prix, second round.**
