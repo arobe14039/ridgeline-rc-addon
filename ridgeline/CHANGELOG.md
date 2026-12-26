@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.92.0
+
+- New **Shop** for vehicles and courses that are for sale. It is on the home screen and in the Vehicle and Course tabs, and shows each pack with pictures and its price.
+- While locks are on, vehicles and courses you do not own are only in the Shop. They no longer show in the vehicle, course, race or new lobby lists. What you buy or are given joins the lists right away.
+- While locks are off, nothing changes: there is no Shop and everything is free. With **Testers only**, just the accounts marked as testers see it.
+
 ## 1.91.1
 
 - The **Garage** button shows a garage door instead of a wrench.

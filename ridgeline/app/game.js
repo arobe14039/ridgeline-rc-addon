@@ -467,7 +467,7 @@ let selection=0
 try{selection=Math.max(0,fleet.findIndex(m=>m.id===localStorage.getItem(storage+'rig')))}catch{}
 
 // What this player may use. Only the picks of a private test run are not checked.
-const account=createAccount(guest)
+const account=createAccount(guest,file=>boot.url(file))
 await account.ready
 const openRig=()=>fleet.findIndex((m,i)=>!account.barred('vehicle',i))
 if(account.barred('vehicle',selection))selection=max(0,openRig())
@@ -516,7 +516,7 @@ boot.done('vehicle','Charting '+courses[course])
 await paintLoading()
 function choose(index){
  if(index===selection)return
- if(account.barred('vehicle',index)&&!run){if(account.locked('vehicle',index))account.offer('vehicle',index);return}
+ if(account.barred('vehicle',index)&&!run)return
  const slot=stable()?{x,z,a,y:sim.p.y}:safe.at(-1)
  car.p.visible=rigs.get(selection).root.visible=false
  rescue.release()
@@ -878,18 +878,22 @@ function hold(msg){
 // Signed in or out, bought something, or the owner changed what is locked.
 function locksChanged({member},old){
  if(socket?.readyState===1&&(member||old.member))socket.send(JSON.stringify({pass:account.pass}))
- if(!run&&!race&&account.barred('vehicle',selection)&&openRig()>=0){choose(openRig());window.notice('That vehicle is locked now')}
+ if(!run&&!race&&account.barred('vehicle',selection)&&openRig()>=0){choose(openRig());window.notice('That vehicle is not unlocked')}
  lockCourses()
  racing.redraw()
  const tab=panel.open&&!panel.classList.contains('compact')&&document.querySelector('#mtabs [aria-selected=true]')
  if(tab)show(home.active?'settings':tab.dataset.tab)
 }
-// The course picker of a new lobby. A press on a locked course never reaches it.
-function lockCourses(){for(const b of $('hcourse').children)account.tag(b,'course',+b.dataset.value)}
-$('hcourse').addEventListener('click',e=>{
- const b=e.target.closest('.locked')
- if(b){e.stopPropagation();account.offer('course',+b.dataset.value)}
-},true)
+// The home screen: the way to the shop, and the courses for a new lobby.
+function lockCourses(){
+ $('homeShop').hidden=!account.shop
+ document.body.classList.toggle('shop',account.shop)
+ const list=[...$('hcourse').children]
+ for(const b of list)b.hidden=account.barred('course',+b.dataset.value)
+ // A picked course that went away leaves the Kitchen, which is always free.
+ if(list.some(b=>b.hidden&&b.getAttribute('aria-pressed')==='true'))list[1].click()
+}
+$('homeShop').onclick=()=>account.show('shop')
 let lobbyCode=null,crashNews=sentinel.crashed
 function roomUpdate(msg){
  host=msg.host;names=msg.names??{};lobbyCode=msg.code??null
@@ -1089,8 +1093,10 @@ function courseMenu(){
      if(canChoose&&socket.readyState===1)socket.send(JSON.stringify({revision,course:i}))
      panel.close()
    }
-   if(canChoose&&i!==course)account.lock(b,'course',i)
+   b.hidden=i!==course&&account.barred('course',i)
  })
+ picker.dataset.shown=courses.filter((name,i)=>i===course||!account.barred('course',i)).length
+ $('courseShop').replaceChildren(...[account.shopRow('course')].filter(Boolean))
 }
 function updateDiffs(){
  if(!$('diff0'))return
@@ -1266,9 +1272,11 @@ function vehiclePane(pane){
    b.setAttribute('aria-label',label)
    const src=boot.card(fleet[index].id)
    if(src)b.prepend(picture(src))
-   return account.lock(b,'vehicle',index)
+   return b
  }
- const chooser=section(pane,'Change vehicle',fleetGroups.map(([heading,list])=>[heading,list.filter(i=>!account.hidden('vehicle',i))]).filter(([,list])=>list.length).flatMap(([heading,list])=>{
+ const shop=account.shopRow('vehicle')
+ if(shop)section(pane,'',[shop],'lead')
+ const chooser=section(pane,'Change vehicle',fleetGroups.map(([heading,list])=>[heading,list.filter(i=>i===selection||!account.barred('vehicle',i))]).filter(([,list])=>list.length).flatMap(([heading,list])=>{
    const h=document.createElement('h4')
    h.textContent=heading
    return [h,...list.map(card)]
