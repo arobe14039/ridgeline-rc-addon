@@ -225,6 +225,12 @@ The [Axial SCX30 K10](https://www.axialadventure.com/product/axial-1-30-scx30-ch
 
 [Front view](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/k10-front.jpg) · [Bed and tailgate](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/k10-rear.jpg)
 
+## Drifting
+
+Every land vehicle drifts. Turn and tap **Space**, **Xbox A** or **Drift**, then keep the throttle and the steering on to hold the slide. More steering holds a wider angle. Lift off, straighten or countersteer to regain grip. Braking in a straight line stops the vehicle.
+
+Trucks, Jeeps and the ATV drift in 4H once they are rolling. In 4L, at a crawl and on steep faces the same button only brakes, and the touch **Drift** button is hidden in 4L.
+
 ## Apex 27 RC drift racer
 
 [View the Apex 27 on the kitchen table](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/apex-27.jpg)
@@ -265,7 +271,7 @@ It drives in 4H and 4L like the trucks, with a higher top speed, a softer ride a
 
 Choose **1987 Kawasaki KDX200** in the game menu. It follows the real enduro bike: a 56 in wheelbase, 21 and 18 in wheels, a 43 mm fork with blue gaiters and an air-cooled two-stroke. The RC antenna is the only addition and is cosmetic.
 
-Steer and the bike leans in hard, up to about 60 degrees, with no need for the drift button. Turn and briefly hold the brake to slide the rear wheel. For a wheelie, keep the throttle on and pull back: the **Down arrow** with **W**, the left stick down, or a slide down on the left of a touch screen. In the air, the same controls tilt it to match the landing. If it falls over, the throttle picks it up, and **Recover** works as usual.
+Steer and the bike leans in hard, up to about 60 degrees, with no need for the drift button. Turn and tap the brake to slide the rear wheel, then hold the throttle and the steering to keep it sliding. For a wheelie, keep the throttle on and pull back: the **Down arrow** with **W**, the left stick down, or a slide down on the left of a touch screen. In the air, the same controls tilt it to match the landing. If it falls over, the throttle picks it up, and **Recover** works as usual.
 
 It has no low range or differentials. Time trials work on every course, and crawls are for the trucks.
 

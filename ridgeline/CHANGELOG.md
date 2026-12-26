@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.93.0
+
+**Every land vehicle can drift, not only the race cars.**
+
+- The trucks, both Jeeps, the ATV and the dirt bike now drift in free roam. Steer and tap **Space**, **Xbox A** or the new **Drift** button, then hold the throttle and the steering to keep sliding. Less steering holds a smaller angle.
+- Lift off, straighten or steer the other way to grip again.
+- Trucks and the ATV drift in 4H once they are rolling. In 4L, at a crawl and on steep faces the brake is still only a brake, so rock crawling has not changed.
+- The dirt bike used to spin around when you braked in a turn. It now holds its slide.
+- The Apex 27, the MG Midget and the Subaru drive as before, and so do races.
+
 ## 1.92.0
 
 - New **Shop** for vehicles and courses that are for sale. It is on the home screen and in the Vehicle and Course tabs, and shows each pack with pictures and its price.
