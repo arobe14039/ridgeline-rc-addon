@@ -28,10 +28,10 @@ const loser=gl.getContext().getExtension('WEBGL_lose_context');window.context=()
      const page=await open({profile:devices['iPad Mini landscape']})
      assert.equal((await page.evaluate(()=>look())).choice,'auto')
      const first=await visit(page,2)
-     assert.equal(first.built,'00100','only this course is kept')
+     assert.equal(first.built,'001000','only this course is kept')
      await visit(page,1)
      const again=await visit(page,2)
-     assert.equal(again.built,'00100')
+     assert.equal(again.built,'001000')
      console.log('tablet',JSON.stringify([first,again]))
      assert.ok(again.textures<=first.textures+6&&again.geometries<=first.geometries+30,'a second visit holds no more than the first')
      await page.context().close()
@@ -48,15 +48,20 @@ const loser=gl.getContext().getExtension('WEBGL_lose_context');window.context=()
      await page.context().close()
    },
    async computer(){
-     const page=await open()
+     // The test machine draws in software, which counts as a small device.
+     const page=await open({init:()=>{
+       const P=WebGL2RenderingContext.prototype,get=P.getParameter
+       P.getParameter=function(n){return n===37446?'NVIDIA GeForce RTX 4070 Ti':get.call(this,n)}
+       Object.defineProperty(navigator,'deviceMemory',{get:()=>8});Object.defineProperty(navigator,'hardwareConcurrency',{get:()=>8})
+       localStorage['ridgeline.level']='low'}})
      await visit(page,2)
-     assert.equal((await visit(page,1)).built,'01100','the last course stays for a quick way back')
+     assert.equal((await visit(page,1)).built,'011000','the last course stays for a quick way back')
      // The desert is one scene for good. It must come back whole.
-     const one=await visit(page,0);assert.equal(one.built,'11000')
+     const one=await visit(page,0);assert.equal(one.built,'110000')
      await visit(page,3);await visit(page,2)
      const two=await visit(page,0)
      console.log('computer',JSON.stringify([one,two]))
-     assert.equal(two.built,'10100')
+     assert.equal(two.built,'101000')
      await page.context().close()
    },
    // A device that takes the graphics memory for a while.

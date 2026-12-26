@@ -80,7 +80,7 @@ const sinkOrSwim=()=>pen({x:-18,z:-56,a:NORTH,w:3,skin:skins.kitchen,seed:47}).p
 // Every pot, book and tin the kitchen owns, stacked as high as it goes.
 const towerOfBabel=()=>pen({x:-53,z:-56,a:NORTH,w:2.7,skin:skins.kitchen,seed:53}).pace(5)
  .gate().soil(3).step(.5,2.8).step(.55,2.8).climb(3.4,47).run(3).gate()
- .pace(1.9).chicane(1).gate()
+ .pace(1.9).chicane(1,{off:1.9,w:3.2}).gate()
  .pace(2.2).rocks(7,{h:[.45,.75],r:[.85,1.3]}).run(3).gate()
  .pace(1.8).run(1).rails(6,{rise:.9}).wobble(5,{tilt:.24,w:2.3}).run(3).turn(1).gate()
  .pace(2).run(3).turn(1).gate()

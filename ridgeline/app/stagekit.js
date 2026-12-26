@@ -141,13 +141,13 @@ export function pen({x,z,a=0,y=0,floor:ground=0,w=3.4,skin,seed=1}){
    },
    // Out to one side and back, on three decks that only just overlap. Nobody
    // gets through here flat out.
-   chicane(side=1,{off=2.6,L=9.6,w:W=w}={}){
+   chicane(side=1,{off=2.3,L=11.4,w:W=w}={}){
      const part=L/3,lap=.55
-     for(let i=0;i<3;i++)deck(i===1?side*off:0,(i+.5)*part,W,part+(i===1?lap*2:0),{y:y-(i===1?.012:0)})
+     for(let i=0;i<3;i++)deck(i===1?side*off:0,(i+.5)*part,W+(i===1?.4:0),part+(i===1?lap*2:0),{y:y-(i===1?.012:0)})
      fresh=false
      const n=ceil(L/.5),X=x,Z=z,c=cos(a),s=sin(a),a0=a
      for(let i=1;i<=n;i++){
-       const t=i/n,q=clamp((t<.5?t-.18:.82-t)/.3),u=side*off*q*q*(3-2*q)
+       const t=i/n,q=clamp((t<.5?t-.13:.87-t)/.35),u=side*off*q*q*(3-2*q)
        x=X+u*c-t*L*s;z=Z-u*s-t*L*c;mark(W/2)
      }
      x=X-L*s;z=Z-L*c;a=a0;return api
