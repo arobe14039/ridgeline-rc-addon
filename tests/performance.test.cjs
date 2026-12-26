@@ -43,7 +43,7 @@ const assert=require('node:assert/strict')
  for(const preset of ['High','Low']){
  await p.evaluate(value=>localStorage.setItem('ridgeline.graphics',value),preset.toLowerCase())
  for(const [name,index] of [['cup',1],['ridge',0],['loop',2],['flight',1],['split',1]]){
-   if(name!=='cup'||preset==='Low')await p.goto(url+'/?room=test-'+Date.now()+'&course='+index+'&benchmark='+name)
+   await p.goto(url+'/?room=test-'+Date.now()+'&course='+index+'&benchmark='+name)
    await ready()
    if(name==='split'){
      await p.evaluate(()=>tick(1))

@@ -346,7 +346,7 @@ export function createRescue(stages,send){
    b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);held=sign}
    b.onlostpointercapture=()=>held=0
  }
- return {course,clear,receive,menu,notify,release,update,draw,pull,shove,height,
+ return {course,forget(index){sets[index]=undefined},clear,receive,menu,notify,release,update,draw,pull,shove,height,
    // What loose objects can be hit by: server toys and swinging magnets.
    get toys(){return [...live?loose.map(o=>o.solid).filter(Boolean):[],...[...hoists].map(([id,{magnet:{p}}])=>({id:'magnet'+id,shape:weight,p:p.position,q:p.quaternion}))]},
    get hoists(){return hoists},

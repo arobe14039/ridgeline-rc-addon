@@ -1,8 +1,9 @@
 const fs=require('fs'), {WebSocketServer}=require('ws')
 const {createHash}=require('node:crypto')
+const zlib=require('node:zlib')
 // One build revision detects updates. Each resource has its own immutable URL.
 const files=[
- 'wings.js','rings.js','airplane.js','biplane.js','paperplane.js','airfield.js','render.js','quality.js','lighting.js','surface.js',
+ 'wings.js','rings.js','airplane.js','biplane.js','paperplane.js','airfield.js','render.js','quality.js','device.js','memory.js','cull.js','crowd.js','lighting.js','surface.js',
  'network.js','flight.js','hoist.js','lab.js','camera.js','metrics.js','benchmark.js','showcase-k10.jpg','showcase-apex.jpg','showcase-cup.jpg','split.js','height.js','covers.js','helicopter.js','shared.js','props.js','debris.js','rescue.js','trials.js','ghost.js','times.js','driver.js','touch.js','menu.js','units.js','challenge.js','pins.js','crawls.js','gates.js','rally.js','rallyscape.js','race.js','airrace.js','racing.js','raceparts.js','racekit.js','builder.js','arrival.js','items.js','effects.js','itemmodels.js','raceitems.js',
  'jolt.js','vendor/jolt-1.1.2.js','vendor/JOLT-LICENSE.txt',
  'kitchen.js','offroad.js','offroadscape.js','tops.js','workshop.js','tabletop.js','playroom.js','yard.js','backyard.js','garden.js','finds.js','scans.js','scans.bin','scans-kitchen.bin','pantry.js','larder.js','clutter.js','bakes.js','life.js','scans-larder.bin','scans-pantry.bin','scan-pantry-color.webp','scan-pantry-relief.webp','scan-pantry-gloss.webp','stunts.js','bedroom.js','toys.js','kitchen.jpg','oak.jpg','red-rock.jpg','workshop.jpg','playroom.jpg','backyard.jpg','game.js','home.js','audio.js','rumble.js','ground.js','garage.js','tuning.js','physics.js','drivetrain.js','driveline.js','vehicle.js','midget.js','jeep.js','wrangler.js','gymkhana.js','sportsman.js','livery.js','kdx.js','motorbike.js','models.js','weather.js','world.js','scans-items.bin',
@@ -39,12 +40,57 @@ for(const [path,data] of assets){
  }
 }
 imports.three=urls['node_modules/three/build/three.module.js']
+// Every module the game imports, so the browser asks for all of them at once and
+// not one level of imports after another. The entry comes first.
+function modules(){
+ const list=[prefix+'/game.js'],seen=new Set(['/game.js'])
+ const walk=path=>{
+   const text=assets.get(path).toString()
+   for(const [,from] of text.matchAll(/(?:^|[\s;}])(?:import|export)\s*(?:[\w$*{}\s,]*?from\s*)?['"]([^'"]+)['"]/g)){
+     const next=from==='three'?'/node_modules/three/build/three.module.js':require('node:path').posix.resolve(require('node:path').posix.dirname(path),from)
+     if(seen.has(next)||!assets.has(next))continue
+     seen.add(next);list.push(urls[next.slice(1)]);walk(next)
+   }
+ }
+ walk('/game.js')
+ return list
+}
 const html=template.replaceAll('__ASSET_ROOT__/', '/')
  .replace(/url\(['"]?\/([^'")]+)['"]?\)/g,(match,file)=>urls[file]?'url("'+urls[file]+'")':match)
+ .replace('__PRELOADS__',()=>modules().map(url=>'<link rel="modulepreload" href="'+url+'">').join('\n'))
  .replace('__IMPORTS__',JSON.stringify({imports}))
  .replace('__IMAGES__',JSON.stringify(Object.fromEntries(Object.entries(urls).filter(([name])=>/\.(jpg|webp|bin)$/.test(name)))))
  .replace('__SOUNDS__',JSON.stringify(Object.fromEntries(Object.entries(urls).filter(([name])=>name.endsWith('.mp3')))))
  .replace('__ENTRY__',prefix+'/game.js').replaceAll('__BUILD_ID__',build)
+// Compressed copies, made one at a time after the server is up, so a small
+// computer starts as fast as before. Until one is ready the plain file is sent.
+// Browsers only take Brotli over https, which a proxy in front may provide.
+const packed=new Map()
+const deflate=(data,kind)=>new Promise((done,fail)=>{
+ const end=(error,out)=>error?fail(error):done(out)
+ if(kind==='br')zlib.brotliCompress(data,{params:{[zlib.constants.BROTLI_PARAM_QUALITY]:9,[zlib.constants.BROTLI_PARAM_SIZE_HINT]:data.length}},end)
+ else zlib.gzip(data,{level:9},end)
+})
+async function compress(){
+ for(const kind of ['gzip','br'])for(const [path,data] of assets){
+   if(!/\.(js|bin|txt)$/.test(path)||data.length<1024)continue
+   const out=await deflate(data,kind)
+   if(out.length<data.length*.95)packed.set(data,{...packed.get(data),[kind]:out})
+ }
+}
+// The page differs only in the course it opens on.
+const pages=Array.from({length:5},(_,course)=>{
+ const data=Buffer.from(html.replace('__COURSE__',course))
+ packed.set(data,{gzip:zlib.gzipSync(data)})
+ return data
+})
+function send(req,res,data,headers){
+ const wanted=String(req.headers['accept-encoding']??''),copies=packed.get(data)
+ const kind=copies?.br&&/\bbr\b/.test(wanted)?'br':copies?.gzip&&/\bgzip\b/.test(wanted)?'gzip':null
+ const body=kind?copies[kind]:data
+ res.writeHead(200,{'X-Content-Type-Options':'nosniff',Vary:'Accept-Encoding',...headers,'Content-Length':body.length,...kind&&{'Content-Encoding':kind}})
+ res.end(req.method==='HEAD'?undefined:body)
+}
 const {createTimes,openStore,dropRoot,driverName,MAX_BODY}=require('./times.cjs')
 const times=createTimes(openStore(process.env.RC_DATA??'/data'))
 dropRoot()
@@ -75,7 +121,7 @@ const server=require('http').createServer((req,res)=>{
    const params=new URL(req.url,'http://local').searchParams
    const key=params.get('room')
    const initial=key?(rooms.get(key)??createRoom(key,params)).course:1
-   return res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(html.replace('__COURSE__',initial))
+   return send(req,res,pages[initial],{'Content-Type':'text/html; charset=utf-8'})
  }
  if(path==='/lobbies.json')return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(listLobbies(rooms)))
  if(path==='/room-code.json')return res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify({code:newCode(rooms)}))
@@ -93,7 +139,7 @@ const server=require('http').createServer((req,res)=>{
  const data=immutable.get(req.url)??assets.get(versioned?path.slice(prefix.length):path)
  if(!data)return res.writeHead(404).end()
  if(versioned||immutable.has(req.url))res.setHeader('Cache-Control','public, max-age=31536000, immutable')
- res.writeHead(200,{'Content-Type':path.endsWith('.js')?'text/javascript':path.endsWith('.jpg')?'image/jpeg':path.endsWith('.webp')?'image/webp':path.endsWith('.bin')?'application/octet-stream':path.endsWith('.mp3')?'audio/mpeg':path.endsWith('.txt')?'text/plain':'font/woff2'}).end(data)
+ send(req,res,data,{'Content-Type':path.endsWith('.js')?'text/javascript':path.endsWith('.jpg')?'image/jpeg':path.endsWith('.webp')?'image/webp':path.endsWith('.bin')?'application/octet-stream':path.endsWith('.mp3')?'audio/mpeg':path.endsWith('.txt')?'text/plain':'font/woff2'})
 })
 const {sharedRoom,updateTruck}=require('./room.js')
 const {createRoom,listLobbies,newCode,codeOf,findRoom}=require('./lobby.cjs')
@@ -102,6 +148,15 @@ const {createCrew}=require('./crew.js')
 let id=0
 const rooms=new Map()
 const hub=new WebSocketServer({server,maxPayload:1024})
+// A phone that loses its connection never says so. Without an answer to two
+// checks in a row its seat is given back.
+const BEAT=+process.env.RC_BEAT||15000
+setInterval(()=>{
+ for(const s of hub.clients){
+   if(s.quiet>=2){s.terminate();continue}
+   s.quiet=(s.quiet??0)+1;s.ping()
+ }
+},BEAT).unref()
 function announce(room){
  const host=room.drivers.values().next().value.id
  const names=Object.fromEntries([...room.drivers].map(s=>[s.id,s.name]))
@@ -128,6 +183,7 @@ hub.on('connection',(s,r)=>{
  room.shared??=sharedRoom(room)
  if(room.mode==='race')room.race??=createRace(room,{move:course=>moveRoom(room,course),crew:createCrew,hire:()=>++id})
  s.full=true
+ s.on('pong',()=>{s.quiet=0})
  s.id=++id
  s.name=driverName(params.get('driver'))||'Driver '+s.id
  room.drivers.add(s)
@@ -200,4 +256,11 @@ setInterval(()=>{
    }
  }
 },33)
+// Update or restart: hang up properly, so browsers reconnect at once.
+for(const signal of ['SIGTERM','SIGINT'])process.once(signal,()=>{
+ for(const s of hub.clients)s.close(1012,'Restarting')
+ server.close(()=>process.exit(0));server.closeIdleConnections?.()
+ setTimeout(()=>process.exit(0),1500).unref()
+})
+compress().catch(e=>console.error('Compression unavailable',e))
 server.listen(process.env.PORT||3000,'0.0.0.0',()=>console.log('Ridgeline RC listening on port '+server.address().port))

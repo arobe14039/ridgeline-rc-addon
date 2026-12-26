@@ -29,6 +29,7 @@ Source files are under [ridgeline/app](../ridgeline/app).
 | Flight and recovery | helicopter.js, hoist.js, rescue.js, shared.js | Hover and flight, the swinging hoist (same model in browser and server), winches, magnetic pickups, anchors and towing |
 | Planes | wings.js, rings.js, airplane.js, biplane.js, paperplane.js, airfield.js | Fixed-wing flight model with one table of numbers per plane, runways, flying areas and ring courses as data, plane models, runway scenery and hoops |
 | Image pipeline | quality.js, render.js, lighting.js, surface.js | HDR target, contact shading, depth of field, bloom, film curve, reflection probes, snapped shadow cameras and procedural surface grain |
+| Fitting the device | device.js, memory.js, cull.js, crowd.js | Starting graphics level, step-downs and the note left by a crash; releasing graphics memory; scenery cut into pieces the camera can skip; distant vehicles with fewer triangles and shadows |
 | Red Rock Pass | world.js, rally.js, rallyscape.js, weather.js | Terrain mesh, rally road path and heights, trackside objects, desert vegetation, lighting, weather and particles |
 | Kitchen Workshop | tabletop.js, kitchen.js, workshop.js | Surface heights, grip, kitchen scenery and Kitchen Cup |
 | Kitchen offroad end | offroad.js, offroadscape.js, tops.js, scans-kitchen.bin | Layout and surfaces, drawing, tops of the scanned objects the trucks climb, and their shapes. Built by tools/build-kitchen-scans.mjs |

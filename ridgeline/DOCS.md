@@ -6,7 +6,7 @@ The loading screen shows vehicle previews and driving tips while the engine star
 
 Changing course shows its own loading screen. It lifts when the course, its shaders and its pictures are ready to draw. In a room, the other drivers keep driving meanwhile. If part of the scenery cannot be downloaded, the course opens without it and a message says so.
 
-Room links prioritize the current course. The home screen starts on Kitchen Workshop. Spare courses are prepared in stages on the home screen. Background construction stops when you join a room. Selecting a course early can still cause a short pause while it is built.
+Room links prioritize the current course. The home screen starts on Kitchen Workshop. On a computer the home screen drives past a few places and builds them in stages. Phones, tablets and TVs stay in the Kitchen to save memory. A course is built when you choose it, behind its loading screen, and a computer also keeps the one you just left.
 
 The game checks for a new release on reconnect and while open. Unchanged textures, fonts, libraries and modules can stay in the browser cache across releases. Your browser can evict these files. Vehicles, courses and GPU programs still need initialization each session.
 
@@ -36,7 +36,7 @@ Choose a route and select **Start the drive** to leave the room and start a priv
 
 ## Graphics levels
 
-Open **Menu → Settings** and choose a level, or **Settings** on the home screen. **F8** steps through them while driving. Your browser saves the choice for this site and shares it between split-screen views. High is the default.
+Open **Menu → Settings** and choose a level, or **Settings** on the home screen. **F8** steps through them while driving. Your browser saves the choice for this site and shares it between split-screen views. **Auto** is the default. It picks the level for the device: Low on TVs and computers without a graphics card, Medium on most phones, tablets and laptops, High on computers with a graphics card. It goes down a level if frames stay slow, and remembers that. A level you pick by hand is kept.
 
 | Level | Picture | For |
 |---|---|---|
@@ -45,7 +45,13 @@ Open **Menu → Settings** and choose a level, or **Settings** on the home scree
 | High | Up to 1.6× display scale, depth of field, glow and surface detail | Most desktops |
 | Ultra | At least 1.5× display scale up to 4K, widest shadows, longest views | Powerful graphics cards |
 
-Low and Medium reduce resolution further below 32 FPS and restore it above 52 FPS. The interface stays sharp, and physics and network rates are the same at every level. Edge smoothing changes when you reload after switching to or from Low.
+Every level lowers its resolution while frames run slow and restores it when they are quick again. Low and Medium also use smaller pictures on objects, and distant vehicles are drawn with fewer triangles. The interface stays sharp, and physics and network rates are the same at every level. Edge smoothing changes when you reload after switching to or from Low.
+
+## Phones, tablets and TVs
+
+The game needs a browser with WebGL 2: Chrome or Edge, Firefox, or Safari 15 and later. TV browsers from about 2022 on should work. An older browser gets a message that says so instead of an empty page. Use the remote's arrows, OK and Back in the menus. Driving needs a controller or keyboard.
+
+A device can only give a browser so much memory, so the game drops courses and vehicles you have left. If the graphics chip resets, the picture returns by itself. If the browser closes the page, the next visit starts one graphics level lower and tells you. If that keeps happening, choose **Low** and close other tabs.
 
 ## Race mode
 

@@ -985,7 +985,41 @@ body.testing :is(header,#joinLocal,#touch,#hints){display:none!important}
 <progress aria-label="Game startup" max="100" value="0"></progress>
 <p></p><button hidden>Retry loading</button>
 </main></div>
+<script>
+// Written so that old browsers, such as those of older TVs, can run it too.
+(function(){
+ var problem=''
+ try{
+   new Function('a','a??={};return a?.b||[1].at(-1)')
+   if(!window.HTMLScriptElement.supports||!HTMLScriptElement.supports('importmap'))problem='old'
+ }catch(e){problem='old'}
+ if(!problem){
+   var gl=null
+   try{gl=document.createElement('canvas').getContext('webgl2')}catch(e){}
+   if(!gl)problem='graphics'
+   else{var end=gl.getExtension('WEBGL_lose_context');if(end)end.loseContext()}
+ }
+ window.unsupported=problem
+ if(!problem)return
+ var panel=document.getElementById('startup')
+ panel.querySelector('[role=status]').textContent=problem==='old'?'This browser is too old for the game':'3D graphics are not available'
+ panel.querySelector('p').textContent=problem==='old'?'Update the browser, or play in a current version of Chrome, Edge, Safari or Firefox.':'Turn on hardware acceleration in the browser settings, or update the graphics driver, then reload.'
+ panel.querySelector('progress').hidden=true;panel.querySelector('b').hidden=true
+})()
+// Small gaps in browsers that can otherwise run the game.
+if(!Object.hasOwn)Object.hasOwn=function(o,k){return Object.prototype.hasOwnProperty.call(o,k)}
+if(window.AbortSignal&&!AbortSignal.timeout)AbortSignal.timeout=function(ms){var c=new AbortController();setTimeout(function(){c.abort()},ms);return c.signal}
+if(!Object.groupBy)Object.groupBy=function(list,key){var out=Object.create(null),i=0;for(var item of list){var k=key(item,i++);(out[k]=out[k]||[]).push(item)}return out}
+;(function(P){
+ function add(name,value){if(!P[name])Object.defineProperty(P,name,{configurable:true,writable:true,value:value})}
+ add('toReversed',function(){return this.slice().reverse()})
+ add('toSorted',function(by){return this.slice().sort(by)})
+ add('toSpliced',function(){var a=this.slice();a.splice.apply(a,arguments);return a})
+})(Array.prototype)
+if(![].at)[Array,String,Float32Array,Uint8Array].forEach(function(C){Object.defineProperty(C.prototype,'at',{configurable:true,writable:true,value:function(n){return this[n<0?this.length+n:n]}})})
+</script>
 <script type="importmap">__IMPORTS__</script>
+__PRELOADS__
 <script>
 window.boot=(()=>{
  const initial=__COURSE__,urls=__IMAGES__
@@ -1007,13 +1041,13 @@ window.boot=(()=>{
  }
  show()
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(show,4500)
- const tasks=new Set(['physics','modules','terrain','vehicle','map','shaders'])
- const images={},decoding={},pending=[]
+ const tasks=new Set(['physics','modules','terrain','vehicle','map','shaders','textures'])
+ const images={},decoding={}
  const photos=names=>names.map(name=>'photo-'+name+'.webp')
  const parcels=[[],['scans-kitchen.bin','scans-pantry.bin','scans-larder.bin'],[],[],['scans.bin']]
  const courseFiles=[[],['kitchen.jpg','oak.jpg',...photos(['sack','concrete']),...['kitchen','pantry'].flatMap(set=>['color','relief','gloss'].map(name=>'scan-'+set+'-'+name+'.webp')),'scan-larder-color.webp','scan-larder-gloss.webp'],['kitchen.jpg','oak.jpg'],[],photos(['rock','bark','soil','grass','boards','concrete','brick','sky'])]
- const pictures=courseFiles[initial]
- for(const file of [...parcels[initial],...pictures])tasks.add(file)
+ const needs=course=>[...parcels[course],...courseFiles[course],...course===4?Object.keys(urls).filter(name=>/^scan-(?!kitchen-|pantry-|larder-|items-)/.test(name)):[]]
+ for(const file of needs(initial))tasks.add(file)
  const total=tasks.size
  function done(task,label){
    if(!tasks.delete(task))return
@@ -1028,7 +1062,6 @@ window.boot=(()=>{
      img.fetchPriority="high"
      img.src=urls[file]
      const decoded=decoding[file]=img.decode().then(()=>done(file))
-     if(tasks.has(file))pending.push(decoded)
      // Forget a failure, so that the next one to ask tries again.
      decoded.catch(()=>{delete images[file];delete decoding[file]})
    }
@@ -1046,7 +1079,7 @@ window.boot=(()=>{
  // times and stops waiting when nothing has arrived for `patience` ms. Returns
  // what is missing. The game goes on without it, and asks again when it builds.
  async function load(course,progress,patience){
-   const missing=new Set([...parcels[course],...courseFiles[course],...course===4?Object.keys(urls).filter(name=>/^scan-(?!kitchen-|pantry-|larder-)/.test(name)):[]])
+   const missing=new Set(needs(course))
    const total=missing.size
    let heard=performance.now(),busy=total
    for(const file of [...missing])(async()=>{
@@ -1063,9 +1096,13 @@ window.boot=(()=>{
    while(busy&&performance.now()-heard<patience)await later(30)
    return [...missing]
  }
- for(const file of pictures)texture(file)
- for(const file of parcels[initial])pending.push(data(file))
- const ready=Promise.all(pending)
+ // The first course loads like any other. Scenery that never came is left out,
+ // but with nothing at all there is no connection.
+ const count=needs(initial).length
+ const ready=window.unsupported?new Promise(()=>{}):load(initial,()=>{},25000).then(missing=>{
+   if(count&&missing.length===count)throw Error('No connection')
+   missing.forEach(file=>done(file))
+ })
  ready.catch(()=>{})
  retry.onclick=()=>location.reload()
  return {initial,texture,data,load,url:file=>urls[file],sounds:__SOUNDS__,card:id=>urls['card-'+id+'.webp'],ready,done,build:"__BUILD_ID__",
@@ -1079,5 +1116,5 @@ window.boot=(()=>{
 })()
 </script>
 <script type="module">
-try{await import('__ENTRY__')}catch(error){window.boot.fail(error)}
+if(!window.unsupported)try{await import('__ENTRY__')}catch(error){window.boot.fail(error)}
 </script>
