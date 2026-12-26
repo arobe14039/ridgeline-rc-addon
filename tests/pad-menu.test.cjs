@@ -131,7 +131,7 @@ window.explore=(root,buttons)=>{
        await page.evaluate(()=>{document.querySelector('#diff0').focus();tick();press(0);press(5)});assert.ok(!(await row()).open);assert.equal((await at(page)).tab,'course','RB leaves an open row')
        await press(page,LB)
        // A mouse has an arrow for each way.
-       await page.click('#diff0 [data-by="1"]');assert.equal((await row()).value,shut.value);await page.click('#diff0 [data-by="-1"]');assert.equal((await row()).value,kept)
+       await page.hover('#diff0');await page.click('#diff0 [data-by="1"]');assert.equal((await row()).value,shut.value);await page.click('#diff0 [data-by="-1"]');assert.equal((await row()).value,kept)
        await press(page,B)
        // Rescue has no tabs.
        await press(page,UP);assert.ok(await page.isVisible('#panel.compact'));await press(page,RB)

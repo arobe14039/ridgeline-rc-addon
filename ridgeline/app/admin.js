@@ -76,7 +76,7 @@ const pages={
  overview:['Overview',async()=>{
    const d=await load('overview'),left=d.checklist.filter(c=>!c.done)
    return [
-     card('Locks and payments',el('p',{class:'dim'},'Choose who has to pay for the items you marked For sale.'),el('div',{class:'switch'},[['off','Off','Everything is free for everyone.'],['test','Testers only','Only accounts you mark as testers see locks and prices.'],['on','On for everyone','Players buy what is For sale. Needs every step below.']].map(([mode,name,note])=>
+     card('Locks and payments',el('p',{class:'dim'},'Items you marked For sale leave the vehicle and course lists of players who do not own them. They find them in the game’s Shop.'),el('div',{class:'switch'},[['off','Off','Everything is free for everyone.'],['test','Testers only','Only accounts you mark as testers see the Shop. For everyone else all is free.'],['on','On for everyone','Players buy what is For sale. Needs every step below.']].map(([mode,name,note])=>
        button([el('b',{},name),el('span',{},note)],async()=>{
          if(mode===d.mode)return
          if(mode==='on'&&!await ask('Start selling?','Everyone will need to buy what you marked For sale. What is free stays free.','Turn on',false))return
@@ -112,7 +112,7 @@ const pages={
      },{'aria-pressed':String(state===i.state)})))),
      el('p',{class:'wide small'},el('span',{class:'tag '+({ask:'bad',own:'good'}[i.rights[0]]??'dim')},i.rights[1]),' ',i.rights[2]))))]
    const s=await load('settings')
-   return [card('What costs money',el('p',{class:'dim'},d.mode==='off'?'Locks are off, so everything is free for now. Your choices here count once you turn locks on in Overview.':'Changes count right away.'),el('p',{class:'dim'},'Races still visit a course that is For sale, so everyone gets a taste of it. Free roam, trials and lobbies there need the unlock.')),
+   return [card('What costs money',el('p',{class:'dim'},d.mode==='off'?'Locks are off, so everything is free for now. Your choices here count once you turn locks on in Overview.':'Changes count right away.'),el('p',{class:'dim'},'Races still visit a course that is For sale, so everyone gets a taste of it. Otherwise it is only in the Shop until a player buys it.')),
      ...section('vehicle','Vehicles'),...section('course','Courses'),
      card('Brand rights',el('p',{},'The notes above are a first look, not legal advice. Take them to a lawyer before you charge money.'),el('div',{},button(s.rightsReviewed?'Checked on '+s.rightsReviewed+'. Undo':'A lawyer has checked these',()=>act('settings',{rightsReviewed:!s.rightsReviewed}))))]
  }],
@@ -185,7 +185,7 @@ async function person(id){
    const f=form.elements
    redo('edit',{id,email:f.email.value,name:f.name.value,note:f.note.value,verified:f.verified.checked,tester:f.tester.checked,blocked:f.blocked.checked})
  }},el('div',{class:'two'},field('Email',el('input',{name:'email',type:'email',value:m.email})),field('Player name',el('input',{name:'name',value:m.name,maxLength:16}))),field('Your note',el('textarea',{name:'note',value:m.note}),'Only shown here.'),
-   el('div',{class:'checks'},tick('Email confirmed',m.verified,'verified'),tick('Tester',m.tester,'tester','Sees locks and prices before others.'),tick('Blocked',m.blocked,'blocked','Cannot sign in.')),el('div',{},el('button',{class:'main'},'Save')))
+   el('div',{class:'checks'},tick('Email confirmed',m.verified,'verified'),tick('Tester',m.tester,'tester','Sees the Shop before others.'),tick('Blocked',m.blocked,'blocked','Cannot sign in.')),el('div',{},el('button',{class:'main'},'Save')))
  const what=el('select',{'aria-label':'What to give',style:'flex:1 1 12rem;width:auto'},el('optgroup',{label:'Packs'},d.packs.map(p=>el('option',{value:'pack|'+p.id},p.name))),el('optgroup',{label:'Single items'},d.items.map(i=>el('option',{value:'item|'+i.key},i.name))))
  open(m.email,el('p',{class:'dim'},'Joined '+date(m.created)+', last here '+date(m.seen)+', signed in on '+plural(m.devices,'device')+'.'),form,
    el('h3',{},'Unlocked'),table(['What','How',''],m.owns.map(g=>[g.name,g.bought?g.practice?'Practice purchase':'Bought '+date(g.created):'Gift '+date(g.created),button('Take back',async()=>{if(await ask('Take back '+g.name+'?',g.bought?'This does not refund the payment. To give the money back, use Refund under Sales.':'It is locked for them again.','Take back'))redo('takeBack',{id,grant:g.id})},{class:'risk'})]),'Nothing yet.'),
