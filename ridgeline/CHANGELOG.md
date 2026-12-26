@@ -13,6 +13,11 @@
 - Skitter 8 and Clay Comet 14 join the Speed Cup. Tall Order, Cragjack 4 and Dust Baron 52 join the Truck Cup and the rock crawls. Computer drivers use them too.
 - New V8 engine sounds with matching controller rumble.
 
+## 1.97.2
+
+- Kitchen: no more dark cracks on the apples, limes and kettle, seen from afar and on Low graphics.
+- Avocados have dark green and purple skin instead of near black.
+
 ## 1.97.1
 
 - Avocados and kiwis beside the Kitchen Grand Prix lie on their side instead of standing on end.
