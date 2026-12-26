@@ -14,7 +14,7 @@ const rand=()=>(seed=seed*16807%2147483647)/2147483647
 // Everything here lies north of the original counter, which ends at `south`.
 export const south=-55,north=-115
 export const offroadPlaces=[
- ['Spud Quarry',-42,-84,'Tower of Books'],['The Sink',-7,-86,'Sink or Swim'],
+ ['Spud Quarry',-42,-84,'Tower of Books'],['The Sink',5.5,-88,'Sink or Swim'],
  ['Burner Row',32,-99,'Cast-iron grates'],['Chopping Block',35,-70,'Offroad trial']
 ]
 export function offroadRegion(x,z){
@@ -109,17 +109,17 @@ export function basinAt(x,z){
 }
 const floorOf=-basin.deep-.03
 {
- // Chopping boards make the way in, on the left, and the way out, on the right.
+ // Two chopping boards lead out again, on the right, clear of Sink or Swim.
  const ramp=(x,z0,z1,y0,y1,w)=>{
    const m=maps.board,long=12.85,wide=7.04,d=abs(z1-z0)
    place('board',x,(z0+z1)/2,{a:PI/2,s:[d/long,.5,w/wide],roll:(y0-y1)/(z0-z1)*-1,y:(y0+y1)/2-m.high*.5})
  }
- ramp(-16,-69.2,-81.4,.1,-4,5.6)
- ramp(2,-92.2,-102.8,-4,.1,5.6)
+ ramp(4.7,-69.2,-81.4,.1,-4,4.4)
+ ramp(4.7,-92.2,-102.8,-4,.1,4.4)
  // Plates slid over each other, cutlery and tins on the way across.
  const dish=(x,z,s,y,tilt,roll)=>place('plate',x,z,{s:[s,s*.8,s],y:floorOf+y,tilt,roll,a:rand()*6})
  for(const [x,z,s,y,t,r] of [[-17.2,-85,1.15,0,0,0],[-13.2,-87.6,1.2,.1,.05,.04],[-10.6,-84.6,1.1,0,0,0],[-9.4,-88.2,1.2,.2,-.08,.04],[-6.2,-86.2,1.15,.12,.05,-.05],
-   [-4.4,-89.2,1.2,.18,.06,.06],[-1.6,-87,1.1,.1,-.06,0],[1.4,-89.4,1.15,0,0,0],[-19,-93,1.3,0,0,0],[-18.7,-93.2,1.3,.42,0,0],[-18.9,-92.8,1.3,.84,0,0],[4.3,-82.2,1.2,0,0,0],[4.1,-82,1.2,.4,.02,0]])dish(x,z,s,y,t,r)
+   [-4.4,-89.2,1.2,.18,.06,.06],[-1.6,-87,1.1,.1,-.06,0],[1.4,-89.4,1.15,0,0,0],[-19,-93,1.3,0,0,0],[-18.7,-93.2,1.3,.42,0,0],[-18.9,-92.8,1.3,.84,0,0],[-15,-78.2,1.2,0,0,0],[-15.2,-78,1.2,.4,.02,0]])dish(x,z,s,y,t,r)
  place('spoon',-11.6,-86,{a:1.1,s:1.1,y:floorOf});place('spoon',-3,-85.2,{a:2.3,s:1.1,y:floorOf+.3})
  place('sardines',-13,-82,{a:.5,y:floorOf});place('sardines',-.2,-90.6,{a:1.9,y:floorOf})
 }

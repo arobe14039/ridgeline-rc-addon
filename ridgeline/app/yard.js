@@ -22,7 +22,7 @@ export const offYard=(x,z,pad=0)=>max(abs(x),abs(z))>fence-pad
 export const yardPlaces=[
  ['Paver Pits',0,0,'Start pad'],['Hog Wallow',-58,8,'Mud bog'],['The Widowmaker',0,-74,'Hill climb'],
  ['The Rockery',60,-4,'Rock garden'],['Tank Trap',64,-70,'Mud canyon'],['Frame Twister',-60,-64,'Logs and holes'],
- ['Lumber Yard',62,62,'Planks and blocks'],['Splash Zone',-64,72,'Paddling pool'],['The Patio',0,84,'Runway'],
+ ['Lumber Yard',71.5,62,'Planks and blocks'],['Splash Zone',-64,72,'Paddling pool'],['The Patio',0,84,'Runway'],
  ['Backyard Scramble',0,30,'Dirt circuit']
 ]
 export function yardRegion(x,z){

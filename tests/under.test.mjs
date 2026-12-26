@@ -46,10 +46,10 @@ const passes=(name,course,a,b,fits=()=>true,floor=0)=>{
 passes('the can bridge',1,[3.7,-11],[-3.4,-11])
 passes('Pantry Pass',1,[0,-32.6],[0,-39])
 passes('the Pantry Pass ramp',1,[18,-44],[18,-32])
-passes('the landing boards',1,[46,-71.8],[58.4,-71.8],v=>tall(v)<.85)
-passes('the chopping board into the sink',1,[-11.6,-73.6],[-19,-73.6],()=>true,-4.2)
 passes('the skateboard',2,[-38,66],[-38,50])
-passes('the plywood ramp',4,[56,77.9],[45,77.9],v=>tall(v)<.7)
+passes('Block Party',2,[61.6,-68],[61.6,-56])
+passes('Shelf Life',2,[60.3,73.1],[60.3,61.1])
+passes('Frame Twister',4,[-45,-64.1],[-57,-64.1])
 
 test('the deck still carries traffic, and its supports are still solid',()=>{
  for(const car of cars){
