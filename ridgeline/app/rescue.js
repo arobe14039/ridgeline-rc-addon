@@ -105,7 +105,7 @@ export function createRescue(stages,send){
    $('reel').hidden=own?.[0]!==me
    if(!own)held=rate=0
  }
- function menu(container,sim,states,index,isHost,compact=false){
+ function menu(container,sim,states,index){
    const group=document.createElement('div')
    group.id='tools'
    group.innerHTML='<small>Winch and tow</small>'
@@ -118,7 +118,6 @@ export function createRescue(stages,send){
    if(sim.model.body==='heli'){
      group.innerHTML='<small>Magnetic hoist</small>'
      option(own?.[14]?'Switch magnet off':'Switch magnet on','magnet')
-     if(index&&index!==3&&isHost&&!compact)option('Reset loose props','reset')
      container.append(group)
      return
    }
@@ -137,7 +136,6 @@ export function createRescue(stages,send){
      if(!group.querySelector('button'))group.append('Move closer to an orange anchor or another driver.')
    }
    option('Right truck','right')
-   if(index&&index!==3&&isHost&&!compact)option('Reset loose props','reset')
    container.append(group)
  }
  function release(){
@@ -352,7 +350,7 @@ export function createRescue(stages,send){
    // What loose objects can be hit by: server toys and swinging magnets.
    get toys(){return [...live?loose.map(o=>o.solid).filter(Boolean):[],...[...hoists].map(([id,{magnet:{p}}])=>({id:'magnet'+id,shape:weight,p:p.position,q:p.quaternion}))]},
    get hoists(){return hoists},
-   magnet(){send({action:'magnet'})},
+   magnet(){send({action:'magnet'})},reset(){send({action:'reset'})},
    get loaded(){return own?.[2]===-2&&!!own[1]},
    get length(){return own?.[3]||2.5},
    get live(){return live},get attached(){return !!own},get towed(){return own?.[1]===me}}

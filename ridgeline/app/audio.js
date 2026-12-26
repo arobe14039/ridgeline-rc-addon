@@ -5,6 +5,7 @@
 import {hits} from './sounds/hits.js'
 import {clips} from './sounds/items.js'
 import {groundAt} from './ground.js'
+import {choice,setChoice,cycle} from './menu.js'
 const {abs,min,max,hypot,random,sqrt,exp}=Math
 const unit=x=>min(1,max(0,x))
 const PAD=.12
@@ -372,9 +373,9 @@ export function homeTheme(ctx){
      step=(step+1)%64
    }
  }
- return playing=>{
+ return (playing,level=1)=>{
+   bus.gain.setTargetAtTime(playing?level:0,ctx.currentTime,playing ? .45 : .08)
    if(playing===(timer!==null))return
-   bus.gain.setTargetAtTime(playing?1:0,ctx.currentTime,playing ? .45 : .08)
    if(playing){fill();timer=setInterval(fill,350)}
    else{clearInterval(timer);timer=null}
  }
@@ -392,11 +393,13 @@ export function createSound(){
  // One seat per player on this screen, each with its own engine and pause.
  const own={paused:false,mixer:null},seats=new Set([own])
  let ctx,ready,theme,enabled=true,failed=false,quiet=0,retry=0,remind=8
- try{enabled=localStorage.getItem('sound')!=='off'}catch{}
+ const levels=[.25,.5,.75,1]
+ let loud=1
+ try{enabled=localStorage.getItem('sound')!=='off';loud=levels.find(v=>v===+localStorage.getItem('volume'))??1}catch{}
  const hint=document.getElementById('soundHint')
  function volume(){
-   theme?.(enabled&&!document.hidden&&document.body.classList.contains('home'))
-   for(const s of seats)s.mixer?.volume(enabled&&!s.paused&&!document.hidden ? .85 : 0)
+   theme?.(enabled&&!document.hidden&&document.body.classList.contains('home'),loud)
+   for(const s of seats)s.mixer?.volume(enabled&&!s.paused&&!document.hidden ? .85*loud : 0)
  }
  // iPadOS can route Web Audio through the ringer even in a Home Screen app.
  // Request media playback before constructing the context and after interruptions.
@@ -498,12 +501,23 @@ export function createSound(){
  }
  // Each seat's settings show the same switch.
  const labels=new Map()
+ const relabel=()=>{for(const [button,update] of labels)button.isConnected?update():labels.delete(button)}
  function menu(container){
-   const document=container.ownerDocument,b=document.createElement('button')
-   b.id='sound'
-   const test=document.createElement('button')
-   test.id='testSound';test.textContent='Test sound'
-   test.onclick=e=>{
+   const b=choice('Sound','',(by,e)=>{
+     enabled=!enabled;remind=0
+     try{localStorage.setItem('sound',enabled?'on':'off')}catch{}
+     if(!enabled){
+       needsTap=true
+       try{if(navigator.audioSession?.type==='playback')navigator.audioSession.type='auto'}catch{}
+     }
+     unlock(e);volume();relabel()
+   },{id:'sound'})
+   const level=choice('Volume','',by=>{
+     loud=cycle(levels,loud,by)
+     try{localStorage.setItem('volume',loud)}catch{}
+     volume();relabel()
+   },{id:'volume'})
+   const test=choice('Test sound',null,(by,e)=>{
      unlock(e)
      if(!ctx||!enabled)return
      // The settings menu mutes the driving mixer, so audition separately.
@@ -513,23 +527,14 @@ export function createSound(){
      level.gain.linearRampToValueAtTime(.09,t+.015)
      level.gain.exponentialRampToValueAtTime(.0001,t+.55)
      voice.start(t);voice.stop(t+.56)
-   }
+   },{id:'testSound'})
    const label=()=>{
      b.disabled=!Audio
-     test.disabled=!enabled||!Audio
-     b.textContent=b.disabled?'Sound unavailable':'Sound · '+(enabled?'On':'Off')
+     test.disabled=level.disabled=!enabled||!Audio
+     setChoice(b,b.disabled?'Unavailable':enabled?'On':'Off');setChoice(level,Math.round(loud*100)+'%')
      b.setAttribute('aria-pressed',String(enabled))
    }
-   b.onclick=e=>{
-     enabled=!enabled;remind=0
-     try{localStorage.setItem('sound',enabled?'on':'off')}catch{}
-     if(!enabled){
-       needsTap=true
-       try{if(navigator.audioSession?.type==='playback')navigator.audioSession.type='auto'}catch{}
-     }
-     unlock(e);volume();for(const [button,update] of labels)button.isConnected?update():labels.delete(button)
-   }
-   label();container.append(b,test);labels.set(b,label)
+   label();container.append(b,level,test);labels.set(b,label)
  }
  if(Audio&&enabled)for(const name of ['hits',...loops])load(name).catch(()=>{})
  // state: {low, course, dt, impact, hit, loaded, attached}. impact is how hard
