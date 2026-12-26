@@ -2,8 +2,9 @@
 // dart, butterflies, bees and steam. Everything follows the paths in
 // clutter.js, so all players in a room see the same. Only the train is solid.
 import * as T from './node_modules/three/build/three.module.js'
+import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {carriages,airClock,workshopLife} from './clutter.js'
-const {PI,sin,cos,min,max,abs}=Math
+const {PI,sin,cos,min,max,abs,hypot,exp}=Math
 const V=T.Vector3
 export function bringToLife({scene,larder,add,mat,paint,rand,life=workshopLife}){
  const {flights,butterflies,butterflyAt,bees,beeAt,railAt,railLength,carriageAt,trainPosts,moveTrain,steam}=life
@@ -36,12 +37,33 @@ export function bringToLife({scene,larder,add,mat,paint,rand,life=workshopLife})
  const posts=trainPosts()
 
  // ---- Planes ------------------------------------------------------------------------
- const flyers=[['redplane',PI*.75],['woodplane',PI*.75]].map(([id,turn])=>{
-   const o=new T.Group(),k=id==='redplane'?1:1.5
-   o.add(larder.model(id,new T.Matrix4().compose(new V(0,id==='redplane'?-.6:-1.2,0),new T.Quaternion().setFromAxisAngle(up,turn),new V(k,k,k))))
-   scene.add(o)
-   return [o,flights[id],.5]
+ // The scans have propellers that stand still, so those come off for ones that
+ // spin: [x, y, z, radius] each. All facing +z here, and turned round in `body`.
+ const blur=paint(256,256,(c,w,h)=>{
+   c.clearRect(0,0,w,h)
+   const all=c.createRadialGradient(128,128,8,128,128,126);all.addColorStop(0,'#fff8');all.addColorStop(.75,'#fff4');all.addColorStop(.96,'#fff5');all.addColorStop(1,'#fff0')
+   c.fillStyle=all;c.beginPath();c.arc(128,128,127,0,7);c.fill()
+   // Two blades, smeared by their own speed.
+   for(const side of [0,PI])for(let k=0;k<22;k++){c.fillStyle='rgba(255,255,255,'+.05*(1-k/22)+')';c.beginPath();c.moveTo(128,128);c.arc(128,128,122,side-k*.035,side+.12+k*.012);c.fill()}
  })
+ const disc=new T.CircleGeometry(1,40),spinner=new T.LatheGeometry([[.2,0],[.2,.1],[.17,.24],[.1,.36],[0,.41]].map(p=>new T.Vector2(...p)),20).rotateX(PI/2)
+ const spins=[]
+ const toy=(id,path,{turn,size,middle,props,colour,keep})=>{
+   const o=new T.Group(),body=new T.Group();o.add(body);scene.add(o)
+   body.rotation.y=PI;body.scale.setScalar(size);body.position.set(0,-middle*size,0)
+   body.add(larder.model(id,new T.Matrix4().makeRotationY(turn),keep))
+   const paintwork=mat(colour,{roughness:.45}),smear=new T.MeshBasicMaterial({map:blur,color:colour,transparent:true,opacity:.95,side:T.DoubleSide,depthWrite:false})
+   props.forEach(([x,y,z,r,hub],i)=>{
+     const nose=new T.Mesh(spinner,paintwork);nose.position.set(x,y,z-.12*hub);nose.scale.setScalar(hub);nose.castShadow=true;body.add(nose)
+     const sweep=new T.Mesh(disc,smear);sweep.position.set(x,y,z+.03);sweep.scale.setScalar(r);body.add(sweep);spins.push([sweep,i%2?-1:1])
+   })
+   return {o,path}
+ }
+ const flyers=[
+   toy('redplane',flights.redplane,{turn:0,size:1,middle:.65,props:[[-.24,.82,3.6,1.18,1]],colour:0x24262b,keep:(x,y,z)=>z<3.38}),
+   toy('woodplane',flights.woodplane,{turn:PI/4,size:1.5,middle:.8,props:[[-1.05,1.25,.42,.44,.5],[1.08,1.25,.42,.44,.5]],colour:0xe9e2d2,
+     keep:(x,y,z)=>!(abs(abs(x)-1.065)<.55&&abs(y-1.25)<.5&&(z>.42||z>.22&&hypot(abs(x)-1.065,y-1.25)>.25))})
+ ]
  {
    // A folded sheet of squared paper.
    const sheet=paint(512,512,(c,w,h)=>{
@@ -60,17 +82,15 @@ export function bringToLife({scene,larder,add,mat,paint,rand,life=workshopLife})
    }
    g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals()
    const m=new T.Mesh(g,mat(0xffffff,{map:sheet,roughness:.9,side:T.DoubleSide}));m.castShadow=true
-   const o=new T.Group();o.add(m);scene.add(o);flyers.push([o,flights.dart,.65])
+   const o=new T.Group();o.add(m);scene.add(o);flyers.push({o,path:flights.dart})
  }
- const a=new V(),b=new V(),c=new V(),f=new V(),side=new V(),lift=new V(),basis=new T.Matrix4()
- // Nose along the path, leaning into each turn.
- function fly([o,path,lean],t){
-   const d=.12
-   a.set(...path(t-d));b.set(...path(t));c.set(...path(t+d))
-   f.subVectors(c,a).normalize()
-   lift.addVectors(a,c).addScaledVector(b,-2).multiplyScalar(1/(d*d)).multiplyScalar(lean*.55).add(up).normalize()
-   side.crossVectors(lift,f).normalize().negate();lift.crossVectors(side,f).normalize()
-   o.position.copy(b);o.quaternion.setFromRotationMatrix(basis.makeBasis(side,lift,f.negate()))
+ const side=new V(),lift=new V(),back=new V(),basis=new T.Matrix4()
+ function fly({o,path},t){
+   const {at,nose,top,shown}=path.pose(t)
+   // Out of sight rather than hidden, so the loading screen readies it too.
+   if(!shown){o.position.set(0,-300,0);return}
+   lift.fromArray(top);back.fromArray(nose).negate();side.crossVectors(lift,back)
+   o.position.fromArray(at);o.quaternion.setFromRotationMatrix(basis.makeBasis(side,lift,back))
  }
 
  // ---- Butterflies ------------------------------------------------------------------------
@@ -109,8 +129,18 @@ export function bringToLife({scene,larder,add,mat,paint,rand,life=workshopLife})
  const crowd=(g,m,n)=>{const o=new T.InstancedMesh(g,m,n);o.frustumCulled=false;o.castShadow=true;scene.add(o);return o}
  const right=crowd(sheet,scale,butterflies.length),left=crowd(other,scale,butterflies.length)
  const furry=mat(0x1d1612,{roughness:.95})
- const trunk=new T.LatheGeometry([[0,-.62],[.035,-.55],[.05,-.3],[.045,-.05],[.075,.08],[.07,.22],[.045,.28],[.06,.34],[.045,.41],[0,.43]].map(p=>new T.Vector2(...p)),10).rotateX(-PI/2)
- const trunks=crowd(trunk,furry,butterflies.length)
+ const trunk=new T.LatheGeometry([[0,-.62],[.035,-.55],[.05,-.3],[.045,-.05],[.075,.08],[.07,.22],[.045,.28],[.06,.34],[.045,.41],[0,.43]].map(([r,y])=>new T.Vector2(r*1.35,y)),10).rotateX(-PI/2)
+ // Feelers with a knob, and six thin legs that bend at the knee.
+ const twig=(a,b,r,s=r)=>{
+   const from=new V(...a),to=new V(...b),g=new T.CylinderGeometry(s,r,from.distanceTo(to),5,1,true)
+   return g.applyQuaternion(new T.Quaternion().setFromUnitVectors(up,to.clone().sub(from).normalize())).translate(...from.add(to).multiplyScalar(.5).toArray())
+ }
+ const feelers=[-1,1].flatMap(k=>[twig([k*.02,.03,-.38],[k*.13,.17,-.62],.011,.008),twig([k*.13,.17,-.62],[k*.24,.21,-.86],.008),new T.SphereGeometry(.017,6,5).translate(k*.24,.21,-.87)])
+ const trunks=crowd(mergeGeometries([trunk,...feelers]),furry,butterflies.length)
+ const STAND=.34,legs=crowd(mergeGeometries([-1,1].flatMap(k=>[[-.24,-.2],[-.14,.03],[-.03,.26]].flatMap(([z,reach])=>{
+   const hip=[k*.045,-.03,z],knee=[k*.21,.05,z+reach*.5],ankle=[k*.3,.04-STAND,z+reach],toe=[k*.335,.012-STAND,z+reach*1.25]
+   return [twig(hip,knee,.021,.016),twig(knee,ankle,.016,.011),twig(ankle,toe,.012,.008)]
+ }))),mat(0x241a14,{roughness:.8}),butterflies.length)
  tints.forEach((v,i)=>{const color=new T.Color(v);right.setColorAt(i,color);left.setColorAt(i,color)})
 
  // ---- Bees ------------------------------------------------------------------------------------
@@ -135,20 +165,44 @@ export function bringToLife({scene,larder,add,mat,paint,rand,life=workshopLife})
  })
 
  const p=new V(),q=new T.Quaternion(),w=new T.Quaternion(),m=new T.Matrix4(),e=new T.Euler(0,0,0,'YXZ'),spread=new V()
+ // What a butterfly stands on. Fruit rolls and books slide, so for those it
+ // looks straight down on the way in, and now and then while it sits.
+ const tuck=new V(),ray=new T.Raycaster(),down=new V(0,-1,0)
+ const perches=butterflies.map(()=>({sit:0,found:false,stop:null,when:-9,point:new V(),normal:new V(0,1,0)}))
+ function feel(perch,{stop,land},t){
+   const [x,y,z,moves]=stop
+   if(stop!==perch.stop){perch.stop=stop;perch.when=-9;perch.found=!moves;if(!moves){perch.point.set(x,y,z);perch.normal.copy(up)}}
+   if(!moves||!land||abs(t-perch.when)<.4)return
+   perch.when=t
+   ray.set(spread.set(x,y+.6,z),down);ray.far=1.4
+   let best=null
+   for(const o of scene.children)if(o.isGroup&&hypot(o.position.x-x,o.position.z-z)<9)for(const hit of ray.intersectObject(o,true))if(hit.face&&!hit.object.material.transparent&&!(hit.distance>best?.distance))best=hit
+   if(perch.found=!!best){perch.point.copy(best.point);perch.normal.copy(best.face.normal).transformDirection(best.object.matrixWorld).lerp(up,.4).normalize()}
+ }
  const run=t=>{
    cars.forEach(({o},i)=>{const {x,z,turn}=carriageAt(t,i);o.position.set(x,0,z);o.quaternion.copy(facing.setFromAxisAngle(up,turn))})
    moveTrain(posts,t)
  }
  // On the rails from the start: solid carriages must never wait at the origin.
  run(airClock())
- return {train:posts,movers:cars,update(){
+ return {train:posts,movers:cars,update(dt=1/60){
    const t=airClock()
    run(t)
    for(const flyer of flyers)fly(flyer,t)
+   for(const [o,way] of spins)o.rotation.z=way*t*19%(2*PI)
    for(const i of butterflies){
-     const at=butterflyAt(t,i),beat=at.rest?1.05+.35*sin(t*1.4+i):.35+.95*sin(t*(21+i))
-     p.set(at.x,at.y+(at.rest?.12:-.1*sin(t*(21+i))),at.z);q.setFromEuler(e.set(at.rest?.1:.3,at.turn+PI,0))
+     const at=butterflyAt(t,i),perch=perches[i]
+     feel(perch,at,t)
+     // It only settles while there is something under its feet.
+     perch.sit+=((perch.found?at.land:0)-perch.sit)*(1-exp(-dt*9))
+     const sit=perch.sit,stroke=t*(21+i),beat=(.35+.95*sin(stroke))*(1-sit)+(1.02+.4*sin(t*1.1+i*2))*sit
+     p.set(at.x,at.y+1.1*(at.land-sit)-.1*sin(stroke)*(1-sit),at.z)
+     if(sit>0)p.lerp(spread.copy(perch.point).addScaledVector(perch.normal,STAND),sit)
+     q.setFromEuler(e.set(.3*(1-sit),at.turn+PI,0))
+     w.setFromUnitVectors(up,perch.normal);q.premultiply(facing.identity().slerp(w,sit))
      trunks.setMatrixAt(i,m.compose(p,q,one))
+     // In the air the legs fold up under the body.
+     legs.setMatrixAt(i,m.compose(p,q,tuck.set(.55+.45*sit,.3+.7*sit,1)))
      right.setMatrixAt(i,m.compose(p,w.copy(q).multiply(facing.setFromAxisAngle(spread.set(0,0,1),beat)),one))
      left.setMatrixAt(i,m.compose(p,w.copy(q).multiply(facing.setFromAxisAngle(spread.set(0,0,1),-beat)),one))
    }
@@ -161,7 +215,7 @@ export function bringToLife({scene,larder,add,mat,paint,rand,life=workshopLife})
        beeWings.setMatrixAt(i*2+s,m.compose(spread.set(0,.1,0).applyQuaternion(q).add(p),w,one))
      }
    }
-   for(const o of [trunks,right,left,swarm,beeWings])o.instanceMatrix.needsUpdate=true
+   for(const o of [trunks,legs,right,left,swarm,beeWings])o.instanceMatrix.needsUpdate=true
    puffs.forEach((s,i)=>{
      const f=(t*.16+i/7)%1,k=Math.floor(t*.16+i/7)*7+i
      const [x,y,z]=steam[Math.floor(i/7)]

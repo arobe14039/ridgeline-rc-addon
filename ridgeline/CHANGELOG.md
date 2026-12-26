@@ -11,6 +11,14 @@
 - All race vehicles turn harder without a drift too.
 - A car wedged under the edge of a Playroom ramp is no longer fired into the air.
 
+## 1.96.4
+
+- The Kitchen's toy planes now really fly. They point where they are going, lean into turns, speed up in a dive and slow down in a climb, rock a little in the air, and their propellers spin. Before, both flew partly sideways with still propellers.
+- The red plane rolls over once each lap, and the planes never fly through each other.
+- The paper dart is thrown from beside the counter, swoops and sinks as paper does, and drops off the far side.
+- Butterflies have six legs and feelers. They stand on oranges, books, cakes and waffles instead of floating above them, stay longer, and take off if what they sit on rolls away.
+- The Kitchen Grand Prix has the same planes, dart and butterflies.
+
 ## 1.96.3
 
 **Steering no longer fades at speed.**
