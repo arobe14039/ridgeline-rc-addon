@@ -1,9 +1,13 @@
 # Changelog
 
+## 1.89.2
+
+- The opening around the MG Midget's grille is matte black. Its lower edge no longer shines pale blue.
+
 ## 1.89.1
 
 - Fixed the MG Midget's nose: red webs no longer stretch from the headlights over the front of the hood.
-- Smoothed the headlight pods, and closed small holes in the black band and behind the grille.
+- Smoothed the headlight pods, and closed small holes in the black band.
 
 ## 1.89.0
 
