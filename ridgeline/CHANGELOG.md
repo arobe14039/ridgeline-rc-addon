@@ -7,6 +7,15 @@
 - The gray Start button is gone from that step. In its place, **Pick a car** takes you to the cars from anywhere in the lobby.
 - The driver list says who is still picking a car.
 
+## 1.89.2
+
+- The opening around the MG Midget's grille is matte black. Its lower edge no longer shines pale blue.
+
+## 1.89.1
+
+- Fixed the MG Midget's nose: red webs no longer stretch from the headlights over the front of the hood.
+- Smoothed the headlight pods, and closed small holes in the black band.
+
 ## 1.89.0
 
 **Races on wheels are rebuilt to be fast, bouncy and fun.** Free roam, time trials and the Flight Cup drive as before.
