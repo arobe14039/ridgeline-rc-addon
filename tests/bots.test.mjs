@@ -139,3 +139,19 @@ test('the drivers run in their own thread, start on the signal and stop when tol
    assert.equal(seen.failed,undefined)
  }finally{crew.close()}
 })
+test('on every level computer drivers slide, do stunts and gain real speed from boosts',()=>{
+ for(const level of [0,1,2]){
+   const bots=Array.from({length:4},(_,i)=>({id:i+1,car:[7,3][i%2],settings:Array(26).fill(0),skill:.5,slot:i,name:'B'+i}))
+   const f=createField({course:4,laps:1,level,bots});f.go()
+   let slides=0,stunts=0,boosted=0,steps=0
+   const gains=[],from=f.field.map(()=>null)
+   for(let i=0;i<60/STEP&&f.field.some(c=>c.time===null);i++){f.step();const looks=f.looks()
+     f.field.forEach((c,k)=>{if(c.time!==null)return;steps++;const [spark,boost,stunt]=looks[c.id],v=c.sim.v,pace=Math.hypot(v.x,v.z),slip=Math.atan2(-v.x,-v.z)-c.sim.yaw
+       if(spark&&pace>4&&Math.abs(Math.atan2(Math.sin(slip),Math.cos(slip)))>.25)slides++;if(stunt)stunts++;if(boost)boosted++
+       for(const n of c.kart.news())if(n[0]==='boost'&&n[1]==='pad')from[k]={v:pace,max:pace,t:0}
+       const g=from[k];if(g){g.max=Math.max(g.max,pace);if((g.t+=STEP)>1){gains.push(Math.max(g.max/g.v-1,g.max/c.sim.model.drive.high-1));from[k]=null}}})}
+   assert.ok(slides/steps>.06,'level '+level+' slides '+slides/steps);assert.ok(stunts>0,'level '+level+' stunts');assert.ok(boosted/steps>.1,'level '+level+' boosts '+boosted/steps)
+   // Either clearly faster than before the strip, or well past the car's own top speed.
+   assert.ok(gains.length&&gains.reduce((a,b)=>a+b)/gains.length>.05,'level '+level+' gains '+gains)
+ }
+})

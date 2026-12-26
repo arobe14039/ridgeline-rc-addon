@@ -59,11 +59,15 @@ test('the railway is clear and its train stops a truck without throwing it',()=>
 test('nothing in the air touches the counter or a tall object, or jumps',()=>{
  const tall=(x,z)=>max(height(x,z),...posts.filter(o=>hypot(o.x-x,o.z-z)<o.r+.8).map(o=>o.y1))
  for(const [id,path] of Object.entries(flights)){
-   let last=path(0)
-   for(let t=.1;t<400;t+=.1){
-     const [x,y,z]=path(t)
-     assert.ok(y>tall(x,z)+.6,`${id} ${x.toFixed(1)},${y.toFixed(1)},${z.toFixed(1)}`)
-     assert.ok(hypot(x-last[0],y-last[1],z-last[2])<3,'smooth');last=[x,y,z]
+   let last=null
+   for(let t=0;t<400;t+=.1){
+     const p=path(t)
+     // Between two darts there is nothing in the air.
+     if(!p){assert.equal(id,'dart');assert.ok(offTable(last?.[0]??99,last?.[2]??0)||!last,'gone before the edge');last=null;continue}
+     const [x,y,z]=p
+     if(!offTable(x,z))assert.ok(y>tall(x,z)+(id==='dart'?.6:4),`${id} ${x.toFixed(1)},${y.toFixed(1)},${z.toFixed(1)}`)
+     if(last)assert.ok(hypot(x-last[0],y-last[1],z-last[2])<3,'smooth')
+     last=p
    }
  }
  for(const i of butterflies){
@@ -71,6 +75,42 @@ test('nothing in the air touches the counter or a tall object, or jumps',()=>{
    for(let t=.05;t<300;t+=.05){const p=butterflyAt(t,i);assert.ok(hypot(p.x-last.x,p.y-last.y,p.z-last.z)<1,`butterfly ${i} at ${t}`);assert.ok(p.y>0);last=p}
  }
  for(const i of bees)for(let t=0;t<60;t+=.5)assert.ok(beeAt(t,i).y>1)
+})
+
+test('toy planes point where they fly and lean into their turns',()=>{
+ for(const id of ['redplane','woodplane','dart']){
+   const path=flights[id],span=path.period??path.gap*path.count
+   let leaned=0,rolled=0
+   for(let t=.05;t<span;t+=1/20){
+     const a=path(t-.05),b=path(t+.05),c=path(t+.3),z=path(t-.3)
+     if(!a||!b||!c||!z)continue
+     const {nose,top,bank}=path.pose(t),go=new V().subVectors(new V(...b),new V(...a)).normalize(),n=new V(...nose),u=new V(...top)
+     assert.ok(n.dot(go)>.9,`${id} flies sideways at ${t.toFixed(1)}: ${n.dot(go).toFixed(2)}`)
+     assert.ok(abs(n.dot(u))<1e-4&&abs(u.length()-1)<1e-4)
+     // Up points to the inside of the bend, by as much as the speed asks for.
+     const pull=new V(...c).add(new V(...z)).addScaledVector(new V(...path(t)),-2).multiplyScalar(1/.09).setY(0),want=Math.atan(pull.length()/9.8)
+     if(abs(bank)>1.3){rolled++;continue}
+     if(want>.3&&id!=='dart'){leaned++;assert.ok(u.dot(pull)/pull.length()>sin(want)-.3,`${id} at ${t.toFixed(1)}: ${u.dot(pull)/pull.length()} for ${want}`)}
+   }
+   if(id!=='dart')assert.ok(leaned>100,id+' never turns')
+   if(id==='redplane')assert.ok(rolled>10,'no roll')
+ }
+ // The clock starts over at noon and midnight without a jump.
+ for(const id of ['redplane','woodplane']){const a=flights[id](43199.99),b=flights[id](0);assert.ok(hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])<1.2,id)}
+})
+
+test('the planes never meet',()=>{
+ for(let t=0;t<43200;t+=t<200?.1:.7){
+   const at=['redplane','woodplane','dart'].map(id=>flights[id](t))
+   for(const [a,b] of [[0,1],[0,2],[1,2]])if(at[a]&&at[b])assert.ok(hypot(...at[a].map((v,k)=>v-at[b][k]))>9,`${a} and ${b} at ${t}`)
+ }
+})
+
+test('two butterflies never sit on the same spot',()=>{
+ for(let t=0;t<2000;t+=.5){
+   const taken=butterflies.map(i=>butterflyAt(t,i)).filter(o=>o.rest).map(o=>o.stop.join())
+   assert.equal(new Set(taken).size,taken.length,'at '+t)
+ }
 })
 
 test('groceries stay put until hit, then move and settle',async()=>{

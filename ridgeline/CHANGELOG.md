@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.97.0
+## 1.98.0
 
 **Five original vehicles, designed for this game.**
 
@@ -12,6 +12,32 @@
 - They are modelled after kinds of real RC machines, with their own bodies, names and made-up sponsors, and working shocks, links, axles and drive shafts.
 - Skitter 8 and Clay Comet 14 join the Speed Cup. Tall Order, Cragjack 4 and Dust Baron 52 join the Truck Cup and the rock crawls. Computer drivers use them too.
 - New V8 engine sounds with matching controller rumble.
+
+## 1.97.0
+
+**Races: a drift you can throw around, and computer drivers that race like players.**
+
+- Drifting in a race is now a power slide. The tail swings out as soon as you hold **Drift** and steer, and the car keeps its full speed. Hold the stick into the bend for a hairpin, let go of it for a long corner, or steer out to slide almost straight.
+- Stunts need a real jump. Over a bump, or just before you land, **Drift** gets a slide ready instead, so you land already turning.
+- The slipstream shows as streaks at the edges of the screen, like a boost. They grow until the boost comes. The lines over the car are gone.
+- Computer drivers slide through bends with real sparks, do stunts over jumps and get real speed out of boost strips, slides, stunts and slipstreams, on every track and every level. Easy drivers do it less often and lap about as fast as before. Medium and Hard are quicker than they were.
+- All race vehicles turn harder without a drift too.
+- A car wedged under the edge of a Playroom ramp is no longer fired into the air.
+
+## 1.96.5
+
+- The course no longer jerks past at speed. On displays faster than 60 Hz the vehicle looked smooth while the world jumped, most of all in the planes. Every vehicle and the camera now move evenly at any refresh rate.
+- Opening the game straight onto a course now gets all of its scenery ready behind the loading screen, not when it first comes into view.
+- TV browsers from around 2022 open the game again. They could not since 1.95.0.
+- Item tips no longer run into the driver list in a small window.
+
+## 1.96.4
+
+- The Kitchen's toy planes now really fly. They point where they are going, lean into turns, speed up in a dive and slow down in a climb, rock a little in the air, and their propellers spin. Before, both flew partly sideways with still propellers.
+- The red plane rolls over once each lap, and the planes never fly through each other.
+- The paper dart is thrown from beside the counter, swoops and sinks as paper does, and drops off the far side.
+- Butterflies have six legs and feelers. They stand on oranges, books, cakes and waffles instead of floating above them, stay longer, and take off if what they sit on rolls away.
+- The Kitchen Grand Prix has the same planes, dart and butterflies.
 
 ## 1.96.3
 

@@ -69,6 +69,7 @@ function makeRig(scene,model){
 import {airplane,airEffects} from './airplane.js'
 import {biplane} from './biplane.js'
 import {paperplane} from './paperplane.js'
+import {createGlide} from './glide.js'
 import {soar,park,launch,altitude,flightOf,crash} from './wings.js'
 import {runways,threshold,zones,airGround,resume,flightPath,navigate,RUNWAY} from './rings.js'
 import {buildAirfield} from './airfield.js'
@@ -1701,6 +1702,7 @@ function kartNews(){
      if(n==='rocket')racing.shout('Rocket start!')
      else if(n==='draft')racing.shout('Slipstream!',.8)
    }else if(what==='spark'){sound.item?.('spark'+n,.6,0);rumble.pulse(.1*n,.25+.1*n,.1)}
+   else if(what==='slide'){things.show.puffs(tail,4,{size:.55,force:1.6,alpha:.4});rumble.pulse(.25,.35,.12)}
    else if(what==='trick'){sound.item?.('trick',.7,0);rumble.pulse(.1,.5,.1)}
    else if(what==='stall'){sound.item?.('stall',.9,0);things.show.puffs(tail,8,{tint:0x55555a,size:.8});racing.shout('Too early!',.9)}
    else if(what==='land'&&n>.3)things.show.puffs(tail,5,{size:.6,force:2.4})
@@ -1882,7 +1884,7 @@ function keepCameraInside(){
  cam.position.z=max(-d,min(d,cam.position.z))
 }
 let stats
-const groundPeers=[],crowd=createCrowd()
+const groundPeers=[],crowd=createCrowd(),glide=createGlide()
 function beginRun(){
  if(joining||revision<0)return false
  if(run==='split'){
@@ -1895,6 +1897,10 @@ function beginRun(){
  running=true;stats.reset()
  return true
 }
+function drawCourse(){
+ if(quality.post)trailCamera(cam.position.distanceTo(car.p.position),view===2);else gl.render(scene,cam)
+}
+const lightSky=()=>weather.reflect(probe=>bake(gl,probe,600))
 function frame(now){
  // Garage frames return before driving. Keep scheduling input and renders
  // even when the preview is clean or the garage closes between frames.
@@ -1981,6 +1987,8 @@ function frame(now){
  accumulator+=dt
  while(accumulator+1e-10>=STEP){
    accumulator-=STEP
+   glide.note(sim)
+   for(const o of others.values())glide.note(o.proxy,o)
 
    if(run){
      if(run==='ridge'&&sim.p.z<=-57){
@@ -2082,6 +2090,13 @@ function frame(now){
    rigs.get(selection).root.visible=car.p.visible
    if(!arrival)racing.update(uid=>others.get(uid)?.proxy?.p)
  }else remember()
+ // From here to restore() every body is where it is at the time of this frame.
+ {
+   const part=max(0,min(1,accumulator/STEP))
+   glide.show(sim,part)
+   for(const o of others.values())glide.show(o.proxy,part,o)
+   x=sim.p.x;z=sim.p.z;a=sim.yaw
+ }
  if(driven<12&&speed>1&&!touring&&!panel.open&&(driven+=dt)>=12)document.body.classList.add('settled')
  trials.draw(sim,dt,cam,race?racing.hoops:null)
  challenge.update(sim.p,!run&&!race&&!touring&&!joining&&!trials.active&&selection!==HELI&&!rescue.attached&&!panel.open&&!atlas.open)
@@ -2144,7 +2159,7 @@ function frame(now){
  const close=selection===1&&view===2
  const wide=race?things.rush():0
  rushing+=(wide-rushing)*(1-Math.exp(-dt*(wide?9:3)))
- const fov=close?39:winged()?Math.round(55+12*min(1,max(0,(speed-12)/9))):55+Math.round(18*rushing)/2
+ const fov=close?39:winged()?Math.round(550+120*min(1,max(0,(speed-12)/9)))/10:55+Math.round(18*rushing)/2
  if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
  if(close)dist*=1.32
  if(course)dist*=1.13
@@ -2212,13 +2227,15 @@ function frame(now){
    const fx=stages[course].effects??=tireEffects(scene,course)
    fx(dt,car.fly||course===2&&stunts.riding?null:car,sim,gl.domElement.height)
  }
- else {sun.target.position.set(x,y,z);weather.update(dt,cam,car,sim,gl.domElement.height);weather.reflect(probe=>bake(gl,probe,600))
+ else {sun.target.position.set(x,y,z);weather.update(dt,cam,car,sim,gl.domElement.height);lightSky()
  rally.root.visible=z>-10
  for(const batch of details){
   const {center,radius}=batch.boundingSphere
   batch.visible=center.distanceToSquared(sim.p)<(radius+quality.range)**2
  }
  }
+ glide.restore()
+ x=sim.p.x;z=sim.p.z;a=sim.yaw
  if(run){
    const round=v=>+v.toFixed(4)
    stats.trace.push([ticks,segment,gas,steering,+!!brake,airPitch,input.lift||0,x,sim.p.y,z,...cam.position.toArray(),...cam.quaternion.toArray()].map(round))
@@ -2230,7 +2247,7 @@ function frame(now){
  if(builder.on&&!arrival)builder.render(dt)
  else{
    const settle=arrival&&showAll(scene)
-   if(quality.post)trailCamera(cam.position.distanceTo(sim.p),view===2);else gl.render(scene,cam)
+   drawCourse()
    if(arrival){settle();arrival.frames++}
  }
  if(home.active||!joining)stats.ready()
@@ -2248,11 +2265,19 @@ if(home.active)tourStart()
 // Frames run before the room answers, and a plane has no state until it is parked.
 else teleport(camp)
 await paintLoading()
+// The sky's reflection is part of every shader on Red Rock Pass.
+if(!course)lightSky()
 performance.mark('shader-start')
 await within(quality.post?trailCamera.compile():gl.compileAsync(scene,cam),30000)
 boot.done('shaders','Loading textures')
 await upload(gl,scene,{pause:paintLoading,going:()=>true,progress(){}})
 performance.measure('rc.shaders','shader-start')
+// The whole course once, still covered. Otherwise each part would go to the
+// graphics chip when it first comes into view, which jerks at speed.
+{
+ const settle=showAll(scene)
+ drawCourse();settle()
+}
 gl.info.autoReset=false
 stats=diagnostics(gl,()=>({network:network.report(),lab:course===3?recorder.rows:undefined,vehicle:sim.model.id,course:courses[course],preset:quality.name,
  split:guest||window.localSeat.active,viewport:[innerWidth,innerHeight,devicePixelRatio]}),()=>({course:courses[course],preset:quality.name}),run,guest)

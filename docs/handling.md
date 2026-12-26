@@ -1,4 +1,4 @@
-# Original vehicles · 1.97.0
+# Original vehicles · 1.98.0
 
 Stock builds, level ground, 180 Hz Jolt, top speed in 4H. Slide angles are measured as in the drifting table below. Simulated speeds.
 

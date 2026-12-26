@@ -1,3 +1,4 @@
+import {circuit,glide} from './airshow.js'
 // Loose groceries and toys on the Kitchen counter, the wooden railway and the
 // paths of everything that flies. Data and path maths only: larder.js draws
 // the scans, life.js the rest. Real sizes, one unit is 3.5 cm.
@@ -69,13 +70,15 @@ export const loose=clutter.map(([id,x,z,turn,lift=0,tipped])=>{
 
 // ---- What moves by itself -----------------------------------------------------------
 // Everyone in a room sees the same, because every path only depends on the clock.
-// `rails`: an oval of wooden track. `flights`: [x, y, z] at a time. `rounds`:
-// places that butterflies visit, near each other. `hives`: what bees circle.
+// `rails`: an oval of wooden track. `flights`: from airshow.js. `rounds`: the
+// tops of things that butterflies visit, near each other, as [x, y, z]. A 1
+// after that marks what can roll or slide away, so life.js finds out where it
+// is. The rest must be exact, or feet hang in the air. `hives`: what bees circle.
 // `steam`: [x, y, z] of hot things.
 export const airClock=()=>Date.now()/1000%43200
 // id, distance behind the front, length. Turned so that they run along +z.
 export const carriages=[['engine',0,3.36,-PI/2],['tender',2.62,1.77,-PI/2],['wagonred',4.72,2.1,PI],['wagonblue',7,2.2,PI]]
-const ease=x=>x*x*(3-2*x)
+const ease=x=>x*x*(3-2*x),REST=.45
 export function wildlife({rails,flights,rounds,hives,steam}){
  const run=rails.z1-rails.z0,arc=PI*rails.r,railLength=2*(run+arc)
  // `s` is the distance along the track.
@@ -102,13 +105,18 @@ export function wildlife({rails,flights,rounds,hives,steam}){
    },
    butterflies:[0,1,2,3,4,5,6],
    butterflyAt(time,i){
-     const stops=rounds[i%rounds.length],span=9+i%3,clock=time/span+i*.37,n=Math.floor(clock),f=clock-n
+     const stops=rounds[i%rounds.length],span=13+i%4%3,clock=time/span+i*.37,n=Math.floor(clock),f=clock-n
      const pick=k=>stops[(((i>>2)+k)%stops.length+stops.length)%stops.length],a=pick(n),b=pick(n+1)
      // Sits for the first part, then flutters over.
-     const go=Math.max(0,(f-.3)/.7),e=ease(go),up=sin(PI*go),far=hypot(b[0]-a[0],b[2]-a[2])
+     const go=Math.max(0,(f-REST)/(1-REST)),e=ease(go),up=sin(PI*go),far=hypot(b[0]-a[0],b[2]-a[2])
      const away=Math.min(1,go*6,(1-go)*6)
+     // It arrives facing one way and shuffles round before it leaves for the next.
+     const was=pick(n-1),to=atan2(b[0]-a[0],b[2]-a[2]),from=atan2(a[0]-was[0],a[2]-was[2]),shuffle=ease(Math.min(1,Math.max(0,(f/REST-.45)/.35)))
+     const heading=to-(1-shuffle)*atan2(sin(to-from),cos(to-from))
      return {x:a[0]+(b[0]-a[0])*e+away*(1.3*sin(time*1.7+i)+.5*sin(time*4.1+i*2)),y:a[1]+(b[1]-a[1])*e+up*(1.6+far*.07)+away*.5*sin(time*5.3+i),
-       z:a[2]+(b[2]-a[2])*e+away*(1.3*cos(time*1.3+i*3)+.5*cos(time*3.7+i)),rest:go===0,turn:atan2(b[0]-a[0],b[2]-a[2])+away*.7*sin(time*1.9+i*2)}
+       z:a[2]+(b[2]-a[2])*e+away*(1.3*cos(time*1.3+i*3)+.5*cos(time*3.7+i)),rest:go===0,
+       // Where it sits or is about to, and how near that is: 1 while it sits.
+       stop:go<.5?a:b,land:ease(Math.max(0,1-Math.min(go,1-go)*9)),turn:heading+away*.7*sin(time*1.9+i*2)}
    },
    bees:hives.map((_,i)=>i),
    beeAt(time,i){
@@ -121,13 +129,19 @@ export function wildlife({rails,flights,rounds,hives,steam}){
 export const workshopLife=wildlife({
  rails:{x:54.1,r:3.5,z0:38,z1:61},
  flights:{
-   redplane:t=>[43*sin(t*.2),14.5+3.2*sin(t*.31),24+58*sin(t*.4+.5)],
-   woodplane:t=>[-6+31*cos(t*.17),14.5+2*sin(t*.4),-22+22*sin(t*.17)],
-   dart:t=>[-4+26*cos(t*.33),11.5+2.6*sin(t*.66+1)+.7*sin(t*1.9),56+17*sin(t*.33)]
+  // A figure of eight over the whole counter, low where it crosses the middle.
+  redplane:circuit({speed:15,laps:1252,rolls:[.02],points:[[0,11.5,2],[32,13,-22],[46,17,-54],[22,23,-88],[-22,22,-88],[-46,15,-54],[-32,12,-22],[0,11.5,2],[32,13,30],[48,17,56],[24,23,90],[-24,22,90],[-48,15,56],[-32,12,30]]}),
+  woodplane:circuit({speed:10.5,laps:1878,late:20.1,seed:1,points:[[-40,13,-30],[-28,15,-58],[-2,17,-64],[14,17,-46],[28,16,-28],[44,14,-10],[34,12,14],[8,12,16],[-6,13,-2],[-24,14,8],[-44,14,-4]]}),
+  // Someone in the room keeps folding them.
+  dart:glide({gap:43200/1878,late:11.3,throws:[
+    {from:[-74,20,43],heading:1.4,speed:12,bends:[[1,.06],[5,-.06],[9,.06]],drop:15},
+    {from:[72,19,-24],heading:-1.3,speed:12.5,bends:[[1.5,-.1],[6,.08]],drop:15},
+    {from:[-66,18,16],heading:1.1,speed:12,bends:[[1,-.06],[5,.14],[9,-.1]],drop:17}
+  ]})
  },
- // Fruit, cakes and flowery crockery.
- rounds:[[[26,3.4,-1],[31,3.4,6],[36,3.4,-3],[40,3.4,4],[44,3.4,-1],[52,3.4,1]],[[-30,2.1,74],[-9,5.05,74],[-2,2.7,74],[-24.8,1.4,73.2]],
-  [[-11,5.2,-12],[18,4.5,-13],[10,3,-9],[-9.6,5.4,-21.2]],[[33,2.6,52],[43.4,1.2,60.6],[37.6,2.6,58.8]]],
+ // Fruit, cakes, books and doughnuts.
+ rounds:[[[26,3.4,-1,1],[31,3.42,6,1],[36,3.39,-3,1],[40,3.31,4,1],[44,3.41,-1,1],[52,3.4,1,1]],[[-30,1.71,74.8],[-34,7.76,84],[-18,1.6,74],[-29,1.83,94]],
+ [[10,2.1,-9,1],[4,6.6,-37],[13,1.4,-8.2,1],[10,6.6,-37.4]],[[11,7.75,64],[46,1.6,69],[12,1.25,75.5]]],
  hives:[[-30,3,74],[-30,3,74],[33,3.6,52],[33,3.6,52],[-42,3,51],[40,4.2,4],[31,4.2,6],[-2,3.6,74],[-2,3.6,74]],
  steam:[[18,4,-15]]
 })
