@@ -33,7 +33,15 @@ export const balsa={...flight,
  stall:4.4,rotate:5.4,unstick:7,cruise:.42,thrust:9.4,drag:.044,
  rollRate:2.5,loopRate:2.15,rudder:1,turn:1.4,firm:7,carry:7
 }
-const planes={'balsa-biplane':balsa}
+// One sheet of A4 and two tiny motors: the slowest of all, hangs in the air at a
+// walking pace, and answers gently. It stands on two tall wheels and its tail.
+export const paper={...flight,
+ gear:1.275,axle:-.03,span:1.2,rest:.62,run:.06,
+ probes:[[0,.3,-1.22],[0,-.08,1.55],[-1.18,.45,.9],[1.18,.45,.9]],
+ stall:3.5,rotate:5,unstick:6.8,cruise:.46,thrust:7.6,drag:.047,
+ rollRate:2.3,loopRate:2.1,rudder:1.1,turn:1.5,firm:5.8,carry:6
+}
+const planes={'balsa-biplane':balsa,'paper-plane':paper}
 // A race brings its own table, so both planes are worth picking.
 export const flightOf=model=>model?.flight??planes[model?.id]??flight
 const AHEAD=.6

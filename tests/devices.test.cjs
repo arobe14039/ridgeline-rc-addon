@@ -36,7 +36,7 @@ const loser=gl.getContext().getExtension('WEBGL_lose_context');window.context=()
      assert.ok(again.textures<=first.textures+6&&again.geometries<=first.geometries+30,'a second visit holds no more than the first')
      await page.context().close()
    },
-   // A level from before 1.84.0 gives way to Auto. One picked since then is kept.
+   // A level from before 1.85.0 gives way to Auto. One picked since then is kept.
    async forget(){
      const page=await open({init:()=>{if(!sessionStorage.seen){sessionStorage.seen=1;localStorage['ridgeline.graphics']='ultra'}}})
      assert.equal((await page.evaluate(()=>look())).choice,'auto')

@@ -233,12 +233,13 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
    for(const voice of Object.values(rolls))voice(0)
  }
  function airplane(s,{impact,hit:struck},dt){
-   const spin=unit(s.rotor??0),speed=s.v.length(),toy=s.model.id==='balsa-biplane',pace=unit(speed/24),strain=unit(s.omega.length()*.28)
+   const spin=unit(s.rotor??0),speed=s.v.length(),toy=s.model.id==='balsa-biplane',paper=s.model.id==='paper-plane',pace=unit(speed/24),strain=unit(s.omega.length()*.28)
    const running=s.wreck?0:1
    // The propeller unloads in a dive and labours in a climb.
    const rate=.42+.95*spin+.16*pace-.1*unit(s.v.y*.08)
    // A big soft propeller on a rubber band turns slower and whirs.
-   prop(running*(.18+.48*spin)*(toy?.6:1),rate*(toy?.74:1),(1500+6500*spin)*(toy?.6:1),.06)
+   // Two tiny propellers on toy motors buzz high and thin.
+   prop(running*(.18+.48*spin)*(toy?.6:paper?.5:1),rate*(toy?.74:paper?1.42:1),(1500+6500*spin)*(toy?.6:paper?1.15:1),.06)
    wind(.34*pace*pace+.16*strain*pace,.75+.5*pace,700+3600*pace+1500*strain,.1)
    tires(s.air?0:speed,1,0,dt,.5)
    if(before===s){

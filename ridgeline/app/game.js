@@ -50,16 +50,17 @@ import {events,eligible,clock} from './trials.js'
 import {createTouchWheel,createPedals} from './touch.js'
 import {createMenu,createSteps,mark,button,choice,prompts,section,setChoice} from './menu.js'
 import {speedText,speedUnit,toggleSpeedUnit,onSpeedUnit} from './units.js'
-const HELI=2,BIPLANE=10,MIDGET=6,SUBARU=7,SPORTSMAN=8,KDX=9
+const HELI=2,BIPLANE=10,PAPER=12,MIDGET=6,SUBARU=7,SPORTSMAN=8,KDX=9
 // Low road cars: high range, handbrake drifts and the race circuits.
 const sporty=()=>!!fleet[selection].road
 const winged=()=>fleet[selection].body==='plane'
 function makeRig(scene,model){
- if(model.body==='plane')return (model.id==='balsa-biplane'?biplane:airplane)(scene,model)
+ if(model.body==='plane')return ({'balsa-biplane':biplane,'paper-plane':paperplane}[model.id]??airplane)(scene,model)
  return model.body==='heli'?aircraft(scene,model):buildVehicle(scene,model)
 }
 import {airplane,airEffects} from './airplane.js'
 import {biplane} from './biplane.js'
+import {paperplane} from './paperplane.js'
 import {soar,park,launch,altitude,flightOf,crash} from './wings.js'
 import {runways,threshold,zones,airGround,resume,flightPath,navigate,RUNWAY} from './rings.js'
 import {buildAirfield} from './airfield.js'
@@ -74,7 +75,7 @@ import {createCrowd} from './crowd.js'
 import {driverOf} from './motorbike.js'
 import {STEP,collideRigs,supportOnRigs} from './physics.js'
 import * as T from './node_modules/three/build/three.module.js'
-// Levels picked before 1.84.0 were under ridgeline.graphics. They are dropped
+// Levels picked before 1.85.0 were under ridgeline.graphics. They are dropped
 // once, at Alex's request, so every device opens on Auto.
 const graphicsKey='ridgeline.level'
 try{localStorage.removeItem('ridgeline.graphics')}catch{}
@@ -648,7 +649,7 @@ function startTrial(event=trials.event){
  trials.begin(event,sim)
 }
 const eventName=event=>event.name+(event.crawl?' crawl':event.ring?'':' time trial')
-const rigNames={'summit-01':'Summit 01','cj5-1976':'Jeep CJ-7','apex-27':'Apex 27','scx30-k10':'Chevrolet K10','swift-a1':'Swift A1','balsa-biplane':'Balsa Biplane','scx30-rubicon':'Jeep Wrangler','mg-midget-1972':'MG Midget','gymkhana-sti':'Gymkhana Subaru','sportsman-570':'Sportsman 570','kdx200-1987':'Kawasaki KDX200'}
+const rigNames={'summit-01':'Summit 01','cj5-1976':'Jeep CJ-7','apex-27':'Apex 27','scx30-k10':'Chevrolet K10','swift-a1':'Swift A1','balsa-biplane':'Balsa Biplane','paper-plane':'Paper Plane','scx30-rubicon':'Jeep Wrangler','mg-midget-1972':'MG Midget','gymkhana-sti':'Gymkhana Subaru','sportsman-570':'Sportsman 570','kdx200-1987':'Kawasaki KDX200'}
 const challenge=createChallenge(guest),pins=createPins(new V()),driverTags=createDrivers(new V())
 // Ghost traffic, start-line prompts and pins for the course on screen.
 let boardsReady=null
@@ -1085,9 +1086,10 @@ const fleetNotes=[
  ['Polaris Sportsman 570','2025 Polaris Sportsman 570 Premium','Four-wheeler in Storm Gray. Quicker than the trucks, with a cushy ride on rough ground.'],
  ['1987 Kawasaki KDX200','1987 Kawasaki KDX200 dirt bike','Two wheels. Leans into turns, wheelies and soaks up big jumps.'],
  ['Balsa Biplane','Balsa Biplane · rubber-band flyer','Slow, light and easy to turn. Flies the ring trials.'],
- ['SCX30 Jeep Wrangler','SCX30 · Jeep Wrangler Rubicon','Four-door crawler with a loaded roof rack. Steady climber with a planted ride.']
+ ['SCX30 Jeep Wrangler','SCX30 · Jeep Wrangler Rubicon','Four-door crawler with a loaded roof rack. Steady climber with a planted ride.'],
+ ['Paper Plane','Paper Plane · DIY twin-propeller kit','A folded sheet of A4 with two tiny motors. The slowest and gentlest to fly.']
 ]
-const fleetGroups=[['Trails and rocks',[0,1,11,4,8,9]],['Racing',[7,3,6]],['In the air',[5,10,2]]]
+const fleetGroups=[['Trails and rocks',[0,1,11,4,8,9]],['Racing',[7,3,6]],['In the air',[5,10,12,2]]]
 function planeControls(){
  const fly=[['Turn','Roll, then pull back']]
  if(activePad!==null)return [['Throttle','RT'],['Slow down, flaps and brakes','LT'],['Roll left or right','Left stick'],['Climb','Pull the stick back'],['Rudder','LB / RB'],...fly,['Rolls and loops','Keep holding the stick'],['Look around, up and down','Right stick'],['Back to the runway','B'],['Camera','Y'],['Retry trial','D-pad left'],['Exit trial','D-pad right'],['Map','View'],['Menu','☰']]
@@ -1587,7 +1589,7 @@ function flightUI(){
  $('wheelHelp').textContent=wing?'Slide sideways to roll into a turn, down to climb. Let go to level out.':air?'Slide here to turn.':'Slide here to steer. In the air, slide to tilt.'
  $('goLabel').textContent=air?'Forward':'Throttle'
  $('backLabel').textContent=wing?'Slow':air?'Back':'Brake / reverse'
- $('gear').textContent=wing?selection===BIPLANE?'BI':'A1':air?'H1':low?'4L':'4H'
+ $('gear').textContent=wing?selection===BIPLANE?'BI':selection===PAPER?'A4':'A1':air?'H1':low?'4L':'4H'
  $('gear').title=air?'Toggle magnet':'Shift range (G)'
  remind()
 }
