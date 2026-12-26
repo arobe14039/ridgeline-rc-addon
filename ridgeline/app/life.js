@@ -86,7 +86,8 @@ export function bringToLife({scene,larder,add,mat,paint,rand}){
  const side=new V(),lift=new V(),back=new V(),basis=new T.Matrix4()
  function fly({o,path},t){
    const {at,nose,top,shown}=path.pose(t)
-   if(!(o.visible=shown))return
+   // Out of sight rather than hidden, so the loading screen readies it too.
+   if(!shown){o.position.set(0,-300,0);return}
    lift.fromArray(top);back.fromArray(nose).negate();side.crossVectors(lift,back)
    o.position.fromArray(at);o.quaternion.setFromRotationMatrix(basis.makeBasis(side,lift,back))
  }
