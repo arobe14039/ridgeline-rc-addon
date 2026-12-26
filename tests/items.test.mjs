@@ -246,6 +246,8 @@ test('the host can switch items off, and a race with them tells everyone',()=>{
  start();const spot=boxes[1][1],state=Array(54).fill(0);state[1]=spot.x;state[2]=spot.z;a.state=state
  time+=33;const news=race.things();assert.deepEqual(news.gone,[1]);assert.ok(news.cars[1].item)
  race.message(a,{use:true});assert.ok(race.allThings.cars[1].item,'not before the parcel is open')
+ // Purple sparks reach the others, nonsense does not.
+ race.message(a,{look:[4,1,1]});race.message(a,{look:[9,0,0]});time+=33;race.things();assert.deepEqual(race.allThings.cars[1].look,[4,1,1])
  const c=join(3);race.message(c,{use:true});assert.ok(race.allThings.gone.length)
  const off=createRace({course:1,drivers:new Set([a])},{now:()=>time,move(){}});off.join(a,'seat-token-9');off.message(a,{items:false,setup:[0,0,0,0],ready:true})
  assert.equal(off.snapshot().items,false);

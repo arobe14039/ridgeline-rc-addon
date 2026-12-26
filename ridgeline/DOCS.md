@@ -87,7 +87,7 @@ Races on wheels have a handling of their own. Free roam and time trials are not 
 | Boost pads | Drive over the orange strips with arrows |
 | Gold cogs | Each one raises your top speed a little, up to ten. A hit makes you drop three |
 
-There is no brake button to hit by mistake: **Drift** never slows the car, and reverse still brakes. Trucks race almost twice as fast as they drive off road. Drivers far behind get up to 8 percent more speed. On a touch screen the car holds the throttle by itself. Switch that off with **Auto throttle** in **Settings**. Each track has its own **race music**, which speeds up on the last lap. You can turn it off under **Sound**.
+There is no brake button to hit by mistake: **Drift** never slows the car, and reverse still brakes. Trucks race about 70 percent faster than they drive off road. Drivers far behind get up to 8 percent more speed. On a touch screen the car holds the throttle by itself. Switch that off with **Auto throttle** in **Settings**. Each track has its own **race music**, which speeds up on the last lap. You can turn it off under **Sound**.
 
 ### Flight races
 

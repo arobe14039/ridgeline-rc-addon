@@ -151,7 +151,7 @@ export function createRace(room,{move,now=Date.now,crew:createCrew,hire,may=()=>
      if(packet.hold===true)items.hold(e,now())
      if(packet.use===true)items.use(e,now(),Math.sign(packet.way)||0)
      // Sparks, boosts and tricks, for the others to see.
-     if(Array.isArray(packet.look)&&packet.look.length===3&&packet.look.every(n=>Number.isInteger(n)&&n>=0&&n<4))e.look=packet.look
+     if(Array.isArray(packet.look)&&packet.look.length===3&&packet.look.every(n=>Number.isInteger(n)&&n>=0&&n<5))e.look=packet.look
    }
    if((phase==='results'||phase==='final')&&packet.ready===true){
      e.ready=true;dirty=true

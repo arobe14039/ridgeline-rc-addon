@@ -11,7 +11,7 @@
 - **Hits are funnier and shorter.** The car spins, somersaults or goes flat, but you keep your direction, your view and some speed.
 - Boxes come back after one second. The strength of an item depends on how far behind you are, not only on your place.
 - Cars right themselves, and you are back on the road within about two seconds after leaving it.
-- Trucks race almost twice as fast, so the Truck Cup now has 3 laps per track. Computer drivers use all of this too. On Easy they do not drift for boosts.
+- Trucks race about 70 percent faster, so the Truck Cup now has 3 laps per track. Computer drivers use all of this too. On Easy they do not drift for boosts.
 - Race music for each track that speeds up on the last lap, new cartoon sounds, comic words, smoke, stars and confetti. Turn the music off in **Settings**, under **Sound**.
 - On touch screens the car holds the throttle by itself in races. Turn it off with **Auto throttle** in **Settings**.
 - A throttle that you hold during the countdown no longer lets go at the start.
