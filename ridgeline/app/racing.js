@@ -289,7 +289,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    if(stage.querySelector('.rbody'))stage.querySelector('.rbody').scrollTop=scroll
    const again=focus&&stage.querySelector('[data-key="'+focus+'"]')
    if(again)again.focus({preventScroll:true})
-   else if(shown!==info.phase)stage.querySelector('.rcars button:not(.locked),.rgo')?.focus({preventScroll:true})
+   else if(shown!==info.phase)stage.querySelector('.rcars button,.rgo')?.focus({preventScroll:true})
    shown=info.phase
  }
  const act=(label,run,key,options={},className='')=>{
@@ -355,7 +355,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
  }
  // Leads back to the vehicles from anywhere in the lobby.
  function showCars(){
-   const cars=stage.querySelector('.rcar'),first=cars?.querySelector('.rcars button:not(.locked)')
+   const cars=stage.querySelector('.rcar'),first=cars?.querySelector('.rcars button')
    if(!first)return
    stage.querySelector('.rbody').scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})
    first.focus({preventScroll:true})
@@ -378,9 +378,9 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    computers.lastChild.setAttribute('role','group');computers.lastChild.setAttribute('aria-label','Difficulty')
    const boxes=act('Mystery boxes',()=>settle({items:!info.items}),'items',{icon:'box',lead:true,detail:info.items?'14 items, from banana peels to bottle rockets':'Drifts, boosts and cogs, but no items',pressed:info.items},'rboxes')
    boxes.append(make('i','',info.items?'On':'Off'));boxes.disabled=!host
-   const cars=make('div','rcars',...cup().cars.filter(index=>!account.hidden('vehicle',index)).map(index=>{
+   const cars=make('div','rcars',...cup().cars.filter(index=>!account.barred('vehicle',index)).map(index=>{
      const b=act(names[index],()=>{chosen=index;pick(index);cup().air?settlePlane():build()},'car'+index,{lead:true,detail:notes[index],pressed:index===chosen})
-     b.prepend(make('span','shot',picture(index)));return account.lock(b,'vehicle',index)
+     b.prepend(make('span','shot',picture(index)));return b
    }))
    const list=make('ul','rlist',...present.map(d=>person(d,picture(d.car),make('b','',d.name),make('span','',d.setup?names[d.car]:cup().air?'Picking a plane':'Picking a car'),make('i',d.ready?'yes':'',d.ready?'Ready':d.setup?'Set':''))))
    const go=making!=='set'?act(cup().air?'Pick a plane':'Pick a car',showCars,'pick',{icon:'up'},'rgo rback'):alone?act('Start race',()=>send({ready:true}),'go',{icon:'flag'},'rgo'):mine.ready?act('Not ready',()=>send({ready:false}),'go',{},'rgo wait'):act('Ready',()=>send({ready:true}),'go',{icon:'flag'},'rgo')

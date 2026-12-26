@@ -1,4 +1,4 @@
-// Sign-in, locks and offers in a real browser. Needs a server with an empty data
+// Sign-in, locks and the shop in a real browser. Needs a server with an empty data
 // folder, its control room on ADMIN_URL (RC_ADMIN_PORT, RC_ADMIN_FROM=127.0.0.1)
 // and RC_STRIPE_KEY=sk_test_x. PHONE=1 uses a phone. SHOTS keeps screenshots.
 const {chromium}=require('playwright')
@@ -27,14 +27,35 @@ const owner=(name,body)=>fetch(admin+'/api/'+name,{headers:{'X-Remote-User-Id':'
  const {list:[{id}]}=await owner('members')
  await owner('mode',{mode:'test'});await owner('edit',{...await owner('member?id='+id),tester:true})
  await page.waitForFunction(()=>probe.account.locked('vehicle',3)&&probe.selection===0)
- await page.evaluate(()=>probe.choose(3));assert.ok(await page.evaluate(()=>probe.account.open&&probe.selection===0));await page.click('#accountClose')
- await page.evaluate(()=>probe.show('course'));await shot('courses');await page.click('#courses .locked')
- assert.match(await page.textContent('#account'),/Weekend pack\$4\.99/);await shot('offer');await page.click('#accountClose')
- await go('?room=accountsrace&mode=race');await page.waitForSelector('.rcars .locked');await shot('race')
- await go('');await page.waitForFunction(()=>!document.body.classList.contains('loading'));await page.click('[data-view=create]');await page.click('#hcourse .locked')
- assert.ok(await page.evaluate(()=>probe.account.open));await page.click('#accountClose')
+ await page.evaluate(()=>probe.choose(3));assert.equal(await page.evaluate(()=>probe.selection),0,'cannot be picked while it is locked')
+ // Not in the lists, only in the shop.
+ const shown=selector=>page.$$eval(selector,list=>list.filter(b=>b.getClientRects().length).map(b=>b.textContent).join('|'))
+ await page.evaluate(()=>probe.show('vehicle'));assert.doesNotMatch(await shown('#vehicles button'),/Apex 27/);assert.match(await shown('#vehicles button'),/Summit 01/)
+ assert.match(await shown('.pane .lead button'),/Shop.*Apex 27/);await shot('vehicles')
+ await page.evaluate(()=>probe.show('course'));assert.doesNotMatch(await shown('#courses button'),/Backyard/);assert.match(await shown('#courseShop button'),/The Backyard/);await shot('courses')
+ await page.click('#courseShop button');assert.match(await page.textContent('#account'),/Weekend pack\$4\.99.*Apex 27.*The Backyard/)
+ await page.waitForFunction(()=>[...document.querySelectorAll('#account .pack img')].every(i=>i.complete&&i.naturalWidth));await shot('shop')
+ assert.ok(await page.evaluate(()=>{const d=document.querySelector('#account');return d.scrollWidth<=d.clientWidth}),'the shop fits');
+ // A controller reaches the buttons in the shop, and B closes it.
+ const reached=await page.evaluate(()=>{const seen=new Set();document.querySelector('#account .pack button').focus();for(let i=0;i<8;i++){seen.add(document.activeElement.textContent);probe.account.pad(()=>false,0,1)}probe.account.pad(b=>b===1,0,0);return [...seen].join('|')+'|'+probe.account.open})
+ assert.match(reached,/Buy Weekend pack.*Close\|false/);await page.evaluate(()=>probe.account.show('shop'));await page.click('#accountClose')
+ await go('?room=accountsrace&mode=race');await page.waitForSelector('.rcars button');assert.doesNotMatch(await shown('.rcars button'),/Apex 27/);await shot('race')
+ await go('');await page.waitForFunction(()=>!document.body.classList.contains('loading'));await page.waitForTimeout(1200);await shot('home')
+ // Six ways on fit every screen.
+ const was=page.viewportSize()
+ for(const [width,height] of [[320,568],[360,640],[390,700],[568,320],[667,375],[844,390],[1024,600],[1280,680],[1920,1080]]){
+   await page.setViewportSize({width,height});await page.waitForTimeout(150)
+   assert.ok(await page.evaluate(()=>{const box=s=>document.querySelector(s).getBoundingClientRect(),menu=box('#hmenu');return box('#homeShop').height>=43.5&&menu.top>=box('.hbrand').bottom-4&&menu.bottom<=box('#homeSettings').top+4}),'home with a shop at '+width+' by '+height)
+ }
+ await page.setViewportSize(was)
+ await page.click('[data-view=create]');assert.doesNotMatch(await shown('#hcourse button'),/Backyard/)
+ await page.click('#hback');await page.click('#homeShop');assert.ok(await page.evaluate(()=>probe.account.open));await page.click('#accountClose')
+ // Given or bought, it joins the lists. The rest stays in the shop.
  await owner('give',{id,item:'vehicle:apex-27'});await page.evaluate(()=>probe.account.reload())
  assert.equal(await page.evaluate(()=>probe.account.locked('vehicle',3)),false)
+ await go('?room=accounts');await page.evaluate(()=>probe.show('vehicle'));assert.match(await shown('#vehicles button'),/Apex 27/);assert.equal(await shown('.pane[data-pane=vehicle] .lead button'),'')
+ // Signed out while testing: no shop, and everything is free.
+ await page.context().clearCookies();await go('');assert.equal(await page.isVisible('#homeShop'),false)
  // The control room fits its window on every page.
  const room=await b.newPage({viewport:{width:phone?390:1200,height:800},extraHTTPHeaders:{'X-Remote-User-Id':'test'}})
  room.on('pageerror',e=>errors.push(e.message))

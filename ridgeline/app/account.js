@@ -1,8 +1,9 @@
 // The player's account in the browser: signing in, what is locked, and buying.
 // Everything works without one. The server decides what is unlocked; this file
-// only shows it, and nothing is locked while the server cannot be asked.
+// only shows it, and nothing is locked while the server cannot be asked. What a
+// player has not bought is only in the shop, not in the lists of the game.
 import {arrows,button,choice,nextInRows,regain,selected} from './menu.js'
-import {itemOf,keyOf,price} from './catalog.js'
+import {catalog,itemOf,keyOf,price} from './catalog.js'
 const open={accounts:false,signups:false,member:null,locked:[],hidden:[],store:false}
 const ask=()=>fetch('/account.json',{cache:'no-store',signal:AbortSignal.timeout(6000)}).then(r=>r.ok?r.json():null).catch(()=>null)
 // Asked while the game loads, so that the first vehicle is the right one.
@@ -10,7 +11,7 @@ const first=ask()
 
 // Made early, because the locks decide the first vehicle. `start` connects it to
 // the rest of the game once that exists.
-export function createAccount(guest){
+export function createAccount(guest,picture){
  let driver=null,changed=()=>{},typing=()=>{}
  const notify=text=>window.notice(text)
  const dialog=document.getElementById('account'),body=dialog.querySelector('form'),title=document.getElementById('accountTitle')
@@ -27,7 +28,7 @@ export function createAccount(guest){
    if(!driver)return
    if(state.member&&!guest&&old.member?.email!==state.member.email&&driver.name!==state.member.name)driver.take(state.member.name)
    changed(state,old)
-   if(dialog.open&&['manage','offer','verify'].includes(view)&&!busy&&!body.querySelector('[role=alert]').textContent&&!body.contains(document.activeElement?.closest('input')))show(view,about)
+   if(dialog.open&&['manage','shop','verify'].includes(view)&&!busy&&!body.querySelector('[role=alert]').textContent&&!body.contains(document.activeElement?.closest('input')))show(view,about)
  }
  async function reload(){take(await ask())}
  async function post(action,fields={}){
@@ -54,7 +55,7 @@ export function createAccount(guest){
  const views={
    signin:()=>['Sign in',[mail(),secret('Password','password')],'Sign in',async f=>{take(await post('login',f),true);after()},
      [link('Forgot password','forgot'),state.signups&&link('Make an account','signup')]],
-   signup:()=>['Make an account',[line('Keeps your name and what you unlock on every device. You do not need one to play.'),mail(),secret('Password, at least 10 characters','password',true),
+   signup:()=>['Make an account',[line(about==='shop'?'What you buy is kept in your account, for every device.':'Keeps your name and what you unlock on every device. You do not need one to play.'),mail(),secret('Password, at least 10 characters','password',true),
        field('Year you were born','year',{inputMode:'numeric',autocomplete:'bday-year',maxLength:4}),line('Only used to check your age. It is not kept.','small'),legal()],
      'Make account',async f=>{take(await post('signup',{...f,year:+f.year,name:driver.name||'Driver'}),true);state.mail&&!state.member.verified?show('verify',about):after()},[link('I have an account','signin')]],
    verify:()=>['Check your email',[line('We sent a six-digit code to '+state.member.email+'. It works for 15 minutes.'),code()],'Confirm',async f=>{take(await post('verify',f),true);after()},
@@ -75,31 +76,39 @@ export function createAccount(guest){
          take(await post('logout'),true);dialog.close();notify('Signed out')
        },[button('Close',()=>dialog.close())]]
    },
-   offer(key){
-     const item=itemOf(key),{store,member}=state,packs=(store&&store.packs||[]).filter(p=>p.items.includes(key)&&!p.owned)
-     if(!state.locked.includes(key))return [item.name,[line(item.name+' is unlocked.')],'Done',async()=>dialog.close(),[]]
-     const cards=packs.map(p=>{
-       const card=make('div','',{className:'pack'}),head=make('div')
-       head.append(make('b',p.name),make('strong',price(p.price,store.currency)))
-       card.append(head,p.about?line(p.about):'',line('Unlocks '+p.items.map(k=>itemOf(k)?.name).filter(Boolean).join(', '),'small'))
-       if(store.open)card.append(button('Unlock '+p.name,()=>attempt(async()=>{
-         if(!state.member)return show('signin',key)
-         if(state.mail&&!state.member.verified){await post('resend');return show('verify',key)}
+   shop(){
+     const {store,member}=state,packs=(store&&store.packs||[]).filter(p=>p.items.length)
+     // What can still be bought comes first.
+     const cards=[...packs.filter(p=>!p.owned),...packs.filter(p=>p.owned)].map(p=>{
+       const card=make('section','',{className:'pack'}),head=make('div'),goods=make('ul')
+       head.append(make('b',p.name),p.owned?make('em','Yours'):make('strong',price(p.price,store.currency)))
+       goods.append(...p.items.map(itemOf).filter(Boolean).map(item=>{
+         const li=make('li','',{className:item.kind})
+         li.append(make('img','',{src:picture(item.picture),alt:'',loading:'lazy'}),item.name)
+         return li
+       }))
+       card.append(head,p.about?line(p.about):'',goods)
+       if(!p.owned&&store.open)card.append(button('Buy '+p.name,()=>attempt(async()=>{
+         if(!state.member)return show(state.signups?'signup':'signin','shop')
+         if(state.mail&&!state.member.verified){await post('resend');return show('verify','shop')}
          const {url}=await post('buy',{pack:p.id})
          say('Opening the payment page…')
          location.href=url
-       }),{icon:'lock'}))
+       }),{icon:'shop'}))
        return card
      })
-     return ['Unlock '+item.name,[line(!packs.length||!store.open?item.name+' is locked and not on sale right now.':'Pay once and keep it, on every device where you sign in. There is no subscription.'),
-       store.practice&&line('Practice mode: use card 4242 4242 4242 4242. No money moves.','warn'),...cards,packs.length&&store.open&&legal()],null,null,[!member&&link('I already have it. Sign in','signin'),button('Not now',()=>dialog.close())]]
+     const left=packs.some(p=>!p.owned)
+     return ['Shop',[line(!packs.length?'Nothing is for sale right now.':left?'Pay once and keep it, on every device where you sign in. There is no subscription.':'You have everything in the shop.'),
+       left&&!store.open&&line(member?.tester?'Buying is not set up yet. It needs a Stripe key and the game’s web address. The control room shows how.':'Buying is closed right now. Come back later.','warn'),
+       left&&store.open&&store.practice&&line('Practice mode: use card 4242 4242 4242 4242. No money moves.','warn'),...cards,left&&store.open&&legal()],null,null,
+       [!member&&state.accounts&&button('I already bought something. Sign in',()=>show('signin','shop')),button('Close',()=>dialog.close())]]
    }
  }
  const say=text=>{body.querySelector('[role=alert]').textContent=text}
  // After signing in, go back to what the player wanted.
  function after(){
-   if(about&&state.locked.includes(about))show('offer',about)
-   else{dialog.close();notify(about?itemOf(about).name+' is unlocked':'Signed in as '+state.member.name)}
+   if(about==='shop'&&state.store)show('shop')
+   else{dialog.close();notify('Signed in as '+state.member.name)}
  }
  async function attempt(run){
    if(busy)return
@@ -109,9 +118,10 @@ export function createAccount(guest){
  }
  function show(name,key=null){
    view=name;about=key
+   dialog.classList.toggle('shop',name==='shop')
    const typed=body.querySelector('[name=email]')?.value
    if(typed)email=typed
-   const [heading,parts,label,run,rest]=views[name](key)
+   const [heading,parts,label,run,rest]=views[name]()
    title.textContent=heading
    const go=label&&make('button',label,{className:'go'}),foot=make('div','',{className:'foot'})
    foot.append(...rest.filter(Boolean))
@@ -163,27 +173,12 @@ export function createAccount(guest){
    locked:(kind,index)=>state.locked.includes(keyOf(kind,index)),
    hidden:(kind,index)=>state.hidden.includes(keyOf(kind,index)),
    barred(kind,index){return this.locked(kind,index)||this.hidden(kind,index)},
-   offer(kind,index){show('offer',keyOf(kind,index))},
-   // The lowest price that unlocks an item, for its card.
-   price(kind,index){
-     const key=keyOf(kind,index),list=(state.store&&state.store.packs||[]).filter(p=>p.items.includes(key))
-     return list.length?price(Math.min(...list.map(p=>p.price)),state.store.currency):'Locked'
-   },
-   // Marks a card in a menu with its price.
-   tag(card,kind,index){
-     const on=this.locked(kind,index),old=card.querySelector('.lock')
-     old?.remove();card.classList.toggle('locked',on)
-     if(!on)return false
-     const tag=make('span','',{className:'lock'})
-     tag.innerHTML='<svg class="ic"><use href="#i-lock"/></svg>'
-     tag.append(this.price(kind,index))
-     card.append(tag)
-     return true
-   },
-   // The same, and a press on it shows the offer.
-   lock(card,kind,index){
-     if(this.tag(card,kind,index)){card.disabled=false;card.onclick=()=>this.offer(kind,index)}
-     return card
+   // Whether this player has a shop: something is for sale, or was bought there.
+   get shop(){return !guest&&!!state.store&&state.store.packs.length>0},
+   // A way into the shop from a list, naming what is not in it yet.
+   shopRow(kind){
+     const packs=this.shop?state.store.packs:[],names=catalog.filter(i=>i.kind===kind&&state.locked.includes(i.key)&&packs.some(p=>p.items.includes(i.key))).map(i=>i.name)
+     return names.length?button('Shop',()=>show('shop'),{icon:'shop',lead:true,detail:'More to unlock: '+names.join(', ')}):null
    },
    renamed(){if(state.member&&!guest)post('name',{name:driver.name}).then(take,()=>{})},
    row(){

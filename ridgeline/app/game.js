@@ -50,7 +50,7 @@ import {createRaceItems} from './raceitems.js'
 import {createKart} from './kart.js'
 import {events,eligible,clock} from './trials.js'
 import {createTouchWheel,createPedals} from './touch.js'
-import {createMenu,createSteps,mark,button,choice,prompts,section,setChoice} from './menu.js'
+import {createMenu,createSteps,mark,activate,button,choice,prompts,section,setChoice,turning} from './menu.js'
 import {speedText,speedUnit,toggleSpeedUnit,onSpeedUnit} from './units.js'
 const HELI=2,BIPLANE=10,PAPER=12,MIDGET=6,SUBARU=7,SPORTSMAN=8,KDX=9
 // Low road cars: high range, handbrake drifts and the race circuits.
@@ -467,7 +467,7 @@ let selection=0
 try{selection=Math.max(0,fleet.findIndex(m=>m.id===localStorage.getItem(storage+'rig')))}catch{}
 
 // What this player may use. Only the picks of a private test run are not checked.
-const account=createAccount(guest)
+const account=createAccount(guest,file=>boot.url(file))
 await account.ready
 const openRig=()=>fleet.findIndex((m,i)=>!account.barred('vehicle',i))
 if(account.barred('vehicle',selection))selection=max(0,openRig())
@@ -516,7 +516,7 @@ boot.done('vehicle','Charting '+courses[course])
 await paintLoading()
 function choose(index){
  if(index===selection)return
- if(account.barred('vehicle',index)&&!run){if(account.locked('vehicle',index))account.offer('vehicle',index);return}
+ if(account.barred('vehicle',index)&&!run)return
  const slot=stable()?{x,z,a,y:sim.p.y}:safe.at(-1)
  car.p.visible=rigs.get(selection).root.visible=false
  rescue.release()
@@ -878,18 +878,22 @@ function hold(msg){
 // Signed in or out, bought something, or the owner changed what is locked.
 function locksChanged({member},old){
  if(socket?.readyState===1&&(member||old.member))socket.send(JSON.stringify({pass:account.pass}))
- if(!run&&!race&&account.barred('vehicle',selection)&&openRig()>=0){choose(openRig());window.notice('That vehicle is locked now')}
+ if(!run&&!race&&account.barred('vehicle',selection)&&openRig()>=0){choose(openRig());window.notice('That vehicle is not unlocked')}
  lockCourses()
  racing.redraw()
  const tab=panel.open&&!panel.classList.contains('compact')&&document.querySelector('#mtabs [aria-selected=true]')
  if(tab)show(home.active?'settings':tab.dataset.tab)
 }
-// The course picker of a new lobby. A press on a locked course never reaches it.
-function lockCourses(){for(const b of $('hcourse').children)account.tag(b,'course',+b.dataset.value)}
-$('hcourse').addEventListener('click',e=>{
- const b=e.target.closest('.locked')
- if(b){e.stopPropagation();account.offer('course',+b.dataset.value)}
-},true)
+// The home screen: the way to the shop, and the courses for a new lobby.
+function lockCourses(){
+ $('homeShop').hidden=!account.shop
+ document.body.classList.toggle('shop',account.shop)
+ const list=[...$('hcourse').children]
+ for(const b of list)b.hidden=account.barred('course',+b.dataset.value)
+ // A picked course that went away leaves the Kitchen, which is always free.
+ if(list.some(b=>b.hidden&&b.getAttribute('aria-pressed')==='true'))list[1].click()
+}
+$('homeShop').onclick=()=>account.show('shop')
 let lobbyCode=null,crashNews=sentinel.crashed
 function roomUpdate(msg){
  host=msg.host;names=msg.names??{};lobbyCode=msg.code??null
@@ -1089,8 +1093,10 @@ function courseMenu(){
      if(canChoose&&socket.readyState===1)socket.send(JSON.stringify({revision,course:i}))
      panel.close()
    }
-   if(canChoose&&i!==course)account.lock(b,'course',i)
+   b.hidden=i!==course&&account.barred('course',i)
  })
+ picker.dataset.shown=courses.filter((name,i)=>i===course||!account.barred('course',i)).length
+ $('courseShop').replaceChildren(...[account.shopRow('course')].filter(Boolean))
 }
 function updateDiffs(){
  if(!$('diff0'))return
@@ -1258,7 +1264,7 @@ function vehiclePane(pane){
    sim.diffs[i]=(sim.diffs[i]+by+diffNames.length)%diffNames.length
    try{localStorage.setItem(storage+'diffs:'+sim.model.id,JSON.stringify(sim.diffs))}catch{}
    updateDiffs()
- },{id:'diff'+i})))
+ },{id:'diff'+i,turns:true})))
  updateDiffs()
  const card=index=>{
    const [title,label,note]=fleetNotes[index]
@@ -1266,9 +1272,11 @@ function vehiclePane(pane){
    b.setAttribute('aria-label',label)
    const src=boot.card(fleet[index].id)
    if(src)b.prepend(picture(src))
-   return account.lock(b,'vehicle',index)
+   return b
  }
- const chooser=section(pane,'Change vehicle',fleetGroups.map(([heading,list])=>[heading,list.filter(i=>!account.hidden('vehicle',i))]).filter(([,list])=>list.length).flatMap(([heading,list])=>{
+ const shop=account.shopRow('vehicle')
+ if(shop)section(pane,'',[shop],'lead')
+ const chooser=section(pane,'Change vehicle',fleetGroups.map(([heading,list])=>[heading,list.filter(i=>i===selection||!account.barred('vehicle',i))]).filter(([,list])=>list.length).flatMap(([heading,list])=>{
    const h=document.createElement('h4')
    h.textContent=heading
    return [h,...list.map(card)]
@@ -1345,7 +1353,7 @@ function speedUnitLabel(){
 }
 onSpeedUnit(speedUnitLabel)
 function settingsPane(pane){
-  section(pane,'Driver',[choice('Name',driver.name,()=>driver.ask(),{id:'nameSwitch',detail:'Shown to others and beside your best times'}),...[guest?null:account.row()].filter(Boolean)],'rows').firstChild.turn=null
+  section(pane,'Driver',[choice('Name',driver.name,()=>driver.ask(),{id:'nameSwitch',detail:'Shown to others and beside your best times'}),...[guest?null:account.row()].filter(Boolean)],'rows')
   const choices=section(pane,'Graphics',['auto',...order].map(name=>{
     const b=button(levels[name]?.name??'Auto',()=>setGraphics(name))
    b.dataset.graphics=name;graphicsLabel(b)
@@ -1357,16 +1365,16 @@ function settingsPane(pane){
  choices.after(note)
  const display=section(pane,'Display',[],'rows')
  display.append(choice('Speed',speedUnit(),toggleSpeedUnit,{id:'unitSwitch'}))
- const size=choice('Text size',fitMenus(0),by=>setChoice(size,fitMenus(by)),{id:'textSize',detail:'For every menu'})
+ const size=choice('Text size',fitMenus(0),by=>setChoice(size,fitMenus(by)),{id:'textSize',detail:'For every menu',turns:true})
  display.append(size)
  if(!guest){
    const full=choice('Fullscreen','',()=>{})
-   full.dataset.fullscreen='';full.turn=null
+   full.dataset.fullscreen=''
    display.append(full)
  }
  sound.menu(section(pane,'Sound',[],'rows'))
  if(activePad!==null){
-   const pads=section(pane,'Controller',[],'rows'),b=choice('Rumble','',by=>{rumble.next(by);label()},{id:'rumble'})
+   const pads=section(pane,'Controller',[],'rows'),b=choice('Rumble','',by=>{rumble.next(by);label()},{id:'rumble',turns:true})
    const label=()=>setChoice(b,b.disabled?'Unavailable':rumble.name)
    b.disabled=!rumble.available(navigator.getGamepads()[activePad]);label();pads.append(b)
    if(b.disabled){
@@ -1717,19 +1725,20 @@ function controller(dt){
  else if(account.open)account.pad(hit,dx,dy)
  else if($('performancePanel').open){
    const choices=Array.from($('performancePanel').querySelectorAll('button,select')).filter(b=>b.getClientRects().length)
-   const active=document.activeElement
-   if(hit(1)||hit(9))$('performancePanel').close()
-   else if(active===$('perfRoute')&&dx){
-     active.selectedIndex=(active.selectedIndex+dx+active.length)%active.length
-   }else if(move)choices[(choices.indexOf(active)+move+choices.length)%choices.length].focus()
-   else if(hit(0)&&choices.includes(active))active.click()
+   const active=document.activeElement,route=$('perfRoute')
+   route.turn=by=>{route.selectedIndex=(route.selectedIndex+by+route.length)%route.length}
+   if(turning(hit,dx,dy)){/* The open row took it. */}
+   else if(hit(1)||hit(9))$('performancePanel').close()
+   else if(move)choices[(choices.indexOf(active)+move+choices.length)%choices.length].focus()
+   else if(hit(0)&&choices.includes(active))activate(active)
  }else if(home.active&&!panel.open)home.pad(hit,dx,dy)
  else if(garage.openNow)buildPad(pad,hit,dx,dy,dt)
  else if(atlas.open){
    if(hit(1)||hit(8)||hit(9)||hit(0))atlas.close()
  }else if(hit(8)&&!home.active)toggleMap()
  else if(panel.open){
-   if(hit(1)||hit(9))panel.close()
+   if(turning(hit,dx,dy)){/* The open row took it. */}
+   else if(hit(1)||hit(9))panel.close()
    else if(hit(4)||hit(5))menu.step(hit(5)?1:-1)
    else if(move)menu.walk(dx,dy)
    else if(hit(0))menu.press()
