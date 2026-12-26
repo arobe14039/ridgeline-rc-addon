@@ -55,14 +55,21 @@ function parts(name){
 // one loaded, a moment later after a change of course.
 export function whenScanned(fill){pack?fill():load().then(fill).catch(e=>console.error('Scans unavailable',e))}
 // Copies of a scan standing about: [{x, y, z, s, a, rx, rz}], s is the longest side.
+const SQUARE=48
 export function stand(scene,name,places,{shadow=true}={}){
  const o=new T.Object3D();o.rotation.order='YXZ'
- return parts(name).map(({geometry,material})=>{
+ // One mesh for each square of the course, so what is out of view is not drawn.
+ const squares=new Map()
+ for(const place of places){
+   const key=Math.floor(place.x/SQUARE)+','+Math.floor(place.z/SQUARE)
+   squares.get(key)?.push(place)??squares.set(key,[place])
+ }
+ return parts(name).flatMap(({geometry,material})=>[...squares.values()].map(places=>{
    const mesh=new T.InstancedMesh(geometry,material,places.length)
    places.forEach(({x,y,z,s,a=0,rx=0,rz=0},i)=>{o.position.set(x,y,z);o.rotation.set(rx,a,rz);o.scale.setScalar(s);o.updateMatrix();mesh.setMatrixAt(i,o.matrix)})
    mesh.castShadow=shadow;mesh.receiveShadow=true;scene.add(mesh)
    return mesh
- })
+ }))
 }
 // The same as loose pieces for drawDebris, turned and moved into place.
 export function loose(name,s,{rx=0,ry=0,rz=0,y=0}={}){

@@ -3,6 +3,7 @@
 // mesh and everything loose is another.
 import * as T from './node_modules/three/build/three.module.js'
 import {scanSet,gather} from './scans.js'
+import {split} from './cull.js'
 import {blockScale,lying} from './clutter.js'
 const {PI}=Math
 const up=new T.Vector3(0,1,0),flat=new T.Vector3(1,1,1)
@@ -18,7 +19,7 @@ export function openLarder(scene,shadow){
    return o
  }
  scans.ready.then(shapes=>{
-   mesh.geometry=gather(shapes,fixed);mesh.visible=true
+   mesh.geometry=gather(shapes,fixed);mesh.visible=true;split(mesh,24)
    for(const [o,id,matrix] of held){o.geometry=gather(shapes,[{id,matrix}]);o.visible=true}
    for(const fill of wait)fill(shapes)
  }).catch(e=>console.error('Scans unavailable',e))

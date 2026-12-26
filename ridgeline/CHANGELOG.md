@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.83.0
+
+- **Lighter on memory.** Courses and vehicles you leave are now released. After a tour of all five courses the game holds less than half the graphics memory it did.
+- New graphics choice, **Auto**, now the default. It picks the level for the device and goes down one if frames stay slow. A level you picked before is kept.
+- **Less to draw.** Scenery outside the view is skipped in smaller pieces, and distant vehicles use fewer triangles and shadows. Up close nothing changes.
+- **Faster to open.** The home screen downloads a third less, and the server sends files compressed.
+- **Fewer crashes.** The first load retries by itself. If the graphics chip resets, a message shows until the picture is back. If the browser closes the page, the next visit starts one graphics level lower.
+- Browsers that cannot run the game now say why. Older TV browsers get the parts they were missing.
+- The server drops players whose connection died, and closes cleanly on an update so everyone reconnects.
+
 ## 1.82.0
 
 - Every menu is remade to one layout, after a comparison with console, Apple and TV guidelines. Text and buttons are larger, and grow with the screen. Phones, sideways phones, tablets, desktops, TVs and split screen each get an arrangement of their own.

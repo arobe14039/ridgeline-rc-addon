@@ -1,23 +1,27 @@
 // Four graphics levels. Physics, network rates and the interface never change.
 import * as T from './node_modules/three/build/three.module.js'
 import {rich,density} from './weather.js'
+export {order} from './device.js'
 
 // pixels: budget for the 3D buffer. adaptive: lowest scale when frames run slow.
 // shadow: map size relative to each light's own, reach: how far shadows spread.
+// texture: longest side of a picture on the graphics card.
+// crowd: how much is drawn of other drivers' vehicles, see crowd.js.
 // relief: distance factor for fine surface detail. range: desert detail distance.
 export const levels={
  low:{name:'Low',note:'For very old computers. Simple lighting, no shadows, lowest resolution.',
-  ratio:.75,pixels:960*540,adaptive:.6,shadow:0,post:false,simple:true,relief:0,particles:.35,range:18},
+  ratio:.75,pixels:960*540,adaptive:.6,shadow:0,post:false,simple:true,relief:0,particles:.35,range:18,texture:1024,
+  crowd:{near:6,far:16,least:.012,cast:.4}},
  medium:{name:'Medium',note:'For laptops and phones. Adds shadows and reflections.',
-  ratio:1,pixels:1600*900,adaptive:.65,shadow:.5,post:false,simple:false,relief:0,particles:.7,range:32},
+  ratio:1,pixels:1600*900,adaptive:.65,shadow:.5,post:false,simple:false,relief:0,particles:.7,range:32,texture:2048,
+  crowd:{near:8,far:22,least:.008,cast:.4}},
  high:{name:'High',note:'For most desktops. Adds depth of field, glow and surface detail.',
-  ratio:1.6,pixels:Infinity,adaptive:0,shadow:1,post:true,simple:false,relief:1,particles:1,range:52,
+  ratio:1.6,pixels:3840*2160,adaptive:.625,shadow:1,post:true,simple:false,relief:1,particles:1,range:52,texture:4096,crowd:{near:15,far:45,least:.004,cast:.2},
   taps:{occlusion:10,bokeh:20,shafts:14}},
  ultra:{name:'Ultra',note:'For powerful graphics cards. Highest resolution, widest shadows and longest views.',
-  ratio:2.5,supersample:1.5,pixels:3840*2160,adaptive:0,shadow:4096,reach:true,post:true,simple:false,relief:2,particles:2,range:95,
+  ratio:2.5,supersample:1.5,pixels:3840*2160,adaptive:.625,shadow:4096,reach:true,post:true,simple:false,relief:2,particles:2,range:95,texture:8192,crowd:{near:34,far:90,least:.002,cast:.1},
   taps:{occlusion:20,bokeh:44,shafts:28}}
 }
-export const order=Object.keys(levels)
 // "laptop" was the only reduced setting before 1.30.0.
 export const parse=value=>Object.hasOwn(levels,value??'')?value:value==='laptop'?'low':'high'
 
@@ -68,6 +72,29 @@ export function applyScene(scene,q){
    s.map?.dispose();s.map=null
  })
 }
+// three.js scales anything over its texture limit down as it uploads it, so the
+// limit doubles as the budget of a level. Pictures already on the card that the
+// new limit treats differently are sent again.
+export function limitTextures(gl,limit,roots=[]){
+ const {capabilities}=gl
+ capabilities.realTextureSize??=capabilities.maxTextureSize
+ const next=Math.min(capabilities.realTextureSize,limit),old=capabilities.maxTextureSize
+ if(next===old)return
+ capabilities.maxTextureSize=next
+ const seen=new Set()
+ for(const root of roots)root.traverse(o=>{
+   for(const m of o.material?[o.material].flat():[])for(const map of Object.values(m))
+     if(map?.isTexture&&!map.isRenderTargetTexture&&map.image&&!seen.has(map)){
+       seen.add(map)
+       if(Math.max(map.image.width,map.image.height)>Math.min(old,next))map.dispose()
+     }
+ })
+}
+// It also reports each one. Those reports are not news here.
+T.setConsoleFunction((type,message,...rest)=>{
+ if(type==='warn'&&String(message).includes('Texture has been resized'))return
+ console[type]?.(message,...rest)
+})
 export function applyGlobals(gl,q){
  gl.shadowMap.enabled=q.shadow>0
  rich.value=q.relief

@@ -1,5 +1,37 @@
 # Phase 1 · Performance measurements
 
+## Memory and drawing, 1.83.0
+
+`tools/footprint.cjs` counts every texture, buffer and render target the page creates and deletes, with script memory, downloads, draws and triangles. The counts do not depend on the speed of the computer, so any machine can compare releases. Run it against a server and give the levels to visit. DEVICE names a Playwright device profile.
+
+```sh
+GAME_URL=http://localhost:3000 node tools/footprint.cjs low,medium
+DEVICE="iPad (gen 7)" GAME_URL=http://localhost:3000 node tools/footprint.cjs medium
+```
+
+At 1280 × 720 in Chromium with software WebGL. Before is 1.81.0.
+
+| Measurement | Before | After |
+| --- | --- | --- |
+| Graphics memory on the home screen, Low / Medium | 340 / 418 MB | 152 / 310 MB |
+| Graphics memory after touring five courses, Low / Medium | 961 / 1,134 MB | 366 / 502 MB |
+| Highest during the tour, Low / Medium | 961 / 1,134 MB | 408 / 562 MB |
+| Script memory after the tour | about 399 MB | about 265 MB |
+| Download for the home screen | 15.0 MB | 9.5 MB |
+| Download after the tour | 40.4 MB | 28.4 MB |
+
+Phones, tablets and TVs keep only the current course. An emulated iPad on Medium peaked at 478 MB and an emulated Pixel on Low at 320 MB, both in the Backyard.
+
+Rules that keep it there:
+
+- A course is built when it is chosen and released with `retire()`. Anything new it creates must hang off its scene, or `free()` in memory.js cannot find it.
+- `quality.js` sets the largest texture per level. Bigger pictures are scaled down when uploaded.
+- Large scenery goes through `splitLarge()`, so the camera and the shadow pass can skip parts of it.
+- `crowd.js` thins distant vehicles. Its distances per level are in quality.js. High and Ultra start far out.
+- No course is built ahead of time in a room.
+
+Not measured on real devices yet.
+
 ## What changed in 1.18.0
 
 **Menu → Settings → Report and benchmark** opens the local report. **FPS overlay** beside it, or F9, toggles the overlay and is remembered. Its FPS covers the last second. The 1% low, median and slow (P95) frame times cover the last ten seconds, and restart after a course or graphics change. CPU is the script time of a whole frame, physics included, averaged over 30 frames. If it is far below the frame time, the graphics chip or the display's refresh rate is the limit. Draws and triangles are for the latest frame. The JSON summary uses the full sample interval, with a reset at 18,000 frames in ordinary driving. Reset before comparing two graphics settings. Ping is the browser-to-room round trip, including event-loop delays.
