@@ -48,7 +48,7 @@ import {raceTune} from './race.js'
 import {createRaceItems} from './raceitems.js'
 import {events,eligible,clock} from './trials.js'
 import {createTouchWheel,createPedals} from './touch.js'
-import {createMenu,createSteps,mark,button,section} from './menu.js'
+import {createMenu,createSteps,mark,button,choice,prompts,section,setChoice} from './menu.js'
 import {speedText,speedUnit,toggleSpeedUnit,onSpeedUnit} from './units.js'
 const HELI=2,BIPLANE=10,PAPER=12,MIDGET=6,SUBARU=7,SPORTSMAN=8,KDX=9
 // Low road cars: high range, handbrake drifts and the race circuits.
@@ -114,9 +114,8 @@ applyGlobals(gl,quality)
 gl.shadowMap.type=T.PCFShadowMap
 if(quality.taps)pipeline.sampling(quality.taps)
 function graphicsLabel(button){
- if(button.dataset.graphics)button.setAttribute('aria-pressed',String(button.dataset.graphics===preset))
- else button.textContent='Graphics · '+quality.name
- button.title=levels[button.dataset.graphics||preset].note+(button.dataset.graphics?'':' Click or press F8 to change.')
+ button.setAttribute('aria-pressed',String(button.dataset.graphics===preset))
+ button.title=levels[button.dataset.graphics].note
 }
 function applyGraphics(next){
  if(next===preset)return
@@ -135,9 +134,6 @@ function setGraphics(next){
  try{localStorage.setItem(graphicsKey,next)}catch{}
 }
 const nextGraphics=()=>setGraphics(order[(order.indexOf(preset)+1)%order.length])
-const graphicsButton=$('graphics')
-graphicsLabel(graphicsButton)
-graphicsButton.onclick=nextGraphics
 addEventListener('storage',e=>{
  if(e.key===graphicsKey)applyGraphics(parse(e.newValue))
 })
@@ -578,7 +574,7 @@ function openGarage(){
 }
 $('garageBtn').onclick=openGarage
 function key(e){
- if(home.active||run||$('performancePanel').open)return
+ if(home.active&&!panel.open||run||$('performancePanel').open)return
  if(driver.open||arrival)return
  rumble.away()
  let k=e.key.toLowerCase()
@@ -597,6 +593,7 @@ function key(e){
    menu.move((k==='arrowright')-(k==='arrowleft'),(k==='arrowdown')-(k==='arrowup'))
    return
  }
+ if(home.active)return
  if(e.type==='keydown'&&!e.repeat){
  // Prevent the same press from closing the dialog it just opened.
  if(k==='escape'&&!panel.open&&!atlas.open){e.preventDefault();return show('drive')}
@@ -941,8 +938,8 @@ function courseMenu(){
 }
 function updateDiffs(){
  if(!$('diff0'))return
- for(const [i,name] of ['Front','Rear'].entries()){
-   $('diff'+i).textContent=name+' diff · '+diffNames[sim.diffs[i]]
+ for(const i of [0,1]){
+   setChoice($('diff'+i),diffNames[sim.diffs[i]])
  }
 }
 function rescueMenu(){
@@ -970,7 +967,7 @@ const fleetNotes=[
  ['SCX30 Jeep Wrangler','SCX30 · Jeep Wrangler Rubicon','Four-door crawler with a loaded roof rack. Steady climber with a planted ride.'],
  ['Paper Plane','Paper Plane · DIY twin-propeller kit','A folded sheet of A4 with two tiny motors. The slowest and gentlest to fly.']
 ]
-const fleetOrder=[0,1,11,4,8,9,7,3,6,5,10,12,2]
+const fleetGroups=[['Trails and rocks',[0,1,11,4,8,9]],['Racing',[7,3,6]],['In the air',[5,10,12,2]]]
 function planeControls(){
  const fly=[['Turn','Roll, then pull back']]
  if(activePad!==null)return [['Throttle','RT'],['Slow down, flaps and brakes','LT'],['Roll left or right','Left stick'],['Climb','Pull the stick back'],['Rudder','LB / RB'],...fly,['Rolls and loops','Keep holding the stick'],['Look around, up and down','Right stick'],['Back to the runway','B'],['Camera','Y'],['Retry trial','D-pad left'],['Exit trial','D-pad right'],['Map','View'],['Menu','☰']]
@@ -1050,7 +1047,7 @@ function racePane(pane){
  section(pane,shortCode()?'Room code '+shortCode():'',[
   button('Recover',act(()=>recover()),{icon:'recover'}),
   button('Camera',act(nextView),{icon:'camera'}),
-  button('World map',toggleMap,{icon:'map'}),
+  button('Map',toggleMap,{icon:'map'}),
   ...guest?[]:[button('Leave race',leaveRoom,{icon:'home'})]
  ])
 }
@@ -1062,7 +1059,7 @@ async function newPrivateRoom(){
 const leaveRoom=()=>location.href=location.pathname
 function drivePane(pane){
  if(racing.on)return racePane(pane)
- const resume=button('Resume',()=>panel.close(),{icon:'play',lead:true}),lead=[resume]
+ const resume=button('Resume',()=>panel.close(),{icon:'play',lead:true}),lead=[]
  resume.className='go'
  const open=events.filter(e=>e.course===course&&eligible(e,sim.model.body))
  const entry=event=>{
@@ -1072,44 +1069,60 @@ function drivePane(pane){
  if(trials.active)lead.push(button(trials.event.crawl?'Exit crawl':trials.event.ring?'Exit ring trial':'Exit time trial',act(endTrial),{icon:'flag',lead:true,id:'trialStart',detail:'Go back to free roam'}))
  else for(const event of open.filter(e=>!e.crawl))lead.push(button(event.ring?'Ring trial':'Time trial',act(()=>startTrial(event)),{icon:'flag',lead:true,id:'trialStart',detail:event.name+', '+entry(event)}))
 
- section(pane,'',lead,'lead')
+ // What a driver opens the menu for in a hurry comes first, then things to do.
+ section(pane,'',[resume],'lead')
+ section(pane,'',[
+  button('Recover',act(()=>recover()),{icon:'recover'}),
+  button(winged()?'Main runway':'Back to camp',act(()=>recover(true)),{icon:'camp'}),
+  ...winged()||selection===HELI?[]:[button('Rescue',()=>rescue.attached?act(rescueMenu)():show('rescue'),{icon:'rescue'})],
+  button('Map',toggleMap,{icon:'map'}),
+  button('Camera',act(nextView),{icon:'camera'})
+ ],'grid quick')
+ if(lead.length)section(pane,trials.active?'Current run':'Race the clock',lead,'lead')
  const crawls=trials.active?[]:open.filter(e=>e.crawl)
- if(crawls.length)section(pane,'Rock crawls',crawls.map(event=>button(event.name,act(()=>startTrial(event)),{icon:'flag',lead:true,detail:entry(event)})),'lead').id='crawls'
+ if(crawls.length)section(pane,'Rock crawls',crawls.map(event=>button(event.name,act(()=>startTrial(event)),{icon:'peak',lead:true,detail:entry(event)})),'lead').id='crawls'
+ if(selection===HELI)rescue.menu(pane,sim,states,course)
+ const starts=startPoints()
+ if(starts.length)section(pane,'Go to a start point',starts)
  const info=document.createElement('p')
  info.id='info';info.textContent=tip()
  pane.append(info)
- section(pane,'',[
-  button('Recover',act(()=>recover()),{icon:'recover'}),
-  button(winged()?'Main runway':'Return to camp',act(()=>recover(true)),{icon:'camp'}),
-  button('World map',toggleMap,{icon:'map'}),
-  button('Camera',act(nextView),{icon:'camera'})
- ])
- const starts=startPoints()
- if(starts.length)section(pane,'Start points',starts)
- rescue.menu(pane,sim,states,course,host===id)
 }
 function vehiclePane(pane){
- const chooser=section(pane,'',fleetOrder.map(index=>{
-   const [title,label,note]=fleetNotes[index]
-   const b=button(title,act(()=>choose(index)),{lead:true,detail:note,pressed:index===selection})
-   b.setAttribute('aria-label',label)
-   const src=boot.card(fleet[index].id)
-   if(src){
-     const shot=document.createElement('span'),image=new Image()
-     shot.className='shot';image.alt='';image.src=src
-     shot.append(image);b.prepend(shot)
-   }
-   return b
- }),'')
- chooser.id='vehicles'
- if(car.fly)return
- section(pane,'',[button('Open garage',openGarage,{icon:'garage',lead:true,detail:'Paint, tires, suspension and motor'})],'lead')
- if(!sim.model.bike)section(pane,'Differentials',[0,1].map(i=>button('',()=>{
-   sim.diffs[i]=(sim.diffs[i]+1)%diffNames.length
+ const [name,,about]=fleetNotes[selection],own=document.createElement('div'),words=document.createElement('div'),title=document.createElement('strong'),line=document.createElement('p'),tools=document.createElement('div')
+ own.id='ride';tools.className='grid'
+ title.textContent=name;line.textContent=about
+ words.append(title,line,tools)
+ const portrait=boot.card(fleet[selection].id)
+ if(portrait)own.append(picture(portrait))
+ own.append(words);pane.append(own)
+ if(!car.fly)tools.append(button('Open garage',openGarage,{icon:'garage',id:'openGarage'}))
+ if(!car.fly&&!sim.model.bike)tools.append(...[0,1].map(i=>choice(['Front diff','Rear diff'][i],'',by=>{
+   sim.diffs[i]=(sim.diffs[i]+by+diffNames.length)%diffNames.length
    try{localStorage.setItem(storage+'diffs:'+sim.model.id,JSON.stringify(sim.diffs))}catch{}
    updateDiffs()
  },{id:'diff'+i})))
  updateDiffs()
+ const card=index=>{
+   const [title,label,note]=fleetNotes[index]
+   const b=button(title,act(()=>choose(index)),{lead:true,detail:note,pressed:index===selection})
+   b.setAttribute('aria-label',label)
+   const src=boot.card(fleet[index].id)
+   if(src)b.prepend(picture(src))
+   return b
+ }
+ const chooser=section(pane,'Change vehicle',fleetGroups.flatMap(([heading,list])=>{
+   const h=document.createElement('h4')
+   h.textContent=heading
+   return [h,...list.map(card)]
+ }),'')
+ chooser.id='vehicles'
+}
+function picture(src){
+ const shot=document.createElement('span'),image=new Image()
+ shot.className='shot';image.alt='';image.src=src
+ shot.append(image)
+ return shot
 }
 function onlinePane(pane){
  const room=[button('Copy room link',copyRoomLink,{icon:'link'})]
@@ -1125,16 +1138,19 @@ function onlinePane(pane){
    rows.before(code)
  }
  const cards=events.filter(e=>e.course===course).map(event=>{
-   const card=document.createElement('div'),title=document.createElement('b'),rows=document.createElement('ol'),none=document.createElement('p')
-   title.textContent=event.name;rows.className='board';rows.dataset.event=event.id;none.textContent='No time set yet'
+   const card=document.createElement('div'),title=document.createElement('b'),rows=document.createElement('ol')
+   title.textContent=event.name;rows.className='board';rows.dataset.event=event.id
    // Lets a controller scroll through the boards.
    card.tabIndex=0;card.dataset.focus=''
-   card.append(title,rows,none)
+   card.append(title,rows)
    return card
  })
- if(cards.length)section(pane,'Best times on this course',cards,'').id='boards'
+ if(cards.length){
+   const boards=section(pane,'Best times on this course',cards,''),none=document.createElement('p')
+   boards.id='boards';none.id='noTimes';boards.after(none)
+ }
  fillBoards()
- const list=section(pane,'Drivers in this room',[],'')
+ const list=section(pane,states.length===1?'Drivers in this room':states.length+' drivers in this room',[],'')
  const people=document.createElement('ul')
  people.id='drivers'
  for(const [uid,X,Z] of states){
@@ -1146,27 +1162,33 @@ function onlinePane(pane){
  list.append(people)
 }
 function fillBoards(){
+ const open=[]
  for(const rows of document.querySelectorAll('#boards ol')){
    drawBoard(rows,times.board(events.find(e=>String(e.id)===rows.dataset.event).id),rigNames)
-   rows.nextSibling.hidden=!rows.hidden
+   rows.parentNode.hidden=rows.hidden
+   if(rows.hidden)open.push(rows.previousSibling.textContent)
  }
+ // One line for the events nobody has finished, not a card each.
+ const none=$('noTimes')
+ if(none){none.hidden=!open.length;none.textContent=(open.length===document.querySelectorAll('#boards ol').length?'No times yet. Be the first on ':'Still open: ')+open.join(', ')+'.'}
 }
 function driverLabels(){
  const b=$('nameSwitch')
- if(b)b.lastChild.textContent='Name · '+driver.name
- $('homeName').textContent='Name · '+driver.name
+ if(b)setChoice(b,driver.name)
+ $('homeName').lastChild.textContent=driver.name
  $('homeName').hidden=!driver.name
 }
 driverLabels()
 $('homeName').onclick=()=>driver.ask()
+$('homeSettings').onclick=()=>show('settings')
 function speedUnitLabel(){
  $('speedUnit').textContent=speedUnit()
  const b=$('unitSwitch')
- if(b)b.textContent='Speed · '+speedUnit()
+ if(b)setChoice(b,speedUnit())
 }
 onSpeedUnit(speedUnitLabel)
 function settingsPane(pane){
- section(pane,'Driver',[button('Name · '+driver.name,()=>driver.ask(),{id:'nameSwitch',icon:'users'})])
+ section(pane,'Driver',[choice('Name',driver.name,()=>driver.ask(),{id:'nameSwitch',detail:'Shown to others and beside your best times'})],'rows').firstChild.turn=null
  const choices=section(pane,'Graphics',order.map(name=>{
    const b=button(levels[name].name,()=>setGraphics(name))
    b.dataset.graphics=name;graphicsLabel(b)
@@ -1176,17 +1198,19 @@ function settingsPane(pane){
  note.id='graphicsNote';note.textContent=quality.note
  note.setAttribute('role','status')
  choices.after(note)
- const display=section(pane,'Display and sound',[],'grid toggles')
- display.append(button('Speed · '+speedUnit(),toggleSpeedUnit,{id:'unitSwitch'}))
- sound.menu(display)
+ const display=section(pane,'Display',[],'rows')
+ display.append(choice('Speed',speedUnit(),toggleSpeedUnit,{id:'unitSwitch'}))
+ const size=choice('Text size',fitMenus(0),by=>setChoice(size,fitMenus(by)),{id:'textSize',detail:'For every menu'})
+ display.append(size)
  if(!guest){
-   const full=button('',()=>{})
-   full.dataset.fullscreen=''
+   const full=choice('Fullscreen','',()=>{})
+   full.dataset.fullscreen='';full.turn=null
    display.append(full)
  }
+ sound.menu(section(pane,'Sound',[],'rows'))
  if(activePad!==null){
-   const pads=section(pane,'Controller',[],'grid toggles'),b=button('',()=>{rumble.next();label()},{id:'rumble'})
-   const label=()=>{b.textContent=b.disabled?'Rumble unavailable':'Rumble · '+rumble.name}
+   const pads=section(pane,'Controller',[],'rows'),b=choice('Rumble','',by=>{rumble.next(by);label()},{id:'rumble'})
+   const label=()=>setChoice(b,b.disabled?'Unavailable':rumble.name)
    b.disabled=!rumble.available(navigator.getGamepads()[activePad]);label();pads.append(b)
    if(b.disabled){
      const why=document.createElement('p')
@@ -1194,9 +1218,10 @@ function settingsPane(pane){
      pads.after(why)
    }
  }
- const performanceButtons=section(pane,'Performance',[],'grid toggles')
+ if(home.active)return
+ const performanceButtons=section(pane,'Performance',[],'rows')
  stats.menu(performanceButtons)
- performanceButtons.append(button('Report and benchmark',act(()=>{keys={};stats.open()}),{id:'perfOpen'}))
+ performanceButtons.append(choice('Performance test',null,act(()=>{keys={};stats.open()}),{id:'perfOpen',detail:'A report, and a 90-second automated drive'}))
  const controls=section(pane,'Controls',[],''),keysList=document.createElement('dl')
  keysList.id='keys'
  for(const [action,key] of controlList()){
@@ -1212,31 +1237,35 @@ function rescuePane(pane){
  info.textContent=activePad!==null?'Hold D-pad up or down to reel in or pay out. RB detaches.'
   :document.body.classList.contains('touch')?'Pick an orange anchor or offer a tow. Tap Detach when you are free.'
   :'Pick an orange anchor or offer a tow. Hold Q or F to reel in or pay out. T detaches.'
+ section(pane,'',[button('Recover',act(()=>recover()),{icon:'recover'}),button('Back to camp',act(()=>recover(true)),{icon:'camp'})])
+ rescue.menu(pane,sim,states,course)
  pane.append(info)
- section(pane,'',[button('Recover',act(()=>recover()),{icon:'recover'}),button('Return to camp',act(()=>recover(true)),{icon:'camp'})])
- rescue.menu(pane,sim,states,course,host===id,true)
 }
 function show(tab){
- const compact=tab==='rescue',{panes}=menu
- panel.classList.toggle('compact',compact)
+ const compact=tab==='rescue',solo=home.active,{panes}=menu
+ panel.classList.toggle('compact',compact);panel.classList.toggle('solo',solo)
  for(const name of ['drive','vehicle','online','settings','rescue'])panes[name].replaceChildren()
  if(compact)rescuePane(panes.rescue)
+ else if(solo)settingsPane(panes.settings)
  else{
    drivePane(panes.drive);vehiclePane(panes.vehicle);onlinePane(panes.online);settingsPane(panes.settings)
    courseMenu()
    $('sky').replaceChildren()
-   if(!course)weather.menu(section($('sky'),'Weather',[],'grid toggles'))
+   if(!course)weather.menu(section($('sky'),'Weather',[],'rows'))
+   if(course&&course!==3&&host===id)section($('sky'),'Loose objects',[choice('Put everything back',null,act(()=>rescue.reset()),{id:'resetProps',detail:'Moves the cans, cones and toys back to where they started'})],'rows')
  }
- $('title').textContent=compact?'Rescue':courses[course]
- $('subtitle').textContent=compact?'':fleetNotes[selection][0]+' at '+region(x,z)[0]
+ $('title').textContent=compact?'Rescue':solo?'Settings':courses[course]
+ $('subtitle').textContent=compact||solo?'':fleetNotes[selection][0]+' at '+region(x,z)[0]
  menu.select(tab)
  window.syncFullscreen?.()
  if(!panel.open)panel.showModal()
  menu.enter()
 }
+panel.append(prompts())
 $('menu').onclick=()=>show('drive');$('online').onclick=()=>show('online')
 const m=$('map').getContext('2d'),atlas=$('atlas'),large=$('relief').getContext('2d')
 const chart=document.createElement('canvas')
+let edges=null
 chart.width=chart.height=cells
 const paper=chart.getContext('2d'),image=paper.createImageData(cells,cells)
 performance.mark('map-start')
@@ -1244,6 +1273,7 @@ chartTerrain()
 performance.measure('rc.map','map-start')
 boot.done('map','Compiling shaders')
 function chartTerrain(){
+ edges=null
  // Reuse the host's unmarked terrain bitmap. Driver markers are drawn separately.
  if(guest&&parent.terrainChart?.course===course){
    paper.drawImage(parent.terrainChart.canvas,0,0)
@@ -1296,38 +1326,61 @@ function marker(ctx,u,v,color,size){
  ctx.beginPath();ctx.arc(u,v,size,0,7);ctx.fillStyle=color;ctx.fill()
  ctx.lineWidth=size*.25;ctx.strokeStyle='#151210';ctx.stroke()
 }
-function vehicleArrow(ctx,u,v,angle){
- ctx.save();ctx.translate(u,v);ctx.rotate(angle)
+function vehicleArrow(ctx,u,v,angle,size=1){
+ ctx.save();ctx.translate(u,v);ctx.rotate(angle);ctx.scale(size,size)
  const arrow=new Path2D('M0 -20L13 14L0 8L-13 14Z')
  ctx.strokeStyle='#322215';ctx.lineWidth=5;ctx.stroke(arrow)
  ctx.fillStyle='#fff';ctx.fill(arrow);ctx.restore()
 }
-const mapOffsets={'Pit Plaza':[30,-24],'Block City':[0,-12],Chicane:[-7,-16],'Bed Top':[-6,-23],'Bean Bag Hill':[-20,-10],'Blanket Mountain':[16,-18]}
+// The part of the chart with ground on it, in its own 720 units.
+function chartEdges(){
+ const {data}=paper.getImageData(0,0,cells,cells),edge=[cells,cells,0,0]
+ for(let v=0;v<cells;v+=4)for(let u=0;u<cells;u+=4)if(data[4*(u+v*cells)+3]){edge[0]=min(edge[0],u);edge[1]=min(edge[1],v);edge[2]=max(edge[2],u+4);edge[3]=max(edge[3],v+4)}
+ return edge.map(n=>n*720/cells)
+}
 function drawMap(){
- large.clearRect(0,0,720,720);large.drawImage(chart,0,0)
- large.textAlign='center';large.lineJoin='round';large.strokeStyle='#1b1512';large.lineWidth=5
- for(const [i,[name,u,v,feature]] of places.entries()){
-  if(course===1&&i>0&&i<6)continue
-  const compact=course===2&&mapOffsets[name]
-  const px=max(58,min(662,360+u/unit)),py=360+(v-mapZ)/unit+(course?18:0)
-  if(compact){
-    const [ox,oy]=mapOffsets[name]
-    large.font='14px B'
-    large.strokeText(name,px+ox,py+oy);large.fillText(name,px+ox,py+oy)
-    continue
+ // As large as the screen allows, with the key beside it or under it.
+ const canvas=large.canvas,{classList}=document.body,rem=parseFloat(getComputedStyle(document.documentElement).fontSize),upright=classList.contains('upright')
+ const screen=classList.contains('duo')&&!guest?innerWidth/2:innerWidth
+ edges??=chartEdges()
+ const [left,top,right,bottom]=edges,wide=right-left,tall=bottom-top
+ const fit=min((screen*.94-(upright?2.5:18)*rem)/wide,(innerHeight*.92-(upright?9.5:3)*rem)/tall),dense=min(2,devicePixelRatio)
+ const width=Math.round(wide*fit*dense),height=Math.round(tall*fit*dense)
+ if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;canvas.style.width=width/dense+'px';canvas.style.height=height/dense+'px'}
+ large.setTransform(1,0,0,1,0,0);large.clearRect(0,0,width,height)
+ large.setTransform(fit*dense,0,0,fit*dense,-left*fit*dense,-top*fit*dense)
+ large.drawImage(chart,0,0,720,720)
+ // Names keep the size of the menu text at any map size. Each takes the first
+ // free spot round its place, and the small second line goes when it is tight.
+ const pixel=1/fit,small=classList.contains('short')?.8:1,title=.98*small*rem*pixel,sub=.8*small*rem*pixel,taken=[]
+ large.textAlign='center';large.lineJoin='round';large.strokeStyle='#1b1512';large.lineWidth=4*pixel
+ for(const {course:c,gates:[g]} of events)if(c===course){const u=360+g.x/unit,v=360+(g.z-mapZ)/unit,r=5*pixel;taken.push([u-r,v-r,u+r,v+r])}
+ for(const [name,u,v,feature] of places){
+  const px=360+u/unit,py=360+(v-mapZ)/unit
+  large.font=title+'px B';const w=large.measureText(name).width
+  large.font=sub+'px A';const w2=large.measureText(feature).width
+  let best=null
+  for(const lines of [2,1]){
+   const half=max(w,lines>1?w2:0)/2+2*pixel,h=title+(lines>1?sub*1.15:0)
+   for(const [ox,oy] of [[0,0],[0,-1],[0,1],[.6,0],[-.6,0],[.6,-1],[-.6,-1],[.6,1],[-.6,1],[0,-2],[0,2]]){
+    const cx=max(left+half,min(right-half,px+ox*half)),y=max(top+2*pixel,min(bottom-h-3*pixel,py-h/2+oy*h*.8)),box=[cx-half,y,cx+half,y+h]
+    if(!taken.some(b=>b[0]<box[2]&&b[2]>box[0]&&b[1]<box[3]&&b[3]>box[1])){best={cx,y,lines,box};break}
+   }
+   if(best)break
   }
-  for(const [line,label] of [name,feature].entries()){
-   large.font=course===2?(line?'11px A':'16px B'):course?(line?'14px A':'19px B'):(line?'17px A':'27px B')
-   large.fillStyle=line?'#ffce92':'white'
-   large.strokeText(label,px,py-32+line*21)
-   large.fillText(label,px,py-32+line*21)
+  if(!best)continue
+  taken.push(best.box)
+  for(const [text,font,color,y] of [[name,title+'px B','white',best.y+title*.86],[feature,sub+'px A','#ffce92',best.y+title+sub*.9]].slice(0,best.lines)){
+   large.font=font;large.fillStyle=color
+   large.strokeText(text,best.cx,y);large.fillText(text,best.cx,y)
   }
  }
- for(const o of others.values())marker(large,360+o.X/unit,360+(o.Z-mapZ)/unit,'#52e2ff',7)
+ const dot=pixel*1.15
+ for(const o of others.values())marker(large,360+o.X/unit,360+(o.Z-mapZ)/unit,'#52e2ff',7*dot)
  large.fillStyle='#ffffffd0'
  for(const r of runways[course]){large.save();large.translate(360+r.x/unit,360+(r.z-mapZ)/unit);large.rotate(-r.a);large.fillRect(-RUNWAY.width/4/unit,-RUNWAY.length/2/unit,RUNWAY.width/2/unit,RUNWAY.length/unit);large.restore()}
- for(const {course:c,gates:[g]} of events)if(c===course)marker(large,360+g.x/unit,360+(g.z-mapZ)/unit,'#ff893e',6)
- vehicleArrow(large,360+x/unit,360+(z-mapZ)/unit,-a)
+ for(const {course:c,gates:[g]} of events)if(c===course)marker(large,360+g.x/unit,360+(g.z-mapZ)/unit,'#ff893e',5*dot)
+ vehicleArrow(large,360+x/unit,360+(z-mapZ)/unit,-a,dot)
 }
 function toggleMap(){
  if(atlas.open){atlas.close();return}
@@ -1446,7 +1499,7 @@ function controller(dt){
    return {}
  }
  if(down.some((pressed,i)=>pressed&&!previous[i]))sound.unlock()
- const screen=driver.open?'driver':$('performancePanel').open?'performance':home.active?'home':garage.openNow?'garage':atlas.open?'map':panel.open?'menu':builder.on?'build':racing.staged?'race':''
+ const screen=driver.open?'driver':$('performancePanel').open?'performance':home.active&&!panel.open?'home':garage.openNow?'garage':atlas.open?'map':panel.open?'menu':builder.on?'build':racing.staged?'race':''
  const {dx,dy}=steps(pad,screen,dt),move=dx||dy
  let result={}
  if(driver.open)driver.pad(hit)
@@ -1458,11 +1511,11 @@ function controller(dt){
      active.selectedIndex=(active.selectedIndex+dx+active.length)%active.length
    }else if(move)choices[(choices.indexOf(active)+move+choices.length)%choices.length].focus()
    else if(hit(0)&&choices.includes(active))active.click()
- }else if(home.active)home.pad(hit,dx,dy)
+ }else if(home.active&&!panel.open)home.pad(hit,dx,dy)
  else if(garage.openNow)garage.pad(hit,pad.axes,dt)
  else if(atlas.open){
    if(hit(1)||hit(8)||hit(9)||hit(0))atlas.close()
- }else if(hit(8))toggleMap()
+ }else if(hit(8)&&!home.active)toggleMap()
  else if(panel.open){
    if(hit(1)||hit(9))panel.close()
    else if(hit(4)||hit(5))menu.step(hit(5)?1:-1)

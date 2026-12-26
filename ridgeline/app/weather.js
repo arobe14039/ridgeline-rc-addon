@@ -1,4 +1,5 @@
 import * as T from './node_modules/three/build/three.module.js'
+import {choice,setChoice} from './menu.js'
 const {min,max,cos,sin,PI}=Math
 const smooth=T.MathUtils.smoothstep
 const V=T.Vector3
@@ -364,13 +365,13 @@ export function createWeather(scene,sun,ambient){
    flashes=!reduced&&localStorage.lightning!=='off'
  }catch{}
  function menu(container){
-  const buttons=[document.createElement('button'),document.createElement('button')]
+  const buttons=[
+   choice('Weather','',by=>{mode=(mode+by+3)%3;labels();try{localStorage.weather=names[mode]}catch{}}),
+   choice('Lightning','',()=>{flashes=!flashes;labels();try{localStorage.lightning=flashes?'on':'off'}catch{}})]
   function labels(){
-   buttons[0].textContent='Weather · '+names[mode]
-   buttons[1].textContent='Lightning · '+(flashes?'On':'Off')
+   setChoice(buttons[0],names[mode])
+   setChoice(buttons[1],flashes?'On':'Off')
   }
-  buttons[0].onclick=()=>{mode=(mode+1)%3;labels();try{localStorage.weather=names[mode]}catch{}}
-  buttons[1].onclick=()=>{flashes=!flashes;labels();try{localStorage.lightning=flashes?'on':'off'}catch{}}
   labels();container.append(...buttons)
  }
  const sunset=new T.Color(0xe3a083),rainFog=new T.Color(0x7888a1)

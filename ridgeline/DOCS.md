@@ -24,7 +24,7 @@ On Xbox, use the D-pad for parts and options, left stick for stats and right sti
 
 Start a lobby here or select **Proving Ground** as host. Open the game menu again to line up at a station. Use **4L** for the 15°, 25° and 35° grades and the diagonal steps. Use **4H** for the braking lane, jump and skidpad. On the braking lane, brake at the orange stripe and read stopping distance from the five-meter marks. The center circle on the skidpad has a 13-meter radius. Distances use simulation units.
 
-The readout shows body roll, peak upward velocity in the first 0.4 seconds after landing, contact loads and slip speeds. Wheel order is left front, left rear, right front, right rear. Open **Report and benchmark** in the game menu's **Settings** and export the JSON before changing stations. The lab field holds the latest 90 seconds at 20 samples per second, including suspension lengths. Recovery, moving to another station and changing vehicle restart recording.
+The readout shows body roll, peak upward velocity in the first 0.4 seconds after landing, contact loads and slip speeds. Wheel order is left front, left rear, right front, right rear. Open **Performance test** in the game menu's **Settings** and choose **Save report** before changing stations. The lab field holds the latest 90 seconds at 20 samples per second, including suspension lengths. Recovery, moving to another station and changing vehicle restart recording.
 
 ## Performance tests
 
@@ -32,11 +32,11 @@ Open the game menu, pick **Settings** and turn on **FPS overlay**, or press F9. 
 
 Choose **Report and benchmark** for a report. Use **Reset samples** before measuring a new section. **Export JSON** saves the report to your device.
 
-Choose a route and select **Start benchmark** to leave the room and start a private automated run. Each route covers 90 seconds of simulation. Keep the tab visible. Repeat the same route and preset for a comparison. The report includes hardware information and your optional device note. [Measurement guide](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/performance.md)
+Choose a route and select **Start the drive** to leave the room and start a private automated run. Each route covers 90 seconds of simulation. Keep the tab visible. Repeat the same route and preset for a comparison. The report includes hardware information and your optional device note. [Measurement guide](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/performance.md)
 
 ## Graphics levels
 
-Open **Menu → Settings** and choose a level, or use the **Graphics** button on the home screen. **F8** steps through them while driving. Your browser saves the choice for this site and shares it between split-screen views. High is the default.
+Open **Menu → Settings** and choose a level, or **Settings** on the home screen. **F8** steps through them while driving. Your browser saves the choice for this site and shares it between split-screen views. High is the default.
 
 | Level | Picture | For |
 |---|---|---|
@@ -54,7 +54,7 @@ Low and Medium reduce resolution further below 32 FPS and restore it above 52 FP
 - **Create a room** opens a race that you host. Its four-letter room code is shown beside **Invite** in the race lobby, and in the game menu during a race. Read the code out, or use **Invite** to copy a link.
 - **Join by code** takes the four letters, in upper or lower case, and joins as soon as the last one is in. On a controller, pick them from the letters on screen. You are told if no race has that code or if the race is full.
 
-These rooms do not appear in the lobby list. To let anyone find your race, use **Start a lobby**, pick **Race cup** and leave it on **Listed**. A code works while someone is in the room. Up to eight drivers race, both split-screen seats included.
+These rooms do not appear in the lobby list. To let anyone find your race, pick **Listed** before you create the room. A code works while someone is in the room. Up to eight drivers race, both split-screen seats included.
 
 | Cup | Tracks | Vehicles |
 |---|---|---|
@@ -124,13 +124,15 @@ Peer movement smooths between updates. Recoveries and course changes take effect
 The game opens on the home screen. Nothing is sent to the server until you pick a lobby.
 
 - **Find a lobby** lists open lobbies with their course and driver count. Type to search by name or course. The list refreshes every few seconds.
-- **Start a new lobby** takes a name of up to 24 characters, a starting course and a visibility. Listed lobbies can be found and joined by anyone who can open the game. Private lobbies never appear in the list. Share the lobby code or room link from the game menu instead.
+- **Start a lobby** takes a name of up to 24 characters, a starting course and a visibility. Listed lobbies can be found and joined by anyone who can open the game. Private lobbies never appear in the list. Share the lobby code or room link from the game menu instead.
 - **Free roam** joins the open session that everyone shares.
 - **Join with a code** takes the four-letter code of any lobby or race. The code is at the top of the Online tab in the game menu. You can paste a room link here too.
 
 A lobby closes when its last driver leaves. Lobby names are visible to anyone who can reach the game, and the list shows at most 50 lobbies. Links that already include a room open straight into that room. Use **Leave to home screen** in the game menu to come back. On a controller, use the D-pad to move, A to confirm and B to go back.
 
 Use **Fullscreen** on the home screen or under Settings in the game menu to fill the screen. Press it again to leave fullscreen, or use Escape on desktop. Some mobile browsers and embedded game windows do not support fullscreen; open the game in its own browser tab if the browser blocks it.
+
+Use **Text size** under Settings to make every menu Large or Largest. The setting is kept on each device. Menus also grow with the screen, and more on a TV.
 
 Use **Speed** under Settings to switch between MPH and KM/H. MPH is the default. The driving display and garage both follow it. Shown speeds are scaled to half of the physics speed, to match how fast the small cars look. This does not change how anything drives.
 
@@ -361,7 +363,7 @@ During a jump, the steering stick also tilts the car. Push it **left or right** 
 
 For the nose, pull the **left stick back** to raise the nose or push it forward to lower the nose. Keyboard: **Down arrow** raises the nose, **Up arrow** lowers it (use W/S for throttle separately). Phone: drag the **RC wheel down** to raise the nose or up to lower it. Air control responds immediately and strongly while the wheels and body are off the ground, so a short pull visibly corrects a nose dive. It is not auto-leveling: holding input keeps rotating past level. Release to stop requesting pitch torque; push the other way to counter rotation. The helicopter and the loop rail keep their existing handling.
 
-With a controller, LB and RB switch menu tabs. The D-pad or left stick selects inside the tab, A chooses and B closes.
+With a controller, LB and RB switch menu tabs. The D-pad or left stick selects inside the tab, A chooses and B closes. On a setting, left and right change the value. The foot of each menu shows the buttons it uses. On a TV remote, the arrows and OK reach everything and Back goes back.
 
 The first connected driver in each room hosts it. Open the game menu (Esc or Xbox Menu), select **Course** and pick **Kitchen Workshop**, **Playroom Speedway**, **Red Rock Pass**, **The Backyard** or **Proving Ground**. Everyone in the room moves to the new course. Use the D-pad and A on a controller. Drivers joining later load the current course. If the host leaves, the longest-connected remaining driver takes over. Empty rooms and server restarts reset the course to Kitchen Workshop.
 
@@ -377,7 +379,7 @@ Most of the Kitchen's other groceries, crockery and toys are adapted from [Googl
 
 ## Sound
 
-On iPad, tap the game once after opening it from the Home Screen. In **Settings → Display and sound**, turn **Sound** on and tap **Test sound** for a short tone. If it stays silent, check media volume and the selected output in Control Center. Older iPadOS releases may also require Silent Mode to be off.
+On iPad, tap the game once after opening it from the Home Screen. In **Settings → Sound**, turn **Sound** on, set the **Volume** and tap **Test sound** for a short tone. If it stays silent, check media volume and the selected output in Control Center. Older iPadOS releases may also require Silent Mode to be off.
 
 Sound starts after a click, tap or key press. Browsers do not count controller buttons, so when you play with a controller alone the game asks you to click or press any key once. To skip that in Chrome or Edge, open the site settings from the icon beside the address and set Sound or Media autoplay to Allow. Settings has a Sound switch, saved in this browser. Sound pauses in menus and the garage.
 
@@ -467,7 +469,7 @@ The transfer case stays locked. The RC solver samples the center and shoulders o
 
 ## Shared course physics and rescue · Phases 4–6
 
-The Home Assistant add-on runs one Jolt simulation per occupied kitchen. Drivers can knock over four loose cans, roll fruit and pencils and move books. Cones and trail signs tip over, and skewer flags bend. The four support cans stay fixed. The deck and approaches flex with truck weight. Each room shares object poses and bridge motion. Objects off the table respawn. The host can choose **Reset loose props** to restore the setup and clear cables. The course resets when the last driver leaves.
+The Home Assistant add-on runs one Jolt simulation per occupied kitchen. Drivers can knock over four loose cans, roll fruit and pencils and move books. Cones and trail signs tip over, and skewer flags bend. The four support cans stay fixed. The deck and approaches flex with truck weight. Each room shares object poses and bridge motion. Objects off the table respawn. The host can choose **Put everything back** in the Course tab to restore the setup and clear cables. The course resets when the last driver leaves.
 
 The server uses simplified truck shapes to push objects. Jolt runs vehicle dynamics on each player’s device. Tires can ride over moving books, pencils and fallen cans. Loose objects are not a fully two-way rigid-body simulation. Latency can affect contact. The older half of Red Rock Pass retains its original terrain.
 

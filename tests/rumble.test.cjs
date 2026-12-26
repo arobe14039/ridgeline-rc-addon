@@ -46,11 +46,11 @@ window.settings=()=>{show('settings');tick(1)}`
  await page.evaluate(()=>{pick(0);pads[0].buttons[7].value=1;tick(30)})
  assert.equal(await page.evaluate(()=>{settings();peak(3);return peak(60)}),0,'still in the menu')
  // Settings: each press changes the strength and shows it on the controller.
- assert.equal(await page.textContent('#rumble'),'Rumble · Full')
+ assert.equal(await page.textContent('#rumble b'),'Full')
  if(process.env.SHOTS){await page.locator('#rumble').scrollIntoViewIfNeeded();await page.screenshot({path:process.env.SHOTS+'/rumble-settings.png'})}
  const press=()=>page.evaluate(()=>{document.getElementById('rumble').click();return [document.getElementById('rumble').textContent,peak(30),localStorage.getItem('rumble')]})
  const low=await press(),off=await press(),full=await press()
- assert.deepEqual([low[0],off[0],full[0]],['Rumble · Low','Rumble · Off','Rumble · Full'])
+ assert.deepEqual([low[0],off[0],full[0]],['Rumble Low','Rumble Off','Rumble Full'])
  assert.ok(low[1]>.3&&low[1]<.45&&off[1]===0&&full[1]>.7,JSON.stringify([low,off,full]))
  assert.equal(full[2],'Full')
  await page.evaluate(()=>{document.getElementById('panel').close();pads[0].buttons[7].value=0;tick(2)})
@@ -59,7 +59,7 @@ window.settings=()=>{show('settings');tick(1)}`
  await page.keyboard.up('w')
  // A controller that cannot rumble says so and does no harm.
  await page.evaluate(()=>{window.kept=pads[0].vibrationActuator;pads[0].vibrationActuator=null;pads[0].buttons[7].value=1;tick(10);settings()})
- assert.equal(await page.textContent('#rumble'),'Rumble unavailable')
+ assert.equal(await page.textContent('#rumble b'),'Unavailable')
  assert.ok(await page.isDisabled('#rumble'))
  await page.evaluate(()=>{pads[0].vibrationActuator=kept;pads[0].buttons[7].value=0;document.getElementById('panel').close();tick(60)})
  // Two players: each crash reaches only that driver's controller.

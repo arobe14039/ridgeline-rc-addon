@@ -1,11 +1,24 @@
 # Changelog
 
-## 1.82.0
+## 1.83.0
 
 - New vehicle: the **Paper Plane**, after the DIY kits that turn a folded sheet of A4 into an RC plane. A black clip-on module holds the keel, with two propellers on side arms, struts taped under the wings, a foil battery with red leads and tall spoked wheels. An RC antenna is added.
 - The sheet is really folded in the game, so the flaps, locked corners and cut edges sit where they do on a real one. The paper bends under load and shivers in the wind.
 - It is the slowest and gentlest plane, lifts off within a few lengths and turns the tightest. It rests on its wheels and tail until it rolls.
 - It flies all ring trials, and races in the Flight Cup with stronger motors, level with the other two planes.
+
+## 1.82.0
+
+- Every menu is remade to one layout, after a comparison with console, Apple and TV guidelines. Text and buttons are larger, and grow with the screen. Phones, sideways phones, tablets, desktops, TVs and split screen each get an arrangement of their own.
+- **Drive** starts with Resume and one row for Recover, Back to camp, Rescue, Map and Camera. Trials, rock crawls and start points follow.
+- **Vehicle** shows what you drive at the top, with the garage and differentials beside it. The others are grouped by what they are for.
+- **Settings** has one row per setting with its value beside it, and opens from the home screen too. New: **Text size** and **Volume**.
+- The **map** fills the screen, with readable names that no longer overlap, and a key for the start lines.
+- The **garage** on a phone has pages for parts, stats and saved builds. The vehicle stays in view.
+- In the **race lobby** on a phone the cup comes first, then your car, then the drivers.
+- On the home screen, panels open beside the menu. A race room can be listed for anyone when you create it, so **Start a lobby** is only for free roam.
+- The foot of each menu shows the controller or keyboard buttons it uses. TV remotes work, including their Back button.
+- **Reset loose props** is now **Put everything back** in the Course tab.
 
 ## 1.81.0
 

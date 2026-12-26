@@ -68,7 +68,7 @@ export function createGarage(gl,resize,apply,prefix=''){
      const parts=read(i)
      button.setAttribute('aria-pressed',i===slot)
      button.setAttribute('aria-label','Slot '+(i+1)+(parts?' saved':' empty'))
-     button.textContent='0'+(i+1)+(parts?' ●':'')
+     button.textContent=i+1+(parts?' ●':'')
      return parts
    })
    $('gload').disabled=!builds[slot]
@@ -121,7 +121,7 @@ export function createGarage(gl,resize,apply,prefix=''){
    if(group!==category){
      group=category
      const label=document.createElement('small')
-     label.textContent=group.toUpperCase()
+     label.textContent=group
      $('glist').append(label)
    }
    const b=document.createElement('button')
@@ -195,8 +195,8 @@ export function createGarage(gl,resize,apply,prefix=''){
    }).join('')
    $('gstats').scrollTop=0
    const count=draft.filter((v,i)=>v!==saved.settings[i]).length
-   $('gstatus').textContent=count?count+' UNSAVED '+(count===1?'CHANGE':'CHANGES'):'SAVED BUILD'
-   if(stock)$('gstatus').textContent='APPLY KEEPS YOUR DRAFT'
+   $('gstatus').textContent=count?count+(count===1?' change':' changes')+' not applied yet':'This is what you drive now'
+   if(stock)$('gstatus').textContent='Factory parts. Your draft is kept.'
    fitVehicle(rig,model)
    const ride=model.droop-9.81/(model.spring*4)
    pose(rig,new T.Vector3(0,ride+model.radius,0),new T.Quaternion(),view===4||view===5?model.drive.lock:0,0,view===5?[model.bump,model.droop,model.droop,model.bump]:Array(4).fill(ride))
@@ -220,8 +220,8 @@ export function createGarage(gl,resize,apply,prefix=''){
    // The quad has its own bumper, racks and lights. The truck accessories do not fit it.
    const quad=base.body==='atv'
    buttons.forEach((b,i)=>b.hidden=quad&&i>15&&i<24||race&&[16,17,18,19,20,22,23].includes(i)&&!(i===20&&base.body==='midget')||wrapped&&!i||base.bike&&[6,9,10,11,21,24].includes(i))
-   for(const label of $('glist').querySelectorAll('small'))label.hidden=(race||quad)&&label.textContent==='ARMOR'||quad&&label.textContent==='BODY'
-   $('ghelp').textContent='DRAG TO ORBIT'+(hasUnderside(base)?' · DRAG UP TO LOOK UNDERNEATH':'')+' · SCROLL TO ZOOM'
+   for(const label of $('glist').querySelectorAll('small'))label.hidden=(race||quad)&&label.textContent==='Armor'||quad&&label.textContent==='Body'
+   $('gdrag').textContent='Drag to turn'+(hasUnderside(base)?', up to look underneath':'')+'. Scroll to zoom.'
    $('gname').textContent=quad?'POLARIS SPORTSMAN 570':base.body==='midget'?'1972 MG MIDGET':base.body==='gymkhana'?'GYMKHANA SUBARU STI':base.bike?'1987 KAWASAKI KDX200':race?'APEX 27':base.body==='jeep'?'SCX30 JEEP CJ-7':base.body==='wrangler'?'SCX30 JEEP WRANGLER':base.body==='k10'?'SCX30 CHEVROLET K10':'SUMMIT 01'
    name=$('gname').textContent
    document.body.classList.add('editing');root.hidden=false
@@ -237,6 +237,14 @@ export function createGarage(gl,resize,apply,prefix=''){
    gl.setClearColor(0,1);resize()
    if(save)apply(draft)
  }
+ // Small screens show the parts, the numbers or the saved builds, one at a time.
+ const pages=[...$('gtabs').children]
+ function page(name){
+   root.dataset.side=name
+   for(const b of pages)b.setAttribute('aria-pressed',String(b.dataset.side===name))
+ }
+ for(const b of pages)b.onclick=()=>page(b.dataset.side)
+ page('parts')
  $('greset').onclick=()=>edit(clean([]))
  $('gcancel').onclick=()=>close(false)
  $('gsave').onclick=()=>close(true)
@@ -295,7 +303,6 @@ export function createGarage(gl,resize,apply,prefix=''){
    }
  }
  function pad(hit,axes,dt){
-   $('ghelp').textContent='D-PAD PARTS · LS STATS · RS ORBIT · A APPLY · B CANCEL · X UNDO · Y RESET · LB STOCK · RB VIEW · VIEW SLOT · LS CLICK SAVE · RS CLICK LOAD'
    if(hit(1)||hit(9))return close(false)
    if(hit(0))return close(true)
    if(hit(8))slotButtons[(slot+1)%slotButtons.length].click()
