@@ -1,6 +1,6 @@
 // Trial HUD, start line and ghost cars. Rules and storage are in trials.js.
 import * as T from './node_modules/three/build/three.module.js'
-import {events,Lap,Watch,FAULT,medalOf,loadBest,saveBest,ghostAt,clock,gap,RATE} from './trials.js'
+import {events,Lap,Watch,FAULT,medalOf,goalOf,loadBest,saveBest,ghostAt,clock,gap,RATE} from './trials.js'
 import {createGates} from './gates.js'
 import {byCourse} from './stages.js'
 import {isWild} from './tuning.js'
@@ -54,6 +54,9 @@ export function createTrials({storage,times,dt,build,fit,pose,start}){
  }
  function record(){
    const parts=[best?'BEST '+clock(best.time)+(event.offroad?' '+medalOf(event,best).toUpperCase():''):'NO BEST YET']
+   // Lined up at the start, the medal to go for.
+   const goal=event.offroad&&!lap.running&&!lap.done&&goalOf(event,best)
+   if(goal)parts.push(goal[0].toUpperCase()+' '+Math.floor(goal[1]/60)+':'+String(goal[1]%60).padStart(2,'0'))
    if(event.offroad&&(lap.running||lap.done))parts.push((lap.running?lap.next-1+'/'+(event.gates.length-1)+' · ':'')+faultsOf(lap.faults).toUpperCase())
    $('trialBest').textContent=parts.join(' · ')
  }
@@ -95,7 +98,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start}){
    best=loadBest(localStorage,storage,event.id,sim.model.id)
    dress(OWN,sim.model.id,best)
    hud.hidden=false
-   label.textContent=event.offroad?'OFFROAD TRIAL · '+event.grade.toUpperCase():event.ring?'RING TRIAL':'TIME TRIAL'
+   label.textContent=event.offroad?(event.name+' · '+event.grade).toUpperCase():event.ring?'RING TRIAL':'TIME TRIAL'
    record();idle();board()
    start(event)
  }

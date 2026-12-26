@@ -656,7 +656,7 @@ const trials=createTrials({storage,times,dt:STEP,
  pose:(rig,p,q,...rest)=>rig.fly?rig.fly(p,q,1,1/60):pose(rig,p,q,...rest),
  build:(scene,id,settings)=>makeRig(scene,tune(fleet.find(m=>m.id===id),settings)),
  fit:(rig,id,settings)=>{if(!rig.fly){fitVehicle(rig,tune(fleet.find(m=>m.id===id),settings));fitKit(rig)}},
- start({start:point,ring}){
+ start({start:point,ring,offroad}){
    if(ring)return teleport({...point,strip:true})
    if(low)shift()
    // Queue behind the line when other drivers are waiting on it.
@@ -664,6 +664,8 @@ const trials=createTrials({storage,times,dt:STEP,
    for(let back=0;back<20;back+=4){
      const X=point.x+back*sin(point.a),Z=point.z+back*cos(point.a)
      if([...others.values()].some(o=>hypot(o.X-X,o.Z-Z)<3.4))continue
+     // The level ground behind a trial is short.
+     if(offroad&&(back>4||abs(terrainHeight(X,Z,Infinity)-terrainHeight(point.x,point.z,Infinity))>.3))break
      spot={...point,x:X,z:Z};break
    }
    teleport(spot);safe=[spot]

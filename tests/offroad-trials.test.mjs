@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {events,eligible,Lap,Watch,FAULT,medalOf,saveBest,loadBest} from '../ridgeline/app/trials.js'
+import {events,eligible,Lap,Watch,FAULT,medalOf,goalOf,saveBest,loadBest} from '../ridgeline/app/trials.js'
 import {STEP} from '../ridgeline/app/physics.js'
 import {fleet,racer,midget,gymkhana,sportsman,kdx,tallorder,cragjack,baron,skitter,comet} from '../ridgeline/app/models.js'
 import {pen,createStage} from '../ridgeline/app/stagekit.js'
@@ -44,6 +44,7 @@ test('a finished run keeps its faults and earns its medal',()=>{
  const [platinum,gold,silver]=event.medals
  assert.equal(medalOf(event,{time:platinum,faults:0}),'Platinum')
  assert.equal(medalOf(event,{time:platinum,faults:1}),'Gold')
+ assert.deepEqual([null,{time:gold+1},{time:gold},{time:1}].map(b=>goalOf(event,b)?.[0]),['Gold','Gold','Platinum',undefined])
  assert.equal(medalOf(event,{time:gold+.1,faults:0}),'Silver')
  assert.equal(medalOf(event,{time:silver+.1,faults:0}),'Bronze')
 })
@@ -67,4 +68,11 @@ test('a seesaw tips under a vehicle and returns when it leaves',()=>{
  assert.ok(near()>before+.3,'the near end rises: '+before+' to '+near())
  kit.reset();assert.ok(Math.abs(near()-before)<.02)
  assert.ok(tip)
+})
+test('drivers line up behind the first checkpoint',()=>{
+ for(const {start,gates:[g]} of trials){
+   const along=(start.x-g.x)*g.dx+(start.z-g.z)*g.dz
+   assert.ok(along<-1.5&&along>-4)
+   assert.ok(-Math.sin(start.a)*g.dx-Math.cos(start.a)*g.dz>.99,'facing it')
+ }
 })

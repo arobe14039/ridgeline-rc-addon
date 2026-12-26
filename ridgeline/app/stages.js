@@ -12,7 +12,11 @@ const skins={
  toys:{deck:'rulerwood',beam:'track',step:'block',bar:'crayon',drum:'drum',rock:'marble',tray:'crate',pad:'storybook',tip:'rulerwood'},
  yard:{deck:'board',beam:'timber',step:'cinder',bar:'log',rock:'stone',tray:'pallet',pad:'ply',tip:'ply'}
 }
-const trial=(id,course,name,grade,medals,p)=>({id,course,name,grade,medals,...p.done()})
+// Drivers line up a little behind the first checkpoint.
+const trial=(id,course,name,grade,medals,p)=>{
+ const s=p.done(),[g]=s.gates
+ return {id,course,name,grade,medals,start:{x:g.x-g.dx*2.4,z:g.z-g.dz*2.4,y:g.y+.8,a:Math.atan2(-g.dx,-g.dz)},...s}
+}
 
 // ---- Red Rock Pass ---------------------------------------------------------------------
 // Old mine timbers over the boulder field.

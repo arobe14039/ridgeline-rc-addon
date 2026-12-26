@@ -76,6 +76,12 @@ export function medalOf({medals},{time,faults=0}){
  return !faults&&time<=platinum?'Platinum':time<=gold?'Gold':time<=silver?'Silver':'Bronze'
 }
 
+// The next medal up from a best run, as a name and its time. Gold comes first.
+export function goalOf(event,best){
+ const have=best?medalOf(event,best):'',[platinum,gold]=event.medals
+ return have==='Platinum'?null:have==='Gold'?['Platinum',platinum]:['Gold',gold]
+}
+
 // Fraction of the step at which a car moving from a to b crosses, or -1.
 export function crossing(gate,a,b){
  if(gate.radius){
