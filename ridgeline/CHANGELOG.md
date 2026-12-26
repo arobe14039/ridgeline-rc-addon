@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.99.1
+
+- Flying hoops, trial pointers and ghosts are made ready behind the loading screen, so the first one no longer causes a short hitch.
+
 ## 1.99.0
 
 **Kitchen Grand Prix, second round.**

@@ -29,6 +29,7 @@ export function createGates(){
    post.down=down
  }
  return {
+   samples:()=>[new T.Mesh(pointer.geometry,pointer.material)],
    // Draw the start gates of every crawl on a course.
    roam(events,scene,ground){
      for(const {group} of sets.values())group.removeFromParent()

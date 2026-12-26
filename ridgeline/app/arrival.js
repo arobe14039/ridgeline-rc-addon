@@ -83,10 +83,11 @@ export async function upload(gl,scene,{pause,going,progress}){
    start=performance.now()
  }
 }
-// Shows a scene whole for one picture: what is out of view, far off or hidden
-// would otherwise load when it first appears. Returns how to put it back. Lights
-// stay as they are, because every shader depends on how many there are.
-export function showAll(scene){
+// Shows a scene whole for one picture, with samples of what can join it later.
+// What is out of view, far off, hidden or not there yet would otherwise load when
+// it first appears. Returns how to put it back. Lights stay as they are, because every shader depends on how many there are.
+export function showAll(scene,samples=[]){
+ if(samples.length)scene.add(...samples)
  const culled=[],hidden=[]
  const lit=o=>{let found=false;o.traverse(c=>{found||=!!c.isLight});return found}
  ;(function walk(o){
@@ -97,5 +98,5 @@ export function showAll(scene){
    if(o.frustumCulled){o.frustumCulled=false;culled.push(o)}
    for(const child of o.children)walk(child)
  })(scene)
- return ()=>{for(const o of culled)o.frustumCulled=true;for(const o of hidden)o.visible=false}
+ return ()=>{if(samples.length)scene.remove(...samples);for(const o of culled)o.frustumCulled=true;for(const o of hidden)o.visible=false}
 }
