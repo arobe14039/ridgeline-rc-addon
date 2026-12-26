@@ -116,7 +116,7 @@ body:has(#trial:not([hidden])) #cableStatus{top:calc(var(--t) + 118px)}
 #raceLap{display:block;min-width:118px;font-size:26px;line-height:1}#raceTime{font:700 16px A;font-variant-numeric:tabular-nums;color:#dfe6ed}
 #raceNote{margin-top:8px;font:700 16px A}#raceNote:not(:empty){padding:7px 14px;border-radius:9px;background:var(--plate);white-space:nowrap}#raceNote[data-tone=bad]{color:#ffc09a}
 #raceNews{margin-top:7px;padding:7px 14px;border-radius:9px;background:var(--plate);font:700 15px A;white-space:nowrap}#raceNews[data-tone=bad]{background:#7d2413e8}#raceNews[data-tone=good]{background:#1d5a35e8}
-@media(max-width:900px){body:not(.touch):not(.duo) #raceNews{max-width:calc(100vw - 448px);white-space:normal;text-align:center}}
+@media(max-width:900px){body:not(.touch):not(.duo) :is(#raceNote,#raceNews){box-sizing:border-box;width:max-content;max-width:calc(100vw - 448px);white-space:normal;text-align:center}}
 /* The item a driver holds. It sits by the right thumb, over the map or the pedals. */
 #itemSlot{position:absolute;right:var(--r);bottom:calc(var(--b) + 172px);width:96px;display:grid;justify-items:center;pointer-events:none}
 #raceItem[hidden]{display:none}#raceItem{position:relative;width:96px;height:96px;padding:0;border:2px solid #ffffff40;border-radius:18px;background:linear-gradient(#1c2530e0,#0d131ae0);box-shadow:0 6px 18px #0007;pointer-events:auto;touch-action:none;opacity:1}
