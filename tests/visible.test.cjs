@@ -3,7 +3,7 @@
 // counts as seen when hiding its model changes the picture.
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
-const ids=['summit-01','cj5-1976','kestrel-h1','apex-27','scx30-k10','swift-a1','mg-midget-1972','gymkhana-sti','sportsman-570','kdx200-1987','balsa-biplane','scx30-rubicon']
+const ids=['summit-01','cj5-1976','kestrel-h1','apex-27','scx30-k10','swift-a1','mg-midget-1972','gymkhana-sti','sportsman-570','kdx200-1987','balsa-biplane','scx30-rubicon','paper-plane']
 const chosen=process.env.VEHICLES?.split(',')??ids
 ;(async()=>{
  const b=require('./driver.cjs')(await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']}))

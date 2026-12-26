@@ -2,14 +2,14 @@
 // the grid, boost hoops, slipstreams, contact and the racing pilot. No renderer
 // or DOM imports.
 import {pass,aim,PILOT} from './rings.js'
-import {flight,balsa} from './wings.js'
+import {flight,balsa,paper} from './wings.js'
 const {hypot,sin,cos,atan2,min,max,round,abs}=Math
 const clamp=(x,l,h)=>max(l,min(h,x))
 
 // ---- The planes -----------------------------------------------------------------
-// Off the shelf the biplane is a quarter slower, which no pilot can make up. A
-// racing motor brings its laps level: it still turns tighter and tops out lower.
-const race={'swift-a1':flight,'balsa-biplane':{...balsa,thrust:16.6,drag:.0455}}
+// Off the shelf the biplane and the paper plane are far slower, which no pilot can
+// make up. Racing motors bring their laps level: they still turn tighter and top out lower.
+const race={'swift-a1':flight,'balsa-biplane':{...balsa,thrust:16.6,drag:.0455},'paper-plane':{...paper,thrust:17,drag:.047}}
 export const raceFlight=id=>race[id]??flight
 
 // ---- The grid ---------------------------------------------------------------------

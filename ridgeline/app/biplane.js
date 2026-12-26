@@ -159,7 +159,7 @@ function profile(points,thick,names,z0,y0){
  return [g,rim]
 }
 // Broad moulded paddle blade, square at the tip, twisted along its length.
-function paddle(R){
+export function paddle(R){
  const rows=Array.from({length:25},(_,j)=>{
    const f=j/24,r=mix(.12,R,f),e=max(0,(f-.9)/.1)
    const chord=(f<.12?mix(.2,.3,f/.12):.3+.66*sin(min(1,(f-.12)/.55)*PI/2)-.16*max(0,(f-.67)/.33)**2)*sqrt(max(.03,1-e**2.6)),turn=1.02-.62*f,t=.1*(1-.62*f)

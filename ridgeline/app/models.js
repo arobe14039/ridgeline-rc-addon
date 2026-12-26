@@ -151,4 +151,4 @@ export const kdx=defineVehicle({
 })
 // Stable multiplayer IDs, including the existing aircraft at index 2.
 export const fleet=[summit,cj7,k10,wrangler]
-export const vehicles=[summit,cj7,{...summit,id:'kestrel-h1',body:'heli'},racer,k10,{...summit,id:'swift-a1',body:'plane'},midget,gymkhana,sportsman,kdx,{...summit,id:'balsa-biplane',body:'plane'},wrangler]
+export const vehicles=[summit,cj7,{...summit,id:'kestrel-h1',body:'heli'},racer,k10,{...summit,id:'swift-a1',body:'plane'},midget,gymkhana,sportsman,kdx,{...summit,id:'balsa-biplane',body:'plane'},wrangler,{...summit,id:'paper-plane',body:'plane'}]

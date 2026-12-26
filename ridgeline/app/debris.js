@@ -202,6 +202,7 @@ export async function createDebris(items,{ground,posts=[],slabs=[]}){
  function carShape(model){
    const b=outline(model),mid=(b.rear-b.front)/2,half=(b.rear+b.front)/2
    if(model.id==='balsa-biplane')return [['box',[.08,.1,half],[0,0,mid]],['box',[b.w,.04,.3],[0,.1,.04]],['box',[b.w,.04,.3],[0,.62,.06]],['sphere',[.1],[-.47,-.78,-.8]],['sphere',[.1],[.47,-.78,-.8]]]
+   if(model.id==='paper-plane')return [['box',[.05,.16,half],[0,.16,mid]],['box',[1,.04,.62],[0,.38,.85]],['box',[.76,.08,.14],[0,-.21,0]],['sphere',[.18],[-.38,-1.08,-.03]],['sphere',[.18],[.38,-1.08,-.03]]]
    if(model.body==='plane')return [['box',[.3,.36,half],[0,-.02,mid]],['box',[b.w,.05,.34],[0,.06,.05]],['sphere',[.16],[-.55,-.44,-.35]],['sphere',[.16],[.55,-.44,-.35]]]
    if(model.body==='heli')return [['box',[b.w,.86,half],[0,.06,mid]]]
    const w=model.droop-9.81/(4*model.spring),wide=model.halfWidth??max(model.track,model.rearTrack??0)/2,low=-min(.12,w*.5)
