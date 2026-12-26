@@ -291,7 +291,7 @@ function build(){
  for(const z of [-AXLE,AXLE]){const axle=disc(p,m.satin,0,HUB-.6,z,1.5,38,14);axle.rotation.set(0,0,PI/2)}
  // Recessed black grille with a bright surround and the octagon in the middle.
  const inner=mouth.map(([x,y,z])=>[x*.985,MOUTH[1]+(y-MOUTH[1])*.94,z+3.4])
- sheet(p,m.black,[mouth,inner].map(r=>[...r,r[0]])).material=m.lip??=mat(0x0c0c0d,.1,.5,{side:T.DoubleSide})
+ sheet(p,m.black,[mouth,inner].map(r=>[...r,r[0]])).material=m.lip??=mat(0x060607,0,.95,{side:T.DoubleSide})
  const edge=[...mouth,mouth[0]]
  line(m.chrome,.33,edge.filter((_,i)=>i%2===0||i===edge.length-1).map(([x,y,z])=>[x*.99,MOUTH[1]+(y-MOUTH[1])*.98,z-.05]))
  // Egg-crate bars, the bright inner frame and the octagon.
