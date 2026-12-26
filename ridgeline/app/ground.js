@@ -2,6 +2,7 @@
 import {rallyRoad} from './rally.js'
 import {deckAt,floorAt,rug,blanket,bed,beanBag,pillow} from './playroom.js'
 import {offroadSurface,south} from './offroad.js'
+import {kitchen as grandprix} from './grandprix.js'
 import {stackAt,relief,soil,lap,laneHalf,patio,pool,fence} from './yard.js'
 const {abs,max,hypot}=Math
 const inside=(o,x,z)=>abs(x-o.x)<o.w/2&&abs(z-o.z)<o.d/2
@@ -30,7 +31,8 @@ const courses=[
    if(top>relief(x,z)+.05)return hypot(x-pool.x,z-pool.z)<16?'plastic':abs(x-60)<20&&z<26?'stone':'wood'
    if(hypot(x,z)<14||inside(patio,x,z))return 'stone'
    return abs(lap(x,z).off)<laneHalf+.6||soil(x,z)>.5||max(abs(x),abs(z))>fence?'dirt':'grass'
- }
+ },
+ (x,z)=>grandprix.materialAt(x,z)
 ]
 // y is the chassis height, for bridges. height(x, z) is the course's ground.
 export const groundAt=(course,x,z,y,height)=>courses[course]?.(x,z,y,height)??'dirt'

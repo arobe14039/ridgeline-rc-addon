@@ -29,7 +29,7 @@ const FULL=1.34
 // the lap and place across the road, clear of jumps and sharp bends.
 const strips=[[[116,0],[284,0],[344,0]],[[78,0],[180,1.6],[374,0]],[[42,0],[285,0],[545,0],[745,0],[900,0],[1045,0],[1300,0]],null,[[14,0],[148,1.6],[240,0]]]
 export const PAD={wide:1.5,long:1.7}
-export const pads=strips.map((list,course)=>list?.map(([d,side])=>({...roadSpot(tracks[course],d,side),d,flat:course!==2})))
+export const pads=tracks.map((track,course)=>(track?.pads??strips[course])?.map(([d,side])=>({...roadSpot(track,d,side),d,flat:course!==2})))
 
 export function createKart({random=Math.random}={}){
  let course=-1,bot=false
@@ -137,6 +137,11 @@ export function createKart({random=Math.random}={}){
      if(!wake)draft=max(0,draft-dt/DRAFT.fade)
      else if(towed&&!left)draft=min(1,draft+dt/DRAFT.time)
      if(draft===1){draft=wake=0;boost(1.5,.95,'draft')}
+     // ---- Sugar beside the road
+     if(grounded&&!left&&!bike&&tracks[course]?.layout?.rough(p.x,p.z)){
+       const most=top*.6
+       if(pace>most){const k=exp(-2.6*dt);v.x*=k;v.z*=k}
+     }
      // ---- Push
      if(left>0&&!lost&&up.y>.5){
        const along=v.dot(nose)

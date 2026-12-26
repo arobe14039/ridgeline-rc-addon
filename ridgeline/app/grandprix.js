@@ -1,0 +1,85 @@
+// The Kitchen Grand Prix: a track for race mode only, in the Kitchen's own
+// style. Layout, surfaces and contact; grandprixscape.js draws it.
+// Distances run from the start line. One unit is about 3.5 cm.
+import {layTrack} from './racetrack.js'
+import {wildlife} from './clutter.js'
+const {abs,max,sin,cos}=Math
+export const COURSE=5
+// The toaster stands in the middle of the road, in a stretch twice as wide.
+export const toaster={from:166,to:178,half:4.4}
+export const kitchen=layTrack({
+ bounds:{x0:-130,x1:124,z0:-100,z1:90},
+ start:[-26,66],
+ corners:[[98,66,30],[94,-66,21],[51,-66,21],[55,23,22],[8,31,22],[4,-66,21],[-38,-66,21],[-34,-12,15],[-98,-22,20],[-104,30,22],[-84,66,20]],
+ wide:[[0,9],[85,9],[110,9.5],[140,9],[163,14],[181,14],[208,9],[250,9.5],[300,8.5],[330,9],[370,10],[405,9],[420,8.2],[452,8.2],[480,9.5],[520,9],[548,8.6],[600,9],[630,8.4],[655,8.4],[680,9.5],[715,9]],
+ // Sugar: narrow outside, wide inside the bends for whoever has a boost to spare.
+ left:[[0,1.8],[218,1.8],[236,4.2],[274,4.2],[292,1.8],[455,1.8],[474,4],[514,4],[530,1.8],[664,1.8],[680,3.4],[698,1.8]],
+ right:[[0,1.8],[334,1.8],[352,4.4],[392,4.4],[410,1.8],[532,1.8],[542,2.6],[558,2.6],[570,1.8]],
+ lift:[[0,.3],[90,.3],[140,3],[196,3],[242,-4.6],[266,-4.6],[306,.4],[438,.4],[470,2.6],[510,2.6],[548,.3]],
+ bank:[[88,0],[106,2.4],[130,2.4],[148,0],[212,0],[238,5],[270,5],[298,0],[330,0],[352,-2.4],[392,-2.4],[412,0],[454,0],[476,3.8],[510,3.8],[530,0],[534,0],[544,-1.7],[558,-1.7],[570,0],[584,0],[596,2],[614,2],[628,0],[658,0],[674,2.6],[694,2.6],[712,0]],
+ // Off the chopping board into the tablecloth bend.
+ ramps:[[300,315,1.3,331]],
+ humps:[[630,.75,3.4],[641,.85,3.4],[652,.75,3.4]],
+ islands:[[toaster.from,toaster.to,toaster.half,-1]]
+})
+// [distance, place across the road]. Pads boost, so each asks for something.
+export const pads=[[34,-5],[34,5],[172,9.4],[256,6.2],[298,-3.4],[298,3.4],[416,0],[492,6.4],[572,-4.5],[574,4.5],[708,0],[728,-5],[728,5]]
+// [distance, first and last place across, how many].
+export const boxes=[[62,-6.5,6.5,6],[172,-11.5,-7,3],[284,-5.6,5.6,5],[432,-6,6,6],[590,-6,6,6],[668,-5.6,5.6,5]]
+export const cogs=[[20,0],[78,-4],[104,-5],[124,-6],[150,5],[190,-3],[214,0],[238,-5.5],[322,0],[346,5],[366,6],[386,5],[442,0],[470,-5.5],[504,-6],[532,4],[546,5],[602,-5],[624,3],[646,0],[684,-6],[718,-3.4]]
+
+// ---- What the road is made of, from where on ----------------------------------
+// [from, name, note, surface, sound under the tires]
+export const sections=[
+ [0,'Chalk Straight','Start and finish','slate','stone'],[98,'Breadboard Sweep','Banked left','board','wood'],
+ [203,'The Sink','180 round the tap','steel','plastic'],[296,'Breadboard Jump','Trick off the end','board','wood'],
+ [328,'Tablecloth Turn','Long drift right','cloth','carpet'],[411,'Cereal Tunnel','Under the shelf','slate','stone'],
+ [455,'The Hob','Banked round the fire','iron','stone'],[529,'Peppercorn','Tight right','board','wood'],
+ [582,'Flour Drifts','Rollers','flour','dirt'],[663,'Chalk Straight','Home','slate','stone']
+]
+export const sectionAt=d=>sections.findLast(s=>s[0]<=d)??sections[0]
+const middle=i=>{const from=sections[i][0],to=sections[i+1]?.[0]??kitchen.length;return kitchen.path.findLast(p=>p.distance<=(from+to)/2)}
+export const places=sections.slice(0,-1).map(([,name,note],i)=>{const p=i?middle(i):kitchen.path[60];return [name,p.x,p.z,note]})
+export const regionAt=(x,z)=>{const s=kitchen.near(x,z);return s?[sectionAt(s.p.distance)[1]]:['The Counter']}
+
+// ---- The counter, for the map, the camera and the sounds ------------------------
+const {bounds}=kitchen,chart={slate:[62,70,78],board:[196,146,88],steel:[150,166,176],cloth:[188,62,56],iron:[44,46,52],flour:[226,214,196]}
+kitchen.chart={extent:130,z:(bounds.z0+bounds.z1)/2}
+kitchen.outside=(x,z,pad=1)=>x<bounds.x0+pad||x>bounds.x1-pad||z<bounds.z0+pad||z>bounds.z1-pad
+kitchen.colorAt=(x,z)=>{
+ if(kitchen.outside(x,z,0))return null
+ const s=kitchen.near(x,z),off=s?abs(s.off):99
+ if(!s||off>max(s.p.left,s.p.right)||s.off>s.p.right||-s.off>s.p.left)return [146,104,66]
+ return off>s.p.half?[238,226,206]:chart[sectionAt(s.p.distance)[3]]
+}
+kitchen.materialAt=(x,z)=>{const s=kitchen.near(x,z);return !s?'wood':abs(s.off)>s.p.half?'dirt':sectionAt(s.p.distance)[4]}
+
+// ---- Things in the way -----------------------------------------------------------
+export const beside=(d,side=0)=>{
+ const {length,path}=kitchen,at=(d%length+length)%length,p=path.findLast(p=>p.distance<=at)
+ return {x:p.x-p.dz*side,z:p.z+p.dx*side,y:kitchen.level(p,side),dx:p.dx,dz:p.dz,turn:Math.atan2(-p.dx,-p.dz),p}
+}
+// Round the toaster, so that a car slides off its rounded ends.
+export const posts=[0,.25,.5,.75,1].map(t=>{const {x,z}=beside(toaster.from+(toaster.to-toaster.from)*t);return [x,z,3.9,8]})
+// Loose things on the sugar and round the toaster. A car sends them flying.
+const cone=(d,side)=>{const {x,z}=beside(d,side);return {kind:'cone',x,z,mass:.07,core:.2,friction:.7,shapes:[['box',[.43,.06,.43],[0,.06,0],5],['cylinder',[.31,.25],[0,.43,0]],['cylinder',[.3,.12],[0,1.04,0]]]}}
+const cube=(d,side,k)=>{const {x,z,turn}=beside(d,side),h=.42;return {kind:'sugar',x:x+.03*k,z,lift:h+k*h*2,turn:turn+k*.7+d,mass:.05,core:0,friction:.7,shapes:[['box',[h-.01,h-.01,h-.01],[0,0,0]]]}}
+const pile=(d,side)=>[cube(d-.5,side,0),cube(d+.5,side,0),cube(d,side,1)]
+export const loose=[
+ ...[[158,0],[156,-1.6],[156,1.6],[186,0]].map(([d,s])=>cone(d,s)),
+ ...[[243,-11.5],[262,-11.5],[357,12.4],[372,12.4],[386,12.4],[482,-11.6],[496,-11.6],[508,-11.6]].flatMap(([d,s])=>pile(d,s)),
+ ...[546,553,560].flatMap(d=>pile(d,-9.6))
+]
+
+// ---- What moves round the track -----------------------------------------------------
+export const life=wildlife({
+ rails:{x:-62,r:7,z0:22,z1:34},
+ flights:{
+   redplane:t=>[62*sin(t*.17),17+3*sin(t*.31),4+58*sin(t*.34+.5)],
+   woodplane:t=>[-58+34*cos(t*.17),16+2*sin(t*.4),6+30*sin(t*.17)],
+   dart:t=>[26+40*cos(t*.29),13+2.6*sin(t*.58+1)+.7*sin(t*1.9),36+22*sin(t*.29)]
+ },
+ rounds:[[[31,5.4,6],[27,2.6,-6],[35,2.6,-12]],[[-40,3.4,40],[-28,3.4,34],[-18,3,42]],[[75,2.6,20],[78,4.2,2],[73,2.8,-12]],[[31,5.4,6],[33,3,-24],[29,2.6,-16]]],
+ hives:[[31,6,6],[31,6,6],[31,6,6],[75,4,20],[75,4,20],[-28,4,34],[-28,4,34]],
+ steam:[[31,5.2,7],[-17,5.4,-38]]
+})

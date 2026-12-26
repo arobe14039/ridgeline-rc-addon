@@ -239,20 +239,20 @@ test('computer drivers race '+tracks[course].name+' in the '+cups[cup].name+' wi
 
 // ---- The room --------------------------------------------------------------------------------
 test('the host can switch items off, and a race with them tells everyone',()=>{
- let time=1e6;const r={course:1,drivers:new Set()},race=createRace(r,{now:()=>time,move:c=>{r.course=c}})
+ let time=1e6;const on=cups[0].races[0].course,r={course:on,drivers:new Set()},race=createRace(r,{now:()=>time,move:c=>{r.course=c}})
  const join=id=>{const s={id,name:'D'+id,state:null,lastUpdate:0};r.drivers.add(s);race.join(s,'seat-token-'+id);return s},a=join(1),b=join(2)
  race.message(b,{items:false});assert.equal(race.snapshot().items,true)
  const start=()=>{for(const s of [a,b])race.message(s,{setup:[0,0,0,0],ready:true});for(const s of [a,b])race.message(s,{loaded:true});time+=30;race.tick();time+=TIMES.count;race.tick();assert.equal(race.phase,'race')}
- start();const spot=boxes[1][1],state=Array(54).fill(0);state[1]=spot.x;state[2]=spot.z;a.state=state
+ start();const spot=boxes[on][1],state=Array(54).fill(0);state[1]=spot.x;state[2]=spot.z;a.state=state
  time+=33;const news=race.things();assert.deepEqual(news.gone,[1]);assert.ok(news.cars[1].item)
  race.message(a,{use:true});assert.ok(race.allThings.cars[1].item,'not before the parcel is open')
  // Purple sparks reach the others, nonsense does not.
  race.message(a,{look:[4,1,1]});race.message(a,{look:[9,0,0]});time+=33;race.things();assert.deepEqual(race.allThings.cars[1].look,[4,1,1])
  const c=join(3);race.message(c,{use:true});assert.ok(race.allThings.gone.length)
- const off=createRace({course:1,drivers:new Set([a])},{now:()=>time,move(){}});off.join(a,'seat-token-9');off.message(a,{items:false,setup:[0,0,0,0],ready:true})
+ const off=createRace({course:on,drivers:new Set([a])},{now:()=>time,move(){}});off.join(a,'seat-token-9');off.message(a,{items:false,setup:[0,0,0,0],ready:true})
  assert.equal(off.snapshot().items,false);
  off.message(a,{loaded:true});time+=30;off.tick();time+=TIMES.count;off.tick();assert.equal(off.phase,'race')
  // Cogs stay, boxes do not.
- const wheel=cogs[1][0];a.state=Object.assign(Array(54).fill(0),{1:boxes[1][1].x,2:boxes[1][1].z});time+=33;assert.deepEqual(off.things().gone,[])
+ const wheel=cogs[on][0];a.state=Object.assign(Array(54).fill(0),{1:boxes[on][1].x,2:boxes[on][1].z});time+=33;assert.deepEqual(off.things().gone,[])
  a.state=Object.assign(Array(54).fill(0),{1:wheel.x,2:wheel.z,52:1});time+=33;const rest=off.things();assert.deepEqual(rest.cogs,[0]);assert.equal(rest.cars[1].cogs,1);assert.equal(rest.cars[1].item,undefined)
 })

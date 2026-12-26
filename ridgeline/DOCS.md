@@ -56,8 +56,8 @@ These rooms do not appear in the lobby list. To let anyone find your race, pick 
 
 | Cup | Tracks | Vehicles |
 |---|---|---|
-| Speed Cup | Kitchen Cup, Backyard Scramble and Red Rock Rally with 3 laps each, Playroom Speedway with 1 | Gymkhana Subaru, Apex 27, MG Midget, KDX200 |
-| Truck Cup | Kitchen Cup, Backyard Scramble and Red Rock Rally with 3 laps each | Summit 01, Jeep CJ-7, Jeep Wrangler, Chevrolet K10, Sportsman 570 |
+| Speed Cup | Kitchen Grand Prix, Backyard Scramble and Red Rock Rally with 3 laps each, Playroom Speedway with 1 | Gymkhana Subaru, Apex 27, MG Midget, KDX200 |
+| Truck Cup | Kitchen Grand Prix with 2 laps, Backyard Scramble and Red Rock Rally with 3 laps each | Summit 01, Jeep CJ-7, Jeep Wrangler, Chevrolet K10, Sportsman 570 |
 | Flight Cup | Countertop, Backyard, Canyon, Training and Bedroom Rings with 3 laps each | Swift A1, Balsa Biplane, Paper Plane |
 
 The host picks the cup. Choose a vehicle and it drives onto a turntable, ready to be built. There are four reels side by side: **Color**, **Wheels**, **Rear** and **Front**. Each spins up and down without end. Whatever stops in the frame is fitted to the car at once.
@@ -90,6 +90,24 @@ Races on wheels have a handling of their own. Free roam and time trials are not 
 | Gold cogs | Each one raises your top speed a little, up to ten. A hit makes you drop three |
 
 There is no brake button to hit by mistake: **Drift** never slows the car, and reverse still brakes. Trucks race about 70 percent faster than they drive off road. Drivers far behind get up to 8 percent more speed. On a touch screen the car holds the throttle by itself. Switch that off with **Auto throttle** in **Settings**. Each track has its own **race music**, which speeds up on the last lap. You can turn it off under **Sound**.
+
+### Kitchen Grand Prix
+
+This track is built for races and only opens in race mode. The Kitchen Cup in free roam, its time trial and its best times stay as they were. The road is nearly twice as wide as the Kitchen Cup all the way, with tube barriers that turn a car back along the road instead of stopping it.
+
+| Part | What to do there |
+|---|---|
+| Chalk Straight | Rocket start, two boost pads near the barriers and the first row of boxes |
+| Breadboard Sweep | A long banked left. Then pick a side of the toaster: boxes on the left, a boost pad on the right |
+| The Sink | Down into the basin and 180 degrees around the running tap. Hold one drift all the way |
+| Breadboard Jump | Off the end of the board. Tap **Drift** in the air for a trick |
+| Tablecloth Turn | The longest drift of the lap, to the right |
+| Cereal Tunnel | Between the packets, with a full row of boxes |
+| The Hob | A banked left around the gas ring |
+| Peppercorn | The tightest bend, to the right |
+| Flour Drifts | Three rollers with a jump on each |
+
+Spilled sugar lies inside the bends. It slows a car down, so it is a shortcut only with a boost to spare.
 
 ### Flight races
 
@@ -448,7 +466,7 @@ The Kitchen's offroad end uses Poly Haven's CC0 scans [CheeseBox 01](https://pol
 
 The Kitchen's coffee cans and oranges are adapted from the scans 002_master_chef_can and 017_orange in the [Yale-CMU-Berkeley (YCB) Object and Model Set](https://registry.opendata.aws/ycb-benchmarks), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: simplified shapes, lamp reflections removed from the pictures, colors adjusted, peel texture added, and the can's label replaced with a made-up one. The tires use Poly Haven's CC0 scan [old tyre](https://polyhaven.com/a/old_tyre). `tools/build-kitchen-props.py` builds them, then `tools/relabel.mjs` prints the label.
 
-Most of the Kitchen's other groceries, crockery and toys are adapted from [Google Scanned Objects](https://research.google/blog/scanned-objects-by-google-research-a-dataset-of-3d-scanned-common-household-items/) by Google Research, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Its soup, tuna and meat cans, mustard, sugar, gelatin box and puzzle cube are from the YCB set above, and its cakes, kiwi, pomegranate and avocado are CC0 scans from Poly Haven. Changes: simplified shapes, smaller pictures, some sets split into single toys, some sizes changed, all packaging replaced with made-up brands, and maker names, logos and characters removed from the toys and crockery. `tools/build-larder.mjs` lists every scan by name. The new labels are drawn by `tools/label-art.js` and put on by `tools/relabel.mjs`. Every product name on the five courses is made up.
+Most of the Kitchen's other groceries, crockery and toys are adapted from [Google Scanned Objects](https://research.google/blog/scanned-objects-by-google-research-a-dataset-of-3d-scanned-common-household-items/) by Google Research, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The toaster, bowl and kitchen tools on the Kitchen Grand Prix are from the same set, and its brass pans are CC0 scans from Poly Haven. The Kitchen's soup, tuna and meat cans, mustard, sugar, gelatin box and puzzle cube are from the YCB set above, and its cakes, kiwi, pomegranate and avocado are CC0 scans from Poly Haven. Changes: simplified shapes, smaller pictures, some sets split into single toys, some sizes changed, all packaging replaced with made-up brands, and maker names, logos and characters removed from the toys and crockery. `tools/build-larder.mjs` lists every scan by name. The new labels are drawn by `tools/label-art.js` and put on by `tools/relabel.mjs`. Every product name on the five courses is made up.
 
 ## Sound
 

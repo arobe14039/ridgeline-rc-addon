@@ -1,13 +1,14 @@
 // The screen that covers a change of course, and the last loading steps behind
 // it. game.js runs the change itself (`travel`).
 import * as T from './node_modules/three/build/three.module.js'
-const pictures=['red-rock','workshop','playroom','proving','backyard']
+const pictures=['red-rock','workshop','playroom','proving','backyard','grandprix']
 const tips=[
  ['Shift into 4L for rock climbs, and back to 4H for open ground.','The rally track is south, through the pass behind Dry Lake.','Look for the pins in the sky. Each one marks a challenge.'],
  ['The Flour Alps are easier in 4L with a steady throttle.','The Spud Quarry, the sink and the Chopping Block lie past Pantry Pass.','In the air, tilt the car to match the landing.'],
  ['Hold the throttle all the way through the loop.','Line up early for the Gap Jump.','Launch from the bed down the Mega Drop.'],
  ['Each lane tests one part of the handling.','Try the same lane in 4H and in 4L.'],
- ['Keep your momentum up in the Hog Wallow.','The paddling pool washes off the mud.','Shift to 4L for the hill, the rocks and the planks.']
+ ['Keep your momentum up in the Hog Wallow.','The paddling pool washes off the mud.','Shift to 4L for the hill, the rocks and the planks.'],
+ ['Hold a drift all the way round the sink for the longest boost.','Pass the toaster on the right for a boost pad, on the left for item boxes.','Sugar slows you down, unless you are boosting.']
 ]
 const wait=ms=>new Promise(r=>setTimeout(r,ms))
 // Gives up waiting after `ms`, so nothing can hold a player on the screen.

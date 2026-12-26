@@ -138,7 +138,7 @@ test('a full cup: ready, load, count, race, points, final and back to the lobby'
  })
  assert.deepEqual([t.row(1).points,t.row(2).points],[40,32])
  t.wait(TIMES.final)
- assert.equal(t.race.phase,'lobby');assert.equal(t.row(1).points,0);assert.equal(t.r.course,1)
+ assert.equal(t.race.phase,'lobby');assert.equal(t.row(1).points,0);assert.equal(t.r.course,cups[0].races[0].course)
  assert.equal(t.race.snapshot().drivers.length,2)
 })
 test('gates must come in order and the clock cannot be bent far',()=>{
