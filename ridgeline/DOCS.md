@@ -168,6 +168,8 @@ Open the Ridgeline RC page in Home Assistant, turn on **Show in sidebar** and pi
 - **Sales**: every payment, with refunds and a download.
 - **Playing now**, **Best times**, **Settings** and **Activity**.
 
+While locks are on, what is **For sale** is not in the vehicle and course lists of a player who does not own it. It is in the **Shop**, on the home screen and in the Vehicle and Course tabs. The Shop shows each pack with pictures and its price. What you buy joins the lists right away. With **Testers only**, just the accounts you mark as testers get the Shop. All others keep everything for free.
+
 Races still visit a course that is for sale. A driver who has unlocked a course can take the whole room there.
 
 ### Turning payments on
