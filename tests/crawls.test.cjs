@@ -80,7 +80,8 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  await shot('crawl-menu')
  await page.setViewportSize({width:390,height:780})
  await shot('crawl-menu-phone')
- assert.ok(await page.evaluate(()=>[...document.querySelectorAll('#crawls button')].every(b=>b.scrollWidth<=b.clientWidth)))
+ // The menu resizes with the next layout.
+ await page.waitForFunction(()=>[...document.querySelectorAll('#crawls button')].every(b=>b.scrollWidth<=b.clientWidth),null,{timeout:5000})
  await page.setViewportSize({width:1280,height:720})
  await page.click('[data-tab=vehicle]')
  // The drift racer is not offered a crawl.
