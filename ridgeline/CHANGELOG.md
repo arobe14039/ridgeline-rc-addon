@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.94.0
+
+**Races have a Kitchen track of their own: the Kitchen Grand Prix.**
+
+- It opens the Speed Cup and the Truck Cup. The road is nearly twice as wide as the Kitchen Cup, with room for items, two lines through every bend and long corners to drift through.
+- Banked sweeps, a dive into the kitchen sink around a running tap, a jump off the breadboard, a gingham tablecloth, a tunnel of cereal boxes, a bend around a lit gas ring and a run of flour rollers.
+- A toaster stands in the middle of the road. Pass on the left for mystery boxes, on the right for a boost pad.
+- Tube barriers turn a car back along the road. Spilled sugar inside the bends slows you down, unless you have a boost to spend on the shortcut.
+- Start lights, a pit lane, a toy crowd that hops as you pass, popping toast, bubbles, butterflies, a toy train and planes overhead.
+- Computer drivers know the new track at every level.
+- Free roam has not changed. The Kitchen Cup, its time trial and its best times are where they were.
+
 ## 1.93.1
 
 - **No more real brands on the courses.** Every can, box, bottle and toy in the Kitchen now has made-up packaging: Old Camp Cola, Honey Hubs, Scribble Sticks, Low Range Coffee and more. The Backyard's lubricant can is now Trail Lube. Shapes, sizes and the way things roll and tip are the same.
