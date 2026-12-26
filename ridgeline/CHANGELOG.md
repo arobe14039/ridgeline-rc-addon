@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.97.2
+
+- Kitchen: no more dark cracks on the apples, limes and kettle, seen from afar and on Low graphics.
+- Avocados have dark green and purple skin instead of near black.
+
 ## 1.97.1
 
 - Avocados and kiwis beside the Kitchen Grand Prix lie on their side instead of standing on end.
