@@ -2,6 +2,7 @@
 // behind the barrier or high over the road. `kit` comes from grandprixscape.js,
 // `moving` takes functions that run every frame as (time, dt, x, z).
 import * as T from './node_modules/three/build/three.module.js'
+import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {kitchen,toaster,beside,sectionAt} from './grandprix.js'
 const {abs,min,max,sin,cos,hypot,PI,floor,sqrt,atan2}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),ease=x=>clamp(x)**2*(3-2*clamp(x))
@@ -227,10 +228,23 @@ export function infield({put,mat,add,box,paint,claim,shade,sets,rand,bakes,cylin
    else for(const u of [-1.5,1.5])for(let j=0;j<4;j++)sets.p('tire',x+u+.05*sin(j*5+i),.06+j*.78,43.6+.05*cos(j*7),j*2.1+u,[1.36,1.42,1.36])
    sets.l(['carred','taxi','cargreen','police','caryellow','bus'][i],x,.06,47.2,PI/2+.1*sin(i*3),[1.4,1.4,1.4]);shade(x,47.2,4,3.4,.07)
  }
- for(const [id,u,v,a,k,r] of [['p:coffee',-54,40,.4,1.5,2.6],['p:coffee',14,40,2,1.5,2.6],['l:gaffer',19,46,0,1.3,3.2],['l:clock',13.6,49.4,-2.7,1.3,2.4],['l:pencilcase',24.6,51,.5,1.4,4.6],['l:crayons',31.4,49.8,.3,1.5,2],['l:squeezer',44,48.4,.2,1.1,5.4],['l:trex',-36,30,.9,1.35,5.4],['l:triceratops',-24,22,3.6,1.3,4.4],['l:horse',-42,18,2.2,1.3,4.6],
+ for(const [id,u,v,a,k,r] of [['p:coffee',-54,40,.4,1.5,2.6],['p:coffee',14,40,2,1.5,2.6],['l:gaffer',19,46,0,1.3,3.2],['h:kitchentools',14,48.6,.6,1.75,3.2],['l:pencilcase',24.6,51,.5,1.4,4.6],['k:cleaner',40.8,48.7,2.9,1.9,3],['l:trex',-36,30,.9,1.35,5.4],['l:triceratops',-24,22,3.6,1.3,4.4],['l:horse',-42,18,2.2,1.3,4.6],
    ['k:bananas',-28,34,2,1.35,4.4],['k:bowl',-40,40-1.6,.2,.9,4.2],['l:avocado',-16,34,1,1.4,2.4],['l:kiwi',-12,29,2,1.4,1.8],['k:tomatoes',-7,34,1,1.4,2.6],['l:mug',-16,12,1.2,1.7,3.4],['l:cube',-8,18,.5,1.6,2],['k:sardines',-12,3,.7,1.5,3],['l:tuna',-30,8,.4,1.8,2.4],['l:meat',-25,2,.2,1.6,2.8],
    ['l:redcloth',-72,2,.3,1.4,5],['l:bee',-83,8,1,1.4,4.4],['l:chicken',-88,40,2,1.4,2.6],['l:bunny',-81,46.6,2.6,1.4,2.6],['l:greentape',-73,46,.4,1.4,2.4],['k:apple',-88,20,.6,1.4,2.2],['k:onion',-86.6,28,1,1.5,2],
    ['l:tea',76,46,.2,1.6,4],['l:cocoa',74,34,1.5,1.6,4],['k:basket',75,18,1.3,1.15,7],['k:lemon',79,5,.2,1.6,2.2],['k:lime',74,3,1,1.6,1.8],['l:avocado',71,-1.6,2.6,1.4,2.4],['l:butterdish',76,-9,.6,1.4,2.8],['l:sunbowl',71,-15,0,1.7,3],['k:beans',78,-19,.4,1.4,2.2],['l:soup',73,-23,.8,1.6,2],['l:sprinkles',66,8,.3,1.7,1.6],['l:ramekin',69,-30,0,1.6,2.4],['l:raisins',69,40,.8,1.5,3.4]])put(id,u,v,a,k,r)
+ // Spoons, a spatula and a whisk stand in the crock, tall enough to steer by.
+ {
+   const x=14,z=48.6,beech=mat(0xc9935a,{roughness:.6}),dim=mat(0x8d5a30,{roughness:.55}),wire=mat(0xc9cdd0,{metalness:.9,roughness:.25})
+   const stand=(a,lean,long,m,head)=>{
+     const up=new T.Vector3(sin(lean)*cos(a),cos(lean),sin(lean)*sin(a)),turn=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),up),foot=new T.Vector3(x-cos(a)*1.3,.6,z-sin(a)*1.3)
+     const place=(g,o)=>add(g.translate(0,o,0).applyQuaternion(turn),m,foot.x,foot.y,foot.z)
+     place(new T.CylinderGeometry(.34,.27,long,14),long/2);head(place,long)
+   }
+   const spoon=(place,l)=>place(new T.SphereGeometry(1,24,16).scale(1.45,2,.42),l+1.5)
+   const spatula=(place,l)=>place(new RoundedBoxGeometry(2.7,4.4,.3,3,.14),l+1.8)
+   const whisk=(place,l)=>{for(let i=0;i<6;i++)place(new T.TorusGeometry(1.35,.07,6,36).scale(1,2,1).rotateY(i*PI/6),l+2.4)}
+   stand(.3,.2,12.5,beech,spoon);stand(1.7,.24,11.5,dim,spatula);stand(3,.17,13,wire,whisk);stand(4.2,.26,11,dim,spoon);stand(5.3,.2,13.4,beech,spatula)
+ }
  bakes.waffle(1,.0,24,.4);claim(1,24,4.4);shade(1,24,10,10)
 }
 
@@ -293,39 +307,49 @@ export function bunting({mat,cylinder,cork,box,claim,scene,time,add}){
 }
 
 // ---- Toys on stands along the start straight ---------------------------------------------------------------------
-export function crowd({mat,box,wood,sets,scene,larder,paint,shade,add},moving){
- const beech=mat(0xd6a56a,{map:wood,roughness:.6}),blue=mat(0x24546b,{roughness:.6}),z0=78.4
+// Benches full of toys: [x, z, turn, width, rows, how high they
+// stand]. They face the road. Those in a bend look over the barrier.
+const benches=()=>{
+ const by=(d,side,w,rows)=>{const q=at(d,side);return [q.x,q.z,q.turn-Math.sign(side)*PI/2,w,rows,1.9]}
+ return [[-53,78.4,PI,38,3,0],[-1,78.4,PI,38,3,0],[46,78.4,PI,32,3,0],by(320,-14.4,17,2),by(367,-14.6,15,2),by(626,13.6,15,2)]
+}
+export function crowd({mat,box,wood,scene,larder,paint,shade,add,claim},moving){
+ const beech=mat(0xd6a56a,{map:wood,roughness:.6}),blue=mat(0x24546b,{roughness:.6})
  const banner=paint(1024,96,(c,w,h)=>{c.fillStyle='#24546b';c.fillRect(0,0,w,h);c.fillStyle='#fff3d8';c.textAlign='center';c.font='bold 66px B, sans-serif';c.fillText('RIDGELINE   •   COUNTERTOP RACING   •   RIDGELINE',w/2,71,w-30)})
  const front=mat(0xffffff,{map:banner,roughness:.7})
  // Kinds of spectators: [scan, size, how it was photographed turned].
  const kinds=[['bunny',1.05,0],['mouseteal',1.25,0],['chicken',1.05,0],['mousepink',1.25,PI/2],['dog',1.75,0],['mouseyellow',1.25,0]],seats=kinds.map(()=>[])
- for(const [x0,x1] of [[-72,-34],[-20,18],[30,62]]){
-   const w=x1-x0,x=(x0+x1)/2
-   for(let row=0;row<3;row++)box(row%2?blue:beech,x,.7+row*.8,z0+row*3.1+1.5,w,1.4+row*1.6,3.1,.06)
-   add(new T.PlaneGeometry(w-.6,1.2),front,x,.72,z0-.07,0,PI)
-   shade(x,z0+4.6,w+5,14)
-   for(let row=0;row<3;row++)for(let i=0,c=floor(w/4.6);i<c;i++){
-     const k=(i*7+row*3+floor(x))%6
-     seats[(k+6)%6].push([x0+(i+.5+(row%2)*.25)*w/(c+.3),1.4+row*1.6,z0+row*3.1+1.6,i*1.3+row*2.1])
+ for(const [x,z,yaw,w,rows,base] of benches()){
+   // u runs along the bench, v away from the road.
+   const put=(u,v)=>[x+cos(yaw)*u-sin(yaw)*v,z-sin(yaw)*u-cos(yaw)*v]
+   for(let row=0;row<rows;row++){const [a,b]=put(0,row*3.1+1.5);box(row%2?blue:beech,a,(base+1.4+row*1.6)/2,b,w,base+1.4+row*1.6,3.1,.06,0,yaw)}
+   const [fx,fz]=put(0,-.07);add(new T.PlaneGeometry(w-.6,min(1.2,w/12)),front,fx,base+.72,fz,0,yaw)
+   const [sx,sz]=put(0,rows*1.55);shade(sx,sz,rows===3?w+5:w,rows===3?14:w*.8)
+   for(let u=-w/2+2;u<w/2;u+=4){const [a,b]=put(u,rows*1.5);claim(a,b,rows*1.6)}
+   for(let row=0;row<rows;row++)for(let i=0,c=floor(w/4.6);i<c;i++){
+     const k=((i*7+row*3+floor(x))%6+6)%6,[a,b]=put((i+.5+(row%2)*.25)*w/(c+.3)-w/2,row*3.1+1.6)
+     seats[k].push([a,base+1.4+row*1.6,b,i*1.3+row*2.1,yaw])
    }
  }
  const o=new T.Object3D()
  const teams=kinds.map(([id,k,turn],i)=>{
    const list=seats[i],mesh=larder.crowd(id,list.length);scene.add(mesh)
-   return {mesh,list,k,turn}
+   return {mesh,list:list.map(s=>({s,near:0})),k,turn}
  })
  // They hop when somebody drives past, and look along the road after them.
- let calm=0
+ let first=true
  moving.push((t,dt,px,pz)=>{
-   const close=pz>40&&px>-100&&px<90
-   if(!close&&calm)return
-   calm=close?0:1
    for(const {mesh,list,k,turn} of teams){
-     list.forEach(([x,y,z,a],i)=>{
-       const near=clamp(1-abs(px-x)/34)*(close?1:0),hop=near*abs(sin(t*6.2+a*3))**1.4*.75
-       o.position.set(x,y+hop,z);o.rotation.set(0,PI+turn+clamp((x-px)/30,-.8,.8)*near+.12*sin(a*5),near*.09*sin(t*6.2+a*3));o.scale.setScalar(k);o.updateMatrix();mesh.setMatrixAt(i,o.matrix)
+     let moved=first
+     list.forEach((one,i)=>{
+       const [x,y,z,a,yaw]=one.s,near=clamp(1-hypot(px-x,pz-z)/40)
+       if(!near&&!one.near&&!first)return
+       one.near=near;moved=true
+       const hop=min(1,near*1.6)*abs(sin(t*6.2+a*3))**1.4*.75,aim=clamp(((x-px)*cos(yaw)-(z-pz)*sin(yaw))/30,-.8,.8)
+       o.position.set(x,y+hop,z);o.rotation.set(0,yaw+turn-aim*near+.12*sin(a*5),near*.09*sin(t*6.2+a*3));o.scale.setScalar(k);o.updateMatrix();mesh.setMatrixAt(i,o.matrix)
      })
-     mesh.instanceMatrix.needsUpdate=true
+     if(moved)mesh.instanceMatrix.needsUpdate=true
    }
+   first=false
  })
 }

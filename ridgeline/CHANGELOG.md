@@ -1,8 +1,17 @@
 # Changelog
 
-## 1.98.1
+## 1.99.1
 
 - Flying hoops, trial pointers and ghosts are made ready behind the loading screen, so the first one no longer causes a short hitch.
+
+## 1.99.0
+
+**Kitchen Grand Prix, second round.**
+
+- A birch ramp on the right after the toaster throws you into the Sink. Take it with the boost pad for a long jump and a stunt.
+- Computer drivers now pass the toaster on both sides, and some take the ramp.
+- The Tablecloth Turn has a skyline: a crock of wooden spoons, a tall bottle and a small grandstand. Two more grandstands stand further round the lap.
+- The Sink no longer glares white in the sun, nothing stands inside a barrier, and a faint dotted line across the road is gone.
 
 ## 1.98.0
 
