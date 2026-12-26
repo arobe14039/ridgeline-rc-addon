@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.96.0
+## 1.97.0
 
 **Five original vehicles, designed for this game.**
 
@@ -12,6 +12,19 @@
 - They are modelled after kinds of real RC machines, with their own bodies, names and made-up sponsors, and working shocks, links, axles and drive shafts.
 - Skitter 8 and Clay Comet 14 join the Speed Cup. Tall Order, Cragjack 4 and Dust Baron 52 join the Truck Cup and the rock crawls. Computer drivers use them too.
 - New V8 engine sounds with matching controller rumble.
+
+## 1.96.2
+
+- Auto graphics starts on Low on Xbox and when the browser hides hardware details or reports an unfamiliar GPU. These devices also cache fewer courses and vehicles.
+
+## 1.96.1
+
+- Steering servos are about 2 dB louder while the wheels turn. Gear changes keep their previous volume.
+
+## 1.96.0
+
+- Electric trucks, racers and aircraft now use real recordings of RC vehicles and small mechanisms. Steering servos, gear noise and motor pitch follow the vehicle as you drive.
+- The race countdown clicks like a start gate, with a double clack at launch. Lap and boost cues now use mechanical sounds too.
 
 ## 1.95.0
 

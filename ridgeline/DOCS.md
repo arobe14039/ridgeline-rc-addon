@@ -502,7 +502,7 @@ Sound starts after a click, tap or key press. Browsers do not count controller b
 
 The race items, their effects and the race music are made for this game, without downloads. `tools/item-cards.cjs` renders the pictures of the items and `tools/build-item-sounds.py` makes their sounds.
 
-The recordings are public domain (CC0), by [Kenney](https://kenney.nl) and authors on OpenGameArt and Freesound. Motors, rotors and tire rumble are modelled. `tools/build-sounds.py` builds everything in `app/sounds`.
+The recordings are public domain (CC0), by [Kenney](https://kenney.nl) and authors on OpenGameArt and Freesound. Electric motor, gear, steering and aircraft loops use seven [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) recordings. The [source list](../tools/rc-recordings.json) includes authors, original pages, download links and SHA-256 checksums. `tools/build-rc-audio.py` filters, blends and loops those recordings. `tools/build-sounds.py` makes the combustion engines, tire rumble, impacts and ambience.
 
 ## Controller rumble
 
