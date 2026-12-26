@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.89.1
+
+- Fixed the MG Midget's nose: red webs no longer stretch from the headlights over the front of the hood.
+- Smoothed the headlight pods, and closed small holes in the black band and behind the grille.
+
 ## 1.89.0
 
 **Races on wheels are rebuilt to be fast, bouncy and fun.** Free roam, time trials and the Flight Cup drive as before.
