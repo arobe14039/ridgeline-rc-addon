@@ -101,7 +101,7 @@ export class Crawler {
     this.v=new V()
     this.omega=new V()
     this.driftMix=this.steer=this.drive=this.spin=this.throttle=0
-    this.course=yaw;this.bend=this.grace=0;this.pop=null
+    this.course=yaw;this.bend=this.grace=this.thrown=0;this.pop=null
     this.airTime=this.airControl=0
     this.rolling=false;this.heldSide=0
     this.wheels=corners.map(([x,z])=>({x,z,speed:0,spin:0,reaction:0,slip:0,length:this.model.droop-9.81/(4*this.model.spring),load:0,shear:new V()}))
@@ -143,9 +143,14 @@ export class Crawler {
     const carry=this.driftMix&&!brake&&(racing||!low)&&steering*slipAngle>0?
       .8*clamp((abs(slipAngle)-.05)*16,0,1)*clamp(gas*1.5-.3,0,1)*min(1,abs(steering)*2):0
     // It needs a moment to swing round after a quick tap.
-    this.grace=drift?SLIDE.grace:max(0,this.grace-dt)
+    // An eager truck also starts one by itself, when full throttle and nearly full
+    // steering are held. A quick turn still grips.
+    const thrown=this.model.eager&&!low&&!brake&&gas>.9&&abs(steering)>.8&&ground>5&&up.y>.85&&this.wheels.every(w=>w.load>0)
+    this.thrown=thrown?this.thrown+dt:0
+    const flung=this.thrown>.3
+    this.grace=drift||flung?SLIDE.grace:max(0,this.grace-dt)
     const start=this.grace&&!low&&gas>.3&&abs(steering)>.12&&steering*slipAngle> -.02?1:0
-    this.driftMix=drift?min(1,this.driftMix+14*dt):max(min(max(carry,start),this.driftMix),this.driftMix-7*dt)
+    this.driftMix=drift||flung?min(1,this.driftMix+(drift?14:4)*dt):max(min(max(carry,start),this.driftMix),this.driftMix-7*dt)
     const profile=this.model.handling
     const slew=d.rate*dt*(!steering&&profile?profile.center:1)
     this.steer+=clamp(steering*lock-this.steer,-slew,slew)

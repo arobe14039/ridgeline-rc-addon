@@ -6,6 +6,7 @@ import {skitter as spec} from './models.js'
 import {mat} from './vehicle.js'
 import {within} from './gymkhana.js'
 import {word} from './livery.js'
+import {decal} from './gymkhana.js'
 import {finishes,range,group,mesh,box,bake,sweep,rod,bar,pair,hose,ball,lathe,barrel,screw,plate,tire,sidewall,turned,shock,shockLinks,link,linkRows,halfshaft,battery,motor,esc,servo,loft,skinned,aerofoil,sheetOf,liveryPaint,small,key,area,assemble} from './rigkit.js'
 const {PI,sin,cos,abs,min,max,sign}=Math
 const HUB=57,AXLE=162.5
@@ -32,7 +33,7 @@ const art=left=>c=>{
  const y3=R[3],y4=R[4],y5=R[5]
  poly(key.black,[-66,y3+6],[-24,y3+6],[-22,y4-3],[-36,y4+1],[-60,y3+13]);poly(key.black,[-18,y3+6],[26,y3+7],[20,y4-3],[-16,y4-3])
  poly(key.second,[34,y3+4],[100,y3+3],[84,y3+12],[42,y4-6]);poly(key.accent,[44,y3+15],[110,y3+7],[96,y3+15],[48,y4-3])
- word(c,'SKITTER',-34,13.5,86,17,key.paint,{weight:.24,lean:.25});word(c,'8',58,12,15,24,key.black,{weight:.24,lean:.12})
+ poly(key.second,[-66,14],[-60,R[2]+3],[64,R[2]+3],[72,14]);word(c,'SKITTER 8',-54,19.5,108,15,key.black,{weight:.22,lean:.25})
  // Center stripe over the roof.
  poly(key.second,[-160,y5+1],[-70,y5+3],[60,y5+3],[60,total+4],[-160,total+4]);poly(key.accent,[-160,y5-2.4],[-70,y5-.4],[60,y5-.4],[60,y5+1.2],[-70,y5+1.2],[-160,y5-.8])
 }
@@ -89,9 +90,12 @@ function tub(p,m){
 function wing(m){
  const p=new T.Group(),skin=m.wingTone,span=196,at=(k,o,y,z,w=span)=>{const g=group(p,0,y,z);g.rotation.x=k;plate(g,skin,'x',o,[0,0,0],w,{bevel:0});return g}
  at(.2,aerofoil(74,5,7),152,178);at(.72,aerofoil(28,3,3),142,250)
+ // The driver looks at this flap all day, so it wears the name.
+ const flap=group(p,0,142,250);flap.rotation.x=.72
+ decal(flap,(x,y)=>[x-92,2.4+.4*sin(y/28*PI),28-y],184,27,c=>{c.fillStyle='#0fb0ab';c.fillRect(0,0,184,3.2);c.fillStyle='#f0531a';c.fillRect(0,3.2,184,1.6);word(c,'SKITTER 8',34,8.5,116,15,'#141518',{weight:.22,lean:.25})},{px:9,n:12,k:6})
  for(let i=-4;i<=4;i++)if(abs(i)<4)plate(p,skin,'x',[[186,143],[212,136],[246,132],[250,144],[214,142]],[i*22,0,0],1.6,{round:1})
  for(const s of [-1,1]){
-  plate(p,m.plateTone,'x',[[170,130],[246,120],[284,132],[284,172],[262,176],[176,160]],[s*(span/2+1.4),0,0],2.6,{round:7,bevel:.5});for(const [z,y] of [[190,147],[226,140],[258,143]])screw(p,m.steel,[s*(span/2+2.8),y,z],[s,0,0],2)
+  plate(p,m.plateTone,'x',[[170,130],[246,120],[284,132],[284,172],[262,176],[176,160]],[s*(span/2+1.4),0,0],2.6,{round:7,bevel:.5});decal(p,(x,y)=>[s*(span/2+3.3),134+y,228-s*(x-32)],64,24,c=>{word(c,'TUMBLE TIRES',2,14.5,60,7.6,'#f1f0ea',{weight:.2,lean:.2})},{px:8,n:2,k:2});for(const [z,y] of [[190,147],[226,140],[258,143]])screw(p,m.steel,[s*(span/2+2.8),y,z],[s,0,0],2)
   box(p,m.anod,s*22,151,212,12,1.6,30,.6);for(const z of [204,220])screw(p,m.steel,[s*22,151.6,z],[0,1,0],2.4)
  }
  return bake(p)

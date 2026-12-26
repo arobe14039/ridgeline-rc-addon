@@ -37,6 +37,13 @@ test('Tall Order flips faster than the other trucks',()=>{
  const time=model=>{const car=flat(model);car.p.y=60;let turned=0,i=0;while(turned<2*Math.PI&&i<900){car.step(0,0,false,false,undefined,1);turned+=car.omega.length()*STEP;i++}return i*STEP}
  assert.ok(time(tallorder)<1.6&&time(tallorder)<time(summit)-.6)
 })
+test('Dust Baron slides when full throttle and steering are held, and a quick turn grips',()=>{
+ const car=run(flat(baron),900,1,0)
+ run(car,45,1,1);assert.equal(car.driftMix,0,'a quick turn grips')
+ run(car,360,1,1);assert.ok(slide(car)>.3&&slide(car)<.6&&car.v.length()>8.5,'it slides, '+slide(car))
+ run(car,150,0,1);assert.equal(car.driftMix,0,'lifting ends it')
+ const other=run(run(flat(tallorder),900,1,0),400,1,1);assert.equal(other.driftMix,0)
+})
 test('Clay Comet slides from the pedal and hooks up when it is lifted',()=>{
  const car=run(flat(comet),900,1,0)
  run(car,600,1,.4);assert.ok(Math.abs(slide(car))<.08,'a little steering grips')

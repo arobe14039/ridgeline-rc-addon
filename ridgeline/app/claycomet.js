@@ -5,7 +5,7 @@ import * as T from 'three'
 import {comet as spec} from './models.js'
 import {mat} from './vehicle.js'
 import {word} from './livery.js'
-import {finishes,smooth,range,group,mesh,box,sheet,bake,sweep,rod,bar,pair,hose,ball,lathe,barrel,screw,plate,tire,sidewall,turned,shock,shockLinks,link,linkRows,battery,motor,esc,servo,driver,loft,skinned,painted,sheetOf,liveryPaint,small,key,area,assemble} from './rigkit.js'
+import {finishes,smooth,range,group,mesh,box,sheet,bake,sweep,rod,bar,pair,hose,ball,lathe,barrel,screw,plate,tire,sidewall,turned,shock,shockLinks,link,linkRows,battery,motor,esc,servo,driver,loft,skinned,painted,sheetOf,liveryPaint,stickers,small,key,area,assemble} from './rigkit.js'
 const {PI,sin,cos,abs,min,max}=Math,tau=2*PI
 const HUB=45,AXLE=131
 // ---- Skin: hood, flanks and tail tank --------------------------------------------
@@ -45,7 +45,8 @@ const boardArt=left=>c=>{
  const s=left?1:-1;c.fillStyle=key.paint;c.fillRect(-110,180,220,115)
  c.save();c.scale(s,1);area(c,key.black,[[-110,180],[110,180],[110,222],[-110,190]]);star(c,-68,220,14,.62);c.restore()
  c.save();c.transform(1,s*.156,0,1,0,0);word(c,'14',left?26:-86,230,60,44,key.second,{weight:.25,lean:.14})
- word(c,'CLAY COMET',left?-22:-88,206,110,16,key.second,{weight:.17,lean:.16,curl:.8});c.restore()
+ word(c,'CLAY COMET',left?-22:-88,206,110,16,key.second,{weight:.17,lean:.16,curl:.8})
+ stickers(c,left?-88:-16,250,9,['HONEY HUBS','SIXPENNY SHOCKS'],104);stickers(c,left?-60:-16,239.5,8,['TUMBLE TIRES','OLD KETTLE OIL'],76);c.restore()
  c.save();c.scale(s,1);c.lineWidth=3;c.strokeStyle=key.accent;c.beginPath();for(const p of BOARD)c.lineTo(...p);c.closePath();c.stroke();c.restore()
 }
 const topArt=c=>{ // a to the right with the nose up, b forward

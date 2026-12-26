@@ -59,7 +59,8 @@ test('a tapped brake starts a drift in every other land vehicle too',()=>{
   const left=start(index)
   run(left,500,1,0);run(left,50,1,-1,true);run(left,450,1,-1)
   assert.ok(slide(left)<-.25&&Math.abs(slide(left)+angle)<.15,`${id} drifts both ways`)
-  for(const end of [[1,0],[1,-1]]){
+  // Full steering the other way throws an eager truck into the next slide.
+  for(const end of [[1,0],[1,vehicles[index].eager?-.7:-1]]){
    const car=start(index)
    run(car,500,1,0);run(car,50,1,1,true);run(car,250,1,1);run(car,200,...end)
    assert.equal(car.driftMix,0)

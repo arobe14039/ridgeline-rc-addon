@@ -6,7 +6,7 @@ import {tallorder as spec} from './models.js'
 import {mat} from './vehicle.js'
 import {curve,within,facet,rope,decal} from './gymkhana.js'
 import {word} from './livery.js'
-import {finishes,smooth,range,group,mesh,box,sheet,bake,sweep,rod,bar,pair,hose,ball,lathe,barrel,screw,plate,tire,sidewall,turned,shock,shockLinks,link,linkRows,battery,motor,esc,servo,driver,panel,sheetOf,liveryPaint,small,key,area,assemble} from './rigkit.js'
+import {finishes,smooth,range,group,mesh,box,sheet,bake,sweep,rod,bar,pair,hose,ball,lathe,barrel,screw,plate,tire,sidewall,turned,shock,shockLinks,link,linkRows,battery,motor,esc,servo,driver,panel,sheetOf,liveryPaint,stickers,small,key,area,assemble} from './rigkit.js'
 const {PI,sin,cos,abs,min,max,hypot,sign,sqrt}=Math,tau=2*PI
 const HUB=84,AXLE=171.5
 const bump=(x,c,w)=>Math.exp(-(((x-c)/w)**2))
@@ -59,6 +59,7 @@ const sideArt=left=>c=>{
  area(c,key.second,[[-262,172.5],[-119,172.5],[-69,192.5],[262,192.5],[262,140],[-262,140]].map(([x,y])=>[S*x,y]))
  c.save();c.beginPath();for(const [x,y] of [[-60,172],[262,172],[262,140],[-92,140]])c.lineTo(S*x,y);c.clip();checks(c,-262,151,524,21,3,key.black);c.restore()
  word(c,'TALL ORDER',-104,210,208,24,key.second,{weight:.2,lean:.22,curl:1.7})
+ stickers(c,left?-222:118,222,11,['HONEY HUBS'],100);stickers(c,left?-222:118,208,11,['BISCUIT AND BOLT'],100)
   word(c,'SERVED HOT SINCE 5 AM',-58,177,104,7.4,key.black,{weight:.17,lean:.12})
 }
 const topArt=c=>{
@@ -147,7 +148,7 @@ function face(p,m){
  for(let i=-6;i<=6;i++){const x=i*9.2,h=18*(1-(abs(x)/66)**6)**.5;sweep(p,m.chrome,t=>2.5+.9*sin(t*PI),[[x,205-h,z(x)+2],[x,205-h*.6,z(x)-2.4],[x,205,z(x)-3.6],[x,205+h*.6,z(x)-2.4],[x,205+h,z(x)+2]],10)}
  for(const s of [-1,1]){
   // Headlights in pods on the fenders.
-  const at=[s*83,226,-248]
+  const at=[s*83,226,-242]
   lathe(p,m.chrome,at,[0,0,-1],[[0,-26],[8,-24],[14,-15],[16.4,-2],[16.6,9]],36);lathe(p,m.chrome,at,[0,0,-1],[[16.6,8],[18.4,9.4],[18.2,12.4],[15.8,13.4],[15,11.4]],40)
   lathe(p,m.chrome,at,[0,0,-1],[[15,11],[11,4],[4,1],[0,.6]],32);ball(p,m.beam,[at[0],at[1],at[2]-5],4,14)
   const lens=lathe(p,mat(0xdfeaf0,.1,.05,{transparent:true,opacity:.35}),at,[0,0,-1],[[15.4,11],[12,14.4],[6,16.6],[0,17.2]],32);lens.castShadow=false
