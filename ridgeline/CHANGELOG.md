@@ -1,8 +1,18 @@
 # Changelog
 
-## 1.92.2
+## 1.93.1
 
 - **No more real brands on the courses.** Every can, box, bottle and toy in the Kitchen now has made-up packaging: Old Camp Cola, Honey Hubs, Scribble Sticks, Low Range Coffee and more. The Backyard's lubricant can is now Trail Lube. Shapes, sizes and the way things roll and tip are the same.
+
+## 1.93.0
+
+**Every land vehicle can drift, not only the race cars.**
+
+- The trucks, both Jeeps, the ATV and the dirt bike now drift in free roam. Steer and tap **Space**, **Xbox A** or the new **Drift** button, then hold the throttle and the steering to keep sliding. Less steering holds a smaller angle.
+- Lift off, straighten or steer the other way to grip again.
+- Trucks and the ATV drift in 4H once they are rolling. In 4L, at a crawl and on steep faces the brake is still only a brake, so rock crawling has not changed.
+- The dirt bike used to spin around when you braked in a turn. It now holds its slide.
+- The Apex 27, the MG Midget and the Subaru drive as before, and so do races.
 
 ## 1.92.1
 

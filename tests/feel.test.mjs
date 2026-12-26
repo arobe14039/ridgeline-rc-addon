@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Crawler} from '../ridgeline/app/physics.js'
-import {summit,cj7,k10,wrangler,racer} from '../ridgeline/app/models.js'
+import {summit,cj7,k10,wrangler,racer,vehicles} from '../ridgeline/app/models.js'
+import {driverOf} from '../ridgeline/app/motorbike.js'
 import {tune,slots} from '../ridgeline/app/tuning.js'
 
 const flat=model=>new Crawler(()=>0,model)
@@ -36,6 +37,45 @@ test('lifting, straightening and countersteering each end the drift',()=>{
    run(car,150,gas,turn)
    assert.ok(Math.abs(slide(car))<.12,gas+' '+turn+' '+slide(car))
    assert.equal(car.driftMix,0)
+ }
+})
+// Every truck, Jeep and the ATV, then the dirt bike.
+const loose=[0,1,4,8,9,11]
+const start=index=>new (driverOf(vehicles[index]))(()=>0,vehicles[index])
+test('a tapped brake starts a drift in every other land vehicle too',()=>{
+ for(const index of loose){
+  const {id}=vehicles[index],held=start(index)
+  run(held,500,1,0);run(held,50,1,1,true);run(held,450,1,1)
+  assert.ok(slide(held)>.25&&slide(held)<.75,`${id} holds ${slide(held)}`)
+  assert.ok(1-2*(held.q.x**2+held.q.z**2)>.8&&held.v.length()>3,`${id} keeps rolling`)
+  const angle=slide(held)
+  const left=start(index)
+  run(left,500,1,0);run(left,50,1,-1,true);run(left,450,1,-1)
+  assert.ok(slide(left)<-.25&&Math.abs(slide(left)+angle)<.15,`${id} drifts both ways`)
+  for(const end of [[1,0],[1,-1]]){
+   const car=start(index)
+   run(car,500,1,0);run(car,50,1,1,true);run(car,250,1,1);run(car,200,...end)
+   assert.equal(car.driftMix,0)
+   // The same corner without any drift before it.
+   const plain=start(index)
+   run(plain,850,1,0);run(plain,200,...end)
+   assert.ok(Math.abs(slide(car)-slide(plain))<.08,`${id} hooks up again, ${slide(car)} against ${slide(plain)}`)
+  }
+ }
+})
+test('trucks drift only when they roll in high range',()=>{
+ for(const index of loose.filter(index=>!vehicles[index].bike)){
+  const {id}=vehicles[index]
+  const crawl=start(index)
+  for(let i=0;i<700;i++){crawl.step(1,1,i>500&&i<560,true);assert.equal(crawl.driftMix,0,id+' in 4L')}
+  const slow=start(index)
+  for(let i=0;i<300;i++){slow.step(.2,1,i>200,false);assert.equal(slow.driftMix,0,id+' at a crawl')}
+  const straight=start(index)
+  run(straight,500,1,0);run(straight,250,0,0,true)
+  assert.ok(straight.v.length()<.1,id+' brakes straight')
+  const turning=start(index)
+  run(turning,500,1,0);run(turning,300,0,1,true)
+  assert.ok(turning.v.length()<.3,id+' still stops in a turn')
  }
 })
 test('steering alone never starts a drift',()=>{
