@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.94.1
+
+**Offroad vehicles now drift like the race cars.**
+
+- The front wheels no longer countersteer by themselves when you press **A**, **Space** or **Drift**. They stay turned the way you steer.
+- The slide builds, holds and ends as it does in the Apex 27, at about the same angle, and keeps more speed.
+- It starts with light steering too.
+
 ## 1.94.0
 
 **A free account is now worth having.**
