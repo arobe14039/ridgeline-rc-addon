@@ -1,12 +1,16 @@
 # Changelog
 
-## 1.85.0
+## 1.86.0
 
 - The free-roam **garage** starts over, on the same stage as the build screen before a race. There are four reels (**Color**, **Wheels**, **Body** and **Setup**) and three buttons: Cancel, Reset and Drive. It replaces the 26 part lists, the stats panel, the build slots and the view buttons.
 - Every pick changes the real vehicle in front of you, with one short line on what it does. Three bars show top speed, power and grip.
 - The race wheels and body kits now fit in free roam as well. Everyone in the room sees them, and so do ghosts.
 - One **Setup** pick replaces the separate motor, gearing, spring and ride height parts: for example Climber, Speed or Jumper on a truck.
 - Builds from the old garage are kept. Parts the new cards cannot make appear on the reels as **My old** or **Saved 1** to **Saved 3**. Best times are kept.
+
+## 1.85.0
+
+- Every device opens on **Auto** graphics once after this update, whatever level it had before. Pick another level in **Settings** afterwards and it is kept.
 
 ## 1.84.0
 

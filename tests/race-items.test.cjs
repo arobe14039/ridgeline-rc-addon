@@ -12,7 +12,7 @@ const url=process.env.GAME_URL||'http://localhost:3000',room='items-'+Date.now()
    page.setDefaultTimeout(+process.env.WAIT||60000)
    page.on('pageerror',e=>{errors.push(e.message);console.log(e.stack)})
    await page.addInitScript(name=>{
-     localStorage.driverName??=name;localStorage.setItem('ridgeline.graphics','low')
+     localStorage.driverName??=name;localStorage.setItem('ridgeline.level','low')
      window.pad=null;navigator.getGamepads=()=>[window.pad]
    },name)
    await page.route('**/game.js',async r=>{

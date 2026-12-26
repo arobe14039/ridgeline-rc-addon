@@ -23,7 +23,7 @@ const summary={}
        const context=await browser.newContext({viewport:null})
        const page=await context.newPage()
        await page.addInitScript(({preset,note})=>{
-         localStorage.setItem('ridgeline.graphics',preset)
+         localStorage.setItem('ridgeline.level',preset)
          localStorage.setItem('rc.device',note)
        },{preset,note:process.env.DEVICE||''})
        page.setDefaultTimeout(600000)

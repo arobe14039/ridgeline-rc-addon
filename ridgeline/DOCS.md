@@ -326,7 +326,7 @@ Select a ground vehicle in the game menu, then open **Garage** with the toolbar,
 
 The line beside the name says what a pick does, and the three bars compare the whole build with the factory vehicle. Swipe a reel, tap its arrows, use the mouse wheel, or use the arrow keys or D-pad. Drag the vehicle or use the right stick to look around it. **Drive** (A or Enter) keeps the build and settles the vehicle on nearby stable ground. **Reset** (Y or R) returns to factory parts. **Cancel** (B or Esc) leaves everything as it was. Each vehicle remembers its last build on this device, separately for each split-screen player.
 
-If you built something in the garage before 1.85.0 that these cards cannot make, it stays on your vehicle and on the reels. The build you had on is **My old**, and builds from the numbered slots are **Saved 1** to **Saved 3**. Players who never used the old garage do not see them.
+If you built something in the garage before 1.86.0 that these cards cannot make, it stays on your vehicle and on the reels. The build you had on is **My old**, and builds from the numbered slots are **Saved 1** to **Saved 3**. Players who never used the old garage do not see them.
 
 ## Repository updates
 

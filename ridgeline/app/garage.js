@@ -12,7 +12,7 @@ export function createGarage(builder,names,apply,prefix=''){
   try{const build=JSON.parse(localStorage.getItem(prefix+key));if(Array.isArray(build))return clean(build)}catch{}
   return null
  }
- // Builds from the garage before 1.83.0: the three slots, and the one in use.
+ // Builds from the garage before 1.86.0: the three slots, and the one in use.
  function old(id,current){
   const mine='garage:old:'+id,list=[]
   if(!read(mine)&&reelsFor(current.base,[['',current.settings]]).some(r=>r.cards.some(c=>c.old)))

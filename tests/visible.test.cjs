@@ -12,7 +12,7 @@ const chosen=process.env.VEHICLES?.split(',')??ids
    const page=await b.newPage({viewport:{width:320,height:200}})
    page.setDefaultTimeout(120000)
    page.on('pageerror',e=>errors.push(id+': '+e.message))
-   await page.addInitScript(id=>{localStorage.rig=id;localStorage['ridgeline.graphics']='low'},id)
+   await page.addInitScript(id=>{localStorage.rig=id;localStorage['ridgeline.level']='low'},id)
    await page.route('**/game.js',async r=>{
      const response=await r.fetch()
      const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replaceAll('gl.compileAsync(','Promise.resolve(')

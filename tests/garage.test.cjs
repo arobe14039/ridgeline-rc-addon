@@ -1,5 +1,5 @@
 // The free-roam garage: every card on every vehicle, what a pick does for others
-// in the room, and builds kept from the garage before 1.83.0.
+// in the room, and builds kept from the garage before 1.86.0.
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 ;(async()=>{

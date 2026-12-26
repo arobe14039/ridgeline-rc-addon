@@ -531,7 +531,7 @@ export function buildGymkhana(scene,model){
  if(!parts){
   m.mesh.map.wrapS=m.mesh.map.wrapT=T.RepeatWrapping
   m.glass.side=T.DoubleSide;m.glass.onBeforeCompile=lensGlass.onBeforeCompile;m.paint2=mat(0x1246b4,.05,.45)
-  const small=globalThis.localStorage?.getItem('ridgeline.graphics')==='low'||globalThis.matchMedia?.('(pointer:coarse)').matches
+  const small=globalThis.localStorage?.getItem('ridgeline.level')==='low'||globalThis.matchMedia?.('(pointer:coarse)').matches
   m.sheet=wrap(small)
   parts={body:build(),wing:airfoil(),wheel:rallyWheel(m),column:steering(m)}
   for(const part of [parts.body,parts.wing,parts.wheel])for(const o of part.children)o.geometry.scale(inch,inch,inch)

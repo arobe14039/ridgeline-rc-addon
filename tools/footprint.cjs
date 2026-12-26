@@ -46,7 +46,7 @@ const names=['Red Rock','Kitchen','Playroom','Proving','Backyard']
    page.on('pageerror',e=>console.error('page',e.message))
    page.on('dialog',d=>d.dismiss())
    await page.addInitScript(meter)
-   await page.addInitScript(p=>{localStorage.driverName='Tester';if(p!=='auto')localStorage['ridgeline.graphics']=p},preset)
+   await page.addInitScript(p=>{localStorage.driverName='Tester';if(p!=='auto')localStorage['ridgeline.level']=p},preset)
    await page.route('**/game.js',async r=>{const response=await r.fetch();await r.fulfill({response,body:await response.text()+`
 window.go=i=>socket.send(JSON.stringify({revision:arrival?.room.revision??revision,course:i}))
 window.look=()=>({course,busy:!!arrival||joining,preset,frame:gl.info.render.frame,calls:gl.info.render.calls,triangles:gl.info.render.triangles,textures:gl.info.memory.textures,geometries:gl.info.memory.geometries,programs:gl.info.programs.length,buffer:gl.domElement.width+'x'+gl.domElement.height})`})})
