@@ -138,8 +138,8 @@ export function* grandprixSteps(loose){
      blots(c,30,'#5a341622','#ffe6b81c')
    })}),{scale:2.2,tone:.12,bump:.008,gloss:.24}),
    // Brushed steel, scratched by years of plates, still wet.
-   steel:grain(mat(0xffffff,{metalness:.78,roughness:.3,map:paint(S,S,c=>{
-     c.fillStyle='#8d979d';c.fillRect(0,0,S,S);blots(c,40,'#4a545a2c','#dfe8ec2c',60,200)
+   steel:grain(mat(0xffffff,{metalness:.5,roughness:.5,map:paint(S,S,c=>{
+     c.fillStyle='#77828a';c.fillRect(0,0,S,S);blots(c,40,'#4a545a2c','#dfe8ec2c',60,200)
      for(let i=0;i<5200;i++){c.fillStyle=rand()<.5?'#ffffff16':'#2b343a18';c.fillRect(rand()*S,rand()*S,1,30+rand()*220)}
      for(let i=0;i<130;i++){c.strokeStyle='#ffffff2c';c.lineWidth=.8+rand();const x=rand()*S,y=rand()*S;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+rand()*90,y+rand()*90,x+rand()*220-110,y+rand()*220-110);c.stroke()}
      // Rows of raised dots for the tires.
@@ -186,7 +186,7 @@ export function* grandprixSteps(loose){
    return g
  }
  const show=(g,m,{cast=false,order=0,cut=true}={})=>{const o=new T.Mesh(g,m);o.receiveShadow=true;o.castShadow=cast;o.renderOrder=order;scene.add(o);if(cut)split(o,40);return o}
- const road=(p,off,over=0)=>kitchen.level(p,off)+over
+ const road=(p,off,over=0)=>kitchen.level(p,off,0,true)+over
  const ends=sections.map((s,i)=>[s[0],sections[i+1]?.[0]??length,s])
  for(const [d0,d1,[,,,kind]] of ends)show(strip(d0,d1,12,(p,t)=>{const o=(t*2-1)*p.half;return [o,road(p,o,.016)]},(o,d)=>[o/18+.5,d/18]),surfaces[kind])
 
@@ -220,6 +220,17 @@ export function* grandprixSteps(loose){
    const lay=Array.from({length:n},(_,i)=>{let t=0;for(let k=-46;k<=46;k+=2)t+=path[(i+k+n)%n].turn;return clamp(t/47*120,-1,1)})
    const rubber=mat(0xffffff,{map:marks,transparent:true,depthWrite:false,roughness:.6,polygonOffset:true,polygonOffsetFactor:-1})
    for(const [d0,d1] of [[0,165],[180,length]])show(strip(d0,d1,6,(p,t)=>{const o=clamp(lay[p.i]*(p.half-3.4),p.lo+2.6,p.hi-2.6)+(t*2-1)*2.7;return [o,road(p,o,.03)]},(o,d,t)=>[t,d/26]),rubber,{order:1})
+ }
+ // Kickers: bent birch ply with arrows, standing on the road.
+ for(const [from,lip,,lo,hi] of kitchen.kickers){
+   const deck=mat(0xffffff,{roughness:.55,map:paint(512,512,(c,w,h)=>{
+     c.fillStyle='#dcb27c';c.fillRect(0,0,w,h)
+     for(let i=0;i<420;i++){c.fillStyle=rand()<.5?'#8a5a2c1c':'#fff0d01c';c.fillRect(rand()*w,rand()*h,1+rand()*3,60+rand()*240)}
+     c.fillStyle='#1d2126';c.fillRect(0,0,26,h);c.fillRect(w-26,0,26,h)
+     c.strokeStyle='#ff6a1f';c.lineWidth=46;c.lineJoin='miter';for(const y of [150,300,450]){c.beginPath();c.moveTo(96,y);c.lineTo(w/2,y-100);c.lineTo(w-96,y);c.stroke()}
+     for(let i=0;i<14;i++){c.strokeStyle='rgba(20,16,14,'+(.08+rand()*.14)+')';c.lineWidth=12;const x=60+rand()*(w-120);c.beginPath();c.moveTo(x,h);c.lineTo(x+rand()*60-30,0);c.stroke()}
+   })})
+   show(strip(from,lip+1,18,(p,t)=>{const o=lo-.5+t*(hi-lo+1);return [o,road(p,o,.03)+kitchen.level(p,o)-road(p,o)]},(o,d,t)=>[t,(d-from)/(lip-from)]),deck,{cast:true,cut:false})
  }
  // Where one surface ends and the next begins: a strip of brass.
  const brass=mat(0xd0ab62,{metalness:.9,roughness:.34})
@@ -284,6 +295,7 @@ export function* grandprixSteps(loose){
  }
  // id in a set, size, how much room it needs across.
  function put(name,x,z,turn=0,k=1,r=0,y=0){
+   if(r&&free(x,z)<.2)return
    const [set,id]=name.split(':')
    sets[set](id,x,y,z,turn,[k,k,k])
    if(r){taken.push([x,z,r]);if(!y)shade(x,z,r*2.7,r*2.7)}
@@ -291,9 +303,8 @@ export function* grandprixSteps(loose){
  const claim=(x,z,r)=>taken.push([x,z,r])
  const kit={scene,time,rand,paint,mat,add,box,cylinder,ring,lathe,shade,put,claim,free,sets,larder,bakes,strip,show,road,chrome,brass,copper,steel,ply,cork,straws,wood,surfaces,image,tile}
  const moving=[]
- for(const part of [startLine,toastIsland,sink,breakfast,tunnel,hob,bakerCorner,infield,edges,chevrons,bunting]){part(kit,moving);yield}
+ for(const part of [startLine,crowd,toastIsland,sink,breakfast,tunnel,hob,bakerCorner,infield,edges,chevrons,bunting]){part(kit,moving);yield}
  const things=bringToLife({scene,larder,add,mat,paint,rand,shadow,life})
- crowd(kit,moving)
  for(const [m,parts] of batches){
    const o=new T.Mesh(mergeGeometries(parts),m)
    o.castShadow=o.receiveShadow=m!==shadow&&!m.transparent

@@ -293,39 +293,49 @@ export function bunting({mat,cylinder,cork,box,claim,scene,time,add}){
 }
 
 // ---- Toys on stands along the start straight ---------------------------------------------------------------------
-export function crowd({mat,box,wood,sets,scene,larder,paint,shade,add},moving){
- const beech=mat(0xd6a56a,{map:wood,roughness:.6}),blue=mat(0x24546b,{roughness:.6}),z0=78.4
+// Benches full of toys: [x, z, turn, width, rows, how high they
+// stand]. They face the road. Those in a bend look over the barrier.
+const benches=()=>{
+ const by=(d,side,w,rows)=>{const q=at(d,side);return [q.x,q.z,q.turn-Math.sign(side)*PI/2,w,rows,1.9]}
+ return [[-53,78.4,PI,38,3,0],[-1,78.4,PI,38,3,0],[46,78.4,PI,32,3,0],by(320,-14.4,17,2),by(367,-14.6,15,2),by(626,13.6,15,2)]
+}
+export function crowd({mat,box,wood,scene,larder,paint,shade,add,claim},moving){
+ const beech=mat(0xd6a56a,{map:wood,roughness:.6}),blue=mat(0x24546b,{roughness:.6})
  const banner=paint(1024,96,(c,w,h)=>{c.fillStyle='#24546b';c.fillRect(0,0,w,h);c.fillStyle='#fff3d8';c.textAlign='center';c.font='bold 66px B, sans-serif';c.fillText('RIDGELINE   •   COUNTERTOP RACING   •   RIDGELINE',w/2,71,w-30)})
  const front=mat(0xffffff,{map:banner,roughness:.7})
  // Kinds of spectators: [scan, size, how it was photographed turned].
  const kinds=[['bunny',1.05,0],['mouseteal',1.25,0],['chicken',1.05,0],['mousepink',1.25,PI/2],['dog',1.75,0],['mouseyellow',1.25,0]],seats=kinds.map(()=>[])
- for(const [x0,x1] of [[-72,-34],[-20,18],[30,62]]){
-   const w=x1-x0,x=(x0+x1)/2
-   for(let row=0;row<3;row++)box(row%2?blue:beech,x,.7+row*.8,z0+row*3.1+1.5,w,1.4+row*1.6,3.1,.06)
-   add(new T.PlaneGeometry(w-.6,1.2),front,x,.72,z0-.07,0,PI)
-   shade(x,z0+4.6,w+5,14)
-   for(let row=0;row<3;row++)for(let i=0,c=floor(w/4.6);i<c;i++){
-     const k=(i*7+row*3+floor(x))%6
-     seats[(k+6)%6].push([x0+(i+.5+(row%2)*.25)*w/(c+.3),1.4+row*1.6,z0+row*3.1+1.6,i*1.3+row*2.1])
+ for(const [x,z,yaw,w,rows,base] of benches()){
+   // u runs along the bench, v away from the road.
+   const put=(u,v)=>[x+cos(yaw)*u-sin(yaw)*v,z-sin(yaw)*u-cos(yaw)*v]
+   for(let row=0;row<rows;row++){const [a,b]=put(0,row*3.1+1.5);box(row%2?blue:beech,a,(base+1.4+row*1.6)/2,b,w,base+1.4+row*1.6,3.1,.06,0,yaw)}
+   const [fx,fz]=put(0,-.07);add(new T.PlaneGeometry(w-.6,min(1.2,w/12)),front,fx,base+.72,fz,0,yaw)
+   const [sx,sz]=put(0,rows*1.55);shade(sx,sz,rows===3?w+5:w,rows===3?14:w*.8)
+   for(let u=-w/2+2;u<w/2;u+=4){const [a,b]=put(u,rows*1.5);claim(a,b,rows*1.6)}
+   for(let row=0;row<rows;row++)for(let i=0,c=floor(w/4.6);i<c;i++){
+     const k=((i*7+row*3+floor(x))%6+6)%6,[a,b]=put((i+.5+(row%2)*.25)*w/(c+.3)-w/2,row*3.1+1.6)
+     seats[k].push([a,base+1.4+row*1.6,b,i*1.3+row*2.1,yaw])
    }
  }
  const o=new T.Object3D()
  const teams=kinds.map(([id,k,turn],i)=>{
    const list=seats[i],mesh=larder.crowd(id,list.length);scene.add(mesh)
-   return {mesh,list,k,turn}
+   return {mesh,list:list.map(s=>({s,near:0})),k,turn}
  })
  // They hop when somebody drives past, and look along the road after them.
- let calm=0
+ let first=true
  moving.push((t,dt,px,pz)=>{
-   const close=pz>40&&px>-100&&px<90
-   if(!close&&calm)return
-   calm=close?0:1
    for(const {mesh,list,k,turn} of teams){
-     list.forEach(([x,y,z,a],i)=>{
-       const near=clamp(1-abs(px-x)/34)*(close?1:0),hop=near*abs(sin(t*6.2+a*3))**1.4*.75
-       o.position.set(x,y+hop,z);o.rotation.set(0,PI+turn+clamp((x-px)/30,-.8,.8)*near+.12*sin(a*5),near*.09*sin(t*6.2+a*3));o.scale.setScalar(k);o.updateMatrix();mesh.setMatrixAt(i,o.matrix)
+     let moved=first
+     list.forEach((one,i)=>{
+       const [x,y,z,a,yaw]=one.s,near=clamp(1-hypot(px-x,pz-z)/40)
+       if(!near&&!one.near&&!first)return
+       one.near=near;moved=true
+       const hop=min(1,near*1.6)*abs(sin(t*6.2+a*3))**1.4*.75,aim=clamp(((x-px)*cos(yaw)-(z-pz)*sin(yaw))/30,-.8,.8)
+       o.position.set(x,y+hop,z);o.rotation.set(0,yaw+turn-aim*near+.12*sin(a*5),near*.09*sin(t*6.2+a*3));o.scale.setScalar(k);o.updateMatrix();mesh.setMatrixAt(i,o.matrix)
      })
-     mesh.instanceMatrix.needsUpdate=true
+     if(moved)mesh.instanceMatrix.needsUpdate=true
    }
+   first=false
  })
 }
