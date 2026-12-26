@@ -1686,6 +1686,7 @@ function kartNews(){
      if(n==='rocket')racing.shout('Rocket start!')
      else if(n==='draft')racing.shout('Slipstream!',.8)
    }else if(what==='spark'){sound.item?.('spark'+n,.6,0);rumble.pulse(.1*n,.25+.1*n,.1)}
+   else if(what==='slide'){things.show.puffs(tail,4,{size:.55,force:1.6,alpha:.4});rumble.pulse(.25,.35,.12)}
    else if(what==='trick'){sound.item?.('trick',.7,0);rumble.pulse(.1,.5,.1)}
    else if(what==='stall'){sound.item?.('stall',.9,0);things.show.puffs(tail,8,{tint:0x55555a,size:.8});racing.shout('Too early!',.9)}
    else if(what==='land'&&n>.3)things.show.puffs(tail,5,{size:.6,force:2.4})

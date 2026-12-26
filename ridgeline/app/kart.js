@@ -11,9 +11,10 @@ const nose=new V(),up=new V(),axis=new V(),turn=new Q(),aim=new Q(),UP=new V(0,1
 
 // Charge needed for each color of sparks, and the boost it gives in seconds.
 export const TIERS=[{charge:.8,boost:.75},{charge:1.9,boost:1.35},{charge:3.3,boost:2.1}]
-// Sharpest and widest bend of a drift, as turn per unit of road, and how far the
-// car points into it.
-const TIGHT=.15,WIDE=.03,SLIDE=.46
+// A power slide. The stick picks the bend, as turn per unit of road: held into the
+// slide, let go, or held away from it. The car hangs its tail out by `angle`, more
+// in a tight one. `kick` is how fast the tail swings round at the start.
+export const SLIDE={tight:.145,middle:.06,wide:.014,angle:[.34,.5,.68],kick:15,ease:5.5}
 // The sharpest bend at full steering without a drift.
 const BEND=.07
 export const COGS=10,COG=.008
@@ -22,6 +23,10 @@ export const ROCKET=[2,1.25]
 // `time` is how long to follow another car before the boost. A slip out of its wake
 // shorter than `grace` costs nothing, a longer one drains the charge over `fade`.
 export const DRAFT={near:2,far:13,wide:1.7,time:2.6,grace:.35,fade:1.3}
+// A stunt needs a real jump: one that rises this far off the ground, with the
+// wheels clear of it by now and this long to go. Over a bump, or just before the
+// landing, the button gets a drift ready instead.
+export const STUNT={height:.8,clear:.35,time:.32}
 const TRICK=.5
 const FULL=1.34
 
@@ -31,16 +36,22 @@ const strips=[[[116,0],[284,0],[344,0]],[[78,0],[180,1.6],[374,0]],[[42,0],[285,
 export const PAD={wide:1.5,long:1.7}
 export const pads=tracks.map((track,course)=>(track?.pads??strips[course])?.map(([d,side])=>({...roadSpot(track,d,side),d,flat:course!==2})))
 
+// The stick that gives a slide this bend, positive into it.
+export function stickFor(bend){
+ const {tight,middle,wide}=SLIDE
+ return bend>middle?min(1,((bend-middle)/(tight-middle))**(1/1.5)):max(-1,(bend-middle)/(middle-wide))
+}
+
 export function createKart({random=Math.random}={}){
  let course=-1,bot=false
- let drift=null,left=0,strength=0,span=1,held=false,hop=0,air=0,trick=0,jumped=false,draft=0,wake=0,flipped=0,start=null,stall=0,snap=0,still=0
+ let drift=null,left=0,strength=0,span=1,held=false,hop=0,air=0,trick=0,jumped=false,draft=0,wake=0,flipped=0,start=null,stall=0,snap=0,still=0,room=0,falls=0,tall=0
  let news=[],pad=-1
  const say=(...row)=>{if(news.length<20)news.push(row)}
  function boost(seconds,power=1,why='boost'){
    if(seconds*power<left*strength*.8)return
    left=span=seconds;strength=power;say('boost',why,seconds)
  }
- function clear(){drift=null;left=strength=hop=air=trick=draft=wake=flipped=stall=snap=still=0;held=jumped=false;pad=-1;news=[]}
+ function clear(){drift=null;left=strength=hop=air=trick=draft=wake=flipped=stall=snap=still=room=falls=tall=0;held=jumped=false;pad=-1;news=[]}
  return {
    // Which track, and whether a computer drives.
    set(next,computer=false){if(next!==course)clear();course=next;bot=computer},
@@ -49,7 +60,10 @@ export function createKart({random=Math.random}={}){
    cap:Infinity,
    // What others need to see: spark color, whether it is boosting, and tricks.
    get look(){return [drift?drift.tier+1:0,left>0?1:0,trick>0?1:0]},
-   get drifting(){return drift},get boosting(){return left>0},get tier(){return drift?.tier??0},
+   get drifting(){return drift},
+   // High enough for a stunt right now.
+   get airborne(){return tall>STUNT.height&&room>STUNT.clear&&falls>STUNT.time},
+   get boosting(){return left>0},get tier(){return drift?.tier??0},
    get charge(){return drift?drift.charge:0},
    // How far the slipstream has charged, 0 to 1, and whether the car is in one now.
    get drafting(){return draft},get towed(){return wake>0},get trick(){return trick},get stalled(){return stall>0},
@@ -71,33 +85,38 @@ export function createKart({random=Math.random}={}){
    // The driver's inputs, before race items change them. `lost` is a car that a
    // race item has hit.
    controls(sim,c,lost){
-     if(bot||!c)return c
-     const button=!!c.brake,press=button&&!held
+     if(!c)return c
+     // Computers have a button of their own, and still brake.
+     const button=!!(bot?c.slide:c.brake),press=button&&!held
      held=button
      const pace=hypot(sim.v.x,sim.v.z),top=sim.model.drive.high,grounded=sim.wheels.some(w=>w.load>0)
-     if(lost){drift=null;hop=0;return c}
+     if(lost){drift=null;hop=0;return {...c,brake:false}}
      if(press){
-       if(!grounded&&!hop){
-         if(!jumped&&air>.04){jumped=true;trick=TRICK;say('trick')}
-       }else if(grounded&&pace>top*.3&&c.gas>=0){hop=.42;sim.v.y+=1.25;say('hop')}
+       if(this.airborne&&!grounded){if(!jumped){jumped=true;trick=TRICK;say('trick')}}
+       else if(grounded&&pace>top*.3&&c.gas>=0){hop=.22;sim.v.y+=2.3;say('hop')}
      }
-     // Turn in while the button is down and the slide starts.
-     if(button&&!drift&&grounded&&hop<.32&&abs(c.steering)>.28&&pace>top*.38&&c.gas>=0)drift={way:sign(c.steering),charge:0,tier:0,bend:0}
+     // The slide starts at once, in the hop or over a bump, while the button is down.
+     if(button&&!jumped&&!drift&&(grounded||hop||room<STUNT.height)&&abs(c.steering)>.2&&pace>top*.34&&c.gas>=0){
+       drift={way:sign(c.steering),charge:0,tier:0,bend:0,angle:0,age:0,stick:0};say('slide')
+     }
      if(drift){
        if(!button){
          const t=TIERS[drift.tier-1]
-         if(t){boost(t.boost,1,'drift'+drift.tier)}
-         snap=.3;drift=null
-       }else if(pace<top*.24||c.gas<0)drift=null
+         if(t)boost(t.boost,1,'drift'+drift.tier)
+         snap=.35;drift=null
+       }else if(pace<top*.2||c.gas<0)drift=null
      }
      // Without a drift the button does nothing: nobody brakes by mistake.
-     return {...c,gas:stall?0:drift?max(c.gas,.6):c.gas,brake:false}
+     if(drift)drift.stick=clamp(c.steering,-1,1)
+     // A bike has to lean into the bend it is really going round.
+     const steering=drift&&sim.model.bike?drift.way*clamp(abs(drift.bend)/BEND,.12,1):c.steering
+     return {...c,steering,gas:stall?0:drift?max(c.gas,.8):c.gas,brake:bot&&!drift&&!!c.brake}
    },
    // After effects.before: motor and tires for the next step.
    before(sim){
      const gear=1+COG*this.cogs+this.catchup
      sim.power=(sim.power??1)*(left>0?max(1,1+.38*strength):1)*gear
-     if(drift)sim.hold=(sim.hold??1)*.22
+     if(drift)sim.hold=(sim.hold??1)*(sim.model.bike?.1:.22)
      else if(!sim.model.bike)sim.hold=(sim.hold??1)*1.5
    },
    // After the physics step. `riding` is a car on the rail of the loop, `others`
@@ -108,6 +127,14 @@ export function createKart({random=Math.random}={}){
      const {p,v,omega,q,model}=sim,bike=model.bike,top=model.drive.high*(1+COG*this.cogs+this.catchup)
      nose.set(0,0,-1).applyQuaternion(q);up.copy(UP).applyQuaternion(q)
      const grounded=sim.wheels.some(w=>w.load>0),pace=hypot(v.x,v.z),steering=clamp(c.steering||0,-1,1)
+     // ---- How high it is, from the lowest wheel to the road, and for how long yet
+     room=grounded?0:max(0,p.y-height(p.x,p.z,p.y)-model.radius-model.droop)
+     falls=grounded?0:(v.y+Math.sqrt(max(0,v.y*v.y+19.62*room)))/9.81
+     tall=grounded?0:max(tall,room+max(0,v.y)**2/19.62)
+     // A wheel wedged under the edge of a ramp must not fire the car into the sky.
+     if(v.y>13)v.y=13
+     // The hop comes down fast, so the tires bite at once.
+     if(hop&&!grounded)v.y-=13*dt
      // ---- Landing a trick
      if(grounded){
        if(air>.22&&!hop){
@@ -148,27 +175,34 @@ export function createKart({random=Math.random}={}){
        if(along<min(this.cap,top*(1+(FULL-1)*strength)))v.addScaledVector(nose,(grounded?.95:.35)*strength*top*dt)
      }
      if(bot&&grounded&&pace>this.cap+.8){const k=exp(-2.2*dt);v.x*=k;v.z*=k}
-     if(grounded&&!lost&&up.y>.4){
+     if((grounded||drift&&room<STUNT.height)&&!lost&&up.y>.4){
        if(drift){
-         // The car slides round a bend of its own: steer in to tighten it, out to
-         // widen it. The tires only follow.
-         const inward=steering*drift.way,bend=(WIDE+(TIGHT-WIDE)*((inward+1)/2)**1.3)*drift.way
-         drift.bend+=(bend-drift.bend)*min(1,9*dt)
+         // The car slides round a bend of its own, and the tires only follow. Steer in
+         // to tighten it, let go for a long one, steer out to run almost straight.
+         const inward=drift.stick*drift.way,{tight,middle,wide,angle,kick,ease}=SLIDE
+         const bend=inward>0?middle+(tight-middle)*inward**1.5:middle+(middle-wide)*inward
+         drift.age+=dt
+         drift.bend+=(bend*drift.way-drift.bend)*min(1,ease*dt)
+         drift.angle+=((inward>0?angle[1]+(angle[2]-angle[1])*inward:angle[1]+(angle[1]-angle[0])*inward)-drift.angle)*min(1,8*dt)
          const rate=drift.bend*max(pace,5),s=sin(rate*dt),k=cos(rate*dt),x=v.x,z=v.z
          // Positive turns left, from -z towards -x.
          v.x=x*k+z*s;v.z=z*k-x*s
-         const way=atan2(-v.x,-v.z),slip=wrap(sim.yaw-way),want=SLIDE*drift.way
-         omega.y+=(rate+clamp((want-slip)*9,-7,7)-omega.y)*min(1,18*dt)
-         if((c.gas??1)>0&&pace<top*.99){const push=1+min(.02,1.1*dt*(1-pace/top)*4);v.x*=push;v.z*=push}
-         drift.charge+=dt*(1+.75*max(0,inward))
+         // The tail swings out, a little too far, and settles.
+         const way=atan2(-v.x,-v.z),slip=wrap(sim.yaw-way),want=drift.angle*drift.way*(1+.3*exp(-5*drift.age)*sin(min(1,drift.age*3)*Math.PI))
+         omega.y+=(rate+clamp((want-slip)*(bike?20:11),-8,8)-omega.y)*min(1,kick*dt)
+         // The front wheels stay turned the way the driver steers.
+         sim.steer=clamp(drift.way*.12+drift.stick*.3,-.42,.42)
+         if((c.gas??1)>0&&pace<top*.99){const push=1+min(.02,1.4*dt*(1-pace/top)*4);v.x*=push;v.z*=push}
+         if(grounded||hop)drift.charge+=dt*(1+.6*max(0,inward)-.25*max(0,-inward))
          const tier=TIERS.filter(t=>drift.charge>=t.charge).length
          if(tier>drift.tier){drift.tier=tier;say('spark',tier)}
        }else if(!bike){
          // Tires that hold their line: sideways speed turns into forward speed.
-         const x=cos(sim.yaw),z=-sin(sim.yaw),side=v.x*x+v.z*z,k=1-exp(-(snap?11:5)*dt)
+         const x=cos(sim.yaw),z=-sin(sim.yaw),side=v.x*x+v.z*z,k=1-exp(-(snap?4.5:5)*dt)
          v.x-=side*x*k;v.z-=side*z*k
          const gain=abs(side)*k*.55*sign(v.dot(nose));v.x+=nose.x*gain;v.z+=nose.z*gain
-         if(snap)omega.y*=exp(-6*dt)
+         // Out of a slide the nose comes back to the way the car goes.
+         if(snap){const slip=wrap(sim.yaw-atan2(-v.x,-v.z));omega.y+=(clamp(-slip*7,-5,5)+steering*BEND*pace-omega.y)*min(1,14*dt)}
          // Real tires run wide at this speed. These follow the wheel.
          const rate=steering*BEND*min(pace,top)*sign(v.dot(nose))
          if(pace>3&&abs(rate)>.3&&omega.y*sign(rate)<abs(rate))omega.y+=(rate-omega.y)*min(1,10*dt)
@@ -182,8 +216,8 @@ export function createKart({random=Math.random}={}){
      }else if(!grounded&&!lost&&!(bike&&up.y>.5)){
        // In the air the stick tilts the car, letting go levels it, and it always
        // comes level again before the ground.
-       const fall=max(0,p.y-height(p.x,p.z,p.y)-model.radius-model.droop),soon=(v.y+Math.sqrt(max(0,v.y*v.y+19.62*fall)))/9.81
-       const free=bot?0:clamp((soon-.22)*3.5,0,1)
+       // Low over a bump the stick only steers.
+       const free=bot?0:clamp((falls-.22)*3.5,0,1)*clamp((tall-STUNT.height)*4,0,1)
        aim.setFromAxisAngle(UP,sim.yaw)
        turn.setFromAxisAngle(axis.set(1,0,0),clamp(c.airPitch||0,-1,1)*.75*free);aim.multiply(turn)
        turn.setFromAxisAngle(axis.set(0,0,1),clamp(c.airRoll||0,-1,1)*.7*free);aim.multiply(turn)
@@ -194,7 +228,7 @@ export function createKart({random=Math.random}={}){
        const yaw=omega.y
        omega.lerp(axis,min(1,13*dt))
        // A little steering in the air, as everybody expects.
-       omega.y=yaw+(steering*1.1-yaw)*min(1,4*dt)
+       omega.y=yaw+(steering*1.6-yaw)*min(1,5*dt)
      }
      // ---- Back on its wheels by itself
      flipped=up.y<.4?flipped+dt:0
