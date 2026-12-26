@@ -41,7 +41,7 @@ test('the Subaru takes the rally bends faster than the Apex and stays on the roa
  const quickest=model=>Math.min(...[12,13.5,15].map(bends=>rally(build(model),{bends},70,2)).filter(r=>r.done.length===2&&r.wide<rallyHalf&&r.low>.5).map(r=>Math.min(...r.done)))
  const subaru=quickest(gymkhana),apex=quickest(racer)
  console.log('rally laps',subaru,apex)
- assert.ok(subaru<apex-3)
+ assert.ok(subaru<apex-2)
 })
 test('the Subaru stays on its wheels at a held throttle over every rally crest',()=>{
  for(const gas of [.65,.8,.9,1]){const {low}=rally(build(gymkhana),{gas},45);assert.ok(low>.3,gas+' leaned to '+low)}

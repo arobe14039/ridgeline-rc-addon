@@ -1,3 +1,17 @@
+# Steering at speed · 1.96.3
+
+Stock builds, level ground, 180 Hz Jolt, top speed in 4H, then full throttle and full steering. Radius of the path after two to three seconds, in units.
+
+| Vehicle | Front wheels before | Now | Radius before | Now | Radius in a drift |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Apex 27 | 9° | 20° | 26.9 | 15.3 | 10.8 |
+| MG Midget | 10° | 20° | 20.7 | 11.9 | 8.5 |
+| Subaru | 13° | 20° | 19.8 | 12.1 | 8.6 |
+| Summit 01 | 36° | 36° | 4.6 | 4.1 | 3.2 |
+| Sportsman 570 | 14° | 20° | 11.3 | 8.0 | 8.2 |
+
+The front wheels lost lock with the square of the speed (`drive.fade`), and the tires ran wide on top of that. `CORNER` in `physics.js` sets the smallest lock and an extra pull toward the inside of the turn. The pull acts at the center of mass. Raising tire grip by the same amount rolled 5 to 7 of 14 random builds over; the pull rolled none. The road cars now slide on the same model as the trucks, with their own `ROAD_SLIDE`. `RULES` was not raised: laps get quicker, so old best times can be beaten.
+
 # Drifting for every land vehicle · 1.94.1
 
 Stock builds, level ground, 180 Hz Jolt. Top speed in 4H, full steering, brake tapped for 0.28 seconds, then throttle and steering held for 3 seconds. Simulated speeds. The wheel angle is positive when the front wheels point the way the driver steers.
@@ -13,7 +27,7 @@ Stock builds, level ground, 180 Hz Jolt. Top speed in 4H, full steering, brake t
 
 In 1.93.0 the front wheels followed the path in a slide, which looked and felt like automatic countersteering. Alex asked for the race cars' drift instead, so the wheels now stay turned into the corner on a small lock.
 
-Drifting is slower than gripping, so saved times stay fair and `RULES` was not raised. `SLIDE` at the top of `physics.js` sets the angle and how firmly it is held. `swing` turns the body at the rate the path bends, plus a push toward the wanted angle. The road cars keep their own model. Braking hard while turning takes about a third longer to stop than braking straight, because the rear slides.
+Drifting is slower than gripping, so saved times stay fair and `RULES` was not raised. `SLIDE` at the top of `physics.js` sets the angle and how firmly it is held. `swing` turns the body at the rate the path bends, plus a push toward the wanted angle. Braking hard while turning takes about a third longer to stop than braking straight, because the rear slides.
 
 # SCX30 Jeep · 1.49.0
 

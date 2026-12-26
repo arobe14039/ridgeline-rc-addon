@@ -1,9 +1,20 @@
 # Changelog
 
-## 1.96.3
+## 1.96.4
 
 - The course no longer jerks past at speed. On displays faster than 60 Hz the vehicle looked smooth while the world jumped, most of all in the planes. Every vehicle and the camera now move evenly at any refresh rate.
 - Opening the game straight onto a course now gets all of its scenery ready behind the loading screen, not when it first comes into view.
+- TV browsers from around 2022 open the game again. They could not since 1.95.0.
+- Item tips no longer run into the driver list in a small window.
+
+## 1.96.3
+
+**Steering no longer fades at speed.**
+
+- The front wheels used to straighten the faster you went, down to 8 degrees in the Apex 27 at top speed. They now stay turned to at least 20 degrees, in free roam and in races.
+- Every car, truck and the ATV turns harder at speed. At full throttle the Apex 27 now turns in a circle little more than half as wide.
+- Drifts start at once, and on the cars they turn tighter than a normal corner, so you can brake late, tap the brake and slide through a hard bend. The race cars also hold a drift with half steering.
+- Tall, fast builds no longer lift their inside wheels in hard, flat turns.
 
 ## 1.96.2
 

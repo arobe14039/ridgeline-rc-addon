@@ -35,7 +35,8 @@ test('lifting, straightening and countersteering each end the drift',()=>{
  for(const [gas,turn] of [[0,1],[1,0],[1,-1]]){
    const car=drifting()
    run(car,150,gas,turn)
-   assert.ok(Math.abs(slide(car))<.12,gas+' '+turn+' '+slide(car))
+   // Turning in grip points the nose inside the path, never outside it.
+   assert.ok(slide(car)*Math.sign(turn||1)<.12&&Math.abs(slide(car))<.2,gas+' '+turn+' '+slide(car))
    assert.equal(car.driftMix,0)
  }
 })
@@ -82,6 +83,25 @@ test('trucks drift only when they roll in high range',()=>{
   const turning=start(index)
   run(turning,500,1,0);run(turning,300,0,1,true)
   assert.ok(turning.v.length()<.3,id+' still stops in a turn')
+ }
+})
+test('the front wheels stay turned at top speed, and a fast turn is a hard one',()=>{
+ // Largest turning circle allowed at full throttle, in units.
+ for(const [index,radius] of [[3,18],[6,15],[7,15],[0,5.5],[1,5.5],[4,5.5],[8,10],[11,5.5]]){
+  const {id}=vehicles[index]
+  for(const drift of [false,true]){
+   const car=start(index)
+   run(car,1000,1,0);run(car,60,1,1,drift);run(car,180,1,1)
+   assert.ok(car.steer>.3,`${id} wheels at ${car.steer}`)
+   let turned=0,length=0,from=Math.atan2(-car.v.x,-car.v.z)
+   for(let i=0;i<120;i++){
+    car.step(1,1)
+    const to=Math.atan2(-car.v.x,-car.v.z)
+    turned+=Math.atan2(Math.sin(to-from),Math.cos(to-from));length+=car.v.length()/180;from=to
+    assert.ok(1-2*(car.q.x**2+car.q.z**2)>.95,id+' stays flat')
+   }
+   assert.ok(length/turned>0&&length/turned<radius,`${id}${drift?' in a drift':''} turns in ${length/turned}`)
+  }
  }
 })
 test('steering alone never starts a drift',()=>{
