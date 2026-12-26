@@ -482,8 +482,8 @@ const markers=scramble.flatMap((p,i)=>abs(p.bend)>.5&&i%13===0?[cone(p.x-p.dz*-M
 export const yardDebris=[
  ...markers,
  // Signs painted on fence offcuts.
- ...[[-50,46.5,.3,'HOG WALLOW','MUD BOG'],[-17,-41,.12,'WIDOWMAKER','HILL CLIMB'],[51,31.5,-.2,'THE ROCKERY','ROCK CRAWL'],
-   [73,-42,-.35,'TANK TRAP','BRING A WINCH'],[-51,-33,.2,'FRAME TWISTER','LOGS + HOLES'],[42,41,.5,'LUMBER YARD','MIND THE GAP'],
+ ...[[-50,46.5,.3,'HOG WALLOW','MUD BOG'],[-5,-33.5,.2,'WIDOWMAKER','HOLD ON'],[51,31.5,-.2,'THE ROCKERY','ROCK GARDEN'],
+   [73,-42,-.35,'TANK TRAP','BRING A WINCH'],[-66,-30.5,-.2,'FRAME TWISTER','ONE WHEEL UP'],[42,41,.5,'TIMBER YARD','MIND THE GAP'],
    [-49,63,-.9,'SPLASH ZONE','TRUCK WASH'],[13,19,-.35,'SCRAMBLE','FULL SEND']].map(a=>board(...a)),
  // Pit crew: paint, batteries, tools.
  ...[[-8.6,-10.5],[-6.4,-11.6],[-9.9,-12.9]].map(([x,z],i)=>upright('spray',x,z,.8,[2.65,2.6,1.95][i],.09,i,i*1.3)),
