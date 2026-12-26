@@ -1,12 +1,21 @@
 # Changelog
 
-## 1.96.3
+## 1.96.4
 
 - The Kitchen's toy planes now really fly. They point where they are going, lean into turns, speed up in a dive and slow down in a climb, rock a little in the air, and their propellers spin. Before, both flew partly sideways with still propellers.
 - The red plane rolls over once each lap, and the planes never fly through each other.
 - The paper dart is thrown from beside the counter, swoops and sinks as paper does, and drops off the far side.
 - Butterflies have six legs and feelers. They stand on oranges, books, cakes and waffles instead of floating above them, stay longer, and take off if what they sit on rolls away.
 - The Kitchen Grand Prix has the same planes, dart and butterflies.
+
+## 1.96.3
+
+**Steering no longer fades at speed.**
+
+- The front wheels used to straighten the faster you went, down to 8 degrees in the Apex 27 at top speed. They now stay turned to at least 20 degrees, in free roam and in races.
+- Every car, truck and the ATV turns harder at speed. At full throttle the Apex 27 now turns in a circle little more than half as wide.
+- Drifts start at once, and on the cars they turn tighter than a normal corner, so you can brake late, tap the brake and slide through a hard bend. The race cars also hold a drift with half steering.
+- Tall, fast builds no longer lift their inside wheels in hard, flat turns.
 
 ## 1.96.2
 
