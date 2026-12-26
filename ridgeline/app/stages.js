@@ -63,7 +63,7 @@ const choppingBlock=()=>pen({x:15,z:-62,a:EAST,w:3.4,skin:skins.kitchen,seed:41}
  .pace(2).seesaw(7,{tilt:.18}).run(3).rocks(6,{h:[.3,.5]}).run(2.6).gate()
  .pace(5).run(4).jump(1.5,{lip:.45}).run(4.4).turn(1,{size:6}).gate()
  .pace(2).turn(1,{size:6}).twist(5,{h:.5,round:true}).run(2.6).gate()
- .pace(2.6).drums(3,{r:.95}).run(2.4).crest(.9,3.6).run(2.4).gate()
+ .pace(3).drums(3,{r:.9}).run(2.4).crest(.75,3.8).run(2.4).gate()
  .pace(2).land(30).soil(3.4).gate()
 // Across the dirty dishes. The water is a long way down.
 const sinkOrSwim=()=>pen({x:-18,z:-56,a:NORTH,w:3,skin:skins.kitchen,seed:47}).pace(3)
@@ -163,19 +163,21 @@ const widowmaker=()=>pen({x:0,z:-36,a:NORTH,w:2.8,skin:skins.yard,seed:71}).pace
  .pace(1.6).run(2.5).climb(-4.4,42).run(3).seesaw(7,{tilt:.27,w:2.3}).run(3).gate()
  .pace(1.5).run(2).climb(-4,42).run(2.8).land(42).soil(4).gate()
 
+// Medal times in seconds: platinum, gold, silver. Finishing is bronze. Gold is a
+// clean, careful run in any offroad vehicle and platinum takes real risks.
 export const stages=[
- trial('prospector',0,'Prospector’s Trail','Medium',[60,80,120],prospector()),
- trial('trestle',0,'Broken Trestle','Hard',[60,80,120],trestle()),
- trial('ladder',0,'Devil’s Ladder','Extreme',[60,80,120],ladder()),
- trial('chopping-block',1,'Chopping Block','Medium',[60,80,120],choppingBlock()),
- trial('sink-or-swim',1,'Sink or Swim','Hard',[60,80,120],sinkOrSwim()),
- trial('babel',1,'Tower of Books','Extreme',[60,80,120],towerOfBabel()),
- trial('toy-box',2,'Toy Box Trail','Medium',[60,80,120],toyBox()),
- trial('shelf-life',2,'Shelf Life','Hard',[60,80,120],shelfLife()),
- trial('block-party',2,'Block Party','Extreme',[60,80,120],blockParty()),
- trial('timber-yard',4,'Timber Yard','Medium',[60,80,120],timberYard()),
- trial('frame-twister',4,'Frame Twister','Hard',[60,80,120],frameTwister()),
- trial('widowmaker-climb',4,'The Widowmaker','Extreme',[60,80,120],widowmaker())
+ trial('prospector',0,'Prospector’s Trail','Medium',[50,72,120],prospector()),
+ trial('trestle',0,'Broken Trestle','Hard',[55,78,130],trestle()),
+ trial('ladder',0,'Devil’s Ladder','Extreme',[62,86,150],ladder()),
+ trial('chopping-block',1,'Chopping Block','Medium',[46,64,110],choppingBlock()),
+ trial('sink-or-swim',1,'Sink or Swim','Hard',[55,78,135],sinkOrSwim()),
+ trial('babel',1,'Tower of Books','Extreme',[48,66,120],towerOfBabel()),
+ trial('toy-box',2,'Toy Box Trail','Medium',[46,66,110],toyBox()),
+ trial('shelf-life',2,'Shelf Life','Hard',[52,72,125],shelfLife()),
+ trial('block-party',2,'Block Party','Extreme',[54,75,130],blockParty()),
+ trial('timber-yard',4,'Timber Yard','Medium',[48,70,115],timberYard()),
+ trial('frame-twister',4,'Frame Twister','Hard',[48,68,115],frameTwister()),
+ trial('widowmaker-climb',4,'The Widowmaker','Extreme',[52,70,125],widowmaker())
 ]
 // How far a point is from the nearest trial on a course, up to its edge.
 export const beside=(course,x,z)=>stages.reduce((d,s)=>s.course===course?s.path.reduce((d,p)=>min(d,hypot(p.x-x,p.z-z)-p.half),d):d,Infinity)
