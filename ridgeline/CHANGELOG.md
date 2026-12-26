@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.97.0
+
+**Races: a drift you can throw around, and computer drivers that race like players.**
+
+- Drifting in a race is now a power slide. The tail swings out as soon as you hold **Drift** and steer, and the car keeps its full speed. Hold the stick into the bend for a hairpin, let go of it for a long corner, or steer out to slide almost straight.
+- Stunts need a real jump. Over a bump, or just before you land, **Drift** gets a slide ready instead, so you land already turning.
+- The slipstream shows as streaks at the edges of the screen, like a boost. They grow until the boost comes. The lines over the car are gone.
+- Computer drivers slide through bends with real sparks, do stunts over jumps and get real speed out of boost strips, slides, stunts and slipstreams, on every track and every level. Easy drivers do it less often and lap about as fast as before. Medium and Hard are quicker than they were.
+- All race vehicles turn harder without a drift too.
+- A car wedged under the edge of a Playroom ramp is no longer fired into the air.
+
 ## 1.96.3
 
 **Steering no longer fades at speed.**

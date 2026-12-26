@@ -83,11 +83,13 @@ Races on wheels have a handling of their own. Free roam and time trials are not 
 | Move | How |
 |---|---|
 | Rocket start | Press the throttle just after the **2** in the countdown. Too early and the motor stalls |
-| Drift boost | Hold **Drift** (Space, Xbox A or the Drift button) while you steer. Steer in for a tight bend, out for a wide one. The sparks turn blue, orange, then purple. Let go for a boost: the later the color, the longer it lasts |
-| Trick | Tap **Drift** in the air. You get a boost when you land |
-| Slipstream | Stay close behind another car for two to three seconds. Air rushes over your car and the **Slipstream** bar fills. When it is full, you get a boost |
+| Drift boost | Hold **Drift** (Space, Xbox A or the Drift button) while you steer. The tail swings out at once and the car keeps its speed. Keep steering in for a tight bend, let go of the stick for a long one, steer out to slide almost straight. The sparks turn blue, orange, then purple. Let go for a boost: the later the color, the longer it lasts |
+| Trick | Tap **Drift** high up in a jump. You get a boost when you land. Over a bump, or just before the landing, the button gets a drift ready instead: keep it held and steer |
+| Slipstream | Stay close behind another car for two to three seconds. Streaks grow at the edges of the screen and the **Slipstream** bar fills. When it is full, you get a boost |
 | Boost pads | Drive over the orange strips with arrows |
 | Gold cogs | Each one raises your top speed a little, up to ten. A hit makes you drop three |
+
+Computer drivers use the same moves on every level: Easy drivers in about half the bends, Hard ones in all of them.
 
 There is no brake button to hit by mistake: **Drift** never slows the car, and reverse still brakes. Trucks race about 70 percent faster than they drive off road. Drivers far behind get up to 8 percent more speed. On a touch screen the car holds the throttle by itself. Switch that off with **Auto throttle** in **Settings**. Each track has its own **race music**, which speeds up on the last lap. You can turn it off under **Sound**.
 

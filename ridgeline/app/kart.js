@@ -16,7 +16,7 @@ export const TIERS=[{charge:.8,boost:.75},{charge:1.9,boost:1.35},{charge:3.3,bo
 // in a tight one. `kick` is how fast the tail swings round at the start.
 export const SLIDE={tight:.145,middle:.06,wide:.014,angle:[.34,.5,.68],kick:15,ease:5.5}
 // The sharpest bend at full steering without a drift.
-const BEND=.07
+const BEND=.082
 export const COGS=10,COG=.008
 // Seconds before the start in which pressing the throttle gives a rocket start.
 export const ROCKET=[2,1.25]
