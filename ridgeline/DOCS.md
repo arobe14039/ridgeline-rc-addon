@@ -50,6 +50,8 @@ A device can only give a browser so much memory, so the game drops courses and v
 - **Create a room** opens a race that you host. Its four-letter room code is shown beside **Invite** in the race lobby, and in the game menu during a race. Read the code out, or use **Invite** to copy a link.
 - **Join by code** takes the four letters, in upper or lower case, and joins as soon as the last one is in. On a controller, pick them from the letters on screen. You are told if no race has that code or if the race is full.
 
+The lobby shows the steps to the start. First pick a car, then customize it, then start the race, or ready up when others are in the room. Planes have nothing to customize, so the Flight Cup has two steps.
+
 These rooms do not appear in the lobby list. To let anyone find your race, pick **Listed** before you create the room. A code works while someone is in the room. Up to eight drivers race, both split-screen seats included.
 
 | Cup | Tracks | Vehicles |

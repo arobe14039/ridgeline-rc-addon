@@ -22,7 +22,7 @@ const views={color:[2.36,.2,1,0],wheels:[2.02,.09,.76,-.2],rear:[.66,.27,.8,.24]
 // Races use this one; the garage brings its own.
 function racePlan(model){
  const kinds=['color','wheels','rear','front'],{base}=model,names=namesFor(base),figure=['Top speed','Launch','Grip']
- return {heading:'Build your racer',stamp:'Locked in',back:'Change car',other:'Surprise me',go:'Lock it in',start:1,photo:true,
+ return {heading:'Step 2 of 3: customize',stamp:'Locked in',back:'Change car',other:'Surprise me',go:'Lock it in',start:1,photo:true,
   reels:kinds.map((kind,reel)=>({kind,name:reels[reel],cards:names[reel].map((name,i)=>({name,
    look:kind==='color'?i?palette[i]:palette[model.settings[0]]:kind==='rear'?[i,0]:kind==='front'?[0,i]:i}))})),
   tune:parts=>raceTune(model,parts),
