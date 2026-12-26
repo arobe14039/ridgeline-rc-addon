@@ -63,11 +63,14 @@ setInterval(()=>tick(window.rush??1),16)`
  await page.waitForTimeout(6000);await shot('bots-racing')
  assert.notEqual(await text('#racePlace'),'1','the player is behind')
  // Eight names fit beside the other controls.
+ // Also under the longest note.
+ const long=await page.addStyleTag({content:'#raceNote{font-size:0;padding:7px 14px}#raceNote::after{content:"Missed a checkpoint. Press R to return.";font-size:16px}'})
  for(const [width,height] of [[1280,720],[1024,640],[800,600]]){
    await page.setViewportSize({width,height});await page.waitForTimeout(60)
    const clash=await page.evaluate(()=>{const a=document.querySelector('#raceOrder').getBoundingClientRect();return ['#dash','.tl','#race','#map','#hints'].filter(s=>{const r=document.querySelector(s).getBoundingClientRect();return r.width&&a.right>r.left+.5&&r.right>a.left+.5&&a.bottom>r.top+.5&&r.bottom>a.top+.5})})
    assert.deepEqual(clash,[],width+'x'+height)
  }
+ await long.evaluate(e=>e.remove())
  await page.setViewportSize({width:1280,height:720})
  // ---- To the flag at several times the speed, so the player wins.
  await page.evaluate(()=>{window.rush=6})

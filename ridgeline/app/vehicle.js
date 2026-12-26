@@ -11,6 +11,11 @@ import {buildWrangler,yokohama,rimGray,smoke} from './wrangler.js'
 import {buildGymkhana} from './gymkhana.js'
 import {buildSportsman} from './sportsman.js'
 import {buildKdx} from './kdx.js'
+import {buildTallOrder} from './tallorder.js'
+import {buildSkitter} from './skitter.js'
+import {buildComet} from './claycomet.js'
+import {buildCragjack} from './cragjack.js'
+import {buildBaron} from './dustbaron.js'
 const {PI,sin,cos}=Math, tau=2*PI,V=T.Vector3
 export function texture(w,h,paint){
  const c=document.createElement('canvas');c.width=w;c.height=h
@@ -652,6 +657,11 @@ export function buildVehicle(scene,config,color=config.color){
  if(config.body==='gymkhana')return buildGymkhana(scene,config)
  if(config.body==='atv')return buildSportsman(scene,config)
  if(config.body==='kdx')return buildKdx(scene,config)
+ if(config.body==='buggy')return buildSkitter(scene,config)
+ if(config.body==='crag')return buildCragjack(scene,config)
+ if(config.body==='desert')return buildBaron(scene,config)
+ if(config.body==='sprint')return buildComet(scene,config)
+ if(config.body==='monster')return buildTallOrder(scene,config)
  const model=config.base??config
  const p=group(scene),wheels=[]
  const key=model.id+':'+color

@@ -104,7 +104,7 @@ function check(boxes,width,height,touch,label){
  await page.tap('#camera')
  assert.equal((await page.evaluate(()=>tick(1))).view,(state.view+1)%3)
  // Every land vehicle has the Drift button. In 4L a truck only brakes.
- for(const [index,shown] of [[0,true],[1,true],[4,true],[8,true],[9,true],[11,true],[2,false],[5,false]]){
+ for(const [index,shown] of [[0,true],[1,true],[4,true],[8,true],[9,true],[11,true],[13,true],[14,true],[15,true],[16,true],[17,true],[2,false],[5,false]]){
    await page.evaluate(i=>pick(i),index)
    assert.equal(await page.locator('#drift').isVisible(),shown,'Drift button for vehicle '+index)
  }
