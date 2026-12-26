@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.96.3
+
+- The course no longer jerks past at speed. On displays faster than 60 Hz the vehicle looked smooth while the world jumped, most of all in the planes. Every vehicle and the camera now move evenly at any refresh rate.
+- Opening the game straight onto a course now gets all of its scenery ready behind the loading screen, not when it first comes into view.
+
 ## 1.96.2
 
 - Auto graphics starts on Low on Xbox and when the browser hides hardware details or reports an unfamiliar GPU. These devices also cache fewer courses and vehicles.
