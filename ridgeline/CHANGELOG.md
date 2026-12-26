@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.96.5
+
+- Avocados and kiwis beside the Kitchen Grand Prix lie on their side instead of standing on end.
+
 ## 1.96.4
 
 - The Kitchen's toy planes now really fly. They point where they are going, lean into turns, speed up in a dive and slow down in a climb, rock a little in the air, and their propellers spin. Before, both flew partly sideways with still propellers.
