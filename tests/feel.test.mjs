@@ -40,7 +40,7 @@ test('lifting, straightening and countersteering each end the drift',()=>{
  }
 })
 // Every truck, Jeep and the ATV, then the dirt bike.
-const loose=[0,1,4,8,9,11]
+const loose=[0,1,4,8,9,11,13,16,17]
 const start=index=>new (driverOf(vehicles[index]))(()=>0,vehicles[index])
 test('a tapped brake starts a drift in every other land vehicle too',()=>{
  for(const index of loose){

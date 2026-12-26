@@ -254,15 +254,17 @@ export class Crawler {
       const support=this.driftMix*min(1,this.wheels.reduce((n,w)=>n+w.load,0)/9.81)
       torque.y+=this.model.inertia[1]*support*swing(this,steering,slipAngle,dt,SLIDE.limit,feel.angle??SLIDE.angle)
     }else{this.course=Math.atan2(-v.x,-v.z);this.bend=0}
-    if(this.model.wheelie&&grounded&&!low){
+    if(!racing&&this.model.tuned&&grounded){
       const push=clamp(this.throttle,0,1),lean=Number.isFinite(airPitch)?clamp(airPitch,-1,1):0
       if(push<.2)this.pop=null
       else if(this.pop===null)this.pop=ground<WHEELIE.pace?WHEELIE.time:0
       else this.pop=max(0,this.pop-dt)
-      const rear=this.wheels.some(w=>w.z>0&&w.load>0),want=(lean>.2?WHEELIE.hold*lean:lean< -.2||!this.pop||abs(steering)>.6?0:WHEELIE.pop)*push*this.model.wheelie
-      if(rear&&want&&up.y>.4&&!this.driftMix){
+      // Strong enough to climb a wall, so below or just before a bridge the nose stays down.
+      const under=lid<Infinity||base.roof&&[2,4,6].some(d=>base.roof(p.x+nose.x*d,p.z+nose.z*d,p.y,head)<Infinity)
+      const lift=low||under?0:(lean>.2?WHEELIE.hold*lean:lean< -.2||!this.pop||abs(steering)>.6?0:WHEELIE.pop)*push*(this.model.wheelie??0)
+      if((lift||under)&&this.wheels.some(w=>w.z>0&&w.load>0)&&up.y>.4&&!this.driftMix){
         const right=new V(1,0,0).applyQuaternion(q),slope=Math.asin(clamp(nose.y,-1,1))
-        torque.addScaledVector(right,this.model.inertia[0]*clamp((want-slope)*WHEELIE.gain-omega.dot(right)*WHEELIE.damping,slope>want?-WHEELIE.limit:0,WHEELIE.limit))
+        torque.addScaledVector(right,this.model.inertia[0]*clamp((lift-slope)*WHEELIE.gain-omega.dot(right)*WHEELIE.damping,slope>lift?-WHEELIE.limit:0,under?0:WHEELIE.limit))
         // With the front wheels off the ground, lean steers.
         if(this.wheels.every(w=>w.z>0||!w.load))torque.y+=this.model.inertia[1]*clamp((steering*1.1-omega.y)*6,-8,8)
       }
