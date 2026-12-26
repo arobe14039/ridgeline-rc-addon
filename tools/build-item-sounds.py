@@ -3,8 +3,8 @@
 items.js, and the loops of the robot vacuum and the clockwork mouse.
 
 One-shots are layers of CC0 recordings from the same package as
-tools/build-sounds.py, and cartoon sounds made here: boings, slide whistles,
-bells and one whoopee cushion. The loops are modelled, so that they repeat cleanly.
+tools/build-sounds.py, and sounds made here: springs, whistles, bells
+and motors. The loops are modelled, so that they repeat cleanly.
 
   python3 tools/build-item-sounds.py /tmp/sfx/package/public/sounds
 """
@@ -23,7 +23,7 @@ def save(name,x,rate):
     assert np.isfinite(x).all() and abs(x).max()<1,name
     subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ac','1','-ar',str(SR),'-i','-','-map_metadata','-1','-c:a','libmp3lame','-b:a',rate,str(out/(name+'.mp3'))],input=x.astype(np.float32).tobytes(),check=True)
 K,R,O,I,C='impact-sounds/','rpg-audio/','opengameart/','interface-sounds/','casino-audio/'
-# ---- Cartoon sounds -----------------------------------------------------------------
+# ---- Sounds made here -----------------------------------------------------------------
 TAU=2*np.pi
 def T(length):return np.arange(int(length*SR))/SR
 def tone(f,harmonics=(1,)):
@@ -39,10 +39,13 @@ def boing(f=170,length=.75,wobble=13):
 def whistle(a,b,length,shake=0):
     t=T(length);u=t/length;f=a*(b/a)**(u**.8)*(1+shake*np.sin(TAU*9*t))
     return (tone(f,(1,.06,.12))+.05*hush(air(len(t)),a*.7,a*2.5))*np.minimum(1,t/.02)*np.minimum(1,(length-t)/.05)
-def raspberry():
-    t=T(.95);u=t/.95;slow=np.interp(t,np.arange(0,1,.03),rng.uniform(.78,1.25,34))
-    f=(118-46*u+26*np.sin(TAU*2.3*t))*slow;flap=np.clip(tone(f,SAW)*1.6,-1,1)*(.55+.45*np.sign(np.sin(TAU*np.cumsum(f)/SR/2)))
-    return (hush(flap,130,900)+.6*hush(flap,900,2600))*np.minimum(1,t/.015)*np.where(u<.72,1,np.exp(-(u-.72)*9))
+def coil():
+    """A steel spring let go: a short twang with its overtones, settling fast."""
+    t=T(.55);k=1+.10*np.exp(-7*t)*np.sin(TAU*19*t)
+    return sum(a*np.sin(TAU*np.cumsum(f*k)/SR)*fade(t,.002,d) for f,a,d in ((196,1,7),(531,.45,10),(1043,.28,14),(1720,.16,20)))
+def skid():
+    """Small rubber tires that slide on a hard floor."""
+    t=T(.7);f=880-180*t/.7+30*np.sin(TAU*23*t);return (tone(f,(1,.4,.25))*.5+hush(air(len(t)),700,3200))*np.minimum(1,t/.03)*np.exp(-3.2*t)
 def bell(f,length=.5,partials=((1,1,5),(2.76,.5,9),(5.4,.25,16))):
     t=T(length);return sum(a*np.sin(TAU*f*k*t)*fade(t,.002,d) for k,a,d in partials)
 def blast():
@@ -68,15 +71,11 @@ def notes(list_,step,voice=SAW,length=.16,last=.6):
             t=T(d);f=440*2**((m-69)/12);x=tone(f*(1+.004*np.sin(TAU*5.5*t)*(t>.15)),voice)*np.minimum(1,t/.012)*np.minimum(1,(d-t)/.05)*(1 if not end else np.exp(-1.8*t))
             x=sosfilt(butter(2,min(9000,f*7),fs=SR,output='sos'),x);k=int(i*step*SR);out[k:k+len(x)]+=x
     return out
-def splat():
-    t=T(.4);return hush(air(len(t)),120,1500)*fade(t,.002,14)+tone(300*np.exp(-9*t)+60,(1,.4))*fade(t,.002,11)
-def bonk(f=430):
-    t=T(.3);return tone(f*(1-.25*np.exp(-60*t))*np.ones(len(t)),(1,.3,.45,.1))*fade(t,.001,15)
 def sputter():
     t=T(.7);return hush(tone(np.full(len(t),70.),SAW)*(np.sin(TAU*(9+7*t)*t)>0),80,1200)*fade(t,.01,2.5)
-made={'boing':boing(),'boing2':boing(210,.6,16),'fall':whistle(1900,420,.85,.05),'rise':whistle(420,1900,.5),'flip':whistle(700,1700,.24),'cushion':raspberry(),
+made={'boing2':boing(210,.6,16),'rise':whistle(420,1900,.5),'flip':whistle(700,1700,.24),'coil':coil(),'skid':skid(),
  'cog':np.concatenate([bell(1865,.055),bell(2489,.42)]),'spark1':zing(700,1250),'spark2':zing(900,1750),'spark3':zing(1150,2500,.42),
- 'whoosh':swoosh(500,3200,.75,.2),'whooshlow':swoosh(250,1600,.95,.25),'gust':swoosh(900,2600,.6,.5),'blast':blast(),'zapping':zapping(),'splat':splat(),'bonk':bonk(),'bonk2':bonk(330),'sputter':sputter(),
+ 'whoosh':swoosh(500,3200,.75,.2),'whooshlow':swoosh(250,1600,.95,.25),'gust':swoosh(900,2600,.6,.5),'blast':blast(),'zapping':zapping(),'sputter':sputter(),
  'rocketing':swoosh(180,2800,1.5,.3)+.35*np.pad(whistle(500,2600,1.2),(0,int(.3*SR)))[:int(1.5*SR)],'growl':tone(90*(2.6)**(T(.6)/.6),SAW)*np.minimum(1,T(.6)/.03)*np.minimum(1,(.6-T(.6))/.15),
  'shrink':notes([84,81,77,74,69,65],.07,(1,0,.3),.08,.2),'grow':notes([48,53,57,60,65,69,72],.06,SQUARE,.08,.35),'up':notes([76,83],.075,(1,.15,.2),.09,.22),'down':notes([71,66],.09,(1,.15,.2),.1,.2),
  'final':notes([67,67,72,None,67,72,(76,79)],.115,SAW,.12,.7),'win':notes([67,72,76,79,None,76,(79,84),None,(77,81,86),(79,84,88)],.12,SAW,.13,1.3),'done':notes([72,71,69,(67,72,76)],.15,SAW,.15,.8),
@@ -93,33 +92,33 @@ clips={
  'spark1':[[(M+'spark1',0,.32,1,.8,0)]],'spark2':[[(M+'spark2',0,.32,1,.8,0)]],'spark3':[[(M+'spark3',0,.42,1,.8,0)]],
  'boost':[[(M+'whoosh',0,.75,1,.9,0),(M+'growl',0,.6,1.3,.35,0)],[(M+'whoosh',0,.75,1.08,.9,0),(M+'growl',0,.6,1.4,.35,0)]],
  'draft':[[(M+'gust',0,.6,1,.8,0)]],'trick':[[(M+'flip',0,.24,1,.8,0)],[(M+'flip',0,.24,1.15,.8,0)]],
- 'stall':[[(M+'sputter',0,.7,1,.8,0),(O+'pop-3',0,.3,.6,.5,.1)]],'flip':[[(M+'boing2',0,.5,1.3,.7,0)]],
+ 'stall':[[(M+'sputter',0,.7,1,.8,0),(O+'pop-3',0,.3,.6,.5,.1)]],'flip':[[(M+'coil',0,.5,1.3,.6,0),(K+'impactGeneric_light_000',0,.3,1,.5,0)]],
  'up':[[(M+'up',0,.35,1,.7,0)]],'down':[[(M+'down',0,.35,1,.7,0)]],'final':[[(M+'final',0,1.5,1,.8,0)]],'win':[[(M+'win',0,2.5,1,.8,0)]],'done':[[(M+'done',0,1.4,1,.8,0)]],
  'lipo':[[(M+'whooshlow',0,.95,1,.9,0),(M+'growl',0,.6,1,.6,0),(O+'electric-1',3.1,.4,1.2,.4,0)]],
  'nitro':[[(O+'spray-2',1.3,.4,.8,.5,0),(M+'whoosh',0,.75,1,.9,.03),(M+'growl',0,.6,1.35,.4,.03)]],
  'mouse':[[(M+'spark2',0,.1,1.6,.6,0),(M+'spark2',0,.1,1.8,.6,.1),(O+'zipper-1',1.2,.5,.9,.5,.05)]],
- 'band':[[(M+'boing2',0,.4,1.7,.8,0),(O+'whip-1',0,.35,1.1,.5,.01)]],
+ 'band':[[(O+'whip-1',0,.35,1.1,.9,0),(M+'boing2',0,.3,1.9,.4,.01)]],
  'twang':[[(M+'boing2',0,.35,2,.8,0)],[(M+'boing2',0,.35,2.3,.8,0)]],
- 'zapper':[[(M+'zapping',0,.9,1,.8,0),(M+'shrink',0,.7,1,.5,.25)]],
+ 'zapper':[[(M+'zapping',0,.9,1,.5,0),(O+'electric-1',3.1,.5,1,.8,0)]],
  'grow':[[(M+'grow',0,.8,1,.7,0)]],
  'vacuum':[[(I+'switch_001',0,.3,.9,.8,0),(O+'drill-1',0,1.1,.55,.6,.1),(M+'rise',0,.5,.7,.35,.1)]],
  'gulp':[[(O+'whoosh-3',.9,.55,1.3,.8,0),(O+'pop-3',0,.3,.6,.9,.42)]],
- 'spit':[[(O+'pop-3',0,.3,.5,1,0),(M+'boing',0,.7,1.1,.8,.02),(M+'rise',0,.5,1,.4,.02)]],
+ 'spit':[[(O+'pop-3',0,.3,.5,1,0),(M+'whoosh',0,.6,1.1,.6,.02),(K+'impactGeneric_light_001',0,.25,.9,.6,.02)]],
  'peel':[[(O+'squish-1',0,.3,1,.9,0),(O+'pop-4',0,.1,.8,.4,0)]],
  'throw':[[(M+'rise',0,.5,1.5,.6,0),(O+'whoosh-4',0,.4,1.3,.5,0)]],
- 'slip':[[(M+'fall',0,.85,1,.6,0),(O+'squish-2',0,.35,1.2,.7,0)],[(M+'fall',0,.85,1.12,.6,0),(O+'squish-2',0,.35,1.3,.7,0)]],
+ 'slip':[[(M+'skid',0,.7,1,.9,0),(K+'impactGeneric_light_000',0,.25,1,.5,0)],[(M+'skid',0,.7,1.12,.9,0),(K+'impactGeneric_light_002',0,.25,1,.5,0)]],
  'marbles':[[(K+f'impactGlass_light_00{i%5}',0,.2,1.2+.09*(i*7%5),.75-.035*i,.045*i+.02*(i*3%4)) for i in range(14)]],
- 'cushion':[[(M+'cushion',0,.95,1,.9,0)]],
- 'toot':[[(M+'cushion',0,.95,1.2,1,0),(M+'boing',0,.7,1.1,.6,.05)],[(M+'cushion',0,.95,.95,1,0),(M+'boing',0,.7,1,.6,.05)]],
+ 'cushion':[[(K+'impactMetal_light_001',0,.25,.9,.6,0),(M+'coil',0,.5,1.5,.4,.03)]],
+ 'spring':[[(M+'coil',0,.55,1,1,0),(K+'impactMetal_medium_001',0,.25,1,.5,0),(M+'whoosh',0,.5,1.2,.4,.03)],[(M+'coil',0,.55,1.12,1,0),(K+'impactMetal_medium_002',0,.25,1,.5,0),(M+'whoosh',0,.5,1.3,.4,.03)]],
  'wrap':[[(O+'paper-1',0,.45,.9,.55,0)]+[(O+f'pop-{1+i%5}',0,.15,1.5+.2*(i%3),.4,.06+.07*i) for i in range(5)]],
  'pop':[[(O+f'pop-{1+i%5}',0,.2,1.05+.17*(i*3%5),.85-.05*i,.022*i+.012*(i%3)) for i in range(11)]],
- 'magnet':[[(K+'impactMetal_medium_003',0,.25,.8,.8,0),(M+'boing',0,.7,1.6,.5,.03)]],
- 'monster':[[(M+'grow',0,.8,.9,.7,0),(O+'pop-3',0,.3,.45,.9,.4),(M+'boing',0,.7,.8,.5,.42)]],
+ 'magnet':[[(K+'impactMetal_medium_003',0,.25,.8,.9,0),(O+'electric-1',3.1,.4,.6,.35,.03)]],
+ 'monster':[[(M+'grow',0,.8,.9,.35,0),(O+'spray-2',1.3,.5,.6,.7,0),(O+'pop-3',0,.3,.45,.8,.4)]],
  'rocket':[[(M+'rocketing',0,1.5,1,1,0)]],
  'horn':[[(M+'blast',0,.95,1,1,0)]],
- 'guard':[[(M+'bonk',0,.3,1.3,.8,0),(O+'pop-1',0,.2,1,.5,.02)]],
- 'squash':[[(M+'splat',0,.4,1,1,0),(M+'boing',0,.7,1.2,.4,.1)]],
- 'hit':[[(M+'bonk',0,.3,1,.9,0),(K+'impactPunch_medium_000',0,.35,.9,.7,0)],[(M+'bonk2',0,.3,1.15,.9,0),(K+'impactPunch_medium_002',0,.35,.9,.7,0)]],
+ 'guard':[[(K+'impactGeneric_light_002',0,.3,1.2,.9,0),(K+'impactMetal_light_002',0,.25,1.1,.4,0)]],
+ 'squash':[[(K+'impactSoft_heavy_000',0,.4,.9,1,0),(K+'impactGeneric_light_001',0,.3,.8,.6,.03)]],
+ 'hit':[[(K+'impactGeneric_light_003',0,.3,.9,.9,0),(K+'impactPunch_medium_000',0,.35,.9,.8,0)],[(K+'impactGeneric_light_004',0,.3,.95,.9,0),(K+'impactPunch_medium_002',0,.35,.9,.8,0)]],
 }
 def layer(file,start,length,speed,level,delay):
     x=made[file[5:]] if file.startswith('made/') else load(file);x=x[int(start*SR):int((start+length)*SR)];x=x/abs(x).max()

@@ -19,7 +19,10 @@ const BEND=.07
 export const COGS=10,COG=.008
 // Seconds before the start in which pressing the throttle gives a rocket start.
 export const ROCKET=[2,1.25]
-const TRICK=.5,DRAFT={near:2,far:13,wide:1.7,time:1.1}
+// `time` is how long to follow another car before the boost. A slip out of its wake
+// shorter than `grace` costs nothing, a longer one drains the charge over `fade`.
+export const DRAFT={near:2,far:13,wide:1.7,time:2.6,grace:.35,fade:1.3}
+const TRICK=.5
 const FULL=1.34
 
 // Strips on the road that boost every car that drives over them: distance round
@@ -30,14 +33,14 @@ export const pads=tracks.map((track,course)=>(track?.pads??strips[course])?.map(
 
 export function createKart({random=Math.random}={}){
  let course=-1,bot=false
- let drift=null,left=0,strength=0,span=1,held=false,hop=0,air=0,trick=0,jumped=false,draft=0,flipped=0,start=null,stall=0,snap=0,still=0
+ let drift=null,left=0,strength=0,span=1,held=false,hop=0,air=0,trick=0,jumped=false,draft=0,wake=0,flipped=0,start=null,stall=0,snap=0,still=0
  let news=[],pad=-1
  const say=(...row)=>{if(news.length<20)news.push(row)}
  function boost(seconds,power=1,why='boost'){
    if(seconds*power<left*strength*.8)return
    left=span=seconds;strength=power;say('boost',why,seconds)
  }
- function clear(){drift=null;left=strength=hop=air=trick=draft=flipped=stall=snap=still=0;held=jumped=false;pad=-1;news=[]}
+ function clear(){drift=null;left=strength=hop=air=trick=draft=wake=flipped=stall=snap=still=0;held=jumped=false;pad=-1;news=[]}
  return {
    // Which track, and whether a computer drives.
    set(next,computer=false){if(next!==course)clear();course=next;bot=computer},
@@ -47,7 +50,9 @@ export function createKart({random=Math.random}={}){
    // What others need to see: spark color, whether it is boosting, and tricks.
    get look(){return [drift?drift.tier+1:0,left>0?1:0,trick>0?1:0]},
    get drifting(){return drift},get boosting(){return left>0},get tier(){return drift?.tier??0},
-   get charge(){return drift?drift.charge:0},get drafting(){return draft},get trick(){return trick},get stalled(){return stall>0},
+   get charge(){return drift?drift.charge:0},
+   // How far the slipstream has charged, 0 to 1, and whether the car is in one now.
+   get drafting(){return draft},get towed(){return wake>0},get trick(){return trick},get stalled(){return stall>0},
    // What the car did since last asked: [kind, ...].
    news:()=>news.splice(0),
    // Before the start: `before` is the time left, in seconds. Remembers when the
@@ -127,8 +132,11 @@ export function createKart({random=Math.random}={}){
        const x=o.p.x-p.x,z=o.p.z-p.z,along=(x*v.x+z*v.z)/pace
        if(along>DRAFT.near&&along<DRAFT.far&&abs(o.p.y-p.y)<1.6&&abs(x*v.z-z*v.x)/pace<DRAFT.wide&&(o.v.x*v.x+o.v.z*v.z)/pace>top*.4){towed=true;break}
      }
-     draft=clamp(draft+(towed?dt/DRAFT.time:-dt/.5),0,1)
-     if(draft===1){draft=0;boost(1.1,.85,'draft')}
+     wake=lost?0:towed?DRAFT.grace:max(0,wake-dt)
+     // It waits while another boost lasts, so each one has to be earned.
+     if(!wake)draft=max(0,draft-dt/DRAFT.fade)
+     else if(towed&&!left)draft=min(1,draft+dt/DRAFT.time)
+     if(draft===1){draft=wake=0;boost(1.5,.95,'draft')}
      // ---- Sugar beside the road
      if(grounded&&!left&&!bike&&tracks[course]?.layout?.rough(p.x,p.z)){
        const most=top*.6

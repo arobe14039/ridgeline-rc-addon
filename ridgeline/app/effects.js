@@ -1,11 +1,11 @@
 // What an item does to the car it is used on. The driver's browser runs this
 // for its own car and the computer drivers' thread for theirs, once per physics
-// step, so both feel the same. Spins, somersaults and squashing are only drawn
+// step, so both feel the same. Spins, flips and shrinking are only drawn
 // (see tumble), so a hit car keeps its line and its driver keeps the view.
 // No renderer or DOM imports.
 import {Vector3 as V,Quaternion as Q} from './node_modules/three/build/three.module.js'
 import {Tracker,roadSpot} from './race.js'
-const {sin,cos,min,max,abs,hypot,PI,exp,atan2,floor}=Math
+const {sin,cos,min,max,abs,hypot,PI,exp,atan2}=Math
 const clamp=(x,l,h)=>max(l,min(h,x)),wrap=a=>atan2(sin(a),cos(a))
 const nose=new V(),up=new V(),turn=new Q(),level=new Q(),Y=new V(0,1,0),X=new V(1,0,0)
 // Seconds that each effect lasts.
@@ -19,31 +19,26 @@ const ROCKET=1.85
 // How a car is drawn while an effect lasts: turns about its own axes, height,
 // and size across, up and along. `left` is the time left of each effect.
 const none={yaw:0,pitch:0,roll:0,lift:0,wide:1,high:1,long:1}
-const pop=u=>1+.35*sin(min(1,u)*PI)*(1-u)
 export function tumble(left={}){
  const out={...none},part=k=>left[k]>0?clamp(1-left[k]/LAST[k],0,1):null
  let u
  if((u=part('spin'))!==null){
-   const e=1-(1-u)**2.2
-   out.yaw=2*PI*2*e;out.lift=.55*sin(min(1,u*1.8)*PI);out.roll=.28*sin(u*14)*(1-u)
+   // Slides round once, leaning on its springs.
+   out.yaw=2*PI*(1-(1-u)**2.2);out.lift=.14*sin(min(1,u*1.8)*PI);out.roll=.12*sin(u*12)*(1-u)
  }
- if((u=part('bump'))!==null){out.yaw=2*PI*(1-(1-u)**2);out.lift=.9*sin(min(1,u*1.35)*PI);out.pitch=.5*sin(u*PI)}
+ if((u=part('bump'))!==null){const e=1-(1-u)**2;out.yaw=.7*sin(e*PI);out.lift=.5*sin(min(1,u*1.35)*PI);out.pitch=.32*sin(u*PI)}
  if((u=part('toss'))!==null){
+   // One flip, as off a jump, and down on its springs.
    const f=min(1,u/.86),e=f*f*(3-2*f)
-   out.lift=11.5*f*(1-f);out.pitch=2*PI*2*e;out.yaw=2*PI*e
-   // Lands with a squash.
-   if(u>.86){const s=sin((u-.86)/.14*PI);out.high=1-.42*s;out.wide=out.long=1+.24*s}
+   out.lift=7*f*(1-f);out.pitch=2*PI*e;out.roll=.2*sin(f*PI)
+   if(u>.86)out.high=1-.12*sin((u-.86)/.14*PI)
  }
- if((u=part('held'))!==null){const s=1-.86*sin(min(1,u*2.2)*PI/2);out.wide=out.high=out.long=s;out.yaw=u*u*30}
+ if((u=part('held'))!==null){const s=1-.6*sin(min(1,u*2.2)*PI/2);out.wide=out.high=out.long=s;out.yaw=u*u*9}
  if((u=part('flat'))!==null){
-   const back=clamp((u-.8)/.2,0,1),s=back?.14+.86*back+.5*sin(back*PI):.14+.86*exp(-u*60)
-   out.high=s;out.wide=out.long=1+.38*(1-min(1,s))
+   // Pressed down on its springs, then up again.
+   const back=clamp((u-.75)/.25,0,1),s=.62+.38*(back*back*(3-2*back)+exp(-u*40));out.high=min(1,s);out.wide=out.long=1+.1*(1-out.high)
  }
- if((u=part('tiny'))!==null){
-   // Shrinks and grows in steps, like a toy that flickers.
-   const edge=min(u*LAST.tiny/.35,left.tiny/.35),k=edge>=1?.46:1-.54*floor(edge*4+1)/4*(floor(edge*7)%2?.7:1)
-   out.wide*=k;out.high*=k;out.long*=k
- }
+ if((u=part('tiny'))!==null){const k=1-.34*min(1,u*LAST.tiny/.4,left.tiny/.4);out.wide*=k;out.high*=k;out.long*=k}
  return out
 }
 export function createEffects(){

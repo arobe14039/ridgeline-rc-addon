@@ -161,9 +161,9 @@ export function tunnel({sets,mat,add,box,paint,claim,shade,scene,wood}){
 export function hob({put,mat,add,box,cylinder,claim,scene,time,sets,shade,iron}){
  const x=-17,z=-38,black=mat(0x0c0e10,{metalness:.1,roughness:.12}),cast=mat(0x24272a,{metalness:.35,roughness:.62}),alloy=mat(0xa4a7a8,{metalness:.85,roughness:.4})
  box(black,x,1.05,z,15,2.1,29,.16);claim(x,z,6);claim(x,z+10,6);claim(x,z-9,6)
- const flame=(kind)=>new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,uniforms:{time},
+ const flame=(kind)=>new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{time},
    vertexShader:'varying vec2 u;varying float k;void main(){u=uv;vec4 o=instanceMatrix*vec4(0.,0.,0.,1.);k=o.x*1.7+o.z*2.3;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}',
-   fragmentShader:`varying vec2 u;varying float k;uniform float time;void main(){float y=u.y,w=sin(y*7.-time*13.+k)*.1*y+sin(y*13.-time*21.+k*2.)*.05*y;float x=abs(u.x-.5+w)*2.,tall=.74+.2*sin(time*9.+k)+.08*sin(time*23.+k*3.);float body=smoothstep(1.,.2,x/max(.05,sqrt(max(0.,1.-y/tall))*(.55+.45*smoothstep(0.,.25,y))))*step(y,tall);vec3 c=mix(vec3(.1,.34,1.),${kind?'vec3(1.,.42,.08)':'vec3(.3,.62,1.)'},smoothstep(.12,.6,y/tall));c=mix(c,vec3(1.,.93,.75),${kind?'.5':'.25'}*body*smoothstep(.55,.1,x));gl_FragColor=vec4(c*body*1.5,body);\n#include <colorspace_fragment>\n}`})
+   fragmentShader:`varying vec2 u;varying float k;uniform float time;void main(){float y=u.y,w=sin(y*7.-time*13.+k)*.1*y+sin(y*13.-time*21.+k*2.)*.05*y;float x=abs(u.x-.5+w)*2.,tall=.74+.2*sin(time*9.+k)+.08*sin(time*23.+k*3.);float body=smoothstep(1.,.2,x/max(.05,sqrt(max(0.,1.-y/tall))*(.55+.45*smoothstep(0.,.25,y))))*step(y,tall);vec3 c=mix(vec3(.1,.34,1.),${kind?'vec3(1.,.42,.08)':'vec3(.3,.62,1.)'},smoothstep(.12,.6,y/tall));c=mix(c,vec3(1.,.93,.75),${kind?'.45':'.2'}*smoothstep(.5,.1,x));gl_FragColor=vec4(c,body*${kind?'.88':'.8'});\n#include <colorspace_fragment>\n}`})
  const jets=(places,w,h,kind)=>{
    const mesh=new T.InstancedMesh(new T.PlaneGeometry(w,h).translate(0,h/2,0),flame(kind),places.length*2),o=new T.Object3D()
    places.forEach(([u,y,v,a],i)=>{for(const k of [0,1]){o.position.set(u,y,v);o.rotation.set(0,a+k*PI/2,0);o.updateMatrix();mesh.setMatrixAt(i*2+k,o.matrix)}})

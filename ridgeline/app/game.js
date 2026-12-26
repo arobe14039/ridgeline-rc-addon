@@ -1623,7 +1623,7 @@ racing=createRacing({guest,builder,account,model:index=>builds[index],send:packe
    teleport(spot);safe=[spot];kart.clear()
    // Rolling again after a recovery.
    if(roll&&!winged()){sim.v.set(-sin(sim.yaw),0,-cos(sim.yaw)).multiplyScalar(roll*sim.model.drive.high);sim.drive=roll*sim.model.drive.high}
- },kart,cheer(place){sound.item?.(place&&place<4?'win':'done',.8,0);things.show.confetti(sim.p,place<4?90:36,8)},
+ },kart,cheer(place){sound.item?.(place&&place<4?'win':'done',.8,0);if(place<4)things.show.confetti(sim.p,44,6)},
  // The start lights, laps and the flag are felt as well as heard.
  sound:{...sound,tone(pitch,length){sound.tone(pitch,length);rumble.pulse(length>.3?.8:.25,length>.3?.6:.4,min(.45,length+.05))}},open:show,leave:leaveRoom,selection:()=>selection,
  split:()=>document.body.classList.contains('duo')?seats.leave():seats.join(null),
@@ -1649,14 +1649,14 @@ function kartNews(){
  for(const [what,n] of kart.news()){
    if(what==='boost'){
      sound.item?.(n==='draft'?'draft':'boost',n==='start'?.5:.8,0);rumble.pulse(.5,.7,.25)
-     things.show.puffs(tail,n==='pad'?3:6,{size:.42,force:1.6})
+     things.show.puffs(tail,n==='pad'?3:6,{size:.4,force:1.3,alpha:.35})
      if(n==='rocket')racing.shout('Rocket start!')
      else if(n==='draft')racing.shout('Slipstream!',.8)
    }else if(what==='spark'){sound.item?.('spark'+n,.6,0);rumble.pulse(.1*n,.25+.1*n,.1)}
    else if(what==='trick'){sound.item?.('trick',.7,0);rumble.pulse(.1,.5,.1)}
-   else if(what==='stall'){sound.item?.('stall',.9,0);things.show.puffs(tail,12,{tint:0x6d6678,size:.9});racing.shout('Too early!',.9)}
-   else if(what==='land'&&n>.3)things.show.puffs(tail,7,{size:.6,force:3})
-   else if(what==='flip'){sound.item?.('flip',.7,0);things.show.puffs(tail,6)}
+   else if(what==='stall'){sound.item?.('stall',.9,0);things.show.puffs(tail,8,{tint:0x55555a,size:.8});racing.shout('Too early!',.9)}
+   else if(what==='land'&&n>.3)things.show.puffs(tail,5,{size:.6,force:2.4})
+   else if(what==='flip'){sound.item?.('flip',.7,0);things.show.puffs(tail,3)}
  }
 }
 function sendLook(on){
@@ -1982,7 +1982,7 @@ function frame(now){
    if(course===1)bumpProps(sim,rescue.live)
    else if(course===2)guard(sim,STEP)
    else if(course===4)wade(sim,STEP)
-   else if(course===GRANDPRIX){const bump=grandprix.rails(sim,STEP);if(bump>2.5)things.scrape?.(bump)}
+   else if(course===GRANDPRIX){const bump=grandprix.rails(sim,STEP);if(bump>1.5)struck=max(struck,bump)}
    }
    if(race&&!lead){
      things.effects.after(sim,STEP,stunts.riding,things.aim)
@@ -2004,7 +2004,7 @@ function frame(now){
        // Karts bump and carry on: a nudge never turns the car round.
        if(karting){
          sim.omega.y=turning+(sim.omega.y-turning)*.25
-         if(now>bumpAt){bumpAt=now+450;things.show.stars(sim.p.clone().lerp(b.p,.5),4,{force:3,size:.3});sound.item?.('hit',.35,0,1.35);rumble.pulse(.4,.4,.1)}
+         if(now>bumpAt){bumpAt=now+450;things.show.sparks(sim.p.clone().lerp(b.p,.5),5,{force:2.6});sound.item?.('hit',.35,0,1.35);rumble.pulse(.4,.4,.1)}
        }
      }
    }
@@ -2063,7 +2063,7 @@ function frame(now){
   if(!o.fly)race?fitRace(o,racing.driver(uid)?.setup):fitKit(o)
  if(race){o.p.visible=!(o.fresh>performance.now()&&floor(now/110)%2);if(!o.fly)things.dress(o,o.uid,dt)}
  }
- if(race)things.update({dt,scene,index:course,cam,sim,car,others,rushing:karting?rushing:0,near:quality.simple?55:quality.post?130:90,on:racing.road,boxes:racing.boxed,show:racing.boxed&&racing.holds&&!panel.open&&!atlas.open})
+ if(race)things.update({dt,scene,index:course,cam,sim,car,others,rushing:karting?rushing:0,near:quality.simple?55:quality.post?130:90,on:racing.road,boxes:racing.boxed,show:racing.holds&&!panel.open&&!atlas.open})
  sound.music?.(race&&racing.on&&!racing.staged&&!arrival,course,race&&racing.last)
  rescue.draw(scene,sim,dt,others)
  if(!input.look&&drag===null&&abs(speed)>.1){orbit*=Math.exp(-dt*3);if(!input.nod)tilt*=Math.exp(-dt*3)}
