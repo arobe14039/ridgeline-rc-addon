@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.88.0
+
+- Players can make an **account**, under **Settings → Account**. It is optional: everything stays free, and nobody has to sign in to play. An account keeps your name on every device. You can change the password, download your data or delete the account there.
+- New **control room** for the owner in the Home Assistant sidebar (turn on **Show in sidebar** on the add-on page). It lists members, vehicles and courses, packs and prices, sales, who is playing now, best times, settings and every change made. The first person to open it owns it. **Open Web UI** now opens the control room, which has a **Play the game** button. The game's own address stays the same.
+- Vehicles and courses can be put behind a one-time payment later. Locks are **off**. **Testers only** lets chosen accounts try them first with practice payments. Turning them on for everyone needs a finished checklist. See [Accounts and selling](DOCS.md#accounts-and-selling).
+- New Credits, Terms and Privacy pages, linked at the foot of Settings.
+- Other drivers can see the Paper Plane again. The room server was turning its position away.
+
 ## 1.87.0
 
 - The garage has a **Motor** reel: Factory, Torque, Brushless and two that are just for fun, **Modified** and **Insane**. Insane makes the trucks 2.6 times as fast as the factory motor, and the cars and the KDX200 1.9 times.

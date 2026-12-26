@@ -132,6 +132,42 @@ Use **Text size** under Settings to make every menu Large or Largest. The settin
 
 Use **Speed** under Settings to switch between MPH and KM/H. MPH is the default. The driving display follows it. Shown speeds are scaled to half of the physics speed, to match how fast the small cars look. This does not change how anything drives.
 
+## Accounts and selling
+
+Accounts are optional. Players find them under **Settings → Account**. Everything is free until the owner turns locks on.
+
+### The control room
+
+Open the Ridgeline RC page in Home Assistant, turn on **Show in sidebar** and pick **Ridgeline** in the sidebar. The first person to open it owns it. Others with a Home Assistant login need the owner's permission, under **Settings** in the control room. It cannot be reached from the game's own address.
+
+- **Overview**: the main switch for locks, what is left to do before selling, visits, members and sales.
+- **Members**: search, edit, block, delete, mark as tester, give or take back unlocks and make password reset codes.
+- **Content**: each vehicle and course is Free, For sale or Hidden. Summit 01 and the Kitchen are always free, and each race cup keeps at least one free vehicle.
+- **Packs and prices**: what players buy. One payment, no subscription.
+- **Sales**: every payment, with refunds and a download.
+- **Playing now**, **Best times**, **Settings** and **Activity**.
+
+Races still visit a course that is for sale. A driver who has unlocked a course can take the whole room there.
+
+### Turning payments on
+
+1. Put the game on the internet at an https address and enter it under **Settings**.
+2. Make a Stripe account. Copy a practice key (with `test` in it) to the add-on's **Configuration** tab in Home Assistant and restart the add-on. A restricted key needs write access to Checkout Sessions and Refunds and read access to PaymentIntents and Charges.
+3. Mark something **For sale**, make a pack, make your own account a **Tester** and choose **Testers only**. Buy the pack in the game with card 4242 4242 4242 4242.
+4. Enter your mail provider on the same **Configuration** tab. Use **Send a test** in the control room.
+5. Have a lawyer check the terms, the privacy text and the brand notes under **Content**.
+6. Switch on Managed Payments in Stripe, or turn off **Let Stripe handle sales tax** and arrange sales tax yourself. Replace the practice key with the live one. Then choose **On for everyone**.
+
+Stripe can report payments right away if you add a webhook to `/stripe/webhook` with the events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `charge.refunded` and `charge.dispute.created`, and enter its secret. Without it the game asks Stripe every five minutes, and once a day about refunds.
+
+### What is kept
+
+Accounts and sales are in `/data/members/members.db`, with a copy for each of the last seven days. Passwords are stored as scrypt hashes and sign-ins as SHA-256 hashes. Card numbers never reach the server. On a plain http address, passwords cross your home network unprotected, so use https before inviting people from outside.
+
+The server refuses the position, times and course changes of a driver whose vehicle or course is locked. The game files themselves are sent to every browser, so a skilled person could look at locked models offline.
+
+Outside Home Assistant, set `RC_STRIPE_KEY`, `RC_MAIL_HOST` and the others as environment variables, `RC_ADMIN_PORT` for the control room and `RC_ADMIN_FROM` for the one address that may reach it. Whatever is at that address must sign people in and set `X-Remote-User-Id`.
+
 ## Local split screen
 
 [View split screen in Kitchen Workshop](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/split-screen.jpg)

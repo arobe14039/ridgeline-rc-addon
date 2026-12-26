@@ -68,6 +68,13 @@ header{display:contents}
 #boards>div{padding:12px;border:1px solid #ffffff14;border-radius:12px;background:#ffffff08}#boards>div>b{font:21px/1 B}
 #boards>div:focus-visible{outline:3px solid #ff893e;outline-offset:2px}#boards p{margin:10px 0 0;color:var(--dim)}
 @media(max-height:500px){#trial .board,#challenge .board{gap:1px;margin-top:5px;padding:2px;font-size:12px}#trial .board li,#challenge .board li{padding:1px 6px}.touch #challenge>small:first-child{display:none}}
+#account{width:min(28rem,94vw);padding:1.25rem;touch-action:pan-y}#account .bar{display:flex;align-items:center;gap:1rem;margin:0 0 .875rem}#account .bar strong{font-size:1.75rem;line-height:1.1}#account .bar button{margin-left:auto;width:3rem;height:3rem;padding:0;display:grid;place-items:center;flex:none}
+#account form{display:grid;gap:.75rem}#account p{margin:0;font-size:1rem;color:#dbe3ea;overflow-wrap:anywhere}#account p.small{font-size:.9375rem;color:var(--dim)}#account p.warn{color:#ffd08a}#account [role=alert]{color:#ffc09a}#account [role=alert]:empty{display:none}
+#account label{display:grid;gap:.3rem;font:700 .9375rem A;color:var(--dim)}#account input{width:100%;min-height:3rem;padding:.7rem .875rem;font:500 1.0625rem A;color:#fff;background:#060a0e;border:1px solid #ffffff40;border-radius:.5625rem;user-select:text;-webkit-user-select:text;touch-action:manipulation}#account input:focus{outline:2px solid #ff8a4a;outline-offset:1px}
+#account form button{min-height:3rem;font-size:1rem}#account button.go,#account .pack button{background:var(--hot);color:var(--ink)}#account .foot{display:flex;flex-wrap:wrap;gap:.625rem}#account .foot button{flex:1 1 9rem}#account .busy{opacity:.6;pointer-events:none}
+#account a,#about a{display:inline-block;padding:.75rem 1rem .75rem 0;color:var(--hot-soft);font-size:1rem}#about{margin:1rem 0 0}
+#account .pack{display:grid;gap:.5rem;padding:1rem;border:1px solid #ffffff2e;border-radius:.75rem;background:#ffffff0a}.pack>div{display:flex;align-items:baseline;gap:1rem}.pack b{font:1.5rem/1 B}#account .pack strong{margin-left:auto;font-size:1.5rem;color:var(--hot-soft)}.pack button{display:flex;align-items:center;justify-content:center;gap:.5rem}
+.lock{position:absolute;z-index:1;right:.5rem;top:.5rem;display:inline-flex!important;align-items:center;gap:.3rem;margin:0!important;padding:.3rem .6rem!important;border-radius:1rem;background:#0b1017e6;color:#ffd9bd!important;font:700 .9375rem/1.2 A!important}.lock .ic{width:1rem;height:1rem}.locked{position:relative}.locked .shot img{opacity:.55}
 #driver{width:min(25rem,92vw)}#driver strong{font-size:1.75rem;line-height:1.1}#driver p{margin:0.625rem 0 0.875rem;color:var(--dim)}
 #driver input{width:100%;padding:0.8125rem 0.875rem;font:700 1.125rem A;color:#fff;background:#060a0e;border:1px solid #ffffff40;border-radius:0.5625rem;user-select:text;-webkit-user-select:text;touch-action:manipulation}
 #driver input:focus{outline:2px solid #ff8a4a;outline-offset:1px}#driver #driverError{margin:0.375rem 0;min-height:1.3125rem;color:#ffc09a}
@@ -556,7 +563,7 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
  addEventListener('keydown',e=>{
   if(e.keyCode!==10009&&e.keyCode!==461)return
   e.preventDefault();e.stopImmediatePropagation()
-  const dialog=document.querySelector('#driver[open]')||[...document.querySelectorAll('dialog[open]')].pop()
+  const dialog=document.querySelector('#driver[open],#account[open]')||[...document.querySelectorAll('dialog[open]')].pop()
   if(dialog){if(dialog.dispatchEvent(new Event('cancel',{cancelable:true})))dialog.close()}
   else (document.activeElement||document.body).dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))
  },true)
@@ -593,6 +600,7 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
 <div id="touch"><div class="steerZone" id="steerZone"><div id="steeringWheel" role="slider" aria-label="RC steering wheel" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" aria-describedby="wheelHelp"><svg viewBox="0 0 180 180" aria-hidden="true"><defs><linearGradient id="rim" x2="0" y2="1"><stop stop-color="#647482"/><stop offset="1" stop-color="#101820"/></linearGradient></defs><circle cx="90" cy="90" r="76" fill="#111820b0" stroke="url(#rim)" stroke-width="18"/><circle cx="90" cy="90" r="66" fill="none" stroke="#ffffff28" stroke-width="2"/><path d="M90 6V24" stroke="#ff8a3d" stroke-width="9"/><path d="M32 75L78 85 85 145H95L102 85 148 75V92L105 103 101 153H79L75 103 32 92Z" fill="#8895a0" stroke="#151c24" stroke-width="3"/><circle cx="90" cy="90" r="24" fill="#202a35" stroke="#ff8a3d" stroke-width="2"/><text x="90" y="96" text-anchor="middle" fill="#ffad73" font-size="19" font-weight="bold">RC</text></svg></div><div id="wheelHelp">Slide here to steer. In the air, slide to tilt.</div></div>
 <div class="pedals" id="pedals"><button hidden id="drift" data-key=" " data-with="w"><svg class="ic"><use href="#i-drift"/></svg>Drift</button><div id="collective" hidden><button data-key="shift"><svg class="ic"><use href="#i-down"/></svg>Lower</button><button data-key=" "><svg class="ic"><use href="#i-up"/></svg>Rise</button></div><button data-key="s" aria-label="Brake and reverse"><svg class="ic"><use href="#i-down"/></svg><span id="backLabel">Brake</span></button><button data-key="w" aria-label="Throttle"><svg class="ic"><use href="#i-up"/></svg><span id="goLabel">Throttle</span></button></div></div>
 <dialog id="driver" aria-labelledby="driverTitle"><form id="driverForm"><strong id="driverTitle"></strong><p>Other drivers see this name, and it goes next to your best times.</p><input id="driverName" aria-labelledby="driverTitle" maxlength="16" autocomplete="nickname" spellcheck="false" enterkeyhint="done"><p id="driverError" role="alert"></p><div><button type="button" id="driverCancel">Cancel</button><button id="driverSave">Save</button></div></form></dialog>
+<dialog id="account" aria-labelledby="accountTitle"><div class="bar"><strong id="accountTitle"></strong><button type="button" id="accountClose" aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button></div><form></form></dialog>
 <dialog id="atlas"><div class="bar"><strong id="atlasTitle">KITCHEN WORKSHOP</strong><button id="fold" aria-label="Close map"><svg class="ic"><use href="#i-close"/></svg></button></div><canvas width="720" height="720" id="relief"></canvas><div class="key"><span><i class="you">▲</i>You</span><span><i class="other">●</i>Other drivers</span><span><i class="start">●</i>Start lines</span><span>North is up</span></div></dialog>
 <dialog id="panel" aria-labelledby="title"><div class="mhead"><div><strong id="title"></strong><p id="subtitle"></p></div><button id="close" aria-label="Close menu"><svg class="ic"><use href="#i-close"/></svg></button></div>
 <div id="mtabs" role="tablist" aria-label="Menu"><button role="tab" data-tab="drive"><svg class="ic"><use href="#i-flag"/></svg>Drive</button><button role="tab" data-tab="vehicle"><svg class="ic"><use href="#i-car"/></svg>Vehicle</button><button role="tab" data-tab="course"><svg class="ic"><use href="#i-route"/></svg>Course</button><button role="tab" data-tab="online"><svg class="ic"><use href="#i-users"/></svg>Online</button><button role="tab" data-tab="settings"><svg class="ic"><use href="#i-settings"/></svg>Settings</button><div class="bumpers"><b>LB</b><b>RB</b> to switch</div></div>
@@ -783,7 +791,7 @@ body.loading .hfoot .hload{display:flex}
   catch{notice('Could not switch fullscreen. Try opening the game in its own browser tab.')}
   finally{busy=false;sync()}
  })
- window.syncFullscreen=sync
+ window.syncFullscreen=sync;window.notice=notice
  document.addEventListener('fullscreenchange',sync)
  document.addEventListener('webkitfullscreenchange',sync)
  sync()
