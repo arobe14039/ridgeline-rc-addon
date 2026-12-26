@@ -203,7 +203,7 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
    scuff(skid*squeal*(kind==='road'?.42:.22),(kind==='road'?1:.72)+.22*unit(slip/8),1500+slip*700,.035)
    wind(unit((speed-7)/22)*.16,.8+speed*.02,900+speed*120,.15)
    const move=same?unit(abs(s.steer-steer)/max(.001,dt*d.rate)):0
-   servo(v.cogs?0:move*.055,.85+.25*move,5200,.02)
+   servo(v.cogs?0:move*.07,.85+.25*move,5200,.02)
    steer=s.steer
    if(same&&!v.cogs&&gear!==undefined&&gear!==low){hit('shift',.4);servo(.09,1.2,5200,.01)}
    gear=low

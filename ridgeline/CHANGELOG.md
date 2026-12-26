@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.96.1
+
+- Steering servos are about 2 dB louder while the wheels turn. Gear changes keep their previous volume.
+
 ## 1.96.0
 
 - Electric trucks, racers and aircraft now use real recordings of RC vehicles and small mechanisms. Steering servos, gear noise and motor pitch follow the vehicle as you drive.
