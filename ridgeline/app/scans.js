@@ -40,7 +40,7 @@ export function leafy(m,up=0,bend=0){
         transformed.xz+=${bend.toFixed(3)}*gust*tall*(vec2(.8,.5)*sin(breeze*1.5+root.x*.21+root.z*.17)+vec2(-.3,.45)*sin(breeze*3.7+root.z*.6+position.x*5.)+.25*vec2(sin(breeze*8.+position.z*30.),cos(breeze*7.+position.x*30.)));}
        #endif`)
    }
-   s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+SOFT('1.',1.5)).replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
+   s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+SOFT('1.',bend?1.1:1.5)).replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
    normal=normalize(normal*faceDirection+${up.toFixed(2)}*(viewMatrix*vec4(0.,1.,0.,0.)).xyz);`)
  }
  m.customProgramCacheKey=()=>'leafy'+up+'/'+bend
@@ -75,6 +75,9 @@ export function parts(name){
 // Runs `fill` once the shapes are here: at once when this course was the first
 // one loaded, a moment later after a change of course.
 export function whenScanned(fill,file='scans.bin'){loaded.has(file)?fill():load(file).then(fill).catch(e=>console.error('Scans unavailable',e))}
+// Unpacks the shapes a course needs before it is built, so that they are part
+// of its scenery from the start: simple shading on Low, split where large.
+export const scansFor=course=>Promise.allSettled((globalThis.boot.parcels?.[course]??[]).map(load))
 // Highest point of a scan once it stands at a place, for what sits on top.
 export function peak(name,{x,y,z,s,a=0,rx=0,rz=0}){
  const m=new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,a,rz,'YXZ')),new T.Vector3(s,s,s)),v=new T.Vector3(),best=new T.Vector3(0,-1e9,0)

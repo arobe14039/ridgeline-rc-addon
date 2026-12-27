@@ -565,6 +565,8 @@ export function* backyardSteps(props){
      time+=dt;clock.value=time;trialScene.update()
      press.value.set(x,y,z)
      light(x,z)
+     // Only there to cast shade, which Low does not draw.
+     canopy.visible=density.value>.5
      const range=18+30*min(2,density.value),share=min(1,.3+density.value*.7)
      for(const plot of plots){
        const {center,radius}=plot.boundingSphere,d=hypot(center.x-x,center.z-z)-radius
