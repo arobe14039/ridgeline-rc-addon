@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.108.0
+
+**The Kitchen and Backyard trials look homemade.**
+
+- The offroad trials in both courses are built from plywood and planks now, held together with blue painter’s tape. Yellow arrows show the way round every bend and up every ramp.
+- In the Kitchen you climb a stack of cookbooks, cross a teal egg tray, and drive on boards propped up by cardboard boxes, tins and legs dipped in paint.
+- In the Backyard the trestles are stained a warm brown, the concrete blocks are clean, and the spring boards are painted.
+- Checkpoints fly small pennants, on every course.
+- The camera sits higher during a trial, so you can see the next obstacle over your vehicle.
+
 ## 1.107.2
 
 **The stove is on.**

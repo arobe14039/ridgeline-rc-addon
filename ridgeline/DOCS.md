@@ -450,7 +450,8 @@ Drive through the pairs of posts in order. Each pair is a checkpoint, and the ne
 - Dark, worn boards and loose blocks fall a moment after you touch them. Sponges sink while you stand on them. Keep moving.
 - Stamps, bobbing blocks and spring boards never stop. They start from the same place after every fault, so you can learn the rhythm.
 - The rope bridge on Broken Trestle and the trampolines on Shelf Life move under you. Keep a steady pace and steer gently.
-- The camera rises to keep your vehicle in view on steep ways down.
+- Yellow arrows and blue tape mark the way in the Kitchen and the Backyard.
+- The camera sits a little higher than in free roam, and rises further to keep your vehicle in view on steep ways down.
 - Attaching a cable or being lifted cancels the run. If you miss a checkpoint, go back for it or retry.
 
 Orange dots on both maps mark where trials start.
