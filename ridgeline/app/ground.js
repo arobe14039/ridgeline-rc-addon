@@ -2,7 +2,7 @@
 import {rallyRoad} from './rally.js'
 import {deckAt,floorAt,rug,blanket,bed,beanBag,pillow} from './playroom.js'
 import {offroadSurface,south} from './offroad.js'
-import {kitchen as grandprix} from './grandprix.js'
+import {raceCourses} from './racecourses.js'
 import {stackAt,relief,soil,lap,laneHalf,patio,pool,fence} from './yard.js'
 import {byCourse} from './stages.js'
 const {abs,max,hypot}=Math
@@ -33,7 +33,7 @@ const courses=[
    if(hypot(x,z)<14||inside(patio,x,z))return 'stone'
    return abs(lap(x,z).off)<laneHalf+.6||soil(x,z)>.5||max(abs(x),abs(z))>fence?'dirt':'grass'
  },
- (x,z)=>grandprix.materialAt(x,z)
+ ...raceCourses.slice(5).map(({layout})=>(x,z)=>layout.materialAt(x,z))
 ]
 // What the offroad trials are made of. Everything not listed is wood.
 const stuff={stamp:'stone',key:'plastic',bobber:'plastic',pan:'plastic',chrome:'plastic',cheek:'plastic',sponge:'carpet',toast:'paper',slab:'stone',sandstone:'stone',cinder:'stone',stone:'stone',potato:'dirt',sandbed:'dirt',book:'paper',storybook:'paper',can:'plastic',drum:'plastic',block:'plastic',crayon:'plastic',marble:'plastic',sluice:'stone',guttering:'plastic',spoil:'dirt',rubble:'stone',turf:'grass',eggtray:'paper',tent:'carpet',ruled:'plastic',xylophone:'plastic',shingle:'stone',jigsaw:'plastic',battlement:'plastic',cake:'carpet',skin:'carpet',plate:'plastic',bowl:'plastic',ball:'plastic',tyre:'carpet',raceway:'plastic',pipe:'plastic',wire:'plastic',rung:'plastic',steelbar:'plastic',coil:'plastic'}

@@ -9,7 +9,7 @@ import {buildWorld} from './world.js'
 import {surface,paperHeight,bumpProps} from './tabletop.js'
 import {playHeight,guard,pilot} from './playroom.js'
 import {buildYard,wade} from './yard.js'
-import {COURSE as GRANDPRIX} from './grandprix.js'
+import {raceCourses} from './racecourses.js'
 import {labHeight} from './lab.js'
 import {createStunts} from './stunts.js'
 import {solids,solidField} from './props.js'
@@ -33,7 +33,7 @@ export function raceGround(course){
  return height
 }
 // ---- Courses -----------------------------------------------------------------
-const builders=[()=>buildWorld().height,()=>surface(paperHeight),()=>playHeight,()=>labHeight,buildYard,()=>raceGround(GRANDPRIX)],heights=[],posts=[]
+const builders=[()=>buildWorld().height,()=>surface(paperHeight),()=>playHeight,()=>labHeight,buildYard,...raceCourses.slice(5).map((_,i)=>()=>raceGround(5+i))],heights=[],posts=[]
 export function ground(course){
  heights[course]??=builders[course]()
  posts[course]??=solidField(solids(course,course===2?(x,z)=>playHeight(x,z,-1):heights[course]))
