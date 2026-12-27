@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.110.0
+
+**The Kitchen and Backyard trials look homemade.**
+
+- The offroad trials in both courses are built from plywood and planks now, held together with blue painter’s tape. Yellow arrows show the way round every bend and up every ramp.
+- In the Kitchen you climb a stack of cookbooks, cross a teal egg tray, and drive on boards propped up by cardboard boxes, tins and legs dipped in paint.
+- In the Backyard the trestles are stained a warm brown, the concrete blocks are clean, and the spring boards are painted.
+- Checkpoints fly small pennants, on every course.
+- The camera sits higher during a trial, so you can see the next obstacle over your vehicle.
+
 ## 1.109.0
 
 **Backyard Supercross looks homemade, and it is evening there.**
@@ -27,6 +37,7 @@
 - Shrubs, creepers and flowers grow along the fence, which used to be bare. Leaves drift down, plants bend in the wind, the tire swing sways, birds circle, butterflies settle on the gnomes and bees visit the flowers.
 - New things to find: a bench, a stepladder, a hand truck, planters, rubber boots, a broom, a hatchet and a saw. A toy lifeboat and a shark join the ducks in the pool, and a dinosaur guards the rock garden. The loose ones move when you hit them.
 - The new wood, dirt and rock also reach Backyard Supercross and the offroad trials on every course.
+
 ## 1.107.2
 
 **The stove is on.**
