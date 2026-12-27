@@ -1,6 +1,6 @@
 # Changelog
 
-## 9.9.9
+## 1.112.0
 
 **Kitchen Grand Prix moves into the new Kitchen.**
 
@@ -9,6 +9,20 @@
 - The jumps are plywood with blue tape. String lights hang over the start, the toaster and the way home, with parts boxes and turning paper umbrellas along the road.
 - Backyard Supercross has a calmer road of raked soil, so items and arrows stand out better.
 - Track layouts and saved times are unchanged.
+
+## 1.111.2
+
+**Works again on older TVs, iPhones and browsers.**
+
+- The Jeeps, the Subaru, Tall Order and parts of the Playroom could stop the game in browsers from before 2023, such as those in 2022 TVs, iPhones on iOS 15 and older versions of Firefox. All vehicles and courses now load there.
+- In the same browsers, split screen fills the height of the screen, the steering wheel keeps its size and messages no longer cover the trial clock.
+
+## 1.111.1
+
+**Steadier with many rooms open.**
+
+- With about a dozen rooms open at the same time, loose objects such as pencils and cans stopped working in every room until the add-on restarted. Fixed, tried with thirty rooms at once.
+- When you drive over the edge of a course, you go back far enough to brake or turn before it.
 
 ## 1.111.0
 

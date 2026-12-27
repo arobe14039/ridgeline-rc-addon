@@ -89,7 +89,7 @@ export function drawDebris(scene,specs,model){
 // posts: entries of props.js solids().
 // slabs: decks from covers.js that stand clear of that ground.
 export async function createDebris(items,{ground,posts=[],slabs=[]}){
- const {J,world,bodies,pos,rot}=await createWorld(true,{bodies:1024,pairs:4096,contacts:2048})
+ const {J,world,bodies,pos,rot,leave}=await createWorld(true,{bodies:1024,pairs:4096,contacts:2048})
  const vec=new J.Vec3(),shapes=new Map(),tiles=new Map(),cars=new Map(),active=new Set()
  const v0=new V(),out=new V(),up=new V(0,1,0),turnQ=new Q()
  let clock=0,settled=[]
@@ -350,5 +350,6 @@ export async function createDebris(items,{ground,posts=[],slabs=[]}){
      for(const tile of tiles.values())tile.bodies.forEach(destroy)
      for(const shape of shapes.values())shape.Release()
      for(const o of [vec,pos,rot,world])J.destroy(o)
+     leave()
    }}
 }
