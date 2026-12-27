@@ -1,5 +1,12 @@
 # Changelog
 
+## next
+
+**Split screen and strict browsers.**
+
+- The game now starts in browsers that block cookies, for example when it sits inside a page of another site. Settings then last until you close the page.
+- Split screen on a tablet: the map no longer covers the speed, and the course name no longer runs under the buttons.
+
 ## 1.107.1
 
 **Bug fixes from playing through the whole game.**
