@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.111.0
+
+**The Kitchen gets a new look: a playful toy world instead of a photo.**
+
+- A real kitchen now stands around the counter: olive cabinets, teal tiles, a cooker with copper pans, a big dresser, plants, sunny windows and warm hanging lamps. It replaces the blurred photo.
+- The light is late afternoon: warm sun and lamps against cool blue shade, without the white haze.
+- The worktop, road, fruit, chopping boards and pans are painted in clean, warm colors, with yellow arrows and toast crumbs along the road.
+- Cars look exactly as before, and saved times stay valid.
+
 ## 1.110.0
 
 **The Kitchen and Backyard trials look homemade.**
