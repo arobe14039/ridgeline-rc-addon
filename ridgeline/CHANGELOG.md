@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.100.1
+
+- Courses you leave now give back all of their pictures. After a tour of all five courses on Medium the game holds 115 MB of graphics memory, not 208.
+
 ## 1.100.0
 
 **The offroad challenges are rebuilt from the ground up: twelve trials that push a vehicle to its limit.**
