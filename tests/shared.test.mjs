@@ -86,3 +86,15 @@ test('magnet requires proximity, ignores aircraft and parked trucks and releases
  assert.ok(!pilot.packet.links.some(l=>l[1]===truck.id))
  world.reset(true)
 })
+
+test('thirty rooms at once all have their loose objects',async()=>{
+ const rooms=await Promise.all(Array.from({length:30},(_,i)=>kitchenWorld(1+i%2)))
+ for(const room of rooms)room.step(new Set(),1/30)
+ for(const room of rooms){
+   const rows=room.snapshot()
+   assert(rows.length&&rows.flat().every(Number.isFinite))
+   room.dispose()
+ }
+ const next=await kitchenWorld(1)
+ next.step(new Set(),1/30);assert(next.snapshot().length);next.dispose()
+})
