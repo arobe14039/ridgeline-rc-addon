@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.103.0
+## 1.104.0
 
 **New layouts for all twelve offroad trials, with obstacles you will not see twice on a course, and a camera that never loses you.**
 
@@ -12,6 +12,15 @@
   - Backyard: tree stumps, slats and tyres on Timber Yard; grass moguls, a gutter and pipe rungs on Frame Twister; a shingle roof to come down on The Widowmaker.
 - The camera rises over anything between it and your vehicle, and starts before a steep way down begins. It goes round thick posts. This works in free roam and races too.
 - Medal times fit the new layouts, and trial times start fresh.
+
+## 1.103.0
+
+**A picnic in the Kitchen.**
+
+- The checked tablecloth is set for tea: a cake on its plate, cups, fruit and a sauce bottle. Everything can be knocked about.
+- Ants carry the crumbs home, over the edge of the counter and back. They scatter when you drive by.
+- Eggs lie beside the flour, and roll like eggs. More things stand along the edges of the counter.
+- The race track’s surface no longer shows the same dark blotch in rows.
 
 ## 1.102.0
 
