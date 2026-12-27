@@ -106,7 +106,7 @@ header{display:contents}
 #challenge .tap,.touch:not(.controller) #challenge .press{display:none}.touch:not(.controller) #challenge .tap{display:inline}
 .challenged:not(.duo) #joinLocal,.touch.challenged .tl{display:none}
 @keyframes challenge{from{opacity:0;transform:translate(-50%,-12px)}}
-body:has(#trial:not([hidden])) #cableStatus{top:calc(var(--t) + 118px)}
+body.ontrial:not(#_) #cableStatus{top:calc(var(--t) + 118px)}
 /* ---- Race mode -------------------------------------------------------- */
 #race{position:absolute;left:50%;top:var(--t);transform:translateX(-50%);display:grid;justify-items:center;pointer-events:none}
 .rplate{display:flex;align-items:center;gap:16px;padding:8px 18px 8px 14px;border-radius:14px;background:var(--plate);border:1px solid var(--line);white-space:nowrap}
@@ -186,7 +186,7 @@ body.staged>:is(#itemSlot,header,#dash,#mapCorner,#hints,#touch,#cableStatus){di
 .rtable i{width:1.125rem;font:1.5rem/1 B;font-style:normal;color:var(--dim)}.rtable li:first-child i{color:#ffd060}.rtable img{width:3.625rem;height:2.25rem;object-fit:contain}.rtable b{flex:1;min-width:0;font-size:1rem}.rtable span{white-space:nowrap}
 .rtable span{font-variant-numeric:tabular-nums;color:#dfe6ed}.rtable em{min-width:2.75rem;text-align:right;font:1.375rem/1 B;color:var(--hot-soft)}
 .rwinner{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:1.625rem;padding:0.75rem;border-radius:1rem;background:radial-gradient(ellipse at 30% 50%,#ffb04a4d,#1a232ddb 62%)}
-.rwinner img{width:min(16.25rem,34vw);max-height:24dvh;object-fit:contain;filter:drop-shadow(0 0.875rem 1rem #0009)}.rwinner small{color:#ffd060}.rwinner strong{display:block;font:clamp(2.25rem,5vw,4.25rem)/1 B}.rwinner span{color:var(--dim)}
+.rwinner img{width:min(16.25rem,34vw);max-height:24vh;max-height:24dvh;object-fit:contain;filter:drop-shadow(0 0.875rem 1rem #0009)}.rwinner small{color:#ffd060}.rwinner strong{display:block;font:clamp(2.25rem,5vw,4.25rem)/1 B}.rwinner span{color:var(--dim)}
 .touch #raceCogs{font-size:19px;padding-left:10px;gap:4px}.touch #raceCogs i{width:16px;height:16px}.touch #racePlace{font-size:42px}.touch #raceNth{font-size:17px}.touch #raceLap{font-size:20px;min-width:92px}.touch .rplate{gap:11px;padding:6px 13px 6px 10px}.touch .rpos{padding-right:11px}.touch #raceTime,.touch #raceNote{font-size:14px}
 .duo #race{top:calc(var(--t) + 58px)}
 .rtools button,.rfoot button{font-size:1rem}
@@ -225,7 +225,7 @@ body:not(.keys):not(.controller) .rpick .rcars button:not(:hover):focus-visible{
 .narrow .rfoot{flex-wrap:wrap}.narrow .rfoot p{flex:1 0 100%}.narrow .rfoot .rgo{flex:1}.narrow .rtable li{gap:.55rem;padding:.25rem .7rem}.narrow .rtable img{width:2.75rem}.narrow .rwinner{gap:.875rem}
 @media(orientation:portrait) and (max-width:700px){.touch #race{top:calc(var(--t) + 84px)}}
 /* The D-pad row makes the clock taller. */
-body.controller:has(#trial:not([hidden])) #cableStatus{top:calc(var(--t) + 134px)}.duo.controller:has(#trial:not([hidden])) #cableStatus{top:calc(var(--t) + 192px)}
+body.controller.ontrial:not(#_) #cableStatus{top:calc(var(--t) + 134px)}.duo.controller.ontrial:not(#_) #cableStatus{top:calc(var(--t) + 192px)}
 /* ---- Challenge pins --------------------------------------------------- */
 /* Behind every button and gauge. The tip of each pin marks the start. */
 #driverPlates,#pins{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
@@ -260,11 +260,11 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
 .touch:not(.controller) #touch{display:block}
 .touch :is(#hints,.tr .wide),.touch.controller #rail,.touch:not(.controller):not(.duo) #joinLocal{display:none}
 .steerZone{position:absolute;left:0;bottom:0;width:46%;height:min(66%,360px);touch-action:none}
-#steeringWheel{position:absolute;left:calc(var(--l) + 8px);bottom:calc(var(--b) + 4px);width:clamp(124px,36dvh,156px);aspect-ratio:1;opacity:.82;filter:drop-shadow(0 5px 12px #0009);transform:translate(var(--dx,0px),var(--dy,0px));transition:transform .2s ease-out,opacity .2s}
+#steeringWheel{position:absolute;left:calc(var(--l) + 8px);bottom:calc(var(--b) + 4px);width:clamp(124px,36vh,156px);width:clamp(124px,36dvh,156px);aspect-ratio:1;opacity:.82;filter:drop-shadow(0 5px 12px #0009);transform:translate(var(--dx,0px),var(--dy,0px));transition:transform .2s ease-out,opacity .2s}
 #steeringWheel svg{width:100%;height:100%;display:block;transform:rotate(var(--turn,0deg));transition:transform .16s ease-out}
 #steeringWheel.turning{opacity:1;transition:opacity .1s}#steeringWheel.turning svg{transition:none}
-#wheelHelp{position:absolute;max-width:186px;left:calc(var(--l) + 8px);bottom:calc(var(--b) + min(36dvh,156px) + 14px);padding:7px 11px;border-radius:9px;background:var(--plate);font:500 12px/1.4 A;letter-spacing:0;transition:opacity .8s;pointer-events:none}
-.settled #wheelHelp,.steerZone:has(.turning) #wheelHelp{opacity:0}
+#wheelHelp{position:absolute;max-width:186px;left:calc(var(--l) + 8px);bottom:calc(var(--b) + min(36vh,156px) + 14px);bottom:calc(var(--b) + min(36dvh,156px) + 14px);padding:7px 11px;border-radius:9px;background:var(--plate);font:500 12px/1.4 A;letter-spacing:0;transition:opacity .8s;pointer-events:none}
+.settled #wheelHelp{opacity:0}.steerZone:has(.turning) #wheelHelp{opacity:0}
 .pedals{position:absolute;right:var(--r);bottom:var(--b);display:grid;grid-template-columns:auto auto;gap:10px;align-items:end;touch-action:none}
 .pedals button{display:grid;place-content:center;justify-items:center;gap:7px;width:82px;height:92px;padding:0;border:1px solid #ffffff40;border-radius:18px;background:linear-gradient(#3a4654e0,#141c25e0);box-shadow:0 5px 12px #0006;font:700 12px/1.15 A;text-align:center;touch-action:none;transition:transform .08s,box-shadow .08s}
 .pedals button .ic{width:30px;height:30px;stroke-width:2.6}
@@ -289,7 +289,7 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
 .touch.winged #lean,.touch #lean.warn{display:flex;position:absolute;top:62px;left:0;margin:0;padding:5px 9px;border-radius:8px;background:var(--plate);white-space:nowrap}
 .touch .tl{left:50%;transform:translateX(-50%);text-align:center}.touch .tl .mark{display:none}
 .touch #region{font-size:20px;white-space:nowrap}.touch .where{justify-content:center}.touch .where small{white-space:nowrap}
-.touch:has(#trial:not([hidden])) .tl{display:none}
+.touch.ontrial:not(#_) .tl{display:none}
 /* Over the throttle, so a thumb rolls up to it. */
 .touch #itemSlot{bottom:calc(var(--b) + 136px);width:82px}.touch.drifting #itemSlot{bottom:calc(var(--b) + 192px)}.touch #raceItem{width:82px;height:82px}.touch #raceNews{font-size:13px;padding:6px 11px}
 .touch #itemName{right:calc(100% + 60px);bottom:-6px}
@@ -305,10 +305,10 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
  .touch .tl{top:calc(var(--t) + 88px)}.touch :is(#trial,#challenge){top:calc(var(--t) + 84px)}
  .touch.winged #lean,.touch #lean.warn{top:auto;bottom:-46px}
  .touch.winged :is(.tl,#trial,#challenge){top:calc(var(--t) + 114px)}
- .touch #cableStatus{top:calc(var(--t) + 150px)}.touch:has(#trial:not([hidden])) #cableStatus{top:calc(var(--t) + 196px)}
- .touch.winged #cableStatus{top:calc(var(--t) + 178px)}.touch.winged:has(#trial:not([hidden])) #cableStatus{top:calc(var(--t) + 226px)}
- .touch.controller:has(#trial:not([hidden])) #cableStatus{top:calc(var(--t) + 218px)}.touch.winged.controller:has(#trial:not([hidden])) #cableStatus{top:calc(var(--t) + 248px)}
- .touch:has(#trial:not([hidden])) #joinLocal{display:none}
+ .touch #cableStatus{top:calc(var(--t) + 150px)}.touch.ontrial:not(#_) #cableStatus{top:calc(var(--t) + 196px)}
+ .touch.winged #cableStatus{top:calc(var(--t) + 178px)}.touch.winged.ontrial:not(#_) #cableStatus{top:calc(var(--t) + 226px)}
+ .touch.controller.ontrial:not(#_) #cableStatus{top:calc(var(--t) + 218px)}.touch.winged.controller.ontrial:not(#_) #cableStatus{top:calc(var(--t) + 248px)}
+ .touch.ontrial:not(#_) #joinLocal{display:none}
  .touch #rail{right:var(--r);bottom:calc(var(--b) + 150px);flex-direction:row;flex-wrap:wrap;justify-content:flex-end;max-width:210px}
  .touch #itemName{right:0;bottom:calc(100% + 9px)}
  .touch #itemSlot{bottom:calc(var(--b) + 210px)}.touch.drifting #itemSlot{bottom:calc(var(--b) + 262px)}
@@ -316,9 +316,9 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
  .steerZone{height:42%}#steeringWheel{width:142px}#wheelHelp{bottom:calc(var(--b) + 212px)}.drifting #wheelHelp{bottom:calc(var(--b) + 262px)}.flying #wheelHelp{bottom:calc(var(--b) + 238px)}
 }
 /* ---- Local split screen ----------------------------------------------- */
-.duo:not(.guest){position:relative;width:50vw;height:100dvh}
+.duo:not(.guest){position:relative;width:50vw;height:100vh;height:100dvh}
 .joiningLocal:after{content:'P2  /  Loading vehicle…';display:grid;place-items:center;position:fixed;inset:0 0 0 50vw;background:#101722;color:#76deff;font:22px B;pointer-events:none;z-index:3}
-#copilot{position:fixed;right:0;top:0;width:50vw;height:100dvh;border:0;border-left:3px solid #101722;background:#101722}
+#copilot{position:fixed;right:0;top:0;width:50vw;height:100vh;height:100dvh;border:0;border-left:3px solid #101722;background:#101722}
 .duo :is(.wide,.tr kbd,#hints,.tl .mark){display:none}
 .duo #region{font-size:20px}.duo #map{width:92px}.duo #speed{font-size:46px}
 /* Touch keeps its smaller map, and the left half has no room for a title between the buttons. */
@@ -612,6 +612,11 @@ for(const name of ['localStorage','sessionStorage'])try{window[name].length}catc
  }
  fit();addEventListener('resize',fit)
  let split=''
+ // Older browsers have no :has(), so the body says what is showing.
+ addEventListener('DOMContentLoaded',()=>{for(const [id,name] of [['trial','ontrial'],['perfHud','measured']]){
+   const part=document.getElementById(id),tell=()=>classList.toggle(name,!part.hidden)
+   new MutationObserver(tell).observe(part,{attributes:true,attributeFilter:['hidden']});tell()
+ }})
  new MutationObserver(()=>{const now=''+classList.contains('duo')+classList.contains('touch');if(now!==split){split=now;fit()}}).observe(document.body,{attributes:true,attributeFilter:['class']})
  addEventListener('storage',e=>{if(e.key==='textSize'||e.key===null){read();fit()}})
  window.fitMenus=by=>{
@@ -957,7 +962,7 @@ body.testing :is(header,#joinLocal,#touch,#hints){display:none!important}
  .touch.touch #perfHud{top:auto;right:auto;left:var(--l);bottom:calc(var(--b) + 154px);width:112px;padding:6px 8px}
  .touch #perfHud>div{flex-wrap:wrap;gap:0 5px}.touch.touch #perfHud>div>span:last-child{margin:0}
  .touch #perfHud dl{display:block}.touch #perfHud dt{display:none}.touch #perfHud dd{text-align:left;white-space:normal}
- body:has(#perfHud:not([hidden])) #wheelHelp{display:none}
+ body.measured:not(#_) #wheelHelp{display:none}
 }
 </style>
 <div id="perfHud" hidden>
@@ -1016,6 +1021,13 @@ if(!Object.groupBy)Object.groupBy=function(list,key){var out=Object.create(null)
  add('toSorted',function(by){return this.slice().sort(by)})
  add('toSpliced',function(){var a=this.slice();a.splice.apply(a,arguments);return a})
 })(Array.prototype)
+if(window.CanvasRenderingContext2D)[CanvasRenderingContext2D,window.OffscreenCanvasRenderingContext2D].forEach(function(C){
+ if(C&&!C.prototype.roundRect)C.prototype.roundRect=function(x,y,w,h,r){
+  r=typeof r==='number'?[r]:r||[0]
+  var most=Math.min(Math.abs(w),Math.abs(h))/2,c=[r[0],r.length>1?r[1]:r[0],r.length>2?r[2]:r[0],r.length>3?r[3]:r.length>1?r[1]:r[0]].map(function(v){return Math.min(v,most)})
+  this.moveTo(x+c[0],y);this.arcTo(x+w,y,x+w,y+h,c[1]);this.arcTo(x+w,y+h,x,y+h,c[2]);this.arcTo(x,y+h,x,y,c[3]);this.arcTo(x,y,x+w,y,c[0]);this.closePath()
+ }
+})
 if(![].at)[Array,String,Float32Array,Uint8Array].forEach(function(C){Object.defineProperty(C.prototype,'at',{configurable:true,writable:true,value:function(n){return this[n<0?this.length+n:n]}})})
 </script>
 <script type="importmap">__IMPORTS__</script>
