@@ -1,10 +1,13 @@
-import {reconcile,advancePeer,corrections} from './network.js'
+import {reconcile,advancePeer,touched,corrections} from './network.js'
+import {createDelay,createPing,stamp} from './clock.js'
 const network=corrections()
-let epoch=0,networkLead=0
+const quickest=createPing()
+// `truth` is when the car was last where it says it is.
+let epoch=0,networkLead=0,truth=0,told=-1
 import {buildLab,stations,Recorder} from './lab.js'
-import {clearDistance,overhead,lookOver} from './camera.js'
+import {blocked,createCrane} from './camera.js'
 const recorder=new Recorder()
-let boom=Infinity,reverse=0,heading=0
+let reverse=0,heading=0
 import {diagnostics,routes as benchmarks} from './metrics.js'
 import {driver as testDriver} from './benchmark.js'
 import {guest,localPlayers} from './split.js'
@@ -48,8 +51,9 @@ import {createBuilder} from './builder.js'
 import {fitRace,fitKit} from './racekit.js'
 import {createArrival,within,upload,showAll} from './arrival.js'
 import {raceTune,tracks} from './race.js'
-import {COURSE as GRANDPRIX,kitchen as grandprix,places as grandprixPlaces,regionAt as grandprixRegion} from './grandprix.js'
+import {raceCourses} from './racecourses.js'
 import {grandprixSteps} from './grandprixscape.js'
+import {gardenSteps} from './gardenscape.js'
 import {createRaceItems} from './raceitems.js'
 import {createKart} from './kart.js'
 import {events,eligible,clock,medalOf} from './trials.js'
@@ -57,7 +61,7 @@ import {byCourse} from './stages.js'
 import {dressTrials} from './stagescape.js'
 import {createTouchWheel,createPedals} from './touch.js'
 import {createMenu,createSteps,mark,activate,button,choice,prompts,section,setChoice,turning} from './menu.js'
-import {speedText,speedUnit,toggleSpeedUnit,onSpeedUnit} from './units.js'
+import {lengthText,speedText,speedUnit,toggleSpeedUnit,onSpeedUnit} from './units.js'
 const HELI=2,BIPLANE=10,PAPER=12,MIDGET=6,SUBARU=7,SPORTSMAN=8,KDX=9,TALL=13,SKITTER=14,COMET=15,CRAG=16,BARON=17
 // Low road cars: high range, handbrake drifts and the race circuits.
 const sporty=()=>!!fleet[selection].road
@@ -131,9 +135,9 @@ const $=id=>document.getElementById(id),desert=new T.Scene(),cam=new T.Perspecti
 gl.toneMapping=T.CustomToneMapping
 const pipeline=createPipeline(gl,cam),sunTint=new T.Color(1,.72,.42)
 let scene=desert,course=0,revision=-1,host=null,places,extent,unit,mapZ
-const courses=['Red Rock Pass','Kitchen Workshop','Playroom Speedway','Proving Ground','The Backyard','Kitchen Grand Prix']
+const courses=['Red Rock Pass','Kitchen Workshop','Playroom Speedway','Proving Ground','The Backyard',...raceCourses.slice(5).map(c=>c.title)]
 function region(x,z){
- return course===GRANDPRIX?grandprixRegion(x,z):course===4?yardRegion(x,z):course===3?stations.find(([,u,v])=>abs(u-x)<5&&z<v+5)??['Test Division']:course===2?playRegion(x,z):course?tableRegion(x,z):rockRegion(x,z)
+ return course>4?raceCourses[course].regionAt(x,z):course===4?yardRegion(x,z):course===3?stations.find(([,u,v])=>abs(u-x)<5&&z<v+5)??['Test Division']:course===2?playRegion(x,z):course?tableRegion(x,z):rockRegion(x,z)
 }
 document.body.append(gl.domElement)
 // Keep physics and UI at native timing and size. Only the 3D buffer scales.
@@ -353,7 +357,7 @@ function loadProps(index){
  fixed=solidField(posts)
  debris?.reset();debris?.dispose();debris=null
  const turn=++visit
- propsReady=createDebris(index?stages[index].props??[]:[...stoneItems(),...rally.props],{ground,posts,slabs:[[],kitchenSlabs,playSlabs,[],yardSlabs,[]][index]}).then(next=>{
+ propsReady=createDebris(index?stages[index].props??[]:[...stoneItems(),...rally.props],{ground,posts,slabs:[[],kitchenSlabs,playSlabs,[],yardSlabs][index]??[]}).then(next=>{
    if(turn!==visit){next.dispose();return}
    debris=next
    if(settled?.revision===revision)next.place(settled.rows)
@@ -367,9 +371,9 @@ function receiveProps({props,revision:r}){
  if(debris)debris.place(props)
  else settled={revision:r,rows:[...(settled?.revision===r?settled.rows:[]),...props]}
 }
-const stages=[null,null,null,null,null,null],stunts=createStunts()
+const stages=courses.map(()=>null),stunts=createStunts()
 // Courses are built when first needed, and again after retire() let them go.
-const makers=[desertSteps,null,playroomSteps,null,()=>backyardSteps(looseThings[4]),()=>grandprixSteps(looseThings[GRANDPRIX])],jobs=[null,null,null,null,null,null]
+const makers=[desertSteps,null,playroomSteps,null,()=>backyardSteps(looseThings[4]),...[grandprixSteps,gardenSteps].map((steps,i)=>()=>steps(looseThings[5+i]))],jobs=courses.map(()=>null)
 const built=index=>index?!!stages[index]:!!rockHeight&&!jobs[0]
 function prepareCourse(index,budget=Infinity){
  const start=performance.now()
@@ -393,7 +397,7 @@ rescue=createRescue(stages,packet=>{
    return
  }
  if(socket?.readyState===1)socket.send(JSON.stringify({revision,...packet}))
-})
+},uid=>nameOf(uid))
 // Every course costs up to 400 MB, so only the last ones visited are kept: two on
 // a computer, one on phones, tablets and TVs.
 const visited=[]
@@ -428,14 +432,14 @@ function loadCourse(index){
  if(course&&!scene.userData.split){scene.userData.split=true;splitLarge(scene)}
  light(gl,scene)
  applyScene(scene,quality)
- gl.toneMappingExposure=[1.36,1.16,1.08,1.1,1.12,1.16][course]
+ gl.toneMappingExposure=[1.36,1.16,1.08,1.1,1.12,1.16,1.12][course]
  level=Infinity
  rescue.course(scene,index,course?stages[course].solid:rockHeight)
  if(runways[index].length)fields[index]??=buildAirfield(scene,index,course?stages[course].height:rockHeight)
  loadProps(index)
- places=[rockPlaces,tablePlaces,playPlaces,stations,yardPlaces,grandprixPlaces][course]
- mapZ=index===GRANDPRIX?grandprix.chart.z:index===1?tableCenter:index?0:(south-rockExtent)/2
- extent=[(south+rockExtent)/2,tableDepth/2+4,roomWidth/2+3,64,yardExtent,grandprix.chart.extent][course]
+ places=[rockPlaces,tablePlaces,playPlaces,stations,yardPlaces][course]??raceCourses[course].places
+ mapZ=index>4?raceCourses[index].layout.chart.z:index===1?tableCenter:index?0:(south-rockExtent)/2
+ extent=[(south+rockExtent)/2,tableDepth/2+4,roomWidth/2+3,64,yardExtent][course]??raceCourses[course].layout.chart.extent
  unit=extent/360
  document.title='Ridgeline RC • '+courses[course]
  for(const name of ['course','atlasTitle'])$(name).textContent=courses[course].toUpperCase()
@@ -545,7 +549,7 @@ const camp={x:0,z:0,a:0}
 let safe=[camp]
 function stable(){
  if(selection===HELI||winged())return false
- return (course===GRANDPRIX?!grandprix.outside(x,z):course===4?!offYard(x,z,2):course===3?max(abs(x),abs(z))<60:course===2?!offRoom(x,z,2):course===1?!offTable(x,z,2):!offWorld(x,z,12))&&sim.wheels.every(w=>w.load>.06)
+ return (course>4?!raceCourses[course].layout.outside(x,z):course===4?!offYard(x,z,2):course===3?max(abs(x),abs(z))<60:course===2?!offRoom(x,z,2):course===1?!offTable(x,z,2):!offWorld(x,z,12))&&sim.wheels.every(w=>w.load>.06)
   &&sim.omega.length()<1.1&&sim.q.x**2+sim.q.z**2<.052
 }
 function teleport(point,recovered=false){
@@ -575,7 +579,7 @@ function teleport(point,recovered=false){
    sim.wheels.forEach(w=>w.load=w.spin=0)
  }
  x=sim.p.x;z=sim.p.z;a=sim.yaw
- recorder.reset();$('labHud').textContent='';boom=Infinity;reverse=0;heading=a;stuntView=0
+ recorder.reset();$('labHud').textContent='';crane.reset();reverse=0;heading=a;stuntView=0
  level=cameraHeight=sim.p.y;speed=accumulator=orbit=tilt=0
 }
 // After a crash: back in the air at the last ring of a run, or to the runway.
@@ -595,7 +599,7 @@ function strikeBoard(o){
  const near=1-hypot(o.x-sim.p.x,o.z-sim.p.z)/26
  if(near<=0)return
  if(o.note!==undefined)sound.note?.(60+12*Math.floor(o.note/7)+WHITE[o.note%7],.2*near)
- else if(o.mode!=='bob'&&o.look!=='sponge')sound.knock(o.mode==='fall'?'wood':'metal',4*near)
+ else if(o.mode!=='bob'&&!['sponge','skin'].includes(o.look))sound.knock(o.mode==='fall'?'wood':'metal',4*near)
 }
 function recover(reset=false){
  if(racing.recover())return
@@ -605,6 +609,16 @@ function recover(reset=false){
  if(reset)safe=[camp]
  else if(safe.length>1&&hypot(x-safe.at(-1).x,z-safe.at(-1).z)<1.5)safe.pop()
  teleport(freeSpot(safe.at(-1)),!reset)
+}
+// Says how to get going again after two seconds on the roof or the side.
+let upsideDown=0
+function overturned(dt){
+ const lying=selection!==HELI&&!winged()&&!arrival&&!home.active&&!rescue.attached&&1-2*(sim.q.x**2+sim.q.z**2)<.35&&speed<1
+ const was=upsideDown;upsideDown=lying?was+dt:0
+ if(was<2&&upsideDown>=2){
+   const {classList}=document.body
+   rescue.notify(classList.contains('controller')?'Upside down? Press B to recover':classList.contains('touch')?'Upside down? Tap the round arrow':`Upside down? Press ${guest?'Backspace':'R'} to recover`)
+ }
 }
 function remember(){
  if(stable()&&hypot(x-safe.at(-1).x,z-safe.at(-1).z)>3){
@@ -775,7 +789,7 @@ setInterval(()=>{
 function freeSpot(point){
  for(let row=0;row<8;row++)for(const column of [0,1,-1,2,-2,3,-3]){
    const X=point.x+column*2.65,Z=point.z+row*4
-   if(course===GRANDPRIX?grandprix.outside(X,Z):course===4?offYard(X,Z,4):course===2?offRoom(X,Z,3):course===1?offTable(X,Z,2):course?max(abs(X),abs(Z))>extent-4:offWorld(X,Z,4))continue
+   if(course>4?raceCourses[course].layout.outside(X,Z):course===4?offYard(X,Z,4):course===2?offRoom(X,Z,3):course===1?offTable(X,Z,2):course?max(abs(X),abs(Z))>extent-4:offWorld(X,Z,4))continue
    if(![...others.values()].some(o=>abs(o.X-X)<2.6&&abs(o.Z-Z)<3.9))return {...point,x:X,z:Z}
  }
  return point
@@ -808,7 +822,7 @@ let propTick=0
 // Hardest hit of this frame against something upright, for the sound of it.
 let struck=0
 function clearPeers(){
- network.reset();networkLead=0
+ network.reset()
  for(const o of others.values())discard(o)
  others.clear()
  states=[]
@@ -961,7 +975,7 @@ seat??=roomCode()
 try{sessionStorage.setItem(storage+'seat',seat)}catch{}
 function receive(msg){
  if(typeof msg==='number'){id=msg;return}
- if(Number.isFinite(msg.pong)){const rtt=performance.now()-msg.pong;stats.pong(rtt);networkLead=Math.min(.15,rtt/1000);return}
+ if(Number.isFinite(msg.pong)){const rtt=performance.now()-msg.pong;stats.pong(rtt);networkLead=Math.min(.25,quickest.hear(rtt)/1000);return}
  if(msg.account){account.reload();return}
  if(msg.times){if(!run)times.load();return}
  if(msg.notice){rescue.notify(msg.notice);return}
@@ -991,12 +1005,14 @@ function receive(msg){
  const [turn=0,parked=0,seq]=body.slice(38)
  if(seq===undefined||rig.seq!==seq){
    const proxy={model:rig.model,p:new V(X,height,Z),q:new T.Quaternion(qx,qy,qz,qw).normalize(),
-     epoch:body[45],yaw:A,v:new V(N,body[46]??0,F).clampLength(0,36),omega:new V(0,T.MathUtils.clamp(turn,-8,8),0),parked:!!parked,age:0}
-   const old=rig.proxy
+     epoch:body[45],yaw:A,v:new V(N,body[46]??0,F).clampLength(0,36),omega:new V(0,T.MathUtils.clamp(turn,-8,8),0),parked:!!parked,age:0,stamp:body[47]}
+   const old=rig.proxy,now=performance.now()
    // Just put back on the road: drive through it for a moment, as it does.
-   if(old&&old.epoch!==proxy.epoch&&racing.live)rig.fresh=performance.now()+2000
-   if(!old||old.epoch!==proxy.epoch||old.p.distanceToSquared(proxy.p)>16)rig.ready=false
-   Object.assign(rig,{X,Z,body,proxy:reconcile(old,proxy,networkLead,network.record),seq})
+   if(old&&old.epoch!==proxy.epoch&&racing.live)rig.fresh=now+2000
+   // News of a computer driver only comes one way, from the server.
+   const lead=(race&&racing.driver(uid)?.bot?networkLead/2+.015:networkLead)+(rig.delay??=createDelay())(proxy.stamp,now)
+   if(!old||old.epoch!==proxy.epoch||old.p.distanceToSquared(proxy.p)>100)rig.ready=false
+   Object.assign(rig,{X,Z,body,proxy:reconcile(old,proxy,lead,network.record),seq})
  }
  }
  for(const [uid,o] of others)o.uid=uid
@@ -1009,36 +1025,57 @@ function receive(msg){
    if(spot.x!==x||spot.z!==z)teleport(spot)
  }
 }
+// An update or a restart of the server forgets its rooms. Whoever is back first
+// opens this one again on the course it was on.
+const lastCourse=()=>revision>=0&&!race&&course<=4?'&on='+course:''
+window.carryOn=()=>location.pathname+location.search+(home.active?'':lastCourse())
+// This page, for as long as it is open.
+const page=roomCode()
+let heard=0,quiet=0,tries=0
 function connect(){
- socket=new WebSocket(location.origin.replace('http','ws')+'/play'+(query||'?')+'&seat='+seat+'&driver='+encodeURIComponent(driver.name))
+ if(revision>=0)query=query.replace(/&on=\d/g,'')+lastCourse()
+ // Only for this visit: it does not belong in a link for others.
+ else if(params.has('on'))history.replaceState(null,'',location.pathname+location.search.replace(/&on=\d/g,''))
+ socket=new WebSocket(location.origin.replace('http','ws')+'/play'+(query||'?')+'&seat='+seat+'&page='+page+'&driver='+encodeURIComponent(driver.name))
  socket.onopen=()=>{
+   tries=0
    window.checkBuild?.()
    // Back after a lost connection.
    if(revision>=0&&!run)times.load()
  }
- socket.onmessage=e=>receive(JSON.parse(e.data))
- socket.onclose=e=>{
-   if(arrival&&!arrival.here){arrival=null;cover.hide()}
-   rescue.clear();clearPeers();host=null
-   if(e.code===4008){
-     if(guest){
-       parent.document.getElementById('players').textContent='ROOM FULL'
-       parent.localSeat.leave()
-     }else{
-       $('players').textContent='ROOM FULL'
-       $('dot').style.background='orange'
-       show('online')
-       const full=document.createElement('p')
-       full.id='info'
-       full.textContent='All eight seats are taken. Leave to the home screen to choose a lobby, or start a private room.'
-       menu.panes.online.prepend(full)
-     }
-     return
-   }
-   if(panel.open)courseMenu()
-   $('players').textContent='OFFLINE';$('dot').style.background='orange';setTimeout(connect,2000)
- }
+ socket.onmessage=e=>{heard=performance.now();receive(JSON.parse(e.data))}
+ socket.onclose=lost
 }
+function lost(e){
+ if(arrival&&!arrival.here){arrival=null;cover.hide()}
+ rescue.clear();clearPeers();quickest.reset();networkLead=0;host=null
+ if(e.code===4008){
+   if(guest){
+     parent.document.getElementById('players').textContent='ROOM FULL'
+     parent.localSeat.leave()
+   }else{
+     $('players').textContent='ROOM FULL'
+     $('dot').style.background='orange'
+     show('online')
+     const full=document.createElement('p')
+     full.id='info'
+     full.textContent='All eight seats are taken. Leave to the home screen to choose a lobby, or start a private room.'
+     menu.panes.online.prepend(full)
+   }
+   return
+ }
+ if(panel.open)courseMenu()
+ $('players').textContent='OFFLINE';$('dot').style.background='orange';setTimeout(connect,min(5000,300*2**tries++))
+}
+// A connection can die without a word, for one when a phone changes networks. The
+// room is never silent this long.
+setInterval(()=>{
+ quiet=socket&&revision>=0&&socket.readyState<2&&performance.now()-heard>4000?quiet+1:0
+ if(quiet<2)return
+ quiet=0;heard=performance.now()
+ socket.onopen=socket.onmessage=socket.onclose=null
+ socket.close();lost({})
+},1000)
 // Home screen. Until a lobby is chosen the player's own rig drives a demo
 // lap with real physics and nothing is sent to the server.
 let query=location.search,escort=null,tourClock=0,idle=0
@@ -1112,7 +1149,14 @@ function tour(dt,now){
  turn=atan2(sin(turn),cos(turn))
  return {gas:sporty()?.42:.6,steering:max(-1,min(1,turn*1.6))}
 }
-setInterval(()=>{if(!joining&&!arrival&&(!race||racing.drives)&&socket.readyState===1&&!socket.bufferedAmount)socket.send(JSON.stringify({revision,state:[x,z,a,speed,garage.openNow?0:sim.v.x,garage.openNow?0:sim.v.z,sim.p.y,...sim.q.toArray(),sim.steer,sim.spin,...sim.wheels.map(w=>w.length),selection,...sim.model.settings,garage.openNow?0:sim.omega.y,+garage.openNow,sequence=(sequence+1)%10000,...sim.wheels.map(w=>w.spin),epoch,sim.v.y].map(v=>+v.toFixed(5))}))},33)
+setInterval(()=>{
+ if(joining||arrival||race&&!racing.drives||socket.readyState!==1||socket.bufferedAmount)return
+ const now=performance.now(),still=garage.openNow||now-truth>400
+ // Nothing new since last time, unless the game stands still, as in a hidden tab.
+ if(truth===told&&!still)return
+ told=truth
+ socket.send(JSON.stringify({revision,state:[x,z,a,speed,still?0:sim.v.x,still?0:sim.v.z,sim.p.y,...sim.q.toArray(),sim.steer,sim.spin,...sim.wheels.map(w=>w.length),selection,...sim.model.settings,still?0:sim.omega.y,+garage.openNow,sequence=(sequence+1)%10000,...sim.wheels.map(w=>w.spin),epoch,still?0:sim.v.y,stamp(still?now:truth)].map(v=>+v.toFixed(5))}))
+},33)
 const panel=$('panel'),menu=createMenu()
 $('close').onclick=()=>panel.close()
 function courseMenu(){
@@ -1270,7 +1314,7 @@ async function newPrivateRoom(){
  try{code=(await (await fetch('/room-code.json',{cache:'no-store'})).json()).code}catch{}
  location.search='?room='+(code||roomCode())
 }
-const leaveRoom=()=>location.href=location.pathname
+const leaveRoom=()=>{socket?.close(4001);location.href=location.pathname}
 function drivePane(pane){
  if(racing.on)return racePane(pane)
  const resume=button('Resume',()=>panel.close(),{icon:'play',lead:true}),lead=[]
@@ -1529,8 +1573,8 @@ for(let j=0;j<cells;j++){
  }else if(course===4){
    const rgb=yardChart(u,v)??[92,132,64]
    for(let c=0;c<3;c++)image.data[ink+c]=min(255,(rgb[c]+value*46)*min(1.25,shade))
- }else if(course===GRANDPRIX){
-   const rgb=grandprix.colorAt(u,v)
+ }else if(course>4){
+   const rgb=raceCourses[course].layout.colorAt(u,v)
    if(rgb)for(let c=0;c<3;c++)image.data[ink+c]=min(255,rgb[c]*min(1.25,shade))
  }else if(course===3){
    image.data.set([55+value*150,88+value*80,106+value*40],ink)
@@ -1546,7 +1590,7 @@ for(let j=0;j<cells;j++){
    else if(u>26&&v< -6&&h>.03)rgb=u<42?[95,160,156]:[178,81,68]
    if(rgb)for(let c=0;c<3;c++)image.data[ink+c]=(rgb[c]+value*68)*shade
  }
- image.data[ink+3]=(course===GRANDPRIX?!grandprix.colorAt(u,v):course===4?offYard(u,v):course===2?offRoom(u,v):course===1&&offTable(u,v,0)||!course&&offWorld(u,v))?0:255
+ image.data[ink+3]=(course>4?!raceCourses[course].layout.colorAt(u,v):course===4?offYard(u,v):course===2?offRoom(u,v):course===1&&offTable(u,v,0)||!course&&offWorld(u,v))?0:255
 }
 }
 paper.putImageData(image,0,0)
@@ -1585,6 +1629,8 @@ function drawMap(){
  const pixel=1/fit,small=classList.contains('short')?.8:1,title=.98*small*rem*pixel,sub=.8*small*rem*pixel,taken=[]
  large.textAlign='center';large.lineJoin='round';large.strokeStyle='#1b1512';large.lineWidth=4*pixel
  for(const {course:c,gates:[g]} of events)if(c===course){const u=360+g.x/unit,v=360+(g.z-mapZ)/unit,r=5*pixel;taken.push([u-r,v-r,u+r,v+r])}
+ // Nor does a name hide under your own arrow.
+ {const u=360+x/unit,v=360+(z-mapZ)/unit,r=17*pixel;taken.push([u-r,v-r,u+r,v+r])}
  for(const [name,u,v,feature] of places){
   const px=360+u/unit,py=360+(v-mapZ)/unit
   large.font=title+'px B';const w=large.measureText(name).width
@@ -1626,7 +1672,7 @@ function hud(){
  if(winged()){
    const high=max(0,altitude(sim))
    $('leanLabel').textContent='ALT'
-   $('tilt').textContent=high.toFixed(1)+' m'+(sim.air&&high>flightOf(sim.model).rollHeight?' · stunt height':'')
+   $('tilt').textContent=lengthText(high)+(sim.air&&high>flightOf(sim.model).rollHeight?' · stunt height':'')
  }else{$('leanLabel').textContent='TILT';$('tilt').textContent=lean+'°'}
  $('lean').classList.toggle('warn',lean>=22&&!car.fly)
  m.clearRect(0,0,320,320);m.save();m.translate(160,160);m.rotate(a);m.scale(course?4:5,course?4:5);m.translate(-x,-z)
@@ -1645,7 +1691,10 @@ function hud(){
  if(atlas.open)drawMap()
 }
 
-const lookTarget=new V(),stuntSpot=new V()
+const lookTarget=new V(),stuntSpot=new V(),crane=createCrane(),filmed=new V()
+// Is a point inside the ground, a deck, a thick post or a loose object?
+const hidden=(x,y,z)=>(course===2?blocked(x,y,z):terrainHeight(x,z,y,.15)>y-.15)||!!debris?.hides(x,y,z)||
+ !!fixed?.near(x,z)?.some(o=>o.r>=.3&&y>o.y0&&y<o.y1&&(x-o.x)**2+(z-o.z)**2<(o.r+.1)**2)
 let stuntView=0,rushing=0
 let lastHud=-Infinity,last=performance.now(),cameraHeight=sim.p.y
 const hints=$('hints')
@@ -1672,14 +1721,14 @@ let seatPad=null
 let activePad=null,previous=[],steps=createSteps()
 racing=createRacing({guest,builder,account,model:index=>builds[index],send:packet=>{if(socket?.readyState===1)socket.send(JSON.stringify({revision,race:packet}))},
  names:fleetNotes.map(([title])=>title),notes:fleetNotes.map(([,,note])=>note),
- card:index=>boot.card(fleet[index].id),thumb:index=>index===3?boot.card('training'):boot.texture(['red-rock','workshop','playroom',,'backyard','grandprix'][index]+'.jpg').src,
+ card:index=>boot.card(fleet[index].id),thumb:index=>index===3?boot.card('training'):boot.texture(['red-rock','workshop','playroom',,'backyard','grandprix','gardenprix'][index]+'.jpg').src,
  choose(index,refit){if(index!==selection)choose(index);else if(refit){sim=createTruck(builds[index]);if(!car.fly)fitVehicle(car,sim.model)}},
  place(spot,roll=0){
    if(low)shift()
    teleport(spot);safe=[spot];kart.clear()
    // Rolling again after a recovery.
    if(roll&&!winged()){sim.v.set(-sin(sim.yaw),0,-cos(sim.yaw)).multiplyScalar(roll*sim.model.drive.high);sim.drive=roll*sim.model.drive.high}
- },kart,cheer(place){sound.item?.(place&&place<4?'win':'done',.8,0);if(place<4)things.show.confetti(sim.p,44,6)},
+ },kart,linked:()=>socket?.readyState===1&&performance.now()-heard<2000,cheer(place){sound.item?.(place&&place<4?'win':'done',.8,0);if(place<4)things.show.confetti(sim.p,44,6)},
  // The start lights, laps and the flag are felt as well as heard.
  sound:{...sound,tone(pitch,length){sound.tone(pitch,length);rumble.pulse(length>.3?.8:.25,length>.3?.6:.4,min(.45,length+.05))}},open:show,leave:leaveRoom,selection:()=>selection,
  split:()=>document.body.classList.contains('duo')?seats.leave():seats.join(null),
@@ -1693,7 +1742,7 @@ racing=createRacing({guest,builder,account,model:index=>builds[index],send:packe
      if(done>2)setTimeout(()=>{if(racing.staged)account.invite('races')},2500)
    }
    if(!racing.road)things.clear();else if(!racing.live)things.warm(gl,cam,scene);if(panel.open)panel.close();if(atlas.open)atlas.close()}})
-const things=createRaceItems({sound,kart,card:boot.card,me:()=>id,
+const things=createRaceItems({sound,lead:()=>networkLead,kart,card:boot.card,me:()=>id,
  send:packet=>{if(socket?.readyState===1)socket.send(JSON.stringify({revision,race:packet}))},
  height:(x,z,y=Infinity)=>terrainHeight(x,z,y),name:uid=>names[uid]??racing.driver(uid)?.name??'Someone',
  keys:()=>activePad!==null?{use:'X',hint:'Hold X to keep it behind you. Stick up and let go to throw it'}
@@ -1890,7 +1939,7 @@ function flightCamera(dt,touring){
  lookTarget.set(x-3.2*sin(t),sim.p.y+.5+flightClimb*2.2,z-3.2*cos(t))
 }
 function keepCameraInside(){
- if(course===GRANDPRIX)grandprix.aside(cam.position)
+ raceCourses[course]?.layout.aside(cam.position)
  if(course!==2)return
  const w=roomWidth/2-1.4,d=roomDepth/2-1.4
  cam.position.x=max(-w,min(w,cam.position.x))
@@ -2053,7 +2102,7 @@ function frame(now){
    if(course===1)bumpProps(sim,rescue.live)
    else if(course===2)guard(sim,STEP)
    else if(course===4)wade(sim,STEP)
-   else if(course===GRANDPRIX){const bump=grandprix.rails(sim,STEP);if(bump>1.5)struck=max(struck,bump)}
+   else if(course>4){const bump=raceCourses[course].layout.rails(sim,STEP);if(bump>1.5)struck=max(struck,bump)}
    }
    if(race&&!lead){
      things.effects.after(sim,STEP,stunts.riding,things.aim)
@@ -2071,7 +2120,7 @@ function frame(now){
      advancePeer(b,STEP)
      const turning=sim.omega.y
      if(!joining&&!o.fly&&!car.fly&&!lead&&!passes(o)&&collideRigs(sim,b,id<uid?1:-1)){
-       if(!b.guard)b.guard=networkLead+.04
+       touched(b,networkLead)
        // Karts bump and carry on: a nudge never turns the car round.
        if(karting){
          sim.omega.y=turning+(sim.omega.y-turning)*.25
@@ -2090,9 +2139,10 @@ function frame(now){
    const back=trials.step(sim,rescue.attached)
    if(back){teleport(back,true);break}
    if(run&&ticks>=90*180)break
-   if(!lead&&!winged()&&(course===GRANDPRIX?grandprix.outside(x,z):course===4?offYard(x,z,.8):course===2?offRoom(x,z,.6):course===1?offTable(x,z,.55):course?max(abs(x),abs(z))>extent-3:offWorld(x,z,3))){recover();break}
+   if(!lead&&!winged()&&(course>4?raceCourses[course].layout.outside(x,z):course===4?offYard(x,z,.8):course===2?offRoom(x,z,.6):course===1?offTable(x,z,.55):course?max(abs(x),abs(z))>extent-3:offWorld(x,z,3))){recover();break}
  }
  const physicsMs=performance.now()-stepStart
+ truth=stepStart-accumulator*1000
  sound.update(sim,{low,course,dt,impact,hit:struck,loaded:rescue.loaded,attached:rescue.attached},panel.open||atlas.open||touring||!!arrival)
  const parked=!!arrival||panel.open||atlas.open||touring||driver.open||account.open||$('performancePanel').open||race&&(racing.staged||racing.watching!==null)
  rumble.update(dt,seatPad,parked?null:sim,{low,course,impact,hit:struck,brake,reel,loaded:rescue.loaded,attached:rescue.attached,fx:race?things.effects.left:undefined})
@@ -2105,7 +2155,7 @@ function frame(now){
    car.p.visible=racing.drives&&!(racing.phantom&&floor(now/110)%2)
    rigs.get(selection).root.visible=car.p.visible
    if(!arrival)racing.update(uid=>others.get(uid)?.proxy?.p)
- }else remember()
+ }else{remember();overturned(dt)}
  // From here to restore() every body is where it is at the time of this frame.
  {
    const part=max(0,min(1,accumulator/STEP))
@@ -2187,11 +2237,6 @@ function frame(now){
  keepCameraInside()
  if(course!==2){
    cam.position.y=max(cam.position.y,terrainHeight(cam.position.x,cam.position.z)+.55)
-   // Lift the chase camera over ridgelines between the lens and truck.
-   for(let f=.2;f<1;f+=.1){
-    const obstruction=terrainHeight(x+(cam.position.x-x)*f,z+(cam.position.z-z)*f)
-    cam.position.y=max(cam.position.y,y+.25+(obstruction-y+.12)/f)
-   }
  }
  const lead=close?0:2-3.2*reverse
  lookTarget.set(x-lead*sin(t),y+(close?.26:view===2?.16:selection===3?.28:selection===MIDGET?.36:selection===SUBARU?.42:selection===SPORTSMAN?.4:selection===KDX?.45:selection===TALL?.8:far?.5:course?.83:.48),z-lead*cos(t))
@@ -2218,14 +2263,15 @@ function frame(now){
    lookTarget.set(x,y-min(line+.7,y-terrainHeight(x,z))*.48,z)
  }
  cameraGrounded=cam.position.y>wantedHeight+.001
- if(course===2&&stuntView<.1||overhead[course]){
-   const pivot=stuntSpot.set(x,sim.p.y+.46,z)
-   if(course===4)lookOver(pivot,cam.position,dt)
-   const clear=clearDistance(pivot,cam.position,debris?.hides,overhead[course])
-   boom=clear<boom?clear:boom+(clear-boom)*(1-Math.exp(-dt*5))
-   cam.position.lerp(pivot,1-boom/max(.001,pivot.distanceTo(cam.position)))
-   lookTarget.lerp(pivot,max(0,1-boom/3))
- }
+ if(stuntView<.1){
+   // Nothing may stand between the lens and the vehicle.
+   const pivot=stuntSpot.set(x,sim.p.y+.46,z),length=pivot.distanceTo(cam.position)
+   if(hypot(x-filmed.x,z-filmed.z)>3)crane.reset()
+   filmed.copy(sim.p)
+   const kept=crane.place(pivot,cam.position,sim.v,dt,hidden)*length
+   // Aim closer to the vehicle from high above or close by.
+   lookTarget.lerp(pivot,max(0,1-kept/3,min(.75,abs(crane.up)*.9)))
+ }else crane.reset()
  cam.lookAt(lookTarget)
  if(karting){const j=things.shake(dt);if(j)cam.rotateZ(j*.09*sin(now*.055)).rotateX(j*.07*sin(now*.043))}
  // Lean a little with the plane.

@@ -1,15 +1,61 @@
 # Changelog
 
+## 1.108.0
+
+**The Backyard, repainted: a handmade RC world at golden hour.**
+
+- The ground, wood, bark, rock and grass are drawn instead of photographed: calm, clean and strong in color, so the cars stand out.
+- Late sun from the side, cool shade, a painted sky with big clouds, and neighbours’ roofs behind rows of trees. String lights hang along the fence and the house, and the lanterns are lit.
+- Two cardboard jumps by the hill, held together with blue painter’s tape and marked with painted arrows. The pool ramps are taped too.
+- The house is painted teal with cream trim, and has lamplit windows with curtains, a gutter, a downpipe and an air conditioner.
+- Shrubs, creepers and flowers grow along the fence, which used to be bare. Leaves drift down, plants bend in the wind, the tire swing sways, birds circle, butterflies settle on the gnomes and bees visit the flowers.
+- New things to find: a bench, a stepladder, a hand truck, planters, rubber boots, a broom, a hatchet and a saw. A toy lifeboat and a shark join the ducks in the pool, and a dinosaur guards the rock garden. The loose ones move when you hit them.
+- The new wood, dirt and rock also reach Backyard Supercross and the offroad trials on every course.
+
+## 1.107.1
+
+**Bug fixes from playing through the whole game.**
+
+- Cars are no longer fired high into the air when a loose object ends up under them, or when they hit a step at full speed.
+- After a game update or a restart, your room comes back on the course you were on. It used to move everyone to the Kitchen.
+- An update no longer reloads the game while you are typing or in the middle of a trial.
+- If your vehicle lies on its roof, a hint tells you which button puts it back on its wheels.
+- Towing and lifting show the other driver’s name instead of a number, and cable lengths follow your MPH or KM/H setting.
+- Closing the sign-in window while it was busy could stop the game or open the window again. Fixed.
+- Driver names on the map no longer hide under your own arrow.
+
+## 1.107.0
+
+**Backyard Supercross, a new track built for races.**
+
+- The second race of both the Speed Cup and the Truck Cup now runs on a dirt track of its own, dug through the garden. It has banked bends, four rollers in a row, a tabletop, a long leap off a mound, a steep brick bend and a raised deck.
+- A stump splits the road. Go left for item boxes, or right for a boost pad and a ramp.
+- Garden gnomes and rubber ducks watch from wooden stands, and hop as you come past. A sprinkler sweeps over the lawn, ducks drift round a paddling pool, and flags, grass and butterflies move in the wind.
+- The Backyard Scramble stays in free roam, with its time trial and best times.
+
+
+## 1.106.0
+
+**Smoother online races, and no more lost places.**
+
+- Other cars glide where they used to freeze and jump on a phone or a slow connection. They are drawn much closer to where they really are, also in bends, and a short hiccup no longer turns a moving car into a wall.
+- Lost your connection? The car keeps driving, the game reconnects by itself within seconds, and you are back in the same race with your place and points. This also works when the connection dies without a word, as when a phone changes networks, and when everybody drops out at once.
+- Arrive during a race and you drive right away: you take over the last computer driver, with its car, place and points.
+- Mice, vacuums and rubber bands on the road line up with the cars they hit on a slow connection.
+- Two drivers who push against each other no longer drive through one another when the connection is slow.
+
 ## 1.105.0
 
-**The Backyard comes alive.**
+**New layouts for all twelve offroad trials, with obstacles you will not see twice on a course, and a camera that never loses you.**
 
-- Shrubs, creepers and more flowers grow along the fence, which used to be bare. Fallen leaves lie under the trees.
-- The house has real-looking windows with curtains, a gutter, a downpipe, eaves, a lamp and an air conditioner.
-- New scanned things to find: a garden bench, a stepladder, a hand truck, planters full of flowers, rubber boots, a broom, a hatchet in the stump and a handsaw. A toy lifeboat and a shark join the ducks in the pool, a dinosaur guards the rock garden, and a mallet, a flashlight and a clamp lie about. The loose ones move when you hit them.
-- More moves: plants bend in gusts of wind, the tire swing sways, leaves drift down, birds circle overhead, butterflies settle on the gnomes and tools, and bees visit the flowers.
-- Rocks, bark and wood look right up close. They used to show thin terraced lines.
-- The camera no longer ends up inside a tree, the bin or a planter behind you. It climbs and looks down instead.
+- No more 90 degree turns. Every trial now sweeps through wide, banked bends that you can drive without stopping.
+- More than 30 new obstacles. No two trials on a course share the same set:
+  - Red Rock Pass: railway ties, an ore sluice, spoil heaps and powder kegs on Prospector’s Trail; a twisted span, humped rails and a swaying rope bridge on Broken Trestle; twin tree trunks and a rubble ridge on Devil’s Ladder.
+  - Kitchen: an egg tray and stacked plates on Chopping Block; copper pipes, upturned bowls and a wire rack on Sink or Swim; a steel ladder, chocolate rocks and cake steps on Tower of Books.
+  - Playroom: a wavy ruler, balls and jigsaw pieces on Toy Box Trail; a xylophone, trampolines, a tent and spring coils on Shelf Life; uneven block towers and castle battlements on Block Party.
+  - Backyard: tree stumps, slats and tyres on Timber Yard; grass moguls, a gutter and pipe rungs on Frame Twister; a shingle roof to come down on The Widowmaker.
+- The camera rises over anything between it and your vehicle, and starts before a steep way down begins. It goes round thick posts. This works in free roam and races too.
+- Medal times fit the new layouts, and trial times start fresh.
 
 ## 1.104.0
 

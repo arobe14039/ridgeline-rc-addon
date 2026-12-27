@@ -1,0 +1,61 @@
+// Backyard Supercross: a track for race mode only, dug through a garden. Hills,
+// berms and jumps instead of the Kitchen's smooth bends. Layout, surfaces and
+// contact; gardenscape.js draws it. One unit is about 4 cm.
+import {layTrack} from './racetrack.js'
+const {abs,max,min,sin,cos,exp}=Math
+export const COURSE=6
+export const title='Backyard Supercross'
+// A rotten stump stands in the middle of the road, which splits round it.
+export const stump={from:515,to:526,half:4.6}
+// Mounds and hollows of the garden around the track.
+const land=(x,z)=>.35*sin(x*.052+1)*cos(z*.047)+.25*sin(x*.11-z*.08)-.1
+export const layout=layTrack({
+ bounds:{x0:-142,x1:138,z0:-106,z1:104},land,skirt:9,
+ start:[-6,-80],
+ corners:[[-114,-80,25],[-107,-30,21],[-20,-38,20],[-28,19,21],[-112,11,20],[-108,72,23],[-16,78,70],[42,60,60],[108,75,27],[99,-20,24],[44,-13,20],[49,-80,20]],
+ wide:[[0,9.2],[60,9.2],[90,10],[140,10],[165,8.8],[190,8.8],[215,10],[262,10],[288,9],[312,9],[335,9.6],[385,9.6],[415,8.8],[474,10.4],[508,14.4],[531,14.4],[556,9.6],[585,10.5],[625,9],[668,9.6],[708,9.2],[764,9.2]],
+ // Long grass beside the road, wide inside the bends for whoever has a boost to spare.
+ left:[[0,1.9],[84,1.9],[100,4.2],[136,4.2],[152,1.9],[318,1.9],[334,3.6],[386,3.6],[400,1.9],[568,1.9],[580,3.8],[602,3.8],[616,1.9],[748,1.9],[758,3],[772,3],[784,1.9]],
+ right:[[0,1.9],[200,1.9],[214,4],[264,4],[280,1.9],[692,1.9],[702,3.2],[718,3.2],[730,1.9]],
+ lift:[[0,.4],[76,.4],[116,2.2],[158,.5],[192,.5],[236,3.2],[276,2.4],[318,.4],[360,1.4],[402,.7],[447,6.4],[458,6.4],[486,.4],[560,.4],[590,1.2],[634,4.4],[735,4.4],[776,.5]],
+ // Berms: thrown up on the outside of every bend.
+ bank:[[72,0],[94,4.6],[142,4.6],[162,0],[190,0],[210,-4.2],[264,-4.2],[284,0],[312,0],[332,4],[392,4],[410,0],[560,0],[580,4.6],[602,4.6],[622,0],[644,0],[656,2.8],[676,2.8],[688,0],[692,0],[702,-2.2],[718,-2.2],[728,0],[746,0],[756,2.8],[772,2.8],[784,0]],
+ // The tabletop, and the leap off the mound.
+ ramps:[[283,295,1.7,316],[444,456,1.5,478]],
+ humps:[[162,.62,3.4],[172,.72,3.4],[182,.72,3.4],[192,.55,3.4],[552,.6,3.6]],
+ // A plank ramp flies past the stump on the right.
+ kickers:[[516,526,1.2,6.6,12.6]],
+ islands:[[stump.from,stump.to,stump.half,-1]]
+})
+const {near,level,path,beside}=layout
+// [distance, place across the road]. Pads boost, so each asks for something.
+export const pads=[[36,-5.2],[36,5.2],[124,7.2],[238,-7],[276,3.4],[278,-3.4],[366,6.6],[430,0],[506,9.4],[594,7.2],[628,-4],[630,4],[740,0],[792,-5],[792,5]]
+// [distance, first and last place across, how many].
+export const boxes=[[58,-6.5,6.5,6],[210,-6.4,6.4,5],[306,-6,6,6],[414,-5.6,5.6,5],[520,-12,-7.4,3],[640,-5.8,5.8,5],[734,-5.8,5.8,5]]
+export const cogs=[[18,0],[70,-4],[98,-6],[116,-6.4],[134,-6],[166,3],[182,-3],[220,6],[240,6.6],[262,5],[286,0],[338,-6],[356,-6],[376,-6],[420,0],[446,3],[474,-4],[492,0],[536,-6],[546,3],[576,-6],[598,-6.4],[616,3],[664,-6],[706,6],[722,-3],[762,-6],[784,0]]
+// ---- What the road is made of, from where on ----------------------------------
+// [from, name, note, surface, sound under the tires]
+export const sections=[
+ [0,'Fence Line','Start and finish','clay','dirt'],[78,'Compost Berm','Ride the wall','loam','dirt'],[156,'The Whoops','Skip across the tops','clay','dirt'],
+ [196,'Sprinkler Turn','Long slide right','turf','grass'],[279,'The Tabletop','Big stunt','clay','dirt'],[316,'Flowerpot Bend','Brick banking','brick','stone'],
+ [405,'The Mound','Leap off the top','loam','dirt'],[492,'Stump Split','Boxes or boost','clay','dirt'],[562,'Sandbox','Wide and deep','sand','dirt'],
+ [622,'The Decking','Boards up high','deck','wood'],[780,'Fence Line','Home','clay','dirt']
+]
+export const {sectionAt,places,regionAt}=layout.name(sections,'The Lawn')
+const chart={clay:[168,112,70],loam:[104,68,44],turf:[112,150,66],brick:[160,86,66],sand:[222,196,146],deck:[176,130,86]}
+layout.chart={extent:143,z:-1}
+layout.colorAt=(x,z)=>{
+ if(layout.outside(x,z,0))return null
+ const s=near(x,z)
+ if(!s||s.off>s.p.right||-s.off>s.p.left)return [78,112,52]
+ return abs(s.off)>s.p.half?[126,152,78]:chart[sectionAt(s.p.distance)[3]]
+}
+layout.materialAt=(x,z)=>{const s=near(x,z);return !s||abs(s.off)>s.p.half?'grass':sectionAt(s.p.distance)[4]}
+// ---- Things in the way -----------------------------------------------------------
+export const posts=[0,.5,1].map(t=>{const {x,z}=beside(stump.from+(stump.to-stump.from)*t);return [x,z,4.1,9]})
+const cone=(d,side)=>{const {x,z}=beside(d,side);return {kind:'cone',x,z,mass:.07,core:.2,friction:.7,shapes:[['box',[.43,.06,.43],[0,.06,0],5],['cylinder',[.31,.25],[0,.43,0]],['cylinder',[.3,.12],[0,1.04,0]]]}}
+const ball=(d,side,r,kind)=>{const {x,z}=beside(d,side);return {kind,x,z,lift:r,r,mass:.05,core:.1,friction:.6,shapes:[['sphere',[r],[0,0,0]]]}}
+export const loose=[
+ ...[[507,0],[505,-1.7],[505,1.7],[530,0]].map(([d,s])=>cone(d,s)),
+ ...[[98,-12.6],[136,-12.8],[214,12.6],[262,12.8],[336,-12],[384,-12],[578,-13],[604,-13]].map(([d,s],i)=>i%2?ball(d,s,.72,'baseball'):cone(d,s))
+]

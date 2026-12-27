@@ -6,6 +6,7 @@ import {wildlife} from './clutter.js'
 import {circuit,glide} from './airshow.js'
 const {abs,max,sin,cos}=Math
 export const COURSE=5
+export const title='Kitchen Grand Prix'
 // The toaster stands in the middle of the road, in a stretch twice as wide.
 export const toaster={from:166,to:178,half:4.4}
 export const kitchen=layTrack({
@@ -25,6 +26,7 @@ export const kitchen=layTrack({
  kickers:[[185,196,1.5,3.4,8.8]],
  islands:[[toaster.from,toaster.to,toaster.half,-1]]
 })
+export {kitchen as layout}
 // [distance, place across the road]. Pads boost, so each asks for something.
 export const pads=[[34,-5],[34,5],[172,9.4],[256,6.2],[298,-3.4],[298,3.4],[416,0],[492,6.4],[572,-4.5],[574,4.5],[708,0],[728,-5],[728,5]]
 // [distance, first and last place across, how many].
@@ -40,15 +42,11 @@ export const sections=[
  [455,'The Hob','Banked round the fire','iron','stone'],[529,'Peppercorn','Tight right','board','wood'],
  [582,'Flour Drifts','Rollers','flour','dirt'],[663,'Chalk Straight','Home','slate','stone']
 ]
-export const sectionAt=d=>sections.findLast(s=>s[0]<=d)??sections[0]
-const middle=i=>{const from=sections[i][0],to=sections[i+1]?.[0]??kitchen.length;return kitchen.path.findLast(p=>p.distance<=(from+to)/2)}
-export const places=sections.slice(0,-1).map(([,name,note],i)=>{const p=i?middle(i):kitchen.path[60];return [name,p.x,p.z,note]})
-export const regionAt=(x,z)=>{const s=kitchen.near(x,z);return s?[sectionAt(s.p.distance)[1]]:['The Counter']}
+export const {sectionAt,places,regionAt}=kitchen.name(sections,'The Counter')
 
 // ---- The counter, for the map, the camera and the sounds ------------------------
 const {bounds}=kitchen,chart={slate:[62,70,78],board:[196,146,88],steel:[150,166,176],cloth:[188,62,56],iron:[44,46,52],flour:[226,214,196]}
 kitchen.chart={extent:130,z:(bounds.z0+bounds.z1)/2}
-kitchen.outside=(x,z,pad=1)=>x<bounds.x0+pad||x>bounds.x1-pad||z<bounds.z0+pad||z>bounds.z1-pad
 kitchen.colorAt=(x,z)=>{
  if(kitchen.outside(x,z,0))return null
  const s=kitchen.near(x,z),off=s?abs(s.off):99
@@ -58,10 +56,7 @@ kitchen.colorAt=(x,z)=>{
 kitchen.materialAt=(x,z)=>{const s=kitchen.near(x,z);return !s?'wood':abs(s.off)>s.p.half?'dirt':sectionAt(s.p.distance)[4]}
 
 // ---- Things in the way -----------------------------------------------------------
-export const beside=(d,side=0)=>{
- const {length,path}=kitchen,at=(d%length+length)%length,p=path.findLast(p=>p.distance<=at)
- return {x:p.x-p.dz*side,z:p.z+p.dx*side,y:kitchen.level(p,side),dx:p.dx,dz:p.dz,turn:Math.atan2(-p.dx,-p.dz),p}
-}
+export const beside=kitchen.beside
 // Round the toaster, so that a car slides off its rounded ends.
 export const posts=[0,.25,.5,.75,1].map(t=>{const {x,z}=beside(toaster.from+(toaster.to-toaster.from)*t);return [x,z,3.9,8]})
 // Loose things on the sugar and round the toaster. A car sends them flying.

@@ -10,6 +10,7 @@ import {airGrid,airSpot,racePilot,Rush,jostle} from './airrace.js'
 import {ground,postsOn} from './bots.js'
 import {crossing} from './trials.js'
 import {reconcile,advancePeer} from './network.js'
+import {createDelay} from './clock.js'
 import {finishOf,progress,raceTune} from './race.js'
 const {min,max,round}=Math
 const clamp=(x,l,h)=>max(l,min(h,x))
@@ -83,7 +84,7 @@ export function createSquad({course,laps,bots,level=0}){
    }
  }
  // Players' planes, as the room server has them, and hoops flown by each.
- function hear(rows,flown={}){
+ function hear(rows,flown={},now=0){
    for(const id of peers.keys())if(!rows.some(r=>r[0]===id))peers.delete(id)
    lead=null
    for(const [id,x,z,yaw,,vx,vz,y,qx,qy,qz,qw,...body] of rows){
@@ -91,14 +92,15 @@ export function createSquad({course,laps,bots,level=0}){
      if(flown[id]!==undefined)lead=max(lead??0,progress(track,flown[id],{x,y,z}))
      if(old&&seq!==undefined&&old.seq===seq)continue
      const next={seq,p:new V(x,y,z),q:new Q(qx,qy,qz,qw).normalize(),epoch,yaw,v:new V(vx,body[41]??0,vz).clampLength(0,36),omega:new V(),
-       parked:!!body[34],age:0,fresh:old&&old.epoch!==epoch?2:old?.fresh??0}
-     peers.set(id,reconcile(old,next,.03))
+       parked:!!body[34],age:0,stamp:body[42],delay:old?.delay??createDelay(),fresh:old&&old.epoch!==epoch?2:old?.fresh??0}
+     peers.set(id,reconcile(old,next,.03+next.delay(next.stamp,now)))
    }
  }
- const rows=()=>field.map(car=>{
+ const rows=(at=0)=>field.map(car=>{
    const {id,sim,settings,epoch}=car,seq=car.seq=(car.seq+1)%10000
    return [id,sim.p.x,sim.p.z,sim.yaw,sim.v.length(),sim.v.x,sim.v.z,sim.p.y,...sim.q.toArray(),0,0,0,0,0,0,
-     car.car,...settings,sim.omega.y,0,seq,0,0,0,0,epoch,sim.v.y].map(v=>+v.toFixed(5))
+     car.car,...settings,sim.omega.y,0,seq,0,0,0,0,epoch,sim.v.y,at].map(v=>+v.toFixed(5))
  })
- return {step,hear,rows,field,go(){racing=true},news:()=>news.splice(0),get time(){return time}}
+ function drop(id){const at=field.findIndex(car=>car.id===id);if(at>=0)field.splice(at,1)}
+ return {step,hear,drop,rows,field,go(){racing=true},news:()=>news.splice(0),get time(){return time}}
 }

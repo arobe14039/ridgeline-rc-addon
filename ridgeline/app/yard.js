@@ -335,12 +335,6 @@ export const yardPosts=[
  ...hoops.flatMap(([x,z,a])=>[-1,1].map(s=>[...beside(x,z,a,s*hoopHalf),.1,4.4])),
  ...bannerPosts.map(([x,z])=>[x,z,.32,7.4])
 ]
-// Inside something too bulky to look past: a tree, the bin, a planter.
-const screens=yardPosts.filter(([,,r,h])=>r>2.5&&h>7).map(([x,z,r,h])=>[x,z,(r+.35)**2,relief(x,z)+h+.3])
-export const yardScreen=(x,y,z)=>{
- for(const [u,v,rr,top] of screens)if((u-x)**2+(v-z)**2<rr&&y<top)return true
- return false
-}
 
 // ---- Surface under the tires ------------------------------------------------------
 const bins=new Map(),SPAN=6
@@ -502,7 +496,7 @@ export function soil(x,z){
 }
 
 // ---- Loose things and winch points ----------------------------------------------------
-export const yardAnchors=[[-17,-24],[-44,-28],[-42,34],[-75.5,-36],[-46,-70],[-22,-52],[5.5,-73],[24,-55],[44,-44],[80,-60],[81,-22],[41,6],[42,36],[56,86],[84,56],[-46,86],[-80,58],[40,72],[-8,46],[12,-20]]
+export const yardAnchors=[[-17,-24],[-44,-28],[-42,34],[-75.5,-36],[-37,-60],[-22,-52],[5.5,-73],[24,-55],[44,-44],[80,-60],[81,-22],[41,6],[42,36],[56,86],[84,56],[-46,86],[-80,58],[40,72],[-8,46],[12,-20]]
 const cone=(x,z,s=1)=>({kind:'cone',x,z,mass:.07*s,core:.2*s,friction:.7,shapes:[
  ['box',[.43*s,.06*s,.43*s],[0,.06*s,0],5],['cylinder',[.31*s,.25*s],[0,.43*s,0]],['cylinder',[.3*s,.12*s],[0,1.04*s,0]]]})
 const ball=(kind,x,z,r,mass,tint=0)=>({kind,x,z,r,h:r,lift:r,tint,mass,core:r>1?r*.8:0,friction:.5,shapes:[['sphere',[r],[0,0,0]]]})

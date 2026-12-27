@@ -32,6 +32,14 @@ test('listed lobbies appear and private ones never do',()=>{
  assert.ok(!JSON.stringify(list).includes('secret'))
 })
 
+test('a room comes back on the course it was on before a restart',()=>{
+ assert.equal(room('public','on=4').course,4)
+ assert.equal(room('abc','course=0&on=3').course,3)
+ assert.equal(room('abc','on=9').course,1)
+ assert.equal(room('race','on=4').course,1)
+ assert.equal(room('abc','mode=race&on=4').course,1)
+})
+
 test('the open session is always offered and empty lobbies are not',()=>{
  assert.deepEqual(listLobbies(new Map()),[{room:'public',name:'Open session',course:1,drivers:0}])
  const rooms=new Map([['empty',room('empty','listed=1&name=Ghost')]])
