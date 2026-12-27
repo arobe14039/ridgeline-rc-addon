@@ -9,7 +9,7 @@ import {byCourse,beside as offTrial} from './stages.js'
 import {rallyPath,rallyPosts,rallyGap,beside as lateral} from './rally.js'
 import {yardDebris,yardPosts} from './yard.js'
 import {offroadPosts,looseFruit} from './offroad.js'
-import {loose as larder} from './clutter.js'
+import {loose as larder,eggs} from './clutter.js'
 import {raceCourses} from './racecourses.js'
 import {track,marks,jumps,loop,lane,rail,deck,pond,floorAt,deckAt,BLOCK,towers,parked,bricks,cones,crayons,marbles} from './playroom.js'
 const {abs,min,max,hypot,sin,cos,PI,floor,atan2}=Math
@@ -50,7 +50,7 @@ const kitchen=[
  }),
  // Last, so the other objects keep their numbers. `size` is the half height.
  ...looseFruit.map(([kind,x,z],i)=>({kind,scan:true,x,z,turn:i*1.7,size:fruitSize[kind],lift:fruitSize[kind],mass:.12,core:0,friction:.6,shapes:[['sphere',[fruitSize[kind]],[0,0,0]]]})),
- ...larder
+ ...larder,...eggs
 ]
 const playroom=[
  ...cones.map(([x,z])=>cone(x,z,1.5,'bigcone')),
