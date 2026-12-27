@@ -46,6 +46,8 @@ export function light(gl,scene){
  const target=bake(gl,room)
  scene.userData.baked=target;scene.environment=target.texture
  room.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})
+ // A panorama that is not also the view is done with. relight() sends it again.
+ if(scene.background!==spec.pano)spec.pano?.dispose()
 }
 // A lost graphics context takes baked reflections with it, and with them all the
 // light in the shadows. Everything else is uploaded again by three.js.

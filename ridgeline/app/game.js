@@ -414,11 +414,11 @@ function retire(){
    if(index===2)playroom=null
    fields[index]=null
    rescue.forget(index)
-   free([old],live())
+   free([old],live(),gl)
    old.userData.baked?.dispose()
    old.clear();old.environment=old.background=null;old.userData={}
  }
- free(discarded.splice(0),live())
+ free(discarded.splice(0),live(),gl)
 }
 // Vehicles that left. What they alone used goes at the next good moment.
 const discarded=[]
