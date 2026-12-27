@@ -11,10 +11,12 @@ import {drawDebris} from './debris.js'
 import {openLarder} from './larder.js'
 import {bakery} from './bakes.js'
 import {trafficCone} from './pantry.js'
+import {trackKit} from './trackkit.js'
+import {festoon} from './evening.js'
 import {bringToLife} from './life.js'
 import {airClock} from './clutter.js'
 import {kitchen,sections,beside,life} from './grandprix.js'
-import {startLine,toastIsland,sink,breakfast,tunnel,hob,bakerCorner,infield,edges,chevrons,bunting,crowd} from './grandprixprops.js'
+import {startLine,toastIsland,sink,breakfast,tunnel,hob,bakerCorner,infield,edges,chevrons,bunting,crowd,club as clubThings} from './grandprixprops.js'
 const {abs,min,max,sin,cos,hypot,PI,floor,round}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x))
 const {path,length,bounds}=kitchen,n=path.length
@@ -107,66 +109,77 @@ export function* grandprixSteps(loose){
  }
  yield
 
+ const club=trackKit(scene,kitchen,{seed:41})
  // ---- Surfaces of the road ------------------------------------------------------------
- // Pictures are 18 units square, `k` pixels per unit.
- const S=1024,K=S/18
- const specks=(c,count,colors,size=2)=>{for(let i=0;i<count;i++){c.fillStyle=colors[floor(rand()*colors.length)];const r=.4+rand()*size;c.fillRect(rand()*S,rand()*S,r,r)}}
- const blots=(c,count,dark,light,from=30,to=140)=>{for(let i=0;i<count;i++){
-   const x=rand()*S,y=rand()*S,r=from+rand()*(to-from),d=rand()<.5
-   for(const [u,v] of [[0,0],[S,0],[-S,0],[0,S],[0,-S]]){
-     if(x+u<-r||x+u>S+r||y+v<-r||y+v>S+r)continue
-     const g=c.createRadialGradient(x+u,y+v,0,x+u,y+v,r);g.addColorStop(0,d?dark:light);g.addColorStop(1,(d?dark:light).slice(0,7)+'00')
-     c.fillStyle=g;c.fillRect(x+u-r,y+v-r,2*r,2*r)
-   }
+ // Pictures are 18 units square.
+ const S=1024
+ // Drawn, not photographed: two or three tones and one large pattern each, so the
+ // road stays calm at speed. `wrap` repeats a shape across the edges.
+ const wrap=(c,draw)=>{for(const u of [-S,0,S])for(const v of [-S,0,S]){c.save();c.translate(u,v);draw();c.restore()}}
+ const blots=(c,count,colors,from=30,to=140)=>{for(let i=0;i<count;i++){
+   const x=rand()*S,y=rand()*S,r=from+rand()*(to-from),color=colors[i%colors.length]
+   wrap(c,()=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,color.slice(0,7)+'00');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)})
  }}
- const chalk=(c,x,y,w,h)=>{c.fillStyle='#f4f1e6c8';c.fillRect(x,y,w,h);for(let i=0;i<w*h/16;i++){c.fillStyle='#2e353a90';c.fillRect(x+rand()*w,y+rand()*h,1+rand()*2,1+rand()*2)}}
+ // A line drawn with a stick of chalk: soft, a little broken, never quite straight.
+ const chalk=(c,points,width=9,color='#efe9d8')=>{
+   c.lineCap=c.lineJoin='round'
+   for(const [k,a] of [[1,'a8'],[.55,'d0']]){c.strokeStyle=color+a;c.lineWidth=width*k;c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x+(rand()-.5)*2,y+(rand()-.5)*2):c.moveTo(x,y));c.stroke()}
+ }
+ // Long grain with an eye here and there, in a darker tone of the same wood.
+ const flame=(c,x,y,w,h,ink)=>{
+   c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.strokeStyle=ink
+   const eye=rand()<.45?y+h*(.25+rand()*.5):null,at=x+w*(.3+rand()*.4),sway=rand()*6
+   for(let i=0;i<9;i++){const u=x+(i+.3+rand()*.4)*w/9;c.lineWidth=2+rand()*5;c.beginPath();for(let v=y-10;v<=y+h+10;v+=10){const pull=eye===null?0:Math.exp(-(((v-eye)/60)**2))*(u<at?-1:1)*w*.13;c.lineTo(u+pull+4*sin(v*.012+sway+i*.3),v)}c.stroke()}
+   if(eye!==null)for(const k of [1,.45]){c.lineWidth=4;c.beginPath();c.ellipse(at,eye,w*.07*k,34*k,0,0,7);c.stroke()}
+   c.restore()
+ }
  const surfaces={
-   // A school slate, wiped many times.
-   slate:grain(mat(0xffffff,{roughness:.78,map:paint(S,S,c=>{
-     c.fillStyle='#39424a';c.fillRect(0,0,S,S);blots(c,90,'#20262b40','#8d989f22')
-     for(let i=0;i<150;i++){c.strokeStyle=rand()<.6?'#c9d2d412':'#1b202418';c.lineWidth=2+rand()*16;const x=rand()*S,y=rand()*S;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+rand()*160-80,y+90,x+rand()*200-100,y+160+rand()*120);c.stroke()}
-     specks(c,16000,['#ffffff16','#0c101218','#d8e2e514'],2.4)
-     for(let i=0;i<3;i++)chalk(c,S/2-5,i*S/3+40,10,S/6)
-   })}),{scale:3.4,tone:.22,bump:.012,gloss:.2}),
-   // End-grain chopping board, oiled and knife-marked.
-   board:grain(mat(0xffffff,{roughness:.52,map:paint(S,S,c=>{
-     const tones=['#c08a52','#b17a43','#cc9a62','#a66f3b','#d3a56e','#b98149'],w=S/9
-     for(let i=0;i<9;i++)for(let y=-((i*317)%200),k=0;y<S;k++){
-       const h=(k+i)%4===3?210:310;c.fillStyle=tones[(i*5+k*3)%6];c.fillRect(i*w,y,w,h)
-       for(let j=0;j<44;j++){c.fillStyle=rand()<.6?'#6f421c22':'#ffe0ae22';c.fillRect(i*w+rand()*w,y,1+rand()*2.4,h)}
-       c.fillStyle='#4b2a1270';c.fillRect(i*w,y,w,2);c.fillRect(i*w,y,2,h);y+=h
+   // The school board: green-black slate with the doodles of whoever raced last.
+   slate:mat(0xffffff,{roughness:.74,map:paint(S,S,c=>{
+     c.fillStyle='#34494a';c.fillRect(0,0,S,S);blots(c,26,['#22333640','#5f7a7630'],90,240)
+     c.strokeStyle='#dfe6da12';c.lineWidth=46;for(let i=0;i<9;i++){const x=rand()*S,y=rand()*S;wrap(c,()=>{c.beginPath();c.arc(x,y,120+i*14,i,i+1.5);c.stroke()})}
+     for(const y of [S*.12,S*.62])chalk(c,[[S/2,y],[S/2,y+90],[S/2,y+180]],15)
+     // An arrow, a star, a race car, a cup and a flag.
+     for(const x of [S*.24,S*.76])chalk(c,[[x-58,S*.46],[x,S*.4],[x+58,S*.46]],15,'#f0bd4a')
+     chalk(c,Array.from({length:11},(_,i)=>{const a=i*PI*.4-.3,r=i%2?20:46;return [S*.14+cos(i*PI/5)*(i%2?18:44),S*.8+sin(i*PI/5)*(i%2?18:44)]}),6)
+     {const x=S*.66,y=S*.86;chalk(c,[[x,y],[x+10,y-34],[x+52,y-40],[x+80,y-70],[x+124,y-68],[x+140,y-38],[x+176,y-30],[x+178,y],[x,y]],7);for(const u of [40,136])chalk(c,Array.from({length:13},(_,i)=>[x+u+cos(i*PI/6)*20,y+4+sin(i*PI/6)*20]),7)}
+     {const x=S*.8,y=S*.16;chalk(c,[[x,y],[x,y+92]],7);for(let i=0;i<3;i++)for(let k=0;k<4;k++)if((i+k)%2){c.fillStyle='#efe9d8a0';c.fillRect(x+4+k*20,y+i*18,20,18)}chalk(c,[[x,y],[x+84,y],[x+84,y+54],[x,y+54]],5)}
+     {const x=S*.16,y=S*.2;chalk(c,[[x-34,y],[x+34,y],[x+26,y+44],[x,y+58],[x-26,y+44],[x-34,y]],6);chalk(c,[[x,y+58],[x,y+82]],6);chalk(c,[[x-26,y+84],[x+26,y+84]],8)}
+   })}),
+   // Bread boards side by side, oiled dark honey.
+   board:mat(0xffffff,{roughness:.5,map:paint(S,S,c=>{
+     const tones=['#a56b35','#965d2c','#b17a41','#8d5629','#ab7239'],w=S/6
+     for(let i=0;i<6;i++)for(let y=-((i*317)%340),k=0;y<S;k++){
+       const h=(k+i)%3===2?340:512;c.fillStyle=tones[(i*3+k*2)%5];c.fillRect(i*w,y,w,h);flame(c,i*w,y,w,h,'#5f351638')
+       c.fillStyle='#3d210e80';c.fillRect(i*w-1,y,3,h);c.fillRect(i*w,y,w,3);c.fillStyle='#ffdca430';c.fillRect(i*w+2,y+3,w-4,3);y+=h
      }
-     for(let i=0;i<170;i++){c.strokeStyle=rand()<.6?'#5a341630':'#ffe9c640';c.lineWidth=1+rand();const x=rand()*S,y=rand()*S,a=rand()*PI,l=30+rand()*120;c.beginPath();c.moveTo(x,y);c.lineTo(x+cos(a)*l,y+sin(a)*l);c.stroke()}
-     blots(c,30,'#5a341622','#ffe6b81c')
-   })}),{scale:2.2,tone:.12,bump:.008,gloss:.24}),
-   // Brushed steel, scratched by years of plates, still wet.
-   steel:grain(mat(0xffffff,{metalness:.5,roughness:.5,map:paint(S,S,c=>{
-     c.fillStyle='#77828a';c.fillRect(0,0,S,S);blots(c,40,'#4a545a2c','#dfe8ec2c',60,200)
-     for(let i=0;i<5200;i++){c.fillStyle=rand()<.5?'#ffffff16':'#2b343a18';c.fillRect(rand()*S,rand()*S,1,30+rand()*220)}
-     for(let i=0;i<130;i++){c.strokeStyle='#ffffff2c';c.lineWidth=.8+rand();const x=rand()*S,y=rand()*S;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+rand()*90,y+rand()*90,x+rand()*220-110,y+rand()*220-110);c.stroke()}
-     // Rows of raised dots for the tires.
-     for(let i=0;i<18;i++)for(let j=0;j<18;j++){const x=(i+.5+(j%2)*.5)*S/18,y=(j+.5)*S/18,g=c.createRadialGradient(x-2,y-2,1,x,y,9);g.addColorStop(0,'#eef5f8');g.addColorStop(.55,'#8c989f');g.addColorStop(1,'#59646a00');c.fillStyle=g;c.fillRect(x-9,y-9,18,18)}
-   })}),{scale:2,tone:.08,bump:.003,gloss:.34}),
-   // A checked tablecloth, pulled tight.
-   cloth:grain(mat(0xffffff,{roughness:.94,map:paint(S,S,c=>{
-     c.fillStyle='#f3ead8';c.fillRect(0,0,S,S);const w=S/12
-     for(let i=0;i<6;i++){c.fillStyle='#b9232688';c.fillRect(i*2*w,0,w,S);c.fillRect(0,i*2*w,S,w)}
-     for(let i=0;i<S;i+=3){c.fillStyle='#3a100814';c.fillRect(i,0,1,S);c.fillStyle='#fff3';c.fillRect(0,i,S,1)}
-     blots(c,26,'#6a2a1420','#fff8e418')
-   })}),{scale:7,tone:.2,bump:.02,gloss:.1}),
-   // A griddle plate of cast iron, with a glow under it.
-   iron:grain(mat(0xffffff,{roughness:.55,metalness:.35,map:paint(S,S,c=>{
-     c.fillStyle='#33363a';c.fillRect(0,0,S,S);blots(c,70,'#15171a60','#6d625644')
-     for(let j=0;j<24;j++){const y=j*S/24,g=c.createLinearGradient(0,y,0,y+S/24);g.addColorStop(0,'#0008');g.addColorStop(.3,'#8f959a40');g.addColorStop(.62,'#8f959a18');g.addColorStop(1,'#0007');c.fillStyle=g;c.fillRect(0,y,S,S/24)}
-     specks(c,14000,['#00000030','#c9b8a01c','#7a4a2a26'],2.6)
-     for(let i=0;i<3;i++)chalk(c,S/2-5,i*S/3+40,10,S/6)
-   })}),{scale:4.6,tone:.3,bump:.02,gloss:.25}),
-   // Flour rolled out over the worktop.
-   flour:grain(mat(0xffffff,{roughness:.96,map:paint(S,S,c=>{
-     c.fillStyle='#cda473';c.fillRect(0,0,S,S)
-     for(let i=0;i<700;i++){c.fillStyle=rand()<.6?'#7c4d2424':'#ffe3b424';c.fillRect(rand()*S,rand()*S,1+rand()*3,60+rand()*260)}
-     blots(c,150,'#fffdf6b8','#fff8ec80',30,150);specks(c,26000,['#fffdf6b0','#ffffff80','#b98a5630'],2.8)
-   })}),{scale:4.6,tone:.14,bump:.03,gloss:.05})
+   })}),
+   // The sink: enamel steel in cool teal, with raised dots for the tires.
+   steel:mat(0xffffff,{metalness:.25,roughness:.36,map:paint(S,S,c=>{
+     c.fillStyle='#54808a';c.fillRect(0,0,S,S);blots(c,18,['#2f5a6640','#8fb9bc38'],120,280)
+     for(let i=0;i<8;i++)for(let j=0;j<8;j++){const x=(i+.25+(j%2)*.5)*S/8,y=(j+.5)*S/8;c.fillStyle='#2b515c70';c.beginPath();c.ellipse(x+3,y+5,21,17,0,0,7);c.fill();c.fillStyle='#7ba5aa';c.beginPath();c.ellipse(x,y,19,15,0,0,7);c.fill();c.fillStyle='#c5dcd8b0';c.beginPath();c.ellipse(x-5,y-5,8,5,-.5,0,7);c.fill()}
+   })}),
+   // A checked tablecloth, pulled tight, with creases.
+   cloth:mat(0xffffff,{roughness:.9,map:paint(S,S,c=>{
+     c.fillStyle='#ecdcbc';c.fillRect(0,0,S,S);const w=S/8
+     for(let i=0;i<4;i++){c.fillStyle='#b23a2a90';c.fillRect(i*2*w,0,w,S);c.fillRect(0,i*2*w,S,w)}
+     for(let i=0;i<4;i++){c.fillStyle='#7d231c50';for(const u of [6,w-14]){c.fillRect(i*2*w+u,0,8,S);c.fillRect(0,i*2*w+u,S,8)}}
+     blots(c,12,['#6a2a1424','#fff2d42a'],120,240)
+   })}),
+   // The griddle: cast iron with broad ribs, warm where the flames lick it.
+   iron:mat(0xffffff,{roughness:.55,metalness:.2,map:paint(S,S,c=>{
+     c.fillStyle='#3d3b42';c.fillRect(0,0,S,S);blots(c,16,['#25242c60','#7a4a3440'],120,260)
+     for(let j=0;j<10;j++){const y=j*S/10,h=S/10;c.fillStyle='#201f2680';c.fillRect(0,y,S,h*.24);c.fillStyle='#8a7f8430';c.fillRect(0,y+h*.24,S,h*.1);c.fillStyle='#e0762c22';c.fillRect(0,y+h*.06,S,h*.1)}
+     for(const y of [S*.12,S*.62])chalk(c,[[S/2,y],[S/2,y+90],[S/2,y+180]],15,'#f0c36a')
+   })}),
+   // Flour on the bread boards, swept aside by a hand.
+   flour:mat(0xffffff,{roughness:.94,map:paint(S,S,c=>{
+     const tones=['#a56b35','#965d2c','#b17a41'],w=S/4
+     for(let i=0;i<4;i++){c.fillStyle=tones[i%3];c.fillRect(i*w,0,w,S);flame(c,i*w,0,w,S,'#5f351638');c.fillStyle='#3d210e70';c.fillRect(i*w-1,0,3,S)}
+     blots(c,34,['#f0e2c8c0','#e8d6b6a0'],70,190)
+     for(let i=0;i<7;i++){const x=rand()*S,y=rand()*S,a=rand()*7;for(let k=0;k<4;k++)wrap(c,()=>{c.strokeStyle='#a87a4a44';c.lineWidth=11;c.lineCap='round';c.beginPath();c.arc(x,y,70+k*22,a,a+1.3);c.stroke()})}
+     for(let i=0;i<60;i++){const x=rand()*S,y=rand()*S,r=3+rand()*7;wrap(c,()=>{c.fillStyle='#f5ead4c0';c.beginPath();c.arc(x,y,r,0,7);c.fill()})}
+   })})
  }
  yield
  // A strip along the lap, from distance d0 to d1. `at(p, t)` is the place across
@@ -194,14 +207,15 @@ export function* grandprixSteps(loose){
 
  // ---- Along both edges: a painted curb, then sugar ------------------------------------------
  const curb=grain(mat(0xffffff,{roughness:.6,map:paint(64,256,(c,w,h)=>{
-   c.fillStyle='#f2ece0';c.fillRect(0,0,w,h);c.fillStyle='#c4281f';c.fillRect(0,0,w,h/2)
-   for(let i=0;i<500;i++){c.fillStyle=rand()<.5?'#2a141014':'#ffffff22';c.fillRect(rand()*w,rand()*h,1+rand()*5,1+rand()*3)}
- })}),{scale:4,tone:.2,bump:.01})
+   c.fillStyle='#ecdcbc';c.fillRect(0,0,w,h);c.fillStyle='#b8432f';c.fillRect(0,0,w,h/2);c.fillStyle='#5a201850';c.fillRect(0,h/2-5,w,5);c.fillRect(0,h-5,w,5)
+ })}),{scale:3,tone:.05,bump:.003})
  const crystals=paint(512,512,(c,w,h)=>{
-   c.fillStyle='#efe9dd';c.fillRect(0,0,w,h)
-   for(let i=0;i<15000;i++){const s=1.4+rand()*2.8;c.fillStyle=['#ffffff','#d9cfbd','#fbf7ee','#c8bca6','#fffdf8'][floor(rand()*5)]+'b0';c.save();c.translate(rand()*w,rand()*h);c.rotate(rand()*3);c.fillRect(0,0,s,s);c.restore()}
+   // Sugar in soft heaps, with a few large crystals.
+   c.fillStyle='#e2d3b8';c.fillRect(0,0,w,h)
+   for(let i=0;i<60;i++){const x=rand()*w,y=rand()*h,r=24+rand()*46;for(const u of [-w,0,w])for(const v of [-h,0,h]){const g=c.createRadialGradient(x+u-r*.2,y+v-r*.2,0,x+u,y+v,r);g.addColorStop(0,i%2?'#f6ead290':'#c2a98260');g.addColorStop(1,i%2?'#f6ead200':'#c2a98200');c.fillStyle=g;c.fillRect(x+u-r,y+v-r,2*r,2*r)}}
+   for(let i=0;i<260;i++){const s=5+rand()*8;c.save();c.translate(rand()*w,rand()*h);c.rotate(rand()*3);c.fillStyle='#b99c7480';c.fillRect(1.5,2,s,s);c.fillStyle='#fff6e2';c.fillRect(0,0,s,s);c.restore()}
  })
- const sugar=grain(mat(0xffffff,{map:crystals,roughness:.7}),{scale:9,tone:.3,bump:.05,gloss:.5})
+ const sugar=mat(0xffffff,{map:crystals,roughness:.7})
  const suds=paint(512,512,(c,w,h)=>{
    c.fillStyle='#dfeef2';c.fillRect(0,0,w,h)
    for(let i=0;i<2600;i++){const x=rand()*w,y=rand()*h,r=2+rand()**3*24,g=c.createRadialGradient(x-r*.3,y-r*.3,r*.1,x,y,r);g.addColorStop(0,'#ffffffd0');g.addColorStop(.75,'#e4f3f780');g.addColorStop(.93,'#9fc3cf90');g.addColorStop(1,'#ffffff00');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
@@ -223,17 +237,8 @@ export function* grandprixSteps(loose){
    const rubber=mat(0xffffff,{map:marks,transparent:true,depthWrite:false,roughness:.6,polygonOffset:true,polygonOffsetFactor:-1})
    for(const [d0,d1] of [[0,165],[180,length]])show(strip(d0,d1,6,(p,t)=>{const o=clamp(lay[p.i]*(p.half-3.4),p.lo+2.6,p.hi-2.6)+(t*2-1)*2.7;return [o,road(p,o,.03)]},(o,d,t)=>[t,d/26]),rubber,{order:1})
  }
- // Kickers: bent birch ply with arrows, standing on the road.
- for(const [from,lip,,lo,hi] of kitchen.kickers){
-   const deck=mat(0xffffff,{roughness:.55,map:paint(512,512,(c,w,h)=>{
-     c.fillStyle='#dcb27c';c.fillRect(0,0,w,h)
-     for(let i=0;i<420;i++){c.fillStyle=rand()<.5?'#8a5a2c1c':'#fff0d01c';c.fillRect(rand()*w,rand()*h,1+rand()*3,60+rand()*240)}
-     c.fillStyle='#1d2126';c.fillRect(0,0,26,h);c.fillRect(w-26,0,26,h)
-     c.strokeStyle='#ff6a1f';c.lineWidth=46;c.lineJoin='miter';for(const y of [150,300,450]){c.beginPath();c.moveTo(96,y);c.lineTo(w/2,y-100);c.lineTo(w-96,y);c.stroke()}
-     for(let i=0;i<14;i++){c.strokeStyle='rgba(20,16,14,'+(.08+rand()*.14)+')';c.lineWidth=12;const x=60+rand()*(w-120);c.beginPath();c.moveTo(x,h);c.lineTo(x+rand()*60-30,0);c.stroke()}
-   })})
-   show(strip(from,lip+1,18,(p,t)=>{const o=lo-.5+t*(hi-lo+1);return [o,road(p,o,.03)+kitchen.level(p,o)-road(p,o)]},(o,d,t)=>[t,(d-from)/(lip-from)]),deck,{cast:true,cut:false})
- }
+ // The ramp: a sheet of plywood with tape and arrows, as on the Backyard's track.
+ for(const [from,lip,,lo,hi] of kitchen.kickers)show(strip(from,lip+1,18,(p,t)=>{const o=lo-.5+t*(hi-lo+1);return [o,road(p,o,.03)+kitchen.level(p,o)-road(p,o)]},(o,d,t)=>[t,(d-from)/(lip-from)]),club.plywood(),{cast:true,cut:false})
  // Where one surface ends and the next begins: a strip of brass.
  const brass=mat(0xd0ab62,{metalness:.9,roughness:.34})
  for(const [d] of ends.slice(1,-1))show(strip(d-.5,d+.5,8,(p,t)=>{const o=(t*2-1)*p.half;return [o,road(p,o,.034)]},(o,d,t)=>[t,d]),brass,{cut:false})
@@ -245,9 +250,9 @@ export function* grandprixSteps(loose){
    for(const x of [-w,0,w]){c.beginPath();c.moveTo(x,0);c.lineTo(x+w*.5,0);c.lineTo(x+w*1.5,h);c.lineTo(x+w,h);c.fill()}
  })})
  const chrome=mat(0xe9edf0,{metalness:1,roughness:.1}),copper=mat(0xc9794a,{metalness:.95,roughness:.28}),steel=surfaces.steel
- const straws={red:straw('#c92a22','#f6f0e4'),teal:straw('#1f8a8c','#f6f0e4'),yellow:straw('#e9a21b','#f8f2e6'),navy:straw('#24466f','#f6f0e4')}
+ const straws={red:straw('#c0452f','#f0e2c6'),teal:straw('#2f7d7c','#f0e2c6'),yellow:straw('#dd9a2c','#f0e2c6'),navy:straw('#5f7a3c','#f0e2c6')}
  const rail=[['red',0],['yellow',98],['chrome',203],['yellow',296],['navy',328],['red',411],['copper',455],['yellow',529],['teal',582],['red',663]].map(([m,d],i,all)=>[d,all[i+1]?.[1]??length,straws[m]??{chrome,copper}[m]])
- const cork=grain(mat(0xc99a66,{roughness:.92}),{scale:9,tone:.5,bump:.03})
+ const cork=grain(mat(0xb98752,{roughness:.92}),{scale:5,tone:.18,bump:.01})
  const corks=[]
  for(const s of [-1,1]){
    for(const [d0,d1,m] of rail)for(const [r,h] of [[.36,.42],[.32,1.08]]){
@@ -303,9 +308,10 @@ export function* grandprixSteps(loose){
    if(r){taken.push([x,z,r]);if(!y)shade(x,z,r*2.7,r*2.7)}
  }
  const claim=(x,z,r)=>taken.push([x,z,r])
- const kit={scene,time,rand,paint,mat,add,box,cylinder,ring,lathe,shade,put,claim,free,sets,larder,bakes,strip,show,road,chrome,brass,copper,steel,ply,cork,straws,wood,surfaces,image,tile}
+ const kit={scene,time,rand,paint,mat,add,box,cylinder,ring,lathe,shade,put,claim,free,sets,larder,bakes,strip,show,road,chrome,brass,copper,steel,ply,cork,straws,wood,surfaces,image,tile,club,festoon}
  const moving=[]
- for(const part of [startLine,crowd,toastIsland,sink,breakfast,tunnel,hob,bakerCorner,infield,edges,chevrons,bunting]){part(kit,moving);yield}
+ for(const part of [startLine,crowd,clubThings,toastIsland,sink,breakfast,tunnel,hob,bakerCorner,infield,edges,chevrons,bunting]){part(kit,moving);yield}
+ club.flush()
  const things=bringToLife({scene,larder,add,mat,paint,rand,shadow,life})
  for(const [m,parts] of batches){
    const o=new T.Mesh(mergeGeometries(parts),m)
@@ -314,7 +320,7 @@ export function* grandprixSteps(loose){
  }
  yield
  // ---- Loose things
- const cone=trafficCone({add,mat,paint,rand}),cubeSkin=grain(mat(0xffffff,{map:crystals,roughness:.75}),{scale:9,tone:.3,bump:.04,gloss:.4})
+ const cone=trafficCone({add,mat,paint,rand}),cubeSkin=mat(0xffffff,{map:crystals,roughness:.75})
  const piece=draw=>{target=[];draw();const parts=target;target=null;return parts}
  const props=drawDebris(scene,loose,spec=>piece(spec.kind==='cone'?cone:()=>add(new RoundedBoxGeometry(.84,.84,.84,2,.07),cubeSkin)))
  const motes=new T.BufferGeometry()

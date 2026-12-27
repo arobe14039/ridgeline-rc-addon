@@ -185,7 +185,7 @@ export function hob({put,mat,add,box,cylinder,claim,scene,time,sets,shade,iron})
 
 // ---- Baking: flour, a rolling pin and bowls in the north-west ------------------------------------------------
 export function bakerCorner({put,mat,add,lathe,cylinder,claim,shade,paint,cork,rand,tile,scene},moving){
- const beech=mat(0xd9ab72,{roughness:.55}),flour=mat(0xfbf6ea,{roughness:1})
+ const beech=mat(0xd9ab72,{roughness:.55}),flour=mat(0xe9dabd,{roughness:1})
  // Rolling pin.
  {
    const x=-92,z=-48,a=.32
@@ -207,7 +207,7 @@ export function bakerCorner({put,mat,add,lathe,cylinder,claim,shade,paint,cork,r
    lathe(m,[[0,0],[2.5,0],[2.6,.4],[2.3,1.2],[1.5,3],[1.35,4.6],[1.75,6.4],[2.05,7.4],[1.9,8]].map(p=>p.map(v=>v*k)),x,0,z)
    lathe(cap,[[1.9,8],[1.3,8.4],[1.75,9.2],[2.1,10.4],[1.8,11.6],[1,12.3],[0,12.4]].map(p=>p.map(v=>v*k)),x,0,z);add(new T.SphereGeometry(.5*k,16,12),mat(0xd0ab62,{metalness:.9,roughness:.3}),x,12.7*k,z)
  }
- mill(-47,8.6,1.05,mat(0x4a2413,{roughness:.24}),mat(0x4a2413,{roughness:.24}));mill(-37,10.4,.9,mat(0xeadfc9,{roughness:.3}),mat(0xeadfc9,{roughness:.3}))
+ mill(-47,8.6,1.05,mat(0x4a2413,{roughness:.24}),mat(0x4a2413,{roughness:.24}));mill(-37,10.4,.9,mat(0x6b8440,{roughness:.35}),mat(0xe0c48e,{roughness:.4}))
  const corn=new T.SphereGeometry(.34,9,7),pepper=mat(0x2b1a12,{roughness:.9})
  for(let i=0;i<40;i++){const a=i*2.4,r=3+sqrt(i)*1.1;add(corn.clone().scale(1,.94,1),pepper,-44+cos(a)*r*1.2,.3,14+sin(a)*r*.6)}
  for(const [id,u,v,a,k,r] of [['l:earthbowl',-118,-22,.3,1.7,7.4],['l:cocoamix',-62,-92,.6,2.2,4],['l:cakemix',-80,-92.6,.1,1.9,5.4],['l:bundt',-94,-90,.4,1.5,6.4],['k:milk',-110,-91,.7,2.2,4],['l:sprinkles',-122,-60,.2,1.8,1.8],['l:dipper',-52,-50,.4,2.2,1.4],['l:patternbowl',-124,-6,1,1.6,4],['k:book1',-72,-54,.4,1.7,7]])put(id,u,v,a,k,r)
@@ -267,7 +267,7 @@ const round90=(x,z)=>z<bounds.z0+16?0:x<0?PI/2:-PI/2
 // ---- Arrow boards outside every bend --------------------------------------------------------------------
 export function chevrons({paint,mat,box,add}){
  const face=flip=>paint(256,256,(c,w,h)=>{
-   c.fillStyle='#f6f1e4';c.fillRect(0,0,w,h);c.fillStyle='#c4281f'
+   c.fillStyle='#f4b92e';c.fillRect(0,0,w,h);c.fillStyle='#2a2019'
    if(flip){c.translate(w,0);c.scale(-1,1)}
    for(const x of [10,120]){c.beginPath();c.moveTo(x,20);c.lineTo(x+54,20);c.lineTo(x+116,128);c.lineTo(x+54,236);c.lineTo(x,236);c.lineTo(x+62,128);c.fill()}
  })
@@ -286,8 +286,8 @@ export function chevrons({paint,mat,box,add}){
 
 // ---- Paper pennants on string, over the straights ------------------------------------------------------------
 export function bunting({mat,cylinder,cork,box,claim,scene,time,add}){
- const colors=[0xd8342a,0xf4b41f,0x2a8f97,0xf3ead6,0x2c4f86].map(c=>new T.Color(c)),pos=[],col=[],top=[],string=mat(0xf1e6cf,{roughness:.9}),stick=mat(0xc78e55,{roughness:.8})
- const spans=[[24,16],[48,16],[70,16],[121,18],[149,20],[311,15],[640,17],[700,16],[722,16]]
+ const colors=[0xb8432f,0xe0a02e,0x2f7d7c,0xecdcbc,0x6b8440].map(c=>new T.Color(c)),pos=[],col=[],top=[],string=mat(0xf1e6cf,{roughness:.9}),stick=mat(0xc78e55,{roughness:.8})
+ const spans=[[48,16],[121,18],[311,15],[640,17],[722,16]]
  for(const [d,w] of spans){
    const a=at(d,-w),b=at(d,w),high=11.5,sag=t=>high-2.2*(1-(2*t-1)**2)
    for(const q of [a,b]){cylinder(stick,q.x,high/2,q.z,.16,high+.6,10);box(cork,q.x,.4,q.z,1.5,.8,1.5,.2)}
@@ -351,4 +351,44 @@ export function crowd({mat,box,wood,scene,larder,paint,shade,add,claim},moving){
    }
    first=false
  })
+}
+
+// ---- What the race club brought along: string lights, plywood, cardboard, umbrellas -------
+export function club({club:{plywood,carton},festoon,strip,show,road,scene,mat,cylinder,cork,box,claim,free,shade},moving){
+ // Sheets of plywood up to the jump, taped together.
+ for(const [from,lip] of kitchen.ramps){
+   const half=at(lip-3,0).p.half
+   show(strip(from-1,lip,16,(p,t)=>{const o=(t*2-1)*(half-.6);return [o,road(p,o,.08)]},(o,d,t)=>[t,(d-from+1)/(lip-from+1)]),plywood({sheets:3}),{cut:false})
+ }
+ // Lights on sticks, from side to side over the straights.
+ const stick=mat(0xa86d38,{roughness:.7})
+ const zigzag=(from,to,by,reach,h=11.6)=>{const run=[];for(let d=from,s=1;d<=to;d+=by,s=-s){const q=at(d,s*reach),y=q.p.lift;cylinder(stick,q.x,(y+h)/2,q.z,.22,y+h+.5,10);box(cork,q.x,.4,q.z,1.7,.8,1.7,.2);claim(q.x,q.z,1.2);run.push([q.x,y+h,q.z])}return run}
+ festoon(scene,[zigzag(12,84,18,15.6),zigzag(104,158,18,16.4),zigzag(600,654,18,14.8),zigzag(684,738,18,15.2)],{gap:3.4,bulb:.5,glow:4.2})
+ // Stacks of boxes: [distance, side, further out].
+ for(const [k,[d,s,out]] of [[100,1,6],[152,-1,6],[204,1,8],[300,-1,6],[338,1,6],[408,-1,6],[526,1,6],[574,-1,6],[622,-1,6],[664,1,6]].entries()){
+   const p=at(d,0).p,q=at(d,s*((s>0?p.right:p.left)+out));if(free(q.x,q.z)<2.6)continue
+   const a=q.turn+(k%3-1)*.3;claim(q.x,q.z,5.4);shade(q.x,q.z,14,9)
+   const top=carton(q.x,0,q.z,5.4,4,4.6,a,{print:k});carton(q.x+.4,top,q.z-.2,3.8,3,3.6,a+.35,{print:k+1,open:k%2===0})
+   carton(q.x+cos(a)*5.2,0,q.z-sin(a)*5.2,3.8,3.1,3.8,a-.4,{print:k+2,open:k%2===1})
+ }
+ // Paper umbrellas from the cocktail shelf turn slowly behind the barrier.
+ {
+   const RIB=12,pos=[],col=[],spots=[],tones=[[0xb8432f,0xecdcbc],[0x2f7d7c,0xecdcbc],[0xe0a02e,0xb8432f]]
+   for(const [d,s] of [[92,1],[136,1],[232,1],[262,1],[346,-1],[380,-1],[470,1],[500,1],[556,-1],[596,1],[676,1]]){const p=at(d,0).p;for(const [k,u] of [0,3.4].entries()){const q=at(d+u,s*((s>0?p.right:p.left)+2.7+k*.8)),y=max(0,kitchen.level(q.p,s*(s>0?q.p.right:q.p.left)));spots.push([q.x,y,q.z,1.9+k*.5])}}
+   for(let i=0;i<RIB;i++)for(let j=0;j<3;j++){
+     // Paper sags a little between the ribs.
+     const P=(a,k)=>[cos(a)*k,.62*(1-k)-.05*k*k,sin(a)*k],a=i/RIB*2*PI,b=(i+1)/RIB*2*PI,k0=j/3,k1=(j+1)/3,q=[P(a,k0),P(b,k0),P(a,k1),P(b,k1)]
+     for(const n of j?[0,1,2,1,3,2]:[0,3,2]){pos.push(...q[n]);col.push(i%2?1:0,0,0)}
+   }
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.computeVertexNormals()
+   const o=new T.Object3D(),sets=tones.map(([a,b],k)=>{
+     const A=new T.Color(a),B=new T.Color(b),one=g.clone(),mine=spots.filter((_,i)=>i%3===k)
+     one.setAttribute('color',new T.Float32BufferAttribute(col.flatMap((v,i)=>i%3?[]:(v?A:B).toArray()),3))
+     const mesh=new T.InstancedMesh(one,mat(0xffffff,{vertexColors:true,side:T.DoubleSide,roughness:.75}),mine.length);mesh.castShadow=true;mesh.frustumCulled=false;scene.add(mesh)
+     return [mesh,mine]
+   })
+   for(const [x,y,z,k] of spots){cylinder(stick,x,y+k,z,.09,k*2.3,8);box(cork,x,y+.3,z,1.1,.6,1.1,.15)}
+   const spin=t=>{for(const [mesh,mine] of sets){mine.forEach(([x,y,z,k],i)=>{o.position.set(x,y+k*1.7,z);o.rotation.set(.1*sin(t*.7+x),t*(.35+.12*(i%3)),.1*cos(t*.6+z));o.scale.set(k,k,k);o.updateMatrix();mesh.setMatrixAt(i,o.matrix)});mesh.instanceMatrix.needsUpdate=true}}
+   spin(0);moving.push(spin)
+ }
 }
