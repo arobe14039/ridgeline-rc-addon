@@ -24,6 +24,13 @@ export function region(x,z){
 export function wash(x,z){
  return min(abs(x-5*sin(z*.083)-3*sin(z*.18)),abs(z-6*sin(x*.094)+2*sin(x*.24)))
 }
+// Distance to the nearest open way through the outcrops: the washes, the two
+// ridges and the trails up their flanks.
+export function openLane(x,z){
+ const spine=min(abs(x-48+6*sin(z*.115))+max(0,z-1),abs(x+52-4*sin(z*.18))+max(0,-z-1))
+ const flank=min(abs(x+46)+max(0,z-1),abs(x-54)+max(0,-z-1))
+ return min(spine-(x>0?2*smooth(-z,48,66):0),flank,wash(x,z))
+}
 const plateau=(d,w)=>1-smooth(d,0,w)
 function relief(x,z){
  const d=wash(x,z),r=hypot(x,z)
@@ -111,9 +118,7 @@ export function* worldSteps(){
   if(i%4096===0)yield
   const x=pos.getX(i),z=pos.getZ(i)
   // Keep alternate approaches open through the outcrops.
-  const spine=min(abs(x-48+6*sin(z*.115))+max(0,z-1),abs(x+52-4*sin(z*.18))+max(0,-z-1))
-  const flank=min(abs(x+46)+max(0,z-1),abs(x-54)+max(0,-z-1))
-  const corridor=min(spine-(x>0?2*smooth(-z,48,66):0),flank,wash(x,z))
+  const corridor=openLane(x,z)
   const road=rallyRoad(x,z)
   const beyond=smooth(z,103,110)
   hills[i]*=max(beyond,smooth(corridor,1.9,5.4))

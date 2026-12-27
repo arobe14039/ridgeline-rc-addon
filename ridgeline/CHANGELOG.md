@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.104.0
+## 1.105.0
 
 **New layouts for all twelve offroad trials, with obstacles you will not see twice on a course, and a camera that never loses you.**
 
@@ -12,6 +12,15 @@
   - Backyard: tree stumps, slats and tyres on Timber Yard; grass moguls, a gutter and pipe rungs on Frame Twister; a shingle roof to come down on The Widowmaker.
 - The camera rises over anything between it and your vehicle, and starts before a steep way down begins. It goes round thick posts. This works in free roam and races too.
 - Medal times fit the new layouts, and trial times start fresh.
+
+## 1.104.0
+
+**Red Rock Pass looks like a real desert.**
+
+- The ground is photographed: layered cliff on the steep faces, cracked gravel on the flats, with sand settled in the cracks.
+- Scanned boulders, quiver trees, bushes, succulents, flowers and fallen trees replace the simple cactus and grass. The boulders and trunks are solid, and every trail, trial, runway and the rally road stays clear of them.
+- A campsite burns beside Base Camp, and the rally has a service area with a generator and tool chest.
+- Hawks circle, tumbleweeds blow through and bounce off your car, and dust devils cross the flats.
 
 ## 1.103.0
 
