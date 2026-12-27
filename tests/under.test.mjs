@@ -12,7 +12,7 @@ import {driverOf} from '../ridgeline/app/motorbike.js'
 import {fly} from '../ridgeline/app/flight.js'
 import {soar,launch} from '../ridgeline/app/wings.js'
 import {airGround} from '../ridgeline/app/rings.js'
-import {clearDistance,overhead} from '../ridgeline/app/camera.js'
+import {clearDistance} from '../ridgeline/app/camera.js'
 import {createDebris} from '../ridgeline/app/debris.js'
 const {PI,abs,max,min,hypot}=Math
 const heights=[null,surface(paperHeight),playHeight,null,buildYard()]
@@ -47,9 +47,9 @@ passes('the can bridge',1,[3.7,-11],[-3.4,-11])
 passes('Pantry Pass',1,[0,-32.6],[0,-39])
 passes('the Pantry Pass ramp',1,[18,-44],[18,-32])
 passes('the skateboard',2,[-38,66],[-38,50])
-passes('Block Party',2,[61.6,-68],[61.6,-56])
-passes('Shelf Life',2,[60.3,73.1],[60.3,61.1])
-passes('Frame Twister',4,[-45,-64.1],[-57,-64.1])
+passes('Block Party',2,[69.6,-80],[69.6,-92])
+passes('Shelf Life',2,[61.2,78.4],[71.6,72.4])
+passes('The Widowmaker',4,[-6,-43.3],[6,-43.3])
 
 test('the deck still carries traffic, and its supports are still solid',()=>{
  for(const car of cars){
@@ -100,11 +100,11 @@ test('planes fly under Pantry Pass and break on its deck',()=>{
  }
 })
 test('the camera stays on the driver’s side of a deck',()=>{
- const under=new V(0,.8,-11)
- assert.ok(clearDistance(under,new V(-5,1.9,-11),null,overhead[1])===under.distanceTo(new V(-5,1.9,-11)),'low lens has a clear view')
- const lens=new V(-3,5,-11),d=clearDistance(under,lens,null,overhead[1]),y=.8+4.2*d/under.distanceTo(lens)
+ const under=new V(0,.8,-11),deck=(x,y,z)=>kitchenCovers.inside(x,y,z,.16)
+ assert.ok(abs(clearDistance(under,new V(-5,1.9,-11),deck)-under.distanceTo(new V(-5,1.9,-11)))<1e-9,'low lens has a clear view')
+ const lens=new V(-3,5,-11),d=clearDistance(under,lens,deck),y=.8+4.2*d/under.distanceTo(lens)
  assert.ok(y<2.9,'high lens is held below: '+y)
- const over=new V(0,4,-11);assert.equal(clearDistance(over,new V(0,6,-6),null,overhead[1]),over.distanceTo(new V(0,6,-6)))
+ const over=new V(0,4,-11);assert.ok(abs(clearDistance(over,new V(0,6,-6),deck)-over.distanceTo(new V(0,6,-6)))<1e-9)
 })
 test('rigid slabs match the decks they stand for',()=>{
  for(const [slabs,covers] of [[kitchenSlabs,kitchenCovers],[playSlabs,playCovers],[yardSlabs,yardCovers]])for(const {x,y,z,half,turn,pitch} of slabs){
