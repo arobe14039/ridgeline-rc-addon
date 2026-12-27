@@ -234,7 +234,7 @@ export function* grandprixSteps(loose){
      for(let i=0;i<26;i++){const x=20+rand()*(w-40);c.strokeStyle='rgba(18,14,12,'+(.05+rand()*.16)+')';c.lineWidth=5+rand()*5;for(const u of [0,36]){c.beginPath();for(let y=-20;y<=h+20;y+=16)c.lineTo(x+u+12*sin(y/h*2*PI+i),y);c.stroke()}}
    })
    const lay=Array.from({length:n},(_,i)=>{let t=0;for(let k=-46;k<=46;k+=2)t+=path[(i+k+n)%n].turn;return clamp(t/47*120,-1,1)})
-   const rubber=mat(0xffffff,{map:marks,transparent:true,depthWrite:false,roughness:.6,polygonOffset:true,polygonOffsetFactor:-1})
+   const rubber=mat(0xffffff,{map:marks,transparent:true,opacity:.6,depthWrite:false,roughness:.6,polygonOffset:true,polygonOffsetFactor:-1})
    for(const [d0,d1] of [[0,165],[180,length]])show(strip(d0,d1,6,(p,t)=>{const o=clamp(lay[p.i]*(p.half-3.4),p.lo+2.6,p.hi-2.6)+(t*2-1)*2.7;return [o,road(p,o,.03)]},(o,d,t)=>[t,d/26]),rubber,{order:1})
  }
  // The ramp: a sheet of plywood with tape and arrows, as on the Backyard's track.
