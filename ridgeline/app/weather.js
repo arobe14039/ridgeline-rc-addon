@@ -95,51 +95,75 @@ function atmosphere(scene){
  return {sky,reflect,stale(){baked=-1},dispose(){probe?.dispose();probe=null}}
 }
 
-export function sandstone(map){
- const m=new T.MeshStandardMaterial({map,vertexColors:true})
+// Red Rock's ground, from two photographs: layered cliff on the steep faces and
+// cracked gravel on the flats. The vertex colors give the tint. Their alpha holds
+// the height, so sand settles in the cracks first.
+export function sandstone(cliff,gravel){
+ const m=new T.MeshStandardMaterial({vertexColors:true})
  m.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,{weatherNoise:noise,storm,rich})
+  Object.assign(s.uniforms,{weatherNoise:noise,storm,rich,cliff:{value:cliff},gravel:{value:gravel}})
   s.vertexShader='varying vec3 stonePos,stoneNormal;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n stonePos=position;stoneNormal=normal;')
-  s.fragmentShader=`uniform sampler2D weatherNoise;uniform float storm,rich;varying vec3 stonePos,stoneNormal;
+  // Low has simple lighting, and reads half as many pictures for each pixel.
+  const lean=s.fragmentShader.includes('#define LAMBERT')
+  s.fragmentShader=`${lean?'#define LEAN':''}
+  uniform sampler2D weatherNoise,cliff,gravel;uniform float storm,rich;varying vec3 stonePos,stoneNormal;
   const mat2 turn=mat2(.8,.6,-.6,.8);
   float grain(vec2 p){return texture2D(weatherNoise,p).r;}
-  // Explicit mip levels keep the lookups stable inside branches.
-  float lodBase;
-  float fine(vec2 p,float s){return textureLod(weatherNoise,p*s,lodBase+log2(s)).r;}
-  // Weathered relief: bedding planes on faces, wind ripples and grit on sand.
-  float relief(vec3 p,float flatness){
-    float warp=fine(p.xz,.043),rock=0.,sand=0.;
-    if(flatness<.99){
-      vec2 side=vec2(p.x+p.z*.7,p.y);
-      float beds=fine(vec2(side.x*.05,side.y+warp*1.5),.41)*.85+fine(vec2(side.x*.053,side.y),1.7)*.3;
-      rock=beds*.62+fine(turn*p.xz+side.y*.35,.37)*.3+fine(side,1.3)*.12;
-    }
-    if(flatness>.01){
-      float ripple=.5+.5*sin((p.x*.55+p.z)*7.5+warp*26.+fine(p.xz,.15)*9.);
-      sand=ripple*.075*smoothstep(.42,.6,warp)+fine(turn*p.xz,1.1)*.1+fine(p.zx,2.9)*.055;
-    }
-    return mix(rock,sand,flatness);
-  }
+  float stoneSide,stoneBend;
+  // Beds lie level, with a slow sag.
+  #ifdef LEAN
+  vec4 cliffTone(vec3 p){return texture2D(cliff,vec2(mix(p.x-p.z*.23,p.z+p.x*.23,step(.5,stoneSide)),p.y+stoneBend)*.115);}
+  #else
+  vec4 cliffTone(vec3 p){return mix(texture2D(cliff,vec2(p.x-p.z*.23,p.y+stoneBend)*.115),texture2D(cliff,vec2(p.z+p.x*.23,p.y+stoneBend)*.115),stoneSide);}
+  // Heights for the relief, at a set sharpness and from the nearer side only.
+  float stoneLod;
+  float cliffHigh(vec3 p){return textureLod(cliff,vec2(mix(p.x-p.z*.23,p.z+p.x*.23,step(.5,stoneSide)),p.y+stoneBend)*.115,stoneLod).a;}
+  float gravelHigh(vec3 p){return textureLod(gravel,p.xz*.14,stoneLod).a;}
+  #endif
+  float ripples(vec3 p,float warp){return sin((p.x*.55+p.z)*7.5+warp*26.);}
   `+s.fragmentShader.replace('#include <color_fragment>',`
    #include <color_fragment>
-   float flatness=smoothstep(.78,.95,normalize(stoneNormal).y);
-   float grit=grain(turn*stonePos.xz*.32)*.6+grain(stonePos.zx*1.7)*.4;
-   float patchiness=grain(stonePos.xz*.051);
+   vec3 stoneUp=normalize(stoneNormal),stoneFace=pow(abs(stoneUp),vec3(5.));
+   stoneSide=stoneFace.x/(stoneFace.x+stoneFace.z+1e-5);
+   float patchiness=grain(stonePos.xz*.051),broad=grain(turn*stonePos.xz*.017);
+   stoneBend=(broad-.5)*5.;
+   vec4 faceTone=cliffTone(stonePos),floorTone=texture2D(gravel,stonePos.xz*.14);
+   #ifdef LEAN
+   float wider=.2+.3*broad;
+   #else
+   float wider=texture2D(gravel,turn*stonePos.xz*.037).g;
+   #endif
+   float faceHigh=(faceTone.a-.4)/.6,floorHigh=(floorTone.a-.4)/.6;
+   float flatness=smoothstep(.7,.95,stoneUp.y);
+   float cover=smoothstep(-.12,.2,flatness*1.3-faceHigh*(1.-flatness*.5)-.06);
+   float stoneHigh=mix(faceHigh,floorHigh,cover);
    float strata=grain(vec2(stonePos.x*.03+stonePos.z*.05,stonePos.y*.65+patchiness*.48));
+   #ifdef LEAN
+   float bed=smoothstep(.36,.62,strata);
+   #else
    float bed=smoothstep(.36,.62,grain(vec2(stonePos.x*.011+stonePos.z*.016,stonePos.y*.29+patchiness*.3)));
-   float wet=storm*smoothstep(.18,.76,patchiness+.23*grit);
-   diffuseColor.rgb*=mix(.48,1.25,grit)*(.66+.68*patchiness)*mix(.42+1.16*strata,.86+.28*strata,flatness)*(1.-.43*wet)*1.12;
-   diffuseColor.rgb*=mix(mix(vec3(.74,.6,.58),vec3(1.2,1.02,.86),bed),vec3(1.1,1.04,.96),flatness);
-  `).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(.93,mix(.52,.3,flatness*smoothstep(.45,.75,patchiness)),wet);')
-  .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+   #endif
+   float wet=storm*smoothstep(.18,.76,patchiness+.23*floorHigh);
+   vec3 faceColor=faceTone.rgb*mix(vec3(.8,.66,.62),vec3(1.24,1.08,.92),bed)*(.62+.72*strata);
+   // Pebbles keep some of their own pale color.
+   vec3 floorColor=floorTone.rgb*vec3(1.1,1.03,.95)*(.72+.9*wider);
+   diffuseColor.rgb*=mix(faceColor,floorColor,cover)*3.*(.7+.6*patchiness)*(.8+.32*stoneHigh)*(1.-.43*wet);
+  `).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(.97-.16*stoneHigh*(1.-cover),mix(.52,.3,cover*smoothstep(.45,.75,patchiness)),wet);')
+  .replace('#include <normal_fragment_maps>',lean?'#include <normal_fragment_maps>':`#include <normal_fragment_maps>
    if(rich>.5){
-     vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),sx=dFdx(stonePos),sy=dFdy(stonePos);
-     if(vViewPosition.z<34.*rich){
-       lodBase=log2(512.*max(length(sx),length(sy)))-.5;
-       float h=relief(stonePos,flatness),hx=relief(stonePos+sx,flatness)-h,hy=relief(stonePos+sy,flatness)-h;
+     vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),stoneX=dFdx(stonePos),stoneY=dFdy(stonePos);
+     float warp=textureLod(weatherNoise,stonePos.xz*.043,0.).r;
+     if(vViewPosition.z<40.*rich){
+       vec3 ax=stonePos+stoneX,ay=stonePos+stoneY;
+       stoneLod=log2(130.*max(length(stoneX),length(stoneY)))-.4;
+       float hx=0.,hy=0.;
+       if(cover<.99){float h=cliffHigh(stonePos);hx+=(cliffHigh(ax)-h)*.62*(1.-cover);hy+=(cliffHigh(ay)-h)*.62*(1.-cover);}
+       if(cover>.01){float h=gravelHigh(stonePos);hx+=(gravelHigh(ax)-h)*.16*cover;hy+=(gravelHigh(ay)-h)*.16*cover;}
+       float blown=.011*cover*smoothstep(.42,.6,warp),here=ripples(stonePos,warp);
+       hx+=(ripples(ax,warp)-here)*blown;hy+=(ripples(ay,warp)-here)*blown;
        vec3 r1=cross(py,normal),r2=cross(normal,px);float det=dot(px,r1);
-       vec3 slope=sign(det)*(hx*r1+hy*r2)/max(abs(det),1e-9)*.42*(1.-smoothstep(11.*rich,34.*rich,vViewPosition.z))*(1.-.5*storm);
-       normal=normalize(normal-slope/(1.+1.3*length(slope)));
+       vec3 slope=sign(det)*(hx*r1+hy*r2)/max(abs(det),1e-9)*(1.-smoothstep(16.*rich,40.*rich,vViewPosition.z))*(1.-.5*storm);
+       normal=normalize(normal-slope/(1.+.8*length(slope)));
      }
    }`)
  }
