@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.104.0
+
+**Red Rock Pass looks like a real desert.**
+
+- The ground is photographed: layered cliff on the steep faces, cracked gravel on the flats, with sand settled in the cracks.
+- Scanned boulders, quiver trees, bushes, succulents, flowers and fallen trees replace the simple cactus and grass. The boulders and trunks are solid, and every trail, trial, runway and the rally road stays clear of them.
+- A campsite burns beside Base Camp, and the rally has a service area with a generator and tool chest.
+- Hawks circle, tumbleweeds blow through and bounce off your car, and dust devils cross the flats.
+
 ## 1.103.0
 
 **A picnic in the Kitchen.**
