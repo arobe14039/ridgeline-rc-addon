@@ -3,7 +3,7 @@
 // No renderer or DOM imports.
 import {circuits} from './trials.js'
 import {flights} from './rings.js'
-import {kitchen as grandprix,COURSE as GRANDPRIX,pads,boxes,cogs} from './grandprix.js'
+import {raceCourses} from './racecourses.js'
 import {raceFlight,airGrid,airProgress} from './airrace.js'
 import {vehicles} from './models.js'
 import {tune,slots} from './tuning.js'
@@ -16,15 +16,15 @@ const clamp=(x,l,h)=>max(l,min(h,x))
 const WIDE=3
 // A track made for racing, see racetrack.js. It exists in race mode only: free
 // roam, time trials and pins never list it. `lone`: no other scene has it.
-function raceOnly(course,name,layout,extra){
+function raceOnly({COURSE:course,title:name,layout,pads,boxes,cogs}){
  const {path,length}=layout,count=round(length/24),gates=Array.from({length:count},(_,i)=>{
    const {x,z,dx,dz,left,right}=path[round(i*path.length/count)]
    return {x,z,dx,dz,half:max(left,right)+1}
  })
- return {id:course,course,name,gates,length,path,layout,lone:true,side:2.7,...extra}
+ return {id:course,course,name,gates,length,path,layout,lone:true,side:2.7,pads,boxes,cogs}
 }
 export const tracks=[...circuits.map(c=>c&&{...c,gates:c.gates.map(g=>({...g,half:g.half+WIDE}))}),
- raceOnly(GRANDPRIX,'Kitchen Grand Prix',grandprix,{pads,boxes,cogs})]
+ ...raceCourses.slice(5).map(raceOnly)]
 // Half the width of the road at a point of its path.
 export const roadHalf=(track,p)=>p?.half??track.gates[0].half-WIDE
 // Two cups on wheels, because the trucks lap at half the pace of the cars and cannot carry
@@ -33,8 +33,8 @@ export const roadHalf=(track,p)=>p?.half??track.gates[0].half-WIDE
 const id=name=>vehicles.findIndex(v=>v.id===name)
 const cupOf=(name,note,races,cars)=>({name,note,cars:cars.map(id),races:races.map(([course,laps])=>({course,laps,name:tracks[course].name}))})
 export const cups=[
- cupOf('Speed Cup','Four tracks for the fast ones',[[GRANDPRIX,3],[4,3],[0,3],[2,1]],['gymkhana-sti','apex-27','mg-midget-1972','kdx200-1987','skitter-8','clay-comet']),
- cupOf('Truck Cup','Three tracks for trucks and the four-wheeler',[[GRANDPRIX,2],[4,3],[0,3]],['summit-01','cj5-1976','scx30-k10','sportsman-570','scx30-rubicon','tall-order','cragjack','dust-baron']),
+ cupOf('Speed Cup','Four tracks for the fast ones',[[5,3],[6,3],[0,3],[2,1]],['gymkhana-sti','apex-27','mg-midget-1972','kdx200-1987','skitter-8','clay-comet']),
+ cupOf('Truck Cup','Three tracks for trucks and the four-wheeler',[[5,2],[6,2],[0,3]],['summit-01','cj5-1976','scx30-k10','sportsman-570','scx30-rubicon','tall-order','cragjack','dust-baron']),
  {name:'Flight Cup',note:'Five ring races for the planes',air:true,cars:['swift-a1','balsa-biplane','paper-plane'].map(id),
    races:[1,4,0,3,2].map(course=>({course,laps:flights[course].laps,name:flights[course].name,air:true}))}
 ]
