@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.106.1
+## 1.107.1
 
 **Bug fixes from playing through the whole game.**
 
@@ -11,6 +11,16 @@
 - Towing and lifting show the other driver’s name instead of a number, and cable lengths follow your MPH or KM/H setting.
 - Closing the sign-in window while it was busy could stop the game or open the window again. Fixed.
 - Driver names on the map no longer hide under your own arrow.
+
+## 1.107.0
+
+**Backyard Supercross, a new track built for races.**
+
+- The second race of both the Speed Cup and the Truck Cup now runs on a dirt track of its own, dug through the garden. It has banked bends, four rollers in a row, a tabletop, a long leap off a mound, a steep brick bend and a raised deck.
+- A stump splits the road. Go left for item boxes, or right for a boost pad and a ramp.
+- Garden gnomes and rubber ducks watch from wooden stands, and hop as you come past. A sprinkler sweeps over the lawn, ducks drift round a paddling pool, and flags, grass and butterflies move in the wind.
+- The Backyard Scramble stays in free roam, with its time trial and best times.
+
 
 ## 1.106.0
 
