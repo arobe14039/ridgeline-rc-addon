@@ -1,5 +1,14 @@
 # Changelog
 
+## 9.9.9
+
+**Backyard Supercross looks homemade, and it is evening there.**
+
+- The race track wears the new look of the Backyard: warm evening sun, painted trees and sky, calm painted ground, and string lights over the start and the decking.
+- It is built the way an RC club would build it. Orange drain pipe, pegged down and taped, lines the straights. The jumps are plywood sheets with blue tape and yellow arrows.
+- You race under a gate of cardboard boxes, past stacks of parts boxes and paper windmills that spin in the wind.
+- The bricks, the sand and the deck are clean and easy to read at speed, and the course is lighter to draw than before.
+
 ## 1.108.0
 
 **The Backyard, repainted: a handmade RC world at golden hour.**
