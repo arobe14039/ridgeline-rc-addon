@@ -593,6 +593,15 @@ function recoverPlane(reset){
  }
  teleport(reset?runways[course][0]:sim.p);challenge.renew()
 }
+// What a moving trial board says when a driver gets on it: a key plays its
+// note, loose boards crack, a lift clanks.
+const WHITE=[0,2,4,5,7,9,11]
+function strikeBoard(o){
+ const near=1-hypot(o.x-sim.p.x,o.z-sim.p.z)/26
+ if(near<=0)return
+ if(o.note!==undefined)sound.note?.(60+12*Math.floor(o.note/7)+WHITE[o.note%7],.2*near)
+ else if(o.mode!=='bob'&&o.look!=='sponge')sound.knock(o.mode==='fall'?'wood':'metal',4*near)
+}
 function recover(reset=false){
  if(racing.recover())return
  const spot=!reset&&trials.respawn()
@@ -2082,7 +2091,7 @@ function frame(now){
    x=sim.p.x;z=sim.p.z;a=sim.yaw;speed=sim.v.length()
    if(race)racing.step(sim,performance.now()-accumulator*1000,STEP,rivals)
    // Seesaws and wobble boards answer to everyone on them.
-   if(byCourse[course]?.tips.length){riders.length=0;if(!car.fly)riders.push(sim);for(const o of others.values())if(o.proxy&&!o.fly)riders.push(o.proxy);byCourse[course].move(riders,STEP)}
+   if(byCourse[course]?.movers.length){riders.length=0;if(!car.fly)riders.push(sim);for(const o of others.values())if(o.proxy&&!o.fly)riders.push(o.proxy);byCourse[course].move(riders,STEP);for(const o of byCourse[course].struck)strikeBoard(o)}
    const back=trials.step(sim,rescue.attached)
    if(back){teleport(back,true);break}
    if(run&&ticks>=90*180)break

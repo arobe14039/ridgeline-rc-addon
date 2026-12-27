@@ -36,7 +36,7 @@ const courses=[
  (x,z)=>grandprix.materialAt(x,z)
 ]
 // What the offroad trials are made of. Everything not listed is wood.
-const stuff={slab:'stone',sandstone:'stone',cinder:'stone',stone:'stone',potato:'dirt',sandbed:'dirt',book:'paper',storybook:'paper',can:'plastic',drum:'plastic',block:'plastic',crayon:'plastic',marble:'plastic'}
+const stuff={stamp:'stone',key:'plastic',bobber:'plastic',pan:'plastic',chrome:'plastic',cheek:'plastic',sponge:'carpet',toast:'paper',slab:'stone',sandstone:'stone',cinder:'stone',stone:'stone',potato:'dirt',sandbed:'dirt',book:'paper',storybook:'paper',can:'plastic',drum:'plastic',block:'plastic',crayon:'plastic',marble:'plastic'}
 const trial=(course,x,z,y)=>{
  const kit=byCourse[course],piece=kit?.on(x,z)
  // A board overhead is not what the tires are on.

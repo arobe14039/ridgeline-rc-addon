@@ -60,7 +60,7 @@ test('falling, rolling and wandering off each cost a fault',()=>{
 })
 test('a seesaw tips under a vehicle and returns when it leaves',()=>{
  const stage={id:'t',course:3,...pen({x:0,z:0,skin:{tip:'ply',deck:'ply'}}).gate().run(3).seesaw(8,{tilt:.2}).run(3).gate().done()}
- const kit=createStage([stage]),[tip]=kit.tips
+ const kit=createStage([stage]),[tip]=kit.movers
  const rest=kit.over(()=>0)
  const near=()=>rest(0,-4,9)
  const before=near(),far={p:{x:0,y:2,z:-10},model:fleet[0]}
@@ -68,6 +68,25 @@ test('a seesaw tips under a vehicle and returns when it leaves',()=>{
  assert.ok(near()>before+.3,'the near end rises: '+before+' to '+near())
  kit.reset();assert.ok(Math.abs(near()-before)<.02)
  assert.ok(tip)
+})
+const lane=lay=>{const kit=createStage([{id:'t',course:3,...lay(pen({x:0,z:0,y:4,skin:{deck:'board',beam:'timber',step:'cinder',tray:'pallet'}}).gate().run(3)).run(3).gate().done()}]);return {kit,h:kit.over(()=>0)}}
+const stand=(kit,z,seconds,y=4.5)=>{const rig={p:{x:0,y,z},model:fleet[0]};for(let i=0;i<seconds/STEP;i++){kit.move([rig],STEP);rig.p.y=y}}
+test('boards sink, fall, carry and pump the way they are laid',()=>{
+ const keys=lane(p=>p.keys(5))
+ stand(keys.kit,-3.6,1);assert.ok(Math.abs(keys.h(0,-3.6,9)-3.76)<.02);assert.equal(keys.h(0,-8,9),4)
+ keys.kit.reset();assert.equal(keys.h(0,-3.6,9),4)
+ const loose=lane(p=>p.rotten(4,{hold:.5}))
+ stand(loose.kit,-3.5,.4);assert.ok(loose.h(0,-3.5,9)>3.9,'holds for a moment')
+ stand(loose.kit,-3.5,1.5);assert.ok(loose.h(0,-3.5,9)<1,'then drops')
+ assert.ok(loose.h(0,-6.5,9)>3.9,'the next one is still there')
+ const ride=lane(p=>p.ride(5,{rise:3}))
+ stand(ride.kit,-3.4,2);assert.equal(ride.h(0,-5,9),4,'waits until a driver is well aboard')
+ for(let i=0,y=4.5;i<4/STEP;i++){ride.kit.move([{p:{x:0,y,z:-5.5},model:fleet[0]}],STEP);y=ride.h(0,-5.5,99)+.5}
+ assert.ok(Math.abs(ride.h(0,-5.5,99)-7)<.05)
+ for(const o of [lane(p=>p.stamps(4)),lane(p=>p.pumps(4))]){
+   let low=9,high=0;for(let i=0;i<4/STEP;i++){o.kit.move([],STEP);const y=o.h(-.5,-4,9);low=Math.min(low,y);high=Math.max(high,y)}
+   assert.ok(low<3.75&&high>4.25)
+ }
 })
 test('drivers line up behind the first checkpoint',()=>{
  for(const {start,gates:[g]} of trials){

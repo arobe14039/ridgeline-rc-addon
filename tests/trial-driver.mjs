@@ -24,7 +24,10 @@ export function follow(car,path,at,k){
  if(j===path.length-1){x-=sin(q.a)*2;z-=cos(q.a)*2}
  let e=atan2(car.p.x-x,car.p.z-z)-car.yaw;e=atan2(sin(e),cos(e))
  const nose=new V(0,0,-1).applyQuaternion(car.q),slope=clamp((path[min(path.length-1,at+3)].y-here.y)/1.5,-.6,.6)
- return {gas:clamp((here.pace*k-speed)*1.6+.25,-.4,1),steer:clamp(e*3,-1,1),
+ // On a lift there is nothing to do but wait until it is up.
+ const wait=here.lift&&path[min(path.length-1,at+5)]?.lift!==here.lift&&here.lift.y<here.lift.home+here.lift.rise-.08
+ const forward=-car.v.x*sin(car.yaw)-car.v.z*cos(car.yaw)
+ return {gas:wait?clamp(-forward*1.6,-.4,.4):clamp((here.pace*k-speed)*1.6+.25,-.4,1),steer:clamp(e*3,-1,1),
    pitch:car.airTime>.08?clamp((slope-nose.y)*3-car.omega.dot(new V(1,0,0).applyQuaternion(car.q))*.4,-1,1):0}
 }
 const posts=[]
@@ -32,7 +35,7 @@ const posts=[]
 // where it gave up.
 export function run(event,model,height,{control,paces=PACES,limit=600,patience=18}={}){
  const kit=byCourse[event.course],lap=new Lap(event,STEP),watch=new Watch(event),field=posts[event.course]??=solidField(solids(event.course,height)),car=new (driverOf(model))(height,model)
- const place=i=>{const g=event.gates[i];kit.reset();car.reset(g.x,g.z,atan2(-g.dx,-g.dz));car.v.set(0,0,0);lap.jump();watch.from(i)}
+ const place=i=>{const g=event.gates[i];kit.reset(event.id,g.at);car.reset(g.x,g.z,atan2(-g.dx,-g.dz));car.v.set(0,0,0);lap.jump();watch.from(i)}
  place(0);lap.begin(0,car)
  let tries=0,since=0,next=1
  const reasons={}

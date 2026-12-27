@@ -283,6 +283,16 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
    ready('vacuum');ready('clockwork')
    chasers[0](min(1,vacuum)*.6,.96+.05*vacuum);chasers[1](min(1,mouse)*.7,1)
  }
+ // A toy piano: a short, bright note, by its number on a keyboard.
+ function note(key,level=.16){
+   const now=ctx.currentTime,hz=440*2**((key-69)/12)
+   for(const [partial,part,length] of [[1,1,.9],[2.01,.35,.45],[5.4,.16,.12]]){
+     const voice=ctx.createOscillator(),env=ctx.createGain()
+     voice.frequency.value=hz*partial;voice.connect(env).connect(master)
+     env.gain.setValueAtTime(0,now);env.gain.linearRampToValueAtTime(level*part,now+.004);env.gain.exponentialRampToValueAtTime(.0001,now+length)
+     voice.start(now);voice.stop(now+length)
+   }
+ }
  // With a pitch, the sound is a note and keeps to it.
  const item=(name,power,pan=0,pitch)=>{ready('items');strike('items',clips[name],name,power,pitch??1,pan,0,pitch!==undefined)}
  let band=null
@@ -348,7 +358,7 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
    for(const source of running)source.stop()
    running.clear();limiter.disconnect()
  }
- return {drive,knock,visit,tone,item,chase,music,prime,stop,volume:v=>set(master.gain,v,.03)}
+ return {drive,knock,visit,tone,note,item,chase,music,prime,stop,volume:v=>set(master.gain,v,.03)}
 }
 
 // A slow eight-bar phrase. Schedule against the audio clock so the camera
@@ -572,7 +582,7 @@ export function createSound(){
    const mixer=heard(s)
    if(mixer){mixer.visit(state.course);mixer.drive(sim,state)}
  },knock(...args){heard(s)?.knock(...args)},tone(...args){heard(s)?.tone(...args)},
-  item(...args){heard(s)?.item(...args)},chase(...args){heard(s)?.chase(...args)},
+  note(...args){heard(s)?.note(...args)},item(...args){heard(s)?.item(...args)},chase(...args){heard(s)?.chase(...args)},
   // `on`: a race is running. Called every frame.
   music(on,course,last){s.mixer?.music(on&&tunes&&!s.paused?.5:0,course,last)}})
  // The second seat is a frame of its own. A tap there reaches only that window.
