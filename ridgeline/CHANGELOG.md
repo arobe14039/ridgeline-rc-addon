@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.110.0
+## 1.113.0
 
 **Wash day in the Backyard.**
 
@@ -8,6 +8,49 @@
 - Paper windmills turn in the flower beds, and somebody has drawn on the patio with chalk: a road, parking bays, hopscotch and a truck.
 - The start circle and the patio are warm sandstone. The dirt is calmer in the distance, and its pebbles lie in groups.
 - On Low graphics the grass and bushes look closer to the other levels, and courses with scanned objects are lighter to draw from the first visit on.
+
+## 1.112.0
+
+**Kitchen Grand Prix moves into the new Kitchen.**
+
+- The race track now stands in the built kitchen with its olive cabinets, teal tiles, tall windows and warm lamps, in late afternoon light.
+- Every road surface is painted: a teal chalkboard with doodles, honey bread boards, a dotted sink, a checked tablecloth and a ribbed griddle. Direction arrows are yellow everywhere.
+- The jumps are plywood with blue tape. String lights hang over the start, the toaster and the way home, with parts boxes and turning paper umbrellas along the road.
+- Backyard Supercross has a calmer road of raked soil, so items and arrows stand out better.
+- Track layouts and saved times are unchanged.
+
+## 1.111.2
+
+**Works again on older TVs, iPhones and browsers.**
+
+- The Jeeps, the Subaru, Tall Order and parts of the Playroom could stop the game in browsers from before 2023, such as those in 2022 TVs, iPhones on iOS 15 and older versions of Firefox. All vehicles and courses now load there.
+- In the same browsers, split screen fills the height of the screen, the steering wheel keeps its size and messages no longer cover the trial clock.
+
+## 1.111.1
+
+**Steadier with many rooms open.**
+
+- With about a dozen rooms open at the same time, loose objects such as pencils and cans stopped working in every room until the add-on restarted. Fixed, tried with thirty rooms at once.
+- When you drive over the edge of a course, you go back far enough to brake or turn before it.
+
+## 1.111.0
+
+**The Kitchen gets a new look: a playful toy world instead of a photo.**
+
+- A real kitchen now stands around the counter: olive cabinets, teal tiles, a cooker with copper pans, a big dresser, plants, sunny windows and warm hanging lamps. It replaces the blurred photo.
+- The light is late afternoon: warm sun and lamps against cool blue shade, without the white haze.
+- The worktop, road, fruit, chopping boards and pans are painted in clean, warm colors, with yellow arrows and toast crumbs along the road.
+- Cars look exactly as before, and saved times stay valid.
+
+## 1.110.0
+
+**The Kitchen and Backyard trials look homemade.**
+
+- The offroad trials in both courses are built from plywood and planks now, held together with blue painter’s tape. Yellow arrows show the way round every bend and up every ramp.
+- In the Kitchen you climb a stack of cookbooks, cross a teal egg tray, and drive on boards propped up by cardboard boxes, tins and legs dipped in paint.
+- In the Backyard the trestles are stained a warm brown, the concrete blocks are clean, and the spring boards are painted.
+- Checkpoints fly small pennants, on every course.
+- The camera sits higher during a trial, so you can see the next obstacle over your vehicle.
 
 ## 1.109.0
 
@@ -36,6 +79,7 @@
 - Shrubs, creepers and flowers grow along the fence, which used to be bare. Leaves drift down, plants bend in the wind, the tire swing sways, birds circle, butterflies settle on the gnomes and bees visit the flowers.
 - New things to find: a bench, a stepladder, a hand truck, planters, rubber boots, a broom, a hatchet and a saw. A toy lifeboat and a shark join the ducks in the pool, and a dinosaur guards the rock garden. The loose ones move when you hit them.
 - The new wood, dirt and rock also reach Backyard Supercross and the offroad trials on every course.
+
 ## 1.107.2
 
 **The stove is on.**

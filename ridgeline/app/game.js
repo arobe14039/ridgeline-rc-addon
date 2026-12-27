@@ -603,6 +603,10 @@ function strikeBoard(o){
  if(o.note!==undefined)sound.note?.(60+12*Math.floor(o.note/7)+WHITE[o.note%7],.2*near)
  else if(o.mode!=='bob'&&!['sponge','skin'].includes(o.look))sound.knock(o.mode==='fall'?'wood':'metal',4*near)
 }
+// Over the edge: go back far enough to brake or turn before it.
+function backOff(){
+ while(safe.length>1&&hypot(x-safe.at(-1).x,z-safe.at(-1).z)<9)safe.pop()
+}
 function recover(reset=false){
  if(racing.recover())return
  const spot=!reset&&trials.respawn()
@@ -2143,7 +2147,7 @@ function frame(now){
    const back=trials.step(sim,rescue.attached)
    if(back){teleport(back,true);break}
    if(run&&ticks>=90*180)break
-   if(!lead&&!winged()&&(course>4?raceCourses[course].layout.outside(x,z):course===4?offYard(x,z,.8):course===2?offRoom(x,z,.6):course===1?offTable(x,z,.55):course?max(abs(x),abs(z))>extent-3:offWorld(x,z,3))){recover();break}
+   if(!lead&&!winged()&&(course>4?raceCourses[course].layout.outside(x,z):course===4?offYard(x,z,.8):course===2?offRoom(x,z,.6):course===1?offTable(x,z,.55):course?max(abs(x),abs(z))>extent-3:offWorld(x,z,3))){backOff();recover();break}
  }
  const physicsMs=performance.now()-stepStart
  truth=stepStart-accumulator*1000
@@ -2236,7 +2240,7 @@ function frame(now){
  if(touring)dist*=1.3
  if(race)dist*=things.back(car)
  if(selection!==2)dist+=reverse*1.7
- cam.position.set(x+dist*sin(t),y+(close?1.49:[1.9,5,1.18][view]),z+dist*cos(t))
+ cam.position.set(x+dist*sin(t),y+(close?1.49:[trials.active&&trials.event.offroad?3.2:1.9,5,1.18][view]),z+dist*cos(t))
  if(!winged()&&selection!==HELI)tiltCamera(.05)
  keepCameraInside()
  if(course!==2){
