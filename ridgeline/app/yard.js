@@ -239,7 +239,7 @@ for(let i=0;i<46;i++){
 // y2 top at the far end, a heading. `under` lets a truck drive beneath.
 // log: a round bar of radius r lying along heading a, its axis at height y.
 export const pieces=[]
-const box=(look,x,z,w,d,y0,y1,{y2=y1,a=0,under=false,tint=0,thick=0}={})=>pieces.push({type:'box',look,x,z,w,d,y0,y1,y2,a,under,tint,thick})
+const box=(look,x,z,w,d,y0,y1,{y2=y1,a=0,under=false,tint=0,thick=0,mark=''}={})=>pieces.push({type:'box',look,x,z,w,d,y0,y1,y2,a,under,tint,thick,mark})
 const log=(look,x,z,r,length,{a=0,y=relief(x,z)+r*.62,tint=0,y2=y}={})=>pieces.push({type:'log',look,x,z,r,length,a,y,y2,tint})
 // Landscape timbers hold the mud in.
 for(const s of [-1,1])for(let i=0;i<4;i++)box('timber',bog.x+s*(bog.w+1.7),bog.z-21+i*14,2.1,13.7,-.8,1.15,{tint:i%3})
@@ -258,6 +258,14 @@ for(const {x,z,a} of poolRamps){
 }
 // Kerb logs by the pits and a balance beam across the lawn.
 box('timber',-14,-9,2,9,-.3,.85,{a:.5});box('timber',14.5,-9,2,9,-.3,.85,{a:-.5,tint:1})
+// A homemade jump: cardboard ramps taped to a packing box, and more boxes by it.
+// `mark` is what somebody painted on: an arrow or a word.
+export const cartons=[{x:-21,z:-46,a:1.1,h:2.1},{x:20,z:-44,a:-1.3,h:1.5}]
+for(const {x,z,a,h} of cartons){
+ const place=v=>[x+sin(a)*v,z+cos(a)*v],g=relief(x,z),end=v=>relief(...place(v))+.04
+ box('card',x,z,7,5.4,g-.6,g+h,{a});box('card',...place(6.6),6.4,8.2,0,end(10.6),{y2:g+h+.02,a,thick:.2,mark:'arrow'});box('card',...place(-6.6),6.4,8.2,0,end(-10.6),{y2:g+h+.02,a:a+PI,thick:.2,mark:'arrow',tint:1})
+}
+for(const [x,z,w,d,h,a,up] of [[-27,-41,4.6,3.6,3.2,.5,0],[-26.6,-41.2,3.2,2.8,2.1,1.1,3.2],[-22.5,-38.6,3.4,3,2.4,-.4,0],[27,-38,4.4,3.4,3,-.3,0]]){const g=relief(x,z);box('card',x,z,w,d,g+up-(up?0:.4),g+up+h,{a,mark:up?'up':'box'})}
 // Tractor tyre, half buried: the hump by the circuit's infield.
 export const tyre={x:6,z:47,r:6.2,w:4.4,sink:4.1}
 // Garden hose across the lawn. Drawn as one tube, felt as short bars.
@@ -531,12 +539,12 @@ export const yardDebris=[
  {kind:'clamp',x:36,z:56.5,turn:.4,lift:.32,mass:.5,core:.4,friction:.7,shapes:[['box',[2.4,.3,2],[0,0,0]]]},
  // Bricks to shove, a wall to knock down.
  ...[0,1,2].flatMap(k=>[0,1,2].slice(k?1:0,k===2?2:3).map(i=>brick(29.4+i*5.15-(k%2)*2.57,64,0,k*1.62,(i+k)%3))),
- brick(38,58,.7),brick(-24,-46,1.9,0,1),brick(80,41,.4,0,2),
+ brick(38,58,.7),brick(-31,-37,1.9,0,1),brick(80,41,.4,0,2),
  // Empty pots, tins, branches and forgotten tools.
  ...[[-23.5,68],[-20.6,69.6],[18.5,65.5],[-37,-40]].map(([x,z])=>({kind:'pot',x,z,mass:.4,core:.9,friction:.6,shapes:[['cylinder',[.75,1.05],[0,.75,0]],['cylinder',[.35,1.3],[0,1.85,0]]]})),
  upright('tin',41,52,1.35,2.1,.35),upright('tin',41.4,56.8,1.35,2.1,.35,0,2),
- ...[[-24,20],[33,37],[-20,-45]].map(([x,z],i)=>upright('polish',x,z,.8,2,.08,0,i*2)),
- ...[[-46,-34,.4],[22,-41,1.4],[-26,30,2.2],[40,-6,.2],[-48,-46,1.1],[-70,48,2.8]].map(([x,z,turn],i)=>{const d=2.2+(i%3)*.5;return {kind:'branch',x,z,turn,d,tint:i%2,lift:.32,mass:.06,core:0,friction:.6,shapes:[['box',[.24,.24,d*.95],[0,0,0]]]}}),
+ ...[[-24,20],[33,37],[-17,-37]].map(([x,z],i)=>upright('polish',x,z,.8,2,.08,0,i*2)),
+ ...[[-46,-34,.4],[31,-45,1.4],[-26,30,2.2],[40,-6,.2],[-48,-46,1.1],[-70,48,2.8]].map(([x,z,turn],i)=>{const d=2.2+(i%3)*.5;return {kind:'branch',x,z,turn,d,tint:i%2,lift:.32,mass:.06,core:0,friction:.6,shapes:[['box',[.24,.24,d*.95],[0,0,0]]]}}),
  ...[[-34,-50,1],[-15,64,.2]].map(([x,z,turn])=>({kind:'trowel',x,z,turn,d:3.9,lift:1.15,mass:.2,core:0,friction:.6,shapes:[['box',[.9,.3,2],[0,-.83,1.9]],['cylinder',[.4,.4],[0,.4,-2.6]]]})),
  ...[[-3.5,67,.5,.83],[17,71,2.3,.7]].map(([x,z,turn,lift])=>({kind:'gloves',x,z,turn,d:3.4,lift,mass:.12,core:0,friction:.9,shapes:[['box',[2.4,.7,3.1],[0,0,0]]]})),
  // Flags lean over and spring back.

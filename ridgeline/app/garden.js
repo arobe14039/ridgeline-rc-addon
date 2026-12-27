@@ -11,7 +11,7 @@ import {flutter} from './insects.js'
 const {sin,cos,PI,abs,max,min,hypot,sqrt,floor}=Math
 export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,paint,bumps,rand,piece,wooden,saw,barkPhoto,photo,image,looks,rubber,screw,hose,RoundedBoxGeometry,mergeGeometries,clock,specs}){
  const white=mat(0xe9e5da,{roughness:.5}),orange=mat(0xd9561a,{roughness:.5}),steel=mat(0xaeb4b8,{metalness:.85,roughness:.34}),handle=wooden(0xb98a52,.6)
- const bark=photo(mat(0x7d6a55,{roughness:1}),{map:barkPhoto,uv:true,depth:.34})
+ const bark=photo(mat(0x7d6a55,{roughness:1}),{map:barkPhoto,uv:true,depth:.17})
  // Turn an offset by a heading about (x, z).
  const turned=(x,z,a)=>(u,v)=>[x+u*cos(a)+v*sin(a),z-u*sin(a)+v*cos(a)]
  // Bar between two points.
@@ -30,7 +30,7 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
    if(side===2&&abs(u)<46)continue
    const [x,z]=[[u,-fence-1.6],[fence+1.6,u],[u,fence+1.6],[-fence-1.6,u]][side]
    dummy.position.set(x,20.6+rand()*.5,z);dummy.rotation.set(0,side*PI/2,(rand()-.5)*.012)
-   dummy.updateMatrix();pickets.push([dummy.matrix.clone(),new T.Color().setHSL(.07+rand()*.025,.3+rand()*.12,.4+rand()*.13)])
+   dummy.updateMatrix();pickets.push([dummy.matrix.clone(),new T.Color().setHSL(.062+rand()*.022,.52+rand()*.12,.33+rand()*.1)])
  }
  {
    const board=new T.Shape();[[-1.7,-21.5],[1.7,-21.5],[1.7,20.6],[.9,21.5],[-.9,21.5],[-1.7,20.6]].forEach(([u,v],i)=>i?board.lineTo(u,v):board.moveTo(u,v));board.closePath()
@@ -46,22 +46,22 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
    const nail=new T.InstancedMesh(new T.CircleGeometry(.13,8),mat(0x3a3029,{roughness:.8}),pickets.length*4)
    pickets.forEach(([m],i)=>[[-.9,-13.6],[.9,-13.6],[-.9,13.4],[.9,13.4]].forEach(([u,v],j)=>{dummy.position.set(u,v,.4);dummy.rotation.set(0,0,0);dummy.updateMatrix();nail.setMatrixAt(i*4+j,dummy.matrix.premultiply(m));}))
    scene.add(nail)
-   const rail=wooden(0xa87d55)
+   const rail=wooden(0x9a5f34)
    for(const y of [7,34])for(const s of [-1,1]){
      box(rail,s*(fence+1),y,0,1,3,208,.1)
      // The house stands in the south side.
      if(s<0)box(rail,0,y,-fence-1,208,3,1,.1);else for(const k of [-1,1])box(rail,k*75,y,fence+1,58,3,1,.1)
    }
  }
- const siding=grain(mat(0xdfe3da,{roughness:.75}),{scale:.6,tone:.08,bump:.006}),trim=mat(0xffffff,{roughness:.5})
- // Glass with the dim room behind it: curtains, a sill and the sky's shine.
- const glass=seed=>mat(0xffffff,{roughness:.06,metalness:.12,map:paint(256,512,(c,w,h)=>{
-   const room=c.createLinearGradient(0,0,0,h);room.addColorStop(0,'#1b242b');room.addColorStop(.6,'#2a3338');room.addColorStop(1,'#3a3c38');c.fillStyle=room;c.fillRect(0,0,w,h)
-   c.fillStyle='#4b443a';c.fillRect(0,h*.8,w,h*.2);c.fillStyle='#ffe2a822';c.beginPath();c.arc(w*(.35+.3*seed),h*.3,46,0,7);c.fill()
+ const siding=grain(mat(0x5d8f93,{roughness:.7}),{scale:.6,tone:.05,bump:.003}),trim=mat(0xf6e8cf,{roughness:.5})
+ // Glass with a lamplit room behind it: curtains, a sill and the sky's shine.
+ const glass=seed=>{const map=paint(256,512,(c,w,h)=>{
+   const room=c.createLinearGradient(0,0,0,h);room.addColorStop(0,'#a8622a');room.addColorStop(.35,'#f0a848');room.addColorStop(.75,'#c8792f');room.addColorStop(1,'#7c4420');c.fillStyle=room;c.fillRect(0,0,w,h)
+   c.fillStyle='#5a3218';c.fillRect(0,h*.8,w,h*.2);{const x=w*(.6-.2*seed),y=h*.34,g=c.createRadialGradient(x,y,6,x,y,150);g.addColorStop(0,'#fff3c8');g.addColorStop(.25,'#ffd98acc');g.addColorStop(1,'#ffc86000');c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle='#fff0c0';c.beginPath();c.moveTo(x-20,y-26);c.lineTo(x+20,y-26);c.lineTo(x+34,y+20);c.lineTo(x-34,y+20);c.fill();c.fillStyle='#6b3f22';c.fillRect(x-2,y-90,4,64)}
    // Folds of a curtain, gathered at the outer side.
-   const wide=w*(.3+.14*seed);for(let x=0;x<wide;x++){const fold=.66+.13*sin(x*.19+2.2*sin(x*.043+seed*3))+.07*sin(x*.41+1.4*sin(x*.09))+.02*sin(x*1.7);c.fillStyle=`rgb(${214*fold|0},${206*fold|0},${188*fold|0})`;c.fillRect(seed>.5?w-1-x:x,0,1,h)}
+   const wide=w*(.3+.14*seed);for(let x=0;x<wide;x++){const fold=.66+.13*sin(x*.19+2.2*sin(x*.043+seed*3))+.07*sin(x*.41+1.4*sin(x*.09))+.02*sin(x*1.7);c.fillStyle=`rgb(${236*fold|0},${176*fold|0},${112*fold|0})`;c.fillRect(seed>.5?w-1-x:x,0,1,h)}
    c.save();c.globalAlpha=.2;c.fillStyle='#cfe4f5';c.beginPath();c.moveTo(w*.15,h);c.lineTo(w*.62,0);c.lineTo(w*.9,0);c.lineTo(w*.43,h);c.fill();c.restore()
- })})
+ });return mat(0x666666,{roughness:.06,metalness:.12,map,emissive:0xffffff,emissiveMap:map,emissiveIntensity:.95})}
  const panes=[glass(0),glass(1)],lead=mat(0xc9ccc8,{metalness:.35,roughness:.42}),roof=mat(0x4a4e52,{roughness:.95,map:paint(512,512,(c,w,h)=>{
    for(let j=0;j<8;j++)for(let i=-1;i<9;i++){const v=150+rand()*80|0;c.fillStyle=`rgb(${v},${v},${v+4})`;c.fillRect(i*64+(j%2)*32,j*64,62,64);c.fillStyle='#0007';c.fillRect(i*64+(j%2)*32,j*64+58,64,6)}
  })})
@@ -100,7 +100,7 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
      const v=(p.getY(i)+.5)**2,y=v*62-1,a=Math.atan2(p.getZ(i),p.getX(i)),down=Math.exp(-max(0,y)/2.6)
      const root=max(0,cos(a*5+x+.5*sin(a*2)))**3,ridge=abs(sin(a*21+1.6*sin(y*.42+a*3)+.7*sin(y*1.3)))
      const R=r*(1-.2*v)*(1+.05*sin(a*3+y*.16))+down*r*(.16+1.25*root)+.34*ridge*(1-.6*down)-.1+.1*sin(a*47+y*2.3)
-     p.setXYZ(i,cos(a)*R,y,sin(a)*R);uv.setXY(i,i%121/120*4,y/11)
+     p.setXYZ(i,cos(a)*R,y,sin(a)*R);uv.setXY(i,i%121/120*4,(y-down*r*(.16+1.25*root))/11)
    }
    g.computeVertexNormals();add(g,bark,x,relief(x,z),z)
  }
@@ -146,13 +146,16 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
        for(let j=0;j<count;j++){const v=1-1.75*(j+.5)/count,b=j*2.4,q=sqrt(max(0,1-v*v)),far=r*(.8+rand()*.36);leaf(X+cos(b)*q*far,max(y+.3,Y+v*far),Z+sin(b)*q*far,1.7+h*.05+rand()*.9,[hue+rand()*.03,.5+rand()*.18,.42+max(0,v+.5)*.2+rand()*.12])}
      }
    })
+   const shadow=new T.MeshBasicMaterial({transparent:true,depthWrite:false,map:paint(64,64,c=>{const g=c.createRadialGradient(32,32,4,32,32,31);g.addColorStop(0,'#2a1a20b0');g.addColorStop(.6,'#2a1a2070');g.addColorStop(1,'#2a1a2000');c.fillStyle=g;c.fillRect(0,0,64,64)})})
    for(const [side,u,w,h] of creepers){
      const place=(U,out)=>[[U,-fence-.9+out],[fence+.9-out,U],[U,fence+.9-out],[-fence-.9+out,U]][side],face=side%2?PI/2:0
+     // The dark they throw on the boards.
+     {const [X,Z]=place(u,.36);add(new T.PlaneGeometry(w*1.5,h*1.25),shadow,X,h*.5,Z,0,[0,-PI/2,PI,PI/2][side])}
      // Stems climb from one root and fan out.
      for(let i=0;i<7;i++){
        let U=u+(i-3)*.7,Y=.4;const lean=(i-3)/3*w*.46
        while(Y<h*(.72+.28*cos(i-3))){const nu=u+(i-3)*.7+lean*(Y/h)**.8+1.2*sin(Y*.5+i),ny=Y+2.6,[ax,az]=place(U,.45),[bx,bz]=place(nu,.45);stems.push([[ax,Y,az],[bx,ny,bz]]);U=nu;Y=ny
-         for(let j=0;j<7+h*.2;j++){const [X,Z]=place(U+(rand()-.5)*w*.3,.5+rand()*1.1);leaf(X,Y+(rand()-.5)*4,Z,1.8+rand()*1.3,[.26+rand()*.05,.5+rand()*.18,.42+rand()*.22],(rand()-.5)*1.1,face+(rand()-.5)*1.3,rand()*7)}
+         for(let j=0;j<7+h*.2;j++){const across=U+(rand()-.5)*w*.3,deep=rand()**.7,[X,Z]=place(across,.5+deep*3.4*max(.15,1-((across-u)/w/.6)**2)*(1.1-.5*Y/h));leaf(X,Y+(rand()-.5)*4,Z,1.8+rand()*1.3,[.26+rand()*.05,.5+rand()*.18,.26+deep*.42],(rand()-.5)*1.1,face+(rand()-.5)*1.3,rand()*7)}
        }
      }
    }
