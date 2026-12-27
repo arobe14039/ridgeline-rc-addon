@@ -43,10 +43,10 @@ export function furnish({shadow,part,endPart,scene,patches,box,mat,add,paint,rin
    c.save()
    c.globalCompositeOperation='source-atop'
    for(let i=0;i<95000;i++){
-     c.fillStyle=rand()<.5?'#fff1':'#26160b10'
+     c.fillStyle=rand()<.5?'#fff1':'#26160b10';c.globalAlpha=.4
      c.fillRect(rand()*112-60,rand()*80+12,.03+rand()*.18,.05)
    }
-   c.setLineDash([])
+   c.globalAlpha=1;c.setLineDash([])
    for(let i=0;i<13;i++){
      c.beginPath()
      for(const p of cupPath){
@@ -80,7 +80,7 @@ export function furnish({shadow,part,endPart,scene,patches,box,mat,add,paint,rin
    }
  })
  race.flipY=false;race.anisotropy=8
- const road=grain(mat(0xffffff,{map:race,roughness:.8,alphaTest:.5}),{scale:4.6,tone:.3,bump:.045,gloss:.24,vary:true})
+ const road=grain(mat(0xffffff,{map:race,roughness:.8,alphaTest:.5}),{scale:4.6,tone:.1,bump:.016,gloss:.2,vary:true})
  const surfaces=[mat(0xfff5e5,{map:speckle,bumpMap:speckle,bumpScale:.033,roughness:.97}),road,
    mat(0xffffff,{map:cloth,bumpMap:cloth,bumpScale:.048})]
  patches.forEach(({x,z,w,d,cols,rows,data},i)=>{
