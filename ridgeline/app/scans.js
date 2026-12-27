@@ -1,9 +1,15 @@
 // Photographed 3D scans from Poly Haven (CC0), packed by tools/pack-scans.mjs.
-// scans.bin holds every shape; scan-*.webp hold the surfaces.
+// scans.bin holds the Backyard's shapes and scans-desert.bin those of Red Rock
+// Pass; scan-*.webp hold the surfaces.
 import * as T from 'three'
-import {picture as load,isPacked} from './pictures.js'
-let pack=null
-const shapesHere=()=>globalThis.boot.data('scans.bin').then(b=>pack??=read(b))
+import {picture as paint,isPacked} from './pictures.js'
+const loaded=new Set(),models=new Map()
+const load=file=>globalThis.boot.data(file).then(b=>{
+ if(loaded.has(file))return
+ const {head,at,buffer}=read(b)
+ for(const [name,model] of Object.entries(head))models.set(name,{...model,at,buffer})
+ loaded.add(file)
+})
 function read(buffer){
  const size=new DataView(buffer).getUint32(0,true),head=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,4,size))),at=4+size
  return {head,at,buffer}
@@ -12,10 +18,10 @@ const pictures=new Map(),materials=new Map(),shapes=new Map()
 // Scans keep the glTF convention: the picture's first row is v = 0. Kept apart
 // for each kind, because a change of graphics level changes which one is used.
 const kindOf=file=>isPacked(file)?'packed ':''
-function picture(file,color=false){
+export function picture(file,color=false){
  const key=kindOf(file)+file
  if(!pictures.has(key)){
-   const map=load(file,{color,flip:false,sharp:4})
+   const map=paint(file,{color,flip:false,sharp:4})
    pictures.set(key,map)
    map.addEventListener('dispose',()=>forget(key,map))
  }
@@ -46,9 +52,9 @@ function surface(p){
 }
 // Parts of a scan as {geometry, material}. The longest side is 1. The origin
 // is under the middle, or at the middle for things that roll or lie about.
-function parts(name){
+export function parts(name){
  if(shapes.has(name))return shapes.get(name)
- const {head,at,buffer}=pack,list=head[name].parts.map(p=>{
+ const {at,buffer,parts}=models.get(name),list=parts.map(p=>{
    const P=new Int16Array(buffer,at+p.p,p.verts*3),N=new Int8Array(buffer,at+p.n,p.verts*3),U=new Uint16Array(buffer,at+p.u,p.verts*2),I=new (p.wide?Uint32Array:Uint16Array)(buffer,at+p.i,p.count),g=new T.BufferGeometry()
    g.setAttribute('position',new T.BufferAttribute(Float32Array.from(P,v=>v/32000),3))
    g.setAttribute('normal',new T.BufferAttribute(Float32Array.from(N,v=>v/127),3))
@@ -63,7 +69,7 @@ function parts(name){
 }
 // Runs `fill` once the shapes are here: at once when this course was the first
 // one loaded, a moment later after a change of course.
-export function whenScanned(fill){pack?fill():shapesHere().then(fill).catch(e=>console.error('Scans unavailable',e))}
+export function whenScanned(fill,file='scans.bin'){loaded.has(file)?fill():load(file).then(fill).catch(e=>console.error('Scans unavailable',e))}
 // Copies of a scan standing about: [{x, y, z, s, a, rx, rz}], s is the longest side.
 const SQUARE=48
 export function stand(scene,name,places,{shadow=true}={}){

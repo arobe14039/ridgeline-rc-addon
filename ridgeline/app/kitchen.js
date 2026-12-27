@@ -264,14 +264,39 @@ export function buildKitchen(){
  target=loose.at(-1)
  add(new T.PlaneGeometry(bw-.8,bd-.33),mat(0xffffff,{map:title,transparent:true}),bx,by+.009,bz,-PI/2)
  endPart()
+ // Shell with fine pores, and speckles on the brown ones.
+ const shells=[['#c98a5a','#6b3a1e'],['#e0b088','#8f5630'],['#f3e9da','#cdb79a']].map(([base,spot])=>mat(0xffffff,{roughness:.62,map:paint(256,256,(c,w,h)=>{
+   c.fillStyle=base;c.fillRect(0,0,w,h)
+   for(let i=0;i<2600;i++){c.fillStyle=rand()<.5?'#fff1':'#3a1a0812';c.fillRect(rand()*w,rand()*h,1.4,1.4)}
+   for(let i=0;i<150;i++){c.globalAlpha=.1+rand()*.35;c.fillStyle=spot;c.beginPath();c.arc(rand()*w,rand()*h,.5+rand()*rand()*2.4,0,7);c.fill()}
+   c.globalAlpha=1
+ })}))
+ function egg({tint}){
+   // Half outline of a hen's egg, 5.8 by 4.4 cm, blunt end down.
+   const g=new T.LatheGeometry(Array.from({length:25},(_,i)=>{const a=i/24*PI,y=-cos(a);return new T.Vector2(.625*sin(a)*(1-.15*y-.03*y*y)*1.02,.83*y+.17)}),32)
+   add(g,shells[tint],0,0,0)
+ }
  const {settle}=furnish({shadow,part,endPart,scene,patches,box,mat,add,paint,ring,cylinder,shade,foil,cream,card,dark,red,blue,yellow,rand,larder,bakes})
- const models={placard,flag:({tint})=>flag(0,0,0,tint?yellow:red),cone:trafficCone({add,mat,paint,rand})}
+ const models={placard,flag:({tint})=>flag(0,0,0,tint?yellow:red),cone:trafficCone({add,mat,paint,rand}),egg}
  const scanned=dressOffroad({scene,image,loose:debris[1].filter(o=>o.scan),box,cylinder,add,mat,ring,shade})
  const drawn=drawDebris(scene,debris[1].filter(o=>!o.scan&&!o.larder),spec=>piece(()=>models[spec.kind](spec)))
+ // Little light gets under round things, so a soft dark patch goes with each.
+ {
+   const round=[...drawn.filter(o=>o.spec.kind==='egg')],blot=new T.InstancedMesh(new T.PlaneGeometry(1,1).rotateX(-PI/2),shadow,round.length),m=new T.Matrix4()
+   blot.frustumCulled=false;blot.renderOrder=1;scene.add(blot)
+   round.forEach((o,i)=>{
+     const draw=o.draw
+     o.draw=(p,q)=>{
+       draw(p,q)
+       const y=solid(p.x,p.z),s=1.5*max(.01,1-max(0,p.y-y-.62)/1.2)
+       blot.setMatrixAt(i,m.makeScale(s,1,s).setPosition(p.x,y+.014,p.z));blot.instanceMatrix.needsUpdate=true
+     }
+   })
+ }
  const goods=larder.loose(debris[1].filter(o=>o.larder),solid)
  const props=debris[1].map(spec=>spec.larder?goods.find(item=>item.spec===spec):spec.scan?scanned[spec.kind](spec):drawn.find(item=>item.spec===spec))
  const trialScene=dressTrials(scene,1,(x,z)=>byCourse[1].without(()=>solid(x,z,-Infinity)))
- const life=bringToLife({scene,larder,add,mat,paint,rand,shadow})
+ const life=bringToLife({scene,larder,add,mat,paint,rand,ground:solid})
  // Batch static geometry by material to keep draw calls down.
  for(const [m,parts] of batches){
    const item=new T.Mesh(mergeGeometries(parts),m)
@@ -296,7 +321,7 @@ export function buildKitchen(){
  return {scene,height,solid,loose,props,train:life.train,movers:life.movers,bridge,deflect,update(dt,x=0,z=0){
    // Keep shadow resolution local even at the far corners.
    follow(sun,x,z,-19,22,-20)
-   time+=dt;trialScene.update();settle(solid);larder.settle(solid);life.update(dt)
+   time+=dt;trialScene.update();settle(solid);larder.settle(solid);life.update(dt,x,z)
    flecks.position.set(.55*sin(time*.43),.28*sin(time*.65),.24*cos(time*.61))
  }}
 }

@@ -12,7 +12,7 @@ import {encodeToKTX2} from 'ktx2-encoder'
 const app=new URL('../ridgeline/app/',import.meta.url),list=new URL('packed.json',app)
 const LARGEST=2048
 // Left out: pictures the game paints with or bakes light from, and tiny ones.
-const wanted=name=>/^(scan-.*|photo-(rock|bark|soil|grass|concrete|brick|sack))\.webp$|^oak\.jpg$/.test(name)&&!/^scan-(sprig|.*-gloss)\./.test(name)
+const wanted=name=>/^(scan-.*|photo-(rock|bark|soil|grass|concrete|brick|sack|cliff|gravel))\.webp$|^oak\.jpg$/.test(name)&&!/^scan-(sprig|.*-gloss)\./.test(name)
 const known=fs.existsSync(list)?JSON.parse(fs.readFileSync(list)):{}
 const names=fs.readdirSync(app).filter(wanted)
 for(const name of names){
