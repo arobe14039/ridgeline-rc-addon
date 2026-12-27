@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.102.0
+## 1.103.0
 
 **New layouts for all twelve offroad trials, with obstacles you will not see twice on a course, and a camera that never loses you.**
 
@@ -12,6 +12,15 @@
   - Backyard: tree stumps, slats and tyres on Timber Yard; grass moguls, a gutter and pipe rungs on Frame Twister; a shingle roof to come down on The Widowmaker.
 - The camera rises over anything between it and your vehicle, and starts before a steep way down begins. It goes round thick posts. This works in free roam and races too.
 - Medal times fit the new layouts, and trial times start fresh.
+
+## 1.102.0
+
+**Second round on the races.**
+
+- Four stunts instead of one. Steer left or right as you press **Drift** in a jump to roll that way. Without steering, the car flips forward or spins round. Stunts are quicker and finish before you land.
+- Low cars such as the Skitter 8 no longer get stuck on their belly in the Backyard mud. In a race, any car that lies on its belly pushes itself free while you hold the throttle.
+- Computer drivers slow down for the Backyard hairpin, ease off when they run wide, and skip a stunt when a bend follows the jump. They fall off the Playroom track about half as often.
+- Giant Marbles spin two cars instead of three. They used to hit far more often than any other item.
 
 ## 1.101.0
 

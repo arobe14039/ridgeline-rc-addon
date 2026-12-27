@@ -187,14 +187,14 @@ export function createRaceItems({send,sound,height,card,me,name,keys,kart}){
  function dress(rig,id,dt){
    const mine=id===me(),row=state.cars[id],left=mine?fx.left:row?.fx??{},look=mine?kart.look:row?.look??[0,0,0],on=k=>(left[k]??0)>0
    const g=rig.grow??={monster:0,speed:0,small:0,flip:0,did:0,spark:0}
-   if(look[2]&&!g.did)g.flip=.55
+   if(look[2]&&!g.did){g.flip=.45;g.stunt=look[2]}
    g.did=look[2];g.flip=max(0,g.flip-dt)
    // A firm spring brings the tires up to size.
    g.speed+=((on('monster')?1:0)-g.monster)*150*dt-g.speed*min(1,21*dt)
    g.monster+=g.speed*dt
    if(abs(g.monster)<.004&&!on('monster'))g.monster=g.speed=0
    g.small+=((on('tiny')?1:0)-g.small)*ease(dt,8)
-   const s=extent(rig),t=tumble(left),k=1+(rig.ride?.45:.3)*g.monster,flip=g.flip?1-g.flip/.55:0
+   const s=extent(rig),t=tumble(left),k=1+(rig.ride?.45:.3)*g.monster,flip=g.flip?1-g.flip/.45:0
    if(g.monster||g.flip||t.yaw||t.pitch||t.roll||t.lift||t.wide!==1||t.high!==1){
      const hub=!rig.ride&&rig.wheels&&g.monster?.42*g.monster*rig.model.radius:0
      rig.grown={hub,position:rig.p.position.clone(),quaternion:rig.p.quaternion.clone()}
@@ -203,7 +203,8 @@ export function createRaceItems({send,sound,height,card,me,name,keys,kart}){
      // Scaled from where the tires stand, turned about the middle.
      size.set(k*t.wide,k*t.high,k*t.long)
      const middle=(s.low+min(s.high,s.low+1.4))/2*size.y
-     spin.setFromEuler(e.set(t.pitch,t.yaw,t.roll+(flip?2*PI*flip*flip*(3-2*flip):0),'YXZ'))
+     const turn=flip?2*PI*flip*flip*(3-2*flip):0,kind=g.stunt
+     spin.setFromEuler(e.set(t.pitch-(kind===3?turn:0),t.yaw+(kind===4?turn:0),t.roll+(kind===2?turn:kind<3?-turn:0),'YXZ'))
      still.set(0,s.low-s.low*size.y+hub*k*1.9,0)
      mid.set(0,middle,0)
      still.sub(mid).applyQuaternion(spin).add(mid)
