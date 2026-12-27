@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.107.1
+
+**Bug fixes from playing through the whole game.**
+
+- Cars are no longer fired high into the air when a loose object ends up under them, or when they hit a step at full speed.
+- After a game update or a restart, your room comes back on the course you were on. It used to move everyone to the Kitchen.
+- An update no longer reloads the game while you are typing or in the middle of a trial.
+- If your vehicle lies on its roof, a hint tells you which button puts it back on its wheels.
+- Towing and lifting show the other driver’s name instead of a number, and cable lengths follow your MPH or KM/H setting.
+- Closing the sign-in window while it was busy could stop the game or open the window again. Fixed.
+- Driver names on the map no longer hide under your own arrow.
+
 ## 1.107.0
 
 **Backyard Supercross, a new track built for races.**

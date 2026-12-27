@@ -61,7 +61,7 @@ import {byCourse} from './stages.js'
 import {dressTrials} from './stagescape.js'
 import {createTouchWheel,createPedals} from './touch.js'
 import {createMenu,createSteps,mark,activate,button,choice,prompts,section,setChoice,turning} from './menu.js'
-import {speedText,speedUnit,toggleSpeedUnit,onSpeedUnit} from './units.js'
+import {lengthText,speedText,speedUnit,toggleSpeedUnit,onSpeedUnit} from './units.js'
 const HELI=2,BIPLANE=10,PAPER=12,MIDGET=6,SUBARU=7,SPORTSMAN=8,KDX=9,TALL=13,SKITTER=14,COMET=15,CRAG=16,BARON=17
 // Low road cars: high range, handbrake drifts and the race circuits.
 const sporty=()=>!!fleet[selection].road
@@ -397,7 +397,7 @@ rescue=createRescue(stages,packet=>{
    return
  }
  if(socket?.readyState===1)socket.send(JSON.stringify({revision,...packet}))
-})
+},uid=>nameOf(uid))
 // Every course costs up to 400 MB, so only the last ones visited are kept: two on
 // a computer, one on phones, tablets and TVs.
 const visited=[]
@@ -609,6 +609,16 @@ function recover(reset=false){
  if(reset)safe=[camp]
  else if(safe.length>1&&hypot(x-safe.at(-1).x,z-safe.at(-1).z)<1.5)safe.pop()
  teleport(freeSpot(safe.at(-1)),!reset)
+}
+// Says how to get going again after two seconds on the roof or the side.
+let upsideDown=0
+function overturned(dt){
+ const lying=selection!==HELI&&!winged()&&!arrival&&!home.active&&!rescue.attached&&1-2*(sim.q.x**2+sim.q.z**2)<.35&&speed<1
+ const was=upsideDown;upsideDown=lying?was+dt:0
+ if(was<2&&upsideDown>=2){
+   const {classList}=document.body
+   rescue.notify(classList.contains('controller')?'Upside down? Press B to recover':classList.contains('touch')?'Upside down? Tap the round arrow':`Upside down? Press ${guest?'Backspace':'R'} to recover`)
+ }
 }
 function remember(){
  if(stable()&&hypot(x-safe.at(-1).x,z-safe.at(-1).z)>3){
@@ -1015,10 +1025,17 @@ function receive(msg){
    if(spot.x!==x||spot.z!==z)teleport(spot)
  }
 }
+// An update or a restart of the server forgets its rooms. Whoever is back first
+// opens this one again on the course it was on.
+const lastCourse=()=>revision>=0&&!race&&course<=4?'&on='+course:''
+window.carryOn=()=>location.pathname+location.search+(home.active?'':lastCourse())
 // This page, for as long as it is open.
 const page=roomCode()
 let heard=0,quiet=0,tries=0
 function connect(){
+ if(revision>=0)query=query.replace(/&on=\d/g,'')+lastCourse()
+ // Only for this visit: it does not belong in a link for others.
+ else if(params.has('on'))history.replaceState(null,'',location.pathname+location.search.replace(/&on=\d/g,''))
  socket=new WebSocket(location.origin.replace('http','ws')+'/play'+(query||'?')+'&seat='+seat+'&page='+page+'&driver='+encodeURIComponent(driver.name))
  socket.onopen=()=>{
    tries=0
@@ -1612,6 +1629,8 @@ function drawMap(){
  const pixel=1/fit,small=classList.contains('short')?.8:1,title=.98*small*rem*pixel,sub=.8*small*rem*pixel,taken=[]
  large.textAlign='center';large.lineJoin='round';large.strokeStyle='#1b1512';large.lineWidth=4*pixel
  for(const {course:c,gates:[g]} of events)if(c===course){const u=360+g.x/unit,v=360+(g.z-mapZ)/unit,r=5*pixel;taken.push([u-r,v-r,u+r,v+r])}
+ // Nor does a name hide under your own arrow.
+ {const u=360+x/unit,v=360+(z-mapZ)/unit,r=17*pixel;taken.push([u-r,v-r,u+r,v+r])}
  for(const [name,u,v,feature] of places){
   const px=360+u/unit,py=360+(v-mapZ)/unit
   large.font=title+'px B';const w=large.measureText(name).width
@@ -1653,7 +1672,7 @@ function hud(){
  if(winged()){
    const high=max(0,altitude(sim))
    $('leanLabel').textContent='ALT'
-   $('tilt').textContent=high.toFixed(1)+' m'+(sim.air&&high>flightOf(sim.model).rollHeight?' · stunt height':'')
+   $('tilt').textContent=lengthText(high)+(sim.air&&high>flightOf(sim.model).rollHeight?' · stunt height':'')
  }else{$('leanLabel').textContent='TILT';$('tilt').textContent=lean+'°'}
  $('lean').classList.toggle('warn',lean>=22&&!car.fly)
  m.clearRect(0,0,320,320);m.save();m.translate(160,160);m.rotate(a);m.scale(course?4:5,course?4:5);m.translate(-x,-z)
@@ -2136,7 +2155,7 @@ function frame(now){
    car.p.visible=racing.drives&&!(racing.phantom&&floor(now/110)%2)
    rigs.get(selection).root.visible=car.p.visible
    if(!arrival)racing.update(uid=>others.get(uid)?.proxy?.p)
- }else remember()
+ }else{remember();overturned(dt)}
  // From here to restore() every body is where it is at the time of this frame.
  {
    const part=max(0,min(1,accumulator/STEP))

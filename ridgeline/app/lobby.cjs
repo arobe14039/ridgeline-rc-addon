@@ -10,13 +10,15 @@ function cleanName(value,limit=MAX_NAME){
  const text=value.normalize('NFKC').replace(/[\p{C}\p{Zl}\p{Zp}]/gu,' ').replace(/\s+/g,' ').trim()
  return Array.from(text).slice(0,limit).join('').trim()
 }
-// Name, visibility and starting course apply only when the room is created.
+// Name, visibility and starting course apply only when the room is created. `on`
+// is the course a room was on before the server restarted, also for the open one.
 function createRoom(key,params){
  const open=key===OPEN.room||key===RACE.room,race=key===RACE.room||key!==OPEN.room&&params.get('mode')==='race'
+ const from=params.get('on')??(open?null:params.get('course'))
  return {
   drivers:new Set(),revision:0,
   ...race&&{mode:'race'},
-  course:!open&&!race&&['0','2','3','4'].includes(params.get('course'))?+params.get('course'):1,
+  course:!race&&['0','2','3','4'].includes(from)?+from:1,
   listed:open||(params.get('listed')==='1'&&key.length<=MAX_KEY),
   name:open?(race?RACE:OPEN).name:cleanName(params.get('name'))||'Unnamed lobby'
  }

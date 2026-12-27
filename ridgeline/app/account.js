@@ -157,19 +157,24 @@ export function createAccount(guest,picture){
        [!member&&state.accounts&&button('I already bought something. Sign in',()=>show('signin','shop')),button('Close',()=>dialog.close())]]
    }
  }
- const say=text=>{body.querySelector('[role=alert]').textContent=text}
+ // Nothing to say it in once the window is closed.
+ const say=text=>{const line=body.querySelector('[role=alert]');if(line)line.textContent=text}
  // After signing in, go back to what the player wanted.
  function after(){
    if(about==='shop'&&state.store)show('shop')
    else{dialog.close();notify('Signed in as '+state.member.name)}
  }
+ let left=false
+ const visit=(name,key)=>{left=false;show(name,key)}
  async function attempt(run){
    if(busy)return
    busy=true;say('');body.classList.add('busy')
    try{await run()}catch(e){say(e.message)}
-   finally{busy=false;body.classList.remove('busy')}
+   finally{busy=left=false;body.classList.remove('busy')}
  }
  function show(name,key=null){
+   // Closed while the server was still answering: do not open again by itself.
+   if(left)return
    view=name;about=key
    dialog.classList.toggle('shop',name==='shop')
    const typed=body.querySelector('[name=email]')?.value
@@ -193,7 +198,7 @@ export function createAccount(guest,picture){
  }
  body.noValidate=true
  document.getElementById('accountClose').onclick=()=>dialog.close()
- dialog.addEventListener('close',()=>{body.replaceChildren();email=''})
+ dialog.addEventListener('close',()=>{left=busy;body.replaceChildren();email=''})
  arrows(dialog)
  for(const type of ['keydown','keyup'])dialog.addEventListener(type,e=>e.stopPropagation())
 
@@ -216,7 +221,7 @@ export function createAccount(guest,picture){
    notify('The payment is not confirmed yet. It unlocks by itself once it is.')
  }
  return {
-   ready:Promise.race([first.then(async next=>{take(next);await sync().catch(()=>{})}),new Promise(r=>setTimeout(r,2500))]),reload,show,
+   ready:Promise.race([first.then(async next=>{take(next);await sync().catch(()=>{})}),new Promise(r=>setTimeout(r,2500))]),reload,show:visit,
    start(hooks){
      ({driver,changed,typing,restored}=hooks)
      if(state.member&&!guest)driver.take(state.member.name)
@@ -231,18 +236,18 @@ export function createAccount(guest,picture){
    // A way into the shop from a list, naming what is not in it yet.
    shopRow(kind){
      const packs=this.shop?state.store.packs:[],names=catalog.filter(i=>i.kind===kind&&state.locked.includes(i.key)&&packs.some(p=>p.items.includes(i.key))).map(i=>i.name)
-     return names.length?button('Shop',()=>show('shop'),{icon:'shop',lead:true,detail:'More to unlock: '+names.join(', ')}):null
+     return names.length?button('Shop',()=>visit('shop'),{icon:'shop',lead:true,detail:'More to unlock: '+names.join(', ')}):null
    },
    // The way to what a free account opens.
    perkRow(kind){
      const names=(state.perks??[]).map(itemOf).filter(i=>i?.kind===kind).map(i=>i.name)
-     return names.length&&!guest?button('Free with an account',()=>show(state.mail?'signin':'signup'),{icon:'lock',lead:true,detail:names.join(', ')}):null
+     return names.length&&!guest?button('Free with an account',()=>visit(state.mail?'signin':'signup'),{icon:'lock',lead:true,detail:names.join(', ')}):null
    },
    // A guest just did something worth keeping. Asks once for each kind.
    invite(kind){
      if(guest||state.member||!state.live||!state.signups||dialog.open)return
      try{if(localStorage.getItem('invited:'+kind))return;localStorage.setItem('invited:'+kind,'1')}catch{return}
-     show('invite',kind)
+     visit('invite',kind)
    },
    // A race is about to start.
    hush(){if(dialog.open&&view==='invite')dialog.close()},
@@ -252,7 +257,7 @@ export function createAccount(guest,picture){
    },
    row(){
      if(!state.accounts)return null
-     const m=state.member,b=choice('Account',m?m.email:'Sign in',()=>show(m?'manage':'signin'),{id:'accountRow',detail:m?'Saves your builds, times and unlocks':'Optional. Keeps your name, builds and times on every device'})
+     const m=state.member,b=choice('Account',m?m.email:'Sign in',()=>visit(m?'manage':'signin'),{id:'accountRow',detail:m?'Saves your builds, times and unlocks':'Optional. Keeps your name, builds and times on every device'})
      b.turn=null
      return b
    },
