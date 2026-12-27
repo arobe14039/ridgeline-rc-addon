@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.104.0
+
+**Backyard Supercross, a new track built for races.**
+
+- The second race of both the Speed Cup and the Truck Cup now runs on a dirt track of its own, dug through the garden. It has banked bends, four rollers in a row, a tabletop, a long leap off a mound, a steep brick bend and a raised deck.
+- A stump splits the road. Go left for item boxes, or right for a boost pad and a ramp.
+- Garden gnomes and rubber ducks watch from wooden stands, and hop as you come past. A sprinkler sweeps over the lawn, ducks drift round a paddling pool, and flags, grass and butterflies move in the wind.
+- The Backyard Scramble stays in free roam, with its time trial and best times.
+
 ## 1.102.0
 
 **Second round on the races.**

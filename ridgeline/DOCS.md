@@ -56,8 +56,8 @@ These rooms do not appear in the lobby list. To let anyone find your race, pick 
 
 | Cup | Tracks | Vehicles |
 |---|---|---|
-| Speed Cup | Kitchen Grand Prix, Backyard Scramble and Red Rock Rally with 3 laps each, Playroom Speedway with 1 | Gymkhana Subaru, Apex 27, MG Midget, KDX200, Skitter 8, Clay Comet 14 |
-| Truck Cup | Kitchen Grand Prix with 2 laps, Backyard Scramble and Red Rock Rally with 3 laps each | Summit 01, Jeep CJ-7, Jeep Wrangler, Chevrolet K10, Sportsman 570, Tall Order, Cragjack 4, Dust Baron 52 |
+| Speed Cup | Kitchen Grand Prix, Backyard Supercross and Red Rock Rally with 3 laps each, Playroom Speedway with 1 | Gymkhana Subaru, Apex 27, MG Midget, KDX200, Skitter 8, Clay Comet 14 |
+| Truck Cup | Kitchen Grand Prix and Backyard Supercross with 2 laps each, Red Rock Rally with 3 | Summit 01, Jeep CJ-7, Jeep Wrangler, Chevrolet K10, Sportsman 570, Tall Order, Cragjack 4, Dust Baron 52 |
 | Flight Cup | Countertop, Backyard, Canyon, Training and Bedroom Rings with 3 laps each | Swift A1, Balsa Biplane, Paper Plane |
 
 The host picks the cup. Choose a vehicle and it drives onto a turntable, ready to be built. There are four reels side by side: **Color**, **Wheels**, **Rear** and **Front**. Each spins up and down without end. Whatever stops in the frame is fitted to the car at once.
@@ -110,6 +110,25 @@ This track is built for races and only opens in race mode. The Kitchen Cup in fr
 | Flour Drifts | Three rollers with a jump on each |
 
 Spilled sugar lies inside the bends. It slows a car down, so it is a shortcut only with a boost to spare.
+
+### Backyard Supercross
+
+A dirt track for races only, dug through the garden, with banked bends and big jumps. The Backyard Scramble in free roam stays as it was.
+
+| Part | What to do there |
+|---|---|
+| Fence Line | Start and finish in front of the gnomes, with two boost pads and six boxes |
+| Compost Berm | 180 degrees to the left. Ride high on the bank, where the boost pad is |
+| The Whoops | Four rollers in a row. Skim the tops |
+| Sprinkler Turn | One long drift to the right over the mown lawn |
+| The Tabletop | A ramp for a stunt, with boxes where you land |
+| Flowerpot Bend | A steep brick bank to the left |
+| The Mound | Uphill over a boost pad, then the longest leap of the lap |
+| Stump Split | Left of the stump for boxes, right for a boost pad and a ramp |
+| Sandbox | Wide and to the left |
+| The Decking | Three bends high on the boards, then down to the line |
+
+Long grass lies along both edges and inside the bends. It slows a car that is not boosting.
 
 ### Flight races
 

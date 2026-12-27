@@ -90,7 +90,7 @@ export function layTrack({corners,start,wide,left,right,lift,bank,ramps=[],humps
    }
  }
  // ---- Nearest place on the road
- const bins=new Map(),key=(i,j)=>i*4096+j,reach=18
+ const bins=new Map(),key=(i,j)=>i*4096+j,reach=skirt?28:18
  for(const p of path)for(let i=floor((p.x-reach)/BIN);i<=floor((p.x+reach)/BIN);i++)for(let j=floor((p.z-reach)/BIN);j<=floor((p.z+reach)/BIN);j++){
    const k=key(i,j);if(!bins.has(k))bins.set(k,[]);bins.get(k).push(p)
  }
@@ -194,5 +194,5 @@ export function layTrack({corners,start,wide,left,right,lift,bank,ramps=[],humps
    return {sectionAt,places:sections.slice(0,-1).map(([,name,note],i)=>{const p=i?middle(i):path[60];return [name,p.x,p.z,note]}),
      regionAt:(x,z)=>{const s=near(x,z);return [s?sectionAt(s.p.distance)[1]:off]}}
  }
- return {path,length,aside,kickers,start,near,level,ground,rough,rails,islands,ramps,bounds,beside,outside,name}
+ return {path,length,land,aside,kickers,start,near,level,ground,rough,rails,islands,ramps,bounds,beside,outside,name}
 }
