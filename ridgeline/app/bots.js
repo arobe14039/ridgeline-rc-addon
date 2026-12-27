@@ -9,7 +9,7 @@ import {buildWorld} from './world.js'
 import {surface,paperHeight,bumpProps} from './tabletop.js'
 import {playHeight,guard,pilot} from './playroom.js'
 import {buildYard,wade} from './yard.js'
-import {COURSE as GRANDPRIX} from './grandprix.js'
+import {raceCourses} from './racecourses.js'
 import {labHeight} from './lab.js'
 import {createStunts} from './stunts.js'
 import {solids,solidField} from './props.js'
@@ -17,7 +17,8 @@ import {crossing} from './trials.js'
 import {createEffects} from './effects.js'
 import {createKart,stickFor} from './kart.js'
 import {trapRadius} from './items.js'
-import {reconcile,advancePeer} from './network.js'
+import {reconcile,advancePeer,touched} from './network.js'
+import {createDelay} from './clock.js'
 import {plan,follow,sideAt} from './line.js'
 import {speeds} from './speeds.js'
 import {tracks,finishOf,grid,roadSpot,respawnAt,gateAt,Tracker,progress,racingLine,raceTune,roadHalf} from './race.js'
@@ -32,7 +33,7 @@ export function raceGround(course){
  return height
 }
 // ---- Courses -----------------------------------------------------------------
-const builders=[()=>buildWorld().height,()=>surface(paperHeight),()=>playHeight,()=>labHeight,buildYard,()=>raceGround(GRANDPRIX)],heights=[],posts=[]
+const builders=[()=>buildWorld().height,()=>surface(paperHeight),()=>playHeight,()=>labHeight,buildYard,...raceCourses.slice(5).map((_,i)=>()=>raceGround(5+i))],heights=[],posts=[]
 export function ground(course){
  heights[course]??=builders[course]()
  posts[course]??=solidField(solids(course,course===2?(x,z)=>playHeight(x,z,-1):heights[course]))
@@ -235,7 +236,7 @@ export function createField({course,laps,bots,level=0}){
      if(!Number.isFinite(sim.p.lengthSq()+sim.v.lengthSq()+sim.q.lengthSq())){recover(car);continue}
      if(!car.stunts.riding)posts[course].bump(sim)
      car.phantom=max(0,car.phantom-STEP)
-     if(!car.phantom)for(const [id,o] of peers)if(!(o.fresh>0)&&!giants.has(car.id)&&!giants.has(id)&&collideRigs(sim,o,car.id<id?1:-1)&&!o.guard)o.guard=.04
+     if(!car.phantom)for(const [id,o] of peers)if(!(o.fresh>0)&&!giants.has(car.id)&&!giants.has(id)&&collideRigs(sim,o,car.id<id?1:-1))touched(o,.03)
      if(!racing)continue
      const a=car.last;car.last={x:sim.p.x,y:sim.p.y,z:sim.p.z}
      if(a&&car.time===null&&crossing(track.gates[car.passed%track.gates.length],a,sim.p)>=0)cross(car)
@@ -245,7 +246,7 @@ export function createField({course,laps,bots,level=0}){
    for(const o of peers.values())o.fresh=max(0,(o.fresh??0)-STEP)
  }
  // Players' cars, as the room server has them, and gates passed by each.
- function hear(rows,gates={}){
+ function hear(rows,gates={},now=0){
    for(const id of peers.keys())if(!rows.some(r=>r[0]===id))peers.delete(id)
    lead=null
    for(const [id,x,z,yaw,,vx,vz,y,qx,qy,qz,qw,...body] of rows){
@@ -254,8 +255,8 @@ export function createField({course,laps,bots,level=0}){
      if(old&&seq!==undefined&&old.seq===seq)continue
      const key=body[6]+':'+settings,epoch=body[40]
      const next={model:old?.key===key?old.model:tune(vehicles[body[6]]??vehicles[0],settings),key,seq,p:new V(x,y,z),q:new Q(qx,qy,qz,qw).normalize(),
-       epoch,yaw,v:new V(vx,body[41]??0,vz).clampLength(0,36),omega:new V(0,clamp(turn,-8,8),0),parked:!!parked,age:0,fresh:old&&old.epoch!==epoch?2:old?.fresh??0}
-     peers.set(id,reconcile(old,next,.03))
+       epoch,yaw,v:new V(vx,body[41]??0,vz).clampLength(0,36),omega:new V(0,clamp(turn,-8,8),0),parked:!!parked,age:0,stamp:body[42],delay:old?.delay??createDelay(),fresh:old&&old.epoch!==epoch?2:old?.fresh??0}
+     peers.set(id,reconcile(old,next,.03+next.delay(next.stamp,now)))
    }
  }
  function items(fx,list,big,cogs={}){
@@ -272,10 +273,11 @@ export function createField({course,laps,bots,level=0}){
  // What the others see: sparks, a boost, a stunt.
  const looks=()=>Object.fromEntries(field.map(car=>[car.id,car.kart.look]))
  // One row per car, in the format the players' browsers send.
- const rows=()=>field.map(({id,sim,car,settings,epoch,...o},i)=>{
+ const rows=(at=0)=>field.map(({id,sim,car,settings,epoch,...o},i)=>{
    const seq=field[i].seq=(field[i].seq+1)%10000
    return [id,sim.p.x,sim.p.z,sim.yaw,sim.v.length(),sim.v.x,sim.v.z,sim.p.y,...sim.q.toArray(),sim.steer,sim.spin,...sim.wheels.map(w=>w.length),
-     car,...settings,sim.omega.y,0,seq,...sim.wheels.map(w=>w.spin),epoch,sim.v.y].map(v=>+v.toFixed(5))
+     car,...settings,sim.omega.y,0,seq,...sim.wheels.map(w=>w.spin),epoch,sim.v.y,at].map(v=>+v.toFixed(5))
  })
- return {step,hear,items,rows,looks,field,go(){racing=true},news:()=>news.splice(0),get time(){return time}}
+ function drop(id){const at=field.findIndex(car=>car.id===id);if(at>=0)field.splice(at,1)}
+ return {step,hear,drop,items,rows,looks,field,go(){racing=true},news:()=>news.splice(0),get time(){return time}}
 }

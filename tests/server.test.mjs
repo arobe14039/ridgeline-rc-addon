@@ -47,6 +47,23 @@ test('server',async t=>{
      assert.equal(await count(),1);assert.equal(alive.readyState,WebSocket.OPEN)
      alive.close();gone.terminate()
    })
+   await t.test('keeps a race for whoever lost the connection, for a while',async()=>{
+     const open=async more=>{const s=new WebSocket('ws://127.0.0.1:'+port+'/?room=held&mode=race&'+more);s.news=[];s.on('message',m=>{m=JSON.parse(m);if(m.race)s.news.push(m.race);if(m.revision!==undefined)s.revision=m.revision});await once(s,'open');return s}
+     const until=async f=>{for(let i=0;i<200&&!f();i++)await wait(25);assert.ok(f())}
+     const say=(s,race)=>s.send(JSON.stringify({revision:s.revision,race}))
+     const a=await open('seat=seat-aaaaaaaa&page=page-one');await until(()=>a.news.length)
+     say(a,{extra:0});say(a,{setup:[0,0,0,0],ready:true});await until(()=>a.news.at(-1).phase==='load')
+     // The new connection comes before the old one is known to be dead.
+     const b=await open('seat=seat-aaaaaaaa&page=page-one');await until(()=>b.news.length)
+     assert.equal(b.news[0].phase,'load');assert.equal(b.news.at(-1).drivers.length,1);await until(()=>a.readyState===3)
+     b.terminate();await wait(100)
+     const c=await open('seat=seat-aaaaaaaa&page=page-two');await until(()=>c.news.length);assert.notEqual(c.news[0].phase,'lobby')
+     c.terminate();await wait(100)
+     const d=await open('seat=seat-bbbbbbbb');await until(()=>d.news.length);assert.equal(d.news[0].phase,'lobby','a stranger starts afresh')
+     say(d,{extra:0});say(d,{setup:[0,0,0,0],ready:true});await until(()=>d.news.at(-1).phase==='load')
+     d.close(4001);await wait(100)
+     const e=await open('seat=seat-bbbbbbbb');await until(()=>e.news.length);assert.equal(e.news[0].phase,'lobby','left on purpose');e.close()
+   })
    const last=new WebSocket('ws://127.0.0.1:'+port+'/?room=end');await once(last,'open')
    const hung=once(last,'close'),left=once(server,'exit')
    server.kill('SIGTERM')

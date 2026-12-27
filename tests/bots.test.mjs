@@ -29,7 +29,7 @@ test('a full grid races '+tracks[course].name+' in the '+cups[cup].name,()=>{
    assert.ok(c.recoveries<=2,c.name+' recovered '+c.recoveries+' times')
    assert.deepEqual(news.filter(n=>n[0]===c.id).map(n=>n[1]),Array.from({length:laps*gates.length+1},(_,i)=>i+1))
  }
- assert.equal(f.rows()[0].length,54);assert.ok(f.rows().flat().every(Number.isFinite))
+ assert.equal(f.rows()[0].length,55);assert.ok(f.rows().flat().every(Number.isFinite))
 })
 test('they push when a player is ahead, ease off when far in front, and can be shoved',()=>{
  const run=gates=>{
@@ -52,7 +52,7 @@ test('they push when a player is ahead, ease off when far in front, and can be s
 function room(){
  let time=1e6,ids=100,on
  const sent=[],r={course:1,drivers:new Set()}
- const crew=h=>{on=h;return Object.fromEntries(['warm','load','go','hear','items','stop','close'].map(k=>[k,(...a)=>{if(k!=='hear'&&k!=='items')sent.push([k,...a])}]))}
+ const crew=h=>{on=h;return Object.fromEntries(['warm','load','go','hear','items','drop','stop','close'].map(k=>[k,(...a)=>{if(k!=='hear'&&k!=='items')sent.push([k,...a])}]))}
  const race=createRace(r,{now:()=>time,move:c=>{r.course=c},crew,hire:()=>++ids})
  return {r,race,sent,get on(){return on},
    join(id){const s={id,name:'D'+id,state:null,lastUpdate:0};r.drivers.add(s);race.join(s,'seat-token-'+id);return s},
@@ -98,6 +98,22 @@ test('a player who joins during the cup replaces the last computer driver',()=>{
  for(const s of [a,late])t.race.message(s,{setup:[0,0,0,0],ready:true})
  assert.equal(t.bots.length,6);assert.ok(!t.bots.some(d=>d.id===last));assert.equal(t.rows.length,8)
  assert.equal(t.sent.findLast(m=>m[0]==='load')[1].bots.length,6)
+})
+test('a player who arrives during a race drives on for the last computer driver',()=>{
+ const t=room(),a=t.join(1)
+ t.race.message(a,{setup:[0,0,0,0],ready:true});const ids=begin(t,[a]).bots.map(b=>b.id)
+ t.wait(20000);ids.forEach((id,i)=>{if(i<6)t.on.gates([[id,1,9000+i],[id,2,15000]])});t.on.gates([[ids[6],1,16000]])
+ const last=t.rows.find(d=>d.id===ids[6]),late=t.join(2)
+ assert.equal(t.rows.find(d=>d.id===2).racing,false,'not before the course is ready')
+ t.race.message(late,{drive:true})
+ const row=t.rows.find(d=>d.id===2)
+ assert.deepEqual([row.racing,row.gates,row.slot,row.car,row.took],[true,1,last.slot,last.car,last.name])
+ assert.deepEqual(row.setup,last.setup)
+ assert.equal(t.rows.length,8);assert.ok(!t.bots.some(d=>d.id===last.id));assert.deepEqual(t.sent.at(-1),['drop',last.id])
+ t.race.message(late,{gate:2,at:20000});assert.equal(t.rows.find(d=>d.id===2).gates,2)
+ // Too late for the next one: the race is nearly over.
+ ids.slice(0,6).forEach(id=>finish(t,[id],50000));const third=t.join(3);t.race.message(third,{drive:true})
+ assert.equal(t.rows.find(d=>d.id===3).racing,false)
 })
 test('the host can race without them, and a race goes on when they fail or cannot all run',()=>{
  const t=room(),a=t.join(1),b=t.join(2)
@@ -154,4 +170,11 @@ test('on every level computer drivers slide, do stunts and gain real speed from 
    // Either clearly faster than before the strip, or well past the car's own top speed.
    assert.ok(gains.length&&gains.reduce((a,b)=>a+b)/gains.length>.05,'level '+level+' gains '+gains)
  }
+})
+
+test('a car that a player takes over leaves the road',()=>{
+ const f=createField({course:1,laps:1,bots:team(3,[7])});f.go()
+ for(let i=0;i<90;i++)f.step()
+ f.drop(2);f.drop(99);for(let i=0;i<90;i++)f.step()
+ assert.deepEqual(f.rows().map(r=>r[0]),[1,3])
 })

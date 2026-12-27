@@ -20,6 +20,10 @@ export function speedText(metres){
 export function distanceText(units){
  return current==='mph'?Math.round(units*DISPLAY/.3048/5)*5+' ft':Math.round(units*DISPLAY)+' m'
 }
+// Rope, cable and flying height, to the foot or a tenth of a meter.
+export function lengthText(units){
+ return current==='mph'?Math.round(units*DISPLAY/.3048)+' ft':(units*DISPLAY).toFixed(1)+' m'
+}
 export function toggleSpeedUnit(){
  current=current==='mph'?'kmh':'mph'
  try{localStorage.setItem(KEY,current)}catch{}

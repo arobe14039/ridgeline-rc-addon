@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import {events,eligible,Lap,Watch,FAULT,medalOf,goalOf,saveBest,loadBest} from '../ridgeline/app/trials.js'
 import {STEP} from '../ridgeline/app/physics.js'
 import {fleet,racer,midget,gymkhana,sportsman,kdx,tallorder,cragjack,baron,skitter,comet} from '../ridgeline/app/models.js'
-import {pen,createStage} from '../ridgeline/app/stagekit.js'
+import {pen,createStage,bendAt,formAt} from '../ridgeline/app/stagekit.js'
+import {stages} from '../ridgeline/app/stages.js'
 const trials=events.filter(e=>e.offroad),event=trials[0]
 const at=(gate,along,across=0,y=0)=>({p:{x:gate.x+gate.dx*along-gate.dz*across,y:gate.y+.5+y,z:gate.z+gate.dz*along+gate.dx*across},q:{x:0,y:0,z:0,w:1},steer:0,model:fleet[0],wheels:Array(4).fill({length:.3})})
 const cross=(lap,gate)=>{lap.step(at(gate,-.1));return lap.step(at(gate,.1))}
@@ -94,4 +95,31 @@ test('drivers line up behind the first checkpoint',()=>{
    assert.ok(along<-1.5&&along>-4)
    assert.ok(-Math.sin(start.a)*g.dx-Math.cos(start.a)*g.dz>.99,'facing it')
  }
+})
+test('every bend is wide enough to drive without stopping',()=>{
+ for(const {id,path} of stages)for(let i=2;i<path.length-2;i++){
+   const a=path[i-2],b=path[i+2],turn=Math.abs(Math.atan2(Math.sin(b.a-a.a),Math.cos(b.a-a.a))),long=Math.hypot(b.x-a.x,b.z-a.z)
+   assert.ok(turn<1e-6||long/turn>7.4,`${id} turns with a radius of ${(long/turn).toFixed(1)} at ${b.x.toFixed(0)},${b.z.toFixed(0)}`)
+ }
+})
+test('each trial has its own obstacles',()=>{
+ // What every trial is joined up with.
+ const plain=new Set(['bearer','post','none','plank','slab','sandbed','board','book','traybake','rulerwood','block','cinder','beech','raceway'])
+ for(const course of [0,1,2,4]){
+   const kinds=stages.filter(s=>s.course===course).map(s=>new Set(s.pieces.filter(o=>o.type!=='tip'&&(!plain.has(o.look)||o.mode||o.form)).map(o=>[o.type,o.look,o.form,o.mode,o.lengthwise].join())))
+   for(const own of kinds)assert.ok([...own].filter(k=>kinds.every(o=>o===own||!o.has(k))).length>=3,[...own].join(' '))
+ }
+})
+test('bends, waves and domes meet the boards around them',()=>{
+ const {pieces,path}=pen({x:3,z:5,a:.4,y:2,skin:{deck:'board'}}).gate().run(3).bend(1,90,{r:9,rise:1}).sheet(6,'eggs',.4).sheet(8,'ribbon',1).bend(-1,60,{r:9}).run(2).gate().done()
+ const kit=createStage([{id:'t',course:3,pieces,path}]),h=kit.over(()=>0)
+ for(const p of path.slice(0,-1))assert.ok(Math.abs(h(p.x,p.z,99)-p.y)<.75,JSON.stringify([p.x,p.z,p.y,h(p.x,p.z,99)]))
+ for(const o of pieces.filter(o=>o.type==='arc'))for(const u of [-1,1]){
+   const a=bendAt(o,0,u),b=bendAt(o,1,u)
+   assert.ok(Math.abs(a.y-o.y)<1e-9&&Math.abs(b.y-o.y-o.rise)<1e-9)
+   const m=bendAt(o,.5,u);assert.ok(Math.abs(h(m.x,m.z,99)-m.y)<1e-6)
+   // The outside is higher.
+   assert.ok(bendAt(o,.5,-o.side).y>bendAt(o,.5,o.side).y+.1)
+ }
+ for(const o of pieces.filter(o=>o.type==='sheet'))for(const e of [-1,1])assert.ok(Math.abs(formAt(o,1,e*o.d/2))<1e-9)
 })

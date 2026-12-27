@@ -1,11 +1,58 @@
 # Changelog
 
-## 1.104.1
+## 1.108.0
 
-**Scenery takes much less graphics memory on Low and Medium.**
+**Lighter scenery on phones, tablets and laptops.**
 
-- Phones, tablets and laptops now draw the scenery with compressed pictures that the graphics chip reads directly. On Medium the Backyard needs about half the graphics memory it did, and the home screen about a third less. It looks the same. High and Ultra keep the original pictures.
+- Low and Medium draw the scenery with compressed pictures that the graphics chip reads directly. On Medium the Backyard needs about half the graphics memory it did, and the home screen about a third less.
+- Ground far away is drawn with fewer triangles. The Backyard draws about half as much on Medium, and Red Rock Pass about a quarter less.
+- Both look the same as before. High and Ultra keep the original pictures.
 - The first lightning strike on Red Rock Pass no longer loads during the drive.
+
+## 1.107.1
+
+**Bug fixes from playing through the whole game.**
+
+- Cars are no longer fired high into the air when a loose object ends up under them, or when they hit a step at full speed.
+- After a game update or a restart, your room comes back on the course you were on. It used to move everyone to the Kitchen.
+- An update no longer reloads the game while you are typing or in the middle of a trial.
+- If your vehicle lies on its roof, a hint tells you which button puts it back on its wheels.
+- Towing and lifting show the other driver’s name instead of a number, and cable lengths follow your MPH or KM/H setting.
+- Closing the sign-in window while it was busy could stop the game or open the window again. Fixed.
+- Driver names on the map no longer hide under your own arrow.
+
+## 1.107.0
+
+**Backyard Supercross, a new track built for races.**
+
+- The second race of both the Speed Cup and the Truck Cup now runs on a dirt track of its own, dug through the garden. It has banked bends, four rollers in a row, a tabletop, a long leap off a mound, a steep brick bend and a raised deck.
+- A stump splits the road. Go left for item boxes, or right for a boost pad and a ramp.
+- Garden gnomes and rubber ducks watch from wooden stands, and hop as you come past. A sprinkler sweeps over the lawn, ducks drift round a paddling pool, and flags, grass and butterflies move in the wind.
+- The Backyard Scramble stays in free roam, with its time trial and best times.
+
+
+## 1.106.0
+
+**Smoother online races, and no more lost places.**
+
+- Other cars glide where they used to freeze and jump on a phone or a slow connection. They are drawn much closer to where they really are, also in bends, and a short hiccup no longer turns a moving car into a wall.
+- Lost your connection? The car keeps driving, the game reconnects by itself within seconds, and you are back in the same race with your place and points. This also works when the connection dies without a word, as when a phone changes networks, and when everybody drops out at once.
+- Arrive during a race and you drive right away: you take over the last computer driver, with its car, place and points.
+- Mice, vacuums and rubber bands on the road line up with the cars they hit on a slow connection.
+- Two drivers who push against each other no longer drive through one another when the connection is slow.
+
+## 1.105.0
+
+**New layouts for all twelve offroad trials, with obstacles you will not see twice on a course, and a camera that never loses you.**
+
+- No more 90 degree turns. Every trial now sweeps through wide, banked bends that you can drive without stopping.
+- More than 30 new obstacles. No two trials on a course share the same set:
+  - Red Rock Pass: railway ties, an ore sluice, spoil heaps and powder kegs on Prospector’s Trail; a twisted span, humped rails and a swaying rope bridge on Broken Trestle; twin tree trunks and a rubble ridge on Devil’s Ladder.
+  - Kitchen: an egg tray and stacked plates on Chopping Block; copper pipes, upturned bowls and a wire rack on Sink or Swim; a steel ladder, chocolate rocks and cake steps on Tower of Books.
+  - Playroom: a wavy ruler, balls and jigsaw pieces on Toy Box Trail; a xylophone, trampolines, a tent and spring coils on Shelf Life; uneven block towers and castle battlements on Block Party.
+  - Backyard: tree stumps, slats and tyres on Timber Yard; grass moguls, a gutter and pipe rungs on Frame Twister; a shingle roof to come down on The Widowmaker.
+- The camera rises over anything between it and your vehicle, and starts before a steep way down begins. It goes round thick posts. This works in free roam and races too.
+- Medal times fit the new layouts, and trial times start fresh.
 
 ## 1.104.0
 
