@@ -3,6 +3,7 @@
 // No renderer or DOM imports, and nothing here may import physics.js.
 import {tracks,roadSpot,roadHalf,aside,Tracker,progress} from './race.js'
 import {LAST,knocks} from './effects.js'
+import {CLOCK} from './clock.js'
 import {playHeight} from './playroom.js'
 export {LAST}
 const {hypot,sin,cos,atan2,min,max,abs,PI}=Math
@@ -412,7 +413,8 @@ export function createItems({course,pace,level=0,open=true,random=Math.random}){
          ...c.fx.pull&&{to:c.to.car.id},
          fx:Object.fromEntries(Object.entries(c.fx).map(([k,t])=>[k,Math.max(1,Math.round(t-now))]))}]))
      }
-     if(full||moving||movers.length)out.movers=movers.map(m=>[m.id,m.kind,m.x,m.y,m.z,m.a??0,m.prey?m.prey.car.id:-(m.hunts??0)].map(short))
+     // `at` tells the browsers how old the news is.
+     if(full||moving||movers.length)out.at=now%CLOCK,out.movers=movers.map(m=>[m.id,m.kind,m.x,m.y,m.z,m.a??0,m.prey?m.prey.car.id:-(m.hunts??0)].map(short))
      if(news.length&&!all)out.news=news.splice(0)
      if(!all){moving=movers.length>0;dirty=false}
      return Object.keys(out).length?out:null

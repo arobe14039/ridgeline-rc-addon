@@ -17,8 +17,8 @@ const make=(tag,className,...parts)=>{
 // Cars pass through a car that has just been put back on the road.
 const PHANTOM=2000
 
-export function createRacing({guest,account,names,notes,card,thumb,send,choose,place,sound,open,leave,split,copyLink,code,selection,change,builder,model,kart,cheer}){
- let info=null,self=0,host=false,startAt=null,shown=null,beeps=0,arriving=0
+export function createRacing({guest,account,names,notes,card,thumb,send,choose,place,sound,open,leave,split,copyLink,code,selection,change,builder,model,kart,cheer,linked}){
+ let asked='',info=null,self=0,host=false,startAt=null,shown=null,beeps=0,arriving=0
  let passed=0,sent=0,crossings=[],last=null,missed=false,tracker=null,safe=0,wrong=0,off=0,tipped=0,phantom=0,tries=0
  let ranks=[],rankClock=0,note='',call=null,callUntil=0,finished=false,unheard=0,running='',watching=null,key='',rush=null,nav={},stray=0,flash=-1,late=0,still=0,far=0,spotted=0,gone=false
  const stage=$('raceStage'),body=document.body
@@ -61,7 +61,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
  function begin(mine){
    passed=mine?.gates??0;crossings=Array(passed).fill(0);sent=passed
    last=null;missed=false;tries=0;finished=mine?.time!=null;safe=passed&&!air()?gateAt(track(),passed-1):0
-   tracker=air()?null:new Tracker(track());rush=air()?new Rush(track()):null;nav={lost:true};stray=0;flash=-1;wrong=off=tipped=late=still=spotted=0;gone=false;kart.catchup=0;note='';beeps=0;startAt=null;phantom=0
+   tracker=air()?null:new Tracker(track());rush=air()?new Rush(track()):null;nav={lost:true};stray=0;flash=-1;wrong=off=tipped=late=still=spotted=0;gone=false;kart.catchup=0;note=null;beeps=0;startAt=null;phantom=0
    if(mine?.racing)place(air()?airSpot(track(),passed,mine.slot):passed?roadSpot(track(),respawnAt(track(),passed,safe)):grid(track(),mine.slot))
  }
  function receive(next,id,lag,isHost){
@@ -69,6 +69,9 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    const back=self&&self!==id
    info=next;self=id;host=isHost
    const mine=me(),{phase}=info
+   // Arrived in the middle of a race: drive along, if there is a car free.
+   if(phase==='lobby')asked=''
+   else if(mine&&!mine.racing&&['load','count','race'].includes(phase)&&asked!==info.cup+':'+info.round){asked=info.cup+':'+info.round;send({drive:true})}
    // A lost connection comes back under a new id. Repeat what got lost.
    if(back&&mine){sent=min(sent,mine.gates);if(phase==='race')flush()}
    // A new race, a new round, or back after a lost connection.
@@ -86,12 +89,14 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
      }else if(mine.car!==selection()&&(before.cup!==info.cup||performance.now()-picked>800)){builder.close();making='cars';chosen=null;choose(mine.car)}
      const slot=info.drivers.filter(d=>d.id).indexOf(mine)
      if(now!==running||before?.phase!=='lobby')place(grid(trackOf(cup().races[0]),slot))
-   }else if(now.endsWith('race')&&(now!==running||!before)){
+   }else if(now.endsWith('race')&&(now!==running||!before||mine?.racing&&!before.drivers.find(d=>d.id===self)?.racing&&!back)){
      if(mine?.racing){parts=mine.setup??[...FACTORY];choose(mine.car,true)}
      begin(mine);arriving=phase==='load'?3:0
+     if(mine?.took){phantom=performance.now()+PHANTOM;watching=null;announce('You take over from '+mine.took,2.6,'good')}
    }
    running=now
-   if((phase==='count'||phase==='race')&&startAt===null&&info.clock!==null)startAt=performance.now()-info.clock-lag*500
+   // News can only be late, never early, so the earliest start is the right one.
+   if((phase==='count'||phase==='race')&&info.clock!==null&&(startAt===null||!passed&&!finished))startAt=min(startAt??Infinity,performance.now()-info.clock-lag*500)
    if(mine?.time!=null&&!finished)finished=true
    if(before?.phase!==phase)change(phase)
    draw()
@@ -234,10 +239,10 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    $('raceLap').textContent=mine?.racing?'LAP '+lapOf(max(1,passed))+' / '+laps:'WATCHING'
    const elapsed=mine?.time??(finished&&crossings.length===finishOf(race())?crossings.at(-1)/1000:startAt===null?0:max(0,(now-startAt)/1000))
    $('raceTime').textContent=clock(elapsed)
-   const text=info.phase==='load'?info.drivers.some(d=>d.racing&&!d.bot&&!d.loaded&&d.id!==self)?'Waiting for all drivers':'Setting up the grid':info.phase==='count'?tip():!mine?.racing?'You join in the next race':
+   const text=!linked()?'Connection lost. Trying again':info.phase==='load'?info.drivers.some(d=>d.racing&&!d.bot&&!d.loaded&&d.id!==self)?'Waiting for all drivers':'Setting up the grid':info.phase==='count'?tip():!mine?.racing?'You join in the next race':
      info.closing!==null&&!finished?'Race ends in '+max(0,Math.ceil((closeAt-now)/1000))+' s':
      finished?'Waiting for the others':missed?(air()?'Missed a hoop. ':'Missed a checkpoint. ')+hint():wrong>1?'Wrong way':off>.5?'Off the track. '+hint():rush?.draft>.5?'Slipstream':''
-   if(text!==note){note=text;$('raceNote').textContent=text;$('raceNote').dataset.tone=missed||wrong>1||off>.5?'bad':''}
+   if(text!==note){note=text;$('raceNote').textContent=text;$('raceNote').dataset.tone=!linked()||missed||wrong>1||off>.5?'bad':''}
    const rows=ranks.map((id,i)=>[id,i,info.drivers.find(d=>(d.id||'gone-'+d.slot)===id)]).filter(r=>r[2])
    const mark=rows.map(([id,i,d])=>id+d.name+(d.time!==null)).join()
    if(mark!==key){
