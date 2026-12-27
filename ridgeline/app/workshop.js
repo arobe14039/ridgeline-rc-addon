@@ -5,7 +5,7 @@ import {poles} from './props.js'
 import {stock} from './pantry.js'
 const {sin,cos,PI}=Math
 
-export function furnish({shadow,part,endPart,scene,patches,box,mat,add,paint,ring,cylinder,shade,foil,cream,card,dark,red,blue,yellow,rand,larder,bakes}){
+export function furnish({ground,lamplit,shadow,part,endPart,scene,patches,box,mat,add,paint,ring,cylinder,shade,foil,cream,card,dark,red,blue,yellow,rand,larder,bakes}){
  const porcelain=mat(0xfff8df,{roughness:.17}),ink=mat(0x15395a),mint=mat(0x73cbbb,{roughness:.23})
  const orange=mat(0xfa5617),rubber=mat(0x1d2224),steel=mat(0xb1b9b9,{metalness:.72,roughness:.32})
  const glow=mat(0xffefb2,{emissive:0xffab49,emissiveIntensity:2.1})
@@ -66,7 +66,7 @@ export function furnish({shadow,part,endPart,scene,patches,box,mat,add,paint,rin
      const p=cupPath[i]
      if(Math.abs(p.x)<3&&Math.abs(p.z-44)<2)continue
      c.save();c.translate(p.x,p.z);c.rotate(Math.atan2(p.dz,p.dx))
-     c.fillStyle='#fff4ca'
+     c.fillStyle='#ffb81f'
      for(let j=0;j<3;j++){
        c.beginPath();c.moveTo(0,-1);c.lineTo(.55,0);c.lineTo(0,1);c.lineTo(.38,1);c.lineTo(.93,0);c.lineTo(.38,-1);c.fill();c.translate(.72,0)
      }
@@ -80,7 +80,7 @@ export function furnish({shadow,part,endPart,scene,patches,box,mat,add,paint,rin
    }
  })
  race.flipY=false;race.anisotropy=8
- const road=grain(mat(0xffffff,{map:race,roughness:.8,alphaTest:.5}),{scale:4.6,tone:.1,bump:.016,gloss:.2,vary:true})
+ const road=lamplit(grain(mat(0xffffff,{map:race,roughness:.8,alphaTest:.5}),{scale:4.6,tone:.1,bump:.016,gloss:.2,vary:true}))
  const surfaces=[mat(0xfff5e5,{map:speckle,bumpMap:speckle,bumpScale:.033,roughness:.97}),road,
    mat(0xffffff,{map:cloth,bumpMap:cloth,bumpScale:.048})]
  patches.forEach(({x,z,w,d,cols,rows,data},i)=>{
@@ -233,6 +233,16 @@ export function furnish({shadow,part,endPart,scene,patches,box,mat,add,paint,rin
      g.computeVertexNormals()
      const m=colors[j%4];m.side=T.DoubleSide;add(g,m,x,y,z)
    }
+ }
+ // Crumbs of toast swept to the edges of the road.
+ {
+   const g=new T.DodecahedronGeometry(1,0),m=new T.MeshStandardMaterial({roughness:.9}),n=520,crumbs=new T.InstancedMesh(g,m,n),o=new T.Object3D(),tint=new T.Color()
+   for(let i=0;i<n;i++){
+     const p=cupPath[Math.floor(rand()*cupPath.length)],d=(rand()<.5?-1:1)*(2.3+1.9*rand()**.6),x=p.x-p.dz*d,z=p.z+p.dx*d,s=.035+.11*rand()**3
+     o.position.set(x,ground(x,z)+s*.3+.012,z);o.rotation.set(rand()*7,rand()*7,rand()*7);o.scale.set(s*1.4,s*.8,s);o.updateMatrix();crumbs.setMatrixAt(i,o.matrix)
+     crumbs.setColorAt(i,tint.set([0xe0a75c,0xb9752f,0xf0cb8a,0x8f5524][i%4]))
+   }
+   crumbs.receiveShadow=true;crumbs.frustumCulled=false;scene.add(crumbs)
  }
  return {settle}
 }

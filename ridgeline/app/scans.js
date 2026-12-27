@@ -24,11 +24,25 @@ export function picture(file,color){
  pictures.set(file,map)
  return map
 }
+// Seconds on the course's clock. Plants bend in the wind by it.
+export const breeze={value:0}
 // Light leaves the same from both sides. `up` turns them towards the sky.
-export function leafy(m,up=0){
- m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
-   normal=normalize(normal*faceDirection+${up.toFixed(2)}*(viewMatrix*vec4(0.,1.,0.,0.)).xyz);`)}
- m.customProgramCacheKey=()=>'leafy'+up
+// `bend`: how far a plant one unit tall leans, for scans that stand on y = 0.
+export function leafy(m,up=0,bend=0){
+ m.onBeforeCompile=s=>{
+   if(bend){
+     s.uniforms.breeze=breeze
+     s.vertexShader='uniform float breeze;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+       #ifdef USE_INSTANCING
+       {vec3 root=instanceMatrix[3].xyz;float tall=max(0.,position.y);
+        float gust=.6+.4*sin(breeze*.37+root.x*.03+root.z*.05);
+        transformed.xz+=${bend.toFixed(3)}*gust*tall*(vec2(.8,.5)*sin(breeze*1.5+root.x*.21+root.z*.17)+vec2(-.3,.45)*sin(breeze*3.7+root.z*.6+position.x*5.)+.25*vec2(sin(breeze*8.+position.z*30.),cos(breeze*7.+position.x*30.)));}
+       #endif`)
+   }
+   s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
+   normal=normalize(normal*faceDirection+${up.toFixed(2)}*(viewMatrix*vec4(0.,1.,0.,0.)).xyz);`)
+ }
+ m.customProgramCacheKey=()=>'leafy'+up+'/'+bend
  return m
 }
 function surface(p){
@@ -36,7 +50,7 @@ function surface(p){
  if(!materials.has(key)){
    const m=new T.MeshStandardMaterial({map:p.map?picture('scan-'+p.map+'.webp',true):null,normalMap:p.bumps?picture('scan-'+p.map+'-n.webp'):null,
    roughness:p.rough??.8,metalness:p.metal??0,alphaTest:p.cut?.5:0,side:p.cut||p.two?T.DoubleSide:T.FrontSide,color:new T.Color().setScalar(p.cut?1.5:1)})
-   materials.set(key,p.cut?leafy(m):m)
+   materials.set(key,p.cut?leafy(m,0,.07):m)
  }
  return materials.get(key)
 }
@@ -60,6 +74,12 @@ export function parts(name){
 // Runs `fill` once the shapes are here: at once when this course was the first
 // one loaded, a moment later after a change of course.
 export function whenScanned(fill,file='scans.bin'){loaded.has(file)?fill():load(file).then(fill).catch(e=>console.error('Scans unavailable',e))}
+// Highest point of a scan once it stands at a place, for what sits on top.
+export function peak(name,{x,y,z,s,a=0,rx=0,rz=0}){
+ const m=new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,a,rz,'YXZ')),new T.Vector3(s,s,s)),v=new T.Vector3(),best=new T.Vector3(0,-1e9,0)
+ for(const {geometry} of parts(name))for(let i=0;i<geometry.attributes.position.count;i++)if(v.fromBufferAttribute(geometry.attributes.position,i).applyMatrix4(m).y>best.y)best.copy(v)
+ return best.toArray()
+}
 // Copies of a scan standing about: [{x, y, z, s, a, rx, rz}], s is the longest side.
 const SQUARE=48
 export function stand(scene,name,places,{shadow=true}={}){

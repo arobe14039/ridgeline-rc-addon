@@ -161,7 +161,7 @@ setInterval(()=>{if(!window.paused)tick(window.rush??1)},16)`
  await layout(ann,[[1280,720],[800,600]],'results');await layout(bo,[[390,844],[844,390]],'results',true)
  for(const page of [ann,bo,cy])await page.evaluate(()=>document.querySelector('.rgo:not(.wait)')?.click())
  // ---- The next track, now with three cars
- for(const page of [ann,bo,cy])await page.waitForFunction(()=>state().course===4&&state().others===2&&state().live)
+ for(const page of [ann,bo,cy])await page.waitForFunction(()=>state().course===6&&state().others===2&&state().live)
  assert.match(await text(ann,'#mode'),/SPEED CUP 2\/4/)
  assert.equal(await cy.evaluate(()=>state().watching),null)
  await ann.waitForTimeout(1500);await shot(cy,'second-track')
@@ -169,7 +169,7 @@ setInterval(()=>{if(!window.paused)tick(window.rush??1)},16)`
  await ann.evaluate(()=>window.rush=2)
  await ann.waitForTimeout(2500)
  await ann.reload();await ann.waitForFunction(()=>window.tick)
- await ann.waitForFunction(()=>state().course===4&&state().live&&/LAP/.test(document.querySelector('#raceLap').textContent))
+ await ann.waitForFunction(()=>state().course===6&&state().live&&/LAP/.test(document.querySelector('#raceLap').textContent))
  // The home screen offers the mode, and free roam is untouched.
  const home=await open('Di',{},'/')
  await home.waitForSelector('#hrace')

@@ -71,6 +71,19 @@ export function planks(material,{width=5,long=46,tone=.2}={}){
  material.customProgramCacheKey=()=>'planks'+[width,long,tone]+key
  return material
 }
+// Warm circles of lamp light on a grained surface, for lamps that hang too high
+// to be worth a light source. spots: [x, z, radius].
+export function pools(material,spots,{color=[1.,.56,.2],strength=.9}={}){
+ const before=material.onBeforeCompile,key=material.customProgramCacheKey(),n=v=>v.toFixed(3)
+ material.onBeforeCompile=(s,gl)=>{
+   before.call(material,s,gl)
+   s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+    float poolLight=0.;${spots.map(([x,z,r])=>`{float d=length(grainPos.xz-vec2(${n(x)},${n(z)}))/${n(r)};poolLight+=smoothstep(1.05,.55,d)*(1.-.45*d*d);}`).join('')}
+    reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(${color.map(n)})*poolLight*${n(strength)};`)
+ }
+ material.customProgramCacheKey=()=>'pools'+spots+color+strength+key
+ return material
+}
 // A photographed surface over a tinted material. The picture is evened out, so
 // the material's own color decides the tint; its alpha holds the height.
 // scale: repeats per unit, depth: relief. uv: follow the shape's own mapping.
@@ -85,6 +98,8 @@ export function photo(material,{map,scale=.16,depth=.1,uv=false,lawn=null}){
    s.fragmentShader=`uniform sampler2D photoMap${flat?',lawnMap':''};uniform float rich;varying vec3 photoPos,photoNormal;float photoHigh=.5,photoLawn=0.;
    vec4 photoAt(vec3 p,vec3 x,vec3 y,vec3 w){
     vec4 c=${pick((t,a)=>`textureGrad(${t},p.${a},x.${a},y.${a})`)};
+    // Banks are too steep for a picture laid from above.
+    ${flat?'if(w.y<.97){vec4 bank=mix(textureGrad(photoMap,p.xy,x.xy,y.xy),textureGrad(photoMap,p.zy,x.zy,y.zy),w.x/(w.x+w.z+1e-6));c=mix(bank,c,smoothstep(.1,.9,w.y));}':''}
     ${flat?'c=mix(c,textureGrad(lawnMap,p.xz*1.3,x.xz*1.3,y.xz*1.3),photoLawn);':''}
     return c;
    }
@@ -99,7 +114,10 @@ export function photo(material,{map,scale=.16,depth=.1,uv=false,lawn=null}){
     .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
     vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);
     if(rich>.5&&vViewPosition.z<26.*rich){
-      float hx=(photoAt(photoPos+photoX,photoX,photoY,photoW).a-photoTone.a)/.6,hy=(photoAt(photoPos+photoY,photoX,photoY,photoW).a-photoTone.a)/.6;
+      // Up close a pixel is far smaller than one of the picture's, and steps
+      // that small only show its 256 levels as terraces. Reach further then.
+      float reach=max(1.,3./(float(textureSize(photoMap,0).x)*max(length(photoX),length(photoY))+1e-6));
+      float hx=(photoAt(photoPos+photoX*reach,photoX,photoY,photoW).a-photoTone.a)/(.6*reach),hy=(photoAt(photoPos+photoY*reach,photoX,photoY,photoW).a-photoTone.a)/(.6*reach);
       vec3 r1=cross(sy,normal),r2=cross(normal,sx);float det=dot(sx,r1);
       float fade=1.-smoothstep(14.*rich,26.*rich,vViewPosition.z);
       normal=normalize(normal-sign(det)*(hx*r1+hy*r2)*${n(depth)}*fade/max(abs(det),1e-9));

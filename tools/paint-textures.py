@@ -26,31 +26,35 @@ def grade(rgb,color,tint=None):
  # Stronger colors, deeper middles, and a hint of warm light over cool shade.
  lum=np.array([.3,.59,.11],'float32');l=(rgb@lum)[...,None];c=l+(rgb-l)*(1+.55*color)
  # A tint is the color the thing should have: hues lean to it, light and dark stay.
- if tint is not None:t=np.array(tint[:3],'float32');c+=(l*t/(t@lum)-c)*tint[3]
+ if tint is not None:
+  t=np.array(tint[:3],'float32');c+=(l*t/(t@lum)-c)*tint[3]
+  if len(tint)>4:c=np.maximum(c,0)**(1/tint[4]);l=(c@lum)[...,None]
  mid=(l*(rgb.any(2,keepdims=True))).sum()/max(1,rgb.any(2).sum());c=mid+(c-mid)*(1+.08*color)
  return np.clip(c+np.array([.018,.004,-.022],'float32')*color*np.clip((l-mid)*4,-1,1),0,1)
 def paint(image,brush=5,color=1.,tint=None):
  a=np.asarray(image.convert('RGB')).astype('float32')/255;alpha=image.getchannel('A') if 'A' in image.getbands() else None
  solid=(a.max(2)>.03).astype('float32')
  if solid.mean()>.97:solid[:]=1
- out=strokes(a,solid,brush);out=strokes(out,solid,max(2,round(brush*.7)))
+ out=strokes(strokes(a,solid,brush),solid,max(2,round(brush*.7))) if brush else a
  # Keep what is dark on purpose, such as seams, and do not paint over the gaps.
  out=grade(out,color,tint);out=np.where(solid[...,None]>0,out,a)
- done=Image.fromarray((out*255).round().astype('uint8')).filter(ImageFilter.UnsharpMask(1.2,70,2))
+ done=Image.fromarray((out*255).round().astype('uint8'))
+ if brush:done=done.filter(ImageFilter.UnsharpMask(1.2,70,2))
  if alpha is not None:done.putalpha(alpha)
  return done
 # Relief to match: broad forms stay at half strength, grain goes.
 def smooth(image,r=2.2):
  a=np.asarray(image.convert('RGB').filter(ImageFilter.GaussianBlur(r))).astype('float32');return Image.fromarray((128+(a-128)*np.array([.55,.55,1],'float32')).clip(0,255).round().astype('uint8'))
 # What a whole folder gets. brush: size at 1024 pixels, color: strength, and
-# maybe a tint (red, green, blue, how much). First match wins.
+# maybe a tint (red, green, blue, how much, and maybe a gamma to lift dark ones). First match wins.
 GREEN=(.20,.44,.09,.62)
 LOOKS=[
- (r'baseball|football|lubricant|leather-cleaner|cleaner-tin|compost|spray-paint|measuring|lifeboat|clamp',2,.5),   # print stays sharp
+ (r'lubricant|leather-cleaner|cleaner-tin|compost|spray-paint|measuring|lifeboat|clamp',0,.5),    # lettering: color only
+ (r'baseball|football',2,.5),
  (r'sprig|searsia|nettle|shrub|weed|rooibos|fern|potted-plant-0[12]-1',4,.9,GREEN),
  (r'periwinkle|gazania|ursinia|empodium|celandine|dandelion',3,1.3),
  (r'boulder|moon-rock',9,.8,(.52,.47,.46,.35)),(r'stump|branches',8,1,(.52,.33,.18,.4)),
- (r'planter-box',2,.35,(.62,.40,.22,.2)),(r'trash-can',5,.9,(.50,.56,.60,.5)),
+ (r'planter-box',2,.35,(.62,.40,.22,.2)),(r'trash-can',5,.9,(.50,.56,.60,.5,1.7)),
  (r'crate|bench|ladder|stool|bucket|wicker|broom|table-chair',6,1.2,(.62,.36,.17,.35)),
  (r'planter-pot|potted-plant',7,1.1,(.78,.36,.18,.5)),(r'gnome|duck|spino|shark|hat|boots|torch|mallet|dogbowl',4,1),(r'.',5,.9)]
 if __name__=='__main__':
@@ -62,7 +66,9 @@ if __name__=='__main__':
  for f in sorted(Path(src).glob('scan-*.webp')):
   name=f.stem[5:]
   if rest and not re.search(rest[0],name):continue
+  # Shared pictures of the other courses carry many labels: name them to paint them.
+  if not rest and re.match('desert|kitchen|pantry|larder|hob|items',name):continue
   im=Image.open(f)
   if name.endswith('-n'):smooth(im,2.2*im.width/1024).save(Path(out)/f.name,quality=84,method=6);continue
   _,brush,color,*tint=next(k for k in LOOKS if re.search(k[0],name))
-  paint(im,max(2,round(brush*im.width/1024)),color,tint[0] if tint else None).save(Path(out)/f.name,quality=86,method=6,alpha_quality=82,exact=True)
+  paint(im,brush and max(2,round(brush*im.width/1024)),color,tint[0] if tint else None).save(Path(out)/f.name,quality=86,method=6,alpha_quality=82,exact=True)

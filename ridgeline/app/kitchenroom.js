@@ -100,6 +100,11 @@ void main(){
  #include <fog_fragment>
 }`
 
+// Where the lamps hang over a counter: [x, z, radius of the light on the worktop].
+export function pendants({x0,x1,z0,z1}){
+ const n=max(3,round((z1-z0)/70))
+ return Array.from({length:n},(_,i)=>[(x0+x1)/2,z0+(i+.5)*(z1-z0)/n,27])
+}
 // counter: {x0,x1,z0,z1} of the worktop the course is on. Returns update(time).
 export function kitchenRoom(scene,counter,{margin=82}={}){
  const x0=counter.x0-margin,x1=counter.x1+margin,z0=counter.z0-margin,z1=counter.z1+margin,mx=(x0+x1)/2,mz=(z0+z1)/2
@@ -367,9 +372,8 @@ export function kitchenRoom(scene,counter,{margin=82}={}){
    }
    wall=new T.Matrix4();list=hold
    // Enamel shades on long flexes.
-   const n=max(3,round(cd/70))
-   for(let i=0;i<n;i++){
-     const z=counter.z0+(i+.5)*cd/n,c=[0x2f7f7a,0xd9853a,0x2f7f7a][i%3]
+   for(const [i,[,z]] of pendants(counter).entries()){
+     const c=[0x2f7f7a,0xd9853a,0x2f7f7a][i%3]
      rod(iron,PLAIN,cx,62,z,.35,24);turned(c,METAL,[[1.6,9],[2.2,8.6],[3,6.6],[8,3.4],[11,0],[11.3,-.3],[10.4,-.2],[7.4,2.8],[0,5]],cx,46,z,32)
      turned(cream,METAL,[[10.9,-.4],[11.6,-.4],[11.6,.3],[10.9,.3]],cx,46,z,32);put(new T.SphereGeometry(3.1,16,10),0xffd9a0,LAMP,cx,47.4,z)
      lamps.push([new T.Vector3(cx,42,z),new T.Color(0xffa850).multiplyScalar(1.7)])

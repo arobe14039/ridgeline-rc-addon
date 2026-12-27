@@ -7,14 +7,14 @@ import {dressOffroad} from './offroadscape.js'
 import {basin,south,north} from './offroad.js'
 import {dressTrials} from './stagescape.js'
 import {byCourse} from './stages.js'
-import {grain,planks} from './surface.js'
+import {grain,planks,pools} from './surface.js'
 import {trafficCone} from './pantry.js'
 import {openLarder} from './larder.js'
 import {bakery} from './bakes.js'
 import {bringToLife} from './life.js'
 import {simmer} from './simmer.js'
 import {airClock} from './clutter.js'
-import {kitchenRoom} from './kitchenroom.js'
+import {kitchenRoom,pendants} from './kitchenroom.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -47,7 +47,7 @@ export function buildKitchen(){
  sun.shadow.mapSize.set(3072,3072)
  Object.assign(sun.shadow.camera,{left:-28,right:28,bottom:-27,top:27,near:.5,far:85})
  sun.shadow.bias=-.00013;sun.shadow.normalBias=.023;sun.shadow.radius=2
- scene.add(sun,sun.target,new T.HemisphereLight(0x8f9cf5,0xa87848,.7))
+ scene.add(sun,sun.target,new T.HemisphereLight(0x99a2ee,0xc08a55,.85))
  windows(scene,{width:200,depth:tableDepth+66,height:19,z:tableCenter,wall:11})
  const bounce=new T.DirectionalLight(0xa9b4ff,.4)
  bounce.position.set(9,7,9);scene.add(bounce)
@@ -125,7 +125,8 @@ export function buildKitchen(){
  const shade=(x,z,w,d,y=.012)=>add(new T.PlaneGeometry(w,d),shadow,x,y,z,-PI/2)
  const wood=image('oak.jpg')
  wood.wrapS=wood.wrapT=T.RepeatWrapping;wood.repeat.set(2,2.38);wood.anisotropy=8
- const oak=planks(grain(mat(0xffe0b4,{map:wood,roughness:.42}),{scale:1.1,tone:.04,bump:.002,gloss:.2}))
+ const counter={x0:-tableWidth/2,x1:tableWidth/2,z0:north,z1:99},lamplit=m=>pools(m,pendants(counter))
+ const oak=lamplit(planks(grain(mat(0xffe0b4,{map:wood,roughness:.42}),{scale:1.1,tone:.04,bump:.002,gloss:.2})))
  // Join the old worktop to the rest of the counter without stretching its grain.
  for(const x of [-tableWidth/3,0,tableWidth/3])for(const z of [-29.33,22,73.33])box(oak,x,-.63,z,tableWidth/3,1.26,51.34,.055)
  // The offroad end, with a hole cut for the sink. Same grain, same size.
@@ -147,10 +148,10 @@ export function buildKitchen(){
  const tape=mat(0x2468cc,{roughness:.55})
  // Typeset a fictional newspaper, then lay strips across a crumpled height field.
  const news=paint(1536,1536,(c,w,h)=>{
-   c.fillStyle='#e5d9bc';c.fillRect(0,0,w,h)
+   c.fillStyle='#dcc79c';c.fillRect(0,0,w,h)
    for(let j=0;j<4;j++)for(let i=0;i<4;i++){
      c.save();c.translate(i*384+192,j*384+192);c.rotate((rand()-.5)*.35)
-     c.fillStyle=['#eddfc2','#faf2de','#c9cbc2','#eee5cc'][i^j];c.fillRect(-192,-192,384,384)
+     c.fillStyle=['#e3cda0','#eddcb4','#cbbd9c','#e2cfa6'][i^j];c.fillRect(-192,-192,384,384)
      c.fillStyle='#363531';c.font='bold 37px Georgia'
      c.fillText(['THE DAILY RC','TRAIL TIMES','ROCK & ROLL','RIDGELINE'][i^j],-172,-136)
      c.fillRect(-172,-128,340,4)
@@ -170,7 +171,7 @@ export function buildKitchen(){
  const sample=heightFieldGrid(pos.array)
  const height=surface(sample,patches)
  const solid=surface(sample,patches,true)
- const papier=mat(0xfffafa,{map:news,flatShading:true,roughness:.93})
+ const papier=mat(0xfff8ee,{map:news,flatShading:true,roughness:.93})
  const hill=new T.Mesh(paper,papier);hill.castShadow=hill.receiveShadow=true;scene.add(hill)
  for(const side of [-1,1])for(let i=0;i<4;i++)box(tape,-11+side*6.96,.032,-4-4*i,1.38,.025,.55,0,0,(rand()-.5)*.36)
  // Soup cans hold up the bridge and roll about the slalom.
@@ -296,25 +297,25 @@ export function buildKitchen(){
    const g=new T.LatheGeometry(Array.from({length:25},(_,i)=>{const a=i/24*PI,y=-cos(a);return new T.Vector2(.625*sin(a)*(1-.15*y-.03*y*y)*1.02,.83*y+.17)}),32)
    add(g,shells[tint],0,0,0)
  }
- const {settle}=furnish({shadow,part,endPart,scene,patches,box,mat,add,paint,ring,cylinder,shade,foil,cream,card,dark,red,blue,yellow,rand,larder,bakes})
+ const {settle}=furnish({ground:solid,lamplit,shadow,part,endPart,scene,patches,box,mat,add,paint,ring,cylinder,shade,foil,cream,card,dark,red,blue,yellow,rand,larder,bakes})
  const models={placard,flag:({tint})=>flag(0,0,0,tint?yellow:red),cone:trafficCone({add,mat,paint,rand}),egg}
  const scanned=dressOffroad({scene,image,loose:debris[1].filter(o=>o.scan),box,cylinder,add,mat,ring,shade})
  const drawn=drawDebris(scene,debris[1].filter(o=>!o.scan&&!o.larder),spec=>piece(()=>models[spec.kind](spec)))
+ const goods=larder.loose(debris[1].filter(o=>o.larder),solid)
+ const props=debris[1].map(spec=>spec.larder?goods.find(item=>item.spec===spec):spec.scan?scanned[spec.kind](spec):drawn.find(item=>item.spec===spec))
  // Little light gets under round things, so a soft dark patch goes with each.
  {
-   const round=[...drawn.filter(o=>o.spec.kind==='egg')],blot=new T.InstancedMesh(new T.PlaneGeometry(1,1).rotateX(-PI/2),shadow,round.length),m=new T.Matrix4()
+   const round=[...props.filter(o=>o.spec.kind==='egg'||o.spec.scan)],blot=new T.InstancedMesh(new T.PlaneGeometry(1,1).rotateX(-PI/2),shadow,round.length),m=new T.Matrix4()
    blot.frustumCulled=false;blot.renderOrder=1;scene.add(blot)
    round.forEach((o,i)=>{
      const draw=o.draw
      o.draw=(p,q)=>{
        draw(p,q)
-       const y=solid(p.x,p.z),s=1.5*max(.01,1-max(0,p.y-y-.62)/1.2)
+       const r=o.spec.size??.62,y=solid(p.x,p.z),s=2.7*r*max(.01,1-max(0,p.y-y-r)/1.2)
        blot.setMatrixAt(i,m.makeScale(s,1,s).setPosition(p.x,y+.014,p.z));blot.instanceMatrix.needsUpdate=true
      }
    })
  }
- const goods=larder.loose(debris[1].filter(o=>o.larder),solid)
- const props=debris[1].map(spec=>spec.larder?goods.find(item=>item.spec===spec):spec.scan?scanned[spec.kind](spec):drawn.find(item=>item.spec===spec))
  const trialScene=dressTrials(scene,1,(x,z)=>byCourse[1].without(()=>solid(x,z,-Infinity)))
  const life=bringToLife({scene,larder,add,mat,paint,rand,ground:solid}),cook=simmer({scene,mat,paint,rand,ground:solid})
  // Batch static geometry by material to keep draw calls down.
@@ -327,7 +328,7 @@ export function buildKitchen(){
  dust.setAttribute('position',new T.Float32BufferAttribute(Array.from({length:1350},()=>[(rand()-.5)*tableWidth,rand()*14,(rand()-.5)*tableDepth+tableCenter]).flat(),3))
  const flecks=new T.Points(dust,new T.PointsMaterial({size:.032,color:0xffeabd,transparent:true,opacity:.52,depthWrite:false}))
  scene.add(flecks)
- const room=kitchenRoom(scene,{x0:-tableWidth/2,x1:tableWidth/2,z0:north,z1:99})
+ const room=kitchenRoom(scene,counter)
  let time=0
  let sag=0,tilt=0
  function deflect(x,z){return (sag+tilt*x)*span(z)+sag*.34*ramp(z)}
