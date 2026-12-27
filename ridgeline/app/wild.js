@@ -1,0 +1,111 @@
+// Where Red Rock Pass's boulders, trees, bushes and camp stand. Plan only:
+// desert.js draws it, props.js makes the hard ones solid, tests check it.
+import {wash,openLane,offWorld} from './world.js'
+import {anchors} from './shared.js'
+import {beside as offTrial} from './stages.js'
+import {rallyGap,rallyHalf,rallyPosts} from './rally.js'
+import {runways,RUNWAY,flights} from './rings.js'
+const {hypot,abs,sin,cos,floor,max,min,PI}=Math
+// How much free ground lies around a spot: washes, climbs, the rally road,
+// trials, winch points, runways and the lap around camp all count.
+export function roomAt(x,z){
+ if(offWorld(x,z,8))return -1
+ let room=min(z>104?rallyGap(x,z)-rallyHalf-1.4:rallyGap(x,z)-rallyHalf,z>104?9:openLane(x,z)-1.6,z>104?9:wash(x,z)-2.6)
+ room=min(room,hypot(x,z)-7,abs(hypot(x,z)-14)-2.4)
+ // The pass between the halves.
+ if(z>88&&z<118)room=min(room,abs(x-4)-9)
+ for(const [u,v,r] of rallyPosts)room=min(room,hypot(u-x,v-z)-r-3)
+ for(const s of runways[0]){
+   const u=x-s.x,v=z-s.z,c=cos(s.a),k=sin(s.a)
+   // The way in and out of a strip stays open too.
+   room=min(room,max(abs(u*c-v*k)-RUNWAY.width/2-2.5,abs(u*k+v*c)-RUNWAY.length/2-14))
+ }
+ for(const [u,v] of anchors[0])room=min(room,hypot(u-x,v-z)-2)
+ return room>0?min(room,offTrial(0,x,z)-1):room
+}
+
+// [scan, longest side, half width of its solid middle, height of it, sink]
+const kinds={
+ quiverA:{s:[8.4,11.5],r:.062,h:.8,sink:.02},quiverB:{s:[5.4,7.6],r:.075,h:.6,sink:.03},
+ pillars:{s:[5,8.5],r:.2,h:.3,sink:.06},block:{s:[3.4,7],r:.4,h:.7,sink:.12},lump:{s:[3,5.6],r:.24,h:.48,sink:.1}
+}
+// Camp: what stands around the fire. [scan, along, across, size, turn, solid radius, height]
+export const camp={x:-20.5,z:17,turn:.5}
+const gear=[
+ ['fire',0,0,4.6,0,1.9,1.1],['log',.4,4.1,9,PI/2+.12,0,0],['stool',-3.8,-1.7,2.5,.7,.9,2.1],['hat',-3.8,-1.7,1.6,2.1,0,0,2.03],
+ ['jerrycan',3.9,-3.1,2.5,-.5,.75,2.5],['crate',4.9,-.3,3,-1.35,1.45,1.6],['lamp',4.9,-.3,1.9,.3,0,0,1.27],['barrel',-4.6,2.9,4,1,1.25,4],
+ ['oldcan',1.6,2.35,.75,.4,0,0],['oldcan',2.1,2.5,.7,2.4,0,0],['oldcan',-2.3,1.9,.75,4,0,0]
+]
+export const fire={x:camp.x,z:camp.z}
+// Beside the timing tent.
+const service=[['generator',-10.6,113.2,4,.4,1.35,2.7],['jerrycan',-10.4,110.6,2.4,1.9,.7,2.4],['chest',-4,113.4,3.1,3.0,1.2,2.9],['pump',-5.6,113.9,2.7,.3,.45,2.6],['barrel',-11.6,108.6,4,2,1.2,4]]
+const gates=flights.filter(f=>f.course===0).flatMap(f=>f.gates)
+export function plan(ground){
+ let seed=9137
+ const rand=()=>(seed=seed*16807%2147483647)/2147483647
+ const things=[],posts=[],taken=[]
+ const slope=(x,z,e)=>max(abs(ground(x+e,z)-ground(x-e,z)),abs(ground(x,z+e)-ground(x,z-e)))/(2*e)
+ // Planes come in low through the rings, whatever stands below.
+ const free=(x,z,r)=>taken.every(([u,v,q])=>hypot(u-x,v-z)>r+q)&&(r<1||gates.every(g=>hypot(g.x-x,g.z-z)>r*.6+4||(g.y??0)-ground(x,z)>13))
+ const put=(scan,x,z,s,a,{y=ground(x,z),rx=0,rz=0,tint}={})=>things.push({scan,x,y,z,s,a,rx,rz,tint})
+ // Standing on a slope, half way between upright and square to it.
+ const settle=(x,z,e,k=.5)=>({rx:Math.atan((ground(x,z+e)-ground(x,z-e))/(2*e))*-k*-1,rz:Math.atan((ground(x+e,z)-ground(x-e,z))/(2*e))*k})
+ {
+   const c=cos(camp.turn),k=sin(camp.turn)
+   for(const [scan,u,v,s,a,r,h,up=0] of gear){
+     const x=camp.x+u*c+v*k,z=camp.z+v*c-u*k
+     put(scan,x,z,s,a+camp.turn,{y:ground(x,z)+up-(scan==='log'?.35:.05)})
+     if(r)posts.push([x,z,r,h])
+     if(scan==='log')for(let t=-3;t<=3;t++){const w=a+camp.turn;posts.push([x+cos(w)*t*1.15,z-sin(w)*t*1.15,.62,1.5])}
+   }
+   taken.push([camp.x,camp.z,8.5])
+   for(const [scan,x,z,s,a,r,h] of service){put(scan,x,z,s,a,{y:ground(x,z)-.05});posts.push([x,z,r,h]);taken.push([x,z,r+2])}
+ }
+ const pick=list=>list[floor(rand()*list.length)]
+ const area=()=>[rand()*184-92,rand()*278-92]
+ // Boulders first: they lie where rock would fall, at the foot of a slope.
+ for(let i=0,n=0;i<3000&&n<78;i++){
+   const [x,z]=area(),name=pick(['pillars','block','block','lump','lump']),k=kinds[name],s=k.s[0]+rand()*(k.s[1]-k.s[0]),r=k.r*s
+   if(roomAt(x,z)<r+2||!free(x,z,s*.6+1.5)||slope(x,z,s*.4)>.42)continue
+   const a=rand()*7
+   put(name,x,z,s,a,{y:ground(x,z)-k.sink*s,...settle(x,z,s*.4)})
+   // The pillars stand in a row, so they need more than one post.
+   if(name==='pillars')for(const t of [-1,0,1])posts.push([x+cos(a)*t*s*.3,z-sin(a)*t*s*.3,.17*s,k.h*s])
+   else posts.push([x,z,r,k.h*s])
+   taken.push([x,z,s*.5]);n++
+   // Bushes and pebbles gather in its lee.
+   for(let j=0;j<3;j++){const b=rand()*7,d=s*.5+.5+rand()*1.4;bush(x+cos(b)*d,z+sin(b)*d)}
+ }
+ for(let i=0,n=0;i<4000&&n<64;i++){
+   const [x,z]=area(),name=rand()<.52?'quiverA':'quiverB',k=kinds[name],s=k.s[0]+rand()*(k.s[1]-k.s[0])
+   if(roomAt(x,z)<(name==='quiverB'?4.5:2.4)||!free(x,z,5)||slope(x,z,1)>.38)continue
+   put(name,x,z,s,rand()*7,{y:ground(x,z)-k.sink*s});posts.push([x,z,k.r*s,k.h*s]);taken.push([x,z,1.4]);n++
+   for(let j=0;j<2;j++){const b=rand()*7,d=1.6+rand()*2.4,u=x+cos(b)*d,v=z+sin(b)*d;put(rand()<.5?'branch':'branchB',u,v,1.6+rand()*1.2,rand()*7,{y:ground(u,v)+.12,rx:PI/2+rand()*.3,rz:rand()*.4})}
+ }
+ function bush(x,z){
+   if(offWorld(x,z,9)||roomAt(x,z)<.6||slope(x,z,.6)>.75||!free(x,z,.3))return
+   const [name,lo,hi]=pick([['rooibosA',2.6,3.9],['rooibosB',1.8,2.8],['rooibosC',1.1,1.7],['rooibosC',1.1,1.7],['succulentA',1.2,1.9],['succulentB',1.6,2.3],['scrubA',3.6,5],['scrubB',3.6,5.2],['heliophila',1.7,2.5],['othonna',2.8,4.4]])
+   put(name,x,z,lo+rand()*(hi-lo),rand()*7,{y:ground(x,z)-.05})
+ }
+ // Low plants in loose groups. Bare ground between them reads as desert.
+ for(let i=0;i<190;i++){
+   const [x,z]=area(),n=2+floor(rand()*5),wide=1.6+rand()*3.4
+   for(let j=0;j<n;j++){const b=rand()*7,d=wide*Math.sqrt(rand());bush(x+cos(b)*d,z+sin(b)*d)}
+ }
+ // Gazanias and iceplant after rain, a few big patches rather than sprinkles.
+ for(let i=0,n=0;i<900&&n<22;i++){
+   const [x,z]=area()
+   if(roomAt(x,z)<3||!free(x,z,3)||slope(x,z,2)>.4)continue
+   for(let j=0,m=8+floor(rand()*9);j<m;j++){const b=j*2.4,d=Math.sqrt(j)*.95,u=x+cos(b)*d,v=z+sin(b)*d;if(roomAt(u,v)>.6&&free(u,v,.4)){const flower=j%4;put(flower===3?'iceplant':flower?'gazaniaC':'gazaniaA',u,v,flower===3?1.7+rand()*.6:flower?1.3+rand()*.7:2+rand()*.8,rand()*7,{y:ground(u,v)-.05})}}
+   taken.push([x,z,2.5]);n++
+ }
+ // Fallen trees.
+ for(let i=0,n=0;i<2500&&n<12;i++){
+   const [x,z]=area(),s=7+rand()*4
+   if(roomAt(x,z)<s*.5+1.4||!free(x,z,s*.5+1)||slope(x,z,s*.4)>.2)continue
+   const a=rand()*7;put('log',x,z,s,a,{y:ground(x,z)-.1,...settle(x,z,s*.4,.9)})
+   for(let t=-3;t<=3;t++)posts.push([x+cos(a)*t*s*.13,z-sin(a)*t*s*.13,s*.068,s*.17])
+   taken.push([x,z,s*.5]);n++
+ }
+ return {things,posts}
+}
