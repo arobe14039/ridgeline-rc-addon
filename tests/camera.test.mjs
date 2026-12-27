@@ -17,7 +17,7 @@ const grounds=[()=>buildWorld().height,()=>surface(paperHeight),()=>playHeight,n
 const DT=1/60
 function film(event,model,height,[dist,high],see){
  const crane=createCrane(),field=solidField(solids(event.course,height).filter(o=>o.r>=.3))
- const hides=(x,y,z)=>height(x,z,y,.15)>y-.15||event.course===2&&blocked(x,y,z)||!!field.near(x,z)?.some(o=>y>o.y0&&y<o.y1&&hypot(x-o.x,z-o.z)<o.r+.1)
+ const hides=(x,y,z)=>(event.course===2?blocked(x,y,z):height(x,z,y,.15)>y-.15)||!!field.near(x,z)?.some(o=>y>o.y0&&y<o.y1&&hypot(x-o.x,z-o.z)<o.r+.1)
  let heading=0,level=0,tick=0
  return run(event,model,height,{spy:(car,_,placed)=>{
    if(++tick%3)return

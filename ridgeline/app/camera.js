@@ -26,7 +26,7 @@ const moves=[]
 for(let up=-28;up<=80;up+=4)for(const round of [0,-9,9,-18,18,-30,30,-45,45])moves.push([up*DEG,round*DEG,abs(up)*(up<0?1.15:1)+abs(round)*1.25])
 moves.sort((a,b)=>a[2]-b[2])
 export function createCrane(){
- let up=0,round=0,boom=Infinity,wait=0
+ let up=0,round=0,boom=Infinity,wait=0,soon=null,count=0
  const lens={x:0,y:0,z:0}
  function clear(pivot,length,pitch,turn,hides){
    const c=cos(pitch)*length
@@ -44,7 +44,7 @@ export function createCrane(){
  }
  return {
    get up(){return up},get round(){return round},
-   reset(){up=round=wait=0;boom=Infinity},
+   reset(){up=round=wait=count=0;boom=Infinity},
    // `pivot` is the vehicle, `at` the place the lens would like. Moves `at`.
    // `hides(x,y,z)` tells whether a point is inside something solid.
    place(pivot,at,velocity,dt,hides){
@@ -53,7 +53,9 @@ export function createCrane(){
      const pitch=asin(dy/length),turn=atan2(dx,dz)
      let now=find(pivot,length,pitch,turn,hides)
      // Look a third of a second ahead, so the lens is up before a drop begins.
-     const s=.34,soon=find({x:pivot.x+velocity.x*s,y:pivot.y+min(0,velocity.y)*s,z:pivot.z+velocity.z*s},length,pitch,turn,hides)
+     // Every other frame will do.
+     const s=.34
+     if(count++%2===0)soon=find({x:pivot.x+velocity.x*s,y:pivot.y+min(0,velocity.y)*s,z:pivot.z+velocity.z*s},length,pitch,turn,hides)
      const lost=!now
      now??=[0,0,0]
      let toUp=now[0],toRound=now[1]

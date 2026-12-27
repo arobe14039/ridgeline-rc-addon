@@ -1652,7 +1652,7 @@ function hud(){
 
 const lookTarget=new V(),stuntSpot=new V(),crane=createCrane(),seen=new V()
 // Is a point inside the ground, a deck, a thick post or a loose object?
-const hidden=(x,y,z)=>terrainHeight(x,z,y,.15)>y-.15||course===2&&blocked(x,y,z)||!!debris?.hides(x,y,z)||
+const hidden=(x,y,z)=>(course===2?blocked(x,y,z):terrainHeight(x,z,y,.15)>y-.15)||!!debris?.hides(x,y,z)||
  !!fixed?.near(x,z)?.some(o=>o.r>=.3&&y>o.y0&&y<o.y1&&(x-o.x)**2+(z-o.z)**2<(o.r+.1)**2)
 let stuntView=0,rushing=0
 let lastHud=-Infinity,last=performance.now(),cameraHeight=sim.p.y
