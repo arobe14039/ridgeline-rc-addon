@@ -1,6 +1,6 @@
 # Changelog
 
-## 9.9.9
+## 1.109.0
 
 **Backyard Supercross looks homemade, and it is evening there.**
 
@@ -48,7 +48,6 @@
 - A stump splits the road. Go left for item boxes, or right for a boost pad and a ramp.
 - Garden gnomes and rubber ducks watch from wooden stands, and hop as you come past. A sprinkler sweeps over the lawn, ducks drift round a paddling pool, and flags, grass and butterflies move in the wind.
 - The Backyard Scramble stays in free roam, with its time trial and best times.
-
 
 ## 1.106.0
 
