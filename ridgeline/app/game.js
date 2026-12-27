@@ -2232,7 +2232,7 @@ function frame(now){
  if(touring)dist*=1.3
  if(race)dist*=things.back(car)
  if(selection!==2)dist+=reverse*1.7
- cam.position.set(x+dist*sin(t),y+(close?1.49:[1.9,5,1.18][view]),z+dist*cos(t))
+ cam.position.set(x+dist*sin(t),y+(close?1.49:[trials.active&&trials.event.offroad?3.2:1.9,5,1.18][view]),z+dist*cos(t))
  if(!winged()&&selection!==HELI)tiltCamera(.05)
  keepCameraInside()
  if(course!==2){
