@@ -101,8 +101,31 @@ export function* gardenSteps(loose){
      for(const X of [x0-w,x0])for(const Y of [y0-h,y0])for(const [o,color] of [[0,'#9a7c5c22'],[-thick,'#ffffff3a']]){c.fillStyle=color;c.beginPath();c.moveTo(X,Y+o);c.quadraticCurveTo(X+long/2,Y+bow-thick+o,X+long,Y+o);c.quadraticCurveTo(X+long/2,Y+bow+thick+o,X,Y+o);c.fill()}
    }
  })})
+ // Raked, packed soil: broad patches, soft rake lines along the road and small stones in loose groups.
+ const packed=mat(0xffffff,{roughness:.95,vertexColors:true,map:paint(1024,1024,(c,w,h)=>{
+   c.fillStyle='#ebe5de';c.fillRect(0,0,w,h)
+   const around=(x,y,r,draw)=>{for(const X of [x-w,x,x+w])for(const Y of [y-h,y,y+h])if(X>-r&&X<w+r&&Y>-r&&Y<h+r)draw(X,Y)}
+   for(let i=0;i<70;i++){
+     const r=70+rand()*150,shade=i%2?'255,250,240':'120,84,60',a=rand()*3
+     around(rand()*w,rand()*h,r,(X,Y)=>{const g=c.createRadialGradient(0,0,r*.45,0,0,r);g.addColorStop(0,`rgba(${shade},.13)`);g.addColorStop(1,`rgba(${shade},0)`);c.save();c.translate(X,Y);c.rotate(a);c.scale(1,.55);c.fillStyle=g;c.fillRect(-r,-r,2*r,2*r);c.restore()})
+   }
+   for(let i=0;i<64;i++){
+     const x=(i+.3*rand())*w/64,long=180+rand()*420,bow=rand()*14-7,thick=3+rand()*4,dark=i%2
+     around(x,rand()*h,600,(X,Y)=>{c.fillStyle=dark?'#7a543a1e':'#ffffff2c';c.beginPath();c.moveTo(X,Y);c.quadraticCurveTo(X+bow+thick,Y+long/2,X,Y+long);c.quadraticCurveTo(X+bow-thick,Y+long/2,X,Y);c.fill()})
+   }
+   for(let i=0;i<15;i++){
+     const x0=rand()*w,y0=rand()*h
+     for(let k=2+floor(rand()*4);k--;){
+       const r=5+rand()*9,a=rand()*3,fill=['#fff6e6','#e2cdb4','#cdb9a6'][floor(rand()*3)]
+       around(x0+rand()*110-55,y0+rand()*110-55,40,(X,Y)=>{
+         const oval=(dx,dy,k,style)=>{c.fillStyle=style;c.beginPath();c.ellipse(X+dx,Y+dy,r*k,r*.74*k,a,0,7);c.fill()}
+         oval(r*.35,r*.4,1.15,'#5a382440');oval(0,0,1,fill);oval(-r*.2,-r*.2,.6,'#ffffff55')
+       })
+     }
+   }
+ })})
  const planks=Object.assign(wooden(0xa8743f,.72),{vertexColors:true})
- const surfaces={clay:earth,loam:earth,turf:earth,brick:mortar,sand:dune,deck:planks}
+ const surfaces={clay:packed,loam:packed,turf:earth,brick:mortar,sand:dune,deck:planks}
  const tones={
    clay:dirt(clay,dry,loam),loam:dirt(loam,clay,damp),
    // A mown lawn in stripes, worn through on the quick line.
@@ -110,7 +133,7 @@ export function* gardenSteps(loose){
  }
  const ends=sections.map((s,i)=>[s[0],sections[i+1]?.[0]??length,s[3]])
  for(const [d0,d1,kind] of ends){
-   const uv={deck:(o,d)=>[d/2.7/8,o/26+.5],sand:(o,d)=>[o/13,d/13]}[kind]??((o,d)=>[o,d])
+   const uv={deck:(o,d)=>[d/2.7/8,o/26+.5],clay:(o,d)=>[o/15,d/15],loam:(o,d)=>[o/15,d/15],sand:(o,d)=>[o/13,d/13]}[kind]??((o,d)=>[o,d])
    show(strip(d0,d1,tones[kind]?22:12,(p,t)=>{const o=(t*2-1)*(p.half+.1);return [o,road(p,o,kind==='brick'?-.02:.016)]},uv,{tone:tones[kind]??(kind==='deck'?(p,o,d)=>tone.setScalar(.72+.36*((floor(d/2.7)*.618)%1)):kind==='sand'?(p,o,d)=>{const x=p.x-p.dz*o,z=p.z+p.dx*o;return tone.setRGB(1,.98,.93).multiplyScalar(.86+.2*wave(x*2.1,z*1.7)+.13*sin(d*1.7+1.6*sin(o*.4)+.8*sin(o*.9+d*.1))-.2*exp(-(((o-quick(p))/3)**2)))}:null)}),surfaces[kind])
  }
  // Bricks laid by hand in courses across the road, each a photographed one.
