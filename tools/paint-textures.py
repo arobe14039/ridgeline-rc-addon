@@ -66,6 +66,8 @@ if __name__=='__main__':
  for f in sorted(Path(src).glob('scan-*.webp')):
   name=f.stem[5:]
   if rest and not re.search(rest[0],name):continue
+  # Shared pictures of the other courses carry many labels: name them to paint them.
+  if not rest and re.match('desert|kitchen|pantry|larder|hob|items',name):continue
   im=Image.open(f)
   if name.endswith('-n'):smooth(im,2.2*im.width/1024).save(Path(out)/f.name,quality=84,method=6);continue
   _,brush,color,*tint=next(k for k in LOOKS if re.search(k[0],name))

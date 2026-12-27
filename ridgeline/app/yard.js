@@ -331,7 +331,8 @@ box('step',steps.x,steps.z+.6,steps.w,6.8,-.2,1.7);box('step',steps.x,steps.z+1.
 // [x, z, radius, height]: posts for props.js. These have sides, never tops.
 export const yardPosts=[
  ...scenery.filter(o=>o.r).flatMap(({x,z,a=0,r,h,at=[[0,0]]})=>at.map(([u,v])=>[...beside(x,z,a,u,v),r,h])),
- ...trees.map(({x,z,r})=>[x,z,r,60]),
+ // The roots stand out at the foot.
+ ...trees.flatMap(({x,z,r})=>[[x,z,r,60],[x,z,r*1.3,2.6]]),
  ...hoops.flatMap(([x,z,a])=>[-1,1].map(s=>[...beside(x,z,a,s*hoopHalf),.1,4.4])),
  ...bannerPosts.map(([x,z])=>[x,z,.32,7.4])
 ]
@@ -537,7 +538,7 @@ export const yardDebris=[
  // Empty pots, tins, branches and forgotten tools.
  ...[[-23.5,68],[-20.6,69.6],[18.5,65.5],[-37,-40]].map(([x,z])=>({kind:'pot',x,z,mass:.4,core:.9,friction:.6,shapes:[['cylinder',[.75,1.05],[0,.75,0]],['cylinder',[.35,1.3],[0,1.85,0]]]})),
  upright('tin',41,52,1.35,2.1,.35),upright('tin',41.4,56.8,1.35,2.1,.35,0,2),
- ...[[-24,20],[33,37],[-17,-37]].map(([x,z],i)=>upright('polish',x,z,.8,2,.08,0,i*2)),
+ ...[[-24,20],[33,37],[-32,-53]].map(([x,z],i)=>upright('polish',x,z,.8,2,.08,0,i*2)),
  ...[[-46,-34,.4],[31,-45,1.4],[-26,30,2.2],[40,-6,.2],[-48,-46,1.1],[-70,48,2.8]].map(([x,z,turn],i)=>{const d=2.2+(i%3)*.5;return {kind:'branch',x,z,turn,d,tint:i%2,lift:.32,mass:.06,core:0,friction:.6,shapes:[['box',[.24,.24,d*.95],[0,0,0]]]}}),
  ...[[-34,-50,1],[-15,64,.2]].map(([x,z,turn])=>({kind:'trowel',x,z,turn,d:3.9,lift:1.15,mass:.2,core:0,friction:.6,shapes:[['box',[.9,.3,2],[0,-.83,1.9]],['cylinder',[.4,.4],[0,.4,-2.6]]]})),
  ...[[-3.5,67,.5,.83],[17,71,2.3,.7]].map(([x,z,turn,lift])=>({kind:'gloves',x,z,turn,d:3.4,lift,mass:.12,core:0,friction:.9,shapes:[['box',[2.4,.7,3.1],[0,0,0]]]})),

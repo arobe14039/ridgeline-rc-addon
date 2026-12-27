@@ -20,6 +20,13 @@
 - Shrubs, creepers and flowers grow along the fence, which used to be bare. Leaves drift down, plants bend in the wind, the tire swing sways, birds circle, butterflies settle on the gnomes and bees visit the flowers.
 - New things to find: a bench, a stepladder, a hand truck, planters, rubber boots, a broom, a hatchet and a saw. A toy lifeboat and a shark join the ducks in the pool, and a dinosaur guards the rock garden. The loose ones move when you hit them.
 - The new wood, dirt and rock also reach Backyard Supercross and the offroad trials on every course.
+## 1.107.2
+
+**The stove is on.**
+
+- Gas flames burn under two pans, tomato soup bubbles away, and steam rises from the pot, the soup and the kettle.
+- The tap drips, and soap bubbles drift up out of the sink.
+- Trail signs have a proper cardboard back.
 
 ## 1.107.1
 

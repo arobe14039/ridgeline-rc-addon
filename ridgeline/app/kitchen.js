@@ -12,6 +12,8 @@ import {trafficCone} from './pantry.js'
 import {openLarder} from './larder.js'
 import {bakery} from './bakes.js'
 import {bringToLife} from './life.js'
+import {simmer} from './simmer.js'
+import {airClock} from './clutter.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -242,6 +244,14 @@ export function buildKitchen(){
    for(let i=0;i<5;i++)box(cream,s*2.45,.022,-1.8+i,.17,.018,.51)
    for(let i=0;i<3;i++)box(yellow,s*(3+i*.57),.019,-1,.33,.018,.86,0,0,-.38)
  }
+ // The bare side of a cut-up carton: flutes, a fold and a stock number.
+ const plain=mat(0xffffff,{roughness:.93,map:paint(512,256,(c,w,h)=>{
+   c.fillStyle='#d9ae78';c.fillRect(0,0,w,h)
+   for(let x=0;x<w;x+=8){c.fillStyle='#8a5a2c1c';c.fillRect(x,0,3,h);c.fillStyle='#fff1';c.fillRect(x+4,0,2,h)}
+   for(let i=0;i<9000;i++){c.fillStyle=rand()<.5?'#6b401a1c':'#fff3';c.fillRect(rand()*w,rand()*h,4,1)}
+   c.fillStyle='#7a4a2230';c.fillRect(0,150,w,3)
+   c.save();c.translate(256,74);c.rotate(-.05);c.strokeStyle=c.fillStyle='#7d3a26b0';c.lineWidth=5;c.strokeRect(-78,-38,156,76);c.font='bold 30px sans-serif';c.textAlign='center';c.fillText('RC-0117',0,-2);c.font='22px sans-serif';c.fillText('THIS SIDE UP',0,26);c.restore()
+ })})
  // Printed kraft sign fastened to a pair of skewers.
  function placard({heading,caption}){
    const x=0,z=0,turn=0
@@ -254,6 +264,7 @@ export function buildKitchen(){
    })
    box(card,x,1.78,z,3.16,1.58,.09,.04,0,turn)
    add(new T.PlaneGeometry(3.13,1.55),mat(0xffffff,{map:face}),x+.05*sin(turn),1.78,z+.05*cos(turn),0,turn)
+   add(new T.PlaneGeometry(3.13,1.55),plain,x-.05*sin(turn),1.78,z-.05*cos(turn),0,turn+PI)
    // The skewers run up the back of the board and stop below its top edge.
    for(const s of [-1,1]){
      const u=x+s*1.14*cos(turn)-.095*sin(turn),v=z-s*1.14*sin(turn)-.095*cos(turn)
@@ -304,7 +315,7 @@ export function buildKitchen(){
  const goods=larder.loose(debris[1].filter(o=>o.larder),solid)
  const props=debris[1].map(spec=>spec.larder?goods.find(item=>item.spec===spec):spec.scan?scanned[spec.kind](spec):drawn.find(item=>item.spec===spec))
  const trialScene=dressTrials(scene,1,(x,z)=>byCourse[1].without(()=>solid(x,z,-Infinity)))
- const life=bringToLife({scene,larder,add,mat,paint,rand,ground:solid})
+ const life=bringToLife({scene,larder,add,mat,paint,rand,ground:solid}),cook=simmer({scene,mat,paint,rand,ground:solid})
  // Batch static geometry by material to keep draw calls down.
  for(const [m,parts] of batches){
    const item=new T.Mesh(mergeGeometries(parts),m)
@@ -329,7 +340,7 @@ export function buildKitchen(){
  return {scene,height,solid,loose,props,train:life.train,movers:life.movers,bridge,deflect,update(dt,x=0,z=0){
    // Keep shadow resolution local even at the far corners.
    follow(sun,x,z,-19,22,-20)
-   time+=dt;trialScene.update();settle(solid);larder.settle(solid);life.update(dt,x,z)
+   time+=dt;trialScene.update();settle(solid);larder.settle(solid);life.update(dt,x,z);cook(airClock())
    flecks.position.set(.55*sin(time*.43),.28*sin(time*.65),.24*cos(time*.61))
  }}
 }

@@ -99,10 +99,12 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
      // Rows crowd towards the roots, which run out along the ground.
      const v=(p.getY(i)+.5)**2,y=v*62-1,a=Math.atan2(p.getZ(i),p.getX(i)),down=Math.exp(-max(0,y)/2.6)
      const root=max(0,cos(a*5+x+.5*sin(a*2)))**3,ridge=abs(sin(a*21+1.6*sin(y*.42+a*3)+.7*sin(y*1.3)))
-     const R=r*(1-.2*v)*(1+.05*sin(a*3+y*.16))+down*r*(.16+1.25*root)+.34*ridge*(1-.6*down)-.1+.1*sin(a*47+y*2.3)
-     p.setXYZ(i,cos(a)*R,y,sin(a)*R);uv.setXY(i,i%121/120*4,(y-down*r*(.16+1.25*root))/11)
+     const R=r*(1-.2*v)*(1+.05*sin(a*3+y*.16))+down*r*(.16+.75*root)+.34*ridge*(1-.6*down)-.1+.1*sin(a*47+y*2.3)
+     p.setXYZ(i,cos(a)*R,y,sin(a)*R);uv.setXY(i,i%121/120*6,(y-down*r*(.16+.75*root))/7.4)
    }
-   g.computeVertexNormals();add(g,bark,x,relief(x,z),z)
+   // The bark closes without a seam.
+   g.computeVertexNormals();for(let i=0;i<p.count;i+=121){const N=g.attributes.normal,m=k=>(N.getComponent(i,k)+N.getComponent(i+120,k))/2,n=[m(0),m(1),m(2)];N.setXYZ(i,...n);N.setXYZ(i+120,...n)}
+   add(g,bark,x,relief(x,z),z)
  }
  // Crowns: solid clumps with loose leaves around them.
  const clumps=[],leafage=[],crownLeaf=leafy(mat(0xffffff,{map:image('scan-sprig.webp'),alphaTest:.45,roughness:.7,envMapIntensity:.5,side:T.DoubleSide}),.8),spot=new T.Vector3()
