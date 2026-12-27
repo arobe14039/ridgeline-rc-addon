@@ -606,6 +606,16 @@ function recover(reset=false){
  else if(safe.length>1&&hypot(x-safe.at(-1).x,z-safe.at(-1).z)<1.5)safe.pop()
  teleport(freeSpot(safe.at(-1)),!reset)
 }
+// Says how to get going again after two seconds on the roof or the side.
+let upsideDown=0
+function overturned(dt){
+ const lying=selection!==HELI&&!winged()&&!arrival&&!home.active&&!rescue.attached&&1-2*(sim.q.x**2+sim.q.z**2)<.35&&speed<1
+ const was=upsideDown;upsideDown=lying?was+dt:0
+ if(was<2&&upsideDown>=2){
+   const {classList}=document.body
+   rescue.notify(classList.contains('controller')?'Upside down? Press B to recover':classList.contains('touch')?'Upside down? Tap the round arrow':`Upside down? Press ${guest?'Backspace':'R'} to recover`)
+ }
+}
 function remember(){
  if(stable()&&hypot(x-safe.at(-1).x,z-safe.at(-1).z)>3){
   safe.push({x,z,a,y:sim.p.y})
@@ -2114,7 +2124,7 @@ function frame(now){
    car.p.visible=racing.drives&&!(racing.phantom&&floor(now/110)%2)
    rigs.get(selection).root.visible=car.p.visible
    if(!arrival)racing.update(uid=>others.get(uid)?.proxy?.p)
- }else remember()
+ }else{remember();overturned(dt)}
  // From here to restore() every body is where it is at the time of this frame.
  {
    const part=max(0,min(1,accumulator/STEP))

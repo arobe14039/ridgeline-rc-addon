@@ -173,7 +173,7 @@ export class Crawler {
     if(brake&&!drift||!gas)this.throttle=0
     // Forces normalized by sprung mass. Inertia is in squared world units.
     const force=new V(),torque=new V()
-    let touching=false,airborne=null
+    let touching=false,airborne=null,push=0,closing=0
     const apply=(r,f)=>{force.add(f);torque.add(new V().crossVectors(r,f))}
     const velocity=r=>new V().crossVectors(omega,r).add(v)
     const normal=(x,z,e)=>new V(h(x-e,z)-h(x+e,z),2*e,h(x,z-e)-h(x,z+e)).normalize()
@@ -184,10 +184,14 @@ export class Crawler {
       touching=true
       const n=normal(X,Z,.12),vel=velocity(r),vn=vel.dot(n)
       const load=clamp(650*depth*n.y-16*vn,0,95)*parting(vn)
+      push+=load;closing=max(closing,-vn)
       vel.addScaledVector(n,-vn).multiplyScalar(-min(15,.65*load/max(.001,vel.length())))
       apply(r,vel.addScaledVector(n,load))
     }
     for(const [x,y,z,r] of shell)collide(new V(x,y,z).applyQuaternion(q),r)
+    // Many points buried at once add up. Together they may stop the fall and lift.
+    const most=(closing*1.5+LEAVE)/dt
+    if(push>most){force.multiplyScalar(most/push);torque.multiplyScalar(most/push)}
 
     let reaction=0
     for(const [index,w] of this.wheels.entries()){
