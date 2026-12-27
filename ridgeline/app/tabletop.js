@@ -84,7 +84,7 @@ export function surface(paper,patches=terrainPatches(),live=false){
 function counter(paper,patches,live){
  const outside=outerSurface(patches,live)
  const height=(x,z,y,head)=>{
-  if(z<south)return max(offroadHeight(x,z,y,head),jumpHeight(x,z))
+  if(z<south)return max(offroadHeight(x,z,y,head),jumpHeight(x,z)||-Infinity)   // the sink goes below 0
   if(abs(x)>20||z< -22||z>11)return max(outside(x,z),kitchenCovers.top(x,z,y,head))
   let h=x< -4&&x> -18&&z< -2&&z> -18?max(0,paper(x,z)):0
   if(abs(x)<1.91&&z< -3&&z> -19)h=max(h,kitchenCovers.top(x,z,y,head))
