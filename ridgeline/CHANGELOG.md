@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.106.0
+## 1.107.0
 
 **Backyard Supercross, a new track built for races.**
 
@@ -8,6 +8,17 @@
 - A stump splits the road. Go left for item boxes, or right for a boost pad and a ramp.
 - Garden gnomes and rubber ducks watch from wooden stands, and hop as you come past. A sprinkler sweeps over the lawn, ducks drift round a paddling pool, and flags, grass and butterflies move in the wind.
 - The Backyard Scramble stays in free roam, with its time trial and best times.
+
+
+## 1.106.0
+
+**Smoother online races, and no more lost places.**
+
+- Other cars glide where they used to freeze and jump on a phone or a slow connection. They are drawn much closer to where they really are, also in bends, and a short hiccup no longer turns a moving car into a wall.
+- Lost your connection? The car keeps driving, the game reconnects by itself within seconds, and you are back in the same race with your place and points. This also works when the connection dies without a word, as when a phone changes networks, and when everybody drops out at once.
+- Arrive during a race and you drive right away: you take over the last computer driver, with its car, place and points.
+- Mice, vacuums and rubber bands on the road line up with the cars they hit on a slow connection.
+- Two drivers who push against each other no longer drive through one another when the connection is slow.
 
 ## 1.105.0
 

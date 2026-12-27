@@ -58,6 +58,8 @@ export function createCrew(on){
    // Effects of race items by driver, what lies on the road, who is huge, and cogs.
    items:(fx,drops,giants,cogs)=>tell({fx,drops,giants,cogs}),
    hear:(rows,gates)=>tell({cars:rows,gates}),
+   // A player takes this one's place.
+   drop:id=>tell({drop:id}),
    stop(){run++;if(worker)tell({stop:true})},
    close(){
      rooms.delete(room)

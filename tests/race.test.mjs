@@ -97,8 +97,9 @@ function room(){
  const r={course:1,drivers:new Set()},moves=[]
  const race=createRace(r,{now:()=>time,move:course=>{r.course=course;moves.push(course)}})
  return {r,race,moves,
-   join(id,seat='seat-token-'+id){const s={id,name:'D'+id,state:null,lastUpdate:0};r.drivers.add(s);race.join(s,seat);return s},
-   leave(s){r.drivers.delete(s);race.leave(s)},
+   join(id,seat='seat-token-'+id,page=null){const s={id,name:'D'+id,state:null,lastUpdate:0};r.drivers.add(s);race.join(s,seat,page);return s},
+   leave(s,left=false){r.drivers.delete(s);race.leave(s,left)},
+   get now(){return time},
    wait(ms){time+=ms;return race.tick()},
    row:id=>race.snapshot().drivers.find(d=>d.id===id)}
 }
@@ -171,8 +172,31 @@ test('a driver who never loads does not hold up the rest, and a dropped one gets
  const c=t.join(8)
  assert.equal(t.race.drives(c),false);assert.equal(t.race.drives(back),true)
  // Everyone gone from the race: the newcomer is not left waiting.
- t.leave(a);t.leave(back);t.wait(10)
+ t.leave(a,true);t.leave(back,true);t.wait(10)
  assert.equal(t.race.phase,'results')
+})
+test('a lost connection is waited for, a driver who chose to leave is not',()=>{
+ const t=room(),a=t.join(1),b=t.join(2)
+ start(t,[a,b]);t.wait(60000);t.leave(b);run(t,a,60000)
+ t.wait(TIMES.flag+100);assert.equal(t.race.phase,'race');assert.ok(t.race.knows('seat-token-2')&&!t.race.knows('seat-token-9'))
+ const c=t.join(3,'seat-token-2');run(t,c,64000);t.wait(10);t.wait(TIMES.flag);assert.equal(t.race.phase,'results')
+ assert.equal(t.row(3).place,2)
+ const u=room(),d=u.join(1),e=u.join(2)
+ start(u,[d,e]);u.wait(60000);u.leave(e,true);run(u,d,60000);u.wait(10);u.wait(TIMES.flag);assert.equal(u.race.phase,'results')
+ const v=room(),f=v.join(1),g=v.join(2)
+ start(v,[f,g]);v.wait(60000);v.leave(g);run(v,f,60000);v.wait(TIMES.back);v.wait(TIMES.flag);assert.equal(v.race.phase,'results','not for ever')
+})
+test('the same page takes its seat back at once, another tab does not',()=>{
+ const t=room(),a=t.join(1,'seat-token-1','page-one');a.lastUpdate=t.now
+ start(t,[a]);t.wait(5000);run(t,a,5000,2);a.lastUpdate=t.now
+ t.join(2,'seat-token-1','page-two');assert.equal(t.row(2).gates,0)
+ t.join(3,'seat-token-1','page-one');assert.equal(t.row(3).gates,2)
+ t.race.leave(a);assert.equal(t.row(3).racing,true,'the old connection closing changes nothing')
+})
+test('without computer drivers someone who arrives at the start drives too',()=>{
+ const t=room(),a=t.join(1)
+ start(t,[a]);const b=t.join(2);t.race.message(b,{drive:true});assert.equal(t.row(2).racing,true);assert.notEqual(t.row(2).slot,t.row(1).slot)
+ t.wait(9000);const c=t.join(3);t.race.message(c,{drive:true});assert.equal(t.row(3).racing,false)
 })
 test('only the host picks the cup or starts without the others',()=>{
  const t=room(),a=t.join(1),b=t.join(2)

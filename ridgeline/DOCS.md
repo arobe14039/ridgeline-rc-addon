@@ -74,7 +74,8 @@ Press **Lock it in**, then **Ready**. **Change parts** in the lobby opens the bu
 - After the first track, the leader starts at the back of the grid.
 - Drive through every part of the track in order. If you miss a checkpoint, leave the road or get stuck, you are back on it within about two seconds, already rolling. **Recover** (R or B) does it at once. A car on its roof lands back on its wheels by itself.
 - The race ends 45 seconds after the first player finishes. Cars still driving are placed by distance.
-- If you join during a race, you watch the leader and drive in the next one.
+- If you join during a race, you take over the last computer driver, with its car, place and points. Without one, or near the end of the race, you watch the leader and drive in the next one.
+- If your connection drops, the car keeps driving on your screen while the game reconnects, and you are back in the same race with your place and points. A race that everybody dropped out of waits 20 seconds for them. **Leave** gives up your place at once.
 
 ### Driving in a race
 
