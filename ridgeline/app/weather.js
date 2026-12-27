@@ -203,6 +203,9 @@ function lightning(scene){
   bolts.add(new T.Mesh(new T.TubeGeometry(curve,64,radius,4,false),material))
   if(fork)bolts.add(new T.Mesh(new T.TubeGeometry(curve,64,radius*4,6,false),halo))
  }
+ const strike=()=>branch(new V(0,30,0),37,random()*.26-.13,.094,true)
+ // One from the start, so that the loading screen gets it ready.
+ strike();bolts.visible=false
  return (time,cam,amount)=>{
   const cycle=Math.floor(time/9),age=time%9
   const flash=amount*Math.exp(-age*3.7)
@@ -217,7 +220,7 @@ function lightning(scene){
    dir.applyAxisAngle(new V(0,1,0),cycle%2?.13:-.25)
    bolts.position.copy(cam.position).addScaledVector(dir,54)
    boltDir.value.copy(dir);boltDir.value.y=.29;boltDir.value.normalize()
-   branch(new V(0,30,0),37,random()*.26-.13,.094,true)
+   strike()
   }
   material.opacity=min(1,flash*2)
   halo.opacity=flash*.24

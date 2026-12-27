@@ -26,6 +26,7 @@ Rules that keep it there:
 
 - A course is built when it is chosen and released with `retire()`. Anything new it creates must hang off its scene, or `free()` in memory.js cannot find it.
 - `quality.js` sets the largest texture per level. Bigger pictures are scaled down when uploaded.
+- Scenery pictures have compressed copies in `packed/`, for Low and Medium. Load them with `picture()` in pictures.js and run `tools/pack-textures.mjs` after adding or changing one. Without a current copy the game uses the picture itself, which takes 4 to 8 times the memory.
 - Large scenery goes through `splitLarge()`, so the camera and the shadow pass can skip parts of it.
 - `crowd.js` thins distant vehicles. Its distances per level are in quality.js. High and Ultra start far out.
 - No course is built ahead of time in a room.

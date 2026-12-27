@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.104.1
+
+**Scenery takes much less graphics memory on Low and Medium.**
+
+- Phones, tablets and laptops now draw the scenery with compressed pictures that the graphics chip reads directly. On Medium the Backyard needs about half the graphics memory it did, and the home screen about a third less. It looks the same. High and Ultra keep the original pictures.
+- The first lightning strike on Red Rock Pass no longer loads during the drive.
+
 ## 1.104.0
 
 **Red Rock Pass looks like a real desert.**
