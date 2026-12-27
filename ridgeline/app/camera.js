@@ -1,5 +1,5 @@
 import {kitchenCovers} from './tabletop.js'
-import {yardCovers} from './yard.js'
+import {yardCovers,yardScreen} from './yard.js'
 import {deckAt,TOL,desk,posts,floorAt,offRoom} from './playroom.js'
 
 export function blocked(x,y,z){
@@ -23,4 +23,15 @@ export function clearDistance(pivot,lens,loose,solid=blocked){
      return Math.max(.18,(i-1)*length/steps)
  }
  return length
+}
+// With a planter, a bin or a tree behind the vehicle the lens stays on this
+// side of it and climbs, so it looks down on the vehicle from close by.
+let room=1
+export function lookOver(pivot,lens,dt,solid=yardScreen){
+ const length=pivot.distanceTo(lens),near=clearDistance(pivot,lens,null,solid)/length
+ room=near<room?near:room+(near-room)*(1-Math.exp(-dt*4))
+ if(room>.999)return
+ const clear=length*room
+ lens.lerp(pivot,1-room)
+ if(clear<4)lens.y+=Math.sqrt(16-clear*clear)*.8
 }

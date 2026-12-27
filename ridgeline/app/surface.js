@@ -65,7 +65,10 @@ export function photo(material,{map,scale=.16,depth=.1,uv=false,lawn=null}){
     .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
     vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);
     if(rich>.5&&vViewPosition.z<26.*rich){
-      float hx=(photoAt(photoPos+photoX,photoX,photoY,photoW).a-photoTone.a)/.6,hy=(photoAt(photoPos+photoY,photoX,photoY,photoW).a-photoTone.a)/.6;
+      // Up close a pixel is far smaller than one of the picture's, and steps
+      // that small only show its 256 levels as terraces. Reach further then.
+      float reach=max(1.,1.6/(float(textureSize(photoMap,0).x)*max(length(photoX),length(photoY))+1e-6));
+      float hx=(photoAt(photoPos+photoX*reach,photoX,photoY,photoW).a-photoTone.a)/(.6*reach),hy=(photoAt(photoPos+photoY*reach,photoX,photoY,photoW).a-photoTone.a)/(.6*reach);
       vec3 r1=cross(sy,normal),r2=cross(normal,sx);float det=dot(sx,r1);
       float fade=1.-smoothstep(14.*rich,26.*rich,vViewPosition.z);
       normal=normalize(normal-sign(det)*(hx*r1+hy*r2)*${n(depth)}*fade/max(abs(det),1e-9));

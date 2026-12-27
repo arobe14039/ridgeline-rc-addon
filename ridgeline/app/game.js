@@ -2,7 +2,7 @@ import {reconcile,advancePeer,corrections} from './network.js'
 const network=corrections()
 let epoch=0,networkLead=0
 import {buildLab,stations,Recorder} from './lab.js'
-import {clearDistance,overhead} from './camera.js'
+import {clearDistance,overhead,lookOver} from './camera.js'
 const recorder=new Recorder()
 let boom=Infinity,reverse=0,heading=0
 import {diagnostics,routes as benchmarks} from './metrics.js'
@@ -2225,6 +2225,7 @@ function frame(now){
  cameraGrounded=cam.position.y>wantedHeight+.001
  if(course===2&&stuntView<.1||overhead[course]){
    const pivot=stuntSpot.set(x,sim.p.y+.46,z)
+   if(course===4)lookOver(pivot,cam.position,dt)
    const clear=clearDistance(pivot,cam.position,debris?.hides,overhead[course])
    boom=clear<boom?clear:boom+(clear-boom)*(1-Math.exp(-dt*5))
    cam.position.lerp(pivot,1-boom/max(.001,pivot.distanceTo(cam.position)))

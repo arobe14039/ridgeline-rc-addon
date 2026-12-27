@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.103.0
+
+**The Backyard comes alive.**
+
+- Shrubs, creepers and more flowers grow along the fence, which used to be bare. Fallen leaves lie under the trees.
+- The house has real-looking windows with curtains, a gutter, a downpipe, eaves, a lamp and an air conditioner.
+- New scanned things to find: a garden bench, a stepladder, a hand truck, planters full of flowers, rubber boots, a broom, a hatchet in the stump and a handsaw. A toy lifeboat and a shark join the ducks in the pool, a dinosaur guards the rock garden, and a mallet, a flashlight and a clamp lie about. The loose ones move when you hit them.
+- More moves: plants bend in gusts of wind, the tire swing sways, leaves drift down, birds circle overhead, butterflies settle on the gnomes and tools, and bees visit the flowers.
+- Rocks, bark and wood look right up close. They used to show thin terraced lines.
+- The camera no longer ends up inside a tree, the bin or a planter behind you. It climbs and looks down instead.
+
 ## 1.102.0
 
 **Second round on the races.**
