@@ -9,6 +9,13 @@
 - You race under a gate of cardboard boxes, past stacks of parts boxes and paper windmills that spin in the wind.
 - The bricks, the sand and the deck are clean and easy to read at speed, and the course is lighter to draw than before.
 
+## 1.108.1
+
+**Split screen and strict browsers.**
+
+- The game now starts in browsers that block cookies, for example when it sits inside a page of another site. Settings then last until you close the page.
+- Split screen on a tablet: the map no longer covers the speed, and the course name no longer runs under the buttons.
+
 ## 1.108.0
 
 **The Backyard, repainted: a handmade RC world at golden hour.**

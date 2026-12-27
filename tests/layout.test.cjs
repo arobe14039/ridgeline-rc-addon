@@ -74,6 +74,13 @@ function check(boxes,width,height,touch,label){
    }
    await page.tap('#close')
  }
+ // A tablet in split screen: each player has a controller and half the width.
+ for(const [width,height] of [[1180,820],[1366,1024],[1112,834]]){
+   await page.setViewportSize({width,height});await page.evaluate(()=>pick(0))
+   await page.evaluate(()=>document.body.classList.add('duo','controller'))
+   check(await page.evaluate(measure,['#map','#dash','.tl','#lean','#garageBtn','#online','#menu','#joinLocal']),width/2,height,false,'split screen at '+width+'x'+height)
+   await page.evaluate(()=>document.body.classList.remove('duo','controller'))
+ }
  assert.deepEqual(problems,[])
  // Thumbs: steer from anywhere on the left, slide between pedals.
  await page.setViewportSize({width:844,height:390})
