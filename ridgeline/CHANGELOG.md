@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.104.0
+
+**Red Rock Pass looks like a real desert.**
+
+- The ground is photographed: layered cliff on the steep faces, cracked gravel on the flats, with sand settled in the cracks.
+- Scanned boulders, quiver trees, bushes, succulents, flowers and fallen trees replace the simple cactus and grass. The boulders and trunks are solid, and every trail, trial, runway and the rally road stays clear of them.
+- A campsite burns beside Base Camp, and the rally has a service area with a generator and tool chest.
+- Hawks circle, tumbleweeds blow through and bounce off your car, and dust devils cross the flats.
+
+## 1.103.0
+
+**A picnic in the Kitchen.**
+
+- The checked tablecloth is set for tea: a cake on its plate, cups, fruit and a sauce bottle. Everything can be knocked about.
+- Ants carry the crumbs home, over the edge of the counter and back. They scatter when you drive by.
+- Eggs lie beside the flour, and roll like eggs. More things stand along the edges of the counter.
+- The race track’s surface no longer shows the same dark blotch in rows.
+
 ## 1.102.0
 
 **Second round on the races.**
