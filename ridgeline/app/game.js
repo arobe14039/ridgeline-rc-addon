@@ -57,6 +57,7 @@ import {gardenSteps} from './gardenscape.js'
 import {createRaceItems} from './raceitems.js'
 import {createKart} from './kart.js'
 import {events,eligible,clock,medalOf} from './trials.js'
+import {createApplause} from './applause.js'
 import {byCourse} from './stages.js'
 import {dressTrials} from './stagescape.js'
 import {createTouchWheel,createPedals} from './touch.js'
@@ -670,7 +671,7 @@ const driver=createDriver(guest,(name,fromAccount)=>{
 const times=createTimes({driver,vehicles:fleet.map(m=>m.id),changed(){
  trials.update();challenge.refresh();fillBoards()
 },podium(){setTimeout(()=>{if(!arrival&&!race)account.invite('board')},1800)}})
-const trials=createTrials({storage,times,dt:STEP,
+const trials=createTrials({storage,times,dt:STEP,applause:createApplause({sound,pulse:rumble.pulse,ground:(x,z,y)=>terrainHeight(x,z,y)}),
  pose:(rig,p,q,...rest)=>rig.fly?rig.fly(p,q,1,1/60):pose(rig,p,q,...rest),
  build:(scene,id,settings)=>makeRig(scene,tune(fleet.find(m=>m.id===id),settings)),
  fit:(rig,id,settings)=>{if(!rig.fly){fitVehicle(rig,tune(fleet.find(m=>m.id===id),settings));fitKit(rig)}},
@@ -716,6 +717,13 @@ function openCourse(){
  }))
 }
 $('trialRetry').onclick=()=>startTrial()
+// From the finish of one trial straight to another.
+function startNext(){
+ const event=trials.offer
+ if(event)startTrial(event)
+ return !!event
+}
+$('trialNext').onclick=startNext
 function endTrial(){trials.exit();challenge.rest(sim.p)}
 $('trialExit').onclick=endTrial
 const nextView=()=>{view=(view+1)%3}
@@ -765,7 +773,7 @@ function key(e){
  if((k==='x'||k==='e')&&race){things.press();return}
  // Up the road instead of behind the car, or the other way round.
  if((k==='q'||k==='g')&&race){things.use(things.other);return}
- if(k==='x'&&challenge.accept())return
+ if(k==='x'&&(challenge.accept()||startNext()))return
  if(k==='c')nextView()
  }
  if(e.type==='keyup'&&race&&(k==='x'||k==='e'))things.release()
@@ -1797,7 +1805,7 @@ flightUI()
 function axis(value,dead=.13){
  return Math.sign(value)*max(0,(abs(value)-dead)/(1-dead))
 }
-const seats=localPlayers(resize,()=>revision>=0&&!arrival&&!home.active&&!garage.openNow&&!panel.open&&!atlas.open&&!$('performancePanel').open&&!driver.open&&!account.open,key,()=>{keys={}},()=>selection===2||challenge.visible||race&&!racing.staged,()=>race)
+const seats=localPlayers(resize,()=>revision>=0&&!arrival&&!home.active&&!garage.openNow&&!panel.open&&!atlas.open&&!$('performancePanel').open&&!driver.open&&!account.open,key,()=>{keys={}},()=>selection===2||challenge.visible||trials.offer||race&&!racing.staged,()=>race)
 // The build screen of races and the garage.
 function buildPad(pad,hit,dx,dy,dt){
  if(dx||dy)builder.key(dx?dx>0?'arrowright':'arrowleft':dy>0?'arrowdown':'arrowup')
@@ -1869,7 +1877,7 @@ function controller(dt){
      const stick=pad.axes[1]||0,way=stick<-.6?1:stick>.6?-1:0
      if(hit(2))things.press()
      else if(previous[2]&&!down[2])things.release(way)
-   }else if(hit(2)&&!challenge.accept())shift()
+   }else if(hit(2)&&!challenge.accept()&&!startNext())shift()
    if(hit(3))nextView()
    if(hit(1))recover()
    if(hit(11))orbit=tilt=0

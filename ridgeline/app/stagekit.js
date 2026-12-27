@@ -402,6 +402,13 @@ export function supports(pieces){
  return list
 }
 
+// A banner over the first and the last gate, on a pole at each side.
+export const BANNER=4.9
+const archesOf=stages=>stages.flatMap(({gates})=>[gates[0],gates.at(-1)].map((g,i)=>{
+ const reach=g.half+.5
+ return {...g,finish:!!i,reach,poles:[-1,1].map(s=>({x:g.x-g.dz*reach*s,z:g.z+g.dx*reach*s,y1:g.y+BANNER,clear:g.y+BANNER}))}
+}))
+
 // ---- One course's trials -----------------------------------------------------------
 // The lowest a driver on the boards can be near a leg, less the sag of a body.
 const clearOf=(stages,o)=>{
@@ -413,13 +420,14 @@ export function createStage(stages,gripOf=()=>1.04){
  const pieces=stages.flatMap(s=>s.pieces.map(o=>Object.assign(o,{trial:s.id}))),covers=createCovers(pieces.map(o=>Object.assign(cover(o),{piece:o})))
  const tips=pieces.filter(o=>o.type==='tip'),lifts=pieces.filter(o=>o.type==='lift'),struck=[]
  let clock=0
+ const arches=archesOf(stages)
  // Most of a course has no trial on it. One byte per cell answers that.
  const CELL=2,SIZE=256,busy=new Uint8Array(SIZE*SIZE)
  for(const {x,z,reach} of covers.list)for(let i=floor((x-reach)/CELL);i<=floor((x+reach)/CELL);i++)for(let j=floor((z-reach)/CELL);j<=floor((z+reach)/CELL);j++)
    busy[(i+128)*SIZE+j+128]=1
  let away=false
  const near=(x,z)=>!away&&busy[(floor(x/CELL)+128)*SIZE+floor(z/CELL)+128]
- return {pieces,movers:[...tips,...lifts],struck,covers,bed:groundwork(stages),posts:stages.flatMap(s=>supports(s.pieces)).flatMap(o=>[-1,1].map(s=>({x:o.x+s*reachOf(o)*o.c,z:o.z-s*reachOf(o)*o.s,y1:o.y1}))).map(p=>({...p,clear:min(p.y1,clearOf(stages,p))})),supports:stages.flatMap(s=>supports(s.pieces)),
+ return {pieces,movers:[...tips,...lifts],struck,covers,bed:groundwork(stages),posts:stages.flatMap(s=>supports(s.pieces)).flatMap(o=>[-1,1].map(s=>({x:o.x+s*reachOf(o)*o.c,z:o.z-s*reachOf(o)*o.s,y1:o.y1}))).map(p=>({...p,clear:min(p.y1,clearOf(stages,p))})).concat(arches.flatMap(o=>o.poles)),arches,supports:stages.flatMap(s=>supports(s.pieces)),
    top:(x,z,y,head)=>near(x,z)?covers.top(x,z,y,head):NONE,
    roof:(x,z,y,head)=>near(x,z)?covers.roof(x,z,y,head):Infinity,
    on(x,z){
