@@ -2,7 +2,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createKart,TIERS,ROCKET,DRAFT,pads,COGS} from '../ridgeline/app/kart.js'
-import {cups,tracks,raceTune,Tracker} from '../ridgeline/app/race.js'
+import {createField} from '../ridgeline/app/bots.js'
+import {cups,tracks,raceTune,Tracker,roadSpot} from '../ridgeline/app/race.js'
 import {safeZone} from '../ridgeline/app/items.js'
 import {vehicles} from '../ridgeline/app/models.js'
 import {tune} from '../ridgeline/app/tuning.js'
@@ -44,8 +45,17 @@ test('the start: right on time, too late and too early',()=>{
  const t=drive(3),plain=drive(3);t.kart.ready(1,1.5);t.kart.go();t.run(1);plain.run(1);assert.ok(t.speed()>plain.speed()*1.15)
 })
 test('a trick in the air boosts on landing, and the car lands level',()=>{
- const t=drive(6);t.run(5);t.sim.v.y=7;t.run(.15);t.run(.02,{brake:true});assert.equal(t.kart.look[2],1);t.run(.3,{airPitch:1,airRoll:1});assert.ok(1-2*(t.sim.q.x**2+t.sim.q.z**2)<.97,'the stick tilts it')
+ const t=drive(6);t.run(5);t.sim.v.y=7;t.run(.15);t.run(.02,{brake:true});assert.ok([3,4].includes(t.kart.look[2]));t.run(.3,{airPitch:1,airRoll:1});assert.ok(1-2*(t.sim.q.x**2+t.sim.q.z**2)<.97,'the stick tilts it')
  t.run(1.2,{airPitch:1,airRoll:1});assert.ok(t.news.some(n=>n[0]==='land'));assert.ok(t.news.some(n=>n[0]==='boost'&&n[1]==='trick'));t.run(1);assert.ok(1-2*(t.sim.q.x**2+t.sim.q.z**2)>.9)
+})
+test('the stick picks the stunt',()=>{
+ for(const [steering,kind] of [[1,2],[-1,1]]){const t=drive(7);t.run(5);t.sim.v.y=7;t.run(.15);t.run(.02,{brake:true,steering});assert.equal(t.kart.look[2],kind)}
+})
+test('no car stays stuck on its belly in the Backyard mud',()=>{
+ for(const car of [6,...cups[0].cars.slice(-2)]){
+   const f=createField({course:4,laps:1,level:1,bots:[{id:1,car,skill:.5,slot:0,name:'A',settings:Array(26).fill(0)}]}),c=f.field[0];f.go();for(let i=0;i<90;i++)f.step()
+   for(const d of [188,194,200]){const s=roadSpot(tracks[4],d);c.sim.reset(s.x,s.z,s.a);c.kart.clear();c.tracker.lost=true;const from=c.sim.p.clone();for(let i=0;i<4/STEP&&c.sim.p.distanceTo(from)<9;i++)f.step();assert.ok(c.sim.p.distanceTo(from)>=9,vehicles[car].id+' at '+d)}
+ }
 })
 test('low over a bump the button gets a drift ready instead of a stunt',()=>{
  // A bump throws the car up a little: no stunt, and it lands sliding.

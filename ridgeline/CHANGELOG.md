@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.102.0
+
+**Second round on the races.**
+
+- Four stunts instead of one. Steer left or right as you press **Drift** in a jump to roll that way. Without steering, the car flips forward or spins round. Stunts are quicker and finish before you land.
+- Low cars such as the Skitter 8 no longer get stuck on their belly in the Backyard mud. In a race, any car that lies on its belly pushes itself free while you hold the throttle.
+- Computer drivers slow down for the Backyard hairpin, ease off when they run wide, and skip a stunt when a bend follows the jump. They fall off the Playroom track about half as often.
+- Giant Marbles spin two cars instead of three. They used to hit far more often than any other item.
+
 ## 1.101.0
 
 **Every offroad trial now has an obstacle of its own.**

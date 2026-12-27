@@ -26,7 +26,7 @@ export const DRAFT={near:2,far:13,wide:1.7,time:2.6,grace:.35,fade:1.3}
 // A stunt needs a real jump: one that rises this far off the ground, with the
 // wheels clear of it by now and this long to go. Over a bump, or just before the
 // landing, the button gets a drift ready instead.
-export const STUNT={height:.8,clear:.35,time:.32}
+export const STUNT={height:.8,clear:.35,time:.42}
 const TRICK=.5
 const FULL=1.34
 
@@ -44,7 +44,7 @@ export function stickFor(bend){
 
 export function createKart({random=Math.random}={}){
  let course=-1,bot=false
- let drift=null,left=0,strength=0,span=1,held=false,hop=0,air=0,trick=0,jumped=false,draft=0,wake=0,flipped=0,start=null,stall=0,snap=0,still=0,room=0,falls=0,tall=0
+ let drift=null,left=0,strength=0,span=1,held=false,hop=0,air=0,trick=0,jumped=false,draft=0,wake=0,flipped=0,start=null,stall=0,snap=0,still=0,room=0,falls=0,tall=0,stunt=1
  let news=[],pad=-1
  const say=(...row)=>{if(news.length<20)news.push(row)}
  function boost(seconds,power=1,why='boost'){
@@ -58,8 +58,9 @@ export function createKart({random=Math.random}={}){
    clear,boost,cogs:0,catchup:0,
    // Computer drivers never boost past what the next bend allows.
    cap:Infinity,
-   // What others need to see: spark color, whether it is boosting, and tricks.
-   get look(){return [drift?drift.tier+1:0,left>0?1:0,trick>0?1:0]},
+   // What others need to see: spark color, whether it is boosting, and
+   // its stunt: 1 rolls right, 2 rolls left, 3 flips forward, 4 spins round.
+   get look(){return [drift?drift.tier+1:0,left>0?1:0,trick>0?stunt:0]},
    get drifting(){return drift},
    // High enough for a stunt right now.
    get airborne(){return tall>STUNT.height&&room>STUNT.clear&&falls>STUNT.time},
@@ -92,7 +93,9 @@ export function createKart({random=Math.random}={}){
      const pace=hypot(sim.v.x,sim.v.z),top=sim.model.drive.high,grounded=sim.wheels.some(w=>w.load>0)
      if(lost){drift=null;hop=0;return {...c,brake:false}}
      if(press){
-       if(this.airborne&&!grounded){if(!jumped){jumped=true;trick=TRICK;say('trick')}}
+       if(this.airborne&&!grounded){if(!jumped){jumped=true;trick=TRICK
+         // The stick picks the stunt: a roll to that side. Without it, a flip or a spin.
+         stunt=abs(c.steering)>.35?c.steering>0?2:1:random()<.5?3:4;say('trick',stunt)}}
        else if(grounded&&pace>top*.3&&c.gas>=0){hop=.22;sim.v.y+=2.3;say('hop')}
      }
      // The slide starts at once, in the hop or over a bump, while the button is down.
@@ -169,6 +172,8 @@ export function createKart({random=Math.random}={}){
        const most=top*.6
        if(pace>most){const k=exp(-2.6*dt);v.x*=k;v.z*=k}
      }
+     // ---- Lying on its belly, in mud or on a ridge, with little weight on the wheels
+     if(!lost&&(c.gas??1)>.3&&pace<top*.45&&up.y>.6&&sim.wheels.reduce((n,w)=>n+w.load,0)<7&&p.y-height(p.x,p.z,p.y)<model.radius+model.droop-.06)v.addScaledVector(nose,22*dt)
      // ---- Push
      if(left>0&&!lost&&up.y>.5){
        const along=v.dot(nose)

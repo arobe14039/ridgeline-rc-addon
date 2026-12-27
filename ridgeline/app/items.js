@@ -54,7 +54,7 @@ export const cogs=tracks.map((track,course)=>(track?.cogs??lines[course]?.map((d
  return {x,z,y:course===2?deck({x,z,y}):null,a}
 })))
 const REACH=1.55,COG_REACH=1.35,DROPS=30,DROP_LIFE=60000
-const traps={peel:{radius:1.15,hits:1,effect:'spin'},marbles:{radius:1.9,hits:3,effect:'spin'},cushion:{radius:1.45,hits:2,effect:'toss'}}
+const traps={peel:{radius:1.15,hits:1,effect:'spin'},marbles:{radius:1.9,hits:2,effect:'spin'},cushion:{radius:1.45,hits:2,effect:'toss'}}
 // A thrown trap is in the air for this long.
 export const THROW=650
 export const trapRadius=kind=>traps[kind].radius

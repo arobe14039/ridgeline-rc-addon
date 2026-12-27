@@ -22,7 +22,9 @@ let seen=null
 function follow(){
  if(course===2){const {brake,airPitch,...input}=pilot(sim);input.pitch=airPitch;return input}
  if(seen?.track!==tracks[course])seen=new Tracker(tracks[course])
- return {...racingLine(tracks[course],sim,seen,window.pace??.7),brake:false}
+ const c=racingLine(tracks[course],sim,seen,window.pace??.7)
+ // A phone holds the throttle by itself when nobody touches it. This driver does.
+ return {...c,gas:c.gas||1e-6,brake:false}
 }
 window.tick=(n=1)=>{for(let i=0;i<n;i++)frame(last+1000/60)}
 window.place=(x,z,a)=>{teleport({x,z,a});frame(last+20)}
@@ -137,15 +139,17 @@ setInterval(()=>{if(!window.paused)tick(window.rush??1)},16)`
  await cy.waitForFunction(()=>state().watching!==null&&state().others===2)
  assert.equal(await cy.evaluate(()=>state().visible),false)
  assert.match(await text(cy,'#raceNote'),/next race/)
- await ann.evaluate(()=>{window.autopilot=true;window.rush=5;});await bo.evaluate(()=>window.rush=3)
+ await ann.evaluate(()=>{window.autopilot=true;window.rush=5;});// On a busy computer more frames at once do not make anyone quicker, so Bo waits
+ // at the start of the last lap until Ann is home.
+ await bo.evaluate(()=>{window.rush=3;window.waiting=setInterval(()=>{if(/LAP 3/.test(document.querySelector('#raceLap').textContent))window.pace=0},50)})
  await ann.waitForFunction(()=>/LAP 3/.test(document.querySelector('#raceLap').textContent))
  await cy.waitForTimeout(500)
  const lead=await ann.evaluate(()=>state()),view=await cy.evaluate(()=>state())
  console.log('leader',lead.x|0,lead.z|0,'watched',view.x|0,view.z|0)
  await shot(cy,'watching')
  await ann.waitForFunction(()=>/win|place/.test(document.querySelector('#raceCall').textContent))
- // Bo stays behind until Ann is home, then hurries to make the 45 seconds.
- await ann.evaluate(()=>window.rush=1);await bo.evaluate(()=>window.rush=6)
+ // Bo has one lap left, and hurries to make the 45 seconds.
+ await ann.evaluate(()=>window.rush=1);await bo.evaluate(()=>{clearInterval(window.waiting);window.rush=6;window.pace=.8})
  await shot(ann,'finish')
  // ---- Results
  await ann.waitForSelector('.rtable')
