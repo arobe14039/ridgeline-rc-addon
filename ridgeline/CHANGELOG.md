@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.108.0
+## 1.109.0
 
 **The Kitchen and Backyard trials look homemade.**
 
@@ -9,6 +9,18 @@
 - In the Backyard the trestles are stained a warm brown, the concrete blocks are clean, and the spring boards are painted.
 - Checkpoints fly small pennants, on every course.
 - The camera sits higher during a trial, so you can see the next obstacle over your vehicle.
+
+## 1.108.0
+
+**The Backyard, repainted: a handmade RC world at golden hour.**
+
+- The ground, wood, bark, rock and grass are drawn instead of photographed: calm, clean and strong in color, so the cars stand out.
+- Late sun from the side, cool shade, a painted sky with big clouds, and neighbours’ roofs behind rows of trees. String lights hang along the fence and the house, and the lanterns are lit.
+- Two cardboard jumps by the hill, held together with blue painter’s tape and marked with painted arrows. The pool ramps are taped too.
+- The house is painted teal with cream trim, and has lamplit windows with curtains, a gutter, a downpipe and an air conditioner.
+- Shrubs, creepers and flowers grow along the fence, which used to be bare. Leaves drift down, plants bend in the wind, the tire swing sways, birds circle, butterflies settle on the gnomes and bees visit the flowers.
+- New things to find: a bench, a stepladder, a hand truck, planters, rubber boots, a broom, a hatchet and a saw. A toy lifeboat and a shark join the ducks in the pool, and a dinosaur guards the rock garden. The loose ones move when you hit them.
+- The new wood, dirt and rock also reach Backyard Supercross and the offroad trials on every course.
 
 ## 1.107.2
 

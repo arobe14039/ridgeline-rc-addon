@@ -180,7 +180,7 @@ export function dressTrials(scene,course,ground){
    add(material,beam(wide,high,long,floor(rand()*8),rand()),at.clone().multiply(shift(u,y,z)).multiply(cross?turnY:new T.Matrix4()),color,.82+rand()*.3)
  const tone=list=>list[floor(rand()*list.length)]
  const greys=desert?[0xb08a62,0x9c7853,0xc09a70]:[0xb97c3e,0xa96f34,0xc68c4c]
- const dark=desert?[0x7d5c40,0x8b684a]:[0x80502f,0x714428]
+ const dark=desert?[0x7d5c40,0x8b684a]:[0x70492e,0x623e26]
  const sheets=kitchen?[0xe9b777,0xe2ab69,0xefc084]:[0xdda662,0xd59a55,0xe4b06e]
 
  // Boards across the lane on two bearers.
@@ -505,7 +505,7 @@ export function dressTrials(scene,course,ground){
      },
      spoil(){whole(earth(),0xb07650,{deep:.34})},
      rubble(){whole(rock(),0xb5613f,{deep:.4})},
-     turf(){whole(lawn(),0x5d6b3c,{deep:.1});add(earth(),curved(lift(-.1),[-half+.02,half-.02],[-o.d/2,o.d/2],8,ceil(o.d*2),.24,(u,t)=>[u*.2,t*.2]),null,0x6a4f38)},
+     turf(){whole(lawn(),0x477026,{deep:.1});add(earth(),curved(lift(-.1),[-half+.02,half-.02],[-o.d/2,o.d/2],8,ceil(o.d*2),.24,(u,t)=>[u*.2,t*.2]),null,0x6a4f38)},
      eggtray(){whole(pulp(),0x6e9c98,{deep:.14})},
      tent(){
        const n=5,s=o.w/n;for(let i=0;i<n;i++)add(foam(),curved(at,[-half+i*s,-half+(i+1)*s],[-o.d/2,o.d/2],4,ceil(o.d*2),.08,(u,t)=>[u*.3,t*.3]),null,i%2?0xf6efe0:0xd8402f)
