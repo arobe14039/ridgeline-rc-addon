@@ -3,11 +3,15 @@
 import * as T from './node_modules/three/build/three.module.js'
 import {posts} from './trials.js'
 import {bend} from './debris.js'
-const paint=(color,glow=0)=>new T.MeshStandardMaterial({color,roughness:.5,emissive:color,emissiveIntensity:glow})
+const paint=(color,glow=0)=>new T.MeshStandardMaterial({color,roughness:.5,emissive:color,emissiveIntensity:glow,side:T.DoubleSide})
 export function createGates(){
  const stem=new T.CylinderGeometry(.055,.075,1.5,10).translate(0,.75,0),ball=new T.SphereGeometry(.15,14,10).translate(0,1.55,0)
+ // A pennant that flies away from the lane, with a wave in it.
+ const pennant=new T.PlaneGeometry(.78,.42,8,1).translate(.42,1.27,0),cloth=pennant.attributes.position
+ for(let i=0;i<cloth.count;i++){const x=cloth.getX(i),k=(x-.03)/.78;cloth.setXYZ(i,x,1.27+(cloth.getY(i)-1.27)*(1-k*.85),.06*Math.sin(k*5.5)*k)}
+ pennant.computeVertexNormals()
  const foot=new T.CylinderGeometry(.24,.28,.07,16)
- const waiting=paint(0xff6a24,.12),target=paint(0x5cf08a,.75),passed=paint(0x7d8790),dark=paint(0x1b222b)
+ const waiting=paint(0xff6a24,.12),target=paint(0x5cf08a,.75),passed=paint(0x5f8f8c),dark=paint(0x9a6a3c)
  const pointer=new T.Mesh(new T.ConeGeometry(.26,.55,4).rotateX(Math.PI),new T.MeshBasicMaterial({color:0x5cf08a,transparent:true,opacity:.85,depthTest:false}))
  pointer.renderOrder=5
  const sets=new Map()
@@ -17,7 +21,8 @@ export function createGates(){
    const gates=event.gates.map(gate=>posts(gate).map(([x,z],side)=>{
      const post=new T.Group(),lean=new T.Group()
      post.position.set(x,gate.y??ground(x,z),z)
-       const flag=[new T.Mesh(stem,waiting),new T.Mesh(ball,waiting)]
+       const flag=[new T.Mesh(stem,waiting),new T.Mesh(ball,waiting),new T.Mesh(pennant,waiting)]
+     flag[2].rotation.y=Math.atan2(-(z-gate.z),x-gate.x)
      for(const mesh of flag)mesh.castShadow=true
      lean.add(...flag);post.add(lean,new T.Mesh(foot,dark));group.add(post)
      return {post,lean,flag,x,y:post.position.y,z,h:1.7,r:.09,dx:-gate.dz*(side?1:-1),dz:gate.dx*(side?1:-1)}

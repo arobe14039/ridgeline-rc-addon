@@ -97,6 +97,30 @@ export const airClock=()=>Date.now()/1000%43200
 // id, distance behind the front, length. Turned so that they run along +z.
 export const carriages=[['engine',0,3.36,-PI/2],['tender',2.62,1.77,-PI/2],['wagonred',4.72,2.1,PI],['wagonblue',7,2.2,PI]]
 const ease=x=>x*x*(3-2*x),REST=.45
+export function insects({rounds,hives}){
+ return {
+   butterflies:[0,1,2,3,4,5,6],
+   butterflyAt(time,i){
+     const stops=rounds[i%rounds.length],span=13+i%4%3,clock=time/span+i*.37,n=Math.floor(clock),f=clock-n
+     const pick=k=>stops[(((i>>2)+k)%stops.length+stops.length)%stops.length],a=pick(n),b=pick(n+1)
+     // Sits for the first part, then flutters over.
+     const go=Math.max(0,(f-REST)/(1-REST)),e=ease(go),up=sin(PI*go),far=hypot(b[0]-a[0],b[2]-a[2])
+     const away=Math.min(1,go*6,(1-go)*6)
+     // It arrives facing one way and shuffles round before it leaves for the next.
+     const was=pick(n-1),to=atan2(b[0]-a[0],b[2]-a[2]),from=atan2(a[0]-was[0],a[2]-was[2]),shuffle=ease(Math.min(1,Math.max(0,(f/REST-.45)/.35)))
+     const heading=to-(1-shuffle)*atan2(sin(to-from),cos(to-from))
+     return {x:a[0]+(b[0]-a[0])*e+away*(1.3*sin(time*1.7+i)+.5*sin(time*4.1+i*2)),y:a[1]+(b[1]-a[1])*e+up*(1.6+far*.07)+away*.5*sin(time*5.3+i),
+       z:a[2]+(b[2]-a[2])*e+away*(1.3*cos(time*1.3+i*3)+.5*cos(time*3.7+i)),rest:go===0,
+       // Where it sits or is about to, and how near that is: 1 while it sits.
+       stop:go<.5?a:b,land:ease(Math.max(0,1-Math.min(go,1-go)*9)),turn:heading+away*.7*sin(time*1.9+i*2)}
+   },
+   bees:hives.map((_,i)=>i),
+   beeAt(time,i){
+     const [x,y,z]=hives[i],a=time*(1.5+.17*i)+i*2,r=1.9+.7*sin(time*.7+i*3)
+     return {x:x+r*cos(a)+.25*sin(time*9+i),y:y+.5*sin(time*2.3+i*2)+.12*sin(time*11+i),z:z+r*sin(a)+.25*cos(time*8+i),turn:-a}
+   }
+ }
+}
 export function wildlife({rails,flights,rounds,hives,steam,ants=null}){
  const run=rails.z1-rails.z0,arc=PI*rails.r,railLength=2*(run+arc)
  // `s` is the distance along the track.
@@ -121,26 +145,7 @@ export function wildlife({rails,flights,rounds,hives,steam,ants=null}){
        posts[i].x=x+sin(turn)*u;posts[i].z=z+cos(turn)*u
      }
    },
-   butterflies:[0,1,2,3,4,5,6],
-   butterflyAt(time,i){
-     const stops=rounds[i%rounds.length],span=13+i%4%3,clock=time/span+i*.37,n=Math.floor(clock),f=clock-n
-     const pick=k=>stops[(((i>>2)+k)%stops.length+stops.length)%stops.length],a=pick(n),b=pick(n+1)
-     // Sits for the first part, then flutters over.
-     const go=Math.max(0,(f-REST)/(1-REST)),e=ease(go),up=sin(PI*go),far=hypot(b[0]-a[0],b[2]-a[2])
-     const away=Math.min(1,go*6,(1-go)*6)
-     // It arrives facing one way and shuffles round before it leaves for the next.
-     const was=pick(n-1),to=atan2(b[0]-a[0],b[2]-a[2]),from=atan2(a[0]-was[0],a[2]-was[2]),shuffle=ease(Math.min(1,Math.max(0,(f/REST-.45)/.35)))
-     const heading=to-(1-shuffle)*atan2(sin(to-from),cos(to-from))
-     return {x:a[0]+(b[0]-a[0])*e+away*(1.3*sin(time*1.7+i)+.5*sin(time*4.1+i*2)),y:a[1]+(b[1]-a[1])*e+up*(1.6+far*.07)+away*.5*sin(time*5.3+i),
-       z:a[2]+(b[2]-a[2])*e+away*(1.3*cos(time*1.3+i*3)+.5*cos(time*3.7+i)),rest:go===0,
-       // Where it sits or is about to, and how near that is: 1 while it sits.
-       stop:go<.5?a:b,land:ease(Math.max(0,1-Math.min(go,1-go)*9)),turn:heading+away*.7*sin(time*1.9+i*2)}
-   },
-   bees:hives.map((_,i)=>i),
-   beeAt(time,i){
-     const [x,y,z]=hives[i],a=time*(1.5+.17*i)+i*2,r=1.9+.7*sin(time*.7+i*3)
-     return {x:x+r*cos(a)+.25*sin(time*9+i),y:y+.5*sin(time*2.3+i*2)+.12*sin(time*11+i),z:z+r*sin(a)+.25*cos(time*8+i),turn:-a}
-   }
+   ...insects({rounds,hives})
  }
 }
 // None of the flyers stop a vehicle.
@@ -161,6 +166,6 @@ export const workshopLife=wildlife({
  rounds:[[[26,3.4,-1,1],[31,3.42,6,1],[36,3.39,-3,1],[40,3.31,4,1],[44,3.41,-1,1],[52,3.4,1,1]],[[-30,1.71,74.8],[-34,7.76,84],[-18,1.6,74],[-29,1.83,94]],
  [[10,2.1,-9,1],[4,6.6,-37],[13,1.4,-8.2,1],[10,6.6,-37.4]],[[11,7.75,64],[46,1.6,69],[12,1.25,75.5]]],
  hives:[[-30,3,74],[-30,3,74],[33,3.6,52],[33,3.6,52],[-42,3,51],[40,4.2,4],[31,4.2,6],[-2,3.6,74],[-2,3.6,74]],
- steam:[[18,4,-15]],
+ steam:[[18,4,-15],[41,3.2,-105.4],[23.4,8.1,-91.6],[57.8,6.2,-103.4]],
  ants:[[60,-8.6],[58.4,-9.6],[57.2,-12.6],[56.6,-16],[57.4,-19.4],[56.2,-22.4],[54.8,-24.4],[54.2,-26]]
 })

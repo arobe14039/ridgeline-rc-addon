@@ -10,8 +10,12 @@ import {photo,grain} from './surface.js'
 import {scanSet,gather} from './scans.js'
 import {split} from './cull.js'
 import {picture as load} from './pictures.js'
+import {plywood,cardboard,covers,uvOfCover,COVERS} from './homemade.js'
 const {PI,sin,cos,abs,min,max,round,ceil,floor,hypot,tan,atan2}=Math
 const ENAMEL=0xa82c22
+// The same in every garden and kitchen: painter's tape and yellow arrows show the way.
+const DIPS=[0x3f8a84,0xc9603a,0x7d8c46,0xe0a63a]
+const TAPE=0x2f62c6,ARROW=0xf7ad12
 const TOYS=[0xd8402f,0x2f6fd0,0xf0b428,0x3f9d56,0xe8772e]
 
 const picture=(file,data=false)=>load(file,{color:!data,sharp:8})
@@ -101,7 +105,7 @@ function turned(o,from=o.hole,to=o.r,drop=.06){
 
 // `ground` is the course without its trials: that is where the legs stand.
 export function dressTrials(scene,course,ground){
- const kit=byCourse[course],desert=course===0,kitchen=course===1,toys=course===2
+ const kit=byCourse[course],desert=course===0,kitchen=course===1,toys=course===2,yard=course===4,home=kitchen||yard
  let seed=course*977+31
  const rand=()=>(seed=seed*16807%2147483647)/2147483647
  const mat=(color,props={})=>new T.MeshStandardMaterial({color,vertexColors:true,roughness:.85,...props})
@@ -111,6 +115,16 @@ export function dressTrials(scene,course,ground){
  const bark=()=>lib.bark??=photo(mat(0xffffff,{roughness:.96}),{map:picture('photo-bark.webp',true),uv:true,depth:.2})
  const rock=()=>lib.rock??=photo(mat(0xffffff,{roughness:.94}),{map:picture('photo-rock.webp',true),scale:.21,depth:.24})
  const block=()=>lib.block??=photo(mat(0xffffff,{roughness:.96}),{map:picture('photo-concrete.webp',true),scale:.4,depth:.14})
+ // Cast blocks and pressed pulp: one tone each, with the odd pit.
+ const cast=()=>lib.cast??=grain(mat(0xffffff,{roughness:.93}),{scale:1.5,tone:.09,bump:.012,gloss:.05})
+ const pulp=()=>lib.pulp??=grain(mat(0xffffff,{roughness:.95}),{scale:2.2,tone:.08,bump:.012,gloss:.02})
+ const ply=()=>lib.ply??=mat(0xffffff,{roughness:.62,map:paint(512,1024,plywood)})
+ const box=()=>lib.box??=mat(0xffffff,{roughness:.92,map:paint(256,256,cardboard)})
+ const cover=()=>lib.cover??=mat(0xffffff,{roughness:.6,map:paint(1024,720,covers)})
+ // Tape and paint lie on a board, so they must win from it at any distance.
+ const flat=(props)=>mat(0xffffff,{polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,...props})
+ const tape=()=>lib.tape??=flat({roughness:.5})
+ const arrow=()=>lib.arrow??=grain(flat({roughness:.7}),{scale:2,tone:.2,bump:0,gloss:.1})
  const earth=()=>lib.earth??=photo(mat(0xffffff,{roughness:1}),{map:picture('photo-soil.webp',true),scale:.3,depth:.2})
  const lawn=()=>lib.lawn??=photo(mat(0xffffff,{roughness:1}),{map:picture('photo-grass.webp',true),scale:.3,depth:.2})
  const painted=()=>lib.painted??=grain(mat(0xffffff,{roughness:.42}),{scale:1.6,tone:.05,bump:.004,gloss:.2})
@@ -160,8 +174,9 @@ export function dressTrials(scene,course,ground){
  const plank=(at,[u,y,z],wide,high,long,color,{cross=false,material=wood()}={})=>
    add(material,beam(wide,high,long,floor(rand()*8),rand()),at.clone().multiply(shift(u,y,z)).multiply(cross?turnY:new T.Matrix4()),color,.82+rand()*.3)
  const tone=list=>list[floor(rand()*list.length)]
- const greys=desert?[0xb08a62,0x9c7853,0xc09a70]:[0xb3986a,0xa3875c,0xc0a679]
- const dark=desert?[0x7d5c40,0x8b684a]:[0x7d6f4e,0x6b6046]
+ const greys=desert?[0xb08a62,0x9c7853,0xc09a70]:[0xb97c3e,0xa96f34,0xc68c4c]
+ const dark=desert?[0x7d5c40,0x8b684a]:[0x70492e,0x623e26]
+ const sheets=kitchen?[0xe9b777,0xe2ab69,0xefc084]:[0xdda662,0xd59a55,0xe4b06e]
 
  // Boards across the lane on two bearers.
  function crossed(o,at,{colors=greys,size=1.02,gap=.05,high=.16}={}){
@@ -182,28 +197,70 @@ export function dressTrials(scene,course,ground){
    const rows=max(1,round((o.thick-.24)/.42)),h=(o.thick-.24)/rows
    for(let j=0;j<rows;j++)for(const e of [-1,1])plank(at,[0,-.24-j*h,e*(o.d/2-.3)],.56,h-.02,o.w-.06,tone(greys),{cross:true})
  }
+ // Any strip laid on a surface: `at(u, t)` as for curved(), t running forward.
+ const deckAt=o=>(u,t)=>{const [x,z]=spot(o,u,t);return [x,o.y+(o.rise??0)*t/o.d+(o.bank??0)*u/o.w,z]}
+ const sticker=(at,u,t,color,material,{bent=0,V=1,U=1,h=.014}={})=>add(material,curved((a,b)=>{const p=at(a,b-abs(a)*bent);p[1]+=h;return p},u,t,U,V,.01,(a,b)=>[a,b]),null,color,.94+rand()*.1)
+ // Dashes of tape along both sides, never quite in line.
+ function edges(at,half,d,bend=false){
+   for(const k of [-1,1])for(let t=-d/2+.35+rand()*.3;t<d/2-.7;){
+     const long=min(d/2-.25-t,1+rand()*.5),u=k*(half-.2)+(rand()-.5)*.05,skew=(rand()-.5)*.06
+     sticker((a,b)=>at(a+(b-t)*skew,b),[u-.1,u+.1],[t,t+long],TAPE,tape(),{V:bend?3:1});t+=long+.55+rand()*.35
+   }
+ }
+ const arrows=(at,half,from,to,step)=>{
+   const w=min(1.05,half*.62)
+   for(let t=from;t<=to;t+=step)sticker(at,[-w,w],[t-.05,t+.42],ARROW,arrow(),{bent:.55,U:2,V:2})
+ }
+ // A sheet of plywood with its layers showing at the edge.
+ function sheetOf(o,colors=sheets){
+   const at=deckAt(o),half=o.w/2,off=[rand(),rand()]
+   const uv=(u,t)=>[u/3.7+off[0],t/7+off[1]]
+   add(ply(),curved(at,[-half,half],[-o.d/2,o.d/2],1,1,.07,uv),null,tone(colors),.95+rand()*.08)
+   for(const [y,inset,color] of [[.07,.012,0x9a6236],[.13,0,0xe0ac6c],[.19,.012,0x9a6236]])add(ply(),curved((u,t)=>{const p=at(u,t);p[1]-=y;return p},[-half+inset,half-inset],[-o.d/2+inset,o.d/2-inset],1,1,.06,uv),null,color)
+   if(o.w<2||o.d<1.8)return
+   edges(at,half,o.d)
+   // A strip over the seam, folded down at both ends.
+   const steep=o.rise/o.d
+   if(abs(steep)>.12||rand()<.45){
+     const t=-o.d/2+.18+rand()*.1;sticker(at,[-half-.012,half+.012],[t-.12,t+.12],TAPE,tape(),{h:.02})
+     for(const k of [-1,1])add(tape(),curved((u,b)=>{const p=at(k*half,b);const [x,z]=spot(o,k*(half+.012),b);return [x,p[1]+.018-(u+.5)*.17,z]},[-.5,.5],[t-.12,t+.12],1,1,.001,(a,b)=>[a,b]),null,TAPE)
+   }
+   if(steep>.15)arrows(at,half,-o.d/2+1,o.d/2-.5,1.5)
+ }
+ // A box from the recycling, taped shut.
+ function carton(at,x,y,z,w,h,d){
+   const m=at.clone().multiply(shift(x,y,z)).multiply(new T.Matrix4().makeRotationY((rand()-.5)*.2))
+   add(box(),new T.BoxGeometry(w,h,d).translate(0,-h/2,0),m,tone([0xffffff,0xf2e6d6,0xfff0dc]))
+   add(tape(),new T.BoxGeometry(.2,.012,d+.02).translate(0,.004,0),m,TAPE);for(const k of [-1,1])add(tape(),new T.BoxGeometry(.2,min(.4,h*.5),.012).translate(0,-min(.4,h*.5)/2+.01,k*(d/2+.006)),m,TAPE)
+ }
  const cube=(at,x,y,z,w,h,d,color,material,bevel=.06)=>add(material,beam(w,h,d,0,0,min(bevel,h*.3)),at.clone().multiply(shift(x,y,z)),color)
  // Scans of real things, stretched to size. Drawn once they have loaded.
  const thing=(id,at,w,h,d,{color=null,turn=0}={})=>scanned.push({id,at:at.clone(),size:[w,h,d],color,turn,own})
  const drawn={
    plank:(o,at)=>crossed(o,at),sleeper:(o,at)=>plank(at,[0,0,0],o.w,max(.34,o.thick),o.d,tone(dark)),slab:crib,sandbed:(o,at)=>crossed(o,at,{size:.8,colors:dark}),
    pallet:(o,at)=>crossed(o,at,{size:.86,gap:.16,colors:dark}),timber:(o,at)=>plank(at,[0,0,0],o.w,max(.34,o.thick),o.d,tone(greys)),
-   board:(o,at)=>kitchen?thing('board',at,o.w,max(.24,min(.5,o.thick)),o.d,{turn:o.d>o.w}):lengthways(o,at),
-   ply:(o,at)=>{
-     add(wood(),beam(o.w,.2,o.d,floor(rand()*8),rand()),at,tone([0xb89a6c,0xa98b5e]))
-     for(const k of [-1,1])plank(at,[k*(o.w/2-.4),-.2,0],.24,.24,o.d-.1,tone(dark))
-   },
+   board:(o,at)=>home?sheetOf(o):lengthways(o,at),
+   chopping:(o,at)=>thing('board',at,o.w,max(.24,min(.5,o.thick)),o.d,{turn:o.d>o.w}),
+   ply:o=>sheetOf({...o,x:0,y:0,z:0,c:1,s:0}),
    cinder(o,at){
      const n=max(1,round(o.w/1.75)),s=o.w/n
      for(let i=0;i<n;i++){
-       const u=(i+.5)*s-o.w/2;cube(at,u,0,0,s-.05,o.thick,o.d,tone([0xa6a7a2,0x989994,0xb2b1aa]),block(),.04)
-       for(const e of [-1,1])for(const k of [-1,1])cube(at,u+k*s*.23,-o.thick*.2,e*(o.d/2-.02),s*.34,o.thick*.6,.06,0x2a2927,block(),.01)
+       const u=(i+.5)*s-o.w/2;cube(at,u,0,0,s-.05,o.thick,o.d,tone([0xb3a996,0xa89d8b,0xbdb4a2]),cast(),.07)
+       for(const e of [-1,1])for(const k of [-1,1])cube(at,u+k*s*.23,-o.thick*.2,e*(o.d/2-.02),s*.34,o.thick*.6,.06,0x3a322c,cast(),.01)
      }
    },
    ruler:(o,at)=>{
      const g=new T.BoxGeometry(o.d,.2,o.w).translate(0,-.1,0);add(ruler(),g,at.clone().multiply(turnY));add(oak(),new T.BoxGeometry(o.w*.7,max(.08,o.thick-.2),o.d-.2).translate(0,-.2-max(.08,o.thick-.2)/2,0),at,0xc89b62)
    },
-   book:(o,at)=>thing(o.tint%2?'book1':'book2',at,o.w,o.thick,o.d,{turn:o.d>o.w}),
+   book(o,at){
+     const i=o.tint%4,{cloth}=COVERS[i],g=new T.PlaneGeometry(o.w-.12,o.d-.12).rotateX(-PI/2).translate(0,.004,0),uv=g.attributes.uv
+     for(let k=0;k<uv.count;k++)uv.setXY(k,...uvOfCover(i,uv.getX(k),uv.getY(k)))
+     cube(at,0,0,0,o.w,.1,o.d,cloth,painted(),.04);add(cover(),g,at)
+     const pages=max(.12,o.thick-.2),n=max(2,round(pages/.13))
+     cube(at,0,-.1,-.06,o.w-.24,pages,o.d-.2,0xf3e6c8,painted(),.01)
+     for(let k=1;k<n;k++)cube(at,0,-.1-k*pages/n,-.06,o.w-.225,.02,o.d-.185,0xd9c49b,painted(),.004)
+     cube(at,0,-.1-pages,0,o.w,.1,o.d,cloth,painted(),.04);cube(at,0,-.03,o.d/2-.05,o.w,o.thick-.06,.12,cloth,painted(),.05)
+   },
    traybake(o,at){
      cube(at,0,0,0,o.w,.1,o.d,0xb9bec2,steel(),.03)
      for(const k of [-1,1])cube(at,k*(o.w/2-.05),.1,0,.1,.26,o.d,0xcfd4d8,steel(),.03)
@@ -313,7 +370,7 @@ export function dressTrials(scene,course,ground){
        add(painted(),new T.CylinderGeometry(.3,.3,.16,24).rotateZ(PI/2).translate(.38,-o.thick*.72,-o.d*.2),at,0x1d1c1e)}
    },
    pump(o,at){
-     add(wood(),beam(o.w,.16,o.d-.05,floor(rand()*8),rand()),at,tone([0xb89a6c,0xa98b5e]))
+     sheetOf({...o,x:0,y:0,z:0,c:1,s:0,d:o.d-.05},[0xe08a3c,0x5f9a94])
      cube(at,0,-.16,0,.5,.12,.5,0x3a3d40,iron(),.03)
    },
    none(){},
@@ -427,6 +484,7 @@ export function dressTrials(scene,course,ground){
      }else{
        planks(o.look==='beech'?.86:.98,.05,o.look==='beech'?[0xeac793,0xdfb67c,0xf2d5a6]:greys,o.look==='beech'?oak():wood())
        // Edge boards show the way round from a distance.
+       if(home){edges(at,half-.12,o.d,true);arrows(at,half,-o.d/2+1.6,o.d/2-1.2,4.2)}
        for(const k of [-1,1])add(wood(),curved(lift(.05),[k*(half-.1)-.1,k*(half-.1)+.1],[-o.d/2,o.d/2],1,ceil(o.d/.7),.24,(u,t)=>[.6+u/8,t/24]),null,kitchen?0xc98f55:tone(dark))
      }
      return
@@ -442,8 +500,8 @@ export function dressTrials(scene,course,ground){
      },
      spoil(){whole(earth(),0xb07650,{deep:.34})},
      rubble(){whole(rock(),0xb5613f,{deep:.4})},
-     turf(){whole(lawn(),0x5d6b3c,{deep:.1});add(earth(),curved(lift(-.1),[-half+.02,half-.02],[-o.d/2,o.d/2],8,ceil(o.d*2),.24,(u,t)=>[u*.2,t*.2]),null,0x6a4f38)},
-     eggtray(){whole(crumb(),0x8f8778,{deep:.14})},
+     turf(){whole(lawn(),0x477026,{deep:.1});add(earth(),curved(lift(-.1),[-half+.02,half-.02],[-o.d/2,o.d/2],8,ceil(o.d*2),.24,(u,t)=>[u*.2,t*.2]),null,0x6a4f38)},
+     eggtray(){whole(pulp(),0x6e9c98,{deep:.14})},
      tent(){
        const n=5,s=o.w/n;for(let i=0;i<n;i++)add(foam(),curved(at,[-half+i*s,-half+(i+1)*s],[-o.d/2,o.d/2],4,ceil(o.d*2),.08,(u,t)=>[u*.3,t*.3]),null,i%2?0xf6efe0:0xd8402f)
      },
@@ -509,11 +567,14 @@ export function dressTrials(scene,course,ground){
        }else{
          // One tin for a short leg. A tall one is a rolling pin's worth of
          // beech standing in its tin.
+         if(H<1.9&&(i+(o.y1*7|0)+(o.x|0))%3===0){carton(at,k*reach,y0+H,0,1.4,H,1.4);return}
          const tall=H>3,h=tall?2:H,stand=(y,x)=>at.clone().multiply(shift(k*reach,y,0)).multiply(x??new T.Matrix4())
          thing((i+(o.y1*7|0))%2?'beans':'tomatoes',stand(y0+h),1.35,h,1.35,{turn:'round'})
          if(tall){
            const L=H-h+.12,up=new T.Matrix4().makeRotationZ(PI/2)
-           const r=o.rail?.24:.3;add(oak(),pipe(r,L,16),stand(y0+h-.12+L/2,up),0xe2b67c,.9+rand()*.15)
+           const r=o.rail?.24:.3;add(oak(),pipe(r,L,16),stand(y0+h-.12+L/2,up),0xf0c88e,.9+rand()*.15)
+           // Dipped in what was left in the paint pots.
+           const dip=L*(.3+rand()*.25);add(painted(),pipe(r+.012,dip,16),stand(y0+h+dip/2,up),DIPS[(o.x*3+o.z|0)&3])
            add(oak(),pipe(r+.06,.2,16),stand(o.y1-.16,up),0xb9854c);add(oak(),cap(r+.06,.1),stand(o.y1-.16,up),0xb9854c)
          }
        }

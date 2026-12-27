@@ -8,11 +8,14 @@ import {dressOffroad} from './offroadscape.js'
 import {basin,south,north} from './offroad.js'
 import {dressTrials} from './stagescape.js'
 import {byCourse} from './stages.js'
-import {grain} from './surface.js'
+import {grain,planks,pools} from './surface.js'
 import {trafficCone} from './pantry.js'
 import {openLarder} from './larder.js'
 import {bakery} from './bakes.js'
 import {bringToLife} from './life.js'
+import {simmer} from './simmer.js'
+import {airClock} from './clutter.js'
+import {kitchenRoom,pendants} from './kitchenroom.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -21,24 +24,24 @@ const {abs,max,sin,cos,hypot,PI}=Math
 export function buildKitchen(){
  const scene=new T.Scene()
  const image=file=>load(file,{repeat:false})
- scene.fog=new T.FogExp2(0xffeacd,.008)
+ scene.fog=new T.FogExp2(0xb98f86,.0016)
  const pano=image('kitchen.jpg')
  pano.mapping=T.EquirectangularReflectionMapping
- scene.background=scene.environment=pano
- scene.backgroundRotation.y=scene.environmentRotation.y=-.98
- scene.backgroundBlurriness=.02
- scene.environmentIntensity=.56
+ // The photo is only seen in reflections. The room itself is built.
+ scene.environment=pano
+ scene.background=new T.Color(0x3a2c30)
+ scene.environmentRotation.y=-.98
+ scene.environmentIntensity=.42
  scene.userData.studio={pano,panels:[[-.6,.75,7,4,0xffe2b8,9],[2.2,.9,2,9,0xcfe6ff,5],[1.1,1.35,3,3,0xfff4e2,5]]}
- scene.backgroundIntensity=1.12
- const sun=new T.DirectionalLight(0xffd9a6,5.2)
+ const sun=new T.DirectionalLight(0xffc07c,5.5)
  sun.position.set(-19,27,-25);sun.target.position.set(0,0,-5)
  sun.castShadow=true
  sun.shadow.mapSize.set(3072,3072)
  Object.assign(sun.shadow.camera,{left:-28,right:28,bottom:-27,top:27,near:.5,far:85})
  sun.shadow.bias=-.00013;sun.shadow.normalBias=.023;sun.shadow.radius=2
- scene.add(sun,sun.target,new T.HemisphereLight(0xfff5ed,0xe6a372,.1))
- windows(scene,{width:200,depth:tableDepth+66,height:19,z:tableCenter})
- const bounce=new T.DirectionalLight(0xbdeaff,.3)
+ scene.add(sun,sun.target,new T.HemisphereLight(0x99a2ee,0xc08a55,.85))
+ windows(scene,{width:200,depth:tableDepth+66,height:19,z:tableCenter,wall:11})
+ const bounce=new T.DirectionalLight(0xa9b4ff,.4)
  bounce.position.set(9,7,9);scene.add(bounce)
  let seed=31
  const rand=()=> (seed=seed*16807%2147483647)/2147483647
@@ -114,7 +117,8 @@ export function buildKitchen(){
  const shade=(x,z,w,d,y=.012)=>add(new T.PlaneGeometry(w,d),shadow,x,y,z,-PI/2)
  const wood=image('oak.jpg')
  wood.wrapS=wood.wrapT=T.RepeatWrapping;wood.repeat.set(2,2.38);wood.anisotropy=8
- const oak=grain(mat(0xffdbb1,{map:wood,bumpMap:wood,bumpScale:.09,roughness:.36}),{scale:1.1,tone:.1,bump:.004,gloss:.34})
+ const counter={x0:-tableWidth/2,x1:tableWidth/2,z0:north,z1:99},lamplit=m=>pools(m,pendants(counter))
+ const oak=lamplit(planks(grain(mat(0xffe0b4,{map:wood,roughness:.42}),{scale:1.1,tone:.04,bump:.002,gloss:.2})))
  // Join the old worktop to the rest of the counter without stretching its grain.
  for(const x of [-tableWidth/3,0,tableWidth/3])for(const z of [-29.33,22,73.33])box(oak,x,-.63,z,tableWidth/3,1.26,51.34,.055)
  // The offroad end, with a hole cut for the sink. Same grain, same size.
@@ -132,14 +136,14 @@ export function buildKitchen(){
  const patches=terrainPatches()
  const foil=mat(0xebe8db,{metalness:.84,roughness:.24})
  const dark=mat(0x283039),cream=mat(0xffedbf),red=mat(0xe34222),blue=mat(0x007c89),yellow=mat(0xffad12)
- const card=grain(mat(0xc78e55,{map:wood,roughness:.86}),{scale:2,tone:.16,bump:.02})
- const tape=mat(0x168caa,{roughness:.47})
+ const card=grain(mat(0xc98f4e,{roughness:.86}),{scale:2,tone:.06,bump:.008})
+ const tape=mat(0x2468cc,{roughness:.55})
  // Typeset a fictional newspaper, then lay strips across a crumpled height field.
  const news=paint(1536,1536,(c,w,h)=>{
-   c.fillStyle='#e5d9bc';c.fillRect(0,0,w,h)
+   c.fillStyle='#dcc79c';c.fillRect(0,0,w,h)
    for(let j=0;j<4;j++)for(let i=0;i<4;i++){
      c.save();c.translate(i*384+192,j*384+192);c.rotate((rand()-.5)*.35)
-     c.fillStyle=['#eddfc2','#faf2de','#c9cbc2','#eee5cc'][i^j];c.fillRect(-192,-192,384,384)
+     c.fillStyle=['#e3cda0','#eddcb4','#cbbd9c','#e2cfa6'][i^j];c.fillRect(-192,-192,384,384)
      c.fillStyle='#363531';c.font='bold 37px Georgia'
      c.fillText(['THE DAILY RC','TRAIL TIMES','ROCK & ROLL','RIDGELINE'][i^j],-172,-136)
      c.fillRect(-172,-128,340,4)
@@ -159,7 +163,7 @@ export function buildKitchen(){
  const sample=heightFieldGrid(pos.array)
  const height=surface(sample,patches)
  const solid=surface(sample,patches,true)
- const papier=mat(0xfffafa,{map:news,flatShading:true,roughness:.93})
+ const papier=mat(0xfff8ee,{map:news,flatShading:true,roughness:.93})
  const hill=new T.Mesh(paper,papier);hill.castShadow=hill.receiveShadow=true;scene.add(hill)
  for(const side of [-1,1])for(let i=0;i<4;i++)box(tape,-11+side*6.96,.032,-4-4*i,1.38,.025,.55,0,0,(rand()-.5)*.36)
  // Soup cans hold up the bridge and roll about the slalom.
@@ -234,6 +238,14 @@ export function buildKitchen(){
    for(let i=0;i<5;i++)box(cream,s*2.45,.022,-1.8+i,.17,.018,.51)
    for(let i=0;i<3;i++)box(yellow,s*(3+i*.57),.019,-1,.33,.018,.86,0,0,-.38)
  }
+ // The bare side of a cut-up carton: flutes, a fold and a stock number.
+ const plain=mat(0xffffff,{roughness:.93,map:paint(512,256,(c,w,h)=>{
+   c.fillStyle='#d9ae78';c.fillRect(0,0,w,h)
+   for(let x=0;x<w;x+=8){c.fillStyle='#8a5a2c1c';c.fillRect(x,0,3,h);c.fillStyle='#fff1';c.fillRect(x+4,0,2,h)}
+   for(let i=0;i<9000;i++){c.fillStyle=rand()<.5?'#6b401a1c':'#fff3';c.fillRect(rand()*w,rand()*h,4,1)}
+   c.fillStyle='#7a4a2230';c.fillRect(0,150,w,3)
+   c.save();c.translate(256,74);c.rotate(-.05);c.strokeStyle=c.fillStyle='#7d3a26b0';c.lineWidth=5;c.strokeRect(-78,-38,156,76);c.font='bold 30px sans-serif';c.textAlign='center';c.fillText('RC-0117',0,-2);c.font='22px sans-serif';c.fillText('THIS SIDE UP',0,26);c.restore()
+ })})
  // Printed kraft sign fastened to a pair of skewers.
  function placard({heading,caption}){
    const x=0,z=0,turn=0
@@ -246,6 +258,7 @@ export function buildKitchen(){
    })
    box(card,x,1.78,z,3.16,1.58,.09,.04,0,turn)
    add(new T.PlaneGeometry(3.13,1.55),mat(0xffffff,{map:face}),x+.05*sin(turn),1.78,z+.05*cos(turn),0,turn)
+   add(new T.PlaneGeometry(3.13,1.55),plain,x-.05*sin(turn),1.78,z-.05*cos(turn),0,turn+PI)
    // The skewers run up the back of the board and stop below its top edge.
    for(const s of [-1,1]){
      const u=x+s*1.14*cos(turn)-.095*sin(turn),v=z-s*1.14*sin(turn)-.095*cos(turn)
@@ -276,27 +289,27 @@ export function buildKitchen(){
    const g=new T.LatheGeometry(Array.from({length:25},(_,i)=>{const a=i/24*PI,y=-cos(a);return new T.Vector2(.625*sin(a)*(1-.15*y-.03*y*y)*1.02,.83*y+.17)}),32)
    add(g,shells[tint],0,0,0)
  }
- const {settle}=furnish({shadow,part,endPart,scene,patches,box,mat,add,paint,ring,cylinder,shade,foil,cream,card,dark,red,blue,yellow,rand,larder,bakes})
+ const {settle}=furnish({ground:solid,lamplit,shadow,part,endPart,scene,patches,box,mat,add,paint,ring,cylinder,shade,foil,cream,card,dark,red,blue,yellow,rand,larder,bakes})
  const models={placard,flag:({tint})=>flag(0,0,0,tint?yellow:red),cone:trafficCone({add,mat,paint,rand}),egg}
  const scanned=dressOffroad({scene,image,loose:debris[1].filter(o=>o.scan),box,cylinder,add,mat,ring,shade})
  const drawn=drawDebris(scene,debris[1].filter(o=>!o.scan&&!o.larder),spec=>piece(()=>models[spec.kind](spec)))
+ const goods=larder.loose(debris[1].filter(o=>o.larder),solid)
+ const props=debris[1].map(spec=>spec.larder?goods.find(item=>item.spec===spec):spec.scan?scanned[spec.kind](spec):drawn.find(item=>item.spec===spec))
  // Little light gets under round things, so a soft dark patch goes with each.
  {
-   const round=[...drawn.filter(o=>o.spec.kind==='egg')],blot=new T.InstancedMesh(new T.PlaneGeometry(1,1).rotateX(-PI/2),shadow,round.length),m=new T.Matrix4()
+   const round=[...props.filter(o=>o.spec.kind==='egg'||o.spec.scan)],blot=new T.InstancedMesh(new T.PlaneGeometry(1,1).rotateX(-PI/2),shadow,round.length),m=new T.Matrix4()
    blot.frustumCulled=false;blot.renderOrder=1;scene.add(blot)
    round.forEach((o,i)=>{
      const draw=o.draw
      o.draw=(p,q)=>{
        draw(p,q)
-       const y=solid(p.x,p.z),s=1.5*max(.01,1-max(0,p.y-y-.62)/1.2)
+       const r=o.spec.size??.62,y=solid(p.x,p.z),s=2.7*r*max(.01,1-max(0,p.y-y-r)/1.2)
        blot.setMatrixAt(i,m.makeScale(s,1,s).setPosition(p.x,y+.014,p.z));blot.instanceMatrix.needsUpdate=true
      }
    })
  }
- const goods=larder.loose(debris[1].filter(o=>o.larder),solid)
- const props=debris[1].map(spec=>spec.larder?goods.find(item=>item.spec===spec):spec.scan?scanned[spec.kind](spec):drawn.find(item=>item.spec===spec))
  const trialScene=dressTrials(scene,1,(x,z)=>byCourse[1].without(()=>solid(x,z,-Infinity)))
- const life=bringToLife({scene,larder,add,mat,paint,rand,ground:solid})
+ const life=bringToLife({scene,larder,add,mat,paint,rand,ground:solid}),cook=simmer({scene,mat,paint,rand,ground:solid})
  // Batch static geometry by material to keep draw calls down.
  for(const [m,parts] of batches){
    const item=new T.Mesh(mergeGeometries(parts),m)
@@ -307,6 +320,7 @@ export function buildKitchen(){
  dust.setAttribute('position',new T.Float32BufferAttribute(Array.from({length:1350},()=>[(rand()-.5)*tableWidth,rand()*14,(rand()-.5)*tableDepth+tableCenter]).flat(),3))
  const flecks=new T.Points(dust,new T.PointsMaterial({size:.032,color:0xffeabd,transparent:true,opacity:.52,depthWrite:false}))
  scene.add(flecks)
+ const room=kitchenRoom(scene,counter)
  let time=0
  let sag=0,tilt=0
  function deflect(x,z){return (sag+tilt*x)*span(z)+sag*.34*ramp(z)}
@@ -321,7 +335,7 @@ export function buildKitchen(){
  return {scene,height,solid,loose,props,train:life.train,movers:life.movers,bridge,deflect,update(dt,x=0,z=0){
    // Keep shadow resolution local even at the far corners.
    follow(sun,x,z,-19,22,-20)
-   time+=dt;trialScene.update();settle(solid);larder.settle(solid);life.update(dt,x,z)
+   time+=dt;trialScene.update();settle(solid);larder.settle(solid);life.update(dt,x,z);cook(airClock());room(time)
    flecks.position.set(.55*sin(time*.43),.28*sin(time*.65),.24*cos(time*.61))
  }}
 }

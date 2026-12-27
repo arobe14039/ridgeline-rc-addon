@@ -1,5 +1,6 @@
-// Packs Poly Haven scans (CC0) into ridgeline/app/scans.bin and scan-*.webp.
-// Usage: node tools/pack-scans.mjs <folder with one glTF folder per model> [set]
+// Packs Poly Haven scans (CC0) and Google Scanned Objects (CC BY 4.0) into
+// ridgeline/app/scans.bin and scan-*.webp.
+// Usage: node tools/pack-scans.mjs <folder with one glTF or OBJ folder per model> [set]
 // Sets: yard (the default) for the Backyard, desert for Red Rock Pass, which goes
 // to scans-desert.bin and scan-desert-*.webp.
 // Needs `npm i meshoptimizer` next to the models and python3 with
@@ -10,7 +11,8 @@ import {createRequire} from 'node:module'
 const root=process.argv[2],need=createRequire(root+'/')
 const {MeshoptSimplifier:simplifier}=need('meshoptimizer'),T=await import('../ridgeline/app/node_modules/three/build/three.module.js')
 const app=new URL('../ridgeline/app/',import.meta.url).pathname
-// name: [model, parts to keep, triangles, color texture size, centered]
+// name: [model, parts to keep, triangles, color texture size, centered, thin]
+// thin: leave out whole leaves and enlarge the rest, for bushes.
 const sets={yard:{
  gnome:['garden_gnome',/./,4200,1024],duck:['rubber_duck_toy',/./,1500,512,1],soccer:['football',/_inflated/,1920,1024,1],baseball:['baseball_01',/./,1400,512,1],
  pot:['planter_pot_clay',/./,1300,512],plant:['potted_plant_02',/./,9000,1024],ivy:['potted_plant_01',/./,11000,512],
@@ -27,7 +29,20 @@ const sets={yard:{
  fernA:['fern_02',/_b/,2384,512],fernB:['fern_02',/_a/,784,512],
  gazaniaA:['flower_gazania',/_h_/,2200,512],gazaniaB:['flower_gazania',/_f_/,1700,512],gazaniaC:['flower_gazania',/_c_/,752,512],
  periwinkle:['periwinkle_plant',/_05_/,1900,512],periwinkleB:['periwinkle_plant',/_06_/,1478,512],ursinia:['flower_ursinia',/_c_/,1700,512],sorrel:['shrub_sorrel_01',/_d$/,990,512],
- weed:['weed_plant_02',/_a_/,1500,512],dandelion:['dandelion_01',/_d_/,1300,512]
+ weed:['weed_plant_02',/_a_/,1500,512],dandelion:['dandelion_01',/_d_/,1300,512],
+ // Beds and borders.
+ sumac:['searsia_lucida',/_c_/,9000,1024,0,1],sumacB:['searsia_lucida',/_e_/,5000,1024,0,1],nettle:['nettle_plant',/tall_a/,2300,512,0,1],
+ empodium:['flower_empodium',/_a_/,758,512],empodiumB:['flower_empodium',/_c_/,933,512],
+ celandine:['celandine_01',/_a_/,622,512],celandineB:['celandine_01',/_b_/,599,512],
+ // Tools and furniture along the house and the fence.
+ broom:['wooden_broom',/^wooden_broom/,1900,512],bench:['painted_wooden_bench',/./,630,1024],ladder:['wooden_ladder',/./,2600,1024],handtruck:['hand_truck',/./,4200,1024],
+ boots:['rubber_boots',/rubber_boots_[lr]$/,3400,512],wicker:['wicker_basket_01',/./,4200,512],planter:['planter_box_02',/./,2400,1024],planterTall:['planter_box_03',/./,2800,1024],
+ hatchet:['hatchet',/./,1300,512,1],handsaw:['handsaw_wood',/./,1200,512,1],campstool:['folding_wooden_stool',/./,2000,1024],aircon:['exterior_aircon_unit',/unit$/,4200,1024],
+ walllamp:['industrial_wall_lamp',/./,2000,512,1],
+ // Toys left outside.
+ lifeboat:['COAST_GUARD_BOAT',/./,2200,512],shark:['Weisshai_Great_White_Shark',/./,1800,512,1],spino:['Schleich_Spinosaurus_Action_Figure',/./,3600,512],
+ felthat:['DPC_Handmade_Hat_Brown',/./,2200,512],dogbowl:['Grreat_Choice_Dog_Double_Dish_Plastic_Blue',/./,1600,512],mallet:['Cole_Hardware_Hammer_Black',/./,1300,512,1],
+ torch:['HeavyDuty_Flashlight',/./,1700,512,1],clamp:['Pony_C_Clamp_1440',/./,1700,512,1]
 },desert:{
  quiverA:['quiver_tree_01',/./,12000,1024],quiverB:['quiver_tree_02',/./,9000,1024],
  succulentA:['cheiridopsis_succulent',/_b_/,1500,512],succulentB:['cheiridopsis_succulent',/_d_/,2600,512],
@@ -41,13 +56,51 @@ const sets={yard:{
  fire:['stone_fire_pit',/./,2400,512],jerrycan:['metal_jerrycan_green',/./,3200,512],lamp:['Lantern_01',/^Lantern_01$/,2000,512],stool:['folding_wooden_stool',/./,2600,512],chest:['metal_tool_chest',/./,4200,1024],
  barrel:['Barrel_02',/./,1800,1024],crate:['wooden_crate_01',/./,2400,512],oldcan:['can_rusted',/./,900,512,1],hat:['fishermans_hat',/./,2400,512],pump:['tire_pump',/./,3000,512],generator:['portable_generator',/./,5200,1024]
 }}
+// A Google scan as a glTF scene: one mesh and one picture, z up.
+function wavefront(dir){
+ const P=[],N=[],U=[],seen=new Map(),xyz=[],nrm=[],uv=[],ix=[]
+ for(const line of fs.readFileSync(dir+'meshes/model.obj','utf8').split('\n')){
+   const [kind,...rest]=line.trim().split(/\s+/)
+   if(kind==='v')P.push(rest.map(Number));else if(kind==='vn')N.push(rest.map(Number));else if(kind==='vt')U.push(rest.map(Number))
+   else if(kind==='f'){
+     const corner=rest.map(key=>{
+       if(!seen.has(key)){
+         const [p,t,n]=key.split('/').map(k=>k-1),[x,y,z]=P[p],[a,b,c]=N[n]
+         seen.set(key,seen.size);xyz.push(x,z,-y);nrm.push(a,c,-b);uv.push(U[t][0],1-U[t][1])
+       }
+       return seen.get(key)
+     })
+     for(let k=2;k<corner.length;k++)ix.push(corner[0],corner[k-1],corner[k])
+   }
+ }
+ return {materials:[{name:'scan',pbrMetallicRoughness:{baseColorTexture:{index:0}}}],textures:[{source:0}],images:[{uri:'materials/textures/texture.png'}],group:{xyz,nrm,uv,ix}}
+}
+// Leaves out whole leaves, evenly, and grows those that stay to cover for them.
+function thinned(xyz,ix,want){
+ const root=new Map(),key=k=>[0,1,2].map(j=>Math.round(xyz[k*3+j]*2e4)).join(),find=k=>{while(root.get(k)!==k){root.set(k,root.get(root.get(k)));k=root.get(k)}return k}
+ const at=Array.from({length:xyz.length/3},(_,k)=>key(k))
+ for(const k of at)root.set(k,k)
+ for(let i=0;i<ix.length;i+=3)for(const j of [1,2]){const a=find(at[ix[i]]),b=find(at[ix[i+j]]);if(a!==b)root.set(b,a)}
+ const leaves=new Map()
+ for(let i=0;i<ix.length;i+=3){const r=find(at[ix[i]]);if(!leaves.has(r))leaves.set(r,[]);leaves.get(r).push(ix[i],ix[i+1],ix[i+2])}
+ const list=[...leaves.values()],big=list.filter(l=>l.length>900),small=list.filter(l=>l.length<=900),budget=want-big.reduce((n,l)=>n+Math.min(l.length,900),0)
+ const total=small.reduce((n,l)=>n+l.length,0),part=Math.min(1,Math.max(.02,budget/total)),grow=Math.min(2.6,part**-.5),out=[],put=xyz.slice()
+ let owed=0
+ for(const l of small){
+   owed+=part;if(owed<1)continue;owed--
+   const c=[0,0,0],own=new Set(l);for(const k of own)for(let j=0;j<3;j++)c[j]+=xyz[k*3+j]/own.size
+   for(const k of own)for(let j=0;j<3;j++)put[k*3+j]=c[j]+(xyz[k*3+j]-c[j])*grow
+   out.push(...l)
+ }
+ return {xyz:put,ix:Uint32Array.from([...out,...big.flat()])}
+}
 const set=process.argv[3]??'yard',list=sets[set],tag=set==='yard'?'':set+'-',only=process.argv[4]?.split(','),head={},blobs=[],textures=new Map();let offset=0
 const push=a=>{const b=Buffer.from(a.buffer,a.byteOffset,a.byteLength),pad=(4-b.length%4)%4,at=offset;blobs.push(b,Buffer.alloc(pad));offset+=b.length+pad;return at}
 await simplifier.ready
 simplifier.useExperimentalFeatures=true
-for(const [name,[model,keep,budget,size,centered]] of Object.entries(list)){
+for(const [name,[model,keep,budget,size,centered,thin]] of Object.entries(list)){
  if(only&&!only.includes(name))continue
- const dir=root+'/'+model+'/',gltf=JSON.parse(fs.readFileSync(dir+'scene.gltf')),buffers=gltf.buffers.map(b=>fs.readFileSync(dir+b.uri))
+ const dir=root+'/'+model+'/',gltf=fs.existsSync(dir+'scene.gltf')?JSON.parse(fs.readFileSync(dir+'scene.gltf')):wavefront(dir),buffers=gltf.buffers?.map(b=>fs.readFileSync(dir+b.uri))
  const read=i=>{
    const a=gltf.accessors[i],v=gltf.bufferViews[a.bufferView],n={SCALAR:1,VEC2:2,VEC3:3,VEC4:4}[a.type],[Kind,bytes]={5121:[Uint8Array,1],5123:[Uint16Array,2],5125:[Uint32Array,4],5126:[Float32Array,4]}[a.componentType]
    const out=new Kind(a.count*n),src=buffers[v.buffer],step=v.byteStride||n*bytes,at=(v.byteOffset||0)+(a.byteOffset||0)
@@ -60,7 +113,7 @@ for(const [name,[model,keep,budget,size,centered]] of Object.entries(list)){
    if(node.matrix)m.fromArray(node.matrix);else m.compose(new T.Vector3(...node.translation??[0,0,0]),new T.Quaternion(...node.rotation??[0,0,0,1]),new T.Vector3(...node.scale??[1,1,1]))
    m.premultiply(parent)
    if(node.mesh!==undefined&&(keep.test(node.name??'')||keep.test(gltf.meshes[node.mesh].name??'')))for(const p of gltf.meshes[node.mesh].primitives){
-     if(gltf.materials[p.material]?.alphaMode==='BLEND'&&!/plant|flower|fern|shrub|dandelion|lantern|quiver|succulent|rooibos/i.test(model))continue
+     if(gltf.materials[p.material]?.alphaMode==='BLEND'&&!/plant|flower|fern|shrub|dandelion|lantern|celandine|searsia|bush|quiver|succulent|rooibos/i.test(model))continue
      if(!groups.has(p.material))groups.set(p.material,{xyz:[],nrm:[],uv:[],ix:[]})
      const g=groups.get(p.material),base=g.xyz.length/3,P=read(p.attributes.POSITION),N=read(p.attributes.NORMAL),U=read(p.attributes.TEXCOORD_0),v=new T.Vector3(),nm=new T.Matrix3().getNormalMatrix(m)
      for(let k=0;k<P.length;k+=3){v.fromArray(P,k).applyMatrix4(m);g.xyz.push(v.x,v.y,v.z);v.fromArray(N,k).applyMatrix3(nm).normalize();g.nrm.push(v.x,v.y,v.z)}
@@ -69,16 +122,17 @@ for(const [name,[model,keep,budget,size,centered]] of Object.entries(list)){
    }
    for(const c of node.children??[])walk(c,m)
  }
- gltf.scenes[gltf.scene??0].nodes.forEach(i=>walk(i,new T.Matrix4()))
+ if(gltf.group)groups.set(0,gltf.group);else gltf.scenes[gltf.scene??0].nodes.forEach(i=>walk(i,new T.Matrix4()))
  const box=new T.Box3(),total=[...groups.values()].reduce((n,g)=>n+g.ix.length/3,0),v=new T.Vector3()
  for(const g of groups.values())for(let k=0;k<g.xyz.length;k+=3)box.expandByPoint(v.fromArray(g.xyz,k))
  const c=box.getCenter(new T.Vector3()),s=box.getSize(new T.Vector3());if(!centered)c.y=box.min.y
  const parts=[]
  for(const [material,g] of groups){
    const m=gltf.materials[material],pbr=m.pbrMetallicRoughness??{},uri=t=>t&&gltf.images[gltf.textures[t.index].source].uri
-   const xyz=new Float32Array(g.xyz),nrm=new Float32Array(g.nrm),uv=new Float32Array(g.uv);let ix=new Uint32Array(g.ix)
+   let xyz=new Float32Array(g.xyz);const nrm=new Float32Array(g.nrm),uv=new Float32Array(g.uv);let ix=new Uint32Array(g.ix)
    const want=Math.floor(ix.length/3*Math.min(1,budget/total))*3
-   if(want<ix.length){
+   if(thin&&want<ix.length)({xyz,ix}=thinned(xyz,ix,want))
+   if(want*1.15<ix.length){
      const attr=new Float32Array(xyz.length/3*5);for(let k=0;k<xyz.length/3;k++){attr.set(nrm.subarray(k*3,k*3+3),k*5);attr.set(uv.subarray(k*2,k*2+2),k*5+3)}
      ix=simplifier.simplifyWithAttributes(ix,xyz,3,attr,5,[.35,.35,.35,.6,.6],null,want,.2,[])[0]
      if(ix.length>want*1.4)ix=simplifier.simplifySloppy(ix,xyz,3,null,want,budget<100?.4:.05)[0]
@@ -91,7 +145,7 @@ for(const [name,[model,keep,budget,size,centered]] of Object.entries(list)){
      for(let j=0;j<3;j++){P[i*3+j]=Math.round((xyz[k*3+j]-c.getComponent(j))/long*32000);N[i*3+j]=Math.round(nrm[k*3+j]*127)}
      U[i*2]=Math.round((uv[k*2]-u0)/((u1-u0)||1)*65535);U[i*2+1]=Math.round((uv[k*2+1]-v0)/((v1-v0)||1)*65535)
    })
-   const base=uri(pbr.baseColorTexture),leafy=/plant|flower|fern|shrub|dandelion/.test(model)&&!/pot/.test(m.name??''),shared=tag?gltf.materials.findIndex(o=>o.pbrMetallicRoughness?.baseColorTexture?.index===pbr.baseColorTexture?.index):material,key=(tag+(gltf.materials.length>1?model+'-'+shared:model)).toLowerCase().replaceAll('_','-')
+   const base=uri(pbr.baseColorTexture),leafy=/plant|flower|fern|shrub|dandelion|celandine/.test(model)&&!/pot|planter/.test(m.name??''),shared=tag?gltf.materials.findIndex(o=>o.pbrMetallicRoughness?.baseColorTexture?.index===pbr.baseColorTexture?.index):thin?0:material,key=(tag+(gltf.group?name:gltf.materials.length>1?model+'-'+shared:model)).toLowerCase().replaceAll('_','-')
    if(base){const old=textures.get(key);textures.set(key,{base:dir+base,normal:uri(m.normalTexture)&&dir+uri(m.normalTexture),arm:uri(pbr.metallicRoughnessTexture)&&dir+uri(pbr.metallicRoughnessTexture),size:Math.max(size,old?.size??0),alpha:old?.alpha||m.alphaMode==='MASK'||m.alphaMode==='BLEND'||leafy})
      // Leaves and pebbles are too small to show relief.
      if(tag&&(m.alphaMode||budget<1000))delete textures.get(key).normal}

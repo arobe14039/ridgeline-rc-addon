@@ -4,11 +4,11 @@ import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {yardSteps,yardExtent,yardCells,relief,stackAt,soil,lap,laneHalf,liquidAt,wet,splash,splashLevel,scramble,rocks,rockAt,pieces,
- bog,pool,patio,puddles,flood,canyon,tyre,hoses,hoseRadius,hill,fence,trees,offYard} from './yard.js'
+ bog,pool,patio,puddles,flood,canyon,tyre,hoses,scenery,hoseRadius,hill,fence,trees,offYard} from './yard.js'
 import {tiles} from './world.js'
 import {noise,rich,density} from './weather.js'
-import {follow} from './lighting.js'
 import {picture as load} from './pictures.js'
+import {evening,festoon,halos} from './evening.js'
 import {grain,photo} from './surface.js'
 import {plant} from './garden.js'
 import {whenScanned,stand} from './scans.js'
@@ -47,7 +47,7 @@ function coat(rig){
  })
 }
 
-// ---- Sky ------------------------------------------------------------------------------
+// ---- The course ------------------------------------------------------------------------------
 export function* backyardSteps(props){
  const scene=new T.Scene()
  let seed=613
@@ -64,47 +64,25 @@ export function* backyardSteps(props){
  const bumps=(w,h,draw)=>{const tex=paint(w,h,draw);tex.colorSpace=T.NoColorSpace;return tex}
  const image=file=>load(file,{sharp:8})
  const mat=(color,opts={})=>new T.MeshStandardMaterial({color,roughness:.8,...opts})
- // The sky and the garden beyond the fence: a photograph from straight up to 45
- // degrees down, on a dome around the camera. Its sun is where ours is. See
- // tools/pack-sky.py. Plain blue until the picture is here.
- scene.background=new T.Color(0x7fb2ea)
- {
-   const g=new T.PlaneGeometry(1,1,72,25),at=g.attributes.position,uv=g.attributes.uv
-   for(let i=0;i<at.count;i++){
-     const row=Math.floor(i/73),a=(uv.getX(i)-.5)*PI*2,up=row>24?-PI/2:PI*(.5-row/24*.75)
-     at.setXYZ(i,100*cos(up)*cos(a),100*sin(up),100*cos(up)*sin(a));uv.setY(i,max(0,1-row/24))
-   }
-   const paper=new T.MeshBasicMaterial({side:T.DoubleSide,depthWrite:false,fog:false}),dome=new T.Mesh(g,paper)
-   const photo=image('photo-sky.webp');photo.wrapS=photo.wrapT=T.ClampToEdgeWrapping
-   dome.visible=false;dome.frustumCulled=false;dome.renderOrder=-2
-   const show=()=>{paper.map=photo;dome.visible=true}
-   if(photo.image.complete&&photo.image.naturalWidth)show();else photo.image.addEventListener('load',show,{once:true})
-   dome.onBeforeRender=(gl,s,camera)=>dome.matrixWorld.setPosition(camera.matrixWorld.elements[12],camera.matrixWorld.elements[13],camera.matrixWorld.elements[14])
-   scene.add(dome)
- }
- scene.fog=new T.FogExp2(0xdfe3d6,.0021)
- scene.environmentIntensity=.62
- scene.userData.studio={sky:0x9cc4ea,ground:0x4a5a2c,ambient:1,panels:[[-2.35,.75,3,3,0xffedc8,42],[.8,1.1,9,5,0xdcecff,2.4]]}
- const sun=new T.DirectionalLight(0xffe3b4,4.6)
- sun.castShadow=true;sun.shadow.mapSize.set(3072,3072)
- Object.assign(sun.shadow.camera,{left:-30,right:30,bottom:-30,top:30,near:.5,far:130})
- sun.shadow.bias=-.0003;sun.shadow.normalBias=.04;sun.shadow.radius=2
- scene.add(sun,sun.target,new T.HemisphereLight(0xcfe4ff,0x8a7f4c,.75))
+ const light=evening(scene)
  yield
 
  // ---- Ground ------------------------------------------------------------------
  const n=yardCells+1,terrain=new T.PlaneGeometry(yardExtent*2,yardExtent*2,yardCells,yardCells).rotateX(-PI/2)
  const {height}=yield* yardSteps(terrain.attributes.position.array)
  const colors=new Float32Array(n*n*3),shade=new T.Color()
- const turf=new T.Color(0x59732c),turf2=new T.Color(0x3f5a22),dirt=new T.Color(0x94663c),dry=new T.Color(0xb98d5c),damp=new T.Color(0x4a2d18),gravel=new T.Color(0xa09584),mud=new T.Color(0x23130a)
+ const turf=new T.Color(0x5f8a24),turf2=new T.Color(0x3a6a20),dirt=new T.Color(0x7c5433),dry=new T.Color(0xab8350),damp=new T.Color(0x4a2714),gravel=new T.Color(0x9a8a80),mud=new T.Color(0x23130a)
  const pos=terrain.attributes.position.array
+ // Every lantern warms the ground round it.
+ const lanterns=scenery.filter(o=>o.scan==='lantern'),lit=(x,z)=>{let k=0;for(const o of lanterns){const d=hypot(o.x-x,o.z-z);if(d<8)k=max(k,(1-d/8)**1.6)}return k}
+ const warm=(c,k)=>{c.r*=1+1.1*k;c.g*=1+.85*k;c.b*=1+.15*k;return c}
  for(let j=0;j<n;j++){
    if(j%12===0)yield
    for(let i=0;i<n;i++){
      const k=3*(j*n+i),x=i*.3-yardExtent,z=j*.3-yardExtent,y=pos[k+1]
      const bare=soil(x,z),patch=.5+.5*sin(x*.13+2*sin(z*.09))*cos(z*.17)
      shade.copy(turf).lerp(turf2,patch).multiplyScalar(.95)
-     const earth=dirt.clone().lerp(dry,min(1,max(0,.35+.5*sin(x*.21-z*.13)+.03*y)))
+     const earth=dirt.clone().lerp(dry,min(1,max(0,.35+.5*sin(x*.21-z*.13)+.03*y))).multiplyScalar(1+.17*sin(x*.33+1.7*sin(z*.21))*sin(z*.29+1.3*sin(x*.17)))
      if(abs(x-60)<21&&z> -34&&z<26)earth.lerp(gravel,.55)
      const {off,s}=lap(x,z)
      if(abs(off)<laneHalf+.8)earth.lerp(dry,.45).multiplyScalar(1-.25*exp(-(((abs(off)-.82)/.45)**2)))
@@ -115,7 +93,7 @@ export function* backyardSteps(props){
      const near=max(abs(x-bog.x)-bog.w,abs(z-bog.z)-bog.l)
      if(near<7)earth.lerp(damp,.75*(1-max(0,near)/7))
      if(x>46&&z< -46)earth.lerp(damp,.8*min(1,max(0,1.6-y)/1.6))
-     shade.lerp(earth,bare).multiplyScalar(.86+.28*rand()).toArray(colors,k)
+     warm(shade.lerp(earth,bare).multiplyScalar(.95+.1*rand()),lit(x,z)).toArray(colors,k)
    }
  }
  terrain.setAttribute('color',new T.BufferAttribute(colors,3))
@@ -186,7 +164,7 @@ export function* backyardSteps(props){
  const piece=draw=>{target=[];draw();const parts=target;target=null;return parts}
 
  // ---- Rocks -------------------------------------------------------------------------
- const stone=photo(mat(0xffffff,{vertexColors:true,roughness:.92}),{map:picture('rock'),scale:.17,depth:.3})
+ const stone=photo(mat(0xffffff,{vertexColors:true,roughness:.92}),{map:picture('rock'),scale:.17,depth:.2})
  const tones=[0x9a948a,0xb3a68f,0x83817c,0xa58d74].map(c=>new T.Color(c))
  for(const [index,o] of rocks.entries()){
    if(index%40===0)yield
@@ -228,9 +206,18 @@ export function* backyardSteps(props){
  })
  const wooden=(color,roughness=.86)=>{const m=photo(mat(color,{roughness}),{map:boards,uv:true,depth:.05});m.userData.wood=true;return m}
  const mineral=(color,scale,depth)=>photo(mat(color,{roughness:.95}),{map:grit,scale,depth})
+ // Packing cardboard: ribs under the paper, a crease here and there.
+ const card=paint(512,512,(c,w,h)=>{
+   c.fillStyle='#c98f55';c.fillRect(0,0,w,h)
+   for(let i=0;i<9;i++){const x=rand()*w,y=rand()*h,r=90+rand()*120,g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,i%2?'#dba56a66':'#b37a4366');g.addColorStop(1,'#c98f5500');c.fillStyle=g;c.fillRect(0,0,w,h)}
+   for(let x=0;x<w;x+=8){c.fillStyle=x%16?'#b87f4822':'#e2b07a22';c.fillRect(x,0,3,h)}
+   for(let i=0;i<5;i++){const x=rand()*w,y=rand()*h;c.strokeStyle='#8f5f3266';c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.lineTo(x+rand()*150-75,y+rand()*60-30);c.stroke()}
+   c.strokeStyle='#e9bd8aaa';c.lineWidth=5;c.strokeRect(0,0,w,h)
+ })
  const looks={
-   timber:[0x9a8a62,0x877a5a,0xa79468].map(c=>wooden(c)),board:[0xf2d49c,0xe2bd84].map(c=>wooden(c)),
-   ply:[wooden(0xe9cda0)],slat:[0xcaa97c,0xb8956a,0xd8b98c].map(c=>wooden(c)),
+   card:[0xffffff,0xf2e4d0].map(c=>mat(c,{map:card,roughness:.85})),
+   timber:[0xb08a55,0x9c7a4c,0xbd9760].map(c=>wooden(c)),board:[0xe2b878,0xcfa062].map(c=>wooden(c)),
+   ply:[wooden(0xd9ad70)],slat:[0xcaa97c,0xb8956a,0xd8b98c].map(c=>wooden(c)),
    paver:[0xb9b2a6,0xa79c90,0xc3b6a4].map(c=>mineral(c,.32,.07)),
    cinder:[mineral(0x9b9c98,.4,.16)],
    brick:[0x8f4a36,0x74402f,0x9c5f49].map(c=>{const m=photo(mat(c,{roughness:.97}),{map:picture('brick'),uv:true,depth:.12});m.userData.brick=true;return m}),
@@ -238,6 +225,25 @@ export function* backyardSteps(props){
    log:[bark(0x8a6d50),bark(0x75604a)]
  }
  const cut=mat(0xffffff,{map:rings}),hollow=mat(0x24221f,{roughness:1}),screw=mat(0xb9bcc0,{metalness:.8,roughness:.35})
+ // Painter's tape holds the homemade ramps, with the way marked in paint.
+ const tape=mat(0x1f62c9,{roughness:.9,envMapIntensity:.4,map:paint(64,64,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);for(let i=0;i<22;i++){c.fillStyle=i%2?'#dfe8ff':'#c9d8f4';c.fillRect(0,rand()*h,w,1+rand()*2)}})})
+ const brushed=draw=>mat(0xffffff,{roughness:.7,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,map:paint(256,256,(c,w,h)=>{c.lineCap=c.lineJoin='round';draw(c,w,h)})})
+ const marks={
+   arrow:brushed(c=>{for(let i=0;i<7;i++){c.strokeStyle=['#ffc61e','#ffd34a','#f7b500'][i%3];c.lineWidth=20-i*2;const j=()=>rand()*8-4;c.beginPath();c.moveTo(128+j(),226+j());c.quadraticCurveTo(120+j(),140,128+j(),44+j());c.stroke();c.beginPath();c.moveTo(60+j(),112+j());c.lineTo(128+j(),34+j());c.lineTo(198+j(),116+j());c.stroke()}}),
+   box:brushed(c=>{c.strokeStyle='#3a2418';c.lineWidth=9;c.strokeRect(66,40,124,124);for(const x of [98,158]){c.beginPath();c.moveTo(x,146);c.lineTo(x,64);c.moveTo(x-18,86);c.lineTo(x,62);c.lineTo(x+18,86);c.stroke()}c.fillStyle='#3a2418';c.font='800 44px B, sans-serif';c.textAlign='center';c.fillText('RC PARTS',128,218,220)}),
+   up:brushed(c=>{c.fillStyle='#d8402f';c.font='800 92px B, sans-serif';c.textAlign='center';c.translate(128,150);c.rotate(-.12);c.fillText('SPARES',0,0,230);c.fillRect(-100,18,200,8)})
+ }
+ // Lays a flat shape on a piece's top, wherever that slopes.
+ const onto=(o,g,m,v,lift=.02)=>{const p=g.attributes.position,top=v=>o.y1+(o.y2-o.y1)*(.5-v/o.d);for(let i=0;i<p.count;i++){const z=p.getZ(i)+v;p.setXYZ(i,p.getX(i),p.getY(i)+top(z)+lift,z)}g.computeVertexNormals();add(g,m,o.x,0,o.z,0,o.a)}
+ const strip=(o,v,wide=.62,long=o.w+.08)=>onto(o,new T.BoxGeometry(long,.03,wide).rotateY((rand()-.5)*.05),tape,v,.012)
+ for(const o of pieces){
+   if(o.look==='card'||o.look==='ply'&&o.y1!==o.y2){
+     if(o.y1!==o.y2){strip(o,o.d/2-.32);strip(o,.5-o.d/2);if(o.look==='ply')strip(o,o.d*.12)}
+     else {onto(o,new T.BoxGeometry(.6,.03,o.d+.06),tape,0,.012);for(const e of [-1,1]){const [x,z]=[o.x+sin(o.a)*e*(o.d/2+.015),o.z+cos(o.a)*e*(o.d/2+.015)];box(tape,x,o.y1-.3,z,.6,.6,.03,0,0,o.a)}}
+     if(o.mark==='arrow'||o.look==='ply')onto(o,new T.PlaneGeometry(3.2,3.6).rotateX(-PI/2),marks.arrow,o.look==='ply'?-o.d*.2:0,.03)
+     else if(o.mark)for(const e of [0,PI]){const n=min(o.w,o.y1-o.y0)*.68,a=o.a+e;add(new T.PlaneGeometry(n,n),marks[o.mark],o.x+sin(a)*(o.d/2+.03),(o.y0+o.y1)/2+(o.mark==='box'?.28:-.25),o.z+cos(a)*(o.d/2+.03),0,a)}
+   }
+ }
  for(const o of pieces){
    const m=looks[o.look][o.tint%looks[o.look].length],c=cos(o.a),s=sin(o.a)
    const at=(u,v)=>[o.x+u*c+v*s,o.z-u*s+v*c]
@@ -322,7 +328,7 @@ export function* backyardSteps(props){
  const upload=()=>{for(let i=0;i<half.length;i++)half[i]=T.DataUtils.toHalfFloat(live[i]);field.needsUpdate=true}
  upload()
  const slop=(edit)=>{
-   const m=mat(0x4a2c17,{roughness:.2})
+   const m=mat(0x4f3018,{roughness:.2,envMapIntensity:.42})
    m.onBeforeCompile=s=>{
      Object.assign(s.uniforms,{mudField:{value:field},mudNoise:noise,mudBox:{value:new T.Vector4(x0,z0,WX,WZ)}})
      s.vertexShader='varying vec3 mudAt;uniform sampler2D mudField;uniform vec4 mudBox;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -332,10 +338,10 @@ export function* backyardSteps(props){
        mudLump=texture2D(mudNoise,mudAt.xz*.09).r*.55+texture2D(mudNoise,mudAt.zx*.41).r*.45;
        diffuseColor.rgb*=.55+.95*mudLump;
        #ifdef LAMBERT
-       diffuseColor.rgb=mix(vec3(.13,.13,.15),diffuseColor.rgb*.8,smoothstep(.4,.52,mudLump));
+       diffuseColor.rgb=mix(vec3(.15,.10,.07),diffuseColor.rgb*.8,smoothstep(.4,.52,mudLump));
        #endif`)
        .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-       roughnessFactor=mix(.1,.62,smoothstep(.42,.62,mudLump));`)
+       roughnessFactor=mix(.16,.62,smoothstep(.42,.62,mudLump));`)
        .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
        vec2 mudSlope=vec2(texture2D(mudNoise,mudAt.xz*.41+vec2(.012,0.)).r-texture2D(mudNoise,mudAt.xz*.41-vec2(.012,0.)).r,
          texture2D(mudNoise,mudAt.xz*.41+vec2(0.,.012)).r-texture2D(mudNoise,mudAt.xz*.41-vec2(0.,.012)).r)*.5;
@@ -381,10 +387,19 @@ export function* backyardSteps(props){
 
  // ---- Everything a garden collects -----------------------------------------------------
  const garden=plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,paint,bumps,rand,piece,wooden,saw,barkPhoto,photo,image,looks,rubber,screw,hose,RoundedBoxGeometry,mergeGeometries,clock,specs:props})
+ const flame=new T.MeshBasicMaterial({color:new T.Color(0xffb648).multiplyScalar(4)})
+ // String lights along the fence and under the eaves, and a glow in every lantern.
+ {
+   const top=39.5,side=(x1,z1,x2,z2,n)=>Array.from({length:n+1},(_,i)=>[x1+(x2-x1)*i/n,top,z1+(z2-z1)*i/n]),f=fence-.6
+   festoon(scene,[side(-f,-f,f,-f,7),side(f,-f,f,f,7),side(-f,f,-f,-f,7),side(-f,f,-47,f,2),side(47,f,f,f,2),Array.from({length:6},(_,i)=>[-46+i*18.4,66.5,fence-6.5])])
+   const flames=lanterns.map(o=>[o.x,relief(o.x,o.z)+1.75,o.z])
+   halos(scene,flames,{size:2.6,strength:1.1})
+   for(const [x,y,z] of flames)ball(flame,x,y,z,.24,1,1.7,1,10)
+ }
  yield
  for(const [m,parts] of batches)for(const list of parts)if(list.length){
    const item=new T.Mesh(mergeGeometries(list),m)
-   item.castShadow=item.receiveShadow=true;scene.add(item)
+   item.castShadow=!m.transparent;item.receiveShadow=true;scene.add(item)
  }
  yield
 
@@ -418,7 +433,7 @@ export function* backyardSteps(props){
    s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);')
  }
  lawn.customProgramCacheKey=()=>'lawn'
- const SIZE=16,plots=[],object=new T.Object3D(),greens=[0x5f7a2f,0x4f6b29,0x6f8238,0x456025].map(c=>new T.Color(c))
+ const SIZE=16,plots=[],object=new T.Object3D(),greens=[0x5f8a28,0x4c7424,0x769432,0x426a22].map(c=>new T.Color(c))
  for(let X=-96;X<96;X+=SIZE)for(let Z=-96;Z<96;Z+=SIZE){
    yield
    const list=[]
@@ -427,7 +442,7 @@ export function* backyardSteps(props){
      if(bare>.12+rand()*.6||hypot(x,z)<14.2||hypot(x-pool.x,z-pool.z)<15||max(abs(x-patio.x)-patio.w/2,abs(z-patio.z)-patio.d/2)<.3||offYard(x,z,1)||stackAt(x,z)>relief(x,z))continue
      const rough=max(0,min(1,(max(abs(x),abs(z))-84)/10)),size=(.42+rand()*.4)*(1+rough*.9)*(bare>.05?.7:1)
      object.position.set(x,relief(x,z)-.03,z);object.scale.set(size*1.25,size,size*1.25);object.rotation.y=rand()*7
-     object.updateMatrix();list.push([object.matrix.clone(),greens[whole(rand()*4)]])
+     object.updateMatrix();list.push([object.matrix.clone(),(k=>k?warm(greens[whole(rand()*4)].clone(),k):greens[whole(rand()*4)])(lit(x,z))])
    }
    if(!list.length)continue
    // Shuffled, so a lower density thins the plot evenly.
@@ -544,7 +559,7 @@ export function* backyardSteps(props){
    update(dt,x=0,z=0,y=0){
      time+=dt;clock.value=time;trialScene.update()
      press.value.set(x,y,z)
-     follow(sun,x,z,-27,34,-19)
+     light(x,z)
      const range=18+30*min(2,density.value),share=min(1,.3+density.value*.7)
      for(const plot of plots){
        const {center,radius}=plot.boundingSphere,d=hypot(center.x-x,center.z-z)-radius
