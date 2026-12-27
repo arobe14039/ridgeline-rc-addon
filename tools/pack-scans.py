@@ -5,9 +5,22 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image,ImageFilter
 app=sys.argv[1]
+# Makers' names on toys and tools: [left, top, right, bottom] as parts of the
+# picture. Covered with the surface just beside them.
+NAMES={'lifeboat':[(.53,.57,.62,.73)],'clamp':[(.305,.30,.355,.47),(.395,.31,.45,.45)],'felthat':[(.255,.895,.345,.97)],
+ 'rubber-boots-0':[(.43,.04,.495,.077),(.625,.382,.695,.422)]}
+def cover(im,box):
+ l,t,r,b=(int(v*im.size[i%2]) for i,v in enumerate(box));a=np.asarray(im).astype('float32').copy();h=b-t
+ # Blend from the row above to the row below, or side to side when that is shorter.
+ if h<=r-l:
+  k=np.linspace(0,1,h)[:,None,None];a[t:b,l:r]=a[t-3:t-1,l:r].mean(0)[None]*(1-k)+a[b+1:b+3,l:r].mean(0)[None]*k
+ else:
+  k=np.linspace(0,1,r-l)[None,:,None];a[t:b,l:r]=a[t:b,l-3:l-1].mean(1)[:,None]*(1-k)+a[t:b,r+1:r+3].mean(1)[:,None]*k
+ return Image.fromarray(a.clip(0,255).astype('uint8'))
 def work(item):
  key,t=item
  base=Image.open(t['base']);alpha=None
+ for box in NAMES.get(key,[]):base=cover(base.convert('RGB'),box)
  if t['alpha'] and 'A' in base.getbands():alpha=np.asarray(base.getchannel('A').resize((t['size'],)*2,Image.LANCZOS))
  if t['alpha'] and alpha is None:
   # Leaves photographed on black: cut them out and spread their color outward.
