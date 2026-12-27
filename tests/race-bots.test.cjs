@@ -84,7 +84,7 @@ setInterval(()=>tick(window.rush??1),16)`
  await shot('bots-results')
  // ---- Next track, without waiting for anyone else
  await page.click('.rgo')
- await page.waitForFunction(()=>state().course===4&&state().live&&state().others.filter(o=>o.v>3).length>=6)
+ await page.waitForFunction(()=>state().course===6&&state().live&&state().others.filter(o=>o.v>3).length>=6)
  await page.waitForTimeout(3000);await shot('bots-yard')
  assert.deepEqual(errors,[])
  console.log('Racing against computer drivers passed')

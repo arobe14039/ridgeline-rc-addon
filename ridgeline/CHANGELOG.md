@@ -1,5 +1,35 @@
 # Changelog
 
+## 1.107.2
+
+**The stove is on.**
+
+- Gas flames burn under two pans, tomato soup bubbles away, and steam rises from the pot, the soup and the kettle.
+- The tap drips, and soap bubbles drift up out of the sink.
+- Trail signs have a proper cardboard back.
+
+## 1.107.1
+
+**Bug fixes from playing through the whole game.**
+
+- Cars are no longer fired high into the air when a loose object ends up under them, or when they hit a step at full speed.
+- After a game update or a restart, your room comes back on the course you were on. It used to move everyone to the Kitchen.
+- An update no longer reloads the game while you are typing or in the middle of a trial.
+- If your vehicle lies on its roof, a hint tells you which button puts it back on its wheels.
+- Towing and lifting show the other driver’s name instead of a number, and cable lengths follow your MPH or KM/H setting.
+- Closing the sign-in window while it was busy could stop the game or open the window again. Fixed.
+- Driver names on the map no longer hide under your own arrow.
+
+## 1.107.0
+
+**Backyard Supercross, a new track built for races.**
+
+- The second race of both the Speed Cup and the Truck Cup now runs on a dirt track of its own, dug through the garden. It has banked bends, four rollers in a row, a tabletop, a long leap off a mound, a steep brick bend and a raised deck.
+- A stump splits the road. Go left for item boxes, or right for a boost pad and a ramp.
+- Garden gnomes and rubber ducks watch from wooden stands, and hop as you come past. A sprinkler sweeps over the lawn, ducks drift round a paddling pool, and flags, grass and butterflies move in the wind.
+- The Backyard Scramble stays in free roam, with its time trial and best times.
+
+
 ## 1.106.0
 
 **Smoother online races, and no more lost places.**
