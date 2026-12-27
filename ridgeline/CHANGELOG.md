@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.109.0
+## 1.110.0
 
 **The Kitchen and Backyard trials look homemade.**
 
@@ -9,6 +9,22 @@
 - In the Backyard the trestles are stained a warm brown, the concrete blocks are clean, and the spring boards are painted.
 - Checkpoints fly small pennants, on every course.
 - The camera sits higher during a trial, so you can see the next obstacle over your vehicle.
+
+## 1.109.0
+
+**Backyard Supercross looks homemade, and it is evening there.**
+
+- The race track wears the new look of the Backyard: warm evening sun, painted trees and sky, calm painted ground, and string lights over the start and the decking.
+- It is built the way an RC club would build it. Orange drain pipe, pegged down and taped, lines the straights. The jumps are plywood sheets with blue tape and yellow arrows.
+- You race under a gate of cardboard boxes, past stacks of parts boxes and paper windmills that spin in the wind.
+- The bricks, the sand and the deck are clean and easy to read at speed, and the course is lighter to draw than before.
+
+## 1.108.1
+
+**Split screen and strict browsers.**
+
+- The game now starts in browsers that block cookies, for example when it sits inside a page of another site. Settings then last until you close the page.
+- Split screen on a tablet: the map no longer covers the speed, and the course name no longer runs under the buttons.
 
 ## 1.108.0
 
@@ -50,7 +66,6 @@
 - A stump splits the road. Go left for item boxes, or right for a boost pad and a ramp.
 - Garden gnomes and rubber ducks watch from wooden stands, and hop as you come past. A sprinkler sweeps over the lawn, ducks drift round a paddling pool, and flags, grass and butterflies move in the wind.
 - The Backyard Scramble stays in free roam, with its time trial and best times.
-
 
 ## 1.106.0
 

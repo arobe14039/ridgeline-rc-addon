@@ -2,7 +2,7 @@
 // road and what is solid come from gardenprix.js; everything here stands behind
 // the barrier and is only scenery. Garden things are scans (scans.js).
 import * as T from './node_modules/three/build/three.module.js'
-import {follow} from './lighting.js'
+import {evening,festoon,halos} from './evening.js'
 import {grain,photo} from './surface.js'
 import {split} from './cull.js'
 import {density} from './weather.js'
@@ -32,30 +32,8 @@ export function* gardenSteps(loose){
  const scene=new T.Scene(),kit=trackKit(scene,layout,{seed:613,margin:2.4})
  const {rand,paint,image,mat,add,wooden,box,cylinder,lathe,rod,tube,piece,flush,strip,show,many,road,claim,free,put}=kit
  const moving=[]
- // ---- Sky and sun, as in the Backyard ------------------------------------------------
- scene.background=new T.Color(0x7fb2ea)
- {
-   const g=new T.PlaneGeometry(1,1,72,25),at=g.attributes.position,uv=g.attributes.uv
-   for(let i=0;i<at.count;i++){
-     const row=floor(i/73),a=(uv.getX(i)-.5)*PI*2,up=row>24?-PI/2:PI*(.5-row/24*.75)
-     at.setXYZ(i,100*cos(up)*cos(a),100*sin(up),100*cos(up)*sin(a));uv.setY(i,max(0,1-row/24))
-   }
-   const paper=new T.MeshBasicMaterial({side:T.DoubleSide,depthWrite:false,fog:false}),dome=new T.Mesh(g,paper)
-   const sky=image('photo-sky.webp');sky.wrapS=sky.wrapT=T.ClampToEdgeWrapping
-   dome.visible=false;dome.frustumCulled=false;dome.renderOrder=-2
-   const open=()=>{paper.map=sky;dome.visible=true}
-   if(sky.image.complete&&sky.image.naturalWidth)open();else sky.image.addEventListener('load',open,{once:true})
-   dome.onBeforeRender=(gl,s,camera)=>dome.matrixWorld.setPosition(camera.matrixWorld.elements[12],camera.matrixWorld.elements[13],camera.matrixWorld.elements[14])
-   scene.add(dome)
- }
- scene.fog=new T.FogExp2(0xdfe3d6,.0021)
- scene.environmentIntensity=.62
- scene.userData.studio={sky:0x9cc4ea,ground:0x4a5a2c,ambient:1,panels:[[-2.35,.75,3,3,0xffedc8,42],[.8,1.1,9,5,0xdcecff,2.4]]}
- const sun=new T.DirectionalLight(0xffe3b4,4.6)
- sun.castShadow=true;sun.shadow.mapSize.set(3072,3072)
- Object.assign(sun.shadow.camera,{left:-32,right:32,bottom:-32,top:32,near:.5,far:130})
- sun.shadow.bias=-.0003;sun.shadow.normalBias=.04;sun.shadow.radius=2
- scene.add(sun,sun.target,new T.HemisphereLight(0xcfe4ff,0x8a7f4c,.75))
+ // The same evening as in the Backyard.
+ const light=evening(scene)
  yield
 
  // ---- Ground ----------------------------------------------------------------------------
@@ -71,7 +49,7 @@ export function* gardenSteps(loose){
    }
    earth.customProgramCacheKey=()=>'yard-earth'
  }
- const C=(...a)=>new T.Color(...a),turf=C(0x59732c),turf2=C(0x3f5a22),clay=C(0xa06a3e),dry=C(0xc09463),loam=C(0x6b4428),damp=C(0x4a2d18),mown=[C(0x6d8a37),C(0x557430)]
+ const C=(...a)=>new T.Color(...a),turf=C(0x59732c),turf2=C(0x3f5a22),clay=C(0xa06a3e),dry=C(0xc09463),loam=C(0x6b4428),damp=C(0x4a2d18),mown=[C(0x4f7a2e),C(0x3b6226)]
  const tone=C(),mix=C(),wave=(x,z)=>.5+.5*sin(x*.13+2*sin(z*.09))*cos(z*.17)
  {
    const pad=16,CELL=1.5,x0=bounds.x0-pad,z0=bounds.z0-pad,nx=round((bounds.x1-bounds.x0+2*pad)/CELL),nz=round((bounds.z1-bounds.z0+2*pad)/CELL)
@@ -87,7 +65,7 @@ export function* gardenSteps(loose){
          const over=abs(s.off)-(s.off>0?s.p.right:s.p.left),bare=1-ease((over-1.2+1.6*sin(x*.4)*cos(z*.33))/4.2)
          mix.copy(clay).lerp(loam,wave(z,x));tone.lerp(mix,bare*.95)
        }
-       tone.multiplyScalar(.86+.28*rand()).toArray(col,i*3)
+       tone.multiplyScalar(.96+.08*rand()).toArray(col,i*3)
      }
    }
    g.setAttribute('color',new T.BufferAttribute(col,3))
@@ -104,34 +82,48 @@ export function* gardenSteps(loose){
  const quick=p=>clamp(lean[p.i]*(p.half-3.4),p.lo+2.6,p.hi-2.6)
  const dirt=(base,light,dark)=>(p,off,d)=>{
    const x=p.x-p.dz*off,z=p.z+p.dx*off,line=exp(-(((off-quick(p))/3.4)**2)),rim=ease((abs(off)/p.half-.62)/.38)
-   return tone.copy(base).lerp(light,.5*wave(x*1.7,z*1.4)+.5*rim).lerp(dark,.55*line).multiplyScalar(.92+.16*rand())
+   return tone.copy(base).lerp(light,.5*wave(x*1.7,z*1.4)+.5*rim).lerp(dark,.55*line)
  }
- const brick=photo(mat(0xffffff,{roughness:.95,vertexColors:true}),{map:picture('brick'),uv:true,depth:.12}),mortar=photo(mat(0x8d8272,{roughness:1}),{map:grit,scale:.3,depth:.2})
- const sand=photo(mat(0xe6cb98,{roughness:1}),{map:grit,scale:.24,depth:.3})
- const dune=photo(mat(0xf0d49e,{roughness:1,vertexColors:true}),{map:grit,scale:.24,depth:.45})
- const planks=Object.assign(wooden(0xd0a677,.72),{vertexColors:true})
+ const brick=mat(0xffffff,{roughness:.88,vertexColors:true,map:paint(256,512,(c,w,h)=>{
+   // One brick: worn pale along the edges, with a few broad strokes.
+   c.fillStyle='#d8d0ca';c.fillRect(0,0,w,h)
+   for(let i=0;i<26;i++){c.fillStyle=i%2?'#ffffff1c':'#6a4a4a1c';c.beginPath();c.ellipse(rand()*w,rand()*h,14+rand()*46,30+rand()*90,rand()*.5,0,7);c.fill()}
+   for(let i=0;i<9;i++){c.fillStyle='#5a34343a';c.beginPath();c.ellipse(20+rand()*(w-40),20+rand()*(h-40),2+rand()*5,3+rand()*7,rand()*3,0,7);c.fill()}
+   for(const [k,a] of [[16,'#ffffff30'],[8,'#fff4ea66']]){c.strokeStyle=a;c.lineWidth=k;c.strokeRect(k/2,k/2,w-k,h-k)}
+   c.strokeStyle='#7a504a88';c.lineWidth=3;c.strokeRect(1,1,w-2,h-2)
+ })}),mortar=photo(mat(0x8d8272,{roughness:1}),{map:grit,scale:.3,depth:.2})
+ const sand=photo(mat(0xcfa468,{roughness:1}),{map:grit,scale:.24,depth:.3})
+ const dune=mat(0xd2ab72,{roughness:1,vertexColors:true,map:paint(512,512,(c,w,h)=>{
+   // Wind ripples: soft lines that part and meet, repeating at the edges.
+   c.fillStyle='#e6e2dc';c.fillRect(0,0,w,h)
+   for(let i=0;i<150;i++){
+     const x0=rand()*w,y0=rand()*h,long=60+rand()*150,bow=rand()*14-7,thick=5+rand()*7
+     for(const X of [x0-w,x0])for(const Y of [y0-h,y0])for(const [o,color] of [[0,'#9a7c5c22'],[-thick,'#ffffff3a']]){c.fillStyle=color;c.beginPath();c.moveTo(X,Y+o);c.quadraticCurveTo(X+long/2,Y+bow-thick+o,X+long,Y+o);c.quadraticCurveTo(X+long/2,Y+bow+thick+o,X,Y+o);c.fill()}
+   }
+ })})
+ const planks=Object.assign(wooden(0xa8743f,.72),{vertexColors:true})
  const surfaces={clay:earth,loam:earth,turf:earth,brick:mortar,sand:dune,deck:planks}
  const tones={
    clay:dirt(clay,dry,loam),loam:dirt(loam,clay,damp),
    // A mown lawn in stripes, worn through on the quick line.
-   turf:(p,off,d)=>{const line=exp(-(((off-quick(p))/2.6)**2));return tone.copy(mown[floor(d/4.6)%2]).lerp(clay,line>.5+.4*rand()?.85:line*.3).multiplyScalar(.92+.16*rand())}
+   turf:(p,off,d)=>{const line=exp(-(((off-quick(p))/2.6)**2));return tone.copy(mown[floor(d/4.6)%2]).lerp(clay,.9*ease((line-.42)*4))}
  }
  const ends=sections.map((s,i)=>[s[0],sections[i+1]?.[0]??length,s[3]])
  for(const [d0,d1,kind] of ends){
-   const uv={deck:(o,d)=>[d/2.7/8,o/26+.5]}[kind]??((o,d)=>[o,d])
-   show(strip(d0,d1,tones[kind]?22:12,(p,t)=>{const o=(t*2-1)*(p.half+.1);return [o,road(p,o,kind==='brick'?-.02:.016)]},uv,{tone:tones[kind]??(kind==='deck'?(p,o,d)=>tone.setScalar(.72+.36*((floor(d/2.7)*.618)%1)):kind==='sand'?(p,o,d)=>{const x=p.x-p.dz*o,z=p.z+p.dx*o;return tone.setRGB(1,.98,.93).multiplyScalar(.8+.22*wave(x*3.1,z*2.7)+.1*sin(d*2.1+1.4*sin(o*.6))-.16*exp(-(((o-quick(p))/3)**2)))}:null)}),surfaces[kind])
+   const uv={deck:(o,d)=>[d/2.7/8,o/26+.5],sand:(o,d)=>[o/13,d/13]}[kind]??((o,d)=>[o,d])
+   show(strip(d0,d1,tones[kind]?22:12,(p,t)=>{const o=(t*2-1)*(p.half+.1);return [o,road(p,o,kind==='brick'?-.02:.016)]},uv,{tone:tones[kind]??(kind==='deck'?(p,o,d)=>tone.setScalar(.72+.36*((floor(d/2.7)*.618)%1)):kind==='sand'?(p,o,d)=>{const x=p.x-p.dz*o,z=p.z+p.dx*o;return tone.setRGB(1,.98,.93).multiplyScalar(.86+.2*wave(x*2.1,z*1.7)+.13*sin(d*1.7+1.6*sin(o*.4)+.8*sin(o*.9+d*.1))-.2*exp(-(((o-quick(p))/3)**2)))}:null)}),surfaces[kind])
  }
  // Bricks laid by hand in courses across the road, each a photographed one.
  {
-   const [d0,d1]=ends.find(e=>e[2]==='brick'),W=2.62,L=5.25,rows=round((d1-d0)/W),pos=[],uv=[],col=[],tints=[C(0xa2523c),C(0x8a4634),C(0xb3644b),C(0x7c4337),C(0xa95f42)]
+   const [d0,d1]=ends.find(e=>e[2]==='brick'),W=2.62,L=5.25,rows=round((d1-d0)/W),pos=[],uv=[],col=[],tints=[C(0xa85a3c),C(0x8f4a34),C(0xb56a45),C(0x7d4236),C(0xa86444)]
    for(let r=0;r<rows;r++){
      const from=d0+(r+.035)*(d1-d0)/rows,to=d0+(r+.965)*(d1-d0)/rows,half=beside(from).p.half+.05
      for(let u=-half-(r%2?L/2:0);u<half;u+=L){
        const a=max(-half,u+.09),b=min(half,u+L-.09);if(b-a<.4)continue
-       const lift=.045+rand()*.02,t=tints[floor(rand()*5)].clone().multiplyScalar(.85+rand()*.3),flip=rand()<.5,v0=.04+rand()*.06
+       const lift=.045+rand()*.02,t=tints[floor(rand()*5)].clone().multiplyScalar(.94+rand()*.12),flip=rand()<.5,v0=0
        for(let k=0;k<4;k++){
          const o0=a+(b-a)*k/4,o1=a+(b-a)*(k+1)/4,at=(d,o)=>{const q=beside(d,o);return [q.x+q.dx*(d-q.p.distance),level(q.p,o,d-q.p.distance,true)+lift,q.z+q.dz*(d-q.p.distance)]}
-         const c=[at(from,o0),at(from,o1),at(to,o1),at(to,o0)],U=o=>{const f=(o-u)/L;return flip?1-f:f},V=[v0,v0,v0+.42,v0+.42],Q=[U(o0),U(o1),U(o1),U(o0)]
+         const c=[at(from,o0),at(from,o1),at(to,o1),at(to,o0)],U=o=>{const f=(o-u)/L;return flip?1-f:f},V=[v0,v0,1,1],Q=[U(o0),U(o1),U(o1),U(o0)]
          for(const i of [0,1,2,0,2,3]){pos.push(...c[i]);uv.push(V[i],Q[i]);col.push(t.r,t.g,t.b)}
        }
      }
@@ -174,29 +166,25 @@ export function* gardenSteps(loose){
    kit.grid({chalk:mat(0xf4f1e6,{roughness:1,transparent:true,opacity:.8})})
  }
  // Verge: rough grass over earth, from the edge of the road to the barrier.
- const verge=(p,off)=>tone.copy(turf).lerp(turf2,wave(off*3+p.x,p.z)).lerp(loam,.18+.2*rand()).multiplyScalar(.8+.3*rand())
+ const verge=(p,off)=>tone.copy(turf).lerp(turf2,wave(off*3+p.x,p.z)).lerp(loam,.25)
  const curbs=wooden(0xffffff,.7)
  for(const s of [-1,1]){
    show(strip(0,length,3,(p,t)=>{const k=s>0?t:1-t,o=s*(p.half+.05+k*((s>0?p.right:p.left)-p.half+.4));return [o,road(p,clamp(o,-p.left,p.right),.02+.14*sin(PI*min(1,k*1.4)))]},(o,d)=>[o,d],{tone:verge}),earth)
  }
  // Where one surface meets the next lies a sleeper, flush with the road.
- const timber=[0x9a8a62,0x877a5a,0xa79468].map(c=>wooden(c)),board=[0xf2d49c,0xe2bd84].map(c=>wooden(c))
+ const timber=[0x8f683c,0x7d5a33,0x9c7342].map(c=>wooden(c)),board=[0xc99355,0xb98246].map(c=>wooden(c))
  for(const [d] of ends.slice(1))show(strip(d-.7,d+.7,10,(p,t)=>{const o=(t*2-1)*(p.half+.2);return [o,road(p,o,.09)]},(o,d,t)=>[.03+(d%1.4)/1.4*.1,o/24]),timber[1],{cut:false})
  // The plank ramp past the stump.
- for(const [from,lip,,lo,hi] of layout.kickers){
-   const ply=mat(0xffffff,{roughness:.7,map:paint(512,512,(c,w,h)=>{
-     c.fillStyle='#caa06c';c.fillRect(0,0,w,h)
-     for(let i=0;i<420;i++){c.fillStyle=rand()<.5?'#7a4a221c':'#fff0d01c';c.fillRect(rand()*w,rand()*h,1+rand()*3,60+rand()*240)}
-     c.fillStyle='#17191c';c.fillRect(0,0,26,h);c.fillRect(w-26,0,26,h)
-     c.strokeStyle='#ff6a1f';c.lineWidth=46;c.lineJoin='miter';for(const y of [150,300,450]){c.beginPath();c.moveTo(96,y);c.lineTo(w/2,y-100);c.lineTo(w-96,y);c.stroke()}
-     for(let i=0;i<900;i++){c.fillStyle='rgba(74,44,22,'+rand()*.3+')';c.beginPath();c.arc(rand()*w,rand()*h,1+rand()*5,0,7);c.fill()}
-   })})
-   show(strip(from,lip+1,18,(p,t)=>{const o=lo-.5+t*(hi-lo+1);return [o,road(p,o,.03)+level(p,o)-road(p,o)]},(o,d,t)=>[t,(d-from)/(lip-from)]),ply,{cast:true,cut:false})
+ for(const [from,lip,,lo,hi] of layout.kickers)show(strip(from,lip+1,18,(p,t)=>{const o=lo-.5+t*(hi-lo+1);return [o,road(p,o,.03)+level(p,o)-road(p,o)]},(o,d,t)=>[t,(d-from)/(lip-from)]),kit.plywood({sheets:1}),{cast:true,cut:false})
+ // Sheets of plywood on the way up to each big jump, taped to one another.
+ for(const [from,lip] of layout.ramps){
+   const half=beside(lip-3).p.half,sheets=kit.plywood({sheets:3})
+   show(strip(from-1,lip,16,(p,t)=>{const o=(t*2-1)*(half-.5);return [o,road(p,o,.1)]},(o,d,t)=>[t,(d-from+1)/(lip-from+1)]),sheets,{cut:false})
  }
  yield
 
  // ---- Barrier: foam blocks in the bends, logs along the straights, a rail on the deck -------
- const bark=color=>photo(mat(color,{roughness:.96}),{map:picture('bark'),uv:true,depth:.2}),log=bark(0x8a6d50)
+ const bark=color=>photo(mat(color,{roughness:.96}),{map:picture('bark'),uv:true,depth:.1}),log=bark(0x8a6d50)
  {
    // Soft blocks as motocross tracks have them: a cover of vinyl over foam.
    const shape=new T.Shape();[[-.62,0],[.62,0],[.5,1.45],[.42,1.55],[-.42,1.55],[-.5,1.45]].forEach(([u,v],i)=>i?shape.lineTo(u,v):shape.moveTo(u,v));shape.closePath()
@@ -206,9 +194,10 @@ export function* gardenSteps(loose){
      c.fillStyle=ground;c.fillRect(0,0,w,h);c.fillStyle=ink;c.fillRect(0,h-34,w,14);c.fillRect(0,16,w,8)
      c.textAlign='center';c.font='italic 800 104px B, sans-serif';c.fillText(word,w/2,170,430)
      c.strokeStyle='#0003';c.lineWidth=3;c.strokeRect(6,6,w-12,h-12)
-     for(let i=0;i<260;i++){c.fillStyle='rgba(88,54,28,'+rand()*.5+')';c.beginPath();c.arc(rand()*w,h-rand()**2.4*h,1+rand()*5,0,7);c.fill()}
+     for(let i=0;i<70;i++){c.fillStyle='rgba(88,54,28,'+rand()*.35+')';c.beginPath();c.arc(rand()*w,h-rand()**2.4*h,1+rand()*5,0,7);c.fill()}
    })}),{scale:3,tone:.1,bump:.012,gloss:.2})
-   const covers=[cover('#ef5f1c','#fff6e4','RIDGELINE'),cover('#f1ece0','#1f5f8c','BACKYARD'),cover('#1d2226','#ffc22e','FULL SEND')],lists=covers.map(()=>[]),o=new T.Object3D();o.rotation.order='YXZ'
+   // Few words and calm colors, so that the arrows and the ramps stand out.
+   const covers=[cover('#d9622b','#fff0d8','RIDGELINE'),cover('#e9dcc0','#c9572a',''),cover('#2f5d52','#f3e3c2',''),cover('#2f5d52','#f3e3c2','BACKYARD')],lists=covers.map(()=>[]),o=new T.Object3D();o.rotation.order='YXZ'
    const logs=[]
    for(const s of [-1,1]){
      let k=0
@@ -219,20 +208,26 @@ export function* gardenSteps(loose){
        const wall=s*(s>0?p.right:p.left),q=beside(d,wall+s*.72),y=level(p,wall),fall=atan2(level(beside(d+1.4).p,wall)-level(beside(d-1.4).p,wall),2.8)
        const soft=abs(lean[p.i])>.28||d>length-20||d<12
        o.position.set(q.x,y-.06,q.z);o.rotation.set(fall,q.turn+(soft?.03*sin(d*7):0),0);o.updateMatrix()
-       if(soft)lists[(k++>>1)%3].push(o.matrix.clone());else logs.push([q,y,fall,d])
+       if(soft)lists[[0,1,1,2,3,2,1,1][k++%8]].push(o.matrix.clone());else logs.push([q,y,fall,d])
      }
    }
    covers.forEach((m,i)=>many(g,m,lists[i]))
-   // Two half-buried logs, one upon the other.
-   const trunk=new T.CylinderGeometry(.56,.56,3.1,14,1,true).rotateX(PI/2),grey=[log,bark(0x75604a)];{const uv=trunk.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*.7,uv.getY(i)*.45)}
-   grey.forEach((m,b)=>{
-     many(trunk,m,logs.map(([q,y,fall,d],k)=>{const j=b?1.24:.3;o.position.set(q.x,y+j,q.z);o.rotation.set(fall,q.turn,k*2.4+b);const w=1+.12*sin(k*1.7+b*2);o.scale.set(b?.86*w:w,b?.86*w:w,1);o.updateMatrix();return o.matrix.clone()}))
+   // Drain pipe, as RC clubs lay round their tracks, pegged down and taped.
+   const ribs=[],N=6,LONG=3.06;for(let k=0;k<=N*4;k++){const at=k%4,z=(k/(N*4)-.5)*LONG;ribs.push(new T.Vector2(at===1||at===2?.84:.7,z))}
+   const pipe=new T.LatheGeometry(ribs,14).rotateX(PI/2),orange=mat(0xe06a24,{roughness:.48,side:T.DoubleSide}),blue=mat(0x2f78c4,{roughness:.62}),peg=wooden(0xc99a63),laid=[],bands=[],pegs=[],pegHeads=[]
+   logs.forEach(([q,y,fall,d],k)=>{
+     o.position.set(q.x,y+.76,q.z);o.rotation.set(fall,q.turn,0);o.updateMatrix();laid.push(o.matrix.clone())
+     if(k%4)return
+     const w=(rand()-.5)*.06;o.rotation.set(fall,q.turn+w,0);o.updateMatrix();bands.push(o.matrix.clone())
+     for(const s of [-1,1]){o.position.set(q.x+cos(q.turn)*s*1.02,y+.7,q.z-sin(q.turn)*s*1.02);o.rotation.set(0,q.turn,s*.07);o.updateMatrix();pegs.push(o.matrix.clone())}
    })
+   many(pipe,orange,laid);many(new T.CylinderGeometry(.88,.88,.62,18,1,true).rotateX(PI/2),blue,bands)
+   {const g=new T.BoxGeometry(.24,2.5,.34);kit.saw(g,.24,2.5,.34);many(g,peg,pegs)}
  }
  yield
  // ---- The decking: joists, posts, a rail and lanterns -----------------------------------------
  {
-   const pale=wooden(0xcfa478,.8),dark=wooden(0x9c7450,.85)
+   const pale=wooden(0xb27c48,.8),dark=wooden(0x75502f,.85)
    for(const s of [-1,1]){
      const wall=p=>s>0?p.right:p.left
      // Fascia below the edge, and two rails above it.
@@ -256,7 +251,7 @@ export function* gardenSteps(loose){
    for(const [a,b,at,turn] of [[X0,X1,u=>[u,Z0],0],[Z0,Z1,u=>[X1,u],PI/2],[X0,X1,u=>[u,Z1],PI],[Z0,Z1,u=>[X0,u],-PI/2]])for(let u=a+1.7;u<b;u+=3.55){
      if(turn===PI&&u>houseFrom&&u<houseTo)continue
      const [x,z]=at(u);dummy.position.set(x,20.6+rand()*.5,z);dummy.rotation.set(0,turn,(rand()-.5)*.012);dummy.updateMatrix()
-     pickets.push([dummy.matrix.clone(),C().setHSL(.07+rand()*.025,.3+rand()*.12,.4+rand()*.13)])
+     pickets.push([dummy.matrix.clone(),C().setHSL(.055+rand()*.018,.36+rand()*.08,.27+rand()*.07)])
    }
    const plank=new T.Shape();[[-1.7,-21.5],[1.7,-21.5],[1.7,20.6],[.9,21.5],[-.9,21.5],[-1.7,20.6]].forEach(([u,v],i)=>i?plank.lineTo(u,v):plank.moveTo(u,v));plank.closePath()
    for(let k=0;k<4;k++){
@@ -265,12 +260,12 @@ export function* gardenSteps(loose){
      list.forEach(([m,c],i)=>{wall.setMatrixAt(i,m);wall.setColorAt(i,c)})
      wall.receiveShadow=true;scene.add(wall)
    }
-   const rail=wooden(0xa87d55),W=X1-X0,D=Z1-Z0,cx=(X0+X1)/2,cz=(Z0+Z1)/2
+   const rail=wooden(0x7a4f30),W=X1-X0,D=Z1-Z0,cx=(X0+X1)/2,cz=(Z0+Z1)/2
    const rails=(x,z,long,turn)=>{const k=Math.ceil(long/24);for(let i=0;i<k;i++)for(const y of [7,34]){const o=(i+.5)*long/k-long/2;box(rail,x+cos(turn)*o,y,z-sin(turn)*o,long/k,3,1,.1,0,turn)}}
    rails(cx,Z0+.7,W,0);rails(X0+.7,cz,D,PI/2);rails(X1-.7,cz,D,PI/2)
    rails((X0+houseFrom)/2,Z1-.7,houseFrom-X0,0);rails((X1+houseTo)/2,Z1-.7,X1-houseTo,0)
    // The back of the house, with a glass door and two windows.
-   const siding=grain(mat(0xdfe3da,{roughness:.75}),{scale:.6,tone:.08,bump:.006}),trim=mat(0xffffff,{roughness:.5}),pane=mat(0x33485a,{roughness:.05,metalness:.35}),steel=mat(0xaeb4b8,{metalness:.85,roughness:.34}),wide=houseTo-houseFrom,hx=(houseFrom+houseTo)/2,hz=Z1+1
+   const siding=mat(0x7fa595,{roughness:.75}),trim=mat(0xf2e6cf,{roughness:.55}),glow=paint(256,512,(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#ffc878');g.addColorStop(.55,'#e58f42');g.addColorStop(1,'#8a4a2c');c.fillStyle=g;c.fillRect(0,0,w,h);for(const s of [0,1])for(let i=0;i<5;i++){c.fillStyle=i%2?'#a2553455':'#f3cf9a66';c.fillRect(s?w-(i+1)*16:i*16,0,16,h)}c.fillStyle='#5a301e';c.fillRect(0,h*.49,w,8)}),pane=mat(0x0a0604,{roughness:.12,emissive:0xffffff,emissiveMap:glow,emissiveIntensity:.8}),steel=mat(0xaeb4b8,{metalness:.85,roughness:.34}),wide=houseTo-houseFrom,hx=(houseFrom+houseTo)/2,hz=Z1+1
    for(let i=0;i<22;i++)for(const s of [-1,1])box(siding,hx+s*wide/4,1.2+i*3.4,hz,wide/2,3.55,1.2,.06,.1)
    box(trim,hx+6,24,hz-1.1,23,46,1.2,.2)
    for(const s of [-1,1]){box(pane,hx+6+s*5.2,24.6,hz-1.65,9.4,40,.4);box(steel,hx+6+s*.9,22,hz-2.1,.4,5,.6,.15)}
@@ -445,7 +440,7 @@ export function* gardenSteps(loose){
  const height=(x,z)=>layout.ground(x,z)
  height.grip=()=>1.06
  return {scene,height,solid:height,props,signal,items:[],loose:[],movers:[],update(dt,x=0,z=0,y=0){
-   follow(sun,x,z,-22,26,-16)
+   light(x,z)
    const t=airClock()%3600
    clock.value=t;press.value.set(x,layout.ground(x,z),z)
    const k=min(1,.3+density.value*.7),far=60+30*density.value
@@ -458,7 +453,7 @@ export function* gardenSteps(loose){
 
 // ---- One landmark for every part of the lap -------------------------------------------------------------------------
 function landmarks({kit,place,timber,board,log,bark,earth,sand,moving}){
- const {scene,rand,paint,mat,add,box,cylinder,lathe,rod,tube,claim,free,image,lamps,chevrons,pennants}=kit
+ const {scene,rand,paint,mat,add,box,cylinder,lathe,rod,tube,claim,free,image,lamps,chevrons,pennants,carton}=kit
  const white=mat(0xe9e5da,{roughness:.5}),orange=mat(0xd9561a,{roughness:.5}),dark=mat(0x1d2226,{roughness:.6}),string=mat(0xe8dcc0,{roughness:.9})
  // ---- Start: a gantry of timber with a banner
  const q=beside(0),high=13,side=layout.path[0].right+2.4
@@ -584,6 +579,46 @@ function landmarks({kit,place,timber,board,log,bark,earth,sand,moving}){
    m.onBeforeCompile=s=>{s.uniforms.time=clock;s.vertexShader='uniform float time;attribute float loose;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n float gust=time*3.4+position.x*.5-position.y*.5;transformed+=loose*vec3(.28*sin(gust-loose*2.),0.,.28*cos(gust-loose*2.));')}
    m.customProgramCacheKey=()=>'feather'
    const o=new T.Mesh(g,m);o.castShadow=true;scene.add(o)
+ }
+
+ // ---- String lights over the start and the decking, on poles
+ {
+   const pole=(d,o,h)=>{const v=beside(d,o),y=terrain(v.x,v.z),top=level(v.p,0)+h;rod(timber[0],[v.x,y-.5,v.z],[v.x,top+.3,v.z],.34,.26,10);return [v.x,top,v.z]}
+   // From side to side, on to the next pole.
+   const zigzag=(from,to,by,reach,h)=>{const run=[];for(let d=from,s=1;d<=to;d+=by,s=-s)run.push(pole(d,s*reach,h));return run}
+   festoon(scene,[zigzag(-44,-12,16,13.6,12.6),zigzag(12,60,16,13.6,12.6),zigzag(640,768,18.2,14.8,12.4)],{gap:3.4,bulb:.5,glow:4.4})
+   const flames=[];for(let d=632,i=0;d<772;d+=16.8,i++){const s=i%2?1:-1,{p}=beside(d),v=beside(d,s*((s>0?p.right:p.left)+2.6)),y=level(p,s>0?p.right:-p.left);flames.push([v.x,y+3.3,v.z])}
+   halos(scene,flames,{size:5,strength:.55})
+ }
+
+ // ---- A gate of cardboard boxes, and boxes that stand about
+ {
+   const d=151,{p}=beside(d),y0=level(p,0),tops=[]
+   for(const s of [-1,1]){
+     const wall=s>0?p.right:p.left,at=beside(d,s*(wall+3.6)),y=terrain(at.x,at.z)-.3;claim(at.x,at.z,3.4)
+     let top=carton(at.x,y,at.z,5.4,y0+4.4-y,5,at.turn,{print:s>0?0:1});top=carton(at.x+.2,top,at.z,4.6,4,4.4,at.turn+s*.1,{print:s>0?2:0});tops.push(top)
+   }
+   // One long flattened box across the road, held with tape and painted.
+   const wide=p.left+p.right+13,mid=beside(d,(p.right-p.left)/2),y=max(...tops),sign=mat(0xffffff,{roughness:.88,map:paint(2048,256,(c,w,h)=>{
+     c.fillStyle='#c5955f';c.fillRect(0,0,w,h);c.fillStyle='#a8794516';for(let i=0;i<w;i+=20)c.fillRect(i,0,10,h)
+     c.fillStyle='#4a2f1c';c.textAlign='center';c.textBaseline='middle';c.font='800 170px B, sans-serif';c.fillText('BOX GATE',w/2,h/2+8)
+     c.strokeStyle='#f4b92e';c.lineWidth=40;c.lineJoin='round';for(const s of [-1,1])for(let i=0;i<3;i++){const x=w/2+s*(480+i*120);c.beginPath();c.moveTo(x-s*36,h/2-70);c.lineTo(x+s*36,h/2);c.lineTo(x-s*36,h/2+70);c.stroke()}
+     c.fillStyle='#2f78c4';for(const x of [70,w-130])c.fillRect(x,0,60,h)
+   })})
+   box(mat(0xb98a57,{roughness:.9}),mid.x,y+1.5,mid.z,wide,3.2,.5,.05,0,mid.turn,.012)
+   for(const s of [-1,1])add(new T.PlaneGeometry(wide-.2,3),sign,mid.x+sin(mid.turn)*s*.27,y+1.5,mid.z+cos(mid.turn)*s*.27,0,mid.turn+(s<0?PI:0),s*.012)
+   // Stacks beside the road: [distance, side, further out].
+   for(const [k,[d,s,out]] of [[-22,-1,5],[70,1,5],[196,-1,6],[300,1,6],[408,1,5],[486,-1,6],[548,1,5],[616,-1,6],[786,1,6]].entries()){
+     const {p}=beside(d),v=beside(d,s*((s>0?p.right:p.left)+out));if(free(v.x,v.z)<1.5)continue
+     const y=terrain(v.x,v.z)-.15,a=v.turn+(k%3-1)*.3;claim(v.x,v.z,5)
+     const top=carton(v.x,y,v.z,5.2,3.8,4.4,a,{print:k});carton(v.x+.4,top,v.z-.2,3.6,2.8,3.4,a+.35,{print:k+1,open:k%2===0})
+     carton(v.x+cos(a)*5,y,v.z-sin(a)*5,3.6,3,3.6,a-.4,{print:k+2,open:k%2===1})
+   }
+ }
+ // ---- Paper windmills
+ {
+   const spots=[];for(const [d,s] of [[8,-1],[54,-1],[88,1],[128,1],[200,1],[250,-1],[318,-1],[380,-1],[424,1],[540,-1],[572,1],[610,1],[800,-1]]){const {p}=beside(d);for(const k of [0,2.6]){const v=beside(d+k,s*((s>0?p.right:p.left)+2.6+k*.4));spots.push([v.x,terrain(v.x,v.z),v.z,1.5+(k?.35:0),v.turn+.2*s])}}
+   kit.pinwheels(spots,{colors:[0xe06a24,0xf2dfb8,0x3a7f86,0xf4b92e],moving})
  }
 
  // ---- Butterflies
