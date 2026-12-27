@@ -59,7 +59,7 @@ for(const track of flights){
      assert.ok(c.recoveries<=2,c.name+' recovered '+c.recoveries+' times')
      assert.deepEqual(news.filter(r=>r[0]===c.id).map(r=>r[1]),Array.from({length:laps*gates.length+1},(_,i)=>i+1))
    }
-   assert.equal(f.rows()[0].length,54);assert.ok(f.rows().flat().every(Number.isFinite))
+   assert.equal(f.rows()[0].length,55);assert.ok(f.rows().flat().every(Number.isFinite))
  })
 }
 test('all planes lap within four percent of each other',()=>{

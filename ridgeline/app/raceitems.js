@@ -7,6 +7,7 @@ import {ITEMS,KINDS,OPEN,THROW,boxes,cogs} from './items.js'
 import {createEffects,tumble} from './effects.js'
 import {pads,PAD} from './kart.js'
 import {crate,cog,peel,marbles,spring,mouse,vacuum,band,shell,breathe,jet,pictures,boostPad} from './itemmodels.js'
+import {CLOCK,createDelay} from './clock.js'
 import {createRaceFx,SPARKS,SMOKE,DUST} from './racefx.js'
 const {sin,cos,min,max,abs,hypot,exp,floor,random,PI}=Math,V=T.Vector3
 const $=id=>document.getElementById(id)
@@ -19,9 +20,9 @@ const self=['lipo','nitro','wrap','monster','rocket']
 const scale=[0,2,4,5,7,9,11,12,14,16]
 // `me` and `name` say who is who, `height` finds the ground, `keys` names the
 // buttons, `kart` is how this player's car drives.
-export function createRaceItems({send,sound,height,card,me,name,keys,kart}){
+export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart}){
  const root=new T.Group(),fx=createEffects(),show=createRaceFx(height),m=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),v=new V(),n=new V(),up=new V(0,1,0),size=new V(),hue=new T.Color()
- let state={gone:[],cogs:[],cars:{}},course=-1,spots=[],wheels=[],box=null,strips=null,clock=0,laid=new Map(),moving=new Map(),pools={}
+ let state={gone:[],cogs:[],cars:{}},course=-1,spots=[],wheels=[],box=null,strips=null,clock=0,laid=new Map(),moving=new Map(),delay=createDelay(),pools={}
  let held=null,spare=null,openUntil=0,spareUntil=0,spentUntil=0,pressed=null,shownAt=0,lineUntil=0,hunter='',beep=0,range=90,taught=false
  root.name='race-items';root.add(show.object)
 
@@ -141,7 +142,7 @@ export function createRaceItems({send,sound,height,card,me,name,keys,kart}){
      const [,kind,x,y,z,a,prey]=k.row,o=k.o,ground=y??height(x,z)
      const go=k.fresh?1:ease(dt,16),was=v.copy(o.position)
      o.position.x+=(x+k.vx*k.age-o.position.x)*go;o.position.z+=(z+k.vz*k.age-o.position.z)*go;o.position.y+=(ground-o.position.y)*(k.fresh?1:ease(dt,20))
-     k.age=min(.12,k.age+dt)
+     k.age=min(.4,k.age+dt)
      if(kind==='band')o.rotation.y=a
      else o.quaternion.slerp(slope(o.position.x,o.position.z,ground,a),k.fresh?1:ease(dt,12))
      k.speed=was.distanceTo(o.position)/max(.001,dt);k.fresh=false
@@ -347,15 +348,17 @@ export function createRaceItems({send,sound,height,card,me,name,keys,kart}){
      for(const d of packet.drops)if(!laid.has(d[0]))lay(d)
    }
    if(packet.movers){
+     // A little ahead of the news, as the cars are: where it will be when what it
+     // does to a car is heard of.
+     const age=lead()*.7+delay(packet.at,performance.now())
      const now=new Set(packet.movers.map(d=>d[0]))
      for(const [id,k] of moving)if(!now.has(id)){moving.delete(id);give(k.row[1],k.o)}
      for(const row of packet.movers){
-       const k=moving.get(row[0]),at=performance.now()
-       if(!k){const o=take(row[1],movers[row[1]]);moving.set(row[0],{o,row,at,vx:0,vz:0,age:0,fresh:true,speed:0});continue}
-       const t=max(.015,(at-k.at)/1000)
-       // Packets bunch up, so a single gap says little about the speed.
-       k.vx+=((row[2]-k.row[2])/t-k.vx)*.35;k.vz+=((row[4]-k.row[4])/t-k.vz)*.35
-       Object.assign(k,{row,at,age:0})
+       const k=moving.get(row[0]),at=packet.at
+       if(!k){const o=take(row[1],movers[row[1]]);moving.set(row[0],{o,row,at,vx:0,vz:0,age,fresh:true,speed:0});continue}
+       const t=((at-k.at+CLOCK)%CLOCK||33)/1000,part=k.speedy?.5:1
+       k.vx+=((row[2]-k.row[2])/t-k.vx)*part;k.vz+=((row[4]-k.row[4])/t-k.vz)*part
+       Object.assign(k,{row,at,age,speedy:true})
      }
    }
  }
