@@ -55,7 +55,7 @@ import {byCourse} from './stages.js'
 import {dressTrials} from './stagescape.js'
 import {createTouchWheel,createPedals} from './touch.js'
 import {createMenu,createSteps,mark,activate,button,choice,prompts,section,setChoice,turning} from './menu.js'
-import {speedText,speedUnit,toggleSpeedUnit,onSpeedUnit} from './units.js'
+import {lengthText,speedText,speedUnit,toggleSpeedUnit,onSpeedUnit} from './units.js'
 const HELI=2,BIPLANE=10,PAPER=12,MIDGET=6,SUBARU=7,SPORTSMAN=8,KDX=9,TALL=13,SKITTER=14,COMET=15,CRAG=16,BARON=17
 // Low road cars: high range, handbrake drifts and the race circuits.
 const sporty=()=>!!fleet[selection].road
@@ -398,7 +398,7 @@ rescue=createRescue(stages,packet=>{
    return
  }
  if(socket?.readyState===1)socket.send(JSON.stringify({revision,...packet}))
-})
+},uid=>nameOf(uid))
 // Every course costs up to 400 MB, so only the last ones visited are kept: two on
 // a computer, one on phones, tablets and TVs.
 const visited=[]
@@ -1014,7 +1014,14 @@ function receive(msg){
    if(spot.x!==x||spot.z!==z)teleport(spot)
  }
 }
+// An update or a restart of the server forgets its rooms. Whoever is back first
+// opens this one again on the course it was on.
+const lastCourse=()=>revision>=0&&!race&&course<5?'&on='+course:''
+window.carryOn=()=>location.pathname+location.search+(home.active?'':lastCourse())
 function connect(){
+ if(revision>=0)query=query.replace(/&on=\d/g,'')+lastCourse()
+ // Only for this visit: it does not belong in a link for others.
+ else if(params.has('on'))history.replaceState(null,'',location.pathname+location.search.replace(/&on=\d/g,''))
  socket=new WebSocket(location.origin.replace('http','ws')+'/play'+(query||'?')+'&seat='+seat+'&driver='+encodeURIComponent(driver.name))
  socket.onopen=()=>{
    window.checkBuild?.()
@@ -1590,6 +1597,8 @@ function drawMap(){
  const pixel=1/fit,small=classList.contains('short')?.8:1,title=.98*small*rem*pixel,sub=.8*small*rem*pixel,taken=[]
  large.textAlign='center';large.lineJoin='round';large.strokeStyle='#1b1512';large.lineWidth=4*pixel
  for(const {course:c,gates:[g]} of events)if(c===course){const u=360+g.x/unit,v=360+(g.z-mapZ)/unit,r=5*pixel;taken.push([u-r,v-r,u+r,v+r])}
+ // Nor does a name hide under your own arrow.
+ {const u=360+x/unit,v=360+(z-mapZ)/unit,r=17*pixel;taken.push([u-r,v-r,u+r,v+r])}
  for(const [name,u,v,feature] of places){
   const px=360+u/unit,py=360+(v-mapZ)/unit
   large.font=title+'px B';const w=large.measureText(name).width
@@ -1631,7 +1640,7 @@ function hud(){
  if(winged()){
    const high=max(0,altitude(sim))
    $('leanLabel').textContent='ALT'
-   $('tilt').textContent=high.toFixed(1)+' m'+(sim.air&&high>flightOf(sim.model).rollHeight?' · stunt height':'')
+   $('tilt').textContent=lengthText(high)+(sim.air&&high>flightOf(sim.model).rollHeight?' · stunt height':'')
  }else{$('leanLabel').textContent='TILT';$('tilt').textContent=lean+'°'}
  $('lean').classList.toggle('warn',lean>=22&&!car.fly)
  m.clearRect(0,0,320,320);m.save();m.translate(160,160);m.rotate(a);m.scale(course?4:5,course?4:5);m.translate(-x,-z)

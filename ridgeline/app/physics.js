@@ -72,6 +72,11 @@ function treadHeight(h,x,z,fx,fz,{radius,width}){
 // on, so a tire stands on the board until its middle is over the side. Low road
 // cars slip off the side instead.
 const DROP=1.2
+// Contact stops pushing once a vehicle already leaves the ground this fast, in
+// units per second along the surface normal. Something that turns up under a
+// parked car, or a step hit at full speed, then lifts it instead of firing it off.
+const LEAVE=3.5
+export const parting=vn=>clamp(2-vn/LEAVE,0,1)
 export function footing(h,x,z,e,slips=false){
   const y=h(x,z),at=(X,Z)=>{const n=h(X,Z);return !slips&&n<y-DROP?y:n}
   return new V(at(x-e,z)-at(x+e,z),2*e,at(x,z-e)-at(x,z+e)).normalize()
@@ -178,7 +183,7 @@ export class Crawler {
       if(depth<=0)return
       touching=true
       const n=normal(X,Z,.12),vel=velocity(r),vn=vel.dot(n)
-      const load=clamp(650*depth*n.y-16*vn,0,95)
+      const load=clamp(650*depth*n.y-16*vn,0,95)*parting(vn)
       vel.addScaledVector(n,-vn).multiplyScalar(-min(15,.65*load/max(.001,vel.length())))
       apply(r,vel.addScaledVector(n,load))
     }
@@ -206,7 +211,7 @@ export class Crawler {
       vel.addScaledVector(up,w.hubSpeed||0)
       const vn=vel.dot(n)
       // Jolt sliders carry spring and damper loads. The tire adds compliance.
-      w.load=clamp(260*[1,.8,1.22][this.model.pick.response]*(w.length-gap)*(1-HYSTERESIS*clamp(vn,0,1))-4.4*vn,0,45)
+      w.load=clamp(260*[1,.8,1.22][this.model.pick.response]*(w.length-gap)*(1-HYSTERESIS*clamp(vn,0,1))-4.4*vn,0,45)*parting(vn)
       if(!w.load){w.shear.set(0,0,0);continue}
       forward.projectOnPlane(n).normalize()
       const side=new V().crossVectors(forward,n)
