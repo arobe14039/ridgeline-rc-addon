@@ -1,14 +1,60 @@
-// Prediction runs at the same fixed rate as contact resolution. Keep residual
-// error separate from velocity so it never becomes extra collision energy.
+// Other players' cars, a little ahead of the news about them. Prediction runs at
+// the same fixed rate as contact resolution. Keep residual error separate from
+// velocity so it never becomes extra collision energy.
+import {Vector3,Quaternion} from './node_modules/three/build/three.module.js'
+import {CLOCK} from './clock.js'
+const {min,max,atan2,sin,cos,exp,hypot}=Math
+const clamp=(x,l,h)=>max(l,min(h,x))
+// How long a car is trusted to go on as it did, and when it has stopped.
+const TRUST=.35,GONE=.9
+// How fast an error is taken back, per second, and the most units a second for
+// that. How fast the bend a car was in is forgotten.
+const EASE=10,GLIDE=24,FADE=3
+const up=new Vector3(0,1,0),turned=new Quaternion()
+// How fast the way a car goes turns, from its last two reports. A car that spins
+// goes straight on, so its own turning says little.
+function bending(old,next){
+ const dt=((next.stamp-old.stamp)%CLOCK+CLOCK)%CLOCK/1000
+ if(!(dt>.01&&dt<.3))return old.turn??0
+ const a=old.heard??old.v,b=next.v
+ // A crash is no bend.
+ if(old.guard>0||hypot(a.x,a.z)<2||hypot(b.x,b.z)<2||a.x*b.x+a.z*b.z<0)return 0
+ const turn=atan2(a.z*b.x-a.x*b.z,a.x*b.x+a.z*b.z)/dt
+ return next.turn=clamp((old.turn??0)*.5+turn*.5,-2.2,2.2)
+}
+// Where it will be `t` seconds on, on a bend that straightens out.
+function carry(p,v,car,t){
+ for(let left=t;left>1e-6;){
+   const dt=min(.05,left);left-=dt
+   follow(v,car,dt)
+   p.x+=v.x*dt;p.z+=v.z*dt
+ }
+ p.y+=v.y*min(t,.15)
+}
+function follow(v,car,dt){
+ if(!car.bend)return
+ car.bend*=exp(-dt*FADE)
+ const angle=car.bend*dt,s=sin(angle),c=cos(angle),x=v.x
+ v.x=x*c+v.z*s;v.z=v.z*c-x*s
+}
 export function reconcile(old,next,lead,record){
  const snap=!old||old.epoch!==next.epoch||old.parked!==next.parked||
-   old.age>.45||old.p.distanceToSquared(next.p)>16
+   old.age>1.2||old.p.distanceToSquared(next.p)>100
  next.residual=old?.residual??next.p.clone()
  next.residual.setScalar(0)
  next.guard=0
+ next.touch=old?.touch??0;next.firm=!!old?.firm
+ next.bend=0
  if(next.parked)next.v.setScalar(0)
  if(snap)return next
- next.p.addScaledVector(next.v,Math.min(.15,lead))
+ if(!next.parked){
+   next.bend=bending(old,next)
+   next.heard=next.v.clone()
+   const ahead=min(.5,lead)
+   carry(next.p,next.v,next,ahead)
+   turned.setFromAxisAngle(up,next.omega.y*min(.15,ahead))
+   next.q.premultiply(turned);next.yaw+=next.omega.y*min(.15,ahead)
+ }
  next.residual.subVectors(next.p,old.p)
  const error=next.residual.length()
  // A delayed pre-impact snapshot must not undo an impulse we just solved.
@@ -28,17 +74,36 @@ export function reconcile(old,next,lead,record){
 }
 export function advancePeer(peer,dt){
  peer.age+=dt
- peer.guard=Math.max(0,peer.guard-dt)
- if(peer.age<.15&&!peer.parked)peer.p.addScaledVector(peer.v,dt)
+ peer.guard=max(0,peer.guard-dt)
+ peer.touch=max(0,(peer.touch??0)-dt)
+ // Still against each other when the news about the impact is in: from then on the
+ // other driver decides where that car is, and this one gives way.
+ peer.firm=peer.touch>0&&!peer.guard
+ if(peer.age<GONE&&!peer.parked){
+   follow(peer.v,peer,dt)
+   // Without news for a while it rolls out, on a straighter line.
+   if(peer.age>TRUST){const slow=exp(-dt*3);peer.v.multiplyScalar(slow);peer.omega.y*=slow}
+   if(peer.age>.15)peer.v.y*=exp(-dt*12)
+   peer.p.addScaledVector(peer.v,dt)
+ }
  else {peer.parked=true;peer.v.setScalar(0);peer.omega.y=0}
- const alpha=1-Math.exp(-dt*25)
+ const alpha=1-exp(-dt*25),ease=1-exp(-dt*EASE)
  if(peer.targetQ){
    peer.q.slerp(peer.targetQ,alpha)
    const turn=peer.targetYaw-peer.yaw
-   peer.yaw+=Math.atan2(Math.sin(turn),Math.cos(turn))*alpha
+   peer.yaw+=atan2(sin(turn),cos(turn))*alpha
  }
- peer.p.addScaledVector(peer.residual,alpha)
- peer.residual.multiplyScalar(1-alpha)
+ // Far off, it glides back at a steady pace instead of darting there.
+ const share=min(ease,GLIDE*dt/(peer.residual.length()+1e-9))
+ peer.p.addScaledVector(peer.residual,share)
+ peer.residual.multiplyScalar(1-share)
+}
+// This car just touched it. Only a new impact is worked out here for as long as the
+// other driver cannot have seen it. Otherwise both would push the other away on
+// their own screens and drive through each other.
+export function touched(peer,lead){
+ if(!peer.touch&&!peer.guard)peer.guard=lead+.04
+ peer.touch=max(peer.guard,.25)
 }
 export function corrections(){
  const rows=[]

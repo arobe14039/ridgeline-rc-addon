@@ -4,7 +4,7 @@ const zlib=require('node:zlib')
 // One build revision detects updates. Each resource has its own immutable URL.
 const files=[
  'wings.js','rings.js','airplane.js','biplane.js','paperplane.js','airfield.js','render.js','quality.js','device.js','memory.js','cull.js','crowd.js','glide.js','lighting.js','surface.js',
- 'network.js','flight.js','hoist.js','lab.js','camera.js','metrics.js','benchmark.js','showcase-k10.jpg','showcase-apex.jpg','showcase-cup.jpg','split.js','height.js','covers.js','helicopter.js','shared.js','props.js','debris.js','rescue.js','trials.js','ghost.js','times.js','driver.js','touch.js','menu.js','units.js','challenge.js','pins.js','stages.js','stagekit.js','boulders.js','stagescape.js','gates.js','rally.js','rallyscape.js','race.js','airrace.js','racing.js','raceparts.js','racekit.js','builder.js','arrival.js','items.js','kart.js','racefx.js','music.js','effects.js','itemmodels.js','raceitems.js',
+ 'network.js','clock.js','flight.js','hoist.js','lab.js','camera.js','metrics.js','benchmark.js','showcase-k10.jpg','showcase-apex.jpg','showcase-cup.jpg','split.js','height.js','covers.js','helicopter.js','shared.js','props.js','debris.js','rescue.js','trials.js','ghost.js','times.js','driver.js','touch.js','menu.js','units.js','challenge.js','pins.js','stages.js','stagekit.js','boulders.js','stagescape.js','gates.js','rally.js','rallyscape.js','race.js','airrace.js','racing.js','raceparts.js','racekit.js','builder.js','arrival.js','items.js','kart.js','racefx.js','music.js','effects.js','itemmodels.js','raceitems.js',
  'jolt.js','vendor/jolt-1.1.2.js','vendor/JOLT-LICENSE.txt',
  'kitchen.js','racetrack.js','grandprix.js','grandprixscape.js','grandprixprops.js','offroad.js','offroadscape.js','tops.js','workshop.js','tabletop.js','playroom.js','yard.js','backyard.js','garden.js','desert.js','wild.js','finds.js','scans.js','scans.bin','scans-desert.bin','scans-kitchen.bin','pantry.js','larder.js','clutter.js','airshow.js','bakes.js','life.js','scans-larder.bin','scans-hob.bin','scans-pantry.bin','scan-pantry-color.webp','scan-pantry-relief.webp','scan-pantry-gloss.webp','stunts.js','bedroom.js','toys.js','kitchen.jpg','oak.jpg','red-rock.jpg','workshop.jpg','grandprix.jpg','playroom.jpg','backyard.jpg','game.js','home.js','audio.js','rumble.js','ground.js','garage.js','garagebuilds.js','tuning.js','physics.js','drivetrain.js','driveline.js','vehicle.js','midget.js','jeep.js','wrangler.js','gymkhana.js','sportsman.js','livery.js','kdx.js','rigkit.js','tallorder.js','skitter.js','claycomet.js','cragjack.js','dustbaron.js','motorbike.js','models.js','weather.js','world.js','catalog.js','account.js','saves.js','sync.js',
  'node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js',
@@ -188,6 +188,7 @@ setInterval(()=>{
  }
 },BEAT).unref()
 function announce(room){
+ if(!room.drivers.size)return
  const host=room.drivers.values().next().value.id
  const names=Object.fromEntries([...room.drivers].map(s=>[s.id,s.name]))
  let slot=0
@@ -218,10 +219,26 @@ members.onChange(member=>{
    if(s.readyState===1)s.send('{"account":true}')
  }
 })
+// The code a browser closes with when its driver picks Leave, and how long an
+// empty race waits for the others.
+const LEFT=4001,KEEP=+process.env.RC_KEEP||20000
+function shut(key,room){
+ if(rooms.get(key)!==room)return
+ room.race?.close();room.shared?.reset(true);rooms.delete(key)
+}
 hub.on('connection',(s,r)=>{
  const params=new URL(r.url,'http://local').searchParams
  const key=params.get('room')||'public'
  accounts.greet(s,r)
+ // The same browser again: its old connection is dead, or soon will be.
+ const page=params.get('page')?.slice(0,64)||null
+ if(page)for(const old of rooms.get(key)?.drivers??[])if(old.page===page){old.away=true;rooms.get(key).drivers.delete(old);rooms.get(key).shared?.release(old);old.terminate()}
+ // A race that everybody left is only kept for them.
+ const kept=rooms.get(key)
+ if(kept&&!kept.drivers.size&&kept.race){
+   clearTimeout(kept.idle)
+   if(!kept.race.knows(params.get('seat')))shut(key,kept)
+ }
  if(!rooms.has(key)){
    const made=createRoom(key,params)
    // Whoever opens a room can only open it on a course they may use.
@@ -235,13 +252,14 @@ hub.on('connection',(s,r)=>{
  if(room.mode==='race')room.race??=createRace(room,{move:course=>moveRoom(room,course),crew:createCrew,hire:()=>++id,may:(s,car)=>accounts.may(s,'vehicle',car),shown:car=>members.stateOf(keyOf('vehicle',car))!=='hidden'})
  s.full=true
  s.on('pong',()=>{s.quiet=0})
+ s.page=page
  s.id=++id
  callName(s,params.get('driver')||'Driver '+s.id)
  room.drivers.add(s)
  members.count('visit')
  if(keyOf('course',room.course))members.count('course',keyOf('course',room.course))
  s.send(JSON.stringify(s.id))
- room.race?.join(s,params.get('seat'))
+ room.race?.join(s,params.get('seat'),page)
  announce(room)
  if(room.race){
    s.send(JSON.stringify({race:room.race.snapshot()}))
@@ -249,12 +267,14 @@ hub.on('connection',(s,r)=>{
    if(things)s.send(JSON.stringify({items:things}))
  }
  room.shared.welcome(s)
- s.on('close',()=>{
-   room.shared.release(s)
+ s.on('close',code=>{
+   if(!s.away)room.shared.release(s)
    room.drivers.delete(s)
-   room.race?.leave(s)
+   room.race?.leave(s,code===LEFT)
    if(room.drivers.size)announce(room)
-   else {room.race?.close();room.shared.reset(true);rooms.delete(key)}
+   // Someone who lost the connection finds the race still going.
+   else if(!s.away&&code!==LEFT&&room.race&&['load','count','race','results'].includes(room.race.phase)){clearTimeout(room.idle);room.idle=setTimeout(()=>{if(!room.drivers.size)shut(key,room)},KEEP)}
+   else if(!s.away)shut(key,room)
  })
  s.on('error',()=>s.terminate())
  s.on('message',data=>{
@@ -281,7 +301,7 @@ hub.on('connection',(s,r)=>{
      }
      if(packet.props){room.shared.settle(s,packet.props);return}
      const a=packet.state
-     if(Array.isArray(a)&&(a.length===47||a.length===51||a.length===53)&&vehicles[a[17]]&&a.every(n=>Number.isFinite(n)&&Math.abs(n)<10000)){if(!accounts.may(s,'vehicle',a[17]))return;if(s.driving!==a[17]){s.driving=a[17];members.count('vehicle',keyOf('vehicle',a[17]))}if(s.state&&(s.state[18]!==a[17]||s.state[52]!==a[51]))room.shared.release(s);updateTruck(s,a)}
+     if(Array.isArray(a)&&(a.length===47||a.length===51||a.length===53||a.length===54)&&vehicles[a[17]]&&a.every(n=>Number.isFinite(n)&&Math.abs(n)<10000)){if(!accounts.may(s,'vehicle',a[17]))return;if(s.driving!==a[17]){s.driving=a[17];members.count('vehicle',keyOf('vehicle',a[17]))}if(s.state&&(s.state[18]!==a[17]||s.state[52]!==a[51]))room.shared.release(s);updateTruck(s,a)}
    }catch{}
  })
 })
