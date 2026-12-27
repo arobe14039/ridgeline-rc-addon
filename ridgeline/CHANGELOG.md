@@ -1,11 +1,39 @@
 # Changelog
 
-## next
+## 1.111.1
 
 **Steadier with many rooms open.**
 
 - With about a dozen rooms open at the same time, loose objects such as pencils and cans stopped working in every room until the add-on restarted. Fixed, tried with thirty rooms at once.
 - When you drive over the edge of a course, you go back far enough to brake or turn before it.
+
+## 1.111.0
+
+**The Kitchen gets a new look: a playful toy world instead of a photo.**
+
+- A real kitchen now stands around the counter: olive cabinets, teal tiles, a cooker with copper pans, a big dresser, plants, sunny windows and warm hanging lamps. It replaces the blurred photo.
+- The light is late afternoon: warm sun and lamps against cool blue shade, without the white haze.
+- The worktop, road, fruit, chopping boards and pans are painted in clean, warm colors, with yellow arrows and toast crumbs along the road.
+- Cars look exactly as before, and saved times stay valid.
+
+## 1.110.0
+
+**The Kitchen and Backyard trials look homemade.**
+
+- The offroad trials in both courses are built from plywood and planks now, held together with blue painter’s tape. Yellow arrows show the way round every bend and up every ramp.
+- In the Kitchen you climb a stack of cookbooks, cross a teal egg tray, and drive on boards propped up by cardboard boxes, tins and legs dipped in paint.
+- In the Backyard the trestles are stained a warm brown, the concrete blocks are clean, and the spring boards are painted.
+- Checkpoints fly small pennants, on every course.
+- The camera sits higher during a trial, so you can see the next obstacle over your vehicle.
+
+## 1.109.0
+
+**Backyard Supercross looks homemade, and it is evening there.**
+
+- The race track wears the new look of the Backyard: warm evening sun, painted trees and sky, calm painted ground, and string lights over the start and the decking.
+- It is built the way an RC club would build it. Orange drain pipe, pegged down and taped, lines the straights. The jumps are plywood sheets with blue tape and yellow arrows.
+- You race under a gate of cardboard boxes, past stacks of parts boxes and paper windmills that spin in the wind.
+- The bricks, the sand and the deck are clean and easy to read at speed, and the course is lighter to draw than before.
 
 ## 1.108.1
 
@@ -25,6 +53,7 @@
 - Shrubs, creepers and flowers grow along the fence, which used to be bare. Leaves drift down, plants bend in the wind, the tire swing sways, birds circle, butterflies settle on the gnomes and bees visit the flowers.
 - New things to find: a bench, a stepladder, a hand truck, planters, rubber boots, a broom, a hatchet and a saw. A toy lifeboat and a shark join the ducks in the pool, and a dinosaur guards the rock garden. The loose ones move when you hit them.
 - The new wood, dirt and rock also reach Backyard Supercross and the offroad trials on every course.
+
 ## 1.107.2
 
 **The stove is on.**
@@ -53,7 +82,6 @@
 - A stump splits the road. Go left for item boxes, or right for a boost pad and a ramp.
 - Garden gnomes and rubber ducks watch from wooden stands, and hop as you come past. A sprinkler sweeps over the lawn, ducks drift round a paddling pool, and flags, grass and butterflies move in the wind.
 - The Backyard Scramble stays in free roam, with its time trial and best times.
-
 
 ## 1.106.0
 
