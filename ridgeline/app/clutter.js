@@ -48,11 +48,11 @@ export const clutter=[
  ['soda',29,-49.4,.12],['cola',42,-49.2,-.1],['soup',-2,-49.5,.4],['soup',-.2,-51.2,2.1],['tuna',-2.4,-52,1],['tuna',-2.4,-52,2.2,.96],
  ['cocoamix',10,-49,.5],['meat',10.4,-52,.2],['mustard',-14,-51.6,2.7],['sugar',-24.4,-51,.8],
  // Between the pantry shelves and the paper hills.
- ['instant',-9.6,-21.2,.5],['sprinkles',-6.4,-22.4,.2],['pencilcase',23.4,-14.6,1.3],['cup',10.4,-22.6,2.4],['donutsticks',22.6,-20.2,-.75],['dipper',12.8,-21.6,1.2,0,1],
- ['mouseteal',22.6,-9.6,.8],['mousepink',21.6,-5.6,2.3],['mouseyellow',24.6,-6.6,4],['tea',-20.6,-13,1.35],['raisins',-21.6,-8.4,1.8],
+ ['instant',-9.6,-21.2,.5],['sprinkles',-6.4,-22.4,.2],['pencilcase',23.4,-14.6,1.3],['cup',10.4,-22.6,2.4],['dipper',12.8,-21.6,1.2,0,1],
+ ['mouseteal',22.6,-9.6,.8],['mousepink',21.6,-5.6,2.3],['mouseyellow',24.6,-6.6,4],['tea',-20.6,-13,1.35],
  // Around the starting tape, Soda Slalom and Citrus Grove.
  ['bunny',22,5,2.5],['chicken',25.4,8,3.3],['kiwi',27.4,2.8,.5],['kiwi',34.6,9.2,2],['pomegranate',35.4,1,1.1],['avocado',43,10,.4],['pomegranate',54.6,5.6,3],['kiwi',49.4,-3.6,4],['raisins',56.6,-2.4,1.4],
- ['sponge',-21.4,6.4,.5],['cube',-20.6,1.4,.6],['spatula',18,9.4,.2],['mustard',-57.2,11.4,1],['sprinkles',4.6,9.6,1],
+ ['mustard',-57.2,11.4,1],
  // Pit paddock: dinosaurs at one end, a tool corner at the other.
  ['trex',-31.4,29.6,.35],['triceratops',-29.8,34.6,3.4],['gaffer',-24.6,31.6,0],['greentape',-24.6,31.6,1,1.46],
  ['clock',30.2,29.4,-.9],['squeezer',29.4,33.4,.5],
@@ -66,7 +66,7 @@ export const clutter=[
  ['greencloth',43.4,60.6,1.4],['butterdish',37.6,58.8,.3],['meat',31.6,57.4,1],['mousepink',44.6,46.6,.7],
  // Along the front and side edges.
  ['bluecloth',-21,94.6,1.45],['sauce',-25.2,96.2,.3],['soup',10.2,95.4,1],['soup',11.8,96.2,2],['tuna',10.6,93.6,0],['cocoa',27.4,95.2,.2],['gelatin',31,95.6,.4],['redcloth',39.2,94.6,1.3],['pomegranate',45,94.2,0],['avocado',34.4,95,2],
- ['bunny',-37.4,95.6,.6],['cube',-41.6,94.6,.3],['triceratops',-55.4,93.6,.5],['sprinkles',-57.6,84,0],['kiwi',-58,58,1],['sponge',-58,47,.1],['cocoamix',-58,36.4,1.5],['dipper',-57.6,27,.4,0,1],
+ ['bunny',-37.4,95.6,.6],['triceratops',-55.4,93.6,.5],['kiwi',-58,58,1],['sponge',-58,47,.1],['cocoamix',-58,36.4,1.5],['dipper',-57.6,27,.4,0,1],
  // Tea on the checked tablecloth. It lies in folds, so everything there is
  // lifted onto the highest one under it.
  ...picnic,
