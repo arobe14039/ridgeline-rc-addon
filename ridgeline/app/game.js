@@ -79,6 +79,7 @@ import {createPipeline} from './render.js'
 import {light,bake,relight} from './lighting.js'
 import {tireEffects} from './weather.js'
 import {levels,order,parse,pixelRatio,applyScene,applyGlobals,limitTextures} from './quality.js'
+import {supportPacked,usePacked,isPacked,loadPacked} from './pictures.js'
 import {describe,suggest,isTight,below,createGovernor,createSentinel} from './device.js'
 import {free} from './memory.js'
 import {splitLarge} from './cull.js'
@@ -171,6 +172,10 @@ applyGlobals(gl,quality)
 // Two views on a small device share the memory of one.
 const textureLimit=()=>tight&&guest?Math.min(1024,quality.texture):quality.texture
 limitTextures(gl,textureLimit())
+// Courses already built keep the pictures they have.
+const choosePictures=()=>usePacked(preset==='low'||preset==='medium',textureLimit())
+supportPacked(gl);choosePictures()
+globalThis.boot.choose(file=>isPacked(file)&&loadPacked(file))
 gl.shadowMap.type=T.PCFShadowMap
 if(quality.taps)pipeline.sampling(quality.taps)
 const noteOf=name=>name==='auto'?'Picks the level for this device, and lowers it if frames run slow. Now on '+levels[autoLevel].name+'.':levels[name].note
@@ -188,7 +193,7 @@ function changeLevel(next){
  preset=next;quality=levels[next];governor.reset()
  sentinel.mark(preset)
  applyGlobals(gl,quality)
- limitTextures(gl,textureLimit(),[scene,builder.scene])
+ limitTextures(gl,textureLimit(),[scene,builder.scene]);choosePictures()
  if(quality.taps)pipeline.sampling(quality.taps)
  else pipeline.release()
  applyScene(scene,quality)

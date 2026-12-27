@@ -3,6 +3,7 @@ import {furnish} from './workshop.js'
 import {debris} from './props.js'
 import {drawDebris} from './debris.js'
 import {follow,windows} from './lighting.js'
+import {picture as load} from './pictures.js'
 import {dressOffroad} from './offroadscape.js'
 import {basin,south,north} from './offroad.js'
 import {dressTrials} from './stagescape.js'
@@ -18,17 +19,8 @@ import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeo
 import {terrainPatches,tableWidth,tableDepth,tableCenter,books,cans,rollers,deck,paperHeight,surface,heightFieldGrid} from './tabletop.js'
 const {abs,max,sin,cos,hypot,PI}=Math
 export function buildKitchen(){
- const scene=new T.Scene(),loader=new T.TextureLoader()
- const image=file=>{
-   const source=globalThis.boot?.texture(file)
-   const tex=source?new T.Texture(source):loader.load(new URL(file,import.meta.url).href)
-   if(source){
-     if(source.complete&&source.naturalWidth)tex.needsUpdate=true
-     else source.addEventListener("load",()=>{tex.needsUpdate=true},{once:true})
-   }
-   tex.colorSpace=T.SRGBColorSpace
-   return tex
- }
+ const scene=new T.Scene()
+ const image=file=>load(file,{repeat:false})
  scene.fog=new T.FogExp2(0xffeacd,.008)
  const pano=image('kitchen.jpg')
  pano.mapping=T.EquirectangularReflectionMapping

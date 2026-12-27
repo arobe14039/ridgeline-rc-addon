@@ -10,7 +10,9 @@ const profile=process.env.DEVICE?devices[process.env.DEVICE]:{viewport:{width:12
 // Counts every texture, buffer and render target the page creates and deletes.
 function meter(){
  const held=new Map(),bound={},P=WebGL2RenderingContext.prototype
- const cost={[0x881A]:8,[0x8814]:16,[0x822D]:2,[0x822F]:4,[0x8229]:1,[0x822B]:2,[0x81A5]:4,[0x81A6]:4,[0x8CAC]:4,[0x88F0]:4,[0x8C3A]:4,[0x8231]:4,[0x8822]:4,[0x822E]:4}
+ const cost={[0x881A]:8,[0x8814]:16,[0x822D]:2,[0x822F]:4,[0x8229]:1,[0x822B]:2,[0x81A5]:4,[0x81A6]:4,[0x8CAC]:4,[0x88F0]:4,[0x8C3A]:4,[0x8231]:4,[0x8822]:4,[0x822E]:4,
+  // Compressed: S3TC and ETC2, plain and sRGB, without and with alpha.
+  [0x83F0]:.5,[0x8C4C]:.5,[0x9274]:.5,[0x9275]:.5,[0x83F3]:1,[0x8C4F]:1,[0x9278]:1,[0x9279]:1}
  const add=(o,part,n)=>{if(!o)return;const m=held.get(o)??new Map();m.set(part,n);held.set(o,m)}
  const wrap=(name,fn)=>{const old=P[name];if(old)P[name]=function(...a){fn.apply(this,a);return old.apply(this,a)}}
  const slot=t=>t>=0x8515&&t<=0x851A?0x8513:t

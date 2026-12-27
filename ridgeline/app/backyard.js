@@ -8,6 +8,7 @@ import {yardSteps,yardExtent,yardCells,relief,stackAt,soil,lap,laneHalf,liquidAt
 import {tiles} from './world.js'
 import {noise,rich,density} from './weather.js'
 import {follow} from './lighting.js'
+import {picture as load} from './pictures.js'
 import {grain,photo} from './surface.js'
 import {plant} from './garden.js'
 import {whenScanned,stand} from './scans.js'
@@ -61,13 +62,7 @@ export function* backyardSteps(props){
    return tex
  }
  const bumps=(w,h,draw)=>{const tex=paint(w,h,draw);tex.colorSpace=T.NoColorSpace;return tex}
- const image=file=>{
-   const source=globalThis.boot.texture(file),tex=new T.Texture(source)
-   if(source.complete&&source.naturalWidth)tex.needsUpdate=true
-   else source.addEventListener('load',()=>{tex.needsUpdate=true},{once:true})
-   tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=8
-   return tex
- }
+ const image=file=>load(file,{sharp:8})
  const mat=(color,opts={})=>new T.MeshStandardMaterial({color,roughness:.8,...opts})
  // The sky and the garden beyond the fence: a photograph from straight up to 45
  // degrees down, on a dome around the camera. Its sun is where ours is. See

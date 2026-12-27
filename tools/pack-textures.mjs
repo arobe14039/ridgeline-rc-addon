@@ -1,0 +1,34 @@
+// Compressed copies of the scenery pictures, for Low and Medium. The graphics chip
+// reads them as they are, so they take 4 to 8 times less graphics memory than a
+// .webp, which has to be unpacked first. High and Ultra keep the .webp files.
+// Run it after changing a picture. The server leaves out a copy whose picture has
+// changed since, and the game then uses the picture itself.
+//   npm install --no-save ktx2-encoder sharp
+//   node tools/pack-textures.mjs [part of a name]
+import fs from 'node:fs'
+import {createHash} from 'node:crypto'
+import sharp from 'sharp'
+import {encodeToKTX2} from 'ktx2-encoder'
+const app=new URL('../ridgeline/app/',import.meta.url),list=new URL('packed.json',app)
+const LARGEST=2048
+// Left out: pictures the game paints with or bakes light from, and tiny ones.
+const wanted=name=>/^(scan-.*|photo-(rock|bark|soil|grass|concrete|brick|sack))\.webp$|^oak\.jpg$/.test(name)&&!/^scan-(sprig|.*-gloss)\./.test(name)
+const known=fs.existsSync(list)?JSON.parse(fs.readFileSync(list)):{}
+const names=fs.readdirSync(app).filter(wanted)
+for(const name of names){
+ const data=fs.readFileSync(new URL(name,app)),sha=createHash('sha256').update(data).digest('hex').slice(0,16)
+ const out=new URL('packed/'+name.replace(/\.\w+$/,'.ktx2'),app)
+ if(!(process.argv[2]&&name.includes(process.argv[2]))&&known[name]===sha&&fs.existsSync(out))continue
+ const bumps=/-(n|relief)\./.test(name),data3=/^photo-(rock|bark|concrete|sack|brick)/.test(name)
+ // Scans keep the glTF convention, first row at v = 0. The others are drawn upside down.
+ let picture=sharp(data);if(!name.startsWith('scan-'))picture=picture.flip()
+ const {width,height}=await sharp(data).metadata()
+ if(Math.max(width,height)>LARGEST)picture=sharp(await picture.png({compressionLevel:1}).toBuffer()).resize({width:width>=height?LARGEST:null,height:height>width?LARGEST:null})
+ const {data:pixels,info}=await picture.ensureAlpha().raw().toBuffer({resolveWithObject:true})
+ const packed=await encodeToKTX2(new Uint8Array(pixels),{isUASTC:false,generateMipmap:true,isNormalMap:bumps,isPerceptual:!bumps,isSetKTX2SRGBTransferFunc:!bumps&&!data3,
+   qualityLevel:bumps?190:128,compressionLevel:2,imageDecoder:async()=>({width:info.width,height:info.height,data:new Uint8Array(pixels)})})
+ fs.mkdirSync(new URL('packed/',app),{recursive:true});fs.writeFileSync(out,packed);known[name]=sha
+ console.log(name,info.width+'x'+info.height,(data.length/1024|0)+' kB to',(packed.length/1024|0)+' kB')
+}
+for(const name of Object.keys(known))if(!names.includes(name)){delete known[name];fs.rmSync(new URL('packed/'+name.replace(/\.\w+$/,'.ktx2'),app),{force:true})}
+fs.writeFileSync(list,JSON.stringify(Object.fromEntries(Object.entries(known).sort()),null,1)+'\n')

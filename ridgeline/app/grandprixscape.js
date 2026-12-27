@@ -4,6 +4,7 @@ import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {follow,windows} from './lighting.js'
+import {picture as load} from './pictures.js'
 import {grain,photo} from './surface.js'
 import {scanSet,gather} from './scans.js'
 import {split} from './cull.js'
@@ -20,17 +21,8 @@ const clamp=(x,l=0,h=1)=>max(l,min(h,x))
 const {path,length,bounds}=kitchen,n=path.length
 
 export function* grandprixSteps(loose){
- const scene=new T.Scene(),loader=new T.TextureLoader(),time={value:0}
- const image=file=>{
-   const source=globalThis.boot?.texture(file)
-   const tex=source?new T.Texture(source):loader.load(new URL(file,import.meta.url).href)
-   if(source){
-     if(source.complete&&source.naturalWidth)tex.needsUpdate=true
-     else source.addEventListener('load',()=>{tex.needsUpdate=true},{once:true})
-   }
-   tex.colorSpace=T.SRGBColorSpace
-   return tex
- }
+ const scene=new T.Scene(),time={value:0}
+ const image=file=>load(file,{repeat:false})
  // ---- Light: the same room and the same sun as the Kitchen
  scene.fog=new T.FogExp2(0xffeacd,.0052)
  const pano=image('kitchen.jpg')

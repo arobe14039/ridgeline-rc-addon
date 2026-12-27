@@ -9,17 +9,12 @@ import {rockAt} from './boulders.js'
 import {photo,grain} from './surface.js'
 import {scanSet,gather} from './scans.js'
 import {split} from './cull.js'
+import {picture as load} from './pictures.js'
 const {PI,sin,cos,abs,min,max,round,ceil,floor,hypot,tan,atan2}=Math
 const ENAMEL=0xa82c22
 const TOYS=[0xd8402f,0x2f6fd0,0xf0b428,0x3f9d56,0xe8772e]
 
-function picture(file,data=false){
- const source=globalThis.boot.texture(file),tex=new T.Texture(source)
- if(source.complete&&source.naturalWidth)tex.needsUpdate=true
- else source.addEventListener('load',()=>{tex.needsUpdate=true},{once:true})
- tex.colorSpace=data?T.NoColorSpace:T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=8
- return tex
-}
+const picture=(file,data=false)=>load(file,{color:!data,sharp:8})
 function paint(w,h,draw){
  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h
  draw(canvas.getContext('2d'),w,h)
