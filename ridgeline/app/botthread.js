@@ -2,6 +2,7 @@
 import {parentPort} from 'node:worker_threads'
 import {STEP} from './physics.js'
 import {createField,ground} from './bots.js'
+import {stamp} from './clock.js'
 import {createSquad,warmSky} from './pilots.js'
 const {floor,max,min}=Math
 // Share of one processor core that all computer drivers together may use. A slow
@@ -28,14 +29,15 @@ parentPort.on('message',m=>{
    const bots=afford(m.load),field=open({...m.load,bots})
    for(let i=0;i<120;i++)field.step()
    fields.set(m.room,{run:m.run,field,last:Date.now(),at:null})
-   parentPort.postMessage({room:m.room,run:m.run,ready:bots.map(b=>b.id),rows:field.rows()})
+   parentPort.postMessage({room:m.room,run:m.run,ready:bots.map(b=>b.id),rows:field.rows(stamp(Date.now()))})
  }else if(m.stop)fields.delete(m.room)
  else{
    const f=fields.get(m.room)
    if(!f)return
    if(m.go)f.at=m.go
+   else if(m.drop)f.field.drop(m.drop)
    else if(m.fx)f.field.items(m.fx,m.drops,m.giants,m.cogs)
-   else f.field.hear(m.cars,m.gates)
+   else f.field.hear(m.cars,m.gates,Date.now())
  }
 })
 setInterval(()=>{
@@ -49,6 +51,6 @@ setInterval(()=>{
      if(f.at!==null&&f.last>=f.at){f.at=null;f.field.go()}
      f.field.step()
    }
-   parentPort.postMessage({room,run:f.run,rows:f.field.rows(),looks:f.field.looks?.(),gates:f.field.news()})
+   parentPort.postMessage({room,run:f.run,rows:f.field.rows(stamp(f.last)),looks:f.field.looks?.(),gates:f.field.news()})
  }
 },33)

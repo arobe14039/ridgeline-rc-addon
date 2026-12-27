@@ -414,7 +414,7 @@ export function collideRigs(a,b,tie=1){
  const closing=max(0,l.normal-r.normal)
  const impulse=closing*(closing>1?1.1:1)/(l.effective+r.effective)
  const shift=depth/(l.mass+r.mass)
- l.apply(-impulse,-shift)
- r.apply(impulse,shift)
+ l.apply(-impulse,b.firm&&l.mass?-depth/l.mass:-shift)
+ r.apply(impulse,b.firm&&l.mass?0:shift)
  return true
 }

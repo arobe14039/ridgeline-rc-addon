@@ -74,7 +74,8 @@ Press **Lock it in**, then **Ready**. **Change parts** in the lobby opens the bu
 - After the first track, the leader starts at the back of the grid.
 - Drive through every part of the track in order. If you miss a checkpoint, leave the road or get stuck, you are back on it within about two seconds, already rolling. **Recover** (R or B) does it at once. A car on its roof lands back on its wheels by itself.
 - The race ends 45 seconds after the first player finishes. Cars still driving are placed by distance.
-- If you join during a race, you watch the leader and drive in the next one.
+- If you join during a race, you take over the last computer driver, with its car, place and points. Without one, or near the end of the race, you watch the leader and drive in the next one.
+- If your connection drops, the car keeps driving on your screen while the game reconnects, and you are back in the same race with your place and points. A race that everybody dropped out of waits 20 seconds for them. **Leave** gives up your place at once.
 
 ### Driving in a race
 
@@ -410,7 +411,7 @@ The server keeps the times and the ghosts of the top three in the add-on's data 
 
 ## Offroad trials
 
-Twelve obstacle courses, three on each map, that ask everything of a vehicle: walls, balance beams, seesaws, boulders, gaps and long climbs, high above the ground. Any offroad vehicle may enter: the trucks, the Jeeps, the Sportsman, the KDX200, Tall Order, Cragjack 4 and Dust Baron 52. Drive up to the marker posts and accept the challenge, or pick a trial from the Drive tab of the menu. You start in 4H and can shift to 4L at any time.
+Twelve obstacle courses, three on each map, that ask everything of a vehicle: walls, balance beams, seesaws, boulders, gaps and long climbs, high above the ground, joined by wide, banked bends. Each trial has its own obstacles. Any offroad vehicle may enter: the trucks, the Jeeps, the Sportsman, the KDX200, Tall Order, Cragjack 4 and Dust Baron 52. Drive up to the marker posts and accept the challenge, or pick a trial from the Drive tab of the menu. You start in 4H and can shift to 4L at any time.
 
 | Course | Medium | Hard | Extreme |
 | --- | --- | --- | --- |
@@ -429,6 +430,8 @@ Drive through the pairs of posts in order. Each pair is a checkpoint, and the ne
 - On the ore lift and in the toaster, stop in the middle and wait. It leaves once you are well aboard. Pushing against the wall can tip you over.
 - Dark, worn boards and loose blocks fall a moment after you touch them. Sponges sink while you stand on them. Keep moving.
 - Stamps, bobbing blocks and spring boards never stop. They start from the same place after every fault, so you can learn the rhythm.
+- The rope bridge on Broken Trestle and the trampolines on Shelf Life move under you. Keep a steady pace and steer gently.
+- The camera rises to keep your vehicle in view on steep ways down.
 - Attaching a cable or being lifted cancels the run. If you miss a checkpoint, go back for it or retry.
 
 Orange dots on both maps mark where trials start.

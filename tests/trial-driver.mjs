@@ -31,11 +31,13 @@ export function follow(car,path,at,k){
    pitch:car.airTime>.08?clamp((slope-nose.y)*3-car.omega.dot(new V(1,0,0).applyQuaternion(car.q))*.4,-1,1):0}
 }
 const posts=[]
-// One whole run. `control` replaces the driver. Returns the finished lap, or
+// One whole run. `control` replaces the driver, `spy`
+// sees every step. Returns the finished lap, or
 // where it gave up.
-export function run(event,model,height,{control,paces=PACES,limit=600,patience=18}={}){
+export function run(event,model,height,{control,spy,paces=PACES,limit=600,patience=18}={}){
  const kit=byCourse[event.course],lap=new Lap(event,STEP),watch=new Watch(event),field=posts[event.course]??=solidField(solids(event.course,height)),car=new (driverOf(model))(height,model)
- const place=i=>{const g=event.gates[i];kit.reset(event.id,g.at);car.reset(g.x,g.z,atan2(-g.dx,-g.dz));car.v.set(0,0,0);lap.jump();watch.from(i)}
+ let placed=true
+ const place=i=>{const g=event.gates[i];kit.reset(event.id,g.at);car.reset(g.x,g.z,atan2(-g.dx,-g.dz));car.v.set(0,0,0);lap.jump();watch.from(i);placed=true}
  place(0);lap.begin(0,car)
  let tries=0,since=0,next=1
  const reasons={}
@@ -45,6 +47,7 @@ export function run(event,model,height,{control,paces=PACES,limit=600,patience=1
    if(event.course===1)bumpProps(car);else if(event.course===2)guard(car,STEP);else if(event.course===4)wade(car,STEP)
    field.bump(car)
    kit.move([car],STEP)
+   spy?.(car,watch,placed);placed=false
    if(lap.step(car)==='finish')return {done:true,...lap.finished,reasons}
    if(lap.next>next){next=lap.next;tries=0;since=0}
    since+=STEP

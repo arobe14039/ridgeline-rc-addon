@@ -4,7 +4,7 @@
 // the tests share this file. stages.js holds the layouts, stagescape.js draws.
 import {createCovers} from './covers.js'
 import {boulder,rockAt} from './boulders.js'
-const {sin,cos,abs,min,max,hypot,sqrt,tan,floor,ceil,PI,sign}=Math
+const {sin,cos,abs,min,max,hypot,sqrt,tan,floor,ceil,PI,sign,atan2}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x))
 const NONE=-Infinity,GAUGE=.69
 
@@ -12,6 +12,42 @@ const NONE=-Infinity,GAUGE=.69
 export const across=(o,x,z)=>(x-o.x)*o.c-(z-o.z)*o.s
 export const along=(o,x,z)=>-(x-o.x)*o.s-(z-o.z)*o.c
 export const spot=(o,u,t)=>[o.x+u*o.c-t*o.s,o.z-u*o.s-t*o.c]
+
+// ---- Forms -----------------------------------------------------------------------
+// Height over a sheet's own level. u runs across it and t along it, from the
+// middle. Every form starts and ends level with the boards around it.
+const forms={
+ wave:(o,u,s)=>o.h*(1-cos(2*PI*(o.n*s+o.flip)))/2,
+ hump:(o,u,s)=>o.h*sin(PI*s)**2,
+ sag:(o,u,s)=>-o.h*4*s*(1-s),
+ // Sides that curve up, and the other way round: a ridge down the middle.
+ gutter:(o,u)=>o.h*(2*u/o.w)**2,
+ ridge:(o,u)=>o.h*(1-min(1,abs(2*u/o.w)*1.15)),
+ // Banks to one side, then the other.
+ ribbon:(o,u,s)=>o.h*u/o.w*sin(2*PI*s*o.n),
+ // Humps under the left and the right wheels in turn.
+ moguls:(o,u,s)=>o.h*abs(sin(PI*o.n*s))*clamp(.5+(floor(o.n*s)%2?1:-1)*u/.8),
+ // Bumps all over, like an egg tray.
+ eggs:(o,u,s)=>o.h*(sin(PI*o.n*s)*cos(PI*u*(o.across??3)/o.w))**2
+}
+export function formAt(o,u,t){
+ const s=clamp(t/o.d+.5),ends=clamp(min(s,1-s)*o.d/1.3)
+ return forms[o.form](o,u,s)*ends*ends*(3-2*ends)
+}
+export const domeAt=(o,d)=>{
+ if(o.hole){const m=(o.r+o.hole)/2,k=(d-m)/(o.r-m);return o.h*sqrt(max(0,1-k*k))}
+ return o.h*max(0,1-(d/o.r)**o.edge)**(1/(o.edge>2?2.5:2))
+}
+// A bend's own axes: u to the right of travel, q from 0 to 1 along it.
+export function ringAt(o,x,z){
+ const X=x-o.x,Z=z-o.z,d=hypot(X,Z)||1e-6
+ let q=o.side*(o.a-atan2(o.side*Z/d,-o.side*X/d))%(2*PI)
+ if(q<-.2)q+=2*PI;if(q>2*PI-.2)q-=2*PI
+ return [o.side*(o.r-d),q/o.sweep]
+}
+// Banking fades in and out, so both ends meet a level board.
+const lean=(o,u,q)=>{const e=clamp(min(q,1-q)*o.d/3);return o.bank*(.5-o.side*u/o.w)*e*e*(3-2*e)}
+export const bendAt=(o,q,u=0)=>{const a=o.a-o.side*q*o.sweep,c=cos(a),s=sin(a),k=o.side*o.r-u;return {x:o.x-k*c,z:o.z+k*s,y:o.y+o.rise*q+lean(o,u,q),a,c,s}}
 
 // ---- Surfaces --------------------------------------------------------------------
 // Each piece answers with its top and its underside at a point.
@@ -25,6 +61,16 @@ const shapes={
    low:()=>o.solid?NONE:o.y-o.r}),
  rock:o=>({reach:o.r*1.25,
    top:(x,z)=>{const u=x-o.x,v=z-o.z;if(u*u+v*v>o.r*o.r*1.6)return NONE;const f=rockAt(o,u,v);return f>-.2*o.h?o.base+f:NONE},
+   low:()=>NONE}),
+ // A ring segment around x, z.
+ arc:o=>({reach:o.r+o.w/2,
+   top:(x,z)=>{const [u,q]=ringAt(o,x,z);return abs(u)<=o.w/2&&q>-1e-6&&q<1+1e-6?o.y+o.rise*q+lean(o,u,q):NONE},
+   low:(x,z)=>{const [u,q]=ringAt(o,x,z);return o.y+o.rise*q+lean(o,u,q)-o.thick}}),
+ sheet:o=>({reach:hypot(o.w,o.d)/2,
+   top:(x,z)=>{const u=across(o,x,z),t=along(o,x,z);return abs(u)<=o.w/2&&abs(t)<o.d/2+1e-6?o.y+formAt(o,u,t):NONE},
+   low:(x,z)=>o.y+formAt(o,across(o,x,z),along(o,x,z))-o.thick}),
+ dome:o=>({reach:o.r,
+   top:(x,z)=>{const d=hypot(x-o.x,z-o.z);return d<o.r&&d>=o.hole?o.y+domeAt(o,d):NONE},
    low:()=>NONE}),
  // A board on a pivot. It tips along the lane, or sideways when `rolls`.
  tip:o=>({reach:hypot(o.w,o.d)/2+.1,
@@ -214,28 +260,70 @@ export function pen({x,z,a=0,y=0,floor:ground=0,w=3.4,skin,seed=1}){
      const [X,Z]=spot(frame(),0,R);pieces.push({type:'rock',look,x:X,z:Z,r:R*1.2,h:H,base:y-sink*H,floor:ground,tint:tint++,...boulder(rand,{lean:.1})})
      go(R*2);return api
    },
-   // Out to one side and back, on three decks that only just overlap. Nobody
-   // gets through here flat out.
-   chicane(side=1,{off=2.3,L=11.4,w:W=w}={}){
-     const part=L/3,lap=.55
-     for(let i=0;i<3;i++)deck(i===1?side*off:0,(i+.5)*part,W+(i===1?.4:0),part+(i===1?lap*2:0),{y:y-(i===1?.012:0)})
+   // A wide bend, 1 to the right and -1 to the left. The outside is banked up.
+   bend(side,deg,{r=10,rise=0,bank=.55,w:W=w,look=skin.bend??skin.deck,thick=.24}={}){
+     const sweep=deg*PI/180,f=frame(),R=r,a0=a,y0=y,cx=x+side*R*f.c,cz=z-side*R*f.s,L=R*sweep
+     pieces.push({type:'arc',look,x:cx,z:cz,a,c:f.c,s:f.s,side,r:R,sweep,w:W,d:L,y,rise,bank,thick,legs:true,floor:ground,tint:tint++,at:path.length,near:fresh})
      fresh=false
-     const n=ceil(L/.5),X=x,Z=z,c=cos(a),s=sin(a),a0=a
-     for(let i=1;i<=n;i++){
-       const t=i/n,q=clamp((t<.5?t-.13:.87-t)/.35),u=side*off*q*q*(3-2*q)
-       x=X+u*c-t*L*s;z=Z-u*s-t*L*c;mark(W/2)
-     }
-     x=X-L*s;z=Z-L*c;a=a0;return api
+     const n=ceil(L/.5)
+     for(let i=1;i<=n;i++){const q=i/n*sweep;a=a0-side*q;x=cx-side*R*cos(a);z=cz+side*R*sin(a);y=y0+rise*i/n;mark(W/2)}
+     return api
    },
-   // A square landing, driven round a quarter bend. 1 turns right, -1 left.
-   turn(side,{size=7,look=skin.pad??skin.deck,solid=false,bare=false}={}){
-     if(!bare)deck(0,size/2,size,size,{look,solid});fresh=false
-     const R=size/2,a0=a,X=x,Z=z,c=cos(a),s=sin(a)
-     for(let i=1;i<=8;i++){
-       const q=i/8*PI/2,u=side*R*(1-cos(q)),t=R*sin(q)
-       x=X+u*c-t*s;z=Z-u*s-t*c;a=a0-side*q;mark(size/2-.4)
+   // A surface that is not flat: `form` names one of the forms above.
+   sheet(L,form,h,{look=skin.deck,n=3,u=0,w:W=w,thick=.2,flip=0,...o}={}){
+     put('sheet',u,L/2,{look,w:W,d:L,y,form,h,n,flip,thick,rise:0,bank:0,legs:true,near:fresh,...o})
+     if(!o.stay){fresh=false;go(L,{half:min(w,W)/2})}return api
+   },
+   // The same on two narrow tracks, one for each side's wheels.
+   hopper(L,h,{n=3,wide=.95,look=skin.beam}={}){
+     for(const k of [-1,1])api.sheet(L,'wave',h,{look,n,u:k*GAUGE,w:wide,flip:k>0?.5:0,rail:true,stay:true})
+     fresh=false;go(L,{half:GAUGE+wide/2,rail:GAUGE});return api
+   },
+   // Round things to climb over or balance on, laid out as [u, t, r, h] and
+   // standing on a deck. `edge` 2 is a dome, more is flatter with a steeper side.
+   domes(L,list,{look,edge=2,hole=0,deck:board=true}={}){
+     if(board){deck(0,L/2,w,L);fresh=false}
+     for(const [u,t,r,h] of list)put('dome',u,t,{look,r,h,edge,hole,y,thick:h+.1,legs:false})
+     if(!board)fresh=true
+     go(L);return api
+   },
+   // Bars across with nothing in between.
+   rungs(n,{space=.8,r=.12,look=skin.bar,flat=0}={}){
+     const L=n*space
+     for(const k of [-1,1])deck(k*(w/2-.1),L/2,.2,L,{look:'bearer',y:y-.06,thick:.3})
+     for(let i=0;i<n;i++){
+       if(flat)deck(0,(i+.5)*space,w-.1,flat,{look,thick:.2,legs:false})
+       else pin((i+.5)*space,r,y-r,{look,length:w,legs:false})
      }
-     a=a0-side*PI/2;return api
+     fresh=true;go(L);return api
+   },
+   // Two round beams along the lane.
+   pipes(L,{r=.42,look=skin.bar,rise=0}={}){
+     for(const k of [-1,1])put('deck',k*GAUGE,L/2,{look:'none',w:.1,d:L,y:y-.1+rise/2,rise,bank:0,thick:.1,legs:true,rail:true,near:fresh}),put('bar',k*GAUGE,L/2,{look,r,y:y-r,length:L,lengthwise:true,legs:false})
+     fresh=false;go(L,{rail:GAUGE,half:GAUGE+r});return api
+   },
+   // Blocks at different heights for the left and the right wheels.
+   pillars(heights,{each=1.5,look=skin.step,thick=.5}={}){
+     const L=heights.length*each
+     heights.forEach((pair,i)=>pair.forEach((h,k)=>deck((k?1:-1)*w/4,(i+.5)*each,w/2-.04,each-.05,{look,y:y+h,thick,legs:true})))
+     fresh=true;go(L);return api
+   },
+   // Overlapping boards, each with its far end up, like the shingles of a roof.
+   shingles(n,{each=1.7,h=.34,rise=0,look=skin.deck}={}){
+     const y0=y
+     for(let i=0;i<n;i++)deck(0,(i+.5)*each,w,each,{y:y0+rise*i/n+h/2,rise:h,look,thick:h+.24,legs:i%2===0})
+     fresh=false;go(n*each,{rise});return api
+   },
+   // Boards on ropes that keep rolling from side to side by themselves.
+   sway(n,{each=2.3,tilt=.16,period=3.4,wave=.18,look=skin.tip??skin.deck}={}){
+     for(let i=0;i<n;i++)put('tip',0,(i+.5)*each,{look,w,d:each-.05,y,thick:.2,angle:0,rate:0,limit:tilt,rest:0,idle:9,rolls:true,sway:period,phase:i*wave})
+     fresh=true;go(n*each);return api
+   },
+   // Skins that give way and throw a vehicle back up.
+   trampolines(n,{each=2.6,depth=.55}={}){
+     const L=n*each;api.cradle(L,depth+1.3)
+     for(let i=0;i<n;i++)api.lift(each-.1,{mode:'sink',depth,speed:2.2,back:4},{t:(i+.5)*each,thick:.9,look:'skin',tint:i})
+     fresh=true;go(L);return api
    },
    // Drivers start again from here. Give it a flat run-up.
    gate(half=w/2+.25){
@@ -297,10 +385,13 @@ export function supports(pieces){
  }
  for(const o of pieces){
    if(o.type==='tip')add(o,0,o.y-o.thick,o.w)
+   else if(o.type==='arc'){
+     const n=ceil(o.d/6);for(let i=o.near?0:1;i<=n;i++){const q=min(max(i/n,.5/o.d),1-.5/o.d),p=bendAt(o,q);add({...o,...p},0,p.y-o.thick-o.bank*.25,o.w)}
+   }
    else if(!o.legs)continue
    else if(o.type==='bar')add(o,0,o.y-o.r,o.length)
    else{
-     const e=o.d/2-.55,at=t=>o.y+o.rise*t/o.d-o.thick-abs(o.bank)/2
+     const e=o.d/2-.55,at=t=>o.y+(o.type==='sheet'?min(...[-.4,0,.4].map(k=>formAt(o,k*o.w,t))):o.rise*t/o.d)-o.thick-abs(o.bank)/2
      if(o.d<2.6)add(o,0,at(0),o.w)
      else{
        if(o.near)add(o,-e,at(-e),o.w)
@@ -376,9 +467,10 @@ export function createStage(stages,gripOf=()=>1.04){
          continue
        }
        o.load=on?1:0
-       o.y=on?max(o.home-o.depth,o.y-o.speed*dt):min(o.home,o.y+o.speed*.8*dt)
+       o.y=on?max(o.home-o.depth,o.y-o.speed*dt):min(o.home,o.y+(o.back??o.speed*.8)*dt)
      }
      for(const o of tips){
+       if(o.sway){o.angle=o.limit*sin(2*PI*(clock/o.sway-o.phase));continue}
        let push=0
        o.idle+=dt
        for(const {p,model} of rigs){
