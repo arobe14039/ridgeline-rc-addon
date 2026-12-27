@@ -239,7 +239,7 @@ body.controller:has(#trial:not([hidden])) #cableStatus{top:calc(var(--t) + 134px
 .driverTag span:empty{display:none}
 .pin{--tint:var(--hot);position:absolute;left:0;top:0;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
 .pin.shown{opacity:1;visibility:visible}
-.pin[data-kind=crawl]{--tint:#ffc24a}.pin[data-kind=ring]{--tint:#7fdcff}
+.pin[data-kind=offroad]{--tint:#ffc24a}.pin[data-kind=ring]{--tint:#7fdcff}
 .pin:before{content:'';position:absolute;left:-1px;bottom:0;width:2px;height:var(--lift,0px);background:var(--tint)}
 .pin>div{position:absolute;left:0;bottom:9px;display:flex;align-items:center;height:34px;border-radius:17px;background:var(--plate);box-shadow:0 0 0 1px var(--line),0 4px 12px #0006;transform:translate(-50%,calc(-1*var(--lift,0px))) scale(var(--size,1));transform-origin:50% 43px;transition:transform .15s ease-out;animation:hover 2.6s ease-in-out infinite alternate}
 .pin>div:after{content:'';position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);border:7px solid transparent;border-bottom:0;border-top:9px solid var(--tint)}
@@ -372,7 +372,7 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
 #mbody .lead button{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:.875rem;min-height:4.5rem;padding:.75rem 1.125rem;text-align:left;border-radius:.75rem;border:1px solid #ffffff1f}
 .lead b{font:1.5rem/1 B}.lead span{grid-column:2;font:500 .9375rem/1.25 A;color:var(--dim)}
 .lead .ic{grid-row:1/3;width:1.625rem;height:1.625rem}.lead b:last-child{grid-row:1/3}
-#mbody #crawls{grid-template-columns:repeat(auto-fill,minmax(min(15rem,100%),1fr))}
+#mbody #climbs{grid-template-columns:repeat(auto-fill,minmax(min(15rem,100%),1fr))}
 #mbody .lead .go{background:var(--hot);color:var(--ink)}
 @media(hover:hover){#mbody .lead .go:hover{background:#ff8f57}}
 #info{max-width:44rem;font-size:1rem;line-height:1.5;color:var(--dim)}
@@ -464,7 +464,7 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
 .narrow .grid,.narrow #tools,.narrow #vehicles{grid-template-columns:repeat(2,minmax(0,1fr))}
 .narrow #mbody .quick{grid-template-columns:repeat(6,minmax(0,1fr))}.narrow #mbody .quick button{grid-column:span 2;flex-direction:column;gap:.35rem;min-height:4rem;padding:.5rem .25rem;text-align:center;font-size:.9375rem}.narrow #mbody .quick button:nth-last-child(-n+2):nth-child(n+4){grid-column:span 3}
 .narrow #mbody .quick button:first-child:nth-last-child(4),.narrow #mbody .quick button:first-child:nth-last-child(4)~button{grid-column:span 3}
-.narrow #mbody #crawls{grid-template-columns:minmax(0,1fr)}.narrow #mbody #crawls button{min-height:3.75rem}
+.narrow #mbody #climbs{grid-template-columns:minmax(0,1fr)}.narrow #mbody #climbs button{min-height:3.75rem}
 .narrow #ride{grid-template-columns:minmax(0,9.5rem) minmax(0,1fr);gap:.75rem;padding:.75rem}.narrow #ride .shot{border-radius:.6rem}.narrow #ride>div{display:contents}
 .narrow #ride strong{font-size:1.5rem}.narrow #ride p{display:none}.narrow #ride .grid{grid-column:1/-1}.narrow #ride #openGarage{grid-column:1/-1;justify-content:center}
 /* The words are on the card of the vehicle you drive, so small cards skip them. */
@@ -1032,7 +1032,7 @@ window.boot=(()=>{
  const images={},decoding={}
  const photos=names=>names.map(name=>'photo-'+name+'.webp')
  const parcels=[[],['scans-kitchen.bin','scans-pantry.bin','scans-larder.bin'],[],[],['scans.bin'],['scans-kitchen.bin','scans-pantry.bin','scans-larder.bin','scans-hob.bin']]
- const courseFiles=[[],['kitchen.jpg','oak.jpg',...photos(['sack','concrete']),...['kitchen','pantry'].flatMap(set=>['color','relief','gloss'].map(name=>'scan-'+set+'-'+name+'.webp')),'scan-larder-color.webp','scan-larder-gloss.webp'],['kitchen.jpg','oak.jpg'],[],photos(['rock','bark','soil','grass','boards','concrete','brick','sky']),['kitchen.jpg','oak.jpg',...['kitchen','pantry'].flatMap(set=>['color','relief','gloss'].map(name=>'scan-'+set+'-'+name+'.webp')),...['larder','hob'].flatMap(set=>['color','gloss'].map(name=>'scan-'+set+'-'+name+'.webp')),...photos(['boards','concrete'])]]
+ const courseFiles=[photos(['rock','bark','boards']),['kitchen.jpg','oak.jpg',...photos(['sack','concrete']),...['kitchen','pantry'].flatMap(set=>['color','relief','gloss'].map(name=>'scan-'+set+'-'+name+'.webp')),'scan-larder-color.webp','scan-larder-gloss.webp'],['kitchen.jpg','oak.jpg'],[],photos(['rock','bark','soil','grass','boards','concrete','brick','sky']),['kitchen.jpg','oak.jpg',...['kitchen','pantry'].flatMap(set=>['color','relief','gloss'].map(name=>'scan-'+set+'-'+name+'.webp')),...['larder','hob'].flatMap(set=>['color','gloss'].map(name=>'scan-'+set+'-'+name+'.webp')),...photos(['boards','concrete'])]]
  const needs=course=>[...parcels[course],...courseFiles[course],...course===4?Object.keys(urls).filter(name=>/^scan-(?!kitchen-|pantry-|larder-|hob-|items-)/.test(name)):[]]
  for(const file of needs(initial))tasks.add(file)
  const total=tasks.size

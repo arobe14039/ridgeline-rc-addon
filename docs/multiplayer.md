@@ -48,7 +48,7 @@ There are three kinds, all described in `props.js`.
 - Light objects run in a Jolt world in each browser at a fixed 90 Hz (`debris.js`), with vehicles as moving solids. A vehicle loses the momentum an object gains. Bodies and ground tiles exist only near vehicles. When an object a driver touched comes to rest, that browser sends its pose; the room keeps the latest one, relays it and gives it to late joiners. The server checks the numbers but does not simulate these objects, so two drivers can briefly see a cone roll differently.
 - The room server still owns cans, fruit, pencils, books, balls and toy cubes. The browser moves them ahead of the bumper until the server's answer arrives.
 
-`tests/props.test.mjs` checks that posts leave racing lines, crawls, runways and starting spots clear.
+`tests/props.test.mjs` checks that posts leave racing lines, offroad trials, runways and starting spots clear.
 
 ## Races
 

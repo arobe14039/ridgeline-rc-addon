@@ -36,8 +36,8 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  const press=i=>page.evaluate(i=>press(i),i)
  const [UP,DOWN,LEFT,RIGHT,RB]=[12,13,14,15,5]
  await page.evaluate(()=>tick(2))
- // The finish screen of a crawl: retry, then finish again and leave.
- await page.evaluate(()=>{pick(0);enter('garden')})
+ // The finish screen of an offroad trial: retry, then finish again and leave.
+ await page.evaluate(()=>{pick(0);enter('prospector')})
  assert.ok(await page.isVisible('#trialRetry + .dpad')&&await page.isVisible('#trialExit + .dpad'))
  await page.evaluate(()=>finish())
  const done=await page.evaluate(()=>[trialNote.textContent,trialTime.textContent])
@@ -49,7 +49,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
    await page.evaluate(()=>document.getElementById('still').remove())
  }
  assert.equal((await press(LEFT)).trial,true)
- const [at,start]=await page.evaluate(()=>[where(),starts('garden')])
+ const [at,start]=await page.evaluate(()=>[where(),starts('prospector')])
  assert.ok(Math.hypot(at.x-start.x,at.z-start.z)<1,'retry goes back to the start')
  await page.evaluate(()=>finish())
  assert.equal((await press(RIGHT)).trial,false)

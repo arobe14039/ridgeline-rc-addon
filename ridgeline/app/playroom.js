@@ -2,6 +2,7 @@
 // orange stunt track. No renderer imports: the browser physics, the room
 // server and the tests all read the same layout.
 import {createCovers,plank} from './covers.js'
+import {byCourse} from './stages.js'
 const {abs,min,max,sin,cos,hypot,PI,floor,ceil,atan2,sqrt,sign,round}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x))
 const smooth=x=>clamp(x)**2*(3-2*clamp(x))
@@ -271,7 +272,7 @@ export const playItems=[
  {kind:'fruit',x:4,y:.85,z:-30,r:.85,mass:.1},
  {kind:'fruit',x:-12,y:1.5,z:52,r:1.5,mass:.2}
 ]
-export const playAnchors=[[-112,50],[-70,101],[70,101],[108,23],[108,-68],[47,-98],[-65,-98],[-111,-47],[-2,-6],[-28.5,-9],[-37,-46],[-50,42],[30,-30],[46,44],[-18,48],[62,-12],[8,24],[-55.5,-25],[66,-58],[-8,-58]]
+export const playAnchors=[[-112,50],[-70,104.5],[70,101],[108,23],[108,-68],[47,-98],[-65,-98],[-111,-47],[-2,-6],[-28.5,-9],[-37,-46],[-50,42],[30,-30],[46,44],[-18,48],[62,-12],[8,24],[-55.5,-25],[66,-58],[-8,-58]]
 
 // The skateboard and its ruler ramp stand clear of the floor between the axles.
 const curl=(x,z)=>abs(x-board.x)<=board.length/2&&abs(z-board.z)<=board.width/2?board.h+max(0,abs(x-board.x)-board.length/2+4)*.3:-Infinity
@@ -306,11 +307,12 @@ for(const [x,z,r,h] of posts)zone(x,z,r*2,r*2,(u,v)=>u*u+v*v<=r*r?h:0)
 export function floorAt(x,z,y,head){
  if(offRoom(x,z))return wallHeight
  const entries=bins.get(cellKey(floor(x/6),floor(z/6)))
- let h=max(0,playCovers.top(x,z,y,head))
+ let h=max(0,playCovers.top(x,z,y,head),byCourse[2].top(x,z,y,head))
  if(entries)for(const sample of entries)h=max(h,sample(x,z))
  return h
 }
 export function playGrip(x,z){
+ if(byCourse[2].top(x,z)>0)return 1.04
  if(deckAt(x,z)>-1)return 1.04
  if(abs(x-blanket.x)<12&&abs(z-blanket.z)<12||abs(x-bed.x)<bed.w/2&&abs(z-bed.z)<bed.d/2)return 1.14
  if(abs(x-rug.x)<rug.w/2&&abs(z-rug.z)<rug.d/2)return 1.08
@@ -320,7 +322,7 @@ export function playGrip(x,z){
 export function playHeight(x,z,y=Infinity,head){
  return max(floorAt(x,z,y,head),deckAt(x,z,y))
 }
-playHeight.grip=playGrip;playHeight.roof=playCovers.roof
+playHeight.grip=playGrip;playHeight.roof=(x,z,y,head)=>min(playCovers.roof(x,z,y,head),byCourse[2].roof(x,z,y,head))
 
 // ---- Rails, boosters and the demo driver ----------------------------------
 // Side rails hold the low racer on the deck. Trucks climb over them.

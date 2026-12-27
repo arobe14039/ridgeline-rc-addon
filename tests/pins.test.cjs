@@ -20,7 +20,7 @@ window.pick=i=>{choose(i);tick(25)}
 window.place=(x,z,a)=>{teleport(winged()?{x,y:14,z,a,fly:true}:{x,z,a});tick(winged()?3:25)}
 window.requestCourse=course=>socket.send(JSON.stringify({revision,course}))
 window.usable=()=>events.filter(e=>e.course===course&&eligible(e,sim.model.body)).map(e=>e.name).sort()
-window.crawl=id=>{startTrial(events.find(e=>e.id===id));tick(20)}
+window.enter=id=>{startTrial(events.find(e=>e.id===id));tick(20)}
 window.aim=id=>{const e=events.find(e=>e.id===id);return place(e.start.x+30*sin(e.start.a),e.start.z+30*cos(e.start.a),e.start.a)}
 window.shoot=()=>{window.draw=true;frame(last+20);window.draw=false;return gl.domElement.toDataURL('image/jpeg',.9)}`
      await r.fulfill({response,body})
@@ -48,9 +48,9 @@ window.shoot=()=>{window.draw=true;frame(last+20);window.draw=false;return gl.do
  try{
  const page=await open({viewport:{width:1280,height:720}})
  const course=async i=>{await page.evaluate(i=>requestCourse(i),i);await page.waitForFunction(i=>tick(1)===i,i);await page.evaluate(()=>tick(30))}
- // A crawler can enter crawls and circuits, a road car circuits only, the
+ // A truck can enter offroad trials and circuits, a road car circuits only, the
  // plane its rings. The helicopter sees everything on the ground.
- for(const [vehicle,index] of [['crawler',0],['road car',3],['plane',5]]){
+ for(const [vehicle,index] of [['truck',0],['road car',3],['plane',5]]){
    await page.evaluate(i=>pick(i),index)
    assert.deepEqual(await around(page,0,0),await page.evaluate(()=>usable()),vehicle)
  }
@@ -59,22 +59,22 @@ window.shoot=()=>{window.draw=true;frame(last+20);window.draw=false;return gl.do
  await page.evaluate(()=>pick(2))
  assert.deepEqual(await around(page,0,0),ground)
  await shot(page,'kitchen-helicopter')
- await page.evaluate(()=>{pick(0);aim('flour')})
- assert.ok((await names(page)).includes('Flour Alps'))
+ await page.evaluate(()=>{pick(0);aim('babel')})
+ assert.ok((await names(page)).includes('Tower of Books'))
  await shot(page,'kitchen')
  // Gone for the whole challenge, before the clock starts too, and back after.
- await page.evaluate(()=>crawl('flour'))
+ await page.evaluate(()=>enter('babel'))
  assert.equal(await page.isVisible('#pins'),false)
  assert.deepEqual(await names(page),[])
  await shot(page,'in-challenge')
  await page.click('#trialExit')
- await page.evaluate(()=>aim('flour'))
+ await page.evaluate(()=>aim('babel'))
  assert.equal(await page.locator('#pins').isHidden(),false)
- assert.ok((await names(page)).includes('Flour Alps'))
+ assert.ok((await names(page)).includes('Tower of Books'))
  await page.click('#garageBtn')
  assert.equal(await page.isVisible('#pins'),false)
  await page.click('#builder [data-key=back]')
- for(const [i,id] of [[0,'split-rock'],[4,'rockery'],[2,'blanket']]){
+ for(const [i,id] of [[0,'trestle'],[4,'timber-yard'],[2,'shelf-life']]){
    await course(i)
    await page.evaluate(id=>aim(id),id)
    assert.ok((await names(page)).length,'pins on course '+i)
@@ -103,7 +103,7 @@ window.shoot=()=>{window.draw=true;frame(last+20);window.draw=false;return gl.do
      })
      assert.deepEqual(bad,[],width+'x'+height)
    }
-   await phone.evaluate(()=>aim('flour'));await shot(phone,'phone-'+width)
+   await phone.evaluate(()=>aim('babel'));await shot(phone,'phone-'+width)
  }
  assert.deepEqual(errors,[])
  console.log('Pins per vehicle, hiding in challenges, courses and phone layout passed')

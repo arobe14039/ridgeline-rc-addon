@@ -50,7 +50,9 @@ import {COURSE as GRANDPRIX,kitchen as grandprix,places as grandprixPlaces,regio
 import {grandprixSteps} from './grandprixscape.js'
 import {createRaceItems} from './raceitems.js'
 import {createKart} from './kart.js'
-import {events,eligible,clock} from './trials.js'
+import {events,eligible,clock,medalOf} from './trials.js'
+import {byCourse} from './stages.js'
+import {dressTrials} from './stagescape.js'
 import {createTouchWheel,createPedals} from './touch.js'
 import {createMenu,createSteps,mark,activate,button,choice,prompts,section,setChoice,turning} from './menu.js'
 import {speedText,speedUnit,toggleSpeedUnit,onSpeedUnit} from './units.js'
@@ -220,10 +222,10 @@ let rescue
 // `level` is the chassis height: on layered courses it picks the deck the
 // driver is on, so the camera and shadows ignore bridges overhead.
 let level=Infinity
-const terrainHeight=(x,z,y=level,head)=>course?rescue.height(x,z,y,head):rockHeight(x,z)
-terrainHeight.roof=(x,z,y,head)=>stages[course]?.height.roof?.(x,z,y,head)??Infinity
+const terrainHeight=(x,z,y=level,head)=>course?rescue.height(x,z,y,head):rockHeight(x,z,y,head)
+terrainHeight.roof=(x,z,y,head)=>(course?stages[course]?.height:rockHeight)?.roof?.(x,z,y,head)??Infinity
 terrainHeight.grip=(x,z)=>course?stages[course].height.grip(x,z):rockHeight.grip(x,z)
-let rockHeight,sun,weather,kitchen,playroom,rally
+let rockHeight,rockFloor,trialScene,sun,weather,kitchen,playroom,rally
 const details=[]
 // The plane also lands on the desk, and falls off the kitchen counter.
 const airGrounds=zones.map((_,i)=>airGround(i,terrainHeight))
@@ -248,7 +250,7 @@ function* desertSteps(){
  scene.add(sun,sun.target,ambient)
  weather=createWeather(scene,sun,ambient)
  const {terrain,height}=yield* worldSteps()
- rockHeight=height
+ rockHeight=height;rockFloor=height.ground
  const data=document.createElement('canvas');data.width=data.height=1024
  let ctx=data.getContext('2d')
  ctx.fillStyle='#eee';ctx.fillRect(0,0,1024,1024)
@@ -256,7 +258,9 @@ function* desertSteps(){
  let tex=new T.CanvasTexture(data);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(27,27);tex.anisotropy=2
  const rockMaterial=sandstone(tex)
  for(const tile of tiles(terrain))mesh(tile,rockMaterial,0,0,0,scene).castShadow=false
- rally=buildRally(scene,terrain,height)
+ rally=buildRally(scene,terrain,rockFloor)
+ yield
+ trialScene=dressTrials(scene,0,rockFloor)
  yield
  // Layered sandstone towers
  const stone=new T.IcosahedronGeometry(1,0),mesa=mesaGeometry(),cactus=saguaro(),grass=bladeGeometry()
@@ -297,11 +301,11 @@ function* desertSteps(){
   if(i%512===0)yield
   const x=more()*200-100,z=100+more()*90,size=more(),room=rallyGap(x,z)
   if(room<rallyHalf+.7)continue
-  const y=rockHeight(x,z),r=.025+size**5*.23
+  const y=rockFloor(x,z),r=.025+size**5*.23
   const rock=instance(r>.175?cobble:stone,[0xa05439,0xce8256,0x904635,0xe8ae78][i%4],x,y,z,r,r*.72,r*.8,i)
   if(r>.175&&!offWorld(x,z,9))stones.push({rock,x,y,z,r,turn:i})
   if(room>6.6&&i%11===0)for(let j=0;j<15;j++)instance(grass,j%3?0x938446:0xe2bb65,x+.07*sin(j),y-.05,z+.07*cos(j),.052,.26+more()*.56,.42,j,more()*.48)
-  if(room>9.5&&i%130===0&&abs(rockHeight(x+1,z)-y)<.4&&openGround(x,z)){
+  if(room>9.5&&i%130===0&&abs(rockFloor(x+1,z)-y)<.4&&openGround(x,z)){
    const h=1.3+more()*2
    cacti.push([x,z,.075*h,h])
    instance(cactus,0x727e41,x,y,z,h,h,h,i*.7)
@@ -310,15 +314,15 @@ function* desertSteps(){
  for(let i=0;i<25500;i++){
   if(i%512===0)yield
   let x=rand()*200-100,z=rand()*200-100
-  if(onStrip(0,x,z,3.5))continue
-  let d=wash(x,z),y=rockHeight(x,z),r=(.025+rand()**5*.23)*(d<2?.22:1)
+  if(onStrip(0,x,z,3.5)||byCourse[0].top(x,z)>-Infinity)continue
+  let d=wash(x,z),y=rockFloor(x,z),r=(.025+rand()**5*.23)*(d<2?.22:1)
   const rock=instance(r>.175?cobble:stone,[0xa05439,0xce8256,0x904635,0xe8ae78][i%4],x,y,z,r,r*.72,r*.8,i)
   // Fist-sized stones lie loose. Smaller ones are grit.
   if(r>.175&&max(abs(x),abs(z))<99)stones.push({rock,x,y,z,r,turn:i})
   if(d>2.4&&i%11===0)for(let j=0;j<15;j++)instance(grass,j%3?0x938446:0xe2bb65,x+.07*sin(j),y-.05,z+.07*cos(j),.052,.26+rand()*.56,.42,j,rand()*.48)
   if(d>3&&i%171===0){
   let h=1.3+rand()*2
-  if(hypot(x,z)<10||abs(rockHeight(x+1,z)-y)>.4||!openGround(x,z))continue
+  if(hypot(x,z)<10||abs(rockFloor(x+1,z)-y)>.4||!openGround(x,z))continue
   cacti.push([x,z,.075*h,h])
   instance(cactus,0x727e41,x,y,z,h,h,h,i*.7)
   }
@@ -349,7 +353,7 @@ function stoneItems(){
 let fixed=null,debris=null,visit=0,propsReady=null
 function loadProps(index){
  // The ground below any deck. The decks themselves are slabs.
- const ground=index===2?(x,z)=>stages[2].solid(x,z,1.5,-Infinity):index===1?(x,z)=>offTable(x,z)?-30:kitchen.solid(x,z,-Infinity):index?stages[index].floor??stages[index].solid:rockHeight
+ const ground=index===2?(x,z)=>stages[2].solid(x,z,1.5,-Infinity):index===1?(x,z)=>offTable(x,z)?-30:kitchen.solid(x,z,-Infinity):index?stages[index].floor??stages[index].solid:rockFloor
  const posts=solids(index,index===2?(x,z)=>stages[2].solid(x,z,-1):ground,index?[]:cacti)
  fixed=solidField(posts)
  debris?.reset();debris?.dispose();debris=null
@@ -591,6 +595,8 @@ function recoverPlane(reset){
 }
 function recover(reset=false){
  if(racing.recover())return
+ const spot=!reset&&trials.respawn()
+ if(spot)return teleport(spot,true)
  if(winged())return recoverPlane(reset)
  if(reset)safe=[camp]
  else if(safe.length>1&&hypot(x-safe.at(-1).x,z-safe.at(-1).z)<1.5)safe.pop()
@@ -650,7 +656,7 @@ const trials=createTrials({storage,times,dt:STEP,
  pose:(rig,p,q,...rest)=>rig.fly?rig.fly(p,q,1,1/60):pose(rig,p,q,...rest),
  build:(scene,id,settings)=>makeRig(scene,tune(fleet.find(m=>m.id===id),settings)),
  fit:(rig,id,settings)=>{if(!rig.fly){fitVehicle(rig,tune(fleet.find(m=>m.id===id),settings));fitKit(rig)}},
- start({start:point,ring}){
+ start({start:point,ring,offroad}){
    if(ring)return teleport({...point,strip:true})
    if(low)shift()
    // Queue behind the line when other drivers are waiting on it.
@@ -658,6 +664,8 @@ const trials=createTrials({storage,times,dt:STEP,
    for(let back=0;back<20;back+=4){
      const X=point.x+back*sin(point.a),Z=point.z+back*cos(point.a)
      if([...others.values()].some(o=>hypot(o.X-X,o.Z-Z)<3.4))continue
+     // The level ground behind a trial is short.
+     if(offroad&&(back>4||abs(terrainHeight(X,Z,Infinity)-terrainHeight(point.x,point.z,Infinity))>.3))break
      spot={...point,x:X,z:Z};break
    }
    teleport(spot);safe=[spot]
@@ -669,7 +677,8 @@ function startTrial(event=trials.event){
  debris?.reset()
  trials.begin(event,sim)
 }
-const eventName=event=>event.name+(event.crawl?' crawl':event.ring?'':' time trial')
+const earned=event=>{const best=trials.best(event.id,sim.model.id);return best&&medalOf(event,best)}
+const eventName=event=>event.name+(event.offroad||event.ring?'':' time trial')
 const challenge=createChallenge(guest),pins=createPins(new V()),driverTags=createDrivers(new V())
 // Ghost traffic, start-line prompts and pins for the course on screen.
 let boardsReady=null
@@ -680,11 +689,11 @@ function openCourse(){
  challenge.set(events.filter(e=>e.course===course).map(event=>({...event.gates[0],title:eventName(event),
    accept:()=>startTrial(event),open:()=>eligible(event,sim.model.body)&&!sim.air,
    board:()=>times.board(event.id),
-   detail:rows=>[event.grade,!rows.length&&'No time set yet'].filter(Boolean).join(' · ')})))
+   detail:rows=>[event.offroad&&event.grade+' offroad trial',event.offroad&&earned(event),!rows.length&&'No time set yet'].filter(Boolean).join(' · ')})))
  // Pins mark what this vehicle can enter. From the helicopter, all but the rings.
  pins.set(events.filter(e=>e.course===course).map(event=>{
    const {x,z,y=terrainHeight(x,z,Infinity)}=event.gates[0]
-   return {x,y:y+3.4,z,name:event.name,kind:event.crawl?'crawl':event.ring?'ring':'race',
+   return {x,y:y+3.4,z,name:event.name,kind:event.offroad?'offroad':event.ring?'ring':'race',
      usable:()=>selection===HELI?!event.ring:eligible(event,sim.model.body)}
  }))
 }
@@ -1265,10 +1274,10 @@ function drivePane(pane){
  const open=events.filter(e=>e.course===course&&eligible(e,sim.model.body))
  const entry=event=>{
    const best=trials.best(event.id,sim.model.id),[top]=times.board(event.id)
-   return (event.grade?event.grade+', ':'')+(best?'best '+clock(best.time):event.crawl||event.ring?'no run yet':'set a first lap')+(top?', record '+clock(top.time)+' by '+top.name:'')
+   return (event.grade?event.grade+', ':'')+(best?(event.offroad?medalOf(event,best)+', ':'')+'best '+clock(best.time):event.offroad||event.ring?'no run yet':'set a first lap')+(top?', record '+clock(top.time)+' by '+top.name:'')
  }
- if(trials.active)lead.push(button(trials.event.crawl?'Exit crawl':trials.event.ring?'Exit ring trial':'Exit time trial',act(endTrial),{icon:'flag',lead:true,id:'trialStart',detail:'Go back to free roam'}))
- else for(const event of open.filter(e=>!e.crawl))lead.push(button(event.ring?'Ring trial':'Time trial',act(()=>startTrial(event)),{icon:'flag',lead:true,id:'trialStart',detail:event.name+', '+entry(event)}))
+ if(trials.active)lead.push(button(trials.event.offroad?'Exit trial':trials.event.ring?'Exit ring trial':'Exit time trial',act(endTrial),{icon:'flag',lead:true,id:'trialStart',detail:'Go back to free roam'}))
+ else for(const event of open.filter(e=>!e.offroad))lead.push(button(event.ring?'Ring trial':'Time trial',act(()=>startTrial(event)),{icon:'flag',lead:true,id:'trialStart',detail:event.name+', '+entry(event)}))
 
  // What a driver opens the menu for in a hurry comes first, then things to do.
  section(pane,'',[resume],'lead')
@@ -1280,8 +1289,8 @@ function drivePane(pane){
   button('Camera',act(nextView),{icon:'camera'})
  ],'grid quick')
  if(lead.length)section(pane,trials.active?'Current run':'Race the clock',lead,'lead')
- const crawls=trials.active?[]:open.filter(e=>e.crawl)
- if(crawls.length)section(pane,'Rock crawls',crawls.map(event=>button(event.name,act(()=>startTrial(event)),{icon:'peak',lead:true,detail:entry(event)})),'lead').id='crawls'
+ const climbs=trials.active?[]:open.filter(e=>e.offroad)
+ if(climbs.length)section(pane,'Offroad trials',climbs.map(event=>button(event.name,act(()=>startTrial(event)),{icon:'peak',lead:true,detail:entry(event)})),'lead').id='climbs'
  if(selection===HELI)rescue.menu(pane,sim,states,course)
  const starts=startPoints()
  if(starts.length)section(pane,'Go to a start point',starts)
@@ -1884,7 +1893,7 @@ function keepCameraInside(){
  cam.position.z=max(-d,min(d,cam.position.z))
 }
 let stats
-const groundPeers=[],crowd=createCrowd(),glide=createGlide()
+const groundPeers=[],riders=[],crowd=createCrowd(),glide=createGlide()
 function beginRun(){
  if(joining||revision<0)return false
  if(run==='split'){
@@ -2072,7 +2081,10 @@ function frame(now){
    for(const w of sim.wheels)impact=max(impact,(w.load-9)*.10)
    x=sim.p.x;z=sim.p.z;a=sim.yaw;speed=sim.v.length()
    if(race)racing.step(sim,performance.now()-accumulator*1000,STEP,rivals)
-   trials.step(sim,rescue.attached&&(rescue.towed?'towed':'own'))
+   // Seesaws and wobble boards answer to everyone on them.
+   if(byCourse[course]?.tips.length){riders.length=0;if(!car.fly)riders.push(sim);for(const o of others.values())if(o.proxy&&!o.fly)riders.push(o.proxy);byCourse[course].move(riders,STEP)}
+   const back=trials.step(sim,rescue.attached)
+   if(back){teleport(back,true);break}
    if(run&&ticks>=90*180)break
    if(!lead&&!winged()&&(course===GRANDPRIX?grandprix.outside(x,z):course===4?offYard(x,z,.8):course===2?offRoom(x,z,.6):course===1?offTable(x,z,.55):course?max(abs(x),abs(z))>extent-3:offWorld(x,z,3))){recover();break}
  }
@@ -2216,6 +2228,7 @@ function frame(now){
  const reserved=driverTags(others,names,race?racing:null,sim.p,cam,gl.domElement.clientWidth,gl.domElement.clientHeight,dt,!run&&!showing&&!joining&&!panel.open&&!atlas.open)
  pins.update(sim.p,cam,gl.domElement.clientWidth,gl.domElement.clientHeight,dt,!run&&!touring&&!joining&&!race&&!trials.active,reserved)
  fields[course]?.update(dt)
+ if(!course)trialScene.update()
  if(course){
    stages[course].update(dt,x,z,sim.p.y)
    stages[course].signal?.(!race||racing.live)

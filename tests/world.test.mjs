@@ -12,7 +12,7 @@ test('terrain tiles cover the physics mesh without dropping triangles',()=>{
  assert.equal(parts.reduce((n,g)=>n+g.index.count,0),terrain.index.count)
  const pos=terrain.attributes.position
  for(let i=0;i<pos.count;i+=97){
-  assert.ok(Math.abs(pos.getY(i)-height(pos.getX(i),pos.getZ(i)))<.001)
+  assert.ok(Math.abs(pos.getY(i)-height.ground(pos.getX(i),pos.getZ(i)))<.001)
  }
 })
 

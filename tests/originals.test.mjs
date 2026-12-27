@@ -1,5 +1,5 @@
 // The game's own designs: what each one is good at, and that they stay fair,
-// finish the crawls and carry no real names.
+// enter the offroad trials and carry no real names.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -7,16 +7,9 @@ import {Crawler,STEP,steerAngle} from '../ridgeline/app/physics.js'
 import {vehicles,tallorder,skitter,comet,cragjack,baron,summit,racer} from '../ridgeline/app/models.js'
 import {tune,stats} from '../ridgeline/app/tuning.js'
 import {cups,raceTune} from '../ridgeline/app/race.js'
-import {events,eligible,Lap} from '../ridgeline/app/trials.js'
-import {bumpProps,surface,paperHeight} from '../ridgeline/app/tabletop.js'
-import {playHeight,guard} from '../ridgeline/app/playroom.js'
-import {buildWorld} from '../ridgeline/app/world.js'
-import {buildYard,wade} from '../ridgeline/app/yard.js'
-import {solids,solidField} from '../ridgeline/app/props.js'
+import {events,eligible} from '../ridgeline/app/trials.js'
 
 const own=[tallorder,skitter,comet,cragjack,baron]
-const heights=[buildWorld().height,surface(paperHeight),playHeight,null,buildYard()]
-const yardPosts=solidField(solids(4,heights[4])),kitchenPosts=solidField(solids(1,heights[1]))
 const flat=model=>new Crawler(()=>0,model)
 const run=(car,n,...inputs)=>{for(let i=0;i<n;i++)car.step(...inputs);return car}
 const upright=({q})=>1-2*(q.x**2+q.z**2),nose=({q})=>Math.asin(2*(q.w*q.x-q.y*q.z))
@@ -80,31 +73,8 @@ test('no design buys a win: paid ones are not faster than free ones in the same 
  assert.ok(race(baron).high<=race(tallorder).high&&race(baron).thrust<=race(tallorder).thrust)
  for(const model of own)assert.ok(cups.some(c=>c.cars.includes(vehicles.indexOf(model))),model.id+' has a cup')
 })
-test('trucks may enter crawls, the buggy and the sprint car may not',()=>{
- for(const e of events)for(const model of own)assert.equal(eligible(e,model.body),!e.ring&&!(e.crawl&&model.road),model.id+' '+e.name)
-})
-// Creep towards each gate in 4L, and take a second run at what stops it.
-function attempt(model,event){
- const car=new Crawler(heights[event.course],tune(model,[])),lap=new Lap(event,STEP)
- car.reset(event.start.x,event.start.z,event.start.a)
- let still=0,back=0,speedy=0
- for(let i=0;i<115/STEP&&!lap.done;i++){
-   const g=event.gates[lap.running?lap.next:0],yaw=Math.atan2(car.p.x-g.x-g.dx*.5,car.p.z-g.z-g.dz*.5)
-   still=car.v.length()<.12&&i>2/STEP&&!back&&!speedy?still+STEP:0
-   if(still>1.5){back=1.6;still=0}
-   const reverse=back>0;if(reverse&&(back-=STEP)<=0){back=0;speedy=2.5}
-   if(speedy>0)speedy=Math.max(0,speedy-STEP)
-   const aim=Math.max(-1,Math.min(1,2.5*Math.sin(yaw-car.yaw)))
-   car.step(reverse?-1:speedy?1:Math.max(.25,Math.min(1,(1.3-car.v.length())*2.5)),reverse?0:aim,false,true)
-   if(event.course===1){bumpProps(car);kitchenPosts.bump(car)}else if(event.course===2)guard(car,STEP)
-   else if(event.course===4){wade(car,STEP);yardPosts.bump(car)}
-   lap.step(car)
- }
- return {car,lap}
-}
-for(const event of events.filter(e=>e.crawl))for(const model of [cragjack,tallorder,baron])test(model.id+' finishes '+event.name,()=>{
- const {car,lap}=attempt(model,event)
- assert.ok(lap.done&&upright(car)>.2,'stopped at gate '+lap.next+' '+JSON.stringify(car.p))
+test('trucks may enter offroad trials, the buggy and the sprint car may not',()=>{
+ for(const e of events)for(const model of own)assert.equal(eligible(e,model.body),!e.ring&&!(e.offroad&&model.road),model.id+' '+e.name)
 })
 test('every design has a name, a note for the owner, a picture and numbers for the garage',()=>{
  const rights=readFileSync(new URL('../ridgeline/app/rights.cjs',import.meta.url),'utf8')

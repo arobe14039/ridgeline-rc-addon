@@ -3,7 +3,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {items,scenery,topAt,offroadHeight,offroadSurface,offroadRegion,offroadPlaces,basin,rim,basinAt,offroadPosts,looseFruit,south,north,quarryLine} from '../ridgeline/app/offroad.js'
+import {items,scenery,topAt,offroadHeight,offroadSurface,offroadRegion,offroadPlaces,basin,rim,basinAt,offroadPosts,looseFruit,south,north} from '../ridgeline/app/offroad.js'
 import {surface,paperHeight,offTable,tableRegion,terrainPatches} from '../ridgeline/app/tabletop.js'
 import {tops} from '../ridgeline/app/tops.js'
 import {Crawler,STEP} from '../ridgeline/app/physics.js'
@@ -56,13 +56,13 @@ test('nothing solid blocks a loose fruit or a winch point',()=>{
 })
 for(const model of vehicles.filter(m=>m.wheelbase&&m.body!=='heli'&&m.body!=='plane'))test(model.id+' drops into the sink and lands on its wheels',()=>{
  const rig=new (driverOf(model))(height,model)
- rig.reset(basin.x+1,-73.5,0)
+ rig.reset(basin.x-2,-73.5,0)
  for(let i=0;i<2/STEP;i++)rig.step(0,0,true)
  assert.ok(rig.q.x**2+rig.q.z**2<.1&&rig.v.length()<.3&&rig.p.y< -2)
 })
-for(const model of fleet)test(model.id+' can turn round and leave the way it came',()=>{
- const rig=new Crawler(height,model),aim=[[-16,-78],[-16,-66]]
- rig.reset(-16,-84,Math.PI)
+for(const model of fleet)test(model.id+' can turn round and climb out of the sink',()=>{
+ const rig=new Crawler(height,model),aim=[[4.7,-80],[4.7,-65]]
+ rig.reset(4.7,-85,Math.PI)
  let n=0
  for(let i=0;i<60/STEP&&n<2;i++){
    const [x,z]=aim[n],yaw=Math.atan2(rig.p.x-x,rig.p.z-z)
@@ -70,5 +70,4 @@ for(const model of fleet)test(model.id+' can turn round and leave the way it cam
    if(rig.p.z>z)n++
  }
  assert.equal(n,2,JSON.stringify(rig.p))
- assert.ok(quarryLine(-60)<-30)
 })

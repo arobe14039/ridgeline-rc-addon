@@ -4,6 +4,8 @@
 // imports: the browser physics, the room server and the tests share this file.
 import {heightField} from './height.js'
 import {createCovers,plank} from './covers.js'
+import {byCourse,beside as offTrial} from './stages.js'
+import {rockAt} from './boulders.js'
 const {abs,min,max,sin,cos,hypot,PI,floor,ceil,atan2,sqrt,exp}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x))
 const ease=x=>clamp(x)**2*(3-2*clamp(x))
@@ -20,7 +22,7 @@ export const offYard=(x,z,pad=0)=>max(abs(x),abs(z))>fence-pad
 export const yardPlaces=[
  ['Paver Pits',0,0,'Start pad'],['Hog Wallow',-58,8,'Mud bog'],['The Widowmaker',0,-74,'Hill climb'],
  ['The Rockery',60,-4,'Rock garden'],['Tank Trap',64,-70,'Mud canyon'],['Frame Twister',-60,-64,'Logs and holes'],
- ['Lumber Yard',62,62,'Planks and blocks'],['Splash Zone',-64,72,'Paddling pool'],['The Patio',0,84,'Runway'],
+ ['Lumber Yard',71.5,62,'Planks and blocks'],['Splash Zone',-64,72,'Paddling pool'],['The Patio',0,84,'Runway'],
  ['Backyard Scramble',0,30,'Dirt circuit']
 ]
 export function yardRegion(x,z){
@@ -130,7 +132,8 @@ const mound=(x,z)=>{
  }
  return h+dug+face*(.24*sin(u*.9+v*.5)*sin(v*.8)+.1*sin(u*2.7)*cos(v*2.3+u))
 }
-export function relief(x,z){
+export const relief=(x,z)=>byCourse[4].bed(x,z,natural(x,z))
+function natural(x,z){
  const lawn=lawnHeight(x,z)
  let h=lawn
  const flat=max(plateau(hypot(x,z),14,8),plateau(max(abs(x-patio.x)-patio.w/2,abs(z-patio.z)-patio.d/2),1,5),
@@ -202,19 +205,11 @@ function rock(x,z,r,h,{round=.1,faces=7,lean=.22,sink=.12}={}){
  })
  planes.push([(rand()-.5)*lean*2,(rand()-.5)*lean*2,1],[(rand()-.5)*lean*5,(rand()-.5)*lean*5,1.12])
  const base=min(relief(x,z),...[0,1,2,3].map(i=>relief(x+r*.6*cos(i*PI/2),z+r*.6*sin(i*PI/2))))-sink*h
- rocks.push({x,z,r,h,base,planes,round,tone:rand(),kind:round>.2?1:0})
- return rocks.at(-1)
+ const tone=rand()
+ // Nothing may stick up through a trial.
+ if(offTrial(4,x,z)>r||base+h<byCourse[4].bed(x,z,99))rocks.push({x,z,r,h,base,planes,round,tone,kind:round>.2?1:0})
 }
-// Height of a rock's surface over its own base, negative once below it.
-export function rockAt(o,u,v){
- const s=u/o.r,t=v/o.r,k=o.round
- let f=9
- for(const [a,b,c] of o.planes){
-   const g=c-a*s-b*t,m=max(0,k-abs(f-g))/k
-   f=min(f,g)-m*m*k*.25
- }
- return f*o.h
-}
+export {rockAt}
 // The line through the garden stays driveable; big stones crowd it.
 export const rockeryLine=z=>59+6*sin((z+30)*.115)
 for(let i=0;i<240;i++){
@@ -253,29 +248,7 @@ log('log',bog.x+7.6,bog.z-10,.55,7,{a:1.2,y:-.62});log('log',bog.x+7,bog.z+12,.5
 // Twister logs, laid at a slant so one wheel meets them first.
 ;[[-44.5,.34,1.3],[-59.5,.34,1.86],[-66,.38,1.32],[-81,.34,1.8],[-88,.34,1.34]].forEach(([z,r,a],i)=>log('log',-60,z,r,9.4,{a,y:relief(-60,z)+r*.08,tint:i%2}))
 // Firewood stack beside the lane, out of the way and too big to climb.
-for(let k=0;k<4;k++)for(let i=0;i<6-k;i++)log('log',-80+i*2.5+k*1.25,-84,1.22,9,{y:lawnHeight(-75,-84)+1.1+k*2.12,tint:(i+k)%2})
-// Lumber yard, driven from north to south. Paver steps, two scaffold planks,
-// a block tower, a ramp, pallets, a log ladder and a V of leaning boards.
-export const lumber={x:50,z:42}
-{
- const X=lumber.x
- for(let i=0;i<5;i++)box('paver',X,46.6+i*2.3,7.4,2.36,0,.42*(i+1),{tint:i%3})
- box('cinder',X,59.65,7.4,5.32,0,2.1)
- // Two boards a truck's width apart, over open ground.
- for(const s of [-1,1])box('board',X+s*.92,67.3,1.28,11.4,1.86,2.16,{under:true,tint:s>0?1:0})
- box('cinder',X,74.4,7.4,4.6,0,2.1)
- box('ply',X,81,5.6,8.8,0,.06,{y2:2.13,thick:.28})
- // Back north on the next lane over.
- for(let i=0;i<6;i++)log('log',62,80.5-i*2.5,.4,7.4,{a:PI/2+(i%2?.14:-.14),y:-.17+(i%3)*.04,tint:i%2})
- // Shipping pallet: slats with gaps, on three bearers.
- for(let i=0;i<9;i++)box('slat',62,49.4+i*1.62,10.5,1.08,.78,1.06,{tint:i%3})
- box('slat',62,55.9,10.3,14,0,.84,{tint:1})
- box('ply',62,65.6,7,5.4,0,.04,{y2:1.06,thick:.2});box('ply',62,46.07,7,5.6,0,1.06,{y2:.04,thick:.2})
- // Leaning boards make a V to straddle.
- for(const s of [-1,1])for(let i=0;i<4;i++)box('board',75+s*(.7+i*.86),68,.9,17,0,.05+i*.62,{tint:(i+(s>0))%2})
- // House bricks, laid out like a chocolate bar with pieces missing.
- for(let i=0;i<5;i++)for(let j=0;j<4;j++)if((i*7+j*3)%5)box('brick',71+j*2.6+(i%2)*.6,47+i*2.4,2.3,2.1,0,.55+((i+j*2)%3)*.24,{tint:(i+j)%3})
-}
+for(let k=0;k<4;k++)for(let i=0;i<6-k;i++)log('log',-94+i*2.5+k*1.25,-64,1.22,9,{y:lawnHeight(-87,-64)+1.1+k*2.12,tint:(i+k)%2})
 // Paddling pool ramps: up one side and down the next.
 export const poolRamps=[{x:pool.x,z:pool.z-pool.r,a:0},{x:pool.x+pool.r,z:pool.z,a:-PI/2}]
 for(const {x,z,a} of poolRamps){
@@ -295,8 +268,8 @@ export const hoseRadius=.3
 // What stands about, as scans: s is the longest side, r and h the post that
 // stops a truck, `at` further posts from the middle.
 export const trees=[{x:88,z:-8,r:6.5},{x:-88,z:-46,r:5.4}]
-export const gnomes=[[0,-76,.62],[-79,-20,1],[82,-36,1],[40,92,1],[-42,96,1]]
-const lanterns=[[-13,14],[13,14],[-13.5,-3],[13.5,-3],[-38,64],[38,66],[-38,99],[38,99],[44,33],[-44,40],[-44,-24],[30,-46],[-32,-44]]
+export const gnomes=[[6.5,-77,.62],[-79,-20,1],[82,-36,1],[40,92,1],[-42,96,1]]
+const lanterns=[[-13,14],[13,14],[-13.5,-3],[13.5,-3],[-38,64],[38,66],[-38,99],[38,99],[38.5,31.5],[-44,40],[-44,-24],[30,-46],[-32,-44]]
 const legs=(u,v)=>[[-u,-v],[u,-v],[-u,v],[u,v]]
 export const scenery=[
  ...gnomes.map(([x,z,s])=>({scan:'gnome',x,z,s:6.8*s,r:1.35*s,h:6.8*s,a:s<1?0:atan2(-x,-z)})),
@@ -309,7 +282,7 @@ export const scenery=[
  {scan:'propane',x:35.2,z:92.5,y:0,s:13,r:3.9,h:13},{scan:'crate',x:-33,z:87,y:0,s:13,a:1.4,at:[[-4,0],[0,0],[4,0]],r:3,h:5.4},
  // Tools and garden odds and ends.
  {scan:'compost',x:29,z:-72,s:20,a:2.5,at:[[0,-6],[0,0],[0,6]],r:6.4,h:4},{scan:'compostUp',x:22,z:-86,s:16.5,a:.4,at:[[-4,0],[0,0],[4,0]],r:4,h:16},
- {scan:'spade',x:-5.5,z:-83,s:26,a:.4,rz:.09,sink:4.5,r:.55,h:21},{scan:'can',x:-82,z:40,s:13.5,a:1.1,r:3.2,h:5.6},
+ {scan:'spade',x:-13,z:-88,s:26,a:.4,rz:.09,sink:4.5,r:.55,h:21},{scan:'can',x:-82,z:40,s:13.5,a:1.1,r:3.2,h:5.6},
  {scan:'toolbox',x:-22,z:-5,s:9.5,a:.9,at:[[-2.6,0],[0,0],[2.6,0]],r:2.9,h:6.8},
  {scan:'bin',x:-90,z:12,s:21,a:1.8,sink:.3,r:7,h:20},{scan:'basket',x:-90,z:25,s:9.8,a:.35,r:4.2,h:6},
  {scan:'bucket',x:-93,z:55,s:13,a:.5,r:4.3,h:8.4},{scan:'stump',x:91,z:71,s:15,a:.8,sink:.5,r:4.2,h:5},
@@ -320,7 +293,7 @@ export const scenery=[
 export const steps={x:4,z:97,w:22}
 export const sprinkler={x:22,z:-7}
 // Croquet hoops over the lawn paths.
-export const hoops=[[-20,8,.5],[-19,-19,-.6],[19,6,-.4],[20,-19,.7],[-48,56,.9],[52,33,1.5]]
+export const hoops=[[-20,8,.5],[-19,-19,-.6],[19,6,-.4],[20,-19,.7],[-48,56,.9]]
 export const hoopHalf=2.5
 const beside=(x,z,a,u,v=0)=>[x+cos(a)*u+sin(a)*v,z-sin(a)*u+cos(a)*v]
 export const bannerPosts=[-1,1].map(s=>[4,25+s*(laneHalf+1.8)])
@@ -388,10 +361,11 @@ for(const line of hoses)for(let i=0;i+1<line.length;i++){
 // height, so a plank overhead is not a floor.
 export function stackAt(x,z,y=Infinity,head){
  const list=bins.get(binKey(floor(x/SPAN),floor(z/SPAN)))
- let h=max(NONE,yardCovers.top(x,z,y,head))
+ let h=max(NONE,yardCovers.top(x,z,y,head),byCourse[4].top(x,z,y,head))
  if(list)for(const f of list)h=max(h,f(x,z,y))
  return h
 }
+const roof=(x,z,y,head)=>min(yardCovers.roof(x,z,y,head),byCourse[4].roof(x,z,y,head))
 // Bake the ground the renderer draws. `rows` vertices, y in every third slot.
 export function* yardSteps(data){
  const n=yardCells+1,grid=data??new Float32Array(n*n*3)
@@ -401,7 +375,7 @@ export function* yardSteps(data){
  }
  const ground=heightField(grid,yardCells,yardCells,-yardExtent,-yardExtent)
  const height=(x,z,y,head)=>max(ground(x,z),stackAt(x,z,y,head))
- height.grip=yardGrip;height.roof=yardCovers.roof
+ height.grip=yardGrip;height.roof=roof
  height.ground=ground
  return {height,grid}
 }
@@ -413,7 +387,7 @@ export function buildYard(){
 }
 // For the room server, which only needs a handful of points.
 export const yardHeight=(x,z)=>max(relief(x,z),stackAt(x,z))
-yardHeight.grip=yardGrip
+yardHeight.grip=yardGrip;yardHeight.roof=roof
 
 // ---- Mud and water ------------------------------------------------------------------
 // Level of the liquid at a point, or -Infinity. `wet.mud` tells mud from water.
@@ -508,8 +482,8 @@ const markers=scramble.flatMap((p,i)=>abs(p.bend)>.5&&i%13===0?[cone(p.x-p.dz*-M
 export const yardDebris=[
  ...markers,
  // Signs painted on fence offcuts.
- ...[[-50,46.5,.3,'HOG WALLOW','MUD BOG'],[-17,-41,.12,'WIDOWMAKER','HILL CLIMB'],[51,31.5,-.2,'THE ROCKERY','ROCK CRAWL'],
-   [73,-42,-.35,'TANK TRAP','BRING A WINCH'],[-51,-33,.2,'FRAME TWISTER','LOGS + HOLES'],[42,41,.5,'LUMBER YARD','MIND THE GAP'],
+ ...[[-50,46.5,.3,'HOG WALLOW','MUD BOG'],[-5,-33.5,.2,'WIDOWMAKER','HOLD ON'],[51,31.5,-.2,'THE ROCKERY','ROCK GARDEN'],
+   [73,-42,-.35,'TANK TRAP','BRING A WINCH'],[-66,-30.5,-.2,'FRAME TWISTER','ONE WHEEL UP'],[42,41,.5,'TIMBER YARD','MIND THE GAP'],
    [-49,63,-.9,'SPLASH ZONE','TRUCK WASH'],[13,19,-.35,'SCRAMBLE','FULL SEND']].map(a=>board(...a)),
  // Pit crew: paint, batteries, tools.
  ...[[-8.6,-10.5],[-6.4,-11.6],[-9.9,-12.9]].map(([x,z],i)=>upright('spray',x,z,.8,[2.65,2.6,1.95][i],.09,i,i*1.3)),
@@ -526,12 +500,12 @@ export const yardDebris=[
  brick(38,58,.7),brick(-24,-46,1.9,0,1),brick(80,41,.4,0,2),
  // Empty pots, tins, branches and forgotten tools.
  ...[[-23.5,68],[-20.6,69.6],[18.5,65.5],[-37,-40]].map(([x,z])=>({kind:'pot',x,z,mass:.4,core:.9,friction:.6,shapes:[['cylinder',[.75,1.05],[0,.75,0]],['cylinder',[.35,1.3],[0,1.85,0]]]})),
- upright('tin',43.5,52,1.35,2.1,.35),upright('tin',44.6,56.8,1.35,2.1,.35,0,2),
+ upright('tin',41,52,1.35,2.1,.35),upright('tin',41.4,56.8,1.35,2.1,.35,0,2),
  ...[[-44,18],[33,37],[-20,-45]].map(([x,z],i)=>upright('polish',x,z,.8,2,.08,0,i*2)),
- ...[[-40,-34,.4],[22,-41,1.4],[-26,30,2.2],[40,-6,.2],[-48,-46,1.1],[-70,48,2.8]].map(([x,z,turn],i)=>{const d=2.2+(i%3)*.5;return {kind:'branch',x,z,turn,d,tint:i%2,lift:.32,mass:.06,core:0,friction:.6,shapes:[['box',[.24,.24,d*.95],[0,0,0]]]}}),
+ ...[[-46,-34,.4],[22,-41,1.4],[-26,30,2.2],[40,-6,.2],[-48,-46,1.1],[-70,48,2.8]].map(([x,z,turn],i)=>{const d=2.2+(i%3)*.5;return {kind:'branch',x,z,turn,d,tint:i%2,lift:.32,mass:.06,core:0,friction:.6,shapes:[['box',[.24,.24,d*.95],[0,0,0]]]}}),
  ...[[-34,-50,1],[-15,64,.2]].map(([x,z,turn])=>({kind:'trowel',x,z,turn,d:3.9,lift:1.15,mass:.2,core:0,friction:.6,shapes:[['box',[.9,.3,2],[0,-.83,1.9]],['cylinder',[.4,.4],[0,.4,-2.6]]]})),
  ...[[-3.5,67,.5,.83],[17,71,2.3,.7]].map(([x,z,turn,lift])=>({kind:'gloves',x,z,turn,d:3.4,lift,mass:.12,core:0,friction:.9,shapes:[['box',[2.4,.7,3.1],[0,0,0]]]})),
  // Flags lean over and spring back.
  ...[-1,1].flatMap(s=>[-20,-7,7,20].map(v=>flag(bog.x+s*(bog.w+4),bog.z+v,s>0?1:0))),
- ...[[-7,-41],[7,-45],[canyon(-46)-5.5,-45],[canyon(-46)+5.5,-45],[-65.5,-36],[-54.5,-36],[45,43],[55,43]].map(([x,z],i)=>flag(x,z,i%2))
+ ...[[-7,-41],[7,-45],[canyon(-46)-5.5,-45],[canyon(-46)+5.5,-45],[-65.5,-36],[-54.5,-36],[42.4,43],[60,43]].map(([x,z],i)=>flag(x,z,i%2))
 ]

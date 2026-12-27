@@ -1,5 +1,6 @@
 import * as T from './node_modules/three/build/three.module.js'
 import {heightField} from './height.js'
+import {byCourse} from './stages.js'
 import {rallyLine,rallyRoad,rallyHalf,rallyGap,valley} from './rally.js'
 const {sin,cos,abs,max,min,hypot,floor}=Math
 const smooth=T.MathUtils.smoothstep
@@ -118,15 +119,19 @@ export function* worldSteps(){
   hills[i]*=max(beyond,smooth(corridor,1.9,5.4))
   let h=relief(x,z)+hills[i]
   if(road)h+=(road.y+.022*sin(x*2.3+z*1.7)*cos(z*2.9-x)-h)*road.blend
+  h=byCourse[0].bed(x,z,h)
   pos.setY(i,h)
   c.copy(sand).lerp(rock,min(1,max(smooth(wash(x,z),1,10),beyond)*(1-(road?.blend??0))*.69+hills[i]*.39*(1-(road?.blend??0))))
    .multiplyScalar(.84+.13*rand()+.065*sin(h*16)+.06*cos(.32*x+z)).toArray(colors,i*3)
  }
  terrain.setAttribute('color',new T.BufferAttribute(colors,3))
  terrain.computeVertexNormals()
- const height=heightField(pos.array,cells,rows,-extent,-extent)
+ const floorAt=heightField(pos.array,cells,rows,-extent,-extent)
  // Loose sandstone relative to dry wood. The rally road is packed dirt.
- height.grip=(x,z)=>abs(rallyLine(x,z))<rallyHalf?1:.96
+ floorAt.grip=(x,z)=>abs(rallyLine(x,z))<rallyHalf?1:.96
+ // `ground` is the bare desert, without the trials built over it.
+ const height=byCourse[0].over(floorAt)
+ height.ground=floorAt
  return {terrain,height}
 }
 

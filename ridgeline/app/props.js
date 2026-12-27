@@ -5,7 +5,7 @@ import {noseOf,tailOf} from './tuning.js'
 import {anchors} from './shared.js'
 import {cupPath,jars,cookies} from './tabletop.js'
 import {runways,RUNWAY} from './rings.js'
-import {crawls} from './crawls.js'
+import {byCourse,beside as offTrial} from './stages.js'
 import {rallyPath,rallyPosts,rallyGap,beside as lateral} from './rally.js'
 import {yardDebris,yardPosts} from './yard.js'
 import {offroadPosts,looseFruit} from './offroad.js'
@@ -27,8 +27,8 @@ const placards=[
  [-57,43,'WHISK','S   BEND',2.9],[8,58,'SUGAR RUSH','DOUBLE',1.2],[-32,-2,'FLOUR ALPS','04   /   CLIMB',.18],
  [-17,-33,'PANTRY PASS','05   /   HIGH ROAD',.15],[28,-3,'DISH STACK','06   /   STEPS',-.36],
  [9,13,'KITCHEN CUP','07   /   CIRCUIT',PI],[-49,13,'CHOPSTICKS','08   /   CRAWL',-.26],
- [-49.5,-57.6,'SPUD QUARRY','09   /   CRAWL',.3],[-22.4,-62,'THE SINK','10   /   DISHES',.35],
- [10.4,-107.8,'BURNER ROW','11   /   GRATES',1.2],[15,-60.4,'CHOPPING BLOCK','12   /   LEDGES',.5]
+ [-49.5,-57.6,'SPUD QUARRY','09   /   TRIAL',.3],[-22.4,-62,'THE SINK','10   /   DISHES',.35],
+ [10.4,-107.8,'BURNER ROW','11   /   GRATES',1.2],[12,-57.4,'CHOPPING BLOCK','12   /   TRIAL',.5]
 ]
 const placard=([x,z,heading,caption,turn])=>({kind:'placard',x,z,turn,heading,caption,mass:.16,core:0,friction:.6,shapes:[
  ['box',[1.58,.79,.05],[0,1.78,0]],...[-1,1].flatMap(s=>[['box',[.05,1.23,.05],[s*1.14,1.23,-.095]],['box',[.17,.04,.43],[s*1.14,.04,-.095],8]])]})
@@ -133,6 +133,13 @@ export function solids(course,ground,extra=[]){
  for(const [x,z] of anchors[course]){stand(x,z,.14,1.02);list.at(-1).anchor=true}
  for(const strip of runways[course])stand(...sockAt(strip),.06,2.4)
  for(const post of extra)stand(...post)
+ // Legs under the trials' decks.
+ // The legs of a trial stop who drives underneath. They end well below the
+ // boards around them, so nobody up there is held by one.
+ for(const {x,z,clear} of byCourse[course]?.posts??[]){
+   const y=byCourse[course].without(()=>ground(x,z))
+   if(clear>y+.3)span(x,z,.17,y-.3,clear)
+ }
  if(course===0)for(const post of rallyPosts)stand(...post)
  if(course===4)for(const post of yardPosts)stand(...post)
  if(course===1){
@@ -243,7 +250,6 @@ export function solidField(list){
  }
  return {list,near,bump}
 }
-// Where cacti may stand: clear of crawl lines, winch points and runways.
-const clearOf=[...crawls.filter(c=>c.course===0).flatMap(c=>[...c.gates,c.start]),...anchors[0].map(([x,z])=>({x,z}))]
-export const openGround=(x,z,pad=4.5)=>clearOf.every(p=>hypot(p.x-x,p.z-z)>pad)
-export {crawls}
+// Where cacti may stand: clear of the trials, winch points and runways.
+const clearOf=anchors[0].map(([x,z])=>({x,z}))
+export const openGround=(x,z,pad=4.5)=>clearOf.every(p=>hypot(p.x-x,p.z-z)>pad)&&offTrial(0,x,z)>2

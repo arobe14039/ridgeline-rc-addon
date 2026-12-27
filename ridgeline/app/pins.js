@@ -1,4 +1,4 @@
-// Free-roam pins over the start of every race, crawl and ring trial. They are
+// Free-roam pins over the start of every race, offroad and ring trial. They are
 // drawn as page elements, so names stay sharp at any graphics level.
 import {distanceText} from './units.js'
 const {hypot,min,max}=Math
@@ -35,7 +35,7 @@ export function arrange(spots,width,height,blocked=[],names=Infinity){
  return spots
 }
 const HUD='.tl,.tr>button,#rail button,#dash,#map,#raceItem,#itemName,#hints,#joinLocal,#challenge,#cableStatus,#soundHint,#steeringWheel,#wheelHelp,.pedals button,#perfHud'
-const kinds={race:'flag',crawl:'peak',ring:'plane'}
+const kinds={race:'flag',offroad:'peak',ring:'plane'}
 export function createPins(point){
  const layer=document.getElementById('pins')
  let pins=[],blocked=[],clock=Infinity

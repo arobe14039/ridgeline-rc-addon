@@ -9,17 +9,20 @@ import {segments,floorAt,playHeight,playPlaces} from '../ridgeline/app/playroom.
 import {cupPath,cupStarts,tablePlaces,surface,paperHeight} from '../ridgeline/app/tabletop.js'
 import {runways,RUNWAY} from '../ridgeline/app/rings.js'
 import {rallyPath} from '../ridgeline/app/rally.js'
-import {crawls} from '../ridgeline/app/crawls.js'
+import {events} from '../ridgeline/app/trials.js'
+import {byCourse} from '../ridgeline/app/stages.js'
 import {places} from '../ridgeline/app/world.js'
 import {buildYard,liquidAt,yardPlaces,scramble,laneHalf} from '../ridgeline/app/yard.js'
 import {tune} from '../ridgeline/app/tuning.js'
 import {anchors} from '../ridgeline/app/shared.js'
 import {sharedRoom} from '../ridgeline/app/room.js'
 const {hypot,abs,cos,sin,max,min}=Math
+const trials=events.filter(e=>e.offroad)
 const flat=()=>0
 flat.grip=()=>1
 const grounds=[flat,surface(paperHeight),floorAt,flat,buildYard()]
 const posts=grounds.map((g,i)=>solids(i,g))
+const legs=grounds.map((_,i)=>new Set(byCourse[i].posts.map(p=>p.x+','+p.z)))
 const mover=(sim,id='self')=>({id,own:id==='self',model:sim.model,p:sim.p,q:sim.q,yaw:sim.yaw,v:sim.v,omega:sim.omega})
 const frame=6*STEP
 // Drive a rig at full throttle, with the loose objects stepped once a frame.
@@ -31,7 +34,7 @@ function drive(sim,seconds,{world,field,gas=1,each}={}){
  }
 }
 
-test('fixed posts leave every racing line, crawl, runway and start clear',()=>{
+test('fixed posts leave every racing line, trial, runway and start clear',()=>{
  for(const o of posts[1])assert.ok(cupPath.every(p=>hypot(p.x-o.x,p.z-o.z)>5+o.r),`Kitchen Cup ${o.x},${o.z}`)
  for(const o of posts[2])for(const s of segments){
    const t=(o.x-s.x)*s.dx+(o.z-s.z)*s.dz
@@ -51,15 +54,12 @@ test('fixed posts leave every racing line, crawl, runway and start clear',()=>{
        const u=o.x-r.x,v=o.z-r.z
        assert.ok(abs(u*cos(r.a)-v*sin(r.a))>RUNWAY.width/2+o.r||abs(u*sin(r.a)+v*cos(r.a))>RUNWAY.length/2)
      }
-     for(const c of crawls)if(c.course===course)[c.start,...c.gates].forEach((a,i,all)=>{
-       const b=all[i+1]??a,l=(b.x-a.x)**2+(b.z-a.z)**2,t=l?max(0,min(1,((o.x-a.x)*(b.x-a.x)+(o.z-a.z)*(b.z-a.z))/l)):0
-       assert.ok(hypot(a.x+(b.x-a.x)*t-o.x,a.z+(b.z-a.z)*t-o.z)>1.7,`${c.id} ${o.x},${o.z}`)
-     })
+     if(!legs[course].has(o.x+','+o.z))for(const e of trials)if(e.course===course)for(const p of e.path)if(o.y1>p.y+.35&&o.y0<p.y+1.5)assert.ok(hypot(p.x-o.x,p.z-o.z)>p.half+o.r-.1,`${e.id} ${o.x},${o.z}`)
      const spots=[places.map(p=>p.slice(1,3)),[...tablePlaces.map(p=>p.slice(1,3)),...cupStarts.map(s=>[s[1].x,s[1].z])],playPlaces.map(p=>p.slice(1,3)),[],yardPlaces.map(p=>p.slice(1,3))][course]
      for(const [x,z] of [[0,0],...spots])if(o.y0<1)assert.ok(hypot(o.x-x,o.z-z)>1.9+o.r,`start ${x},${z}`)
    }
  })
- assert.ok(!openGround(crawls[0].gates[0].x+1,crawls[0].gates[0].z))
+ assert.ok(!openGround(trials[0].gates[0].x+1,trials[0].gates[0].z))
 })
 
 for(const model of [...fleet,racer])test(model.id+' cannot drive through a winch point',()=>{

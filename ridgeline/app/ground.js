@@ -4,6 +4,7 @@ import {deckAt,floorAt,rug,blanket,bed,beanBag,pillow} from './playroom.js'
 import {offroadSurface,south} from './offroad.js'
 import {kitchen as grandprix} from './grandprix.js'
 import {stackAt,relief,soil,lap,laneHalf,patio,pool,fence} from './yard.js'
+import {byCourse} from './stages.js'
 const {abs,max,hypot}=Math
 const inside=(o,x,z)=>abs(x-o.x)<o.w/2&&abs(z-o.z)<o.d/2
 const courses=[
@@ -34,5 +35,12 @@ const courses=[
  },
  (x,z)=>grandprix.materialAt(x,z)
 ]
+// What the offroad trials are made of. Everything not listed is wood.
+const stuff={slab:'stone',sandstone:'stone',cinder:'stone',stone:'stone',potato:'dirt',sandbed:'dirt',book:'paper',storybook:'paper',can:'plastic',drum:'plastic',block:'plastic',crayon:'plastic',marble:'plastic'}
+const trial=(course,x,z,y)=>{
+ const kit=byCourse[course],piece=kit?.on(x,z)
+ // A board overhead is not what the tires are on.
+ return piece&&kit.top(x,z)<=y+.3?stuff[piece.look]??'wood':null
+}
 // y is the chassis height, for bridges. height(x, z) is the course's ground.
-export const groundAt=(course,x,z,y,height)=>courses[course]?.(x,z,y,height)??'dirt'
+export const groundAt=(course,x,z,y,height)=>trial(course,x,z,y)??courses[course]?.(x,z,y,height)??'dirt'

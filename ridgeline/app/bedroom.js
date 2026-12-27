@@ -10,6 +10,8 @@ import {track,marks,jumps,loop,lane,rail,deck,bedTop,roomWidth,roomDepth,wallHei
 import {stock} from './toys.js'
 import {debris,legs,archHeights,archShift,boosters,trainAt} from './props.js'
 import {drawDebris} from './debris.js'
+import {dressTrials} from './stagescape.js'
+import {byCourse} from './stages.js'
 const {sin,cos,PI,abs,max,min,hypot,atan,atan2}=Math
 export function* playroomSteps(){
  const scene=new T.Scene(),loader=new T.TextureLoader()
@@ -559,7 +561,9 @@ export function* playroomSteps(){
  const flecks=new T.Points(dust,new T.PointsMaterial({size:.05,color:0xfff0c8,transparent:true,opacity:.5,depthWrite:false}))
  scene.add(flecks)
  let time=0
+ const trialScene=dressTrials(scene,2,(x,z)=>byCourse[2].without(()=>playHeight(x,z,1,-Infinity)))
  return {scene,height:playHeight,solid:playHeight,loose,items:playItems,props,train,update(dt,x=0,z=0){
+   trialScene.update()
    follow(sun,x,z,17,32,-31)
    time+=dt
    flecks.position.set(.6*sin(time*.4),.3*sin(time*.6),.3*cos(time*.55))
