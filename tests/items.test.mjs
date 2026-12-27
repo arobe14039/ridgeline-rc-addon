@@ -45,7 +45,7 @@ test('the leader gets defence, the back of the field gets help, and nobody gets 
  assert.deepEqual(new Set(Object.keys({...first,...last})).size,14)
 })
 test('boxes stand on the road, clear of posts, the grid and the stunts',()=>{
- for(const course of [0,1,2,4]){
+ for(const course of [0,1,2,4,5]){
    const track=tracks[course],height=course===2?(x,z)=>playHeight(x,z,-1):ground(course),posts=solids(course,height)
    assert.ok(boxes[course].length>=12)
    for(const b of boxes[course]){
@@ -58,7 +58,7 @@ test('boxes stand on the road, clear of posts, the grid and the stunts',()=>{
  }
 })
 test('cogs lie on the road and count up to ten',()=>{
- for(const course of [0,1,2,4]){
+ for(const course of [0,1,2,4,5]){
    const track=tracks[course],height=course===2?(x,z)=>playHeight(x,z,-1):ground(course),posts=solids(course,height)
    for(const b of cogs[course]){
      const y=course===2?playHeight(b.x,b.z,b.y+.6):height(b.x,b.z),t=new Tracker(track),p=t.find({x:b.x,z:b.z,y:y+.5})
@@ -203,7 +203,7 @@ test('hits are drawn as whole turns that end where they began',()=>{
  assert.deepEqual(tumble({}),{yaw:0,pitch:0,roll:0,lift:0,wide:1,high:1,long:1})
 })
 test('a rocket follows the road by itself on every track',()=>{
- for(const course of [0,1,2,4]){
+ for(const course of [0,1,2,4,5]){
    const track=tracks[course],height=course===2?(x,z,y)=>playHeight(x,z,y):ground(course),model=raceTune(tune(vehicles[7],[])),sim=new (driverOf(model))(height,model),effects=createEffects(),s=roadSpot(track,20),tracker=new Tracker(track)
    sim.reset(s.x,s.z,s.a);if(s.y!==undefined)sim.p.y=s.y-.5
    effects.set({rocket:4200});let far=0,last=tracker.find(sim.p).distance
@@ -215,7 +215,7 @@ test('a rocket follows the road by itself on every track',()=>{
 })
 
 // ---- Whole races --------------------------------------------------------------------------
-for(const [n,[cup,course,level]] of [[0,1,2],[0,4,1],[0,0,2],[0,2,1],[1,1,2],[1,4,1],[1,0,0]].entries())if(!only||only.includes(n))
+for(const [n,[cup,course,level]] of [[0,5,2],[0,4,1],[0,0,2],[0,2,1],[1,5,2],[1,4,1],[1,0,0]].entries())if(!only||only.includes(n))
 test('computer drivers race '+tracks[course].name+' in the '+cups[cup].name+' with items',()=>{
  const bots=recruit(8,cups[cup].cars,{names:[],cars:[]},seeded(5)).map((b,i)=>({...b,id:i+1,slot:i}))
  const f=createField({course,laps:1,level,bots}),items=createItems({course,level,pace:cup?13:18,random:seeded(8)}),cars=bots.map(b=>({id:b.id,bot:true,passed:0,done:false}))

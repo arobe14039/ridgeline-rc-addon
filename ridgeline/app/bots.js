@@ -177,7 +177,7 @@ export function createField({course,laps,bots,level=0}){
    if(car.time!==null)return c
    if(!sim.wheels.some(w=>w.load>0)){
      // One decision for each jump.
-     if(kart.airborne&&!car.flight){car.flight=true;if(roll(car)<style.stunt)return {...c,slide:true}}
+     if(kart.airborne&&!car.flight){car.flight=true;if(roll(car)<style.stunt&&abs(bendOf(car,pace*.5,pace*.5+12))<.05)return {...c,slide:true}}
      return {...c,slide:!!kart.drifting}
    }
    car.flight=false
@@ -201,9 +201,14 @@ export function createField({course,laps,bots,level=0}){
  // The most speed a boost may give here: a lot on a straight, little before a bend.
  function dare(car,limit){
    const {sim,kart}=car,pace=hypot(sim.v.x,sim.v.z),style=PLAY[level],top=sim.model.drive.high
-   if(kart.drifting)return max(limit,top*style.pace)
+   // About to run wide: ease off instead.
+   const t=.55,{path}=track,q=path[(car.tracker.at+round(pace*t*path.length/track.length))%path.length]
+   const wide=abs(-(sim.p.x+sim.v.x*t-q.x)*q.dz+(sim.p.z+sim.v.z*t-q.z)*q.dx)-roadHalf(track,q)
+   if(wide>.3)limit*=max(.6,.92-.08*wide)
    let bend=0
    for(let d=2;d<4+pace*1.1;d+=5)bend=max(bend,abs(bendOf(car,d,d+5)))
+   // A hairpin tighter than the tightest slide has to be taken slower.
+   if(wide<=.3&&kart.drifting)return max(limit,top*style.pace*min(1,(.115/bend)**1.3))
    return limit*(kart.boosting&&bend<.035?style.boost:1.04)
  }
  function step(){
@@ -224,7 +229,7 @@ export function createField({course,laps,bots,level=0}){
      effects.after(sim,STEP,riding)
      if(go&&!effects.flying){
        if(!car.went){car.went=true;if(level&&car.skill>(level>1?.15:.5))kart.boost(level>1?1.5:.6,1,'start')}
-       const lead=gap(car);kart.cap=course!==2&&c.limit!==undefined?dare(car,c.limit):c.limit??Infinity;kart.catchup=level?clamp(-lead/900,-.03,.05):0
+       const lead=gap(car);kart.cap=dare(car,c.limit??sim.model.drive.high);kart.catchup=level?clamp(-lead/900,-.03,.05):0
        kart.after(sim,STEP,{riding,lost:effects.lost,c,others:rivals(car),height:sim.height})
      }
      if(!Number.isFinite(sim.p.lengthSq()+sim.v.lengthSq()+sim.q.lengthSq())){recover(car);continue}
