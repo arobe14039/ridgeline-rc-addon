@@ -55,7 +55,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  await shot('trial-challenge')
  await page.keyboard.press('x')
  assert.equal(await text('gear'),'4H')
- assert.equal(await text('trialBest'),'NO BEST YET · GOLD 1:10')
+ assert.equal(await text('trialBest'),'NO BEST YET · GOLD 0:48')
  await page.evaluate(()=>{go(true);tick(420)})
  assert.match(await text('trialBest'),/NO BEST YET/)
  await shot('trial-drive')
