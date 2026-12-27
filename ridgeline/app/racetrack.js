@@ -58,7 +58,8 @@ function centreline(corners,start){
 // [from, lip, height, landing]. humps: [distance, height, width]. islands: things
 // in the middle, as [from, to, half, side the computer drivers take]. kickers:
 // ramps on part of the road, as [from, lip, height, first and last place across].
-export function layTrack({corners,start,wide,left,right,lift,bank,ramps=[],humps=[],islands=[],kickers=[],bounds}){
+// land: height of the ground around, which the road's banks run into over `skirt`.
+export function layTrack({corners,start,wide,left,right,lift,bank,ramps=[],humps=[],islands=[],kickers=[],bounds,land=()=>0,skirt=0}){
  const points=centreline(corners,start),n=points.length,path=[]
  let length=0
  for(let i=0;i<n;i++){
@@ -121,14 +122,23 @@ export function layTrack({corners,start,wide,left,right,lift,bank,ramps=[],humps
    return at(p)*(1-f)+at(q)*f
  }
  // Ground of the whole counter, on a grid, as the tires feel it.
- const {x0,x1,z0,z1}=bounds,cols=round((x1-x0)/CELL),rows=round((z1-z0)/CELL),data=new Float32Array((cols+1)*(rows+1))
- for(let j=0,k=0;j<=rows;j++)for(let i=0;i<=cols;i++,k++){
-   const s=near(x0+i*CELL,z0+j*CELL)
-   if(!s)continue
-   const over=s.off>0?s.off-s.p.right:-s.off-s.p.left
-   if(over<1.2)data[k]=level(s.p,clamp(s.off,-s.p.left,s.p.right),s.along)
+ const {x0,x1,z0,z1}=bounds,cols=round((x1-x0)/CELL),rows=round((z1-z0)/CELL)
+ // Made when somebody first drives here, not when the page loads.
+ let data=null
+ function survey(){
+   data=new Float32Array((cols+1)*(rows+1))
+   for(let j=0,k=0;j<=rows;j++)for(let i=0;i<=cols;i++,k++){
+     const x=x0+i*CELL,z=z0+j*CELL,s=near(x,z),wild=land(x,z)
+     data[k]=wild
+     if(!s)continue
+     const over=s.off>0?s.off-s.p.right:-s.off-s.p.left
+     // Outdoors a bank of earth runs from the road down to the land around it.
+     const share=over<1.2?1:skirt?1-ease((over-1.2)/skirt):0
+     if(share>0)data[k]=wild+(level(s.p,clamp(s.off,-s.p.left,s.p.right),s.along)-wild)*share
+   }
  }
  const ground=(x,z)=>{
+   if(!data)survey()
    const u=(x-x0)/CELL,v=(z-z0)/CELL
    if(!(u>=0&&v>=0&&u<cols&&v<rows))return 0
    const i=floor(u),j=floor(v),a=u-i,b=v-j,k=j*(cols+1)+i
@@ -170,5 +180,19 @@ export function layTrack({corners,start,wide,left,right,lift,bank,ramps=[],humps
      if(need>0){const k=need*(s.off<0?-1:1);p.x-=s.p.dz*k;p.z+=s.p.dx*k}
    }
  }
- return {path,length,aside,kickers,start,near,level,ground,rough,rails,islands,ramps,bounds}
+ // Place beside the road: `side` counts from the middle, positive to the right.
+ const beside=(d,side=0)=>{
+   const at=(d%length+length)%length,p=path.findLast(p=>p.distance<=at)
+   return {x:p.x-p.dz*side,z:p.z+p.dx*side,y:level(p,side),dx:p.dx,dz:p.dz,turn:atan2(-p.dx,-p.dz),p}
+ }
+ const outside=(x,z,pad=1)=>x<x0+pad||x>x1-pad||z<z0+pad||z>z1-pad
+ // Names round the lap: `sections` is [from, name, note, ...] in order, and
+ // `off` what everything away from the road is called.
+ function name(sections,off){
+   const sectionAt=d=>sections.findLast(s=>s[0]<=d)??sections[0]
+   const middle=i=>path.findLast(p=>p.distance<=(sections[i][0]+(sections[i+1]?.[0]??length))/2)
+   return {sectionAt,places:sections.slice(0,-1).map(([,name,note],i)=>{const p=i?middle(i):path[60];return [name,p.x,p.z,note]}),
+     regionAt:(x,z)=>{const s=near(x,z);return [s?sectionAt(s.p.distance)[1]:off]}}
+ }
+ return {path,length,aside,kickers,start,near,level,ground,rough,rails,islands,ramps,bounds,beside,outside,name}
 }

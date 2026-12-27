@@ -10,7 +10,7 @@ import {rallyPath,rallyPosts,rallyGap,beside as lateral} from './rally.js'
 import {yardDebris,yardPosts} from './yard.js'
 import {offroadPosts,looseFruit} from './offroad.js'
 import {loose as larder} from './clutter.js'
-import {posts as grandprixPosts,loose as grandprixLoose} from './grandprix.js'
+import {raceCourses} from './racecourses.js'
 import {track,marks,jumps,loop,lane,rail,deck,pond,floorAt,deckAt,BLOCK,towers,parked,bricks,cones,crayons,marbles} from './playroom.js'
 const {abs,min,max,hypot,sin,cos,PI,floor,atan2}=Math
 const clamp=(x,l,h)=>max(l,min(h,x))
@@ -96,7 +96,7 @@ const rally=[]
    for(const t of [.2,.5,.8])put(at(t),side*5.7,(x,z)=>[cone(x,z,1,'cone')])
  }
 }
-export const debris=[rally,kitchen,playroom,[],yardDebris,grandprixLoose]
+export const debris=[rally,kitchen,playroom,[],yardDebris,...raceCourses.slice(5).map(c=>c.loose)]
 
 // ---- Fixed posts --------------------------------------------------------------
 // Trestle legs under one run of track: every tenth frame, both sides, wherever
@@ -147,7 +147,7 @@ export function solids(course,ground,extra=[]){
    for(const [z,...ends] of poles)for(const x of ends){stand(x,z,.63,.24);stand(x,z,.1,5.6)}
    for(const x of [-1.89,1.89])for(const z of [-13.3,-8.7])span(x,z,.05,3,5.3)
  }
- if(course===5)for(const [x,z,r,h] of grandprixPosts)stand(x,z,r,h)
+ for(const [x,z,r,h] of raceCourses[course]?.posts??[])stand(x,z,r,h)
  if(course===2){
    for(const run of legs)for(const p of run)span(p.x,p.z,.3,p.ground-.3,p.top)
    for(const [x,z,pole] of signs)stand(x,z,.17,pole+3)
