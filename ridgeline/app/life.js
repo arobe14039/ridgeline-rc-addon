@@ -98,9 +98,15 @@ export function bringToLife({scene,larder,add,mat,paint,rand,ground,life=worksho
    c.clearRect(0,0,w,h)
    for(let i=0;i<26;i++){const x=40+rand()*48,y=40+rand()*48,r=16+rand()*24,g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'#ffffff16');g.addColorStop(1,'#ffffff00');c.fillStyle=g;c.fillRect(0,0,w,h)}
  })
- const puffs=Array.from({length:7*steam.length},()=>{
-   const s=new T.Sprite(new T.SpriteMaterial({map:puff,transparent:true,depthWrite:false,opacity:0}));scene.add(s);return s
- })
+ // One draw for all of it: flat puffs that turn to the camera in the shader.
+ const PUFFS=7*steam.length,cloud=new T.InstancedBufferGeometry(),flat=new T.PlaneGeometry(1,1),where=new T.InstancedBufferAttribute(new Float32Array(PUFFS*4),4),how=new T.InstancedBufferAttribute(new Float32Array(PUFFS*2),2)
+ cloud.index=flat.index;cloud.setAttribute('position',flat.attributes.position);cloud.setAttribute('uv',flat.attributes.uv);cloud.setAttribute('where',where);cloud.setAttribute('how',how);cloud.instanceCount=PUFFS
+ {
+   const o=new T.Mesh(cloud,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{puff:{value:puff}},
+     vertexShader:'attribute vec4 where;attribute vec2 how;varying vec2 u;varying float a;void main(){u=uv;a=how.y;float c=cos(how.x),s=sin(how.x);vec4 p=modelViewMatrix*vec4(where.xyz,1.);p.xy+=mat2(c,s,-s,c)*position.xy*where.w;gl_Position=projectionMatrix*p;}',
+     fragmentShader:'uniform sampler2D puff;varying vec2 u;varying float a;void main(){vec4 c=texture2D(puff,u);gl_FragColor=vec4(c.rgb,c.a*a);\n#include <colorspace_fragment>\n}'}))
+   o.frustumCulled=false;o.renderOrder=5;scene.add(o)
+ }
 
  const insects=flutter({scene,mat,paint,rand,life})
  const march=ants&&antTrail({ants,ground,crowd:insects.crowd,twig:insects.twig,mat,add,rand})
@@ -116,11 +122,12 @@ export function bringToLife({scene,larder,add,mat,paint,rand,ground,life=worksho
    for(const flyer of flyers)fly(flyer,t)
    for(const [o,way] of spins)o.rotation.z=way*t*19%(2*PI)
    insects.update(t,dt)
-   puffs.forEach((s,i)=>{
+   for(let i=0;i<PUFFS;i++){
      const f=(t*.16+i/7)%1,k=Math.floor(t*.16+i/7)*7+i
      const [x,y,z]=steam[Math.floor(i/7)]
-     s.position.set(x+.5*sin(k*2.3)+.7*f*sin(t*.5+k),y+4.6*f,z+.5*cos(k*1.7)+.5*f*cos(t*.4+k))
-     s.scale.setScalar(1.2+3.2*f);s.material.rotation=k+f*.8;s.material.opacity=1.5*min(1,f*5)*(1-f)**1.5
-   })
+     where.setXYZW(i,x+.5*sin(k*2.3)+.7*f*sin(t*.5+k),y+4.6*f,z+.5*cos(k*1.7)+.5*f*cos(t*.4+k),1.2+3.2*f)
+     how.setXY(i,k+f*.8,1.5*min(1,f*5)*(1-f)**1.5)
+   }
+   where.needsUpdate=how.needsUpdate=true
  }}
 }
