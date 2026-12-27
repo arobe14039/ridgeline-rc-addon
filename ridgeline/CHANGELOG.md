@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.107.2
+
+**The stove is on.**
+
+- Gas flames burn under two pans, tomato soup bubbles away, and steam rises from the pot, the soup and the kettle.
+- The tap drips, and soap bubbles drift up out of the sink.
+- Trail signs have a proper cardboard back.
+
 ## 1.107.1
 
 **Bug fixes from playing through the whole game.**

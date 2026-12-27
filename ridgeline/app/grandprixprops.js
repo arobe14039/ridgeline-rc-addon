@@ -1,6 +1,7 @@
 // The landmarks of the Kitchen Grand Prix, one function each. Every one stands
 // behind the barrier or high over the road. `kit` comes from grandprixscape.js,
 // `moving` takes functions that run every frame as (time, dt, x, z).
+import {soapFilm} from './simmer.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {kitchen,toaster,beside,sectionAt} from './grandprix.js'
@@ -104,9 +105,7 @@ export function sink({put,mat,add,cylinder,ring,lathe,chrome,claim,scene,time,sh
  // Drops thrown up where it lands.
  const drops=new T.InstancedMesh(new T.SphereGeometry(.1,6,5),flat(0xdff2f8,{roughness:.05,transparent:true,opacity:.8}),36),o=new T.Object3D();drops.frustumCulled=false;scene.add(drops)
  // Soap bubbles rise from the suds and drift over the road.
- const film=new T.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:'varying vec3 n,v;void main(){vec4 q=modelViewMatrix*instanceMatrix*vec4(position,1.);n=normalize(normalMatrix*mat3(instanceMatrix)*normal);v=normalize(-q.xyz);gl_Position=projectionMatrix*q;}',
-   fragmentShader:'varying vec3 n,v;void main(){float f=1.-abs(dot(normalize(n),normalize(v)));vec3 tint=.62+.38*cos(6.28*(f*1.6+vec3(0.,.33,.67))+n.y*2.);float shine=pow(max(0.,dot(normalize(n),normalize(vec3(-.4,.8,.5)))),40.);gl_FragColor=vec4(mix(vec3(1.),tint,.75),.05+.55*f*f*f+shine);\n#include <colorspace_fragment>\n}'})
- const bubbles=new T.InstancedMesh(new T.SphereGeometry(1,16,12),film,46);bubbles.frustumCulled=false;bubbles.renderOrder=4;scene.add(bubbles)
+ const bubbles=new T.InstancedMesh(new T.SphereGeometry(1,16,12),soapFilm(),46);bubbles.frustumCulled=false;bubbles.renderOrder=4;scene.add(bubbles)
  const seeds=Array.from({length:46},(_,i)=>{const d=226+(i*.618%1)*56,s=(i%2?1:-1)*(i%2?11:12.5)+sin(i*7)*2.4,q=at(d,s);return [q.x,q.z,.14+.42*((i*.37)%1)**2,i*1.7,kitchen.level(q.p,clamp(s,-13,11))]})
  moving.push((t,dt,px,pz)=>{
    if(hypot(px-x,pz-z)>120){bubbles.visible=drops.visible=false;return}
