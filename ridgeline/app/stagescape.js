@@ -247,8 +247,15 @@ export function dressTrials(scene,course,ground){
          const n=max(1,round(H/1.15)),h=H/n
          for(let j=0;j<n;j++)cube(at.clone().multiply(shift(k*reach,y0+(j+1)*h,0)).multiply(new T.Matrix4().makeRotationY((rand()-.5)*.24)),0,0,0,.92,h-.015,.92,TOYS[(j+i*2+o.y1*7|0)%5],painted(),.07)
        }else{
-         const n=max(1,round(H/2.1)),h=H/n
-         for(let j=0;j<n;j++)thing((j+i)%2?'beans':'tomatoes',at.clone().multiply(shift(k*reach,y0+(j+1)*h,0)),1.35,h,1.35,{turn:'round'})
+         // One tin for a short leg. A tall one is a rolling pin's worth of
+         // beech standing in its tin.
+         const tall=H>3,h=tall?2:H,stand=(y,x)=>at.clone().multiply(shift(k*reach,y,0)).multiply(x??new T.Matrix4())
+         thing((i+(o.y1*7|0))%2?'beans':'tomatoes',stand(y0+h),1.35,h,1.35,{turn:'round'})
+         if(tall){
+           const L=H-h+.12,up=new T.Matrix4().makeRotationZ(PI/2)
+           add(oak(),pipe(.3,L,16),stand(y0+h-.12+L/2,up),0xe2b67c,.9+rand()*.15)
+           add(oak(),pipe(.36,.2,16),stand(o.y1-.1,up),0xb9854c)
+         }
        }
      })
      continue
