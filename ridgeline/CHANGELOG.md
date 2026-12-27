@@ -1,6 +1,6 @@
 # Changelog
 
-## next
+## 1.111.2
 
 **Works again on older TVs, iPhones and browsers.**
 
