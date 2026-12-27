@@ -1,5 +1,15 @@
 # Changelog
 
+## 9.9.9
+
+**Kitchen Grand Prix moves into the new Kitchen.**
+
+- The race track now stands in the built kitchen with its olive cabinets, teal tiles, tall windows and warm lamps, in late afternoon light.
+- Every road surface is painted: a teal chalkboard with doodles, honey bread boards, a dotted sink, a checked tablecloth and a ribbed griddle. Direction arrows are yellow everywhere.
+- The jumps are plywood with blue tape. String lights hang over the start, the toaster and the way home, with parts boxes and turning paper umbrellas along the road.
+- Backyard Supercross has a calmer road of raked soil, so items and arrows stand out better.
+- Track layouts and saved times are unchanged.
+
 ## 1.111.0
 
 **The Kitchen gets a new look: a playful toy world instead of a photo.**

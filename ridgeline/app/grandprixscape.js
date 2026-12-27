@@ -4,7 +4,8 @@ import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {follow,windows} from './lighting.js'
-import {grain,photo} from './surface.js'
+import {grain,photo,planks,pools} from './surface.js'
+import {kitchenRoom,pendants} from './kitchenroom.js'
 import {scanSet,gather} from './scans.js'
 import {split} from './cull.js'
 import {drawDebris} from './debris.js'
@@ -33,25 +34,26 @@ export function* grandprixSteps(loose){
    tex.colorSpace=T.SRGBColorSpace
    return tex
  }
- // ---- Light: the same room and the same sun as the Kitchen
- scene.fog=new T.FogExp2(0xffeacd,.0052)
+ // ---- Light: the same room and the same late sun as the Kitchen
+ scene.fog=new T.FogExp2(0xb98f86,.0016)
  const pano=image('kitchen.jpg')
  pano.mapping=T.EquirectangularReflectionMapping
- scene.background=scene.environment=pano
- scene.backgroundRotation.y=scene.environmentRotation.y=-.98
- scene.backgroundBlurriness=.02
- scene.environmentIntensity=.6
+ // The photo is only seen in reflections. The room itself is built.
+ scene.environment=pano
+ scene.background=new T.Color(0x3a2c30)
+ scene.environmentRotation.y=-.98
+ scene.environmentIntensity=.42
  scene.userData.studio={pano,panels:[[-.6,.75,7,4,0xffe2b8,9],[2.2,.9,2,9,0xcfe6ff,5],[1.1,1.35,3,3,0xfff4e2,5]]}
- scene.backgroundIntensity=1.12
- const sun=new T.DirectionalLight(0xffd9a6,5)
+ const sun=new T.DirectionalLight(0xffc07c,5.5)
  sun.castShadow=true
  sun.shadow.mapSize.set(3072,3072)
  Object.assign(sun.shadow.camera,{left:-32,right:32,bottom:-31,top:31,near:.5,far:95})
  sun.shadow.bias=-.00013;sun.shadow.normalBias=.026;sun.shadow.radius=2
- scene.add(sun,sun.target,new T.HemisphereLight(0xfff5ed,0xe6a372,.18))
- windows(scene,{width:290,depth:230,height:24,x:-3,z:-5})
- const bounce=new T.DirectionalLight(0xbdeaff,.34)
+ scene.add(sun,sun.target,new T.HemisphereLight(0x99a2ee,0xc08a55,.85))
+ windows(scene,{width:290,depth:230,height:24,x:-3,z:-5,wall:11})
+ const bounce=new T.DirectionalLight(0xa9b4ff,.4)
  bounce.position.set(9,7,9);scene.add(bounce)
+ const room=kitchenRoom(scene,bounds),lamplit=m=>pools(m,pendants(bounds))
 
  let seed=97
  const rand=()=>(seed=seed*16807%2147483647)/2147483647
@@ -89,7 +91,7 @@ export function* grandprixSteps(loose){
  const tile=name=>{const t=image('photo-'+name+'.webp');t.colorSpace=T.NoColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return t}
 
  // ---- Counter: oak, with the sink cut out of it ------------------------------------
- const oak=grain(mat(0xffdbb1,{map:wood,bumpMap:wood,bumpScale:.09,roughness:.36}),{scale:1.1,tone:.1,bump:.004,gloss:.34})
+ const oak=lamplit(planks(grain(mat(0xffe0b4,{map:wood,roughness:.42}),{scale:1.1,tone:.04,bump:.002,gloss:.2})))
  {
    // Along the sink the squares get small enough to hide under its rim.
    const pos=[],uv=[],put=(x,z,s)=>{for(const [u,v] of [[0,0],[0,s],[s,s],[0,0],[s,s],[s,0]]){pos.push(x+u,0,z+v);uv.push((x+u)/40,-(z+v)/51)}}
@@ -136,7 +138,7 @@ export function* grandprixSteps(loose){
  const surfaces={
    // The school board: green-black slate with the doodles of whoever raced last.
    slate:mat(0xffffff,{roughness:.74,map:paint(S,S,c=>{
-     c.fillStyle='#34494a';c.fillRect(0,0,S,S);blots(c,26,['#22333640','#5f7a7630'],90,240)
+     c.fillStyle='#3f6a70';c.fillRect(0,0,S,S);blots(c,26,['#2c4c5860','#6f9a9040'],90,240)
      c.strokeStyle='#dfe6da12';c.lineWidth=46;for(let i=0;i<9;i++){const x=rand()*S,y=rand()*S;wrap(c,()=>{c.beginPath();c.arc(x,y,120+i*14,i,i+1.5);c.stroke()})}
      for(const y of [S*.12,S*.62])chalk(c,[[S/2,y],[S/2,y+90],[S/2,y+180]],15)
      // An arrow, a star, a race car, a cup and a flag.
@@ -155,7 +157,7 @@ export function* grandprixSteps(loose){
      }
    })}),
    // The sink: enamel steel in cool teal, with raised dots for the tires.
-   steel:mat(0xffffff,{metalness:.25,roughness:.36,map:paint(S,S,c=>{
+   steel:mat(0xffffff,{metalness:.1,roughness:.5,map:paint(S,S,c=>{
      c.fillStyle='#54808a';c.fillRect(0,0,S,S);blots(c,18,['#2f5a6640','#8fb9bc38'],120,280)
      for(let i=0;i<8;i++)for(let j=0;j<8;j++){const x=(i+.25+(j%2)*.5)*S/8,y=(j+.5)*S/8;c.fillStyle='#2b515c70';c.beginPath();c.ellipse(x+3,y+5,21,17,0,0,7);c.fill();c.fillStyle='#7ba5aa';c.beginPath();c.ellipse(x,y,19,15,0,0,7);c.fill();c.fillStyle='#c5dcd8b0';c.beginPath();c.ellipse(x-5,y-5,8,5,-.5,0,7);c.fill()}
    })}),
@@ -211,9 +213,9 @@ export function* grandprixSteps(loose){
  })}),{scale:3,tone:.05,bump:.003})
  const crystals=paint(512,512,(c,w,h)=>{
    // Sugar in soft heaps, with a few large crystals.
-   c.fillStyle='#e2d3b8';c.fillRect(0,0,w,h)
-   for(let i=0;i<60;i++){const x=rand()*w,y=rand()*h,r=24+rand()*46;for(const u of [-w,0,w])for(const v of [-h,0,h]){const g=c.createRadialGradient(x+u-r*.2,y+v-r*.2,0,x+u,y+v,r);g.addColorStop(0,i%2?'#f6ead290':'#c2a98260');g.addColorStop(1,i%2?'#f6ead200':'#c2a98200');c.fillStyle=g;c.fillRect(x+u-r,y+v-r,2*r,2*r)}}
-   for(let i=0;i<260;i++){const s=5+rand()*8;c.save();c.translate(rand()*w,rand()*h);c.rotate(rand()*3);c.fillStyle='#b99c7480';c.fillRect(1.5,2,s,s);c.fillStyle='#fff6e2';c.fillRect(0,0,s,s);c.restore()}
+   c.fillStyle='#f2d6a4';c.fillRect(0,0,w,h)
+   for(let i=0;i<60;i++){const x=rand()*w,y=rand()*h,r=24+rand()*46;for(const u of [-w,0,w])for(const v of [-h,0,h]){const g=c.createRadialGradient(x+u-r*.2,y+v-r*.2,0,x+u,y+v,r);g.addColorStop(0,i%2?'#fff0cc90':'#d9a96a50');g.addColorStop(1,i%2?'#fff0cc00':'#d9a96a00');c.fillStyle=g;c.fillRect(x+u-r,y+v-r,2*r,2*r)}}
+   for(let i=0;i<260;i++){const s=5+rand()*8;c.save();c.translate(rand()*w,rand()*h);c.rotate(rand()*3);c.fillStyle='#c9924e70';c.fillRect(1.5,2,s,s);c.fillStyle='#fff6e2';c.fillRect(0,0,s,s);c.restore()}
  })
  const sugar=mat(0xffffff,{map:crystals,roughness:.7})
  const suds=paint(512,512,(c,w,h)=>{
@@ -320,7 +322,7 @@ export function* grandprixSteps(loose){
  }
  yield
  // ---- Loose things
- const cone=trafficCone({add,mat,paint,rand}),cubeSkin=mat(0xffffff,{map:crystals,roughness:.75})
+ const cone=trafficCone({add,mat,paint,rand}),cubeSkin=mat(0xffffff,{map:crystals,roughness:.75,emissive:0xe8b872,emissiveIntensity:.3})
  const piece=draw=>{target=[];draw();const parts=target;target=null;return parts}
  const props=drawDebris(scene,loose,spec=>piece(spec.kind==='cone'?cone:()=>add(new RoundedBoxGeometry(.84,.84,.84,2,.07),cubeSkin)))
  const motes=new T.BufferGeometry()
@@ -332,7 +334,7 @@ export function* grandprixSteps(loose){
  return {scene,height,solid:height,props,signal:kit.signal,items:[],loose:[],movers:things.movers,update(dt,x=0,z=0){
    follow(sun,x,z,-19,22,-20)
    time.value=airClock()%3600
-   things.update(dt,x,z)
+   things.update(dt,x,z);room(time.value)
    for(const move of moving)move(time.value,dt,x,z)
    flecks.position.set(.55*sin(time.value*.43),.28*sin(time.value*.65),.24*cos(time.value*.61))
  }}

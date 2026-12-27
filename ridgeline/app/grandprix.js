@@ -45,7 +45,7 @@ export const sections=[
 export const {sectionAt,places,regionAt}=kitchen.name(sections,'The Counter')
 
 // ---- The counter, for the map, the camera and the sounds ------------------------
-const {bounds}=kitchen,chart={slate:[62,70,78],board:[196,146,88],steel:[150,166,176],cloth:[188,62,56],iron:[44,46,52],flour:[226,214,196]}
+const {bounds}=kitchen,chart={slate:[63,106,112],board:[190,120,62],steel:[150,166,176],cloth:[188,62,56],iron:[44,46,52],flour:[226,214,196]}
 kitchen.chart={extent:130,z:(bounds.z0+bounds.z1)/2}
 kitchen.colorAt=(x,z)=>{
  if(kitchen.outside(x,z,0))return null
