@@ -4,6 +4,7 @@ import {createHoist,swing,carry} from './hoist.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {anchors} from './shared.js'
 import {overlap,strike} from './props.js'
+import {lengthText} from './units.js'
 const {abs,max,min,hypot}=Math
 const V=T.Vector3,$=id=>document.getElementById(id)
 
@@ -39,7 +40,7 @@ function topAt(o,x,z){
 
 // stages[course] supplies {items, loose, height, solid} and, for the
 // kitchen bridge, {bridge, deflect}.
-export function createRescue(stages,send){
+export function createRescue(stages,send,nameOf){
  let live=false,links=[],requests=[],me,own,last=0,rate=0,held=0,expiry=0
  let nearby=[],bridge=[0,0],bend=0,lean=0
  const sets=[]
@@ -124,15 +125,15 @@ export function createRescue(stages,send){
    const pending=requests.find(r=>r.includes(me))
    if(own)option('Detach line','release')
    else if(pending){
-     if(pending[1]===me)option('Accept tow from '+pending[0],'accept',pending[0])
+     if(pending[1]===me)option('Accept tow from '+nameOf(pending[0]),'accept',pending[0])
      option(pending[1]===me?'Decline tow':'Cancel request','release')
    }else{
      const list=anchors[index].map(([x,z],i)=>({i,x,z,d:hypot(x-sim.p.x,z-sim.p.z)}))
      for(const {x,z,d,i} of list.filter(o=>o.d<32).sort((a,b)=>a.d-b.d).slice(0,3)){
        const dir=['N','NE','E','SE','S','SW','W','NW'][(Math.round(Math.atan2(x-sim.p.x,sim.p.z-z)*4/Math.PI)+8)%8]
-       option('Anchor '+dir+' · '+d.toFixed(1)+' m','anchor',i)
+       option('Anchor '+dir+' · '+lengthText(d),'anchor',i)
      }
-     for(const state of states){const [id,x,z]=state;if(state[18]!==2&&state[18]!==5&&state[18]!==10&&state[18]!==12&&id!==me&&hypot(x-sim.p.x,z-sim.p.z)<32)option('Tow driver '+id,'ask',id)}
+     for(const state of states){const [id,x,z]=state;if(state[18]!==2&&state[18]!==5&&state[18]!==10&&state[18]!==12&&id!==me&&hypot(x-sim.p.x,z-sim.p.z)<32)option('Tow '+nameOf(id),'ask',id)}
      if(!group.querySelector('button'))group.append('Move closer to an orange anchor or another driver.')
    }
    option('Right truck','right')
@@ -166,11 +167,11 @@ export function createRescue(stages,send){
    }
    if(now>expiry){
      const pad=document.body.classList.contains('controller'),magnet=own?.[2]===-2
-     $('cableStatus').textContent=own?[magnet?'MAGNET':own[1]?'TOW':'WINCH',own[3].toFixed(1)+' m',!magnet&&Math.round(own[10])+' N',pad?'RB to detach':magnet&&'T to detach'].filter(Boolean).join('  ·  '):''
+     $('cableStatus').textContent=own?[magnet?'MAGNET':own[1]?'TOW':'WINCH',lengthText(own[3]),!magnet&&Math.round(own[10])+' N',pad?'RB to detach':!document.body.classList.contains('touch')&&'T to detach'].filter(Boolean).join('  ·  '):''
    }
    if(own?.[2]===-2&&own[0]===me){
      const h=sim.p.y-sim.height(sim.p.x,sim.p.z)
-     $('cableStatus').textContent=(own[1]?'LIFTING #'+own[1]:own[14]?'ARMED':'STANDBY')+' · '+own[3].toFixed(1)+' m line · '+h.toFixed(1)+' m altitude'
+     $('cableStatus').textContent=(own[1]?'LIFTING '+nameOf(own[1]).toUpperCase():own[14]?'ARMED':'STANDBY')+' · '+lengthText(own[3])+' line · '+lengthText(max(0,h))+' up'
    }
  }
  function drop(pilot){

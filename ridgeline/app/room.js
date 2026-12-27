@@ -165,7 +165,7 @@ export function sharedRoom(room){
  function connect(s,b,index){
    const p=hook(s.state,!!b),q=b?hook(b.state):anchor(index)
    const length=distance(p,q)
-   if(length>35||length<1)return notice(s,'Move within 1–35 m of the hook')
+   if(length>35||length<1)return notice(s,length<1?'Too close to the hook. Move back a little':'Too far from the hook. Move closer')
    release(s)
    if(b)release(b)
    links.push({a:s.id,b:b?.id||0,index,length,rate:0})
