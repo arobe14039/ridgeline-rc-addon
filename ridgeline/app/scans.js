@@ -2,6 +2,7 @@
 // scans.bin holds the Backyard's shapes and scans-desert.bin those of Red Rock
 // Pass; scan-*.webp hold the surfaces.
 import * as T from 'three'
+import {SOFT} from './surface.js'
 const loaded=new Set(),models=new Map()
 const load=file=>globalThis.boot.data(file).then(b=>{
  if(loaded.has(file))return
@@ -39,7 +40,7 @@ export function leafy(m,up=0,bend=0){
         transformed.xz+=${bend.toFixed(3)}*gust*tall*(vec2(.8,.5)*sin(breeze*1.5+root.x*.21+root.z*.17)+vec2(-.3,.45)*sin(breeze*3.7+root.z*.6+position.x*5.)+.25*vec2(sin(breeze*8.+position.z*30.),cos(breeze*7.+position.x*30.)));}
        #endif`)
    }
-   s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
+   s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+SOFT('1.',1.5)).replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
    normal=normalize(normal*faceDirection+${up.toFixed(2)}*(viewMatrix*vec4(0.,1.,0.,0.)).xyz);`)
  }
  m.customProgramCacheKey=()=>'leafy'+up+'/'+bend

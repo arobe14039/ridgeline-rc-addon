@@ -324,6 +324,10 @@ export const sprinkler={x:22,z:-7}
 // Croquet hoops over the lawn paths.
 export const hoops=[[-20,8,.5],[-19,-19,-.6],[19,6,-.4],[20,-19,.7],[-48,56,.9]]
 export const hoopHalf=2.5
+// Paper windmills on sticks, facing the lawn: [x, z]. The washing hangs between the
+// big tree and a post by the east fence.
+export const windmills=[[-38,67],[38,66.5],[-80,86],[-46,-70],[14,-92],[92,-32],[-92,38],[52,93]]
+export const washPost={x:91.5,z:64}
 const beside=(x,z,a,u,v=0)=>[x+cos(a)*u+sin(a)*v,z-sin(a)*u+cos(a)*v]
 export const bannerPosts=[-1,1].map(s=>[4,25+s*(laneHalf+1.8)])
 // Two steps up to the back door.
@@ -334,7 +338,8 @@ export const yardPosts=[
  // The roots stand out at the foot.
  ...trees.flatMap(({x,z,r})=>[[x,z,r,60],[x,z,r*1.3,2.6]]),
  ...hoops.flatMap(([x,z,a])=>[-1,1].map(s=>[...beside(x,z,a,s*hoopHalf),.1,4.4])),
- ...bannerPosts.map(([x,z])=>[x,z,.32,7.4])
+ ...bannerPosts.map(([x,z])=>[x,z,.32,7.4]),
+ ...windmills.map(([x,z])=>[x,z,.17,8]),[washPost.x,washPost.z,.9,38]
 ]
 
 // ---- Surface under the tires ------------------------------------------------------
