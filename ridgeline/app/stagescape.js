@@ -4,7 +4,7 @@
 import * as T from './node_modules/three/build/three.module.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {byCourse} from './stages.js'
-import {reachOf} from './stagekit.js'
+import {reachOf,spot,formAt,domeAt,bendAt} from './stagekit.js'
 import {rockAt} from './boulders.js'
 import {photo,grain} from './surface.js'
 import {scanSet,gather} from './scans.js'
@@ -76,6 +76,34 @@ function stoneShape(o){
  return shaped(P,null,U,I)
 }
 
+// A board that follows a surface. `at(u, t)` is a point on its top, `u0..u1`
+// across the lane and `t0..t1` along it.
+function curved(at,[u0,u1],[t0,t1],U,V,thick,uv){
+ const P=[],W=[],I=[],down=[0,1].map(k=>{
+   const first=P.length/3
+   for(let i=0;i<=V;i++)for(let j=0;j<=U;j++){const u=u0+(u1-u0)*j/U,t=t0+(t1-t0)*i/V,p=at(u,t);P.push(p[0],p[1]-k*thick,p[2]);W.push(...uv(u,t))}
+   for(let i=0;i<V;i++)for(let j=0;j<U;j++){const a=first+i*(U+1)+j,b=a+U+1;k?I.push(a,b,a+1,a+1,b,b+1):I.push(a,a+1,b,a+1,b+1,b)}
+   return first
+ })
+ // Walls around the edge, with corners of their own.
+ const rim=[]
+ for(let j=0;j<U;j++)rim.push([0,j]);for(let i=0;i<V;i++)rim.push([i,U]);for(let j=U;j>0;j--)rim.push([V,j]);for(let i=V;i>0;i--)rim.push([i,0])
+ rim.forEach((a,n)=>{
+   const b=rim[(n+1)%rim.length],k=P.length/3
+   for(const [q,top] of [[a,0],[b,0],[b,1],[a,1]]){const m=(down[top]+q[0]*(U+1)+q[1])*3;P.push(P[m],P[m+1],P[m+2]);const w=m/3*2;W.push(W[w]+top*.01,W[w+1]+top*.01)}
+   I.push(k,k+2,k+1,k,k+3,k+2)
+ })
+ return shaped(P,null,W,I)
+}
+// The skin of something turned on a lathe, down to the deck it stands on.
+function turned(o,from=o.hole,to=o.r,drop=.06){
+ const P=[],n=14
+ for(let i=0;i<=n;i++){const r=from+(to-from)*sin(i/n*PI/2);P.push(new T.Vector2(max(.001,r),max(0,domeAt(o,min(r,o.r-1e-4)))))}
+ if(to===o.r)P.push(new T.Vector2(o.r,-drop))
+ const g=new T.LatheGeometry(P.reverse(),36)
+ g.computeVertexNormals();return g
+}
+
 // `ground` is the course without its trials: that is where the legs stand.
 export function dressTrials(scene,course,ground){
  const kit=byCourse[course],desert=course===0,kitchen=course===1,toys=course===2
@@ -88,6 +116,8 @@ export function dressTrials(scene,course,ground){
  const bark=()=>lib.bark??=photo(mat(0xffffff,{roughness:.96}),{map:picture('photo-bark.webp',true),uv:true,depth:.2})
  const rock=()=>lib.rock??=photo(mat(0xffffff,{roughness:.94}),{map:picture('photo-rock.webp',true),scale:.21,depth:.24})
  const block=()=>lib.block??=photo(mat(0xffffff,{roughness:.96}),{map:picture('photo-concrete.webp',true),scale:.4,depth:.14})
+ const earth=()=>lib.earth??=photo(mat(0xffffff,{roughness:1}),{map:picture('photo-soil.webp',true),scale:.3,depth:.2})
+ const lawn=()=>lib.lawn??=photo(mat(0xffffff,{roughness:1}),{map:picture('photo-grass.webp',true),scale:.3,depth:.2})
  const painted=()=>lib.painted??=grain(mat(0xffffff,{roughness:.42}),{scale:1.6,tone:.05,bump:.004,gloss:.2})
  const candy=()=>lib.candy??=grain(mat(0xffffff,{roughness:.36}),{scale:1.1,tone:.14,bump:.012,gloss:.3})
  const steel=()=>lib.steel??=grain(mat(0xffffff,{metalness:.85,roughness:.36}),{scale:2.6,tone:.05,bump:.002,gloss:.2})
@@ -291,6 +321,51 @@ export function dressTrials(scene,course,ground){
      add(wood(),beam(o.w,.16,o.d-.05,floor(rand()*8),rand()),at,tone([0xb89a6c,0xa98b5e]))
      cube(at,0,-.16,0,.5,.12,.5,0x3a3d40,iron(),.03)
    },
+   none(){},
+   tie:(o,at)=>plank(at,[(rand()-.5)*.1,0,0],o.d,.3,o.w+(rand()-.3)*.3,tone(dark),{cross:true}),
+   slat:(o,at)=>plank(at,[0,0,0],o.d,.2,o.w,tone([0x8f9aa0,0x7f8a90,0x9ba39f]),{cross:true}),
+   // Powder boxes, stacked. Rope handles would be in the way of the tires.
+   dynamite(o,at){
+     const rows=max(1,round(o.thick/.62)),h=o.thick/rows
+     for(let j=0;j<rows;j++){
+       plank(at,[0,-j*h,0],o.d-.06,h-.03,o.w-.06,tone([0xb8925e,0xa98350]),{cross:true})
+       for(const k of [-1,1])cube(at,k*o.w*.32,.006-j*h,0,.14,h-.02,o.d-.02,0x9c2f22,painted(),.01)
+     }
+   },
+   jigsaw(o,at){
+     const color=TOYS[o.tint%5]
+     cube(at,0,0,0,o.w,o.thick,o.d,color,painted(),.05)
+     // A knob to one side and a socket in the top show what it is.
+     add(painted(),new T.CylinderGeometry(.3,.3,o.thick-.02,22).translate(o.w*.5*(o.tint%2?1:-1),-o.thick/2-.01,0),at,color,.92)
+     add(painted(),new T.CylinderGeometry(.26,.26,.012,22).translate(0,.002,0),at,color,.62)
+   },
+   battlement(o,at){
+     cube(at,0,0,0,o.w,.5,o.d,0xd8cfbd,painted(),.05)
+     for(const k of [-1,1])cube(at,k*o.w*.3,-.5,0,.6,.4,o.d-.12,0xb9ae99,painted(),.03)
+     for(const u of [-.25,.25])cube(at,u*o.w,.004,0,.03,.02,o.d-.1,0xa79c86,painted(),.005)
+   },
+   cake(o,at){
+     cube(at,0,0,0,o.w,.16,o.d,0xf3c3cf,candy(),.07);cube(at,0,-.16,0,o.w-.1,o.thick*.42,o.d-.06,0xc98f4e,crumb(),.03)
+     cube(at,0,-.16-o.thick*.42,0,o.w-.06,.07,o.d-.03,0xfff2df,candy(),.02);cube(at,0,-.23-o.thick*.42,0,o.w-.1,max(.1,o.thick*.4),o.d-.06,0xb87f42,crumb(),.03)
+   },
+   xylophone(o,at){
+     const n=max(1,round(o.d/.8)),s=o.d/n
+     for(let i=0;i<n;i++){
+       cube(at,0,0,(i+.5)*s-o.d/2,o.w-.04,.16,s-.07,TOYS[(o.tint+i)%5],painted(),.05)
+       for(const k of [-1,1])add(steel(),new T.CylinderGeometry(.08,.08,.03,12).translate(k*(o.w/2-.3),.01,(i+.5)*s-o.d/2),at,0xd9b45a)
+     }
+     for(const k of [-1,1])cube(at,k*(o.w/2-.55),-.16,0,.26,max(.12,o.thick-.16),o.d,0xe7bf87,oak(),.03)
+   },
+   shingle(o,at){
+     const n=max(1,round(o.w/.7)),s=o.w/n
+     for(let i=0;i<n;i++)cube(at,(i+.5)*s-o.w/2,-rand()*.012,0,s-.035,.12,o.d,tone([0x6b4a3c,0x7a5545,0x5d4338,0x84604f]),block(),.02)
+     cube(at,0,-.13,0,o.w-.1,max(.1,o.thick-.13),o.d-.1,tone(dark),wood(),.02)
+   },
+   skin(o,at){
+     cube(at,0,0,0,o.w-.5,.06,o.d-.4,0x23242a,foam(),.02)
+     for(const k of [-1,1]){cube(at,k*(o.w/2-.13),.03,0,.26,.2,o.d,TOYS[o.tint%5],candy(),.08);cube(at,0,.03,k*(o.d/2-.1),o.w,.2,.2,TOYS[o.tint%5],candy(),.08)}
+     for(const k of [-1,1])for(const e of [-1,1])add(steel(),new T.CylinderGeometry(.07,.07,o.thick,10).translate(k*(o.w/2-.2),-o.thick/2,e*(o.d/2-.2)),at,0xb9bec2)
+   },
    storybook:(o,at)=>{
      const color=TOYS[o.tint%5]
      cube(at,0,0,0,o.w,.1,o.d,color,painted(),.03);cube(at,.1,-.1,0,o.w-.4,.34,o.d-.3,0xfff0d0,painted(),.01);cube(at,0,-.44,0,o.w,.1,o.d,color,painted(),.03);cube(at,-o.w/2+.08,-.02,0,.16,.5,o.d,color,painted(),.05)
@@ -314,6 +389,11 @@ export function dressTrials(scene,course,ground){
      for(const e of [-1,1])add(painted(),cap(o.r,e*L/2),at,color,.8)
      return
    }
+   const metal={pipe:0xb87b4e,wire:0xd9dde0,rung:0xc4c9cc,steelbar:0xc9ced2}[o.look]
+   if(metal||o.look==='coil'){
+     add(metal?steel():painted(),pipe(o.r,L,18),at,metal??TOYS[o.tint%5]);for(const e of [-1,1])add(metal?steel():painted(),cap(o.r,e*L/2),at,metal??TOYS[o.tint%5],.7)
+     return
+   }
    if(o.look==='drum'){
      add(painted(),pipe(o.r-.03,L,32),at,TOYS[o.tint%5])
      for(const e of [-1,1]){add(painted(),pipe(o.r,.22,32),at.clone().multiply(shift(e*(L/2-.11),0,0)),0xfaf3e2);add(painted(),cap(o.r-.02,e*L/2),at,0xf6ecd4)}
@@ -329,10 +409,74 @@ export function dressTrials(scene,course,ground){
    add(bark(),g,at,desert?tone([0x9a7452,0x86633f]):tone([0x8a6d50,0x75604a]))
    for(const e of [-1,1])add(ends(),cap(o.r,e*L/2),at)
  }
- const stones={sandstone:[()=>rock(),[0xb5613f,0xa4543a,0xc67a4e]],stone:[()=>rock(),[0x9a958a,0x857f75,0xb0a797]],potato:[()=>candy(),[0x4a2614,0x5a3019,0x3d1f10]],marble:[()=>candy(),[0x4f9ad6,0xe25b4a,0xf1bf3c,0x63b56c]]}
+ // Surfaces that bend or roll. Each is cut from the function the tires feel.
+ function surface(o){
+   const arc=o.type==='arc',half=o.w/2,thick=o.thick
+   const at=arc?(u,t)=>{const p=bendAt(o,t/o.d+.5,u);return [p.x,p.y,p.z]}:(u,t)=>{const [x,z]=spot(o,u,t);return [x,o.y+formAt(o,u,t),z]}
+   const lift=h=>(u,t)=>{const p=at(u,t);p[1]+=h;return p}
+   // Planks across the lane that follow it.
+   const planks=(size,gap,colors,material=wood(),deep=.17)=>{
+     const n=max(1,round(o.d/size)),s=o.d/n
+     for(let i=0;i<n;i++){
+       const t=(i+.5)*s-o.d/2,cut=floor(rand()*8),v=rand(),h=-rand()*.012
+       add(material,curved(lift(h),[-half+rand()*.05,half-rand()*.05],[t-s/2+gap/2,t+s/2-gap/2],8,2,deep,(u,q)=>[(cut+.5+(q-t)/s*.9)/8,u/24+v]),null,tone(colors),.84+rand()*.26)
+     }
+     for(const k of [-1,1])add(wood(),curved(lift(-deep-.005),[k*(half-.45)-.12,k*(half-.45)+.12],[-o.d/2,o.d/2],1,ceil(o.d/.7),.16,(u,t)=>[.3+u/8,t/24]),null,tone(dark))
+   }
+   const whole=(material,color,{shade=1,deep=thick,scale=.2}={})=>add(material,curved(at,[-half,half],[-o.d/2,o.d/2],arc?6:20,ceil(o.d*(arc?1.6:3)),deep,(u,t)=>[u*scale,t*scale]),null,color,shade)
+   const line=(u,wide,color,material=painted(),{t0=-o.d/2,t1=o.d/2,h=.012}={})=>add(material,curved(lift(h),[u-wide/2,u+wide/2],[t0,t1],1,ceil((t1-t0)*2),.03,(a,b)=>[a,b*.2]),null,color)
+   if(arc){
+     if(o.look==='raceway'){
+       whole(painted(),0xff5a10,{deep:.18});for(const k of [-1,1])line(k*(half-.14),.28,0xf6efe0,painted(),{h:.03})
+       for(let t=-o.d/2+.6;t<o.d/2-1;t+=2)line(0,.16,0xf6efe0,painted(),{t0:t,t1:t+1})
+     }else{
+       planks(o.look==='beech'?.86:.98,.05,o.look==='beech'?[0xeac793,0xdfb67c,0xf2d5a6]:greys,o.look==='beech'?oak():wood())
+       // Edge boards show the way round from a distance.
+       for(const k of [-1,1])add(wood(),curved(lift(.05),[k*(half-.1)-.1,k*(half-.1)+.1],[-o.d/2,o.d/2],1,ceil(o.d/.7),.24,(u,t)=>[.6+u/8,t/24]),null,kitchen?0xc98f55:tone(dark))
+     }
+     return
+   }
+   const looks={
+     sluice(){
+       whole(iron(),0x8c8378,{deep:.1});for(let t=-o.d/2+.8;t<o.d/2-.5;t+=1.1)add(wood(),curved(lift(.035),[-half*.55,half*.55],[t,t+.16],8,1,.05,(u,q)=>[.2+q/8,u/24]),null,tone(dark))
+       for(const k of [-1,1])add(wood(),curved(lift(.08),[k*(half-.09)-.09,k*(half-.09)+.09],[-o.d/2,o.d/2],1,ceil(o.d*2),.42,(u,t)=>[.4+u/8,t/24]),null,tone(greys))
+     },
+     guttering(){
+       whole(painted(),0x41494f,{deep:.12});for(const k of [-1,1])line(k*(half-.1),.2,0x565f66,painted(),{h:.05})
+       for(let t=-o.d/2+1.5;t<o.d/2-1;t+=3)add(steel(),curved(lift(.02),[-half,half],[t,t+.2],12,1,.04,(u,q)=>[u,q]),null,0xb9bec2)
+     },
+     spoil(){whole(earth(),0xb07650,{deep:.34})},
+     rubble(){whole(rock(),0xb5613f,{deep:.4})},
+     turf(){whole(lawn(),0x5d6b3c,{deep:.1});add(earth(),curved(lift(-.1),[-half+.02,half-.02],[-o.d/2,o.d/2],8,ceil(o.d*2),.24,(u,t)=>[u*.2,t*.2]),null,0x6a4f38)},
+     eggtray(){whole(crumb(),0x8f8778,{deep:.14})},
+     tent(){
+       const n=5,s=o.w/n;for(let i=0;i<n;i++)add(foam(),curved(at,[-half+i*s,-half+(i+1)*s],[-o.d/2,o.d/2],4,ceil(o.d*2),.08,(u,t)=>[u*.3,t*.3]),null,i%2?0xf6efe0:0xd8402f)
+     },
+     ruled(){add(ruler(),curved(at,[-half,half],[-o.d/2,o.d/2],2,ceil(o.d*4),.2,(u,t)=>[(t+o.d/2)/o.d,1-(u+half)/o.w]),null)}
+   }
+   looks[o.look]?looks[o.look]():planks(o.rail?1.1:.8,.045,o.look==='sleeper'?dark:greys)
+ }
+ // Round things to climb: [profile from the middle to the rim, material, color].
+ function dome(o){
+   const at=shift(o.x,o.y,o.z).multiply(new T.Matrix4().makeRotationY(o.tint)),part=(material,color,from,to,shade)=>add(material,turned(o,from,to),at.clone(),color,shade)
+   if(o.look==='keg'){
+     part(wood(),0x6b4a30);add(iron(),new T.CylinderGeometry(.11,.11,.03,16).translate(0,o.h+.012,0),at.clone(),0x3a3532);for(const h of [.3,.75]){const r=o.r*(1-(h)**o.edge*.12)+.012;add(iron(),new T.CylinderGeometry(r,r,.07,36,1,true).translate(0,o.h*(h*.72),0),at.clone(),0x4b4641)}
+   }else if(o.look==='plate'){part(candy(),0xf6f3ea,0,o.r*.86);part(candy(),0x35609a,o.r*.86,o.r)}
+   else if(o.look==='bowl'){
+     const color=[0x3f7f8f,0xd9763f,0xe9dcc0][o.tint%3];part(candy(),color,0,o.r);add(candy(),new T.CylinderGeometry(o.r*.34,o.r*.42,.07,30).translate(0,o.h-.012,0),at.clone(),color,.86)
+   }else if(o.look==='stump'){part(bark(),0x8a6d50,o.r*.55,o.r);add(ends(),new T.CircleGeometry(o.r*.9,34).rotateX(-PI/2).translate(0,o.h*.985+.012,0),at.clone(),0xcdb08c)}
+   else if(o.look==='ball'){const color=TOYS[o.tint%5];part(candy(),color,0,o.r);add(painted(),new T.TorusGeometry(o.r*.72,.035,6,36).rotateX(PI/2).translate(0,domeAt(o,o.r*.72),0),at.clone(),0xfaf3e2)}
+   else if(o.look==='tyre'){
+     part(foam(),0x2b2b2c,o.hole,o.r)
+     for(let i=0;i<26;i++){const a=i*PI/13,m=o.r*.86;add(foam(),new T.BoxGeometry(.3,.05,.12).rotateZ(-.7).translate(m,domeAt(o,m)+.01,0).rotateY(a),at.clone(),0x1d1d1e)}
+   }
+ }
+ const stones={sandstone:[()=>rock(),[0xb5613f,0xa4543a,0xc67a4e]],stone:[()=>rock(),[0x9a958a,0x857f75,0xb0a797]],chocolate:[()=>candy(),[0x4a2614,0x5a3019,0x3d1f10]],marble:[()=>candy(),[0x4f9ad6,0xe25b4a,0xf1bf3c,0x63b56c]]}
  for(const o of kit.pieces){
    if(o.type==='rock'){const [m,colors]=stones[o.look];add(m(),stoneShape(o),shift(o.x,o.base,o.z),colors[floor(o.tone*colors.length)],.85+rand()*.25);continue}
    if(o.type==='bar'){bar(o);continue}
+   if(o.type==='arc'||o.type==='sheet'){surface(o);continue}
+   if(o.type==='dome'){dome(o);continue}
    if(o.type==='tip'){
      own=new Map()
      drawn[o.look]({...o,rise:0,bank:0},new T.Matrix4())

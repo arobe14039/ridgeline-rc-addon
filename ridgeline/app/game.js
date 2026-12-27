@@ -2,9 +2,9 @@ import {reconcile,advancePeer,corrections} from './network.js'
 const network=corrections()
 let epoch=0,networkLead=0
 import {buildLab,stations,Recorder} from './lab.js'
-import {clearDistance,overhead} from './camera.js'
+import {blocked,createCrane} from './camera.js'
 const recorder=new Recorder()
-let boom=Infinity,reverse=0,heading=0
+let reverse=0,heading=0
 import {diagnostics,routes as benchmarks} from './metrics.js'
 import {driver as testDriver} from './benchmark.js'
 import {guest,localPlayers} from './split.js'
@@ -576,7 +576,7 @@ function teleport(point,recovered=false){
    sim.wheels.forEach(w=>w.load=w.spin=0)
  }
  x=sim.p.x;z=sim.p.z;a=sim.yaw
- recorder.reset();$('labHud').textContent='';boom=Infinity;reverse=0;heading=a;stuntView=0
+ recorder.reset();$('labHud').textContent='';crane.reset();reverse=0;heading=a;stuntView=0
  level=cameraHeight=sim.p.y;speed=accumulator=orbit=tilt=0
 }
 // After a crash: back in the air at the last ring of a run, or to the runway.
@@ -596,7 +596,7 @@ function strikeBoard(o){
  const near=1-hypot(o.x-sim.p.x,o.z-sim.p.z)/26
  if(near<=0)return
  if(o.note!==undefined)sound.note?.(60+12*Math.floor(o.note/7)+WHITE[o.note%7],.2*near)
- else if(o.mode!=='bob'&&o.look!=='sponge')sound.knock(o.mode==='fall'?'wood':'metal',4*near)
+ else if(o.mode!=='bob'&&!['sponge','skin'].includes(o.look))sound.knock(o.mode==='fall'?'wood':'metal',4*near)
 }
 function recover(reset=false){
  if(racing.recover())return
@@ -1646,7 +1646,10 @@ function hud(){
  if(atlas.open)drawMap()
 }
 
-const lookTarget=new V(),stuntSpot=new V()
+const lookTarget=new V(),stuntSpot=new V(),crane=createCrane(),filmed=new V()
+// Is a point inside the ground, a deck, a thick post or a loose object?
+const hidden=(x,y,z)=>(course===2?blocked(x,y,z):terrainHeight(x,z,y,.15)>y-.15)||!!debris?.hides(x,y,z)||
+ !!fixed?.near(x,z)?.some(o=>o.r>=.3&&y>o.y0&&y<o.y1&&(x-o.x)**2+(z-o.z)**2<(o.r+.1)**2)
 let stuntView=0,rushing=0
 let lastHud=-Infinity,last=performance.now(),cameraHeight=sim.p.y
 const hints=$('hints')
@@ -2188,11 +2191,6 @@ function frame(now){
  keepCameraInside()
  if(course!==2){
    cam.position.y=max(cam.position.y,terrainHeight(cam.position.x,cam.position.z)+.55)
-   // Lift the chase camera over ridgelines between the lens and truck.
-   for(let f=.2;f<1;f+=.1){
-    const obstruction=terrainHeight(x+(cam.position.x-x)*f,z+(cam.position.z-z)*f)
-    cam.position.y=max(cam.position.y,y+.25+(obstruction-y+.12)/f)
-   }
  }
  const lead=close?0:2-3.2*reverse
  lookTarget.set(x-lead*sin(t),y+(close?.26:view===2?.16:selection===3?.28:selection===MIDGET?.36:selection===SUBARU?.42:selection===SPORTSMAN?.4:selection===KDX?.45:selection===TALL?.8:far?.5:course?.83:.48),z-lead*cos(t))
@@ -2219,13 +2217,15 @@ function frame(now){
    lookTarget.set(x,y-min(line+.7,y-terrainHeight(x,z))*.48,z)
  }
  cameraGrounded=cam.position.y>wantedHeight+.001
- if(course===2&&stuntView<.1||overhead[course]){
-   const pivot=stuntSpot.set(x,sim.p.y+.46,z)
-   const clear=clearDistance(pivot,cam.position,debris?.hides,overhead[course])
-   boom=clear<boom?clear:boom+(clear-boom)*(1-Math.exp(-dt*5))
-   cam.position.lerp(pivot,1-boom/max(.001,pivot.distanceTo(cam.position)))
-   lookTarget.lerp(pivot,max(0,1-boom/3))
- }
+ if(stuntView<.1){
+   // Nothing may stand between the lens and the vehicle.
+   const pivot=stuntSpot.set(x,sim.p.y+.46,z),length=pivot.distanceTo(cam.position)
+   if(hypot(x-filmed.x,z-filmed.z)>3)crane.reset()
+   filmed.copy(sim.p)
+   const kept=crane.place(pivot,cam.position,sim.v,dt,hidden)*length
+   // Aim closer to the vehicle from high above or close by.
+   lookTarget.lerp(pivot,max(0,1-kept/3,min(.75,abs(crane.up)*.9)))
+ }else crane.reset()
  cam.lookAt(lookTarget)
  if(karting){const j=things.shake(dt);if(j)cam.rotateZ(j*.09*sin(now*.055)).rotateX(j*.07*sin(now*.043))}
  // Lean a little with the plane.

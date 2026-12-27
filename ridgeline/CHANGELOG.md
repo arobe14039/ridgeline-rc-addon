@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.105.0
+## 1.106.0
 
 **Backyard Supercross, a new track built for races.**
 
@@ -8,6 +8,19 @@
 - A stump splits the road. Go left for item boxes, or right for a boost pad and a ramp.
 - Garden gnomes and rubber ducks watch from wooden stands, and hop as you come past. A sprinkler sweeps over the lawn, ducks drift round a paddling pool, and flags, grass and butterflies move in the wind.
 - The Backyard Scramble stays in free roam, with its time trial and best times.
+
+## 1.105.0
+
+**New layouts for all twelve offroad trials, with obstacles you will not see twice on a course, and a camera that never loses you.**
+
+- No more 90 degree turns. Every trial now sweeps through wide, banked bends that you can drive without stopping.
+- More than 30 new obstacles. No two trials on a course share the same set:
+  - Red Rock Pass: railway ties, an ore sluice, spoil heaps and powder kegs on Prospector’s Trail; a twisted span, humped rails and a swaying rope bridge on Broken Trestle; twin tree trunks and a rubble ridge on Devil’s Ladder.
+  - Kitchen: an egg tray and stacked plates on Chopping Block; copper pipes, upturned bowls and a wire rack on Sink or Swim; a steel ladder, chocolate rocks and cake steps on Tower of Books.
+  - Playroom: a wavy ruler, balls and jigsaw pieces on Toy Box Trail; a xylophone, trampolines, a tent and spring coils on Shelf Life; uneven block towers and castle battlements on Block Party.
+  - Backyard: tree stumps, slats and tyres on Timber Yard; grass moguls, a gutter and pipe rungs on Frame Twister; a shingle roof to come down on The Widowmaker.
+- The camera rises over anything between it and your vehicle, and starts before a steep way down begins. It goes round thick posts. This works in free roam and races too.
+- Medal times fit the new layouts, and trial times start fresh.
 
 ## 1.104.0
 
