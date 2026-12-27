@@ -85,6 +85,7 @@ import {supportPacked,usePacked,isPacked,loadPacked,picture as scenery} from './
 import {describe,suggest,isTight,below,createGovernor,createSentinel} from './device.js'
 import {free} from './memory.js'
 import {splitLarge} from './cull.js'
+import {simplifyFar,farSamples} from './distance.js'
 import {createCrowd} from './crowd.js'
 import {driverOf} from './motorbike.js'
 import {STEP,collideRigs,supportOnRigs} from './physics.js'
@@ -2257,12 +2258,13 @@ function frame(now){
    stats.trace.push([ticks,segment,gas,steering,+!!brake,airPitch,input.lift||0,x,sim.p.y,z,...cam.position.toArray(),...cam.quaternion.toArray()].map(round))
  }
  crowd.update(others.values(),cam.position,quality.crowd)
+ simplifyFar(scene,cam.position,quality.ground)
  gl.info.reset()
  if(now-lastHud>=50||now<lastHud){hud();lastHud=now}
  // A course that is loading has to be drawn, so it goes first.
  if(builder.on&&!arrival)builder.render(dt)
  else{
-   const settle=arrival&&showAll(scene,trials.samples())
+   const settle=arrival&&showAll(scene,[...trials.samples(),...farSamples(scene,quality.ground)])
    drawCourse()
    if(arrival){settle();arrival.frames++}
  }
@@ -2291,7 +2293,7 @@ performance.measure('rc.shaders','shader-start')
 // The whole course once, still covered. Otherwise each part would go to the
 // graphics chip when it first comes into view, which jerks at speed.
 {
- const settle=showAll(scene,trials.samples())
+ const settle=showAll(scene,[...trials.samples(),...farSamples(scene,quality.ground)])
  drawCourse();settle()
 }
 gl.info.autoReset=false
