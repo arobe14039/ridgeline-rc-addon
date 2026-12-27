@@ -8,7 +8,7 @@ const EAST=-PI/2,WEST=PI/2,NORTH=0,SOUTH=PI
 
 const skins={
  desert:{deck:'plank',beam:'sleeper',step:'slab',bar:'log',rock:'sandstone',tray:'sandbed',tip:'plank',bend:'plank'},
- kitchen:{deck:'board',beam:'ruler',step:'book',bar:'pin',drum:'can',rock:'chocolate',tray:'traybake',tip:'board',bend:'beech'},
+ kitchen:{deck:'board',beam:'ruler',step:'book',bar:'pin',drum:'can',rock:'chocolate',tray:'traybake',tip:'chopping',bend:'beech'},
  toys:{deck:'rulerwood',beam:'track',step:'block',bar:'crayon',drum:'drum',rock:'marble',tray:'crate',tip:'rulerwood',bend:'raceway'},
  yard:{deck:'board',beam:'timber',step:'cinder',bar:'log',rock:'stone',tray:'pallet',tip:'ply',bend:'board'}
 }
