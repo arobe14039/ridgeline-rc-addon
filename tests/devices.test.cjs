@@ -15,6 +15,7 @@ const url=process.env.GAME_URL||'http://localhost:3000',only=process.env.ONLY?.s
    await page.route('**/game.js',async r=>{const response=await r.fetch();await r.fulfill({response,body:await response.text()+`
 window.go=i=>socket.send(JSON.stringify({revision:arrival?.room.revision??revision,course:i}))
 window.pickLevel=setGraphics
+window.vehicleCount=fleet.length;window.drive=i=>{choose(i);return selection}
 window.look=()=>({course,busy:!!arrival||joining,preset,choice:picked,built:stages.map((s,i)=>+(i?!!s:!!rockHeight)).join(''),textures:gl.info.memory.textures,geometries:gl.info.memory.geometries,limit:gl.capabilities.maxTextureSize,note:document.querySelector('#cableStatus').textContent})
 const loser=gl.getContext().getExtension('WEBGL_lose_context');window.context=()=>loser`})})
    if(route)await route(page)
@@ -107,10 +108,14 @@ const loser=gl.getContext().getExtension('WEBGL_lose_context');window.context=()
      const profile={viewport:{width:960,height:540},userAgent:'Mozilla/5.0 (SMART-TV; LINUX; Tizen 7.0) AppleWebKit/537.36 (KHTML, like Gecko) 94.0.4606.31/7.0 TV Safari/537.36'}
      const page=await open({profile,path:'/?room=tv-'+Date.now()+'&course=4',init:()=>{
        for(const name of ['toReversed','toSorted','toSpliced','findLast','findLastIndex','with'])delete Array.prototype[name]
-       delete Object.groupBy;delete Map.groupBy;delete AbortSignal.timeout;delete window.structuredClone;delete window.requestIdleCallback;delete Promise.withResolvers
+       delete CanvasRenderingContext2D.prototype.roundRect;delete Object.groupBy;delete Map.groupBy;delete AbortSignal.timeout;delete window.structuredClone;delete window.requestIdleCallback;delete Promise.withResolvers
        localStorage.rig='sportsman-570'}})
      const s=await page.evaluate(()=>look())
      assert.deepEqual([s.course,s.preset,s.limit],[4,'low',1024])
+     // Every vehicle and course can be built with what such a browser has.
+     for(let i=0;i<await page.evaluate(()=>vehicleCount);i++)assert.equal(await page.evaluate(i=>drive(i),i),i)
+     for(const i of [2,0,1])await visit(page,i)
+     assert.deepEqual(errors,[])
      await page.context().close()
    }
  }
