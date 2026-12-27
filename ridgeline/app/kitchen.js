@@ -14,6 +14,7 @@ import {bakery} from './bakes.js'
 import {bringToLife} from './life.js'
 import {simmer} from './simmer.js'
 import {airClock} from './clutter.js'
+import {papercraft} from './papercraft.js'
 import {kitchenRoom,pendants} from './kitchenroom.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
@@ -317,7 +318,7 @@ export function buildKitchen(){
    })
  }
  const trialScene=dressTrials(scene,1,(x,z)=>byCourse[1].without(()=>solid(x,z,-Infinity)))
- const life=bringToLife({scene,larder,add,mat,paint,rand,ground:solid}),cook=simmer({scene,mat,paint,rand,ground:solid})
+ const life=bringToLife({scene,larder,add,mat,paint,rand,ground:solid}),cook=simmer({scene,mat,paint,rand,ground:solid}),turn=papercraft({scene,mat,paint,rand,add,box,ground:solid,shade})
  // Batch static geometry by material to keep draw calls down.
  for(const [m,parts] of batches){
    const item=new T.Mesh(mergeGeometries(parts),m)
@@ -343,7 +344,7 @@ export function buildKitchen(){
  return {scene,height,solid,loose,props,train:life.train,movers:life.movers,bridge,deflect,update(dt,x=0,z=0){
    // Keep shadow resolution local even at the far corners.
    follow(sun,x,z,-19,22,-20)
-   time+=dt;trialScene.update();settle(solid);larder.settle(solid);life.update(dt,x,z);cook(airClock());room(time)
+   time+=dt;trialScene.update();settle(solid);larder.settle(solid);life.update(dt,x,z);cook(airClock());turn(airClock());room(time)
    flecks.position.set(.55*sin(time*.43),.28*sin(time*.65),.24*cos(time*.61))
  }}
 }

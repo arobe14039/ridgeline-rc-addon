@@ -3,10 +3,10 @@ import * as T from './node_modules/three/build/three.module.js'
 import {cupBounds,cupPath,cookies,waffles,arches,dishes,fruit,bowls,jars,towers,pins,highRoad} from './tabletop.js'
 import {poles} from './props.js'
 import {stock} from './pantry.js'
-const {sin,cos,PI}=Math
+const {sin,cos,PI,max,min,hypot}=Math
 
 export function furnish({ground,lamplit,shadow,part,endPart,scene,patches,box,mat,add,paint,ring,cylinder,shade,foil,cream,card,dark,red,blue,yellow,rand,larder,bakes}){
- const porcelain=mat(0xfff8df,{roughness:.17}),ink=mat(0x15395a),mint=mat(0x73cbbb,{roughness:.23})
+ const porcelain=mat(0xfff8df,{roughness:.17}),ink=mat(0x1f6a72),mint=mat(0x73cbbb,{roughness:.23})
  const orange=mat(0xfa5617),rubber=mat(0x1d2224),steel=mat(0xb1b9b9,{metalness:.72,roughness:.32})
  const glow=mat(0xffefb2,{emissive:0xffab49,emissiveIntensity:2.1})
  const colors=[red,blue,yellow,mint]
@@ -30,6 +30,25 @@ export function furnish({ground,lamplit,shadow,part,endPart,scene,patches,box,ma
    for(let i=0;i<w;i+=3){c.fillRect(i,0,1,h);c.fillRect(0,i,w,1)}
  })
  cloth.repeat.set(2,6)
+ // Flour: hollows turn violet, crests warm, and somebody has driven here before.
+ function dusted(g,data,cols,rows){
+   const color=new Float32Array(data.length),far=9,y=(i,j)=>data[(max(0,min(rows-1,j))*cols+max(0,min(cols-1,i)))*3+1],smooth=v=>{v=max(0,min(1,v));return v*v*(3-2*v)}
+   const tracks=[t=>[-54+30*t,-20+5*sin(t*7)],t=>[-37+4.6*sin(t*5),-46+42*t]],marks=new Float32Array(cols*rows)
+   for(const track of tracks)for(let n=0;n<=900;n++){
+     const [x,z]=track(n/900),[X,Z]=track((n+1)/900),l=hypot(X-x,Z-z)
+     for(const s of [-1,1]){
+       const u=(x-s*(Z-z)/l*.92-data[0])/.2,v=(z+s*(X-x)/l*.92-data[2])/.2
+       for(let j=Math.floor(v)-1;j<v+2;j++)for(let i=Math.floor(u)-1;i<u+2;i++)if(i>=0&&j>=0&&i<cols&&j<rows)marks[j*cols+i]=max(marks[j*cols+i],1-smooth(hypot(i-u,j-v)/1.7))
+     }
+   }
+   for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+     let around=0
+     for(let k=0;k<8;k++)around+=y(i+Math.round(far*cos(k*PI/4)),j+Math.round(far*sin(k*PI/4)))/8
+     const k=j*cols+i,low=smooth((around-y(i,j)+.12)/.75),shade=min(1,low*.75+marks[k]*.6)
+     color.set([1-.30*shade,.965-.36*shade,.9-.12*shade],k*3)
+   }
+   g.setAttribute('color',new T.BufferAttribute(color,3))
+ }
  // Print the curbs, skid marks and racing line from the suspension path.
  const race=paint(cupBounds.w*28,cupBounds.d*28,(c,w,h)=>{
    c.translate(w/2,h/2);c.scale(28,28);c.translate(-cupBounds.x,-cupBounds.z)
@@ -81,7 +100,7 @@ export function furnish({ground,lamplit,shadow,part,endPart,scene,patches,box,ma
  })
  race.flipY=false;race.anisotropy=8
  const road=lamplit(grain(mat(0xffffff,{map:race,roughness:.8,alphaTest:.5}),{scale:4.6,tone:.1,bump:.016,gloss:.2,vary:true}))
- const surfaces=[mat(0xfff5e5,{map:speckle,bumpMap:speckle,bumpScale:.033,roughness:.97}),road,
+ const surfaces=[mat(0xfff5e5,{map:speckle,bumpMap:speckle,bumpScale:.02,roughness:.97,vertexColors:true}),road,
    mat(0xffffff,{map:cloth,bumpMap:cloth,bumpScale:.048})]
  patches.forEach(({x,z,w,d,cols,rows,data},i)=>{
    const g=new T.PlaneGeometry(w,d,cols,rows)
@@ -89,6 +108,7 @@ export function furnish({ground,lamplit,shadow,part,endPart,scene,patches,box,ma
    const uv=g.attributes.uv
    for(let k=0;k<uv.count;k++)uv.setY(k,1-uv.getY(k))
    g.computeVertexNormals()
+   if(i===0)dusted(g,data,cols+1,rows+1)
    const item=new T.Mesh(g,surfaces[i])
    item.position.y=.012;item.castShadow=item.receiveShadow=true
    scene.add(item)
