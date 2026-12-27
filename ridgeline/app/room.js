@@ -14,7 +14,8 @@ const stages=[null,
  {items,sample:(x,z)=>fixed(x,z,-Infinity),slabs:kitchenSlabs,origin:-128,pitch:.5,count:512,outside:offTable},
  {items:playItems,sample:(x,z)=>playHeight(x,z,1.5,-Infinity),slabs:playSlabs,origin:-153.6,pitch:.6,count:512,outside:(x,z)=>offRoom(x,z,.4)}
 ]
-const grounds=[]
+// Per runtime: its shapes cannot be used in another.
+const surfaces=new WeakMap()
 // Sampled from buildWorld to avoid blocking every room on first anchor use.
 export const rockLevels=[-0.46786,0.50742,5.27561,1.7793,7.73685,7.63393,5.29875,5.10147,19.36692,-0.82958]
 const round=n=>Math.round(n*1000)/1000
@@ -37,7 +38,9 @@ const send=(s,msg)=>{if(s.readyState===1)s.send(JSON.stringify(msg))}
 // Fixed terrain samples are shared between rooms, but the bodies are not.
 async function kitchenWorld(course=1){
  const stage=stages[course]
- const {J,world,bodies,pos,rot}=await createWorld(true)
+ const {J,world,bodies,pos,rot,leave}=await createWorld(true)
+ if(!surfaces.has(J))surfaces.set(J,[])
+ const grounds=surfaces.get(J)
  const all=new Set(),cars=new Map(),shapes=new WeakMap()
  const tmp=new J.Vec3()
  function create(shape,x,y,z,type,mass=1,angle=0){
@@ -131,6 +134,7 @@ async function kitchenWorld(course=1){
  return {step,snapshot,dispose(){
    for(const b of all)remove(b)
    for(const obj of [tmp,pos,rot,world])J.destroy(obj)
+   leave()
  }}
 }
 export {kitchenWorld}
