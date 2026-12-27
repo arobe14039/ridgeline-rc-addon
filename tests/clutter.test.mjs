@@ -129,3 +129,28 @@ test('groceries stay put until hit, then move and settle',async()=>{
    }
  }finally{world.dispose()}
 })
+
+test('the tea things stand still on the folds of the tablecloth',async()=>{
+ const specs=loose.filter(o=>o.x>43&&o.x<56&&o.z> -42&&o.z< -6),world=await createDebris(specs.map(spec=>({spec})),{ground:live,posts})
+ try{
+   assert.ok(specs.length>10)
+   const truck={id:'self',own:true,model:fleet[0],p:new V(),q:new Q(),yaw:0,v:new V(),omega:new V()}
+   for(const item of world.items){
+     // Beside the cloth: near enough to wake them, too far to touch.
+     truck.p.set(57.4,.9,item.p.z)
+     for(let k=0;k<90;k++)world.update(1/30,[truck])
+     assert.ok(item.p.distanceTo(item.home.p)<.2,`${item.spec.id} moved ${item.p.distanceTo(item.home.p).toFixed(2)}`)
+   }
+ }finally{world.dispose()}
+})
+
+test('the ants walk from the edge of the counter to the cake, round everything',()=>{
+ const {ants}=workshopLife,cake=clutter.find(([id])=>id==='carrotcake')
+ assert.equal(ants[0][0],60)
+ assert.ok(hypot(ants.at(-1)[0]-cake[1],ants.at(-1)[1]-cake[2])<6)
+ for(let i=1;i<ants.length;i++)for(let k=0;k<=1;k+=.1){
+   const [a,b]=ants.slice(i-1,i+1),x=a[0]+(b[0]-a[0])*k,z=a[1]+(b[1]-a[1])*k
+   assert.ok(height(x,z)<.8)
+   for(const o of [...debris[1],...posts])assert.ok(hypot(o.x-x,o.z-z)>.3+(o.shapes?.[0][0]==='box'?1:o.wide??o.r??.3)*.8,`${o.id??o.kind} ${o.x},${o.z}`)
+ }
+})
