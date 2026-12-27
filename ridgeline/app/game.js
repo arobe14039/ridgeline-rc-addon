@@ -1650,7 +1650,7 @@ function hud(){
  if(atlas.open)drawMap()
 }
 
-const lookTarget=new V(),stuntSpot=new V(),crane=createCrane(),seen=new V()
+const lookTarget=new V(),stuntSpot=new V(),crane=createCrane(),filmed=new V()
 // Is a point inside the ground, a deck, a thick post or a loose object?
 const hidden=(x,y,z)=>(course===2?blocked(x,y,z):terrainHeight(x,z,y,.15)>y-.15)||!!debris?.hides(x,y,z)||
  !!fixed?.near(x,z)?.some(o=>o.r>=.3&&y>o.y0&&y<o.y1&&(x-o.x)**2+(z-o.z)**2<(o.r+.1)**2)
@@ -2224,8 +2224,8 @@ function frame(now){
  if(stuntView<.1){
    // Nothing may stand between the lens and the vehicle.
    const pivot=stuntSpot.set(x,sim.p.y+.46,z),length=pivot.distanceTo(cam.position)
-   if(hypot(x-seen.x,z-seen.z)>3)crane.reset()
-   seen.copy(sim.p)
+   if(hypot(x-filmed.x,z-filmed.z)>3)crane.reset()
+   filmed.copy(sim.p)
    const kept=crane.place(pivot,cam.position,sim.v,dt,hidden)*length
    // Aim closer to the vehicle from high above or close by.
    lookTarget.lerp(pivot,max(0,1-kept/3,min(.75,abs(crane.up)*.9)))
