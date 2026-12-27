@@ -147,7 +147,7 @@ const timberYard=()=>pen({x:46,z:39,a:SOUTH,w:3.5,skin:skins.yard,seed:61}).pace
 // Every obstacle lifts one wheel.
 const frameTwister=()=>pen({x:-71,z:-31,a:NORTH,w:3,skin:skins.yard,seed:67}).pace(2.4)
  .gate().soil(3).step(.45).step(.5,3).twist(4,{h:.4,round:true}).run(2.6).gate()
- .pace(2).run(1).pumps(5,{swing:.25}).run(2).run(3).gate()
+ .pace(2).run(1).pumps(5,{swing:.25}).run(2.2).run(2.8).gate()
  .pace(2.2).logs(4,{h:.48,space:2.1,skew:.45}).run(1.6).climb(2.4,42).run(3).turn(1).gate()
  .pace(1.9).run(3).rails(7,{rise:.7}).run(3).turn(1).gate()
  .pace(2).run(1).rocks(7,{h:[.42,.66]}).run(2.6).gate()
