@@ -29,7 +29,11 @@ const shapes={
  // A board on a pivot. It tips along the lane, or sideways when `rolls`.
  tip:o=>({reach:hypot(o.w,o.d)/2+.1,
    top:(x,z)=>{const u=across(o,x,z),t=along(o,x,z);return abs(u)<=o.w/2&&abs(t)<=o.d/2?o.y+(o.rolls?u:t)*tan(o.angle):NONE},
-   low:(x,z)=>o.y+(o.rolls?across(o,x,z):along(o,x,z))*tan(o.angle)-o.thick})
+   low:(x,z)=>o.y+(o.rolls?across(o,x,z):along(o,x,z))*tan(o.angle)-o.thick}),
+ // A level board that rises, sinks or drops. `home` is where it rests.
+ lift:o=>({reach:hypot(o.w,o.d)/2,
+   top:(x,z)=>abs(across(o,x,z))<=o.w/2&&abs(along(o,x,z))<=o.d/2?o.y:NONE,
+   low:()=>o.y-o.thick})
 }
 export const cover=o=>({x:o.x,z:o.z,...shapes[o.type](o)})
 
@@ -44,7 +48,7 @@ export function pen({x,z,a=0,y=0,floor:ground=0,w=3.4,skin,seed=1}){
  const frame=()=>({x,z,a,c:cos(a),s:sin(a)})
  const put=(type,u,t,o)=>{
    const f=frame(),[X,Z]=spot(f,u,t)
-   const piece={type,...f,x:X,z:Z,floor:ground,tint:tint++,...o}
+   const piece={type,...f,x:X,z:Z,floor:ground,at:path.length,tint:tint++,...o}
    if(o.turn){piece.a=a+o.turn;piece.c=cos(piece.a);piece.s=sin(piece.a)}
    pieces.push(piece)
    return piece
@@ -116,13 +120,84 @@ export function pen({x,z,a=0,y=0,floor:ground=0,w=3.4,skin,seed=1}){
    jump(L,{lip=.6,up=2.4,drop=0}={}){api.run(up,{rise:lip});return api.gap(L,{rise:-lip-drop})},
    // The near end rests low, so it takes weight past the pivot to tip it.
    seesaw(L=7,{tilt=.2,w:W=w,look=skin.tip??skin.deck,rise=0}={}){
-     put('tip',0,L/2,{look,w:W,d:L,y:y+tan(tilt)*L/2-.02,thick:.2,angle:tilt,rate:0,limit:tilt,rest:1})
+     put('tip',0,L/2,{look,w:W,d:L,y:y+tan(tilt)*L/2-.02,thick:.2,angle:tilt,rate:0,limit:tilt,rest:1,idle:9})
      fresh=true;go(L,{half:W/2});return api
    },
    // A board on a ridge that rolls to whichever side carries more.
    wobble(L=5,{tilt=.2,w:W=w,look=skin.tip??skin.deck}={}){
-     put('tip',0,L/2,{look,w:W,d:L,y,thick:.2,angle:0,rate:0,limit:tilt,rest:0,rolls:true})
+     put('tip',0,L/2,{look,w:W,d:L,y,thick:.2,angle:0,rate:0,limit:tilt,rest:0,idle:9,rolls:true})
      fresh=true;go(L,{half:W/2});return api
+   },
+   // Boards that move up and down. `ways` says how, see createStage().
+   lift(L,ways,{u=0,t=L/2,w:W=w,thick=.3,look,...o}={}){
+     return put('lift',u,t,{look,w:W,d:L-.03,y,home:y,thick,rate:0,load:0,idle:0,legs:false,...ways,...o})
+   },
+   // What the boards above rest on, out of reach of the tires.
+   cradle(L,below,{look=skin.deck,...o}={}){
+     const Y=max(y-below,ground+.2);deck(0,L/2,o.w??w-.3,L,{look,y:Y,thick:.2,...o});return api
+   },
+   // Piano keys: each one dips and plays.
+   keys(n,{each=1.24,dip=.24}={}){
+     const L=n*each;api.cradle(L,.75,{look:'case',w:w+.3})
+     for(let i=0;i<n;i++)api.lift(each,{mode:'sink',depth:dip,speed:2.6,note:i},{t:(i+.5)*each,thick:.45,look:'key'})
+     fresh=true;go(L);return api
+   },
+   // They hold for a moment. Stop on one and it takes you under.
+   sponges(n,{each=1.6,depth=1.7,speed=.5}={}){
+     const L=n*each;api.cradle(L,depth+.9,{look:skin.tray})
+     for(let i=0;i<n;i++)api.lift(each-.12,{mode:'sink',depth,speed},{t:(i+.5)*each,thick:.85,look:'sponge',tint:i})
+     fresh=true;go(L);return api
+   },
+   // A weighing scale. The pan goes down, so there is a ledge to climb out.
+   scale(L=4.2,{depth=.45,speed=1.1}={}){
+     put('deck',0,L/2,{look:'scale',w:w*.72,d:L*.72,y:y-depth-.24,rise:0,bank:0,thick:max(.3,y-depth-.24-ground),legs:false})
+     api.lift(L,{mode:'sink',depth,speed},{thick:.2,look:'pan'});fresh=true;go(L);return api
+   },
+   // A platform that carries a driver up to the next deck. The wall at its far
+   // end keeps noses out from under that deck.
+   ride(L=5.4,{rise=3,speed=1.5,look='cage'}={}){
+     api.lift(L,{mode:'ride',rise,speed},{thick:.24,look});const lift=pieces.at(-1)
+     deck(0,L+.2,w,.4,{look:look==='toast'?'chrome':skin.step,y:y+rise,thick:y+rise-ground+.3,legs:false});fresh=true
+     // What it runs in: the sides of the toaster, or four corner posts.
+     const side=(t,d)=>{for(const k of [-1,1])deck(k*(w/2+(look==='toast'?.4:.35)),t,look==='toast'?.6:.32,d,{look:look==='toast'?'cheek':'post',y:y+rise+(look==='toast'?.35:3.2),thick:y+rise-ground+(look==='toast'?.35:3.2),legs:false,length:L,side:k})}
+     if(look==='toast')side(L/2+.2,L);else{side(.25,.32);side(L-.1,.32)}
+     go(L,{rise,lift,shape:t=>t<.86?0:(t-.86)/.14});go(.4);return api
+   },
+   // Loose boards between two bearers. Each drops soon after it is touched.
+   rotten(n,{each=1,hold=.6,look=skin.beam,rise=0}={}){
+     const L=n*each,y0=y
+     for(const k of [-1,1])deck(k*(w/2-.1),L/2,.2,L,{look:'bearer',y:y-.1+rise/2,rise,thick:.34})
+     for(let i=0;i<n;i++){y=y0+rise*(i+.5)/n;api.lift(each,{mode:'fall',hold},{t:(i+.5)*each,w:w-.5,thick:.3,look:look===skin.beam?'rotten':look})}
+     y=y0;fresh=true;go(L,{rise,half:w/2-.2});return api
+   },
+   // Blocks that keep going up and down, one after the other.
+   stamps(n,{each=1.7,swing=.3,period=3.2,wave=.22,look='stamp'}={}){
+     const L=n*each;api.cradle(L,swing+1.3)
+     for(let i=0;i<n;i++)api.lift(each,{mode:'bob',swing,period,phase:i*wave},{t:(i+.5)*each,thick:1.1,look,tint:i})
+     fresh=true;go(L);return api
+   },
+   // The same, but the two sides take turns, so the frame is always twisting.
+   pumps(n,{each=2,swing=.3,period=3.4,look='pump'}={}){
+     const L=n*each;api.cradle(L,swing+1.2)
+     for(let i=0;i<n;i++)for(const k of [-1,1])api.lift(each,{mode:'bob',swing,period,phase:(k>0?.5:0)+i*.5},{u:k*w/4,w:w/2-.03,t:(i+.5)*each,thick:.2,look,tint:i})
+     fresh=true;go(L);return api
+   },
+   // A woodpile: up the logs one by one and down the other side.
+   pile(n,{r=.55,h=.36,each=1.1,look=skin.bar}={}){
+     const L=(2*n+.2)*each;deck(0,L/2,w-1,L)
+     fresh=false
+     for(let i=0;i<2*n-1;i++){
+       const k=min(i,2*n-2-i)
+       for(let y1=y+(k+1)*h-r;y1>y-r;y1-=r*1.5)pin((i+1.1)*each,r,y1,{look,length:w+rand()*.5,legs:false,solid:true})
+     }
+     go(L,{rise:n*h,shape:t=>1-abs(2*t-1)});return api
+   },
+   // A steep board with logs nailed across it.
+   ladder(h,L,{r=.3,proud=.17,each=1.05,look=skin.bar}={}){
+     deck(0,L/2,w,L,{y:y+h/2,rise:h});fresh=false
+     const n=floor((L-.3)/each)
+     for(let i=0;i<n;i++){const t=(i+.7)*each;pin(t,r,y+h*t/L+proud-r,{look,length:w+.3,legs:false,solid:true})}
+     go(L,{rise:h});return api
    },
    // Boulders on a tray, or on the ground, with no flat line through them.
    rocks(L,{n=round(L*1.5),h=[.35,.65],r=[.75,1.3],tray=true,look=skin.rock}={}){
@@ -210,6 +285,8 @@ export function groundwork(stages){
 }
 
 // ---- Supports --------------------------------------------------------------------
+// How far a pair of legs stands to each side.
+export const reachOf=o=>o.rail?GAUGE:o.wide/2-.48
 // Where decks need holding up: [x, z, foot, top, along, wide]. Drawn and solid.
 export function supports(pieces){
  const list=[]
@@ -242,15 +319,16 @@ const clearOf=(stages,o)=>{
  return low-.9
 }
 export function createStage(stages,gripOf=()=>1.04){
- const pieces=stages.flatMap(s=>s.pieces),covers=createCovers(pieces.map(o=>Object.assign(cover(o),{piece:o})))
- const tips=pieces.filter(o=>o.type==='tip')
+ const pieces=stages.flatMap(s=>s.pieces.map(o=>Object.assign(o,{trial:s.id}))),covers=createCovers(pieces.map(o=>Object.assign(cover(o),{piece:o})))
+ const tips=pieces.filter(o=>o.type==='tip'),lifts=pieces.filter(o=>o.type==='lift'),struck=[]
+ let clock=0
  // Most of a course has no trial on it. One byte per cell answers that.
  const CELL=2,SIZE=256,busy=new Uint8Array(SIZE*SIZE)
  for(const {x,z,reach} of covers.list)for(let i=floor((x-reach)/CELL);i<=floor((x+reach)/CELL);i++)for(let j=floor((z-reach)/CELL);j<=floor((z+reach)/CELL);j++)
    busy[(i+128)*SIZE+j+128]=1
  let away=false
  const near=(x,z)=>!away&&busy[(floor(x/CELL)+128)*SIZE+floor(z/CELL)+128]
- return {pieces,tips,covers,bed:groundwork(stages),posts:stages.flatMap(s=>supports(s.pieces)).flatMap(o=>[-1,1].map(s=>({x:o.x+s*(o.rail?GAUGE:o.wide/2-.3)*o.c,z:o.z-s*(o.rail?GAUGE:o.wide/2-.3)*o.s,y1:o.y1}))).map(p=>({...p,clear:min(p.y1,clearOf(stages,p))})),supports:stages.flatMap(s=>supports(s.pieces)),
+ return {pieces,movers:[...tips,...lifts],struck,covers,bed:groundwork(stages),posts:stages.flatMap(s=>supports(s.pieces)).flatMap(o=>[-1,1].map(s=>({x:o.x+s*reachOf(o)*o.c,z:o.z-s*reachOf(o)*o.s,y1:o.y1}))).map(p=>({...p,clear:min(p.y1,clearOf(stages,p))})),supports:stages.flatMap(s=>supports(s.pieces)),
    top:(x,z,y,head)=>near(x,z)?covers.top(x,z,y,head):NONE,
    roof:(x,z,y,head)=>near(x,z)?covers.roof(x,z,y,head):Infinity,
    on(x,z){
@@ -268,24 +346,63 @@ export function createStage(stages,gripOf=()=>1.04){
      h.roof=(x,z,y,head)=>{const g=height.roof?.(x,z,y,head)??Infinity;return near(x,z)?min(g,covers.roof(x,z,y,head)):g}
      return h
    },
-   // Boards on pivots follow the weight on them.
+   // Boards on pivots follow the weight on them, and lifts their own ways:
+   // sink: goes down `depth` under load and comes back. ride: takes a driver up
+   // by `rise` and waits. fall: drops `hold` seconds after the first touch.
+   // bob: never stops. `struck` lists what was touched for the first time.
    move(rigs,dt){
+     clock+=dt;struck.length=0
+     for(const o of lifts){
+       if(o.mode==='bob'){o.y=o.home+o.swing*sin(2*PI*(clock/o.period-o.phase));continue}
+       // A ride leaves once the driver is well aboard.
+       const edge=o.mode==='ride'?o.d/2-1.35:o.d/2+.45
+       let on=false
+       for(const {p} of rigs)if(abs(across(o,p.x,p.z))<o.w/2+.2&&abs(along(o,p.x,p.z))<edge+(o.load?1:0)*(o.mode==='ride'?2.2:0)&&p.y>o.y&&p.y<o.y+1.6)on=true
+       if(on&&!o.load)struck.push(o)
+       o.idle=on?0:o.idle+dt
+       if(o.mode==='fall'){
+         o.load=on||o.load?o.load+dt:0
+         if(o.load>o.hold){
+           o.rate-=14*dt;o.y=max(o.floor+o.thick,o.y+o.rate*dt)
+           if(o.idle>6)Object.assign(o,{y:o.home,rate:0,load:0})
+         }else o.y=o.home-(o.load?.012*(1+sin(clock*70)):0)
+         continue
+       }
+       if(o.mode==='ride'){
+         o.load=on||o.load&&o.idle<.8?o.load+dt:0
+         const to=o.load>.35?o.home+o.rise:o.home
+         // Gentle at both ends.
+         o.rate+=(clamp((to-o.y)*3,-o.speed,o.speed)-o.rate)*min(1,dt*9);o.y+=o.rate*dt
+         continue
+       }
+       o.load=on?1:0
+       o.y=on?max(o.home-o.depth,o.y-o.speed*dt):min(o.home,o.y+o.speed*.8*dt)
+     }
      for(const o of tips){
        let push=0
+       o.idle+=dt
        for(const {p,model} of rigs){
          const u=across(o,p.x,p.z),t=along(o,p.x,p.z)
          if(abs(u)>o.w/2+.4||abs(t)>o.d/2+.3)continue
          const over=p.y-o.y-(o.rolls?u:t)*tan(o.angle)
          if(over<0||over>1.5)continue
+         o.idle=0
          push-=(o.rolls?u:t)*(o.rolls?5:2.6)*clamp((model?.mass??3)/3,.5,1.4)
        }
-       // Unloaded, a seesaw falls back to its near end and a wobble board levels.
-       const home=o.rest?o.rest*1.5:-o.angle*9
+       // Unloaded, a wobble board levels. A seesaw stays down for a while on the
+       // side it was left, out of the way of the camera, then falls back.
+       const home=o.rest?(o.angle<0&&o.idle<6?-1:1)*o.rest*1.5:-o.angle*9
        o.rate+=(push+home-o.rate*(o.rolls?5:2.4))*dt
        o.angle+=o.rate*dt
        if(abs(o.angle)>o.limit){o.angle=sign(o.angle)*o.limit;o.rate*=-.12}
      }
    },
-   reset(){for(const o of tips){o.angle=o.rest*o.limit;o.rate=0}}
+   // Back to rest. In the named trial, seesaws before point `at` of its path
+   // stay the way a driver leaves them.
+   reset(id,at=0){
+     clock=0
+     for(const o of tips){const done=id&&o.rest&&o.at<at&&o.trial===id;o.angle=(done?-1:1)*o.rest*o.limit;o.rate=0;o.idle=done?0:9}
+     for(const o of lifts)Object.assign(o,{y:o.home,rate:0,load:0,idle:0})
+   }
  }
 }

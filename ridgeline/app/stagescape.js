@@ -4,11 +4,13 @@
 import * as T from './node_modules/three/build/three.module.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {byCourse} from './stages.js'
+import {reachOf} from './stagekit.js'
 import {rockAt} from './boulders.js'
 import {photo,grain} from './surface.js'
 import {scanSet,gather} from './scans.js'
 import {split} from './cull.js'
 const {PI,sin,cos,abs,min,max,round,ceil,floor,hypot,tan,atan2}=Math
+const ENAMEL=0xa82c22
 const TOYS=[0xd8402f,0x2f6fd0,0xf0b428,0x3f9d56,0xe8772e]
 
 function picture(file,data=false){
@@ -89,6 +91,21 @@ export function dressTrials(scene,course,ground){
  const painted=()=>lib.painted??=grain(mat(0xffffff,{roughness:.42}),{scale:1.6,tone:.05,bump:.004,gloss:.2})
  const candy=()=>lib.candy??=grain(mat(0xffffff,{roughness:.36}),{scale:1.1,tone:.14,bump:.012,gloss:.3})
  const steel=()=>lib.steel??=grain(mat(0xffffff,{metalness:.85,roughness:.36}),{scale:2.6,tone:.05,bump:.002,gloss:.2})
+ const iron=()=>lib.iron??=photo(mat(0xffffff,{metalness:.35,roughness:.68}),{map:picture('photo-concrete.webp',true),scale:.6,depth:.05})
+ const foam=()=>lib.foam??=grain(mat(0xffffff,{roughness:.98}),{scale:5,tone:.3,bump:.05,gloss:.02})
+ const scour=()=>lib.scour??=grain(mat(0xffffff,{roughness:1}),{scale:9,tone:.45,bump:.03,gloss:.02})
+ const crumb=()=>lib.crumb??=grain(mat(0xffffff,{roughness:.95}),{scale:4,tone:.26,bump:.04,gloss:.02})
+ const dial=()=>lib.dial??=mat(0xffffff,{roughness:.4,map:paint(256,256,(c,w)=>{
+   c.fillStyle='#fbf8ee';c.fillRect(0,0,w,w);c.translate(128,128);c.fillStyle='#22201d';c.textAlign='center';c.textBaseline='middle'
+   for(let i=0;i<50;i++){c.save();c.rotate(i*PI/25);c.fillRect(-1.2,-118,2.4,i%5?9:18);c.restore()}
+   c.font='bold 22px sans-serif';for(let i=0;i<10;i++)c.fillText(i||'0',sin(i*PI/5)*86,-cos(i*PI/5)*86)
+   c.font='14px sans-serif';c.fillText('KG',0,34);
+ })})
+ // A shock absorber's spring, one unit tall, standing under its board.
+ const coil=()=>{
+   const turns=6,line=new (class extends T.Curve{getPoint(t,v=new T.Vector3()){const a=t*turns*2*PI;return v.set(cos(a)*.3,-t,sin(a)*.3)}})()
+   return new T.TubeGeometry(line,turns*12,.05,6)
+ }
  const ends=()=>lib.ends??=mat(0xffffff,{roughness:.9,map:paint(256,256,(c,w)=>{
    c.fillStyle='#d8a886';c.fillRect(0,0,w,w)
    for(let r=4;r<126;r+=3+rand()*4){c.strokeStyle='rgba(104,58,34,'+(.15+rand()*.4)+')';c.lineWidth=.7+rand()*1.5;c.beginPath();for(let a=0;a<6.3;a+=.1)c.lineTo(128+cos(a)*r*(1+.02*sin(a*3)),128+sin(a)*r*(1+.03*sin(a*3)));c.stroke()}
@@ -181,6 +198,99 @@ export function dressTrials(scene,course,ground){
      for(let i=0;i<n;i++)for(let j=0;j<m;j++)cube(at,(i+.5)*s-o.w/2,0,(j+.5)*t-o.d/2,s-.03,o.thick,t-.03,TOYS[(i*2+j*3+o.tint)%5],painted(),.09)
    },
    crate:(o,at)=>{for(let i=0,n=round(o.d/.9);i<n;i++)add(oak(),beam(o.d/n-.08,.18,o.w,0,rand(),.04),at.clone().multiply(shift(0,0,(i+.5)*o.d/n-o.d/2)).multiply(turnY),tone([0xd9a868,0xcf9a58]))},
+   // ---- What moves, and what holds it ----
+   cage(o,at){
+     crossed(o,at,{size:.68,high:.2,colors:dark})
+     for(const k of [-1,1]){cube(at,k*(o.w/2-.06),.05,0,.14,.34,o.d,0x4b4641,iron(),.03);cube(at,0,.03,k*(o.d/2-.08),o.w,.12,.16,0x4b4641,iron(),.02)}
+   },
+   // One corner of the headframe. The near pair carries the beam and wheels.
+   post(o,at){
+     plank(at,[0,0,0],.32,o.thick+.4,.32,tone(dark))
+     // The rope beside it, from the wheel down to the pit.
+     add(iron(),new T.CylinderGeometry(.045,.045,o.thick,6).translate(-o.side*.24,-o.thick/2,0),at,0x6a5a48)
+     if(o.side>0)return
+     const across=o.w/2+3.5,far=at.clone().multiply(shift(across/2+.02,0,0))
+     plank(far,[0,.3,0],.34,.36,across+1.1,tone(dark),{cross:true})
+     add(iron(),new T.TorusGeometry(.62,.09,8,24),far.clone().multiply(shift(0,.6,0)),0x55504a)
+     for(let i=0;i<3;i++)add(iron(),new T.BoxGeometry(1.2,.07,.07).rotateZ(i*PI/3),far.clone().multiply(shift(0,.6,0)),0x55504a)
+   },
+   rotten(o,at){
+     for(const k of [-1,1])plank(at.clone().multiply(new T.Matrix4().makeRotationY((rand()-.5)*.09)),[(rand()-.5)*.16,-rand()*.02,k*o.d*.25],o.d*.44,.2,o.w+rand()*.3,tone(desert?[0x5d5148,0x6b5b4d,0x4f453e]:[0x6a675a,0x59564b,0x77715f]),{cross:true})
+     for(const [u,z] of [[-1,-1],[1,-1],[-1,1],[1,1]])add(iron(),new T.CylinderGeometry(.05,.05,.03,8),at.clone().multiply(shift(u*(o.w/2-.2),.005,z*o.d*.25)),0x8a4a2c)
+   },
+   bearer:(o,at)=>toys?cube(at,0,0,0,o.w,o.thick,o.d,0x2a7de0,painted(),.04):plank(at,[0,0,0],o.w,o.thick,o.d,tone(dark)),
+   // Ore stamps: a timber shaft in an iron shoe.
+   stamp(o,at){
+     cube(at,0,0,0,o.w,.22,o.d-.06,0x5b5651,iron(),.05)
+     plank(at,[0,-.22,0],o.w-.3,o.thick-.22,o.d-.3,tone(greys))
+     for(const u of [-.3,.3])plank(at,[u*o.w,-o.thick,0],.34,1.3,.34,tone(dark))
+     for(const u of [-1,1])for(const z of [-1,1])add(iron(),new T.CylinderGeometry(.09,.1,.05,6),at.clone().multiply(shift(u*(o.w/2-.25),.02,z*(o.d/2-.25))),0x77706a)
+   },
+   bobber(o,at){
+     const color=TOYS[o.tint%5]
+     cube(at,0,0,0,o.w,.3,o.d-.08,0xfaf3e2,painted(),.08);cube(at,0,-.3,0,o.w-.16,o.thick-.3,o.d-.22,color,painted(),.08)
+     for(const u of [-.3,.3])add(oak(),new T.CylinderGeometry(.16,.16,1.4,14).translate(u*o.w,-o.thick-.7,0),at,0xe7bf87)
+   },
+   key(o,at){
+     cube(at,0,0,0,o.w,o.thick,o.d-.05,0xfdfaf2,painted(),.07)
+     // Black keys sit between two white ones, but never after an E or a B.
+     if(![2,6].includes(o.note%7))cube(at,o.w*.28,.03,-o.d/2+.03,o.w*.4,.12,.5,0x17161a,painted(),.03)
+   },
+   case(o,at){
+     cube(at,0,0,0,o.w,o.thick,o.d+.1,0xc93a2c,painted(),.05)
+     for(const k of [-1,1])cube(at,k*(o.w/2+.06),.66,0,.24,.9,o.d+.1,0xd8402f,painted(),.08)
+   },
+   sponge(o,at){
+     cube(at,0,0,0,o.w-.08,.2,o.d,0x3c7f49,scour(),.05);cube(at,0,-.2,0,o.w-.04,o.thick-.2,o.d+.02,o.tint%2?0xf3c93c:0xf0bd30,foam(),.12)
+   },
+   pan(o,at){
+     cube(at,0,0,0,o.w,.09,o.d,0xd9dde0,steel(),.03)
+     for(const k of [-1,1])cube(at,k*(o.w/2+.04),.16,0,.1,.3,o.d+.1,0xe4e7ea,steel(),.03)
+     add(steel(),new T.CylinderGeometry(.42,.6,.6,24).translate(0,-.36,0),at,0xb9bec2)
+   },
+   scale(o,at){
+     cube(at,0,0,0,o.w,o.thick,o.d,0xf3efe4,candy(),.12)
+     {
+       // The dial stands beside the pan on its own foot, where drivers see it.
+       const r=1.25,stand=at.clone().multiply(shift(o.w*.7+1.5,2.1,0)).multiply(new T.Matrix4().makeRotationY(-.35))
+       cube(at,o.w*.7+.2,-.02,0,2.8,.3,1.5,0xf3efe4,candy(),.1);cube(stand,0,-.9,-.1,.8,1.5,.5,0xf3efe4,candy(),.1)
+       add(candy(),new T.CylinderGeometry(r+.16,r+.16,.5,48).rotateX(PI/2),stand,0xf3efe4)
+       const face=stand.clone().multiply(shift(0,0,.262))
+       add(steel(),new T.TorusGeometry(r,.05,8,40),face,0xc9ced2);add(dial(),new T.CircleGeometry(r,40),face)
+       // The needle follows the pan.
+       own=new Map();add(painted(),new T.BoxGeometry(.07,1.15,.03).translate(0,.4,.03),null,0xc22f22);add(painted(),new T.CylinderGeometry(.1,.1,.06,16).rotateX(PI/2).translate(0,0,.03),null,0xc22f22)
+       const group=new T.Group();group.matrixAutoUpdate=false;scene.add(group)
+       movers.push({o:kit.pieces[kit.pieces.indexOf(o)+1],group,parts:own,angle:NaN,needle:face});own=null
+     }
+   },
+   toast(o,at){
+     cube(at,0,0,0,o.w-.1,.86,o.d-.16,0xa8662c,crumb(),.14);cube(at,0,.012,0,o.w-.5,.1,o.d-.56,0xe9c287,crumb(),.05)
+   },
+   // The end wall and the two sides of the toaster.
+   chrome(o,at){
+     cube(at,0,0,0,o.w+.3,.12,o.d,0xe4e7ea,steel(),.04);cube(at,0,-.12,0,o.w+.3,o.thick-.12,o.d,0x3a3532,painted(),.02)
+     cube(at,0,-.1,-o.d/2-.1,o.w+1.3,o.thick-.35,.3,ENAMEL,candy(),.14)
+   },
+   cheek(o,at){
+     // Pressed steel with round shoulders, enamelled outside and bare inside.
+     const slab=(d,h,r,wide,color,material,x,y)=>{
+       const s=new T.Shape(),l=d/2
+       s.moveTo(-l,-h);s.lineTo(-l,-r);s.quadraticCurveTo(-l,0,r-l,0);s.lineTo(l-r,0);s.quadraticCurveTo(l,0,l,-r);s.lineTo(l,-h);s.closePath()
+       const g=new T.ExtrudeGeometry(s,{depth:wide,bevelEnabled:true,bevelSize:.05,bevelThickness:.05,bevelSegments:3,curveSegments:10}).translate(0,0,-wide/2).rotateY(PI/2)
+       g.setIndex([...Array(g.attributes.position.count).keys()]);add(material,g,at.clone().multiply(shift(x,y,0)),color)
+     }
+     slab(o.d,o.thick-.25,1.3,o.w-.2,ENAMEL,candy(),o.side*.04,0)
+     slab(o.d-.5,o.thick-.5,1.1,.06,0xd3d8db,steel(),-o.side*(o.w/2-.04),-.2)
+     // A bright band low on the outside, and black feet.
+     cube(at,o.side*.3,-o.thick*.62,0,.08,.3,o.d-.1,0xe4e7ea,steel(),.02)
+     for(const z of [-1,1])cube(at,0,.3-o.thick,z*(o.d/2-.6),o.w,.3,.7,0x1d1c1e,painted(),.05)
+     if(o.side>0){cube(at,.32,-o.thick*.45,o.d*.34,.05,o.thick*.5,.1,0x1d1c1e,painted(),.01);cube(at,.5,-o.thick*.4,o.d*.34,.34,.3,.8,0x1d1c1e,painted(),.08)
+       add(painted(),new T.CylinderGeometry(.3,.3,.16,24).rotateZ(PI/2).translate(.38,-o.thick*.72,-o.d*.2),at,0x1d1c1e)}
+   },
+   pump(o,at){
+     add(wood(),beam(o.w,.16,o.d-.05,floor(rand()*8),rand()),at,tone([0xb89a6c,0xa98b5e]))
+     cube(at,0,-.16,0,.5,.12,.5,0x3a3d40,iron(),.03)
+   },
    storybook:(o,at)=>{
      const color=TOYS[o.tint%5]
      cube(at,0,0,0,o.w,.1,o.d,color,painted(),.03);cube(at,.1,-.1,0,o.w-.4,.34,o.d-.3,0xfff0d0,painted(),.01);cube(at,0,-.44,0,o.w,.1,o.d,color,painted(),.03);cube(at,-o.w/2+.08,-.02,0,.16,.5,o.d,color,painted(),.05)
@@ -233,12 +343,23 @@ export function dressTrials(scene,course,ground){
      add(kitchen||toys?oak():wood(),g,at,0x8d6b45)
      continue
    }
+   if(o.type==='lift'){
+     own=new Map();drawn[o.look](o,new T.Matrix4())
+     const group=new T.Group();group.matrixAutoUpdate=false;scene.add(group)
+     movers.push({o,group,parts:own,angle:NaN});own=null
+     if(o.look==='pump'){
+       own=new Map();add(painted(),coil(),null,o.tint%2?0xd8402f:0xe8b428);add(steel(),new T.CylinderGeometry(.13,.13,1,12).translate(0,-.5,0),null,0xc4c9cc)
+       const spring=new T.Group();spring.matrixAutoUpdate=false;scene.add(spring)
+       movers.push({o,group:spring,parts:own,angle:NaN,foot:o.home-o.swing-1.2});own=null
+     }
+     continue
+   }
    drawn[o.look](o,frame(o))
  }
  // Legs. Timber frames outdoors, stacked tins or toy blocks indoors.
  const level=o=>new T.Matrix4().makeRotationY(o.a).setPosition(o.x,0,o.z)
  for(const o of kit.supports){
-   const reach=o.rail?.69:o.wide/2-.3,foot=[-1,1].map(k=>ground(o.x+k*reach*o.c,o.z-k*reach*o.s)),at=level(o)
+   const reach=reachOf(o),foot=[-1,1].map(k=>ground(o.x+k*reach*o.c,o.z-k*reach*o.s)),at=level(o)
    if(kitchen||toys){
      foot.forEach((y0,i)=>{
        const k=i?1:-1,H=o.y1-y0
@@ -253,8 +374,8 @@ export function dressTrials(scene,course,ground){
          thing((i+(o.y1*7|0))%2?'beans':'tomatoes',stand(y0+h),1.35,h,1.35,{turn:'round'})
          if(tall){
            const L=H-h+.12,up=new T.Matrix4().makeRotationZ(PI/2)
-           add(oak(),pipe(.3,L,16),stand(y0+h-.12+L/2,up),0xe2b67c,.9+rand()*.15)
-           add(oak(),pipe(.36,.2,16),stand(o.y1-.1,up),0xb9854c)
+           const r=o.rail?.24:.3;add(oak(),pipe(r,L,16),stand(y0+h-.12+L/2,up),0xe2b67c,.9+rand()*.15)
+           add(oak(),pipe(r+.06,.2,16),stand(o.y1-.16,up),0xb9854c);add(oak(),cap(r+.06,.1),stand(o.y1-.16,up),0xb9854c)
          }
        }
      })
@@ -308,9 +429,16 @@ export function dressTrials(scene,course,ground){
  }
  const update=()=>{
    for(const m of movers){
-     if(m.angle===m.o.angle)continue
-     m.angle=m.o.angle
-     const {o}=m,t=tan(o.angle)
+     const {o}=m,at=o.type==='lift'?o.y:o.angle
+     if(m.angle===at)continue
+     m.angle=at
+     if(o.type==='lift'){
+       if(m.needle)m.group.matrix.copy(m.needle).multiply(new T.Matrix4().makeRotationZ((o.y-o.home)/o.depth*2.4))
+       else m.group.matrix.copy(frame(o,0,0))
+       if(m.foot!==undefined){m.group.matrix.elements[13]-=.28;m.group.matrix.scale(new T.Vector3(1,max(.1,o.y-.28-m.foot),1))}
+       m.group.matrixWorldNeedsUpdate=true;continue
+     }
+     const t=tan(o.angle)
      m.group.matrix.copy(frame(o,o.rolls?0:t*o.d,o.rolls?t*o.w:0));m.group.matrixWorldNeedsUpdate=true
    }
  }

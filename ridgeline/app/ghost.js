@@ -160,7 +160,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start}){
    if(!watch||!lap.running)return null
    const i=lap.next-1,{x,z,y,dx,dz}=event.gates[i]
    lap.fault();watch.from(i);lap.missed=false
-   byCourse[event.course].reset()
+   byCourse[event.course].reset(event.id,event.gates[i].at)
    say(FAULTS[why]+' · +'+FAULT+' s','bad',2.5);record()
    return {x,z,y:y+.8,a:Math.atan2(-dx,-dz)}
  }

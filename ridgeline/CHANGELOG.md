@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.101.0
+
+**Every offroad trial now has an obstacle of its own.**
+
+- Red Rock Pass: ride an ore lift on Prospector’s Trail, cross rotten sleepers that drop away on Broken Trestle, and time the pounding ore stamps on Devil’s Ladder.
+- Kitchen: get weighed on Chopping Block, hurry over sinking sponges on Sink or Swim, and let a toaster pop you up to the next shelf on Tower of Books.
+- Playroom: play a toy piano with your wheels on Toy Box Trail, climb bobbing blocks on Shelf Life, and outrun falling ones on Block Party.
+- Backyard: climb over a log pile on Timber Yard, keep all wheels down on the spring boards of Frame Twister, and go up a log ladder on The Widowmaker.
+- The Medium trials are kinder on a first try. Opening sections, beams and landings that were unfair in the harder ones are eased. The falls are still yours.
+- A seesaw stays down behind you for a few seconds, so it no longer blocks the view when you restart after one.
+- Medal times fit the new layouts, and trial times start fresh.
+- The rolling pins that hold up the Kitchen trials no longer poke out from under the boards.
+
 ## 1.100.1
 
 - Courses you leave now give back all of their pictures. After a tour of all five courses on Medium the game holds 115 MB of graphics memory, not 208.

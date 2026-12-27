@@ -426,6 +426,9 @@ Drive through the pairs of posts in order. Each pair is a checkpoint, and the ne
 - Speed is not everything. Climbs and gaps need a run-up. Beams, seesaws and boulders need a steady hand. Lean the vehicle with the stick while it is in the air.
 - Beams are as wide apart as the wheels. On the KDX200, ride along one of them.
 - A seesaw tips once you are past its middle. Wait for it to come down.
+- On the ore lift and in the toaster, stop in the middle and wait. It leaves once you are well aboard. Pushing against the wall can tip you over.
+- Dark, worn boards and loose blocks fall a moment after you touch them. Sponges sink while you stand on them. Keep moving.
+- Stamps, bobbing blocks and spring boards never stop. They start from the same place after every fault, so you can learn the rhythm.
 - Attaching a cable or being lifted cancels the run. If you miss a checkpoint, go back for it or retry.
 
 Orange dots on both maps mark where trials start.
