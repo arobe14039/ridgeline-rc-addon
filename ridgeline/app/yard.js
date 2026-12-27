@@ -331,7 +331,8 @@ box('step',steps.x,steps.z+.6,steps.w,6.8,-.2,1.7);box('step',steps.x,steps.z+1.
 // [x, z, radius, height]: posts for props.js. These have sides, never tops.
 export const yardPosts=[
  ...scenery.filter(o=>o.r).flatMap(({x,z,a=0,r,h,at=[[0,0]]})=>at.map(([u,v])=>[...beside(x,z,a,u,v),r,h])),
- ...trees.map(({x,z,r})=>[x,z,r,60]),
+ // The roots stand out at the foot.
+ ...trees.flatMap(({x,z,r})=>[[x,z,r,60],[x,z,r*1.3,2.6]]),
  ...hoops.flatMap(([x,z,a])=>[-1,1].map(s=>[...beside(x,z,a,s*hoopHalf),.1,4.4])),
  ...bannerPosts.map(([x,z])=>[x,z,.32,7.4])
 ]

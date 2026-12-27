@@ -125,8 +125,8 @@ def concrete():
  """Cast slab: large soft patches, a few pale chips and round pits."""
  w,h=512,512;patch=noise(w,h,120);mid=noise(w,h,26)
  c=np.ones((h,w,3))*(.93+.14*smooth(.35,.65,patch)+.05*(smooth(.42,.58,mid)-.5))[...,None];high=.5+.2*patch+.1*mid
- d,at,_=cells(w,h,210);r=rng.uniform(2.2,5.5,210)[at[...,0]];kind=rng.random(210)[at[...,0]];on=smooth(1.1,.8,d[...,0]/r)
- c=blend(c,[1.22,1.2,1.15],on*(kind<.36));c=blend(c,[.70,.68,.67],on*((kind>.36)&(kind<.62)));high-=.45*on*(kind>.84);c*=(1-.4*on*(kind>.84))[...,None]
+ d,at,_=cells(w,h,110);r=rng.uniform(2,4.6,110)[at[...,0]];kind=rng.random(110)[at[...,0]];on=smooth(1.1,.8,d[...,0]/r)
+ c=blend(c,[1.22,1.2,1.15],on*(kind<.36));c=blend(c,[.82,.80,.79],on*((kind>.36)&(kind<.62)));high-=.3*on*(kind>.9);c*=(1-.25*on*(kind>.9))[...,None]
  save('concrete',c,high)
 def brick():
  """Eight fired bricks standing side by side: rubbed corners, a chip or two."""
