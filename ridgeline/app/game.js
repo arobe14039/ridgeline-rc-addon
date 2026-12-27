@@ -9,7 +9,7 @@ import {diagnostics,routes as benchmarks} from './metrics.js'
 import {driver as testDriver} from './benchmark.js'
 import {guest,localPlayers} from './split.js'
 import {createRescue} from './rescue.js'
-import {solids,solidField,openGround} from './props.js'
+import {solids,solidField} from './props.js'
 import {createDebris} from './debris.js'
 import {diffNames} from './drivetrain.js'
 import {createSound} from './audio.js'
@@ -27,7 +27,9 @@ import {offroadChart,south as worktopEnd} from './offroad.js'
 import {createGarage} from './garage.js'
 import {tune,clean} from './tuning.js'
 import {worldSteps,tiles,places as rockPlaces,region as rockRegion,wash,extent as rockExtent,south,offWorld,cells} from './world.js'
-import {createWeather,mesaGeometry,sandstone,bladeGeometry,grassMaterial,saguaro} from './weather.js'
+import {createWeather,mesaGeometry,sandstone,grassMaterial} from './weather.js'
+import {dressDesert,desertLife,realStones,stoneMaterial,tuftGeometry} from './desert.js'
+import {plan as planDesert} from './wild.js'
 import {rallyGap,rallyHalf,rallyLine,rallyStart} from './rally.js'
 import {buildRally} from './rallyscape.js'
 import {buildVehicle,fitVehicle,pose,contactShadows} from './vehicle.js'
@@ -225,7 +227,7 @@ let level=Infinity
 const terrainHeight=(x,z,y=level,head)=>course?rescue.height(x,z,y,head):rockHeight(x,z,y,head)
 terrainHeight.roof=(x,z,y,head)=>(course?stages[course]?.height:rockHeight)?.roof?.(x,z,y,head)??Infinity
 terrainHeight.grip=(x,z)=>course?stages[course].height.grip(x,z):rockHeight.grip(x,z)
-let rockHeight,rockFloor,trialScene,sun,weather,kitchen,playroom,rally
+let rockHeight,rockFloor,trialScene,enliven,sun,weather,kitchen,playroom,rally
 const details=[]
 // The plane also lands on the desk, and falls off the kitchen counter.
 const airGrounds=zones.map((_,i)=>airGround(i,terrainHeight))
@@ -251,27 +253,22 @@ function* desertSteps(){
  weather=createWeather(scene,sun,ambient)
  const {terrain,height}=yield* worldSteps()
  rockHeight=height;rockFloor=height.ground
- const data=document.createElement('canvas');data.width=data.height=1024
- let ctx=data.getContext('2d')
- ctx.fillStyle='#eee';ctx.fillRect(0,0,1024,1024)
- for(let i=0;i<210000;i++){if(i%1024===0)yield;ctx.fillStyle='rgba(35,16,8,'+rand()*.46+')';ctx.fillRect(rand()*1024,rand()*1024,rand()*4,rand()*3)}
- let tex=new T.CanvasTexture(data);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(27,27);tex.anisotropy=2
- const rockMaterial=sandstone(tex)
+ const picture=file=>{
+  const source=globalThis.boot.texture(file),map=new T.Texture(source)
+  if(source.complete&&source.naturalWidth)map.needsUpdate=true
+  else source.addEventListener('load',()=>{map.needsUpdate=true},{once:true})
+  map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=quality.simple?1:quality.post?4:2
+  return map
+ }
+ const rockMaterial=sandstone(picture('photo-cliff.webp'),picture('photo-gravel.webp'))
  for(const tile of tiles(terrain))mesh(tile,rockMaterial,0,0,0,scene).castShadow=false
  rally=buildRally(scene,terrain,rockFloor)
  yield
  trialScene=dressTrials(scene,0,rockFloor)
  yield
  // Layered sandstone towers
- const stone=new T.IcosahedronGeometry(1,0),mesa=mesaGeometry(),cactus=saguaro(),grass=bladeGeometry()
- const cobble=new T.IcosahedronGeometry(1,1)
- const vertices=cobble.attributes.position
- for(let i=0;i<vertices.count;i++){
-  const x=vertices.getX(i),y=vertices.getY(i),z=vertices.getZ(i)
-  const r=.94+.123*sin(7*x+3*y)*cos(8*z)+.075*cos(4*x+3*z)
-  vertices.setXYZ(i,x*r,min(.68,y*r)+x*.15,z*r)
- }
- cobble.computeVertexNormals()
+ // Real stones replace these shapes once their scans are here.
+ const pebbles=Array.from({length:8},()=>new T.IcosahedronGeometry(1,0)),mesa=mesaGeometry(),grass=tuftGeometry()
  let batches=new Map()
  function instance(g,c,x,y,z,w,h,d,rot=0,tilt=0){
   // The far rim surrounds the course, so it is cut like a cake.
@@ -282,6 +279,10 @@ function* desertSteps(){
   const entry=[a.matrix,new T.Color(c)]
   batches.get(g).get(tile).push(entry)
   return entry
+ }
+ function tuft(x,y,z,random){
+  const h=.4+random()*.75
+  instance(grass,random()<.3?0x9a9a58:random()<.5?0xe0bd72:0xc9a55c,x,y-.03,z,h,h,h,random()*7)
  }
  for(let i=0;i<85;i++){
   let t=i*2.4,r=(123+rand()*23)/max(abs(sin(t)),abs(cos(t))),x=r*sin(t),z=r*cos(t),h=24+rand()*31,w=3+rand()*10
@@ -302,42 +303,36 @@ function* desertSteps(){
   const x=more()*200-100,z=100+more()*90,size=more(),room=rallyGap(x,z)
   if(room<rallyHalf+.7)continue
   const y=rockFloor(x,z),r=.025+size**5*.23
-  const rock=instance(r>.175?cobble:stone,[0xa05439,0xce8256,0x904635,0xe8ae78][i%4],x,y,z,r,r*.72,r*.8,i)
+  const rock=instance(pebbles[i%4+(r<.1?4:0)],[0xa05439,0xce8256,0x904635,0xe8ae78][i%4],x,y,z,r,r*.72,r*.8,i)
   if(r>.175&&!offWorld(x,z,9))stones.push({rock,x,y,z,r,turn:i})
-  if(room>6.6&&i%11===0)for(let j=0;j<15;j++)instance(grass,j%3?0x938446:0xe2bb65,x+.07*sin(j),y-.05,z+.07*cos(j),.052,.26+more()*.56,.42,j,more()*.48)
-  if(room>9.5&&i%130===0&&abs(rockFloor(x+1,z)-y)<.4&&openGround(x,z)){
-   const h=1.3+more()*2
-   cacti.push([x,z,.075*h,h])
-   instance(cactus,0x727e41,x,y,z,h,h,h,i*.7)
-  }
+  if(room>6.6&&i%7===0)tuft(x,y,z,more)
  }
  for(let i=0;i<25500;i++){
   if(i%512===0)yield
   let x=rand()*200-100,z=rand()*200-100
   if(onStrip(0,x,z,3.5)||byCourse[0].top(x,z)>-Infinity)continue
   let d=wash(x,z),y=rockFloor(x,z),r=(.025+rand()**5*.23)*(d<2?.22:1)
-  const rock=instance(r>.175?cobble:stone,[0xa05439,0xce8256,0x904635,0xe8ae78][i%4],x,y,z,r,r*.72,r*.8,i)
+  const rock=instance(pebbles[i%4+(r<.1?4:0)],[0xa05439,0xce8256,0x904635,0xe8ae78][i%4],x,y,z,r,r*.72,r*.8,i)
   // Fist-sized stones lie loose. Smaller ones are grit.
   if(r>.175&&max(abs(x),abs(z))<99)stones.push({rock,x,y,z,r,turn:i})
-  if(d>2.4&&i%11===0)for(let j=0;j<15;j++)instance(grass,j%3?0x938446:0xe2bb65,x+.07*sin(j),y-.05,z+.07*cos(j),.052,.26+rand()*.56,.42,j,rand()*.48)
-  if(d>3&&i%171===0){
-  let h=1.3+rand()*2
-  if(hypot(x,z)<10||abs(rockFloor(x+1,z)-y)>.4||!openGround(x,z))continue
-  cacti.push([x,z,.075*h,h])
-  instance(cactus,0x727e41,x,y,z,h,h,h,i*.7)
-  }
+  if(d>2.4&&i%7===0)tuft(x,y,z,rand)
  }
-
+ const wild=planDesert(rockFloor)
+ cacti.push(...wild.posts)
+ dressDesert(scene,wild.things,details)
+ enliven=desertLife(scene,rockFloor)
+ yield
  for(let [geo,groups] of batches){
-  const material=geo===grass?grassMaterial():new T.MeshStandardMaterial({flatShading:geo!==mesa&&geo!==cactus,vertexColors:geo===mesa||geo===cactus})
+  const material=geo===grass?grassMaterial():geo===mesa?new T.MeshStandardMaterial({vertexColors:true}):stoneMaterial(pebbles.indexOf(geo))
   for(const items of groups.values()){
    yield
   let a=new T.InstancedMesh(geo,material,items.length)
   items.forEach((entry,i)=>{a.setMatrixAt(i,entry[0]);a.setColorAt(i,entry[1]);entry.push(a,i)})
-  a.castShadow=geo!==mesa;a.receiveShadow=true;scene.add(a)
+  a.castShadow=geo!==mesa&&pebbles.indexOf(geo)<4;a.receiveShadow=true;scene.add(a)
   if(geo!==mesa){a.computeBoundingSphere();details.push(a)}
   }
  }
+ realStones(pebbles)
 }
 const cacti=[],stones=[]
 // Loose stones share the scenery's instanced meshes.
@@ -409,7 +404,7 @@ function retire(){
    const old=index?stages[index].scene:desert
    // A course that starts with nothing left of the last visit.
    if(index)stages[index]=null
-   else{weather.dispose();rockHeight=sun=weather=rally=null;details.length=stones.length=cacti.length=0;seed=432}
+   else{weather.dispose();rockHeight=sun=weather=rally=enliven=null;details.length=stones.length=cacti.length=0;seed=432}
    if(index===1)kitchen=null
    if(index===2)playroom=null
    fields[index]=null
@@ -2250,11 +2245,11 @@ function frame(now){
    const fx=stages[course].effects??=tireEffects(scene,course)
    fx(dt,car.fly||course===2&&stunts.riding?null:car,sim,gl.domElement.height)
  }
- else {sun.target.position.set(x,y,z);weather.update(dt,cam,car,sim,gl.domElement.height);lightSky()
+ else {sun.target.position.set(x,y,z);weather.update(dt,cam,car,sim,gl.domElement.height);enliven(Date.now()/1000,dt,sim,gl.domElement.height);lightSky()
  rally.root.visible=z>-10
  for(const batch of details){
   const {center,radius}=batch.boundingSphere
-  batch.visible=center.distanceToSquared(sim.p)<(radius+quality.range)**2
+  batch.visible=center.distanceToSquared(sim.p)<(radius+quality.range*(batch.userData.reach??1))**2
  }
  }
  glide.restore()

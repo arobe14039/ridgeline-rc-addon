@@ -290,11 +290,11 @@ export const scenery=[
  // Left against the house and the fence.
  {scan:'broom',x:-14.5,z:97.3,y:0,s:33,a:PI,rx:-.07,r:.4,h:30,at:[[-3,0],[0,0],[3,0]]},{scan:'boots',x:-10.6,z:96.4,y:0,s:8.8,a:PI+.3,r:1.6,h:8,at:[[-1.9,0],[1.9,0]]},
  {scan:'dogbowl',x:30.5,z:79,y:0,s:8.2,a:.4,r:2,h:2,at:[[-2,0],[2,0]]},
- {scan:'bench',x:93.8,z:-54,s:27.6,a:-PI/2,at:[[-12.5,-3],[-12.5,3],[12.5,-3],[12.5,3]],r:1.4,h:20},{scan:'hat',x:93.4,z:-48,y:12.2,s:8.4,a:.7},
+ {scan:'bench',x:93.8,z:-54,s:27.6,a:-PI/2,at:[[-12.5,-3],[-12.5,3],[12.5,-3],[12.5,3]],r:1.4,h:20},{scan:'felthat',x:93.4,z:-48,y:12.2,s:8.4,a:.7},
  {scan:'ladder',x:-93.5,z:-20,s:31,a:1.25,at:legs(10,4.5),r:.8,h:26},{scan:'handtruck',x:-91.6,z:-2,s:33,a:PI/2,at:[[-5,0],[0,0],[5,0]],r:3,h:32},
  {scan:'planter',x:-66,z:94.2,s:29.8,a:PI,at:[[-11,0],[-5.5,0],[0,0],[5.5,0],[11,0]],r:5.5,h:10.5},{scan:'planter',x:94.2,z:47,s:29.8,a:-PI/2,at:[[-11,0],[-5.5,0],[0,0],[5.5,0],[11,0]],r:5.5,h:10.5},
  {scan:'planterTall',x:66,z:91.8,s:21.7,a:PI,at:legs(9,6.2),r:1.4,h:20},
- {scan:'hatchet',x:90,z:70.4,y:4.1,s:6.9,a:.6,rz:2.5},{scan:'handsaw',x:88.2,z:75.6,s:15,a:2.2,rx:-.95,sink:-5.2},{scan:'stool',x:80,z:91,s:13,a:.5,at:legs(4,4),r:1.6,h:10},
+ {scan:'hatchet',x:90,z:70.4,y:4.1,s:6.9,a:.6,rz:2.5},{scan:'handsaw',x:88.2,z:75.6,s:15,a:2.2,rx:-.95,sink:-5.2},{scan:'campstool',x:80,z:91,s:13,a:.5,at:legs(4,4),r:1.6,h:10},
 
  {scan:'rockA',x:-91,z:-88,s:17,a:.6,sink:.8,r:6.6,h:7.5},{scan:'rockA',x:92,z:26,s:13,a:2.2,sink:.8,r:5,h:5.5},{scan:'rockB',x:91,z:-91,s:18,a:.9,sink:.6,r:5.4,h:6.5},
  {scan:'sprinklerBody',x:22,z:-7,s:3.6,a:.4,r:1.3,h:1.6}

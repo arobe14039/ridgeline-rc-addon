@@ -7,7 +7,7 @@ from PIL import Image,ImageFilter
 app=sys.argv[1]
 # Makers' names on toys and tools: [left, top, right, bottom] as parts of the
 # picture. Covered with the surface just beside them.
-NAMES={'lifeboat':[(.53,.57,.62,.73)],'clamp':[(.305,.30,.355,.47),(.395,.31,.45,.45)],'hat':[(.255,.895,.345,.97)],
+NAMES={'lifeboat':[(.53,.57,.62,.73)],'clamp':[(.305,.30,.355,.47),(.395,.31,.45,.45)],'felthat':[(.255,.895,.345,.97)],
  'rubber-boots-0':[(.43,.04,.495,.077),(.625,.382,.695,.422)]}
 def cover(im,box):
  l,t,r,b=(int(v*im.size[i%2]) for i,v in enumerate(box));a=np.asarray(im).astype('float32').copy();h=b-t
