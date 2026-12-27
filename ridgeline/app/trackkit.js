@@ -172,5 +172,73 @@ export function trackKit(scene,layout,{seed=97,margin=1.7}={}){
    }
    return go=>{lamp.emissiveIntensity=go?.05:1.9;green.emissiveIntensity=go?1.6:.03}
  }
- return {scene,layout,rand,paint,image,mat,put,add,saw,wooden,box,cylinder,lathe,rod,tube,piece,flush,strip,show,many,road,claim,free,chevrons,pennants,grid,lamps,boards}
+ // ---- What an RC club builds with: plywood, tape and cardboard -----------------------------
+ const torn=(c,x,y,w,h,color='#2f78c4')=>{
+   // A strip of painter's tape, its ends torn by hand.
+   c.fillStyle=color;c.beginPath();const long=w>h,n=5,side=long?h:w
+   const ends=[0,1].map(()=>Array.from({length:n+1},(_,i)=>i?(rand()-.3)*side*.28:0))
+   for(let i=0;i<=n;i++)long?c.lineTo(x-ends[0][i],y+h*i/n):c.lineTo(x+w*i/n,y-ends[0][i])
+   for(let i=n;i>=0;i--)long?c.lineTo(x+w+ends[1][i],y+h*i/n):c.lineTo(x+w*i/n,y+h+ends[1][i])
+   c.fill();c.fillStyle='#ffffff18';long?c.fillRect(x,y,w,h*.3):c.fillRect(x,y,w*.3,h)
+ }
+ // Sheets side by side, each with arrows painted up the middle.
+ const plywood=({sheets=1,arrows='#f7c23a'}={})=>mat(0xffffff,{roughness:.72,map:paint(sheets>1?1024:512,sheets>1?640:768,(c,w,h)=>{
+   const W=w/sheets
+   for(let s=0;s<sheets;s++){
+     c.save();c.beginPath();c.rect(s*W,0,W,h);c.clip();c.fillStyle=['#a5743f','#ae7e49','#9b6c3a','#b08350'][s%4];c.fillRect(s*W,0,W,h)
+     // One tall flame of grain per sheet, in a slightly darker tone.
+     const cx=s*W+W*(.35+rand()*.3);c.strokeStyle='#5a321440';for(let i=0;i<13;i++){const r=(i+.6)*W*.085,top=h*(.42-.05*i);c.lineWidth=3+rand()*5;c.beginPath();c.moveTo(cx-r,h+10);c.bezierCurveTo(cx-r*1.05,h*.6,cx-r*.75,top,cx,top-r*.8);c.bezierCurveTo(cx+r*.75,top,cx+r*1.05,h*.6,cx+r,h+10);c.stroke()}
+     c.restore()
+     c.fillStyle='#5a351a90';if(s)c.fillRect(s*W-2,0,4,h)
+   }
+   // Arrows brushed on by hand.
+   c.strokeStyle=arrows;c.lineJoin='round';c.lineCap='butt'
+   const lanes=Array.from({length:sheets},(_,i)=>(i+.5)/sheets),a=(sheets>1?.095:.33)*w,thick=(sheets>1?.042:.12)*w
+   for(const u of lanes)for(const v of [.32,.62,.92]){const y=v*h,tall=h*.17;c.lineWidth=thick;c.beginPath();c.moveTo(u*w-a,y);c.lineTo(u*w,y-tall);c.lineTo(u*w+a,y);c.stroke()
+     c.globalAlpha=.25;c.strokeStyle='#8a5a20';c.lineWidth=2;for(let i=0;i<6;i++){const k=(i/5-.5)*thick*.8;c.beginPath();c.moveTo(u*w-a,y+k);c.lineTo(u*w,y-tall+k);c.lineTo(u*w+a,y+k);c.stroke()}c.globalAlpha=1;c.strokeStyle=arrows}
+   // Tape over the seams, along the lip and at the corners.
+   const t=(sheets>1?.022:.06)*w
+   for(let s=1;s<sheets;s++)torn(c,s*W-t/2,h*.04,t,h*.92)
+   torn(c,0,h-t*1.1,w,t*1.1);torn(c,0,0,t,h);torn(c,w-t,0,t,h)
+   c.fillStyle='#6e737a';for(let s=0;s<sheets;s++)for(const u of [.12,.88])for(const v of [.12,.5,.86]){c.beginPath();c.arc((s+u)*W,v*h,sheets>1?4:6,0,7);c.fill()}
+ })})
+ let board=null
+ // A box of cardboard with tape over the top; `open` shows its flaps.
+ function carton(x,y,z,w,h,d,turn=0,{print=0,open=false,tape=true}={}){
+   board??={plain:mat(0xb98a57,{roughness:.9}),inside:mat(0x8f6538,{roughness:.95}),tape:mat(0x2f78c4,{roughness:.62}),brown:mat(0xa06d38,{roughness:.45}),prints:[0,1,2].map(k=>mat(0xffffff,{roughness:.9,map:paint(256,256,(c,W,H)=>{
+     c.fillStyle='#c5955f';c.fillRect(0,0,W,H);c.fillStyle='#a8794518';for(let i=0;i<W;i+=16)c.fillRect(i,0,8,H)
+     c.strokeStyle=c.fillStyle='#4a2f1c';c.lineWidth=11;c.lineJoin=c.lineCap='round'
+     if(k===0)for(const u of [84,172]){c.beginPath();c.moveTo(u,190);c.lineTo(u,72);c.moveTo(u-30,104);c.lineTo(u,70);c.lineTo(u+30,104);c.stroke();c.fillRect(50,204,156,10)}
+     // A race car, drawn with a marker.
+     if(k===1){c.beginPath();c.moveTo(34,160);c.lineTo(48,120);c.lineTo(98,112);c.lineTo(124,80);c.lineTo(172,82);c.lineTo(186,116);c.lineTo(224,124);c.lineTo(224,160);c.closePath();c.stroke();for(const u of [82,184]){c.beginPath();c.arc(u,164,24,0,7);c.fill()}}
+     if(k===2){c.font='800 92px B, sans-serif';c.textAlign='center';c.fillText('RC',128,118);c.font='800 54px B, sans-serif';c.fillText('PARTS',128,180)}
+   })}))}
+   const at=(u,v)=>[x+cos(turn)*u+sin(turn)*v,z-sin(turn)*u+cos(turn)*v],B=board
+   box(B.plain,x,y+h/2,z,w,h,d,.08,0,turn)
+   const p=B.prints[print%3],s=min(w,h)*.72
+   for(const k of [-1,1]){const [X,Z]=at(0,k*(d/2+.02));add(new T.PlaneGeometry(s,s),p,X,y+h*.5,Z,0,turn+(k<0?PI:0))}
+   if(open){
+     add(new T.PlaneGeometry(w*.94,d*.94),B.inside,x,y+h+.012,z,-PI/2,0,0)
+     for(const k of [-1,1]){const [X,Z]=at(0,k*(d/2+d*.17));box(B.plain,X,y+h-d*.05,Z,w*.97,.09,d*.38,0,k*.35,turn);const [U,V]=at(k*(w/2+w*.14),0);box(B.plain,U,y+h+.02+w*.05,V,w*.32,.09,d*.97,0,0,turn,k*.5)}
+   }else if(tape){
+     box(B.brown,x,y+h+.01,z,w+.03,.03,d*.13,0,0,turn)
+     for(const k of [-1,1]){const [X,Z]=at(k*(w/2+.012),0);box(B.brown,X,y+h*.86,Z,.03,h*.28,d*.13,0,0,turn)}
+   }
+   return y+h
+ }
+ // Paper windmills on sticks, which spin in the wind: [x, y, z, size, turn].
+ function pinwheels(spots,{colors,moving}){
+   const pos=[],idx=[];for(let i=0;i<4;i++){const a=i*PI/2,P=(r,b,z)=>pos.push(cos(a+b)*r,sin(a+b)*r,z);P(0,0,.12);P(1,0,0);P(1.12,PI/4,.02);P(.5,PI/3,.3);const k=i*4;idx.push(k,k+1,k+2,k,k+2,k+3)}
+   const flat=new T.BufferGeometry();flat.setAttribute('position',new T.Float32BufferAttribute(pos,3));flat.setIndex(idx);const g=flat.toNonIndexed();g.computeVertexNormals()
+   const stick=mat(0xe9d3a6,{roughness:.7}),pin=mat(0xd9b25a,{roughness:.35,metalness:.3}),sheet=mat(0xffffff,{side:T.DoubleSide,roughness:.6}),o=new T.Object3D();o.rotation.order='YXZ'
+   const wheels=new T.InstancedMesh(g,sheet,spots.length);wheels.castShadow=true;wheels.frustumCulled=false;scene.add(wheels)
+   spots.forEach(([x,y,z,s],i)=>{rod(stick,[x,y-.5,z],[x,y+s*2.5,z],s*.05,s*.05,6);wheels.setColorAt(i,new T.Color(colors[i%colors.length]))})
+   for(const [x,y,z,s,a] of spots)add(new T.SphereGeometry(s*.1,8,6),pin,x+sin(a)*s*.42,y+s*2.4,z+cos(a)*s*.42)
+   const turnAll=(t,dt,X,Z)=>{
+     spots.forEach(([x,y,z,s,a],i)=>{o.position.set(x+sin(a)*s*.14,y+s*2.4,z+cos(a)*s*.14);o.rotation.set(0,a,-t*(2.2+(i*.37%1)*1.8)-.8*sin(t*.5+i));o.scale.setScalar(s);o.updateMatrix();wheels.setMatrixAt(i,o.matrix)})
+     wheels.instanceMatrix.needsUpdate=true
+   }
+   turnAll(0);moving.push(turnAll)
+ }
+ return {scene,layout,rand,paint,image,mat,put,add,saw,wooden,box,cylinder,lathe,rod,tube,piece,flush,strip,show,many,road,claim,free,chevrons,pennants,grid,lamps,boards,plywood,carton,pinwheels}
 }
