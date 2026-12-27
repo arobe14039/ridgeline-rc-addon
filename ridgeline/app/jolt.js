@@ -1,9 +1,24 @@
-// Single-threaded Jolt worlds share the WASM runtime.
+// Single-threaded Jolt worlds share a WASM runtime. Its memory is fixed and holds
+// twelve worlds at most. One more than that breaks all of them for good, so a
+// server with many rooms starts another runtime in time.
 import init from './vendor/jolt-1.1.2.js'
 import * as T from './node_modules/three/build/three.module.js'
-let runtime
+const CROWD=8,runtimes=[]
+function seat(){
+ let home=runtimes.find(r=>r.worlds<CROWD)
+ if(!home)runtimes.push(home={module:init(),worlds:0})
+ home.worlds++
+ return home
+}
 export async function createWorld(collisions,{bodies:most=128,pairs:touching=256,contacts=128}={}){
- const J=await (runtime??=init())
+ const home=seat()
+ let J
+ try{J=await home.module}catch(error){
+   // The next one tries again.
+   const at=runtimes.indexOf(home)
+   if(at>=0)runtimes.splice(at,1)
+   throw error
+ }
  const settings=new J.JoltSettings()
  settings.mMaxWorkerThreads=0
  settings.mMaxBodies=most
@@ -23,12 +38,19 @@ export async function createWorld(collisions,{bodies:most=128,pairs:touching=256
  J.destroy(settings)
  const bodies=world.GetPhysicsSystem().GetBodyInterface()
  const pos=new J.RVec3(0,0,0),rot=new J.Quat(0,0,0,1)
- return {J,world,bodies,pos,rot}
+ // Call after the world is destroyed, to make room for another.
+ let left=false
+ function leave(){
+   if(left)return
+   left=true
+   if(!--home.worlds&&runtimes.length>1)runtimes.splice(runtimes.indexOf(home),1)
+ }
+ return {J,world,bodies,pos,rot,leave}
 }
 // Five dynamic bodies with four sprung, travel-limited sliders.
 // Contact geometry still comes from the shared RC terrain/tread sampler.
 export async function createChassis(){
- const {J,world,bodies,pos,rot}=await createWorld(false)
+ const {J,world,bodies,pos,rot,leave}=await createWorld(false)
  const system=world.GetPhysicsSystem()
  const vec=new J.Vec3(),spin=new J.Vec3()
  const list=[],links=[],axis=new T.Vector3(),offset=new T.Vector3(),velocity=new T.Vector3()
@@ -164,6 +186,7 @@ export async function createChassis(){
  function dispose(){
    clear()
    for(const item of [vec,spin,pos,rot,world])J.destroy(item)
+   leave()
  }
  return {begin,load,integrate,dispose}
 }

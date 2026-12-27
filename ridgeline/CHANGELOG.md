@@ -1,5 +1,12 @@
 # Changelog
 
+## next
+
+**Steadier with many rooms open.**
+
+- With about a dozen rooms open at the same time, loose objects such as pencils and cans stopped working in every room until the add-on restarted. Fixed, tried with thirty rooms at once.
+- When you drive over the edge of a course, you go back far enough to brake or turn before it.
+
 ## 1.108.1
 
 **Split screen and strict browsers.**
