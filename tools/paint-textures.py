@@ -28,7 +28,7 @@ def grade(rgb,color,tint=None):
  # A tint is the color the thing should have: hues lean to it, light and dark stay.
  if tint is not None:
   t=np.array(tint[:3],'float32');c+=(l*t/(t@lum)-c)*tint[3]
-  if len(tint)>4:c=c**(1/tint[4]);l=(c@lum)[...,None]
+  if len(tint)>4:c=np.maximum(c,0)**(1/tint[4]);l=(c@lum)[...,None]
  mid=(l*(rgb.any(2,keepdims=True))).sum()/max(1,rgb.any(2).sum());c=mid+(c-mid)*(1+.08*color)
  return np.clip(c+np.array([.018,.004,-.022],'float32')*color*np.clip((l-mid)*4,-1,1),0,1)
 def paint(image,brush=5,color=1.,tint=None):
