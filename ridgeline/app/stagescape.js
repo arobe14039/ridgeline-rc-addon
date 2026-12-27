@@ -165,8 +165,8 @@ export function dressTrials(scene,course,ground){
  const plank=(at,[u,y,z],wide,high,long,color,{cross=false,material=wood()}={})=>
    add(material,beam(wide,high,long,floor(rand()*8),rand()),at.clone().multiply(shift(u,y,z)).multiply(cross?turnY:new T.Matrix4()),color,.82+rand()*.3)
  const tone=list=>list[floor(rand()*list.length)]
- const greys=desert?[0xb08a62,0x9c7853,0xc09a70]:[0xb3986a,0xa3875c,0xc0a679]
- const dark=desert?[0x7d5c40,0x8b684a]:[0x7d6f4e,0x6b6046]
+ const greys=desert?[0xb08a62,0x9c7853,0xc09a70]:[0xb98d52,0xa87c46,0xc59a5e]
+ const dark=desert?[0x7d5c40,0x8b684a]:[0x86683f,0x745836]
 
  // Boards across the lane on two bearers.
  function crossed(o,at,{colors=greys,size=1.02,gap=.05,high=.16}={}){
