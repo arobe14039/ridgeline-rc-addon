@@ -1,8 +1,8 @@
-// Butterflies and bees. Where they fly comes from insects() in clutter.js, so
+// Butterflies, bees and ants. Where they fly comes from insects() in clutter.js, so
 // all players in a room see the same. Nothing here stops a vehicle.
 import * as T from './node_modules/three/build/three.module.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
-const {PI,sin,cos,exp,abs,hypot}=Math
+const {PI,sin,cos,exp,abs,hypot,min,max}=Math
 const V=T.Vector3
 export function flutter({scene,mat,paint,rand,life:{butterflies,butterflyAt,bees,beeAt}}){
  const one=new V(1,1,1),up=new V(0,1,0),facing=new T.Quaternion()
@@ -83,7 +83,7 @@ export function flutter({scene,mat,paint,rand,life:{butterflies,butterflyAt,bees
    for(const o of scene.children)if(o.isGroup&&hypot(o.position.x-x,o.position.z-z)<9)for(const hit of ray.intersectObject(o,true))if(hit.face&&!hit.object.material.transparent&&!(hit.distance>best?.distance))best=hit
    if(perch.found=!!best){perch.point.copy(best.point);perch.normal.copy(best.face.normal).transformDirection(best.object.matrixWorld).lerp(up,.4).normalize()}
  }
- return {perches,update(t,dt){
+ return {perches,crowd,twig,update(t,dt){
    for(const i of butterflies){
      const at=butterflyAt(t,i),perch=perches[i]
      feel(perch,at,t)
@@ -111,4 +111,70 @@ export function flutter({scene,mat,paint,rand,life:{butterflies,butterflyAt,bees
    }
    for(const o of [trunks,legs,right,left,swarm,beeWings])o.instanceMatrix.needsUpdate=true
  }}
+}
+
+// ---- Ants -------------------------------------------------------------------------
+// One line goes to the crumbs, the other carries them home, down over the edge
+// of the counter. They make way for a vehicle and find their trail again.
+export function antTrail({ants,ground,crowd,twig,mat,add,rand}){
+ const N=46,LANE=.17,DROP=1.7,PACE=.85,WIDE=3
+ const curve=new T.CatmullRomCurve3(ants.map(([x,z])=>new V(x,0,z))),flat=curve.getLength(),way=flat+DROP,bend=PI*LANE,lap=2*way+bend
+ // Gaster, waist, thorax and head, about 14 mm long, nose towards -z.
+ const lump=(r,z,y,long,tall=1)=>new T.SphereGeometry(r,10,8).scale(1,tall,long).translate(0,y,z)
+ const chitin=mat(0x2a1009,{roughness:.32}),y0=.085
+ const body=mergeGeometries([lump(.062,.125,y0+.012,1.5,.95),lump(.02,.02,y0,1.3),lump(.034,-.055,y0+.008,1.75,1),lump(.046,-.165,y0+.012,1.15,.85),
+   ...[-1,1].flatMap(k=>[twig([k*.02,y0+.03,-.2],[k*.07,y0+.075,-.27],.006),twig([k*.07,y0+.075,-.27],[k*.085,y0+.02,-.36],.005),twig([k*.018,y0,-.205],[k*.004,y0-.01,-.24],.008,.004)])])
+ // Three legs at a time, as ants walk: front and back of one side with the middle of the other.
+ const legs=[1,-1].map(way=>mergeGeometries([[-.085,-.13,way],[-.05,.01,-way],[-.015,.15,way]].flatMap(([z,reach,k])=>{
+   const hip=[k*.02,y0,z],knee=[k*.1,y0+.055,z+reach*.45],foot=[k*.17,0,z+reach]
+   return [twig(hip,knee,.009,.007),twig(knee,foot,.007,.004)]
+ })))
+ const bodies=crowd(body,chitin,N),pairs=legs.map(g=>crowd(g,chitin,N))
+ const crumb=()=>{const g=new T.IcosahedronGeometry(1,1),P=g.attributes.position,lumps=new Map();for(let i=0;i<P.count;i++){const k=[P.getX(i),P.getY(i),P.getZ(i)].map(v=>v.toFixed(3)).join();if(!lumps.has(k))lumps.set(k,.7+rand()*.5);const s=lumps.get(k);P.setXYZ(i,P.getX(i)*s,P.getY(i)*s*.8,P.getZ(i)*s)}g.computeVertexNormals();return g}
+ const cake=mat(0x7a4522,{roughness:.95,flatShading:true}),loads=crowd(crumb(),cake,N)
+ // What they are after.
+ {
+   const [x,z]=ants.at(-1)
+   for(let i=0;i<22;i++){const a=rand()*7,d=.15+rand()*.95,s=.05+rand()**2*.17,u=x-.5+d*cos(a),v=z-.7+d*sin(a);add(crumb().scale(s,s,s),cake,u,ground(u,v)+s*.45,v,0,rand()*7)}
+ }
+ const flee=Array.from({length:N},()=>new V()),size=Array.from({length:N},()=>.85+rand()*.35)
+ const p=new V(),nose=new V(),top=new V(),side=new V(),spot=new V(),basis=new T.Matrix4(),q=new T.Quaternion(),turn=new T.Quaternion(),swing=new T.Quaternion(),up=new V(0,1,0),m=new T.Matrix4(),k3=new V()
+ // Where the trail is at `d` from its hidden start, `off` to the right of it.
+ const place=(d,off)=>{
+   if(d<DROP){p.set(ants[0][0]+.01,d-DROP,ants[0][1]+off);nose.set(0,1,0);top.set(1,0,0)}
+   else{
+     const u=min(1,(d-DROP)/flat);curve.getPointAt(u,p);curve.getTangentAt(u,nose)
+     p.x-=nose.z*off;p.z+=nose.x*off;top.copy(up)
+   }
+   // Over the edge in a bend, not in a snap.
+   const k=min(1,max(0,(d-DROP)/.24+.5));if(k>0&&k<1){top.set(1-k,k,0).normalize();nose.set(-k,1-k,0).normalize()}
+ }
+ return (t,dt,x,z)=>{
+   for(let i=0;i<N;i++){
+     const s=((t*PACE+i*lap/N+.12*sin(t*.9+i*2.4))%lap+lap)%lap,home=s>way+bend/2
+     if(s<way){place(s,LANE)}
+     else if(s<way+bend){
+       // Round the end of the trail, from one lane to the other.
+       const a=(s-way)/LANE;place(way,LANE*cos(a));p.addScaledVector(nose,LANE*sin(a))
+       nose.applyAxisAngle(up,a)
+     }else{place(lap-s,-LANE);nose.negate()}
+     const run=flee[i]
+     if(top.y>.9){
+       const dx=p.x-x,dz=p.z-z,d=hypot(dx,dz)
+       if(d<WIDE)run.lerp(spot.set(dx,0,dz).multiplyScalar((WIDE-d)/max(d,.2)),1-exp(-dt*7));else run.multiplyScalar(exp(-dt*.8))
+       p.x=min(ants[0][0]-.05,p.x+run.x);p.z+=run.z;p.y=ground(p.x,p.z)+.012
+       const slope=.25;top.set(ground(p.x-slope,p.z)-ground(p.x+slope,p.z),2*slope,ground(p.x,p.z-slope)-ground(p.x,p.z+slope)).normalize()
+       // They look about as they go.
+       nose.applyAxisAngle(up,.16*sin(t*2.6+i*3))
+     }
+     side.crossVectors(top,nose).normalize().negate();nose.crossVectors(top,side)
+     q.setFromRotationMatrix(basis.makeBasis(side,top,k3.copy(nose).negate()))
+     const f=size[i],step=t*PACE*34+i
+     bodies.setMatrixAt(i,m.compose(p,q,k3.setScalar(f)))
+     pairs.forEach((o,j)=>o.setMatrixAt(i,m.compose(p,swing.copy(q).multiply(turn.setFromAxisAngle(up,(j?-.24:.24)*sin(step))),k3)))
+     const load=home?.052+.03*((i*.618)%1):0
+     loads.setMatrixAt(i,m.compose(spot.copy(p).addScaledVector(nose,.29*f).addScaledVector(top,.1*f),q,k3.setScalar(load||1e-5)))
+   }
+   for(const o of [bodies,...pairs,loads])o.instanceMatrix.needsUpdate=true
+ }
 }

@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.103.0
+## 1.104.0
 
 **The Backyard comes alive.**
 
@@ -10,6 +10,15 @@
 - More moves: plants bend in gusts of wind, the tire swing sways, leaves drift down, birds circle overhead, butterflies settle on the gnomes and tools, and bees visit the flowers.
 - Rocks, bark and wood look right up close. They used to show thin terraced lines.
 - The camera no longer ends up inside a tree, the bin or a planter behind you. It climbs and looks down instead.
+
+## 1.103.0
+
+**A picnic in the Kitchen.**
+
+- The checked tablecloth is set for tea: a cake on its plate, cups, fruit and a sauce bottle. Everything can be knocked about.
+- Ants carry the crumbs home, over the edge of the counter and back. They scatter when you drive by.
+- Eggs lie beside the flour, and roll like eggs. More things stand along the edges of the counter.
+- The race track’s surface no longer shows the same dark blotch in rows.
 
 ## 1.102.0
 

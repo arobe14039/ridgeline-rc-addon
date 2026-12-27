@@ -17,6 +17,8 @@ export const things={
  sauce:['jar',.24,[tin(.88,3.6),tin(.45,2,4.6)]],mustard:['plastic',.2,[box(2.5,3.7,1.6),tin(.55,1.7,4.55)]],
  meat:['tin',.24,[box(2.8,2.36,1.65)]],tuna:['tin',.12,[tin(1.21,.95)]],
  cup:['mug',.22,[tin(1.75,2.66,1.33,-.55),box(.9,1.6,.4,1.4,1.75)]],butterdish:['mug',.3,[box(3.2,.3,3.2),box(2.3,1.6,2.3,1.1)]],ramekin:['mug',.18,[tin(1.27,1.24)]],
+ plate:['mug',.34,[tin(2.6,.3),tin(3.8,.3,.4)]],blueplate:['mug',.26,[tin(2.1,.3),tin(3.05,.3,.35)]],tealbowl:['mug',.24,[tin(1.3,.7),tin(2.1,1.6,1.55)]],
+ carrotcake:['soft',.5,[tin(3.1,2.6)]],
  dipper:['wood',.03,[tin(.28,3.12)]],spatula:['plastic',.08,[box(6.8,.4,.9)]],squeezer:['tin',.2,[box(9.4,.9,1.4)]],
  redcloth:['cloth',.2,[box(4.7,.68,6.5)]],bluecloth:['cloth',.2,[box(4.7,.72,6.5)]],greencloth:['cloth',.2,[box(4.7,.9,6.4)]],sponge:['cloth',.03,[box(1.9,.5,3.5)]],
  bee:['toy',.24,[box(3,2.4,2.4,1.6,-.7),tin(.8,.5,.8,-1)]],bus:['block',.12,[box(.85,.85,2.75,.6),box(.9,.4,1.9,.2)]],
@@ -37,6 +39,10 @@ for(let k=0;k<6;k++)things['block'+k]=['block',.1,[box(D-.03,D-.02,D-.03)]]
 export const blockScale=D/.88
 // [id, x, z, turn, height above the counter, how far it is tipped over]
 const letters=(x,z,turn,rows)=>rows.flatMap((row,y)=>row.map(([u,k],i)=>['block'+k,x+cos(turn)*u*D,z-sin(turn)*u*D,turn+.09*sin(i*5+y*3+x),y*D]))
+const picnic=[
+ ['plate',49.4,-27,.3,.04],['carrotcake',49.4,-27,1,.4],['cup',46,-20.4,2.2,.05],['cup',53,-33.4,-.4,.11],['ramekin',53.2,-19.4,0,.33],['greencloth',46.6,-35.2,.35,.42],
+ ['blueplate',49.2,-14,0,0.42],['kiwi',47.7,-14.3,0.6,0.82],['kiwi',49.4,-12.2,2.2,0.57],['pomegranate',50.2,-14.9,0,0.66],['sauce',52.8,-9.4,.6,.1],['donutsticks',50.6,-39.6,.2,.3]
+]
 export const clutter=[
  // Behind Pantry Pass, along the back of the old counter.
  ['soda',29,-49.4,.12],['cola',42,-49.2,-.1],['soup',-2,-49.5,.4],['soup',-.2,-51.2,2.1],['tuna',-2.4,-52,1],['tuna',-2.4,-52,2.2,.96],
@@ -60,13 +66,24 @@ export const clutter=[
  ['greencloth',43.4,60.6,1.4],['butterdish',37.6,58.8,.3],['meat',31.6,57.4,1],['mousepink',44.6,46.6,.7],
  // Along the front and side edges.
  ['bluecloth',-21,94.6,1.45],['sauce',-25.2,96.2,.3],['soup',10.2,95.4,1],['soup',11.8,96.2,2],['tuna',10.6,93.6,0],['cocoa',27.4,95.2,.2],['gelatin',31,95.6,.4],['redcloth',39.2,94.6,1.3],['pomegranate',45,94.2,0],['avocado',34.4,95,2],
- ['bunny',-37.4,95.6,.6],['cube',-41.6,94.6,.3],['triceratops',-55.4,93.6,.5],['sprinkles',-57.6,84,0],['kiwi',-58,58,1],['sponge',-58,47,.1],['cocoamix',-58,36.4,1.5],['dipper',-57.6,27,.4,0,1]
+ ['bunny',-37.4,95.6,.6],['cube',-41.6,94.6,.3],['triceratops',-55.4,93.6,.5],['sprinkles',-57.6,84,0],['kiwi',-58,58,1],['sponge',-58,47,.1],['cocoamix',-58,36.4,1.5],['dipper',-57.6,27,.4,0,1],
+ // Tea on the checked tablecloth. It lies in folds, so everything there is
+ // lifted onto the highest one under it.
+ ...picnic,
+ // The baker's end, along the flour, and the strips beside the sun bowl and the runway.
+ ['sugar',-57.6,-28.4,.1],['tealbowl',-57.4,-21.6,0],['butterdish',-57.4,-14.6,.2],['sprinkles',-57.8,-10.4,2],
+ ['cocoa',57,15.4,1.5],['cube',56.4,19.6,.5],['gelatin',57.4,22.2,1.2],['trex',47.4,79.6,1.4],['bunny',49.4,74.4,-1],['crayons',48.6,85,.7]
 ]
 // Loose things for props.js. The ones on their side start on their round part.
 export const loose=clutter.map(([id,x,z,turn,lift=0,tipped])=>{
  const [kind,mass,shapes]=things[id],wide=Math.max(...shapes.map(([type,size,at])=>hypot(at[0],at[2])+(type==='box'?hypot(size[0],size[2]):type==='sphere'?size[0]:size[1])))
- return {kind,id,larder:true,x,z,turn,lift:tipped?.29:lift,pitch:tipped?PI/2:0,mass,core:mass>.15&&wide<2.6?.5:0,friction:kind==='cloth'?.95:.55,wide,shapes}
+ return {kind,id,larder:true,x,z,turn,lift:tipped?.29:lift,pitch:tipped?PI/2:0,mass,core:id==='kiwi'?.25:mass>.15&&wide<2.6?.5:0,friction:kind==='cloth'?.95:.55,wide,shapes}
 })
+
+// Eggs beside the flour: [x, z, turn, shade]. Built in kitchen.js, since an egg
+// is an easy shape to get right. They lie down, and roll in a curve like real ones.
+export const eggs=[[-57.4,-44.6,.4,0],[-56.6,-42.4,2,1],[-58.1,-41.8,3.6,2],[-57.2,-38.9,5,1],[-57.7,-34.6,1.2,0]].map(([x,z,turn,tint])=>({kind:'egg',x,z,turn,tint,lift:.62,pitch:PI/2,mass:.06,core:0,friction:.4,
+ shapes:[['sphere',[.62],[0,0,0]],['sphere',[.5],[0,.32,0]]]}))
 
 // ---- What moves by itself -----------------------------------------------------------
 // Everyone in a room sees the same, because every path only depends on the clock.
@@ -74,7 +91,8 @@ export const loose=clutter.map(([id,x,z,turn,lift=0,tipped])=>{
 // tops of things that butterflies visit, near each other, as [x, y, z]. A 1
 // after that marks what can roll or slide away, so life.js finds out where it
 // is. The rest must be exact, or feet hang in the air. `hives`: what bees circle.
-// `steam`: [x, y, z] of hot things.
+// `steam`: [x, y, z] of hot things. `ants`: the way from the edge of the
+// counter to the crumbs, as [x, z]; it climbs up the edge at the first point.
 export const airClock=()=>Date.now()/1000%43200
 // id, distance behind the front, length. Turned so that they run along +z.
 export const carriages=[['engine',0,3.36,-PI/2],['tender',2.62,1.77,-PI/2],['wagonred',4.72,2.1,PI],['wagonblue',7,2.2,PI]]
@@ -103,7 +121,7 @@ export function insects({rounds,hives}){
    }
  }
 }
-export function wildlife({rails,flights,rounds,hives,steam}){
+export function wildlife({rails,flights,rounds,hives,steam,ants=null}){
  const run=rails.z1-rails.z0,arc=PI*rails.r,railLength=2*(run+arc)
  // `s` is the distance along the track.
  function railAt(s){
@@ -118,7 +136,7 @@ export function wildlife({rails,flights,rounds,hives,steam}){
    return {x:x+r*cos(a),z:z0+r*sin(a),turn:-a}
  }
  const carriageAt=(time,i)=>railAt(time*2.1-carriages[i][1]*1.1)
- return {rails,flights,steam,railLength,railAt,carriageAt,
+ return {rails,flights,steam,ants,railLength,railAt,carriageAt,
    // Two posts for each carriage, so its long sides stop a truck too.
    trainPosts:()=>carriages.flatMap(()=>[-1,1].map(()=>({x:0,z:0,r:.55,y0:0,y1:1.5}))),
    moveTrain(posts,time){
@@ -148,5 +166,6 @@ export const workshopLife=wildlife({
  rounds:[[[26,3.4,-1,1],[31,3.42,6,1],[36,3.39,-3,1],[40,3.31,4,1],[44,3.41,-1,1],[52,3.4,1,1]],[[-30,1.71,74.8],[-34,7.76,84],[-18,1.6,74],[-29,1.83,94]],
  [[10,2.1,-9,1],[4,6.6,-37],[13,1.4,-8.2,1],[10,6.6,-37.4]],[[11,7.75,64],[46,1.6,69],[12,1.25,75.5]]],
  hives:[[-30,3,74],[-30,3,74],[33,3.6,52],[33,3.6,52],[-42,3,51],[40,4.2,4],[31,4.2,6],[-2,3.6,74],[-2,3.6,74]],
- steam:[[18,4,-15]]
+ steam:[[18,4,-15]],
+ ants:[[60,-8.6],[58.4,-9.6],[57.2,-12.6],[56.6,-16],[57.4,-19.4],[56.2,-22.4],[54.8,-24.4],[54.2,-26]]
 })

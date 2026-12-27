@@ -2,12 +2,12 @@
 // dart, butterflies, bees and steam. Everything follows the paths in
 // clutter.js, so all players in a room see the same. Only the train is solid.
 import * as T from './node_modules/three/build/three.module.js'
-import {flutter} from './insects.js'
+import {flutter,antTrail} from './insects.js'
 import {carriages,airClock,workshopLife} from './clutter.js'
 const {PI,sin,cos,min,max,abs,hypot,exp}=Math
 const V=T.Vector3
-export function bringToLife({scene,larder,add,mat,paint,rand,life=workshopLife}){
- const {flights,railAt,railLength,carriageAt,trainPosts,moveTrain,steam}=life
+export function bringToLife({scene,larder,add,mat,paint,rand,ground,life=workshopLife}){
+ const {flights,railAt,railLength,carriageAt,trainPosts,moveTrain,steam,ants}=life
  // ---- Railway ----------------------------------------------------------------
  const beech=paint(256,1024,(c,w,h)=>{
    c.fillStyle='#e2b983';c.fillRect(0,0,w,h)
@@ -103,15 +103,16 @@ export function bringToLife({scene,larder,add,mat,paint,rand,life=workshopLife})
  })
 
  const insects=flutter({scene,mat,paint,rand,life})
+ const march=ants&&antTrail({ants,ground,crowd:insects.crowd,twig:insects.twig,mat,add,rand})
  const run=t=>{
    cars.forEach(({o},i)=>{const {x,z,turn}=carriageAt(t,i);o.position.set(x,0,z);o.quaternion.copy(facing.setFromAxisAngle(up,turn))})
    moveTrain(posts,t)
  }
  // On the rails from the start: solid carriages must never wait at the origin.
  run(airClock())
- return {train:posts,movers:cars,update(dt=1/60){
+ return {train:posts,movers:cars,update(dt=1/60,x=0,z=0){
    const t=airClock()
-   run(t)
+   run(t);march?.(t,dt,x,z)
    for(const flyer of flyers)fly(flyer,t)
    for(const [o,way] of spins)o.rotation.z=way*t*19%(2*PI)
    insects.update(t,dt)

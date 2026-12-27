@@ -3,7 +3,9 @@
 import * as T from './node_modules/three/build/three.module.js'
 import {noise,rich} from './weather.js'
 // scale: features per unit, tone: color variation, bump: relief, gloss: roughness variation.
-export function grain(material,{scale=1.4,tone=.16,bump=.02,gloss=.2}={}){
+// vary: no two places alike, for wide open surfaces. Without it the noise
+// repeats every few units, which shows as rows of the same blotch.
+export function grain(material,{scale=1.4,tone=.16,bump=.02,gloss=.2,vary=false}={}){
  const values=[scale,tone,bump,gloss].map(n=>n.toFixed(4))
  material.onBeforeCompile=s=>{
    Object.assign(s.uniforms,{grainNoise:noise,rich})
@@ -11,15 +13,29 @@ export function grain(material,{scale=1.4,tone=.16,bump=.02,gloss=.2}={}){
     grainPos=(modelMatrix*vec4(position,1.)).xyz;grainNormal=mat3(modelMatrix)*normal;`)
    s.fragmentShader=`uniform sampler2D grainNoise;uniform float rich;varying vec3 grainPos,grainNormal;float grainValue=.5;
    vec2 grainUv(){vec3 a=abs(grainNormal);return a.y>.5*max(a.x,a.z)?grainPos.xz:a.x>a.z?grainPos.zy:grainPos.xy;}
-   float grainAt(vec2 p){return texture2D(grainNoise,p*${values[0]}*.13).r*.4+texture2D(grainNoise,mat2(.8,.6,-.6,.8)*p*${values[0]}*.57).r*.6;}
+   ${vary?`
+   // Two shifted copies, chosen by slow noise and blended where that changes.
+   vec4 grainPick;
+   void grainPlace(vec2 p){
+    float k=textureLod(grainNoise,p*.061,2.).r*14.,i=floor(k);
+    grainPick=vec4(i,i+1.,smoothstep(.25,.75,k-i),0.);
+   }
+   vec2 grainShift(float i){return fract(sin(vec2(i*12.9898,i*78.233))*43.7585);}
+   float grainOne(vec2 q,vec2 x,vec2 y){
+    return mix(textureGrad(grainNoise,q+grainShift(grainPick.x),x,y).r,textureGrad(grainNoise,q+grainShift(grainPick.y),x,y).r,grainPick.z);
+   }
+   float grainNear(vec2 p,vec2 x,vec2 y){
+    const mat2 turn=mat2(.8,.6,-.6,.8);const float a=${values[0]}*.13,b=${values[0]}*.57;
+    return grainOne(p*a,x*a,y*a)*.4+grainOne(turn*p*b,turn*x*b,turn*y*b)*.6;
+   }`:`float grainAt(vec2 p){return texture2D(grainNoise,p*${values[0]}*.13).r*.4+texture2D(grainNoise,mat2(.8,.6,-.6,.8)*p*${values[0]}*.57).r*.6;}
    // Explicit gradients keep the lookups stable inside branches.
    float grainNear(vec2 p,vec2 x,vec2 y){
     const mat2 turn=mat2(.8,.6,-.6,.8);const float a=${values[0]}*.13,b=${values[0]}*.57;
     return textureGrad(grainNoise,p*a,x*a,y*a).r*.4+textureGrad(grainNoise,turn*p*b,turn*x*b,turn*y*b).r*.6;
-   }
+   }`}
    `+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
     vec2 grainP=grainUv(),grainX=dFdx(grainP),grainY=dFdy(grainP);
-    if(rich>.5)grainValue=grainAt(grainP);
+    ${vary?'if(rich>.5){grainPlace(grainP);grainValue=grainNear(grainP,grainX,grainY);}':'if(rich>.5)grainValue=grainAt(grainP);'}
     diffuseColor.rgb*=1.+min(rich,1.)*(grainValue-.5)*2.*${values[1]};`)
     .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
     roughnessFactor=clamp(roughnessFactor+(grainValue-.5)*${values[3]},.04,1.);`)
@@ -34,7 +50,7 @@ export function grain(material,{scale=1.4,tone=.16,bump=.02,gloss=.2}={}){
       normal=normalize(normal-slope/max(abs(det),1e-9));
     }`)
  }
- material.customProgramCacheKey=()=>'grain'+values
+ material.customProgramCacheKey=()=>'grain'+values+vary
  return material
 }
 // A photographed surface over a tinted material. The picture is evened out, so
