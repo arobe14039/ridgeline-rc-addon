@@ -1,5 +1,11 @@
 # Changelog
 
+## 9.9.9
+
+**Your lap times, in the race.**
+
+- At the end of each lap in a race you see how long it took, and whether it was your best lap of that race.
+
 ## 1.160.0
 
 **The last lap is a party.**

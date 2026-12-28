@@ -21,16 +21,17 @@ const PASS=.8
 
 export function createRacing({guest,account,names,notes,card,thumb,send,choose,place,sound,open,leave,split,copyLink,code,selection,change,builder,model,kart,cheer,linked}){
  let asked='',info=null,self=0,host=false,startAt=null,shown=null,beeps=0,arriving=0
- let passed=0,sent=0,crossings=[],last=null,missed=false,tracker=null,safe=0,wrong=0,off=0,tipped=0,phantom=0,tries=0
+ let quickest=null,passed=0,sent=0,crossings=[],last=null,missed=false,tracker=null,safe=0,wrong=0,off=0,tipped=0,phantom=0,tries=0
  let ranks=[],rankClock=0,note='',call=null,callUntil=0,finished=false,unheard=0,running='',watching=null,key='',rush=null,nav={},stray=0,flash=-1,late=0,still=0,far=0,spotted=0,gone=false
  const stage=$('raceStage'),body=document.body
  const me=()=>info?.drivers.find(d=>d.id===self)
  const cup=()=>cups[info.cup],race=()=>cup().races[info.round],track=()=>trackOf(race()),air=()=>!!race().air
  const lapOf=n=>min(race().laps,max(1,1+floor((n-1)/track().gates.length)))
  const staged=()=>!!info&&['lobby','results','final'].includes(info.phase)
- function announce(text,seconds=1.4,tone=''){
+ function announce(text,seconds=1.4,tone='',detail=''){
    call=text;callUntil=performance.now()+seconds*1000
    $('raceCall').textContent=text;$('raceCall').dataset.tone=tone
+   if(detail){const small=document.createElement('small');small.textContent=detail;$('raceCall').append(' ',small)}
    // Restart the animation.
    $('raceCall').hidden=true;void $('raceCall').offsetWidth;$('raceCall').hidden=false
  }
@@ -62,7 +63,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
  function flush(){for(;sent<crossings.length;sent++)send({gate:sent+1,at:crossings[sent]})}
  function begin(mine){
    passed=mine?.gates??0;crossings=Array(passed).fill(0);sent=passed
-   last=null;missed=false;tries=0;finished=mine?.time!=null;safe=passed&&!air()?gateAt(track(),passed-1):0
+   quickest=last=null;missed=false;tries=0;finished=mine?.time!=null;safe=passed&&!air()?gateAt(track(),passed-1):0
    tracker=air()?null:new Tracker(track());rush=air()?new Rush(track()):null;nav={lost:true};stray=0;flash=-1;wrong=off=tipped=late=still=spotted=0;gone=false;kart.catchup=0;note=null;beeps=0;startAt=null;phantom=0
    if(mine?.racing)place(air()?airSpot(track(),passed,mine.slot):passed?roadSpot(track(),respawnAt(track(),passed,safe)):grid(track(),mine.slot))
  }
@@ -118,9 +119,12 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
      announce(alone?'Finish':spot===1?'You win!':nth(spot)+' place',4,'good')
      cheer(alone?1:spot)
    }else if(passed>1&&(passed-1)%n===0){
-     const lap=lapOf(passed)
-     if(lap===race().laps&&race().laps>1){announce('Final lap!',2,'hot');sound.item?.('final',.8,0)}
-     else{announce('Lap '+lap,1.2);sound.tone(1320,.09)}
+     // How long that lap took, unless this player joined or came back halfway.
+     const lap=lapOf(passed),from=crossings[passed-1-n],took=from>0?(crossings[passed-1]-from)/1000:null
+     const best=took!==null&&quickest!==null&&took<quickest,detail=took===null?'':clock(took)+(best?' · your best lap':'')
+     if(took!==null)quickest=min(quickest??Infinity,took)
+     if(lap===race().laps&&race().laps>1){announce('Final lap!',2,'hot',detail);sound.item?.('final',.8,0)}
+     else{announce('Lap '+lap,1.6,'',detail);sound.tone(1320,.09)}
    }
  }
  // Runs on physics steps. `at` is the wall clock of this step, in ms.
