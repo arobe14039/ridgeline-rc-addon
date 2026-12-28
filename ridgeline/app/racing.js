@@ -6,7 +6,8 @@ import {pilot} from './playroom.js'
 import {FACTORY,namesFor,reels,validSetup} from './raceparts.js'
 import {pass} from './rings.js'
 import {airSpot,racePilot,Rush,jostle} from './airrace.js'
-import {button,nextFocus,prompts,regain,selected} from './menu.js'
+import {button,nextFocus,regain,selected,aim} from './menu.js'
+import {assign,form} from './pad.js'
 const {max,min,floor,abs}=Math
 const $=id=>document.getElementById(id)
 const make=(tag,className,...parts)=>{
@@ -315,9 +316,12 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    else if(shown!==info.phase)stage.querySelector('.rcars button,.rgo')?.focus({preventScroll:true})
    shown=info.phase
  }
+ // The symbol on each of these buttons presses it from anywhere on the screen.
+ const pads={go:'menu',pick:'menu',invite:'x',split:'y',settings:'view'}
  const act=(label,run,key,options={},className='')=>{
    const b=button(label,run,options)
    b.dataset.key=key;if(className)b.className=className
+   if(pads[key])assign(b,pads[key])
    return b
  }
  function head(title,sub){
@@ -408,14 +412,14 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    const list=make('ul','rlist',...present.map(d=>person(d,picture(d.car),make('b','',d.name),make('span','',d.setup?names[d.car]:cup().air?'Picking a plane':'Picking a car'),make('i',d.ready?'yes':'',d.ready?'Ready':d.setup?'Set':d.slow?'Away?':''))))
    const go=making!=='set'?act(cup().air?'Pick a plane':'Pick a car',showCars,'pick',{icon:'up'},'rgo rback'):alone?act('Start race',()=>send({ready:true}),'go',{icon:'flag'},'rgo'):mine.ready?act('Not ready',()=>send({ready:false}),'go',{},'rgo wait'):act('Ready',()=>send({ready:true}),'go',{icon:'flag'},'rgo')
    const foot=make('div','rfoot',make('p','',making!=='set'?(cup().air?'First pick a plane. Then you can start.':'First pick a car. Then you customize it.'):alone?extra?'You race computer drivers. Invite friends to take their places.':'You are the only driver so far. Invite friends or race alone.':ready+' of '+present.length+' ready. The race starts when everyone is.'),
-     host&&!alone&&making==='set'&&present.every(d=>d.setup||d.slow)?act('Start now',()=>send({start:true}),'force',{}):null,prompts(true),go)
+     host&&!alone&&making==='set'&&present.every(d=>d.setup||d.slow)?act('Start now',()=>send({start:true}),'force',{}):null,go)
    const picking=make('section','rcar rpick',make('div','rask',make('h3','',cup().air?'Pick your plane':'Pick your car'),
        make('p','',(body.classList.contains('touch')?'Tap one':'Choose one')+(cup().air?' to fly in the ':' to drive in the ')+cup().name+'.'),
        host?act('Change cup',()=>{const b=stage.querySelector('[data-key=cup'+info.cup+']');b.closest('section').scrollIntoView({block:'start'});b.focus({preventScroll:true})},'tocup'):null),cars)
    stage.classList.toggle('picking',making!=='set')
    show(head('Race lobby',steps(alone)),
-     make('div','rbody',making==='set'?builtPanel():picking,
-       make('section','rcup',make('h3','',host?'Pick the cup, which sets the tracks and vehicles':'The cup, picked by the host'),cupsRow,strip()),make('section','rpeople',make('h3','','Drivers'),list,make('h3','','Computer drivers'),computers,make('h3','','Items'),boxes)),foot)
+     make('div','rbody',column(making==='set'?builtPanel():picking),
+       column(make('section','rcup',make('h3','',host?'Pick the cup, which sets the tracks and vehicles':'The cup, picked by the host'),cupsRow,strip())),column(make('section','rpeople',make('h3','','Drivers'),list,make('h3','','Computer drivers'),computers,make('h3','','Items'),boxes))),foot)
  }
  // Marks a computer driver.
  const cpu=d=>d.bot?make('small','','CPU'):null
@@ -440,7 +444,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    const mineIs=total.indexOf(mine)+1
    show(head(last?mineIs===1?'You win the cup!':mineIs?'You finished '+nth(mineIs):'Final standings':mine.place?'You finished '+nth(mine.place):'Results',last?cup().name+', after '+cup().races.length+' races':race().name+', race '+(info.round+1)+' of '+cup().races.length),
      make('div','rbody results',top,...last?[whole]:[single,whole],last?null:make('section','rwide',strip())),
-     make('div','rfoot',next,prompts(true),go))
+     make('div','rfoot',next,go))
    if(before)tally(cupTable,total,before)
    countdown()
  }
@@ -497,6 +501,18 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    if(!on){shown=null;stage.replaceChildren();rank();hud()}
    else if(me())info.phase==='lobby'?drawLobby():drawResults()
  }
+ const column=el=>{el.dataset.col='';return el}
+ // LB and RB go to the panel before or after this one.
+ function panel(by){
+   const all=[...stage.querySelectorAll('[data-col]')].filter(c=>c.querySelector('button:enabled')),at=all.findIndex(c=>c.contains(selected())),next=all[at<0?0:(at+by+all.length)%all.length]
+   aim(next?.querySelector('button[aria-pressed=true]:enabled')??next?.querySelector('button:enabled'))
+ }
+ // A controller on the lobby and the results. B only goes to the Leave button,
+ // because leaving cannot be taken back.
+ function pad(hit,dx,dy){
+   if(hit(4)||hit(5))panel(hit(5)?1:-1)
+   else form(stage,hit,dx,dy,{back:()=>aim(stage.querySelector('[data-key=leave]')),list:[...stage.querySelectorAll('button:enabled')].filter(b=>b.getClientRects().length)})
+ }
  // Arrow keys, or W A S D for a player who shares the keyboard.
  function press(k){
    if(builder.on)return builder.key(k)
@@ -512,7 +528,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    next?.focus();next?.scrollIntoView({block:'nearest'})
  }
  return {redraw(){if(info?.phase==='lobby'&&me()&&!builder.on)drawLobby()},
-   receive,step,watch,recover,controls,update,press,
+   receive,step,watch,recover,controls,update,press,pad,get panels(){return stage.querySelectorAll('[data-col]').length>1},
    get setup(){return parts},
    get on(){return !!info},get staged(){return staged()},get watching(){return watching},
    // The lobby and the results show the car from a slowly turning camera.

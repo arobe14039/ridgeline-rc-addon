@@ -74,7 +74,8 @@ import {summitBells} from './bellscape.js'
 import {byCourse} from './stages.js'
 import {dressTrials} from './stagescape.js'
 import {createTouchWheel,createPedals} from './touch.js'
-import {createMenu,createSteps,mark,activate,button,choice,prompts,section,setChoice,turning} from './menu.js'
+import {createMenu,createSteps,mark,button,choice,columns,section,setChoice,turning} from './menu.js'
+import {assign,form,legend,keyLegend,press as pressOn,pressShortcut,paper as legal,symbols,typing} from './pad.js'
 import {lengthText,speedText,speedUnit,toggleSpeedUnit,onSpeedUnit} from './units.js'
 const HELI=2,BIPLANE=10,PAPER=12,MIDGET=6,SUBARU=7,SPORTSMAN=8,KDX=9,TALL=13,SKITTER=14,COMET=15,CRAG=16,BARON=17
 // Low road cars: high range, handbrake drifts and the race circuits.
@@ -1390,17 +1391,23 @@ async function copyRoomLink(e){
    field.remove();b.focus()
    if(copied)b.lastChild.textContent='Link copied'
    // A controller could not close the browser's prompt.
-   else if(activePad!==null)b.lastChild.textContent='Use a mouse to copy'
+   else if(activePad!==null)b.lastChild.textContent='Share the lobby code'
    else{panel.close();prompt('Room URL',location.href)}
  }
 }
+// The big button of the pause menu, on the Menu button of a controller as well.
+function resumeButton(){
+ const b=button('Resume',()=>panel.close(),{icon:'play',lead:true,detail:'Back to the wheel'})
+ b.className='go'
+ return assign(b,'menu','Resume')
+}
 // During a race the menu keeps to what helps in one.
 function racePane(pane){
- section(pane,'',[button('Resume',()=>panel.close(),{icon:'play',lead:true})],'lead').firstChild.className='go'
+ section(pane,'',[resumeButton()],'lead')
  section(pane,shortCode()?'Room code '+shortCode():'',[
-  button('Recover',act(()=>recover()),{icon:'recover'}),
-  button('Camera',act(nextView),{icon:'camera'}),
-  button('Map',toggleMap,{icon:'map'}),
+  assign(button('Recover',act(()=>recover()),{icon:'recover'}),'x'),
+  assign(button('Camera',act(nextView),{icon:'camera'}),'y'),
+  assign(button('Map',toggleMap,{icon:'map'}),'view'),
   ...guest?[]:[button('Leave race',leaveRoom,{icon:'home'})]
  ])
 }
@@ -1433,45 +1440,49 @@ function medalCase(){
 }
 function drivePane(pane){
  if(racing.on)return racePane(pane)
- const resume=button('Resume',()=>panel.close(),{icon:'play',lead:true}),lead=[]
- resume.className='go'
+ const lead=[],[now,things]=columns(pane)
  const open=events.filter(e=>e.course===course&&eligible(e,sim.model.body))
  const entry=event=>{
    const best=trials.best(event.id,sim.model.id),[top]=times.board(event.id)
    return (event.grade?event.grade+', ':'')+(best?(event.offroad?medalOf(event,best)+', ':'')+'best '+clock(best.time):trials.outdated(event.id,sim.model.id)?'new layout, no run yet':event.offroad||event.ring?'no run yet':'set a first lap')+(top?', record '+clock(top.time)+' by '+top.name:'')
  }
- if(trials.active)lead.push(button(trials.event.offroad?'Exit trial':trials.event.ring?'Exit ring trial':'Exit time trial',act(endTrial),{icon:'flag',lead:true,id:'trialStart',detail:'Go back to free roam'}))
- else for(const event of open.filter(e=>!e.offroad))lead.push(button(event.ring?'Ring trial':'Time trial',act(()=>startTrial(event)),{icon:'flag',lead:true,id:lead.length?'trialStart'+(lead.length+1):'trialStart',detail:event.name+', '+entry(event)}))
+ if(!trials.active)for(const event of open.filter(e=>!e.offroad))lead.push(button(event.ring?'Ring trial':'Time trial',act(()=>startTrial(event)),{icon:'flag',lead:true,id:lead.length?undefined:'trialStart',detail:event.name+', '+entry(event)}))
 
- // What a driver opens the menu for in a hurry comes first, then things to do.
- section(pane,'',[resume],'lead')
- section(pane,'',[
-  button('Recover',act(()=>recover()),{icon:'recover'}),
+ // On the left what a driver opens the menu for in a hurry, on the right things to do.
+ section(now,'',[resumeButton()],'lead')
+ if(trials.active)section(now,'Current run',[
+  assign(button('Start again',act(()=>startTrial()),{icon:'retry',lead:true,detail:trials.event.name}),'y'),
+  button(trials.event.offroad?'Exit trial':trials.event.ring?'Exit ring trial':'Exit time trial',act(endTrial),{icon:'flag',lead:true,id:'trialStart',detail:'Go back to free roam'})
+ ],'lead')
+ const rescues=winged()||selection===HELI?[]:[button('Rescue',()=>rescue.attached?act(rescueMenu)():show('rescue'),{icon:'rescue'})]
+ if(rescues.length&&!trials.active)assign(rescues[0],'y')
+ section(now,'',[
+  assign(button('Recover',act(()=>recover()),{icon:'recover'}),'x'),
+  ...rescues,
+  assign(button('Map',toggleMap,{icon:'map'}),'view'),
   button(winged()?'Main runway':'Back to camp',act(()=>recover(true)),{icon:'camp'}),
-  ...winged()||selection===HELI?[]:[button('Rescue',()=>rescue.attached?act(rescueMenu)():show('rescue'),{icon:'rescue'})],
-  button('Map',toggleMap,{icon:'map'}),
   button('Camera',act(nextView),{icon:'camera'})
  ],'grid quick')
- if(lead.length)section(pane,trials.active?'Current run':'Race the clock',lead,'lead')
- const climbs=trials.active?[]:open.filter(e=>e.offroad)
- if(climbs.length)section(pane,'Offroad trials',climbs.map(event=>button(event.name,act(()=>startTrial(event)),{icon:'peak',lead:true,detail:entry(event)})),'lead').id='climbs'
- if(climbs.length)pane.append(medalCase())
- if(selection===HELI)rescue.menu(pane,sim,states,course)
- const starts=startPoints()
- if(starts.length)section(pane,'Go to a start point',starts)
  const info=document.createElement('p')
  info.id='info';info.textContent=tip()
- pane.append(info)
+ now.append(info)
+ if(lead.length)section(things,'Race the clock',lead,'lead')
+ const climbs=trials.active?[]:open.filter(e=>e.offroad)
+ if(climbs.length)section(things,'Offroad trials',climbs.map(event=>button(event.name,act(()=>startTrial(event)),{icon:'peak',lead:true,detail:entry(event)})),'lead').id='climbs'
+ if(climbs.length)things.append(medalCase())
+ if(selection===HELI)rescue.menu(things,sim,states,course)
+ const starts=startPoints()
+ if(starts.length)section(things,'Go to a start point',starts)
 }
 function vehiclePane(pane){
- const [name,,about]=fleetNotes[selection],own=document.createElement('div'),words=document.createElement('div'),title=document.createElement('strong'),line=document.createElement('p'),tools=document.createElement('div')
+ const [mine,all]=columns(pane),[name,,about]=fleetNotes[selection],own=document.createElement('div'),words=document.createElement('div'),title=document.createElement('strong'),line=document.createElement('p'),tools=document.createElement('div')
  own.id='ride';tools.className='grid'
  title.textContent=name;line.textContent=about
  words.append(title,line,tools)
  const portrait=boot.card(fleet[selection].id)
  if(portrait)own.append(picture(portrait))
- own.append(words);pane.append(own)
- if(!car.fly)tools.append(button('Open garage',openGarage,{icon:'garage',id:'openGarage'}))
+ own.append(words);mine.append(own)
+ if(!car.fly)tools.append(assign(button('Open garage',openGarage,{icon:'garage',id:'openGarage'}),'x'))
  if(!car.fly&&!sim.model.bike)tools.append(...[0,1].map(i=>choice(['Front diff','Rear diff'][i],'',by=>{
    sim.diffs[i]=(sim.diffs[i]+by+diffNames.length)%diffNames.length
    try{localStorage.setItem(storage+'diffs:'+sim.model.id,JSON.stringify(sim.diffs))}catch{}
@@ -1487,8 +1498,8 @@ function vehiclePane(pane){
    return b
  }
  const more=[account.perkRow('vehicle'),account.shopRow('vehicle')].filter(Boolean)
- if(more.length)section(pane,'',more,'lead')
- const chooser=section(pane,'Change vehicle',fleetGroups.map(([heading,list])=>[heading,list.filter(i=>i===selection||!account.barred('vehicle',i))]).filter(([,list])=>list.length).flatMap(([heading,list])=>{
+ if(more.length)section(mine,'',more,'lead')
+ const chooser=section(all,'Change vehicle',fleetGroups.map(([heading,list])=>[heading,list.filter(i=>i===selection||!account.barred('vehicle',i))]).filter(([,list])=>list.length).flatMap(([heading,list])=>{
    const h=document.createElement('h4')
    h.textContent=heading
    return [h,...list.map(card)]
@@ -1502,12 +1513,12 @@ function picture(src){
  return shot
 }
 function onlinePane(pane){
- const room=[button('Copy room link',copyRoomLink,{icon:'link'})]
+ const [here,rest]=columns(pane),room=[assign(button('Copy room link',copyRoomLink,{icon:'link'}),'x')]
  if(!guest)room.push(button('New private room',newPrivateRoom,{icon:'lock'}))
- if(document.body.classList.contains('duo'))room.push(button('End split screen',act(()=>seats.leave()),{icon:'split'}))
- else if(!document.body.classList.contains('touch'))room.push(button('Split screen',act(()=>seats.join(null)),{icon:'split'}))
+ if(document.body.classList.contains('duo'))room.push(assign(button('End split screen',act(()=>seats.leave()),{icon:'split'}),'y'))
+ else if(!document.body.classList.contains('touch'))room.push(assign(button('Split screen',act(()=>seats.join(null)),{icon:'split'}),'y'))
  if(!guest)room.push(button('Leave to home screen',leaveRoom,{icon:'home'}))
- const rows=section(pane,'Room',room)
+ const rows=section(here,'Room',room)
  if(shortCode()){
    const code=document.createElement('div'),letters=document.createElement('b')
    letters.textContent=shortCode()
@@ -1523,17 +1534,17 @@ function onlinePane(pane){
    return card
  })
  if(cards.length){
-   const boards=section(pane,'Best times on this course',cards,''),none=document.createElement('p')
+   const boards=section(rest,'Best times on this course',cards,''),none=document.createElement('p')
    boards.id='boards';none.id='noTimes';boards.after(none)
  }
  fillBoards()
- if(times.closed&&!guest)section(pane,'',[button('Join the leaderboard',()=>account.show('signin'),{icon:'flag',lead:true,detail:'Times here are shared by players with a free account'})],'lead')
+ if(times.closed&&!guest)section(rest,'',[button('Join the leaderboard',()=>account.show('signin'),{icon:'flag',lead:true,detail:'Times here are shared by players with a free account'})],'lead')
  // Everyone in the room, also who is still loading. Not the computer drivers of a race.
- const here=Object.keys(names).map(Number)
- const list=section(pane,here.length<2?'Drivers in this room':here.length+' drivers in this room',[],'')
+ const present=Object.keys(names).map(Number)
+ const list=section(here,present.length<2?'Drivers in this room':present.length+' drivers in this room',[],'')
  const people=document.createElement('ul')
  people.id='drivers'
- for(const uid of here){
+ for(const uid of present){
    const row=document.createElement('li'),where=document.createElement('span'),[,X,Z]=states.find(([n])=>n===uid)??[]
    where.textContent=X===undefined?'':region(X,Z)[0]
    row.append(uid===id?driver.name+' (you)':nameOf(uid),where)
@@ -1568,7 +1579,7 @@ function speedUnitLabel(){
 }
 onSpeedUnit(speedUnitLabel)
 function settingsPane(pane){
-  section(pane,'Driver',[choice('Name',driver.name,()=>driver.ask(),{id:'nameSwitch',detail:'Shown to others and beside your best times'}),...[guest?null:account.row(),guest?null:account.previewRow()].filter(Boolean)],'rows')
+  section(pane,'Driver',[assign(choice('Name',driver.name,()=>driver.ask(),{id:'nameSwitch',detail:'Shown to others and beside your best times'}),'x','Change name'),...[guest?null:account.row(),guest?null:account.previewRow()].filter(Boolean)],'rows')
   const choices=section(pane,'Graphics',['auto',...order].map(name=>{
     const b=button(levels[name]?.name??'Auto',()=>setGraphics(name))
    b.dataset.graphics=name;graphicsLabel(b)
@@ -1616,7 +1627,7 @@ function settingsPane(pane){
  keysList.id='keys'
  for(const [action,key] of controlList()){
    const row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd')
-   dt.textContent=action;dd.textContent=key
+   dt.textContent=action;dd.append(activePad!==null?symbols(key):key)
    row.append(dt,dd);keysList.append(row)
  }
  controls.append(keysList);pane.append(about)
@@ -1628,7 +1639,7 @@ function rescuePane(pane){
   :document.body.classList.contains('touch')?'Pick an orange anchor or offer a tow. Tap Detach when you are free.'
   :guest?'Pick an orange anchor or offer a tow. Buttons on your side reel in, pay out and let go.'
   :'Pick an orange anchor or offer a tow. Hold Q or F to reel in or pay out. T detaches.'
- section(pane,'',[button('Recover',act(()=>recover()),{icon:'recover'}),button('Back to camp',act(()=>recover(true)),{icon:'camp'})])
+ section(pane,'',[assign(button('Recover',act(()=>recover()),{icon:'recover'}),'x'),assign(button('Back to camp',act(()=>recover(true)),{icon:'camp'}),'y')])
  rescue.menu(pane,sim,states,course)
  pane.append(info)
 }
@@ -1652,7 +1663,6 @@ function show(tab){
  if(!panel.open)panel.showModal()
  menu.enter()
 }
-panel.append(prompts())
 $('menu').onclick=()=>show('drive');$('online').onclick=()=>show('online')
 const m=$('map').getContext('2d'),atlas=$('atlas'),large=$('relief').getContext('2d')
 const chart=document.createElement('canvas')
@@ -1841,8 +1851,9 @@ function remind(){
   :selection===2?[['W S','Fly'],['A D','Turn'],['Space','Rise'],['Shift','Lower'],['T','Magnet'],['Esc','Menu']]
    :[['W A S D','Drive'],['Space',drifts()?'Drift':'Brake'],...race?[['E','Use item']]:[],['R','Recover'],['C','Camera'],['G','Shift'],['M','Map'],['Esc','Menu']]
  hints.replaceChildren(...list.filter(([,action])=>selection!==KDX&&!race||action!=='Shift').flatMap(([key,action],i)=>{
-   const k=document.createElement('kbd'),label=document.createElement('span')
-   k.textContent=key;label.textContent=action
+   const k=activePad!==null?symbols(key):document.createElement('kbd'),label=document.createElement('span')
+   if(activePad===null)k.textContent=key
+   label.textContent=action
    if(['G','M'].includes(key))k.className=label.className='extra'
    return [k,label]
  }))
@@ -1961,6 +1972,23 @@ function buildPad(pad,hit,dx,dy,dt){
  else if(hit(3))builder.key('y')
  builder.look(axis(pad.axes[2]||0,.17),axis(pad.axes[3]||0,.17),dt)
 }
+// The screen in front, and what the bar at its foot says about it.
+function front(){
+ return typing.on?[typing.root,{back:'Cancel',extra:[[['lb','rb'],'Move cursor']]}]:legal.on?[legal.root,{only:[[['up','down'],'Scroll'],[['lt','rt'],'Page'],['b','Close']],keys:[[['↑','↓'],'Scroll'],['Esc','Close']]}]:driver.open?[$('driver'),{back:$('driverCancel').hidden?'':'Cancel'}]:account.open?[$('account'),{}]
+  :$('performancePanel').open?[$('performancePanel'),{back:$('perfClose').hidden?'':'Back'}]:atlas.open?[atlas,{back:'Close map'}]
+  :panel.open?[panel,{back:panel.matches('.solo,.compact')?'Back':'Close menu',tabs:panel.matches('.solo,.compact')?'':'Switch tab',jumps:menu.jumps}]
+  :home.active?[home.deep?$('hpanel'):$('home'),{back:home.deep?'Back':''}]:builder.on?[$('builder'),builderLegend()]:racing.staged?[$('raceStage'),{back:guest?'':'Leave',tabs:racing.panels?'Next panel':''}]:null
+}
+// The reels have their own way of moving.
+function builderLegend(){
+ const [back,mix,go]=['back','mix','confirm'].map(key=>$('builder').querySelector('[data-key='+key+']').textContent)
+ return {only:[[['left','right'],'Part'],[['up','down'],'Change'],['a',go],['b',back],['y',mix],['rs','Look around']],keys:[[['←','→'],'Part'],[['↑','↓'],'Change'],['Enter',go],['Esc',back]]}
+}
+function showLegend(){
+ const now=arrival?null:front()
+ mark(!!now&&!builder.on)
+ now?legend(...now):legend(null)
+}
 let oddPad=false
 function controller(dt){
  let pads=[]
@@ -1979,7 +2007,12 @@ function controller(dt){
    remind()
    document.body.classList.toggle('controller',!!pad)
  }
- if(!pad)mark(false)
+ if(!pad){
+   mark(false)
+   // Without a controller the bar is for a keyboard.
+   const now=arrival||document.body.classList.contains('touch')?null:front()
+   keyLegend(now?.[0],now?.[1])
+ }
  if(!pad||!seats.focused())return {}
  seatPad=pad
  const down=pad.buttons.map(b=>b.pressed)
@@ -1989,20 +2022,18 @@ function controller(dt){
    previous=down
    return {}
  }
- if(down.some((pressed,i)=>pressed&&!previous[i]))sound.unlock()
- const screen=driver.open?'driver':account.open?'account':$('performancePanel').open?'performance':home.active&&!panel.open?'home':garage.openNow?'garage':atlas.open?'map':panel.open?'menu':builder.on?'build':racing.staged?'race':''
+ if(down.some((pressed,i)=>pressed&&!previous[i]))sound.unlock({type:'pad'})
+ const screen=typing.on?'typing':legal.on?'legal':driver.open?'driver':account.open?'account':$('performancePanel').open?'performance':home.active&&!panel.open?'home':garage.openNow?'garage':atlas.open?'map':panel.open?'menu':builder.on?'build':racing.staged?'race':''
  const {dx,dy}=steps(pad,screen,dt),move=dx||dy
  let result={}
- if(driver.open)driver.pad(hit)
+ if(typing.on)typing.pad(hit,dx,dy)
+ else if(legal.on)legal.pad(hit,dx,dy)
+ else if(driver.open)driver.pad(hit,dx,dy)
  else if(account.open)account.pad(hit,dx,dy)
  else if($('performancePanel').open){
-   const choices=Array.from($('performancePanel').querySelectorAll('button,select')).filter(b=>b.getClientRects().length)
-   const active=document.activeElement,route=$('perfRoute')
+   const route=$('perfRoute')
    route.turn=by=>{route.selectedIndex=(route.selectedIndex+by+route.length)%route.length}
-   if(turning(hit,dx,dy)){/* The open row took it. */}
-   else if(hit(1)||hit(9))$('performancePanel').close()
-   else if(move)choices[(choices.indexOf(active)+move+choices.length)%choices.length].focus()
-   else if(hit(0)&&choices.includes(active))activate(active)
+   form($('performancePanel'),hit,dx,dy,{back:()=>{if(!$('perfClose').hidden)$('performancePanel').close()}})
  }else if(home.active&&!panel.open)home.pad(hit,dx,dy)
  else if(garage.openNow)buildPad(pad,hit,dx,dy,dt)
  else if(atlas.open){
@@ -2012,14 +2043,14 @@ function controller(dt){
    if(turning(hit,dx,dy)){/* The open row took it. */}
    else if(hit(1)||hit(9))panel.close()
    else if(hit(4)||hit(5))menu.step(hit(5)?1:-1)
+   else if(hit(6)||hit(7))menu.jump(hit(7)?1:-1)
+   else if(pressShortcut(menu.pane(),hit)){/* The button with that symbol. */}
    else if(move)menu.walk(dx,dy)
-   else if(hit(0))menu.press()
- }else if(hit(9)&&!builder.on)show('drive')
- else if(builder.on)buildPad(pad,hit,dx,dy,dt)
+   else if(hit(0)){const el=menu.pick;if(el)pressOn(el)}
+ }else if(builder.on)buildPad(pad,hit,dx,dy,dt)
  else if(racing.staged){
-   if(move)racing.press(dx?dx>0?'arrowright':'arrowleft':dy>0?'arrowdown':'arrowup')
-   else if(hit(0))racing.press('enter')
- }
+   racing.pad(hit,dx,dy)
+ }else if(hit(9))show('drive')
  // On a cable, D-pad up reels in and RB lets go instead of opening the garage.
  else if(hit(5)&&rescue.attached&&selection!==HELI)rescue.release()
  else if(hit(5)&&!winged()&&!race)openGarage()
@@ -2048,7 +2079,7 @@ function controller(dt){
    else if(winged())result={gas:throttle,steering:axis(-pad.axes[0]),pitch:axis(pad.axes[1]||0),rudder:Number(!!down[4])-Number(!!down[5]),look:look||nod}
    else result={reel:Number(!!down[13])-Number(!!down[12]),gas:throttle*(down[4]?.35:1),steering:axis(-pad.axes[0]),pitch:axis(pad.axes[1]||0),brake:down[0],look:look||nod}
  }
- mark(screen&&screen!=='garage'&&screen!=='map')
+ showLegend()
  previous=down
  return result
 }
@@ -2108,6 +2139,15 @@ function keepCameraInside(){
  cam.position.z=max(-d,min(d,cam.position.z))
 }
 let stats
+// An automated drive ignores the controls, but B stops it, and the report at the
+// end can be left with a controller too.
+if(run&&!guest)setInterval(()=>{
+ let pads=[]
+ try{pads=Array.from(navigator.getGamepads?.()||[]).filter(g=>g?.mapping==='standard')}catch{}
+ document.body.classList.toggle('controller',pads.length>0)
+ const held=i=>pads.some(g=>g.buttons[i].pressed)
+ if(!$('perfCancel').hidden?held(1):$('performancePanel').open&&(held(0)||held(1)||held(9)))$('perfExit').click()
+},100)
 // The body leans, squats and dips over its wheels: see sway.js. Benchmarks go without.
 let revving=0
 function sit(rig,body,steer,spin,lengths,blend,dt,rev=0){
