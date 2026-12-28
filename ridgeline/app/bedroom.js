@@ -255,7 +255,7 @@ export function* playroomSteps(){
      p.setXYZ(i,x*k*low*beanBag.r,(y*k-.05*Math.exp(-(x*x+z*z)*14))*beanBag.h,z*k*low*beanBag.r)
    }
    sack.computeVertexNormals();add(sack,mat(0xe0a02e,{roughness:.95}),beanBag.x,0,beanBag.z)
-   turnedOn(coral,[[0,.5],[.9,.42],[1.1,.1],[1.1,-.3]],beanBag.x,beanBag.h-.42,beanBag.z)
+   turnedOn(coral,[[1.1,-.3],[1.1,.1],[.9,.42],[0,.5]],beanBag.x,beanBag.h-.42,beanBag.z)
    for(let i=0;i<8;i++){const a=(i+.0)*PI/4,pts=[];for(let j=1;j<=12;j++){const t=PI/2*j/12;pts.push(new T.Vector3(beanBag.x+cos(a)*sin(t)*beanBag.r*.965,cos(t)*beanBag.h*.965+.02,beanBag.z+sin(a)*sin(t)*beanBag.r*.965))}put(new T.TubeGeometry(new T.CatmullRomCurve3(pts),20,.13,6),coral)}
  }
  shade(beanBag.x,beanBag.z,beanBag.r*2.7,beanBag.r*2.7)
@@ -284,14 +284,22 @@ export function* playroomSteps(){
  for(const sx of [-1,1]){
    const x=board.x+sx*8.6
    // A truck: plate, rubber cushion and kingpin over a hanger that tapers to its axle.
-   box(steel,x,1.9,board.z,1.86,.16,3.4,.06);turnedOn(cap,[[0,0],[.44,0],[.5,.08],[.5,.2],[.44,.28],[0,.28]],x,1.56,board.z,26);turnedOn(steel,[[0,0],[.2,0],[.2,.14],[0,.16]],x,.62,board.z,6)
-   turnedOn(steel,[[0,-2.8],[.26,-2.8],[.3,-2.6],[.34,-1],[.62,-.5],[.66,0],[.62,.5],[.34,1],[.3,2.6],[.26,2.8],[0,2.8]],x,1.15,board.z,24,PI/2)
-   for(const u of [-.68,.68])for(const v of [-1.35,1.35])turnedOn(steel,[[0,0],[.12,0],[.12,-.05],[0,-.07]],x+u,1.82,board.z+v,10)
+   box(steel,x,1.9,board.z,1.86,.16,3.4,.06);turnedOn(cap,[[0,0],[.44,0],[.5,.08],[.5,.2],[.44,.28],[0,.28]],x,1.56,board.z,26);turnedOn(steel,[[0,0],[.2,0],[.2,.16],[0,.16]],x,.18,board.z,6)
+   turnedOn(steel,[[0,-2.8],[.26,-2.8],[.3,-2.6],[.34,-1],[.62,-.5],[.66,0],[.62,.5],[.34,1],[.3,2.6],[.26,2.8],[0,2.8]],x,.95,board.z,24,PI/2)
+   for(const u of [-.68,.68])for(const v of [-1.35,1.35])turnedOn(steel,[[0,-.07],[.12,-.05],[.12,0],[0,0]],x+u,1.82,board.z+v,10)
    for(const sz of [-1,1]){
      const z=board.z+sz*3.3,out=sz*PI/2
-     // Wheels with round shoulders, a hub, a bearing and the nut.
-     turnedOn(urethane,[[.42,-.42],[.6,-.55],[.78,-.55],[.9,-.45],[.95,-.28],[.95,.28],[.9,.45],[.78,.55],[.6,.55],[.42,.42]],x,.95,z,44,out)
-     turnedOn(cap,[[.2,.3],[.44,.34],[.44,.43],[.36,.46]],x,.95,z,32,out);turnedOn(steel,[[0,.44],[.2,.44],[.22,.36],[.22,-.44],[0,-.44]],x,.95,z,26,out);turnedOn(steel,[[0,.56],[.12,.56],[.13,.44]],x,.95,z,6,out)
+     // A wheel with round shoulders on a solid core, and a ball bearing in each
+     // face of it: outer race, balls, inner race. The axle runs right through.
+     turnedOn(urethane,[[.44,-.42],[.6,-.55],[.78,-.55],[.9,-.45],[.95,-.28],[.95,.28],[.9,.45],[.78,.55],[.6,.55],[.44,.42]],x,.95,z,44,out)
+     turnedOn(cap,[[0,-.32],[.46,-.32],[.46,.32],[0,.32]],x,.95,z,36,out)
+     for(const face of [out,-out]){
+       turnedOn(cap,[[.46,.44],[.4,.45],[.385,.43],[.385,.3]],x,.95,z,36,face)
+       turnedOn(steel,[[.385,.3],[.385,.43],[.37,.45],[.31,.45],[.295,.43],[.295,.3]],x,.95,z,36,face)
+       turnedOn(steel,[[.2,.3],[.2,.43],[.185,.45],[.1,.45]],x,.95,z,30,face)
+       for(let i=0;i<8;i++){const a=i*PI/4;add(new T.SphereGeometry(.056,12,8),steel,x+cos(a)*.247,.95+sin(a)*.247,z+Math.sign(face)*.385)}
+     }
+     turnedOn(steel,[[0,.44],[.17,.44],[.17,.49],[0,.49]],x,.95,z,26,out);turnedOn(steel,[[0,.49],[.155,.49],[.155,.6],[.12,.63],[0,.63]],x,.95,z,6,out);turnedOn(steel,[[0,-.6],[.1,-.6],[.1,.7],[.08,.73],[0,.73]],x,.95,z,20,out)
    }
  }
  const ruler=mat(0xffffff,{map:paint(512,128,(c,w,h)=>{

@@ -95,7 +95,7 @@ const shapes={
   for(let i=0;i<22;i++){const a=i/22*2*PI;k.board(WOOD[i%3],[sin(a)*1.52,7.15,cos(a)*1.52],[.45,3.1,.16],[0,a,0],.04)}
   k.turned(0x7c5a3c,'matte',[[0,5.6],[1.5,5.6],[1.5,8.6],[0,8.6]],[0,0,0],26)
   for(const y of [6,7.1,8.2])k.add(new T.TorusGeometry(1.625,.055,8,44).rotateX(PI/2),0x6d6a66,'metal',[0,y,0])
-  k.turned(TEAL,'satin',[[0,10.1],[.12,10.05],[.2,9.85],[1.98,8.72],[2,8.62],[1.5,8.62]],[0,0,0],30);k.add(new T.SphereGeometry(.17,14,10),MUSTARD,'gloss',[0,10.2,0])
+  k.turned(TEAL,'satin',[[1.5,8.62],[2,8.62],[1.98,8.72],[.2,9.85],[.12,10.05],[0,10.1]],[0,0,0],30);k.add(new T.SphereGeometry(.17,14,10),MUSTARD,'gloss',[0,10.2,0])
   k.pipe(STEEL,'metal',[[1.4,6,0],[2,6,0],[2.4,5.7,0],[2.5,4.9,0]],.14,{steps:20,n:12})
   return [.72,1.6]
  },

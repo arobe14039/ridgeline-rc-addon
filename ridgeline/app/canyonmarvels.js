@@ -97,12 +97,12 @@ export function express({kit,scene,terrain,timber,spray,moving}){
    add(R(1.5,.34,7.6),dark,0,.98,-.1)
    // Boiler with its bands, smokebox, front plate and lamp.
    add(along(C(.98,4.5,36)),green,0,2.2,1);for(const z of [-.9,.15,1.2,2.25])add(along(C(1.02,.12,36)),brass,0,2.2,z)
-   add(along(C(1.04,1.1,36)),dark,0,2.2,3.3);add(along(turned([[0,.34],[.4,.3],[.86,.12],[.94,0],[.94,-.1]],32)),steel,0,2.2,3.88);add(along(C(.14,.3,14)),brass,0,2.2,4.2);add(new T.TorusGeometry(.42,.05,8,24),brass,0,2.2,4.12)
+   add(along(C(1.04,1.1,36)),dark,0,2.2,3.3);add(along(turned([[.94,-.1],[.94,0],[.86,.12],[.4,.3],[0,.34]],32)),steel,0,2.2,3.88);add(along(C(.14,.3,14)),brass,0,2.2,4.2);add(new T.TorusGeometry(.42,.05,8,24),brass,0,2.2,4.12)
    add(along(C(.42,.62,26)),brass,0,3.62,3.5);add(R(.5,.2,.5,.05),brass,0,3.2,3.5);shine(along(C(.27,.1,24)),0,3.62,3.83)
    // Funnel, sand dome, bell and steam dome.
    add(turned([[.3,0],[.3,1.1],[.4,1.3],[.74,1.9],[.78,2.05],[.62,2.1],[.5,1.7]],30),dark,0,3,2.75);add(new T.TorusGeometry(.75,.07,8,30).rotateX(PI/2),brass,0,5.02,2.75)
    add(turned([[.5,0],[.5,.5],[.42,.78],[.2,.92],[0,.95]],26),brass,0,3.02,1.45);add(turned([[.56,0],[.54,.6],[.44,.92],[.2,1.08],[0,1.12]],26),red,0,3.02,-.45)
-   for(const s of [-1,1])add(C(.05,.9,8),brass,s*.34,3.5,.55);add(C(.05,.76,8).rotateZ(PI/2),brass,0,3.92,.55);add(turned([[0,.42],[.14,.4],[.2,.1],[.3,0],[.26,0]],20),brass,0,3.5,.55)
+   for(const s of [-1,1])add(C(.05,.9,8),brass,s*.34,3.5,.55);add(C(.05,.76,8).rotateZ(PI/2),brass,0,3.92,.55);add(turned([[.26,0],[.3,0],[.2,.1],[.14,.4],[0,.42]],20),brass,0,3.5,.55)
    // Cab with a curved roof, windows and a floor.
    for(const s of [-1,1]){add(R(.14,1.15,2.1,.05),red,s*1.16,1.9,-2.75);for(const z of [-1.8,-2.75,-3.7])add(R(.16,1.35,.2,.05),red,s*1.16,3.05,z);add(R(.18,.12,2.1,.04),brass,s*1.17,2.48,-2.75)}
    add(R(2.3,2.6,.14,.05),red,0,2.55,-1.75);for(const s of [-1,1])shine(R(.5,.62,.06,.02),s*.66,3.05,-1.66)

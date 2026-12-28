@@ -144,7 +144,7 @@ const builds={
    k.add(toCreasedNormals(g,.9),sky,'gloss');{const f=new T.ExtrudeGeometry(shape(1,.557,.215),{depth:.016,bevelEnabled:true,bevelThickness:.008,bevelSize:.008,bevelOffset:-.008,bevelSegments:3,curveSegments:14}).rotateX(-PI/2).translate(0,.008,0);k.add(toCreasedNormals(f,.9),0x2f7fb4,'satin')}
    pair(s=>{const at=[s*.225,.222,0];k.turned(0xd3dae2,'metal',[[.176,.002],[.196,.004],[.2,.012],[.194,.02],[.182,.02],[.174,.01],[.15,-.05],[.12,-.075],[0,-.078]],at,44)
      if(s>0)k.turned(0x6fc4e4,'gloss',[[0,-.012],[.166,-.012]],at,40)
-     else{const rand=dice(9);k.turned(0x7a4a2a,'matte',[[0,.004],[.1,-.004],[.163,-.026]],at,30);for(let i=0;i<46;i++){const a=i*2.4,r=.148*Math.sqrt((i+.5)/46);k.turned([0xa8653a,0x8f5230,0xbd7a48][i%3],'matte',[[0,-.012],[.016,-.011],[.021,0],[.016,.011],[0,.012]],[at[0]+cos(a)*r,at[1]+.012-r*.13+rand()*.006,sin(a)*r],10,[rand()*1.6-.8,rand()*3,rand()*1.6-.8])}}})
+     else{const rand=dice(9);k.turned(0x7a4a2a,'matte',[[.163,-.026],[.1,-.004],[0,.004]],at,30);for(let i=0;i<46;i++){const a=i*2.4,r=.148*Math.sqrt((i+.5)/46);k.turned([0xa8653a,0x8f5230,0xbd7a48][i%3],'matte',[[0,-.012],[.016,-.011],[.021,0],[.016,.011],[0,.012]],[at[0]+cos(a)*r,at[1]+.012-r*.13+rand()*.006,sin(a)*r],10,[rand()*1.6-.8,rand()*3,rand()*1.6-.8])}}})
    pair(t=>{for(const x of [-.24,0,.24]){const y=.115,z=t*(.26*(1-.36*(y-.02))+.0045);k.add(new T.CircleGeometry(.05,24),0xffffff,'paw',[x,y,z],[t>0?-.345*.5:.345*.5,t>0?0:PI,0])}})
    return {shade:.74,to:.12}
  },

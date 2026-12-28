@@ -142,7 +142,7 @@ export function nursery(scene,{door=null}={}){
    box(iron,PLAIN,-26,y+4.4,5,12,8,5.6,1);for(const k of [-1,1]){rod(orange,METAL,-26+k*3.2,y+5,8,1.5,.6,PI/2);rod(cream,METAL,-26+k*3.2,y+5,8.6,.5,1.6,PI/2)}rod(0xb9bcc6,METAL,-22,y+13,4,.24,11);box(mint,LAMP,-26,y+7.2,7.9,4,1.4,.1)
    box(walnut,LYING,-4,y+.9,5,11,1.8,6,.4);box(walnut,UPRIGHT,-4,y+3,5,4,3,4,.4);toyCar(-4,y+4,5,orange,1.25,.12)
    for(const [i,c] of [coral,mustard,navy].entries()){box(c,PLAIN,13+i*8.4,y+2.3,5.4,7.4,4.6,6,.5);box(cream,PLAIN,13+i*8.4,y+2.4,8.5,4,1.6,.2)}
-   rod(iron,METAL,37,y+7,3,.5,14);rod(iron,METAL,33,y+15.6,4.6,.4,10,0,0,PI/2.5);turned(orange,METAL,[[1,4],[1.5,3.8],[4,0],[3.6,0],[0,3]],28.6,y+13,5.4,20,0,0,.2);rod(0xffd9a0,LAMP,28.6,y+13.2,5.4,2.4,.5);lamp(28,y+10,8,0xffa850,1.5)
+   rod(iron,METAL,37,y+7,3,.5,14);rod(iron,METAL,33,y+15.6,4.6,.4,10,0,0,PI/2.5);turned(orange,METAL,[[0,3],[3.6,0],[4,0],[1.5,3.8],[1,4]],28.6,y+13,5.4,20,0,0,.2);rod(0xffd9a0,LAMP,28.6,y+13.2,5.4,2.4,.5);lamp(28,y+10,8,0xffa850,1.5)
    box(0xffd9a0,LAMP,0,55,5,60,.7,1);box(honey,LYING,0,56.2,4,64,1.6,7,.4);lamp(-18,52,8,0xffa850,1.1);lamp(18,52,8,0xffa850,1.1)
    // Trophies on the top.
    for(const [i,u] of [-24,-8,10,26].entries()){const k=1-.1*(i%3);turned([mustard,0xc9ced8,copper,mustard][i],METAL,[[0,0],[2.2*k,0],[2.2*k,1.6*k],[.6*k,2.2*k],[.6*k,4*k],[2.8*k,6.4*k],[3*k,9*k],[2.6*k,9*k],[0,5*k]],u,57,4,18);for(const s of [-1,1])put(handle(k),[mustard,0xc9ced8,copper,mustard][i],METAL,u+s*3*k,64.2*1-(1-k)*7,4)}
