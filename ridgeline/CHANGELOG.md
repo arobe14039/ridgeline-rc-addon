@@ -1,11 +1,20 @@
 # Changelog
 
-## 0.0.0
+## 1.227.0
 
 **The Playroom's skateboard has real wheel bearings**
 
 - Every wheel has a ball bearing in both faces, with an axle and a nut through it, so you can no longer see through the wheels.
 - A few lamp shades, lids and caps on other maps had the same fault, a surface that was missing from one side, and are whole now.
+
+## 1.226.0
+
+**Red Rock Canyon Run, round 3.**
+
+- New shortcut: the Stamp Mill, a narrow tunnel through the rock that skips the High Trestle.
+- Three iron stamps slam down inside. Watch the red lamp, or be flattened.
+- The loose ore slows you down, so save a boost for it.
+
 
 ## 1.225.0
 
