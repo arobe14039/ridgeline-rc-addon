@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.196.0
+
+**Livelier vehicles everywhere**
+
+- The body movement from races is now in free roam, time trials and offroad trials too. Vehicles lean out of bends, squat when you accelerate, dive when you brake and dip once on a landing, and the antenna whips along. Other players' vehicles do the same.
+- Slow rock crawling stays calm, and the wheels stay where they are on the ground.
+- It only changes how vehicles look, not how they drive. The power slide stays in races.
+
 ## 1.195.0
 
 **Races: a longer climb to top speed, and parts you can feel.**
