@@ -24,6 +24,8 @@ export function nextFocus(boxes,from,dx,dy){
 // A controller moves by rows: down goes to the nearest row below, then to the
 // item closest to this column. Sideways stays in the row. No row is skipped.
 export function nextInRows(boxes,from,dx,dy){
+ // Nothing selected yet, or something that is not in the list.
+ if(!boxes[from])return boxes.length?0:-1
  if(dx){
    const a=boxes[from]
    const row=boxes.map((b,i)=>[b,i]).filter(([b,i])=>i!==from&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>4&&dx*((b.left+b.right)-(a.left+a.right))>0)

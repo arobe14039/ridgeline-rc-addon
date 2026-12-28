@@ -58,13 +58,15 @@ def smooth(image,r=2.2):
 # maybe a tint (red, green, blue, how much, and maybe a gamma to lift dark ones). First match wins.
 GREEN=(.20,.44,.09,.62)
 LOOKS=[
- (r'lubricant|leather-cleaner|cleaner-tin|compost|spray-paint|measuring|lifeboat|clamp',0,.5),    # lettering: color only
+ (r'desert-barrel',5,.5,(.93,.90,.84,1,2.2)),
+ (r'lubricant|leather-cleaner|cleaner-tin|compost|spray-paint|measuring|lifeboat|clamp|desert-metal|desert-portable',0,.5),    # lettering: color only
  (r'baseball|football',2,.5),
+ (r'desert-.*(boulders|rocks|stones)-01',9,.8,(.52,.47,.46,.35)),(r'desert-quiver-tree-01-1|desert-(cheiri|crystal|othonna-cerarioides-1)',4,.9,(.30,.44,.20,.5)),
  (r'sprig|searsia|nettle|shrub|weed|rooibos|fern|potted-plant-0[12]-1',4,.9,GREEN),
  (r'periwinkle|gazania|ursinia|empodium|celandine|dandelion',3,1.3),
  (r'boulder|moon-rock',9,.8,(.52,.47,.46,.35)),(r'stump',3,1,(.60,.40,.22,.4)),(r'branches',8,1,(.52,.33,.18,.4)),
  (r'planter-box',-14,.35,(.62,.40,.22,.2)),(r'trash-can',5,.9,(.50,.56,.60,.5,1.7)),
- (r'crate|bench|ladder|stool|bucket|wicker|broom|table-chair',6,1.2,(.62,.36,.17,.35)),
+ (r'crate|bench|ladder|stool|bucket|wicker|broom|table-chair|dead-tree|dead-quiver|quiver',6,1.2,(.62,.36,.17,.35)),
  (r'handsaw|hatchet',2,.9),(r'planter-pot|potted-plant',7,1.1,(.78,.36,.18,.5)),(r'gnome|duck|spino|shark|hat|boots|torch|mallet|dogbowl',4,1),(r'.',5,.9)]
 if __name__=='__main__':
  src,out,*rest=sys.argv[1:]

@@ -1,13 +1,14 @@
 // What stands about in the Backyard: fence, house, tools, toys and the loose
 // things trucks can push. Positions and sizes come from yard.js.
 import {cableway} from './cableway.js'
+import {doormat,badge} from './tirehump.js'
 import {patch,pumpkin,peel} from './pumpkins.js'
 import {density} from './weather.js'
 import {fence,trees,steps,hoops,hoopHalf,bannerPosts,sprinkler,gnomes,scenery,shrubs,creepers,
  relief,soil,stackAt,hill,patio,pool,windmills,washPost,block,pumpkins,pumpkinVines,pumpkinLeaves} from './yard.js'
 import {drawDebris} from './debris.js'
 import {finds} from './finds.js'
-import {whenScanned,stand,loose,leafy,peak,breeze} from './scans.js'
+import {whenScanned,stand,parts,loose,leafy,peak,breeze} from './scans.js'
 import {insects,airClock} from './clutter.js'
 import {flutter} from './insects.js'
 import {washing,windmills as mills,chalk} from './washday.js'
@@ -92,7 +93,7 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
  rod(lead,[-43,70,fence-7.6],[-43,64,fence-.6],1);rod(lead,[-43,64.4,fence-.6],[-43,3,fence-.6],1);rod(lead,[-43,3.4,fence-.6],[-43,1,fence-3.4],1)
  for(const y of [12,36,58])cylinder(lead,-43,y,fence-.6,1.25,.8,16)
  // Door mat.
- box(mat(0x6c5236,{roughness:1}),steps.x,.09,91.2,11,.16,3.4,.05)
+ box(mat(0x6c5236,{roughness:1}),steps.x,.09,91.2,11,.16,3.4,.05);{const o=doormat({paint,mat,w:10.9,d:3.3,rand});o.position.set(steps.x,.18,91.2);o.receiveShadow=true;scene.add(o)}
 
 
  // ---- Trees, beds and flowers ------------------------------------------------------------------
@@ -238,12 +239,31 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
  const flora=[],{x:sx,z:sz}=sprinkler,arm=new T.Group()
  arm.position.set(sx,relief(sx,sz)+1.45,sz);scene.add(arm)
  // The king of the hill waves the flag you are climbing for.
- {const [x,z]=gnomes[0],y=relief(x,z);rod(white,[x+1.6,y,z],[x+1.6,y+7.5,z],.08);const g=new T.PlaneGeometry(2.6,1.5,8,1),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,.2*sin(p.getX(i)*2.4));g.computeVertexNormals();const cloth=orange.clone();cloth.side=T.DoubleSide;add(g,cloth,x+2.95,y+6.6,z)}
+ {const [x,z]=gnomes[0],y=relief(x,z);rod(white,[x+1.6,y,z],[x+1.6,y+7.5,z],.08);
+   const art=paint(512,300,(c,w,h)=>{
+     c.fillStyle='#e8662a';c.fillRect(0,0,w,h);c.fillStyle='#f6efe0';c.fillRect(0,0,w,22);c.fillRect(0,h-22,w,22)
+     // A crown over the name of the hill.
+     c.beginPath();c.moveTo(196,132);c.lineTo(182,58);c.lineTo(222,92);c.lineTo(256,44);c.lineTo(290,92);c.lineTo(330,58);c.lineTo(316,132);c.closePath();c.fillStyle='#ffd24a';c.fill()
+     c.fillStyle='#f6efe0';c.font='900 62px "Arial Black",Arial,sans-serif';c.textAlign='center';c.fillText('KING',w/2,196);c.font='900 40px "Arial Black",Arial,sans-serif';c.fillText('OF THE HILL',w/2,244)
+   }),g=new T.PlaneGeometry(3.4,2,14,3).translate(1.7,0,0),cloth=mat(0xffffff,{map:art,roughness:.85,side:T.DoubleSide})
+   cloth.onBeforeCompile=s=>{
+     s.uniforms.clock=clock
+     s.vertexShader='uniform float clock;\n'+s.vertexShader.replace('#include <beginnormal_vertex>','float loose=position.x/3.4,beat=position.x*2.6-clock*4.6+position.y*.5;vec3 objectNormal=normalize(vec3(-.68*loose*cos(beat)-.08*sin(beat),0.,1.));')
+       .replace('#include <begin_vertex>','vec3 transformed=position+vec3(0.,-.16*loose*loose,.26*loose*sin(beat));')
+   }
+   cloth.customProgramCacheKey=()=>'hilltop'
+   ball(orange,x+1.6,y+7.6,z,.17)
+   add(g,cloth,x+1.68,y+6.4,z)}
  whenScanned(()=>{
    for(const [name,list] of [...Object.entries(beds),...Object.entries(wild)])if(list.length)for(const mesh of stand(scene,name,list))flora.push([mesh,mesh.count])
    // Everything that stands still, from yard.js.
    const groups=Object.groupBy(scenery,o=>o.scan)
+   // Where the toolbox's front is, height y above its foot.
+   const face=(s,y)=>{const hits=new T.Raycaster(new T.Vector3(-.1/s,y/s,2),new T.Vector3(0,0,-1)).intersectObjects(parts('toolbox').map(({geometry})=>new T.Mesh(geometry,new T.MeshBasicMaterial({side:T.DoubleSide}))));return (hits[0]?.point.z??0)*s}
    for(const [name,list] of Object.entries(groups))stand(scene,name,list.map(o=>({...o,y:o.y??relief(o.x,o.z)-(o.sink??.04)})))
+   for(const o of groups.toolbox){
+     const label=badge({paint,mat,r:.86}),[X,Z]=turned(o.x,o.z,o.a)(-.1,face(o.s,1.9)+.02);label.position.set(X,relief(o.x,o.z)+1.9,Z);label.rotation.y=o.a;label.receiveShadow=true;scene.add(label)
+   }
    stand(hung,'tyre',[{x:0,y:swing.y-62,z:0,s:11.6,a:.6}])
    // Shrubs with real branches between the leafy ones.
    for(const mesh of stand(scene,'sumac',shrubs.filter(([,,h],i)=>i%3===0).map(([x,z,h],i)=>({x:x*.985,y:relief(x,z)-.3,z:z*.985,a:i*2.1,s:h*1.15}))))flora.push([mesh,mesh.count])

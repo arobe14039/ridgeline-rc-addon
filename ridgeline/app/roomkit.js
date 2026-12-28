@@ -200,8 +200,10 @@ export function roomKit({x0,x1,z0,z1,FLOOR,TOP,wallColor=0x9cb0b2,wallKind=PLAIN
    build((x,z,turn,part)=>{wall=new T.Matrix4().makeRotationY(turn).setPosition(x,0,z);part();wall=new T.Matrix4()})
    walls.push(mergeGeometries(list));list=[]
  }
+ // One shape of its own, for something that moves.
+ function loose(build){list=[];wall=new T.Matrix4();build();const g=mergeGeometries(list);list=[];return g}
  // Everything into the scene. sun: the way to it. windows: the axis the windows
- // face and where their wall is. Returns update(time).
+ // face and where their wall is. Returns update(time), with the material on it.
  function finish(scene,{sun:to,windows:[axis,at],low=0x8a6468,high=0x7a7cac,hills=40}){
  const time={value:0},sun=new T.Vector3(...to).normalize()
  const material=new T.ShaderMaterial({vertexColors:true,fog:true,vertexShader,fragmentShader:fragmentShader
@@ -210,7 +212,7 @@ export function roomKit({x0,x1,z0,z1,FLOOR,TOP,wallColor=0x9cb0b2,wallKind=PLAIN
    uniforms:{...T.UniformsUtils.clone(T.UniformsLib.fog),low:{value:new T.Color(low)},high:{value:new T.Color(high)},sun:{value:sun},time,noise,
      lampAt:{value:lamps.map(l=>l[0])},lampColor:{value:lamps.map(l=>l[1])},pane:{value:panes.map(p=>new T.Vector4(...p))}}})
  for(const g of walls){const o=new T.Mesh(g,material);o.name='room';o.matrixAutoUpdate=false;scene.add(o)}
- return t=>{time.value=t}
+ return Object.assign(t=>{time.value=t},{material})
  }
- return {rand,pick,lamps,panes,put,box,rod,turned,lamp,spot,side,middle,finish,cup,bowl,plates,jar,books,plant,frame,plain,tiles,windowAt,track}
+ return {rand,pick,lamps,panes,put,box,rod,turned,lamp,spot,side,middle,loose,finish,cup,bowl,plates,jar,books,plant,frame,plain,tiles,windowAt,track}
 }
