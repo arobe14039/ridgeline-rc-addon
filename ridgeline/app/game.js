@@ -749,6 +749,7 @@ const nextView=()=>{view=(view+1)%3}
 $('recover').onclick=()=>recover()
 $('camera').onclick=nextView
 function openGarage(){
+ if(atlas.open)atlas.close()
  if(racing.on)return
  if(car.fly)return show('settings')
  rescue.release()
@@ -759,6 +760,8 @@ function openGarage(){
 }
 $('garageBtn').onclick=openGarage
 function key(e){
+ // Whatever is on the screen by now, a key that is let go is no longer held.
+ if(e.type==='keyup')keys[keyName(e)]=false
  if(home.active&&!panel.open||run||$('performancePanel').open)return
  if(driver.open||account.open||arrival)return
  rumble.away()
