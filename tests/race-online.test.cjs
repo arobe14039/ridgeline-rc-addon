@@ -59,6 +59,15 @@ setInterval(()=>frame(performance.now()),16)`
  for(const [i,page] of [ann,bo].entries())
    await page.waitForFunction(old=>state().id!==old&&document.querySelector('.rbuilt')&&document.querySelectorAll('.rlist li').length===2&&document.querySelectorAll('.rlist .yes').length===1&&[...document.querySelectorAll('.rlist span')].every(e=>!e.textContent.startsWith('Picking')),was[i].id)
  assert.equal(await ann.locator('.rgo').textContent(),'Not ready')
+ // ---- A press goes through although the lobby changes under it.
+ await ann.locator('[data-key=items]').scrollIntoViewIfNeeded()
+ const spot=await ann.locator('[data-key=items]').boundingBox()
+ await ann.mouse.move(spot.x+spot.width/2,spot.y+spot.height/2);await ann.mouse.down()
+ await bo.click('[data-key=back]');await ann.waitForTimeout(700)
+ await ann.mouse.up()
+ await ann.waitForFunction(()=>document.querySelector('[data-key=items]').getAttribute('aria-pressed')==='false'&&document.querySelector('.rlist').textContent.includes('Picking'))
+ await ann.click('[data-key=items]')
+ await bo.click('[data-key=car7]');await bo.click('#builder .bgo');await bo.waitForSelector('.rbuilt')
  await bo.click('.rgo')
  for(const page of [ann,bo]){await page.waitForFunction(()=>window.state().live);await page.evaluate(()=>{window.autopilot=true;film()})}
  // ---- Where Ann sees Bo, against where Bo is.

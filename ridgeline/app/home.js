@@ -33,7 +33,7 @@ export function readLobbies(data){
 export function createHome({enter,ready:named}){
  const $=id=>document.getElementById(id)
  const root=$('home')
- let active=document.body.classList.contains('home'),fading=false,view=null,lobbies=[],timer=null,failed=false
+ let active=document.body.classList.contains('home'),fading=false,view=null,lobbies=[],timer=null,failed=false,drawn=''
  if(!active)return {active:false,busy:false,ready(){},fade(){},pad(){}}
  const panel=$('hpanel'),menu=$('hmenu'),list=$('hlist'),search=$('hsearch'),status=$('hstatus')
  const nameInput=$('hname'),raceInput=$('hracecode'),raceError=$('hraceError')
@@ -53,9 +53,11 @@ export function createHome({enter,ready:named}){
  }
  function draw(){
    const shown=filterLobbies(lobbies,search.value)
-   const focused=document.activeElement?.dataset?.room
-   list.replaceChildren()
-   for(const lobby of shown){
+   const focused=document.activeElement?.dataset?.room,rows=JSON.stringify(shown)
+   // New rows under a finger would swallow the press.
+   if(rows!==drawn){drawn=rows;list.replaceChildren();shown.forEach(row)}
+   status.textContent=failed?'Can’t reach the lobby list. Retrying…':shown.length?shown.length+(shown.length===1?' lobby':' lobbies')+' open':lobbies.length?'No lobby matches “'+search.value.trim()+'”.':'Looking for lobbies…'
+   function row(lobby){
      const row=document.createElement('button')
      row.className='hrow'
      row.dataset.room=lobby.room
@@ -71,7 +73,6 @@ export function createHome({enter,ready:named}){
      list.append(row)
      if(lobby.room===focused)row.focus()
    }
-   status.textContent=failed?'Can’t reach the lobby list. Retrying…':shown.length?shown.length+(shown.length===1?' lobby':' lobbies')+' open':lobbies.length?'No lobby matches “'+search.value.trim()+'”.':'Looking for lobbies…'
  }
  async function refresh(){
    try{
