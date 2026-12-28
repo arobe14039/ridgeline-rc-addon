@@ -27,9 +27,8 @@ export const tracks=[...circuits.map(c=>c&&{...c,gates:c.gates.map(g=>({...g,hal
  ...raceCourses.slice(5).map(raceOnly)]
 // Half the width of the road at a point of its path.
 export const roadHalf=(track,p)=>p?.half??track.gates[0].half-WIDE
-// Two cups on wheels, because the trucks lap at half the pace of the cars and cannot carry
-// the Playroom loop. `races` lists course and laps in order. A Playroom lap is as
-// long as four laps of any other track. The planes have their own, on every course.
+// Two cups on wheels, because the trucks lap at half the pace of the cars. `races` lists
+// course and laps in order, all on the tracks made for racing. The planes have their own, on every course.
 const id=name=>vehicles.findIndex(v=>v.id===name)
 const cupOf=(name,note,races,cars)=>({name,note,cars:cars.map(id),races:races.map(([course,laps])=>({course,laps,name:tracks[course].name}))})
 export const cups=[

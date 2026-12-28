@@ -93,12 +93,12 @@ export function* toyboxSteps(loose){
      c.strokeStyle='#dfe8ff80';c.lineWidth=5;c.setLineDash([16,12]);c.strokeRect(x+15,y+15,q-30,q-30);c.setLineDash([])
    }
  })})
- const plastic=mat(0xffffff,{roughness:.34,map:paint(1024,1024,(c,w,h)=>{
-   c.fillStyle='#e8622a';c.fillRect(0,0,w,h)
-   for(const [x,b,color] of [[0,90,'#d9531f'],[w-90,90,'#d9531f'],[w/2-120,240,'#ef7236']]){c.fillStyle=color;c.fillRect(x,0,b,h)}
-   for(const x of [90,w-98,w/2-124,w/2+116]){c.fillStyle='#ffb07a70';c.fillRect(x,0,8,h);c.fillStyle='#8f2f1050';c.fillRect(x+8,0,6,h)}
+ const plastic=mat(0xffffff,{roughness:.6,map:paint(1024,1024,(c,w,h)=>{
+   c.fillStyle='#ea7a22';c.fillRect(0,0,w,h)
+   for(const [x,b,color] of [[0,90,'#d9641c'],[w-90,90,'#d9641c'],[w/2-120,240,'#f28c30']]){c.fillStyle=color;c.fillRect(x,0,b,h)}
+   for(const x of [90,w-98,w/2-124,w/2+116]){c.fillStyle='#ffb07a70';c.fillRect(x,0,8,h);c.fillStyle='#8f441050';c.fillRect(x+8,0,6,h)}
    for(let j=0;j<2;j++){c.strokeStyle='#ffd9b0a0';c.lineWidth=26;c.lineJoin='round';c.beginPath();const y=j*h/2+h*.2;c.moveTo(w/2-70,y+60);c.lineTo(w/2,y);c.lineTo(w/2+70,y+60);c.stroke()}
-   c.fillStyle='#8f2f1048';c.fillRect(0,h-6,w,6);c.fillRect(0,h/2-3,w,6)
+   c.fillStyle='#8f441048';c.fillRect(0,h-6,w,6);c.fillRect(0,h/2-3,w,6)
  })})
  const kraft=mat(0xffffff,{roughness:.9,map:paint(1024,1024,(c,w,h)=>{
    c.fillStyle='#c8955c';c.fillRect(0,0,w,h);for(let y=0;y<h;y+=32){c.fillStyle='#7c4a2018';c.fillRect(0,y,w,16)}
@@ -139,7 +139,7 @@ export function* toyboxSteps(loose){
    // Bands beside the road: green felt on the rug, plain wood elsewhere.
  }
  const felt=mat(0xffffff,{roughness:.95,map:paint(512,512,(c,w,h)=>{c.fillStyle='#6f9a4e';c.fillRect(0,0,w,h);for(let i=0;i<30;i++){c.fillStyle=i%2?'#7fab5838':'#5c86423a';c.beginPath();c.ellipse(rand()*w,rand()*h,40+rand()*70,20+rand()*40,rand()*3,0,7);c.fill()}cloth(c,w,h,16,.05)})})
- const verge={rug:felt,planks:lamplit(grain(mat(0xb87a48,{map:picture('oak.jpg'),roughness:.5}))),books:mat(0x9a4632,{roughness:.8}),quilt:mat(0x4a6ea6,{roughness:.95}),orange:mat(0xd9531f,{roughness:.36}),card:kraft,brick:mat(0x2f6fb4,{roughness:.4}),foam:mat(0x5a4a78,{roughness:.9})}
+ const verge={rug:felt,planks:lamplit(grain(mat(0xb87a48,{map:picture('oak.jpg'),roughness:.5}))),books:mat(0x9a4632,{roughness:.8}),quilt:mat(0x4a6ea6,{roughness:.95}),orange:mat(0xd9641c,{roughness:.36}),card:kraft,brick:mat(0x2f6fb4,{roughness:.4}),foam:mat(0x5a4a78,{roughness:.9})}
  for(const [d0,d1,kind] of ends)for(const s of [-1,1])show(strip(d0,d1,3,(p,t)=>{const k=s>0?t:1-t,o=s*(p.half+.05+k*(wallOf(p,s)-p.half+1.2));return [o,road(p,clamp(o,-p.left,p.right),.02+.14*sin(PI*min(1,k*1.4)))]},(o,d)=>[o/16,d/16]),verge[kind])
  // Edge lines: a white cord, stitched down.
  {
@@ -169,7 +169,7 @@ export function* toyboxSteps(loose){
      c.fillStyle='#fff';c.fillRect(0,0,w,h);c.fillStyle='#ffffff';c.fillRect(0,0,w,h);c.fillStyle='#00000022';c.fillRect(150,0,740,h);c.fillStyle='#1c1420c0';for(const x of [190,216,826,852])c.fillRect(x,0,14,h)
      c.fillStyle='#1c1420b0';c.font='800 62px B, sans-serif';c.textBaseline='middle';c.textAlign='center';for(const y of [h*.25,h*.75])c.fillText('SCRIBBLE',w/2,y)
    }),lay=new T.LatheGeometry([[0,-2.92],[.72,-2.92],[.74,-2.8],[.74,2.05],[.62,2.12],[.26,2.86],[0,2.92]].map(p=>new T.Vector2(...p)),14),P=lay.attributes.position,uv=lay.attributes.uv
-   for(let i=0;i<uv.count;i++)uv.setXY(i,(P.getY(i)+2.92)/5.84,uv.getX(i)*2)
+   for(let i=0;i<uv.count;i++)uv.setXY(i,1-(P.getY(i)+2.92)/5.84,uv.getX(i)*2)
    lay.rotateX(PI/2)
    const cushion=mat(0xffffff,{roughness:.95,map:paint(256,256,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);for(let i=0;i<4;i++){c.fillStyle='#ffffff';c.fillRect(i*64,0,64,h);c.fillStyle='#d8506030';c.fillRect(i*64,0,30,h)}cloth(c,w,h,16,.05)})})
    const roll=new T.CapsuleGeometry(.86,1.36,6,14).rotateX(PI/2),sets={brick:[[],[]],crayon:[[],[]],roll:[[],[]]}
@@ -180,7 +180,7 @@ export function* toyboxSteps(loose){
      for(let d=1.5;d<length-1;){
        const {p}=beside(d),kind=kindAt(d,p),long=kind==='crayon'?5.95:3.02,mid=beside(d+(long-3.02)/2).p,wall=s*wallOf(mid,s),q=beside(d+(long-3.02)/2,wall+s*.74),y=level(mid,wall),pitch=atan2(level(beside(d+long/2+1).p,s*wallOf(beside(d+long/2+1).p,s))-level(beside(d-1).p,s*wallOf(beside(d-1).p,s)),long/2+2)
        const [list,shades]=sets[kind];k++
-       dummy.position.set(q.x,y+(kind==='brick'?-.05:kind==='roll'?.72:.68),q.z);dummy.rotation.set(pitch,q.turn+(kind==='crayon'?.012*sin(d):.03*sin(d*7)),0);dummy.scale.setScalar(1);dummy.updateMatrix();list.push(dummy.matrix.clone());shades.push(C(colors[kind][(kind==='roll'?floor(k/2):k)%colors[kind].length]))
+       dummy.position.set(q.x,y+(kind==='brick'?-.05:kind==='roll'?.72:.68),q.z);const turned=kind==='crayon'&&s>0;dummy.rotation.set(turned?-pitch:pitch,q.turn+(kind==='crayon'?.012*sin(d)+(turned?PI:0):.03*sin(d*7)),0);dummy.scale.setScalar(1);dummy.updateMatrix();list.push(dummy.matrix.clone());shades.push(C(colors[kind][(kind==='roll'?floor(k/2):k)%colors[kind].length]))
        if(kind==='brick'&&k%4===1&&!(d>fort.from&&d<fort.to)){dummy.position.y+=1.42;dummy.updateMatrix();list.push(dummy.matrix.clone());shades.push(C(colors.brick[(k+2)%4]))}
        d+=long/(1-s*p.turn*(wallOf(p,s)+.7))
      }

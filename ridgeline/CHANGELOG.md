@@ -1,5 +1,13 @@
 # Changelog
 
+## 9.9.9
+
+**Toybox Grand Prix: the Playroom has its own race track.**
+
+- A new race-only track, three times as wide as the free roam loop, with room for drifting, items and speed strips. It runs over the city rug, up the picture books, across the bed, off the Pillow Leap, through the orange loop and the cardboard fort, then over the brick plate and the puzzle mat.
+- Around it: a crowd of toys on benches, a wooden train, cars that run the orange loop, a toy plane, a planet mobile, balloons, spinning tops, a town of blocks and strings of lamps.
+- It is the last race of the Speed Cup (3 laps) and the Truck Cup (2 laps). Every wheeled race now runs on a track made for racing. Playroom Speedway stays in free roam and time trials.
+
 ## 1.122.0
 
 **Fairer races, and lighter online ones.**
