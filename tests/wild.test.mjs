@@ -28,6 +28,8 @@ test('boulders, trees and camp leave every way through the desert open',()=>{
    // Nothing solid reaches into a ring.
    const top=ground(x,z)+h
    for(const f of flights)if(f.course===0)for(const g of f.gates)assert.ok(hypot(g.x-x,g.z-z)>r+3.5||(g.y??0)-3.5>top,f.id+' ring '+at)
+   // Nor into the way between them.
+   for(const f of flights)if(f.course===0)for(const [u,y,v] of f.path)assert.ok(hypot(u-x,v-z)>r+2||y-1.2>top,f.id+' at '+at)
  }
 })
 test('the plan is the same for everyone and stands on the ground',()=>{

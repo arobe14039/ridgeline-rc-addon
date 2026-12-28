@@ -173,6 +173,14 @@ test('codes work once, for five tries and a short time',async()=>{
  m.close()
 })
 
+test('the control room can be read while a race runs on a track of its own',async()=>{
+ const server=await start(folder()),alex=server.owner('alex'),race=await seat(server,null,'room=cup&mode=race&name=Ann')
+ race.send({race:{car:3}});race.send({race:{setup:[0,0,0,0]}});race.send({race:{ready:true}})
+ assert.ok(await race.until(m=>m.course>4),'the first race is on a track that nobody can buy')
+ const {rooms}=await ok(alex.get('live'));assert.equal(rooms.length,1);assert.match(rooms[0].course,/Grand Prix/);assert.equal(rooms[0].drivers.length,1)
+ assert.equal((await ok(alex.get('overview'))).playing,1)
+ race.close();await server.stop()
+})
 test('the control room is for the owner and those let in',async()=>{
  const server=await start(folder())
  assert.equal((await fetch('http://127.0.0.1:'+server.admin+'/api/overview')).status,403,'nobody without a Home Assistant name')

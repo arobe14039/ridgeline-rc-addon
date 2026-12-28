@@ -65,14 +65,16 @@ export function campfire({scene,mat,add,rod,barkPhoto,rockPhoto,photo,wood,groun
  ash.computeVertexNormals()
  const bed=new T.Mesh(ash,warm(mat(0x4a4540,{roughness:1}),'ash',{embers:true}));bed.position.set(x,y,z);bed.receiveShadow=true;scene.add(bed)
  const bark=warm(photo(mat(0x8a6d50,{roughness:.95}),{map:barkPhoto,uv:true,depth:.2}),'log',{embers:true}),cut=warm(mat(0xb98d5c,{roughness:.9}),'cut',{embers:true})
+ const barks=[],ends=[],one=new T.Vector3(1,1,1)
  for(let i=0;i<6;i++){
    const a=i/6*PI*2+.35+rand()*.3,long=r*(1.02+rand()*.2),thick=.32+rand()*.12,foot=new T.Vector3(x+cos(a)*r*.74,y+.25,z+sin(a)*r*.74),tip=new T.Vector3(x-cos(a)*.35,y+long*.74,z-sin(a)*.35)
    const g=new T.CylinderGeometry(thick*.86,thick,1,14,6,true),uv=g.attributes.uv,length=foot.distanceTo(tip)
    for(let k=0;k<uv.count;k++)uv.setXY(k,abs(uv.getX(k)*2-1)*.22+i*.17,uv.getY(k)*length*.16+i*.3)
-   const turn=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),tip.clone().sub(foot).normalize()),place=(geometry,m)=>{const o=new T.Mesh(geometry,m);o.quaternion.copy(turn);o.position.copy(foot).lerp(tip,.5);o.castShadow=o.receiveShadow=true;scene.add(o)}
-   g.scale(1,length,1);place(g,bark)
-   for(const s of [-1,1])place(new T.CircleGeometry(s<0?thick:thick*.86,14).rotateX(-s*PI/2).translate(0,s*length/2,0),cut)
+   const turn=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),tip.clone().sub(foot).normalize()),lie=new T.Matrix4().compose(foot.clone().lerp(tip,.5),turn,one)
+   g.scale(1,length,1);barks.push(g.applyMatrix4(lie))
+   for(const s of [-1,1])ends.push(new T.CircleGeometry(s<0?thick:thick*.86,14).rotateX(-s*PI/2).translate(0,s*length/2,0).applyMatrix4(lie))
  }
+ for(const [list,m] of [[barks,bark],[ends,cut]]){const o=new T.Mesh(mergeGeometries(list),m);o.castShadow=o.receiveShadow=true;scene.add(o)}
  // ---- Flames ------------------------------------------------------------------------
  const card=new T.PlaneGeometry(1,1).translate(0,.5,0),tongues=[[0,0,2.7,5.6],[-.8,.3,2,4],[.85,-.2,2.1,4.3],[.2,.9,1.9,3.5],[-.3,-.9,2,3.8],[1.25,.7,1.3,2.3],[-1.3,-.5,1.35,2.5]]
  const flames=new T.InstancedMesh(card,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{clock},

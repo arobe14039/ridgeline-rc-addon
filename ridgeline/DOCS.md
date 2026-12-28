@@ -74,7 +74,7 @@ Cars, trucks and the KDX200 have parts of their own, six for each reel with the 
 
 Press **Lock it in**, then **Ready**. **Change parts** in the lobby opens the builder again. The host can use **Start now** once every driver has locked in a car. Someone who has not picked one for 45 seconds is marked **Away?** and no longer holds up the start: they race in a factory car. Changing cups resets everyone's choices. The build lasts for the cup, and your last build of each vehicle is remembered on that device.
 
-- Finishes earn 10, 8, 6, 5, 4, 3, 2 and 1 points. The most points after the last track wins. Equal points go to the better single results.
+- Finishes earn 10, 8, 6, 5, 4, 3, 2 and 1 points. The most points after the last track wins. Equal points go to the better single results. After the last race the best three stand on a podium at the start line, with the cup's standings beside it.
 - After the first track, the leader starts at the back of the grid.
 - Drive through every part of the track in order. If you miss a checkpoint, leave the road or get stuck, you are back on it within about two seconds, already rolling. **Recover** (R or B) does it at once. A car on its roof lands back on its wheels by itself.
 - The race ends 45 seconds after the first player finishes. Cars still driving are placed by distance.

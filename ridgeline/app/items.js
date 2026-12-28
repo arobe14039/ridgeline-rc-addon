@@ -62,10 +62,11 @@ export const trapRadius=kind=>traps[kind].radius
 // Places before a stunt that cannot be done from a standstill. No hits there.
 const stunts=tracks.map(t=>t?.path.flatMap((p,i)=>{const q=t.path[i+1];return q&&hypot(q.x-p.x,q.z-p.z)>2.5?[q.distance]:[]}))
 // The rest after a hit, in ms: longer for each recent one, and forgotten after a while.
-const REST={each:1800,most:6000,fade:14000}
-export function safeAfter(c,effect,now){
+// Planes meet fewer hits, so they need less of it.
+export const REST={road:2700,air:2300,each:1800,most:6000,fade:14000}
+export function safeAfter(c,effect,now,rest=REST.road){
  c.luck=max(0,c.luck-(now-c.struck)/REST.fade);c.struck=now
- return now+LAST[effect]*1000+2300+min(REST.most,c.luck++*REST.each)
+ return now+LAST[effect]*1000+rest+min(REST.most,c.luck++*REST.each)
 }
 export const safeZone=(course,at)=>stunts[course].some(d=>at>d-30&&at<d+4)
 // Distance from a point to the stretch a car drove since the last look.

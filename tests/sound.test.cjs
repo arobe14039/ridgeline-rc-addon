@@ -115,6 +115,12 @@ const {writeFileSync}=require('node:fs')
    const r=await render('place-'+course,{at,seconds:6,script:()=>{}})
    assert.ok(r.all.rms>.0008&&r.all.rms<.06,'course '+course+' has a quiet background')
  }
+ // A campfire is heard beside it, fades with distance and stops when the course is left.
+ const beside=await render('fire-near',{at:'grass',seconds:6,script:(s,t,m)=>{window.camp??=[{x:30,z:-20,sound:'fire',reach:34,level:.6}];m.near(window.camp,s.p)}})
+ const away=await render('fire-far',{at:'grass',seconds:6,script:(s,t,m)=>{s.p.x=60;m.near(window.camp,s.p)}})
+ const left=await render('fire-left',{at:'grass',seconds:6,script:(s,t,m)=>{m.near(t<3?window.camp:null,s.p)}})
+ assert.ok(beside.late.rms>away.late.rms*1.5&&beside.late.rms>left.late.rms*1.5,'a fire is heard near it, not elsewhere '+[beside,away,left].map(r=>r.late.rms.toFixed(4)))
+ assert.ok(beside.late.rms<.12,'and does not drown the motor')
  const hurt=await render('bad-numbers',{script:(s,t)=>{const bad=t>.8&&t<1.2;s.throttle=.8;s.drive=bad?NaN:6;s.v.z=bad?Infinity:-6;s.wheels.forEach(w=>w.slip=bad?NaN:.1);return {impact:bad?NaN:0,hit:bad?NaN:0}}})
  assert.ok(hurt.late.rms>.02,'sound survives bad numbers')
  const quiet=await render('muted',{mute:true,script:launch});assert.ok(quiet.all.peak<1e-3,'off is silent')

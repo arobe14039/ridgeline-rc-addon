@@ -1,0 +1,56 @@
+// The end of a cup in the browser: the best three on the podium, the standings
+// beside it, and everything back to normal in the lobby. The last standings are
+// made up, so that no cup has to be driven. SHOTS keeps pictures.
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+const url=process.env.GAME_URL||'http://localhost:3000'
+;(async()=>{
+ const b=await chromium.launch({args:['--no-sandbox','--enable-unsafe-swiftshader']}),errors=[]
+ try{
+ for(const [cup,options] of [[0,{}],[2,{viewport:{width:844,height:390},hasTouch:true,isMobile:true}]]){
+   const page=await (await b.newContext({viewport:{width:1280,height:720},...options})).newPage()
+   page.setDefaultTimeout(+process.env.WAIT||120000);page.on('pageerror',e=>{errors.push(e.message);console.log(e.stack)})
+   await page.addInitScript(()=>{localStorage.driverName='Ann'})
+   await page.route('**/game.js',async r=>{
+     const response=await r.fetch(),body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replaceAll('gl.compileAsync(','Promise.resolve(').replace('if(quality.post)trailCamera','if(!window.draw);else if(quality.post)trailCamera')+`
+const hearAll=racing.receive;let lastHeard=null
+racing.receive=(m,...rest)=>{lastHeard=m;if(!window.ended)hearAll(m,...rest)}
+window.end=()=>{window.ended=true;const m=structuredClone(lastHeard);m.phase='final';m.clock=50000
+ m.drivers.forEach((d,i)=>Object.assign(d,{place:i+1,time:80+i,gain:9-i,points:40-i*4,places:[i+1,i+1],ready:false}));hearAll(m,id,.05,true)}
+window.back=()=>{const m=structuredClone(lastHeard);m.phase='lobby';m.clock=null;m.drivers=m.drivers.filter(d=>d.id===id);hearAll(m,id,.05,true)}
+window.tick=(n=1)=>{for(let i=0;i<n;i++)frame(last+1000/60)}
+window.look=()=>({on:podium.on,live:racing.live,prize:racing.prize?.best,me:id,eye:cam.position.toArray(),
+ cars:[[id,car],...others].map(([uid,o])=>({uid,seen:o.p.visible,x:o.p.position.x,y:o.p.position.y+things.extent(o).low-podium.floor,z:o.p.position.z}))})
+window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return gl.domElement.toDataURL('image/jpeg',.9)}
+setInterval(()=>tick(),30)`
+     await r.fulfill({response,body})
+   })
+   await page.goto(url+'/?mode=race&room=prize-'+cup+Date.now());await page.waitForFunction(()=>window.tick)
+   await page.waitForSelector('[data-key=cup2]')
+   await page.evaluate(c=>document.querySelector('[data-key=cup'+c+']').click(),cup)
+   await page.waitForSelector(cup?'[data-key=car10]':'[data-key=car7]');await page.evaluate(k=>document.querySelector('[data-key=car'+k+']').click(),cup?10:7)
+   if(!cup)await page.evaluate(()=>document.querySelector('#builder .bgo').click())
+   await page.waitForSelector('[data-key=go]');await page.evaluate(()=>document.querySelector('[data-key=go]').click())
+   await page.waitForFunction(()=>look().live&&look().cars.length>3)
+   await page.evaluate(()=>{end();tick(240)})
+   const s=await page.evaluate(()=>look())
+   assert.ok(s.on);assert.equal(s.prize.length,3)
+   assert.deepEqual(s.cars.filter(c=>c.seen).map(c=>c.uid).sort(),[...s.prize].sort(),'only the best three are there')
+   const on=s.prize.map(uid=>s.cars.find(c=>c.uid===uid))
+   // First stands higher than second, and second higher than third.
+   ;[1.75,1.2,.8].forEach((h,i)=>assert.ok(Math.abs(on[i].y-h)<.06,'step '+(i+1)+' at '+on[i].y))
+   for(const c of on){const d=Math.hypot(c.x-s.eye[0],c.z-s.eye[2]);assert.ok(d>5&&d<17,'seen from '+d)}
+   assert.match(await page.textContent('.rhead h2'),/win the cup|finished/i)
+   // Everybody in the race is listed. A busy server takes fewer than eight.
+   assert.equal(await page.locator('.prize .rtable').count(),1);assert.equal(await page.locator('.prize .rtable li').count(),s.cars.length)
+   // Nothing of the page covers the middle of the podium.
+   assert.ok(await page.evaluate(()=>document.querySelector('.rtable').getBoundingClientRect().left>innerWidth*.5))
+   if(process.env.SHOTS)require('node:fs').writeFileSync(process.env.SHOTS+'/prize'+cup+'.jpg',Buffer.from((await page.evaluate(()=>shoot())).split(',')[1],'base64'))
+   await page.evaluate(()=>{back();tick(30)})
+   const after=await page.evaluate(()=>({...look(),prize:document.querySelector('.prize')}))
+   assert.ok(!after.on&&!after.prize&&after.cars[0].seen);assert.equal(await page.locator('.rcars').count()>0||await page.locator('.rbuilt').count()>0,true)
+   await page.close()
+ }
+ assert.deepEqual(errors,[]);console.log('Prize-giving passed')
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})
