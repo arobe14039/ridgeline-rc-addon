@@ -1,10 +1,25 @@
 # Changelog
 
-## 9.9.9
+## 1.217.0
 
 **Kitchen shortcut: no more pull at its entrance**
 
 - The light steering help at the edge of the road now knows about shortcuts. It lets you turn in without a boost, and it no longer nudges the car the wrong way on the shortcut across the hob.
+
+## 1.216.0
+
+- The Proving Ground is almost twice as large. East of the mat lies a second garage bay with an old camper van up on stands. You can drive right underneath it.
+- New race track, the **Garage Circuit**: round the van and under it, with banked plywood bends, a tabletop jump, rollers and a ramp over the cables. It has a timed lap, a ghost and a leaderboard, and is a little longer than the other small tracks.
+- The Proving Ground's first two offroad trials: **Tool Time** (Medium) along the workbench, with a hoist, a giant tape measure, a running belt sander and screwdrivers to climb over, and **Crash Test** (Hard) along the garage door, with turning rollers, shaking plates, a swinging mallet and airbags to bounce on.
+- The new bay is alive: a floor robot sweeps the far end, a lamp swings, the ceiling fan turns and the van drips oil.
+- The start list in the menu names the new track and trials.
+
+## 1.215.0
+
+**Races: hit? Tap Drift in time and come back with a boost.**
+
+- Tap Drift just as your car gets over a hit, or as soon as it is set back on the road, for a comeback boost. Only the first tap counts, so timing beats hammering the button. The game says how the first two times.
+- Medium and Hard computer drivers do it too, but not every time.
 
 ## 1.214.0
 
@@ -15,7 +30,6 @@
 - Copper ladles swing over the road in the Cereal Tunnel instead of the rolling oranges. The oranges on the flour are still there.
 - The toaster stands a little earlier, so there is room for the run-up.
 - For the other tracks: a race track can now have a second road that leaves the lap and joins it again.
-
 
 ## 1.213.0
 
