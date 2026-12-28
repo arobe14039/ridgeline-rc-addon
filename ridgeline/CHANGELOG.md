@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.158.0
+
+**The Backyard's Rockery is a crawling contest, and the Tank Trap has its tank.**
+
+- Six numbered gates lead through the Rockery. Drive between the red and blue markers in order: touching a marker counts against you, and your best run is kept.
+- Moss grows on the larger stones, and houseleeks sit in the cracks between them.
+- A toy tank hangs over the edge of the Tank Trap. Around it stand tank barriers made of ice lolly sticks, which you can push over.
+
 ## 1.157.0
 
 **Summit bells on Red Rock Pass.**

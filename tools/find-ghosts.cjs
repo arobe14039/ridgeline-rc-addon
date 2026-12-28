@@ -11,7 +11,7 @@ const course=+(process.argv[2]??4),half=+(process.argv[3]??100)
  await page.route('**/game.js',async r=>{const res=await r.fetch();const body=(await res.text()).replaceAll('requestAnimationFrame(frame)','').replace(' fixed=solidField(posts)',' window.posts=posts;fixed=solidField(posts)')+`
 window.tick=n=>{for(let i=0;i<n;i++)frame(last+1000/60)}
 window.ghosts=(half,CUT=1.6,LOW=.45,STEP=.1)=>{
- const N=Math.round(half*2/STEP),stage=stages[course],scene=stage.scene,ground=stage.floor??stage.solid,G=801
+ const N=Math.round(half*2/STEP),stage=stages[course]??{scene:desert,floor:rockFloor,height:rockHeight},scene=stage.scene,ground=stage.floor??stage.solid,G=801
  const land=new Float32Array(G*G);for(let j=0;j<G;j++)for(let i=0;i<G;i++)land[j*G+i]=ground(-half+i/(G-1)*half*2,-half+j/(G-1)*half*2)
  const map=new T.DataTexture(land,G,G,T.RedFormat,T.FloatType);map.needsUpdate=true
  const meshes=[],kept=[]
