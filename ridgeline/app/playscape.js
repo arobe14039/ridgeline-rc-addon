@@ -18,6 +18,7 @@ import {trackKit,curve} from './trackkit.js'
 import {roomWidth,roomDepth} from './playroom.js'
 import {jackBox,brickCrane,carousel} from './playprops.js'
 import {pianoRun,space,party,chalk,crossing,GATE} from './playshow.js'
+import {yard,bedtime} from './playyard.js'
 import {layout,sections,tower,fort,books,stunt,bed} from './playprix.js'
 const {abs,min,max,sin,cos,hypot,PI,floor,round,atan2,exp}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),ease=x=>clamp(x)**2*(3-2*clamp(x))
@@ -244,7 +245,7 @@ function toys({scene,kit,timber,honey,blue,blueDark,kraft,quilt,plastic,moving,c
  // Beside the road, only where there is room.
  const by=(d,s,out,r,build)=>{const {p}=beside(d),v=beside(d,s*((s>0?p.right:p.left)+out));if(free(v.x,v.z)<r)return false;claim(v.x,v.z,r+.6);build(v.x,ground(v.x,v.z),v.z,v.turn-s*PI/2,v);return true}
  const keys=pianoRun({kit:{...kit,by},scene,moving,shade,timber,honey,brass}),fun=party({kit,scene,moving,tints}),rail=crossing({kit,scene,moving,shade,timber,honey,fx:fun.fx})
- chalk({kit})
+ chalk({kit});yard({kit,scene,moving,shade})
  // ---- Landmarks outside the wide bends, seen over the hood all the way round
  by(130,1,14,9,(x,y,z,a)=>jackBox({kit,scene,larder,x,y,z,turn:a,moving,tints}))
  by(738,1,12.5,7,(x,y,z,a)=>brickCrane({scene,x,y,z,turn:a,moving,shade}))
@@ -372,7 +373,7 @@ function toys({scene,kit,timber,honey,blue,blueDark,kraft,quilt,plastic,moving,c
    pose(0);moving.push(pose)
  }
 
- // ---- In the air: a toy plane, balloons on strings, planets over the bed
+ // ---- In the air: a toy plane, balloons on strings, a mobile over the bed
  {
    const plane=new T.Group();plane.add(larder.model('redplane',new T.Matrix4().makeScale(1.8,1.8,1.8)));scene.add(plane)
    const line=new T.CatmullRomCurve3([[-90,34,60],[-40,28,10],[-60,36,-60],[10,32,-30],[70,38,-90],[110,34,-10],[60,28,50],[0,34,100]].map(p=>new T.Vector3(...p)),true),P=new T.Vector3(),D=new T.Vector3(),L=line.getLength()
@@ -382,11 +383,7 @@ function toys({scene,kit,timber,honey,blue,blueDark,kraft,quilt,plastic,moving,c
    const total=groups.length*3,bags=new T.InstancedMesh(bag,mat(0xffffff,{roughness:.28}),total),cords=new T.InstancedMesh(new T.CylinderGeometry(.05,.05,1,5).translate(0,.5,0),string,total),e=new T.Object3D(),A=new T.Vector3(),B=new T.Vector3(),up=new T.Vector3(0,1,0)
    for(const o of [bags,cords]){o.frustumCulled=false;scene.add(o)}bags.castShadow=true;for(let i=0;i<total;i++)bags.setColorAt(i,new T.Color(tints[(i*5+floor(i/3))%6]))
    moving.push(t=>{groups.forEach(([x,y,z],g)=>{for(let k=0;k<3;k++){const i=g*3+k,a=k*2.1+g;A.set(x,y,z);B.set(x+2.6*cos(a)+.8*sin(t*.7+i),y+11+k*2.4+.4*sin(t*.9+i*2),z+2.6*sin(a)+.8*cos(t*.6+i));e.position.copy(B);e.position.y+=3.8;e.quaternion.identity();e.rotation.set(.08*sin(t*.8+i),0,.08*cos(t*.7+i));e.scale.setScalar(1);e.updateMatrix();bags.setMatrixAt(i,e.matrix);D.subVectors(B,A);const l=D.length();e.position.copy(A);e.quaternion.setFromUnitVectors(up,D.normalize());e.scale.set(1,l,1);e.updateMatrix();cords.setMatrixAt(i,e.matrix)}});bags.instanceMatrix.needsUpdate=cords.instanceMatrix.needsUpdate=true})
-   const mobile=new T.Group(),X=56,Z=-84;mobile.position.set(X,46,Z);scene.add(mobile)
-   const hang=(g,m,x,y,z)=>{const q=new T.Mesh(g,m);q.position.set(x,y,z);q.castShadow=true;mobile.add(q)}
-   for(let i=0;i<3;i++)hang(new T.CylinderGeometry(.22,.22,34,8).rotateZ(PI/2).rotateY(i*PI/3),honey,0,0,0);hang(new T.CylinderGeometry(.12,.12,32,6).translate(0,16,0),string,0,0,0);hang(new T.SphereGeometry(4.4,28,20),mat(0xffc25a,{emissive:0xffa030,emissiveIntensity:.9,roughness:.5}),0,-7,0)
-   for(let i=0;i<6;i++){const a=i*PI/3,l=6+i%3*3,r=[2.4,1.7,3,2,2.7,1.5][i];hang(new T.CylinderGeometry(.06,.06,l,5).translate(0,-l/2,0),string,16.6*cos(a),0,16.6*sin(a));hang(new T.SphereGeometry(r,22,16),gloss[i],16.6*cos(a),-l-r,16.6*sin(a));if(i===2)hang(new T.TorusGeometry(r*1.7,.4,6,30).rotateX(1.2).scale(1,.5,1),mustard,16.6*cos(a),-l-r,16.6*sin(a))}
-   moving.push(t=>{mobile.rotation.y=t*.16;mobile.rotation.z=.02*sin(t*.5)})
+   bedtime({kit,scene,moving,honey})
  }
 
  // ---- Spinning tops and a rolling ball

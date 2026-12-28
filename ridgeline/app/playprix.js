@@ -36,10 +36,13 @@ export const pads=[[30,-5.4],[30,5.4],[124,7.2],[222,-7],[270,-3],[270,3],[340,7
 export const boxes=[[88,-6,6,5],[196,-6.4,6.4,5],[312,-6.4,6.4,5],[497,-6,6,5],[596,-6.2,6.2,5],[627,-12.2,-7.2,3],[714,-6.4,6.4,6],[828,-6,6,5],[940,-6.4,6.4,6]]
 export const cogs=[[14,0],[44,0],[104,-5],[126,-6.6],[150,-6.8],[176,-6],[208,5],[228,6.6],[246,5.6],[268,0],[288,-5],[304,0],[322,-5],[340,-6.6],[366,3],[380,3],[398,-6],[416,-6.4],[434,0],[484,0],[506,4],[522,6.6],[546,7],[570,6.4],[606,0],[626,-6.2],[646,-3],[672,-5],[692,-6.8],[730,-6.6],[754,-6],[780,0],[794,3],[812,6],[838,5],[862,0],[884,-5],[904,-6.8],[924,-6],[956,0]]
 // Tin robots walk over the bed and out of the orange curve. The toy train crosses the
-// end of the lap between two tunnels: see hazards.js for the settings.
+// end of the lap between two tunnels, and a ball swings over the brick plate; it is
+// high enough at both ends to pass under: see hazards.js for the settings.
 export const hazardKinds={express:{name:'toy train',radius:1.75,effect:'spin',long:6,high:4.5,move:'pass',way:-1,reach:4,share:.39,dusty:false,voice:['roll-wood',1.15,.75,60],
- sign(c){c.beginPath();c.roundRect(-44,-20,58,36,8);c.fill();c.fillRect(8,-44,34,60);c.fillRect(-36,-42,14,26);for(const x of [-30,-4,24]){c.beginPath();c.arc(x,26,13,0,7);c.fill()}}}}
-export const hazards=[['robot',374,11,0],['robot',384,11,.5],['robot',570,9.6,.25],['robot',581,9.6,.75],['express',880,12.5,.3]]
+ sign(c){c.beginPath();c.roundRect(-44,-20,58,36,8);c.fill();c.fillRect(8,-44,34,60);c.fillRect(-36,-42,14,26);for(const x of [-30,-4,24]){c.beginPath();c.arc(x,26,13,0,7);c.fill()}}},
+ wrecker:{name:'swinging ball',radius:2.2,effect:'bump',high:1.7,move:'swing',rope:15,wide:9.4,side:-1,dusty:false,voice:['roll-wood',.5,.3,34],
+ sign(c){c.lineWidth=7;c.beginPath();c.moveTo(-34,-44);c.lineTo(34,-44);c.moveTo(20,-44);c.lineTo(-8,8);c.stroke();c.beginPath();c.arc(-16,20,22,0,7);c.fill()}}}
+export const hazards=[['robot',374,11,0],['robot',384,11,.5],['robot',570,9.6,.25],['robot',581,9.6,.75],['wrecker',729,6.4,0],['express',880,12.5,.3]]
 // [from, name, note, surface, sound under the tires]
 export const sections=[
  [0,'City Rug','Start and finish','rug','carpet'],[92,'Floorboards','Long slide left','planks','wood'],[212,'Book Climb','Up the stories','books','paper'],[306,'Bed Top','Soft bends','quilt','carpet'],
