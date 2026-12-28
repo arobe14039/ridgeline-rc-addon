@@ -34,6 +34,6 @@ const playList=p=>cushions(p.pace(2.4).run(1),4).run(2.6).gate()
  .pace(2.2).run(1).pumps(4,{swing:.22,look:'woofer'}).run(2.8).gate()
  .pace(1.7).land(33).soil(4).gate()
 export const playTrials=[
- trial('marble-run',2,'Marble Run','Medium',[50,68,115],marbleRun()),
- trial('off-the-record',2,'Off the Record','Hard',[50,70,120],playList(offTheRecord()))
+ trial('marble-run',2,'Marble Run','Medium',[45,66,115],marbleRun()),
+ trial('off-the-record',2,'Off the Record','Hard',[53,74,125],playList(offTheRecord()))
 ]

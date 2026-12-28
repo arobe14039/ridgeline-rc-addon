@@ -7,7 +7,7 @@ import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeo
 import {drawDebris} from './debris.js'
 import {picture} from './pictures.js'
 import {grain} from './surface.js'
-import {layout,chess,pieces,dice,gate,decks,draught,stacks,bumpers,snake,snakePoints,hourglass,glassShape,houseOfCards,cardTents,spinner,bowling,benches,stands,loose,things} from './gamesroom.js'
+import {layout,chess,pieces,dice,gate,decks,draught,stacks,bumpers,snake,snakePoints,hourglass,glassShape,houseOfCards,cardTents,spinner,bowling,benches,stands,crowd,loose,things} from './gamesroom.js'
 const {abs,min,max,sin,cos,hypot,PI,floor,round,atan2,sqrt}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),ease=x=>clamp(x)**2*(3-2*clamp(x))
 const V=T.Vector3
@@ -249,12 +249,11 @@ export function gameProps({world,scene,kit,small,larder,shade,moving,lamplit,hea
  {
    benches.forEach(({x,z,w,d,h,turn},i)=>{box([mat(0x2f8a86,{roughness:.55}),honey][i%2],x,h-.2,z,w,.4,d,.1,0,turn);box(walnut,x,(h-.4)/2,z,w-.5,h-.4,d-.3,.06,0,turn);for(let k=0;k<5;k++)add(starFlat(.34),gold,x+cos(turn)*(k-2)*w/5+sin(turn)*(d/2-.13),(h-.3)/2,z-sin(turn)*(k-2)*w/5+cos(turn)*(d/2-.13),0,turn)})
    for(const {x,z,turn,w} of stands)shade(x-sin(turn)*3.4,z-cos(turn)*3.4,max(w,9)*1.1,max(w,9)*1.1,.05)
-   const kinds=[['bear',.5],['robot',.6],['triceratops',.88]],seats=kinds.map(()=>[]),o=new T.Object3D()
-   benches.forEach(({x,z,w,h,turn},r)=>{for(let i=0,k=floor(w/4.4);i<k;i++){if((i*5+r*3)%9===4)continue;const u=(i+.5)*w/k-w/2;seats[(i+r)%3].push({x:x+cos(turn)*u,y:h,z:z-sin(turn)*u,yaw:turn+(rand()-.5)*.6,a:rand()*9})}})
-   const teams=kinds.map(([id,k],i)=>({mesh:larder.crowd(id,seats[i].length),list:seats[i],k}));let still=false;for(const {mesh} of teams)scene.add(mesh)
+   const seats=['bear','trex','triceratops'].map(id=>crowd.filter(s=>s.id===id)),o=new T.Object3D()
+   const teams=seats.map(list=>({mesh:larder.crowd(list[0].id,list.length),list}));let still=false;for(const {mesh} of teams)scene.add(mesh)
    moving.push((t,dt,px,pz)=>{
-     const near=seats.flat().some(s=>hypot(px-s.x,pz-s.z)<44);if(!near&&still)return;still=!near
-     for(const {mesh,list,k} of teams){list.forEach((s,i)=>{const q=clamp((40-hypot(px-s.x,pz-s.z))/22);o.position.set(s.x,s.y+q*abs(sin(t*5.6+s.a*3))**1.4*.9,s.z);o.rotation.set(0,s.yaw,q*.1*sin(t*5.6+s.a*3));o.scale.setScalar(k*(1+.16*(s.a%1)));o.updateMatrix();mesh.setMatrixAt(i,o.matrix)});mesh.instanceMatrix.needsUpdate=true}
+     const near=crowd.some(s=>hypot(px-s.x,pz-s.z)<44);if(!near&&still)return;still=!near
+     for(const {mesh,list} of teams){list.forEach((s,i)=>{const q=clamp((40-hypot(px-s.x,pz-s.z))/22);o.position.set(s.x,s.y+q*abs(sin(t*5.6+s.beat*3))**1.4*.9,s.z);o.rotation.set(0,s.turn,q*.1*sin(t*5.6+s.beat*3));o.scale.setScalar(s.k);o.updateMatrix();mesh.setMatrixAt(i,o.matrix)});mesh.instanceMatrix.needsUpdate=true}
    })
  }
  // ---- Loose things ---------------------------------------------------------------------------------------------------------------------------------

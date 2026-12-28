@@ -622,6 +622,12 @@ export function dressTrials(scene,course,ground,native){
    ring(0,1.32,0xd8583a,.012);ring(1.02,1.12,0xf6ecd8,.015);ring(0,.16,0xf6ecd8,.02)
    for(let i=0;i<5;i++)add(painted(),new T.BoxGeometry(.5,.01,.1).translate(.58,.016,0).rotateY(i*2*PI/5),at.clone(),0xf6ecd8)
  }
+ // What stands still under a table. The record player's body reaches the floor.
+ const under={record(o){
+   const at=shift(o.x,o.y-o.thick,o.z),deep=max(.2,o.y-o.thick-o.floor)
+   add(painted(),new T.CylinderGeometry(o.r-.12,o.r-.02,deep,72).translate(0,-deep/2,0),at,0x2f6f78)
+   for(let i=0;i<40;i++)add(painted(),new T.BoxGeometry(.2,.16,.05).translate(0,-.2,o.r-.075).rotateY(i*PI/20),at.clone(),0xf6ecd8)
+ }}
  const disc=o=>tables[o.look](o)
  // Round things to climb: [profile from the middle to the rim, material, color].
  function dome(o){
@@ -657,8 +663,8 @@ export function dressTrials(scene,course,ground,native){
      continue
    }
    if(o.type==='disc'){
-     own=new Map();disc(o)
-     const group=new T.Group();group.matrixAutoUpdate=false;scene.add(group)
+     under[o.look]?.(o);own=new Map();disc(o)
+     const group=new T.Group();group.matrixAutoUpdate=false;group.matrix.makeTranslation(o.x,o.y,o.z);scene.add(group)
      movers.push({o,group,parts:own,angle:NaN,table:true});own=null
      continue
    }

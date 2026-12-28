@@ -35,6 +35,8 @@ function walls(scene,moving){
    for(let i=0;i<n;i++){box(walnut,UPRIGHT,a+(i+.5)*s,17,.35,s-.35,34,.9,.2);if(i%2)box(0x8f5a30,UPRIGHT,a+(i+.5)*s,18,.9,s-2.4,24,.5,.2)}
    box(honey,LYING,(a+b)/2,34.6,.9,b-a,1.6,2.4,.4)
  }
+ // One low base under everything along a wall. Cars stop against its front.
+ const base=(a,b)=>{box(walnut,LYING,(a+b)/2,1.7,GAP/2,b-a,3.4,GAP,.12);box(honey,LYING,(a+b)/2,3.5,GAP/2-.1,b-a,.5,GAP,.2)}
  // A box of a board game, seen from its end: a lid, a band and a mark on it.
  const names=5
  function game(u,y,w,a,h,c=colors[floor(rand()*5)],turn=0){
@@ -82,7 +84,7 @@ function walls(scene,moving){
  let hands=null,bird=null,swing=null
  // ---- North: two windows, and the cuckoo clock over a cabinet between them
  side(MID,Z0,0,()=>{
-   const holes=[[-78,43,60,38],[78,43,60,38]];plain(X1-X0,holes)
+   const holes=[[-78,43,60,38],[78,43,60,38]];plain(X1-X0,holes);base(-A-.5,A+.5)
    for(const [u,y,a,b] of holes){windowAt(u,y,a,b);panes.push([u+MID,y,a/2,b/2]);const h=seat(u-33,u+33);pile(u+20,h+.3,4.6,[[13,2.6,0,.12],[11,2.2,3,-.1]])}
    const h=library(-36,36,3)
    turned(0xc9ced8,METAL,[[0,0],[3,0],[3,1.4],[.9,2.4],[.9,5],[3.6,8],[4,12],[3.4,12],[0,7]],-26,h,4.6,24);turned(mustard,METAL,[[0,0],[2.6,0],[2.6,1.2],[.8,2],[.8,4.2],[3,6.6],[3.3,10],[2.8,10],[0,6]],-15,h,4.6,24);plant(24,h,4.6,.95,{spread:1.3})
@@ -96,7 +98,7 @@ function walls(scene,moving){
  })
  // ---- East: a wall of games, and a dartboard with its scores
  side(X1,0,-PI/2,()=>{
-   plain(wide);panels(-D,D);const h=library(-44,44,4)
+   plain(wide);panels(-D,D);base(-D-.5,D+.5);const h=library(-44,44,4)
    box(honey,LYING,0,h+.1,GAP/2+.3,90,1.2,GAP+1,.4);for(const u of [-30,0,30]){rod(0xffd9a0,LAMP,u,h-1.4,GAP-.8,1,.5);lamp(u,h-6,GAP+4,0xffa850,1)}
    // On top: a giant's set of draughts, dice, a globe and a train of boxes.
    for(const [u,c] of [[-34,coral],[-27,cream]])for(let i=0;i<(c===cream?3:2);i++)turned(c,PLAIN,[[0,0],[2.9,0],[3.1,.3],[3.1,1.2],[2.9,1.5],[2.2,1.5],[2,1.2],[0,1.2]],u,h+.7+i*1.5,5,28)
@@ -121,7 +123,7 @@ function walls(scene,moving){
  })
  // ---- South: a long sofa under lamps, between two cases
  side(MID,Z1,PI,()=>{
-   plain(X1-X0);panels(-A-2,A+2)
+   plain(X1-X0);panels(-A-2,A+2);base(-A-.5,A+.5)
    const L=58
    box(sofa,CLOTH,0,24,2.6,L*2+4,30,5,2);box(0x2f566e,CLOTH,0,5.4,GAP/2,L*2,8,GAP-1.4,.8)
    for(let i=0;i<4;i++){const u=(i-1.5)*L/2;box(sofa,CLOTH,u,12.4,GAP/2+.5,L/2-.5,6.6,GAP-.4,1.9);box(0x4a7f9e,CLOTH,u,27,3.9,L/2-1.6,20,4,1.8);for(const [a,b] of [[-.26,4],[.26,4],[0,-3]])put(new T.SphereGeometry(.7,10,8),0x2f566e,CLOTH,u+a*L/2,27+b,5.9)}
@@ -141,7 +143,7 @@ function walls(scene,moving){
  side(X0,0,PI/2,()=>{
    // Along this wall `u` runs against z.
    const door=[-doorway.z1,-doorway.z0],m=(door[0]+door[1])/2,H=doorway.high
-   plain(wide,[[m,H/2,door[1]-door[0],H]],[[door[0]-3,door[1]+3]]);panels(-D,door[0]-3);panels(door[1]+3,D)
+   plain(wide,[[m,H/2,door[1]-door[0],H]],[[door[0]-3,door[1]+3]]);panels(-D,door[0]-3);panels(door[1]+3,D);base(-D-.5,door[0]-2.8);base(door[1]+2.8,D+.5)
    {const h=library(door[1]+5,door[1]+56,3);pile(8,h,5,[[14,3.4,0],[12,3,3,.1]]);plant(28,h,5,1,{spread:1.3});turned(mustard,METAL,[[0,0],[2.4,0],[2.4,1],[.8,1.8],[.8,4],[3,6.4],[3.2,10],[2.8,10],[0,6]],42,h,5,22)
      for(const [u,k,back,c] of [[12,3,mustard,plum],[36,0,cream,coral]])poster(u,55,17,22,back,k,c)}
    {const y=drawers(58,D-2,2,6.8,coral,0x8f3220);books(62,78,y,5,11);pile(88,y,5,[[15,3.4,1],[13,3,2,.1],[11,2.6,4,-.1]]);toyCar(104,y,5,navy,1.4,-.3);poster(90,48,40,22,cream,1,navy)}

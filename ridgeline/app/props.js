@@ -5,7 +5,7 @@ import {giants as workbench,cones as slalom,labPosts,deckPosts,net} from './lab.
 import {placed,castleOver} from './standing.js'
 import {runSpans,pianoPanel,lodgers,garage} from './playthings.js'
 import {archPosts} from './landmarks.js'
-import {hall,doorway,loose as gameToys,posts as gamePosts} from './gamesroom.js'
+import {hall,doorway,loose as gameToys,posts as gamePosts,crowd as onlookers} from './gamesroom.js'
 import {noseOf,tailOf} from './tuning.js'
 import {anchors} from './shared.js'
 import {cupPath,jars,cookies,windmills,scoop,dominoes,sugar,SUGAR} from './tabletop.js'
@@ -174,6 +174,7 @@ export function solids(course,ground,extra=[]){
  for(const post of raceCourses[course]?.posts??[])span(...post)
  if(course===2){
    for(const post of gamePosts())span(...post)
+   for(const {id,x,y,z,turn,k} of onlookers)list.push(...placed(id,x,y,z,turn,k))
    for(const post of [...runSpans,...pianoPanel(),...eaves])span(...post)
    for(const [i,[x,z,turn]] of lodgers.entries())list.push(...placed(['taxi','cargreen'][i],x,garage.h,z,turn,1.75))
    list.push(...placed('bear',-24,bedTop,-60,.4,1.18))

@@ -80,6 +80,11 @@ export const bowling={x:232,z0:-16,z1:58,half:6.4}
 // Benches of toys that watch, in rows: the bench tops are solid down to the floor.
 export const stands=[[1485,-1,24,1.8],[153,1,15,2.4]].map(([d,s,w,out])=>{const {p}=beside(d),c=beside(d,s*((s>0?p.right:p.left)+out));return {x:c.x,z:c.z,turn:c.turn-s*PI/2,w,rows:2,base:1,rise:2,deep:3.4}})
 export const benches=stands.flatMap(({x,z,turn,w,rows,base,rise,deep})=>Array.from({length:rows},(_,r)=>({x:x-sin(turn)*(r+.5)*deep,z:z-cos(turn)*(r+.5)*deep,w,d:deep,h:base+r*rise,turn})))
+// The toys that watch from the benches; `beat` sets how each of them hops.
+export const crowd=benches.flatMap(({x,z,w,h,turn},r)=>Array.from({length:floor(w/4.4)},(_,i)=>i).filter(i=>(i*5+r*3)%9!==4).map(i=>{
+ const u=(i+.5)*w/floor(w/4.4)-w/2,roll=n=>(i*7.31+r*3.17+n)*1.618%1,beat=roll(1)*9,[id,size,side]=[['bear',.5,0],['trex',.5,.9],['triceratops',.8,1]][(i+r)%3]
+ return {id,x:x+cos(turn)*u,y:h,z:z-sin(turn)*u,turn:turn+side+(roll(2)-.5)*.6,beat,k:size*(1+.16*(beat%1))}
+}))
 // Loose things, moved by debris.js. They set themselves up again.
 const loosely=(kind,x,z,o)=>({kind,x,z,friction:.5,core:0,again:16,...o})
 const pinShape=[['cylinder',[1.05,.62],[0,1.05,0],2],['cylinder',[1,.36],[0,3.05,0]],['sphere',[.42],[0,4.4,0]]]

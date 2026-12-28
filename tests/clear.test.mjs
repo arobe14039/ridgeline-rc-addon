@@ -10,6 +10,7 @@ import {playHeight,track} from '../ridgeline/app/playroom.js'
 import {labHeight,cartonJumps as labJumps} from '../ridgeline/app/lab.js'
 import {buildYard,pieces,scramble,laneHalf} from '../ridgeline/app/yard.js'
 import {rallyPath,rallyHalf} from '../ridgeline/app/rally.js'
+import {layout as gamesTrack} from '../ridgeline/app/gamesroom.js'
 import {stages} from '../ridgeline/app/stages.js'
 import {ground} from '../ridgeline/app/bots.js'
 import {raceCourses} from '../ridgeline/app/racecourses.js'
@@ -42,7 +43,7 @@ ramps.forEach((list,course)=>test('ramps are clear: '+names[course],()=>{
  assert.deepEqual(found,[])
 }))
 // Roads: [points, half width that has to be free].
-const roads=[[rallyPath,()=>rallyHalf-.6],[cupPath,p=>(p.half??3)-.3],null,null,[scramble,()=>laneHalf-.4],...raceCourses.slice(5).map(c=>[c.layout.path,p=>p.half-.3])]
+const roads=[[rallyPath,()=>rallyHalf-.6],[cupPath,p=>(p.half??3)-.3],[gamesTrack.path,p=>p.half-.3],null,[scramble,()=>laneHalf-.4],...raceCourses.slice(5).map(c=>[c.layout.path,p=>p.half-.3])]
 roads.forEach((road,course)=>{if(road)test('the road is clear: '+names[course],()=>{
  const [path,half]=road,found=new Set()
  for(const p of path){
@@ -50,7 +51,7 @@ roads.forEach((road,course)=>{if(road)test('the road is clear: '+names[course],(
    // What spans the rally's road high up is not in the way.
    // A thing the track splits round is meant to be there.
    if(raceCourses[course]?.layout.islands.some(([a,b])=>p.distance>a-18&&p.distance<b+18))continue
-   for(const o of fixed[course])if(hypot(o.x-p.x,o.z-p.z)<o.r+half(p)&&!(course===0&&o.y0>p.y+2.5)&&(y===undefined||course<5||o.y1>y+.3&&o.y0<y+1.6))found.add(`post ${o.x.toFixed(1)}, ${o.z.toFixed(1)} r ${o.r}`)
+   for(const o of fixed[course])if(hypot(o.x-p.x,o.z-p.z)<o.r+half(p)&&!(course===0&&o.y0>p.y+2.5)&&(y===undefined||course<5&&course!==2||o.y1>y+.3&&o.y0<y+(course===2?5:1.6)))found.add(`post ${o.x.toFixed(1)}, ${o.z.toFixed(1)} r ${o.r}`)
  }
  assert.deepEqual([...found],[])
 })})
