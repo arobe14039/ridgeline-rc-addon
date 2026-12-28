@@ -26,7 +26,7 @@ export function region(x,z){
 export const cartonJumps=[
  {x:2,z:29,w:5.4,turn:-PI/2,line:[[0,0],[4.6,1.5],[7.6,1.5],[12.2,0]]},
  {x:0,z:-42.7,w:5.4,turn:-PI/2,line:[[0,0],[3,.95],[3.7,.95],[6.4,.12],[7,.12],[9.7,.95],[10.4,.95],[13.4,0]]},
- {x:-4,z:55.4,w:5.4,turn:-PI/2,line:[[0,0],[4.8,1.7],[8.4,1.7],[13.2,0]]}
+ {x:-6.2,z:55.4,w:5.4,turn:-PI/2,line:[[0,0],[4.8,1.7],[8.4,1.7],[13.2,0]]}
 ]
 // The two washes cross at camp. They meander independently of the high lines.
 export function wash(x,z){
