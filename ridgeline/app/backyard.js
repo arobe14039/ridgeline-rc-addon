@@ -83,7 +83,7 @@ export function* backyardSteps(props){
      const bare=soil(x,z),patch=.5+.5*sin(x*.13+2*sin(z*.09))*cos(z*.17)
      shade.copy(turf).lerp(turf2,patch).multiplyScalar(.95)
      const earth=dirt.clone().lerp(dry,min(1,max(0,.35+.5*sin(x*.21-z*.13)+.03*y))).multiplyScalar(1+.17*sin(x*.33+1.7*sin(z*.21))*sin(z*.29+1.3*sin(x*.17)))
-     if(abs(x-60)<21&&z> -34&&z<26)earth.lerp(gravel,.55)
+     {const d=max(abs(x-60)-17,abs(z+4)-26);if(d<6)earth.lerp(gravel,.55*(1-max(0,d)/6))}
      const {off,s}=lap(x,z)
      if(abs(off)<laneHalf+.8)earth.lerp(dry,.45).multiplyScalar(1-.25*exp(-(((abs(off)-.82)/.45)**2)))
      const level=liquidAt(x,z)
@@ -291,8 +291,8 @@ export function* backyardSteps(props){
  const hose=mat(0x1f5a45,{roughness:.5})
  for(const line of hoses){
    const curve=[]
-   for(let i=0;i+1<line.length;i++)for(let k=0;k<8;k++){
-     const x=line[i][0]+(line[i+1][0]-line[i][0])*k/8,z=line[i][1]+(line[i+1][1]-line[i][1])*k/8
+   for(let i=0;i+1<line.length;i++)for(let k=0;k<2;k++){
+     const x=line[i][0]+(line[i+1][0]-line[i][0])*k/2,z=line[i][1]+(line[i+1][1]-line[i][1])*k/2
      curve.push(new T.Vector3(x,relief(x,z)+.04,z))
    }
    curve.push(new T.Vector3(line.at(-1)[0],relief(...line.at(-1))+.04,line.at(-1)[1]))
@@ -556,7 +556,7 @@ export function* backyardSteps(props){
  let time=0
  // Loose things float on mud and water, and roll under the planks.
  const floor=(x,z)=>max(height(x,z,1,-Infinity),liquidAt(x,z))
- return {scene,height,solid:height,floor,items:[],loose:[],props:garden.props,stir,
+ return {scene,height,solid:height,floor,items:[],loose:[],props:garden.props,train:garden.train,stir,
    update(dt,x=0,z=0,y=0){
      time+=dt;clock.value=time;trialScene.update()
      press.value.set(x,y,z)

@@ -629,7 +629,7 @@ export function dressTrials(scene,course,ground){
    for(const face of [1,-1]){
      const P=[],U=[],I=[]
      for(let i=0;i<=n;i++)for(const k of [0,1]){
-       const s=i/n,w=(s-.5)*(wide-.2),sag=.22*(1-(2*s-1)**2),belly=.07*sin(s*PI*3)*k+face*.012
+       const s=i/n,w=(s-.5)*(wide-.33),sag=.22*(1-(2*s-1)**2),belly=.07*sin(s*PI*3)*k+face*.012
        P.push(o.x+out.x*w+o.dx*belly,o.y+BANNER-.06-sag-k*drop,o.z+out.z*w+o.dz*belly)
        U.push(face>0?1-s:s,(o.finish?.5:1)-k*.5)
      }

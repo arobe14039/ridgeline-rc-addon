@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.123.0
+## 1.124.0
 
 **Red Rock Pass in the same handmade look as the Kitchen and the Backyard.**
 
@@ -10,6 +10,15 @@
 - Three homemade cardboard jumps with blue tape and yellow arrows: one north and two south of the start. They are not part of any timed trial.
 - Crates and drums in teal, cream and orange stand along the trails. They are solid.
 - The offroad trials here and in the Playroom have the blue tape and yellow arrows too.
+
+## 1.123.0
+
+**A pumpkin patch in the Backyard.**
+
+- Seven ribbed pumpkins with vines and broad leaves grow beside the Timber Yard. Three small ones got away and can be pushed around.
+- The boulders in the corners match the rockery, the garden hose lies in bends instead of corners, and the rockery's gravel no longer ends in a straight line.
+- The cableway's cabins and wheels are solid for planes and helicopters.
+- Nothing covers the print on the cardboard boxes or the edge of the trials' banners anymore.
 
 ## 1.122.0
 
