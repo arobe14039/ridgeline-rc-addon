@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.246.0
+
+- The Kitchen has been gone through object by object. 84 things are new models, made by hand in the game's own style: bowls, cups, pots, the kettle, food, tins, jars, toys, tires and more. They hold up from right beside them.
+- Everything fixed in the Kitchen is now solid in exactly the shape you see. You can drive up to a bowl, a can or a plate and touch it, drive in under the curve of a bowl or the handle of a pot, and nothing invisible stops you.
+- The start banner and the doughnut arches moved a little, so that nobody jumps or flies into them now that they are solid. The rubber duck no longer sits on the way out of the sink.
+
 ## 1.245.0
 
 **Floors with real depth, and new speed pads**
