@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.219.0
+
+**Kitchen shortcut: no more pull at its entrance**
+
+- The light steering help at the edge of the road now knows about shortcuts. It lets you turn in without a boost, and it no longer nudges the car the wrong way on the shortcut across the hob.
+
+
+
 ## 1.218.0
 
 **Smoother bumping in races**
