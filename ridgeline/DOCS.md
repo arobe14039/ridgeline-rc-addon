@@ -16,6 +16,8 @@ The test floor is a giant cutting mat in an RC builder's garage. North of the ru
 
 More test gear stands round the edge, each with its own start in the game menu. The **Quarter pipe** along the south edge is a bent sheet of plywood with a deck on top. The **Washboard** in the southwest has 16 rods, each thicker than the last. The **Box tunnel** in the southeast leads into a **Slalom** of seven cones. The speed board beside the braking lane shows your speed over the line and the distance you needed to stop. Cones, tires, paint pots, foam blocks and balls are loose.
 
+East of the mat lies the garage's second bay. An old camper van stands up on stands there, and you can drive underneath it. The **Garage Circuit** runs round the van and under it, 417 units with banked plywood bends, a tabletop jump, rollers and a ramp over the cables. It is a timed lap with a ghost and a leaderboard like the other race tracks. Two offroad trials stand beside it: **Tool Time** along the workbench and **Crash Test** along the garage door. A floor robot sweeps the far end; it will push you out of its way.
+
 Start a lobby here or select **Proving Ground** as host. Open the game menu again to line up at a station. Use **4L** for the 15°, 25° and 35° grades and the diagonal steps. Use **4H** for the braking lane, jump and skidpad. On the braking lane, brake at the checkered line and read stopping distance from the five-meter marks. The center circle on the skidpad has a 13-meter radius. Distances use simulation units.
 
 The readout shows body roll, peak upward velocity in the first 0.4 seconds after landing, contact loads and slip speeds. Wheel order is left front, left rear, right front, right rear. Open **Performance test** in the game menu's **Settings** and choose **Save report** before changing stations. The lab field holds the latest 90 seconds at 20 samples per second, including suspension lengths. Recovery, moving to another station and changing vehicle restart recording.
@@ -91,12 +93,13 @@ Races on wheels have a handling of their own. Free roam and time trials are not 
 | Trick | Tap **Drift** high up in a jump. Steer to roll to that side, or let go of the stick for a flip or a spin. You get a boost when you land. Over a bump, or just before the landing, the button gets a drift ready instead: keep it held and steer |
 | Steer a jump | Steer in the air to bend your flight a little, so a crooked jump still lands on the road |
 | Leap | On a straight, hold **Drift** without steering. The car winds up and the sparks turn blue, then orange. Let go to leap over whatever lies on the road, with a boost when you land. Steer before you let go and what you wound up goes into the drift |
+| Comeback | Tap **Drift** just as the car gets over a hit, or as soon as it is back on the road after a recovery. You get a boost. Only the first tap counts, so time it |
 | Shortcuts | Loose ground beside the road slows you down, but not during a boost or on Monster Tires |
 | Slipstream | Stay close behind another car for two to three seconds. Streaks grow at the edges of the screen and the **Slipstream** bar fills. When it is full, you get a boost |
 | Boost pads | Drive over the orange strips with arrows |
 | Gold cogs | Each one gives a little push and raises your top speed a little, up to ten. A hit makes you drop three |
 
-Computer drivers use the same moves: Easy drivers slide through about half the bends, Hard ones through all of them. Medium and Hard drivers leap as well.
+Computer drivers use the same moves: Easy drivers slide through about half the bends, Hard ones through all of them. Medium and Hard drivers leap and come back with a boost as well.
 
 Every vehicle takes the same bends and laps about as fast, but each is good at something: top speed, a quick launch or tight corners. The words under its name say which. Light vehicles get pushed around more and heavy ones less.
 
@@ -493,7 +496,7 @@ The server keeps the times and the ghosts of the top three in the add-on's data 
 
 ## Offroad trials
 
-Twelve obstacle courses, three on each map, that ask everything of a vehicle: walls, balance beams, seesaws, boulders, gaps and long climbs, high above the ground, joined by wide, banked bends. Each trial has its own obstacles. Any offroad vehicle may enter: the trucks, the Jeeps, the Sportsman, the KDX200, Tall Order, Cragjack 4 and Dust Baron 52. Drive up to the marker posts and accept the challenge, or pick a trial from the Drive tab of the menu. You start in 4H and can shift to 4L at any time.
+Fourteen obstacle courses that ask everything of a vehicle: walls, balance beams, seesaws, boulders, gaps and long climbs, high above the ground, joined by wide, banked bends. Each trial has its own obstacles. Any offroad vehicle may enter: the trucks, the Jeeps, the Sportsman, the KDX200, Tall Order, Cragjack 4 and Dust Baron 52. Drive up to the marker posts and accept the challenge, or pick a trial from the Drive tab of the menu. You start in 4H and can shift to 4L at any time.
 
 | Course | Medium | Hard | Extreme |
 | --- | --- | --- | --- |
@@ -501,6 +504,7 @@ Twelve obstacle courses, three on each map, that ask everything of a vehicle: wa
 | Kitchen Workshop | Chopping Block | Sink or Swim | Tower of Books |
 | Playroom Speedway | Toy Box Trail | Shelf Life | Block Party |
 | The Backyard | Timber Yard | Frame Twister | The Widowmaker |
+| Proving Ground | Tool Time | Crash Test | |
 
 Drive through the pairs of posts in order. Each pair is a checkpoint, and the next one glows green under a floating pointer. The clock runs from the START banner to the FINISH banner.
 
@@ -514,10 +518,11 @@ Drive through the pairs of posts in order. Each pair is a checkpoint, and the ne
 - Each Hard trial has something heavy swinging across the lane on a rope: a bucket of stones, a mug, a bauble or a tire. Wait at the orange line until it has passed, then drive.
 - Stamps, bobbing blocks and spring boards never stop. They start from the same place after every fault, so you can learn the rhythm.
 - The rope bridge on Broken Trestle and the trampolines on Shelf Life move under you. Keep a steady pace and steer gently.
+- On Tool Time and Crash Test some floors move. The belt sander carries you along, turning rollers pull at the wheels and shaking plates push you sideways. Steer against them early and gently.
 - Yellow arrows and blue tape mark the way in the Kitchen and the Backyard.
 - The medal at the finish says **Time saved** once your time is on the leaderboard, or why it is not.
 - During a run, the bar under the clock shows the best medal you can still earn and the seconds left for it. A fault takes 5 seconds off it, and Platinum with it.
-- **Drive** in the menu shows your medals in all twelve trials for the vehicle you are in.
+- **Drive** in the menu shows your medals in all trials for the vehicle you are in.
 - At the finish a card shows your medal and what the next one takes. Press **X** on the keyboard or controller, or tap the button, to go straight to the next trial on that map you have no Gold in. D-pad left still retries.
 - The camera sits a little higher than in free roam, and rises further to keep your vehicle in view on steep ways down.
 - Attaching a cable or being lifted cancels the run. If you miss a checkpoint, go back for it or retry.

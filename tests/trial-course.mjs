@@ -11,7 +11,7 @@ import {follow,run,leg} from './trial-driver.mjs'
 const {hypot}=Math
 export function trialCourse(course,height,inside){
  const trials=events.filter(e=>e.offroad&&e.course===course),drivers=vehicles.filter(m=>eligible(trials[0],m.body)).map(m=>tune(m,[]))
- test('course '+course+' has a trial of each grade',()=>{for(const grade of ['Medium','Hard','Extreme'])assert.ok(trials.some(e=>e.grade===grade),grade)})
+ test('course '+course+' has easier and harder trials',()=>{for(const grade of course===3?['Medium','Hard']:['Medium','Hard','Extreme'])assert.ok(trials.some(e=>e.grade===grade),grade)})
  for(const event of trials){
    test(event.name+' can be finished by every offroad vehicle',()=>{
      assert.ok(drivers.length>=9)

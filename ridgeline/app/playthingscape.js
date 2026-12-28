@@ -197,11 +197,11 @@ export function playthings({scene,put,add,box,cylinder,ball,mat,paint,shade,rand
    box(paintRed,X-1.9,3.4,Z,8.8,3.4,W,.4);box(cream,X-1.9,2.5,Z,8.84,.6,W+.08,.05);box(cream,X+4.7,2.5,Z,4.24,.6,W+.08,.2)
    for(const s of [-1,1]){
      for(const [u,w] of [[-4.6,2.2],[-2,2.4],[.7,2.2]]){box(steel,X+u,3.95,Z+s*(W/2+.01),w,1.7,.12,.06);for(let k=0;k<5;k++)box(dark,X+u,3.3+k*.32,Z+s*(W/2+.08),w-.2,.05,.04);box(yellow,X+u,3.18,Z+s*(W/2+.1),.7,.14,.12,.04)}
-     for(const u of [-4.2,-2,4.4]){add(new T.CylinderGeometry(1.25,1.25,.9,28),rubber,X+u,1.25,Z+s*(W/2-.35),PI/2);turned(yellow,[[0,.2],[.5,.18],[.62,.05],[.72,0]],X+u,1.25,Z+s*(W/2+.1),24,s*PI/2);turned(steel,[[0,.3],[.22,.26],[.24,.1]],X+u,1.25,Z+s*(W/2+.1),16,s*PI/2)}
-     box(steel,X+5.9,4.6,Z+s*(W/2+.35),.2,.9,.5,.08);ball(amber,X+6.82,2.7,Z+s*1.9,.42,.4,1,1);box(steel,X-1.9,1.75,Z+s*(W/2+.02),4,.2,.5,.06)
+     for(const u of [-4.2,-2,4.4]){add(new T.LatheGeometry([[0,-.45],[1.1,-.45],[1.22,-.4],[1.25,-.28],[1.25,.28],[1.22,.4],[1.1,.45],[0,.45]].map(p=>new T.Vector2(...p)),40),rubber,X+u,1.25,Z+s*(W/2-.35),PI/2);turned(yellow,[[.8,-.04],[.8,.05],[.76,.09],[.68,.08],[.62,-.02],[.3,.02],[.26,.1],[0,.12]],X+u,1.25,Z+s*(W/2+.1),36,s*PI/2);turned(steel,[[.2,.08],[.19,.2],[.12,.25],[0,.26]],X+u,1.25,Z+s*(W/2+.1),20,s*PI/2)}
+     box(steel,X+5.9,4.6,Z+s*(W/2+.35),.2,.9,.5,.08);ball(amber,X+6.82,2.7,Z+s*1.9,.42,.4,1,1);box(steel,X+1.2,1.6,Z+s*(W/2+.02),3.2,.2,.5,.06)
      box(sky,X+5,5.85,Z+s*1.5,.8,.55,1.4,.22)
    }
-   box(dark,X+5,5.68,Z,1,.24,W-1,.08);box(steel,X+7,1.5,Z,.6,.8,W+.2,.2);for(let k=0;k<3;k++)box(steel,X+6.84,2.45+k*.24,Z,.1,.12,2.6,.03)
+   box(dark,X+5,5.68,Z,1,.24,W-1,.08);box(steel,X+7,1.5,Z,.6,.8,W+.2,.2);for(const s of [-1,1])box(dark,X+6.5,1.5,Z+s*1.6,.9,.4,.5,.08);for(let k=0;k<3;k++)box(steel,X+6.84,2.45+k*.24,Z,.1,.12,2.6,.03)
    add(new T.PlaneGeometry(1.8,.72),plateText('FIRE 12',1.8,.72,'#d23a2c','#fff1d4'),X+6.83,3.4,Z,0,PI/2)
    // The ladder on its turntable, lifted a little.
    turned(yellow,[[0,0],[1.5,0],[1.5,.4],[1.1,.6],[0,.6]],X-4.2,5.1,Z,28);box(yellow,X-4.2,6,Z,1.6,.9,1.8,.2)

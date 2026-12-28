@@ -241,7 +241,7 @@ test('a rocket follows the road by itself on every track',()=>{
 // ---- What crosses the race tracks by itself ----------------------------------------------------
 for(const [course,list] of hazards.entries())if(list)test('what crosses '+tracks[course].name+' leaves a way past and stays clear of boxes, pads and jumps',()=>{
  const {layout,pads,length}=tracks[course],apart=(a,b)=>Math.abs(((a-b)%length+length*1.5)%length-length/2)
- for(const h of list){
+ for(const h of list.filter(h=>!h.cut)){
    for(const b of tracks[course].boxes)assert.ok(apart(h.distance,b[0])>8,h.kind+' '+h.distance+' box '+b[0])
    for(const p of pads)assert.ok(apart(h.distance,p[0])>6,h.kind+' '+h.distance+' pad '+p[0])
    assert.ok(apart(h.distance,0)>60,'clear of the start');assert.ok(!safeZone(course,h.distance))
@@ -256,6 +256,8 @@ for(const [course,list] of hazards.entries())if(list)test('what crosses '+tracks
      if(!h.long||at.side>-h.p.left&&at.side<h.p.right)assert.ok(Math.abs(at.y-layout.ground(at.x,at.z))<(at.up?9:.6),h.kind+' stands on the road')
      if(at.here&&!['blow','pass'].includes(h.move))assert.ok(at.side>-h.p.left&&at.side<h.p.right)
      // A car's width and more is open on one side, always.
+     // On a second road it may fill the way: the lap itself goes past.
+     if(h.cut)continue
      // A train closes the road, so it has to leave gaps in time instead.
      if(h.long){let open=0;for(let u=0;u<1;u+=.02)if(!hazardAt(h,t+u*h.every,{}).here)open++;assert.ok(open>=18,h.kind+' leaves no gap');continue}
      n++;if(!at.here||at.side-h.radius+h.p.half>2.6||h.p.half-at.side-h.radius>2.6)free++
@@ -286,7 +288,7 @@ test('a throw into the air goes up once, high enough for a stunt and not over th
  sim.v.y=2;fx.set({launch:1200});fx.before(sim);assert.equal(sim.v.y,2);assert.equal(fx.lost,false)
 })
 test('an orange spins whoever it meets, bubble wrap takes it, and without items there is none',()=>{
- const course=hazards.findIndex(h=>h?.[0].kind==='orange'),h=hazards[course][0],t=road(2,{course});t.put(0,20);t.put(1,30);t.step()
+ const course=hazards.findIndex(list=>list?.some(h=>h.kind==='orange')),h=hazards[course].find(h=>h.kind==='orange'),t=road(2,{course});t.put(0,20);t.put(1,30);t.step()
  // Wait where it comes by.
  const side=hazardAt(h,h.every*(.25-h.from+1),{}).side
  t.put(0,h.distance,side);t.step(h.every*1000)
