@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.221.0
+
+**Red Rock Canyon Run, round 3.**
+
+- New shortcut: the Stamp Mill, a narrow tunnel through the rock that skips the High Trestle.
+- Three iron stamps slam down inside. Watch the red lamp, or be flattened.
+- The loose ore slows you down, so save a boost for it.
+
 ## 1.220.0
 
 **Red Rock Pass opens up to the east: Geyser Basin and the Copperhead track.**
