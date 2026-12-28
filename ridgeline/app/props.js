@@ -1,6 +1,7 @@
 // Things on the courses that are not part of the ground: posts that stop a
 // vehicle, markers that bend, and loose objects that get knocked about.
 // Data and contact maths only. debris.js moves and draws the loose ones.
+import {bay,bayPosts} from './bay.js'
 import {giants as workbench,cones as slalom,labPosts,deckPosts,net} from './lab.js'
 import {placed,castleOver} from './standing.js'
 import {runSpans,pianoPanel,lodgers,garage} from './playthings.js'
@@ -160,7 +161,7 @@ export function solids(course,ground,extra=[]){
  if(course===0){for(const post of rallyPosts)stand(...post);for(const post of rallySpans(ground))span(...post)}
  if(course===0)for(const post of archPosts)span(...post)
  if(course===4){for(const post of yardPosts)stand(...post);list.push(...yardStanding)}
- if(course===3){for(const [,x,z,r,h] of workbench)stand(x,z,r,h);for(const post of [...labPosts,...deckPosts])stand(...post)}
+ if(course===3){for(const [,x,z,r,h] of workbench)stand(x,z,r,h);for(const post of [...labPosts,...deckPosts])stand(...post);for(const [x,z,r,h,foot] of bayPosts)span(x,z,r,foot,foot+h)}
  if(course===1){
    for(const post of offroadPosts)stand(...post)
    for(const [x,z] of windmills){stand(x,z,.55,.95);stand(x,z,.08,3.4)}
@@ -308,7 +309,7 @@ export const border=(rig,course,flies)=>{
 }
 // The barrier, the fence and the walls of the courses that have one: top, sizes and,
 // if it is not 0, 0, the middle.
-export const edges=[null,null,[wallHeight,roomWidth/2-.7,roomDepth/2-.7],[1.4,62.3],[38,yardFence-.3]]
+export const edges=[null,null,[wallHeight,roomWidth/2-.7,roomDepth/2-.7],[1.4,(bay.x1+62.3)/2,62.3,(bay.x1-62.3)/2,0],[38,yardFence-.3]]
 // Walls inside a course, with gaps to drive through: {x0,x1,z0,z1,top}, by course.
 export const inner=[]
 export function solidField(list){

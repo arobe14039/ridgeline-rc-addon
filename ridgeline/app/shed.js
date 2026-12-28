@@ -3,17 +3,20 @@
 // the strip between the barrier and the wall. Shapes and light: roomkit.js.
 import * as T from './node_modules/three/build/three.module.js'
 import {roomKit,PLAIN,UPRIGHT,LYING,LAMP,GLASS,CARD,CLOTH,METAL,honey,walnut,teal,cream,terracotta,copper,iron,tape,orange} from './roomkit.js'
+import {bay} from './bay.js'
 const {PI,sin,cos,abs,min,max,round,floor}=Math
 export const HALF=64,GAP=14,TOP=62
 const S=HALF+GAP
+// The second bay lies behind a beam in the east.
+const EAST=bay.x1+GAP,WING=EAST-S,MID=(EAST+S)/2
 const navy=0x2f4a7c,mustard=0xe0a02e,coral=0xd9583a,mint=0x7fae94,steel=0xb9bcc6,rust=0x8f3220,pine=0x1f5c5c
 // Shop lamps over the mat: x, z. They hang in rows, long side along x.
-const shop=[[-40,-34],[0,-34],[40,-34],[-40,22],[0,22],[40,22]]
+const shop=[[-40,-34],[0,-34],[40,-34],[-40,22],[0,22],[40,22],[104,-42],[186,-42],[104,42],[186,42]]
 export const lampPools=shop.map(([x,z])=>[x,z,25])
 
 const ring=(r,t,k=40)=>new T.TorusGeometry(r,t,14,k)
 export function shed(scene){
- const {rand,pick,panes,put,box,rod,turned,lamp,side,middle,finish,books,plant,frame,plain,windowAt,jar,toyCar}=roomKit({x0:-S,x1:S,z0:-S,z1:S,FLOOR:-.4,TOP,wallColor:0xa9b7a4,curtains:[mustard,coral],seed:4711})
+ const {rand,pick,panes,put,box,rod,turned,lamp,side,middle,finish,books,plant,frame,plain,windowAt,jar,toyCar}=roomKit({x0:-S,x1:EAST,z0:-S,z1:S,FLOOR:-.4,TOP,wallColor:0xa9b7a4,curtains:[mustard,coral],seed:4711})
  const paints=[teal,mustard,coral,navy,mint,cream]
  // ---- Things that stand about -----------------------------------------------------------
  // A tin of paint with a band of its color, a wire handle and a drip.
@@ -103,7 +106,7 @@ export function shed(scene){
  })
 
  // ---- East: the tool chest, a rack for car bodies and a wall of trophies ------------------------------
- side(S,0,-PI/2,()=>{
+ side(EAST,0,-PI/2,()=>{
    plain(2*S)
    // The big chest in two parts.
    const y=chest(-22,22,0,[4,4,5,6,8],coral,rust),q=chest(-21,21,y-.4,[3,3.4,4],coral,rust,false)
@@ -154,9 +157,8 @@ export function shed(scene){
  })
 
  // ---- South: the big door with its row of windows -------------------------------------------------------
- side(0,S,PI,()=>{
+ const door=()=>{
    const W=88,H=44,row=H/4
-   plain(2*S)
    box(pine,PLAIN,0,H/2,1.2,W+7,H+4,2.6,.4);box(cream,PLAIN,0,H+2.6,2.6,W+10,4,4,.8);for(const s of [-1,1])box(cream,PLAIN,s*(W/2+3),H/2,2.6,4,H,4,.6)
    for(let r=0;r<4;r++)for(let i=0;i<6;i++){
      const u=(i-2.5)*W/6,y=(r+.5)*row,glazed=r===2
@@ -165,6 +167,9 @@ export function shed(scene){
    }
    for(const s of [-1,1]){rod(steel,METAL,s*(W/2-1),H/2,5,.6,H);box(iron,METAL,s*4,5.6,5,5,1.4,1.6,.4)}
    // Rails for it under the ceiling.
+ }
+ side(0,S,PI,()=>{
+   plain(2*S);door()
    // Left: bins and brooms. Right: a stack of tires and a door to the house.
    for(const [u,c] of [[-70,mint],[-58,coral]]){turned(c,PLAIN,[[0,0],[4.6,0],[5.4,14],[5.8,14],[5.8,15],[0,15]],u,0,7,20);turned(iron,PLAIN,[[5.9,0],[5.9,.8],[3,2.4],[.8,2.8],[0,2.8]],u,15,7,20)}
    rod(honey,UPRIGHT,-50,21,5,.55,36,-.08);box(orange,PLAIN,-50,3,7,8,4,2.6,.4);box(mustard,PLAIN,-50,1,7,8.4,2,3.2,.2)
@@ -174,10 +179,39 @@ export function shed(scene){
    frame(0,55,.6,60,6,(x,v,w)=>{for(let i=0;i<30;i++)for(let j=0;j<3;j++)if((i+j)%2)box(iron,PLAIN,x-29+i*2,v-2+j*2,w,2,2,.1)})
  })
 
+ // ---- The second bay: north, below two more windows ------------------------------------------------------
+ side(MID,-S,0,()=>{
+   const a=36,b=24,y=41,holes=[[-47,y,a,b],[47,y,a,b]]
+   plain(WING,holes)
+   for(const [u] of holes){windowAt(u,y,a,b,{curtain:false});panes.push([MID+u,y,a/2,b/2]);box(teal,CLOTH,u,y+b/2+.6,2.6,a+7,6.4,2.4,.8);for(let i=0;i<7;i++)box(i%2?mustard:teal,CLOTH,u-(a+7)/2+(i+.5)*(a+7)/7,y+b/2-3.2,2.8,(a+7)/7-.5,2.6,2.2,.9)}
+   // Hubcaps from cars long gone, round a big clock.
+   for(let i=0;i<8;i++){const t=i*PI/4+.2,u=17*cos(t),v=43+11*sin(t),c=pick([teal,coral,mustard,cream,navy]);turned(steel,METAL,[[4.2,0],[4,.2],[3.2,.8],[1.6,.9],[1.2,1.5],[0,1.6]],u,v,.4,34,PI/2);turned(c,METAL,[[3,.7],[2.9,1],[1.7,1.1]],u,v,.4,34,PI/2)}
+   turned(cream,PLAIN,[[7.2,0],[7.2,.8],[6.8,1.3],[6.2,1],[0,1]],0,43,.3,48,PI/2);put(ring(6.9,.5,48),coral,METAL,0,43,1.5);for(let i=0;i<12;i++)box(iron,PLAIN,5.4*sin(i*PI/6),43+5.4*cos(i*PI/6),1.45,.4,i%3?1:1.8,.1,0,0,0,-i*PI/6)
+   box(iron,PLAIN,1.1,44.4,1.7,.6,4,.2,.1,0,0,-.7);box(iron,PLAIN,-1.6,42.3,1.8,.45,5,.2,.1,0,0,1.2);rod(coral,METAL,0,43,1.7,.6,.5,PI/2)
+   // Benches with a sink, tins, tires and boxes.
+   const t=bench(-80,-26,22,[(u,v,w)=>{tires(u-6,v,w,3,4.6);tires(u+5,v,w,3,4.6)},(u,v,w)=>{for(let i=0;i<4;i++)tin(u-8+i*5.8,v,w)}]),q=bench(26,80,22,[(u,v,w)=>{crate(u-5,v,w,12,8,coral);jerry(u+7,v,w,mustard,.95)},(u,v,w)=>{carton(u-4,v,w,13,9,8,0,teal);tires(u+8,v,w,2,4.2)}])
+   for(let i=0;i<4;i++)tin(-72+i*6.4,t,6+(i%2)*2);toyCar(-38,t,7,mustard,1.5,.3);brushes(-30,t,6);plant(-47,t,5,.9,{spread:1.2})
+   toyCar(34,q,7,coral,1.6,-.2);vise(47,q,8);spray(56,q,6,teal);spray(59,q,7.4,coral);books(66,76,q,5,9)
+   chest(-20,20,0,[5,5,6,7],teal,pine);jerry(-10,26.2,7,coral,1);tapeRoll(2,27.4,8);tapeRoll(2.2,28.7,7.8,mustard,.9);jar(12,26.1,7,mint,6)
+ })
+ // ---- South: the second door, with a wall of road signs beside it ---------------------------------------
+ side(MID,S,PI,()=>{
+   plain(WING);door()
+   tires(-60,0,7,5,5.4);tires(-73,0,7,3,5.4);shelf(-79,-53,34);for(let i=0;i<4;i++)tin(-75+i*6,34,5)
+   rod(navy,PLAIN,62,9,7,5.4,18);rod(cream,PLAIN,62,11,7,5.46,3);rod(navy,PLAIN,75,9,7,5.4,18);rod(orange,PLAIN,75,11,7,5.46,3);shelf(53,79,34);toyCar(61,34,5,teal,1.5,.2);carton(73,34,5,9,7,7,0,coral)
+   for(const [u,v,c] of [[-64,50,mustard],[66,50,coral]]){box(c,METAL,u,v,.8,11,11,.7,1,0,0,PI/4);box(cream,METAL,u,v,1.1,8.6,8.6,.4,.6,0,0,PI/4);for(const s of [-1,1])box(iron,PLAIN,u+s*1.1,v+.6,1.5,1.2,4,.2,.2,0,0,s*.6)}
+   frame(0,55,.6,50,6,(x,v,w)=>{box(coral,PLAIN,x,v,w,50,6,.1);for(let i=0;i<7;i++)toyCar(x-18+i*6,v-2,w-.6,pick([cream,mustard,teal]),.62)})
+ })
+
  // ---- Floor round the mat, ceiling, shop lamps ----------------------------------------------------------
  middle(()=>{
-   box(0xb0a197,PLAIN,0,-.9,0,2*S+2,1,2*S+2);box(0xc9b9a4,PLAIN,0,TOP+.6,0,2*S+4,1.2,2*S+4)
-   for(let i=0;i<7;i++)box(honey,LYING,0,TOP-2,-S+(i+.5)*2*S/7,2*S,4.4,3,.3)
+   const X=(EAST-S)/2,W=EAST+S
+   // The concrete shows round the painted floors only: under them it would flicker from afar.
+   {const x0=-62,x1=bay.x1-1,z=61;for(const s of [-1,1])box(0xb0a197,PLAIN,X,-.9,s*(S+1+z)/2,W+2,1,S+1-z);box(0xb0a197,PLAIN,(x0-S-1)/2,-.9,0,x0+S+1,1,2*z);box(0xb0a197,PLAIN,(x1+EAST+1)/2,-.9,0,EAST+1-x1,1,2*z)}
+   box(0xc9b9a4,PLAIN,X,TOP+.6,0,W+4,1.2,2*S+4)
+   // The beam between the bays, on a post at each wall.
+   box(walnut,LYING,S-7,TOP-6,0,5,7,2*S,.5);for(const s of [-1,1]){box(walnut,UPRIGHT,S-7,TOP/2-3,s*(S-5),5,TOP-6,5,.5);box(orange,PLAIN,S-7,5,s*(S-5),5.5,1.6,5.5,.3);box(cream,PLAIN,S-7,7.4,s*(S-5),5.5,1.6,5.5,.3)}
+   for(let i=0;i<7;i++)box(honey,LYING,X,TOP-2,-S+(i+.5)*2*S/7,W,4.4,3,.3)
    for(const [x,z] of shop){
      const y=TOP-15
      for(const s of [-1,1])rod(iron,PLAIN,x+s*8,(TOP+y)/2,z,.18,TOP-y)
