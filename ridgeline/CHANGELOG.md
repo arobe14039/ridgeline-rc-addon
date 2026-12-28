@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.204.0
+
+**New loading screens.**
+
+- Every map and race track has a new action picture on its loading screen, taken in the game as it looks now: jumps, drifts, mud and a loop.
+- Upright phones get their own tall picture, so the vehicles are no longer cut off.
+- The first start shows Cragjack 4, Apex 27 and Skitter 8.
+- Only vehicles designed for Ridgeline RC are in the pictures.
+
 ## 1.203.0
 
 **Races: every vehicle in line, a leap on straights, and quicker comebacks.**
