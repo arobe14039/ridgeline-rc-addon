@@ -584,8 +584,9 @@ function teleport(point,recovered=false){
  if(winged()){
    if(point.fly)launch(sim,point)
    else{
-     // Always set down at the end of a runway, ready to go.
-     const strip=onStrip(course,point.x,point.z)&&point.a!==undefined&&point.strip?point:threshold(nearestRunway(point.x,point.z))
+     // Always set down at the end of a runway, ready to go. The back of a race
+     // grid stands up to 6.5 behind it.
+     const strip=onStrip(course,point.x,point.z,7)&&point.a!==undefined&&point.strip?point:threshold(nearestRunway(point.x,point.z))
      park(sim,strip)
    }
    sim.wheels.forEach(w=>w.load=w.spin=0)

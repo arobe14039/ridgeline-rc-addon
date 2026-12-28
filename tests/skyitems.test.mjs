@@ -46,10 +46,10 @@ test('nothing stands in the way of a plane that takes off',()=>{
 })
 test('a box in the air gives an item, and comes back',()=>{
  const t=sky(1,0,{open:true}),i=t.items.taken.length&&5
- t.put(t.planes[0],144,-1.1);t.run(66)
+ t.put(t.planes[0],117,-1.1);t.run(66)
  assert.ok(AIR_KINDS.includes(t.items.cars.get(t.planes[0]).item));assert.ok(t.items.taken[i])
  assert.ok(t.items.report(t.now).news.some(n=>n[0]==='box'&&n[2]===i))
- t.put(t.planes[0],170);t.run(1500);assert.ok(!t.items.taken[i])
+ t.put(t.planes[0],143);t.run(1500);assert.ok(!t.items.taken[i])
 })
 test('nobody gets hit on the runway',()=>{
  const t=sky(2);t.planes[0].passed=0;t.run(40);t.hand(1,'horn');t.put(t.planes[1],200);t.planes[0].passed=0;t.run(40)

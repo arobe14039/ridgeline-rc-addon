@@ -21,12 +21,12 @@ export function airGrid({strip,front},slot){
 }
 // Back in the air at the last hoop it flew, or on the grid before the first. It
 // faces the way the line bends, or it would miss the next hoop after a tight one.
-// Whoever misses it even so starts right before it.
+// Whoever misses it even so starts right before it, facing it.
 export function airSpot(track,passed,slot=0,tries=0){
  const {path}=track
  if(tries>1){
-   const i=(track.start[passed%track.gates.length]-11+path.length)%path.length,[x,y,z]=path[i],[X,,Z]=path[(i+1)%path.length]
-   return {x,y,z,a:atan2(x-X,z-Z),fly:true}
+   const next=passed%track.gates.length,g=track.gates[next],[x,y,z]=path[(track.start[next]-11+path.length)%path.length]
+   return {x,y,z,a:atan2(x-g.x,z-g.z),fly:true}
  }
  if(!passed)return airGrid(track,slot)
  const at=(passed-1)%track.gates.length,g=track.gates[at],[x,,z]=path[(track.start[at]+8)%path.length]

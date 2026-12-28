@@ -49,7 +49,8 @@ export function rockery({scene,mat,ground}){
  return function play(dt,loose,at,say){
    if(list?.loose!==loose.items){list=loose.items.filter(i=>i.spec.kind==='marker');list.loose=loose.items}
    const gate=rockGates[next],last=before;before={x:at.x,z:at.z}
-   if(!last||hypot(at.x-last.x,at.z-last.z)>3){stop();return}
+   // Whoever flies over is not driving the gates.
+   if(!last||hypot(at.x-last.x,at.z-last.z)>3||at.y-ground(at.x,at.z)>3){stop();return}
    if(next){
      time+=dt
      list.forEach((m,i)=>{if(!touched.has(i)&&hypot(m.lx??0,m.lz??0)>.14&&hypot(m.x-at.x,m.z-at.z)<3.4){touched.add(i);say('Marker touched')}})
