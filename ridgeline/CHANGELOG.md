@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.250.0
+
+**Black Gold and Boiling Point are harder**, as their labels promise.
+
+- Boiling Point: narrower bends, uneven stones after the tippy one, a ledge at the top of the first climb and a sharp crest after the geyser lift.
+- Black Gold: narrower bends, a steeper pump beam and taller tin sheets and pipes.
+- The last way down starts more gently on both. Their medal times and leaderboards start fresh.
+
+## 1.249.0
+
+- The rods of the Pizza Run banner no longer cover the edges of its cloth.
+
+## 1.248.0
+
+**Lighter rooms**
+
+- The rooms around the Kitchen, Playroom and Backyard tracks take fewer steps to draw. On Kitchen Grand Prix every view is 6 to 11 percent lighter, and looks the same.
+
 ## 1.247.0
 
 **Races: wheels throw up whatever they drive on.**
