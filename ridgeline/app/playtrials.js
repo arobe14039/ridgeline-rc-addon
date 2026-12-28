@@ -14,7 +14,7 @@ const marbleRun=()=>pen({x:408,z:20.5,a:SOUTH,w:3.5,skin:skins.toys,seed:17}).pa
  .pace(2.6).run(1).sheet(9,'gutter',.8,{look:'chute'}).run(3).gate()
  .pace(2.4).run(1).domes(7.6,[[-.75,1.2,.9,.4],[.75,3,.9,.44],[-.75,4.8,.9,.44],[.75,6.5,.9,.4]],{look:'marble'}).run(2.6).gate()
  .pace(3).bend(1,90,{r:9}).gate().bend(1,90,{r:9}).run(1).gate()
- .pace(3).run(1).sheet(10,'sag',1.3,{look:'funnel'}).run(2.6).gate()
+ .pace(3).run(1).sheet(10,'sag',1.05,{look:'funnel'}).run(2.6).gate()
  .pace(2.4).run(1).pipes(5.6,{r:.42,look:'wire'}).run(2.6).gate()
  .pace(6.4).run(5).jump(1.6,{lip:.5,drop:.4}).run(5).gate()
  .pace(1.9).run(1).nod(6.4,{tilt:.14,period:5.2,look:'flipper'}).run(2.4).gate()

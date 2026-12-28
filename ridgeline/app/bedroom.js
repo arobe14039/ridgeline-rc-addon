@@ -564,7 +564,9 @@ export function* playroomSteps(){
  const trialScene=dressTrials(world,2,(x,z)=>byCourse[2].without(()=>playHeight(x,z,1,-Infinity)))
  // Each room is seen from the other one only through the doorway.
  const way=new T.Box3(new T.Vector3(doorway.x0,0,doorway.z0),new T.Vector3(doorway.x1,doorway.high,doorway.z1)),view=new T.Frustum(),look=new T.Matrix4(),eye=new T.Vector3()
+ world.userData.whole=false
  world.onBeforeRender=(gl,_,camera)=>{
+   if(world.userData.whole){scene.visible=games.scene.visible=true;return}
    eye.setFromMatrixPosition(camera.matrixWorld)
    const through=view.setFromProjectionMatrix(look.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)).intersectsBox(way)
    scene.visible=through||eye.x<doorway.x1;games.scene.visible=through||eye.x>doorway.x0

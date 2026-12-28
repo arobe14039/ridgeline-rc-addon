@@ -281,7 +281,7 @@ export function gameProps({world,scene,kit,small,oakwood,larder,shade,moving,lam
    sand(t,px,pz);arrow(t)
    for(const b of rings){b.glow=max(0,b.glow-dt*1.7);b.m.emissiveIntensity=.35+.25*max(0,sin(t*2.4+b.x))+3.2*b.glow}
    const h=face.head.position,dx=px-h.x,dz=pz-h.z,near=hypot(dx,dz)<34;face.awake+=((near?1:0)-face.awake)*min(1,dt*3.4)
-   const want=near?clamp(atan2(dx,dz),-.7,.7):0;face.aim+=(want-face.aim)*min(1,dt*3);face.head.rotation.y=face.aim;face.head.rotation.z=.04*sin(t*1.3)
+   const want=near?clamp(atan2(dx,dz),-.7,.7):0;face.aim+=(want-face.aim)*min(1,dt*3);face.head.rotation.y=face.aim;face.head.rotation.z=.04*sin(t*1.3)*face.awake
    for(const o of face.lids)o.rotation.x=.75-1.55*face.awake
    const lick=t%3.1<.8?abs(sin(t%3.1/.8*3*PI)):0;face.tongue.scale.z=max(.02,face.awake*lick);face.tongue.visible=face.awake*lick>.04
  })

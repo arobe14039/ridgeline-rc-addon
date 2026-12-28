@@ -93,7 +93,7 @@ export async function upload(gl,scene,{pause,going,progress}){
 // it first appears. Returns how to put it back. Lights stay as they are, because every shader depends on how many there are.
 export function showAll(scene,samples=[]){
  if(samples.length)scene.add(...samples)
- const culled=[],hidden=[]
+ const culled=[],hidden=[],roomy=[]
  const lit=o=>{let found=false;o.traverse(c=>{found||=!!c.isLight});return found}
  ;(function walk(o){
    if(!o.visible){
@@ -101,7 +101,9 @@ export function showAll(scene,samples=[]){
      o.visible=true;hidden.push(o)
    }
    if(o.frustumCulled){o.frustumCulled=false;culled.push(o)}
+   // A course that hides its own rooms out of view waits with that.
+   if(o.userData.whole===false){o.userData.whole=true;roomy.push(o)}
    for(const child of o.children)walk(child)
  })(scene)
- return ()=>{if(samples.length)scene.remove(...samples);for(const o of culled)o.frustumCulled=true;for(const o of hidden)o.visible=false}
+ return ()=>{if(samples.length)scene.remove(...samples);for(const o of culled)o.frustumCulled=true;for(const o of hidden)o.visible=false;for(const o of roomy)o.userData.whole=false}
 }

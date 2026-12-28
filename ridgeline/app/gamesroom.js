@@ -164,7 +164,7 @@ export function posts(){
    if(kind==='knight')for(const [u,r,a,b] of mane)out.push([x+sin(turn)*u*k,z+cos(turn)*u*k,r*k,a*k,b*k])
  }
  // The snake: discs along its line, thinner towards the tail.
- {const n=snakePoints.length;for(let i=0;i<n;i+=2){const [x,z,r]=snakePoints[i];out.push([x,z,r*.94,0,r*1.7])}
+ {const n=snakePoints.length;for(let i=0;i<n;i+=2){const [x,z,r]=snakePoints[i];out.push([x,z,r*(i>n-6?.76:.94),0,r*1.7])}
   const [x,z]=snakePoints[n-1];out.push([x+.4,z+2.2,2.2,0,4])}
  out.push([hourglass.x,hourglass.z,hourglass.r,0,2],[hourglass.x,hourglass.z,hourglass.r,21,hourglass.h],...turnedDiscs(glassShape,hourglass.x,hourglass.z).filter(p=>p[3]>=1.5))
  for(let i=0;i<4;i++){const a=PI/4+i*PI/2;out.push([hourglass.x+5.4*cos(a),hourglass.z+5.4*sin(a),.55,2,21])}
