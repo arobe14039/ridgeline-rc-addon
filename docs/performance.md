@@ -29,6 +29,7 @@ Rules that keep it there:
 - Scenery pictures have compressed copies in `packed/`, for Low and Medium. Load them with `picture()` in pictures.js and run `tools/pack-textures.mjs` after adding or changing one. Without a current copy the game uses the picture itself, which takes 4 to 8 times the memory.
 - Ground cut with `tiles()` in world.js is drawn coarser with distance (distance.js, `ground` per level in quality.js). Any shape can do the same: list coarser versions in `geometry.userData.coarser`.
 - Large scenery goes through `splitLarge()`, so the camera and the shadow pass can skip parts of it.
+- Small things that stand still are drawn together per material (`gatherStill()` in still.js, when a course is first shown). Share materials between things so that this works. Nothing else has to know: what moves, hides or changes its material is drawn by itself again. Shader code of your own that uses the shape's local position keeps a material out of it.
 - `crowd.js` thins distant vehicles. Its distances per level are in quality.js. High and Ultra start far out.
 - No course is built ahead of time in a room.
 
