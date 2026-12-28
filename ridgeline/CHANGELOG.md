@@ -1,5 +1,14 @@
 # Changelog
 
+## 9.9.9
+
+**Kitchen Grand Prix comes to life, round two**
+
+- The sink holds water that ripples and shines, and a rubber duck swims across the road.
+- A stand mixer throws flour beside the first bend, and a teapot fills its cup at Tablecloth Turn.
+- Pans, whisks and turners sway on racks over the bends.
+- Peppercorns roll across the road at Peppercorn. They come in threes: wait for the gap or steer round them.
+
 ## 1.226.0
 
 **Red Rock Canyon Run, round 3.**
