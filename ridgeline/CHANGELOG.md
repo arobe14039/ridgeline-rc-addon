@@ -1,12 +1,19 @@
 # Changelog
 
-## 1.222.0
+## 1.223.0
 
 **Toybox Grand Prix: Sleepy Bear Pass, a shortcut with a risk.**
 
 - A padded runner now cuts straight over the bed, where the road goes round the edge. Arrows on the road and a yellow sign show the way in.
 - It is soft and slow. With a boost you come out about a second ahead. Without one you gain little or nothing, or lose up to a second and a half.
 - A giant teddy bear sleeps beside it under a patchwork blanket, and kicks in its sleep. Watch for its foot.
+
+## 1.222.0
+
+**Races: faster shots, and look behind on the left stick.**
+
+- Rubber bands, wind-up mice, the robot vacuum, paper darts and thrown traps fly clearly faster.
+- Press the left stick in and hold it to look behind you. RB no longer does this.
 
 ## 1.221.1
 
