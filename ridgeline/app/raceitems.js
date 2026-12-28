@@ -6,6 +6,7 @@ import * as T from 'three'
 import {KINDS,OPEN,THROW,TRAIL,LAST,traps,safeZone,boxes,cogs} from './items.js'
 import {REACHES,wildReach,bodyOf,gapOf} from './strikes.js'
 import {tracks,Tracker} from './race.js'
+import {raceCourse} from './racecourses.js'
 import {AIR_KINDS,airBoxes,itemOf} from './skyitems.js'
 import {createEffects,tumble} from './effects.js'
 import {HAZARDS,hazards,hazardAt,nearest} from './hazards.js'
@@ -13,6 +14,7 @@ import {pads,PAD} from './kart.js'
 import {crate,cog,peel,marbles,spring,mouse,vacuum,band,shell,breathe,jet,pictures,boostPad,dart,balloons,lifter,orange,mower,tumbleweed,robot,warning} from './itemmodels.js'
 import {CLOCK,createDelay} from './clock.js'
 import {createRaceFx,SPARKS,SMOKE,DUST} from './racefx.js'
+import {createKicks,floorOf} from './kickup.js'
 const {sin,cos,min,max,abs,hypot,exp,floor,random,PI,atan2}=Math,V=T.Vector3
 const $=id=>document.getElementById(id)
 const ease=(dt,k)=>1-exp(-dt*k),clamp=(x,l,h)=>max(l,min(h,x))
@@ -34,7 +36,7 @@ const scale=[0,2,4,5,7,9,11,12,14,16]
 // `me` and `name` say who is who, `height` finds the ground, `keys` names the
 // buttons, `kart` is how this player's car drives.
 export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart,ownIndex}){
- const root=new T.Group(),fx=createEffects(),show=createRaceFx(height),m=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),v=new V(),n=new V(),up=new V(0,1,0),size=new V(),hue=new T.Color()
+ const root=new T.Group(),fx=createEffects(),show=createRaceFx(height),throwUp=createKicks(show),m=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),v=new V(),n=new V(),up=new V(0,1,0),size=new V(),hue=new T.Color()
  let state={gone:[],cogs:[],cars:{}},course=-1,air=false,spots=[],wheels=[],box=null,strips=null,clock=0,laid=new Map(),moving=new Map(),delay=createDelay(),pools={}
  let held=null,spare=null,openUntil=0,spareUntil=0,spentUntil=0,pressed=null,shownAt=0,lineUntil=0,hunter='',beep=0,range=90,taught=false
  root.name='race-items';root.add(show.object)
@@ -403,6 +405,17 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart,o
    if(rig.fly)for(const kind of ['dart','balloons'])wear('trail-'+kind,kind===trail,s=>{const o=pictures[kind](rig.p);o.position.set(0,(s.low+s.high)/2+(kind==='balloons'?.3:0),s.back+(kind==='balloons'?1.5:1.1));o.scale.setScalar(kind==='balloons'?.55:.75);return o})
    else for(const kind of ['peel','marbles','cushion','mouse','band'])wear('trail-'+kind,kind===trail,s=>{const o=movers[kind]?.(rig.p)??drops[kind](rig.p);o.position.set(0,s.low+.03,s.back+(kind==='marbles'?1.1:1));o.scale.setScalar(kind==='marbles'?.62:kind==='cushion'?.6:.8);return o})
    if(trail)rig.items['trail-'+trail].move?.(dt*.6,4,false)
+   // ---- What the wheels throw up
+   const place=!rig.fly&&raceCourse(course)
+   if(place){
+     const {x,y,z}=rig.p.position,was=g.was??={x,y,z,vx:0,vz:0},far=eyes?.position.distanceTo(rig.p.position)??0,f=dt>0?ease(dt,18):0
+     if(dt>0&&hypot(x-was.x,z-was.z)<3){was.vx+=((x-was.x)/dt-was.vx)*f;was.vz+=((z-was.z)/dt-was.vz)*f}else was.vx=was.vz=0
+     was.x=x;was.z=z
+     if(far<80&&dt>0){
+       const deep=s.back-.18,sides=rig.ride&&s.wide<.35?[0]:[-s.wide*.82,s.wide*.82],rear=sides.map(w=>at(w,s.low,deep).clone()),nose=still.set(0,0,-1).applyQuaternion(rig.p.quaternion)
+       throwUp(rig,rear,{x,z,vx:was.vx,vz:was.vz,dt,nose,ground:height,far,simple:range<60,hard:min(1,(look[0]?.7:0)+(boost?.6:0)),floor:floorOf(course,place,rear[0].x,rear[0].z)})
+     }
+   }
    // ---- Sparks and smoke
    g.spark-=dt
    if(g.spark>0||rig.p.position.distanceToSquared(eyes?.position??rig.p.position)>3600)return
@@ -493,6 +506,8 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart,o
      // Nobody to use it on, so it gives a push instead.
      const p=where(a);if(p){play('nitro',p,mine?1:.8);show.puffs(p,4,{size:.6})}
      if(mine){shake=max(shake,.15);tell('Nobody near: boost!','good')}
+   }else if(what==='keep'){
+     if(mine){sound.item?.('tick',.5,0);tell('Nobody ahead to use it on yet','',1.4)}
    }else if(what==='bounce'){const k=moving.get(a);if(k){play('twang',k.o.position,.6);show.puffs(k.o.position,2,{size:.4})}}
    else if(what==='snag'){const k=moving.get(a);if(k){play('hit',k.o.position,.5);show.puffs(k.o.position,4,{size:.6})}}
    else if(what==='blast'){const k=moving.get(a);if(k){show.puffs(k.o.position,6);show.sparks(k.o.position,10,{nuts:4});play('hit',k.o.position)}}

@@ -173,7 +173,7 @@ Rows of bright boxes hang across every race track. Drive through one to get a ra
 
 Hold the button to keep a trap, a mouse or a rubber band **behind your car**. It takes the first hit from there. Let go to use it. To send it the **other way**, such as a banana peel thrown up the road, press **Q** (P2: **,**), hold the stick up as you let go of X, or swipe the picture up.
 
-No item is ever wasted: with nobody close enough to use it on, it turns into a **boost**, longer the further behind the leader you are. The last places get boosts, Monster Tires and rockets rather than traps.
+In **last place** no item is ever wasted: with nobody close enough to use it on, it turns into a **boost**, longer the further behind the leader you are. For everybody else an item just does what it does, and one that needs somebody ahead stays until there is one. The last places get boosts, Monster Tires and rockets rather than traps.
 
 | Item | What it does |
 |---|---|
@@ -193,6 +193,8 @@ No item is ever wasted: with nobody close enough to use it on, it turns into a *
 | Air Horn | Blasts everything close to you, even the Robot Vacuum |
 
 The further behind you are, the stronger the items. The leader mostly gets things to drop or hide behind. A hit spins the car for about a second, but you keep your direction and some speed, and you cannot be hit again for a moment. Computer drivers use items too: on Easy after a while, on Medium and Hard when it pays off, and Hard drivers steer around everything on the road.
+
+On the race tracks the wheels throw up whatever the floor is made of: chalk, flour, grass, dirt, sand, water, lint or toy bricks. It gets more in a drift or a boost, and bursts out from under the car on a landing.
 
 On the four race tracks something also crosses the road in two places each lap: **oranges** roll over the Kitchen Grand Prix, **robot mowers** drive over the Backyard Supercross and a **tire** swings over its Sandbox, the wind blows **tumbleweeds** over the Red Rock Canyon Run and **tin robots** march over the Toybox Grand Prix. Yellow boards beside the road show what is coming. You can hear them when you are near, and the small map shows them as red dots. Whoever runs into one loses a moment and up to three cogs. Everybody sees them in the same place, and there is always a way past.
 
