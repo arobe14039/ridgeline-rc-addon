@@ -182,12 +182,12 @@ export function furnish({ground,lamplit,shadow,part,endPart,scene,patches,box,ma
    const a=i*PI/6
    const loop=[]
    for(let k=0;k<=20;k++){
-     const u=PI*k/10,r=1.72*sin(u)
-     loop.push([-51+cos(a)*r+.52*(1+cos(u)),4+2.95*cos(u),-48+sin(a)*r])
+     const u=PI*k/10,r=1.5*sin(u)
+     loop.push([-51+cos(a)*r+.42*(1+cos(u)),3.3+2.35*cos(u),-48+sin(a)*r])
    }
    tube(foil,loop,.058)
  }
- add(new T.LatheGeometry([[0,0],[.2,0],[.24,.5],[.3,.9],[.36,2.4],[.42,4.2],[.4,5.5],[.3,6.1],[.12,6.3],[0,6.3]].map(p=>new T.Vector2(...p)),28),dark,-49.9,6.78,-48,0,0,-.29)
+ add(new T.LatheGeometry([[0,0],[.2,0],[.24,.5],[.3,.9],[.36,2.4],[.42,4.2],[.4,5.5],[.3,6.1],[.12,6.3],[0,6.3]].map(([r,h])=>new T.Vector2(r*.9,h*.72)),36),dark,-50.13,5.52,-48,0,0,-.29)
  // Glazed stoneware trays, and dinner plates drying in a wire rack.
  dishes.forEach(([x,z,w,d,y],i)=>bakes.tray(x,z,w,d,y,i))
  for(let i=0;i<4;i++){
@@ -235,10 +235,11 @@ export function furnish({ground,lamplit,shadow,part,endPart,scene,patches,box,ma
      standing('tire',18*side+u*1.36+.035*sin(turn*5),.04+j*.79,32+.035*cos(turn*7),turn,1.33,1.46,.76+.12*((j*3+u+5)%4))
    }
  }
- // The start banner hangs between two wooden rulers.
- for(const z of [39.4,48.6]){bakes.ruler(0,z,6.9,.86,.16,PI/2);box(card,0,.14,z,1.5,.28,1.5,.05)}
- box(dark,0,5.62,44,.59,2.36,9.74,.08)
- for(const side of [-1,1])label(logo,side*.31,5.62,44,9.43,2.29,side*PI/2)
+ // The start banner hangs between two wooden rulers, ahead of the first jump and
+ // high enough for whoever takes off early.
+ for(const z of [39.4,48.6]){bakes.ruler(-9,z,7.8,.86,.16,PI/2);box(card,-9,.14,z,1.5,.28,1.5,.05)}
+ box(dark,-9,6.5,44,.59,2.36,9.74,.08)
+ for(const side of [-1,1])label(logo,-9+side*.31,6.5,44,9.43,2.29,side*PI/2)
  // Cakes, ramekins and rolls of tape around the infield. Their tops match the
  // colliders in tabletop.js: `n` steps of .63.
  const sweet=['carrotcake','butterdish','tape','ramekins','carrotcake','berrycake','butterdish','tape']
@@ -249,29 +250,40 @@ export function furnish({ground,lamplit,shadow,part,endPart,scene,patches,box,ma
    else if(sweet[i]==='ramekins')for(const k of [0,1])larder.stand('ramekin',x+k*.05,k*h/2,z,turn+k,[1.67,h/2/1.25,1.67])
    else{
      const [wide,tall]={carrotcake:[6.44,2.79],butterdish:[3.6,2.43],berrycake:[6.94,2.2]}[sweet[i]]
-     larder.stand(sweet[i],x,0,z,turn,[4.3/wide,h/tall,4.3/wide])
+     // The berry cake keeps its shape and stands on a glazed foot.
+     const lift=sweet[i]==='berrycake'?h-tall*4.3/wide:0
+     if(lift)add(new T.LatheGeometry([[0,0],[1.5,0],[1.6,.05],[1.5,.12],[.72,.24],[.4,.42],[.36,lift*.62],[.6,lift-.2],[2.2,lift-.13],[2.36,lift-.02],[2.4,lift+.06],[2.32,lift+.08],[2.2,lift],[0,lift]].map(p=>new T.Vector2(...p)),56),mint,x,0,z)
+     larder.stand(sweet[i],x,lift,z,turn,[4.3/wide,(h-lift)/tall,4.3/wide])
    }
  })
  waffles.forEach(([x,z],i)=>{
-   shade(x,z,11,11);larder.stand('plate',x,0,z,i,[1.15,1,1.15])
-   bakes.waffle(x,.2,z,.3+i)
+   shade(x,z,11,11);larder.stand('plate',x,0,z,i,[1.15,.6,1.15])
+   bakes.waffle(x,.3,z,.3+i)
  })
- arches.forEach(([x,z],i)=>{
-   bakes.doughnut(x,z,i)
-   for(const k of [-1,1])shade(x,z+k*6.6,4.6,4.6)
+ arches.forEach(([x,z,r],i)=>{
+   bakes.doughnut(x,z,i,r)
+   for(const k of [-1,1])shade(x,z+k*r,4.6,4.6)
  })
  // Bunting on toothpicks along the long straights.
+ // Each pennant hangs over the string with a hem, narrows to a tip and curls in the draft.
+ const bunting=mat(0xffffff,{vertexColors:true,roughness:.92,side:T.DoubleSide}),pennant=(tint,sway)=>{
+   const pos=[],col=[],uv=[],index=[],base=new T.Color(tint),c=new T.Color(),N=6
+   for(let j=0;j<=N;j++)for(let i=0;i<=4;i++){
+     const t=j/N,u=i/2-1,wide=.52*(1-t*.93)
+     pos.push(u*wide+.05*t*sway,.03-1.08*t,.03+.16*t*t*sway+.05*Math.sin(u*2.4+t*3)*(.3+t))
+     c.copy(base).multiplyScalar(j===0?1.18:j===1?.72:1-.16*t+.08*u);col.push(c.r,c.g,c.b);uv.push(i/4,t)
+     if(j<N&&i<4){const k=j*5+i;index.push(k,k+5,k+1,k+1,k+5,k+6)}
+   }
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(index);g.computeVertexNormals();return g
+ }
+ bunting.userData.gives=true
  for(const [z,left,right] of poles){
    const mid=(left+right)/2
    for(const x of [left,right]){cylinder(card,x,2.8,z,.092,5.6,10);cylinder(red,x,.12,z,.63,.24,16)}
    tube(cream,[[left,5.4,z],[mid,4.1,z],[right,5.4,z]],.043)
    for(let j=1;j<=11;j++){
      const x=left+(right-left)*j/12,y=4.1+1.3*((j-6)/6)**2
-     const g=new T.BufferGeometry()
-     g.setAttribute('position',new T.Float32BufferAttribute([-.52,0,0,.52,0,0,.07,-1.02,.15],3))
-     g.setAttribute('uv',new T.Float32BufferAttribute([0,1,1,1,.5,0],2))
-     g.computeVertexNormals()
-     const m=colors[j%4];m.side=T.DoubleSide;add(g,m,x,y,z)
+     add(pennant(colors[j%4].color,Math.sin(j*2.1+z)),bunting,x,y,z)
    }
  }
  // Crumbs of toast swept to the edges of the road.

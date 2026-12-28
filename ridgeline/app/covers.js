@@ -93,3 +93,21 @@ export function keepUnder(rig,height,low,head,half=0,length=0){
    v.x-=nx*into;v.z-=nz*into;v.y=min(0,v.y)
  }
 }
+
+// Tops of upright discs {x, z, r, y0, y1}, such as those of kitchensolids.js. Discs
+// that start on the ground or on another disc make one column. What begins higher
+// up is a floor only for whoever is above it.
+export function createTops(list){
+ const CELL=2,bins=new Map(),key=(i,j)=>(i+256)*1024+j+256
+ for(const o of list)for(let i=floor((o.x-o.r)/CELL);i<=floor((o.x+o.r)/CELL);i++)for(let j=floor((o.z-o.r)/CELL);j<=floor((o.z+o.r)/CELL);j++){
+   const k=key(i,j);bins.has(k)?bins.get(k).push(o):bins.set(k,[o])
+ }
+ for(const l of bins.values())l.sort((a,b)=>a.y0-b.y0)
+ // `ground`: the surface below. y: the chassis, if there is one.
+ return (x,z,ground=0,y=NONE)=>{
+   const found=bins.get(key(floor(x/CELL),floor(z/CELL)))
+   let h=ground
+   if(found)for(const o of found)if(o.y1>h&&(o.y0<=h+.25||o.y1<=y+.3)&&(o.x-x)**2+(o.z-z)**2<o.r*o.r)h=o.y1
+   return h
+ }
+}
