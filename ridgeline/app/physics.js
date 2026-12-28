@@ -422,7 +422,7 @@ export function supportOnRigs(truck,others){
 
 // In races (`even`) weight counts for less, so that a monster truck nudges a small car
 // instead of throwing it off the road.
-const bulk=mass=>1.9*(mass/1.9)**.35
+const bulk=mass=>1.9*(mass/1.9)**.5
 export function collideRigs(a,b,tie=1,even=false){
  if(a.p.distanceToSquared(b.p)>25||above(a,b)||above(b,a))return false
  const A=footprint(a),B=footprint(b),delta=B.center.clone().sub(A.center)
