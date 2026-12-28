@@ -2,8 +2,9 @@
 // shadow, is not drawn. The pieces share the vertices of the whole and look
 // exactly the same.
 import * as T from './node_modules/three/build/three.module.js'
-// Pieces of a geometry by where each triangle's middle is, x and z.
-export function divide(geometry,cell){
+// Pieces of a geometry by where each triangle's middle is, x and z. Neighbors
+// with few triangles stay together, because every piece is a draw of its own.
+export function divide(geometry,cell,least=0){
  const p=geometry.attributes.position
  const a=geometry.index?.array??Uint32Array.from({length:p.count},(_,i)=>i),P=p.array,squares=new Map(),count=a.length/3,of=new Uint32Array(count),sizes=[]
  for(let i=0;i<count;i++){
@@ -13,6 +14,7 @@ export function divide(geometry,cell){
    if(n===undefined){squares.set(key,n=sizes.length);sizes.push(0)}
    of[i]=n;sizes[n]+=3
  }
+ if(least)join(squares,sizes,of,least)
  if(sizes.length<2)return [geometry]
  const lists=sizes.map(n=>new a.constructor(n)),at=sizes.map(()=>0)
  for(let i=0;i<count;i++){const n=of[i],list=lists[n];for(let k=0;k<3;k++)list[at[n]++]=a[i*3+k]}
@@ -34,10 +36,29 @@ export function divide(geometry,cell){
    return g
  })
 }
+// Four squares become one, and so on, while they have fewer than `least` triangles.
+function join(squares,sizes,of,least){
+ let open=[...squares].map(([key,n])=>({x:Math.floor((key+2048)/4096),z:key-Math.floor((key+2048)/4096)*4096,list:[n],size:sizes[n]/3}))
+ const done=[]
+ for(let i=0;i<5&&open.length>1;i++){
+   const parents=new Map()
+   for(const o of open){
+     const x=o.x>>1,z=o.z>>1,key=x+','+z
+     if(!parents.has(key))parents.set(key,{x,z,list:[],size:0,parts:[]})
+     const up=parents.get(key);up.size+=o.size;up.list.push(...o.list);up.parts.push(o)
+   }
+   open=[]
+   for(const up of parents.values())if(up.parts.length<2||up.size<=least)open.push(up);else done.push(...up.parts)
+ }
+ const all=[...done,...open],to=[]
+ all.forEach(({list},i)=>{for(const n of list)to[n]=i})
+ for(let i=0;i<of.length;i++)of[i]=to[of[i]]
+ sizes.length=0;for(const {size} of all)sizes.push(size*3)
+}
 // Replaces a mesh that stands still by its pieces. Works before and after the
 // graphics level has been applied to the scene.
 export function split(mesh,cell){
- const pieces=divide(mesh.geometry,cell)
+ const pieces=divide(mesh.geometry,cell,3000)
  if(pieces.length<2)return
  let root=mesh
  while(root.parent)root=root.parent

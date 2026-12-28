@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.117.0
+
+**Races ask less of the processor.**
+
+- Small things that stand still are now drawn together instead of one by one. In a Kitchen Grand Prix with eight cars the course takes about half as many separate draws, which helps phones, TVs and older laptops most.
+- Everything looks the same, and what you can knock over or what moves still does.
+
 ## 1.116.0
 
 **Lighter scenery on phones, tablets and laptops.**
