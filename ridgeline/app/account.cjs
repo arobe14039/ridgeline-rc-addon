@@ -316,7 +316,7 @@ function createAccounts({members,mail,payments,adopt=()=>{}}){
      s.member=known&&known.until>Date.now()?known.member:null
      refresh(s)
    },
-   may:(s,kind,index)=>!s.barred?.size||!s.barred.has(keyOf(kind,index)),
+   may:(s,kind,index)=>!itemOf(keyOf(kind,index))?.retired&&(!s.barred?.size||!s.barred.has(keyOf(kind,index))),
    barred:req=>{const s={member:who(req)?.id??null,preview:previews(req)};refresh(s);return s.barred},
    // With locks on, the shared best times are for members.
    boardClosed(req){const m=who(req);return !m&&members.selling(m,previews(req))},

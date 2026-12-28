@@ -12,6 +12,8 @@ for(const s of [-1,1]){
 }
 shell.push([0,.42,1.54,.32],[0,-.12,0,.13],[0,.38,-1.28,.16])
 
+// Summit 01 is no longer in the game. Its numbers stay: the aircraft build on
+// them, and the physics tests measure against them.
 export const summit=defineVehicle({
  id:'summit-01',handling:{flex:.12,expo:.32,center:1.12,hold:1.23,roll:1.6},massDrop:.18,body:'expedition',color:0xffa412,
  track:1.61,wheelbase:1.88,radius:.44,width:.38,
@@ -180,7 +182,7 @@ export const comet=design({
  shell:[[24,26,-120,6],[34,26,-30,6],[36,26,50,6],[26,30,120,6],[28,54,-165,8],[24,84,-60,8],[30,182,52,8],[30,180,8,8],[26,64,165,8],[84,212,-46,8],[84,238,60,8]]
 })
 // Stable multiplayer IDs, including the existing aircraft at index 2.
-export const fleet=[summit,cj7,k10,wrangler]
+export const fleet=[cj7,k10,wrangler]
 // Rear-engined tube rock bouncer on portal axles. Both ends steer.
 export const cragjack=design({
  id:'cragjack',voice:'smallblock',slide:{angle:.46},
@@ -197,4 +199,10 @@ export const baron=design({
  wheelbase:330,track:258,radius:58,width:42,ride:.3,sag:.16,up:.25,long:272,roof:264,inertia:[1.05,1.15,.55],
  shell:[[40,88,-60,8],[40,88,70,8],[96,92,-60,8],[96,92,70,8],[0,92,-240,10],[100,140,-245,12],[112,178,-165,12],[112,180,165,12],[108,150,255,12],[0,150,262,12],[70,250,-10,10],[72,250,62,10]]
 })
-export const vehicles=[summit,cj7,{...summit,id:'kestrel-h1',body:'heli'},racer,k10,{...summit,id:'swift-a1',body:'plane'},midget,gymkhana,sportsman,kdx,{...summit,id:'balsa-biplane',body:'plane'},wrangler,{...summit,id:'paper-plane',body:'plane'},tallorder,skitter,comet,cragjack,baron]
+// A vehicle's place in this list is its number in room messages, so one that is
+// taken out of the game keeps its place as `retired`: nobody can pick or drive it,
+// and its best times stay on the boards.
+export const vehicles=[{...summit,retired:true},cj7,{...summit,id:'kestrel-h1',body:'heli'},racer,k10,{...summit,id:'swift-a1',body:'plane'},midget,gymkhana,sportsman,kdx,{...summit,id:'balsa-biplane',body:'plane'},wrangler,{...summit,id:'paper-plane',body:'plane'},tallorder,skitter,comet,cragjack,baron]
+// The first vehicle of a new player, and of one whose vehicle is gone. It also
+// drives the ghosts of a retired one.
+export const START=vehicles.indexOf(tallorder)
