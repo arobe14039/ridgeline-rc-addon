@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.202.0
+## 1.203.0
 
 **Races: every vehicle in line, a leap on straights, and quicker comebacks.**
 
@@ -10,6 +10,12 @@
 - New move: hold Drift on a straight without steering to wind up, and let go to leap over whatever lies on the road, with a boost when you land. Medium and Hard computer drivers do it too.
 - Boosts and Monster Tires carry you over loose ground at full speed, so you can cut corners with them.
 - After a hit you are off again at a good pace, about 0.4 seconds sooner.
+
+## 1.202.0
+
+- Offroad trials at Red Rock Pass and in the Backyard: dirt mounds, boulders, rock beds and turf no longer float between the decks. They grow out of the ground, in the ground's own rock, sand, soil and grass, and are solid all the way down. The way over the top is the same, so all best times stay.
+- Red Rock Pass: the leaning quiver trees stop you at the trunk you see, not beside it.
+- Bumpers of the Summit, Tall Order, Cragjack, Skitter, MG Midget and Gymkhana Subaru touch things where they are drawn.
 
 ## 1.201.0
 

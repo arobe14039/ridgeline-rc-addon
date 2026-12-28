@@ -288,7 +288,7 @@ function* desertSteps(){
  for(const tile of tiles(terrain))mesh(tile,rockMaterial,0,0,0,scene).castShadow=false
  rally=buildRally(scene,terrain,rockFloor)
  yield
- trialScene=dressTrials(scene,0,rockFloor)
+ trialScene=dressTrials(scene,0,rockFloor,rockMaterial)
  yield
  // Layered sandstone towers
  // Real stones replace these shapes once their scans are here.
