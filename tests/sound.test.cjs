@@ -124,6 +124,11 @@ const {writeFileSync}=require('node:fs')
  const left=await render('fire-left',{at:'grass',seconds:6,script:(s,t,m)=>{m.near(t<3?window.camp:null,s.p)}})
  assert.ok(beside.late.rms>away.late.rms*1.5&&beside.late.rms>left.late.rms*1.5,'a fire is heard near it, not elsewhere '+[beside,away,left].map(r=>r.late.rms.toFixed(4)))
  assert.ok(beside.late.rms<.12,'and does not drown the motor')
+ // What crosses a race track is heard as it comes near, on the background's own terms.
+ for(const [kind,loop,rate,level] of [['orange','roll-wood',.62,.5],['mower','brushed',.55,.34],['tumbleweed','roll-grass',1.25,.5]]){
+   const pass=await render(kind,{at:'grass',seconds:4,script:`(s,t,m)=>{const w=s.wild??={x:0,z:0,loop:'${loop}',rate:${rate},reach:34,level:${level}};w.x=s.p.x+(t<1.6?60:4);w.z=s.p.z;m.near([w],s.p)}`})
+   assert.ok(pass.late.rms>pass.early.rms*1.3,kind+' is heard when it is near '+[pass.early.rms,pass.late.rms]);assert.ok(pass.late.rms<.15,kind+' does not drown the race')
+ }
  // One key of the floor piano: heard at once, gone after two seconds.
  const key=await render('piano',{at:'carpet',seconds:4,script:(s,t,m)=>{if(t>.5&&!s.key){s.key=true;for(const n of [0,4,7])m.pling(n,1)}}})
  const still=await render('no-piano',{at:'carpet',seconds:4,script:()=>{}})
