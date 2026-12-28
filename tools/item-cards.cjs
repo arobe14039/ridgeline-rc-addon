@@ -6,7 +6,7 @@ const fs=require('node:fs')
 const path=require('node:path')
 const url=process.env.GAME_URL||'http://localhost:3000',wanted=process.argv.slice(2),out=process.env.OUT||path.join(__dirname,'../ridgeline/app')
 // Turn, height of the camera, and how much closer to go.
-const angles={lipo:[.55,.4],nitro:[.35,.25],mouse:[2.65,.3],band:[.5,.75],zapper:[2.1,.25],vacuum:[2.75,.42],peel:[.6,.45],marbles:[.4,.6],cushion:[.75,.75],wrap:[.6,.2],magnet:[.3,.12],monster:[.15,.12],rocket:[2.3,.3],horn:[2.35,.2]}
+const angles={lipo:[.55,.4],nitro:[.35,.25],mouse:[2.65,.3],band:[.5,.75],zapper:[2.1,.25],vacuum:[2.75,.42],peel:[.6,.45],marbles:[.4,.6],cushion:[.75,.75],wrap:[.6,.2],magnet:[.3,.12],monster:[.15,.12],rocket:[2.3,.3],horn:[2.35,.2],dart:[2.5,.45],balloons:[.5,.15]}
 const page=`<!doctype html><style>@font-face{font-family:A;font-weight:700;src:url(/node_modules/@fontsource/barlow/files/barlow-latin-700-normal.woff2)}@font-face{font-family:B;src:url(/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-800-italic.woff2)}</style><script>
 window.boot={done(){},texture(){return new Image()}}
 </script><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script><script type="module">

@@ -21,7 +21,7 @@ export const playPlaces=[
  ['Chicane',-17,5,'S-bends'],['Turbo Straight',-42,33,'Booster'],['Sky Helix',-59,-21.5,'Two-turn climb'],
  ['Blanket Mountain',-33,-27,'Crawler climb'],['Bed Top',-45,-52,'Start gate'],['Toy Chest',-63,52,'Corner'],
  ['Desk Cave',55,56,'Under the desk'],['Skate Park',-38,57,'Board and ramp'],['Bean Bag Hill',-44,6,'Soft climb'],
- ['Pit Tent',-92,31,'Drive through'],['Garage',83,96,'Ramp to the roof'],['Marble Run',28,82,'Always rolling']
+ ['Pit Tent',-92,31,'Drive through'],['Garage',83,96,'Ramp to the roof'],['Marble Run',18,80,'Always rolling']
 ]
 export function playRegion(x,z){
  return playPlaces.reduce((a,b)=>hypot(a[1]-x,a[2]-z)<hypot(b[1]-x,b[2]-z)?a:b)

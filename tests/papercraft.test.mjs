@@ -1,7 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {surface,paperHeight,terrainPatches,jumps,jumpHeight,windmills,cupPath} from '../ridgeline/app/tabletop.js'
-import {solids} from '../ridgeline/app/props.js'
+import {solids,debris} from '../ridgeline/app/props.js'
+import {createDebris} from '../ridgeline/app/debris.js'
+import {Vector3 as V,Quaternion as Q} from '../ridgeline/app/node_modules/three/build/three.module.js'
 import {events} from '../ridgeline/app/trials.js'
 import {Crawler,STEP} from '../ridgeline/app/physics.js'
 import {leverAt,breadAt} from '../ridgeline/app/clutter.js'
@@ -40,4 +42,23 @@ test('the toaster pops its bread up and catches it again',()=>{
    assert.ok(abs(a.y-b.y)<.4,`jumps at ${t.toFixed(2)}: ${a.y} to ${b.y}`);assert.ok(a.y>=-1.76);top=max(top,a.y)
  }
  assert.ok(top>1.5&&top<4,`${top}`);assert.deepEqual([leverAt(3),leverAt(12),leverAt(20)],[0,1,0]);assert.ok(43200%24===0)
+})
+
+test('a tap on the smallest domino brings down the whole run, and it stands up again when everybody has left',async()=>{
+ const specs=debris[1].filter(o=>o.kind==='domino'),ground=surface(paperHeight),world=await createDebris(specs.map(spec=>({spec})),{ground,posts:solids(1,ground)})
+ try{
+   assert.equal(specs.length,20)
+   const up=()=>world.items.filter(o=>new V(0,1,0).applyQuaternion(o.q).y>.95).length
+   const truck={id:'self',own:true,model:fleet[0],p:new V(-3,.9,specs[0].z),q:new Q().setFromAxisAngle(new V(0,1,0),-Math.PI/2),yaw:-Math.PI/2,v:new V(),omega:new V()}
+   for(let k=0;k<90;k++)world.update(1/60,[truck])
+   assert.equal(up(),20,'they stand while a truck waits beside them')
+   // Forward until the bumper touches, and back.
+   for(let k=0;k<620;k++){const v=k<130&&up()>19?2:k<260?-2:0;truck.v.set(v,0,0);truck.p.x+=v/60;world.update(1/60,[truck])}
+   assert.equal(up(),0,'all down')
+   truck.v.set(0,0,0);truck.p.set(-40,.9,-60)
+   for(let k=0;k<60*23;k++)world.update(1/60,[truck])
+   assert.equal(up(),20,'and up again')
+   const rows=[];for(let k=0;k<20;k++)rows.push(...world.report())
+   world.place(rows);assert.ok(world.items.every(o=>!o.moved),'at home for everybody')
+ }finally{world.dispose()}
 })

@@ -46,7 +46,7 @@ export function jumpHeight(x,z){
  return 0
 }
 // Paper windmills on skewers, each in a wine cork: [x, z]
-export const windmills=[[12,-73.6],[29,-73.6],[-21,-112],[52,-112],[-56,-58],[56,-44],[-20,-31],[17,-11],[56,2],[-19,9],[24,29],[-57,32],[-19,51],[53,58],[-56,72]]
+export const windmills=[[12,-73.6],[29,-73.6],[-21,-112],[52,-112],[-56,-58],[56,-44],[-20,-31],[17,-11],[56,2],[-19,9],[24,29],[-57,32],[-19,51],[60,58],[-56,72]]
 // A flour scoop left in the hills: its nose and the end of its handle.
 export const scoop={nose:[-47,-11.6],end:[-55.4,-5.2]}
 // The toaster between the flour and the potatoes. Its long side runs along z.
@@ -311,4 +311,13 @@ export function kitchenGrip(x,z){
  if(Math.abs(raceLine(x,z))<4.8)return 1.06
  if(Math.abs(x)<1.91&&z< -3&&z> -19)return 1.05
  return 1
+}
+
+// A run of toy dominoes beside the paddock strip: [x, z, height, turn]. Each is a
+// little taller than the last, so a tap on the first brings down the biggest.
+export const dominoes=[]
+for(let i=0,x=2.6,h=1.4;i<20;i++){
+ const z=36.3+.55*sin(i*.5),slope=.55*.5*cos(i*.5)/(h*.46)
+ dominoes.push([x,z,h,PI/2-Math.atan2(slope,1)])
+ x+=h*.46;h*=1.045
 }

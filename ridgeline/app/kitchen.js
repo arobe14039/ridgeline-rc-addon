@@ -293,7 +293,20 @@ export function buildKitchen(){
    add(g,shells[tint],0,0,0)
  }
  const {settle}=furnish({ground:solid,lamplit,shadow,part,endPart,scene,patches,box,mat,add,paint,ring,cylinder,shade,foil,cream,card,dark,red,blue,yellow,rand,larder,bakes})
- const models={placard,flag:({tint})=>flag(0,0,0,tint?yellow:red),cone:trafficCone({add,mat,paint,rand}),egg}
+ // Painted wooden dominoes, one color each, with their dots on both sides.
+ const block=mat(0xd9a05c,{roughness:.6}),faces=mat(0xffffff,{roughness:.5,map:paint(1280,512,(c,w,h)=>{
+   const spots=[[],[[0,0]],[[-1,-1],[1,1]],[[-1,-1],[0,0],[1,1]],[[-1,-1],[1,-1],[-1,1],[1,1]],[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]]
+   for(const [i,color] of ['#c8492f','#1f7d78','#e2a02c','#f0e2c4','#35549c'].entries()){
+     c.fillStyle=color;c.fillRect(i*256,0,256,h);const ink=i===3?'#3a2c3c':'#fff3d6'
+     c.fillStyle=ink;c.fillRect(i*256+34,h/2-6,188,12)
+     for(const [k,n] of [[0,[5,2,6,3,4][i]],[1,[3,6,1,4,5][i]]])for(const [u,v] of spots[n]){c.beginPath();c.arc(i*256+128+u*62,128+k*256+v*68,25,0,7);c.fill()}
+   }
+ })})
+ function domino({w,h,d,tint}){
+   box(block,0,h/2,0,w,h,d,h*.035)
+   for(const s of [0,1]){const g=new T.PlaneGeometry(w*.86,h*.92),uv=g.attributes.uv;for(let i=0;i<4;i++)uv.setX(i,(tint+uv.getX(i))/5);add(g,faces,0,h/2,(s?-1:1)*(d/2+.004),0,s*PI)}
+ }
+ const models={domino,placard,flag:({tint})=>flag(0,0,0,tint?yellow:red),cone:trafficCone({add,mat,paint,rand}),egg}
  const scanned=dressOffroad({scene,image,loose:debris[1].filter(o=>o.scan),box,cylinder,add,mat,ring,shade})
  const drawn=drawDebris(scene,debris[1].filter(o=>!o.scan&&!o.larder),spec=>piece(()=>models[spec.kind](spec)))
  const goods=larder.loose(debris[1].filter(o=>o.larder),solid)

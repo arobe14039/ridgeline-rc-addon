@@ -272,7 +272,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
  const hint=()=>body.classList.contains('controller')?'Press B to go back':body.classList.contains('touch')?'Tap the round arrow to go back':'Press '+(guest?'Backspace':'R')+' to go back'
  const throttle=()=>body.classList.contains('controller')?'RT':body.classList.contains('touch')?'the throttle':guest?'Up':'W'
  const drift=()=>body.classList.contains('controller')?'A':body.classList.contains('touch')?'Drift':guest?'Enter':'Space'
- const tip=()=>air()?'':[()=>'Press '+throttle()+' just after the 2 for a rocket start',()=>'Hold '+drift()+' in a bend. When the sparks change color, let go for a boost',
+ const tip=()=>air()?[()=>info.items===false?'':'Fly through a box under a balloon for an item',()=>'The small gold hoops give a boost',()=>'Stay behind another plane for a pull from its slipstream',()=>info.items===false?'':'Bubble Wrap or something held behind you stops a Paper Dart'][info.round%4]():[()=>'Press '+throttle()+' just after the 2 for a rocket start',()=>'Hold '+drift()+' in a bend. When the sparks change color, let go for a boost',
    ()=>'Tap '+drift()+' high up in a jump for a boost when you land',()=>'Gold cogs raise your top speed. Hits make you drop some'][info.round%4]()
  let closeAt=0,nextAt=0
  // Once a frame. `at` finds another driver's car.
@@ -395,7 +395,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    const computers=make('div','rcpu',make('div','rcount',count('−',-1,'less'),make('p','',make('b','',String(extra)),make('span','',extra===1?'driver':'drivers')),count('+',1,'more')),
      make('div','rlevel',...levels.map((name,i)=>{const b=act(name,()=>settle({level:i}),'level'+i,{pressed:i===info.level});b.disabled=!host||!extra;return b})))
    computers.lastChild.setAttribute('role','group');computers.lastChild.setAttribute('aria-label','Difficulty')
-   const boxes=act('Mystery boxes',()=>settle({items:!info.items}),'items',{icon:'box',lead:true,detail:info.items?'14 items, from banana peels to bottle rockets':'Drifts, boosts and cogs, but no items',pressed:info.items},'rboxes')
+   const boxes=act('Mystery boxes',()=>settle({items:!info.items}),'items',{icon:'box',lead:true,detail:cup().air?info.items?'8 items, from paper darts to party balloons':'Hoops and slipstreams, but no items':info.items?'14 items, from banana peels to bottle rockets':'Drifts, boosts and cogs, but no items',pressed:info.items},'rboxes')
    boxes.append(make('i','',info.items?'On':'Off'));boxes.disabled=!host
    const cars=make('div','rcars',...cup().cars.filter(index=>!account.barred('vehicle',index)).map(index=>{
      const b=act(names[index],()=>{chosen=index;pick(index);cup().air?settlePlane():build()},'car'+index,{lead:true,detail:notes[index],pressed:index===chosen})
@@ -411,7 +411,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    stage.classList.toggle('picking',making!=='set')
    show(head('Race lobby',steps(alone)),
      make('div','rbody',making==='set'?builtPanel():picking,
-       make('section','rcup',make('h3','',host?'Pick the cup, which sets the tracks and vehicles':'The cup, picked by the host'),cupsRow,strip()),make('section','rpeople',make('h3','','Drivers'),list,make('h3','','Computer drivers'),computers,cup().air?null:make('h3','','Items'),cup().air?null:boxes)),foot)
+       make('section','rcup',make('h3','',host?'Pick the cup, which sets the tracks and vehicles':'The cup, picked by the host'),cupsRow,strip()),make('section','rpeople',make('h3','','Drivers'),list,make('h3','','Computer drivers'),computers,make('h3','','Items'),boxes)),foot)
  }
  // Marks a computer driver.
  const cpu=d=>d.bot?make('small','','CPU'):null
@@ -479,12 +479,15 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    get drives(){return !!info&&(info.phase==='lobby'||!!me()?.racing)},
    get phantom(){return performance.now()<phantom},
    // Mystery boxes stand on this track, and whether this driver can use an item.
-   get boxed(){return !!info&&!staged()&&info.items!==false&&!cup().air},
+   get boxed(){return !!info&&!staged()&&info.items!==false},
    get holds(){return !!me()?.racing&&!finished&&watching===null},
    get live(){return live()},
    shout:(text,seconds=1.1)=>announce(text,seconds,'good'),
    // On the road in a race, with cogs and boost pads.
    get road(){return !!info&&!staged()&&!cup().air},
+   // In the air in a race, and whether a boost hoop pushes this plane.
+   get skies(){return !!info&&!staged()&&!!cup().air},
+   get pushed(){return (rush?.boost??0)>0&&!finished},
    // This player has the wheel of a car that is racing.
    get driving(){return !!info&&!air()&&!!me()?.racing&&live()&&!finished&&watching===null},
    get over(){return finished},
