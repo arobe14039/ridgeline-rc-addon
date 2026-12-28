@@ -49,7 +49,7 @@ passes('the Pantry Pass ramp',1,[18,-44],[18,-32])
 passes('the skateboard',2,[-38,66],[-38,50])
 passes('Block Party',2,[69.6,-80],[69.6,-92])
 passes('Shelf Life',2,[61.2,78.4],[71.6,72.4])
-passes('The Widowmaker',4,[-6,-43.3],[6,-43.3])
+passes('The Widowmaker',4,[-6,-45.44],[6,-45.44])
 
 test('the deck still carries traffic, and its supports are still solid',()=>{
  for(const car of cars){
