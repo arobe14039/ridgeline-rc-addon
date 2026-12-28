@@ -317,6 +317,10 @@ export function kitchenGrip(x,z){
  return 1
 }
 
+// A pyramid of sugar cubes where the stick bridge comes down, to crash through:
+// [x, z, height above the worktop, turn]. No two lie quite straight.
+export const SUGAR=.82
+export const sugar=Array.from({length:7},(_,row)=>Array.from({length:7-row},(_,i)=>[-.6+(i-(6-row)/2)*(SUGAR+.03),-24.7+.03*sin(i*5+row*3),row*SUGAR,.05*sin(i*3.1+row*2.3)])).flat()
 // A run of toy dominoes beside the paddock strip: [x, z, height, turn]. Each is a
 // little taller than the last, so a tap on the first brings down the biggest.
 export const dominoes=[]

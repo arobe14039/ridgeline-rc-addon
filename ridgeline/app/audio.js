@@ -19,7 +19,7 @@ const loose=new Set(['dirt','grass','mud','water'])
 const surfaces={dirt:['dirt','soft'],grass:['grass','soft'],mud:['squish','soft'],water:['splash','soft'],wood:['wood','soft'],
  plastic:['plastic','wood'],stone:['stone','plastic'],carpet:['carpet','soft'],paper:['book','soft']}
 // Loose things and how deep they sound.
-const materials={domino:['wood',1.35],cone:['plastic',.8],bigcone:['plastic',.6],placard:['wood',1.1],sign:['wood',.75],chevron:['wood',.95],car:['plastic',1.25],brick:['plastic',1.3],
+const materials={sugar:['stone',1.8],domino:['wood',1.35],cone:['plastic',.8],bigcone:['plastic',.6],placard:['wood',1.1],sign:['wood',.75],chevron:['wood',.95],car:['plastic',1.25],brick:['plastic',1.3],
  block:['wood',.7],crayon:['plastic',1.7],marble:['glass',1.6],bale:['grass',.7],tire:['soft',1.1],stone:['stone',1.6],soda:['tin',1],battery:['plastic',.75],
  radio:['plastic',.6],driver:['plastic',.9],tennis:['soft',1.5],golf:['wood',1.7],soccer:['soft',.75],duck:['plastic',.8],pot:['pot',.8],paint:['tin',.6],
  bottle:['plastic',.7],pipe:['plastic',.65],stick:['wood',1.5],bone:['plastic',.9],sandal:['soft',.9],
