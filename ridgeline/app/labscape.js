@@ -11,6 +11,10 @@ import {grain,planks,pools} from './surface.js'
 import {cartons,lanes} from './papercraft.js'
 import {shed,lampPools} from './shed.js'
 import {testGear} from './testgear.js'
+import {secondBay} from './bayscape.js'
+import {bay} from './bay.js'
+import {dressTrials} from './stagescape.js'
+import {byCourse} from './stages.js'
 import {stations,labHeight,labSounds,cartonJumps,giants,washboard} from './lab.js'
 const {PI,sin,cos,abs,min,max,round,floor,hypot}=Math
 const cream='#f1e2be',mustard='#f0b23a',accents=['#2f9a92','#e0a02e','#d9583a','#83405f','#2f6fb8','#d9583a']
@@ -29,7 +33,7 @@ export function buildLab(){
  Object.assign(sun.shadow.camera,{left:-28,right:28,bottom:-28,top:28,near:.5,far:120})
  sun.shadow.bias=-.0003;sun.shadow.normalBias=.045;sun.shadow.radius=2
  scene.add(sun,sun.target,new T.HemisphereLight(0x99a2ee,0xc08a55,.85))
- windows(scene,{width:170,depth:170,height:26,pane:[21,29],wall:12})
+ windows(scene,{width:334,depth:170,height:26,x:82,pane:[21,29],wall:12})
  let seed=1977
  const rand=()=>(seed=seed*16807%2147483647)/2147483647
  function paint(w,h,draw){
@@ -196,15 +200,18 @@ export function buildLab(){
  }
 
  const gear=testGear({scene,mat,paint,rand,add,shade,strip,arrow,tape,yellow,ply,wood,white,sides,paints,steel,iron,kraft,cream})
+ const second=secondBay({scene,mat,paint,rand,add,shade,strip,arrow,tape,yellow,ply,wood,white,paints,steel,iron,kraft,lamplit}),trials=dressTrials(scene,3,(x,z)=>byCourse[3].without(()=>labHeight(x,z,1,-Infinity)))
  // ---- The barrier: ribbed drain pipe, held by blocks ---------------------------------------------------
  const profile=[];for(let i=0;i<=16;i++){const u=i/16;profile.push([i%4<2?.7:.58,4*u-2])}
- const pipe=new T.InstancedMesh(new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),12).rotateZ(PI/2),mat(0xffffff,{roughness:.5}),128)
+ const pipe=new T.InstancedMesh(new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),12).rotateZ(PI/2),mat(0xffffff,{roughness:.5}),212)
  pipe.castShadow=pipe.receiveShadow=true
  const o=new T.Object3D(),tones=['#e8742a','#e8742a',cream,cream].map(c=>new T.Color(c))
- for(let i=0;i<128;i++){
-   o.rotation.y=floor(i/32)*PI/2;o.position.set(i%32*4-62,.7,63).applyEuler(o.rotation);o.updateMatrix()
+ // South, east, north and west, in pieces of about four units.
+ const rim=[[-64,63,0,74],[bay.x1+.7,64,PI/2,32],[bay.x1+2,-63,PI,74],[-63,-64,-PI/2,32]].flatMap(([x,z,a,n])=>{const s=(n===32?128:bay.x1+66)/n;return Array.from({length:n},(_,i)=>[x+cos(a)*(i+.5)*s,z-sin(a)*(i+.5)*s,a,s/4])})
+ for(const [i,[x,z,a,s]] of rim.entries()){
+   o.rotation.y=a;o.position.set(x,.7,z);o.scale.set(s,1,1);o.updateMatrix()
    pipe.setMatrixAt(i,o.matrix);pipe.setColorAt(i,tones[i%4])
-   if(i%4===3){const [x,z,q]=[o.position.x,o.position.z,floor(i/32)%2];add(new RoundedBoxGeometry(q?2.4:.9,1.1,q?.9:2.4,1,.15),wood,x+(q?0:2),.55,z+(q?2:0))}
+   if(i%4===3){const q=abs(sin(a))>.5;add(new RoundedBoxGeometry(q?2.4:.9,1.1,q?.9:2.4,1,.15),wood,x+(q?0:2),.55,z+(q?2:0))}
  }
  scene.add(pipe)
  for(const [m,parts] of batches){
@@ -236,5 +243,5 @@ export function buildLab(){
    const a=time*.085;blimp.position.set(43*cos(a),43.4+.7*sin(time*.6),36*sin(a));blimp.rotation.set(.03*sin(time*.6),-Math.atan2(36*cos(a),-43*sin(a))-PI/2,.05*sin(time*.4))
    rotors.forEach((r,i)=>{r.rotation.z=time*(i?-19:19)});flecks.position.set(.6*sin(time*.4),.3*sin(time*.6),.3*cos(time*.55))
  }
- return {scene,items:[],loose:[],props:gear.props,touch:gear.touch,spots:labSounds,solid:labHeight,height:labHeight,update(dt,x=0,z=0){follow(sun,x,z,17,32,-31);drift(dt);gear.update(dt,x,z)}}
+ return {scene,items:[],loose:[],train:second.train,props:gear.props,touch:gear.touch,spots:labSounds,solid:labHeight,height:labHeight,update(dt,x=0,z=0){follow(sun,x,z,17,32,-31);drift(dt);gear.update(dt,x,z);second.update(dt);trials.update()}}
 }
