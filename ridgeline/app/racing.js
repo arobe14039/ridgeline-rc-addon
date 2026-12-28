@@ -263,7 +263,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
      key=mark
      $('raceOrder').replaceChildren(...rows.map(([id,i,d])=>{
        const li=make('li',id===self?'mine':'',make('i','',String(i+1)),make('b','',d.name))
-       if(d.time!==null)li.append(make('span','','✓'))
+       if(d.time!==null)li.append(make('span','',i&&rows[0][2].time!==null?'+'+max(0,d.time-rows[0][2].time).toFixed(1):'✓'))
        if(!d.id)li.classList.add('gone')
        return li
      }))
@@ -425,6 +425,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    stage.classList.toggle('prize',last)
    const lap=table(raced,(d,i)=>[make('span','',d.time===null?'Did not finish':i?gap(d.time-first.time):clock(d.time)),make('em','',d.gain?'+'+d.gain:'0')])
    // At the end of the cup, the places of every race as well.
+   const before=last?null:earlier(total)
    const cupTable=table(total,d=>[last?make('span','rplaces',d.places.map(nth).join(' ')):null,make('em','',d.points+(d.points===1?' point':' points'))])
    const single=make('section','',make('h3','','This race'),lap),whole=make('section','',make('h3','',cup().name+' standings'),cupTable)
    const waiting=info.drivers.filter(d=>d.id&&!d.bot&&!d.ready).length
@@ -436,7 +437,40 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    show(head(last?mineIs===1?'You win the cup!':mineIs?'You finished '+nth(mineIs):'Final standings':mine.place?'You finished '+nth(mine.place):'Results',last?cup().name+', after '+cup().races.length+' races':race().name+', race '+(info.round+1)+' of '+cup().races.length),
      make('div','rbody results',top,...last?[whole]:[single,whole],last?null:make('section','rwide',strip())),
      make('div','rfoot',next,prompts(true),go))
+   if(before)tally(cupTable,total,before)
    countdown()
+ }
+ // The cup table counts the points of this race and then lets the rows overtake
+ // each other. It starts once for each race and carries on when the page is drawn again.
+ const earlier=list=>standings(list.map(d=>({...d,points:d.points-(d.gain||0),places:d.places.slice(0,-1),of:d}))).map(d=>d.of)
+ const TALLY={wait:1,count:1.1,slide:.6}
+ let tallied='',tallyAt=0,tallying=0
+ function tally(ol,after,before){
+   const id=info.cup+'/'+info.round+'/'+after[0].name,calm=matchMedia('(prefers-reduced-motion:reduce)').matches
+   if(tallied!==id){tallied=id;tallyAt=performance.now()}
+   ol.classList.add('tally')
+   const rows=[...ol.children].map((li,i)=>{
+     const d=after[i],was=info.round?before.indexOf(d):i,em=li.querySelector('em')
+     const move=make('small','rmove',was===i?'':(was>i?'▲':'▼')+Math.abs(was-i));move.dataset.up=was>i?1:'';move.ariaHidden='true'
+     em.before(move)
+     return {li,d,i,was,em,move,rank:li.querySelector('i')}
+   })
+   cancelAnimationFrame(tallying)
+   const paint=()=>{
+     if(!ol.isConnected)return
+     const t=calm?Infinity:(performance.now()-tallyAt)/1000-TALLY.wait,counted=max(0,min(1,t/TALLY.count)),s=max(0,min(1,(t-TALLY.count-.2)/TALLY.slide)),k=s*s*(3-2*s)
+     const tops=rows.map(r=>r.li.offsetTop)
+     for(const r of rows){
+       const n=r.d.points-Math.round((r.d.gain||0)*(1-counted)),text=n+(n===1?' point':' points')
+       if(r.em.textContent!==text)r.em.textContent=text
+       r.rank.textContent=(s>0?r.i:r.was)+1;r.li.classList.toggle('rlead',(s>0?r.i:r.was)===0)
+       r.li.style.transform=k<1&&r.was!==r.i?'translateY('+(tops[r.was]-tops[r.i])*(1-k)+'px)':''
+       r.li.style.zIndex=k<1&&r.was>r.i?1:''
+       r.move.style.opacity=k
+     }
+     if(k<1)tallying=requestAnimationFrame(paint)
+   }
+   paint()
  }
  // Others change the lobby all the time. New buttons under a finger would
  // swallow the press, so they wait until it is done.

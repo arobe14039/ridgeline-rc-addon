@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.148.0
+
+**Every car can win the cup.**
+
+- Speed Cup cars are now about equally fast in good hands. The KDX200 used to lose two seconds a lap. Easy computer drivers, free roam and time trials are as before.
+- Between two races the points count up and the drivers overtake each other in the standings, with arrows for places won and lost.
+- While you wait at the finish, the list shows how far behind the winner each driver came in.
+
+## 1.147.1
+
+**A net behind the quarter pipe.**
+
+- Whoever takes the Proving Ground's quarter pipe too fast lands in a net and drops back onto the deck. Before, the car flew over the barrier and was sent back to an earlier place.
+- Balls, cones and other loose things no longer sink into thick objects such as cans and buckets.
+
 ## 1.147.0
 
 - The Kitchen has two sheets of bubble wrap to drive over, in front of the stick bridge and near Toast Bend: the bubbles pop under your wheels and fill again after a minute.

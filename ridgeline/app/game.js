@@ -17,7 +17,7 @@ import {diagnostics,routes as benchmarks} from './metrics.js'
 import {driver as testDriver} from './benchmark.js'
 import {guest,localPlayers,keyName,shortcut} from './split.js'
 import {createRescue} from './rescue.js'
-import {solids,solidField,fence,edges as borders} from './props.js'
+import {solids,solidField,border,edges as borders} from './props.js'
 import {createDebris,lens} from './debris.js'
 import {diffNames} from './drivetrain.js'
 import {createSound} from './audio.js'
@@ -2198,7 +2198,7 @@ function frame(now){
      if(karting&&!things.effects.flying)kart.after(sim,STEP,{riding:stunts.riding,lost:things.effects.lost,others:slips,c:{gas,steering,airPitch,airRoll},height:terrainHeight})
    }
    if(!stunts.riding&&!lead&&!(karting&&things.effects.flying)){
-     const hit=max(fixed.bump(sim,stages[course]?.train),borders[course]&&(course===3||!car.fly)?fence(sim,...borders[course]):0,course===3||course===1&&!rescue.live?0:rescue.shove(sim,STEP))
+     const hit=max(fixed.bump(sim,stages[course]?.train),borders[course]&&(course===3||!car.fly)?border(sim,course,!!car.fly):0,course===3||course===1&&!rescue.live?0:rescue.shove(sim,STEP))
      struck=max(struck,hit)
      // A plane breaks on a post at speed and stops against it while taxiing.
      if(hit&&winged()&&!sim.wreck){if(hit>4)crash(sim);else if(!sim.air&&hit>.2)sim.pace=0}
