@@ -6,8 +6,8 @@ import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeo
 import {yardSteps,yardExtent,yardCells,relief,stackAt,soil,lap,laneHalf,liquidAt,wet,splash,splashLevel,scramble,rocks,rockAt,pieces,
  bog,pool,patio,puddles,flood,canyon,tyre,hoses,scenery,hoseRadius,hill,fence,trees,offYard} from './yard.js'
 import {tiles} from './world.js'
-import {thinGround} from './cull.js'
 import {noise,rich,density} from './weather.js'
+import {picture as load} from './pictures.js'
 import {evening,festoon,halos} from './evening.js'
 import {grain,photo,SOFT} from './surface.js'
 import {plant} from './garden.js'
@@ -62,13 +62,7 @@ export function* backyardSteps(props){
    return tex
  }
  const bumps=(w,h,draw)=>{const tex=paint(w,h,draw);tex.colorSpace=T.NoColorSpace;return tex}
- const image=file=>{
-   const source=globalThis.boot.texture(file),tex=new T.Texture(source)
-   if(source.complete&&source.naturalWidth)tex.needsUpdate=true
-   else source.addEventListener('load',()=>{tex.needsUpdate=true},{once:true})
-   tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=8
-   return tex
- }
+ const image=file=>load(file,{sharp:8})
  const mat=(color,opts={})=>new T.MeshStandardMaterial({color,roughness:.8,...opts})
  const light=evening(scene)
  yield
@@ -119,7 +113,7 @@ export function* backyardSteps(props){
  }
  for(const tile of tiles(terrain)){
    const part=new T.Mesh(tile,earth)
-   part.receiveShadow=part.castShadow=true;scene.add(part);thinGround(part,yardCells)
+   part.receiveShadow=part.castShadow=true;scene.add(part)
  }
 
  // ---- Batches ---------------------------------------------------------------------
