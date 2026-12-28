@@ -404,11 +404,12 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
      held=item;shownAt=clock;sound.item?.('ready',.6,0);pressed=null
      label.replaceChildren(Object.assign(document.createElement('b'),{textContent:ITEMS[item].name}),ITEMS[item].note)
      button.setAttribute('aria-label','Use '+ITEMS[item].name)
-     if(!taught&&ITEMS[item].trail){taught=true;tell(keys().hint,'',4)}
    }else if(!item&&held){held=null;button.setAttribute('aria-label','No item')}
    button.classList.toggle('full',!!item&&!opening);button.classList.toggle('opening',!!opening);button.classList.toggle('holding',!!mine?.trail)
    button.disabled=!item||opening
    label.hidden=!(item&&!opening&&clock-shownAt<3)
+   // How to hold it comes after its name, so that nobody has to read two things at once.
+   if(!taught&&item&&!opening&&ITEMS[item].trail&&clock-shownAt>=3&&clock>=lineUntil){taught=true;tell(keys().hint,'',4)}
    const uses=item&&!opening?mine.uses??1:0
    if(pips.childElementCount!==(uses>1?uses:0))pips.replaceChildren(...Array.from({length:uses>1?uses:0},()=>document.createElement('i')))
    if($('itemKey').textContent!==keys().use)$('itemKey').textContent=keys().use

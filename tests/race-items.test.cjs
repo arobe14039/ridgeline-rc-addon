@@ -114,7 +114,7 @@ setInterval(()=>tick(1),16)`
  await ann.evaluate(()=>{tick(40)});assert.equal(await ann.evaluate(()=>things.effects.on('lipo')),false)
  await ann.evaluate(()=>pretend(null,{wrap:900,monster:900,tiny:500}));await shot(ann,'items-monster');await ann.evaluate(()=>tick(240));assert.deepEqual((await ann.evaluate(()=>state())).left,{})
  // ---- Fits everywhere
- await Promise.all([layout(ann,[[1280,720],[1920,1080],[1024,640],[800,600]],'desk'),layout(bo,[[844,390],[667,375],[390,844],[360,640],[810,1080],[1180,820]],'touch')])
+ await Promise.all([layout(ann,[[1280,720],[1920,1080],[1024,640],[800,600]],'desk'),layout(bo,[[844,390],[667,375],[863,358],[740,320],[667,335],[390,844],[360,640],[810,1080],[1180,820]],'touch')])
  assert.deepEqual(problems,[]);assert.deepEqual(errors,[])
  console.log('Race items: host switch, boxes, keys, controller, touch, effects and layout OK')
  }catch(e){for(const c of b.contexts())console.log(await c.pages()[0]?.evaluate(()=>[JSON.stringify(state()),document.body.className,document.querySelector('#raceTime').textContent,document.querySelector('#raceLap').textContent,document.querySelector('#speed').textContent,document.querySelector('#itemSlot').innerHTML.slice(0,300)]).catch(()=>0));for(const p of problems)console.log(p);throw e}finally{await b.close()}

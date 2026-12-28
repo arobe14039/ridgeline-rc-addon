@@ -4,24 +4,25 @@
 const {chromium}=require('playwright')
 const fs=require('node:fs')
 const url=process.env.GAME_URL||'http://localhost:3000'
-const names=['red-rock','workshop','playroom','proving','backyard','grandprix','gardenprix','canyonprix']
+const names=['red-rock','workshop','playroom','proving','backyard','grandprix','gardenprix','canyonprix','playprix']
 // Vehicle, where it stands and turns to, then the camera beside it: how far
 // ahead, to the side and up, what it looks at, and the lens.
 const views=[
  {vehicle:'gymkhana-sti',at:'rally',camera:[4.6,-2.6,1.0],look:[0,.6,.1],fov:46},
  {vehicle:'apex-27',at:'cup',camera:[3.4,-2.1,.85],look:[0,.5,.1],fov:50},
  {vehicle:'apex-27',at:'loop',camera:[-3.4,-2.4,.95],look:[2,.6,1.1],fov:60},
- {vehicle:'mg-midget-1972',at:'start',camera:[3.4,2.1,.9],look:[0,-.6,.05],fov:50},
+ {vehicle:'mg-midget-1972',at:'lab',camera:[3.6,2.3,1.0],look:[0,-.6,.05],fov:50},
  {vehicle:'scx30-k10',at:'start',camera:[4.2,-2.6,1.0],look:[0,.7,.25],fov:50},
  {vehicle:'apex-27',at:'grid',camera:[4.4,-2.7,1.0],look:[-1.5,.9,.9],fov:62},
  {vehicle:'clay-comet',at:'garden',camera:[4.6,-2.2,1.0],look:[-1.5,.9,1.1],fov:62},
- {vehicle:'gymkhana-sti',at:'canyon',camera:[4.6,-2.4,1.0],look:[-1.5,.9,1.1],fov:62}
+ {vehicle:'gymkhana-sti',at:'canyon',camera:[4.6,-2.4,1.0],look:[-1.5,.9,1.1],fov:62},
+ {vehicle:'skitter-8',at:'toybox',camera:[4.6,2.4,1.0],look:[-1.5,-.9,1.1],fov:62}
 ]
 const wanted=process.argv.slice(2).map(Number)
 const extra=`
 window.tick=n=>{for(let i=0;i<n;i++)frame(last+1000/60);return !joining}
 window.shoot=({at,camera:[f,s,u],look:[F,S,U],fov})=>{
- const spot={rally:rallyStart,cup:cupStart,drop:dropStart,start:{x:0,z:0,a:0},loop:{x:18,z:-50,a:-PI/2},grid:{x:-20,z:67,a:-PI/2},garden:{x:-22,z:-82,a:PI/2},canyon:{x:-62,z:92,a:-PI/2}}[at]
+ const spot={rally:rallyStart,cup:cupStart,drop:dropStart,start:{x:0,z:0,a:0},loop:{x:18,z:-50,a:-PI/2},grid:{x:-20,z:67,a:-PI/2},garden:{x:-22,z:-82,a:PI/2},lab:{x:-3,z:14,a:2.75},canyon:{x:-62,z:92,a:-PI/2},toybox:{x:9,z:5,a:PI}}[at]
  if(at!=='start')teleport(spot)
  tick(90)
  const ahead=new V(-sin(sim.yaw),0,-cos(sim.yaw)),side=new V(-ahead.z,0,ahead.x)

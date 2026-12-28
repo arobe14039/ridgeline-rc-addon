@@ -2,7 +2,7 @@ import * as T from './node_modules/three/build/three.module.js'
 import {heightField} from './height.js'
 import {byCourse} from './stages.js'
 import {rallyLine,rallyRoad,rallyHalf,rallyGap,valley} from './rally.js'
-const {sin,cos,abs,max,min,hypot,floor}=Math
+const {sin,cos,abs,max,min,hypot,floor,PI}=Math
 const smooth=T.MathUtils.smoothstep
 // The desert is 216 wide. It runs from 108 north of camp to 198 south.
 export const extent=108, south=198, cells=720, rows=1020
@@ -20,6 +20,14 @@ export const places=[
 export function region(x,z){
  return places.reduce((p,q)=>hypot(x-p[1],z-p[2])<hypot(x-q[1],z-q[2])?p:q)
 }
+// Homemade jumps of folded cartons in the washes: where they start, their width and
+// outline [along, height], as papercraft.js draws them. They run along z. The
+// sand under them is raked level.
+export const cartonJumps=[
+ {x:2,z:29,w:5.4,turn:-PI/2,line:[[0,0],[4.6,1.5],[7.6,1.5],[12.2,0]]},
+ {x:0,z:-42.7,w:5.4,turn:-PI/2,line:[[0,0],[3,.95],[3.7,.95],[6.4,.12],[7,.12],[9.7,.95],[10.4,.95],[13.4,0]]},
+ {x:-6.2,z:55.4,w:5.4,turn:-PI/2,line:[[0,0],[4.8,1.7],[8.4,1.7],[13.2,0]]}
+]
 // The two washes cross at camp. They meander independently of the high lines.
 export function wash(x,z){
  return min(abs(x-5*sin(z*.083)-3*sin(z*.18)),abs(z-6*sin(x*.094)+2*sin(x*.24)))
@@ -68,6 +76,19 @@ function relief(x,z){
  return smooth(r,2,11)*h+.038*sin(4*x+2*z)*cos(z*2.4)
 }
 
+const raked=cartonJumps.map(j=>{const long=j.line.at(-1)[0],z=j.z+long/2;return {...j,mid:z,long,y:relief(j.x,z)}})
+// How far a spot is from the nearest one: below zero under it.
+export const jumpGap=(x,z)=>raked.reduce((d,j)=>min(d,max(abs(x-j.x)-j.w/2,abs(z-j.mid)-j.long/2)),Infinity)
+const rake=(x,z,h)=>{for(const j of raked){const d=max(abs(x-j.x)-j.w/2,abs(z-j.mid)-j.long/2);if(d<5.6)h+=(j.y-h)*(1-smooth(d,1.5,5.6))}return h}
+function onCartons(x,z){
+ for(const j of raked){
+  const s=z-j.z
+  if(abs(x-j.x)>j.w/2||s<0||s>j.long)continue
+  const i=max(1,j.line.findIndex(([a])=>a>=s)),[a,p]=j.line[i-1],[b,q]=j.line[i]
+  return j.y+p+(q-p)*(s-a)/(b-a)
+ }
+ return -Infinity
+}
 export function buildWorld(){
  const job=worldSteps()
  let result
@@ -113,7 +134,7 @@ export function* worldSteps(){
   stamp(x,z,r,r*(.3+h*.9),k)
  }
  const colors=new Float32Array(pos.count*3)
- const sand=new T.Color(0xe2a473),rock=new T.Color(0x994e39),c=new T.Color()
+ // Not colors: how much rock there is, and how light it is. sandstone() paints with them.
  for(let i=0;i<pos.count;i++){
   if(i%4096===0)yield
   const x=pos.getX(i),z=pos.getZ(i)
@@ -124,10 +145,11 @@ export function* worldSteps(){
   hills[i]*=max(beyond,smooth(corridor,1.9,5.4))
   let h=relief(x,z)+hills[i]
   if(road)h+=(road.y+.022*sin(x*2.3+z*1.7)*cos(z*2.9-x)-h)*road.blend
-  h=byCourse[0].bed(x,z,h)
+  h=rake(x,z,byCourse[0].bed(x,z,h))
   pos.setY(i,h)
-  c.copy(sand).lerp(rock,min(1,max(smooth(wash(x,z),1,10),beyond)*(1-(road?.blend??0))*.69+hills[i]*.39*(1-(road?.blend??0))))
-   .multiplyScalar(.84+.13*rand()+.065*sin(h*16)+.06*cos(.32*x+z)).toArray(colors,i*3)
+  colors[i*3]=min(1,max(smooth(wash(x,z),1,10),beyond)*(1-(road?.blend??0))*.69+hills[i]*.39*(1-(road?.blend??0)))
+  colors[i*3+1]=.93+.05*sin(h*2.6)+.06*cos(.32*x+z*.21)
+  colors[i*3+2]=road?.blend??0
  }
  terrain.setAttribute('color',new T.BufferAttribute(colors,3))
  terrain.computeVertexNormals()
@@ -135,7 +157,8 @@ export function* worldSteps(){
  // Loose sandstone relative to dry wood. The rally road is packed dirt.
  floorAt.grip=(x,z)=>abs(rallyLine(x,z))<rallyHalf?1:.96
  // `ground` is the bare desert, without the trials built over it.
- const height=byCourse[0].over(floorAt)
+ const jumps=(x,z)=>max(floorAt(x,z),onCartons(x,z));jumps.grip=floorAt.grip
+ const height=byCourse[0].over(jumps)
  height.ground=floorAt
  return {terrain,height}
 }

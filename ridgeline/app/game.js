@@ -6,13 +6,14 @@ const network=corrections()
 const quickest=createPing()
 // `truth` is when the car was last where it says it is.
 let epoch=0,networkLead=0,truth=0,told=-1
-import {buildLab,stations,Recorder} from './lab.js'
+import {stations,labRegion,labChart,Recorder} from './lab.js'
+import {buildLab} from './labscape.js'
 import {blocked,createCrane} from './camera.js'
 const recorder=new Recorder()
 let reverse=0,heading=0
 import {diagnostics,routes as benchmarks} from './metrics.js'
 import {driver as testDriver} from './benchmark.js'
-import {guest,localPlayers} from './split.js'
+import {guest,localPlayers,keyName,shortcut} from './split.js'
 import {createRescue} from './rescue.js'
 import {solids,solidField} from './props.js'
 import {createDebris} from './debris.js'
@@ -31,9 +32,10 @@ import {tablePlaces,tableCenter,tableDepth,cupStart,cupStarts,offTable,bumpProps
 import {offroadChart,south as worktopEnd} from './offroad.js'
 import {createGarage} from './garage.js'
 import {tune,clean} from './tuning.js'
-import {worldSteps,tiles,places as rockPlaces,region as rockRegion,wash,extent as rockExtent,south,offWorld,cells} from './world.js'
+import {worldSteps,tiles,places as rockPlaces,region as rockRegion,wash,extent as rockExtent,south,offWorld,cells,jumpGap} from './world.js'
 import {createWeather,mesaGeometry,sandstone,grassMaterial} from './weather.js'
 import {dressDesert,desertLife,realStones,stoneMaterial,tuftGeometry} from './desert.js'
+import {outpost} from './outpost.js'
 import {plan as planDesert} from './wild.js'
 import {rallyGap,rallyHalf,rallyLine,rallyStart} from './rally.js'
 import {buildRally} from './rallyscape.js'
@@ -57,6 +59,7 @@ import {raceCourses} from './racecourses.js'
 import {grandprixSteps} from './grandprixscape.js'
 import {gardenSteps} from './gardenscape.js'
 import {canyonSteps} from './canyonscape.js'
+import {toyboxSteps} from './playscape.js'
 import {createRaceItems} from './raceitems.js'
 import {createKart} from './kart.js'
 import {events,eligible,clock,medalOf} from './trials.js'
@@ -144,7 +147,7 @@ const pipeline=createPipeline(gl,cam),sunTint=new T.Color(1,.72,.42)
 let scene=desert,course=0,revision=-1,host=null,places,extent,unit,mapZ
 const courses=['Red Rock Pass','Kitchen Workshop','Playroom Speedway','Proving Ground','The Backyard',...raceCourses.slice(5).map(c=>c.title)]
 function region(x,z){
- return course>4?raceCourses[course].regionAt(x,z):course===4?yardRegion(x,z):course===3?stations.find(([,u,v])=>abs(u-x)<5&&z<v+5)??['Test Division']:course===2?playRegion(x,z):course?tableRegion(x,z):rockRegion(x,z)
+ return course>4?raceCourses[course].regionAt(x,z):course===4?yardRegion(x,z):course===3?labRegion(x,z):course===2?playRegion(x,z):course?tableRegion(x,z):rockRegion(x,z)
 }
 document.body.append(gl.domElement)
 // Keep physics and UI at native timing and size. Only the 3D buffer scales.
@@ -258,7 +261,7 @@ function onStrip(index,x,z,pad=0){
 const nearestRunway=(x,z)=>runways[course].reduce((p,q)=>hypot(q.x-x,q.z-z)<hypot(p.x-x,p.z-z)?q:p)
 function* desertSteps(){
  const scene=desert
- scene.fog=new T.FogExp2(0xffc29a,.014)
+ scene.fog=new T.FogExp2(0xc88f88,.0078)
  sun=new T.DirectionalLight(0xffdfaf,3.1)
  sun.castShadow=true;sun.shadow.mapSize.set(2048,2048)
  Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10,far:85})
@@ -298,14 +301,14 @@ function* desertSteps(){
 
   // The far rim stands south of the rally valley.
   if(z>100)z+=south-rockExtent
-  instance(mesa,[0x9e4634,0xa94c35,0xbb6040,0x8c4736][i%4],x,-7,z,w,h,w*.78,t)
+  instance(mesa,[0xffffff,0xf2dcd6,0xfff0dc,0xe6d0d4][i%4],x,-7,z,w,h,w*.78,t)
  }
  // A separate sequence for the valley keeps the older scenery as it was.
  let next=5081
  const more=()=> (next=next*16807%2147483647)/2147483647
  for(let i=0;i<18;i++){
   const w=3+more()*10
-  instance(mesa,[0x9e4634,0xa94c35,0xbb6040,0x8c4736][i%4],(i%2?1:-1)*(123+more()*23),-7,102+(i>>1)*11+more()*6,w,24+more()*31,w*.78,i*2.4)
+  instance(mesa,[0xffffff,0xf2dcd6,0xfff0dc,0xe6d0d4][i%4],(i%2?1:-1)*(123+more()*23),-7,102+(i>>1)*11+more()*6,w,24+more()*31,w*.78,i*2.4)
  }
  for(let i=0;i<10500;i++){
   if(i%512===0)yield
@@ -319,7 +322,7 @@ function* desertSteps(){
  for(let i=0;i<25500;i++){
   if(i%512===0)yield
   let x=rand()*200-100,z=rand()*200-100
-  if(onStrip(0,x,z,3.5)||byCourse[0].top(x,z)>-Infinity)continue
+  if(onStrip(0,x,z,3.5)||jumpGap(x,z)<.6||byCourse[0].top(x,z)>-Infinity)continue
   let d=wash(x,z),y=rockFloor(x,z),r=(.025+rand()**5*.23)*(d<2?.22:1)
   const rock=instance(pebbles[i%4+(r<.1?4:0)],[0xa05439,0xce8256,0x904635,0xe8ae78][i%4],x,y,z,r,r*.72,r*.8,i)
   // Fist-sized stones lie loose. Smaller ones are grit.
@@ -329,7 +332,7 @@ function* desertSteps(){
  const wild=planDesert(rockFloor)
  cacti.push(...wild.posts)
  dressDesert(scene,wild.things,details)
- enliven=desertLife(scene,rockFloor)
+ {const life=desertLife(scene,rockFloor),spin=outpost(scene,rockFloor);enliven=(seconds,...rest)=>{life(seconds,...rest);spin(seconds%3600)}}
  yield
  for(let [geo,groups] of batches){
   const material=geo===grass?grassMaterial():geo===mesa?new T.MeshStandardMaterial({vertexColors:true}):stoneMaterial(pebbles.indexOf(geo))
@@ -378,7 +381,7 @@ function receiveProps({props,revision:r}){
 }
 const stages=courses.map(()=>null),stunts=createStunts()
 // Courses are built when first needed, and again after retire() let them go.
-const makers=[desertSteps,null,playroomSteps,null,()=>backyardSteps(looseThings[4]),...[grandprixSteps,gardenSteps,canyonSteps].map((steps,i)=>()=>steps(looseThings[5+i]))],jobs=courses.map(()=>null)
+const makers=[desertSteps,null,playroomSteps,null,()=>backyardSteps(looseThings[4]),...[grandprixSteps,gardenSteps,canyonSteps,toyboxSteps].map((steps,i)=>()=>steps(looseThings[5+i]))],jobs=courses.map(()=>null)
 const built=index=>index?!!stages[index]:!!rockHeight&&!jobs[0]
 function prepareCourse(index,budget=Infinity){
  const start=performance.now()
@@ -437,7 +440,7 @@ function loadCourse(index){
  if(course&&!scene.userData.split){scene.userData.split=true;splitLarge(scene)}
  light(gl,scene)
  applyScene(scene,quality)
- gl.toneMappingExposure=[1.36,1.16,1.08,1.1,1.12,1.16,1.12,1.06][course]
+ gl.toneMappingExposure=[1.36,1.16,1.08,1.1,1.12,1.16,1.12,1.06,1.08][course]
  level=Infinity
  rescue.course(scene,index,course?stages[course].solid:rockHeight)
  if(runways[index].length)fields[index]??=buildAirfield(scene,index,course?stages[course].height:rockHeight)
@@ -752,7 +755,8 @@ function key(e){
  if(home.active&&!panel.open||run||$('performancePanel').open)return
  if(driver.open||account.open||arrival)return
  rumble.away()
- let k=e.key.toLowerCase()
+ if(shortcut(e)){if(e.metaKey)keys={};return}
+ let k=keyName(e)
  if(k===' '&&!panel.open&&!atlas.open&&!garage.openNow)e.preventDefault()
  if(garage.openNow){
    if(e.type==='keydown'){if(k.startsWith('arrow')||[' ','enter','escape','backspace'].includes(k))e.preventDefault();if(!e.repeat||k.startsWith('arrow'))garage.key(k)}
@@ -1353,6 +1357,25 @@ async function newPrivateRoom(){
  location.search='?room='+(code||roomCode())
 }
 const leaveRoom=()=>{socket?.close(4001);location.href=location.pathname}
+// Every offroad trial at a glance: the medals this vehicle has, map by map.
+function medalCase(){
+ const box=document.createElement('div'),title=document.createElement('strong'),maps=document.createElement('div')
+ let golds=0,count=0
+ for(const place of [0,1,2,4]){
+   const group=document.createElement('span'),name=document.createElement('small')
+   name.textContent=courses[place].split(' ')[place===4?1:0].replace('Red','Red Rock');group.append(name)
+   for(const event of events.filter(e=>e.offroad&&e.course===place)){
+     const best=trials.best(event.id,sim.model.id),medal=best?medalOf(event,best):'',disc=document.createElement('i')
+     count++;if(medal==='Gold'||medal==='Platinum')golds++
+     disc.dataset.medal=medal.toLowerCase();disc.title=event.name+' · '+(medal||'no medal yet')
+     disc.setAttribute('role','img');disc.setAttribute('aria-label',disc.title);group.append(disc)
+   }
+   maps.append(group)
+ }
+ box.id='medalCase';title.textContent='Medals in this vehicle · '+golds+' of '+count+' Gold'
+ box.append(title,maps)
+ return box
+}
 function drivePane(pane){
  if(racing.on)return racePane(pane)
  const resume=button('Resume',()=>panel.close(),{icon:'play',lead:true}),lead=[]
@@ -1377,6 +1400,7 @@ function drivePane(pane){
  if(lead.length)section(pane,trials.active?'Current run':'Race the clock',lead,'lead')
  const climbs=trials.active?[]:open.filter(e=>e.offroad)
  if(climbs.length)section(pane,'Offroad trials',climbs.map(event=>button(event.name,act(()=>startTrial(event)),{icon:'peak',lead:true,detail:entry(event)})),'lead').id='climbs'
+ if(climbs.length)pane.append(medalCase())
  if(selection===HELI)rescue.menu(pane,sim,states,course)
  const starts=startPoints()
  if(starts.length)section(pane,'Go to a start point',starts)
@@ -1547,6 +1571,7 @@ function rescuePane(pane){
  info.id='info'
  info.textContent=activePad!==null?'Hold D-pad up or down to reel in or pay out. RB detaches.'
   :document.body.classList.contains('touch')?'Pick an orange anchor or offer a tow. Tap Detach when you are free.'
+  :guest?'Pick an orange anchor or offer a tow. Buttons on your side reel in, pay out and let go.'
   :'Pick an orange anchor or offer a tow. Hold Q or F to reel in or pay out. T detaches.'
  section(pane,'',[button('Recover',act(()=>recover()),{icon:'recover'}),button('Back to camp',act(()=>recover(true)),{icon:'camp'})])
  rescue.menu(pane,sim,states,course)
@@ -1617,7 +1642,8 @@ for(let j=0;j<cells;j++){
    const rgb=raceCourses[course].layout.colorAt(u,v)
    if(rgb)for(let c=0;c<3;c++)image.data[ink+c]=min(255,rgb[c]*min(1.25,shade))
  }else if(course===3){
-   image.data.set([55+value*150,88+value*80,106+value*40],ink)
+   const rgb=labChart(u,v)
+   for(let c=0;c<3;c++)image.data[ink+c]=min(255,(rgb[c]+value*40)*min(1.25,shade))
  }else if(!course){
    if(abs(rallyLine(u,v))<rallyHalf)image.data.set([244*light,206*light,150*light],ink)
  }else{
@@ -1761,7 +1787,7 @@ let seatPad=null
 let activePad=null,previous=[],steps=createSteps()
 racing=createRacing({guest,builder,account,model:index=>builds[index],send:packet=>{if(socket?.readyState===1)socket.send(JSON.stringify({revision,race:packet}))},
  names:fleetNotes.map(([title])=>title),notes:fleetNotes.map(([,,note])=>note),
- card:index=>boot.card(fleet[index].id),thumb:index=>index===3?boot.card('training'):boot.texture(['red-rock','workshop','playroom',,'backyard','grandprix','gardenprix','canyonprix'][index]+'.jpg').src,
+ card:index=>boot.card(fleet[index].id),thumb:index=>index===3?boot.card('training'):boot.texture(['red-rock','workshop','playroom',,'backyard','grandprix','gardenprix','canyonprix','playprix'][index]+'.jpg').src,
  choose(index,refit){if(index!==selection)choose(index);else if(refit){sim=createTruck(builds[index]);if(!car.fly)fitVehicle(car,sim.model)}},
  place(spot,roll=0){
    if(low)shift()

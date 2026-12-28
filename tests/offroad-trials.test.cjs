@@ -64,6 +64,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  assert.match(await text('trialNote'),/\+5 s$/)
  assert.ok(before.speed<4)
  assert.match(await text('trialBest'),/1 FAULT/)
+ assert.match(await text('paceText'),/^Gold · \d+ s left$/)
  await shot('trial-fault')
  // Recover does the same.
  await page.keyboard.press('r');await page.evaluate(()=>tick(1))
@@ -80,6 +81,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  await shot('trial-finish')
  // X goes straight on to a trial still to win, and back again.
  const next=await text('trialNextName')
+ assert.equal(await page.isVisible('#trialPace'),false)
  assert.ok(await page.isVisible('#trialNext'));await page.keyboard.press('x')
  await page.waitForFunction(name=>document.getElementById('mode').textContent.startsWith(name.toUpperCase()),next,{timeout:5000,polling:100})
  assert.equal(await page.isVisible('#trialMedal'),false)
@@ -92,6 +94,9 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  await page.click('#menu')
  assert.equal(await page.locator('#climbs button').count(),3)
  assert.match(await page.locator('#climbs button').first().innerText(),/Timber Yard[\s\S]*(Gold|Silver|Platinum)/i)
+ assert.equal(await page.locator('#medalCase i').count(),12)
+ assert.equal(await page.locator('#medalCase i:not([data-medal=""])').count(),1)
+ assert.match(await text('medalCase'),/^Medals in this vehicle · [01] of 12 Gold/)
  await shot('trial-menu')
  await page.setViewportSize({width:390,height:780})
  await page.waitForFunction(()=>[...document.querySelectorAll('#climbs button')].every(b=>b.scrollWidth<=b.clientWidth),null,{timeout:5000})
