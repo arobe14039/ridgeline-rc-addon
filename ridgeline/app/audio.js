@@ -359,12 +359,13 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
      if(n.pan&&cam){const e=cam.matrixWorld.elements;set(n.pan.pan,.75*(dx*e[0]+dz*e[2])/max(6,d),.12)}
    }
  }
- // One key of the toy piano, in half tones above middle C. Steel bars in a box.
- function pling(key,loud=1,pan=0){
+ // One key of the toy piano, in half tones above middle C. Steel bars in a box,
+ // or a brass bell: its hum lies below the note, its strike above.
+ function pling(key,loud=1,pan=0,bell=false){
    if(quiet||ctx.state==='closed'||!(loud>.004))return
    const f=261.63*2**(key/12),t=ctx.currentTime+.004,out=node('Gain',{gain:.2*loud})
    if(ctx.createStereoPanner)chain(out,node('StereoPanner',{pan}),master);else chain(out,master)
-   for(const [times,part,long] of [[1,1,1.5],[2,.3,.8],[4,.22,.32],[6.3,.08,.09]]){
+   for(const [times,part,long] of bell?[[.5,.5,4.6],[1,1,3.4],[1.19,.42,2.6],[1.5,.24,1.8],[2,.5,1.7],[2.74,.22,.8],[5.4,.1,.25]]:[[1,1,1.5],[2,.3,.8],[4,.22,.32],[6.3,.08,.09]]){
      const bar=node('Oscillator'),gain=node('Gain',{gain:0})
      bar.frequency.value=f*times
      gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(part,t+.003);gain.gain.exponentialRampToValueAtTime(.0001,t+long)

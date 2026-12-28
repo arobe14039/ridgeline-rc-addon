@@ -1,7 +1,7 @@
 // Things on the courses that are not part of the ground: posts that stop a
 // vehicle, markers that bend, and loose objects that get knocked about.
 // Data and contact maths only. debris.js moves and draws the loose ones.
-import {giants as workbench,cones as slalom,labPosts,net} from './lab.js'
+import {giants as workbench,cones as slalom,labPosts,deckPosts,net} from './lab.js'
 import {runSpans,lodgers,garage} from './playthings.js'
 import {archPosts} from './landmarks.js'
 import {noseOf,tailOf} from './tuning.js'
@@ -158,7 +158,7 @@ export function solids(course,ground,extra=[]){
  if(course===0)for(const post of rallyPosts)stand(...post)
  if(course===0)for(const post of archPosts)span(...post)
  if(course===4)for(const post of yardPosts)stand(...post)
- if(course===3){for(const [,x,z,r,h] of workbench)stand(x,z,r,h);for(const post of labPosts)stand(...post)}
+ if(course===3){for(const [,x,z,r,h] of workbench)stand(x,z,r,h);for(const post of [...labPosts,...deckPosts])stand(...post)}
  if(course===1){
    for(const post of offroadPosts)stand(...post)
    for(const [x,z] of windmills){stand(x,z,.55,.95);stand(x,z,.08,3.4)}

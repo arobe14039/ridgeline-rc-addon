@@ -2,7 +2,7 @@
 // out of the way of the lanes, the runway, the rings and the winch points.
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {cartonJumps,giants,stations,labHeight,labRegion,washboard,quarter,quarterTop,tunnel,cones,createTrap} from '../ridgeline/app/lab.js'
+import {deckPosts,cartonJumps,giants,stations,labHeight,labRegion,washboard,quarter,quarterTop,tunnel,cones,createTrap} from '../ridgeline/app/lab.js'
 import {solids,debris} from '../ridgeline/app/props.js'
 import {anchors} from '../ridgeline/app/shared.js'
 import {flights,runways,RUNWAY} from '../ridgeline/app/rings.js'
@@ -59,7 +59,7 @@ test('the test gear and the loose things leave each other, the strip, the rings 
  const areas=[['washboard',washboard.x-4,washboard.x+4,washboard.z-32,washboard.z+1,1],['quarter pipe',quarter.x0,quarter.x1,quarter.z,quarter.back,quarterTop],['carton',tunnel.x-tunnel.half-1.4,tunnel.x+tunnel.half+1,tunnel.z-tunnel.long/2,tunnel.z+tunnel.long/2,tunnel.h+1.6]]
  const away=([,x0,x1,z0,z1],x,z)=>hypot(max(0,x0-x,x-x1),max(0,z0-z,z-z1))
  for(const a of areas){
-   for(const [u,v] of anchors[3])assert.ok(away(a,u,v)>2,a[0]);for(const p of posts)assert.ok(away(a,p.x,p.z)>p.r+.5,a[0]+' by a post at '+p.x+', '+p.z)
+   for(const [u,v] of anchors[3])assert.ok(away(a,u,v)>2,a[0]);for(const p of posts)if(!deckPosts.some(([x,z])=>x===p.x&&z===p.z))assert.ok(away(a,p.x,p.z)>p.r+.5,a[0]+' by a post at '+p.x+', '+p.z)
    for(const o of debris[3])assert.ok(away(a,o.x,o.z)>1.2,a[0]+' by a '+o.kind+' at '+o.x+', '+o.z)
    for(const f of flights.filter(f=>f.course===3))for(const [x,y,z] of f.path)assert.ok(hypot(away(a,x,z),max(0,y-a[5]))>2.4,a[0]+' under '+f.name)
    for(let x=a[1];x<=a[2];x+=1)for(let z=a[3];z<=a[4];z+=1)assert.ok(!onStrip(x,z,1),a[0]+' on the strip')
@@ -82,4 +82,11 @@ test('the speed board reads the speed over the line and the way to a stop',()=>{
  trap.step(dt,-40,40);assert.equal(trap.shown.mode,'done')
  trap.step(dt,8,20);for(z=20;z>0;z-=.1)trap.step(dt,8,z);assert.equal(trap.shown.mode,'live')
  for(z=0;z>-60;z-=.15)trap.step(dt,8,z);assert.equal(trap.shown.mode,'missed')
+})
+
+test("the crew's boxes stand at the back of the quarter pipe's deck",()=>{
+ for(const [x,z,r] of deckPosts){
+   assert.ok(x-r>quarter.x0&&x+r<quarter.x1&&z-r>quarter.z+quarter.run,x+','+z)
+   assert.equal(labHeight(x,z),quarterTop)
+ }
 })
