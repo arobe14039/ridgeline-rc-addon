@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.205.0
+## 1.206.0
 
 **Backyard Supercross comes to life**
 
@@ -10,6 +10,16 @@
 - The Whoops now run under a giant picnic table laid for supper, and washing flutters over the climb to the Mound.
 - A treehouse with lit windows looks out over the whole yard, with a duck riding a zip line. A bubble machine blows soap bubbles over the start.
 - The track is no heavier to draw than it was before.
+
+## 1.205.0
+
+**Toybox Grand Prix comes alive**
+
+- The last stretch is now a giant piano. Every key lights up and plays when a car drives over it, and driven at race pace it is a tune.
+- A wooden toy train crosses the road after the piano, out of one tunnel and into another. Lamps flash and a bell rings before it comes. Wait, go round it, or lose a moment.
+- The cardboard fort is a space fort: glowing stars, planets on strings and a rocket that circles the ring tower.
+- The jump off the bed is higher and longer, with time for a stunt, and party poppers go off when somebody takes it. The boxes and boosts after it moved clear of the landing.
+- Balloons fly up at the start, and there are chalk drawings on the floorboards.
 
 ## 1.204.0
 

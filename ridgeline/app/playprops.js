@@ -7,7 +7,7 @@ const {sin,cos,PI,min,max,exp,hypot,floor}=Math
 const ease=x=>{x=max(0,min(1,x));return x*x*(3-2*x)}
 
 // One mesh out of many parts that move together. Each part has its own color.
-function whole(parts,roughness=.45){
+export function whole(parts,roughness=.45){
  const ink=new T.Color(),list=parts.map(([g,color])=>{
    g=g.index?g.toNonIndexed():g;ink.set(color)
    const n=g.attributes.position.count,rgb=new Float32Array(n*3);for(let i=0;i<n;i++)ink.toArray(rgb,i*3)
