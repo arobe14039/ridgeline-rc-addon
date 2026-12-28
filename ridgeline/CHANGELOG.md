@@ -1,8 +1,14 @@
 # Changelog
 
-## 1.247.1
+## 1.249.0
 
 - The rods of the Pizza Run banner no longer cover the edges of its cloth.
+
+## 1.248.0
+
+**Lighter rooms**
+
+- The rooms around the Kitchen, Playroom and Backyard tracks take fewer steps to draw. On Kitchen Grand Prix every view is 6 to 11 percent lighter, and looks the same.
 
 ## 1.247.0
 
