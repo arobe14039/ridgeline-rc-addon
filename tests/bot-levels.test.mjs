@@ -4,6 +4,9 @@ import {createField} from '../ridgeline/app/bots.js'
 import {recruit} from '../ridgeline/app/crew.js'
 import {cups,levels,tracks} from '../ridgeline/app/race.js'
 import {STEP} from '../ridgeline/app/physics.js'
+import {vehicles} from '../ridgeline/app/models.js'
+// The race cars and the trucks of the Race Circuit, apart.
+const fields=[true,false].map(road=>({name:road?'race cars':'trucks',cars:cups[0].cars.filter(i=>!!vehicles[i].road===road)}))
 const seeded=n=>()=>(n=n*16807%2147483647)/2147483647
 function race(course,level,bots,seconds=190){
  const f=createField({course,laps:1,level,bots});f.go()
@@ -11,8 +14,8 @@ function race(course,level,bots,seconds=190){
  return f.field
 }
 for(const [cup,course] of [[0,1],[0,4],[0,0],[0,2],[1,1],[1,4],[1,0]])
-test('a full grid on Hard gets round '+tracks[course].name+' in the '+cups[cup].name,()=>{
- const bots=recruit(8,cups[cup].cars,{names:[],cars:[]},seeded(5)).map((b,i)=>({...b,id:i+1,slot:i}))
+test('a full grid on Hard gets round '+tracks[course].name+' with '+fields[cup].name,()=>{
+ const bots=recruit(8,fields[cup].cars,{names:[],cars:[]},seeded(5)).map((b,i)=>({...b,id:i+1,slot:i}))
  for(const c of race(course,2,bots)){
    assert.ok(c.time!==null,c.name+' finished')
    assert.ok(c.recoveries<=3,c.name+' recovered '+c.recoveries+' times')
@@ -27,7 +30,7 @@ test('each level is clearly quicker than the one before',()=>{
 })
 
 test('no car of a cup is a wrong choice: the same driver is about as fast in each',()=>{
- for(const [cup,course] of [[0,5],[0,7],[1,5]]){
+ for(const [cup,course] of [[0,5],[0,7]]){
    const times=cups[cup].cars.map(car=>{
      const [bot]=recruit(1,[car],{names:[],cars:[]},()=>.4),f=createField({course,laps:2,level:2,bots:[{...bot,id:1,slot:0,car,skill:1}]});f.go()
      for(let i=0;i<300/STEP&&f.field[0].time===null;i++)f.step()

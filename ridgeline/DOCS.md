@@ -60,11 +60,10 @@ These rooms do not appear in the lobby list. To let anyone find your race, pick 
 
 | Cup | Tracks | Vehicles |
 |---|---|---|
-| Speed Cup | Kitchen Grand Prix, Backyard Supercross, Red Rock Canyon Run and Toybox Grand Prix with 3 laps each | Gymkhana Subaru, Apex 27, MG Midget, KDX200, Skitter 8, Clay Comet 14 |
-| Truck Cup | Kitchen Grand Prix, Backyard Supercross, Red Rock Canyon Run and Toybox Grand Prix with 2 laps each | Summit 01, Jeep CJ-7, Jeep Wrangler, Chevrolet K10, Sportsman 570, Tall Order, Cragjack 4, Dust Baron 52 |
+| Race Circuit | Kitchen Grand Prix, Backyard Supercross, Red Rock Canyon Run and Toybox Grand Prix with 3 laps each | Every car and truck: Gymkhana Subaru, Apex 27, MG Midget, KDX200, Skitter 8, Clay Comet 14, Summit 01, Jeep CJ-7, Jeep Wrangler, Chevrolet K10, Sportsman 570, Tall Order, Cragjack 4, Dust Baron 52 |
 | Flight Cup | Countertop, Backyard, Canyon, Training and Bedroom Rings with 3 laps each | Swift A1, Balsa Biplane, Paper Plane |
 
-The host picks the cup. Choose a vehicle and it drives onto a turntable, ready to be built. There are four reels side by side: **Color**, **Wheels**, **Rear** and **Front**. Each spins up and down without end. Whatever stops in the frame is fitted to the car at once.
+In a race the trucks are geared up to the pace of the race cars, so pick whichever you like. Free roam and trials keep their own speeds. The host picks the cup. Choose a vehicle and it drives onto a turntable, ready to be built. There are four reels side by side: **Color**, **Wheels**, **Rear** and **Front**. Each spins up and down without end. Whatever stops in the frame is fitted to the car at once.
 
 - Touch or mouse: flick or drag a reel, tap a part, use the arrows or the mouse wheel. Drag the car to look around it.
 - Keyboard: left and right change reel, up and down turn it. **Enter** or **Space** locks the car in, **R** picks parts at random and **Esc** goes back to the cars. In split screen on one keyboard, P1 uses W, A, S, D and Space, P2 the arrow keys and Enter.

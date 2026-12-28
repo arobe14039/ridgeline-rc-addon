@@ -2254,7 +2254,7 @@ function frame(now){
      const b=o.proxy
      advancePeer(b,STEP)
      const turning=sim.omega.y
-     if(!joining&&!o.fly&&!car.fly&&!lead&&!passes(o)&&collideRigs(sim,b,id<uid?1:-1)){
+     if(!joining&&!o.fly&&!car.fly&&!lead&&!passes(o)&&collideRigs(sim,b,id<uid?1:-1,race)){
        touched(b,networkLead)
        // Karts bump and carry on: a nudge never turns the car round.
        if(karting){

@@ -88,7 +88,7 @@ setInterval(()=>{if(!window.paused)tick(window.rush??1)},16)`
  await ann.click('[data-key=items]');await bo.waitForSelector('[data-key=items][aria-pressed=false]')
  // The host switches cups, which swaps the cars on offer for everyone.
  await ann.click('[data-key=cup1]')
- await bo.waitForFunction(()=>state().selection===0)
+ await bo.waitForFunction(()=>state().selection===5)
  await ann.click('[data-key=cup0]')
  await bo.waitForSelector('[data-key=car6]')
  await bo.tap('[data-key=car6]');await ann.click('[data-key=car7]')
@@ -162,7 +162,7 @@ setInterval(()=>{if(!window.paused)tick(window.rush??1)},16)`
  for(const page of [ann,bo,cy])await page.evaluate(()=>document.querySelector('.rgo:not(.wait)')?.click())
  // ---- The next track, now with three cars
  for(const page of [ann,bo,cy])await page.waitForFunction(()=>state().course===6&&state().others===2&&state().live)
- assert.match(await text(ann,'#mode'),/SPEED CUP 2\/4/)
+ assert.match(await text(ann,'#mode'),/RACE 2\/4/)
  assert.equal(await cy.evaluate(()=>state().watching),null)
  await ann.waitForTimeout(1500);await shot(cy,'second-track')
  // A reload keeps the seat, the gates and the points.
