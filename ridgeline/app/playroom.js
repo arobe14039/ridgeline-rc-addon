@@ -265,8 +265,8 @@ export const cartonJumps=[
 ]
 // Large toys that stand still, in groups: scan, x, z, turn, how much larger than
 // the scan, and what is solid: half width, half depth (0: round) and height.
-// Those in `drawnSolid` are solid as drawn, by standing.js: for them it is the
-// room they take up.
+// Those in `drawnSolid`, all that come from the toy box, are solid as drawn, by standing.js: for
+// them it is the room they take up.
 export const giants=[
  // A building site for the diggers.
  ['excavator',-101,-68,.5,2.1,4.4,0,9.6],['roller',-88,-74,-.4,2.1,3.6,0,5.6],['roadworks',-96,-81,PI/2,1.6,3.7,3.2,2.4],
@@ -279,7 +279,7 @@ export const giants=[
  // Trains by the bed.
  ['trainset',-62,-78,PI/2+.15,1.7,5.6,2.4,6.4],['bear',-45,-76,.2,1.8,2.7,0,8.8],['mushrooms',-30,-79,.3,1.6,3.8,4.8,4.2]
 ]
-export const drawnSolid=new Set(['castle','trex','triceratops'])
+export const drawnSolid=new Set(giants.flatMap(([id,,,,k])=>k?[id]:[]))
 // Upright posts with solid sides: x, z, radius, height.
 export const posts=[
  ...[-1,1].flatMap(sx=>[-1,1].map(sz=>[desk.x+sx*(desk.w/2-1.4),desk.z+sz*(desk.d/2-1.4),1.1,desk.h])),

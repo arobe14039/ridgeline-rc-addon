@@ -64,6 +64,19 @@ test('every vehicle touches the feet of the dinosaurs',()=>{
    assert.ok(hits&&gap<.25,`${model.id} stops ${gap.toFixed(2)} from the foot of the ${id}`)
  }
 })
+test('every vehicle touches the bowling pins, their ball and the wheels of the digger',()=>{
+ // [toy, a disc near this place, where the vehicle comes from].
+ for(const [id,u,w,du,dw] of [['bowling',.8,1.1,0,5],['bowling',-2.9,2.2,-4,2],['excavator',-1,.85,-3.4,0],['trainset',1.2,1.6,5,0]])for(const model of trucks){
+   const b=outline(model),[,x0,z0,turn,k]=giant(id),low=placed(id,x0,0,z0,turn,k).filter(o=>o.y0<.9&&o.y1>.5)
+   let gap=1e9
+   const measure=car=>{
+     const c=cos(car.yaw),s=sin(car.yaw)
+     gap=min(gap,...low.map(o=>{const a=(o.x-car.p.x)*c-(o.z-car.p.z)*s,q=(o.x-car.p.x)*s+(o.z-car.p.z)*c;return hypot(a-max(-b.w,min(b.w,a)),q-max(-b.front,min(b.rear,q)))-o.r}));return gap<.1
+   }
+   drive(model,spot(id,u+du,w+dw),spot(id,u,w),{seconds:9,touch:measure})
+   assert.ok(gap<.25,`${model.id} stops ${gap.toFixed(2)} from the ${id}`)
+ }
+})
 test('there is room under the belly of the T-rex, and a way through the castle',()=>{
  const small=trucks.filter(m=>outline(m).w<1.05);assert.ok(small.length>5)
  for(const model of trucks){
@@ -82,7 +95,7 @@ test('nothing stops a vehicle where nothing is drawn',()=>{
  }
 })
 test('loose toys roll in the size they are drawn in',()=>{
- for(const id in solidShapes){
+ for(const id in solidShapes)if(things[id]){
    const {box}=drawn(id),lo=[9,9,9],hi=[-9,-9,-9]
    for(const [type,s,at] of things[id][2]){const h=type==='box'?s:[s[1],s[0],s[1]];for(let k=0;k<3;k++){lo[k]=min(lo[k],at[k]-h[k]);hi[k]=max(hi[k],at[k]+h[k])}}
    const slack=id==='trex'||id==='triceratops'?.95:.13
