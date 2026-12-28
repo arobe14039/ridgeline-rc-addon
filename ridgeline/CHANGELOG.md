@@ -1,11 +1,19 @@
 # Changelog
 
-## 1.238.0
+## 1.239.0
 
 **Two new offroad trials on Red Rock Pass**, both in Geyser Basin, with times, ghosts, leaderboards and medals.
 
 - **Black Gold** (Hard) circles a red rock in the oil field: over pump plates, rolling oil drums, a nodding pump beam, loose sheets of roofing tin, offset pipes and a steel ladder, then a jump.
 - **Boiling Point** (Extreme) climbs in an S past the geysers, on bands of mineral stone: tippy stones, slabs of crust that sink into a hot pool, small craters, a stone that a geyser lifts, and a jump from the top.
+
+## 1.238.0
+
+**Kitchen Grand Prix: the Hob heats up**
+
+- Heating rings glow through the road on the Hob, and popcorn flies out of the pot over the barrier.
+- A wobbly jelly slides across the end of the Chalk Straight. Drive into it on purpose: it throws you up for a stunt.
+- A big sieve dusts flour over the Flour Drifts.
 
 ## 1.237.0
 
