@@ -8,6 +8,7 @@ import {heightField} from './height.js'
 import {createCovers,plank} from './covers.js'
 import {byCourse,beside as offTrial} from './stages.js'
 import {rockAt} from './boulders.js'
+import {plot,gap,mesh,run,runHalf,lapOf,plotGround,plotSoil,plotStanding,rillAt,bridgePlanks,plotSlabs,roofDiscs,house,coop,tractorRound} from './allotment.js'
 const {abs,min,max,sin,cos,hypot,PI,floor,ceil,atan2,sqrt,exp}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x))
 const ease=x=>clamp(x)**2*(3-2*clamp(x))
@@ -19,15 +20,21 @@ const rand=()=>(seed=seed*16807%2147483647)/2147483647
 export const yardExtent=108,yardCells=720
 // Inner face of the fence.
 export const fence=100
-export const offYard=(x,z,pad=0)=>max(abs(x),abs(z))>fence-pad
+// The garden lies behind the east fence, where some boards are missing.
+export const offYard=(x,z,pad=0)=>abs(z)>fence-pad||x< -fence+pad||x>plot.x1-pad||x>fence-pad&&x<plot.x0+pad&&!(z>gap.from+pad&&z<gap.to-pad)
 
 export const yardPlaces=[
  ['Paver Pits',0,0,'Start pad'],['Hog Wallow',-58,8,'Mud bog'],['The Widowmaker',0,-74,'Hill climb'],
  ['The Rockery',60,-4,'Rock garden'],['Tank Trap',64,-70,'Mud canyon'],['Frame Twister',-60,-64,'Logs and holes'],
  ['Lumber Yard',71.5,62,'Planks and blocks'],['Splash Zone',-64,72,'Paddling pool'],['The Patio',0,84,'Runway'],
- ['Backyard Scramble',0,30,'Dirt circuit'],['Skittle Alley',-78,46,'Lawn game']
+ ['Backyard Scramble',0,30,'Dirt circuit'],['Skittle Alley',-78,46,'Lawn game'],
+ ['Harvest Run',128,52,'Garden race track'],['The Glasshouse',188,8,'Drive through'],['Hen Yard',163,-80,'Mind the hens'],['Bean Rows',165,74,'Behind the corn']
 ]
 export function yardRegion(x,z){
+ if(x>fence){
+   if(abs(x-house.x)<house.w/2&&abs(z-house.z)<house.d/2)return yardPlaces[12]
+   return yardPlaces[abs(lapOf(x,z).off)<6||abs(z)<60?11:z<0?13:14]
+ }
  if(hypot(x,z)<13)return yardPlaces[0]
  if(abs(x-alley.x)<6&&z>alley.to-3&&z<50)return yardPlaces[10]
  if(abs(lap(x,z).off)<5)return yardPlaces[9]
@@ -142,6 +149,12 @@ const mound=(x,z)=>{
 }
 export const relief=(x,z)=>byCourse[4].bed(x,z,natural(x,z))
 function natural(x,z){
+ // Under the fence the yard's ground turns into the garden's.
+ if(x>=103)return plotGround(x,z)
+ const own=yardGround(x,z)
+ return x>98?own+(plotGround(x,z)-own)*smooth(x,98,103):own
+}
+function yardGround(x,z){
  const lawn=lawnHeight(x,z)
  let h=lawn
  const flat=max(plateau(hypot(x,z),14,8),plateau(max(abs(x-patio.x)-patio.w/2,abs(z-patio.z)-patio.d/2),1,5),
@@ -200,7 +213,7 @@ function natural(x,z){
  // Clods and pebbles, less on the pads.
  h+=.022*sin(x*4.1+z*1.7)*cos(z*3.6-x)*(1-flat)
  // Beds against the fence.
- return h+smooth(max(abs(x),abs(z)),99,104)*1.2*(1-plateau(abs(x),36,3)*(z>0?1:0))
+ return h+smooth(max(abs(x),abs(z)),99,104)*1.2*(1-plateau(abs(x),36,3)*(z>0?1:0))*(x>90?1-plateau(abs(z-(gap.from+gap.to)/2),6.5,4):1)
 }
 
 // ---- Rocks --------------------------------------------------------------------
@@ -420,7 +433,7 @@ export const yardSites=[
  ...trees.map((t,i)=>site('trunk'+i,t.x,t.z,t.r*1.8,40,0,0,TRUNK-.4))
 ]
 // The scans, solid as they are drawn: {x, z, r, y0, y1}.
-export const yardStanding=[...yardSites.flatMap(o=>shaped(yardShapes[o.name]??[],o.x,o.y,o.z)),...scenery.flatMap(o=>{
+export const yardStanding=[...plotStanding(relief),...roofDiscs,...yardSites.flatMap(o=>shaped(yardShapes[o.name]??[],o.x,o.y,o.z)),...scenery.flatMap(o=>{
  const discs=yardShapes[solidKey(o)]
  return discs?shaped(discs,o.x,o.y??relief(o.x,o.z),o.z,o.a,o.s):[]
 })]
@@ -444,8 +457,8 @@ for(const o of rocks)zone(o.x,o.z,o.r*1.25,(x,z)=>{
 // Plywood ramps with nothing under them but the ground they lean over.
 const leaning=o=>o.type==='box'&&o.thick&&o.y1!==o.y2&&max(o.y1,o.y2)>1.3
 const ramps=pieces.filter(leaning).map(({x,z,w,d,y1,y2,thick,a})=>plank({x,z,w,d,from:y2,to:y1,thick,a}))
-export const yardCovers=createCovers(ramps)
-export const yardSlabs=ramps.map(o=>o.box)
+export const yardCovers=createCovers([...ramps,...bridgePlanks])
+export const yardSlabs=[...ramps.map(o=>o.box),...plotSlabs]
 for(const o of pieces)if(!leaning(o)){
  const c=cos(o.a),s=sin(o.a),half=(o.type==='box'?o.d:o.length)/2,side=o.type==='box'?o.w/2:o.r
  zone(o.x,o.z,hypot(half,side),o.type==='box'?(x,z,y)=>{
@@ -525,13 +538,20 @@ for(let i=0;i<900&&rosettes.length<110;i++){
 }
 const roof=(x,z,y,head)=>min(yardCovers.roof(x,z,y,head),byCourse[4].roof(x,z,y,head))
 // Bake the ground the renderer draws. `rows` vertices, y in every third slot.
-export function* yardSteps(data){
+// `more` is the same for the garden behind the fence.
+export function* yardSteps(data,more){
  const n=yardCells+1,grid=data??new Float32Array(n*n*3)
  for(let j=0;j<n;j++){
    if(j%12===0)yield
    for(let i=0;i<n;i++)grid[3*(j*n+i)+1]=relief(i*.3-yardExtent,j*.3-yardExtent)
  }
- const ground=heightField(grid,yardCells,yardCells,-yardExtent,-yardExtent)
+ const {cols,rows,cell,x0,z0}=mesh,far=more??new Float32Array((cols+1)*(rows+1)*3)
+ for(let j=0;j<=rows;j++){
+   if(j%16===0)yield
+   for(let i=0;i<=cols;i++)far[3*(j*(cols+1)+i)+1]=relief(x0+i*cell,z0+j*cell)
+ }
+ const near=heightField(grid,yardCells,yardCells,-yardExtent,-yardExtent),beyond=heightField(far,cols,rows,x0,z0,cell)
+ const ground=(x,z)=>x<yardExtent?near(x,z):beyond(x,z)
  const height=(x,z,y,head)=>max(ground(x,z),stackAt(x,z,y,head))
  height.grip=yardGrip;height.roof=roof;height.flow=byCourse[4].flow
  height.ground=ground
@@ -551,6 +571,7 @@ yardHeight.grip=yardGrip;yardHeight.roof=roof
 // Level of the liquid at a point, or -Infinity. `wet.mud` tells mud from water.
 export const wet={mud:0}
 export function liquidAt(x,z){
+ if(x>fence){wet.mud=0;return rillAt(x,z)}
  const u=x-bog.x,v=z-bog.z
  if(abs(u)<bog.w+1&&abs(v)<bog.l+1){wet.mud=1;return bog.level}
  const p=(x-pool.x)**2+(z-pool.z)**2
@@ -571,7 +592,7 @@ export function yardGrip(x,z){
    const depth=level-relief(x,z)
    if(depth>.02)return wet.mud?.8-.12*min(1,depth):.86
  }
- const d=abs(lap(x,z).off)
+ const d=x>fence?abs(lapOf(x,z).off)-runHalf+laneHalf:abs(lap(x,z).off)
  if(d<laneHalf+1)return 1.04
  if(hypot(x,z)<14||max(abs(x-patio.x)-patio.w/2,abs(z-patio.z)-patio.d/2)<0)return 1.08
  if(stackAt(x,z)>-9)return 1.06
@@ -602,7 +623,9 @@ export function wade(rig,dt,out){
 export function yardChart(x,z){
  const level=liquidAt(x,z)
  if(level>relief(x,z))return wet.mud?[86,56,34]:[70,170,226]
- if(abs(lap(x,z).off)<laneHalf+.6)return [196,138,84]
+ if(abs(lap(x,z).off)<laneHalf+.6||abs(lapOf(x,z).off)<runHalf+.4)return [196,138,84]
+ // The glasshouse and the hen house, by their roofs.
+ if(x>fence){if(abs(x-house.x)<house.w/2&&abs(z-house.z)<house.d/2)return [214,236,232];if(max(abs(x-coop.x)-21,abs(z-coop.z)-15)<0)return [176,66,48]}
  const top=stackAt(x,z)
  if(top>relief(x,z)+.05)return hypot(x-pool.x,z-pool.z)<16?[240,120,90]:x>38&&z>36?[214,170,104]:abs(x-60)<20&&z<26?[168,164,156]:[176,140,100]
  if(hypot(x,z)<14||max(abs(x-patio.x)-patio.w/2,abs(z-patio.z)-patio.d/2)<0)return [186,180,170]
@@ -611,6 +634,7 @@ export function yardChart(x,z){
 }
 // Bare earth, 0 to 1. Drives the paint on the ground and where grass grows.
 export function soil(x,z){
+ if(x>fence+1)return plotSoil(x,z)
  const edge=.9*sin(x*.9+z*.4)*sin(z*.7-x*.3)+.5*sin(x*2.1+1)*cos(z*1.9)
  const d=(v,w,f=2)=>plateau(v+edge*.7,w,f)
  return max(d(abs(lap(x,z).off),laneHalf+1.2,1.6),
@@ -623,7 +647,9 @@ export function soil(x,z){
    d(hypot(max(abs(x-64)-17,0),max(abs(z-61)-16,0))-9+2*sin(x*.19-z*.08)*cos(z*.21)+sin(z*.47+x*.2),0,2.5),
    d(hypot(x-pool.x,z-pool.z),15,3),
    d(hypot(x+47.5,z-87.5),4.3,1.3),
-   d(fence-max(abs(x),abs(z)),6,2.5))
+   d(fence-max(abs(x),abs(z)),6,2.5),
+   // Tire tracks to the gap in the fence.
+   x>70?d(abs(z-(gap.from+gap.to)/2-2.4*sin((x-100)*.12))-3.4-max(0,x-92)*.12,0,2)*smooth(x,78,90):0)
 }
 
 // ---- Loose things and winch points ----------------------------------------------------

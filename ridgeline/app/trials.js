@@ -3,6 +3,7 @@
 import {cupPath,cupLength} from './tabletop.js'
 import {segments,marks,dropStart} from './playroom.js'
 import {rallyPath,rallyLength,rallyStart} from './rally.js'
+import {run,runLength,runHalf} from './allotment.js'
 import {scramble,scrambleLength,laneHalf} from './yard.js'
 import {stages} from './stages.js'
 import {rings,pass} from './rings.js'
@@ -62,12 +63,19 @@ function backyard(){
  const [{x,z,dx,dz}]=points
  return circuit(4,'Backyard Scramble',points,scrambleLength,laneHalf+2,24,{x:x-dx*4,z:z-dz*4,a:Math.atan2(-dx,-dz)})
 }
+// Behind the Backyard's fence, from the start arch between the cabbages and the corn.
+function harvest(){
+ const first=run.findIndex(p=>p.x>=128),points=[...run.slice(first),...run.slice(0,first)].map(p=>({...p,distance:(p.distance-run[first].distance+runLength)%runLength}))
+ const [{x,z,dx,dz}]=points
+ return circuit('harvest-run','Harvest Run',points,runLength,runHalf+1.6,24,{x:x-dx*4,z:z-dz*4,a:Math.atan2(-dx,-dz)},4)
+}
 // Indexed by course. The Proving Ground has no circuit.
 export const circuits=[rally(),kitchen(),playroom(),null,backyard()]
 // More circuits on the same courses, for time trials in free roam. One line each:
 // circuit('name-of-it','Title',points,length,half,spacing,start,course). Points
 // carry x, z, the way dx, dz and the distance from the line, as cupPath does.
 export const tours=[
+ harvest(),
 ]
 // Everything a driver can start. Circuits are laps. Offroad trials run once from
 // the first gate to the last, from checkpoint to checkpoint, for anything with

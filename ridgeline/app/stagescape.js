@@ -147,6 +147,7 @@ export function dressTrials(scene,course,ground,native){
  const candy=()=>lib.candy??=grain(mat(0xffffff,{roughness:.36}),{scale:1.1,tone:.14,bump:.012,gloss:.3})
  const steel=()=>lib.steel??=grain(mat(0xffffff,{metalness:.85,roughness:.36}),{scale:2.6,tone:.05,bump:.002,gloss:.2})
  const iron=()=>lib.iron??=photo(mat(0xffffff,{metalness:.35,roughness:.68}),{map:picture('photo-concrete.webp',true),scale:.6,depth:.05})
+ const grit=()=>lib.grit??=grain(mat(0xffffff,{roughness:.9}),{scale:2.4,tone:.13,bump:.016,gloss:.05})
  const foam=()=>lib.foam??=grain(mat(0xffffff,{roughness:.98}),{scale:5,tone:.3,bump:.05,gloss:.02})
  const scour=()=>lib.scour??=grain(mat(0xffffff,{roughness:1}),{scale:9,tone:.45,bump:.03,gloss:.02})
  const crumb=()=>lib.crumb??=grain(mat(0xffffff,{roughness:.95}),{scale:4,tone:.26,bump:.04,gloss:.02})
@@ -392,6 +393,47 @@ export function dressTrials(scene,course,ground,native){
      if(o.side>0){cube(at,.32,-o.thick*.45,o.d*.34,.05,o.thick*.5,.1,0x1d1c1e,painted(),.01);cube(at,.5,-o.thick*.4,o.d*.34,.34,.3,.8,0x1d1c1e,painted(),.08)
        add(painted(),new T.CylinderGeometry(.3,.3,.16,24).rotateZ(PI/2).translate(.38,-o.thick*.72,-o.d*.2),at,0x1d1c1e)}
    },
+   // ---- The vegetable garden ----
+   // Boards with a tread nailed on for every step a hen takes.
+   henramp(o,at){
+     lengthways(o,at)
+     for(let z=-o.d/2+.5;z<o.d/2-.2;z+=.78)plank(at,[(rand()-.5)*.1,.07,z],.2,.1,o.w-.24,tone([0xf1dfb8,0xe6cfa0]),{cross:true,material:painted()})
+     for(const k of [-1,1])cube(at,k*(o.w/2+.03),.05,0,.1,.3,o.d,0xa83a2a,painted(),.03)
+   },
+   // Nest boxes, full of straw, with their fronts in the hen house's red.
+   nestbox(o,at){
+     const H=min(o.thick,1.5)
+     cube(at,0,-.05,0,o.w-.02,H-.05,o.d-.02,0xa83a2a,painted(),.05)
+     for(const e of [-1,1]){cube(at,0,-.02,e*(o.d/2-.05),o.w,.2,.12,0xf1dfb8,painted(),.03);for(const k of [-1,1])cube(at,k*(o.w/2-.06),-.02,0,.12,.2,o.d-.2,0xf1dfb8,painted(),.03)}
+     cube(at,0,-.012,0,o.w-.2,.12,o.d-.2,0xd9b04c,scour(),.04)
+     for(let i=0,n=round(o.w*o.d*9);i<n;i++)add(scour(),new T.BoxGeometry(.035,.02,.3+rand()*.4).rotateY(rand()*PI).translate((rand()-.5)*(o.w-.5),-.008+rand()*.012,(rand()-.5)*(o.d-.6)),at.clone(),tone([0xf0cd6a,0xe2b850,0xc99a38]))
+   },
+   // The lid of an egg box, stamped by the farm.
+   eggbox(o,at){
+     cube(at,0,0,0,o.w,.16,o.d,0x7fa39c,pulp(),.06);for(const k of [-1,1])cube(at,k*(o.w/2-.1),-.1,0,.2,.2,o.d-.1,0x6e9288,pulp(),.05)
+     cube(at,0,.012,0,o.w*.62,.05,o.d*.5,0xf4e6c4,painted(),.01);for(const u of [-.55,0,.55])add(painted(),new T.CylinderGeometry(.24,.24,.012,26).scale(.8,1,1.1).translate(u,.02,0),at.clone(),0xc98a50)
+     for(const k of [-1,1])cube(at,0,.014,k*(o.d*.5-.36),o.w-.3,.05,.16,0xd9702c,painted(),.01)
+   },
+   // The painted lid of a cold frame: a sash with boards let in where the glass was.
+   lid(o,at){
+     lengthways(o,at)
+     for(const k of [-1,1])cube(at,k*(o.w/2-.12),.03,0,.24,.26,o.d,0xf1e2bd,painted(),.04)
+     for(let z=-o.d/2+.2;z<o.d/2;z+=max(1.1,(o.d-.4)/round(o.d/1.3)))cube(at,0,.018,z,o.w-.4,.1,.16,0xf1e2bd,painted(),.02)
+   },
+   // Plant labels, large enough to drive on.
+   label(o,at){
+     const n=2,s=o.w/n,names=[0xd9702c,0x4f8a3a,0xb8342c,0x7a3f86]
+     for(let i=0;i<n;i++)plank(at,[(i+.5)*s-o.w/2,-rand()*.006,0],s-.04,.17,o.d,0xf0d8a4)
+     for(const k of [-1,1])cube(at,0,.012,k*(o.d/2-.22),o.w,.2,.3,names[o.tint%4],painted(),.02)
+     // A sprout painted in the middle.
+     add(painted(),new T.BoxGeometry(.09,.012,.9).translate(0,.007,.1),at.clone(),0x4f8a3a);for(const k of [-1,1])add(painted(),new T.CylinderGeometry(.34,.34,.012,20).scale(1,1,.5).rotateY(k*.6).translate(k*.32,.009,-.32),at.clone(),0x6fa04a)
+   },
+   // Black trays with a row of seedlings. They give way under a truck.
+   seedtray(o,at){
+     cube(at,0,-.04,0,o.w,o.thick+.12,o.d-.08,0x2c2d33,painted(),.05);cube(at,0,-.004,0,o.w-.24,.1,o.d-.32,0x5a3a26,earth(),.03)
+     for(const k of [-1,1]){cube(at,k*(o.w/2-.06),.004,0,.14,.12,o.d-.06,0x3a3b43,painted(),.03);cube(at,0,.004,k*(o.d/2-.1),o.w,.12,.14,0x3a3b43,painted(),.03)}
+     for(let i=0;i<8;i++){const u=((i+.5)/8-.5)*(o.w-.5),v=(i%2-.5)*(o.d-.8);for(const k of [-1,1])add(painted(),new T.SphereGeometry(.13,8,5).scale(1,.22,.6).rotateZ(k*.35).rotateY(i).translate(u+k*.08,.05,v),at.clone(),tone([0x6fa04a,0x5a8f3c]))}
+   },
    pump(o,at){
      sheetOf({...o,x:0,y:0,z:0,c:1,s:0,d:o.d-.05},[0xe08a3c,0x5f9a94])
      cube(at,0,-.16,0,.5,.12,.5,0x3a3d40,iron(),.03)
@@ -493,6 +535,18 @@ export function dressTrials(scene,course,ground,native){
      for(const e of [-1,1]){add(painted(),pipe(o.r,.22,32),at.clone().multiply(shift(e*(L/2-.11),0,0)),0xfaf3e2);add(painted(),cap(o.r-.02,e*L/2),at,0xf6ecd4)}
      return
    }
+   // A smooth branch with cord round both ends, worn pale by feet.
+   if(o.look==='perch'){
+     add(oak(),pipe(o.r,L,26),at,0xc08c52);for(const e of [-1,1]){add(ends(),cap(o.r,e*L/2),at);for(let i=0;i<4;i++)add(painted(),new T.TorusGeometry(o.r-.025,.05,6,26).rotateY(PI/2).translate(e*(L/2-.3-i*.09),0,0),at.clone(),i%2?0xe6cf9a:0xd6b878)}
+     return
+   }
+   // A drum of slats, like the garden's water wheel.
+   if(o.look==='churn'){
+     const n=14;add(wood(),pipe(o.r-.07,L-.1,28),at,0x70492e)
+     for(let i=0;i<n;i++)add(wood(),beam(2*PI*o.r/n-.07,.1,L,i%8,rand(),.03).rotateY(PI/2).translate(0,o.r-.004,0).rotateX(i*2*PI/n),at.clone(),tone(greys))
+     for(const e of [-1,1]){add(iron(),pipe(o.r+.005,.14,30),at.clone().multiply(shift(e*(L/2-.2),0,0)),0x3f434a);add(ends(),cap(o.r-.03,e*L/2),at)}
+     return
+   }
    if(o.look==='pin'){
      add(oak(),pipe(o.r,L-.5,28),at,0xe7bf87)
      for(const e of [-1,1]){add(oak(),cap(o.r,e*(L/2-.25)),at,0xd8ab70);add(oak(),pipe(o.r*.32,.5,16),at.clone().multiply(shift(e*L/2,0,0)),0xb9854c);add(oak(),cap(o.r*.32,e*(L/2+.25)),at,0xb9854c)}
@@ -543,6 +597,16 @@ export function dressTrials(scene,course,ground,native){
      spoil(){whole(native??earth(),native?NATIVE:0xb07650,{deep:.34})},
      rubble(){whole(native??rock(),native?NATIVE:0xb5613f,{deep:.4})},
      turf(){whole(lawn(),0x477026,{deep:.1});add(earth(),curved(lift(-.1),[-half+.02,half-.02],[-o.d/2,o.d/2],8,ceil(o.d*2),.24,(u,t)=>[u*.2,t*.2]),null,0x6a4f38)},
+     // Folded sheet zinc with a rolled rim.
+     trough(){
+       whole(steel(),0xb4bdc4,{deep:.12});for(const k of [-1,1])line(k*(half-.09),.18,0xd2d8dc,steel(),{h:.05})
+       for(let t=-o.d/2+1.2;t<o.d/2-.6;t+=1.6)add(steel(),curved(lift(.02),[-half,half],[t,t+.14],6,1,.04,(u,q)=>[u,q]),null,0x9aa4ac)
+     },
+     // One leaf of the beanstalk, with its veins.
+     leaf(){
+       whole(painted(),0x5c9440,{deep:.14});line(0,.26,0xa9c76a,painted(),{h:.022});for(const k of [-1,1])line(k*(half-.05),.1,0x47782f,painted(),{h:.02})
+       for(let t=-o.d/2+.5;t<o.d/2-1.2;t+=1.05)for(const k of [-1,1])add(painted(),curved((u,q)=>{const p=at(u,min(o.d/2,q+abs(u)*.75));p[1]+=.02;return p},k>0?[.1,half-.12]:[.12-half,-.1],[t,t+.1],7,1,.03,(a,b)=>[a,b]),null,0x94b95a)
+     },
      eggtray(){whole(pulp(),0x6e9c98,{deep:.14})},
      tent(){
        const n=5,s=o.w/n;for(let i=0;i<n;i++)add(foam(),curved(at,[-half+i*s,-half+(i+1)*s],[-o.d/2,o.d/2],4,ceil(o.d*2),.08,(u,t)=>[u*.3,t*.3]),null,i%2?0xf6efe0:0xd8402f)
@@ -570,6 +634,11 @@ export function dressTrials(scene,course,ground,native){
    else if(o.look==='bowl'){
      const color=[0x3f7f8f,0xd9763f,0xe9dcc0][o.tint%3];part(candy(),color,0,o.r);add(candy(),new T.CylinderGeometry(o.r*.34,o.r*.42,.07,30).translate(0,o.h-.012,0),at.clone(),color,.86)
    }else if(o.look==='stump'){part(bark(),0x8a6d50,o.r*.55,o.r);add(ends(),new T.CircleGeometry(o.r*.9,34).rotateX(-PI/2).translate(0,o.h*.985+.012,0),at.clone(),0xcdb08c)}
+   else if(o.look==='flowerpot'){
+     // Upside down: the foot with its drain hole on top, the thick rim below.
+     const clay=[0xc26a3e,0xb45c34,0xcf7a4c][o.tint%3];part(grit(),clay,0,o.r);add(grit(),new T.CylinderGeometry(o.r+.07,o.r+.1,.2,36).translate(0,.1,0),at.clone(),clay,1.08)
+     add(painted(),new T.CylinderGeometry(.13,.13,.02,18).translate(0,o.h+.004,0),at.clone(),0x3a2418);add(grit(),new T.TorusGeometry(o.r*.55,.028,6,30).rotateX(PI/2).translate(0,domeAt(o,o.r*.55),0),at.clone(),clay,.82)
+   }
    else if(o.look==='ball'){const color=TOYS[o.tint%5];part(candy(),color,0,o.r);add(painted(),new T.TorusGeometry(o.r*.72,.035,6,36).rotateX(PI/2).translate(0,domeAt(o,o.r*.72),0),at.clone(),0xfaf3e2)}
    else if(o.look==='tyre'){
      part(foam(),0x2b2b2c,o.hole,o.r)
