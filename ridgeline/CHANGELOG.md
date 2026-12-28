@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.181.0
+## 1.182.0
 
 **Trucks are twice as fast in free roam.**
 
@@ -9,6 +9,13 @@
 - 4L is as slow as before. Shift down for rocks and ledges.
 - Offroad trials keep their speed, so medal times stay fair. Races have their own speeds.
 - Time trials on the circuits use the new speed. Saved times stay, and trucks can now beat them.
+
+## 1.181.0
+
+**Clear ramps**
+
+- A lantern stood in the middle of a cardboard ramp in the Backyard. It now stands beside it, and so do the branch, the spray can, the trowel and the lifeboat that lay before other ramps.
+- Every jump, ramp and marked road on every map and race track is now checked for things in the way before each release.
 
 ## 1.180.0
 
