@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.168.1
+
+- **Fixed: best times that never reached the leaderboard.** After a track or trial changed its layout, a new time was only sent if it was faster than your best on the old layout. Now every best time on the current layout is sent, and times still stored in your browser follow when you next open the game.
+- The medal at the end of an offroad trial now says **Time saved**, or tells you why it could not be saved.
+
 ## 1.168.0
 
 **Race sounds recorded from real things.**
