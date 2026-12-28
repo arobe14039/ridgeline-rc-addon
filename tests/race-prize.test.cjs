@@ -25,6 +25,11 @@ window.back=()=>{const m=structuredClone(lastHeard);m.phase='lobby';m.clock=null
 window.tick=(n=1)=>{for(let i=0;i<n;i++)frame(last+1000/60)}
 window.look=()=>({on:podium.on,live:racing.live,prize:racing.prize?.best,me:id,eye:cam.position.toArray(),
  cars:[[id,car],...others].map(([uid,o])=>({uid,seen:o.p.visible,x:o.p.position.x,y:o.p.position.y+things.extent(o).low-podium.floor,z:o.p.position.z}))})
+// How every part of the best three is turned, but for the antenna, which sways. And where the front wheels point.
+window.parts=()=>racing.prize.best.map(uid=>uid===id?car:others.get(uid)).map(o=>{const out=[],see=p=>{for(const c of p.children)if(c!==o.whip&&!c.userData.item){out.push(...c.quaternion.toArray(),c.position.y);see(c)}};see(o.p);return out})
+window.aim=()=>racing.prize.best.map(uid=>uid===id?car:others.get(uid)).flatMap(o=>(o.wheels??[]).map(w=>w.mount.rotation.y))
+// Everybody keeps driving somewhere, out of sight.
+window.roll=n=>{for(let i=0;i<n;i++){for(const w of sim.wheels)w.spin+=.4;sim.steer=.5;for(const o of others.values()){o.body[5]=.5;for(let k=41;k<45;k++)o.body[k]=(o.body[k]??0)+.4}tick()}}
 window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return gl.domElement.toDataURL('image/jpeg',.9)}
 setInterval(()=>tick(),30)`
      await r.fulfill({response,body})
@@ -54,6 +59,10 @@ setInterval(()=>tick(),30)`
    // First stands higher than second, and second higher than third.
    ;[1.75,1.2,.8].forEach((h,i)=>assert.ok(Math.abs(on[i].y-h)<.06,'step '+(i+1)+' at '+on[i].y))
    for(const c of on){const d=Math.hypot(c.x-s.eye[0],c.z-s.eye[2]);assert.ok(d>5&&d<17,'seen from '+d)}
+   // The cars on the podium are parked, whatever they do on the road.
+   const was=await page.evaluate(()=>parts());await page.evaluate(()=>roll(40));const now=await page.evaluate(()=>parts())
+   now.forEach((rig,i)=>{assert.ok(rig.length>50&&rig.length===was[i].length);rig.forEach((v,k)=>assert.ok(Math.abs(v-was[i][k])<1e-6,'something turns on the podium, place '+(i+1)))})
+   const aim=await page.evaluate(()=>aim());assert.equal(aim.length>0,!cup);for(const v of aim)assert.ok(Math.abs(v)<1e-6,'the wheels point straight ahead')
    assert.match(await page.textContent('.rhead h2'),/win the cup|finished/i)
    // Everybody in the race is listed. A busy server takes fewer than eight.
    assert.equal(await page.locator('.prize .rtable').count(),1);assert.equal(await page.locator('.prize .rtable li').count(),s.cars.length)

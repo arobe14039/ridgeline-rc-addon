@@ -1871,6 +1871,12 @@ try{autoGas=localStorage.getItem(storage+'autoGas')!=='off'}catch{}
 // What the kart layer has just done: sounds, sparks and a word on the screen.
 let popAt=0,crunchAt=0   // bubble wrap and cereal
 let bumpAt=0,parade=0,sentLook='0,0,0'
+// On the podium a car is parked, whatever it still does on the road: straight
+// front wheels that stand still, and the suspension under its own weight.
+function standStill(rig,p,q,spin){
+ rig.halt??=spin
+ const {droop,spring}=rig.model;pose(rig,p,q,0,rig.halt,Array(4).fill(droop-9.81/(4*spring)))
+}
 // The best three of a cup stand on the podium, and nobody else is about.
 function award(){
  const best=racing.prize?.best??[],mine=best.indexOf(id)
@@ -2312,14 +2318,15 @@ function frame(now){
  things.undress(car)
  car.p.position.copy(sim.p);car.p.quaternion.copy(sim.q)
  if(car.fly){
-   car.fly(sim.p,sim.q,1,dt,sim.rotor,sim)
+   podium.on?car.fly(sim.p,sim.q,1,0,0):car.fly(sim.p,sim.q,1,dt,sim.rotor,sim)
    if(winged())rigs.get(selection).shade(sim,dt,cam.position)
    if(race&&car.p.visible)things.dress(car,id,dt)
  }
  else{
  if(race)fitRace(car,racing.setup);else fitKit(car)
  car.lamp.color.set(brake?0xff8062:0xff240d)
- pose(car,sim.p,sim.q,sim.steer,sim.wheels.map(w=>w.spin),sim.wheels.map(w=>w.length))
+ if(podium.on)standStill(car,sim.p,sim.q,sim.wheels.map(w=>w.spin))
+ else{car.halt=null;pose(car,sim.p,sim.q,sim.steer,sim.wheels.map(w=>w.spin),sim.wheels.map(w=>w.length))}
  if(race&&car.p.visible)things.dress(car,id,dt)
  rigs.get(selection).shade(car.p.scale.x)
  }
@@ -2328,8 +2335,10 @@ function frame(now){
  const b=o.proxy
  const near=b.p.distanceToSquared(sim.p)<25
  things.undress(o)
- if(o.fly)o.fly(b.p,b.q,o.ready?min(1,dt*18):1,dt)
- else pose(o,b.p,b.q,steer,o.body.length>=45?o.body.slice(41,45):spin,lengths,o.ready&&!near?min(1,dt*14):1)
+ const turned=o.body.length>=45?o.body.slice(41,45):spin
+ if(o.fly)podium.on?o.fly(b.p,b.q,1,0,0):o.fly(b.p,b.q,o.ready?min(1,dt*18):1,dt)
+ else if(podium.on)standStill(o,b.p,b.q,turned)
+ else{o.halt=null;pose(o,b.p,b.q,steer,turned,lengths,o.ready&&!near?min(1,dt*14):1)}
  o.ready=true
   // Everyone sees the parts each driver chose.
   if(!o.fly)race?fitRace(o,racing.driver(uid)?.setup):fitKit(o)
