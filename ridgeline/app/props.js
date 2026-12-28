@@ -2,6 +2,7 @@
 // vehicle, markers that bend, and loose objects that get knocked about.
 // Data and contact maths only. debris.js moves and draws the loose ones.
 import {giants as workbench} from './lab.js'
+import {archPosts} from './landmarks.js'
 import {noseOf,tailOf} from './tuning.js'
 import {anchors} from './shared.js'
 import {cupPath,jars,cookies,windmills,scoop,dominoes} from './tabletop.js'
@@ -144,6 +145,7 @@ export function solids(course,ground,extra=[]){
    if(clear>y+.3)span(x,z,.17,y-.3,clear)
  }
  if(course===0)for(const post of rallyPosts)stand(...post)
+ if(course===0)for(const post of archPosts)span(...post)
  if(course===4)for(const post of yardPosts)stand(...post)
  if(course===3)for(const [,x,z,r,h] of workbench)stand(x,z,r,h)
  if(course===1){

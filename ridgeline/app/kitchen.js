@@ -18,6 +18,7 @@ import {airClock} from './clutter.js'
 import {papercraft} from './papercraft.js'
 import {toast} from './toaster.js'
 import {kitchenRoom,pendants} from './kitchenroom.js'
+import {mote} from './weather.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -333,7 +334,7 @@ export function buildKitchen(){
  }
  const dust=new T.BufferGeometry()
  dust.setAttribute('position',new T.Float32BufferAttribute(Array.from({length:1350},()=>[(rand()-.5)*tableWidth,rand()*14,(rand()-.5)*tableDepth+tableCenter]).flat(),3))
- const flecks=new T.Points(dust,new T.PointsMaterial({size:.032,color:0xffeabd,transparent:true,opacity:.52,depthWrite:false}))
+ const flecks=new T.Points(dust,mote(new T.PointsMaterial({size:.032,color:0xffeabd,transparent:true,opacity:.52,depthWrite:false})))
  scene.add(flecks)
  const room=kitchenRoom(scene,counter)
  let time=0
