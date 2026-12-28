@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.182.0
+
+- The lifeboat in the Backyard's pool no longer lies before the other pool ramp.
+
 ## 1.181.0
 
 **Clear ramps**
