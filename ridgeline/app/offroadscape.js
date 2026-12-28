@@ -100,7 +100,7 @@ export function dressOffroad({scene,image,loose,box,cylinder,add,mat,ring,shade}
  // Loose fruit, moved by debris.js. One instanced mesh for each kind.
  const kinds=[...new Set(loose.map(o=>o.kind))],one=new T.Vector3(1,1,1),m=new T.Matrix4(),drop=new T.Matrix4()
  const models=Object.fromEntries(kinds.map(kind=>{
-   const specs=loose.filter(o=>o.kind===kind),mesh=new T.InstancedMesh(new T.BufferGeometry(),scans.material,specs.length)
+   const specs=loose.filter(o=>o.kind===kind),mesh=new T.InstancedMesh(new T.BufferGeometry(),scans.material,specs.length);mesh.userData.loose=true
    mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;mesh.visible=false;scene.add(mesh)
    filled.push(shapes=>{const {size}=specs[0];mesh.geometry=gather(shapes,[{id:kind,matrix:drop.makeTranslation(0,-size,0)}]);mesh.visible=true})
    return [kind,spec=>{const i=specs.indexOf(spec);return {spec,draw(p,q){mesh.setMatrixAt(i,m.compose(p,q,one));mesh.instanceMatrix.needsUpdate=true}}}]

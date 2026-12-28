@@ -13,13 +13,15 @@ import {summit} from '../ridgeline/app/models.js'
 const {hypot,abs,sin,cos,min,max}=Math
 const {flights,butterflies,butterflyAt,bees,beeAt,railAt,railLength,trainPosts,moveTrain}=workshopLife
 const height=surface(paperHeight),live=surface(paperHeight,terrainPatches(),true),posts=solids(1,height)
+// Toys that toybox.js draws have no scan.
+const drawn=[...fs.readFileSync(new URL('../ridgeline/app/toybox.js',import.meta.url),'utf8').matchAll(/^ (\w+)\(k\)\{|[ ,](\w+):\(\)=>\{const k=builder/gm)].map(m=>m[1]??m[2])
 const {size}=(()=>{
  const b=fs.readFileSync(new URL('../ridgeline/app/scans-larder.bin',import.meta.url)),n=b.readUInt32LE(0)
  return {size:JSON.parse(b.subarray(4,4+n).toString())}
 })()
 
 test('every loose thing and carriage has a scan',()=>{
- for(const [id] of [...clutter,...carriages,['redplane'],['woodplane']])assert.ok(size[id],id)
+ for(const [id] of [...clutter,...carriages,['redplane'],['woodplane']])assert.ok(size[id]||drawn.includes(id),id)
  for(const [id] of clutter)assert.ok(things[id],id)
  assert.ok(loose.every(o=>debris[1].includes(o)))
 })
