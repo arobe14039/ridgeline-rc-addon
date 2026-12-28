@@ -37,7 +37,8 @@ import {createGarage} from './garage.js'
 import {tune,clean,roamTune} from './tuning.js'
 import {worldSteps,tiles,places as rockPlaces,region as rockRegion,wash,extent as rockExtent,south,offWorld,cells,jumpGap} from './world.js'
 import {createWeather,mesaGeometry,sandstone,grassMaterial} from './weather.js'
-import {dressDesert,desertLife,realStones,stoneMaterial,tuftGeometry} from './desert.js'
+import {dressDesert,desertLife,pebbleShapes,tuftGeometry} from './desert.js'
+import {kitMaterial} from './desertkit.js'
 import {outpost} from './outpost.js'
 import {wildSounds} from './wild.js'
 import {rallyGap,rallyHalf,rallyLine,rallyStart} from './rally.js'
@@ -290,7 +291,7 @@ function* desertSteps(){
  yield
  // Layered sandstone towers
  // Real stones replace these shapes once their scans are here.
- const pebbles=Array.from({length:8},()=>new T.IcosahedronGeometry(1,0)),mesa=mesaGeometry(),grass=tuftGeometry()
+ const pebbles=pebbleShapes(),mesa=mesaGeometry(),grass=tuftGeometry()
  let batches=new Map()
  function instance(g,c,x,y,z,w,h,d,rot=0,tilt=0){
   // The far rim surrounds the course, so it is cut like a cake.
@@ -325,7 +326,7 @@ function* desertSteps(){
   const x=more()*200-100,z=100+more()*90,size=more(),room=rallyGap(x,z)
   if(room<rallyHalf+.7)continue
   const y=rockFloor(x,z),r=.025+size**5*.23
-  const rock=instance(pebbles[i%4+(r<.1?4:0)],[0xa05439,0xce8256,0x904635,0xe8ae78][i%4],x,y,z,r,r*.72,r*.8,i)
+  const rock=instance(pebbles[i%4+(r<.1?8:r<.17?4:0)],[0xa05439,0xce8256,0x904635,0xe8ae78][i%4],x,y,z,r,r*.72,r*.8,i)
   if(r>.175&&!offWorld(x,z,9))stones.push({rock,x,y,z,r,turn:i})
   if(room>6.6&&i%7===0)tuft(x,y,z,more)
  }
@@ -334,26 +335,25 @@ function* desertSteps(){
   let x=rand()*200-100,z=rand()*200-100
   if(onStrip(0,x,z,3.5)||jumpGap(x,z)<.6||byCourse[0].top(x,z)>-Infinity)continue
   let d=wash(x,z),y=rockFloor(x,z),r=(.025+rand()**5*.23)*(d<2?.22:1)
-  const rock=instance(pebbles[i%4+(r<.1?4:0)],[0xa05439,0xce8256,0x904635,0xe8ae78][i%4],x,y,z,r,r*.72,r*.8,i)
+  const rock=instance(pebbles[i%4+(r<.1?8:r<.17?4:0)],[0xa05439,0xce8256,0x904635,0xe8ae78][i%4],x,y,z,r,r*.72,r*.8,i)
   // Fist-sized stones lie loose. Smaller ones are grit.
   if(r>.175&&max(abs(x),abs(z))<99)stones.push({rock,x,y,z,r,turn:i})
   if(d>2.4&&i%7===0)tuft(x,y,z,rand)
  }
- cacti.push(...wild.posts)
- dressDesert(scene,wild.things,details)
+ cacti.push(...wild.solid)
+ dressDesert(scene,wild.things,details,rockMaterial)
  {const life=desertLife(scene,rockFloor),spin=outpost(scene,rockFloor),drift=landmarks(scene,rockFloor,rockMaterial);ringBells=summitBells(scene,rockFloor);enliven=(seconds,dt,...rest)=>{life(seconds,dt,...rest);spin(seconds%3600);drift(seconds%3600,dt,sim)}}
  yield
  for(let [geo,groups] of batches){
-  const material=geo===grass?grassMaterial():geo===mesa?new T.MeshStandardMaterial({vertexColors:true}):stoneMaterial(pebbles.indexOf(geo))
+  const material=geo===grass?grassMaterial():geo===mesa?new T.MeshStandardMaterial({vertexColors:true}):kitMaterial()
   for(const items of groups.values()){
    yield
   let a=new T.InstancedMesh(geo,material,items.length)
   items.forEach((entry,i)=>{a.setMatrixAt(i,entry[0]);a.setColorAt(i,entry[1]);entry.push(a,i)})
-  a.castShadow=geo!==mesa&&pebbles.indexOf(geo)<4;a.receiveShadow=true;scene.add(a)
+  a.castShadow=geo!==mesa&&pebbles.indexOf(geo)<8;a.receiveShadow=true;scene.add(a)
   if(geo!==mesa){a.computeBoundingSphere();details.push(a)}
   }
  }
- realStones(pebbles)
 }
 const cacti=[],stones=[]
 // Loose stones share the scenery's instanced meshes.
