@@ -51,3 +51,11 @@ test('pieces follow the graphics level of the scene',()=>{
  assert.equal(scene.userData.scenery.length,scene.children.length)
  for(const o of scene.children)if(o!==ball)assert.ok(o.material===simple&&o.receiveShadow)
 })
+test('pieces with few triangles stay together',()=>{
+ const g=new T.PlaneGeometry(200,200,60,60).rotateX(-Math.PI/2),fine=divide(g,20),few=divide(g,20,1000)
+ assert.ok(few.length<fine.length/2&&few.length>3,few.length+' of '+fine.length)
+ assert.equal(few.reduce((n,p)=>n+triangles(p),0),triangles(g))
+ assert.ok(few.every(p=>triangles(p)<=1000))
+ // Where there are many, the squares stay small.
+ assert.equal(divide(new T.PlaneGeometry(100,100,200,200).rotateX(-Math.PI/2),25,3000).length,16)
+})

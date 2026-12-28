@@ -198,9 +198,19 @@ export function buildRally(scene,terrain,height){
    }
  }
 
- // Loose things: one model per kind, around its own origin on the ground.
  const shift=(g,x,y,z)=>g.translate(x,y,z),plain=g=>g.index?g.toNonIndexed():g
  const merge=list=>mergeGeometries(list.map(plain))
+ // The gantry and the tent have about 250 parts. One mesh for each finish.
+ root.updateMatrixWorld(true)
+ for(const m of [steel,black,burlap]){
+   const parts=[]
+   root.traverse(o=>{if(o.material===m)parts.push(o)})
+   const whole=add(merge(parts.map(o=>o.geometry.clone().applyMatrix4(o.matrixWorld))),m,[0,0,0])
+   for(const o of parts)o.removeFromParent()
+   whole.updateMatrixWorld()
+ }
+
+ // Loose things: one model per kind, around its own origin on the ground.
  // Dust and scuffs over a base colour. `v` runs from the ground up.
  const worn=(color,{w=256,h=256,dust=.5,art,...extra}={})=>mat(0xffffff,{map:paint(w,h,c=>{
    c.fillStyle=color;c.fillRect(0,0,w,h);art?.(c,w,h)

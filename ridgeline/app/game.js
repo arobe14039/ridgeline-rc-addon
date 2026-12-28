@@ -91,7 +91,6 @@ import {describe,suggest,isTight,below,createGovernor,createSentinel} from './de
 import {free} from './memory.js'
 import {splitLarge} from './cull.js'
 import {simplifyFar,farSamples} from './distance.js'
-import {gatherStill,releaseMoved} from './still.js'
 import {createCrowd} from './crowd.js'
 import {driverOf} from './motorbike.js'
 import {STEP,collideRigs,supportOnRigs} from './physics.js'
@@ -438,7 +437,6 @@ function loadCourse(index){
  level=Infinity
  rescue.course(scene,index,course?stages[course].solid:rockHeight)
  if(runways[index].length)fields[index]??=buildAirfield(scene,index,course?stages[course].height:rockHeight)
- if(!scene.userData.still)gatherStill(scene)
  loadProps(index)
  places=[rockPlaces,tablePlaces,playPlaces,stations,yardPlaces][course]??raceCourses[course].places
  mapZ=index>4?raceCourses[index].layout.chart.z:index===1?tableCenter:index?0:(south-rockExtent)/2
@@ -2316,7 +2314,6 @@ function frame(now){
  }
  crowd.update(others.values(),cam.position,quality.crowd)
  simplifyFar(scene,cam.position,quality.ground)
- releaseMoved(scene)
  gl.info.reset()
  if(now-lastHud>=50||now<lastHud){hud();lastHud=now}
  // A course that is loading has to be drawn, so it goes first.
