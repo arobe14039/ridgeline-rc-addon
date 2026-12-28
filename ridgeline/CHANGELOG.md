@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.228.0
+
+**Red Rock Canyon Run: a pad in its place.**
+
+- The boost pad before the Stamp Mill shortcut now lies fully on the deck.
+
 ## 1.227.0
 
 **Toybox Grand Prix: Sleepy Bear Pass, a shortcut with a risk.**
