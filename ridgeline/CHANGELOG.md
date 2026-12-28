@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.146.0
+
+**Offroad trials that build up.**
+
+- Sink or Swim, Tower of Books and Devil's Ladder no longer open with one of their hardest obstacles. Each starts with a warm-up and gets harder from there. Best times start over in these three.
+- Tower of Books: a mixing bowl no longer blocks the camera at the start.
+- The camera was checked against everything drawn in all twelve trials, on a whole run and after a restart at every checkpoint. Nothing else is in the way.
+
 ## 1.145.0
 
 **Watch the road.**
