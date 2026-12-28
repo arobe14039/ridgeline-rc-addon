@@ -9,8 +9,6 @@ import {blockScale,lying} from './clutter.js'
 import {built,gatherToys,toyMaterial} from './toybox.js'
 const {PI}=Math
 const up=new T.Vector3(0,1,0),flat=new T.Vector3(1,1,1)
-// These photos are almost black. Lift them.
-const tints={avocado:new T.Color(4.2,4.6,3),carrotcake:new T.Color(1.15,1.5,1.6)}
 // Some fruit was scanned on its end. This lays it on its side.
 function laid(shapes,id){
  const g=shapes.get(id)
@@ -35,7 +33,7 @@ export function openLarder(scene,shadow,placed,set='larder'){
    return o
  }
  Promise.all([scans.ready,placed]).then(([shapes])=>{
-   for(const o of fixed){o.tint=tints[o.id];if(lying[o.id])o.matrix.multiply(laid(shapes,o.id))}
+   for(const o of fixed)if(lying[o.id])o.matrix.multiply(laid(shapes,o.id))
    mesh.geometry=gather(shapes,fixed.filter(o=>!built(o.id)));mesh.visible=true;split(mesh,24)
    const own=fixed.filter(o=>built(o.id))
    if(own.length){const o=new T.Mesh(gatherToys(own),toys());o.castShadow=o.receiveShadow=true;scene.add(o);split(o,24)}
@@ -91,7 +89,7 @@ export function openLarder(scene,shadow,placed,set='larder'){
          const s=id.startsWith('block')?blockScale:1,m=new T.Matrix4().makeScale(s,s,s)
          if(lying[id])m.copy(laid(shapes,id))
          const own=items.find(o=>o.spec.id===id).spec.place;if(own)m.copy(own)
-         ids.set(id,shape(shapes,{id,matrix:m,tint:tints[id]}))
+         ids.set(id,shape(shapes,{id,matrix:m}))
        }
        for(const batch of batches)if(batch){
          const mine=[...ids].filter(([id])=>batchOf(id)===batch)

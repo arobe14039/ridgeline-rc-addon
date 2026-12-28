@@ -96,7 +96,8 @@ test('planes fly under Pantry Pass and break on its deck',()=>{
      return hit
    }
    assert.equal(go(3.2),false,model.id+' passes below')
-   assert.equal(go(8),false,model.id+' passes above')
+   // The railing reaches 8.9.
+   assert.equal(go(10.4),false,model.id+' passes above')
    assert.equal(go(6.4),true,model.id+' hits the deck')
  }
 })

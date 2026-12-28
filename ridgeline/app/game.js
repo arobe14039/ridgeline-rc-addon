@@ -473,7 +473,7 @@ function loadCourse(index){
  course=index
  scene=course?stages[course].scene:desert
  // Red Rock Pass is built in tiles.
- if(course&&!scene.userData.split){scene.userData.split=true;splitLarge(scene)}
+ if(course&&!scene.userData.split){scene.userData.split=true;splitLarge(scene,course>4?40:24)}
  light(gl,scene)
  applyScene(scene,quality)
  // The Kitchen's far walls are further off since the dinner table stands in it.

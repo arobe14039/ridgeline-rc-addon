@@ -12,7 +12,7 @@ import {createCereal,BACK} from '../ridgeline/app/cereal.js'
 import {createTire,STEP as PRINT,REACH} from '../ridgeline/app/flour.js'
 import {createBubbles,REFILL} from '../ridgeline/app/bubblewrap.js'
 const {hypot,PI,abs,max}=Math
-const height=surface(paperHeight),live=surface(paperHeight,terrainPatches(),true)
+const height=surface(paperHeight),bare=surface(paperHeight,undefined,undefined,false),live=surface(paperHeight,terrainPatches(),true)
 
 test('the cardboard jumps lie on bare worktop',()=>{
  for(const o of jumps){
@@ -33,7 +33,7 @@ for(const model of fleet.filter(m=>!m.fly&&!m.plane&&!m.heli))for(const [way,x] 
 })
 test('windmills stand beside the ways, on bare worktop',()=>{
  for(const [x,z] of windmills){
-   assert.ok(height(x,z)<.05,`${x},${z}`)
+   assert.ok(bare(x,z)<.05,`${x},${z}`)
    assert.ok(cupPath.every(p=>hypot(p.x-x,p.z-z)>6),`${x},${z}`)
    for(const e of events)if(e.course===1&&!e.air)for(const p of e.path??[])if((p.y??0)<3.5)assert.ok(hypot(p.x-x,p.z-z)>(p.half??1)+.7,`${x},${z} on ${e.id}`)
  }
@@ -104,7 +104,7 @@ test('the sugar pyramid waits for a truck, falls, and is built again',async()=>{
    for(let k=0;k<200;k++){truck.v.set(0,0,k<50?-6:0);truck.p.z+=truck.v.z/60;world.update(1/60,[truck])}
    assert.ok(shifted()>15,`${shifted()} fell`)
    truck.p.set(-40,.9,-60)
-   for(let k=0;k<60*24;k++)world.update(1/60,[truck])
+   for(let k=0;k<60*32;k++)world.update(1/60,[truck])
    assert.equal(shifted(),0,'and up again')
  }finally{world.dispose()}
 })

@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.248.0
+## 1.251.0
 
 **The Backyard is almost twice as large: a vegetable garden behind the fence**
 
@@ -10,6 +10,24 @@
 - The garden is alive: hens peck about and run from your truck, crows leave the scarecrow, a toy tractor pulls its wagon in circles and moles look out of their hills. You can hear the hens and the stream.
 - Everything there is solid in the shape you see.
 - Tracks, trials, starts and best times you had in the Backyard are unchanged.
+
+## 1.250.0
+
+**Black Gold and Boiling Point are harder**, as their labels promise.
+
+- Boiling Point: narrower bends, uneven stones after the tippy one, a ledge at the top of the first climb and a sharp crest after the geyser lift.
+- Black Gold: narrower bends, a steeper pump beam and taller tin sheets and pipes.
+- The last way down starts more gently on both. Their medal times and leaderboards start fresh.
+
+## 1.249.0
+
+- The rods of the Pizza Run banner no longer cover the edges of its cloth.
+
+## 1.248.0
+
+**Lighter rooms**
+
+- The rooms around the Kitchen, Playroom and Backyard tracks take fewer steps to draw. On Kitchen Grand Prix every view is 6 to 11 percent lighter, and looks the same.
 
 ## 1.247.0
 
