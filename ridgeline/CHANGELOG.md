@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.183.0
+
+**Trucks are twice as fast in free roam.**
+
+- All seven trucks and Jeeps reach twice the top speed in 4H: both SCX30 Jeeps, the K10, the Summit, Tall Order, Cragjack 4 and Dust Baron 52. They also pull away harder.
+- They hold tight turns and drifts at the new speed, settle after bumps, and no longer flip over backwards at full throttle.
+- 4L is as slow as before. Shift down for rocks and ledges.
+- Offroad trials keep their speed, so medal times stay fair. Races have their own speeds.
+- Time trials on the circuits use the new speed. Saved times stay, and trucks can now beat them.
+
 ## 1.182.1
 
 - The big arrows in the plane rings now point exactly at the center of the next ring. Each arrow keeps its wide side turned to you, so you can read it from any angle.

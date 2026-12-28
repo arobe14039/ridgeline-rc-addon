@@ -26,6 +26,12 @@ const ROAD_SLIDE={loose:.5,float:.45,turn:11}
 // alone would run wide there, so `road` and `truck` add to the cornering force. The
 // extra acts at the center of mass: more tire grip would roll the car over instead.
 const CORNER={lock:.35,road:11,truck:5}
+// Trucks with their free roam gears (`roamTune`): more push off the line, and above
+// `from` units per second a harder pull through turns and slides, by `gain` for
+// each unit of speed up to `most`. The motor eases off when the front wheels are up
+// and the nose passes `rear`, in radians, so a hard start never ends on the roof.
+// Low range knows none of it.
+const QUICK={push:1.35,from:7,gain:1.2,most:10,rear:.62}
 // Turning push for a slide, per unit of yaw inertia. `course` is the rate at
 // which the path itself bends; the body follows it at the wanted angle.
 export function swing(rig,steering,slipAngle,dt,limit=SLIDE.limit,reach=SLIDE.angle){
@@ -125,7 +131,7 @@ export class Crawler {
   step(gas,steering,brake=false,low=false,chassis=localChassis,airPitch=0,airRoll=0){
     tame(this)
     const {shell,radius}=this.model
-    const d=this.model.drive
+    const d=this.model.drive,quick=!!this.model.quick&&!low
     // Race items change these for a moment: motor strength and tire grip.
     const power=this.power??1,hold=this.hold??1
     const dt=STEP,base=this.supportHeight||this.height,{q,p,v,omega}=this
@@ -143,7 +149,7 @@ export class Crawler {
     // Trucks slide in 4H once they are rolling. In 4L, on a steep face or at a
     // crawl the brake stays a brake.
     const drift=brake&&abs(steering)>(racing?.08:.12)&&ground>2&&(racing||!low&&up.y>.85&&-v.x*sin(this.yaw)-v.z*cos(this.yaw)>ground*.5)
-    const sliding=racing||drift||this.driftMix>0
+    const sliding=racing||quick||drift||this.driftMix>0
     const sideSpeed=sliding?v.x*cos(this.yaw)-v.z*sin(this.yaw):0
     const slipAngle=Math.asin(clamp(sideSpeed/max(1,ground),-1,1))
     const slideAssist=clamp((abs(slipAngle)-.25)*3,0,1)
@@ -269,13 +275,20 @@ export class Crawler {
       }
     }
     // Locked transfer case, reflected motor inertia, back EMF and ESC drag brake.
-    const target=this.throttle*(low?d.low:d.high)*power
+    const target=this.throttle*(low?d.low:this.throttle<0?d.reverse??d.high:d.high)*power
     if(racing){
       const support=min(1,this.wheels.reduce((n,w)=>n+w.load,0)/9.81)
       // Rate damping limits spin without cancelling the lateral slide.
       // Settle body roll quickly after bumps and landings, without self-righting.
       if(up.y>.3)torque.addScaledVector(nose,-omega.dot(nose)*support*ROLL_DAMPING*this.model.inertia[2])
       torque.y-=support*(1-this.driftMix)*(omega.y*1.16+slideAssist*slipAngle*5)
+    }
+    // At twice the speed a truck needs the same calm over bumps, but keeps its flex when slow.
+    else if(quick&&up.y>.3){
+      const support=min(1,this.wheels.reduce((n,w)=>n+w.load,0)/9.81)*clamp((ground-QUICK.from)/6,0,1)
+      torque.addScaledVector(nose,-omega.dot(nose)*support*ROLL_DAMPING*this.model.inertia[2])
+      // Nor does a hard turn end in a spin.
+      torque.y-=this.model.inertia[1]*support*(1-this.driftMix)*slideAssist*(slipAngle*12+omega.y*2)
     }
     if(this.driftMix){
       // Guided only while it slides.
@@ -286,7 +299,8 @@ export class Crawler {
     if(ground>1&&up.y>.6&&!low&&gas>=0&&(!brake||drift)){
       const support=min(1,this.wheels.reduce((n,w)=>n+w.load,0)/9.81)
       const asked=clamp((ground*ground*Math.tan(abs(this.steer))/this.model.wheelbase-9)/6,0,1)
-      const pull=(racing?CORNER.road*d.grip/1.6:CORNER.truck)*asked*(1-this.driftMix)+sideways.turn*this.driftMix
+      const more=quick?clamp((ground-QUICK.from)*QUICK.gain,0,QUICK.most):0
+      const pull=((racing?CORNER.road*d.grip/1.6:CORNER.truck)+more)*asked*(1-this.driftMix)+(sideways.turn+more)*this.driftMix
       force.addScaledVector(new V(v.z,0,-v.x).divideScalar(ground),pull*steering*support*min(1,hold))
       // Tall, fast builds would lift their inside wheels in such a turn.
       const over=new V().crossVectors(up,new V(0,1,0)).dot(nose),extra=Math.sign(over)*max(0,abs(over)-.1)
@@ -317,7 +331,9 @@ export class Crawler {
       torque.addScaledVector(nose,-rollRate*gain*this.model.inertia[2])
     }
     if(drift)brake=false
-    const motor=power*d.thrust*clamp((target-this.drive)*(low?10:3),low?-15:-10,low?15:10)
+    const rearing=quick&&gas>0&&this.wheels.every(w=>w.z>0?w.load:!w.load)?Math.asin(clamp(nose.y,-1,1))+.12*omega.dot(new V(1,0,0).applyQuaternion(q))-QUICK.rear:0
+    if(rearing>0)torque.addScaledVector(new V(1,0,0).applyQuaternion(q),-this.model.inertia[0]*min(45,rearing*60))
+    const motor=power*d.thrust*(quick?QUICK.push*clamp(1-rearing*5,0,1):1)*clamp((target-this.drive)*(low?10:3),low?-15:-10,low?15:10)
     this.drive+=dt*((gas&&!brake?motor:0)-reaction-d.loss*this.drive)/d.spinMass
     if(!gas||brake){
       const drag=(brake?24:this.freewheel?.25:d.drag*(low&&profile?profile.hold:1))*dt/d.spinMass
