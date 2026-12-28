@@ -1,6 +1,7 @@
 // Draws Backyard Supercross: the same garden, sky and light as the Backyard. The
 // road and what is solid come from gardenprix.js; everything here stands behind
 // the barrier and is only scenery. Garden things are scans (scans.js).
+import {relief as sunk,stud,swell,wrapped,lucky} from './floor.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries,mergeVertices} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -136,6 +137,11 @@ export function* gardenSteps(loose){
      for(const x of x0<60?[x0,x0+w]:x0>w-60?[x0-w,x0]:[x0])for(const y of y0>h-70?[y0-h,y0]:[y0]){c.beginPath();c.moveTo(x-thick/2,y+long);c.quadraticCurveTo(x-thick/2+lean*.3,y+long/2,x+lean,y);c.quadraticCurveTo(x+thick/2+lean*.3,y+long/2,x+thick/2,y+long);c.fill()}
    }
  })})
+ // The small shapes of the ground: pebbles and dents in the dirt, ripples in the sand.
+ {const luck=lucky(31)
+   sunk(packed,(c,s)=>{c.fillStyle='#8c8c8c';c.fillRect(0,0,s,s);swell(c,s,luck,46,.5,.05,.16)
+     for(let i=0;i<120;i++){const x=luck()*s,y=luck()*s,k=2.5+luck()**2*8;wrapped(c,s,()=>stud(c,x,y,k,.5,.8+luck()*.02))}},{deep:.16,shade:.34})
+   sunk(dune,(c,s)=>{const v=c.createImageData(s,s),q=2*PI/s;for(let y=0;y<s;y++)for(let x=0;x<s;x++){const w=sin(y*q*17+1.7*sin(x*q*2+y*q)+.9*sin(x*q*5-y*q*2)),h=150+80*w*(.65+.35*sin(x*q*3+y*q*4)),i=(y*s+x)*4;v.data[i]=v.data[i+1]=v.data[i+2]=h;v.data[i+3]=255}c.putImageData(v,0,0)},{deep:.13,shade:.26})}
  const surfaces={clay:packed,loam:packed,turf:lawnRoad,brick:mortar,sand:dune,deck:planks}
  const tones={
    clay:dirt(clay,dry,loam),loam:dirt(loam,clay,damp),
