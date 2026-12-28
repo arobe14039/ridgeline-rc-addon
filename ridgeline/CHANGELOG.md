@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.145.1
+
+**Back in the air, facing the right way.**
+
+- A plane that starts again in the Flight Cup now faces the way the course bends. After six of the tightest hoops it used to point straight ahead, missed the next hoop, and lost up to 30 seconds.
+- On an upright phone the podium at the end of a cup is no longer dark on its right side.
+
 ## 1.145.0
 
 **Watch the road.**
