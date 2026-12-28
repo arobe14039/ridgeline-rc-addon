@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.157.1
+
+- You can now hear the weights on the Hard offroad trials rush past, louder the closer you are, so you can time them by ear.
+
 ## 1.157.0
 
 **Summit bells on Red Rock Pass.**
