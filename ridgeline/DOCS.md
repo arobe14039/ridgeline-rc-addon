@@ -220,7 +220,7 @@ Use **Speed** under Settings to switch between MPH and KM/H. MPH is the default.
 
 ## Accounts and selling
 
-Accounts are optional. Players find them under **Settings → Account**. Everything is free until the owner turns locks on.
+Accounts are optional. The home screen says whether you are signed in, with **Join free** and **Sign in** beside it. The same place is under **Settings → Account**. Everything is free until the owner turns locks on.
 
 With email connected, a player signs in or joins with a code sent to their address and needs no password. Without it, accounts use a password. An account keeps builds, race setups, best times and a few game settings, and brings them to every device. Graphics, volume and text size stay with each device, and so does the path of a best time that is not in the top 3. A member's name cannot be used by anyone else.
 
