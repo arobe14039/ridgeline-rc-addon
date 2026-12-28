@@ -262,11 +262,12 @@ test('things with a shape cut from their model stay where they are put, and move
  for(const [name,o] of kinds){
    const world=await createDebris([{spec:{...o,x:0,y:0,z:0}}],{ground:flat}),[item]=world.items
    try{
-     const truck={id:'self',own:true,model:fleet[0],p:new V(0,.9,8),q:new Q(),yaw:0,v:new V(),omega:new V()}
+     const m=fleet[0],ride=m.droop-9.81/(4*m.spring)+m.radius,truck={id:'self',own:true,model:m,p:new V(0,ride,8),q:new Q(),yaw:0,v:new V(),omega:new V()}
      for(let k=0;k<75;k++)world.update(1/30,[truck])
      assert.ok(item.p.distanceTo(item.home.p)<.45,`${name} moves ${item.p.distanceTo(item.home.p).toFixed(2)} by itself`)
      assert.ok(item.q.angleTo(item.home.q)<.4,`${name} tips over by ${item.q.angleTo(item.home.q).toFixed(2)}`)
-     truck.v.z=-4;for(let k=0;k<75;k++){truck.p.z-=4/30;world.update(1/30,[truck])}
+     // Once over the middle, once with a wheel: small things fit under the truck.
+     for(const x of [0,.5,.8,1.1])if(item.p.distanceTo(item.home.p)<=.1){truck.p.set(x,ride,8);truck.v.z=-4;for(let k=0;k<75;k++){truck.p.z-=4/30;world.update(1/30,[truck])}}
      assert.ok(item.p.distanceTo(item.home.p)>.1,name+' does not move')
    }finally{world.dispose()}
  }
