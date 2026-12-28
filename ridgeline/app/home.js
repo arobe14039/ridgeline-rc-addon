@@ -1,6 +1,7 @@
 // Home screen: find, start or join a lobby before any connection is made.
 // The pure helpers at the top are shared with the tests.
-import {nextInRows,regain,selected} from './menu.js'
+import {nextInRows,regain,selected,aim} from './menu.js'
+import {assign,form} from './pad.js'
 export const courseNames=['Red Rock Pass','Kitchen Workshop','Playroom Speedway','Proving Ground','The Backyard','Kitchen Grand Prix','Backyard Supercross','Red Rock Canyon Run','Toybox Grand Prix']
 export function roomCode(){
  return Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
@@ -37,7 +38,7 @@ export function createHome({enter,ready:named}){
  if(!active)return {active:false,busy:false,ready(){},fade(){},pad(){}}
  const panel=$('hpanel'),menu=$('hmenu'),list=$('hlist'),search=$('hsearch'),status=$('hstatus')
  const nameInput=$('hname'),raceInput=$('hracecode'),raceError=$('hraceError')
- let course=1,listed=true,raceListed=false,asking=false
+ let course=1,listed=true,raceListed=false,asking=false,from=null
  try{nameInput.value=localStorage.getItem('lobbyName')||''}catch{}
 
  // Ask for a name first if this browser has none.
@@ -81,7 +82,10 @@ export function createHome({enter,ready:named}){
      lobbies=readLobbies(await response.json())
      failed=false
    }catch{failed=true}
+   const waiting=active&&view==='find'&&!list.firstChild&&document.activeElement===search&&!search.value&&document.body.classList.contains('controller')
    if(active&&view==='find')draw()
+   // A controller waits on the search field only until there is a lobby to pick.
+   if(waiting)list.querySelector('button:enabled')?.focus()
  }
  function open(name){
    view=name
@@ -91,15 +95,17 @@ export function createHome({enter,ready:named}){
    panel.hidden=!name
    for(const part of panel.querySelectorAll('[data-pane]'))part.hidden=part.dataset.pane!==(name==='code'?'racecode':name)
    for(const b of menu.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.view===name||b.id==='hrace'&&/^race/.test(name))
-   if(name==='find'){draw();refresh();timer=setInterval(refresh,3000);if(!coarse())search.focus()}
-   if(name==='create'&&!coarse())nameInput.focus()
+   const padded=document.body.classList.contains('controller')
+   if(name==='find'){draw();refresh();timer=setInterval(refresh,3000);if(padded)(list.querySelector('button:enabled')??search).focus();else if(!coarse())search.focus()}
+   if(name==='create'){if(padded)$('hcourse').querySelector('[aria-pressed=true]').focus();else if(!coarse())nameInput.focus()}
    if(name==='race'){$('hraceStatus').textContent='';$('hracenew').focus()}
    if(name==='racecode'||name==='code'){
      raceInput.value=raceError.textContent=''
-     if(document.body.classList.contains('controller'))keypad.firstChild.focus()
+     if(padded)keypad.firstChild.focus()
      else raceInput.focus()
    }
-   if(!name)menu.querySelector('button').focus()
+   if(!name)(from??menu.querySelector('button')).focus()
+   from=name&&(from??menu.querySelector('[aria-pressed=true]'))
  }
  const coarse=()=>matchMedia('(pointer:coarse)').matches
  for(const b of menu.querySelectorAll('button[data-view]'))b.onclick=()=>open(view===b.dataset.view?null:b.dataset.view)
@@ -157,7 +163,7 @@ export function createHome({enter,ready:named}){
  for(const letter of 'BCDFGHJKLMNPQRSTVWXZ⌫'){
    const key=document.createElement('button')
    key.type='button';key.textContent=letter
-   if(letter==='⌫')key.setAttribute('aria-label','Delete')
+   if(letter==='⌫'){key.setAttribute('aria-label','Delete');assign(key,'x','Delete')}
    key.onclick=()=>{
      // A full code was refused, so the next letter starts a new one.
      raceInput.value=letter==='⌫'?raceInput.value.slice(0,-1):(raceInput.value.length<4?raceInput.value:'')+letter
@@ -237,13 +243,13 @@ export function createHome({enter,ready:named}){
        setTimeout(()=>fading=false,900)
      },750)
    },
-   // Only buttons: a controller cannot type.
+   get deep(){return !!view},
    pad(hit,dx,dy){
-     const list=layer().filter(el=>el.tagName==='BUTTON')
-     if(dx||dy)step(list,dx,dy)
-     else if(hit(0)){
-       if(!regain(list))selected().click()
-     }else if(hit(1)&&view)back()
+     const all=layer().filter(el=>el!==raceInput)
+     // The menu joins up at its ends, a panel does not.
+     if(view)form(panel,hit,dx,dy,{back,list:all})
+     else if(dx||dy)step(all,dx,dy)
+     else form(root,hit,0,0,{list:all})
    }
  }
 }

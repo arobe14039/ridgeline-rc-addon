@@ -20,6 +20,7 @@ import {bringToLife} from './life.js'
 import {airClock} from './clutter.js'
 import {kitchen,sections,beside,life} from './grandprix.js'
 import {dive,shortcut,showKinds} from './grandprixshow.js'
+import {relief,block,stud,groove,swell,wrapped,lucky} from './floor.js'
 import {mixer,teatime,racks,sieve,wet,hot,giantKinds} from './grandprixgiants.js'
 import {startLine,toastIsland,sink,breakfast,tunnel,hob,bakerCorner,infield,edges,chevrons,bunting,crowd,club as clubThings} from './grandprixprops.js'
 const {abs,min,max,sin,cos,hypot,PI,floor,round}=Math
@@ -178,6 +179,47 @@ export function* grandprixSteps(loose){
      for(let i=0;i<60;i++){const x=rand()*S,y=rand()*S,r=3+rand()*7;wrap(c,()=>{c.fillStyle='#f5ead4c0';c.beginPath();c.arc(x,y,r,0,7);c.fill()})}
    })})
  }
+ // How high it all is. White is the top, see floor.js.
+ {
+   const luck=lucky(77),deep={
+     // Large slates with worn edges, no two quite level.
+     slate:[(c,s)=>{
+       c.fillStyle='#000';c.fillRect(0,0,s,s);const h=s/4
+       for(let j=0;j<4;j++)for(let i=-1;i<4;i++){const x=(i+(j%2)*.5)*s/3,t=.86+.14*(((i+3)%3*5+j*3)%7)/6;for(const u of i<0||i>1?[0,s,-s]:[0])block(c,x+u+1.5,j*h+1.5,s/3-3,h-3,t,8,9)}
+       swell(c,s,luck,16,.07)
+     },{deep:.24}],
+     // Bread boards: gaps between them, joints across, and the grain cut in a little.
+     board:[(c,s)=>{
+       c.fillStyle='#000';c.fillRect(0,0,s,s);const w=s/6,k=s/S
+       for(let i=0;i<6;i++)for(let y=-((i*317)%340),n=0;y<S;n++){const h=(n+i)%3===2?340:512,t=.84+.16*((i*5+n*3)%4)/3;block(c,i*w+1.2,y*k+1.2,w-2.4,h*k-2.4,t,7,6)
+         // Wooden plugs over the screws at both ends.
+         for(const v of [26,h-26])for(const u of [.24,.76]){c.fillStyle='rgba(0,0,0,.42)';c.beginPath();c.arc((i+u)*w,(y+v)*k,7,0,7);c.fill();c.fillStyle='#e4e4e4';c.beginPath();c.arc((i+u)*w,(y+v)*k,5,0,7);c.fill()}
+         for(let q=1;q<5;q++)groove(c,Array.from({length:14},(_,m)=>[(i+q/5)*w+2.4*Math.sin(m*.9+q*2+i),(y+20+(h-40)*m/13)*k]),1.6,.55,1)
+         y+=h}
+     },{deep:.22}],
+     // Studs that stand up from the steel.
+     steel:[(c,s)=>{c.fillStyle='#464646';c.fillRect(0,0,s,s);swell(c,s,luck,12,.1);for(let i=0;i<8;i++)for(let j=0;j<8;j++)stud(c,(i+.25+(j%2)*.5)*s/8,(j+.5)*s/8,s*.022,.28,1)},{deep:.2,shade:.32}],
+     // A quilted cloth: each check a cushion, with the seams pulled in.
+     cloth:[(c,s)=>{
+       const w=s/8,d=c.createImageData(s,s);for(let y=0;y<s;y++)for(let x=0;x<s;x++){const u=(x/w)%1*2-1,v=(y/w)%1*2-1,puff=(1-u**6)*(1-v**6),weave=.05*Math.sin(x*1.57)*Math.sin(y*1.57),n=(y*s+x)*4;d.data[n]=d.data[n+1]=d.data[n+2]=255*max(0,min(1,.12+.8*puff**.6+weave));d.data[n+3]=255}
+       c.putImageData(d,0,0);swell(c,s,luck,18,.16,.05,.12)
+     },{deep:.26,shade:.42}],
+     // The ribs of a griddle.
+     iron:[(c,s)=>{
+       c.fillStyle='#1c1c1c';c.fillRect(0,0,s,s);const h=s/10
+       for(let j=0;j<10;j++)for(let i=-1;i<2;i++){const x=(i*.5+(j%2)*.25)*s;for(const u of i<0?[0,s]:[0])block(c,x+u+3,j*h+h*.17,s/2-6,h*.83,1,6,8)}
+     },{deep:.2}],
+     // Flour over boards, combed by a hand and by the wind.
+     flour:[(c,s)=>{
+       const d=c.createImageData(s,s);for(let y=0;y<s;y++)for(let x=0;x<s;x++){const a=2*PI/s,v=.6+.26*Math.sin(y*a*17+2.1*Math.sin(x*a*2)+.8*Math.sin(x*a*5+y*a*2))*(.65+.35*Math.sin(x*a*2+1)*Math.sin(y*a*3))+.1*Math.sin(x*a*3+y*a)*Math.sin(y*a*2),n=(y*s+x)*4;d.data[n]=d.data[n+1]=d.data[n+2]=255*v;d.data[n+3]=255}
+       c.putImageData(d,0,0);swell(c,s,luck,26,.22,.05,.14)
+       // Tracks of the cars before, side by side.
+       for(const u of [.2,.27,.66,.73])wrapped(c,s,()=>groove(c,Array.from({length:33},(_,m)=>[(u+.035*Math.sin(m/32*2*PI+u*9))*s,m/32*s]),9,.36,5))
+     },{deep:.24,shade:.4}]
+   }
+   const dry=surfaces.steel.clone();surfaces.dry=dry;surfaces.steel=wet(surfaces.steel,time);surfaces.iron=hot(surfaces.iron,time)
+   for(const k in deep)relief(surfaces[k],...deep[k])
+ }
  yield
  // A strip along the lap, from distance d0 to d1. `at(p, t)` is the place across
  // the road and the height over it, for t from 0 (left) to 1.
@@ -202,12 +244,14 @@ export function* grandprixSteps(loose){
  const show=(g,m,{cast=false,order=0,cut=true}={})=>{const o=new T.Mesh(g,m);o.receiveShadow=true;o.castShadow=cast;o.renderOrder=order;scene.add(o);if(cut)split(o,40);return o}
  const road=(p,off,over=0)=>kitchen.level(p,off,0,true)+over
  const ends=sections.map((s,i)=>[s[0],sections[i+1]?.[0]??length,s])
- for(const [d0,d1,[,,,kind]] of ends)show(strip(d0,d1,12,(p,t)=>{const o=(t*2-1)*p.half;return [o,road(p,o,.016)]},(o,d)=>[o/18+.5,d/18]),kind==='steel'?wet(surfaces.steel,time):kind==='iron'?hot(surfaces.iron,time):surfaces[kind])
+ for(const [d0,d1,[,,,kind]] of ends)show(strip(d0,d1,12,(p,t)=>{const o=(t*2-1)*p.half;return [o,road(p,o,.016)]},(o,d)=>[o/18+.5,d/18]),surfaces[kind])
 
  // ---- Along both edges: a painted curb, then sugar ------------------------------------------
  const curb=grain(mat(0xffffff,{roughness:.6,map:paint(64,256,(c,w,h)=>{
    c.fillStyle='#ecdcbc';c.fillRect(0,0,w,h);c.fillStyle='#b8432f';c.fillRect(0,0,w,h/2);c.fillStyle='#5a201850';c.fillRect(0,h/2-5,w,5);c.fillRect(0,h-5,w,5)
  })}),{scale:3,tone:.05,bump:.003})
+ // Rounded blocks, one red and one white, with a gap to rattle over.
+ relief(curb,(c,s)=>{c.fillStyle='#000';c.fillRect(0,0,s,s);for(const y of [0,s/2])block(c,3,y+4,s-6,s/2-8,1,16,14)},{deep:.13,size:128,shade:.4})
  const crystals=paint(512,512,(c,w,h)=>{
    // Sugar in soft heaps, with a few large crystals.
    c.fillStyle='#f2d6a4';c.fillRect(0,0,w,h)
@@ -215,6 +259,8 @@ export function* grandprixSteps(loose){
    for(let i=0;i<260;i++){const s=5+rand()*8;c.save();c.translate(rand()*w,rand()*h);c.rotate(rand()*3);c.fillStyle='#c9924e70';c.fillRect(1.5,2,s,s);c.fillStyle='#fff6e2';c.fillRect(0,0,s,s);c.restore()}
  })
  const sugar=mat(0xffffff,{map:crystals,roughness:.7})
+ // Heaps with lumps in them.
+ {const luck=lucky(5);relief(sugar,(c,s)=>{c.fillStyle='#777';c.fillRect(0,0,s,s);swell(c,s,luck,30,.5,.08,.2);for(let i=0;i<70;i++){const x=luck()*s,y=luck()*s,r=5+luck()*9,a=luck()*3;wrapped(c,s,()=>{c.save();c.translate(x,y);c.rotate(a);c.fillStyle='rgba(255,255,255,.5)';c.fillRect(-r/2-1,-r/2-1,r+2,r+2);c.fillStyle='#fff';c.fillRect(-r/2,-r/2,r,r);c.restore()})}},{deep:.12,size:256,shade:.3})}
  const suds=paint(512,512,(c,w,h)=>{
    c.fillStyle='#dfeef2';c.fillRect(0,0,w,h)
    for(let i=0;i<2600;i++){const x=rand()*w,y=rand()*h,r=2+rand()**3*24,g=c.createRadialGradient(x-r*.3,y-r*.3,r*.1,x,y,r);g.addColorStop(0,'#ffffffd0');g.addColorStop(.75,'#e4f3f780');g.addColorStop(.93,'#9fc3cf90');g.addColorStop(1,'#ffffff00');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
@@ -248,7 +294,7 @@ export function* grandprixSteps(loose){
    c.fillStyle=b;c.fillRect(0,0,w,h);c.fillStyle=a
    for(const x of [-w,0,w]){c.beginPath();c.moveTo(x,0);c.lineTo(x+w*.5,0);c.lineTo(x+w*1.5,h);c.lineTo(x+w,h);c.fill()}
  })})
- const chrome=mat(0xe9edf0,{metalness:1,roughness:.1}),copper=mat(0xc9794a,{metalness:.95,roughness:.28}),steel=surfaces.steel
+ const chrome=mat(0xe9edf0,{metalness:1,roughness:.1}),copper=mat(0xc9794a,{metalness:.95,roughness:.28}),steel=surfaces.dry
  const straws={red:straw('#c0452f','#f0e2c6'),teal:straw('#2f7d7c','#f0e2c6'),yellow:straw('#dd9a2c','#f0e2c6'),navy:straw('#5f7a3c','#f0e2c6')}
  const rail=[['red',0],['yellow',98],['chrome',203],['yellow',296],['navy',328],['red',411],['copper',455],['yellow',529],['teal',582],['red',663]].map(([m,d],i,all)=>[d,all[i+1]?.[1]??length,straws[m]??{chrome,copper}[m]])
  // The stretches of a barrier that stand: none where the way over the hob leaves.
