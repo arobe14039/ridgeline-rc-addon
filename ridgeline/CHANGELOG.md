@@ -1,10 +1,19 @@
 # Changelog
 
-## 1.223.0
+## 1.224.0
 
 **Parked on the podium, every vehicle**
 
 - The wheels of the best three stand still again, also on the ATV and on everybody else's vehicle.
+
+
+## 1.223.0
+
+**Red Rock Canyon Run, round 3.**
+
+- New shortcut: the Stamp Mill, a narrow tunnel through the rock that skips the High Trestle.
+- Three iron stamps slam down inside. Watch the red lamp, or be flattened.
+- The loose ore slows you down, so save a boost for it.
 
 ## 1.222.0
 
@@ -42,6 +51,8 @@
 **Kitchen shortcut: no more pull at its entrance**
 
 - The light steering help at the edge of the road now knows about shortcuts. It lets you turn in without a boost, and it no longer nudges the car the wrong way on the shortcut across the hob.
+
+
 
 ## 1.218.0
 
