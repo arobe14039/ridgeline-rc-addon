@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.227.0
+
+**Toybox Grand Prix: Sleepy Bear Pass, a shortcut with a risk.**
+
+- A padded runner now cuts straight over the bed, where the road goes round the edge. Arrows on the road and a yellow sign show the way in.
+- It is soft and slow. With a boost you come out about a second ahead. Without one you gain nothing, or lose up to a second and a half.
+- A giant teddy bear sleeps beside it under a patchwork blanket, and kicks in its sleep. Watch for its foot.
+
+## 1.226.0
+
+**Red Rock Canyon Run, round 3.**
+
+- New shortcut: the Stamp Mill, a narrow tunnel through the rock that skips the High Trestle.
+- Three iron stamps slam down inside. Watch the red lamp, or be flattened.
+- The loose ore slows you down, so save a boost for it.
+
+
 ## 1.225.0
 
 **Races: the controller kicks when something throws you into the air.**
