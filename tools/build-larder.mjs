@@ -1,7 +1,7 @@
 // Packs the Kitchen's groceries, crockery and toys into one mesh file and two
 // shared pictures, in the format tools/build-kitchen-scans.mjs writes.
 //   npm i meshoptimizer sharp @gltf-transform/core playwright
-//   node tools/build-larder.mjs <cache folder> [larder | hob]
+//   node tools/build-larder.mjs <cache folder> [larder | hob | toys]
 // Run it from a folder with those packages. It downloads what the cache lacks.
 // Sources:
 //   Google Scanned Objects (CC BY 4.0), YCB (CC BY 4.0), Poly Haven (CC0)
@@ -101,6 +101,37 @@ hob:{
  brasspan:[P,'brass_pan_01',640,2400,.34,.85],
  brasspot:[P,'brass_pot_01',760,2800,.34,.85],
  kitchentools:[G,'BIA_Cordon_Bleu_White_Porcelain_Utensil_Holder_900028',420,1200,.2,0]
+},
+// The Playroom's toys. tools/paint-playroom.py paints them afterwards.
+toys:{
+ taxi:[G,'CITY_TAXI_POLICE_CAR',460,1100,.35,0,{cut:[-9,9,-9,0],whole:true}],
+ police:[G,'CITY_TAXI_POLICE_CAR',460,1100,.35,0,{cut:[-9,9,0,9],whole:true}],
+ cargreen:[G,'CARSII',480,900,.35,0,{cut:[-9,.2,.25,9],whole:true}],
+ carred:[G,'CARSII',480,900,.35,0,{cut:[.25,9,.25,9],whole:true}],
+ caryellow:[G,'CARSII',480,900,.35,0,{cut:[-9,9,-9,0],whole:true}],
+ bus:[G,'SCHOOL_BUS',480,1300,.45,0],
+ roller:[G,'MINI_ROLLER',480,1500,.45,0],
+ fireengine:[G,'MINI_FIRE_ENGINE',520,1900,.45,0],
+ excavator:[G,'MINI_EXCAVATOR',520,1900,.45,0],
+ roadworks:[G,'ROAD_CONSTRUCTION_SET',620,2600,.45,0],
+ rings:[G,'STACKING_RING',420,1500,.4,0],
+ bear:[G,'STACKING_BEAR',460,1500,.45,0],
+ trainset:[G,'SORTING_TRAIN',560,2200,.45,0],
+ xylophone:[G,'OVAL_XYLOPHONE',520,1600,.4,0],
+ castle:[G,'CASTLE_BLOCKS',860,3600,.5,0],
+ robot:[G,'BUILD_A_ROBOT',560,2200,.5,0],
+ mushrooms:[G,'POUNDING_MUSHROOMS',480,1500,.5,0],
+ hammerbox:[G,'PUNCH_DROP',480,1300,.5,0],
+ sticks:[G,'TOWER_TUMBLING',460,1600,.45,0],
+ bowling:[G,'MONKEY_BOWLING',560,2600,.5,0],
+ speedboat:[G,'SPEED_BOAT',460,1400,.45,0],
+ woodplane:[G,'TURBOPROP_AIRPLANE_WITH_PILOT',560,2600,.5,0],
+ redplane:[G,'Air_Hogs_Wind_Flyers_Set_Airplane_Red',480,1400,.5,0],
+ trex:[G,'Dino_3',520,2200,.6,0],
+ triceratops:[G,'Dino_4',520,2200,.6,0],
+ teaset:[G,'TEA_SET',560,2400,.5,0],
+ basket:[G,'Threshold_Basket_Natural_Finish_Fabric_Liner_Small',560,1500,.85,0],
+ blocks:[G,'Wooden_ABC_123_Blocks_50_pack',760,0,.6,0]
 }}
 const set=process.argv[3]||'larder',list=lists[set]
 const agent={headers:{'User-Agent':'asset-build/1.0'}}
@@ -264,7 +295,7 @@ for(const [id,[source,name,pixels,triangles,rough,metal,{cut,whole}={}]] of Obje
  parts.push({id,tile:crop(m),mesh:normals(m,triangles<500?.5:.1),count})
 }
 // ---- One picture. Tallest first, on shelves; shorter ones fill what is left.
-const WIDE=set==='larder'?4096:2048,PAD=6,todo=[]
+const WIDE=set==='larder'?4096:set==='toys'?3072:2048,PAD=6,todo=[]
 for(const t of tiles.values()){
  const meta=await sharp(t.image,{limitInputPixels:false}).metadata(),[x0,y0,x1,y1]=t.box.map((v,k)=>Math.min(1,Math.max(0,v+(k<2?-.002:.002))))
  t.from={left:Math.floor(x0*meta.width),top:Math.floor(y0*meta.height)}

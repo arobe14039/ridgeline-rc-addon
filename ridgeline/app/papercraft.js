@@ -7,7 +7,10 @@ const {sin,cos,PI,atan2,hypot}=Math
 const TOPS=.5   // the lower half of the picture is the top of a sheet
 const colors=[0xe2632c,0x2f7d7c,0xf4b92e,0xc24a35,0x6b8440]
 
-export function papercraft({scene,mat,paint,rand,add,ground,shade}){
+// Folded cartons to jump over, with tape on their edges and arrows up the front.
+// jumps: {x, z, w, line, turn}: where it starts, its width and its outline as
+// [along, height]. `turn`: 0 along x, -PI/2 along z.
+export function cartons({mat,paint,rand,add,shade},jumps){
  // ---- Cardboard ---------------------------------------------------------------------
  const board=mat(0xffffff,{roughness:.9,map:paint(1024,512,(c,w,h)=>{
    c.fillStyle='#c18c54';c.fillRect(0,0,w,h)
@@ -20,15 +23,18 @@ export function papercraft({scene,mat,paint,rand,add,ground,shade}){
    c.fillStyle='#7c4124';for(const x of [.62,.7]){c.beginPath();c.moveTo(w*x,h*.1);c.lineTo(w*x+26,h*.2);c.lineTo(w*x+9,h*.2);c.lineTo(w*x+9,h*.36);c.lineTo(w*x-9,h*.36);c.lineTo(w*x-9,h*.2);c.lineTo(w*x-26,h*.2);c.fill()}
  })})
  const tape=mat(0x2a6fd0,{roughness:.6}),yellow=mat(0xf4b92e,{roughness:.75})
- const quad=(m,a,b,c,d,uv=[0,0,1,0,1,1,0,1])=>{
+ const flat=(m,turn,X,Z,a,b,c,d,uv=[0,0,1,0,1,1,0,1])=>{
    const g=new T.BufferGeometry(),p=[a,b,c,a,c,d],k=[0,1,2,0,2,3]
    g.setAttribute('position',new T.Float32BufferAttribute(p.flat(),3))
    g.setAttribute('uv',new T.Float32BufferAttribute(k.flatMap(i=>[uv[i*2],uv[i*2+1]]),2))
+   if(turn)g.translate(-X,0,-Z).rotateY(turn).translate(X,0,Z)
    g.computeVertexNormals();add(g,m,0,0,0)
  }
- for(const {x,z,w,line} of jumps){
+ for(const {x,z,w,line,turn=0} of jumps){
+   // Built along x, then turned about its start.
+   const quad=(m,...rest)=>flat(m,turn,x,z,...rest)
    const half=w/2,thick=.13,total=line.at(-1)[0]
-   shade(x+total/2,z,total+2.4,w+2.4)
+   turn?shade(x,z-sin(turn)*total/2,w+2.4,total+2.4):shade(x+total/2,z,total+2.4,w+2.4)
    for(let i=1;i<line.length;i++){
      const [a,p]=line[i-1],[b,q]=line[i],X=x+a,Y=x+b,s=half-.16
      // The sheet, a little wider than the box under it.
@@ -60,14 +66,29 @@ export function papercraft({scene,mat,paint,rand,add,ground,shade}){
      const X=x+v+s*.32;quad(tape,[X-.42,.03,z+k+.24],[X+.42,.03,z+k+.24],[X+.42,.03,z+k-.24],[X-.42,.03,z+k-.24])
    }
  }
-
- // ---- Lanes of tape on the worktop --------------------------------------------------------
+}
+// Painter's tape for the floor: strips with torn ends, and arrows.
+export function lanes({mat,add,rand}){
+ const tape=mat(0x2a6fd0,{roughness:.6}),yellow=mat(0xf4b92e,{roughness:.75})
+ const quad=(m,...points)=>{
+   const g=new T.BufferGeometry()
+   g.setAttribute('position',new T.Float32BufferAttribute([0,1,2,0,2,3].flatMap(i=>points[i]),3));g.setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,1,1,0,0,1,1,0,1],2))
+   g.computeVertexNormals();add(g,m,0,0,0)
+ }
  // A strip from one point to another, its ends torn at a slant.
  const strip=(m,x,z,X,Z,w=.3)=>{
    const l=hypot(X-x,Z-z),u=(X-x)/l,v=(Z-z)/l,h=w/2,t=.1*(rand()-.5)*w*8,y=.021
    quad(m,[x-v*h+u*t,y,z+u*h+v*t],[X-v*h,y,Z+u*h],[X+v*h+u*t,y,Z-u*h+v*t],[x+v*h,y,z-u*h])
  }
  const arrow=(x,z,a=0,s=1)=>{for(const k of [-1,1])strip(yellow,x-cos(a)*s*.9-sin(a)*k*s*.95,z-sin(a)*s*.9+cos(a)*k*s*.95,x,z,.34*s)}
+ return {tape,yellow,strip,arrow}
+}
+export function papercraft(kit){
+ const {scene,mat,rand,add,ground,shade}=kit
+ cartons(kit,jumps)
+ const {tape,strip,arrow}=lanes(kit)
+
+ // ---- Lanes of tape on the worktop --------------------------------------------------------
  for(const k of [-1,1])for(let x=8.4;x<13;x+=1.7)strip(tape,x,-69+k*(2.9+(13-x)*.16),x+1.05,-69+k*(2.9+(11.95-x)*.16))
  for(const k of [-1,1])for(let x=27;x<31;x+=1.7)strip(tape,x,-69+k*2.75,x+1.05,-69+k*2.75)
  arrow(10.6,-69);arrow(12,-69);arrow(28.6,-69);arrow(30,-69)

@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.121.1
+
+**A clean finish on The Widowmaker.**
+
+- The way home is a little shorter, so the finish is clear of the timber edge of the mud bog. Wide vehicles used to climb it at the line. This trial starts with an empty leaderboard.
+
+## 1.121.0
+
+**The Playroom is a real room now, in the same handmade look as the Kitchen and the Backyard.**
+
+- The bedroom around the track is built, not plain walls: painted hills and stars, two big windows with the evening sun, paper lanterns, string lights, toy cupboards, a workbench with car bodies on a pegboard, a tall bookcase and a red door.
+- The bed, bookcase, desk, chair, toy chest, lamp and bean bag are new and detailed.
+- Real wooden toys stand in groups on the floor: a building site, dinosaurs in front of their castle, skittles, a fire engine and a bus, trains. The parked cars are toy cars from 3D scans.
+- Four homemade cardboard jumps with blue tape and yellow arrows, two on the east side, one in the west and one in front of the door. They are not part of any timed race.
+- Two toy planes circle under the ceiling, and the wooden train has a proper engine.
+- Fixed: the headboard of the bed used to float at the far wall. It is on the bed now, and solid.
+
 ## 1.120.2
 
 **One absent friend no longer holds up a race.**
