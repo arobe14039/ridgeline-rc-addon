@@ -30,6 +30,8 @@ export const DRAFT={near:2,far:13,wide:1.7,time:2.6,grace:.35,fade:1.3}
 // landing, the button gets a drift ready instead.
 export const STUNT={height:.8,clear:.35,time:.42}
 const TRICK=.5
+// How much of its speed a car keeps when it lands on its wheels.
+const LANDING={air:.08,time:.3,keep:.95}
 const FULL=1.34
 
 // Strips on the road that boost every car that drives over them: distance round
@@ -47,13 +49,15 @@ export function stickFor(bend){
 export function createKart({random=Math.random}={}){
  let course=-1,bot=false
  let drift=null,left=0,strength=0,span=1,held=false,hop=0,air=0,trick=0,jumped=false,draft=0,wake=0,flipped=0,start=null,stall=0,snap=0,still=0,room=0,falls=0,tall=0,stunt=1,wish=0
+ // The speed it flies with, and for how long after the landing it still counts.
+ const flight={x:0,z:0,left:0}
  let news=[],pad=-1
  const say=(...row)=>{if(news.length<20)news.push(row)}
  function boost(seconds,power=1,why='boost'){
    if(seconds*power<left*strength*.8)return
    left=span=seconds;strength=power;say('boost',why,seconds)
  }
- function clear(){drift=null;left=strength=hop=air=trick=draft=wake=flipped=stall=snap=still=room=falls=tall=0;held=jumped=false;pad=-1;news=[]}
+ function clear(){drift=null;left=strength=hop=air=trick=draft=wake=flipped=stall=snap=still=room=falls=tall=0;held=jumped=false;pad=-1;news=[];flight.left=0}
  return {
    // Which track, and whether a computer drives.
    set(next,computer=false){if(next!==course)clear();course=next;bot=computer},
@@ -156,7 +160,18 @@ export function createKart({random=Math.random}={}){
          say('land',air)
        }
        air=0;jumped=false
-     }else air+=dt
+     }else{
+       air+=dt
+       if(air>LANDING.air){flight.x=v.x;flight.z=v.z;flight.left=LANDING.time}
+     }
+     // The belly scrapes the road after a big jump and would eat half the speed.
+     // Whoever lands on the wheels, on open road, keeps what the flight had.
+     if(grounded&&flight.left>0){
+       flight.left-=dt
+       const now=hypot(v.x,v.z),along=(v.x*flight.x+v.z*flight.z)/max(1,now),want=along*LANDING.keep
+       if(lost||stall||(c.gas??1)<0||up.y<.6)flight.left=0
+       else if(now>2&&now<want&&height(p.x+v.x/now,p.z+v.z/now,p.y)-height(p.x,p.z,p.y)<.6){const k=1+(want/now-1)*min(1,25*dt);v.x*=k;v.z*=k}
+     }
      // ---- Boost pads
      const list=pads[course]
      let on=-1

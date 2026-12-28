@@ -61,6 +61,28 @@ def pulses(n,phase,shape):
     """Sum a waveform written as a function of phase in turns."""
     return shape(phase%1)
 
+# Sounds that belong to one place in a course. `--spots` builds only these.
+def circle(x,lap=.7):
+    """Lay the end of a recording over its start, so that it loops."""
+    n=int(lap*SR);t=np.linspace(0,1,n);y=x[:-n].copy();y[:n]=y[:n]*np.sqrt(t)+x[-n:]*np.sqrt(1-t);return y
+def fire():
+    x=circle(load('opengameart/campfire-1'))
+    return x/np.sqrt(np.mean(x**2))+.35*spectrum(len(x),band(60,340,1))*(1+.3*slow(len(x),3))
+def paddling():
+    # The pool: water that laps at a rubber wall.
+    x=circle(load('opengameart/water_flow-2'));return ring(x,band(160,2600,1))*(1+.35*slow(len(x),.6))
+def sprinkler():
+    # The arm turns every 1.26 seconds and the jet passes by twice.
+    n=int(1.2566*6*SR);t=np.arange(n)/n*6
+    sweep=.45+.55*np.maximum(0,np.cos(TAU*t))**3+.3*np.maximum(0,np.cos(TAU*(t+.5)))**5
+    return spectrum(n,band(1700,8200,1))*sweep+.5*spectrum(n,band(500,1600,1))*sweep
+def crickets():
+    x=circle(load('opengameart/crickets-1'));return sosfiltfilt(butter(2,1500,'high',fs=SR,output='sos'),x)
+def spots():
+    print('spots')
+    for name,make in [('fire',fire),('pool',paddling),('sprinkler',sprinkler),('crickets',crickets)]:save('spot-'+name,level(make(),-24),'64k')
+if '--spots' in sys.argv:spots();sys.exit()
+
 # ---- Turning parts --------------------------------------------------------------------
 def shaft(revs,hz):
     n=int(round(revs*SR/hz));return n,np.arange(n)*revs/n
@@ -264,3 +286,4 @@ save('hits',np.concatenate(strip),'112k',wrap=False)
 # Added later: its own seed keeps every file above as it was.
 rng=np.random.default_rng(87);save('twostroke',level(twostroke()),'96k')
 print(sum(f.stat().st_size for f in out.iterdir())//1024,'KB')
+spots()

@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.140.0
+
+**The Backyard has sounds of its own.**
+
+- The campfire crackles, the pool laps, the sprinkler ticks round and crickets chirp in two corners. Each gets louder as you drive up and comes from the side it is on.
+- The cableway's wheels and the campfire's logs are cheaper to draw. They look the same.
+
+## 1.139.0
+
+**Big leaps are worth taking.**
+
+- In races, a car that lands on its wheels keeps its speed. Before, the big leaps on the race tracks could cost half of it.
+- The Pillow Leap in the Playroom, the River Leap in Red Rock and the Mound in the Backyard come down on longer slopes.
+- Toybox Grand Prix: a jack-in-the-box, a crane built of bricks and a carousel of toys stand outside the wide bends.
+
 ## 1.138.0
 
 **Landmarks on Red Rock Pass.**
