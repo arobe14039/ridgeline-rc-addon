@@ -1,5 +1,13 @@
 # Changelog
 
+## 9.9.9
+
+**Kitchen Grand Prix: the Hob heats up**
+
+- Heating rings glow through the road on the Hob, and popcorn flies out of the pot over the barrier.
+- A wobbly jelly slides across the end of the Chalk Straight. Drive into it on purpose: it throws you up for a stunt.
+- A big sieve dusts flour over the Flour Drifts.
+
 ## 1.232.0
 
 **Kitchen Grand Prix comes to life, round two**
