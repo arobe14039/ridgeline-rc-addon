@@ -49,6 +49,8 @@ export function jumpHeight(x,z){
 export const windmills=[[12,-73.6],[29,-73.6],[-21,-112],[52,-112],[-56,-58],[56,-44],[-20,-31],[17,-11],[56,2],[-19,9],[24,29],[-57,32],[-19,51],[60,58],[-56,72]]
 // Bubble wrap out of the parcels, to drive over: middle, size and turn.
 export const bubbleSheets=[{x:.6,z:6.5,w:8,d:5.6,a:.06},{x:50.4,z:14,w:7,d:5.6,a:-.32}]
+// Where wheels turn up flour: the hills, but not their bare corner.
+export const flourAt=(x,z)=>x> -54.7&&x< -23.3&&z> -46.7&&z< -3.3
 // A flour scoop left in the hills: its nose and the end of its handle.
 export const scoop={nose:[-47,-11.6],end:[-55.4,-5.2]}
 // The toaster between the flour and the potatoes. Its long side runs along z.
@@ -235,7 +237,7 @@ export const highRoad=x=>max(0,min(6.6,(26-abs(x))*.5))
 export const dishes=Array.from({length:16},(_,i)=>[32+.85*sin(i*.52),-23,9.2-i*.31,34-i*1.95,.235*(i+1)])
 export const pins=Array.from({length:12},(_,i)=>[-52+i*2.26,5+.8*sin(i),.102+(i%4)*.009])
 export const fruit=[[26,-1],[31,6],[36,-3],[40,4],[44,-1],[48,8],[52,1],[54,-7],[-54,-1],[-25,-5]]
-export const bowls=[[-51,-48,4.5,4.8],[-30,-48,3.8,4],[-54,19,4.5,4.8],[53,-49,4.5,4.8],[53,27,4,4.2]]
+export const bowls=[[-47,-50.6,4.5,4.8],[-30,-48,3.8,4],[-54,19,4.5,4.8],[53,-49,4.5,4.8],[53,27,4,4.2]]
 export const jars=[[-20,-27],[-15,-29],[-10.4,-27],[10.8,-28],[16,-29],[21,-27],[-25,13],[25,13],[-21,54],[25,51],[-38,44],[-39,65],[-48,89],[18,74],[36,63],[36,77],[10,54]]
 export const towers=[[-19,-47,0],[-8,-48,1],[4,-47,2],[16,-48,0],[-5,-29,2],[5,-29,1],[-12,94,0],[3,94,2],[18,94,1],[44,54,0],[44,86,2]]
 export const cookies=[[-30,74,3],[-2,74,4],[12,74,2],[-29,94,5],[-42,51,3],[33,52,4],[34,87,4],[-52,76,2]]

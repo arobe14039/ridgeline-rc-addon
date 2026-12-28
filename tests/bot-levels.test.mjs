@@ -25,3 +25,15 @@ test('each level is clearly quicker than the one before',()=>{
    for(const i of [1,2])assert.ok(times[i]<times[i-1]*(1-step),tracks[course].name+' '+levels[i])
  }
 })
+
+test('no car of a cup is a wrong choice: the same driver is about as fast in each',()=>{
+ for(const [cup,course] of [[0,5],[0,7],[1,5]]){
+   const times=cups[cup].cars.map(car=>{
+     const [bot]=recruit(1,[car],{names:[],cars:[]},()=>.4),f=createField({course,laps:2,level:2,bots:[{...bot,id:1,slot:0,car,skill:1}]});f.go()
+     for(let i=0;i<300/STEP&&f.field[0].time===null;i++)f.step()
+     return f.field[0].time??Infinity
+   })
+   const slow=Math.max(...times),quick=Math.min(...times)
+   assert.ok(slow/quick<1.035,cups[cup].name+' on course '+course+': '+times.map(t=>t.toFixed(1)).join(' '))
+ }
+})
