@@ -1,5 +1,13 @@
 # Changelog
 
+## 9.9.9
+
+**Hear them coming.**
+
+- The oranges, robot mowers, tumbleweeds and tin robots that cross the race tracks can be heard as you come near, on the side they come from. They are red dots on the small map.
+- Backyard Supercross: a row of nodding sunflowers in clay pots outside Flowerpot Bend, and supper on a smoking grill beside the Decking.
+- Red Rock Canyon Run: eagles circle over their nest on a needle of rock at Eagle Bend, and the waterfall falls in white strands instead of one flat sheet.
+
 ## 1.145.0
 
 **Watch the road.**

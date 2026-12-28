@@ -1754,6 +1754,7 @@ function hud(){
  for(const r of runways[course]){m.save();m.translate(r.x,r.z);m.rotate(-r.a);m.fillRect(-RUNWAY.width/4,-RUNWAY.length/2,RUNWAY.width/2,RUNWAY.length);m.restore()}
  for(const ghost of trials.ghosts)marker(m,ghost.x,ghost.z,'#a9e8ff',1)
  if(!trials.active)for(const {course:c,gates:[g]} of events)if(c===course)marker(m,g.x,g.z,'#ff893e',1)
+ if(race)for(const h of things.crossing)marker(m,h.x,h.z,'#ff4d3d',1.7)
  const hoop=race&&racing.next
  if(hoop)marker(m,hoop.x,hoop.z,'#fff6e6',1.4)
  if(trials.next)marker(m,trials.next.x,trials.next.z,'#fff6e6',1.4)
@@ -2230,7 +2231,7 @@ function frame(now){
  }
  const physicsMs=performance.now()-stepStart
  truth=stepStart-accumulator*1000
- sound.update(sim,{low,course,dt,cam,spots:stages[course]?.spots,impact,hit:struck,loaded:rescue.loaded,attached:rescue.attached},panel.open||atlas.open||touring||!!arrival)
+ sound.update(sim,{low,course,dt,cam,spots:race&&things.crossing.length?[...stages[course]?.spots??[],...things.crossing]:stages[course]?.spots,impact,hit:struck,loaded:rescue.loaded,attached:rescue.attached},panel.open||atlas.open||touring||!!arrival)
  const parked=!!arrival||panel.open||atlas.open||touring||driver.open||account.open||$('performancePanel').open||race&&(racing.staged||racing.watching!==null)
  rumble.update(dt,seatPad,parked?null:sim,{low,course,impact,hit:struck,brake,reel,loaded:rescue.loaded,attached:rescue.attached,fx:race?things.effects.left:undefined})
  if(race){
