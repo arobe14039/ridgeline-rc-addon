@@ -1,9 +1,17 @@
 # Changelog
 
-## 1.211.0
+## 1.212.0
 
 - Race items rebuilt in finer detail: the monster tire, shock spring, robot vacuum, rocket, rubber band, magnet, nitro can, transmitter and wind-up mouse. Their buttons show the new models.
 - What crosses the race tracks is new too: a tin robot with a gauge and coil arms, a robot mower with headlights, and a finer tumbleweed.
+
+## 1.211.0
+
+**Red Rock Canyon Run, round 2.**
+
+- An iron bucket full of ore swings over the High Trestle. Time it, or go round it.
+- Iron gratings in the deck show the gorge and the white water far below.
+- A giant cactus sheriff waves the checkered flag at the end of Main Street and lifts his hat when you come by.
 
 ## 1.210.0
 
