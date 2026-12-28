@@ -81,7 +81,7 @@ export function* backyardSteps(props){
      s.fragmentShader=s.fragmentShader.replace('#include <metalnessmap_fragment>',`roughnessFactor*=mix(.42,1.,smoothstep(.012,.09,vColor.r));
      #include <metalnessmap_fragment>`)
    }
-   earth.customProgramCacheKey=()=>'yard-earth'
+   earth.customProgramCacheKey=()=>'yard-earth';earth.name='ground'
  }
  for(const tile of tiles(terrain,yardCells,true)){
    const part=new T.Mesh(tile,earth);coarseShadow(part)
