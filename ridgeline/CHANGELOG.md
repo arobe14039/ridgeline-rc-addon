@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.167.1
+
+- **Offroad trials now save your time with every motor.** With a Modified or Insane motor you got a medal, but the time was thrown away. Race laps and ring runs with those two motors are still just for fun.
+- If the game updates while you play trials, the page now picks the update up between two runs. Before, it could time a run on a layout that the server no longer had, and that time was lost.
+- When a trial's layout has changed since your last run, it says so and shows your old best time, instead of "no best yet".
+- An older time from your account can no longer replace a newer one on your device.
+
 ## 1.167.0
 
 **Real sounding bubble wrap and tire slides.**
