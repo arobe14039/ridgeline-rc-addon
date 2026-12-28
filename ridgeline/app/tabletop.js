@@ -312,3 +312,12 @@ export function kitchenGrip(x,z){
  if(Math.abs(x)<1.91&&z< -3&&z> -19)return 1.05
  return 1
 }
+
+// A run of toy dominoes beside the paddock strip: [x, z, height, turn]. Each is a
+// little taller than the last, so a tap on the first brings down the biggest.
+export const dominoes=[]
+for(let i=0,x=2.6,h=1.4;i<20;i++){
+ const z=36.3+.55*sin(i*.5),slope=.55*.5*cos(i*.5)/(h*.46)
+ dominoes.push([x,z,h,PI/2-Math.atan2(slope,1)])
+ x+=h*.46;h*=1.045
+}

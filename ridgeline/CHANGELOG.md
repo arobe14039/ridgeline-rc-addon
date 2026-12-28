@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.135.1
+## 1.136.1
 
 **Fences and walls you can bump into.**
 
@@ -8,6 +8,13 @@
 - A ball that already lies in the soccer net does not count as a new goal when somebody nudges it.
 - Two players on one screen share the soccer board, and it switches between feet and meters with your setting.
 - In the Flight Cup the right stick throws balloons ahead, because the left stick flies the plane. On low phone screens the item stands clear of the news and the gauges.
+
+## 1.136.0
+
+**Dominoes in the Kitchen, and nothing hides your car.**
+
+- Twenty painted dominoes stand beside the paddock strip, each a little taller than the last. Tap the smallest and the whole run goes down. They stand up again once everybody has driven off.
+- On every course, loose things right behind your car turn see-through, so the car is always in view.
 
 ## 1.135.0
 

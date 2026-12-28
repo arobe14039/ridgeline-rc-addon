@@ -4,7 +4,7 @@
 import {giants as workbench} from './lab.js'
 import {noseOf,tailOf} from './tuning.js'
 import {anchors} from './shared.js'
-import {cupPath,jars,cookies,windmills,scoop} from './tabletop.js'
+import {cupPath,jars,cookies,windmills,scoop,dominoes} from './tabletop.js'
 import {runways,RUNWAY} from './rings.js'
 import {byCourse,beside as offTrial} from './stages.js'
 import {rallyPath,rallyPosts,rallyGap,beside as lateral} from './rally.js'
@@ -51,7 +51,9 @@ const kitchen=[
  }),
  // Last, so the other objects keep their numbers. `size` is the half height.
  ...looseFruit.map(([kind,x,z],i)=>({kind,scan:true,x,z,turn:i*1.7,size:fruitSize[kind],lift:fruitSize[kind],mass:.12,core:0,friction:.6,shapes:[['sphere',[fruitSize[kind]],[0,0,0]]]})),
- ...larder,...eggs
+ ...larder,...eggs,
+ // They stand up again by themselves, `again` seconds after everybody has left.
+ ...dominoes.map(([x,z,h,turn],i)=>({kind:'domino',x,z,turn,tint:i%5,h,w:h*.52,d:h*.17,again:20,mass:.03*h**3*.35,core:0,friction:.25,shapes:[['box',[h*.26,h/2,h*.085],[0,h/2,0]]]}))
 ]
 const playroom=[
  ...cones.map(([x,z])=>cone(x,z,1.5,'bigcone')),
