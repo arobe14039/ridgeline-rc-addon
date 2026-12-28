@@ -1933,7 +1933,7 @@ try{autoGas=localStorage.getItem(storage+'autoGas')!=='off'}catch{}
 try{kart.edge=localStorage.getItem(storage+'edgeHelp')!=='off'}catch{}
 // What the kart layer has just done: sounds, sparks and a word on the screen.
 let popAt=0,crunchAt=0   // bubble wrap and cereal
-let hinted=0,bumpAt=0,parade=0,sentLook='0,0,0'
+let hinted=0,bumpAt=0,parade=0,turnTo=0,counting=null,sentLook='0,0,0'
 // On the podium a car is parked, whatever it still does on the road: straight front
 // wheels that stand still, an upright body and springs under its own weight.
 function standStill(rig,body,spin){
@@ -2467,13 +2467,22 @@ function frame(now){
  sound.music?.(race&&racing.on&&!racing.staged&&!arrival,course,race&&racing.last)
  rescue.draw(scene,sim,dt,others)
  if(!input.look&&drag===null&&abs(speed)>.1){orbit*=Math.exp(-dt*3);if(!input.nod)tilt*=Math.exp(-dt*3)}
- if(showing){orbit=2.45+.95*sin(now*.00012);tilt=0}
- else if(race&&!winged()&&racing.until>0){
+ // The browser says the time a little early or late in each frame, which showed as a
+ // shiver. So the count runs with the picture and is only corrected slowly.
+ const until=race?racing.until:null
+ counting=!(until>0)?null:counting===null||abs(counting-dt-until)>.15?until:counting-dt+(until-counting+dt)*min(1,dt*3)
+ if(showing){
+   const side=2.45+.95*sin(now*.00012)
+   // From the lap of honour on to the results in one move.
+   if(parade)turnTo=atan2(sin(parade-side),cos(parade-side))
+   turnTo*=Math.exp(-dt*1.8);orbit=side+turnTo;tilt=0
+ }
+ else if(race&&!winged()&&counting!==null){
    // Swings round to behind the car while the lights count down.
-   const k=max(0,min(1,(racing.until-1.2)/3.1));orbit=2.8*k*k*(3-2*k)
+   const k=max(0,min(1,(counting-1.2)/3.1));orbit=2.8*k*k*(3-2*k)
  }
  // A lap of honour, seen from all sides.
- if(race&&racing.over&&!showing&&!winged()&&racing.watching===null)orbit=(parade+=dt*min(.6,parade*.8+.1));else parade=0
+ if(race&&racing.over&&!showing&&!winged()&&racing.watching===null)orbit=(parade+=dt*min(.6,parade*.8+.1));else{parade=0;if(!showing)turnTo=0}
  const inverted=sim.q.x**2+sim.q.z**2>.46
  // The camera floats behind the vehicle. In the air it keeps its direction, so
  // a flip or spin plays out in view.

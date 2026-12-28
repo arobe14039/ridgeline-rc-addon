@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.241.0
+## 1.243.0
 
 **Every menu redesigned around the controller**
 
@@ -15,6 +15,20 @@
 - Credits, Terms and Privacy open inside the game with a controller.
 - In Chrome and Edge the first controller press can start the sound. Firefox and Safari still need one click or key press.
 
+## 1.242.0
+
+**Calmer race camera at the start and finish**
+
+- The camera no longer shivers while it swings round your car in the countdown.
+- After the finish it glides on to the results. Before, it jumped to another side.
+- Beside an island it stays on its side when the car crosses over, and takes its time to the other side.
+
+## 1.241.0
+
+**Red Rock Canyon Run: no speed pads in the shortcut.**
+
+- The Stamp Mill tunnel has no boost pads any more. Its loose ore no longer slows you down either: it is short, and the iron stamps are the risk.
+
 ## 1.240.0
 
 **Two new offroad trials on Red Rock Pass**, both in Geyser Basin, with times, ghosts, leaderboards and medals.
@@ -25,7 +39,6 @@
 ## 1.239.0
 
 - Backyard Supercross: the speed pad in the Veg Patch shortcut is gone. Bring your own boost: about a second quicker with one, more than two seconds slower without.
-
 
 ## 1.238.0
 
