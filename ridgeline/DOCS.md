@@ -302,6 +302,10 @@ Every land vehicle drifts. Turn and tap **Space**, **Xbox A** or **Drift**, then
 
 Trucks, Jeeps and the ATV drift in 4H once they are rolling. In 4L, at a crawl and on steep faces the same button only brakes, and the touch **Drift** button is hidden in 4L.
 
+## Body movement
+
+Cars, trucks and the ATV lean out of bends, squat when you accelerate, dive when you brake and dip on landings, and the antenna whips along. The dirt bike leans by itself and only squats, dives and dips. This is for looks: it changes nothing about how a vehicle drives, and at a crawl it stays calm.
+
 ## Trucks in 4H and 4L
 
 In free roam and in time trials on the circuits, the trucks and Jeeps reach twice the speed in 4H that they have in offroad trials. Shift to **4L** with G or Xbox X for rocks, ledges and careful work: 4L is slow everywhere. Reverse is no faster than before. Offroad trials keep the slower 4H, because their obstacles and medal times are made for it.
