@@ -2,8 +2,9 @@
 // Graphics, volume and text size belong to the device and stay there. Shared by
 // the browser and the server. No DOM imports.
 import {events} from './trials.js'
+import {KEY as nuts,joined} from './treasure.js'
 export const MAX_SAVES=600,MAX_VALUE=4096,MAX_SAVE=600000
-const single=['driverId','rig','ridgeline.speedUnit','autoGas','rumble','raceMusic','raceBots','weather','lightning']
+const single=['driverId','rig','ridgeline.speedUnit','autoGas','rumble','raceMusic','raceBots','weather','lightning',nuts]
 export const kept=key=>single.includes(key)||/^(build|diffs|race|trial|garage:old|garage:v1):[\w:-]{1,60}$/.test(key)
 const read=text=>{try{return JSON.parse(text)}catch{return null}}
 const current=run=>run?.time>0&&run.version
@@ -14,6 +15,8 @@ export function savable(key,value){
 }
 // The better of two values for one key. `fresh` is a device new to the account.
 export function merge(key,old,next,fresh){
+ // Golden nuts found on either device stay found.
+ if(key===nuts)return joined(old,next)
  if(!key.startsWith('trial:'))return fresh||key==='driverId'?old:next
  const a=read(old),b=read(next),version=events.find(e=>String(e.id)===key.split(':')[1])?.version
  // A time from an older layout of the track counts for nothing.

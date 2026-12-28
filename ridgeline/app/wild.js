@@ -39,6 +39,11 @@ const gear=[
  ['oldcan',1.6,2.35,.75,.4,0,0],['oldcan',2.1,2.5,.7,2.4,0,0],['oldcan',-2.3,1.9,.75,4,0,0]
 ]
 export const fire={x:camp.x,z:camp.z}
+// What can be heard where it stands: water at the spring, the fire, insects in the heat.
+export const wildSounds=[
+ {x:spring.x,z:spring.z,sound:'creek',reach:30,level:.45},{x:fire.x,z:fire.z,sound:'fire',reach:30,level:.45},
+ {x:58,z:40,sound:'cicadas',reach:52,level:.16},{x:-58,z:-22,sound:'cicadas',reach:52,level:.16},{x:30,z:168,sound:'cicadas',reach:56,level:.16}
+]
 // Poles for the string lights, the signpost by the start and paper windmills
 // beside the jumps, all [x, z, radius, height]. Drawn by outpost.js.
 export const poles=[[-17,23.5,.17,5.4],[-22.7,24.1,.17,6],[-27,20.5,.17,6.6],[-27.6,14.8,.17,6.8],[-24,10.5,.17,7],[-18.3,9.9,.17,6.8]]

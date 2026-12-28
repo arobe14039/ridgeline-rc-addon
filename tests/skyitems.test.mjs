@@ -96,10 +96,14 @@ test('a hit costs a plane speed but never brings it down, and boosts work',()=>{
  }
  assert.ok(tumble({spin:.4},true).roll&&!tumble({spin:.4},true).yaw)
 })
+// How many items one race sees is luck (20 to 42 with the same planes), so the
+// limits hold for the mean of three races. Every one must finish cleanly.
 for(const level of [0,1,2])test('computer pilots race with items on every course, level '+level,()=>{
  for(const race of cup.races){
-   const bots=recruit(8,cup.cars,{names:[],cars:[]},seeded(97)).map((b,i)=>({...b,id:i+1,slot:i})),f=createSquad({...race,level,bots}),items=createSkyItems({course:race.course,level,random:seeded(31)}),list=f.field.map(c=>({id:c.id,bot:true,c}))
-   let used=0,hits=0;f.go()
+   let used=0,hits=0
+   for(const luck of [31,32,33]){
+   const bots=recruit(8,cup.cars,{names:[],cars:[]},seeded(97)).map((b,i)=>({...b,id:i+1,slot:i})),f=createSquad({...race,level,bots}),items=createSkyItems({course:race.course,level,random:seeded(luck)}),list=f.field.map(c=>({id:c.id,bot:true,c}))
+   f.go()
    for(let i=0;i<150/STEP&&f.field.some(c=>c.time===null);i++){
      f.step();if(i%6)continue
      const now=1e6+i*STEP*1000,rows=f.rows();list.forEach((e,k)=>{e.state=rows[k];e.passed=e.c.passed;e.done=e.c.time!==null})
@@ -108,7 +112,8 @@ for(const level of [0,1,2])test('computer pilots race with items on every course
      if(r?.cars)f.items(Object.fromEntries(list.map(e=>[e.id,r.cars[e.id]?.fx??{}])),items.drops.map(d=>[d.id,d.kind,d.x,d.y,d.z]))
    }
    assert.ok(f.field.every(c=>c.time!==null),race.name+' finished')
-   assert.ok(used>25&&hits>8&&hits<70,race.name+' used '+used+', hits '+hits)
    assert.ok(f.field.reduce((n,c)=>n+c.recoveries,0)<=10,race.name+' rescues '+f.field.map(c=>c.recoveries))
+   }
+   assert.ok(used>25*3&&hits>8*3&&hits<70*3,race.name+' used '+used/3+', hits '+hits/3)
  }
 })

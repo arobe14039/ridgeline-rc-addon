@@ -289,6 +289,13 @@ for(const {x,z,a,h} of cartons){
  box('card',x,z,7,5.4,g-.6,g+h,{a});box('card',...place(6.6),6.4,8.2,0,end(10.6),{y2:g+h+.02,a,thick:.2,mark:'arrow'});box('card',...place(-6.6),6.4,8.2,0,end(-10.6),{y2:g+h+.02,a:a+PI,thick:.2,mark:'arrow',tint:1})
 }
 for(const [x,z,w,d,h,a,up] of [[-27,-41,4.6,3.6,3.2,.5,0],[-26.6,-41.2,3.2,2.8,2.1,1.1,3.2],[-22.4,-39.8,3.4,3,2.4,-.4,0],[27,-38,4.4,3.4,3,-.3,0]]){const g=relief(x,z);box('card',x,z,w,d,g+up-(up?0:.4),g+up+h,{a,mark:up?'up':'box'})}
+// The foot plate of the hand truck lies in the grass. garden.js draws it.
+box('lane',-86.3,-1.5,5.2,9,-.3,.6)
+// Split logs by the chopping block: across, along, heading, length and how far
+// each has rolled over. garden.js draws them.
+export const block={x:90.6,z:71.5,r:4.3,h:5.2}
+export const splits=[[-6.6,1.2,.5,5.6,2.5],[-7.6,4.4,.9,5,.1],[-5.4,6.8,2.4,5.4,2.1]]
+for(const [u,v,a,l] of splits)log('lane',block.x+u,block.z+v,1.2,l,{a:a+PI/2,y:relief(block.x+u,block.z+v)+.08})
 // The skittle lane and the timbers along it. skittles.js draws both.
 box('lane',alley.x,(alley.from+alley.to)/2,alley.half*2,alley.from-alley.to,-.2,alley.top)
 for(const s of [-1,1])box('lane',alley.x+s*(alley.half+alley.rail/2),(alley.line+alley.to)/2,alley.rail,alley.line-alley.to,-.4,1.14)
@@ -314,7 +321,7 @@ const legs=(u,v)=>[[-u,-v],[u,-v],[-u,v],[u,v]]
 export const scenery=[
  ...gnomes.map(([x,z,s])=>({scan:'gnome',x,z,s:6.8*s,r:1.35*s,h:6.8*s,a:s<1?0:atan2(-x,-z)})),
  ...lanterns.map(([x,z],i)=>({scan:'lantern',x,z,s:4.6,r:.75,h:3.4,a:i})),
- ...[[-28,69,2.6],[28,69,2.6],[-17,-14,1.9],[18,-13,1.9]].map(([x,z,r],i)=>({scan:'plant',x,z,s:r*3.9,r:r*.95,h:r*2,a:i*1.7})),
+ ...[[-28,69,2.6],[28,69,2.6],[-17,-14,1.9],[18,-13,1.9]].map(([x,z,r],i)=>({scan:'plant',x,z,s:r*3.9,r:r*.97,h:r*2,a:i*1.7,at:[[r*.27,r*.46]]})),
  ...[[-28,96,2.9],[43,93,2.9]].map(([x,z,r],i)=>({scan:'ivy',x,z,s:r*7,r:r*.95,h:r*3,a:i*2})),
  // Patio: two chairs, a table, a gas bottle and a tool chest.
  ...[[-20,88,.5],[-9,91,-.3]].map(([x,z,a])=>({scan:'chair',x,z,y:0,s:20.4,a:a+PI,at:legs(5.6,6),r:.4,h:9.5})),
@@ -329,7 +336,7 @@ export const scenery=[
  {scan:'hose',x:-20,z:98.6,y:14,s:13.5,a:PI},{scan:'aircon',x:-36,z:97.4,y:9.5,s:19,a:PI},{scan:'walllamp',x:-10,z:99,y:33,s:9.5,a:PI},
  // Left against the house and the fence.
  {scan:'broom',x:-14.5,z:97.3,y:0,s:33,a:PI,rx:-.07,r:.4,h:30,at:[[-3,0],[0,0],[3,0]]},{scan:'boots',x:-10.6,z:96.4,y:0,s:8.8,a:PI+.3,r:1.6,h:8,at:[[-1.9,0],[1.9,0]]},
- {scan:'dogbowl',x:30.5,z:79,y:0,s:8.2,a:.4,r:2,h:2,at:[[-2,0],[2,0]]},
+ {scan:'dogbowl',x:30.5,z:79,y:0,s:8.2,a:.4,r:2.3,h:2,at:[[-1.9,0],[1.9,0]]},
  {scan:'bench',x:93.8,z:-54,s:27.6,a:-PI/2,at:[[-12.5,-3],[-12.5,3],[12.5,-3],[12.5,3]],r:1.4,h:20},{scan:'felthat',x:93.4,z:-48,y:12.2,s:8.4,a:.7},
  {scan:'ladder',x:-93.5,z:-20,s:31,a:1.25,at:legs(10,4.5),r:.8,h:26},{scan:'handtruck',x:-91.6,z:-2,s:33,a:PI/2,at:[[-5,0],[0,0],[5,0]],r:3,h:32},
  {scan:'planter',x:-66,z:94.2,s:29.8,a:PI,at:[[-11,0],[-5.5,0],[0,0],[5.5,0],[11,0]],r:5.5,h:10.5},{scan:'planter',x:94.2,z:47,s:29.8,a:-PI/2,at:[[-11,0],[-5.5,0],[0,0],[5.5,0],[11,0]],r:5.5,h:10.5},
@@ -359,8 +366,6 @@ export const hoopHalf=2.5
 // big tree and a post by the east fence.
 export const windmills=[[-38,67],[38,66.5],[-80,86],[-82,-70],[14,-92],[92,-32],[-92,38],[52,93]]
 export const washPost={x:91.5,z:64}
-// Where the firewood is split: a slice of trunk with the hatchet in it.
-export const block={x:90.6,z:71.5,r:4.3,h:5.2}
 const beside=(x,z,a,u,v=0)=>[x+cos(a)*u+sin(a)*v,z-sin(a)*u+cos(a)*v]
 export const bannerPosts=[-1,1].map(s=>[4,25+s*(laneHalf+1.8)])
 // Two steps up to the back door.
@@ -384,17 +389,24 @@ export const yardSounds=[
  {x:sprinkler.x,z:sprinkler.z,sound:'sprinkler',reach:26,level:.3},
  {x:76,z:84,sound:'crickets',reach:46,level:.4},{x:-84,z:-78,sound:'crickets',reach:46,level:.4}
 ]
+// Thin things that lie or lean along a line, as a row of posts.
+const row=(ax,az,bx,bz,r,h)=>{const n=ceil(hypot(bx-ax,bz-az)/(r*1.6));return Array.from({length:n+1},(_,i)=>[ax+(bx-ax)*i/n,az+(bz-az)*i/n,r,h])}
 export const yardPosts=[
- [fire.x,fire.z,fire.r+.5,1.5],...fire.sticks.map(([a,far])=>[fire.x+cos(a)*far,fire.z+sin(a)*far,.12,1.6]),
+ // Bars between the feet of the patio chairs, the lid that leans on the bin, the drainpipe.
+ ...row(-19.8,82.4,-25.7,88.7,.5,1.3),...row(-13.4,87.4,-19.6,93.7,.5,1.3),...row(-13.2,87.8,-5.1,87.7,.42,1.3),
+ ...row(-92.4,20.8,-84.2,18.5,.55,13),[-43,97,1.2,60],
+ // Feet of the two urns, corners of the compost bags, wheels of the hand truck.
+ [-27.1,96.5,2.45,2.2],[43.5,91.9,2.45,2.2],[36.4,-72.7,2.2,3],[22.3,-73.4,1.2,2],[28.4,-82.7,1.5,13],[25.5,-78.6,.8,3],[-96.2,2.5,1,4],[-96.4,-6.6,.9,4],
+ ...fire.sticks.map(([a,far])=>[fire.x+cos(a)*far*.84,fire.z+sin(a)*far*.84,.12,2]),
+ [fire.x,fire.z,fire.r+.85,1.5],...fire.sticks.map(([a,far])=>[fire.x+cos(a)*far,fire.z+sin(a)*far,.12,1.6]),
  ...netPosts,
  // The board behind the skittles, and the legs of the chalkboard.
- ...Array.from({length:9},(_,i)=>[alley.x+(i-4)*1.04,alley.to-.5,.3,3]),...[-1,1].map(s=>[...beside(alleyBoard.x,alleyBoard.z,alleyBoard.a,s*2.6),.2,6.5]),
+ ...Array.from({length:9},(_,i)=>[alley.x+(i-4)*1.04,alley.to-.5,.3,3]),...row(...beside(alleyBoard.x,alleyBoard.z,alleyBoard.a,-2.6),...beside(alleyBoard.x,alleyBoard.z,alleyBoard.a,2.6),.24,6.5),
  ...scenery.filter(o=>o.r).flatMap(({x,z,a=0,r,h,at=[[0,0]]})=>at.map(([u,v])=>[...beside(x,z,a,u,v),r,h])),
- // The roots stand out at the foot.
- ...trees.flatMap(({x,z,r})=>[[x,z,r,60],[x,z,r*1.3,2.6]]),
+ ...trees.map(({x,z,r})=>[x,z,r,60]),
  ...hoops.flatMap(([x,z,a])=>[-1,1].map(s=>[...beside(x,z,a,s*hoopHalf),.1,4.4])),
  ...bannerPosts.map(([x,z])=>[x,z,.32,7.4]),
- ...windmills.map(([x,z])=>[x,z,.17,8]),[washPost.x,washPost.z,.9,38],[block.x,block.z,block.r,block.h],
+ ...windmills.map(([x,z])=>[x,z,.17,8]),[washPost.x,washPost.z,.9,38],[block.x,block.z,block.r,block.h],[block.x,block.z,block.r*1.14,1.5],
  ...pumpkins.map(({x,z,r})=>[x,z,r*.92,r*1.4])
 ]
 
@@ -431,6 +443,12 @@ for(const o of pieces)if(!leaning(o)){
    return abs(u)>=side||abs(v)>half?NONE:o.y+sqrt(side*side-u*u)
  })
 }
+// Roots run out from the foot of a tree, in the shape garden.js draws.
+export const rootAt=(x,a)=>.16+.75*max(0,cos(a*5+x+.5*sin(a*2)))**3
+for(const t of trees)zone(t.x,t.z,t.r*2,(x,z)=>{
+ const u=x-t.x,v=z-t.z,d=hypot(u,v)/t.r-1.03,spread=rootAt(t.x,atan2(v,u))
+ return d>=spread?NONE:relief(t.x,t.z)+(d<=0?3:min(3,-2.6*Math.log(d/spread)))
+})
 // Inflated ring round the pool, flat floor inside.
 zone(pool.x,pool.z,pool.r+pool.tube,(x,z)=>{
  const d=hypot(x-pool.x,z-pool.z)-pool.r

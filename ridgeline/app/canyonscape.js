@@ -13,8 +13,8 @@ import {openLarder} from './larder.js'
 import {airClock} from './clutter.js'
 import {trafficCone} from './pantry.js'
 import {split} from './cull.js'
-import {trackKit,curve} from './trackkit.js'
-import {dig,billboard,oreTrain} from './canyonprops.js'
+import {trackKit,curve,puffs} from './trackkit.js'
+import {dig,billboard,oreTrain,eagles} from './canyonprops.js'
 import {layout,sections,pillar,mine,trestle,river,stream,lake,bank,gorge} from './canyonprix.js'
 const {abs,min,max,sin,cos,hypot,PI,floor,round,atan2,exp}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),ease=x=>clamp(x)**2*(3-2*clamp(x))
@@ -234,7 +234,12 @@ export function* canyonSteps(loose){
    for(let i=0;i<16;i++){const x=rand()*w,y=rand()*h,r=30+rand()*60;wrap(()=>{c.fillStyle=i%2?'#2f838b60':'#62b8ac50';c.beginPath();c.ellipse(x,y,r*.5,r*1.5,0,0,7);c.fill()})}
    for(let i=0;i<30;i++){const x=rand()*w,y=rand()*h,l=40+rand()*90,b=rand()*16-8;wrap(()=>{c.strokeStyle='#d8f2e4'+(i%3?'50':'90');c.lineCap='round';c.lineWidth=3+rand()*4;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+b,y+l/2,x,y+l);c.stroke()})}
  })
- const water=mat(0xffffff,{map:flowing,transparent:true,opacity:.72,roughness:.34,depthWrite:false}),falls=flowing.clone(),fall=mat(0xffffff,{map:falls,roughness:.3,side:T.DoubleSide,emissive:0x9fd8d0,emissiveIntensity:.18})
+ const water=mat(0xffffff,{map:flowing,transparent:true,opacity:.72,roughness:.34,depthWrite:false}),falls=paint(256,512,(c,w,h)=>{
+   // Long white strands over blue, with a torn edge; it repeats from top to bottom.
+   const edge=(y,s)=>w*(.07+.03*sin(y/h*2*PI*3+s)+.022*sin(y/h*2*PI*8+s*2)),band=(color,k)=>{c.fillStyle=color;c.beginPath();for(let y=0;y<=h;y+=4)c.lineTo(edge(y,1)+k,y);for(let y=h;y>=0;y-=4)c.lineTo(w-edge(y,4)-k,y);c.fill()}
+   c.clearRect(0,0,w,h);band('#f4fff8',0);band('#8fd6d2',9);band('#55b3b8',20)
+   for(let i=0;i<46;i++){const x=w*(.13+.74*rand()),y=rand()*h,l=90+rand()*230,b=rand()*10-5;c.lineCap='round';c.lineWidth=3+rand()*9;c.strokeStyle=['#f4fff8','#a9e2dc','#3f98a6','#d3f3ea'][i%4];for(const Y of [y-h,y,y+h]){c.beginPath();c.moveTo(x,Y);c.quadraticCurveTo(x+b,Y+l/2,x,Y+l);c.stroke()}}
+ }),fall=mat(0xffffff,{map:falls,alphaTest:.5,roughness:.4,side:T.DoubleSide,emissive:0x9fd8d0,emissiveIntensity:.12})
  {
    // One level sheet over everything lower than the river; it drifts toward the lake.
    const CELL=4,pos=[],uv=[],idx=[],at=new Map(),[ax,az]=stream[0],L=hypot(lake.x-ax,lake.z-az),ux=(lake.x-ax)/L,uz=(lake.z-az)/L
@@ -246,8 +251,10 @@ export function* canyonSteps(loose){
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals()
    show(g,water,{order:2})
    // It comes over the wall behind the river's first bend.
-   const w=new T.PlaneGeometry(13,44,8,16),p=w.attributes.position,q=w.attributes.uv;for(let i=0;i<p.count;i++){const v=q.getY(i),out=5*(1-v)**1.6;p.setXYZ(i,p.getX(i)*(1.12-.2*v),v*42-.4,out+.7*sin(p.getX(i)*1.1));q.setXY(i,q.getX(i)*.6,v*1.6)}
+   const w=new T.PlaneGeometry(13,44,8,16),p=w.attributes.position,q=w.attributes.uv;for(let i=0;i<p.count;i++){const v=q.getY(i),out=5*(1-v)**1.6;p.setXYZ(i,p.getX(i)*(1.12-.2*v),v*42-.4,out+.7*sin(p.getX(i)*1.1));q.setXY(i,q.getX(i),v*1.6)}
    w.computeVertexNormals();w.translate(stream[0][0],0,bounds.z0-1.5);const o=new T.Mesh(w,fall);scene.add(o)
+   // The rock it has cut through stands on both sides, and boulders lie at its foot.
+   for(const s of [-1,1]){add(mesa(stream[0][0]+s*9.6,-1,bounds.z0+1,4.2,4.6,33+5*s,{wild:.9,seed:3+s}),stone);add(mesa(stream[0][0]+s*7.4,-1.4,bounds.z0+7,2.6,2.3,5+s,{wild:.7,seed:8+s}),stone)}
    for(const s of [-1,1])add(mesa(stream[0][0]+s*13,-2,bounds.z0+1,7,5,s>0?17:12,{K:18}),stone)
  }
  // Foam where the water meets the road.
@@ -409,20 +416,6 @@ function sunset({scene,paint,rand}){
  return (x,z)=>follow(sun,x,z,-34,44,-24)
 }
 
-// ---- Steam and spray: soft round puffs ------------------------------------------------------------------------------
-function puffs({scene,paint}){
- const soft=paint(128,128,(c,w)=>{const g=c.createRadialGradient(64,58,4,64,64,62);g.addColorStop(0,'#ffffffff');g.addColorStop(.45,'#ffffffb0');g.addColorStop(1,'#ffffff00');c.clearRect(0,0,w,w);c.fillStyle=g;c.fillRect(0,0,w,w)})
- return (count,{color,opacity})=>{
-   const g=new T.InstancedBufferGeometry(),q=new T.PlaneGeometry(1,1),spot=new T.InstancedBufferAttribute(new Float32Array(count*4),4),fade=new T.InstancedBufferAttribute(new Float32Array(count),1)
-   g.index=q.index;g.setAttribute('position',q.attributes.position);g.setAttribute('uv',q.attributes.uv);g.setAttribute('spot',spot);g.setAttribute('fade',fade);g.instanceCount=count
-   const o=new T.Mesh(g,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{map:{value:soft},color:{value:new T.Color(color)},opacity:{value:opacity}},
-     vertexShader:'attribute vec4 spot;attribute float fade;varying vec2 at;varying float k;void main(){at=uv;k=fade;vec4 p=modelViewMatrix*vec4(spot.xyz,1.);p.xy+=position.xy*spot.w;gl_Position=projectionMatrix*p;}',
-     fragmentShader:'uniform sampler2D map;uniform vec3 color;uniform float opacity;varying vec2 at;varying float k;void main(){vec4 c=texture2D(map,at);gl_FragColor=vec4(color*(.82+.18*at.y),c.a*k*opacity);\n#include <colorspace_fragment>\n}'}))
-   o.frustumCulled=false;o.renderOrder=3;scene.add(o)
-   return {mesh:o,each(fn){for(let i=0;i<count;i++)fn(i,(x,y,z,s,a)=>{spot.setXYZW(i,x,y,z,s);fade.setX(i,a)});spot.needsUpdate=fade.needsUpdate=true}}
- }
-}
-
 // ---- One landmark for every part of the lap ---------------------------------------------------------------------------
 function landmarks({scene,kit,timber,board,stone,mesa,soil,mat,moving,lanterns,puffs,glowing,clock,placed,rand,strata,slick}){
  const {paint,add,box,cylinder,lathe,rod,tube,claim,free,carton,show,many}=kit
@@ -508,6 +501,7 @@ function landmarks({scene,kit,timber,board,stone,mesa,soil,mat,moving,lanterns,p
  }
 
  // ---- Outside the wide bends, where a driver looks: a dig, a billboard and the ore train
+ {const v=beside(236,24);eagles({kit,scene,terrain,mesa,stone,x:v.x,z:v.z,moving})}
  {const v=beside(219,28);dig({kit,terrain,x:v.x,z:v.z,turn:v.turn-PI/2,timber})}
  {const v=beside(394,21);billboard({kit,terrain,x:v.x,z:v.z,y:level(v.p,v.p.right)+2,turn:v.turn-PI/2+.45,timber})}
  oreTrain({kit,scene,terrain,mesa,stone,from:740,to:822,out:7.5,timber,moving})
