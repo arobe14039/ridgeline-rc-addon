@@ -38,13 +38,13 @@ export function vegpatch({kit,scene,layout,terrain,moving}){
  const beyond=(x,z)=>{let best=1e9,out=9;for(const q of lap){const d=(q.x-x)**2+(q.z-z)**2;if(d<best){best=d;const off=(z-q.z)*q.dx-(x-q.x)*q.dz;out=off>0?off-q.half:-off-q.half}}return out}
  const [a,b]=[max(2,cut.free[0]-14),min(list.length-3,cut.free[1]+14)]
  {
-   const cols=14,pos=[],uv=[],col=[],idx=[],c=new T.Color(),wet=new T.Color(0x3a2417),mud=new T.Color(0x5e3d27),dry=new T.Color(0x86603c)
+   const cols=36,pos=[],uv=[],col=[],idx=[],c=new T.Color(),wet=new T.Color(0x3a2417),mud=new T.Color(0x5e3d27),dry=new T.Color(0x86603c)
    for(let i=a;i<=b;i++){
      const p=list[i]
      for(let k=0;k<=cols;k++){
        const off=-p.left+k/cols*(p.left+p.right),x=p.x-p.dz*off,z=p.z+p.dx*off,out=beyond(x,z),track=Math.exp(-(((abs(off)-1.25)/.62)**2))
        // Below the road of the lap where the two overlap: it ends at the chalk.
-       pos.push(x,own(p,off,out<-.2?-.14:out<.5?.02:.03+.035*sin(p.s*1.7+off*2)*(1-track)),z);uv.push(off/9,p.s/9)
+       pos.push(x,own(p,off,out<-.2?-.14:out<.5?.02:.05+.05*sin(p.s*1.7+off*2)*(1-track)-.17*track+.12*Math.exp(-(((abs(off)-2.2)/.4)**2))+.07*Math.exp(-((off/.5)**2))),z);uv.push(off/9,p.s/9)
        c.copy(mud).lerp(dry,.5*ease((abs(off)-2.4)/1.4)+.18*sin(p.s*.8+off)).lerp(wet,track*.85);col.push(c.r,c.g,c.b)
      }
      if(i>a){const r=(i-a-1)*(cols+1);for(let k=0;k<cols;k++){const q=r+k;idx.push(q,q+1,q+cols+2,q,q+cols+2,q+cols+1)}}
