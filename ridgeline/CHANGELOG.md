@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.235.0
+
+**Races: hit? Tap Drift in time and come back with a boost.**
+
+- Tap Drift just as your car gets over a hit, or as soon as it is set back on the road, for a comeback boost. Only the first tap counts, so timing beats hammering the button. The game says how the first two times.
+- Medium and Hard computer drivers do it too, but not every time.
+
 ## 1.208.0
 
 **Races: a light hand at the edge of the road, and a look behind you.**

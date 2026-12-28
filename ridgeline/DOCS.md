@@ -91,12 +91,13 @@ Races on wheels have a handling of their own. Free roam and time trials are not 
 | Trick | Tap **Drift** high up in a jump. Steer to roll to that side, or let go of the stick for a flip or a spin. You get a boost when you land. Over a bump, or just before the landing, the button gets a drift ready instead: keep it held and steer |
 | Steer a jump | Steer in the air to bend your flight a little, so a crooked jump still lands on the road |
 | Leap | On a straight, hold **Drift** without steering. The car winds up and the sparks turn blue, then orange. Let go to leap over whatever lies on the road, with a boost when you land. Steer before you let go and what you wound up goes into the drift |
+| Comeback | Tap **Drift** just as the car gets over a hit, or as soon as it is back on the road after a recovery. You get a boost. Only the first tap counts, so time it |
 | Shortcuts | Loose ground beside the road slows you down, but not during a boost or on Monster Tires |
 | Slipstream | Stay close behind another car for two to three seconds. Streaks grow at the edges of the screen and the **Slipstream** bar fills. When it is full, you get a boost |
 | Boost pads | Drive over the orange strips with arrows |
 | Gold cogs | Each one gives a little push and raises your top speed a little, up to ten. A hit makes you drop three |
 
-Computer drivers use the same moves: Easy drivers slide through about half the bends, Hard ones through all of them. Medium and Hard drivers leap as well.
+Computer drivers use the same moves: Easy drivers slide through about half the bends, Hard ones through all of them. Medium and Hard drivers leap and come back with a boost as well.
 
 Every vehicle takes the same bends and laps about as fast, but each is good at something: top speed, a quick launch or tight corners. The words under its name say which. Light vehicles get pushed around more and heavy ones less.
 

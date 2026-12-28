@@ -202,3 +202,15 @@ test('edge help bends a player back onto the road, but not out of a short cut',(
  assert.ok(run(false),'runs off without it');assert.ok(!run(true),'stays on with it')
  assert.ok(run(true,{bot:true}),'computer drivers get none');assert.ok(run(true,{boost:2,steering:.35}),'a boost may cut the corner')
 })
+test('a tap as the car gets over a hit is a comeback, hammering the button is not',()=>{
+ const run=(presses,placed=false)=>{
+   const t=drive(3);t.run(3);const {kart,sim}=t,c={gas:1,steering:0,brake:false};kart.news()
+   if(placed)kart.placed()
+   for(let i=0;i<1.6/STEP;i++){const s=i*STEP;kart.controls(sim,{...c,brake:presses.some(a=>s>=a&&s<a+.08)},!placed&&s<.95)}
+   return kart.news().filter(([k])=>['boost','missed','hop'].includes(k)).map(n=>n[1]??n[0]).join()
+ }
+ assert.equal(run([.8]),'back','just before the end');assert.equal(run([1.1]),'back','just after it')
+ assert.equal(run([]),'missed');assert.equal(run([.4,.6,.8]),'missed','the first tap counts')
+ assert.equal(run([.1,.85]),'back','a tap at the hit itself does not count')
+ assert.equal(run([.4],true),'back','back on the road');assert.equal(run([.9],true).split(',')[0],'missed')
+})
