@@ -167,14 +167,14 @@ const sock=(color,trim)=>(c,w,h)=>{
  c.fillStyle=color;c.fill(p);c.save();c.clip(p);c.fillStyle=trim;c.fillRect(0,0,w,h*.08);c.fillRect(0,h*.14,w,h*.05);c.beginPath();c.arc(w*.88,h*.93,w*.26,0,7);c.arc(w*.2,h*.72,w*.17,0,7);c.fill();c.restore()
 }
 const wardrobe={
- sheet:{w:15,h:10.6,draw:rows(CREAM,BLUE,[[.06,.05],[.14,.02],[.78,.03],[.84,.08]])},
+ sheet:{w:15,h:10.6,draw:rows(CREAM,GREEN,[[.66,.03],[.73,.05],[.82,.12]])},
  dotted:{w:13,h:10.2,draw:dots(GREEN,CREAM)},
  towel:{w:7,h:10.8,draw:strips(CREAM,ORANGE,4)},
- beach:{w:7.4,h:11,draw:rows(GOLD,RED,[[.08,.1],[.26,.1],[.62,.1],[.8,.1]])},
+ beach:{w:7.4,h:11,draw:rows(GOLD,GREEN,[[.08,.1],[.26,.1],[.62,.1],[.8,.1]])},
  blue:{w:6.6,h:9.4,draw:strips(BLUE,CREAM,3)},
  seven:{w:9.4,h:9.8,cut:true,draw:shirt(ORANGE,CREAM,'07')},
  two:{w:9.4,h:9.8,cut:true,draw:shirt('#26343c',GOLD,'23')},
- eight:{w:9,h:9.6,cut:true,draw:shirt(CREAM,RED,'88')},
+ eight:{w:9,h:9.6,cut:true,draw:shirt(CREAM,RED,'52')},
  sock:{w:3.4,h:5.4,cut:true,sock:true,draw:sock(GOLD,RED)},
  other:{w:3.4,h:5.4,cut:true,sock:true,draw:sock(BLUE,CREAM)}
 }

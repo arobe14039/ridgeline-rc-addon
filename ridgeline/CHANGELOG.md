@@ -1,5 +1,45 @@
 # Changelog
 
+## 1.202.0
+
+**Backyard Supercross comes to life**
+
+- A big moment every lap: leap off the Mound over a paddling pool full of ducks, under a striped arch, and land on a water slide with jets of water over the road and a rainbow. If you are too slow you fall in, splash through and climb out.
+- Moles live under the lawn of the Sprinkler Turn. The soil trembles, then one pops up. Drive over him at that moment and he throws you into the air, high enough for a stunt.
+- An old tire on a rope swings across the end of the Sandbox. Time it well.
+- The Whoops now run under a giant picnic table laid for supper, and washing flutters over the climb to the Mound.
+- A treehouse with lit windows looks out over the whole yard, with a duck riding a zip line. A bubble machine blows soap bubbles over the start.
+- All of it is as heavy to draw as the track was before.
+
+## 1.201.0
+
+**Backyard tools and tins rebuilt by hand.**
+
+- New models for the small clay pots, hand cleaner tins, purple spray can, trowels, torch and mallet. You can still push them all around.
+
+## 1.200.0
+
+**Smoother multiplayer: other cars no longer leap when they get close**
+
+- Other cars and planes are drawn where they really are. Before, they were drawn about a car length behind, and leaped forward the moment they came close to you, and back again when they pulled away. It happened in every pass, in races and in free roam.
+- The wheels, springs and steering of nearby cars turn evenly. Before, they moved in 30 small steps a second.
+- On the race tracks the camera eases round what stands in the road, on the side your car takes. Before, it was pushed sideways, and could switch sides.
+
+## 1.199.1
+
+- Groundwork for larger maps: offroad trials can now use conveyor belts,
+  turntables, travelling platforms, shaking plates, nodding beams and turning
+  drums. They carry every vehicle that stands on them.
+
+## 1.199.0
+
+**Garden things in the Backyard rebuilt by hand.**
+
+- New models for the lantern, watering can, dustbin, compost bags, dog bowl, storage box, well bucket, flower boxes, raised bed and clay pots. They stay round, clean and sharp when you park right beside them, and their solid shapes match.
+- There is a new garden basket full of carrots by the left fence.
+- Backyard Supercross gets the same new models.
+- A golden nut behind a patio chair can be reached again, and the runway's take-off line is clear.
+
 ## 1.198.0
 
 **Groundwork for livelier race tracks**
