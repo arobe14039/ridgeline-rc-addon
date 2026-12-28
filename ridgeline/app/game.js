@@ -34,7 +34,7 @@ import {createStunts} from './stunts.js'
 import {tablePlaces,tableCenter,tableDepth,cupStart,cupStarts,offTable,bumpProps,tableRegion,raceLine,kitchenSlabs} from './tabletop.js'
 import {offroadChart,south as worktopEnd} from './offroad.js'
 import {createGarage} from './garage.js'
-import {tune,clean} from './tuning.js'
+import {tune,clean,roamTune} from './tuning.js'
 import {worldSteps,tiles,places as rockPlaces,region as rockRegion,wash,extent as rockExtent,south,offWorld,cells,jumpGap} from './world.js'
 import {createWeather,mesaGeometry,sandstone,grassMaterial} from './weather.js'
 import {dressDesert,desertLife,pebbleShapes,tuftGeometry} from './desert.js'
@@ -92,6 +92,7 @@ import {airplane,airEffects} from './airplane.js'
 import {biplane} from './biplane.js'
 import {paperplane} from './paperplane.js'
 import {createGlide} from './glide.js'
+import {createSway,settle} from './sway.js'
 import {soar,park,launch,altitude,flightOf,crash} from './wings.js'
 import {runways,threshold,zones,airGround,resume,flightPath,navigate,RUNWAY} from './rings.js'
 import {buildAirfield} from './airfield.js'
@@ -512,6 +513,7 @@ const kart=createKart(),slips=[]
 function createTruck(model){
  if(racing?.on)model=raceTune(model,racing.setup)
  const truck=new (driverOf(model))(model.body==='plane'?planeHeight:terrainHeight,model)
+ truck.gears={trail:model,roam:racing?.on||run?model:roamTune(model)}
 
  try{
    const saved=JSON.parse(localStorage.getItem(storage+'diffs:'+model.id))
@@ -998,8 +1000,20 @@ function restore(keys){
  times.renew()
  treasure.load()
 }
+// The home screen says who is signed in, or how to join.
+function homeAccount(){
+ const card=$('haccount'),m=account.member,[name,detail]=card.querySelectorAll('b,span')
+ card.hidden=!account.offered
+ card.classList.toggle('in',!!m)
+ name.textContent=m?m.name:'You are not signed in'
+ detail.textContent=m?'Signed in':account.joinable?'Save your builds and times on every device':'Sign in to get your builds and times'
+ $('hjoin').hidden=!!m||!account.joinable;$('hsignin').hidden=!!m;$('hme').hidden=!m
+ // A member's name is on the card.
+ $('homeName').hidden=!!m||!driver.name
+}
 // The home screen: the way to the shop, and the courses for a new lobby.
 function lockCourses(){
+ homeAccount()
  $('homeShop').hidden=!account.shop
  document.body.classList.toggle('shop',account.shop)
  const list=[...$('hcourse').children]
@@ -1008,6 +1022,9 @@ function lockCourses(){
  if(list.some(b=>b.hidden&&b.getAttribute('aria-pressed')==='true'))list[1].click()
 }
 $('homeShop').onclick=()=>account.show('shop')
+$('hjoin').onclick=()=>account.join()
+$('hsignin').onclick=()=>account.show('signin')
+$('hme').onclick=()=>account.show('manage')
 let lobbyCode=null,crashNews=sentinel.crashed
 function roomUpdate(msg){
  host=msg.host;names=msg.names??{};lobbyCode=msg.code??null
@@ -1535,7 +1552,7 @@ function driverLabels(){
  const b=$('nameSwitch')
  if(b)setChoice(b,driver.name)
  $('homeName').lastChild.textContent=driver.name
- $('homeName').hidden=!driver.name
+ homeAccount()
 }
 driverLabels()
 $('homeName').onclick=()=>driver.ask()
@@ -2080,6 +2097,14 @@ function keepCameraInside(){
  cam.position.z=max(-d,min(d,cam.position.z))
 }
 let stats
+// In a race the body leans, squats and bounces over its wheels: see sway.js.
+let revving=0
+function sit(rig,body,steer,spin,lengths,blend,dt,rev=0){
+ if(!race)return pose(rig,body.p,body.q,steer,spin,lengths,blend)
+ rig.sway??=createSway(rig.model)
+ const s=rig.sway.step(body,lengths.slice(0,4),dt,rev)
+ pose(rig,s.p,s.q,steer,spin,s.lengths,blend);settle(rig,s)
+}
 const groundPeers=[],riders=[],crowd=createCrowd(),glide=createGlide()
 function beginRun(){
  if(joining||revision<0)return false
@@ -2156,6 +2181,7 @@ function frame(now){
    // The rocket start listens to the pedal, not to the automatic throttle.
    const push=gas,auto=autoGas&&!winged()&&activePad===null&&document.body.classList.contains('touch')&&!panel.open&&!atlas.open
    if(auto&&!gas&&!keys.s)gas=1
+   revving=max(0,gas)
    ;({gas,steering,brake,airPitch,airRoll,rudder}=racing.controls(sim,{gas,steering,brake,airPitch,airRoll,rudder},push))
    if(racing.live&&!winged()){
      if(racing.driving)({gas,steering,brake,airPitch,airRoll}=kart.controls(sim,{gas,steering,brake,airPitch,airRoll},things.effects.lost))
@@ -2225,6 +2251,8 @@ function frame(now){
    rescue.pull(sim,STEP)
    sim.freewheel=rescue.towed&&!gas&&!brake
 
+   // Offroad trials are tuned to the trail gears, free roam has twice the speed.
+   sim.model=trials.active&&trials.event.offroad?sim.gears.trail:sim.gears.roam
    sim.step(gas,steering,brake||panel.open||atlas.open,low,undefined,airPitch,airRoll)
    if(!Number.isFinite(sim.p.lengthSq()+sim.v.lengthSq()+sim.q.lengthSq()+sim.omega.lengthSq())){
      recover();break
@@ -2316,7 +2344,7 @@ function frame(now){
  else{
  if(race)fitRace(car,racing.setup);else fitKit(car)
  car.lamp.color.set(brake?0xff8062:0xff240d)
- pose(car,sim.p,sim.q,sim.steer,sim.wheels.map(w=>w.spin),sim.wheels.map(w=>w.length))
+ sit(car,sim,sim.steer,sim.wheels.map(w=>w.spin),sim.wheels.map(w=>w.length),1,dt,race&&racing.until>0?revving:0)
  if(race&&car.p.visible)things.dress(car,id,dt)
  rigs.get(selection).shade(car.p.scale.x)
  }
@@ -2326,7 +2354,7 @@ function frame(now){
  const near=b.p.distanceToSquared(sim.p)<25
  things.undress(o)
  if(o.fly)o.fly(b.p,b.q,o.ready?min(1,dt*18):1,dt)
- else pose(o,b.p,b.q,steer,o.body.length>=45?o.body.slice(41,45):spin,lengths,o.ready&&!near?min(1,dt*14):1)
+ else sit(o,b,steer,o.body.length>=45?o.body.slice(41,45):spin,lengths,o.ready&&!near?min(1,dt*14):1,dt)
  o.ready=true
   // Everyone sees the parts each driver chose.
   if(!o.fly)race?fitRace(o,racing.driver(uid)?.setup):fitKit(o)

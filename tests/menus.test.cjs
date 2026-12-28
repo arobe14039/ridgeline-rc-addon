@@ -79,11 +79,12 @@ const screens=[[1920,1080],[1366,768],[1180,820],[820,1180],[1024,640],[883,412]
    await page.click('#hrace');await back();assert.equal(await page.isVisible('#hpanel'),false)
    for(const [width,height] of screens){
      await page.setViewportSize({width,height})
-     await page.waitForTimeout(400)
+     // A busy computer can take a while to tell the page about its new size.
+     await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));await page.waitForTimeout(400)
      add('home '+width,await problems(page,'#home'))
      add('home '+width,await page.evaluate(()=>{
-       const [brand,menu,foot]=['.hbrand','#hmenu','.hfoot'].map(s=>document.querySelector(s).getBoundingClientRect())
-       return [brand.bottom>menu.top+1&&'the title is under the menu '+[brand.bottom,menu.top],menu.bottom>foot.top+1&&'the menu is over the bottom buttons'].filter(Boolean)
+       const [brand,menu,foot,card]=['.hbrand','#hmenu','.hfoot','#haccount'].map(s=>document.querySelector(s).getBoundingClientRect())
+       return [brand.bottom>menu.top+1&&'the title is under the menu '+[brand.bottom,menu.top],menu.bottom>foot.top+1&&'the menu is over the bottom buttons',card.bottom>menu.top+1&&card.left<menu.right-1&&'the account is over the menu',card.left<document.querySelector('.hbrand h1').getBoundingClientRect().right&&card.top<brand.bottom-1&&'the account is over the title'].filter(Boolean)
      }))
      for(const s of ['#hrace','[data-view=find]','[data-view=create]','[data-view=code]']){
        await page.evaluate(s=>document.querySelector('#hmenu '+s+',#hmenu>'+s).click(),s);await page.waitForTimeout(420)
