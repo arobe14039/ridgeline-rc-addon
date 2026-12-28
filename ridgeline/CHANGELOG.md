@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.158.0
+
+**How far can you jump?**
+
+- A lamp board between the Proving Ground's cardboard jumps measures every jump, from the last wheel off the ground to the first one back. It keeps your longest. Any jump on the course counts, including the launch ramp.
+
 ## 1.157.0
 
 **Summit bells on Red Rock Pass.**
