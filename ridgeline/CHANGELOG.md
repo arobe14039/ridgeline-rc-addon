@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.243.0
+
+**Every menu redesigned around the controller**
+
+- The whole game can be played without a mouse or a keyboard: every menu, option, code, name and sign-in.
+- Buttons show the controller button that presses them, and a bar at the foot of every screen says what each button does.
+- Clear selection: the orange item with the white outline is where you are.
+- ☰ always presses the main button: Resume, Save, Create, Join or Start race. LB and RB switch tabs, LT and RT jump through long lists.
+- A keyboard on the screen for names, emails, passwords and searches. X in the name window draws a random name.
+- New home screen with pictures, a full-screen game menu in two columns, and a new look for the race lobby, results, garage, Shop and account windows.
+- B in the race lobby only moves to Leave, so nobody leaves by accident.
+- Time trials are listed by the name of their track.
+- Credits, Terms and Privacy open inside the game with a controller.
+- In Chrome and Edge the first controller press can start the sound. Firefox and Safari still need one click or key press.
+
 ## 1.242.0
 
 **Calmer race camera at the start and finish**

@@ -1,6 +1,7 @@
 // Who is driving: a name shown to others, and a private id that ties this
 // seat's times to it. The name is asked once, before the first game.
-import {arrows} from './menu.js'
+import {arrows,aim} from './menu.js'
+import {form} from './pad.js'
 const MAX=16
 const first=['Rowdy','Dusty','Muddy','Turbo','Lucky','Rusty','Sideways','Midnight','Gravel','Full-Send']
 const last=['Badger','Coyote','Otter','Lizard','Goat','Beetle','Falcon','Gecko','Moose','Fox']
@@ -43,7 +44,8 @@ export function createDriver(guest,changed){
    $('driverError').textContent=''
    input.value=name||suggest()
    dialog.showModal()
-   if(!matchMedia('(pointer:coarse)').matches){input.focus();input.select()}
+   if(document.body.classList.contains('controller'))aim(input)
+   else if(!matchMedia('(pointer:coarse)').matches){input.focus();input.select()}
    else $('driverSave').focus()
  }
  async function save(){
@@ -66,6 +68,7 @@ export function createDriver(guest,changed){
  }
  $('driverForm').onsubmit=e=>{e.preventDefault();save()}
  $('driverCancel').onclick=()=>dialog.close()
+ $('driverRandom').onclick=()=>{input.value=suggest();$('driverError').textContent=''}
  arrows(dialog)
  // Typing must not steer, shift or join split screen.
  for(const type of ['keydown','keyup'])dialog.addEventListener(type,e=>e.stopPropagation())
@@ -80,8 +83,5 @@ export function createDriver(guest,changed){
    ready(run){name?run():ask(run)},
    // A link straight into a room has nothing to go back to.
    required(on){$('driverCancel').hidden=on;dialog.oncancel=on?e=>e.preventDefault():null},
-   pad(hit){
-     if(hit(0))save()
-     else if(hit(1)&&!$('driverCancel').hidden)dialog.close()
-   }}
+   pad(hit,dx,dy){form(dialog,hit,dx,dy,{back(){if(!$('driverCancel').hidden)dialog.close()}})}}
 }

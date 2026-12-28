@@ -461,7 +461,7 @@ In free roam, the fastest lap anyone has set on that circuit drives round as a g
 
 Your best lap in each vehicle is saved in this browser, separately for player two in split screen. If storage is full, the time is kept without its ghost. Ghosts are not stored for laps over ten minutes. A changed course layout starts a fresh record.
 
-**Red Rock Rally** is in the valley south of Red Rock Pass. Drive through the gap in the ridge behind Dry Lake, or choose **Time trial** or **Rally start line** in the Drive tab. The loop is about as long as the Kitchen Cup. Ease off before the crests in the Apex, and use the banked outside of each bend.
+**Red Rock Rally** is in the valley south of Red Rock Pass. Drive through the gap in the ridge behind Dry Lake, or choose **Red Rock Rally** or **Rally start line** in the Drive tab. The loop is about as long as the Kitchen Cup. Ease off before the crests in the Apex, and use the banked outside of each bend.
 
 **The Copperhead** is in Geyser Basin, east of Red Rock Pass. Drive through the stone arch over the east wash, or choose **Copperhead start line** in the Drive tab. It is about a sixth longer than the rally. Cross the timber bridge, pass the filling station, then hold your speed over the crests and dive under the bridge you just crossed. Off the track, look for the geysers: when one starts to splutter, park on it.
 
@@ -584,7 +584,29 @@ During a jump, the steering stick also tilts the car. Push it **left or right** 
 
 For the nose, pull the **left stick back** to raise the nose or push it forward to lower the nose. Keyboard: **Down arrow** raises the nose, **Up arrow** lowers it (use W/S for throttle separately). Phone: drag the **RC wheel down** to raise the nose or up to lower it. Air control responds immediately and strongly while the wheels and body are off the ground, so a short pull visibly corrects a nose dive. It is not auto-leveling: holding input keeps rotating past level. Release to stop requesting pitch torque; push the other way to counter rotation. The helicopter and the loop rail keep their existing handling.
 
-With a controller, LB and RB switch menu tabs. The D-pad or left stick selects inside the tab, A chooses and B closes. On a setting with several values, such as **Front diff**, A opens it, left and right change it, and A again keeps it. B brings the old value back. Moving over a setting never changes it. With a mouse or a finger, use the arrows beside the value. The foot of each menu shows the buttons it uses. On a TV remote, the arrows and OK reach everything and Back goes back.
+### Playing with only a controller
+
+Every menu, option and text field works with a controller. A button with a symbol on it is pressed by that controller button from anywhere on the screen, and the bar at the foot of each screen lists what every button does right now. The orange item with the white outline is where you are.
+
+| Button | In menus |
+| --- | --- |
+| D-pad or left stick | Move |
+| A | Choose, open or type |
+| B | Back or close |
+| Menu (☰) | The main button of the screen, such as Resume, Save, Create, Join or Start race |
+| X, Y, View | The button that shows that symbol |
+| LB / RB | Previous or next tab, or panel in a race lobby |
+| LT / RT | Jump to the previous or next group in a long tab |
+
+On a setting with several values, such as **Front diff**, A opens it, left and right change it, and A again keeps it. B brings the old value back. Moving over a setting never changes it.
+
+**Typing**: press A on a text field for a keyboard on the screen. X deletes, Y adds a space, LT is for capitals, RT for symbols, LB and RB move the cursor, View clears the text or shows a password, ☰ is done and B cancels. A real keyboard still types there too.
+
+In the race lobby B only moves to **Leave**, so nobody leaves by accident. In the car builder and the garage, left and right pick the part, up and down change it, A locks it in, B goes back and Y picks at random.
+
+Two things need more than a controller. Stripe's payment page belongs to Stripe and needs a keyboard, a mouse or a phone. Firefox and Safari need one click, tap or key press before they play sound or go fullscreen.
+
+With a mouse or a finger, use the arrows beside a value. On a TV remote, the arrows and OK reach everything and Back goes back.
 
 The first connected driver in each room hosts it. Open the game menu (Esc or Xbox Menu), select **Course** and pick **Kitchen Workshop**, **Playroom Speedway**, **Red Rock Pass**, **The Backyard** or **Proving Ground**. Everyone in the room moves to the new course. Use the D-pad and A on a controller. Drivers joining later load the current course. If the host leaves, the longest-connected remaining driver takes over. Empty rooms and server restarts reset the course to Kitchen Workshop.
 
@@ -604,7 +626,7 @@ Most of the Kitchen's other groceries, crockery and toys are adapted from [Googl
 
 On iPad, tap the game once after opening it from the Home Screen. In **Settings → Sound**, turn **Sound** on, set the **Volume** and tap **Test sound** for a short note. If it stays silent, check media volume and the selected output in Control Center. Older iPadOS releases may also require Silent Mode to be off.
 
-Sound starts after a click, tap or key press. Browsers do not count controller buttons, so when you play with a controller alone the game asks you to click or press any key once. To skip that in Chrome or Edge, open the site settings from the icon beside the address and set Sound or Media autoplay to Allow. Settings has a Sound switch, saved in this browser. Sound pauses in menus and the garage.
+Sound starts after the first press. Current versions of Chrome and Edge count a controller button. Firefox and Safari need one click, tap or key press, and the game says so if a controller button was not enough. If Chrome or Edge stays silent too, open the site settings from the icon beside the address and set Sound or Media autoplay to Allow. Settings has a Sound switch, saved in this browser. Sound pauses in menus and the garage.
 
 - Motors: every land vehicle has the same electric RC motor, a soft whine inside light gear and wheel noise. Pitch follows the real motor speed, so gearing and motor upgrades change it. It is loudest while you speed up and settles to a quieter hum at speed. Hold the gas in the countdown of a race and it revs while the car waits.
 - Tires sound different on dirt, rock, grass, mud, water, wood, paper, plastic track and carpet, and when they slide.
