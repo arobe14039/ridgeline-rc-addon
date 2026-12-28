@@ -183,7 +183,9 @@ export function createAccount(guest,picture){
    if(typed)email=typed
    const [heading,parts,label,run,rest]=views[name]()
    title.textContent=heading
-   const go=label&&assign(make('button',label,{className:'go'}),'menu'),foot=make('div','',{className:'foot'})
+   // Signing out is not the main thing to do here, so it takes walking to it.
+   const quiet=label==='Sign out',go=label&&make('button',label,{className:quiet?'':'go'}),foot=make('div','',{className:'foot'})
+   if(go&&!quiet)assign(go,'menu')
    foot.append(...rest.filter(Boolean))
    const error=line('');error.setAttribute('role','alert')
    body.replaceChildren(...parts.filter(Boolean),error,...go?[go]:[],foot)
@@ -195,7 +197,7 @@ export function createAccount(guest,picture){
    }
    if(!dialog.open){typing();dialog.showModal()}
    dialog.scrollTop=0
-   const inputs=[...body.querySelectorAll('input')],target=document.body.matches('.controller')?inputs.find(i=>!i.value)??go??body.querySelector('button'):matchMedia('(pointer:coarse)').matches?body.querySelector('button'):inputs.find(i=>!i.value)??body.querySelector('button')
+   const inputs=[...body.querySelectorAll('input')],target=document.body.matches('.controller')?inputs.find(i=>!i.value)??(quiet?null:go)??body.querySelector('button'):matchMedia('(pointer:coarse)').matches?body.querySelector('button'):inputs.find(i=>!i.value)??body.querySelector('button')
    target?.focus({preventScroll:true})
  }
  body.noValidate=true

@@ -14,7 +14,7 @@ const [A,B,LB,RB,MENU,UP,DOWN,LEFT,RIGHT]=[0,1,4,5,9,12,13,14,15]
    page.on('pageerror',e=>errors.push(e.stack))
    await page.addInitScript(()=>{
      const pads=[0,1].map(index=>({index,mapping:'standard',connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))}))
-     if(window===parent){window.pads=pads;window.live=[pads[0]]}
+     if(window===parent){window.pads=pads;window.live=[window.pads[0]]}
      navigator.getGamepads=()=>parent.live
    })
    await page.route('**/game.js',async r=>{
@@ -23,7 +23,7 @@ const [A,B,LB,RB,MENU,UP,DOWN,LEFT,RIGHT]=[0,1,4,5,9,12,13,14,15]
        .replace('if(quality.post)trailCamera','if(1);else if(quality.post)trailCamera')+`
 window.tick=(n=1)=>{for(let i=0;i<n;i++)frame(last+1000/60)}
 window.press=(i,n=0)=>{const p=parent.pads[n];p.buttons[i].pressed=true;tick();p.buttons[i].pressed=false;tick()}
-window.push=(x,y,frames=1)=>{pads[0].axes[0]=x;pads[0].axes[1]=y;tick(frames);pads[0].axes[0]=pads[0].axes[1]=0;tick()}
+window.push=(x,y,frames=1)=>{window.pads[0].axes[0]=x;window.pads[0].axes[1]=y;tick(frames);window.pads[0].axes[0]=window.pads[0].axes[1]=0;tick()}
 window.at=()=>{const e=document.querySelector('[data-aim]')??document.body,r=e.getBoundingClientRect(),m=document.querySelector('#mbody').getBoundingClientRect();return {text:e.textContent.slice(0,30),inside:!!e.closest('#mbody'),aimed:e.hasAttribute('data-aim')&&document.querySelectorAll('[data-aim]').length===1,ring:getComputedStyle(e).outlineStyle==='solid'&&parseFloat(getComputedStyle(e).outlineWidth)>=3,seen:r.bottom>m.top&&r.top<m.bottom,tab:document.querySelector('[role=tab][aria-selected=true]').dataset.tab}}
 window.pick=i=>{choose(i);tick(2)}
 // Press each direction on each button of a screen, then follow the presses.
@@ -91,15 +91,15 @@ window.explore=(root,buttons)=>{
        await page.evaluate(()=>push(.9,0));const second=await at(page)
        assert.notEqual(second.text,first.text)
        await page.evaluate(()=>push(-.9,0));assert.equal((await at(page)).text,first.text)
-       await page.evaluate(()=>{pads[0].axes[0]=.62;tick();pads[0].axes[0]=.55;tick();pads[0].axes[0]=.62;tick();pads[0].axes[0]=0;tick()})
+       await page.evaluate(()=>{window.pads[0].axes[0]=.62;tick();window.pads[0].axes[0]=.55;tick();window.pads[0].axes[0]=.62;tick();window.pads[0].axes[0]=0;tick()})
        assert.equal((await at(page)).text,second.text,'one shaky push is one step')
        const jumps=await page.evaluate(()=>{const e=document.activeElement;push(0,.9,50);return e!==document.activeElement&&document.activeElement.textContent})
        assert.ok(jumps);good(await at(page),'vehicle','held stick')
        await press(page,B)
        // Steering held while the menu opens does not move the selection.
-       await page.evaluate(()=>{pads[0].axes[0]=1;tick(3);press(9);tick(60)})
+       await page.evaluate(()=>{window.pads[0].axes[0]=1;tick(3);press(9);tick(60)})
        assert.match((await at(page)).text,/Resume/)
-       await page.evaluate(()=>{pads[0].axes[0]=0;tick()})
+       await page.evaluate(()=>{window.pads[0].axes[0]=0;tick()})
        // A mouse click hides the browser's own focus ring. Ours stays.
        await page.click('[data-tab=settings]');await page.click('#sound')
        await press(page,DOWN);good(await at(page),'settings','after the mouse')

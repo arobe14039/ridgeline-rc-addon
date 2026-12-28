@@ -19,7 +19,7 @@ const [A,B,X,Y,LB,RB,LT,RT,VIEW,MENU,UP,DOWN,LEFT,RIGHT]=[0,1,2,3,4,5,6,7,8,9,12
      await r.fulfill({response,body:(await response.text()).replaceAll('requestAnimationFrame(frame)','').replaceAll('gl.compileAsync(','Promise.resolve(')
        .replace('if(quality.post)trailCamera','if(1);else if(quality.post)trailCamera')+`
 window.tick=(n=1)=>{for(let i=0;i<n;i++)frame(last+1000/60)}
-window.press=i=>{const b=pads[0].buttons[i];b.pressed=true;tick();b.pressed=false;tick()}
+window.press=i=>{const b=window.pads[0].buttons[i];b.pressed=true;tick();b.pressed=false;tick()}
 // Walks from the selected key to another one, the way a thumb does.
 window.walk=want=>{
  const {BUTTONS:_}={},goal=()=>{const e=document.querySelector('#typing [data-at="'+want+'"]').getBoundingClientRect(),a=document.activeElement.getBoundingClientRect();return [e.left+e.width/2-a.left-a.width/2,e.top+e.height/2-a.top-a.height/2]}
