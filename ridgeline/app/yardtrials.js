@@ -28,5 +28,5 @@ const beanstalk=()=>pen({x:111.4,z:94,a:EAST,w:2.9,skin:{...skin,step:'lid'},see
  .pace(1.6).run(1).climb(-3,27,{look:'lid'}).run(3.4).land(32).soil(3).gate()
 export const yardTrials=[
  trial('hen-house',4,'The Hen House','Medium',[36,50,90],henHouse()),
- trial('beanstalk',4,'Beanstalk','Extreme',[50,70,125],beanstalk())
+ trial('beanstalk',4,'Beanstalk','Hard',[50,70,125],beanstalk())
 ]

@@ -506,7 +506,7 @@ Twenty obstacle courses that ask everything of a vehicle: walls, balance beams, 
 | Red Rock Pass | Prospector’s Trail | Broken Trestle | Devil’s Ladder |
 | Kitchen Workshop | Chopping Block | Sink or Swim, Spaghetti Junction | Tower of Books, The Big Cheese |
 | Playroom Speedway | Toy Box Trail, Marble Run | Shelf Life, Off the Record | Block Party |
-| The Backyard | Timber Yard, The Hen House | Frame Twister | The Widowmaker, Beanstalk |
+| The Backyard | Timber Yard, The Hen House | Frame Twister, Beanstalk | The Widowmaker |
 | Proving Ground | Tool Time | Crash Test | |
 
 Two more trials stand on the north end of the Kitchen's dinner table. **Spaghetti Junction** (Hard) goes over lasagne, rigatoni, a tilting ribbon of tagliatelle, a belt that runs against you, breadsticks that snap, a giant swinging meatball and a field of ravioli. **The Big Cheese** (Extreme) climbs two steep cheeses, crosses parmesan blocks, a tipping pizza peel and a rounded cheese ridge, then dances over coffee pots and soft mozzarella.
@@ -646,7 +646,7 @@ Three boards are missing from the east fence. Behind the gap lies the vegetable 
 
 - **Harvest Run**: a dirt race track of 413 units, a little longer than the Backyard Scramble. It winds past the scarecrow, over the potato rows, beside the stream and straight through the glasshouse, in at one door and out at the other. It has a timed lap, a ghost and a leaderboard.
 - **The Hen House** (Medium): up the hens' ramp, along their perches, over an egg tray and the nest boxes, with the flock looking on.
-- **Beanstalk** (Extreme): round the foot of a giant beanstalk, over plant labels, flower pots, turning drums, a leaf that waves and seed trays that give way.
+- **Beanstalk** (Hard): round the foot of a giant beanstalk, over plant labels, flower pots, turning drums, a leaf that waves and seed trays that give way.
 - Hens peck about and run from a truck that comes too close, crows leave the scarecrow, a toy tractor pulls its wagon in circles, the water wheel turns, and three moles look out when nobody is near.
 
 ## Playroom Speedway

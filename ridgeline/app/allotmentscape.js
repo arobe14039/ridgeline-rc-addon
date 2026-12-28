@@ -103,7 +103,7 @@ export function* allotment(kit){
  }
  scene.add(straw({...own,list:bales.map(o=>({...o,y:relief(o.x,o.z)+o.y}))}))
  scene.add(trays({...own,list:seedlings.map(o=>({...o,y:relief(o.x,o.z)}))}))
- scene.add(labels({...own,list:[['cabbage',155.4,-7.4,.2],['lettuce',130.6,-36.4,-.8],['sweetcorn',110.6,59.4,1.2],['tomatoes',109.2,21.4,1],['carrots',109,-31,1.3],['pumpkins',119,34.6,2.9],['beans',170.6,45.2,3.2]].map(([name,x,z,a])=>({name,x,z,a,y:relief(x,z)-.4}))}))
+ scene.add(labels({...own,list:[['cabbage',155.4,-7.4,.2],['lettuce',130.6,-36.4,-.8],['sweetcorn',146,58.7,3.2],['tomatoes',109.2,21.4,1],['carrots',109,-31,1.3],['pumpkins',119,34.6,2.9],['beans',170.6,45.2,3.2]].map(([name,x,z,a])=>({name,x,z,a,y:relief(x,z)-.4}))}))
  scene.add(cloches({mat,list:[[181,38.4],[184.6,30.4],[125.8,-23.4]].filter(([x,z])=>abs(lapOf(x,z).off)>runHalf+4).map(([x,z],i)=>({x,z,y:relief(x,z),a:i}))}))
  yield
 
@@ -124,7 +124,7 @@ export function* allotment(kit){
      // A carrot at each end.
      for(const s of [-1,1]){c.save();c.translate(w/2+s*455,h/2+6);c.rotate(s*.5);c.fillStyle='#f0801e';c.beginPath();c.moveTo(-17,-34);c.quadraticCurveTo(0,-46,17,-34);c.quadraticCurveTo(12,20,0,58);c.quadraticCurveTo(-12,20,-17,-34);c.fill();c.strokeStyle='#a8480e';c.lineWidth=3;for(const y of [-14,4,22]){c.beginPath();c.moveTo(-9,y);c.lineTo(2,y+2);c.stroke()}c.strokeStyle='#4f8a2c';c.lineWidth=7;c.lineCap='round';for(const k of [-1,0,1]){c.beginPath();c.moveTo(k*4,-38);c.quadraticCurveTo(k*10,-54,k*20,-68);c.stroke()}c.restore()}
    }),print=mat(0xffffff,{map:face,roughness:.8}),plank=new T.Mesh(new kit.RoundedBoxGeometry(wide*2+1.4,2.7,.3,2,.08),pole);plank.position.y=10;plank.castShadow=true;g.add(plank)
-   for(const s of [0,PI]){const m=new T.Mesh(new T.PlaneGeometry(wide*2-2.4,2.1),print);m.position.set(0,10,s?-.17:.17);m.rotation.y=s;g.add(m)}
+   for(const s of [0,PI]){const m=new T.Mesh(new T.PlaneGeometry(wide*2-3,2.1),print);m.position.set(0,10,s?-.17:.17);m.rotation.y=s;g.add(m)}
    place(g,{x:p.x,z:p.z,a})
  }
  yield
