@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.191.0
+
+**The Playroom: the last glass boxes are gone**
+
+- Vehicles fit under the raised race track wherever there is room for them. Before, the air below it was a wall.
+- The skateboard is new: a deck of seven layers with softly bent ends, real trucks and round wheels. You can drive around its rounded nose and tail.
+- The little houses on the rug have proper roofs of overlapping boards, with a ridge and a chimney, and you can land on them.
+- Crayons have a paper sleeve and a worn tip.
+- The bear on the bed, the headboard, the marble run and the board of the floor piano now stop you exactly where you see them.
+
 ## 1.190.0
 
 **Red Rock Pass: every object rebuilt, and solid exactly as it is drawn**
