@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.161.1
+
+**Courses give back their memory when you leave.**
+
+- Leaving Red Rock Pass or the Proving Ground now frees their shapes. Before, part of a course stayed in memory after you had moved on.
+
 ## 1.161.0
 
 **Lighter races in a close pack.**

@@ -6,7 +6,7 @@ import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/R
 import {washboard,quarter,quarterTop,tunnel,board,net,createTrap} from './lab.js'
 import {debris} from './props.js'
 import {drawDebris} from './debris.js'
-import {speedText,speedUnit,lengthText,onSpeedUnit} from './units.js'
+import {speedText,speedUnit,lengthText} from './units.js'
 const {PI,sin,cos,min,max,sqrt,hypot}=Math
 export function testGear({scene,mat,paint,rand,add,shade,strip,arrow,tape,yellow,ply,wood,white,sides,paints,steel,iron,kraft,cream}){
  const box=(m,x,y,z,w,h,d,r=.05,rx=0,ry=0,rz=0)=>add(new RoundedBoxGeometry(w,h,d,2,min(r,w/2.1,h/2.1,d/2.1)),m,x,y,z,rx,ry,rz)
@@ -118,7 +118,9 @@ export function testGear({scene,mat,paint,rand,add,shade,strip,arrow,tape,yellow
    c.fillStyle='rgba(23,19,26,.34)';for(let i=0;i<384;i+=8)c.fillRect(0,i,640,2);for(let i=0;i<640;i+=8)c.fillRect(i,0,2,384)
    screen.needsUpdate=true
  }
- onSpeedUnit(()=>{wrote='';write()})
+ // update() writes it again when the unit changes. A listener in units.js would keep the
+ // whole course in memory after it closes.
+ write()
 
  // ---- Loose things --------------------------------------------------------------------------------------
  const rubber=mat(0x2c2a31,{roughness:.85}),foam=[2,0,1,3].map(i=>mat(['#2f9a92','#e0a02e','#d9583a','#6f9f77'][i],{roughness:.95})),orange=mat(0xf0642a,{roughness:.55}),lids=[0,2,1,4].map(i=>paints[i])
