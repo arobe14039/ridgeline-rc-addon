@@ -1,6 +1,7 @@
 // Things on the courses that are not part of the ground: posts that stop a
 // vehicle, markers that bend, and loose objects that get knocked about.
 // Data and contact maths only. debris.js moves and draws the loose ones.
+import {plot,plotWalls} from './allotment.js'
 import {bay,bayPosts} from './bay.js'
 import {giants as workbench,cones as slalom,labPosts,deckPosts,net} from './lab.js'
 import {placed,castleOver} from './standing.js'
@@ -321,7 +322,7 @@ export function wall(rig,o){
  if(p.x+4<o.x0||p.x-4>o.x1||p.z+4<o.z0||p.z-4>o.z1)return 0
  const flip=rig.q.x**2+rig.q.z**2>.5
  if(p.y+(flip?-b.high:b.low)>o.top-.12)return 0
- const c=cos(rig.yaw),s=sin(rig.yaw),within=p.z>o.z0&&p.z<o.z1
+ const c=cos(rig.yaw),s=sin(rig.yaw),lies=o.x1-o.x0>o.z1-o.z0,within=!lies&&p.z>o.z0&&p.z<o.z1
  // Straight on, or against the end of the wall from within a gap.
  const [nx,nz]=within?[p.x<(o.x0+o.x1)/2?-1:1,0]:p.x>o.x0&&p.x<o.x1?[0,p.z<o.z0?-1:1]:abs(p.x-(o.x0+o.x1)/2)-(o.x1-o.x0)/2>max(o.z0-p.z,p.z-o.z1)?[p.x<o.x0?-1:1,0]:[0,p.z<o.z0?-1:1]
  let depth=0,rx=0,rz=0
@@ -344,16 +345,18 @@ const CELL=8
 export const border=(rig,course,flies)=>{
  const [top,...sides]=edges[course],{x,z}=rig.p
  let hard=fence(rig,course===3&&!flies&&z>50&&x>net.x0&&x<net.x1?net.top:top,...sides)
- for(const o of inner[course]??[])hard=max(hard,wall(rig,o))
- return hard
+ return max(hard,insideWalls(rig,course))
 }
+// Only the walls inside a course. They hold aircraft too.
+export const insideWalls=(rig,course)=>{let hard=0;for(const o of inner[course]??[])hard=max(hard,wall(rig,o));return hard}
 // The barrier, the fence and the walls of the courses that have one: top, sizes and,
 // if it is not 0, 0, the middle.
-export const edges=[null,null,[wallHeight,playReach-.7,roomDepth/2-.7,playMiddle],[1.4,(bay.x1+62.3)/2,62.3,(bay.x1-62.3)/2,0],[38,yardFence-.3]]
+export const edges=[null,null,[wallHeight,playReach-.7,roomDepth/2-.7,playMiddle],[1.4,(bay.x1+62.3)/2,62.3,(bay.x1-62.3)/2,0],[38,(plot.x1+yardFence)/2-.3,yardFence-.3,(plot.x1-yardFence)/2,0]]
 // Walls inside a course, with gaps to drive through: {x0,x1,z0,z1,top}, by course.
 export const inner=[,,
  // Both walls between the Playroom and the games room, beside the doorway.
- [[-roomDepth,doorway.z0+.7],[doorway.z1-.7,roomDepth]].map(([z0,z1])=>({x0:doorway.x0-.7,x1:doorway.x1+.7,z0,z1,top:wallHeight}))]
+ [[-roomDepth,doorway.z0+.7],[doorway.z1-.7,roomDepth]].map(([z0,z1])=>({x0:doorway.x0-.7,x1:doorway.x1+.7,z0,z1,top:wallHeight})),,
+  plotWalls]
 export function solidField(list){
  const bins=new Map(),key=(i,j)=>(i+64)*256+j+64
  // A vehicle can touch a thick post with its center well outside it.

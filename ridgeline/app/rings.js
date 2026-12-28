@@ -5,6 +5,7 @@ import {flightOf,curve} from './wings.js'
 import {offTable} from './tabletop.js'
 import {desk} from './playroom.js'
 import {fence} from './yard.js'
+import {plot} from './allotment.js'
 const {abs,sin,cos,hypot,round,atan2}=Math
 export const RUNWAY={length:24,width:5.4}
 // Centre and take-off heading, on the flattest open ground of each course.
@@ -29,7 +30,7 @@ export const zones=[
  {x0:-64,x1:164,z0:-119,z1:103,pad:14,ceiling:42,open:offTable},
  {x0:-122,x1:122,z0:-110,z1:110,pad:12,ceiling:62,solid:underDesk},
  {x0:-54,x1:222,z0:-54,z1:54,pad:7,ceiling:36},
- {x0:-88,x1:88,z0:-88,z1:88,pad:fence-90,ceiling:52},
+ {x0:-88,x1:plot.x1-12,z0:-88,z1:88,pad:fence-90,ceiling:52},
  {x0:-128,x1:122,z0:-98,z1:88,pad:14,ceiling:42},
  {x0:-140,x1:136,z0:-104,z1:102,pad:14,ceiling:52},
  {x0:-150,x1:152,z0:-120,z1:118,pad:14,ceiling:62},

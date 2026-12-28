@@ -152,5 +152,12 @@
     "license": "https://creativecommons.org/publicdomain/zero/1.0/",
     "source": "https://cdn.freesound.org/previews/847/847272_9790572-hq.mp3",
     "sha256": "52720295c287994310c559244c96aede174731b7236c4dd794173f28af3761be"
+  },
+  "hens": {
+    "recording": "Chickens in the coop, morning by fthgurdy",
+    "page": "https://freesound.org/people/fthgurdy/sounds/536693/",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://cdn.freesound.org/previews/536/536693_3302313-hq.mp3",
+    "sha256": "c9dab0b9d09af9cc63f338f487dc9613c98521c7b21e8f4b9b6356506686bfbc"
   }
 }

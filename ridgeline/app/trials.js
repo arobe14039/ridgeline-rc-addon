@@ -6,6 +6,7 @@ import {segments,marks,dropStart} from './playroom.js'
 import {tourPath as boardPath,tourLength as boardLength,tourStart as boardStart,laneHalf as boardHalf} from './gamesroom.js'
 import {copperPath,copperLength,copperHalf,copperStart} from './basin.js'
 import {rallyPath,rallyLength,rallyStart} from './rally.js'
+import {run,runLength,runHalf} from './allotment.js'
 import {scramble,scrambleLength,laneHalf} from './yard.js'
 import {loop as garageLoop,loopLength as garageLength,HALF as GARAGE} from './bay.js'
 import {stages} from './stages.js'
@@ -66,6 +67,12 @@ function backyard(){
  const [{x,z,dx,dz}]=points
  return circuit(4,'Backyard Scramble',points,scrambleLength,laneHalf+2,24,{x:x-dx*4,z:z-dz*4,a:Math.atan2(-dx,-dz)})
 }
+// Behind the Backyard's fence, from the start arch between the cabbages and the corn.
+function harvest(){
+ const first=run.findIndex(p=>p.x>=128),points=[...run.slice(first),...run.slice(0,first)].map(p=>({...p,distance:(p.distance-run[first].distance+runLength)%runLength}))
+ const [{x,z,dx,dz}]=points
+ return circuit('harvest-run','Harvest Run',points,runLength,runHalf+1.6,24,{x:x-dx*4,z:z-dz*4,a:Math.atan2(-dx,-dz)},4)
+}
 // Indexed by course. The Proving Ground has no circuit.
 export const circuits=[rally(),kitchen(),playroom(),null,backyard()]
 // More circuits on the same courses, for time trials in free roam. One line each:
@@ -75,7 +82,8 @@ export const tours=[
  circuit('copperhead','Copperhead',copperPath,copperLength,copperHalf+.6,24,copperStart,0),
  circuit('pizza-run','Pizza Run',tourPath,tourLength,6.6,24,tourStart,1),
  circuit('garage-circuit','Garage Circuit',garageLoop,garageLength,GARAGE+.4,26,{x:96,z:28,a:-Math.PI/2},3),
- circuit('play-tour','Board Game Boulevard',boardPath,boardLength,boardHalf+.8,40,boardStart,2)
+ circuit('play-tour','Board Game Boulevard',boardPath,boardLength,boardHalf+.8,40,boardStart,2),
+ harvest()
 ]
 // Everything a driver can start. Circuits are laps. Offroad trials run once from
 // the first gate to the last, from checkpoint to checkpoint, for anything with

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.254.0
+
+**The Backyard is almost twice as large: a vegetable garden behind the fence**
+
+- Three boards are missing from the east fence. Drive through the gap into a garden with giant cabbages, melons and corn, a brick glasshouse, a hen house, a stream with a water wheel and a footbridge, and a beanstalk taller than the fence.
+- New race track, the **Harvest Run**: a dirt lap past the scarecrow, over the potato rows and straight through the glasshouse. It is a little longer than the Backyard Scramble and has a timed lap, a ghost and a leaderboard.
+- Two new offroad trials: **The Hen House** (Medium), over a hen ramp, perches, an egg tray, nest boxes and a rocking egg box, and **Beanstalk** (Hard), over swaying plant labels, flower pots, turning drums, a waving leaf and seed trays that give way.
+- The garden is alive: hens peck about and run from your truck, crows leave the scarecrow, a toy tractor pulls its wagon in circles and moles look out of their hills. You can hear the hens and the stream.
+- Everything there is solid in the shape you see.
+- Tracks, trials, starts and best times you had in the Backyard are unchanged.
+
 ## 1.253.0
 
 - Kitchen: things that move when you hit them now have the solid shape you see, 31 kinds in all. That includes the toy horse, bee, mice, bunny, chicken and dinosaurs, the alarm clock, the fruit, the cloths and the bottles. Cups, bowls, plates and rolls of tape are open inside.

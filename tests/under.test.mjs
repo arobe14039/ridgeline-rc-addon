@@ -109,7 +109,7 @@ test('the camera stays on the driver’s side of a deck',()=>{
  const over=new V(0,4,-11);assert.ok(abs(clearDistance(over,new V(0,6,-6),deck)-over.distanceTo(new V(0,6,-6)))<1e-9)
 })
 test('rigid slabs match the decks they stand for',()=>{
- for(const [slabs,covers] of [[kitchenSlabs,kitchenCovers],[playSlabs,playCovers],[yardSlabs,yardCovers]])for(const {x,y,z,half,turn,pitch} of slabs){
+ for(const [slabs,covers] of [[kitchenSlabs,kitchenCovers],[playSlabs,playCovers],[yardSlabs,yardCovers]])for(const {x,y,z,half,turn,pitch} of slabs.filter(o=>!o.wall)){
    const q=new Q().setFromAxisAngle(new V(0,1,0),turn).multiply(new Q().setFromAxisAngle(new V(1,0,0),pitch))
    for(const v of [-.8,0,.8]){
      const p=new V(0,half[1],half[2]*v).applyQuaternion(q).add(new V(x,y,z))
