@@ -116,6 +116,14 @@ export const rings=flights.map(({id,course,name,strip,boosts,gates:lap})=>{
  const way=gates.map(g=>[g.x,g.y??0,g.z])
  return {id,course,name,ring:true,gates,boosts,start,version:hash>>>0,length:way.slice(1).reduce((s,p,i)=>s+hypot(...p.map((n,k)=>n-way[i][k])),0)}
 })
+// Which way the arrow in the middle of gate i points: from its centre exactly at the
+// centre of the gate after it. The last gate of a trial has nothing after it: straight on.
+export function signpost(gates,i,loop){
+ const g=gates[i],to=gates[loop?(i+1)%gates.length:i+1]
+ if(!to)return [g.dx,g.dy,g.dz]
+ const d=hypot(to.x-g.x,to.y-g.y,to.z-g.z)
+ return [(to.x-g.x)/d,(to.y-g.y)/d,(to.z-g.z)/d]
+}
 // Fraction of the step at which a plane moving from a to b passes the plane of
 // a ring, and how far from its centre. Rings count from either side.
 export function pass(ring,a,b){
