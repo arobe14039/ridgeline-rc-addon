@@ -1,5 +1,11 @@
 # Changelog
 
+## 9.9.9
+
+**The last lap is a party.**
+
+- On the last lap of the Kitchen, Backyard, Red Rock and Playroom race tracks the crowds throw colored paper over the road as you drive past, at every stand once.
+
 ## 1.154.0
 
 **Hear them coming.**

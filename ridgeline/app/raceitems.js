@@ -210,6 +210,21 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
      }
    }
  }
+ // On the last lap the stands throw paper over the road as you come past, once each.
+ const thrown=new Map()
+ function applaud(stands,last,dt){
+   if(!last||!stands){thrown.clear();return}
+   for(const s of stands){
+     let left=thrown.get(s)
+     if(left===undefined){if(hypot(s.x-own.x,s.z-own.z)>40)continue;thrown.set(s,left=1.4)}
+     if(left<=0)continue
+     // A handful at a time, from anywhere along the bench, for a second.
+     const now=left-dt;thrown.set(s,now)
+     if(floor(left*9)===floor(now*9))continue
+     const u=(random()-.5)*s.w
+     show.toss(v.set(s.x+cos(s.yaw)*u,s.y,s.z-sin(s.yaw)*u),sin(s.yaw),cos(s.yaw),range<60?4:9)
+   }
+ }
  function boardPlace(h,s){
    const track=h.path,p=track[(h.p.i-68+track.length)%track.length],side=s*((s>0?p.right:p.left)+2.6)
    return {x:p.x-p.dz*side,z:p.z+p.dx*side,y:h.level(p,s*(s>0?p.right:p.left)),a:atan2(-p.dx,-p.dz)}
@@ -549,7 +564,7 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
      }
    },
    // Once a frame, after the cars are in place. `rushing` is 0 to 1.5.
-   update({dt,scene,index,cam,sim,car,others,on,party=false,sky=false,boxes:open,show:hud,rushing=0,near=90}){
+   update({dt,scene,index,cam,sim,car,others,on,party=false,last=false,sky=false,boxes:open,show:hud,rushing=0,near=90}){
      clock+=dt;range=near;boxed=open;ownRig=car
      own=sim.p;peers=others;eyes=cam
      root.visible=on||party
@@ -568,7 +583,7 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
      for(const [id,c] of Object.entries(state.cars))if(+id!==me())for(const k in c.fx)c.fx[k]=max(0,c.fx[k]-dt)
      breathe(clock)
      if(hud||held)touch()
-     drawBoxes(dt,cam.position);drive(dt);roam(dt)
+     drawBoxes(dt,cam.position);drive(dt);roam(dt);applaud(scene.userData.stands,last&&hud,dt)
      for(const o of strips.children)o.material.map.offset.y=-(clock*1.6%1)
      let humming=0,ticking=0
      for(const {o,row} of moving.values()){
