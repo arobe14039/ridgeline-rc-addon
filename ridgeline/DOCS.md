@@ -163,6 +163,8 @@ Rows of bright boxes hang across every race track. Drive through one to get a ra
 
 Hold the button to keep a trap, a mouse or a rubber band **behind your car**. It takes the first hit from there. Let go to use it. To send it the **other way**, such as a banana peel thrown up the road, press **Q** (P2: **,**), hold the stick up as you let go of X, or swipe the picture up.
 
+No item is ever wasted: with nobody close enough to use it on, it turns into a **boost**, longer the further behind the leader you are. The last places get boosts, Monster Tires and rockets rather than traps.
+
 | Item | What it does |
 |---|---|
 | Turbo LiPo | One huge boost |

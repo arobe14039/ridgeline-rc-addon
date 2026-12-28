@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.176.0
+
+**No wasted items, and a real chance from last place**
+
+- Every race item now does something whenever you press it. With nobody close enough to use it on, it turns into a boost. The further behind the leader you are, the longer the boost. Flight Cup items do the same.
+- The last places get what brings you back: boosts, Monster Tires and the Bottle Rocket, and no more traps.
+- Rubber bands fly backwards by themselves when the only cars near you are behind you.
+- Computer drivers play by the same rules.
+
 ## 1.175.0
 
 **Race Circuit: cars and trucks race together**
