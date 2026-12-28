@@ -329,22 +329,39 @@ export function* backyardSteps(props){
  field.minFilter=field.magFilter=T.LinearFilter
  const upload=()=>{for(let i=0;i<half.length;i++)half[i]=T.DataUtils.toHalfFloat(live[i]);field.needsUpdate=true}
  upload()
+ // Rings that spread from wheels, ducks and falling drops: [x, z, time of birth, strength].
+ const RINGS=14,wakes={value:Array.from({length:RINGS},()=>new T.Vector4(0,0,-99,0))}
+ let ringNext=0
+ const ripple=(x,z,force)=>wakes.value[ringNext++%RINGS].set(x,z,clock.value,force)
+ const ringCode=`uniform vec4 rings[${RINGS}];
+ vec3 ringWaves(vec2 at,float now){
+   vec3 sum=vec3(0.);
+   for(int i=0;i<${RINGS};i++){
+     float age=now-rings[i].z;if(age>2.4)continue;
+     vec2 d=at-rings[i].xy;float far=length(d)+.001,off=far-.25-age*1.9;if(abs(off)>.9)continue;
+     float swell=exp(-off*off*7.)*rings[i].w*(1.-age/2.4);
+     sum+=vec3(d/far*cos(off*8.5),max(0.,cos(off*8.5)))*swell;
+   }
+   return sum;
+ }
+`
  // Thick brown mud with water standing wherever it is low, above all in the ruts.
  const slop=(edit)=>{
    const m=mat(0xffffff,{roughness:.5,envMapIntensity:.13})
    m.onBeforeCompile=s=>{
-     Object.assign(s.uniforms,{mudField:{value:field},mudNoise:noise,mudBox:{value:new T.Vector4(x0,z0,WX,WZ)},clock})
-     s.vertexShader='varying vec3 mudAt;uniform sampler2D mudField;uniform vec4 mudBox;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
-       mudAt=(modelMatrix*vec4(position,1.)).xyz;${edit?'transformed.y+=texture2D(mudField,(mudAt.xz-mudBox.xy)/mudBox.zw).r;':''}`)
-     s.fragmentShader=`varying vec3 mudAt;uniform sampler2D mudField,mudNoise;uniform vec4 mudBox;uniform float clock;float mudLump,mudPool;
-       float mudRough(vec2 q){return texture2D(mudNoise,q*.045).r*.62+texture2D(mudNoise,q.yx*.13).r*.38;}
+     Object.assign(s.uniforms,{mudField:{value:field},mudNoise:noise,mudBox:{value:new T.Vector4(x0,z0,WX,WZ)},clock,rings:wakes})
+     s.vertexShader=''+(edit?'':'attribute float deep;varying float mudDeep;\n')+'varying vec3 mudAt;uniform sampler2D mudField;uniform vec4 mudBox;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+       mudAt=(modelMatrix*vec4(position,1.)).xyz;${edit?'transformed.y+=texture2D(mudField,(mudAt.xz-mudBox.xy)/mudBox.zw).r;':'mudDeep=deep;'}`)
+     s.fragmentShader=`varying vec3 mudAt;uniform sampler2D mudField,mudNoise;uniform vec4 mudBox;uniform float clock;float mudLump,mudPool;${edit?'':'varying float mudDeep;'}
+       ${ringCode}float mudRough(vec2 q){return texture2D(mudNoise,q*.045).r*.62+texture2D(mudNoise,q.yx*.13).r*.38;}
        `+s.fragmentShader
        .replace('#include <color_fragment>',`#include <color_fragment>
        mudLump=mudRough(mudAt.xz);
        float mudHigh=${edit?'texture2D(mudField,(mudAt.xz-mudBox.xy)/mudBox.zw).r':'-.06'};
        mudPool=smoothstep(.012,-.022,mudHigh+(mudLump-.5)*.42);
        diffuseColor.rgb=mix(vec3(.047,.0205,.0085),vec3(.125,.057,.023),smoothstep(.36,.64,mudLump+mudHigh*.9));
-       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.02,.011,.006),mudPool);`)
+       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.02,.011,.006),mudPool);
+       ${edit?'':'mudPool*=smoothstep(.05,.13,mudDeep);diffuseColor.a=smoothstep(.0,.12,mudDeep+(mudLump-.5)*.12);'}`)
        .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
        roughnessFactor=mix(.5,.07,mudPool);`)
        .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
@@ -354,6 +371,7 @@ export function* backyardSteps(props){
          texture2D(mudField,mudUv+vec2(0.,mudStep.y)).r-texture2D(mudField,mudUv-vec2(0.,mudStep.y)).r)*${(NX/WX/2*1.6).toFixed(3)};`:''}
        vec2 mudWave=mudAt.xz*.21+clock*vec2(.02,.013);
        mudSlope=mix(mudSlope,vec2(texture2D(mudNoise,mudWave+vec2(.02,0.)).r-texture2D(mudNoise,mudWave-vec2(.02,0.)).r,texture2D(mudNoise,mudWave+vec2(0.,.02)).r-texture2D(mudNoise,mudWave-vec2(0.,.02)).r)*.16,mudPool*.94);
+       if(mudPool>.02)mudSlope+=ringWaves(mudAt.xz,clock).xy*.3*mudPool;
        normal=normalize((viewMatrix*vec4(normalize(vec3(-mudSlope.x,1.,-mudSlope.y)),0.)).xyz);`)
        // The evening sky in the water, on every graphics level.
        .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
@@ -366,20 +384,26 @@ export function* backyardSteps(props){
  }
  const wallow=new T.Mesh(new T.PlaneGeometry(WX,WZ,NX,NZ).rotateX(-PI/2),slop(true))
  wallow.position.set(bog.x,bog.level,bog.z);wallow.receiveShadow=true;scene.add(wallow)
- const puddle=slop(false)
+ const puddle=slop(false);puddle.transparent=true
+ // Still sheets know how deep they are, so they thin out to a wet shore instead of a cut edge.
+ const sheet=(g,level)=>{
+   const at=g.attributes.position,deep=new Float32Array(at.count)
+   for(let i=0;i<at.count;i++)deep[i]=level-relief(at.getX(i),at.getZ(i))
+   g.setAttribute('deep',new T.BufferAttribute(deep,1));g.computeBoundingSphere()
+   const o=new T.Mesh(g,puddle);o.receiveShadow=true;scene.add(o)
+ }
  {
-   const g=new T.PlaneGeometry(1,1,2,48).rotateX(-PI/2),at=g.attributes.position
+   const g=new T.PlaneGeometry(1,1,28,120).rotateX(-PI/2),at=g.attributes.position
    for(let i=0;i<at.count;i++){
      const z=flood.from+(flood.to-flood.from)*(.5-at.getZ(i))
      at.setXYZ(i,canyon(z)+at.getX(i)*2*flood.half,flood.level,z)
    }
-   g.computeBoundingSphere()
-   const trench=new T.Mesh(g,puddle);trench.receiveShadow=true;scene.add(trench)
+   sheet(g,flood.level)
  }
- for(const [x,z,rx,rz,level] of puddles)if(x<0)add(new T.CircleGeometry(1.2,40).scale(rx,rz,1),puddle,x,level,z,-PI/2)
+ for(const [x,z,rx,rz,level] of puddles)if(x<0)sheet(new T.PlaneGeometry(rx*2.4,rz*2.4,28,20).rotateX(-PI/2).translate(x,level,z),level)
  {
    const p=scramble.find(p=>p.distance>(splash.from+splash.to)/2)
-   add(new T.PlaneGeometry(laneHalf*2+1,splash.to-splash.from+2),puddle,p.x,splashLevel,p.z,-PI/2,Math.atan2(p.dx,p.dz))
+   sheet(new T.PlaneGeometry(laneHalf*2+1,splash.to-splash.from+2,28,40).rotateX(-PI/2).rotateY(Math.atan2(p.dx,p.dz)).translate(p.x,splashLevel,p.z),splashLevel)
  }
  // Now and then the bog lets out a bubble. It swells, shines and is gone.
  const blobs=new T.InstancedMesh(new T.SphereGeometry(1,20,12,0,PI*2,0,PI/2),mat(0x3f2210,{roughness:.2,envMapIntensity:.4}),11)
@@ -394,12 +418,15 @@ export function* backyardSteps(props){
  }
  const water=mat(0x7fd6f2,{roughness:.04,transparent:true,opacity:.5,depthWrite:false})
  water.onBeforeCompile=s=>{
-   Object.assign(s.uniforms,{ripple:noise,clock})
+   Object.assign(s.uniforms,{ripple:noise,clock,rings:wakes})
    s.vertexShader='varying vec3 poolAt;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\npoolAt=(modelMatrix*vec4(position,1.)).xyz;')
-   s.fragmentShader='varying vec3 poolAt;uniform sampler2D ripple;uniform float clock;\n'+s.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+   s.fragmentShader='varying vec3 poolAt;uniform sampler2D ripple;uniform float clock;\n'+ringCode+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+     vec3 poolRing=ringWaves(poolAt.xz,clock);
+     float poolFoam=min(1.,poolRing.z*poolRing.z*1.3);diffuseColor=mix(diffuseColor,vec4(1.),poolFoam*.6);`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
      vec2 q=poolAt.xz*.11+clock*vec2(.016,.011),k=poolAt.zx*.17-clock*vec2(.013,.019);
      vec2 swell=vec2(texture2D(ripple,q+vec2(.01,0.)).r-texture2D(ripple,q-vec2(.01,0.)).r+texture2D(ripple,k+vec2(.01,0.)).r-texture2D(ripple,k-vec2(.01,0.)).r,
        texture2D(ripple,q+vec2(0.,.01)).r-texture2D(ripple,q-vec2(0.,.01)).r+texture2D(ripple,k+vec2(0.,.01)).r-texture2D(ripple,k-vec2(0.,.01)).r);
+     swell+=poolRing.xy*.3;
      normal=normalize((viewMatrix*vec4(normalize(vec3(-swell.x*1.6,1.,-swell.y*1.6)),0.)).xyz);`)
  }
  water.customProgramCacheKey=()=>'paddling'
@@ -485,7 +512,7 @@ export function* backyardSteps(props){
  canopy.castShadow=true;canopy.frustumCulled=false;scene.add(canopy)
 
  // ---- Splashes ----------------------------------------------------------------------------
- const COUNT=420,drops=new Float32Array(COUNT*3).fill(-50),speed=new Float32Array(COUNT*3),life=new Float32Array(COUNT),look=new Float32Array(COUNT*4)
+ const COUNT=900,drops=new Float32Array(COUNT*3).fill(-50),speed=new Float32Array(COUNT*3),life=new Float32Array(COUNT),look=new Float32Array(COUNT*4)
  const dropGeometry=new T.BufferGeometry(),dropAt=new T.BufferAttribute(drops,3),dropLook=new T.BufferAttribute(look,4)
  dropGeometry.setAttribute('position',dropAt);dropGeometry.setAttribute('look',dropLook)
  const spit={value:600}
@@ -503,12 +530,12 @@ export function* backyardSteps(props){
    fragmentShader:`varying vec4 tone;varying vec3 way;
    void main(){
      vec2 q=(gl_PointCoord-.5)*vec2(2.,-2.),r=vec2(dot(q,way.xy),dot(q,vec2(-way.y,way.x))*way.z);
-     float a=atan(r.y,r.x),edge=.72+.14*sin(a*3.+tone.a)+.09*sin(a*5.-tone.a*1.7)+.05*sin(a*9.+tone.a*2.3);
-     r.y*=1.+.5*max(-r.x,0.);
+     float a=atan(r.y,r.x),fluid=smoothstep(.3,.6,tone.b),edge=.76+mix(.1,.05,fluid)*sin(a*2.+tone.a)+mix(.06,.02,fluid)*sin(a*5.-tone.a*1.7);
+     r.y*=1.+(.9+fluid)*max(-r.x,0.);
      float d=length(r)/edge;if(d>1.)discard;
      float lump=sin(q.x*9.+tone.a)*sin(q.y*8.-tone.a),lit=.75+.45*q.y/max(edge,.2)+.18*lump;
      float glint=smoothstep(.9,1.,1.-length(r-vec2(-.1,.25))*.9)*.35;
-     gl_FragColor=vec4(tone.rgb*max(lit,.25)+glint*.4,1.-smoothstep(.82,1.,d));
+     gl_FragColor=vec4(tone.rgb*max(lit,.25)+glint*(.4+fluid*.5),(1.-smoothstep(mix(.82,.3,fluid),1.,d))*mix(1.,.72,fluid));
    #include <tonemapping_fragment>
    #include <colorspace_fragment>
    }`}))
@@ -549,18 +576,24 @@ export function* backyardSteps(props){
          if(muddy)muck.value=min(1,muck.value+dt*(.012+energy*.11)*(.5+depth))
          else muck.value=max(0,muck.value-dt*(.08+energy*.16))
        }
-       const want=energy*density.value*dt*26
+       if(whole(i+time*(2+min(9,pace*1.7)))%rig.wheels.length===0&&time-(rig.ringed??-9)>.5/(1+pace*.9)){rig.ringed=time;ripple(hub.x,hub.z,min(1,.25+energy*.7))}
+       const want=energy*density.value*dt*(own?62:24)
        for(let n=whole(want+rand());n>0;n--){
          const s=rand()*2-1,spin=own?sim.wheels[i].speed:pace,c=cos(sim.yaw),q=sin(sim.yaw)
-         const back=(.25+rand()*.55)*min(9,max(pace*.3,abs(spin)))
-         fling(hub.x+s*.25,level+.05,hub.z+(rand()-.5)*.4,vx*.35+q*back+c*s*(1+pace*.18),1.2+rand()*(1.6+energy*2.6),vz*.35+c*back-q*s*(1+pace*.18),muddy,.05+rand()*.13)
+         // Most of it is fine spatter low to the ground, some are clods that fly high.
+         const clod=rand()<.3,back=(.25+rand()*.6)*min(9,max(pace*.3,abs(spin))),wide=s*(clod?.5:1.5)*(1+pace*.18)
+         fling(hub.x+s*.25,level+.05,hub.z+(rand()-.5)*.4,vx*.35+q*back+c*wide,clod?2+rand()*(1.8+energy*2.8):.7+rand()*(1.2+energy*1.6),vz*.35+c*back-q*wide,muddy,clod?.08+rand()*.15:.025+rand()*.055)
        }
      })
    }
+   let landed=rand()<.25
    for(let i=0;i<COUNT;i++)if(life[i]>0){
      life[i]-=dt;speed[i*3+1]-=9.81*dt
      for(let k=0;k<3;k++)drops[i*3+k]+=speed[i*3+k]*dt
-     if(life[i]<=0||drops[i*3+1]<-1.2)life[i]=0,drops[i*3+1]=-50
+     if(life[i]<=0||drops[i*3+1]<-1.2){
+       if(landed&&look[i*4+3]>.12){landed=false;if(drops[i*3+1]>-1.3&&liquidAt(drops[i*3],drops[i*3+2])>-9)ripple(drops[i*3],drops[i*3+2],.4)}
+       life[i]=0,drops[i*3+1]=-50
+     }
    }
    dropAt.needsUpdate=dropLook.needsUpdate=dropSpeed.needsUpdate=true
    // Mud slumps back over about a minute, a few times a second.
