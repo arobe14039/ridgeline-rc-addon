@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.201.0
+
+**Races: every vehicle in line, a leap on straights, and quicker comebacks.**
+
+- All cars and trucks take the same bends at full steering. The dirt bike used to run 50% wider and slide into the wall, and a few vehicles turned tighter by plain steering than in a drift.
+- Each vehicle is good at something: top speed, a quick launch or tight corners. The words under its name say which. They all lap about as fast.
+- Weight counts more when vehicles bump.
+- New move: hold Drift on a straight without steering to wind up, and let go to leap over whatever lies on the road, with a boost when you land. Medium and Hard computer drivers do it too.
+- Boosts and Monster Tires carry you over loose ground at full speed, so you can cut corners with them.
+- After a hit you are off again at a good pace, about 0.4 seconds sooner.
+
 ## 1.200.0
 
 **Smoother multiplayer: other cars no longer leap when they get close**
