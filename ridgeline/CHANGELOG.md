@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.133.0
+
+**Soccer in the Backyard.**
+
+- A goal with a string net stands on the lawn beside the hill. Push the big ball in with any vehicle: the net gives, confetti flies and the cardboard scoreboard counts your goals and your longest shot. The ball then rolls back to its spot, for everyone in the room.
+- The soccer balls look new: stitched black and white panels.
+- The camera no longer ends up inside a large ball.
+
 ## 1.132.1
 
 **Solid is solid.**
