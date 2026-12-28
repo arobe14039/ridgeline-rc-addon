@@ -2,9 +2,10 @@
 // what you see is what the tires touch. Each course builds from its own things:
 // mine timbers, kitchen goods, toys or what lies about in a garden.
 import * as T from './node_modules/three/build/three.module.js'
-import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
+import {mergeGeometries,mergeVertices} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
+import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {byCourse} from './stages.js'
-import {BANNER,HANG,ROPE,POST,swingAt,reachOf,spot,formAt,domeAt,bendAt} from './stagekit.js'
+import {BANNER,HANG,ROPE,POST,swingAt,reachOf,isCarton,poleOver,spot,formAt,domeAt,bendAt} from './stagekit.js'
 import {rockAt} from './boulders.js'
 import {photo,grain} from './surface.js'
 import {scanSet,gather} from './scans.js'
@@ -249,6 +250,8 @@ export function dressTrials(scene,course,ground){
    add(box(),new T.BoxGeometry(w,h,d).translate(0,-h/2,0),m,tone([0xffffff,0xf2e6d6,0xfff0dc]))
    add(tape(),new T.BoxGeometry(.2,.012,d+.02).translate(0,.004,0),m,TAPE);for(const k of [-1,1])add(tape(),new T.BoxGeometry(.2,min(.4,h*.5),.012).translate(0,-min(.4,h*.5)/2+.01,k*(d/2+.006)),m,TAPE)
  }
+ // A post: a beam stood on its end, so that the grain runs up it. Its top is at 0.
+ const upright=(w,H,cut,along)=>beam(w,w,H,cut,along).rotateX(PI/2).translate(0,-H/2,w/2)
  const cube=(at,x,y,z,w,h,d,color,material,bevel=.06)=>add(material,beam(w,h,d,0,0,min(bevel,h*.3)),at.clone().multiply(shift(x,y,z)),color)
  // Scans of real things, stretched to size. Drawn once they have loaded.
  const thing=(id,at,w,h,d,{color=null,turn=0}={})=>scanned.push({id,at:at.clone(),size:[w,h,d],color,turn,own})
@@ -579,26 +582,35 @@ export function dressTrials(scene,course,ground){
        if(H<.12)return
        if(toys){
          const n=max(1,round(H/1.15)),h=H/n
-         for(let j=0;j<n;j++)cube(at.clone().multiply(shift(k*reach,y0+(j+1)*h,0)).multiply(new T.Matrix4().makeRotationY((rand()-.5)*.24)),0,0,0,.92,h-.015,.92,TOYS[(j+i*2+o.y1*7|0)%5],painted(),.07)
+         // Turned a little by whoever stacked them. A round inlay on every side.
+         for(let j=0;j<n;j++){
+           const own=at.clone().multiply(shift(k*reach,y0+(j+.5)*h,0)).multiply(new T.Matrix4().makeRotationY((rand()-.5)*.24)),c=(j+i*2+o.y1*7|0)%5
+           add(painted(),mergeVertices(new RoundedBoxGeometry(.92,h-.01,.92,1,.1)),own,TOYS[c])
+           for(let q=0;q<4;q++){
+             const side=own.clone().multiply(new T.Matrix4().makeRotationY(q*PI/2)),R=min(.3,h*.3)
+             add(painted(),new T.CircleGeometry(R,30).translate(0,0,.468),side,0xf6ecd8)
+             add(painted(),new T.CircleGeometry(R*.62,q%2?22:4).translate(0,0,.478),side,TOYS[(c+2+q%2)%5])
+           }
+         }
        }else{
          // One tin for a short leg. A tall one is a rolling pin's worth of
          // beech standing in its tin.
-         if(H<1.9&&(i+(o.y1*7|0)+(o.x|0))%3===0){carton(at,k*reach,y0+H,0,1.4,H,1.4);return}
-         const tall=H>3,h=tall?2:H,stand=(y,x)=>at.clone().multiply(shift(k*reach,y,0)).multiply(x??new T.Matrix4())
+         if(isCarton(H,i,o)){carton(at,k*reach,y0+H,0,1.4,H,1.4);return}
+         const tall=H>poleOver,h=tall?2:H,stand=(y,x)=>at.clone().multiply(shift(k*reach,y,0)).multiply(x??new T.Matrix4())
          thing((i+(o.y1*7|0))%2?'beans':'tomatoes',stand(y0+h),1.35,h,1.35,{turn:'round'})
          if(tall){
            const L=H-h+.12,up=new T.Matrix4().makeRotationZ(PI/2)
-           const r=o.rail?.24:.3;add(oak(),pipe(r,L,16),stand(y0+h-.12+L/2,up),0xf0c88e,.9+rand()*.15)
+           const r=o.rail?.24:.3;add(oak(),pipe(r,L,28),stand(y0+h-.12+L/2,up),0xf0c88e,.9+rand()*.15)
            // Dipped in what was left in the paint pots.
-           const dip=L*(.3+rand()*.25);add(painted(),pipe(r+.012,dip,16),stand(y0+h+dip/2,up),DIPS[(o.x*3+o.z|0)&3])
-           add(oak(),pipe(r+.06,.2,16),stand(o.y1-.16,up),0xb9854c);add(oak(),cap(r+.06,.1),stand(o.y1-.16,up),0xb9854c)
+           const dip=L*(.3+rand()*.25);add(painted(),pipe(r+.012,dip,28),stand(y0+h+dip/2,up),DIPS[(o.x*3+o.z|0)&3])
+           add(oak(),pipe(r+.06,.2,28),stand(o.y1-.16,up),0xb9854c);add(oak(),cap(r+.06,.1),stand(o.y1-.16,up),0xb9854c)
          }
        }
      })
      continue
    }
    const color=tone(dark)
-   foot.forEach((y0,i)=>{const H=o.y1-y0+.4;if(H>.5)add(wood(),beam(.34,H,.34,floor(rand()*8),rand()).applyMatrix4(shift(0,0,0)),at.clone().multiply(shift((i?1:-1)*reach,o.y1,0)),color,.9+rand()*.2)})
+   foot.forEach((y0,i)=>{const H=o.y1-y0+.4;if(H>.5)add(wood(),upright(.34,H,floor(rand()*8),rand()),at.clone().multiply(shift((i?1:-1)*reach,o.y1,0)),color,.9+rand()*.2)})
    const H=o.y1-max(...foot)
    if(H>.5)add(wood(),beam(.3,.28,o.rail?1.9:o.wide+.2,3,rand()),at.clone().multiply(shift(0,o.y1,0)).multiply(turnY),color)
    // Braces, one more pair for every few units of height.
@@ -648,7 +660,7 @@ export function dressTrials(scene,course,ground){
    const arm=new T.Matrix4().makeRotationY(o.a).setPosition(o.x,top,o.z),long=POST+.9,mid=k*(long/2-.45)
    if(desert||yard){
      const color=tone(desert?dark:[0xa8703e,0xb98048])
-     add(wood(),beam(.4,H+.2,.4,2,rand()),shift(0,H+.2,0).premultiply(at),color)
+     add(wood(),upright(.4,H+.2,2,rand()),shift(0,H+.2,0).premultiply(at),color)
      add(wood(),beam(.34,.34,long,5,rand()),arm.clone().multiply(shift(mid,.17,0)).multiply(turnY),color)
      add(wood(),beam(.22,.22,2,1,rand()).translate(0,.11,0).rotateX(-PI/4),arm.clone().multiply(shift(k*(POST-.72),-.72,0)).multiply(new T.Matrix4().makeRotationY(-k*PI/2)),color)
      if(home)for(const y of [.5,1.1])add(tape(),new T.BoxGeometry(.42,.16,.42).translate(0,H-y-.6,0),at,TAPE)
@@ -675,7 +687,7 @@ export function dressTrials(scene,course,ground){
    const out=new T.Vector3(o.poles[1].x-o.poles[0].x,0,o.poles[1].z-o.poles[0].z),wide=out.length()
    out.normalize()
    for(const [i,p] of o.poles.entries()){
-     const y0=ground(p.x,p.z)-.15,H=p.y1-y0+.25,at=shift(p.x,y0,p.z),rod=(r,h,color,material,y,top=r)=>add(material,new T.CylinderGeometry(top,r,h,toys||kitchen?12:10).translate(0,y+h/2,0),at.clone(),color)
+     const y0=ground(p.x,p.z)-.15,H=p.y1-y0+.25,at=shift(p.x,y0,p.z),rod=(r,h,color,material,y,top=r)=>add(material,new T.CylinderGeometry(top,r,h,24).translate(0,y+h/2,0),at.clone(),color)
      if(kitchen){rod(.13,H-.5,[0xf0b429,0x3f8a84][i],painted(),0);rod(.135,.22,0xc9ced2,steel(),H-.5);rod(.125,.26,0xe58a86,foam(),H-.28)}
      else if(toys){rod(.15,H-.4,TOYS[i?1:0],painted(),0);rod(.12,.4,TOYS[i?1:0],painted(),H-.4,.04)}
      else if(yard){rod(.09,H,0xc9a24e,painted(),0);for(let y=.9;y<H;y+=1.05)rod(.105,.06,0x9a7430,painted(),y)}

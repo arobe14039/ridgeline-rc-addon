@@ -10,12 +10,13 @@
 const open=require('./course-page.cjs'),fs=require('fs')
 const course=+(process.argv[2]??2),smallest=+(process.env.SMALLEST??.25)
 const inPage=`
-window.walls=(smallest,STEP=course>4?.16:.1,LOW=.12,TOP=1.8)=>{
+window.walls=(smallest,STEP=course>4?.16:.1,LOW=.12,TOP=2.2)=>{
  const stage=stages[course],scene=stage?.scene??desert,height=stage?stage.height:rockHeight,half=Math.ceil(Math.max(extent+4,edgeOf[course]??0,20))
  // Longer than wide courses: the drive starts anywhere, so the net covers both.
  const N=Math.round(half*2/STEP),cz=[45,typeof tableCenter==='number'?tableCenter:0][course]??mapZ??0,X=i=>-half+(i+.5)*STEP,Z=j=>cz-half+(j+.5)*STEP
  const cell=(x,z)=>Math.floor((x+half)/STEP)+Math.floor((z-cz+half)/STEP)*N
  const layers=[0,1].map(()=>({f:new Float32Array(N*N).fill(NaN)})),stops=[]
+ // A vehicle reaches as high as TOP: whatever hangs lower stops its roof.
  const RIDE=1,HEAD=1.2,lane=course>4?raceCourses[course].layout:null
  const stuck=(x,z,f)=>{const near=fixed.near(x,z);if(near)for(const p of near)if((p.x-x)**2+(p.z-z)**2<p.r*p.r&&p.y1>f+.2&&p.y0<f+TOP)return p;return null}
  const queue=[],enter=(k,f)=>{
