@@ -60,21 +60,30 @@ function survey(rig){
 // over its distance, cast: smallest part of a far vehicle with a shadow}
 export function createCrowd(){
  const known=new WeakMap()
- let clock=0,until=0,bundling=false
- // The plain parts as one, once every thinner shape it needs is there. One a frame.
+ let clock=0,until=0
+ // The plain parts as one, once every thinner shape it needs is there. Takes a
+ // few milliseconds a frame until it is ready.
  function bundled(entry,near,beyond,least,cast){
    const k=entry.step-1,old=entry.bundles[k]
    if(old?.current())return old
    if(old){old.dispose();entry.bundles[k]=null}
-   if(bundling||entry.parts.some(({mark,heavy})=>heavy&&!thinned.get(mark.full)?.[k]))return null
-   bundling=true
-   const smallest=least*[near,beyond][k]
-   return entry.bundles[k]=createBundle(entry.parts.map(({mesh,mark,radius,heavy})=>({mesh,full:mark.full,shape:heavy?thinned.get(mark.full)[k]:mark.full,small:radius<smallest,cast:mark.cast&&radius>cast})),entry.moving)
+   if(performance.now()>until)return null
+   if(entry.making?.k!==k){
+     if(entry.parts.some(({mark,heavy})=>heavy&&!thinned.get(mark.full)?.[k]))return null
+     const smallest=least*[near,beyond][k]
+     entry.making={k,steps:createBundle(entry.parts.map(({mesh,mark,radius,heavy})=>({mesh,full:mark.full,shape:heavy?thinned.get(mark.full)[k]:mark.full,small:radius<smallest,cast:mark.cast&&radius>cast})),entry.moving)}
+   }
+   let step
+   do step=entry.making.steps.next();while(!step.done&&performance.now()<until)
+   if(!step.done)return null
+   entry.making=null
+   // What changed in the meantime shows here.
+   return (entry.bundles[k]=step.value).current()?step.value:null
  }
  function apply(rig,distance,{near,far:beyond,least,cast}){
    let entry=known.get(rig)
    // Parts change with every build, so look again now and then.
-   if(!entry||clock-entry.at>45){entry={at:clock-(entry?0:floor(Math.random()*20)),step:entry?.step??0,bundles:entry?.bundles??[],moving:entry?.moving??new Set(),parts:survey(rig)};known.set(rig,entry)}
+   if(!entry||clock-entry.at>45){entry={at:clock-(entry?0:floor(Math.random()*20)),step:entry?.step??0,bundles:entry?.bundles??[],moving:entry?.moving??new Set(),making:entry?.making,parts:survey(rig)};known.set(rig,entry)}
    // A little slack, so a car at the edge does not flicker.
    const {step}=entry,slack=k=>step>k?.9:1
    entry.step=distance>beyond*slack(1)?2:distance>near*slack(0)?1:0
@@ -100,7 +109,7 @@ export function createCrowd(){
  return {
    // `own` is always whole. Only its bolts and brackets cast no shadow of their own.
    update(rigs,eye,level,own=null){
-     clock++;until=performance.now()+3;bundling=false
+     clock++;until=performance.now()+3
      if(own)apply(own,0,level)
      for(const rig of rigs){
        const at=rig.shown?rig.p.position:rig.proxy?.p??rig.p.position

@@ -34,14 +34,16 @@ function plain(mesh){
 }
 const look=m=>[m.color.r,m.color.g,m.color.b,m.roughness,m.metalness,m.transparent,m.visible]
 const v=new T.Vector3(),normal=new T.Matrix3(),box=new T.Box3()
-function join(parts,side){
+function* join(parts,side){
  let corners=0,count=0
- const list=parts.map(({mesh,shape:g})=>{
+ const list=[]
+ for(const {mesh,shape:g} of parts){
    const p=g.attributes.position,at=new Map(),use=[],n=g.index?.count??p.count,turn=new Uint32Array(n)
    for(let i=0;i<n;i++){const c=g.index?g.index.getX(i):i;let k=at.get(c);if(k===undefined){at.set(c,k=use.length);use.push(c)}turn[i]=k}
    corners+=use.length;count+=n
-   return {mesh,g,use,turn}
- })
+   list.push({mesh,g,use,turn})
+   yield
+ }
  const P=new Float32Array(corners*3),N=new Float32Array(corners*3),C=new Float32Array(corners*3),F=new Float32Array(corners*2),index=corners>65535?new Uint32Array(count):new Uint16Array(count)
  let from=0,first=0
  box.makeEmpty()
@@ -59,6 +61,7 @@ function join(parts,side){
    const mirrored=mesh.matrix.determinant()<0
    for(let i=0;i<turn.length;i++)index[first+i]=from+turn[mirrored?i-i%3+2-i%3:i]
    from+=use.length;first+=turn.length
+   yield
  }
  const g=new T.BufferGeometry()
  for(const [name,array,size] of [['position',P,3],['normal',N,3],['color',C,3],['finish',F,2]])g.setAttribute(name,new T.BufferAttribute(array,size))
@@ -68,8 +71,10 @@ function join(parts,side){
  whole.userData.bundle=true;whole.receiveShadow=true
  return whole
 }
+// Takes some 50 ms in all, so it pauses after every part and the caller shares it
+// out over frames. The last step returns the bundle.
 // `parts`: {mesh, shape, small, cast}. `small` ones are left out: too small to see.
-export function createBundle(parts,moving){
+export function* createBundle(parts,moving){
  const groups=new Map(),members=[]
  for(const part of parts){
    const {mesh}=part
@@ -81,13 +86,13 @@ export function createBundle(parts,moving){
    if(!groups.has(key))groups.set(key,[])
    groups.get(key).push(part)
  }
- const wholes=[...groups.values()].map(list=>{
-   const whole=join(list,list[0].mesh.material.side)
-   whole.castShadow=list.some(p=>p.cast)
-   list[0].mesh.parent.add(whole)
-   return whole
- })
- const looks=new Map(members.map(({material:m})=>[m,look(m)])),inside=new Set(members.map(o=>o.mesh))
+ const wholes=[],looks=new Map(members.map(({material:m})=>[m,look(m)])),inside=new Set(members.map(o=>o.mesh))
+ for(const list of groups.values()){
+   const whole=yield* join(list,list[0].mesh.material.side)
+   whole.castShadow=list.some(p=>p.cast);whole.visible=false
+   wholes.push(whole)
+ }
+ wholes.forEach((whole,i)=>[...groups.values()][i][0].mesh.parent?.add(whole))
  return {
    has:mesh=>inside.has(mesh),
    show(on){for(const w of wholes)w.visible=on},
