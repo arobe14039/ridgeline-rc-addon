@@ -17,7 +17,7 @@ import {trafficCone} from './pantry.js'
 import {trackKit,curve} from './trackkit.js'
 import {roomWidth,roomDepth} from './playroom.js'
 import {jackBox,brickCrane,carousel} from './playprops.js'
-import {pianoRun,space,party,chalk} from './playshow.js'
+import {pianoRun,space,party,chalk,crossing,GATE} from './playshow.js'
 import {layout,sections,tower,fort,books,stunt,bed} from './playprix.js'
 const {abs,min,max,sin,cos,hypot,PI,floor,round,atan2,exp}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),ease=x=>clamp(x)**2*(3-2*clamp(x))
@@ -176,13 +176,16 @@ export function* toyboxSteps(loose){
    const cushion=mat(0xffffff,{roughness:.95,map:paint(256,256,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);for(let i=0;i<4;i++){c.fillStyle='#ffffff';c.fillRect(i*64,0,64,h);c.fillStyle='#d8506030';c.fillRect(i*64,0,30,h)}cloth(c,w,h,16,.05)})})
    const roll=new T.CapsuleGeometry(.86,1.36,6,14).rotateX(PI/2),sets={brick:[[],[]],crayon:[[],[]],roll:[[],[]]}
    const colors={brick:tints.slice(0,4),crayon:['#d2452f','#2c62b4','#e6a52a','#3f8f52','#e07a2c','#7a4a8c'],roll:['#efdfba','#e0a040','#7fae94']}
-   const kindAt=(d,p)=>d>books.to-4&&d<440?'roll':abs(p.turn)>.012||d>length-24||d<14||d>stunt.from&&d<fort.to+2?'brick':'crayon'
+   const kindAt=(d,p)=>d>books.to-4&&d<440?'roll':abs(p.turn)>.012||d>length-24||d<14||d>stunt.from&&d<fort.to+2||abs(d-GATE.at)<20?'brick':'crayon'
    for(const s of [-1,1]){
-     let k=0
+     let k=0,fit=1
      for(let d=1.5;d<length-1;){
-       const {p}=beside(d),kind=kindAt(d,p),long=kind==='crayon'?5.95:3.02,mid=beside(d+(long-3.02)/2).p,wall=s*wallOf(mid,s),q=beside(d+(long-3.02)/2,wall+s*.74),y=level(mid,wall),pitch=atan2(level(beside(d+long/2+1).p,s*wallOf(beside(d+long/2+1).p,s))-level(beside(d-1).p,s*wallOf(beside(d-1).p,s)),long/2+2)
+       // The bricks end exactly at the gate posts of the railway, and go on behind them.
+       const left=GATE.at-GATE.half-d
+       if(left<1&&left>-3){d=GATE.at+GATE.half+1.51;fit=1}else if(left>0&&left<20&&fit===1){const n=round((left+1.51)/3.02);fit=(left+1.51)/n/3.02;d+=1.51*(fit-1)}
+       const {p}=beside(d),kind=kindAt(d,p),long=kind==='crayon'?5.95:3.02*fit,mid=beside(d+(long-3.02)/2).p,wall=s*wallOf(mid,s),q=beside(d+(long-3.02)/2,wall+s*.74),y=level(mid,wall),pitch=atan2(level(beside(d+long/2+1).p,s*wallOf(beside(d+long/2+1).p,s))-level(beside(d-1).p,s*wallOf(beside(d-1).p,s)),long/2+2)
        const [list,shades]=sets[kind];k++
-       dummy.position.set(q.x,y+(kind==='brick'?-.05:kind==='roll'?.72:.68),q.z);const turned=kind==='crayon'&&s>0;dummy.rotation.set(turned?-pitch:pitch,q.turn+(kind==='crayon'?.012*sin(d)+(turned?PI:0):.03*sin(d*7)),0);dummy.scale.setScalar(1);dummy.updateMatrix();list.push(dummy.matrix.clone());shades.push(C(colors[kind][(kind==='roll'?floor(k/2):k)%colors[kind].length]))
+       dummy.position.set(q.x,y+(kind==='brick'?-.05:kind==='roll'?.72:.68),q.z);const turned=kind==='crayon'&&s>0;dummy.rotation.set(turned?-pitch:pitch,q.turn+(kind==='crayon'?.012*sin(d)+(turned?PI:0):.03*sin(d*7)),0);dummy.scale.set(1,1,fit);dummy.updateMatrix();list.push(dummy.matrix.clone());shades.push(C(colors[kind][(kind==='roll'?floor(k/2):k)%colors[kind].length]))
        if(kind==='brick'&&k%4===1&&!(d>fort.from&&d<fort.to)){dummy.position.y+=1.42;dummy.updateMatrix();list.push(dummy.matrix.clone());shades.push(C(colors.brick[(k+2)%4]))}
        d+=long/max(.4,1-s*p.turn*(wallOf(p,s)+.7))
      }
@@ -206,7 +209,7 @@ export function* toyboxSteps(loose){
  }
  flush()
  yield
- const {signal,keys,show:fun}=toys({scene,kit,timber,honey,blue,blueDark,kraft,quilt,plastic,moving,clock,larder,ground,shade,soft})
+ const {signal,keys,show:fun,rail}=toys({scene,kit,timber,honey,blue,blueDark,kraft,quilt,plastic,moving,clock,larder,ground,shade,soft})
  flush()
  yield
  const cone=trafficCone({add,mat,paint,rand}),props=drawDebris(scene,loose,()=>piece(cone))
@@ -219,9 +222,9 @@ export function* toyboxSteps(loose){
      if(!model)continue
      const s=near(p.x,p.z);if(!s)continue
      const d=s.p.distance+s.along;fun.drive(id,d,!!own,answer)
-     if(p.y<s.p.lift+2)keys.drive(id,d+model.front,p.x,p.z,!!own,answer)
+     if(p.y<s.p.lift+2)keys.drive(id,d+model.wheelbase/2,p.x,p.z,!!own,answer)
    }
-   keys.update(dt);fun.update(dt)
+   keys.update(dt);fun.update(dt);rail.update();rail.hear(dt,cars.find(c=>c.own)?.p,answer)
  }
  return {scene,height,solid:height,props,touch,signal(go){signal(go);fun.go(!!go)},items:[],loose:[],movers:[],update(dt,x=0,z=0){
    const t=airClock()%3600
@@ -240,7 +243,7 @@ function toys({scene,kit,timber,honey,blue,blueDark,kraft,quilt,plastic,moving,c
  const stand=(id,x,z,k,turn=0,tilt=0,y=ground(x,z))=>larder.stand(id,x,y,z,turn,[k,k,k],tilt)
  // Beside the road, only where there is room.
  const by=(d,s,out,r,build)=>{const {p}=beside(d),v=beside(d,s*((s>0?p.right:p.left)+out));if(free(v.x,v.z)<r)return false;claim(v.x,v.z,r+.6);build(v.x,ground(v.x,v.z),v.z,v.turn-s*PI/2,v);return true}
- const keys=pianoRun({kit:{...kit,by},scene,moving,shade,timber,honey,brass}),fun=party({kit,scene,moving,tints})
+ const keys=pianoRun({kit:{...kit,by},scene,moving,shade,timber,honey,brass}),fun=party({kit,scene,moving,tints}),rail=crossing({kit,scene,moving,shade,timber,honey,fx:fun.fx})
  chalk({kit})
  // ---- Landmarks outside the wide bends, seen over the hood all the way round
  by(130,1,14,9,(x,y,z,a)=>jackBox({kit,scene,larder,x,y,z,turn:a,moving,tints}))
@@ -395,7 +398,7 @@ function toys({scene,kit,timber,honey,blue,blueDark,kraft,quilt,plastic,moving,c
  }
 
  // ---- The crowd: bears, dinosaurs and robots on benches of rulers and planks
- kit.crowd({larder,ground,moving,density,kinds:[['bear',.52],['triceratops',.92],['robot',.62]],benches:[teal,honey,coral],leg:timber[1],stands:[[-26,-1,24],[6,-1,14],[56,-1,18],[140,1,18,2],[208,-1,14,2],[300,1,14,2],[416,-1,14,2],[528,-1,20,3],[556,-1,16,3],[676,1,14,2],[730,1,18,2],[808,1,14,2],[868,1,14,2]]})
+ kit.crowd({larder,ground,moving,density,kinds:[['bear',.52],['triceratops',.92],['robot',.62]],benches:[teal,honey,coral],leg:timber[1],stands:[[-26,-1,24],[6,-1,14],[56,-1,18],[140,1,18,2],[208,-1,14,2],[300,1,14,2],[416,-1,14,2],[528,-1,20,3],[556,-1,16,3],[676,1,14,2],[730,1,18,2],[808,1,14,2],[862,1,13,2]]})
  // ---- Pennants, arrows, windmills, parts boxes, string lights
  {
    const pole=(d,o,h)=>{const v=beside(d,o),y=ground(v.x,v.z)-.2,top=level(v.p,0)+h;rod(timber[0],[v.x,y,v.z],[v.x,top+.3,v.z],.36,.28,10);lathe(gloss[floor(abs(d))%6],[[0,0],[.7,.2],[.8,.8],[.5,1.4],[0,1.5]],v.x,top+.2,v.z,14);return [v.x,top,v.z]},run=[]
@@ -408,5 +411,5 @@ function toys({scene,kit,timber,honey,blue,blueDark,kraft,quilt,plastic,moving,c
  }
  for(const [x,y,z,s] of lights)lathe(mat(0xffc46a,{emissive:0xffa53a,emissiveIntensity:2.2,roughness:.4}),[[0,-.8],[.5,-.7],[.6,0],[.5,.6],[0,.7]],x,y,z,12)
  halos(scene,lights,{size:6,strength:.55})
- return {signal,keys,show:fun}
+ return {signal,keys,show:fun,rail}
 }

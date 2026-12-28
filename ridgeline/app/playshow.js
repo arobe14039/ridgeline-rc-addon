@@ -1,12 +1,14 @@
 // The big moments of the Toybox Grand Prix, one function each: the road that is a
 // piano, outer space inside the cardboard fort, party poppers that greet whoever
-// jumps off the bed, balloons at the start and chalk drawings on the floorboards.
+// jumps off the bed, balloons at the start, chalk drawings on the floorboards and a
+// train that crosses the road.
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {whole} from './playprops.js'
 import {createRaceFx} from './racefx.js'
-import {layout,fort,tower} from './playprix.js'
+import {layout,fort,tower,COURSE} from './playprix.js'
+import {hazards,hazardAt} from './hazards.js'
 import {keys,run,createTune,hueOf} from './playtune.js'
 const {sin,cos,PI,min,max,abs,floor,hypot}=Math
 const {beside,near,length}=layout
@@ -112,28 +114,32 @@ export function party({kit,scene,moving,tints}){
  const wrap=mat(0xffffff,{roughness:.45,side:T.DoubleSide,map:paint(256,256,(c,w,h)=>{c.fillStyle='#2f5f9c';c.fillRect(0,0,w,h);c.lineWidth=30;c.strokeStyle='#f4c23a';for(let i=-4;i<9;i++){c.beginPath();c.moveTo(i*64,0);c.lineTo(i*64+128,h);c.stroke()}})}),gold=mat(0xe6a52a,{roughness:.4}),foot=mat(0xc94f30,{roughness:.5})
  // A paper cone on a block, its mouth over the road.
  const guns=[]
- for(const [d,out,size] of [[436,3.4,1],[444,3.8,.85],[2,6.8,.95]])for(const s of [-1,1]){
+ for(const [d,out,size] of [[436,3.4,1],[449,3.6,.9],[2,6.8,.95]])for(const s of [-1,1]){
    const {p}=beside(d),wall=s>0?p.right:p.left,v=beside(d,s*(wall+out)),y=max(layout.land(v.x,v.z),d>300?6:0),o=new T.Group();o.position.set(v.x,y,v.z);o.rotation.y=v.turn;o.scale.setScalar(size);scene.add(o)
    for(const [g,m] of [[new RoundedBoxGeometry(3.4,3,3.4,2,.3).translate(0,1.4,0),foot],[new T.CylinderGeometry(.5,.7,2,14).translate(0,3.4,0),gold]])kit.put(g.scale(size,size,size).rotateY(v.turn).translate(v.x,y,v.z),m)
    const tube=new T.Mesh(mergeGeometries([new T.CylinderGeometry(2,.5,5.4,30,1,true).translate(0,1.6,0),new T.TorusGeometry(2,.2,10,34).rotateX(PI/2).translate(0,4.3,0),new T.CylinderGeometry(.62,.3,.8,16).translate(0,-1.4,0)]),wrap);tube.castShadow=true;tube.position.y=4.4;tube.rotation.z=s*.62;o.add(tube)
    const lean=s*.62,m=new V(-sin(lean)*4.4*size*cos(v.turn),y+(4.4+4.4*cos(lean))*size,sin(lean)*4.4*size*sin(v.turn))
-   guns.push({d,tube,kick:0,rest:0,x:v.x+m.x,y:m.y,z:v.z+m.z,dx:v.dz*s,dz:-v.dx*s})
+   guns.push({d,tube,kick:0,rest:0,x:v.x+m.x,y:m.y,z:v.z+m.z,dx:v.dz*s,dz:-v.dx*s,sx:-v.dx,sz:-v.dz})
  }
+ // Paper flies over the road, and along it as fast as the cars do.
+ const paper=[0xf0702b,0xfff0c8,0x4aa0d8,0xf0b42c,0x58b06a,0xd8508a],off=n=>(Math.random()-.5)*2*n
+ const burst=(g,n)=>{for(let i=0;i<n;i++){const f=5+Math.random()*13,on=4+Math.random()*17;fx.add('paper',[g.x+off(1),g.y+off(.8),g.z+off(1)],{v:[g.dx*f-g.sx*on+off(2),3+Math.random()*9,g.dz*f-g.sz*on+off(2)],size:.5+Math.random()*.5,life:2+Math.random()*1.6,tint:paper[i%6],spin:off(9),turn:Math.random()*6,fall:8,drag:.9,flutter:true,ground:true})}}
  // ---- Balloons that fly up from behind the start when the lights go green
  const COUNT=26,bag=new T.LatheGeometry([[0,-1.5],[.16,-1.5],[.1,-1.34],[.55,-.95],[1,-.2],[1.1,.4],[.9,.98],[.48,1.34],[0,1.46]].map(p=>new T.Vector2(...p)),18),bags=new T.InstancedMesh(bag,mat(0xffffff,{roughness:.28}),COUNT),e=new T.Object3D(),seats=Array.from({length:COUNT},(_,i)=>{const s=i%2?1:-1,v=beside(4+(i>>1)*2.1,s*(12.6+(i*7%5)*.8));bags.setColorAt(i,new T.Color(tints[i%6]));return [v.x,v.z,i*.618%1]})
  bags.frustumCulled=false;bags.castShadow=true;bags.count=0;scene.add(bags)
  let flown=Infinity,was=null,before=new Map()
  return {
+   fx,
    go(live){if(live&&was===false)flown=0;was=live},
    drive(id,d,own,answer){
      const from=before.get(id);before.set(id,d)
      if(from===undefined)return
      for(const at of [436,2]){
        if(!(from<at+(at<9?length:0)&&(at<9?d<60&&d>=at&&from>length-60:d>=at&&d-from<20)))continue
-       const mine=guns.filter(g=>g.d===at||at===436&&g.d===444)
+       const mine=guns.filter(g=>g.d===at||at===436&&g.d===449)
        if(mine[0].rest>0)continue
        fx.ready()
-       for(const g of mine){g.rest=own?.35:.9;g.kick=1;fx.toss(new V(g.x,g.y,g.z),g.dx,g.dz,own?17:9,8);fx.puffs({x:g.x,y:g.y,z:g.z},3,{size:1,force:3,alpha:.35})}
+       for(const g of mine){g.rest=own?.35:.9;g.kick=1;burst(g,own?46:14);fx.puffs({x:g.x,y:g.y,z:g.z},3,{size:1,force:3,alpha:.35})}
        answer.play?.('pop',own?.8:.3,mine[0])
      }
    },
@@ -165,4 +171,100 @@ export function chalk({kit}){
    c.globalCompositeOperation='destination-out';for(let i=0;i<520;i++){c.fillStyle='rgba(0,0,0,'+(.12+rand()*.3)+')';c.fillRect(rand()*w,rand()*h,50+rand()*260,2+rand()*4)}c.globalCompositeOperation='source-over'
  })
  show(strip(from,to,10,(p,t)=>{const o=(t*2-1)*(p.half-1.2);return [o,road(p,o,.036)]},(o,d,t)=>[t,(d-from)/(to-from)]),mat(0xffffff,{map,transparent:true,opacity:.95,depthWrite:false,roughness:1,polygonOffset:true,polygonOffsetFactor:-1}),{order:1})
+}
+
+// ---- The toy train that crosses the road between two tunnels ----------------------------------------
+// When it comes is settled in playprix.js, see hazards.js. Its lamps flash and its
+// bell rings from a moment before it leaves the tunnel.
+export const GATE={at:hazards[COURSE].find(h=>h.kind==='express').distance,half:2.95}
+export function crossing({kit,scene,moving,shade,timber,honey,fx}){
+ const {mat,paint,put,claim}=kit,h=hazards[COURSE].find(h=>h.kind==='express'),{p}=h,at={},home=beside(p.distance),floorAt=p.lift
+ // From here on x runs along the road, z across it, positive to the right.
+ const place=new T.Matrix4().makeBasis(new V(p.dx,0,p.dz),new V(0,1,0),new V(-p.dz,0,p.dx)).setPosition(p.x,0,p.z)
+ const part=(g,m,x=0,y=0,z=0)=>put(g.translate(x,y,z).applyMatrix4(place),m),world=(x,y,z)=>new V(x,y,z).applyMatrix4(place)
+ // ---- Wooden rails, let into the road and lying on the floor beside it
+ const beech=mat(0xffffff,{roughness:.6,map:paint(256,512,(c,w,h)=>{
+   c.fillStyle='#dcae70';c.fillRect(0,0,w,h);for(let i=0;i<9;i++){c.strokeStyle='#a8743c40';c.lineWidth=6;c.beginPath();const x=(i+.5)*w/9;for(let y=0;y<=h;y+=16)c.lineTo(x+5*sin(y/h*2*PI+i),y);c.stroke()}
+   for(const x of [.2,.7]){c.fillStyle='#6b421f';c.fillRect(w*x,0,w*.1,h);c.fillStyle='#f3cf94';c.fillRect(w*x-5,0,5,h)}c.fillStyle='#5a341890';c.fillRect(0,0,w,7)})}),stripes=mat(0xffffff,{roughness:.85,map:paint(512,128,(c,w,h)=>{c.fillStyle='#f4b92e';c.fillRect(0,0,w,h);c.fillStyle='#26222e';for(let i=-1;i<9;i++){c.beginPath();c.moveTo(i*64,h);c.lineTo(i*64+32,h);c.lineTo(i*64+64,0);c.lineTo(i*64+32,0);c.fill()}})})
+ const flat=(w,l,u,v)=>{const g=new T.PlaneGeometry(w,l).rotateX(-PI/2),uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*u,uv.getY(i)*v);return g}
+ part(flat(4.4,p.left+p.right,1,4),beech,0,floorAt+.04,(p.right-p.left)/2)
+ for(const s of [-1,1])part(flat(p.half*2,.9,5,1).rotateY(PI/2),stripes,s*3.1,floorAt+.035,0)
+ for(const s of [-1,1]){
+   const wall=s>0?p.right:p.left
+   part(new RoundedBoxGeometry(4.4,.5,3,1,.08),honey,0,.1,s*(wall+1.4));part(flat(4.4,3,1,.6),beech,0,.36,s*(wall+1.4))
+   // ---- A hill of painted wood with a hole through it
+   const W=11,H=10.6,R=2.7,UP=3.3,LONG=15,hill=new T.Shape();hill.moveTo(-W/2,0);hill.lineTo(-R,0);hill.lineTo(-R,UP);hill.absarc(0,UP,R,PI,0,true);hill.lineTo(R,0);hill.lineTo(W/2,0);hill.bezierCurveTo(W/2,5.5,W/2-1.6,H-1.4,1.4,H);hill.bezierCurveTo(-W/2+2.6,H+.4,-W/2,6,-W/2,0)
+   const from=wall+2.6,g=new T.ExtrudeGeometry(hill,{depth:LONG,bevelEnabled:true,bevelSize:.3,bevelThickness:.4,bevelSegments:3,curveSegments:20}),far=s*(from+LONG/2)
+   if(s<0)g.rotateY(PI);part(g,mat(0x5f9a48,{roughness:.7}),0,0,s*from)
+   part(new T.PlaneGeometry(2*R+.8,UP+R+.5).rotateY(s>0?PI:0),mat(0x120d14,{roughness:1}),0,(UP+R)/2,s*(from+2.4))
+   // Stones round the mouth, two trees and a path of light green on top.
+   const stones=[mat(0xe6d3aa,{roughness:.7}),mat(0xc9ab7c,{roughness:.7})]
+   for(let i=0;i<9;i++){const a=PI*i/8;part(new RoundedBoxGeometry(1.25,1.1,.8,2,.14).rotateZ(a-PI/2),stones[i%2],(R+.55)*cos(a),UP+(R+.55)*sin(a),s*(from-.35))}
+   for(const e of [-1,1])for(let i=0;i<3;i++)part(new RoundedBoxGeometry(1.25,1.02,.85,2,.14),stones[(i+1)%2],e*(R+.55),.52+i*1.05,s*(from-.35))
+   for(const [x,z,k] of [[-1.6,4,1.1],[1.4,7.6,1.35],[-1.2,11.6,1]]){const y=H-.5,Z=s*(from+z);part(new T.CylinderGeometry(.36*k,.42*k,1.8*k,12),timber[2],x,y+.5,Z);for(const [Y,q,c] of [[1.2,1.6,0x3c8a4c],[2.4,1.25,0x63a548],[3.4,.9,0x3c8a4c]])part(new T.LatheGeometry([[0,0],[q*.86*k,0],[q*k,.1*k],[q*.97*k,.24*k],[q*.42*k,1.25*k],[0,1.34*k]].map(p=>new T.Vector2(...p)),20),mat(c,{roughness:.65}),x,y+Y*k,Z)}
+   const c=world(0,0,far);shade(c.x,c.z,abs(p.dz)>.7?LONG+4:W+4,abs(p.dz)>.7?W+4:LONG+4)
+   for(let z=1;z<LONG;z+=3){const q=world(0,0,s*(from+z));claim(q.x,q.z,6.4)}
+ }
+ // ---- Crossing lamps, on both sides
+ const lamps=[0,1].map(()=>mat(0x7a1410,{emissive:0xff2a14,emissiveIntensity:.1,roughness:.3})),white=mat(0xf6ecd6,{roughness:.5}),black=mat(0x26222e,{roughness:.5}),red=mat(0xd2452f,{roughness:.45})
+ for(const s of [-1,1]){
+   const z=s*((s>0?p.right:p.left)+2.2),x=-6.4
+   part(new T.CylinderGeometry(.2,.26,7,12),white,x,3.4,z);for(const y of [1.2,3.2])part(new T.CylinderGeometry(.27,.27,.8,12),red,x,y,z);part(new RoundedBoxGeometry(1.1,.5,1.1,2,.12),black,x,.25,z)
+   for(const a of [-.72,.72])part(new RoundedBoxGeometry(.18,.7,3.9,2,.08).rotateX(a),white,x-.24-(a>0?.06:0),7,z)
+   part(new RoundedBoxGeometry(.3,.4,3.2,2,.1),black,x-.1,5,z);for(const [i,e] of [-1,1].entries()){part(new T.CylinderGeometry(.72,.72,.24,24).rotateZ(PI/2),black,x-.24,5,z+e*1.05);part(new T.SphereGeometry(.5,18,12).scale(.45,1,1),lamps[i],x-.36,5,z+e*1.05)}
+ }
+ // ---- Gates in the barrier. The train pushes them open and they fall shut behind it.
+ const plank=(w,h,d,x,y,z)=>new RoundedBoxGeometry(w,h,d,2,.06).translate(x,y,z),leaf=whole([[plank(.2,1.45,.2,.1,.78,0),'#26222e'],...[.45,.95,1.45,1.95,2.45].map((x,i)=>[plank(.44,1.25+.12*sin((i+.5)/5*PI),.16,x,.76,0),i%2?'#f3e2bd':'#d2452f']),...[.42,1.1].map(y=>[plank(2.6,.2,.3,1.35,y,0),'#f0b42c'])],.45),leaves=new T.InstancedMesh(leaf.geometry,leaf.material,4),hinge=new T.Object3D();leaves.castShadow=leaves.receiveShadow=true;leaves.frustumCulled=false;scene.add(leaves)
+ for(const s of [-1,1])for(const e of [-1,1]){const z=s*((s>0?p.right:p.left)+.7);part(new T.CylinderGeometry(.2,.24,2.1,12),red,e*2.85,1.05+floorAt,z);part(new T.SphereGeometry(.32,16,12),honey,e*2.85,2.3+floorAt,z)}
+ const swing=side=>{
+   let i=0
+   for(const s of [-1,1])for(const e of [-1,1]){
+     const z=s*((s>0?p.right:p.left)+.7),gap=side===null?9:abs(side-z)-h.long,open=1-min(1,max(0,gap/2.6)),a=open*open*(3-2*open)*1.5
+     // From the post to the middle, and round with the train, which goes to the left.
+     hinge.position.set(e*2.75,floorAt,z);hinge.rotation.set(0,e>0?PI-a:a,0);hinge.updateMatrix();leaves.setMatrixAt(i++,hinge.matrix.premultiply(place))
+   }
+   leaves.instanceMatrix.needsUpdate=true
+ }
+ swing(null);let shut=true
+ // ---- The train itself, facing -z
+ const model=group=>{
+   const o=new T.Group(),R='#c94f30',B='#2f5f9c',Y='#e6a52a',G='#3f8458',C='#f3e2bd',D='#2a2632',A='#d9a050',tin=(r,l,z,y=2.5,top=r)=>new T.CylinderGeometry(top,r,l,26).rotateX(-PI/2).translate(0,y,z),block=(w,h,d,x,y,z,r=.16)=>new RoundedBoxGeometry(w,h,d,2,r).translate(x,y,z),up=(points,x,y,z)=>new T.LatheGeometry(points.map(p=>new T.Vector2(...p)),22).translate(x,y,z)
+   const parts=[[block(2.5,.6,5.2,0,1.25,-3.3,.2),D],[tin(1.12,3,-4.1),B],[tin(1.18,.34,-5.55),A],[tin(1.18,.26,-3.9),A],[tin(.98,.2,-5.78),D],[new T.SphereGeometry(.3,14,10).translate(0,2.5,-5.86),Y],
+     [block(2.6,2.7,1.9,0,2.8,-1.75,.2),R],[block(3.1,.36,2.5,0,4.3,-1.75,.16),B],[block(2.64,.9,.9,0,3.3,-1.75,.1),'#ffd98a'],
+     [up([[0,0],[.42,0],[.36,.9],[.72,1.5],[.74,1.75],[.5,1.78],[.46,1.5]],0,3.5,-5),D],[up([[.76,0],[.8,.1],[.76,.24],[.6,.26]],0,5,-5),A],[up([[0,0],[.5,0],[.52,.4],[.34,.78],[0,.92]],0,3.5,-3.8),A],[up([[0,0],[.14,0],[.12,.5],[.24,.6],[0,.72]],0,3.55,-2.95),A],
+     [block(2.7,.34,.4,0,1.1,-6,.1),R]]
+   for(let i=-2;i<=2;i++)parts.push([block(.24,.9,.3,i*.5,.72,-6.08+abs(i)*.12,.06),R])
+   for(const s of [-1,1])parts.push([tin(.3,.24,-6.12,1.15),A])
+   for(const [z,color] of [[1.1,G],[4.5,Y]]){parts.push([block(2.4,.5,3,0,1.2,z,.14),D],[block(.3,.3,.5,0,1.15,z-1.75,.08),A]);for(const s of [-1,1])parts.push([block(.22,1.3,3,s*1.2,2,z,.08),color],[block(2.4,1.3,.22,0,2,z+s*1.4,.08),color])}
+   // A load of blocks and marbles.
+   for(const [x,z,color,a] of [[-.5,.5,R,.2],[.55,.6,C,-.1],[-.4,1.7,B,.4],[.5,1.7,Y,0],[0,1.1,G,.5]])parts.push([block(.95,.95,.95,0,0,0,.12).rotateY(a).translate(x,x?2.2:3.1,z),color])
+   for(const [x,y,z,color] of [[-.55,2.4,3.8,R],[.55,2.4,3.9,B],[0,2.4,4.6,G],[-.6,2.4,5.3,C],[.6,2.4,5.2,R],[0,3.2,4.2,A],[.1,3.15,5,B]])parts.push([new T.SphereGeometry(.56,18,14).translate(x,y,z),color])
+   const body=whole(parts,.4);o.add(body)
+   const rim=[[new T.CylinderGeometry(.72,.72,.3,22).rotateZ(PI/2),R],[new T.CylinderGeometry(.5,.5,.34,18).rotateZ(PI/2),C],[new T.CylinderGeometry(.17,.17,.44,12).rotateZ(PI/2),A]];for(let i=0;i<3;i++)rim.push([block(.4,.14,1,0,0,0,.05).rotateX(i*PI/3),R])
+   const wheel=whole(rim,.45),spots=[-5,-3.5,-1.6,.2,2,3.6,5.4].flatMap(z=>[[-1.36,z],[1.36,z]]),wheels=new T.InstancedMesh(wheel.geometry,wheel.material,spots.length),e=new T.Object3D();wheels.castShadow=true;wheels.frustumCulled=false;o.add(wheels)
+   const rods=whole([[block(.14,.2,2.2,-1.62,0,0,.05),A],[block(.14,.2,2.2,1.62,0,0,.05),A]],.35);o.add(rods);group.add(o)
+   let puff=0,rolled=0,was=null
+   return Object.assign(o,{go(t,side,speed){
+     if(was!==null&&abs(side-was)<3)rolled+=abs(side-was);was=side
+     const a=-rolled/.72;spots.forEach(([x,z],i)=>{e.position.set(x,.74,z);e.rotation.x=a;e.updateMatrix();wheels.setMatrixAt(i,e.matrix)});wheels.instanceMatrix.needsUpdate=true
+     rods.position.set(0,.74+.36*cos(a),-4.25+.36*sin(a));body.position.y=.03*abs(sin(rolled*1.6))
+     if(t-puff>.13||t<puff){puff=t;const q=new V(0,5.4,-5);o.updateMatrixWorld();q.applyMatrix4(o.matrixWorld);fx.ready();fx.add('smoke',q,{v:[0,2.6,0],size:.9,grow:1.7,life:1.3,alpha:.5,tint:0xf4ece0,drag:.6,turn:t*9%6,spin:.6})}
+   }})
+ }
+ ;(scene.userData.roamers??={}).express=model
+ const mid=world(0,3,0);let soon=false,coming=false,ring=0
+ return {
+   update(){
+     const t=scene.userData.roam;coming=false
+     if(t!==undefined){hazardAt(h,t,at);coming=at.here;soon=coming||hazardAt(h,t+1.6,at).here}else soon=false
+     if(coming||!shut){swing(coming?at.side:null);shut=!coming}
+     const beat=(t??0)*2.6%1<.5
+     lamps[0].emissiveIntensity=soon&&beat?3:.1;lamps[1].emissiveIntensity=soon&&!beat?3:.1
+   },
+   // Its bell and whistle, for whoever is near.
+   hear(dt,own,answer){
+     const far=own?hypot(own.x-mid.x,own.z-mid.z):999,loud=max(0,1-far/75);ring-=dt
+     if(soon&&loud&&ring<=0){ring=.38;answer.key(19,.42*loud,own,false)}
+   }
+ }
 }
