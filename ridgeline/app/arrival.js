@@ -4,7 +4,7 @@ import * as T from './node_modules/three/build/three.module.js'
 import {sendTexture} from './quality.js'
 const pictures=['red-rock','workshop','playroom','proving','backyard','grandprix','gardenprix','canyonprix','playprix']
 const tips=[
- ['Shift into 4L for rock climbs, and back to 4H for open ground.','The rally track is south, through the pass behind Dry Lake.','Look for the pins in the sky. Each one marks a challenge.'],
+ ['Shift into 4L for rock climbs, and back to 4H for open ground.','The rally track is south, through the pass behind Dry Lake.','Look for the pins in the sky. Each one marks a challenge.','Follow the east wash through the stone arch. Geyser Basin and the Copperhead track lie behind it.','A geyser that starts to splutter is about to blow. Park on it.'],
  ['The Flour Alps are easier in 4L with a steady throttle.','The Spud Quarry, the sink and the Chopping Block lie past Pantry Pass.','In the air, tilt the car to match the landing.'],
  ['Hold the throttle all the way through the loop.','Line up early for the Gap Jump.','Launch from the bed down the Mega Drop.'],
  ['Each lane tests one part of the handling.','Try the same lane in 4H and in 4L.'],

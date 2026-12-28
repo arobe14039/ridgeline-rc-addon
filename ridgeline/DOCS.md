@@ -62,7 +62,7 @@ These rooms do not appear in the lobby list. To let anyone find your race, pick 
 
 | Cup | Tracks | Vehicles |
 |---|---|---|
-| Race Circuit | Kitchen Grand Prix, Backyard Supercross, Red Rock Canyon Run and Toybox Grand Prix with 3 laps each | Every car and truck: Gymkhana Subaru, Apex 27, MG Midget, KDX200, Skitter 8, Clay Comet 14, Summit 01, Jeep CJ-7, Jeep Wrangler, Chevrolet K10, Sportsman 570, Tall Order, Cragjack 4, Dust Baron 52 |
+| Race Circuit | Kitchen Grand Prix, Backyard Supercross, Red Rock Canyon Run and Toybox Grand Prix with 3 laps each | Every car and truck: Gymkhana Subaru, Apex 27, MG Midget, KDX200, Skitter 8, Clay Comet 14, Jeep CJ-7, Jeep Wrangler, Chevrolet K10, Sportsman 570, Tall Order, Cragjack 4, Dust Baron 52 |
 | Flight Cup | Countertop, Backyard, Canyon, Training and Bedroom Rings with 3 laps each | Swift A1, Balsa Biplane, Paper Plane |
 
 In a race the trucks are geared up to the pace of the race cars, so pick whichever you like. Free roam and trials keep their own speeds. The host picks the cup. Choose a vehicle and it drives onto a turntable, ready to be built. There are four reels side by side: **Color**, **Wheels**, **Rear** and **Front**. Each spins up and down without end. Whatever stops in the frame is fitted to the car at once.
@@ -103,7 +103,7 @@ Computer drivers use the same moves: Easy drivers slide through about half the b
 
 Every vehicle takes the same bends and laps about as fast, but each is good at something: top speed, a quick launch or tight corners. The words under its name say which. Light vehicles get pushed around more and heavy ones less.
 
-There is no brake button to hit by mistake: **Drift** never slows the car, and reverse still brakes. Trucks have gears of their own in races. Drivers far behind get up to 8 percent more speed. On a touch screen the car holds the throttle by itself. Switch that off with **Auto throttle** in **Settings**. Where you are about to run off the road, **Edge help** bends your line back a little. It never works against you in a shortcut with a boost, and you can switch it off in **Settings** under **Controls**. Hold **V** or **RB** to look behind you. Each track has its own **race music**, which speeds up on the last lap. You can turn it off under **Sound**.
+There is no brake button to hit by mistake: **Drift** never slows the car, and reverse still brakes. Trucks have gears of their own in races. Drivers far behind get up to 8 percent more speed. On a touch screen the car holds the throttle by itself. Switch that off with **Auto throttle** in **Settings**. Where you are about to run off the road, **Edge help** bends your line back a little. It never works against you in a shortcut with a boost, and you can switch it off in **Settings** under **Controls**. Hold **V**, or press the left stick in and hold it, to look behind you. Each track has its own **race music**, which speeds up on the last lap. You can turn it off under **Sound**.
 
 ### Kitchen Grand Prix
 
@@ -242,7 +242,7 @@ Open the Ridgeline RC page in Home Assistant, turn on **Show in sidebar** and pi
 
 - **Overview**: the main switch for locks, what is left to do before selling, visits, members and sales.
 - **Members**: search, edit, block, delete, mark as tester, give or take back unlocks and make password reset codes.
-- **Content**: each vehicle and course is Free, Members (free with an account), For sale or Hidden. **Use the suggested split** sets them all at once. Summit 01 and the Kitchen are always free, and each race cup keeps at least one free vehicle.
+- **Content**: each vehicle and course is Free, Members (free with an account), For sale or Hidden. **Use the suggested split** sets them all at once. Tall Order and the Kitchen are always free, and each race cup keeps at least one free vehicle.
 - **Packs and prices**: what players buy. One payment, no subscription. A few packs are there as drafts, not on sale.
 - **Sales**: every payment, with refunds and a download.
 - **Playing now**, **Best times**, **Settings** and **Activity**.
@@ -463,6 +463,8 @@ Your best lap in each vehicle is saved in this browser, separately for player tw
 
 **Red Rock Rally** is in the valley south of Red Rock Pass. Drive through the gap in the ridge behind Dry Lake, or choose **Time trial** or **Rally start line** in the Drive tab. The loop is about as long as the Kitchen Cup. Ease off before the crests in the Apex, and use the banked outside of each bend.
 
+**The Copperhead** is in Geyser Basin, east of Red Rock Pass. Drive through the stone arch over the east wash, or choose **Copperhead start line** in the Drive tab. It is about a sixth longer than the rally. Cross the timber bridge, pass the filling station, then hold your speed over the crests and dive under the bridge you just crossed. Off the track, look for the geysers: when one starts to splutter, park on it.
+
 ## Golden nuts
 
 Ten golden nuts are hidden on each of the five free roam courses: Red Rock Pass, the Kitchen, the Playroom, the Proving Ground and the Backyard. Drive through one to keep it. Every nut can be reached by any truck; some take a climb, a jump or a look behind something. Aircraft can pick them up too.
@@ -602,7 +604,7 @@ On iPad, tap the game once after opening it from the Home Screen. In **Settings 
 
 Sound starts after a click, tap or key press. Browsers do not count controller buttons, so when you play with a controller alone the game asks you to click or press any key once. To skip that in Chrome or Edge, open the site settings from the icon beside the address and set Sound or Media autoplay to Allow. Settings has a Sound switch, saved in this browser. Sound pauses in menus and the garage.
 
-- Motors: every land vehicle has the same electric RC motor, a soft whine inside light gear and wheel noise. Pitch follows the real motor speed, so gearing and motor upgrades change it. It is loudest while you speed up and settles to a quieter hum at speed.
+- Motors: every land vehicle has the same electric RC motor, a soft whine inside light gear and wheel noise. Pitch follows the real motor speed, so gearing and motor upgrades change it. It is loudest while you speed up and settles to a quieter hum at speed. Hold the gas in the countdown of a race and it revs while the car waits.
 - Tires sound different on dirt, rock, grass, mud, water, wood, paper, plastic track and carpet, and when they slide.
 - Landings, crashes and loose objects use recordings of real wood, plastic, tin, glass, stone and more.
 - The helicopter has blade slap and gear whine. The plane has propeller snarl and wind that build with speed.
@@ -686,7 +688,7 @@ Jolt integrates the chassis and four wheel hubs at 180 Hz. Four travel-limited s
 
 ## Tires and differentials • Phase 3
 
-Select **Front diff** or **Rear diff** to cycle modes. The Summit and Jeep start with both axles locked. Changes apply immediately and save separately per truck in this browser.
+Select **Front diff** or **Rear diff** to cycle modes. Trucks start with both axles locked. Changes apply immediately and save separately per truck in this browser.
 
 - **Locked** keeps both wheels on that axle at the same speed. Use it to climb when a tire lifts.
 - **Limited slip** uses a clutch to resist large differences in wheel speed while allowing some movement through turns.

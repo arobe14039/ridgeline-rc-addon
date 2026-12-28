@@ -8,7 +8,7 @@ const shapes=Object.fromEntries(Object.entries(desertTops).map(([name,[cols,rows
  [name,{cols,rows,pitch,x,z,low,high,data:Uint8Array.from(atob(text),c=>c.charCodeAt(0))}]))
 export const lies=name=>name in shapes
 // Samples on a square net over the course, kept only where something lies.
-const STEP=.2,SIDE=40,HALF=128,WIDE=HALF*2/(STEP*SIDE)
+const STEP=.2,SIDE=40,HALF=256,WIDE=HALF*2/(STEP*SIDE)
 // things: {scan, x, y, z, s, a, rx, rz} as desertkit.js stands them. Returns the top
 // at a point, or -Infinity where nothing lies.
 export function layField(things,ground){

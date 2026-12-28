@@ -5,7 +5,7 @@ const {chromium}=require('playwright'),assert=require('assert')
 const url=process.env.GAME_URL??'http://localhost:3000'
 ;(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']})
  const p=await (await b.newContext({viewport:{width:320,height:180}})).newPage();p.setDefaultTimeout(120000);p.on('pageerror',e=>{throw e})
- await p.addInitScript(()=>{localStorage.driverName='T';localStorage.setItem('ridgeline.level','low')})
+ await p.addInitScript(()=>{localStorage.driverName='T';localStorage.rig='cj5-1976';localStorage.setItem('ridgeline.level','low')})
  await p.route('**/game.js',async r=>{const res=await r.fetch();const body=(await res.text()).replaceAll('requestAnimationFrame(frame)','').replace('const input=run?{}:controller(dt)','const input=window.drive??controller(dt)').replace('if(quality.post)trailCamera','if(!window.draw);else if(quality.post)trailCamera')+`
 window.drive={};window.tick=n=>{for(let i=0;i<n;i++)frame(last+1000/60)};window.place=(x,z,a)=>{teleport({x,z,a});frame(last+20)}
 window.truck=()=>({x:sim.p.x,z:sim.p.z,a:sim.yaw,best:JSON.parse(localStorage.getItem('ridgeline.rockery')),knocked:debris.items.filter(o=>o.spec.kind==='marker'&&Math.hypot(o.lx??0,o.lz??0)>.14).length})`

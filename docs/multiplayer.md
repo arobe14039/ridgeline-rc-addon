@@ -38,7 +38,7 @@ The run reused a warming process with settling props. Lower later CPU samples do
 
 ## Live acceptance
 
-Run the Chromium scripts in tests with GAME_URL pointing to the container. Use impact, split, rescue, course and helicopter, and race-online for a race over a connection with lag, stalls and cuts. They exercise collision separation, simulated gamepad disconnect and replacement, keyboard rejoin, a third WebSocket participant, host handoff, switching during an anchor rescue and airborne pickup and release.
+Run the Chromium scripts in tests with GAME_URL pointing to the container. Use impact, split, rescue, course and helicopter, race-online for a race over a connection with lag, stalls and cuts, and race-smooth, which writes down every frame of a race and fails if a car leaps. They exercise collision separation, simulated gamepad disconnect and replacement, keyboard rejoin, a third WebSocket participant, host handoff, switching during an anchor rescue and airborne pickup and release.
 
 Still pending on the player's Home Assistant hardware is a continuous 30-minute wall-clock session with eight seats, real controllers and live network conditions. Compare both ends of collisions and check controls, cables and course revisions after each transition. The accelerated replay and short container tests do not establish sustained hardware performance.
 
