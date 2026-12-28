@@ -49,6 +49,8 @@ export function jumpHeight(x,z){
 export const windmills=[[12,-73.6],[29,-73.6],[-21,-112],[52,-112],[-56,-58],[56,-44],[-20,-31],[17,-11],[56,2],[-19,9],[24,29],[-57,32],[-19,51],[60,58],[-56,72]]
 // Bubble wrap out of the parcels, to drive over: middle, size and turn.
 export const bubbleSheets=[{x:.6,z:6.5,w:8,d:5.6,a:.06},{x:50.4,z:14,w:7,d:5.6,a:-.32}]
+// Where wheels turn up flour: the hills, but not their bare corner.
+export const flourAt=(x,z)=>x> -54.7&&x< -23.3&&z> -46.7&&z< -3.3
 // A flour scoop left in the hills: its nose and the end of its handle.
 export const scoop={nose:[-47,-11.6],end:[-55.4,-5.2]}
 // The toaster between the flour and the potatoes. Its long side runs along z.
@@ -315,6 +317,10 @@ export function kitchenGrip(x,z){
  return 1
 }
 
+// A pyramid of sugar cubes where the stick bridge comes down, to crash through:
+// [x, z, height above the worktop, turn]. No two lie quite straight.
+export const SUGAR=.82
+export const sugar=Array.from({length:7},(_,row)=>Array.from({length:7-row},(_,i)=>[-.6+(i-(6-row)/2)*(SUGAR+.03),-24.7+.03*sin(i*5+row*3),row*SUGAR,.05*sin(i*3.1+row*2.3)])).flat()
 // A run of toy dominoes beside the paddock strip: [x, z, height, turn]. Each is a
 // little taller than the last, so a tap on the first brings down the biggest.
 export const dominoes=[]

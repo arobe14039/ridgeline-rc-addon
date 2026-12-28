@@ -13,6 +13,8 @@ const {writeFileSync}=require('node:fs')
  page.on('pageerror',e=>problems.push(e.message));page.on('console',m=>m.type()==='warning'&&problems.push(m.text()))
  // Same modules and files as the game, without the game itself.
  await page.route('**/game.js',r=>r.fulfill({contentType:'text/javascript',body:'export {}'}))
+ // The same dice for every render, so two of them differ only in what is tested.
+ await page.addInitScript(()=>{let n=1;window.sameLuck=()=>{n=1};Math.random=()=>{n=(n+0x6D2B79F5)|0;let t=Math.imul(n^n>>>15,1|n);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}})
  await page.goto(url)
  await page.evaluate(async()=>{
    const map=JSON.parse(document.querySelector('script[type=importmap]').textContent).imports
@@ -32,6 +34,7 @@ const {writeFileSync}=require('node:fs')
    if(!(peak(samples)>.005&&peak(samples)<.15&&peak(samples.slice(70000))<.00001))
      throw Error('Home music must be quiet, audible and fade to silence on exit')
    window.render=async({vehicle=0,seconds=3,at='wood',script,mute,quiet=false})=>{
+     sameLuck()
      const ctx=new OfflineAudioContext(2,seconds*44100,44100),mixer=engine(ctx,load,{quiet})
      const [course,x,z]=Array.isArray(at)?at:spots[at],model=vehicles[vehicle].body==='heli'||vehicles[vehicle].body==='plane'?vehicles[vehicle]:tune(vehicles[vehicle])
      const sim={model,p:new V(x,1,z),v:new V(),omega:new V(),yaw:0,height:()=>0,drive:0,throttle:0,steer:0,rotor:.2,depth:0,mud:0,
@@ -121,6 +124,15 @@ const {writeFileSync}=require('node:fs')
  const left=await render('fire-left',{at:'grass',seconds:6,script:(s,t,m)=>{m.near(t<3?window.camp:null,s.p)}})
  assert.ok(beside.late.rms>away.late.rms*1.5&&beside.late.rms>left.late.rms*1.5,'a fire is heard near it, not elsewhere '+[beside,away,left].map(r=>r.late.rms.toFixed(4)))
  assert.ok(beside.late.rms<.12,'and does not drown the motor')
+ // What crosses a race track is heard as it comes near, on the background's own terms.
+ for(const [kind,loop,rate,level] of [['orange','roll-wood',.62,.5],['mower','brushed',.55,.34],['tumbleweed','roll-grass',1.25,.5]]){
+   const pass=await render(kind,{at:'grass',seconds:4,script:`(s,t,m)=>{const w=s.wild??={x:0,z:0,loop:'${loop}',rate:${rate},reach:34,level:${level}};w.x=s.p.x+(t<1.6?60:4);w.z=s.p.z;m.near([w],s.p)}`})
+   assert.ok(pass.late.rms>pass.early.rms*1.3,kind+' is heard when it is near '+[pass.early.rms,pass.late.rms]);assert.ok(pass.late.rms<.15,kind+' does not drown the race')
+ }
+ // One key of the floor piano: heard at once, gone after two seconds.
+ const key=await render('piano',{at:'carpet',seconds:4,script:(s,t,m)=>{if(t>.5&&!s.key){s.key=true;for(const n of [0,4,7])m.pling(n,1)}}})
+ const still=await render('no-piano',{at:'carpet',seconds:4,script:()=>{}})
+ assert.ok(key.all.peak>still.all.peak*1.5&&key.all.peak<.7&&key.late.rms<still.late.rms*1.4,'piano keys ring and die away '+[key,still].map(r=>[r.all.peak,r.late.rms].map(v=>v.toFixed(3))))
  const hurt=await render('bad-numbers',{script:(s,t)=>{const bad=t>.8&&t<1.2;s.throttle=.8;s.drive=bad?NaN:6;s.v.z=bad?Infinity:-6;s.wheels.forEach(w=>w.slip=bad?NaN:.1);return {impact:bad?NaN:0,hit:bad?NaN:0}}})
  assert.ok(hurt.late.rms>.02,'sound survives bad numbers')
  const quiet=await render('muted',{mute:true,script:launch});assert.ok(quiet.all.peak<1e-3,'off is silent')

@@ -17,13 +17,14 @@ import {simmer} from './simmer.js'
 import {airClock} from './clutter.js'
 import {papercraft} from './papercraft.js'
 import {bubbleWrap} from './bubblewrap.js'
+import {flour} from './flour.js'
 import {toast} from './toaster.js'
 import {kitchenRoom,pendants} from './kitchenroom.js'
 import {mote} from './weather.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
-import {terrainPatches,tableWidth,tableDepth,tableCenter,books,cans,rollers,deck,paperHeight,surface,heightFieldGrid} from './tabletop.js'
+import {SUGAR,terrainPatches,tableWidth,tableDepth,tableCenter,books,cans,rollers,deck,paperHeight,surface,heightFieldGrid} from './tabletop.js'
 const {abs,max,sin,cos,hypot,PI}=Math
 export function buildKitchen(){
  const scene=new T.Scene()
@@ -307,7 +308,13 @@ export function buildKitchen(){
    box(block,0,h/2,0,w,h,d,h*.035)
    for(const s of [0,1]){const g=new T.PlaneGeometry(w*.86,h*.92),uv=g.attributes.uv;for(let i=0;i<4;i++)uv.setX(i,(tint+uv.getX(i))/5);add(g,faces,0,h/2,(s?-1:1)*(d/2+.004),0,s*PI)}
  }
- const models={domino,placard,flag:({tint})=>flag(0,0,0,tint?yellow:red),cone:trafficCone({add,mat,paint,rand}),egg}
+ // Sugar cubes: pressed grains, worn round at the edges.
+ const grains=paint(256,256,(c,w,h)=>{
+   c.fillStyle='#f3ece2';c.fillRect(0,0,w,h)
+   for(let i=0;i<5200;i++){const s=1+rand()*3;c.fillStyle=['#ffffff','#fffaf0','#ddd0cf','#cdbfc9'][i%4];c.globalAlpha=.35+rand()*.5;c.fillRect(rand()*w,rand()*h,s,s)}
+   c.globalAlpha=1
+ }),sweet=mat(0xffffff,{map:grains,bumpMap:grains,bumpScale:.6,roughness:.55}),cube=()=>box(sweet,0,SUGAR/2,0,SUGAR,SUGAR,SUGAR,.09)
+ const models={domino,sugar:cube,placard,flag:({tint})=>flag(0,0,0,tint?yellow:red),cone:trafficCone({add,mat,paint,rand}),egg}
  const scanned=dressOffroad({scene,image,loose:debris[1].filter(o=>o.scan),box,cylinder,add,mat,ring,shade})
  const drawn=drawDebris(scene,debris[1].filter(o=>!o.scan&&!o.larder),spec=>piece(()=>models[spec.kind](spec)))
  const goods=larder.loose(debris[1].filter(o=>o.larder),solid)
@@ -326,7 +333,7 @@ export function buildKitchen(){
    })
  }
  const trialScene=dressTrials(scene,1,(x,z)=>byCourse[1].without(()=>solid(x,z,-Infinity)))
- const life=bringToLife({scene,larder,add,mat,paint,rand,ground:solid}),cook=simmer({scene,mat,paint,rand,ground:solid}),pop=toast({scene,mat,paint,rand,shade}),burst=bubbleWrap({scene,mat,shade}),turn=papercraft({scene,mat,paint,rand,add,box,ground:solid,shade})
+ const life=bringToLife({scene,larder,add,mat,paint,rand,ground:solid}),cook=simmer({scene,mat,paint,rand,ground:solid}),pop=toast({scene,mat,paint,rand,shade}),burst=bubbleWrap({scene,mat,shade}),powder=flour({scene}),turn=papercraft({scene,mat,paint,rand,add,box,ground:solid,shade})
  // Batch static geometry by material to keep draw calls down.
  for(const [m,parts] of batches){
    const item=new T.Mesh(mergeGeometries(parts),m)
@@ -349,7 +356,7 @@ export function buildKitchen(){
      pos.needsUpdate=true
    }
  }
- return {scene,height,solid,loose,props,train:life.train,movers:life.movers,bridge,deflect,stir:burst,update(dt,x=0,z=0){
+ return {scene,height,solid,loose,props,train:life.train,movers:life.movers,bridge,deflect,stir(dt,rigs,scale){powder(dt,rigs,scale,solid);return burst(dt,rigs)},update(dt,x=0,z=0){
    // Keep shadow resolution local even at the far corners.
    follow(sun,x,z,-19,22,-20)
    time+=dt;trialScene.update();settle(solid);larder.settle(solid);life.update(dt,x,z);cook(airClock());turn(airClock());pop(airClock());room(time)

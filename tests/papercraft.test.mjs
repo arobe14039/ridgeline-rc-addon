@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {surface,paperHeight,terrainPatches,jumps,jumpHeight,windmills,cupPath,bubbleSheets} from '../ridgeline/app/tabletop.js'
+import {surface,paperHeight,terrainPatches,jumps,jumpHeight,windmills,cupPath,bubbleSheets,flourAt} from '../ridgeline/app/tabletop.js'
 import {solids,debris} from '../ridgeline/app/props.js'
 import {createDebris} from '../ridgeline/app/debris.js'
 import {Vector3 as V,Quaternion as Q} from '../ridgeline/app/node_modules/three/build/three.module.js'
@@ -8,6 +8,7 @@ import {events} from '../ridgeline/app/trials.js'
 import {Crawler,STEP} from '../ridgeline/app/physics.js'
 import {leverAt,breadAt} from '../ridgeline/app/clutter.js'
 import {fleet} from '../ridgeline/app/models.js'
+import {createTire,STEP as PRINT,REACH} from '../ridgeline/app/flour.js'
 import {createBubbles,REFILL} from '../ridgeline/app/bubblewrap.js'
 const {hypot,PI,abs,max}=Math
 const height=surface(paperHeight),live=surface(paperHeight,terrainPatches(),true)
@@ -78,4 +79,31 @@ test('bubbles pop once under a wheel and fill again',()=>{
  assert.ok(burst.includes(40)&&burst.length<5);assert.deepEqual(life.press(x,z,.34),[])
  for(let t=0;t<REFILL+15;t++)life.age(1)
  assert.deepEqual(life.press(x,z,.34),burst);assert.deepEqual(life.press(x+80,z,.34),[])
+})
+test('a tire marks the flour, then the worktop until it is clean',()=>{
+ const tire=createTire(),prints=[]
+ for(let z=-14;z<44;z+=.1){const p=tire.roll(-39,z,true);if(p)prints.push(p)}
+ const inside=prints.filter(p=>p.white),out=prints.filter(p=>!p.white)
+ assert.ok(inside.length>10&&inside.every(p=>flourAt(p.X,p.Z)))
+ assert.ok(out[0].strength>.9&&out.every((p,i)=>!i||p.strength<out[i-1].strength),'they grow fainter')
+ assert.ok(out.at(-1).Z<-3+REACH+1&&out.at(-1).Z>20)
+ for(const [i,p] of prints.entries()){assert.ok(p.length>=PRINT&&p.length<PRINT+.11);if(i)assert.equal(p.z,prints[i-1].Z)}
+ assert.equal(tire.roll(-39,-20,true),null,'no print across a jump to another place')
+ tire.roll(-39,-20,false);assert.equal(tire.roll(-39,-21,true),null,'nor through the air')
+})
+test('the sugar pyramid waits for a truck, falls, and is built again',async()=>{
+ const specs=debris[1].filter(o=>o.kind==='sugar'),ground=surface(paperHeight),posts=solids(1,ground),world=await createDebris(specs.map(spec=>({spec})),{ground,posts})
+ try{
+   assert.equal(specs.length,28)
+   for(const o of specs){assert.ok(ground(o.x,o.z)<.01);for(const p of posts)assert.ok(hypot(p.x-o.x,p.z-o.z)>p.r+.6,`post at ${p.x},${p.z}`)}
+   const shifted=()=>world.items.filter(o=>o.p.distanceTo(o.home.p)>.3).length
+   const truck={id:'self',own:true,model:fleet[0],p:new V(-.6,.9,-21.9),q:new Q(),yaw:0,v:new V(),omega:new V()}
+   for(let k=0;k<240;k++)world.update(1/60,[truck])
+   assert.equal(shifted(),0,'it stands while a truck waits in front')
+   for(let k=0;k<200;k++){truck.v.set(0,0,k<50?-6:0);truck.p.z+=truck.v.z/60;world.update(1/60,[truck])}
+   assert.ok(shifted()>15,`${shifted()} fell`)
+   truck.p.set(-40,.9,-60)
+   for(let k=0;k<60*24;k++)world.update(1/60,[truck])
+   assert.equal(shifted(),0,'and up again')
+ }finally{world.dispose()}
 })
