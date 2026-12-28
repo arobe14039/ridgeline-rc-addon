@@ -1,8 +1,10 @@
 // What stands about in the Backyard: fence, house, tools, toys and the loose
 // things trucks can push. Positions and sizes come from yard.js.
+import {cableway} from './cableway.js'
+import {patch,pumpkin,peel} from './pumpkins.js'
 import {density} from './weather.js'
 import {fence,trees,steps,hoops,hoopHalf,bannerPosts,sprinkler,gnomes,scenery,shrubs,creepers,
- relief,soil,stackAt,hill,patio,pool,windmills,washPost,block} from './yard.js'
+ relief,soil,stackAt,hill,patio,pool,windmills,washPost,block,pumpkins,pumpkinVines,pumpkinLeaves} from './yard.js'
 import {drawDebris} from './debris.js'
 import {finds} from './finds.js'
 import {whenScanned,stand,loose,leafy,peak,breeze} from './scans.js'
@@ -254,7 +256,7 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
    for(const name of kinds)stand(scene,name,grown[name])
    // Butterflies settle on whatever stands highest nearby.
    const tops=(...names)=>scenery.filter(o=>names.includes(o.scan)).map(o=>peak(o.scan,{...o,y:o.y??relief(o.x,o.z)-(o.sink??.04)}))
-   const south=tops('toolbox','plant','crate').filter(p=>p[1]<14),west=tops('can','basket','bucket','gnome').filter(p=>p[0]<-30),east=tops('stump','gnome','rockA','bench').filter(p=>p[0]>60)
+   const south=tops('toolbox','plant','crate').filter(p=>p[1]<14),west=tops('can','basket','bucket','gnome').filter(p=>p[0]<-30),east=tops('stump','gnome','bench').filter(p=>p[0]>60)
    const life=insects({rounds:[south,west,east],hives:[...beds.gazaniaA,...beds.empodium].filter((_,i)=>i%9===0).slice(0,12).map(o=>[o.x,o.y+o.s*.6+1,o.z])})
    critters=flutter({scene,mat,paint,rand,life})
    stand(arm,'sprinklerArm',[{x:0,y:0,z:0,s:4.2}])
@@ -312,6 +314,7 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
    driver:({h})=>loose('driver',h),
    baseball:({r})=>loose('baseball',r*2),
    soccer:({r})=>loose('soccer',r*2),
+   pumpkin:({r,tint})=>pumpkin(mat,r*1.12,peel[tint]),
    duck:()=>loose('duck',1.75,{ry:PI,y:.22}),
    pot:()=>loose('pot',2.75),
    tin:({h})=>loose('tin',h),
@@ -330,10 +333,12 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
    chalk({scene,paint,mat,rand,x:patio.x,y:.03,z:patio.z,w:patio.w,d:patio.d})
  }
  const spinning=mills({scene,mat,rod,stick:handle,places:windmills.map(([x,z])=>[x,relief(x,z),z,Math.atan2(-x,-z)])})
+ patch({scene,mat,pumpkins,vines:pumpkinVines,leaves:pumpkinLeaves,ground:relief})
+ const riding=cableway({scene,mat,wood:handle,box,rod,from:-76,to:76,y:33,z:-88.5,wall:-fence+.4})
  // Pieces remember where they are until the shapes arrive.
  const props=specs.map(spec=>({spec,p:new T.Vector3(),q:new T.Quaternion(),draw(p,q){this.p.copy(p);this.q.copy(q);this.real?.draw(p,q)}}))
  whenScanned(()=>drawDebris(scene,specs,spec=>scanned[spec.kind]?.(spec)??piece(()=>models[spec.kind](spec))).forEach((real,i)=>{props[i].real=real;real.draw(props[i].p,props[i].q)}))
- return {props,update(dt,time,x,z){
+ return {props,train:riding.solid,update(dt,time,x,z){
    crown.count=Math.floor(leafage.length*min(1,.3+density.value*.7))
    for(const [mesh,full] of flora)mesh.count=Math.ceil(full*min(1,.3+density.value*.7))
    for(const [mesh,full] of foliage)mesh.count=Math.ceil(full*min(1,.35+density.value*.65))
@@ -350,7 +355,7 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
    breeze.value=time
    // By the clock, so every driver sees the same leaf come down.
    const now=airClock()
-   critters?.update(now,dt);spinning(now)
+   critters?.update(now,dt);spinning(now);riding.update(now)
    hung.rotation.set(.05*sin(now*.83)+.012*sin(now*2.1),.12*sin(now*.31),.07*sin(now*.71+1))
    for(let i=0;i<fallen.count;i++){
      const life=17+i%5*2.3,clockwork=now/life+i*.377,n=floor(clockwork),f=clockwork-n,t=trees[i%2],a=n*2.4+i*1.7,d=t.r+4+(n*7+i*5)%19,X=t.x+cos(a)*d+f*9,Z=t.z+sin(a)*d+f*5

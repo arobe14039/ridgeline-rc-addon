@@ -5,12 +5,13 @@ import assert from 'node:assert/strict'
 import {spawn} from 'node:child_process'
 import {once} from 'node:events'
 import {request} from 'node:http'
+import {connect} from 'node:net'
 import {gunzipSync} from 'node:zlib'
 import {mkdtempSync,readFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {fileURLToPath} from 'node:url'
 import WebSocket from '../ridgeline/app/node_modules/ws/wrapper.mjs'
-const app=fileURLToPath(new URL('../ridgeline/app/',import.meta.url)),port=20000+Math.floor(Math.random()*20000)
+const app=fileURLToPath(new URL('../ridgeline/app/',import.meta.url)),port=20000+Math.floor(Math.random()*12000)
 const get=(path,headers={},method='GET')=>new Promise((done,fail)=>request({port,path,headers,method},r=>{
  const parts=[];r.on('data',p=>parts.push(p));r.on('end',()=>done({status:r.statusCode,headers:r.headers,body:Buffer.concat(parts)}))
 }).on('error',fail).end())
@@ -47,6 +48,19 @@ test('server',async t=>{
      assert.equal(await count(),1);assert.equal(alive.readyState,WebSocket.OPEN)
      alive.close();gone.terminate()
    })
+   await t.test('stays up whatever a visitor sends',async()=>{
+     const raw=path=>new Promise(done=>{
+       const s=connect(port,'127.0.0.1',()=>s.write('GET '+path+' HTTP/1.1\r\nHost: x\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n'))
+       // Then something that is no message at all.
+       s.once('data',()=>{s.write(Buffer.alloc(400,255));setTimeout(()=>s.destroy(),60)});s.on('error',()=>{});s.on('close',done)
+     })
+     for(const path of ['//:99999999','//[','http://[::','/?room=%','/play'])await raw(path)
+     const seats=[]
+     for(let i=0;i<8;i++){const s=new WebSocket('ws://127.0.0.1:'+port+'/play?room=crowd');await once(s,'open');seats.push(s)}
+     await raw('/play?room=crowd')
+     assert.equal((await get('/build.json')).status,200)
+     for(const s of seats)s.close()
+   })
    await t.test('keeps a race for whoever lost the connection, for a while',async()=>{
      const open=async more=>{const s=new WebSocket('ws://127.0.0.1:'+port+'/?room=held&mode=race&'+more);s.news=[];s.on('message',m=>{m=JSON.parse(m);if(m.race)s.news.push(m.race);if(m.revision!==undefined)s.revision=m.revision});await once(s,'open');return s}
      const until=async f=>{for(let i=0;i<200&&!f();i++)await wait(25);assert.ok(f())}
@@ -64,6 +78,14 @@ test('server',async t=>{
      d.close(4001);await wait(100)
      const e=await open('seat=seat-bbbbbbbb');await until(()=>e.news.length);assert.equal(e.news[0].phase,'lobby','left on purpose');e.close()
    })
+   // Parts travel once, then the rows are short.
+   const watcher=new WebSocket('ws://127.0.0.1:'+port+'/?room=rows'),heard=[];watcher.on('message',m=>heard.push(JSON.parse(m)));await once(watcher,'open')
+   const driver=new WebSocket('ws://127.0.0.1:'+port+'/?room=rows');driver.on('message',m=>{m=JSON.parse(m);if(m.revision!==undefined)driver.revision=m.revision});await once(driver,'open')
+   const state=Array(54).fill(0);state[0]=3;state[19]=2
+   for(let i=0;i<40&&!heard.some(m=>Array.isArray(m)&&m.length);i++){driver.send(JSON.stringify({revision:driver.revision,state}));await new Promise(r=>setTimeout(r,50))}
+   const first=heard.findIndex(m=>Array.isArray(m)&&m.length),parts=heard.findIndex(m=>m.fits&&Object.keys(m.fits).length)
+   assert.ok(first>0&&parts>=0&&parts<first,'parts come before the first row');assert.equal(heard[first][0].length,30)
+   watcher.close();driver.close()
    const last=new WebSocket('ws://127.0.0.1:'+port+'/?room=end');await once(last,'open')
    const hung=once(last,'close'),left=once(server,'exit')
    server.kill('SIGTERM')

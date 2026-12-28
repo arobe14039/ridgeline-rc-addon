@@ -44,7 +44,8 @@ async function stripe(){
 // A failed test must not leave servers behind.
 const running=new Set()
 test.afterEach(()=>{for(const c of running)c.close?c.close():c.kill();running.clear()})
-let next=43100+Math.floor(Math.random()*800)*2
+// Below 32768, where the system hands out ports for listen(0) itself.
+let next=11000+Math.floor(Math.random()*4000)*2
 async function start(data=folder(),env={}){
  const port=next++,admin=next++
  const child=spawn(process.execPath,['server.cjs'],{cwd:app,env:{...process.env,PORT:port,RC_DATA:data,RC_ADMIN_PORT:admin,RC_ADMIN_FROM:'127.0.0.1',...env},stdio:['ignore','pipe','inherit']})
@@ -75,7 +76,8 @@ async function ok(promise){const r=await promise;assert.equal(r.status,200,JSON.
 // A seat in a room that keeps the messages it gets.
 async function seat(server,browser,query='room=quiet'){
  const s=new WebSocket('ws://127.0.0.1:'+server.port+'/play?'+query,{headers:browser?.cookie?{Cookie:browser.cookie}:{}}),got=[]
- s.on('message',d=>got.push(JSON.parse(d)))
+ // The own car comes back short: id, place and vehicle.
+ s.on('message',d=>{const m=JSON.parse(d);if(Array.isArray(m))for(const r of m)if(r.length===4)r[18]=r[3];got.push(m)})
  await once(s,'open')
  const until=async(test,ms=3000)=>{for(const end=Date.now()+ms;Date.now()<end;await new Promise(r=>setTimeout(r,20))){const hit=got.findLast(test);if(hit)return hit}return null}
  const room=await until(m=>m.host)

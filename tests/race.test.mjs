@@ -83,12 +83,28 @@ test('a recovered car goes back behind its next gate and past any leap',()=>{
 })
 test('places go by finish time, then distance, and points break ties by results',()=>{
  const t=tracks[1],[a,b]=t.gates
- assert.ok(progress(t,1,{x:a.x+5,z:a.z})<progress(t,1,{x:b.x,z:b.z-.1})&&progress(t,1,b)<2)
+ assert.ok(progress(t,1,{x:a.x+5,z:a.z})<progress(t,1,{x:b.x,z:b.z-.1})&&Math.abs(progress(t,1,b)-2)<.1)
+ // A gate heard of before the car is seen there does not move it ahead.
+ const gate=t.gates[3],short={x:gate.x-gate.dx*3,z:gate.z-gate.dz*3}
+ assert.ok(Math.abs(progress(t,4,short)-progress(t,3,short))<.02)
  const rows=[{n:1,time:null,far:9,slot:0},{n:2,time:80,far:1,slot:1},{n:3,time:null,far:12,slot:2},{n:4,time:70,far:1,slot:3}]
  assert.deepEqual(order(rows).map(r=>r.n),[4,2,3,1])
  const total=[{n:1,points:18,places:[2,2],slot:0},{n:2,points:18,places:[1,3],slot:1},{n:3,points:20,places:[1,2],slot:2}]
  assert.deepEqual(standings(total).map(r=>r.n),[3,2,1])
  assert.deepEqual([1,2,3,4,8,11,21].map(nth),['1st','2nd','3rd','4th','8th','11th','21st'])
+})
+
+test('distance raced grows evenly along the road, on every line through a bend',()=>{
+ for(const course of [0,1,4,5,6]){
+   const t=tracks[course],{path,length}=t,n=t.gates.length,room=length/n
+   for(const side of [-2.5,0,2.5])for(let i=8;i<path.length-8;i+=5){
+     const q=path[i],b=path[i+1],l=Math.hypot(b.x-q.x,b.z-q.z),passed=1+Math.floor(q.distance/room)
+     const far=progress(t,passed,{x:q.x+(b.z-q.z)/l*side,z:q.z-(b.x-q.x)/l*side})
+     assert.ok(Math.abs(far-1-q.distance/room)*room<2.5,t.name+' at '+q.distance.toFixed(0)+' side '+side+': '+((far-1)*room).toFixed(1))
+   }
+   const spots=POINTS.map((_,i)=>progress(t,0,grid(t,i)))
+   assert.ok(spots.every((v,i)=>v>0&&v<1&&(!i||v<spots[i-1])),'the grid stands in order')
+ }
 })
 
 // ---- Race control --------------------------------------------------------------
@@ -141,6 +157,12 @@ test('a full cup: ready, load, count, race, points, final and back to the lobby'
  t.wait(TIMES.final)
  assert.equal(t.race.phase,'lobby');assert.equal(t.row(1).points,0);assert.equal(t.r.course,cups[0].races[0].course)
  assert.equal(t.race.snapshot().drivers.length,2)
+})
+test('the countdown is said again while it runs, so a busy phone does not start late',()=>{
+ const t=room(),a=t.join(1);t.race.message(a,{setup:[0,0,0,0],ready:true});t.race.message(a,{loaded:true});t.wait(30)
+ const clocks=[]
+ while(t.race.phase==='count'){const news=t.wait(100);if(news?.clock<0)clocks.push(news.clock)}
+ assert.ok(clocks.length>=5);assert.ok(clocks.every((c,i)=>!i||c>clocks[i-1]))
 })
 test('gates must come in order and the clock cannot be bent far',()=>{
  const t=room(),a=t.join(1)
@@ -198,6 +220,17 @@ test('without computer drivers someone who arrives at the start drives too',()=>
  start(t,[a]);const b=t.join(2);t.race.message(b,{drive:true});assert.equal(t.row(2).racing,true);assert.notEqual(t.row(2).slot,t.row(1).slot)
  t.wait(9000);const c=t.join(3);t.race.message(c,{drive:true});assert.equal(t.row(3).racing,false)
 })
+test('someone who walks away before picking a car does not hold up the lobby',()=>{
+ const t=room(),a=t.join(1),b=t.join(2),setup=[0,0,0,0]
+ t.race.message(a,{setup,ready:true,start:true});assert.equal(t.race.phase,'lobby')
+ t.wait(TIMES.pick-1000);assert.ok(!t.row(2).slow)
+ // Looking at another car counts as being there.
+ t.race.message(b,{car:cups[0].cars[1]});t.wait(2000);assert.ok(!t.row(2).slow)
+ t.wait(TIMES.pick);assert.ok(t.row(2).slow&&!t.row(1).slow)
+ t.race.message(b,{start:true});assert.equal(t.race.phase,'lobby','only for the host')
+ t.race.message(a,{start:true});assert.equal(t.race.phase,'load')
+ assert.deepEqual(t.row(2).setup,setup);assert.ok(t.row(2).racing&&!t.row(2).slow)
+})
 test('only the host picks the cup or starts without the others',()=>{
  const t=room(),a=t.join(1),b=t.join(2)
  t.race.message(b,{cup:1});t.race.message(b,{start:true})
@@ -207,6 +240,19 @@ test('only the host picks the cup or starts without the others',()=>{
  assert.equal(t.row(2).car,cups[1].cars[0]);assert.equal(t.row(2).ready,false)
  t.race.message(b,{car:6});assert.equal(t.row(2).car,cups[1].cars[0])
  t.race.message(b,{car:8});assert.equal(t.row(2).car,8)
+})
+test('the last one to get ready leaves, and the others carry on',()=>{
+ const set={setup:[0,0,0,0],ready:true}
+ const t=room(),[a,b,c]=[1,2,3].map(id=>t.join(id))
+ t.race.message(a,set);t.race.message(b,set);t.wait(30)
+ t.leave(c);t.wait(1000);assert.equal(t.race.phase,'lobby','a lost connection may come back')
+ t.wait(TIMES.pause);assert.equal(t.race.phase,'load')
+ const u=room(),[d,e]=[1,2].map(id=>u.join(id))
+ u.race.message(d,set);u.leave(e,true);u.wait(30)
+ assert.equal(u.race.phase,'lobby','nobody is thrown into a race alone')
+ const v=room(),f=v.join(1),g=v.join(2)
+ start(v,[f,g]);run(v,f,60000);run(v,g,60000);v.wait(10);v.wait(TIMES.flag);assert.equal(v.race.phase,'results')
+ v.race.message(f,{ready:true});v.leave(g,true);v.wait(30);assert.equal(v.race.phase,'load')
 })
 test('incomplete setups block ready and host start',()=>{
  const t=room(),a=t.join(1)

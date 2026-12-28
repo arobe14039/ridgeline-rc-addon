@@ -16,6 +16,8 @@ const make=(tag,className,...parts)=>{
 }
 // Cars pass through a car that has just been put back on the road.
 const PHANTOM=2000
+// How far ahead a car has to be to take a place, so that it does not flicker.
+const PASS=.8
 
 export function createRacing({guest,account,names,notes,card,thumb,send,choose,place,sound,open,leave,split,copyLink,code,selection,change,builder,model,kart,cheer,linked}){
  let asked='',info=null,self=0,host=false,startAt=null,shown=null,beeps=0,arriving=0
@@ -34,7 +36,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
  }
  // Ignore the server's idea of the car until it has heard about this one.
  // `making` is what this player is doing in the lobby: picking a car, building it or done.
- let making='cars',parts=[...FACTORY],picked=-Infinity,photo=null,chosen=null
+ let lost=null,making='cars',parts=[...FACTORY],picked=-Infinity,photo=null,chosen=null
  function pick(index,refit){picked=performance.now();choose(index,refit);send({car:index,ready:false})}
  // The last build of each car comes back the next time it is picked.
  const saved=index=>(guest?'p2:':'')+'race:'+model(index).base.id
@@ -67,6 +69,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
  function receive(next,id,lag,isHost){
    const before=info
    const back=self&&self!==id
+   if(back)lost={cup:info?.cup,ready:!!me()?.ready}
    info=next;self=id;host=isHost
    const mine=me(),{phase}=info
    // Arrived in the middle of a race: drive along, if there is a car free.
@@ -86,7 +89,12 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
        // Bring the car you last drove, if this cup allows it.
        if(cup().cars.includes(selection()))pick(selection(),true)
        else choose(mine.car,true)
+     }else if(lost?.cup===info.cup){
+       // The server forgot this driver with the lost connection. Carry on with the same car.
+       picked=performance.now()
+       send({car:selection(),...making==='set'&&{setup:parts},...lost.ready&&{ready:true}})
      }else if(mine.car!==selection()&&(before.cup!==info.cup||performance.now()-picked>800)){builder.close();making='cars';chosen=null;choose(mine.car)}
+     lost=null
      const slot=info.drivers.filter(d=>d.id).indexOf(mine)
      if(now!==running||before?.phase!=='lobby')place(grid(trackOf(cup().races[0]),slot))
    }else if(now.endsWith('race')&&(now!==running||!before||mine?.racing&&!before.drivers.find(d=>d.id===self)?.racing&&!back)){
@@ -203,7 +211,13 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
      const mine=d.id===self,gates=mine?max(passed,d.gates):d.gates,p=d.id?where(d.id):null
      return {...d,time:d.time??(mine&&finished&&crossings.length===finishOf(race())?crossings.at(-1)/1000:null),far:p?progress(t,gates,p):gates}
    }))
-   ranks=spots.map(d=>d.id||'gone-'+d.slot)
+   // Side by side nobody passes anybody: it takes most of a car's length.
+   const name=d=>d.id||'gone-'+d.slot
+   for(let i=1;i<spots.length;i++){
+     const [a,b]=[spots[i-1],spots[i]]
+     if(a.time===null&&b.time===null&&(a.far-b.far)*t.length/t.gates.length<PASS&&ranks.indexOf(name(b))>=0&&ranks.indexOf(name(b))<ranks.indexOf(name(a))){spots[i-1]=b;spots[i]=a}
+   }
+   ranks=spots.map(name)
    // The further behind, the faster the car: a little, so skill still counts.
    const mineNow=spots.find(d=>d.id===self),ahead=spots.find(d=>d.time===null)
    kart.catchup=!air()&&mineNow?.racing&&ahead&&!finished?.08*max(0,min(1,((ahead.far-mineNow.far)*t.length/t.gates.length-12)/110)):0
@@ -255,7 +269,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
      }))
    }
  }
- const hint=()=>body.classList.contains('controller')?'Press B to go back':body.classList.contains('touch')?'Tap Recover to go back':'Press R to go back'
+ const hint=()=>body.classList.contains('controller')?'Press B to go back':body.classList.contains('touch')?'Tap the round arrow to go back':'Press '+(guest?'Backspace':'R')+' to go back'
  const throttle=()=>body.classList.contains('controller')?'RT':body.classList.contains('touch')?'the throttle':guest?'Up':'W'
  const drift=()=>body.classList.contains('controller')?'A':body.classList.contains('touch')?'Drift':guest?'Enter':'Space'
  const tip=()=>air()?'':[()=>'Press '+throttle()+' just after the 2 for a rocket start',()=>'Hold '+drift()+' in a bend. When the sparks change color, let go for a boost',
@@ -375,7 +389,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    // Computer drivers for the places nobody takes. The host decides.
    const empty=8-present.length,extra=min(info.extra,empty)
    const count=(label,by,key)=>{
-     const b=act(label,()=>settle({extra:extra+by}),key);b.disabled=!host||extra+by<0||extra+by>empty
+     const b=act(label,()=>settle({extra:max(0,min(empty,min(info.extra,empty)+by))}),key);b.disabled=!host||extra+by<0||extra+by>empty
      b.setAttribute('aria-label',by>0?'One more computer driver':'One computer driver less');return b
    }
    const computers=make('div','rcpu',make('div','rcount',count('−',-1,'less'),make('p','',make('b','',String(extra)),make('span','',extra===1?'driver':'drivers')),count('+',1,'more')),
@@ -387,10 +401,10 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
      const b=act(names[index],()=>{chosen=index;pick(index);cup().air?settlePlane():build()},'car'+index,{lead:true,detail:notes[index],pressed:index===chosen})
      b.prepend(make('span','shot',picture(index)));return b
    }))
-   const list=make('ul','rlist',...present.map(d=>person(d,picture(d.car),make('b','',d.name),make('span','',d.setup?names[d.car]:cup().air?'Picking a plane':'Picking a car'),make('i',d.ready?'yes':'',d.ready?'Ready':d.setup?'Set':''))))
+   const list=make('ul','rlist',...present.map(d=>person(d,picture(d.car),make('b','',d.name),make('span','',d.setup?names[d.car]:cup().air?'Picking a plane':'Picking a car'),make('i',d.ready?'yes':'',d.ready?'Ready':d.setup?'Set':d.slow?'Away?':''))))
    const go=making!=='set'?act(cup().air?'Pick a plane':'Pick a car',showCars,'pick',{icon:'up'},'rgo rback'):alone?act('Start race',()=>send({ready:true}),'go',{icon:'flag'},'rgo'):mine.ready?act('Not ready',()=>send({ready:false}),'go',{},'rgo wait'):act('Ready',()=>send({ready:true}),'go',{icon:'flag'},'rgo')
    const foot=make('div','rfoot',make('p','',making!=='set'?(cup().air?'First pick a plane. Then you can start.':'First pick a car. Then you customize it.'):alone?extra?'You race computer drivers. Invite friends to take their places.':'You are the only driver so far. Invite friends or race alone.':ready+' of '+present.length+' ready. The race starts when everyone is.'),
-     host&&!alone&&making==='set'&&present.every(d=>d.setup)?act('Start now',()=>send({start:true}),'force',{}):null,prompts(true),go)
+     host&&!alone&&making==='set'&&present.every(d=>d.setup||d.slow)?act('Start now',()=>send({start:true}),'force',{}):null,prompts(true),go)
    const picking=make('section','rcar rpick',make('div','rask',make('h3','',cup().air?'Pick your plane':'Pick your car'),
        make('p','',(body.classList.contains('touch')?'Tap one':'Choose one')+(cup().air?' to fly in the ':' to drive in the ')+cup().name+'.'),
        host?act('Change cup',()=>{const b=stage.querySelector('[data-key=cup'+info.cup+']');b.closest('section').scrollIntoView({block:'start'});b.focus({preventScroll:true})},'tocup'):null),cars)
@@ -421,8 +435,15 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
      make('div','rfoot',next,prompts(true),go))
    countdown()
  }
+ // Others change the lobby all the time. New buttons under a finger would
+ // swallow the press, so they wait until it is done.
+ let pressing=-Infinity,stale=false,release=0
+ stage.addEventListener('pointerdown',()=>{clearTimeout(release);pressing=performance.now()})
+ for(const type of ['pointerup','pointercancel'])addEventListener(type,()=>{clearTimeout(release);release=setTimeout(()=>{pressing=-Infinity;if(stale)draw()},80)})
  function draw(){
    const on=staged()
+   if(performance.now()-pressing<3000&&on&&shown===info.phase){stale=true;return}
+   stale=false
    const now=performance.now()
    if(info.closing!==null)closeAt=now+info.closing
    if(on&&info.clock!==null)nextAt=now+info.clock

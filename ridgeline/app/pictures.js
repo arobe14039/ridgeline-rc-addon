@@ -79,14 +79,15 @@ export function loadPacked(file){
 }
 // A picture for a material, filled in when it is here. `flip` is the usual way up
 // for our own shapes; scans have their first row at v = 0. The packed copies are
-// stored the way up each picture is used.
-export function picture(file,{color=true,flip=true,repeat=true,sharp=1}={}){
+// stored the way up each picture is used. `fine` goes over the limit of the level,
+// for pictures full of lettering.
+export function picture(file,{color=true,flip=true,repeat=true,sharp=1,fine=1}={}){
  let map
  if(isPacked(file)){
    map=new T.CompressedTexture([],4,4,T.RGB_ETC2_Format)
    const fill=({alpha,mips})=>{
      // Low takes the smaller copies inside.
-     const fits=mips.findIndex(m=>Math.max(m.width,m.height)<=limit)
+     const fits=mips.findIndex(m=>Math.max(m.width,m.height)<=limit*fine)
      map.mipmaps=mips.slice(Math.max(0,fits));map.image={width:map.mipmaps[0].width,height:map.mipmaps[0].height}
      map.format=kinds[kind][alpha][1];map.needsUpdate=true
      // Unpacked pictures are large, so they go with the course that used them,

@@ -1,7 +1,7 @@
 // Home screen: find, start or join a lobby before any connection is made.
 // The pure helpers at the top are shared with the tests.
 import {nextInRows,regain,selected} from './menu.js'
-export const courseNames=['Red Rock Pass','Kitchen Workshop','Playroom Speedway','Proving Ground','The Backyard','Kitchen Grand Prix','Backyard Supercross']
+export const courseNames=['Red Rock Pass','Kitchen Workshop','Playroom Speedway','Proving Ground','The Backyard','Kitchen Grand Prix','Backyard Supercross','Red Rock Canyon Run']
 export function roomCode(){
  return Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
 }
@@ -33,7 +33,7 @@ export function readLobbies(data){
 export function createHome({enter,ready:named}){
  const $=id=>document.getElementById(id)
  const root=$('home')
- let active=document.body.classList.contains('home'),fading=false,view=null,lobbies=[],timer=null,failed=false
+ let active=document.body.classList.contains('home'),fading=false,view=null,lobbies=[],timer=null,failed=false,drawn=''
  if(!active)return {active:false,busy:false,ready(){},fade(){},pad(){}}
  const panel=$('hpanel'),menu=$('hmenu'),list=$('hlist'),search=$('hsearch'),status=$('hstatus')
  const nameInput=$('hname'),raceInput=$('hracecode'),raceError=$('hraceError')
@@ -53,9 +53,11 @@ export function createHome({enter,ready:named}){
  }
  function draw(){
    const shown=filterLobbies(lobbies,search.value)
-   const focused=document.activeElement?.dataset?.room
-   list.replaceChildren()
-   for(const lobby of shown){
+   const focused=document.activeElement?.dataset?.room,rows=JSON.stringify(shown)
+   // New rows under a finger would swallow the press.
+   if(rows!==drawn){drawn=rows;list.replaceChildren();shown.forEach(row)}
+   status.textContent=failed?'Can’t reach the lobby list. Retrying…':shown.length?shown.length+(shown.length===1?' lobby':' lobbies')+' open':lobbies.length?'No lobby matches “'+search.value.trim()+'”.':'Looking for lobbies…'
+   function row(lobby){
      const row=document.createElement('button')
      row.className='hrow'
      row.dataset.room=lobby.room
@@ -71,7 +73,6 @@ export function createHome({enter,ready:named}){
      list.append(row)
      if(lobby.room===focused)row.focus()
    }
-   status.textContent=failed?'Can’t reach the lobby list. Retrying…':shown.length?shown.length+(shown.length===1?' lobby':' lobbies')+' open':lobbies.length?'No lobby matches “'+search.value.trim()+'”.':'Looking for lobbies…'
  }
  async function refresh(){
    try{

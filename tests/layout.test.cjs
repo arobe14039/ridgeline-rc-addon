@@ -58,6 +58,12 @@ function check(boxes,width,height,touch,label){
      check(await page.evaluate(measure,phone),width,height,true,label+' with a challenge')
      await page.evaluate(()=>{document.querySelector('#challengeAccept').click();tick(1)})
      check(await page.evaluate(measure,phone),width,height,true,label+' in a trial')
+     // The finish of an offroad trial, with the longest texts.
+     if(index===0){
+       await page.evaluate(()=>{const $=id=>document.getElementById(id);$('trialNote').textContent='2 faults · New best 1:02.345 (−12.345)';$('medalName').textContent='Platinum';$('medalGoal').textContent='Platinum is 1:02 without a fault';$('trialNextName').textContent='Prospector’s Trail';$('trialMedal').style.animation='none';$('trialMedal').hidden=$('trialNext').hidden=false})
+       check(await page.evaluate(measure,[...phone,'#trialMedal']).then(l=>l.filter(b=>b[0]!=='#trial')),width,height,true,label+' at the finish')
+       await page.evaluate(()=>{document.querySelector('#trialMedal').hidden=true})
+     }
      // Controller players also see the D-pad direction under each button.
      await page.evaluate(()=>{document.body.classList.add('controller');document.querySelector('#trialNote').textContent='+10 s winch';document.querySelector('#trialBoard').hidden=true;document.querySelector('#cableStatus').textContent='WINCH  ·  4.2 m  ·  31 N  ·  RB to detach'})
      assert.ok(await page.isVisible('#trialExit + .dpad'),label+' shows the D-pad shortcuts')

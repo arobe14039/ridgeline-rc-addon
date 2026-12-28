@@ -9,7 +9,7 @@ import {vehicles} from './models.js'
 import {tune,slots} from './tuning.js'
 import {validSetup,raceBias} from './raceparts.js'
 export {validSetup,raceBias}
-const {hypot,sin,cos,atan2,min,max,abs,round}=Math
+const {hypot,sqrt,floor,sin,cos,atan2,min,max,abs,round}=Math
 const clamp=(x,l,h)=>max(l,min(h,x))
 // Race gates reach past the edge of the road, so running wide costs time but
 // not the lap. Cutting a corner still misses one.
@@ -33,8 +33,8 @@ export const roadHalf=(track,p)=>p?.half??track.gates[0].half-WIDE
 const id=name=>vehicles.findIndex(v=>v.id===name)
 const cupOf=(name,note,races,cars)=>({name,note,cars:cars.map(id),races:races.map(([course,laps])=>({course,laps,name:tracks[course].name}))})
 export const cups=[
- cupOf('Speed Cup','Four tracks for the fast ones',[[5,3],[6,3],[0,3],[2,1]],['gymkhana-sti','apex-27','mg-midget-1972','kdx200-1987','skitter-8','clay-comet']),
- cupOf('Truck Cup','Three tracks for trucks and the four-wheeler',[[5,2],[6,2],[0,3]],['summit-01','cj5-1976','scx30-k10','sportsman-570','scx30-rubicon','tall-order','cragjack','dust-baron']),
+ cupOf('Speed Cup','Four tracks for the fast ones',[[5,3],[6,3],[7,3],[2,1]],['gymkhana-sti','apex-27','mg-midget-1972','kdx200-1987','skitter-8','clay-comet']),
+ cupOf('Truck Cup','Three tracks for trucks and the four-wheeler',[[5,2],[6,2],[7,2]],['summit-01','cj5-1976','scx30-k10','sportsman-570','scx30-rubicon','tall-order','cragjack','dust-baron']),
  {name:'Flight Cup',note:'Five ring races for the planes',air:true,cars:['swift-a1','balsa-biplane','paper-plane'].map(id),
    races:[1,4,0,3,2].map(course=>({course,laps:flights[course].laps,name:flights[course].name,air:true}))}
 ]
@@ -92,13 +92,29 @@ export class Tracker{
    return path[at]
  }
 }
-// Distance raced: gates passed plus the share of the way to the next one.
+// Distance raced, in gates: those passed, plus how far along the road to the next
+// one. News of a gate comes a moment before or after the car is seen there, so
+// a car may be a little short of its last gate or past its next one.
+const LATE=8
 export function progress(track,passed,p){
  if(track.air)return airProgress(track,passed,p)
- if(!passed)return 0
- const {gates}=track,n=gates.length,a=gates[(passed-1)%n],b=gates[passed%n]
- const from=hypot(p.x-a.x,p.z-a.z),to=hypot(p.x-b.x,p.z-b.z)
- return passed+min(.999,from/(from+to||1))
+ const {path,length}=track,n=path.length,room=length/track.gates.length
+ // On the grid the one nearest to the line leads.
+ if(!passed){const a=track.gates[0];return 1-min(.99,max(0,(a.x-p.x)*a.dx+(a.z-p.z)*a.dz)/60)}
+ // The stretch to look at starts a little before the last gate passed.
+ const gate=gateAt(track,passed-1),from=(gate-LATE+length)%length,end=room+2*LATE
+ let i=floor(from/length*n)
+ while(i&&path[i].distance>from)i--
+ while(i<n-1&&path[i+1].distance<=from)i++
+ let best=Infinity,far=0
+ for(let k=0;k<n;k++){
+   const a=path[(i+k)%n],b=path[(i+k+1)%n],at=k?((a.distance-from)%length+length)%length:a.distance-from
+   if(at>end)break
+   const x=b.x-a.x,z=b.z-a.z,long=x*x+z*z,share=max(0,min(1,((p.x-a.x)*x+(p.z-a.z)*z)/(long||1)))
+   const off=hypot(a.x+x*share-p.x,a.z+z*share-p.z)
+   if(off<best){best=off;far=at+share*sqrt(long)}
+ }
+ return passed+max(0,min(end,far))/room-LATE/room
 }
 // Finished cars by time, then everyone else by distance.
 export const order=list=>[...list].sort((a,b)=>
@@ -154,9 +170,13 @@ export function raceTune(model,parts){
  if(tuned.body==='plane')return Object.freeze({...tuned,flight:raceFlight(model.base?.id??model.id)})
  // Trucks get racing gears. kart.js keeps them on their wheels at that speed.
  if(!tuned.road)Object.assign(drive,{high:RACE.high,thrust:drive.thrust*RACE.thrust,grip:drive.grip*RACE.grip,ramp:5.8,rate:5.4,fade:RACE.fade,drag:4})
+ // The slower cars of the Speed Cup catch up more than half of what they lack, so
+ // that any of them can win.
+ else drive.high=max(drive.high,FAST-(FAST-drive.high)*.45)
  drive.high*=1+speed/100
  drive.thrust*=1+launch/100
  drive.grip*=1+grip/100
  return Object.freeze({...tuned,eager:false,drive})
 }
+const FAST=17.8
 const RACE={high:13,thrust:1.35,grip:1.12,fade:.0035}

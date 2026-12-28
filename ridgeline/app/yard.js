@@ -234,6 +234,22 @@ for(let i=0;i<46;i++){
  if(max(abs(x),abs(z))<97)rock(x,z,1.2+rand()*2,.8+rand()*1.6)
 }
 
+// Boulders in the corners of the beds, each with smaller ones at its foot. They
+// draw on numbers of their own, so that nothing after them moves.
+{
+ const keep=seed
+ seed=90210
+ for(const [x,z,r,h] of [[-89.5,-89,6.4,7],[-82,-92.5,3,2.7],[-92.5,-80.5,2.3,1.7],[91.5,26,4.8,5.2],[87,31,2,1.4],[90.5,-90,6,6.2],[83.6,-93,2.8,2.4],[93,-81.5,2.4,1.8]])rock(x,z,r,h,{lean:.3})
+ seed=keep
+}
+// The pumpkin patch: [x, z, radius, color, heading], see pumpkins.js.
+export const pumpkins=[[79.5,55,3.3,0,.4],[85.6,50.4,2.6,1,2],[75.4,49.4,2.1,2,3.3],[79,62.6,2.5,1,5],[86.6,61.8,2,3,1.1],[81.4,46.6,1.6,4,4],[74.6,58.4,1.5,0,2.6]].map(([x,z,r,tone,a])=>({x,z,r,tone,a}))
+export const pumpkinVines=[[[74,45],[77,47],[78.4,50.6],[82.6,51.6],[84,55],[82.8,59.2],[85.4,64.6]],[[72.4,54],[75.6,54.4],[76.6,59.6],[75.6,63.4],[78,67]],[[82.6,51.6],[86.4,46.6],[89.6,47]]]
+export const pumpkinLeaves=pumpkinVines.flatMap((line,k)=>line.slice(1).flatMap(([x,z],i)=>[0,1,2].map(j=>{
+ const n=(k*31+i*7+j*3)*1.7,t=j/3,[X,Z]=line[i]
+ return {x:X+(x-X)*t+1.1*sin(n*3.1),z:Z+(z-Z)*t+1.1*cos(n*2.3),s:2.7+1.3*abs(sin(n*5)),a:n*2.4}
+}))).filter(o=>pumpkins.every(p=>hypot(p.x-o.x,p.z-o.z)>p.r+.5))
+
 // ---- Timber, blocks and other things to climb -----------------------------------
 // box: x, z, w across, d along, y0 underside, y1 top at the near (+along) end,
 // y2 top at the far end, a heading. `under` lets a truck drive beneath.
@@ -265,11 +281,17 @@ for(const {x,z,a,h} of cartons){
  const place=v=>[x+sin(a)*v,z+cos(a)*v],g=relief(x,z),end=v=>relief(...place(v))+.04
  box('card',x,z,7,5.4,g-.6,g+h,{a});box('card',...place(6.6),6.4,8.2,0,end(10.6),{y2:g+h+.02,a,thick:.2,mark:'arrow'});box('card',...place(-6.6),6.4,8.2,0,end(-10.6),{y2:g+h+.02,a:a+PI,thick:.2,mark:'arrow',tint:1})
 }
-for(const [x,z,w,d,h,a,up] of [[-27,-41,4.6,3.6,3.2,.5,0],[-26.6,-41.2,3.2,2.8,2.1,1.1,3.2],[-22.5,-38.6,3.4,3,2.4,-.4,0],[27,-38,4.4,3.4,3,-.3,0]]){const g=relief(x,z);box('card',x,z,w,d,g+up-(up?0:.4),g+up+h,{a,mark:up?'up':'box'})}
+for(const [x,z,w,d,h,a,up] of [[-27,-41,4.6,3.6,3.2,.5,0],[-26.6,-41.2,3.2,2.8,2.1,1.1,3.2],[-22.4,-39.8,3.4,3,2.4,-.4,0],[27,-38,4.4,3.4,3,-.3,0]]){const g=relief(x,z);box('card',x,z,w,d,g+up-(up?0:.4),g+up+h,{a,mark:up?'up':'box'})}
 // Tractor tyre, half buried: the hump by the circuit's infield.
 export const tyre={x:6,z:47,r:6.2,w:4.4,sink:4.1}
 // Garden hose across the lawn. Drawn as one tube, felt as short bars.
-export const hoses=[[[25,70],[24,63],[14,64],[3,62],[-8,65],[-20,63],[-31,66],[-41,60]],[[38,33],[35,26],[37,18],[36,8],[38,-1]]]
+// A hose lies in bends, never in corners.
+const bent=line=>line.flatMap((b,i)=>{
+ if(i===line.length-1)return [b]
+ const a=line[i-1]??b,c=line[i+1],d=line[i+2]??c
+ return [0,.25,.5,.75].map(t=>[0,1].map(k=>.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(3*b[k]-a[k]-3*c[k]+d[k])*t**3)))
+})
+export const hoses=[[[25,70],[24,63],[14,64],[3,62],[-8,65],[-20,63],[-31,66],[-41,60]],[[38,33],[35,26],[37,18],[36,8],[38,-1]]].map(bent)
 export const hoseRadius=.3
 
 // ---- Upright and bulky things ---------------------------------------------------
@@ -304,7 +326,6 @@ export const scenery=[
  {scan:'planterTall',x:66,z:91.8,s:21.7,a:PI,at:legs(9,6.2),r:1.4,h:20},
  {scan:'hatchet',x:90,z:70.4,y:7.4,s:7.4,a:.6,rz:2.5},{scan:'handsaw',x:88.2,z:75.6,s:15,a:2.2,rx:-.95,sink:-5.2},{scan:'campstool',x:80,z:91,s:13,a:.5,at:legs(4,4),r:1.6,h:10},
 
- {scan:'rockA',x:-91,z:-88,s:17,a:.6,sink:2.4,r:6.6,h:7.5},{scan:'rockA',x:92,z:26,s:13,a:2.2,sink:.8,r:5,h:5.5},{scan:'rockB',x:91,z:-91,s:18,a:.9,sink:.6,r:5.4,h:6.5},
  {scan:'sprinklerBody',x:22,z:-7,s:3.6,a:.4,r:1.3,h:1.6}
 ]
 // Shrubs in the beds and creepers up the fence: [x, z, height] and
@@ -315,7 +336,7 @@ export const shrubs=[],creepers=[[0,-62,34,30],[0,14,22,24],[0,84,26,35],[1,-72,
  for(let side=0;side<4;side++)for(let i=0;i<24;i++){
    const n=side*24+i,u=-94+i*8.2+noise(n,1)*4,v=95.4+noise(n,2)*2.6,[x,z]=[[u,-v],[v,u],[u,v],[-v,u]][side],h=8+15*noise(n,3)**1.6
    if(side===2&&abs(x)<52||noise(n,4)<.24)continue
-   if(scenery.some(o=>o.r&&hypot(o.x-x,o.z-z)<o.r+(o.at?9:3)+h*.3)||trees.some(t=>hypot(t.x-x,t.z-z)<t.r*2.4))continue
+   if(scenery.some(o=>o.r&&hypot(o.x-x,o.z-z)<o.r+(o.at?9:3)+h*.3)||trees.some(t=>hypot(t.x-x,t.z-z)<t.r*2.4)||rocks.some(o=>o.r>4&&hypot(o.x-x,o.z-z)<o.r+3+h*.3))continue
    shrubs.push([x,z,h])
  }
 }
@@ -341,7 +362,8 @@ export const yardPosts=[
  ...trees.flatMap(({x,z,r})=>[[x,z,r,60],[x,z,r*1.3,2.6]]),
  ...hoops.flatMap(([x,z,a])=>[-1,1].map(s=>[...beside(x,z,a,s*hoopHalf),.1,4.4])),
  ...bannerPosts.map(([x,z])=>[x,z,.32,7.4]),
- ...windmills.map(([x,z])=>[x,z,.17,8]),[washPost.x,washPost.z,.9,38],[block.x,block.z,block.r,block.h]
+ ...windmills.map(([x,z])=>[x,z,.17,8]),[washPost.x,washPost.z,.9,38],[block.x,block.z,block.r,block.h],
+ ...pumpkins.map(({x,z,r})=>[x,z,r*.92,r*1.4])
 ]
 
 // ---- Surface under the tires ------------------------------------------------------
@@ -494,11 +516,12 @@ export function soil(x,z){
  const d=(v,w,f=2)=>plateau(v+edge*.7,w,f)
  return max(d(abs(lap(x,z).off),laneHalf+1.2,1.6),
    d(hypot(x-hill.x,(z-hill.z)*1.05),33-4*sin(atan2(x-hill.x,z-hill.z)),3),
-   d(max(abs(x-60)-19,abs(z+4)-29),0,2.5),
+   // The rockery's gravel ends in bays, not in a straight line.
+   d(hypot(max(abs(x-60)-9,0),max(abs(z+4)-19,0))-10.5+2.2*sin(x*.21+1)*sin(z*.17+.5)+1.2*sin(z*.43-x*.26),0,2.5),
    d(max(abs(x-bog.x)-bog.w-4,abs(z-bog.z)-bog.l-6),0,3),
    x>38&&z< -40?d(max(abs(x-canyon(z))-14,abs(z+69)-25),0,3):0,
    d(max(abs(x+60)-6.5,abs(z+66)-31),0,2),
-   d(max(abs(x-62)-23,abs(z-62)-24),0,2.5),
+   d(hypot(max(abs(x-64)-17,0),max(abs(z-61)-16,0))-9+2*sin(x*.19-z*.08)*cos(z*.21)+sin(z*.47+x*.2),0,2.5),
    d(hypot(x-pool.x,z-pool.z),15,3),
    d(fence-max(abs(x),abs(z)),6,2.5))
 }
@@ -549,6 +572,8 @@ export const yardDebris=[
  ...[[-46,-34,.4],[31,-45,1.4],[-26,30,2.2],[40,-6,.2],[-48,-46,1.1],[-70,48,2.8]].map(([x,z,turn],i)=>{const d=2.2+(i%3)*.5;return {kind:'branch',x,z,turn,d,tint:i%2,lift:.32,mass:.06,core:0,friction:.6,shapes:[['box',[.24,.24,d*.95],[0,0,0]]]}}),
  ...[[-34,-50,1],[-15,64,.2]].map(([x,z,turn])=>({kind:'trowel',x,z,turn,d:3.9,lift:1.15,mass:.2,core:0,friction:.6,shapes:[['box',[.9,.3,2],[0,-.83,1.9]],['cylinder',[.4,.4],[0,.4,-2.6]]]})),
  ...[[-3.5,67,.5,.83],[17,71,2.3,.7]].map(([x,z,turn,lift])=>({kind:'gloves',x,z,turn,d:3.4,lift,mass:.12,core:0,friction:.9,shapes:[['box',[2.4,.7,3.1],[0,0,0]]]})),
+ // Small pumpkins that got away from the patch.
+ ...[[71,63],[57,50],[60.5,66]].map(([x,z],i)=>ball('pumpkin',x,z,[1.15,1.3,1][i],.3,i)),
  // Flags lean over and spring back.
  ...[-1,1].flatMap(s=>[-20,-7,7,20].map(v=>flag(bog.x+s*(bog.w+4),bog.z+v,s>0?1:0))),
  ...[[-7,-41],[7,-45],[canyon(-46)-5.5,-45],[canyon(-46)+5.5,-45],[-65.5,-36],[-54.5,-36],[42.4,43],[60,43]].map(([x,z],i)=>flag(x,z,i%2))

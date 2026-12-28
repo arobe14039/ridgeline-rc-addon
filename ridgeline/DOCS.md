@@ -56,8 +56,8 @@ These rooms do not appear in the lobby list. To let anyone find your race, pick 
 
 | Cup | Tracks | Vehicles |
 |---|---|---|
-| Speed Cup | Kitchen Grand Prix, Backyard Supercross and Red Rock Rally with 3 laps each, Playroom Speedway with 1 | Gymkhana Subaru, Apex 27, MG Midget, KDX200, Skitter 8, Clay Comet 14 |
-| Truck Cup | Kitchen Grand Prix and Backyard Supercross with 2 laps each, Red Rock Rally with 3 | Summit 01, Jeep CJ-7, Jeep Wrangler, Chevrolet K10, Sportsman 570, Tall Order, Cragjack 4, Dust Baron 52 |
+| Speed Cup | Kitchen Grand Prix, Backyard Supercross and Red Rock Canyon Run with 3 laps each, Playroom Speedway with 1 | Gymkhana Subaru, Apex 27, MG Midget, KDX200, Skitter 8, Clay Comet 14 |
+| Truck Cup | Kitchen Grand Prix, Backyard Supercross and Red Rock Canyon Run with 2 laps each | Summit 01, Jeep CJ-7, Jeep Wrangler, Chevrolet K10, Sportsman 570, Tall Order, Cragjack 4, Dust Baron 52 |
 | Flight Cup | Countertop, Backyard, Canyon, Training and Bedroom Rings with 3 laps each | Swift A1, Balsa Biplane, Paper Plane |
 
 The host picks the cup. Choose a vehicle and it drives onto a turntable, ready to be built. There are four reels side by side: **Color**, **Wheels**, **Rear** and **Front**. Each spins up and down without end. Whatever stops in the frame is fitted to the car at once.
@@ -68,7 +68,7 @@ The host picks the cup. Choose a vehicle and it drives onto a turntable, ready t
 
 Cars, trucks and the KDX200 have parts of their own, six for each reel with the factory ones. Everyone in the race sees them on your car. A part is neutral or trades one percentage point between Speed, Launch and Grip, so no build is ahead of another. The readout shows the total. Color is for looks only, and **My paint** keeps the finish from your garage. Wheels, body kits, motors and setups from the garage stay in free roam.
 
-Press **Lock it in**, then **Ready**. **Change parts** in the lobby opens the builder again. The host can use **Start now** only after every driver has locked in a car. Changing cups resets everyone's choices. The build lasts for the cup, and your last build of each vehicle is remembered on that device.
+Press **Lock it in**, then **Ready**. **Change parts** in the lobby opens the builder again. The host can use **Start now** once every driver has locked in a car. Someone who has not picked one for 45 seconds is marked **Away?** and no longer holds up the start: they race in a factory car. Changing cups resets everyone's choices. The build lasts for the cup, and your last build of each vehicle is remembered on that device.
 
 - Finishes earn 10, 8, 6, 5, 4, 3, 2 and 1 points. The most points after the last track wins. Equal points go to the better single results.
 - After the first track, the leader starts at the back of the grid.
@@ -130,6 +130,10 @@ A dirt track for races only, dug through the garden, with banked bends and big j
 | The Decking | Three bends high on the boards, then down to the line |
 
 Long grass lies along both edges and inside the bends. It slows a car that is not boosting.
+
+### Red Rock Canyon Run
+
+A race-only track in a canyon of painted rock, wide enough for eight cars side by side with items. One lap runs down Main Street, over the slickrock, around Eagle Bend and through the arch, through the river, into the Lost Mine (pass the pillar on either side), over the High Trestle, past the geysers and over a jump back to town. It opens only in races, in the Speed Cup and the Truck Cup. The rally track of Red Rock Pass stays in free roam and time trials.
 
 ### Flight races
 
@@ -246,7 +250,7 @@ Start driving in any room. Press **X** on a second Xbox controller or the keyboa
 - If a controller disconnects, reconnect it or use an unassigned gamepad. The remaining pad keeps its own seat.
 - With two controllers, drive with the first and press X on the second. A controller already driving player one keeps X for shifting.
 - With one controller and a keyboard, drive with WASD and press X on the unused controller to give it to player two.
-- With one keyboard, player one uses WASD and Space. Player two uses the arrow keys, Enter to brake, Backspace to recover, comma to shift and period to change camera. Use the corner button to join while flying, since X strafes the helicopter.
+- With one keyboard, player one uses WASD and Space. Player two uses the arrow keys, Enter to brake or drift, Backspace to recover, comma to shift, period to change camera, slash to start a trial or use an item, and the right Shift key for slow, precise throttle. In the helicopter, Enter climbs, the right Shift key descends and slash switches the magnet. In a plane, the right Shift key is the throttle and Enter slows down. Each player's menu lists their own keys. Use the corner button to join while flying, since X strafes the helicopter.
 - Select **End split** or **Leave split** to return to one view. Refreshing starts in single player.
 
 Rendering two views uses extra graphics memory and may reduce frame rate.
@@ -439,7 +443,7 @@ Twelve obstacle courses, three on each map, that ask everything of a vehicle: wa
 | Playroom Speedway | Toy Box Trail | Shelf Life | Block Party |
 | The Backyard | Timber Yard | Frame Twister | The Widowmaker |
 
-Drive through the pairs of posts in order. Each pair is a checkpoint, and the next one glows green under a floating pointer. The clock runs from the first pair to the last.
+Drive through the pairs of posts in order. Each pair is a checkpoint, and the next one glows green under a floating pointer. The clock runs from the START banner to the FINISH banner.
 
 - **Faults**: fall off, roll over or leave the course and you are back at the last checkpoint within a moment, with **5 seconds** added. Recover does the same, so use it when you are stuck.
 - **Medals**: finishing earns Bronze. Silver and Gold have a time to beat, shown at the start line. Platinum also has to be without a fault.
@@ -451,6 +455,7 @@ Drive through the pairs of posts in order. Each pair is a checkpoint, and the ne
 - Stamps, bobbing blocks and spring boards never stop. They start from the same place after every fault, so you can learn the rhythm.
 - The rope bridge on Broken Trestle and the trampolines on Shelf Life move under you. Keep a steady pace and steer gently.
 - Yellow arrows and blue tape mark the way in the Kitchen and the Backyard.
+- At the finish a card shows your medal and what the next one takes. Press **X** on the keyboard or controller, or tap the button, to go straight to the next trial on that map you have no Gold in. D-pad left still retries.
 - The camera sits a little higher than in free roam, and rises further to keep your vehicle in view on steep ways down.
 - Attaching a cable or being lifted cancels the run. If you miss a checkpoint, go back for it or retry.
 
@@ -520,7 +525,7 @@ The Kitchen's offroad end uses Poly Haven's CC0 scans [CheeseBox 01](https://pol
 
 The Kitchen's coffee cans and oranges are adapted from the scans 002_master_chef_can and 017_orange in the [Yale-CMU-Berkeley (YCB) Object and Model Set](https://registry.opendata.aws/ycb-benchmarks), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: simplified shapes, lamp reflections removed from the pictures, colors adjusted, peel texture added, and the can's label replaced with a made-up one. The tires use Poly Haven's CC0 scan [old tyre](https://polyhaven.com/a/old_tyre). `tools/build-kitchen-props.py` builds them, then `tools/relabel.mjs` prints the label.
 
-Most of the Kitchen's other groceries, crockery and toys are adapted from [Google Scanned Objects](https://research.google/blog/scanned-objects-by-google-research-a-dataset-of-3d-scanned-common-household-items/) by Google Research, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The toaster, bowl and kitchen tools on the Kitchen Grand Prix are from the same set, and its brass pans are CC0 scans from Poly Haven. The Kitchen's soup, tuna and meat cans, mustard, sugar, gelatin box and puzzle cube are from the YCB set above, and its cakes, kiwi, pomegranate and avocado are CC0 scans from Poly Haven. Changes: simplified shapes, smaller pictures, some sets split into single toys, some sizes changed, all packaging replaced with made-up brands, and maker names, logos and characters removed from the toys and crockery. The Backyard's toy lifeboat, shark, dinosaur, hat, dog bowl, mallet, flashlight and clamp are from the same set, listed in `tools/pack-scans.mjs`. `tools/build-larder.mjs` lists the others by name. The new labels are drawn by `tools/label-art.js` and put on by `tools/relabel.mjs`. Every product name on the five courses is made up.
+Most of the Kitchen's other groceries, crockery and toys are adapted from [Google Scanned Objects](https://research.google/blog/scanned-objects-by-google-research-a-dataset-of-3d-scanned-common-household-items/) by Google Research, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The toaster, bowl and kitchen tools on the Kitchen Grand Prix are from the same set, and its brass pans are CC0 scans from Poly Haven. The Playroom's wooden toys, dinosaurs, toy cars, toy planes and basket are from the same set too, painted over by `tools/paint-playroom.py`. The Kitchen's soup, tuna and meat cans, mustard, sugar, gelatin box and puzzle cube are from the YCB set above, and its cakes, kiwi, pomegranate and avocado are CC0 scans from Poly Haven. Changes: simplified shapes, smaller pictures, some sets split into single toys, some sizes changed, all packaging replaced with made-up brands, and maker names, logos and characters removed from the toys and crockery. The Backyard's toy lifeboat, shark, dinosaur, hat, dog bowl, mallet, flashlight and clamp are from the same set, listed in `tools/pack-scans.mjs`. `tools/build-larder.mjs` lists the others by name. The new labels are drawn by `tools/label-art.js` and put on by `tools/relabel.mjs`. Every product name on the five courses is made up.
 
 ## Sound
 
@@ -581,6 +586,8 @@ The orange circuit has about 1,573 units of deck. After Turbo Straight, follow t
 - **Big Air** lines you up for a longer double. Ease off before Snake Run, then follow the track toward the bed.
 
 Yellow map sections mark the widened jumps. Blue strips mark boosters. For a closer look at how the game works, see the [designer’s guide](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/game-architecture.md).
+
+Four cardboard jumps with blue tape stand on the open floor: two in a line on the east side, one on the west side and one in front of the door. The big toys in groups are solid.
 
 Rails only hold the Apex. Trucks drive over them and are too slow for the loop without the booster. Trucks reach the bed in 4L by **Blanket Mountain** on the south side of the bed. The city rug, the skateboard ramp, the storybook steps, the bean bag and the space under the desk are open for free roaming. The block wall on the rug, the bowling pins and the balls are loose and shared with everyone in the room. Cones, parked toy cars, bricks, crayons, marbles and most block towers are loose too. The host can reset them from the game menu.
 

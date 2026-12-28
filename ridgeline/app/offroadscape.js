@@ -25,7 +25,8 @@ function outline(d){
 }
 export function dressOffroad({scene,image,loose,box,cylinder,add,mat,ring,shade}){
  const tile=name=>{const t=image('photo-'+name+'.webp');t.colorSpace=T.NoColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return t}
- const steel=grain(mat(0xc3c8cb,{metalness:.92,roughness:.3,side:T.DoubleSide}),{scale:2.6,tone:.03,bump:.001,gloss:.16})
+ const steel=grain(mat(0x9fb0c0,{metalness:.86,roughness:.3,side:T.DoubleSide}),{scale:2.6,tone:.03,bump:.001,gloss:.16})
+ steel.userData.plain=new T.Color(0x74869a)
  const chrome=mat(0xe9edf0,{metalness:1,roughness:.07}),black=mat(0x1f4a50,{metalness:.1,roughness:.2}),knob=mat(0xf0dfba,{roughness:.3}),mark=mat(0xc24a35,{roughness:.5}),alloy=mat(0xa4a7a8,{metalness:.85,roughness:.42})
  const iron=mat(0x4d5160,{metalness:.35,roughness:.5})
  // Sack.

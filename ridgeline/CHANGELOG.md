@@ -1,11 +1,140 @@
 # Changelog
 
-## 1.117.0
+## 1.124.0
 
 **Races ask less of the processor.**
 
 - The rooms and the rally start are now drawn in fewer, larger pieces. In a Kitchen Grand Prix with eight cars the course takes about half as many separate draws, which helps phones, TVs and older laptops most.
 - Everything looks the same.
+
+## 1.123.2
+
+**Lighter on memory over a long evening.**
+
+- Every time the menu opened, the old one stayed behind in memory. It is now let go.
+
+## 1.123.1
+
+**More finishing touches in the Kitchen.**
+
+- The pinboard and the fridge show the real Kitchen Cup circuit, and clouds drift past the windows.
+- The sink looks like steel on Low graphics instead of plain white, and the labels on its tins are sharper there.
+- The big cake is a warm brown instead of nearly black.
+
+## 1.123.0
+
+**A pumpkin patch in the Backyard.**
+
+- Seven ribbed pumpkins with vines and broad leaves grow beside the Timber Yard. Three small ones got away and can be pushed around.
+- The boulders in the corners match the rockery, the garden hose lies in bends instead of corners, and the rockery's gravel no longer ends in a straight line.
+- The cableway's cabins and wheels are solid for planes and helicopters.
+- Nothing covers the print on the cardboard boxes or the edge of the trials' banners anymore.
+
+## 1.122.0
+
+**Fairer races, and lighter online ones.**
+
+- The place on screen is right all the time now. It could say 8th while you were 2nd, until you reached the next checkpoint. It is measured along the road, and it takes a real pass to change it.
+- A phone or tablet that stutters as the countdown begins no longer gets its Go! later than everyone else.
+- A full race sends each player about a third less data.
+- The MG Midget, the dirt bike, the Skitter 8 and the Clay Comet are closer to the fastest cars of the Speed Cup.
+- The dirt bike straightens its front wheel in the air, so a landing no longer throws it across the road.
+- Two quick presses in the race lobby both count. The second one could get lost.
+- A computer driver that is stuck on the spot goes back on the road after four seconds.
+
+## 1.121.1
+
+**A clean finish on The Widowmaker.**
+
+- The way home is a little shorter, so the finish is clear of the timber edge of the mud bog. Wide vehicles used to climb it at the line. This trial starts with an empty leaderboard.
+
+## 1.121.0
+
+**The Playroom is a real room now, in the same handmade look as the Kitchen and the Backyard.**
+
+- The bedroom around the track is built, not plain walls: painted hills and stars, two big windows with the evening sun, paper lanterns, string lights, toy cupboards, a workbench with car bodies on a pegboard, a tall bookcase and a red door.
+- The bed, bookcase, desk, chair, toy chest, lamp and bean bag are new and detailed.
+- Real wooden toys stand in groups on the floor: a building site, dinosaurs in front of their castle, skittles, a fire engine and a bus, trains. The parked cars are toy cars from 3D scans.
+- Four homemade cardboard jumps with blue tape and yellow arrows, two on the east side, one in the west and one in front of the door. They are not part of any timed race.
+- Two toy planes circle under the ceiling, and the wooden train has a proper engine.
+- Fixed: the headboard of the bed used to float at the far wall. It is on the bed now, and solid.
+
+## 1.120.2
+
+**One absent friend no longer holds up a race.**
+
+- Someone who joined a race lobby and never picked a car kept everybody else from starting. After 45 seconds they are now marked "Away?", and the host can press Start now. They race in a factory car.
+
+## 1.120.1
+
+**A clear view at the finish of every offroad trial.**
+
+- After a steep way down, the FINISH banner thins out in front of the camera instead of covering your vehicle.
+- The black barrel beside Shelf Life in the Playroom is a proper wastebasket now, with crumpled paper in it.
+
+## 1.120.0
+
+**A cableway over the hill climb.**
+
+- Backyard: a homemade cableway runs along the back fence. Four painted wooden cabins, each with its own light, circle round two old RC wheels.
+- Fixed: going from the Backyard to the Kitchen or Red Rock Pass and back could leave the loading screen up for good, or show the wrong crate and flowers.
+
+## 1.119.0
+
+**A new race track: Red Rock Canyon Run.**
+
+- A wide track made for racing, drifting and items, in a canyon of painted rock. Race down the main street of a mining town, through a river, into a lamp-lit mine where the road splits around a pillar, over a high wooden trestle and past geysers.
+- There is a lot going on around it: a wooden train circles the lake, hot-air balloons drift overhead, a waterfall drops into the river, tumbleweeds roll, and toy dinosaurs hop in the stands.
+- It is the third race of the Speed Cup and of the Truck Cup, in place of the Red Rock rally track. The rally track stays in free roam and time trials.
+
+## 1.118.2
+
+**Two small corrections in the menus.**
+
+- In a race, the Online tab listed computer drivers as unknown players. It now shows only the people in the room.
+- With two players on one keyboard, the landing tip told the second player to press S to slow down. It now names their own key, Enter.
+
+## 1.118.1
+
+**A sturdier server, and buttons that always take your press.**
+
+- A single broken connection could stop the whole game for everyone. It is now simply turned away, and trouble in one room no longer reaches the others.
+- In the race lobby and the lobby list, a press counted for nothing when somebody else changed something at that moment. It always counts now.
+
+## 1.118.0
+
+**A toaster pops up in the Kitchen.**
+
+- A teal toaster stands between the flour hills and the potatoes. Its lever goes down, the slots glow, and two slices jump out. Everyone in a room sees it at the same moment.
+- The clock on the kitchen wall shows your real time.
+- Labels on food boxes stay sharp on Low and Medium with the new memory-saving pictures.
+
+## 1.117.1
+
+**Better for two on one keyboard, and for looking around on touch screens.**
+
+- On phones and tablets, you can drag the scenery to look around while you steer and drive. Before, the second thumb made the camera jump or let go of it.
+- In split screen on one keyboard, each player's menu lists the keys that work for them.
+- Player two can now bring the helicopter down and drive slowly with the right Shift key, switch the magnet with the slash key, and slow a plane down with Enter.
+- In split-screen races, Q always belongs to player one.
+
+## 1.117.0
+
+**Offroad trials are more fun to finish, and fairer.**
+
+- START and FINISH banners stand over every trial, made of what each map is made of.
+- The finish has confetti and a medal card that says what the next medal takes. Press X, or tap the button, to go straight to the next trial.
+- Checkpoint flags jump when you pass, and checkpoints and faults have their own sounds.
+- 27 obstacles are a little kinder, mostly first steps, steep ways down and a few boards that beat one vehicle nearly every time. The changed trials start with empty leaderboards.
+
+## 1.116.1
+
+**Race lobbies hold up better when somebody drops out.**
+
+- When the last driver who is not ready leaves the lobby or the results, the race goes on for the others. Before, everyone had to press Ready again.
+- A short connection loss in the race lobby no longer throws away your car, its parts and your Ready.
+- Player two on the keyboard is told the right key, Backspace, to get back on the track.
+- In shared rooms, the newer vehicles push fruit, cans and books where their bumpers really are.
 
 ## 1.116.0
 

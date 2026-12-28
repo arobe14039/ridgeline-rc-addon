@@ -10,10 +10,10 @@ const {abs,min,max,hypot,random,sqrt,exp}=Math
 const unit=x=>min(1,max(0,x))
 const PAD=.12
 // Background loudness per course, under everything the vehicle does.
-const calm=[.13,.45,.5,.4,.22,.45,.22]
-const places=['desert','kitchen','bedroom','bench','garden','kitchen','garden']
+const calm=[.13,.45,.5,.4,.22,.45,.22,.3]
+const places=['desert','kitchen','bedroom','bench','garden','kitchen','garden','desert']
 // Room echo per course: seconds and how much of it. Nothing answers outdoors.
-const rooms=[null,[.42,.2],[.3,.13],[.8,.2],null,[.42,.2],null]
+const rooms=[null,[.42,.2],[.3,.13],[.8,.2],null,[.42,.2],null,null]
 const loose=new Set(['dirt','grass','mud','water'])
 // First sound and quieter second sound of a landing or a dropped object.
 const surfaces={dirt:['dirt','soft'],grass:['grass','soft'],mud:['squish','soft'],water:['splash','soft'],wood:['wood','soft'],
@@ -23,7 +23,7 @@ const materials={cone:['plastic',.8],bigcone:['plastic',.6],placard:['wood',1.1]
  block:['wood',.7],crayon:['plastic',1.7],marble:['glass',1.6],bale:['grass',.7],tire:['soft',1.1],stone:['stone',1.6],soda:['tin',1],battery:['plastic',.75],
  radio:['plastic',.6],driver:['plastic',.9],tennis:['soft',1.5],golf:['wood',1.7],soccer:['soft',.75],duck:['plastic',.8],pot:['pot',.8],paint:['tin',.6],
  bottle:['plastic',.7],pipe:['plastic',.65],stick:['wood',1.5],bone:['plastic',.9],sandal:['soft',.9],
- baseball:['wood',1.5],spray:['tin',.8],tape:['plastic',1.1],tin:['tin',1],polish:['tin',1.3],branch:['wood',1.3],trowel:['tin',1.5],gloves:['soft',.8],flag:['wood',1.8],lime:['soft',1.3],lemon:['soft',1.2],apple:['wood',1.3],
+ baseball:['wood',1.5],pumpkin:['wood',.7],spray:['tin',.8],tape:['plastic',1.1],tin:['tin',1],polish:['tin',1.3],branch:['wood',1.3],trowel:['tin',1.5],gloves:['soft',.8],flag:['wood',1.8],lime:['soft',1.3],lemon:['soft',1.2],apple:['wood',1.3],
  carton:['wood',.62],jar:['glass',.8],mug:['pot',1.25],cloth:['soft',.6],toy:['plastic',1.05],egg:['pot',1.9]}
 // Electric recordings have a narrower natural pitch range than combustion loops.
 const voices={
@@ -569,6 +569,8 @@ export function createSound(){
      setChoice(b,b.disabled?'Unavailable':enabled?'On':'Off');setChoice(level,Math.round(loud*100)+'%')
      b.setAttribute('aria-pressed',String(enabled))
    }
+   // The menu is built anew each time it opens. Let go of the old one.
+   for(const old of labels.keys())if(!old.isConnected)labels.delete(old)
    label();container.append(b,level,songs,test);labels.set(b,label)
  }
  if(Audio&&enabled)for(const name of ['hits',...loops])load(name).catch(()=>{})
