@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.250.0
+
+**Races: the controller kicks when something throws you into the air.**
+
+- Springs and spouts in the road that launch your car can now be felt on the controller, like every other hit.
+
 ## 1.224.0
 
 **Rev your motor on the start line**
