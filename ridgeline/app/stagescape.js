@@ -150,6 +150,31 @@ export function dressTrials(scene,course,ground,native){
  const foam=()=>lib.foam??=grain(mat(0xffffff,{roughness:.98}),{scale:5,tone:.3,bump:.05,gloss:.02})
  const scour=()=>lib.scour??=grain(mat(0xffffff,{roughness:1}),{scale:9,tone:.45,bump:.03,gloss:.02})
  const crumb=()=>lib.crumb??=grain(mat(0xffffff,{roughness:.95}),{scale:4,tone:.26,bump:.04,gloss:.02})
+ // Stone that hot water left behind, bed upon bed, and the water itself.
+ const mineral=()=>lib.mineral??=grain(mat(0xffffff,{roughness:.86}),{scale:1.1,tone:.16,bump:.02,gloss:.12})
+ const pool=()=>lib.pool??=grain(mat(0xffffff,{roughness:.12}),{scale:.7,tone:.2,bump:.01,gloss:.2})
+ // Level beds, the same through every piece: [top, color, how far it stands out].
+ const BEDS=(()=>{
+   const colors=[0xc0623a,0xe2a35c,0xa84a30,0xd88245,0xecc68a,0xb9573a,0xe7b471,0xcf7240],out=[],dice=[.3,.46,.24,.38,.52,.28,.42,.34]
+   for(let y=-6,i=0;y<14;i++){y+=dice[(i*5+(i>>2))%8];out.push([y,colors[i%8],[0,.007,.003,.009][i%4]])}
+   return out
+ })()
+ // Beds under a surface, `at(u, t)` its top. Each is as tall as the surface
+ // lets it be, and the lower ones stand out a little further. The top is
+ // pale with a wet, rusty rim.
+ function beds(at,half,d,deep,{across=2,along=max(1,ceil(d/1.2)),skin=.14}={}){
+   const uv=(u,t)=>[u*.3,t*.3],lift=h=>(u,t)=>{const p=at(u,t);p[1]+=h;return p}
+   let high=-1e9,low=1e9
+   for(const t of [-d/2,-d/4,0,d/4,d/2])for(const u of [-half,0,half]){const y=at(u,t)[1];high=max(high,y);low=min(low,y-deep)}
+   add(mineral(),curved(at,[-half,half],[-d/2,d/2],across,along,skin,uv),null,0xf1d8a8)
+   for(const k of [-1,1])add(mineral(),curved(lift(.008),[k*(half-.13)-.12,k*(half-.13)+.12],[-d/2+.01,d/2-.01],1,along,.02,uv),null,0xd98a45)
+   for(const [top,color,o] of BEDS){
+     if(top<low+.2||top>high+.5)continue
+     // Uneven, but never further out than the bed below.
+     const out=o+(high-top)*.05-.01,end=d/2+max(0,high-top)*.016
+     add(mineral(),curved((u,t)=>{const p=at(u,t);if(skin>.2)p[1]=min(...[-1,-.6,-.2,.2,.6,1].map(k=>at(k*half,t)[1]));const wave=.07*sin(p[0]*.8+top)+.06*sin(p[2]*.9-top*2);p[1]=min(p[1]-.1,top+wave);return p},[-half-out,half+out],[-end,end],1,along,max(.3,top-low+.3),uv),null,color)
+   }
+ }
  const dial=()=>lib.dial??=mat(0xffffff,{roughness:.4,map:paint(256,256,(c,w)=>{
    c.fillStyle='#fbf8ee';c.fillRect(0,0,w,w);c.translate(128,128);c.fillStyle='#22201d';c.textAlign='center';c.textBaseline='middle'
    for(let i=0;i<50;i++){c.save();c.rotate(i*PI/25);c.fillRect(-1.2,-118,2.4,i%5?9:18);c.restore()}
@@ -411,6 +436,46 @@ export function dressTrials(scene,course,ground,native){
      cube(at,0,-.16,0,.5,.12,.5,0x3a3d40,iron(),.03)
    },
    none(){},
+   // ---- Geyser Basin ----
+   travertine:o=>beds(deckAt(o),o.w/2,o.d,o.thick),
+   // A basin of hot water: a low rim of stone round it, on more stone.
+   hotpool(o){
+     beds((u,t)=>{const p=deckAt(o)(u,t);p[1]-=.02;return p},o.w/2,o.d,o.thick)
+     const [x,y,z]=deckAt(o)(0,0),at=new T.Matrix4().makeRotationY(o.a).setPosition(x,y,z)
+     add(pool(),new T.PlaneGeometry(o.w-.5,o.d-.3).rotateX(-PI/2).translate(0,.004,0),at,0x37b3ab);add(pool(),new T.PlaneGeometry(o.w-1.5,o.d-1.3).rotateX(-PI/2).translate(0,.01,0),at,0x1f7f9e)
+   },
+   // A plate of crust on hot mud: cracked, and wet at the edges.
+   crust(o,at){
+     cube(at,0,0,0,o.w-.04,.3,o.d,o.tint%2?0xf3d9a6:0xf6e6c6,mineral(),.09)
+     cube(at,0,-.3,0,o.w-.2,.2,o.d-.1,0xd97f42,mineral(),.05);cube(at,0,-.5,0,o.w-.34,o.thick-.5,o.d-.24,0x8a4a34,mineral(),.05)
+     for(let i=0;i<5;i++){const u=(i/4-.5)*(o.w-1.1);cube(at.clone().multiply(shift(u,.006,(rand()-.5)*.4)).multiply(new T.Matrix4().makeRotationY((rand()-.5)*1.5)),0,0,0,.05,.012,.5+rand()*.4,0xb0683c,mineral(),.004)}
+     for(const k of [-1,1])cube(at,k*(o.w/2-.16),.008,0,.2,.03,o.d-.12,0xe8a04e,mineral(),.01)
+   },
+   // A flat stone balanced on another one.
+   tippy(o,at){
+     cube(at,0,0,0,o.w,.2,o.d,0xc56b3f,rock(),.07);cube(at,0,.006,0,o.w-.5,.03,o.d-.5,0xe0a268,mineral(),.01)
+     for(const k of [-1,1])for(let i=0;i<3;i++)cube(at,k*(o.w/2-.2),.012,(i-1)*o.d*.3,.16,.02,o.d*.16,0x2fa39c,painted(),.006)
+   },
+   // The stone a geyser carries: worn round below, wet round the rim.
+   raft(o,at){
+     cube(at,0,0,0,o.w,o.thick,o.d,0xc56b3f,rock(),.08);cube(at,0,.008,0,o.w-.5,.03,o.d-.5,0xf0c98a,mineral(),.01)
+     for(const k of [-1,1])for(let i=0;i<3;i++)add(painted(),new T.BoxGeometry(.9,.012,.16),at.clone().multiply(shift(k*.36,.03,(i-1)*1.3)).multiply(new T.Matrix4().makeRotationY(-k*.6)),0x2fa39c)
+   },
+   // ---- The oil field ----
+   // Corrugated roofing on two bearers.
+   tin(o,at){
+     const color=[0x8fb5b0,0xc9683a,0xe8d9b8,0x6fa09c,0xd98a45][o.tint%5],n=round(o.w/.42)
+     for(let i=0;i<n;i++)add(painted(),new T.CylinderGeometry(o.w/n*.36,o.w/n*.36,o.d,12,1,false,-PI/2,PI).rotateX(-PI/2).scale(1,.5,1).translate((i+.5)*o.w/n-o.w/2,-.08,0),at.clone(),color)
+     cube(at,0,-.055,0,o.w,.05,o.d-.03,color,painted(),.01);for(const k of [-1,1])plank(at,[k*(o.w/2-.4),-.11,0],.24,max(.12,o.thick-.11),o.d-.06,tone(dark))
+     for(const k of [-1,0,1])add(iron(),new T.CylinderGeometry(.05,.05,.03,8).translate(k*o.w*.36,.0,o.d/2-.2),at.clone(),0x55504a)
+   },
+   // The beam of a pump, painted, with a rail of rivets down each side.
+   walkbeam(o,at){
+     cube(at,0,0,0,o.w,.2,o.d,0x2f8f8a,painted(),.05)
+     for(const e of [-1,1])cube(at,0,.006,e*(o.d/2-.3),o.w+.02,.22,.58,0xf0a63c,painted(),.05)
+     cube(at,0,.008,0,.5,.03,o.d-1.5,0x23706c,painted(),.01)
+     for(const k of [-1,1]){cube(at,k*(o.w/2-.14),.008,0,.16,.05,o.d-1.4,0xf6ecd8,painted(),.015);for(let t=-o.d/2+1;t<o.d/2-.8;t+=.62)add(iron(),new T.CylinderGeometry(.055,.065,.04,10).translate(k*(o.w/2-.42),.01,t),at,0x8f979c)}
+   },
    // ---- The garage's second bay: what lies about in a workshop ----
    spanner(o,at){
      cube(at,0,-.004,0,o.w,o.thick+.06,o.d,0xc3c8d0,steel(),.07);cube(at,0,.002,0,o.w*.42,.05,o.d-2.2,0x8d95a2,painted(),.02)
@@ -560,6 +625,14 @@ export function dressTrials(scene,course,ground,native){
      add(metal?steel():painted(),pipe(o.r,L,18),at,metal??TOYS[o.tint%5]);for(const e of [-1,1])add(metal?steel():painted(),cap(o.r,e*L/2),at,metal??TOYS[o.tint%5],.7)
      return
    }
+   if(o.look==='oildrum'){
+     const color=[0xd0532c,0x2f8f8a,0xe9b04a,0xb8452a][o.tint%4]
+     add(painted(),pipe(o.r-.025,L,36),at,color)
+     for(const x of [-L/2+.04,-L/6,L/6,L/2-.04])add(painted(),pipe(o.r,.1,36),at.clone().multiply(shift(x,0,0)),color,.82)
+     add(painted(),pipe(o.r-.018,L/3-.5,36),at,0xf6ecd8)
+     for(const e of [-1,1]){add(painted(),cap(o.r-.05,e*(L/2-.02)),at,color,.7);add(iron(),new T.CylinderGeometry(.11,.11,.05,12).rotateZ(PI/2).translate(e*L/2,o.r*.5,0),at,0xb9bec2)}
+     return
+   }
    if(o.look==='drum'){
      add(painted(),pipe(o.r-.03,L,32),at,TOYS[o.tint%5])
      for(const e of [-1,1]){add(painted(),pipe(o.r,.22,32),at.clone().multiply(shift(e*(L/2-.11),0,0)),0xfaf3e2);add(painted(),cap(o.r-.02,e*L/2),at,0xf6ecd4)}
@@ -592,6 +665,11 @@ export function dressTrials(scene,course,ground,native){
    const whole=(material,color,{shade=1,deep=thick,scale=.2}={})=>add(material,curved(at,[-half,half],[-o.d/2,o.d/2],arc?6:20,ceil(o.d*(arc?1.6:3)),deep,(u,t)=>[u*scale,t*scale]),null,color,shade)
    const line=(u,wide,color,material=painted(),{t0=-o.d/2,t1=o.d/2,h=.012}={})=>add(material,curved(lift(h),[u-wide/2,u+wide/2],[t0,t1],1,ceil((t1-t0)*2),.03,(a,b)=>[a,b*.2]),null,color)
    if(arc){
+     if(o.look==='travertine'){
+       beds(at,half,o.d,thick,{across:4,along:ceil(o.d*1.3)})
+       for(let t=-o.d/2+1.6;t<=o.d/2-1.2;t+=4.2)arrows(at,half,t,t,4.2)
+       return
+     }
      if(o.look==='raceway'){
        whole(painted(),0xff5a10,{deep:.18});for(const k of [-1,1])line(k*(half-.14),.28,0xf6efe0,painted(),{h:.03})
        for(let t=-o.d/2+.6;t<o.d/2-1;t+=2)line(0,.16,0xf6efe0,painted(),{t0:t,t1:t+1})
@@ -612,6 +690,7 @@ export function dressTrials(scene,course,ground,native){
        whole(painted(),0x41494f,{deep:.12});for(const k of [-1,1])line(k*(half-.1),.2,0x565f66,painted(),{h:.05})
        for(let t=-o.d/2+1.5;t<o.d/2-1;t+=3)add(steel(),curved(lift(.02),[-half,half],[t,t+.2],12,1,.04,(u,q)=>[u,q]),null,0xb9bec2)
      },
+     travertine(){beds(at,half,o.d,thick,{across:18,along:ceil(o.d*3.2),skin:.75})},
      spoil(){whole(native??earth(),native?NATIVE:0xb07650,{deep:.34})},
      rubble(){whole(native??rock(),native?NATIVE:0xb5613f,{deep:.4})},
      turf(){whole(lawn(),0x477026,{deep:.1});add(earth(),curved(lift(-.1),[-half+.02,half-.02],[-o.d/2,o.d/2],8,ceil(o.d*2),.24,(u,t)=>[u*.2,t*.2]),null,0x6a4f38)},
@@ -651,6 +730,12 @@ export function dressTrials(scene,course,ground,native){
      part(steel(),0xc3c8d0,o.hole,o.r);for(const r of [o.hole+.05,o.r-.05])add(painted(),new T.TorusGeometry(r,.03,6,40).rotateX(PI/2).translate(0,domeAt(o,r)+.004,0),at.clone(),0x2f4a7c)
      add(painted(),new T.TorusGeometry((o.r+o.hole)/2,.07,8,44).rotateX(PI/2).translate(0,o.h-.045,0),at.clone(),0xd9583a)
    }
+   else if(o.look==='crater'){
+     // A small cone with its pool inside.
+     part(mineral(),0xf3d9a6,o.hole,(o.hole+o.r)/2);part(mineral(),0xe8a04e,(o.hole+o.r)/2,o.r)
+     add(mineral(),new T.CylinderGeometry(o.hole,o.hole*.9,o.h*.6,30,1,true).scale(-1,1,1).translate(0,o.h*.24,0),at.clone(),0xb85a34)
+     add(pool(),new T.CircleGeometry(o.hole,30).rotateX(-PI/2).translate(0,o.h*.4,0),at.clone(),0x37b3ab)
+   }
    else if(o.look==='tyre'){
      part(foam(),0x2b2b2c,o.hole,o.r)
      for(let i=0;i<26;i++){const a=i*PI/13,m=o.r*.86;add(foam(),new T.BoxGeometry(.3,.05,.12).rotateZ(-.7).translate(m,domeAt(o,m)+.01,0).rotateY(a),at.clone(),0x1d1d1e)}
@@ -684,6 +769,7 @@ export function dressTrials(scene,course,ground,native){
      movers.push({o,group,parts:own,angle:NaN});own=null
      // The axle it rocks on.
      const g=pipe(.17,o.rolls?o.d*.96:o.w+.3,14),at=roller({...o,y:o.y-o.thick-.17});if(o.rolls)at.multiply(turnY)
+     if(o.look==='tippy'){g.dispose();add(rock(),new T.SphereGeometry(1,20,12).scale(.5,.36,o.d*.42),new T.Matrix4().makeRotationY(o.a).setPosition(o.x,o.y-.54,o.z),0xa4543a);continue}
      add(kitchen||toys?oak():wood(),g,at,0x8d6b45)
      continue
    }
@@ -691,6 +777,13 @@ export function dressTrials(scene,course,ground,native){
      own=new Map();drawn[o.look](o,new T.Matrix4())
      const group=new T.Group();group.matrixAutoUpdate=false;group.userData.piece=true;scene.add(group)
      movers.push({o,group,parts:own,angle:NaN});own=null
+     if(o.look==='raft'){
+       // Water from the vent up to the stone, as tall as it has to be.
+       own=new Map()
+       for(let i=0;i<13;i++){const a=i*2.4,r=i?.3+.12*(i%5):0;add(pool(),new T.CylinderGeometry(.3+.08*(i%3),.13+.05*(i%2),1,12,1).translate(cos(a)*r,-.5,sin(a)*r),null,[0xd8f2ee,0xf4fbf8,0x9bdcd6][i%3])}
+       const jet=new T.Group();jet.matrixAutoUpdate=false;scene.add(jet)
+       movers.push({o,group:jet,parts:own,angle:NaN,foot:o.home-1.3});own=null
+     }
      if(o.look==='pump'){
        own=new Map();add(painted(),coil(),null,o.tint%2?0xd8402f:0xe8b428);add(steel(),new T.CylinderGeometry(.13,.13,1,12).translate(0,-.5,0),null,0xc4c9cc)
        const spring=new T.Group();spring.matrixAutoUpdate=false;scene.add(spring)

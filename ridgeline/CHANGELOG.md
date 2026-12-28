@@ -1,5 +1,12 @@
 # Changelog
 
+## 9.9.9
+
+**Two new offroad trials on Red Rock Pass**, both in Geyser Basin, with times, ghosts, leaderboards and medals.
+
+- **Black Gold** (Hard) circles a red rock in the oil field: over pump plates, rolling oil drums, a nodding pump beam, loose sheets of roofing tin, offset pipes and a steel ladder, then a jump.
+- **Boiling Point** (Extreme) climbs in an S past the geysers, on bands of mineral stone: tippy stones, slabs of crust that sink into a hot pool, small craters, a stone that a geyser lifts, and a jump from the top.
+
 ## 1.220.0
 
 **Red Rock Pass opens up to the east: Geyser Basin and the Copperhead track.**

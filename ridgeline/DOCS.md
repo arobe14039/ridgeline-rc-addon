@@ -502,7 +502,7 @@ Fourteen obstacle courses that ask everything of a vehicle: walls, balance beams
 
 | Course | Medium | Hard | Extreme |
 | --- | --- | --- | --- |
-| Red Rock Pass | Prospector’s Trail | Broken Trestle | Devil’s Ladder |
+| Red Rock Pass | Prospector’s Trail | Broken Trestle, Black Gold | Devil’s Ladder, Boiling Point |
 | Kitchen Workshop | Chopping Block | Sink or Swim | Tower of Books |
 | Playroom Speedway | Toy Box Trail | Shelf Life | Block Party |
 | The Backyard | Timber Yard | Frame Twister | The Widowmaker |
