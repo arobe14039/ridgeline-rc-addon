@@ -509,6 +509,8 @@ Fourteen obstacle courses that ask everything of a vehicle: walls, balance beams
 | The Backyard | Timber Yard | Frame Twister | The Widowmaker |
 | Proving Ground | Tool Time | Crash Test | |
 
+Two more trials stand on the north end of the Kitchen's dinner table. **Spaghetti Junction** (Hard) goes over lasagne, rigatoni, a tilting ribbon of tagliatelle, a belt that runs against you, breadsticks that snap, a giant swinging meatball and a field of ravioli. **The Big Cheese** (Extreme) climbs two steep cheeses, crosses parmesan blocks, a tipping pizza peel and a rounded cheese ridge, then dances over coffee pots and soft mozzarella.
+
 Drive through the pairs of posts in order. Each pair is a checkpoint, and the next one glows green under a floating pointer. The clock runs from the START banner to the FINISH banner.
 
 - **Faults**: fall off, roll over or leave the course and you are back at the last checkpoint within a moment, with **5 seconds** added. Recover does the same, so use it when you are stuck.

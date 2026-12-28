@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.231.0
+
+**Two new offroad trials in the Kitchen, on a longer dinner table.**
+
+- Spaghetti Junction (Hard): lasagne waves, rigatoni rollers, a tilting tagliatelle ribbon, a belt that runs against you, breadsticks that snap under your wheels, a giant meatball swinging across the road, a jump and a field of ravioli.
+- The Big Cheese (Extreme): two steep climbs up red-waxed cheese, broken parmesan, a tipping pizza peel, a cheese ridge, coffee pots that bob up and down, a big jump and mozzarella that gives way.
+- Both have medals, checkpoints, ghosts, leaderboards, pins and menu entries, like the other trials.
+- The table now reaches all the way north. Look for the big cheese wheel, the steaming colander, the pasta machine and the flour with an egg in it.
+
 ## 1.230.0
 
 **Backyard Supercross gets a shortcut**
