@@ -41,7 +41,7 @@ export const fire={x:camp.x,z:camp.z}
 // beside the jumps, all [x, z, radius, height]. Drawn by outpost.js.
 export const poles=[[-17,23.5,.17,5.4],[-22.7,24.1,.17,6],[-27,20.5,.17,6.6],[-27.6,14.8,.17,6.8],[-24,10.5,.17,7],[-18.3,9.9,.17,6.8]]
 export const signpost=[-2.2,-9.3,.2,5]
-export const pinwheels=[[7.7,30,.1,3.8],[7.7,40,.1,3.8],[-6,-41,.1,3.8],[-6,-31,.1,3.8],[-14,57,.1,3.8],[-14,67,.1,3.8]]
+export const pinwheels=[[7.7,30,.1,3.8],[7.7,40,.1,3.8],[-6,-41,.1,3.8],[-6,-31,.1,3.8],[-9.8,57,.1,3.8],[-9.8,67,.1,3.8]]
 // Beside the timing tent.
 const service=[['generator',-10.6,113.2,4,.4,1.35,2.7],['jerrycan',-10.4,110.6,2.4,1.9,.7,2.4],['chest',-4,113.4,3.1,3.0,1.2,2.9],['pump',-5.6,113.9,2.7,.3,.45,2.6],['barrel',-11.6,108.6,4,2,1.2,4]]
 const gates=flights.filter(f=>f.course===0).flatMap(f=>f.gates)

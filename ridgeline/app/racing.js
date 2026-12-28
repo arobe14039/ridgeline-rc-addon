@@ -16,6 +16,8 @@ const make=(tag,className,...parts)=>{
 }
 // Cars pass through a car that has just been put back on the road.
 const PHANTOM=2000
+// How far ahead a car has to be to take a place, so that it does not flicker.
+const PASS=.8
 
 export function createRacing({guest,account,names,notes,card,thumb,send,choose,place,sound,open,leave,split,copyLink,code,selection,change,builder,model,kart,cheer,linked}){
  let asked='',info=null,self=0,host=false,startAt=null,shown=null,beeps=0,arriving=0
@@ -209,7 +211,13 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
      const mine=d.id===self,gates=mine?max(passed,d.gates):d.gates,p=d.id?where(d.id):null
      return {...d,time:d.time??(mine&&finished&&crossings.length===finishOf(race())?crossings.at(-1)/1000:null),far:p?progress(t,gates,p):gates}
    }))
-   ranks=spots.map(d=>d.id||'gone-'+d.slot)
+   // Side by side nobody passes anybody: it takes most of a car's length.
+   const name=d=>d.id||'gone-'+d.slot
+   for(let i=1;i<spots.length;i++){
+     const [a,b]=[spots[i-1],spots[i]]
+     if(a.time===null&&b.time===null&&(a.far-b.far)*t.length/t.gates.length<PASS&&ranks.indexOf(name(b))>=0&&ranks.indexOf(name(b))<ranks.indexOf(name(a))){spots[i-1]=b;spots[i]=a}
+   }
+   ranks=spots.map(name)
    // The further behind, the faster the car: a little, so skill still counts.
    const mineNow=spots.find(d=>d.id===self),ahead=spots.find(d=>d.time===null)
    kart.catchup=!air()&&mineNow?.racing&&ahead&&!finished?.08*max(0,min(1,((ahead.far-mineNow.far)*t.length/t.gates.length-12)/110)):0
@@ -381,7 +389,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    // Computer drivers for the places nobody takes. The host decides.
    const empty=8-present.length,extra=min(info.extra,empty)
    const count=(label,by,key)=>{
-     const b=act(label,()=>settle({extra:extra+by}),key);b.disabled=!host||extra+by<0||extra+by>empty
+     const b=act(label,()=>settle({extra:max(0,min(empty,min(info.extra,empty)+by))}),key);b.disabled=!host||extra+by<0||extra+by>empty
      b.setAttribute('aria-label',by>0?'One more computer driver':'One computer driver less');return b
    }
    const computers=make('div','rcpu',make('div','rcount',count('−',-1,'less'),make('p','',make('b','',String(extra)),make('span','',extra===1?'driver':'drivers')),count('+',1,'more')),
@@ -429,9 +437,9 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
  }
  // Others change the lobby all the time. New buttons under a finger would
  // swallow the press, so they wait until it is done.
- let pressing=-Infinity,stale=false
- stage.addEventListener('pointerdown',()=>pressing=performance.now())
- for(const type of ['pointerup','pointercancel'])addEventListener(type,()=>setTimeout(()=>{pressing=-Infinity;if(stale)draw()},80))
+ let pressing=-Infinity,stale=false,release=0
+ stage.addEventListener('pointerdown',()=>{clearTimeout(release);pressing=performance.now()})
+ for(const type of ['pointerup','pointercancel'])addEventListener(type,()=>{clearTimeout(release);release=setTimeout(()=>{pressing=-Infinity;if(stale)draw()},80)})
  function draw(){
    const on=staged()
    if(performance.now()-pressing<3000&&on&&shown===info.phase){stale=true;return}

@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.123.0
+
+**Red Rock Pass in the same handmade look as the Kitchen and the Backyard.**
+
+- The rock is painted in six warm bands that run through every hill and cliff, the sand is smooth with flat stones, and the sky is blue with big soft clouds. You can see farther, all the way to the striped mesas.
+- Plants, boulders and wood are painted to match, and the rally road has a warmer, calmer surface.
+- String lights hang over the camp, a painted signpost by the start points to every place, and paper windmills spin beside the trails.
+- Three homemade cardboard jumps with blue tape and yellow arrows: one north and two south of the start. They are not part of any timed trial.
+- Crates and drums in teal, cream and orange stand along the trails. They are solid.
+- The offroad trials here and in the Playroom have the blue tape and yellow arrows too.
+
+## 1.122.0
+
+**Fairer races, and lighter online ones.**
+
+- The place on screen is right all the time now. It could say 8th while you were 2nd, until you reached the next checkpoint. It is measured along the road, and it takes a real pass to change it.
+- A phone or tablet that stutters as the countdown begins no longer gets its Go! later than everyone else.
+- A full race sends each player about a third less data.
+- The MG Midget, the dirt bike, the Skitter 8 and the Clay Comet are closer to the fastest cars of the Speed Cup.
+- The dirt bike straightens its front wheel in the air, so a landing no longer throws it across the road.
+- Two quick presses in the race lobby both count. The second one could get lost.
+- A computer driver that is stuck on the spot goes back on the road after four seconds.
+
+## 1.121.1
+
+**A clean finish on The Widowmaker.**
+
+- The way home is a little shorter, so the finish is clear of the timber edge of the mud bog. Wide vehicles used to climb it at the line. This trial starts with an empty leaderboard.
+
 ## 1.121.0
 
 **The Playroom is a real room now, in the same handmade look as the Kitchen and the Backyard.**
