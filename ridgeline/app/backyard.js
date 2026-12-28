@@ -172,7 +172,7 @@ export function* backyardSteps(props){
  yield
 
  // ---- Timber, blocks and pavers --------------------------------------------------------
- const barkPhoto=picture('bark'),boards=picture('boards'),grit=picture('concrete'),bark=color=>photo(mat(color,{roughness:.96}),{map:barkPhoto,uv:true,depth:.2})
+ const barkPhoto=picture('bark'),boards=picture('boards'),grit=picture('concrete'),bark=color=>photo(mat(color,{roughness:.96}),{map:barkPhoto,uv:true,depth:.13})
  const rings=paint(256,256,(c,w)=>{
    const glow=c.createRadialGradient(128,128,8,128,128,128);glow.addColorStop(0,'#b98060');glow.addColorStop(.45,'#d9a886');glow.addColorStop(.88,'#e6c3a4');glow.addColorStop(.93,'#8a6250');glow.addColorStop(1,'#4a382e')
    c.fillStyle=glow;c.fillRect(0,0,w,w)
