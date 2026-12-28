@@ -1,12 +1,31 @@
 # Changelog
 
-## 1.184.0
+## 1.186.0
 
 **The home screen shows whether you are signed in**
 
 - A new box at the top of the home screen says "You are not signed in", with **Join free** and **Sign in** right there. You can still play without an account.
 - Once you are signed in, it shows your name and opens your account.
 - You can change your player name from your account.
+
+## 1.185.0
+
+**Steady trucks, and cars you can feel: body roll, dive and squat in races**
+
+- **Fixed: trucks fishtailed and spun out at speed in races.** After a drift a truck could go on turning by itself for seconds with the wheel straight. Now it goes straight as soon as you do, like the race cars. The drift itself and the top speed are the same.
+- In a race every car and truck now moves on its springs. It leans out of bends, squats when it boosts, dives when it slows down hard and sinks and bounces back on landings. Trucks sway slower and softer, race cars are quick and tight.
+- The antenna whips along, and on the starting line the car squats when you hold the throttle.
+- The other drivers' cars do the same. The wheels stay on the road, and the camera stays as it was.
+- How the cars steer, their speed and free roam have not changed.
+- Fixed: on phones a long race message could cover the name of your item.
+
+## 1.184.0
+
+**New bowling animals and seventeen more toys, solid where you see them**
+
+- The Playroom's wooden monkeys and their ball, the digger, the roller, the road works, the ring tower, the xylophone, the pull-along train, the stacking bear and the mushrooms are built anew by hand: round where they should be round, with clean paint and wood grain.
+- **No more glass box.** You drive right up to each of them, between the pins, and up to the wheels of the digger. The school bus is solid as drawn too.
+- The small toys on the shelves and in the race track's toy box are new as well: robot, planes, speedboat, tea set, fire engine, hammer bench and basket.
 
 ## 1.183.0
 

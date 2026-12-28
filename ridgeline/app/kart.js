@@ -17,6 +17,8 @@ export const TIERS=[{charge:.8,boost:.75},{charge:1.9,boost:1.35},{charge:3.3,bo
 // A slide starts on the line the car is on. A stick held into it tightens it over
 // `build` seconds, so that nobody is thrown into the wall by the start. Steering
 // out of it always works at once.
+// How firmly a car that is not drifting stops turning when its driver does.
+export const STEADY={play:.12,hold:12}
 export const SLIDE={tight:.096,middle:.046,wide:.012,angle:[.36,.48,.62],kick:11,ease:5,build:1.1,soft:.6}
 // How fast full steering turns the path of a car in the air, in radians per second.
 const AIR=.5
@@ -247,6 +249,12 @@ export function createKart({random=Math.random,even=true}={}){
          // Real tires run wide at this speed. These follow the wheel.
          const rate=steering*BEND*min(pace,top)*sign(v.dot(nose))
          if(pace>3&&abs(rate)>.3&&omega.y*sign(rate)<abs(rate))omega.y+=(rate-omega.y)*min(1,10*dt)
+         // Nor do they turn further than the front wheels ask for. A tall truck would
+         // go on turning by itself after a drift, up on two wheels, until it spins.
+         if(pace>3){
+           const asked=pace*Math.tan(sim.steer)/model.wheelbase,most=max(rate,asked,0)+STEADY.play,least=min(rate,asked,0)-STEADY.play
+           omega.y+=(clamp(omega.y,least,most)-omega.y)*min(1,STEADY.hold*dt)
+         }
        }
        if(!bike){
          // Lean against the road, not against the sky, and stop short of a roll.
