@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.252.0
+
+**Backyard Supercross: floors you can feel with your eyes**
+
+- Every brick of Flowerpot Bend and every board of the Decking is now a real piece with rounded edges, gaps and screws, none quite level with the next.
+- Dirt has deep ruts with thrown-up edges along the quick line, with clods and stones beside them and pebbles pressed into it. The Sandbox has wind ripples.
+- Real blades of grass on the mown lawn of the Sprinkler Turn. They bend under your tires.
+- Deeper tracks in the mud of the Veg Patch.
+
+
 ## 1.251.0
 
 **Red Rock Canyon Run, round 4: a floor you can feel.**
