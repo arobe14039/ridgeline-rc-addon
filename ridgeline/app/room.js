@@ -13,7 +13,9 @@ const fixed=surface(paperHeight,undefined,true)
 // Per course: loose props, the fixed ground and its sample grid.
 const stages=[null,
  {items,sample:(x,z)=>fixed(x,z,-Infinity),slabs:kitchenSlabs,origin:-128,west:-64,pitch:.5,count:512,outside:offTable},
- {items:playItems,sample:(x,z)=>playHeight(x,z,1.5,-Infinity),slabs:playSlabs,origin:-153.6,pitch:.6,count:512,outside:(x,z)=>offRoom(x,z,.4)}
+ {items:playItems,sample:(x,z)=>playHeight(x,z,1.5,-Infinity),slabs:playSlabs,origin:-153.6,pitch:.6,count:512,
+  // These toys belong to the first room: the server knows no floor beyond the doorway.
+  outside:(x,z)=>offRoom(x,z,.4)||x>150}
 ]
 // Per runtime: its shapes cannot be used in another.
 const surfaces=new WeakMap()
@@ -34,7 +36,7 @@ const parked=s=>!s?.state||s.state[46]||Date.now()-s.lastUpdate>1500
 // Resting places of light course objects, reported by the driver who hit them.
 // Cosmetic: nothing in this file reads them back.
 const validRow=r=>Array.isArray(r)&&r.length===8&&Number.isInteger(r[0])&&r[0]>=0&&r[0]<4000&&
- r.every(n=>Number.isFinite(n)&&(n===r[0]||abs(n)<200))&&abs(hypot(...r.slice(4))-1)<.05
+ r.every(n=>Number.isFinite(n)&&(n===r[0]||abs(n)<460))&&abs(hypot(...r.slice(4))-1)<.05
 const send=(s,msg)=>{if(s.readyState===1)s.send(JSON.stringify(msg))}
 
 // Jolt runs once per populated kitchen. Truck motion is a kinematic input.

@@ -6,7 +6,7 @@ import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries,mergeVertices,toCreasedNormals} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {loft} from './loft.js'
-const {PI,sin,cos,min,max,hypot,abs,floor}=Math,V=T.Vector3
+const {PI,sin,cos,min,max,hypot,abs,floor,ceil}=Math,V=T.Vector3
 export const ink={cream:0xf4e6c8,white:0xf6f0e4,red:0xc9402b,deep:0x8f2a1f,tomato:0xd9432a,green:0x5f8f3c,leaf:0x5c9c42,pale:0x86ad52,basil:0x4f9440,straw:0xd9a95c,reed:0xb27f3c,bottle:0x2f5a3c,
  wax:0xf2e2bd,walnut:0x7a4a28,oak:0xc58b4c,honey:0xe0a95f,steel:0xb9bec6,brass:0xd9a441,teal:0x2f7f7a,navy:0x2c4a6e,terracotta:0xc06a3f,clay:0x9c4f2c,crust:0xcf8a3c,toast:0xa8602a,crumb:0xf0d39a,pasta:0xf0c869,noodle:0xdfae49,
  sauce:0xc23a1e,meat:0x7d4326,cheese:0xf3c545,rind:0xd8962c,garlic:0xf1e6d6,lilac:0xb79ab8,oil:0xe0b33a,dark:0x35303c,skin:0xe9b98c,blush:0xdf8f6e}
@@ -90,6 +90,68 @@ const around=(n,f)=>{for(let i=0;i<n;i++)f(i*2*PI/n,i)}
 
 // ---- Models -------------------------------------------------------------------------------
 export const dishes={
+ // A whole cheese with a slice taken out, and the slice beside it.
+ wheel({put,ring,tube}){
+   const wedge=(from,to,R,H,x=0,z=0)=>{
+     const n=max(8,ceil((to-from)*14)),rim=[[0,0],[R-.35,0],[R-.08,.12],[R,.5],[R,H-.5],[R-.08,H-.12],[R-.35,H],[0,H]],pos=[],index=[]
+     for(let i=0;i<=n;i++){const a=from+(to-from)*i/n;for(const [r,y] of rim)pos.push(r*cos(a),y,r*sin(a))}
+     for(let i=0;i<n;i++)for(let k=1;k<rim.length-2;k++){const a=i*rim.length+k,b=a+rim.length;index.push(a,a+1,b,b,a+1,b+1)}
+     const skinOf=new T.BufferGeometry();skinOf.setAttribute('position',new T.Float32BufferAttribute(pos,3));skinOf.setIndex(index);skinOf.computeVertexNormals()
+     put(skinOf,ink.rind,x,0,z,{gloss:.55,tint:(u,y,w)=>.93+.08*sin(Math.atan2(w,u)*9+y*2)*sin(y*4)})
+     // Top, bottom and the two cuts.
+     const N=32,fan=(y,up)=>{const v=[0,y,0],f=[];for(let i=0;i<=N;i++){const a=from+(to-from)*i/N;v.push((R-.34)*cos(a),y,(R-.34)*sin(a))}for(let i=1;i<=N;i++)up?f.push(0,i+1,i):f.push(0,i,i+1);const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(f);g.computeVertexNormals();put(g,ink.rind,x,0,z,{gloss:.55})}
+     fan(H,true);fan(0,false)
+     for(const [a,s] of [[from,1],[to,-1]]){
+       const v=[],f=[],c=cos(a),d=sin(a);rim.forEach(([r,y])=>v.push(r*c,y,r*d));for(let k=1;k<rim.length-1;k++)s>0?f.push(0,k+1,k):f.push(0,k,k+1)
+       const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(f);g.computeVertexNormals();put(g,ink.cheese,x,0,z,{gloss:.4})
+       // Eyes in the cut.
+       for(const [u,h,q] of [[.2,.3,.3],[.36,.68,.46],[.5,.26,.36],[.62,.74,.3],[.72,.42,.5],[.87,.68,.24],[.86,.2,.22],[.24,.76,.22]]){
+         const e=min(q,R*.07)
+         for(const [k,color,o] of [[1,0xf9dd84,.012],[.82,0xc88a24,.02]]){const disc=new T.CircleGeometry(e*k,22);disc.rotateY(s>0?-a+PI:-a);put(disc,color,x+u*R*c+s*o*d,h*H-(1-k)*e*.3,z+u*R*d-s*o*c,{gloss:.3})}
+       }
+     }
+   }
+   wedge(.5,2*PI-.32,6.6,4.6);wedge(-.22,.36,6.4,4.6,3.1,.25)
+   for(const r of [2.2,4.4])ring(ink.red,0,4.6,0,r,.05,{gloss:.4,n:6,k:64})
+ },
+ // Steaming pasta, drained.
+ colander({turned,ring,tube,ball,put}){
+   turned(ink.teal,[[0,.55],[2.1,.55],[2.3,.4],[2.35,0],[2.7,0],[2.7,.6],[3.6,1.5],[4.6,3.1],[5.05,4.8],[5.2,5.7],[5.55,5.8],[5.55,6.05],[5.0,6.05],[4.8,5]],0,0,0,{gloss:.9,n:72})
+   for(let j=0;j<4;j++){const y=1.75+j*.95,r=[3.8,4.4,4.8,5.02][j];around(26,a=>{const b=a+(j%2)*PI/26;const g=new T.CircleGeometry(.17,12).rotateX([.62,.5,.32,.2][j]).rotateY(PI/2-b);put(g,ink.dark,(r+.05)*cos(b),y,(r+.05)*sin(b),{gloss:.1})})}
+   for(const s of [-1,1])tube(ink.teal,[[s*5.3,5.7,-1.2],[s*6.5,5.95,-1],[s*6.9,6,0],[s*6.5,5.95,1],[s*5.3,5.7,1.2]],.24,{gloss:.9,n:12})
+   ball(ink.noodle,0,4.9,0,4.7,.34,1,{gloss:.5})
+   for(let i=0;i<46;i++){const a=i*2.4,r=.5+3.1*Math.sqrt((i+.5)/46),h=6.35-r*r*.055,l=.7+.3*(i%3);tube([ink.pasta,ink.noodle,0xf6d683][i%3],[[r*cos(a)-l*sin(a+i),h-.25,r*sin(a)+l*cos(a+i)],[r*cos(a)*.96,h+.22+.12*(i%4),r*sin(a)*.96],[r*cos(a)+l*sin(a+i*1.3),h-.2,r*sin(a)-l*cos(a+i*1.3)]],.17,{gloss:.6,n:8,steps:12})}
+ },
+ // The hand mill that rolls dough into sheets.
+ pastamaker({box,turned,tube,put,ball}){
+   for(const s of [-1,1]){box(ink.red,s*3.5,2.6,0,.7,5.2,3.4,.35,{gloss:.85});box(ink.steel,s*3.5,.2,0,1.3,.4,4.6,.15,{gloss:.95});ball(ink.brass,s*3.88,3.9,0,.34,1,.6,{gloss:.95});ball(ink.brass,s*3.88,1.6,0,.34,1,.6,{gloss:.95})}
+   box(ink.steel,0,.95,0,6.4,1.1,2.6,.15,{gloss:.95})
+   for(const z of [-.72,.72])put(new T.CylinderGeometry(.66,.66,6.4,40),ink.steel,0,4,z,{rz:PI/2,gloss:.98})
+   for(const [y,z,r] of [[2.2,-1.6,.34],[5.05,0,.1]])put(new T.CylinderGeometry(r,r,6.4,20),ink.steel,0,y,z,{rz:PI/2,gloss:.98})
+   tube(ink.steel,[[3.9,4,0],[5.0,4,0],[5.3,4,.4],[5.3,2.6,2.4],[5.3,2.2,3]],.22,{gloss:.95,n:12});put(new T.CapsuleGeometry(.5,1.5,8,20),ink.walnut,6.2,2.1,3.05,{rz:PI/2,gloss:.6})
+   // The sheet that comes out in front, onto the table.
+   const pos=[],index=[],path=[[4.55,.05],[4.1,.95],[3.2,1.75],[2.2,2.5],[1.2,3.5],[.45,4.8],[.18,6.6],[.2,9.4]].map(([y,z])=>new V(0,y,z)),line=new T.CatmullRomCurve3(path),M=36,K=12
+   for(let i=0;i<=M;i++){const p=line.getPoint(i/M);for(let k=0;k<=K;k++){const u=k/K*2-1;pos.push(u*(2.75+.12*sin(i*.7+u)),p.y+.05*sin(i*.9)*abs(u),p.z)}}
+   for(let i=0;i<M;i++)for(let k=0;k<K;k++){const a=i*(K+1)+k,b=a+K+1;index.push(a,b,a+1,a+1,b,b+1)}
+   for(const f of [0,1]){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos.map((v,i)=>i%3===1?v-f*.14:v),3));g.setIndex(f?index.map((_,i)=>index[i-i%3+2-i%3]):index);g.computeVertexNormals();put(g,ink.pasta,0,0,0,{gloss:.3})}
+ },
+ // A well of flour with an egg in it.
+ flour({put,ball,ring}){
+   const g=new T.LatheGeometry([[0,.42],[1.2,.5],[2.0,1.15],[2.6,1.55],[3.3,1.2],[4.2,.55],[5.2,.14],[6,0]].reverse().map(p=>new T.Vector2(...p)),84),p=g.attributes.position
+   for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),a=Math.atan2(z,x),r=hypot(x,z);const w=1+(.05*sin(a*3+1)+.035*sin(a*7))*min(1,r/2);p.setX(i,x*w);p.setZ(i,z*w);p.setY(i,p.getY(i)*(1+.12*sin(a*5+r)))}
+   put(skin(g),ink.white,0,0,0,{gloss:.02});ball(0xfbf6e4,.05,.55,0,1.55,.16,1,{gloss:.95});ball(0xf4a02a,-.25,.72,.15,.72,.55,1,{gloss:1});ball(0xf4a02a,.75,.68,-.45,.6,.55,1,{gloss:1})
+ },
+ // Rolls through crust, stands on its wheel's guard.
+ cutter({turned,put,tube,box}){
+   put(new T.CylinderGeometry(3,3,.16,72),ink.steel,0,3.02,0,{rz:PI/2,gloss:.98});put(new T.CylinderGeometry(2.55,2.55,.2,72),0xd5dae0,0,3.02,0,{rz:PI/2,gloss:.9});put(new T.CylinderGeometry(.5,.5,.9,28),ink.brass,0,3.02,0,{rz:PI/2,gloss:.95})
+   for(const s of [-1,1])tube(ink.steel,[[s*.42,3.02,0],[s*.5,3.7,1.5],[s*.4,4.0,2.9],[0,3.95,3.7]],.2,{gloss:.95,n:12})
+   tube(ink.red,[[0,3.9,3.6],[0,3.5,5.2],[0,2.5,7.2],[0,1.3,9.2],[0,.75,10.4]],.62,{gloss:.8,n:20,steps:40});put(new T.SphereGeometry(.7,24,16),ink.red,0,.74,10.5,{gloss:.8});put(new T.CylinderGeometry(.68,.68,.35,24),ink.brass,0,3.8,3.95,{rx:PI/2+.25,gloss:.95})
+ },
+ // Grapes on their stalk.
+ grapes({ball,tube,leaf}){
+   let k=0;for(const [y,rows] of [[.62,[[0,1],[1.2,6],[2.35,12]]],[1.5,[[.62,3],[1.75,9]]],[2.35,[[0,1],[1.15,6]]],[3.05,[[.5,3]]]])for(const [r,n] of rows)for(let i=0;i<n;i++){const a=i*2*PI/n+y;ball([0x6b3a6e,0x7d4580,0x5b2f62][k++%3],r*cos(a)*1.15,y+.05*(k%3),r*sin(a),.66,1.06,1,{gloss:.85,n:[18,12]})}
+   tube(ink.walnut,[[0,3,0],[.1,3.9,0],[.9,4.5,.2],[1.7,4.6,.5]],.14,{gloss:.2,n:10});leaf(ink.leaf,.3,3.8,0,2.4,1.1,{ry:2.4,bend:.5,cup:.25});leaf(ink.pale,.2,3.7,0,2,.95,{ry:-.6,bend:.6,cup:.25})
+ },
  // A wine bottle in its straw, turned into a candlestick many dinners ago.
  candle({turned,ring,ball,put,tube}){
    turned(ink.straw,[[0,0],[2.7,0],[3,.25],[3.05,.6]],0,0,0,{gloss:.1})

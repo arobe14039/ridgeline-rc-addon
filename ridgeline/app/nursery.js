@@ -19,14 +19,8 @@ const disc=r=>new T.CircleGeometry(r,24)
 
 // How much larger than life the toys are, so that they read from the floor.
 const big={castle:1.15,trex:1.5,bear:1.6,robot:1.25,bowling:1.2,mushrooms:1.5,hammerbox:1.3,trainset:1.5,rings:2,xylophone:1.3,fireengine:1.8,excavator:1.8,roadworks:1.8,sticks:1.35,roller:1.9,speedboat:1.9,teaset:1.3,triceratops:1.4,basket:1.1}
-// Returns {update, tops}: places on the furniture for `toys` to stand on.
-export function nursery(scene){
- const {rand,pick,panes,put,box,rod,turned,lamp,side,middle,finish,books,plant,frame,plain,windowAt,track,jar,toyCar}=roomKit({x0,x1,z0,z1,FLOOR:0,TOP,wallColor:0x7c93b8,wallKind:MURAL,curtains:[mustard,coral]})
- const bins=[teal,mustard,coral,navy,mint,plum],tops=[]
- let place=null
- const stand=(id,u,y,w,turn=0,k=1,tilt=0)=>{const [x,z,a]=place;tops.push([id,x+u*cos(a)+w*sin(a),y,z-u*sin(a)+w*cos(a),a+turn,k*(big[id]??1),tilt])}
- const on=(x,z,a,build)=>side(x,z,a,()=>{place=[x,z,a];build()})
- // ---- Furniture ----------------------------------------------------------------------
+// Cupboards, drawers and shelves along a wall, as deep as the strip beside the course.
+export function furniture({rand,pick,box,turned,books,toyCar},bins=[teal,mustard,coral,navy,mint,plum]){
  const knob=(u,y,w,c=copper,k=1)=>turned(c,METAL,[[0,0],[.5*k,0],[.45*k,.6*k],[1*k,1*k],[.95*k,1.6*k],[.85*k,1.78*k],[.5*k,1.88*k],[0,1.9*k]],u,y,w,28,PI/2)
  // A fabric bin with a stitched rim and a handle.
  function bin(u,y,w,a,b,c=pick(bins)){
@@ -72,6 +66,18 @@ export function nursery(scene){
    for(const k of [-1,1]){const u=(a+b)/2+k*(b-a)*.38;box(walnut,UPRIGHT,u,y-3.4,.7,1,4.4,1.2,.2);box(walnut,UPRIGHT,u,y-2.7,depth*.36,.9,1,depth*.72,.2,.5)}
    return y
  }
+ return {knob,bin,cubes,drawers,seat,shelf}
+}
+// Returns {update, tops}: places on the furniture for `toys` to stand on.
+export function nursery(scene,{door=null}={}){
+ const kit=roomKit({x0,x1,z0,z1,FLOOR:0,TOP,wallColor:0x7c93b8,wallKind:MURAL,curtains:[mustard,coral]})
+ const {rand,pick,panes,put,box,rod,turned,lamp,side,middle,finish,books,plant,frame,plain,windowAt,track,jar,toyCar}=kit
+ const bins=[teal,mustard,coral,navy,mint,plum],tops=[]
+ let place=null
+ const stand=(id,u,y,w,turn=0,k=1,tilt=0)=>{const [x,z,a]=place;tops.push([id,x+u*cos(a)+w*sin(a),y,z-u*sin(a)+w*cos(a),a+turn,k*(big[id]??1),tilt])}
+ const on=(x,z,a,build)=>side(x,z,a,()=>{place=[x,z,a];build()})
+ // ---- Furniture ----------------------------------------------------------------------
+ const {knob,bin,cubes,drawers,seat,shelf}=furniture(kit,bins)
  // A paper lantern: ribs, a warm skin and the cord up to the ceiling.
  function lantern(x,z,k){
    const r=7.4*k,y=TOP-9-r,points=[]
@@ -99,20 +105,23 @@ export function nursery(scene){
 
  // ---- East: the big bookcase and a cardboard run off the shelves -----------------------------
  on(x1,0,-PI/2,()=>{
-   plain(z1-z0)
-   const h=cubes(-34,34,5,{h:10,fill:[[1,1,3,1,2,1],[2,1,1,0,1,1],[1,1,2,1,1,3],[1,3,1,1,1,1],[0,0,1,0,0,0]]})
-   box(honey,LYING,0,h+1.4,GAP/2+.4,72,1.6,GAP+1.6,.5);for(const u of [-24,0,24]){rod(0xffd9a0,LAMP,u,h-1.6,GAP-1.6,1,.5);lamp(u,h-5,GAP+3,0xffa850,.9)}
-   stand('basket',-22,h+2.2,5,.1,1.15);stand('triceratops',-4,h+2.2,5,.4,1.5);plant(20,h+2.2,5,.95,{spread:1.3})
+   // `door`: [from, to, height] of the way into the next room.
+   if(door)plain(z1-z0,[[(door[0]+door[1])/2,door[2]/2,door[1]-door[0],door[2]]],[[door[0]-3,door[1]+3]])
+   else plain(z1-z0)
+   const end=door?door[0]-3:34,after=door?door[1]+3:36,mid=(end-34)/2
+   const h=cubes(-34,end,5,{h:10,fill:[[1,1,3,1,2,1],[2,1,1,0,1,1],[1,1,2,1,1,3],[1,3,1,1,1,1],[0,0,1,0,0,0]]})
+   box(honey,LYING,mid,h+1.4,GAP/2+.4,door?end+34.6:72,1.6,GAP+1.6,.5);for(const u of door?[-24,-5]:[-24,0,24]){rod(0xffd9a0,LAMP,u,h-1.6,GAP-1.6,1,.5);lamp(u,h-5,GAP+3,0xffa850,.9)}
+   stand('basket',-22,h+2.2,5,.1,1.15);stand('triceratops',door?-10:-4,h+2.2,5,.4,door?1.2:1.5);plant(door?1:20,h+2.2,5,.95,{spread:1.3})
    // Low drawers left and right of it.
    for(const s of [-1,1]){
-     const a=s>0?36:-D+2,b=s>0?D-2:-36,y=drawers(a,b,2,6.6,s>0?coral:navy,s>0?0x8f3220:0x1c2d52)
+     const a=s>0?after:-D+2,b=s>0?D-2:-36,y=drawers(a,b,2,6.6,s>0?coral:navy,s>0?0x8f3220:0x1c2d52)
      if(s<0){
        stand('trainset',-104,y,5,PI/2);stand('rings',-90,y,5);stand('xylophone',-76,y,5,PI/2-.2);jar(-62,y,5,mustard,6,honey);books(-56,-42,y,5,10)
        for(const [u,w,h,c] of [[-98,20,15,mustard],[-72,17,22,coral],[-50,18,13,mint]])frame(u,40+(w-18),1,w,h,(x,yy,ww)=>{box(c,PLAIN,x,yy,ww,w-2,h-2,.1);toyCar(x,yy-3,ww-.8,c===mustard?navy:cream,.95)})
      }else{
        // From the bookcase down over a tower of boxes.
-       track([[36,h-9],[52,h-9],[78,30],[96,30],[114,y+.8]],5.2,7)
-       box(0xc99555,CARD,46,y+6,5,13,12,8.4,.3);box(tape,PLAIN,46,y+12.1,5,2.4,.3,8.6);box(0xb98448,CARD,88,y+4.6,5,15,9,8.4,.3,0,.04);box(tape,PLAIN,88,y+9.2,5,2.4,.3,8.6)
+       track([[after+1,h-9],[54,h-9],[78,30],[96,30],[114,y+.8]],5.2,7)
+       box(0xc99555,CARD,door?49:46,y+6,5,13,12,8.4,.3);box(tape,PLAIN,door?49:46,y+12.1,5,2.4,.3,8.6);box(0xb98448,CARD,88,y+4.6,5,15,9,8.4,.3,0,.04);box(tape,PLAIN,88,y+9.2,5,2.4,.3,8.6)
        stand('fireengine',66,y,5,PI/2)
      }
    }

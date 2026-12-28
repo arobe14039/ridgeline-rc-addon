@@ -131,9 +131,10 @@ A dirt track for races only, dug through the garden, with banked bends and big j
 |---|---|
 | Fence Line | Start and finish in front of the gnomes, with two boost pads and six boxes |
 | Compost Berm | 180 degrees to the left. Ride high on the bank, where the boost pad is |
+| Veg Patch | A shortcut by the lightning sign, left of the berm and under the beans. The mud is slow, so it only pays off with a boost |
 | The Whoops | Four rollers in a row under a huge picnic table. Skim the tops |
 | Sprinkler Turn | One long drift to the right over the mown lawn. Three moles live here. The soil trembles before one pops up. Drive over him then and he throws you high enough for a stunt |
-| The Tabletop | A ramp for a stunt, with boxes where you land |
+| The Tabletop | A ramp for a stunt through three giant hula hoops, with boxes where you land |
 | Flowerpot Bend | A steep brick bank to the left |
 | The Mound | Uphill under the washing and over a boost pad |
 | Duck Pond | The longest leap of the lap, over a paddling pool. Slow cars fall in, splash through and climb out |
@@ -498,15 +499,17 @@ The server keeps the times and the ghosts of the top three in the add-on's data 
 
 ## Offroad trials
 
-Fourteen obstacle courses that ask everything of a vehicle: walls, balance beams, seesaws, boulders, gaps and long climbs, high above the ground, joined by wide, banked bends. Each trial has its own obstacles. Any offroad vehicle may enter: the trucks, the Jeeps, the Sportsman, the KDX200, Tall Order, Cragjack 4 and Dust Baron 52. Drive up to the marker posts and accept the challenge, or pick a trial from the Drive tab of the menu. You start in 4H and can shift to 4L at any time.
+Eighteen obstacle courses that ask everything of a vehicle: walls, balance beams, seesaws, boulders, gaps and long climbs, high above the ground, joined by wide, banked bends. Each trial has its own obstacles. Any offroad vehicle may enter: the trucks, the Jeeps, the Sportsman, the KDX200, Tall Order, Cragjack 4 and Dust Baron 52. Drive up to the marker posts and accept the challenge, or pick a trial from the Drive tab of the menu. You start in 4H and can shift to 4L at any time.
 
 | Course | Medium | Hard | Extreme |
 | --- | --- | --- | --- |
 | Red Rock Pass | Prospector’s Trail | Broken Trestle | Devil’s Ladder |
-| Kitchen Workshop | Chopping Block | Sink or Swim | Tower of Books |
-| Playroom Speedway | Toy Box Trail | Shelf Life | Block Party |
+| Kitchen Workshop | Chopping Block | Sink or Swim, Spaghetti Junction | Tower of Books, The Big Cheese |
+| Playroom Speedway | Toy Box Trail, Marble Run | Shelf Life, Off the Record | Block Party |
 | The Backyard | Timber Yard | Frame Twister | The Widowmaker |
 | Proving Ground | Tool Time | Crash Test | |
+
+Two more trials stand on the north end of the Kitchen's dinner table. **Spaghetti Junction** (Hard) goes over lasagne, rigatoni, a tilting ribbon of tagliatelle, a belt that runs against you, breadsticks that snap, a giant swinging meatball and a field of ravioli. **The Big Cheese** (Extreme) climbs two steep cheeses, crosses parmesan blocks, a tipping pizza peel and a rounded cheese ridge, then dances over coffee pots and soft mozzarella.
 
 Drive through the pairs of posts in order. Each pair is a checkpoint, and the next one glows green under a floating pointer. The clock runs from the START banner to the FINISH banner.
 
@@ -664,6 +667,15 @@ Four cardboard jumps with blue tape stand on the open floor: two in a line on th
 Three larger things invite a detour. The **Pit Tent** in the west is a blanket over broomsticks, open at both ends. The **Garage** in the southeast corner has a ramp to its roof: park there, or drive off the open side. The **Marble Run** in the south never stops.
 
 Rails only hold the Apex. Trucks drive over them and are too slow for the loop without the booster. Trucks reach the bed in 4L by **Blanket Mountain** on the south side of the bed. The city rug, the skateboard ramp, the storybook steps, the bean bag and the space under the desk are open for free roaming. The block wall on the rug, the bowling pins and the balls are loose and shared with everyone in the room. Cones, parked toy cars, bricks, crayons, marbles and most block towers are loose too. The host can reset them from the game menu.
+
+### The Games Room
+
+The doorway beside the Wall Ride leads into a second room of the same size, where a game night has been left on the floor.
+
+- **Board Game Boulevard** is its time trials track, about 1,583 units a lap. It starts between two towers of dice and runs past the chess pieces, under a playing card, round the pinball corner and the checkers stacks, along the snake and round the prize wheel. Drive up to the start line or pick it in the Drive tab.
+- **Marble Run** and **Off the Record** are its two offroad trials.
+- **Top Toy Bowl**: drive down the lane, or push a ball. The pins set themselves up again.
+- The bumpers in the pinball corner ring and light up when you touch them.
 
 ## Kitchen Workshop routes
 
