@@ -1,6 +1,7 @@
 // Things on the courses that are not part of the ground: posts that stop a
 // vehicle, markers that bend, and loose objects that get knocked about.
 // Data and contact maths only. debris.js moves and draws the loose ones.
+import {giants as workbench} from './lab.js'
 import {noseOf,tailOf} from './tuning.js'
 import {anchors} from './shared.js'
 import {cupPath,jars,cookies,windmills,scoop} from './tabletop.js'
@@ -142,6 +143,7 @@ export function solids(course,ground,extra=[]){
  }
  if(course===0)for(const post of rallyPosts)stand(...post)
  if(course===4)for(const post of yardPosts)stand(...post)
+ if(course===3)for(const [,x,z,r,h] of workbench)stand(x,z,r,h)
  if(course===1){
    for(const post of offroadPosts)stand(...post)
    for(const [x,z] of windmills){stand(x,z,.55,.95);stand(x,z,.08,3.4)}
@@ -228,10 +230,33 @@ export function strike(rig,hit,mass=Infinity,bounce=.18,vx=0,vz=0){
  if(spin)omega.y+=lever*j*spin
  return closing*share/model.mass
 }
+// The barrier round a square course, `half` from the middle to its inner face.
+// It holds every corner of a vehicle that is not above it. Returns the hit.
+export function fence(rig,half,top){
+ const b=outline(rig.model),{p}=rig,c=cos(rig.yaw),s=sin(rig.yaw)
+ const flip=rig.q.x**2+rig.q.z**2>.5
+ if(p.y+(flip?-b.high:b.low)>top-.12)return 0
+ let hard=0
+ for(const [nx,nz] of [[-1,0],[1,0],[0,-1],[0,1]]){
+   let depth=0,rx=0,rz=0
+   for(const u of [-b.w,b.w])for(const w of [-b.front,b.rear]){
+     const x=u*c+w*s,z=w*c-u*s,over=-(p.x+x)*nx-(p.z+z)*nz-half
+     // Two corners at once are a flat side: the hit goes through its middle.
+     if(over>depth+.02){depth=over;rx=x;rz=z}
+     else if(depth&&over>depth-.02){rx=(rx+x)/2;rz=(rz+z)/2}
+   }
+   // Whoever landed outside is not pulled through.
+   if(depth<=0||depth>2.5)continue
+   p.x+=nx*depth;p.z+=nz*depth
+   hard=max(hard,strike(rig,{nx,nz,depth,rx,rz}))
+ }
+ return hard
+}
 const CELL=8
 export function solidField(list){
  const bins=new Map(),key=(i,j)=>(i+64)*256+j+64
- for(const o of list)for(let i=floor((o.x-4)/CELL);i<=floor((o.x+4)/CELL);i++)for(let j=floor((o.z-4)/CELL);j<=floor((o.z+4)/CELL);j++){
+ // A vehicle can touch a thick post with its center well outside it.
+ for(const o of list)for(let r=max(4,o.r+2.6),i=floor((o.x-r)/CELL);i<=floor((o.x+r)/CELL);i++)for(let j=floor((o.z-r)/CELL);j<=floor((o.z+r)/CELL);j++){
    const k=key(i,j)
    if(!bins.has(k))bins.set(k,[])
    bins.get(k).push(o)

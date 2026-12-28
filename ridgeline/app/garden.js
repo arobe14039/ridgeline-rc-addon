@@ -239,7 +239,21 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
  const flora=[],{x:sx,z:sz}=sprinkler,arm=new T.Group()
  arm.position.set(sx,relief(sx,sz)+1.45,sz);scene.add(arm)
  // The king of the hill waves the flag you are climbing for.
- {const [x,z]=gnomes[0],y=relief(x,z);rod(white,[x+1.6,y,z],[x+1.6,y+7.5,z],.08);const g=new T.PlaneGeometry(2.6,1.5,8,1),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,.2*sin(p.getX(i)*2.4));g.computeVertexNormals();const cloth=orange.clone();cloth.side=T.DoubleSide;add(g,cloth,x+2.95,y+6.6,z)}
+ {const [x,z]=gnomes[0],y=relief(x,z);rod(white,[x+1.6,y,z],[x+1.6,y+7.5,z],.08);
+   const art=paint(512,300,(c,w,h)=>{
+     c.fillStyle='#e8662a';c.fillRect(0,0,w,h);c.fillStyle='#f6efe0';c.fillRect(0,0,w,22);c.fillRect(0,h-22,w,22)
+     // A crown over the name of the hill.
+     c.beginPath();c.moveTo(196,132);c.lineTo(182,58);c.lineTo(222,92);c.lineTo(256,44);c.lineTo(290,92);c.lineTo(330,58);c.lineTo(316,132);c.closePath();c.fillStyle='#ffd24a';c.fill()
+     c.fillStyle='#f6efe0';c.font='900 62px "Arial Black",Arial,sans-serif';c.textAlign='center';c.fillText('KING',w/2,196);c.font='900 40px "Arial Black",Arial,sans-serif';c.fillText('OF THE HILL',w/2,244)
+   }),g=new T.PlaneGeometry(3.4,2,14,3).translate(1.7,0,0),cloth=mat(0xffffff,{map:art,roughness:.85,side:T.DoubleSide})
+   cloth.onBeforeCompile=s=>{
+     s.uniforms.clock=clock
+     s.vertexShader='uniform float clock;\n'+s.vertexShader.replace('#include <beginnormal_vertex>','float loose=position.x/3.4,beat=position.x*2.6-clock*4.6+position.y*.5;vec3 objectNormal=normalize(vec3(-.68*loose*cos(beat)-.08*sin(beat),0.,1.));')
+       .replace('#include <begin_vertex>','vec3 transformed=position+vec3(0.,-.16*loose*loose,.26*loose*sin(beat));')
+   }
+   cloth.customProgramCacheKey=()=>'hilltop'
+   ball(orange,x+1.6,y+7.6,z,.17)
+   add(g,cloth,x+1.68,y+6.4,z)}
  whenScanned(()=>{
    for(const [name,list] of [...Object.entries(beds),...Object.entries(wild)])if(list.length)for(const mesh of stand(scene,name,list))flora.push([mesh,mesh.count])
    // Everything that stands still, from yard.js.
