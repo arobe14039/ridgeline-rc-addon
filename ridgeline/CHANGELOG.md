@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.0.1
+## 1.126.1
 
 **A tidier home screen on small phone screens.**
 
@@ -8,6 +8,23 @@
 - On small phones held upright, the menu no longer covers the title.
 - On very narrow phones, the steering wheel no longer sits under the brake.
 - On touch screens, the medal bar in offroad trials runs the full width of the clock, so you can see it drain.
+
+## 1.126.0
+
+**Real mud in the Backyard's bog.**
+
+- The bog is now thick brown mud. Water stands in the ruts and hollows and mirrors the evening sky, fresh ruts fill as you drive, and bubbles rise now and then. The same mud lies in the canyon and the splash.
+- The buried tire is a tractor tire with real lugs.
+- New: a "Wipe your tires" doormat at the patio door and a maker's badge on the toolbox.
+
+## 1.125.0
+
+**Toybox Grand Prix: the Playroom has its own race track.**
+
+- A new race-only track, three times as wide as the free roam loop, with room for drifting, items and speed strips. It runs over the city rug, up the picture books, across the bed, off the Pillow Leap, through the orange loop and the cardboard fort, then over the brick plate and the puzzle mat.
+- Around it: a crowd of toys on benches, a wooden train, cars that run the orange loop, a toy plane, a planet mobile, balloons, spinning tops, a town of blocks and strings of lamps.
+- It is the last race of the Speed Cup (3 laps) and the Truck Cup (2 laps). Every wheeled race now runs on a track made for racing. Playroom Speedway stays in free roam and time trials.
+- Fixed: a car reset just past something that stands in the road, such as the pillar in the Lost Mine, could be put back so far that it was reset again and again.
 
 ## 1.124.0
 

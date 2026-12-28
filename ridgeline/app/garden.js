@@ -1,13 +1,14 @@
 // What stands about in the Backyard: fence, house, tools, toys and the loose
 // things trucks can push. Positions and sizes come from yard.js.
 import {cableway} from './cableway.js'
+import {doormat,badge} from './tirehump.js'
 import {patch,pumpkin,peel} from './pumpkins.js'
 import {density} from './weather.js'
 import {fence,trees,steps,hoops,hoopHalf,bannerPosts,sprinkler,gnomes,scenery,shrubs,creepers,
  relief,soil,stackAt,hill,patio,pool,windmills,washPost,block,pumpkins,pumpkinVines,pumpkinLeaves} from './yard.js'
 import {drawDebris} from './debris.js'
 import {finds} from './finds.js'
-import {whenScanned,stand,loose,leafy,peak,breeze} from './scans.js'
+import {whenScanned,stand,parts,loose,leafy,peak,breeze} from './scans.js'
 import {insects,airClock} from './clutter.js'
 import {flutter} from './insects.js'
 import {washing,windmills as mills,chalk} from './washday.js'
@@ -92,7 +93,7 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
  rod(lead,[-43,70,fence-7.6],[-43,64,fence-.6],1);rod(lead,[-43,64.4,fence-.6],[-43,3,fence-.6],1);rod(lead,[-43,3.4,fence-.6],[-43,1,fence-3.4],1)
  for(const y of [12,36,58])cylinder(lead,-43,y,fence-.6,1.25,.8,16)
  // Door mat.
- box(mat(0x6c5236,{roughness:1}),steps.x,.09,91.2,11,.16,3.4,.05)
+ box(mat(0x6c5236,{roughness:1}),steps.x,.09,91.2,11,.16,3.4,.05);{const o=doormat({paint,mat,w:10.9,d:3.3,rand});o.position.set(steps.x,.18,91.2);o.receiveShadow=true;scene.add(o)}
 
 
  // ---- Trees, beds and flowers ------------------------------------------------------------------
@@ -243,7 +244,12 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
    for(const [name,list] of [...Object.entries(beds),...Object.entries(wild)])if(list.length)for(const mesh of stand(scene,name,list))flora.push([mesh,mesh.count])
    // Everything that stands still, from yard.js.
    const groups=Object.groupBy(scenery,o=>o.scan)
+   // Where the toolbox's front is, height y above its foot.
+   const face=(s,y)=>{const hits=new T.Raycaster(new T.Vector3(-.1/s,y/s,2),new T.Vector3(0,0,-1)).intersectObjects(parts('toolbox').map(({geometry})=>new T.Mesh(geometry,new T.MeshBasicMaterial({side:T.DoubleSide}))));return (hits[0]?.point.z??0)*s}
    for(const [name,list] of Object.entries(groups))stand(scene,name,list.map(o=>({...o,y:o.y??relief(o.x,o.z)-(o.sink??.04)})))
+   for(const o of groups.toolbox){
+     const label=badge({paint,mat,r:.86}),[X,Z]=turned(o.x,o.z,o.a)(-.1,face(o.s,1.9)+.02);label.position.set(X,relief(o.x,o.z)+1.9,Z);label.rotation.y=o.a;label.receiveShadow=true;scene.add(label)
+   }
    stand(hung,'tyre',[{x:0,y:swing.y-62,z:0,s:11.6,a:.6}])
    // Shrubs with real branches between the leafy ones.
    for(const mesh of stand(scene,'sumac',shrubs.filter(([,,h],i)=>i%3===0).map(([x,z,h],i)=>({x:x*.985,y:relief(x,z)-.3,z:z*.985,a:i*2.1,s:h*1.15}))))flora.push([mesh,mesh.count])

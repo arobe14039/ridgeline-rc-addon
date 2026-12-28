@@ -27,14 +27,13 @@ export const tracks=[...circuits.map(c=>c&&{...c,gates:c.gates.map(g=>({...g,hal
  ...raceCourses.slice(5).map(raceOnly)]
 // Half the width of the road at a point of its path.
 export const roadHalf=(track,p)=>p?.half??track.gates[0].half-WIDE
-// Two cups on wheels, because the trucks lap at half the pace of the cars and cannot carry
-// the Playroom loop. `races` lists course and laps in order. A Playroom lap is as
-// long as four laps of any other track. The planes have their own, on every course.
+// Two cups on wheels, because the trucks lap at half the pace of the cars. `races` lists
+// course and laps in order, all on the tracks made for racing. The planes have their own, on every course.
 const id=name=>vehicles.findIndex(v=>v.id===name)
 const cupOf=(name,note,races,cars)=>({name,note,cars:cars.map(id),races:races.map(([course,laps])=>({course,laps,name:tracks[course].name}))})
 export const cups=[
- cupOf('Speed Cup','Four tracks for the fast ones',[[5,3],[6,3],[7,3],[2,1]],['gymkhana-sti','apex-27','mg-midget-1972','kdx200-1987','skitter-8','clay-comet']),
- cupOf('Truck Cup','Three tracks for trucks and the four-wheeler',[[5,2],[6,2],[7,2]],['summit-01','cj5-1976','scx30-k10','sportsman-570','scx30-rubicon','tall-order','cragjack','dust-baron']),
+ cupOf('Speed Cup','Four tracks for the fast ones',[[5,3],[6,3],[7,3],[8,3]],['gymkhana-sti','apex-27','mg-midget-1972','kdx200-1987','skitter-8','clay-comet']),
+ cupOf('Truck Cup','Four tracks for trucks and the four-wheeler',[[5,2],[6,2],[7,2],[8,2]],['summit-01','cj5-1976','scx30-k10','sportsman-570','scx30-rubicon','tall-order','cragjack','dust-baron']),
  {name:'Flight Cup',note:'Five ring races for the planes',air:true,cars:['swift-a1','balsa-biplane','paper-plane'].map(id),
    races:[1,4,0,3,2].map(course=>({course,laps:flights[course].laps,name:flights[course].name,air:true}))}
 ]
@@ -65,6 +64,9 @@ const leaps=track=>track.leaps??=track.path.flatMap((p,i)=>{
  return q&&hypot(q.x-p.x,q.z-p.z)>2.5?[q.distance]:[]
 })
 export const gateAt=(track,passed)=>(passed%track.gates.length)*track.length/track.gates.length
+// How far before its last gate a car may be without having strayed. Something that
+// stands in the road can put a recovered car more than one gate back.
+export const slack=track=>max(track.length/track.gates.length,min(64,track.length/4))
 // Where a recovered car goes back on the road, as a distance into the lap: the
 // last safe place, never ahead of the gates it has passed. From a standstill it
 // could not clear a leap, so it goes past one.
