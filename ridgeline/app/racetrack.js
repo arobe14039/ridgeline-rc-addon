@@ -250,12 +250,16 @@ export function layTrack({corners,start,wide,left,right,lift,bank,ramps=[],humps
  // Moves a camera out of what stands in the road, to the side it is on. It
  // starts early, so a camera that follows a car past it glides out.
  // `way` is the side to pass on, 1 for right and -1 for left. Without it, the nearer one.
+ // Returns whether it is right beside one, where it cannot change sides.
  function aside(p,way=0){
-   const s=near(p.x,p.z);if(!s)return
+   const s=near(p.x,p.z);let beside=false
+   if(!s)return beside
    for(const [from,to,half] of islands){
      const d=s.p.distance+s.along,t=min(ease((d-from+25)/20),ease((to+25-d)/20)),side=way||(s.off<0?-1:1),need=(half+1.1)*t-s.off*side
      if(t>0&&need>0){p.x-=s.p.dz*need*side;p.z+=s.p.dx*need*side}
+     if(d>from-4&&d<to+1.5)beside=true
    }
+   return beside
  }
  // For the rules of the race, which only know the lap: where a car on a second road
  // would be on it.

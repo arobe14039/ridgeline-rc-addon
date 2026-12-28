@@ -176,12 +176,12 @@ export function geyserLift(rig,time,dt){
  return 0
 }
 // Level ground for buildings: middle, size and the soft edge around it.
-export const pads=[{x:203.6,z:54,w:20,d:32,edge:5},{x:213,z:-6.5,w:27,d:15,edge:6},{x:212,z:-24.5,w:9,d:9,edge:5},{x:160,z:32,w:7,d:6,edge:4}]
+export const pads=[{x:203.6,z:54,w:20,d:32,edge:5},{x:213,z:-6.5,w:27,d:15,edge:6},{x:212,z:-24.5,w:9,d:9,edge:5},{x:160,z:32,w:7,d:6,edge:4},{x:214,z:-66,w:7,d:7,edge:4}]
 const padGap=(o,x,z)=>max(abs(x-o.x)-o.w/2,abs(z-o.z)-o.d/2)
 // What stands there, built by basinkit.js: [shape, x, z, which way it faces].
 export const stands=[
  ['station',207.4,60,-PI/2],['signpost',198.8,41.8,PI/2+.5],['watertower',204.9,42.6,.3],['windpump',160,32,.4],
- ['derrick',212,-24.5,.12],['pumpjack',206.5,-7,.35],['pumpjack',216.5,-4.6,-2.5],['tank',222,-11.6,.2]
+ ['derrick',212,-24.5,.12],['pumpjack',214,-66,1.2],['pumpjack',206.5,-7,.35],['pumpjack',216.5,-4.6,-2.5],['tank',222,-11.6,.2]
 ]
 // Broad ground level: near the road it follows the road. Not beside the deep cut.
 const level=(x,z)=>{let sum=.0008,total=.0016;for(const p of nodes){if(part(p))continue;const w=1/((p.x-x)**2+(p.z-z)**2+30)**2;sum+=w*32;total+=w*32*p.base}return total/sum}
@@ -249,7 +249,7 @@ export const standsSolid=ground=>stands.flatMap(([name,x,z,a])=>{
  return basinSolids[name].map(([u,v,r,y0,y1])=>({x:x+u*c+v*s,z:z+v*c-u*s,r,y0:y+y0-(y0<.1?.4:0),y1:y+y1}))
 })
 // Flat-topped rocks: x, z, radius and how many benches high.
-export const buttes=[[205,-52,11,4],[236,-30,9,3],[124,46,8,3],[206,108,10,2]]
+export const buttes=[[214,-50,7.6,3],[242,-40,8,3],[120,50,7,3],[206,108,10,2]]
 // Free ground around a spot: road, ways in, spring, geysers, buildings.
 export function basinRoom(x,z){
  if(!inBasin(x,z,10)||x<116)return -1

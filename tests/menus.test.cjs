@@ -69,7 +69,7 @@ const screens=[[1920,1080],[1366,768],[1180,820],[820,1180],[1024,640],[883,412]
    const back=()=>page.evaluate(()=>{const e=new KeyboardEvent('keydown',{bubbles:true,cancelable:true});Object.defineProperty(e,'keyCode',{value:10009});document.activeElement.dispatchEvent(e)})
    assert.ok(await page.evaluate(()=>parseFloat(getComputedStyle(document.querySelector('#hmenu span')).fontSize)>=24),'a TV shows larger text')
    // The arrows reach the menu and the buttons under it, and Back goes back.
-   for(const next of ['hrace','find','create','code','homeName']){await page.keyboard.press('ArrowDown');assert.equal(await at(),next)}
+   for(const [key,next] of [['Right','hrace'],['Down','create'],['Left','find'],['Right','create'],['Right','code'],['Left','create'],['Left','find'],['Down','homeName']]){await page.keyboard.press('Arrow'+key);assert.equal(await at(),next,key)}
    await page.keyboard.press('ArrowRight');assert.equal(await at(),'homeSettings')
    await page.keyboard.press('Enter');assert.ok(await page.isVisible('#panel.solo'))
    assert.equal(await page.isVisible('#mtabs'),false)
