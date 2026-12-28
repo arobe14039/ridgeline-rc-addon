@@ -1,5 +1,6 @@
 // Draws the Kitchen Grand Prix. The road, its edges and what is solid come from
 // grandprix.js. Everything here stands behind the barrier and is only scenery.
+import {mote} from './weather.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -319,7 +320,7 @@ export function* grandprixSteps(loose){
  const props=drawDebris(scene,loose,spec=>piece(spec.kind==='cone'?cone:()=>add(new RoundedBoxGeometry(.84,.84,.84,2,.07),cubeSkin)))
  const motes=new T.BufferGeometry()
  motes.setAttribute('position',new T.Float32BufferAttribute(Array.from({length:1500},()=>[(rand()-.5)*250,rand()*15,(rand()-.5)*190-5]).flat(),3))
- const flecks=new T.Points(motes,new T.PointsMaterial({size:.035,color:0xffeabd,transparent:true,opacity:.5,depthWrite:false}));scene.add(flecks)
+ const flecks=new T.Points(motes,mote(new T.PointsMaterial({size:.035,color:0xffeabd,transparent:true,opacity:.5,depthWrite:false})));scene.add(flecks)
  const height=(x,z)=>kitchen.ground(x,z)
  height.grip=()=>1.06
  allPlaced()
