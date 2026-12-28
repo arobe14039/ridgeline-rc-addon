@@ -53,7 +53,7 @@ export const wildSounds=[
 export const poles=[[-17,23.5,.17,5.4],[-22.7,24.1,.17,6],[-27,20.5,.17,6.6],[-27.6,14.8,.17,6.8],[-24,10.5,.17,7],[-18.3,9.9,.17,6.8]]
 export const signpost=[-2.2,-9.3,.2,5]
 // Its boards point at the other places, the first one at the top: name, heading, lean.
-export const signBoards=()=>places.slice(1,8).map(([name,x,z],i)=>({name,a:Math.atan2(signpost[1]-z,x-signpost[0]),lean:[.03,-.02,.04,-.035,.015,-.03,.02][i],y:signpost[3]-.35-i*.68}))
+export const signBoards=()=>places.slice(1,8).map(([name,x,z],i)=>({name,a:Math.atan2(signpost[1]-z,x-signpost[0]),lean:[.012,-.01,.014,-.012,.008,-.014,.01][i],y:signpost[3]-.35-i*.68}))
 const signs=ground=>signBoards().flatMap(({a,lean,y})=>Array.from({length:10},(_,i)=>{const u=i*.36-.75,x=signpost[0]+u*cos(a),z=signpost[1]-u*sin(a),h=ground(signpost[0],signpost[1])+y+(u-.75)*lean;return {x,z,r:.28,y0:h-.31,y1:h+.31}}))
 export const pinwheels=[[7.7,30,.1,3.8],[7.7,40,.1,3.8],[-6,-41,.1,3.8],[-6,-31,.1,3.8],[-11.4,57,.1,3.8],[-11.4,67,.1,3.8]]
 // Beside the timing tent.
