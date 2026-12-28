@@ -1,10 +1,34 @@
 # Changelog
 
-## 9.9.9
+## 1.157.0
 
 **The last lap is a party.**
 
 - On the last lap of the Kitchen, Backyard, Red Rock and Playroom race tracks the crowds throw colored paper over the road as you drive past, at every stand once.
+
+## 1.156.1
+
+**Back means back, and the screen stays on.**
+
+- Phones and tablets: a Back swipe, or a thumb that starts at the edge of the screen, no longer ends the game in the middle of a drive. It closes what is open, or opens the menu. Back twice in a row leaves.
+- The screen no longer goes dark while you drive with a controller, where the browser allows it.
+- When the browser does not know the buttons of a controller, the game says so instead of doing nothing.
+- The keyboard shortcut for flight controls closes the map first, instead of opening the menu on top of it.
+- The medal overview grows with the text size and with large screens, like the rest of the menu.
+- Player two's half, or a second tab, no longer trips over a graphics change made while it is still loading.
+- A key let go in the race lobby no longer counts as held.
+
+## 1.156.0
+
+**A cup stays full.**
+
+- When somebody leaves during a cup, a computer driver takes over their car and points from the next race. They get both back when they return.
+- The host of a race room stays the host after a lost connection, even when somebody else is back first.
+
+## 1.155.0
+
+- **Something heavy swings across every Hard offroad trial.** A bucket of stones on Broken Trestle, a mug on Sink or Swim, a bauble on Shelf Life and a tire on Frame Twister. Wait at the orange line, then go. If you mistime it, it shoves you off the boards. The swing starts from the same place after every fault, so you can learn the rhythm.
+- Best times on these four trials start over, because their layouts changed.
 
 ## 1.154.0
 
@@ -13,8 +37,6 @@
 - The oranges, robot mowers, tumbleweeds and tin robots that cross the race tracks can be heard as you come near, on the side they come from. They are red dots on the small map.
 - Backyard Supercross: a row of nodding sunflowers in clay pots outside Flowerpot Bend, and supper on a smoking grill beside the Decking.
 - Red Rock Canyon Run: eagles circle over their nest on a needle of rock at Eagle Bend, and the waterfall falls in white strands instead of one flat sheet.
-
-
 
 ## 1.153.0
 

@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {events,eligible,Lap,Watch,FAULT,medalOf,goalOf,paceOf,saveBest,loadBest} from '../ridgeline/app/trials.js'
-import {STEP} from '../ridgeline/app/physics.js'
+import {STEP,Crawler} from '../ridgeline/app/physics.js'
+import {solidField} from '../ridgeline/app/props.js'
 import {fleet,racer,midget,gymkhana,sportsman,kdx,tallorder,cragjack,baron,skitter,comet} from '../ridgeline/app/models.js'
 import {pen,createStage,bendAt,formAt} from '../ridgeline/app/stagekit.js'
 import {stages} from '../ridgeline/app/stages.js'
@@ -88,6 +89,18 @@ test('boards sink, fall, carry and pump the way they are laid',()=>{
    let low=9,high=0;for(let i=0;i<4/STEP;i++){o.kit.move([],STEP);const y=o.h(-.5,-4,9);low=Math.min(low,y);high=Math.max(high,y)}
    assert.ok(low<3.75&&high>4.25)
  }
+})
+test('a weight on a rope swings right across, starts over with the run and shoves what it meets',()=>{
+ const stage=pen({x:0,z:0,a:0,skin:{}}).gate().run(4).swing(6,{look:'tyre'}).run(3).gate().done(),kit=createStage([stage]),[ball]=kit.balls,[o]=kit.swings
+ const seen=[];for(let t=0;t<o.period;t+=STEP){kit.move([],STEP);seen.push([ball.x-o.x,ball.y0])}
+ const out=seen.map(p=>p[0]),low=seen.reduce((a,b)=>Math.abs(b[0])<Math.abs(a[0])?b:a)
+ assert.ok(Math.max(...out)>2.5&&Math.min(...out)<-2.5,'leaves the board on both sides')
+ assert.ok(low[1]-o.y>.1&&low[1]-o.y<.8,'hangs at the height of a truck')
+ assert.ok(o.post.x<o.x-3||o.post.x>o.x+3,'the post stands clear of the lane')
+ kit.move([],1);const later=ball.x;kit.reset();const first=ball.x;assert.notEqual(later,first)
+ kit.move([],1);kit.reset();assert.equal(ball.x,first)
+ const car=new Crawler(()=>0,fleet[0]),field=solidField([]);kit.reset()
+ for(let t=0,hit=false;t<o.period&&!hit;t+=STEP){kit.move([],STEP);car.p.set(o.x,ball.y0+.2,o.z);car.v.set(0,0,0);field.bump(car,kit.balls);hit=Math.hypot(car.v.x,car.v.z)>.5;if(hit)assert.ok(Math.hypot(car.v.x,car.v.z)<8);else assert.ok(t<o.period-STEP*2,'never hit')}
 })
 test('drivers line up behind the first checkpoint',()=>{
  for(const {start,gates:[g]} of trials){

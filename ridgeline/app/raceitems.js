@@ -572,6 +572,7 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
        // Only the confetti of a prize-giving.
        crates();if(root.parent!==scene)scene.add(root)
        for(const o of [...Object.values(box),strips])if(o)o.visible=false
+       for(const w of wild?.list??[])w.o.visible=false
        show.simple=near<60;show.update(dt)
      }
      if(!on){if(!button.hidden)draw(false);drawTow(false);$('raceRush').style.opacity=0;return}
