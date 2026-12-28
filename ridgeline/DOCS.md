@@ -664,6 +664,8 @@ Follow the cream arrows through The Mixer and weave down Whisk Alley. Drift thro
 
 In the Apex 27, open the game menu and choose **Waffle Run triple** or **Sugar Rush double** to practice either section in 4H. Tap Xbox A or Space as you turn to start a drift.
 
+The dinner table stands against the east side of the counter, at the same height, so you can drive straight across. The **Pizza Run** goes round it: over the cheese ramp past the candle, along the rolling pins, behind the big pizza, over two lasagnes and through the box grater. Start it from the Drive tab or at its pin. The table's middle is free to explore. Pasta, olives and cherry tomatoes are loose.
+
 [Kitchen Cup screenshot](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/kitchen-cup.jpg) · [Course map](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/kitchen-map.jpg)
 
 ## Driving physics

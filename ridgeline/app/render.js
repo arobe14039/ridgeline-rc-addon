@@ -163,7 +163,7 @@ export function createPipeline(gl,cam){
  // look: {distance, blur (px at 800 lines), sun?: direction, rays?, tint?}
  function render(scene,{distance,blur,sun,rays=0,tint}){
    resize()
-   focus.value=distance;aperture.value=blur*size.y/800
+   nearFar.value.y=cam.far;focus.value=distance;aperture.value=blur*size.y/800
    gl.setRenderTarget(target);gl.render(scene,cam)
    shading.material.uniforms.size.value.copy(halfSize)
    const tan=Math.tan(cam.fov*Math.PI/360)
