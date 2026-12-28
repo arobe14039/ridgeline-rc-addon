@@ -1,8 +1,16 @@
 # Changelog
 
-## 1.251.0
+## 1.252.0
 
 - Kitchen: things that move when you hit them now have the solid shape you see, 31 kinds in all. That includes the toy horse, bee, mice, bunny, chicken and dinosaurs, the alarm clock, the fruit, the cloths and the bottles. Cups, bowls, plates and rolls of tape are open inside.
+
+## 1.251.0
+
+**Red Rock Canyon Run, round 4: a floor you can feel.**
+
+- Every surface has real depth now: wheel ruts and stone slabs in the sand, ledges and rain-worn hollows in the rock, round pebbles in the ford, cracked plates at the geysers, gaps and nails in the trestle, broken ore in the Stamp Mill.
+- A narrow railway runs along the floor of the mine.
+- Red and cream stone kerbs line the road.
 
 ## 1.250.0
 
