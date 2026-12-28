@@ -252,7 +252,8 @@ export function* backyardSteps(props){
    if(o.type==='log'){
      const g=new T.CylinderGeometry(o.r,o.r,o.length,20,1,true).rotateX(PI/2)
      const uv=g.attributes.uv
-     for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i),uv.getY(i)*o.length/7+o.x*.13)
+     // Bark keeps its size on thick and thin logs, mirrored so that no seam shows.
+     for(let i=0;i<uv.count;i++)uv.setXY(i,abs(uv.getX(i)*2-1)*o.r*.62+o.z*.21,uv.getY(i)*o.length*.2+o.x*.13)
      add(g,m,o.x,o.y,o.z,0,o.a)
      for(const e of [-1,1]){const [x,z]=at(0,e*o.length/2);add(new T.CircleGeometry(o.r,20),cut,x,o.y,z,0,e>0?o.a:o.a+PI)}
      continue
