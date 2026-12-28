@@ -11,7 +11,7 @@ import {cupPath,jars,cookies,windmills,scoop,dominoes,sugar,SUGAR} from './table
 import {runways,RUNWAY} from './rings.js'
 import {byCourse,beside as offTrial} from './stages.js'
 import {rallyPath,rallyPosts,rallySpans,rallyGap,beside as lateral} from './rally.js'
-import {yardDebris,yardPosts,fence as yardFence} from './yard.js'
+import {yardDebris,yardPosts,yardStanding,fence as yardFence} from './yard.js'
 import {offroadPosts,looseFruit} from './offroad.js'
 import {loose as larder,eggs} from './clutter.js'
 import {raceCourses} from './racecourses.js'
@@ -158,7 +158,7 @@ export function solids(course,ground,extra=[]){
  }
  if(course===0){for(const post of rallyPosts)stand(...post);for(const post of rallySpans(ground))span(...post)}
  if(course===0)for(const post of archPosts)span(...post)
- if(course===4)for(const post of yardPosts)stand(...post)
+ if(course===4){for(const post of yardPosts)stand(...post);list.push(...yardStanding)}
  if(course===3){for(const [,x,z,r,h] of workbench)stand(x,z,r,h);for(const post of [...labPosts,...deckPosts])stand(...post)}
  if(course===1){
    for(const post of offroadPosts)stand(...post)

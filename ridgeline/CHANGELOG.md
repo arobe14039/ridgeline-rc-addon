@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.192.0
+
+**No more glass boxes in the Backyard.**
+
+- Every object in the Backyard is now solid in exactly the shape you see: pots, chairs, tools, bins, the tree trunks and their roots, the campfire, the split logs, the toy tank and the rest. You can drive right up and touch them.
+- Open space is really open: drive between chair legs, under the table and the bench, through the ladder's rungs.
+- An invisible obstacle by the left fence is gone.
+
 ## 1.191.0
 
 - Race tracks: the toaster, the tree stump, the rock pillar in the mine and the ring tower are now solid exactly as you see them. Before, an invisible wall stood up to 13 cm in front of some of them.
