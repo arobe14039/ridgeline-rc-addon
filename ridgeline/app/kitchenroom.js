@@ -5,8 +5,9 @@
 import * as T from './node_modules/three/build/three.module.js'
 import {roomKit,PLAIN,UPRIGHT,LYING,TILE,SLAB,LAMP,CARD,CLOTH,METAL,honey,walnut,teal,cream,terracotta,copper,iron,tape,orange} from './roomkit.js'
 import {cupPath} from './tabletop.js'
+import {trainShelf,shelfTrain} from './shelftrain.js'
 const {PI,sin,cos,abs,min,max,round,floor}=Math
-const FLOOR=-28,TOP=74,olive=0x8b9a42,oliveDark=0x5d6a2b,plaster=0x9cb0b2
+const FLOOR=-28,TOP=74,SHELF=63.4,olive=0x8b9a42,oliveDark=0x5d6a2b,plaster=0x9cb0b2
 
 
 // Where the lamps hang over a counter: [x, z, radius of the light on the worktop].
@@ -18,7 +19,7 @@ export function pendants({x0,x1,z0,z1}){
 export function kitchenRoom(scene,counter,{margin=82}={}){
  const x0=counter.x0-margin,x1=counter.x1+margin,z0=counter.z0-margin,z1=counter.z1+margin,mx=(x0+x1)/2,mz=(z0+z1)/2
  let clock=new T.Vector3()
- const {rand,pick,lamps,panes,put,box,rod,turned,lamp,spot,side,middle,finish,cup,bowl,plates,jar,books,plant,frame,plain,tiles,windowAt,track}=roomKit({x0,x1,z0,z1,FLOOR,TOP})
+ const kit=roomKit({x0,x1,z0,z1,FLOOR,TOP}),{rand,pick,lamps,panes,put,box,rod,turned,lamp,spot,side,middle,finish,cup,bowl,plates,jar,books,plant,frame,plain,tiles,windowAt,track}=kit
  // The Kitchen Cup from above, north up, drawn with a fat marker.
  function plan(u,y,w,a,b,color=iron,line=orange){
    const xs=cupPath.map(p=>p.x),zs=cupPath.map(p=>p.z),x0=min(...xs),x1=max(...xs),z0=min(...zs),z1=max(...zs),k=min(a/(x1-x0),b/(z1-z0))
@@ -157,7 +158,7 @@ export function kitchenRoom(scene,counter,{margin=82}={}){
        if(i){books(c-l*.45,c-l*.12,y+.7,6,11);plant(c+l*.05,y+.7,6,.8,{spread:1.3});jar(c+l*.24,y+.7,6,0xb5542a,7);jar(c+l*.33,y+.7,6,0xd9a441,5.4);bowl(c+l*.44,y+.7,6,teal)}
        else{box(0xd09a58,CARD,c-l*.4,y+5.2,6,13,9,9,.3);box(tape,PLAIN,c-l*.4,y+9.8,6,2.4,.3,9.2);stackOn(c-l*.18,y+.7,6,16,9);turned(copper,METAL,[[0,0],[3,0],[4.4,2],[4,6],[2,7.4],[0,7.6]],c+l*.03,y+.7,6,18);books(c+l*.12,c+l*.3,y+.7,6,10);plant(c+l*.42,y+.7,6,.9,{spread:1.5,color:[0x6d9a3c,0x86ab48,0x4d7f38]})}
      }
-     rod(0xffd9a0,LAMP,u,61,12,2.6,1);rod(teal,METAL,u,63,12,3.8,3.4,0,0,0,1.4);rod(iron,PLAIN,u,65,6,.5,14,PI/2);lamp(u,57,17,0xffa850,1.7)
+     rod(0xffd9a0,LAMP,u,55,13,2.6,1);rod(teal,METAL,u,57,13,3.8,3.4,0,0,0,1.4);rod(iron,PLAIN,u,59,6.5,.5,14,PI/2);lamp(u,51,17,0xffa850,1.7)
      base(D+W/2+66,e-2,{depth:20,color:teal});box(cream,METAL,b-16,5.4,9,22,10.6,12,2.4);jar(b-34,0,9,0xb5542a,9,honey);jar(b-40,0,9,0xd9a441,7,honey)
    }
    // Door to the hall, painted terracotta.
@@ -189,8 +190,8 @@ export function kitchenRoom(scene,counter,{margin=82}={}){
    const S=h*.7,L=h*.36
    for(const y of [22,40]){box(honey,LYING,S,y,6,L,1.4,11,.3);for(const t of [-1,1])box(iron,METAL,S+t*L*.4,y-2.6,4,.8,5,7)}
    books(S-L*.45,S-L*.1,22.7,6,11);plant(S+L*.3,22.7,6,.9,{spread:1.4});for(const [i,c] of [tape,orange].entries()){const u=S-L*.26+i*L*.42;box(c,METAL,u,44,6,11,3,6,.9);box(iron,PLAIN,u-.6,46.2,6,5.4,2,5,.7);for(const a of [-1,1])for(const b of [-1,1])rod(iron,PLAIN,u+a*3.7,42.6,6+b*3.2,1.9,1.8,PI/2)}
-   plant(S+L*.42,40.7,6,.7);lamp(S,54,16,0xffa850,1.6);rod(0xffd9a0,LAMP,S,58,12,2.4,1);rod(iron,PLAIN,S,60,12,3.6,3,0,0,0,1.4);rod(iron,PLAIN,S,64,6,.5,14,PI/2)
-   lamp(B,58,18,0xffa850,1.6);rod(0xffd9a0,LAMP,B,61,14,2.4,1);rod(iron,PLAIN,B,63,14,3.6,3,0,0,0,1.4);rod(iron,PLAIN,B,66,7,.5,16,PI/2)
+   plant(S+L*.42,40.7,6,.7);lamp(S,50,16,0xffa850,1.6);rod(0xffd9a0,LAMP,S,53,13,2.4,1);rod(iron,PLAIN,S,55,13,3.6,3,0,0,0,1.4);rod(iron,PLAIN,S,57,6.5,.5,14,PI/2)
+   lamp(B,52,18,0xffa850,1.6);rod(0xffd9a0,LAMP,B,54,14,2.4,1);rod(iron,PLAIN,B,56,14,3.6,3,0,0,0,1.4);rod(iron,PLAIN,B,58,7,.5,16,PI/2)
    for(const [i,c] of [0xe39a35,teal].entries()){box(c,CLOTH,S-8+i*16,2,2,11,26,1.6,.8);rod(copper,METAL,S-8+i*16,16,2,.6,3,PI/2)}
    box(honey,LYING,S,17,1,L*.8,2.4,1.4,.4)
  })
@@ -219,9 +220,12 @@ export function kitchenRoom(scene,counter,{margin=82}={}){
  }
  })
 
+ // Above the cupboards, through the chimney of the hood.
+ const way=trainShelf(kit,{x0,x1,z0,z1,inset:8.5,y:SHELF,tunnel:[mx-width*.1-9,mx-width*.1+9]})
  const update=finish(scene,{sun:[-1,.13,-.42],windows:['x',x0]})
+ const train=shelfTrain(scene,kit,update.material,way,SHELF);train(0)
  const ink=new T.MeshBasicMaterial({color:0x33283a}),hands=[[5,.9,60],[7,.55,1]].map(([l,w],i)=>{const o=new T.Mesh(new T.BoxGeometry(w,l,.2).translate(0,l*.4,i*.25),ink);o.position.copy(clock);o.rotation.set(0,-PI/2,0,'YXZ');scene.add(o);return o})
  const tell=()=>{const d=new Date(),m=d.getMinutes()+d.getSeconds()/60;hands[0].rotation.z=-(d.getHours()%12+m/60)*PI/6;hands[1].rotation.z=-m*PI/30}
  let told=0;tell()
- return t=>{if(t-told>1){told=t;tell()}update(t)}
+ return t=>{if(t-told>1){told=t;tell()}train(t);update(t)}
 }

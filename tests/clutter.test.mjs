@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import {Vector3 as V,Quaternion as Q} from '../ridgeline/app/node_modules/three/build/three.module.js'
-import {loose,clutter,things,carriages,workshopLife} from '../ridgeline/app/clutter.js'
+import {loose,clutter,things,carriages,workshopLife,loop} from '../ridgeline/app/clutter.js'
 import {cupPath,cupStarts,tablePlaces,offTable,surface,paperHeight,terrainPatches} from '../ridgeline/app/tabletop.js'
 import {debris,solids,solidField} from '../ridgeline/app/props.js'
 import {createDebris} from '../ridgeline/app/debris.js'
@@ -152,5 +152,15 @@ test('the ants walk from the edge of the counter to the cake, round everything',
    const [a,b]=ants.slice(i-1,i+1),x=a[0]+(b[0]-a[0])*k,z=a[1]+(b[1]-a[1])*k
    assert.ok(height(x,z)<.8)
    for(const o of [...debris[1],...posts])assert.ok(hypot(o.x-x,o.z-z)>.3+(o.shapes?.[0][0]==='box'?1:o.wide??o.r??.3)*.8,`${o.id??o.kind} ${o.x},${o.z}`)
+ }
+})
+
+test('the shelf train goes round without a jump and looks where it goes',()=>{
+ const way=loop(-120,130,-190,180,15)
+ for(let s=0;s<way.length+20;s+=.5){
+   const p=way.at(s),q=way.at(s+.5),x=q.x-p.x,z=q.z-p.z
+   assert.ok(Math.abs(Math.hypot(x,z)-.5)<.01,'even steps at '+s)
+   assert.ok((x*Math.cos(p.turn)-z*Math.sin(p.turn))/.5>.99,'heading at '+s)
+   assert.ok(p.x>=-120.01&&p.x<=130.01&&p.z>=-190.01&&p.z<=180.01)
  }
 })
