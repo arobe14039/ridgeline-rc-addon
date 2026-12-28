@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.187.0
+
+**Red Rock Pass: every object rebuilt, and solid exactly as it is drawn**
+
+- The boulders, trees, fallen logs and branches, the ring of stones round the fire, crates, drums, fuel cans, the lantern, folding table, hat, bean cans, generator, tool chest and tire pump are all new, built in the game's own style. No more blotchy scans.
+- Boulders are the same rock as the cliffs behind them, with the same layers.
+- Everything stops you exactly where you see it. You can drive right up to a tree trunk, between the legs of the generator's frame, and under the camper if you are low enough. The stone arch, the camper, the signpost, the bell gates and the rally's start gate and tent follow their drawn shape too.
+- The camper has smooth round corners, and a proper gas bottle.
+- Red Rock Pass downloads less than before.
+
 ## 1.182.1
 
 - The big arrows in the plane rings now point exactly at the center of the next ring. Each arrow keeps its wide side turned to you, so you can read it from any angle.

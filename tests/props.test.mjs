@@ -41,7 +41,8 @@ test('fixed posts leave every racing line, trial, runway and start clear',()=>{
    if(t< -.3||t>s.len+.3||o.y1<s.y+.1||o.y0>s.y+1.4)continue
    assert.ok(abs((o.z-s.z)*s.dx-(o.x-s.x)*s.dz)>s.half+o.r,`Speedway ${o.x},${o.z}`)
  }
- for(const o of [...posts[0],...debris[0]])assert.ok(rallyPath.every(p=>hypot(p.x-o.x,p.z-o.z)>5.4+(o.r??0)),`Rally ${o.x},${o.z}`)
+ // The beam of the start gate spans the road, high above every roof.
+ for(const o of [...posts[0],...debris[0]])assert.ok(rallyPath.every(p=>o.y0>p.y+2.5||hypot(p.x-o.x,p.z-o.z)>5.4+(o.r??0)),`Rally ${o.x},${o.z}`)
  for(const o of posts[4])if(o.y0<2)assert.ok(scramble.every(p=>hypot(p.x-o.x,p.z-o.z)>laneHalf+o.r),`Scramble ${o.x},${o.z}`)
  // Scripted routes: the ridge run and the lap of camp on the home screen.
  for(const o of posts[0]){
