@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.145.0
+
+**Golden nuts to find on every map.**
+
+- Ten golden nuts are hidden on each of the five free roam maps: under the stone arch, in the blanket fort, behind a garden gnome, at the bottom of the sink. Drive through one to keep it.
+- The map counts what you found. Once you have seven, it circles the last three.
+- What you found is kept on your device, and in your account if you have one.
+
 ## 1.144.0
 
 **New test gear on the Proving Ground.**

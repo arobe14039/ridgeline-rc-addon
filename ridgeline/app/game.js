@@ -1733,8 +1733,11 @@ function drawMap(){
  for(const {course:c,gates:[g]} of events)if(c===course)marker(large,360+g.x/unit,360+(g.z-mapZ)/unit,'#ff893e',5*dot)
  for(const nut of treasure.marks){
   const u=360+nut.x/unit,v=360+(nut.z-mapZ)/unit
-  if(nut.found)marker(large,u,v,'#ffc933',4.4*dot)
-  else{large.beginPath();large.arc(u,v,7*dot,0,7);large.lineWidth=2.4*dot;large.strokeStyle='#ffc933';large.setLineDash([3.4*dot,2.6*dot]);large.stroke();large.setLineDash([])}
+  large.beginPath()
+  if(nut.found){
+   for(const [r,way] of [[7,1],[2.8,-1]]){for(let k=0;k<6;k++)large[k?'lineTo':'moveTo'](u+r*dot*sin(k*way*PI/3),v+r*dot*cos(k*way*PI/3));large.closePath()}
+   large.lineWidth=2*dot;large.strokeStyle='#2a1c04';large.stroke();large.fillStyle='#ffc933';large.fill()
+  }else{large.arc(u,v,7*dot,0,7);large.lineWidth=2.4*dot;large.strokeStyle='#ffc933';large.setLineDash([3.4*dot,2.6*dot]);large.stroke();large.setLineDash([])}
  }
  $('nutCount').textContent=treasure.count+' of '+treasure.total
  $('nutKey').hidden=!treasure.total
