@@ -2,6 +2,7 @@
 // for all of them. The light in a room (lamps, window sun, shade in the corners)
 // is worked out in the shader, so it costs no light sources and looks the same
 // on every graphics level. Used by the Kitchen and the Playroom.
+import {indexed} from './indexed.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -119,7 +120,7 @@ export function roomKit({x0,x1,z0,z1,FLOOR,TOP,wallColor=0x9cb0b2,wallKind=PLAIN
  let list=[],wall=new T.Matrix4()
  // ---- Building blocks. Along a wall: u to the right, y up, w out into the room.
  function put(g,color,stuff,u,y,w,rx=0,ry=0,rz=0){
-   g=g.index?g.toNonIndexed():g
+   g=indexed(g)
    g.applyMatrix4(M.compose(P.set(u,y,w),Q.setFromEuler(E.set(rx,ry,rz,'YXZ')),ONE).premultiply(wall))
    const n=g.attributes.position.count,c=new Float32Array(n*3),k=new Float32Array(n).fill(stuff)
    tone.set(color);for(let i=0;i<n;i++)tone.toArray(c,i*3)

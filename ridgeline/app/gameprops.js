@@ -5,7 +5,6 @@ import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {drawDebris} from './debris.js'
-import {picture} from './pictures.js'
 import {grain} from './surface.js'
 import {layout,chess,pieces,dice,gate,decks,draught,stacks,bumpers,snake,snakePoints,hourglass,glassShape,houseOfCards,cardTents,spinner,bowling,benches,stands,crowd,loose,things} from './gamesroom.js'
 const {abs,min,max,sin,cos,hypot,PI,floor,round,atan2,sqrt}=Math
@@ -21,13 +20,13 @@ export function soft(points,r=.22,steps=3){
  }
  out.push(points.at(-1));return out
 }
-export function gameProps({world,scene,kit,small,larder,shade,moving,lamplit,heart,spade,starry,chevron,words,rail}){
+export function gameProps({world,scene,kit,small,oakwood,larder,shade,moving,lamplit,heart,spade,starry,chevron,words,rail}){
  const {rand,paint,mat,add,put,box,lathe,cylinder,rod,piece,show}=kit
  const part=(g,m,x=0,y=0,z=0)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;scene.add(o);return o}
  const ivory=mat(0xefdfba,{roughness:.36}),ebony=mat(0x5b2b36,{roughness:.34}),gold=mat(0xe0ae48,{roughness:.32,metalness:.5}),ink=mat(0x2a1c22,{roughness:.5}),felt=mat(0x2f7a60,{roughness:.95})
  const red=mat(0xc8432f,{roughness:.4}),blue=mat(0x2f5f9c,{roughness:.4}),yellow=mat(0xe8a92e,{roughness:.42}),green=mat(0x3f8a5c,{roughness:.42}),plum=mat(0x8a4a7a,{roughness:.42}),cream=mat(0xf4e8cb,{roughness:.42})
  const colors=[red,blue,yellow,green,plum]
- const walnut=grain(mat(0x8a5430,{map:picture('oak.jpg'),roughness:.45}),{scale:1.2,tone:.05,bump:.003,gloss:.25}),honey=grain(mat(0xe2a562,{map:picture('oak.jpg'),roughness:.48}),{scale:1.1,tone:.05,bump:.002,gloss:.2})
+ const walnut=grain(mat(0x8a5430,{map:oakwood,roughness:.45}),{scale:1.2,tone:.05,bump:.003,gloss:.25}),honey=grain(mat(0xe2a562,{map:oakwood,roughness:.48}),{scale:1.1,tone:.05,bump:.002,gloss:.2})
 
  // ---- Chess: turned from two woods, each with a gold ring and a felt foot -------------------------
  {

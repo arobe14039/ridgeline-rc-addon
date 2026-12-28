@@ -1,6 +1,7 @@
 // Tools shared by the scenery of the race-only tracks: batches of shapes,
 // ribbons along the road, sawn wood, arrow boards and pennants. `layout` comes
 // from racetrack.js.
+import {indexed} from './indexed.js'
 import {picture as load} from './pictures.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
@@ -29,7 +30,7 @@ export function trackKit(scene,layout,{seed=97,margin=1.7,cell=48}={}){
  let target=null
  function put(g,m){
    if(target){target.push({geometry:g,material:m});return}
-   const flat=g.index?g.toNonIndexed():g
+   const flat=indexed(g)
    for(const name of Object.keys(flat.attributes))if(!['position','normal','uv'].includes(name)&&!(name==='color'&&m.vertexColors))flat.deleteAttribute(name)
    batches.get(m)?.push(flat)??batches.set(m,[flat])
  }

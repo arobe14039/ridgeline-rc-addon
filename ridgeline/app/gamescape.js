@@ -2,11 +2,10 @@
 // race round, and shelves of games along the walls. Places and solid shapes come from
 // gamesroom.js; what stands on the floor is drawn by gameprops.js.
 import * as T from './node_modules/three/build/three.module.js'
-import {picture} from './pictures.js'
+import {picture,isLean} from './pictures.js'
 import {grain,planks,pools} from './surface.js'
 import {windows} from './lighting.js'
 import {festoon,halos} from './evening.js'
-import {openLarder} from './larder.js'
 import {furniture,GAP,TOP} from './nursery.js'
 import {roomKit,PLAIN,UPRIGHT,LYING,LAMP,CARD,CLOTH,METAL,honey,walnut,teal,cream,terracotta,copper,iron} from './roomkit.js'
 import {trackKit} from './trackkit.js'
@@ -187,20 +186,20 @@ function rodUp(scene,material,kit,x,y0,y1,z){const o=new T.Mesh(kit.loose(()=>ki
 
 // ---- The room ----------------------------------------------------------------------------
 // Everything goes into one group, which is drawn only while somebody can see it.
-export function* gamesRoom(world,{blob}){
+// `larder` keeps the toys of both rooms, so that their pictures are loaded once.
+export function* gamesRoom(world,{blob,larder}){
  const scene=new T.Group(),moving=[],clock={value:0};world.add(scene)
- let allPlaced;const placed=new Promise(done=>{allPlaced=done})
  windows(scene,{width:286,depth:300,height:29,pane:[23,31],wall:14,x:298})
  const updateRoom=walls(scene,moving);yield
  const kit=trackKit(scene,layout,{seed:307,margin:2}),{rand,paint,mat,add,box,strip,show,road,flush}=kit
- const larder=openLarder(scene,blob,placed,'toys')
  // A picture drawn at w by h and kept at `k` of that, to spare graphics memory.
- const small=(k,w,h,draw)=>paint(round(w*k),round(h*k),c=>{c.scale(k,k);draw(c,w,h)})
+ const small=(size,w,h,draw)=>{const k=size*(isLean()?.68:1);return paint(round(w*k),round(h*k),c=>{c.scale(k,k);draw(c,w,h)})}
+ const oakwood=picture('oak.jpg')
  const shade=(x,z,w,d,y=.05)=>add(new T.PlaneGeometry(w,d),blob,x,y,z,-PI/2)
  const lamplit=m=>pools(m,lampPools)
  // ---- Floor: oak boards round a green cloth with a woven edge
  {
-   const wood=picture('oak.jpg'),oak=lamplit(planks(grain(mat(0xe8b684,{map:wood,roughness:.45}),{scale:1.1,tone:.04,bump:.002,gloss:.2}),{width:5.6,long:52}))
+   const oak=lamplit(planks(grain(mat(0xe8b684,{map:oakwood,roughness:.45}),{scale:1.1,tone:.04,bump:.002,gloss:.2}),{width:5.6,long:52}))
    const x0=doorway.x0+GAP,w=X1-x0,d=Z1-Z0,g=new T.PlaneGeometry(w,d,8,8).rotateX(-PI/2).translate((x0+X1)/2,0,0),uv=g.attributes.uv,P=g.attributes.position
    for(let i=0;i<uv.count;i++)uv.setXY(i,P.getX(i)/34,P.getZ(i)/70)
    show(g,oak,{cut:false})
@@ -287,13 +286,14 @@ export function* gamesRoom(world,{blob}){
    lay(0,12,go,(o,d,t)=>[t,d/12],.05)
  }
  // The edge of the board: a rounded rail of walnut with a gold line on it.
- const rail=grain(mat(0x7a4a2c,{map:picture('oak.jpg'),roughness:.45}),{scale:1.2,tone:.05,bump:.003,gloss:.25}),line=mat(0xe0b04e,{roughness:.4,metalness:.35})
+ const rail=grain(mat(0x7a4a2c,{map:oakwood,roughness:.45}),{scale:1.2,tone:.05,bump:.003,gloss:.25}),line=mat(0xe0b04e,{roughness:.4,metalness:.35})
  for(const s of [-1,1]){
    show(strip(0,length,5,(p,t)=>{const k=s>0?t:1-t,w=rim(p,s)-p.half+1.2,o=p.half+.02+k*w;return [s*o,road(p,s*min(o,rim(p,s)),.01+.16*sin(PI*min(1,.06+k*.94))**.6-(k===1?.2:0))]},(o,d)=>[d/40,o/6]),rail)
    show(strip(0,length,1,(p,t)=>{const o=s*(p.half+.34)+(t-.5)*.3;return [o,road(p,o,.14)]},(o,d,t)=>[t,d/4]),line,{cut:true})
  }
  // Sheets of plywood over the jumps.
- for(const [from,lip] of ramps)show(strip(from-1,lip,14,(p,t)=>{const o=(t*2-1)*(p.half-.5);return [o,road(p,o,.06)]},(o,d,t)=>[t,(d-from+1)/(lip-from+1)]),kit.plywood({sheets:3}),{cut:false})
+ const sheets=kit.plywood({sheets:3})
+ for(const [from,lip] of ramps)show(strip(from-1,lip,14,(p,t)=>{const o=(t*2-1)*(p.half-.5);return [o,road(p,o,.06)]},(o,d,t)=>[t,(d-from+1)/(lip-from+1)]),sheets,{cut:false})
  // Draughts and rungs under the humps: drawn on the road, raised with it.
  {
    const disc=[['#3a2434','#5a3a4e','#251620'],['#f3e6c4','#fff6dc','#c9ad7c']].map(([a,b,e])=>mat(0xffffff,{roughness:.4,map:small(.5,512,512,(c,w)=>{
@@ -317,7 +317,7 @@ export function* gamesRoom(world,{blob}){
    const g=new T.PlaneGeometry(x1-x0,z1-z0).rotateX(-PI/2).translate((x0+x1)/2,.085,(z0+z1)/2),uv=g.attributes.uv;for(let i=0;i<4;i++)uv.setXY(i,uv.getX(i)*(x1-x0)/square/2,uv.getY(i)*(z1-z0)/square/2);show(g,m,{cut:false})
    for(const s of [-1,1]){box(rail,(x0+x1)/2,.08,s>0?z1+.5:z0-.5,x1-x0+2,.16,1,.06);box(rail,s>0?x1+.5:x0-.5,.08,(z0+z1)/2,1,.16,z1-z0,.06)}
  }
- const props=gameProps({world,scene,kit,small,larder,shade,moving,clock,lamplit,heart,spade,starry,chevron,words,rail});yield
+ const props=gameProps({world,scene,kit,small,oakwood,larder,shade,moving,clock,lamplit,heart,spade,starry,chevron,words,rail});yield
  flush()
  // String lights over the start and the home straight.
  {
@@ -326,6 +326,6 @@ export function* gamesRoom(world,{blob}){
    const y=74;festoon(scene,[[X0+3,Z0+3],[X1-3,Z0+3],[X1-3,Z1-3],[X0+3,Z1-3],[X0+3,Z0+3]].slice(0,-1).map((p,i,all)=>{const q=all[(i+1)%4];return Array.from({length:6},(_,k)=>[p[0]+(q[0]-p[0])*k/5,y,p[1]+(q[1]-p[1])*k/5])}),{gap:9,bulb:1,glow:8})
    halos(scene,lamps.map(([x,z])=>[x,42,z,1]),{size:26,strength:.28})
  }
- flush();allPlaced();yield
+ flush();yield
  return {scene,props,update(t,dt,x,z){clock.value=t;updateRoom(t);for(const move of moving)move(t,dt,x,z)}}
 }

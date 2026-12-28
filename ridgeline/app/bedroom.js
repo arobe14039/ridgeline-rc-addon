@@ -1,5 +1,6 @@
 // Playroom Speedway renderer: the room, its furniture and the stunt track.
 // Every solid shape here mirrors a collider in playroom.js.
+import {indexed} from './indexed.js'
 import {follow,windows} from './lighting.js'
 import {picture as load} from './pictures.js'
 import {grain,planks,pools} from './surface.js'
@@ -89,7 +90,7 @@ export function* playroomSteps(){
      return
    }
    if(!batches.has(m))batches.set(m,[])
-   batches.get(m).push(g.index?g.toNonIndexed():g)
+   batches.get(m).push(indexed(g))
  }
  const euler=new T.Euler(),matrix=new T.Matrix4()
  function add(g,m,x,y,z,rx=0,ry=0,rz=0){
@@ -537,7 +538,6 @@ export function* playroomSteps(){
  // Two wooden planes on strings under the ceiling, always circling.
  const flyers=[['woodplane',34,46,17,56,3.2],['redplane',-14,-88,19,54,1.1]].map(([id,x,z,r,y,k])=>{const o=larder.model(id,new T.Matrix4().makeScale(k,k,k));scene.add(o);return [o,x,z,r,y]})
  const train=[0,1,2].map(()=>({x:0,z:0,r:.85,y0:-.3,y1:1.9}))
- placed()
  for(const [m,parts] of batches){
    yield
    const item=new T.Mesh(mergeGeometries(parts),m)
@@ -545,7 +545,8 @@ export function* playroomSteps(){
    if(m===blob)item.renderOrder=1
    scene.add(item)
  }
- const games=yield* gamesRoom(world,{blob})
+ const games=yield* gamesRoom(world,{blob,larder})
+ placed()
  props.push(...games.props.items)
  const dust=new T.BufferGeometry()
  dust.setAttribute('position',new T.Float32BufferAttribute(Array.from({length:1500},()=>[(rand()-.5)*roomWidth,rand()*26,(rand()-.5)*roomDepth]).flat(),3))
