@@ -76,7 +76,7 @@ const choppingBlock=()=>pen({x:14,z:-62.2,a:EAST,w:3.4,skin:skins.kitchen,seed:4
  .pace(2).scale(4.2,{depth:.38}).run(1.8).gate()
  .pace(5).run(3.4).jump(1.4,{lip:.45}).run(3).gate()
  .pace(2.2).domes(5.4,[[.3,1.4,1.35,.24],[-.3,4,1.35,.34]],{look:'plate',edge:8}).run(2).gate()
- .pace(2).land(30).soil(3).gate()
+ .pace(2).land(30).soil(3.6).gate()
 // Across the dirty dishes. The water is a long way down.
 const sinkOrSwim=()=>pen({x:-18,z:-56,a:NORTH,w:3,skin:skins.kitchen,seed:47}).pace(3)
  .gate().soil(3).step(.38).step(.42).step(.46,2.6).gate()

@@ -404,7 +404,7 @@ export function supports(pieces){
 
 // A banner over the first and the last gate, on a pole at each side.
 export const BANNER=4.9
-const archesOf=stages=>stages.flatMap(({gates})=>[gates[0],gates.at(-1)].map((g,i)=>{
+const archesOf=stages=>stages.filter(s=>s.gates?.length).flatMap(({gates})=>[gates[0],gates.at(-1)].map((g,i)=>{
  const reach=g.half+.5
  return {...g,finish:!!i,reach,poles:[-1,1].map(s=>({x:g.x-g.dz*reach*s,z:g.z+g.dx*reach*s,y1:g.y+BANNER,clear:g.y+BANNER}))}
 }))

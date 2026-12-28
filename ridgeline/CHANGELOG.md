@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.114.0
+
+**Offroad trials are more fun to finish, and fairer.**
+
+- START and FINISH banners stand over every trial, made of what each map is made of.
+- The finish has confetti and a medal card that says what the next medal takes. Press X, or tap the button, to go straight to the next trial.
+- Checkpoint flags jump when you pass, and checkpoints and faults have their own sounds.
+- 27 obstacles are a little kinder, mostly first steps, steep ways down and a few boards that beat one vehicle nearly every time. The changed trials start with empty leaderboards.
+
 ## 1.113.0
 
 **The Kitchen gets homemade cardboard jumps and paper windmills.**
