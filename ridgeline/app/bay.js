@@ -67,15 +67,20 @@ export const stands=[[116,-17],[116,13],[184,-17],[184,13]]
 // Under it: a creeper to lie on, a drip pan, a trolley jack, two wheels that came off.
 export const pan={x:150,z:-12,r:3.6,h:.9}
 export const bayThings=[
- ['creeper',122,-2,2.6,1.3,.3],['wheel',98,-9,6.4,4.2,0],['wheel',98.6,-8.4,6.4,4.2,1],['chest',94,6,4,7,.2],
+ ['creeper',122,-2,2.6,1.3,.3],['wheel',98,-9,6,2.1,0],['wheel',98.5,-8.6,6,4.2,1],['chest',94,6,4,7,.2],
  ['stack',88,-3,2.6,5.4,0],['stack',206,-46,2.6,4.2,0],['stack',222,42,2.8,5.6,0],['stack',224,-24,2.6,4.2,0],['bucket',194.5,3,3,5.4,0],['jug',176,-2,2.2,5.6,.5]
 ]
 export const vacuum={x:223,z0:-14,z1:34,r:2.5,h:1.5}
+// Square things are several posts, so that a corner is a corner. [across, along, r, height, foot]
+const outline={
+ creeper:h=>[-1.65,-.55,.55,1.65].flatMap(v=>[-.7,.7].map(u=>[u,v,.85,h])),
+ chest:h=>[-1.95,0,1.95].flatMap(v=>[-1.95,0,1.95].map(u=>[u*1.02,v*1.02,.95,h]))
+}
 // The solid parts as upright posts [x, z, r, height, foot].
 export const bayPosts=[
  ...stands.flatMap(([x,z])=>[[x,z,2.3,2.4,0],[x,z,1.7,4.6,2.4],[x,z,.8,van.low-4.6,4.6]]),
  [pan.x,pan.z,pan.r,pan.h,0],
- ...bayThings.map(([,x,z,r,h])=>[x,z,r,h,0]),
+ ...bayThings.flatMap(([kind,x,z,r,h,turn])=>outline[kind]?.(h).map(([u,v,s,y,foot=0])=>[x+u*cos(turn)+v*sin(turn),z-u*sin(turn)+v*cos(turn),s,y,foot])??[[x,z,r,h,0]]),
  // The body of the van, for whatever flies.
  ...Array.from({length:11},(_,i)=>[-13,-4.5,4.5,13].map(w=>[van.x+(i-5)*8.1,van.z+w,5.8,van.top-3,van.low])).flat()
 ]

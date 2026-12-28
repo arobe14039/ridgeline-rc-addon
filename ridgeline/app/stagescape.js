@@ -374,7 +374,7 @@ export function dressTrials(scene,course,ground){
        add(steel(),new T.TorusGeometry(r,.05,8,40),face,0xc9ced2);add(dial(),new T.CircleGeometry(r,40),face)
        // The needle follows the pan.
        own=new Map();add(painted(),new T.BoxGeometry(.07,1.15,.03).translate(0,.4,.03),null,0xc22f22);add(painted(),new T.CylinderGeometry(.1,.1,.06,16).rotateX(PI/2).translate(0,0,.03),null,0xc22f22)
-       const group=new T.Group();group.matrixAutoUpdate=false;scene.add(group)
+       const group=new T.Group();group.matrixAutoUpdate=false;group.userData.piece=true;scene.add(group)
        movers.push({o:kit.pieces[kit.pieces.indexOf(o)+1],group,parts:own,angle:NaN,needle:face});own=null
      }
    },
@@ -474,7 +474,7 @@ export function dressTrials(scene,course,ground){
        cube(here,0,0,z,o.w-.3,.07,(o.d-2*hood-.1)/n-.05,slat,rough,.03)
        if(i%2===0)for(const k of [-1,1])add(painted(),new T.BoxGeometry(o.w*.24,.012,.13),here.clone().multiply(shift(k*o.w*.1,.004,z)).multiply(new T.Matrix4().makeRotationY(-k*way*.62)),mark)
      }
-     const group=new T.Group();group.matrixAutoUpdate=false;scene.add(group)
+     const group=new T.Group();group.matrixAutoUpdate=false;group.userData.piece=true;scene.add(group)
      movers.push({o,group,parts:own,angle:NaN,belt:(o.d-2*hood-.1)/n*2});own=null
    },
    tie:(o,at)=>plank(at,[(rand()-.5)*.1,0,0],o.d,.3,o.w+(rand()-.3)*.3,tone(dark),{cross:true}),
@@ -660,13 +660,13 @@ export function dressTrials(scene,course,ground){
      // One that turns, with a painted stripe that shows it.
      own=new Map();bar({...o,x:0,y:0,z:0,a:0})
      for(let i=0;i<4;i++)add(painted(),new T.BoxGeometry(o.length-.5,.02,.16).translate(0,o.r+.004,0).rotateX(i*PI/2),null,i%2?0xf6ecd8:0xf0b429)
-     const group=new T.Group();group.matrixAutoUpdate=false;scene.add(group)
+     const group=new T.Group();group.matrixAutoUpdate=false;group.userData.piece=true;scene.add(group)
      movers.push({o,group,parts:own,angle:NaN,rolls:roller(o)});own=null
      continue
    }
    if(o.type==='disc'){
      own=new Map();disc(o)
-     const group=new T.Group();group.matrixAutoUpdate=false;scene.add(group)
+     const group=new T.Group();group.matrixAutoUpdate=false;group.userData.piece=true;scene.add(group)
      movers.push({o,group,parts:own,angle:NaN,table:true});own=null
      continue
    }
@@ -675,7 +675,7 @@ export function dressTrials(scene,course,ground){
    if(o.type==='tip'){
      own=new Map()
      drawn[o.look]({...o,rise:0,bank:0},new T.Matrix4())
-     const group=new T.Group();group.matrixAutoUpdate=false;scene.add(group)
+     const group=new T.Group();group.matrixAutoUpdate=false;group.userData.piece=true;scene.add(group)
      movers.push({o,group,parts:own,angle:NaN});own=null
      // The axle it rocks on.
      const g=pipe(.17,o.rolls?o.d*.96:o.w+.3,14),at=roller({...o,y:o.y-o.thick-.17});if(o.rolls)at.multiply(turnY)
@@ -684,7 +684,7 @@ export function dressTrials(scene,course,ground){
    }
    if(o.type==='lift'){
      own=new Map();drawn[o.look](o,new T.Matrix4())
-     const group=new T.Group();group.matrixAutoUpdate=false;scene.add(group)
+     const group=new T.Group();group.matrixAutoUpdate=false;group.userData.piece=true;scene.add(group)
      movers.push({o,group,parts:own,angle:NaN});own=null
      if(o.look==='pump'){
        own=new Map();add(painted(),coil(),null,o.tint%2?0xd8402f:0xe8b428);add(steel(),new T.CylinderGeometry(.13,.13,1,12).translate(0,-.5,0),null,0xc4c9cc)
@@ -805,7 +805,7 @@ export function dressTrials(scene,course,ground){
    // Wait behind the line, then go.
    for(let i=-2,t=1.9;i<=2;i++){const [X,Z]=spot(o,i*.56,-t);add(tape(),new T.BoxGeometry(.3,.012,.16),new T.Matrix4().makeRotationY(o.a).setPosition(X,o.y+.012-o.slope*t,Z),ARROW)}
    own=new Map()
-   const group=new T.Group();group.matrixAutoUpdate=false;scene.add(group)
+   const group=new T.Group();group.matrixAutoUpdate=false;group.userData.piece=true;scene.add(group)
    const up=weights[o.look](shift(0,-ROPE,0))
    add(painted(),new T.CylinderGeometry(.035,.035,ROPE-up+.1,6).translate(0,-(ROPE-up)/2,0),null,0xe6d3a4)
    add(painted(),new T.TorusGeometry(.2,.045,6,16),null,0xe6d3a4)

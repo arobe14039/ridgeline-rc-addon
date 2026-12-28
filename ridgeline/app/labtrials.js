@@ -13,7 +13,7 @@ const toolTime=()=>pen({x:80,z:-57,a:EAST,w:3.5,skin:skins.lab,seed:31}).pace(3)
  .pace(2.4).logs(4,{h:.36,space:2.2,look:'screwdriver'}).run(2.6).gate()
  .pace(1.8).run(.8).seesaw(7.4,{tilt:.2,look:'level',w:2.8}).run(2.8).gate()
  .pace(2.2).twist(4,{h:.34,space:2,look:'offcut'}).run(2.8).gate()
- .pace(2.4).run(6,{rise:-1.4}).run(1.5).land(26).soil(5).gate()
+ .pace(2.4).run(6,{rise:-1.2}).run(1.5).land(26).soil(5).gate()
 // What a car has to survive before it may leave the garage.
 const crashTest=()=>pen({x:106,z:57,a:EAST,w:3.3,skin:skins.lab,seed:32}).pace(3)
  .gate().soil(3).climb(2.6,34).run(2.6).gate()
