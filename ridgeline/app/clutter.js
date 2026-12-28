@@ -156,7 +156,7 @@ export function leverAt(time){const t=time%ROUND;return t<UP?easing((t-DOWN)/.7)
 // Height of the bread over where it rests, and how far it has turned over.
 export function breadAt(time,i=0){
  const t=time%ROUND-UP-i*.05
- if(t<0)return {y:-1.75*leverAt(time),tilt:0}
+ if(t<0)return {y:-1.75*leverAt(time-i*.05),tilt:0}
  // Off the springs, up in the air and back, then a small bounce.
  const air=.95,f=t/air
  if(f<1)return {y:1.75*(f-1)+12*f*(1-f),tilt:.5*sin(f*PI)*(i?-1:1)}
