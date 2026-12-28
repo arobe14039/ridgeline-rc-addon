@@ -1,5 +1,6 @@
 // Keeps this device and the player's account in step: builds, best times and a
 // few settings. What is kept, and which of two values wins, is in saves.js.
+import {events} from './trials.js'
 import {MAX_SAVE,kept,savable,slim} from './saves.js'
 const NOTE='ridgeline.account'
 // Enough to see a change. Times are long, but start with what matters.
@@ -18,6 +19,9 @@ export function createSync({post,store=localStorage}){
    if(key.startsWith('trial:'))try{
      const run=JSON.parse(value),here=JSON.parse(store.getItem(key))
      if(here?.path&&here.time===run.time&&here.version===run.version)return
+     // Nor does one from another layout ever replace a time that counts here.
+     const now=events.find(e=>String(e.id)===key.split(':')[1])?.version
+     if(here?.version===now&&run.version!==now)return
    }catch{}
    try{store.setItem(key,value)}catch{}
  }

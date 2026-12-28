@@ -1,9 +1,9 @@
 // Trial HUD, start line and ghost cars. Rules and storage are in trials.js.
 import * as T from './node_modules/three/build/three.module.js'
-import {events,Lap,Watch,restart,FAULT,medalOf,goalOf,paceOf,loadBest,saveBest,ghostAt,clock,gap,RATE} from './trials.js'
+import {events,Lap,Watch,restart,FAULT,medalOf,goalOf,paceOf,loadBest,saveBest,outdated,ghostAt,clock,gap,RATE} from './trials.js'
 import {createGates} from './gates.js'
 import {byCourse} from './stages.js'
-import {isWild} from './tuning.js'
+import {counts} from './tuning.js'
 import {createHoops} from './airfield.js'
 import {Rush} from './airrace.js'
 import {drawBoard} from './times.js'
@@ -54,8 +54,9 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause}){
    else if(lap.missed)say(event.ring?'Missed a ring. Follow the arrow back':event.offroad?'Missed a checkpoint. Go back for it':'Missed a checkpoint. Go back or retry','bad')
    else say('')
  }
+ let vehicleId=''
  function record(){
-   const parts=[best?'BEST '+clock(best.time)+(event.offroad?' '+medalOf(event,best).toUpperCase():''):'NO BEST YET']
+   const old=!best&&outdated(localStorage,storage,event.id,vehicleId),parts=[best?'BEST '+clock(best.time)+(event.offroad?' '+medalOf(event,best).toUpperCase():''):old?'NEW LAYOUT · OLD BEST '+clock(old):'NO BEST YET']
    // Lined up at the start, the medal to go for.
    const goal=event.offroad&&!lap.running&&!lap.done&&goalOf(event,best)
    if(goal)parts.push(goal[0].toUpperCase()+' '+Math.floor(goal[1]/60)+':'+String(goal[1]%60).padStart(2,'0'))
@@ -106,6 +107,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause}){
    event=next
    lap=new Lap(event,dt);watch=event.offroad?new Watch(event):null;byCourse[event.course]?.reset();rush=event.ring?new Rush(event):null
    best=loadBest(localStorage,storage,event.id,sim.model.id)
+   vehicleId=sim.model.id
    dress(OWN,sim.model.id,best)
    hud.hidden=false
    label.textContent=event.offroad?(event.name+' · '+event.grade).toUpperCase():event.ring?'RING TRIAL':'TIME TRIAL'
@@ -117,7 +119,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause}){
    lap=event=rush=watch=offer=null;$('trialMedal').hidden=true
    gates.rest()
    removeGhost(OWN)
-   hud.hidden=true
+   hud.hidden=true;occupy(false)
    label.textContent=free
  }
  async function refresh(id){
@@ -132,6 +134,12 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause}){
  function update(){
    for(const id of fastest.keys())refresh(id)
    if(lap&&(boardTime>0||!lap.running))board(boardTime)
+ }
+ // While a run is timed or its result shows, an update of the page waits.
+ function occupy(on){
+   if((hud.dataset.busy==='1')===on)return
+   hud.dataset.busy=on?'1':''
+   if(!on)window.checkBuild?.()
  }
  // Call once a course is on screen. A race has the start line but no ghosts.
  function roam(course,scene,ground,racing=false){
@@ -205,7 +213,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause}){
      const {finished}=lap,old=best
      const clean=event.offroad?(finished.faults?faultsOf(finished.faults):'No faults')+' · ':'',once=event.offroad||event.ring,first=once?'First run ':'First lap '
      // Laps with one of the wild garage motors are for fun only.
-     if(isWild(sim.model.settings))say(clean+(once?'Run ':'Lap ')+clock(finished.time)+' · not saved with this motor','good',6)
+     if(!counts(event,sim.model.settings))say(clean+(once?'Run ':'Lap ')+clock(finished.time)+' · not saved with this motor','good',6)
      else if(!old||finished.time<old.time){
        best={...finished,build:[...sim.model.settings]}
        const kept=saveBest(localStorage,storage,event.id,sim.model.id,best)
@@ -279,6 +287,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause}){
    const eye=cam.position
    drawHoops(sim,elapsed,cam,race)
    if(lap){
+     occupy(lap.running||boardTime>0)
      $('trialTime').textContent=clock(lap.total);pace()
      if(flash>0&&(flash-=elapsed)<=0)idle()
      if(boardTime>0&&(boardTime-=elapsed)<=0)board()
@@ -298,7 +307,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause}){
  // Hoops, gate pointers and ghosts first show in the middle of a drive.
  const samples=()=>[...hoops.samples(),...gates.samples(),new T.Mesh(line.geometry,shell(false))]
  return {samples,begin,exit,update,moved,respawn,step,draw,roam,bend:(movers,dt)=>gates.bend(movers,dt),
-   best:(id,vehicle)=>loadBest(localStorage,storage,id,vehicle),fastest:id=>fastest.get(id),
+   best:(id,vehicle)=>loadBest(localStorage,storage,id,vehicle),outdated:(id,vehicle)=>outdated(localStorage,storage,id,vehicle),fastest:id=>fastest.get(id),
    get ghosts(){return [...ghosts.values()].filter(g=>g.p?.visible).map(g=>g.p.position)},
    get flown(){return lap?.running?lap.next:0},get event(){return event},get active(){return !!lap},
    // Where the driver may go on to from the finish.
