@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.176.0
+
+**Nothing turns to glass in front of the camera any more**, the first step of a round over every model in the game
+
+- Toys, boxes, balls and other things nearer to you than your vehicle stay solid and sharp. They used to be blurred, or full of small holes, so that you saw through them.
+- Leaves and bushes between you and your vehicle fold out of the way as a whole. The dark balls inside the Backyard's bushes are gone.
+- Fixed: a tin can on Red Rock Pass stood buried in steep sand.
+
 ## 1.177.0
 
 **Big arrows in the plane rings.**

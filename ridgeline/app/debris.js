@@ -54,19 +54,20 @@ export function bend(s,movers,dt,down=false,out){
 export const lens={value:0}
 // For instanced plants. Each one shrinks to its root as a whole, so nothing on
 // screen is ever half there. Solid things never go: they stay as they are.
-export function foldAway(m){
+// `round` is the radius of a bulky one at scale 1: it goes once its side is in the way.
+export function foldAway(m,round=0){
  if(!m.isMeshStandardMaterial||m.customProgramCacheKey().startsWith('folds'))return m
  const before=Object.hasOwn(m,'onBeforeCompile')?m.onBeforeCompile:null,key=before?m.customProgramCacheKey():''
  m.onBeforeCompile=(s,gl)=>{
    before?.call(m,s,gl)
    s.uniforms.lens=lens
    s.vertexShader='uniform float lens;\n'+s.vertexShader.replace('#include <project_vertex>',`#ifdef USE_INSTANCING
-     {vec3 root=(modelViewMatrix*instanceMatrix[3]).xyz;float reach=lens*1.55;
-      transformed*=1.-(1.-smoothstep(reach*.86,reach,-root.z))*(1.-smoothstep(2.2,3.2,length(root.xy)));}
+     {vec3 root=(modelViewMatrix*instanceMatrix[3]).xyz;float reach=lens*1.55,wide=length(instanceMatrix[0].xyz)*${round.toFixed(2)};
+      transformed*=1.-(1.-smoothstep(reach*.86,reach,-root.z-wide))*(1.-smoothstep(2.2,3.2,length(root.xy)-wide));}
      #endif
      #include <project_vertex>`)
  }
- m.customProgramCacheKey=()=>'folds'+key
+ m.customProgramCacheKey=()=>'folds'+round+key
  return m
 }
 
