@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.221.1
+
+- Proving Ground: the oil jug and the bucket under the camper van are solid exactly where they are drawn.
+
 ## 1.221.0
 
 **Summit 01 is gone**
