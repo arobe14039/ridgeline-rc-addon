@@ -14,6 +14,8 @@ import {airClock} from './clutter.js'
 import {trafficCone} from './pantry.js'
 import {trackKit} from './trackkit.js'
 import {stumpOf,castle,compost,sunflowers,grill} from './gardenprops.js'
+import {picnic,washing} from './gardentable.js'
+import {treehouse,bubbles} from './treehouse.js'
 import {layout,sections,sectionAt,stump} from './gardenprix.js'
 const {abs,min,max,sin,cos,hypot,PI,floor,round,sqrt,atan2,exp}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),ease=x=>clamp(x)**2*(3-2*clamp(x))
@@ -378,6 +380,10 @@ export function* gardenSteps(loose){
    scans.get(name)?.push(o)??scans.set(name,[o])
    return true
  }
+ picnic({kit,scene,layout,terrain,from:156,to:194,moving})
+ washing({kit,scene,layout,terrain,time:clock,moving})
+ treehouse({kit,scene,layout,terrain,...trees[0],moving})
+ bubbles({kit,scene,layout,terrain,distance:30,moving})
  const {signal,crew}=landmarks({kit,place,surfaces,timber,board,log,bark,earth,sand,moving})
  yield
  // Beds of flowers, ferns under the trees, weeds in the lawn.
@@ -654,7 +660,7 @@ function landmarks({kit,place,timber,board,log,bark,earth,sand,moving}){
  chevrons({ink:'#17191c',paper:'#ffc22e',back:timber[1],out:2.3,size:3})
  const post=(a,top)=>{const y=terrain(a.x,a.z);rod(timber[0],[a.x,y-.5,a.z],[a.x,top+.4,a.z],.26,.2,10)}
  const colors=[0xef5f1c,0xf6efe0,0x1f5f8c,0xffc22e,0x24282c]
- pennants([[22,15],[46,15],[178,15],[306,15],[422,15],[552,16],[612,15],[636,15],[740,15],[788,15]],{colors,time:clock,string,post,high:12})
+ pennants([[22,15],[46,15],[306,15],[552,16],[612,15],[636,15],[740,15],[788,15]],{colors,time:clock,string,post,high:12})
  // Feather flags at the jumps.
  {
    const list=[];for(const d of [283,295,440,456,484,516])for(const s of [-1,1]){const {p}=beside(d);list.push([d,s*((s>0?p.right:p.left)+2.2)])}
@@ -677,22 +683,8 @@ function landmarks({kit,place,timber,board,log,bark,earth,sand,moving}){
    halos(scene,flames,{size:5,strength:.55})
  }
 
- // ---- A gate of cardboard boxes, and boxes that stand about
+ // ---- Cardboard boxes that stand about
  {
-   const d=151,{p}=beside(d),y0=level(p,0),tops=[]
-   for(const s of [-1,1]){
-     const wall=s>0?p.right:p.left,at=beside(d,s*(wall+3.6)),y=terrain(at.x,at.z)-.3;claim(at.x,at.z,3.4)
-     let top=carton(at.x,y,at.z,5.4,y0+4.4-y,5,at.turn,{print:s>0?0:1});top=carton(at.x+.2,top,at.z,4.6,4,4.4,at.turn+s*.1,{print:s>0?2:0});tops.push(top)
-   }
-   // One long flattened box across the road, held with tape and painted.
-   const wide=p.left+p.right+13,mid=beside(d,(p.right-p.left)/2),y=max(...tops),sign=mat(0xffffff,{roughness:.88,map:paint(2048,256,(c,w,h)=>{
-     c.fillStyle='#c5955f';c.fillRect(0,0,w,h);c.fillStyle='#a8794516';for(let i=0;i<w;i+=20)c.fillRect(i,0,10,h)
-     c.fillStyle='#4a2f1c';c.textAlign='center';c.textBaseline='middle';c.font='800 170px B, sans-serif';c.fillText('BOX GATE',w/2,h/2+8)
-     c.strokeStyle='#f4b92e';c.lineWidth=40;c.lineJoin='round';for(const s of [-1,1])for(let i=0;i<3;i++){const x=w/2+s*(480+i*120);c.beginPath();c.moveTo(x-s*36,h/2-70);c.lineTo(x+s*36,h/2);c.lineTo(x-s*36,h/2+70);c.stroke()}
-     c.fillStyle='#2f78c4';for(const x of [70,w-130])c.fillRect(x,0,60,h)
-   })})
-   box(mat(0xb98a57,{roughness:.9}),mid.x,y+1.5,mid.z,wide,3.2,.5,.05,0,mid.turn,.012)
-   for(const s of [-1,1])add(new T.PlaneGeometry(wide-.2,3),sign,mid.x+sin(mid.turn)*s*.27,y+1.5,mid.z+cos(mid.turn)*s*.27,0,mid.turn+(s<0?PI:0),s*.012)
    // Stacks beside the road: [distance, side, further out].
    for(const [k,[d,s,out]] of [[-22,-1,5],[70,1,5],[196,-1,6],[300,1,6],[408,1,5],[486,-1,6],[548,1,5],[616,-1,6],[786,1,6]].entries()){
      const {p}=beside(d),v=beside(d,s*((s>0?p.right:p.left)+out));if(free(v.x,v.z)<1.5)continue
