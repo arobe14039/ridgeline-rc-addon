@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.249.0
+
+- The rods of the Pizza Run banner no longer cover the edges of its cloth.
+
 ## 1.248.0
 
 **Lighter rooms**
