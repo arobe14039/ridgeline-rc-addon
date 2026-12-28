@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.0.1
+
+**Keys that did nothing now work.**
+
+- Two players on one keyboard: the camera key (.) and the gear key (,) of player two never worked, although the menu lists them.
+- The letter keys drive on Russian, Greek and other keyboards too.
+- A browser shortcut, such as Ctrl or Cmd with S, no longer drives the car. On a Mac it could keep driving by itself afterwards.
+- The Rescue menu tells player two how to let go of a cable.
+
 ## 1.128.1
 
 **The Toybox Grand Prix shows its picture.**

@@ -1570,6 +1570,7 @@ function rescuePane(pane){
  info.id='info'
  info.textContent=activePad!==null?'Hold D-pad up or down to reel in or pay out. RB detaches.'
   :document.body.classList.contains('touch')?'Pick an orange anchor or offer a tow. Tap Detach when you are free.'
+  :guest?'Pick an orange anchor or offer a tow. Buttons on your side reel in, pay out and let go.'
   :'Pick an orange anchor or offer a tow. Hold Q or F to reel in or pay out. T detaches.'
  section(pane,'',[button('Recover',act(()=>recover()),{icon:'recover'}),button('Back to camp',act(()=>recover(true)),{icon:'camp'})])
  rescue.menu(pane,sim,states,course)
