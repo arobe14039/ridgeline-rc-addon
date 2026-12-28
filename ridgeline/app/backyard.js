@@ -577,7 +577,7 @@ export function* backyardSteps(props){
          if(muddy)muck.value=min(1,muck.value+dt*(.012+energy*.11)*(.5+depth))
          else muck.value=max(0,muck.value-dt*(.08+energy*.16))
        }
-       if(whole(i+time*(2+min(9,pace*1.7)))%rig.wheels.length===0&&time-(rig.ringed??-9)>.5/(1+pace*.9)){rig.ringed=time;ripple(hub.x,hub.z,min(1,.25+energy*.7))}
+       if(whole(i+time*(2+min(9,pace*1.7)))%rig.wheels.length===0&&abs(time-(rig.ringed??-9))>.5/(1+pace*.9)){rig.ringed=time;ripple(hub.x,hub.z,min(1,.25+energy*.7))}
        const want=energy*density.value*dt*(own?62:24)
        for(let n=whole(want+rand());n>0;n--){
          const s=rand()*2-1,spin=own?sim.wheels[i].speed:pace,c=cos(sim.yaw),q=sin(sim.yaw)
