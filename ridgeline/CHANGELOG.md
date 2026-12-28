@@ -1,5 +1,14 @@
 # Changelog
 
+## next
+
+**Race lobbies hold up better when somebody drops out.**
+
+- When the last driver who is not ready leaves the lobby or the results, the race goes on for the others. Before, everyone had to press Ready again.
+- A short connection loss in the race lobby no longer throws away your car, its parts and your Ready.
+- Player two on the keyboard is told the right key, Backspace, to get back on the track.
+- In shared rooms, the newer vehicles push fruit, cans and books where their bumpers really are.
+
 ## 1.113.0
 
 **The Kitchen gets homemade cardboard jumps and paper windmills.**
