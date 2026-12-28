@@ -1,5 +1,13 @@
 # Changelog
 
+## 9.9.9
+
+**Calmer race camera at the start and finish**
+
+- The camera no longer shivers while it swings round your car in the countdown.
+- After the finish it glides on to the results. Before, it jumped to another side.
+- Beside an island it stays on its side when the car crosses over, and takes its time to the other side.
+
 ## 1.234.0
 
 **Race items hit the moment they touch you**

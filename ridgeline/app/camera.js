@@ -103,15 +103,17 @@ export function createCrane(){
 // moves a point clear of it. The lens eases over instead of being pushed.
 export function createNudge(){
  const push={x:{v:0},z:{v:0}},want={x:0,y:0,z:0},last={x:0,z:0}
- let x=0,z=0,way=0
+ let x=0,z=0,way=0,beside=false
  return {
-   // `off` is how far right of the middle the car is.
+   // `off` is how far right of the middle the car is. While the lens is beside an island
+   // it stays on its side, even if the car has crossed over behind it.
    place(at,car,off,aside,dt){
-     if(abs(off)>.5||!way)way=off<0?-1:1
-     want.x=at.x;want.y=at.y;want.z=at.z;aside(want,way)
-     const u=want.x-at.x,w=want.z-at.z
-     if(!(hypot(car.x-last.x,car.z-last.z)<3)){x=u;z=w;push.x.v=push.z.v=0}
-     else{x=settle(push.x,x,u,12,dt);z=settle(push.z,z,w,12,dt)}
+     if(!beside&&abs(off)>.5||!way)way=off<0?-1:1
+     want.x=at.x;want.y=at.y;want.z=at.z;beside=!!aside(want,way)
+     // The far side is a long way over, so it takes its time.
+     const u=want.x-at.x,w=want.z-at.z,rate=12-7*min(1,hypot(u-x,w-z)/3)
+     if(!(hypot(car.x-last.x,car.z-last.z)<3)){way=off<0?-1:1;x=u;z=w;push.x.v=push.z.v=0}
+     else{x=settle(push.x,x,u,rate,dt);z=settle(push.z,z,w,rate,dt)}
      last.x=car.x;last.z=car.z
      at.x+=x;at.z+=z
    }}
