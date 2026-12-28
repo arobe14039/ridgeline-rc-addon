@@ -24,7 +24,7 @@ import {mote} from './weather.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
-import {terrainPatches,tableWidth,tableDepth,tableCenter,books,cans,rollers,deck,paperHeight,surface,heightFieldGrid} from './tabletop.js'
+import {SUGAR,terrainPatches,tableWidth,tableDepth,tableCenter,books,cans,rollers,deck,paperHeight,surface,heightFieldGrid} from './tabletop.js'
 const {abs,max,sin,cos,hypot,PI}=Math
 export function buildKitchen(){
  const scene=new T.Scene()
@@ -308,7 +308,13 @@ export function buildKitchen(){
    box(block,0,h/2,0,w,h,d,h*.035)
    for(const s of [0,1]){const g=new T.PlaneGeometry(w*.86,h*.92),uv=g.attributes.uv;for(let i=0;i<4;i++)uv.setX(i,(tint+uv.getX(i))/5);add(g,faces,0,h/2,(s?-1:1)*(d/2+.004),0,s*PI)}
  }
- const models={domino,placard,flag:({tint})=>flag(0,0,0,tint?yellow:red),cone:trafficCone({add,mat,paint,rand}),egg}
+ // Sugar cubes: pressed grains, worn round at the edges.
+ const grains=paint(256,256,(c,w,h)=>{
+   c.fillStyle='#f3ece2';c.fillRect(0,0,w,h)
+   for(let i=0;i<5200;i++){const s=1+rand()*3;c.fillStyle=['#ffffff','#fffaf0','#ddd0cf','#cdbfc9'][i%4];c.globalAlpha=.35+rand()*.5;c.fillRect(rand()*w,rand()*h,s,s)}
+   c.globalAlpha=1
+ }),sweet=mat(0xffffff,{map:grains,bumpMap:grains,bumpScale:.6,roughness:.55}),cube=()=>box(sweet,0,SUGAR/2,0,SUGAR,SUGAR,SUGAR,.09)
+ const models={domino,sugar:cube,placard,flag:({tint})=>flag(0,0,0,tint?yellow:red),cone:trafficCone({add,mat,paint,rand}),egg}
  const scanned=dressOffroad({scene,image,loose:debris[1].filter(o=>o.scan),box,cylinder,add,mat,ring,shade})
  const drawn=drawDebris(scene,debris[1].filter(o=>!o.scan&&!o.larder),spec=>piece(()=>models[spec.kind](spec)))
  const goods=larder.loose(debris[1].filter(o=>o.larder),solid)
