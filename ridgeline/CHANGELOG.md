@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.241.0
+
+**Red Rock Canyon Run: no speed pads in the shortcut.**
+
+- The Stamp Mill tunnel has no boost pads any more. Its loose ore no longer slows you down either: it is short, and the iron stamps are the risk.
+
 ## 1.240.0
 
 **Two new offroad trials on Red Rock Pass**, both in Geyser Basin, with times, ghosts, leaderboards and medals.
