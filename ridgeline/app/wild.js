@@ -1,11 +1,12 @@
 // Where Red Rock Pass's boulders, trees, bushes and camp stand. Plan only:
 // desert.js draws it, props.js makes the hard ones solid, tests check it.
-import {wash,openLane,offWorld,jumpGap,places} from './world.js'
+import {wash,openLane,offWest,jumpGap,places} from './world.js'
 import {archAt,spring,springGap,camper,camperAt,camperPosts} from './landmarks.js'
 import {bellPosts,bellBeams,summits} from './bells.js'
 import {anchors} from './shared.js'
 import {beside as offTrial} from './stages.js'
 import {rallyGap,rallyHalf,rallyPosts} from './rally.js'
+import {prism,basinRoom,standsSolid} from './basin.js'
 import {runways,RUNWAY,flights} from './rings.js'
 import {lies} from './lying.js'
 import {desertPlaced} from './standing.js'
@@ -13,7 +14,7 @@ const {hypot,abs,sin,cos,floor,max,min,PI}=Math
 // How much free ground lies around a spot: washes, climbs, the rally road,
 // trials, winch points, runways and the lap around camp all count.
 export function roomAt(x,z){
- if(offWorld(x,z,8))return -1
+ if(offWest(x,z,8))return -1
  let room=min(jumpGap(x,z)-2.5,z>104?rallyGap(x,z)-rallyHalf-1.4:rallyGap(x,z)-rallyHalf,z>104?9:openLane(x,z)-1.6,z>104?9:wash(x,z)-2.6)
  room=min(room,springGap(x,z)-1.6)
  room=min(room,hypot(x,z)-7,abs(hypot(x,z)-14)-2.4)
@@ -46,7 +47,8 @@ export const fire={x:camp.x,z:camp.z}
 // What can be heard where it stands: water at the spring, the fire, insects in the heat.
 export const wildSounds=[
  {x:spring.x,z:spring.z,sound:'creek',reach:30,level:.45},{x:fire.x,z:fire.z,sound:'fire',reach:30,level:.45},
- {x:58,z:40,sound:'cicadas',reach:52,level:.16},{x:-58,z:-22,sound:'cicadas',reach:52,level:.16},{x:30,z:168,sound:'cicadas',reach:56,level:.16}
+ {x:58,z:40,sound:'cicadas',reach:52,level:.16},{x:-58,z:-22,sound:'cicadas',reach:52,level:.16},{x:30,z:168,sound:'cicadas',reach:56,level:.16},
+ {x:prism.x,z:prism.z,sound:'creek',reach:26,level:.4},{x:205,z:56,sound:'cicadas',reach:46,level:.14},{x:212,z:-10,sound:'cicadas',reach:46,level:.14}
 ]
 // Poles for the string lights, the signpost by the start and paper windmills
 // beside the jumps, all [x, z, radius, height]. Drawn by outpost.js.
@@ -65,13 +67,17 @@ const gates=flights.filter(f=>f.course===0).flatMap(f=>f.gates)
 // starts again after a crash has no time to go round.
 const lanes=flights.filter(f=>f.course===0).flatMap(f=>f.path)
 export const inTheWay=(x,z,r,top)=>lanes.some(([u,y,v])=>y-1.8<top&&hypot(u-x,v-z)<r+3.2)
-export function plan(ground){
- let seed=9137
+// The two parts of the desert, each with its own dice and how much grows there.
+const oldArea={seed:9137,old:true,roomAt,box:[-92,184,-92,278],boulders:78,trees:64,bushes:190,patches:22,logs:12,gear:9}
+export const basinArea={seed:7723,roomAt:(x,z)=>{const room=basinRoom(x,z);return room>0?min(room,offTrial(0,x,z)-1):room},box:[116,126,-86,196],boulders:46,trees:44,bushes:120,patches:12,logs:7,gear:5}
+// Everything that stands on a ground from worldSteps().
+export const plan=ground=>ground.planned
+export function scatter(ground,where=oldArea){
+ const {roomAt,box,old}=where
+ let seed=where.seed
  const rand=()=>(seed=seed*16807%2147483647)/2147483647
  const things=[],posts=[],taken=[]
- // `posts` keep the ways open: round, and roughly as large as each thing. `fixed`
- // are the ones that are solid just like that.
- const fixed=[...poles,signpost,...pinwheels,...bellPosts]
+ // `posts` keep the ways open: round, and roughly as large as each thing.
  const slope=(x,z,e)=>max(abs(ground(x+e,z)-ground(x-e,z)),abs(ground(x,z+e)-ground(x,z-e)))/(2*e)
  // Planes come in low through the rings, whatever stands below.
  const free=(x,z,r)=>taken.every(([u,v,q])=>hypot(u-x,v-z)>r+q)&&(r<1||gates.every(g=>hypot(g.x-x,g.z-z)>r*.6+4||(g.y??0)-ground(x,z)>13))
@@ -94,7 +100,7 @@ export function plan(ground){
    }
    return best
  }
- {
+ if(old){
    const c=cos(camp.turn),k=sin(camp.turn)
    for(const [scan,u,v,s,a,r,h,up=0] of gear){
      const x=camp.x+u*c+v*k,z=camp.z+v*c-u*k
@@ -104,30 +110,29 @@ export function plan(ground){
    taken.push([camp.x,camp.z,8.5])
    for(const [scan,x,z,s,a,r,h] of service){put(scan,x,z,s,a,{y:foot(x,z,r)-.05,tint:scan==='barrel'?0xd9662e:undefined});posts.push([x,z,r,h]);taken.push([x,z,r+2])}
  }
- for(const [x,z,r,h] of [...poles,signpost,...pinwheels]){posts.push([x,z,r,h]);taken.push([x,z,1.6])}
+ if(old)for(const [x,z,r,h] of [...poles,signpost,...pinwheels]){posts.push([x,z,r,h]);taken.push([x,z,1.6])}
  // The landmarks, and nothing in front of the camper's door.
- for(const post of camperPosts)posts.push(post)
- for(const post of bellPosts)posts.push(post)
+ if(old)posts.push(...camperPosts,...bellPosts)
  for(const {x,z} of summits)taken.push([x,z,4.4])
  for(const u of [-4,0,4])for(const v of [0,5])taken.push([...camperAt(u,v),4])
  for(let t=0;t<=1;t+=.05){const p=archAt(t);if(p.y<7)taken.push([p.x,p.z,p.r+1.2])}
  const pick=list=>list[floor(rand()*list.length)]
- const area=()=>[rand()*184-92,rand()*278-92]
+ const area=()=>[rand()*box[1]+box[0],rand()*box[3]+box[2]]
  // Green round the spring, thicker on the side away from the trail.
- for(let i=0;i<46;i++){
+ if(old)for(let i=0;i<46;i++){
    const a=i*2.4,d=spring.r*1.02+.7+rand()*2.6,x=spring.x+cos(a)*d,z=spring.z+sin(a)*d
    if(springGap(x,z)<.35||sin(a-2.4)>.72)continue
    const [name,lo,hi]=pick([['heliophila',2,2.9],['othonna',2.6,3.8],['iceplant',1.7,2.4],['succulentB',1.8,2.6],['scrubA',3.4,4.6],['gazaniaA',2.1,2.8]])
    put(name,x,z,lo+rand()*(hi-lo),rand()*7,{y:foot(x,z,.35)-.06})
  }
- for(const [a,s] of [[-.5,8.6],[.35,6.8],[-1.5,7.4]]){const x=spring.x+cos(a)*8.6,z=spring.z+sin(a)*8.6;put('quiverB',x,z,s,a*3,{y:foot(x,z,.08*s)-.03*s});posts.push([x,z,.075*s,.6*s]);taken.push([x,z,1.6])}
+ if(old)for(const [a,s] of [[-.5,8.6],[.35,6.8],[-1.5,7.4]]){const x=spring.x+cos(a)*8.6,z=spring.z+sin(a)*8.6;put('quiverB',x,z,s,a*3,{y:foot(x,z,.08*s)-.03*s});posts.push([x,z,.075*s,.6*s]);taken.push([x,z,1.6])}
  // Boulders first: they lie where rock would fall, at the foot of a slope.
- for(let i=0,n=0;i<3000&&n<78;i++){
+ for(let i=0,n=0;i<3000&&n<where.boulders;i++){
    const [x,z]=area(),name=pick(['pillars','block','block','lump','lump']),k=kinds[name],s=k.s[0]+rand()*(k.s[1]-k.s[0]),r=k.r*s
    if(roomAt(x,z)<r+2||!free(x,z,s*.6+1.5)||slope(x,z,s*.4)>.42)continue
    const a=rand()*7
    // Left out after the dice are thrown, so that everything else keeps its place.
-   const skip=inTheWay(x,z,name==='pillars'?s*.47:r,ground(x,z)+k.h*s)||steep(x,z,s*.4,s*.22)
+   const skip=inTheWay(x,z,name==='pillars'?s*.47:r,ground(x,z)+k.h*s)||steep(x,z,s*.4,old?s*.22:s*.16)
    if(!skip)put(name,x,z,s,a,{y:(ground(x,z)+foot(x,z,s*.4))/2-k.sink*s,...settle(x,z,s*.4)})
    // The pillars stand in a row, so they need more than one post.
    if(skip);else if(name==='pillars')for(const t of [-1,0,1])posts.push([x+cos(a)*t*s*.3,z-sin(a)*t*s*.3,.17*s,k.h*s])
@@ -138,7 +143,7 @@ export function plan(ground){
    // Bushes and pebbles gather in its lee.
    for(let j=0;j<3;j++){const b=rand()*7,d=s*.5+.5+rand()*1.4;bush(x+cos(b)*d,z+sin(b)*d)}
  }
- for(let i=0,n=0;i<4000&&n<64;i++){
+ for(let i=0,n=0;i<4000&&n<where.trees;i++){
    const [x,z]=area(),name=rand()<.52?'quiverA':'quiverB',k=kinds[name],s=k.s[0]+rand()*(k.s[1]-k.s[0])
    if(roomAt(x,z)<(name==='quiverB'?4.5:2.4)||!free(x,z,5)||slope(x,z,1)>.38)continue
    const a=rand()*7
@@ -147,24 +152,24 @@ export function plan(ground){
    for(let j=0;j<2;j++){const b=rand()*7,d=1.6+rand()*2.4,u=x+cos(b)*d,v=z+sin(b)*d;const name=rand()<.5?'branch':'branchB',s=1.6+rand()*1.2,turn=rand()*7;rand();rand();if(!steep(u,v,s*.4,.7))put(name,u,v,s,turn,{y:foot(u,v,s*.3)-.015*s})}
  }
  function bush(x,z){
-   if(offWorld(x,z,9)||roomAt(x,z)<.6||slope(x,z,.6)>.75||!free(x,z,.3))return
+   if(old&&offWest(x,z,9)||roomAt(x,z)<.6||slope(x,z,.6)>.75||!free(x,z,.3))return
    const [name,lo,hi]=pick([['rooibosA',2.6,3.9],['rooibosB',1.8,2.8],['rooibosC',1.1,1.7],['rooibosC',1.1,1.7],['succulentA',1.2,1.9],['succulentB',1.6,2.3],['scrubA',3.6,5],['scrubB',3.6,5.2],['heliophila',1.7,2.5],['othonna',2.8,4.4]])
    put(name,x,z,lo+rand()*(hi-lo),rand()*7,{y:foot(x,z,.35)-.05})
  }
  // Low plants in loose groups. Bare ground between them reads as desert.
- for(let i=0;i<190;i++){
+ for(let i=0;i<where.bushes;i++){
    const [x,z]=area(),n=2+floor(rand()*5),wide=1.6+rand()*3.4
    for(let j=0;j<n;j++){const b=rand()*7,d=wide*Math.sqrt(rand());bush(x+cos(b)*d,z+sin(b)*d)}
  }
  // Gazanias and iceplant after rain, a few big patches rather than sprinkles.
- for(let i=0,n=0;i<900&&n<22;i++){
+ for(let i=0,n=0;i<900&&n<where.patches;i++){
    const [x,z]=area()
    if(roomAt(x,z)<3||!free(x,z,3)||slope(x,z,2)>.4)continue
    for(let j=0,m=8+floor(rand()*9);j<m;j++){const b=j*2.4,d=Math.sqrt(j)*.95,u=x+cos(b)*d,v=z+sin(b)*d;if(roomAt(u,v)>.6&&free(u,v,.4)){const flower=j%4;put(flower===3?'iceplant':flower?'gazaniaC':'gazaniaA',u,v,flower===3?1.7+rand()*.6:flower?1.3+rand()*.7:2+rand()*.8,rand()*7,{y:foot(u,v,.2)-.05})}}
    taken.push([x,z,2.5]);n++
  }
  // Fallen trees.
- for(let i=0,n=0;i<2500&&n<12;i++){
+ for(let i=0,n=0;i<2500&&n<where.logs;i++){
    const [x,z]=area(),s=7+rand()*4
    if(roomAt(x,z)<s*.5+1.4||!free(x,z,s*.5+1)||slope(x,z,s*.4)>.2)continue
    rand()
@@ -174,7 +179,7 @@ export function plan(ground){
    taken.push([x,z,s*.5]);n++
  }
  // Gear left beside the trails: crates and a drum in the club's colors.
- for(let i=0,n=0;i<3000&&n<9;i++){
+ for(let i=0,n=0;i<3000&&n<where.gear;i++){
    const [x,z]=area(),a=rand()*7,c=cos(a),k=sin(a),at=(u,v)=>[x+u*c+v*k,z+v*c-u*k]
    if(roomAt(x,z)<4.4||!free(x,z,4)||slope(x,z,2)>.16||steep(x,z,3.4,.7))continue
    const [colorA,colorB,drum]=pick([[0x7fc4bd,0xf2ddb0,0xd9662e],[0xf0a070,0x7fc4bd,0xf0e2c0],[0xf2ddb0,0xf0a070,0x3f918a]])
@@ -186,7 +191,10 @@ export function plan(ground){
    if(ground(g,h)-foot(g,h,.3)<.5)put('oldcan',g,h,.75,a,{y:foot(g,h,.3)-sunk.oldcan})
    taken.push([x,z,4.5]);n++
  }
- // What is really solid: the shapes that are drawn, and the poles.
- const solid=[...fixed,...signs(ground),...bellBeams(ground),...desertPlaced({scan:'camper',...camper,s:1}),...things.flatMap(o=>desertPlaced(o,lies(o.scan)))]
+ return {things,posts}
+}
+// What is really solid: the shapes that are drawn, and the poles that are round anyway.
+export function stand(ground,{things,posts}){
+ const solid=[...poles,signpost,...pinwheels,...bellPosts,...signs(ground),...bellBeams(ground),...standsSolid(ground),...desertPlaced({scan:'camper',...camper,s:1}),...things.flatMap(o=>desertPlaced(o,lies(o.scan)))]
  return {things,posts,solid}
 }
