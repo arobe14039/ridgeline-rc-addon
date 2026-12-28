@@ -7,7 +7,7 @@ import {raceCourses} from './racecourses.js'
 import {raceFlight,airGrid,airProgress} from './airrace.js'
 import {vehicles} from './models.js'
 import {tune,slots} from './tuning.js'
-import {validSetup,raceBias} from './raceparts.js'
+import {validSetup,raceBias,WORTH,ZEST} from './raceparts.js'
 export {validSetup,raceBias}
 const {hypot,sqrt,floor,sin,cos,atan2,min,max,abs,round}=Math
 const clamp=(x,l,h)=>max(l,min(h,x))
@@ -176,10 +176,21 @@ export function raceTune(model,parts){
  // The slower cars catch up more than half of what they lack, so
  // that any of them can win.
  else drive.high=max(drive.high,FAST-(FAST-drive.high)*.45)
- drive.high*=1+speed/100
- drive.thrust*=1+launch/100
- drive.grip*=1+grip/100
- return Object.freeze({...tuned,eager:false,drive})
+ // The climb to top speed: the pull fades on the way, and every vehicle climbs alike.
+ drive.ease=CLIMB
+ drive.thrust*=PULL[model.base?.id??model.id]??1
+ drive.high*=1+speed*WORTH[0]/100
+ drive.thrust*=1+launch*WORTH[1]/100
+ // As in the best kart games, a quick launch also makes every boost last longer.
+ drive.zest=1+launch*ZEST/100
+ // Grip in a race is how tight a bend the car takes, plain or in a drift: kart.js.
+ drive.turn=1+grip*WORTH[2]/100
+ // `kart`: kart.js looks after its landings.
+ return Object.freeze({...tuned,eager:false,kart:true,drive})
 }
+const CLIMB=.5
+// Measured so that cars and trucks take about 1.65 s to 90% of their top speed. The
+// bike takes 1.8: with more pull it falls over.
+const PULL={'gymkhana-sti':.973,'apex-27':1.09,'mg-midget-1972':1.145,'skitter-8':.95,'clay-comet':.95,'kdx200-1987':1.3,'summit-01':.97,'cj5-1976':.967,'scx30-k10':.967,'sportsman-570':.805,'scx30-rubicon':.967,'tall-order':.686,'cragjack':.667,'dust-baron':.705}
 const FAST=17.8
 const RACE={high:17.5,thrust:1.75,grip:1.12,fade:.0035}

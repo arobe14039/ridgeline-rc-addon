@@ -6,9 +6,11 @@ const {PI,sin,cos,abs,hypot,max}=Math
 
 // Upright discs that fill a toy, {x,z,r,y0,y1}, for solidField and debris.
 // tools/build-solids.mjs cuts them from the drawn model at its own size.
-export function placed(id,x,y,z,turn=0,k=1){
+export const placed=(id,...place)=>shaped(solidShapes[id],...place)
+// The same for a list of discs from another file.
+export function shaped(discs,x,y,z,turn=0,k=1){
  const c=cos(turn)*k,s=sin(turn)*k
- return solidShapes[id].map(([u,w,r,y0,y1])=>({x:x+u*c+w*s,z:z-u*s+w*c,r:r*k,y0:y+y0*k,y1:y+y1*k}))
+ return discs.map(([u,w,r,y0,y1])=>({x:x+u*c+w*s,z:z-u*s+w*c,r:r*k,y0:y+y0*k,y1:y+y1*k}))
 }
 
 // The same for what stands on Red Rock Pass, by the plan of wild.js. Something

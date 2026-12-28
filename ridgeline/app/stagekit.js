@@ -58,10 +58,11 @@ const shapes={
  // A round bar. `lengthwise` lies along the lane, the others across it.
  bar:o=>({reach:hypot(o.r,o.length/2),
    top:(x,z)=>{const u=across(o,x,z),t=along(o,x,z),[q,l]=o.lengthwise?[u,t]:[t,u];return abs(l)<=o.length/2&&abs(q)<o.r?o.y+sqrt(o.r*o.r-q*q):NONE},
-   low:()=>o.solid?NONE:o.y-o.r}),
+   low:()=>o.y-o.r}),
  rock:o=>({reach:o.r*1.25,
    top:(x,z)=>{const u=x-o.x,v=z-o.z;if(u*u+v*v>o.r*o.r*1.6)return NONE;const f=rockAt(o,u,v);return f>-.2*o.h?o.base+f:NONE},
-   low:()=>NONE}),
+   // One that lies on boards leaves the way under them open.
+   low:()=>o.base>o.floor+1?o.base-.2*o.h:NONE}),
  // A ring segment around x, z.
  arc:o=>({reach:o.r+o.w/2,
    top:(x,z)=>{const [u,q]=ringAt(o,x,z);return abs(u)<=o.w/2&&q>-1e-6&&q<1+1e-6?o.y+o.rise*q+lean(o,u,q):NONE},
@@ -71,7 +72,7 @@ const shapes={
    low:(x,z)=>o.y+formAt(o,across(o,x,z),along(o,x,z))-o.thick}),
  dome:o=>({reach:o.r,
    top:(x,z)=>{const d=hypot(x-o.x,z-o.z);return d<o.r&&d>=o.hole?o.y+domeAt(o,d):NONE},
-   low:()=>NONE}),
+   low:()=>o.y>o.floor+1?o.y-.1:NONE}),
  // A board on a pivot. It tips along the lane, or sideways when `rolls`.
  tip:o=>({reach:hypot(o.w,o.d)/2+.1,
    top:(x,z)=>{const u=across(o,x,z),t=along(o,x,z);return abs(u)<=o.w/2&&abs(t)<=o.d/2?o.y+(o.rolls?u:t)*tan(o.angle):NONE},
@@ -417,6 +418,27 @@ export function supports(pieces){
  return list
 }
 
+// Which leg a tall lane gets, by its height H: a carton, a tin, or a pole in a tin.
+export const isCarton=(H,i,o)=>H<1.9&&(i+(o.y1*7|0)+(o.x|0))%3===0
+export const poleOver=3
+// What a post is made of on this course, as upright discs [x, z, r, foot, top].
+// stagescape.js draws the same.
+export function postShape(course,p,y){
+ const discs=[],disc=(u,v,r,from,to)=>{
+   const a=p.leg?.a??0,c=cos(a),s=sin(a);if(min(to,p.clear)>from+.05)discs.push([p.x+u*c+v*s,p.z-u*s+v*c,r,from,min(to,p.clear)])
+ }
+ const block=(half,from,to)=>{disc(0,0,half,from,to);const r=half*.3,e=half-r;for(const u of [-1,1]){for(const v of [-1,1])disc(u*e,v*e,r,from,to);disc(u*half*.55,0,half*.45,from,to);disc(0,u*half*.55,half*.45,from,to)}}
+ const H=p.y1-y,foot=y-.3,indoors=course===1||course===2
+ if(p.swing){disc(0,0,indoors?.2:.2,foot,p.y1);if(indoors)disc(0,0,.8,foot,y+.15)}
+ else if(!p.leg)disc(0,0,[.12,.13,.15,.12,.09][course],foot,p.y1)
+ else if(course===2)block(.46,foot,p.y1)
+ else if(course!==1)disc(0,0,.17,foot,p.y1)
+ else if(isCarton(H,p.leg.i,{x:p.leg.x,y1:p.y1}))block(.7,foot,p.y1)
+ else if(H>poleOver){disc(0,0,.67,foot,y+2);disc(0,0,p.leg.rail?.24:.3,y+2,p.y1)}
+ else disc(0,0,.67,foot,p.y1)
+ return discs
+}
+
 // A banner over the first and the last gate, on a pole at each side.
 export const BANNER=4.9
 const archesOf=stages=>stages.filter(s=>s.gates?.length).flatMap(({gates})=>[gates[0],gates.at(-1)].map((g,i)=>{
@@ -449,7 +471,7 @@ export function createStage(stages,gripOf=()=>1.04){
    busy[(i+128)*SIZE+j+128]=1
  let away=false
  const near=(x,z)=>!away&&busy[(floor(x/CELL)+128)*SIZE+floor(z/CELL)+128]
- return {pieces,movers:[...tips,...lifts,...swings],swings,balls,get clock(){return clock},struck,covers,bed:groundwork(stages),posts:stages.flatMap(s=>supports(s.pieces)).flatMap(o=>[-1,1].map(s=>({x:o.x+s*reachOf(o)*o.c,z:o.z-s*reachOf(o)*o.s,y1:o.y1}))).map(p=>({...p,clear:min(p.y1,clearOf(stages,p))})).concat(arches.flatMap(o=>o.poles),swings.map(o=>({...o.post,y1:o.y+HANG,clear:o.y+HANG}))),arches,supports:stages.flatMap(s=>supports(s.pieces)),
+ return {pieces,movers:[...tips,...lifts,...swings],swings,balls,get clock(){return clock},struck,covers,bed:groundwork(stages),posts:stages.flatMap(s=>supports(s.pieces)).flatMap(o=>[-1,1].map(s=>({x:o.x+s*reachOf(o)*o.c,z:o.z-s*reachOf(o)*o.s,y1:o.y1,leg:{i:s>0?1:0,a:o.a,x:o.x,rail:o.rail}}))).map(p=>({...p,clear:min(p.y1,clearOf(stages,p))})).concat(arches.flatMap(o=>o.poles),swings.map(o=>({...o.post,y1:o.y+HANG,clear:o.y+HANG,swing:true}))),arches,supports:stages.flatMap(s=>supports(s.pieces)),
    top:(x,z,y,head)=>near(x,z)?covers.top(x,z,y,head):NONE,
    roof:(x,z,y,head)=>near(x,z)?covers.roof(x,z,y,head):Infinity,
    on(x,z){

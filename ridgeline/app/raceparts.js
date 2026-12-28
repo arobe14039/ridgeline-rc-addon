@@ -30,7 +30,12 @@ export const partsFor=base=>kits[kindOf(base)]
 export const namesFor=base=>[colors,...partsFor(base).map(list=>list.map(([name])=>name))]
 const sizes=[colors.length,...kits.car.map(list=>list.length)]
 export const validSetup=parts=>Array.isArray(parts)&&parts.length===sizes.length&&parts.every((n,i)=>Number.isInteger(n)&&n>=0&&n<sizes[i])
-// Percentage points on top speed, launch and grip. They always add up to zero.
+// What one point is worth, in percent: one of top speed is worth as much on the
+// road as this much pull off the line, or this much tighter a bend.
+export const WORTH=[1,10,4]
+// How much longer boosts last for each point of launch, in percent.
+export const ZEST=8
+// Points on top speed, launch and grip. They always add up to zero.
 export function raceBias(parts,base={road:true}){
  const bias=[0,0,0]
  if(validSetup(parts))partsFor(base).forEach((list,i)=>{

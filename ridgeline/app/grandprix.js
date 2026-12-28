@@ -1,6 +1,7 @@
 // The Kitchen Grand Prix: a track for race mode only, in the Kitchen's own
 // style. Layout, surfaces and contact; grandprixscape.js draws it.
 // Distances run from the start line. One unit is about 3.5 cm.
+import {islandSolids} from './raceislands.js'
 import {layTrack} from './racetrack.js'
 import {wildlife} from './clutter.js'
 import {circuit,glide} from './airshow.js'
@@ -57,8 +58,7 @@ kitchen.materialAt=(x,z)=>{const s=kitchen.near(x,z);return !s?'wood':abs(s.off)
 
 // ---- Things in the way -----------------------------------------------------------
 export const beside=kitchen.beside
-// Round the toaster, so that a car slides off its rounded ends.
-export const posts=[0,.25,.5,.75,1].map(t=>{const {x,z}=beside(toaster.from+(toaster.to-toaster.from)*t);return [x,z,3.9,8]})
+export const posts=islandSolids[COURSE]
 // Loose things on the sugar and round the toaster. A car sends them flying.
 const cone=(d,side)=>{const {x,z}=beside(d,side);return {kind:'cone',x,z,mass:.07,core:.2,friction:.7,shapes:[['box',[.43,.06,.43],[0,.06,0],5],['cylinder',[.31,.25],[0,.43,0]],['cylinder',[.3,.12],[0,1.04,0]]]}}
 const cube=(d,side,k)=>{const {x,z,turn}=beside(d,side),h=.42;return {kind:'sugar',x:x+.03*k,z,lift:h+k*h*2,turn:turn+k*.7+d,mass:.05,core:0,friction:.7,shapes:[['box',[h-.01,h-.01,h-.01],[0,0,0]]]}}

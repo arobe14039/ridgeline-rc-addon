@@ -10,8 +10,9 @@ import {anchors} from './shared.js'
 import {cupPath,jars,cookies,windmills,scoop,dominoes,sugar,SUGAR} from './tabletop.js'
 import {runways,RUNWAY} from './rings.js'
 import {byCourse,beside as offTrial} from './stages.js'
+import {postShape} from './stagekit.js'
 import {rallyPath,rallyPosts,rallySpans,rallyGap,beside as lateral} from './rally.js'
-import {yardDebris,yardPosts,fence as yardFence} from './yard.js'
+import {yardDebris,yardPosts,yardStanding,fence as yardFence} from './yard.js'
 import {offroadPosts,looseFruit} from './offroad.js'
 import {loose as larder,eggs} from './clutter.js'
 import {raceCourses} from './racecourses.js'
@@ -152,13 +153,13 @@ export function solids(course,ground,extra=[]){
  // Legs under the trials' decks.
  // The legs of a trial stop who drives underneath. They end well below the
  // boards around them, so nobody up there is held by one.
- for(const {x,z,clear} of byCourse[course]?.posts??[]){
-   const y=byCourse[course].without(()=>ground(x,z))
-   if(clear>y+.3)span(x,z,.17,y-.3,clear)
+ for(const post of byCourse[course]?.posts??[]){
+   const y=byCourse[course].without(()=>ground(post.x,post.z))
+   if(post.clear>y+.3)for(const disc of postShape(course,post,y))span(...disc)
  }
  if(course===0){for(const post of rallyPosts)stand(...post);for(const post of rallySpans(ground))span(...post)}
  if(course===0)for(const post of archPosts)span(...post)
- if(course===4)for(const post of yardPosts)stand(...post)
+ if(course===4){for(const post of yardPosts)stand(...post);list.push(...yardStanding)}
  if(course===3){for(const [,x,z,r,h] of workbench)stand(x,z,r,h);for(const post of [...labPosts,...deckPosts])stand(...post)}
  if(course===1){
    for(const post of offroadPosts)stand(...post)
@@ -167,7 +168,7 @@ export function solids(course,ground,extra=[]){
    for(const [z,...ends] of poles)for(const x of ends){stand(x,z,.63,.24);stand(x,z,.1,5.6)}
    for(const x of [-1.89,1.89])for(const z of [-13.3,-8.7])span(x,z,.05,3,5.3)
  }
- for(const [x,z,r,h] of raceCourses[course]?.posts??[])stand(x,z,r,h)
+ for(const post of raceCourses[course]?.posts??[])span(...post)
  if(course===2){
    for(const post of [...runSpans,...pianoPanel(),...eaves])span(...post)
    for(const [i,[x,z,turn]] of lodgers.entries())list.push(...placed(['taxi','cargreen'][i],x,garage.h,z,turn,1.75))

@@ -1,6 +1,7 @@
 // Backyard Supercross: a track for race mode only, dug through a garden. Hills,
 // berms and jumps instead of the Kitchen's smooth bends. Layout, surfaces and
 // contact; gardenscape.js draws it. One unit is about 4 cm.
+import {islandSolids} from './raceislands.js'
 import {layTrack} from './racetrack.js'
 const {abs,max,min,sin,cos,exp}=Math
 export const COURSE=6
@@ -52,7 +53,7 @@ layout.colorAt=(x,z)=>{
 }
 layout.materialAt=(x,z)=>{const s=near(x,z);return !s||abs(s.off)>s.p.half?'grass':sectionAt(s.p.distance)[4]}
 // ---- Things in the way -----------------------------------------------------------
-export const posts=[0,.5,1].map(t=>{const {x,z}=beside(stump.from+(stump.to-stump.from)*t);return [x,z,4.1,9]})
+export const posts=islandSolids[COURSE]
 const cone=(d,side)=>{const {x,z}=beside(d,side);return {kind:'cone',x,z,mass:.07,core:.2,friction:.7,shapes:[['box',[.43,.06,.43],[0,.06,0],5],['cylinder',[.31,.25],[0,.43,0]],['cylinder',[.3,.12],[0,1.04,0]]]}}
 const ball=(d,side,r,kind)=>{const {x,z}=beside(d,side);return {kind,x,z,lift:r,r,mass:.05,core:.1,friction:.6,shapes:[['sphere',[r],[0,0,0]]]}}
 export const loose=[
