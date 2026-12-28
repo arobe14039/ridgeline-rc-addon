@@ -356,7 +356,17 @@ export const bannerPosts=[-1,1].map(s=>[4,25+s*(laneHalf+1.8)])
 // Two steps up to the back door.
 box('step',steps.x,steps.z+.6,steps.w,6.8,-.2,1.7);box('step',steps.x,steps.z+1.9,steps.w-4,4.2,-.2,3.4)
 // [x, z, radius, height]: posts for props.js. These have sides, never tops.
+// The soccer goal opens towards the start. Its net is a row of thin posts to a ball.
+export const goal={x:42,z:-80,half:6.6,h:7.2,depth:4.4},goalBoard={x:52,z:-81,a:-.28}
+const netPosts=[]
+{
+ const {x,z,half,h,depth}=goal,low=h*.42
+ for(const s of [-1,1]){netPosts.push([x+s*half,z,.24,h]);for(const t of [.35,.68])netPosts.push([x+s*half,z-depth*t,.1,h+(low-h)*t])}
+ for(let i=0;i<=8;i++)netPosts.push([x-half+i*half/4,z-depth,.12,low])
+ for(const s of [-1,1])netPosts.push([...beside(goalBoard.x,goalBoard.z,goalBoard.a,s*1.9,-.2),.2,5.7])
+}
 export const yardPosts=[
+ ...netPosts,
  ...scenery.filter(o=>o.r).flatMap(({x,z,a=0,r,h,at=[[0,0]]})=>at.map(([u,v])=>[...beside(x,z,a,u,v),r,h])),
  // The roots stand out at the foot.
  ...trees.flatMap(({x,z,r})=>[[x,z,r,60],[x,z,r*1.3,2.6]]),
@@ -553,7 +563,7 @@ export const yardDebris=[
  // Balls the dog left behind.
  ...[[-21,16],[24,1],[-46,-8],[37,-36],[-25,-24],[14,63]].map(([x,z])=>ball('tennis',x,z,.8,.06)),
  ...[[8,-22],[-10,20],[40,28],[-30,44],[46,-40]].map(([x,z])=>ball('baseball',x,z,.88,.14)),
- ball('soccer',-24,46,2.6,.38),ball('soccer',36,-52,2.6,.38),
+ ball('soccer',-24,46,2.6,.38),ball('soccer',39.5,-54,2.6,.38),
  ...[[-60,70],[-67,77],[-62,79],[-69,71]].map(([x,z],i)=>({kind:'duck',x,z,turn:i*1.7,lift:.62,mass:.05,core:.5,friction:.4,shapes:[['cylinder',[.52,.62],[0,-.1,.08]],['sphere',[.4],[0,.68,-.2]]]})),
  // Toys and tools somebody will come looking for.
  {kind:'lifeboat',x:-57,z:75,turn:2.2,lift:.62,mass:.08,core:.6,friction:.4,shapes:[['box',[.9,.55,1.35],[0,.05,0]],['sphere',[.5],[0,1.1,0]]]},

@@ -6,15 +6,16 @@ const network=corrections()
 const quickest=createPing()
 // `truth` is when the car was last where it says it is.
 let epoch=0,networkLead=0,truth=0,told=-1
-import {buildLab,stations,Recorder} from './lab.js'
+import {stations,labRegion,labChart,Recorder} from './lab.js'
+import {buildLab} from './labscape.js'
 import {blocked,createCrane} from './camera.js'
 const recorder=new Recorder()
 let reverse=0,heading=0
 import {diagnostics,routes as benchmarks} from './metrics.js'
 import {driver as testDriver} from './benchmark.js'
-import {guest,localPlayers} from './split.js'
+import {guest,localPlayers,keyName,shortcut} from './split.js'
 import {createRescue} from './rescue.js'
-import {solids,solidField} from './props.js'
+import {solids,solidField,fence} from './props.js'
 import {createDebris,lens} from './debris.js'
 import {diffNames} from './drivetrain.js'
 import {createSound} from './audio.js'
@@ -146,7 +147,7 @@ const pipeline=createPipeline(gl,cam),sunTint=new T.Color(1,.72,.42)
 let scene=desert,course=0,revision=-1,host=null,places,extent,unit,mapZ
 const courses=['Red Rock Pass','Kitchen Workshop','Playroom Speedway','Proving Ground','The Backyard',...raceCourses.slice(5).map(c=>c.title)]
 function region(x,z){
- return course>4?raceCourses[course].regionAt(x,z):course===4?yardRegion(x,z):course===3?stations.find(([,u,v])=>abs(u-x)<5&&z<v+5)??['Test Division']:course===2?playRegion(x,z):course?tableRegion(x,z):rockRegion(x,z)
+ return course>4?raceCourses[course].regionAt(x,z):course===4?yardRegion(x,z):course===3?labRegion(x,z):course===2?playRegion(x,z):course?tableRegion(x,z):rockRegion(x,z)
 }
 document.body.append(gl.domElement)
 // Keep physics and UI at native timing and size. Only the 3D buffer scales.
@@ -754,7 +755,8 @@ function key(e){
  if(home.active&&!panel.open||run||$('performancePanel').open)return
  if(driver.open||account.open||arrival)return
  rumble.away()
- let k=e.key.toLowerCase()
+ if(shortcut(e)){if(e.metaKey)keys={};return}
+ let k=keyName(e)
  if(k===' '&&!panel.open&&!atlas.open&&!garage.openNow)e.preventDefault()
  if(garage.openNow){
    if(e.type==='keydown'){if(k.startsWith('arrow')||[' ','enter','escape','backspace'].includes(k))e.preventDefault();if(!e.repeat||k.startsWith('arrow'))garage.key(k)}
@@ -830,6 +832,7 @@ function moveProps(dt){
  const pace=hypot(sim.v.x,sim.v.z)
  const hit=debris.update(dt,[...movers,...rescue.toys,...stages[course]?.movers??[]])
  struck=max(struck,hit)
+ stages[course]?.play?.(dt,debris,sim.p,(best,far)=>{rescue.notify('Goal! '+far+(best?', your longest yet':''));sound.item?.(best?'win':'done',.8);rumble.pulse?.(.5,.6,.25)})
  for(const {kind,power,p} of debris.knocks.splice(0)){
    rumble.knock(power,p.distanceTo(sim.p))
    // Left and right as the camera sees it.
@@ -1013,7 +1016,7 @@ function receive(msg){
  if(msg.notice){rescue.notify(msg.notice);return}
  if(arrival&&!arrival.here){hold(msg);return}
  if(msg.race){racing.receive(msg.race,id,networkLead,host===id);return}
- if(msg.items){if(racing.road)things.receive(msg.items);return}
+ if(msg.items){if(racing.road||racing.skies)things.receive(msg.items);return}
  if(msg.props){receiveProps(msg);return}
  if(msg.world){if(msg.revision===revision)rescue.receive(msg,id);return}
  if(!Array.isArray(msg)){msg.course===course?roomUpdate(msg):travel(msg);return}
@@ -1569,6 +1572,7 @@ function rescuePane(pane){
  info.id='info'
  info.textContent=activePad!==null?'Hold D-pad up or down to reel in or pay out. RB detaches.'
   :document.body.classList.contains('touch')?'Pick an orange anchor or offer a tow. Tap Detach when you are free.'
+  :guest?'Pick an orange anchor or offer a tow. Buttons on your side reel in, pay out and let go.'
   :'Pick an orange anchor or offer a tow. Hold Q or F to reel in or pay out. T detaches.'
  section(pane,'',[button('Recover',act(()=>recover()),{icon:'recover'}),button('Back to camp',act(()=>recover(true)),{icon:'camp'})])
  rescue.menu(pane,sim,states,course)
@@ -1639,7 +1643,8 @@ for(let j=0;j<cells;j++){
    const rgb=raceCourses[course].layout.colorAt(u,v)
    if(rgb)for(let c=0;c<3;c++)image.data[ink+c]=min(255,rgb[c]*min(1.25,shade))
  }else if(course===3){
-   image.data.set([55+value*150,88+value*80,106+value*40],ink)
+   const rgb=labChart(u,v)
+   for(let c=0;c<3;c++)image.data[ink+c]=min(255,(rgb[c]+value*40)*min(1.25,shade))
  }else if(!course){
    if(abs(rallyLine(u,v))<rallyHalf)image.data.set([244*light,206*light,150*light],ink)
  }else{
@@ -1803,7 +1808,7 @@ racing=createRacing({guest,builder,account,model:index=>builds[index],send:packe
      try{done=(+localStorage.getItem('racesDone')||0)+1;localStorage.setItem('racesDone',done)}catch{}
      if(done>2)setTimeout(()=>{if(racing.staged)account.invite('races')},2500)
    }
-   if(!racing.road)things.clear();else if(!racing.live)things.warm(gl,cam,scene);if(panel.open)panel.close();if(atlas.open)atlas.close()}})
+   if(!racing.road&&!racing.skies)things.clear();else if(!racing.live)things.warm(gl,cam,scene);if(panel.open)panel.close();if(atlas.open)atlas.close()}})
 const things=createRaceItems({sound,lead:()=>networkLead,kart,card:boot.card,me:()=>id,
  send:packet=>{if(socket?.readyState===1)socket.send(JSON.stringify({revision,race:packet}))},
  height:(x,z,y=Infinity)=>terrainHeight(x,z,y),name:uid=>names[uid]??racing.driver(uid)?.name??'Someone',
@@ -2088,7 +2093,7 @@ function frame(now){
    if(racing.live&&!winged()){
      if(racing.driving)({gas,steering,brake,airPitch,airRoll}=kart.controls(sim,{gas,steering,brake,airPitch,airRoll},things.effects.lost))
      ;({gas,steering,brake,airPitch,airRoll}=things.effects.controls({gas,steering,brake,airPitch,airRoll}))
-   }
+   }else if(racing.live&&!racing.over)gas=things.effects.flight({gas}).gas
  }
  const karting=race&&racing.driving&&!winged()
  const touring=home.active,showing=touring||racing.touring
@@ -2167,11 +2172,12 @@ function frame(now){
    else if(course>4){const bump=raceCourses[course].layout.rails(sim,STEP);if(bump>1.5)struck=max(struck,bump)}
    }
    if(race&&!lead){
-     things.effects.after(sim,STEP,stunts.riding,things.aim)
+     if(winged())things.effects.soar(sim,STEP,things.aim)
+     else things.effects.after(sim,STEP,stunts.riding,things.aim)
      if(karting&&!things.effects.flying)kart.after(sim,STEP,{riding:stunts.riding,lost:things.effects.lost,others:slips,c:{gas,steering,airPitch,airRoll},height:terrainHeight})
    }
    if(!stunts.riding&&!lead&&!(karting&&things.effects.flying)){
-     const hit=max(fixed.bump(sim,stages[course]?.train),course===3||course===1&&!rescue.live?0:rescue.shove(sim,STEP))
+     const hit=max(fixed.bump(sim,stages[course]?.train),course===3?fence(sim,extent-1.7,1.4):0,course===3||course===1&&!rescue.live?0:rescue.shove(sim,STEP))
      struck=max(struck,hit)
      // A plane breaks on a post at speed and stops against it while taxiing.
      if(hit&&winged()&&!sim.wreck){if(hit>4)crash(sim);else if(!sim.air&&hit>.2)sim.pace=0}
@@ -2201,7 +2207,7 @@ function frame(now){
    const back=trials.step(sim,rescue.attached)
    if(back){teleport(back,true);break}
    if(run&&ticks>=90*180)break
-   if(!lead&&!winged()&&(course>4?raceCourses[course].layout.outside(x,z):course===4?offYard(x,z,.8):course===2?offRoom(x,z,.6):course===1?offTable(x,z,.55):course?max(abs(x),abs(z))>extent-3:offWorld(x,z,3))){backOff();recover();break}
+   if(!lead&&!winged()&&(course>4?raceCourses[course].layout.outside(x,z):course===4?offYard(x,z,.8):course===2?offRoom(x,z,.6):course===1?offTable(x,z,.55):course?max(abs(x),abs(z))>extent:offWorld(x,z,3))){backOff();recover();break}
  }
  const physicsMs=performance.now()-stepStart
  truth=stepStart-accumulator*1000
@@ -2236,6 +2242,7 @@ function frame(now){
  if(car.fly){
    car.fly(sim.p,sim.q,1,dt,sim.rotor,sim)
    if(winged())rigs.get(selection).shade(sim,dt,cam.position)
+   if(race&&car.p.visible)things.dress(car,id,dt)
  }
  else{
  if(race)fitRace(car,racing.setup);else fitKit(car)
@@ -2254,9 +2261,9 @@ function frame(now){
  o.ready=true
   // Everyone sees the parts each driver chose.
   if(!o.fly)race?fitRace(o,racing.driver(uid)?.setup):fitKit(o)
- if(race){o.p.visible=!(o.fresh>performance.now()&&floor(now/110)%2);if(!o.fly)things.dress(o,o.uid,dt)}
+ if(race){o.p.visible=!(o.fresh>performance.now()&&floor(now/110)%2)&&!(o.fly&&!showing&&b.p.distanceToSquared(cam.position)<13);things.dress(o,o.uid,dt)}
  }
- if(race)things.update({dt,scene,index:course,cam,sim,car,others,rushing:karting?rushing:0,near:quality.simple?55:quality.post?130:90,on:racing.road,boxes:racing.boxed,show:racing.holds&&!panel.open&&!atlas.open})
+ if(race)things.update({dt,scene,index:course,cam,sim,car,others,rushing:karting||racing.skies&&!racing.watching?rushing:0,near:quality.simple?55:quality.post?130:90,on:racing.road||racing.skies,sky:racing.skies,boxes:racing.boxed,show:racing.holds&&!panel.open&&!atlas.open})
  sound.music?.(race&&racing.on&&!racing.staged&&!arrival,course,race&&racing.last)
  rescue.draw(scene,sim,dt,others)
  if(!input.look&&drag===null&&abs(speed)>.1){orbit*=Math.exp(-dt*3);if(!input.nod)tilt*=Math.exp(-dt*3)}
@@ -2285,7 +2292,7 @@ function frame(now){
  const far={[TALL]:[6.4,9.2,4.9],[SKITTER]:[4.4,7.4,3.3],[COMET]:[5,8,3.8],[CRAG]:[5.4,8.2,4.1],[BARON]:[6.2,9,4.7]}[selection]
  if(far)dist=far[view]*max(1,.83/cam.aspect)
  const close=selection===1&&view===2
- const wide=race?things.rush():0
+ const wide=race?max(things.rush(),racing.pushed?1:0):0
  rushing+=(wide-rushing)*(1-Math.exp(-dt*(wide?9:3)))
  const fov=close?39:winged()?Math.round(550+120*min(1,max(0,(speed-12)/9)))/10:55+Math.round(18*rushing)/2
  if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
@@ -2336,7 +2343,7 @@ function frame(now){
  }else crane.reset()
  lens.value=stuntView<.1?.62*cam.position.distanceTo(sim.p):0
  cam.lookAt(lookTarget)
- if(karting){const j=things.shake(dt);if(j)cam.rotateZ(j*.09*sin(now*.055)).rotateX(j*.07*sin(now*.043))}
+ if(karting||race&&winged()){const j=things.shake(dt);if(j)cam.rotateZ(j*.09*sin(now*.055)).rotateX(j*.07*sin(now*.043))}
  // Lean a little with the plane.
  if(winged())cam.rotateZ(flightBank*.2)
  const reserved=driverTags(others,names,race?racing:null,sim.p,cam,gl.domElement.clientWidth,gl.domElement.clientHeight,dt,!run&&!showing&&!joining&&!panel.open&&!atlas.open)

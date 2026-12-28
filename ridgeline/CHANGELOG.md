@@ -1,5 +1,90 @@
 # Changelog
 
+## 1.135.0
+
+**Items for the Flight Cup.**
+
+- Mystery boxes now hang from balloons along every flight race. Planes get eight items: Turbo LiPo, Nitro Can, Bubble Wrap, Mega Magnet, Air Horn, Shrink Zapper, and two of their own.
+- New: the Paper Dart chases the plane ahead and rolls it over. Party Balloons hang in the air behind you, or fly ahead, and shake whoever hits them.
+- Computer pilots use items too, and the good ones steer around balloons. A hit costs a plane speed but never brings it down. The host can switch the boxes off as before.
+- A paper windmill stood in the way of take-off on the Kitchen's runway, and half the planes in the Flight Cup crashed into it. It has moved.
+- The plane behind you no longer blocks your view.
+
+## 1.134.0
+
+**Fairer restarts in the offroad trials.**
+
+- After a fault you start a little behind the flags, no longer with your front wheels already in the next obstacle. Every vehicle now gets on from every checkpoint. On Devil's Ladder the Jeep Rubicon could be stuck for good.
+- The Widowmaker: the block step no longer flips the dirt bike every time at normal speed. Timber Yard, Frame Twister and Toy Box Trail each have an obstacle or two made fairer.
+- Prospector's Trail: the beam of the mine lift is higher and no longer blocks the camera.
+- Hard landings kick up dust, on every course.
+- The loose pumpkins in the Backyard no longer hover above the ground.
+- Best times start over in the trials whose obstacles changed.
+
+## 1.133.0
+
+**Soccer in the Backyard.**
+
+- A goal with a string net stands on the lawn beside the hill. Push the big ball in with any vehicle: the net gives, confetti flies and the cardboard scoreboard counts your goals and your longest shot. The ball then rolls back to its spot, for everyone in the room.
+- The soccer balls look new: stitched black and white panels.
+- The camera no longer ends up inside a large ball.
+
+## 1.132.1
+
+**Solid is solid.**
+
+- Large posts, rocks and pots push back as soon as a vehicle touches them. Before, a vehicle could sink into the side of some of them first, above all in the Backyard.
+- Tires make rings in the Backyard's water again after you leave the course and come back.
+- The barrier round the Proving Ground is solid. You bump into it instead of being put back on the course.
+
+## 1.132.0
+
+**The Proving Ground is now an RC builder's garage.**
+
+- The bare blue test floor is a giant cutting mat in a garage: a workbench under the windows, a pegboard full of tools, a red tool chest, racks with boxes and tires, a bicycle on the wall and a big door. An RC blimp circles under the lamps.
+- The three slopes, the diagonal steps and the launch are built of plywood and tape. Their shape has not changed, so they test a car exactly as before.
+- New: three cardboard jumps beside the runway, and a corner with giant paint tins, tape and nuts to weave through. Both are in the list of starting places.
+
+## 1.131.1
+
+**The game starts again.**
+
+- 1.131.0 could not start because of a mistake in putting two updates together. Everything in 1.131.0 is in this one.
+
+## 1.131.0
+
+**More to see in the bends of the race tracks.**
+
+- Backyard Supercross: a new stump with an axe and toadstools splits the road, a giant sandcastle with flags stands over the Sandbox, and a compost bin overflows above the Compost Berm.
+- Kitchen Grand Prix: a pot of popcorn is popping beside the hob, and the sink has foam and a rack of colored plates.
+- Red Rock Canyon Run: a dinosaur dig at Eagle Bend, a billboard at Cottonwood, a geyser outside Geyser Basin and an ore train along the Slickrock.
+- The race tracks in the Backyard, Red Rock and the Playroom need about a tenth fewer drawing steps.
+
+## 1.130.1
+
+**Races on low phone screens.**
+
+- On phones held sideways with little height, the item button no longer covers the menu button.
+- The hint on holding an item behind you waits until the name of the item is gone, so the two no longer overlap.
+- Arrow keys in small dialogs work even when nothing is selected yet.
+
+## 1.130.0
+
+**Splashes and ripples in the Backyard.**
+
+- Wheels throw up far more mud and water, and rings spread from them across the pool, the puddles and the ruts.
+- Puddles and the canyon's water thin out to a wet shore instead of ending in a jagged edge.
+- A "King of the hill" flag waves on top of the hill, and the logs have bark of the right size.
+
+## 1.129.1
+
+**Keys that did nothing now work.**
+
+- Two players on one keyboard: the camera key (.) and the gear key (,) of player two never worked, although the menu lists them.
+- The letter keys drive on Russian, Greek and other keyboards too.
+- A browser shortcut, such as Ctrl or Cmd with S, no longer drives the car. On a Mac it could keep driving by itself afterwards.
+- The Rescue menu tells player two how to let go of a cable.
+
 ## 1.129.0
 
 **A toy train in the Kitchen.**

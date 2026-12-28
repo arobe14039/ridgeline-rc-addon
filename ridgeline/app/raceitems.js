@@ -3,18 +3,21 @@
 // them. The room server decides all of it, see items.js. What this driver does
 // shows at once, without waiting for the answer.
 import * as T from 'three'
-import {ITEMS,KINDS,OPEN,THROW,boxes,cogs} from './items.js'
+import {KINDS,OPEN,THROW,boxes,cogs} from './items.js'
+import {AIR_KINDS,airBoxes,itemOf} from './skyitems.js'
 import {createEffects,tumble} from './effects.js'
 import {pads,PAD} from './kart.js'
-import {crate,cog,peel,marbles,spring,mouse,vacuum,band,shell,breathe,jet,pictures,boostPad} from './itemmodels.js'
+import {crate,cog,peel,marbles,spring,mouse,vacuum,band,shell,breathe,jet,pictures,boostPad,dart,balloons,lifter} from './itemmodels.js'
 import {CLOCK,createDelay} from './clock.js'
 import {createRaceFx,SPARKS,SMOKE,DUST} from './racefx.js'
 const {sin,cos,min,max,abs,hypot,exp,floor,random,PI}=Math,V=T.Vector3
 const $=id=>document.getElementById(id)
 const ease=(dt,k)=>1-exp(-dt*k),clamp=(x,l,h)=>max(l,min(h,x))
-const drops={peel,marbles,cushion:spring},movers={mouse,vacuum,band}
+const drops={peel,marbles,cushion:spring,balloons},movers={mouse,vacuum,band,dart}
+// These have no sound of their own.
+const voice={dart:'throw',balloons:'throw'}
 // The sound of a car that this hits.
-const hits={peel:'slip',marbles:'marbles',cushion:'spring',mouse:'hit',band:'twang',zapper:'zapper',vacuum:'gulp',monster:'squash',squash:'squash',rocket:'hit',horn:'hit'}
+const hits={peel:'slip',marbles:'marbles',cushion:'spring',mouse:'hit',band:'twang',zapper:'zapper',vacuum:'gulp',monster:'squash',squash:'squash',rocket:'hit',horn:'hit',dart:'hit',balloons:'pop'}
 const self=['lipo','nitro','wrap','monster','rocket']
 // Each cog in a row rings a little higher.
 const scale=[0,2,4,5,7,9,11,12,14,16]
@@ -22,7 +25,7 @@ const scale=[0,2,4,5,7,9,11,12,14,16]
 // buttons, `kart` is how this player's car drives.
 export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart}){
  const root=new T.Group(),fx=createEffects(),show=createRaceFx(height),m=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),v=new V(),n=new V(),up=new V(0,1,0),size=new V(),hue=new T.Color()
- let state={gone:[],cogs:[],cars:{}},course=-1,spots=[],wheels=[],box=null,strips=null,clock=0,laid=new Map(),moving=new Map(),delay=createDelay(),pools={}
+ let state={gone:[],cogs:[],cars:{}},course=-1,air=false,spots=[],wheels=[],box=null,strips=null,clock=0,laid=new Map(),moving=new Map(),delay=createDelay(),pools={}
  let held=null,spare=null,openUntil=0,spareUntil=0,spentUntil=0,pressed=null,shownAt=0,lineUntil=0,hunter='',beep=0,range=90,taught=false
  root.name='race-items';root.add(show.object)
 
@@ -37,16 +40,17 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
    box={body:many(a.body,a.skin,BOXES),
      // A soft patch below shows how high it floats, also without shadows.
      patch:many(new T.PlaneGeometry(1.7,1.7).rotateX(-PI/2),new T.MeshBasicMaterial({map:new T.CanvasTexture(spot),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3}),BOXES,false),
-     cog:many(w.shape,w.gold,COGS)}
+     cog:many(w.shape,w.gold,COGS),
+     lift:many(lifter(),new T.MeshStandardMaterial({roughness:.22,envMapIntensity:.9}),BOXES)}
    box.body.instanceColor=new T.InstancedBufferAttribute(new Float32Array(BOXES*3).fill(1),3)
  }
  function place(next){
    course=next
-   spots=(boxes[course]??[]).map((b,i)=>({...b,y:b.y??height(b.x,b.z),turn:i*2.4,grown:1,until:0}))
-   wheels=(cogs[course]??[]).map((b,i)=>({...b,y:b.y??height(b.x,b.z),turn:i*.35,grown:1,until:0}))
+   spots=((air?airBoxes:boxes)[course]??[]).map((b,i)=>({...b,y:b.y??height(b.x,b.z),turn:i*2.4,grown:1,until:0}))
+   wheels=(air?[]:cogs[course]??[]).map((b,i)=>({...b,y:b.y??height(b.x,b.z),turn:i*.35,grown:1,until:0}))
    if(strips){root.remove(strips);for(const o of strips.children)o.geometry.dispose()}
    strips=new T.Group();root.add(strips)
-   for(const p of pads[course]??[]){
+   for(const p of air?[]:pads[course]??[]){
      const y=p.y===undefined?height(p.x,p.z):p.y-1,c=cos(p.a),s=sin(p.a)
      const o=boostPad(strips,PAD.wide*2,PAD.long*2,(u,w)=>clamp(height(p.x+u*c+w*s,p.z-u*s+w*c,y+.8)-y,-.5,.5))
      o.position.set(p.x,y+.035,p.z);o.rotation.y=p.a
@@ -63,7 +67,7 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
  function touch(){
    if(!own)return
    for(const [list,reach] of [[boxed?spots:[],1.5],[wheels,1.3]])for(const b of list){
-     if(b.grown<1||b.until>clock||abs(b.x-own.x)>reach||abs(b.y+.5-own.y)>1.6||hypot(b.x-own.x,b.z-own.z)>reach)continue
+     if(b.grown<1||b.until>clock||(air?hypot(b.x-own.x,b.y-own.y,b.z-own.z)>1.75:abs(b.x-own.x)>reach||abs(b.y+.5-own.y)>1.6||hypot(b.x-own.x,b.z-own.z)>reach))continue
      b.until=clock+.7;b.mine=clock
      if(list===spots){opened(b);sound.item?.('box',.9,0);kick(.35,.6,.12)}else{gathered(b);ring()}
    }
@@ -81,15 +85,18 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
    if(boxed)spots.forEach((b,i)=>{
      if(gone.has(i)||b.until>clock)b.grown=0
      else b.grown=min(1,b.grown+dt*4.5)
-     if(!b.grown||hypot(b.x-eye.x,b.z-eye.z)>range)return
-     const g=b.grown,s=g*(2-g),y=b.y+.18+.07*sin(clock*2+b.turn)
+     if(!b.grown||hypot(b.x-eye.x,b.z-eye.z)>(air?range*1.5:range))return
+     // In the air its place is the middle of the box, which hangs from a balloon.
+     const g=b.grown,s=g*(2-g),y=b.y+(air?.16*sin(clock*1.3+b.turn)-.77:.18+.07*sin(clock*2+b.turn))
      m.compose(v.set(b.x,y,b.z),q.setFromAxisAngle(up,clock*.9+b.turn),size.setScalar(s))
      box.body.setMatrixAt(count,m)
      box.body.setColorAt(count,hue.setHex(cards[(i+floor(i/5))%cards.length]))
+     if(air){box.lift.setMatrixAt(count,m);box.lift.setColorAt(count++,hue);return}
      m.makeTranslation(b.x,b.y+.04,b.z);box.patch.setMatrixAt(count++,m)
    })
-   for(const o of [box.body,box.patch]){o.count=count;o.visible=count>0;o.instanceMatrix.needsUpdate=true}
-   box.body.instanceColor.needsUpdate=true
+   ;(air?box.patch:box.lift).visible=false
+   for(const o of [box.body,air?box.lift:box.patch]){o.count=count;o.visible=count>0;o.instanceMatrix.needsUpdate=true}
+   box.body.instanceColor.needsUpdate=true;if(box.lift.instanceColor)box.lift.instanceColor.needsUpdate=true
    const away=new Set(state.cogs);count=0
    wheels.forEach((w,i)=>{
      if(away.has(i)||w.until>clock)w.grown=0
@@ -116,7 +123,8 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
    // A post or a ledge beside the road must not lift one end of it.
    const under=(u,w)=>clamp(height(x+u*c+w*s,z-u*s+w*c,ground+.8)-ground,-.6,.6)
    const o=take(kind,drops[kind])
-   if(kind==='marbles'){o.rotation.set(0,a,0);o.settle(under)}
+   if(kind==='balloons')o.rotation.set(0,a,0)
+   else if(kind==='marbles'){o.rotation.set(0,a,0);o.settle(under)}
    else o.quaternion.copy(slope(x,z,ground,a))
    const thrower=from&&where(from)
    laid.set(id,{o,kind,age:0,x,y:ground,z,turn:o.quaternion.clone(),span:thrower?THROW/1000:.35,from:thrower?thrower.clone():null})
@@ -127,6 +135,8 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
  function drive(dt){
    for(const d of laid.values()){
      d.o.tick?.(clock+d.x)
+     // Balloons turn and bob in the air.
+     if(d.kind==='balloons'&&d.age>=d.span){d.o.rotation.y+=dt*.5;d.o.position.y=d.y+.2*sin(clock*1.6+d.x)}
      if(d.age>=d.span)continue
      d.age+=dt
      const t=min(1,d.age/d.span)
@@ -143,13 +153,16 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
      const go=k.fresh?1:ease(dt,16),was=v.copy(o.position)
      o.position.x+=(x+k.vx*k.age-o.position.x)*go;o.position.z+=(z+k.vz*k.age-o.position.z)*go;o.position.y+=(ground-o.position.y)*(k.fresh?1:ease(dt,20))
      k.age=min(.4,k.age+dt)
-     if(kind==='band')o.rotation.y=a
+     if(kind==='dart'){
+       // Nose along its way, rocking a little on its wings.
+       o.rotation.set(clamp((o.position.y-was.y)/max(.1,hypot(o.position.x-was.x,o.position.z-was.z)),-.6,.6),a,.22*sin(clock*7),'YXZ')
+     }else if(kind==='band')o.rotation.y=a
      else o.quaternion.slerp(slope(o.position.x,o.position.z,ground,a),k.fresh?1:ease(dt,12))
      k.speed=was.distanceTo(o.position)/max(.001,dt);k.fresh=false
-     o.move(dt,k.speed,prey>0)
+     o.move?.(dt,k.speed,prey>0)
      if((k.puff=(k.puff??0)-dt)<0){
        k.puff=.09
-       show.add('puff',o.position.clone().setY(o.position.y+.15),{size:kind==='vacuum'?.6:.35,grow:1,life:.45,alpha:.35,tint:DUST,v:[0,.3,0],turn:random()*6})
+       show.add('puff',o.position.clone().setY(o.position.y+.15),{size:kind==='vacuum'?.6:kind==='dart'?.22:.35,grow:1,life:.45,alpha:.35,tint:kind==='dart'?0xf4f6f8:DUST,v:[0,.3,0],turn:random()*6})
      }
    }
  }
@@ -195,7 +208,7 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
    g.monster+=g.speed*dt
    if(abs(g.monster)<.004&&!on('monster'))g.monster=g.speed=0
    g.small+=((on('tiny')?1:0)-g.small)*ease(dt,8)
-   const s=extent(rig),t=tumble(left),k=1+(rig.ride?.45:.3)*g.monster,flip=g.flip?1-g.flip/.45:0
+   const s=extent(rig),t=tumble(left,!!rig.fly),k=1+(rig.ride?.45:.3)*g.monster,flip=g.flip?1-g.flip/.45:0
    if(g.monster||g.flip||t.yaw||t.pitch||t.roll||t.lift||t.wide!==1||t.high!==1){
      const hub=!rig.ride&&rig.wheels&&g.monster?.42*g.monster*rig.model.radius:0
      rig.grown={hub,position:rig.p.position.clone(),quaternion:rig.p.quaternion.clone()}
@@ -228,7 +241,8 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
    wear('horn',(rig.honk??0)>clock,s=>{const o=pictures.horn(rig.p);o.position.set(0,min(s.high,s.low+1.4)-.05,.1);o.scale.setScalar(.65);return o})
    // What it holds behind it.
    const trail=row?.trail?row.item:mine&&pressed?.trail?held:null
-   for(const kind of ['peel','marbles','cushion','mouse','band'])wear('trail-'+kind,kind===trail,s=>{const o=movers[kind]?.(rig.p)??drops[kind](rig.p);o.position.set(0,s.low+.03,s.back+(kind==='marbles'?1.1:1));o.scale.setScalar(kind==='marbles'?.62:kind==='cushion'?.6:.8);return o})
+   if(rig.fly)for(const kind of ['dart','balloons'])wear('trail-'+kind,kind===trail,s=>{const o=pictures[kind](rig.p);o.position.set(0,(s.low+s.high)/2+(kind==='balloons'?.3:0),s.back+(kind==='balloons'?1.5:1.1));o.scale.setScalar(kind==='balloons'?.55:.75);return o})
+   else for(const kind of ['peel','marbles','cushion','mouse','band'])wear('trail-'+kind,kind===trail,s=>{const o=movers[kind]?.(rig.p)??drops[kind](rig.p);o.position.set(0,s.low+.03,s.back+(kind==='marbles'?1.1:1));o.scale.setScalar(kind==='marbles'?.62:kind==='cushion'?.6:.8);return o})
    if(trail)rig.items['trail-'+trail].move?.(dt*.6,4,false)
    // ---- Sparks and smoke
    g.spark-=dt
@@ -272,7 +286,7 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
    if(d<75)sound.item?.(clip,power/(1+d*.11),c?.75*(x*c[0]+z*c[2])/max(1,hypot(x,z)):0)
  }
  function flash(kind){const el=$('raceFlash');el.dataset.kind=kind;el.classList.remove('go');void el.offsetWidth;el.classList.add('go')}
- const title=kind=>ITEMS[kind]?.name??'tires'
+ const title=kind=>itemOf(kind)?.name??'tires'
  function event([what,a,b,c,d]){
    const mine=a===me()
    if(what==='box'){
@@ -283,7 +297,7 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
      gathered(w);if(mine)ring()
    }else if(what==='use'){
      const p=where(a);if(!p)return
-     if(!mine||b!==stolen)play(b,p,mine?1:.85)
+     if(!mine||b!==stolen)play(voice[b]??b,p,mine?1:.85)
      else stolen=null
      if(b==='horn'){honk(a,p)}
      else if(b==='zapper'){flash('zap');show.add('arc',[p.x,p.y+1.7,p.z],{size:1.8,life:.16,tint:0x9fd8ff,glow:.8});show.sparks(p,6,{tint:0x9fd8ff})}
@@ -374,10 +388,10 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
  // ---- The button ------------------------------------------------------------------------
  const button=$('raceItem'),picture=$('itemPicture'),pips=$('itemUses'),label=$('itemName'),next=$('itemNext'),nextPicture=$('nextPicture')
  let shown=null,shownNext=null
- const reel=(kind,until)=>kind&&clock<until?KINDS[floor(clock*14)%KINDS.length]:kind
+ const reel=(kind,until)=>kind&&clock<until?(list=>list[floor(clock*14)%list.length])(air?AIR_KINDS:KINDS):kind
  // How near the slipstream is to its boost.
  const tow=$('raceTow'),fill=$('towFill')
- let towAt=0,air=0
+ let towAt=0,wake=0
  function drawTow(on){
    // On a phone the news takes its place, and the streaks at the edges say the same.
    const charge=kart.drafting,room=$('raceNews').hidden||!document.body.classList.contains('touch'),seen=on&&room&&(kart.towed&&charge>.03||charge>.2)
@@ -402,13 +416,14 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
    next.classList.toggle('opening',clock<spareUntil)
    if(item&&!opening&&held!==item){
      held=item;shownAt=clock;sound.item?.('ready',.6,0);pressed=null
-     label.replaceChildren(Object.assign(document.createElement('b'),{textContent:ITEMS[item].name}),ITEMS[item].note)
-     button.setAttribute('aria-label','Use '+ITEMS[item].name)
-     if(!taught&&ITEMS[item].trail){taught=true;tell(keys().hint,'',4)}
+     label.replaceChildren(Object.assign(document.createElement('b'),{textContent:itemOf(item).name}),itemOf(item).note)
+     button.setAttribute('aria-label','Use '+title(item))
    }else if(!item&&held){held=null;button.setAttribute('aria-label','No item')}
    button.classList.toggle('full',!!item&&!opening);button.classList.toggle('opening',!!opening);button.classList.toggle('holding',!!mine?.trail)
    button.disabled=!item||opening
    label.hidden=!(item&&!opening&&clock-shownAt<3)
+   // How to hold it comes after its name, so that nobody has to read two things at once.
+   if(!taught&&item&&!opening&&itemOf(item).trail&&clock-shownAt>=3&&clock>=lineUntil){taught=true;tell(keys().hint,'',4)}
    const uses=item&&!opening?mine.uses??1:0
    if(pips.childElementCount!==(uses>1?uses:0))pips.replaceChildren(...Array.from({length:uses>1?uses:0},()=>document.createElement('i')))
    if($('itemKey').textContent!==keys().use)$('itemKey').textContent=keys().use
@@ -425,7 +440,7 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
  // Down on the button: a trap or a missile goes behind the car, the rest is used.
  function press(way=0){
    if(!held||clock<openUntil||clock<spentUntil||fx.lost||fx.flying)return false
-   pressed={item:held,trail:ITEMS[held].trail,way}
+   pressed={item:held,trail:itemOf(held).trail,way}
    button.classList.remove('press');void button.offsetWidth;button.classList.add('press')
    if(pressed.trail&&!way)send({hold:true})
    else release(way)
@@ -478,14 +493,14 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
      }
    },
    // Once a frame, after the cars are in place. `rushing` is 0 to 1.5.
-   update({dt,scene,index,cam,sim,car,others,on,boxes:open,show:hud,rushing=0,near=90}){
+   update({dt,scene,index,cam,sim,car,others,on,sky=false,boxes:open,show:hud,rushing=0,near=90}){
      clock+=dt;range=near;boxed=open;ownRig=car
      own=sim.p;peers=others;eyes=cam
      root.visible=on
      if(!on){if(!button.hidden)draw(false);drawTow(false);$('raceRush').style.opacity=0;return}
      crates()
      if(root.parent!==scene)scene.add(root)
-     if(course!==index)place(index)
+     if(course!==index||air!==sky){air=sky;place(index)}
      show.simple=near<60
      for(const [id,c] of Object.entries(state.cars))if(+id!==me())for(const k in c.fx)c.fx[k]=max(0,c.fx[k]-dt)
      breathe(clock)
@@ -500,10 +515,10 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
      sound.chase?.(humming,ticking)
      // The streaks of a boost at the edges of the screen. In a slipstream they come
      // up as it charges, so they lead into the boost.
-     air+=((hud&&kart.towed?.2+.4*kart.drafting:0)-air)*ease(dt,6)
-     const streaks=max(clamp(rushing,0,1.5)/1.5*.45,air);$('raceRush').style.opacity=streaks<.02?0:streaks.toFixed(2)
+     wake+=((hud&&!sky&&kart.towed?.2+.4*kart.drafting:0)-wake)*ease(dt,6)
+     const streaks=max(clamp(rushing,0,1.5)/1.5*.45,wake);$('raceRush').style.opacity=streaks<.02?0:streaks.toFixed(2)
      show.update(dt)
-     draw(hud&&open);drawTow(hud)
+     draw(hud&&open);drawTow(hud&&!sky)
    },
    reset(){course=-1}}
 }

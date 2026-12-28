@@ -12,7 +12,9 @@ The game checks for a new release on reconnect and while open. Unchanged texture
 
 ## Proving Ground
 
-Start a lobby here or select **Proving Ground** as host. Open the game menu again to line up at a station. Use **4L** for the 15°, 25° and 35° grades and the diagonal steps. Use **4H** for the braking lane, jump and skidpad. On the braking lane, brake at the orange stripe and read stopping distance from the five-meter marks. The center circle on the skidpad has a 13-meter radius. Distances use simulation units.
+The test floor is a giant cutting mat in an RC builder's garage. North of the runway stand three cardboard jumps, and giant paint tins, rolls of tape and nuts fill the northeast corner. They are solid.
+
+Start a lobby here or select **Proving Ground** as host. Open the game menu again to line up at a station. Use **4L** for the 15°, 25° and 35° grades and the diagonal steps. Use **4H** for the braking lane, jump and skidpad. On the braking lane, brake at the checkered line and read stopping distance from the five-meter marks. The center circle on the skidpad has a 13-meter radius. Distances use simulation units.
 
 The readout shows body roll, peak upward velocity in the first 0.4 seconds after landing, contact loads and slip speeds. Wheel order is left front, left rear, right front, right rear. Open **Performance test** in the game menu's **Settings** and choose **Save report** before changing stations. The lab field holds the latest 90 seconds at 20 samples per second, including suspension lengths. Recovery, moving to another station and changing vehicle restart recording.
 
@@ -179,7 +181,16 @@ Hold the button to keep a trap, a mouse or a rubber band **behind your car**. It
 
 The further behind you are, the stronger the items. The leader mostly gets things to drop or hide behind. A hit spins the car for about a second, but you keep your direction and some speed, and you cannot be hit again for a moment. Computer drivers use items too: on Easy after a while, on Medium and Hard when it pays off, and Hard drivers steer around everything on the road.
 
-The host can switch **Mystery boxes** off in the race lobby. Drift boosts, cogs and boost pads stay. Free roam and time trials never have any of this, so saved times stay fair. The Flight Cup has no items.
+The host can switch **Mystery boxes** off in the race lobby. Drift boosts, cogs and boost pads stay. Free roam and time trials never have any of this, so saved times stay fair.
+
+**In the Flight Cup** the boxes hang from balloons along the route, in rows of four. Planes get eight items: Turbo LiPo, Nitro Can, Bubble Wrap, Mega Magnet, Air Horn and Shrink Zapper, and two of their own:
+
+| Item | What it does |
+|---|---|
+| Paper Dart | Flies after the plane ahead and rolls it over. Bubble Wrap, or something held behind the plane, stops it |
+| Party Balloons | Leave them hanging behind you or throw them ahead. Whoever hits them rolls over and loses speed |
+
+A hit costs a plane speed for a moment, but you keep the stick and never fall out of the sky. The buttons are the same as in a car.
 
 ## Home screen and lobbies
 

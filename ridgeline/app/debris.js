@@ -349,7 +349,7 @@ export async function createDebris(items,{ground,posts=[],slabs=[]}){
  }
  // Would a lens here be inside something bulky?
  const bulky=loose.filter(o=>o.spec.core>1)
- const hides=(x,y,z)=>bulky.some(o=>abs(o.p.x-x)<1.7&&abs(o.p.y-y)<1.7&&abs(o.p.z-z)<1.7&&(o.p.x-x)**2+(o.p.y-y)**2+(o.p.z-z)**2<3.2)
+ const hides=(x,y,z)=>bulky.some(o=>o.spec.shapes[0][0]==='sphere'?(o.p.x-x)**2+(o.p.y-y)**2+(o.p.z-z)**2<(o.spec.shapes[0][1][0]+.25)**2:abs(o.p.x-x)<1.7&&abs(o.p.y-y)<1.7&&abs(o.p.z-z)<1.7&&(o.p.x-x)**2+(o.p.y-y)**2+(o.p.z-z)**2<3.2)
  const round=n=>Math.round(n*1000)/1000
  return {items,update,hides,knocks,
    get active(){return [...active].filter(a=>a.awake).length},
@@ -367,6 +367,8 @@ export async function createDebris(items,{ground,posts=[],slabs=[]}){
        item.draw?.(item.p,item.q)
      }
    },
+   // Back to where it started, for everybody.
+   send(item){home(item);item.dirty=item.awake=false;settled.push(item)},
    reset(){
      settled=[]
      for(const item of loose)if(item.moved||item.body){item.awake=item.dirty=false;home(item)}

@@ -60,7 +60,23 @@ export function trackKit(scene,layout,{seed=97,margin=1.7}={}){
  const tube=(m,points,r,segments=points.length*6,sides=8)=>put(new T.TubeGeometry(curve(points),segments,r,sides),m)
  // Collect the parts of one loose object around its own origin.
  const piece=draw=>{target=[];draw();const parts=target;target=null;return parts}
+ // Parts painted in one plain color share a material and carry the color
+ // themselves, so that forty pots of paint are not forty things to draw.
+ const plain=m=>m.type==='MeshStandardMaterial'&&!m.map&&!m.normalMap&&!m.roughnessMap&&!m.transparent&&!m.vertexColors&&!m.emissive.getHex()&&m.onBeforeCompile===T.Material.prototype.onBeforeCompile
+ const paints=new Map()
+ function gather(){
+   for(const [m,parts] of [...batches])if(plain(m)||m.userData.wood){
+     const wood=m.userData.wood
+     const rough=round(m.roughness*8)/8,metal=round(m.metalness*4)/4,key=[wood,rough,metal,m.side,m.flatShading].join()
+     let shared=paints.get(key)
+     if(!shared&&wood){paints.set(key,shared=wooden(0xffffff,rough));shared.vertexColors=true;shared.userData.wood=false}
+     else if(!shared)paints.set(key,shared=new T.MeshStandardMaterial({roughness:rough,metalness:metal,side:m.side,flatShading:m.flatShading,vertexColors:true}))
+     for(const g of parts){const count=g.attributes.position.count,rgb=new Float32Array(count*3);for(let i=0;i<count;i++)m.color.toArray(rgb,i*3);g.setAttribute('color',new T.BufferAttribute(rgb,3))}
+     const list=batches.get(shared)??[];for(const g of parts)list.push(g);batches.set(shared,list);batches.delete(m)
+   }
+ }
  function flush(){
+   gather()
    for(const [m,parts] of batches){
      const o=new T.Mesh(mergeGeometries(parts),m)
      o.castShadow=o.receiveShadow=!m.transparent;scene.add(o)
