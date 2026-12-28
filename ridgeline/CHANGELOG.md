@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.147.0
+
+- The Kitchen has two sheets of bubble wrap to drive over, in front of the stick bridge and near Toast Bend: the bubbles pop under your wheels and fill again after a minute.
+- The flour hills are crisper, with painted ripples, instead of blurry from above.
+
 ## 1.146.0
 
 **New test gear on the Proving Ground.**
