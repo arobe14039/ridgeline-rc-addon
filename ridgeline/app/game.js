@@ -101,6 +101,7 @@ import {free} from './memory.js'
 import {splitLarge} from './cull.js'
 import {simplifyFar,farSamples} from './distance.js'
 import {createCrowd} from './crowd.js'
+import {bundleSamples} from './bundle.js'
 import {driverOf} from './motorbike.js'
 import {STEP,collideRigs,supportOnRigs} from './physics.js'
 import * as T from './node_modules/three/build/three.module.js'
@@ -2385,7 +2386,7 @@ function frame(now){
  // A course that is loading has to be drawn, so it goes first.
  if(builder.on&&!arrival)builder.render(dt)
  else{
-   const settle=arrival&&showAll(scene,[...trials.samples(),...farSamples(scene,quality.ground)])
+   const settle=arrival&&showAll(scene,[...trials.samples(),...bundleSamples(),...farSamples(scene,quality.ground)])
    drawCourse()
    if(arrival){settle();arrival.frames++}
  }
@@ -2414,7 +2415,7 @@ performance.measure('rc.shaders','shader-start')
 // The whole course once, still covered. Otherwise each part would go to the
 // graphics chip when it first comes into view, which jerks at speed.
 {
- const settle=showAll(scene,[...trials.samples(),...farSamples(scene,quality.ground)])
+ const settle=showAll(scene,[...trials.samples(),...bundleSamples(),...farSamples(scene,quality.ground)])
  drawCourse();settle()
 }
 gl.info.autoReset=false

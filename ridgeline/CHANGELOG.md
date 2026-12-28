@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.142.0
+
+**Lighter races in a close pack.**
+
+- Cars that are not right in front of you are drawn in far fewer steps. Seven cars nearby take about a third less work per frame, and look the same.
+
 ## 1.141.0
 
 **Races ask less of the processor.**
