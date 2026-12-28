@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.237.0
+
+**Races: Hard computer drivers ride the dirt bike better.**
+
+- They look further ahead on the KDX and run wide less often after a jump.
+
 ## 1.234.0
 
 **Race items hit the moment they touch you**
