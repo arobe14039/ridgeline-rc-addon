@@ -11,7 +11,7 @@ const paint=(g,color)=>{
  for(let i=0;i<n;i++)c.toArray(rgb,i*3)
  flat.setAttribute('color',new T.BufferAttribute(rgb,3));flat.deleteAttribute('uv');return flat
 }
-const block=(w,h,d,x,y,z,r=.12)=>new RoundedBoxGeometry(w,h,d,2,r).translate(x,y,z)
+const block=(w,h,d,x,y,z,r=.12)=>new RoundedBoxGeometry(w,h,d,1,r).translate(x,y,z)
 const bar=(r,a,b,sides=8)=>{
  const from=new T.Vector3(...a),to=new T.Vector3(...b),way=to.clone().sub(from)
  return new T.CylinderGeometry(r,r,way.length(),sides).applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),way.normalize())).translate(...from.add(to).multiplyScalar(.5).toArray())
@@ -39,7 +39,7 @@ function trim(){
 function pulley(){
  const parts=[],of=(color,...g)=>parts.push(...g.map(o=>paint(o,color)))
  of(0x2b2826,new T.LatheGeometry([[2,-.75],[2.7,-.9],[3.25,-.72],[3.05,-.2],[3.05,.2],[3.25,.72],[2.7,.9],[2,.75]].map(p=>new T.Vector2(...p)),36))
- for(let i=0;i<30;i++){const a=i*PI/15;for(const s of [-1,1])of(0x37332f,block(.2,.5,.42,3.18,s*.62,0,.05).rotateY(a+s*.05))}
+ for(let i=0;i<30;i++){const a=i*PI/15;for(const s of [-1,1])of(0x37332f,new T.BoxGeometry(.2,.5,.42).translate(3.18,s*.62,0).rotateY(a+s*.05))}
  of(0xe9e2d2,new T.CylinderGeometry(2.05,2.05,1.2,30,1,true),new T.TorusGeometry(2.05,.13,8,30).rotateX(PI/2).translate(0,.62,0),new T.TorusGeometry(2.05,.13,8,30).rotateX(PI/2).translate(0,-.62,0),new T.CylinderGeometry(.6,.6,1.3,16))
  for(let i=0;i<6;i++)of(0xe9e2d2,block(1.6,.7,.4,1.2,0,0,.1).rotateY(i*PI/3))
  of(0xe0a83a,new T.CylinderGeometry(.3,.3,1.7,6))

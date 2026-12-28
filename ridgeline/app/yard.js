@@ -368,6 +368,12 @@ const netPosts=[]
 // A campfire on the grass between the pool and the house. Sticks: angle, how far
 // out they stand, and how well done the marshmallow is.
 export const fire={x:-47.5,z:87.5,r:3.3,sticks:[[-2.2,6.4,0],[-.95,6.1,1],[.75,6.3,2]]}
+// What can be heard where it stands.
+export const yardSounds=[
+ {x:fire.x,z:fire.z,sound:'fire',reach:34,level:.6},{x:pool.x,z:pool.z,sound:'pool',reach:30,level:.3},
+ {x:sprinkler.x,z:sprinkler.z,sound:'sprinkler',reach:26,level:.3},
+ {x:76,z:84,sound:'crickets',reach:46,level:.4},{x:-84,z:-78,sound:'crickets',reach:46,level:.4}
+]
 export const yardPosts=[
  [fire.x,fire.z,fire.r+.5,1.5],...fire.sticks.map(([a,far])=>[fire.x+cos(a)*far,fire.z+sin(a)*far,.12,1.6]),
  ...netPosts,

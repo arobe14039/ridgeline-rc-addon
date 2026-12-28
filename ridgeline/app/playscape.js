@@ -16,6 +16,7 @@ import {airClock} from './clutter.js'
 import {trafficCone} from './pantry.js'
 import {trackKit,curve} from './trackkit.js'
 import {roomWidth,roomDepth} from './playroom.js'
+import {jackBox,brickCrane,carousel} from './playprops.js'
 import {layout,sections,tower,fort,books,stunt,bed} from './playprix.js'
 const {abs,min,max,sin,cos,hypot,PI,floor,round,atan2,exp}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),ease=x=>clamp(x)**2*(3-2*clamp(x))
@@ -228,6 +229,10 @@ function toys({scene,kit,timber,honey,blue,blueDark,kraft,quilt,plastic,moving,c
  const stand=(id,x,z,k,turn=0,tilt=0,y=ground(x,z))=>larder.stand(id,x,y,z,turn,[k,k,k],tilt)
  // Beside the road, only where there is room.
  const by=(d,s,out,r,build)=>{const {p}=beside(d),v=beside(d,s*((s>0?p.right:p.left)+out));if(free(v.x,v.z)<r)return false;claim(v.x,v.z,r+.6);build(v.x,ground(v.x,v.z),v.z,v.turn-s*PI/2,v);return true}
+ // ---- Landmarks outside the wide bends, seen over the hood all the way round
+ by(130,1,14,9,(x,y,z,a)=>jackBox({kit,scene,larder,x,y,z,turn:a,moving,tints}))
+ by(738,1,12.5,7,(x,y,z,a)=>brickCrane({scene,x,y,z,turn:a,moving,shade}))
+ by(906,1,13,9,(x,y,z)=>carousel({kit,scene,larder,x,y,z,moving,tints,shade}))
  // ---- Letter blocks
  const glyphs=[...'RACETOYS'],letters=glyphs.map((l,i)=>mat(0xffffff,{roughness:.55,map:paint(256,256,(c,w,h)=>{
    c.fillStyle='#e0b272';c.fillRect(0,0,w,h);c.strokeStyle='#96642840';c.lineWidth=5;for(let k=0;k<9;k++){c.beginPath();c.moveTo(0,k*32+8);c.bezierCurveTo(80,k*32-6,170,k*32+26,w,k*32+8);c.stroke()}
@@ -376,7 +381,7 @@ function toys({scene,kit,timber,honey,blue,blueDark,kraft,quilt,plastic,moving,c
  }
 
  // ---- The crowd: bears, dinosaurs and robots on benches of rulers and planks
- kit.crowd({larder,ground,moving,density,kinds:[['bear',.52],['triceratops',.92],['robot',.62]],benches:[teal,honey,coral],leg:timber[1],stands:[[-26,-1,24],[6,-1,14],[56,-1,18],[140,1,18,2],[208,-1,14,2],[300,1,14,2],[416,-1,14,2],[528,-1,20,3],[556,-1,16,3],[676,1,14,2],[730,1,18,2],[808,1,14,2],[906,1,16,3]]})
+ kit.crowd({larder,ground,moving,density,kinds:[['bear',.52],['triceratops',.92],['robot',.62]],benches:[teal,honey,coral],leg:timber[1],stands:[[-26,-1,24],[6,-1,14],[56,-1,18],[140,1,18,2],[208,-1,14,2],[300,1,14,2],[416,-1,14,2],[528,-1,20,3],[556,-1,16,3],[676,1,14,2],[730,1,18,2],[808,1,14,2],[868,1,14,2]]})
  // ---- Pennants, arrows, windmills, parts boxes, string lights
  {
    const pole=(d,o,h)=>{const v=beside(d,o),y=ground(v.x,v.z)-.2,top=level(v.p,0)+h;rod(timber[0],[v.x,y,v.z],[v.x,top+.3,v.z],.36,.28,10);lathe(gloss[floor(abs(d))%6],[[0,0],[.7,.2],[.8,.8],[.5,1.4],[0,1.5]],v.x,top+.2,v.z,14);return [v.x,top,v.z]},run=[]
