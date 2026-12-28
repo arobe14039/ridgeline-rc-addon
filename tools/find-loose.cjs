@@ -78,7 +78,12 @@ function judge(one,build){
  // Round things keep their plain shape, which rolls better, as long as it fits.
  if(max(now.usual,now.sunk)<=smallest)return {}
  if(!build)return {line:name+' '+show(now,(old||one.shapes).length)}
- const pieces=cut(one.tris),next=measure(one,pieces),better=next.usual+next.sunk<now.usual+now.sunk
+ let pieces=cut(one.tris),next=measure(one,pieces)
+ const off=m=>m.usual+m.sunk
+ // Hollow things, such as cups and plates, take more and thinner pieces.
+ if(max(next.usual,next.sunk)>.25){const fine=cut(one.tris,{most:20,gain:.004}),m=measure(one,fine);if(off(m)<off(next)-.05){pieces=fine;next=m}}
+ if(max(next.usual,next.sunk)>.25){const fine=cut.wedges(one.tris),m=measure(one,fine);if(off(m)<off(next)-.05){pieces=fine;next=m}}
+ const better=off(next)<off(now)
  return {line:`${name} ${show(now,one.shapes.length)} -> ${show(next,pieces.length)}${better?'':' KEPT'}`,pieces:better&&pieces.map(p=>p[1].map(n=>Math.round(n*100)/100))}
 }
 if(!isMainThread)parentPort.on('message',one=>parentPort.postMessage(judge(one,workerData)))

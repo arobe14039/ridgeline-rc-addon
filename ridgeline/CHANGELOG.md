@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.253.0
+
+- Kitchen: things that move when you hit them now have the solid shape you see, 31 kinds in all. That includes the toy horse, bee, mice, bunny, chicken and dinosaurs, the alarm clock, the fruit, the cloths and the bottles. Cups, bowls, plates and rolls of tape are open inside.
+
 ## 1.252.0
 
 **Backyard Supercross: floors you can feel with your eyes**

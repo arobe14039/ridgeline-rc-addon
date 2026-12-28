@@ -61,6 +61,8 @@ function halves(list,k,v){
  }
  return out
 }
+// A piece that rounding made flat is no piece.
+const sound=h=>h.planes.length>3&&h.planes.every(([,w])=>Number.isFinite(w))
 function cut(tris,{most=12,gain=.018}={}){
  const list=[];for(let i=0;i<tris.length;i+=9)list.push([tris.slice(i,i+3),tris.slice(i+3,i+6),tris.slice(i+6,i+9)])
  const part=polys=>{const seen=new Map();for(const q of polys)for(const v of q)seen.set(v.join(),v);const p=corners([...seen.values()]),{volume}=wrap(p);return {polys,p,volume}}
@@ -80,7 +82,19 @@ function cut(tris,{most=12,gain=.018}={}){
    if(at<0)break
    parts.splice(at,1,...parts[at].best.two)
  }
- return parts.filter(p=>p.volume>1e-4).map(p=>hull(p.p.flat().map(n=>Math.round(n*100)/100)))
+ return parts.filter(p=>p.volume>1e-4).map(p=>hull(p.p.flat().map(n=>Math.round(n*100)/100))).filter(sound)
+}
+// Round and hollow things in wedges, like a cake, so that the hollow stays open.
+cut.wedges=(tris,count=10,most=3)=>{
+ let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<tris.length;i+=3){x0=min(x0,tris[i]);x1=max(x1,tris[i]);z0=min(z0,tris[i+2]);z1=max(z1,tris[i+2])}
+ const X=(x0+x1)/2,Z=(z0+z1)/2,turn=(p,a,back)=>{const x=p[0]-(back?0:X),z=p[2]-(back?0:Z),q=[x*cos(a)-z*sin(a),p[1],x*sin(a)+z*cos(a)];return back?[q[0]+X,q[1],q[2]+Z]:q}
+ const list=[];for(let i=0;i<tris.length;i+=9)list.push([0,3,6].map(k=>tris.slice(i+k,i+k+3)))
+ return Array.from({length:count},(_,n)=>{
+   // Turned so that the wedge lies along x: between the planes z = 0 and, turned on, z = 0 again.
+   const a=n/count*2*Math.PI,step=2*Math.PI/count,one=halves(list.map(t=>t.map(p=>turn(p,a))),2,0)[1],two=halves(one.map(t=>t.map(([x,y,z])=>[x*cos(-step)-z*sin(-step),y,x*sin(-step)+z*cos(-step)])),2,0)[0]
+   const flat=two.flatMap(poly=>poly.slice(2).flatMap((_,k)=>[poly[0],poly[k+1],poly[k+2]].flat()))
+   return flat.length?cut(flat,{most,gain:.06}).map(h=>{const out=[];for(let i=0;i<h[1].length;i+=3)out.push(...turn(h[1].slice(i,i+3),step-a,true));return hull(out.map(n=>Math.round(n*100)/100))}):[]
+ }).flat().filter(sound)
 }
 cut.hull=hull
 // Fine models have more triangles than it takes: corners closer together than `size` become one.
