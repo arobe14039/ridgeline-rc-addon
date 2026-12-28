@@ -130,7 +130,7 @@ export function createRace(room,{move,now=Date.now,crew:createCrew,hire,may=()=>
    }
    // With every player home, work out when the rest would have been.
    if(list.every(e=>e.bot||e.time!==null))for(const e of list)
-     if(e.time===null&&e.far>0)e.time=Math.round(elapsed()*Math.max(1,finishOf(race())/e.far))/1000
+     if(e.time===null&&e.gates&&e.far>0)e.time=Math.round(elapsed()*Math.max(1,finishOf(race())/e.far))/1000
    order(list).forEach((e,i)=>{
      e.place=i+1
      // Nothing for a car that never left the grid or a driver who left.
@@ -190,6 +190,7 @@ export function createRace(room,{move,now=Date.now,crew:createCrew,hire,may=()=>
      if(here().every(x=>x.ready))next()
    }
  }
+ let said=null
  function tick(){
    if(freed!==null&&now()>=freed){
      freed=null
@@ -217,6 +218,11 @@ export function createRace(room,{move,now=Date.now,crew:createCrew,hire,may=()=>
      if(crewed)crew.go(until)
    }
    else if(phase==='count'&&now()>=until){const go=until;enter('race',TIMES.limit);since=go}
+   else if(phase==='count'){
+     // Said again while it runs: a phone that was busy when it began would start late.
+     const step=Math.floor((until-now())/600)
+     if(step!==said){said=step;dirty=true}
+   }
    else if(phase==='race'){
      // A moment to enjoy the flag once the last car is in.
      // Someone who lost the connection a moment ago may be back.

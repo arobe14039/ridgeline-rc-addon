@@ -7,7 +7,7 @@ const files=[
   'distance.js','pictures.js','vendor/basis_transcoder.js','vendor/basis_transcoder.wasm','vendor/BASIS-LICENSE.txt',
   'simmer.js','kitchenroom.js','papercraft.js','toaster.js',
  'wings.js','rings.js','airplane.js','biplane.js','paperplane.js','airfield.js','render.js','quality.js','device.js','memory.js','cull.js','crowd.js','glide.js','lighting.js','surface.js',
- 'network.js','clock.js','flight.js','hoist.js','lab.js','camera.js','metrics.js','benchmark.js','showcase-k10.jpg','showcase-apex.jpg','showcase-cup.jpg','split.js','height.js','covers.js','helicopter.js','shared.js','props.js','debris.js','rescue.js','trials.js','ghost.js','times.js','driver.js','touch.js','menu.js','units.js','challenge.js','pins.js','stages.js','stagekit.js','boulders.js','homemade.js','applause.js','stagescape.js','gates.js','rally.js','rallyscape.js','race.js','airrace.js','racing.js','raceparts.js','racekit.js','builder.js','arrival.js','items.js','kart.js','racefx.js','music.js','effects.js','itemmodels.js','raceitems.js',
+ 'network.js','clock.js','wire.js','flight.js','hoist.js','lab.js','camera.js','metrics.js','benchmark.js','showcase-k10.jpg','showcase-apex.jpg','showcase-cup.jpg','split.js','height.js','covers.js','helicopter.js','shared.js','props.js','debris.js','rescue.js','trials.js','ghost.js','times.js','driver.js','touch.js','menu.js','units.js','challenge.js','pins.js','stages.js','stagekit.js','boulders.js','homemade.js','applause.js','stagescape.js','gates.js','rally.js','rallyscape.js','race.js','airrace.js','racing.js','raceparts.js','racekit.js','builder.js','arrival.js','items.js','kart.js','racefx.js','music.js','effects.js','itemmodels.js','raceitems.js',
  'jolt.js','vendor/jolt-1.1.2.js','vendor/JOLT-LICENSE.txt',
  'kitchen.js','racetrack.js','racecourses.js','gardenprix.js','gardenscape.js','canyonprix.js','canyonscape.js','trackkit.js','grandprix.js','grandprixscape.js','grandprixprops.js','offroad.js','offroadscape.js','tops.js','workshop.js','tabletop.js','playroom.js','yard.js','backyard.js','garden.js','insects.js','washday.js','cableway.js','pumpkins.js','evening.js','desert.js','wild.js','finds.js','scans.js','scans.bin','scans-desert.bin','scans-kitchen.bin','pantry.js','larder.js','clutter.js','airshow.js','bakes.js','life.js','scans-larder.bin','scans-hob.bin','scans-pantry.bin','scan-pantry-color.webp','scan-pantry-relief.webp','scan-pantry-gloss.webp','stunts.js','bedroom.js','toys.js','kitchen.jpg','oak.jpg','red-rock.jpg','workshop.jpg','grandprix.jpg','gardenprix.jpg','canyonprix.jpg','playroom.jpg','backyard.jpg','game.js','home.js','audio.js','rumble.js','ground.js','garage.js','garagebuilds.js','tuning.js','physics.js','drivetrain.js','driveline.js','vehicle.js','midget.js','jeep.js','wrangler.js','gymkhana.js','sportsman.js','livery.js','kdx.js','rigkit.js','tallorder.js','skitter.js','claycomet.js','cragjack.js','dustbaron.js','motorbike.js','models.js','weather.js','world.js','catalog.js','account.js','saves.js','sync.js',
  'node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js',
@@ -191,6 +191,7 @@ function answer(req,res){
 const {sharedRoom,updateTruck}=require('./room.js')
 const {createRoom,listLobbies,newCode,codeOf,findRoom}=require('./lobby.cjs')
 const {createRace}=require('./raceroom.js')
+const {createWire}=require('./wire.js')
 const {createCrew}=require('./crew.js')
 const {vehicles}=require('./models.js')
 let id=0
@@ -270,6 +271,7 @@ hub.on('connection',(s,r)=>{
  room.code??=codeOf(rooms,key)
  if(room.drivers.size>=8){s.close(4008,'Room full');return}
  room.shared??=sharedRoom(room)
+ room.wire??=createWire()
  if(room.mode==='race')room.race??=createRace(room,{move:course=>moveRoom(room,course),crew:createCrew,hire:()=>++id,may:(s,car)=>accounts.may(s,'vehicle',car),shown:car=>members.stateOf(keyOf('vehicle',car))!=='hidden'})
  s.full=true
  s.on('pong',()=>{s.quiet=0})
@@ -340,9 +342,16 @@ setInterval(()=>{
      shared.advance(1/30)
      if(profile)worldMs+=performance.now()-stepStart
      shared.broadcast()
-     const states=JSON.stringify([...drivers,...race?.cars??[]].map(s=>s.state).filter(Boolean))
-     for(const s of drivers)if(s.readyState===1&&!s.bufferedAmount)s.send(states)
+     const {wire}=room,text=wire.pack([...drivers,...race?.cars??[]].map(s=>s.state).filter(Boolean)),fits=wire.fresh&&JSON.stringify({fits:wire.fresh})
+     for(const s of drivers)if(s.readyState===1){
+       // Parts always go out, before the first car that has them.
+       if(!s.fitted){s.fitted=true;s.send(JSON.stringify({fits:wire.all}))}
+       else if(fits)s.send(fits)
+       if(!s.bufferedAmount)s.send(text(s.id))
+     }
    }catch(e){
+     // Somebody may have missed new parts: everyone gets them all again.
+     room.wire=createWire();for(const s of drivers)s.fitted=false
      // One room in trouble must not stop the others.
      if(!room.failed)console.error('A room could not be updated',e)
      room.failed=true
