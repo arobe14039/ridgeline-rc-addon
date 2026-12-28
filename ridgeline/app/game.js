@@ -1,4 +1,4 @@
-import {reconcile,advancePeer,touched,corrections} from './network.js'
+import {reconcile,advancePeer,touched,easeParts,corrections} from './network.js'
 import {createDelay,createPing,stamp} from './clock.js'
 import {createReader} from './wire.js'
 const reader=createReader()
@@ -10,7 +10,7 @@ import {landmarks} from './landmarkscape.js'
 import {springGap} from './landmarks.js'
 import {stations,labHeight,labSlabs,labRegion,labChart,Recorder} from './lab.js'
 import {buildLab} from './labscape.js'
-import {blocked,createCrane,createChase} from './camera.js'
+import {blocked,createCrane,createChase,createNudge} from './camera.js'
 const recorder=new Recorder()
 let reverse=0
 import {diagnostics,routes as benchmarks} from './metrics.js'
@@ -289,7 +289,7 @@ function* desertSteps(){
  for(const tile of tiles(terrain))mesh(tile,rockMaterial,0,0,0,scene).castShadow=false
  rally=buildRally(scene,terrain,rockFloor)
  yield
- trialScene=dressTrials(scene,0,rockFloor)
+ trialScene=dressTrials(scene,0,rockFloor,rockMaterial)
  yield
  // Layered sandstone towers
  // Real stones replace these shapes once their scans are here.
@@ -885,6 +885,7 @@ const self={}
 const answer={
  // A bell carries across the valley, a piano key across the room.
  key(key,loud,at,bell){const dx=at.x-sim.p.x,dz=at.z-sim.p.z,d=hypot(dx,dz),e=cam.matrixWorld.elements;sound.pling?.(key,loud*max(0,1-d/(bell?260:90))**1.5,.7*(dx*e[0]+dz*e[2])/max(8,d),bell)},
+ play(name,loud,at){const dx=at.x-sim.p.x,dz=at.z-sim.p.z,d=hypot(dx,dz),e=cam.matrixWorld.elements;if(d<70)sound.item?.(name,loud*(1-d/70),.7*(dx*e[0]+dz*e[2])/max(8,d))},
  notify(text,at){if(hypot(sim.p.x-at.x,sim.p.z-at.z)<45)rescue.notify(text)},
  cheer(at){if(hypot(sim.p.x-at.x,sim.p.z-at.z)<45)rumble.pulse?.(.4,.5,.25)}
 }
@@ -1311,7 +1312,7 @@ function guestControls(){
  const always=[['Recover','Backspace'],['Camera','.']]
  if(winged())return [['Throttle','Right Shift'],['Slow down, flaps and brakes','Enter'],['Roll left or right','← →'],['Climb','↓'],['Dive, or take off','↑'],['Turn','Roll, then pull back'],['Back to the runway','Backspace'],['Camera','.']]
  if(selection===HELI)return [['Fly','↑ / ↓'],['Turn','← / →'],['Up / down','Enter / Right Shift'],['Magnet','/'],...always]
- return [['Drive and steer','Arrow keys'],...race?[['Drift, or trick in the air','Enter'],['Use item, hold to keep it behind you','/'],['Throw it the other way',',']]:[[drifts()?'Brake and drift':'Brake','Enter'],['Shift 4H / 4L',','],['Start a trial','/']],['Slow, precise throttle','Right Shift'],...always]
+ return [['Drive and steer','Arrow keys'],...race?[['Drift, or trick in the air','Enter'],['Use item, hold to keep it behind you','/'],['Throw it the other way',','],['Look behind','.']]:[[drifts()?'Brake and drift':'Brake','Enter'],['Shift 4H / 4L',','],['Start a trial','/']],['Slow, precise throttle','Right Shift'],...always]
 }
 function planeControls(){
  const fly=[['Turn','Roll, then pull back']]
@@ -1329,13 +1330,13 @@ function controlRows(){
  const air=selection===2,wheelie=how=>selection===KDX||selection===TALL?[['Wheelie',how+' with the throttle on']]:[]
  if(activePad!==null)return air
   ?[['Fly','Left stick'],['Turn','Right stick left / right'],['Look up / down','Right stick up / down'],['Up / down','RT / LT'],['Magnet','X'],['Winch','D-pad up / down'],['Camera','Y'],['Menu','☰']]
-  :[['Drive / reverse','RT / LT'],['Steer, or tilt in the air','Left stick'],['Look around, up and down','Right stick'],...race?[['Drift, or trick in the air','A'],['Use item, hold to keep it behind you','X'],['Throw it ahead or back','Left stick with X']]:[[drifts()?'Brake and drift':'Brake','A']],...wheelie('Left stick down'),['Slow, precise throttle','LB'],['Shift 4H / 4L','X'],['Recover','B'],['Camera','Y'],['Garage','RB'],['Rescue','D-pad up'],['Winch in / out','D-pad up / down'],['Detach cable','RB'],['Retry trial','D-pad left'],['Exit trial','D-pad right'],['Map','View'],['Menu','☰']]
+  :[['Drive / reverse','RT / LT'],['Steer, or tilt in the air','Left stick'],['Look around, up and down','Right stick'],...race?[['Drift, or trick in the air','A'],['Use item, hold to keep it behind you','X'],['Throw it ahead or back','Left stick with X'],['Look behind','Hold RB']]:[[drifts()?'Brake and drift':'Brake','A']],...wheelie('Left stick down'),['Slow, precise throttle','LB'],['Shift 4H / 4L','X'],['Recover','B'],['Camera','Y'],['Garage','RB'],['Rescue','D-pad up'],['Winch in / out','D-pad up / down'],['Detach cable','RB'],['Retry trial','D-pad left'],['Exit trial','D-pad right'],['Map','View'],['Menu','☰']]
  if(document.body.classList.contains('touch'))return air
   ?[['Turn','Slide on the left side'],['Fly','Forward / Back'],['Height','Rise / Lower']]
   :[['Steer','Slide on the left side'],['Tilt in the air','Slide any way'],...wheelie('Slide down'),['Drive','Hold Throttle'],...drifts()&&!race?[['Drift','Tap Drift while you steer']]:[],...race?[['Drift, or trick in the air','Hold Drift while you steer'],['Use item, hold to keep it behind you','Tap the item'],['Throw it ahead or back','Swipe the item up or down']]:[],['Brake, then reverse','Hold Brake'],['Swap pedals','Slide your thumb across'],['Look around','Drag the scenery'],['Shift 4H / 4L','Tap the gear'],['Map','Tap the small map']]
  return air
   ?[['Fly','W / S'],['Turn','A / D'],['Strafe','Z / X'],['Up / down','Space / Shift'],['Magnet','T'],['Winch','Q / F'],['Camera','C'],['Menu','Esc']]
-  :[['Drive and steer','W A S D'],...race?[['Drift, or trick in the air','Space'],['Use item, hold to keep it behind you','E'],['Throw it the other way','Q']]:[[drifts()?'Brake and drift':'Brake','Space']],['Slow, precise throttle','Shift'],...classList.contains('duo')?[]:[['Tilt in the air','Arrow keys'],...wheelie('Down arrow')],['Shift 4H / 4L','G'],['Recover','R'],['Camera','C'],['Garage','E'],['Rescue','T'],['Winch in / out','Q / F'],['Retry trial','B'],['Map','M'],['Menu','Esc']]
+  :[['Drive and steer','W A S D'],...race?[['Drift, or trick in the air','Space'],['Use item, hold to keep it behind you','E'],['Throw it the other way','Q'],['Look behind','V']]:[[drifts()?'Brake and drift':'Brake','Space']],['Slow, precise throttle','Shift'],...classList.contains('duo')?[]:[['Tilt in the air','Arrow keys'],...wheelie('Down arrow')],['Shift 4H / 4L','G'],['Recover','R'],['Camera','C'],['Garage','E'],['Rescue','T'],['Winch in / out','Q / F'],['Retry trial','B'],['Map','M'],['Menu','Esc']]
 }
 // What each of the game's own designs is best at.
 const back=()=>activePad!==null?'left stick down':document.body.classList.contains('touch')?'slide down on the left side':'hold the Down arrow'
@@ -1617,6 +1618,10 @@ function settingsPane(pane){
    const b=choice('Auto throttle','',()=>{autoGas=!autoGas;try{localStorage.setItem(storage+'autoGas',autoGas?'on':'off')}catch{}setChoice(b,autoGas?'On':'Off')},{id:'autoGas',detail:'Races only. Brake still slows you down'})
    setChoice(b,autoGas?'On':'Off');controls.append(b)
  }
+ if(race){
+   const b=choice('Edge help','',()=>{kart.edge=!kart.edge;try{localStorage.setItem(storage+'edgeHelp',kart.edge?'on':'off')}catch{}setChoice(b,kart.edge?'On':'Off')},{id:'edgeHelp',detail:'Races only. Bends your line a little before you run off the road'})
+   setChoice(b,kart.edge?'On':'Off');controls.append(b)
+ }
  keysList.id='keys'
  for(const [action,key] of controlList()){
    const row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd')
@@ -1829,7 +1834,7 @@ function hud(){
  if(atlas.open)drawMap()
 }
 
-const lookTarget=new V(),stuntSpot=new V(),crane=createCrane(),chase=createChase(),filmed=new V()
+const lookTarget=new V(),stuntSpot=new V(),crane=createCrane(),chase=createChase(),nudge=createNudge(),filmed=new V()
 // Is a point inside the ground, a deck, a thick post or a loose object?
 const hidden=(x,y,z)=>(course===2?blocked(x,y,z):terrainHeight(x,z,y,.15)>y-.15)||!!debris?.hides(x,y,z)||
  !!fixed?.near(x,z)?.some(o=>o.r>=.3&&y>o.y0&&y<o.y1&&(x-o.x)**2+(z-o.z)**2<(o.r+.1)**2)
@@ -1891,8 +1896,9 @@ const things=createRaceItems({sound,lead:()=>networkLead,kart,card:boot.card,me:
   :guest?{use:'/',hint:'Hold / to keep it behind you. Press , to send it the other way'}:{use:'E',hint:'Hold E to keep it behind you. Press Q to send it the other way'}})
 things.feel(rumble.pulse)
 // Phones hold the throttle by themselves in races, unless switched off.
-let autoGas=true
+let autoGas=true,padBehind=false
 try{autoGas=localStorage.getItem(storage+'autoGas')!=='off'}catch{}
+try{kart.edge=localStorage.getItem(storage+'edgeHelp')!=='off'}catch{}
 // What the kart layer has just done: sounds, sparks and a word on the screen.
 let popAt=0,crunchAt=0   // bubble wrap and cereal
 let bumpAt=0,parade=0,sentLook='0,0,0'
@@ -1925,6 +1931,7 @@ function kartNews(){
      else if(n==='draft')racing.shout('Slipstream!',.8)
    }else if(what==='spark'){sound.item?.('spark'+n,.6,0);rumble.pulse(.1*n,.25+.1*n,.1)}
    else if(what==='slide'){things.show.puffs(tail,4,{size:.55,force:1.6,alpha:.4});rumble.pulse(.25,.35,.12)}
+   else if(what==='leap'){sound.item?.('trick',.55,0);things.show.puffs(tail,4,{size:.55,force:2});rumble.pulse(.2,.4,.1)}
    else if(what==='trick'){sound.item?.('trick',.7,0);rumble.pulse(.1,.5,.1)}
    else if(what==='stall'){sound.item?.('stall',.9,0);things.show.puffs(tail,8,{tint:0x55555a,size:.8});racing.shout('Too early!',.9)}
    else if(what==='land'&&n>.3)things.show.puffs(tail,5,{size:.6,force:2.4})
@@ -2038,6 +2045,7 @@ function controller(dt){
      else if(previous[2]&&!down[2])things.release(way)
    }else if(hit(2)&&!challenge.accept()&&!startNext())shift()
    if(hit(3))nextView()
+   padBehind=race&&!!down[5]
    if(hit(1))recover()
    if(hit(11))orbit=tilt=0
    // Every vehicle keeps D-pad left and right free for these two.
@@ -2100,13 +2108,14 @@ function flightCamera(dt,touring){
  const t=flightHeading+orbit,dist=[5.8,9.6,4.2][view]*max(1,.83/cam.aspect)*(touring?1.3:1)
  cam.position.set(x+dist*sin(t),sim.p.y+[1.9,3.3,1][view]-flightClimb*dist*.6,z+dist*cos(t))
  tiltCamera(-.7)
- keepCameraInside()
+ keepCameraInside(dt)
  if(course!==2)cam.position.y=max(cam.position.y,terrainHeight(cam.position.x,cam.position.z)+.6)
  else cam.position.y=max(.5,cam.position.y)
  lookTarget.set(x-3.2*sin(t),sim.p.y+.5+flightClimb*2.2,z-3.2*cos(t))
 }
-function keepCameraInside(){
- raceCourses[course]?.layout.aside(cam.position)
+function keepCameraInside(dt){
+ const road=raceCourses[course]?.layout
+ if(road)nudge.place(cam.position,sim.p,road.near(x,z)?.off??0,road.aside,dt)
  if(course!==2)return
  const w=roomWidth/2-1.4,d=roomDepth/2-1.4
  cam.position.x=max(-w,min(w,cam.position.x))
@@ -2368,12 +2377,12 @@ function frame(now){
  rigs.get(selection).shade(car.p.scale.x)
  }
  for(const [uid,o] of others){
- const [,,,,,steer,spin,...lengths]=o.body
+ // Its place is already smooth, see network.js. Easing it here once more kept cars a
+ // length behind where they are, and made them leap when they came close.
  const b=o.proxy
- const near=b.p.distanceToSquared(sim.p)<25
  things.undress(o)
- if(o.fly)podium.on?o.fly(b.p,b.q,1,0,0):o.fly(b.p,b.q,o.ready?min(1,dt*18):1,dt)
- else sit(o,b,steer,o.body.length>=45?o.body.slice(41,45):spin,lengths,o.ready&&!near?min(1,dt*14):1,dt)
+ if(o.fly)podium.on?o.fly(b.p,b.q,1,0,0):o.fly(b.p,b.q,1,dt)
+ else{const w=easeParts(o,dt);sit(o,b,w.steer,w.spins,w.lengths,1,dt)}
  o.ready=true
   // Everyone sees the parts each driver chose.
   if(!o.fly)race?fitRace(o,racing.driver(uid)?.setup):fitKit(o)
@@ -2398,6 +2407,8 @@ function frame(now){
  const backing=sim.v.x*sin(a)+sim.v.z*cos(a)
  reverse+=(max(0,min(1,backing*.55))-reverse)*(1-Math.exp(-dt*5))
  let y=chase.level+(selection?0:.08),dist=(selection?[5.1,8,3.88]:[5.8,8,4.42])[view]*max(1,1/cam.aspect*.83),t=chase.heading+orbit
+ // A look over the shoulder, for as long as the button is down.
+ if(race&&racing.driving&&(guest?keys['.']:keys.v||activePad!==null&&padBehind)&&!showing)t+=Math.PI
  if(selection===3)dist=[4.55,7.6,3.3][view]*max(1,.83/cam.aspect)
  if(selection===MIDGET)dist=[5,7.8,3.7][view]*max(1,.83/cam.aspect)
  if(selection===SUBARU)dist=[5.4,8.1,4][view]*max(1,.83/cam.aspect)
@@ -2419,7 +2430,7 @@ function frame(now){
  const loose=view===2?.6:1
  cam.position.set(x+dist*sin(t)+chase.drift.x*loose,y+(close?1.49:[trials.active&&trials.event.offroad?3.2:1.9,5,1.18][view]),z+dist*cos(t)+chase.drift.z*loose)
  if(!winged()&&selection!==HELI)tiltCamera(.05)
- keepCameraInside()
+ keepCameraInside(dt)
  if(course!==2){
    cam.position.y=chase.above(cam.position.x,cam.position.y,cam.position.z,dt,terrainHeight)
  }
@@ -2444,7 +2455,7 @@ function frame(now){
    const distance=[9+line*.42,4.5,13][view]
    cam.position.set(x+distance*sin(t),y+[4,9,2.5][view],z+distance*cos(t))
    tiltCamera(-.7)
-   keepCameraInside()
+   keepCameraInside(dt)
    if(course!==2)cam.position.y=max(cam.position.y,terrainHeight(cam.position.x,cam.position.z)+1)
    lookTarget.set(x,y-min(line+.7,y-terrainHeight(x,z))*.48,z)
  }

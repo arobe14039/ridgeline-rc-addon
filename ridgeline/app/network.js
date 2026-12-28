@@ -98,6 +98,24 @@ export function advancePeer(peer,dt){
  peer.p.addScaledVector(peer.residual,share)
  peer.residual.multiplyScalar(1-share)
 }
+// The front wheels, springs and turning wheels of another car, between the news
+// about them. News comes 30 times a second and a frame up to 240 times.
+const STEER=16,SPRING=26
+export function easeParts(rig,dt){
+ const {body}=rig,four=body.length>=45,spins=four?body.slice(41,45):Array(4).fill(body[6])
+ let w=rig.parts
+ if(!w||!rig.ready)return rig.parts={body,news:spins,steer:body[5],spins:spins.slice(),rates:[0,0,0,0],lengths:body.slice(7,11)}
+ if(w.body!==body){
+   const gap=((body[47]-w.body[47])%CLOCK+CLOCK)%CLOCK/1000,time=gap>=0?gap:.033
+   // A wheel turns less than half way round between two reports.
+   if(time>.01&&time<.2)spins.forEach((s,i)=>{const turn=s-w.news[i];w.rates[i]=atan2(sin(turn),cos(turn))/time})
+   w.body=body;w.news=spins
+ }
+ const slow=rig.proxy.parked?0:rig.proxy.age>TRUST?exp(-dt*3):1,near=1-exp(-dt*STEER),sink=1-exp(-dt*SPRING)
+ w.steer+=(body[5]-w.steer)*near
+ for(let i=0;i<4;i++){w.rates[i]*=slow;w.spins[i]=(w.spins[i]+w.rates[i]*dt)%(2*Math.PI);w.lengths[i]+=(body[7+i]-w.lengths[i])*sink}
+ return w
+}
 // This car just touched it. Only a new impact is worked out here for as long as the
 // other driver cannot have seen it. Otherwise both would push the other away on
 // their own screens and drive through each other.

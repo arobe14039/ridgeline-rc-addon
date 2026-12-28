@@ -270,6 +270,8 @@ export function createItems({course,pace,level=0,open=true,random=Math.random}){
      let gone=now-d.born>DROP_LIFE
      if(now>=d.born)for(const c of order){
        if(gone)break
+       // Whoever leaps or does a stunt is above it.
+       if(c.look?.[2])continue
        if(d.level!==null&&abs(c.p.y-d.level)>1.7||c.car===d.by&&now-d.born<900||near(c.last,c.p,d)>radius)continue
        if(strike(c,effect,d.kind,d.by,now)){dirty=true;gone=--d.hits<=0||mighty(c,now)}
      }
