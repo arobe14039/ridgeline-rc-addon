@@ -11,12 +11,12 @@ export function bakery({add,mat,paint,rand,box,ring,cylinder}){
  const speckle=(c,w,h,n,colors,size=2)=>{for(let i=0;i<n;i++){c.fillStyle=colors[floor(rand()*colors.length)];const r=rand()*size+.4;c.beginPath();c.ellipse(rand()*w,rand()*h,r,r*(.5+rand()*.5),rand()*3,0,2*PI);c.fill()}}
 
  // Fried dough: brown, with the pale ring where it floated on the oil.
- const fried=paint(1024,256,(c,w,h)=>{
+ const fried=paint(1024,1024,(c,w,h)=>{
    const g=c.createLinearGradient(0,0,0,h)
    for(const [t,v] of [[0,'#b8702a'],[.18,'#a55f20'],[.34,'#b9752f'],[.44,'#e2b06a'],[.5,'#f0cb8c'],[.56,'#e2b06a'],[.66,'#b9752f'],[.82,'#a55f20'],[1,'#b8702a']])g.addColorStop(t,v)
    c.fillStyle=g;c.fillRect(0,0,w,h)
-   for(let i=0;i<220;i++){const x=rand()*w,y=rand()*h,r=8+rand()*30,k=c.createRadialGradient(x,y,0,x,y,r),d=rand()<.5;k.addColorStop(0,d?'#7a3c1026':'#ffdca026');k.addColorStop(1,d?'#7a3c1000':'#ffdca000');c.fillStyle=k;c.fillRect(x-r,y-r,2*r,2*r)}
-   speckle(c,w,h,7000,['#7c3f122a','#f7d59a30','#5c2a0a22'],2.4)
+   for(let i=0;i<220;i++){const x=rand()*w,y=rand()*h,r=24+rand()*90,k=c.createRadialGradient(x,y,0,x,y,r),d=rand()<.5;k.addColorStop(0,d?'#7a3c1026':'#ffdca026');k.addColorStop(1,d?'#7a3c1000':'#ffdca000');c.fillStyle=k;c.fillRect(x-r,y-r,2*r,2*r)}
+   speckle(c,w,h,2600,['#7c3f1224','#f7d59a2c','#5c2a0a1c'],5)
  })
  fried.repeat.set(3,1)
  const dough=mat(0xffffff,{map:fried,bumpMap:fried,bumpScale:.05,roughness:.74})
@@ -75,7 +75,7 @@ export function bakery({add,mat,paint,rand,box,ring,cylinder}){
    // The side: a baked seam where the two halves of the iron meet.
    const side=new T.CylinderGeometry(1,1,1,72,6,true),P=side.attributes.position,U=side.attributes.uv
    for(let i=0;i<P.count;i++){
-     const h=P.getY(i)+.5,a=Math.atan2(P.getZ(i),P.getX(i)),r=R-.02+.09*sin(h*PI)-.05*abs(h-.5)+.05*exp2((h-.5)*9)+.012*wob(a*4,h*3)
+     const h=P.getY(i)+.5,a=Math.atan2(P.getZ(i),P.getX(i)),r=R-.02-.42*max(0,1-h/.4)**2+.09*sin(h*PI)-.05*abs(h-.5)+.05*exp2((h-.5)*9)+.012*wob(a*4,h*3)
      P.setXYZ(i,cos(a)*r,y+.05+h*.88,sin(a)*r);U.setXY(i,U.getX(i),.2+.6*h)
    }
    side.computeVertexNormals();add(side,dough,x,0,z,0,turn)
@@ -99,8 +99,8 @@ export function bakery({add,mat,paint,rand,box,ring,cylinder}){
  // ---- Doughnut arches ----------------------------------------------------------------
  const icings=[mat(0xf0799f,{roughness:.2}),mat(0x3a1a10,{roughness:.17})],sugars=['#fff3d6','#f7c531','#4fb7a4','#e8423a','#5c8fe0','#ffffff'].map(v=>mat(v,{roughness:.32}))
  const pill=new T.CapsuleGeometry(.046,.2,3,8)
- function doughnut(x,z,i){
-   const side=i?-1:1,R0=6.6,r0=1.03,face=side>0?PI:0,turns=96
+ function doughnut(x,z,i,R0){
+   const side=i?-1:1,r0=R0*.156,face=side>0?PI:0,turns=96
    // a: along the arch, b: around the dough.
    const tube=(m,from,to,steps,lift)=>{
      const pos=[],uv=[],idx=[]

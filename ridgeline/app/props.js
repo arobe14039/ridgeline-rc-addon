@@ -1,6 +1,7 @@
 // Things on the courses that are not part of the ground: posts that stop a
 // vehicle, markers that bend, and loose objects that get knocked about.
 // Data and contact maths only. debris.js moves and draws the loose ones.
+import {plot,plotWalls} from './allotment.js'
 import {bay,bayPosts} from './bay.js'
 import {giants as workbench,cones as slalom,labPosts,deckPosts,net} from './lab.js'
 import {placed,castleOver} from './standing.js'
@@ -9,7 +10,7 @@ import {archPosts} from './landmarks.js'
 import {hall,doorway,loose as gameToys,posts as gamePosts,crowd as onlookers} from './gamesroom.js'
 import {noseOf,tailOf} from './tuning.js'
 import {anchors} from './shared.js'
-import {cupPath,jars,cookies,windmills,scoop,dominoes,sugar,SUGAR} from './tabletop.js'
+import {cupPath,jars,cookies,dominoes,sugar,SUGAR} from './tabletop.js'
 import {tourPath,tourGap,tableHeight,tablePosts,pizza,beside as tourSide} from './pizzeria.js'
 import {runways,RUNWAY} from './rings.js'
 import {byCourse,beside as offTrial} from './stages.js'
@@ -18,7 +19,8 @@ import {copperPath,copperPosts,copperSpans,copperFree} from './basin.js'
 import {rallyPath,rallyPosts,rallySpans,rallyGap,beside as lateral} from './rally.js'
 import {looseSolids} from './loosesolids.js'
 import {yardDebris,yardPosts,yardStanding,fence as yardFence} from './yard.js'
-import {offroadPosts,looseFruit} from './offroad.js'
+import {looseFruit} from './offroad.js'
+import {kitchenSolids} from './kitchensolids.js'
 import {loose as larder,eggs} from './clutter.js'
 import {raceCourses} from './racecourses.js'
 import {ways,bedTop,eaves,giants,engineSpans,drawnSolid,playReach,playMiddle,roomDepth,wallHeight,track,marks,jumps,loop,lane,rail,deck,pond,floorAt,deckAt,BLOCK,towers,parked,bricks,cones,crayons,marbles} from './playroom.js'
@@ -200,12 +202,7 @@ export function solids(course,ground,extra=[]){
  if(course===4){for(const post of yardPosts)stand(...post);list.push(...yardStanding)}
  if(course===3){for(const [,x,z,r,h] of workbench)stand(x,z,r,h);for(const post of [...labPosts,...deckPosts])stand(...post);for(const [x,z,r,h,foot] of bayPosts)span(x,z,r,foot,foot+h)}
  if(course===1){
-   for(const post of offroadPosts)stand(...post)
-   list.push(...tablePosts)
-   for(const [x,z] of windmills){stand(x,z,.55,.95);stand(x,z,.08,3.4)}
-   for(const [f,r,h] of [[.12,1.3,1.6],[.36,1.3,1.9],[.62,.4,1.9],[.8,.4,1.5],[.96,.45,1]])stand(scoop.nose[0]+(scoop.end[0]-scoop.nose[0])*f,scoop.nose[1]+(scoop.end[1]-scoop.nose[1])*f,r,h)
-   for(const [z,...ends] of poles)for(const x of ends){stand(x,z,.63,.24);stand(x,z,.1,5.6)}
-   for(const x of [-1.89,1.89])for(const z of [-13.3,-8.7])span(x,z,.05,3,5.3)
+   list.push(...kitchenSolids,...tablePosts)
  }
  for(const post of raceCourses[course]?.posts??[])span(...post)
  if(course===2){
@@ -325,7 +322,7 @@ export function wall(rig,o){
  if(p.x+4<o.x0||p.x-4>o.x1||p.z+4<o.z0||p.z-4>o.z1)return 0
  const flip=rig.q.x**2+rig.q.z**2>.5
  if(p.y+(flip?-b.high:b.low)>o.top-.12)return 0
- const c=cos(rig.yaw),s=sin(rig.yaw),within=p.z>o.z0&&p.z<o.z1
+ const c=cos(rig.yaw),s=sin(rig.yaw),lies=o.x1-o.x0>o.z1-o.z0,within=!lies&&p.z>o.z0&&p.z<o.z1
  // Straight on, or against the end of the wall from within a gap.
  const [nx,nz]=within?[p.x<(o.x0+o.x1)/2?-1:1,0]:p.x>o.x0&&p.x<o.x1?[0,p.z<o.z0?-1:1]:abs(p.x-(o.x0+o.x1)/2)-(o.x1-o.x0)/2>max(o.z0-p.z,p.z-o.z1)?[p.x<o.x0?-1:1,0]:[0,p.z<o.z0?-1:1]
  let depth=0,rx=0,rz=0
@@ -348,16 +345,18 @@ const CELL=8
 export const border=(rig,course,flies)=>{
  const [top,...sides]=edges[course],{x,z}=rig.p
  let hard=fence(rig,course===3&&!flies&&z>50&&x>net.x0&&x<net.x1?net.top:top,...sides)
- for(const o of inner[course]??[])hard=max(hard,wall(rig,o))
- return hard
+ return max(hard,insideWalls(rig,course))
 }
+// Only the walls inside a course. They hold aircraft too.
+export const insideWalls=(rig,course)=>{let hard=0;for(const o of inner[course]??[])hard=max(hard,wall(rig,o));return hard}
 // The barrier, the fence and the walls of the courses that have one: top, sizes and,
 // if it is not 0, 0, the middle.
-export const edges=[null,null,[wallHeight,playReach-.7,roomDepth/2-.7,playMiddle],[1.4,(bay.x1+62.3)/2,62.3,(bay.x1-62.3)/2,0],[38,yardFence-.3]]
+export const edges=[null,null,[wallHeight,playReach-.7,roomDepth/2-.7,playMiddle],[1.4,(bay.x1+62.3)/2,62.3,(bay.x1-62.3)/2,0],[38,(plot.x1+yardFence)/2-.3,yardFence-.3,(plot.x1-yardFence)/2,0]]
 // Walls inside a course, with gaps to drive through: {x0,x1,z0,z1,top}, by course.
 export const inner=[,,
  // Both walls between the Playroom and the games room, beside the doorway.
- [[-roomDepth,doorway.z0+.7],[doorway.z1-.7,roomDepth]].map(([z0,z1])=>({x0:doorway.x0-.7,x1:doorway.x1+.7,z0,z1,top:wallHeight}))]
+ [[-roomDepth,doorway.z0+.7],[doorway.z1-.7,roomDepth]].map(([z0,z1])=>({x0:doorway.x0-.7,x1:doorway.x1+.7,z0,z1,top:wallHeight})),,
+  plotWalls]
 export function solidField(list){
  const bins=new Map(),key=(i,j)=>(i+64)*256+j+64
  // A vehicle can touch a thick post with its center well outside it.

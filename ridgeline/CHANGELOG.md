@@ -1,5 +1,85 @@
 # Changelog
 
+## 1.254.0
+
+**The Backyard is almost twice as large: a vegetable garden behind the fence**
+
+- Three boards are missing from the east fence. Drive through the gap into a garden with giant cabbages, melons and corn, a brick glasshouse, a hen house, a stream with a water wheel and a footbridge, and a beanstalk taller than the fence.
+- New race track, the **Harvest Run**: a dirt lap past the scarecrow, over the potato rows and straight through the glasshouse. It is a little longer than the Backyard Scramble and has a timed lap, a ghost and a leaderboard.
+- Two new offroad trials: **The Hen House** (Medium), over a hen ramp, perches, an egg tray, nest boxes and a rocking egg box, and **Beanstalk** (Hard), over swaying plant labels, flower pots, turning drums, a waving leaf and seed trays that give way.
+- The garden is alive: hens peck about and run from your truck, crows leave the scarecrow, a toy tractor pulls its wagon in circles and moles look out of their hills. You can hear the hens and the stream.
+- Everything there is solid in the shape you see.
+- Tracks, trials, starts and best times you had in the Backyard are unchanged.
+
+## 1.253.0
+
+- Kitchen: things that move when you hit them now have the solid shape you see, 31 kinds in all. That includes the toy horse, bee, mice, bunny, chicken and dinosaurs, the alarm clock, the fruit, the cloths and the bottles. Cups, bowls, plates and rolls of tape are open inside.
+
+## 1.252.0
+
+**Backyard Supercross: floors you can feel with your eyes**
+
+- Every brick of Flowerpot Bend and every board of the Decking is now a real piece with rounded edges, gaps and screws, none quite level with the next.
+- Dirt has deep ruts with thrown-up edges along the quick line, with clods and stones beside them and pebbles pressed into it. The Sandbox has wind ripples.
+- Real blades of grass on the mown lawn of the Sprinkler Turn. They bend under your tires.
+- Deeper tracks in the mud of the Veg Patch.
+
+
+## 1.251.0
+
+**Red Rock Canyon Run, round 4: a floor you can feel.**
+
+- Every surface has real depth now: wheel ruts and stone slabs in the sand, ledges and rain-worn hollows in the rock, round pebbles in the ford, cracked plates at the geysers, gaps and nails in the trestle, broken ore in the Stamp Mill.
+- A narrow railway runs along the floor of the mine.
+- Red and cream stone kerbs line the road.
+
+## 1.250.0
+
+**Black Gold and Boiling Point are harder**, as their labels promise.
+
+- Boiling Point: narrower bends, uneven stones after the tippy one, a ledge at the top of the first climb and a sharp crest after the geyser lift.
+- Black Gold: narrower bends, a steeper pump beam and taller tin sheets and pipes.
+- The last way down starts more gently on both. Their medal times and leaderboards start fresh.
+
+## 1.249.0
+
+- The rods of the Pizza Run banner no longer cover the edges of its cloth.
+
+## 1.248.0
+
+**Lighter rooms**
+
+- The rooms around the Kitchen, Playroom and Backyard tracks take fewer steps to draw. On Kitchen Grand Prix every view is 6 to 11 percent lighter, and looks the same.
+
+## 1.247.0
+
+**Races: wheels throw up whatever they drive on.**
+
+- Chalk and flour, clods of dirt, blades of grass, sand, water drops, wood shavings, lint, paper and toy bricks fly from the wheels of every car, to match the floor. More of it in a drift or a boost, and a burst on every landing.
+- An item with nobody near to use it on only turns into a boost in last place. For everybody else it just does what it does. The Mega Magnet, Shrink Zapper and Robot Vacuum wait until there is somebody ahead, and let your other item come first.
+
+## 1.246.0
+
+- The Kitchen has been gone through object by object. 84 things are new models, made by hand in the game's own style: bowls, cups, pots, the kettle, food, tins, jars, toys, tires and more. They hold up from right beside them.
+- Everything fixed in the Kitchen is now solid in exactly the shape you see. You can drive up to a bowl, a can or a plate and touch it, drive in under the curve of a bowl or the handle of a pot, and nothing invisible stops you.
+- The start banner and the doughnut arches moved a little, so that nobody jumps or flies into them now that they are solid. The rubber duck no longer sits on the way out of the sink.
+
+## 1.245.0
+
+**Floors with real depth, and new speed pads**
+
+- Kitchen Grand Prix has 3D floors: slates with worn edges, planks with gaps, studs in the sink, a quilted tablecloth, griddle ribs on the Hob and rippled flour.
+- New speed pads on every race track: a belt between rails with running lights, and thick arrows that leap along it. They blaze when somebody drives over them.
+- No speed pad in the Kitchen shortcut any more. It is only quicker if you bring a boost.
+
+## 1.244.0
+
+**Toybox Grand Prix: Sleepy Bear Pass without speed pads.**
+
+- No speed pads in the shortcut any more. Bring your own boost: it carries you through and saves a second or more. Without one the shortcut costs you about a second.
+- The slow stretch is now a bed of deep, plump cushions that wheels sink into.
+- Every car and truck can turn in now. Two speed pads just before the entrance threw most of them past it, so they moved to the right side of the road.
+
 ## 1.243.0
 
 **Every menu redesigned around the controller**

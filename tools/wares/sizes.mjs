@@ -1,0 +1,14 @@
+// The size of every model, in units: the courses were laid out for these. 0: as it comes.
+export const sizes={
+ larder:{plate:[7.84,0.94,7.82],blueplate:[6.34,0.81,6.34],mug:[3.6,3.85,2.58],cup:[4.72,2.7,3.58],redbowl:[8.06,4.4,8.14],earthbowl:[8.08,3.76,8.1],tealbowl:[4.48,2.36,4.48],patternbowl:[4.56,2.14,4.54],sunbowl:[3.24,1.77,3.28],ramekin:[2.56,1.25,2.56],butterdish:[3.28,2.43,3.3],dipper:[0.58,3.14,0.58],bundt:[7.54,2.84,7.52],spatula:[6.86,0.7,1.94],squeezer:[9.58,1.5,0],kiwi:[1.98,2.55,1.94],pomegranate:[3.26,3.28,3.28],avocado:[2.72,4.09,2.7],carrotcake:[6.44,2.79,6.42],berrycake:[6.94,2.2,6.86],soup:[1.94,2.91,1.92],tuna:[2.44,0.96,2.44],meat:[2.9,2.38,1.72],cocoamix:[1.76,4.1,3.04],instant:[2.76,5.31,2.26],sprinkles:[1.3,3.84,1.28],sauce:[1.86,5.67,1.78],mustard:[2.78,5.46,1.9],gaffer:[4.38,1.45,4.36],greentape:[3.14,0.76,3.16],sponge:[2,0.52,3.58],cube:[1.65,1.65,1.65],clock:[3.12,4.63,1.54],pencilcase:[6.26,2.72,2.44],block0:[0.88,0.88,0.88],block1:[0.88,0.88,0.88],block2:[0.88,0.88,0.88],block3:[0.88,0.88,0.88],block4:[0.88,0.88,0.88],block5:[0.88,0.88,0.88],bee:[4.7,3.2,3.86],engine:[3.36,1.44,1.06],tender:[1.76,1.35,1.04],wagonred:[1.08,1.41,2.24],wagonblue:[1.08,1.45,2.28],bunny:[2.6,3.19,2.52],chicken:[2.6,2.83,2.5],mouseteal:[2.08,0.98,2.7],mousepink:[3.26,0.96,1.22],mouseyellow:[2.1,0.96,2.12],dog:[1,1.43,1.38]},
+ kitchen:{bowl:[8.94,2.66,8.82],spoon:[2.48,0.71,7.94],potato:[2.88,1.66,1.74],onion:[2.38,1.98,1.94],ginger:[6.86,4.17,16.42],lemon:[2.74,1.96,1.94],lime:[1.7,2.14,1.74],apple:[2.78,2.44,2.74],bananas:[5.1,3.82,6.36],croissant:[5.7,1.76,2.16],bun:[2.96,1.81,3.26],roll:[3.06,1.63,2.8],soap:[2.52,6.53,2.56],cheesebox:[6.86,1.88,3.04],duck:[6.1,8.16,8.58],board:[12.86,1.18,7.04],pot:[0,8.31,0],kettle:[9.16,8.7,7.08],jug:[7.86,6.04,4.78],teapot:[4.7,4.69,7.66],cup:[3.06,1.92,3.8],tomatoes:[3.24,3.39,3.24],beans:[2.52,4.22,2.52],cleaner:[4.48,9.12,3.36],sardines:[3.72,.78,2.26],milk:[2.86,6.79,2.04],basket:[10.94,3.35,8.4],casserole:[10.48,3.1,8.64],book1:[6.78,1.11,4.66],book2:[6.78,0.7,4.66],plate:[5.36,0.5,5.36]},
+ pantry:{orange:[1.98,1.98,2.04],tire:[2,.55,2]}
+}
+// Scans that toybox.js has taken over.
+export const gone=['trex','triceratops','taxi','police','carred','cargreen','caryellow','bus']
+// Things that roll or lie any way up have no darker side.
+export const shades={potato:.12,onion:.12,lemon:0,lime:0,apple:.1,orange:0,kiwi:0,avocado:0,pomegranate:.1,block0:.12,block1:.12,block2:.12,block3:.12,block4:.12,block5:.12}
+// These keep more of their corners: painted edges and small rims would tear otherwise.
+export const careful={tealbowl:2.2,casserole:2,soup:2,cocoamix:2,spoon:3,duck:1.2,sponge:3,berrycake:1.25,kiwi:2,dipper:2,ginger:1.3,croissant:1.5,sardines:2.4}
+// These have their origin in the middle, because they roll. All others stand on it.
+export const middles=['orange']

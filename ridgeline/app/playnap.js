@@ -3,7 +3,7 @@
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {whole} from './playprops.js'
-import {layout} from './playprix.js'
+import {layout,deep} from './playprix.js'
 const {sin,cos,PI,min,max,abs,hypot,atan2,round,sign}=Math
 const V=T.Vector3,clamp=(x,l=0,h=1)=>max(l,min(h,x)),ease=x=>clamp(x)**2*(3-2*clamp(x))
 const FUR='#b9763c',PALE='#efd2a0',NOSE='#4a2a24',PINK='#d98a6a'
@@ -21,14 +21,17 @@ export function napPass({kit,scene,moving,timber,ground}){
    return g
  }
  // ---- A fluffy runner in cream and rose, puffed up between its seams
- const down=mat(0xffffff,{roughness:.98,map:paint(512,512,(c,w,h)=>{
-   for(let j=0;j<4;j++)for(let i=0;i<4;i++){const x=i*128,y=j*128,g=c.createRadialGradient(x+56,y+50,8,x+64,y+64,92),pink=(i+j)%2;g.addColorStop(0,pink?'#eba58c':'#fff1d2');g.addColorStop(.7,pink?'#d98a72':'#efd9b0');g.addColorStop(1,pink?'#ad5f50':'#c4a477');c.fillStyle=g;c.fillRect(x,y,128,128)}
+ const fabric=(...tones)=>mat(0xffffff,{roughness:.98,map:paint(512,512,(c,w,h)=>{
+   for(let j=0;j<4;j++)for(let i=0;i<4;i++){const x=i*128,y=j*128,g=c.createRadialGradient(x+56,y+50,8,x+64,y+64,92),pink=(i+j)%2;for(const [k,at] of [0,.7,1].entries())g.addColorStop(at,tones[pink?k:k+3]);c.fillStyle=g;c.fillRect(x,y,128,128)}
    c.strokeStyle='#fff6e090';c.lineWidth=4;c.setLineDash([11,9]);for(let i=0;i<4;i++){c.beginPath();c.moveTo(i*128+7,0);c.lineTo(i*128+7,h);c.moveTo(0,i*128+7);c.lineTo(w,i*128+7);c.stroke()}
  })}),W=cut.path[60].left+cut.path[60].right
- const pressed=(s,o)=>min(1,...cut.pads.map(([at,side])=>ease(max((abs(s-at)-2.1)/.9,(abs(o-side)-1.8)/.7))))
- const [a,b]=[max(2,cut.free[0]-8),min(list.length-3,cut.free[1]+8)]
- // Pressed flat under the boost pads, which lie on it. Under the road of the lap where the two overlap, so that it ends at the edge there.
- show(ribbon(a,b,32,(p,t)=>{const o=-p.left+t*(p.left+p.right),out=beyond(p.x-p.dz*o,p.z+p.dx*o),puff=.11*(abs(sin(t*4*PI))*abs(sin(p.s/W*4*PI)))**.6;return [o,level(p,o)+(out<-.2?-.14:out<1.3?.03:-.03+(.06+puff)*pressed(p.s,o))]},(o,s,t)=>[t,s/W]),down,{cut:false})
+ // Its slow stretch is stuffed so full that wheels sink in: tall, and in another color.
+ // Under the road of the lap where the two overlap, so that it ends at the edge there.
+ const [a,b]=[max(2,cut.free[0]-8),min(list.length-3,cut.free[1]+8)],full=s=>ease((s-deep[0]+1.5)/3)*ease((deep[1]+1.5-s)/3)
+ const runner=(from,to,cloth)=>show(ribbon(from,to,32,(p,t)=>{const o=-p.left+t*(p.left+p.right),out=beyond(p.x-p.dz*o,p.z+p.dx*o),puff=(.11+.33*full(p.s))*(abs(sin(t*4*PI))*abs(sin(p.s/W*4*PI)))**.6;return [o,level(p,o)+(out<-.2?-.14:out<1.3?.03:.03+puff)]},(o,s,t)=>[t,s/W]),cloth,{cut:false})
+ // The fabrics meet at a seam.
+ const seam=s=>{const at=round(s/(W/4))*W/4;return list.reduce((n,p,i)=>abs(p.s-at)<abs(list[n].s-at)?i:n,0)},rose=fabric('#eba58c','#d98a72','#ad5f50','#fff1d2','#efd9b0','#c4a477'),[m,n]=deep.map(seam)
+ runner(a,m,rose);runner(m,n,fabric('#5fb3b4','#3f949b','#23606e','#fff6df','#f1e2c2','#b9a98a'));runner(n,b,rose)
  // ---- Arrows sewn on the lap show the way in
  {
    const felt=mat(0xffffff,{roughness:.95,transparent:true,polygonOffset:true,polygonOffsetFactor:-2,map:paint(256,256,(c,w,h)=>{c.clearRect(0,0,w,h);c.beginPath();for(const [x,y] of [[128,18],[236,140],[178,140],[178,238],[78,238],[78,140],[20,140]])c.lineTo(x,y);c.closePath();c.fillStyle='#e89a82';c.fill();c.clip();c.strokeStyle='#b8604c';c.lineWidth=12;c.stroke();c.translate(128,134);c.scale(.82,.82);c.translate(-128,-134);c.strokeStyle='#fff1d2';c.lineWidth=8;c.setLineDash([18,12]);c.stroke()})})

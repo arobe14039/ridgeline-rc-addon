@@ -18,7 +18,7 @@ import {diagnostics,routes as benchmarks} from './metrics.js'
 import {driver as testDriver} from './benchmark.js'
 import {guest,localPlayers,keyName,shortcut} from './split.js'
 import {createRescue} from './rescue.js'
-import {solids,solidField,border,edges as borders} from './props.js'
+import {solids,solidField,border,insideWalls,edges as borders} from './props.js'
 import {createDebris,lens} from './debris.js'
 import {diffNames} from './drivetrain.js'
 import {createSound} from './audio.js'
@@ -27,7 +27,8 @@ import {buildKitchen} from './kitchen.js'
 import {playroomSteps} from './bedroom.js'
 import {backyardSteps} from './backyard.js'
 import {washTruck} from './muck.js'
-import {yardPlaces,yardRegion,offYard,yardExtent,yardChart,scrambleLine,wade,yardSlabs} from './yard.js'
+import {plot} from './allotment.js'
+import {fence,yardPlaces,yardRegion,offYard,yardChart,scrambleLine,wade,yardSlabs} from './yard.js'
 import {debris as looseThings} from './props.js'
 import {items} from './shared.js'
 import {hall,doorway} from './gamesroom.js'
@@ -472,7 +473,7 @@ function loadCourse(index){
  course=index
  scene=course?stages[course].scene:desert
  // Red Rock Pass is built in tiles.
- if(course&&!scene.userData.split){scene.userData.split=true;splitLarge(scene)}
+ if(course&&!scene.userData.split){scene.userData.split=true;splitLarge(scene,course>4?40:24)}
  light(gl,scene)
  applyScene(scene,quality)
  // The Kitchen's far walls are further off since the dinner table stands in it.
@@ -484,9 +485,9 @@ function loadCourse(index){
  loadProps(index)
  places=[rockPlaces,tablePlaces,playPlaces,stations,yardPlaces][course]??raceCourses[course].places
  // The middle of the course, for the ones that are not built round 0, 0.
- mapX=[(basin.x1-rockExtent)/2,(dinnerTable.x1-60)/2,playMiddle,(bay.x1-64)/2,0][index]??raceCourses[index].layout.chart.x??0
+ mapX=[(basin.x1-rockExtent)/2,(dinnerTable.x1-60)/2,playMiddle,(bay.x1-64)/2,(plot.x1-fence)/2][index]??raceCourses[index].layout.chart.x??0
  mapZ=index>4?raceCourses[index].layout.chart.z:index===1?tableCenter:index?0:(south-rockExtent)/2
- extent=[(basin.x1+rockExtent)/2,max(tableDepth,dinnerTable.x1+60)/2+4,playReach+3,(bay.x1+66)/2,yardExtent][course]??raceCourses[course].layout.chart.extent
+ extent=[(basin.x1+rockExtent)/2,max(tableDepth,dinnerTable.x1+60)/2+4,playReach+3,(bay.x1+66)/2,(plot.x1+fence)/2+4][course]??raceCourses[course].layout.chart.extent
  unit=extent/360
  document.title='Ridgeline RC • '+courses[course]
  for(const name of ['course','atlasTitle'])$(name).textContent=courses[course].toUpperCase()
@@ -1375,7 +1376,7 @@ function tip(){
  if(selection===2)return 'Hover above a truck, lower the magnet near its roof and switch it on to pick it up. Release the controls to hover.'
  if(selection===KDX)return 'Steer and the bike leans in. Tap the brake as you steer to slide the rear wheel. Pull back with the throttle on for a wheelie: '+(activePad!==null?'left stick down.':document.body.classList.contains('touch')?'slide down on the left side.':'hold the Down arrow with W.')+' In the air, tilt it to match the landing. After a fall, the throttle picks it up.'
  if(ways[selection])return ways[selection]()
- if(course===4)return sporty()?'The Backyard Scramble suits the '+(selection===MIDGET?'Midget':selection===SUBARU?'Subaru':'Apex')+'. Ease off for the rollers and use the berms.':'Keep your momentum up in the Hog Wallow. For the hill, rocks and planks, shift to 4L. The paddling pool washes off the mud.'
+ if(course===4)return sporty()?'The Backyard Scramble suits the '+(selection===MIDGET?'Midget':selection===SUBARU?'Subaru':'Apex')+'. Ease off for the rollers and use the berms.':'Keep your momentum up in the Hog Wallow. For the hill, rocks and planks, shift to 4L. The paddling pool washes off the mud. Through the gap in the east fence lie the vegetable garden, the Harvest Run and two more trials.'
  if(course===3)return 'Pick a start for each handling test, or drive east under the camper van for the Garage Circuit and two offroad trials. Performance in Settings exports the last 90 seconds of wheel data.'
  if(sporty())return course===1?'Follow the cream arrows. Ease off over the jumps, and tap the brake as you turn in to drift.':'Hold the throttle, steer in and tap the brake to slide. Ease the steering back to straighten out.'
  if(course===2)return 'Launch from the bed down the Mega Drop, hold the throttle through the loop and line up early for the Gap Jump.'
@@ -2378,7 +2379,7 @@ function frame(now){
      if(karting&&!things.effects.flying)kart.after(sim,STEP,{riding:stunts.riding,lost:things.effects.lost,others:slips,c:{gas,steering,airPitch,airRoll},height:terrainHeight})
    }
    if(!stunts.riding&&!lead&&!(karting&&things.effects.flying)){
-     const hit=max(fixed.bump(sim,stages[course]?.train),fixed.bump(sim,byCourse[course]?.balls),borders[course]&&(course===3||!car.fly)?border(sim,course,!!car.fly):0,course===3||course===1&&!rescue.live?0:rescue.shove(sim,STEP))
+     const hit=max(fixed.bump(sim,stages[course]?.train),fixed.bump(sim,byCourse[course]?.balls),borders[course]&&(course===3||!car.fly)?border(sim,course,!!car.fly):insideWalls(sim,course),course===3||course===1&&!rescue.live?0:rescue.shove(sim,STEP))
      struck=max(struck,hit)
      // A plane breaks on a post at speed and stops against it while taxiing.
      if(hit&&winged()&&!sim.wreck){if(hit>4)crash(sim);else if(!sim.air&&hit>.2)sim.pace=0}

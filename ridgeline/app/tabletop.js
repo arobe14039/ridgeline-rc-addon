@@ -1,5 +1,6 @@
 import {heightField} from './height.js'
-import {createCovers,plank} from './covers.js'
+import {createCovers,createTops,plank} from './covers.js'
+import {kitchenSolids} from './kitchensolids.js'
 import {offroadHeight,offroadGrip,offroadCovers,offroadPlaces,offroadRegion,south,north} from './offroad.js'
 import {noseOf,tailOf} from './tuning.js'
 import {byCourse} from './stages.js'
@@ -12,9 +13,9 @@ export const tablePlaces=[
  ['Tin Can Crossing',0,-11,'Stick bridge'],['The Library',11,-11,'Book steps'],
  ['Pencil Flats',-10,7,'Rollers'],['Soda Slalom',12,7,'Tin cans'],
  ['Pantry Pass',0,-37,'High bridge'],['Flour Alps',-39,-27,'Baking slopes'],
- ['Dish Stack',39,-30,'Porcelain steps'],['Chopsticks',-39,6,'Log crawl'],
+ ['Dish Stack',40,-27,'Porcelain steps'],['Chopsticks',-39,6,'Log crawl'],
  ['Citrus Grove',39,5,'Fruit slalom'],['The Mixer',-45,29,'Banked turn'],
- ['Kitchen Cup',0,47,'Rhythm jumps'],['Toast Bend',38,31,'Banked turn'],
+ ['Kitchen Cup',0,44,'Rhythm jumps'],['Toast Bend',38,31,'Banked turn'],
  ['Pit Paddock',0,32,'RC service'],['Whisk Alley',-50,53,'Slalom'],
  ['Batter Bend',-42,81,'Drift turn'],['Waffle Run',-15,84,'Triple'],
  ['Cocoa Curve',26,74,'Hairpin'],['Sugar Rush',-4,64,'Double'],['Caramel Hook',-32,54,'Reverse bank'],...offroadPlaces,...dinnerPlaces
@@ -49,7 +50,7 @@ export function jumpHeight(x,z){
  return 0
 }
 // Paper windmills on skewers, each in a wine cork: [x, z]
-export const windmills=[[12,-73.6],[29,-73.6],[-21,-112],[52,-112],[-56,-58],[56,-44],[-20,-31],[17,-11],[56,2],[-19,9],[24,29],[-57,32],[-19,51],[60,58],[-56,72]]
+export const windmills=[[12,-73.6],[29,-73.6],[-21,-112],[52,-112],[-56,-58],[56,-44],[-20,-31],[17,-11],[56,2],[-19,9],[24,29],[-57,32],[-19,51],[40,62],[-56,72]]
 // Bubble wrap out of the parcels, to drive over: middle, size and turn.
 export const bubbleSheets=[{x:.6,z:6.5,w:8,d:5.6,a:.06},{x:50.4,z:14,w:7,d:5.6,a:-.32}]
 // Cereal spilled beside its boxes: [x, z, radius, pieces].
@@ -89,12 +90,14 @@ export const kitchenSlabs=[
  plank({x:0,z:-37,w:25.6,d:6.4,from:6.6,thick:.27}),
  ...[-1,1].map(s=>plank({x:s*19.4,z:-37,w:6.4,d:13.2,from:s<0?0:6.6,to:s<0?6.6:0,thick:.24,a:PI/2}))
 ].map(o=>o.box).concat(tableSlabs)
-export function surface(paper,patches=terrainPatches(),live=false){
- return byCourse[1].over(counter(paper,patches,live))
+const tops=createTops(kitchenSolids)
+// Not `standing`: without the things on it, for whoever puts them there.
+export function surface(paper,patches=terrainPatches(),live=false,standing=true){
+ return byCourse[1].over(counter(paper,patches,live,standing))
 }
-function counter(paper,patches,live){
+function counter(paper,patches,live,standing){
  const outside=outerSurface(patches,live)
- const height=(x,z,y,head)=>{
+ const bare=(x,z,y,head)=>{
   if(x>table.x0)return max(tableHeight(x,z),kitchenCovers.top(x,z,y,head))
   if(z<south)return max(offroadHeight(x,z,y,head),jumpHeight(x,z)||-Infinity)   // the sink goes below 0
   if(abs(x)>20||z< -22||z>11)return max(outside(x,z),kitchenCovers.top(x,z,y,head))
@@ -102,10 +105,11 @@ function counter(paper,patches,live){
   if(abs(x)<1.91&&z< -3&&z> -19)h=max(h,kitchenCovers.top(x,z,y,head))
   if(!live&&x>4&&z<0)for(const [u,v,w,d,y] of books)if(abs(x-u)<w/2&&abs(z-v)<d/2)h=y
   if(!live&&x< -3&&abs(z-6)<3.1)for(const [u,r] of rollers)if(abs(x-u)<r)h=r+Math.sqrt(r*r-(x-u)**2)
-  for(const [u,v] of (live?supports:cans))if(abs(x-u)<1.04&&abs(z-v)<1.04&&hypot(x-u,z-v)<1.04)h=3.15
-  if(hypot(x-18,z+15)<2.13)h=4.4
+  if(!live)for(const [u,v] of looseCans)if(abs(x-u)<1.04&&abs(z-v)<1.04&&hypot(x-u,z-v)<1.04)h=3.15
   return h
  }
+ // What stands on the counter can be landed on, in the shape it is drawn in.
+ const height=standing?(x,z,y,head)=>tops(x,z,bare(x,z,y,head),y):bare
  height.grip=kitchenGrip;height.roof=kitchenCovers.roof
  return height
 }
@@ -246,26 +250,11 @@ export const fruit=[[26,-1],[31,6],[36,-3],[40,4],[44,-1],[48,8],[52,1],[54,-7],
 export const bowls=[[-47,-50.6,4.5,4.8],[-30,-48,3.8,4],[-54,19,4.5,4.8],[53,-49,4.5,4.8],[53,27,4,4.2]]
 export const jars=[[-20,-27],[-15,-29],[-10.4,-27],[10.8,-28],[16,-29],[21,-27],[-25,13],[25,13],[-21,54],[25,51],[-38,44],[-39,65],[-48,89],[18,74],[36,63],[36,77],[10,54]]
 export const towers=[[-19,-47,0],[-8,-48,1],[4,-47,2],[16,-48,0],[-5,-29,2],[5,-29,1],[-12,94,0],[3,94,2],[18,94,1],[44,54,0],[44,86,2]]
-export const cookies=[[-30,74,3],[-2,74,4],[12,74,2],[-29,94,5],[-42,51,3],[33,52,4],[34,87,4],[-52,76,2]]
+export const cookies=[[-30,74,3],[-2,74,4],[12,74,2],[-29,94,5],[-42,51,3],[33,52,4],[34,87,4],[-53.3,76.3,2]]
 export const waffles=[[-18,74],[46,69]]
-export const arches=[[-34,84],[11,64]]
-const supports=cans.slice(0,4)
+export const arches=[[-28,84,6.6],[28,58,4.7]]
+const looseCans=cans.slice(4)
 const looseFruit=fruit.map(([x,z])=>[x,z,1.65,3.24])
-const extraProps=[
- // Bowls lean outwards, so a car gets under the rim.
- ...bowls.map(([x,z,r,h])=>[x,z,r*.84,h]),
- ...cookies.map(([x,z,n])=>[x,z,2.15,n*.63]),
- ...waffles.map(([x,z])=>[x,z,4.4,1.65]),
- ...arches.flatMap(([x,z])=>[-6.6,6.6].map(d=>[x,z+d,1,2.3])),
- ...jars.map(([x,z])=>[x,z,1.48,4]),
- ...towers.flatMap(([x,z])=>[-2.4,0,2.4].map(d=>[x+d,z,1.75,10.4])),
- ...[39.4,48.6].map(z=>[0,z,.3,5]),
- ...[-1.9,0,1.9].map(d=>[toaster.x+sin(toaster.turn)*d,toaster.z+cos(toaster.turn)*d,2,5]),
- ...[-39,-31,-23,-15].flatMap(z=>[-2.6,-1.3,0,1.3,2.6].map(dx=>[40+dx,z,.68,5.62])),
- ...[-18,18].flatMap(x=>[-2.72,0,2.72].map(d=>[x+d,32,1.35,2.4])),
- ...[-8,8].flatMap(x=>[-2,0,2].map(d=>[x+d,32,1.36,2.2])),
- ...[-14,14].flatMap(x=>[-41,-33].map(z=>[x,z,.16,10]))
-]
 // Small spatial bins keep tire probes independent of total course size.
 function outerSurface(patches,live){
  const bins=new Map()
@@ -280,10 +269,9 @@ function outerSurface(patches,live){
  }
  for(const g of patches)zone(g.x,g.z,g.w,g.d,g.at)
  for(const x of [38.5,41.5])zone(x,-27,.22,29,()=>.19)
- for(const [x,z,w,d,h] of cartons)zone(x,z,w,d,()=>h)
  for(const [x,z,w,d,y] of dishes)zone(x,z,w,d,()=>y)
  for(const [x,z,r] of pins)zone(x,z,2*r,9.6,u=>r+Math.sqrt(max(0,r*r-u*u)))
- for(const [x,z,r,h] of (live?extraProps:extraProps.concat(looseFruit)))zone(x,z,r*2,r*2,(u,v)=>u*u+v*v<=r*r?h:0)
+ if(!live)for(const [x,z,r,h] of looseFruit)zone(x,z,r*2,r*2,(u,v)=>u*u+v*v<=r*r?h:0)
  return (x,z)=>{
    const entries=bins.get(key(Math.floor(x/6),Math.floor(z/6)))
    let h=0
@@ -292,15 +280,18 @@ function outerSurface(patches,live){
  }
 }
 
-// Upright cans and the mug have solid walls. Keep a truck below the lid
-// from treating a vertical side as a ramp, while allowing roof-top contact.
-const fixedProps=[...extraProps,...supports.map(([x,z])=>[x,z,1,3.15]),[18,-15,2.12,4.4]]
-const props=[...looseFruit,...extraProps,...cans.map(([x,z])=>[x,z,1,3.15]),[18,-15,2.12,4.4]]
+// Holds a vehicle out of what stands on the counter, for whoever has no solidField()
+// of its own: the planner of the computer drivers and the tests. Not `live`: oranges
+// and cans are where they started.
+const nearby=new Map()
+for(const o of [...looseFruit.map(([x,z,r,h])=>({x,z,r,y0:-1,y1:h})),...looseCans.map(([x,z])=>({x,z,r:1,y0:-1,y1:3.15})),...kitchenSolids])
+ for(let i=Math.floor((o.x-o.r-2)/4);i<=Math.floor((o.x+o.r+2)/4);i++)for(let j=Math.floor((o.z-o.r-2)/4);j<=Math.floor((o.z+o.r+2)/4);j++){const k=(i+64)*256+j+64;nearby.has(k)?nearby.get(k).push(o):nearby.set(k,[o])}
 export function bumpProps(rig,live=false){
+ if(live)return
  const {p,v,model,yaw}=rig,c=cos(yaw),s=sin(yaw)
  const width=(model.track+model.width)/2
- for(const [x,z,r,h] of (live?fixedProps:props)){
-   if(p.y>h+.12||abs(p.x-x)>r+2||abs(p.z-z)>r+2)continue
+ for(const {x,z,r,y0,y1:h} of nearby.get((Math.floor(p.x/4)+64)*256+Math.floor(p.z/4)+64)??[]){
+   if(p.y>h+.12||p.y+1<y0||abs(p.x-x)>r+2||abs(p.z-z)>r+2)continue
    const dx=(p.x-x)*c-(p.z-z)*s,dz=(p.x-x)*s+(p.z-z)*c
    const u=dx-max(-width,min(width,dx)),w=dz-max(-tailOf(model),min(noseOf(model),dz))
    const d=hypot(u,w)

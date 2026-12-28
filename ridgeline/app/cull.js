@@ -57,8 +57,8 @@ function join(squares,sizes,of,least){
 }
 // Replaces a mesh that stands still by its pieces. Works before and after the
 // graphics level has been applied to the scene.
-export function split(mesh,cell){
- const pieces=divide(mesh.geometry,cell,3000)
+export function split(mesh,cell,least=3000){
+ const pieces=divide(mesh.geometry,cell,least)
  if(pieces.length<2)return
  let root=mesh
  while(root.parent)root=root.parent
@@ -83,5 +83,7 @@ export function splitLarge(scene,cell=24,least=9000){
    g.boundingSphere??(g.computeBoundingSphere(),0)
    if(g.boundingSphere.radius>cell*.7)large.push(o)
  })
- for(const o of large)split(o,cell)
+ // The walls of a room are far away, cost little to paint and throw no shadow: few, large
+ // pieces. In squares of 24 they were 71 draws of one race track view.
+ for(const o of large)o.name==='room'?split(o,64,16000):split(o,cell)
 }

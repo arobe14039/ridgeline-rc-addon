@@ -151,7 +151,7 @@ A race-only track in a canyon of painted rock, wide enough for eight cars side b
 
 ### Toybox Grand Prix
 
-A race-only track across the floor of the Playroom, wide enough for eight cars side by side with items. One lap runs over the city rug and its jump, up the stacked picture books, across the quilt on top of the bed, off the Pillow Leap, through the orange loop, into the space fort (pass the ring tower on either side), then over the building brick plate, where a **ball swings** over the road from a crane, and a giant piano back to the rug. On the bed, **Sleepy Bear Pass** leaves the road on the left: a soft shortcut that pays off only with a boost. The bear asleep beside it kicks now and then. The piano plays a tune as you drive over it. Right after it a **toy train** crosses the road: its lamps flash and its bell rings before it comes. It opens only in races, in the Speed Cup and the Truck Cup. Playroom Speedway stays in free roam and time trials.
+A race-only track across the floor of the Playroom, wide enough for eight cars side by side with items. One lap runs over the city rug and its jump, up the stacked picture books, across the quilt on top of the bed, off the Pillow Leap, through the orange loop, into the space fort (pass the ring tower on either side), then over the building brick plate, where a **ball swings** over the road from a crane, and a giant piano back to the rug. On the bed, **Sleepy Bear Pass** leaves the road on the left: a soft shortcut without speed pads that pays off only with a boost of your own. The bear asleep beside it kicks now and then. The piano plays a tune as you drive over it. Right after it a **toy train** crosses the road: its lamps flash and its bell rings before it comes. It opens only in races, in the Speed Cup and the Truck Cup. Playroom Speedway stays in free roam and time trials.
 
 ### Flight races
 
@@ -173,7 +173,7 @@ Rows of bright boxes hang across every race track. Drive through one to get a ra
 
 Hold the button to keep a trap, a mouse or a rubber band **behind your car**. It takes the first hit from there. Let go to use it. To send it the **other way**, such as a banana peel thrown up the road, press **Q** (P2: **,**), hold the stick up as you let go of X, or swipe the picture up.
 
-No item is ever wasted: with nobody close enough to use it on, it turns into a **boost**, longer the further behind the leader you are. The last places get boosts, Monster Tires and rockets rather than traps.
+In **last place** no item is ever wasted: with nobody close enough to use it on, it turns into a **boost**, longer the further behind the leader you are. For everybody else an item just does what it does, and one that needs somebody ahead stays until there is one. The last places get boosts, Monster Tires and rockets rather than traps.
 
 | Item | What it does |
 |---|---|
@@ -193,6 +193,8 @@ No item is ever wasted: with nobody close enough to use it on, it turns into a *
 | Air Horn | Blasts everything close to you, even the Robot Vacuum |
 
 The further behind you are, the stronger the items. The leader mostly gets things to drop or hide behind. A hit spins the car for about a second, but you keep your direction and some speed, and you cannot be hit again for a moment. Computer drivers use items too: on Easy after a while, on Medium and Hard when it pays off, and Hard drivers steer around everything on the road.
+
+On the race tracks the wheels throw up whatever the floor is made of: chalk, flour, grass, dirt, sand, water, lint or toy bricks. It gets more in a drift or a boost, and bursts out from under the car on a landing.
 
 On the four race tracks something also crosses the road in two places each lap: **oranges** roll over the Kitchen Grand Prix, **robot mowers** drive over the Backyard Supercross and a **tire** swings over its Sandbox, the wind blows **tumbleweeds** over the Red Rock Canyon Run and **tin robots** march over the Toybox Grand Prix. Yellow boards beside the road show what is coming. You can hear them when you are near, and the small map shows them as red dots. Whoever runs into one loses a moment and up to three cogs. Everybody sees them in the same place, and there is always a way past.
 
@@ -506,7 +508,7 @@ Twenty obstacle courses that ask everything of a vehicle: walls, balance beams, 
 | Red Rock Pass | Prospector’s Trail | Broken Trestle, Black Gold | Devil’s Ladder, Boiling Point |
 | Kitchen Workshop | Chopping Block | Sink or Swim, Spaghetti Junction | Tower of Books, The Big Cheese |
 | Playroom Speedway | Toy Box Trail, Marble Run | Shelf Life, Off the Record | Block Party |
-| The Backyard | Timber Yard | Frame Twister | The Widowmaker |
+| The Backyard | Timber Yard, The Hen House | Frame Twister, Beanstalk | The Widowmaker |
 | Proving Ground | Tool Time | Crash Test | |
 
 Two more trials stand on the north end of the Kitchen's dinner table. **Spaghetti Junction** (Hard) goes over lasagne, rigatoni, a tilting ribbon of tagliatelle, a belt that runs against you, breadsticks that snap, a giant swinging meatball and a field of ravioli. **The Big Cheese** (Extreme) climbs two steep cheeses, crosses parmesan blocks, a tipping pizza peel and a rounded cheese ridge, then dances over coffee pots and soft mozzarella.
@@ -524,6 +526,7 @@ Drive through the pairs of posts in order. Each pair is a checkpoint, and the ne
 - Stamps, bobbing blocks and spring boards never stop. They start from the same place after every fault, so you can learn the rhythm.
 - The rope bridge on Broken Trestle and the trampolines on Shelf Life move under you. Keep a steady pace and steer gently.
 - On Tool Time and Crash Test some floors move. The belt sander carries you along, turning rollers pull at the wheels and shaking plates push you sideways. Steer against them early and gently.
+- On Beanstalk nothing keeps still. Roll over the labels without stopping, keep your speed on the turning drums and cross the seed trays in one go.
 - Yellow arrows and blue tape mark the way in the Kitchen and the Backyard.
 - The medal at the finish says **Time saved** once your time is on the leaderboard, or why it is not.
 - During a run, the bar under the clock shows the best medal you can still earn and the seconds left for it. A fault takes 5 seconds off it, and Platinum with it.
@@ -620,6 +623,8 @@ The Kitchen's offroad end uses Poly Haven's CC0 scans [CheeseBox 01](https://pol
 
 The Kitchen's coffee cans and oranges are adapted from the scans 002_master_chef_can and 017_orange in the [Yale-CMU-Berkeley (YCB) Object and Model Set](https://registry.opendata.aws/ycb-benchmarks), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: simplified shapes, lamp reflections removed from the pictures, colors adjusted, peel texture added, and the can's label replaced with a made-up one. The tires use Poly Haven's CC0 scan [old tyre](https://polyhaven.com/a/old_tyre). `tools/build-kitchen-props.py` builds them, then `tools/relabel.mjs` prints the label.
 
+Most groceries, crockery, food and toys of the free roam Kitchen are now the project's own models, made by the formulas in `tools/wares/`. The scans named above and below remain in use for some cartons, cloths, the horse, the seed board, the coffee cans and on other courses.
+
 Most of the Kitchen's other groceries, crockery and toys are adapted from [Google Scanned Objects](https://research.google/blog/scanned-objects-by-google-research-a-dataset-of-3d-scanned-common-household-items/) by Google Research, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The toaster, bowl and kitchen tools on the Kitchen Grand Prix are from the same set, and its brass pans are CC0 scans from Poly Haven. The Playroom's wooden toys, toy planes and basket are from the same set too, painted over by `tools/paint-playroom.py`. The Kitchen's soup, tuna and meat cans, mustard, sugar, gelatin box and puzzle cube are from the YCB set above, and its cakes, kiwi, pomegranate and avocado are CC0 scans from Poly Haven. Changes: simplified shapes, smaller pictures, some sets split into single toys, some sizes changed, all packaging replaced with made-up brands, and maker names, logos and characters removed from the toys and crockery. The Backyard's toy lifeboat, shark, dinosaur, hat, dog bowl, mallet, flashlight and clamp are from the same set, listed in `tools/pack-scans.mjs`. `tools/build-larder.mjs` lists the others by name. The new labels are drawn by `tools/label-art.js` and put on by `tools/relabel.mjs`. Every product name on the five courses is made up.
 
 ## Sound
@@ -662,6 +667,13 @@ A fenced garden turned into an RC park, built from the things people use at home
 - **The Rockery** and **Tank Trap**: rocks and a muddy canyon to explore.
 - **Splash Zone**: plywood ramps in and out of a paddling pool. The water washes mud off the truck. A visit to the garage does too.
 - **Backyard Scramble**: the dirt circuit, with rollers, a tabletop, a mud splash, a double and a washboard.
+
+Three boards are missing from the east fence. Behind the gap lies the vegetable garden, almost as large as the yard:
+
+- **Harvest Run**: a dirt race track of 413 units, a little longer than the Backyard Scramble. It winds past the scarecrow, over the potato rows, beside the stream and straight through the glasshouse, in at one door and out at the other. It has a timed lap, a ghost and a leaderboard.
+- **The Hen House** (Medium): up the hens' ramp, along their perches, over an egg tray and the nest boxes, with the flock looking on.
+- **Beanstalk** (Hard): round the foot of a giant beanstalk, over plant labels, flower pots, turning drums, a leaf that waves and seed trays that give way.
+- Hens peck about and run from a truck that comes too close, crows leave the scarecrow, a toy tractor pulls its wagon in circles, the water wheel turns, and three moles look out when nobody is near.
 
 ## Playroom Speedway
 
