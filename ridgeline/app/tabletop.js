@@ -15,7 +15,7 @@ export const tablePlaces=[
  ['Pantry Pass',0,-37,'High bridge'],['Flour Alps',-39,-27,'Baking slopes'],
  ['Dish Stack',40,-27,'Porcelain steps'],['Chopsticks',-39,6,'Log crawl'],
  ['Citrus Grove',39,5,'Fruit slalom'],['The Mixer',-45,29,'Banked turn'],
- ['Kitchen Cup',0,47,'Rhythm jumps'],['Toast Bend',38,31,'Banked turn'],
+ ['Kitchen Cup',0,44,'Rhythm jumps'],['Toast Bend',38,31,'Banked turn'],
  ['Pit Paddock',0,32,'RC service'],['Whisk Alley',-50,53,'Slalom'],
  ['Batter Bend',-42,81,'Drift turn'],['Waffle Run',-15,84,'Triple'],
  ['Cocoa Curve',26,74,'Hairpin'],['Sugar Rush',-4,64,'Double'],['Caramel Hook',-32,54,'Reverse bank'],...offroadPlaces,...dinnerPlaces
@@ -252,7 +252,7 @@ export const jars=[[-20,-27],[-15,-29],[-10.4,-27],[10.8,-28],[16,-29],[21,-27],
 export const towers=[[-19,-47,0],[-8,-48,1],[4,-47,2],[16,-48,0],[-5,-29,2],[5,-29,1],[-12,94,0],[3,94,2],[18,94,1],[44,54,0],[44,86,2]]
 export const cookies=[[-30,74,3],[-2,74,4],[12,74,2],[-29,94,5],[-42,51,3],[33,52,4],[34,87,4],[-53.3,76.3,2]]
 export const waffles=[[-18,74],[46,69]]
-export const arches=[[-34,84,6.6],[28,58,4.7]]
+export const arches=[[-28,84,6.6],[28,58,4.7]]
 const looseCans=cans.slice(4)
 const looseFruit=fruit.map(([x,z])=>[x,z,1.65,3.24])
 // Small spatial bins keep tire probes independent of total course size.

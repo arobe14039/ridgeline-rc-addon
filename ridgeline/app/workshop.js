@@ -235,10 +235,11 @@ export function furnish({ground,lamplit,shadow,part,endPart,scene,patches,box,ma
      standing('tire',18*side+u*1.36+.035*sin(turn*5),.04+j*.79,32+.035*cos(turn*7),turn,1.33,1.46,.76+.12*((j*3+u+5)%4))
    }
  }
- // The start banner hangs between two wooden rulers.
- for(const z of [39.4,48.6]){bakes.ruler(0,z,6.9,.86,.16,PI/2);box(card,0,.14,z,1.5,.28,1.5,.05)}
- box(dark,0,5.62,44,.59,2.36,9.74,.08)
- for(const side of [-1,1])label(logo,side*.31,5.62,44,9.43,2.29,side*PI/2)
+ // The start banner hangs between two wooden rulers, ahead of the first jump and
+ // high enough for whoever takes off early.
+ for(const z of [39.4,48.6]){bakes.ruler(-9,z,7.8,.86,.16,PI/2);box(card,-9,.14,z,1.5,.28,1.5,.05)}
+ box(dark,-9,6.5,44,.59,2.36,9.74,.08)
+ for(const side of [-1,1])label(logo,-9+side*.31,6.5,44,9.43,2.29,side*PI/2)
  // Cakes, ramekins and rolls of tape around the infield. Their tops match the
  // colliders in tabletop.js: `n` steps of .63.
  const sweet=['carrotcake','butterdish','tape','ramekins','carrotcake','berrycake','butterdish','tape']
