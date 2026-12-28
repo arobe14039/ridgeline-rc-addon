@@ -1,10 +1,15 @@
 # Changelog
 
-## 1.217.0
+## 1.218.0
 
 **Kitchen shortcut: no more pull at its entrance**
 
 - The light steering help at the edge of the road now knows about shortcuts. It lets you turn in without a boost, and it no longer nudges the car the wrong way on the shortcut across the hob.
+
+
+## 1.217.0
+
+- Playroom: the fire engine stops you exactly where it is drawn, also at its bumper, wheels and ladder. Before, it was one large invisible box. Its wheels have painted hubs.
 
 ## 1.216.0
 
@@ -30,6 +35,7 @@
 - Copper ladles swing over the road in the Cereal Tunnel instead of the rolling oranges. The oranges on the flour are still there.
 - The toaster stands a little earlier, so there is room for the run-up.
 - For the other tracks: a race track can now have a second road that leaves the lap and joins it again.
+
 
 ## 1.213.0
 
