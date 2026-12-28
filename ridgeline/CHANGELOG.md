@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.137.0
+## 1.138.0
 
 **Landmarks on Red Rock Pass.**
 
@@ -10,6 +10,22 @@
 - Three hot-air balloons drift over the rim.
 - The arch and the spring are on the map and in the list of places.
 - Dust in the air is soft and round on every course. It used to show as small squares close to the camera.
+
+## 1.137.0
+
+**A campfire in the Backyard.**
+
+- A fire burns in a ring of stones between the pool and the house, with sparks, smoke and marshmallows on sticks. Its light falls on everything around it.
+- Marshmallows, crackers and a bar of chocolate lie beside it, light enough to knock about.
+
+## 1.136.1
+
+**Fences and walls you can bump into.**
+
+- The Backyard's fence and the furniture round the Playroom are solid. Driving into them no longer puts you back on the course.
+- A ball that already lies in the soccer net does not count as a new goal when somebody nudges it.
+- Two players on one screen share the soccer board, and it switches between feet and meters with your setting.
+- In the Flight Cup the right stick throws balloons ahead, because the left stick flies the plane. On low phone screens the item stands clear of the news and the gauges.
 
 ## 1.136.0
 
