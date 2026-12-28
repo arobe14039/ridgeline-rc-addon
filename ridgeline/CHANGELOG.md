@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.156.0
+
+**A cup stays full.**
+
+- When somebody leaves during a cup, a computer driver takes over their car and points from the next race. They get both back when they return.
+- The host of a race room stays the host after a lost connection, even when somebody else is back first.
+
 ## 1.155.0
 
 - **Something heavy swings across every Hard offroad trial.** A bucket of stones on Broken Trestle, a mug on Sink or Swim, a bauble on Shelf Life and a tire on Frame Twister. Wait at the orange line, then go. If you mistime it, it shoves you off the boards. The swing starts from the same place after every fault, so you can learn the rhythm.

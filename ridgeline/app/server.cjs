@@ -208,7 +208,7 @@ setInterval(()=>{
 },BEAT).unref()
 function announce(room){
  if(!room.drivers.size)return
- const host=room.drivers.values().next().value.id
+ const host=(room.race?.host??room.drivers.values().next().value).id
  const names=Object.fromEntries([...room.drivers].map(s=>[s.id,s.name]))
  let slot=0
  for(const driver of room.drivers){
