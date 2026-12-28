@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.1
+
+**One absent friend no longer holds up a race.**
+
+- Someone who joined a race lobby and never picked a car kept everybody else from starting. After 45 seconds they are now marked "Away?", and the host can press Start now. They race in a factory car.
+
 ## 1.118.2
 
 **Two small corrections in the menus.**
