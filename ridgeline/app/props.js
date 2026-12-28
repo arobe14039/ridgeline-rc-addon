@@ -231,7 +231,8 @@ export function strike(rig,hit,mass=Infinity,bounce=.18,vx=0,vz=0){
 const CELL=8
 export function solidField(list){
  const bins=new Map(),key=(i,j)=>(i+64)*256+j+64
- for(const o of list)for(let i=floor((o.x-4)/CELL);i<=floor((o.x+4)/CELL);i++)for(let j=floor((o.z-4)/CELL);j<=floor((o.z+4)/CELL);j++){
+ // A vehicle can touch a thick post with its center well outside it.
+ for(const o of list)for(let r=max(4,o.r+2.6),i=floor((o.x-r)/CELL);i<=floor((o.x+r)/CELL);i++)for(let j=floor((o.z-r)/CELL);j<=floor((o.z+r)/CELL);j++){
    const k=key(i,j)
    if(!bins.has(k))bins.set(k,[])
    bins.get(k).push(o)

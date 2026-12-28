@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.1
+
+**Solid is solid.**
+
+- Large posts, rocks and pots push back as soon as a vehicle touches them. Before, a vehicle could sink into the side of some of them first, above all in the Backyard.
+- Tires make rings in the Backyard's water again after you leave the course and come back.
+
 ## 1.130.1
 
 **Races on low phone screens.**

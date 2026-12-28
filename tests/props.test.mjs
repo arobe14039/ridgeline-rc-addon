@@ -204,3 +204,12 @@ test('rooms relay resting places, reject bad rows and brief late drivers',()=>{
 test('winch points are listed once per course as solid posts',()=>{
  posts.forEach((list,i)=>assert.equal(list.filter(o=>o.anchor).length,anchors[i].length))
 })
+test('a thick post is found from every place a vehicle can touch it',()=>{
+ for(const r of [.2,3,4.2,7])for(const x of [0,3.9,7.9]){
+   const post={x,z:x/2,r,y0:0,y1:3},field=solidField([post])
+   for(const model of vehicles)for(let a=0;a<6.28;a+=.2)for(let d=.2;d<r+3;d+=.2){
+     const rig={model,p:{x:post.x+d*Math.cos(a),y:1,z:post.z+d*Math.sin(a)},q:{x:0,z:0},yaw:a}
+     if(overlap(rig,post.x,post.z,r,0,3))assert.ok(field.near(rig.p.x,rig.p.z)?.includes(post),`${model.id} r ${r} at ${d.toFixed(1)}`)
+   }
+ }
+})
