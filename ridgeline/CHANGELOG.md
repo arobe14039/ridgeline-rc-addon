@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.247.1
+
+- The rods of the Pizza Run banner no longer cover the edges of its cloth.
+
 ## 1.247.0
 
 **Races: wheels throw up whatever they drive on.**
