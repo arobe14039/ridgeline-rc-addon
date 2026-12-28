@@ -6,6 +6,7 @@ import {solids,debris} from '../ridgeline/app/props.js'
 import {buildWorld,cartonJumps as desertJumps} from '../ridgeline/app/world.js'
 import {plan} from '../ridgeline/app/wild.js'
 import {surface,paperHeight,jumps as kitchenJumps,cupPath} from '../ridgeline/app/tabletop.js'
+import {tourPath,ROAD} from '../ridgeline/app/pizzeria.js'
 import {playHeight,track} from '../ridgeline/app/playroom.js'
 import {labHeight,cartonJumps as labJumps} from '../ridgeline/app/lab.js'
 import {buildYard,pieces,scramble,laneHalf} from '../ridgeline/app/yard.js'
@@ -43,8 +44,9 @@ ramps.forEach((list,course)=>test('ramps are clear: '+names[course],()=>{
 }))
 // Roads: [points, half width that has to be free].
 const roads=[[rallyPath,()=>rallyHalf-.6],[cupPath,p=>(p.half??3)-.3],null,null,[scramble,()=>laneHalf-.4],...raceCourses.slice(5).map(c=>[c.layout.path,p=>p.half-.3])]
-roads.forEach((road,course)=>{if(road)test('the road is clear: '+names[course],()=>{
- const [path,half]=road,found=new Set()
+const more=[[1,tourPath,()=>ROAD.half,'Pizza Run']]
+;[...roads.map((r,i)=>r&&[i,...r,names[i]]),...more].forEach(road=>{if(road)test('the road is clear: '+road[3],()=>{
+ const [course,path,half]=road,found=new Set()
  for(const p of path){
    const y=p.y??p.lift
    // What spans the rally's road high up is not in the way.
