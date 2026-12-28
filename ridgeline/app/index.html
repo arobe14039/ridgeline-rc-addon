@@ -934,8 +934,10 @@ body.loading .hfoot .hload{display:flex}
 {
  const build='__BUILD_ID__'
  if(/^[a-f0-9]{20}$/.test(build)){
-  // Never reload while someone is in the garage, types something or drives a trial.
-  const busy=()=>document.body.classList.contains('editing')||!!document.activeElement?.matches('input')||document.getElementById('trial')?.hidden===false
+  // Never reload while someone is in the garage, types something or is on a timed
+  // run. Between runs an update has to come through: a page from before it times
+  // runs on a layout that the server may no longer have.
+  const busy=()=>document.body.classList.contains('editing')||!!document.activeElement?.matches('input')||document.getElementById('trial')?.dataset.busy==='1'
   let checking=false
   window.checkBuild=async()=>{
    if(checking||document.hidden||busy())return

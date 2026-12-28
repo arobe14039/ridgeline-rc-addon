@@ -35,7 +35,7 @@ const setups={
  bike:[['Low','Steady at speed','low',{lift:2}],['Jumper','Tall, with soft landings','travel',{lift:1,shock:1}]]
 }
 // How far each is over the top is in tuning.js.
-const motors=[['Factory','The one it came with'],['Torque','Pulls hard, slower'],['Brushless','Faster'],['Modified','Very fast, times not saved'],['Insane','Hold on! Times not saved']]
+const motors=[['Factory','The one it came with'],['Torque','Pulls hard, slower'],['Brushless','Faster'],['Modified','Very fast, laps not saved'],['Insane','Hold on! Laps not saved']]
  .map(([name,note],i)=>({name,note,set:{motor:i},look:'motor'+i}))
 const setup=base=>[{name:'All-round',note:'Good at everything',set:{},look:'stock'},...setups[kindOf(base)].map(([name,note,look,set])=>({name,note,look,set}))]
 const paints=()=>colors.map((name,i)=>({name:i?name:'Factory',note:'Looks only',set:{paint:i},look:palette[i]}))
