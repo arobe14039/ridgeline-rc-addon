@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.137.0
+
+**A campfire in the Backyard.**
+
+- A fire burns in a ring of stones between the pool and the house, with sparks, smoke and marshmallows on sticks. Its light falls on everything around it.
+- Marshmallows, crackers and a bar of chocolate lie beside it, light enough to knock about.
+
 ## 1.136.1
 
 **Fences and walls you can bump into.**
