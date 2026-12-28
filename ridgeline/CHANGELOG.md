@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.156.0
+
+**Nothing left to drive through at the camp and on the quarter pipe.**
+
+- Red Rock Pass: the camper's chairs, table, step and hitch are solid, and long boulders are solid from end to end.
+- Proving Ground: the carton and the box up on the quarter pipe's deck are solid.
+
 ## 1.155.0
 
 **Summit bells on Red Rock Pass.**

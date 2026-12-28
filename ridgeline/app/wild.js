@@ -105,6 +105,8 @@ export function plan(ground){
    if(!skip)put(name,x,z,s,a,{y:ground(x,z)-k.sink*s,...settle(x,z,s*.4)})
    // The pillars stand in a row, so they need more than one post.
    if(skip);else if(name==='pillars')for(const t of [-1,0,1])posts.push([x+cos(a)*t*s*.3,z-sin(a)*t*s*.3,.17*s,k.h*s])
+   // This one is twice as long as wide.
+   else if(name==='lump')for(const t of [-1,1])posts.push([x+sin(a)*t*s*.23,z+cos(a)*t*s*.23,.25*s,k.h*s])
    else posts.push([x,z,r,k.h*s])
    taken.push([x,z,s*.5]);n++
    // Bushes and pebbles gather in its lee.
