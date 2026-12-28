@@ -312,6 +312,7 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
 .touch.ontrial:not(#_) .tl{display:none}
 /* Over the throttle, so a thumb rolls up to it. */
 .touch #itemSlot{bottom:calc(var(--b) + 136px);width:82px}.touch.drifting #itemSlot{bottom:calc(var(--b) + 192px)}.touch #raceItem{width:82px;height:82px}.touch #raceNews{font-size:13px;padding:6px 11px}
+@media(orientation:landscape){.touch #raceNews{box-sizing:border-box;width:max-content;max-width:calc(100vw - 380px);white-space:normal;text-align:center}}
 .touch #itemName{right:calc(100% + 60px);bottom:-6px}
 /* No height left over the drift button: beside it instead. */
 .flat.touch:not(#_) #itemSlot{right:calc(var(--r) + 188px);bottom:calc(var(--b) + 112px)}.flat.touch #itemName{right:-188px;bottom:calc(100% - 4px)}
