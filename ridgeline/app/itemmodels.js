@@ -252,6 +252,92 @@ export function vacuum(parent){
  }})
 }
 
+// ---- What crosses the race tracks by itself, see hazards.js ---------------------------------
+const zest=once(()=>texture(512,256,(c,w,h)=>{
+ const rand=seeded(41)
+ c.fillStyle='#f08a24';c.fillRect(0,0,w,h)
+ for(let i=0;i<14;i++){const x=rand()*w,y=rand()*h,r=40+rand()*60,g=c.createRadialGradient(x,y,4,x,y,r);g.addColorStop(0,i%2?'#ffab3c70':'#d9661a60');g.addColorStop(1,'#0000');c.fillStyle=g;c.fillRect(0,0,w,h)}
+ for(let i=0;i<420;i++){c.fillStyle=i%3?'#c9591638':'#ffc56a50';c.beginPath();c.arc(rand()*w,rand()*h,1.6+rand()*2.2,0,7);c.fill()}
+ // A sticker, as on every piece of fruit.
+ c.save();c.translate(w*.3,h*.46);c.rotate(-.2);c.fillStyle='#2f6fd0';c.beginPath();c.ellipse(0,0,42,34,0,0,7);c.fill();c.fillStyle='#f6e6c4';c.beginPath();c.ellipse(0,0,34,26,0,0,7);c.fill();c.fillStyle='#2f6f45';c.font='800 24px B';c.textAlign='center';c.fillText('ZING',0,9);c.restore()
+}))
+// Each of them has go(time, side, speed): how far across the road it is, and how fast it goes.
+export function orange(parent){
+ const R=1.15,p=group(parent),body=group(p,0,R,0)
+ copy(body,'orange',q=>{
+   part(q,ball(R,36),0xffffff,0,0,0,{map:zest(),rough:.6}).scale.y=.95
+   part(q,rod(.1,.17,.12,8),0x5c7a35,0,R*.95,0,{rough:.8});const leaf=part(q,new T.SphereGeometry(.4,14,8).scale(1,.09,.5),0x4f8c3c,.36,R*.98,0,{rough:.6});leaf.rotation.z=.12
+ })
+ return Object.assign(p,{go(t,side){body.rotation.z=.35;body.rotation.x=-side/R}})
+}
+export function mower(parent){
+ const p=group(parent),body=group(p),wheels=[]
+ copy(body,'mower',q=>{
+   part(q,new RoundedBoxGeometry(1.9,.5,2.3,4,.24),0xf2dfb8,0,.55,0,{rough:.4});part(q,new RoundedBoxGeometry(1.5,.34,1.75,4,.16),0x2f8a86,0,.86,.1,{rough:.35})
+   part(q,new RoundedBoxGeometry(2.02,.16,2.42,3,.08),BLACK,0,.36,0);part(q,new RoundedBoxGeometry(1.3,.05,.5,2,.02),0xf4b92e,0,1.05,.4,{rough:.5});part(q,rod(.24,.27,.12,24),0xd2452f,0,1.08,-.25,{rough:.4})
+   for(let i=0;i<5;i++){const s=part(q,new RoundedBoxGeometry(.2,.12,.03,1,.01),i%2?BLACK:0xf4b92e,-.6+i*.3,.55,-1.16,{rough:.5});s.rotation.z=.3}
+   part(q,rod(.03,.04,.7,8),BLACK,.6,1.3,.7);part(q,new T.PlaneGeometry(.5,.32),0xe8662a,.85,1.5,.7,{side:T.DoubleSide,glow:.2})
+ })
+ for(const s of [-1,1])wheels.push(copy(p,'mowerwheel',q=>{part(q,rod(.46,.46,.26,22).rotateZ(PI/2),BLACK,0,0,0,{rough:.9});part(q,rod(.24,.24,.3,16).rotateZ(PI/2),0xe8662a);for(let i=0;i<12;i++){const a=i/12*2*PI,k=part(q,new T.BoxGeometry(.26,.1,.14),BLACK,0,.47*cos(a),.47*sin(a),{rough:.9});k.rotation.x=a}}))
+ wheels.forEach((o,i)=>o.position.set(i?1.02:-1.02,.46,.6))
+ const lamp=part(p,ball(.12,14),0xffa726,0,1.2,-.25,{glow:1.6})
+ return Object.assign(p,{go(t,side){
+   for(const o of wheels)o.rotation.x=-side/.46
+   body.position.y=.02*sin(t*31);body.rotation.z=.012*sin(t*27);lamp.scale.setScalar(sin(t*7)>0?1.25:.7)
+ }})
+}
+export function tumbleweed(parent){
+ const R=1.1,p=group(parent),body=group(p,0,R,0)
+ copy(body,'tumbleweed',q=>{
+   const rand=seeded(77),tones=[0xc49a5a,0xa87b42,0xdab878,0x8f6534]
+   for(let i=0;i<26;i++){
+     const r=R*(.55+.45*rand()),g=new T.TorusGeometry(r,.035+.03*rand(),5,18,PI*(1+rand())),o=part(q,g,tones[i%4],0,0,0,{rough:.95})
+     o.rotation.set(rand()*7,rand()*7,rand()*7)
+     if(i%3===0){const k=part(q,rod(.02,.045,.55,5),tones[(i+1)%4],0,0,0,{rough:.95}),a=rand()*7,b=acosOf(rand);k.position.set(R*.92*sin(b)*cos(a),R*.92*cos(b),R*.92*sin(b)*sin(a));k.quaternion.setFromUnitVectors(new V(0,1,0),k.position.clone().normalize())}
+   }
+ })
+ return Object.assign(p,{go(t,side){body.rotation.x=-side/R*.8;body.rotation.z=.4*sin(side*.5)}})
+}
+const acosOf=rand=>Math.acos(2*rand()-1)
+export function robot(parent){
+ const o=group(parent),p=group(o),body=group(p,0,.95,0),legs=[],arms=[]
+ p.scale.setScalar(1.35)
+ copy(body,'tinrobot',q=>{
+   part(q,new RoundedBoxGeometry(1.15,1.05,.8,3,.12),0x3a7fa8,0,.55,0,{rough:.32,metal:.25});part(q,new RoundedBoxGeometry(.8,.58,.05,2,.02),0xf2dfb8,0,.6,-.41,{rough:.4})
+   for(const [x,c] of [[-.22,0xd2452f],[.02,0xf4b92e],[.26,0x3f8f52]])part(q,rod(.08,.08,.05,16).rotateX(PI/2),c,x,.72,-.45,{glow:.25});part(q,rod(.17,.17,.04,24).rotateX(PI/2),BLACK,0,.47,-.44)
+   part(q,rod(.2,.2,.16,16),0xb8bcc2,0,1.14,0,STEEL);part(q,new RoundedBoxGeometry(.86,.66,.7,3,.1),0xe07a2c,0,1.52,0,{rough:.32,metal:.2})
+   for(const x of [-.2,.2]){part(q,rod(.16,.16,.07,20).rotateX(PI/2),0xb8bcc2,x,1.58,-.36,STEEL);part(q,ball(.11,14),0xffd98a,x,1.58,-.38,{glow:1.3})}
+   part(q,new RoundedBoxGeometry(.44,.08,.05,1,.02),BLACK,0,1.32,-.35);part(q,rod(.03,.03,.36,8),0xb8bcc2,0,2,0,STEEL);part(q,ball(.09,12),0xd2452f,0,2.2,0,{glow:.5})
+ })
+ for(const s of [-1,1]){
+   legs.push(Object.assign(copy(p,'robotleg',q=>{part(q,rod(.15,.15,.7,14),0xb8bcc2,0,.52,0,STEEL);part(q,new RoundedBoxGeometry(.42,.24,.7,2,.08),0xe07a2c,0,.13,-.08,{rough:.35})}),{side:s}))
+   arms.push(Object.assign(copy(body,'robotarm',q=>{part(q,rod(.11,.11,.7,12),0xb8bcc2,0,-.32,0,STEEL);part(q,ball(.17,14),0xe07a2c,0,0,0,{rough:.35});part(q,new T.TorusGeometry(.15,.06,8,16,PI*1.4).rotateZ(2.7),0xe07a2c,0,-.78,0,{rough:.35})}),{side:s}))
+ }
+ const key=copy(body,'robotkey',q=>{part(q,rod(.05,.05,.3,10).rotateX(PI/2),0xd9a050,0,0,.15,STEEL);for(const s of [-1,1])part(q,new T.TorusGeometry(.17,.055,8,18),0xd9a050,s*.19,0,.32,STEEL)})
+ key.position.set(0,.6,.4)
+ return Object.assign(o,{go(t,side){
+   const w=side*1.9
+   legs.forEach(o=>o.position.set(o.side*.3,max(0,.24*sin(w*o.side)),.24*cos(w)*o.side))
+   arms.forEach(o=>{o.position.set(o.side*.72,.88,0);o.rotation.x=-.6*cos(w)*o.side})
+   body.rotation.z=.09*sin(w);body.position.y=.95+.05*abs(sin(w));key.rotation.z=t*2.4
+ }})
+}
+// A warning board with a picture of what crosses the road ahead.
+const alert=kind=>texture(256,256,c=>{
+ c.translate(128,128);c.rotate(PI/4);c.fillStyle='#1f2226';c.beginPath();c.roundRect(-84,-84,168,168,16);c.fill();c.fillStyle='#f4b92e';c.beginPath();c.roundRect(-76,-76,152,152,12);c.fill();c.rotate(-PI/4)
+ c.fillStyle=c.strokeStyle='#1f2226';c.lineWidth=9;c.lineCap='round'
+ if(kind==='orange'){c.beginPath();c.arc(8,8,38,0,7);c.fill();c.beginPath();c.ellipse(24,-36,18,8,-.4,0,7);c.fill();for(const y of [-10,10,30]){c.beginPath();c.moveTo(-66,y);c.lineTo(-44,y);c.stroke()}}
+ else if(kind==='mower'){c.beginPath();c.roundRect(-52,-22,104,38,16);c.fill();for(const x of [-28,30]){c.beginPath();c.arc(x,22,15,0,7);c.fill()}c.beginPath();c.moveTo(30,-22);c.lineTo(30,-44);c.stroke()}
+ else if(kind==='tumbleweed'){c.lineWidth=6;for(let i=0;i<7;i++){c.beginPath();c.ellipse(8,6,40,14+i*4,i*.9,0,5.4);c.stroke()}for(const y of [-14,8,30]){c.beginPath();c.moveTo(-68,y);c.lineTo(-46,y);c.stroke()}}
+ else{c.fillRect(-26,-8,52,42);c.fillRect(-20,-44,40,30);c.fillRect(-22,36,16,16);c.fillRect(6,36,16,16);c.fillRect(-42,-6,11,32);c.fillRect(31,-6,11,32);c.fillRect(-2,-58,4,14);c.fillStyle='#f4b92e';for(const x of [-9,9]){c.beginPath();c.arc(x,-30,5,0,7);c.fill()}}
+})
+export function warning(parent,kind){
+ const p=group(parent)
+ part(p,rod(.13,.16,3.4,10),0x8a5c34,0,1.7,0,{rough:.8})
+ const face=mesh(p,new T.PlaneGeometry(3.3,3.3),new T.MeshStandardMaterial({map:alert(kind),alphaTest:.5,roughness:.6,emissive:0xffffff,emissiveMap:null,emissiveIntensity:0,side:T.DoubleSide}),0,4,.16)
+ return Object.assign(p,{face})
+}
+
 // ---- Rubber band ----------------------------------------------------------------------------
 export function band(parent){
  const p=group(parent),spin=group(p,0,.4,0)

@@ -1,5 +1,6 @@
 // Computer drivers for race mode. They run the same physics as everyone else, on
 // the server, so every player sees the same cars. No renderer or DOM imports.
+import {hazards,hazardAt} from './hazards.js'
 import {Vector3 as V,Quaternion as Q} from './node_modules/three/build/three.module.js'
 import {STEP,collideRigs,supportOnRigs} from './physics.js'
 import {vehicles} from './models.js'
@@ -62,6 +63,9 @@ export function createField({course,laps,bots,level=0}){
  const lone=!!track.lone,peers=new Map(),news=[]
  // Race items: what lies on the road, and who drives through other cars.
  let drops=[],giants=new Set()
+ // Seconds that whatever crosses the road by itself has been on its way.
+ let roam=null
+ const roaming=hazards[course]??[],spot={}
  let time=0,racing=false,lead=null
  const field=bots.map((bot,i)=>{
    const model=raceTune(tune(vehicles[bot.car],bot.settings)),sim=new (driverOf(model))(height,model)
@@ -115,6 +119,13 @@ export function createField({course,laps,bots,level=0}){
    if(level)for(const d of drops)if(level>1||(d.id+car.slot)%2){
      const x=d.p.x-p.x,z=d.p.z-p.z,along=x*here.dx+z*here.dz,across=-x*here.dz+z*here.dx
      if(along>.5&&along<distance+2&&abs(d.p.y-p.y)<1.7&&abs(across)<d.r+1&&(!near||along<near.along))near={across,along,speed:0,trap:d.r}
+   }
+   // What crosses the road: where it will be by the time the car gets there.
+   if(roam!==null&&speed>3)for(const h of roaming)if(level>1||(h.id+car.slot+car.passed)%(level?3:2)){
+     const x=h.p.x-p.x,z=h.p.z-p.z,far=x*here.dx+z*here.dz
+     if(far<0||far>distance+8||abs(x)+abs(z)>50)continue
+     const at=hazardAt(h,roam+far/speed,spot),u=at.x-p.x,w=at.z-p.z,along=u*here.dx+w*here.dz,across=-u*here.dz+w*here.dx
+     if(at.here&&along>.5&&abs(across)<h.radius+1.2&&(!near||along<near.along))near={across,along,speed:0,trap:h.radius}
    }
    return near
  }
@@ -219,6 +230,7 @@ export function createField({course,laps,bots,level=0}){
  }
  function step(){
    if(racing)time+=STEP
+   if(roam!==null)roam+=STEP
    for(const o of peers.values())advancePeer(o,STEP)
    for(const car of field){
      const {sim}=car,go=racing&&time>car.delay
@@ -264,7 +276,8 @@ export function createField({course,laps,bots,level=0}){
      peers.set(id,reconcile(old,next,.03+next.delay(next.stamp,now)))
    }
  }
- function items(fx,list,big,cogs={}){
+ function items(fx,list,big,cogs={},ms=null){
+   roam=ms===null?null:ms/1000
    for(const car of field){car.effects.set(fx[car.id]);car.kart.cogs=cogs[car.id]??0}
    drops=list.map(([id,kind,x,y,z])=>({id,p:{x,y,z},r:trapRadius(kind)}));giants=new Set(big)
  }
