@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.232.0
+## 1.233.0
 
 **Race items hit the moment they touch you**
 
@@ -8,6 +8,18 @@
 - A hit counts where the item meets the bodywork, for the real length and width of each car.
 - When your shot reaches another car, it bursts on the bumper at once.
 - Fast shots can no longer pass through a car between two looks.
+
+## 1.232.0
+
+**The Playroom gets a second room: the Games Room.**
+
+- Drive through the new doorway beside the Wall Ride. The floor is one huge game night: giant chess, a house of cards, dominoes, dice, a checkers bend with red and white stacks, a snake, an hourglass, a pinball corner and a prize wheel.
+- Board Game Boulevard is a new time trials track, slightly longer than Playroom Speedway. The road is a painted board game. It has its own best times, ghosts, leaderboard, pin and starting point.
+- Marble Run (Medium) is a new offroad trial: a lift for marbles, a glossy chute, big glass marbles, a funnel and a flipper.
+- Off the Record (Hard) is the other one: faders that slide, a record that turns under your wheels, leaning sleeves, cushions and thumping speakers.
+- Bowl with your car on the Top Toy Bowl lane, ring the pinball bumpers and knock over the dominoes. They set themselves up again.
+- Only the room you can see is drawn, and both rooms together need about as much memory as the old one did.
+- Playroom Speedway, the three older trials, runways, rings and all saved times stay as they were.
 
 ## 1.231.0
 

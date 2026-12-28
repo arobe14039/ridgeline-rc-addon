@@ -526,6 +526,41 @@ export function dressTrials(scene,course,ground,native){
      for(const k of [-1,1]){cube(at,k*(o.w/2-.13),.03,0,.26,.2,o.d,TOYS[o.tint%5],candy(),.08);cube(at,0,.03,k*(o.d/2-.1),o.w,.2,.2,TOYS[o.tint%5],candy(),.08)}
      for(const k of [-1,1])for(const e of [-1,1])add(steel(),new T.CylinderGeometry(.07,.07,o.thick,10).translate(k*(o.w/2-.2),-o.thick/2,e*(o.d/2-.2)),at,0xb9bec2)
    },
+   // The games room: a lift for marbles, and what belongs to a record player.
+   marblelift(o,at){
+     cube(at,0,0,0,o.w,.2,o.d,0xf0b428,painted(),.07);cube(at,0,.006,0,o.w-.7,.1,o.d-.7,0xf6efe0,painted(),.04)
+     for(const k of [-1,1])cube(at,k*(o.w/2-.09),.1,0,.2,.34,o.d,0xd8402f,painted(),.08)
+     for(const t of [-1,0,1])for(const k of [-1,1])add(painted(),new T.BoxGeometry(1,.012,.2).translate(k*.36,.012,t*1.5).applyMatrix4(new T.Matrix4().makeShear(0,0,0,0,k*.7,0)),at.clone(),0x2f6fd0)
+     // Four marbles that it rolls on.
+     for(const u of [-1,1])for(const t of [-1,1])add(candy(),new T.SphereGeometry(.42,20,14).translate(u*o.w*.32,-.55,t*o.d*.34),at,TOYS[(u+1+(t+1)/2)%5])
+   },
+   sleeve(o,at){
+     const color=[0x2f8a86,0xd8583a,0xe8a92e,0x7a3f6d][o.tint%4]
+     cube(at,0,0,0,o.w,o.thick,o.d,color,painted(),.05);const s=min(o.w,o.d)*.4
+     // The label looks out of a round window.
+     add(painted(),new T.RingGeometry(s*.42,s,40).rotateX(-PI/2).translate(0,.008,0),at.clone(),0x2a2230);add(painted(),new T.CircleGeometry(s*.42,30).rotateX(-PI/2).translate(0,.01,0),at.clone(),0xf6ecd8);add(painted(),new T.CircleGeometry(s*.08,14).rotateX(-PI/2).translate(0,.014,0),at.clone(),0x2a2230)
+     for(let y=.36;y<o.thick-.1;y+=.36)cube(at,0,-y,0,o.w+.02,.04,o.d+.02,0xf6ecd8,painted(),.01)
+   },
+   fader(o,at){
+     cube(at,0,0,0,o.w,o.thick,o.d-.08,0x343040,painted(),.1);cube(at,0,.014,0,.26,.1,o.d-.3,0xf0b428,painted(),.03)
+     for(const k of [-1,1])for(let i=0;i<4;i++)cube(at,k*(o.w/2-.42),.02,(i-1.5)*.42,.5,.08,.2,[0x3f9d56,0x3f9d56,0xf0b428,0xd8402f][i],painted(),.04)
+   },
+   cushion(o,at){
+     const color=[0x3f7f8f,0xe0a02e,0xc94a34,0x7fae94][o.tint%4],g=mergeVertices(new RoundedBoxGeometry(o.w,o.thick,o.d-.02,5,.3)),P=g.attributes.position
+     // Plump: only its edges are lower than the middle.
+     for(let i=0;i<P.count;i++)if(P.getY(i)>0){const e=max(abs(P.getX(i))/(o.w/2),abs(P.getZ(i))/(o.d/2));P.setY(i,P.getY(i)-.05*max(0,e-.6)/.4)}
+     g.computeVertexNormals();add(foam(),g.translate(0,-o.thick/2+.02,0),at.clone(),color)
+     for(const k of [-1,1])add(foam(),new T.TorusGeometry(.12,.05,6,14).rotateX(PI/2).translate(k*o.w*.24,.02,0),at.clone(),0xf6ecd8)
+     cube(at,0,-o.thick*.48,0,o.w+.03,.07,o.d,0xf6ecd8,foam(),.02)
+   },
+   woofer(o,at){
+     cube(at,0,0,0,o.w,.9,o.d-.06,0x8a5430,oak(),.08);const r=min(o.w,o.d)*.4,flat=(a,b,color,y)=>add(painted(),(a?new T.RingGeometry(a,b,36):new T.CircleGeometry(b,36)).rotateX(-PI/2).translate(0,y,0),at.clone(),color)
+     flat(r*.8,r,0xf0b428,.008);flat(r*.4,r*.8,0x343040,.01);flat(r*.52,r*.58,0x5a5468,.013);flat(0,r*.4,0xd8583a,.012);flat(0,r*.13,0xf6ecd8,.016)
+   },
+   flipper(o,at){
+     cube(at,0,0,0,o.w,o.thick,o.d,0xd8402f,painted(),.08);cube(at,0,.012,0,o.w-.6,.1,o.d-.6,0xf6ecd8,painted(),.04)
+     for(let i=-2;i<=2;i++)for(const k of [-1,1])add(painted(),new T.BoxGeometry(.75,.012,.16).rotateY(-k*.6).translate(k*.28,.02,i*1.15),at.clone(),0x2f6fd0)
+   },
    storybook:(o,at)=>{
      const color=TOYS[o.tint%5]
      cube(at,0,0,0,o.w,.1,o.d,color,painted(),.03);cube(at,.1,-.1,0,o.w-.4,.34,o.d-.3,0xfff0d0,painted(),.01);cube(at,0,-.44,0,o.w,.1,o.d,color,painted(),.03);cube(at,-o.w/2+.08,-.02,0,.16,.5,o.d,color,painted(),.05)
@@ -623,6 +658,24 @@ export function dressTrials(scene,course,ground,native){
      tent(){
        const n=5,s=o.w/n;for(let i=0;i<n;i++)add(foam(),curved(at,[-half+i*s,-half+(i+1)*s],[-o.d/2,o.d/2],4,ceil(o.d*2),.08,(u,t)=>[u*.3,t*.3]),null,i%2?0xf6efe0:0xd8402f)
      },
+     // A marble run: a molded chute, with a rim on both sides and rings where parts meet.
+     chute(){
+       whole(candy(),0x2f8fd0,{deep:.14});for(const k of [-1,1])line(k*(half-.12),.26,0xf6efe0,painted(),{h:.05})
+       for(let t=-o.d/2+.1;t<o.d/2;t+=(o.d-.6)/3)add(candy(),curved(lift(.022),[-half,half],[t,t+.4],16,1,.05,(u,q)=>[u,q]),null,0xf0b428)
+     },
+     funnel(){
+       whole(candy(),0xd8583a,{deep:.16});for(const k of [-1,1])line(k*(half-.12),.26,0xf6efe0,painted(),{h:.05})
+       // Chevrons that run down into the dip and out of it.
+       for(let t=-o.d/2+1.1;t<o.d/2-.9;t+=1.3)sticker((a,b)=>at(a,b),[-.95,.95],[t,t+.34],0xf0b428,painted(),{bent:.5,U:4,V:2,h:.02})
+     },
+     // Record sleeves leaning against each other, front and back.
+     sleeves(){
+       const n=o.n*2,s=o.d/n,tones=[0x2f8a86,0xe8a92e,0xd8583a,0x7a3f6d]
+       for(let i=0;i<n;i++){
+         const t=-o.d/2+i*s;add(painted(),curved(at,[-half,half],[t+.02,t+s-.02],4,6,.16,(u,q)=>[u,q]),null,tones[(i>>1)%4],i%2?.86:1)
+         if(i%2===0)add(painted(),curved(lift(.012),[-half+.25,half-.25],[t+s*.3,t+s*.52],4,2,.02,(u,q)=>[u,q]),null,0xf6ecd8)
+       }
+     },
      blade(){
        add(blade(),curved(at,[-half,half],[-o.d/2,o.d/2],12,ceil(o.d*4),.12,(u,t)=>[(t+o.d/2)/o.d,1-(u+half)/o.w]),null)
      },
@@ -639,6 +692,21 @@ export function dressTrials(scene,course,ground,native){
      for(let i=0;i<8;i++)for(const k of [-1,1])add(painted(),new T.BoxGeometry(.62,.012,.13).rotateY(k*Math.sign(o.spin)*.62).translate(o.r*.56,.008,k*.17).rotateY(i*PI/4),at.clone(),0xf6ecd8)
    }
  }
+ // A record on its platter: grooves, a label and a sheen that shows it turning.
+ tables.record=o=>{
+   const at=new T.Matrix4(),ring=(r0,r1,color,h=.006,a=0,b=2*PI)=>add(painted(),new T.RingGeometry(r0,r1,72,1,a,b).rotateX(-PI/2).translate(0,h,0),at.clone(),color)
+   add(painted(),new T.CylinderGeometry(o.r,o.r-.1,o.thick,72).translate(0,-o.thick/2,0),at.clone(),0xc9a05a);ring(0,o.r-.06,0x2b2533,.004)
+   for(let r=o.r-.3;r>1.5;r-=.26)ring(r-.05,r,0x453c52,.007)
+   for(const a of [.3,.3+PI])for(const [k,w] of [[0,.42],[.12,.18]])ring(1.45,o.r-.14,k?0x7a6c90:0x584c6a,.009+k*.02,a+k,w)
+   ring(0,1.32,0xd8583a,.012);ring(1.02,1.12,0xf6ecd8,.015);ring(0,.16,0xf6ecd8,.02)
+   for(let i=0;i<5;i++)add(painted(),new T.BoxGeometry(.5,.01,.1).translate(.58,.016,0).rotateY(i*2*PI/5),at.clone(),0xf6ecd8)
+ }
+ // What stands still under a table. The record player's body reaches the floor.
+ const under={record(o){
+   const at=shift(o.x,o.y-o.thick,o.z),deep=max(.2,o.y-o.thick-o.floor)
+   add(painted(),new T.CylinderGeometry(o.r-.12,o.r-.02,deep,72).translate(0,-deep/2,0),at,0x2f6f78)
+   for(let i=0;i<40;i++)add(painted(),new T.BoxGeometry(.2,.16,.05).translate(0,-.2,o.r-.075).rotateY(i*PI/20),at.clone(),0xf6ecd8)
+ }}
  const disc=o=>tables[o.look](o)
  // Round things to climb: [profile from the middle to the rim, material, color].
  function dome(o){
@@ -650,6 +718,11 @@ export function dressTrials(scene,course,ground,native){
      const color=[0x3f7f8f,0xd9763f,0xe9dcc0][o.tint%3];part(candy(),color,0,o.r);add(candy(),new T.CylinderGeometry(o.r*.34,o.r*.42,.07,30).translate(0,o.h-.012,0),at.clone(),color,.86)
    }else if(o.look==='stump'){part(bark(),0x8a6d50,o.r*.55,o.r);add(ends(),new T.CircleGeometry(o.r*.9,34).rotateX(-PI/2).translate(0,o.h*.985+.012,0),at.clone(),0xcdb08c)}
    else if(o.look==='ball'){const color=TOYS[o.tint%5];part(candy(),color,0,o.r);add(painted(),new T.TorusGeometry(o.r*.72,.035,6,36).rotateX(PI/2).translate(0,domeAt(o,o.r*.72),0),at.clone(),0xfaf3e2)}
+   else if(o.look==='marble'){
+     const color=[0x3f9ad6,0xe25b4a,0xf1bf3c,0x63b56c][o.tint%4];part(candy(),color,0,o.r)
+     // Two swirls over the glass.
+     for(const a of [0,PI]){const P=[],I=[],n=16;for(let i=0;i<=n;i++){const r=o.r*(.06+.86*i/n),b=a+i/n*2.2;for(const k of [-1,1]){const q=b+k*.17*(1-.6*abs(2*i/n-1));P.push(r*cos(q),domeAt(o,r)+.014,r*sin(q))}if(i<n){const m=i*2;I.push(m,m+1,m+2,m+1,m+3,m+2)}}const g=shaped(P,null,P.flatMap((v,i)=>i%3===2?[]:[v]),I);if(g.attributes.normal.getY(3)<0){for(let i=0;i<I.length;i+=3)[I[i],I[i+1]]=[I[i+1],I[i]];g.setIndex(I);g.computeVertexNormals()}add(candy(),g,at.clone(),0xf8f0dc)}
+   }
    else if(o.look==='socket'){
      // A ball bearing lying flat: a steel ring with its balls showing inside.
      part(steel(),0xc3c8d0,o.hole,o.r);for(const r of [o.hole+.05,o.r-.05])add(painted(),new T.TorusGeometry(r,.03,6,40).rotateX(PI/2).translate(0,domeAt(o,r)+.004,0),at.clone(),0x2f4a7c)
@@ -674,8 +747,8 @@ export function dressTrials(scene,course,ground,native){
      continue
    }
    if(o.type==='disc'){
-     own=new Map();disc(o)
-     const group=new T.Group();group.matrixAutoUpdate=false;group.userData.piece=true;scene.add(group)
+     under[o.look]?.(o);own=new Map();disc(o)
+     const group=new T.Group();group.matrixAutoUpdate=false;group.userData.piece=true;group.matrix.makeTranslation(o.x,o.y,o.z);scene.add(group)
      movers.push({o,group,parts:own,angle:NaN,table:true});own=null
      continue
    }

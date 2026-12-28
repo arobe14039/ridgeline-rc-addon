@@ -30,7 +30,8 @@ import {washTruck} from './muck.js'
 import {yardPlaces,yardRegion,offYard,yardExtent,yardChart,scrambleLine,wade,yardSlabs} from './yard.js'
 import {debris as looseThings} from './props.js'
 import {items} from './shared.js'
-import {playPlaces,playRegion,offRoom,guard,pilot,roomWidth,roomDepth,marks,dropStart,chartColor,loop,lane,playSlabs} from './playroom.js'
+import {hall,doorway} from './gamesroom.js'
+import {playPlaces,playRegion,offRoom,playMiddle,playReach,guard,pilot,roomWidth,roomDepth,marks,dropStart,chartColor,loop,lane,playSlabs} from './playroom.js'
 import {createStunts} from './stunts.js'
 import {tablePlaces,tableCenter,tableDepth,cupStart,cupStarts,offTable,bumpProps,tableRegion,raceLine,kitchenSlabs} from './tabletop.js'
 import {offroadChart,south as worktopEnd} from './offroad.js'
@@ -482,9 +483,9 @@ function loadCourse(index){
  loadProps(index)
  places=[rockPlaces,tablePlaces,playPlaces,stations,yardPlaces][course]??raceCourses[course].places
  // The middle of the course, for the ones that are not built round 0, 0.
- mapX=[(basin.x1-rockExtent)/2,(dinnerTable.x1-60)/2,0,(bay.x1-64)/2,0][index]??raceCourses[index].layout.chart.x??0
+ mapX=[(basin.x1-rockExtent)/2,(dinnerTable.x1-60)/2,playMiddle,(bay.x1-64)/2,0][index]??raceCourses[index].layout.chart.x??0
  mapZ=index>4?raceCourses[index].layout.chart.z:index===1?tableCenter:index?0:(south-rockExtent)/2
- extent=[(basin.x1+rockExtent)/2,max(tableDepth,dinnerTable.x1+60)/2+4,roomWidth/2+3,(bay.x1+66)/2,yardExtent][course]??raceCourses[course].layout.chart.extent
+ extent=[(basin.x1+rockExtent)/2,max(tableDepth,dinnerTable.x1+60)/2+4,playReach+3,(bay.x1+66)/2,yardExtent][course]??raceCourses[course].layout.chart.extent
  unit=extent/360
  document.title='Ridgeline RC • '+courses[course]
  for(const name of ['course','atlasTitle'])$(name).textContent=courses[course].toUpperCase()
@@ -2143,9 +2144,17 @@ function keepCameraInside(dt){
  const road=raceCourses[course]?.layout
  if(road)nudge.place(cam.position,sim.p,road.near(x,z)?.off??0,road.aside,dt)
  if(course!==2)return
- const w=roomWidth/2-1.4,d=roomDepth/2-1.4
- cam.position.x=max(-w,min(w,cam.position.x))
- cam.position.z=max(-d,min(d,cam.position.z))
+ const d=roomDepth/2-1.4,c=cam.position
+ c.x=max(1.4-roomWidth/2,min(hall.x1-1.4,c.x))
+ c.z=max(-d,min(d,c.z))
+ // Between the two rooms it stays in the doorway, or on the side the vehicle is on.
+ const x0=doorway.x0-1.4,x1=doorway.x1+1.4,z0=doorway.z0+1.4,z1=doorway.z1-1.4
+ if(c.x>x0&&c.x<x1){
+   const z=max(z0,min(z1,c.z)),side=x<x0?x0:x>x1?x1:null
+   if(side===null||abs(z-c.z)<abs(side-c.x))c.z=z
+   else c.x=side
+   if(c.z===z)c.y=min(c.y,doorway.high-.8)
+ }
 }
 let stats
 // The body leans, squats and dips over its wheels: see sway.js. Benchmarks go without.
