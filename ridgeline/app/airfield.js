@@ -1,6 +1,6 @@
 // Runways, windsocks and hoops. Positions come from rings.js.
 import * as T from './node_modules/three/build/three.module.js'
-import {runways,RUNWAY,RING,GOLD} from './rings.js'
+import {runways,RUNWAY,RING,GOLD,signpost} from './rings.js'
 const {sin,cos,PI,max,min,round,exp}=Math
 // Surface, grain, paint, edge line: packed dirt, grip tape, play mat, tarmac.
 const looks=[
@@ -80,21 +80,6 @@ export function buildAirfield(scene,course,height){
  }}
 }
 
-// Which way the sign in the middle of gate i points: at the gate after it. Mostly
-// that is ahead, where an arrow shows only its tail, so most of "ahead" is left out
-// and the turn, climb or dive stands out. Close to straight on it leans up, like the
-// arrow on a road sign, or down when the next hoop is lower. `face` is the side turned to whoever
-// arrives. The last gate of a trial has nothing after it: straight on.
-export function signpost(gates,i,loop){
- const n=gates.length,g=gates[i],to=gates[loop?(i+1)%n:i+1],from=gates[loop?(i+n-1)%n:i-1]
- const at=o=>new T.Vector3(o.x,o.y??0,o.z),here=at(g),through=new T.Vector3(g.dx,g.dy,g.dz)
- const come=from?here.clone().sub(at(from)).normalize():through.clone(),way=to?at(to).sub(here).normalize():through
- way.addScaledVector(come,-.7*max(0,way.dot(come))).normalize()
- way.y+=max(0,way.dot(come)-.7)*(way.y<-.03?-2.2:2.2);way.normalize()
- const face=come.negate();face.y+=.35
- face.addScaledVector(way,-face.dot(way)).normalize()
- return {way,face}
-}
 // Hoops for one ring course or flight race, with a big arrow in each to the next one,
 // plus a small arrow at the plane when the next hoop is out of view.
 export function createHoops(){
@@ -122,7 +107,7 @@ export function createHoops(){
  const gold=new T.MeshStandardMaterial({color:0xf2b632,emissive:0xc77a08,emissiveIntensity:.7,roughness:.28,metalness:.85,fog:false}),spent=new T.MeshStandardMaterial({color:0x8dffb0,emissive:0x8dffb0,emissiveIntensity:1.6,fog:false})
  const streak=[0,1,2].map(()=>new T.MeshBasicMaterial({color:0xffd66b,transparent:true,depthWrite:false,side:T.DoubleSide,fog:false}))
  let event=null,meshes=[],boosts=[],time=0,flash=null
- const basis=new T.Matrix4(),v=new T.Vector3(),z=new T.Vector3(0,0,1)
+ const basis=new T.Matrix4(),face=new T.Vector3(),v=new T.Vector3(),z=new T.Vector3(0,0,1)
  function show(scene,e){
    root.removeFromParent();arrow.removeFromParent()
    if(!e){event=null;return}
@@ -137,10 +122,8 @@ export function createHoops(){
      for(let i=0;i<7;i++){const b=new T.Mesh(band);b.rotation.z=i*2*PI/7;o.add(b)}
      o.position.set(g.x,g.y,g.z);o.quaternion.setFromUnitVectors(z,v.set(g.dx,g.dy,g.dz))
      o.userData.size=g.radius/RING
-     const {way,face}=signpost(e.gates,i,!e.ring),big=new T.Group()
+     const way=new T.Vector3(...signpost(e.gates,i,!e.ring)),big=new T.Group()
      big.add(new T.Mesh(plate),new T.Mesh(sign))
-     // The arrow stands in the course, not in the leaning hoop.
-     big.quaternion.setFromRotationMatrix(basis.makeBasis(v.crossVectors(face,way),face,way))
      big.position.copy(o.position);big.userData.way=way
      o.userData.sign=big
      root.add(o,big);return o
@@ -153,6 +136,19 @@ export function createHoops(){
      o.userData.glow=0;root.add(o);return o
    })
    root.add(film)
+ }
+ // The arrow aims exactly at the next hoop. Round that line it turns its wide side to
+ // the camera, and the more it points away the longer it gets, like paint on a road.
+ function turn(sign,size,cam){
+   const {way}=sign.userData
+   v.copy(cam.position).sub(sign.position).normalize()
+   face.copy(v).addScaledVector(way,-v.dot(way))
+   const slant=face.length()
+   // Exactly in line: any side will do, so keep the last one.
+   if(slant<.02)return
+   face.divideScalar(slant)
+   sign.quaternion.setFromRotationMatrix(basis.makeBasis(v.crossVectors(face,way),face,way))
+   sign.scale.set(size,size,size*min(3.5,max(1,.85/slant)))
  }
  const white=look(0xfff6e4,.5,1)
  // next: index of the hoop to fly, or 0 before the start.
@@ -175,8 +171,8 @@ export function createHoops(){
      // Just flown: out of the way until the camera has left it behind.
      sign.visible=!gone&&!(k>1&&cam.position.distanceTo(o.position)<18)
      sign.children.forEach((q,j)=>q.material=pair[j])
-     sign.scale.setScalar(size*1.25)
      sign.position.set(event.gates[i].x,event.gates[i].y,event.gates[i].z)
+     if(sign.visible)turn(sign,size*1.25,cam)
      if(!k){
        sign.position.addScaledVector(sign.userData.way,.22*sin(time*5))
        // Read by now: clear the view for flying through.

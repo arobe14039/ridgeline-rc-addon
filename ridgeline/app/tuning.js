@@ -108,6 +108,16 @@ export function tune(base,values){
   inertia:base.inertia.map((n,i)=>n*(1+(mass/stock-1)*(i===2?.45:.77)+(i===2?cargo*.055+ballast*.043:0)))})
  return model
 }
+// Trucks in free roam: twice the top speed in 4H, up to that of the wildest road
+// car. 4L, offroad trials and races keep the gears from tune(). `quick` turns on
+// the help in physics.js that keeps a truck in hand at that speed.
+const FASTEST=52
+export const isTruck=model=>!model.road&&!['atv','plane','heli'].includes(model.body)
+export function roamTune(model){
+ if(!isTruck(model))return model
+ const {high}=model.drive
+ return Object.freeze({...model,quick:true,drive:{...model.drive,reverse:high,high:Math.max(high,Math.min(FASTEST,high*2))}})
+}
 // Free-running equilibrium of the same motor and rolling drag used by Crawler.
 export function stats(model){
  const d=model.drive

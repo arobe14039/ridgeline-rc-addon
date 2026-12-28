@@ -163,13 +163,15 @@ function check(boxes,width,height,touch,label){
  // Key reminders step aside after some driving, and return for a new vehicle.
  assert.ok(await desk.isVisible('#hints'))
  await desk.evaluate(()=>{pick(3);tick(1)})
- // Ahead of the start pad is an obstacle, so drive back and forth.
+ // Ahead of the start pad is an obstacle, so drive back and forth. A car that
+ // gets caught on something there is recovered.
  const settled=()=>desk.evaluate(()=>document.body.classList.contains('settled'))
  for(let turn=0;turn<12&&!await settled();turn++){
    const key=turn%2?'s':'w'
    await desk.keyboard.down(key)
    await desk.evaluate(()=>{for(let i=0;i<3;i++)tick(60)})
    await desk.keyboard.up(key)
+   if(await desk.evaluate(()=>tick(1).speed)<1)await desk.keyboard.press('r')
  }
  assert.ok(await settled())
  await desk.evaluate(()=>pick(0))
