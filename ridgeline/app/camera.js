@@ -98,6 +98,25 @@ export function createCrane(){
  }
 }
 
+// ---- Past what stands in the road -----------------------------------------------
+// On the race tracks the lens goes round an island on the car's side. `aside(p,way)`
+// moves a point clear of it. The lens eases over instead of being pushed.
+export function createNudge(){
+ const push={x:{v:0},z:{v:0}},want={x:0,y:0,z:0},last={x:0,z:0}
+ let x=0,z=0,way=0
+ return {
+   // `off` is how far right of the middle the car is.
+   place(at,car,off,aside,dt){
+     if(abs(off)>.5||!way)way=off<0?-1:1
+     want.x=at.x;want.y=at.y;want.z=at.z;aside(want,way)
+     const u=want.x-at.x,w=want.z-at.z
+     if(!(hypot(car.x-last.x,car.z-last.z)<3)){x=u;z=w;push.x.v=push.z.v=0}
+     else{x=settle(push.x,x,u,12,dt);z=settle(push.z,z,w,12,dt)}
+     last.x=car.x;last.z=car.z
+     at.x+=x;at.z+=z
+   }}
+}
+
 // ---- Following ----------------------------------------------------------------------
 // The lens floats behind the vehicle on springs, the way big open-world driving
 // games do it: it swings wide in a turn, falls back under power, closes up under

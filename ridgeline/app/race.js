@@ -7,7 +7,7 @@ import {raceCourses} from './racecourses.js'
 import {raceFlight,airGrid,airProgress} from './airrace.js'
 import {vehicles} from './models.js'
 import {tune,slots} from './tuning.js'
-import {validSetup,raceBias,WORTH,ZEST} from './raceparts.js'
+import {validSetup,raceBias,character,WORTH,ZEST} from './raceparts.js'
 export {validSetup,raceBias}
 const {hypot,sqrt,floor,sin,cos,atan2,min,max,abs,round}=Math
 const clamp=(x,l,h)=>max(l,min(h,x))
@@ -169,7 +169,7 @@ const cosmetic=new Set(['paint','finish','wheel','trim','glass'])
 export function raceTune(model,parts){
  const color=validSetup(parts)?parts[0]:0
  const tuned=tune(model.base,slots.map(([key],i)=>key==='paint'&&color?color:cosmetic.has(key)?model.settings[i]:0))
- const [speed,launch,grip]=raceBias(parts,model.base),drive={...tuned.drive}
+ const drive={...tuned.drive}
  if(tuned.body==='plane')return Object.freeze({...tuned,flight:raceFlight(model.base?.id??model.id)})
  // Trucks get racing gears. kart.js keeps them on their wheels at that speed.
  if(!tuned.road)Object.assign(drive,{high:RACE.high,thrust:drive.thrust*RACE.thrust,grip:drive.grip*RACE.grip,ramp:5.8,rate:5.4,fade:RACE.fade,drag:4})
@@ -179,12 +179,16 @@ export function raceTune(model,parts){
  // The climb to top speed: the pull fades on the way, and every vehicle climbs alike.
  drive.ease=CLIMB
  drive.thrust*=PULL[model.base?.id??model.id]??1
- drive.high*=1+speed*WORTH[0]/100
- drive.thrust*=1+launch*WORTH[1]/100
- // As in the best kart games, a quick launch also makes every boost last longer.
- drive.zest=1+launch*ZEST/100
- // Grip in a race is how tight a bend the car takes, plain or in a drift: kart.js.
- drive.turn=1+grip*WORTH[2]/100
+ drive.zest=drive.turn=1
+ // What the vehicle is good at, and then what its parts add.
+ for(const [speed,launch,grip] of [character(model.base).slice(1),raceBias(parts,model.base)]){
+   drive.high*=1+speed*WORTH[0]/100
+   drive.thrust*=1+launch*WORTH[1]/100
+   // As in the best kart games, a quick launch also makes every boost last longer.
+   drive.zest*=1+launch*ZEST/100
+   // Grip in a race is how tight a bend the car takes, plain or in a drift: kart.js.
+   drive.turn*=1+grip*WORTH[2]/100
+ }
  // `kart`: kart.js looks after its landings.
  return Object.freeze({...tuned,eager:false,kart:true,drive})
 }

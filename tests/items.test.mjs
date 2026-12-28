@@ -250,7 +250,8 @@ for(const [course,list] of hazards.entries())if(list)test('what crosses '+tracks
  for(let t=0;t<120;t+=.05){
    for(const h of list){
      const at=hazardAt(h,t,{})
-     assert.ok(Math.abs(at.y-layout.ground(at.x,at.z))<(at.up?9:.6),h.kind+' stands on the road')
+     // A train may come from far beyond the barrier, out of a tunnel.
+     if(!h.long||at.side>-h.p.left&&at.side<h.p.right)assert.ok(Math.abs(at.y-layout.ground(at.x,at.z))<(at.up?9:.6),h.kind+' stands on the road')
      if(at.here&&!['blow','pass'].includes(h.move))assert.ok(at.side>-h.p.left&&at.side<h.p.right)
      // A car's width and more is open on one side, always.
      // A train closes the road, so it has to leave gaps in time instead.

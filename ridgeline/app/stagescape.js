@@ -73,6 +73,8 @@ function shaped(P,N,U,I){
  if(N)g.setAttribute('normal',new T.Float32BufferAttribute(N,3));else g.computeVertexNormals()
  return g
 }
+// What sandstone() reads from a color: some red sand, full light, no road.
+const NATIVE=0x80ff00
 // The visible skin of a boulder, from the function the tires feel.
 function stoneShape(o){
  const rings=9,sides=26,P=[0,rockAt(o,0,0),0],I=[],U=[]
@@ -117,7 +119,8 @@ function turned(o,from=o.hole,to=o.r,drop=.06){
 }
 
 // `ground` is the course without its trials: that is where the legs stand.
-export function dressTrials(scene,course,ground){
+// `native` is the material of the ground itself, for what belongs to it.
+export function dressTrials(scene,course,ground,native){
  const kit=byCourse[course],desert=course===0,kitchen=course===1,toys=course===2,lab=course===3,yard=course===4||lab
  let seed=course*977+31
  const rand=()=>(seed=seed*16807%2147483647)/2147483647
@@ -262,8 +265,9 @@ export function dressTrials(scene,course,ground){
  // Scans of real things, stretched to size. Drawn once they have loaded.
  const thing=(id,at,w,h,d,{color=null,turn=0}={})=>scanned.push({id,at:at.clone(),size:[w,h,d],color,turn,own})
  const drawn={
-   plank:(o,at)=>crossed(o,at),sleeper:(o,at)=>plank(at,[0,0,0],o.w,max(.34,o.thick),o.d,tone(dark)),slab:crib,sandbed:(o,at)=>crossed(o,at,{size:.8,colors:dark}),
-   pallet:(o,at)=>crossed(o,at,{size:.86,gap:.16,colors:dark}),timber:(o,at)=>plank(at,[0,0,0],o.w,max(.34,o.thick),o.d,tone(greys)),
+   plank:(o,at)=>crossed(o,at),sleeper:(o,at)=>plank(at,[0,0,0],o.w,max(.34,o.thick),o.d,tone(dark)),slab:crib,sandbed:o=>add(native??earth(),curved((u,t)=>{const [x,z]=spot(o,u,t);return [x,o.y,z]},[-o.w/2,o.w/2],[-o.d/2,o.d/2],6,ceil(o.d*1.5),.3,(u,t)=>[u*.2,t*.2]),null,native?NATIVE:0xb07650),
+   // The ground itself lies here, see groundwork().
+   pallet(){},timber:(o,at)=>plank(at,[0,0,0],o.w,max(.34,o.thick),o.d,tone(greys)),
    board:o=>sheetOf(o),
    chopping:(o,at)=>thing('board',at,o.w,max(.24,min(.5,o.thick)),o.d,{turn:o.d>o.w}),
    ply:o=>sheetOf({...o,x:0,y:0,z:0,c:1,s:0}),
@@ -608,8 +612,8 @@ export function dressTrials(scene,course,ground){
        whole(painted(),0x41494f,{deep:.12});for(const k of [-1,1])line(k*(half-.1),.2,0x565f66,painted(),{h:.05})
        for(let t=-o.d/2+1.5;t<o.d/2-1;t+=3)add(steel(),curved(lift(.02),[-half,half],[t,t+.2],12,1,.04,(u,q)=>[u,q]),null,0xb9bec2)
      },
-     spoil(){whole(earth(),0xb07650,{deep:.34})},
-     rubble(){whole(rock(),0xb5613f,{deep:.4})},
+     spoil(){whole(native??earth(),native?NATIVE:0xb07650,{deep:.34})},
+     rubble(){whole(native??rock(),native?NATIVE:0xb5613f,{deep:.4})},
      turf(){whole(lawn(),0x477026,{deep:.1});add(earth(),curved(lift(-.1),[-half+.02,half-.02],[-o.d/2,o.d/2],8,ceil(o.d*2),.24,(u,t)=>[u*.2,t*.2]),null,0x6a4f38)},
      eggtray(){whole(pulp(),0x6e9c98,{deep:.14})},
      tent(){
@@ -652,8 +656,9 @@ export function dressTrials(scene,course,ground){
      for(let i=0;i<26;i++){const a=i*PI/13,m=o.r*.86;add(foam(),new T.BoxGeometry(.3,.05,.12).rotateZ(-.7).translate(m,domeAt(o,m)+.01,0).rotateY(a),at.clone(),0x1d1d1e)}
    }
  }
- const stones={sandstone:[()=>rock(),[0xb5613f,0xa4543a,0xc67a4e]],stone:[()=>rock(),[0x9a958a,0x857f75,0xb0a797]],chocolate:[()=>candy(),[0x4a2614,0x5a3019,0x3d1f10]],marble:[()=>candy(),[0x4f9ad6,0xe25b4a,0xf1bf3c,0x63b56c]]}
+ const stones={sandstone:[()=>rock(),[0xb5613f,0xa4543a,0xc67a4e]],stone:[()=>rock(),[0x77736e,0x68645f,0x857e74]],chocolate:[()=>candy(),[0x4a2614,0x5a3019,0x3d1f10]],marble:[()=>candy(),[0x4f9ad6,0xe25b4a,0xf1bf3c,0x63b56c]]}
  for(const o of kit.pieces){
+   if(o.type==='rock'&&o.look==='sandstone'&&native){add(native,stoneShape(o),shift(o.x,o.base,o.z),NATIVE);continue}
    if(o.type==='rock'){const [m,colors]=stones[o.look];add(m(),stoneShape(o),shift(o.x,o.base,o.z),colors[floor(o.tone*colors.length)],.85+rand()*.25);continue}
    if(o.type==='bar'){
      if(!o.speed){bar(o);continue}
