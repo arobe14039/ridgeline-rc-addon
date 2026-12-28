@@ -19,6 +19,10 @@ export const SLIDE={tight:.145,middle:.06,wide:.014,angle:[.34,.5,.68],kick:15,e
 const AIR=.5
 // The sharpest bend at full steering without a drift.
 const BEND=.082
+// Gearing that brings every vehicle of a cup to about the same lap time.
+// Races only, and not for Easy computer drivers, who never go flat out.
+// Measured with one good driver alone on the four race tracks.
+const EVEN={'kdx200-1987':1.12,'mg-midget-1972':1.015,'gymkhana-sti':.985,'apex-27':.97}
 export const COGS=10,COG=.008
 // Seconds before the start in which pressing the throttle gives a rocket start.
 export const ROCKET=[2,1.25]
@@ -46,7 +50,8 @@ export function stickFor(bend){
  return bend>middle?min(1,((bend-middle)/(tight-middle))**(1/1.5)):max(-1,(bend-middle)/(middle-wide))
 }
 
-export function createKart({random=Math.random}={}){
+export function createKart({random=Math.random,even=true}={}){
+ const par=sim=>even?EVEN[sim.model.id]??1:1
  let course=-1,bot=false
  let drift=null,left=0,strength=0,span=1,held=false,hop=0,air=0,trick=0,jumped=false,draft=0,wake=0,flipped=0,start=null,stall=0,snap=0,still=0,room=0,falls=0,tall=0,stunt=1,wish=0
  // The speed it flies with, and for how long after the landing it still counts.
@@ -126,7 +131,7 @@ export function createKart({random=Math.random}={}){
    },
    // After effects.before: motor and tires for the next step.
    before(sim){
-     const gear=1+COG*this.cogs+this.catchup
+     const gear=(1+COG*this.cogs+this.catchup)*par(sim)
      sim.power=(sim.power??1)*(left>0?max(1,1+.38*strength):1)*gear
      if(drift)sim.hold=(sim.hold??1)*(sim.model.bike?.1:.22)
      else if(!sim.model.bike)sim.hold=(sim.hold??1)*1.5
@@ -136,7 +141,7 @@ export function createKart({random=Math.random}={}){
    after(sim,dt,{riding=false,lost=false,others=[],c={},height=sim.height}={}){
      left=max(0,left-dt);trick=max(0,trick-dt);stall=max(0,stall-dt);snap=max(0,snap-dt);hop=max(0,hop-dt)
      if(riding){air=0;drift=null;return}
-     const {p,v,omega,q,model}=sim,bike=model.bike,top=model.drive.high*(1+COG*this.cogs+this.catchup)
+     const {p,v,omega,q,model}=sim,bike=model.bike,top=model.drive.high*(1+COG*this.cogs+this.catchup)*par(sim)
      nose.set(0,0,-1).applyQuaternion(q);up.copy(UP).applyQuaternion(q)
      const grounded=sim.wheels.some(w=>w.load>0),pace=hypot(v.x,v.z),steering=clamp(c.steering||0,-1,1)
      // ---- How high it is, from the lowest wheel to the road, and for how long yet

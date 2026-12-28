@@ -73,19 +73,19 @@ test('all planes lap within four percent of each other',()=>{
    assert.ok(Math.max(...times)/Math.min(...times)<1.04,name+' '+times)
  }
 })
-// Otherwise a bend right after a hoop can send a plane past the next one for ever.
-test('a second try starts where every plane makes the next hoop',()=>{
+// Otherwise a bend right after a hoop can send a plane past the next one again and again.
+test('every plane makes the next hoop from where it starts again',()=>{
  for(const track of flights){
    const height=airGround(track.course,ground(track.course)),n=track.gates.length
-   for(const car of cup.cars)for(let passed=0;passed<=n;passed++){
+   for(const car of cup.cars)for(const tries of [1,2])for(let passed=tries>1?0:1;passed<=n;passed++){
      const model=raceTune(tune(vehicles[car],[0,0,0])),sim={p:new Vector3(),v:new Vector3(),q:new Quaternion(),omega:new Vector3(),height,model,yaw:0,steer:0}
-     launch(sim,airSpot(track,passed,0,2))
+     launch(sim,airSpot(track,passed,0,tries))
      const nav={lost:true};let made=false
-     for(let t=0;t<3&&!made&&!sim.crashed;t+=STEP){
+     for(let t=0;t<(tries>1?3:6)&&!made&&!sim.crashed;t+=STEP){
        const a=sim.p.clone();soar(sim,STEP,racePilot(sim,track,nav,{gas:.9}),zones[track.course])
        made=crossing(track.gates[passed%n],a,sim.p)>=0
      }
-     assert.ok(made,track.name+' hoop '+passed+' '+model.id)
+     assert.ok(made,track.name+' hoop '+passed+' '+model.id+' try '+tries)
    }
  }
 })
