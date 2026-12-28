@@ -8,7 +8,7 @@ const quickest=createPing()
 let epoch=0,networkLead=0,truth=0,told=-1
 import {landmarks} from './landmarkscape.js'
 import {springGap} from './landmarks.js'
-import {stations,labRegion,labChart,Recorder} from './lab.js'
+import {stations,labHeight,labSlabs,labRegion,labChart,Recorder} from './lab.js'
 import {buildLab} from './labscape.js'
 import {blocked,createCrane} from './camera.js'
 const recorder=new Recorder()
@@ -363,12 +363,12 @@ function stoneItems(){
 let fixed=null,debris=null,visit=0,propsReady=null
 function loadProps(index){
  // The ground below any deck. The decks themselves are slabs.
- const ground=index===2?(x,z)=>stages[2].solid(x,z,1.5,-Infinity):index===1?(x,z)=>offTable(x,z)?-30:kitchen.solid(x,z,-Infinity):index?stages[index].floor??stages[index].solid:rockFloor
+ const ground=index===2?(x,z)=>stages[2].solid(x,z,1.5,-Infinity):index===1?(x,z)=>offTable(x,z)?-30:kitchen.solid(x,z,-Infinity):index===3?(x,z)=>labHeight(x,z,-Infinity,0):index?stages[index].floor??stages[index].solid:rockFloor
  const posts=solids(index,index===2?(x,z)=>stages[2].solid(x,z,-1):ground,index?[]:cacti)
  fixed=solidField(posts)
  debris?.reset();debris?.dispose();debris=null
  const turn=++visit
- propsReady=createDebris(index?stages[index].props??[]:[...stoneItems(),...rally.props],{ground,posts,slabs:[[],kitchenSlabs,playSlabs,[],yardSlabs][index]??[]}).then(next=>{
+ propsReady=createDebris(index?stages[index].props??[]:[...stoneItems(),...rally.props],{ground,posts,slabs:[[],kitchenSlabs,playSlabs,labSlabs,yardSlabs][index]??[]}).then(next=>{
    if(turn!==visit){next.dispose();return}
    debris=next
    if(settled?.revision===revision)next.place(settled.rows)
@@ -1313,7 +1313,7 @@ function startPoints(){
    const start=spot()
    teleport(start);safe.push(start)
  })
- if(course===3)return stations.map(([name,x,z])=>button(name,go(()=>freeSpot({x,z,a:0}),false)))
+ if(course===3)return stations.map(([name,x,z,,a=0])=>button(name,go(()=>freeSpot({x,z,a}),false)))
  if(course===1&&sporty())return [...cupStarts].map(([name,spot])=>button(name,go(()=>freeSpot(spot))))
  if(!course&&selection!==2)return [button('Rally start line',go(()=>freeSpot(rallyStart)))]
  if((course===4||course===1)&&selection!==2)return events.filter(e=>e.course===course&&!e.ring&&eligible(e,sim.model.body)).map(e=>button(e.name,go(()=>freeSpot(e.start))))

@@ -10,7 +10,8 @@ import {picture} from './pictures.js'
 import {grain,planks,pools} from './surface.js'
 import {cartons,lanes} from './papercraft.js'
 import {shed,lampPools} from './shed.js'
-import {stations,labHeight,cartonJumps,giants} from './lab.js'
+import {testGear} from './testgear.js'
+import {stations,labHeight,cartonJumps,giants,washboard} from './lab.js'
 const {PI,sin,cos,abs,min,max,round,floor,hypot}=Math
 const cream='#f1e2be',mustard='#f0b23a',accents=['#2f9a92','#e0a02e','#d9583a','#83405f','#2f6fb8','#d9583a']
 
@@ -75,6 +76,13 @@ export function buildLab(){
        for(let j=2;j<18;j+=4)for(const s of [-1,1]){c.strokeStyle=mustard;c.lineWidth=.45;c.beginPath();c.moveTo(x+s*1.5,28-j);c.lineTo(x,26.6-j);c.stroke()}
      }
    }
+   // Washboard: the lane under the rods.
+   {
+     const {x,z}=washboard,top=z-31,long=36
+     fill('rgba(12,52,62,.55)',x-3.6,top,7.2,long);for(const s of [-1,1]){fill(accents[4],x+s*3.6-.22,top,.44,long);fill(cream,x+s*4-.06,top,.12,long)}
+     fill(accents[4],x-3.6,z+1.4,7.2,4.6);text('WASHBOARD',x,z+2.9,1.5,cream,6.6);text('16 RODS',x,z+4.8,1.1,cream,6)
+   }
+   text('BOX TUNNEL',56,53.6,1.4,cream,7);text('SLALOM',56.5,30.2,1.4,mustard,7)
    // Skidpad: two painted rings and the dashes between them.
    c.fillStyle='rgba(12,52,62,.5)';c.beginPath();c.arc(32,30,16,0,2*PI);c.arc(32,30,10,0,2*PI,true);c.fill()
    for(const [r,w,color] of [[16,.45,accents[2]],[15.5,.13,cream],[10,.45,accents[2]],[10.5,.13,cream]]){c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.arc(32,30,r,0,2*PI);c.stroke()}
@@ -185,6 +193,7 @@ export function buildLab(){
    }
  }
 
+ const gear=testGear({scene,mat,paint,rand,add,shade,strip,arrow,tape,yellow,ply,wood,white,sides,paints,steel,iron,kraft,cream})
  // ---- The barrier: ribbed drain pipe, held by blocks ---------------------------------------------------
  const profile=[];for(let i=0;i<=16;i++){const u=i/16;profile.push([i%4<2?.7:.58,4*u-2])}
  const pipe=new T.InstancedMesh(new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),12).rotateZ(PI/2),mat(0xffffff,{roughness:.5}),128)
@@ -225,5 +234,5 @@ export function buildLab(){
    const a=time*.085;blimp.position.set(43*cos(a),43.4+.7*sin(time*.6),36*sin(a));blimp.rotation.set(.03*sin(time*.6),-Math.atan2(36*cos(a),-43*sin(a))-PI/2,.05*sin(time*.4))
    rotors.forEach((r,i)=>{r.rotation.z=time*(i?-19:19)});flecks.position.set(.6*sin(time*.4),.3*sin(time*.6),.3*cos(time*.55))
  }
- return {scene,items:[],loose:[],solid:labHeight,height:labHeight,update(dt,x=0,z=0){follow(sun,x,z,17,32,-31);drift(dt)}}
+ return {scene,items:[],loose:[],props:gear.props,solid:labHeight,height:labHeight,update(dt,x=0,z=0){follow(sun,x,z,17,32,-31);drift(dt);gear.update(dt,x,z)}}
 }
