@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.158.1
+
+- You can now hear the weights on the Hard offroad trials rush past, louder the closer you are, so you can time them by ear.
+
 ## 1.158.0
 
 **The Backyard's Rockery is a crawling contest, and the Tank Trap has its tank.**
