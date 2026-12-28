@@ -26,7 +26,7 @@ const THROWN=7.7
 // How a car is drawn while an effect lasts: turns about its own axes, height,
 // and size across, up and along. `left` is the time left of each effect.
 const none={yaw:0,pitch:0,roll:0,lift:0,wide:1,high:1,long:1}
-export function tumble(left={},air=false){
+export function tumble(left={},air=false,small=0){
  const out={...none},part=k=>left[k]>0?clamp(1-left[k]/LAST[k],0,1):null
  let u
  // A plane rolls over once and wobbles out of it.
@@ -47,7 +47,8 @@ export function tumble(left={},air=false){
    // Pressed down on its springs, then up again.
    const back=clamp((u-.75)/.25,0,1),s=.62+.38*(back*back*(3-2*back)+exp(-u*40));out.high=min(1,s);out.wide=out.long=1+.1*(1-out.high)
  }
- if((u=part('tiny'))!==null){const k=1-.34*min(1,u*LAST.tiny/.4,left.tiny/.4);out.wide*=k;out.high*=k;out.long*=k}
+ // The front runners shrink for a shorter time, so the size comes eased from the caller.
+ if(small>.01){const k=1-.34*small;out.wide*=k;out.high*=k;out.long*=k}
  return out
 }
 export function createEffects(){
