@@ -1,4 +1,4 @@
-import {reconcile,advancePeer,touched,corrections} from './network.js'
+import {reconcile,advancePeer,touched,easeParts,corrections} from './network.js'
 import {createDelay,createPing,stamp} from './clock.js'
 import {createReader} from './wire.js'
 const reader=createReader()
@@ -10,7 +10,7 @@ import {landmarks} from './landmarkscape.js'
 import {springGap} from './landmarks.js'
 import {stations,labHeight,labSlabs,labRegion,labChart,Recorder} from './lab.js'
 import {buildLab} from './labscape.js'
-import {blocked,createCrane,createChase} from './camera.js'
+import {blocked,createCrane,createChase,createNudge} from './camera.js'
 const recorder=new Recorder()
 let reverse=0
 import {diagnostics,routes as benchmarks} from './metrics.js'
@@ -153,7 +153,7 @@ setInterval(()=>{if(!document.hidden)sentinel.mark(preset)},60000)
 const $=id=>document.getElementById(id),desert=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.05,350),gl=new T.WebGLRenderer({antialias:!quality.simple,alpha:true,powerPreference:'high-performance'})
 gl.toneMapping=T.CustomToneMapping
 const pipeline=createPipeline(gl,cam),sunTint=new T.Color(1,.72,.42)
-let scene=desert,course=0,revision=-1,host=null,places,extent,unit,mapZ
+let scene=desert,course=0,revision=-1,host=null,places,extent,unit,mapX,mapZ
 const courses=['Red Rock Pass','Kitchen Workshop','Playroom Speedway','Proving Ground','The Backyard',...raceCourses.slice(5).map(c=>c.title)]
 function region(x,z){
  return course>4?raceCourses[course].regionAt(x,z):course===4?yardRegion(x,z):course===3?labRegion(x,z):course===2?playRegion(x,z):course?tableRegion(x,z):rockRegion(x,z)
@@ -256,6 +256,7 @@ let level=Infinity
 const terrainHeight=(x,z,y=level,head)=>course?rescue.height(x,z,y,head):rockHeight(x,z,y,head)
 terrainHeight.roof=(x,z,y,head)=>(course?stages[course]?.height:rockHeight)?.roof?.(x,z,y,head)??Infinity
 terrainHeight.grip=(x,z)=>course?stages[course].height.grip(x,z):rockHeight.grip(x,z)
+terrainHeight.flow=(x,z,y)=>(course?stages[course]?.height:rockHeight)?.flow?.(x,z,y)
 let ringBells,rockHeight,rockFloor,trialScene,enliven,sun,weather,kitchen,playroom,rally
 const details=[]
 // The plane also lands on the desk, and falls off the kitchen counter.
@@ -459,6 +460,8 @@ function loadCourse(index){
  if(runways[index].length)fields[index]??=buildAirfield(scene,index,course?stages[course].height:rockHeight)
  loadProps(index)
  places=[rockPlaces,tablePlaces,playPlaces,stations,yardPlaces][course]??raceCourses[course].places
+ // The middle of the course, for the ones that are not built round 0, 0.
+ mapX=[0,0,0,0,0][index]??raceCourses[index].layout.chart.x??0
  mapZ=index>4?raceCourses[index].layout.chart.z:index===1?tableCenter:index?0:(south-rockExtent)/2
  extent=[(south+rockExtent)/2,tableDepth/2+4,roomWidth/2+3,64,yardExtent][course]??raceCourses[course].layout.chart.extent
  unit=extent/360
@@ -1412,10 +1415,12 @@ const leaveRoom=()=>{socket?.close(4001);location.href=location.pathname}
 function medalCase(){
  const box=document.createElement('div'),title=document.createElement('strong'),maps=document.createElement('div')
  let golds=0,count=0
- for(const place of [0,1,2,4]){
+ for(const place of [0,1,2,3,4]){
+   const here=events.filter(e=>e.offroad&&e.course===place)
+   if(!here.length)continue
    const group=document.createElement('span'),name=document.createElement('small')
-   name.textContent=courses[place].split(' ')[place===4?1:0].replace('Red','Red Rock');group.append(name)
-   for(const event of events.filter(e=>e.offroad&&e.course===place)){
+   name.textContent=['Red Rock','Kitchen','Playroom','Proving','Backyard'][place];group.append(name)
+   for(const event of here){
      const best=trials.best(event.id,sim.model.id),medal=best?medalOf(event,best):'',disc=document.createElement('i')
      count++;if(medal==='Gold'||medal==='Platinum')golds++
      disc.dataset.medal=medal.toLowerCase();disc.title=event.name+' · '+(medal||'no medal yet')
@@ -1437,7 +1442,7 @@ function drivePane(pane){
    return (event.grade?event.grade+', ':'')+(best?(event.offroad?medalOf(event,best)+', ':'')+'best '+clock(best.time):trials.outdated(event.id,sim.model.id)?'new layout, no run yet':event.offroad||event.ring?'no run yet':'set a first lap')+(top?', record '+clock(top.time)+' by '+top.name:'')
  }
  if(trials.active)lead.push(button(trials.event.offroad?'Exit trial':trials.event.ring?'Exit ring trial':'Exit time trial',act(endTrial),{icon:'flag',lead:true,id:'trialStart',detail:'Go back to free roam'}))
- else for(const event of open.filter(e=>!e.offroad))lead.push(button(event.ring?'Ring trial':'Time trial',act(()=>startTrial(event)),{icon:'flag',lead:true,id:'trialStart',detail:event.name+', '+entry(event)}))
+ else for(const event of open.filter(e=>!e.offroad))lead.push(button(event.ring?'Ring trial':'Time trial',act(()=>startTrial(event)),{icon:'flag',lead:true,id:lead.length?'trialStart'+(lead.length+1):'trialStart',detail:event.name+', '+entry(event)}))
 
  // What a driver opens the menu for in a hurry comes first, then things to do.
  section(pane,'',[resume],'lead')
@@ -1670,11 +1675,11 @@ function chartTerrain(){
 const row=new Float64Array(cells+1)
 for(let j=0;j<cells;j++){
  const v=j*unit-extent+mapZ
- let east=chartHeight(-extent,v)
+ let east=chartHeight(mapX-extent,v)
  for(let i=0;i<cells;i++){
- const u=i*unit-extent,h=east,north=j?row[i]:chartHeight(u,v-unit)
+ const u=i*unit-extent+mapX,h=east,north=j?row[i]:chartHeight(u,v-unit)
  row[i]=h
- east=chartHeight((i+1)*unit-extent,v)
+ east=chartHeight((i+1)*unit-extent+mapX,v)
  const light=max(.34,min(1.35,.84+1.1*(east-north)))
  const contour=floor(h/2)!==floor(east/2)||floor(h/2)!==floor(north/2)
  const shade=(contour?.71:1)*light
@@ -1746,11 +1751,11 @@ function drawMap(){
  // free spot round its place, and the small second line goes when it is tight.
  const pixel=1/fit,small=classList.contains('short')?.8:1,title=.98*small*rem*pixel,sub=.8*small*rem*pixel,taken=[]
  large.textAlign='center';large.lineJoin='round';large.strokeStyle='#1b1512';large.lineWidth=4*pixel
- for(const {course:c,gates:[g]} of events)if(c===course){const u=360+g.x/unit,v=360+(g.z-mapZ)/unit,r=5*pixel;taken.push([u-r,v-r,u+r,v+r])}
+ for(const {course:c,gates:[g]} of events)if(c===course){const u=360+(g.x-mapX)/unit,v=360+(g.z-mapZ)/unit,r=5*pixel;taken.push([u-r,v-r,u+r,v+r])}
  // Nor does a name hide under your own arrow.
- {const u=360+x/unit,v=360+(z-mapZ)/unit,r=17*pixel;taken.push([u-r,v-r,u+r,v+r])}
+ {const u=360+(x-mapX)/unit,v=360+(z-mapZ)/unit,r=17*pixel;taken.push([u-r,v-r,u+r,v+r])}
  for(const [name,u,v,feature] of places){
-  const px=360+u/unit,py=360+(v-mapZ)/unit
+  const px=360+(u-mapX)/unit,py=360+(v-mapZ)/unit
   large.font=title+'px B';const w=large.measureText(name).width
   large.font=sub+'px A';const w2=large.measureText(feature).width
   let best=null
@@ -1770,12 +1775,12 @@ function drawMap(){
   }
  }
  const dot=pixel*1.15
- for(const o of others.values())marker(large,360+o.X/unit,360+(o.Z-mapZ)/unit,'#52e2ff',7*dot)
+ for(const o of others.values())marker(large,360+(o.X-mapX)/unit,360+(o.Z-mapZ)/unit,'#52e2ff',7*dot)
  large.fillStyle='#ffffffd0'
- for(const r of runways[course]){large.save();large.translate(360+r.x/unit,360+(r.z-mapZ)/unit);large.rotate(-r.a);large.fillRect(-RUNWAY.width/4/unit,-RUNWAY.length/2/unit,RUNWAY.width/2/unit,RUNWAY.length/unit);large.restore()}
- for(const {course:c,gates:[g]} of events)if(c===course)marker(large,360+g.x/unit,360+(g.z-mapZ)/unit,'#ff893e',5*dot)
+ for(const r of runways[course]){large.save();large.translate(360+(r.x-mapX)/unit,360+(r.z-mapZ)/unit);large.rotate(-r.a);large.fillRect(-RUNWAY.width/4/unit,-RUNWAY.length/2/unit,RUNWAY.width/2/unit,RUNWAY.length/unit);large.restore()}
+ for(const {course:c,gates:[g]} of events)if(c===course)marker(large,360+(g.x-mapX)/unit,360+(g.z-mapZ)/unit,'#ff893e',5*dot)
  for(const nut of treasure.marks){
-  const u=360+nut.x/unit,v=360+(nut.z-mapZ)/unit
+  const u=360+(nut.x-mapX)/unit,v=360+(nut.z-mapZ)/unit
   large.beginPath()
   if(nut.found){
    for(const [r,way] of [[7,1],[2.8,-1]]){for(let k=0;k<6;k++)large[k?'lineTo':'moveTo'](u+r*dot*sin(k*way*PI/3),v+r*dot*cos(k*way*PI/3));large.closePath()}
@@ -1784,7 +1789,7 @@ function drawMap(){
  }
  $('nutCount').textContent=treasure.count+' of '+treasure.total
  $('nutKey').hidden=!treasure.total
- vehicleArrow(large,360+x/unit,360+(z-mapZ)/unit,-a,dot)
+ vehicleArrow(large,360+(x-mapX)/unit,360+(z-mapZ)/unit,-a,dot)
 }
 function toggleMap(){
  if(atlas.open){atlas.close();return}
@@ -1804,7 +1809,7 @@ function hud(){
  }else{$('leanLabel').textContent='TILT';$('tilt').textContent=lean+'°'}
  $('lean').classList.toggle('warn',lean>=22&&!car.fly)
  m.clearRect(0,0,320,320);m.save();m.translate(160,160);m.rotate(a);m.scale(course?4:5,course?4:5);m.translate(-x,-z)
- m.drawImage(chart,-extent,mapZ-extent,extent*2,extent*2)
+ m.drawImage(chart,mapX-extent,mapZ-extent,extent*2,extent*2)
  marker(m,0,0,'#ff9a36',course?.68:1.32)
  for(const o of others.values())marker(m,o.X,o.Z,'#52e2ff',1.12)
  m.fillStyle='#ffffffd0'
@@ -1820,7 +1825,7 @@ function hud(){
  if(atlas.open)drawMap()
 }
 
-const lookTarget=new V(),stuntSpot=new V(),crane=createCrane(),chase=createChase(),filmed=new V()
+const lookTarget=new V(),stuntSpot=new V(),crane=createCrane(),chase=createChase(),nudge=createNudge(),filmed=new V()
 // Is a point inside the ground, a deck, a thick post or a loose object?
 const hidden=(x,y,z)=>(course===2?blocked(x,y,z):terrainHeight(x,z,y,.15)>y-.15)||!!debris?.hides(x,y,z)||
  !!fixed?.near(x,z)?.some(o=>o.r>=.3&&y>o.y0&&y<o.y1&&(x-o.x)**2+(z-o.z)**2<(o.r+.1)**2)
@@ -2091,27 +2096,29 @@ function flightCamera(dt,touring){
  const t=flightHeading+orbit,dist=[5.8,9.6,4.2][view]*max(1,.83/cam.aspect)*(touring?1.3:1)
  cam.position.set(x+dist*sin(t),sim.p.y+[1.9,3.3,1][view]-flightClimb*dist*.6,z+dist*cos(t))
  tiltCamera(-.7)
- keepCameraInside()
+ keepCameraInside(dt)
  if(course!==2)cam.position.y=max(cam.position.y,terrainHeight(cam.position.x,cam.position.z)+.6)
  else cam.position.y=max(.5,cam.position.y)
  lookTarget.set(x-3.2*sin(t),sim.p.y+.5+flightClimb*2.2,z-3.2*cos(t))
 }
-function keepCameraInside(){
- raceCourses[course]?.layout.aside(cam.position)
+function keepCameraInside(dt){
+ const road=raceCourses[course]?.layout
+ if(road)nudge.place(cam.position,sim.p,road.near(x,z)?.off??0,road.aside,dt)
  if(course!==2)return
  const w=roomWidth/2-1.4,d=roomDepth/2-1.4
  cam.position.x=max(-w,min(w,cam.position.x))
  cam.position.z=max(-d,min(d,cam.position.z))
 }
 let stats
-// In a race the body leans, squats and bounces over its wheels: see sway.js.
+// The body leans, squats and dips over its wheels: see sway.js. Benchmarks go without.
 let revving=0
 function sit(rig,body,steer,spin,lengths,blend,dt,rev=0){
  if(podium.on)return standStill(rig,body,spin)
  rig.halt=null
- if(!race)return pose(rig,body.p,body.q,steer,spin,lengths,blend)
- rig.sway??=createSway(rig.model)
- const s=rig.sway.step(body,lengths.slice(0,4),dt,rev)
+ if(run)return pose(rig,body.p,body.q,steer,spin,lengths,blend)
+ // The garage may have changed its wheels and springs.
+ if(rig.sway?.model!==rig.model)rig.sway=createSway(rig.model)
+ const s=rig.sway.step(body,lengths.slice(0,4),dt,rev,!race)
  pose(rig,s.p,s.q,steer,spin,s.lengths,blend);settle(rig,s)
 }
 const groundPeers=[],riders=[],crowd=createCrowd(),glide=createGlide()
@@ -2358,12 +2365,12 @@ function frame(now){
  rigs.get(selection).shade(car.p.scale.x)
  }
  for(const [uid,o] of others){
- const [,,,,,steer,spin,...lengths]=o.body
+ // Its place is already smooth, see network.js. Easing it here once more kept cars a
+ // length behind where they are, and made them leap when they came close.
  const b=o.proxy
- const near=b.p.distanceToSquared(sim.p)<25
  things.undress(o)
- if(o.fly)podium.on?o.fly(b.p,b.q,1,0,0):o.fly(b.p,b.q,o.ready?min(1,dt*18):1,dt)
- else sit(o,b,steer,o.body.length>=45?o.body.slice(41,45):spin,lengths,o.ready&&!near?min(1,dt*14):1,dt)
+ if(o.fly)podium.on?o.fly(b.p,b.q,1,0,0):o.fly(b.p,b.q,1,dt)
+ else{const w=easeParts(o,dt);sit(o,b,w.steer,w.spins,w.lengths,1,dt)}
  o.ready=true
   // Everyone sees the parts each driver chose.
   if(!o.fly)race?fitRace(o,racing.driver(uid)?.setup):fitKit(o)
@@ -2409,7 +2416,7 @@ function frame(now){
  const loose=view===2?.6:1
  cam.position.set(x+dist*sin(t)+chase.drift.x*loose,y+(close?1.49:[trials.active&&trials.event.offroad?3.2:1.9,5,1.18][view]),z+dist*cos(t)+chase.drift.z*loose)
  if(!winged()&&selection!==HELI)tiltCamera(.05)
- keepCameraInside()
+ keepCameraInside(dt)
  if(course!==2){
    cam.position.y=chase.above(cam.position.x,cam.position.y,cam.position.z,dt,terrainHeight)
  }
@@ -2434,7 +2441,7 @@ function frame(now){
    const distance=[9+line*.42,4.5,13][view]
    cam.position.set(x+distance*sin(t),y+[4,9,2.5][view],z+distance*cos(t))
    tiltCamera(-.7)
-   keepCameraInside()
+   keepCameraInside(dt)
    if(course!==2)cam.position.y=max(cam.position.y,terrainHeight(cam.position.x,cam.position.z)+1)
    lookTarget.set(x,y-min(line+.7,y-terrainHeight(x,z))*.48,z)
  }

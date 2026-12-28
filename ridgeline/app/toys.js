@@ -1,7 +1,7 @@
 // Toys for Playroom Speedway: the city rug, block towers, parked cars,
 // loose props, signs and the wooden train.
 import {trafficCone} from './pantry.js'
-import {rug,blocks,houses,BLOCK,posts,gates,pond,playItems} from './playroom.js'
+import {rug,blocks,houses,roof,BLOCK,posts,gates,pond,playItems} from './playroom.js'
 import {signs,trainAt} from './props.js'
 const {sin,cos,PI,hypot,atan2,floor}=Math
 export function stock({T,scene,put,add,box,faceUV,cylinder,ball,mat,paint,shade,part,endPart,rand,plateText,RoundedBoxGeometry,
@@ -90,10 +90,19 @@ export function stock({T,scene,put,add,box,faceUV,cylinder,ball,mat,paint,shade,
    }
    return g
  }
- const roof=new T.Shape([new T.Vector2(-1.5,0),new T.Vector2(1.5,0),new T.Vector2(0,1.5)])
+ // A roof of overlapping boards on a painted gable, with a ridge and a chimney.
+ const gable=new T.Shape([new T.Vector2(-1.32,0),new T.Vector2(1.32,0),new T.Vector2(0,1.28)])
+ const house=(x,z,m,trim,turn)=>{
+   const pitch=atan2(roof.high,roof.half),long=hypot(roof.high,roof.half),put=(g,m)=>add(g,m,x,BLOCK,z,0,turn)
+   put(new T.ExtrudeGeometry(gable,{depth:2.36,bevelEnabled:false}).translate(0,0,-1.18),trim)
+   for(const s of [-1,1])for(let i=0;i<4;i++)put(new RoundedBoxGeometry(long/4+.13,.12,roof.long,2,.045).rotateZ(.09).translate(-long/2+long*(i+.5)/4,.0,0).rotateZ(pitch).translate(-roof.half/2,roof.high/2-.03,0).rotateY(s>0?0:PI),m)
+   put(new T.CylinderGeometry(.12,.12,roof.long+.08,16).rotateX(PI/2).translate(0,roof.high+.02,0),trim)
+   put(new RoundedBoxGeometry(.46,.9,.46,2,.05).translate(.72,1.15,.6),dark);put(new RoundedBoxGeometry(.6,.14,.6,2,.05).translate(.72,1.62,.6),trim)
+   for(const s of [-1,1])put(new T.CylinderGeometry(.24,.24,.05,24).rotateX(PI/2).translate(0,.5,s*1.19),yellow)
+ }
  for(const [x,z,levels,tint] of blocks){
    for(let k=0;k<levels;k++)add(cube(BLOCK-.06,BLOCK-.04,.16,tint+k*5+floor(x+99)),lettered,x,k*BLOCK+BLOCK/2,z,0,(rand()-.5)*.14)
-   if(houses.some(h=>h[0]===x&&h[1]===z))add(new T.ExtrudeGeometry(roof,{depth:2.7,bevelEnabled:false}).translate(0,0,-1.35),[red,blue,green][tint%3],x,BLOCK,z,0,tint%2?PI/2:0)
+   if(houses.some(h=>h[0]===x&&h[1]===z))house(x,z,[red,blue,green][tint%3],cream,tint%2?PI/2:0)
    shade(x,z,BLOCK+1.6,BLOCK+1.6,.05)
  }
  // Bunting strung between the gate towers.
@@ -138,8 +147,11 @@ export function stock({T,scene,put,add,box,faceUV,cylinder,ball,mat,paint,shade,
  }
  const wax=[0xe0372b,0x1f6fd0,0xffc21a,0x3fa652,0x8a4fb8,0xf08a2c].map(c=>mat(c,{roughness:.7}))
  models.crayon=({tint})=>{
-   add(new T.CylinderGeometry(.17,.17,2.3,10),wax[tint],0,0,0)
-   add(new T.ConeGeometry(.17,.5,10),wax[tint],0,1.4,0)
+   // Wax with a paper sleeve, two dark bands and a tip that is worn round.
+   const m=wax[tint],turned=(m,l,n=20)=>add(new T.LatheGeometry(l.map(p=>new T.Vector2(...p)),n),m,0,0,0)
+   turned(m,[[0,-1.15],[.13,-1.15],[.155,-1.12],[.155,1.13],[.12,1.2],[.055,1.56],[.03,1.6],[0,1.61]]);turned(m,[[.155,-.95],[.17,-.95],[.17,.95],[.155,.95]])
+   for(const y of [-.86,.74])turned(dark,[[.165,y],[.174,y],[.174,y+.09],[.165,y+.09]])
+   turned(cream,[[.165,-.42],[.1735,-.42],[.1735,.42],[.165,.42]])
  }
  const marble=[0x35c8ff,0xff5fa2,0x9be564,0xffffff].map(c=>mat(c,{metalness:.2,roughness:.05}))
  models.marble=({tint})=>add(new T.SphereGeometry(.3,24,16),marble[tint],0,0,0)

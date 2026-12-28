@@ -7,13 +7,13 @@ import {mergeGeometries,mergeVertices,toCreasedNormals} from './node_modules/thr
 import {loft} from './loft.js'
 import {soft} from './toybox.js'
 const {PI,sin,cos,min,max,abs,hypot,floor,sqrt}=Math
-const dice=seed=>()=>(seed=seed*16807%2147483647)/2147483647
+export const dice=seed=>()=>(seed=seed*16807%2147483647)/2147483647
 const pair=f=>{f(-1);f(1)}
 
 // ---- One picture for all of it. Colours are in the corners of the shapes ------------
-const SIZE=512
+export const SIZE=512
 // Finishes: [place, roughness, metalness]. Drawings: [x, y, width, height], neutral.
-const finish={matte:[0,.94,0],satin:[1,.52,0],gloss:[2,.22,0],metal:[3,.34,.85]}
+export const finish={matte:[0,.94,0],satin:[1,.52,0],gloss:[2,.22,0],metal:[3,.34,.85]}
 const drawn={bark:[0,64,256,256],wood:[256,64,256,128],ring:[256,192,128,128],dial:[384,192,128,128],
  cans:[0,320,256,96],power:[256,320,256,64],drum:[0,416,128,64],fuel:[128,416,128,64],bars:[256,384,128,128],scuff:[384,384,128,128]}
 let shared=null
@@ -55,14 +55,16 @@ export function kitMaterial(){
 
 // ---- The kit ------------------------------------------------------------------------------
 const M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),P=new T.Vector3(),ONE=new T.Vector3(1,1,1),tone=new T.Color(),up=new T.Vector3(0,1,0)
-function kit(){
+// `places`: where the drawings lie, for a kit with a picture of its own (gardenkit.js).
+// `grain`: how much of the wood's picture lies across a board.
+export function kit(places=drawn,grain=.25){
  const list=[]
  // look: a finish or a drawing. A drawing spans the uv of the shape, `times` over.
  function add(g,color,look='matte',at=[0,0,0],turn=[0,0,0],dark){
    g=g.index?g.toNonIndexed():g;g.applyMatrix4(M.compose(P.set(...at),Q.setFromEuler(E.set(...turn,'YXZ')),ONE))
    const n=g.attributes.position.count,uv=g.attributes.uv??new T.BufferAttribute(new Float32Array(n*2),2),f=finish[look],c=new Float32Array(n*3)
    if(f)for(let i=0;i<n;i++)uv.setXY(i,(f[0]*64+32)/SIZE,32/SIZE)
-   else{const [x,y,w,h]=drawn[look];for(let i=0;i<n;i++)uv.setXY(i,(x+1.5+min(1,max(0,uv.getX(i)))*(w-3))/SIZE,(y+1.5+(1-min(1,max(0,uv.getY(i))))*(h-3))/SIZE)}
+   else{const [x,y,w,h]=places[look];for(let i=0;i<n;i++)uv.setXY(i,(x+1.5+min(1,max(0,uv.getX(i)))*(w-3))/SIZE,(y+1.5+(1-min(1,max(0,uv.getY(i))))*(h-3))/SIZE)}
    g.setAttribute('uv',uv);tone.set(color)
    for(let i=0;i<n;i++){const k=dark?dark(g.attributes.position.getX(i),g.attributes.position.getY(i),g.attributes.position.getZ(i)):1;c[i*3]=tone.r*k;c[i*3+1]=tone.g*k;c[i*3+2]=tone.b*k}
    g.setAttribute('color',new T.BufferAttribute(c,3))
@@ -73,7 +75,7 @@ function kit(){
  // A board with its grain along the longest side.
  const board=(color,at,[w,h,d],turn,r=.02)=>{
    const g=soft(w,h,d,min(r,w/2.2,h/2.2,d/2.2)),p=g.attributes.position,uv=g.attributes.uv,long=[w,h,d].indexOf(max(w,h,d)),a=['getX','getY','getZ'],[u,v]=[0,1,2].filter(k=>k!==long),size=[w,h,d],shift=abs(sin(at[0]*7.1+at[1]*3.3+at[2]*5.7))*.5
-   for(let i=0;i<p.count;i++)uv.setXY(i,p[a[long]](i)/size[long]+.5,shift+(p[a[u]](i)+p[a[v]](i))/max(size[u],size[v],size[long]*.45)*.25+.25)
+   for(let i=0;i<p.count;i++)uv.setXY(i,p[a[long]](i)/size[long]+.5,shift+(p[a[u]](i)+p[a[v]](i))/max(size[u],size[v],size[long]*.45)*grain+.25)
    return add(g,color,'wood',at,turn)
  }
  const turned=(color,look,points,at,n=20,turn)=>add(new T.LatheGeometry(points.map(p=>new T.Vector2(...p)),n),color,look,at,turn)
@@ -93,7 +95,7 @@ function kit(){
  }
  return {add,box,board,turned,rod,pipe,done}
 }
-const label=(k,id,at,w,h,turn)=>k.add(new T.PlaneGeometry(w,h),0xffffff,id,at,turn)
+export const label=(k,id,at,w,h,turn)=>k.add(new T.PlaneGeometry(w,h),0xffffff,id,at,turn)
 
 // ---- Rock: a ball cut by flat sides, worn round, with ledges ------------------------------
 // size: [x, y, z]. cuts: how many sides. ledge: how far its beds stand out.
