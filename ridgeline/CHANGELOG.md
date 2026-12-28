@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.206.0
+## 1.213.0
 
 **Summit 01 is gone**
 
@@ -8,6 +8,68 @@
 - Tall Order takes its place: it is the first vehicle of a new player and always free. If you last drove Summit 01, the game opens with Tall Order.
 - Best times set with Summit 01 stay on the leaderboards. Their ghosts now look like Tall Order.
 - Your builds of all other vehicles stay as they were.
+
+## 1.212.0
+
+**Backyard Supercross comes to life**
+
+- A big moment every lap: leap off the Mound over a paddling pool full of ducks, under a striped arch, and land on a water slide with jets of water over the road and a rainbow. If you are too slow you fall in, splash through and climb out.
+- Moles live under the lawn of the Sprinkler Turn. The soil trembles, then one pops up. Drive over him at that moment and he throws you into the air, high enough for a stunt.
+- An old tire on a rope swings across the end of the Sandbox. Time it well.
+- The Whoops now run under a giant picnic table laid for supper, and washing flutters over the climb to the Mound.
+- A treehouse with lit windows looks out over the whole yard, with a duck riding a zip line. A bubble machine blows soap bubbles over the start.
+- The track is no heavier to draw than it was before.
+
+## 1.211.0
+
+**Red Rock Canyon Run, round 2.**
+
+- An iron bucket full of ore swings over the High Trestle. Time it, or go round it.
+- Iron gratings in the deck show the gorge and the white water far below.
+- A giant cactus sheriff waves the checkered flag at the end of Main Street and lifts his hat when you come by.
+
+## 1.210.0
+
+**Toybox Grand Prix: watch out for the ball**
+
+- The green brick plate is now a toy building site. A big ball swings over the road from a yellow crane. It is low in the middle and high at both ends, so time it, or drive under it at the edge.
+- A digger loads bricks on the inside of the bend.
+- A bedtime mobile turns above the quilt: a glowing moon, sheep, clouds and stars.
+
+## 1.209.0
+
+**The Kitchen gets a dinner table, with a new time trials track: the Pizza Run.**
+
+- Drive off the east side of the counter onto a table laid for dinner, under three red lamps. There is a big pizza, spaghetti with meatballs, a candle in a straw bottle that really burns, a wooden cook who tosses dough, and much more to drive around. Rigatoni, olives and cherry tomatoes roll away when you bump them.
+- The Pizza Run is about a fifth longer than the Kitchen Cup and wide enough for the faster trucks. It jumps off a slab of cheese, rolls over rolling pins, leaps two lasagnes and dives through a cheese grater.
+- It has its own best times, ghosts, leaderboard, pin and starting points in the Drive menu.
+- The Kitchen Cup, the trials and all saved times stay as they were.
+- The Kitchen's scenery shares its corners now, so the bigger map needs little more memory.
+
+## 1.208.0
+
+**Races: a light hand at the edge of the road, and a look behind you.**
+
+- Edge help: just before you would run off the road, your line is bent back a little. In our test laps a driver on keys scraped the wall about 3 times a lap, and now less than once.
+- It leaves you alone when you steer into a shortcut with a boost. Switch it off in Settings, under Controls.
+- A gold cog now gives a little push the moment you pick it up.
+- Hold V, or RB on a controller, to look behind you. Player two on the keyboard uses the period key.
+
+## 1.207.0
+
+**Red Rock Canyon Run comes to life.**
+
+- The big jump now goes through a stone gate between two waterfalls, with a steam train crossing on top.
+- Three hot springs in the wide bend blow in turn. Their pools boil first. Drive over one as it goes off and it throws your car up, high enough for a stunt.
+- An ore train crosses the road at a level crossing with flashing lights. Wait, or squeeze past before it.
+- The last bend runs through a narrow slot canyon of swirling red rock before you burst out into town.
+- Ore tubs ride on a cable over the mine road, and the falls and the trains can be heard as you come near.
+
+## 1.206.0
+
+**New course pictures in the menus.**
+
+- Every course card shows the course as it looks now, larger and sharper, with vehicles designed for Ridgeline RC.
 
 ## 1.205.0
 

@@ -3,7 +3,8 @@
 // Layout, surfaces and contact; canyonscape.js draws it. One unit is about 4 cm.
 import {islandSolids} from './raceislands.js'
 import {layTrack} from './racetrack.js'
-const {abs,max,min,sin,cos,exp,hypot}=Math
+import {CatmullRomCurve3,Vector3} from './node_modules/three/build/three.module.js'
+const {abs,max,min,sin,cos,exp,hypot,PI}=Math
 const ease=x=>{x=max(0,min(1,x));return x*x*(3-2*x)}
 export const COURSE=7
 export const title='Red Rock Canyon Run'
@@ -11,7 +12,17 @@ export const title='Red Rock Canyon Run'
 export const pillar={from:449,to:460,half:4.4}
 export const mine={from:424,to:488}
 export const trestle={from:504,to:618}
+// Iron gratings in the deck, and the gallows from which an ore bucket swings over it.
+export const grates=[[533.6,538.6],[574,579],[588,593]]
+export const derrick={at:546,rope:12}
 export const river={from:292,to:334,level:.62}
+// The hole in the rock that cars leap through, between two waterfalls.
+export const gate={at:296,high:21.6,reach:21.8}
+// Where the ore train crosses the road. `seen`: when it was last on its way.
+export const crossing={at:352,seen:-1e9}
+// The slot canyon: from, to, the towers inside its bends [distance, how far to the
+// left, radius, height] and the arrow boards on its wall.
+export const narrows={from:742,to:824,towers:[[759,24,4.6,15],[801,24,4.4,14]],arrows:[750,758,766,794,802,810]}
 // ---- The land: it follows the road up and down, so there are no steps, and
 // opens into a gorge under the trestle.
 let coarse=null
@@ -30,9 +41,11 @@ let span=null
 // The river falls from the north wall, crosses the road at the ford and ends in
 // a lake below Main Street.
 export const stream=[[100,-124],[88,-88],[62,-50],[37,-15],[19,16],[8,46]],lake={x:6,z:50,r:13}
+// Where the left one of the two waterfalls runs off to the river.
+export const creek=[[63,13],[50,12],[36,4],[27,3]]
 export const bank=(x,z)=>{
  let d=hypot(x-lake.x,z-lake.z)-lake.r
- for(let i=1;i<stream.length;i++){const [a,b]=stream[i-1],[u,v]=stream[i],t=max(0,min(1,((x-a)*(u-a)+(z-b)*(v-b))/((u-a)**2+(v-b)**2)));d=min(d,hypot(a+(u-a)*t-x,b+(v-b)*t-z)-5.5)}
+ for(const [way,wide] of [[stream,5.5],[creek,4]])for(let i=1;i<way.length;i++){const [a,b]=way[i-1],[u,v]=way[i],t=max(0,min(1,((x-a)*(u-a)+(z-b)*(v-b))/((u-a)**2+(v-b)**2)));d=min(d,hypot(a+(u-a)*t-x,b+(v-b)*t-z)-wide)}
  return d+1.6*sin(x*.31+z*.12)*cos(z*.27)
 }
 const land=(x,z)=>{
@@ -55,14 +68,27 @@ export const layout=layTrack({
  islands:[[pillar.from,pillar.to,pillar.half,-1]]
 })
 const {near,level,path,beside}=layout
-export const pads=[[34,-5.4],[34,5.4],[106,7],[214,7.4],[252,0],[330,-6.8],[362,3.4],[364,-3.4],[440,9.4],[492,0],[528,7],[560,-4],[562,4],[668,-7.4],[706,-3],[772,7.4],[826,0],[868,-5],[868,5]]
+export const pads=[[34,-5.4],[34,5.4],[106,7],[214,7.4],[252,0],[330,-6.8],[362,3.4],[364,-3.4],[440,9.4],[492,0],[528,7],[560,-4],[562,4],[652,-7],[706,-3],[772,7.4],[826,0],[868,-5],[868,5]]
 export const boxes=[[60,-6.8,6.8,6],[168,-6.4,6.4,6],[286,-6,6,5],[366,-6.4,6.4,5],[454,-12.4,-7.4,3],[482,-6.4,6.4,5],[614,-6.2,6.2,5],[730,-6,6,5],[856,-6.4,6.4,6]]
 export const cogs=[[16,0],[78,-5],[94,-6.6],[108,-6.4],[132,6],[146,6.4],[186,-6],[204,-6.8],[224,-7],[244,-6],[264,0],[282,3],[306,3],[322,5],[340,6.4],[380,-5],[396,-6.4],[410,-6],[434,0],[456,-6.4],[470,-3],[510,-5],[526,-6.4],[544,-6],[580,-6],[598,-5],[630,4],[650,6.6],[672,6.8],[694,6],[716,0],[742,-4],[758,-6.6],[780,-7],[804,-6.4],[840,0]]
+// What moves on the road. The geysers take turns: one after the other goes off and
+// throws whoever is over it into the air, towards the boost and the ramp behind.
+export const hazardKinds={
+ oretrain:{name:'ore train',radius:1.7,effect:'spin',move:'pass',long:7.4,high:2.6,reach:20,share:.56,dusty:false,voice:['spot-train',1.15,.75,46],
+   sign(c){c.fillRect(-44,-14,62,34);c.fillRect(-2,-44,34,44);c.fillRect(-36,-36,12,24);for(const x of [-28,2,24]){c.beginPath();c.arc(x,28,11,0,7);c.fill()}c.beginPath();c.moveTo(-44,20);c.lineTo(-62,34);c.lineTo(-44,34);c.fill()}},
+ geyser:{name:'geyser',radius:2,effect:'launch',move:'burst',high:3,warn:1.2,last:1.5,voice:['roll-water',1.5,.8,40],
+   sign(c){c.beginPath();c.ellipse(0,42,44,10,0,0,7);c.fill();for(const [x,y,b] of [[0,-56,0],[-20,-34,-24],[20,-34,24]]){c.beginPath();c.moveTo(x*.3,38);c.quadraticCurveTo(x*.4,y,x+b*.8,y+12);c.stroke()}}},
+ orebucket:{name:'ore bucket',radius:1.75,effect:'bump',move:'swing',high:3,dusty:false,voice:['roll-wood',.55,.5,30],
+   sign(c){c.beginPath();c.moveTo(-26,2);c.lineTo(26,2);c.lineTo(18,44);c.lineTo(-18,44);c.fill();c.beginPath();c.arc(0,2,24,PI,0);c.stroke();c.beginPath();c.moveTo(0,-22);c.lineTo(0,-48);c.stroke();for(const s of [-1,1]){c.beginPath();c.moveTo(s*58,22);c.lineTo(s*38,8);c.lineTo(s*38,36);c.fill()}}}
+}
+export const hazards=[['tumbleweed',194,5.6,0],['tumbleweed',206,6.4,.45],['oretrain',crossing.at,9.4,.2,{way:1}],['tumbleweed',400,6,.3],
+ ['orebucket',derrick.at,4.8,0,{rope:derrick.rope,wide:6.6}],
+ ['geyser',674,5.4,0,{side:-5.6}],['geyser',674,5.4,1/3,{side:.4}],['geyser',674,5.4,2/3,{side:6.4}]]
 // [from, name, note, surface, sound under the tires]
 export const sections=[
  [0,'Main Street','Start and finish','dust','dirt'],[78,'Rimrock','Edge of the canyon','rock','stone'],[164,'Eagle Bend','Long slide left','dust','dirt'],[258,'River Leap','Down to the water','rock','stone'],
  [290,'The Ford','Splash through','wet','stone'],[340,'Cottonwood','Out of the river','dust','dirt'],[422,'Lost Mine','Boxes or boost','mine','dirt'],[490,'High Trestle','Do not look down','timber','wood'],
- [622,'Geyser Basin','Long slide right','salt','dirt'],[710,'The Slickrock','Jump, then bank','rock','stone'],[826,'Main Street','Home','dust','dirt']
+ [622,'Geyser Basin','Long slide right','salt','dirt'],[710,'The Slickrock','Jump into the canyon','rock','stone'],[742,'Echo Canyon','Between the walls','rock','stone'],[826,'Main Street','Home','dust','dirt']
 ]
 export const {sectionAt,places,regionAt}=layout.name(sections,'The Canyon')
 const chart={dust:[206,146,98],rock:[190,104,70],wet:[84,140,150],mine:[104,76,60],timber:[150,112,76],salt:[222,204,172]}
@@ -77,3 +103,11 @@ layout.materialAt=(x,z)=>{const s=near(x,z);return !s||abs(s.off)>s.p.half?'dirt
 export const posts=islandSolids[COURSE]
 const cone=(d,side)=>{const {x,z}=beside(d,side);return {kind:'cone',x,z,mass:.07,core:.2,friction:.7,shapes:[['box',[.43,.06,.43],[0,.06,0],5],['cylinder',[.31,.25],[0,.43,0]],['cylinder',[.3,.12],[0,1.04,0]]]}}
 export const loose=[...[[441,0],[439,-1.7],[439,1.7],[464,0]],...[[190,-12.4],[240,-12.4],[640,12.2],[700,12.2],[752,-12],[806,-12],[96,-12.4],[142,12]]].map(([d,s])=>cone(d,s))
+export const railway={}
+// The steam train goes over the hole in the rock, over the road at Cottonwood and
+// back past the lake. `over`: x, z and radius of the rock that carries it.
+{
+ const {x,z}=beside(gate.at)
+ railway.over=[x,z,30];railway.rock=p=>hypot(p[0]-x,p[2]-z)<30
+ railway.line=new CatmullRomCurve3([[x+2,22.6,z+30],[x,22.8,z+12],[x,22.8,z-12],[x-1,22.4,z-30],[x-6,20.4,z-47],[x-20,17,z-58],[18,14.6,-71],[-6,13.8,-65],[-25,13.6,-50],[-29,13.4,-28],[-25,13.2,-4],[-14,13.6,16],[6,15.4,29],[30,18.6,35],[x-10,21.6,z+42]].map(p=>new Vector3(...p)),true)
+}

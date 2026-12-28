@@ -94,13 +94,13 @@ Races on wheels have a handling of their own. Free roam and time trials are not 
 | Shortcuts | Loose ground beside the road slows you down, but not during a boost or on Monster Tires |
 | Slipstream | Stay close behind another car for two to three seconds. Streaks grow at the edges of the screen and the **Slipstream** bar fills. When it is full, you get a boost |
 | Boost pads | Drive over the orange strips with arrows |
-| Gold cogs | Each one raises your top speed a little, up to ten. A hit makes you drop three |
+| Gold cogs | Each one gives a little push and raises your top speed a little, up to ten. A hit makes you drop three |
 
 Computer drivers use the same moves: Easy drivers slide through about half the bends, Hard ones through all of them. Medium and Hard drivers leap as well.
 
 Every vehicle takes the same bends and laps about as fast, but each is good at something: top speed, a quick launch or tight corners. The words under its name say which. Light vehicles get pushed around more and heavy ones less.
 
-There is no brake button to hit by mistake: **Drift** never slows the car, and reverse still brakes. Trucks have gears of their own in races. Drivers far behind get up to 8 percent more speed. On a touch screen the car holds the throttle by itself. Switch that off with **Auto throttle** in **Settings**. Each track has its own **race music**, which speeds up on the last lap. You can turn it off under **Sound**.
+There is no brake button to hit by mistake: **Drift** never slows the car, and reverse still brakes. Trucks have gears of their own in races. Drivers far behind get up to 8 percent more speed. On a touch screen the car holds the throttle by itself. Switch that off with **Auto throttle** in **Settings**. Where you are about to run off the road, **Edge help** bends your line back a little. It never works against you in a shortcut with a boost, and you can switch it off in **Settings** under **Controls**. Hold **V** or **RB** to look behind you. Each track has its own **race music**, which speeds up on the last lap. You can turn it off under **Sound**.
 
 ### Kitchen Grand Prix
 
@@ -128,13 +128,15 @@ A dirt track for races only, dug through the garden, with banked bends and big j
 |---|---|
 | Fence Line | Start and finish in front of the gnomes, with two boost pads and six boxes |
 | Compost Berm | 180 degrees to the left. Ride high on the bank, where the boost pad is |
-| The Whoops | Four rollers in a row. Skim the tops |
-| Sprinkler Turn | One long drift to the right over the mown lawn |
+| The Whoops | Four rollers in a row under a huge picnic table. Skim the tops |
+| Sprinkler Turn | One long drift to the right over the mown lawn. Three moles live here. The soil trembles before one pops up. Drive over him then and he throws you high enough for a stunt |
 | The Tabletop | A ramp for a stunt, with boxes where you land |
 | Flowerpot Bend | A steep brick bank to the left |
-| The Mound | Uphill over a boost pad, then the longest leap of the lap |
+| The Mound | Uphill under the washing and over a boost pad |
+| Duck Pond | The longest leap of the lap, over a paddling pool. Slow cars fall in, splash through and climb out |
+| Splash Slide | You land on a wet water slide with two boost pads, under jets of water |
 | Stump Split | Left of the stump for boxes, right for a boost pad and a ramp |
-| Sandbox | Wide and to the left |
+| Sandbox | Wide and to the left. An old tire on a rope swings across the exit |
 | The Decking | Three bends high on the boards, then down to the line |
 
 Long grass lies along both edges and inside the bends. It slows a car that is not boosting.
@@ -145,7 +147,7 @@ A race-only track in a canyon of painted rock, wide enough for eight cars side b
 
 ### Toybox Grand Prix
 
-A race-only track across the floor of the Playroom, wide enough for eight cars side by side with items. One lap runs over the city rug and its jump, up the stacked picture books, across the quilt on top of the bed, off the Pillow Leap, through the orange loop, into the space fort (pass the ring tower on either side), then over the building brick plate and a giant piano back to the rug. The piano plays a tune as you drive over it. Right after it a **toy train** crosses the road: its lamps flash and its bell rings before it comes. It opens only in races, in the Speed Cup and the Truck Cup. Playroom Speedway stays in free roam and time trials.
+A race-only track across the floor of the Playroom, wide enough for eight cars side by side with items. One lap runs over the city rug and its jump, up the stacked picture books, across the quilt on top of the bed, off the Pillow Leap, through the orange loop, into the space fort (pass the ring tower on either side), then over the building brick plate, where a **ball swings** over the road from a crane, and a giant piano back to the rug. The piano plays a tune as you drive over it. Right after it a **toy train** crosses the road: its lamps flash and its bell rings before it comes. It opens only in races, in the Speed Cup and the Truck Cup. Playroom Speedway stays in free roam and time trials.
 
 ### Flight races
 
@@ -188,7 +190,7 @@ No item is ever wasted: with nobody close enough to use it on, it turns into a *
 
 The further behind you are, the stronger the items. The leader mostly gets things to drop or hide behind. A hit spins the car for about a second, but you keep your direction and some speed, and you cannot be hit again for a moment. Computer drivers use items too: on Easy after a while, on Medium and Hard when it pays off, and Hard drivers steer around everything on the road.
 
-On the four race tracks something also crosses the road in two places each lap: **oranges** roll over the Kitchen Grand Prix, **robot mowers** drive over the Backyard Supercross, the wind blows **tumbleweeds** over the Red Rock Canyon Run and **tin robots** march over the Toybox Grand Prix. Yellow boards beside the road show what is coming. You can hear them when you are near, and the small map shows them as red dots. Whoever runs into one loses a moment and up to three cogs. Everybody sees them in the same place, and there is always a way past.
+On the four race tracks something also crosses the road in two places each lap: **oranges** roll over the Kitchen Grand Prix, **robot mowers** drive over the Backyard Supercross and a **tire** swings over its Sandbox, the wind blows **tumbleweeds** over the Red Rock Canyon Run and **tin robots** march over the Toybox Grand Prix. Yellow boards beside the road show what is coming. You can hear them when you are near, and the small map shows them as red dots. Whoever runs into one loses a moment and up to three cogs. Everybody sees them in the same place, and there is always a way past.
 
 The host can switch **Mystery boxes** off in the race lobby. Nothing crosses the road then either. Drift boosts, cogs and boost pads stay. Free roam and time trials never have any of this, so saved times stay fair.
 
@@ -663,6 +665,8 @@ The original workbench sits on a 120 × 154 counter. Open the map with M or Xbox
 Follow the cream arrows through The Mixer and weave down Whisk Alley. Drift through Batter Bend, straighten up under the pink doughnut and line up for the Waffle Run triple. Ease off before the 180-degree Cocoa Curve. The chocolate doughnut marks the Sugar Rush double. Caramel Hook brings you back to the original jumps.
 
 In the Apex 27, open the game menu and choose **Waffle Run triple** or **Sugar Rush double** to practice either section in 4H. Tap Xbox A or Space as you turn to start a drift.
+
+The dinner table stands against the east side of the counter, at the same height, so you can drive straight across. The **Pizza Run** goes round it: over the cheese ramp past the candle, along the rolling pins, behind the big pizza, over two lasagnes and through the box grater. Start it from the Drive tab or at its pin. The table's middle is free to explore. Pasta, olives and cherry tomatoes are loose.
 
 [Kitchen Cup screenshot](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/kitchen-cup.jpg) · [Course map](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/kitchen-map.jpg)
 

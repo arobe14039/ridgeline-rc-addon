@@ -16,8 +16,9 @@ export function pendants({x0,x1,z0,z1}){
  return Array.from({length:n},(_,i)=>[(x0+x1)/2,z0+(i+.5)*(z1-z0)/n,27])
 }
 // counter: {x0,x1,z0,z1} of the worktop the course is on. Returns update(time).
-export function kitchenRoom(scene,counter,{margin=82}={}){
- const x0=counter.x0-margin,x1=counter.x1+margin,z0=counter.z0-margin,z1=counter.z1+margin,mx=(x0+x1)/2,mz=(z0+z1)/2
+// `east`: how far the furniture reaches on that side. `lamps`: more of them, over a table.
+export function kitchenRoom(scene,counter,{margin=82,east=counter.x1,lamps:more=[]}={}){
+ const x0=counter.x0-margin,x1=east+margin,z0=counter.z0-margin,z1=counter.z1+margin,mx=(x0+x1)/2,mz=(z0+z1)/2
  let clock=new T.Vector3()
  const kit=roomKit({x0,x1,z0,z1,FLOOR,TOP}),{rand,pick,lamps,panes,put,box,rod,turned,lamp,spot,side,middle,finish,cup,bowl,plates,jar,books,plant,frame,plain,tiles,windowAt,track}=kit
  // The Kitchen Cup from above, north up, drawn with a fat marker.
@@ -211,8 +212,8 @@ export function kitchenRoom(scene,counter,{margin=82}={}){
      facing(x,z,turn,()=>{for(let i=0;i<n;i++)front(-long/2+(i+.5)*s,-14.6,.2,s-1,22,{hinge:i%2?-1:1})})
    }
    // Enamel shades on long flexes.
-   for(const [i,[,z]] of pendants(counter).entries()){
-     const c=[0x2f7f7a,0xd9853a,0x2f7f7a][i%3]
+   for(const [i,[cx,z]] of [...pendants(counter),...more].entries()){
+     const c=i<pendants(counter).length?[0x2f7f7a,0xd9853a,0x2f7f7a][i%3]:0xb93a28
      rod(iron,PLAIN,cx,62,z,.35,24);turned(c,METAL,[[1.6,9],[2.2,8.6],[3,6.6],[8,3.4],[11,0],[11.3,-.3],[10.4,-.2],[7.4,2.8],[0,5]],cx,46,z,32)
      turned(cream,METAL,[[10.9,-.4],[11.6,-.4],[11.6,.3],[10.9,.3]],cx,46,z,32);put(new T.SphereGeometry(3.1,16,10),0xffd9a0,LAMP,cx,47.4,z)
      lamps.push([new T.Vector3(cx,42,z),new T.Color(0xffa850).multiplyScalar(1.7)])
