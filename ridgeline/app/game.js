@@ -775,6 +775,8 @@ function key(e){
  if(k==='c')nextView()
  }
  if(e.type==='keyup'&&race&&(k==='x'||k==='e'))things.release()
+ // Player two has one key for this in every vehicle.
+ if(guest&&k==='x'&&selection===HELI){if(e.type==='keydown'&&!e.repeat)rescue.magnet();return}
  keys[k]=e.type==='keydown'
 }
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch')rumble.away()},true)
@@ -1230,17 +1232,25 @@ const fleetNotes=[
  ['Dust Baron 52','Dust Baron 52 · desert race truck','Long, soft suspension. Floats over ruts and slides wide out of corners.']
 ]
 const fleetGroups=[['Dirt and big air',[13,14,17,16,15]],['Trails and rocks',[0,1,11,4,8,9]],['Racing',[7,3,6]],['In the air',[5,10,12,2]]]
+// Player two on a shared keyboard, and what that leaves player one.
+function guestControls(){
+ const always=[['Recover','Backspace'],['Camera','.']]
+ if(winged())return [['Throttle','Right Shift'],['Slow down, flaps and brakes','Enter'],['Roll left or right','← →'],['Climb','↓'],['Dive, or take off','↑'],['Turn','Roll, then pull back'],['Back to the runway','Backspace'],['Camera','.']]
+ if(selection===HELI)return [['Fly','↑ / ↓'],['Turn','← / →'],['Up / down','Enter / Right Shift'],['Magnet','/'],...always]
+ return [['Drive and steer','Arrow keys'],...race?[['Drift, or trick in the air','Enter'],['Use item, hold to keep it behind you','/'],['Throw it the other way',',']]:[[drifts()?'Brake and drift':'Brake','Enter'],['Shift 4H / 4L',','],['Start a trial','/']],['Slow, precise throttle','Right Shift'],...always]
+}
 function planeControls(){
  const fly=[['Turn','Roll, then pull back']]
  if(activePad!==null)return [['Throttle','RT'],['Slow down, flaps and brakes','LT'],['Roll left or right','Left stick'],['Climb','Pull the stick back'],['Rudder','LB / RB'],...fly,['Rolls and loops','Keep holding the stick'],['Look around, up and down','Right stick'],['Back to the runway','B'],['Camera','Y'],['Retry trial','D-pad left'],['Exit trial','D-pad right'],['Map','View'],['Menu','☰']]
  if(document.body.classList.contains('touch'))return [['Roll left or right','Slide sideways'],['Climb','Slide down'],['Dive','Slide up'],...fly,['Rolls and loops','Keep holding'],['Throttle','Hold Throttle'],['Slow down and land','Hold Slow'],['Map','Tap the small map']]
- return [['Throttle','W'],['Slow down, flaps and brakes','S'],['Roll left or right','← → or numpad 4 / 6'],['Climb','↓ or numpad 5'],['Dive','↑ or numpad 8'],['Rudder','A / D'],...fly,['Rolls and loops','Keep holding'],['Back to the runway','R'],['Camera','C'],['Retry trial','B'],['Map','M'],['Menu','Esc']]
+ const duo=document.body.classList.contains('duo')
+ return [['Throttle','W'],['Slow down, flaps and brakes','S'],...duo?[['Roll left or right','A / D'],['Climb','Numpad 5'],['Dive','Numpad 8']]:[['Roll left or right','← → or numpad 4 / 6'],['Climb','↓ or numpad 5'],['Dive','↑ or numpad 8'],['Rudder','A / D']],...fly,['Rolls and loops','Keep holding'],['Back to the runway','R'],['Camera','C'],['Retry trial','B'],['Map','M'],['Menu','Esc']]
 }
 // The bike has no low range.
-// In a race the same buttons use items.
-const controlList=()=>[...race&&!winged()?[['Use item',activePad!==null?'X':document.body.classList.contains('touch')?'Tap its picture':guest?'/':'E or X']]:[],
- ...controlRows().filter(([name])=>selection!==KDX&&!race||!name.startsWith('Shift')).filter(([name])=>!race||!['Garage','Rescue','Winch in / out','Detach cable','Retry trial','Exit trial'].includes(name))]
+const controlList=()=>controlRows().filter(([name])=>selection!==KDX&&!race||!name.startsWith('Shift')).filter(([name])=>!race||!['Garage','Rescue','Winch in / out','Detach cable','Retry trial','Exit trial'].includes(name))
 function controlRows(){
+ const {classList}=document.body
+ if(guest&&activePad===null&&!classList.contains('touch'))return guestControls()
  if(winged())return planeControls()
  const air=selection===2,wheelie=how=>selection===KDX||selection===TALL?[['Wheelie',how+' with the throttle on']]:[]
  if(activePad!==null)return air
@@ -1251,7 +1261,7 @@ function controlRows(){
   :[['Steer','Slide on the left side'],['Tilt in the air','Slide any way'],...wheelie('Slide down'),['Drive','Hold Throttle'],...drifts()&&!race?[['Drift','Tap Drift while you steer']]:[],...race?[['Drift, or trick in the air','Hold Drift while you steer'],['Use item, hold to keep it behind you','Tap the item'],['Throw it ahead or back','Swipe the item up or down']]:[],['Brake, then reverse','Hold Brake'],['Swap pedals','Slide your thumb across'],['Look around','Drag the scenery'],['Shift 4H / 4L','Tap the gear'],['Map','Tap the small map']]
  return air
   ?[['Fly','W / S'],['Turn','A / D'],['Strafe','Z / X'],['Up / down','Space / Shift'],['Magnet','T'],['Winch','Q / F'],['Camera','C'],['Menu','Esc']]
-  :[['Drive and steer','W A S D'],...race?[['Drift, or trick in the air','Space'],['Use item, hold to keep it behind you',guest?'/':'E'],['Throw it the other way',guest?',':'Q']]:[[drifts()?'Brake and drift':'Brake','Space']],['Slow, precise throttle','Shift'],['Tilt in the air','Arrow keys'],...wheelie('Down arrow'),['Shift 4H / 4L','G'],['Recover','R'],['Camera','C'],['Garage','E'],['Rescue','T'],['Winch in / out','Q / F'],['Retry trial','B'],['Map','M'],['Menu','Esc']]
+  :[['Drive and steer','W A S D'],...race?[['Drift, or trick in the air','Space'],['Use item, hold to keep it behind you','E'],['Throw it the other way','Q']]:[[drifts()?'Brake and drift':'Brake','Space']],['Slow, precise throttle','Shift'],...classList.contains('duo')?[]:[['Tilt in the air','Arrow keys'],...wheelie('Down arrow')],['Shift 4H / 4L','G'],['Recover','R'],['Camera','C'],['Garage','E'],['Rescue','T'],['Winch in / out','Q / F'],['Retry trial','B'],['Map','M'],['Menu','Esc']]
 }
 // What each of the game's own designs is best at.
 const back=()=>activePad!==null?'left stick down':document.body.classList.contains('touch')?'slide down on the left side':'hold the Down arrow'
@@ -2020,7 +2030,7 @@ function frame(now){
    const yaw=+!!keys.a-+!!keys.d,roll=(keys.arrowleft||keys['4']?1:0)-(keys.arrowright||keys['6']?1:0)+(shared?yaw:0)
    if(!up)upHeld=false
    else if(!sim.air)upHeld=true
-   gas=paused?0:+!!keys.w-+!!keys.s||(!sim.air||upHeld?+up:0)||input.gas||0
+   gas=paused?0:+!!(keys.w||guest&&keys.shift)-+!!(keys.s||guest&&keys[' '])||(!sim.air||upHeld?+up:0)||input.gas||0
    // Keys have no travel, so the stick eases over while one is held.
    const lean=(now,to)=>!to?0:now*to>0?to*min(1,abs(now)+dt*2.2):to*.3
    keyRoll=lean(keyRoll,paused?0:max(-1,min(1,roll)))
