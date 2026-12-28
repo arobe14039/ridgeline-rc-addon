@@ -108,10 +108,10 @@ test('distance raced grows evenly along the road, on every line through a bend',
 })
 
 // ---- Race control --------------------------------------------------------------
-function room(){
+function room(options={}){
  let time=1e6
  const r={course:1,drivers:new Set()},moves=[]
- const race=createRace(r,{now:()=>time,move:course=>{r.course=course;moves.push(course)}})
+ const race=createRace(r,{now:()=>time,move:course=>{r.course=course;moves.push(course)},...options})
  return {r,race,moves,
    join(id,seat='seat-token-'+id,page=null){const s={id,name:'D'+id,state:null,lastUpdate:0};r.drivers.add(s);race.join(s,seat,page);return s},
    leave(s,left=false){r.drivers.delete(s);race.leave(s,left)},
@@ -208,6 +208,29 @@ test('a lost connection is waited for, a driver who chose to leave is not',()=>{
  const v=room(),f=v.join(1),g=v.join(2)
  start(v,[f,g]);v.wait(60000);v.leave(g);run(v,f,60000);v.wait(TIMES.back);v.wait(TIMES.flag);assert.equal(v.race.phase,'results','not for ever')
 })
+test('a computer driver goes on for somebody who left the cup, and gives the seat back',()=>{
+ let id=100
+ const quiet=()=>{},crew=hooks=>({warm:quiet,load:r=>hooks.ready(r.bots.map(b=>b.id)),go:quiet,items:quiet,drop:quiet,stop:quiet,hear:quiet,close:quiet})
+ const t=room({crew,hire:()=>++id}),a=t.join(1),b=t.join(2),c=t.join(3),drivers=()=>t.race.snapshot().drivers
+ t.race.message(a,{extra:POINTS.length-1});start(t,[a,b,c]);assert.equal(drivers().length,POINTS.length)
+ const finish=()=>{t.wait(60000);[...t.r.drivers].forEach((s,i)=>t.row(s.id).racing&&run(t,s,60000+i*100));t.wait(10);t.wait(TIMES.limit);assert.equal(t.race.phase,'results')}
+ finish()
+ const {points,car}=t.row(2)
+ assert.ok(points>0);t.leave(b,true);t.leave(c);t.wait(TIMES.back+100)
+ t.race.message(a,{ready:true});t.wait(TIMES.results);go(t,[a])
+ const field=drivers();assert.equal(field.length,POINTS.length,'nobody is missing')
+ assert.ok(field.every(d=>d.id&&d.racing)&&field.filter(d=>!d.bot).length===1)
+ assert.ok(field.some(d=>d.bot&&d.points===points&&d.car===car),'the points stay in the cup')
+ assert.equal(new Set(field.map(d=>d.name)).size,POINTS.length)
+ // Back during the race: the same seat, with its points.
+ const back=t.join(9,'seat-token-2');t.race.message(back,{drive:true})
+ assert.equal(t.row(9).racing,true);assert.equal(t.row(9).points,points);assert.equal(t.row(9).car,car)
+ finish()
+ // Back between two races.
+ const other=t.join(10,'seat-token-3');assert.ok(!t.row(10).points)
+ t.race.message(a,{ready:true});t.race.message(back,{ready:true});t.race.message(other,{ready:true});t.wait(TIMES.results);go(t,[a,back,other])
+ assert.ok(t.row(10).points>0&&t.row(10).racing);assert.equal(drivers().length,POINTS.length)
+})
 test('the same page takes its seat back at once, another tab does not',()=>{
  const t=room(),a=t.join(1,'seat-token-1','page-one');a.lastUpdate=t.now
  start(t,[a]);t.wait(5000);run(t,a,5000,2);a.lastUpdate=t.now
@@ -230,6 +253,17 @@ test('someone who walks away before picking a car does not hold up the lobby',()
  t.race.message(b,{start:true});assert.equal(t.race.phase,'lobby','only for the host')
  t.race.message(a,{start:true});assert.equal(t.race.phase,'load')
  assert.deepEqual(t.row(2).setup,setup);assert.ok(t.row(2).racing&&!t.row(2).slow)
+})
+test('a lost connection does not cost the host the room, leaving does',()=>{
+ const t=room(),a=t.join(1),b=t.join(2);assert.equal(t.race.host,a)
+ // Everybody is cut off, and the guest is back first.
+ t.leave(a);t.leave(b)
+ const guest=t.join(3,'seat-token-2');assert.equal(t.race.host,guest)
+ const back=t.join(4,'seat-token-1');assert.equal(t.race.host,back)
+ t.race.message(guest,{items:false});assert.equal(t.race.snapshot().items,true)
+ t.race.message(back,{items:false});assert.equal(t.race.snapshot().items,false)
+ t.leave(back,true);assert.equal(t.race.host,guest)
+ t.join(5,'seat-token-1');assert.equal(t.race.host,guest)
 })
 test('only the host picks the cup or starts without the others',()=>{
  const t=room(),a=t.join(1),b=t.join(2)
