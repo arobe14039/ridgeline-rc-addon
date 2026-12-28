@@ -167,7 +167,7 @@ export function solids(course,ground,extra=[]){
    for(const [z,...ends] of poles)for(const x of ends){stand(x,z,.63,.24);stand(x,z,.1,5.6)}
    for(const x of [-1.89,1.89])for(const z of [-13.3,-8.7])span(x,z,.05,3,5.3)
  }
- for(const [x,z,r,h] of raceCourses[course]?.posts??[])stand(x,z,r,h)
+ for(const post of raceCourses[course]?.posts??[])span(...post)
  if(course===2){
    for(const post of runSpans)span(...post)
    for(const [i,[x,z,turn]] of lodgers.entries())list.push(...placed(['taxi','cargreen'][i],x,garage.h,z,turn,1.75))
