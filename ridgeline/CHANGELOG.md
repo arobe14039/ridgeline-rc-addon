@@ -9,6 +9,10 @@
 - Both have medals, checkpoints, ghosts, leaderboards, pins and menu entries, like the other trials.
 - The table now reaches all the way north. Look for the big cheese wheel, the steaming colander, the pasta machine and the flour with an egg in it.
 
+## 1.221.1
+
+- Proving Ground: the oil jug and the bucket under the camper van are solid exactly where they are drawn.
+
 ## 1.221.0
 
 **Summit 01 is gone**
