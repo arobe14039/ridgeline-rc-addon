@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.127.0
+
+**Steer your jumps.**
+
+- In a race you can steer a little while you are in the air, so a jump you start slightly crooked can still land on the road.
+- A car that was hit by several items in a row gets a longer rest before the next one can hit it.
+- The dirt bike no longer flies off the road at the big jump on Red Rock Canyon Run, and is about three seconds a lap faster there.
+
 ## 1.126.1
 
 **A tidier home screen on small phone screens.**

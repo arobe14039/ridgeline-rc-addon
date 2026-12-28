@@ -15,6 +15,8 @@ export const TIERS=[{charge:.8,boost:.75},{charge:1.9,boost:1.35},{charge:3.3,bo
 // slide, let go, or held away from it. The car hangs its tail out by `angle`, more
 // in a tight one. `kick` is how fast the tail swings round at the start.
 export const SLIDE={tight:.145,middle:.06,wide:.014,angle:[.34,.5,.68],kick:15,ease:5.5}
+// How fast full steering turns the path of a car in the air, in radians per second.
+const AIR=.5
 // The sharpest bend at full steering without a drift.
 const BEND=.082
 export const COGS=10,COG=.008
@@ -44,7 +46,7 @@ export function stickFor(bend){
 
 export function createKart({random=Math.random}={}){
  let course=-1,bot=false
- let drift=null,left=0,strength=0,span=1,held=false,hop=0,air=0,trick=0,jumped=false,draft=0,wake=0,flipped=0,start=null,stall=0,snap=0,still=0,room=0,falls=0,tall=0,stunt=1
+ let drift=null,left=0,strength=0,span=1,held=false,hop=0,air=0,trick=0,jumped=false,draft=0,wake=0,flipped=0,start=null,stall=0,snap=0,still=0,room=0,falls=0,tall=0,stunt=1,wish=0
  let news=[],pad=-1
  const say=(...row)=>{if(news.length<20)news.push(row)}
  function boost(seconds,power=1,why='boost'){
@@ -91,6 +93,7 @@ export function createKart({random=Math.random}={}){
      const button=!!(bot?c.slide:c.brake),press=button&&!held
      held=button
      const pace=hypot(sim.v.x,sim.v.z),top=sim.model.drive.high,grounded=sim.wheels.some(w=>w.load>0)
+     wish=clamp(c.steering||0,-1,1)
      if(lost){drift=null;hop=0;return {...c,brake:false}}
      if(press){
        if(this.airborne&&!grounded){if(!jumped){jumped=true;trick=TRICK
@@ -110,7 +113,7 @@ export function createKart({random=Math.random}={}){
        }else if(pace<top*.2||c.gas<0)drift=null
      }
      // Without a drift the button does nothing: nobody brakes by mistake.
-     if(drift)drift.stick=clamp(c.steering,-1,1)
+     if(drift)drift.stick=wish
      // A bike has to lean into the bend it is really going round.
      // In the air its front wheel comes back to the middle: landing on a turned one
      // throws it across the road.
@@ -140,6 +143,12 @@ export function createKart({random=Math.random}={}){
      if(v.y>13)v.y=13
      // The hop comes down fast, so the tires bite at once.
      if(hop&&!grounded)v.y-=13*dt
+     // ---- Steering in the air bends the flight a little.
+     if(!grounded&&air>.12&&!lost&&pace>5){
+       const turnBy=wish*AIR*dt,s=sin(turnBy),k=cos(turnBy),x=v.x,z=v.z
+       v.x=x*k+z*s;v.z=z*k-x*s
+       if(bike&&up.y>.3)q.premultiply(turn.setFromAxisAngle(UP,turnBy))
+     }
      // ---- Landing a trick
      if(grounded){
        if(air>.22&&!hop){

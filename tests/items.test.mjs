@@ -168,6 +168,14 @@ test('no hits before a stunt, after the flag, or twice in a row',()=>{
  u.hand(1,'mouse');u.of(0).safe=Infinity;u.use(1);u.step(1500);assert.equal(hits(),1)
 })
 
+test('a car that was hit again and again gets a longer rest each time, until it is forgotten',()=>{
+ const t=road(2),rests=[]
+ const hit=()=>{t.of(0).safe=0;t.items.cars.get(t.cars[0]).fx={};const n=t.news.length;t.hand(1,'horn');t.put(1,56);t.step();t.use(1);t.step();assert.ok(t.news.slice(n).some(e=>e[0]==='hit'));return t.of(0).safe}
+ for(let i=0;i<4;i++){const before=t.of(0).struck,safe=hit();rests.push(safe-t.of(0).struck);assert.ok(t.of(0).struck>before)}
+ assert.ok(rests[1]>rests[0]+1000&&rests[2]>rests[1]+1000&&rests[3]>=rests[2]);assert.ok(rests[3]<rests[0]+6100)
+ t.step(70000);const later=hit();assert.ok(Math.abs(later-t.of(0).struck-rests[0])<100)
+})
+
 // ---- What it does to a car -------------------------------------------------------------
 const flat=()=>0;flat.grip=()=>1
 function pad(index){
