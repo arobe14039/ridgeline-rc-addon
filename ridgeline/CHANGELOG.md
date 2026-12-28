@@ -1,6 +1,6 @@
 # Changelog
 
-## next
+## 1.116.2
 
 **Better for two on one keyboard, and for looking around on touch screens.**
 
