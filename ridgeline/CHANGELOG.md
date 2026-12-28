@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.221.0
+## 1.222.0
 
 **Two new offroad trials in the Kitchen, on a longer dinner table.**
 
@@ -8,6 +8,15 @@
 - The Big Cheese (Extreme): two steep climbs up red-waxed cheese, broken parmesan, a tipping pizza peel, a cheese ridge, coffee pots that bob up and down, a big jump and mozzarella that gives way.
 - Both have medals, checkpoints, ghosts, leaderboards, pins and menu entries, like the other trials.
 - The table now reaches all the way north. Look for the big cheese wheel, the steaming colander, the pasta machine and the flour with an egg in it.
+
+## 1.221.0
+
+**Summit 01 is gone**
+
+- Summit 01 is out of free roam, trials, races, the garage and the menus. Computer drivers no longer pick it either.
+- Tall Order takes its place: it is the first vehicle of a new player and always free. If you last drove Summit 01, the game opens with Tall Order.
+- Best times set with Summit 01 stay on the leaderboards. Their ghosts now look like Tall Order.
+- Your builds of all other vehicles stay as they were.
 
 ## 1.220.0
 

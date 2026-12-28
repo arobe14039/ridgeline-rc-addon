@@ -38,7 +38,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  const [UP,DOWN,LEFT,RIGHT,RB]=[12,13,14,15,5]
  await page.evaluate(()=>tick(2))
  // The finish screen of an offroad trial: retry, then finish again and leave.
- await page.evaluate(()=>{pick(0);enter('prospector')})
+ await page.evaluate(()=>{pick(13);enter('prospector')})
  assert.ok(await page.isVisible('#trialRetry + .dpad')&&await page.isVisible('#trialExit + .dpad'))
  await page.evaluate(()=>finish())
  const done=await page.evaluate(()=>[trialNote.textContent,trialTime.textContent])
@@ -55,7 +55,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  await page.evaluate(()=>finish())
  assert.equal((await press(RIGHT)).trial,false)
  assert.equal(await page.isVisible('#trial'),false)
- for(const vehicle of [0,1,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17]){
+ for(const vehicle of [1,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17]){
    await page.evaluate(i=>{cable(false);pick(i)},vehicle)
    const name='vehicle '+vehicle
    let r=await press(RIGHT)
@@ -86,7 +86,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  // One finger looks around. Another one that steers must not turn the camera.
  const turned=await page.evaluate(()=>{
    const canvas=screen_,send=(on,type,pointerId,clientX)=>on.dispatchEvent(new PointerEvent(type,{pointerId,clientX,clientY:200,pointerType:'touch',bubbles:true}))
-   pick(0);const from=facing(),list=[]
+   pick(13);const from=facing(),list=[]
    send(canvas,'pointerdown',21,800);send(canvas,'pointermove',21,790);list.push(facing()-from)
    send(document.body,'pointermove',22,100);send(document.body,'pointerup',22,100);list.push(facing()-from)
    send(canvas,'pointermove',21,780);list.push(facing()-from)
