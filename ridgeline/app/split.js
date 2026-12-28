@@ -51,11 +51,12 @@ export function localPlayers(resize,canJoin,key,release,flying,racing=()=>false)
      return
    }
    if(e.type==='keydown'&&(document.querySelector('dialog[open]')||body.classList.contains('editing')))return
-   const mapped=Object.hasOwn(bindings,k)
-   if(!mapped&&!['w','a','s','d',' ','g','c','r','shift'].includes(k)&&!(k==='e'&&racing()))return
+   // The right Shift key is player two's.
+   const right=e.code==='ShiftRight',mapped=right||Object.hasOwn(bindings,k)
+   if(!mapped&&!['w','a','s','d',' ','g','c','r','shift'].includes(k)&&!('eq'.includes(k)&&racing()))return
    e.preventDefault();e.stopImmediatePropagation()
    const target=mapped?(guest?local:frame?.contentWindow.localSeat):host
-   target?.key({key:mapped?bindings[k]:k,type:e.type,repeat:e.repeat,preventDefault(){}})
+   target?.key({key:mapped&&!right?bindings[k]:k,type:e.type,repeat:e.repeat,preventDefault(){}})
  }
  window.addEventListener('blur',()=>{host.release();frame?.contentWindow.localSeat?.release();release()})
  const pressed=g=>g.buttons[2]?.pressed

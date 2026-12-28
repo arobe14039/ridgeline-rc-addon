@@ -27,6 +27,7 @@ window.enter=id=>{startTrial(events.find(e=>e.id===id));tick(2);return trials.ac
 window.finish=()=>{const g=trials.event.gates;for(const n of g){sim.p.x=n.x-n.dx*.4;sim.p.y=n.y??sim.p.y;sim.p.z=n.z-n.dz*.4;trials.step(sim,null);sim.p.x=n.x+n.dx*.4;sim.p.z=n.z+n.dz*.4;trials.step(sim,null)}trials.draw(sim,.02,cam);return trials.next}
 window.first=()=>events.find(e=>e.course===course&&eligible(e,sim.model.body)).id
 window.where=()=>({x,z})
+window.facing=()=>orbit;window.screen_=gl.domElement
 window.starts=id=>events.find(e=>e.id===id).start
 window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return gl.domElement.toDataURL('image/jpeg',.9)}`
    await r.fulfill({response,body})
@@ -82,6 +83,17 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
    r=await press(RIGHT);assert.deepEqual(r.log,[],'right leaves the magnet alone')
    assert.deepEqual((await press(2)).log,['magnet'])
  }
+ // One finger looks around. Another one that steers must not turn the camera.
+ const turned=await page.evaluate(()=>{
+   const canvas=screen_,send=(on,type,pointerId,clientX)=>on.dispatchEvent(new PointerEvent(type,{pointerId,clientX,clientY:200,pointerType:'touch',bubbles:true}))
+   pick(0);const from=facing(),list=[]
+   send(canvas,'pointerdown',21,800);send(canvas,'pointermove',21,790);list.push(facing()-from)
+   send(document.body,'pointermove',22,100);send(document.body,'pointerup',22,100);list.push(facing()-from)
+   send(canvas,'pointermove',21,780);list.push(facing()-from)
+   send(canvas,'pointercancel',21,780);send(canvas,'pointermove',21,500);list.push(facing()-from)
+   return list
+ })
+ turned.forEach((angle,i)=>assert.ok(Math.abs(angle-[.08,.08,.16,.16][i])<1e-6,'the camera turned to '+turned))
  assert.deepEqual(errors,[])
  console.log('D-pad: retry, exit, rescue, winch and magnet do not clash in any vehicle')
  }finally{await b.close()}

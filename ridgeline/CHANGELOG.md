@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.117.0
+## 1.118.0
 
 **The Playroom is a real room now, in the same handmade look as the Kitchen and the Backyard.**
 
@@ -10,6 +10,24 @@
 - Four homemade cardboard jumps with blue tape and yellow arrows, two on the east side, one in the west and one in front of the door. They are not part of any timed race.
 - Two toy planes circle under the ceiling, and the wooden train has a proper engine.
 - Fixed: the headboard of the bed used to float at the far wall. It is on the bed now, and solid.
+
+## 1.117.1
+
+**Better for two on one keyboard, and for looking around on touch screens.**
+
+- On phones and tablets, you can drag the scenery to look around while you steer and drive. Before, the second thumb made the camera jump or let go of it.
+- In split screen on one keyboard, each player's menu lists the keys that work for them.
+- Player two can now bring the helicopter down and drive slowly with the right Shift key, switch the magnet with the slash key, and slow a plane down with Enter.
+- In split-screen races, Q always belongs to player one.
+
+## 1.117.0
+
+**Offroad trials are more fun to finish, and fairer.**
+
+- START and FINISH banners stand over every trial, made of what each map is made of.
+- The finish has confetti and a medal card that says what the next medal takes. Press X, or tap the button, to go straight to the next trial.
+- Checkpoint flags jump when you pass, and checkpoints and faults have their own sounds.
+- 27 obstacles are a little kinder, mostly first steps, steep ways down and a few boards that beat one vehicle nearly every time. The changed trials start with empty leaderboards.
 
 ## 1.116.1
 
