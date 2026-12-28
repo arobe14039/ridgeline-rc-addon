@@ -2,11 +2,11 @@
 // out of the way of the lanes, the runway, the rings and the winch points.
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {deckPosts,cartonJumps,giants,stations,labHeight,labRegion,washboard,quarter,quarterTop,tunnel,cones,createTrap} from '../ridgeline/app/lab.js'
+import {deckPosts,cartonJumps,giants,stations,labHeight,labRegion,washboard,quarter,quarterTop,tunnel,cones,createTrap,createJumps} from '../ridgeline/app/lab.js'
 import {solids,debris} from '../ridgeline/app/props.js'
 import {anchors} from '../ridgeline/app/shared.js'
 import {flights,runways,RUNWAY} from '../ridgeline/app/rings.js'
-import {Crawler} from '../ridgeline/app/physics.js'
+import {Crawler,STEP} from '../ridgeline/app/physics.js'
 import {fleet,vehicles} from '../ridgeline/app/models.js'
 import {tune} from '../ridgeline/app/tuning.js'
 const {abs,max,min,hypot}=Math
@@ -89,4 +89,28 @@ test("the crew's boxes stand at the back of the quarter pipe's deck",()=>{
    assert.ok(x-r>quarter.x0&&x+r<quarter.x1&&z-r>quarter.z+quarter.run,x+','+z)
    assert.equal(labHeight(x,z),quarterTop)
  }
+})
+
+test('the jump board measures from the last wheel up to the first wheel down',()=>{
+ const jumps=createJumps(),dt=1/60;let z=30
+ const roll=(seconds,v,air)=>{for(let t=0;t<seconds;t+=dt){z-=v*dt;jumps.step(dt,-45,z,air)}}
+ roll(1,8,false);assert.equal(jumps.shown.mode,'ready')
+ roll(.1,8,true);assert.equal(jumps.shown.mode,'ready','a bump is no jump');roll(.2,8,false);assert.equal(jumps.shown.mode,'ready')
+ roll(.6,8,true);assert.equal(jumps.shown.mode,'air');roll(.1,8,false)
+ assert.equal(jumps.shown.mode,'done');assert.ok(jumps.shown.record&&abs(jumps.shown.far-4.9)<.25,String(jumps.shown.far))
+ const first=jumps.shown.far
+ roll(.4,8,true);roll(.1,8,false);assert.equal(jumps.shown.far,first,'the hop after landing does not count')
+ roll(2,8,false);roll(.4,8,true);roll(.1,8,false);assert.ok(jumps.shown.far<first&&!jumps.shown.record&&jumps.shown.best===first)
+ roll(2,8,false);roll(.4,8,true);z=40;jumps.step(dt,20,z,true);assert.equal(jumps.shown.mode,'ready','a reset in the air is no jump')
+ jumps.step(dt,20,z,false);assert.equal(jumps.shown.best,first)
+ roll(2,.1,false);roll(1,.5,true);roll(.1,0,false);assert.notEqual(jumps.shown.mode,'done','tumbling on the spot is no jump')
+})
+test('a racer flies far off the first carton, and a crawler gets a jump off the second',()=>{
+ const leap=(id,x)=>{
+   const sim=new Crawler(labHeight,tune(vehicles.find(v=>v.id===id))),jumps=createJumps();sim.reset(x,47,0)
+   for(let i=0;i<6/STEP;i++){sim.step(1,0,false,false);if(i%3===0)jumps.step(3*STEP,sim.p.x,sim.p.z,!sim.wheels.some(w=>w.load))}
+   return jumps.shown.best
+ }
+ const far=leap('apex-27',-45),near=leap('summit-01',-25)
+ assert.ok(far>12&&far<30,String(far));assert.ok(near>1.5&&near<6,String(near))
 })

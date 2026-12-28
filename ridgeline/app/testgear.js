@@ -3,7 +3,7 @@
 // Shapes and places come from lab.js and props.js.
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import {washboard,quarter,quarterTop,tunnel,board,net,createTrap} from './lab.js'
+import {washboard,quarter,quarterTop,tunnel,board,jumpBoard,net,createTrap,createJumps} from './lab.js'
 import {debris} from './props.js'
 import {drawDebris} from './debris.js'
 import {speedText,speedUnit,lengthText,onSpeedUnit} from './units.js'
@@ -93,32 +93,56 @@ export function testGear({scene,mat,paint,rand,add,shade,strip,arrow,tape,yellow
    shade(x,z,W*2+3,long+3,.014)
  }
 
- // ---- The speed board over the end of the Brake lane --------------------------------------------------
- const canvas=document.createElement('canvas');canvas.width=640;canvas.height=384
- const screen=new T.CanvasTexture(canvas);screen.colorSpace=T.SRGBColorSpace;screen.anisotropy=4
- {
-   const {x,z,w,h,foot}=board,y=foot+h/2
+ // ---- Two boards of lamps: speed on the Brake lane, distance by the cardboard jumps -------------------
+ function lampBoard({x,z,w,h,foot},trim){
+   const canvas=document.createElement('canvas');canvas.width=640;canvas.height=384
+   const screen=new T.CanvasTexture(canvas),c=canvas.getContext('2d'),y=foot+h/2;screen.colorSpace=T.SRGBColorSpace;screen.anisotropy=4
    for(const s of [-2,2]){box(steel,x+s,(foot+h)/2,z,.26,foot+h,.26,.08);box(iron,x+s,.1,z,1.2,.2,1.6,.08)}
-   box(iron,x,y,z,w,h,.42,.14);box(paints[1],x,y+h/2+.12,z,w+.2,.24,.6,.08);box(paints[1],x,y-h/2-.02,z,w+.2,.18,.6,.08)
+   box(iron,x,y,z,w,h,.42,.14);box(trim,x,y+h/2+.12,z,w+.2,.24,.6,.08);box(trim,x,y-h/2-.02,z,w+.2,.18,.6,.08)
    // Lit by itself, so it reads the same on every graphics level.
    const glass=new T.Mesh(new T.PlaneGeometry(w-.36,(w-.36)*.6),new T.MeshBasicMaterial({map:screen,toneMapped:true}));glass.position.set(x,y,z+.225);scene.add(glass)
    shade(x,z,w+2,3,.014)
+   let wrote=''
+   // A title, a large value with its unit, a line below, and the color of both.
+   return (title,big,unit,lower,color)=>{
+     const key=[title,big,unit,lower].join('|');if(key===wrote)return
+     wrote=key;c.fillStyle='#17131a';c.fillRect(0,0,640,384)
+     c.textBaseline='middle';c.textAlign='center';c.fillStyle='#8f8596';c.font='800 34px sans-serif';c.fillText(title,320,40,600)
+     c.fillStyle=color;c.font='900 190px sans-serif'
+     if(!unit)c.fillText(big,320,170,600);else{c.textAlign='right';c.fillText(big,400,170,370);c.textAlign='left';c.font='900 64px sans-serif';c.fillText(unit,424,206,200)}
+     c.textAlign='center';c.font='900 58px sans-serif';c.fillText(lower,320,322,604)
+     // Rows of lamps rather than a smooth picture.
+     c.fillStyle='rgba(23,19,26,.34)';for(let i=0;i<384;i+=8)c.fillRect(0,i,640,2);for(let i=0;i<640;i+=8)c.fillRect(i,0,2,384)
+     screen.needsUpdate=true
+   }
  }
- const c=canvas.getContext('2d'),trap=createTrap();let wrote=''
+ const AMBER='#ffc24a',GREEN='#7fe39a',RED='#ff7a4f'
+ const speeds=lampBoard(board,paints[1]),trap=createTrap()
  function write(){
-   const {mode,speed,stop}=trap.shown,unit=speedUnit(),live=mode==='live',big=mode==='ready'?'GO':speedText(speed)
-   const lower=mode==='ready'?'BRAKE AT THE LINE':live?'BRAKE AT THE LINE':mode==='braking'?'STOP!':mode==='missed'?'NO STOP':'STOPPED IN '+lengthText(stop).toUpperCase()
-   const key=[big,lower,unit].join('|');if(key===wrote)return
-   wrote=key;c.fillStyle='#17131a';c.fillRect(0,0,640,384)
-   c.textBaseline='middle';c.textAlign='center';c.fillStyle='#8f8596';c.font='800 34px sans-serif';c.fillText(mode==='ready'?'BRAKE TEST':live?'SPEED':'SPEED OVER THE LINE',320,40,600)
-   c.fillStyle=mode==='done'?'#7fe39a':mode==='braking'||mode==='missed'?'#ff7a4f':'#ffc24a';c.font='900 190px sans-serif'
-   if(mode==='ready')c.fillText(big,320,170);else{c.textAlign='right';c.fillText(big,400,170,370);c.textAlign='left';c.font='900 64px sans-serif';c.fillText(unit,424,206,200)}
-   c.textAlign='center';c.font='900 58px sans-serif';c.fillText(lower,320,322,604)
-   // Rows of lamps rather than a smooth picture.
-   c.fillStyle='rgba(23,19,26,.34)';for(let i=0;i<384;i+=8)c.fillRect(0,i,640,2);for(let i=0;i<640;i+=8)c.fillRect(i,0,2,384)
-   screen.needsUpdate=true
+   const {mode,speed,stop}=trap.shown,live=mode==='live'
+   const lower=mode==='ready'||live?'BRAKE AT THE LINE':mode==='braking'?'STOP!':mode==='missed'?'NO STOP':'STOPPED IN '+lengthText(stop).toUpperCase()
+   if(mode==='ready')speeds('BRAKE TEST','GO','',lower,AMBER)
+   else speeds(live?'SPEED':'SPEED OVER THE LINE',speedText(speed),speedUnit(),lower,mode==='done'?GREEN:live?AMBER:RED)
  }
- onSpeedUnit(()=>{wrote='';write()})
+ const far=lampBoard(jumpBoard,paints[0]),KEY='ridgeline.jump'
+ let kept=0;try{kept=Math.max(0,+localStorage.getItem(KEY)||0)}catch{}
+ const jumps=createJumps(kept)
+ function measure(){
+   const {mode,far:d,best,record}=jumps.shown,[value,unit]=lengthText(d).toUpperCase().split(' ')
+   if(mode==='ready')far('JUMP DISTANCE','JUMP','',best?'BEST '+lengthText(best).toUpperCase():'HOW FAR CAN YOU GO?',AMBER)
+   else far(mode==='air'?'IN THE AIR':'LAST JUMP',value,unit,mode==='done'&&record?'NEW BEST!':'BEST '+lengthText(Math.max(best,mode==='air'?d:0)).toUpperCase(),mode==='done'?GREEN:AMBER)
+ }
+ // `movers` are the vehicles near; only your own says whether it is in the air.
+ function touch(dt,movers,answer){
+   const me=movers.find(m=>m.own&&m.air!==undefined);if(!me)return
+   const was=jumps.shown.mode;jumps.step(dt,me.p.x,me.p.z,me.air);measure()
+   if(was==='air'&&jumps.shown.mode==='done'&&jumps.shown.record){
+     try{localStorage.setItem(KEY,jumps.shown.best)}catch{}
+     answer.notify('Longest jump: '+lengthText(jumps.shown.best),me.p);answer.cheer(me.p)
+   }
+ }
+ onSpeedUnit(()=>{write();measure()})
+ measure()
 
  // ---- Loose things --------------------------------------------------------------------------------------
  const rubber=mat(0x2c2a31,{roughness:.85}),foam=[2,0,1,3].map(i=>mat(['#2f9a92','#e0a02e','#d9583a','#6f9f77'][i],{roughness:.95})),orange=mat(0xf0642a,{roughness:.55}),lids=[0,2,1,4].map(i=>paints[i])
@@ -135,5 +159,5 @@ export function testGear({scene,mat,paint,rand,add,shade,strip,arrow,tape,yellow
  }
  const props=drawDebris(scene,debris[3],spec=>models[spec.kind](spec))
  for(const s of debris[3])if(!s.lift||s.kind==='slick'&&s.lift<.5)shade(s.x,s.z,s.kind==='slick'?3.8:2.4,s.kind==='slick'?3.8:2.4,.014)
- return {props,update(dt,x,z){trap.step(dt,x,z);write()}}
+ return {props,touch,update(dt,x,z){trap.step(dt,x,z);write()}}
 }
