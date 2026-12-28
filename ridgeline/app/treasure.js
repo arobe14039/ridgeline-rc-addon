@@ -12,7 +12,7 @@ export const hidden=[
  // The Proving Ground: in the tunnel, up the quarter pipe, between the tins.
  [[56,42,1],[20,55.4],[-50,58],[47,-42],[-19,-32],[37,-20],[8,-51],[-12,24.5],[-60,-40],[58,58]],
  // The Backyard: the bog, the hilltop, the rocks, the canyon, behind the firewood.
- [[-60,20],[0,-78],[61,-14],[64,-80],[-90,-74],[80,71],[-80,50],[-20,97],[88,-22],[-86,-22]]
+ [[-60,20],[0,-78],[61,-14],[64,-80],[-90,-74],[80,71],[-80,50],[-22,97.8],[88,-22],[-86,-22]]
 ]
 export const COUNT=10
 // How high a nut floats, and how near a vehicle has to come.
