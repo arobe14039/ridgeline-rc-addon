@@ -1,9 +1,9 @@
 // Sound of the vehicle, the ground under it and the place around it.
-// See tools/build-rc-audio.py and tools/build-sounds.py for the sample banks.
+// See tools/build-*.py for the recordings.
 // Playback speed follows the simulation. Fixed filters model body resonances.
 import {hits} from './sounds/hits.js'
 import {clips} from './sounds/items.js'
-import {raceBand} from './music.js'
+import {raceSong,homeSong} from './music.js'
 import {groundAt} from './ground.js'
 import {choice,setChoice,cycle} from './menu.js'
 const {abs,min,max,hypot,random,sqrt,exp}=Math
@@ -40,6 +40,8 @@ const voices={
 const voiceOf=model=>voices[model.voice]??voices[model.road?'road':'crawler']
 const loops=['brushed','brushless','gears','rotor','helimotor','prop','servo','thumper','twostroke','scuff','slide','wind',...['dirt','grass','mud','water','wood','plastic','stone','carpet','paper'].map(n=>'roll-'+n)]
 
+const singles=['key-piano','key-bell','rush']
+
 // Decoded recordings, shared by every engine on one context.
 export function recordings(ctx,load){
  const buffers={}
@@ -50,6 +52,8 @@ export function recordings(ctx,load){
    return ready[name]=buffer
  }).catch(error=>console.warn('Sound '+name+' is missing',error))
  ready.marker={hits:0,items:0}
+ // A song takes some 25 MB once decoded, so it goes when another one plays.
+ ready.forget=name=>{delete buffers[name];delete ready[name]}
  return ready
 }
 // quiet leaves out the background of the place, for a second seat in the same one.
@@ -283,32 +287,24 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
    ready('vacuum');ready('clockwork')
    chasers[0](min(1,vacuum)*.6,.96+.05*vacuum);chasers[1](min(1,mouse)*.7,1)
  }
- // A toy piano: a short, bright note, by its number on a keyboard.
- function note(key,level=.16){
-   const now=ctx.currentTime,hz=440*2**((key-69)/12)
-   for(const [partial,part,length] of [[1,1,.9],[2.01,.35,.45],[5.4,.16,.12]]){
-     const voice=ctx.createOscillator(),env=ctx.createGain()
-     voice.frequency.value=hz*partial;voice.connect(env).connect(master)
-     env.gain.setValueAtTime(0,now);env.gain.linearRampToValueAtTime(level*part,now+.004);env.gain.exponentialRampToValueAtTime(.0001,now+length)
-     voice.start(now);voice.stop(now+length)
-   }
+ // One recording, played once at a chosen speed.
+ function single(name,level,rate=1,pan=0,target=master){
+   const buffer=ready[name]
+   if(!(buffer instanceof AudioBuffer)||ctx.state==='closed')return
+   const source=node('BufferSource',{buffer,playbackRate:rate}),gain=node('Gain',{gain:level})
+   if(pan&&ctx.createStereoPanner)chain(source,gain,node('StereoPanner',{pan}),target);else chain(source,gain,target)
+   source.start()
  }
- // Something big going past close by: air that swells, drops in pitch and is gone.
- let gust=null
- function rush(level=.2){
-   if(!gust){gust=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=gust.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
-   const now=ctx.currentTime,source=ctx.createBufferSource(),band=ctx.createBiquadFilter(),env=ctx.createGain()
-   source.buffer=gust;band.type='bandpass';band.Q.value=1.6
-   band.frequency.setValueAtTime(240,now);band.frequency.exponentialRampToValueAtTime(620,now+.24);band.frequency.exponentialRampToValueAtTime(170,now+.75)
-   env.gain.setValueAtTime(.0001,now);env.gain.exponentialRampToValueAtTime(level,now+.24);env.gain.exponentialRampToValueAtTime(.0001,now+.78)
-   source.connect(band).connect(env).connect(master);source.start(now);source.stop(now+.8)
- }
+ // The toy piano is recorded at middle C, 60 on a keyboard.
+ function note(key,level=.16){single('key-piano',level*1.4,2**((key-60)/12))}
+ // Something big going past close by.
+ function rush(level=.2){single('rush',level*.55,.95+random()*.1)}
  // With a pitch, the sound is a note and keeps to it.
  const item=(name,power,pan=0,pitch)=>{ready('items');strike('items',clips[name],name,power,pitch??1,pan,0,pitch!==undefined)}
  let band=null
  function music(level,course,last){
    if(quiet||!band&&!level)return
-   band??=raceBand(ctx,master);band.set(level,course,last)
+   band??=raceSong(ctx,master,ready);band.set(level,course,last)
  }
 
  // ---- Surroundings -----------------------------------------------------------------
@@ -369,18 +365,9 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
      if(n.pan&&cam){const e=cam.matrixWorld.elements;set(n.pan.pan,.75*(dx*e[0]+dz*e[2])/max(6,d),.12)}
    }
  }
- // One key of the toy piano, in half tones above middle C. Steel bars in a box,
- // or a brass bell: its hum lies below the note, its strike above.
+ // One key of the floor piano, in half tones above middle C, or a brass bell.
  function pling(key,loud=1,pan=0,bell=false){
-   if(quiet||ctx.state==='closed'||!(loud>.004))return
-   const f=261.63*2**(key/12),t=ctx.currentTime+.004,out=node('Gain',{gain:.2*loud})
-   if(ctx.createStereoPanner)chain(out,node('StereoPanner',{pan}),master);else chain(out,master)
-   for(const [times,part,long] of bell?[[.5,.5,4.6],[1,1,3.4],[1.19,.42,2.6],[1.5,.24,1.8],[2,.5,1.7],[2.74,.22,.8],[5.4,.1,.25]]:[[1,1,1.5],[2,.3,.8],[4,.22,.32],[6.3,.08,.09]]){
-     const bar=node('Oscillator'),gain=node('Gain',{gain:0})
-     bar.frequency.value=f*times
-     gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(part,t+.003);gain.gain.exponentialRampToValueAtTime(.0001,t+long)
-     chain(bar,gain,out);bar.start(t);bar.stop(t+long+.02)
-   }
+   if(!quiet&&loud>.004)single(bell?'key-bell':'key-piano',(bell?.36:.24)*loud,2**(key/12),pan)
  }
  // Keep race timing and rumble in sync with the existing cue calls.
  function tone(pitch,length){
@@ -396,7 +383,7 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
      hit('shift',.32,pitch/1150,0,.018)
    }
  }
- for(const name of ['hits',...loops])ready(name)
+ for(const name of ['hits',...loops,...singles])ready(name)
  // WebKit needs a source started synchronously within the tap, before
  // the recorded loops have finished decoding.
  function prime(){
@@ -411,55 +398,6 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
    running.clear();limiter.disconnect()
  }
  return {drive,knock,visit,near,pling,tone,note,item,rush,chase,music,prime,stop,volume:v=>set(master.gain,v,.03)}
-}
-
-// A slow eight-bar phrase. Schedule against the audio clock so the camera
-// tour and course loads don't determine the timing of individual notes.
-export function homeTheme(ctx){
- const chords=[
-   [38,57,61,66,69],[33,56,59,64,73],[35,54,57,62,69],[31,54,57,62,71],
-   [38,57,61,66,76],[33,56,59,64,73],[31,54,57,62,71],[33,55,59,62,69]
- ]
- const bus=ctx.createGain()
- bus.gain.value=0
- bus.connect(ctx.destination)
- // Soft electric keys with a short, quiet overtone.
- function key(note,time,level,length){
-   const hz=440*2**((note-69)/12)
-   for(const partial of [1,2]){
-     const voice=ctx.createOscillator(),env=ctx.createGain()
-     voice.frequency.value=hz*partial
-     voice.connect(env).connect(bus)
-     const end=time+length/partial
-     env.gain.setValueAtTime(0,time)
-     env.gain.linearRampToValueAtTime(level/(partial===1?1:7),time+.065)
-     env.gain.exponentialRampToValueAtTime(.00001,end)
-     voice.start(time);voice.stop(end)
-   }
- }
- let next=0,step=0,timer=null
- function fill(){
-   const now=ctx.currentTime
-   if(next<now)next=now+.04
-   while(next<now+1.2){
-     const bar=Math.floor(step/8),beat=step%8,c=chords[bar]
-     if(!beat){
-       key(c[0],next,.042,5)
-       for(let i=1;i<=3;i++)key(c[i],next+i*.035,.021,4.8)
-     }
-     if(beat===3||beat===6||(beat===5&&bar%2===0)){
-       key(beat===3?c[4]:beat===5?c[3]+12:c[2]+12,next,.019,2.8)
-     }
-     next+=.45
-     step=(step+1)%64
-   }
- }
- return (playing,level=1)=>{
-   bus.gain.setTargetAtTime(playing?level:0,ctx.currentTime,playing ? .45 : .08)
-   if(playing===(timer!==null))return
-   if(playing){fill();timer=setInterval(fill,350)}
-   else{clearInterval(timer);timer=null}
- }
 }
 
 export function createSound(){
@@ -523,7 +461,7 @@ export function createSound(){
        discard()
        ctx=new Audio();ready=recordings(ctx,load)
        seats.forEach(seat)
-       if(document.body.classList.contains('home'))theme=homeTheme(ctx)
+       if(document.body.classList.contains('home'))theme=homeSong(ctx,ready)
        volume()
      }
      if(ctx.state!=='running')ctx.resume().catch(()=>{})
@@ -607,12 +545,9 @@ export function createSound(){
      unlock(e)
      if(!ctx||!enabled)return
      // The settings menu mutes the driving mixer, so audition separately.
-     const voice=ctx.createOscillator(),level=ctx.createGain(),t=ctx.currentTime
-     voice.connect(level);level.connect(ctx.destination)
-     level.gain.setValueAtTime(0,t)
-     level.gain.linearRampToValueAtTime(.09,t+.015)
-     level.gain.exponentialRampToValueAtTime(.0001,t+.55)
-     voice.start(t);voice.stop(t+.56)
+     const voice=ctx.createBufferSource(),level=ctx.createGain()
+     level.gain.value=.4;voice.connect(level);level.connect(ctx.destination)
+     ready('key-piano').then(buffer=>{if(buffer){voice.buffer=buffer;voice.start()}})
    },{id:'testSound'})
    const label=()=>{
      b.disabled=!Audio
@@ -625,7 +560,7 @@ export function createSound(){
    for(const old of labels.keys())if(!old.isConnected)labels.delete(old)
    label();container.append(b,level,songs,test);labels.set(b,label)
  }
- if(Audio&&enabled)for(const name of ['hits',...loops])load(name).catch(()=>{})
+ if(Audio&&enabled)for(const name of ['hits',...loops,...singles])load(name).catch(()=>{})
  // state: {low, course, dt, impact, hit, loaded, attached}. impact is how hard
  // the ground pushed back, hit is the closing speed against something upright.
  const heard=s=>enabled&&!s.paused&&!document.hidden&&ctx?.state==='running'?s.mixer:null

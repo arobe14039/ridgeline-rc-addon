@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.170.0
+
+**Real music and real places.**
+
+- New race music: a different free song for the Kitchen, the Backyard, Red Rock and the Playroom. It still speeds up on the last lap.
+- New music on the start screen.
+- The background of every course is now a recording of a real place: desert wind, a garden, a kitchen, a quiet room and a workshop.
+- The floor piano is a real toy piano, and the summit bells are a real brass handbell.
+- The sprinkler, cicadas, music box, radio, toy train and marble run are recordings of the real thing.
+- Sliding tires are now a recording of real squealing tires.
+- The mystery box has its earlier sound back.
+- Engines, motors and rolling tires sound the same as before.
+
 ## 1.169.0
 
 **Fallen trees and the campfire on Red Rock Pass are really there.**
