@@ -48,7 +48,7 @@ let real=performance.now();setInterval(()=>{const now=performance.now();let n=Ma
  const text=(page,s)=>page.textContent(s)
  try{
  const ann=await open('Ann')
- await ann.click('[data-key=cup2]')
+ await ann.click('[data-key=cup1]')
  await ann.waitForSelector('[data-key=car10]')
  await ann.waitForFunction(()=>state().selection===5)
  assert.equal(await ann.locator('.rtracks li').count(),5);assert.match(await text(ann,'.rcar h3'),/plane/)
@@ -84,7 +84,7 @@ let real=performance.now();setInterval(()=>{const now=performance.now();let n=Ma
      await ann.waitForFunction(()=>state().wreck>0);await ann.waitForFunction(()=>!state().wreck&&state().air)
      await ann.evaluate(()=>{window.autopilot=true;lose()})
    }
-   for(const n of [6,9,12]){await ann.waitForFunction(n=>state().passed>=n,n);await shot(ann,'race-'+s.course+'-'+n)}
+   for(const n of [3,5,7]){await ann.waitForFunction(n=>state().passed>=n,n);await shot(ann,'race-'+s.course+'-'+n)}
    await ann.waitForFunction(()=>/win|place/.test(document.querySelector('#raceCall').textContent),null,{timeout:180000})
    console.log('Course',s.course,await text(ann,'#raceCall'),await text(ann,'#raceTime'))
    await shot(ann,'finish-'+s.course)

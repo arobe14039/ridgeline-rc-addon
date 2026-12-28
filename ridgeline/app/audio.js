@@ -40,7 +40,7 @@ const voices={
 const voiceOf=model=>voices[model.voice]??voices[model.road?'road':'crawler']
 const loops=['brushed','brushless','gears','rotor','helimotor','prop','servo','thumper','twostroke','scuff','slide','wind',...['dirt','grass','mud','water','wood','plastic','stone','carpet','paper'].map(n=>'roll-'+n)]
 
-const singles=['key-piano','key-bell','rush']
+const singles=['key-piano','key-bell','rush','mudin-1','mudin-2','mudin-3']
 
 // Decoded recordings, shared by every engine on one context.
 export function recordings(ctx,load){
@@ -112,7 +112,7 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
  function crumb(name,power,pan){
    const buffer=ready['roll-'+name]
    if(!buffer||!(power>.01))return
-   const now=ctx.currentTime,length=.05+random()*.09
+   const now=ctx.currentTime,length=name==='mud'?.2+random()*.2:.05+random()*.09
    const source=node('BufferSource',{buffer,playbackRate:.75+random()*.5}),gain=node('Gain',{gain:0})
    gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(power,now+.004);gain.gain.exponentialRampToValueAtTime(.0008,now+length)
    chain(source,gain,panned(pan));source.start(now,PAD+random()*(buffer.duration-PAD*2-.2),length+.1)
@@ -131,11 +131,14 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
  const rotor=loop('rotor'),helimotor=loop('helimotor'),prop=loop('prop')
  const rolls={}
  let before=null,steer=0,gear,body='',lastHit=-9,lastLand=-9,lastTick=0,air=0,cog=0,lengths=[],travelled=0,next=.3,depth=0,wrecked=false,loaded=false,attached=false
- let ground='dirt',groundClock=0,flutter=0
+ let ground='dirt',groundClock=0,flutter=0,lastPlunge=-9,plunge=0
+ // Wheels plunge into mud: a different one of three recordings each time.
+ const splat=power=>{plunge=plunge%3+1;single('mudin-'+plunge,power,.94+random()*.12,random()*.4-.2)}
  function land(power,speed){
    const now=ctx.currentTime
    if(power<.05||now-lastLand<.13)return
    lastLand=now
+   if(ground==='mud'){splat(power*.7);return}
    const [a,b]=surfaces[ground]??surfaces.dirt
    hit(a,power,.95-.2*power);hit(b,power*.7,.9,0,.006)
    // Shocks bottom out and the body rattles on its posts.
@@ -160,7 +163,7 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
    rolls[ground]??=loop('roll-'+ground)
    for(const [name,voice] of Object.entries(rolls)){
      const on=name===ground
-     voice(on?level*width*(loose.has(name)?1.15:.9):0,.62+.6*unit(speed/14),1100+speed*900,.07)
+     voice(on?level*width*(name==='mud'?2.7:loose.has(name)?1.15:.9):0,.62+.6*unit(speed/14),1100+speed*900,.07)
    }
    travelled+=(speed+slip*.5)*contact*dt
    if(travelled>next){
@@ -205,7 +208,7 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
    const slip=max(0,...s.wheels.map(w=>w.load?w.slip:0))
    tires(speed,contact,slip,dt)
    const skid=unit((slip-.5)*.24)*contact,soft=loose.has(ground)
-   slide(soft?skid*(ground==='grass'?.2:.34):0,.75+.35*unit(slip/9),1800+slip*900,.05)
+   slide(soft?skid*(ground==='grass'?.2:ground==='mud'?0:.34):0,.75+.35*unit(slip/9),1800+slip*900,.05)
    const squeal={wood:1,plastic:1,stone:.8,paper:.35,carpet:.12}[ground]??0
    scuff(skid*squeal*(kind==='road'?.42:.22),(kind==='road'?1:.72)+.22*unit(slip/8),1500+slip*700,.035)
    wind(unit((speed-7)/22)*.16,.8+speed*.02,900+speed*120,.15)
@@ -228,7 +231,11 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
      if(impact>.25)land(unit(impact*(flown>.12?.3:.17)))
    }
    const deep=s.depth??0
-   if(deep>.05&&deep-depth>.03&&speed>1)hit(s.mud>0?'squish':'splash',unit(speed*.09)*.8,.8,random()*.6-.3)
+   // Once per plunge: a wheel goes on sinking for many frames.
+   if(deep>.05&&deep-depth>.03&&speed>1&&ctx.currentTime>lastPlunge+.65){
+     lastPlunge=ctx.currentTime
+     if(s.mud>0)splat(min(1.3,.5+speed*.12));else hit('splash',unit(speed*.09)*.8,.8,random()*.6-.3)
+   }
    depth+=(deep-depth)*min(1,dt*5)
  }
  function helicopter(s,{loaded:carrying},dt){

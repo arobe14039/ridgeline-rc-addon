@@ -18,7 +18,7 @@ test('the Wrangler has the real SCX30 proportions beside an unchanged CJ-7',()=>
  // 2.75 in over the tires.
  assert.ok(Math.abs((wrangler.track+wrangler.width)/mm-70)<.5)
  for(const e of events)assert.equal(eligible(e,'wrangler'),!e.ring)
- const cup=cups.find(c=>c.name==='Truck Cup')
+ const cup=cups.find(c=>c.name==='Race Circuit')
  assert.ok(cup.cars.includes(11)&&cup.cars.includes(1))
 })
 test('the Wrangler corners flat out upright, keeps pace with the trucks and stops',()=>{
