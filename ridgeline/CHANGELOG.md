@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.250.0
+
+**Black Gold and Boiling Point are harder**, as their labels promise.
+
+- Boiling Point: narrower bends, uneven stones after the tippy one, a ledge at the top of the first climb and a sharp crest after the geyser lift.
+- Black Gold: narrower bends, a steeper pump beam and taller tin sheets and pipes.
+- The last way down starts more gently on both. Their medal times and leaderboards start fresh.
+
 ## 1.249.0
 
 - The rods of the Pizza Run banner no longer cover the edges of its cloth.
