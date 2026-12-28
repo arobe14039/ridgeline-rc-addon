@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.1
+
+**Fences and walls you can bump into.**
+
+- The Backyard's fence and the furniture round the Playroom are solid. Driving into them no longer puts you back on the course.
+- A ball that already lies in the soccer net does not count as a new goal when somebody nudges it.
+- Two players on one screen share the soccer board, and it switches between feet and meters with your setting.
+
 ## 1.133.0
 
 **Soccer in the Backyard.**
