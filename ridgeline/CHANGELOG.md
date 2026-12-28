@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.179.0
+
+**A real RC car motor**
+
+- Every car, truck, ATV and dirt bike has a new motor sound. It is cut from a recording of a real RC car, with a soft whine that rises a little as you speed up.
+- It gets quieter once you are up to speed, so long stretches at full throttle are easier on the ears.
+- The planes and the helicopter sound the same as before.
+
 ## 1.178.0
 
 **Nothing turns to glass in front of the camera any more**, the first step of a round over every model in the game

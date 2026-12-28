@@ -582,7 +582,7 @@ On iPad, tap the game once after opening it from the Home Screen. In **Settings 
 
 Sound starts after a click, tap or key press. Browsers do not count controller buttons, so when you play with a controller alone the game asks you to click or press any key once. To skip that in Chrome or Edge, open the site settings from the icon beside the address and set Sound or Media autoplay to Allow. Settings has a Sound switch, saved in this browser. Sound pauses in menus and the garage.
 
-- Motors: the trail trucks have brushed motors with audible gears, the Apex and the MG Midget smoother brushless ones. Pitch follows the real motor speed, so gearing and motor upgrades change it, and a motor under load growls. The Sportsman has a four-stroke engine that idles at a stop and revs ahead of its belt drive. Tall Order and Dust Baron 52 have a big V8, Clay Comet 14 and Cragjack 4 a higher-revving small one.
+- Motors: every land vehicle has the same electric RC motor, a soft whine inside light gear and wheel noise. Pitch follows the real motor speed, so gearing and motor upgrades change it. It is loudest while you speed up and settles to a quieter hum at speed.
 - Tires sound different on dirt, rock, grass, mud, water, wood, paper, plastic track and carpet, and when they slide.
 - Landings, crashes and loose objects use recordings of real wood, plastic, tin, glass, stone and more.
 - The helicopter has blade slap and gear whine. The plane has propeller snarl and wind that build with speed.
@@ -592,7 +592,7 @@ Bubble wrap and the race items are public domain (CC0) recordings of real things
 
 The music, the background of each course, the sliding tires, the mud, the floor piano, the summit bells and sounds that belong to one place are CC0 recordings too. The songs are by Zane Little Music, LushoGames and Joth. The [source list](../tools/place-recordings.json) names every one, and `tools/build-places-and-music.py` cuts them into loops, and `tools/build-mud.py` makes the mud.
 
-The recordings are public domain (CC0), by [Kenney](https://kenney.nl) and authors on OpenGameArt and Freesound. Electric motor, gear, steering and aircraft loops use seven [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) recordings. The [source list](../tools/rc-recordings.json) includes authors, original pages, download links and SHA-256 checksums. `tools/build-rc-audio.py` filters, blends and loops those recordings. `tools/build-sounds.py` makes the combustion engines, tire rumble, impacts, fire, water and crickets.
+The recordings are public domain (CC0), by [Kenney](https://kenney.nl) and authors on OpenGameArt and Freesound. Motor, gear, steering and aircraft loops use six [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) recordings. The [source list](../tools/rc-recordings.json) includes authors, original pages, download links and SHA-256 checksums. `tools/build-motor.py` makes the motor from a real RC car and adds its whine, and `tools/build-rc-audio.py` filters, blends and loops the rest. `tools/build-sounds.py` makes the tire rumble, impacts, fire, water and crickets.
 
 ## Controller rumble
 
