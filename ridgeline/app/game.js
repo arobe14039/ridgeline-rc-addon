@@ -209,15 +209,17 @@ function applyGraphics(next){
  const note=$('graphicsNote')
  if(note)note.textContent=noteOf(picked)
 }
+// The garage, once it exists: the level can change in another tab while this page loads.
+let bench=null
 function changeLevel(next){
  preset=next;quality=levels[next];governor.reset()
  sentinel.mark(preset)
  applyGlobals(gl,quality)
- limitTextures(gl,textureLimit(),[scene,builder.scene]);choosePictures()
+ limitTextures(gl,textureLimit(),bench?[scene,builder.scene]:[scene]);choosePictures()
  if(quality.taps)pipeline.sampling(quality.taps)
  else pipeline.release()
  applyScene(scene,quality)
- if(!garage.openNow)resize()
+ if(!bench?.openNow)resize()
 }
 function setGraphics(next){
  picked=next
@@ -231,7 +233,7 @@ addEventListener('storage',e=>{
  applyGraphics(picked==='auto'?autoLevel:picked)
 })
 addEventListener('keydown',e=>{
- if(!run&&e.key==='F8'&&!e.repeat&&!garage.openNow){e.preventDefault();nextGraphics();rescue.notify('Graphics · '+(picked==='auto'?'Auto, '+quality.name:quality.name))}
+ if(bench&&!run&&e.key==='F8'&&!e.repeat&&!garage.openNow){e.preventDefault();nextGraphics();rescue.notify('Graphics · '+(picked==='auto'?'Auto, '+quality.name:quality.name))}
 })
 const {sin,cos,PI,abs,atan2,hypot,min,max,floor}=Math,V=T.Vector3
 let seed=432
@@ -670,6 +672,7 @@ gl.domElement.addEventListener('webglcontextlost',()=>{
    },10000)
  },400)
 })
+bench=garage
 gl.domElement.addEventListener('webglcontextrestored',()=>{
  clearTimeout(lostTimer);lostTimer=null
  if(lostCover){lostCover=false;cover.progress(1);cover.hide()}

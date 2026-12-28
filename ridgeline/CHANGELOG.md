@@ -9,6 +9,7 @@
 - When the browser does not know the buttons of a controller, the game says so instead of doing nothing.
 - The keyboard shortcut for flight controls closes the map first, instead of opening the menu on top of it.
 - The medal overview grows with the text size and with large screens, like the rest of the menu.
+- Player two's half, or a second tab, no longer trips over a graphics change made while it is still loading.
 - A key let go in the race lobby no longer counts as held.
 
 ## 1.154.0
