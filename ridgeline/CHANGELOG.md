@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.132.1
+
+**Solid is solid.**
+
+- Large posts, rocks and pots push back as soon as a vehicle touches them. Before, a vehicle could sink into the side of some of them first, above all in the Backyard.
+- Tires make rings in the Backyard's water again after you leave the course and come back.
+- The barrier round the Proving Ground is solid. You bump into it instead of being put back on the course.
+
 ## 1.132.0
 
 **The Proving Ground is now an RC builder's garage.**

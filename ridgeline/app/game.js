@@ -15,7 +15,7 @@ import {diagnostics,routes as benchmarks} from './metrics.js'
 import {driver as testDriver} from './benchmark.js'
 import {guest,localPlayers,keyName,shortcut} from './split.js'
 import {createRescue} from './rescue.js'
-import {solids,solidField} from './props.js'
+import {solids,solidField,fence} from './props.js'
 import {createDebris} from './debris.js'
 import {diffNames} from './drivetrain.js'
 import {createSound} from './audio.js'
@@ -2176,7 +2176,7 @@ function frame(now){
      if(karting&&!things.effects.flying)kart.after(sim,STEP,{riding:stunts.riding,lost:things.effects.lost,others:slips,c:{gas,steering,airPitch,airRoll},height:terrainHeight})
    }
    if(!stunts.riding&&!lead&&!(karting&&things.effects.flying)){
-     const hit=max(fixed.bump(sim,stages[course]?.train),course===3||course===1&&!rescue.live?0:rescue.shove(sim,STEP))
+     const hit=max(fixed.bump(sim,stages[course]?.train),course===3?fence(sim,extent-1.7,1.4):0,course===3||course===1&&!rescue.live?0:rescue.shove(sim,STEP))
      struck=max(struck,hit)
      // A plane breaks on a post at speed and stops against it while taxiing.
      if(hit&&winged()&&!sim.wreck){if(hit>4)crash(sim);else if(!sim.air&&hit>.2)sim.pace=0}
@@ -2206,7 +2206,7 @@ function frame(now){
    const back=trials.step(sim,rescue.attached)
    if(back){teleport(back,true);break}
    if(run&&ticks>=90*180)break
-   if(!lead&&!winged()&&(course>4?raceCourses[course].layout.outside(x,z):course===4?offYard(x,z,.8):course===2?offRoom(x,z,.6):course===1?offTable(x,z,.55):course?max(abs(x),abs(z))>extent-3:offWorld(x,z,3))){backOff();recover();break}
+   if(!lead&&!winged()&&(course>4?raceCourses[course].layout.outside(x,z):course===4?offYard(x,z,.8):course===2?offRoom(x,z,.6):course===1?offTable(x,z,.55):course?max(abs(x),abs(z))>extent:offWorld(x,z,3))){backOff();recover();break}
  }
  const physicsMs=performance.now()-stepStart
  truth=stepStart-accumulator*1000

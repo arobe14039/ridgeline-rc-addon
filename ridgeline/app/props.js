@@ -230,10 +230,33 @@ export function strike(rig,hit,mass=Infinity,bounce=.18,vx=0,vz=0){
  if(spin)omega.y+=lever*j*spin
  return closing*share/model.mass
 }
+// The barrier round a square course, `half` from the middle to its inner face.
+// It holds every corner of a vehicle that is not above it. Returns the hit.
+export function fence(rig,half,top){
+ const b=outline(rig.model),{p}=rig,c=cos(rig.yaw),s=sin(rig.yaw)
+ const flip=rig.q.x**2+rig.q.z**2>.5
+ if(p.y+(flip?-b.high:b.low)>top-.12)return 0
+ let hard=0
+ for(const [nx,nz] of [[-1,0],[1,0],[0,-1],[0,1]]){
+   let depth=0,rx=0,rz=0
+   for(const u of [-b.w,b.w])for(const w of [-b.front,b.rear]){
+     const x=u*c+w*s,z=w*c-u*s,over=-(p.x+x)*nx-(p.z+z)*nz-half
+     // Two corners at once are a flat side: the hit goes through its middle.
+     if(over>depth+.02){depth=over;rx=x;rz=z}
+     else if(depth&&over>depth-.02){rx=(rx+x)/2;rz=(rz+z)/2}
+   }
+   // Whoever landed outside is not pulled through.
+   if(depth<=0||depth>2.5)continue
+   p.x+=nx*depth;p.z+=nz*depth
+   hard=max(hard,strike(rig,{nx,nz,depth,rx,rz}))
+ }
+ return hard
+}
 const CELL=8
 export function solidField(list){
  const bins=new Map(),key=(i,j)=>(i+64)*256+j+64
- for(const o of list)for(let i=floor((o.x-4)/CELL);i<=floor((o.x+4)/CELL);i++)for(let j=floor((o.z-4)/CELL);j<=floor((o.z+4)/CELL);j++){
+ // A vehicle can touch a thick post with its center well outside it.
+ for(const o of list)for(let r=max(4,o.r+2.6),i=floor((o.x-r)/CELL);i<=floor((o.x+r)/CELL);i++)for(let j=floor((o.z-r)/CELL);j<=floor((o.z+r)/CELL);j++){
    const k=key(i,j)
    if(!bins.has(k))bins.set(k,[])
    bins.get(k).push(o)
