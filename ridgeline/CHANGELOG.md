@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.164.0
+
+**Your lap times, in the race.**
+
+- At the end of each lap in a race you see how long it took, and whether it was your best lap of that race.
+
+
 ## 1.163.0
 
 **How far can you jump?**
