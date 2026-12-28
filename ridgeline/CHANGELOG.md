@@ -1,5 +1,43 @@
 # Changelog
 
+## 1.198.0
+
+**Groundwork for livelier race tracks**
+
+- Race tracks can now have trains that cross in front of you, things that swing over the road or come along it, and spouts that burst after a warning. The first ones arrive with the next track updates.
+- A spout can throw your car into the air, high enough for a stunt. It costs no speed and no nuts.
+- Computer drivers see things that come towards them or drive ahead of them, and steer around them.
+
+## 1.197.0
+
+**The Playroom: the last glass boxes are gone**
+
+- Vehicles fit under the raised race track wherever there is room for them. Before, the air below it was a wall.
+- The skateboard is new: a deck of seven layers with softly bent ends, real trucks and round wheels. You can drive around its rounded nose and tail.
+- The little houses on the rug have proper roofs of overlapping boards, with a ridge and a chimney, and you can land on them.
+- Crayons have a paper sleeve and a worn tip.
+- The bear on the bed, the headboard, the marble run and the board of the floor piano now stop you exactly where you see them.
+- The open slot behind the drawers in the corner of the room is closed, and knobs, jars and plant pots are properly round.
+
+## 1.196.2
+
+- Groundwork for larger maps: a map can have a second time trial track with its own best times and ghosts, and more than three offroad trials. Saved times are kept.
+
+## 1.196.1
+
+**Getting ready for larger maps.** Nothing changes in the game yet.
+
+- The map can be drawn for a course that reaches further to one side than to the other.
+- Course edges can be uneven, and a course can have solid walls inside with gaps to drive through.
+
+## 1.196.0
+
+**Livelier vehicles everywhere**
+
+- The body movement from races is now in free roam, time trials and offroad trials too. Vehicles lean out of bends, squat when you accelerate, dive when you brake and dip once on a landing, and the antenna whips along. Other players' vehicles do the same.
+- Slow rock crawling stays calm, and the wheels stay where they are on the ground.
+- It only changes how vehicles look, not how they drive. The power slide stays in races.
+
 ## 1.195.0
 
 **Races: a longer climb to top speed, and parts you can feel.**
@@ -57,7 +95,6 @@
 **Parked on the podium.**
 
 - At the end of a cup the wheels of the best three cars stand still, and so do the propellers of the planes.
-
 
 ## 1.188.0
 
@@ -283,7 +320,6 @@
 
 - At the end of each lap in a race you see how long it took, and whether it was your best lap of that race.
 
-
 ## 1.163.0
 
 **How far can you jump?**
@@ -314,7 +350,6 @@
 **The last lap is a party.**
 
 - On the last lap of the Kitchen, Backyard, Red Rock and Playroom race tracks the crowds throw colored paper over the road as you drive past, at every stand once.
-
 
 ## 1.159.0
 
@@ -372,8 +407,6 @@
 - The oranges, robot mowers, tumbleweeds and tin robots that cross the race tracks can be heard as you come near, on the side they come from. They are red dots on the small map.
 - Backyard Supercross: a row of nodding sunflowers in clay pots outside Flowerpot Bend, and supper on a smoking grill beside the Decking.
 - Red Rock Canyon Run: eagles circle over their nest on a needle of rock at Eagle Bend, and the waterfall falls in white strands instead of one flat sheet.
-
-
 
 ## 1.153.0
 
