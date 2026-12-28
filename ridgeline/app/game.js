@@ -256,6 +256,7 @@ let level=Infinity
 const terrainHeight=(x,z,y=level,head)=>course?rescue.height(x,z,y,head):rockHeight(x,z,y,head)
 terrainHeight.roof=(x,z,y,head)=>(course?stages[course]?.height:rockHeight)?.roof?.(x,z,y,head)??Infinity
 terrainHeight.grip=(x,z)=>course?stages[course].height.grip(x,z):rockHeight.grip(x,z)
+terrainHeight.flow=(x,z,y)=>(course?stages[course]?.height:rockHeight)?.flow?.(x,z,y)
 let ringBells,rockHeight,rockFloor,trialScene,enliven,sun,weather,kitchen,playroom,rally
 const details=[]
 // The plane also lands on the desk, and falls off the kitchen counter.

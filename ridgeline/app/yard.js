@@ -533,7 +533,7 @@ export function* yardSteps(data){
  }
  const ground=heightField(grid,yardCells,yardCells,-yardExtent,-yardExtent)
  const height=(x,z,y,head)=>max(ground(x,z),stackAt(x,z,y,head))
- height.grip=yardGrip;height.roof=roof
+ height.grip=yardGrip;height.roof=roof;height.flow=byCourse[4].flow
  height.ground=ground
  return {height,grid}
 }
