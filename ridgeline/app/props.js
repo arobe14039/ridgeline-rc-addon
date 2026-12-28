@@ -6,7 +6,7 @@ import {runSpans,lodgers,garage} from './playthings.js'
 import {archPosts} from './landmarks.js'
 import {noseOf,tailOf} from './tuning.js'
 import {anchors} from './shared.js'
-import {cupPath,jars,cookies,windmills,scoop,dominoes} from './tabletop.js'
+import {cupPath,jars,cookies,windmills,scoop,dominoes,sugar,SUGAR} from './tabletop.js'
 import {runways,RUNWAY} from './rings.js'
 import {byCourse,beside as offTrial} from './stages.js'
 import {rallyPath,rallyPosts,rallyGap,beside as lateral} from './rally.js'
@@ -55,7 +55,8 @@ const kitchen=[
  ...looseFruit.map(([kind,x,z],i)=>({kind,scan:true,x,z,turn:i*1.7,size:fruitSize[kind],lift:fruitSize[kind],mass:.12,core:0,friction:.6,shapes:[['sphere',[fruitSize[kind]],[0,0,0]]]})),
  ...larder,...eggs,
  // They stand up again by themselves, `again` seconds after everybody has left.
- ...dominoes.map(([x,z,h,turn],i)=>({kind:'domino',x,z,turn,tint:i%5,h,w:h*.52,d:h*.17,again:20,mass:.03*h**3*.35,core:0,friction:.25,shapes:[['box',[h*.26,h/2,h*.085],[0,h/2,0]]]}))
+ ...dominoes.map(([x,z,h,turn],i)=>({kind:'domino',x,z,turn,tint:i%5,h,w:h*.52,d:h*.17,again:20,mass:.03*h**3*.35,core:0,friction:.25,shapes:[['box',[h*.26,h/2,h*.085],[0,h/2,0]]]})),
+ ...sugar.map(([x,z,lift,turn])=>({kind:'sugar',x,z,lift,turn,again:20,mass:.045,core:0,friction:.55,shapes:[['box',[SUGAR/2-.01,SUGAR/2-.005,SUGAR/2-.01],[0,SUGAR/2,0]]]}))
 ]
 const playroom=[
  ...cones.map(([x,z])=>cone(x,z,1.5,'bigcone')),
@@ -292,7 +293,7 @@ export function solidField(list){
      const hit=overlap(rig,o.x,o.z,o.r,o.y0,o.y1)
      if(!hit)return
      rig.p.x+=hit.nx*hit.depth;rig.p.z+=hit.nz*hit.depth
-     hard=max(hard,strike(rig,hit))
+     hard=max(hard,strike(rig,hit,o.mass,.18,o.vx,o.vz))
    }
    near(rig.p.x,rig.p.z)?.forEach(test)
    moving?.forEach(test)

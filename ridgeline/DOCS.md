@@ -74,7 +74,7 @@ Cars, trucks and the KDX200 have parts of their own, six for each reel with the 
 
 Press **Lock it in**, then **Ready**. **Change parts** in the lobby opens the builder again. The host can use **Start now** once every driver has locked in a car. Someone who has not picked one for 45 seconds is marked **Away?** and no longer holds up the start: they race in a factory car. Changing cups resets everyone's choices. The build lasts for the cup, and your last build of each vehicle is remembered on that device.
 
-- Finishes earn 10, 8, 6, 5, 4, 3, 2 and 1 points. The most points after the last track wins. Equal points go to the better single results. Between races the standings show who moved up and down. After the last race the best three stand on a podium at the start line, with the cup's standings beside it.
+- Finishes earn 10, 8, 6, 5, 4, 3, 2 and 1 points. The most points after the last track wins. Equal points go to the better single results. Between races the standings show who moved up and down. When somebody leaves during a cup, a computer driver takes over their car and points from the next race, and gives them back when they return. After the last race the best three stand on a podium at the start line, with the cup's standings beside it.
 - After the first track, the leader starts at the back of the grid.
 - Drive through every part of the track in order. If you miss a checkpoint, leave the road or get stuck, you are back on it within about two seconds, already rolling. **Recover** (R or B) does it at once. A car on its roof lands back on its wheels by itself.
 - The race ends 45 seconds after the first player finishes. Cars still driving are placed by distance.
@@ -183,7 +183,7 @@ Hold the button to keep a trap, a mouse or a rubber band **behind your car**. It
 
 The further behind you are, the stronger the items. The leader mostly gets things to drop or hide behind. A hit spins the car for about a second, but you keep your direction and some speed, and you cannot be hit again for a moment. Computer drivers use items too: on Easy after a while, on Medium and Hard when it pays off, and Hard drivers steer around everything on the road.
 
-On the four race tracks something also crosses the road in two places each lap: **oranges** roll over the Kitchen Grand Prix, **robot mowers** drive over the Backyard Supercross, the wind blows **tumbleweeds** over the Red Rock Canyon Run and **tin robots** march over the Toybox Grand Prix. Yellow boards beside the road show what is coming. Whoever runs into one loses a moment and up to three cogs. Everybody sees them in the same place, and there is always a way past.
+On the four race tracks something also crosses the road in two places each lap: **oranges** roll over the Kitchen Grand Prix, **robot mowers** drive over the Backyard Supercross, the wind blows **tumbleweeds** over the Red Rock Canyon Run and **tin robots** march over the Toybox Grand Prix. Yellow boards beside the road show what is coming. You can hear them when you are near, and the small map shows them as red dots. Whoever runs into one loses a moment and up to three cogs. Everybody sees them in the same place, and there is always a way past.
 
 The host can switch **Mystery boxes** off in the race lobby. Nothing crosses the road then either. Drift boosts, cogs and boost pads stay. Free roam and time trials never have any of this, so saved times stay fair.
 
@@ -444,6 +444,16 @@ Your best lap in each vehicle is saved in this browser, separately for player tw
 
 **Red Rock Rally** is in the valley south of Red Rock Pass. Drive through the gap in the ridge behind Dry Lake, or choose **Time trial** or **Rally start line** in the Drive tab. The loop is about as long as the Kitchen Cup. Ease off before the crests in the Apex, and use the banked outside of each bend.
 
+## Golden nuts
+
+Ten golden nuts are hidden on each of the five free roam courses: Red Rock Pass, the Kitchen, the Playroom, the Proving Ground and the Backyard. Drive through one to keep it. Every nut can be reached by any truck; some take a climb, a jump or a look behind something. Aircraft can pick them up too.
+
+The game counts what you found, and the map shows it. After seven on a course the map also circles the last three. Nuts stay out of sight during time trials, offroad trials and races. What you found stays on the device, both halves of a split screen share it, and an account carries it to your other devices.
+
+## Floor piano
+
+The mat in the east of the Playroom, beside the Wall Ride, is a piano with two octaves. A wheel plays the key it rolls onto, so driving along it plays a scale. One key glows gold: roll over it, then over the next one, and you play the song on the board. Other keys may sound in between. After the last key the piano plays the whole song, and the board moves on to the next of four. Everybody in the room can play at once.
+
 ## Leaderboards and your name
 
 Every race, offroad trial and ring trial has a leaderboard with the three best drivers. It shows at the start line, before and after a run, and under **Online** in the game menu, where each time also names its vehicle. Leaderboards are shared by every room on this server, private ones included. A driver appears once, with their best time in any vehicle.
@@ -472,6 +482,7 @@ Drive through the pairs of posts in order. Each pair is a checkpoint, and the ne
 - A seesaw tips once you are past its middle. Wait for it to come down.
 - On the ore lift and in the toaster, stop in the middle and wait. It leaves once you are well aboard. Pushing against the wall can tip you over.
 - Dark, worn boards and loose blocks fall a moment after you touch them. Sponges sink while you stand on them. Keep moving.
+- Each Hard trial has something heavy swinging across the lane on a rope: a bucket of stones, a mug, a bauble or a tire. Wait at the orange line until it has passed, then drive.
 - Stamps, bobbing blocks and spring boards never stop. They start from the same place after every fault, so you can learn the rhythm.
 - The rope bridge on Broken Trestle and the trampolines on Shelf Life move under you. Keep a steady pace and steer gently.
 - Yellow arrows and blue tape mark the way in the Kitchen and the Backyard.

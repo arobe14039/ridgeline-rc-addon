@@ -1,7 +1,8 @@
-// Three landmarks of Red Rock Canyon Run that stand outside the wide bends, one
-// function each: the dinosaur dig, a painted billboard and the ore train.
+// Landmarks of Red Rock Canyon Run that stand outside the wide bends, one
+// function each: the dinosaur dig, a painted billboard, the ore train and the eagles.
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {layout} from './canyonprix.js'
 const {abs,max,sin,cos,PI,floor,round,hypot,atan2}=Math
 const {beside,level}=layout
@@ -98,4 +99,29 @@ export function oreTrain({kit,scene,terrain,mesa,stone,from,to,out,timber,moving
    })
  })
  const P0=line.getPointAt(.5).clone()
+}
+
+// Eagle Bend: a needle of rock with a nest on top, and eagles that circle over it.
+export function eagles({kit,scene,terrain,mesa,stone,x,z,moving}){
+ const {mat,add,rod}=kit,y=terrain(x,z)-1.5,H=24,twig=[0x8a6238,0xa87b46,0x6f4c2b].map(c=>mat(c,{roughness:.95})),egg=mat(0xf2e6cc,{roughness:.5})
+ add(mesa(x,y,z,5.4,4.8,H*.62,{wild:1}),stone);add(mesa(x+.4,y+H*.5,z-.2,3.6,3.3,H*.5,{wild:.9,seed:5}),stone);kit.claim(x,z,7)
+ const top=y+H;for(let i=0;i<34;i++){const a=i*2.4,r=2.7+.7*sin(i*5.1),h=.3+.35*(i%4),u=a+1.25;rod(twig[i%3],[x+cos(a)*r,top+h,z+sin(a)*r],[x+cos(u)*r*1.08,top+h+.35*sin(i*3),z+sin(u)*r*1.08],.13,.07,5)}
+ for(const [u,v] of [[-.6,.2],[.7,.5],[.1,-.8]])add(new T.SphereGeometry(.62,14,10).scale(1,1.3,1),egg,x+u,top+.9,z+v)
+ // Flies towards -z.
+ const parts=[],c=new T.Color(),part=(g,color)=>{g=g.index?g.toNonIndexed():g;g.deleteAttribute('uv');c.set(color);const n=g.attributes.position.count,rgb=new Float32Array(n*3);for(let i=0;i<n;i++)c.toArray(rgb,i*3);g.setAttribute('color',new T.BufferAttribute(rgb,3));parts.push(g)}
+ part(new T.SphereGeometry(1,16,10).scale(.55,.48,1.5),'#5a3a24');part(new T.SphereGeometry(.42,14,10).translate(0,.16,-1.6),'#f6ead2');part(new T.ConeGeometry(.16,.5,8).rotateX(-PI/2).translate(0,.1,-2.12),'#f0a52a');part(new T.CylinderGeometry(.35,.95,1.3,8).scale(1,1,.16).rotateX(PI/2).translate(0,.05,1.9),'#f6ead2')
+ for(const s of [-1,1]){
+   part(new T.BoxGeometry(2.3,.14,1.25).translate(s*1.5,0,0).rotateZ(s*.16),'#6b4629');part(new T.BoxGeometry(1.9,.12,1).translate(s*1.9,0,.12).rotateZ(-s*.06).translate(s*1.35,.42,0),'#4a2f1e')
+   for(let i=0;i<4;i++)part(new T.BoxGeometry(1.3,.08,.24).translate(s*.6,0,0).rotateY(-s*(i-1)*.2).translate(s*4,.32,-.25+i*.28),'#3a2518')
+ }
+ const birds=new T.InstancedMesh(mergeGeometries(parts),new T.MeshStandardMaterial({vertexColors:true,roughness:.85}),3),o=new T.Object3D();birds.castShadow=true;birds.frustumCulled=false;scene.add(birds);o.rotation.order='YXZ'
+ const pose=(t,dt,px,pz)=>{
+   birds.visible=px===undefined||hypot(px-x,pz-z)<170;if(!birds.visible)return
+   for(let i=0;i<3;i++){
+     const way=i===1?-1:1,a=way*(t*(.34+.05*i)+i*2.1),r=13+6*i+3*sin(t*.21+i),h=top+6+4*i+2.2*sin(t*.4+i*2)
+     o.position.set(x+cos(a)*r,h,z+sin(a)*r);o.rotation.set(.08*sin(t*.4+i),way>0?PI-a:-a,-way*(-.38)+.06*sin(t*.9+i));o.scale.setScalar(1.25-.15*i);o.updateMatrix();birds.setMatrixAt(i,o.matrix)
+   }
+   birds.instanceMatrix.needsUpdate=true
+ }
+ pose(0);moving.push(pose)
 }

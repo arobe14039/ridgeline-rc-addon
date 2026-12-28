@@ -3,7 +3,7 @@ const {createHash}=require('node:crypto')
 const zlib=require('node:zlib')
 // One build revision detects updates. Each resource has its own immutable URL.
 const files=[
- 'playthings.js','playthingscape.js','landmarks.js','landmarkscape.js','labscape.js','testgear.js','shed.js','outpost.js','nursery.js','scans-toys.bin','roomkit.js',
+ 'floorpiano.js','pianoscape.js','treasure.js','treasurescape.js','playthings.js','playthingscape.js','landmarks.js','landmarkscape.js','labscape.js','testgear.js','shed.js','outpost.js','nursery.js','scans-toys.bin','roomkit.js',
   'distance.js','pictures.js','vendor/basis_transcoder.js','vendor/basis_transcoder.wasm','vendor/BASIS-LICENSE.txt',
   'simmer.js','kitchenroom.js','papercraft.js','toaster.js','shelftrain.js','bubblewrap.js','muck.js','flour.js',
  'wings.js','rings.js','airplane.js','biplane.js','paperplane.js','airfield.js','render.js','quality.js','device.js','memory.js','cull.js','crowd.js','glide.js','lighting.js','surface.js',
@@ -208,7 +208,7 @@ setInterval(()=>{
 },BEAT).unref()
 function announce(room){
  if(!room.drivers.size)return
- const host=room.drivers.values().next().value.id
+ const host=(room.race?.host??room.drivers.values().next().value).id
  const names=Object.fromEntries([...room.drivers].map(s=>[s.id,s.name]))
  let slot=0
  for(const driver of room.drivers){

@@ -13,7 +13,7 @@ import {whenScanned,stand,loose as scanned,leafy} from './scans.js'
 import {airClock} from './clutter.js'
 import {trafficCone} from './pantry.js'
 import {trackKit} from './trackkit.js'
-import {stumpOf,castle,compost} from './gardenprops.js'
+import {stumpOf,castle,compost,sunflowers,grill} from './gardenprops.js'
 import {layout,sections,sectionAt,stump} from './gardenprix.js'
 const {abs,min,max,sin,cos,hypot,PI,floor,round,sqrt,atan2,exp}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),ease=x=>clamp(x)**2*(3-2*clamp(x))
@@ -615,6 +615,9 @@ function landmarks({kit,place,timber,board,log,bark,earth,sand,moving}){
      line.set([at[3],at[4],at[5],p[0]*1,p[1]+.3,p[2],at[0],at[1],at[2]]);ends.needsUpdate=true
    })
  }
+ // ---- Sunflowers outside Flowerpot Bend, a grill outside the Decking
+ sunflowers({kit,scene,moving,list:[[340,8.4,1.15],[349,12.5,1.35],[356,7.6,1],[365,12,1.4],[372,7.8,1.1],[381,11.5,1.3],[389,7.6,1.05]].map(([d,out,k])=>{const {p}=beside(d),v=beside(d,p.right+out);return [v.x,terrain(v.x,v.z),v.z,v.turn+PI/2,k]})})
+ {const v=beside(708,-23);grill({kit,scene,x:v.x,z:v.z,y:terrain(v.x,v.z),turn:v.turn,moving})}
  // ---- Flowerpot Bend: pots inside, ivy and a watering can
  {const c=inside(358,9);place('plant',c.x+2,c.z-9,13,.4,5);place('ivy',c.x+3,c.z+8,15,2,5);place('plant',c.x+16,c.z,11,3,4.4);place('can',c.x+22,c.z+9,13,2.4,5);place('pot',c.x+11,c.z-9,5,0,2);place('pot',c.x+13,c.z+8,4,0,2,{rx:PI/2,sink:-1.4});place('plant',-134,40,14,1,5);place('ivy',-134,14,15,1,5);place('plant',-134,64,12,2,5)}
  // ---- Sandbox: a frame, castles, a bucket and a spade behind the barrier

@@ -27,10 +27,14 @@ export function follow(car,path,at,k){
  // On a lift there is nothing to do but wait until it is up.
  const wait=here.lift&&path[min(path.length-1,at+5)]?.lift!==here.lift&&here.lift.y<here.lift.home+here.lift.rise-.08
  const forward=-car.v.x*sin(car.yaw)-car.v.z*cos(car.yaw)
- return {gas:wait?clamp(-forward*1.6,-.4,.4):clamp((here.pace*k-speed)*1.6+.25,-.4,1),steer:clamp(e*3,-1,1),
+ // Wait for something that swings across, unless it leaves time to get past.
+ const ball=soon.swing??here.swing,left=ball?(car.p.x-ball.x)*ball.s+(car.p.z-ball.z)*ball.c:0
+ let late=false
+ if(left>1.9&&left<3.6+speed*.3){const slow=speed<1.5?.25:0;for(let t=max(0,(left-2.4)/max(2.6,speed)+slow);t<(left+2.3)/3.6+slow*1.6;t+=.06)if(abs(ball.ahead(t))<1.55)late=true}
+ return {gas:late?clamp(-forward*1.6,-1,.3):wait?clamp(-forward*1.6,-.4,.4):clamp((here.pace*k-speed)*1.6+.25,-.4,1),steer:clamp(e*3,-1,1),
    pitch:car.airTime>.08?clamp((slope-nose.y)*3-car.omega.dot(new V(1,0,0).applyQuaternion(car.q))*.4,-1,1):0}
 }
-const posts=[]
+const posts=[],swept=solidField([])
 // One whole run. `control` replaces the driver, `spy`
 // sees every step. Returns the finished lap, or
 // where it gave up.
@@ -45,7 +49,7 @@ export function run(event,model,height,{control,spy,paces=PACES,limit=600,patien
    const c=control?control(car,t):follow(car,event.path,watch.at,paces[tries%paces.length])
    car.step(c.gas,c.steer,!!c.brake,false,undefined,c.pitch??0,0)
    if(event.course===1)bumpProps(car);else if(event.course===2)guard(car,STEP);else if(event.course===4)wade(car,STEP)
-   field.bump(car)
+   field.bump(car);field.bump(car,kit.balls)
    kit.move([car],STEP)
    spy?.(car,watch,placed);placed=false
    if(lap.step(car)==='finish')return {done:true,...lap.finished,reasons}
@@ -69,6 +73,7 @@ export function leg(event,model,height,i,speeds){
    for(let t=0;t<25;t+=STEP){
      const c=follow(car,event.path,watch.at,k)
      car.step(c.gas,c.steer,false,false,undefined,c.pitch,0)
+     swept.bump(car,kit.balls)
      if(event.course===1)bumpProps(car);else if(event.course===2)guard(car,STEP);else if(event.course===4)wade(car,STEP)
      kit.move([car],STEP)
      if(watch.step(car,i+1,STEP))return false

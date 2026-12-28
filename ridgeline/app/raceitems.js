@@ -17,6 +17,8 @@ const ease=(dt,k)=>1-exp(-dt*k),clamp=(x,l,h)=>max(l,min(h,x))
 const drops={peel,marbles,cushion:spring,balloons},movers={mouse,vacuum,band,dart}
 // What crosses the race tracks by itself.
 const roamers={orange,mower,tumbleweed,robot}
+// What each one sounds like: a running sound, how fast it is played, how loud and how far.
+const voices={orange:['roll-wood',.62,.5,34],mower:['brushed',.55,.34,44],tumbleweed:['roll-grass',1.25,.5,30],robot:['clockwork',.8,.55,38]}
 // These have no sound of their own.
 const voice={dart:'throw',balloons:'throw'}
 // The sound of a car that this hits.
@@ -54,7 +56,7 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
    if(wild)root.remove(wild.group)
    wild=null
    if(!air&&hazards[course]?.length){
-     const group=new T.Group(),list=hazards[course].map(h=>({h,o:roamers[h.kind](group),at:{},puff:0})),seen=[]
+     const group=new T.Group(),list=hazards[course].map(h=>{const [loop,rate,loud,reach]=voices[h.kind];return {h,o:roamers[h.kind](group),at:{},puff:0,loud,voice:{x:h.p.x,z:h.p.z,loop,rate,reach,level:0}}}),seen=[]
      root.add(group)
      for(const {h} of list){
        if(seen.some(d=>abs(d-h.distance)<30))continue
@@ -194,6 +196,8 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
    for(const w of wild.list){
      const {h,o}=w,at=hazardAt(h,wild.time,w.at),far=hypot(at.x-eyes.position.x,at.z-eyes.position.z)
      o.visible=at.here&&far<range*1.6
+     // Loudest at full speed, silent while it turns round or waits for the wind.
+     w.voice.x=at.x;w.voice.z=at.z;w.voice.level=at.here?w.loud*min(1,abs(at.speed)/6)*(1-min(.7,at.up*.4)):0
      if(!o.visible){w.seen=false;continue}
      o.position.set(at.x,at.y+at.up,at.z)
      // An orange rolls back the way it came. The others turn round at the edge.
@@ -513,7 +517,10 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
  button.onpointercancel=()=>{if(finger!==null){finger=null;release()}}
  // Without a pointer, such as a screen reader's click.
  button.onclick=e=>{if(!e.detail&&finger===null&&press())release()}
- return {receive,clear,extent,press,release,undress,dress,effects:fx,show,
+ // What crosses the road now, for the map and the ears.
+ const crossing=[]
+ return {get crossing(){crossing.length=0;if(wild&&boxed&&wild.from!==null)for(const w of wild.list)if(w.at.here)crossing.push(w.voice);return crossing},
+   receive,clear,extent,press,release,undress,dress,effects:fx,show,
    use(way=0){return press(way)&&(release(way)||true)},
    get holding(){return !!held},
    // The way this item does not usually go.
@@ -550,6 +557,7 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
        // Only the confetti of a prize-giving.
        crates();if(root.parent!==scene)scene.add(root)
        for(const o of [...Object.values(box),strips])if(o)o.visible=false
+       for(const w of wild?.list??[])w.o.visible=false
        show.simple=near<60;show.update(dt)
      }
      if(!on){if(!button.hidden)draw(false);drawTow(false);$('raceRush').style.opacity=0;return}
