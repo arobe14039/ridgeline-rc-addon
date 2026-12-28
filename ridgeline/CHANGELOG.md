@@ -1,12 +1,23 @@
 # Changelog
 
-## 1.214.0
+## 1.215.0
 
 - The Proving Ground is almost twice as large. East of the mat lies a second garage bay with an old camper van up on stands. You can drive right underneath it.
 - New race track, the **Garage Circuit**: round the van and under it, with banked plywood bends, a tabletop jump, rollers and a ramp over the cables. It has a timed lap, a ghost and a leaderboard, and is a little longer than the other small tracks.
 - The Proving Ground's first two offroad trials: **Tool Time** (Medium) along the workbench, with a hoist, a giant tape measure, a running belt sander and screwdrivers to climb over, and **Crash Test** (Hard) along the garage door, with turning rollers, shaking plates, a swinging mallet and airbags to bounce on.
 - The new bay is alive: a floor robot sweeps the far end, a lamp swings, the ceiling fan turns and the van drips oil.
 - The start list in the menu names the new track and trials.
+
+## 1.214.0
+
+**Kitchen Grand Prix: a big jump, a shortcut and swinging ladles**
+
+- The Big Dip: the whole field now jumps off the breadboard into the sink, on every lap, between tall chopping boards. There is about a second in the air, enough for a stunt, and your car splashes when it lands.
+- A shortcut across the hob: turn left under the lightning sign after the Cereal Tunnel. Deep sugar covers it, so without a boost it is no quicker than the bend. With a boost it saves almost two seconds. A gas ring in the middle flares up every few seconds: it ticks blue first.
+- Copper ladles swing over the road in the Cereal Tunnel instead of the rolling oranges. The oranges on the flour are still there.
+- The toaster stands a little earlier, so there is room for the run-up.
+- For the other tracks: a race track can now have a second road that leaves the lap and joins it again.
+
 
 ## 1.213.0
 
