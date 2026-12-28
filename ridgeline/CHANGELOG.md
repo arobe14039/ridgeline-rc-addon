@@ -1,11 +1,22 @@
 # Changelog
 
-## 1.222.0
+## 1.223.0
 
 **Rev your motor on the start line**
 
 - Hold the gas during the countdown and you hear your motor rev up and down while you wait. Let go and it winds down. At "Go" it blends into the sound of driving off.
 - It follows the pedal in planes too.
+
+## 1.222.0
+
+**Races: faster shots, and look behind on the left stick.**
+
+- Rubber bands, wind-up mice, the robot vacuum, paper darts and thrown traps fly clearly faster.
+- Press the left stick in and hold it to look behind you. RB no longer does this.
+
+## 1.221.1
+
+- Proving Ground: the oil jug and the bucket under the camper van are solid exactly where they are drawn.
 
 ## 1.221.0
 
