@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.180.0
+## 1.181.0
 
 **Trucks are twice as fast in free roam.**
 
@@ -9,6 +9,15 @@
 - 4L is as slow as before. Shift down for rocks and ledges.
 - Offroad trials keep their speed, so medal times stay fair. Races have their own speeds.
 - Time trials on the circuits use the new speed. Saved times stay, and trucks can now beat them.
+
+## 1.180.0
+
+**New toy cars, dinosaurs and a fairytale castle, solid exactly as you see them**
+
+- The little toy cars in the Playroom, the Kitchen and the Toybox race are all new: a taxi, a police car, a red coupe, a teal pickup, a yellow wagon and a school bus. The small cars on the shelves have been remade too.
+- The Playroom's castle is now a fairytale castle with slim towers, pointed blue roofs, flags and a balcony. Drive in through the gate, across the yard and out the other side.
+- New T. rex and triceratops, large and small. You can drive right up to their feet, and between the legs of the large T. rex.
+- The Playroom and the Proving Ground now use the Kitchen's traffic cone. The old orange cone is gone.
 
 ## 1.179.0
 

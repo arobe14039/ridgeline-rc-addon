@@ -1,4 +1,4 @@
-# Trucks in free roam · 1.180.0
+# Trucks in free roam · 1.181.0
 
 Stock builds, level ground, top speed in 4H. Simulated speeds and units.
 

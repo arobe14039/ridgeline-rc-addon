@@ -1,5 +1,6 @@
 // Toys for Playroom Speedway: the city rug, block towers, parked cars,
 // loose props, signs and the wooden train.
+import {trafficCone} from './pantry.js'
 import {rug,blocks,houses,BLOCK,posts,gates,pond,playItems} from './playroom.js'
 import {signs,trainAt} from './props.js'
 const {sin,cos,PI,hypot,atan2,floor}=Math
@@ -116,12 +117,9 @@ export function stock({T,scene,put,add,box,faceUV,cylinder,ball,mat,paint,shade,
 
  // ---- Cones, trees, bricks ---------------------------------------
  const models={}
- const cone=mat(0xff6a13,{roughness:.6}),leaf=mat(0x3c8a4c,{roughness:.65}),moss=mat(0x63a548,{roughness:.65}),bark=mat(0xc98a4c,{map:wood,roughness:.6})
+ const leaf=mat(0x3c8a4c,{roughness:.65}),moss=mat(0x63a548,{roughness:.65}),bark=mat(0xc98a4c,{map:wood,roughness:.6})
  const turned=(m,points,x,y,z,n=24)=>add(new T.LatheGeometry(points.map(p=>new T.Vector2(...p)),n),m,x,y,z)
- models.bigcone=()=>{
-   add(new T.ConeGeometry(.6,1.8,24),cone,0,.95,0);box(cone,0,.07,0,1.4,.14,1.4,.04)
-   add(new T.CylinderGeometry(.34,.44,.3,24),white,0,.95,0)
- }
+ models.cone=trafficCone({add,mat,paint,rand})
  models.block=({tint})=>add(cube(BLOCK-.06,BLOCK-.04,.16,tint),lettered,0,0,0)
  for(const [x,z,,h] of posts){
    if(h===5.2){

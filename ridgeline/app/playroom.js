@@ -3,6 +3,7 @@
 // server and the tests all read the same layout.
 import {createCovers,plank} from './covers.js'
 import {byCourse} from './stages.js'
+import {castleHeight} from './standing.js'
 import {thingCovers,thingSlabs,thingPosts,lift,fort,garage,piano} from './playthings.js'
 const {abs,min,max,sin,cos,hypot,PI,floor,ceil,atan2,sqrt,sign,round}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x))
@@ -264,11 +265,13 @@ export const cartonJumps=[
 ]
 // Large toys that stand still, in groups: scan, x, z, turn, how much larger than
 // the scan, and what is solid: half width, half depth (0: round) and height.
+// Those in `drawnSolid` are solid as drawn, by standing.js: for them it is the
+// room they take up.
 export const giants=[
  // A building site for the diggers.
  ['excavator',-101,-68,.5,2.1,4.4,0,9.6],['roller',-88,-74,-.4,2.1,3.6,0,5.6],['roadworks',-96,-81,PI/2,1.6,3.7,3.2,2.4],
  // Dinosaurs in front of their castle.
- ['castle',104,6,-PI/2,1.9,5.2,8,7.2],['trex',88,15,-.7,1.9,5.6,0,6.6],['triceratops',88,-3,.5,2,3.2,0,5],
+ ['castle',104,6,-PI/2,1.9,5.7,8.4,16],['trex',88,15,-.7,1.9,6.6,5.8,7],['triceratops',88,-3,.5,2,4.4,3.2,5],
  // Skittles, rings and a xylophone.
  ['rings',-30,93,0,2,2.2,0,10.4],['bowling',-26,81,2.9,1.5,6.6,4.6,7.2],['xylophone',-17,94,PI/2-.1,1.5,6,4.4,2.6],
  // Fire station.
@@ -276,6 +279,7 @@ export const giants=[
  // Trains by the bed.
  ['trainset',-62,-78,PI/2+.15,1.7,5.6,2.4,6.4],['bear',-45,-76,.2,1.8,2.7,0,8.8],['mushrooms',-30,-79,.3,1.6,3.8,4.8,4.2]
 ]
+export const drawnSolid=new Set(['castle','trex','triceratops'])
 // Upright posts with solid sides: x, z, radius, height.
 export const posts=[
  ...[-1,1].flatMap(sx=>[-1,1].map(sz=>[desk.x+sx*(desk.w/2-1.4),desk.z+sz*(desk.d/2-1.4),1.1,desk.h])),
@@ -333,7 +337,8 @@ for(const {x,z,w,line} of cartonJumps){
  const long=line.at(-1)[0]
  zone(x,z+long/2,w,long,(u,v)=>{const s=v+long/2,i=max(1,line.findIndex(([a])=>a>=s)),[a,p]=line[i-1],[b,q]=line[i];return p+(q-p)*(s-a)/(b-a)})
 }
-for(const [,x,z,,,w,d,h] of giants)d?zone(x,z,w*2,d*2,()=>h):zone(x,z,w*2,w*2,(u,v)=>u*u+v*v<=w*w?h:0)
+for(const [id,x,z,turn,k,w,d,h] of giants)if(!drawnSolid.has(id))d?zone(x,z,w*2,d*2,()=>h):zone(x,z,w*2,w*2,(u,v)=>u*u+v*v<=w*w?h:0)
+for(const [id,x,z,turn,k] of giants)if(id==='castle'){const c=cos(turn),s=sin(turn);zone(x,z,11.8,17,(u,v)=>castleHeight(u*c-v*s,u*s+v*c,k))}
 slab({...lift,w:lift.half*2,d:lift.half*2})
 for(const [x,z,r,h] of [...posts,...thingPosts])zone(x,z,r*2,r*2,(u,v)=>u*u+v*v<=r*r?h:0)
 export function floorAt(x,z,y,head){

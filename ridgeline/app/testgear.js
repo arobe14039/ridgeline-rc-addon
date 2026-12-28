@@ -5,6 +5,7 @@ import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {washboard,quarter,quarterTop,tunnel,board,jumpBoard,net,createTrap,createJumps} from './lab.js'
 import {debris} from './props.js'
+import {trafficCone} from './pantry.js'
 import {drawDebris} from './debris.js'
 import {speedText,speedUnit,lengthText} from './units.js'
 const {PI,sin,cos,min,max,sqrt,hypot}=Math
@@ -147,10 +148,12 @@ export function testGear({scene,mat,paint,rand,add,shade,strip,arrow,tape,yellow
  let unit=speedUnit()
 
  // ---- Loose things --------------------------------------------------------------------------------------
- const rubber=mat(0x2c2a31,{roughness:.85}),foam=[2,0,1,3].map(i=>mat(['#2f9a92','#e0a02e','#d9583a','#6f9f77'][i],{roughness:.95})),orange=mat(0xf0642a,{roughness:.55}),lids=[0,2,1,4].map(i=>paints[i])
+ const rubber=mat(0x2c2a31,{roughness:.85}),foam=[2,0,1,3].map(i=>mat(['#2f9a92','#e0a02e','#d9583a','#6f9f77'][i],{roughness:.95})),lids=[0,2,1,4].map(i=>paints[i])
  const turned=(points,n=28)=>new T.LatheGeometry(points.map(p=>new T.Vector2(...p)),n),part=(geometry,material)=>({geometry:geometry.index?geometry.toNonIndexed():geometry,material})
+ // The Kitchen's cone, drawn piece by piece.
+ const drawn=make=>{const parts=[];make({mat,paint,rand,add:(g,material,x=0,y=0,z=0)=>parts.push(part(g.translate(x,y,z),material))})();return parts}
  const models={
-   bigcone:()=>[part(new T.ConeGeometry(.6,1.8,24).translate(0,.95,0),orange),part(new RoundedBoxGeometry(1.4,.14,1.4,2,.04).translate(0,.07,0),orange),part(new T.CylinderGeometry(.34,.44,.3,24).translate(0,.95,0),white)],
+   cone:()=>drawn(trafficCone),
    slick:({tint})=>{
      const tread=[];for(let i=0;i<=8;i++)tread.push([1.25-(i===0||i===8?.12:0),-.45+i*.1125])
      return [part(turned([[.74,-.4],[1.1,-.45],...tread,[1.1,.45],[.74,.4]],36),rubber),part(turned([[.2,-.12],[.72,-.3],[.78,-.38],[.78,.38],[.72,.3],[.2,.2],[.2,-.12]],28),tint?paints[1]:white)]

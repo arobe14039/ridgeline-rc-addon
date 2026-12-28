@@ -62,7 +62,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
    await shot(page,'stones')
  }
  if([1,2,4].includes(course)){
-   const kinds=course===4?['cone','tin','baseball']:course===1?['cone','placard']:['bigcone','car','block']
+   const kinds=course===4?['cone','tin','baseball']:course===1?['cone','placard']:['cone','car','block']
    for(const kind of kinds){
      const list=await page.evaluate(k=>items(k),kind)
      // In the Backyard, pick ones on level ground.
