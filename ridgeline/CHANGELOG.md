@@ -10,6 +10,12 @@
 - Offroad trials keep their speed, so medal times stay fair. Races have their own speeds and do not change.
 - Time trials on the circuits use the new speed. Saved times stay, and trucks can now beat them.
 
+**Race Circuit: cars and trucks race together**
+
+- The Speed Cup and the Truck Cup are now one cup, the Race Circuit, open to all 14 cars and trucks, for you and the computer drivers. Three laps on each of the four race tracks. The Flight Cup stays.
+- In a race the trucks, the Jeeps and the four-wheeler now have the pace of the race cars. Free roam and trials keep their own speeds.
+- A heavy truck no longer pushes a small car around by its weight alone.
+
 ## 1.174.0
 
 - New mud sound: thick, sucking mud when a truck plunges into the bog and drives through it.

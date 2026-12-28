@@ -493,7 +493,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    if(info.phase!=='lobby')builder.close()
    if(info.phase!=='final')stage.classList.remove('prize')
    stage.hidden=!on;display(!on)
-   $('mode').textContent=info.phase==='lobby'?'RACE LOBBY':cup().name.toUpperCase()+' '+(info.round+1)+'/'+cup().races.length
+   $('mode').textContent=info.phase==='lobby'?'RACE LOBBY':'RACE '+(info.round+1)+'/'+cup().races.length
    if(!on){shown=null;stage.replaceChildren();rank();hud()}
    else if(me())info.phase==='lobby'?drawLobby():drawResults()
  }

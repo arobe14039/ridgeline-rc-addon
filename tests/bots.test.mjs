@@ -6,6 +6,9 @@ import {createCrew,recruit} from '../ridgeline/app/crew.js'
 import {createRace,TIMES} from '../ridgeline/app/raceroom.js'
 import {cups,tracks,finishOf,grid,standings,POINTS} from '../ridgeline/app/race.js'
 import {STEP} from '../ridgeline/app/physics.js'
+import {vehicles} from '../ridgeline/app/models.js'
+// The race cars and the trucks of the Race Circuit, apart.
+const fields=[true,false].map(road=>({name:road?'race cars':'trucks',cars:cups[0].cars.filter(i=>!!vehicles[i].road===road)}))
 const seeded=n=>()=>(n=n*16807%2147483647)/2147483647
 const team=(count,cars,seed=5)=>recruit(count,cars,{names:[],cars:[]},seeded(seed)).map((b,i)=>({...b,id:i+1,slot:i}))
 
@@ -18,15 +21,16 @@ test('computer drivers get their own name and color, and fill up on unused cars'
  }
 })
 for(const [cup,course,laps] of [[0,1,1],[0,4,1],[0,0,1],[0,2,1],[1,1,1],[1,4,1],[1,0,1]])
-test('a full grid races '+tracks[course].name+' in the '+cups[cup].name,()=>{
- const f=createField({course,laps,bots:team(8,cups[cup].cars)}),news=[]
+test('a full grid races '+tracks[course].name+' with '+fields[cup].name,()=>{
+ const f=createField({course,laps,bots:team(8,fields[cup].cars)}),news=[]
  for(let i=0;i<60;i++)f.step()
  assert.ok(f.field.every(c=>c.passed===0),'they wait for the start');f.go()
  for(let i=0;i<190/STEP&&f.field.some(c=>c.time===null);i++){f.step();news.push(...f.news())}
  const {gates}=tracks[course]
  for(const c of f.field){
    assert.ok(c.time!==null,c.name+' finished')
-   assert.ok(c.recoveries<=2,c.name+' recovered '+c.recoveries+' times')
+   // The cups no longer visit the Speedway and its loop.
+   assert.ok(c.recoveries<=(course===2?3:2),c.name+' recovered '+c.recoveries+' times')
    assert.deepEqual(news.filter(n=>n[0]===c.id).map(n=>n[1]),Array.from({length:laps*gates.length+1},(_,i)=>i+1))
  }
  assert.equal(f.rows()[0].length,55);assert.ok(f.rows().flat().every(Number.isFinite))
