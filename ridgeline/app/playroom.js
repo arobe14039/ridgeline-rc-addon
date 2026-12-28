@@ -1,7 +1,7 @@
 // Playroom Speedway. A bedroom floor at die-cast scale with an oversized
 // orange stunt track. No renderer imports: the browser physics, the room
 // server and the tests all read the same layout.
-import {createCovers,plank} from './covers.js'
+import {createCovers,plank,HEAD} from './covers.js'
 import {byCourse} from './stages.js'
 import {castleHeight} from './standing.js'
 import {thingCovers,thingSlabs,thingPosts,lift,fort,garage,piano} from './playthings.js'
@@ -171,10 +171,12 @@ for(const s of segments){
    cells.get(k).push(s)
  }
 }
-// Highest deck at or below y+TOL. The result is left in `hit` so the
-// physics hot path allocates nothing.
+// Highest deck at or below y+TOL. With `head`, the room a vehicle needs above y,
+// a deck that leaves that much is a bridge, however low. A steep one never is: it
+// is the way up. The result is left in `hit` so the physics hot path allocates nothing.
 export const hit={seg:null,lat:0,t:0,h:0}
-export function deckAt(x,z,y=Infinity,reach=rail){
+const STEEP=.45,passes=(s,h,y,head)=>h-deck>y+head&&abs(s.rise)<STEEP*s.len
+export function deckAt(x,z,y=Infinity,reach=rail,head=Infinity){
  const list=cells.get(cellKey(floor(x/CELL),floor(z/CELL)))
  hit.seg=null
  if(!list)return -Infinity
@@ -188,10 +190,23 @@ export function deckAt(x,z,y=Infinity,reach=rail){
    const c=t<0?0:t>1?1:t,half=s.half+s.flare*c+reach
    if(lat>half||lat< -half)continue
    const h=s.y+s.rise*c+(s.bank+s.roll*c)*lat
-   if(h<=limit&&h>top){top=h;hit.seg=s;hit.lat=lat;hit.t=c}
+   if(h<=limit&&h>top&&!passes(s,h,y,head)){top=h;hit.seg=s;hit.lat=lat;hit.t=c}
  }
  hit.h=top
  return top
+}
+
+// Underside of the lowest deck there is room below, or Infinity.
+function deckRoof(x,z,y,head=HEAD){
+ const list=cells.get(cellKey(floor(x/CELL),floor(z/CELL)));let low=Infinity
+ if(list)for(const s of list){
+   const ux=x-s.x,uz=z-s.z,t=(ux*s.dx+uz*s.dz)/s.len,lat=uz*s.dx-ux*s.dz
+   if(t<0||t>1||abs(lat)>s.half+s.flare*t)continue
+   const h=s.y+s.rise*t+(s.bank+s.roll*t)*lat
+   // One far above is out of reach, one on the floor has nothing below it.
+   if(h-deck<low&&h-deck>.3&&!(h-deck>y+TOL+1&&y>-Infinity)&&passes(s,h,y,head))low=h-deck
+ }
+ return low
 }
 
 // ---- Room, furniture and toys -------------------------------------------
@@ -224,8 +239,14 @@ export const blocks=[],towers=[]
 function tower(x,z,levels,list=towers){list.push([x,z,levels,floor(rand()*6)])}
 // Downtown towers, a row of houses and the fire station lot on the rug.
 for(const [x,z,n] of [[33,-3],[36,-3,4],[39,-3,2],[43,-3.5,4],[46,-3,3],[49.5,-3,2],[33,2,2],[37,2.5,3],[44,2,5],[47,2,2],[49.5,2.5,3],[33,11,1],[49.5,11,2]])tower(x,z,n||3)
+export const roof={half:1.55,long:2.9,high:1.5}
 export const houses=[[33,23],[38,23],[43,23],[48,23],[33,36],[38.5,36],[44,36],[49,36]]
 for(const [x,z] of houses)tower(x,z,1,blocks)
+// The eaves stand out past the blocks, with room to pass below them: [x, z, radius, bottom, top].
+export const eaves=houses.flatMap(([x,z])=>{
+ const turned=blocks.find(b=>b[0]===x&&b[1]===z)[3]%2
+ return [-1,1].flatMap(s=>Array.from({length:10},(_,i)=>[s*(roof.half-.15),(i-4.5)*.3]).map(([u,v])=>[x+(turned?v:u),z+(turned?u:v),.17,BLOCK-.1,BLOCK+.32]))
+})
 for(const [x,z,n] of [[13,-3,2],[15.4,-3,2],[17.8,-3,2],[20.2,-3,1],[13,-.6,1],[20.2,-.6,1],[23,-3,3]])tower(x,z,n)
 // Gate posts either side of the deck at named spots.
 export const gates=['chicane','apex','city','turbo','hump'].map(name=>{
@@ -284,7 +305,7 @@ export const drawnSolid=new Set(giants.flatMap(([id,,,,k])=>k?[id]:[]))
 export const posts=[
  ...[-1,1].flatMap(sx=>[-1,1].map(sz=>[desk.x+sx*(desk.w/2-1.4),desk.z+sz*(desk.d/2-1.4),1.1,desk.h])),
  ...[-1,1].flatMap(sx=>[-1,1].map(sz=>[52+sx*5.2,41+sz*5.2,.8,12])),
- [70,-8,2.2,40],[66,60,3,9],[-24,-60,3,bedTop+6],
+ [70,-8,2.2,40],[66,60,3,9],
  ...[[14,8],[21,10.5],[3,21.5],[23,21.5],[3,37.6],[23,37.6],[40,12]].map(([x,z])=>[x,z,1.5,5.2])
 ]
 export const cones=[[27,-27.2],[31,-27.2],[27,-14],[31,-14]]
@@ -304,7 +325,10 @@ export const playItems=[
 export const playAnchors=[[-112,50],[-70,104.5],[70,101],[108,23],[108,-68],[47,-98],[-65,-98],[-111,-47],[-2,-6],[-28.5,-9],[-37,-46],[-50,42],[30,-30],[46,44],[-18,48],[62,-12],[8,24],[-55.5,-25],[66,-58],[-8,-58]]
 
 // The skateboard and its ruler ramp stand clear of the floor between the axles.
-const curl=(x,z)=>abs(x-board.x)<=board.length/2&&abs(z-board.z)<=board.width/2?board.h+max(0,abs(x-board.x)-board.length/2+4)*.3:-Infinity
+// The ends bend up softly, then run on straight.
+export const boardRise=u=>{const end=max(0,abs(u)-board.length/2+4);return end<1.35?end*end*.1333:end*.36-.243}
+export const boardHalf=u=>board.width/2*sqrt(max(.05,1-(max(0,abs(u)-board.length/2+4)/4.2)**2))
+const curl=(x,z)=>abs(x-board.x)<=board.length/2&&abs(z-board.z)<=boardHalf(x-board.x)?board.h+boardRise(x-board.x):-Infinity
 const leaning=(x,z)=>abs(x-board.x-board.length/2-4.5)<=4.5&&abs(z-board.z)<=2.2?max(0,board.h+.9-(x-board.x-board.length/2)*.36):-Infinity
 export const playCovers=createCovers([
  {x:board.x,z:board.z,reach:14.6,top:curl,low:(x,z)=>curl(x,z)-.32},
@@ -312,7 +336,11 @@ export const playCovers=createCovers([
  ...thingCovers])
 export const playSlabs=[
  plank({x:board.x,z:board.z,w:20,d:board.width,from:board.h,thick:.3}),
- ...[-1,1].map(s=>plank({x:board.x+s*12,z:board.z,w:board.width,d:4,from:board.h+(s<0?1.2:0),to:board.h+(s<0?0:1.2),thick:.3,a:PI/2})),
+ // Each end in two pieces: the bend and the straight part.
+ ...[-1,1].flatMap(s=>[[10,11.35,1],[11.35,14,.8]].map(([a,b,part])=>{
+  const near=board.h+boardRise(a),far=board.h+boardRise(b)
+  return plank({x:board.x+s*(a+b)/2,z:board.z,w:board.width*part,d:b-a,from:s<0?far:near,to:s<0?near:far,thick:.3,a:PI/2})
+ })),
  plank({x:board.x+board.length/2+4.5,z:board.z,w:4.4,d:9,from:board.h+.9,to:0,thick:.18,a:PI/2})
 ].map(o=>o.box).concat(thingSlabs)
 const bins=new Map()
@@ -324,7 +352,14 @@ function zone(x,z,w,d,fn){
  }
 }
 const slab=({x,z,w,d,h})=>zone(x,z,w,d,()=>h)
-slab(bed);slab(headboard);slab(chest);slab(shelf)
+slab(bed)
+// Boards between two posts, and the mattress up to them.
+{
+ const {x,z,w,d,h}=headboard
+ slab({x,z,w:w*.55,d:d-2,h:h-.2});for(const s of [-1,1])slab({x,z:z+s*(d/2-.9),w,d:1.8,h})
+ slab({x:bed.x-bed.w/2-.3,z:bed.z,w:.7,d:bed.d-2,h:bed.h})
+}
+slab(chest);slab(shelf)
 zone(blanket.x,blanket.z,blanket.w,blanket.d,blanketHeight)
 zone(beanBag.x,beanBag.z,beanBag.r*2,beanBag.r*2,(u,v)=>beanBag.h*sqrt(max(0,1-(u*u+v*v)/beanBag.r**2)))
 // Skateboard deck with a ruler leaning on its east end.
@@ -332,7 +367,11 @@ zone(beanBag.x,beanBag.z,beanBag.r*2,beanBag.r*2,(u,v)=>beanBag.h*sqrt(max(0,1-(
 for(const s of [-1,1])zone(board.x+s*8.6,board.z,1.9,board.width,()=>board.h-.3)
 zone(pillow.x,pillow.z,pillow.w,pillow.d,(u,v)=>bedTop+pillow.h*sqrt(max(0,1-(2*u/pillow.w)**2-(2*v/pillow.d)**2)))
 for(const [x,z,w,d,h] of storybooks)zone(x,z,w,d,()=>h)
-for(const [x,z,n] of blocks)zone(x,z,BLOCK,BLOCK,()=>n*BLOCK)
+for(const [x,z,n,tint] of blocks){
+ zone(x,z,BLOCK,BLOCK,()=>n*BLOCK)
+ // A house has a roof on it, the ridge along x or z by its color.
+ if(houses.some(h=>h[0]===x&&h[1]===z))zone(x,z,BLOCK,BLOCK,(u,v)=>BLOCK+roof.high*(1-abs(tint%2?v:u)/roof.half))
+}
 for(const {x,z,w,line} of cartonJumps){
  const long=line.at(-1)[0]
  zone(x,z+long/2,w,long,(u,v)=>{const s=v+long/2,i=max(1,line.findIndex(([a])=>a>=s)),[a,p]=line[i-1],[b,q]=line[i];return p+(q-p)*(s-a)/(b-a)})
@@ -357,9 +396,9 @@ export function playGrip(x,z){
 }
 // Third argument: chassis height, so a bridge overhead is not a floor.
 export function playHeight(x,z,y=Infinity,head){
- return max(floorAt(x,z,y,head),deckAt(x,z,y))
+ return max(floorAt(x,z,y,head),deckAt(x,z,y,rail,head))
 }
-playHeight.grip=playGrip;playHeight.roof=(x,z,y,head)=>min(playCovers.roof(x,z,y,head),byCourse[2].roof(x,z,y,head))
+playHeight.grip=playGrip;playHeight.roof=(x,z,y,head)=>min(playCovers.roof(x,z,y,head),byCourse[2].roof(x,z,y,head),deckRoof(x,z,y,head))
 
 // ---- Rails, boosters and the demo driver ----------------------------------
 // Side rails hold the low racer on the deck. Trucks climb over them.

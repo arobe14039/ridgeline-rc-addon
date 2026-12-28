@@ -323,18 +323,21 @@ export function robot(parent){
  }})
 }
 // A warning board with a picture of what crosses the road ahead.
-const alert=kind=>texture(256,256,c=>{
+const alert=(kind,draw)=>texture(256,256,c=>{
  c.translate(128,128);c.rotate(PI/4);c.fillStyle='#1f2226';c.beginPath();c.roundRect(-84,-84,168,168,16);c.fill();c.fillStyle='#f4b92e';c.beginPath();c.roundRect(-76,-76,152,152,12);c.fill();c.rotate(-PI/4)
  c.fillStyle=c.strokeStyle='#1f2226';c.lineWidth=9;c.lineCap='round'
  if(kind==='orange'){c.beginPath();c.arc(8,8,38,0,7);c.fill();c.beginPath();c.ellipse(24,-36,18,8,-.4,0,7);c.fill();for(const y of [-10,10,30]){c.beginPath();c.moveTo(-66,y);c.lineTo(-44,y);c.stroke()}}
  else if(kind==='mower'){c.beginPath();c.roundRect(-52,-22,104,38,16);c.fill();for(const x of [-28,30]){c.beginPath();c.arc(x,22,15,0,7);c.fill()}c.beginPath();c.moveTo(30,-22);c.lineTo(30,-44);c.stroke()}
  else if(kind==='tumbleweed'){c.lineWidth=6;for(let i=0;i<7;i++){c.beginPath();c.ellipse(8,6,40,14+i*4,i*.9,0,5.4);c.stroke()}for(const y of [-14,8,30]){c.beginPath();c.moveTo(-68,y);c.lineTo(-46,y);c.stroke()}}
+ else if(draw)draw(c)
+ else if(kind!=='robot'){c.beginPath();c.moveTo(-13,-54);c.lineTo(13,-54);c.lineTo(8,16);c.lineTo(-8,16);c.closePath();c.fill();c.beginPath();c.arc(0,40,12,0,7);c.fill()}
  else{c.fillRect(-26,-8,52,42);c.fillRect(-20,-44,40,30);c.fillRect(-22,36,16,16);c.fillRect(6,36,16,16);c.fillRect(-42,-6,11,32);c.fillRect(31,-6,11,32);c.fillRect(-2,-58,4,14);c.fillStyle='#f4b92e';for(const x of [-9,9]){c.beginPath();c.arc(x,-30,5,0,7);c.fill()}}
 })
-export function warning(parent,kind){
+// `draw(c)` puts the picture of a hazard that belongs to one track on its board, 90 units high around the middle.
+export function warning(parent,kind,draw){
  const p=group(parent)
  part(p,rod(.13,.16,3.4,10),0x8a5c34,0,1.7,0,{rough:.8})
- const face=mesh(p,new T.PlaneGeometry(3.3,3.3),new T.MeshStandardMaterial({map:alert(kind),alphaTest:.5,roughness:.6,emissive:0xffffff,emissiveMap:null,emissiveIntensity:0,side:T.DoubleSide}),0,4,.16)
+ const face=mesh(p,new T.PlaneGeometry(3.3,3.3),new T.MeshStandardMaterial({map:alert(kind,draw),alphaTest:.5,roughness:.6,emissive:0xffffff,emissiveMap:null,emissiveIntensity:0,side:T.DoubleSide}),0,4,.16)
  return Object.assign(p,{face})
 }
 

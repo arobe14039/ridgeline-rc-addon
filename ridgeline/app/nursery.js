@@ -27,7 +27,7 @@ export function nursery(scene){
  const stand=(id,u,y,w,turn=0,k=1,tilt=0)=>{const [x,z,a]=place;tops.push([id,x+u*cos(a)+w*sin(a),y,z-u*sin(a)+w*cos(a),a+turn,k*(big[id]??1),tilt])}
  const on=(x,z,a,build)=>side(x,z,a,()=>{place=[x,z,a];build()})
  // ---- Furniture ----------------------------------------------------------------------
- const knob=(u,y,w,c=copper,k=1)=>turned(c,METAL,[[0,0],[.5*k,0],[.45*k,.6*k],[1*k,1*k],[.95*k,1.6*k],[0,1.9*k]],u,y,w,14,PI/2)
+ const knob=(u,y,w,c=copper,k=1)=>turned(c,METAL,[[0,0],[.5*k,0],[.45*k,.6*k],[1*k,1*k],[.95*k,1.6*k],[.85*k,1.78*k],[.5*k,1.88*k],[0,1.9*k]],u,y,w,28,PI/2)
  // A fabric bin with a stitched rim and a handle.
  function bin(u,y,w,a,b,c=pick(bins)){
    box(c,CLOTH,u,y+b/2,w,a,b,6.4,.9);box(cream,PLAIN,u,y+b-.7,w+.12,a+.1,1,6.4,.4)
@@ -151,7 +151,7 @@ export function nursery(scene){
    for(const s of [-1,1])box(cream,PLAIN,d+s*15,30,GAP/2,3.4,60,GAP+.6,.5);box(cream,PLAIN,d,61,GAP/2,34,4,GAP+1.4,.7);box(coral,PLAIN,d,29.6,GAP-1.6,26.8,59,1.6)
    for(const [y,h] of [[45,22],[16,24]])for(const s of [-1,1]){box(0x8f3220,PLAIN,d+s*6.2,y,GAP-.6,10.4,h,.4);box(coral,PLAIN,d+s*6.2,y,GAP-.4,8.8,h-1.8,.6,.3)}
    knob(d-10.6,28,GAP-.8,copper,1.5);box(cream,PLAIN,d,55,GAP-.5,15,3.4,.3,0,0,0,.02);for(let i=0;i<6;i++)box(i%2?tape:orange,PLAIN,d-5.4+i*2.2,55,GAP-.2,1.2,1.6+(i%3)*.4,.2)
-   const y=drawers(28,D+4,2,6.8,navy,0x1c2d52)
+   const y=drawers(28,W-2,2,6.8,navy,0x1c2d52)
    stand('bus',38,y,5,PI/2+.2,2.2);stand('hammerbox',56,y,5);stand('castle',78,y,5,.1);stand('rings',94,y,5);books(102,124,y,5,11)
    const q=cubes(-W+2,-9,2,{color:mint,back:0x3f6a58,kind:PLAIN})
    stand('bowling',-20,q+.4,5);stand('fireengine',-36,q+.4,5,PI/2+.3);stand('robot',-54,q+.4,5);stand('trainset',-74,q+.4,5,PI/2);stand('xylophone',-92,q+.4,5,PI/2);stand('mushrooms',-110,q+.4,5,.2)
