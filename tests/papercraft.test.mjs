@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {surface,paperHeight,terrainPatches,jumps,jumpHeight,windmills,cupPath} from '../ridgeline/app/tabletop.js'
+import {surface,paperHeight,terrainPatches,jumps,jumpHeight,windmills,cupPath,bubbleSheets} from '../ridgeline/app/tabletop.js'
 import {solids,debris} from '../ridgeline/app/props.js'
 import {createDebris} from '../ridgeline/app/debris.js'
 import {Vector3 as V,Quaternion as Q} from '../ridgeline/app/node_modules/three/build/three.module.js'
@@ -8,6 +8,7 @@ import {events} from '../ridgeline/app/trials.js'
 import {Crawler,STEP} from '../ridgeline/app/physics.js'
 import {leverAt,breadAt} from '../ridgeline/app/clutter.js'
 import {fleet} from '../ridgeline/app/models.js'
+import {createBubbles,REFILL} from '../ridgeline/app/bubblewrap.js'
 const {hypot,PI,abs,max}=Math
 const height=surface(paperHeight),live=surface(paperHeight,terrainPatches(),true)
 
@@ -61,4 +62,20 @@ test('a tap on the smallest domino brings down the whole run, and it stands up a
    const rows=[];for(let k=0;k<20;k++)rows.push(...world.report())
    world.place(rows);assert.ok(world.items.every(o=>!o.moved),'at home for everybody')
  }finally{world.dispose()}
+})
+test('bubble wrap lies on bare worktop beside the race line',()=>{
+ for(const o of bubbleSheets){
+   const {spots}=createBubbles([o])
+   for(const [x,z] of spots){
+     assert.equal(height(x,z),0,`${x},${z}`)
+     assert.ok(cupPath.every(p=>hypot(p.x-x,p.z-z)>6),`on the track at ${x},${z}`)
+     for(const p of solids(1,height))assert.ok(hypot(p.x-x,p.z-z)>p.r,`post at ${p.x},${p.z}`)
+   }
+ }
+})
+test('bubbles pop once under a wheel and fill again',()=>{
+ const life=createBubbles(),[x,z]=life.spots[40],burst=life.press(x,z,.34)
+ assert.ok(burst.includes(40)&&burst.length<5);assert.deepEqual(life.press(x,z,.34),[])
+ for(let t=0;t<REFILL+15;t++)life.age(1)
+ assert.deepEqual(life.press(x,z,.34),burst);assert.deepEqual(life.press(x+80,z,.34),[])
 })
