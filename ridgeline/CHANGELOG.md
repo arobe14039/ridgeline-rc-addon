@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.142.0
+
+**A podium at the end of every cup.**
+
+- After the last race the best three cars, trucks or planes stand on a homemade podium at the start line, with a trophy, a banner and confetti. The standings beside it also show the place in every race.
+- In car and truck races you are safe after a hit by an item for a little longer before the next one.
+
 ## 1.141.2
 
 **A clear sky over Red Rock Pass.**

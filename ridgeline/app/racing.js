@@ -422,16 +422,19 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    stage.classList.remove('picking')
    const raced=info.drivers.filter(d=>d.place!==null).sort((a,b)=>a.place-b.place),[first]=raced,mine=me()
    const total=standings(info.drivers.filter(d=>d.places.length)),last=info.phase==='final'
+   stage.classList.toggle('prize',last)
    const lap=table(raced,(d,i)=>[make('span','',d.time===null?'Did not finish':i?gap(d.time-first.time):clock(d.time)),make('em','',d.gain?'+'+d.gain:'0')])
-   const cupTable=table(total,d=>[make('em','',d.points+(d.points===1?' point':' points'))])
-   const single=make('section','',make('h3','',last?'Last race':'This race'),lap),whole=make('section','',make('h3','',cup().name+' standings'),cupTable)
+   // At the end of the cup, the places of every race as well.
+   const cupTable=table(total,d=>[last?make('span','rplaces',d.places.map(nth).join(' ')):null,make('em','',d.points+(d.points===1?' point':' points'))])
+   const single=make('section','',make('h3','','This race'),lap),whole=make('section','',make('h3','',cup().name+' standings'),cupTable)
    const waiting=info.drivers.filter(d=>d.id&&!d.bot&&!d.ready).length
    const go=mine.ready?act('Waiting for '+waiting+(waiting===1?' driver':' drivers'),()=>{},'go',{},'rgo wait'):act(last?'Back to the lobby':'Continue',()=>send({ready:true}),'go',{icon:last?'retry':'play'},'rgo')
    const next=make('p','');next.id='raceNext'
    const winner=total[0]
-   const top=last?make('section','rwinner',picture(winner.car),make('div','',make('small','',cup().name.toUpperCase()+' WINNER'),make('strong','',winner.name),make('span','',names[winner.car]+', '+winner.points+' points'))):null
-   show(head(last?'Final standings':mine.place?'You finished '+nth(mine.place):'Results',race().name+', race '+(info.round+1)+' of '+cup().races.length),
-     make('div','rbody results',top,...last?[whole,single]:[single,whole],last?null:make('section','rwide',strip())),
+   const top=last?make('section','rwinner',make('div','',make('small','',cup().name.toUpperCase()+' WINNER'),make('strong','',winner.name),make('span','',names[winner.car]+', '+winner.points+' points'))):null
+   const mineIs=total.indexOf(mine)+1
+   show(head(last?mineIs===1?'You win the cup!':mineIs?'You finished '+nth(mineIs):'Final standings':mine.place?'You finished '+nth(mine.place):'Results',last?cup().name+', after '+cup().races.length+' races':race().name+', race '+(info.round+1)+' of '+cup().races.length),
+     make('div','rbody results',top,...last?[whole]:[single,whole],last?null:make('section','rwide',strip())),
      make('div','rfoot',next,prompts(true),go))
    countdown()
  }
@@ -450,6 +453,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    body.classList.add('race')
    body.classList.toggle('staged',on)
    if(info.phase!=='lobby')builder.close()
+   if(info.phase!=='final')stage.classList.remove('prize')
    stage.hidden=!on;display(!on)
    $('mode').textContent=info.phase==='lobby'?'RACE LOBBY':cup().name.toUpperCase()+' '+(info.round+1)+'/'+cup().races.length
    if(!on){shown=null;stage.replaceChildren();rank();hud()}
@@ -491,6 +495,12 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    // This player has the wheel of a car that is racing.
    get driving(){return !!info&&!air()&&!!me()?.racing&&live()&&!finished&&watching===null},
    get over(){return finished},
+   // The best three of a cup that has just ended, and where they stand.
+   get prize(){
+     if(info?.phase!=='final')return null
+     const t=track(),{strip}=t,spot=air()?{...strip,x:strip.x+4*Math.sin(strip.a),z:strip.z+4*Math.cos(strip.a),strip:true}:roadSpot(t,9)
+     return {best:standings(info.drivers.filter(d=>d.places.length)).slice(0,3).map(d=>d.id),title:cup().name,spot}
+   },
    get last(){return !!info&&!staged()&&race().laps>1&&!finished&&lapOf(max(1,passed))===race().laps},
    // Seconds to the start.
    get until(){return !info||startAt===null||staged()?null:(startAt-performance.now())/1000},
