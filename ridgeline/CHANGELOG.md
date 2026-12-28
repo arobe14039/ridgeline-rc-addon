@@ -12,6 +12,18 @@
 - Alphabet blocks show more letters, and a star, a wheel or a truck here and there, so no two stacks look alike.
 - The tent, the garage and the marble run are in the list of places and on the map.
 
+## 1.141.2
+
+**A clear sky over Red Rock Pass.**
+
+- A tree and a boulder stood in the way of the Canyon Rings. Planes hit them, and after a crash often the same tree again and again. The way from hoop to hoop is clear now.
+- The control room shows its overview and who is playing while a race runs on one of the race tracks. Before, both pages stayed empty.
+- The control room's notes on brand rights for the Kitchen and the Playroom are up to date.
+
+## 1.141.1
+
+- The winch anchors on every course are drawn together instead of one by one, which saves up to 26 draws in the Kitchen.
+
 ## 1.141.0
 
 **Races ask less of the processor.**
