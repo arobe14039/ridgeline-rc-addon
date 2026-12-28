@@ -24,7 +24,7 @@ export const AIR_KINDS=Object.keys(AIR_ITEMS)
 export const itemOf=kind=>AIR_ITEMS[kind]??ITEMS[kind]
 // Where rows of four boxes hang on each lap, as points on the flight path: on the
 // straightest stretches, away from hoops and boost hoops.
-const rows=[[66,144,262,406],[22,136,248,384],[42,208,266,404],[100,220,280,394],[36,124,232,418]]
+const rows=[[23,117,231,324],[93,197,303,411],[41,141,243,345],[22,66,156,234],[85,199,300,402]]
 // A place beside the line of the lap.
 export function airPoint(track,at,side=0,up=0){
  const {path}=track,n=path.length,k=Math.floor(at),t=at-k,p=path[(k%n+n)%n],q=path[((k+1)%n+n)%n],flat=hypot(q[0]-p[0],q[2]-p[2])||1,dx=(q[0]-p[0])/flat,dz=(q[2]-p[2])/flat
