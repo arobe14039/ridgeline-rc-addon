@@ -322,3 +322,17 @@ export function trackKit(scene,layout,{seed=97,margin=1.7}={}){
  }
  return {scene,layout,rand,paint,image,mat,put,add,saw,wooden,box,cylinder,lathe,rod,tube,piece,flush,strip,show,many,road,claim,free,chevrons,pennants,grid,lamps,boards,plywood,carton,crowd,pinwheels,soil,drains}
 }
+
+// ---- Steam and spray: soft round puffs ------------------------------------------------------------------------------
+export function puffs({scene,paint}){
+ const soft=paint(128,128,(c,w)=>{const g=c.createRadialGradient(64,58,4,64,64,62);g.addColorStop(0,'#ffffffff');g.addColorStop(.45,'#ffffffb0');g.addColorStop(1,'#ffffff00');c.clearRect(0,0,w,w);c.fillStyle=g;c.fillRect(0,0,w,w)})
+ return (count,{color,opacity})=>{
+   const g=new T.InstancedBufferGeometry(),q=new T.PlaneGeometry(1,1),spot=new T.InstancedBufferAttribute(new Float32Array(count*4),4),fade=new T.InstancedBufferAttribute(new Float32Array(count),1)
+   g.index=q.index;g.setAttribute('position',q.attributes.position);g.setAttribute('uv',q.attributes.uv);g.setAttribute('spot',spot);g.setAttribute('fade',fade);g.instanceCount=count
+   const o=new T.Mesh(g,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{map:{value:soft},color:{value:new T.Color(color)},opacity:{value:opacity}},
+     vertexShader:'attribute vec4 spot;attribute float fade;varying vec2 at;varying float k;void main(){at=uv;k=fade;vec4 p=modelViewMatrix*vec4(spot.xyz,1.);p.xy+=position.xy*spot.w;gl_Position=projectionMatrix*p;}',
+     fragmentShader:'uniform sampler2D map;uniform vec3 color;uniform float opacity;varying vec2 at;varying float k;void main(){vec4 c=texture2D(map,at);gl_FragColor=vec4(color*(.82+.18*at.y),c.a*k*opacity);\n#include <colorspace_fragment>\n}'}))
+   o.frustumCulled=false;o.renderOrder=3;scene.add(o)
+   return {mesh:o,each(fn){for(let i=0;i<count;i++)fn(i,(x,y,z,s,a)=>{spot.setXYZW(i,x,y,z,s);fade.setX(i,a)});spot.needsUpdate=fade.needsUpdate=true}}
+ }
+}

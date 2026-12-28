@@ -91,3 +91,19 @@ test('a tire marks the flour, then the worktop until it is clean',()=>{
  assert.equal(tire.roll(-39,-20,true),null,'no print across a jump to another place')
  tire.roll(-39,-20,false);assert.equal(tire.roll(-39,-21,true),null,'nor through the air')
 })
+test('the sugar pyramid waits for a truck, falls, and is built again',async()=>{
+ const specs=debris[1].filter(o=>o.kind==='sugar'),ground=surface(paperHeight),posts=solids(1,ground),world=await createDebris(specs.map(spec=>({spec})),{ground,posts})
+ try{
+   assert.equal(specs.length,28)
+   for(const o of specs){assert.ok(ground(o.x,o.z)<.01);for(const p of posts)assert.ok(hypot(p.x-o.x,p.z-o.z)>p.r+.6,`post at ${p.x},${p.z}`)}
+   const shifted=()=>world.items.filter(o=>o.p.distanceTo(o.home.p)>.3).length
+   const truck={id:'self',own:true,model:fleet[0],p:new V(-.6,.9,-21.9),q:new Q(),yaw:0,v:new V(),omega:new V()}
+   for(let k=0;k<240;k++)world.update(1/60,[truck])
+   assert.equal(shifted(),0,'it stands while a truck waits in front')
+   for(let k=0;k<200;k++){truck.v.set(0,0,k<50?-6:0);truck.p.z+=truck.v.z/60;world.update(1/60,[truck])}
+   assert.ok(shifted()>15,`${shifted()} fell`)
+   truck.p.set(-40,.9,-60)
+   for(let k=0;k<60*24;k++)world.update(1/60,[truck])
+   assert.equal(shifted(),0,'and up again')
+ }finally{world.dispose()}
+})
