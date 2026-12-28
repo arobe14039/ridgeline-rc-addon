@@ -513,7 +513,7 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
  button.onpointercancel=()=>{if(finger!==null){finger=null;release()}}
  // Without a pointer, such as a screen reader's click.
  button.onclick=e=>{if(!e.detail&&finger===null&&press())release()}
- return {receive,clear,press,release,undress,dress,effects:fx,show,
+ return {receive,clear,extent,press,release,undress,dress,effects:fx,show,
    use(way=0){return press(way)&&(release(way)||true)},
    get holding(){return !!held},
    // The way this item does not usually go.
@@ -542,13 +542,20 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
      }
    },
    // Once a frame, after the cars are in place. `rushing` is 0 to 1.5.
-   update({dt,scene,index,cam,sim,car,others,on,sky=false,boxes:open,show:hud,rushing=0,near=90}){
+   update({dt,scene,index,cam,sim,car,others,on,party=false,sky=false,boxes:open,show:hud,rushing=0,near=90}){
      clock+=dt;range=near;boxed=open;ownRig=car
      own=sim.p;peers=others;eyes=cam
-     root.visible=on
+     root.visible=on||party
+     if(party){
+       // Only the confetti of a prize-giving.
+       crates();if(root.parent!==scene)scene.add(root)
+       for(const o of [...Object.values(box),strips])if(o)o.visible=false
+       show.simple=near<60;show.update(dt)
+     }
      if(!on){if(!button.hidden)draw(false);drawTow(false);$('raceRush').style.opacity=0;return}
      crates()
      if(root.parent!==scene)scene.add(root)
+     if(strips)strips.visible=true
      if(course!==index||air!==sky){air=sky;place(index)}
      show.simple=near<60
      for(const [id,c] of Object.entries(state.cars))if(+id!==me())for(const k in c.fx)c.fx[k]=max(0,c.fx[k]-dt)

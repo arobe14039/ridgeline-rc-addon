@@ -23,10 +23,11 @@ export const yardPlaces=[
  ['Paver Pits',0,0,'Start pad'],['Hog Wallow',-58,8,'Mud bog'],['The Widowmaker',0,-74,'Hill climb'],
  ['The Rockery',60,-4,'Rock garden'],['Tank Trap',64,-70,'Mud canyon'],['Frame Twister',-60,-64,'Logs and holes'],
  ['Lumber Yard',71.5,62,'Planks and blocks'],['Splash Zone',-64,72,'Paddling pool'],['The Patio',0,84,'Runway'],
- ['Backyard Scramble',0,30,'Dirt circuit']
+ ['Backyard Scramble',0,30,'Dirt circuit'],['Skittle Alley',-78,46,'Lawn game']
 ]
 export function yardRegion(x,z){
  if(hypot(x,z)<13)return yardPlaces[0]
+ if(abs(x-alley.x)<6&&z>alley.to-3&&z<50)return yardPlaces[10]
  if(abs(lap(x,z).off)<5)return yardPlaces[9]
  if(z>65&&abs(x)<34)return yardPlaces[8]
  return yardPlaces.slice(1,8).reduce((a,b)=>hypot(a[1]-x,a[2]-z)<hypot(b[1]-x,b[2]-z)?a:b)
@@ -101,6 +102,11 @@ export const bog={x:-58,z:8,w:11.5,l:31,level:-.3}
 export const canyon=z=>64+7*sin((z+46)*.14)
 export const pool={x:-64,z:74,r:12.5,tube:1.05,level:.62}
 export const patio={x:0,z:83,w:68,d:34}
+// Skittles on boards, rolled north from `ball` over the white `line`. Pins stand
+// as [x, z], the first one nearest.
+export const alley={x:-78,half:3.4,from:36,to:-8,line:17,ball:29,top:.12,rail:.95,pins:[]}
+for(let k=0;k<4;k++)for(let i=0;i<=k;i++)alley.pins.push([alley.x+(i-k/2)*1.55,.5-k*1.35])
+export const alleyBoard={x:-84.6,z:20,a:.42}
 const twister={x:-60,from:-38,to:-94}
 // Still water and mud: [x, z, radius x, radius z, level].
 // One sheet of water fills the canyon floor from end to end, up to the banks.
@@ -137,7 +143,8 @@ function natural(x,z){
  const lawn=lawnHeight(x,z)
  let h=lawn
  const flat=max(plateau(hypot(x,z),14,8),plateau(max(abs(x-patio.x)-patio.w/2,abs(z-patio.z)-patio.d/2),1,5),
-   plateau(max(abs(x-62)-24,abs(z-62)-24),0,7),plateau(hypot(x-pool.x,z-pool.z),23,7))
+   plateau(max(abs(x-62)-24,abs(z-62)-24),0,7),plateau(hypot(x-pool.x,z-pool.z),23,7),
+   plateau(max(abs(x-alley.x)-alley.half-1.4,abs(z-14)-24),0,3))
  h*=1-flat
  // Rock garden bed: gravel in a shallow bowl, with a bank to climb out of.
  const bed=plateau(max(abs(x-60)-17,abs(z+4)-27),0,6)
@@ -282,6 +289,9 @@ for(const {x,z,a,h} of cartons){
  box('card',x,z,7,5.4,g-.6,g+h,{a});box('card',...place(6.6),6.4,8.2,0,end(10.6),{y2:g+h+.02,a,thick:.2,mark:'arrow'});box('card',...place(-6.6),6.4,8.2,0,end(-10.6),{y2:g+h+.02,a:a+PI,thick:.2,mark:'arrow',tint:1})
 }
 for(const [x,z,w,d,h,a,up] of [[-27,-41,4.6,3.6,3.2,.5,0],[-26.6,-41.2,3.2,2.8,2.1,1.1,3.2],[-22.4,-39.8,3.4,3,2.4,-.4,0],[27,-38,4.4,3.4,3,-.3,0]]){const g=relief(x,z);box('card',x,z,w,d,g+up-(up?0:.4),g+up+h,{a,mark:up?'up':'box'})}
+// The skittle lane and the timbers along it. skittles.js draws both.
+box('lane',alley.x,(alley.from+alley.to)/2,alley.half*2,alley.from-alley.to,-.2,alley.top)
+for(const s of [-1,1])box('lane',alley.x+s*(alley.half+alley.rail/2),(alley.line+alley.to)/2,alley.rail,alley.line-alley.to,-.4,1.14)
 // Tractor tyre, half buried: the hump by the circuit's infield.
 export const tyre={x:6,z:47,r:6.2,w:4.4,sink:4.1}
 // Garden hose across the lawn. Drawn as one tube, felt as short bars.
@@ -312,7 +322,7 @@ export const scenery=[
  {scan:'propane',x:35.2,z:92.5,y:0,s:13,r:3.9,h:13},{scan:'crate',x:-33,z:87,y:0,s:13,a:1.4,at:[[-4,0],[0,0],[4,0]],r:3,h:5.4},
  // Tools and garden odds and ends.
  {scan:'compost',x:29,z:-72,s:20,a:2.5,sink:1.2,at:[[0,-6],[0,0],[0,6]],r:6.4,h:4},{scan:'compostUp',x:22,z:-86,s:16.5,a:.4,at:[[-4,0],[0,0],[4,0]],r:4,h:16},
- {scan:'spade',x:-13,z:-88,s:26,a:.4,rz:.09,sink:4.5,r:.55,h:21},{scan:'can',x:-82,z:40,s:13.5,a:1.1,r:3.2,h:5.6},
+ {scan:'spade',x:-13,z:-88,s:26,a:.4,rz:.09,sink:4.5,r:.55,h:21},{scan:'can',x:-87,z:43,s:13.5,a:1.1,r:3.2,h:5.6},
  {scan:'toolbox',x:-22,z:-5,s:9.5,a:.9,at:[[-2.6,0],[0,0],[2.6,0]],r:2.9,h:6.8},
  {scan:'bin',x:-90,z:12,s:21,a:1.8,sink:.3,r:7,h:20},{scan:'basket',x:-90,z:25,s:9.8,a:.35,r:4.2,h:6},
  {scan:'bucket',x:-93,z:55,s:13,a:.5,r:4.3,h:8.4},
@@ -368,9 +378,17 @@ const netPosts=[]
 // A campfire on the grass between the pool and the house. Sticks: angle, how far
 // out they stand, and how well done the marshmallow is.
 export const fire={x:-47.5,z:87.5,r:3.3,sticks:[[-2.2,6.4,0],[-.95,6.1,1],[.75,6.3,2]]}
+// What can be heard where it stands.
+export const yardSounds=[
+ {x:fire.x,z:fire.z,sound:'fire',reach:34,level:.6},{x:pool.x,z:pool.z,sound:'pool',reach:30,level:.3},
+ {x:sprinkler.x,z:sprinkler.z,sound:'sprinkler',reach:26,level:.3},
+ {x:76,z:84,sound:'crickets',reach:46,level:.4},{x:-84,z:-78,sound:'crickets',reach:46,level:.4}
+]
 export const yardPosts=[
  [fire.x,fire.z,fire.r+.5,1.5],...fire.sticks.map(([a,far])=>[fire.x+cos(a)*far,fire.z+sin(a)*far,.12,1.6]),
  ...netPosts,
+ // The board behind the skittles, and the legs of the chalkboard.
+ ...Array.from({length:9},(_,i)=>[alley.x+(i-4)*1.04,alley.to-.5,.3,3]),...[-1,1].map(s=>[...beside(alleyBoard.x,alleyBoard.z,alleyBoard.a,s*2.6),.2,6.5]),
  ...scenery.filter(o=>o.r).flatMap(({x,z,a=0,r,h,at=[[0,0]]})=>at.map(([u,v])=>[...beside(x,z,a,u,v),r,h])),
  // The roots stand out at the foot.
  ...trees.flatMap(({x,z,r})=>[[x,z,r,60],[x,z,r*1.3,2.6]]),
@@ -591,6 +609,9 @@ export const yardDebris=[
  ...[[-41.6,86.2,0],[-40.3,86.8,1],[-41.2,87.7,0],[-39.9,85.5,0],[-42.4,85,1],[-43,92.6,0]].map(([x,z,tint],i)=>({kind:'mallow',x,z,tint,lift:.5,turn:i,mass:.04,core:0,friction:.8,shapes:[['cylinder',[.49,.55],[0,0,0]]]})),
  ...[0,1,2].map(k=>({kind:'cracker',x:-42.4,z:89.4,turn:.3+k*.22,lift:.1+k*.21,mass:.06,core:0,friction:.8,shapes:[['box',[1.14,.1,1.14],[0,0,0]]]})),
  {kind:'chocolate',x:-40,z:90,turn:2.6,lift:.16,mass:.12,core:0,friction:.6,shapes:[['box',[1.75,.15,.76],[-.1,0,0]]]},
+ // Skittles and their ball.
+ ...alley.pins.map(([x,z])=>({kind:'skittle',x,z,y:alley.top,turn:0,mass:.095,core:0,friction:.4,again:25,shapes:[['cylinder',[.15,.28],[0,.15,0]],['cylinder',[.42,.5],[0,.9,0]],['cylinder',[.75,.29],[0,2.1,0],.6]]})),
+ {...ball('croquet',alley.x,alley.ball,.95,.95),y:alley.top},
  // Small pumpkins that got away from the patch.
  ...[[71,63],[57,50],[60.5,66]].map(([x,z],i)=>ball('pumpkin',x,z,[1.15,1.3,1][i],.3,i)),
  // Flags lean over and spring back.

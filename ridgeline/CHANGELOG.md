@@ -1,12 +1,65 @@
 # Changelog
 
-## 9.9.9
+## 1.145.0
 
 **Watch the road.**
 
 - Something crosses each of the four race tracks now, in two places a lap: rolling oranges in the Kitchen, robot mowers in the Backyard, tumbleweeds in Red Rock and marching tin robots in the Playroom.
 - Yellow boards beside the road warn you in time, and there is always a way past. A hit costs a moment and up to three cogs. Bubble Wrap and Monster Tires help against them too.
 - Everybody in the race sees them in the same place, and computer drivers steer round them. They stay away when the host switches Mystery boxes off.
+
+## 1.144.0
+
+**Skittles in the Backyard.**
+
+- A boarded lane lies beside the mud bog, with ten pins and a wooden ball. Push the ball with any car, stop behind the white line and let it roll.
+- A chalkboard shows which pins fell, your best roll and your strikes. The pins stand up again by themselves and the ball comes back.
+- The lane is on the map as Skittle Alley.
+
+## 1.143.0
+
+**More to play with in the Playroom.**
+
+- The Pit Tent, a blanket fort in the west of the room: a sheet over broomsticks, held down by books, with lights and cushions inside. Drive straight through.
+- A parking garage in the southeast corner. Drive up the ramp to the roof, park there, or leave over the edge. A lift carries a car up and down all day.
+- A marble run in the south, taller than the desk chair. Its marbles roll down five gutters and ride a screw back to the top.
+- A new fire engine with a ladder, shutters and blue lights replaces the old scan.
+- Children's drawings lie on the floor, and planets, a rocket and a moon turn on a mobile under the ceiling.
+- Alphabet blocks show more letters, and a star, a wheel or a truck here and there, so no two stacks look alike.
+- The tent, the garage and the marble run are in the list of places and on the map.
+
+## 1.142.0
+
+**A podium at the end of every cup.**
+
+- After the last race the best three cars, trucks or planes stand on a homemade podium at the start line, with a trophy, a banner and confetti. The standings beside it also show the place in every race.
+- In car and truck races you are safe after a hit by an item for a little longer before the next one.
+
+## 1.141.2
+
+**A clear sky over Red Rock Pass.**
+
+- A tree and a boulder stood in the way of the Canyon Rings. Planes hit them, and after a crash often the same tree again and again. The way from hoop to hoop is clear now.
+- The control room shows its overview and who is playing while a race runs on one of the race tracks. Before, both pages stayed empty.
+- The control room's notes on brand rights for the Kitchen and the Playroom are up to date.
+
+## 1.141.1
+
+- The winch anchors on every course are drawn together instead of one by one, which saves up to 26 draws in the Kitchen.
+
+## 1.141.0
+
+**Races ask less of the processor.**
+
+- The rooms and the rally start are now drawn in fewer, larger pieces. In a Kitchen Grand Prix with eight cars the course takes about half as many separate draws, which helps phones, TVs and older laptops most.
+- Everything looks the same.
+
+## 1.140.0
+
+**The Backyard has sounds of its own.**
+
+- The campfire crackles, the pool laps, the sprinkler ticks round and crickets chirp in two corners. Each gets louder as you drive up and comes from the side it is on.
+- The cableway's wheels and the campfire's logs are cheaper to draw. They look the same.
 
 ## 1.139.0
 

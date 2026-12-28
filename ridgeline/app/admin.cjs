@@ -3,12 +3,15 @@
 // says who is asking. The first person to open it owns it and lets others in.
 const http=require('http'),fs=require('fs')
 const {catalog,itemOf,ALWAYS_FREE}=require('./catalog.js')
+const {cups}=require('./race.js')
 const {cleanEmail,currencies,modes,DAY}=require('./members.cjs')
 const {rights,levels}=require('./rights.cjs')
 const {drafts}=require('./legal.cjs')
 const {suggested}=require('./plan.cjs')
 const GATE=process.env.RC_ADMIN_FROM||'172.30.32.2'
 const PAGE=50
+// The race-only tracks are not for sale, so the catalog does not list them.
+const courseName=index=>catalog.find(i=>i.kind==='course'&&i.index===index)?.name??cups.flatMap(c=>c.races).find(r=>r.course===index)?.name??'Another course'
 const plain=text=>Object.assign(Error(text),{plain:true})
 const day=at=>new Date(at).toISOString().slice(0,10)
 // Text that a spreadsheet would run as a formula is made harmless.
@@ -62,7 +65,7 @@ function openAdmin({members,payments,mail,times,newTimes,rooms,hub,pictures,rese
  const counted=(kind,days)=>series(members.all('SELECT day,SUM(n) AS n FROM counts WHERE kind=? AND day>? GROUP BY day',kind,day(Date.now()-days*DAY)),days)
  const plays=()=>Object.fromEntries(members.all("SELECT id,SUM(n) AS n FROM counts WHERE kind IN ('vehicle','course') AND day>? GROUP BY kind,id",day(Date.now()-30*DAY)).map(r=>[r.id,r.n]))
  const income=since=>members.get("SELECT COUNT(*) AS n,COALESCE(SUM(amount-tax),0) AS total FROM purchases WHERE live=1 AND status='paid' AND currency=? AND paid>?",settings.currency,since)
- const live=()=>[...rooms].filter(([,r])=>r.drivers.size).map(([key,r])=>({name:r.mode==='race'?r.name==='Unnamed lobby'?'Race':r.name:r.name,code:r.code,open:!!r.listed,race:r.mode==='race',course:catalog.find(i=>i.kind==='course'&&i.index===r.course).name,
+ const live=()=>[...rooms].filter(([,r])=>r.drivers.size).map(([key,r])=>({name:r.mode==='race'?r.name==='Unnamed lobby'?'Race':r.name:r.name,code:r.code,open:!!r.listed,race:r.mode==='race',course:courseName(r.course),
    drivers:[...r.drivers].map(s=>({name:s.name,member:s.member??null,vehicle:catalog.find(i=>i.kind==='vehicle'&&i.index===s.driving)?.name??''}))})).sort((a,b)=>b.drivers.length-a.drivers.length)
  const row=m=>({id:m.id,email:m.email,name:m.name,verified:!!m.verified,tester:!!m.tester,blocked:!!m.blocked,created:m.created,seen:m.seen})
  const saleRow=p=>({id:p.id,member:p.member,who:p.email??'Deleted account',pack:p.pack_name,amount:p.amount,tax:p.tax,currency:p.currency,live:!!p.live,status:p.status,created:p.created,paid:p.paid})
@@ -98,7 +101,7 @@ function openAdmin({members,payments,mail,times,newTimes,rooms,hub,pictures,rese
    },
    sales:({page=0})=>({total:members.get("SELECT COUNT(*) AS n FROM purchases WHERE status NOT IN ('pending','cancelled')").n,size:PAGE,kind:payments.kind,list:members.all(sales+' ORDER BY p.paid DESC LIMIT ? OFFSET ?',PAGE,Math.max(0,+page||0)*PAGE).map(saleRow)}),
    live:()=>({rooms:live()}),
-   times:()=>({list:times.all().map(e=>({...e,vehicle:itemOf('vehicle:'+e.vehicle)?.name??e.vehicle,course:catalog.find(i=>i.kind==='course'&&i.index===e.course).name}))}),
+   times:()=>({list:times.all().map(e=>({...e,vehicle:itemOf('vehicle:'+e.vehicle)?.name??e.vehicle,course:courseName(e.course)}))}),
    settings:(q,me)=>({...settings,currencies,drafts,payments:payments.kind,hears:payments.hears,mail:mail.ready?mail.from:null,backups:members.backups(),me:me.id,
      sold:!!members.get("SELECT id FROM purchases WHERE status NOT IN ('pending','cancelled') LIMIT 1"),staff:members.all('SELECT * FROM staff ORDER BY role DESC,name')}),
    log:()=>({list:members.all('SELECT at,who,what FROM log ORDER BY id DESC LIMIT 200')})
