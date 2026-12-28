@@ -8,6 +8,14 @@
 - The three slopes, the diagonal steps and the launch are built of plywood and tape. Their shape has not changed, so they test a car exactly as before.
 - New: three cardboard jumps beside the runway, and a corner with giant paint tins, tape and nuts to weave through. Both are in the list of starting places.
 
+## 1.130.1
+
+**Races on low phone screens.**
+
+- On phones held sideways with little height, the item button no longer covers the menu button.
+- The hint on holding an item behind you waits until the name of the item is gone, so the two no longer overlap.
+- Arrow keys in small dialogs work even when nothing is selected yet.
+
 ## 1.130.0
 
 **Splashes and ripples in the Backyard.**
