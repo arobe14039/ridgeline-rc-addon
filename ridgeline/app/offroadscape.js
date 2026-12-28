@@ -26,8 +26,8 @@ function outline(d){
 export function dressOffroad({scene,image,loose,box,cylinder,add,mat,ring,shade}){
  const tile=name=>{const t=image('photo-'+name+'.webp');t.colorSpace=T.NoColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return t}
  const steel=grain(mat(0xc3c8cb,{metalness:.92,roughness:.3,side:T.DoubleSide}),{scale:2.6,tone:.03,bump:.001,gloss:.16})
- const chrome=mat(0xe9edf0,{metalness:1,roughness:.07}),black=mat(0x111316,{metalness:.1,roughness:.16}),alloy=mat(0xa4a7a8,{metalness:.85,roughness:.42})
- const iron=photo(mat(0x2a2c2f,{metalness:.3,roughness:.68}),{map:tile('concrete'),scale:.45,depth:.05})
+ const chrome=mat(0xe9edf0,{metalness:1,roughness:.07}),black=mat(0x1f4a50,{metalness:.1,roughness:.2}),knob=mat(0xf0dfba,{roughness:.3}),mark=mat(0xc24a35,{roughness:.5}),alloy=mat(0xa4a7a8,{metalness:.85,roughness:.42})
+ const iron=mat(0x4d5160,{metalness:.35,roughness:.5})
  // Sack.
  const g=new T.PlaneGeometry(sack.w,sack.d,sackCols,sackRows)
  g.setAttribute('position',new T.BufferAttribute(sackData,3));g.computeVertexNormals()
@@ -78,8 +78,8 @@ export function dressOffroad({scene,image,loose,box,cylinder,add,mat,ring,shade}
  for(const cx of hob.grates)for(const u of [-8.3,0,8.3])for(const v of [-10.5,0,10.5])box(iron,cx+u,(hob.y+hob.top)/2-.06,hob.z+v,.5,hob.top-hob.y-.1,.5,.08)
  for(const [x,z,r,h] of knobs){
    add(new T.CylinderGeometry(r*1.08,r*1.14,.1,32),alloy,x,hob.y+.05,z)
-   add(new T.CylinderGeometry(r*.84,r,h-.1,32),black,x,hob.y+h/2,z)
-   box(alloy,x,hob.y+h+.01,z-r*.42,.07,.03,r*.7)
+   add(new T.CylinderGeometry(r*.84,r,h-.1,32),knob,x,hob.y+h/2,z)
+   box(mark,x,hob.y+h+.01,z-r*.42,.12,.03,r*.7)
  }
  // Scans, one mesh for each of the four sections.
  const scans=scanSet('kitchen'),filled=[]

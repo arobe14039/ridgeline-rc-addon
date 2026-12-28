@@ -1,6 +1,7 @@
 // The screen that covers a change of course, and the last loading steps behind
 // it. game.js runs the change itself (`travel`).
 import * as T from './node_modules/three/build/three.module.js'
+import {sendTexture} from './quality.js'
 const pictures=['red-rock','workshop','playroom','proving','backyard','grandprix','gardenprix']
 const tips=[
  ['Shift into 4L for rock climbs, and back to 4H for open ground.','The rally track is south, through the pass behind Dry Lake.','Look for the pins in the sky. Each one marks a challenge.'],
@@ -76,7 +77,7 @@ export async function upload(gl,scene,{pause,going,progress}){
    const {image}=map
    done++
    if(!image||image.complete===false)continue
-   gl.initTexture(map)
+   sendTexture(gl,map)
    if(performance.now()-start<12)continue
    progress(done/list.size)
    await pause()

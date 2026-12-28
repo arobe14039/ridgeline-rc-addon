@@ -90,6 +90,13 @@ export function limitTextures(gl,limit,roots=[]){
      }
  })
 }
+// Sends a picture to the graphics card. `userData.detail`: how many times the
+// limit one may take that would lose its lettering. Only matters on Low.
+export function sendTexture(gl,map){
+ const {capabilities}=gl,limit=capabilities.maxTextureSize,detail=map.userData.detail??1
+ if(limit<=1024)capabilities.maxTextureSize=Math.min(capabilities.realTextureSize??limit,limit*detail)
+ try{gl.initTexture(map)}finally{capabilities.maxTextureSize=limit}
+}
 // It also reports each one. Those reports are not news here.
 T.setConsoleFunction((type,message,...rest)=>{
  if(type==='warn'&&String(message).includes('Texture has been resized'))return
