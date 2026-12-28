@@ -11,10 +11,11 @@ import {finds} from './finds.js'
 import {whenScanned,stand,parts,loose,leafy,peak,breeze} from './scans.js'
 import {insects,airClock} from './clutter.js'
 import {flutter} from './insects.js'
+import {campfire,treats} from './campfire.js'
 import {soccer,leatherBall} from './soccer.js'
 import {washing,windmills as mills,chalk} from './washday.js'
 const {sin,cos,PI,abs,max,min,hypot,sqrt,floor}=Math
-export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,paint,bumps,rand,piece,wooden,saw,barkPhoto,photo,image,looks,rubber,screw,hose,RoundedBoxGeometry,mergeGeometries,clock,specs}){
+export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,paint,bumps,rand,piece,wooden,saw,barkPhoto,rockPhoto,photo,image,looks,rubber,screw,hose,RoundedBoxGeometry,mergeGeometries,clock,specs}){
  const white=mat(0xe9e5da,{roughness:.5}),orange=mat(0xd9561a,{roughness:.5}),steel=mat(0xaeb4b8,{metalness:.85,roughness:.34}),handle=wooden(0xb98a52,.6)
  const bark=photo(mat(0x7d6a55,{roughness:1}),{map:barkPhoto,uv:true,depth:.17})
  // Turn an offset by a heading about (x, z).
@@ -312,7 +313,7 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
 
  // ---- Loose objects ------------------------------------------------------------------------------------------------
  const pine=looks.board[1]
- const models={...finds({T,add,box,cylinder,ball,tube,rod,turn,mat,grain,paint,bumps,rand,looks,saw,rubber,screw,steel,RoundedBoxGeometry}),
+ const models={...treats({add,mat,paint,box,RoundedBoxGeometry}),...finds({T,add,box,cylinder,ball,tube,rod,turn,mat,grain,paint,bumps,rand,looks,saw,rubber,screw,steel,RoundedBoxGeometry}),
    sign({heading,caption}){
      const face=paint(768,384,(c,w,h)=>{
        // Two photographed fence boards, lying on their side.
@@ -355,6 +356,7 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
  }
  const spinning=mills({scene,mat,rod,stick:handle,places:windmills.map(([x,z])=>[x,relief(x,z),z,Math.atan2(-x,-z)])})
  patch({scene,mat,pumpkins,vines:pumpkinVines,leaves:pumpkinLeaves,ground:relief})
+ campfire({scene,mat,add,rod,barkPhoto,rockPhoto,photo,wood:handle,ground:relief,clock})
  const pitch=soccer({scene,mat,paint,rod,ball,box,wood:handle,cardboard:mat(0xb98a55,{roughness:.95}),ground:relief})
  const riding=cableway({scene,mat,wood:handle,box,rod,from:-76,to:76,y:33,z:-88.5,wall:-fence+.4})
  // Pieces remember where they are until the shapes arrive.

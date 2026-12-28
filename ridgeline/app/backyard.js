@@ -165,7 +165,7 @@ export function* backyardSteps(props){
  const piece=draw=>{target=[];draw();const parts=target;target=null;return parts}
 
  // ---- Rocks -------------------------------------------------------------------------
- const stone=photo(mat(0xffffff,{vertexColors:true,roughness:.92}),{map:picture('rock'),scale:.17,depth:.2})
+ const rockPhoto=picture('rock'),stone=photo(mat(0xffffff,{vertexColors:true,roughness:.92}),{map:rockPhoto,scale:.17,depth:.2})
  const tones=[0x9a948a,0xb3a68f,0x83817c,0xa58d74].map(c=>new T.Color(c))
  for(const [index,o] of rocks.entries()){
    if(index%40===0)yield
@@ -436,7 +436,7 @@ export function* backyardSteps(props){
  yield
 
  // ---- Everything a garden collects -----------------------------------------------------
- const garden=plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,paint,bumps,rand,piece,wooden,saw,barkPhoto,photo,image,looks,rubber,screw,hose,RoundedBoxGeometry,mergeGeometries,clock,specs:props})
+ const garden=plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,paint,bumps,rand,piece,wooden,saw,barkPhoto,rockPhoto,photo,image,looks,rubber,screw,hose,RoundedBoxGeometry,mergeGeometries,clock,specs:props})
  const flame=new T.MeshBasicMaterial({color:new T.Color(0xffb648).multiplyScalar(4)})
  // String lights along the fence and under the eaves, and a glow in every lantern.
  {
