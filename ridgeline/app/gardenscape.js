@@ -2,6 +2,8 @@
 // road and what is solid come from gardenprix.js; everything here stands behind
 // the barrier and is only scenery. Garden things are scans (scans.js).
 import * as T from './node_modules/three/build/three.module.js'
+import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {evening,festoon,halos} from './evening.js'
 import {grain,photo} from './surface.js'
 import {split} from './cull.js'
@@ -124,8 +126,30 @@ export function* gardenSteps(loose){
      }
    }
  })})
- const planks=Object.assign(wooden(0xa8743f,.72),{vertexColors:true})
- const surfaces={clay:packed,loam:packed,turf:earth,brick:mortar,sand:dune,deck:planks}
+ // Decking, eight boards to a picture: a few broad flames of grain on each.
+ const planks=mat(0xffffff,{roughness:.6,vertexColors:true,map:paint(1024,1024,(c,w,h)=>{
+   for(let i=0;i<8;i++){
+     const x=i*w/8,b=w/8,k=rand()*7,eye=i%3===1?(.2+.6*rand())*h:-999
+     c.save();c.beginPath();c.rect(x,0,b,h);c.clip();c.fillStyle=['#a8703a','#9c6532','#b37c44'][i%3];c.fillRect(x,0,b,h)
+     for(let j=0;j<7;j++){
+       const u=x+(j+.5)*b/7;c.strokeStyle=j%2?'#5f341648':'#e2ad6a40';c.lineWidth=4+rand()*6;c.beginPath()
+       for(let y=-8;y<=h+8;y+=12)c.lineTo(u+7*sin(y*2*PI/h+k+j*.4)+(u<x+b/2?-1:1)*14*exp(-(((y-eye)/46)**2)),y)
+       c.stroke()
+     }
+     if(eye>0)for(const r of [1,.5]){c.strokeStyle='#6e3f1c60';c.lineWidth=5;c.beginPath();c.ellipse(x+b/2,eye,9*r,26*r,0,0,7);c.stroke()}
+     c.restore()
+   }
+ })})
+ // Short, mown grass: soft tufts, all leaning a little along the road.
+ const lawnRoad=mat(0xffffff,{roughness:.9,vertexColors:true,map:paint(1024,1024,(c,w,h)=>{
+   c.fillStyle='#dcdcd0';c.fillRect(0,0,w,h)
+   for(let i=0;i<2600;i++){
+     const x0=rand()*w,y0=rand()*h,long=26+rand()*34,lean=rand()*22-11,thick=5+rand()*5
+     c.fillStyle=['#ffffe850','#8f9a7058','#ffffff30','#a9b08a50'][i%4]
+     for(const x of x0<60?[x0,x0+w]:x0>w-60?[x0-w,x0]:[x0])for(const y of y0>h-70?[y0-h,y0]:[y0]){c.beginPath();c.moveTo(x-thick/2,y+long);c.quadraticCurveTo(x-thick/2+lean*.3,y+long/2,x+lean,y);c.quadraticCurveTo(x+thick/2+lean*.3,y+long/2,x+thick/2,y+long);c.fill()}
+   }
+ })})
+ const surfaces={clay:packed,loam:packed,turf:lawnRoad,brick:mortar,sand:dune,deck:planks}
  const tones={
    clay:dirt(clay,dry,loam),loam:dirt(loam,clay,damp),
    // A mown lawn in stripes, worn through on the quick line.
@@ -133,7 +157,7 @@ export function* gardenSteps(loose){
  }
  const ends=sections.map((s,i)=>[s[0],sections[i+1]?.[0]??length,s[3]])
  for(const [d0,d1,kind] of ends){
-   const uv={deck:(o,d)=>[d/2.7/8,o/26+.5],clay:(o,d)=>[o/15,d/15],loam:(o,d)=>[o/15,d/15],sand:(o,d)=>[o/13,d/13]}[kind]??((o,d)=>[o,d])
+   const uv={deck:(o,d)=>[d/2.7/8,o/26+.5],turf:(o,d)=>[o/14,d/14],clay:(o,d)=>[o/15,d/15],loam:(o,d)=>[o/15,d/15],sand:(o,d)=>[o/13,d/13]}[kind]??((o,d)=>[o,d])
    show(strip(d0,d1,tones[kind]?22:12,(p,t)=>{const o=(t*2-1)*(p.half+.1);return [o,road(p,o,kind==='brick'?-.02:.016)]},uv,{tone:tones[kind]??(kind==='deck'?(p,o,d)=>tone.setScalar(.72+.36*((floor(d/2.7)*.618)%1)):kind==='sand'?(p,o,d)=>{const x=p.x-p.dz*o,z=p.z+p.dx*o;return tone.setRGB(1,.98,.93).multiplyScalar(.86+.2*wave(x*2.1,z*1.7)+.13*sin(d*1.7+1.6*sin(o*.4)+.8*sin(o*.9+d*.1))-.2*exp(-(((o-quick(p))/3)**2)))}:null)}),surfaces[kind])
  }
  // Bricks laid by hand in courses across the road, each a photographed one.
@@ -533,7 +557,7 @@ function landmarks({kit,place,timber,board,log,bark,earth,sand,moving}){
  // ---- The stump in the middle of the road
  {const mid=(stump.from+stump.to)/2,s=beside(mid);place('stump',s.x,s.z,12.4,s.turn+.3,0,{y:level(s.p,0)-.3});for(const [d,o,k] of [[-6.4,-1.8,3.4],[-6,2.1,3],[6.4,.6,3.4]]){const v=beside(mid+d,o);place('weed',v.x,v.z,k,o,0,{y:level(v.p,o)-.05})}
   const arrow=paint(256,256,(c,w,h)=>{c.fillStyle='#ffc21a';c.fillRect(0,0,w,h);c.fillStyle='#17191c';c.beginPath();c.moveTo(128,226);c.lineTo(20,110);c.lineTo(86,110);c.lineTo(86,30);c.lineTo(170,30);c.lineTo(170,110);c.lineTo(236,110);c.fill();c.lineWidth=14;c.strokeStyle='#17191c';c.strokeRect(7,7,w-14,h-14)}),sign=mat(0xffffff,{map:arrow,roughness:.6})
-  for(const k of [-1,1]){const v=beside(stump.from-3.6,k*1.5),y=level(v.p,0);box(timber[0],v.x,y+1.2,v.z,.22,2.4,.22);box(board[0],v.x,y+2.6,v.z,2.1,2.1,.14,.03,0,v.turn);add(new T.PlaneGeometry(1.95,1.95).rotateZ(k*PI/4),sign,v.x+sin(v.turn)*.09,y+2.6,v.z+cos(v.turn)*.09,0,v.turn)}}
+  for(const k of [-1,1]){const v=beside(stump.from-3.6,k*1.5),y=level(v.p,0);box(timber[0],v.x,y+1.2,v.z,.22,2.4,.22);add(new T.BoxGeometry(2.1,2.1,.14).rotateZ(PI/4),board[0],v.x,y+2.6,v.z,0,v.turn);add(new T.PlaneGeometry(1.95,1.95).rotateZ(k*PI/4),sign,v.x+sin(v.turn)*.09,y+2.6,v.z+cos(v.turn)*.09,0,v.turn)}}
 
  // ---- Compost Berm: bins, spades and a heap inside the bend
  const inside=(d,by)=>{const {p}=beside(d),s=p.turn>0?1:-1;return beside(d,s*((s>0?p.right:p.left)+by))}
@@ -555,6 +579,68 @@ function landmarks({kit,place,timber,board,log,bark,earth,sand,moving}){
      // Three jets that sweep over the lawn and across the road.
      for(let i=0;i<DROPS;i++){const f=(t*.62+i/DROPS*7)%1,a=(t-f*1.6)*2.6+(i%3)*PI*2/3+.05*sin(i*7),reach=(20+(i*7%13)/13*8)*f;at[i*3]=wet.x+cos(a)*(1+reach);at[i*3+1]=sy+2.2+15*f-16.6*f*f+.5*sin(i*3)*f;at[i*3+2]=wet.z-sin(a)*(1+reach)}
      mist.needsUpdate=true
+   })
+ }
+ // ---- The robot mower: rounds on the lawn in the middle, with a gnome at the wheel
+ {
+   const cx=17,cz=-15,rx=10,rz=17,o=new T.Group(),shell=mat(0x2f6b3c,{roughness:.4}),trim=mat(0xe8742a,{roughness:.45}),tire=mat(0x231f24,{roughness:.85}),lamp=mat(0xffc46a,{emissive:0xffa030,emissiveIntensity:1})
+   for(let a=0;a<2*PI;a+=.4)claim(cx+rx*cos(a),cz+rz*sin(a),4.6)
+   const put=(m,...list)=>{for(const g of list){const q=new T.Mesh(g,m);q.castShadow=q.receiveShadow=true;o.add(q)}}
+   const block=(w,h,d,r,x,y,z,rx=0)=>new RoundedBoxGeometry(w,h,d,4,r).rotateX(rx).translate(x,y,z),wheel=(r,w,x,z)=>new T.CylinderGeometry(r,r,w,22).rotateZ(PI/2).translate(x,r,z)
+   put(shell,mergeGeometries([block(5.6,1.5,8.4,.7,0,1.9,0),block(4.4,1.3,3.6,.6,0,2.9,2.1,.1)]))
+   put(trim,mergeGeometries([block(5.9,.5,8.8,.25,0,1.25,0),block(1.1,.3,3.2,.14,0,3.62,2,.1),block(3.4,2.1,.7,.3,0,3.5,-3.4,-.18)]))
+   put(lamp,mergeGeometries([-1,1].map(s=>new T.SphereGeometry(.42,14,8).scale(1,1,.5).translate(s*1.5,2.9,3.9))))
+   put(tire,mergeGeometries([new T.CylinderGeometry(.09,.09,1.7,8).rotateX(-.6).translate(0,4.1,.6),new T.TorusGeometry(.8,.13,8,22).rotateX(PI/2-.6).translate(0,4.8,.15)]))
+   // Wheels turn with the way they have gone.
+   const wheels=[[1.45,1.1,3,-2.5],[1.45,1.1,-3,-2.5],[.95,.8,2.7,2.9],[.95,.8,-2.7,2.9]].map(([r,w,x,z])=>{
+     const g=new T.Group();g.position.set(x,r,z)
+     const rim=new T.Mesh(mergeGeometries([wheel(r*.55,w+.1,0,0).translate(0,-r*.55,0),...[0,1,2].map(i=>new T.BoxGeometry(w+.16,r*1.2,.2).rotateX(i*PI/3))]),trim),t=new T.Mesh(wheel(r,w,0,0).translate(0,-r,0),tire);t.castShadow=true
+     g.add(t,rim);o.add(g);return [g,r]
+   })
+   whenScanned(()=>stand(o,'gnome',[{x:0,y:2.4,z:-1.5,s:6}]))
+   scene.add(o)
+   const spot=a=>[cx+rx*cos(a),cz+rz*sin(a)],pace=(rx+rz)/2
+   moving.push((t,dt,x,z)=>{
+     const a=t*.16,[X,Z]=spot(a),[u,v]=spot(a+.12),[p,q]=spot(a-.12)
+     o.visible=hypot(x-X,z-Z)<150;if(!o.visible)return
+     const y0=terrain(p,q),y1=terrain(u,v)
+     o.position.set(X,(y0+y1)/2+.05*sin(t*21),Z);o.rotation.set(-atan2(y1-y0,hypot(u-p,v-q)),atan2(u-p,v-q),.008*sin(t*17),'YXZ')
+     for(const [g,r] of wheels)g.rotation.x=a*pace/r
+     lamp.emissiveIntensity=1.3+.9*sin(t*4)
+   })
+ }
+ // ---- A trainer plane tows the club's banner round the yard
+ {
+   const o=new T.Group(),prop=new T.Group(),yellow=mat(0xf2b632,{roughness:.45}),red=mat(0xd2492a,{roughness:.45}),dark=mat(0x2a262c,{roughness:.7}),pale=mat(0xf1e4c8,{roughness:.6})
+   const put=(to,m,...list)=>{const q=new T.Mesh(mergeGeometries(list),m);q.castShadow=true;to.add(q)},slab=(w,h,d,r,x,y,z,rx=0,rz=0)=>new RoundedBoxGeometry(w,h,d,3,r).rotateX(rx).rotateZ(rz).translate(x,y,z)
+   // The body narrows to the tail. It flies along +z.
+   const body=new RoundedBoxGeometry(1.7,1.9,9.6,4,.6),P=body.attributes.position;for(let i=0;i<P.count;i++){const k=clamp((P.getZ(i)+4.8)/6.4),f=.32+.68*k;P.setXY(i,P.getX(i)*f,P.getY(i)*f+.35*(1-k))}body.computeVertexNormals()
+   put(o,red,body,slab(.28,2.2,1.7,.12,0,1.5,-4.3,-.25))
+   put(o,yellow,...[-1,1].map(k=>slab(6.8,.34,2.5,.15,k*3.35,1.45,1.1,0,k*.07)),slab(5,.24,1.5,.1,0,.55,-4.2))
+   put(o,pale,...[-1,1].flatMap(k=>[slab(.5,.38,2.54,.15,k*5.5,1.6,1.1,0,k*.07)]),slab(1.3,.8,1.6,.3,0,1.05,2.2))
+   put(o,dark,...[-1,1].map(k=>new T.CylinderGeometry(.62,.62,.4,20).rotateZ(PI/2).translate(k*1.35,-1.75,2.1)),new T.CylinderGeometry(.09,.09,2.7,8).rotateZ(PI/2).translate(0,-1.75,2.1),...[-1,1].map(k=>new T.CylinderGeometry(.09,.09,1.3,8).rotateZ(k*.6).translate(k*.75,-1.25,2.1)),new T.CylinderGeometry(.62,.72,.6,20).rotateX(PI/2).translate(0,0,4.9))
+   put(prop,pale,new T.BoxGeometry(4.2,.34,.1),new T.ConeGeometry(.3,.7,14).rotateX(PI/2).translate(0,0,.3));prop.position.z=5.3;o.add(prop);scene.add(o)
+   // The banner follows the way the plane has flown.
+   const N=28,LONG=27,HIGH=4.4,at=new Float32Array((N+1)*4*3),uv=[],idx=[],line=new Float32Array(9)
+   for(let i=0;i<=N;i++)for(const k of [0,1]){uv.push(i/N,0,i/N,1);if(i<N){const v=(i*2+k)*2;idx.push(...k?[v,v+1,v+4,v+1,v+5,v+4]:[v,v+4,v+1,v+1,v+4,v+5])}}
+   for(let i=0;i<uv.length;i+=8){uv[i+4]=1-uv[i+4];uv[i+6]=1-uv[i+6]}
+   const g=new T.BufferGeometry(),place=new T.BufferAttribute(at,3);g.setAttribute('position',place);g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.setAttribute('normal',new T.Float32BufferAttribute(Array.from({length:(N+1)*4},()=>[0,1,0]).flat(),3))
+   const cloth=new T.Mesh(g,mat(0xffffff,{roughness:.9,map:paint(1024,168,(c,w,h)=>{
+     c.fillStyle='#f3e6c9';c.fillRect(0,0,w,h);c.fillStyle='#d2492a';c.fillRect(0,0,w,16);c.fillRect(0,h-16,w,16)
+     c.fillStyle='#26343c';c.font='italic 900 98px "Barlow Condensed",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('BACKYARD SUPERCROSS',w/2,h/2+5,w-70)
+   })}))
+   cloth.frustumCulled=false;cloth.castShadow=true;scene.add(cloth)
+   const tow=new T.BufferGeometry(),ends=new T.BufferAttribute(line,3);tow.setAttribute('position',ends);const rope=new T.Line(tow,new T.LineBasicMaterial({color:0x4a4038}));rope.frustumCulled=false;scene.add(rope)
+   const RATE=.17,R=84,where=a=>[R*cos(a),29+2.4*sin(a*2),(R-22)*sin(a)]
+   moving.push(t=>{
+     const a=-t*RATE,p=where(a),q=where(a-.02)
+     o.position.set(...p);o.rotation.set(-atan2(q[1]-p[1],hypot(q[0]-p[0],q[2]-p[2])),atan2(q[0]-p[0],q[2]-p[2]),-.24+.05*sin(t*1.3),'YXZ');prop.rotation.z=t*31
+     for(let i=0;i<=N;i++){
+       const s=9+i/N*LONG,b=a+s/(R-11),[x,y,z]=where(b),w=.55*sin(s*.55-t*6)*(.25+i/N),u=cos(b)*w,v=sin(b)*w
+       for(const k of [0,1]){const j=(i*4+k*2)*3;at.set([x+u,y-HIGH/2-.2,z+v,x+u,y+HIGH/2-.2,z+v],j)}
+     }
+     place.needsUpdate=true
+     line.set([at[3],at[4],at[5],p[0]*1,p[1]+.3,p[2],at[0],at[1],at[2]]);ends.needsUpdate=true
    })
  }
  // ---- Flowerpot Bend: pots inside, ivy and a watering can
