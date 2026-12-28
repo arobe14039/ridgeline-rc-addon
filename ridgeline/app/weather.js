@@ -46,25 +46,25 @@ function atmosphere(scene){
  float clouds(vec2 uv){
    // Rotated octaves hide the lattice of the periodic texture.
    mat2 turn=mat2(.8,.6,-.6,.8);
-   float a=texture2D(noise,uv).r*.56;
-   uv=turn*uv*2.13+.31;a+=texture2D(noise,uv).r*.25;
+   float a=texture2D(noise,uv).r*.64;
+   uv=turn*uv*2.13+.31;a+=texture2D(noise,uv).r*.27;
    if(rich<.5)return a+.095;
-   uv=turn*uv*2.31+vec2(.17,clock*.0008);a+=texture2D(noise,uv).r*.13;
-   return a+texture2D(noise,turn*uv*2.7).r*.06;
+   uv=turn*uv*2.31+vec2(.17,clock*.0008);a+=texture2D(noise,uv).r*.06;
+   return a+.015;
  }
  void main(){
    vec3 d=normalize(dir),sun=sunward;
    float r=distance(d,sun);
    float y=smoothstep(.0,.45,d.y);
-   vec3 c=mix(vec3(1.,.5,.27),mix(vec3(.55,.42,.5),vec3(.05,.15,.42),smoothstep(.08,.5,d.y)),smoothstep(-.02,.17,d.y));
+   vec3 c=mix(vec3(.98,.50,.34),mix(vec3(.50,.46,.62),vec3(.07,.21,.56),smoothstep(.10,.52,d.y)),smoothstep(.0,.24,d.y));
    c=mix(c,vec3(1.35,.62,.2),.55*exp(-2.6*r)*(1.-y));
    c=mix(c,mix(vec3(.38,.32,.31),vec3(.018,.04,.085),y),storm);
    vec2 uv=.15*d.xz/(max(0.,d.y)+.2)+vec2(.085+clock*.003,.47);
    float density=clouds(uv)+.19*storm;
-   float mask=smoothstep(.47,.62,density)*smoothstep(.02,.2,d.y);
+   float mask=smoothstep(.50,.565,density)*smoothstep(.02,.2,d.y);
    float edge=clamp((density-clouds(uv+vec2(.006,.016)))*9.,0.,1.);
-   vec3 shade=mix(vec3(.24,.15,.2),vec3(.029,.044,.079),storm);
-   vec3 lit=mix(vec3(1.25,.47,.2),vec3(.39,.46,.58),storm);
+   vec3 shade=mix(vec3(.42,.30,.44),vec3(.029,.044,.079),storm);
+   vec3 lit=mix(vec3(1.15,.72,.46),vec3(.39,.46,.58),storm);
    vec3 cloud=mix(lit,shade,smoothstep(.5,.74,density));
    cloud+=lit*edge*(1.-storm*.75);
    c=mix(c,cloud,mask);
@@ -95,9 +95,9 @@ function atmosphere(scene){
  return {sky,reflect,stale(){baked=-1},dispose(){probe?.dispose();probe=null}}
 }
 
-// Red Rock's ground, from two photographs: layered cliff on the steep faces and
-// cracked gravel on the flats. The vertex colors give the tint. Their alpha holds
-// the height, so sand settles in the cracks first.
+// Red Rock's ground, from two drawn pictures (tools/draw-surfaces.py): level beds on
+// the steep faces and sand with flat stones on the flats. Their alpha holds the height,
+// so sand settles in the cracks first. The colors are here: six beds and three sands.
 export function sandstone(cliff,gravel){
  const m=new T.MeshStandardMaterial({vertexColors:true})
  m.onBeforeCompile=s=>{
@@ -108,6 +108,8 @@ export function sandstone(cliff,gravel){
   s.fragmentShader=`${lean?'#define LEAN':''}
   uniform sampler2D weatherNoise,cliff,gravel;uniform float storm,rich;varying vec3 stonePos,stoneNormal;
   const mat2 turn=mat2(.8,.6,-.6,.8);
+  // 8a4a38 a9643f c48a60 9b533b b56e4b d0a478
+  const vec3 beds[6]=vec3[6](vec3(.254,.069,.040),vec3(.397,.127,.050),vec3(.552,.254,.117),vec3(.328,.087,.044),vec3(.462,.156,.070),vec3(.631,.371,.188));
   float grain(vec2 p){return texture2D(weatherNoise,p).r;}
   float stoneSide,stoneBend;
   // Beds lie level, with a slow sag.
@@ -117,7 +119,7 @@ export function sandstone(cliff,gravel){
   vec4 cliffTone(vec3 p){return mix(texture2D(cliff,vec2(p.x-p.z*.23,p.y+stoneBend)*.115),texture2D(cliff,vec2(p.z+p.x*.23,p.y+stoneBend)*.115),stoneSide);}
   // Heights for the relief, at a set sharpness and from the nearer side only.
   float stoneLod;
-  float cliffHigh(vec3 p){return textureLod(cliff,vec2(mix(p.x-p.z*.23,p.z+p.x*.23,step(.5,stoneSide)),p.y+stoneBend)*.115,stoneLod).a;}
+  float cliffHigh(vec3 p){return textureLod(cliff,vec2(mix(p.x-p.z*.23,p.z+p.x*.23,step(.5,stoneSide)),p.y+stoneBend)*.115,max(stoneLod,2.)).a;}
   float gravelHigh(vec3 p){return textureLod(gravel,p.xz*.14,stoneLod).a;}
   #endif
   float ripples(vec3 p,float warp){return sin((p.x*.55+p.z)*7.5+warp*26.);}
@@ -144,10 +146,17 @@ export function sandstone(cliff,gravel){
    float bed=smoothstep(.36,.62,grain(vec2(stonePos.x*.011+stonePos.z*.016,stonePos.y*.29+patchiness*.3)));
    #endif
    float wet=storm*smoothstep(.18,.76,patchiness+.23*floorHigh);
-   vec3 faceColor=faceTone.rgb*mix(vec3(.8,.66,.62),vec3(1.24,1.08,.92),bed)*(.62+.72*strata);
-   // Pebbles keep some of their own pale color.
-   vec3 floorColor=floorTone.rgb*vec3(1.1,1.03,.95)*(.72+.9*wider);
-   diffuseColor.rgb*=mix(faceColor,floorColor,cover)*3.*(.7+.6*patchiness)*(.8+.32*stoneHigh)*(1.-.43*wet);
+   // Six beds of sandstone, one above the other in long waves, everywhere at the same heights.
+   float layer=(stonePos.y+stoneBend*1.6+(patchiness-.5)*1.4)/1.55,within=fract(layer);int bedAt=int(mod(floor(layer),6.));
+   vec3 bedColor=mix(beds[bedAt],beds[(bedAt+1)%6],smoothstep(.72,.98,within));
+   // Far away the beds run together, so that the way in front reads first.
+   bedColor=mix(bedColor,vec3(.40,.155,.075),.55*smoothstep(35.,120.,vViewPosition.z));
+   vec3 faceColor=bedColor*(faceTone.rgb*3.1)*(.9+.2*bed)*vColor.g;
+   // Sand in three tones, with broad soft edges between them. Redder beside the rock.
+   vec3 sand=mix(vec3(.584,.254,.084),vec3(.723,.423,.174),smoothstep(.5,.62,broad));
+   sand=mix(sand,vec3(.462,.138,.045),max(smoothstep(.56,.40,patchiness)*.55,vColor.r*.62)*(1.-vColor.b));
+   vec3 floorColor=sand*(floorTone.rgb*3.1)*(.86+.44*wider)*vColor.g;
+   diffuseColor.rgb=mix(faceColor,floorColor,cover)*.84*(1.-.43*wet);
   `).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(.97-.16*stoneHigh*(1.-cover),mix(.52,.3,cover*smoothstep(.45,.75,patchiness)),wet);')
   .replace('#include <normal_fragment_maps>',lean?'#include <normal_fragment_maps>':`#include <normal_fragment_maps>
    if(rich>.5){
@@ -179,8 +188,9 @@ export function mesaGeometry(){
   const ledge=sin(57*t)*.019+sin(102*t)*.014
   const f=.84+.1*cos(4*a)+.06*cos(11*a)+.056*sin(19*a)+ledge+1.12*(1-smooth(t,0,.49))-.09*smooth(t,.94,1)
   pos.setXYZ(i,x*f,t+.009*sin(5*a)*Math.hypot(x,z),z*f)
-  const tone=.79+.18*sin(t*51)+.14*cos(t*17)+.055*sin(11*a)
-  colors.push(tone,tone*.94,tone*.88)
+  // The same six beds as the ground, thick and thin by turns.
+  const c=new T.Color([0x8a4a38,0xa9643f,0xc48a60,0x9b533b,0xb56e4b,0xd0a478][Math.floor(11*t+.6*sin(17*t)+.35*sin(3*a)+20)%6]),tone=1+.06*sin(11*a)
+  colors.push(c.r*tone,c.g*tone,c.b*tone)
  }
  g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals()
  return g
@@ -401,8 +411,8 @@ export function createWeather(scene,sun,ambient){
   }
   labels();container.append(...buttons)
  }
- const sunset=new T.Color(0xe3a083),rainFog=new T.Color(0x7888a1)
- const warm=new T.Color(0xffd2a0),cool=new T.Color(0xb3c6ff)
+ const sunset=new T.Color(0xdba69a),rainFog=new T.Color(0x7888a1)
+ const warm=new T.Color(0xffd2a0),cool=new T.Color(0xb0b2ff)
  const fill=new T.SpotLight(0xffe1a8,0,14,.57,.66,1.6)
  scene.add(fill,fill.target)
  const forward=new V(),up=new V()
@@ -415,12 +425,12 @@ export function createWeather(scene,sun,ambient){
   sky.position.copy(camera.position)
   strike(time,camera,flashes?smooth(amount,.49,.94):0)
   scene.fog.color.copy(sunset).lerp(rainFog,amount)
-  scene.fog.density=.0115+.0125*amount
+  scene.fog.density=.0078+.0162*amount
   ambient.color.copy(cool).lerp(rainFog,amount*.4)
-  ambient.intensity=.62-.04*amount+burst.value*.82
-  scene.environmentIntensity=.8+.5*amount
+  ambient.intensity=.72-.14*amount+burst.value*.82
+  scene.environmentIntensity=.66+.64*amount
   sun.color.copy(warm).lerp(cool,amount)
-  sun.intensity=4.9-4.2*amount+burst.value*1.56
+  sun.intensity=4.6-3.9*amount+burst.value*1.56
   sun.position.set(sim.p.x-13,sim.p.y+11.5+1.5*sin(time*.05236),sim.p.z-29)
   forward.set(0,0,-1).applyQuaternion(sim.q);up.set(0,1,0).applyQuaternion(sim.q)
   fill.position.copy(sim.p).addScaledVector(forward,1.57).addScaledVector(up,.27)

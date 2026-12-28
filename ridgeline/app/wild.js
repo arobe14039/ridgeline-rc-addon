@@ -1,6 +1,6 @@
 // Where Red Rock Pass's boulders, trees, bushes and camp stand. Plan only:
 // desert.js draws it, props.js makes the hard ones solid, tests check it.
-import {wash,openLane,offWorld} from './world.js'
+import {wash,openLane,offWorld,jumpGap} from './world.js'
 import {anchors} from './shared.js'
 import {beside as offTrial} from './stages.js'
 import {rallyGap,rallyHalf,rallyPosts} from './rally.js'
@@ -10,7 +10,7 @@ const {hypot,abs,sin,cos,floor,max,min,PI}=Math
 // trials, winch points, runways and the lap around camp all count.
 export function roomAt(x,z){
  if(offWorld(x,z,8))return -1
- let room=min(z>104?rallyGap(x,z)-rallyHalf-1.4:rallyGap(x,z)-rallyHalf,z>104?9:openLane(x,z)-1.6,z>104?9:wash(x,z)-2.6)
+ let room=min(jumpGap(x,z)-2.5,z>104?rallyGap(x,z)-rallyHalf-1.4:rallyGap(x,z)-rallyHalf,z>104?9:openLane(x,z)-1.6,z>104?9:wash(x,z)-2.6)
  room=min(room,hypot(x,z)-7,abs(hypot(x,z)-14)-2.4)
  // The pass between the halves.
  if(z>88&&z<118)room=min(room,abs(x-4)-9)

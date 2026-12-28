@@ -105,7 +105,7 @@ function turned(o,from=o.hole,to=o.r,drop=.06){
 
 // `ground` is the course without its trials: that is where the legs stand.
 export function dressTrials(scene,course,ground){
- const kit=byCourse[course],desert=course===0,kitchen=course===1,toys=course===2,yard=course===4,home=kitchen||yard
+ const kit=byCourse[course],desert=course===0,kitchen=course===1,toys=course===2,yard=course===4,home=course!==3
  let seed=course*977+31
  const rand=()=>(seed=seed*16807%2147483647)/2147483647
  const mat=(color,props={})=>new T.MeshStandardMaterial({color,vertexColors:true,roughness:.85,...props})

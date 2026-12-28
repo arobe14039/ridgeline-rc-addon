@@ -149,7 +149,54 @@ def sack():
  a=np.where(over,up,across);b=np.where(over,across,up)*.45;high=np.maximum(a,b)
  tone=np.where(over,rng.uniform(.86,1.14,n)[i],rng.uniform(.86,1.14,n)[j])
  save('sack',np.ones((h,w,3))*((.42+.68*high)*tone)[...,None],high)
-made=dict(boards=boards,bark=bark,soil=soil,rock=rock,grass=grass,concrete=concrete,brick=brick,sack=sack)
+def cliff():
+ """Red Rock's cliff: level beds of sandstone, worn round, with a shaded gap under each."""
+ w,h=1024,1024;y,x=np.mgrid[:h,:w].astype(float)
+ sag=(noise(w,h,420,200)-.5)*52+(noise(w,h,90,60)-.5)*15;v=(y+sag)%h
+ cuts=[0];                                                            # thick and thin beds by turns
+ for t in(118,40,88,30,150,52,34,126,46,96,28,132):cuts.append(cuts[-1]+t)
+ cuts=np.array(cuts)*h/cuts[-1];n=len(cuts)-1;i=np.zeros((h,w),int);u=np.full((h,w),1e4)
+ for b in range(n):                                                   # every bed swells and thins out on its own
+  d=(v-cuts[b]-(noise(w,8,190)[:1]-.5)*62)%h;on=d<u;i[on]=b;u=np.where(on,d,u)
+ under=np.full((h,w),1e4)
+ for k in range(1,48):                                                # pixels above the foot of the bed
+  under=np.where((np.roll(i,-k,0)!=i)&(under>k),k,under)
+ out=rng.uniform(.25,1,n);tone=np.array([1.08,.80,1.0,.74,1.16,.86,1.2,.94,.76,1.1,.82,1.02])[i]
+ wear=noise(w,h,150,70);u+=(wear-.5)*8
+ lip=smooth(0,16,u);under=smooth(0,20,under-(wear-.5)*8)                       # round top, undercut foot
+ high=(.42+.5*out[i])*(.35+.65*np.minimum(lip,.3+.7*under))
+ # Upright breaks: a few in each thick bed, at places of its own.
+ gap=np.full((h,w),99.)
+ for b in range(n):
+  if cuts[b+1]-cuts[b]<45:continue
+  m=i==b
+  for k in range(rng.integers(1,4)):
+   at=rng.uniform(0,w);d=np.abs((x+(wear-.5)*60-at+w/2)%w-w/2);gap=np.where(m,np.minimum(gap,d),gap)
+ joint=smooth(15,2,gap)*smooth(.42,.62,noise(w,h,120,150));corner=smooth(34,8,gap)*(1-joint)
+ fine=noise(w,h,260,9);stain=noise(w,h,60,190)
+ c=np.ones((h,w,3))*(tone*(1+.13*(smooth(.44,.58,fine)-.5)+.20*(smooth(.4,.62,stain)-.5)))[...,None]
+ c=blend(c,[1.42,1.36,1.26],.5*smooth(3,9,u)*smooth(26,10,u))         # light catches the worn top
+ c=blend(c,[.44,.36,.38],.78*(1-under)*(.45+.55*smooth(.36,.6,noise(w,h,170,90))))
+ c=blend(c,[.62,.52,.50],.34*joint);c=blend(c,[1.25,1.2,1.12],.08*corner)
+ high-=.10*joint+.05*(fine-.5)
+ save('cliff',c,high)
+def gravel():
+ """Red Rock's floor: smooth sand in broad drifts with flat stones lying in groups."""
+ w,h=1024,1024;yy,xx=np.mgrid[:h,:w];lump=noise(w,h,190,130);small=noise(w,h,46,30);high=.26*lump+.06*small
+ c=np.ones((h,w,3))*(.86+.24*smooth(.34,.66,lump)+.07*(smooth(.42,.58,small)-.5))[...,None]
+ wx,wy=(noise(w,h,60)-.5)*60,(noise(w,h,60)-.5)*60
+ d,_,_=cells(w,h,16,1,1,wx,wy);crack=smooth(13,3,d[...,1]-d[...,0])*smooth(.56,.7,noise(w,h,190));c*=(1-.14*crack)[...,None];high-=.06*crack
+ bx,by=(noise(w,h,22)-.5)*16,(noise(w,h,22)-.5)*16;clump=noise(w,h,130)>.54
+ for n,size,seed in((520,(4,10),0),(90,(12,27),1)):
+  d,at,v=cells(w,h,n,1,1,bx,by);r=rng.uniform(*size,n);keep=rng.random(n)<(.55 if seed else .5);a=rng.random(n)*np.pi;flat=rng.uniform(.58,.92,n);i=at[...,0]
+  p,q=v[...,0,0],v[...,0,1];s,t=np.cos(a[i]),np.sin(a[i]);e=np.hypot(p*s+q*t,(q*s-p*t)/flat[i])/r[i]
+  home=clump[(np.round(yy+by-q)%h).astype(int),(np.round(xx+bx-p)%w).astype(int)];e=np.where(keep[i]&home,e,9);on=smooth(1.04,.9,e);dome=smooth(1.,.5,e)
+  tone=rng.uniform(.72,1.42,n)[i];warm=rng.uniform(-.05,.09,n)[i]
+  c*=(1-.16*smooth(1.6,1.,e)*(1-on))[...,None]
+  c=c*(1-on)[...,None]+on[...,None]*(tone*(.82+.24*dome))[...,None]*np.stack([1+warm,np.ones_like(warm),1-warm],-1)
+  high=high*(1-on)+on*(high*.5+.12+(.24 if seed else .13)*dome)
+ save('gravel',c,high,relief=.75)
+made=dict(boards=boards,bark=bark,soil=soil,rock=rock,grass=grass,concrete=concrete,brick=brick,sack=sack,cliff=cliff,gravel=gravel)
 if __name__=='__main__':
  for i,(name,draw) in enumerate(made.items()):
   if len(sys.argv)<2 or name in sys.argv[1:]:rng=np.random.default_rng(70+i);draw()
