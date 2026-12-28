@@ -2,6 +2,7 @@
 // here. Every vehicle is about 100 meshes and 150,000 triangles, and a race has
 // eight. Close up nothing changes. Tested by tests/crowd.test.mjs.
 import * as T from './node_modules/three/build/three.module.js'
+import {createBundle} from './bundle.js'
 const {floor,round,max,hypot}=Math
 // The same vertices with fewer triangles: corners closer together than `cell`
 // that face the same way become one. `picture`: also only from the same place in
@@ -43,7 +44,7 @@ function survey(rig){
  const list=[]
  rig.p.updateWorldMatrix(true,true)
  rig.p.traverse(mesh=>{
-   if(!mesh.isMesh)return
+   if(!mesh.isMesh||mesh.userData.bundle)return
    const mark=mesh.userData.crowd??={mask:mesh.layers.mask,cast:mesh.castShadow,full:mesh.geometry,now:mesh.geometry}
    // The build changed: this is a new part.
    if(mesh.geometry!==mark.now)mark.full=mark.now=mesh.geometry
@@ -60,16 +61,36 @@ function survey(rig){
 export function createCrowd(){
  const known=new WeakMap()
  let clock=0,until=0
+ // The plain parts as one, once every thinner shape it needs is there. Takes a
+ // few milliseconds a frame until it is ready.
+ function bundled(entry,near,beyond,least,cast){
+   const k=entry.step-1,old=entry.bundles[k]
+   if(old?.current())return old
+   if(old){old.dispose();entry.bundles[k]=null}
+   if(performance.now()>until)return null
+   if(entry.making?.k!==k){
+     if(entry.parts.some(({mark,heavy})=>heavy&&!thinned.get(mark.full)?.[k]))return null
+     const smallest=least*[near,beyond][k]
+     entry.making={k,steps:createBundle(entry.parts.map(({mesh,mark,radius,heavy})=>({mesh,full:mark.full,shape:heavy?thinned.get(mark.full)[k]:mark.full,small:radius<smallest,cast:mark.cast&&radius>cast})),entry.moving)}
+   }
+   let step
+   do step=entry.making.steps.next();while(!step.done&&performance.now()<until)
+   if(!step.done)return null
+   entry.making=null
+   // What changed in the meantime shows here.
+   return (entry.bundles[k]=step.value).current()?step.value:null
+ }
  function apply(rig,distance,{near,far:beyond,least,cast}){
    let entry=known.get(rig)
    // Parts change with every build, so look again now and then.
-   if(!entry||clock-entry.at>45){entry={at:clock-(entry?0:floor(Math.random()*20)),step:entry?.step??0,parts:survey(rig)};known.set(rig,entry)}
+   if(!entry||clock-entry.at>45){entry={at:clock-(entry?0:floor(Math.random()*20)),step:entry?.step??0,bundles:entry?.bundles??[],moving:entry?.moving??new Set(),making:entry?.making,parts:survey(rig)};known.set(rig,entry)}
    // A little slack, so a car at the edge does not flicker.
    const {step}=entry,slack=k=>step>k?.9:1
    entry.step=distance>beyond*slack(1)?2:distance>near*slack(0)?1:0
-   const far=entry.step>0,limit=far?least*distance:0
+   const far=entry.step>0,limit=far?least*distance:0,bundle=far?bundled(entry,near,beyond,least,cast):null
+   entry.bundles.forEach(b=>b?.show(b===bundle))
    for(const {mesh,mark,radius,scale,heavy} of entry.parts){
-     mesh.layers.mask=radius<limit?0:mark.mask
+     mesh.layers.mask=radius<limit||bundle?.has(mesh)?0:mark.mask
      mesh.castShadow=mark.cast&&radius>(far?cast:cast/3)
      if(!heavy)continue
      // Another part was fitted since the last frame.

@@ -24,11 +24,34 @@ test('vehicles are whole close up and get lighter with distance',()=>{
  at(3);assert.ok(body.geometry===whole,'whole');assert.ok(bolt.layers.mask&&body.castShadow)
  const middle=at(14),far=at(40)
  assert.ok(middle<triangles(whole)&&far<middle,[triangles(whole),middle,far].join())
- assert.ok(!bolt.layers.mask&&body.layers.mask&&body.castShadow)
+ assert.ok(!bolt.layers.mask&&body.castShadow)
  // Someone fits another body while the car is far away.
  const other=body.geometry=new T.BoxGeometry(1,1,1,20,20,20)
  at(40,60);at(3)
  assert.ok(body.geometry===other,'new body');assert.ok(bolt.layers.mask&&body.castShadow)
+})
+test('further away the plain parts of a vehicle are drawn as one, and look the same',()=>{
+ const p=new T.Group(),wheel=new T.Group(),paint=(c,o={})=>new T.MeshStandardMaterial({color:c,...o}),add=(to,m,x=0)=>{const o=new T.Mesh(new T.BoxGeometry(),m);o.position.x=x;o.castShadow=true;to.add(o);return o}
+ const red=paint(0xff0000,{roughness:.2,metalness:.7}),blue=paint(0x0000ff),lamp=paint(0x222222)
+ const parts=[add(p,red),add(p,blue,1),add(p,lamp,2),add(p,red,3),add(wheel,blue),add(wheel,red,1)],decal=add(p,paint(0xffffff,{map:new T.Texture()}),4),lid=parts[3]
+ wheel.position.z=2;p.add(wheel);p.position.x=14
+ const crowd=createCrowd(),rig={p},eye=new T.Vector3(),frames=(n=1)=>{for(let i=0;i<n;i++){p.updateMatrixWorld(true);crowd.update([rig],eye,levels.medium.crowd)}}
+ const bundles=()=>{const l=[];p.traverse(o=>{if(o.userData.bundle&&o.visible)l.push(o)});return l},alone=()=>parts.filter(o=>o.layers.mask).length
+ frames(3)
+ assert.deepEqual(bundles().map(b=>b.parent).sort((a,b)=>a.id-b.id),[p,wheel]);assert.equal(alone(),0);assert.ok(decal.layers.mask)
+ const b=bundles().find(o=>o.parent===p).geometry.attributes
+ assert.equal(b.position.count,24*4);assert.deepEqual([...b.color.array.slice(0,3)],[1,0,0]);assert.deepEqual([...b.finish.array.slice(0,2)].map(n=>+n.toFixed(2)),[.2,.7])
+ // A turning wheel takes its own along.
+ wheel.rotation.z=1;frames();assert.equal(alone(),0)
+ // What moves on its own, or lights up, is drawn by itself from then on.
+ lid.rotation.x=.5;frames(3);assert.deepEqual(parts.map(o=>!!o.layers.mask),[0,0,0,1,0,0].map(Boolean))
+ lamp.emissive.set(0xff0000);frames(3);lamp.emissive.set(0);frames(3)
+ assert.deepEqual(parts.map(o=>!!o.layers.mask),[0,0,1,1,0,0].map(Boolean))
+ // New paint shows.
+ blue.color.set(0x00ff00);frames(3)
+ assert.ok(bundles().some(o=>{const c=o.geometry.attributes.color.array;for(let i=0;i<c.length;i+=3)if(c[i+1]===1)return true}))
+ // Close up every part is drawn by itself again.
+ p.position.x=3;frames(2);assert.equal(bundles().length,0);assert.equal(alone(),6)
 })
 test('the own vehicle stays whole, and only large parts of it cast shadows',()=>{
  const p=new T.Group(),body=new T.Mesh(new T.SphereGeometry(1,96,64),new T.MeshStandardMaterial()),bolt=new T.Mesh(new T.SphereGeometry(.02,6,4),body.material)

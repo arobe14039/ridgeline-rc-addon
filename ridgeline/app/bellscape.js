@@ -56,8 +56,8 @@ export function summitBells(scene,ground){
  let api=null
  const game=createBells({height:ground,
    ring:(b,loud)=>{api?.key(b.note,loud,b,true);fx.ready();fx.ring({x:b.x,y:b.y+3.4,z:b.z},7,0xffdc8a,.7,.4)},
-   rang:n=>{api?.notify(n<summits.length?'Summit bell '+n+' of '+summits.length:'All '+n+' summit bells!');if(n<summits.length)api?.cheer()},
-   all(){api?.cheer();fx.ready();for(const b of game.bells)fx.confetti({x:b.x,y:b.y+4,z:b.z},40,8)}})
+   rang(n,b){api?.notify(n<summits.length?'Summit bell '+n+' of '+summits.length:'All '+n+' summit bells!',b);if(n<summits.length)api?.cheer(b)},
+   all(last){api?.cheer(last);fx.ready();for(const b of game.bells)fx.confetti({x:b.x,y:b.y+4,z:b.z},40,8)}})
  const draw=()=>{game.bells.forEach((b,i)=>{const q=place[i];pose.makeRotationY(q.turn).setPosition(q.x,q.y,q.z).multiply(lift).multiply(tilt.makeRotationX(b.swing*.75*sin(b.time*4.6)));hung.setMatrixAt(i,pose)});hung.instanceMatrix.needsUpdate=true}
  draw()
  return (dt,movers,answer)=>{

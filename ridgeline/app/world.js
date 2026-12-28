@@ -180,7 +180,9 @@ export function* worldSteps(){
 // Shared vertex buffers, independent index ranges for frustum culling. Each tile
 // has coarser versions of itself for when it is far away, see distance.js.
 const SIDE=60
-export function tiles(terrain,wide=cells){
+// With `shade` a tile also carries its first coarser version behind its own corners,
+// for `coarseShadow`.
+export function tiles(terrain,wide=cells,shade=false){
  const pieces=[],indices=terrain.index.array,line=wide+1,P=terrain.attributes.position,box=new T.Box3(),v=new T.Vector3()
  for(let row=0;row<indices.length/6/wide;row+=SIDE)for(let col=0;col<wide;col+=SIDE){
   const shape=index=>{
@@ -199,9 +201,22 @@ export function tiles(terrain,wide=cells){
   for(let i=0;i<=SIDE;i++)for(let j=0;j<=SIDE;j++)box.expandByPoint(v.fromBufferAttribute(P,first+i*line+j))
   const ball=g.boundingSphere=box.getBoundingSphere(new T.Sphere())
   g.userData.coarser=[2,4].map(step=>{const c=shape(coarse(first,line,step));c.boundingSphere=ball;return c})
+  if(shade){
+   // One list for both, so the coarser version costs no memory of its own.
+   const c=g.userData.coarser[0],own=part.length,more=c.index.count,both=new Uint32Array(own+more)
+   both.set(part);both.set(c.index.array,own)
+   const index=new T.BufferAttribute(both,1)
+   g.setIndex(index).setDrawRange(0,own);c.setIndex(index).setDrawRange(own,more);g.userData.shade=[own,more]
+  }
   pieces.push(g)
  }
  return pieces
+}
+// Shadows show no difference between the ground and its first coarser version, which
+// has a quarter of the triangles.
+export function coarseShadow(mesh){
+ mesh.onBeforeShadow=(gl,o,cam,sun,g)=>{if(g.userData.shade)g.setDrawRange(...g.userData.shade)}
+ mesh.onAfterShadow=(gl,o,cam,sun,g)=>{if(g.userData.shade)g.setDrawRange(0,g.userData.shade[0])}
 }
 // The same tile in squares of `step` cells. Its rim keeps every corner, so there is
 // no gap beside a tile with more detail.

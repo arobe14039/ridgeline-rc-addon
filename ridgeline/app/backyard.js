@@ -6,7 +6,7 @@ import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeo
 import {yardSounds,yardSteps,yardExtent,yardCells,relief,stackAt,soil,lap,laneHalf,liquidAt,wet,splash,splashLevel,scramble,rocks,rockAt,pieces,
  bog,pool,patio,puddles,flood,canyon,tyre,hoses,scenery,hoseRadius,hill,fence,trees,offYard} from './yard.js'
 import {tireHump} from './tirehump.js'
-import {tiles} from './world.js'
+import {tiles,coarseShadow} from './world.js'
 import {noise,rich,density} from './weather.js'
 import {coat,muck,muckAt,pickUp} from './muck.js'
 import {picture as load} from './pictures.js'
@@ -83,8 +83,8 @@ export function* backyardSteps(props){
    }
    earth.customProgramCacheKey=()=>'yard-earth'
  }
- for(const tile of tiles(terrain)){
-   const part=new T.Mesh(tile,earth)
+ for(const tile of tiles(terrain,yardCells,true)){
+   const part=new T.Mesh(tile,earth);coarseShadow(part)
    part.receiveShadow=part.castShadow=true;scene.add(part)
  }
 
