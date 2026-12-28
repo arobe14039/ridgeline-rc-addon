@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.184.0
+
+**New bowling animals and seventeen more toys, solid where you see them**
+
+- The Playroom's wooden monkeys and their ball, the digger, the roller, the road works, the ring tower, the xylophone, the pull-along train, the stacking bear and the mushrooms are built anew by hand: round where they should be round, with clean paint and wood grain.
+- **No more glass box.** You drive right up to each of them, between the pins, and up to the wheels of the digger. The school bus is solid as drawn too.
+- The small toys on the shelves and in the race track's toy box are new as well: robot, planes, speedboat, tea set, fire engine, hammer bench and basket.
+
 ## 1.183.0
 
 **Trucks are twice as fast in free roam.**
