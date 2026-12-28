@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.124.0
+
+**See which medal you are driving for.**
+
+- During an offroad trial, a bar under the clock shows the best medal you can still earn and the seconds left for it. A fault takes five seconds off it, and Platinum with it.
+- The Drive menu shows your medals in all twelve trials for the vehicle you are in.
+
 ## 1.123.2
 
 **Lighter on memory over a long evening.**
