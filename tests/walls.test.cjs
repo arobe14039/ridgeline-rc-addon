@@ -7,7 +7,8 @@
 const fs=require('fs'),os=require('os'),path=require('path'),{execFile}=require('child_process')
 const file=path.join(__dirname,'walls.json'),known=fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):{}
 const wanted=process.argv.slice(2),courses=wanted.length?wanted:['0','1','2','3','4','5','6','7','8'],failed=[]
-// Gaps below this can't be told from the coarseness of the measurement.
+// Smaller gaps, and spots of a few cells, can't be told from the coarseness of
+// the measurement.
 const COUNTS=.5
 const look=course=>new Promise((done,fail)=>{
  const out=path.join(os.tmpdir(),`walls-${process.pid}-${course}.json`)
@@ -15,7 +16,7 @@ const look=course=>new Promise((done,fail)=>{
    if(e)return fail(e)
    const {walls}=JSON.parse(fs.readFileSync(out,'utf8'));fs.unlinkSync(out)
    if(!/[1-9]\d{3,} square units/.test(said))return fail(Error(`Course ${course} was not driven: ${said}`))
-   done(walls.filter(w=>w.gap>=COUNTS).map(w=>[+w.x,+w.z,+w.gap,w.by]))
+   done(walls.filter(w=>w.gap>=COUNTS&&w.cells>3).map(w=>[+w.x,+w.z,+w.gap,w.by]))
  })
 })
 ;(async()=>{
