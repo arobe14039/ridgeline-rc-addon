@@ -53,7 +53,7 @@ const more=[[1,tourPath,()=>ROAD.half,'Pizza Run']]
    // What spans the rally's road high up is not in the way.
    // A thing the track splits round is meant to be there.
    if(raceCourses[course]?.layout.islands.some(([a,b])=>p.distance>a-18&&p.distance<b+18))continue
-   for(const o of fixed[course])if(hypot(o.x-p.x,o.z-p.z)<o.r+half(p)&&!(course===0&&o.y0>p.y+2.5)&&(y===undefined||course<5&&course!==2||o.y1>y+.3&&o.y0<y+(course===2?5:1.6)))found.add(`post ${o.x.toFixed(1)}, ${o.z.toFixed(1)} r ${o.r}`)
+   for(const o of fixed[course])if(hypot(o.x-p.x,o.z-p.z)<o.r+half(p)&&!(course===0&&o.y0>p.y+2.5)&&!(course===1&&o.y0>=3.5)&&(y===undefined||course<5&&course!==2||o.y1>y+.3&&o.y0<y+(course===2?5:1.6)))found.add(`post ${o.x.toFixed(1)}, ${o.z.toFixed(1)} r ${o.r}`)
  }
  assert.deepEqual([...found],[])
 })})

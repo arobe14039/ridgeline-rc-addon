@@ -3,8 +3,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {items,scenery,topAt,offroadHeight,offroadSurface,offroadRegion,offroadPlaces,basin,rim,basinAt,offroadPosts,looseFruit,south,north} from '../ridgeline/app/offroad.js'
+import {items,scenery,topAt,offroadHeight,offroadSurface,offroadRegion,offroadPlaces,basin,rim,basinAt,looseFruit,south,north} from '../ridgeline/app/offroad.js'
 import {surface,paperHeight,offTable,tableRegion,terrainPatches} from '../ridgeline/app/tabletop.js'
+import {kitchenSolids} from '../ridgeline/app/kitchensolids.js'
 import {tops} from '../ridgeline/app/tops.js'
 import {Crawler,STEP} from '../ridgeline/app/physics.js'
 import {driverOf} from '../ridgeline/app/motorbike.js'
@@ -51,12 +52,12 @@ test('nothing solid blocks a loose fruit or a winch point',()=>{
  const points=[...looseFruit.map(([,x,z])=>[x,z,1.3]),...anchors[1].filter(([,z])=>z<south).map(([x,z])=>[x,z,.3])]
  for(const [x,z,r] of points){
    assert.ok(!offTable(x,z,1),`${x},${z}`)
-   for(const [u,v,s] of offroadPosts)assert.ok(Math.hypot(u-x,v-z)>r+s-.05,`${x},${z} in ${u},${v}`)
+   for(const {x:u,z:v,r:s,y0} of kitchenSolids)if(y0<2)assert.ok(Math.hypot(u-x,v-z)>r+s-.05,`${x},${z} in ${u},${v}`)
  }
 })
 for(const model of vehicles.filter(m=>m.wheelbase&&m.body!=='heli'&&m.body!=='plane'))test(model.id+' drops into the sink and lands on its wheels',()=>{
  const rig=new (driverOf(model))(height,model)
- rig.reset(basin.x-2,-73.5,0)
+ rig.reset(basin.x,-96.5,0)
  for(let i=0;i<2/STEP;i++)rig.step(0,0,true)
  assert.ok(rig.q.x**2+rig.q.z**2<.1&&rig.v.length()<.3&&rig.p.y< -2)
 })
