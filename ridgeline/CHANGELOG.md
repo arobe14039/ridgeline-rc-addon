@@ -1,11 +1,20 @@
 # Changelog
 
+## 1.225.0
+
+**Red Rock Canyon Run, round 3.**
+
+- New shortcut: the Stamp Mill, a narrow tunnel through the rock that skips the High Trestle.
+- Three iron stamps slam down inside. Watch the red lamp, or be flattened.
+- The loose ore slows you down, so save a boost for it.
+
+
 ## 1.224.0
 
-**Parked on the podium, every vehicle**
+**Rev your motor on the start line**
 
-- The wheels of the best three stand still again, also on the ATV and on everybody else's vehicle.
-
+- Hold the gas during the countdown and you hear your motor rev up and down while you wait. Let go and it winds down. At "Go" it blends into the sound of driving off.
+- It follows the pedal in planes too.
 
 ## 1.223.0
 
