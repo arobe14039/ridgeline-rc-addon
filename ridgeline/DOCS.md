@@ -86,6 +86,7 @@ Races on wheels have a handling of their own. Free roam and time trials are not 
 | Rocket start | Press the throttle just after the **2** in the countdown. Too early and the motor stalls |
 | Drift boost | Hold **Drift** (Space, Xbox A or the Drift button) while you steer. The tail swings out at once and the car keeps its speed. Keep steering in for a tight bend, let go of the stick for a long one, steer out to slide almost straight. The sparks turn blue, orange, then purple. Let go for a boost: the later the color, the longer it lasts |
 | Trick | Tap **Drift** high up in a jump. Steer to roll to that side, or let go of the stick for a flip or a spin. You get a boost when you land. Over a bump, or just before the landing, the button gets a drift ready instead: keep it held and steer |
+| Steer a jump | Steer in the air to bend your flight a little, so a crooked jump still lands on the road |
 | Slipstream | Stay close behind another car for two to three seconds. Streaks grow at the edges of the screen and the **Slipstream** bar fills. When it is full, you get a boost |
 | Boost pads | Drive over the orange strips with arrows |
 | Gold cogs | Each one raises your top speed a little, up to ten. A hit makes you drop three |

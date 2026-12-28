@@ -61,6 +61,8 @@ export const THROW=650
 export const trapRadius=kind=>traps[kind].radius
 // Places before a stunt that cannot be done from a standstill. No hits there.
 const stunts=tracks.map(t=>t?.path.flatMap((p,i)=>{const q=t.path[i+1];return q&&hypot(q.x-p.x,q.z-p.z)>2.5?[q.distance]:[]}))
+// The rest after a hit, in ms: longer for each recent one, and forgotten after a while.
+const REST={each:1800,most:6000,fade:14000}
 export const safeZone=(course,at)=>stunts[course].some(d=>at>d-30&&at<d+4)
 // Distance from a point to the stretch a car drove since the last look.
 function near(a,b,p){
@@ -94,7 +96,7 @@ export function createItems({course,pace,level=0,open=true,random=Math.random}){
  function give(c,name,now,seconds=LAST[name]){c.fx[name]=now+seconds*1000;dirty=true}
  function known(car){
    let c=cars.get(car)
-   if(!c)cars.set(car,c={car,fx:{},item:null,uses:0,ready:0,spare:null,spareReady:0,trail:false,cogs:0,look:null,since:0,safe:0,tracker:new Tracker(track),p:null,last:null,at:0,far:0,rank:0,to:null,epoch:null,plan:0,vx:0,vz:0,yaw:0})
+   if(!c)cars.set(car,c={car,fx:{},item:null,uses:0,ready:0,spare:null,spareReady:0,trail:false,cogs:0,look:null,since:0,safe:0,luck:0,struck:0,tracker:new Tracker(track),p:null,last:null,at:0,far:0,rank:0,to:null,epoch:null,plan:0,vx:0,vz:0,yaw:0})
    return c
  }
  const active=c=>c.p&&!c.car.done
@@ -119,7 +121,9 @@ export function createItems({course,pace,level=0,open=true,random=Math.random}){
    give(c,effect,now)
    const lost=min(3,c.cogs)
    c.cogs-=lost;c.trail=false
-   c.safe=now+LAST[effect]*1000+1700
+   // Bad luck wears off slowly, and each hit soon after another is followed by a longer rest.
+   c.luck=max(0,c.luck-(now-c.struck)/REST.fade);c.struck=now
+   c.safe=now+LAST[effect]*1000+2300+min(REST.most,c.luck*REST.each);c.luck++
    say('hit',c.car.id,kind,by?.id??0,lost)
    return true
  }
