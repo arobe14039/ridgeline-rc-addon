@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.126.1
+
+**A tidier home screen on small phone screens.**
+
+- The title no longer slips behind Free roam, and "Join with a code" no longer sits on the Settings button, when the browser leaves little height.
+- On small phones held upright, the menu no longer covers the title.
+- On very narrow phones, the steering wheel no longer sits under the brake.
+- On touch screens, the medal bar in offroad trials runs the full width of the clock, so you can see it drain.
+
+## 1.126.0
+
+**Real mud in the Backyard's bog.**
+
+- The bog is now thick brown mud. Water stands in the ruts and hollows and mirrors the evening sky, fresh ruts fill as you drive, and bubbles rise now and then. The same mud lies in the canyon and the splash.
+- The buried tire is a tractor tire with real lugs.
+- New: a "Wipe your tires" doormat at the patio door and a maker's badge on the toolbox.
+
 ## 1.125.0
 
 **Toybox Grand Prix: the Playroom has its own race track.**
