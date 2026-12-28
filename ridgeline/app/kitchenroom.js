@@ -7,6 +7,7 @@ import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {noise} from './weather.js'
+import {cupPath} from './tabletop.js'
 const {PI,sin,cos,abs,min,max,round,floor}=Math
 const FLOOR=-28,TOP=74
 // What a surface is made of, see the shader.
@@ -29,7 +30,7 @@ void main(){
 }`
 const fragmentShader=`
 varying vec3 at,facing,tint;varying float kind;
-uniform sampler2D noise;uniform vec3 low,high,sun,lampAt[LAMPS],lampColor[LAMPS];uniform vec4 pane[PANES];
+uniform float time;uniform sampler2D noise;uniform vec3 low,high,sun,lampAt[LAMPS],lampColor[LAMPS];uniform vec4 pane[PANES];
 #include <common>
 #include <fog_pars_fragment>
 float grainLines(vec2 p){
@@ -62,7 +63,7 @@ void main(){
   // Outside: evening sky over painted trees. No fog, always bright.
   float u=(q.x>q.z?at.z:at.x),v=at.y,a=texture2D(noise,vec2(u,v)*.006).r,b=texture2D(noise,vec2(u+40.,v)*.017).r;
   vec3 sky=mix(vec3(1.5,.86,.42),vec3(.52,.62,.95),smoothstep(4.,58.,v));
-  float cloud=smoothstep(.52,.6,texture2D(noise,vec2(u*.003,v*.011)).r);sky=mix(sky,vec3(1.6,1.1,.8),cloud*.6);
+  float cloud=smoothstep(.52,.6,texture2D(noise,vec2(u*.003+time*.0007,v*.011)).r);sky=mix(sky,vec3(1.6,1.1,.8),cloud*.6);
   float far=smoothstep(.6,-.6,v-12.-26.*(a-.3)-8.*b),near=smoothstep(.6,-.6,v+1.-34.*(a-.35)*sin(u*.05)-12.*b);
   c=mix(sky,mix(vec3(.36,.46,.24),vec3(.62,.6,.24),b),far);c=mix(c,mix(vec3(.10,.2,.07),vec3(.3,.4,.1),smoothstep(.4,.6,b)),near);
   gl_FragColor=vec4(c,1.);
@@ -125,6 +126,12 @@ export function kitchenRoom(scene,counter,{margin=82}={}){
  const rod=(color,stuff,u,y,w,r,h,rx=0,ry=0,rz=0,top=r)=>put(new T.CylinderGeometry(top,r,h,12),color,stuff,u,y,w,rx,ry,rz)
  const turned=(color,stuff,points,u,y,w,k=20,rx=0,ry=0,rz=0)=>put(new T.LatheGeometry(points.map(p=>new T.Vector2(...p)),k),color,stuff,u,y,w,rx,ry,rz)
  const lamp=(u,y,w,color=0xffb560,strength=1)=>{const p=new T.Vector3(u,y,w).applyMatrix4(wall);lamps.push([p,new T.Color(color).multiplyScalar(strength)])}
+ // The Kitchen Cup from above, north up, drawn with a fat marker.
+ function plan(u,y,w,a,b,color=iron,line=orange){
+   const xs=cupPath.map(p=>p.x),zs=cupPath.map(p=>p.z),x0=min(...xs),x1=max(...xs),z0=min(...zs),z1=max(...zs),k=min(a/(x1-x0),b/(z1-z0))
+   const loop=new T.CatmullRomCurve3(cupPath.filter((_,i)=>i%9===0).map(p=>new T.Vector3((p.x-(x0+x1)/2)*k,-(p.z-(z0+z1)/2)*k,0)),true)
+   put(new T.TubeGeometry(loop,150,a*.034,4,true).scale(1,1,.12),color,PLAIN,u,y,w);if(line)put(new T.TubeGeometry(loop,150,a*.009,3,true).scale(1,1,.3),line,PLAIN,u,y,w+.12)
+ }
  // Start a wall that faces into the room. Its middle is u=0.
  function side(x,z,turn,build){
    list=[];wall=new T.Matrix4().makeRotationY(turn).setPosition(x,0,z);build();walls.push(mergeGeometries(list));list=[];wall=new T.Matrix4()
@@ -278,7 +285,7 @@ export function kitchenRoom(scene,counter,{margin=82}={}){
    rod(copper,METAL,cook,30,2.4,.45,38,0,0,PI/2);for(const [i,r] of [3.4,4.2,3,3.8].entries()){turned([copper,iron,copper,0xb23a2a][i],METAL,[[0,0],[r,0],[r+.3,.4],[r+.4,1.7],[r,1.7],[r-.2,.7],[0,.6]],cook-13+i*8.6,20,1.4,20,PI/2);rod(walnut,UPRIGHT,cook-13+i*8.6,20+r+3.4,2.2,.5,7)}
    // Fridge with round corners, a row of magnets and a drawing of the track.
    box(0x5fa8a0,METAL,fridge,10,13,36,-FLOOR*2+20,26,5);box(0x24524f,PLAIN,fridge,20,26,34,.8,.6);for(const [y,k] of [[27,9],[12,12]])box(0xf3e6c8,METAL,fridge-13,y,27.4,1.6,k,1.8,.7)
-   box(cream,PLAIN,fridge+4,33,26.3,13,9,.3,0,0,0,.05);put(new T.TorusGeometry(2.6,.45,4,20).scale(1.5,1,1),tape,PLAIN,fridge+4,33,26.5);for(const [i,c] of [orange,0xd9a441,tape,0x7f9a4a].entries())rod(c,PLAIN,fridge-3+i*4.4,14+3*sin(i*2),26.3,1,.7,PI/2)
+   box(cream,PLAIN,fridge+4,33,26.3,13,9,.3,0,0,0,.05);plan(fridge+4,33.2,26.45,10.6,6.6,tape,null);for(const [i,c] of [orange,0xd9a441,tape,0x7f9a4a].entries())rod(c,PLAIN,fridge-3+i*4.4,14+3*sin(i*2),26.3,1,.7,PI/2)
    box(0xc99555,CARD,fridge-4,46,11,16,8,13,.3,0,.2);box(tape,PLAIN,fridge-4,50.1,11,2.6,.3,13.2,0,0,.2);plant(fridge+10,42,12,1.1,{spread:1.6})
    // On the tops: jars, boards, bottles.
    for(let i=0;i<4;i++)jar(cook-38-i*6,0,8,pick([0xb5542a,0xd9a441,0xe5d3ab,0x7f9a4a]),10-i*1.6,honey);for(const [i,k] of [16,13].entries())box([honey,walnut][i],UPRIGHT,cook-72-i*5,k/2+.2,3+i*1.8,14-i*2,k,1.3,.6,-.14)
@@ -340,7 +347,7 @@ export function kitchenRoom(scene,counter,{margin=82}={}){
    // Pinboard: the plan of the course, photos and a paper checkered flag.
    const B=h*.12
    box(walnut,UPRIGHT,B,31,.8,76,42,1.6,.5);box(0xc08a50,CARD,B,31,1.6,72,38,.6)
-   box(cream,PLAIN,B-13,32,2.1,38,27,.2,0,0,0,.03);put(new T.TorusGeometry(8,1.1,3,40).scale(1.6,1,.2),iron,PLAIN,B-14,33,2.4);put(new T.TorusGeometry(8,.3,3,40).scale(1.6,1,.3),orange,PLAIN,B-14,33,2.5)
+   box(cream,PLAIN,B-13,32,2.1,38,27,.2,0,0,0,.03);plan(B-13,32.4,2.3,33,20)
    for(const [u,y,c,t] of [[17,42,0xd9a441,-.1],[28,30,teal,.08],[15,24,terracotta,.05]]){box(cream,PLAIN,B+u,y,2.1,11,11,.2,0,0,0,t);box(c,PLAIN,B+u,y+1,2.3,9,7.4,.1,0,0,0,t);rod(0xb23a2a,PLAIN,B+u,y+5,2.8,.6,1.2,PI/2)}
    for(let i=0;i<8;i++)for(let j=0;j<4;j++)box((i+j)%2?iron:cream,PLAIN,B+18+i*2,14.4+j*2,2.2,2,2,.2)
    for(const s of [-1,1])rod(0xb23a2a,PLAIN,B-13+s*17,44,2.6,.7,1.2,PI/2)
