@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.251.0
+## 1.254.0
 
 **The Backyard is almost twice as large: a vegetable garden behind the fence**
 
@@ -10,6 +10,28 @@
 - The garden is alive: hens peck about and run from your truck, crows leave the scarecrow, a toy tractor pulls its wagon in circles and moles look out of their hills. You can hear the hens and the stream.
 - Everything there is solid in the shape you see.
 - Tracks, trials, starts and best times you had in the Backyard are unchanged.
+
+## 1.253.0
+
+- Kitchen: things that move when you hit them now have the solid shape you see, 31 kinds in all. That includes the toy horse, bee, mice, bunny, chicken and dinosaurs, the alarm clock, the fruit, the cloths and the bottles. Cups, bowls, plates and rolls of tape are open inside.
+
+## 1.252.0
+
+**Backyard Supercross: floors you can feel with your eyes**
+
+- Every brick of Flowerpot Bend and every board of the Decking is now a real piece with rounded edges, gaps and screws, none quite level with the next.
+- Dirt has deep ruts with thrown-up edges along the quick line, with clods and stones beside them and pebbles pressed into it. The Sandbox has wind ripples.
+- Real blades of grass on the mown lawn of the Sprinkler Turn. They bend under your tires.
+- Deeper tracks in the mud of the Veg Patch.
+
+
+## 1.251.0
+
+**Red Rock Canyon Run, round 4: a floor you can feel.**
+
+- Every surface has real depth now: wheel ruts and stone slabs in the sand, ledges and rain-worn hollows in the rock, round pebbles in the ford, cracked plates at the geysers, gaps and nails in the trestle, broken ore in the Stamp Mill.
+- A narrow railway runs along the floor of the mine.
+- Red and cream stone kerbs line the road.
 
 ## 1.250.0
 
