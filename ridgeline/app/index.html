@@ -310,6 +310,8 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
 .touch #itemName{right:calc(100% + 60px);bottom:-6px}
 /* No height left over the drift button: beside it instead. */
 .flat.touch:not(#_) #itemSlot{right:calc(var(--r) + 188px);bottom:calc(var(--b) + 112px)}.flat.touch #itemName{right:-188px;bottom:calc(100% - 4px)}
+/* A plane has no drift button: its item stands left of the round ones. */
+.flat.touch:not(.drifting):not(#_) #itemSlot{right:calc(var(--r) + 252px);bottom:calc(var(--b) + 16px)}.flat.touch:not(.drifting) #itemName{right:-150px;bottom:calc(100% + 7px)}
 .touch .tr>button{width:46px;height:46px;padding:0}
 .touch .tr>#online{width:auto;padding:0 12px}
 .touch #challenge{padding:10px 14px 12px}.touch #challengeTitle{font-size:21px;margin:2px 0}.touch #challengeAccept{margin-top:8px}

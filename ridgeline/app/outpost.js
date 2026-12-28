@@ -46,7 +46,7 @@ export function outpost(scene,ground){
  {
    const [x,z,,h]=signpost,y=ground(x,z);rod(timber,[x,y-.4,z],[x,y+h,z],.2,.17,14)
    put(new T.ConeGeometry(.27,.34,14).translate(x,y+h+.15,z),timber)
-   const looks=[[CREAM,INK],[TEAL,CREAM],[ORANGE,CREAM],[YELLOW,INK],[CREAM,TEAL],[TEAL,CREAM],[ORANGE,CREAM]],signs=places.slice(1),W=1024,H=128*signs.length
+   const looks=[[CREAM,INK],[TEAL,CREAM],[ORANGE,CREAM],[YELLOW,INK],[CREAM,TEAL],[TEAL,CREAM],[ORANGE,CREAM]],signs=places.slice(1,8),W=1024,H=128*signs.length
    const sheet=mat(0xffffff,{roughness:.75,map:paint(W,H,(c,w)=>signs.forEach(([name],i)=>{
      const [back,ink]=looks[i%looks.length],top=i*128
      c.fillStyle=back;c.fillRect(0,top,w,128)

@@ -1,6 +1,7 @@
 import * as T from './node_modules/three/build/three.module.js'
 import {heightField} from './height.js'
 import {byCourse} from './stages.js'
+import {spring,springGap,camper} from './landmarks.js'
 import {rallyLine,rallyRoad,rallyHalf,rallyGap,valley} from './rally.js'
 const {sin,cos,abs,max,min,hypot,floor,PI}=Math
 const smooth=T.MathUtils.smoothstep
@@ -15,7 +16,9 @@ export const places=[
  ['Devil’s Garden',54,49,'Boulder field'],
  ['High Mesa',0,-81,'Summit climb'],
  ['Dry Lake',0,76,'Salt flats'],
- ['Red Rock Rally',2,120,'Dirt circuit']
+ ['Red Rock Rally',2,120,'Dirt circuit'],
+ ['Stone Arch',24,5.6,'Drive below it'],
+ ['The Spring',26,42,'Water in the sand']
 ]
 export function region(x,z){
  return places.reduce((p,q)=>hypot(x-p[1],z-p[2])<hypot(x-q[1],z-q[2])?p:q)
@@ -80,6 +83,16 @@ const raked=cartonJumps.map(j=>{const long=j.line.at(-1)[0],z=j.z+long/2;return 
 // How far a spot is from the nearest one: below zero under it.
 export const jumpGap=(x,z)=>raked.reduce((d,j)=>min(d,max(abs(x-j.x)-j.w/2,abs(z-j.mid)-j.long/2)),Infinity)
 const rake=(x,z,h)=>{for(const j of raked){const d=max(abs(x-j.x)-j.w/2,abs(z-j.mid)-j.long/2);if(d<5.6)h+=(j.y-h)*(1-smooth(d,1.5,5.6))}return h}
+// The spring lies in a hollow with a level rim.
+const hollow=(x,z,h)=>{
+ // The camper stands on a level patch.
+ const out=max(abs(x-camper.x)-4.4,abs(z-camper.z)-7)
+ if(out<4)return h+(camper.y-h)*(1-smooth(out,0,4))
+ if(abs(x-spring.x)>14||abs(z-spring.z)>14)return h
+ const d=springGap(x,z)
+ if(d>6)return h
+ return h+(spring.level+.16*smooth(d,-.4,1.6)-spring.depth*(1-smooth(d,-2.6,.3))-h)*(1-smooth(d,1.4,6))
+}
 function onCartons(x,z){
  for(const j of raked){
   const s=z-j.z
@@ -145,10 +158,11 @@ export function* worldSteps(){
   hills[i]*=max(beyond,smooth(corridor,1.9,5.4))
   let h=relief(x,z)+hills[i]
   if(road)h+=(road.y+.022*sin(x*2.3+z*1.7)*cos(z*2.9-x)-h)*road.blend
-  h=rake(x,z,byCourse[0].bed(x,z,h))
+  h=hollow(x,z,rake(x,z,byCourse[0].bed(x,z,h)))
   pos.setY(i,h)
   colors[i*3]=min(1,max(smooth(wash(x,z),1,10),beyond)*(1-(road?.blend??0))*.69+hills[i]*.39*(1-(road?.blend??0)))
-  colors[i*3+1]=.93+.05*sin(h*2.6)+.06*cos(.32*x+z*.21)
+  // Darker where the sand is wet.
+  colors[i*3+1]=(.93+.05*sin(h*2.6)+.06*cos(.32*x+z*.21))*(hypot(x-spring.x,z-spring.z)<12?.62+.38*smooth(springGap(x,z),.1,1.7):1)
   colors[i*3+2]=road?.blend??0
  }
  terrain.setAttribute('color',new T.BufferAttribute(colors,3))
