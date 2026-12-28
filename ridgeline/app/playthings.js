@@ -76,7 +76,12 @@ export function marbleAt(time,i,out=[0,0,0,0]){
  return out
 }
 // Solid parts of the run in the air, for aircraft: x, z, radius, from, to.
-export const runSpans=[[run.x,run.z,run.lift,0,run.top],...Array.from({length:5},(_,i)=>[-1,0,1].map(k=>{const s=i%2?-1:1,y=run.top-2.2-i*3.5;return [run.x+k*3.4,run.z+s*1.9,1.1,y-2.4,y+.7]})).flat()]
+export const runSpans=[[run.x,run.z,run.lift,0,run.top],...chute.slice(1).flatMap(([x,y,z],i)=>{
+ const [a,b,c]=chute[i],n=Math.ceil(Math.hypot(x-a,y-b,z-c)/.9)
+ return Array.from({length:n},(_,k)=>{const t=(k+1)/n,h=b+(y-b)*t;return [run.x+a+(x-a)*t,run.z+c+(z-c)*t,.66,h-.35,h+.4]})
+})]
+// The board of the floor piano, between its posts.
+export const pianoPanel=()=>Array.from({length:19},(_,i)=>[pianoBoard.x+(i-9)*.4,pianoBoard.z,.16,pianoBoard.foot-.2,pianoBoard.foot+pianoBoard.h+.2])
 
 // ---- On the floor and under the ceiling --------------------------------------------------
 // What the children drew: x, z, turn, which drawing.

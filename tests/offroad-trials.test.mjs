@@ -9,8 +9,8 @@ import {stages} from '../ridgeline/app/stages.js'
 const trials=events.filter(e=>e.offroad),event=trials[0]
 const at=(gate,along,across=0,y=0)=>({p:{x:gate.x+gate.dx*along-gate.dz*across,y:gate.y+.5+y,z:gate.z+gate.dz*along+gate.dx*across},q:{x:0,y:0,z:0,w:1},steer:0,model:fleet[0],wheels:Array(4).fill({length:.3})})
 const cross=(lap,gate)=>{lap.step(at(gate,-.1));return lap.step(at(gate,.1))}
-test('three trials on each course, with fair medal times',()=>{
- assert.equal(trials.length,12)
+test('three trials or more on each course, with fair medal times',()=>{
+ for(const course of [0,1,2,4])assert.ok(trials.filter(e=>e.course===course).length>=3)
  assert.equal(new Set(events.map(e=>e.id)).size,events.length)
  for(const e of trials){
    const [platinum,gold,silver]=e.medals
@@ -121,7 +121,7 @@ test('every bend is wide enough to drive without stopping',()=>{
 test('each trial has its own obstacles',()=>{
  // What every trial is joined up with.
  const plain=new Set(['bearer','post','none','plank','slab','sandbed','board','book','traybake','rulerwood','block','cinder','beech','raceway'])
- for(const course of [0,1,2,4]){
+ for(const course of new Set(stages.map(s=>s.course))){
    const kinds=stages.filter(s=>s.course===course).map(s=>new Set(s.pieces.filter(o=>o.type!=='tip'&&(!plain.has(o.look)||o.mode||o.form)).map(o=>[o.type,o.look,o.form,o.mode,o.lengthwise].join())))
    for(const own of kinds)assert.ok([...own].filter(k=>kinds.every(o=>o===own||!o.has(k))).length>=3,[...own].join(' '))
  }
