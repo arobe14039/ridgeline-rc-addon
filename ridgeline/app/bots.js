@@ -1,6 +1,6 @@
 // Computer drivers for race mode. They run the same physics as everyone else, on
 // the server, so every player sees the same cars. No renderer or DOM imports.
-import {hazards,hazardAt} from './hazards.js'
+import {hazards,hazardAt,nearest} from './hazards.js'
 import {Vector3 as V,Quaternion as Q} from './node_modules/three/build/three.module.js'
 import {STEP,collideRigs,supportOnRigs} from './physics.js'
 import {vehicles} from './models.js'
@@ -122,10 +122,13 @@ export function createField({course,laps,bots,level=0}){
    }
    // What crosses the road: where it will be by the time the car gets there.
    if(roam!==null&&speed>3)for(const h of roaming)if(level>1||(h.id+car.slot+car.passed)%(level?3:2)){
-     const x=h.p.x-p.x,z=h.p.z-p.z,far=x*here.dx+z*here.dz
-     if(far<0||far>distance+8||abs(x)+abs(z)>50)continue
-     const at=hazardAt(h,roam+far/speed,spot),u=at.x-p.x,w=at.z-p.z,along=u*here.dx+w*here.dz,across=-u*here.dz+w*here.dx
-     if(at.here&&along>.5&&abs(across)<h.radius+1.2&&(!near||along<near.along))near={across,along,speed:0,trap:h.radius}
+     let at=hazardAt(h,roam,spot),x=at.x-p.x,z=at.z-p.z,far=x*here.dx+z*here.dz
+     if(far<0||far>distance+8+at.pace||abs(x)+abs(z)>60+h.long)continue
+     // One that comes along the road meets the car sooner, or later.
+     far/=max(.3,1-(at.dx*here.dx+at.dz*here.dz)*at.pace/speed)
+     at=hazardAt(h,roam+far/speed,spot)
+     const body=nearest(h,at,p.x+here.dx*far,p.z+here.dz*far),u=body.x-p.x,w=body.z-p.z,along=u*here.dx+w*here.dz,across=-u*here.dz+w*here.dx
+     if(at.here&&at.up<h.high+.5&&along>.5&&abs(across)<h.radius+1.2&&(!near||along<near.along))near={across,along,speed:0,trap:h.radius}
    }
    return near
  }

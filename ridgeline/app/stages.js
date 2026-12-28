@@ -1,22 +1,15 @@
-// The offroad trials: three on each course, from Medium to Extreme. Each is one
+// The offroad trials, from Medium to Extreme on each course. Each is one
 // line of obstacles split into checkpoints, and every section can be driven
 // from a standing start. Layout only: stagekit.js turns it into surfaces and
 // stagescape.js draws it.
-import {pen,createStage} from './stagekit.js'
-const {PI,abs,min,max,hypot}=Math
-const EAST=-PI/2,WEST=PI/2,NORTH=0,SOUTH=PI
-
-const skins={
- desert:{deck:'plank',beam:'sleeper',step:'slab',bar:'log',rock:'sandstone',tray:'sandbed',tip:'plank',bend:'plank'},
- kitchen:{deck:'board',beam:'ruler',step:'book',bar:'pin',drum:'can',rock:'chocolate',tray:'traybake',tip:'chopping',bend:'beech'},
- toys:{deck:'rulerwood',beam:'track',step:'block',bar:'crayon',drum:'drum',rock:'marble',tray:'crate',tip:'rulerwood',bend:'raceway'},
- yard:{deck:'board',beam:'timber',step:'cinder',bar:'log',rock:'stone',tray:'pallet',tip:'ply',bend:'board'}
-}
-// Drivers line up a little behind the first checkpoint.
-const trial=(id,course,name,grade,medals,p)=>{
- const s=p.done(),[g]=s.gates
- return {id,course,name,grade,medals,start:{x:g.x-g.dx*2.4,z:g.z-g.dz*2.4,y:g.y+.8,a:Math.atan2(-g.dx,-g.dz)},...s}
-}
+import {createStage} from './stagekit.js'
+import {pen,skins,trial,EAST,NORTH,SOUTH} from './trialkit.js'
+import {rockTrials} from './rocktrials.js'
+import {kitchenTrials} from './kitchentrials.js'
+import {playTrials} from './playtrials.js'
+import {labTrials} from './labtrials.js'
+import {yardTrials} from './yardtrials.js'
+const {min,hypot}=Math
 
 // Every trial is a long way out, a sweeping bend and a way back. Wide ones have
 // obstacles between the parts of the bend. No obstacle comes back in another
@@ -181,15 +174,20 @@ export const stages=[
  trial('prospector',0,'Prospector’s Trail','Medium',[46,64,105],prospector()),
  trial('trestle',0,'Broken Trestle','Hard',[48,66,115],trestle()),
  trial('ladder',0,'Devil’s Ladder','Extreme',[62,84,145],ladder()),
+ ...rockTrials,
  trial('chopping-block',1,'Chopping Block','Medium',[27,38,70],choppingBlock()),
  trial('sink-or-swim',1,'Sink or Swim','Hard',[33,46,90],sinkOrSwim()),
  trial('babel',1,'Tower of Books','Extreme',[38,53,100],towerOfBabel()),
+ ...kitchenTrials,
  trial('toy-box',2,'Toy Box Trail','Medium',[42,58,100],toyBox()),
  trial('shelf-life',2,'Shelf Life','Hard',[43,59,105],shelfLife()),
  trial('block-party',2,'Block Party','Extreme',[55,78,135],blockParty()),
+ ...playTrials,
+ ...labTrials,
  trial('timber-yard',4,'Timber Yard','Medium',[34,48,85],timberYard()),
  trial('frame-twister',4,'Frame Twister','Hard',[46,66,115],frameTwister()),
- trial('widowmaker-climb',4,'The Widowmaker','Extreme',[50,70,125],widowmaker())
+ trial('widowmaker-climb',4,'The Widowmaker','Extreme',[50,70,125],widowmaker()),
+ ...yardTrials
 ]
 // How far a point is from the nearest trial on a course, up to its edge.
 export const beside=(course,x,z)=>stages.reduce((d,s)=>s.course===course?s.path.reduce((d,p)=>min(d,hypot(p.x-x,p.z-z)-p.half),d):d,Infinity)
