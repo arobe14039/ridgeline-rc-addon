@@ -268,7 +268,7 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
  function dress(rig,id,dt){
    const mine=id===me(),row=state.cars[id],left=mine?fx.left:row?.fx??{},look=mine?kart.look:row?.look??[0,0,0],on=k=>(left[k]??0)>0
    const g=rig.grow??={monster:0,speed:0,small:0,flip:0,did:0,spark:0}
-   if(look[2]&&!g.did){g.flip=.45;g.stunt=look[2]}
+   if(look[2]&&look[2]<5&&!g.did){g.flip=.45;g.stunt=look[2]}
    g.did=look[2];g.flip=max(0,g.flip-dt)
    // A firm spring brings the tires up to size.
    g.speed+=((on('monster')?1:0)-g.monster)*150*dt-g.speed*min(1,21*dt)
