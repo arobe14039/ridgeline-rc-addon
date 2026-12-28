@@ -51,10 +51,9 @@ def save(name, x):
                     str(out / (name + '.mp3'))], input=raw, check=True)
 
 
+# The robot mower of the races. The vehicles use build-motor.py.
 save('brushed', layer(455105, 41.74, 1.21, 160, 4700)
      + .65 * layer(846905, 6, 1.21, 100, 720))
-save('brushless', layer(592498, 1.53, 1.68, 200, 5400)
-     + .48 * layer(846905, 7, 1.68, 170, 1200))
 save('gears', layer(869543, 3, 5.5, 260, 5200))
 save('servo', layer(188821, 15.6, 2.3, 350, 4300))
 save('rotor', layer(188243, 6, 5.7, 65, 1800)

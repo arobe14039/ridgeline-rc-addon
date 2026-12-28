@@ -2,6 +2,7 @@
 // vehicle, markers that bend, and loose objects that get knocked about.
 // Data and contact maths only. debris.js moves and draws the loose ones.
 import {giants as workbench,cones as slalom,labPosts,deckPosts,net} from './lab.js'
+import {placed,castleOver} from './standing.js'
 import {runSpans,lodgers,garage} from './playthings.js'
 import {archPosts} from './landmarks.js'
 import {noseOf,tailOf} from './tuning.js'
@@ -14,7 +15,7 @@ import {yardDebris,yardPosts,fence as yardFence} from './yard.js'
 import {offroadPosts,looseFruit} from './offroad.js'
 import {loose as larder,eggs} from './clutter.js'
 import {raceCourses} from './racecourses.js'
-import {roomWidth,roomDepth,wallHeight,track,marks,jumps,loop,lane,rail,deck,pond,floorAt,deckAt,BLOCK,towers,parked,bricks,cones,crayons,marbles} from './playroom.js'
+import {giants,drawnSolid,roomWidth,roomDepth,wallHeight,track,marks,jumps,loop,lane,rail,deck,pond,floorAt,deckAt,BLOCK,towers,parked,bricks,cones,crayons,marbles} from './playroom.js'
 const {abs,min,max,hypot,sin,cos,PI,floor,atan2}=Math
 const clamp=(x,l,h)=>max(l,min(h,x))
 
@@ -59,9 +60,9 @@ const kitchen=[
  ...sugar.map(([x,z,lift,turn])=>({kind:'sugar',x,z,lift,turn,again:20,mass:.045,core:0,friction:.55,shapes:[['box',[SUGAR/2-.01,SUGAR/2-.005,SUGAR/2-.01],[0,SUGAR/2,0]]]}))
 ]
 const playroom=[
- ...cones.map(([x,z])=>cone(x,z,1.5,'bigcone')),
+ ...cones.map(([x,z])=>cone(x,z,1,'cone')),
  ...parked.map(([x,z,quarter,tint])=>({kind:'car',x,z,turn:quarter?PI/2:0,tint,mass:.4,core:.55,friction:.3,shapes:[
-   ['box',[1.24,.2,.57],[0,.42,0],3],['box',[.62,.2,.47],[-.12,.71,0]],
+   ['box',[1.24,.2,.57],[0,.42,0],3],['box',[.62,.24,.47],[-.12,.76,0]],
    ...[-.78,.78].flatMap(u=>[-.5,.5].map(w=>['sphere',[.25],[u,.25,w]]))]})),
  ...bricks.map(([x,z,w,d,h,tint])=>({kind:'brick',x,z,w,d,h,tint,mass:.03*w*d*h+.015,core:0,friction:.5,shapes:[['box',[w/2-.015,h/2,d/2-.015],[0,h/2,0]]]})),
  ...towers.flatMap(([x,z,levels,tint])=>Array.from({length:levels},(_,k)=>({kind:'block',x,z,lift:k*BLOCK+BLOCK/2,tint:(tint+k)%6,
@@ -105,7 +106,7 @@ const rally=[]
 // The Proving Ground: cones to weave through, stacks of tires, a pyramid of small
 // paint pots, a pile of foam blocks and three balls.
 const bench=[
- ...slalom.map(([x,z])=>cone(x,z,1.5,'bigcone')),
+ ...slalom.map(([x,z])=>cone(x,z,1,'cone')),
  ...[[-57,-56.5],[-56.6,54],[-52.8,55.6],[10.6,56],[50.4,56.8],[57.4,-57]].flatMap(([x,z],s)=>Array.from({length:4-s%2},(_,k)=>({kind:'slick',x,z,lift:.46+k*.92,tint:(s+k)%4?0:1,turn:k*1.3,mass:.2,core:.9,friction:.9,shapes:[['cylinder',[.45,1.25],[0,0,0]]]}))),
  ...[3,2,1].flatMap((n,k)=>Array.from({length:n},(_,i)=>({kind:'pot',x:43.6+(i-(n-1)/2)*1.72,z:0,lift:k*1.42,tint:(i+k*2)%4,turn:i+k,mass:.14,core:.5,friction:.6,shapes:[['cylinder',[.7,.8],[0,.71,0]]]}))),
  ...[3,2,1].flatMap((n,k)=>Array.from({length:n},(_,i)=>({kind:'foam',x:-35+(i-(n-1)/2)*2.3,z:20,lift:1.05+k*2.1,tint:(i*2+k)%4,turn:(i-k)*.06,mass:.1,core:.9,friction:.9,shapes:[['box',[1.05,1.05,1.05],[0,0,0]]]}))),
@@ -169,7 +170,8 @@ export function solids(course,ground,extra=[]){
  for(const [x,z,r,h] of raceCourses[course]?.posts??[])stand(x,z,r,h)
  if(course===2){
    for(const post of runSpans)span(...post)
-   for(const [x,z] of lodgers)for(const u of [-1.6,0,1.6])span(x+u,z,1.3,garage.h,garage.h+2.4)
+   for(const [i,[x,z,turn]] of lodgers.entries())list.push(...placed(['taxi','cargreen'][i],x,garage.h,z,turn,1.75))
+   for(const [id,x,z,turn,k] of giants)if(drawnSolid.has(id))list.push(...(id==='castle'?castleOver(x,0,z,turn,k):placed(id,x,0,z,turn,k)))
    for(const run of legs)for(const p of run)span(p.x,p.z,.3,p.ground-.3,p.top)
    for(const [x,z,pole] of signs)stand(x,z,.17,pole+3)
    const K=lane/2+rail

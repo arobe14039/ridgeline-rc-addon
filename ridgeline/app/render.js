@@ -23,12 +23,13 @@ uniform vec2 nearFar;
 float linearDepth(float z){return nearFar.x*nearFar.y/mix(nearFar.y,nearFar.x,z);}
 float dither(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 `
-// Signed blur radius in full-resolution pixels. Negative is foreground.
+// Blur radius in full-resolution pixels, only behind the vehicle. What stands in
+// front of it stays sharp: blurred edges let the view through and look like glass.
 const lens=`
 uniform float focus,aperture;
 float blurAt(float d){
- float back=focus*1.22+.7,front=focus*.62;
- return d>back?aperture*(1.-back/d):d<front?-aperture*.75*min(1.,front/d-1.):0.;
+ float back=focus*1.22+.7;
+ return d>back?aperture*(1.-back/d):0.;
 }
 `
 export function createPipeline(gl,cam){
@@ -91,22 +92,20 @@ export function createPipeline(gl,cam){
    }
    gl_FragColor=vec4(sum/weight*texture2D(shade,tex).r,blurAt(linearDepth(texture2D(depthMap,tex).r)));
  }`,{photo:texture(target),depthMap:{value:target.depthTexture},shade:texture(smoothed),size:vec(),nearFar,focus,aperture})
- // Disc gather. Sharp pixels never bleed outwards; foreground blur does.
+ // Disc gather. Sharp pixels never bleed outwards.
  const gather=pass(common+`
  uniform sampler2D source;uniform vec2 size;uniform float aperture;
  void main(){
    vec4 mid=texture2D(source,tex);
-   vec3 sum=mid.rgb;float weight=1.,near=0.,spin=dither(gl_FragCoord.xy)*6.2832;
+   vec3 sum=mid.rgb;float weight=1.,spin=dither(gl_FragCoord.xy)*6.2832;
    for(int i=0;i<TAPS;i++){
      float k=sqrt((float(i)+.7)/float(TAPS)),a=spin*.35+float(i)*2.39996,r=aperture*k;
      vec4 s=texture2D(source,tex+vec2(cos(a),sin(a))*r/size);
-     float c=abs(s.a);
-     if(s.a>mid.a)c=min(c,abs(mid.a)*1.6);
+     float c=min(s.a,mid.a*1.6);
      float w=smoothstep(r-.8,r+.8,c);
-     near+=s.a<0.?w:0.;
      sum+=mix(sum/weight,s.rgb,w);weight+=1.;
    }
-   gl_FragColor=vec4(sum/weight,max(smoothstep(.5,1.9,abs(mid.a)),clamp(near*2.86/float(TAPS),0.,1.)));
+   gl_FragColor=vec4(sum/weight,smoothstep(.5,1.9,mid.a));
  }`,{source:texture(half),size:vec(),aperture,nearFar})
  const shrink=pass(`varying vec2 tex;uniform sampler2D source;uniform vec2 size;uniform float knee;
  void main(){

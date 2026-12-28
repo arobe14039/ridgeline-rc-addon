@@ -5,7 +5,7 @@ import {racer} from '../ridgeline/app/models.js'
 import {tune} from '../ridgeline/app/tuning.js'
 import {tableWidth,tableDepth} from '../ridgeline/app/tabletop.js'
 import {roomWidth,roomDepth,track,segments,loop,lane,deck,bedTop,floorAt,playHeight,deckAt,guard,pilot,
- dropStart,cartonJumps,giants,playRegion,marks,playItems,playAnchors,offRoom} from '../ridgeline/app/playroom.js'
+ dropStart,cartonJumps,giants,drawnSolid,playRegion,marks,playItems,playAnchors,offRoom} from '../ridgeline/app/playroom.js'
 import {createStunts} from '../ridgeline/app/stunts.js'
 import {kitchenWorld} from '../ridgeline/app/room.js'
 import {anchors} from '../ridgeline/app/shared.js'
@@ -151,7 +151,7 @@ test('cardboard jumps can be driven and the big toys are solid, all clear of the
   assert.ok(car.p.z>z+line.at(-1)[0]+6&&least>.5,'stuck on the jump at '+x+', '+z)
  }
  for(const [id,x,z,,,w,d,h] of giants){
-  assert.ok(floorAt(x,z)===h,id)
+  if(!drawnSolid.has(id))assert.ok(floorAt(x,z)===h,id)
   for(let u=-w;u<=w;u+=1)for(let v=-(d||w);v<=(d||w);v+=1)assert.equal(deckAt(x+u,z+v),-Infinity,id+' stands on the track')
   for(const [X,Z] of playAnchors)assert.ok(hypot(X-x,Z-z)>w+1,id+' covers a parking spot')
  }
