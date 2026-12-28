@@ -45,12 +45,14 @@ const drip=c=>{c.lineWidth=13;c.beginPath();c.moveTo(34,-58);c.lineTo(4,22);c.st
 export const hazardKinds={
  ladle:{name:'ladle',radius:1.75,effect:'bump',high:1.7,sign:drip,dusty:false,voice:['roll-wood',1.6,.16,24]},
  duck:{name:'rubber duck',radius:2.1,effect:'bump',high:2,dusty:false,voice:['roll-wood',1.2,0,20],sign:c=>{c.beginPath();c.arc(-16,-24,24,0,7);c.fill();c.beginPath();c.ellipse(8,22,46,28,0,0,7);c.fill();c.beginPath();c.moveTo(-38,-30);c.lineTo(-64,-20);c.lineTo(-38,-12);c.fill();c.beginPath();c.moveTo(40,14);c.lineTo(66,-14);c.lineTo(52,32);c.fill()}},
+ jelly:{name:'jelly',radius:2.3,effect:'launch',high:2.4,dusty:false,turns:false,voice:['roll-grass',.6,0,22],sign:c=>{c.beginPath();c.moveTo(-46,34);c.lineTo(-34,-2);c.lineTo(-20,-8);c.lineTo(-14,-34);c.lineTo(14,-34);c.lineTo(20,-8);c.lineTo(34,-2);c.lineTo(46,34);c.closePath();c.fill();c.beginPath();c.arc(0,-46,9,0,7);c.fill();c.lineWidth=7;for(const s of [-1,1]){c.beginPath();c.arc(s*46,-10,16,s>0?-1:PI-1,s>0?1:PI+1);c.stroke()}}},
  pepper:{name:'peppercorn',radius:1.5,effect:'spin',turns:false,voice:['roll-wood',.9,.4,32],sign:c=>{for(const [x,y,r] of [[-22,18,26],[26,24,20],[8,-26,24]]){c.beginPath();c.arc(x,y,r,0,7);c.fill()}for(const y of [-30,0,30]){c.beginPath();c.moveTo(-70,y);c.lineTo(-52,y);c.stroke()}}},
  flame:{name:'gas flame',radius:2,effect:'spin',board:false,dusty:false,voice:['roll-grass',2.2,.3,24]}
 }
 export const hazards=[
  ['ladle',423,4.4,0,{move:'swing',rope:10.6,wide:6.6}],['ladle',444,4.4,.3,{move:'swing',rope:10.6,wide:6.6}],
  ['flame',480,4.6,0,{move:'burst',cut:[0,19],warn:1.1,last:1.3}],
+ ['jelly',78,9,.2],
  ['duck',243,11,0],
  ...[0,.13,.26].map(from=>['pepper',561,7.4,from,{move:'pass',share:.36,reach:5,hop:2.6}]),
  ['orange',603,7.6,.25],['orange',613,7.6,.75]

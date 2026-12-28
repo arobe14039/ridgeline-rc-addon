@@ -135,26 +135,35 @@ export async function createDebris(items,{ground,posts=[],slabs=[]}){
    loose.push(item)
  })
  function compound(parts){
-   const cfg=new J.StaticCompoundShapeSettings()
+   const cfg=new J.StaticCompoundShapeSettings(),hulls=[]
    for(const [type,size,at,density=1] of parts){
      let shape
      if(type==='box'){vec.Set(...size);shape=new J.BoxShape(vec,min(.03,...size.map(n=>n*.5)))}
      else if(type==='sphere')shape=new J.SphereShape(size[0])
+     else if(type==='hull'){
+       const hull=new J.ConvexHullShapeSettings();hull.mMaxConvexRadius=.02;hull.mDensity=1000*density
+       for(let i=0;i<size.length;i+=3){vec.Set(size[i],size[i+1],size[i+2]);hull.mPoints.push_back(vec)}
+       const made=hull.Create();if(!made.IsValid())throw Error('Invalid prop shape')
+       // The settings hold the shape until the compound does.
+       shape=made.Get();hulls.push(hull)
+     }
      else shape=new J.CylinderShape(size[0],size[1],min(.03,size[1]*.3,size[0]*.3))
-     shape.SetDensity(1000*density)
+     if(type!=='hull')shape.SetDensity(1000*density)
      vec.Set(...at);rot.Set(0,0,0,1)
      cfg.AddShapeShape(vec,rot,shape,0)
    }
    const result=cfg.Create()
    if(!result.IsValid())throw Error('Invalid prop shape')
    const shape=result.Get();shape.AddRef()
-   result.Clear();J.destroy(cfg)
+   result.Clear();J.destroy(cfg);hulls.forEach(J.destroy)
    return shape
  }
  function shapeOf(key,parts){
    if(!shapes.has(key))shapes.set(key,compound(parts))
    return shapes.get(key)
  }
+ // What the model looks like, if somebody cut it; the plain shapes if not.
+ const solidOf=spec=>spec.solid?shapeOf(spec.solid,spec.solid.map(points=>['hull',points,[0,0,0]])):shapeOf(JSON.stringify(spec.shapes),spec.shapes)
  function create(shape,p,q,type,{mass=0,friction=.8,fast=false}={}){
    pos.Set(p.x,p.y,p.z);rot.Set(q.x,q.y,q.z,q.w)
    const cfg=new J.BodyCreationSettings(shape,pos,rot,type,0)
@@ -214,7 +223,7 @@ export async function createDebris(items,{ground,posts=[],slabs=[]}){
    if(item.body)return
    const {spec}=item
    floorUnder(item.p.x,item.p.z)
-   item.body=create(shapeOf(JSON.stringify(spec.shapes),spec.shapes),item.p,item.q,J.EMotionType_Dynamic,{mass:spec.mass,friction:spec.friction,fast:spec.mass<.1})
+   item.body=create(solidOf(spec),item.p,item.q,J.EMotionType_Dynamic,{mass:spec.mass,friction:spec.friction,fast:spec.mass<.1})
    item.v.set(0,0,0);item.own=own;item.still=0
    active.add(item)
  }

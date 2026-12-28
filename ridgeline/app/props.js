@@ -16,12 +16,13 @@ import {byCourse,beside as offTrial} from './stages.js'
 import {postShape} from './stagekit.js'
 import {copperPath,copperPosts,copperSpans,copperFree} from './basin.js'
 import {rallyPath,rallyPosts,rallySpans,rallyGap,beside as lateral} from './rally.js'
+import {looseSolids} from './loosesolids.js'
 import {yardDebris,yardPosts,yardStanding,fence as yardFence} from './yard.js'
 import {looseFruit} from './offroad.js'
 import {kitchenSolids} from './kitchensolids.js'
 import {loose as larder,eggs} from './clutter.js'
 import {raceCourses} from './racecourses.js'
-import {bedTop,eaves,giants,engineSpans,drawnSolid,playReach,playMiddle,roomDepth,wallHeight,track,marks,jumps,loop,lane,rail,deck,pond,floorAt,deckAt,BLOCK,towers,parked,bricks,cones,crayons,marbles} from './playroom.js'
+import {ways,bedTop,eaves,giants,engineSpans,drawnSolid,playReach,playMiddle,roomDepth,wallHeight,track,marks,jumps,loop,lane,rail,deck,pond,floorAt,deckAt,BLOCK,towers,parked,bricks,cones,crayons,marbles} from './playroom.js'
 const {abs,min,max,hypot,sin,cos,PI,floor,atan2}=Math
 const clamp=(x,l,h)=>max(l,min(h,x))
 
@@ -147,7 +148,11 @@ const bench=[
  ...[3,2,1].flatMap((n,k)=>Array.from({length:n},(_,i)=>({kind:'foam',x:-35+(i-(n-1)/2)*2.3,z:20,lift:1.05+k*2.1,tint:(i*2+k)%4,turn:(i-k)*.06,mass:.1,core:.9,friction:.9,shapes:[['box',[1.05,1.05,1.05],[0,0,0]]]}))),
  ...[[-1.6,24],[.8,27.4],[-4,29]].map(([x,z],i)=>({kind:'ball',x,z,lift:1,tint:i,mass:.1,core:.6,friction:.5,shapes:[['sphere',[1],[0,0,0]]]}))
 ]
+// Things that are neither box nor ball get their solid shape from their model:
+// `solid` is a list of convex pieces, written by tools/find-loose.cjs.
+export const looseName=o=>[o.kind,o.kind==='car'?undefined:o.id,...({car:[o.tint],spray:[o.tint],branch:[o.d,o.tint],pumpkin:[o.shapes?.[0][1][0]]})[o.kind]??[]].filter(n=>n!==undefined).join(' ')
 export const debris=[rally,kitchen,playroom,bench,yardDebris,...raceCourses.slice(5).map(c=>c.loose)]
+for(const list of debris)for(const o of list??[]){const solid=looseSolids[looseName(o)];if(solid)o.solid=solid}
 
 // ---- Fixed posts --------------------------------------------------------------
 // Trestle legs under one run of track: every tenth frame, both sides, wherever
@@ -212,6 +217,7 @@ export function solids(course,ground,extra=[]){
    for(const [name,h] of Object.entries(archHeights))for(const s of [-1,1]){
      const m=marks[name];span(...beside(m,archShift(name),s*(K+.55)),.38,m.y-deck,m.y+h)
    }
+   for(const g of ways)for(const s of [-1,1])for(const e of [-1,1])span(...beside(g,e*(g.half+.2),s*(lane/2+rail/2)),.09,0,deck+2.44)
    for(const name of boosters)for(const s of [-1,1])for(const u of [.7,1.5,2.3]){
      const m=marks[name];span(...beside(m,u,s*(K+1.3)),.95,m.y-deck,m.y+2.2)
    }
