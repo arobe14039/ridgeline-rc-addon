@@ -29,7 +29,7 @@ window.look=()=>({on:podium.on,live:racing.live,prize:racing.prize?.best,me:id,e
 window.parts=()=>racing.prize.best.map(uid=>uid===id?car:others.get(uid)).map(o=>{const out=[],see=p=>{for(const c of p.children)if(c!==o.whip&&!c.userData.item){out.push(...c.quaternion.toArray(),c.position.y);see(c)}};see(o.p);return out})
 window.aim=()=>racing.prize.best.map(uid=>uid===id?car:others.get(uid)).flatMap(o=>(o.wheels??[]).map(w=>w.mount.rotation.y))
 // Everybody keeps driving somewhere, out of sight.
-window.roll=n=>{for(let i=0;i<n;i++){for(const w of sim.wheels)w.spin+=.4;sim.steer=.5;for(const o of others.values()){o.body[5]=.5;for(let k=41;k<45;k++)o.body[k]=(o.body[k]??0)+.4}tick()}}
+window.roll=n=>{for(let i=0;i<n;i++){for(const w of sim.wheels)w.spin+=.4;sim.steer=.5;sim.v.x+=.5;for(const o of others.values()){o.body[5]=.5;for(let k=41;k<45;k++)o.body[k]=(o.body[k]??0)+.4}tick()}}
 window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return gl.domElement.toDataURL('image/jpeg',.9)}
 setInterval(()=>tick(),30)`
      await r.fulfill({response,body})

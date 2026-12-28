@@ -1,10 +1,29 @@
 # Changelog
 
-## 9.9.9
+## 1.187.0
 
 **Parked on the podium.**
 
 - At the end of a cup the wheels of the best three cars stand still, and so do the propellers of the planes.
+
+## 1.186.0
+
+**Trucks stay steady at speed.**
+
+- Letting go of the throttle in a fast turn no longer spins a truck around. Quick flicks, braking in a turn and the end of a drift stay in line too, on dirt and bumps as well.
+- Tall Order with a fast motor no longer flips over backwards on bumps.
+- This is for free roam and time trials.
+
+## 1.185.0
+
+**Steady trucks, and cars you can feel: body roll, dive and squat in races**
+
+- **Fixed: trucks fishtailed and spun out at speed in races.** After a drift a truck could go on turning by itself for seconds with the wheel straight. Now it goes straight as soon as you do, like the race cars. The drift itself and the top speed are the same.
+- In a race every car and truck now moves on its springs. It leans out of bends, squats when it boosts, dives when it slows down hard and sinks and bounces back on landings. Trucks sway slower and softer, race cars are quick and tight.
+- The antenna whips along, and on the starting line the car squats when you hold the throttle.
+- The other drivers' cars do the same. The wheels stay on the road, and the camera stays as it was.
+- How the cars steer, their speed and free roam have not changed.
+- Fixed: on phones a long race message could cover the name of your item.
 
 ## 1.184.0
 
@@ -196,7 +215,6 @@
 
 - At the end of each lap in a race you see how long it took, and whether it was your best lap of that race.
 
-
 ## 1.163.0
 
 **How far can you jump?**
@@ -227,7 +245,6 @@
 **The last lap is a party.**
 
 - On the last lap of the Kitchen, Backyard, Red Rock and Playroom race tracks the crowds throw colored paper over the road as you drive past, at every stand once.
-
 
 ## 1.159.0
 
@@ -285,8 +302,6 @@
 - The oranges, robot mowers, tumbleweeds and tin robots that cross the race tracks can be heard as you come near, on the side they come from. They are red dots on the small map.
 - Backyard Supercross: a row of nodding sunflowers in clay pots outside Flowerpot Bend, and supper on a smoking grill beside the Decking.
 - Red Rock Canyon Run: eagles circle over their nest on a needle of rock at Eagle Bend, and the waterfall falls in white strands instead of one flat sheet.
-
-
 
 ## 1.153.0
 

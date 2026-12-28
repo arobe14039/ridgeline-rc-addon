@@ -91,6 +91,7 @@ import {airplane,airEffects} from './airplane.js'
 import {biplane} from './biplane.js'
 import {paperplane} from './paperplane.js'
 import {createGlide} from './glide.js'
+import {createSway,settle} from './sway.js'
 import {soar,park,launch,altitude,flightOf,crash} from './wings.js'
 import {runways,threshold,zones,airGround,resume,flightPath,navigate,RUNWAY} from './rings.js'
 import {buildAirfield} from './airfield.js'
@@ -1871,11 +1872,12 @@ try{autoGas=localStorage.getItem(storage+'autoGas')!=='off'}catch{}
 // What the kart layer has just done: sounds, sparks and a word on the screen.
 let popAt=0,crunchAt=0   // bubble wrap and cereal
 let bumpAt=0,parade=0,sentLook='0,0,0'
-// On the podium a car is parked, whatever it still does on the road: straight
-// front wheels that stand still, and the suspension under its own weight.
-function standStill(rig,p,q,spin){
+// On the podium a car is parked, whatever it still does on the road: straight front
+// wheels that stand still, an upright body and springs under its own weight.
+function standStill(rig,body,spin){
  rig.halt??=spin
- const {droop,spring}=rig.model;pose(rig,p,q,0,rig.halt,Array(4).fill(droop-9.81/(4*spring)))
+ const {droop,spring}=rig.model;pose(rig,body.p,body.q,0,rig.halt,Array(4).fill(droop-9.81/(4*spring)))
+ settle(rig,{roll:0,whip:[0,0]})
 }
 // The best three of a cup stand on the podium, and nobody else is about.
 function award(){
@@ -2087,6 +2089,16 @@ function keepCameraInside(){
  cam.position.z=max(-d,min(d,cam.position.z))
 }
 let stats
+// In a race the body leans, squats and bounces over its wheels: see sway.js.
+let revving=0
+function sit(rig,body,steer,spin,lengths,blend,dt,rev=0){
+ if(podium.on)return standStill(rig,body,spin)
+ rig.halt=null
+ if(!race)return pose(rig,body.p,body.q,steer,spin,lengths,blend)
+ rig.sway??=createSway(rig.model)
+ const s=rig.sway.step(body,lengths.slice(0,4),dt,rev)
+ pose(rig,s.p,s.q,steer,spin,s.lengths,blend);settle(rig,s)
+}
 const groundPeers=[],riders=[],crowd=createCrowd(),glide=createGlide()
 function beginRun(){
  if(joining||revision<0)return false
@@ -2163,6 +2175,7 @@ function frame(now){
    // The rocket start listens to the pedal, not to the automatic throttle.
    const push=gas,auto=autoGas&&!winged()&&activePad===null&&document.body.classList.contains('touch')&&!panel.open&&!atlas.open
    if(auto&&!gas&&!keys.s)gas=1
+   revving=max(0,gas)
    ;({gas,steering,brake,airPitch,airRoll,rudder}=racing.controls(sim,{gas,steering,brake,airPitch,airRoll,rudder},push))
    if(racing.live&&!winged()){
      if(racing.driving)({gas,steering,brake,airPitch,airRoll}=kart.controls(sim,{gas,steering,brake,airPitch,airRoll},things.effects.lost))
@@ -2325,8 +2338,7 @@ function frame(now){
  else{
  if(race)fitRace(car,racing.setup);else fitKit(car)
  car.lamp.color.set(brake?0xff8062:0xff240d)
- if(podium.on)standStill(car,sim.p,sim.q,sim.wheels.map(w=>w.spin))
- else{car.halt=null;pose(car,sim.p,sim.q,sim.steer,sim.wheels.map(w=>w.spin),sim.wheels.map(w=>w.length))}
+ sit(car,sim,sim.steer,sim.wheels.map(w=>w.spin),sim.wheels.map(w=>w.length),1,dt,race&&racing.until>0?revving:0)
  if(race&&car.p.visible)things.dress(car,id,dt)
  rigs.get(selection).shade(car.p.scale.x)
  }
@@ -2335,10 +2347,8 @@ function frame(now){
  const b=o.proxy
  const near=b.p.distanceToSquared(sim.p)<25
  things.undress(o)
- const turned=o.body.length>=45?o.body.slice(41,45):spin
  if(o.fly)podium.on?o.fly(b.p,b.q,1,0,0):o.fly(b.p,b.q,o.ready?min(1,dt*18):1,dt)
- else if(podium.on)standStill(o,b.p,b.q,turned)
- else{o.halt=null;pose(o,b.p,b.q,steer,turned,lengths,o.ready&&!near?min(1,dt*14):1)}
+ else sit(o,b,steer,o.body.length>=45?o.body.slice(41,45):spin,lengths,o.ready&&!near?min(1,dt*14):1,dt)
  o.ready=true
   // Everyone sees the parts each driver chose.
   if(!o.fly)race?fitRace(o,racing.driver(uid)?.setup):fitKit(o)
