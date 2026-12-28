@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.128.1
+
+**The Toybox Grand Prix shows its picture.**
+
+- The new Playroom race track had an empty picture in the race lobby.
+
 ## 1.128.0
 
 **Red Rock Pass in the same handmade look as the Kitchen and the Backyard.**
