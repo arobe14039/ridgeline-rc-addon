@@ -1,3 +1,17 @@
+# Trucks in free roam · 1.175.0
+
+Stock builds, level ground, top speed in 4H. Simulated speeds and units.
+
+| Vehicle | Top speed before | Now | 90% of it after | Turning radius | Radius in a drift | Stops in |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Summit 01, K10, Jeeps | 7.3 | 14.8 | 1.4 s | 10.5 | 10.8 | 10.2 |
+| Tall Order | 11.1 | 22.5 | 1.8 s | 23.8 | 22.3 | 22.5 |
+| Cragjack 4 | 9.3 | 18.7 | 1.3 s | 14 | 14 | 13.7 |
+| Dust Baron 52 | 11.0 | 22.3 | 1.7 s | 20 | 21 | 21.0 |
+| Apex 27, for comparison | 17.4 | 17.4 | 1.4 s | 15.3 | 10.8 | 11.7 |
+
+`roamTune` in `tuning.js` doubles the top gear, up to that of the wildest road car (52). `game.js` gives each truck both sets of gears and picks one every step: the ones from `tune` in offroad trials, `roamTune` everywhere else outside races. `QUICK` in `physics.js` holds the help that comes with the speed: a stronger pull through turns, damped roll, no spins in a hard turn, and a motor that eases off when the nose comes up too far. `tests/roam.test.mjs` and `tests/roam.test.cjs` guard all of it. `RULES` was not raised: old laps can only be beaten.
+
 # Original vehicles · 1.98.0
 
 Stock builds, level ground, 180 Hz Jolt, top speed in 4H. Slide angles are measured as in the drifting table below. Simulated speeds.

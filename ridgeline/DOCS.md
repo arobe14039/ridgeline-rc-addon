@@ -97,7 +97,7 @@ Races on wheels have a handling of their own. Free roam and time trials are not 
 
 Computer drivers use the same moves on every level: Easy drivers in about half the bends, Hard ones in all of them.
 
-There is no brake button to hit by mistake: **Drift** never slows the car, and reverse still brakes. Trucks race about 70 percent faster than they drive off road. Drivers far behind get up to 8 percent more speed. On a touch screen the car holds the throttle by itself. Switch that off with **Auto throttle** in **Settings**. Each track has its own **race music**, which speeds up on the last lap. You can turn it off under **Sound**.
+There is no brake button to hit by mistake: **Drift** never slows the car, and reverse still brakes. Trucks have gears of their own in races. Drivers far behind get up to 8 percent more speed. On a touch screen the car holds the throttle by itself. Switch that off with **Auto throttle** in **Settings**. Each track has its own **race music**, which speeds up on the last lap. You can turn it off under **Sound**.
 
 ### Kitchen Grand Prix
 
@@ -300,6 +300,10 @@ The [Axial SCX30 K10](https://www.axialadventure.com/product/axial-1-30-scx30-ch
 Every land vehicle drifts. Turn and tap **Space**, **Xbox A** or **Drift**, then keep the throttle and the steering on to hold the slide. More steering holds a wider angle. Lift off, straighten or countersteer to regain grip. Braking in a straight line stops the vehicle.
 
 Trucks, Jeeps and the ATV drift in 4H once they are rolling. In 4L, at a crawl and on steep faces the same button only brakes, and the touch **Drift** button is hidden in 4L.
+
+## Trucks in 4H and 4L
+
+In free roam and in time trials on the circuits, the trucks and Jeeps reach twice the speed in 4H that they have in offroad trials. Shift to **4L** with G or Xbox X for rocks, ledges and careful work: 4L is slow everywhere. Reverse is no faster than before. Offroad trials keep the slower 4H, because their obstacles and medal times are made for it.
 
 ## Apex 27 RC drift racer
 

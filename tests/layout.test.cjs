@@ -165,7 +165,7 @@ function check(boxes,width,height,touch,label){
  await desk.evaluate(()=>{pick(3);tick(1)})
  // Ahead of the start pad is an obstacle, so drive back and forth.
  const settled=()=>desk.evaluate(()=>document.body.classList.contains('settled'))
- for(let turn=0;turn<12&&!await settled();turn++){
+ for(let turn=0;turn<30&&!await settled();turn++){
    const key=turn%2?'s':'w'
    await desk.keyboard.down(key)
    await desk.evaluate(()=>{for(let i=0;i<3;i++)tick(60)})

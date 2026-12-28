@@ -29,7 +29,8 @@ const CORNER={lock:.35,road:11,truck:5}
 // Trucks with their free roam gears (`roamTune`): more push off the line, and above
 // `from` units per second a harder pull through turns and slides, by `gain` for
 // each unit of speed up to `most`. The motor eases off when the front wheels are up
-// and the nose passes `rear`, in radians, so a hard start never ends on the roof. Low range knows none of it.
+// and the nose passes `rear`, in radians, so a hard
+// start never ends on the roof. Low range knows none of it.
 const QUICK={push:1.35,from:7,gain:1.2,most:10,rear:.62}
 // Turning push for a slide, per unit of yaw inertia. `course` is the rate at
 // which the path itself bends; the body follows it at the wanted angle.
