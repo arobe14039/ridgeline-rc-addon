@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.226.0
+## 1.232.0
 
 **Race items hit the moment they touch you**
 
@@ -8,6 +8,55 @@
 - A hit counts where the item meets the bodywork, for the real length and width of each car.
 - When your shot reaches another car, it bursts on the bumper at once.
 - Fast shots can no longer pass through a car between two looks.
+
+## 1.231.0
+
+**Two new offroad trials in the Kitchen, on a longer dinner table.**
+
+- Spaghetti Junction (Hard): lasagne waves, rigatoni rollers, a tilting tagliatelle ribbon, a belt that runs against you, breadsticks that snap under your wheels, a giant meatball swinging across the road, a jump and a field of ravioli.
+- The Big Cheese (Extreme): two steep climbs up red-waxed cheese, broken parmesan, a tipping pizza peel, a cheese ridge, coffee pots that bob up and down, a big jump and mozzarella that gives way.
+- Both have medals, checkpoints, ghosts, leaderboards, pins and menu entries, like the other trials.
+- The table now reaches all the way north. Look for the big cheese wheel, the steaming colander, the pasta machine and the flour with an egg in it.
+
+## 1.230.0
+
+**Backyard Supercross gets a shortcut**
+
+- The Veg Patch: a muddy path through the vegetable beds, inside the Compost Berm. Turn left by the lightning sign, under the beans. It is about a second quicker with a boost, and no quicker without one. Computer drivers stay on the main track for now.
+- Jump through three giant hula hoops on the Tabletop.
+- A gnome band, The Root Notes, plays beside the Decking.
+- A giant wheelbarrow tips a steaming compost heap beside the berm, and worms stretch up to watch you pass.
+- Flowerpot Bend finally has flowerpots: a leaning tower of them, a watering can that tips and pours, and bees among the sunflowers.
+- A scarecrow turns in the wind above the vegetables.
+
+## 1.229.0
+
+**The Playroom's skateboard has real wheel bearings**
+
+- Every wheel has a ball bearing in both faces, with an axle and a nut through it, so you can no longer see through the wheels.
+- A few lamp shades, lids and caps on other maps had the same fault, a surface that was missing from one side, and are whole now.
+
+## 1.228.0
+
+**Red Rock Canyon Run: a pad in its place.**
+
+- The boost pad before the Stamp Mill shortcut now lies fully on the deck.
+
+## 1.227.0
+
+**Toybox Grand Prix: Sleepy Bear Pass, a shortcut with a risk.**
+
+- A padded runner now cuts straight over the bed, where the road goes round the edge. Arrows on the road and a yellow sign show the way in.
+- It is soft and slow. With a boost you come out about a second ahead. Without one you gain nothing, or lose up to a second and a half.
+- A giant teddy bear sleeps beside it under a patchwork blanket, and kicks in its sleep. Watch for its foot.
+
+## 1.226.0
+
+**Red Rock Canyon Run, round 3.**
+
+- New shortcut: the Stamp Mill, a narrow tunnel through the rock that skips the High Trestle.
+- Three iron stamps slam down inside. Watch the red lamp, or be flattened.
+- The loose ore slows you down, so save a boost for it.
 
 ## 1.225.0
 

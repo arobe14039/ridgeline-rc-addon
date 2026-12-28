@@ -32,7 +32,7 @@ function film(event,model,height,[dist,high],see){
 for(const course of [0,1,2,4]){
  const height=grounds[course]()
  for(const [i,event] of events.filter(e=>e.offroad&&e.course===course).entries())test('the vehicle stays in view on '+event.name,()=>{
-   for(const [id,view] of [[['scx30-k10','summit-01','cj5-1976'][i],[6.5,3.28]],['kdx200-1987',[4,2.56]]]){
+   for(const [id,view] of [[['scx30-k10','summit-01','cj5-1976'][i%3],[6.5,3.28]],['kdx200-1987',[4,2.56]]]){
      const strict=(x,y,z)=>height(x,z,y,.02)>y-.02
      let frames=0,hidden=0,close=0
      const r=film(event,tune(vehicles.find(v=>v.id===id),[]),height,view,(pivot,lens,plain,kept)=>{

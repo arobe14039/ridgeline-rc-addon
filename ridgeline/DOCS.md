@@ -131,9 +131,10 @@ A dirt track for races only, dug through the garden, with banked bends and big j
 |---|---|
 | Fence Line | Start and finish in front of the gnomes, with two boost pads and six boxes |
 | Compost Berm | 180 degrees to the left. Ride high on the bank, where the boost pad is |
+| Veg Patch | A shortcut by the lightning sign, left of the berm and under the beans. The mud is slow, so it only pays off with a boost |
 | The Whoops | Four rollers in a row under a huge picnic table. Skim the tops |
 | Sprinkler Turn | One long drift to the right over the mown lawn. Three moles live here. The soil trembles before one pops up. Drive over him then and he throws you high enough for a stunt |
-| The Tabletop | A ramp for a stunt, with boxes where you land |
+| The Tabletop | A ramp for a stunt through three giant hula hoops, with boxes where you land |
 | Flowerpot Bend | A steep brick bank to the left |
 | The Mound | Uphill under the washing and over a boost pad |
 | Duck Pond | The longest leap of the lap, over a paddling pool. Slow cars fall in, splash through and climb out |
@@ -150,7 +151,7 @@ A race-only track in a canyon of painted rock, wide enough for eight cars side b
 
 ### Toybox Grand Prix
 
-A race-only track across the floor of the Playroom, wide enough for eight cars side by side with items. One lap runs over the city rug and its jump, up the stacked picture books, across the quilt on top of the bed, off the Pillow Leap, through the orange loop, into the space fort (pass the ring tower on either side), then over the building brick plate, where a **ball swings** over the road from a crane, and a giant piano back to the rug. The piano plays a tune as you drive over it. Right after it a **toy train** crosses the road: its lamps flash and its bell rings before it comes. It opens only in races, in the Speed Cup and the Truck Cup. Playroom Speedway stays in free roam and time trials.
+A race-only track across the floor of the Playroom, wide enough for eight cars side by side with items. One lap runs over the city rug and its jump, up the stacked picture books, across the quilt on top of the bed, off the Pillow Leap, through the orange loop, into the space fort (pass the ring tower on either side), then over the building brick plate, where a **ball swings** over the road from a crane, and a giant piano back to the rug. On the bed, **Sleepy Bear Pass** leaves the road on the left: a soft shortcut that pays off only with a boost. The bear asleep beside it kicks now and then. The piano plays a tune as you drive over it. Right after it a **toy train** crosses the road: its lamps flash and its bell rings before it comes. It opens only in races, in the Speed Cup and the Truck Cup. Playroom Speedway stays in free roam and time trials.
 
 ### Flight races
 
@@ -507,6 +508,8 @@ Fourteen obstacle courses that ask everything of a vehicle: walls, balance beams
 | Playroom Speedway | Toy Box Trail | Shelf Life | Block Party |
 | The Backyard | Timber Yard | Frame Twister | The Widowmaker |
 | Proving Ground | Tool Time | Crash Test | |
+
+Two more trials stand on the north end of the Kitchen's dinner table. **Spaghetti Junction** (Hard) goes over lasagne, rigatoni, a tilting ribbon of tagliatelle, a belt that runs against you, breadsticks that snap, a giant swinging meatball and a field of ravioli. **The Big Cheese** (Extreme) climbs two steep cheeses, crosses parmesan blocks, a tipping pizza peel and a rounded cheese ridge, then dances over coffee pots and soft mozzarella.
 
 Drive through the pairs of posts in order. Each pair is a checkpoint, and the next one glows green under a floating pointer. The clock runs from the START banner to the FINISH banner.
 

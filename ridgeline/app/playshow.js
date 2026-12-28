@@ -114,7 +114,7 @@ export function party({kit,scene,moving,tints}){
  const wrap=mat(0xffffff,{roughness:.45,side:T.DoubleSide,map:paint(256,256,(c,w,h)=>{c.fillStyle='#2f5f9c';c.fillRect(0,0,w,h);c.lineWidth=30;c.strokeStyle='#f4c23a';for(let i=-4;i<9;i++){c.beginPath();c.moveTo(i*64,0);c.lineTo(i*64+128,h);c.stroke()}})}),gold=mat(0xe6a52a,{roughness:.4}),foot=mat(0xc94f30,{roughness:.5})
  // A paper cone on a block, its mouth over the road.
  const guns=[]
- for(const [d,out,size] of [[436,3.4,1],[449,3.6,.9],[2,6.8,.95]])for(const s of [-1,1]){
+ for(const [d,out,size] of [[440,3.4,1],[449,3.6,.9],[2,6.8,.95]])for(const s of [-1,1]){
    const {p}=beside(d),wall=s>0?p.right:p.left,v=beside(d,s*(wall+out)),y=max(layout.land(v.x,v.z),d>300?6:0),o=new T.Group();o.position.set(v.x,y,v.z);o.rotation.y=v.turn;o.scale.setScalar(size);scene.add(o)
    for(const [g,m] of [[new RoundedBoxGeometry(3.4,3,3.4,2,.3).translate(0,1.4,0),foot],[new T.CylinderGeometry(.5,.7,2,14).translate(0,3.4,0),gold]])kit.put(g.scale(size,size,size).rotateY(v.turn).translate(v.x,y,v.z),m)
    const tube=new T.Mesh(mergeGeometries([new T.CylinderGeometry(2,.5,5.4,30,1,true).translate(0,1.6,0),new T.TorusGeometry(2,.2,10,34).rotateX(PI/2).translate(0,4.3,0),new T.CylinderGeometry(.62,.3,.8,16).translate(0,-1.4,0)]),wrap);tube.castShadow=true;tube.position.y=4.4;tube.rotation.z=s*.62;o.add(tube)
@@ -134,9 +134,9 @@ export function party({kit,scene,moving,tints}){
    drive(id,d,own,answer){
      const from=before.get(id);before.set(id,d)
      if(from===undefined)return
-     for(const at of [436,2]){
+     for(const at of [440,2]){
        if(!(from<at+(at<9?length:0)&&(at<9?d<60&&d>=at&&from>length-60:d>=at&&d-from<20)))continue
-       const mine=guns.filter(g=>g.d===at||at===436&&g.d===449)
+       const mine=guns.filter(g=>g.d===at||at===440&&g.d===449)
        if(mine[0].rest>0)continue
        fx.ready()
        for(const g of mine){g.rest=own?.35:.9;g.kick=1;burst(g,own?46:14);fx.puffs({x:g.x,y:g.y,z:g.z},3,{size:1,force:3,alpha:.35})}
