@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.221.0
+
+**Summit 01 is gone**
+
+- Summit 01 is out of free roam, trials, races, the garage and the menus. Computer drivers no longer pick it either.
+- Tall Order takes its place: it is the first vehicle of a new player and always free. If you last drove Summit 01, the game opens with Tall Order.
+- Best times set with Summit 01 stay on the leaderboards. Their ghosts now look like Tall Order.
+- Your builds of all other vehicles stay as they were.
+
 ## 1.220.0
 
 **Red Rock Pass opens up to the east: Geyser Basin and the Copperhead track.**
