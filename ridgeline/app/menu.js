@@ -40,7 +40,15 @@ export function nextInRows(boxes,from,dx,dy){
 }
 // Things to select, column by column: down stays in its column, left and right
 // go to the nearest thing in the next one. Without columns it moves by rows.
+// Going back to a column returns to where you were in it.
+let step=null
 export function neighbor(list,now,dx,dy){
+ const back=step&&step.to===now&&dx&&step.dx===-dx&&list.includes(step.from)
+ const to=back?step.from:seek(list,now,dx,dy)
+ step=dx&&to.closest('[data-col]')!==now.closest('[data-col]')?{from:now,to,dx}:null
+ return to
+}
+function seek(list,now,dx,dy){
  const go=items=>items[nextInRows(items.map(e=>e.getBoundingClientRect()),items.indexOf(now),dx,dy)]??now
  const column=now.closest('[data-col]')
  if(!column)return go(list)

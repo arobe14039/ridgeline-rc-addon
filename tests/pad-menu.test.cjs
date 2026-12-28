@@ -38,7 +38,7 @@ window.explore=(root,buttons)=>{
  }})
  if(values()!==before)wrong.push('moving changed a setting: '+before+' to '+values())
  const seen=new Set([start]);for(const i of seen)for(const j of next[i]??[])seen.add(j)
- return {count:list.length,start,wrong,missed:list.filter((e,i)=>!seen.has(i)).map(e=>e.textContent)}
+ return {count:list.length,start,wrong,missed:list.filter((e,i)=>!seen.has(i)).map(e=>e.textContent),map:list.map((e,i)=>e.textContent.slice(0,22)+' > '+next[i].map(j=>list[j]?.textContent.slice(0,14)).join(' | '))}
 }`})
    })
    await page.goto(url+path)
@@ -53,7 +53,7 @@ window.explore=(root,buttons)=>{
    const r=await page.evaluate(root=>explore(root),root)
    assert.deepEqual(r.wrong,[],label+' keeps the selection')
    assert.ok(r.count>0&&r.start>=0,label+' starts on a button')
-   assert.deepEqual(r.missed,[],label+' reaches every button')
+   assert.deepEqual(r.missed,[],label+' reaches every button\n'+r.map.join('\n'))
    return r.count
  }
  const good=(s,tab,label)=>{assert.equal(s.tab,tab,label);assert.ok(s.inside&&s.aimed&&s.ring&&s.seen,label+' '+JSON.stringify(s))}

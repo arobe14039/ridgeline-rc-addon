@@ -2041,8 +2041,7 @@ function controller(dt){
  else if(garage.openNow)buildPad(pad,hit,dx,dy,dt)
  else if(atlas.open){
    if(hit(1)||hit(8)||hit(9)||hit(0))atlas.close()
- }else if(hit(8)&&!home.active)toggleMap()
- else if(panel.open){
+ }else if(panel.open){
    if(turning(hit,dx,dy)){/* The open row took it. */}
    else if(hit(1)||hit(9))panel.close()
    else if(hit(4)||hit(5))menu.step(hit(5)?1:-1)
@@ -2053,7 +2052,8 @@ function controller(dt){
  }else if(builder.on)buildPad(pad,hit,dx,dy,dt)
  else if(racing.staged){
    racing.pad(hit,dx,dy)
- }else if(hit(9))show('drive')
+ }else if(hit(8))toggleMap()
+ else if(hit(9))show('drive')
  // On a cable, D-pad up reels in and RB lets go instead of opening the garage.
  else if(hit(5)&&rescue.attached&&selection!==HELI)rescue.release()
  else if(hit(5)&&!winged()&&!race)openGarage()

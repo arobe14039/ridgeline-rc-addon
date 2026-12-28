@@ -107,10 +107,12 @@ window.type_=text=>{for(const c of text){
    await g.page.waitForFunction(()=>(tick(),document.querySelector('.rcars button')))
    assert.ok((await g.bar()).includes('lb+rb Next panel'))
    const column=()=>g.page.evaluate(()=>document.activeElement.closest('[data-col]')?.className)
+   const where=()=>g.page.evaluate(()=>[document.activeElement.outerHTML.slice(0,90),[...document.querySelectorAll('#raceStage [data-col]')].map(c=>c.className+c.querySelectorAll('button:enabled').length)])
+   if(process.env.SAY){console.log(await where());await g.press(RB);console.log(await g.page.evaluate(()=>[...document.querySelectorAll('.rcar button:enabled')].map(b=>[b.dataset.key||b.className,b.getClientRects().length]).join(' ')));await g.press(LB);console.log(await where())}
    const start=await column();await g.press(RB);assert.notEqual(await column(),start);await g.press(LB);assert.equal(await column(),start)
    await g.press(B);assert.equal(await g.page.evaluate(()=>document.activeElement.dataset.key),'leave','B only goes to Leave')
    await g.press(MENU);await g.press(A);await g.page.waitForFunction(()=>(tick(),document.querySelector('#builder').getClientRects().length));await g.press(A)
-   await g.page.waitForFunction(()=>(tick(),document.querySelector('.rbuilt')));assert.ok((await g.bar()).includes('menu Start race'))
+   await g.page.waitForFunction(()=>(tick(),document.querySelector('.rbuilt')));if(process.env.SAY)console.log(await g.bar(),await where(),await g.page.evaluate(()=>[document.querySelector('.rfoot').innerHTML,document.querySelector('.rhead').innerHTML.slice(0,1500)]));await g.page.evaluate(()=>tick());assert.ok((await g.bar()).includes('menu Start race'))
    await g.press(MENU);await g.page.waitForFunction(()=>(tick(),!document.body.classList.contains('staged')))
    await g.page.close()
  }

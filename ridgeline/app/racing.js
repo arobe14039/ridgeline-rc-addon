@@ -507,8 +507,10 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
  const column=el=>{el.dataset.col='';return el}
  // LB and RB go to the panel before or after this one.
  function panel(by){
-   const all=[...stage.querySelectorAll('[data-col]')].filter(c=>c.querySelector('button:enabled')),at=all.findIndex(c=>c.contains(selected())),next=all[at<0?0:(at+by+all.length)%all.length]
-   aim(next?.querySelector('button[aria-pressed=true]:enabled')??next?.querySelector('button:enabled'))
+   const open=c=>[...c.querySelectorAll('button:enabled')].filter(b=>b.getClientRects().length)
+   const all=[...stage.querySelectorAll('[data-col]')].filter(c=>open(c).length),at=all.findIndex(c=>c.contains(selected()))
+   const next=open(all[at<0?0:(at+by+all.length)%all.length])
+   aim(next.find(b=>b.getAttribute('aria-pressed')==='true')??next[0])
  }
  // A controller on the lobby and the results. B only goes to the Leave button,
  // because leaving cannot be taken back.

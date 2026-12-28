@@ -258,7 +258,7 @@ export const paper={
    }catch{text.textContent='This page could not be loaded. Try again later.'}
  },
  pad(hit,dx,dy){
-   const text=sheet.lastChild
+   const text=sheet.querySelector('.rtext')
    if(hit(BUTTONS.b)||hit(BUTTONS.a)||hit(BUTTONS.menu))sheet.close()
    else if(dy)text.scrollBy({top:dy*text.clientHeight*.3})
    else if(hit(BUTTONS.lt)||hit(BUTTONS.rt))text.scrollBy({top:(hit(BUTTONS.rt)?1:-1)*text.clientHeight*.9})
