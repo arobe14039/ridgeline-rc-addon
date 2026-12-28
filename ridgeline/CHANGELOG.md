@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.218.0
+## 1.220.0
 
 **Red Rock Pass opens up to the east: Geyser Basin and the Copperhead track.**
 
@@ -10,6 +10,23 @@
 - The Prism is a hot spring in all the colors of the rainbow. Last Drop is a roadside filling station with a turning sign, and the oil pumps in the north nod all day.
 - Wheels and bumpers now meet the drawn branches of the quiver trees everywhere on Red Rock Pass, with fewer invisible gaps than before.
 - The Red Rock Rally, all trials, runways and saved times stay as they were.
+
+## 1.219.0
+
+**Kitchen shortcut: no more pull at its entrance**
+
+- The light steering help at the edge of the road now knows about shortcuts. It lets you turn in without a boost, and it no longer nudges the car the wrong way on the shortcut across the hob.
+
+
+
+## 1.218.0
+
+**Smoother bumping in races**
+
+- Cars that touch bump once and part. Before, they stuck together for half a second or more, and a hit from the side could pop your car sideways.
+- A glancing hit on a wall or fence keeps part of your speed and turns the car along it. Before, it could stop you dead.
+- A shrunken car shrinks smoothly, also when it is in the lead.
+- On a slow connection, the car you pick in the lobby stays picked.
 
 ## 1.217.0
 
@@ -39,7 +56,6 @@
 - Copper ladles swing over the road in the Cereal Tunnel instead of the rolling oranges. The oranges on the flour are still there.
 - The toaster stands a little earlier, so there is room for the run-up.
 - For the other tracks: a race track can now have a second road that leaves the lap and joins it again.
-
 
 ## 1.213.0
 

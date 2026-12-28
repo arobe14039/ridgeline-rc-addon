@@ -285,11 +285,13 @@ export function createKart({random=Math.random,even=true}={}){
      if(this.edge&&!bot&&!lost&&layout&&(grounded||drift)&&pace>top*.35){
        const here=layout.near(p.x,p.z)
        if(here){
-         const {path,length}=layout,n=path.length,{ahead,room:spare,gain,most}=EDGE
-         const q1=path[(here.p.i+Math.round(pace*ahead*n/length))%n],turned=omega.y*ahead/2,s=sin(turned),k=cos(turned)
+         const road=here.p.cut===undefined?layout:layout.cuts[here.p.cut],{path,length}=road,n=path.length,{ahead,room:spare,gain,most}=EDGE,to=here.p.i+Math.round(pace*ahead*n/length)
+         const q1=path[road===layout?to%n:min(n-1,to)],turned=omega.y*ahead/2,s=sin(turned),k=cos(turned)
          const x=p.x+(v.x*k+v.z*s)*ahead-q1.x,z=p.z+(v.z*k-v.x*s)*ahead-q1.z
          const off=z*q1.dx-x*q1.dz,over=abs(off)-(q1.half-spare),side=sign(off)
-         if(over>0&&!((left||fuel)&&wish*side<-.3)){
+         // Nor where a second road leaves or joins, for whoever steers into it.
+         const goes=over>0&&layout.cuts?.length&&(road!==layout&&to>=n||wish*side<-.1&&layout.open(q1,side))
+         if(over>0&&!goes&&!((left||fuel)&&wish*side<-.3)){
            const by=side*min(most,over*gain)*dt,a=sin(by),b=cos(by),vx=v.x,vz=v.z
            v.x=vx*b+vz*a;v.z=vz*b-vx*a;q.premultiply(turn.setFromAxisAngle(UP,by))
          }

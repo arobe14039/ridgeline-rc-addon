@@ -5,6 +5,8 @@
 import {noseOf} from './tuning.js'
 const {min,max,abs,sin,cos,tan,atan2,hypot,sign,sqrt,exp,floor,ceil,round,PI}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),ease=x=>clamp(x)**2*(3-2*clamp(x))
+// Share of the speed of a straight hit on a wall that goes on along it.
+const GLANCE=.4
 const PITCH=.5,CELL=.4,BIN=6
 // Values along the lap: [[distance, value], ...], eased from one to the next.
 export function profile(keys,length){
@@ -229,12 +231,18 @@ export function layTrack({corners,start,wide,left,right,lift,bank,ramps=[],humps
    if(out>0){
      v.x-=nx*out*1.15;v.z-=nz*out*1.15
      const k=1-min(.12,out*.011);v.x*=k;v.z*=k
+     // Nobody stops dead: part of a straight hit carries the car on along the wall, the
+     // way it was going, or the way the nose points.
+     if(out>4){
+       const along=v.x*o.dx+v.z*o.dz,way=sign(abs(along)>1.5?along:fx*o.dx+fz*o.dz||1),more=max(0,out*GLANCE-max(0,along*way)*.5)*way
+       v.x+=o.dx*more;v.z+=o.dz*more
+     }
    }
    // It pushes at axle height: the nose turns along the road and nothing rolls.
    const along=v.x*o.dx+v.z*o.dz
    let turn=atan2(-o.dx*sign(along||1),-o.dz*sign(along||1))-rig.yaw
    turn=atan2(sin(turn),cos(turn))
-   if(abs(turn)<1.2)rig.omega.y+=(turn*6-rig.omega.y)*min(1,dt*12)
+   if(abs(turn)<1.5)rig.omega.y+=(turn*6-rig.omega.y)*min(1,dt*12)
    const roll=rig.omega.x*fx+rig.omega.z*fz,k=min(1,dt*20)
    rig.omega.x-=fx*roll*k;rig.omega.z-=fz*roll*k
    return max(0,out)
