@@ -1,0 +1,132 @@
+// What somebody made for the Kitchen with a knife, a roll of painter's tape and
+// an afternoon: cardboard jumps, paper windmills and lanes of tape. Where they
+// stand is in tabletop.js; this file only draws.
+import * as T from './node_modules/three/build/three.module.js'
+import {jumps,windmills,scoop,fruit} from './tabletop.js'
+const {sin,cos,PI,atan2,hypot}=Math
+const TOPS=.5   // the lower half of the picture is the top of a sheet
+const colors=[0xe2632c,0x2f7d7c,0xf4b92e,0xc24a35,0x6b8440]
+
+export function papercraft({scene,mat,paint,rand,add,ground,shade}){
+ // ---- Cardboard ---------------------------------------------------------------------
+ const board=mat(0xffffff,{roughness:.9,map:paint(1024,512,(c,w,h)=>{
+   c.fillStyle='#c18c54';c.fillRect(0,0,w,h)
+   // Liner board with its flutes showing through, broad and faint.
+   for(let x=0;x<w;x+=16){c.fillStyle='rgba(112,68,30,.10)';c.fillRect(x,0,8,h)}
+   for(let i=0;i<26;i++){c.fillStyle=rand()<.5?'rgba(255,226,176,.05)':'rgba(96,54,22,.05)';c.beginPath();c.ellipse(rand()*w,rand()*h,60+rand()*150,14+rand()*40,rand(),0,7);c.fill()}
+   // Sides, upper half: the box's print, and a dark lower edge.
+   c.fillStyle='rgba(84,46,18,.28)';c.fillRect(0,h*.45,w,h*.05)
+   c.save();c.translate(w*.2,h*.25);c.rotate(-.03);c.fillStyle=c.strokeStyle='#7c4124';c.lineWidth=5;c.strokeRect(-94,-46,188,92);c.font='800 44px sans-serif';c.textAlign='center';c.fillText('RC PARTS',0,0,170);c.font='600 26px sans-serif';c.fillText('KEEP DRY',0,32,150);c.restore()
+   c.fillStyle='#7c4124';for(const x of [.62,.7]){c.beginPath();c.moveTo(w*x,h*.1);c.lineTo(w*x+26,h*.2);c.lineTo(w*x+9,h*.2);c.lineTo(w*x+9,h*.36);c.lineTo(w*x-9,h*.36);c.lineTo(w*x-9,h*.2);c.lineTo(w*x-26,h*.2);c.fill()}
+ })})
+ const tape=mat(0x2a6fd0,{roughness:.6}),yellow=mat(0xf4b92e,{roughness:.75})
+ const quad=(m,a,b,c,d,uv=[0,0,1,0,1,1,0,1])=>{
+   const g=new T.BufferGeometry(),p=[a,b,c,a,c,d],k=[0,1,2,0,2,3]
+   g.setAttribute('position',new T.Float32BufferAttribute(p.flat(),3))
+   g.setAttribute('uv',new T.Float32BufferAttribute(k.flatMap(i=>[uv[i*2],uv[i*2+1]]),2))
+   g.computeVertexNormals();add(g,m,0,0,0)
+ }
+ for(const {x,z,w,line} of jumps){
+   const half=w/2,thick=.13,total=line.at(-1)[0]
+   shade(x+total/2,z,total+2.4,w+2.4)
+   for(let i=1;i<line.length;i++){
+     const [a,p]=line[i-1],[b,q]=line[i],X=x+a,Y=x+b,s=half-.16
+     // The sheet, a little wider than the box under it.
+     quad(board,[X,p,z+half],[Y,q,z+half],[Y,q,z-half],[X,p,z-half],[a/9,0,b/9,0,b/9,TOPS,a/9,TOPS])
+     for(const k of [-1,1]){
+       const edge=[[X,p-thick,z+k*half],[Y,q-thick,z+k*half],[Y,q,z+k*half],[X,p,z+k*half]],side=[[X,0,z+k*s],[Y,0,z+k*s],[Y,q,z+k*s],[X,p,z+k*s]]
+       const uv=[a/12,.55,b/12,.55,b/12,.55+q*.28,a/12,.55+p*.28]
+       if(k>0){quad(board,...edge,[a/9,.48,b/9,.48,b/9,.5,a/9,.5]);quad(board,...side,uv)}
+       else{quad(board,edge[1],edge[0],edge[3],edge[2],[b/9,.48,a/9,.48,a/9,.5,b/9,.5]);quad(board,side[1],side[0],side[3],side[2],[uv[2],uv[3],uv[0],uv[1],uv[6],uv[7],uv[4],uv[5]])}
+       // Tape along both edges, a strip per slope.
+       const slope=(q-p)/(b-a),e=.12,lift=.018,u=k>0?half-.02:-half+.32,at=v=>[x+v,p+slope*(v-a)+lift]
+       if(b-a>2){const [m,n]=at(a+e+.3),[M,N]=at(b-e-.3);quad(tape,[m,n,z+u],[M,N,z+u],[M,N,z+u-.3],[m,n,z+u-.3])}
+     }
+     // Tape over the fold, bent down both sides.
+     if(i>1){
+       const [o,r]=line[i-2],before=(p-r)/(a-o),after=(q-p)/(b-a),t=.17,l=.026
+       quad(tape,[X-t,p-before*t+l,z+half-.05],[X,p+l,z+half-.05],[X,p+l,z-half+.05],[X-t,p-before*t+l,z-half+.05])
+       quad(tape,[X,p+l,z+half-.05],[X+t,p+after*t+l,z+half-.05],[X+t,p+after*t+l,z-half+.05],[X,p+l,z-half+.05])
+     }
+   }
+   // Drawn on with a fat marker: arrows up the first slope.
+   const [,[b,q]]=line,on=v=>[x+v,q/b*v+.022]
+   for(let v=.8;v<b-.9;v+=1.15)for(const k of [-1,1]){const [m,n]=on(v),[M,N]=on(v+.42),[o,r]=on(v+.95),[O,R]=on(v+.53)
+     const strip=[[m,n,z+k*1.15],[M,N,z+k*1.15],[o,r,z],[O,R,z]]
+     k>0?quad(yellow,strip[0],strip[1],strip[2],strip[3]):quad(yellow,strip[3],strip[2],strip[1],strip[0])
+   }
+   // Flat on the worktop at both ends.
+   for(const [v,s] of [[0,-1],[total,1]])for(const k of [-1.7,0,1.7]){
+     const X=x+v+s*.32;quad(tape,[X-.42,.03,z+k+.24],[X+.42,.03,z+k+.24],[X+.42,.03,z+k-.24],[X-.42,.03,z+k-.24])
+   }
+ }
+
+ // ---- Lanes of tape on the worktop --------------------------------------------------------
+ // A strip from one point to another, its ends torn at a slant.
+ const strip=(m,x,z,X,Z,w=.3)=>{
+   const l=hypot(X-x,Z-z),u=(X-x)/l,v=(Z-z)/l,h=w/2,t=.1*(rand()-.5)*w*8,y=.021
+   quad(m,[x-v*h+u*t,y,z+u*h+v*t],[X-v*h,y,Z+u*h],[X+v*h+u*t,y,Z-u*h+v*t],[x+v*h,y,z-u*h])
+ }
+ const arrow=(x,z,a=0,s=1)=>{for(const k of [-1,1])strip(yellow,x-cos(a)*s*.9-sin(a)*k*s*.95,z-sin(a)*s*.9+cos(a)*k*s*.95,x,z,.34*s)}
+ for(const k of [-1,1])for(let x=8.4;x<13;x+=1.7)strip(tape,x,-69+k*(2.9+(13-x)*.16),x+1.05,-69+k*(2.9+(11.95-x)*.16))
+ for(const k of [-1,1])for(let x=27;x<31;x+=1.7)strip(tape,x,-69+k*2.75,x+1.05,-69+k*2.75)
+ arrow(10.6,-69);arrow(12,-69);arrow(28.6,-69);arrow(30,-69)
+ // Through the oranges: over one, under the next.
+ const grove=fruit.filter(([x])=>x>20).sort((a,b)=>a[0]-b[0])
+ for(let i=1;i<grove.length;i++){const [x,z]=grove[i-1],[X,Z]=grove[i];arrow((x+X)/2,(z+Z)/2,(i%2?.9:-.9),.8)}
+ // Corners round the chopsticks.
+ for(const [x,s] of [[-54.6,1],[-24.6,-1]])for(const [z,k] of [[-.6,1],[10.6,-1]]){strip(tape,x,z,x+s*2,z);strip(tape,x,z,x,z+k*2)}
+
+ // ---- Windmills --------------------------------------------------------------------------------------
+ const cork=mat(0xc99a63,{roughness:.95}),stick=mat(0xe9d3a6,{roughness:.7}),pin=mat(0xd9b25a,{roughness:.35,metalness:.3})
+ const face=[]
+ windmills.forEach(([x,z],i)=>{
+   const y=ground(x,z),a=atan2(-x,20-z)+.5*sin(i*2.3)
+   shade(x,z,2,2,y+.013)
+   add(new T.LatheGeometry([[0,0],[.52,0],[.55,.04],[.5,.9],[.46,.95],[0,.95]].map(p=>new T.Vector2(...p)),18),cork,x,y,z)
+   add(new T.CylinderGeometry(.06,.06,2.6,8),stick,x,y+2.1,z)
+   add(new T.SphereGeometry(.12,10,8),pin,x+sin(a)*.42,y+3.2,z+cos(a)*.42)
+   face.push([x+sin(a)*.12,y+3.2,z+cos(a)*.12,a])
+ })
+ const wheels=new T.InstancedMesh(sails(),mat(0xffffff,{side:T.DoubleSide,roughness:.65,vertexColors:true}),face.length),o=new T.Object3D()
+ o.rotation.order='YXZ';wheels.castShadow=true;wheels.frustumCulled=false;scene.add(wheels)
+ face.forEach((_,i)=>wheels.setColorAt(i,new T.Color(colors[i%colors.length])))
+
+ // ---- The flour scoop --------------------------------------------------------------------------------------
+ {
+   const [x,z]=scoop.nose,[X,Z]=scoop.end,l=hypot(X-x,Z-z),turn=atan2(X-x,Z-z),y=ground(x+(X-x)*.25,z+(Z-z)*.25),end=ground(X,Z)+.62
+   const enamel=mat(0x2f8583,{roughness:.32,side:T.DoubleSide}),beech=mat(0xd99a5a,{roughness:.6}),rim=mat(0xf6ead0,{roughness:.35})
+   const pitch=atan2(y+1-end,l),place=(g,m)=>add(g,m,x,y+1,z,pitch,turn)
+   // Open at the top, rounded at the back, its lip cut at a slant.
+   const N=22,M=12,pos=[],index=[],lip=[]
+   for(let j=0;j<=M;j++)for(let i=0;i<=N;i++){
+     const t=j/M,b=(i/N-.5)*PI*1.24,r=1.35*(t<.8?1:Math.sqrt(1-((t-.8)/.2)**2*.97)),v=(1-cos(b))*.62*(1-t)
+     pos.push(sin(b)*r,-cos(b)*r,v+t*4.8)
+   }
+   for(let j=0;j<M;j++)for(let i=0;i<N;i++){const k=j*(N+1)+i;index.push(k,k+1,k+N+2,k,k+N+2,k+N+1)}
+   for(let i=0;i<=N;i++)lip.push(new T.Vector3(...pos.slice(i*3,i*3+3)))
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(pos.length/3*2),2));g.setIndex(index);g.computeVertexNormals()
+   place(g,enamel);place(new T.TubeGeometry(new T.CatmullRomCurve3(lip),32,.07,6),rim)
+   place(new T.LatheGeometry([[0,0],[.3,0],[.34,.15],[.24,.4],[.3,1.4],[.42,3],[.44,4.4],[.3,5],[0,5.1]].map(p=>new T.Vector2(...p)),20).rotateX(PI/2).translate(0,0,4.7),beech)
+   // What it was carrying.
+   place(new T.SphereGeometry(1.2,20,12).scale(.98,.62,1.5).translate(0,-.45,2.6),mat(0xfff5e5,{roughness:.97}))
+ }
+ return time=>{
+   face.forEach(([x,y,z,a],i)=>{
+     // Gusts: now faster, now nearly still.
+     o.position.set(x,y,z);o.rotation.set(0,a+.12*sin(time*.4+i),-time*(1.5+i%4*.35)-1.6*sin(time*.37+i*1.3));o.updateMatrix();wheels.setMatrixAt(i,o.matrix)
+   })
+   wheels.instanceMatrix.needsUpdate=true
+ }
+}
+// Four sails cut from one square, each with a corner folded to the middle.
+// Every other one is pale, tinted per windmill.
+function sails(){
+ const pos=[],color=[],R=1.3
+ for(let i=0;i<4;i++){
+   const a=i*PI/2,P=(r,b,z)=>[cos(a+b)*r*R,sin(a+b)*r*R,z]
+   const mid=P(0,0,.3),near=P(1,0,.02),tip=P(1.08,PI/4,.05),fold=P(.52,PI/3,.34),base=P(.12,PI/6,.02)
+   for(const [t,c] of [[[base,near,tip],1],[[base,tip,fold],.86],[[mid,near,fold],1.5]]){pos.push(...t.flat());for(let k=0;k<3;k++)color.push(c,c,c)}
+ }
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(color,3));g.computeVertexNormals();return g
+}

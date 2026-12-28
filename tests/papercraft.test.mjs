@@ -1,0 +1,34 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {surface,paperHeight,terrainPatches,jumps,jumpHeight,windmills,cupPath} from '../ridgeline/app/tabletop.js'
+import {solids} from '../ridgeline/app/props.js'
+import {events} from '../ridgeline/app/trials.js'
+import {Crawler,STEP} from '../ridgeline/app/physics.js'
+import {fleet} from '../ridgeline/app/models.js'
+const {hypot,PI,abs,max}=Math
+const height=surface(paperHeight),live=surface(paperHeight,terrainPatches(),true)
+
+test('the cardboard jumps lie on bare worktop',()=>{
+ for(const o of jumps){
+   assert.equal(jumpHeight(o.x-.1,o.z),0)
+   for(let u=0;u<=o.line.at(-1)[0];u+=.4)for(let v=-o.w/2+.1;v<o.w/2;v+=.5)assert.ok(abs(height(o.x+u,o.z+v)-jumpHeight(o.x+u,o.z+v))<1e-9,`${o.x+u},${o.z+v}`)
+   for(const p of solids(1,height)){const u=max(o.x-p.x,0,p.x-o.x-o.line.at(-1)[0]),v=max(0,abs(p.z-o.z)-o.w/2);assert.ok(hypot(u,v)>p.r,`post at ${p.x},${p.z}`)}
+ }
+})
+for(const model of fleet.filter(m=>!m.fly&&!m.plane&&!m.heli))for(const [way,x] of [[1,7],[-1,51]])test(`${model.id} drives the cardboard jumps ${way>0?'east':'west'}`,()=>{
+ const sim=new Crawler(live,model);sim.reset(x,-69,-way*PI/2)
+ let least=1,t=0
+ for(;t<40&&(sim.p.x-29)*way<17;t+=STEP){
+   const fast=hypot(sim.v.x,sim.v.z),off=(sim.p.z+69)*way
+   sim.step(fast<6?.6:0,0);least=Math.min(least,1-2*(sim.q.x**2+sim.q.z**2))
+   assert.ok(abs(off)<6,'wanders off')
+ }
+ assert.ok(t<40,`stuck at ${sim.p.x.toFixed(1)}`);assert.ok(least>.3,'fell over')
+})
+test('windmills stand beside the ways, on bare worktop',()=>{
+ for(const [x,z] of windmills){
+   assert.ok(height(x,z)<.05,`${x},${z}`)
+   assert.ok(cupPath.every(p=>hypot(p.x-x,p.z-z)>6),`${x},${z}`)
+   for(const e of events)if(e.course===1&&!e.air)for(const p of e.path??[])if((p.y??0)<3.5)assert.ok(hypot(p.x-x,p.z-z)>(p.half??1)+.7,`${x},${z} on ${e.id}`)
+ }
+})

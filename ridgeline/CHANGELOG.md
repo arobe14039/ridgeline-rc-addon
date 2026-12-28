@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.113.1
+
+**Works again on older TVs, iPhones and browsers.**
+
+- The Jeeps, the Subaru, Tall Order and parts of the Playroom could stop the game in browsers from before 2023, such as those in 2022 TVs, iPhones on iOS 15 and older versions of Firefox. All vehicles and courses now load there.
+- In the same browsers, split screen fills the height of the screen, the steering wheel keeps its size and messages no longer cover the trial clock.
+
+## 1.113.0
+
+**The Kitchen gets homemade cardboard jumps and paper windmills.**
+
+- A new jump line on the worktop beside the cooker: a tabletop and a double fold, cut from cartons, with blue tape and yellow arrows. Every vehicle can drive it, both ways, and it is not part of any timed race.
+- Paper windmills stand in wine corks all over the counter and turn in the draft.
+- The flour hills have soft shadows and old tire tracks now, and somebody left a scoop in them.
+- Yellow tape arrows lead through the oranges, the toy dinosaurs are no longer black, and there is less scattered around the middle of the counter.
+
+## 1.112.0
+
+**Kitchen Grand Prix moves into the new Kitchen.**
+
+- The race track now stands in the built kitchen with its olive cabinets, teal tiles, tall windows and warm lamps, in late afternoon light.
+- Every road surface is painted: a teal chalkboard with doodles, honey bread boards, a dotted sink, a checked tablecloth and a ribbed griddle. Direction arrows are yellow everywhere.
+- The jumps are plywood with blue tape. String lights hang over the start, the toaster and the way home, with parts boxes and turning paper umbrellas along the road.
+- Backyard Supercross has a calmer road of raked soil, so items and arrows stand out better.
+- Track layouts and saved times are unchanged.
+
 ## 1.111.2
 
 **Works again on older TVs, iPhones and browsers.**
