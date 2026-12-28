@@ -35,7 +35,9 @@ export const cones=Array.from({length:7},(_,i)=>[56.5,26-i*6])
 export const board={x:15,z:-22,w:5.7,h:3.45,foot:1.7}
 // The radio on the workbench plays all day.
 export const labSounds=[{x:27,z:-68,sound:'radio',reach:74,level:.3}]
-export const labPosts=[-2,0,2].map(u=>[board.x+u,board.z,.28,board.foot+board.h])
+// The one between the cardboard jumps that shows how far the last jump went.
+export const jumpBoard={x:-18.5,z:13,w:5.7,h:3.45,foot:1.7}
+export const labPosts=[board,jumpBoard].flatMap(b=>[-2,0,2].map(u=>[b.x+u,b.z,.28,b.foot+b.h]))
 // What the crew keeps at the back of the quarter pipe's deck.
 export const deckPosts=[...[-.5,.5].map(u=>[quarter.x0+2.4+u,quarter.back-1,.8,1.6]),...[-.4,.4].map(u=>[quarter.x1-2.2+u,quarter.back-1,.68,1.2])]
 const lid=createCovers([plank({x:tunnel.x,z:tunnel.z,w:2*(tunnel.half+tunnel.wall),d:tunnel.long,from:tunnel.h,thick:.3})])
@@ -124,6 +126,35 @@ export function createTrap(){
    }else if(inside&&was>=line&&z<line&&v>2){shown.mode='braking';shown.speed=v;still=0}
    else if(inside&&z>=line&&z<34&&v>1){shown.mode='live';shown.speed=v}
    else if(shown.mode==='live')shown.mode='ready'
+   return shown
+ }}
+}
+
+// Measures jumps, anywhere on the course: from where the last wheel left the
+// ground to where the first one touches it again. `best` is the longest so far.
+export function createJumps(best=0){
+ const shown={mode:'ready',far:0,best,record:false}
+ let from=null,time=0,since=9,px=null,pz=0
+ return {shown,step(dt,x,z,air){
+   if(!(dt>0))return shown
+   const moved=px===null?Infinity:Math.hypot(x-px,z-pz),was=[px,pz]
+   px=x;pz=z;since+=dt
+   // Moved by a reset, not by driving.
+   if(moved>6){from=null;if(shown.mode==='air')shown.mode='ready';return shown}
+   if(air){
+     if(!from){from=was;time=0}
+     time+=dt
+     // A short hop after landing leaves the result up.
+     if(time>.25&&since>1.2){shown.mode='air';shown.far=Math.hypot(x-from[0],z-from[1])}
+   }else if(from){
+     const far=Math.hypot(x-from[0],z-from[1])
+     if(shown.mode==='air'){
+       // Tumbling on the spot is no jump.
+       if(far<1.5)shown.mode='ready'
+       else{shown.mode='done';shown.far=far;shown.record=far>shown.best+.01;if(shown.record)shown.best=far;since=0}
+     }
+     from=null
+   }
    return shown
  }}
 }

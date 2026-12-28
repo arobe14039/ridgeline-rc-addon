@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.164.0
+
+**Your lap times, in the race.**
+
+- At the end of each lap in a race you see how long it took, and whether it was your best lap of that race.
+
+
+## 1.163.0
+
+**How far can you jump?**
+
+- A lamp board between the Proving Ground's cardboard jumps measures every jump, from the last wheel off the ground to the first one back. It keeps your longest. Any jump on the course counts, including the launch ramp.
+
 ## 1.162.0
 
 **The Backyard draws less for the same picture.**

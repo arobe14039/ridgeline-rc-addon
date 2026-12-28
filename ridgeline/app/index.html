@@ -162,7 +162,7 @@ body.ontrial:not(#_) #cableStatus{top:calc(var(--t) + 118px)}
 #raceOrder li{display:flex;gap:9px;padding:5px 10px;border-radius:7px;background:var(--plate)}#raceOrder .mine{background:#c4501ad9}
 #raceOrder i{width:10px;font-style:normal;color:var(--dim)}#raceOrder .mine i{color:#fff}#raceOrder b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#raceOrder .gone{opacity:.5}#raceOrder span{color:var(--good)}
 #raceCall{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);font:clamp(56px,13vmin,150px)/1 B;white-space:nowrap;pointer-events:none;text-shadow:0 6px 34px #000c,0 2px 5px #0009;animation:call .3s cubic-bezier(.2,1.5,.4,1)}
-#raceCall[data-tone=hot]{color:#ffb27d}#raceCall[data-tone=good]{color:var(--good)}
+#raceCall:has(small){text-align:center}#raceCall small{display:block;margin-top:.35em;font-size:.3em;text-align:center;color:#fff}#raceCall[data-tone=hot]{color:#ffb27d}#raceCall[data-tone=good]{color:var(--good)}
 @keyframes call{from{opacity:0;transform:translate(-50%,-50%) scale(1.7)}}
 .race :is(#rescue,#garageBtn,#pins,#challenge,#gear,#mtabs [data-tab=vehicle],#mtabs [data-tab=course]),.race:not(.duo) #joinLocal,.touch.race #raceOrder,.duo.race #raceOrder,.touch.race:not(.staged) .tl{display:none!important}
 body.staged>:is(#itemSlot,header,#dash,#mapCorner,#hints,#touch,#cableStatus){display:none!important}.staged #joinLocal,.editing #raceStage{display:none!important}
