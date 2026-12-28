@@ -37,6 +37,11 @@ const gear=[
  ['oldcan',1.6,2.35,.75,.4,0,0],['oldcan',2.1,2.5,.7,2.4,0,0],['oldcan',-2.3,1.9,.75,4,0,0]
 ]
 export const fire={x:camp.x,z:camp.z}
+// Poles for the string lights, the signpost by the start and paper windmills
+// beside the jumps, all [x, z, radius, height]. Drawn by outpost.js.
+export const poles=[[-17,23.5,.17,5.4],[-22.7,24.1,.17,6],[-27,20.5,.17,6.6],[-27.6,14.8,.17,6.8],[-24,10.5,.17,7],[-18.3,9.9,.17,6.8]]
+export const signpost=[-2.2,-9.3,.2,5]
+export const pinwheels=[[7.7,30,.1,3.8],[7.7,40,.1,3.8],[-6,-41,.1,3.8],[-6,-31,.1,3.8],[-14,57,.1,3.8],[-14,67,.1,3.8]]
 // Beside the timing tent.
 const service=[['generator',-10.6,113.2,4,.4,1.35,2.7],['jerrycan',-10.4,110.6,2.4,1.9,.7,2.4],['chest',-4,113.4,3.1,3.0,1.2,2.9],['pump',-5.6,113.9,2.7,.3,.45,2.6],['barrel',-11.6,108.6,4,2,1.2,4]]
 const gates=flights.filter(f=>f.course===0).flatMap(f=>f.gates)
@@ -54,13 +59,14 @@ export function plan(ground){
    const c=cos(camp.turn),k=sin(camp.turn)
    for(const [scan,u,v,s,a,r,h,up=0] of gear){
      const x=camp.x+u*c+v*k,z=camp.z+v*c-u*k
-     put(scan,x,z,s,a+camp.turn,{y:ground(x,z)+up-(scan==='log'?.35:.05)})
+     put(scan,x,z,s,a+camp.turn,{y:ground(x,z)+up-(scan==='log'?.35:.05),tint:scan==='barrel'?0x3f918a:undefined})
      if(r)posts.push([x,z,r,h])
      if(scan==='log')for(let t=-3;t<=3;t++){const w=a+camp.turn;posts.push([x+cos(w)*t*1.15,z-sin(w)*t*1.15,.62,1.5])}
    }
    taken.push([camp.x,camp.z,8.5])
-   for(const [scan,x,z,s,a,r,h] of service){put(scan,x,z,s,a,{y:ground(x,z)-.05});posts.push([x,z,r,h]);taken.push([x,z,r+2])}
+   for(const [scan,x,z,s,a,r,h] of service){put(scan,x,z,s,a,{y:ground(x,z)-.05,tint:scan==='barrel'?0xd9662e:undefined});posts.push([x,z,r,h]);taken.push([x,z,r+2])}
  }
+ for(const [x,z,r,h] of [...poles,signpost,...pinwheels]){posts.push([x,z,r,h]);taken.push([x,z,1.6])}
  const pick=list=>list[floor(rand()*list.length)]
  const area=()=>[rand()*184-92,rand()*278-92]
  // Boulders first: they lie where rock would fall, at the foot of a slope.
@@ -106,6 +112,17 @@ export function plan(ground){
    const a=rand()*7;put('log',x,z,s,a,{y:ground(x,z)-.1,...settle(x,z,s*.4,.9)})
    for(let t=-3;t<=3;t++)posts.push([x+cos(a)*t*s*.13,z-sin(a)*t*s*.13,s*.068,s*.17])
    taken.push([x,z,s*.5]);n++
+ }
+ // Gear left beside the trails: crates and a drum in the club's colors.
+ for(let i=0,n=0;i<3000&&n<9;i++){
+   const [x,z]=area(),a=rand()*7,c=cos(a),k=sin(a),at=(u,v)=>[x+u*c+v*k,z+v*c-u*k]
+   if(roomAt(x,z)<4.4||!free(x,z,4)||slope(x,z,2)>.16)continue
+   const [colorA,colorB,drum]=pick([[0x7fc4bd,0xf2ddb0,0xd9662e],[0xf0a070,0x7fc4bd,0xf0e2c0],[0xf2ddb0,0xf0a070,0x3f918a]])
+   const [p,q]=at(-1.3,0),[r,s]=at(1.9,.5),[u,v]=at(.4,-2.3),[g,h]=at(-.4,2.2)
+   put('crate',p,q,3,a,{tint:colorA,y:ground(p,q)-.08});put('crate',p,q,2.6,a+.35,{tint:colorB,y:ground(p,q)+1.24});posts.push([p,q,1.45,2.7])
+   put('barrel',r,s,4,a,{tint:drum,y:ground(r,s)-.05});posts.push([r,s,1.25,4])
+   put('jerrycan',u,v,2.4,a+1.2,{y:ground(u,v)-.05});posts.push([u,v,.72,2.4]);put('oldcan',g,h,.75,a,{y:ground(g,h)-.05})
+   taken.push([x,z,4.5]);n++
  }
  return {things,posts}
 }

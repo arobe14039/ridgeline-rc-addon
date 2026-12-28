@@ -58,6 +58,7 @@ def smooth(image,r=2.2):
 # maybe a tint (red, green, blue, how much, and maybe a gamma to lift dark ones). First match wins.
 GREEN=(.20,.44,.09,.62)
 LOOKS=[
+ (r'desert-barrel',5,.5,(.93,.90,.84,1,2.2)),
  (r'lubricant|leather-cleaner|cleaner-tin|compost|spray-paint|measuring|lifeboat|clamp|desert-metal|desert-portable',0,.5),    # lettering: color only
  (r'baseball|football',2,.5),
  (r'desert-.*(boulders|rocks|stones)-01',9,.8,(.52,.47,.46,.35)),(r'desert-quiver-tree-01-1|desert-(cheiri|crystal|othonna-cerarioides-1)',4,.9,(.30,.44,.20,.5)),

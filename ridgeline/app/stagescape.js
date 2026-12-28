@@ -198,6 +198,10 @@ export function dressTrials(scene,course,ground){
    for(let i=0;i<n;i++)plank(at,[(rand()-.5)*.07,-rand()*.012,(i+.5)*s-o.d/2],s-gap,high,o.w+(rand()-.5)*.1,tone(colors),{cross:true})
    const low=min(.34,max(.12,o.thick-high))
    for(const k of [-1,1])plank(at,[k*(o.w/2-.4),-high,0],.24,low,o.d-.1,tone(dark))
+   // Tape and arrows on the mine's decks too, where they are large enough and stay put.
+   if(!desert||own||o.w<2||o.d<2.2)return
+   const flat=deckAt(o);edges(flat,o.w/2,o.d)
+   if(o.rise/o.d>.12)arrows(flat,o.w/2,-o.d/2+1,o.d/2-.5,1.5)
  }
  // Boards that run with the lane, on cross battens.
  function lengthways(o,at){

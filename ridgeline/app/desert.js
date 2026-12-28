@@ -8,9 +8,9 @@ import {fire} from './wild.js'
 const {PI,sin,cos,min,max,abs,hypot,floor}=Math
 const V=T.Vector3
 // Pictures are neutral stone and gray wood. The desert's dust is on all of it.
-const dusty={pillars:0xe9a27c,block:0xe0997a,lump:0xe39a72,log:0xe8c4a2,barrel:0x8a7468,fire:0xd9a88a}
+const dusty={pillars:0xe9a27c,block:0xe0997a,lump:0xe39a72,log:0xe8c4a2,fire:0xd9a88a}
 // How far away each still shows. Small plants go first.
-const reach={quiverA:3,quiverB:2.4,pillars:2.4,block:2.4,lump:2,log:1.6,barrel:2,chest:2,fire:2,generator:2,scrubA:1.3,scrubB:1.3,othonna:1.2,rooibosA:1.2}
+const reach={quiverA:3,quiverB:2.4,pillars:2.4,block:2.4,lump:2,log:1.6,barrel:2,crate:2,chest:2,fire:2,generator:2,scrubA:1.3,scrubB:1.3,othonna:1.2,rooibosA:1.2}
 export function dressDesert(scene,things,details){
  whenScanned(()=>{
    for(const [name,list] of Object.entries(Object.groupBy(things,o=>o.scan))){

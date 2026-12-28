@@ -24,7 +24,7 @@ function paint(w,h,draw){
 function dirt(){
  const map=paint(512,1024,(c,w,h)=>{
    const u=w/WIDE,v=h*REPEATS/rallyLength
-   c.fillStyle='#d9ab84';c.fillRect(0,0,w,h)
+   c.fillStyle='#cf9660';c.fillRect(0,0,w,h)
    // Every mark is drawn three times so the texture repeats without a seam.
    const wrap=draw=>{for(const y of [-h,0,h]){c.save();c.translate(0,y);draw();c.restore()}}
    const blot=(x,y,r,color)=>wrap(()=>{c.fillStyle=color;c.beginPath();c.ellipse(x,y,r,r*2.6,0,0,7);c.fill()})
@@ -36,7 +36,7 @@ function dirt(){
      c.stroke()
    }
    for(const s of [-1,1])for(const [wide,color] of [[1.5,'#8f573422'],[1.05,'#84492830'],[.62,'#6b372038']])groove(s*.72,wide,color,.55,0)
-   for(let i=0;i<34;i++)groove((rand()-.5)*6.4,.09+rand()*.16,i%3?'#5f301c1e':'#f0c79620',.3+rand()*.5,rand()*7)
+   for(let i=0;i<14;i++)groove((rand()-.5)*6.4,.2+rand()*.3,i%3?'#5f301c1e':'#f0c79620',.3+rand()*.5,rand()*7)
    // Tread blocks pressed into the damp parts.
    for(let i=0;i<9;i++){
      const x=(rand()-.5)*6,phase=rand()*7,from=rand()*h
@@ -46,9 +46,9 @@ function dirt(){
      }
    }
    // Loose gravel gathers off the line.
-   for(let i=0;i<9000;i++){
-     const side=rand()<.5?-1:1,x=side*(1.9+rand()**.7*4.9),r=.012+rand()**4*.055
-     c.fillStyle=['#7e4428','#f0c898','#a9683f','#5c3322'][i%4]+'b8'
+   for(let i=0;i<1500;i++){
+     const side=rand()<.5?-1:1,x=side*(1.9+rand()**.7*4.9),r=.03+rand()**3*.09
+     c.fillStyle=['#a9663c','#ecc48c','#b8764a','#8a5030'][i%4]+'c0'
      c.beginPath();c.arc(w/2+x*u,rand()*h,max(.6,r*u),0,7);c.fill()
    }
    // Ragged edges fade into the desert.
@@ -210,14 +210,15 @@ export function buildRally(scene,terrain,height){
  }),...extra})
  // --- Straw bales: compressed flakes, twine sunk into the sides, stray stalks.
  const straw=grain(mat(0xffffff,{roughness:1,map:paint(1024,512,(c,w,h)=>{
-   c.fillStyle='#8f7038';c.fillRect(0,0,w,h)
-   for(let i=0;i<30000;i++){
-     const tone=rand(),x=rand()*w,y=rand()*h,a=(rand()-.5)*(rand()<.8?.5:2.6),l=10+rand()*34
-     c.strokeStyle=`hsl(${38+rand()*9} ${34+rand()*24}% ${28+tone*42}%)`;c.lineWidth=.7+rand()*1.5
+   c.fillStyle='#d3a24c';c.fillRect(0,0,w,h)
+   // Few, broad stalks in three tones, and the shade between the flakes.
+   for(let i=0;i<1500;i++){
+     const x=rand()*w,y=rand()*h,a=(rand()-.5)*.6,l=40+rand()*90
+     c.strokeStyle=['#f0cf7e70','#a8742c58','#e8bf6670'][i%3];c.lineWidth=2.5+rand()*5
      c.beginPath();c.moveTo(x,y);c.lineTo(x+l*cos(a),y+l*sin(a));c.stroke()
    }
-   for(let x=60;x<w;x+=70+rand()*60){c.strokeStyle='#4a351466';c.lineWidth=2+rand()*4;c.beginPath();for(let y=0;y<=h;y+=32)c.lineTo(x+(rand()-.5)*9,y);c.stroke()}
- })}),{scale:7,tone:.3,bump:.06})
+   for(let x=60;x<w;x+=110+rand()*70){c.strokeStyle='#8a5a2438';c.lineWidth=9+rand()*7;c.beginPath();for(let y=0;y<=h;y+=32)c.lineTo(x+(rand()-.5)*12,y);c.stroke()}
+ })}),{scale:3,tone:.1,bump:.02})
  const twine=mat(0x9b8a62,{roughness:1}),stalk=mat(0xd2b26c,{roughness:1,side:T.DoubleSide})
  function bale(){
    const g=new RoundedBoxGeometry(1.7,.84,.9,5,.09),q=g.attributes.position

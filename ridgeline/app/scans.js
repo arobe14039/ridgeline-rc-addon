@@ -105,7 +105,7 @@ export function peak(name,{x,y,z,s,a=0,rx=0,rz=0}){
 // Copies of a scan standing about: [{x, y, z, s, a, rx, rz}], s is the longest side.
 const SQUARE=48
 export function stand(scene,name,places,{shadow=true}={}){
- const o=new T.Object3D();o.rotation.order='YXZ'
+ const o=new T.Object3D(),tone=new T.Color();o.rotation.order='YXZ'
  // One mesh for each square of the course, so what is out of view is not drawn.
  const squares=new Map()
  for(const place of places){
@@ -114,7 +114,7 @@ export function stand(scene,name,places,{shadow=true}={}){
  }
  return parts(name).flatMap(({geometry,material})=>[...squares.values()].map(places=>{
    const mesh=new T.InstancedMesh(geometry,material,places.length)
-   places.forEach(({x,y,z,s,a=0,rx=0,rz=0},i)=>{o.position.set(x,y,z);o.rotation.set(rx,a,rz);o.scale.setScalar(s);o.updateMatrix();mesh.setMatrixAt(i,o.matrix)})
+   places.forEach(({x,y,z,s,a=0,rx=0,rz=0,tint},i)=>{o.position.set(x,y,z);o.rotation.set(rx,a,rz);o.scale.setScalar(s);o.updateMatrix();mesh.setMatrixAt(i,o.matrix);if(places.some(p=>p.tint))mesh.setColorAt(i,tone.set(tint??0xffffff))})
    mesh.castShadow=shadow;mesh.receiveShadow=true;scene.add(mesh)
    return mesh
  }))

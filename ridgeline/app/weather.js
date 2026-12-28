@@ -56,7 +56,7 @@ function atmosphere(scene){
    vec3 d=normalize(dir),sun=sunward;
    float r=distance(d,sun);
    float y=smoothstep(.0,.45,d.y);
-   vec3 c=mix(vec3(.98,.50,.34),mix(vec3(.50,.46,.62),vec3(.07,.21,.56),smoothstep(.10,.52,d.y)),smoothstep(.0,.24,d.y));
+   vec3 c=mix(vec3(.82,.40,.29),mix(vec3(.50,.46,.62),vec3(.07,.21,.56),smoothstep(.10,.52,d.y)),smoothstep(.0,.24,d.y));
    c=mix(c,vec3(1.35,.62,.2),.55*exp(-2.6*r)*(1.-y));
    c=mix(c,mix(vec3(.38,.32,.31),vec3(.018,.04,.085),y),storm);
    vec2 uv=.15*d.xz/(max(0.,d.y)+.2)+vec2(.085+clock*.003,.47);
@@ -411,7 +411,7 @@ export function createWeather(scene,sun,ambient){
   }
   labels();container.append(...buttons)
  }
- const sunset=new T.Color(0xdba69a),rainFog=new T.Color(0x7888a1)
+ const sunset=new T.Color(0xc88f88),rainFog=new T.Color(0x7888a1)
  const warm=new T.Color(0xffd2a0),cool=new T.Color(0xb0b2ff)
  const fill=new T.SpotLight(0xffe1a8,0,14,.57,.66,1.6)
  scene.add(fill,fill.target)
@@ -427,10 +427,10 @@ export function createWeather(scene,sun,ambient){
   scene.fog.color.copy(sunset).lerp(rainFog,amount)
   scene.fog.density=.0078+.0162*amount
   ambient.color.copy(cool).lerp(rainFog,amount*.4)
-  ambient.intensity=.72-.14*amount+burst.value*.82
+  ambient.intensity=.62-.04*amount+burst.value*.82
   scene.environmentIntensity=.66+.64*amount
   sun.color.copy(warm).lerp(cool,amount)
-  sun.intensity=4.6-3.9*amount+burst.value*1.56
+  sun.intensity=3.9-3.2*amount+burst.value*1.56
   sun.position.set(sim.p.x-13,sim.p.y+11.5+1.5*sin(time*.05236),sim.p.z-29)
   forward.set(0,0,-1).applyQuaternion(sim.q);up.set(0,1,0).applyQuaternion(sim.q)
   fill.position.copy(sim.p).addScaledVector(forward,1.57).addScaledVector(up,.27)

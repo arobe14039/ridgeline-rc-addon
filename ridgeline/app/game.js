@@ -29,9 +29,10 @@ import {tablePlaces,tableCenter,tableDepth,cupStart,cupStarts,offTable,bumpProps
 import {offroadChart,south as worktopEnd} from './offroad.js'
 import {createGarage} from './garage.js'
 import {tune,clean} from './tuning.js'
-import {worldSteps,tiles,places as rockPlaces,region as rockRegion,wash,extent as rockExtent,south,offWorld,cells} from './world.js'
+import {worldSteps,tiles,places as rockPlaces,region as rockRegion,wash,extent as rockExtent,south,offWorld,cells,jumpGap} from './world.js'
 import {createWeather,mesaGeometry,sandstone,grassMaterial} from './weather.js'
 import {dressDesert,desertLife,realStones,stoneMaterial,tuftGeometry} from './desert.js'
+import {outpost} from './outpost.js'
 import {plan as planDesert} from './wild.js'
 import {rallyGap,rallyHalf,rallyLine,rallyStart} from './rally.js'
 import {buildRally} from './rallyscape.js'
@@ -256,7 +257,7 @@ function onStrip(index,x,z,pad=0){
 const nearestRunway=(x,z)=>runways[course].reduce((p,q)=>hypot(q.x-x,q.z-z)<hypot(p.x-x,p.z-z)?q:p)
 function* desertSteps(){
  const scene=desert
- scene.fog=new T.FogExp2(0xdba69a,.0078)
+ scene.fog=new T.FogExp2(0xc88f88,.0078)
  sun=new T.DirectionalLight(0xffdfaf,3.1)
  sun.castShadow=true;sun.shadow.mapSize.set(2048,2048)
  Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10,far:85})
@@ -327,7 +328,7 @@ function* desertSteps(){
  const wild=planDesert(rockFloor)
  cacti.push(...wild.posts)
  dressDesert(scene,wild.things,details)
- enliven=desertLife(scene,rockFloor)
+ {const life=desertLife(scene,rockFloor),spin=outpost(scene,rockFloor);enliven=(seconds,...rest)=>{life(seconds,...rest);spin(seconds%3600)}}
  yield
  for(let [geo,groups] of batches){
   const material=geo===grass?grassMaterial():geo===mesa?new T.MeshStandardMaterial({vertexColors:true}):stoneMaterial(pebbles.indexOf(geo))
