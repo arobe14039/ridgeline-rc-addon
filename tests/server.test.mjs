@@ -11,7 +11,7 @@ import {mkdtempSync,readFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {fileURLToPath} from 'node:url'
 import WebSocket from '../ridgeline/app/node_modules/ws/wrapper.mjs'
-const app=fileURLToPath(new URL('../ridgeline/app/',import.meta.url)),port=20000+Math.floor(Math.random()*20000)
+const app=fileURLToPath(new URL('../ridgeline/app/',import.meta.url)),port=20000+Math.floor(Math.random()*12000)
 const get=(path,headers={},method='GET')=>new Promise((done,fail)=>request({port,path,headers,method},r=>{
  const parts=[];r.on('data',p=>parts.push(p));r.on('end',()=>done({status:r.statusCode,headers:r.headers,body:Buffer.concat(parts)}))
 }).on('error',fail).end())

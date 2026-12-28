@@ -44,7 +44,8 @@ async function stripe(){
 // A failed test must not leave servers behind.
 const running=new Set()
 test.afterEach(()=>{for(const c of running)c.close?c.close():c.kill();running.clear()})
-let next=43100+Math.floor(Math.random()*800)*2
+// Below 32768, where the system hands out ports for listen(0) itself.
+let next=11000+Math.floor(Math.random()*4000)*2
 async function start(data=folder(),env={}){
  const port=next++,admin=next++
  const child=spawn(process.execPath,['server.cjs'],{cwd:app,env:{...process.env,PORT:port,RC_DATA:data,RC_ADMIN_PORT:admin,RC_ADMIN_FROM:'127.0.0.1',...env},stdio:['ignore','pipe','inherit']})
