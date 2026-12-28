@@ -18,7 +18,7 @@ test('the Pizza Run is a little longer than the Kitchen Cup and lies on the tabl
 })
 test('counter and table meet without a gap or a step',()=>{
  for(let z=table.z0+1;z<98;z+=1)for(let x=59.4;x<60.7;x+=.1){assert.ok(!offTable(x,z,.55),x+' '+z);assert.ok(abs(height(x,z))<.01||x<60,x+' '+z+' '+height(x,z))}
- assert.ok(offTable(61,table.z0-1)&&offTable(161,0)&&offTable(100,100)&&offTable(-61,0)&&offTable(60.2,-80))
+ assert.ok(offTable(61,table.z0-1)&&offTable(161,0)&&offTable(100,100)&&offTable(-61,0)&&offTable(60.2,-116))
 })
 test('nothing solid stands on the road, and the tunnel is open',()=>{
  for(const o of posts)if(o.x>table.x0&&o.y0<4){const at=tourAt(o.x,o.z);if(at)assert.ok(abs(at.off)>ROAD.half+o.r+.1,JSON.stringify(o)+at.off)}

@@ -2,6 +2,7 @@
 // what you see is what the tires touch. Each course builds from its own things:
 // mine timbers, kitchen goods, toys or what lies about in a garden.
 import * as T from './node_modules/three/build/three.module.js'
+import {pastaLooks} from './pastalooks.js'
 import {mergeGeometries,mergeVertices} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {byCourse} from './stages.js'
@@ -465,6 +466,8 @@ export function dressTrials(scene,course,ground,native){
      cube(at,0,0,0,o.w,.1,o.d,color,painted(),.03);cube(at,.1,-.1,0,o.w-.4,.34,o.d-.3,0xfff0d0,painted(),.01);cube(at,0,-.44,0,o.w,.1,o.d,color,painted(),.03);cube(at,-o.w/2+.08,-.02,0,.16,.5,o.d,color,painted(),.05)
    }
  }
+ const pasta=kitchen?pastaLooks({add,cube,shift,curved,rand,tone,painted,candy,crumb,steel,wood}):null
+ if(pasta)Object.assign(drawn,pasta.drawn)
  // Round bars. x runs along the bar.
  const roller=o=>new T.Matrix4().makeRotationY(o.a).setPosition(o.x,o.y,o.z)
  const pipe=(r,length,sides=20,taper=r)=>new T.CylinderGeometry(taper,r,length,sides,1,true).rotateZ(PI/2)
@@ -472,6 +475,7 @@ export function dressTrials(scene,course,ground,native){
  function bar(o){
    const at=roller(o),L=o.length
    if(o.lengthwise)at.multiply(turnY)
+   if(pasta?.bars[o.look])return pasta.bars[o.look](o,at)
    if(o.look==='can'){
      const n=max(1,round(L/(o.r*2.4)))
      for(let i=0;i<n;i++)thing(i%2?'beans':'tomatoes',at.clone().multiply(shift((i+.5)*L/n-L/2,0,0)).multiply(new T.Matrix4().makeRotationZ(PI/2)),o.r*2,L/n-.03,o.r*2,{turn:'round'})
@@ -549,7 +553,7 @@ export function dressTrials(scene,course,ground,native){
      },
      ruled(){add(ruler(),curved(at,[-half,half],[-o.d/2,o.d/2],2,ceil(o.d*4),.2,(u,t)=>[(t+o.d/2)/o.d,1-(u+half)/o.w]),null)}
    }
-   looks[o.look]?looks[o.look]():planks(o.rail?1.1:.8,.045,o.look==='sleeper'?dark:greys)
+   if(pasta?.sheets[o.look])pasta.sheets[o.look](o,at,lift);else looks[o.look]?looks[o.look]():planks(o.rail?1.1:.8,.045,o.look==='sleeper'?dark:greys)
  }
  // A round table, drawn around its own middle.
  const tables={
