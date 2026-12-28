@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.151.0
+
+**Everything in the Backyard is solid now.**
+
+- The hand truck, tree roots, split logs, plant pots, compost bags, bin lid, chair feet and chalkboard stop your truck or carry it. Before, you could drive through parts of them.
+- When you drive into a bush or behind pumpkin leaves, the leaves thin out so that you can still see your truck. This works on every map with bushes.
+
 ## 1.150.0
 
 - Flour behaves like flour in the Kitchen: it puffs up behind your wheels, keeps your tracks for a minute, powders your truck, and your tires leave white prints on the worktop until they are clean.
