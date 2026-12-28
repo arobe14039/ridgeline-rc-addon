@@ -5,6 +5,7 @@ import * as T from './node_modules/three/build/three.module.js'
 import {mergeGeometries,mergeVertices,toCreasedNormals} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {castle} from './toycastle.js'
 import {trex,triceratops,skins} from './toydinos.js'
+import {chest,carve} from './toychest.js'
 const {PI,sin,cos,abs,min,max,floor,hypot}=Math
 
 // ---- Paints: color, roughness, metal ------------------------------------------------
@@ -13,12 +14,14 @@ const paints={
  orange:[0xe2702a,.32,.08],glass:[0x1d2838,.08,.35],chrome:[0xd9dce0,.16,.9],steel:[0x8d949d,.34,.75],rubber:[0x24242a,.82,0],black:[0x1b1d23,.5,0],lens:[0xfff0c4,.14,0],
  amber:[0xf59a22,.2,0],lamp:[0xb01e1c,.2,0],blue:[0x2f6fd0,.2,.05],wood:[0xb8783e,.6,0],pale:[0xd9a565,.62,0],leather:[0x9a5a34,.6,0],
  // The castle.
- stone:[0xf8e3c0,.72,0],shade:[0xdcb98f,.76,0],roof:[0x3a66a8,.42,0],ridge:[0x5684c4,.42,0],gold:[0xe9b23c,.26,.65],rose:[0xd9645c,.5,0],night:[0x2c2f4c,.4,0],glow:[0xffcf6e,.3,0],door:[0x8a4f2a,.6,0],leaf:[0x5f9a46,.7,0],moat:[0x4aa3c4,.16,.1],lilac:[0x9b7fc0,.5,0]
+ stone:[0xf8e3c0,.72,0],shade:[0xdcb98f,.76,0],roof:[0x3a66a8,.42,0],ridge:[0x5684c4,.42,0],gold:[0xe9b23c,.26,.65],rose:[0xd9645c,.5,0],night:[0x2c2f4c,.4,0],glow:[0xffcf6e,.3,0],door:[0x8a4f2a,.6,0],leaf:[0x5f9a46,.7,0],
+ // For toychest.js, whose colors are in the corners of the shape.
+ satin:[0xffffff,.4,0],moat:[0x4aa3c4,.16,.1],lilac:[0x9b7fc0,.5,0]
 }
 const names=Object.keys(paints),SIZE=1024,CELL=32,ROW=SIZE/CELL
 // Lettering, below the paints: x, y, width, height in the picture.
 const decals={
- taxi:[0,128,128,40],police:[0,176,128,40],seven:[136,128,88,88],check:[232,128,128,40],star:[232,176,72,72],plate:[312,176,96,40],bus:[0,224,192,40],wood:[200,256,128,64],stop:[416,128,72,72],
+ taxi:[0,128,128,40],police:[0,176,128,40],seven:[136,128,88,88],check:[232,128,128,40],star:[232,176,72,72],plate:[312,176,96,40],bus:[0,224,192,40],wood:[200,256,128,64],grain:[0,336,512,160],stop:[416,128,72,72],
  // Hides, unrolled: along the body, and round it from the back to the belly.
  trex:[0,512,512,256],trexlimb:[512,512,256,256],tri:[0,768,512,256],trilimb:[512,768,256,256],frill:[768,768,256,256]
 }
@@ -37,6 +40,7 @@ function pictures(){
    on('stop','#c8372b',(w,h)=>{c.fillStyle='#f4f0e6';c.font='900 24px Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('STOP',w/2,h/2+1)})
    // Long quiet grain for wooden panels.
    on('wood','#c08546',(w,h)=>{for(let i=0;i<9;i++){c.strokeStyle=i%2?'#a56c35':'#cf9857';c.lineWidth=2.5;c.beginPath();for(let x=0;x<=w;x+=8)c.lineTo(x,i*7.5+3+2*sin(x*.05+i));c.stroke()}})
+   on('grain','#fff',(w,h)=>{for(let i=0;i<26;i++){c.strokeStyle=i%3?'#e9dccb':'#d8c4ab';c.lineWidth=i%3?1.5:3;c.beginPath();for(let x=0;x<=w;x+=8)c.lineTo(x,i*h/26+3+3*sin(x*.02+i*.6)+1.4*sin(x*.05+i*1.7));c.stroke()}})
    for(const id in skins)on(id,'#000',(w,h)=>skins[id](c,w,h))
  })
  map.colorSpace=T.SRGBColorSpace
@@ -312,7 +316,8 @@ export function shelfCar(){
 
 // ---- All of it, by the names larder.js knows ----------------------------------------------
 const builds={...Object.fromEntries(Object.entries(cars).map(([id,make])=>[id,()=>{const k=builder(),size=make(k);return k.finish(size,.6)}])),castle:()=>{const k=builder(),size=castle(k);return k.finish(size,.12)},
- trex:()=>{const k=builder(),size=trex(k);return k.finish(size,.16)},triceratops:()=>{const k=builder(),size=triceratops(k);return k.finish(size,.24)}}
+ trex:()=>{const k=builder(),size=trex(k);return k.finish(size,.16)},triceratops:()=>{const k=builder(),size=triceratops(k);return k.finish(size,.24)},
+ ...Object.fromEntries(chest.map(id=>[id,()=>{const k=names.indexOf('satin'),[x,y,w,h]=decals.grain;return carve(id,[(k%ROW+.5)*CELL/SIZE,(floor(k/ROW)+.5)*CELL/SIZE],[x+2,y+2,w-4,h-4].map(v=>v/SIZE))}]))}
 export const built=id=>id in builds
 // Many of them as one geometry: a list of {id, matrix}.
 export function gatherToys(list){

@@ -392,7 +392,7 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
    }else if(what==='alone'){
      // Nobody to use it on, so it gives a push instead.
      const p=where(a);if(p){play('nitro',p,mine?1:.8);show.puffs(p,4,{size:.6})}
-     if(mine){shake=max(shake,.15);tell(title(b)+': nobody close, so it’s a boost','good')}
+     if(mine){shake=max(shake,.15);tell('Nobody near: boost!','good')}
    }else if(what==='bounce'){const k=moving.get(a);if(k){play('twang',k.o.position,.6);show.puffs(k.o.position,2,{size:.4})}}
    else if(what==='snag'){const k=moving.get(a);if(k){play('hit',k.o.position,.5);show.puffs(k.o.position,4,{size:.6})}}
    else if(what==='blast'){const k=moving.get(a);if(k){show.puffs(k.o.position,6);show.sparks(k.o.position,10,{nuts:4});play('hit',k.o.position)}}

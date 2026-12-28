@@ -18,10 +18,14 @@ const owner=(name,body)=>fetch(admin+'/api/'+name,{headers:{'X-Remote-User-Id':'
  await page.route('**/game.js',async r=>{const response=await r.fetch();await r.fulfill({response,body:(await response.text()).replaceAll('requestAnimationFrame(frame)','').replaceAll('gl.compileAsync(','Promise.resolve(')+'\nwindow.probe={show,choose,account,get selection(){return selection}}'})})
  const go=async query=>{await page.goto(url+'/'+query);await page.waitForFunction(()=>window.probe)}
  const shot=name=>process.env.SHOTS&&page.screenshot({path:process.env.SHOTS+'/'+name+'.png'})
- await go('');await page.click('#homeSettings');await page.click('#accountRow');await page.click('text=Make an account')
+ // The home screen says that nobody is signed in, and leads to a new account.
+ await go('');await page.waitForFunction(()=>!document.body.classList.contains('loading'));assert.match(await page.textContent('#haccount p'),/You are not signed in/);await shot('home-guest')
+ await page.click('#hsignin');assert.match(await page.textContent('#account'),/Forgot password/);await page.click('#accountClose');await page.click('#hjoin')
  await page.fill('#account [name=email]','ann@example.com');await page.fill('#account [name=password]','purple tractor sings');await page.fill('#account [name=year]','1990')
  await shot('sign-up');await page.click('#account .go');await page.waitForFunction(()=>probe.account.member?.name==='Tester')
- assert.match(await page.textContent('#accountRow'),/ann@example.com/)
+ assert.match(await page.textContent('#haccount p'),/TesterSigned in/);assert.equal(await page.isVisible('#hjoin'),false);await shot('home-member')
+ await page.click('#hme');assert.match(await page.textContent('#account'),/ann@example.com/);await page.click('text=Change player name');await page.fill('#driverName','Ann');await page.click('#driverSave');await page.waitForFunction(()=>document.querySelector('#haccount b').textContent==='Ann'&&probe.account.member.name==='Ann')
+ await page.click('#homeSettings');assert.match(await page.textContent('#accountRow'),/ann@example.com/)
  await go('?room=accounts');await page.waitForFunction(()=>document.querySelector('#players').textContent.includes('ONLINE'))
  await page.evaluate(()=>probe.choose(3));assert.equal(await page.evaluate(()=>probe.selection),3,'free until the locks are on')
  const {list:[{id}]}=await owner('members')
@@ -45,7 +49,7 @@ const owner=(name,body)=>fetch(admin+'/api/'+name,{headers:{'X-Remote-User-Id':'
  const was=page.viewportSize()
  for(const [width,height] of [[320,568],[360,640],[390,700],[568,320],[667,375],[844,390],[1024,600],[1280,680],[1920,1080]]){
    await page.setViewportSize({width,height});await page.waitForTimeout(150)
-   assert.ok(await page.evaluate(()=>{const box=s=>document.querySelector(s).getBoundingClientRect(),menu=box('#hmenu');return box('#homeShop').height>=43.5&&menu.top>=box('.hbrand').bottom-4&&menu.bottom<=box('#homeSettings').top+4}),'home with a shop at '+width+' by '+height)
+   assert.ok(await page.evaluate(()=>{const box=s=>document.querySelector(s).getBoundingClientRect(),menu=box('#hmenu');return box('#homeShop').height>=43.5&&menu.top>=box('.hbrand').bottom-4&&!(box('#haccount').bottom>menu.top+1&&box('#haccount').left<menu.right-1)&&menu.bottom<=box('#homeSettings').top+4}),'home with a shop at '+width+' by '+height)
  }
  await page.setViewportSize(was)
  await page.click('[data-view=create]');assert.doesNotMatch(await shown('#hcourse button'),/Backyard/)
