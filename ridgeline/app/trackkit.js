@@ -1,6 +1,7 @@
 // Tools shared by the scenery of the race-only tracks: batches of shapes,
 // ribbons along the road, sawn wood, arrow boards and pennants. `layout` comes
 // from racetrack.js.
+import {picture as load} from './pictures.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -21,13 +22,7 @@ export function trackKit(scene,layout,{seed=97,margin=1.7}={}){
    tex.wrapS=tex.wrapT=T.RepeatWrapping
    return tex
  }
- const image=file=>{
-   const source=globalThis.boot.texture(file),tex=new T.Texture(source)
-   if(source.complete&&source.naturalWidth)tex.needsUpdate=true
-   else source.addEventListener('load',()=>{tex.needsUpdate=true},{once:true})
-   tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=8
-   return tex
- }
+ const image=file=>load(file,{sharp:8})
  const mat=(color,props={})=>new T.MeshStandardMaterial({color,roughness:.8,...props})
  // One mesh per material, cut into squares so what is out of view is not drawn.
  const batches=new Map(),euler=new T.Euler(),matrix=new T.Matrix4()
