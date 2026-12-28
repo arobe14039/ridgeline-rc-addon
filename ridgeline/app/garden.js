@@ -6,7 +6,7 @@ import {patch,pumpkin,peel} from './pumpkins.js'
 import {density} from './weather.js'
 import {fence,trees,steps,hoops,hoopHalf,bannerPosts,sprinkler,gnomes,scenery,shrubs,creepers,
  relief,soil,stackAt,hill,patio,pool,windmills,washPost,block,splits,tank,rootAt,pumpkins,pumpkinVines,pumpkinLeaves} from './yard.js'
-import {drawDebris,seeThrough} from './debris.js'
+import {drawDebris,foldAway} from './debris.js'
 import {finds} from './finds.js'
 import {whenScanned,stand,parts,loose,leafy,peak,breeze} from './scans.js'
 import {insects,airClock} from './clutter.js'
@@ -171,7 +171,7 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
      }
    }
    for(const [a,b] of stems)rod(bark,a,b,.17,.13,5)
-   const core=new T.InstancedMesh(heart.geometry,seeThrough(mat(0x1c2c12,{roughness:1,envMapIntensity:.4,side:T.DoubleSide}),true),hearts.length);hearts.forEach((m,i)=>core.setMatrixAt(i,m));core.castShadow=core.receiveShadow=true;scene.add(core)
+   const core=new T.InstancedMesh(heart.geometry,foldAway(mat(0x1c2c12,{roughness:1,envMapIntensity:.4,side:T.DoubleSide})),hearts.length);hearts.forEach((m,i)=>core.setMatrixAt(i,m));core.castShadow=core.receiveShadow=true;scene.add(core)
    // One mesh a quarter, so half of them are out of view.
    const own=leafy(mat(0xffffff,{map:image('scan-sprig.webp'),alphaTest:.45,roughness:.6,envMapIntensity:.5,side:T.DoubleSide}),.5)
    const quarters=[[],[],[],[]];for(const l of leaves){const e=l[0].elements;quarters[(abs(e[12])>abs(e[14])?1:0)*2+(e[abs(e[12])>abs(e[14])?12:14]>0?1:0)].push(l)}

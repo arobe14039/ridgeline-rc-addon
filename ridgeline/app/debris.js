@@ -49,24 +49,24 @@ export function bend(s,movers,dt,down=false,out){
 }
 
 // ---- Seeing the car --------------------------------------------------------------
-// How far from the lens small things thin out when they stand in front of the
-// vehicle that the camera follows. 0: nothing does.
+// How far from the lens plants fold away when they grow between it and the vehicle
+// that the camera follows. 0: none does.
 export const lens={value:0}
-// `leaves`: dense plants, which open up completely and right up to the vehicle.
-export function seeThrough(m,leaves=false){
- if(!m.isMeshStandardMaterial||m.customProgramCacheKey().startsWith('glass'))return m
+// For instanced plants. Each one shrinks to its root as a whole, so nothing on
+// screen is ever half there. Solid things never go: they stay as they are.
+export function foldAway(m){
+ if(!m.isMeshStandardMaterial||m.customProgramCacheKey().startsWith('folds'))return m
  const before=Object.hasOwn(m,'onBeforeCompile')?m.onBeforeCompile:null,key=before?m.customProgramCacheKey():''
  m.onBeforeCompile=(s,gl)=>{
    before?.call(m,s,gl)
    s.uniforms.lens=lens
-   s.fragmentShader='uniform float lens;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
-     float reach=lens*${leaves?'1.55':'1.'};
-     if(vViewPosition.z<reach){
-       float gone=(1.-smoothstep(reach*${leaves?'.86':'.7'},reach,vViewPosition.z))*(1.-smoothstep(${leaves?'1.3,2.6':'.9,1.7'},length(vViewPosition.xy)));
-       if(gone*${leaves?'1.02':'.86'}>fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))))discard;
-     }`)
+   s.vertexShader='uniform float lens;\n'+s.vertexShader.replace('#include <project_vertex>',`#ifdef USE_INSTANCING
+     {vec3 root=(modelViewMatrix*instanceMatrix[3]).xyz;float reach=lens*1.55;
+      transformed*=1.-(1.-smoothstep(reach*.86,reach,-root.z))*(1.-smoothstep(2.2,3.2,length(root.xy)));}
+     #endif
+     #include <project_vertex>`)
  }
- m.customProgramCacheKey=()=>'glass'+(leaves?'leaves':'')+key
+ m.customProgramCacheKey=()=>'folds'+key
  return m
 }
 
@@ -90,7 +90,6 @@ export function drawDebris(scene,specs,model){
    const paint=material.clone()
    // Cloning drops shader edits such as surface grain.
    if(Object.hasOwn(material,'onBeforeCompile')){paint.onBeforeCompile=material.onBeforeCompile;paint.customProgramCacheKey=material.customProgramCacheKey}
-   seeThrough(paint)
    const mesh=new T.BatchedMesh(list.length,[...flat.values()].reduce((n,g)=>n+g.attributes.position.count,0),0,paint)
    // Objects travel, so the mesh as a whole has no useful bounds.
    mesh.frustumCulled=false;mesh.sortObjects=false
