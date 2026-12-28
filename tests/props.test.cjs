@@ -85,8 +85,9 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
    assert.ok(Math.hypot(theirs.x-hit.x,theirs.z-hit.z)<.05,'same place for both drivers')
    await late.close()
  }
- // Every course change builds and clears its objects.
- for(const next of [0,1,2,3,4].filter(c=>c!==course).concat(course)){
+ // Every course change builds and clears its objects. The Backyard comes last
+ // again: it once took the Kitchen's shapes for its own after a visit there.
+ for(const next of [0,1,2,3,4].filter(c=>c!==course).concat(course,course===4?[1,4]:4)){
    await page.evaluate(c=>go(c),next)
    await page.waitForFunction(c=>tick(1).ready&&here()===c,next)
  }

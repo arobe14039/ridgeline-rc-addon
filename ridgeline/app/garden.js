@@ -1,5 +1,6 @@
 // What stands about in the Backyard: fence, house, tools, toys and the loose
 // things trucks can push. Positions and sizes come from yard.js.
+import {cableway} from './cableway.js'
 import {density} from './weather.js'
 import {fence,trees,steps,hoops,hoopHalf,bannerPosts,sprinkler,gnomes,scenery,shrubs,creepers,
  relief,soil,stackAt,hill,patio,pool,windmills,washPost,block} from './yard.js'
@@ -330,6 +331,7 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
    chalk({scene,paint,mat,rand,x:patio.x,y:.03,z:patio.z,w:patio.w,d:patio.d})
  }
  const spinning=mills({scene,mat,rod,stick:handle,places:windmills.map(([x,z])=>[x,relief(x,z),z,Math.atan2(-x,-z)])})
+ const riding=cableway({scene,mat,wood:handle,box,rod,from:-76,to:76,y:33,z:-88.5,wall:-fence+.4})
  // Pieces remember where they are until the shapes arrive.
  const props=specs.map(spec=>({spec,p:new T.Vector3(),q:new T.Quaternion(),draw(p,q){this.p.copy(p);this.q.copy(q);this.real?.draw(p,q)}}))
  whenScanned(()=>drawDebris(scene,specs,spec=>scanned[spec.kind]?.(spec)??piece(()=>models[spec.kind](spec))).forEach((real,i)=>{props[i].real=real;real.draw(props[i].p,props[i].q)}))
@@ -350,7 +352,7 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
    breeze.value=time
    // By the clock, so every driver sees the same leaf come down.
    const now=airClock()
-   critters?.update(now,dt);spinning(now)
+   critters?.update(now,dt);spinning(now);riding(now)
    hung.rotation.set(.05*sin(now*.83)+.012*sin(now*2.1),.12*sin(now*.31),.07*sin(now*.71+1))
    for(let i=0;i<fallen.count;i++){
      const life=17+i%5*2.3,clockwork=now/life+i*.377,n=floor(clockwork),f=clockwork-n,t=trees[i%2],a=n*2.4+i*1.7,d=t.r+4+(n*7+i*5)%19,X=t.x+cos(a)*d+f*9,Z=t.z+sin(a)*d+f*5

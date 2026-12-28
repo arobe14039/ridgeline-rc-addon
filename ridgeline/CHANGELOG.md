@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.120.2
+
+**One absent friend no longer holds up a race.**
+
+- Someone who joined a race lobby and never picked a car kept everybody else from starting. After 45 seconds they are now marked "Away?", and the host can press Start now. They race in a factory car.
+
+## 1.120.1
+
+**A clear view at the finish of every offroad trial.**
+
+- After a steep way down, the FINISH banner thins out in front of the camera instead of covering your vehicle.
+- The black barrel beside Shelf Life in the Playroom is a proper wastebasket now, with crumpled paper in it.
+
+## 1.120.0
+
+**A cableway over the hill climb.**
+
+- Backyard: a homemade cableway runs along the back fence. Four painted wooden cabins, each with its own light, circle round two old RC wheels.
+- Fixed: going from the Backyard to the Kitchen or Red Rock Pass and back could leave the loading screen up for good, or show the wrong crate and flowers.
+
 ## 1.119.0
 
 **A new race track: Red Rock Canyon Run.**

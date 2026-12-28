@@ -4,12 +4,17 @@
 import * as T from 'three'
 import {picture as paint,isPacked} from './pictures.js'
 import {SOFT} from './surface.js'
-const loaded=new Set(),models=new Map()
-const load=file=>globalThis.boot.data(file).then(b=>{
- if(loaded.has(file))return
- const {head,at,buffer}=read(b)
- for(const [name,model] of Object.entries(head))models.set(name,{...model,at,buffer})
- loaded.add(file)
+const loaded=new Map(),models=new Map()
+// Two files can use one name for different things, such as the Backyard's crate
+// and the desert's. The course that is being built puts its own on top. The
+// Kitchen's files are laid out in another way and read by scanSet().
+const file=list=>{for(const [name,model] of list)models.set(name,model)}
+const load=name=>globalThis.boot.data(name).then(b=>{
+ if(!loaded.has(name)){
+   const {head,at,buffer}=read(b)
+   loaded.set(name,Object.entries(head).filter(([,model])=>model.parts).map(([id,model])=>[id,{...model,at,buffer}]))
+ }
+ file(loaded.get(name))
 })
 function read(buffer){
  const size=new DataView(buffer).getUint32(0,true),head=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,4,size))),at=4+size
@@ -70,8 +75,9 @@ function surface(p){
 // Parts of a scan as {geometry, material}. The longest side is 1. The origin
 // is under the middle, or at the middle for things that roll or lie about.
 export function parts(name){
- if(shapes.has(name))return shapes.get(name)
- const {at,buffer,parts}=models.get(name),list=parts.map(p=>{
+ const model=models.get(name)
+ if(shapes.has(model))return shapes.get(model)
+ const {at,buffer,parts}=model,list=parts.map(p=>{
    const P=new Int16Array(buffer,at+p.p,p.verts*3),N=new Int8Array(buffer,at+p.n,p.verts*3),U=new Uint16Array(buffer,at+p.u,p.verts*2),I=new (p.wide?Uint32Array:Uint16Array)(buffer,at+p.i,p.count),g=new T.BufferGeometry()
    g.setAttribute('position',new T.BufferAttribute(Float32Array.from(P,v=>v/32000),3))
    g.setAttribute('normal',new T.BufferAttribute(Float32Array.from(N,v=>v/127),3))
@@ -81,12 +87,12 @@ export function parts(name){
    g.setIndex(new T.BufferAttribute(I,1))
    return {geometry:g,material:surface(p)}
  })
- shapes.set(name,list)
+ shapes.set(model,list)
  return list
 }
 // Runs `fill` once the shapes are here: at once when this course was the first
 // one loaded, a moment later after a change of course.
-export function whenScanned(fill,file='scans.bin'){loaded.has(file)?fill():load(file).then(fill).catch(e=>console.error('Scans unavailable',e))}
+export function whenScanned(fill,name='scans.bin'){loaded.has(name)?(file(loaded.get(name)),fill()):load(name).then(fill).catch(e=>console.error('Scans unavailable',e))}
 // Unpacks the shapes a course needs before it is built, so that they are part
 // of its scenery from the start: simple shading on Low, split where large.
 export const scansFor=course=>Promise.allSettled((globalThis.boot.parcels?.[course]??[]).map(load))
