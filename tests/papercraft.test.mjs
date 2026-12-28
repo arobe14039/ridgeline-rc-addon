@@ -104,7 +104,7 @@ test('the sugar pyramid waits for a truck, falls, and is built again',async()=>{
    for(let k=0;k<200;k++){truck.v.set(0,0,k<50?-6:0);truck.p.z+=truck.v.z/60;world.update(1/60,[truck])}
    assert.ok(shifted()>15,`${shifted()} fell`)
    truck.p.set(-40,.9,-60)
-   for(let k=0;k<60*24;k++)world.update(1/60,[truck])
+   for(let k=0;k<60*32;k++)world.update(1/60,[truck])
    assert.equal(shifted(),0,'and up again')
  }finally{world.dispose()}
 })

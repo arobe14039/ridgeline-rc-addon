@@ -89,10 +89,15 @@ export const goods={
    w.add(tube([[0,3.3,0],[0,3.72,0]],.045,{n:8,steps:2}),'steel',DARK);w.add(box(.34,.16,.2,.06),'steel',DARK,[0,3.78,0])
    w.add(tube([[-.86,3.96,0],[-.7,4.4,0],[0,4.58,0],[.7,4.4,0],[.86,3.96,0]],.06,{n:10,steps:24}),'brass',Y)
    for(const [x,y] of [[-.5,.3],[.5,.3],[0,-.45]])w.add(turned([[0,0],[.16,0,{k:2}],[.17,.1],[.13,.16,{k:2}],[0,.16]],{n:18}).rotateX(-PI/2),'brass',Y,[x,1.92+y,-.6]);return w},
- pencilcase(){const w=ware(),R=1.2,B='#3f5fa8'
-   w.add(sheet((u,v)=>{const a=u*2*PI,q=(abs(sin(a))**2.6+abs(cos(a))**3)**(-1/2.8),x=(v*2-1),e=(1-abs(x)**14)**.5,s=.03*sin(x*22+3*sin(a*2))*abs(cos(a))+.02*noise(x*5,sin(a)*2,cos(a)*2);return [x*3.1,1.28+(1.28*cos(a)*q+s)*(.86+.14*e),(1.18*sin(a)*q+s)*(.86+.14*e)]},40,30,{solid:true}),{art:'stars',at:(x,y,z)=>[.5+x/6.4,(.5+atan2(z,y-1.28)/(2*PI))]},'#ffffff')
-   for(const s of [-1,1])w.add(sheet((u,v)=>{const a=u*2*PI,q=(abs(sin(a))**2.6+abs(cos(a))**3)**(-1/2.8);return [s*(3.1+.03*(1-v*v)),1.28+1.1*v*cos(a)*q,1.015*v*sin(a)*q]},40,3,{flip:s>0}),'dry',B)
-   w.add(box(5.7,.05,.36,.02),'dry','#22315c',[0,2.56,0]);for(let i=0;i<44;i++)w.add(box(.07,.045,.15,0),'brass','#e0b052',[-2.75+i*.127,2.6,0]);w.add(box(.34,.12,.24,.04),'brass','#e0b052',[1.6,2.65,0]);w.add(tube([[1.75,2.68,0],[2.05,2.7,.2],[2.3,2.56,.5],[2.4,2.3,.78]],[.09,.025],{n:8,steps:10}),'dry','#e8792a');return w},
+ pencilcase(){const w=ware(),B='#3f5fa8',ring=(a,k,x=0)=>{const q=(abs(sin(a))**2.6+abs(cos(a))**3)**(-1/2.8);return [x,1.28+1.28*cos(a)*q*k,1.18*sin(a)*q*k]}
+   // Creased cloth, smooth under the zip and where it is sewn to the ends.
+   w.add(sheet((u,v)=>{const a=u*2*PI,x=v*2-1,e=.9+.1*(1-abs(x)**9)**.5,flat=(1-max(0,(cos(a)-.72)/.28)**.5)*(1-x**8),s=(.03*sin(x*22+3*sin(a*2))*abs(cos(a))+.02*noise(x*5,sin(a)*2,cos(a)*2))*flat,[,y,z]=ring(a,e+s);return [x*3.1,y,z]},56,40,{solid:true}),{art:'stars',at:(x,y,z)=>[.5+x/6.4,(.5+atan2(z,y-1.28)/(2*PI))]},'#ffffff')
+   for(const s of [-1,1]){
+     w.add(sheet((u,v)=>{const p=ring(u*2*PI,.9*v);p[0]=s*(3.1+.16*(1-v**4));return p},56,8,{flip:s>0}),'dry',B)
+     w.add(tube(Array.from({length:28},(_,i)=>ring(i/28*2*PI,.9,s*3.1)),.07,{n:8,steps:84,closed:true}),'dry','#e8792a')
+     w.add(box(.5,.05,.42,.02),'dry','#e8792a',[s*2.62,2.6,0])
+   }
+   w.add(box(5.2,.07,.4,.03),'dry','#22315c',[0,2.56,0]);for(let i=0;i<39;i++)w.add(box(.07,.05,.16,0),'brass','#e0b052',[-2.4+i*.127,2.61,0]);w.add(box(.34,.12,.24,.04),'brass','#e0b052',[1.6,2.66,0]);w.add(tube([[1.75,2.69,0],[2.05,2.71,.2],[2.3,2.6,.55],[2.4,2.3,.9]],[.09,.025],{n:8,steps:10}),'dry','#e8792a');return w},
 }
 // A roll: turned edges with fine rings, a cardboard core, one end of the tape loose.
 function roll(w,R,r,h,color,dark){

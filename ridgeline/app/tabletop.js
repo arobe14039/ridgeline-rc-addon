@@ -13,7 +13,7 @@ export const tablePlaces=[
  ['Tin Can Crossing',0,-11,'Stick bridge'],['The Library',11,-11,'Book steps'],
  ['Pencil Flats',-10,7,'Rollers'],['Soda Slalom',12,7,'Tin cans'],
  ['Pantry Pass',0,-37,'High bridge'],['Flour Alps',-39,-27,'Baking slopes'],
- ['Dish Stack',39,-30,'Porcelain steps'],['Chopsticks',-39,6,'Log crawl'],
+ ['Dish Stack',40,-27,'Porcelain steps'],['Chopsticks',-39,6,'Log crawl'],
  ['Citrus Grove',39,5,'Fruit slalom'],['The Mixer',-45,29,'Banked turn'],
  ['Kitchen Cup',0,47,'Rhythm jumps'],['Toast Bend',38,31,'Banked turn'],
  ['Pit Paddock',0,32,'RC service'],['Whisk Alley',-50,53,'Slalom'],
@@ -250,7 +250,7 @@ export const fruit=[[26,-1],[31,6],[36,-3],[40,4],[44,-1],[48,8],[52,1],[54,-7],
 export const bowls=[[-47,-50.6,4.5,4.8],[-30,-48,3.8,4],[-54,19,4.5,4.8],[53,-49,4.5,4.8],[53,27,4,4.2]]
 export const jars=[[-20,-27],[-15,-29],[-10.4,-27],[10.8,-28],[16,-29],[21,-27],[-25,13],[25,13],[-21,54],[25,51],[-38,44],[-39,65],[-48,89],[18,74],[36,63],[36,77],[10,54]]
 export const towers=[[-19,-47,0],[-8,-48,1],[4,-47,2],[16,-48,0],[-5,-29,2],[5,-29,1],[-12,94,0],[3,94,2],[18,94,1],[44,54,0],[44,86,2]]
-export const cookies=[[-30,74,3],[-2,74,4],[12,74,2],[-29,94,5],[-42,51,3],[33,52,4],[34,87,4],[-52,76,2]]
+export const cookies=[[-30,74,3],[-2,74,4],[12,74,2],[-29,94,5],[-42,51,3],[33,52,4],[34,87,4],[-53.3,76.3,2]]
 export const waffles=[[-18,74],[46,69]]
 export const arches=[[-34,84,6.6],[28,58,4.7]]
 const looseCans=cans.slice(4)

@@ -173,7 +173,7 @@ export const workshopLife=wildlife({
   dart:glide({gap:43200/1878,late:11.3,throws:[
     {from:[-74,20,43],heading:1,speed:12,bends:[[1,-.06],[5,.1],[9,-.04]],drop:15},
     {from:[72,19,-24],heading:-1.3,speed:12.5,bends:[[1.5,-.1],[6,.08]],drop:15},
-    {from:[-66,18,16],heading:.8,speed:12,bends:[[1,-.06],[5,.1],[9,-.04]],drop:17}
+    {from:[-66,20.7,16],heading:.8,speed:12,bends:[[1,-.06],[5,.1],[9,-.04]],drop:17}
   ]})
  },
  // Fruit, cakes, books and doughnuts.

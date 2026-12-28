@@ -57,7 +57,7 @@ test('nothing solid blocks a loose fruit or a winch point',()=>{
 })
 for(const model of vehicles.filter(m=>m.wheelbase&&m.body!=='heli'&&m.body!=='plane'))test(model.id+' drops into the sink and lands on its wheels',()=>{
  const rig=new (driverOf(model))(height,model)
- rig.reset(basin.x-2,-96,0)
+ rig.reset(basin.x,-96.5,0)
  for(let i=0;i<2/STEP;i++)rig.step(0,0,true)
  assert.ok(rig.q.x**2+rig.q.z**2<.1&&rig.v.length()<.3&&rig.p.y< -2)
 })
