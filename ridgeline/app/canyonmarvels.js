@@ -4,7 +4,7 @@
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries,toCreasedNormals} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
-import {layout,mine,narrows,gate,railway,crossing} from './canyonprix.js'
+import {layout,mine,narrows,gate,railway,crossing,derrick,grates} from './canyonprix.js'
 const {abs,min,max,sin,cos,PI,floor,round,hypot,atan2}=Math
 const {beside,level,near}=layout
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),ease=x=>clamp(x)**2*(3-2*clamp(x))
@@ -319,4 +319,101 @@ export function geyser({kit,scene,spray}){
      mist.each((i,put)=>{const f=(t*(at.here?1.5:.8)+i/26+seed)%1,a=i*2.4;if(at.here)put(cos(a)*(.4+3.4*f*f),6.6*up*(.35+.75*f*(1.7-f)),sin(a)*(.4+3.4*f*f),1.4+3*f,up*(1-f)*min(1,f*6));else put(cos(a)*1.2*f,.2+(1.4+2.4*boil)*f,sin(a)*1.2*f,.7+1.4*f,(.16+.6*boil)*(1-f)*min(1,f*5))})
    }})
  }
+}
+
+// Panels of iron bars let into the deck of the trestle: through them you see how high it is.
+export function gratings({kit}){
+ const {mat,rod,road}=kit,iron=mat(0x4a4246,{roughness:.45,metalness:.6}),edge=mat(0xd9943a,{roughness:.6})
+ for(const [from,to] of grates){
+   const {p}=beside((from+to)/2),half=p.half+.1,at=(d,o,y)=>{const v=beside(d,o);return [v.x,level(v.p,o)+y,v.z]},across=(d,m,r,y)=>{for(let i=0;i<4;i++)rod(m,at(d,-half+i*half/2,y),at(d,-half+(i+1)*half/2,y),r,r,8)}
+   for(let o=-half+.35;o<half;o+=.62)rod(iron,at(from,o,-.1),at(to,o,-.1),.1,.1,6)
+   for(let d=from+1.2;d<to-.5;d+=1.25)across(d,iron,.13,-.24)
+   for(const d of [from,to])across(d,edge,.2,-.1)
+ }
+}
+// The gallows over the trestle, from which the ore bucket swings.
+export function gallows({kit,terrain,timber}){
+ const {mat,rod,box}=kit,iron=mat(0x3a3438,{roughness:.45,metalness:.5}),d=derrick.at,c=beside(d),top=c.p.lift+derrick.rope+3.4,wall=[-c.p.left-2.3,c.p.right+2.3]
+ for(const o of wall){
+   const a=beside(d,o),y=terrain(a.x,a.z)-.6
+   box(timber[0],a.x,(y+top)/2,a.z,1.2,top-y+.6,1.2,.08,0,a.turn)
+   for(const k of [-1,1])rod(timber[1],[a.x+a.dx*k*4.6,level(c.p,o<0?-c.p.left:c.p.right)-1.2,a.z+a.dz*k*4.6],[a.x+a.dx*k*.4,top-3.5,a.z+a.dz*k*.4],.32,.28,8)
+   const b=beside(d,o*.55);rod(timber[1],[a.x,top-4.6,a.z],[b.x,top-.4,b.z],.34,.3,8)
+ }
+ const mid=beside(d,(wall[0]+wall[1])/2);box(timber[2],mid.x,top,mid.z,wall[1]-wall[0]+2.4,1.1,1.1,.08,0,mid.turn)
+ box(iron,c.x,top-.75,c.z,1.1,.7,1.3,.08,0,c.turn)
+}
+// An iron ore bucket on two chains. Its place comes from the hazard, the chain from the beam.
+export const oreBucket=kit=>{
+ const {mat,add}=kit
+ return parent=>{
+   const o=new T.Group(),hang=new T.Group(),turned=(l,k=26)=>new T.LatheGeometry(l.map(p=>new T.Vector2(...p)),k)
+   const skin=mat(0xb8452e),iron=mat(0x3a3438),brass=mat(0xd9a441),bucket=bake(kit.piece(()=>{
+     add(turned([[0,.25],[1.05,.25],[1.25,.42],[1.72,2.3],[1.86,2.36],[1.86,2.62],[1.6,2.62],[1.5,2.1]]),skin,0,0,0)
+     for(const [y,r] of [[.62,1.33],[1.75,1.62]])add(new T.TorusGeometry(r,.11,8,32).rotateX(PI/2),iron,0,y,0)
+     for(let i=0;i<12;i++){const a=i*PI/6;for(const [y,r] of [[.62,1.43],[1.75,1.72]])add(new T.SphereGeometry(.1,8,6),brass,cos(a)*r,y,sin(a)*r)}
+     for(let i=0;i<15;i++){const a=i*2.4,r=1.25*Math.sqrt(i/15);add(new T.IcosahedronGeometry(.46+.14*sin(i*3),0).rotateX(i*2).rotateY(i),mat(i%3?0xf0a83c:0x54d8cc),cos(a)*r,2.72-.24*r+(i<5?.3:0),sin(a)*r)}
+     // The bail: a bow of iron over the top, with a ring for the chain.
+     add(new T.TorusGeometry(1.86,.12,8,24,PI),iron,0,2.3,0);add(new T.TorusGeometry(.3,.1,8,16),iron,0,4.4,0)
+     for(const k of [-1,1])add(new T.CylinderGeometry(.24,.24,.3,14).rotateZ(PI/2),brass,k*1.86,2.3,0)
+   }),{roughness:.48,metalness:.25})
+   // Chain links, every second one turned.
+   const LINKS=26,link=new T.InstancedMesh(new T.TorusGeometry(.2,.065,6,14).scale(1,1.5,1),new T.MeshStandardMaterial({color:0x4a4246,roughness:.4,metalness:.6}),LINKS);link.castShadow=true;link.frustumCulled=false
+   hang.add(bucket,link);o.add(hang);parent.add(o)
+   const pivot=new T.Vector3(),up=new T.Vector3(0,1,0),M=new T.Matrix4(),q=[0,PI/2].map(a=>new T.Matrix4().makeRotationY(a))
+   return Object.assign(o,{go(t,side,pace,at){
+     pivot.set(at.p.x,at.p.lift+derrick.rope+2.4,at.p.z);o.updateMatrixWorld(true);o.worldToLocal(pivot)
+     const long=pivot.length(),step=(long-4.6)/(LINKS-1);hang.quaternion.setFromUnitVectors(up,pivot.normalize())
+     for(let i=0;i<LINKS;i++)link.setMatrixAt(i,M.copy(q[i%2]).setPosition(0,4.65+i*step,0));link.instanceMatrix.needsUpdate=true
+   }})
+ }
+}
+// The sheriff of Main Street: a cactus as high as a house who waves the racers off and
+// lifts his hat to whoever comes past.
+export function sheriff({kit,scene,terrain,x,z,turn,size=1.5,moving}){
+ const {mat,add,claim}=kit,green=mat(0x4f8f58),deep=mat(0x3b7047),white=mat(0xfff6e4),black=mat(0x1d1a1e),tash=mat(0x6b3d22),felt=mat(0xc08a4c),band=mat(0x7a2f22),red=mat(0xc8402c),gold=mat(0xf0b73a),wood=mat(0x9a6636),pink=mat(0xe8729a)
+ const turned=(l,k=40)=>new T.LatheGeometry(l.map(p=>new T.Vector2(...p)),k)
+ // Ribs all round, as on the other cacti.
+ const rib=(g,n=12,deepness=.075)=>{const P=g.attributes.position;for(let i=0;i<P.count;i++){const a=atan2(P.getZ(i),P.getX(i)),k=1+deepness*cos(a*n);P.setXYZ(i,P.getX(i)*k,P.getY(i),P.getZ(i)*k)}g.computeVertexNormals();return g}
+ const limb=(points,r)=>new T.TubeGeometry(new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p))),26,r,16),ball=(r,a=20)=>new T.SphereGeometry(r,a,14)
+ const root=new T.Group(),hat=new T.Group(),arm=new T.Group()
+ root.add(bake(kit.piece(()=>{
+   add(turned([[0,-3],[3.3,-3],[3.4,.2],[3.1,.5],[0,.5]],30),wood);for(const y of [-.5,-1.6])add(new T.TorusGeometry(3.42,.12,8,40).rotateX(PI/2),black,0,y,0)
+   add(rib(turned([[0,.4],[1.75,.4],[2,1.4],[1.95,3.4],[1.86,5.4],[1.9,7.2],[1.72,8.6],[1.2,9.5],[.5,9.9],[0,9.95]],96)),green)
+   for(let i=0;i<34;i++){const a=i*2.4,y=1+(i*.618%1)*7.6;if(cos(a-PI/2)>.55&&y>4.4)continue;add(new T.ConeGeometry(.045,.34,5).rotateZ(-PI/2).rotateY(-a),white,cos(a)*2.06,y,sin(a)*2.06)}
+   // Face.
+   for(const s of [-1,1]){add(ball(.58).scale(1,1.15,.55),white,s*.68,7.5,1.68);add(ball(.29).scale(1,1.2,.6),black,s*.6,7.46,2);add(ball(.09),white,s*.6-.1,7.62,2.16);add(new T.CapsuleGeometry(.13,.8,6,12).rotateZ(PI/2-s*.22),deep,s*.7,8.32,1.78)
+     add(limb([[0,6.5,2.12],[s*.55,6.62,2.18],[s*1.15,6.3,1.95],[s*1.6,6.62,1.6]],.21),tash);add(ball(.21,12),tash,s*1.6,6.62,1.6)}
+   add(ball(.36),deep,0,6.95,2.05);add(limb([[-.42,5.98,2.02],[0,5.82,2.1],[.42,5.98,2.02]],.08),black)
+   // Bandana, belt, and a badge in the shape of a cog.
+   add(new T.TorusGeometry(1.88,.3,12,44).rotateX(PI/2),red,0,5.2,0);add(new T.ConeGeometry(1.05,1.7,4,1).rotateY(PI/4).rotateX(PI).scale(1,1,.3),red,0,4.4,1.86)
+   add(new T.TorusGeometry(2,.24,10,44).rotateX(PI/2).scale(1,1.3,1),tash,0,2.2,0);add(new RoundedBoxGeometry(1.05,.8,.3,2,.1),gold,0,2.2,2.24)
+   add(new T.CylinderGeometry(.42,.42,.16,24).rotateX(PI/2),gold,1,3.7,1.86);for(let i=0;i<8;i++)add(new RoundedBoxGeometry(.2,.24,.15,1,.04).translate(0,.48,0).rotateZ(i*PI/4),gold,1,3.7,1.86);add(ball(.17,14),band,1,3.7,1.95)
+   // The arm at rest, with a hand on the hip, and a flower on its bend.
+   add(rib(limb([[-1.7,4.4,0],[-3,4.3,.1],[-3.5,3.4,.4],[-2.9,2.6,1],[-2.1,2.4,1.5]],.62),1,0),green);add(ball(.72),white,-2,2.45,1.6)
+   for(let i=0;i<6;i++)add(ball(.24,10).scale(1,.5,1),pink,-3.5+.3*cos(i*PI/3),4.5,.1+.3*sin(i*PI/3));add(ball(.17,10),gold,-3.5,4.62,.1)
+ }),{roughness:.62,metalness:0}))
+ hat.add(bake(kit.piece(()=>{
+   const brim=turned([[0,0],[1.6,0],[2.6,.05],[3.05,.22],[3.1,.36],[2.6,.24],[1.6,.2],[0,.2]],48),P=brim.attributes.position;for(let i=0;i<P.count;i++){const a=atan2(P.getZ(i),P.getX(i)),r=hypot(P.getX(i),P.getZ(i));P.setY(i,P.getY(i)+.085*r*r*cos(a)**2-.03*r*r*sin(a)**2)}brim.computeVertexNormals();add(brim,felt)
+   const crown=turned([[1.72,.1],[1.66,.9],[1.5,1.8],[1.2,2.15],[.6,2.05],[0,1.8]],40),C=crown.attributes.position;for(let i=0;i<C.count;i++){const a=atan2(C.getZ(i),C.getX(i)),k=C.getY(i)>1?1-.16*max(0,sin(a))**3:1;C.setXYZ(i,C.getX(i)*k,C.getY(i),C.getZ(i)*k)}crown.computeVertexNormals();add(crown,felt)
+   add(turned([[1.74,.22],[1.79,.26],[1.76,.72],[1.7,.76]],40),band);add(new T.CylinderGeometry(.3,.3,.12,18).rotateX(PI/2),gold,0,.5,1.78)
+ }),{roughness:.75,metalness:0}))
+ hat.position.set(0,8.9,-.1);root.add(hat)
+ // The waving arm holds a checkered flag.
+ arm.add(bake(kit.piece(()=>{
+   add(limb([[-.4,0,0],[1.1,-.1,0],[1.9,.6,0],[2,1.9,0],[2,2.9,0]],.62),green);add(ball(.74),white,2,3.1,0);add(new T.TorusGeometry(.62,.16,8,24).rotateX(PI/2),red,2,2.5,0)
+   add(new T.CylinderGeometry(.09,.09,5,10),wood,2,5.2,.2);add(ball(.2,12),gold,2,7.7,.2)
+ }),{roughness:.62,metalness:0}));arm.position.set(1.7,4.5,0);root.add(arm)
+ const cloth=new T.PlaneGeometry(3,2,18,8).translate(1.5,0,0),still=cloth.attributes.position.array.slice(),flag=new T.Mesh(cloth,new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.7,map:kit.paint(384,256,(c,w,h)=>{for(let i=0;i<6;i++)for(let j=0;j<4;j++){c.fillStyle=(i+j)%2?'#1f2224':'#fbf3e2';c.fillRect(i*w/6,j*h/4,w/6,h/4)}})}))
+ flag.position.set(2.05,6.5,.2);flag.castShadow=true;arm.add(flag)
+ const y=terrain(x,z);root.position.set(x,y+1.4*size,z);root.rotation.order='YXZ';root.rotation.y=turn;root.scale.setScalar(size);scene.add(root);claim(x,z,4*size)
+ let near=0
+ moving.push((t,dt=0,px=1e9,pz=1e9)=>{
+   const far=hypot(px-x,pz-z);if(far>190)return
+   near+=((far<46?1:0)-near)*min(1,dt*4)
+   root.rotation.z=.035*sin(t*1.7);root.position.y=y+1.4*size+.12*abs(sin(t*1.7))
+   arm.rotation.z=.1+.3*sin(t*3.1);arm.rotation.x=.12*cos(t*3.1)
+   hat.position.y=8.9+near*(1.5+.25*sin(t*5));hat.rotation.x=.06+near*.32;hat.rotation.z=.05*sin(t*1.7+1)
+   if(far<130){const P=cloth.attributes.position;for(let i=0;i<P.count;i++){const u=still[i*3]/3;P.setZ(i,.36*u*sin(t*7-u*7+still[i*3+1]));P.setY(i,still[i*3+1]-.12*u*sin(t*3.5-u*4))}P.needsUpdate=true;cloth.computeVertexNormals()}
+ })
 }
