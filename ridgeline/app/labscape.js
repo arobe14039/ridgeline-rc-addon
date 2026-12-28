@@ -162,9 +162,9 @@ export function buildLab(){
    shade(x,z,r*2.9,r*2.9)
    if(kind==='tin'){
      const i=tins++;turned(steel,[[0,0],[r*.97,0],[r,.12],[r,.5],[r*.96,.62],[r*.96,h-1],[r,h-.9],[r,h-.25],[r*.96,h-.05],[r*.84,h-.1],[r*.8,h-.45],[0,h-.45]],x,z)
-     drum(labels[i%2],x,z,r*.975,h-1.9,h/2-.1,turn)
+     drum(labels[i%2],x,z,r*.975,h-3.4,h/2-.8,turn)
      // Paint that ran down, and the handle folded to the side.
-     const c=paints[i%2?5:0];for(let k=0;k<5;k++){const a=turn+k*.34+1.2,l=.9+1.7*rand();add(new T.CapsuleGeometry(.2,l,4,10),c,x+r*.99*sin(a),h-.7-l/2,z+r*.99*cos(a))}
+     const c=paints[i%2?5:0];for(let k=0;k<5;k++){const a=turn+k*.34+1.2,l=.5+1.1*rand();add(new T.CapsuleGeometry(.2,l,4,10),c,x+r*.99*sin(a),h-.7-l/2,z+r*.99*cos(a))}
      add(new T.TorusGeometry(r*1.02,.09,6,30,PI),steel,x,h-1.3,z,0,turn,.12)
    }else if(kind==='spray'){
      turned(steel,[[0,0],[r,.05],[r,.3],[r*.96,.4],[r*.96,h*.72],[r,h*.74],[r*.7,h*.82],[r*.42,h*.84],[0,h*.84]],x,z)
