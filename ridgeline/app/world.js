@@ -142,7 +142,8 @@ export function* worldSteps(){
 
 // Shared vertex buffers, independent index ranges for frustum culling.
 export function tiles(terrain){
- const pieces=[],indices=terrain.index.array
+ // The Backyard shares the grid but has fewer rows.
+ const pieces=[],indices=terrain.index.array,rows=indices.length/6/cells
  for(let row=0;row<rows;row+=60)for(let col=0;col<cells;col+=60){
   const g=new T.BufferGeometry()
   for(const [name,attr] of Object.entries(terrain.attributes))g.setAttribute(name,attr)
