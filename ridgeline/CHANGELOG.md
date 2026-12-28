@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.152.0
+
+**Golden nuts to find, a floor piano and sounds all around.**
+
+- Ten golden nuts are hidden on each of the five free roam maps: under the stone arch, in the blanket fort, behind a garden gnome, at the bottom of the sink. Drive through one to keep it. The map counts what you found, and circles the last three once you have seven. An account carries them to your other devices.
+- A floor piano in the Playroom. Every wheel plays the key it rolls over. Follow the gold key to play one of four songs, and the piano plays it back for you.
+- Red Rock Pass, the Playroom and the Proving Ground have sounds of their own: water at the spring, the campfire, insects in the heat, marbles, a music box, the wooden train and a radio on the workbench. Each comes from the side it is on.
+
 ## 1.151.0
 
 **Everything in the Backyard is solid now.**
