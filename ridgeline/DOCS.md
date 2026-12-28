@@ -499,11 +499,11 @@ The server keeps the times and the ghosts of the top three in the add-on's data 
 
 ## Offroad trials
 
-Eighteen obstacle courses that ask everything of a vehicle: walls, balance beams, seesaws, boulders, gaps and long climbs, high above the ground, joined by wide, banked bends. Each trial has its own obstacles. Any offroad vehicle may enter: the trucks, the Jeeps, the Sportsman, the KDX200, Tall Order, Cragjack 4 and Dust Baron 52. Drive up to the marker posts and accept the challenge, or pick a trial from the Drive tab of the menu. You start in 4H and can shift to 4L at any time.
+Twenty obstacle courses that ask everything of a vehicle: walls, balance beams, seesaws, boulders, gaps and long climbs, high above the ground, joined by wide, banked bends. Each trial has its own obstacles. Any offroad vehicle may enter: the trucks, the Jeeps, the Sportsman, the KDX200, Tall Order, Cragjack 4 and Dust Baron 52. Drive up to the marker posts and accept the challenge, or pick a trial from the Drive tab of the menu. You start in 4H and can shift to 4L at any time.
 
 | Course | Medium | Hard | Extreme |
 | --- | --- | --- | --- |
-| Red Rock Pass | Prospector’s Trail | Broken Trestle | Devil’s Ladder |
+| Red Rock Pass | Prospector’s Trail | Broken Trestle, Black Gold | Devil’s Ladder, Boiling Point |
 | Kitchen Workshop | Chopping Block | Sink or Swim, Spaghetti Junction | Tower of Books, The Big Cheese |
 | Playroom Speedway | Toy Box Trail, Marble Run | Shelf Life, Off the Record | Block Party |
 | The Backyard | Timber Yard | Frame Twister | The Widowmaker |

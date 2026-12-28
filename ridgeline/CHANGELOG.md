@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.240.0
+## 1.241.0
 
 **Every menu redesigned around the controller**
 
@@ -14,6 +14,13 @@
 - Time trials are listed by the name of their track.
 - Credits, Terms and Privacy open inside the game with a controller.
 - In Chrome and Edge the first controller press can start the sound. Firefox and Safari still need one click or key press.
+
+## 1.240.0
+
+**Two new offroad trials on Red Rock Pass**, both in Geyser Basin, with times, ghosts, leaderboards and medals.
+
+- **Black Gold** (Hard) circles a red rock in the oil field: over pump plates, rolling oil drums, a nodding pump beam, loose sheets of roofing tin, offset pipes and a steel ladder, then a jump.
+- **Boiling Point** (Extreme) climbs in an S past the geysers, on bands of mineral stone: tippy stones, slabs of crust that sink into a hot pool, small craters, a stone that a geyser lifts, and a jump from the top.
 
 ## 1.239.0
 
