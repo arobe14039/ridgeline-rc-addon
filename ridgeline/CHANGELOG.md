@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.192.0
+
+**Softer landings, and a longer climb to top speed**
+
+- After big air a vehicle dips once on its springs and stays down. Before, the dirt bike, the Jeeps and the Subaru could bounce back up for half a second or more.
+- Jumps in a row, like the Waffle Run triple, land flatter.
+- In free roam every car, truck, ATV and dirt bike takes about 40 percent longer to reach top speed. The launch and the top speed are the same.
+- Offroad trials keep their acceleration. All saved times are kept.
+
 ## 1.191.0
 
 - Race tracks: the toaster, the tree stump, the rock pillar in the mine and the ring tower are now solid exactly as you see them. Before, an invisible wall stood up to 13 cm in front of some of them.
