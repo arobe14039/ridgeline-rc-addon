@@ -32,7 +32,8 @@ function plain(mesh){
    (!Object.hasOwn(m,'onBeforeCompile')||m.customProgramCacheKey()==='kdx-grain')&&
    (!m.vertexColors||mesh.geometry.attributes.color)&&mesh.geometry.attributes.normal
 }
-const look=m=>[m.color.r,m.color.g,m.color.b,m.roughness,m.metalness,m.transparent,m.visible]
+const look=m=>({r:m.color.r,g:m.color.g,b:m.color.b,rough:m.roughness,metal:m.metalness})
+const same=(m,{r,g,b,rough,metal})=>m.color.r===r&&m.color.g===g&&m.color.b===b&&m.roughness===rough&&m.metalness===metal&&!m.transparent&&m.visible
 const v=new T.Vector3(),normal=new T.Matrix3(),box=new T.Box3()
 function* join(parts,side){
  let corners=0,count=0
@@ -98,14 +99,15 @@ export function* createBundle(parts,moving){
    show(on){for(const w of wholes)w.visible=on},
    // Whether it still shows what is there.
    current(){
-     let same=true
-     for(const {mesh,at,material,full} of members){
+     let fine=true
+     for(const o of members){
+       const {mesh}=o
        // It moves, blinks or lights up, and will again.
-       if(!mesh.matrix.equals(at)||!mesh.visible||lit(material)){moving.add(mesh);same=false}
-       else if(!mesh.parent||mesh.material!==material||mesh.userData.crowd.full!==full)same=false
+       if(!mesh.visible||lit(o.material)||!mesh.matrix.equals(o.at)){moving.add(mesh);fine=false}
+       else if(!mesh.parent||mesh.material!==o.material||mesh.userData.crowd.full!==o.full)fine=false
      }
-     for(const [m,was] of looks)if(look(m).some((n,i)=>n!==was[i]))same=false
-     return same
+     for(const [m,was] of looks)fine&&=same(m,was)
+     return fine
    },
    dispose(){for(const w of wholes){w.removeFromParent();w.geometry.dispose()}}
  }
