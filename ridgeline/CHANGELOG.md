@@ -1,10 +1,17 @@
 # Changelog
 
-## 0.0.1
+## 1.160.1
 
 **The summit bells ring without stopping the game.**
 
 - Red Rock Pass: the first drive under a summit bell raised an error, the picture hung for a moment and the count never showed. It says which bell it was again.
+
+## 1.160.0
+
+**The last lap is a party.**
+
+- On the last lap of the Kitchen, Backyard, Red Rock and Playroom race tracks the crowds throw colored paper over the road as you drive past, at every stand once.
+
 
 ## 1.159.0
 
