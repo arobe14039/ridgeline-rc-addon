@@ -5,6 +5,7 @@ import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/R
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {yardSteps,yardExtent,yardCells,relief,stackAt,soil,lap,laneHalf,liquidAt,wet,splash,splashLevel,scramble,rocks,rockAt,pieces,
  bog,pool,patio,puddles,flood,canyon,tyre,hoses,scenery,hoseRadius,hill,fence,trees,offYard} from './yard.js'
+import {tireHump} from './tirehump.js'
 import {tiles} from './world.js'
 import {noise,rich,density} from './weather.js'
 import {picture as load} from './pictures.js'
@@ -287,7 +288,7 @@ export function* backyardSteps(props){
 
  // ---- Tyre, hose, pool ------------------------------------------------------------------
  const rubber=grain(mat(0x1c1d1f,{roughness:.88}),{scale:2.4,tone:.2,bump:.03})
- whenScanned(()=>{for(const m of stand(scene,'tyre',[{x:0,y:0,z:0,s:tyre.r*2}])){m.position.set(tyre.x,-tyre.sink,tyre.z);m.scale.z=1.33}})
+ {const hump=tireHump({mat,...tyre});hump.position.set(tyre.x,-tyre.sink,tyre.z);scene.add(hump)}
  const hose=mat(0x1f5a45,{roughness:.5})
  for(const line of hoses){
    const curve=[]
