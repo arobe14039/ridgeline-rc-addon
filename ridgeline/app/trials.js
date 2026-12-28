@@ -76,6 +76,13 @@ export function medalOf({medals},{time,faults=0}){
  return !faults&&time<=platinum?'Platinum':time<=gold?'Gold':time<=silver?'Silver':'Bronze'
 }
 
+// The best medal a run can still earn: its name, the seconds left for it and
+// what share of its band that is. Bronze waits for everyone.
+export function paceOf({medals:[platinum,gold,silver]},{total,faults=0}){
+ const band=!faults&&total<=platinum?['Platinum',platinum,0]:total<=gold?['Gold',gold,faults?0:platinum]:total<=silver?['Silver',silver,gold]:null
+ return band?{medal:band[0],left:band[1]-total,share:(band[1]-total)/(band[1]-band[2])}:{medal:'Bronze',left:0,share:0}
+}
+
 // The next medal up from a best run, as a name and its time. Gold comes first.
 export function goalOf(event,best){
  const have=best?medalOf(event,best):'',[platinum,gold]=event.medals

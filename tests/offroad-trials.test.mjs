@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {events,eligible,Lap,Watch,FAULT,medalOf,goalOf,saveBest,loadBest} from '../ridgeline/app/trials.js'
+import {events,eligible,Lap,Watch,FAULT,medalOf,goalOf,paceOf,saveBest,loadBest} from '../ridgeline/app/trials.js'
 import {STEP} from '../ridgeline/app/physics.js'
 import {fleet,racer,midget,gymkhana,sportsman,kdx,tallorder,cragjack,baron,skitter,comet} from '../ridgeline/app/models.js'
 import {pen,createStage,bendAt,formAt} from '../ridgeline/app/stagekit.js'
@@ -122,4 +122,16 @@ test('bends, waves and domes meet the boards around them',()=>{
    assert.ok(bendAt(o,.5,-o.side).y>bendAt(o,.5,o.side).y+.1)
  }
  for(const o of pieces.filter(o=>o.type==='sheet'))for(const e of [-1,1])assert.ok(Math.abs(formAt(o,1,e*o.d/2))<1e-9)
+})
+
+test('the medal still within reach goes down with the clock and with faults',()=>{
+ const event={medals:[30,45,80]}
+ assert.deepEqual(paceOf(event,{total:0}),{medal:'Platinum',left:30,share:1})
+ assert.deepEqual(paceOf(event,{total:15,faults:1}),{medal:'Gold',left:30,share:30/45})
+ assert.equal(paceOf(event,{total:31}).medal,'Gold')
+ assert.equal(paceOf(event,{total:31}).share,14/15)
+ assert.deepEqual(paceOf(event,{total:62.5}),{medal:'Silver',left:17.5,share:.5})
+ assert.equal(paceOf(event,{total:81}).medal,'Bronze')
+ // It never promises more than the finish gives.
+ for(let t=0;t<90;t+=.5)for(const faults of [0,1])assert.equal(paceOf(event,{total:t,faults}).medal,medalOf(event,{time:t,faults}))
 })

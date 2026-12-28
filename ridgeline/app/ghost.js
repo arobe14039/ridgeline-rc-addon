@@ -1,6 +1,6 @@
 // Trial HUD, start line and ghost cars. Rules and storage are in trials.js.
 import * as T from './node_modules/three/build/three.module.js'
-import {events,Lap,Watch,FAULT,medalOf,goalOf,loadBest,saveBest,ghostAt,clock,gap,RATE} from './trials.js'
+import {events,Lap,Watch,FAULT,medalOf,goalOf,paceOf,loadBest,saveBest,ghostAt,clock,gap,RATE} from './trials.js'
 import {createGates} from './gates.js'
 import {byCourse} from './stages.js'
 import {isWild} from './tuning.js'
@@ -264,11 +264,22 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause}){
    flown=at
    hoops.update(elapsed,at,lap?sim:null,cam)
  }
+ // While a run is on, the medal it can still earn drains away under the clock.
+ let paced=''
+ function pace(){
+   const box=$('trialPace'),on=!!event.offroad&&lap.running
+   if(box.hidden===on)box.hidden=!on
+   if(!on)return
+   const {medal,left,share}=paceOf(event,lap),text=medal==='Bronze'?'Bronze at the finish':medal+' · '+Math.ceil(left)+' s left'
+   box.querySelector('i').style.transform='scaleX('+share.toFixed(3)+')'
+   if(text===paced)return
+   paced=text;box.dataset.medal=medal.toLowerCase();$('paceText').textContent=text
+ }
  function draw(sim,elapsed,cam,race){
    const eye=cam.position
    drawHoops(sim,elapsed,cam,race)
    if(lap){
-     $('trialTime').textContent=clock(lap.total)
+     $('trialTime').textContent=clock(lap.total);pace()
      if(flash>0&&(flash-=elapsed)<=0)idle()
      if(boardTime>0&&(boardTime-=elapsed)<=0)board()
      if(event.offroad)gates.update(event,lap,elapsed)

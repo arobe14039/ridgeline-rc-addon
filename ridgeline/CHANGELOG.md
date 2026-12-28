@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.124.0
+## 1.126.0
 
 **Red Rock Pass in the same handmade look as the Kitchen and the Backyard.**
 
@@ -10,6 +10,22 @@
 - Three homemade cardboard jumps with blue tape and yellow arrows: one north and two south of the start. They are not part of any timed trial.
 - Crates and drums in teal, cream and orange stand along the trails. They are solid.
 - The offroad trials here and in the Playroom have the blue tape and yellow arrows too.
+
+## 1.125.0
+
+**Toybox Grand Prix: the Playroom has its own race track.**
+
+- A new race-only track, three times as wide as the free roam loop, with room for drifting, items and speed strips. It runs over the city rug, up the picture books, across the bed, off the Pillow Leap, through the orange loop and the cardboard fort, then over the brick plate and the puzzle mat.
+- Around it: a crowd of toys on benches, a wooden train, cars that run the orange loop, a toy plane, a planet mobile, balloons, spinning tops, a town of blocks and strings of lamps.
+- It is the last race of the Speed Cup (3 laps) and the Truck Cup (2 laps). Every wheeled race now runs on a track made for racing. Playroom Speedway stays in free roam and time trials.
+- Fixed: a car reset just past something that stands in the road, such as the pillar in the Lost Mine, could be put back so far that it was reset again and again.
+
+## 1.124.0
+
+**See which medal you are driving for.**
+
+- During an offroad trial, a bar under the clock shows the best medal you can still earn and the seconds left for it. A fault takes five seconds off it, and Platinum with it.
+- The Drive menu shows your medals in all twelve trials for the vehicle you are in.
 
 ## 1.123.2
 
