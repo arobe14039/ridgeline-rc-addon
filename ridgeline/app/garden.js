@@ -20,7 +20,7 @@ import {washing,windmills as mills,chalk} from './washday.js'
 const {sin,cos,PI,abs,max,min,hypot,sqrt,floor}=Math
 export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,paint,bumps,rand,piece,wooden,saw,barkPhoto,rockPhoto,photo,image,looks,rubber,screw,hose,RoundedBoxGeometry,mergeGeometries,clock,specs}){
  const white=mat(0xe9e5da,{roughness:.5}),orange=mat(0xd9561a,{roughness:.5}),steel=mat(0xaeb4b8,{metalness:.85,roughness:.34}),handle=wooden(0xb98a52,.6)
- const bark=photo(mat(0x7d6a55,{roughness:1}),{map:barkPhoto,uv:true,depth:.17})
+ const bark=photo(mat(0x7d6a55,{roughness:1}),{map:barkPhoto,uv:true,depth:.11})
  // Turn an offset by a heading about (x, z).
  const turned=(x,z,a)=>(u,v)=>[x+u*cos(a)+v*sin(a),z-u*sin(a)+v*cos(a)]
  // Bar between two points.
@@ -171,7 +171,7 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
      }
    }
    for(const [a,b] of stems)rod(bark,a,b,.17,.13,5)
-   const core=new T.InstancedMesh(heart.geometry,seeThrough(mat(0x33451f,{roughness:1,envMapIntensity:.4,side:T.DoubleSide}),true),hearts.length);hearts.forEach((m,i)=>core.setMatrixAt(i,m));core.castShadow=core.receiveShadow=true;scene.add(core)
+   const core=new T.InstancedMesh(heart.geometry,seeThrough(mat(0x1c2c12,{roughness:1,envMapIntensity:.4,side:T.DoubleSide}),true),hearts.length);hearts.forEach((m,i)=>core.setMatrixAt(i,m));core.castShadow=core.receiveShadow=true;scene.add(core)
    // One mesh a quarter, so half of them are out of view.
    const own=leafy(mat(0xffffff,{map:image('scan-sprig.webp'),alphaTest:.45,roughness:.6,envMapIntensity:.5,side:T.DoubleSide}),.5)
    const quarters=[[],[],[],[]];for(const l of leaves){const e=l[0].elements;quarters[(abs(e[12])>abs(e[14])?1:0)*2+(e[abs(e[12])>abs(e[14])?12:14]>0?1:0)].push(l)}
