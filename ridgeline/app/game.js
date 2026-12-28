@@ -1823,7 +1823,7 @@ things.feel(rumble.pulse)
 let autoGas=true
 try{autoGas=localStorage.getItem(storage+'autoGas')!=='off'}catch{}
 // What the kart layer has just done: sounds, sparks and a word on the screen.
-let bumpAt=0,parade=0,sentLook='0,0,0'
+let bumpAt=0,popAt=0,parade=0,sentLook='0,0,0'
 function kartNews(){
  // Smoke starts behind the car, so it never hides it.
  const tail=stuntSpot.set(sim.p.x+1.5*sin(a),sim.p.y,sim.p.z+1.5*cos(a))
@@ -2360,7 +2360,8 @@ function frame(now){
    if(stages[course].stir){
      const rigs=car.fly?[]:[{rig:car,sim,own:true}]
      for(const o of others.values())if(!o.fly&&o.proxy)rigs.push({rig:o,sim:o.proxy})
-     stages[course].stir(dt,rigs,gl.domElement.height)
+     const burst=stages[course].stir(dt,rigs,gl.domElement.height)
+     if(burst&&now>popAt){popAt=now+55;sound.item?.('pop',min(.5,.22+burst*.06),0,1.7+Math.random()*.9);rumble.pulse?.(.05,.22,.05)}
    }
    const fx=stages[course].effects??=tireEffects(scene,course)
    fx(dt,car.fly||course===2&&stunts.riding?null:car,sim,gl.domElement.height)
