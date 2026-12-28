@@ -470,9 +470,13 @@ export function createStage(stages,gripOf=()=>1.04){
    // Boards on pivots follow the weight on them, and lifts their own ways:
    // sink: goes down `depth` under load and comes back. ride: takes a driver up
    // by `rise` and waits. fall: drops `hold` seconds after the first touch.
-   // bob: never stops. `struck` lists what was touched for the first time.
+   // bob: never stops. `struck` lists what was touched for the first time,
+   // and the weights about to swing past.
    move(rigs,dt){
-     clock+=dt;struck.length=0;place()
+     clock+=dt;struck.length=0
+     // Air rushes a moment before a weight comes over the lane.
+     for(const o of swings)if(swingAt(o,clock+.24)*swingAt(o,clock+.24-dt)<0)struck.push(o)
+     place()
      for(const o of lifts){
        if(o.mode==='bob'){o.y=o.home+o.swing*sin(2*PI*(clock/o.period-o.phase));continue}
        // A ride leaves once the driver is well aboard.

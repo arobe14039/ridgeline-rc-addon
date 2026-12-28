@@ -97,6 +97,9 @@ test('a weight on a rope swings right across, starts over with the run and shove
  assert.ok(Math.max(...out)>2.5&&Math.min(...out)<-2.5,'leaves the board on both sides')
  assert.ok(low[1]-o.y>.1&&low[1]-o.y<.8,'hangs at the height of a truck')
  assert.ok(o.post.x<o.x-3||o.post.x>o.x+3,'the post stands clear of the lane')
+ kit.reset();let heard=0;for(let t=0;t<o.period*2;t+=STEP){kit.move([],STEP);heard+=kit.struck.filter(s=>s===o).length}
+ assert.equal(heard,4,'air rushes once each time it comes past')
+ kit.reset()
  kit.move([],1);const later=ball.x;kit.reset();const first=ball.x;assert.notEqual(later,first)
  kit.move([],1);kit.reset();assert.equal(ball.x,first)
  const car=new Crawler(()=>0,fleet[0]),field=solidField([]);kit.reset()
