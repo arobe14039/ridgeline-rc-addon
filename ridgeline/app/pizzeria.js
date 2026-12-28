@@ -1,0 +1,192 @@
+// The dinner table that stands against the Kitchen counter, laid for pizza: the
+// table's size, the Pizza Run track and everything wheels can touch on it.
+// pizzascape.js draws it. No renderer imports: the browser physics, the room
+// server and the tests share this file. One unit is about 3.5 cm.
+import {createCovers} from './covers.js'
+import {pizzaSolids} from './pizzasolids.js'
+import {shaped} from './standing.js'
+const {abs,min,max,sin,cos,hypot,floor,ceil,round,sign,sqrt,atan2,tan,acos,exp,PI}=Math
+const clamp=(x,l=0,h=1)=>max(l,min(h,x))
+const ease=x=>clamp(x)**2*(3-2*clamp(x))
+// Its top is level with the worktop, and it touches the counter along x0.
+export const table={x0:60,x1:160,z0:-32,z1:99}
+export const onTable=(x,z,pad=0)=>x>table.x0&&x<=table.x1-pad&&z>=table.z0+pad&&z<=table.z1-pad
+
+// ---- Pizza Run ---------------------------------------------------------------
+// Corners of the lap in driving order: [x, z, radius]. The road runs straight
+// between them and is laid as one ribbon: `half` is the blackboard with its curbs,
+// `skirt` where the edge has come down to the cloth.
+const corners=[[71,86,13],[71,-15,16],[151.4,-17,23],[151,38,20],[86,22,10.5],[89,59,11],[151,53,12.5],[149.5,88.5,12.5],[121,89,24],[107,80,24],[92,86.5,30]]
+export const ROAD={half:6,skirt:7.8}
+const STEP=.4
+export const tourPath=[]
+{
+ const n=corners.length,raw=[]
+ const legs=corners.map(([x,z,r],i)=>{
+   const [a,b]=corners[(i+n-1)%n],[c,d]=corners[(i+1)%n],p=hypot(x-a,z-b),q=hypot(c-x,d-z)
+   const ux=(x-a)/p,uz=(z-b)/p,vx=(c-x)/q,vz=(d-z)/q,turn=sign(ux*vz-uz*vx),angle=acos(clamp(ux*vx+uz*vz,-1,1)),cut=r*tan(angle/2)
+   return {r,turn,angle,from:[x-ux*cut,z-uz*cut],to:[x+vx*cut,z+vz*cut],cx:x-ux*cut-uz*turn*r,cz:z-uz*cut+ux*turn*r}
+ })
+ legs.forEach(({r,turn,angle,from,cx,cz,to},i)=>{
+   const start=atan2(from[1]-cz,from[0]-cx),m=ceil(angle*r/.1)
+   for(let k=0;k<m;k++){const a=start+turn*angle*k/m;raw.push([cx+r*cos(a),cz+r*sin(a)])}
+   const next=legs[(i+1)%n].from,far=hypot(next[0]-to[0],next[1]-to[1]),c=ceil(far/.1)
+   for(let k=0;k<c;k++)raw.push([to[0]+(next[0]-to[0])*k/c,to[1]+(next[1]-to[1])*k/c])
+ })
+ // A sliding mean takes the kink out of where a straight becomes a bend.
+ const N=raw.length,W=35,soft=raw.map((_,i)=>{let x=0,z=0;for(let k=-W;k<=W;k++){const p=raw[(i+k+N)%N];x+=p[0];z+=p[1]}return [x/(2*W+1),z/(2*W+1)]})
+ const far=[0];for(let i=0;i<N;i++){const a=soft[i],b=soft[(i+1)%N];far.push(far[i]+hypot(b[0]-a[0],b[1]-a[1]))}
+ // Start of the lap: the line on the first straight.
+ const line=66,count=round(far[N]/STEP);let first=0,best=1e9
+ soft.forEach(([x,z],i)=>{const d=abs(x-71)+abs(z-line);if(d<best){best=d;first=i}})
+ for(let i=0,k=0;i<count;i++){
+   const want=(far[first]+i*far[N]/count)%far[N];if(want<far[k])k=0
+   while(far[k+1]<want)k++
+   const a=soft[k%N],b=soft[(k+1)%N],t=(want-far[k])/(far[k+1]-far[k]);tourPath.push({i,x:a[0]+(b[0]-a[0])*t,z:a[1]+(b[1]-a[1])*t,distance:i*far[N]/count})
+ }
+ const M=tourPath.length,at=i=>tourPath[(i+M)%M]
+ for(const p of tourPath){const q=at(p.i+1),l=hypot(q.x-p.x,q.z-p.z);p.dx=(q.x-p.x)/l;p.dz=(q.z-p.z)/l;p.length=l}
+ for(const p of tourPath){const a=at(p.i-4),b=at(p.i+4);p.curve=(a.dx*b.dz-a.dz*b.dx)/(8*STEP)}
+ // The outside of a bend is raised, the more the tighter it is.
+ for(const p of tourPath){let sum=0;for(let k=-10;k<=10;k++)sum+=at(p.i+k).curve/21;p.bank=-sign(sum)*2.3*ease((abs(sum)-.018)/.05)}
+}
+export const tourLength=tourPath.at(-1).distance+tourPath.at(-1).length
+const bins=new Map(),SPAN=4,binOf=(i,j)=>(i+64)*256+j+64
+for(const p of tourPath)for(let i=floor((p.x-8)/SPAN);i<=floor((p.x+8)/SPAN);i++)for(let j=floor((p.z-8)/SPAN);j<=floor((p.z+8)/SPAN);j++){
+ const k=binOf(i,j);if(!bins.has(k))bins.set(k,[]);bins.get(k).push(p)
+}
+const nearest=(x,z)=>{
+ let hit=null,best=Infinity
+ for(const p of bins.get(binOf(floor(x/SPAN),floor(z/SPAN)))??[]){const d=(p.x-x)**2+(p.z-z)**2;if(d<best){best=d;hit=p}}
+ return hit
+}
+// How far along the lap and how far to the driver's right a point is.
+export function tourAt(x,z){
+ const p=nearest(x,z)
+ return p?{p,along:p.distance+(x-p.x)*p.dx+(z-p.z)*p.dz,off:(z-p.z)*p.dx-(x-p.x)*p.dz}:null
+}
+// Distance to the middle of the road, for whatever must stand clear of it.
+export const tourGap=(x,z)=>tourPath.reduce((d,p)=>min(d,hypot(p.x-x,p.z-z)),Infinity)
+export const beside=(at,off=0)=>{const p=tourPath[((round(at/tourLength*tourPath.length)%tourPath.length)+tourPath.length)%tourPath.length];return {x:p.x-p.dz*off,z:p.z+p.dx*off,dx:p.dx,dz:p.dz,turn:atan2(-p.dx,-p.dz)}}
+
+// What makes the lap, by distance from the line.
+// A wedge of cheese to fly off: [along, height] from where it begins.
+export const cheese={at:21,half:5.7,line:[[0,0],[7.5,2.3],[12.5,2.3],[19.5,0]]}
+// Rolling pins and piles of lasagne lie under the road and lift it.
+export const rollers=[95,103.5,112,120.5].map(at=>({at,r:.62,body:8.5,end:10.6,rise:1.36,wide:2.5}))
+export const piles=[214.5,225].map(at=>({at,half:1.7,out:9.4,high:1.35,rise:1.95,wide:3}))
+const humps=[...rollers,...piles],reach=8
+// A box grater on its side: a tunnel that narrows a little. Half its width at the
+// way in and at the way out, the height of its roof and how thick the steel is.
+export const grater={from:292,to:311,wide:[7.9,7.1],high:8.2,thick:.24}
+{
+ const a=beside(grater.from),b=beside(grater.to),l=hypot(b.x-a.x,b.z-a.z)
+ Object.assign(grater,{x:(a.x+b.x)/2,z:(a.z+b.z)/2,dx:(b.x-a.x)/l,dz:(b.z-a.z)/l,long:l})
+ grater.turn=atan2(-grater.dx,-grater.dz)
+}
+const inGrater=(x,z)=>{const u=x-grater.x,w=z-grater.z;return [u*grater.dx+w*grater.dz,w*grater.dx-u*grater.dz]}
+const graterHalf=v=>grater.wide[0]+(grater.wide[1]-grater.wide[0])*(v/grater.long+.5)
+export const tableCovers=[{x:grater.x,z:grater.z,reach:13,
+ top:(x,z)=>{const [v,u]=inGrater(x,z);return abs(v)<=grater.long/2&&abs(u)<=graterHalf(v)?grater.high:-Infinity},low:()=>grater.high-grater.thick}]
+export const tableSlabs=[{x:grater.x,y:grater.high-grater.thick/2,z:grater.z,half:[grater.wide[1],grater.thick/2,grater.long/2],turn:grater.turn,pitch:0}]
+
+// ---- The road's surface --------------------------------------------------------
+function ribbon(x,z){
+ const o=tourAt(x,z);if(!o||abs(o.off)>=ROAD.skirt)return 0
+ const {p,off,along}=o,f=(along-p.distance)/p.length,q=tourPath[(p.i+(f<0?-1:1)+tourPath.length)%tourPath.length],bank=p.bank+(q.bank-p.bank)*min(1,abs(f))
+ let h=.07+abs(bank)*ease((sign(bank)*off+3.6)/9.4)
+ for(const {at,rise,wide} of humps)if(abs(along-at)<reach)h+=rise*exp(-(((along-at)/wide)**2))
+ return h*ease((ROAD.skirt-abs(off))/1.9)
+}
+// Once on a fine net, for wheels, the drawing and the server alike.
+const net={x:62,z:-26,step:.25,cols:392,rows:492},field=new Float32Array((net.cols+1)*(net.rows+1))
+for(let j=0,k=0;j<=net.rows;j++)for(let i=0;i<=net.cols;i++)field[k++]=ribbon(net.x+i*net.step,net.z+j*net.step)
+export function roadHeight(x,z){
+ const u=(x-net.x)/net.step,v=(z-net.z)/net.step;if(u<0||v<0||u>=net.cols||v>=net.rows)return 0
+ const i=floor(u),j=floor(v),a=u-i,b=v-j,k=j*(net.cols+1)+i,r=k+net.cols+1
+ return a+b<=1?field[k]*(1-a-b)+field[k+1]*a+field[r]*b:field[r+1]*(a+b-1)+field[k+1]*(1-b)+field[r]*(1-a)
+}
+
+// ---- Things to drive over --------------------------------------------------------
+// The pizza lies on its peel. One slice is gone, so there is a way in.
+export const pizza={x:126.4,z:7,r:12.2,board:13.7,lift:.45,base:.34,gap:[2.62,3.36],handle:{turn:PI,long:9,wide:2.1}}
+export const toppings=[]
+{
+ let seed=99;const rand=()=>(seed=seed*16807%2147483647)/2147483647
+ const free=(u,w,r)=>{const d=hypot(u,w),a=(atan2(w,u)+2*PI)%(2*PI),m=(r+.25)/max(d,.1);return d+r<pizza.r-1.9&&(a<pizza.gap[0]-m||a>pizza.gap[1]+m)&&toppings.every(o=>hypot(o.u-u,o.w-w)>o.r+r+.2)}
+ for(const [kind,count,r,high] of [['salami',15,1.15,.13],['mushroom',11,.85,.2],['olive',24,.46,.24],['basil',11,.8,.1]])for(let n=0,k=0;n<count&&k<900;k++){
+   const a=rand()*2*PI,d=sqrt(rand())*pizza.r,u=d*cos(a),w=d*sin(a);if(free(u,w,r)){toppings.push({kind,u,w,r,high,turn:rand()*7});n++}
+ }
+}
+function pizzaHeight(x,z){
+ const u=x-pizza.x,w=z-pizza.z,d=hypot(u,w)
+ if(d>pizza.board)return u<0&&-u<pizza.board+pizza.handle.long&&abs(w)<pizza.handle.wide*(d>pizza.board+pizza.handle.long-1?.8:1)?pizza.lift:0
+ const a=(atan2(w,u)+2*PI)%(2*PI)
+ if(d>pizza.r||a>pizza.gap[0]&&a<pizza.gap[1])return pizza.lift
+ let h=pizza.lift+pizza.base
+ const c=(d-pizza.r+.95)/.95
+ if(abs(c)<1)h+=.72*sqrt(1-c*c)
+ else for(const o of toppings)if((o.u-u)**2+(o.w-w)**2<o.r*o.r)return h+o.high
+ return h
+}
+const spots=[
+ [pizza.x-4,pizza.z,pizza.board+pizza.handle.long,pizzaHeight],
+ [...Object.values(beside(cheese.at+9.75)).slice(0,2),12,(x,z)=>{
+   const o=tourAt(x,z);if(!o||abs(o.off)>cheese.half)return 0
+   const v=o.along-cheese.at,{line}=cheese;if(v<0||v>line.at(-1)[0])return 0
+   const i=max(1,line.findIndex(p=>p[0]>=v)),[a,p]=line[i-1],[b,q]=line[i];return p+(q-p)*(v-a)/(b-a)
+ }],
+ ...rollers.map(o=>{const {x,z,dx,dz}=beside(o.at);return [x,z,11,(X,Z)=>{
+   const v=abs((X-x)*dx+(Z-z)*dz),u=abs((Z-z)*dx-(X-x)*dz),r=u<o.body?o.r:u<o.end?.34:0;return v<r?o.r+sqrt(r*r-v*v):0}]}),
+ ...piles.map(o=>{const {x,z,dx,dz}=beside(o.at);return [x,z,10,(X,Z)=>abs((X-x)*dx+(Z-z)*dz)<o.half&&abs((Z-z)*dx-(X-x)*dz)<o.out?o.high:0]})
+]
+const lows=new Map()
+for(const [x,z,r,top] of spots)for(let i=floor((x-r)/SPAN);i<=floor((x+r)/SPAN);i++)for(let j=floor((z-r)/SPAN);j<=floor((z+r)/SPAN);j++){
+ const k=binOf(i,j);if(!lows.has(k))lows.set(k,[]);lows.get(k).push(top)
+}
+export function tableHeight(x,z){
+ let h=roadHeight(x,z)
+ for(const top of lows.get(binOf(floor(x/SPAN),floor(z/SPAN)))??[])h=max(h,top(x,z))
+ return h
+}
+
+// ---- What stands on it -------------------------------------------------------------
+// [model of trattoria.js, x, z, turn, size]
+export const standing=[
+ ['candle',88,1,.4,1],['cook',103.5,2,.35,1],['pasta',92.5,12.5,.5,1],['basil',150.5,42.6,.2,1],['tomatoes',113,42.6,.3,1],['mozzarella',124.5,45,0,1],['cruet',137.5,43.6,.8,1],
+ ['mill',133.5,70.6,0,1],['salt',126.4,72.6,.6,1],['bread',110.5,69.6,.12,1],['parmesan',97,70.2,.4,1],['garlic',89.5,69.4,1,1],['garlic',86.6,71.8,2.6,.8],
+ ['napkin',84.5,-27.6,0,1],['napkin',120,-28,0,1],['tomatoes',157,-24,1.2,.8],['garlic',101.8,40.8,.4,.9],['basil',64.6,95,2,.8],['salt',156.4,94.8,0,.8]
+]
+export const chairs=[[92,-47,0],[136,-47,0],[177,8,-PI/2],[177,62,-PI/2],[88,114,PI],[132,114,PI]]
+// Two forks hold up the banner over the line.
+export const gantry={x:tourPath[0].x,z:tourPath[0].z,out:9.1,high:9.6}
+export const tablePosts=[]
+for(const s of [-1,1])tablePosts.push({x:gantry.x+s*gantry.out,z:gantry.z,r:.34,y0:0,y1:gantry.high+2},{x:gantry.x+s*gantry.out,z:gantry.z,r:1.55,y0:-.3,y1:1.25})
+for(const [id,x,z,turn,k] of standing)tablePosts.push(...shaped(pizzaSolids[id]??[],x,0,z,turn,k))
+for(const [x,z,turn] of chairs)tablePosts.push(...shaped(pizzaSolids.chair??[],x,0,z,turn))
+for(const s of [-1,1])for(let v=-grater.long/2;v<=grater.long/2+.01;v+=.4){
+ const u=s*(graterHalf(v)-grater.thick/2);tablePosts.push({x:grater.x+v*grater.dx-u*grater.dz,z:grater.z+v*grater.dz+u*grater.dx,r:grater.thick/2+.06,y0:-.3,y1:grater.high})
+}
+
+// ---- Names, grip and sounds ------------------------------------------------------------
+export const tourStart={x:tourPath[0].x,z:tourPath[0].z+3,a:0}
+export const tourStarts=[['Pizza Run start',tourStart],...[['Rolling Pins',84],['Lasagne Leap',203],['Grater Tunnel',278]].map(([name,at])=>{const {x,z,turn}=beside(at);return [name,{x,z,a:turn}]})]
+export const dinnerPlaces=[
+ ['Pizza Run',71,56,'Dinner table'],['Cheese Drop',...['x','z'].map(k=>beside(31)[k]),'Jump'],['Rolling Pins',108,-16,'Rhythm'],['The Big Pizza',pizza.x,pizza.z,'Drift turn'],
+ ['Lasagne Leap',...['x','z'].map(k=>beside(220)[k]),'Double'],['Grater Tunnel',grater.x,grater.z,'Narrow'],['Menu Bend',149,84,'Banked turn'],['Candle Corner',88,4,'Landmark']
+].map(p=>[p[0],round(p[1]*10)/10,round(p[2]*10)/10,p[3]])
+export const dinnerRegion=(x,z)=>dinnerPlaces.reduce((a,b)=>hypot(a[1]-x,a[2]-z)<hypot(b[1]-x,b[2]-z)?a:b)
+const onRoad=(x,z)=>abs(tourAt(x,z)?.off??99)<ROAD.half
+export const tableGrip=(x,z)=>onRoad(x,z)?1.06:1
+export function tableSurface(x,z){
+ const d=hypot(x-pizza.x,z-pizza.z)
+ if(d<pizza.board)return d<pizza.r&&pizzaHeight(x,z)>pizza.lift?'dirt':'wood'
+ return onRoad(x,z)?'stone':x>table.x0+2.6&&z>table.z0+9?'carpet':'wood'
+}
+export function tableChart(x,z){
+ const o=tourAt(x,z)
+ if(o&&abs(o.off)<ROAD.half){const v=o.along;return v>cheese.at&&v<cheese.at+19.5?[232,184,60]:v>grater.from&&v<grater.to?[150,158,170]:[62,74,84]}
+ const d=hypot(x-pizza.x,z-pizza.z)
+ if(d<pizza.r)return pizzaHeight(x,z)>pizza.lift?(d>pizza.r-1.9?[196,128,60]:[214,86,48]):[190,140,84]
+ return (floor(x/4)+floor(z/4))%2?[214,160,126]:[232,208,172]
+}
