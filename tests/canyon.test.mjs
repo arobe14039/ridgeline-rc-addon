@@ -30,7 +30,7 @@ const ride=(id,{boost=false,pace=17}={})=>{
 
 test('every car gets through the tunnel, and a boost pays there',()=>{
  for(const id of ['gymkhana-sti','apex-27','cragjack','skitter-8']){const slow=ride(id),quick=ride(id,{boost:true});assert.ok(slow<8.5,`${id} takes ${slow}`);assert.ok(quick<slow-.15,`${id}: ${slow} without a boost, ${quick} with one`)}
- assert.ok(ride('summit-01')<8.5)
+ assert.ok(ride('tall-order')<8.5)
 })
 test('the tunnel joins the lap smoothly, and the barrier is open only there',()=>{
  for(const p of cut.path)for(const o of [-2.5,0,2.5]){const h=d=>height(p.x-p.dz*o+p.dx*d,p.z+p.dx*o+p.dz*d);assert.ok(abs(h(.8)-h(0))<.4,'step at '+p.s)}
