@@ -782,9 +782,16 @@ const touchWheel=createTouchWheel($('steeringWheel'),$('steerZone'))
 onkeydown=onkeyup=key;onblur=()=>keys={}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)keys={}})
 createPedals($('pedals'),(key,down)=>{keys[key]=down})
-gl.domElement.onpointerdown=e=>drag=e.clientX
-onpointermove=e=>{if(drag!==null){orbit-=(e.clientX-drag)*.008;drag=e.clientX}}
-onpointerup=()=>drag=null
+// One finger looks around while others steer and drive.
+let looking=null
+gl.domElement.onpointerdown=e=>{if(drag===null||e.pointerId===looking){drag=e.clientX;looking=e.pointerId}}
+onpointermove=e=>{
+ if(drag===null||e.pointerId!==looking)return
+ // Let go outside the window.
+ if(e.pointerType==='mouse'&&!e.buttons){drag=null;return}
+ orbit-=(e.clientX-drag)*.008;drag=e.clientX
+}
+onpointerup=onpointercancel=e=>{if(e.pointerId===looking)drag=null}
 let names={}
 const nameOf=uid=>names[uid]??'Driver '+uid
 let socket,id,others=new Map(),states=[],sequence=0,joining=true
