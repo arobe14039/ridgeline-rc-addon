@@ -1,6 +1,7 @@
 // Red Rock Canyon Run: a track for race mode only. From a mining town on the rim
 // down to the river, through the mine, over a high trestle and past the geysers.
 // Layout, surfaces and contact; canyonscape.js draws it. One unit is about 4 cm.
+import {islandSolids} from './raceislands.js'
 import {layTrack} from './racetrack.js'
 const {abs,max,min,sin,cos,exp,hypot}=Math
 const ease=x=>{x=max(0,min(1,x));return x*x*(3-2*x)}
@@ -73,6 +74,6 @@ layout.colorAt=(x,z)=>{
  return abs(s.off)>s.p.half?[214,170,116]:chart[sectionAt(s.p.distance)[3]]
 }
 layout.materialAt=(x,z)=>{const s=near(x,z);return !s||abs(s.off)>s.p.half?'dirt':sectionAt(s.p.distance)[4]}
-export const posts=[0,.5,1].map(t=>{const {x,z}=beside(pillar.from+(pillar.to-pillar.from)*t);return [x,z,3.9,14]})
+export const posts=islandSolids[COURSE]
 const cone=(d,side)=>{const {x,z}=beside(d,side);return {kind:'cone',x,z,mass:.07,core:.2,friction:.7,shapes:[['box',[.43,.06,.43],[0,.06,0],5],['cylinder',[.31,.25],[0,.43,0]],['cylinder',[.3,.12],[0,1.04,0]]]}}
 export const loose=[...[[441,0],[439,-1.7],[439,1.7],[464,0]],...[[190,-12.4],[240,-12.4],[640,12.2],[700,12.2],[752,-12],[806,-12],[96,-12.4],[142,12]]].map(([d,s])=>cone(d,s))

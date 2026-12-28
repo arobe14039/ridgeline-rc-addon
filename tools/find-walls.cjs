@@ -10,23 +10,26 @@
 const open=require('./course-page.cjs'),fs=require('fs')
 const course=+(process.argv[2]??2),smallest=+(process.env.SMALLEST??.25)
 const inPage=`
-window.walls=(smallest,STEP=.1,LOW=.12,TOP=1.8)=>{
+window.walls=(smallest,STEP=course>4?.16:.1,LOW=.12,TOP=1.8)=>{
  const stage=stages[course],scene=stage?.scene??desert,height=stage?stage.height:rockHeight,half=Math.ceil(Math.max(extent+4,edgeOf[course]??0,20))
  // Longer than wide courses: the drive starts anywhere, so the net covers both.
  const N=Math.round(half*2/STEP),cz=[45,typeof tableCenter==='number'?tableCenter:0][course]??mapZ??0,X=i=>-half+(i+.5)*STEP,Z=j=>cz-half+(j+.5)*STEP
  const cell=(x,z)=>Math.floor((x+half)/STEP)+Math.floor((z-cz+half)/STEP)*N
  const layers=[0,1].map(()=>({f:new Float32Array(N*N).fill(NaN)})),stops=[]
- const RIDE=1,HEAD=1.2
+ const RIDE=1,HEAD=1.2,lane=course>4?raceCourses[course].layout:null
  const stuck=(x,z,f)=>{const near=fixed.near(x,z);if(near)for(const p of near)if((p.x-x)**2+(p.z-z)**2<p.r*p.r&&p.y1>f+.2&&p.y0<f+TOP)return p;return null}
  const queue=[],enter=(k,f)=>{
    for(const l of layers){const g=l.f[k];if(g!==g){l.f[k]=f;queue.push(k,f,l===layers[0]?0:1);return}if(Math.abs(g-f)<1.3)return}
  }
- enter(cell(sim.p.x,sim.p.z),height(sim.p.x,sim.p.z,sim.p.y,HEAD))
+ {const from=lane?lane.beside(20):sim.p,y=lane?lane.level(from.p,0)+.5:sim.p.y;enter(cell(from.x,from.z),height(from.x,from.z,y,HEAD))}
  for(let q=0;q<queue.length;q+=3){
    const k=queue[q],f=queue[q+1],i=k%N,j=(k-i)/N
    for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){
      const I=i+a,J=j+b;if(I<0||J<0||I>=N||J>=N)continue
-     const x=X(I),z=Z(J),h=height(x,z,f+RIDE,HEAD)
+     const x=X(I),z=Z(J),on=lane?.near(x,z)
+     // On a race track the barrier ends the drive: nothing beyond it can be touched.
+     if(lane&&(!on||(on.off>0?on.off-on.p.right:-on.off-on.p.left)>0))continue
+     const h=height(x,z,f+RIDE,HEAD)
      if(h<f-25)continue
      const p=stuck(x,z,h)??stuck(x,z,f)
      if(p&&p.y1>f+.2||h>f+.35){stops.push([J*N+I,f,p,h]);continue}
@@ -55,7 +58,7 @@ window.walls=(smallest,STEP=.1,LOW=.12,TOP=1.8)=>{
    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const t=j*M+i;if(lo[t]<l)l=lo[t];if(hi[t]>h)h=hi[t]}
    if(y1<l+LOW||y0>h+TOP)return
    const ab=(ax-bx)**2+(ay-by)**2+(az-bz)**2,bc=(bx-cx)**2+(by-cy)**2+(bz-cz_)**2,ca=(cx-ax)**2+(cy-ay)**2+(cz_-az)**2,m=Math.max(ab,bc,ca)
-   if(m<.0081){if(x0>-half&&x1<half&&z0>cz-half&&z1<cz+half)mark((ax+bx+cx)/3,(ay+by+cy)/3,(az+bz+cz_)/3);return}
+   if(m<STEP*STEP*.8){if(x0>-half&&x1<half&&z0>cz-half&&z1<cz+half)mark((ax+bx+cx)/3,(ay+by+cy)/3,(az+bz+cz_)/3);return}
    if(m===ab){const x=(ax+bx)/2,y=(ay+by)/2,z=(az+bz)/2;part(ax,ay,az,x,y,z,cx,cy,cz_);part(x,y,z,bx,by,bz,cx,cy,cz_)}
    else if(m===bc){const x=(bx+cx)/2,y=(by+cy)/2,z=(bz+cz_)/2;part(ax,ay,az,bx,by,bz,x,y,z);part(ax,ay,az,x,y,z,cx,cy,cz_)}
    else{const x=(ax+cx)/2,y=(ay+cy)/2,z=(az+cz_)/2;part(ax,ay,az,bx,by,bz,x,y,z);part(x,y,z,bx,by,bz,cx,cy,cz_)}
