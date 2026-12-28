@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.161.0
+
+**Lighter races in a close pack.**
+
+- Cars that are not right in front of you are drawn in far fewer steps. Seven cars nearby take about a third less work per frame, and look the same.
+
 ## 1.160.1
 
 **The summit bells ring without stopping the game.**
