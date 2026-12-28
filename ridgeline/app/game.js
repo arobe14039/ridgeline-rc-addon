@@ -45,6 +45,8 @@ import {outpost} from './outpost.js'
 import {wildSounds} from './wild.js'
 import {rallyGap,rallyHalf,rallyLine,rallyStart} from './rally.js'
 import {buildRally} from './rallyscape.js'
+import {basin,bridgeDeck,copperStart,copperGap,copperHalf,copperLine,prismGap,geysers,geyserLift,pads} from './basin.js'
+import {geyserBasin} from './basinscape.js'
 import {buildVehicle,fitVehicle,pose,contactShadows} from './vehicle.js'
 import {vehicles as fleet,START} from './models.js'
 import {createAccount} from './account.js'
@@ -283,12 +285,12 @@ function* desertSteps(){
  const ambient=new T.HemisphereLight(0xfff3ef,0xbf948b,1.65)
  scene.add(sun,sun.target,ambient)
  weather=createWeather(scene,sun,ambient)
- const {terrain,height,wild}=yield* worldSteps()
+ const {terrain,land,height,wild}=yield* worldSteps()
  rockHeight=height;rockFloor=height.ground
  const picture=file=>scenery(file,{sharp:quality.simple?1:quality.post?4:2})
  const rockMaterial=sandstone(picture('photo-cliff.webp'),picture('photo-gravel.webp'))
- for(const tile of tiles(terrain))mesh(tile,rockMaterial,0,0,0,scene).castShadow=false
- rally=buildRally(scene,terrain,rockFloor)
+ for(const tile of [...tiles(terrain),...tiles(land,basin.cols)])mesh(tile,rockMaterial,0,0,0,scene).castShadow=false
+ rally=buildRally(scene,terrain,land,rockFloor)
  yield
  trialScene=dressTrials(scene,0,rockFloor,rockMaterial)
  yield
@@ -298,7 +300,7 @@ function* desertSteps(){
  let batches=new Map()
  function instance(g,c,x,y,z,w,h,d,rot=0,tilt=0){
   // The far rim surrounds the course, so it is cut like a cake.
-  const tile=g===mesa?'rim'+floor(atan2(z-20,x)*4/PI):floor(x/30)+','+floor(z/30)
+  const tile=g===mesa?'rim'+(x>108)+floor(atan2(z-20,x>108?x-180:x)*4/PI):floor(x/30)+','+floor(z/30)
   if(!batches.has(g))batches.set(g,new Map())
   if(!batches.get(g).has(tile))batches.get(g).set(tile,[])
   let a=new T.Object3D();a.position.set(x,y,z);a.scale.set(w,h,d);a.rotation.set(tilt,rot,0);a.updateMatrix()
@@ -313,16 +315,31 @@ function* desertSteps(){
  for(let i=0;i<85;i++){
   let t=i*2.4,r=(123+rand()*23)/max(abs(sin(t)),abs(cos(t))),x=r*sin(t),z=r*cos(t),h=24+rand()*31,w=3+rand()*10
 
-  // The far rim stands south of the rally valley.
+  // The far rim stands south of the rally valley, and east of Geyser Basin.
   if(z>100)z+=south-rockExtent
+  if(x>108&&z>-112&&z<136)x+=basin.x1-basin.x0
   instance(mesa,[0xffffff,0xf2dcd6,0xfff0dc,0xe6d0d4][i%4],x,-7,z,w,h,w*.78,t)
  }
  // A separate sequence for the valley keeps the older scenery as it was.
  let next=5081
  const more=()=> (next=next*16807%2147483647)/2147483647
  for(let i=0;i<18;i++){
-  const w=3+more()*10
-  instance(mesa,[0xffffff,0xf2dcd6,0xfff0dc,0xe6d0d4][i%4],(i%2?1:-1)*(123+more()*23),-7,102+(i>>1)*11+more()*6,w,24+more()*31,w*.78,i*2.4)
+  const w=3+more()*10,x=(i%2?1:-1)*(123+more()*23),z=102+(i>>1)*11+more()*6,h=24+more()*31
+  // The first ones in the east would stand in Geyser Basin.
+  instance(mesa,[0xffffff,0xf2dcd6,0xfff0dc,0xe6d0d4][i%4],x>0&&z<140?x+basin.x1-basin.x0:x,-7,z,w,h,w*.78,i*2.4)
+ }
+ // Round Geyser Basin, north and south of it.
+ let east=6029
+ const cast=()=> (east=east*16807%2147483647)/2147483647
+ for(let i=0;i<34;i++)instance(mesa,[0xffffff,0xf2dcd6,0xfff0dc,0xe6d0d4][i%4],i<30?118+(i>>1)*9.4+cast()*6:262+cast()*14,-7,i<30?(i%2?-111-cast()*22:135+cast()*22):-90+(i-30)*70,3+cast()*10,24+cast()*31,3+cast()*7,i*2.4)
+ for(let i=0;i<11500;i++){
+  if(i%512===0)yield
+  const x=112+cast()*132,z=-88+cast()*200,size=cast(),room=copperGap(x,z)
+  if(room<copperHalf+.7||prismGap(x,z)<1||geysers.some(g=>hypot(g.x-x,g.z-z)<g.r*1.6)||pads.some(o=>abs(x-o.x)<o.w/2&&abs(z-o.z)<o.d/2&&i%5)||byCourse[0].top(x,z)>-Infinity)continue
+  const y=rockFloor(x,z),r=.025+size**5*.23
+  const rock=instance(pebbles[i%4+(r<.1?8:r<.17?4:0)],[0xa05439,0xce8256,0x904635,0xe8ae78][i%4],x,y,z,r,r*.72,r*.8,i)
+  if(r>.175&&!offWorld(x,z,9))stones.push({rock,x,y,z,r,turn:i})
+  if(room>7.6&&i%7===0)tuft(x,y,z,cast)
  }
  for(let i=0;i<10500;i++){
   if(i%512===0)yield
@@ -345,7 +362,7 @@ function* desertSteps(){
  }
  cacti.push(...wild.solid)
  dressDesert(scene,wild.things,details,rockMaterial)
- {const life=desertLife(scene,rockFloor),spin=outpost(scene,rockFloor),drift=landmarks(scene,rockFloor,rockMaterial);ringBells=summitBells(scene,rockFloor);enliven=(seconds,dt,...rest)=>{life(seconds,dt,...rest);spin(seconds%3600);drift(seconds%3600,dt,sim)}}
+ {const life=desertLife(scene,rockFloor),spin=outpost(scene,rockFloor),drift=landmarks(scene,rockFloor,rockMaterial);ringBells=summitBells(scene,rockFloor);const east=geyserBasin(scene,land,rockFloor);enliven=(seconds,dt,...rest)=>{life(seconds,dt,...rest);spin(seconds%3600);drift(seconds%3600,dt,sim);east(seconds%3600,dt,sim,rest.at(-1))}}
  yield
  for(let [geo,groups] of batches){
   const material=geo===grass?grassMaterial():geo===mesa?new T.MeshStandardMaterial({vertexColors:true}):kitMaterial()
@@ -378,7 +395,7 @@ function loadProps(index){
  fixed=solidField(posts.filter(p=>!p.low))
  debris?.reset();debris?.dispose();debris=null
  const turn=++visit
- propsReady=createDebris(index?stages[index].props??[]:[...stoneItems(),...rally.props],{ground,posts,slabs:[[],kitchenSlabs,playSlabs,labSlabs,yardSlabs][index]??[]}).then(next=>{
+ propsReady=createDebris(index?stages[index].props??[]:[...stoneItems(),...rally.props],{ground,posts,slabs:[[bridgeDeck.box],kitchenSlabs,playSlabs,labSlabs,yardSlabs][index]??[]}).then(next=>{
    if(turn!==visit){next.dispose();return}
    debris=next
    if(settled?.revision===revision)next.place(settled.rows)
@@ -465,9 +482,9 @@ function loadCourse(index){
  loadProps(index)
  places=[rockPlaces,tablePlaces,playPlaces,stations,yardPlaces][course]??raceCourses[course].places
  // The middle of the course, for the ones that are not built round 0, 0.
- mapX=[0,(dinnerTable.x1-60)/2,0,(bay.x1-64)/2,0][index]??raceCourses[index].layout.chart.x??0
+ mapX=[(basin.x1-rockExtent)/2,(dinnerTable.x1-60)/2,0,(bay.x1-64)/2,0][index]??raceCourses[index].layout.chart.x??0
  mapZ=index>4?raceCourses[index].layout.chart.z:index===1?tableCenter:index?0:(south-rockExtent)/2
- extent=[(south+rockExtent)/2,max(tableDepth,dinnerTable.x1+60)/2+4,roomWidth/2+3,(bay.x1+66)/2,yardExtent][course]??raceCourses[course].layout.chart.extent
+ extent=[(basin.x1+rockExtent)/2,max(tableDepth,dinnerTable.x1+60)/2+4,roomWidth/2+3,(bay.x1+66)/2,yardExtent][course]??raceCourses[course].layout.chart.extent
  unit=extent/360
  document.title='Ridgeline RC • '+courses[course]
  for(const name of ['course','atlasTitle'])$(name).textContent=courses[course].toUpperCase()
@@ -1372,7 +1389,7 @@ function startPoints(){
  })
  if(course===3)return [...stations.map(([name,x,z,,a=0])=>button(name,go(()=>freeSpot({x,z,a}),false))),...events.filter(e=>e.course===3&&!e.ring&&eligible(e,sim.model.body)).map(e=>button(e.name,go(()=>freeSpot(e.start))))]
  if(course===1&&sporty())return [...cupStarts,...tourStarts].map(([name,spot])=>button(name,go(()=>freeSpot(spot))))
- if(!course&&selection!==2)return [button('Rally start line',go(()=>freeSpot(rallyStart)))]
+ if(!course&&selection!==2)return [button('Rally start line',go(()=>freeSpot(rallyStart))),button('Copperhead start line',go(()=>freeSpot(copperStart)))]
  if((course===4||course===1)&&selection!==2)return events.filter(e=>e.course===course&&!e.ring&&eligible(e,sim.model.body)).map(e=>button(e.name,go(()=>freeSpot(e.start))))
  if(course!==2||selection===2)return []
  return [button('Mega Drop start',go(()=>dropStart)),
@@ -1712,8 +1729,8 @@ for(let j=0;j<cells;j++){
    const rgb=labChart(u,v)
    for(let c=0;c<3;c++)image.data[ink+c]=min(255,(rgb[c]+value*40)*min(1.25,shade))
  }else if(!course){
-   if(abs(rallyLine(u,v))<rallyHalf)image.data.set([244*light,206*light,150*light],ink)
-   else if(springGap(u,v)<.3)image.data.set([64,158,156],ink)
+   if(abs(rallyLine(u,v))<rallyHalf||abs(copperLine(u,v))<copperHalf)image.data.set([244*light,206*light,150*light],ink)
+   else if(springGap(u,v)<.3||prismGap(u,v)<.2)image.data.set([64,158,156],ink)
  }else{
    let rgb
    if(u>dinnerTable.x0)rgb=offTable(u,v)?null:tableChart(u,v)
@@ -2300,6 +2317,7 @@ function frame(now){
    else if(course===4)wade(sim,STEP)
    else if(course>4){const bump=raceCourses[course].layout.rails(sim,STEP);if(bump>1.5)struck=max(struck,bump)}
    }
+   if(!course&&!car.fly&&!trials.active&&!run&&geyserLift(sim,Date.now()/1000%3600,STEP)>.5)struck=max(struck,.6)
    if(race&&!lead){
      if(winged())things.effects.soar(sim,STEP,things.aim)
      else things.effects.after(sim,STEP,stunts.riding,things.aim)
@@ -2495,7 +2513,8 @@ function frame(now){
    fx(dt,car.fly||course===2&&stunts.riding?null:car,sim,gl.domElement.height)
  }
  else {sun.target.position.set(x,y,z);weather.update(dt,cam,car,sim,gl.domElement.height);enliven(Date.now()/1000,dt,sim,gl.domElement.height);lightSky()
- rally.root.visible=z>-10
+ // Each track with all that is loose beside it.
+ rally.root.visible=z>-10&&x<150;rally.copper.visible=x>58
  for(const batch of details){
   const {center,radius}=batch.boundingSphere
   batch.visible=center.distanceToSquared(sim.p)<(radius+quality.range*(batch.userData.reach??1))**2
