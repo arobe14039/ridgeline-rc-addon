@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.177.0
+
+**Big arrows in the plane rings.**
+
+- Every ring now has a big arrow in the middle that points to the next ring: left, right, up or down. It is there in the plane races and in the ring trials, and you fly straight through it.
+- The arrow fades as you reach it, so you can see where you are going.
+
+## 1.176.0
+
+**No wasted items, and a real chance from last place**
+
+- Every race item now does something whenever you press it. With nobody close enough to use it on, it turns into a boost. The further behind the leader you are, the longer the boost. Flight Cup items do the same.
+- The last places get what brings you back: boosts, Monster Tires and the Bottle Rocket, and no more traps.
+- Rubber bands fly backwards by themselves when the only cars near you are behind you.
+- Computer drivers play by the same rules.
+
+## 1.175.0
+
+**Race Circuit: cars and trucks race together**
+
+- The Speed Cup and the Truck Cup are now one cup, the Race Circuit, open to all 14 cars and trucks, for you and the computer drivers. Three laps on each of the four race tracks. The Flight Cup stays.
+- In a race the trucks, the Jeeps and the four-wheeler now have the pace of the race cars. Free roam and trials keep their own speeds.
+- A heavy truck no longer pushes a small car around by its weight alone.
+
 ## 1.174.0
 
 - New mud sound: thick, sucking mud when a truck plunges into the bog and drives through it.

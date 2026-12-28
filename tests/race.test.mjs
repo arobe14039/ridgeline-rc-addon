@@ -43,8 +43,12 @@ test('garage performance upgrades stay out of the cup',()=>{
  assert.deepEqual(fast.drive,raceTune(tune(vehicles[7],[])).drive)
  assert.equal(fast.settings[0],4)
  assert.equal(fast.settings[3],0)
- // Trucks and the quad all race at one pace, well above the one off road.
- for(const index of cups[1].cars){const top=raceTune(tune(vehicles[index],[])).drive.high;assert.equal(top,raceTune(tune(vehicles[8],[])).drive.high);assert.ok(top>12)}
+ // Trucks and the quad race at the pace of the cars, and only there.
+ const top=index=>raceTune(tune(vehicles[index],[])).drive.high,cars=cups[0].cars.filter(i=>vehicles[i].road).map(top)
+ for(const index of cups[0].cars.filter(i=>!vehicles[i].road)){
+   assert.ok(top(index)>=Math.min(...cars)&&top(index)<=Math.max(...cars),vehicles[index].id+' '+top(index))
+   assert.ok(tune(vehicles[index],[]).drive.high<12)
+ }
 })
 // Slow and steady from the last grid slot, as after the flag.
 for(const [course,index,laps] of [[0,7,1],[1,3,1],[4,6,1],[0,8,1],[1,0,1],[4,4,1],[2,7,1]])
@@ -54,7 +58,7 @@ test('the '+vehicles[index].id+' drives itself round '+tracks[course].name,()=>{
  car.reset(spot.x,spot.z,spot.a)
  let done=0,wide=0
  for(let i=0;i<200/STEP&&done<laps;i++){
-   const c=course===2?pilot(car):racingLine(track,car,tracker,vehicles[index].road?.7:1)
+   const c=course===2?pilot(car):racingLine(track,car,tracker,.7)
    if(course!==2||!stunts.step(car,c.gas,STEP)){
      car.step(c.gas,c.steering,!!c.brake,false,undefined,c.airPitch)
      if(course===2)guard(car,STEP);else if(course===1)bumpProps(car);else if(course===4)wade(car,STEP)
@@ -273,7 +277,9 @@ test('only the host picks the cup or starts without the others',()=>{
  t.race.message(a,{cup:1})
  assert.equal(t.row(2).car,cups[1].cars[0]);assert.equal(t.row(2).ready,false)
  t.race.message(b,{car:6});assert.equal(t.row(2).car,cups[1].cars[0])
- t.race.message(b,{car:8});assert.equal(t.row(2).car,8)
+ t.race.message(b,{car:12});assert.equal(t.row(2).car,12)
+ // A page from before the cups were joined may ask for one that is gone.
+ t.race.message(a,{cup:2});assert.equal(t.race.snapshot().cup,1)
 })
 test('the last one to get ready leaves, and the others carry on',()=>{
  const set={setup:[0,0,0,0],ready:true}
