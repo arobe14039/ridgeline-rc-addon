@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.153.0
+
+- A pyramid of 28 sugar cubes stands where the Kitchen's stick bridge comes down. Crash through it: it builds itself up again once everybody has left.
+
 ## 1.152.0
 
 **Golden nuts to find, a floor piano and sounds all around.**
