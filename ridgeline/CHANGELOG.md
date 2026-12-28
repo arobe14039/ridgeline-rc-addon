@@ -1,8 +1,12 @@
 # Changelog
 
-## 1.181.1
+## 1.182.1
 
 - The big arrows in the plane rings now point exactly at the center of the next ring. Each arrow keeps its wide side turned to you, so you can read it from any angle.
+
+## 1.182.0
+
+- The lifeboat in the Backyard's pool no longer lies before the other pool ramp.
 
 ## 1.181.0
 
