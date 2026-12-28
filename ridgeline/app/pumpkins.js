@@ -3,7 +3,7 @@
 import * as T from './node_modules/three/build/three.module.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {breeze} from './scans.js'
-import {seeThrough} from './debris.js'
+import {foldAway} from './debris.js'
 const {sin,cos,PI,abs,max,min,exp,hypot,atan2}=Math
 const RIBS=11,FLAT=.76
 const tint=(g,at)=>{
@@ -83,7 +83,7 @@ export function patch({scene,mat,pumpkins,vines,leaves,ground}){
    // Evening sun shines through them.
    s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vec3(.1,.1,.03);')
  }
- blade.customProgramCacheKey=()=>'pumpkin leaves';seeThrough(blade,true)
+ blade.customProgramCacheKey=()=>'pumpkin leaves';foldAway(blade)
  const foliage=new T.InstancedMesh(leaf(),blade,leaves.length)
  leaves.forEach(({x,z,s,a},i)=>{
    t.position.set(x,ground(x,z),z);t.rotation.set(.16*sin(a*7),a,.14*cos(a*4));t.scale.set(s,s*(.62+.2*sin(a*9)),s);t.updateMatrix()

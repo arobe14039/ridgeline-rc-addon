@@ -2,7 +2,6 @@
 // an afternoon: cardboard jumps, paper windmills and lanes of tape. Where they
 // stand is in tabletop.js; this file only draws.
 import * as T from './node_modules/three/build/three.module.js'
-import {seeThrough} from './debris.js'
 import {jumps,windmills,scoop,fruit} from './tabletop.js'
 const {sin,cos,PI,atan2,hypot}=Math
 const TOPS=.5   // the lower half of the picture is the top of a sheet
@@ -100,7 +99,7 @@ export function papercraft(kit){
  for(const [x,s] of [[-54.6,1],[-24.6,-1]])for(const [z,k] of [[-.6,1],[10.6,-1]]){strip(tape,x,z,x+s*2,z);strip(tape,x,z,x,z+k*2)}
 
  // ---- Windmills --------------------------------------------------------------------------------------
- const cork=seeThrough(mat(0xc99a63,{roughness:.95})),stick=seeThrough(mat(0xe9d3a6,{roughness:.7})),pin=mat(0xd9b25a,{roughness:.35,metalness:.3})
+ const cork=mat(0xc99a63,{roughness:.95}),stick=mat(0xe9d3a6,{roughness:.7}),pin=mat(0xd9b25a,{roughness:.35,metalness:.3})
  const face=[]
  windmills.forEach(([x,z],i)=>{
    const y=ground(x,z),a=atan2(-x,20-z)+.5*sin(i*2.3)
@@ -110,7 +109,7 @@ export function papercraft(kit){
    add(new T.SphereGeometry(.12,10,8),pin,x+sin(a)*.42,y+3.2,z+cos(a)*.42)
    face.push([x+sin(a)*.12,y+3.2,z+cos(a)*.12,a])
  })
- const wheels=new T.InstancedMesh(sails(),seeThrough(mat(0xffffff,{side:T.DoubleSide,roughness:.65,vertexColors:true})),face.length),o=new T.Object3D()
+ const wheels=new T.InstancedMesh(sails(),mat(0xffffff,{side:T.DoubleSide,roughness:.65,vertexColors:true}),face.length),o=new T.Object3D()
  o.rotation.order='YXZ';wheels.castShadow=true;wheels.frustumCulled=false;scene.add(wheels)
  face.forEach((_,i)=>wheels.setColorAt(i,new T.Color(colors[i%colors.length])))
 
