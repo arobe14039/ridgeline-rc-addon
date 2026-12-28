@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.118.0
+
+**A toaster pops up in the Kitchen.**
+
+- A teal toaster stands between the flour hills and the potatoes. Its lever goes down, the slots glow, and two slices jump out. Everyone in a room sees it at the same moment.
+- The clock on the kitchen wall shows your real time.
+- Labels on food boxes stay sharp on Low and Medium with the new memory-saving pictures.
+
 ## 1.117.1
 
 **Better for two on one keyboard, and for looking around on touch screens.**
