@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.220.0
+
+**Red Rock Pass opens up to the east: Geyser Basin and the Copperhead track.**
+
+- Two canyon passes lead into new land. Follow the wash east through the stone arch, or go round the bend at the end of the rally valley.
+- The Copperhead is a new time trials track, about a sixth longer than the Red Rock Rally. It crosses itself: over a timber bridge first, then through the canyon under it. It has its own best times, ghosts, leaderboard, pin and starting point in the Drive menu.
+- Geysers splutter, then blow. Wait on top of one and it throws your truck up.
+- The Prism is a hot spring in all the colors of the rainbow. Last Drop is a roadside filling station with a turning sign, and the oil pumps in the north nod all day.
+- Wheels and bumpers now meet the drawn branches of the quiver trees everywhere on Red Rock Pass, with fewer invisible gaps than before.
+- The Red Rock Rally, all trials, runways and saved times stay as they were.
+
 ## 1.219.0
 
 **Kitchen shortcut: no more pull at its entrance**
