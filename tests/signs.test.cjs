@@ -22,7 +22,8 @@ const assert=require('node:assert/strict')
 window.ready=wanted=>{frame(last+1000/60);return !!debris&&!joining&&course===wanted}
 // Not signs: alphabet blocks touch each other, newspaper covers the paper
 // hills, and printed products have rims, handles, wires, fuzz or neighbors.
-const lettered=words=>words?.some(w=>/[A-Z]{3}/i.test(w))&&!['THE DAILY RC','Fizz','LiPo','RIDGE CELL','YARD & DECK','PVC','BIRDIE','COURT 2','Polar King'].some(w=>words.join(' ').includes(w))&&words
+// Skewers hold up the plain backs of the kitchen placards, clear of the stamp.
+const lettered=words=>words?.some(w=>/[A-Z]{3}/i.test(w))&&!['THE DAILY RC','Fizz','LiPo','RIDGE CELL','YARD & DECK','PVC','BIRDIE','COURT 2','Polar King','RC-0117'].some(w=>words.join(' ').includes(w))&&words
 window.inspect=()=>{
  const own=new Set([car.root??car,...rigs.keys()]),faces=[],cells=new Map(),SIZE=2,DEPTH=.35
  const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),n=new T.Vector3(),m=new T.Matrix4()

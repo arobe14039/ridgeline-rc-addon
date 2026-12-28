@@ -1,12 +1,5 @@
 # Changelog
 
-## 1.113.1
-
-**Works again on older TVs, iPhones and browsers.**
-
-- The Jeeps, the Subaru, Tall Order and parts of the Playroom could stop the game in browsers from before 2023, such as those in 2022 TVs, iPhones on iOS 15 and older versions of Firefox. All vehicles and courses now load there.
-- In the same browsers, split screen fills the height of the screen, the steering wheel keeps its size and messages no longer cover the trial clock.
-
 ## 1.113.0
 
 **The Kitchen gets homemade cardboard jumps and paper windmills.**
