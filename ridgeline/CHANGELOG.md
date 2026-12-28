@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.233.0
+
+- Games Room: the cloth snake's tail and neck are closed and round, where you could look into the cloth before.
+
 ## 1.232.0
 
 **Kitchen Grand Prix comes to life, round two**
