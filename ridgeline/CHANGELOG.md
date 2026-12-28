@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.239.0
+## 1.240.0
 
 **Every menu redesigned around the controller**
 
@@ -14,6 +14,11 @@
 - Time trials are listed by the name of their track.
 - Credits, Terms and Privacy open inside the game with a controller.
 - In Chrome and Edge the first controller press can start the sound. Firefox and Safari still need one click or key press.
+
+## 1.239.0
+
+- Backyard Supercross: the speed pad in the Veg Patch shortcut is gone. Bring your own boost: about a second quicker with one, more than two seconds slower without.
+
 
 ## 1.238.0
 
