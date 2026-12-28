@@ -6,6 +6,12 @@
 - Red Rock Pass: the leaning quiver trees stop you at the trunk you see, not beside it.
 - Bumpers of the Summit, Tall Order, Cragjack, Skitter, MG Midget and Gymkhana Subaru touch things where they are drawn.
 
+## 1.199.1
+
+- Groundwork for larger maps: offroad trials can now use conveyor belts,
+  turntables, travelling platforms, shaking plates, nodding beams and turning
+  drums. They carry every vehicle that stands on them.
+
 ## 1.199.0
 
 **Garden things in the Backyard rebuilt by hand.**
