@@ -2,12 +2,12 @@
 // out of the way of the lanes, the runway, the rings and the winch points.
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {cartonJumps,giants,stations,labHeight,labRegion} from '../ridgeline/app/lab.js'
-import {solids} from '../ridgeline/app/props.js'
+import {cartonJumps,giants,stations,labHeight,labRegion,washboard,quarter,quarterTop,tunnel,cones,createTrap} from '../ridgeline/app/lab.js'
+import {solids,debris} from '../ridgeline/app/props.js'
 import {anchors} from '../ridgeline/app/shared.js'
 import {flights,runways,RUNWAY} from '../ridgeline/app/rings.js'
 import {Crawler} from '../ridgeline/app/physics.js'
-import {fleet} from '../ridgeline/app/models.js'
+import {fleet,vehicles} from '../ridgeline/app/models.js'
 import {tune} from '../ridgeline/app/tuning.js'
 const {abs,max,min,hypot}=Math
 const posts=solids(3,labHeight),jumpGap=(j,x,z)=>max(abs(x-j.x)-j.w/2,z-j.z,j.z-j.line.at(-1)[0]-z)
@@ -38,4 +38,48 @@ test('the cardboard jumps can be driven both ways and are clear of everything',(
      assert.ok((turn?car.p.z>=end:car.p.z<=end)&&least>.5,model.id+' on the jump at '+x)
    }
  }
+})
+
+const land=vehicles.filter(m=>!m.bike&&!['heli','plane'].includes(m.body)),up=car=>1-2*(car.q.x**2+car.q.z**2)
+test('every land vehicle crosses the washboard, drives through the carton and up the quarter pipe',()=>{
+ for(const model of land){
+   for(const [x,z,to] of [[washboard.x,washboard.z+5,washboard.z-washboard.count*washboard.step-3],[tunnel.x,tunnel.z+tunnel.long/2+6,tunnel.z-tunnel.long/2-3]]){
+     const car=new Crawler(labHeight,tune(model,[]));car.reset(x,z,0);let least=1
+     for(let i=0;i<30*180&&car.p.z>to;i++){car.step(.7,0);least=min(least,up(car));if(x===tunnel.x)assert.ok(car.p.y<3,model.id+' thrown on the lid')}
+     assert.ok(car.p.z<=to&&least>.6,model.id+' stuck at '+car.p.x.toFixed(1)+', '+car.p.z.toFixed(1))
+   }
+   const car=new Crawler(labHeight,tune(model,[]));car.reset(31,quarter.z-14,Math.PI);let high=0
+   for(let i=0;i<9*180&&high<2.5;i++){car.step(car.p.z>quarter.z+quarter.run?0:.9,0);high=max(high,car.p.y)}
+   assert.ok(high>2,model.id+' got no higher than '+high)
+ }
+ assert.ok(quarterTop>4&&quarterTop<4.3)
+ assert.equal(labHeight(tunnel.x,tunnel.z,.6),0);assert.equal(labHeight(tunnel.x,tunnel.z),tunnel.h);assert.ok(labHeight.roof(tunnel.x,tunnel.z,.6)<tunnel.h)
+})
+test('the test gear and the loose things leave each other, the strip, the rings and the winch points alone',()=>{
+ const areas=[['washboard',washboard.x-4,washboard.x+4,washboard.z-32,washboard.z+1,1],['quarter pipe',quarter.x0,quarter.x1,quarter.z,quarter.back,quarterTop],['carton',tunnel.x-tunnel.half-1.4,tunnel.x+tunnel.half+1,tunnel.z-tunnel.long/2,tunnel.z+tunnel.long/2,tunnel.h+1.6]]
+ const away=([,x0,x1,z0,z1],x,z)=>hypot(max(0,x0-x,x-x1),max(0,z0-z,z-z1))
+ for(const a of areas){
+   for(const [u,v] of anchors[3])assert.ok(away(a,u,v)>2,a[0]);for(const p of posts)assert.ok(away(a,p.x,p.z)>p.r+.5,a[0]+' by a post at '+p.x+', '+p.z)
+   for(const o of debris[3])assert.ok(away(a,o.x,o.z)>1.2,a[0]+' by a '+o.kind+' at '+o.x+', '+o.z)
+   for(const f of flights.filter(f=>f.course===3))for(const [x,y,z] of f.path)assert.ok(hypot(away(a,x,z),max(0,y-a[5]))>2.4,a[0]+' under '+f.name)
+   for(let x=a[1];x<=a[2];x+=1)for(let z=a[3];z<=a[4];z+=1)assert.ok(!onStrip(x,z,1),a[0]+' on the strip')
+ }
+ for(const o of debris[3]){
+   assert.ok(max(abs(o.x),abs(o.z))<59.5);assert.ok(labHeight(o.x,o.z)===0&&!onStrip(o.x,o.z,1.5))
+   for(const p of posts)assert.ok(hypot(p.x-o.x,p.z-o.z)>p.r+1.2,o.kind+' by a post');for(const [name,x,z] of stations)assert.ok(hypot(x-o.x,z-o.z)>3.4,o.kind+' at the start of '+name)
+   for(const [,u] of stations.slice(0,6))assert.ok(abs(o.x-u)>5||o.z>(u===8?35:0)||o.z<-54,o.kind+' on a lane')
+ }
+ for(const [name,x,z] of stations)if(['Washboard','Quarter pipe','Box tunnel','Slalom'].includes(name))assert.equal(labRegion(x,z)[0],name)
+ for(const [x,z] of cones)assert.equal(labRegion(x,z)[0],'Slalom')
+})
+test('the speed board reads the speed over the line and the way to a stop',()=>{
+ const trap=createTrap(),dt=1/60;let z=20,v=9
+ for(;z>-9.4;){z-=v*dt;trap.step(dt,8,z)}
+ assert.equal(trap.shown.mode,'live');assert.ok(abs(trap.shown.speed-9)<.1)
+ for(let i=0;i<600;i++){v=max(0,v-6*dt);z-=v*dt;trap.step(dt,8,z)}
+ assert.equal(trap.shown.mode,'done');assert.ok(abs(trap.shown.speed-9)<.4);assert.ok(abs(trap.shown.stop-(-10-z))<1e-9&&trap.shown.stop>5&&trap.shown.stop<8)
+ // A reset elsewhere leaves the result up; the next run replaces it.
+ trap.step(dt,-40,40);assert.equal(trap.shown.mode,'done')
+ trap.step(dt,8,20);for(z=20;z>0;z-=.1)trap.step(dt,8,z);assert.equal(trap.shown.mode,'live')
+ for(z=0;z>-60;z-=.15)trap.step(dt,8,z);assert.equal(trap.shown.mode,'missed')
 })

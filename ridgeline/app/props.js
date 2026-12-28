@@ -1,7 +1,7 @@
 // Things on the courses that are not part of the ground: posts that stop a
 // vehicle, markers that bend, and loose objects that get knocked about.
 // Data and contact maths only. debris.js moves and draws the loose ones.
-import {giants as workbench} from './lab.js'
+import {giants as workbench,cones as slalom,labPosts} from './lab.js'
 import {runSpans,lodgers,garage} from './playthings.js'
 import {archPosts} from './landmarks.js'
 import {noseOf,tailOf} from './tuning.js'
@@ -101,7 +101,16 @@ const rally=[]
    for(const t of [.2,.5,.8])put(at(t),side*5.7,(x,z)=>[cone(x,z,1,'cone')])
  }
 }
-export const debris=[rally,kitchen,playroom,[],yardDebris,...raceCourses.slice(5).map(c=>c.loose)]
+// The Proving Ground: cones to weave through, stacks of tires, a pyramid of small
+// paint pots, a pile of foam blocks and three balls.
+const bench=[
+ ...slalom.map(([x,z])=>cone(x,z,1.5,'bigcone')),
+ ...[[-57,-56.5],[-56.6,54],[-52.8,55.6],[10.6,56],[50.4,56.8],[57.4,-57]].flatMap(([x,z],s)=>Array.from({length:4-s%2},(_,k)=>({kind:'slick',x,z,lift:.46+k*.92,tint:(s+k)%4?0:1,turn:k*1.3,mass:.2,core:.9,friction:.9,shapes:[['cylinder',[.45,1.25],[0,0,0]]]}))),
+ ...[3,2,1].flatMap((n,k)=>Array.from({length:n},(_,i)=>({kind:'pot',x:43.6+(i-(n-1)/2)*1.72,z:0,lift:k*1.42,tint:(i+k*2)%4,turn:i+k,mass:.14,core:.5,friction:.6,shapes:[['cylinder',[.7,.8],[0,.71,0]]]}))),
+ ...[3,2,1].flatMap((n,k)=>Array.from({length:n},(_,i)=>({kind:'foam',x:-35+(i-(n-1)/2)*2.3,z:20,lift:1.05+k*2.1,tint:(i*2+k)%4,turn:(i-k)*.06,mass:.1,core:.9,friction:.9,shapes:[['box',[1.05,1.05,1.05],[0,0,0]]]}))),
+ ...[[-1.6,24],[.8,27.4],[-4,29]].map(([x,z],i)=>({kind:'ball',x,z,lift:1,tint:i,mass:.1,core:.6,friction:.5,shapes:[['sphere',[1],[0,0,0]]]}))
+]
+export const debris=[rally,kitchen,playroom,bench,yardDebris,...raceCourses.slice(5).map(c=>c.loose)]
 
 // ---- Fixed posts --------------------------------------------------------------
 // Trestle legs under one run of track: every tenth frame, both sides, wherever
@@ -148,7 +157,7 @@ export function solids(course,ground,extra=[]){
  if(course===0)for(const post of rallyPosts)stand(...post)
  if(course===0)for(const post of archPosts)span(...post)
  if(course===4)for(const post of yardPosts)stand(...post)
- if(course===3)for(const [,x,z,r,h] of workbench)stand(x,z,r,h)
+ if(course===3){for(const [,x,z,r,h] of workbench)stand(x,z,r,h);for(const post of labPosts)stand(...post)}
  if(course===1){
    for(const post of offroadPosts)stand(...post)
    for(const [x,z] of windmills){stand(x,z,.55,.95);stand(x,z,.08,3.4)}
