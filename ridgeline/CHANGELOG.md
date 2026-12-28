@@ -1,12 +1,33 @@
 # Changelog
 
-## 0.0.1
+## 1.135.1
 
 **Fences and walls you can bump into.**
 
 - The Backyard's fence and the furniture round the Playroom are solid. Driving into them no longer puts you back on the course.
 - A ball that already lies in the soccer net does not count as a new goal when somebody nudges it.
 - Two players on one screen share the soccer board, and it switches between feet and meters with your setting.
+
+## 1.135.0
+
+**Items for the Flight Cup.**
+
+- Mystery boxes now hang from balloons along every flight race. Planes get eight items: Turbo LiPo, Nitro Can, Bubble Wrap, Mega Magnet, Air Horn, Shrink Zapper, and two of their own.
+- New: the Paper Dart chases the plane ahead and rolls it over. Party Balloons hang in the air behind you, or fly ahead, and shake whoever hits them.
+- Computer pilots use items too, and the good ones steer around balloons. A hit costs a plane speed but never brings it down. The host can switch the boxes off as before.
+- A paper windmill stood in the way of take-off on the Kitchen's runway, and half the planes in the Flight Cup crashed into it. It has moved.
+- The plane behind you no longer blocks your view.
+
+## 1.134.0
+
+**Fairer restarts in the offroad trials.**
+
+- After a fault you start a little behind the flags, no longer with your front wheels already in the next obstacle. Every vehicle now gets on from every checkpoint. On Devil's Ladder the Jeep Rubicon could be stuck for good.
+- The Widowmaker: the block step no longer flips the dirt bike every time at normal speed. Timber Yard, Frame Twister and Toy Box Trail each have an obstacle or two made fairer.
+- Prospector's Trail: the beam of the mine lift is higher and no longer blocks the camera.
+- Hard landings kick up dust, on every course.
+- The loose pumpkins in the Backyard no longer hover above the ground.
+- Best times start over in the trials whose obstacles changed.
 
 ## 1.133.0
 

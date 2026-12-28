@@ -55,12 +55,14 @@ function leaf(){
  return mergeGeometries([g.toNonIndexed(),stalk.toNonIndexed()])
 }
 // A loose one for debris.js: skin and stem around its own middle.
+// Taller than the big ones: it rolls as a ball, so a flat one would hang in the air.
 let small
+const UP=.97/FLAT
 export function pumpkin(mat,r,color){
  small??=mat(0xffffff,{vertexColors:true,roughness:.5})
  const own=new T.Color(color),body=skin(44,18),c=body.attributes.color
  for(let i=0;i<c.count;i++)c.setXYZ(i,c.getX(i)*own.r,c.getY(i)*own.g,c.getZ(i)*own.b)
- return [body,stem()].map(g=>({geometry:g.scale(r,r,r),material:small}))
+ return [body,stem()].map(g=>({geometry:g.scale(r,r*UP,r),material:small}))
 }
 export const peel=[0xe8711c,0xf08a24,0xd95f18,0xf3e3bd,0x6f8f5a]
 export function patch({scene,mat,pumpkins,vines,leaves,ground}){
