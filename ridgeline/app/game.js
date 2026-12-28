@@ -153,7 +153,7 @@ setInterval(()=>{if(!document.hidden)sentinel.mark(preset)},60000)
 const $=id=>document.getElementById(id),desert=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.05,350),gl=new T.WebGLRenderer({antialias:!quality.simple,alpha:true,powerPreference:'high-performance'})
 gl.toneMapping=T.CustomToneMapping
 const pipeline=createPipeline(gl,cam),sunTint=new T.Color(1,.72,.42)
-let scene=desert,course=0,revision=-1,host=null,places,extent,unit,mapZ
+let scene=desert,course=0,revision=-1,host=null,places,extent,unit,mapX,mapZ
 const courses=['Red Rock Pass','Kitchen Workshop','Playroom Speedway','Proving Ground','The Backyard',...raceCourses.slice(5).map(c=>c.title)]
 function region(x,z){
  return course>4?raceCourses[course].regionAt(x,z):course===4?yardRegion(x,z):course===3?labRegion(x,z):course===2?playRegion(x,z):course?tableRegion(x,z):rockRegion(x,z)
@@ -459,6 +459,8 @@ function loadCourse(index){
  if(runways[index].length)fields[index]??=buildAirfield(scene,index,course?stages[course].height:rockHeight)
  loadProps(index)
  places=[rockPlaces,tablePlaces,playPlaces,stations,yardPlaces][course]??raceCourses[course].places
+ // The middle of the course, for the ones that are not built round 0, 0.
+ mapX=[0,0,0,0,0][index]??raceCourses[index].layout.chart.x??0
  mapZ=index>4?raceCourses[index].layout.chart.z:index===1?tableCenter:index?0:(south-rockExtent)/2
  extent=[(south+rockExtent)/2,tableDepth/2+4,roomWidth/2+3,64,yardExtent][course]??raceCourses[course].layout.chart.extent
  unit=extent/360
@@ -1670,11 +1672,11 @@ function chartTerrain(){
 const row=new Float64Array(cells+1)
 for(let j=0;j<cells;j++){
  const v=j*unit-extent+mapZ
- let east=chartHeight(-extent,v)
+ let east=chartHeight(mapX-extent,v)
  for(let i=0;i<cells;i++){
- const u=i*unit-extent,h=east,north=j?row[i]:chartHeight(u,v-unit)
+ const u=i*unit-extent+mapX,h=east,north=j?row[i]:chartHeight(u,v-unit)
  row[i]=h
- east=chartHeight((i+1)*unit-extent,v)
+ east=chartHeight((i+1)*unit-extent+mapX,v)
  const light=max(.34,min(1.35,.84+1.1*(east-north)))
  const contour=floor(h/2)!==floor(east/2)||floor(h/2)!==floor(north/2)
  const shade=(contour?.71:1)*light
@@ -1746,11 +1748,11 @@ function drawMap(){
  // free spot round its place, and the small second line goes when it is tight.
  const pixel=1/fit,small=classList.contains('short')?.8:1,title=.98*small*rem*pixel,sub=.8*small*rem*pixel,taken=[]
  large.textAlign='center';large.lineJoin='round';large.strokeStyle='#1b1512';large.lineWidth=4*pixel
- for(const {course:c,gates:[g]} of events)if(c===course){const u=360+g.x/unit,v=360+(g.z-mapZ)/unit,r=5*pixel;taken.push([u-r,v-r,u+r,v+r])}
+ for(const {course:c,gates:[g]} of events)if(c===course){const u=360+(g.x-mapX)/unit,v=360+(g.z-mapZ)/unit,r=5*pixel;taken.push([u-r,v-r,u+r,v+r])}
  // Nor does a name hide under your own arrow.
- {const u=360+x/unit,v=360+(z-mapZ)/unit,r=17*pixel;taken.push([u-r,v-r,u+r,v+r])}
+ {const u=360+(x-mapX)/unit,v=360+(z-mapZ)/unit,r=17*pixel;taken.push([u-r,v-r,u+r,v+r])}
  for(const [name,u,v,feature] of places){
-  const px=360+u/unit,py=360+(v-mapZ)/unit
+  const px=360+(u-mapX)/unit,py=360+(v-mapZ)/unit
   large.font=title+'px B';const w=large.measureText(name).width
   large.font=sub+'px A';const w2=large.measureText(feature).width
   let best=null
@@ -1770,12 +1772,12 @@ function drawMap(){
   }
  }
  const dot=pixel*1.15
- for(const o of others.values())marker(large,360+o.X/unit,360+(o.Z-mapZ)/unit,'#52e2ff',7*dot)
+ for(const o of others.values())marker(large,360+(o.X-mapX)/unit,360+(o.Z-mapZ)/unit,'#52e2ff',7*dot)
  large.fillStyle='#ffffffd0'
- for(const r of runways[course]){large.save();large.translate(360+r.x/unit,360+(r.z-mapZ)/unit);large.rotate(-r.a);large.fillRect(-RUNWAY.width/4/unit,-RUNWAY.length/2/unit,RUNWAY.width/2/unit,RUNWAY.length/unit);large.restore()}
- for(const {course:c,gates:[g]} of events)if(c===course)marker(large,360+g.x/unit,360+(g.z-mapZ)/unit,'#ff893e',5*dot)
+ for(const r of runways[course]){large.save();large.translate(360+(r.x-mapX)/unit,360+(r.z-mapZ)/unit);large.rotate(-r.a);large.fillRect(-RUNWAY.width/4/unit,-RUNWAY.length/2/unit,RUNWAY.width/2/unit,RUNWAY.length/unit);large.restore()}
+ for(const {course:c,gates:[g]} of events)if(c===course)marker(large,360+(g.x-mapX)/unit,360+(g.z-mapZ)/unit,'#ff893e',5*dot)
  for(const nut of treasure.marks){
-  const u=360+nut.x/unit,v=360+(nut.z-mapZ)/unit
+  const u=360+(nut.x-mapX)/unit,v=360+(nut.z-mapZ)/unit
   large.beginPath()
   if(nut.found){
    for(const [r,way] of [[7,1],[2.8,-1]]){for(let k=0;k<6;k++)large[k?'lineTo':'moveTo'](u+r*dot*sin(k*way*PI/3),v+r*dot*cos(k*way*PI/3));large.closePath()}
@@ -1784,7 +1786,7 @@ function drawMap(){
  }
  $('nutCount').textContent=treasure.count+' of '+treasure.total
  $('nutKey').hidden=!treasure.total
- vehicleArrow(large,360+x/unit,360+(z-mapZ)/unit,-a,dot)
+ vehicleArrow(large,360+(x-mapX)/unit,360+(z-mapZ)/unit,-a,dot)
 }
 function toggleMap(){
  if(atlas.open){atlas.close();return}
@@ -1804,7 +1806,7 @@ function hud(){
  }else{$('leanLabel').textContent='TILT';$('tilt').textContent=lean+'°'}
  $('lean').classList.toggle('warn',lean>=22&&!car.fly)
  m.clearRect(0,0,320,320);m.save();m.translate(160,160);m.rotate(a);m.scale(course?4:5,course?4:5);m.translate(-x,-z)
- m.drawImage(chart,-extent,mapZ-extent,extent*2,extent*2)
+ m.drawImage(chart,mapX-extent,mapZ-extent,extent*2,extent*2)
  marker(m,0,0,'#ff9a36',course?.68:1.32)
  for(const o of others.values())marker(m,o.X,o.Z,'#52e2ff',1.12)
  m.fillStyle='#ffffffd0'

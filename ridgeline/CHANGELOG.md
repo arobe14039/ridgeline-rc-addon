@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.195.1
+
+**Getting ready for larger maps.** Nothing changes in the game yet.
+
+- The map can be drawn for a course that reaches further to one side than to the other.
+- Course edges can be uneven, and a course can have solid walls inside with gaps to drive through.
+
 ## 1.195.0
 
 **Races: a longer climb to top speed, and parts you can feel.**
