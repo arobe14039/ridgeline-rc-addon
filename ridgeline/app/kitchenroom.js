@@ -16,7 +16,8 @@ export function pendants({x0,x1,z0,z1}){
 // counter: {x0,x1,z0,z1} of the worktop the course is on. Returns update(time).
 export function kitchenRoom(scene,counter,{margin=82}={}){
  const x0=counter.x0-margin,x1=counter.x1+margin,z0=counter.z0-margin,z1=counter.z1+margin,mx=(x0+x1)/2,mz=(z0+z1)/2
- const {rand,pick,lamps,panes,put,box,rod,turned,lamp,side,middle,finish,cup,bowl,plates,jar,books,plant,frame,plain,tiles,windowAt,track}=roomKit({x0,x1,z0,z1,FLOOR,TOP})
+ let clock=new T.Vector3()
+ const {rand,pick,lamps,panes,put,box,rod,turned,lamp,spot,side,middle,finish,cup,bowl,plates,jar,books,plant,frame,plain,tiles,windowAt,track}=roomKit({x0,x1,z0,z1,FLOOR,TOP})
  // A framed door or drawer front with a cup handle or knob.
  function front(u,y,w,a,b,{color=olive,drawer=false,glass=false,hinge=1}={}){
    const t=min(3,a*.2)
@@ -157,7 +158,8 @@ export function kitchenRoom(scene,counter,{margin=82}={}){
    for(const s of [-1,1])box(cream,PLAIN,door+s*17,8,1,4,72,3.4,.6);box(cream,PLAIN,door,45,1.2,40,4.4,4,.7);box(0xb9552f,PLAIN,door,8,.4,30.4,70,1.6)
    for(const [y,b] of [[26,26],[-9,30]])for(const s of [-1,1]){box(0x7d3519,PLAIN,door+s*7,y,1.4,11.4,b,.5);box(0xc8623a,PLAIN,door+s*7,y,1.6,9.6,b-2,.7,.3)}
    turned(copper,METAL,[[0,0],[.8,0],[.7,1.6],[1.7,2.4],[1.6,3.8],[0,4.3]],door+12.6,7,1.2,14,PI/2)
-   // Clock.
+   // Clock. Its hands are drawn below, since they move.
+   clock=spot(door-32,42,3.3)
    rod(walnut,UPRIGHT,door-32,42,1.4,9.4,2.6,PI/2);rod(cream,PLAIN,door-32,42,2.6,8,1,PI/2);for(let i=0;i<12;i++)box(iron,PLAIN,door-32+6.6*sin(i*PI/6),42+6.6*cos(i*PI/6),3.2,i%3?.4:.8,1.7,.2,0,0,0,-i*PI/6)
    if(door-44>-e+6){const u=(door-20-e)/2-6;frame(u,14,1,24,17,(x,y,w)=>{box(0xe8a04a,PLAIN,x,y,w,22,15,.1);put(new T.CircleGeometry(4,24),0xfff0c0,PLAIN,x+4,y+1,w+.1);box(teal,PLAIN,x,y-5,w+.12,22,5,.1);put(new T.CircleGeometry(6,3,PI/2),oliveDark,PLAIN,x-5,y-1,w+.2)})}
  })
@@ -210,5 +212,9 @@ export function kitchenRoom(scene,counter,{margin=82}={}){
  }
  })
 
- return finish(scene,{sun:[-1,.13,-.42],windows:['x',x0]})
+ const update=finish(scene,{sun:[-1,.13,-.42],windows:['x',x0]})
+ const ink=new T.MeshBasicMaterial({color:0x33283a}),hands=[[5,.9,60],[7,.55,1]].map(([l,w],i)=>{const o=new T.Mesh(new T.BoxGeometry(w,l,.2).translate(0,l*.4,i*.25),ink);o.position.copy(clock);o.rotation.set(0,-PI/2,0,'YXZ');scene.add(o);return o})
+ const tell=()=>{const d=new Date(),m=d.getMinutes()+d.getSeconds()/60;hands[0].rotation.z=-(d.getHours()%12+m/60)*PI/6;hands[1].rotation.z=-m*PI/30}
+ let told=0;tell()
+ return t=>{if(t-told>1){told=t;tell()}update(t)}
 }

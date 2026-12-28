@@ -129,6 +129,8 @@ export function roomKit({x0,x1,z0,z1,FLOOR,TOP,wallColor=0x9cb0b2,wallKind=PLAIN
  const rod=(color,stuff,u,y,w,r,h,rx=0,ry=0,rz=0,top=r)=>put(new T.CylinderGeometry(top,r,h,12),color,stuff,u,y,w,rx,ry,rz)
  const turned=(color,stuff,points,u,y,w,k=20,rx=0,ry=0,rz=0)=>put(new T.LatheGeometry(points.map(p=>new T.Vector2(...p)),k),color,stuff,u,y,w,rx,ry,rz)
  const lamp=(u,y,w,color=0xffb560,strength=1)=>{const p=new T.Vector3(u,y,w).applyMatrix4(wall);lamps.push([p,new T.Color(color).multiplyScalar(strength)])}
+ // Where a place on this wall is in the room, for things that move.
+ const spot=(u,y,w)=>new T.Vector3(u,y,w).applyMatrix4(wall)
  // Start a wall that faces into the room. Its middle is u=0.
  function side(x,z,turn,build){
    list=[];wall=new T.Matrix4().makeRotationY(turn).setPosition(x,0,z);build();walls.push(mergeGeometries(list));list=[];wall=new T.Matrix4()
@@ -210,5 +212,5 @@ export function roomKit({x0,x1,z0,z1,FLOOR,TOP,wallColor=0x9cb0b2,wallKind=PLAIN
  for(const g of walls){const o=new T.Mesh(g,material);o.name='room';o.matrixAutoUpdate=false;scene.add(o)}
  return t=>{time.value=t}
  }
- return {rand,pick,lamps,panes,put,box,rod,turned,lamp,side,middle,finish,cup,bowl,plates,jar,books,plant,frame,plain,tiles,windowAt,track}
+ return {rand,pick,lamps,panes,put,box,rod,turned,lamp,spot,side,middle,finish,cup,bowl,plates,jar,books,plant,frame,plain,tiles,windowAt,track}
 }

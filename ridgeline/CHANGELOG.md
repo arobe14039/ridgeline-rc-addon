@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.118.0
+## 1.119.0
 
 **The Playroom is a real room now, in the same handmade look as the Kitchen and the Backyard.**
 
@@ -10,6 +10,14 @@
 - Four homemade cardboard jumps with blue tape and yellow arrows, two on the east side, one in the west and one in front of the door. They are not part of any timed race.
 - Two toy planes circle under the ceiling, and the wooden train has a proper engine.
 - Fixed: the headboard of the bed used to float at the far wall. It is on the bed now, and solid.
+
+## 1.118.0
+
+**A toaster pops up in the Kitchen.**
+
+- A teal toaster stands between the flour hills and the potatoes. Its lever goes down, the slots glow, and two slices jump out. Everyone in a room sees it at the same moment.
+- The clock on the kitchen wall shows your real time.
+- Labels on food boxes stay sharp on Low and Medium with the new memory-saving pictures.
 
 ## 1.117.1
 
