@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.140.1
+
+**The Kitchen is lighter to draw.**
+
+- The room around the counter and the winch anchors on every course are drawn in far fewer steps: about 30 percent fewer in the Kitchen's busiest view on Low, and over 20 percent fewer on Medium. It looks the same.
+
 ## 1.140.0
 
 **The Backyard has sounds of its own.**
