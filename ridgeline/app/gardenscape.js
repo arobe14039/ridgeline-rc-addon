@@ -13,6 +13,7 @@ import {whenScanned,stand,loose as scanned,leafy} from './scans.js'
 import {airClock} from './clutter.js'
 import {trafficCone} from './pantry.js'
 import {trackKit} from './trackkit.js'
+import {stumpOf,castle,compost} from './gardenprops.js'
 import {layout,sections,sectionAt,stump} from './gardenprix.js'
 const {abs,min,max,sin,cos,hypot,PI,floor,round,sqrt,atan2,exp}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),ease=x=>clamp(x)**2*(3-2*clamp(x))
@@ -506,7 +507,7 @@ function landmarks({kit,place,timber,board,log,bark,earth,sand,moving}){
    }
    for(let u=-w/2;u<=w/2;u+=3)claim(...at(u,3.2*rows/2),3.2*rows/2)
  }
- stands(-46,1,30);stands(26,1,30);stands(470,1,24,3,.6);stands(340,-1,12,2,1.4);stands(118,1,14,2,1);stands(236,-1,12,2,1);stands(596,1,14,2,1)
+ stands(-46,1,30);stands(26,1,30);stands(470,1,24,3,.6);stands(340,-1,12,2,1.4);stands(118,1,14,2,1);stands(236,-1,12,2,1);stands(560,1,14,2,1)
  // They hop when somebody comes past.
  const crew=[]
  whenScanned(()=>{
@@ -523,7 +524,7 @@ function landmarks({kit,place,timber,board,log,bark,earth,sand,moving}){
  })
 
  // ---- The stump in the middle of the road
- {const mid=(stump.from+stump.to)/2,s=beside(mid);place('stump',s.x,s.z,12.4,s.turn+.3,0,{y:level(s.p,0)-.3});for(const [d,o,k] of [[-6.4,-1.8,3.4],[-6,2.1,3],[6.4,.6,3.4]]){const v=beside(mid+d,o);place('weed',v.x,v.z,k,o,0,{y:level(v.p,o)-.05})}
+ {const mid=(stump.from+stump.to)/2,s=beside(mid);stumpOf({kit,scene,s,y:level(s.p,0),long:stump.to-stump.from+7,half:3.9,moving});for(const [d,o,k] of [[-9.2,-1.8,2.6],[9.3,.8,2.8]]){const v=beside(mid+d,o);place('weed',v.x,v.z,k,o,0,{y:level(v.p,o)-.05})}
   const arrow=paint(256,256,(c,w,h)=>{c.fillStyle='#ffc21a';c.fillRect(0,0,w,h);c.fillStyle='#17191c';c.beginPath();c.moveTo(128,226);c.lineTo(20,110);c.lineTo(86,110);c.lineTo(86,30);c.lineTo(170,30);c.lineTo(170,110);c.lineTo(236,110);c.fill();c.lineWidth=14;c.strokeStyle='#17191c';c.strokeRect(7,7,w-14,h-14)}),sign=mat(0xffffff,{map:arrow,roughness:.6})
   for(const k of [-1,1]){const v=beside(stump.from-3.6,k*1.5),y=level(v.p,0);box(timber[0],v.x,y+1.2,v.z,.22,2.4,.22);add(new T.BoxGeometry(2.1,2.1,.14).rotateZ(PI/4),board[0],v.x,y+2.6,v.z,0,v.turn);add(new T.PlaneGeometry(1.95,1.95).rotateZ(k*PI/4),sign,v.x+sin(v.turn)*.09,y+2.6,v.z+cos(v.turn)*.09,0,v.turn)}}
 
@@ -531,6 +532,9 @@ function landmarks({kit,place,timber,board,log,bark,earth,sand,moving}){
  const inside=(d,by)=>{const {p}=beside(d),s=p.turn>0?1:-1;return beside(d,s*((s>0?p.right:p.left)+by))}
  {const c=inside(116,8);place('compostUp',c.x+1,c.z-1,15,2.2,7);place('spade',c.x+13,c.z+3,24,.4,1,{sink:4.5,rz:.09});place('bucket',c.x+14,c.z-6,10,.5,4)
   const o=beside(118,-30);place('compost',-134,-54,18,1.2,8)}
+ // What a driver sees ahead in the two widest bends.
+ {const v=beside(101,22),y=terrain(v.x,v.z);claim(v.x,v.z,10);compost({kit,scene,x:v.x,z:v.z,y,turn:v.turn-PI/2,timber,moving})}
+ {const v=beside(590,27),y=terrain(v.x,v.z);claim(v.x,v.z,16);castle({kit,scene,x:v.x,z:v.z,y,turn:v.turn-PI/2,moving})}
  // ---- Sprinkler Turn
  const wet=inside(236,9),sy=terrain(wet.x,wet.z)
  place('sprinklerBody',wet.x,wet.z,4.4,.4,3)

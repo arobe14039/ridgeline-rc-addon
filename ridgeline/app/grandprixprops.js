@@ -3,7 +3,7 @@
 // `moving` takes functions that run every frame as (time, dt, x, z).
 import {soapFilm} from './simmer.js'
 import * as T from './node_modules/three/build/three.module.js'
-import {toCreasedNormals} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
+import {toCreasedNormals,mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {kitchen,toaster,beside,sectionAt} from './grandprix.js'
 const {abs,min,max,sin,cos,hypot,PI,floor,sqrt,atan2}=Math
@@ -150,6 +150,25 @@ export function sink({put,mat,add,cylinder,ring,lathe,chrome,claim,scene,time,sh
    })
    bubbles.instanceMatrix.needsUpdate=true
  })
+ // Foam has slopped over the edge all round the outside, a rack of plates drips beside it.
+ {
+   const foam=mat(0xf2f7fb,{roughness:.55,emissive:0x9fb4d8,emissiveIntensity:.16})
+   for(let d=226,i=0;d<280;d+=1.5,i++){
+     const k=.5+.5*sin(d*.42)*sin(d*.17+1);if(k<.34)continue
+     const w=at(d,0).p.right,q=at(d,w+2.7+1.1*sin(i*2.4)),y=kitchen.level(q.p,w),r=(.75+1.5*k)*(.8+.3*sin(i*5.1))
+     for(let j=0;j<7;j++){const g=j*2.4+i,o=j?r*(.5+.3*((j*.618)%1)):0,m=j?r*(.34+.24*((j*.37+i*.21)%1)):r*.8;add(new T.IcosahedronGeometry(m,j?2:3),foam,q.x+cos(g)*o,max(y,.2)+(j?r*(.15+.75*((j*.45+i*.3)%1)):r*.25),q.z+sin(g)*o)}
+   }
+   const v=at(240,23),X=v.x,Z=v.z,a=v.turn-PI/2+1.05,ux=cos(a),uz=-sin(a),wire=mat(0xdfe5e6,{metalness:.35,roughness:.3})
+   claim(X,Z,6)
+   const line=(...points)=>add(new T.TubeGeometry(curve(points),14,.16,6),wire)
+   for(const k of [-1,1])for(const h of [.6,2.6])line([X-ux*6.4+uz*k*2,h,Z-uz*6.4-ux*k*2],[X+uz*k*2,h,Z-ux*k*2],[X+ux*6.4+uz*k*2,h,Z+uz*6.4-ux*k*2])
+   const glaze=['#e8702a','#f2e6cf','#2f78c4','#f0b52e','#2f8f83','#d0432c'].map(c=>mat(c,{roughness:.28}))
+   for(let i=0;i<6;i++){
+     const u=-5+i*2,R=4.6-.5*(i%3),g=new T.LatheGeometry([[0,.1],[R*.6,.1],[R,.62],[R,.78],[R*.6,.3],[0,.3]].map(p=>new T.Vector2(...p)),44).rotateX(PI/2).rotateY(PI/2)
+     add(g,glaze[i],X+ux*u,R+.5,Z+uz*u,.0,a,.16)
+     for(const k of [-1,1])line([X+ux*(u-.5)+uz*k*2,.5,Z+uz*(u-.5)-ux*k*2],[X+ux*(u-.6)+uz*k*2.1,2,Z+uz*(u-.6)-ux*k*2.1],[X+ux*(u-.7)+uz*k*2,3.6,Z+uz*(u-.7)-ux*k*2])
+   }
+ }
  // The washing-up beside it.
  for(const [id,u,v,a,k,r] of [['k:soap',119.4,-52,.4,2.1,3],['k:cleaner',119,-66,-1.3,1.9,4],['l:sponge',118.6,-42,.3,2,3.6],['l:bluecloth',117.6,-26,.2,1.4,5],['k:duck',72,-92.5,2.8,1.25,5],['l:plate',88,-92,0,1.2,4.8],['l:blueplate',98.6,-92,1,1.2,4],['l:tealbowl',57,-92.4,0,1.5,3.6],['l:redbowl',46,-92,0,1,4.2],['k:kettle',33,-90,.6,1.25,6],['l:greencloth',110,-92,1.2,1.2,4.4]])put(id,u,v,a,k,r)
 }
@@ -187,7 +206,7 @@ export function tunnel({sets,mat,add,box,paint,claim,shade,scene,wood}){
 }
 
 // ---- The hob: a gas ring in the bend, and jets round the outside ------------------------------------------
-export function hob({put,mat,add,box,cylinder,claim,scene,time,sets,shade,iron}){
+export function hob({put,mat,add,box,cylinder,claim,scene,time,sets,shade,iron},moving){
  const x=-17,z=-38,black=mat(0x0c0e10,{metalness:.1,roughness:.12}),cast=mat(0x24272a,{metalness:.35,roughness:.62}),alloy=mat(0xa4a7a8,{metalness:.85,roughness:.4})
  box(black,x,1.05,z,15,2.1,29,.16);claim(x,z,6);claim(x,z+10,6);claim(x,z-9,6)
  const flame=(kind)=>new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{time},
@@ -208,8 +227,36 @@ export function hob({put,mat,add,box,cylinder,claim,scene,time,sets,shade,iron})
  const list=[]
  for(let d=464;d<518;d+=2.1){const p=at(d,0).p,o=p.right+2.5,q=at(d,o);list.push([q.x,kitchen.level(p,p.right)+.1,q.z,q.turn]);cylinder(cast,q.x,kitchen.level(p,p.right)-.1,q.z,.5,.6,12)}
  jets(list,1.7,3.6,1)
- const light=[]
- for(const [id,u,v,a,k,r] of [['k:pot',-64,-60,.4,1.5,7],['k:casserole',-61,-78,1.2,1.4,8],['h:brasspan',-41,-91,1.4,1.1,5],['h:kitchentools',7,-92.6,0,1.35,3.6],['l:mustard',-6,-93.4,.4,1.5,2.6],['l:sugar',14.6,-92.6,.5,1.6,2.8],['l:instant',-22,-93.6,.3,1.4,2.8]])put(id,u,v,a,k,r)
+ // Popcorn for the crowd: a tall pot at the far side of the bend, and it is just starting.
+ {
+   const v=at(497,25),X=v.x,Z=v.z,red=mat(0xc9402b,{roughness:.32}),cream=mat(0xf1e2c4,{roughness:.4}),corn=mat(0xffffff,{roughness:.7,vertexColors:true}),top=11.6
+   claim(X,Z,9)
+   cylinder(cast,X,.7,Z,6.2,1.4);cylinder(alloy,X,1.6,Z,4.6,.5)
+   add(new T.LatheGeometry([[0,2],[6.6,2],[7,2.5],[7,top],[7.3,top],[7.3,top+.4],[6.6,top+.4],[6.6,top-1],[0,top-1]].map(p=>new T.Vector2(...p)),52),red,X,0,Z)
+   add(new T.CylinderGeometry(7.06,7.06,2.6,52,1,true),cream,X,7,Z)
+   for(const s of [-1,1])add(new T.TorusGeometry(1.5,.38,10,20,PI).rotateZ(-s*PI/2),cast,X+cos(v.turn)*s*7,8.8,Z-sin(v.turn)*s*7,0,v.turn)
+   // One popped kernel: a few soft lobes, gold where it broke open.
+   const lobes=[[0,0,0,.5,0],[.42,.18,.1,.4,0],[-.36,.26,.16,.42,0],[.04,.4,-.3,.4,0],[.02,-.24,.34,.36,1],[-.1,.1,.44,.36,0]].map(([x,y,z,r,gold])=>{
+     const g=new T.IcosahedronGeometry(r,2).translate(x,y,z),n=g.attributes.position.count,c=new T.Color(gold?0xe8a63a:0xffe9bb),rgb=new Float32Array(n*3);for(let i=0;i<n;i++)c.toArray(rgb,i*3)
+     g.setAttribute('color',new T.BufferAttribute(rgb,3));return g})
+   const kernel=mergeGeometries(lobes),still=130,flying=30,pop=new T.InstancedMesh(kernel,corn,still),fly=new T.InstancedMesh(kernel,corn,flying),o=new T.Object3D()
+   for(let i=0;i<still;i++){
+     const a=i*2.39996,k=sqrt((i+.5)/118)
+     // The last few lie on the worktop.
+     if(i<118)o.position.set(X+cos(a)*k*6.5,top-.3+2.6*(1-k*k)+.25*sin(i*9),Z+sin(a)*k*6.5);else o.position.set(X+cos(a)*(8.6+i%4),.5,Z+sin(a)*(8.6+i%4))
+     o.rotation.set(i,i*2.3,i*.7);o.scale.setScalar(1+.35*sin(i*3.7));o.updateMatrix();pop.setMatrixAt(i,o.matrix)
+   }
+   pop.castShadow=pop.receiveShadow=true;pop.computeBoundingSphere();fly.frustumCulled=false;scene.add(pop,fly)
+   moving.push((t,dt,px,pz)=>{
+     fly.visible=hypot(px-X,pz-Z)<110;if(!fly.visible)return
+     for(let i=0;i<flying;i++){
+       const beat=t*(.42+.012*(i%7))+i*.381,f=beat%1,turn=floor(beat)*2.4+i,far=(2+4.6*((i*.618)%1))*f,high=5+4*((i*.37)%1)
+       o.position.set(X+cos(turn)*(1.5+far),top+1.2+high*4*f*(1-f),Z+sin(turn)*(1.5+far));o.rotation.set(t*6+i,t*4+i,0);o.scale.setScalar(1.05);o.updateMatrix();fly.setMatrixAt(i,o.matrix)
+     }
+     fly.instanceMatrix.needsUpdate=true
+   })
+ }
+ for(const [id,u,v,a,k,r] of [['k:pot',-64,-60,.4,1.5,7],['k:casserole',-61,-78,1.2,1.4,8],['h:brasspan',-46,-91,1.4,1.1,5],['h:kitchentools',7,-92.6,0,1.35,3.6],['l:mustard',-6,-93.4,.4,1.5,2.6],['l:sugar',14.6,-92.6,.5,1.6,2.8],['l:instant',-13,-93.6,.3,1.4,2.8]])put(id,u,v,a,k,r)
 }
 
 // ---- Baking: flour, a rolling pin and bowls in the north-west ------------------------------------------------
