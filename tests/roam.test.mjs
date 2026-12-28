@@ -59,6 +59,29 @@ for(const base of trucks){
    assert.ok(drive(roam,8,()=>[1,0],hill).p.z<-36)
  })
 }
+// Letting go of the throttle in a turn used to spin the trucks, also at the old speed.
+const bumps=(x,z)=>.05*sin(x*1.7)*sin(z*1.3)+.04*sin(z*.6+x*.4)
+const loose=Object.assign(()=>0,{grip:()=>.7})
+const within=(t,a,b)=>t>=a&&t<b
+const moves={
+ 'a quick flick':t=>[1,t<.4?1:t<1?-1:0],
+ 'letting go in a turn':t=>[+(t<.8),+(t<2)],
+ 'braking in a turn':t=>[+(t<.6),t<2?.6:0,within(t,.6,1.6)],
+ 'the end of a drift':t=>[1,+(t<1.5),t<.3],
+ 'letting go in a drift':t=>[+(t<1),+(t<2),t<.3],
+ 'swapping sides in a drift':t=>[1,t<1.2?1:t<2.4?-1:0,t<.3],
+ weaving:t=>[1,sin(t*5)]
+}
+for(const base of trucks)test(base.id+' never spins out or flips at speed, on flat, bumpy or loose ground',()=>{
+ for(const parts of [{},{motor:2,size:1},{motor:4}])for(const ground of [()=>0,bumps,loose])for(const [name,move] of Object.entries(moves)){
+   const c=drive(roamTune(tune(base,build(parts))),6,(t,c)=>[1,Math.max(-1,Math.min(1,c.yaw*2))],ground);let most=0
+   for(let i=0;i<540;i++){
+     c.step(...move(i/180))
+     if(hypot(c.v.x,c.v.z)>2.5){const off=atan2(-c.v.x,-c.v.z)-c.yaw;most=Math.max(most,Math.abs(atan2(sin(off),cos(off))))}
+   }
+   assert.ok(most<.8,name+' '+JSON.stringify(parts)+' slides '+most);assert.ok(lean(c)<.6,name+' leans '+lean(c))
+ }
+})
 test('races and offroad trials keep their own gears',()=>{
  for(const base of trucks){
    const m=tune(base,[]),race=raceTune(m,[])

@@ -9,6 +9,7 @@ import {festoon,halos} from './evening.js'
 import {density} from './weather.js'
 import {drawDebris} from './debris.js'
 import {whenScanned,stand} from './scans.js'
+import {made,standKit} from './desertkit.js'
 import {openLarder} from './larder.js'
 import {airClock} from './clutter.js'
 import {trafficCone} from './pantry.js'
@@ -366,8 +367,9 @@ export function* canyonSteps(loose){
    // Boulders in the colors of the wall.
    for(let i=0,k=0;i<700&&k<46;i++){const x=bounds.x0+4+rand()*(bounds.x1-bounds.x0-8),z=bounds.z0+4+rand()*(bounds.z1-bounds.z0-8),r=1.6+rand()**2*5;if(free(x,z)<r+.6||basin(x,z)>.2)continue;k++;claim(x,z,r);add(mesa(x,terrain(x,z)-.4,z,r,r*(.7+.3*rand()),r*(.8+rand()*.9),{K:14,wild:.7}),stone)}
  }
- const little=[],keep=new Set(['quiverA','quiverB'])
- whenScanned(()=>{for(const [name,list] of scans)for(const mesh of stand(scene,name,list)){mesh.computeBoundingSphere();if(!keep.has(name))little.push(mesh)}},SCANS)
+ const little=[]
+ for(const [name,list] of scans)if(made(name)){for(const mesh of standKit(scene,name,list))mesh.computeBoundingSphere();scans.delete(name)}
+ whenScanned(()=>{for(const [name,list] of scans)for(const mesh of stand(scene,name,list)){mesh.computeBoundingSphere();little.push(mesh)}},SCANS)
  flush()
  yield
 

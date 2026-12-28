@@ -183,7 +183,7 @@ export function createHome({enter,ready:named}){
  }
 
  // The open panel, or the menu with the row of buttons under it.
- const layer=()=>Array.from(view?panel.querySelectorAll('button,input'):root.querySelectorAll('#hmenu button,.hfoot button')).filter(el=>el.offsetParent&&!el.disabled)
+ const layer=()=>Array.from(view?panel.querySelectorAll('button,input'):root.querySelectorAll('#haccount button,#hmenu button,.hfoot button')).filter(el=>el.offsetParent&&!el.disabled)
  function step(list,dx,dy){
    if(!list.length||regain(list))return
    const at=list.indexOf(selected()),to=nextInRows(list.map(b=>b.getBoundingClientRect()),at,dx,dy)
