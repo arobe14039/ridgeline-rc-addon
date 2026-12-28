@@ -1,10 +1,21 @@
 # Changelog
 
-## 9.9.9
+## 1.223.0
 
 **Parked on the podium, every vehicle**
 
 - The wheels of the best three stand still again, also on the ATV and on everybody else's vehicle.
+
+## 1.222.0
+
+**Races: faster shots, and look behind on the left stick.**
+
+- Rubber bands, wind-up mice, the robot vacuum, paper darts and thrown traps fly clearly faster.
+- Press the left stick in and hold it to look behind you. RB no longer does this.
+
+## 1.221.1
+
+- Proving Ground: the oil jug and the bucket under the camper van are solid exactly where they are drawn.
 
 ## 1.221.0
 
@@ -31,8 +42,6 @@
 **Kitchen shortcut: no more pull at its entrance**
 
 - The light steering help at the edge of the road now knows about shortcuts. It lets you turn in without a boost, and it no longer nudges the car the wrong way on the shortcut across the hob.
-
-
 
 ## 1.218.0
 
