@@ -1,6 +1,7 @@
 // Things on the courses that are not part of the ground: posts that stop a
 // vehicle, markers that bend, and loose objects that get knocked about.
 // Data and contact maths only. debris.js moves and draws the loose ones.
+import {bay,bayPosts} from './bay.js'
 import {giants as workbench,cones as slalom,labPosts,deckPosts,net} from './lab.js'
 import {placed,castleOver} from './standing.js'
 import {runSpans,pianoPanel,lodgers,garage} from './playthings.js'
@@ -17,7 +18,7 @@ import {yardDebris,yardPosts,yardStanding,fence as yardFence} from './yard.js'
 import {offroadPosts,looseFruit} from './offroad.js'
 import {loose as larder,eggs} from './clutter.js'
 import {raceCourses} from './racecourses.js'
-import {bedTop,eaves,giants,drawnSolid,roomWidth,roomDepth,wallHeight,track,marks,jumps,loop,lane,rail,deck,pond,floorAt,deckAt,BLOCK,towers,parked,bricks,cones,crayons,marbles} from './playroom.js'
+import {bedTop,eaves,giants,engineSpans,drawnSolid,roomWidth,roomDepth,wallHeight,track,marks,jumps,loop,lane,rail,deck,pond,floorAt,deckAt,BLOCK,towers,parked,bricks,cones,crayons,marbles} from './playroom.js'
 const {abs,min,max,hypot,sin,cos,PI,floor,atan2}=Math
 const clamp=(x,l,h)=>max(l,min(h,x))
 
@@ -181,7 +182,7 @@ export function solids(course,ground,extra=[]){
  if(course===0){for(const post of rallyPosts)stand(...post);for(const post of rallySpans(ground))span(...post)}
  if(course===0)for(const post of archPosts)span(...post)
  if(course===4){for(const post of yardPosts)stand(...post);list.push(...yardStanding)}
- if(course===3){for(const [,x,z,r,h] of workbench)stand(x,z,r,h);for(const post of [...labPosts,...deckPosts])stand(...post)}
+ if(course===3){for(const [,x,z,r,h] of workbench)stand(x,z,r,h);for(const post of [...labPosts,...deckPosts])stand(...post);for(const [x,z,r,h,foot] of bayPosts)span(x,z,r,foot,foot+h)}
  if(course===1){
    for(const post of offroadPosts)stand(...post)
    list.push(...tablePosts)
@@ -195,7 +196,7 @@ export function solids(course,ground,extra=[]){
    for(const post of [...runSpans,...pianoPanel(),...eaves])span(...post)
    for(const [i,[x,z,turn]] of lodgers.entries())list.push(...placed(['taxi','cargreen'][i],x,garage.h,z,turn,1.75))
    list.push(...placed('bear',-24,bedTop,-60,.4,1.18))
-   for(const [id,x,z,turn,k] of giants)if(drawnSolid.has(id))list.push(...(id==='castle'?castleOver(x,0,z,turn,k):placed(id,x,0,z,turn,k)))
+   for(const [id,x,z,turn,k] of giants)if(drawnSolid.has(id))list.push(...(id==='castle'?castleOver(x,0,z,turn,k):id==='fireengine'?engineSpans.map(([x,z,r,y0,y1])=>({x,z,r,y0,y1})):placed(id,x,0,z,turn,k)))
    for(const run of legs)for(const p of run)span(p.x,p.z,.3,p.ground-.3,p.top)
    for(const [x,z,pole] of signs)stand(x,z,.17,pole+3)
    const K=lane/2+rail
@@ -333,7 +334,7 @@ export const border=(rig,course,flies)=>{
 }
 // The barrier, the fence and the walls of the courses that have one: top, sizes and,
 // if it is not 0, 0, the middle.
-export const edges=[null,null,[wallHeight,roomWidth/2-.7,roomDepth/2-.7],[1.4,62.3],[38,yardFence-.3]]
+export const edges=[null,null,[wallHeight,roomWidth/2-.7,roomDepth/2-.7],[1.4,(bay.x1+62.3)/2,62.3,(bay.x1-62.3)/2,0],[38,yardFence-.3]]
 // Walls inside a course, with gaps to drive through: {x0,x1,z0,z1,top}, by course.
 export const inner=[]
 export function solidField(list){

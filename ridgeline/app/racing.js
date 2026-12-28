@@ -31,7 +31,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
  const staged=()=>!!info&&['lobby','results','final'].includes(info.phase)
  function announce(text,seconds=1.4,tone='',detail=''){
    call=text;callUntil=performance.now()+seconds*1000
-   $('raceCall').textContent=text;$('raceCall').dataset.tone=tone
+   $('raceCall').textContent=text;$('raceCall').dataset.tone=tone;$('raceCall').classList.toggle('long',text.length>20)
    if(detail){const small=document.createElement('small');small.textContent=detail;$('raceCall').append(' ',small)}
    // Restart the animation.
    $('raceCall').hidden=true;void $('raceCall').offsetWidth;$('raceCall').hidden=false
@@ -528,7 +528,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    get boxed(){return !!info&&!staged()&&info.items!==false},
    get holds(){return !!me()?.racing&&!finished&&watching===null},
    get live(){return live()},
-   shout:(text,seconds=1.1)=>announce(text,seconds,'good'),
+   button:drift,shout:(text,seconds=1.1)=>announce(text,seconds,'good'),
    // On the road in a race, with cogs and boost pads.
    get road(){return !!info&&!staged()&&!cup().air},
    // In the air in a race, and whether a boost hoop pushes this plane.
