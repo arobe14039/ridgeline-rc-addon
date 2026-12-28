@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.250.0
+## 1.225.0
 
 **Races: the controller kicks when something throws you into the air.**
 
