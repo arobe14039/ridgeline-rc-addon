@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.1
+
+**A clear sky over Red Rock Pass.**
+
+- A tree and a boulder stood in the way of the Canyon Rings. Planes hit them, and after a crash often the same tree again and again. The way from hoop to hoop is clear now.
+- The control room shows its overview and who is playing while a race runs on one of the race tracks. Before, both pages stayed empty.
+- The control room's notes on brand rights for the Kitchen and the Playroom are up to date.
+
 ## 1.140.0
 
 **The Backyard has sounds of its own.**
