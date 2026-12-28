@@ -235,9 +235,10 @@ export function createField({course,laps,bots,level=0}){
  function dare(car,limit){
    const {sim,kart}=car,pace=hypot(sim.v.x,sim.v.z),style=PLAY[level],top=sim.model.drive.high
    // About to run wide: ease off instead.
-   const t=.55,{path}=track,q=path[(car.tracker.at+round(pace*t*path.length/track.length))%path.length]
+   // A bike has to lean over first, so its rider looks further ahead.
+   const bike=!!sim.model.bike,t=bike?.7:.55,{path}=track,q=path[(car.tracker.at+round(pace*t*path.length/track.length))%path.length]
    const wide=abs(-(sim.p.x+sim.v.x*t-q.x)*q.dz+(sim.p.z+sim.v.z*t-q.z)*q.dx)-roadHalf(track,q)
-   if(wide>.3)limit*=max(.6,.92-.08*wide)
+   if(wide>(bike?-1:.3))limit*=max(.6,.92-.08*max(0,wide))
    let bend=0
    for(let d=2;d<4+pace*1.1;d+=5)bend=max(bend,abs(bendOf(car,d,d+5)))
    // A hairpin tighter than the tightest slide has to be taken slower.

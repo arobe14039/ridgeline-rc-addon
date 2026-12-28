@@ -177,7 +177,9 @@ test('a time from an older layout is not a best time, but is still told about',(
 test('second circuits have names of their own and ghosts reach the far end of a large map',()=>{
  for(const e of tours){
    assert.equal(typeof e.id,'string');assert.ok(events.includes(e)&&circuits[e.course]!==e)
-   assert.ok(e.gates.length>5&&e.path.every(p=>Math.abs(p.x)<405&&Math.abs(p.z)<405),e.id)
+   // A ghost's places are stored in 16 bits, so the track and a wide slip off it must fit its scale.
+   const [sx,,sz]=scaleOf(e)
+   assert.ok(e.gates.length>5&&e.path.every(p=>(Math.abs(p.x)+11)*sx<32767&&(Math.abs(p.z)+11)*sz<32767),e.id)
  }
  const row=[-390.37,3.21,288.04,0,0,0,1,.5,.3,.3,.3,.3],far={path:[{x:-214,z:0}]},near={path:[{x:20,z:-90}]}
  const copy=unpack(pack([row,row],scaleOf(far)),scaleOf(far))[1]

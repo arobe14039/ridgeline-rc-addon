@@ -1,12 +1,43 @@
 # Changelog
 
-## 9.9.9
+## 1.238.0
 
 **Kitchen Grand Prix: the Hob heats up**
 
 - Heating rings glow through the road on the Hob, and popcorn flies out of the pot over the barrier.
 - A wobbly jelly slides across the end of the Chalk Straight. Drive into it on purpose: it throws you up for a stunt.
 - A big sieve dusts flour over the Flour Drifts.
+
+## 1.237.0
+
+**Races: Hard computer drivers ride the dirt bike better.**
+
+- They look further ahead on the KDX and run wide less often after a jump.
+
+## 1.236.0
+
+**The Playroom's toy car track: walls that work from both sides, and gates**
+
+- The side walls now stop low cars from the outside just as they do from the inside, so nobody drives in by accident and gets stuck.
+- Twelve gates let you on and off. Look for the blue ramps with yellow arrows between posts with flags.
+- Trucks still climb over the walls, and there is still room to drive under the raised parts.
+
+## 1.235.0
+
+- Things that move when you hit them now have the solid shape you see, in the Playroom and the Backyard. The spinosaurus, shark, gloves, tape measure, trowels, clamp, branches, toy bus, crayons, checkers pieces and more used to be simple boxes, up to 1.7 units too large or too small.
+
+## 1.234.0
+
+**Race items hit the moment they touch you**
+
+- When an item touches your car on your screen, the spin, the sound and the rumble come in the same instant. Before, a hit counted near the middle of the car and then waited for the server, about a tenth to a quarter of a second.
+- A hit counts where the item meets the bodywork, for the real length and width of each car.
+- When your shot reaches another car, it bursts on the bumper at once.
+- Fast shots can no longer pass through a car between two looks.
+
+## 1.233.0
+
+- Games Room: the cloth snake's tail and neck are closed and round, where you could look into the cloth before.
 
 ## 1.232.0
 
