@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.222.0
+
+**Rev your motor on the start line**
+
+- Hold the gas during the countdown and you hear your motor rev up and down while you wait. Let go and it winds down. At "Go" it blends into the sound of driving off.
+- It follows the pedal in planes too.
+
 ## 1.221.0
 
 **Summit 01 is gone**
