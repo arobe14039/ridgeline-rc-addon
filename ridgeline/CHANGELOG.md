@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.141.0
+## 1.142.0
 
 **More to play with in the Playroom.**
 
@@ -11,6 +11,13 @@
 - Children's drawings lie on the floor, and planets, a rocket and a moon turn on a mobile under the ceiling.
 - Alphabet blocks show more letters, and a star, a wheel or a truck here and there, so no two stacks look alike.
 - The tent, the garage and the marble run are in the list of places and on the map.
+
+## 1.141.0
+
+**Races ask less of the processor.**
+
+- The rooms and the rally start are now drawn in fewer, larger pieces. In a Kitchen Grand Prix with eight cars the course takes about half as many separate draws, which helps phones, TVs and older laptops most.
+- Everything looks the same.
 
 ## 1.140.0
 

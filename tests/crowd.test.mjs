@@ -30,6 +30,13 @@ test('vehicles are whole close up and get lighter with distance',()=>{
  at(40,60);at(3)
  assert.ok(body.geometry===other,'new body');assert.ok(bolt.layers.mask&&body.castShadow)
 })
+test('the own vehicle stays whole, and only large parts of it cast shadows',()=>{
+ const p=new T.Group(),body=new T.Mesh(new T.SphereGeometry(1,96,64),new T.MeshStandardMaterial()),bolt=new T.Mesh(new T.SphereGeometry(.02,6,4),body.material)
+ body.castShadow=bolt.castShadow=true;p.add(body,bolt);p.position.x=99
+ const whole=body.geometry,crowd=createCrowd()
+ crowd.update([],new T.Vector3(),levels.medium.crowd,{p})
+ assert.ok(body.geometry===whole&&bolt.layers.mask&&body.castShadow&&!bolt.castShadow)
+})
 test('cutting up a mesh keeps every triangle once, in view of its bounds',()=>{
  for(const g of [new T.PlaneGeometry(100,80,60,50).rotateX(-Math.PI/2),new T.PlaneGeometry(100,80,60,50).rotateX(-Math.PI/2).toNonIndexed()]){
    const pieces=divide(g,24),v=new T.Vector3()
@@ -50,4 +57,12 @@ test('pieces follow the graphics level of the scene',()=>{
  assert.ok(scene.children.length>10)
  assert.equal(scene.userData.scenery.length,scene.children.length)
  for(const o of scene.children)if(o!==ball)assert.ok(o.material===simple&&o.receiveShadow)
+})
+test('pieces with few triangles stay together',()=>{
+ const g=new T.PlaneGeometry(200,200,60,60).rotateX(-Math.PI/2),fine=divide(g,20),few=divide(g,20,1000)
+ assert.ok(few.length<fine.length/2&&few.length>3,few.length+' of '+fine.length)
+ assert.equal(few.reduce((n,p)=>n+triangles(p),0),triangles(g))
+ assert.ok(few.every(p=>triangles(p)<=1000))
+ // Where there are many, the squares stay small.
+ assert.equal(divide(new T.PlaneGeometry(100,100,200,200).rotateX(-Math.PI/2),25,3000).length,16)
 })
