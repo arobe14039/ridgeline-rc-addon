@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.165.0
+
+**Calmer bark in the Backyard.**
+
+- Logs and tree trunks have fewer, broader plates of bark, so they no longer flicker with thin stripes.
+- Bushes are dark inside. On Low you could see a smooth green ball between the leaves.
+
 ## 1.164.0
 
 **Your lap times, in the race.**
