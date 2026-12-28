@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.133.0
+
+**Fairer restarts in the offroad trials.**
+
+- After a fault you start a little behind the flags, no longer with your front wheels already in the next obstacle. Every vehicle now gets on from every checkpoint. On Devil's Ladder the Jeep Rubicon could be stuck for good.
+- The Widowmaker: the block step no longer flips the dirt bike every time at normal speed. Timber Yard, Frame Twister and Toy Box Trail each have an obstacle or two made fairer.
+- Prospector's Trail: the beam of the mine lift is higher and no longer blocks the camera.
+- Hard landings kick up dust, on every course.
+- The loose pumpkins in the Backyard no longer hover above the ground.
+- Best times start over in the trials whose obstacles changed.
+
 ## 1.132.1
 
 **Solid is solid.**
