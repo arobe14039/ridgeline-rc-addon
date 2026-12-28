@@ -1,5 +1,13 @@
 # Changelog
 
+## 9.9.9
+
+**Groundwork for livelier race tracks**
+
+- Race tracks can now have trains that cross in front of you, things that swing over the road or come along it, and spouts that burst after a warning. The first ones arrive with the next track updates.
+- A spout can throw your car into the air, high enough for a stunt. It costs no speed and no nuts.
+- Computer drivers see things that come towards them or drive ahead of them, and steer around them.
+
 ## 1.195.0
 
 **Races: a longer climb to top speed, and parts you can feel.**

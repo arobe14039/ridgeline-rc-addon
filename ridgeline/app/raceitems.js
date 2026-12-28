@@ -15,7 +15,10 @@ const {sin,cos,min,max,abs,hypot,exp,floor,random,PI,atan2}=Math,V=T.Vector3
 const $=id=>document.getElementById(id)
 const ease=(dt,k)=>1-exp(-dt*k),clamp=(x,l,h)=>max(l,min(h,x))
 const drops={peel,marbles,cushion:spring,balloons},movers={mouse,vacuum,band,dart}
-// What crosses the race tracks by itself.
+// What crosses the race tracks by itself. A track adds its own in
+// `scene.userData.roamers={kind:group=>model}`: made for a place at the origin, facing
+// -z the way it goes, with `go(time,side,speed,at)` to move its parts, `at` as in
+// hazardAt. Its `hazardKinds` hold the sound and the picture on the board.
 const roamers={orange,mower,tumbleweed,robot}
 // What each one sounds like: a running sound, how fast it is played, how loud and how far.
 const voices={orange:['roll-wood',.62,.5,34],mower:['brushed',.55,.34,44],tumbleweed:['roll-grass',1.25,.5,30],robot:['clockwork',.8,.55,38]}
@@ -49,20 +52,20 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
      lift:many(lifter(),new T.MeshStandardMaterial({roughness:.22,envMapIntensity:.9}),BOXES)}
    box.body.instanceColor=new T.InstancedBufferAttribute(new Float32Array(BOXES*3).fill(1),3)
  }
- function place(next){
+ function place(next,scene){
    course=next
    spots=((air?airBoxes:boxes)[course]??[]).map((b,i)=>({...b,y:b.y??height(b.x,b.z),turn:i*2.4,grown:1,until:0}))
    wheels=(air?[]:cogs[course]??[]).map((b,i)=>({...b,y:b.y??height(b.x,b.z),turn:i*.35,grown:1,until:0}))
    if(wild)root.remove(wild.group)
    wild=null
    if(!air&&hazards[course]?.length){
-     const group=new T.Group(),list=hazards[course].map(h=>{const [loop,rate,loud,reach]=voices[h.kind];return {h,o:roamers[h.kind](group),at:{},puff:0,loud,voice:{x:h.p.x,z:h.p.z,loop,rate,reach,level:0}}}),seen=[]
+     const group=new T.Group(),list=hazards[course].map(h=>{const [loop,rate,loud,reach]=voices[h.kind]??h.voice??['roll-wood',.8,0,30];return {h,o:(roamers[h.kind]??scene.userData.roamers[h.kind])(group),at:{},puff:0,loud,voice:{x:h.p.x,z:h.p.z,loop,rate,reach,level:0}}}),seen=[]
      root.add(group)
      for(const {h} of list){
-       if(seen.some(d=>abs(d-h.distance)<30))continue
+       if(h.board===false||seen.some(d=>abs(d-h.distance)<30))continue
        seen.push(h.distance)
        // A board on each side, early enough to choose a line.
-       for(const s of [-1,1]){const g=boardPlace(h,s),o=warning(group,h.kind);o.position.set(g.x,max(height(g.x,g.z),g.y)-.2,g.z);o.rotation.y=g.a}
+       for(const s of [-1,1]){const g=boardPlace(h,s),o=warning(group,h.kind,h.sign);o.position.set(g.x,max(height(g.x,g.z),g.y)-.2,g.z);o.rotation.y=g.a}
      }
      wild={group,list,from:null,time:0}
    }
@@ -194,17 +197,18 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
    if(!boxed)return
    if(wild.from!==null){const t=performance.now()/1000-wild.from,off=t-wild.time;wild.time+=abs(off)>.5?off:dt+(off-dt)*ease(dt,3)}
    for(const w of wild.list){
-     const {h,o}=w,at=hazardAt(h,wild.time,w.at),far=hypot(at.x-eyes.position.x,at.z-eyes.position.z)
-     o.visible=at.here&&far<range*1.6
+     const {h,o}=w,at=hazardAt(h,wild.time,w.at),far=hypot(at.x-eyes.position.x,at.z-eyes.position.z)-h.long,still=h.move==='burst'
+     o.visible=(at.here||still)&&far<range*1.6
      // Loudest at full speed, silent while it turns round or waits for the wind.
-     w.voice.x=at.x;w.voice.z=at.z;w.voice.level=at.here?w.loud*min(1,abs(at.speed)/6)*(1-min(.7,at.up*.4)):0
+     w.voice.x=at.x;w.voice.z=at.z;w.voice.level=at.here?w.loud*(still?1:min(1,at.pace/6))*(1-min(.7,at.up*.4)):0
      if(!o.visible){w.seen=false;continue}
      o.position.set(at.x,at.y+at.up,at.z)
      // An orange rolls back the way it came. The others turn round at the edge.
-     const way=h.kind==='orange'?1:Math.sign(at.speed||1),turned=slope(at.x,at.z,at.y,atan2(way*h.p.dz,-way*h.p.dx))
+     const fixed=still||h.move==='swing'||h.turns===false,way=fixed?1:Math.sign(at.speed||1),a=fixed?atan2(at.p.dz,-at.p.dx):atan2(-at.dx,-at.dz)
+     const turned=slope(at.x,at.z,at.y,a)
      w.seen?o.quaternion.slerp(turned,ease(dt,6)):o.quaternion.copy(turned);w.seen=true
-     o.go(wild.time,at.side*way,abs(at.speed))
-     if((w.puff-=dt)<0&&abs(at.speed)>1&&far<70){
+     o.go(wild.time,at.side*way,at.pace,at)
+     if((w.puff-=dt)<0&&at.pace>1&&far<70&&h.dusty!==false){
        w.puff=h.kind==='tumbleweed'?.12:.16
        if(at.up<.3)show.add('puff',v.set(at.x-at.dx*.8,at.y+.15,at.z-at.dz*.8),{size:.45,grow:1.3,life:.5,alpha:.3,tint:h.kind==='mower'?0x7fae5a:DUST,v:[0,.4,0],turn:random()*6})
      }
@@ -366,6 +370,10 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
      else if(b==='zapper'){flash('zap');show.add('arc',[p.x,p.y+1.7,p.z],{size:1.8,life:.16,tint:0x9fd8ff,glow:.8});show.sparks(p,6,{tint:0x9fd8ff})}
      else if(b==='wrap')show.ring(p,3,0xe6f4fa,.3)
      else if(b==='monster')show.puffs(p,7,{size:.8,force:2.6})
+   }else if(what==='launch'){
+     const p=where(a);play(HAZARDS[b]?.throws??'spring',p)
+     if(p)show.puffs(p,6,{size:.7,force:2.2})
+     if(mine)shake=max(shake,.12)
    }else if(what==='hit'){
      const p=where(a),clip=hits[b]??'hit',by=c===me()&&!mine
      play(clip,p);if(p){
@@ -581,7 +589,7 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
      crates()
      if(root.parent!==scene)scene.add(root)
      if(strips)strips.visible=true
-     if(course!==index||air!==sky){air=sky;place(index)}
+     if(course!==index||air!==sky){air=sky;place(index,scene)}
      show.simple=near<60
      for(const [id,c] of Object.entries(state.cars))if(+id!==me())for(const k in c.fx)c.fx[k]=max(0,c.fx[k]-dt)
      breathe(clock)
