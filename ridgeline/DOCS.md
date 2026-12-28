@@ -151,7 +151,7 @@ A race-only track in a canyon of painted rock, wide enough for eight cars side b
 
 ### Toybox Grand Prix
 
-A race-only track across the floor of the Playroom, wide enough for eight cars side by side with items. One lap runs over the city rug and its jump, up the stacked picture books, across the quilt on top of the bed, off the Pillow Leap, through the orange loop, into the space fort (pass the ring tower on either side), then over the building brick plate, where a **ball swings** over the road from a crane, and a giant piano back to the rug. On the bed, **Sleepy Bear Pass** leaves the road on the left: a soft shortcut that pays off only with a boost. The bear asleep beside it kicks now and then. The piano plays a tune as you drive over it. Right after it a **toy train** crosses the road: its lamps flash and its bell rings before it comes. It opens only in races, in the Speed Cup and the Truck Cup. Playroom Speedway stays in free roam and time trials.
+A race-only track across the floor of the Playroom, wide enough for eight cars side by side with items. One lap runs over the city rug and its jump, up the stacked picture books, across the quilt on top of the bed, off the Pillow Leap, through the orange loop, into the space fort (pass the ring tower on either side), then over the building brick plate, where a **ball swings** over the road from a crane, and a giant piano back to the rug. On the bed, **Sleepy Bear Pass** leaves the road on the left: a soft shortcut without speed pads that pays off only with a boost of your own. The bear asleep beside it kicks now and then. The piano plays a tune as you drive over it. Right after it a **toy train** crosses the road: its lamps flash and its bell rings before it comes. It opens only in races, in the Speed Cup and the Truck Cup. Playroom Speedway stays in free roam and time trials.
 
 ### Flight races
 
@@ -173,7 +173,7 @@ Rows of bright boxes hang across every race track. Drive through one to get a ra
 
 Hold the button to keep a trap, a mouse or a rubber band **behind your car**. It takes the first hit from there. Let go to use it. To send it the **other way**, such as a banana peel thrown up the road, press **Q** (P2: **,**), hold the stick up as you let go of X, or swipe the picture up.
 
-No item is ever wasted: with nobody close enough to use it on, it turns into a **boost**, longer the further behind the leader you are. The last places get boosts, Monster Tires and rockets rather than traps.
+In **last place** no item is ever wasted: with nobody close enough to use it on, it turns into a **boost**, longer the further behind the leader you are. For everybody else an item just does what it does, and one that needs somebody ahead stays until there is one. The last places get boosts, Monster Tires and rockets rather than traps.
 
 | Item | What it does |
 |---|---|
@@ -193,6 +193,8 @@ No item is ever wasted: with nobody close enough to use it on, it turns into a *
 | Air Horn | Blasts everything close to you, even the Robot Vacuum |
 
 The further behind you are, the stronger the items. The leader mostly gets things to drop or hide behind. A hit spins the car for about a second, but you keep your direction and some speed, and you cannot be hit again for a moment. Computer drivers use items too: on Easy after a while, on Medium and Hard when it pays off, and Hard drivers steer around everything on the road.
+
+On the race tracks the wheels throw up whatever the floor is made of: chalk, flour, grass, dirt, sand, water, lint or toy bricks. It gets more in a drift or a boost, and bursts out from under the car on a landing.
 
 On the four race tracks something also crosses the road in two places each lap: **oranges** roll over the Kitchen Grand Prix, **robot mowers** drive over the Backyard Supercross and a **tire** swings over its Sandbox, the wind blows **tumbleweeds** over the Red Rock Canyon Run and **tin robots** march over the Toybox Grand Prix. Yellow boards beside the road show what is coming. You can hear them when you are near, and the small map shows them as red dots. Whoever runs into one loses a moment and up to three cogs. Everybody sees them in the same place, and there is always a way past.
 
@@ -461,7 +463,7 @@ In free roam, the fastest lap anyone has set on that circuit drives round as a g
 
 Your best lap in each vehicle is saved in this browser, separately for player two in split screen. If storage is full, the time is kept without its ghost. Ghosts are not stored for laps over ten minutes. A changed course layout starts a fresh record.
 
-**Red Rock Rally** is in the valley south of Red Rock Pass. Drive through the gap in the ridge behind Dry Lake, or choose **Time trial** or **Rally start line** in the Drive tab. The loop is about as long as the Kitchen Cup. Ease off before the crests in the Apex, and use the banked outside of each bend.
+**Red Rock Rally** is in the valley south of Red Rock Pass. Drive through the gap in the ridge behind Dry Lake, or choose **Red Rock Rally** or **Rally start line** in the Drive tab. The loop is about as long as the Kitchen Cup. Ease off before the crests in the Apex, and use the banked outside of each bend.
 
 **The Copperhead** is in Geyser Basin, east of Red Rock Pass. Drive through the stone arch over the east wash, or choose **Copperhead start line** in the Drive tab. It is about a sixth longer than the rally. Cross the timber bridge, pass the filling station, then hold your speed over the crests and dive under the bridge you just crossed. Off the track, look for the geysers: when one starts to splutter, park on it.
 
@@ -584,7 +586,29 @@ During a jump, the steering stick also tilts the car. Push it **left or right** 
 
 For the nose, pull the **left stick back** to raise the nose or push it forward to lower the nose. Keyboard: **Down arrow** raises the nose, **Up arrow** lowers it (use W/S for throttle separately). Phone: drag the **RC wheel down** to raise the nose or up to lower it. Air control responds immediately and strongly while the wheels and body are off the ground, so a short pull visibly corrects a nose dive. It is not auto-leveling: holding input keeps rotating past level. Release to stop requesting pitch torque; push the other way to counter rotation. The helicopter and the loop rail keep their existing handling.
 
-With a controller, LB and RB switch menu tabs. The D-pad or left stick selects inside the tab, A chooses and B closes. On a setting with several values, such as **Front diff**, A opens it, left and right change it, and A again keeps it. B brings the old value back. Moving over a setting never changes it. With a mouse or a finger, use the arrows beside the value. The foot of each menu shows the buttons it uses. On a TV remote, the arrows and OK reach everything and Back goes back.
+### Playing with only a controller
+
+Every menu, option and text field works with a controller. A button with a symbol on it is pressed by that controller button from anywhere on the screen, and the bar at the foot of each screen lists what every button does right now. The orange item with the white outline is where you are.
+
+| Button | In menus |
+| --- | --- |
+| D-pad or left stick | Move |
+| A | Choose, open or type |
+| B | Back or close |
+| Menu (☰) | The main button of the screen, such as Resume, Save, Create, Join or Start race |
+| X, Y, View | The button that shows that symbol |
+| LB / RB | Previous or next tab, or panel in a race lobby |
+| LT / RT | Jump to the previous or next group in a long tab |
+
+On a setting with several values, such as **Front diff**, A opens it, left and right change it, and A again keeps it. B brings the old value back. Moving over a setting never changes it.
+
+**Typing**: press A on a text field for a keyboard on the screen. X deletes, Y adds a space, LT is for capitals, RT for symbols, LB and RB move the cursor, View clears the text or shows a password, ☰ is done and B cancels. A real keyboard still types there too.
+
+In the race lobby B only moves to **Leave**, so nobody leaves by accident. In the car builder and the garage, left and right pick the part, up and down change it, A locks it in, B goes back and Y picks at random.
+
+Two things need more than a controller. Stripe's payment page belongs to Stripe and needs a keyboard, a mouse or a phone. Firefox and Safari need one click, tap or key press before they play sound or go fullscreen.
+
+With a mouse or a finger, use the arrows beside a value. On a TV remote, the arrows and OK reach everything and Back goes back.
 
 The first connected driver in each room hosts it. Open the game menu (Esc or Xbox Menu), select **Course** and pick **Kitchen Workshop**, **Playroom Speedway**, **Red Rock Pass**, **The Backyard** or **Proving Ground**. Everyone in the room moves to the new course. Use the D-pad and A on a controller. Drivers joining later load the current course. If the host leaves, the longest-connected remaining driver takes over. Empty rooms and server restarts reset the course to Kitchen Workshop.
 
@@ -598,13 +622,15 @@ The Kitchen's offroad end uses Poly Haven's CC0 scans [CheeseBox 01](https://pol
 
 The Kitchen's coffee cans and oranges are adapted from the scans 002_master_chef_can and 017_orange in the [Yale-CMU-Berkeley (YCB) Object and Model Set](https://registry.opendata.aws/ycb-benchmarks), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: simplified shapes, lamp reflections removed from the pictures, colors adjusted, peel texture added, and the can's label replaced with a made-up one. The tires use Poly Haven's CC0 scan [old tyre](https://polyhaven.com/a/old_tyre). `tools/build-kitchen-props.py` builds them, then `tools/relabel.mjs` prints the label.
 
+Most groceries, crockery, food and toys of the free roam Kitchen are now the project's own models, made by the formulas in `tools/wares/`. The scans named above and below remain in use for some cartons, cloths, the horse, the seed board, the coffee cans and on other courses.
+
 Most of the Kitchen's other groceries, crockery and toys are adapted from [Google Scanned Objects](https://research.google/blog/scanned-objects-by-google-research-a-dataset-of-3d-scanned-common-household-items/) by Google Research, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The toaster, bowl and kitchen tools on the Kitchen Grand Prix are from the same set, and its brass pans are CC0 scans from Poly Haven. The Playroom's wooden toys, toy planes and basket are from the same set too, painted over by `tools/paint-playroom.py`. The Kitchen's soup, tuna and meat cans, mustard, sugar, gelatin box and puzzle cube are from the YCB set above, and its cakes, kiwi, pomegranate and avocado are CC0 scans from Poly Haven. Changes: simplified shapes, smaller pictures, some sets split into single toys, some sizes changed, all packaging replaced with made-up brands, and maker names, logos and characters removed from the toys and crockery. The Backyard's toy lifeboat, shark, dinosaur, hat, dog bowl, mallet, flashlight and clamp are from the same set, listed in `tools/pack-scans.mjs`. `tools/build-larder.mjs` lists the others by name. The new labels are drawn by `tools/label-art.js` and put on by `tools/relabel.mjs`. Every product name on the five courses is made up.
 
 ## Sound
 
 On iPad, tap the game once after opening it from the Home Screen. In **Settings → Sound**, turn **Sound** on, set the **Volume** and tap **Test sound** for a short note. If it stays silent, check media volume and the selected output in Control Center. Older iPadOS releases may also require Silent Mode to be off.
 
-Sound starts after a click, tap or key press. Browsers do not count controller buttons, so when you play with a controller alone the game asks you to click or press any key once. To skip that in Chrome or Edge, open the site settings from the icon beside the address and set Sound or Media autoplay to Allow. Settings has a Sound switch, saved in this browser. Sound pauses in menus and the garage.
+Sound starts after the first press. Current versions of Chrome and Edge count a controller button. Firefox and Safari need one click, tap or key press, and the game says so if a controller button was not enough. If Chrome or Edge stays silent too, open the site settings from the icon beside the address and set Sound or Media autoplay to Allow. Settings has a Sound switch, saved in this browser. Sound pauses in menus and the garage.
 
 - Motors: every land vehicle has the same electric RC motor, a soft whine inside light gear and wheel noise. Pitch follows the real motor speed, so gearing and motor upgrades change it. It is loudest while you speed up and settles to a quieter hum at speed. Hold the gas in the countdown of a race and it revs while the car waits.
 - Tires sound different on dirt, rock, grass, mud, water, wood, paper, plastic track and carpet, and when they slide.

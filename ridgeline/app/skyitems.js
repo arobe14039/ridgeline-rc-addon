@@ -4,7 +4,7 @@
 // No renderer or DOM imports, and nothing here may import physics.js.
 import {progress} from './race.js'
 import {flights} from './rings.js'
-import {ITEMS,LAST,OPEN,REST,alone,draw,safeAfter} from './items.js'
+import {ITEMS,LAST,NEEDY,OPEN,REST,alone,draw,safeAfter} from './items.js'
 import {knocks} from './effects.js'
 import {CLOCK} from './clock.js'
 const {hypot,sin,cos,atan2,min,max}=Math
@@ -88,7 +88,8 @@ export function createSkyItems({course,level=0,open=true,pace=21,random=Math.ran
  const nextUp=c=>ahead(c).sort((a,b)=>b.rank-a.rank)[0]
  const inRange=(c,o)=>{const d=o&&wrapped(o.at-c.at);return !!o&&d>0&&d<pace*2.6}
  const busy=(c,now)=>knocks.some(k=>has(c,k,now))
- // As in items.js: an item with nobody to use it on turns into a boost.
+ const last=c=>(c.rank>0||[...cars.values()].some(o=>o.car.done))&&![...cars.values()].some(o=>active(o)&&o.rank>c.rank)
+ // As in items.js: in last place, an item with nobody to use it on turns into a boost.
  function lonely(c,kind,way){
    const target=nextUp(c),others=[...cars.values()].filter(o=>o!==c&&active(o)),gap=o=>wrapped(o.at-c.at)
    if(kind==='magnet')return !inRange(c,target)
@@ -107,7 +108,13 @@ export function createSkyItems({course,level=0,open=true,pace=21,random=Math.ran
    const c=cars.get(car)
    if(!c?.item||now<c.ready||!active(c)||busy(c,now))return false
    const kind=c.item,target=nextUp(c)
-   if(lonely(c,kind,way)){
+   const none=lonely(c,kind,way)
+   if(none&&!last(c)&&(!target||kind==='magnet')&&NEEDY.includes(kind)){
+     c.trail=false;c.ready=now+350;say('keep',c.car.id,kind);dirty=true
+     if(c.spare&&c.uses===(AIR_ITEMS[kind].uses??1)){c.item=c.spare;c.uses=AIR_ITEMS[c.item].uses??1;c.ready=max(c.ready,c.spareReady);c.spare=kind;c.spareReady=now;c.since=now}
+     return false
+   }
+   if(none&&last(c)){
      c.trail=false;c.ready=now+280;spend(c,now)
      give(c,'nitro',now,max(alone(kind,c.gap,pace),((c.fx.nitro??0)-now)/1000))
      say('alone',car.id,kind);return true
@@ -217,7 +224,7 @@ export function createSkyItems({course,level=0,open=true,pace=21,random=Math.ran
  }
  function wise(c,order,now){
    const kind=c.item,chaser=min(...order.filter(o=>o.rank>c.rank).map(o=>wrapped(c.at-o.at)).filter(d=>d>0),Infinity),to=nextUp(c)
-   if(kind==='lipo'||kind==='nitro'||c.rank&&lonely(c,kind,0))return bend(c.at)<.6
+   if(kind==='lipo'||kind==='nitro'||last(c)&&lonely(c,kind,0))return bend(c.at)<.6
    if(kind==='dart')return !!to&&wrapped(to.at-c.at)>0&&wrapped(to.at-c.at)<pace*4
    if(kind==='magnet')return inRange(c,to)
    if(kind==='balloons')return chaser>3&&chaser<pace*1.4
