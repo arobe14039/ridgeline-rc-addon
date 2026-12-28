@@ -2,12 +2,16 @@
 // Every solid shape here mirrors a collider in playroom.js.
 import {follow,windows} from './lighting.js'
 import {picture as load} from './pictures.js'
-import {grain} from './surface.js'
+import {grain,planks,pools} from './surface.js'
+import {nursery,lampPools,GAP} from './nursery.js'
+import {openLarder} from './larder.js'
+import {cartons,lanes} from './papercraft.js'
+import {festoon} from './evening.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {track,marks,jumps,loop,lane,rail,deck,bedTop,roomWidth,roomDepth,wallHeight,bed,chest,shelf,desk,beanBag,board,
- blanket,blanketHeight,pillow,storybooks,playHeight,playItems} from './playroom.js'
+ blanket,blanketHeight,pillow,headboard,cartonJumps,giants,storybooks,playHeight,playItems} from './playroom.js'
 import {stock} from './toys.js'
 import {debris,legs,archHeights,archShift,boosters,trainAt} from './props.js'
 import {drawDebris} from './debris.js'
@@ -17,23 +21,24 @@ const {sin,cos,PI,abs,max,min,hypot,atan,atan2}=Math
 export function* playroomSteps(){
  const scene=new T.Scene()
  const image=file=>load(file,{repeat:false})
- scene.background=new T.Color(0xdfe9ee)
- scene.fog=new T.FogExp2(0xf6e8d4,.0026)
+ scene.background=new T.Color(0x3a2c30)
+ scene.fog=new T.FogExp2(0xb98f86,.0012)
  const pano=image('kitchen.jpg')
  pano.mapping=T.EquirectangularReflectionMapping
+ // The photo is only seen in reflections. The room itself is built.
  scene.environment=pano
  scene.environmentRotation.y=1.9
- scene.environmentIntensity=.5
+ scene.environmentIntensity=.42
  scene.userData.studio={pano,panels:[[2.7,.7,8,5,0xfff0d4,7],[-1,.9,2,9,0xcfe4ff,4],[.6,1.35,3,3,0xfff4e2,4]]}
- // Morning sun through the north window.
- const sun=new T.DirectionalLight(0xffdcae,5)
+ // Late sun through the north windows, violet shade.
+ const sun=new T.DirectionalLight(0xffc07c,5.5)
  sun.castShadow=true
  sun.shadow.mapSize.set(3072,3072)
  Object.assign(sun.shadow.camera,{left:-30,right:30,bottom:-30,top:30,near:.5,far:120})
  sun.shadow.bias=-.0004;sun.shadow.normalBias=.045;sun.shadow.radius=2
- scene.add(sun,sun.target,new T.HemisphereLight(0xf4f8ff,0xdcae80,.16))
- windows(scene,{width:300,depth:300,height:29,pane:[23,31]})
- const fill=new T.DirectionalLight(0xc4e2ff,.35)
+ scene.add(sun,sun.target,new T.HemisphereLight(0x99a2ee,0xc08a55,.85))
+ windows(scene,{width:300,depth:300,height:29,pane:[23,31],wall:14})
+ const fill=new T.DirectionalLight(0xa9b4ff,.4)
  fill.position.set(-12,14,16);scene.add(fill)
  let seed=77
  const rand=()=>(seed=seed*16807%2147483647)/2147483647
@@ -98,216 +103,151 @@ export function* playroomSteps(){
  // ---- Shell: plank floor, papered walls, window and door -----------------
  const wood=image('oak.jpg')
  wood.wrapS=wood.wrapT=T.RepeatWrapping;wood.anisotropy=8
- const planks=[]
- for(let x=-roomWidth/2;x<roomWidth/2;x+=3){
-   let z=-roomDepth/2-rand()*24
-   while(z<roomDepth/2){
-     const length=18+rand()*16,z0=max(z,-roomDepth/2),z1=min(z+length,roomDepth/2)
-     z+=length
-     if(z1-z0<.2)continue
-     const g=new T.PlaneGeometry(2.93,z1-z0-.07).rotateX(-PI/2).translate(x+1.5,0,(z0+z1)/2)
-     const uv=g.attributes.uv,u0=rand(),v0=rand(),tone=.8+rand()*.24
-     for(let i=0;i<uv.count;i++)uv.setXY(i,u0+uv.getX(i)*.09,v0+uv.getY(i)*(z1-z0)/70)
-     g.setAttribute('color',new T.Float32BufferAttribute(Array(12).fill(0).map((_,i)=>tone*[1,.93,.84][i%3]),3))
-     planks.push(g.toNonIndexed())
-   }
+ const lamplit=m=>pools(m,lampPools)
+ const oak=lamplit(planks(grain(mat(0xffdcae,{map:wood,roughness:.42}),{scale:1.1,tone:.04,bump:.002,gloss:.2}),{width:5.6,long:52}))
+ {
+   const w=roomWidth+2*GAP,d=roomDepth+2*GAP,g=new T.PlaneGeometry(w,d).rotateX(-PI/2),uv=g.attributes.uv
+   for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w/34,uv.getY(i)*d/70)
+   const floor=new T.Mesh(g,oak);floor.receiveShadow=true;scene.add(floor)
  }
- const floor=new T.Mesh(mergeGeometries(planks),grain(mat(0xecd0ac,{map:wood,bumpMap:wood,bumpScale:.08,roughness:.36,vertexColors:true}),{scale:1.1,tone:.1,bump:.004,gloss:.34}))
- floor.receiveShadow=true;scene.add(floor)
- add(new T.PlaneGeometry(roomWidth,roomDepth),mat(0x3a2414),0,-.03,0,-PI/2)
- const paper=paint(512,512,(c,w,h)=>{
-   c.fillStyle='#c3d9e8';c.fillRect(0,0,w,h)
-   for(let i=0;i<26;i++){
-     const x=(i*197)%512,y=(i*331)%512,r=5+(i%4)*2.5
-     c.fillStyle=i%3?'#ffffffb8':'#ffd76ad0'
-     c.beginPath()
-     for(let k=0;k<10;k++){const a=k*PI/5,q=k%2?r*.45:r;c.lineTo(x+q*sin(a),y-q*cos(a))}
-     c.fill()
-   }
-   for(let i=0;i<9000;i++){c.fillStyle=rand()<.5?'#ffffff16':'#40608012';c.fillRect(rand()*w,rand()*h,2,2)}
- })
- const wallpaper=mat(0xffffff,{map:paper,roughness:.92})
- const dado=mat(0x86b3d6,{roughness:.75})
- const W=roomWidth/2,D=roomDepth/2
- function wall(x,z,turn,length){
-   const upper=new T.PlaneGeometry(length,wallHeight-22)
-   const uv=upper.attributes.uv
-   for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*length/26,uv.getY(i)*(wallHeight-22)/26)
-   add(upper,wallpaper,x,22+(wallHeight-22)/2,z,0,turn)
-   add(new T.PlaneGeometry(length,22),dado,x,11,z,0,turn)
-   const out=.3
-   box(white,x+out*sin(turn),22,z+out*cos(turn),length,1.1,.7,.2,0,turn)
-   box(white,x+out*sin(turn),1.7,z+out*cos(turn),length,3.4,.6,.2,0,turn)
+ let placed;const larder=openLarder(scene,blob,new Promise(done=>{placed=done}),'toys')
+ const room=nursery(scene)
+ for(const [id,x,y,z,turn,k,tilt] of room.tops)larder.stand(id,x,y,z,turn,[k,k,k],tilt)
+ {
+   // String lights round the room, under the ceiling.
+   const X=roomWidth/2+GAP-3,Z=roomDepth/2+GAP-3,y=70,loopOf=[]
+   for(const [a,b,c,d] of [[-X,-Z,X,-Z],[X,-Z,X,Z],[X,Z,-X,Z],[-X,Z,-X,-Z]])for(let i=0;i<4;i++)loopOf.push([a+(c-a)*i/4,y,b+(d-b)*i/4])
+   loopOf.push(loopOf[0]);festoon(scene,[loopOf],{gap:7.5,bulb:1,glow:8})
  }
- wall(0,-D,0,roomWidth);wall(0,D,PI,roomWidth);wall(-W,0,PI/2,roomDepth);wall(W,0,-PI/2,roomDepth)
- add(new T.PlaneGeometry(roomWidth,roomDepth),white,0,wallHeight,0,PI/2)
- // Window: a bright pane, white frame and striped curtains.
- const sky=new T.MeshBasicMaterial({map:paint(256,256,(c,w,h)=>{
-   const g=c.createLinearGradient(0,0,0,h)
-   g.addColorStop(0,'#bfe2ff');g.addColorStop(.55,'#f1f8ff');g.addColorStop(1,'#fff3d6')
-   c.fillStyle=g;c.fillRect(0,0,w,h)
-   c.fillStyle='#8fbf7a'
-   for(let i=0;i<9;i++){c.beginPath();c.arc(i*34-6,h+14-((i*37)%30),46,0,7);c.fill()}
- }),toneMapped:false})
- add(new T.PlaneGeometry(40,34),sky,28,41,-D+.12)
- for(const [x,y,w,h] of [[28,58.6,43,1.8],[28,23.4,45,2.2],[7.4,41,1.8,36],[48.6,41,1.8,36],[28,41,1.2,34],[28,41,40,1.2]])box(white,x,y,-D+.5,w,h,1.1,.3)
- const stripe=paint(256,256,(c,w,h)=>{
-   c.fillStyle='#f4efe2';c.fillRect(0,0,w,h)
-   c.fillStyle='#e8553d';for(let i=0;i<4;i++)c.fillRect(i*64,0,26,h)
-   c.fillStyle='#2f6fb5';for(let i=0;i<4;i++)c.fillRect(i*64+36,0,8,h)
- })
- const cloth=mat(0xffffff,{map:stripe,roughness:.95,side:T.DoubleSide})
- for(const s of [-1,1]){
-   const g=new T.PlaneGeometry(9,42,36,1),pos=g.attributes.position
-   for(let i=0;i<pos.count;i++)pos.setZ(i,.7*sin(pos.getX(i)*2.6)+.25*sin(pos.getX(i)*5.1))
-   g.computeVertexNormals()
-   add(g,cloth,28+s*26,40,-D+1.6)
- }
- add(new T.CylinderGeometry(.45,.45,66,12),steel,28,61.4,-D+1.6,0,0,PI/2)
- // Sun patch: four soft panes on the floor.
- const pane=new T.MeshBasicMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.2,map:paint(128,128,c=>{
-   const g=c.createRadialGradient(64,64,30,64,64,64)
-   g.addColorStop(0,'#ffe9b8');g.addColorStop(1,'#000')
-   c.fillStyle=g;c.fillRect(0,0,128,128)
- })})
- for(const i of [-1,1])for(const j of [-1,1]){
-   const g=new T.PlaneGeometry(19,14).rotateX(-PI/2)
-   const m=new T.Mesh(g,pane);m.position.set(11+i*10.4,.045,-30+j*8.2);m.rotation.y=-.42;m.renderOrder=2
-   scene.add(m)
- }
- yield
- // Door on the south wall and a socket for scale.
- box(white,-10,29,D-.5,27,58,1.2,.3)
- const doorMat=mat(0xfbf6ec,{roughness:.5})
- box(doorMat,-10,28.4,D-.9,23.4,56.4,1,.25)
- for(const y of [14,41])box(white,-10,y,D-1.5,17,y<20?19:26,.5,.2)
- ball(mat(0xd9b25a,{metalness:.9,roughness:.25}),-.6,26,D-2.1,1.1)
- for(const [x,z,turn] of [[62,-D+.45,0],[-W+.45,44,PI/2]]){
-   box(white,x,9,z,2.6,3.9,.5,.2,0,turn)
-   for(const s of [-1,1])box(dark,x+.25*sin(turn)+s*.42*cos(turn),9.2,z+.25*cos(turn)-s*.42*sin(turn),.16,.7,.2,0,0,turn)
- }
- yield
- // Posters.
- function poster(x,y,z,turn,w,h,draw){
-   const face=mat(0xffffff,{map:paint(512,Math.round(512*h/w),draw),roughness:.8})
-   box(white,x,y,z,w+1.2,h+1.2,.3,0,0,turn)
-   add(new T.PlaneGeometry(w,h),face,x+.2*sin(turn),y,z+.2*cos(turn),0,turn)
- }
- poster(-W+.3,42,6,PI/2,30,40,(c,w,h)=>{
-   const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#ff8a1c');g.addColorStop(1,'#d5281c')
-   c.fillStyle=g;c.fillRect(0,0,w,h)
-   c.fillStyle='#ffffff18';for(let i=0;i<18;i++){c.beginPath();c.moveTo(256,h*.62);c.lineTo(256+900*cos(i*.35),h*.62+900*sin(i*.35));c.lineTo(256+900*cos(i*.35+.17),h*.62+900*sin(i*.35+.17));c.fill()}
-   c.fillStyle='#fff';c.textAlign='center';c.font='italic 800 92px B, sans-serif';c.fillText('RIDGELINE',256,120,460)
-   c.font='italic 800 150px B, sans-serif';c.fillText('GRAND',256,270,460);c.fillText('PRIX',256,400,460)
-   c.fillStyle='#1b2430';c.beginPath();c.roundRect(96,470,320,84,30);c.fill()
-   c.fillStyle='#19a3e6';c.beginPath();c.roundRect(150,430,190,70,26);c.fill()
-   c.fillStyle='#111';for(const x of [160,352]){c.beginPath();c.arc(x,560,40,0,7);c.fill()}
-   c.fillStyle='#ffd23a';c.font='800 44px B, sans-serif';c.fillText('★  27  ★',256,640)
- })
- poster(34,40,D-.3,PI,34,26,(c,w,h)=>{
-   c.fillStyle='#16233f';c.fillRect(0,0,w,h)
-   for(let i=0;i<160;i++){c.fillStyle='#fff';c.fillRect(rand()*w,rand()*h,2,2)}
-   c.fillStyle='#f6c945';c.beginPath();c.arc(400,96,52,0,7);c.fill()
-   c.fillStyle='#e9eef2';c.beginPath();c.moveTo(200,330);c.quadraticCurveTo(256,40,312,330);c.fill()
-   c.fillStyle='#e0372b';c.beginPath();c.moveTo(200,330);c.lineTo(150,372);c.lineTo(200,290);c.fill();c.beginPath();c.moveTo(312,330);c.lineTo(362,372);c.lineTo(312,290);c.fill()
-   c.fillStyle='#2f9fe0';c.beginPath();c.arc(256,190,26,0,7);c.fill()
-   c.fillStyle='#ffb02e';c.beginPath();c.moveTo(222,330);c.lineTo(256,388);c.lineTo(290,330);c.fill()
- })
- poster(-46,46,-D+.3,0,44,14,(c,w,h)=>{
-   c.fillStyle='#1b2430';c.fillRect(0,0,w,h)
-   for(let i=0;i<16;i++)for(let j=0;j<2;j++){c.fillStyle=(i+j)%2?'#fff':'#1b2430';c.fillRect(i*32,j*16,32,16);c.fillRect(i*32,h-32+j*16,32,16)}
-   c.fillStyle='#ff7a1a';c.textAlign='center';c.font='italic 800 86px B, sans-serif';c.fillText('PLAYROOM SPEEDWAY',256,h/2+30,480)
- })
-
  yield
  // ---- Furniture ------------------------------------------------------------
- const navy=mat(0x2c5884,{roughness:.5})
- const fabric=paint(512,512,(c,w,h)=>{
-   c.fillStyle='#24487e';c.fillRect(0,0,w,h)
-   for(let i=0;i<22;i++){
-     const x=(i*173)%512,y=(i*311)%512,r=10+(i%3)*5
-     c.fillStyle=i%4?'#f3efdf':'#ff8a2a'
-     c.beginPath()
-     for(let k=0;k<10;k++){const a=k*PI/5,q=k%2?r*.45:r;c.lineTo(x+q*sin(a),y-q*cos(a))}
-     c.fill()
+ // Boards with the grain along their longest side, at one size everywhere.
+ const honey=grain(mat(0xe2a562,{map:wood,roughness:.5}),{scale:1.1,tone:.05,bump:.002,gloss:.2}),walnut=mat(0x9a6238,{map:wood,roughness:.5})
+ function timber(m,x,y,z,w,h,d,r=.25,rx=0,ry=0,rz=0){
+   const g=new RoundedBoxGeometry(w,h,d,2,min(r,w/2.1,h/2.1,d/2.1)),{position:P,normal:N,uv:U}=g.attributes,size=[w,h,d],long=size.indexOf(max(w,h,d)),shift=rand()
+   for(let i=0;i<P.count;i++){
+     const p=[P.getX(i),P.getY(i),P.getZ(i)],n=[abs(N.getX(i)),abs(N.getY(i)),abs(N.getZ(i))],face=n.indexOf(max(...n)),along=face===long?(long+1)%3:long
+     U.setXY(i,shift+p[3-face-along]/15,shift*3+p[along]/52)
    }
-   c.strokeStyle='#ffffff0d'
-   for(let i=0;i<w;i+=4){c.beginPath();c.moveTo(i,0);c.lineTo(i,h);c.moveTo(0,i);c.lineTo(w,i);c.stroke()}
- })
- const duvet=mat(0xffffff,{map:fabric,bumpMap:fabric,bumpScale:.02,roughness:.95})
- box(navy,bed.x,3.2,bed.z,bed.w,6.4,bed.d,.5)
- for(const s of [-1,1]){
-   box(mat(0x356a9c,{roughness:.5}),bed.x+s*13.6,3.3,bed.z+bed.d/2+.1,25,4.8,.5,.2)
-   box(steel,bed.x+s*13.6,3.6,bed.z+bed.d/2+.5,6,.5,.5,.2)
+   add(g,m,x,y,z,rx,ry,rz)
  }
- box(white,bed.x+.4,9,bed.z,bed.w-1.2,5.6,bed.d-.8,1.3)
- const cover=new RoundedBoxGeometry(bed.w-3,2.4,bed.d+.5,3,1)
- for(let i=0;i<cover.attributes.uv.count;i++)cover.attributes.uv.setXY(i,cover.attributes.uv.getX(i)*4,cover.attributes.uv.getY(i)*2)
- add(cover,duvet,bed.x+1.5,bedTop-1.2,bed.z+.1)
- box(navy,-W+.9,13,bed.z,1.6,26,bed.d,.5)
- ball(white,pillow.x,bedTop,pillow.z,1,pillow.w/2,pillow.h,pillow.d/2)
+ const turnedOn=(m,points,x,y,z,n=24,rx=0,ry=0,rz=0)=>add(new T.LatheGeometry(points.map(p=>new T.Vector2(...p)),n),m,x,y,z,rx,ry,rz)
+ const brass=mat(0xd9a050,{metalness:.75,roughness:.32}),teal=mat(0x2f8a86,{roughness:.55}),tealDark=mat(0x1f5f5d,{roughness:.6}),coral=mat(0xd9583a,{roughness:.55}),mustard=mat(0xe0a02e,{roughness:.6}),kraft=mat(0xc4915a,{roughness:.9}),tape=mat(0x2a6fd0,{roughness:.6})
+ const knob=(x,y,z,a,k=1)=>turnedOn(brass,[[0,0],[.42*k,0],[.36*k,.5*k],[.85*k,.9*k],[.8*k,1.4*k],[0,1.7*k]],x,y,z,16,PI/2,a)
+ // Quilt: broad woven stripes with a few stars.
+ const fabric=paint(512,512,(c,w,h)=>{
+   c.fillStyle='#27467c';c.fillRect(0,0,w,h);c.fillStyle='#223c6b';for(let i=0;i<4;i++)c.fillRect(i*128,0,64,h)
+   for(let i=0;i<16;i++){
+     const x=32+i%4*128+(i>>2)%2*64,y=64+(i>>2)*128,r=i%5===2?26:18
+     c.fillStyle=i%5===2?'#f0a23a':'#efdfba'
+     c.beginPath();for(let k=0;k<10;k++){const a=k*PI/5,q=k%2?r*.46:r;c.lineTo(x+q*sin(a),y-q*cos(a))}c.fill()
+   }
+   c.strokeStyle='rgba(160,190,240,.16)';c.lineWidth=5;c.setLineDash([18,12]);for(let i=0;i<4;i++){c.beginPath();c.moveTo(0,i*128+3);c.lineTo(w,i*128+3);c.stroke()}
+ })
+ const duvet=mat(0xffffff,{map:fabric,roughness:.95})
+ // Bed: a honey frame with two drawers, a headboard of boards, thick bedding.
+ const end=bed.z+bed.d/2
+ timber(honey,bed.x,4.4,end-.6,bed.w,5.6,1.2);timber(honey,bed.x,4.4,bed.z-bed.d/2+.6,bed.w,5.6,1.2);timber(honey,bed.x+bed.w/2-.6,4.8,bed.z,1.2,6.4,bed.d)
+ box(dark,bed.x,2.6,bed.z,bed.w-3,5,bed.d-3)
+ for(const s of [-1,1]){timber(walnut,bed.x+s*13.6,4.3,end+.1,25,4.2,.6);for(const k of [-1,1])knob(bed.x+s*13.6+k*6,4.4,end+.4,0)}
+ for(const x of [-1,1])for(const z of [-1,1])timber(walnut,bed.x+x*(bed.w/2-1.4),1.6,bed.z+z*(bed.d/2-1.4),2.4,3.2,2.4)
+ {
+   const {x,z,w,d,h}=headboard,n=6
+   for(let i=0;i<n;i++)timber(honey,x,h/2-.6,z+(i+.5-n/2)*(d-3)/n,w*.55,h-2,(d-3)/n-.24,.3)
+   for(const s of [-1,1]){timber(walnut,x,h/2,z+s*(d/2-.9),w,h,1.8,.4);turnedOn(brass,[[0,0],[.9,0],[.6,.5],[1.05,1.3],[.8,2],[0,2.3]],x,h,z+s*(d/2-.9))}
+   timber(walnut,x,h-1.4,z,w,2.4,d-2,.5);timber(walnut,x,10,z,w,1.6,d-2,.4)
+ }
+ box(white,bed.x+.6,9.2,bed.z,bed.w-1.6,5,bed.d-1.4,1.3)
+ const cover=new RoundedBoxGeometry(bed.w-3,2.8,bed.d+.5,3,1.1)
+ for(let i=0,{position:P,normal:N,uv:U}=cover.attributes;i<U.count;i++)U.setXY(i,P.getX(i)/18+(abs(N.getX(i))>.6?P.getY(i)/18:0),(P.getZ(i)+(abs(N.getZ(i))>.6?P.getY(i):0))/18)
+ add(cover,duvet,bed.x+1.5,bedTop-1.4,bed.z+.1)
+ box(cream,bed.x-15.4,bedTop-1.35,bed.z+.1,6,2.94,bed.d+.8,1.1)
+ add(new RoundedBoxGeometry(pillow.w,pillow.h*2,pillow.d,6,pillow.h*.95).scale(1,1,1),white,pillow.x,bedTop,pillow.z)
  shade(bed.x,bed.z+bed.d/2+1.5,bed.w+4,7);shade(bed.x+bed.w/2+1.5,bed.z,7,bed.d+4)
  yield
  // Blanket slipping off the south side: the crawler climb.
  const drape=new T.PlaneGeometry(blanket.w,blanket.d,96,96).rotateX(-PI/2)
  for(let i=0,p=drape.attributes.position;i<p.count;i++)p.setY(i,.03+blanketHeight(p.getX(i),p.getZ(i)))
- for(let i=0,uv=drape.attributes.uv;i<uv.count;i++)uv.setXY(i,uv.getX(i)*1.8,uv.getY(i)*1.8)
+ for(let i=0,uv=drape.attributes.uv;i<uv.count;i++)uv.setXY(i,uv.getX(i)*blanket.w/18,uv.getY(i)*blanket.d/18)
  drape.computeVertexNormals();drape.translate(blanket.x,0,blanket.z)
  const throwMesh=new T.Mesh(drape,duvet);throwMesh.castShadow=throwMesh.receiveShadow=true;scene.add(throwMesh)
- // Teddy on the corner of the bed.
- const fur=mat(0xb47a45,{roughness:1}),snout=mat(0xe8c79a,{roughness:1})
- ball(fur,-24,bedTop+2.6,-60,2.7,1,1.05,.95);ball(fur,-24,bedTop+6.4,-59.6,2);ball(snout,-24,bedTop+6,-57.9,.85)
- ball(dark,-24,bedTop+6.3,-57.2,.28);for(const s of [-1,1]){
-   ball(fur,-24+s*1.5,bedTop+8,-59.8,.75);ball(dark,-24+s*.75,bedTop+6.9,-57.9,.2)
-   ball(fur,-24+s*2.6,bedTop+3.4,-58.8,.95,1,1.5,1);ball(fur,-24+s*1.7,bedTop+.9,-57.6,1.1,1,.8,1.6)
- }
  yield
- // Toy chest, lid open against the wall.
- const crate=mat(0xd8442f,{roughness:.5})
- box(crate,chest.x,6,chest.z,chest.w,12,chest.d,.6)
- box(crate,chest.x-chest.w/2+1,19.5,chest.z,1.3,15,chest.d,.5,0,0,.1)
- add(new T.PlaneGeometry(11,4.4),plateText('TOYS',11,4.4,'#ffd21f','#b3261e'),chest.x+chest.w/2+.05,6.4,chest.z,0,PI/2)
- add(new T.PlaneGeometry(11,4.4),plateText('TOYS',11,4.4,'#ffd21f','#b3261e'),chest.x,6.4,chest.z-chest.d/2-.05,0,PI)
- for(const [dx,dz,m,r] of [[-3,-4,blue,2.6],[3,3,yellow,2.2],[-4,4,green,1.8],[4,-5,white,2.1],[0,0,red,1.7]])ball(m,chest.x+dx,12+r*.5,chest.z+dz,r)
- shade(chest.x+chest.w/2+1,chest.z,6,chest.d+4);shade(chest.x,chest.z-chest.d/2-1,chest.w+4,6)
- // Bookcase on the east wall.
- const spine=[red,blue,yellow,green,mat(0x8a4fb8),mat(0xf08a2c),cream,dark]
- box(white,shelf.x+shelf.w/2-.4,shelf.h/2,shelf.z,.8,shelf.h,shelf.d,.2)
- for(const s of [-1,1])box(white,shelf.x,shelf.h/2,shelf.z+s*(shelf.d/2-.4),shelf.w,shelf.h,.8,.2)
- for(let level=0;level<=5;level++){
-   const y=level*10+.6
-   box(white,shelf.x,y,shelf.z,shelf.w,1.2,shelf.d,.2)
-   if(level===5)break
-   let z=shelf.z-shelf.d/2+1.4
-   while(z<shelf.z+shelf.d/2-2){
-     const t=.7+rand()*1.1,h=5.5+rand()*3,gap=rand()<.12
-     if(gap){z+=2+rand()*3;continue}
-     box(spine[Math.floor(rand()*spine.length)],shelf.x-.4+rand()*.5,y+.6+h/2,z+t/2,5.2,h,t,.08)
-     z+=t+.06
-   }
+ // Toy chest: boards between corner posts, a lid with rope stays, full of toys.
+ {
+   const {x,z,w,d,h}=chest
+   box(dark,x,h/2-1,z,w-2,h-2.4,d-2)
+   for(let i=0;i<3;i++){const y=2+i*3.7;for(const s of [-1,1]){timber(honey,x,y+.1,z+s*(d/2-.6),w-2,3.4,1,.25);timber(honey,x+s*(w/2-.6),y+.1,z,1,3.4,d-2,.25)}}
+   for(const a of [-1,1])for(const b of [-1,1]){timber(walnut,x+a*(w/2-.8),h/2,z+b*(d/2-.8),1.6,h,1.6,.3);for(const y of [2,h-2])for(const q of [0,1])add(new T.SphereGeometry(.26,10,8),brass,x+a*(w/2-(q?1.6:0))+0,y,z+b*(d/2-(q?0:1.6)))}
+   for(const s of [-1,1]){timber(walnut,x,h-.6,z+s*(d/2-.7),w,1.2,1.4,.3);timber(walnut,x+s*(w/2-.7),h-.6,z,1.4,1.2,d,.3)}
+   for(let i=0;i<4;i++)timber(honey,x-w/2-.1-i*.38,h+2+i*3.8,z,.9,3.7,d,.25,0,0,.1)
+   for(const s of [-1,1])timber(walnut,x-w/2+.5,h+7.6,z+s*(d/2-3),.7,14.6,1.6,.25,0,0,.1)
+   // Rope handles.
+   for(const s of [-1,1])add(new T.TorusGeometry(2.4,.36,8,20,PI),cream,x,h-3.6,z+s*(d/2+.2),0,0,PI)
+   box(mustard,x+w/2+.02,h*.56,z,.24,4.4,9.4,.2);add(new T.PlaneGeometry(8.6,3.8),plateText('TOYS',9,4,'#e0a02e','#5a2c1c'),x+w/2+.16,h*.56,z,0,PI/2)
+   for(const [id,a,b,t,k,tilt,y] of [['trainset',-3,-3,1.1,1,.5,1],['rings',4,5,.4,1,.5,0],['castle',2,-3,.5,.8,-.5,0],['speedboat',-4,5,2.2,1.3,-.4,1.4],['trex',5,-1,2.4,.9,-.5,1]])larder.stand(id,x+a,h-2.6+y,z+b,t,[k,k,k],tilt)
+   shade(x+w/2+1,z,6,d+4);shade(x,z-d/2-1,w+4,6)
  }
- box(mat(0x2a8f96,{roughness:.6}),shelf.x-shelf.w/2-.2,1.2,shelf.z,.5,2.4,shelf.d,.1)
- shade(shelf.x-shelf.w/2-1.5,shelf.z,6,shelf.d+4)
+ // Bookcase: painted sides, honey shelves, open books, bins and toys.
+ {
+   const {x,z,w,d,h}=shelf,W=x-w/2,E=x+w/2,colors=[red,blue,yellow,green,teal,coral,mustard,cream]
+   box(tealDark,E-.3,h/2,z,.6,h-.6,d-.4);for(let i=0;i<8;i++)box(teal,E+.02,h/2,z+(i-3.5)*(d-1)/8,.3,h-1,(d-1)/8-.3,.1)
+   for(const s of [-1,0,1]){box(teal,x,h/2,z+s*(d/2-.6),w,h,1.2,.25)}
+   for(let level=0;level<=5;level++){
+     const y=level*10+.6;timber(honey,x,y,z,w+(level===5?.4:0),1.3,d-(level===5?-.4:1.4),.25)
+     if(level===5)break
+     for(const s of [-1,1]){
+       const a=z+s*d/4-d/4+1.1,b=a+d/2-1.7,kind=(level*2+(s>0))%5,Y=y+.65
+       if(kind===2){for(let i=0;i<2;i++){const u=a+(i+.5)*(b-a)/2;box([coral,mustard][i],x-.6,Y+3.2,u,w-1.6,6.4,(b-a)/2-1,.8);box(cream,x-.6,Y+5.8,u,w-1.5,.9,(b-a)/2-.9,.35);box(dark,W-.02+.1,Y+3.4,u,.3,.9,2.6,.1)}continue}
+       let u=a,stop=kind%2?a+(b-a)*.62:b
+       while(u<stop-2){const t=.9+rand()*1.1,tall=5.6+rand()*2.6,m=colors[Math.floor(rand()*8)],lean=rand()<.08?.12:0;box(m,W+3.2+rand()*.5,Y+tall/2,u+t/2,5.6,tall,t-.08,.14,lean);if(rand()<.5)box(m===cream?coral:cream,W+.36,Y+tall*.72,u+t/2,.1,.5,t*.66);u+=t+lean*6}
+       if(kind%2){const c=(stop+b)/2;larder.stand(['rings','roller','triceratops','redplane'][(level+(s>0?2:0))%4],W+4,Y,c,-PI/2+.3,[1,1,1].map(k=>k*[1.1,.95,1.3,.7][(level+(s>0?2:0))%4]))}
+     }
+   }
+   larder.stand('basket',x,h+.6,z-12,.2+PI/2,[1.1,1.1,1.1]);larder.stand('bear',x-.6,h+.6,z+2,-PI/2);larder.stand('robot',x,h+.6,z+13,PI/2,[1,1,1])
+   shade(W-1.5,z,6,d+4);shade(E+1.5,z,6,d+4)
+ }
  yield
  // Desk and chair: open underneath, legs are the only obstacles.
- const birch=mat(0xf0cf9f,{map:wood,roughness:.45})
- box(birch,desk.x,desk.h+.75,desk.z,desk.w,1.5,desk.d,.3)
- for(const sx of [-1,1])for(const sz of [-1,1])cylinder(white,desk.x+sx*(desk.w/2-1.4),desk.h/2,desk.z+sz*(desk.d/2-1.4),1.1,desk.h)
- box(white,desk.x+10,desk.h-3.2,desk.z,12,5,desk.d-1,.3)
- const seat=mat(0xffb400,{roughness:.5})
- box(seat,52,12.5,41,12.6,1.1,12.6,.5);box(seat,52,20.5,35.3,12.6,11,1,.5)
- for(const sx of [-1,1])for(const sz of [-1,1])cylinder(steel,52+sx*5.2,sz<0?13:6,41+sz*5.2,.8,sz<0?26:12)
- cylinder(dark,66,4.5,60,3,9,32,3.4)
- // Floor lamp.
- cylinder(dark,70,.35,-8,2.2,.7);cylinder(steel,70,22,-8,.35,43,12)
- add(new T.CylinderGeometry(3.4,5.2,7,32,1,true),mat(0xfff1cf,{emissive:0xffc978,emissiveIntensity:.7,side:T.DoubleSide,roughness:.9}),70,45,-8)
- // Bean bag.
- const corduroy=paint(256,256,(c,w,h)=>{
-   c.fillStyle='#2a9d8f';c.fillRect(0,0,w,h)
-   for(let i=0;i<w;i+=8){c.fillStyle='#00000022';c.fillRect(i,0,3,h);c.fillStyle='#ffffff14';c.fillRect(i+4,0,2,h)}
- })
- corduroy.repeat.set(10,4)
- add(new T.SphereGeometry(1,48,24,0,2*PI,0,PI/2).scale(beanBag.r,beanBag.h,beanBag.r),mat(0xffffff,{map:corduroy,bumpMap:corduroy,bumpScale:.06,roughness:1}),beanBag.x,0,beanBag.z)
+ {
+   const {x,z,w,d,h}=desk
+   timber(honey,x,h+.75,z,w,1.5,d,.35)
+   for(const a of [-1,1])for(const b of [-1,1])turnedOn(walnut,[[0,0],[.8,0],[.95,1],[.8,1.6],[1.1,3],[1.1,h-1],[1.1,h],[0,h]],x+a*(w/2-1.4),0,z+b*(d/2-1.4),20)
+   timber(walnut,x,h-1.4,z+d/2-1.4,w-4,2.6,.8);timber(walnut,x,h-1.4,z-d/2+1.4,w-4,2.6,.8);for(const a of [-1,1])timber(walnut,x+a*(w/2-1.4),h-1.4,z,.8,2.6,d-4)
+   box(teal,x+9,h-2.4,z-d/2+.9,11,4,.6,.2);knob(x+9,h-2.4,z-d/2+.5,PI,.9)
+   // Somebody was building a car here.
+   larder.stand('sticks',x-13,h+1.5,z+3,.3);box(kraft,x+12,h+5,z+3,8,7,6,.2,0,.2);box(tape,x+12,h+8.55,z+3,1.5,.14,6.1,0,0,.2)
+   box(cream,x-1,h+1.6,z-1,11,.12,8,0,0,.12);for(const [i,m] of [coral,mustard,blue].entries())add(new T.CylinderGeometry(.22,.22,5,8),m,x+3+i*1.3,h+1.75,z-3+i*.8,PI/2,.6+i*.5)
+   turnedOn(teal,[[0,0],[2.6,0],[2.6,.5],[.4,.9],[.4,8]],x+6,h+1.5,z+4);add(new T.CylinderGeometry(.28,.28,7,10),teal,x+4.4,h+11.4,z+3,0,0,1.0)
+   turnedOn(mat(0x2f8a86,{roughness:.5,side:T.DoubleSide}),[[.8,3],[1.2,2.8],[3.1,0]],x+1.6,h+10.6,z+2.2,24,-.2,0,-.35);ball(mat(0xffe0a8,{emissive:0xffb860,emissiveIntensity:2.4}),x+1.4,h+11.2,z+2.2,1.2)
+   // Chair, pushed back from the desk.
+   timber(honey,52,12.5,41,12.6,1.1,12.6,.45);box(coral,52,13.5,41,11,1.1,11,.5)
+   for(const y of [18.4,22,25.2])timber(honey,52,y,35.5,11.4,y>25?2.2:1.5,.9,.4);
+   for(const a of [-1,1])for(const b of [-1,1])b<0?timber(walnut,52+a*5.2,13.2,35.8,1.5,26.4,1.5,.5):turnedOn(walnut,[[0,0],[.55,0],[.8,8],[.8,12.2],[0,12.2]],52+a*5.2,0,46.2,16)
+   for(const a of [-1,1])timber(walnut,52+a*5.2,9.6,41,.7,.9,10);
+   // Waste basket: woven rings.
+   for(let i=0;i<9;i++)add(new T.TorusGeometry(2.62+i*.075,.36,6,28),i%3===1?coral:kraft,66,.5+i*1,60,PI/2);turnedOn(dark,[[0,.3],[2.6,.3]],66,0,60);for(const [i,a] of [0,2,4].entries())add(new T.IcosahedronGeometry(1.5,0),cream,66+.9*cos(a),8+i*.4,60+.9*sin(a),i,a)
+ }
+ // Floor lamp: a round foot, a turned pole and a pleated shade.
+ turnedOn(walnut,[[0,0],[2.2,0],[2.2,.5],[1.8,.9],[.7,1.3],[.42,2.4],[.42,20],[.75,20.6],[.42,21.2],[.38,40],[0,40]],70,0,-8,28)
+ {
+   const pleats=new T.CylinderGeometry(3.6,6.2,8,72,1,true),p=pleats.attributes.position
+   for(let i=0;i<p.count;i++){const k=1+(i%2?.018:-.018);p.setX(i,p.getX(i)*k);p.setZ(i,p.getZ(i)*k)}
+   pleats.computeVertexNormals();add(pleats,mat(0xffdfa8,{emissive:0xffa850,emissiveIntensity:1.15,side:T.DoubleSide,roughness:.9}),70,43,-8)
+   for(const [r,y] of [[6.25,39],[3.65,47]])add(new T.TorusGeometry(r,.2,6,48),coral,70,y,-8,PI/2)
+   add(new T.CylinderGeometry(.05,.05,5,6),cream,72.4,37,-8);ball(coral,72.4,34.4,-8,.4)
+ }
+ // Bean bag: eight panels with piped seams and a dimple on top.
+ {
+   const sack=new T.SphereGeometry(1,96,28,0,2*PI,0,PI/2),p=sack.attributes.position
+   for(let i=0;i<p.count;i++){
+     const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=atan2(z,x),seam=abs(sin(a*4))
+     const k=1-.045*(1-Math.sqrt(seam))*min(1,hypot(x,z)*2),low=y<.3?1+.03*sin(y/.3*PI):1
+     p.setXYZ(i,x*k*low*beanBag.r,(y*k-.05*Math.exp(-(x*x+z*z)*14))*beanBag.h,z*k*low*beanBag.r)
+   }
+   sack.computeVertexNormals();add(sack,mat(0xe0a02e,{roughness:.95}),beanBag.x,0,beanBag.z)
+   turnedOn(coral,[[0,.5],[.9,.42],[1.1,.1],[1.1,-.3]],beanBag.x,beanBag.h-.42,beanBag.z)
+   for(let i=0;i<8;i++){const a=(i+.0)*PI/4,pts=[];for(let j=1;j<=12;j++){const t=PI/2*j/12;pts.push(new T.Vector3(beanBag.x+cos(a)*sin(t)*beanBag.r*.965,cos(t)*beanBag.h*.965+.02,beanBag.z+sin(a)*sin(t)*beanBag.r*.965))}put(new T.TubeGeometry(new T.CatmullRomCurve3(pts),20,.13,6),coral)}
+ }
  shade(beanBag.x,beanBag.z,beanBag.r*2.7,beanBag.r*2.7)
  yield
  // Skateboard with a ruler leaning on the tail.
@@ -337,7 +277,7 @@ export function* playroomSteps(){
  // Storybooks.
  const pages=mat(0xfff0d0,{roughness:.9})
  storybooks.forEach(([x,z,w,d,y],i)=>{
-   const m=[blue,red,green,yellow,spine[4],spine[5]][i]
+   const m=[blue,coral,teal,mustard,green,red][i]
    box(pages,x,y-.575,z,w-.3,.85,d-.3,.05)
    for(const dy of [-1.07,-.08])box(m,x,y+dy,z,w,.14,d,.05)
    box(m,x-w/2+.1,y-.575,z,.22,1.1,d,.08)
@@ -535,12 +475,37 @@ export function* playroomSteps(){
    return g
  }
  const kit={T,scene,put,add,box,faceUV,cylinder,ball,mat,paint,shade,part,endPart,rand,plateText,RoundedBoxGeometry,
-   white,cream,dark,red,blue,yellow,green,steel,spine,wood,joiner,strut}
+   white,cream,dark,red,blue,yellow,green,steel,wood,joiner,strut}
  yield
  const {animate,models}=stock(kit)
  yield
- const props=drawDebris(scene,debris[2],spec=>piece(()=>models[spec.kind](spec)))
+// Parked cars are scans; the rest is drawn here.
+ const garage=[['carred',1.98],['police',1.48],['caryellow',1.78],['cargreen',1.92],['taxi',1.46],['bus',.96]]
+ const drawn=drawDebris(scene,debris[2].filter(o=>o.kind!=='car'),spec=>piece(()=>models[spec.kind](spec)))
+ const parked=larder.loose(debris[2].filter(o=>o.kind==='car').map(spec=>{
+   const [id,k]=garage[spec.tint]
+   return {...spec,id,lift:0,wide:1,place:new T.Matrix4().makeRotationY(PI/2).scale(new T.Vector3(k,k,k))}
+ }),playHeight)
+ const line=[parked.values(),drawn.values()],props=debris[2].map(spec=>line[spec.kind==='car'?0:1].next().value)
+ for(const [id,x,z,turn,k,w,d] of giants){larder.stand(id,x,0,z,turn,[k,k,k]);shade(x,z,(w+1)*2,((d||w)+1)*2)}
+ // On the corner of the bed.
+ larder.stand('bear',-24,bedTop,-60,.4,[1.18,1.18,1.18])
+ // Cardboard jumps with lanes of tape before and after, and tape on the floor.
+ cartons(kit,cartonJumps)
+ {
+   const {tape,strip,arrow}=lanes(kit)
+   for(const {x,z,w,line} of cartonJumps){
+     const e=z+line.at(-1)[0]
+     for(const s of [-1,1])for(let v=1;v<8;v+=1.7){const a=w/2+.2+v*.14,b=a+.15;strip(tape,x+s*a,z-v,x+s*b,z-v-1.05);strip(tape,x+s*a,e+v,x+s*b,e+v+1.05)}
+     for(const v of [2,3.4])arrow(x,z-v,PI/2);arrow(x,e+3,PI/2)
+   }
+   // Parking bays for the big toys.
+   for(const [,x,z,,,w,d] of giants){const a=w+1.6,b=(d||w)+1.6;for(const s of [-1,1])for(const t of [-1,1]){strip(tape,x+s*a,z+t*b,x+s*(a-2.4),z+t*b);strip(tape,x+s*a,z+t*b,x+s*a,z+t*(b-2.4))}}
+ }
+ // Two wooden planes on strings under the ceiling, always circling.
+ const flyers=[['woodplane',34,46,17,56,3.2],['redplane',-14,-88,19,54,1.1]].map(([id,x,z,r,y,k])=>{const o=larder.model(id,new T.Matrix4().makeScale(k,k,k));scene.add(o);return [o,x,z,r,y]})
  const train=[0,1,2].map(()=>({x:0,z:0,r:.85,y0:-.3,y1:1.9}))
+ placed()
  for(const [m,parts] of batches){
    yield
    const item=new T.Mesh(mergeGeometries(parts),m)
@@ -560,7 +525,8 @@ export function* playroomSteps(){
    time+=dt
    flecks.position.set(.6*sin(time*.4),.3*sin(time*.6),.3*cos(time*.55))
    for(const w of wheels)w.rotation.y+=w.userData.spin*dt
-   animate(time)
+   animate(time);room.update(time)
+   flyers.forEach(([o,x,z,r,y],i)=>{const a=time*(i?-.24:.3)+i*2;o.position.set(x+r*cos(a),y+1.2*sin(time*.7+i),z+r*sin(a));o.rotation.set(0,-a+(i?PI:0),i?-.35:.35,'YXZ')})
    train.forEach((o,i)=>{const at=trainAt(time,i);o.x=at.x;o.z=at.z})
  }}
 }

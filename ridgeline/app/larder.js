@@ -16,9 +16,9 @@ function laid(shapes,id){
  return new T.Matrix4().makeRotationX(PI/2).setPosition(0,lying[id],-g.boundingBox.max.y/2)
 }
 // A course built in steps passes `placed`, a promise for when it has asked for
-// everything. The scans may be here before that.
-export function openLarder(scene,shadow,placed){
- const scans=scanSet('larder',{relief:false}),fixed=[],held=[],wait=[],patches=[]
+// everything. The scans may be here before that. `set`: which pack to open.
+export function openLarder(scene,shadow,placed,set='larder'){
+ const scans=scanSet(set,{relief:false}),fixed=[],held=[],wait=[],patches=[]
  const blot=new T.PlaneGeometry(1,1).rotateX(-PI/2)
  const mesh=new T.Mesh(new T.BufferGeometry(),scans.material)
  mesh.castShadow=mesh.receiveShadow=true;mesh.visible=false;scene.add(mesh)
@@ -60,7 +60,7 @@ export function openLarder(scene,shadow,placed){
      group.add(model(id,new T.Matrix4().compose(new T.Vector3(0,-drop,0),new T.Quaternion().setFromAxisAngle(up,turn),new T.Vector3(...size))))
      const patch=new T.Mesh(blot,shadow);patch.position.set(x,.013,z);patch.scale.set(r*3.4,1,r*3.4);patch.renderOrder=1;scene.add(patch);patches.push([group,patch,drop,r])
    },
-   // Pieces for debris.js, drawn together.
+   // Pieces for debris.js, drawn together. `place`: how the scan sits in the piece.
    loose(specs,height){
      const batch=new T.BatchedMesh(specs.length,3,3,scans.material),matrix=new T.Matrix4()
      batch.frustumCulled=false;batch.sortObjects=false;batch.castShadow=batch.receiveShadow=true;batch.visible=false;scene.add(batch)
@@ -80,6 +80,7 @@ export function openLarder(scene,shadow,placed){
        for(const {spec:{id}} of items)if(!ids.has(id)){
          const s=id.startsWith('block')?blockScale:1,m=new T.Matrix4().makeScale(s,s,s)
          if(lying[id])m.copy(laid(shapes,id))
+         const own=items.find(o=>o.spec.id===id).spec.place;if(own)m.copy(own)
          ids.set(id,gather(shapes,[{id,matrix:m,tint:tints[id]}]))
        }
        batch.setGeometrySize([...ids.values()].reduce((n,g)=>n+g.attributes.position.count,0),[...ids.values()].reduce((n,g)=>n+g.index.count,0))
