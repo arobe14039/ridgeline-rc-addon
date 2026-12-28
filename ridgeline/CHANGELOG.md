@@ -2,6 +2,14 @@
 
 ## 1.243.0
 
+**Toybox Grand Prix: Sleepy Bear Pass without speed pads.**
+
+- No speed pads in the shortcut any more. Bring your own boost: it carries you through and saves a second or more. Without one the shortcut costs you about a second.
+- The slow stretch is now a bed of deep, plump cushions that wheels sink into.
+- Every car and truck can turn in now. Two speed pads just before the entrance threw most of them past it, so they moved to the right side of the road.
+
+## 1.243.0
+
 **Every menu redesigned around the controller**
 
 - The whole game can be played without a mouse or a keyboard: every menu, option, code, name and sign-in.
