@@ -171,6 +171,17 @@ for(const s of segments){
    cells.get(k).push(s)
  }
 }
+// The side rails stop low cars from both sides, so there are gates: short
+// stretches of straight track without rails, with a small ramp up to the deck
+// on either side. [x, z, half length] on the centre line.
+export const WAY={ramp:1.6}
+export const ways=[[40,-44.6,4],[-43.75,33],[-82,112],[-17.75,112,3.75],[118,84.5],[118,69.2],[118,-28.5],[91,-112],[2.25,-112,4.25],[-88,-112],[-122,-75],[-122,-42]].map(([x,z,half=4.5])=>{
+ const s=segments.reduce((a,b)=>b.y<1&&hypot(b.x-x,b.z-z)<hypot(a.x-x,a.z-z)?b:a)
+ return {x,z,half,dx:s.dx,dz:s.dz}
+})
+const alongWay=(g,x,z)=>abs((x-g.x)*g.dx+(z-g.z)*g.dz)
+export const inWay=(x,z,pad=0)=>ways.some(g=>alongWay(g,x,z)<g.half+pad&&abs((z-g.z)*g.dx-(x-g.x)*g.dz)<lane/2+rail+WAY.ramp)
+for(const s of segments)s.way=s.y<1&&inWay(s.x+s.dx*s.len/2,s.z+s.dz*s.len/2)
 // Highest deck at or below y+TOL. With `head`, the room a vehicle needs above y,
 // a deck that leaves that much is a bridge, however low. A steep one never is: it
 // is the way up. The result is left in `hit` so the physics hot path allocates nothing.
@@ -398,6 +409,10 @@ for(const {x,z,w,line} of cartonJumps){
 for(const [id,x,z,turn,k,w,d,h] of giants)if(!drawnSolid.has(id))d?zone(x,z,w*2,d*2,()=>h):zone(x,z,w*2,w*2,(u,v)=>u*u+v*v<=w*w?h:0)
 for(const [id,x,z,turn,k] of giants)if(id==='castle'){const c=cos(turn),s=sin(turn);zone(x,z,11.8,17,(u,v)=>castleHeight(u*c-v*s,u*s+v*c,k))}
 slab({...lift,w:lift.half*2,d:lift.half*2})
+for(const g of ways)for(const s of [-1,1]){
+ const K=lane/2+rail,m=s*(K+WAY.ramp/2),long=g.half*2
+ zone(g.x-g.dz*m,g.z+g.dx*m,abs(g.dx)*long+abs(g.dz)*WAY.ramp,abs(g.dz)*long+abs(g.dx)*WAY.ramp,(u,v)=>deck*clamp(.5-s*(v*g.dx-u*g.dz)/WAY.ramp))
+}
 for(const [x,z,r,h] of [...posts,...thingPosts])zone(x,z,r*2,r*2,(u,v)=>u*u+v*v<=r*r?h:0)
 export function floorAt(x,z,y,head){
  if(offRoom(x,z))return wallHeight
@@ -420,12 +435,49 @@ export function playHeight(x,z,y=Infinity,head){
 playHeight.grip=playGrip;playHeight.flow=byCourse[2].flow;playHeight.roof=(x,z,y,head)=>min(playCovers.roof(x,z,y,head),byCourse[2].roof(x,z,y,head),deckRoof(x,z,y,head))
 
 // ---- Rails, boosters and the demo driver ----------------------------------
-// Side rails hold the low racer on the deck. Trucks climb over them.
+// Side rails stop the low racers, on the deck and beside it. Trucks climb over them.
+const besides=new Map()
+for(const s of segments){
+ const pad=s.half+max(0,s.flare)+rail+2,ex=s.x+s.dx*s.len,ez=s.z+s.dz*s.len
+ for(let i=floor((min(s.x,ex)-pad)/CELL);i<=floor((max(s.x,ex)+pad)/CELL);i++)for(let j=floor((min(s.z,ez)-pad)/CELL);j<=floor((max(s.z,ez)+pad)/CELL);j++){
+   const k=cellKey(i,j)
+   if(!besides.has(k))besides.set(k,[])
+   besides.get(k).push(s)
+ }
+}
+// As drawn: low, and tall on the outside of a bank.
+export const railHeight=(bank,side)=>.34+(bank*side>0?max(0,abs(bank)-.25)*3:0)
+// Half extent of a car's footprint across the lane.
+const across=(rig,s)=>{
+ const fx=-sin(rig.yaw),fz=-cos(rig.yaw)
+ return (rig.model.track+rig.model.width)/2*abs(fx*s.dx+fz*s.dz)+abs(fx*s.dz-fz*s.dx)*(rig.model.halfLength??1.2)
+}
+// Hold a car back by `over` on the side (nx, nz) points away from.
+function railPush(rig,s,nx,nz,over,dt){
+ const {p,v}=rig
+ // Whoever comes out of a gate askew is moved clear gently.
+ over=min(over,max(.15,24*dt))
+ p.x-=nx*over;p.z-=nz*over
+ const out=v.x*nx+v.z*nz
+ if(out>0){
+   v.x-=nx*out*1.1;v.z-=nz*out*1.1
+   const scrub=min(.15,out*.012)
+   v.x*=1-scrub;v.z*=1-scrub
+ }
+ // A rail pushes at axle height: it steers the nose along the track
+ // and does not trip the car into a roll.
+ const fx=-sin(rig.yaw),fz=-cos(rig.yaw),along=v.x*s.dx+v.z*s.dz
+ let turn=atan2(-s.dx*sign(along||1),-s.dz*sign(along||1))-rig.yaw
+ turn=atan2(sin(turn),cos(turn))
+ if(abs(turn)<1.2)rig.omega.y+=(turn*7-rig.omega.y)*min(1,dt*14)
+ const roll=rig.omega.x*fx+rig.omega.z*fz
+ rig.omega.x-=fx*roll*min(1,dt*20);rig.omega.z-=fz*roll*min(1,dt*20)
+}
 export function guard(rig,dt){
  const {p,v,model}=rig
- deckAt(p.x,p.z,p.y,rail+.2)
+ deckAt(p.x,p.z,p.y,rail)
  const s=hit.seg
- if(!s||p.y-hit.h>1.5||p.y<hit.h-.2){rig.onDeck=false;return null}
+ if(!s||p.y-hit.h>1.5||p.y<hit.h-.2){if(model.road)outside(rig,dt);return null}
  // A leaning bike's tires run beside its body, so the rail meets them there.
  const {x:qx,y:qy,z:qz,w:qw}=rig.q??{},foot=model.bike?-.5:0
  const lat=hit.lat+(foot&&foot*(2*(qy*qz+qw*qx)*s.dx-2*(qx*qy-qw*qz)*s.dz))
@@ -436,33 +488,27 @@ export function guard(rig,dt){
      v.x+=s.dx*push;v.z+=s.dz*push
    }
  }
- if(model.road){
-   const fx=-sin(rig.yaw),fz=-cos(rig.yaw)
-   // Half extent of the chassis footprint across the lane.
-   const skew=abs(fx*s.dz-fz*s.dx),square=abs(fx*s.dx+fz*s.dz)
-   const room=s.half+s.flare*hit.t-(model.track+model.width)/2*square-skew*(model.halfLength??1.2)
-   if(abs(lat)<=room)rig.onDeck=true
-   else if(rig.onDeck){
-     const side=sign(lat),nx=-s.dz*side,nz=s.dx*side
-     const over=abs(lat)-room
-     p.x-=nx*over;p.z-=nz*over
-     const out=v.x*nx+v.z*nz
-     if(out>0){
-       v.x-=nx*out*1.1;v.z-=nz*out*1.1
-       const scrub=min(.15,out*.012)
-       v.x*=1-scrub;v.z*=1-scrub
-     }
-     // A rail pushes at axle height: it steers the nose along the track
-     // and does not trip the car into a roll.
-     const along=v.x*s.dx+v.z*s.dz
-     let turn=atan2(-s.dx*sign(along||1),-s.dz*sign(along||1))-rig.yaw
-     turn=atan2(sin(turn),cos(turn))
-     if(abs(turn)<1.2)rig.omega.y+=(turn*7-rig.omega.y)*min(1,dt*14)
-     const roll=rig.omega.x*fx+rig.omega.z*fz
-     rig.omega.x-=fx*roll*min(1,dt*20);rig.omega.z-=fz*roll*min(1,dt*20)
-   }
+ if(model.road&&!s.way){
+   const over=abs(lat)-(s.half+s.flare*hit.t-across(rig,s)),side=sign(lat)
+   if(over>0)railPush(rig,s,-s.dz*side,s.dx*side,over,dt)
  }
  return s
+}
+// A car whose middle is beside the track meets the rail's outer face.
+function outside(rig,dt){
+ const {p}=rig,list=besides.get(cellKey(floor(p.x/CELL),floor(p.z/CELL)))
+ if(list)for(const s of list){
+   if(s.way)continue
+   const ux=p.x-s.x,uz=p.z-s.z,t=(ux*s.dx+uz*s.dz)/s.len
+   // On the outside of a bend the pieces fan apart: each covers the gap to the next.
+   if(t<(s.first?0:-.6)||t>(s.last?1:1.6))continue
+   const lat=uz*s.dx-ux*s.dz,side=sign(lat),K=s.half+s.flare*t+rail,over=K+across(rig,s)-abs(lat)
+   if(over<=0||abs(lat)<K)continue
+   // Below a raised deck there is room, and a car in the air passes over.
+   const bank=s.bank+s.roll*t,h=s.y+s.rise*t+bank*side*K,feet=p.y-.3
+   if(feet>h+railHeight(bank,side)||h-deck>feet+HEAD)continue
+   railPush(rig,s,s.dz*side,-s.dx*side,over,dt)
+ }
 }
 // Follow the centre line a little ahead of the car. Returns stick inputs.
 // `push` scales the speed taken into a bend.

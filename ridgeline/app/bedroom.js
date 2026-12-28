@@ -11,7 +11,7 @@ import {mote} from './weather.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
-import {track,marks,jumps,loop,lane,rail,deck,bedTop,roomWidth,roomDepth,wallHeight,bed,chest,shelf,desk,beanBag,board,boardHalf,boardRise,
+import {ways,WAY,inWay,railHeight,track,marks,jumps,loop,lane,rail,deck,bedTop,roomWidth,roomDepth,wallHeight,bed,chest,shelf,desk,beanBag,board,boardHalf,boardRise,
  blanket,blanketHeight,pillow,headboard,cartonJumps,giants,storybooks,playHeight,playItems} from './playroom.js'
 import {stock} from './toys.js'
 import {playthings} from './playthingscape.js'
@@ -349,9 +349,9 @@ export function* playroomSteps(){
      const q=points[min(points.length-1,i+1)],o=points[max(0,i-1)]
      const dx=q.x-o.x,dz=q.z-o.z,span=hypot(dx,dz)
      if(i)travelled+=hypot(p.x-o.x,p.z-o.z)
-     const tall=.34+max(0,abs(p.bank)-.25)*3
+     const open=p.y<1&&inWay(p.x,p.z)
      return {c:new T.Vector3(p.x,p.y,p.z),a:new T.Vector3(-dz/span,p.bank,dx/span),b:up,half:p.half,
-       wallL:p.bank<0?tall:.34,wallR:p.bank>0?tall:.34,v:travelled/6,
+       open,wallL:open?0:railHeight(p.bank,-1),wallR:open?0:railHeight(p.bank,1),v:travelled/6,
        dx:dx/span,dz:dz/span,slope:(q.y-o.y)/span,bank:p.bank,boost:p.boost,travelled}
    })
  })
@@ -372,7 +372,7 @@ export function* playroomSteps(){
      // Blue joiners clip round the channel from below.
      if(i%24===12||i===0||i===list.length-1){
        mount(new T.BoxGeometry(1.1,.1,2*K+.3),joiner,f,0,-deck-.04)
-       for(const s of [-1,1])mount(new RoundedBoxGeometry(1.1,deck+.5,.16,1,.04),joiner,f,s*(K+.07),.16-deck/2)
+       if(!f.open)for(const s of [-1,1])mount(new RoundedBoxGeometry(1.1,deck+.5,.16,1,.04),joiner,f,s*(K+.07),.16-deck/2)
      }
      if(i%10!==5)continue
      // Trestles wherever the deck leaves the ground, unless another deck is below.
@@ -382,6 +382,21 @@ export function* playroomSteps(){
        box(joiner,x,ground+.08,z,1.3,.16,1.3,.05)
      }
      if(brace.length)mount(new T.BoxGeometry(.6,.3,2*K+1.3),strut,f,0,-deck-.15)
+   }
+ }
+ // Gates in the rails: a ramp up to the deck on either side, arrows on it, and
+ // a post with a pennant at each end of the rails.
+ for(const g of ways){
+   const f={c:new T.Vector3(g.x,deck,g.z),dx:g.dx,dz:g.dz,slope:0,bank:0},K=lane/2+rail,lean=atan(deck/WAY.ramp)
+   for(const s of [-1,1]){
+     const wedge=new T.ExtrudeGeometry(new T.Shape([new T.Vector2(0,-deck),new T.Vector2(WAY.ramp,-deck),new T.Vector2(0,0)]),{depth:g.half*2,bevelEnabled:false}).translate(0,0,-g.half)
+     mount(wedge.rotateY(-s*PI/2),joiner,f,s*K)
+     for(const at of [-2.2,0,2.2])for(const e of [-1,1])mount(new T.BoxGeometry(.24,.02,.95).rotateY(e*.75).translate(e*.3,0,0).rotateX(s*lean),yellow,f,s*(K+WAY.ramp*.5),.012-deck/2,at)
+     for(const e of [-1,1]){
+       const at=e*(g.half+.2),lat=s*(lane/2+rail/2)
+       mount(new T.LatheGeometry([[0,0],[.1,0],[.1,2],[.07,2.04],[.07,2.1],[.15,2.18],[.17,2.28],[.13,2.4],[0,2.44]].map(p=>new T.Vector2(...p)),20),cream,f,lat,0,at)
+       mount(new T.ExtrudeGeometry(new T.Shape([new T.Vector2(0,1.94),new T.Vector2(1,1.62),new T.Vector2(0,1.3)]),{depth:.04,bevelEnabled:false}).rotateY(e>0?0:PI).translate(e*.09,0,e>0?-.02:.02),[teal,mustard][(e>0)^(s>0)?1:0],f,lat,0,at)
+     }
    }
  }
  // The loop: same channel wrapped round the rail path.
