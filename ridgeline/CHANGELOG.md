@@ -1,11 +1,18 @@
 # Changelog
 
-## 1.136.0
+## 1.137.0
 
 **Races ask less of the processor.**
 
 - The rooms and the rally start are now drawn in fewer, larger pieces. In a Kitchen Grand Prix with eight cars the course takes about half as many separate draws, which helps phones, TVs and older laptops most.
 - Everything looks the same.
+
+## 1.136.0
+
+**Dominoes in the Kitchen, and nothing hides your car.**
+
+- Twenty painted dominoes stand beside the paddock strip, each a little taller than the last. Tap the smallest and the whole run goes down. They stand up again once everybody has driven off.
+- On every course, loose things right behind your car turn see-through, so the car is always in view.
 
 ## 1.135.0
 
