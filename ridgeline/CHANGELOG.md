@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.169.0
+
+**Real music and real places.**
+
+- New race music: a different free song for the Kitchen, the Backyard, Red Rock and the Playroom. It still speeds up on the last lap.
+- New music on the start screen.
+- The background of every course is now a recording of a real place: desert wind, a garden, a kitchen, a quiet room and a workshop.
+- The floor piano is a real toy piano, and the summit bells are a real brass handbell.
+- The sprinkler, cicadas, music box, radio, toy train and marble run are recordings of the real thing.
+- Vehicles and sliding tires sound the same as before.
+
 ## 1.168.1
 
 - **Fixed: best times that never reached the leaderboard.** After a track or trial changed its layout, a new time was only sent if it was faster than your best on the old layout. Now every best time on the current layout is sent, and times still stored in your browser follow when you next open the game.

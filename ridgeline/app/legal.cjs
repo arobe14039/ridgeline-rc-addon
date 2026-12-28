@@ -71,7 +71,7 @@ const credits=`Ridgeline RC is an independent game. It is not made, sponsored or
 - Garden objects, plants, rocks, cakes, fruit, brass pans, tires, skies and surfaces: Poly Haven (polyhaven.com), public domain (CC0).
 
 ## Sounds
-Kenney (kenney.nl) and authors on OpenGameArt and Freesound, public domain (CC0). The sound of sliding tires was made with ElevenLabs (elevenlabs.io).
+Kenney (kenney.nl) and authors on OpenGameArt and Freesound, public domain (CC0). Music by Zane Little Music, LushoGames and Joth on OpenGameArt, public domain (CC0). The sound of sliding tires was made with ElevenLabs (elevenlabs.io).
 
 ## Software
 - three.js, MIT license

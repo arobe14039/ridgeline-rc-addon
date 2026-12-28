@@ -2,7 +2,8 @@
 """Build ridgeline/app/sounds/*.mp3.
 
 Real recordings (CC0) supply the impacts, birds, water, mud, gravel and leaves.
-Run build-rc-audio.py separately for the recorded electric drivetrain and aircraft.
+Run build-rc-audio.py separately for the recorded electric drivetrain and aircraft,
+and build-places-and-music.py for the backgrounds, the music and the notes.
 
   mkdir /tmp/sfx && curl -s https://registry.npmjs.org/game-sound-effects/-/game-sound-effects-0.2.5.tgz | tar xz -C /tmp/sfx
   pip install numpy scipy
@@ -71,11 +72,6 @@ def fire():
 def paddling():
     # The pool: water that laps at a rubber wall.
     x=circle(load('opengameart/water_flow-2'));return ring(x,band(160,2600,1))*(1+.35*slow(len(x),.6))
-def sprinkler():
-    # The arm turns every 1.26 seconds and the jet passes by twice.
-    n=int(1.2566*6*SR);t=np.arange(n)/n*6
-    sweep=.45+.55*np.maximum(0,np.cos(TAU*t))**3+.3*np.maximum(0,np.cos(TAU*(t+.5)))**5
-    return spectrum(n,band(1700,8200,1))*sweep+.5*spectrum(n,band(500,1600,1))*sweep
 def crickets():
     x=circle(load('opengameart/crickets-1'));return sosfiltfilt(butter(2,1500,'high',fs=SR,output='sos'),x)
 def lay(x,at,y,gain=1):
@@ -86,76 +82,9 @@ def creek():
     x=circle(load('opengameart/water_flow-3'));x=ring(x/x.std(),band(420,5200,1))*(1+.25*slow(len(x),.8))
     for i in range(9):lay(x,rng.uniform(0,len(x)/SR),load('freesound/drip-%d'%(1+i%4))[:int(.5*SR)],rng.uniform(3,7))
     return x
-def cicadas():
-    # Dry buzz of insects in the heat. It swells, breaks off and starts again.
-    n=12*SR;t=np.arange(n)/SR;x=np.zeros(n)
-    for rate,lo,hi,start,long in [(87,4300,6100,.4,4.6),(96,5000,7000,5.6,3.4),(91,4600,6500,8.2,3.2)]:
-        u=((t-start)%12)/long;swell=np.where(u<1,np.sin(np.pi*np.clip(u,0,1)**.7)**1.5,0)
-        x+=spectrum(n,band(lo,hi,3))*swell*(.35+.65*np.abs(np.sin(np.pi*np.round(rate*12)/12*t))**3)
-    return x+.05*spectrum(n,band(3000,9000,1))
-def marbles():
-    # Glass on wood: rolling in every gutter at once, a knock at each drop.
-    n=int(20/9*4*SR);x=.3*spectrum(n,modes((310,3,1),(690,4,.8),(1250,5,.6),(2300,4,.35)))*(1+.4*slow(n,5))
-    glass=[load('impact-sounds/impactGlass_light_00%d'%i) for i in range(5)];wood=[load('impact-sounds/impactWood_light_00%d'%i) for i in range(5)]
-    for turn in range(4):
-        for k in range(5):
-            at=turn*20/9+k*20/45+rng.uniform(-.03,.03);d=(turn+k)%5
-            lay(x,at,wood[d]/abs(wood[d]).max(),2.6);lay(x,at+.008,glass[d]/abs(glass[d]).max(),1.1);lay(x,at+rng.uniform(.09,.14),wood[(d+2)%5]/abs(wood[(d+2)%5]).max(),.9)
-    return x
-def toytrain():
-    # A small motor with its gears, and wheels that cross the joints of a wooden track.
-    n=int(6.4*SR);t=np.arange(n)/n;whine=sum(np.sin(TAU*np.round(f*6.4)*t+.8*np.sin(TAU*26*t))*g for f,g in [(118,.5),(236,.42),(472,.3),(1180,.14),(1416,.09)])
-    x=whine*(1+.12*slow(n,4))*.6+.35*spectrum(n,modes((420,3,1),(980,4,.7)))
-    wood=[load('impact-sounds/impactWood_medium_00%d'%i) for i in range(5)]
-    for k in range(8):
-        for j,late in enumerate((0,.11,.3,.41)):w=wood[(k+j)%5];lay(x,k*.8+late,w/abs(w).max(),(1.5,1.1,1.3,.9)[j])
-    return x
-note=lambda n:440*2**((n-69)/12)
-def musicbox():
-    # Steel tines over a small wooden box, and a tune of our own in three-four time.
-    beat=.42;bars=[(67,[79,None,83,86,None,83]),(64,[81,None,79,76,None,None]),(60,[76,None,79,84,None,83]),(62,[81,None,None,78,None,None]),
-        (67,[79,None,83,86,None,91]),(64,[88,None,86,83,None,None]),(60,[84,None,83,81,None,78]),(67,[79,None,None,None,None,None])]
-    x=np.zeros(int(len(bars)*3*beat*SR))
-    def tine(n,long):
-        t=np.arange(int(long*SR))/SR;f=note(n)
-        return (np.sin(TAU*f*t)*np.exp(-t*2.1)+.32*np.sin(TAU*f*2.0*t)*np.exp(-t*4)+.2*np.sin(TAU*f*6.27*t)*np.exp(-t*26)*(f*6.27<16000))*np.minimum(1,t/.0015)*np.clip((long-t)/.2,0,1)
-    for b,(root,tune) in enumerate(bars):
-        minor=root==64
-        for k,step in enumerate((0,3 if minor else 4,7)):lay(x,(b*3+k)*beat+rng.uniform(0,.008),tine(root+step,2.2),.42)
-        for k,n in enumerate(tune):
-            if n:lay(x,(b*3+k/2)*beat+rng.uniform(0,.01),tine(n,2.8),.85)
-    # The comb's box, and the click of the little drum with pins.
-    return ring(x,lambda f:band(300,9000,1)(f)*(1+modes((620,3,.9),(1500,4,.5))(f)))+.012*spectrum(len(x),band(1500,6000,1))
-def radio():
-    # A slow swing on a small transistor radio: bass, brushes, vibraphone and a guitar line.
-    beat=60/104;chords=[(48,(64,67,71)),(45,(64,67,72)),(50,(65,69,72)),(43,(65,69,71)),(48,(64,67,71)),(45,(61,67,69)),(50,(65,69,72)),(43,(65,68,71))]
-    n=int(len(chords)*4*beat*SR);x=np.zeros(n)
-    def tone(f,long,decay,parts):
-        t=np.arange(int(long*SR))/SR;return sum(g*np.sin(TAU*f*k*t)*np.exp(-t*decay*k**.5) for k,g in parts)*np.minimum(1,t/.004)*np.clip((long-t)/.03,0,1)
-    def pluck(f,long):
-        # A plucked string: noise that runs round and loses its edge each time.
-        d=int(SR/f);y=np.zeros(int(long*SR));y[:d]=np.convolve(rng.uniform(-1,1,d+8),np.ones(9)/9,'valid')
-        for i in range(d,len(y),d):
-            m=min(d,len(y)-i);prev=y[i-d:i];y[i:i+m]=(.996*(.5*prev+.5*np.roll(prev,1)))[:m]
-        return y*np.clip((long*SR-np.arange(len(y)))/1500,0,1)
-    swing=lambda b:(np.floor(b)+(b%1)*1.32 if b%1 else b)*beat
-    walk=[(0,7,4,2),(0,3,7,8),(0,3,7,-1),(0,4,7,4)]
-    tune=[(0,76),(1.5,74),(2,72),(3,67),(4.5,69),(5,72),(6,76),(8,77),(9.5,76),(10,74),(11,69),(12.5,71),(13,74),(14.5,71),
-          (16,79),(17.5,76),(18,72),(19.5,74),(20,73),(21.5,69),(22,67),(24,69),(25,72),(25.5,74),(26.5,77),(28,76),(29,74),(30,71)]
-    for b,(root,notes) in enumerate(chords):
-        for k,step in enumerate(walk[b%4]):lay(x,swing(b*4+k),tone(note(root+step),beat*.95,3.2,[(1,1),(2,.55),(3,.3),(4,.14)]),.75)
-        for k in (.5,2.5):
-            for m in notes:lay(x,swing(b*4+k),tone(note(m),1.1,3,[(1,1),(4,.16)]),.17)
-        for k in range(4):
-            brush=spectrum(int(.2*SR),band(2500,9000,1))*np.exp(-np.arange(int(.2*SR))/SR*(34 if k%2 else 60));lay(x,swing(b*4+k),brush,.16 if k%2 else .07)
-            if k%2:lay(x,swing(b*4+k+.5),brush,.06)
-    for at,m in tune:lay(x,swing(at),pluck(note(m-12),.95),1.1)
-    # The little speaker cuts both ends and is a touch too loud for itself.
-    x=ring(x,band(330,3300,2));x=np.tanh(1.7*x/x.std()/2.4);return ring(x,lambda f:band(260,4200,1)(f)*(1+modes((900,2,.6),(2100,3,.4))(f)))+.012*spectrum(n,band(500,4000,1))
 def spots():
     print('spots')
-    for name,make in [('fire',fire),('pool',paddling),('sprinkler',sprinkler),('crickets',crickets),('creek',creek),('cicadas',cicadas),
-        ('marbles',marbles),('train',toytrain),('musicbox',musicbox),('radio',radio)]:save('spot-'+name,level(make(),-24),'64k')
+    for name,make in [('fire',fire),('pool',paddling),('crickets',crickets),('creek',creek)]:save('spot-'+name,level(make(),-24),'64k')
 if '--spots' in sys.argv:spots();sys.exit()
 
 # ---- Turning parts --------------------------------------------------------------------
@@ -234,61 +163,6 @@ def scuff():
     tone=sum(np.sin(TAU*p*k+k)/k**1.15 for k in range(1,9))
     return ring(.42*tone*grab+.9*spectrum(n,band(600,3600,1))*(.5+.5*grab),band(420,6500,2))
 
-# ---- Places ---------------------------------------------------------------------------------
-def fade(x,a=.25,b=.6):
-    x=x.copy();i,j=int(a*SR),int(b*SR)
-    x[:i]*=np.linspace(0,1,i)**2;x[-j:]*=np.linspace(1,0,j)**2
-    return x
-def far(x,lp,wet):
-    """Distance: air takes the highs away and the surroundings answer."""
-    x=sosfiltfilt(butter(1,lp,fs=SR,output='sos'),x)
-    n=int(.9*SR);ir=rng.normal(size=n)*np.exp(-np.arange(n)/SR*7);ir/=np.sqrt(np.sum(ir**2))
-    tail=np.convolve(x,sosfilt(butter(1,2600,fs=SR,output='sos'),ir)) if len(x)<SR*2 else np.fft.irfft(np.fft.rfft(x,len(x)+n)*np.fft.rfft(sosfilt(butter(1,2600,fs=SR,output='sos'),ir),len(x)+n))
-    tail[:len(x)]+=x/max(wet,1e-6)
-    return tail*wet
-def place(bed,clip,at,pan,gain):
-    n=bed.shape[1];i=(int(at*SR)+np.arange(len(clip)))%n
-    clip=clip/np.sqrt(np.mean(clip**2))*db(gain)
-    bed[0,i]+=clip*np.cos((pan+1)*np.pi/4);bed[1,i]+=clip*np.sin((pan+1)*np.pi/4)
-def breeze(n,tone,gust,hz=.16):
-    shared=slow(n,hz);sides=[]
-    for _ in range(2):
-        g=np.clip(1+gust*(.8*shared+.4*slow(n,hz*2)),.15,3)
-        body=spectrum(n,lambda f:(1/(1+(f/tone)**2))**.75*(1/np.sqrt(1+(70/f)**4)))
-        sides.append(body*g+.16*spectrum(n,band(900,3500,1))*g**2)
-    return np.array(sides)
-def hum(n,parts):
-    t=np.arange(n)/SR;return sum(a*np.sin(TAU*round(f*n/SR)/n*SR*t+rng.uniform(0,6)) for f,a in parts)
-def desert():
-    n=24*SR;x=breeze(n,330,.55)*db(-27)
-    for at,pan,name,g in [(3.5,-.7,'opengameart/crow-1',-44),(4.4,-.65,'opengameart/crow-1',-46),(16,.8,'opengameart/bird-5',-48)]:place(x,far(fade(load(name),.01,.1),2200,.5),at,pan,g)
-    return x
-def garden():
-    n=26*SR;x=breeze(n,420,.4)*db(-33)
-    # Leaves stir in the trees when the breeze picks up.
-    rustle=scatter(26,[load(f'opengameart/leaves-{i}') for i in range(1,6)],60,(.08,.3),(.7,1.1),.4,900)*np.clip(1+.8*slow(n,.2),.1,3)
-    x+=np.array([rustle,np.roll(rustle,SR*7)])*db(-44)
-    for at,pan,name,g,lp in [(1.2,-.6,'bird-1',-35,5200),(7.5,.7,'bird-5',-38,7000),(11,-.1,'bird-3',-39,4200),(15.5,.45,'bird-1',-41,3000),(19.5,-.8,'bird-5',-41,5000),(23,.25,'bird-2',-42,3800)]:
-        clip=load('opengameart/'+name);clip=sosfiltfilt(butter(3,900,'high',fs=SR,output='sos'),clip)
-        place(x,far(fade(clip),lp,.45),at,pan,g)
-    return x
-def kitchen():
-    n=20*SR;x=np.array([spectrum(n,lambda f:(90/np.maximum(f,90))**1.1) for _ in range(2)])*db(-43)
-    fridge=hum(n,[(60,.35),(120,1),(180,.25),(240,.5),(360,.22),(480,.12),(720,.05)])*(1+.05*slow(n,1.5))+.4*spectrum(n,band(200,900,1))
-    x+=np.array([.55*fridge,fridge])*db(-42)
-    tick=load('opengameart/clock_tick-1')[:int(.3*SR)]
-    for s in range(20):place(x,far(fade(tick,.001,.08),3000,.3),s+.35,-.75,-50)
-    return x
-def bedroom():
-    n=24*SR;x=np.array([spectrum(n,lambda f:(80/np.maximum(f,80))**1.15) for _ in range(2)])*db(-43)
-    # The garden, through a closed window.
-    for at,pan,name,g in [(4,.7,'bird-1',-47),(13,.75,'bird-3',-49),(19,.6,'bird-1',-51)]:
-        clip=sosfiltfilt(butter(3,900,'high',fs=SR,output='sos'),load('opengameart/'+name));place(x,far(fade(clip),1300,.5),at,pan,g)
-    return x
-def bench():
-    n=12*SR
-    return np.array([spectrum(n,lambda f:(140/np.maximum(f,140))**.9)*db(-42)+hum(n,[(120,1),(240,.4),(360,.3),(1080,.04)])*db(-46) for _ in range(2)])
-
 # ---- Everything that hits something -------------------------------------------------------
 K,R,O='impact-sounds/','rpg-audio/','opengameart/'
 hits={
@@ -344,9 +218,6 @@ save('roll-carpet',level(ring(rolling(5,band(90,650,1),20,.2,0),band(70,2200,1))
 save('scuff',level(scuff()))
 save('slide',level(scatter(4,stones,1500,(.015,.09),(.6,1.3),.6,220)))
 save('wind',level(ring(spectrum(6*SR,lambda f:(1/(1+(f/420)**2))**.6),band(90,5000,1))*(1+.25*slow(6*SR,2.5))))
-print('places')
-for name,make in [('desert',desert),('kitchen',kitchen),('bedroom',bedroom),('bench',bench),('garden',garden)]:
-    x=make();save('place-'+name,np.clip(x*db(8),-.95,.95),'96k')
 print('hits')
 strip=[np.zeros(int(.1*SR))];strip[0][int(.05*SR):int(.05*SR)+40]=.9
 table={};at=.1
