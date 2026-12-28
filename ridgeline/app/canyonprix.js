@@ -1,0 +1,78 @@
+// Red Rock Canyon Run: a track for race mode only. From a mining town on the rim
+// down to the river, through the mine, over a high trestle and past the geysers.
+// Layout, surfaces and contact; canyonscape.js draws it. One unit is about 4 cm.
+import {layTrack} from './racetrack.js'
+const {abs,max,min,sin,cos,exp,hypot}=Math
+const ease=x=>{x=max(0,min(1,x));return x*x*(3-2*x)}
+export const COURSE=7
+export const title='Red Rock Canyon Run'
+// A pillar of rock holds up the roof of the mine; the road runs on both sides.
+export const pillar={from:449,to:460,half:4.4}
+export const mine={from:424,to:488}
+export const trestle={from:504,to:618}
+export const river={from:292,to:334,level:.62}
+// ---- The land: it follows the road up and down, so there are no steps, and
+// opens into a gorge under the trestle.
+let coarse=null
+function follow(x,z){
+ coarse??=layout.path.filter((p,i)=>i%28===0)
+ let sum=0,all=0
+ for(const p of coarse){const w=1/((p.x-x)**2+(p.z-z)**2+60)**2;sum+=w*p.lift;all+=w}
+ return sum/all
+}
+export const gorge=(x,z)=>{
+ let d=Infinity
+ for(const p of span??=layout.path.filter(p=>p.distance>trestle.from+8&&p.distance<trestle.to-8&&p.i%8===0))d=min(d,hypot(p.x-x,p.z-z))
+ return 1-ease((d-15)/16)
+}
+let span=null
+// The river falls from the north wall, crosses the road at the ford and ends in
+// a lake below Main Street.
+export const stream=[[100,-124],[88,-88],[62,-50],[37,-15],[19,16],[8,46]],lake={x:6,z:50,r:13}
+export const bank=(x,z)=>{
+ let d=hypot(x-lake.x,z-lake.z)-lake.r
+ for(let i=1;i<stream.length;i++){const [a,b]=stream[i-1],[u,v]=stream[i],t=max(0,min(1,((x-a)*(u-a)+(z-b)*(v-b))/((u-a)**2+(v-b)**2)));d=min(d,hypot(a+(u-a)*t-x,b+(v-b)*t-z)-5.5)}
+ return d+1.6*sin(x*.31+z*.12)*cos(z*.27)
+}
+const land=(x,z)=>{
+ const wild=follow(x,z)-.45+.5*sin(x*.047+1)*cos(z*.053)+.28*sin(x*.13-z*.09)-15*gorge(x,z),k=ease((bank(x,z)+1)/19)
+ return min(wild,-.7+(wild+.7)*k)
+}
+export const layout=layTrack({
+ bounds:{x0:-152,x1:154,z0:-122,z1:120},land,skirt:9,start:[-44,90],
+ corners:[[-122,86,24],[-70,93,60],[66,87,27],[60,36,21],[126,40,24],[122,-18,24],[60,-10,60],[14,-20,22],[24,-92,24],[-50,-84,70],[-122,-94,26],[-116,-18,22],[-44,-28,20],[-52,34,21],[-124,28,22]],
+ wide:[[0,9.6],[60,9.6],[88,10.2],[114,10.2],[124,9.6],[160,9.6],[182,10.2],[250,10.2],[266,9.4],[296,9.8],[324,10],[352,9.8],[378,10],[414,9.8],[432,10],[444,14.6],[465,14.6],[484,9.6],[505,10],[545,10],[556,9.4],[580,9.8],[606,9.6],[630,10],[708,10],[722,9.4],[744,10],[815,10],[836,9.6]],
+ left:[[0,1.9],[82,1.9],[92,4],[112,4],[124,1.9],[176,1.9],[190,4.4],[244,4.4],[258,1.9],[376,1.9],[388,4],[410,4],[422,1.9],[738,1.9],[750,4.2],[808,4.2],[822,1.9]],
+ right:[[0,1.9],[126,1.9],[136,3.8],[152,3.8],[164,1.9],[320,1.9],[330,3.6],[346,3.6],[358,1.9],[626,1.9],[638,4.4],[702,4.4],[716,1.9]],
+ lift:[[0,12],[104,12],[204,8.6],[262,8.4],[275,8.4],[300,.2],[334,.2],[372,1.6],[420,3.6],[486,4.6],[512,7],[606,7],[650,4.6],[700,3.8],[732,4],[830,11.6],[846,12]],
+ bank:[[74,0],[90,3.6],[112,3.6],[122,-1],[130,-3.6],[154,-3.6],[166,0],[178,4],[250,4],[262,0],[314,0],[328,-2.8],[348,-2.8],[360,0],[370,0],[384,3.8],[412,3.8],[424,0],[492,0],[508,3.4],[542,3.4],[556,1],[572,3.2],[600,3.2],[612,0],[622,0],[634,-4.6],[706,-4.6],[718,0],[734,0],[748,5],[812,5],[828,0]],
+ // The leap down to the river, and the tabletop between the geysers and the slickrock.
+ ramps:[[260,272,1.4,300],[712,722,1.3,738]],
+ humps:[[836,.6,3.4],[848,.6,3.4]],
+ // A cart ramp beside the pillar.
+ kickers:[[450,460,1.15,6.4,12.6]],
+ islands:[[pillar.from,pillar.to,pillar.half,-1]]
+})
+const {near,level,path,beside}=layout
+export const pads=[[34,-5.4],[34,5.4],[106,7],[214,7.4],[252,0],[330,-6.8],[362,3.4],[364,-3.4],[440,9.4],[492,0],[528,7],[560,-4],[562,4],[668,-7.4],[706,-3],[772,7.4],[826,0],[868,-5],[868,5]]
+export const boxes=[[60,-6.8,6.8,6],[168,-6.4,6.4,6],[286,-6,6,5],[366,-6.4,6.4,5],[454,-12.4,-7.4,3],[482,-6.4,6.4,5],[614,-6.2,6.2,5],[730,-6,6,5],[856,-6.4,6.4,6]]
+export const cogs=[[16,0],[78,-5],[94,-6.6],[108,-6.4],[132,6],[146,6.4],[186,-6],[204,-6.8],[224,-7],[244,-6],[264,0],[282,3],[306,3],[322,5],[340,6.4],[380,-5],[396,-6.4],[410,-6],[434,0],[456,-6.4],[470,-3],[510,-5],[526,-6.4],[544,-6],[580,-6],[598,-5],[630,4],[650,6.6],[672,6.8],[694,6],[716,0],[742,-4],[758,-6.6],[780,-7],[804,-6.4],[840,0]]
+// [from, name, note, surface, sound under the tires]
+export const sections=[
+ [0,'Main Street','Start and finish','dust','dirt'],[78,'Rimrock','Edge of the canyon','rock','stone'],[164,'Eagle Bend','Long slide left','dust','dirt'],[258,'River Leap','Down to the water','rock','stone'],
+ [290,'The Ford','Splash through','wet','stone'],[340,'Cottonwood','Out of the river','dust','dirt'],[422,'Lost Mine','Boxes or boost','mine','dirt'],[490,'High Trestle','Do not look down','timber','wood'],
+ [622,'Geyser Basin','Long slide right','salt','dirt'],[710,'The Slickrock','Jump, then bank','rock','stone'],[826,'Main Street','Home','dust','dirt']
+]
+export const {sectionAt,places,regionAt}=layout.name(sections,'The Canyon')
+const chart={dust:[206,146,98],rock:[190,104,70],wet:[84,140,150],mine:[104,76,60],timber:[150,112,76],salt:[222,204,172]}
+layout.chart={extent:154,z:-1}
+layout.colorAt=(x,z)=>{
+ if(layout.outside(x,z,0))return null
+ const s=near(x,z)
+ if(!s||s.off>s.p.right||-s.off>s.p.left)return gorge(x,z)>.5?[96,58,44]:[150,86,60]
+ return abs(s.off)>s.p.half?[214,170,116]:chart[sectionAt(s.p.distance)[3]]
+}
+layout.materialAt=(x,z)=>{const s=near(x,z);return !s||abs(s.off)>s.p.half?'dirt':sectionAt(s.p.distance)[4]}
+export const posts=[0,.5,1].map(t=>{const {x,z}=beside(pillar.from+(pillar.to-pillar.from)*t);return [x,z,3.9,14]})
+const cone=(d,side)=>{const {x,z}=beside(d,side);return {kind:'cone',x,z,mass:.07,core:.2,friction:.7,shapes:[['box',[.43,.06,.43],[0,.06,0],5],['cylinder',[.31,.25],[0,.43,0]],['cylinder',[.3,.12],[0,1.04,0]]]}}
+export const loose=[...[[441,0],[439,-1.7],[439,1.7],[464,0]],...[[190,-12.4],[240,-12.4],[640,12.2],[700,12.2],[752,-12],[806,-12],[96,-12.4],[142,12]]].map(([d,s])=>cone(d,s))
