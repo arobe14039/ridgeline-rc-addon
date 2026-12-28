@@ -420,6 +420,12 @@ export function supportOnRigs(truck,others){
  }
 }
 
+// Contact in races: how fast two cars part that touch side by side (`side`) and nose
+// to tail (`end`), in units per second, how firmly they are pushed until they do,
+// the share of a real hit that bounces back, how much of it turns them and the most
+// it may, in radians per second, and how fast an overlap is taken back: `ease` of it
+// per second, `pace` units at most.
+export const BUMP={side:2.6,end:.8,push:90,bounce:.25,turn:.25,most:.9,ease:16,pace:6}
 // In races (`even`) weight counts for less, so that a monster truck nudges a small car
 // instead of throwing it off the road.
 const bulk=mass=>1.9*(mass/1.9)**.35
@@ -448,6 +454,12 @@ export function collideRigs(a,b,tie=1,even=false){
    const arm=point.clone().sub(rig.p).dot(tangent)
    const mass=rig.parked?0:1/(even?bulk(rig.model.mass):rig.model.mass)
    const inertia=mass/rig.model.inertia[1]
+   if(even)return {mass,normal:rig.v.dot(n),effective:mass,
+     apply(j,shift){
+       rig.p.addScaledVector(n,shift*mass)
+       rig.v.addScaledVector(n,j*mass)
+       rig.omega.y+=clamp(arm*j*inertia*BUMP.turn,-BUMP.most,BUMP.most)
+     }}
    return {mass,normal:rig.v.dot(n)+arm*rig.omega.y,
      effective:mass+arm*arm*inertia,
      apply(j,shift){
@@ -458,6 +470,18 @@ export function collideRigs(a,b,tie=1,even=false){
  }
  const l=contact(a),r=contact(b)
  if(!l.mass&&!r.mass)return false
+ if(even){
+   // One bump, and apart again: a firm push builds up until they part, so that they
+   // do not rub along together, stopped anew in every step.
+   const along=abs(n.dot(A.back)),apart=r.normal-l.normal,closing=max(0,-apart)
+   const part=BUMP.side+(BUMP.end-BUMP.side)*along*along
+   const j=(closing*(closing>1?1+BUMP.bounce:1)+clamp(part-max(0,apart),0,BUMP.push*STEP))/(l.effective+r.effective)
+   // An overlap that a late report brings is taken back over some steps, not at once.
+   const back=min(depth,max(.002,min(BUMP.pace*STEP,depth*BUMP.ease*STEP)))/(l.mass+r.mass),alone=b.firm&&l.mass
+   l.apply(-j,alone?-back*(l.mass+r.mass)/l.mass:-back)
+   r.apply(j,alone?0:back)
+   return closing>.6||'touching'
+ }
  const closing=max(0,l.normal-r.normal)
  const impulse=closing*(closing>1?1.1:1)/(l.effective+r.effective)
  const shift=depth/(l.mass+r.mass)
