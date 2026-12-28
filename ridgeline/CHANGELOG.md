@@ -11,6 +11,12 @@
 - Two toy planes circle under the ceiling, and the wooden train has a proper engine.
 - Fixed: the headboard of the bed used to float at the far wall. It is on the bed now, and solid.
 
+## 1.120.2
+
+**One absent friend no longer holds up a race.**
+
+- Someone who joined a race lobby and never picked a car kept everybody else from starting. After 45 seconds they are now marked "Away?", and the host can press Start now. They race in a factory car.
+
 ## 1.120.1
 
 **A clear view at the finish of every offroad trial.**

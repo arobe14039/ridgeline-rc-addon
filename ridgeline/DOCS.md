@@ -68,7 +68,7 @@ The host picks the cup. Choose a vehicle and it drives onto a turntable, ready t
 
 Cars, trucks and the KDX200 have parts of their own, six for each reel with the factory ones. Everyone in the race sees them on your car. A part is neutral or trades one percentage point between Speed, Launch and Grip, so no build is ahead of another. The readout shows the total. Color is for looks only, and **My paint** keeps the finish from your garage. Wheels, body kits, motors and setups from the garage stay in free roam.
 
-Press **Lock it in**, then **Ready**. **Change parts** in the lobby opens the builder again. The host can use **Start now** only after every driver has locked in a car. Changing cups resets everyone's choices. The build lasts for the cup, and your last build of each vehicle is remembered on that device.
+Press **Lock it in**, then **Ready**. **Change parts** in the lobby opens the builder again. The host can use **Start now** once every driver has locked in a car. Someone who has not picked one for 45 seconds is marked **Away?** and no longer holds up the start: they race in a factory car. Changing cups resets everyone's choices. The build lasts for the cup, and your last build of each vehicle is remembered on that device.
 
 - Finishes earn 10, 8, 6, 5, 4, 3, 2 and 1 points. The most points after the last track wins. Equal points go to the better single results.
 - After the first track, the leader starts at the back of the grid.
