@@ -2,7 +2,7 @@
 """Build the race items' sounds: ridgeline/app/sounds/items.mp3, its table
 items.js, and the loops of the robot vacuum and the clockwork mouse.
 
-Every sound is cut and layered from public domain (CC0) recordings: Freesound
+Every sound but the notes of the mystery box is cut and layered from public domain (CC0) recordings: Freesound
 ones listed in tools/item-recordings.json, and Kenney and OpenGameArt ones from
 the same package as tools/build-sounds.py.
 
@@ -39,10 +39,19 @@ BELL,TING,HONK,AIRHORN,TADA,CROWD='#116779','#452379','#188039','#131930','#2561
 ARC,WHISTLER,IGNITION,CRANK='#403252','#140726','#587173','#141533'
 BALLOON,CORK,LIPS,SUCTION,VACUUM,WINDUP='#263809','#392624','#202230','#855977','#154783','#586150'
 TOY,CUP,BOTTLE='#566117','#401773','#762424'
+def chime():
+    """Four quick rising notes for the mystery box, made here. Alex chose them over a real bell."""
+    x=np.zeros(int(.55*SR))
+    for i,m in enumerate((72,76,79,84)):
+        d=.25 if i==3 else .07;t=np.arange(int(d*SR))/SR;f=440*2**((m-69)/12)
+        phase=2*np.pi*np.cumsum(f*(1+.004*np.sin(2*np.pi*5.5*t)*(t>.15)))/SR
+        y=sum(a*np.sin(k*phase) for k,a in ((1,1),(2,.1),(3,.3)))*np.minimum(1,t/.012)*np.minimum(1,(d-t)/.05)*(np.exp(-1.8*t) if i==3 else 1)
+        y=sosfilt(butter(2,min(9000,f*7),fs=SR,output='sos'),y);k=int(i*.05*SR);x[k:k+len(y)]+=y
+    return x
 # ---- One-shots ----
 # Each take is layers of (file, start, length, speed, level, delay).
 clips={
- 'box':[[(C+f'cards-pack-open-{i}',a,.3,1.1,.6,0),(CORK,.13,.25,1.2,.6,0),(TING,0,.5,s,.35,.05)] for i,a,s in ((1,.12,1),(2,.1,1.06))],
+ 'box':[[(C+f'cards-pack-open-{i}',a,.3,1.1,.5,0),(O+f'pop-{i}',0,.2,.9,.8,0),(chime(),0,.5,s,.5,.02)] for i,a,s in ((1,.12,1),(2,.1,1.06))],
  'tick':[[(I+'tick_001',0,.05,1,1,0)]],
  'ready':[[(BELL,.27,.7,1,1,0)]],
  'deny':[[(HONK,.15,.13,.72,1,0)]],

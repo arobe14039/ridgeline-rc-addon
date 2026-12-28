@@ -587,11 +587,9 @@ Sound starts after a click, tap or key press. Browsers do not count controller b
 - The helicopter has blade slap and gear whine. The plane has propeller snarl and wind that build with speed.
 - Each course has a quiet background, and indoor courses echo a little.
 
-The sound of sliding tires was made with [ElevenLabs](https://elevenlabs.io), on its free plan: it is not for commercial use. The [note](../tools/eleven-sounds.json) has the words it was made from.
+Bubble wrap and the race items are public domain (CC0) recordings of real things, except the four notes of the mystery box. The [source list](../tools/item-recordings.json) names each one from Freesound with its author and page. `tools/item-cards.cjs` renders the pictures of the items and `tools/build-item-sounds.py` makes their sounds.
 
-Bubble wrap and the race items are public domain (CC0) recordings of real things. The [source list](../tools/item-recordings.json) names each one from Freesound with its author and page. `tools/item-cards.cjs` renders the pictures of the items and `tools/build-item-sounds.py` makes their sounds.
-
-The music, the background of each course, the floor piano, the summit bells and sounds that belong to one place are CC0 recordings too. The songs are by Zane Little Music, LushoGames and Joth. The [source list](../tools/place-recordings.json) names every one, and `tools/build-places-and-music.py` cuts them into loops.
+The music, the background of each course, the sliding tires, the floor piano, the summit bells and sounds that belong to one place are CC0 recordings too. The songs are by Zane Little Music, LushoGames and Joth. The [source list](../tools/place-recordings.json) names every one, and `tools/build-places-and-music.py` cuts them into loops.
 
 The recordings are public domain (CC0), by [Kenney](https://kenney.nl) and authors on OpenGameArt and Freesound. Electric motor, gear, steering and aircraft loops use seven [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) recordings. The [source list](../tools/rc-recordings.json) includes authors, original pages, download links and SHA-256 checksums. `tools/build-rc-audio.py` filters, blends and loops those recordings. `tools/build-sounds.py` makes the combustion engines, tire rumble, impacts, fire, water and crickets.
 

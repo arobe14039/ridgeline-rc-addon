@@ -9,7 +9,9 @@
 - The background of every course is now a recording of a real place: desert wind, a garden, a kitchen, a quiet room and a workshop.
 - The floor piano is a real toy piano, and the summit bells are a real brass handbell.
 - The sprinkler, cicadas, music box, radio, toy train and marble run are recordings of the real thing.
-- Vehicles and sliding tires sound the same as before.
+- Sliding tires are now a recording of real squealing tires.
+- The mystery box has its earlier sound back.
+- Engines, motors and rolling tires sound the same as before.
 
 ## 1.168.1
 

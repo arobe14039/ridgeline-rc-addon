@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build what plays around the driver from free recordings: the background of
 each course, sounds that belong to one place, the music, the toy piano, the
-brass bell and the rush of something big swinging past.
+brass bell, the rush of something big swinging past and the sliding tires.
 
   python3 tools/build-places-and-music.py /tmp/sfx/package/public/sounds <folder>
 
@@ -88,6 +88,10 @@ save('key-piano',note('toy-piano',265.1,261.63,1.6,.8),'80k',False)
 save('key-bell',note('handbell',1576.8,523.25,4.5,.8),'80k',False)
 swing=cut(mono('swing',0,None),60)[0];n=int(len(swing)/.45);swing=np.interp(np.arange(n)*.45,np.arange(len(swing)),swing)
 save('rush',cut(swing[None],60,1400)*.8/abs(cut(swing[None],60,1400)).max(),'80k',False)
+
+# ---- Sliding tires: a car's, played faster because these are small ---------------------
+skid=cut(mono('tires',10,14),200)[0];n=int(len(skid)/1.35);skid=np.interp(np.arange(n)*1.35,np.arange(len(skid)),skid)
+save('scuff',level(circle(even(skid[None],.5),.3),-20),'80k')
 
 # ---- Music ---------------------------------------------------------------------------
 def song(name,file,start,length,rate='96k'):

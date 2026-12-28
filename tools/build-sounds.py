@@ -157,12 +157,6 @@ def rolling(seconds,shape,lugs,depth,grit,modes_=None):
     ticks=np.zeros(n);k=rng.integers(0,n,int(seconds*grit));ticks[k]=rng.normal(0,1,len(k))*np.exp(rng.normal(0,.6,len(k)))
     ticks=ring(ticks,band(1800,8000,2))
     return base/base.std()+.35*ticks/max(ticks.std(),1e-9)
-def scuff():
-    n=int(3*SR);f=np.cumsum(820*(1+.035*slow(n,11)));f*=round(f[-1]/SR)*SR/f[-1]
-    p=f/SR;grab=np.clip(.6+.45*slow(n,16),0,1.6)
-    tone=sum(np.sin(TAU*p*k+k)/k**1.15 for k in range(1,9))
-    return ring(.42*tone*grab+.9*spectrum(n,band(600,3600,1))*(.5+.5*grab),band(420,6500,2))
-
 # ---- Everything that hits something -------------------------------------------------------
 K,R,O='impact-sounds/','rpg-audio/','opengameart/'
 hits={
@@ -215,7 +209,6 @@ save('roll-wood',level(rolling(5,band(120,1500,1),30,.7,60,modes((118,7,1),(187,
 save('roll-plastic',level(rolling(5,band(200,2600,1),34,.6,30,modes((210,9,.7),(385,10,1),(690,11,.8),(1180,12,.5),(1900,10,.25)))))
 save('roll-stone',level(rolling(5,band(160,2300,1),30,.6,260)))
 save('roll-carpet',level(ring(rolling(5,band(90,650,1),20,.2,0),band(70,2200,1))))
-save('scuff',level(scuff()))
 save('slide',level(scatter(4,stones,1500,(.015,.09),(.6,1.3),.6,220)))
 save('wind',level(ring(spectrum(6*SR,lambda f:(1/(1+(f/420)**2))**.6),band(90,5000,1))*(1+.25*slow(6*SR,2.5))))
 print('hits')
