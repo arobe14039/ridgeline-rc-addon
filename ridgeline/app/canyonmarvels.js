@@ -291,16 +291,32 @@ export function geyser({kit,scene,spray}){
  const pool=paint(256,256,(c,w)=>{c.clearRect(0,0,w,w);for(const [r,color] of [[126,'#e08a4a'],[108,'#f0c463'],[90,'#fff1d2'],[70,'#7fd6c4'],[52,'#2fa9b4'],[30,'#17627c']]){c.fillStyle=color;c.beginPath();for(let a=0;a<6.3;a+=.12)c.lineTo(128+cos(a)*r*(1+.05*sin(a*5+r)),128+sin(a)*r*(1+.05*sin(a*5+r)));c.fill()}})
  const jet=paint(256,512,(c,w,h)=>{c.fillStyle='#bfeeea';c.fillRect(0,0,w,h);for(let i=0;i<60;i++){const x=(i*.618%1)*w,y=(i*.377%1)*h,l=90+i%7*34;c.lineCap='round';c.lineWidth=5+i%5*3;c.strokeStyle=['#ffffff','#e2faf5','#8fd8d6'][i%3];for(const Y of [y-h,y,y+h])for(const X of [x-w,x,x+w]){c.beginPath();c.moveTo(X,Y);c.lineTo(X+6*sin(i),Y+l);c.stroke()}}})
  const flat=mat(0xffffff,{map:pool,transparent:true,depthWrite:false,roughness:.35,emissive:0x9fe8dc,emissiveIntensity:0,polygonOffset:true,polygonOffsetFactor:-2})
- const shape=new T.LatheGeometry([[.5,0],[.62,.1],[.6,.35],[.7,.6],[1.05,.82],[1.7,.95],[2.1,.96],[1.9,.9]].map(p=>new T.Vector2(...p)),22),water=mat(0xffffff,{map:jet,roughness:.3,side:T.DoubleSide,emissive:0xbff2ea,emissiveIntensity:.25}),dome=new T.SphereGeometry(1,20,10,0,7,0,PI/2)
+ // A rope of water: wavy all round, with thick and thin places on the way up.
+ const shape=new T.LatheGeometry([[.92,0],[.68,.05],[.56,.14],[.52,.28],[.58,.42],[.54,.56],[.62,.7],[.68,.82],[.84,.92],[.9,1]].map(p=>new T.Vector2(...p)),28),S=shape.attributes.position
+ for(let i=0;i<S.count;i++){const x=S.getX(i),y=S.getY(i),z=S.getZ(i),a=Math.atan2(z,x),k=1+.1*sin(a*3+y*9)+.07*sin(a*5-y*14);S.setXYZ(i,x*k,y,z*k)}
+ shape.computeVertexNormals()
+ const water=mat(0xffffff,{map:jet,roughness:.3,side:T.DoubleSide,emissive:0xbff2ea,emissiveIntensity:.25}),foam=mat(0xffffff,{roughness:.55,emissive:0xbfeee8,emissiveIntensity:.3}),drop=new T.IcosahedronGeometry(1,2),M=new T.Matrix4()
+ // Foam: a cloud on top, a collar round the foot, and drops that fall back.
+ const TOP=16,FOOT=9,FALL=15,white=new T.Color(0xffffff),aqua=new T.Color(0xa6e6e0),
+ dome=new T.SphereGeometry(1,20,10,0,7,0,PI/2)
  return parent=>{
-   const o=new T.Group(),ring=new T.Mesh(new T.PlaneGeometry(6,6).rotateX(-PI/2),flat.clone()),column=new T.Mesh(shape,water),bulge=new T.Mesh(dome,water),mist=spray(26,{color:0xf4fcf8,opacity:.6}),seed=parent.children.length*.37
-   ring.position.y=.07;ring.renderOrder=2;column.castShadow=true;o.add(ring,column,bulge,mist.mesh);parent.add(o)
+   const o=new T.Group(),ring=new T.Mesh(new T.PlaneGeometry(6,6).rotateX(-PI/2),flat.clone()),column=new T.Mesh(shape,water),bulge=new T.Mesh(dome,water),mist=spray(26,{color:0xf4fcf8,opacity:.6}),blobs=new T.InstancedMesh(drop,foam,TOP+FOOT+FALL),seed=parent.children.length*.37
+   for(let i=0;i<blobs.count;i++)blobs.setColorAt(i,i%3?white:aqua);blobs.frustumCulled=false;blobs.castShadow=true
+   ring.position.y=.07;ring.renderOrder=2;column.castShadow=true;o.add(ring,column,bulge,blobs,mist.mesh);parent.add(o)
    return Object.assign(o,{go(t,side,pace,at){
      const up=at.here?ease(at.burst/.14)*ease((1-at.burst)/.3):0,boil=at.here?0:at.warn
-     column.visible=up>.01;column.scale.set(.75+.35*up,9.5*up+.01,.75+.35*up);column.rotation.y=t*1.5;jet.offset.y=-t*2.6
+     const high=6.6*up,wide=.7+.3*up
+     column.visible=blobs.visible=up>.01;column.scale.set(wide,high+.01,wide);column.rotation.y=t*1.1;jet.offset.y=-t*2.6
+     if(up>.01){
+       const blob=(i,x,y,z,r,tall=1)=>blobs.setMatrixAt(i,M.makeScale(r,r*tall,r).setPosition(x,y,z))
+       for(let i=0;i<TOP;i++){const out=1.45*Math.sqrt(i/TOP),a=i*2.4+t*.5,beat=.5+.5*sin(t*11+i*1.9);blob(i,cos(a)*out*wide,high+(.95-.75*out*out*.5+.3*beat)*up,sin(a)*out*wide,(.78-.2*out+.16*beat)*(.35+.65*up))}
+       for(let i=0;i<FOOT;i++){const a=i*2*PI/FOOT-t*.7,beat=.5+.5*sin(t*13+i*2.3);blob(TOP+i,cos(a)*1.05,.12+.12*beat,sin(a)*1.05,(.3+.2*beat)*(.4+.6*up),.8)}
+       for(let i=0;i<FALL;i++){const f=(t*.95+i*.618)%1,a=i*2.4,out=1+2.3*f;blob(TOP+FOOT+i,cos(a)*out,Math.max(.05,high*(1+.62*f-1.62*f*f)),sin(a)*out,(.07+.09*(i*.377%1))*Math.min(1,f*6),1.15)}
+       blobs.instanceMatrix.needsUpdate=true
+     }
      bulge.visible=boil>.02;bulge.scale.set(.9*boil+.3,(.28+.12*sin(t*31))*boil+.02,.9*boil+.3)
      ring.material.emissiveIntensity=.55*boil*(.6+.4*sin(t*22))+.3*up
-     mist.each((i,put)=>{const f=(t*(at.here?1.5:.8)+i/26+seed)%1,a=i*2.4;if(at.here)put(cos(a)*(.4+3.4*f*f),9.5*up*(.35+.75*f*(1.7-f)),sin(a)*(.4+3.4*f*f),1.4+3*f,up*(1-f)*min(1,f*6));else put(cos(a)*1.2*f,.2+(1.4+2.4*boil)*f,sin(a)*1.2*f,.7+1.4*f,(.16+.6*boil)*(1-f)*min(1,f*5))})
+     mist.each((i,put)=>{const f=(t*(at.here?1.5:.8)+i/26+seed)%1,a=i*2.4;if(at.here)put(cos(a)*(.4+3.4*f*f),6.6*up*(.35+.75*f*(1.7-f)),sin(a)*(.4+3.4*f*f),1.4+3*f,up*(1-f)*min(1,f*6));else put(cos(a)*1.2*f,.2+(1.4+2.4*boil)*f,sin(a)*1.2*f,.7+1.4*f,(.16+.6*boil)*(1-f)*min(1,f*5))})
    }})
  }
 }

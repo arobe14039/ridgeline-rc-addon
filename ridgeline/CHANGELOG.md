@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.204.0
+
+**Red Rock Canyon Run comes to life.**
+
+- The big jump now goes through a stone gate between two waterfalls, with a steam train crossing on top.
+- Three hot springs in the wide bend blow in turn. Their pools boil first. Drive over one as it goes off and it throws your car up, high enough for a stunt.
+- An ore train crosses the road at a level crossing with flashing lights. Wait, or squeeze past before it.
+- The last bend runs through a narrow slot canyon of swirling red rock before you burst out into town.
+- Ore tubs ride on a cable over the mine road, and the falls and the trains can be heard as you come near.
+
 ## 1.203.0
 
 **Races: every vehicle in line, a leap on straights, and quicker comebacks.**
