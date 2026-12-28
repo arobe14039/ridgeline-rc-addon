@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.160.0
+
+**The last lap is a party.**
+
+- On the last lap of the Kitchen, Backyard, Red Rock and Playroom race tracks the crowds throw colored paper over the road as you drive past, at every stand once.
+
+
 ## 1.159.0
 
 - Two boxes of honey oat wheels have spilled on the Kitchen's worktop. Drive through and they scatter and crunch; they lie in their heap again some time after everybody has left.
