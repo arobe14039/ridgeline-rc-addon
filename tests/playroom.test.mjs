@@ -5,7 +5,7 @@ import {racer} from '../ridgeline/app/models.js'
 import {tune} from '../ridgeline/app/tuning.js'
 import {tableWidth,tableDepth} from '../ridgeline/app/tabletop.js'
 import {roomWidth,roomDepth,track,segments,loop,lane,deck,bedTop,floorAt,playHeight,deckAt,guard,pilot,
- dropStart,playRegion,marks,playItems,playAnchors,offRoom} from '../ridgeline/app/playroom.js'
+ dropStart,cartonJumps,giants,playRegion,marks,playItems,playAnchors,offRoom} from '../ridgeline/app/playroom.js'
 import {createStunts} from '../ridgeline/app/stunts.js'
 import {kitchenWorld} from '../ridgeline/app/room.js'
 import {anchors} from '../ridgeline/app/shared.js'
@@ -137,5 +137,22 @@ test('Apex clears each jump lane in 4H without air correction',()=>{
   }
   assert.ok(travel>=length&&longest>.25,name+' gets airborne and clears the lane')
   assert.ok(car.wheels.some(w=>w.load>0),name+' lands on the runout')
+ }
+})
+
+test('cardboard jumps can be driven and the big toys are solid, all clear of the track',()=>{
+ for(const {x,z,w,line} of cartonJumps){
+  for(const [v,h] of line)if(h)assert.ok(Math.abs(floorAt(x,z+v)-h)<.02,'jump at '+x+', '+(z+v))
+  for(let v=-4;v<=line.at(-1)[0]+4;v+=.5)for(const u of [-w/2,0,w/2])assert.equal(deckAt(x+u,z+v),-Infinity)
+  const car=new Crawler(playHeight,tune(racer,[]))
+  car.reset(x,z-9,PI)
+  let least=1
+  for(let i=0;i<8/STEP&&car.p.z<z+line.at(-1)[0]+6;i++){car.step(.6,0);least=Math.min(least,up(car))}
+  assert.ok(car.p.z>z+line.at(-1)[0]+6&&least>.5,'stuck on the jump at '+x+', '+z)
+ }
+ for(const [id,x,z,,,w,d,h] of giants){
+  assert.ok(floorAt(x,z)===h,id)
+  for(let u=-w;u<=w;u+=1)for(let v=-(d||w);v<=(d||w);v+=1)assert.equal(deckAt(x+u,z+v),-Infinity,id+' stands on the track')
+  for(const [X,Z] of playAnchors)assert.ok(hypot(X-x,Z-z)>w+1,id+' covers a parking spot')
  }
 })
