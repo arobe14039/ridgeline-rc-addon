@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.189.0
+## 1.190.0
 
 **Red Rock Pass: every object rebuilt, and solid exactly as it is drawn**
 
@@ -9,6 +9,13 @@
 - Everything stops you exactly where you see it. You can drive right up to a tree trunk and under the camper if you are low enough. The stone arch, the camper, the signpost, the bell gates and the rally's start gate and tent follow their drawn shape too.
 - The camper has smooth round corners, and a proper gas bottle.
 - Red Rock Pass downloads less than before.
+
+## 1.189.0
+
+**Parked on the podium.**
+
+- At the end of a cup the wheels of the best three cars stand still, and so do the propellers of the planes.
+
 
 ## 1.188.0
 
