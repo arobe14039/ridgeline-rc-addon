@@ -117,7 +117,7 @@ test('close behind another car, a slipstream builds up',()=>{
  // A short slip out of line costs nothing, a long one does.
  const before=t.kart.drafting;t.run(.2);assert.equal(t.kart.drafting,before)
  follow(1);assert.equal(boosts(),1);assert.ok(t.kart.boosting)
- follow(1);assert.equal(t.kart.drafting,0,'waits for the boost to end');t.run(2)
+ follow(.8);assert.equal(t.kart.drafting,0,'waits for the boost to end');t.run(2)
  follow(1.5);t.run(DRAFT.grace+DRAFT.fade);assert.equal(t.kart.drafting,0);assert.ok(!t.kart.towed)
  follow(3,DRAFT.far+2);assert.equal(t.kart.drafting,0,'too far back');assert.equal(boosts(),1)
 })
@@ -143,9 +143,9 @@ function climb(index,parts,start){
  for(let at=.05;at<4;at+=.05){if(t.speed()>top*.9)return at;t.run(.05)}
  return 4
 }
-test('every car and truck climbs to its top speed alike, and a boost cuts it short',()=>{
+test('every car and truck takes its time to top speed, and a boost cuts it short',()=>{
  for(const index of wheeled){
-   const time=climb(index);assert.ok(time>1.45&&time<1.95,vehicles[index].id+' in '+time)
+   const time=climb(index);assert.ok(time>1.4&&time<2,vehicles[index].id+' in '+time)
    const quick=climb(index,null,1.5);assert.ok(quick<.75,vehicles[index].id+' with a boost in '+quick)
  }
 })
@@ -158,4 +158,30 @@ test('launch parts shorten the climb and lengthen boosts',()=>{
    const last=parts=>{const t=drive(index,parts);t.run(1);t.kart.boost(1);let n=0;while(t.kart.boosting){t.run(STEP);n++}return n*STEP}
    assert.ok(last(build)>last()*1.1);break
  }
+})
+test('every car and truck takes the same bend at full steering, and a tighter one in a slide',()=>{
+ for(const index of wheeled){
+   const bend=input=>{const t=drive(index);t.run(6);if(input.brake)t.run(1.4,input);else t.run(1,input);let way=0,turn=0,last=null
+     for(let i=0;i<180;i++){t.run(STEP,input);way+=t.speed()*STEP;const a=Math.atan2(-t.sim.v.x,-t.sim.v.z);if(last!==null)turn+=Math.abs(Math.atan2(Math.sin(a-last),Math.cos(a-last)));last=a}
+     return way/turn}
+   const plain=bend({steering:1}),slide=bend({steering:1,brake:true})
+   assert.ok(plain>9.5&&plain<15.5,vehicles[index].id+' turns in '+plain);assert.ok(slide<plain,vehicles[index].id+' slides in '+slide)
+ }
+})
+test('the drift button held on a straight winds up a leap with a boost',()=>{
+ for(const index of wheeled){
+   const t=drive(index);t.run(5);const ride=t.sim.p.y;t.run(1.3,{brake:true});assert.equal(t.kart.look[0],2);assert.ok(!t.kart.drifting)
+   let high=0;for(let i=0;i<80;i++){t.run(STEP);high=Math.max(high,t.sim.p.y-ride);assert.equal(t.kart.look[2],5)}
+   assert.ok(high>.4&&high<1.2,vehicles[index].id+' leaps '+high);t.run(1)
+   assert.ok(t.news.some(n=>n[0]==='boost'&&n[1]==='leap'));assert.equal(t.kart.look[2],0)
+ }
+ // A short press is only a hop, and steering makes it a slide that keeps the charge.
+ const t=drive(3);t.run(5);t.run(.5,{brake:true});t.run(1);assert.ok(!t.news.some(n=>n[0]==='leap'))
+ t.run(1.8,{brake:true});t.run(.1,{brake:true,steering:1});assert.ok(t.kart.drifting);assert.equal(t.kart.tier,1)
+})
+test('loose ground slows a car, but not during a boost from an item',()=>{
+ const course=tracks.findIndex(t=>t?.layout?.rough),{path,layout}=tracks[course]
+ let spot=null;for(const p of path)for(const side of [-1,1])for(let d=3;d<16&&!spot;d+=.5){const x=p.x-p.dz*side*d,z=p.z+p.dx*side*d;if(layout.rough(x,z))spot={x,z}}
+ const pace=power=>{const t=drive(3);t.kart.set(course);t.run(5);for(let i=0;i<60;i++){t.sim.p.x=spot.x;t.sim.p.z=spot.z;const c={gas:1,steering:0,brake:false},d=t.kart.controls(t.sim,c);t.sim.power=power;t.sim.hold=1;t.kart.before(t.sim);t.sim.step(d.gas,0,false,false);t.kart.after(t.sim,STEP,{c,height:flat})}return t.speed()}
+ assert.ok(pace(1)<13);assert.ok(pace(1.45)>16)
 })

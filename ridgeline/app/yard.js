@@ -337,7 +337,7 @@ export const scenery=[
  {scan:'compost',x:29,z:-72,s:20,a:2.5,sink:.35,at:[[0,-6],[0,0],[0,6]],r:6.4,h:4},{scan:'compostUp',x:22,z:-86,s:16.5,a:.4,at:[[-4,0],[0,0],[4,0]],r:4,h:16},
  {scan:'spade',x:-13,z:-88,s:26,a:.4,rz:.09,sink:4.5,r:.55,h:21},{scan:'can',x:-87,z:43,s:13.5,a:1.1,r:3.2,h:5.6},
  {scan:'toolbox',x:-22,z:-5,s:9.5,a:.9,at:[[-2.6,0],[0,0],[2.6,0]],r:2.9,h:6.8},
- {scan:'bin',x:-89.9,z:12,s:21,a:.12,sink:.3,r:7,h:20},{scan:'basket',x:-90.5,z:33,s:9.5,a:1.1},
+ {scan:'bin',x:-90.6,z:12,s:20,a:.12,sink:.3,r:7,h:20},{scan:'basket',x:-90.5,z:33,s:9.5,a:1.1},
  {scan:'bucket',x:-93,z:55,s:13,a:.5,r:4.3,h:8.4},
  {scan:'hose',x:-20,z:98.6,y:14,s:13.5,a:PI},{scan:'aircon',x:-36,z:97.4,y:9.5,s:19,a:PI},{scan:'walllamp',x:-10,z:99,y:33,s:9.5,a:PI},
  // Left against the house and the fence.
@@ -469,7 +469,7 @@ for(const t of trees)zone(t.x,t.z,t.r*2,(x,z)=>{
  return low+y
 })
 // The foot plate of the hand truck lies in the grass, its front corners round.
-zone(-86,-1.7,6,(x,z)=>x<-88.5||x>-83.9||hypot(max(0,x+85.9),max(0,abs(z+1.7)-2.7))>2?NONE:.5)
+zone(-86,-1.7,6,(x,z)=>x<-88||x>-83.9||hypot(max(0,x+85.9),max(0,abs(z+1.7)-2.7))>2?NONE:.5)
 // Split logs: half a round, rolled over by `tip`.
 for(const [p,q,a,l,tip] of splits){
  const X=block.x+p,Z=block.z+q,y=splitY(p,q,tip),R=1.25,ny=cos(tip),nw=sin(tip)
