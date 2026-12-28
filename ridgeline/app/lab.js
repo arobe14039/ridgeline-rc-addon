@@ -35,7 +35,9 @@ export const cones=Array.from({length:7},(_,i)=>[56.5,26-i*6])
 export const board={x:15,z:-22,w:5.7,h:3.45,foot:1.7}
 // The radio on the workbench plays all day.
 export const labSounds=[{x:27,z:-68,sound:'radio',reach:74,level:.3}]
-export const labPosts=[-2,0,2].map(u=>[board.x+u,board.z,.28,board.foot+board.h])
+// The board, and what the crew keeps up on the deck of the quarter pipe.
+export const labPosts=[...[-2,0,2].map(u=>[board.x+u,board.z,.28,board.foot+board.h]),
+ ...[-.5,.5].map(u=>[quarter.x0+2.4+u,quarter.back-1,.8,1.6]),...[-.4,.4].map(u=>[quarter.x1-2.2+u,quarter.back-1,.68,1.2])]
 const lid=createCovers([plank({x:tunnel.x,z:tunnel.z,w:2*(tunnel.half+tunnel.wall),d:tunnel.long,from:tunnel.h,thick:.3})])
 const south=(x,z,y,head)=>{
  const q=quarter
