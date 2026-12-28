@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.114.0
+
+**More to see on the Kitchen and Backyard race tracks.**
+
+- Kitchen Grand Prix has a new red toaster in the middle of the road. Its levers go down with the bread, the slots glow, and the toast pops.
+- A trainer plane tows a banner around Backyard Supercross, and a gnome drives rounds on a little mower.
+- The lawn and the deck boards on Backyard Supercross are calmer, so items, arrows and other cars stand out better at speed.
+- Track layouts and saved times are unchanged.
+
 ## 1.114.1
 
 **The Kitchen is easier to read on Low graphics, and the cooker is lighter.**
