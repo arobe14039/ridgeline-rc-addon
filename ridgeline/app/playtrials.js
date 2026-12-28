@@ -22,16 +22,16 @@ const marbleRun=()=>pen({x:408,z:20.5,a:SOUTH,w:3.5,skin:skins.toys,seed:17}).pa
 // The first half: side A up, side B down, and everything on it is playing.
 const offTheRecord=()=>pen({x:237,z:-26,a:NORTH,w:3.1,skin:{...skins.toys,step:'sleeve'},seed:23}).pace(3)
  .gate().soil(3).step(.3,2.8).step(.34,2.8).step(.36,3).run(1).gate()
- .pace(2.6).run(1).shakers(5,{each:2.2,swing:.2,period:3,look:'fader'}).run(3).gate()
- .pace(3.6).width(3.7).run(2).turntable(3.8,.34,{look:'record'}).width(4.8).run(5).gate().width(3.4)
+ .pace(2.6).run(1).shakers(5,{each:2.2,swing:.27,period:2.6,look:'fader'}).run(3).gate()
+ .pace(3.6).width(3.7).run(2).turntable(3.8,.44,{look:'record'}).width(4.8).run(5).gate().width(3.4)
  .pace(3).bend(-1,90,{r:10}).gate().bend(-1,90,{r:10}).run(1).gate()
- .pace(2.4).run(1).sheet(9.6,'fan',.42,{n:4,look:'sleeves'}).run(2.6).gate()
+ .pace(2.4).run(1).sheet(9.6,'fan',.55,{n:4,look:'sleeves'}).run(2.6).gate()
  .pace(3).run(2).run(3,{rise:.6}).run(1)
  .bend(1,90,{r:9.5}).gate().bend(1,90,{r:9.5}).run(1).gate()
 // The second half.
 const playList=p=>cushions(p.pace(2.4).run(1),4).run(2.6).gate()
- .pace(7).run(6).jump(2.2,{lip:.8,drop:.5}).run(5.5).gate()
- .pace(2.2).run(1).pumps(4,{swing:.22,look:'woofer'}).run(2.8).gate()
+ .pace(7).run(6).jump(2.9,{lip:.85,drop:.45}).run(5.5).gate()
+ .pace(2.2).run(1).pumps(4,{swing:.28,look:'woofer'}).run(2.8).gate()
  .pace(1.7).land(33).soil(4).gate()
 export const playTrials=[
  trial('marble-run',2,'Marble Run','Medium',[45,66,115],marbleRun()),
