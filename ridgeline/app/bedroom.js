@@ -297,7 +297,12 @@ export function* playroomSteps(){
  const seat=mat(0xffb400,{roughness:.5})
  box(seat,52,12.5,41,12.6,1.1,12.6,.5);box(seat,52,20.5,35.3,12.6,11,1,.5)
  for(const sx of [-1,1])for(const sz of [-1,1])cylinder(steel,52+sx*5.2,sz<0?13:6,41+sz*5.2,.8,sz<0?26:12)
- cylinder(dark,66,4.5,60,3,9,32,3.4)
+ // The wastebasket, full of drawings that went wrong.
+ const tin=mat(0x3f8a84,{roughness:.45})
+ cylinder(tin,66,4.4,60,2.96,8.8,40,3.36)
+ for(const [y,r] of [[.35,3.08],[2.6,3.14],[6.2,3.3]])cylinder(tin,66,y,60,r,.35,40)
+ add(new T.TorusGeometry(3.4,.16,10,48).rotateX(PI/2),cream,66,8.8,60)
+ for(const [x,y,z,r] of [[-1.3,9,-.8,1.25],[1.2,9.1,.7,1.35],[.2,9.7,-1,1.05],[-.9,9.3,1.4,1.15]])add(new T.IcosahedronGeometry(r,1),white,66+x,y,60+z,x*2,y,z*3)
  // Floor lamp.
  cylinder(dark,70,.35,-8,2.2,.7);cylinder(steel,70,22,-8,.35,43,12)
  add(new T.CylinderGeometry(3.4,5.2,7,32,1,true),mat(0xfff1cf,{emissive:0xffc978,emissiveIntensity:.7,side:T.DoubleSide,roughness:.9}),70,45,-8)
