@@ -834,6 +834,7 @@ function moveProps(dt){
  const movers=race&&racing.watching!==null?[]:[Object.assign(self,{id:'self',own:true,model:sim.model,p:sim.p,q:sim.q,yaw:sim.yaw,v:sim.v,omega:sim.omega})]
  if(!joining)for(const [uid,o] of others)if(o.proxy)movers.push({id:uid,model:o.proxy.model,p:o.proxy.p,q:o.proxy.q,yaw:o.proxy.yaw,v:o.proxy.v,omega:o.proxy.omega})
  trials.bend(movers,dt)
+ stages[course]?.touch?.(dt,movers,answer)
  if(!debris)return
  const pace=hypot(sim.v.x,sim.v.z)
  const hit=debris.update(dt,[...movers,...rescue.toys,...stages[course]?.movers??[]])
@@ -853,7 +854,12 @@ function moveProps(dt){
  }
 }
 const self={}
-// Cars that were just recovered in a race do not collide.
+// What a course can do when somebody drives over something that answers.
+const answer={
+ key(key,loud,at){sound.pling?.(key,loud*max(0,1-hypot(sim.p.x-at.x,sim.p.z-at.z)/90)**1.5)},
+ notify(text,at){if(hypot(sim.p.x-at.x,sim.p.z-at.z)<45)rescue.notify(text)},
+ cheer(at){if(hypot(sim.p.x-at.x,sim.p.z-at.z)<45)rumble.pulse?.(.4,.5,.25)}
+}
 const passes=o=>race&&(racing.phantom||o.fresh>performance.now()||things.mighty(id)||things.mighty(o.uid))
 let propTick=0
 // Hardest hit of this frame against something upright, for the sound of it.

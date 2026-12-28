@@ -357,6 +357,18 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
      if(n.pan&&cam){const e=cam.matrixWorld.elements;set(n.pan.pan,.75*(dx*e[0]+dz*e[2])/max(6,d),.12)}
    }
  }
+ // One key of the toy piano, in half tones above middle C. Steel bars in a box.
+ function pling(key,loud=1,pan=0){
+   if(quiet||ctx.state==='closed'||!(loud>.004))return
+   const f=261.63*2**(key/12),t=ctx.currentTime+.004,out=node('Gain',{gain:.2*loud})
+   if(ctx.createStereoPanner)chain(out,node('StereoPanner',{pan}),master);else chain(out,master)
+   for(const [times,part,long] of [[1,1,1.5],[2,.3,.8],[4,.22,.32],[6.3,.08,.09]]){
+     const bar=node('Oscillator'),gain=node('Gain',{gain:0})
+     bar.frequency.value=f*times
+     gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(part,t+.003);gain.gain.exponentialRampToValueAtTime(.0001,t+long)
+     chain(bar,gain,out);bar.start(t);bar.stop(t+long+.02)
+   }
+ }
  // Keep race timing and rumble in sync with the existing cue calls.
  function tone(pitch,length){
    if(length>.3){
@@ -385,7 +397,7 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
    for(const source of running)source.stop()
    running.clear();limiter.disconnect()
  }
- return {drive,knock,visit,near,tone,note,item,chase,music,prime,stop,volume:v=>set(master.gain,v,.03)}
+ return {drive,knock,visit,near,pling,tone,note,item,chase,music,prime,stop,volume:v=>set(master.gain,v,.03)}
 }
 
 // A slow eight-bar phrase. Schedule against the audio clock so the camera
@@ -610,7 +622,7 @@ export function createSound(){
    if(s===own)status(state.dt)
    const mixer=heard(s)
    if(mixer){mixer.visit(state.course);mixer.near(state.spots,sim.p,state.cam);mixer.drive(sim,state)}
- },knock(...args){heard(s)?.knock(...args)},tone(...args){heard(s)?.tone(...args)},
+ },knock(...args){heard(s)?.knock(...args)},pling(...args){heard(s)?.pling(...args)},tone(...args){heard(s)?.tone(...args)},
   note(...args){heard(s)?.note(...args)},item(...args){heard(s)?.item(...args)},chase(...args){heard(s)?.chase(...args)},
   // `on`: a race is running. Called every frame.
   music(on,course,last){s.mixer?.music(on&&tunes&&!s.paused?.5:0,course,last)}})

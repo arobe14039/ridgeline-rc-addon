@@ -87,4 +87,10 @@ export const playSounds=[
  {x:run.x,z:run.z,sound:'marbles',reach:30,level:.4},{x:mobile.x,z:mobile.z,sound:'musicbox',reach:36,level:.32},{x:0,z:0,sound:'train',reach:24,level:.34}
 ]
 // Everything above that stops a car: x, z, radius, height.
-export const thingPosts=[...hem,...sticks,...cushions,...columns.map(([x,z,r])=>[x,z,r,garage.h-garage.thick]),...runPosts,[run.x,run.z,run.r,run.base],[run.x,run.z,run.lift,run.top]]
+// A floor piano for wheels, east of the loop: the middle of its keys, their
+// length along x and depth along z, how far the black ones reach and half their
+// width. The board beside it names the song. Rules in floorpiano.js.
+export const piano={x:74.5,z:-52.2,long:30,deep:8.2,keys:15,black:.6,half:.58}
+export const pianoBoard={x:83,z:-58.6,w:7,h:4.4,foot:1.5}
+export const pianoPosts=[-1,1].map(s=>[pianoBoard.x+s*2.6,pianoBoard.z,.22,pianoBoard.foot+pianoBoard.h])
+export const thingPosts=[...pianoPosts,...hem,...sticks,...cushions,...columns.map(([x,z,r])=>[x,z,r,garage.h-garage.thick]),...runPosts,[run.x,run.z,run.r,run.base],[run.x,run.z,run.lift,run.top]]

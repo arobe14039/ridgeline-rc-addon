@@ -2,20 +2,11 @@
 
 ## 1.146.0
 
-**Red Rock Pass, the Playroom and the Proving Ground have sounds of their own.**
+**Golden nuts to find, a floor piano and sounds all around.**
 
-- Red Rock Pass: water runs at the spring, the campfire crackles and insects buzz in the heat.
-- The Playroom: marbles rattle down their run, a music box plays under the mobile, and the wooden train clicks along its track.
-- The Proving Ground: a small radio on the workbench plays a slow swing tune, written for this game.
-- Each gets louder as you drive up and comes from the side it is on.
-
-## 1.145.0
-
-**Golden nuts to find on every map.**
-
-- Ten golden nuts are hidden on each of the five free roam maps: under the stone arch, in the blanket fort, behind a garden gnome, at the bottom of the sink. Drive through one to keep it.
-- The map counts what you found. Once you have seven, it circles the last three.
-- What you found is kept on your device, and in your account if you have one.
+- Ten golden nuts are hidden on each of the five free roam maps: under the stone arch, in the blanket fort, behind a garden gnome, at the bottom of the sink. Drive through one to keep it. The map counts what you found, and circles the last three once you have seven. An account carries them to your other devices.
+- A floor piano in the Playroom. Every wheel plays the key it rolls over. Follow the gold key to play one of four songs, and the piano plays it back for you.
+- Red Rock Pass, the Playroom and the Proving Ground have sounds of their own: water at the spring, the campfire, insects in the heat, marbles, a music box, the wooden train and a radio on the workbench. Each comes from the side it is on.
 
 ## 1.144.0
 

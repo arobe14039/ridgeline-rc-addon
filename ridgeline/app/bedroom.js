@@ -16,6 +16,7 @@ import {track,marks,jumps,loop,lane,rail,deck,bedTop,roomWidth,roomDepth,wallHei
 import {stock} from './toys.js'
 import {playthings} from './playthingscape.js'
 import {playSounds} from './playthings.js'
+import {floorPiano} from './pianoscape.js'
 import {debris,legs,archHeights,archShift,boosters,trainAt} from './props.js'
 import {drawDebris} from './debris.js'
 import {dressTrials} from './stagescape.js'
@@ -492,7 +493,7 @@ export function* playroomSteps(){
  const line=[parked.values(),drawn.values()],props=debris[2].map(spec=>line[spec.kind==='car'?0:1].next().value)
  for(const [id,x,z,turn,k,w,d] of giants)if(k){larder.stand(id,x,0,z,turn,[k,k,k]);shade(x,z,(w+1)*2,((d||w)+1)*2)}
  yield
- const play=playthings({...kit,timber,honey,walnut,larder})
+ const play=playthings({...kit,timber,honey,walnut,larder}),keys=floorPiano({...kit,walnut})
  yield
  // On the corner of the bed.
  larder.stand('bear',-24,bedTop,-60,.4,[1.18,1.18,1.18])
@@ -525,7 +526,7 @@ export function* playroomSteps(){
  scene.add(flecks)
  let time=0
  const trialScene=dressTrials(scene,2,(x,z)=>byCourse[2].without(()=>playHeight(x,z,1,-Infinity)))
- return {scene,height:playHeight,solid:playHeight,loose,items:playItems,props,train,spots:playSounds,update(dt,x=0,z=0){
+ return {scene,height:playHeight,solid:playHeight,loose,items:playItems,props,train,spots:playSounds,touch:keys.touch,update(dt,x=0,z=0){
    trialScene.update()
    follow(sun,x,z,17,32,-31)
    time+=dt
