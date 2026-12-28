@@ -33,8 +33,10 @@ export const ITEMS={
  rocket:{name:'Bottle Rocket',note:'Hold on tight',odds:[0,.2,6],ahead:true},
  horn:{name:'Air Horn',note:'Blasts everything near you',odds:[2.4,1.6,0]}
 }
-// An item with nobody to use it on is never wasted: it turns into a boost of so many
-// seconds, longer for whoever is far behind.
+// For whoever is in last place, an item with nobody to use it on is never wasted: it
+// turns into a boost of so many seconds, longer the further behind. For the others it
+// just does what it does, and those in NEEDY, which can only be used on somebody, wait.
+export const NEEDY=['magnet','zapper','vacuum','mouse','dart']
 export const ALONE={mouse:1.3,vacuum:1.7,zapper:1.7,magnet:1.3,horn:1.1,band:.6,peel:1,marbles:1.2,cushion:1.2,dart:1.3,balloons:1}
 export const alone=(kind,gap,pace)=>ALONE[kind]*(1+.6*min(1,gap/(pace*8)))
 export const KINDS=Object.keys(ITEMS)
@@ -167,6 +169,15 @@ export function createItems({course,pace,level=0,open=true,random=Math.random}){
  const nextUp=c=>ahead(c).sort((a,b)=>b.rank-a.rank)[0]
  // Pulls only work on a car that is within a couple of seconds.
  const inRange=(c,o)=>o&&!!(o=wrapped(o.at-c.at))&&o>0&&o<pace*2.6
+ const last=c=>(c.rank>0||[...cars.values()].some(o=>o.car.done))&&![...cars.values()].some(o=>active(o)&&o.rank>c.rank)
+ // Nobody to use it on yet: it stays, and the other item comes to the front.
+ function keep(c,now){
+   c.trail=false;c.ready=now+350;say('keep',c.car.id,c.item);dirty=true
+   if(c.spare&&c.uses===(ITEMS[c.item].uses??1)){
+     const {item,ready}=c
+     c.item=c.spare;c.uses=ITEMS[c.item].uses??1;c.ready=max(c.ready,c.spareReady);c.spare=item;c.spareReady=ready;c.since=now
+   }
+ }
  // Whether there is anybody, or anything, that this item would do something to.
  function lonely(c,kind,way,now){
    const target=nextUp(c),others=[...cars.values()].filter(o=>o!==c&&active(o)),gap=o=>wrapped(o.at-c.at),beside=(p,d)=>hypot(p.x-c.p.x,p.z-c.p.z)<d
@@ -193,7 +204,9 @@ export function createItems({course,pace,level=0,open=true,random=Math.random}){
    if(!c?.item||now<c.ready||!active(c)||busy(c,now))return false
    const kind=c.item,target=nextUp(c)
    c.now=now
-   if(lonely(c,kind,way,now)){
+   const none=lonely(c,kind,way,now)
+   if(none&&!last(c)&&(!target||kind==='magnet')&&NEEDY.includes(kind)){keep(c,now);return false}
+   if(none&&last(c)){
      c.trail=false;c.ready=now+280;spend(c,now)
      give(c,'nitro',now,max(alone(kind,c.gap,pace),((c.fx.nitro??0)-now)/1000))
      say('alone',car.id,kind);return true
@@ -454,7 +467,7 @@ export function createItems({course,pace,level=0,open=true,random=Math.random}){
    const kind=c.item,behind=order.filter(o=>o.rank>c.rank).map(o=>wrapped(c.at-o.at)).filter(d=>d>0)
    const before=order.filter(o=>o.rank<c.rank).map(o=>[wrapped(o.at-c.at),o]).filter(([d])=>d>0)
    const chaser=behind.length?min(...behind):Infinity
-   if(kind==='lipo'||kind==='nitro'||c.rank&&lonely(c,kind,0,now))return bend(c.at,pace*1.1)<.35&&!safeZone(course,c.at+8)
+   if(kind==='lipo'||kind==='nitro'||last(c)&&lonely(c,kind,0,now))return bend(c.at,pace*1.1)<.35&&!safeZone(course,c.at+8)
    if(kind==='mouse')return inRange(c,nextUp(c))||before.some(([d])=>d<pace*5)
    if(kind==='band')return before.some(([d,o])=>{
      if(d>pace*1.1)return false

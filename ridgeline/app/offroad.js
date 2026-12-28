@@ -158,23 +158,19 @@ smallRamp(9.6,15.4,-104.5,.06,.98);smallRamp(49,55.4,-93.5,.98,.06)
 // ---- Upright things: posts for props.js, [x, z, radius, height] -----------------------
 export const tap={x:-7,z:-108.4}
 // Scans nobody drives on.
-export const scenery=[],offroadPosts=[[tap.x,tap.z,1.25,12],...knobs.map(([x,z,r,h])=>[x,z,r,h])]
-// parts: posts under it, [along its x, along its z, radius].
-const stand=(id,x,z,h,parts,{y=0,a=0,s=1}={})=>{
- place(id,x,z,{y,a,s},scenery)
- for(const [u,v,r] of parts)offroadPosts.push([x+u*cos(a)+v*sin(a),z+v*cos(a)-u*sin(a),r,h])
-}
-stand('pot',23,-92.6,7.4,[[0,0,4.2]],{y:hob.top,a:.6})
-stand('casserole',41,-105.4,3,[[0,0,4.2],[-4.4,0,.6],[4.4,0,.6]],{y:hob.top,a:.25})
-stand('kettle',55,-106.4,8.4,[[0,0,3.6],[3.6,0,.8]],{a:2.2})
-stand('jug',11.4,-94.6,6,[[0,0,2.2]],{a:1.9})
-stand('teapot',11.4,-81,4.6,[[0,0,2.2],[0,2.6,.8]],{a:.5});stand('cup',15.4,-80.6,1.9,[[0,0,1.45]],{a:2})
-stand('bananas',56.6,-87.6,3.4,[[0,0,2.2]],{a:.3});offroadPosts.push([56.3,-90.1,1,1.7],[57.9,-86.4,1.1,2.4],[57.8,-89.2,1.1,2])
-stand('milk',57.6,-58.4,6.6,[[-.6,0,1],[.6,0,1]],{a:.4});stand('tomatoes',27.6,-58.4,3.3,[[0,0,1.6]],{a:.7});stand('beans',23.4,-58.2,4.2,[[0,0,1.25]],{a:-.5})
-stand('cheesebox',-30,-57.2,1.8,[[-2.3,0,1.2],[0,0,1.4],[2.3,0,1.2]],{a:.2})
-stand('soap',-18.6,-108.8,6.5,[[0,0,1.25]],{a:.5});stand('cleaner',-14.4,-109.6,9,[[-.8,0,1.5],[.8,0,1.5]],{a:-.3})
-stand('duck',5.1,-76,7.6,[[0,.9,2.7],[0,-1.8,2.2]],{y:floorOf,a:2.5,s:.9});stand('bowl',-8.1,-75.1,2.6,[[0,0,3.9]],{y:floorOf,a:1,s:.92})
-stand('basket',-9.5,-60.4,3.3,[[-3.3,-2,2],[-3.3,2,2],[0,-2,2],[0,2,2],[3.3,-2,2],[3.3,2,2]],{a:.12})
+// kitchensolids.js makes them solid.
+export const scenery=[]
+place('pot',23,-92.6,{y:hob.top,a:.6},scenery)
+place('casserole',41,-105.4,{y:hob.top,a:.25},scenery)
+place('kettle',55,-106.4,{a:2.2},scenery)
+place('jug',11.4,-94.6,{a:1.9},scenery)
+place('teapot',11.4,-81,{a:.5},scenery);place('cup',15.4,-80.6,{a:2},scenery)
+place('bananas',56.6,-87.6,{a:.3},scenery)
+place('milk',57.6,-58.4,{a:.4},scenery);place('tomatoes',27.6,-58.4,{a:.7},scenery);place('beans',23.4,-58.2,{a:-.5},scenery)
+place('cheesebox',-30,-57.2,{a:.2},scenery)
+place('soap',-18.6,-108.8,{a:.5},scenery);place('cleaner',-14.4,-109.6,{a:-.3},scenery)
+place('duck',-12.2,-96,{y:floorOf,a:.9,s:.9},scenery);place('bowl',-8.1,-75.1,{y:floorOf,a:1,s:.92},scenery)
+place('basket',-9.5,-60.4,{a:.12},scenery)
 for(const [id,x,z,y,a] of [['onion',-6.2,-61.4,.6,1],['potato',-3.9,-61.8,.6,2.2],['onion',-1.2,-61.4,.7,4],['potato',-5.6,-58.9,.8,.4],['lemon',-2.8,-59.3,.7,1],['onion',-.6,-58.8,.6,2.6],['potato',-3.6,-60.4,1.9,1.2],['lemon',-1.6,-60.2,1.9,.3],['onion',-5.2,-60.3,1.9,3]])
  place(id,x-6.1,z,{y,a},scenery)
 // Loose fruit for props.js: [kind, x, z].

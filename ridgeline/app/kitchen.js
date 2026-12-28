@@ -171,7 +171,7 @@ export function buildKitchen(){
  paper.computeVertexNormals()
  const sample=heightFieldGrid(pos.array)
  const height=surface(sample,patches)
- const solid=surface(sample,patches,true)
+ const solid=surface(sample,patches,true),bare=surface(sample,patches,true,false)
  const papier=mat(0xfff8ee,{map:news,flatShading:true,roughness:.93})
  const hill=new T.Mesh(paper,papier);hill.castShadow=hill.receiveShadow=true;scene.add(hill)
  for(const side of [-1,1])for(let i=0;i<4;i++)box(tape,-11+side*6.96,.032,-4-4*i,1.38,.025,.55,0,0,(rand()-.5)*.36)
@@ -204,13 +204,15 @@ export function buildKitchen(){
  shade(0,-11,7,11)
  bending=false
  // Hand-cut pennants on skewers and sagging cotton string.
+ const fabric=new Map()
  function flag(x,y,z,color){
    cylinder(card,x,y+1.08,z,.044,2.16,10)
-   const g=new T.BufferGeometry()
-   g.setAttribute('position',new T.Float32BufferAttribute([0,0,0,0,-.69,0,1.14,-.28,.12],3))
-   g.setAttribute('uv',new T.Float32BufferAttribute([0,1,0,0,1,.5],2))
-   g.computeVertexNormals();color.side=T.DoubleSide
-   add(g,color,x,y+2.16,z)
+   // The cloth is folded round its stick and waves toward the tip.
+   const g=new T.PlaneGeometry(1.2,1,8,4),P=g.attributes.position
+   for(let i=0;i<P.count;i++){const t=P.getX(i)/1.2+.5,v=P.getY(i);P.setXYZ(i,-.05+1.2*t,-.34+v*.69*(1-t*.96)+.03*t,.12*t*Math.sin(t*5.2+v*.8)+(t<.01?.05:0))}
+   g.computeVertexNormals()
+   if(!fabric.has(color)){const m=color.clone();m.side=T.DoubleSide;m.userData.gives=true;fabric.set(color,m)}
+   add(g,fabric.get(color),x,y+2.16,z)
  }
  for(const side of [-1,1]){
    const x=side*1.89
@@ -225,7 +227,7 @@ export function buildKitchen(){
  }
  // A mug of coffee, with the froth it was poured with.
  shade(18,-15,7,7)
- larder.stand('mug',18.5,0,-15,0,[1.5,4.4/3.85,1.6])
+ larder.stand('mug',18.816,0,-15,0,[1.6,4.4/3.85,1.6])
  const froth=paint(512,512,(c,w,h)=>{
    const g=c.createRadialGradient(256,256,20,256,256,256);g.addColorStop(0,'#5a2f14');g.addColorStop(.72,'#43200c');g.addColorStop(.93,'#8a5a30');g.addColorStop(1,'#c79a66')
    c.fillStyle=g;c.fillRect(0,0,w,h)
@@ -298,7 +300,7 @@ export function buildKitchen(){
    const g=new T.LatheGeometry(Array.from({length:25},(_,i)=>{const a=i/24*PI,y=-cos(a);return new T.Vector2(.625*sin(a)*(1-.15*y-.03*y*y)*1.02,.83*y+.17)}),32)
    add(g,shells[tint],0,0,0)
  }
- const {settle}=furnish({ground:solid,lamplit,shadow,part,endPart,scene,patches,box,mat,add,paint,ring,cylinder,shade,foil,cream,card,dark,red,blue,yellow,rand,larder,bakes})
+ const {settle}=furnish({ground:bare,lamplit,shadow,part,endPart,scene,patches,box,mat,add,paint,ring,cylinder,shade,foil,cream,card,dark,red,blue,yellow,rand,larder,bakes})
  // Painted wooden dominoes, one color each, with their dots on both sides.
  const block=mat(0xd9a05c,{roughness:.6}),faces=mat(0xffffff,{roughness:.5,map:paint(1280,512,(c,w,h)=>{
    const spots=[[],[[0,0]],[[-1,-1],[1,1]],[[-1,-1],[0,0],[1,1]],[[-1,-1],[1,-1],[-1,1],[1,1]],[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]]
@@ -319,9 +321,11 @@ export function buildKitchen(){
    c.globalAlpha=1
  }),sweet=mat(0xffffff,{map:grains,bumpMap:grains,bumpScale:.6,roughness:.55}),cube=()=>box(sweet,0,SUGAR/2,0,SUGAR,SUGAR,SUGAR,.09)
  const models={...morsels({add,clay}),domino,sugar:cube,placard,flag:({tint})=>flag(0,0,0,tint?yellow:red),cone:trafficCone({add,mat,paint,rand}),egg}
+ // For tools/build-kitchen-solids.mjs: what is loose or belongs to a trial.
+ const tag=(what,f)=>{const n=scene.children.length,out=f();for(const o of scene.children.slice(n))o.userData[what]=true;return out}
  const scanned=dressOffroad({scene,image,loose:debris[1].filter(o=>o.scan),box,cylinder,add,mat,ring,shade})
- const drawn=drawDebris(scene,debris[1].filter(o=>!o.scan&&!o.larder),spec=>piece(()=>models[spec.kind](spec)))
- const goods=larder.loose(debris[1].filter(o=>o.larder),solid)
+ const drawn=tag('loose',()=>drawDebris(scene,debris[1].filter(o=>!o.scan&&!o.larder),spec=>piece(()=>models[spec.kind](spec))))
+ const goods=tag('loose',()=>larder.loose(debris[1].filter(o=>o.larder),solid))
  const props=debris[1].map(spec=>spec.larder?goods.find(item=>item.spec===spec):spec.scan?scanned[spec.kind](spec):drawn.find(item=>item.spec===spec))
  // Little light gets under round things, so a soft dark patch goes with each.
  {
@@ -336,8 +340,9 @@ export function buildKitchen(){
      }
    })
  }
- const trialScene=dressTrials(scene,1,(x,z)=>byCourse[1].without(()=>solid(x,z,-Infinity)))
- const life=bringToLife({scene,larder,add,mat,paint,rand,ground:solid}),cook=simmer({scene,mat,paint,rand,ground:solid}),pop=toast({scene,mat,paint,rand,shade}),burst=bubbleWrap({scene,mat,shade}),powder=flour({scene}),oats=cereal({scene,mat,rand,height:solid}),turn=papercraft({scene,mat,paint,rand,add,box,ground:solid,shade})
+ const trials=new T.Group();trials.userData.trial=true;scene.add(trials)
+ const trialScene=dressTrials(trials,1,(x,z)=>byCourse[1].without(()=>bare(x,z,-Infinity)))
+ const life=bringToLife({scene,larder,add,mat,paint,rand,ground:bare}),cook=simmer({scene,mat,paint,rand,ground:bare}),pop=toast({scene,mat,paint,rand,shade}),burst=bubbleWrap({scene,mat,shade}),powder=flour({scene}),oats=cereal({scene,mat,rand,height:solid}),turn=papercraft({scene,mat,paint,rand,add,box,ground:bare,shade})
  // Batch static geometry by material to keep draw calls down.
  for(const [m,parts] of batches){
    // Shared corners stay shared where every part has them: far less memory.
