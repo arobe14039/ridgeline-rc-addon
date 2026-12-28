@@ -47,6 +47,10 @@ export const pinwheels=[[7.7,30,.1,3.8],[7.7,40,.1,3.8],[-6,-41,.1,3.8],[-6,-31,
 // Beside the timing tent.
 const service=[['generator',-10.6,113.2,4,.4,1.35,2.7],['jerrycan',-10.4,110.6,2.4,1.9,.7,2.4],['chest',-4,113.4,3.1,3.0,1.2,2.9],['pump',-5.6,113.9,2.7,.3,.45,2.6],['barrel',-11.6,108.6,4,2,1.2,4]]
 const gates=flights.filter(f=>f.course===0).flatMap(f=>f.gates)
+// Where the planes fly from hoop to hoop. Nothing may reach up into it: who
+// starts again after a crash has no time to go round.
+const lanes=flights.filter(f=>f.course===0).flatMap(f=>f.path)
+export const inTheWay=(x,z,r,top)=>lanes.some(([u,y,v])=>y-1.8<top&&hypot(u-x,v-z)<r+3.2)
 export function plan(ground){
  let seed=9137
  const rand=()=>(seed=seed*16807%2147483647)/2147483647
@@ -88,9 +92,11 @@ export function plan(ground){
    const [x,z]=area(),name=pick(['pillars','block','block','lump','lump']),k=kinds[name],s=k.s[0]+rand()*(k.s[1]-k.s[0]),r=k.r*s
    if(roomAt(x,z)<r+2||!free(x,z,s*.6+1.5)||slope(x,z,s*.4)>.42)continue
    const a=rand()*7
-   put(name,x,z,s,a,{y:ground(x,z)-k.sink*s,...settle(x,z,s*.4)})
+   // Left out after the dice are thrown, so that everything else keeps its place.
+   const skip=inTheWay(x,z,name==='pillars'?s*.47:r,ground(x,z)+k.h*s)
+   if(!skip)put(name,x,z,s,a,{y:ground(x,z)-k.sink*s,...settle(x,z,s*.4)})
    // The pillars stand in a row, so they need more than one post.
-   if(name==='pillars')for(const t of [-1,0,1])posts.push([x+cos(a)*t*s*.3,z-sin(a)*t*s*.3,.17*s,k.h*s])
+   if(skip);else if(name==='pillars')for(const t of [-1,0,1])posts.push([x+cos(a)*t*s*.3,z-sin(a)*t*s*.3,.17*s,k.h*s])
    else posts.push([x,z,r,k.h*s])
    taken.push([x,z,s*.5]);n++
    // Bushes and pebbles gather in its lee.
@@ -99,7 +105,9 @@ export function plan(ground){
  for(let i=0,n=0;i<4000&&n<64;i++){
    const [x,z]=area(),name=rand()<.52?'quiverA':'quiverB',k=kinds[name],s=k.s[0]+rand()*(k.s[1]-k.s[0])
    if(roomAt(x,z)<(name==='quiverB'?4.5:2.4)||!free(x,z,5)||slope(x,z,1)>.38)continue
-   put(name,x,z,s,rand()*7,{y:ground(x,z)-k.sink*s});posts.push([x,z,k.r*s,k.h*s]);taken.push([x,z,1.4]);n++
+   const a=rand()*7
+   if(!inTheWay(x,z,k.r*s,ground(x,z)+k.h*s)){put(name,x,z,s,a,{y:ground(x,z)-k.sink*s});posts.push([x,z,k.r*s,k.h*s])}
+   taken.push([x,z,1.4]);n++
    for(let j=0;j<2;j++){const b=rand()*7,d=1.6+rand()*2.4,u=x+cos(b)*d,v=z+sin(b)*d;put(rand()<.5?'branch':'branchB',u,v,1.6+rand()*1.2,rand()*7,{y:ground(u,v)+.12,rx:PI/2+rand()*.3,rz:rand()*.4})}
  }
  function bush(x,z){

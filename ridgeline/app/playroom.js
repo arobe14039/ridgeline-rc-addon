@@ -3,6 +3,7 @@
 // server and the tests all read the same layout.
 import {createCovers,plank} from './covers.js'
 import {byCourse} from './stages.js'
+import {thingCovers,thingSlabs,thingPosts,lift,fort,garage} from './playthings.js'
 const {abs,min,max,sin,cos,hypot,PI,floor,ceil,atan2,sqrt,sign,round}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x))
 const smooth=x=>clamp(x)**2*(3-2*clamp(x))
@@ -19,7 +20,8 @@ export const playPlaces=[
  ['Wall Ride',62,-32,'Banked hairpin'],['Gap Jump',28,-20.6,'Launch ramp'],['Block City',36,17,'Play mat'],
  ['Chicane',-17,5,'S-bends'],['Turbo Straight',-42,33,'Booster'],['Sky Helix',-59,-21.5,'Two-turn climb'],
  ['Blanket Mountain',-33,-27,'Crawler climb'],['Bed Top',-45,-52,'Start gate'],['Toy Chest',-63,52,'Corner'],
- ['Desk Cave',55,56,'Under the desk'],['Skate Park',-38,57,'Board and ramp'],['Bean Bag Hill',-44,6,'Soft climb']
+ ['Desk Cave',55,56,'Under the desk'],['Skate Park',-38,57,'Board and ramp'],['Bean Bag Hill',-44,6,'Soft climb'],
+ ['Pit Tent',-92,31,'Drive through'],['Garage',83,96,'Ramp to the roof'],['Marble Run',18,80,'Always rolling']
 ]
 export function playRegion(x,z){
  return playPlaces.reduce((a,b)=>hypot(a[1]-x,a[2]-z)<hypot(b[1]-x,b[2]-z)?a:b)
@@ -270,7 +272,7 @@ export const giants=[
  // Skittles, rings and a xylophone.
  ['rings',-30,93,0,2,2.2,0,10.4],['bowling',-26,81,2.9,1.5,6.6,4.6,7.2],['xylophone',-17,94,PI/2-.1,1.5,6,4.4,2.6],
  // Fire station.
- ['fireengine',-84,82,2.1,2.2,4.2,0,10.6],['bus',-70,86,1.2,3,3.8,0,3.2],
+ ['fireengine',-85,83,PI/2,0,7,3,7.4],['bus',-70,86,1.2,3,3.8,0,3.2],
  // Trains by the bed.
  ['trainset',-62,-78,PI/2+.15,1.7,5.6,2.4,6.4],['bear',-45,-76,.2,1.8,2.7,0,8.8],['mushrooms',-30,-79,.3,1.6,3.8,4.8,4.2]
 ]
@@ -302,12 +304,13 @@ const curl=(x,z)=>abs(x-board.x)<=board.length/2&&abs(z-board.z)<=board.width/2?
 const leaning=(x,z)=>abs(x-board.x-board.length/2-4.5)<=4.5&&abs(z-board.z)<=2.2?max(0,board.h+.9-(x-board.x-board.length/2)*.36):-Infinity
 export const playCovers=createCovers([
  {x:board.x,z:board.z,reach:14.6,top:curl,low:(x,z)=>curl(x,z)-.32},
- {x:board.x+board.length/2+4.5,z:board.z,reach:5.1,top:leaning,low:(x,z)=>leaning(x,z)-.2}])
+ {x:board.x+board.length/2+4.5,z:board.z,reach:5.1,top:leaning,low:(x,z)=>leaning(x,z)-.2},
+ ...thingCovers])
 export const playSlabs=[
  plank({x:board.x,z:board.z,w:20,d:board.width,from:board.h,thick:.3}),
  ...[-1,1].map(s=>plank({x:board.x+s*12,z:board.z,w:board.width,d:4,from:board.h+(s<0?1.2:0),to:board.h+(s<0?0:1.2),thick:.3,a:PI/2})),
  plank({x:board.x+board.length/2+4.5,z:board.z,w:4.4,d:9,from:board.h+.9,to:0,thick:.18,a:PI/2})
-].map(o=>o.box)
+].map(o=>o.box).concat(thingSlabs)
 const bins=new Map()
 function zone(x,z,w,d,fn){
  for(let i=floor((x-w/2)/6);i<=floor((x+w/2)/6);i++)for(let j=floor((z-d/2)/6);j<=floor((z+d/2)/6);j++){
@@ -331,7 +334,8 @@ for(const {x,z,w,line} of cartonJumps){
  zone(x,z+long/2,w,long,(u,v)=>{const s=v+long/2,i=max(1,line.findIndex(([a])=>a>=s)),[a,p]=line[i-1],[b,q]=line[i];return p+(q-p)*(s-a)/(b-a)})
 }
 for(const [,x,z,,,w,d,h] of giants)d?zone(x,z,w*2,d*2,()=>h):zone(x,z,w*2,w*2,(u,v)=>u*u+v*v<=w*w?h:0)
-for(const [x,z,r,h] of posts)zone(x,z,r*2,r*2,(u,v)=>u*u+v*v<=r*r?h:0)
+slab({...lift,w:lift.half*2,d:lift.half*2})
+for(const [x,z,r,h] of [...posts,...thingPosts])zone(x,z,r*2,r*2,(u,v)=>u*u+v*v<=r*r?h:0)
 export function floorAt(x,z,y,head){
  if(offRoom(x,z))return wallHeight
  const entries=bins.get(cellKey(floor(x/6),floor(z/6)))
@@ -428,6 +432,8 @@ export function chartColor(x,z){
  }
  const h=floorAt(x,z)
  if(abs(x-blanket.x)<12&&abs(z-blanket.z)<12&&h>.05)return [86,128,196]
+ if(abs(x-fort.x)<fort.half&&abs(z-fort.z)<fort.long/2)return floor((abs(x-fort.x)+1)/3)%2?[52,146,140]:[240,226,196]
+ if(hypot(x-garage.x,z-garage.z)<30&&h>1&&h<=garage.h+1)return [104,114,150]
  if(h>0)return h>9?[214,196,170]:[226,84,70]
  if(abs(x-rug.x)<rug.w/2&&abs(z-rug.z)<rug.d/2)return [108,160,104]
  return null

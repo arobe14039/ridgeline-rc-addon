@@ -60,19 +60,38 @@ export function stock({T,scene,put,add,box,faceUV,cylinder,ball,mat,paint,shade,
  shade(rug.x,rug.z,rug.w+3,rug.d+3,.012)
 
  // ---- Alphabet blocks ---------------------------------------------------------
- const tints=['#d2452f','#2c62b4','#e6a52a','#3f8f52','#e07a2c','#edcf9a']
- const letters=tints.map((color,i)=>mat(0xffffff,{roughness:.55,map:paint(256,256,(c,w,h)=>{
-   c.fillStyle='#e0b272';c.fillRect(0,0,w,h)
-   c.strokeStyle='rgba(150,92,40,.28)';c.lineWidth=5;for(let k=0;k<9;k++){c.beginPath();c.moveTo(0,k*32+8);c.bezierCurveTo(80,k*32-6,170,k*32+26,w,k*32+8);c.stroke()}
-   c.fillStyle='rgba(96,52,20,.45)';c.beginPath();c.roundRect(19,17,218,218,30);c.fill()
-   c.fillStyle=color;c.beginPath();c.roundRect(24,24,208,208,24);c.fill()
-   c.strokeStyle='rgba(255,240,210,.55)';c.lineWidth=6;c.beginPath();c.roundRect(38,38,180,180,14);c.stroke()
-   c.fillStyle=i===5?'#8a5a2c':'#fff7e6';c.textAlign='center';c.textBaseline='middle'
-   c.font='800 170px B, sans-serif';c.fillText('RACING'[i],128,140)
- })}))
+ // All faces are in one picture: letters, and between them a star, a wheel and a
+ // truck. Every block shows six of them, so no two stacks look alike.
+ const tints=['#d2452f','#2c62b4','#e6a52a','#3f8f52','#e07a2c','#edcf9a'],FACES='RCAINGSTUMP7WHEL2BOXDK*o='
+ const lettered=mat(0xffffff,{roughness:.55,map:paint(1280,1280,(c,w)=>{
+   for(let i=0;i<25;i++){
+     c.save();c.translate(i%5*256,floor(i/5)*256);c.beginPath();c.rect(0,0,256,256);c.clip()
+     c.fillStyle='#e0b272';c.fillRect(0,0,256,256)
+     c.strokeStyle='rgba(150,92,40,.28)';c.lineWidth=5;for(let k=0;k<9;k++){c.beginPath();c.moveTo(0,k*32+8);c.bezierCurveTo(80,k*32-6,170,k*32+26,256,k*32+8);c.stroke()}
+     c.fillStyle='rgba(96,52,20,.45)';c.beginPath();c.roundRect(19,17,218,218,30);c.fill()
+     c.fillStyle=tints[i%6];c.beginPath();c.roundRect(24,24,208,208,24);c.fill()
+     c.strokeStyle='rgba(255,240,210,.55)';c.lineWidth=6;c.beginPath();c.roundRect(38,38,180,180,14);c.stroke()
+     c.fillStyle=i%6===5?'#8a5a2c':'#fff7e6';c.textAlign='center';c.textBaseline='middle'
+     const sign=FACES[i]
+     if(sign==='*'){c.beginPath();for(let k=0;k<10;k++){const a=k*PI/5,q=k%2?34:76;c.lineTo(128+q*sin(a),134-q*cos(a))}c.fill()}
+     else if(sign==='o'){c.beginPath();c.arc(128,128,72,0,7);c.arc(128,128,44,0,7,true);c.fill();c.beginPath();c.arc(128,128,18,0,7);c.fill();for(let k=0;k<5;k++){c.save();c.translate(128,128);c.rotate(k*PI*.4);c.fillRect(-7,14,14,34);c.restore()}}
+     else if(sign==='='){c.beginPath();c.roundRect(56,112,146,44,10);c.roundRect(86,76,74,44,12);c.fill();for(const x of [90,168]){c.beginPath();c.arc(x,164,24,0,7);c.fill()}}
+     else{c.font='800 170px B, sans-serif';c.fillText(sign,128,140)}
+     c.restore()
+   }
+ })})
+ const cube=(size,tall,r,seed)=>{
+   const g=faceUV(new RoundedBoxGeometry(size,tall,size,2,r)),n=g.attributes.normal,uv=g.attributes.uv
+   for(let i=0;i<uv.count;i+=3){
+     // The side a triangle belongs to, by the sum of its corners.
+     const v=[0,1,2].map(k=>n.array[i*3+k]+n.array[i*3+3+k]+n.array[i*3+6+k]),a=v.map(Math.abs),k=a.indexOf(Math.max(...a)),cell=(seed*7+k*2*(1+seed%3)+(v[k]>0?0:11)+k)%25
+     for(let j=i;j<i+3;j++)uv.setXY(j,(cell%5+.004+uv.getX(j)*.992)/5,1-(floor(cell/5)+1-(.004+uv.getY(j)*.992))/5)
+   }
+   return g
+ }
  const roof=new T.Shape([new T.Vector2(-1.5,0),new T.Vector2(1.5,0),new T.Vector2(0,1.5)])
  for(const [x,z,levels,tint] of blocks){
-   for(let k=0;k<levels;k++)add(faceUV(new RoundedBoxGeometry(BLOCK-.06,BLOCK-.04,BLOCK-.06,2,.16)),letters[(tint+k)%6],x,k*BLOCK+BLOCK/2,z,0,(rand()-.5)*.14)
+   for(let k=0;k<levels;k++)add(cube(BLOCK-.06,BLOCK-.04,.16,tint+k*5+floor(x+99)),lettered,x,k*BLOCK+BLOCK/2,z,0,(rand()-.5)*.14)
    if(houses.some(h=>h[0]===x&&h[1]===z))add(new T.ExtrudeGeometry(roof,{depth:2.7,bevelEnabled:false}).translate(0,0,-1.35),[red,blue,green][tint%3],x,BLOCK,z,0,tint%2?PI/2:0)
    shade(x,z,BLOCK+1.6,BLOCK+1.6,.05)
  }
@@ -103,7 +122,7 @@ export function stock({T,scene,put,add,box,faceUV,cylinder,ball,mat,paint,shade,
    add(new T.ConeGeometry(.6,1.8,24),cone,0,.95,0);box(cone,0,.07,0,1.4,.14,1.4,.04)
    add(new T.CylinderGeometry(.34,.44,.3,24),white,0,.95,0)
  }
- models.block=({tint})=>add(faceUV(new RoundedBoxGeometry(BLOCK-.06,BLOCK-.04,BLOCK-.06,2,.16)),letters[tint],0,0,0)
+ models.block=({tint})=>add(cube(BLOCK-.06,BLOCK-.04,.16,tint),lettered,0,0,0)
  for(const [x,z,,h] of posts){
    if(h===5.2){
      // Turned from one stick of wood: a foot, a trunk and three painted skirts.
@@ -143,7 +162,7 @@ export function stock({T,scene,put,add,box,faceUV,cylinder,ball,mat,paint,shade,
  playItems.forEach((item,i)=>{
    part(i)
    const {x,y,z}=item
-   if(item.kind==='book')add(faceUV(new RoundedBoxGeometry(1.78,1.78,1.78,2,.14)),letters[i%6],x,y,z)
+   if(item.kind==='book')add(cube(1.78,1.78,.14,i+3),lettered,x,y,z)
    else if(item.kind==='can'){
      const profile=[[0,-1.25],[.42,-1.25],[.5,-1.05],[.5,-.3],[.3,.35],[.22,.62],[.3,.95],[.26,1.15],[0,1.25]]
      add(new T.LatheGeometry(profile.map(v=>new T.Vector2(...v)),24),pinPaint,x,y,z)

@@ -21,8 +21,8 @@ module.exports={levels,rights:{
  'vehicle:cragjack':['own','Our own rock bouncer, name and markings.'],
  'vehicle:dust-baron':['own','Our own desert race truck, name and markings.'],
  'course:red-rock':['own','Our own landscape. Surfaces are public domain.'],
- 'course:kitchen':['check','Shows real packages and toys, such as Pepsi, Spam, Nesquik, Crayola and Thomas & Friends. The scans may be used, but the brands on them may not.'],
- 'course:playroom':['own','Our own room, track and signs.'],
+ 'course:kitchen':['check','Our own room. All labels carry made-up names, which were only looked up on the web, not in a trademark register. Many objects are scans that may be used for sale as long as the credits page names their makers.'],
+ 'course:playroom':['check','Our own room, track and signs. Some toys are scans of real ones without their names. The scans may be used for sale as long as the credits page names their makers, but a toy maker may have a design right on a shape.'],
  'course:proving':['own','Our own test ground.'],
  'course:backyard':['own','Our own course. Its scanned objects are public domain.']
 }}
