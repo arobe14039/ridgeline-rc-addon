@@ -30,6 +30,13 @@ test('vehicles are whole close up and get lighter with distance',()=>{
  at(40,60);at(3)
  assert.ok(body.geometry===other,'new body');assert.ok(bolt.layers.mask&&body.castShadow)
 })
+test('the own vehicle stays whole, and only large parts of it cast shadows',()=>{
+ const p=new T.Group(),body=new T.Mesh(new T.SphereGeometry(1,96,64),new T.MeshStandardMaterial()),bolt=new T.Mesh(new T.SphereGeometry(.02,6,4),body.material)
+ body.castShadow=bolt.castShadow=true;p.add(body,bolt);p.position.x=99
+ const whole=body.geometry,crowd=createCrowd()
+ crowd.update([],new T.Vector3(),levels.medium.crowd,{p})
+ assert.ok(body.geometry===whole&&bolt.layers.mask&&body.castShadow&&!bolt.castShadow)
+})
 test('cutting up a mesh keeps every triangle once, in view of its bounds',()=>{
  for(const g of [new T.PlaneGeometry(100,80,60,50).rotateX(-Math.PI/2),new T.PlaneGeometry(100,80,60,50).rotateX(-Math.PI/2).toNonIndexed()]){
    const pieces=divide(g,24),v=new T.Vector3()
