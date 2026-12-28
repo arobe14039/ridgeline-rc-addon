@@ -293,6 +293,16 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
      voice.start(now);voice.stop(now+length)
    }
  }
+ // Something big going past close by: air that swells, drops in pitch and is gone.
+ let gust=null
+ function rush(level=.2){
+   if(!gust){gust=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=gust.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+   const now=ctx.currentTime,source=ctx.createBufferSource(),band=ctx.createBiquadFilter(),env=ctx.createGain()
+   source.buffer=gust;band.type='bandpass';band.Q.value=1.6
+   band.frequency.setValueAtTime(240,now);band.frequency.exponentialRampToValueAtTime(620,now+.24);band.frequency.exponentialRampToValueAtTime(170,now+.75)
+   env.gain.setValueAtTime(.0001,now);env.gain.exponentialRampToValueAtTime(level,now+.24);env.gain.exponentialRampToValueAtTime(.0001,now+.78)
+   source.connect(band).connect(env).connect(master);source.start(now);source.stop(now+.8)
+ }
  // With a pitch, the sound is a note and keeps to it.
  const item=(name,power,pan=0,pitch)=>{ready('items');strike('items',clips[name],name,power,pitch??1,pan,0,pitch!==undefined)}
  let band=null
@@ -399,7 +409,7 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
    for(const source of running)source.stop()
    running.clear();limiter.disconnect()
  }
- return {drive,knock,visit,near,pling,tone,note,item,chase,music,prime,stop,volume:v=>set(master.gain,v,.03)}
+ return {drive,knock,visit,near,pling,tone,note,item,rush,chase,music,prime,stop,volume:v=>set(master.gain,v,.03)}
 }
 
 // A slow eight-bar phrase. Schedule against the audio clock so the camera
@@ -625,7 +635,7 @@ export function createSound(){
    const mixer=heard(s)
    if(mixer){mixer.visit(state.course);mixer.near(state.spots,sim.p,state.cam);mixer.drive(sim,state)}
  },knock(...args){heard(s)?.knock(...args)},pling(...args){heard(s)?.pling(...args)},tone(...args){heard(s)?.tone(...args)},
-  note(...args){heard(s)?.note(...args)},item(...args){heard(s)?.item(...args)},chase(...args){heard(s)?.chase(...args)},
+  note(...args){heard(s)?.note(...args)},item(...args){heard(s)?.item(...args)},rush(...args){heard(s)?.rush(...args)},chase(...args){heard(s)?.chase(...args)},
   // `on`: a race is running. Called every frame.
   music(on,course,last){s.mixer?.music(on&&tunes&&!s.paused?.5:0,course,last)}})
  // The second seat is a frame of its own. A tap there reaches only that window.

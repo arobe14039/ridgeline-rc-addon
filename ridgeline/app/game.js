@@ -612,7 +612,8 @@ const WHITE=[0,2,4,5,7,9,11]
 function strikeBoard(o){
  const near=1-hypot(o.x-sim.p.x,o.z-sim.p.z)/26
  if(near<=0)return
- if(o.note!==undefined)sound.note?.(60+12*Math.floor(o.note/7)+WHITE[o.note%7],.2*near)
+ if(o.period&&o.post)sound.rush?.(.9*near*near)
+ else if(o.note!==undefined)sound.note?.(60+12*Math.floor(o.note/7)+WHITE[o.note%7],.2*near)
  else if(o.mode!=='bob'&&!['sponge','skin'].includes(o.look))sound.knock(o.mode==='fall'?'wood':'metal',4*near)
 }
 // Over the edge: go back far enough to brake or turn before it.
