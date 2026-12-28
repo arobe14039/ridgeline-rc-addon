@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.133.0
+## 1.137.0
 
 **Landmarks on Red Rock Pass.**
 
@@ -10,6 +10,50 @@
 - Three hot-air balloons drift over the rim.
 - The arch and the spring are on the map and in the list of places.
 - Dust in the air is soft and round on every course. It used to show as small squares close to the camera.
+
+## 1.136.0
+
+**Dominoes in the Kitchen, and nothing hides your car.**
+
+- Twenty painted dominoes stand beside the paddock strip, each a little taller than the last. Tap the smallest and the whole run goes down. They stand up again once everybody has driven off.
+- On every course, loose things right behind your car turn see-through, so the car is always in view.
+
+## 1.135.0
+
+**Items for the Flight Cup.**
+
+- Mystery boxes now hang from balloons along every flight race. Planes get eight items: Turbo LiPo, Nitro Can, Bubble Wrap, Mega Magnet, Air Horn, Shrink Zapper, and two of their own.
+- New: the Paper Dart chases the plane ahead and rolls it over. Party Balloons hang in the air behind you, or fly ahead, and shake whoever hits them.
+- Computer pilots use items too, and the good ones steer around balloons. A hit costs a plane speed but never brings it down. The host can switch the boxes off as before.
+- A paper windmill stood in the way of take-off on the Kitchen's runway, and half the planes in the Flight Cup crashed into it. It has moved.
+- The plane behind you no longer blocks your view.
+
+## 1.134.0
+
+**Fairer restarts in the offroad trials.**
+
+- After a fault you start a little behind the flags, no longer with your front wheels already in the next obstacle. Every vehicle now gets on from every checkpoint. On Devil's Ladder the Jeep Rubicon could be stuck for good.
+- The Widowmaker: the block step no longer flips the dirt bike every time at normal speed. Timber Yard, Frame Twister and Toy Box Trail each have an obstacle or two made fairer.
+- Prospector's Trail: the beam of the mine lift is higher and no longer blocks the camera.
+- Hard landings kick up dust, on every course.
+- The loose pumpkins in the Backyard no longer hover above the ground.
+- Best times start over in the trials whose obstacles changed.
+
+## 1.133.0
+
+**Soccer in the Backyard.**
+
+- A goal with a string net stands on the lawn beside the hill. Push the big ball in with any vehicle: the net gives, confetti flies and the cardboard scoreboard counts your goals and your longest shot. The ball then rolls back to its spot, for everyone in the room.
+- The soccer balls look new: stitched black and white panels.
+- The camera no longer ends up inside a large ball.
+
+## 1.132.1
+
+**Solid is solid.**
+
+- Large posts, rocks and pots push back as soon as a vehicle touches them. Before, a vehicle could sink into the side of some of them first, above all in the Backyard.
+- Tires make rings in the Backyard's water again after you leave the course and come back.
+- The barrier round the Proving Ground is solid. You bump into it instead of being put back on the course.
 
 ## 1.132.0
 

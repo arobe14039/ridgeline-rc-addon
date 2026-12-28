@@ -204,8 +204,9 @@ export function pen({x,z,a=0,y=0,floor:ground=0,w=3.4,skin,seed=1}){
    ride(L=5.4,{rise=3,speed=1.5,look='cage'}={}){
      api.lift(L,{mode:'ride',rise,speed},{thick:.24,look});const lift=pieces.at(-1)
      deck(0,L+.2,w,.4,{look:look==='toast'?'chrome':skin.step,y:y+rise,thick:y+rise-ground+.3,legs:false});fresh=true
-     // What it runs in: the sides of the toaster, or four corner posts.
-     const side=(t,d)=>{for(const k of [-1,1])deck(k*(w/2+(look==='toast'?.4:.35)),t,look==='toast'?.6:.32,d,{look:look==='toast'?'cheek':'post',y:y+rise+(look==='toast'?.35:3.2),thick:y+rise-ground+(look==='toast'?.35:3.2),legs:false,length:L,side:k})}
+     // What it runs in: the sides of the toaster, or four corner posts, with
+     // the beam high enough for the camera behind the vehicle.
+     const side=(t,d)=>{for(const k of [-1,1])deck(k*(w/2+(look==='toast'?.4:.35)),t,look==='toast'?.6:.32,d,{look:look==='toast'?'cheek':'post',y:y+rise+(look==='toast'?.35:5.3),thick:y+rise-ground+(look==='toast'?.35:5.3),legs:false,length:L,side:k})}
      if(look==='toast')side(L/2+.2,L);else{side(.25,.32);side(L-.1,.32)}
      go(L,{rise,lift,shape:t=>t<.86?0:(t-.86)/.14});go(.4);return api
    },
