@@ -1,5 +1,95 @@
 # Changelog
 
+## 1.235.0
+
+**Every menu redesigned around the controller**
+
+- The whole game can be played without a mouse or a keyboard: every menu, option, code, name and sign-in.
+- Buttons show the controller button that presses them, and a bar at the foot of every screen says what each button does.
+- Clear selection: the orange item with the white outline is where you are.
+- ☰ always presses the main button: Resume, Save, Create, Join or Start race. LB and RB switch tabs, LT and RT jump through long lists.
+- A keyboard on the screen for names, emails, passwords and searches. X in the name window draws a random name.
+- New home screen with pictures, a full-screen game menu in two columns, and a new look for the race lobby, results, garage, Shop and account windows.
+- B in the race lobby only moves to Leave, so nobody leaves by accident.
+- Time trials are listed by the name of their track.
+- Credits, Terms and Privacy open inside the game with a controller.
+- In Chrome and Edge the first controller press can start the sound. Firefox and Safari still need one click or key press.
+
+## 1.234.0
+
+**Race items hit the moment they touch you**
+
+- When an item touches your car on your screen, the spin, the sound and the rumble come in the same instant. Before, a hit counted near the middle of the car and then waited for the server, about a tenth to a quarter of a second.
+- A hit counts where the item meets the bodywork, for the real length and width of each car.
+- When your shot reaches another car, it bursts on the bumper at once.
+- Fast shots can no longer pass through a car between two looks.
+
+## 1.233.0
+
+- Games Room: the cloth snake's tail and neck are closed and round, where you could look into the cloth before.
+
+## 1.232.0
+
+**Kitchen Grand Prix comes to life, round two**
+
+- The sink holds water that ripples and shines, and a rubber duck swims across the road.
+- A stand mixer throws flour beside the first bend, and a teapot fills its cup at Tablecloth Turn.
+- Pans, whisks and turners sway on racks over the bends.
+- Peppercorns roll across the road at Peppercorn. They come in threes: wait for the gap or steer round them.
+
+## 1.232.0
+
+**The Playroom gets a second room: the Games Room.**
+
+- Drive through the new doorway beside the Wall Ride. The floor is one huge game night: giant chess, a house of cards, dominoes, dice, a checkers bend with red and white stacks, a snake, an hourglass, a pinball corner and a prize wheel.
+- Board Game Boulevard is a new time trials track, slightly longer than Playroom Speedway. The road is a painted board game. It has its own best times, ghosts, leaderboard, pin and starting point.
+- Marble Run (Medium) is a new offroad trial: a lift for marbles, a glossy chute, big glass marbles, a funnel and a flipper.
+- Off the Record (Hard) is the other one: faders that slide, a record that turns under your wheels, leaning sleeves, cushions and thumping speakers.
+- Bowl with your car on the Top Toy Bowl lane, ring the pinball bumpers and knock over the dominoes. They set themselves up again.
+- Only the room you can see is drawn, and both rooms together need about as much memory as the old one did.
+- Playroom Speedway, the three older trials, runways, rings and all saved times stay as they were.
+
+## 1.231.0
+
+**Two new offroad trials in the Kitchen, on a longer dinner table.**
+
+- Spaghetti Junction (Hard): lasagne waves, rigatoni rollers, a tilting tagliatelle ribbon, a belt that runs against you, breadsticks that snap under your wheels, a giant meatball swinging across the road, a jump and a field of ravioli.
+- The Big Cheese (Extreme): two steep climbs up red-waxed cheese, broken parmesan, a tipping pizza peel, a cheese ridge, coffee pots that bob up and down, a big jump and mozzarella that gives way.
+- Both have medals, checkpoints, ghosts, leaderboards, pins and menu entries, like the other trials.
+- The table now reaches all the way north. Look for the big cheese wheel, the steaming colander, the pasta machine and the flour with an egg in it.
+
+## 1.230.0
+
+**Backyard Supercross gets a shortcut**
+
+- The Veg Patch: a muddy path through the vegetable beds, inside the Compost Berm. Turn left by the lightning sign, under the beans. It is about a second quicker with a boost, and no quicker without one. Computer drivers stay on the main track for now.
+- Jump through three giant hula hoops on the Tabletop.
+- A gnome band, The Root Notes, plays beside the Decking.
+- A giant wheelbarrow tips a steaming compost heap beside the berm, and worms stretch up to watch you pass.
+- Flowerpot Bend finally has flowerpots: a leaning tower of them, a watering can that tips and pours, and bees among the sunflowers.
+- A scarecrow turns in the wind above the vegetables.
+
+## 1.229.0
+
+**The Playroom's skateboard has real wheel bearings**
+
+- Every wheel has a ball bearing in both faces, with an axle and a nut through it, so you can no longer see through the wheels.
+- A few lamp shades, lids and caps on other maps had the same fault, a surface that was missing from one side, and are whole now.
+
+## 1.228.0
+
+**Red Rock Canyon Run: a pad in its place.**
+
+- The boost pad before the Stamp Mill shortcut now lies fully on the deck.
+
+## 1.227.0
+
+**Toybox Grand Prix: Sleepy Bear Pass, a shortcut with a risk.**
+
+- A padded runner now cuts straight over the bed, where the road goes round the edge. Arrows on the road and a yellow sign show the way in.
+- It is soft and slow. With a boost you come out about a second ahead. Without one you gain nothing, or lose up to a second and a half.
+- A giant teddy bear sleeps beside it under a patchwork blanket, and kicks in its sleep. Watch for its foot.
+
 ## 1.226.0
 
 **Red Rock Canyon Run, round 3.**
@@ -7,7 +97,6 @@
 - New shortcut: the Stamp Mill, a narrow tunnel through the rock that skips the High Trestle.
 - Three iron stamps slam down inside. Watch the red lamp, or be flattened.
 - The loose ore slows you down, so save a boost for it.
-
 
 ## 1.225.0
 
@@ -66,8 +155,6 @@
 **Kitchen shortcut: no more pull at its entrance**
 
 - The light steering help at the edge of the road now knows about shortcuts. It lets you turn in without a boost, and it no longer nudges the car the wrong way on the shortcut across the hob.
-
-
 
 ## 1.218.0
 

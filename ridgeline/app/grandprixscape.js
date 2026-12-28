@@ -20,6 +20,7 @@ import {bringToLife} from './life.js'
 import {airClock} from './clutter.js'
 import {kitchen,sections,beside,life} from './grandprix.js'
 import {dive,shortcut,showKinds} from './grandprixshow.js'
+import {mixer,teatime,racks,wet,giantKinds} from './grandprixgiants.js'
 import {startLine,toastIsland,sink,breakfast,tunnel,hob,bakerCorner,infield,edges,chevrons,bunting,crowd,club as clubThings} from './grandprixprops.js'
 const {abs,min,max,sin,cos,hypot,PI,floor,round}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x))
@@ -201,7 +202,7 @@ export function* grandprixSteps(loose){
  const show=(g,m,{cast=false,order=0,cut=true}={})=>{const o=new T.Mesh(g,m);o.receiveShadow=true;o.castShadow=cast;o.renderOrder=order;scene.add(o);if(cut)split(o,40);return o}
  const road=(p,off,over=0)=>kitchen.level(p,off,0,true)+over
  const ends=sections.map((s,i)=>[s[0],sections[i+1]?.[0]??length,s])
- for(const [d0,d1,[,,,kind]] of ends)show(strip(d0,d1,12,(p,t)=>{const o=(t*2-1)*p.half;return [o,road(p,o,.016)]},(o,d)=>[o/18+.5,d/18]),surfaces[kind])
+ for(const [d0,d1,[,,,kind]] of ends)show(strip(d0,d1,12,(p,t)=>{const o=(t*2-1)*p.half;return [o,road(p,o,.016)]},(o,d)=>[o/18+.5,d/18]),kind==='steel'?wet(surfaces.steel,time):surfaces[kind])
 
  // ---- Along both edges: a painted curb, then sugar ------------------------------------------
  const curb=grain(mat(0xffffff,{roughness:.6,map:paint(64,256,(c,w,h)=>{
@@ -310,7 +311,7 @@ export function* grandprixSteps(loose){
  const claim=(x,z,r)=>taken.push([x,z,r])
  const kit={scene,time,rand,paint,mat,add,box,cylinder,ring,lathe,shade,put,claim,free,sets,larder,bakes,strip,ribbon,show,sugar,road,chrome,brass,copper,steel,ply,cork,straws,wood,surfaces,image,tile,club,festoon}
  const moving=[]
- for(const part of [startLine,dive,shortcut,crowd,clubThings,toastIsland,sink,breakfast,tunnel,hob,bakerCorner,infield,edges,chevrons,bunting]){part(kit,moving);yield}
+ for(const part of [startLine,dive,shortcut,mixer,teatime,racks,crowd,clubThings,toastIsland,sink,breakfast,tunnel,hob,bakerCorner,infield,edges,chevrons,bunting]){part(kit,moving);yield}
  club.flush()
  const things=bringToLife({scene,larder,add,mat,paint,rand,shadow,life})
  for(const [m,parts] of batches){
@@ -329,7 +330,7 @@ export function* grandprixSteps(loose){
  const height=(x,z)=>kitchen.ground(x,z)
  height.grip=()=>1.06
  allPlaced()
- scene.userData.roamers=showKinds(kit)
+ scene.userData.roamers={...showKinds(kit),...giantKinds(kit)}
  return {scene,height,solid:height,props,signal:kit.signal,items:[],loose:[],movers:things.movers,update(dt,x=0,z=0,y=0){
    follow(sun,x,z,-19,22,-20)
    time.value=airClock()%3600

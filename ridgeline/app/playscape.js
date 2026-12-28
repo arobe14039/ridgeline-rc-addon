@@ -19,6 +19,7 @@ import {roomWidth,roomDepth} from './playroom.js'
 import {jackBox,brickCrane,carousel} from './playprops.js'
 import {pianoRun,space,party,chalk,crossing,GATE} from './playshow.js'
 import {yard,bedtime} from './playyard.js'
+import {napPass} from './playnap.js'
 import {layout,sections,tower,fort,books,stunt,bed} from './playprix.js'
 const {abs,min,max,sin,cos,hypot,PI,floor,round,atan2,exp}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),ease=x=>clamp(x)**2*(3-2*clamp(x))
@@ -184,6 +185,7 @@ export function* toyboxSteps(loose){
        // The bricks end exactly at the gate posts of the railway, and go on behind them.
        const left=GATE.at-GATE.half-d
        if(left<1&&left>-3){d=GATE.at+GATE.half+1.51;fit=1}else if(left>0&&left<20&&fit===1){const n=round((left+1.51)/3.02);fit=(left+1.51)/n/3.02;d+=1.51*(fit-1)}
+       if(layout.open(beside(d).p,s,.4)){d+=.5;continue}
        const {p}=beside(d),kind=kindAt(d,p),long=kind==='crayon'?5.95:3.02*fit,mid=beside(d+(long-3.02)/2).p,wall=s*wallOf(mid,s),q=beside(d+(long-3.02)/2,wall+s*.74),y=level(mid,wall),pitch=atan2(level(beside(d+long/2+1).p,s*wallOf(beside(d+long/2+1).p,s))-level(beside(d-1).p,s*wallOf(beside(d-1).p,s)),long/2+2)
        const [list,shades]=sets[kind];k++
        dummy.position.set(q.x,y+(kind==='brick'?-.05:kind==='roll'?.72:.68),q.z);const turned=kind==='crayon'&&s>0;dummy.rotation.set(turned?-pitch:pitch,q.turn+(kind==='crayon'?.012*sin(d)+(turned?PI:0):.03*sin(d*7)),0);dummy.scale.set(1,1,fit);dummy.updateMatrix();list.push(dummy.matrix.clone());shades.push(C(colors[kind][(kind==='roll'?floor(k/2):k)%colors[kind].length]))
@@ -245,7 +247,7 @@ function toys({scene,kit,timber,honey,blue,blueDark,kraft,quilt,plastic,moving,c
  // Beside the road, only where there is room.
  const by=(d,s,out,r,build)=>{const {p}=beside(d),v=beside(d,s*((s>0?p.right:p.left)+out));if(free(v.x,v.z)<r)return false;claim(v.x,v.z,r+.6);build(v.x,ground(v.x,v.z),v.z,v.turn-s*PI/2,v);return true}
  const keys=pianoRun({kit:{...kit,by},scene,moving,shade,timber,honey,brass}),fun=party({kit,scene,moving,tints}),rail=crossing({kit,scene,moving,shade,timber,honey,fx:fun.fx})
- chalk({kit});yard({kit,scene,moving,shade})
+ chalk({kit});yard({kit,scene,moving,shade});napPass({kit,scene,moving,timber,ground})
  // ---- Landmarks outside the wide bends, seen over the hood all the way round
  by(130,1,14,9,(x,y,z,a)=>jackBox({kit,scene,larder,x,y,z,turn:a,moving,tints}))
  by(738,1,12.5,7,(x,y,z,a)=>brickCrane({scene,x,y,z,turn:a,moving,shade}))
@@ -395,15 +397,15 @@ function toys({scene,kit,timber,honey,blue,blueDark,kraft,quilt,plastic,moving,c
  }
 
  // ---- The crowd: bears, dinosaurs and robots on benches of rulers and planks
- kit.crowd({larder,ground,moving,density,kinds:[['bear',.52],['triceratops',.92],['robot',.62]],benches:[teal,honey,coral],leg:timber[1],stands:[[-26,-1,24],[6,-1,14],[56,-1,18],[140,1,18,2],[208,-1,14,2],[300,1,14,2],[416,-1,14,2],[528,-1,20,3],[556,-1,16,3],[676,1,14,2],[730,1,18,2],[808,1,14,2],[862,1,13,2]]})
+ kit.crowd({larder,ground,moving,density,kinds:[['bear',.52],['triceratops',.92],['robot',.62]],benches:[teal,honey,coral],leg:timber[1],stands:[[-26,-1,24],[6,-1,14],[56,-1,18],[140,1,18,2],[208,-1,14,2],[300,1,14,2],[388,1,14,2],[528,-1,20,3],[556,-1,16,3],[676,1,14,2],[730,1,18,2],[808,1,14,2],[862,1,13,2]]})
  // ---- Pennants, arrows, windmills, parts boxes, string lights
  {
    const pole=(d,o,h)=>{const v=beside(d,o),y=ground(v.x,v.z)-.2,top=level(v.p,0)+h;rod(timber[0],[v.x,y,v.z],[v.x,top+.3,v.z],.36,.28,10);lathe(gloss[floor(abs(d))%6],[[0,0],[.7,.2],[.8,.8],[.5,1.4],[0,1.5]],v.x,top+.2,v.z,14);return [v.x,top,v.z]},run=[]
    for(let d=16,s=1;d<=84;d+=17,s=-s)run.push(pole(d,s*13.6,13));festoon(scene,[run],{gap:3.4,bulb:.5,glow:4.4})
-   kit.pennants([[924,15],[92,16],[200,15],[308,15],[372,14],[474,15],[590,15],[770,15],[872,15]],{colors:tints,time:clock,string,post:(v,h)=>rod(timber[0],[v.x,ground(v.x,v.z)-.3,v.z],[v.x,h+.3,v.z],.32,.24,8)})
+   kit.pennants([[924,15],[92,16],[200,15],[294,15],[372,14],[474,15],[590,15],[770,15],[872,15]],{colors:tints,time:clock,string,post:(v,h)=>rod(timber[0],[v.x,ground(v.x,v.z)-.3,v.z],[v.x,h+.3,v.z],.32,.24,8)})
    kit.chevrons({ink:'#1f2224',paper:'#f4b92e',back:honey})
    for(const [k,[d,s,out]] of [[100,-1,5],[190,-1,5],[256,-1,6],[450,1,6],[462,-1,7],[602,-1,7],[664,1,6],[764,1,6],[880,1,7]].entries())by(d,s,out,2.6,(x,y,z,a)=>{const top=carton(x,y,z,5.2,3.8,4.4,a+.2,{print:k});carton(x+.4,top,z-.2,3.6,2.8,3.4,a+.5,{print:k+1,open:k%2===0})})
-   const spots=[];for(const [d,s] of [[98,1],[162,1],[230,1],[344,1],[426,-1],[506,1],[588,1],[712,1],[798,1],[894,-1]])for(const k of [0,2.6]){const {p}=beside(d),v=beside(d+k,s*((s>0?p.right:p.left)+2.8+k*.4));spots.push([v.x,ground(v.x,v.z),v.z,1.5+(k?.35:0),v.turn+.2*s])}
+   const spots=[];for(const [d,s] of [[98,1],[162,1],[230,1],[344,1],[446,-1],[506,1],[588,1],[712,1],[798,1],[894,-1]])for(const k of [0,2.6]){const {p}=beside(d),v=beside(d+k,s*((s>0?p.right:p.left)+2.8+k*.4));spots.push([v.x,ground(v.x,v.z),v.z,1.5+(k?.35:0),v.turn+.2*s])}
    kit.pinwheels(spots,{colors:[0xe06a24,0xf2dfb8,0x3a7f86,0xf4b92e],moving})
  }
  for(const [x,y,z,s] of lights)lathe(mat(0xffc46a,{emissive:0xffa53a,emissiveIntensity:2.2,roughness:.4}),[[0,-.8],[.5,-.7],[.6,0],[.5,.6],[0,.7]],x,y,z,12)

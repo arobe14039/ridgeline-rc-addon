@@ -13,6 +13,8 @@ export const stump={from:527,to:538,half:4.6}
 export const pool={from:459,to:471.4,level:4.5},slide={from:472,to:504}
 // Mounds and hollows of the garden around the track.
 const land=(x,z)=>.35*sin(x*.052+1)*cos(z*.047)+.25*sin(x*.11-z*.08)-.1
+// The way through the vegetable patch: deep mud, quicker than the berm only with a boost.
+const patch={name:'The Veg Patch',from:64,to:169,side:-1,points:[[-84.5,-72.5],[-89.2,-66],[-91,-58],[-90.3,-50],[-86.8,-42.8]],soft:60,wide:3.5,left:.5,right:.5,lift:1.15,humps:[[27,.3,2.4],[33.5,.3,2.4],[40,.3,2.4]],rough:true,pads:[[31,0]],cogs:[[13,0],[18,0],[45,0]]}
 export const layout=layTrack({
  bounds:{x0:-142,x1:138,z0:-106,z1:104},land,skirt:9,
  start:[-6,-80],
@@ -29,6 +31,7 @@ export const layout=layTrack({
  humps:[[162,.62,3.4],[172,.72,3.4],[182,.72,3.4],[192,.55,3.4]],
  // A plank ramp flies past the stump on the right.
  kickers:[[528,538,1.2,6.6,12.6]],
+ cuts:[patch],
  islands:[[stump.from,stump.to,stump.half,-1]]
 })
 const {near,level,path,beside}=layout
@@ -52,9 +55,10 @@ layout.colorAt=(x,z)=>{
  if(layout.outside(x,z,0))return null
  const s=near(x,z)
  if(!s||s.off>s.p.right||-s.off>s.p.left)return [78,112,52]
+ if(s.p.cut!==undefined)return [92,58,40]
  return abs(s.off)>s.p.half?[126,152,78]:chart[sectionAt(s.p.distance)[3]]
 }
-layout.materialAt=(x,z)=>{const s=near(x,z);return !s||abs(s.off)>s.p.half?'grass':sectionAt(s.p.distance)[4]}
+layout.materialAt=(x,z)=>{const s=near(x,z);return !s?'grass':s.p.cut!==undefined?'dirt':abs(s.off)>s.p.half?'grass':sectionAt(s.p.distance)[4]}
 // ---- Things in the way -----------------------------------------------------------
 export const posts=islandSolids[COURSE]
 const cone=(d,side)=>{const {x,z}=beside(d,side);return {kind:'cone',x,z,mass:.07,core:.2,friction:.7,shapes:[['box',[.43,.06,.43],[0,.06,0],5],['cylinder',[.31,.25],[0,.43,0]],['cylinder',[.3,.12],[0,1.04,0]]]}}
