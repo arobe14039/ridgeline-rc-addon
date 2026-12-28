@@ -63,6 +63,9 @@ export function cableway({scene,mat,wood,box,rod,from,to,y,z,wall,sag=2}){
  const cable=new T.Mesh(new T.TubeGeometry(line,260,.11,5,true),mat(0x3a3532,{roughness:.6,metalness:.4}))
  const hulls=new T.InstancedMesh(shell(),mat(0xffffff,{vertexColors:true,roughness:.62}),tones.length)
  const rest=new T.InstancedMesh(trim(),mat(0xffffff,{vertexColors:true,roughness:.6}),tones.length)
+ // A bulb like those along the fence hangs from each ceiling.
+ const lamps=new T.InstancedMesh(new T.SphereGeometry(.42,12,10).translate(0,-HANG-.75,0),new T.MeshBasicMaterial({color:new T.Color(0xffc266).multiplyScalar(3.2)}),tones.length)
+ lamps.frustumCulled=false;scene.add(lamps)
  const wheels=new T.InstancedMesh(pulley(),rest.material,2),t=new T.Object3D(),tint=new T.Color()
  tones.forEach((c,i)=>hulls.setColorAt(i,tint.set(c)))
  for(const o of [hulls,rest,wheels]){o.castShadow=o.receiveShadow=true;o.frustumCulled=false;scene.add(o)}
@@ -77,9 +80,9 @@ export function cableway({scene,mat,wood,box,rod,from,to,y,z,wall,sag=2}){
    for(let i=0;i<tones.length;i++){
      at(time*PACE+i*whole/tones.length,V)
      t.position.set(V.x,V.y,V.z);t.rotation.set(.045*sin(time*1.1+i*2),V.w,.03*sin(time*1.7+i));t.updateMatrix()
-     hulls.setMatrixAt(i,t.matrix);rest.setMatrixAt(i,t.matrix)
+     hulls.setMatrixAt(i,t.matrix);rest.setMatrixAt(i,t.matrix);lamps.setMatrixAt(i,t.matrix)
    }
    for(const [i,x] of [from,to].entries()){t.position.set(x,y,z);t.rotation.set(0,time*PACE/R,0);t.updateMatrix();wheels.setMatrixAt(i,t.matrix)}
-   for(const o of [hulls,rest,wheels])o.instanceMatrix.needsUpdate=true
+   for(const o of [hulls,rest,lamps,wheels])o.instanceMatrix.needsUpdate=true
  }
 }

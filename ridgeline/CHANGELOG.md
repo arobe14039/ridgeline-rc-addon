@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.117.0
+
+**A cableway over the hill climb.**
+
+- Backyard: a homemade cableway runs along the back fence. Four painted wooden cabins, each with its own light, circle round two old RC wheels.
+- Fixed: going from the Backyard to the Kitchen or Red Rock Pass and back could leave the loading screen up for good, or show the wrong crate and flowers.
+
 ## 1.116.0
 
 **Lighter scenery on phones, tablets and laptops.**
