@@ -145,7 +145,7 @@ A race-only track in a canyon of painted rock, wide enough for eight cars side b
 
 ### Toybox Grand Prix
 
-A race-only track across the floor of the Playroom, wide enough for eight cars side by side with items. One lap runs over the city rug and its jump, up the stacked picture books, across the quilt on top of the bed, off the Pillow Leap, through the orange loop, into the space fort (pass the ring tower on either side), then over the building brick plate and a giant piano back to the rug. The piano plays a tune as you drive over it. Right after it a **toy train** crosses the road: its lamps flash and its bell rings before it comes. It opens only in races, in the Speed Cup and the Truck Cup. Playroom Speedway stays in free roam and time trials.
+A race-only track across the floor of the Playroom, wide enough for eight cars side by side with items. One lap runs over the city rug and its jump, up the stacked picture books, across the quilt on top of the bed, off the Pillow Leap, through the orange loop, into the space fort (pass the ring tower on either side), then over the building brick plate, where a **ball swings** over the road from a crane, and a giant piano back to the rug. The piano plays a tune as you drive over it. Right after it a **toy train** crosses the road: its lamps flash and its bell rings before it comes. It opens only in races, in the Speed Cup and the Truck Cup. Playroom Speedway stays in free roam and time trials.
 
 ### Flight races
 
@@ -663,6 +663,8 @@ The original workbench sits on a 120 × 154 counter. Open the map with M or Xbox
 Follow the cream arrows through The Mixer and weave down Whisk Alley. Drift through Batter Bend, straighten up under the pink doughnut and line up for the Waffle Run triple. Ease off before the 180-degree Cocoa Curve. The chocolate doughnut marks the Sugar Rush double. Caramel Hook brings you back to the original jumps.
 
 In the Apex 27, open the game menu and choose **Waffle Run triple** or **Sugar Rush double** to practice either section in 4H. Tap Xbox A or Space as you turn to start a drift.
+
+The dinner table stands against the east side of the counter, at the same height, so you can drive straight across. The **Pizza Run** goes round it: over the cheese ramp past the candle, along the rolling pins, behind the big pizza, over two lasagnes and through the box grater. Start it from the Drive tab or at its pin. The table's middle is free to explore. Pasta, olives and cherry tomatoes are loose.
 
 [Kitchen Cup screenshot](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/kitchen-cup.jpg) · [Course map](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/kitchen-map.jpg)
 
