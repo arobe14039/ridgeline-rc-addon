@@ -1,10 +1,17 @@
 # Changelog
 
-## 1.163.0
+## 1.164.0
 
 **Your lap times, in the race.**
 
 - At the end of each lap in a race you see how long it took, and whether it was your best lap of that race.
+
+
+## 1.163.0
+
+**How far can you jump?**
+
+- A lamp board between the Proving Ground's cardboard jumps measures every jump, from the last wheel off the ground to the first one back. It keeps your longest. Any jump on the course counts, including the launch ramp.
 
 ## 1.162.0
 
@@ -30,6 +37,7 @@
 **The last lap is a party.**
 
 - On the last lap of the Kitchen, Backyard, Red Rock and Playroom race tracks the crowds throw colored paper over the road as you drive past, at every stand once.
+
 
 ## 1.159.0
 
@@ -87,6 +95,8 @@
 - The oranges, robot mowers, tumbleweeds and tin robots that cross the race tracks can be heard as you come near, on the side they come from. They are red dots on the small map.
 - Backyard Supercross: a row of nodding sunflowers in clay pots outside Flowerpot Bend, and supper on a smoking grill beside the Decking.
 - Red Rock Canyon Run: eagles circle over their nest on a needle of rock at Eagle Bend, and the waterfall falls in white strands instead of one flat sheet.
+
+
 
 ## 1.153.0
 

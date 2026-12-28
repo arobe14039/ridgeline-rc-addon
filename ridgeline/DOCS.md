@@ -450,6 +450,13 @@ Ten golden nuts are hidden on each of the five free roam courses: Red Rock Pass,
 
 The game counts what you found, and the map shows it. After seven on a course the map also circles the last three. Nuts stay out of sight during time trials, offroad trials and races. What you found stays on the device, both halves of a split screen share it, and an account carries it to your other devices.
 
+## Jump board
+
+The board between the cardboard jumps on the Proving Ground shows how far you
+flew: from where your last wheel left the ground to where the first one touched
+it. Every jump on that course counts, with any land vehicle. Your longest one is
+kept in this browser. Feet or meters follow the speed unit in Settings.
+
 ## Summit bells
 
 Five summits of Red Rock Pass carry a bell in a log gate. Drive under one to
