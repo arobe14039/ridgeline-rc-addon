@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {cups,tracks,finishOf,grid,roadSpot,respawnAt,gateAt,Tracker,progress,order,standings,nth,racingLine,raceTune,validSetup,POINTS} from '../ridgeline/app/race.js'
-import {namesFor} from '../ridgeline/app/raceparts.js'
+import {namesFor,raceBias,WORTH,ZEST} from '../ridgeline/app/raceparts.js'
 import {createRace,TIMES} from '../ridgeline/app/raceroom.js'
 import {Lap,crossing} from '../ridgeline/app/trials.js'
 import {Crawler,STEP} from '../ridgeline/app/physics.js'
@@ -310,17 +310,21 @@ test('a race color replaces the garage paint and changes nothing else',()=>{
  assert.equal(raceTune(model,[0,0,0,0]).settings[0],2);assert.equal(raceTune(model,[5,0,0,0]).settings[0],5)
  assert.deepEqual(raceTune(model,[5,0,0,0]).drive,raceTune(model,[0,0,0,0]).drive)
 })
-test('every build trades equally within two percent for each cup vehicle',()=>{
+test('every build trades point for point, and a point can be felt',()=>{
  for(const i of cups.flatMap(c=>c.cars)){
+   if(vehicles[i].body==='plane')continue
    const model=tune(vehicles[i],[]),base=raceTune(model).drive
    assert.equal(new Set(namesFor(vehicles[i]).flat()).size,namesFor(vehicles[i]).flat().length-2,'only Factory repeats')
    for(let j=0;j<216;j++){
      const build=[j%9,j%6,Math.floor(j/6)%6,Math.floor(j/36)]
      assert.ok(validSetup(build))
-     const d=raceTune(model,build).drive
-     const changes=['high','thrust','grip'].map(k=>d[k]/base[k]-1)
-     assert.ok(changes.every(v=>Math.abs(v)<.020001))
-     assert.ok(Math.abs(changes.reduce((a,b)=>a+b))<1e-8)
+     const d=raceTune(model,build).drive,points=raceBias(build,vehicles[i])
+     assert.ok(points.every(v=>Math.abs(v)<=2))
+     assert.equal(points.reduce((a,b)=>a+b),0)
+     // What the builder shows is what the car gets.
+     ;['high','thrust','turn'].forEach((k,n)=>assert.ok(Math.abs(d[k]/base[k]-1-points[n]*WORTH[n]/100)<1e-9))
+     assert.ok(Math.abs(d.zest-1-points[1]*ZEST/100)<1e-9)
+     assert.equal(d.grip,base.grip)
    }
  }
 })

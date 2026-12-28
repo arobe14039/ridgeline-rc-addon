@@ -3,15 +3,15 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createKart,TIERS,ROCKET,DRAFT,pads,COGS} from '../ridgeline/app/kart.js'
 import {createField} from '../ridgeline/app/bots.js'
-import {cups,tracks,raceTune,Tracker,roadSpot} from '../ridgeline/app/race.js'
+import {cups,tracks,raceTune,raceBias,Tracker,roadSpot} from '../ridgeline/app/race.js'
 import {safeZone} from '../ridgeline/app/items.js'
 import {vehicles} from '../ridgeline/app/models.js'
 import {tune} from '../ridgeline/app/tuning.js'
 import {driverOf} from '../ridgeline/app/motorbike.js'
 import {STEP} from '../ridgeline/app/physics.js'
 const flat=()=>0,wheeled=cups.filter(c=>!c.air).flatMap(c=>c.cars)
-function drive(index){
- const model=raceTune(tune(vehicles[index],[])),sim=new (driverOf(model))(flat,model),kart=createKart()
+function drive(index,parts){
+ const model=raceTune(tune(vehicles[index],[]),parts),sim=new (driverOf(model))(flat,model),kart=createKart()
  sim.reset(0,0,0)
  const t={sim,kart,news:[],up:1,turned:0,speed:()=>Math.hypot(sim.v.x,sim.v.z),run(seconds,input={},rest={}){
    const c={gas:1,steering:0,brake:false,...input}
@@ -136,4 +136,26 @@ for(const index of wheeled)test('the '+vehicles[index].id+' keeps its speed over
 })
 test('hitting the brake on landing still brakes',()=>{
  const t=drive(3);t.run(6);t.sim.p.y+=9;t.run(1.2);const before=t.speed();t.run(1.2,{gas:-1});assert.ok(t.speed()<before*.7)
+})
+// Seconds from a stop to 90% of top speed.
+function climb(index,parts,start){
+ const top=drive(index,parts).run(8),t=drive(index,parts);t.run(.05);if(start)t.kart.boost(start)
+ for(let at=.05;at<4;at+=.05){if(t.speed()>top*.9)return at;t.run(.05)}
+ return 4
+}
+test('every car and truck climbs to its top speed alike, and a boost cuts it short',()=>{
+ for(const index of wheeled){
+   const time=climb(index);assert.ok(time>1.45&&time<1.95,vehicles[index].id+' in '+time)
+   const quick=climb(index,null,1.5);assert.ok(quick<.75,vehicles[index].id+' with a boost in '+quick)
+ }
+})
+test('launch parts shorten the climb and lengthen boosts',()=>{
+ // Two reels that add launch, against two that take it away.
+ for(const index of [3,13])for(let j=0;j<216;j++){
+   const build=[0,j%6,Math.floor(j/6)%6,Math.floor(j/36)],points=raceBias(build,vehicles[index])[1]
+   if(points!==2)continue
+   const plain=climb(index),quick=climb(index,build);assert.ok(plain-quick>.15,`${plain} to ${quick}`)
+   const last=parts=>{const t=drive(index,parts);t.run(1);t.kart.boost(1);let n=0;while(t.kart.boosting){t.run(STEP);n++}return n*STEP}
+   assert.ok(last(build)>last()*1.1);break
+ }
 })
