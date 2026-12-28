@@ -2,6 +2,7 @@
 // vehicle, markers that bend, and loose objects that get knocked about.
 // Data and contact maths only. debris.js moves and draws the loose ones.
 import {giants as workbench} from './lab.js'
+import {runSpans,lodgers,garage} from './playthings.js'
 import {archPosts} from './landmarks.js'
 import {noseOf,tailOf} from './tuning.js'
 import {anchors} from './shared.js'
@@ -155,6 +156,8 @@ export function solids(course,ground,extra=[]){
  }
  for(const [x,z,r,h] of raceCourses[course]?.posts??[])stand(x,z,r,h)
  if(course===2){
+   for(const post of runSpans)span(...post)
+   for(const [x,z] of lodgers)for(const u of [-1.6,0,1.6])span(x+u,z,1.3,garage.h,garage.h+2.4)
    for(const run of legs)for(const p of run)span(p.x,p.z,.3,p.ground-.3,p.top)
    for(const [x,z,pole] of signs)stand(x,z,.17,pole+3)
    const K=lane/2+rail

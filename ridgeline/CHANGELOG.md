@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.134.0
+
+**More to play with in the Playroom.**
+
+- The Pit Tent, a blanket fort in the west of the room: a sheet over broomsticks, held down by books, with lights and cushions inside. Drive straight through.
+- A parking garage in the southeast corner. Drive up the ramp to the roof, park there, or leave over the edge. A lift carries a car up and down all day.
+- A marble run in the south, taller than the desk chair. Its marbles roll down five gutters and ride a screw back to the top.
+- A new fire engine with a ladder, shutters and blue lights replaces the old scan.
+- Children's drawings lie on the floor, and planets, a rocket and a moon turn on a mobile under the ceiling.
+- Alphabet blocks show more letters, and a star, a wheel or a truck here and there, so no two stacks look alike.
+- The tent, the garage and the marble run are in the list of places and on the map.
+
 ## 1.133.0
 
 **Landmarks on Red Rock Pass.**

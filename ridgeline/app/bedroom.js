@@ -14,6 +14,7 @@ import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeo
 import {track,marks,jumps,loop,lane,rail,deck,bedTop,roomWidth,roomDepth,wallHeight,bed,chest,shelf,desk,beanBag,board,
  blanket,blanketHeight,pillow,headboard,cartonJumps,giants,storybooks,playHeight,playItems} from './playroom.js'
 import {stock} from './toys.js'
+import {playthings} from './playthingscape.js'
 import {debris,legs,archHeights,archShift,boosters,trainAt} from './props.js'
 import {drawDebris} from './debris.js'
 import {dressTrials} from './stagescape.js'
@@ -488,7 +489,10 @@ export function* playroomSteps(){
    return {...spec,id,lift:0,wide:1,place:new T.Matrix4().makeRotationY(PI/2).scale(new T.Vector3(k,k,k))}
  }),playHeight)
  const line=[parked.values(),drawn.values()],props=debris[2].map(spec=>line[spec.kind==='car'?0:1].next().value)
- for(const [id,x,z,turn,k,w,d] of giants){larder.stand(id,x,0,z,turn,[k,k,k]);shade(x,z,(w+1)*2,((d||w)+1)*2)}
+ for(const [id,x,z,turn,k,w,d] of giants)if(k){larder.stand(id,x,0,z,turn,[k,k,k]);shade(x,z,(w+1)*2,((d||w)+1)*2)}
+ yield
+ const play=playthings({...kit,timber,honey,walnut,larder})
+ yield
  // On the corner of the bed.
  larder.stand('bear',-24,bedTop,-60,.4,[1.18,1.18,1.18])
  // Cardboard jumps with lanes of tape before and after, and tape on the floor.
@@ -526,7 +530,7 @@ export function* playroomSteps(){
    time+=dt
    flecks.position.set(.6*sin(time*.4),.3*sin(time*.6),.3*cos(time*.55))
    for(const w of wheels)w.rotation.y+=w.userData.spin*dt
-   animate(time);room.update(time)
+   animate(time);play(time);room.update(time)
    flyers.forEach(([o,x,z,r,y],i)=>{const a=time*(i?-.24:.3)+i*2;o.position.set(x+r*cos(a),y+1.2*sin(time*.7+i),z+r*sin(a));o.rotation.set(0,-a+(i?PI:0),i?-.35:.35,'YXZ')})
    train.forEach((o,i)=>{const at=trainAt(time,i);o.x=at.x;o.z=at.z})
  }}
