@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.1
+
+**Lighter on memory over a long evening.**
+
+- Every time the menu opened, the old one stayed behind in memory. It is now let go.
+
 ## 1.121.1
 
 **A clean finish on The Widowmaker.**
