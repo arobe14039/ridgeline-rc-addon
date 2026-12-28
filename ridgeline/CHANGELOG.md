@@ -1,12 +1,41 @@
 # Changelog
 
-## 1.129.0
+## 1.131.0
 
 **The Proving Ground is now an RC builder's garage.**
 
 - The bare blue test floor is a giant cutting mat in a garage: a workbench under the windows, a pegboard full of tools, a red tool chest, racks with boxes and tires, a bicycle on the wall and a big door. An RC blimp circles under the lamps.
 - The three slopes, the diagonal steps and the launch are built of plywood and tape. Their shape has not changed, so they test a car exactly as before.
 - New: three cardboard jumps beside the runway, and a corner with giant paint tins, tape and nuts to weave through. Both are in the list of starting places.
+
+## 1.130.0
+
+**Splashes and ripples in the Backyard.**
+
+- Wheels throw up far more mud and water, and rings spread from them across the pool, the puddles and the ruts.
+- Puddles and the canyon's water thin out to a wet shore instead of ending in a jagged edge.
+- A "King of the hill" flag waves on top of the hill, and the logs have bark of the right size.
+
+## 1.129.1
+
+**Keys that did nothing now work.**
+
+- Two players on one keyboard: the camera key (.) and the gear key (,) of player two never worked, although the menu lists them.
+- The letter keys drive on Russian, Greek and other keyboards too.
+- A browser shortcut, such as Ctrl or Cmd with S, no longer drives the car. On a Mac it could keep driving by itself afterwards.
+- The Rescue menu tells player two how to let go of a cable.
+
+## 1.129.0
+
+**A toy train in the Kitchen.**
+
+- A little train goes round the whole room on a shelf above the cupboards, through a tunnel in the cooker hood, with oranges, spare tires and a parcel on board.
+
+## 1.128.1
+
+**The Toybox Grand Prix shows its picture.**
+
+- The new Playroom race track had an empty picture in the race lobby.
 
 ## 1.128.0
 

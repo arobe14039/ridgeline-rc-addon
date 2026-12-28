@@ -13,7 +13,7 @@ const recorder=new Recorder()
 let reverse=0,heading=0
 import {diagnostics,routes as benchmarks} from './metrics.js'
 import {driver as testDriver} from './benchmark.js'
-import {guest,localPlayers} from './split.js'
+import {guest,localPlayers,keyName,shortcut} from './split.js'
 import {createRescue} from './rescue.js'
 import {solids,solidField} from './props.js'
 import {createDebris} from './debris.js'
@@ -755,7 +755,8 @@ function key(e){
  if(home.active&&!panel.open||run||$('performancePanel').open)return
  if(driver.open||account.open||arrival)return
  rumble.away()
- let k=e.key.toLowerCase()
+ if(shortcut(e)){if(e.metaKey)keys={};return}
+ let k=keyName(e)
  if(k===' '&&!panel.open&&!atlas.open&&!garage.openNow)e.preventDefault()
  if(garage.openNow){
    if(e.type==='keydown'){if(k.startsWith('arrow')||[' ','enter','escape','backspace'].includes(k))e.preventDefault();if(!e.repeat||k.startsWith('arrow'))garage.key(k)}
@@ -1570,6 +1571,7 @@ function rescuePane(pane){
  info.id='info'
  info.textContent=activePad!==null?'Hold D-pad up or down to reel in or pay out. RB detaches.'
   :document.body.classList.contains('touch')?'Pick an orange anchor or offer a tow. Tap Detach when you are free.'
+  :guest?'Pick an orange anchor or offer a tow. Buttons on your side reel in, pay out and let go.'
   :'Pick an orange anchor or offer a tow. Hold Q or F to reel in or pay out. T detaches.'
  section(pane,'',[button('Recover',act(()=>recover()),{icon:'recover'}),button('Back to camp',act(()=>recover(true)),{icon:'camp'})])
  rescue.menu(pane,sim,states,course)
