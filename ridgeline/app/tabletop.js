@@ -33,6 +33,22 @@ export function tableRegion(x,z){
  const distance=p=>hypot(p[1]-x,p[2]-z)
  return tablePlaces.reduce((a,b)=>distance(a)<distance(b)?a:b)
 }
+// Homemade jumps of cut-up cartons, in line on the open worktop before the hob:
+// first a table, then two folds. [distance along x from the start, height]
+export const jumps=[{x:14,z:-69,w:5.4,line:[[0,0],[4.6,1.5],[7.6,1.5],[12.2,0]]},{x:31.4,z:-69,w:5.4,line:[[0,0],[3,.95],[3.7,.95],[6.4,.12],[7,.12],[9.7,.95],[10.4,.95],[13.4,0]]}]
+export function jumpHeight(x,z){
+ for(const o of jumps){
+   const u=x-o.x
+   if(abs(z-o.z)>o.w/2||u<0||u>o.line.at(-1)[0])continue
+   const i=o.line.findIndex(p=>p[0]>=u),[b,q]=o.line[max(1,i)],[a,p]=o.line[max(1,i)-1]
+   return p+(q-p)*(u-a)/(b-a)
+ }
+ return 0
+}
+// Paper windmills on skewers, each in a wine cork: [x, z]
+export const windmills=[[12,-73.6],[29,-73.6],[-21,-112],[52,-112],[-56,-58],[56,-44],[-20,-31],[17,-11],[56,2],[-19,9],[24,29],[-57,32],[-19,51],[53,58],[-56,72]]
+// A flour scoop left in the hills: its nose and the end of its handle.
+export const scoop={nose:[-47,-11.6],end:[-55.4,-5.2]}
 const clamp=x=>max(0,min(1,x))
 const smooth=x=>clamp(x)**2*(3-2*clamp(x))
 const peak=(x,z,w,d)=>Math.exp(-((x/w)**2+(z/d)**2))
@@ -68,7 +84,7 @@ export function surface(paper,patches=terrainPatches(),live=false){
 function counter(paper,patches,live){
  const outside=outerSurface(patches,live)
  const height=(x,z,y,head)=>{
-  if(z<south)return offroadHeight(x,z,y,head)
+  if(z<south)return max(offroadHeight(x,z,y,head),jumpHeight(x,z)||-Infinity)   // the sink goes below 0
   if(abs(x)>20||z< -22||z>11)return max(outside(x,z),kitchenCovers.top(x,z,y,head))
   let h=x< -4&&x> -18&&z< -2&&z> -18?max(0,paper(x,z)):0
   if(abs(x)<1.91&&z< -3&&z> -19)h=max(h,kitchenCovers.top(x,z,y,head))
