@@ -4,7 +4,7 @@ import {ware,turned,tube,box,sheet,loft,lump,mix,step,cloud,noise,cut,T} from '.
 const {PI,sin,cos,abs,min,max,hypot,atan2,sqrt}=Math
 const TIN='#c9ccd0',DARK='#8f949b'
 // A steel can: rolled rims, ridges in the lid, a label from y0 to y1.
-function can(w,r,h,art,y0,y1,{n=56,x=0,z=0}={}){
+export function can(w,r,h,art,y0,y1,{n=56,x=0,z=0}={}){
  const at=[x,0,z]
  w.add(turned([[0,.07,{c:DARK}],[r-.12,.07],[r-.1,.0,{k:3}],[r+.0,.0,{k:3}],[r+.03,.045,{k:3}],[r-.0,.09],[r-.03,y0-.01,{s:1}],[r-.02,y0]],{n,fine:2}),'steel',null,at)
  w.add(turned([[r-.02,y0],[r-.02,(y0+y1)/2],[r-.02,y1]],{n,fine:1,start:PI}),{art,wrap:[y0,y1]},null,at)

@@ -7,12 +7,13 @@ import {runSpans,lodgers,garage} from './playthings.js'
 import {archPosts} from './landmarks.js'
 import {noseOf,tailOf} from './tuning.js'
 import {anchors} from './shared.js'
-import {cupPath,jars,cookies,windmills,scoop,dominoes,sugar,SUGAR} from './tabletop.js'
+import {cupPath,jars,cookies,dominoes,sugar,SUGAR} from './tabletop.js'
 import {runways,RUNWAY} from './rings.js'
 import {byCourse,beside as offTrial} from './stages.js'
 import {rallyPath,rallyPosts,rallyGap,beside as lateral} from './rally.js'
 import {yardDebris,yardPosts,fence as yardFence} from './yard.js'
-import {offroadPosts,looseFruit} from './offroad.js'
+import {looseFruit} from './offroad.js'
+import {kitchenSolids} from './kitchensolids.js'
 import {loose as larder,eggs} from './clutter.js'
 import {raceCourses} from './racecourses.js'
 import {giants,drawnSolid,roomWidth,roomDepth,wallHeight,track,marks,jumps,loop,lane,rail,deck,pond,floorAt,deckAt,BLOCK,towers,parked,bricks,cones,crayons,marbles} from './playroom.js'
@@ -161,11 +162,7 @@ export function solids(course,ground,extra=[]){
  if(course===4)for(const post of yardPosts)stand(...post)
  if(course===3){for(const [,x,z,r,h] of workbench)stand(x,z,r,h);for(const post of [...labPosts,...deckPosts])stand(...post)}
  if(course===1){
-   for(const post of offroadPosts)stand(...post)
-   for(const [x,z] of windmills){stand(x,z,.55,.95);stand(x,z,.08,3.4)}
-   for(const [f,r,h] of [[.12,1.3,1.6],[.36,1.3,1.9],[.62,.4,1.9],[.8,.4,1.5],[.96,.45,1]])stand(scoop.nose[0]+(scoop.end[0]-scoop.nose[0])*f,scoop.nose[1]+(scoop.end[1]-scoop.nose[1])*f,r,h)
-   for(const [z,...ends] of poles)for(const x of ends){stand(x,z,.63,.24);stand(x,z,.1,5.6)}
-   for(const x of [-1.89,1.89])for(const z of [-13.3,-8.7])span(x,z,.05,3,5.3)
+   list.push(...kitchenSolids)
  }
  for(const [x,z,r,h] of raceCourses[course]?.posts??[])stand(x,z,r,h)
  if(course===2){

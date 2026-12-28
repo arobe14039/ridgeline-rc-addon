@@ -2,10 +2,10 @@
 // is drawn against what is solid. window.tick(n) runs frames; `script` is added to
 const {chromium}=require('playwright')
 // window.triangles(use): every solid looking triangle of the course that stands still.
-// use(mesh name, is it soft, nine numbers).
+// use(mesh name, is it soft, nine numbers). skip(mesh) leaves some out.
 const everything=`
 window.tick=n=>{for(let i=0;i<n;i++)frame(last+1000/60);return !joining}
-window.triangles=use=>{
+window.triangles=(use,skip)=>{
  const stage=stages[course],scene=stage?.scene??desert,v=new T.Vector3(),e=new T.Matrix4(),far=new Set(course===0?details:[])
  const cars=new Set([...rigs.values()].map(r=>r.rig.p)),loose=new Set(stage?.loose??[]),was=new Map()
  const each=(o,f)=>{if(cars.has(o)||!(o.visible||far.has(o)||o.isInstancedMesh&&o.boundingSphere))return;f(o);for(const c of o.children)each(c,f)}
@@ -14,7 +14,7 @@ window.triangles=use=>{
  scene.updateMatrixWorld(true);each(scene,o=>{if(o.isMesh)was.set(o,pose(o))})
  tick(12);scene.updateMatrixWorld(true)
  each(scene,o=>{
-   if(!o.isMesh||o.isBatchedMesh||!o.geometry.attributes.position||was.get(o)!==pose(o))return
+   if(!o.isMesh||o.isBatchedMesh||!o.geometry.attributes.position||was.get(o)!==pose(o)||skip?.(o))return
    const m=[o.material].flat()[0],P=o.geometry.attributes.position,I=o.geometry.index,total=I?I.count:P.count
    if(m.transparent&&!m.depthWrite||m.colorWrite===false||m.side===T.BackSide||!total)return
    const name=[o.name,m.name,m.color?.getHexString?.(),o.isInstancedMesh?'x'+o.count:''].filter(Boolean).join(' ')||'mesh',soft=m.alphaTest>0||m.customProgramCacheKey?.()==='lawn'||!!m.userData?.soft
@@ -27,13 +27,15 @@ window.triangles=use=>{
  })
 }
 `
-module.exports=async(course,script,{level='low'}={})=>{
+module.exports=async(course,script,{level='low',bare}={})=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']})
  const page=await browser.newPage({viewport:{width:320,height:180}});page.setDefaultTimeout(600000);page.on('pageerror',e=>{if(!/textContent/.test(e.message))console.log('Error',e.message)})
  await page.addInitScript(l=>{localStorage.driverName='Finder';localStorage.setItem('ridgeline.level',l)},level)
  const track=course>4,edit=(name,change)=>page.route(name,async r=>{const res=await r.fetch();await r.fulfill({response:res,body:change(await res.text())})})
  // The race tracks have no room of their own outside a race.
  if(track)await edit(u=>u.pathname==='/',t=>t.replace('const initial=1,','const initial='+course+','))
+ // `bare`: a list of solids that is being made afresh.
+ if(bare)await edit(bare,t=>t.replace(/\nexport const (\w+)=[^]*/,'\nexport const $1=[]').replace(/^export const (\w+)=.*/,'export const $1=[]'))
  await edit('**/game.js',t=>t.replaceAll('requestAnimationFrame(frame)','')
    .replace('function receive(msg){',track?'function receive(msg){if(msg&&msg.course===1)msg.course='+course+';':'function receive(msg){')
    .replace('await (quality.post?trailCamera.compile():gl.compileAsync(scene,cam))','')

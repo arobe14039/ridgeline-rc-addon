@@ -141,7 +141,7 @@ export function ware(){
  return o
 }
 // One mesh out of the parts, darker toward the ground and underneath.
-export function join({parts},{shade=.28,fit}={}){
+export function join({parts},{shade=.28,fit,middle=false}={}){
  const pos=[],nor=[],uv=[],col=[],idx=[],own=[]
  for(const {g,skin} of parts){
    const k=pos.length/3,{position:P,normal:N,uv:U,color:C}=g.attributes
@@ -156,5 +156,6 @@ export function join({parts},{shade=.28,fit}={}){
    const n=[0,1,2].map(j=>nor[i+j]/k[j]),l=hypot(...n)||1;for(let j=0;j<3;j++)nor[i+j]=n[j]/l
    const h=pos[i+1]/((hi[1]-lo[1])*k[1]),s=(1-shade*(1-step(0,.42,h)))*(1-.7*shade*max(0,-nor[i+1]));for(let j=0;j<3;j++)col[i+j]=max(0,col[i+j]*s)
  }
+ if(middle){const half=(hi[1]-lo[1])*k[1]/2;for(let i=1;i<pos.length;i+=3)pos[i]-=half}
  return {pos,nor,uv,col,idx,own,stretch:k}
 }

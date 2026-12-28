@@ -55,7 +55,7 @@ export const food={
      if(i%2===0)w.add(lump([.12,.06,.2],{n:8,m:5}),'matt','#9a5f2e',[2.62*sin(a),2.74,2.62*cos(a)],[.3,a,0])}
    for(let i=0;i<7;i++){const a=i/7*2*PI+.2;w.add(turned([[0,-.42],[.1,-.36],[.17,-.06],[.15,.08],[0,.12]],{n:10}).rotateX(PI/2-.12),'satin','#e2762a',[1.2*sin(a),2.52,1.2*cos(a)],[0,a+PI,0]);for(const k of [-.35,0,.35])w.add(tube([[0,0,0],[k*.15,.05,.14],[k*.45,.08,.26]],.022,{n:4,steps:3}),'matt','#6d9438',[1.33*sin(a),2.52,1.33*cos(a)],[0,a,0])}
    for(let i=0;i<30;i++){const a=i*2.4,r=.9*sqrt(i/30);w.add(box(.13,.07,.17,.02,1),'dry',i%3?'#a86a34':'#d49a58',[r*sin(a),2.42,r*cos(a)],[0,i,0])}return w},
- berrycake(){const w=ware(),R=3.2,choc=p=>mix('#5a2f1c','#3a1c12',.4+.6*cloud(p[0]*2,p[1]*2,p[2]*2)),cream='#fbeed8'
+ berrycake(){const w=ware(),R=3.2,choc=p=>mix('#7f4727','#5a301b',.4+.6*cloud(p[0]*2,p[1]*2,p[2]*2)),cream='#fbeed8'
    w.add(turned([[0,0],[R+.2,0,{k:2}],[R+.27,.05],[R+.2,.1],[0,.1]],{n:72,fine:2}),'glaze','#f3e8d2')
    w.add(turned([[0,.1],[R-.1,.1,{k:2}],[R-.02,.2],[R-.02,.66],[R-.1,.72],[0,.72]],{n:64,fine:2}),{art:'crumb',wrap:[0,.86]},choc)
    w.add(turned([[R-.3,.68],[R,.7],[R+.05,.79],[R-.02,.88],[R-.3,.88]],{n:72,wave:(a,r)=>r+(r>3?.04*sin(a*19):0)}),'satin',cream)

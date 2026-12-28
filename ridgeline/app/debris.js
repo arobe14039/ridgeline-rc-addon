@@ -189,13 +189,16 @@ export async function createDebris(items,{ground,posts=[],slabs=[]}){
        if(!result.IsValid())throw Error('Invalid prop ground')
        tile={bodies:[create(result.Get(),out.set(0,0,0),still,J.EMotionType_Static)]}
        result.Clear();J.destroy(cfg)
+       const stands=[]
        for(const o of posts){
          // A thick post also belongs to the squares it reaches into.
          const r=max(0,o.r-1)
          if(o.x+r<x0||o.x-r>=x0+TILE||o.z+r<z0||o.z-r>=z0+TILE)continue
          const half=(o.y1-o.y0)/2
-         tile.bodies.push(create(new J.CylinderShape(half,o.r,min(.02,o.r*.3)),out.set(o.x,o.y0+half,o.z),still,J.EMotionType_Static))
+         stands.push(['cylinder',[half,o.r],[o.x-x0,o.y0+half,o.z-z0]])
        }
+       // One body for all of them: some things are filled with dozens of discs.
+       if(stands.length){const shape=compound(stands);tile.bodies.push(create(shape,out.set(x0,0,z0),still,J.EMotionType_Static));shape.Release()}
        for(const {x,y,z,half,turn,pitch} of slabs){
          const reach=hypot(half[0],half[2])
          if(x+reach<x0||x-reach>x0+TILE||z+reach<z0||z-reach>z0+TILE)continue

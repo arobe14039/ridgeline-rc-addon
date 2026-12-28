@@ -12,8 +12,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 const root=new URL('../',import.meta.url),app=new URL('ridgeline/app/',root),three=new URL('node_modules/three/',app).href
 registerHooks({resolve:(name,context,next)=>name==='three'?{url:three+'build/three.module.js',shortCircuit:true}:name.startsWith('three/addons/')?{url:three+'examples/jsm/'+name.slice(13),shortCircuit:true}:next(name,context)})
-const {join,skins}=await import('./wares/kit.mjs'),{crockery}=await import('./wares/crockery.mjs'),{food}=await import('./wares/food.mjs'),{goods}=await import('./wares/goods.mjs'),{toys}=await import('./wares/toys.mjs'),{hob}=await import('./wares/hob.mjs'),{sizes,gone,shades,careful}=await import('./wares/sizes.mjs')
-const all={...crockery,...food,...goods,...toys,...hob},only=process.argv.slice(2)
+const {join,skins}=await import('./wares/kit.mjs'),{crockery}=await import('./wares/crockery.mjs'),{food}=await import('./wares/food.mjs'),{goods}=await import('./wares/goods.mjs'),{toys}=await import('./wares/toys.mjs'),{hob}=await import('./wares/hob.mjs'),{shelf}=await import('./wares/shelf.mjs'),{sizes,gone,shades,careful,middles}=await import('./wares/sizes.mjs')
+const all={...crockery,...food,...goods,...toys,...hob,...shelf},only=process.argv.slice(2)
 const from=createRequire(process.cwd()+'/x.js'),sharp=from('sharp'),{MeshoptSimplifier}=await import(pathToFileURL(from.resolve('meshoptimizer')).href),{max,min,round,ceil,abs}=Math
 const file=n=>new URL(n,app).pathname
 // Drops the triangles nobody would miss: flat parts need few, outlines keep theirs.
@@ -49,7 +49,7 @@ let drawings=null
 for(const set of ['larder','kitchen','pantry']){
  const bin=fs.readFileSync(file(`scans-${set}.bin`)),n=bin.readUInt32LE(0),head=JSON.parse(bin.subarray(4,4+n)),start=4+n
  const mine=Object.keys(sizes[set]),built=new Map()
- for(const id of mine)built.set(id,lean(join((set==='kitchen'&&id==='plate'?all.sinkplate:all[id])(),{fit:sizes[set][id],shade:shades[id]??.28}),careful[id]))
+ for(const id of mine)built.set(id,lean(join((set==='kitchen'&&{plate:all.sinkplate,cup:all.teacup}[id]||all[id])(),{fit:sizes[set][id],shade:shades[id]??.28,middle:middles.includes(id)}),careful[id]))
  const {width:W,height:H}=await sharp(file(`scan-${set}-color.webp`)).metadata()
  // ---- Which parts of the picture are still in use ----
  const G=16,gw=ceil(W/G),gh=ceil(H/G),used=new Uint8Array(gw*gh)

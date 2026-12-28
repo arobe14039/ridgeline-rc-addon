@@ -11,7 +11,7 @@ const open=require('./course-page.cjs'),fs=require('fs')
 const course=+(process.argv[2]??2),smallest=+(process.env.SMALLEST??.25)
 const inPage=`
 window.walls=(smallest,STEP=.1,LOW=.12,TOP=1.8)=>{
- const stage=stages[course],scene=stage?.scene??desert,height=stage?stage.height:rockHeight,half=Math.ceil(Math.max(extent+4,edgeOf[course]??0,20))
+ const stage=stages[course],scene=stage?.scene??desert,height=stage?stage.solid??stage.height:rockHeight,half=Math.ceil(Math.max(extent+4,edgeOf[course]??0,20))
  // Longer than wide courses: the drive starts anywhere, so the net covers both.
  const N=Math.round(half*2/STEP),cz=[45,typeof tableCenter==='number'?tableCenter:0][course]??mapZ??0,X=i=>-half+(i+.5)*STEP,Z=j=>cz-half+(j+.5)*STEP
  const cell=(x,z)=>Math.floor((x+half)/STEP)+Math.floor((z-cz+half)/STEP)*N
@@ -64,7 +64,7 @@ window.walls=(smallest,STEP=.1,LOW=.12,TOP=1.8)=>{
  triangles((name,cut,...t)=>{
    const key=name+cut;if(!ids.has(key)){ids.set(key,names.length);names.push(name);soft.push(cut)}
    id=ids.get(key);count++;part(...t)
- })
+ },o=>{for(let p=o;p;p=p.parent)if(p.userData.loose||stage?.solid&&stage.loose?.includes(p))return true;return !!o.material.userData?.gives})
  // Distance to the nearest drawn surface, exact enough: grow by one cell at a time.
  const FAR=8/STEP
  const reach=drawn.map(d=>{
