@@ -34,7 +34,7 @@ import {createStunts} from './stunts.js'
 import {tablePlaces,tableCenter,tableDepth,cupStart,cupStarts,offTable,bumpProps,tableRegion,raceLine,kitchenSlabs} from './tabletop.js'
 import {offroadChart,south as worktopEnd} from './offroad.js'
 import {createGarage} from './garage.js'
-import {tune,clean} from './tuning.js'
+import {tune,clean,roamTune} from './tuning.js'
 import {worldSteps,tiles,places as rockPlaces,region as rockRegion,wash,extent as rockExtent,south,offWorld,cells,jumpGap} from './world.js'
 import {createWeather,mesaGeometry,sandstone,grassMaterial} from './weather.js'
 import {dressDesert,desertLife,realStones,stoneMaterial,tuftGeometry} from './desert.js'
@@ -512,6 +512,7 @@ const kart=createKart(),slips=[]
 function createTruck(model){
  if(racing?.on)model=raceTune(model,racing.setup)
  const truck=new (driverOf(model))(model.body==='plane'?planeHeight:terrainHeight,model)
+ truck.gears={trail:model,roam:racing?.on||run?model:roamTune(model)}
 
  try{
    const saved=JSON.parse(localStorage.getItem(storage+'diffs:'+model.id))
@@ -2224,6 +2225,8 @@ function frame(now){
    rescue.pull(sim,STEP)
    sim.freewheel=rescue.towed&&!gas&&!brake
 
+   // Offroad trials are tuned to the trail gears, free roam has twice the speed.
+   sim.model=trials.active&&trials.event.offroad?sim.gears.trail:sim.gears.roam
    sim.step(gas,steering,brake||panel.open||atlas.open,low,undefined,airPitch,airRoll)
    if(!Number.isFinite(sim.p.lengthSq()+sim.v.lengthSq()+sim.q.lengthSq()+sim.omega.lengthSq())){
      recover();break
