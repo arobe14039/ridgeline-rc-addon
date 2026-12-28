@@ -65,13 +65,15 @@ export function createRescue(stages,send,nameOf){
  function course(scene,index,height){
    clear()
    stage=stages[index]||null;loose=sets[index]??=prepare(stage)
+   for(const o of posts.children)o.dispose()
    posts.clear();scene.add(posts)
-   for(const [x,z] of anchors[index]){
+   // Two draws, however many anchors there are.
+   const list=anchors[index],pins=new T.InstancedMesh(post,steel,list.length),rings=new T.InstancedMesh(eye,orange,list.length),at=new T.Matrix4()
+   list.forEach(([x,z],i)=>{
      const y=height(x,z)
-     const pin=new T.Mesh(post,steel),ring=new T.Mesh(eye,orange)
-     pin.position.set(x,y+.35,z);ring.position.set(x,y+.8,z)
-     posts.add(pin,ring)
-   }
+     pins.setMatrixAt(i,at.makeTranslation(x,y+.35,z));rings.setMatrixAt(i,at.makeTranslation(x,y+.8,z))
+   })
+   if(list.length)posts.add(pins,rings)
  }
  function clear(){
    links=[];requests=[];own=null;held=rate=0;live=false;nearby=[]

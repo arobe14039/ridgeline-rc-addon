@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.141.1
+
+- The winch anchors on every course are drawn together instead of one by one, which saves up to 26 draws in the Kitchen.
+
 ## 1.141.0
 
 **Races ask less of the processor.**
