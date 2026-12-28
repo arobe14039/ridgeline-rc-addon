@@ -571,7 +571,7 @@ export const yardDebris=[
  ...[[-24,20],[33,37],[-32,-53]].map(([x,z],i)=>upright('polish',x,z,.8,2,.08,0,i*2)),
  ...[[-46,-34,.4],[31,-45,1.4],[-26,30,2.2],[40,-6,.2],[-48,-46,1.1],[-70,48,2.8]].map(([x,z,turn],i)=>{const d=2.2+(i%3)*.5;return {kind:'branch',x,z,turn,d,tint:i%2,lift:.32,mass:.06,core:0,friction:.6,shapes:[['box',[.24,.24,d*.95],[0,0,0]]]}}),
  ...[[-34,-50,1],[-15,64,.2]].map(([x,z,turn])=>({kind:'trowel',x,z,turn,d:3.9,lift:1.15,mass:.2,core:0,friction:.6,shapes:[['box',[.9,.3,2],[0,-.83,1.9]],['cylinder',[.4,.4],[0,.4,-2.6]]]})),
- ...[[-3.5,67,.5,.83],[17,71,2.3,.7]].map(([x,z,turn,lift])=>({kind:'gloves',x,z,turn,d:3.4,lift,mass:.12,core:0,friction:.9,shapes:[['box',[2.4,.7,3.1],[0,0,0]]]})),
+ ...[[-4.5,70,.5,.83],[17,71,2.3,.7]].map(([x,z,turn,lift])=>({kind:'gloves',x,z,turn,d:3.4,lift,mass:.12,core:0,friction:.9,shapes:[['box',[2.4,.7,3.1],[0,0,0]]]})),
  // Small pumpkins that got away from the patch.
  ...[[71,63],[57,50],[60.5,66]].map(([x,z],i)=>ball('pumpkin',x,z,[1.15,1.3,1][i],.3,i)),
  // Flags lean over and spring back.

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.126.0
+
+**Real mud in the Backyard's bog.**
+
+- The bog is now thick brown mud. Water stands in the ruts and hollows and mirrors the evening sky, fresh ruts fill as you drive, and bubbles rise now and then. The same mud lies in the canyon and the splash.
+- The buried tire is a tractor tire with real lugs.
+- New: a "Wipe your tires" doormat at the patio door and a maker's badge on the toolbox.
+
 ## 1.125.0
 
 **Toybox Grand Prix: the Playroom has its own race track.**

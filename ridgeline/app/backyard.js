@@ -5,6 +5,7 @@ import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/R
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {yardSteps,yardExtent,yardCells,relief,stackAt,soil,lap,laneHalf,liquidAt,wet,splash,splashLevel,scramble,rocks,rockAt,pieces,
  bog,pool,patio,puddles,flood,canyon,tyre,hoses,scenery,hoseRadius,hill,fence,trees,offYard} from './yard.js'
+import {tireHump} from './tirehump.js'
 import {tiles} from './world.js'
 import {noise,rich,density} from './weather.js'
 import {picture as load} from './pictures.js'
@@ -287,7 +288,7 @@ export function* backyardSteps(props){
 
  // ---- Tyre, hose, pool ------------------------------------------------------------------
  const rubber=grain(mat(0x1c1d1f,{roughness:.88}),{scale:2.4,tone:.2,bump:.03})
- whenScanned(()=>{for(const m of stand(scene,'tyre',[{x:0,y:0,z:0,s:tyre.r*2}])){m.position.set(tyre.x,-tyre.sink,tyre.z);m.scale.z=1.33}})
+ {const hump=tireHump({mat,...tyre});hump.position.set(tyre.x,-tyre.sink,tyre.z);scene.add(hump)}
  const hose=mat(0x1f5a45,{roughness:.5})
  for(const line of hoses){
    const curve=[]
@@ -328,28 +329,37 @@ export function* backyardSteps(props){
  field.minFilter=field.magFilter=T.LinearFilter
  const upload=()=>{for(let i=0;i<half.length;i++)half[i]=T.DataUtils.toHalfFloat(live[i]);field.needsUpdate=true}
  upload()
+ // Thick brown mud with water standing wherever it is low, above all in the ruts.
  const slop=(edit)=>{
-   const m=mat(0x4f3018,{roughness:.2,envMapIntensity:.42})
+   const m=mat(0xffffff,{roughness:.5,envMapIntensity:.13})
    m.onBeforeCompile=s=>{
-     Object.assign(s.uniforms,{mudField:{value:field},mudNoise:noise,mudBox:{value:new T.Vector4(x0,z0,WX,WZ)}})
+     Object.assign(s.uniforms,{mudField:{value:field},mudNoise:noise,mudBox:{value:new T.Vector4(x0,z0,WX,WZ)},clock})
      s.vertexShader='varying vec3 mudAt;uniform sampler2D mudField;uniform vec4 mudBox;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
        mudAt=(modelMatrix*vec4(position,1.)).xyz;${edit?'transformed.y+=texture2D(mudField,(mudAt.xz-mudBox.xy)/mudBox.zw).r;':''}`)
-     s.fragmentShader='varying vec3 mudAt;uniform sampler2D mudField,mudNoise;uniform vec4 mudBox;float mudLump;\n'+s.fragmentShader
+     s.fragmentShader=`varying vec3 mudAt;uniform sampler2D mudField,mudNoise;uniform vec4 mudBox;uniform float clock;float mudLump,mudPool;
+       float mudRough(vec2 q){return texture2D(mudNoise,q*.045).r*.62+texture2D(mudNoise,q.yx*.13).r*.38;}
+       `+s.fragmentShader
        .replace('#include <color_fragment>',`#include <color_fragment>
-       mudLump=texture2D(mudNoise,mudAt.xz*.09).r*.55+texture2D(mudNoise,mudAt.zx*.41).r*.45;
-       diffuseColor.rgb*=.55+.95*mudLump;
-       #ifdef LAMBERT
-       diffuseColor.rgb=mix(vec3(.15,.10,.07),diffuseColor.rgb*.8,smoothstep(.4,.52,mudLump));
-       #endif`)
+       mudLump=mudRough(mudAt.xz);
+       float mudHigh=${edit?'texture2D(mudField,(mudAt.xz-mudBox.xy)/mudBox.zw).r':'-.06'};
+       mudPool=smoothstep(.012,-.022,mudHigh+(mudLump-.5)*.42);
+       diffuseColor.rgb=mix(vec3(.047,.0205,.0085),vec3(.125,.057,.023),smoothstep(.36,.64,mudLump+mudHigh*.9));
+       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.02,.011,.006),mudPool);`)
        .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-       roughnessFactor=mix(.16,.62,smoothstep(.42,.62,mudLump));`)
+       roughnessFactor=mix(.5,.07,mudPool);`)
        .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-       vec2 mudSlope=vec2(texture2D(mudNoise,mudAt.xz*.41+vec2(.012,0.)).r-texture2D(mudNoise,mudAt.xz*.41-vec2(.012,0.)).r,
-         texture2D(mudNoise,mudAt.xz*.41+vec2(0.,.012)).r-texture2D(mudNoise,mudAt.xz*.41-vec2(0.,.012)).r)*.5;
+       vec2 mudSlope=vec2(mudRough(mudAt.xz+vec2(.12,0.))-mudRough(mudAt.xz-vec2(.12,0.)),mudRough(mudAt.xz+vec2(0.,.12))-mudRough(mudAt.xz-vec2(0.,.12)))*4.2;
        ${edit?`vec2 mudUv=(mudAt.xz-mudBox.xy)/mudBox.zw,mudStep=vec2(${(1/NX).toFixed(6)},${(1/NZ).toFixed(6)});
        mudSlope+=vec2(texture2D(mudField,mudUv+vec2(mudStep.x,0.)).r-texture2D(mudField,mudUv-vec2(mudStep.x,0.)).r,
-         texture2D(mudField,mudUv+vec2(0.,mudStep.y)).r-texture2D(mudField,mudUv-vec2(0.,mudStep.y)).r)*${(NX/WX/2).toFixed(3)};`:''}
+         texture2D(mudField,mudUv+vec2(0.,mudStep.y)).r-texture2D(mudField,mudUv-vec2(0.,mudStep.y)).r)*${(NX/WX/2*1.6).toFixed(3)};`:''}
+       vec2 mudWave=mudAt.xz*.21+clock*vec2(.02,.013);
+       mudSlope=mix(mudSlope,vec2(texture2D(mudNoise,mudWave+vec2(.02,0.)).r-texture2D(mudNoise,mudWave-vec2(.02,0.)).r,texture2D(mudNoise,mudWave+vec2(0.,.02)).r-texture2D(mudNoise,mudWave-vec2(0.,.02)).r)*.16,mudPool*.94);
        normal=normalize((viewMatrix*vec4(normalize(vec3(-mudSlope.x,1.,-mudSlope.y)),0.)).xyz);`)
+       // The evening sky in the water, on every graphics level.
+       .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+       {vec3 eye=normalize(vViewPosition),up=(vec4(reflect(-eye,normal),0.)*viewMatrix).xyz;
+        float glance=.05+.95*pow(1.-max(0.,dot(eye,normal)),3.2);
+        totalEmissiveRadiance+=mudPool*glance*.62*mix(vec3(1.,.62,.3),vec3(.5,.5,.46),smoothstep(.08,.62,up.y));}`)
    }
    m.customProgramCacheKey=()=>'slop'+edit
    return m
@@ -370,6 +380,17 @@ export function* backyardSteps(props){
  {
    const p=scramble.find(p=>p.distance>(splash.from+splash.to)/2)
    add(new T.PlaneGeometry(laneHalf*2+1,splash.to-splash.from+2),puddle,p.x,splashLevel,p.z,-PI/2,Math.atan2(p.dx,p.dz))
+ }
+ // Now and then the bog lets out a bubble. It swells, shines and is gone.
+ const blobs=new T.InstancedMesh(new T.SphereGeometry(1,20,12,0,PI*2,0,PI/2),mat(0x3f2210,{roughness:.2,envMapIntensity:.4}),11)
+ blobs.receiveShadow=true;blobs.frustumCulled=false;scene.add(blobs)
+ const bubble=time=>{
+   for(let i=0;i<blobs.count;i++){
+     const beat=time/(3.1+i*.37)+i*.618,turn=whole(beat),t=beat-turn,k=(n=>n-Math.floor(n))(sin(turn*12.9898+i*78.233)*43758.5453),q=(n=>n-Math.floor(n))(k*917.3)
+     const size=t<.5?(.22+.3*q)*Math.sqrt(t/.5)*(1+.06*sin(t*70)):0
+     blobs.setMatrixAt(i,matrix.makeScale(size,size*.55,size).setPosition(bog.x+(k*2-1)*(bog.w-1),bog.level,bog.z+(q*2-1)*(bog.l-1)))
+   }
+   blobs.instanceMatrix.needsUpdate=true
  }
  const water=mat(0x7fd6f2,{roughness:.04,transparent:true,opacity:.5,depthWrite:false})
  water.onBeforeCompile=s=>{
@@ -559,6 +580,7 @@ export function* backyardSteps(props){
  return {scene,height,solid:height,floor,items:[],loose:[],props:garden.props,train:garden.train,stir,
    update(dt,x=0,z=0,y=0){
      time+=dt;clock.value=time;trialScene.update()
+     if(hypot(x-bog.x,z-bog.z)<70)bubble(time)
      press.value.set(x,y,z)
      light(x,z)
      // Only there to cast shade, which Low does not draw.
