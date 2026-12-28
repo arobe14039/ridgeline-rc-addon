@@ -84,6 +84,7 @@ import {buildAirfield} from './airfield.js'
 import {createPipeline} from './render.js'
 import {light,bake,relight} from './lighting.js'
 import {tireEffects} from './weather.js'
+import {scansFor} from './scans.js'
 import {levels,order,parse,pixelRatio,applyScene,applyGlobals,limitTextures} from './quality.js'
 import {supportPacked,usePacked,isPacked,loadPacked,picture as scenery} from './pictures.js'
 import {describe,suggest,isTight,below,createGovernor,createSentinel} from './device.js'
@@ -463,6 +464,7 @@ const paintLoading=()=>new Promise(resolve=>{
  requestAnimationFrame(()=>{clearTimeout(fallback);setTimeout(resolve,0)})
 })
 await paintLoading()
+await within(scansFor(boot.initial),4000)
 loadCourse(boot.initial)
 performance.measure('rc.course','course-start')
 boot.done('terrain','Fitting vehicle and suspension')
@@ -855,6 +857,8 @@ async function travel(room,queue=[]){
  cover.show(trip.index,courses[trip.index])
  try{
    missing=await boot.load(trip.index,part=>{if(going())cover.progress(.45*part)},DOWNLOAD)
+   if(!going())return
+   await within(scansFor(trip.index),4000)
    if(!going())return
    let built=.45
    cover.progress(built,'Building the course')

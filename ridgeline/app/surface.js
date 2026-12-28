@@ -53,6 +53,10 @@ export function grain(material,{scale=1.4,tone=.16,bump=.02,gloss=.2,vary=false}
  material.customProgramCacheKey=()=>'grain'+values+vary
  return material
 }
+// Without reflections greens come out harsher. Calms them on Low.
+export const SOFT=(part,light=1)=>`#ifdef LAMBERT
+diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1))),diffuseColor.rgb*vec3(1.06,.94,1.1),.82)*${light.toFixed(2)},${part});
+#endif`
 // Lays a grained wood in planks: each its own tone and its own piece of the
 // picture, with a dark seam between. For tops that lie flat, grain along z.
 // width, long: size of a plank.
@@ -108,7 +112,9 @@ export function photo(material,{map,scale=.16,depth=.1,uv=false,lawn=null}){
     ${flat?'photoLawn=smoothstep(1.05,1.6,vColor.g/max(vColor.r,.001));':''}
     vec4 photoTone=photoAt(photoPos,photoX,photoY,photoW);
     photoHigh=(photoTone.a-.4)/.6;
-    diffuseColor.rgb*=photoTone.rgb*3.125*(.72+.5*photoHigh);`)
+    ${flat?'photoTone.rgb=mix(photoTone.rgb,vec3(.32),.75*smoothstep(12.,70.,vViewPosition.z));':''}
+    diffuseColor.rgb*=photoTone.rgb*3.125*(.72+.5*photoHigh);
+    ${flat?SOFT('photoLawn'):''}`)
     .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
     roughnessFactor=clamp(roughnessFactor+(.5-photoHigh)*.24,.04,1.);`)
     .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>

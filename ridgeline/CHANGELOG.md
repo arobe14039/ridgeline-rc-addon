@@ -9,6 +9,13 @@
 - Both look the same as before. High and Ultra keep the original pictures.
 - The first lightning strike on Red Rock Pass no longer loads during the drive.
 
+**Wash day in the Backyard.**
+
+- Washing hangs on a line by the big tree and moves in the wind: towels, socks, a racing shirt and a checkered cloth.
+- Paper windmills turn in the flower beds, and somebody has drawn on the patio with chalk: a road, parking bays, hopscotch and a truck.
+- The start circle and the patio are warm sandstone. The dirt is calmer in the distance, and its pebbles lie in groups.
+- On Low graphics the grass and bushes look closer to the other levels, and courses with scanned objects are lighter to draw from the first visit on.
+
 ## 1.113.0
 
 **The Kitchen gets homemade cardboard jumps and paper windmills.**

@@ -82,11 +82,13 @@ def soil():
  wx=(noise(w,h,40)-.5)*46;wy=(noise(w,h,40)-.5)*46
  d,_,_=cells(w,h,22,1,1,wx,wy);crack=smooth(17,3,d[...,1]-d[...,0])*smooth(.55,.72,noise(w,h,170))
  c*=(1-.17*crack)[...,None];high-=.07*crack
+ clump=noise(w,h,150)>.56                                          # stones lie in groups
+ yy,xx=np.mgrid[:h,:w]
  bx,by=(noise(w,h,20)-.5)*15,(noise(w,h,20)-.5)*15               # broken stones, not marbles
- for n,size,seed in((420,(4,9),0),(90,(11,19),1)):
+ for n,size,seed in((420,(3,8),0),(90,(9,19),1)):
   d,at,v=cells(w,h,n,1,1,bx,by);r=rng.uniform(*size,n);keep=rng.random(n)<(.5 if seed else .42);a=rng.random(n)*np.pi;flat=rng.uniform(.62,.95,n);i=at[...,0]
   p,q=v[...,0,0],v[...,0,1];s,t=np.cos(a[i]),np.sin(a[i]);e=np.hypot(p*s+q*t,(q*s-p*t)/flat[i])/r[i]
-  e=np.where(keep[i],e,9);on=smooth(1.04,.92,e);dome=smooth(1.,.45,e)
+  home=clump[(np.round(yy+by-q)%h).astype(int),(np.round(xx+bx-p)%w).astype(int)];e=np.where(keep[i]&home,e,9);on=smooth(1.04,.92,e);dome=smooth(1.,.45,e)
   tone=rng.uniform(.86,1.36,n)[i];warm=rng.uniform(-.08,.08,n)[i]
   c*=(1-.12*smooth(1.7,1.,e)*(1-on))[...,None]                    # each sits in its own dent
   c=c*(1-on)[...,None]+on[...,None]*(tone*(.80+.28*dome))[...,None]*np.stack([1+warm,np.ones_like(warm),1-warm],-1)
