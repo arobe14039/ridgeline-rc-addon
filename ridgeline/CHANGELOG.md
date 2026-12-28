@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.149.0
+
+**Offroad trials that build up.**
+
+- Sink or Swim, Tower of Books and Devil's Ladder no longer open with one of their hardest obstacles. Each starts with a warm-up and gets harder from there. Best times start over in these three.
+- Tower of Books: a mixing bowl no longer blocks the camera at the start.
+- The camera was checked against everything drawn in all twelve trials, on a whole run and after a restart at every checkpoint. Nothing else is in the way.
+
+## 1.148.0
+
+**Every car can win the cup.**
+
+- Speed Cup cars are now about equally fast in good hands. The KDX200 used to lose two seconds a lap. Easy computer drivers, free roam and time trials are as before.
+- Between two races the points count up and the drivers overtake each other in the standings, with arrows for places won and lost.
+- While you wait at the finish, the list shows how far behind the winner each driver came in.
+
 ## 1.147.1
 
 **A net behind the quarter pipe.**
