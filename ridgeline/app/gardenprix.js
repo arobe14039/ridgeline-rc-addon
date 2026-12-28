@@ -14,7 +14,7 @@ export const pool={from:459,to:471.4,level:4.5},slide={from:472,to:504}
 // Mounds and hollows of the garden around the track.
 const land=(x,z)=>.35*sin(x*.052+1)*cos(z*.047)+.25*sin(x*.11-z*.08)-.1
 // The way through the vegetable patch: deep mud, quicker than the berm only with a boost.
-const patch={name:'The Veg Patch',from:64,to:169,side:-1,points:[[-84.5,-72.5],[-89.2,-66],[-91,-58],[-90.3,-50],[-86.8,-42.8]],soft:60,wide:3.5,left:.5,right:.5,lift:1.15,humps:[[27,.3,2.4],[33.5,.3,2.4],[40,.3,2.4]],rough:true,cogs:[[13,0],[18,0],[45,0]]}
+const patch={name:'The Veg Patch',from:64,to:169,side:-1,points:[[-84.5,-72.5],[-89.2,-66],[-91,-58],[-90.3,-50],[-86.8,-42.8]],soft:60,wide:3.5,left:.5,right:.5,lift:1.15,humps:[[27,.3,2.4],[33.5,.3,2.4],[40,.3,2.4]],rough:true,surface:'loam',cogs:[[13,0],[18,0],[45,0]]}
 export const layout=layTrack({
  bounds:{x0:-142,x1:138,z0:-106,z1:104},land,skirt:9,
  start:[-6,-80],
@@ -60,6 +60,8 @@ layout.colorAt=(x,z)=>{
 }
 layout.materialAt=(x,z)=>{const s=near(x,z);return !s?'grass':s.p.cut!==undefined?'dirt':abs(s.off)>s.p.half?'grass':sectionAt(s.p.distance)[4]}
 // ---- Things in the way -----------------------------------------------------------
+// What the wheels throw up there, see kickup.js.
+layout.surfaceAt=(x,z)=>{const s=layout.near(x,z);return !s||s.p.cut===undefined&&Math.abs(s.off)>s.p.half?'grass':s.p.cut!==undefined?'mud':s.p.distance>pool.from&&s.p.distance<slide.to?'water':sectionAt(s.p.distance)[3]}
 export const posts=islandSolids[COURSE]
 const cone=(d,side)=>{const {x,z}=beside(d,side);return {kind:'cone',x,z,mass:.07,core:.2,friction:.7,shapes:[['box',[.43,.06,.43],[0,.06,0],5],['cylinder',[.31,.25],[0,.43,0]],['cylinder',[.3,.12],[0,1.04,0]]]}}
 const ball=(d,side,r,kind)=>{const {x,z}=beside(d,side);return {kind,x,z,lift:r,r,mass:.05,core:.1,friction:.6,shapes:[['sphere',[r],[0,0,0]]]}}

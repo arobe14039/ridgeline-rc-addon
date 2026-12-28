@@ -1,8 +1,18 @@
 # Changelog
 
-## 1.252.0
+## 1.253.0
 
 - Kitchen: things that move when you hit them now have the solid shape you see, 31 kinds in all. That includes the toy horse, bee, mice, bunny, chicken and dinosaurs, the alarm clock, the fruit, the cloths and the bottles. Cups, bowls, plates and rolls of tape are open inside.
+
+## 1.252.0
+
+**Backyard Supercross: floors you can feel with your eyes**
+
+- Every brick of Flowerpot Bend and every board of the Decking is now a real piece with rounded edges, gaps and screws, none quite level with the next.
+- Dirt has deep ruts with thrown-up edges along the quick line, with clods and stones beside them and pebbles pressed into it. The Sandbox has wind ripples.
+- Real blades of grass on the mown lawn of the Sprinkler Turn. They bend under your tires.
+- Deeper tracks in the mud of the Veg Patch.
+
 
 ## 1.251.0
 
