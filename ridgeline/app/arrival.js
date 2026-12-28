@@ -32,7 +32,8 @@ export function createArrival(){
      value=0;visit++
      root.classList.remove('leaving');again.hidden=true
      art.classList.remove('ready')
-     art.src=boot.url('arrive-'+pictures[index]+'.webp')
+     // Upright phones have their own picture, or the vehicles would be cut off.
+     art.src=boot.url('arrive-'+pictures[index]+(innerHeight>innerWidth?'-tall':'')+'.webp')
      find('h2').textContent=name
      const list=tips[index]
      find('p').textContent=list[Math.floor(Math.random()*list.length)]
