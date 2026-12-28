@@ -246,7 +246,7 @@ Start driving in any room. Press **X** on a second Xbox controller or the keyboa
 - If a controller disconnects, reconnect it or use an unassigned gamepad. The remaining pad keeps its own seat.
 - With two controllers, drive with the first and press X on the second. A controller already driving player one keeps X for shifting.
 - With one controller and a keyboard, drive with WASD and press X on the unused controller to give it to player two.
-- With one keyboard, player one uses WASD and Space. Player two uses the arrow keys, Enter to brake, Backspace to recover, comma to shift and period to change camera. Use the corner button to join while flying, since X strafes the helicopter.
+- With one keyboard, player one uses WASD and Space. Player two uses the arrow keys, Enter to brake or drift, Backspace to recover, comma to shift, period to change camera, slash to start a trial or use an item, and the right Shift key for slow, precise throttle. In the helicopter, Enter climbs, the right Shift key descends and slash switches the magnet. In a plane, the right Shift key is the throttle and Enter slows down. Each player's menu lists their own keys. Use the corner button to join while flying, since X strafes the helicopter.
 - Select **End split** or **Leave split** to return to one view. Refreshing starts in single player.
 
 Rendering two views uses extra graphics memory and may reduce frame rate.

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.117.1
+
+**Better for two on one keyboard, and for looking around on touch screens.**
+
+- On phones and tablets, you can drag the scenery to look around while you steer and drive. Before, the second thumb made the camera jump or let go of it.
+- In split screen on one keyboard, each player's menu lists the keys that work for them.
+- Player two can now bring the helicopter down and drive slowly with the right Shift key, switch the magnet with the slash key, and slow a plane down with Enter.
+- In split-screen races, Q always belongs to player one.
+
 ## 1.117.0
 
 **Offroad trials are more fun to finish, and fairer.**
