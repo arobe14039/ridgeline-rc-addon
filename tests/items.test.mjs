@@ -2,6 +2,7 @@ import test from 'node:test'
 import {HAZARDS,hazards,hazardAt,nearest,MOVES} from '../ridgeline/app/hazards.js'
 import assert from 'node:assert/strict'
 import {createItems,draw,boxes,cogs,ITEMS,KINDS,OPEN,RETURN,COGS,THROW,safeZone,ALONE,alone} from '../ridgeline/app/items.js'
+import {gapOf,bodyOf,REACHES} from '../ridgeline/app/strikes.js'
 import {createEffects,tumble,LAST} from '../ridgeline/app/effects.js'
 import {createField,ground} from '../ridgeline/app/bots.js'
 import {recruit} from '../ridgeline/app/crew.js'
@@ -341,4 +342,46 @@ test('the host can switch items off, and a race with them tells everyone',()=>{
  // Cogs stay, boxes do not.
  const wheel=cogs[on][0];a.state=Object.assign(Array(54).fill(0),{1:boxes[on][1].x,2:boxes[on][1].z});time+=33;assert.deepEqual(off.things().gone,[])
  a.state=Object.assign(Array(54).fill(0),{1:wheel.x,2:wheel.z,52:1});time+=33;const rest=off.things();assert.deepEqual(rest.cogs,[0]);assert.equal(rest.cars[1].cogs,1);assert.equal(rest.cars[1].item,undefined)
+})
+
+// ---- Hits at the moment of touch ---------------------------------------------------
+test('a hit counts at the bodywork, for every speed and whichever way the car points',()=>{
+ const body={long:1.6,wide:.7},o={x:0,z:0}
+ for(const yaw of [0,.7,2,-1.4]){
+   const nose={x:-Math.sin(yaw)*3,z:-Math.cos(yaw)*3},side={x:Math.cos(yaw)*3,z:-Math.sin(yaw)*3}
+   assert.ok(Math.abs(gapOf(o,o,yaw,body,nose)-1.4)<1e-9);assert.ok(Math.abs(gapOf(o,o,yaw,body,side)-2.3)<1e-9)
+ }
+ // A shot that is in front at one look and behind at the next went through the car.
+ assert.equal(gapOf(o,o,0,body,{x:0,z:-9},{x:0,z:9}),0)
+ // So did a car that drove over a trap, or met a shot half way.
+ assert.equal(gapOf({x:0,z:5},{x:0,z:-5},0,body,o),0);assert.equal(gapOf({x:0,z:4},o,0,body,{x:0,z:-4},o),0)
+ assert.ok(gapOf({x:0,z:5},{x:0,z:-5},0,body,{x:3,z:0})>2.2)
+ for(const v of vehicles.keys()){const b=bodyOf(v);assert.ok(b.long>.8&&b.long<2.2&&b.wide>.1&&b.wide<1.4,vehicles[v].id)}
+})
+test('a trap gets a car at its nose, not at its middle',()=>{
+ const t=road(2);t.put(0,60);t.put(1,40);t.hand(0,'peel');t.use(0);const d=t.items.drops[0];t.put(0,120);t.step(1000)
+ const at=tracks[1].path.reduce((a,p)=>Math.hypot(p.x-d.x,p.z-d.z)<Math.hypot(a.x-d.x,a.z-d.z)?p:a).distance
+ const far=bodyOf(0).long+REACHES.peel;t.of(1).safe=0
+ t.put(1,at-far-.8);t.step();assert.equal(t.fx(1).spin,undefined);t.put(1,at-far+.5);t.step();assert.ok(t.fx(1).spin)
+})
+test('a browser that watches decides about its own car, and only near what it names',()=>{
+ const t=road(2),clock=()=>t.of(1).now;t.put(0,60);t.put(1,40);t.hand(0,'peel');t.use(0);t.put(0,120);t.step(1000)
+ const d=t.items.drops[0],car=t.cars[1];t.of(1).safe=0;car.sees=Infinity
+ Object.assign(car.state,{1:d.x,2:d.z});t.step(99);assert.equal(t.fx(1).spin,undefined,'the server waits for the browser')
+ assert.ok(t.items.touch(car,'drop',d.id,clock()))
+ t.step();assert.ok(t.fx(1).spin);assert.equal(t.items.drops.length,0);assert.ok(t.last.cars[2].rest>1000)
+ for(const [what,id] of [['drop',d.id],['mover',999],['wild',0],['trail',1],['trail',2],['no',1]])assert.equal(t.items.touch(car,what,id,clock()),false,what)
+ // Asleep: the server looks again.
+ car.sees=0;t.hand(0,'peel');t.put(0,60);t.step();t.use(0);const e=t.items.drops.at(-1);t.put(0,130);t.step(1000);t.of(1).safe=0;Object.assign(car.state,{1:e.x,2:e.z});t.step();assert.ok(t.fx(1).spin)
+ // Too far away to be true.
+ t.hand(0,'peel');t.put(0,60);t.step();t.use(0);const f=t.items.drops.at(-1);t.put(1,250);t.step();t.of(1).safe=0;assert.equal(t.items.touch(car,'drop',f.id,clock()),false)
+})
+test('a hit that this browser saw first is not started again by the server',()=>{
+ const fx=createEffects(),sim={v:{length:()=>0},p:{},air:false};fx.begin('nitro');fx.knock('spin');assert.ok(fx.on('spin')&&!fx.on('nitro'))
+ for(let i=0;i<18;i++)fx.soar(sim,1/180)
+ const left=fx.left.spin
+ // Old news first: it knows nothing of the hit yet.
+ fx.set({nitro:400});assert.ok(fx.on('spin')&&!fx.on('nitro'))
+ fx.set({spin:LAST.spin*1000});assert.ok(Math.abs(fx.left.spin-left)<1e-9)
+ fx.set({wrap:9000});fx.pop();fx.set({wrap:8000});assert.ok(!fx.on('wrap')&&fx.on('nitro'))
 })
