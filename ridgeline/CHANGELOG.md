@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.118.2
+
+**Two small corrections in the menus.**
+
+- In a race, the Online tab listed computer drivers as unknown players. It now shows only the people in the room.
+- With two players on one keyboard, the landing tip told the second player to press S to slow down. It now names their own key, Enter.
+
 ## 1.118.1
 
 **A sturdier server, and buttons that always take your press.**
