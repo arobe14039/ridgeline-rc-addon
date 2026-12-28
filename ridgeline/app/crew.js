@@ -55,8 +55,9 @@ export function createCrew(on){
    warm:(course,air=false)=>tell({warm:course,air}),
    load(race){run++;tell({load:race})},
    go:at=>tell({go:at}),
-   // Effects of race items by driver, what lies on the road, who is huge, and cogs.
-   items:(fx,drops,giants,cogs)=>tell({fx,drops,giants,cogs}),
+   // Effects of race items by driver, what lies on the road, who is huge, cogs, and
+   // how long whatever crosses the road by itself has been on its way.
+   items:(fx,drops,giants,cogs,roam)=>tell({fx,drops,giants,cogs,roam}),
    hear:(rows,gates)=>tell({cars:rows,gates}),
    // A player takes this one's place.
    drop:id=>tell({drop:id}),

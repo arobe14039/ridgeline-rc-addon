@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.145.0
+
+**Watch the road.**
+
+- Something crosses each of the four race tracks now, in two places a lap: rolling oranges in the Kitchen, robot mowers in the Backyard, tumbleweeds in Red Rock and marching tin robots in the Playroom.
+- Yellow boards beside the road warn you in time, and there is always a way past. A hit costs a moment and up to three cogs. Bubble Wrap and Monster Tires help against them too.
+- Everybody in the race sees them in the same place, and computer drivers steer round them. They stay away when the host switches Mystery boxes off.
+
 ## 1.144.0
 
 **Skittles in the Backyard.**
