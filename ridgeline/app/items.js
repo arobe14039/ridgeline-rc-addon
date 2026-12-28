@@ -63,6 +63,10 @@ export const trapRadius=kind=>traps[kind].radius
 const stunts=tracks.map(t=>t?.path.flatMap((p,i)=>{const q=t.path[i+1];return q&&hypot(q.x-p.x,q.z-p.z)>2.5?[q.distance]:[]}))
 // The rest after a hit, in ms: longer for each recent one, and forgotten after a while.
 const REST={each:1800,most:6000,fade:14000}
+export function safeAfter(c,effect,now){
+ c.luck=max(0,c.luck-(now-c.struck)/REST.fade);c.struck=now
+ return now+LAST[effect]*1000+2300+min(REST.most,c.luck++*REST.each)
+}
 export const safeZone=(course,at)=>stunts[course].some(d=>at>d-30&&at<d+4)
 // Distance from a point to the stretch a car drove since the last look.
 function near(a,b,p){
@@ -70,10 +74,10 @@ function near(a,b,p){
  return hypot(a.x+dx*t-p.x,a.z+dz*t-p.z)
 }
 // `share` is 0 for the leader and 1 for the last car.
-// `not` is what this driver already holds.
-export function draw(share,{leading=false,rare=true,far=true,not=null,random=Math.random}={}){
- const list=KINDS.filter(k=>k!==not&&!(leading&&ITEMS[k].ahead)&&(rare||!ITEMS[k].rare)&&(far||k!=='rocket')).map(k=>{
-   const [a,b,c]=ITEMS[k].odds
+// `not` is what this driver already holds, `table` what there is.
+export function draw(share,{leading=false,rare=true,far=true,not=null,table=ITEMS,random=Math.random}={}){
+ const list=Object.keys(table).filter(k=>k!==not&&!(leading&&table[k].ahead)&&(rare||!table[k].rare)&&(far||k!=='rocket')).map(k=>{
+   const [a,b,c]=table[k].odds
    return [k,share<.5?a+(b-a)*share*2:b+(c-b)*(share*2-1)]
  })
  let at=random()*list.reduce((n,[,w])=>n+w,0)
@@ -122,8 +126,7 @@ export function createItems({course,pace,level=0,open=true,random=Math.random}){
    const lost=min(3,c.cogs)
    c.cogs-=lost;c.trail=false
    // Bad luck wears off slowly, and each hit soon after another is followed by a longer rest.
-   c.luck=max(0,c.luck-(now-c.struck)/REST.fade);c.struck=now
-   c.safe=now+LAST[effect]*1000+2300+min(REST.most,c.luck*REST.each);c.luck++
+   c.safe=safeAfter(c,effect,now)
    say('hit',c.car.id,kind,by?.id??0,lost)
    return true
  }

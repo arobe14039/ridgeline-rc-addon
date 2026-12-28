@@ -1,12 +1,40 @@
 # Changelog
 
-## 9.9.9
+## 1.137.0
 
 **Big leaps are worth taking.**
 
 - In races, a car that lands on its wheels keeps its speed. Before, the big leaps on the race tracks could cost half of it.
 - The Pillow Leap in the Playroom, the River Leap in Red Rock and the Mound in the Backyard come down on longer slopes.
 - Toybox Grand Prix: a jack-in-the-box, a crane built of bricks and a carousel of toys stand outside the wide bends.
+
+## 1.136.0
+
+**Dominoes in the Kitchen, and nothing hides your car.**
+
+- Twenty painted dominoes stand beside the paddock strip, each a little taller than the last. Tap the smallest and the whole run goes down. They stand up again once everybody has driven off.
+- On every course, loose things right behind your car turn see-through, so the car is always in view.
+
+## 1.135.0
+
+**Items for the Flight Cup.**
+
+- Mystery boxes now hang from balloons along every flight race. Planes get eight items: Turbo LiPo, Nitro Can, Bubble Wrap, Mega Magnet, Air Horn, Shrink Zapper, and two of their own.
+- New: the Paper Dart chases the plane ahead and rolls it over. Party Balloons hang in the air behind you, or fly ahead, and shake whoever hits them.
+- Computer pilots use items too, and the good ones steer around balloons. A hit costs a plane speed but never brings it down. The host can switch the boxes off as before.
+- A paper windmill stood in the way of take-off on the Kitchen's runway, and half the planes in the Flight Cup crashed into it. It has moved.
+- The plane behind you no longer blocks your view.
+
+## 1.134.0
+
+**Fairer restarts in the offroad trials.**
+
+- After a fault you start a little behind the flags, no longer with your front wheels already in the next obstacle. Every vehicle now gets on from every checkpoint. On Devil's Ladder the Jeep Rubicon could be stuck for good.
+- The Widowmaker: the block step no longer flips the dirt bike every time at normal speed. Timber Yard, Frame Twister and Toy Box Trail each have an obstacle or two made fairer.
+- Prospector's Trail: the beam of the mine lift is higher and no longer blocks the camera.
+- Hard landings kick up dust, on every course.
+- The loose pumpkins in the Backyard no longer hover above the ground.
+- Best times start over in the trials whose obstacles changed.
 
 ## 1.133.0
 

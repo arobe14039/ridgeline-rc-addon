@@ -48,6 +48,26 @@ export function bend(s,movers,dt,down=false,out){
  return true
 }
 
+// ---- Seeing the car --------------------------------------------------------------
+// How far from the lens small things thin out when they stand in front of the
+// vehicle that the camera follows. 0: nothing does.
+export const lens={value:0}
+export function seeThrough(m){
+ if(!m.isMeshStandardMaterial)return m
+ const before=Object.hasOwn(m,'onBeforeCompile')?m.onBeforeCompile:null,key=before?m.customProgramCacheKey():''
+ m.onBeforeCompile=(s,gl)=>{
+   before?.call(m,s,gl)
+   s.uniforms.lens=lens
+   s.fragmentShader='uniform float lens;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+     if(vViewPosition.z<lens){
+       float gone=(1.-smoothstep(lens*.7,lens,vViewPosition.z))*(1.-smoothstep(.9,1.7,length(vViewPosition.xy)));
+       if(gone*.86>fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))))discard;
+     }`)
+ }
+ m.customProgramCacheKey=()=>'glass'+key
+ return m
+}
+
 // ---- Drawing --------------------------------------------------------------------
 // One draw call per material. `model(spec)` returns [{geometry, material}] in
 // body space; specs with the same key share geometry.
@@ -68,6 +88,7 @@ export function drawDebris(scene,specs,model){
    const paint=material.clone()
    // Cloning drops shader edits such as surface grain.
    if(Object.hasOwn(material,'onBeforeCompile')){paint.onBeforeCompile=material.onBeforeCompile;paint.customProgramCacheKey=material.customProgramCacheKey}
+   seeThrough(paint)
    const mesh=new T.BatchedMesh(list.length,[...flat.values()].reduce((n,g)=>n+g.attributes.position.count,0),0,paint)
    // Objects travel, so the mesh as a whole has no useful bounds.
    mesh.frustumCulled=false;mesh.sortObjects=false
@@ -193,6 +214,11 @@ export async function createDebris(items,{ground,posts=[],slabs=[]}){
    if(!item.body)return
    destroy(item.body);item.body=null;active.delete(item)
  }
+ // Toys that set themselves up again, once nobody is near enough to see it happen.
+ function standUp(item,vehicles){
+   if(vehicles.some(m=>(m.p.x-item.p.x)**2+(m.p.z-item.p.z)**2<900))item.left=clock
+   else if(clock-(item.left??=clock)>item.spec.again){home(item);item.left=null;settled.push(item)}
+ }
  function home(item){
    rest(item)
    item.p.copy(item.home.p);item.q.copy(item.home.q);item.moved=false
@@ -246,6 +272,7 @@ export async function createDebris(items,{ground,posts=[],slabs=[]}){
    for(const f of flexes)if(bend(f,vehicles,dt,false,f.q))f.draw?.(f.p,f.q)
    for(const item of loose){
      if(item.body)continue
+     if(item.spec.again&&item.moved)standUp(item,vehicles)
      for(const m of vehicles){
        const dx=item.p.x-m.p.x,dz=item.p.z-m.p.z
        if(item.spec.kick&&!item.moved){
@@ -336,7 +363,7 @@ export async function createDebris(items,{ground,posts=[],slabs=[]}){
        const item=items[index]
        if(!item?.home||item.awake&&item.own)continue
        rest(item)
-       item.p.fromArray(a);item.q.fromArray(a,3).normalize();item.moved=true;item.awake=item.dirty=false
+       item.p.fromArray(a);item.q.fromArray(a,3).normalize();item.moved=!item.spec.again||item.p.distanceTo(item.home.p)>.01||item.q.angleTo(item.home.q)>.02;item.awake=item.dirty=false
        item.draw?.(item.p,item.q)
      }
    },
