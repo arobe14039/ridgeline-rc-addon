@@ -393,10 +393,10 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
      const b=act(names[index],()=>{chosen=index;pick(index);cup().air?settlePlane():build()},'car'+index,{lead:true,detail:notes[index],pressed:index===chosen})
      b.prepend(make('span','shot',picture(index)));return b
    }))
-   const list=make('ul','rlist',...present.map(d=>person(d,picture(d.car),make('b','',d.name),make('span','',d.setup?names[d.car]:cup().air?'Picking a plane':'Picking a car'),make('i',d.ready?'yes':'',d.ready?'Ready':d.setup?'Set':''))))
+   const list=make('ul','rlist',...present.map(d=>person(d,picture(d.car),make('b','',d.name),make('span','',d.setup?names[d.car]:cup().air?'Picking a plane':'Picking a car'),make('i',d.ready?'yes':'',d.ready?'Ready':d.setup?'Set':d.slow?'Away?':''))))
    const go=making!=='set'?act(cup().air?'Pick a plane':'Pick a car',showCars,'pick',{icon:'up'},'rgo rback'):alone?act('Start race',()=>send({ready:true}),'go',{icon:'flag'},'rgo'):mine.ready?act('Not ready',()=>send({ready:false}),'go',{},'rgo wait'):act('Ready',()=>send({ready:true}),'go',{icon:'flag'},'rgo')
    const foot=make('div','rfoot',make('p','',making!=='set'?(cup().air?'First pick a plane. Then you can start.':'First pick a car. Then you customize it.'):alone?extra?'You race computer drivers. Invite friends to take their places.':'You are the only driver so far. Invite friends or race alone.':ready+' of '+present.length+' ready. The race starts when everyone is.'),
-     host&&!alone&&making==='set'&&present.every(d=>d.setup)?act('Start now',()=>send({start:true}),'force',{}):null,prompts(true),go)
+     host&&!alone&&making==='set'&&present.every(d=>d.setup||d.slow)?act('Start now',()=>send({start:true}),'force',{}):null,prompts(true),go)
    const picking=make('section','rcar rpick',make('div','rask',make('h3','',cup().air?'Pick your plane':'Pick your car'),
        make('p','',(body.classList.contains('touch')?'Tap one':'Choose one')+(cup().air?' to fly in the ':' to drive in the ')+cup().name+'.'),
        host?act('Change cup',()=>{const b=stage.querySelector('[data-key=cup'+info.cup+']');b.closest('section').scrollIntoView({block:'start'});b.focus({preventScroll:true})},'tocup'):null),cars)

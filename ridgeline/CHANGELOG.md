@@ -1,6 +1,12 @@
 # Changelog
 
-## 1.119.0
+## 1.121.1
+
+**A clean finish on The Widowmaker.**
+
+- The way home is a little shorter, so the finish is clear of the timber edge of the mud bog. Wide vehicles used to climb it at the line. This trial starts with an empty leaderboard.
+
+## 1.121.0
 
 **The Playroom is a real room now, in the same handmade look as the Kitchen and the Backyard.**
 
@@ -10,6 +16,41 @@
 - Four homemade cardboard jumps with blue tape and yellow arrows, two on the east side, one in the west and one in front of the door. They are not part of any timed race.
 - Two toy planes circle under the ceiling, and the wooden train has a proper engine.
 - Fixed: the headboard of the bed used to float at the far wall. It is on the bed now, and solid.
+
+## 1.120.2
+
+**One absent friend no longer holds up a race.**
+
+- Someone who joined a race lobby and never picked a car kept everybody else from starting. After 45 seconds they are now marked "Away?", and the host can press Start now. They race in a factory car.
+
+## 1.120.1
+
+**A clear view at the finish of every offroad trial.**
+
+- After a steep way down, the FINISH banner thins out in front of the camera instead of covering your vehicle.
+- The black barrel beside Shelf Life in the Playroom is a proper wastebasket now, with crumpled paper in it.
+
+## 1.120.0
+
+**A cableway over the hill climb.**
+
+- Backyard: a homemade cableway runs along the back fence. Four painted wooden cabins, each with its own light, circle round two old RC wheels.
+- Fixed: going from the Backyard to the Kitchen or Red Rock Pass and back could leave the loading screen up for good, or show the wrong crate and flowers.
+
+## 1.119.0
+
+**A new race track: Red Rock Canyon Run.**
+
+- A wide track made for racing, drifting and items, in a canyon of painted rock. Race down the main street of a mining town, through a river, into a lamp-lit mine where the road splits around a pillar, over a high wooden trestle and past geysers.
+- There is a lot going on around it: a wooden train circles the lake, hot-air balloons drift overhead, a waterfall drops into the river, tumbleweeds roll, and toy dinosaurs hop in the stands.
+- It is the third race of the Speed Cup and of the Truck Cup, in place of the Red Rock rally track. The rally track stays in free roam and time trials.
+
+## 1.118.2
+
+**Two small corrections in the menus.**
+
+- In a race, the Online tab listed computer drivers as unknown players. It now shows only the people in the room.
+- With two players on one keyboard, the landing tip told the second player to press S to slow down. It now names their own key, Enter.
 
 ## 1.118.1
 

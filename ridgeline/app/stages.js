@@ -170,10 +170,10 @@ const widowmaker=()=>pen({x:0,z:-36,a:NORTH,w:2.8,skin:skins.yard,seed:71}).pace
  .pace(2.6).bend(-1,60,{r:12,bank:.8}).pace(1.6).run(1).seesaw(7,{tilt:.26,w:2.4}).run(2.4).gate()
  .pace(2).run(1.3).rails(5,{wide:.86}).run(2).gate()
  .pace(2.6).bend(-1,60,{r:12,bank:.8}).run(1).gate()
- .pace(1.6).run(1).shingles(5,{h:.26,rise:-2.2,each:1.7,look:'shingle'}).run(2).gate()
- .pace(1.5).run(1.2).climb(-3.6,33).run(2.6).gate()
- .pace(6.2).run(4).jump(2.1,{lip:.8,drop:.8}).pace(2.2).run(5.2).gate()
- .pace(1.5).land(33).soil(3.4).gate()
+ .pace(1.6).run(.8).shingles(5,{h:.26,rise:-2.2,each:1.5,look:'shingle'}).run(2).gate()
+ .pace(1.5).run(1.2).climb(-3.6,36).run(2.3).gate()
+ .pace(6.2).run(4).jump(2.1,{lip:.8,drop:.8}).pace(2.2).run(4.2).gate()
+ .pace(1.5).land(33).soil(2.9).gate()
 
 // Medal times in seconds: platinum, gold, silver. Finishing is bronze. Gold is a
 // clean, careful run in any offroad vehicle and platinum takes real risks.
