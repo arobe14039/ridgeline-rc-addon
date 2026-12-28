@@ -4,13 +4,13 @@ import * as T from './node_modules/three/build/three.module.js'
 import {sendTexture} from './quality.js'
 const pictures=['red-rock','workshop','playroom','proving','backyard','grandprix','gardenprix','canyonprix','playprix']
 const tips=[
- ['Shift into 4L for rock climbs, and back to 4H for open ground.','The rally track is south, through the pass behind Dry Lake.','Look for the pins in the sky. Each one marks a challenge.'],
+ ['Shift into 4L for rock climbs, and back to 4H for open ground.','The rally track is south, through the pass behind Dry Lake.','Look for the pins in the sky. Each one marks a challenge.','Follow the east wash through the stone arch. Geyser Basin and the Copperhead track lie behind it.','A geyser that starts to splutter is about to blow. Park on it.'],
  ['The Flour Alps are easier in 4L with a steady throttle.','The Spud Quarry, the sink and the Chopping Block lie past Pantry Pass.','In the air, tilt the car to match the landing.'],
  ['Hold the throttle all the way through the loop.','Line up early for the Gap Jump.','Launch from the bed down the Mega Drop.'],
  ['Each lane tests one part of the handling.','Try the same lane in 4H and in 4L.'],
  ['Keep your momentum up in the Hog Wallow.','The paddling pool washes off the mud.','Shift to 4L for the hill, the rocks and the planks.'],
  ['Hold a drift all the way round the sink for the longest boost.','Pass the toaster on the right for a boost pad, on the left for item boxes.','Sugar slows you down, unless you are boosting.'],
- ['Take the Mound at full speed to fly over the duck pool. Press Drift in the air for a stunt.','Drive over a mole as he pops up and he throws you into the air.','The tire swings over the Sandbox in a steady rhythm. Go when it has just passed.','Pass the stump on the left for item boxes, on the right for a boost pad.','Skim the tops of the Whoops. Slow cars roll through them.','Ride high on the berms and hold your drift.'],
+ ['Turn left by the lightning sign into the vegetable patch, but only with a boost. The mud is slow without one.','Take the Mound at full speed to fly over the duck pool. Press Drift in the air for a stunt.','Drive over a mole as he pops up and he throws you into the air.','The tire swings over the Sandbox in a steady rhythm. Go when it has just passed.','Pass the stump on the left for item boxes, on the right for a boost pad.','Skim the tops of the Whoops. Slow cars roll through them.','Ride high on the berms and hold your drift.'],
  ['Take the pad before River Leap and press Drift in the air for a stunt.','In the mine, boxes are on the left of the pillar and a boost pad and ramp on the right.','Hold one drift all the way round Geyser Basin.','The banks of the Slickrock are steepest on the outside, where the boost pad is.'],
  ['Take the pad on the Bed Top before Pillow Leap and press Drift in the air for a stunt.','In the Cardboard Fort, boxes are on the left of the ring tower and a boost pad and ramp on the right.','Ride high on the Orange Curve and hold one drift all the way round.','Skim the tops of the rolls under the Puzzle Mat.']
 ]
@@ -93,7 +93,7 @@ export async function upload(gl,scene,{pause,going,progress}){
 // it first appears. Returns how to put it back. Lights stay as they are, because every shader depends on how many there are.
 export function showAll(scene,samples=[]){
  if(samples.length)scene.add(...samples)
- const culled=[],hidden=[]
+ const culled=[],hidden=[],roomy=[]
  const lit=o=>{let found=false;o.traverse(c=>{found||=!!c.isLight});return found}
  ;(function walk(o){
    if(!o.visible){
@@ -101,7 +101,9 @@ export function showAll(scene,samples=[]){
      o.visible=true;hidden.push(o)
    }
    if(o.frustumCulled){o.frustumCulled=false;culled.push(o)}
+   // A course that hides its own rooms out of view waits with that.
+   if(o.userData.whole===false){o.userData.whole=true;roomy.push(o)}
    for(const child of o.children)walk(child)
  })(scene)
- return ()=>{if(samples.length)scene.remove(...samples);for(const o of culled)o.frustumCulled=true;for(const o of hidden)o.visible=false}
+ return ()=>{if(samples.length)scene.remove(...samples);for(const o of culled)o.frustumCulled=true;for(const o of hidden)o.visible=false;for(const o of roomy)o.userData.whole=false}
 }

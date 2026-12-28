@@ -1,6 +1,8 @@
 // What a tire is rolling on, for the sound of it. Grip lives with each course.
 import {rallyRoad} from './rally.js'
+import {nearCopper,onBridge} from './basin.js'
 import {deckAt,floorAt,rug,blanket,bed,beanBag,pillow} from './playroom.js'
+import {hall,gameSurface} from './gamesroom.js'
 import {offroadSurface,south} from './offroad.js'
 import {table,tableSurface} from './pizzeria.js'
 import {raceCourses} from './racecourses.js'
@@ -10,7 +12,7 @@ const {abs,max,hypot}=Math
 const inside=(o,x,z)=>abs(x-o.x)<o.w/2&&abs(z-o.z)<o.d/2
 const courses=[
  (x,z,y,height)=>{
-   if(rallyRoad(x,z))return 'dirt'
+   if(rallyRoad(x,z)||nearCopper(x,z))return onBridge(x,z,y)?'wood':'dirt'
    // Sand lies in the wash. Steep faces are bare sandstone.
    const e=.5,slope=hypot(height(x+e,z)-height(x-e,z),height(x,z+e)-height(x,z-e))/(2*e)
    return slope>.45?'stone':'dirt'
@@ -24,6 +26,7 @@ const courses=[
    return 'wood'
  },
  (x,z,y)=>{
+   if(x>hall.x0)return gameSurface(x,z)
    const deck=deckAt(x,z,y)
    if(deck>-1&&deck>=floorAt(x,z)-.05)return 'plastic'
    return inside(rug,x,z)||inside(blanket,x,z)||inside(bed,x,z)||inside(pillow,x,z)||hypot(x-beanBag.x,z-beanBag.z)<beanBag.r?'carpet':'wood'
@@ -38,7 +41,7 @@ const courses=[
  ...raceCourses.slice(5).map(({layout})=>(x,z)=>layout.materialAt(x,z))
 ]
 // What the offroad trials are made of. Everything not listed is wood.
-const stuff={spanner:'plastic',hoist:'plastic',sander:'paper',level:'plastic',shaker:'plastic',barrier:'plastic',creeper:'carpet',airbag:'carpet',blade:'plastic',socket:'plastic',roller:'plastic',screwdriver:'plastic',belt:'carpet',turntable:'plastic',stamp:'stone',key:'plastic',bobber:'plastic',pan:'plastic',chrome:'plastic',cheek:'plastic',sponge:'carpet',toast:'paper',slab:'stone',sandstone:'stone',cinder:'stone',stone:'stone',potato:'dirt',sandbed:'dirt',book:'paper',storybook:'paper',can:'plastic',drum:'plastic',block:'plastic',crayon:'plastic',marble:'plastic',sluice:'stone',guttering:'plastic',spoil:'dirt',rubble:'stone',turf:'grass',eggtray:'paper',tent:'carpet',ruled:'plastic',xylophone:'plastic',shingle:'stone',jigsaw:'plastic',battlement:'plastic',cake:'carpet',skin:'carpet',plate:'plastic',bowl:'plastic',ball:'plastic',tyre:'carpet',raceway:'plastic',pipe:'plastic',wire:'plastic',rung:'plastic',steelbar:'plastic',coil:'plastic'}
+const stuff={cushion:'carpet',sleeve:'paper',sleeves:'paper',chute:'plastic',funnel:'plastic',marblelift:'plastic',fader:'plastic',record:'plastic',flipper:'plastic',ravioli:'carpet',grissini:'paper',parmesan:'stone',gouda:'plastic',peel:'wood',moka:'plastic',mozzarella:'carpet',cracker:'paper',lasagna:'carpet',tagliatelle:'carpet',emmental:'plastic',rigatoni:'plastic',spanner:'plastic',hoist:'plastic',sander:'paper',level:'plastic',shaker:'plastic',barrier:'plastic',creeper:'carpet',airbag:'carpet',blade:'plastic',socket:'plastic',roller:'plastic',screwdriver:'plastic',belt:'carpet',turntable:'plastic',stamp:'stone',key:'plastic',bobber:'plastic',pan:'plastic',chrome:'plastic',cheek:'plastic',sponge:'carpet',toast:'paper',slab:'stone',sandstone:'stone',cinder:'stone',stone:'stone',potato:'dirt',sandbed:'dirt',book:'paper',storybook:'paper',can:'plastic',drum:'plastic',block:'plastic',crayon:'plastic',marble:'plastic',sluice:'stone',guttering:'plastic',spoil:'dirt',rubble:'stone',turf:'grass',eggtray:'paper',tent:'carpet',ruled:'plastic',xylophone:'plastic',shingle:'stone',jigsaw:'plastic',battlement:'plastic',cake:'carpet',skin:'carpet',plate:'plastic',bowl:'plastic',ball:'plastic',tyre:'carpet',raceway:'plastic',pipe:'plastic',wire:'plastic',rung:'plastic',steelbar:'plastic',coil:'plastic'}
 const trial=(course,x,z,y)=>{
  const kit=byCourse[course],piece=kit?.on(x,z)
  // A board overhead is not what the tires are on.

@@ -62,7 +62,7 @@ These rooms do not appear in the lobby list. To let anyone find your race, pick 
 
 | Cup | Tracks | Vehicles |
 |---|---|---|
-| Race Circuit | Kitchen Grand Prix, Backyard Supercross, Red Rock Canyon Run and Toybox Grand Prix with 3 laps each | Every car and truck: Gymkhana Subaru, Apex 27, MG Midget, KDX200, Skitter 8, Clay Comet 14, Summit 01, Jeep CJ-7, Jeep Wrangler, Chevrolet K10, Sportsman 570, Tall Order, Cragjack 4, Dust Baron 52 |
+| Race Circuit | Kitchen Grand Prix, Backyard Supercross, Red Rock Canyon Run and Toybox Grand Prix with 3 laps each | Every car and truck: Gymkhana Subaru, Apex 27, MG Midget, KDX200, Skitter 8, Clay Comet 14, Jeep CJ-7, Jeep Wrangler, Chevrolet K10, Sportsman 570, Tall Order, Cragjack 4, Dust Baron 52 |
 | Flight Cup | Countertop, Backyard, Canyon, Training and Bedroom Rings with 3 laps each | Swift A1, Balsa Biplane, Paper Plane |
 
 In a race the trucks are geared up to the pace of the race cars, so pick whichever you like. Free roam and trials keep their own speeds. The host picks the cup. Choose a vehicle and it drives onto a turntable, ready to be built. There are four reels side by side: **Color**, **Wheels**, **Rear** and **Front**. Each spins up and down without end. Whatever stops in the frame is fitted to the car at once.
@@ -103,7 +103,7 @@ Computer drivers use the same moves: Easy drivers slide through about half the b
 
 Every vehicle takes the same bends and laps about as fast, but each is good at something: top speed, a quick launch or tight corners. The words under its name say which. Light vehicles get pushed around more and heavy ones less.
 
-There is no brake button to hit by mistake: **Drift** never slows the car, and reverse still brakes. Trucks have gears of their own in races. Drivers far behind get up to 8 percent more speed. On a touch screen the car holds the throttle by itself. Switch that off with **Auto throttle** in **Settings**. Where you are about to run off the road, **Edge help** bends your line back a little. It never works against you in a shortcut with a boost, and you can switch it off in **Settings** under **Controls**. Hold **V** or **RB** to look behind you. Each track has its own **race music**, which speeds up on the last lap. You can turn it off under **Sound**.
+There is no brake button to hit by mistake: **Drift** never slows the car, and reverse still brakes. Trucks have gears of their own in races. Drivers far behind get up to 8 percent more speed. On a touch screen the car holds the throttle by itself. Switch that off with **Auto throttle** in **Settings**. Where you are about to run off the road, **Edge help** bends your line back a little. It never works against you in a shortcut with a boost, and you can switch it off in **Settings** under **Controls**. Hold **V**, or press the left stick in and hold it, to look behind you. Each track has its own **race music**, which speeds up on the last lap. You can turn it off under **Sound**.
 
 ### Kitchen Grand Prix
 
@@ -131,9 +131,10 @@ A dirt track for races only, dug through the garden, with banked bends and big j
 |---|---|
 | Fence Line | Start and finish in front of the gnomes, with two boost pads and six boxes |
 | Compost Berm | 180 degrees to the left. Ride high on the bank, where the boost pad is |
+| Veg Patch | A shortcut by the lightning sign, left of the berm and under the beans. The mud is slow, so it only pays off with a boost |
 | The Whoops | Four rollers in a row under a huge picnic table. Skim the tops |
 | Sprinkler Turn | One long drift to the right over the mown lawn. Three moles live here. The soil trembles before one pops up. Drive over him then and he throws you high enough for a stunt |
-| The Tabletop | A ramp for a stunt, with boxes where you land |
+| The Tabletop | A ramp for a stunt through three giant hula hoops, with boxes where you land |
 | Flowerpot Bend | A steep brick bank to the left |
 | The Mound | Uphill under the washing and over a boost pad |
 | Duck Pond | The longest leap of the lap, over a paddling pool. Slow cars fall in, splash through and climb out |
@@ -150,7 +151,7 @@ A race-only track in a canyon of painted rock, wide enough for eight cars side b
 
 ### Toybox Grand Prix
 
-A race-only track across the floor of the Playroom, wide enough for eight cars side by side with items. One lap runs over the city rug and its jump, up the stacked picture books, across the quilt on top of the bed, off the Pillow Leap, through the orange loop, into the space fort (pass the ring tower on either side), then over the building brick plate, where a **ball swings** over the road from a crane, and a giant piano back to the rug. The piano plays a tune as you drive over it. Right after it a **toy train** crosses the road: its lamps flash and its bell rings before it comes. It opens only in races, in the Speed Cup and the Truck Cup. Playroom Speedway stays in free roam and time trials.
+A race-only track across the floor of the Playroom, wide enough for eight cars side by side with items. One lap runs over the city rug and its jump, up the stacked picture books, across the quilt on top of the bed, off the Pillow Leap, through the orange loop, into the space fort (pass the ring tower on either side), then over the building brick plate, where a **ball swings** over the road from a crane, and a giant piano back to the rug. On the bed, **Sleepy Bear Pass** leaves the road on the left: a soft shortcut that pays off only with a boost. The bear asleep beside it kicks now and then. The piano plays a tune as you drive over it. Right after it a **toy train** crosses the road: its lamps flash and its bell rings before it comes. It opens only in races, in the Speed Cup and the Truck Cup. Playroom Speedway stays in free roam and time trials.
 
 ### Flight races
 
@@ -241,7 +242,7 @@ Open the Ridgeline RC page in Home Assistant, turn on **Show in sidebar** and pi
 
 - **Overview**: the main switch for locks, what is left to do before selling, visits, members and sales.
 - **Members**: search, edit, block, delete, mark as tester, give or take back unlocks and make password reset codes.
-- **Content**: each vehicle and course is Free, Members (free with an account), For sale or Hidden. **Use the suggested split** sets them all at once. Summit 01 and the Kitchen are always free, and each race cup keeps at least one free vehicle.
+- **Content**: each vehicle and course is Free, Members (free with an account), For sale or Hidden. **Use the suggested split** sets them all at once. Tall Order and the Kitchen are always free, and each race cup keeps at least one free vehicle.
 - **Packs and prices**: what players buy. One payment, no subscription. A few packs are there as drafts, not on sale.
 - **Sales**: every payment, with refunds and a download.
 - **Playing now**, **Best times**, **Settings** and **Activity**.
@@ -462,6 +463,8 @@ Your best lap in each vehicle is saved in this browser, separately for player tw
 
 **Red Rock Rally** is in the valley south of Red Rock Pass. Drive through the gap in the ridge behind Dry Lake, or choose **Time trial** or **Rally start line** in the Drive tab. The loop is about as long as the Kitchen Cup. Ease off before the crests in the Apex, and use the banked outside of each bend.
 
+**The Copperhead** is in Geyser Basin, east of Red Rock Pass. Drive through the stone arch over the east wash, or choose **Copperhead start line** in the Drive tab. It is about a sixth longer than the rally. Cross the timber bridge, pass the filling station, then hold your speed over the crests and dive under the bridge you just crossed. Off the track, look for the geysers: when one starts to splutter, park on it.
+
 ## Golden nuts
 
 Ten golden nuts are hidden on each of the five free roam courses: Red Rock Pass, the Kitchen, the Playroom, the Proving Ground and the Backyard. Drive through one to keep it. Every nut can be reached by any truck; some take a climb, a jump or a look behind something. Aircraft can pick them up too.
@@ -496,15 +499,17 @@ The server keeps the times and the ghosts of the top three in the add-on's data 
 
 ## Offroad trials
 
-Fourteen obstacle courses that ask everything of a vehicle: walls, balance beams, seesaws, boulders, gaps and long climbs, high above the ground, joined by wide, banked bends. Each trial has its own obstacles. Any offroad vehicle may enter: the trucks, the Jeeps, the Sportsman, the KDX200, Tall Order, Cragjack 4 and Dust Baron 52. Drive up to the marker posts and accept the challenge, or pick a trial from the Drive tab of the menu. You start in 4H and can shift to 4L at any time.
+Eighteen obstacle courses that ask everything of a vehicle: walls, balance beams, seesaws, boulders, gaps and long climbs, high above the ground, joined by wide, banked bends. Each trial has its own obstacles. Any offroad vehicle may enter: the trucks, the Jeeps, the Sportsman, the KDX200, Tall Order, Cragjack 4 and Dust Baron 52. Drive up to the marker posts and accept the challenge, or pick a trial from the Drive tab of the menu. You start in 4H and can shift to 4L at any time.
 
 | Course | Medium | Hard | Extreme |
 | --- | --- | --- | --- |
 | Red Rock Pass | Prospector’s Trail | Broken Trestle | Devil’s Ladder |
-| Kitchen Workshop | Chopping Block | Sink or Swim | Tower of Books |
-| Playroom Speedway | Toy Box Trail | Shelf Life | Block Party |
+| Kitchen Workshop | Chopping Block | Sink or Swim, Spaghetti Junction | Tower of Books, The Big Cheese |
+| Playroom Speedway | Toy Box Trail, Marble Run | Shelf Life, Off the Record | Block Party |
 | The Backyard | Timber Yard | Frame Twister | The Widowmaker |
 | Proving Ground | Tool Time | Crash Test | |
+
+Two more trials stand on the north end of the Kitchen's dinner table. **Spaghetti Junction** (Hard) goes over lasagne, rigatoni, a tilting ribbon of tagliatelle, a belt that runs against you, breadsticks that snap, a giant swinging meatball and a field of ravioli. **The Big Cheese** (Extreme) climbs two steep cheeses, crosses parmesan blocks, a tipping pizza peel and a rounded cheese ridge, then dances over coffee pots and soft mozzarella.
 
 Drive through the pairs of posts in order. Each pair is a checkpoint, and the next one glows green under a floating pointer. The clock runs from the START banner to the FINISH banner.
 
@@ -601,7 +606,7 @@ On iPad, tap the game once after opening it from the Home Screen. In **Settings 
 
 Sound starts after a click, tap or key press. Browsers do not count controller buttons, so when you play with a controller alone the game asks you to click or press any key once. To skip that in Chrome or Edge, open the site settings from the icon beside the address and set Sound or Media autoplay to Allow. Settings has a Sound switch, saved in this browser. Sound pauses in menus and the garage.
 
-- Motors: every land vehicle has the same electric RC motor, a soft whine inside light gear and wheel noise. Pitch follows the real motor speed, so gearing and motor upgrades change it. It is loudest while you speed up and settles to a quieter hum at speed.
+- Motors: every land vehicle has the same electric RC motor, a soft whine inside light gear and wheel noise. Pitch follows the real motor speed, so gearing and motor upgrades change it. It is loudest while you speed up and settles to a quieter hum at speed. Hold the gas in the countdown of a race and it revs while the car waits.
 - Tires sound different on dirt, rock, grass, mud, water, wood, paper, plastic track and carpet, and when they slide.
 - Landings, crashes and loose objects use recordings of real wood, plastic, tin, glass, stone and more.
 - The helicopter has blade slap and gear whine. The plane has propeller snarl and wind that build with speed.
@@ -663,6 +668,15 @@ Three larger things invite a detour. The **Pit Tent** in the west is a blanket o
 
 Rails only hold the Apex. Trucks drive over them and are too slow for the loop without the booster. Trucks reach the bed in 4L by **Blanket Mountain** on the south side of the bed. The city rug, the skateboard ramp, the storybook steps, the bean bag and the space under the desk are open for free roaming. The block wall on the rug, the bowling pins and the balls are loose and shared with everyone in the room. Cones, parked toy cars, bricks, crayons, marbles and most block towers are loose too. The host can reset them from the game menu.
 
+### The Games Room
+
+The doorway beside the Wall Ride leads into a second room of the same size, where a game night has been left on the floor.
+
+- **Board Game Boulevard** is its time trials track, about 1,583 units a lap. It starts between two towers of dice and runs past the chess pieces, under a playing card, round the pinball corner and the checkers stacks, along the snake and round the prize wheel. Drive up to the start line or pick it in the Drive tab.
+- **Marble Run** and **Off the Record** are its two offroad trials.
+- **Top Toy Bowl**: drive down the lane, or push a ball. The pins set themselves up again.
+- The bumpers in the pinball corner ring and light up when you touch them.
+
 ## Kitchen Workshop routes
 
 The original workbench sits on a 120 × 154 counter. Open the map with M or Xbox View. Head north to cross Pantry Pass from either end, northwest for flour climbs, or northeast for the dish steps and kitchen towel. The chopsticks are west of the starting area and the citrus slalom is east. Head south in high range to drive the Kitchen Cup loop around the RC pit mat. The circuit is free roam. The [time trial](#time-trials) is optional.
@@ -685,7 +699,7 @@ Jolt integrates the chassis and four wheel hubs at 180 Hz. Four travel-limited s
 
 ## Tires and differentials • Phase 3
 
-Select **Front diff** or **Rear diff** to cycle modes. The Summit and Jeep start with both axles locked. Changes apply immediately and save separately per truck in this browser.
+Select **Front diff** or **Rear diff** to cycle modes. Trucks start with both axles locked. Changes apply immediately and save separately per truck in this browser.
 
 - **Locked** keeps both wheels on that axle at the same speed. Use it to climb when a tire lifts.
 - **Limited slip** uses a clutch to resist large differences in wheel speed while allowing some movement through turns.

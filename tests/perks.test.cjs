@@ -33,14 +33,14 @@ const owner=(name,body)=>fetch('http://127.0.0.1:'+admin+'/api/'+name,{headers:{
  await one.evaluate(()=>probe.show('settings'));assert.match(await one.textContent('.pane[data-pane=settings]'),/Guest preview/)
  // A build, a best time and three races: each invites once.
  await one.click('#close')
- await one.evaluate(()=>{localStorage.setItem('build:summit-01',JSON.stringify(probe.builds[0].settings.map((v,i)=>i===0?3:v)));probe.account.invite('garage')})
+ await one.evaluate(()=>{localStorage.setItem('build:tall-order',JSON.stringify(probe.builds[13].settings.map((v,i)=>i===0?3:v)));probe.account.invite('garage')})
  assert.match(await one.textContent('#account'),/Nice build!.*Balsa Biplane.*Red Rock Pass.*Make a free account.*Not now/);await one.waitForFunction(()=>[...document.querySelectorAll('#account img')].every(i=>i.complete&&i.naturalWidth));assert.ok(await fits(one));await shot(one,'invite')
  await one.click('text=Not now');await one.evaluate(()=>probe.account.invite('garage'));assert.equal(await one.evaluate(()=>probe.account.open),false,'asked once')
  await one.evaluate(()=>probe.account.invite('races'));await one.evaluate(()=>probe.account.hush());assert.equal(await one.evaluate(()=>probe.account.open),false,'a race that starts closes it')
  const event=await one.evaluate(async()=>{
    const {events}=await import(JSON.parse(document.querySelector('script[type=importmap]').textContent).imports[Object.keys(JSON.parse(document.querySelector('script[type=importmap]').textContent).imports).find(k=>k.endsWith('/trials.js'))])
    const e=events.find(e=>e.course===1),run={version:e.version,time:80,splits:e.gates.slice(1).map((_,i)=>i+1),build:[]}
-   localStorage.setItem('trial:'+e.id+':summit-01',JSON.stringify(run));probe.times.finish(e.id,{...run,rows:null,vehicle:'summit-01'});return e.id
+   localStorage.setItem('trial:'+e.id+':tall-order',JSON.stringify(run));probe.times.finish(e.id,{...run,rows:null,vehicle:'tall-order'});return e.id
  })
  await one.waitForFunction(()=>probe.account.open);assert.match(await one.textContent('#account'),/top 3/)
  await one.click('text=Not now');await one.evaluate(()=>probe.show('online'));assert.match(await one.textContent('#boards'),/Dusty Otter.*Only on this device/);await shot(one,'online')
@@ -58,14 +58,14 @@ const owner=(name,body)=>fetch('http://127.0.0.1:'+admin+'/api/'+name,{headers:{
  // A second device: nobody else can take the name, and signing in brings the build.
  const two=await device('Gravel Goat');await go(two,'?preview=guest');await go(two,'?room=perks2');await two.waitForFunction(()=>document.querySelector('#players').textContent.includes('ONLINE'))
  await two.evaluate(()=>probe.driver.ask());await two.fill('#driverName','dusty otter');await two.click('#driverSave');await two.waitForFunction(()=>/A member has this name/.test(document.querySelector('#driverError').textContent));await two.click('#driverCancel')
- assert.equal(await two.evaluate(()=>probe.builds[0].settings[0]),0)
+ assert.equal(await two.evaluate(()=>probe.builds[13].settings[0]),0)
  await two.evaluate(()=>probe.account.show('signin'));await two.fill('#account [name=email]','ann@example.com');await two.click('#account .go');await two.waitForSelector('#account [name=code]')
  await two.fill('#account [name=code]',mail.codes.get('ann@example.com'));await two.click('#account .go')
- await two.waitForFunction(()=>probe.builds[0].settings[0]===3&&probe.driver.name==='Dusty Otter')
+ await two.waitForFunction(()=>probe.builds[13].settings[0]===3&&probe.driver.name==='Dusty Otter')
  assert.equal(await two.evaluate(()=>probe.driver.player),await one.evaluate(()=>probe.driver.player))
  // Signing out leaves the device as new.
  await two.evaluate(()=>probe.account.show('manage'));await Promise.all([two.waitForNavigation(),two.click('#account .go')]);await two.waitForFunction(()=>window.probe)
- assert.deepEqual(await two.evaluate(()=>[localStorage.getItem('build:summit-01'),probe.account.member]),[null,null])
+ assert.deepEqual(await two.evaluate(()=>[localStorage.getItem('build:tall-order'),probe.account.member]),[null,null])
  // The control room: the split, and how to look at it.
  const room=await b.newPage({viewport:{width:phone?390:1200,height:900},extraHTTPHeaders:{'X-Remote-User-Id':'test'}})
  room.on('pageerror',e=>errors.push(e.message));await room.goto('http://127.0.0.1:'+admin+'/');await room.waitForSelector('code');assert.match(await room.textContent('code'),/preview=guest/);await shot(room,'overview')

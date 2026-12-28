@@ -6,6 +6,7 @@ import {giants as workbench,cones as slalom,labPosts,deckPosts,net} from './lab.
 import {placed,castleOver} from './standing.js'
 import {runSpans,pianoPanel,lodgers,garage} from './playthings.js'
 import {archPosts} from './landmarks.js'
+import {hall,doorway,loose as gameToys,posts as gamePosts,crowd as onlookers} from './gamesroom.js'
 import {noseOf,tailOf} from './tuning.js'
 import {anchors} from './shared.js'
 import {cupPath,jars,cookies,windmills,scoop,dominoes,sugar,SUGAR} from './tabletop.js'
@@ -13,13 +14,14 @@ import {tourPath,tourGap,tableHeight,tablePosts,pizza,beside as tourSide} from '
 import {runways,RUNWAY} from './rings.js'
 import {byCourse,beside as offTrial} from './stages.js'
 import {postShape} from './stagekit.js'
+import {copperPath,copperPosts,copperSpans,copperFree} from './basin.js'
 import {rallyPath,rallyPosts,rallySpans,rallyGap,beside as lateral} from './rally.js'
 import {looseSolids} from './loosesolids.js'
 import {yardDebris,yardPosts,yardStanding,fence as yardFence} from './yard.js'
 import {offroadPosts,looseFruit} from './offroad.js'
 import {loose as larder,eggs} from './clutter.js'
 import {raceCourses} from './racecourses.js'
-import {bedTop,eaves,giants,engineSpans,drawnSolid,roomWidth,roomDepth,wallHeight,track,marks,jumps,loop,lane,rail,deck,pond,floorAt,deckAt,BLOCK,towers,parked,bricks,cones,crayons,marbles} from './playroom.js'
+import {bedTop,eaves,giants,engineSpans,drawnSolid,playReach,playMiddle,roomDepth,wallHeight,track,marks,jumps,loop,lane,rail,deck,pond,floorAt,deckAt,BLOCK,towers,parked,bricks,cones,crayons,marbles} from './playroom.js'
 const {abs,min,max,hypot,sin,cos,PI,floor,atan2}=Math
 const clamp=(x,l,h)=>max(l,min(h,x))
 
@@ -79,8 +81,12 @@ function dinnerThings(){
  let seed=4711;const rand=()=>(seed=seed*16807%2147483647)/2147483647
  const strew=(kind,n,size,make)=>{for(let k=0,m=0;m<n&&k<4000;k++){const x=62+rand()*96,z=-30+rand()*127;if(free(x,z,size)){list.push(make(x,z,m));m++}}}
  const round=(kind,r,mass)=>(x,z,i)=>({kind,x,z,lift:r,turn:i*1.9,pitch:i%3-1,tint:i%2,mass,core:0,friction:.5,shapes:[['sphere',[r],[0,0,0]]]})
- strew('rigatoni',34,1.3,(x,z,i)=>({kind:'rigatoni',x,z,lift:.55,pitch:PI/2,turn:i*2.4,mass:.05,core:0,friction:.5,shapes:[['cylinder',[1.2,.55],[0,0,0]]]}))
+ const rigatone=(x,z,i)=>({kind:'rigatoni',x,z,lift:.55,pitch:PI/2,turn:i*2.4,mass:.05,core:0,friction:.5,shapes:[['cylinder',[1.2,.55],[0,0,0]]]})
+ strew('rigatoni',34,1.3,rigatone)
  strew('olive',26,.6,round('olive',.54,.04));strew('cherry',18,.8,round('cherry',.7,.05))
+ // At the north end, between the trials.
+ const north=(x,z,r)=>offTrial(1,x,z)>r+1.4&&tablePosts.every(o=>o.y0>1||hypot(o.x-x,o.z-z)>o.r+r+.25)&&list.every(o=>hypot(o.x-x,o.z-z)>r+1)
+ for(const [kind,n,size,make] of [['rigatoni',16,1.3,rigatone],['cherry',9,.8,round('cherry',.7,.05)],['olive',8,.6,round('olive',.54,.04)]])for(let k=0,m=0;m<n&&k<4000;k++){const x=63+rand()*94,z=-112+rand()*80;if(north(x,z,size)){list.push(make(x,z,m));m++}}
  return list
 }
 const playroom=[
@@ -92,17 +98,20 @@ const playroom=[
  ...towers.flatMap(([x,z,levels,tint])=>Array.from({length:levels},(_,k)=>({kind:'block',x,z,lift:k*BLOCK+BLOCK/2,tint:(tint+k)%6,
    turn:((x*7+z*3+k*5)%1)*.12,mass:.24,core:1.05,friction:.6,shapes:[['box',[BLOCK/2-.03,BLOCK/2-.01,BLOCK/2-.03],[0,0,0]]]}))),
  ...crayons.map(([x,z,turn,tint])=>({kind:'crayon',x,z,lift:.17,pitch:PI/2,turn,tint,mass:.02,core:0,friction:.4,shapes:[['cylinder',[1.15,.17],[0,0,0]]]})),
- ...marbles.map(([x,z,tint])=>({kind:'marble',x,z,lift:.3,tint,mass:.035,core:0,friction:.3,shapes:[['sphere',[.3],[0,0,0]]]}))
+ ...marbles.map(([x,z,tint])=>({kind:'marble',x,z,lift:.3,tint,mass:.035,core:0,friction:.3,shapes:[['sphere',[.3],[0,0,0]]]})),
+ // Last, so the other objects keep their numbers.
+ ...gameToys
 ]
 // Rally furniture. Corners get bales, tires and arrow boards outside and cones
 // inside. Bendy reflector stakes line the straights.
 const rally=[]
-{
+// free(x, z): is this off every road and structure? `wide` moves it all out on a wider road.
+function furnish(rallyPath,free,wide=0){
  const n=rallyPath.length,turnOf=p=>atan2(p.dx,p.dz)
  const put=(p,lat,make)=>{
-   const [x,z]=lateral(p,lat)
+   const [x,z]=lateral(p,lat+Math.sign(lat)*wide)
    // Never on another part of the road, or in the gantry.
-   if(rallyGap(x,z)>5.4&&hypot(x-rallyPath[0].x,z-rallyPath[0].z)>8.5)rally.push(...make(x,z,p))
+   if(free(x,z)&&hypot(x-rallyPath[0].x,z-rallyPath[0].z)>8.5)rally.push(...make(x,z,p))
  }
  const bale=(x,z,p)=>[{kind:'bale',x,z,turn:turnOf(p)+PI/2,mass:.3,core:.45,friction:.9,shapes:[['box',[.85,.42,.45],[0,.42,0]]]}]
  const tires=(x,z,p)=>[0,1,2].map(k=>({kind:'tire',x,z,lift:.165+k*.33,tint:k===1?1:0,turn:k,mass:.09,core:0,friction:.9,shapes:[['cylinder',[.16,.5],[0,0,0]]]}))
@@ -127,6 +136,8 @@ const rally=[]
    for(const t of [.2,.5,.8])put(at(t),side*5.7,(x,z)=>[cone(x,z,1,'cone')])
  }
 }
+furnish(rallyPath,(x,z)=>rallyGap(x,z)>5.4)
+furnish(copperPath,copperFree,1)
 // The Proving Ground: cones to weave through, stacks of tires, a pyramid of small
 // paint pots, a pile of foam blocks and three balls.
 const bench=[
@@ -184,7 +195,7 @@ export function solids(course,ground,extra=[]){
    const y=byCourse[course].without(()=>ground(post.x,post.z))
    if(post.clear>y+.3)for(const disc of postShape(course,post,y))span(...disc)
  }
- if(course===0){for(const post of rallyPosts)stand(...post);for(const post of rallySpans(ground))span(...post)}
+ if(course===0){for(const post of rallyPosts)stand(...post);for(const post of rallySpans(ground))span(...post);for(const post of copperPosts)stand(...post);for(const post of copperSpans)span(...post)}
  if(course===0)for(const post of archPosts)span(...post)
  if(course===4){for(const post of yardPosts)stand(...post);list.push(...yardStanding)}
  if(course===3){for(const [,x,z,r,h] of workbench)stand(x,z,r,h);for(const post of [...labPosts,...deckPosts])stand(...post);for(const [x,z,r,h,foot] of bayPosts)span(x,z,r,foot,foot+h)}
@@ -198,6 +209,8 @@ export function solids(course,ground,extra=[]){
  }
  for(const post of raceCourses[course]?.posts??[])span(...post)
  if(course===2){
+   for(const post of gamePosts())span(...post)
+   for(const {id,x,y,z,turn,k} of onlookers)list.push(...placed(id,x,y,z,turn,k))
    for(const post of [...runSpans,...pianoPanel(),...eaves])span(...post)
    for(const [i,[x,z,turn]] of lodgers.entries())list.push(...placed(['taxi','cargreen'][i],x,garage.h,z,turn,1.75))
    list.push(...placed('bear',-24,bedTop,-60,.4,1.18))
@@ -228,7 +241,7 @@ export function trainAt(time,i){
 const boxes=new WeakMap()
 // Bumpers, wings and spare wheels that reach further than the model's own length:
 // [front, rear], measured on the drawn vehicle.
-const bumpers={'summit-01':[1.66,1.86],'tall-order':[1.4,1.36],'cragjack':[1.4,1.4],'skitter-8':[1.17,1.36],'mg-midget-1972':[1.55,1.65],'gymkhana-sti':[1.66,1.75]}
+const bumpers={'tall-order':[1.4,1.36],'cragjack':[1.4,1.4],'skitter-8':[1.17,1.36],'mg-midget-1972':[1.55,1.65],'gymkhana-sti':[1.66,1.75]}
 export function outline(model){
  let b=boxes.get(model)
  if(!b){
@@ -339,9 +352,11 @@ export const border=(rig,course,flies)=>{
 }
 // The barrier, the fence and the walls of the courses that have one: top, sizes and,
 // if it is not 0, 0, the middle.
-export const edges=[null,null,[wallHeight,roomWidth/2-.7,roomDepth/2-.7],[1.4,(bay.x1+62.3)/2,62.3,(bay.x1-62.3)/2,0],[38,yardFence-.3]]
+export const edges=[null,null,[wallHeight,playReach-.7,roomDepth/2-.7,playMiddle],[1.4,(bay.x1+62.3)/2,62.3,(bay.x1-62.3)/2,0],[38,yardFence-.3]]
 // Walls inside a course, with gaps to drive through: {x0,x1,z0,z1,top}, by course.
-export const inner=[]
+export const inner=[,,
+ // Both walls between the Playroom and the games room, beside the doorway.
+ [[-roomDepth,doorway.z0+.7],[doorway.z1-.7,roomDepth]].map(([z0,z1])=>({x0:doorway.x0-.7,x1:doorway.x1+.7,z0,z1,top:wallHeight}))]
 export function solidField(list){
  const bins=new Map(),key=(i,j)=>(i+64)*256+j+64
  // A vehicle can touch a thick post with its center well outside it.

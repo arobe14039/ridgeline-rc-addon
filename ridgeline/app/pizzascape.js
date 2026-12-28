@@ -10,7 +10,7 @@ import {table,tourPath,tourLength,beside,roadHeight,tableHeight,cheese,rollers,p
 const {PI,sin,cos,abs,min,max,hypot,floor,round,sqrt,atan2}=Math,V=T.Vector3
 const CLOTH={x0:62.8,z0:-24.6,tile:8},LIFT=.016,FLOOR=-28
 // Lamps hang over the table too: [x, z, radius of their light].
-export const dinnerLamps=[[108,-6,27],[112,34,25],[108,76,27]]
+export const dinnerLamps=[[108,-6,27],[112,34,25],[108,76,27],[112,-70,30]]
 const candle=standing.find(o=>o[0]==='candle')
 
 // One material for everything built in trattoria.js. `gloss` is in its corners.
@@ -265,6 +265,14 @@ export function setTable({scene,mat,paint,rand,add,shade,lamplit,clay}){
    for(const [id,x,z,turn,k] of standing){one(id,x,z,turn,k);const w={candle:9,pasta:14,bread:14,mozzarella:10,cook:8.5,tomatoes:9.5,napkin:8}[id]??5.4;shade(x,z,w*k,(id==='bread'?9:id==='napkin'?4.5:w)*k,.03)}
    for(const s of [-1,1]){one('fork',gantry.x+s*gantry.out,gantry.z,0,1);shade(gantry.x+s*gantry.out,gantry.z,5.4,5.4,.03)}
    add(slim(mergeGeometries(list)),clay,0,0,0)
+ }
+
+ // Flour where the dough was rolled.
+ {
+   const dusty=lamplit(grain(mat(0xffffff,{transparent:true,depthWrite:false,roughness:1,map:paint(256,256,(c,w)=>{
+     c.clearRect(0,0,w,w);for(let i=0;i<2600;i++){const a=rand()*2*PI,r=w*.48*rand()**.7,s=.6+rand()*2.2;c.globalAlpha=.75*(1-r/w*2)**.8;c.fillStyle='#fffaf0';c.beginPath();c.arc(w/2+r*cos(a),w/2+r*sin(a)*.8,s,0,7);c.fill()}
+     c.globalAlpha=1})}),{scale:3,tone:.05,bump:0,gloss:0}))
+   for(const [x,z,w,turn] of [[113,-37,22,0],[126,-38,20,1],[104,-57,15,2],[143,-76,16,.6],[96,-75,14,2.4]])add(new T.PlaneGeometry(w,w).rotateX(-PI/2).rotateY(turn),dusty,x,.016,z)
  }
 
  // ---- What moves -----------------------------------------------------------------------------------

@@ -46,10 +46,12 @@ export const MOVES={
  },
  // Straight over the road from beyond one side to beyond the other, then away for a
  // while. `way`: 1 to the right, -1 to the left. `share` of the time it is under way,
- // `reach` beyond the barriers. With `long` it can be a train.
+ // `reach` beyond the barriers. With `long` it can be a train. `hop`: how high it
+ // jumps over the barriers, from the floor behind them.
  pass(h,u,o){
    const {p,way=1,share=.5,reach=8}=h,far=reach+h.long,a=-p.left-far,b=p.right+far,t=min(1,u/share);o.here=u<share
    o.side=way>0?a+(b-a)*t:b-(b-a)*t;o.across=way*(b-a)/share/h.every
+   if(h.hop){const e=min(abs(o.side+p.left),abs(o.side-p.right))/reach;o.up=h.hop*max(0,1-e*e)}
  },
  // Along the road for `run` units and back, `side` from the middle. With `once` it only
  // goes one way, against the traffic when `run` is negative, and starts again.
@@ -77,7 +79,7 @@ export const hazards=[]
 for(let course=5;raceCourse(course);course++){
  const track=raceCourse(course),{layout}=track,kinds={...HAZARDS,...track.hazardKinds}
  for(const kind in track.hazardKinds??{})HAZARDS[kind]=track.hazardKinds[kind]
- hazards[course]=(track.hazards??places[course]??[]).map(([kind,distance,every,from=0,more],i)=>({move:usual[kind]??'cross',long:0,high:1.5,...kinds[kind],...more,id:i,kind,distance,every,from,p:more?.cut?layout.besideCut(...more.cut).p:layout.path.findLast(p=>p.distance<=distance),level:layout.level,path:layout.path,length:layout.length}))
+ hazards[course]=(track.hazards??places[course]??[]).map(([kind,distance,every,from=0,more],i)=>({move:usual[kind]??'cross',long:0,high:1.5,...kinds[kind],...more,id:i,kind,distance,every,from,p:more?.cut?layout.besideCut(...more.cut).p:layout.path.findLast(p=>p.distance<=distance),level:layout.level,ground:layout.ground,path:layout.path,length:layout.length}))
 }
 const wrap=(x,n)=>(x%n+n)%n
 // Where it is at `time` seconds: place, height of the road there, how high it is
@@ -96,6 +98,7 @@ export function hazardAt(h,time,out={}){
  const {side}=out,lane=max(-p.left,min(p.right,side)),pace=hypot(out.across,out.down)
  out.p=p;out.speed=out.across||out.down;out.pace=pace
  out.x=p.x+p.dx*step-p.dz*side;out.z=p.z+p.dz*step+p.dx*side;out.y=h.level(p,lane,step)
+ if(h.hop&&lane!==side){const floor=h.ground(out.x,out.z);out.y+=(floor-out.y)*min(1,abs(side-lane)/3)}
  if(pace>1e-6){out.dx=(p.dx*out.down-p.dz*out.across)/pace;out.dz=(p.dz*out.down+p.dx*out.across)/pace}
  else{out.dx=-p.dz;out.dz=p.dx}
  return out

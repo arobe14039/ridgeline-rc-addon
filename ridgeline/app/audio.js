@@ -112,6 +112,15 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
  // little, inside light gear and wheel noise, and once the car is up to speed the motor settles to a quieter hum.
  const speeds=MOTOR.map((hz,i)=>({hz,voice:loop('motor-'+(i+1))})),gears=loop('gears')
  let effort=0,pressed=0
+ // Before the start the car stands still, but the motor answers the pedal: it
+ // revs up and down while the gas is held and winds down when it is let go. After
+ // the start that spin runs out while the wheels take over.
+ let revs=0,surge=0
+ function warmUp(gas,dt){
+   surge=gas?surge+dt:0
+   const to=gas*(surge%.62<.3?1:.2)
+   return revs+=(to-revs)*min(1,dt*(to>revs?13:5.5))
+ }
  function motor(rpm,throttle,load,dt,trim){
    const strain=load*1.4,f=speeds.at(-1).hz*trim*(.62+.38*min(1.1,rpm)**.75)*(1-.05*load)
    effort+=(unit(max(strain,abs(throttle-pressed)*20))-effort)*min(1,dt*(strain>effort?9:.9));pressed=throttle
@@ -169,13 +178,14 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
      crumb(ground,(.3+.25*random())*(1-unit(speed/6))*unit(speed+slip),random()*.7-.35)
    }
  }
- function car(s,{low,dt,impact,hit:struck}){
+ function car(s,{low,dt,impact,hit:struck,rev=0}){
    const {model}=s,d=model.drive,pick=model.pick??{}
    const smooth=model.road&&!model.voice
    if(body!=='car'){quietCars();body='car'}
    const same=before===s,speed=s.v.length(),wheel=abs(s.drive),throttle=abs(s.throttle)
    const rpm=min(1.5,wheel/(low?d.low:d.high)),load=unit(abs(throttle-rpm)*1.8)*throttle
-   motor(rpm,throttle,load,dt,[1,.93,1.06,1.1,1.14][pick.motor]??1)
+   const gas=unit(rev),spin=warmUp(gas,dt)
+   motor(max(rpm,spin),max(throttle,gas),max(load,gas*spin*.6),dt,[1,.93,1.06,1.1,1.14][pick.motor]??1)
    // A freewheeling transmission stays audible after throttle release.
    gears(unit(rpm*11)*(.0125+.04*rpm+.0325*load),.42+rpm*(low?.83:1.12),undefined,.04)
    const contact=unit(s.wheels.reduce((n,w)=>n+w.load,0)/9.81)
@@ -221,8 +231,8 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
    wind(unit(s.v.length()/14)*.14,.8,1400,.2)
    for(const voice of Object.values(rolls))voice(0)
  }
- function airplane(s,{impact,hit:struck},dt){
-   const spin=unit(s.rotor??0),speed=s.v.length(),toy=s.model.id==='balsa-biplane',paper=s.model.id==='paper-plane',pace=unit(speed/24),strain=unit(s.omega.length()*.28)
+ function airplane(s,{impact,hit:struck,rev=0},dt){
+   const spin=max(unit(s.rotor??0),warmUp(unit(rev),dt)*.9),speed=s.v.length(),toy=s.model.id==='balsa-biplane',paper=s.model.id==='paper-plane',pace=unit(speed/24),strain=unit(s.omega.length()*.28)
    const running=s.wreck?0:1
    // The propeller unloads in a dive and labours in a climb.
    const rate=.42+.95*spin+.16*pace-.1*unit(s.v.y*.08)
@@ -244,7 +254,7 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
      groundClock=.09
      ground=(s.depth??0)>.08?s.mud>0?'mud':'water':groundAt(state.course,s.p.x,s.p.z,s.p.y,s.height)
    }
-   if(before!==s){air=0;depth=0;wrecked=!!s.wreck}
+   if(before!==s){revs=0;air=0;depth=0;wrecked=!!s.wreck}
    if(kind==='heli'){quietCars();prop(0);helicopter(s,state,dt);body=kind}
    else if(kind==='plane'){quietCars();rotor(0);helimotor(0);airplane(s,state,dt);body=kind}
    else{quietAircraft();car(s,state)}
@@ -542,7 +552,8 @@ export function createSound(){
    label();container.append(b,level,songs,test);labels.set(b,label)
  }
  if(Audio&&enabled)for(const name of ['hits',...loops,...singles])load(name).catch(()=>{})
- // state: {low, course, dt, impact, hit, loaded, attached}. impact is how hard
+ // state: {low, course, dt, impact, hit, loaded, attached, rev}. rev is the gas
+ // pedal while a race counts down and the vehicle has to wait. impact is how hard
  // the ground pushed back, hit is the closing speed against something upright.
  const heard=s=>enabled&&!s.paused&&!document.hidden&&ctx?.state==='running'?s.mixer:null
  const controls=s=>({menu,unlock,leaveHome(){if(s===own)theme?.(false)},update(sim,state,pause){
