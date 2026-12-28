@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.121.1
+
+**A clean finish on The Widowmaker.**
+
+- The way home is a little shorter, so the finish is clear of the timber edge of the mud bog. Wide vehicles used to climb it at the line. This trial starts with an empty leaderboard.
+
 ## 1.121.0
 
 **The Playroom is a real room now, in the same handmade look as the Kitchen and the Backyard.**
