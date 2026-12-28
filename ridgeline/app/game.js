@@ -2325,7 +2325,7 @@ function frame(now){
  if(race){o.p.visible=!(o.fresh>performance.now()&&floor(now/110)%2)&&!(o.fly&&!showing&&b.p.distanceToSquared(cam.position)<13);things.dress(o,o.uid,dt)}
  }
  if(podium.on)award()
- if(race)things.update({party:podium.on,dt,scene,index:course,cam,sim,car,others,rushing:karting||racing.skies&&!racing.watching?rushing:0,near:quality.simple?55:quality.post?130:90,on:racing.road||racing.skies,sky:racing.skies,boxes:racing.boxed,show:racing.holds&&!panel.open&&!atlas.open})
+ if(race)things.update({party:podium.on,last:racing.last,dt,scene,index:course,cam,sim,car,others,rushing:karting||racing.skies&&!racing.watching?rushing:0,near:quality.simple?55:quality.post?130:90,on:racing.road||racing.skies,sky:racing.skies,boxes:racing.boxed,show:racing.holds&&!panel.open&&!atlas.open})
  sound.music?.(race&&racing.on&&!racing.staged&&!arrival,course,race&&racing.last)
  rescue.draw(scene,sim,dt,others)
  if(!input.look&&drag===null&&abs(speed)>.1){orbit*=Math.exp(-dt*3);if(!input.nod)tilt*=Math.exp(-dt*3)}

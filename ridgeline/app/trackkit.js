@@ -290,6 +290,8 @@ export function trackKit(scene,layout,{seed=97,margin=1.7}={}){
          seats[(i+row)%kinds.length].push({x:X,y:top+.18,z:Z,yaw:yaw+(rand()-.5)*.6,a,near:0,tint:new T.Color().setHSL(.06+.12*(a%1),.35,.7).multiplyScalar(glow)})}
      }
      for(let u=-w/2;u<=w/2;u+=3)claim(...at(u,3.4*rows/2),3.4*rows/2)
+     // Where paper is thrown from on the last lap (raceitems.js).
+     {const [x,z]=at(0,1);(scene.userData.stands??=[]).push({x,y:y0+base+2.4,z,w,yaw})}
    }
    const teams=kinds.map(([id,k],i)=>({mesh:larder.crowd(id,seats[i].length),list:seats[i],k,seen:[]}));for(const {mesh} of teams)scene.add(mesh)
    // Only those near enough to be made out are drawn.
