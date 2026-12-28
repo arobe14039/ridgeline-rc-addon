@@ -2,21 +2,21 @@
 """Build the race items' sounds: ridgeline/app/sounds/items.mp3, its table
 items.js, and the loops of the robot vacuum and the clockwork mouse.
 
-One-shots are layers of CC0 recordings from the same package as
-tools/build-sounds.py, and sounds made here: springs, whistles, bells
-and motors. The loops are modelled, so that they repeat cleanly.
+One-shots are made with ElevenLabs (tools/eleven-sounds.json), or are layers
+of CC0 recordings from the same package as tools/build-sounds.py. An item
+without its ElevenLabs file falls back to a sound modelled here.
 
-  python3 tools/build-item-sounds.py /tmp/sfx/package/public/sounds
+  python3 tools/build-item-sounds.py /tmp/sfx/package/public/sounds <originals>
 """
 import json,subprocess,sys
 from pathlib import Path
 import numpy as np
 from scipy.signal import butter,sosfilt
 SR=44100;PAD=.12
-src=Path(sys.argv[1]);out=Path(__file__).resolve().parent.parent/'ridgeline/app/sounds'
+src=Path(sys.argv[1]);originals=Path(sys.argv[2]);out=Path(__file__).resolve().parent.parent/'ridgeline/app/sounds'
 rng=np.random.default_rng(1225)
-def load(name):
-    r=subprocess.run(['ffmpeg','-v','error','-i',str(src/(name+'.mp3')),'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True)
+def load(name,folder=None):
+    r=subprocess.run(['ffmpeg','-v','error','-i',str((folder or src)/(name+'.mp3')),'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True)
     x=np.frombuffer(r.stdout,np.float32).astype(float)
     return sosfilt(butter(2,45,'high',fs=SR,output='sos'),x)
 def save(name,x,rate):
@@ -120,8 +120,27 @@ clips={
  'squash':[[(K+'impactSoft_heavy_000',0,.4,.9,1,0),(K+'impactGeneric_light_001',0,.3,.8,.6,.03)]],
  'hit':[[(K+'impactGeneric_light_003',0,.3,.9,.9,0),(K+'impactPunch_medium_000',0,.35,.9,.8,0)],[(K+'impactGeneric_light_004',0,.3,.95,.9,0),(K+'impactPunch_medium_002',0,.35,.9,.8,0)]],
 }
+# ElevenLabs originals: name, then the speeds of its takes. A few serve twice.
+E='eleven/'
+for name,original,speeds in [('box','box',(1,1.06)),('ready','cog',(.75,)),('deny','deny',(1,)),('warn','warn',(1,)),('cog','cog',(1,)),
+ ('spark1','spark',(1,)),('spark2','spark',(1.2,)),('spark3','spark',(1.42,)),('boost','boost',(1,1.08)),('draft','draft',(1,)),('trick','trick',(1,1.15)),
+ ('stall','stall',(1,)),('flip','spring',(1.2,)),('up','up',(1,)),('down','down',(1,)),('final','final',(1,)),('win','win',(1,)),('done','done',(1,)),
+ ('lipo','lipo',(1,)),('nitro','nitro',(1,)),('mouse','mouse',(1,)),('band','band',(1,)),('twang','band',(1.3,1.45)),('zapper','zapper',(1,)),('grow','grow',(1,)),
+ ('vacuum','vacuum',(1,)),('throw','throw',(1,)),('slip','slip',(1,1.12)),('cushion','spring',(1.1,)),('spring','spring',(1,1.12)),('rocket','rocket',(1,)),('horn','horn',(1,)),
+ ('peel','peel',(1,)),('marbles','marbles',(1,)),('gulp','gulp',(1,)),('spit','spit',(1,)),
+ ('magnet','magnet',(1,)),('monster','monster',(1,)),('squash','squash',(1,)),('guard','guard',(1,))]:
+    if (originals/f'item-{original}.mp3').exists():clips[name]=[[(E+original,0,3,speed,1,0)] for speed in speeds]
+    else:print('modelled',name)
+# A light plastic clack over the body of the knock.
+if (originals/'item-hit.mp3').exists():
+    clips['hit']=[[(E+'hit',0,1,speed,1,0),(K+f'impactPunch_medium_00{i}',0,.35,.9,.7,0)] for i,speed in ((0,1),(2,1.1))]
+def eleven(name):
+    x=load('item-'+name,originals)
+    # Start on the attack and stop when it has died away.
+    e=np.sqrt(np.convolve(x**2,np.ones(220)/220,'same'));live=np.nonzero(e>.015*e.max())[0]
+    return x[max(0,live[0]-60):live[-1]+1]
 def layer(file,start,length,speed,level,delay):
-    x=made[file[5:]] if file.startswith('made/') else load(file);x=x[int(start*SR):int((start+length)*SR)];x=x/abs(x).max()
+    x=made[file[5:]] if file.startswith('made/') else eleven(file[7:]) if file.startswith(E) else load(file);x=x[int(start*SR):int((start+length)*SR)];x=x/abs(x).max()
     n=int(len(x)/speed);x=np.interp(np.arange(n)*speed,np.arange(len(x)),x)
     k=min(n//3,int(.03*SR));x[-k:]*=np.linspace(1,0,k)
     if start:x[:220]*=np.linspace(0,1,220)
@@ -130,8 +149,33 @@ def mix(layers):
     xs=[layer(*l) for l in layers];y=np.zeros(max(map(len,xs)))
     for x in xs:y[:len(x)]+=x
     # As loud as the knocks in hits.mp3 over the loudest tenth of a second.
-    e=np.sqrt(np.convolve(y**2,np.ones(4410)/4410,'same').max());y*=10**(-14/20)/e
+    e=np.sqrt(np.convolve(y**2,np.ones(4410)/4410,'same').max());g=10**(-14/20)/e
+    # A recorded snap is too short for that measure, and must keep its sharp edge.
+    if any(l[0].startswith((E,M+'bubble')) for l in layers):g=min(g,1/abs(y).max())
+    y*=g
     return .9*np.tanh(y/.9)
+def snaps(x,most=8,long=.11):
+    """Cut a recording of separate pops into single ones, loudest first."""
+    e=np.sqrt(np.convolve(x**2,np.ones(90)/90,'same'));found=[]
+    for i in np.argsort(-e):
+        if len(found)==most or e[i]<.12*e.max():break
+        if all(abs(i-k)>int(.09*SR) for k in found):found.append(i)
+    out=[]
+    for i in sorted(found):
+        a=i-int(np.argmax((e[max(0,i-900):i+1]<.15*e[i])[::-1])) if i else 0
+        y=x[max(0,a-40):a+int(long*SR)].copy();k=int(.04*SR);y[-k:]*=np.linspace(1,0,k)**2;out.append(y)
+    return out
+# Bubble wrap: real single pops. On a course each bubble plays alone, a
+# different one each time. The Bubble Wrap item crackles, then bursts.
+bubbles=[]
+for name in ('bubble','pop','wrap'):
+    if (originals/f'item-{name}.mp3').exists():
+        for x in snaps(load('item-'+name,originals)):made[f'bubble{len(bubbles)}']=x;bubbles.append(M+f'bubble{len(bubbles)}')
+if bubbles:
+    pick=lambda i:bubbles[i%len(bubbles)]
+    clips['bubble']=[[(b,0,.2,speed,1,0)] for speed in (.88,1,1.13) for b in bubbles]
+    clips['wrap']=[[(O+'paper-1',0,.45,.9,.35,0)]+[(pick(i),0,.2,(1,1.12,.92)[i%3],.8-.1*(i%3),d) for i,d in enumerate((.05,.17,.23,.37))]]
+    clips['pop']=[[(pick(i+k),0,.2,(1,.9,1.1,1.04)[(i+k)%4],1-.08*i,d) for i,d in enumerate((0,.034,.085,.112,.19,.27,.41))] for k in range(2)]
 strip=[np.zeros(int(.1*SR))];strip[0][int(.05*SR):int(.05*SR)+40]=.9
 table={};at=.1
 for name,takes in clips.items():
@@ -142,6 +186,8 @@ for name,takes in clips.items():
 save('items',np.concatenate(strip),'96k')
 (out/'items.js').write_text('// Written by tools/build-item-sounds.py: [start, length] in seconds after the marker click.\nexport const clips='+json.dumps(table,separators=(',',':'))+'\n')
 # ---- Loops ----
+# With their originals, tools/build-eleven-sounds.py makes these two.
+if (originals/'vacuum.mp3').exists() and (originals/'clockwork.mp3').exists():sys.exit()
 def noise(n,shape):
     f=np.maximum(np.fft.rfftfreq(n,1/SR),1);z=(rng.normal(size=f.size)+1j*rng.normal(size=f.size))*shape(f);z[0]=0
     x=np.fft.irfft(z,n);return x/x.std()
