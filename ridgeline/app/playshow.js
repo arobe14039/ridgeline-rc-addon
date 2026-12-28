@@ -186,9 +186,11 @@ export function crossing({kit,scene,moving,shade,timber,honey,fx}){
  const beech=mat(0xffffff,{roughness:.6,map:paint(256,512,(c,w,h)=>{
    c.fillStyle='#dcae70';c.fillRect(0,0,w,h);for(let i=0;i<9;i++){c.strokeStyle='#a8743c40';c.lineWidth=6;c.beginPath();const x=(i+.5)*w/9;for(let y=0;y<=h;y+=16)c.lineTo(x+5*sin(y/h*2*PI+i),y);c.stroke()}
    for(const x of [.2,.7]){c.fillStyle='#6b421f';c.fillRect(w*x,0,w*.1,h);c.fillStyle='#f3cf94';c.fillRect(w*x-5,0,5,h)}c.fillStyle='#5a341890';c.fillRect(0,0,w,7)})}),stripes=mat(0xffffff,{roughness:.85,map:paint(512,128,(c,w,h)=>{c.fillStyle='#f4b92e';c.fillRect(0,0,w,h);c.fillStyle='#26222e';for(let i=-1;i<9;i++){c.beginPath();c.moveTo(i*64,h);c.lineTo(i*64+32,h);c.lineTo(i*64+64,0);c.lineTo(i*64+32,0);c.fill()}})})
- const flat=(w,l,u,v)=>{const g=new T.PlaneGeometry(w,l).rotateX(-PI/2),uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*u,uv.getY(i)*v);return g}
- part(flat(4.4,p.left+p.right,1,4),beech,0,floorAt+.04,(p.right-p.left)/2)
- for(const s of [-1,1])part(flat(p.half*2,.9,5,1).rotateY(PI/2),stripes,s*3.1,floorAt+.035,0)
+ const flat=(w,l,u,v)=>{const g=new T.PlaneGeometry(w,l,Math.ceil(w/1.2),Math.ceil(l/1.2)).rotateX(-PI/2),uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*u,uv.getY(i)*v);return g}
+ // Pressed onto the road, which rises and leans a little here.
+ const laid=(g,m,x,up,z)=>{g.translate(x,0,z).applyMatrix4(place);const P=g.attributes.position;for(let i=0;i<P.count;i++){const s=layout.near(P.getX(i),P.getZ(i));P.setY(i,(s?layout.level(s.p,max(-s.p.left,min(s.p.right,s.off))):floorAt)+up)}g.computeVertexNormals();put(g,m)}
+ laid(flat(4.4,p.left+p.right,1,4),beech,0,.08,(p.right-p.left)/2)
+ for(const s of [-1,1])laid(flat(p.half*2,.9,5,1).rotateY(PI/2),stripes,s*3.1,.05,0)
  for(const s of [-1,1]){
    const wall=s>0?p.right:p.left
    part(new RoundedBoxGeometry(4.4,.5,3,1,.08),honey,0,.1,s*(wall+1.4));part(flat(4.4,3,1,.6),beech,0,.36,s*(wall+1.4))
