@@ -6,15 +6,15 @@ import {runSpans,lodgers,garage} from './playthings.js'
 import {archPosts} from './landmarks.js'
 import {noseOf,tailOf} from './tuning.js'
 import {anchors} from './shared.js'
-import {cupPath,jars,cookies,windmills,scoop} from './tabletop.js'
+import {cupPath,jars,cookies,windmills,scoop,dominoes} from './tabletop.js'
 import {runways,RUNWAY} from './rings.js'
 import {byCourse,beside as offTrial} from './stages.js'
 import {rallyPath,rallyPosts,rallyGap,beside as lateral} from './rally.js'
-import {yardDebris,yardPosts} from './yard.js'
+import {yardDebris,yardPosts,fence as yardFence} from './yard.js'
 import {offroadPosts,looseFruit} from './offroad.js'
 import {loose as larder,eggs} from './clutter.js'
 import {raceCourses} from './racecourses.js'
-import {track,marks,jumps,loop,lane,rail,deck,pond,floorAt,deckAt,BLOCK,towers,parked,bricks,cones,crayons,marbles} from './playroom.js'
+import {roomWidth,roomDepth,wallHeight,track,marks,jumps,loop,lane,rail,deck,pond,floorAt,deckAt,BLOCK,towers,parked,bricks,cones,crayons,marbles} from './playroom.js'
 const {abs,min,max,hypot,sin,cos,PI,floor,atan2}=Math
 const clamp=(x,l,h)=>max(l,min(h,x))
 
@@ -53,7 +53,9 @@ const kitchen=[
  }),
  // Last, so the other objects keep their numbers. `size` is the half height.
  ...looseFruit.map(([kind,x,z],i)=>({kind,scan:true,x,z,turn:i*1.7,size:fruitSize[kind],lift:fruitSize[kind],mass:.12,core:0,friction:.6,shapes:[['sphere',[fruitSize[kind]],[0,0,0]]]})),
- ...larder,...eggs
+ ...larder,...eggs,
+ // They stand up again by themselves, `again` seconds after everybody has left.
+ ...dominoes.map(([x,z,h,turn],i)=>({kind:'domino',x,z,turn,tint:i%5,h,w:h*.52,d:h*.17,again:20,mass:.03*h**3*.35,core:0,friction:.25,shapes:[['box',[h*.26,h/2,h*.085],[0,h/2,0]]]}))
 ]
 const playroom=[
  ...cones.map(([x,z])=>cone(x,z,1.5,'bigcone')),
@@ -235,10 +237,35 @@ export function strike(rig,hit,mass=Infinity,bounce=.18,vx=0,vz=0){
  if(spin)omega.y+=lever*j*spin
  return closing*share/model.mass
 }
+// What a course ends at, `halfX` and `halfZ` from the middle to its inner face.
+// It holds every corner of a vehicle that is not above it. Returns the hit.
+export function fence(rig,top,halfX,halfZ=halfX){
+ const b=outline(rig.model),{p}=rig,c=cos(rig.yaw),s=sin(rig.yaw)
+ const flip=rig.q.x**2+rig.q.z**2>.5
+ if(p.y+(flip?-b.high:b.low)>top-.12)return 0
+ let hard=0
+ for(const [nx,nz] of [[-1,0],[1,0],[0,-1],[0,1]]){
+   let depth=0,rx=0,rz=0
+   for(const u of [-b.w,b.w])for(const w of [-b.front,b.rear]){
+     const x=u*c+w*s,z=w*c-u*s,over=-(p.x+x)*nx-(p.z+z)*nz-(nx?halfX:halfZ)
+     // Two corners at once are a flat side: the hit goes through its middle.
+     if(over>depth+.02){depth=over;rx=x;rz=z}
+     else if(depth&&over>depth-.02){rx=(rx+x)/2;rz=(rz+z)/2}
+   }
+   // Whoever landed outside is not pulled through.
+   if(depth<=0||depth>2.5)continue
+   p.x+=nx*depth;p.z+=nz*depth
+   hard=max(hard,strike(rig,{nx,nz,depth,rx,rz}))
+ }
+ return hard
+}
 const CELL=8
+// The barrier, the fence and the walls of the courses that have one: top, sizes.
+export const edges=[null,null,[wallHeight,roomWidth/2-.7,roomDepth/2-.7],[1.4,62.3],[38,yardFence-.3]]
 export function solidField(list){
  const bins=new Map(),key=(i,j)=>(i+64)*256+j+64
- for(const o of list)for(let i=floor((o.x-4)/CELL);i<=floor((o.x+4)/CELL);i++)for(let j=floor((o.z-4)/CELL);j<=floor((o.z+4)/CELL);j++){
+ // A vehicle can touch a thick post with its center well outside it.
+ for(const o of list)for(let r=max(4,o.r+2.6),i=floor((o.x-r)/CELL);i<=floor((o.x+r)/CELL);i++)for(let j=floor((o.z-r)/CELL);j<=floor((o.z+r)/CELL);j++){
    const k=key(i,j)
    if(!bins.has(k))bins.set(k,[])
    bins.get(k).push(o)

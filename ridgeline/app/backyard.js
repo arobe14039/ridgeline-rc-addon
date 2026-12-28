@@ -165,7 +165,7 @@ export function* backyardSteps(props){
  const piece=draw=>{target=[];draw();const parts=target;target=null;return parts}
 
  // ---- Rocks -------------------------------------------------------------------------
- const stone=photo(mat(0xffffff,{vertexColors:true,roughness:.92}),{map:picture('rock'),scale:.17,depth:.2})
+ const rockPhoto=picture('rock'),stone=photo(mat(0xffffff,{vertexColors:true,roughness:.92}),{map:rockPhoto,scale:.17,depth:.2})
  const tones=[0x9a948a,0xb3a68f,0x83817c,0xa58d74].map(c=>new T.Color(c))
  for(const [index,o] of rocks.entries()){
    if(index%40===0)yield
@@ -436,7 +436,7 @@ export function* backyardSteps(props){
  yield
 
  // ---- Everything a garden collects -----------------------------------------------------
- const garden=plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,paint,bumps,rand,piece,wooden,saw,barkPhoto,photo,image,looks,rubber,screw,hose,RoundedBoxGeometry,mergeGeometries,clock,specs:props})
+ const garden=plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,paint,bumps,rand,piece,wooden,saw,barkPhoto,rockPhoto,photo,image,looks,rubber,screw,hose,RoundedBoxGeometry,mergeGeometries,clock,specs:props})
  const flame=new T.MeshBasicMaterial({color:new T.Color(0xffb648).multiplyScalar(4)})
  // String lights along the fence and under the eaves, and a glow in every lantern.
  {
@@ -577,7 +577,7 @@ export function* backyardSteps(props){
          if(muddy)muck.value=min(1,muck.value+dt*(.012+energy*.11)*(.5+depth))
          else muck.value=max(0,muck.value-dt*(.08+energy*.16))
        }
-       if(whole(i+time*(2+min(9,pace*1.7)))%rig.wheels.length===0&&time-(rig.ringed??-9)>.5/(1+pace*.9)){rig.ringed=time;ripple(hub.x,hub.z,min(1,.25+energy*.7))}
+       if(whole(i+time*(2+min(9,pace*1.7)))%rig.wheels.length===0&&abs(time-(rig.ringed??-9))>.5/(1+pace*.9)){rig.ringed=time;ripple(hub.x,hub.z,min(1,.25+energy*.7))}
        const want=energy*density.value*dt*(own?62:24)
        for(let n=whole(want+rand());n>0;n--){
          const s=rand()*2-1,spin=own?sim.wheels[i].speed:pace,c=cos(sim.yaw),q=sin(sim.yaw)
@@ -611,7 +611,7 @@ export function* backyardSteps(props){
  let time=0
  // Loose things float on mud and water, and roll under the planks.
  const floor=(x,z)=>max(height(x,z,1,-Infinity),liquidAt(x,z))
- return {scene,height,solid:height,floor,items:[],loose:[],props:garden.props,train:garden.train,stir,
+ return {scene,height,solid:height,floor,items:[],loose:[],props:garden.props,train:garden.train,play:garden.play,stir,
    update(dt,x=0,z=0,y=0){
      time+=dt;clock.value=time;trialScene.update()
      if(hypot(x-bog.x,z-bog.z)<70)bubble(time)

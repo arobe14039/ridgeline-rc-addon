@@ -41,7 +41,7 @@ export function airProgress(track,passed,p){
 
 // ---- Boosts and slipstream -----------------------------------------------------------
 export const BOOST=2.2
-const PUSH=.75,DRAFT=.24,WAKE=15
+const PUSH=.75,DRAFT=.24,WAKE=15,MOST=1.5
 export class Rush{
  constructor(track){this.boosts=track.boosts;this.clear()}
  clear(){this.boost=this.draft=0;this.last=null}
@@ -62,7 +62,8 @@ export class Rush{
      if(along>2.5&&along<WAKE&&dx*dx+dy*dy+dz*dz-along*along<6.5){towed=true;break}
    }
    this.draft=clamp(this.draft+(towed?dt/.5:-dt/.7),0,1)
-   s.rush=PUSH*min(1,this.boost/.5)+DRAFT*this.draft
+   // `help` is what an item does to the plane, see soar in effects.js.
+   s.rush=min(MOST,PUSH*min(1,this.boost/.5)+DRAFT*this.draft+(s.help||0))
    return hit
  }
 }

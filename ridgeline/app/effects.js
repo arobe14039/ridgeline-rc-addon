@@ -15,14 +15,18 @@ export const knocks=['spin','bump','toss','held']
 // Share of its speed that a car keeps through each of them.
 const KEEP={spin:.3,bump:.38,toss:.25,held:.12}
 const ROCKET=1.85
+// A plane that is hit keeps more, or it would fall out of the sky.
+const AIR_KEEP=.55
 
 // How a car is drawn while an effect lasts: turns about its own axes, height,
 // and size across, up and along. `left` is the time left of each effect.
 const none={yaw:0,pitch:0,roll:0,lift:0,wide:1,high:1,long:1}
-export function tumble(left={}){
+export function tumble(left={},air=false){
  const out={...none},part=k=>left[k]>0?clamp(1-left[k]/LAST[k],0,1):null
  let u
- if((u=part('spin'))!==null){
+ // A plane rolls over once and wobbles out of it.
+ if(air&&(u=part('spin'))!==null){out.roll=2*PI*(1-(1-u)**2.2);out.pitch=.12*sin(u*11)*(1-u)}
+ else if((u=part('spin'))!==null){
    // Slides round once, leaning on its springs.
    out.yaw=2*PI*(1-(1-u)**2.2);out.lift=.14*sin(min(1,u*1.8)*PI);out.roll=.12*sin(u*12)*(1-u)
  }
@@ -64,6 +68,21 @@ export function createEffects(){
      let {gas}=c
      if((on('lipo')||on('nitro')||on('pull'))&&gas>=0)gas=1
      return {...c,gas}
+   },
+   // The same for a pilot, who keeps the stick: a hit costs speed, never the plane.
+   flight(c){return lost()?{...c,gas:0}:c.gas>=0&&(on('lipo')||on('nitro')||on('pull'))?{...c,gas:1}:c},
+   // Once a physics step for a plane. `sim.help` is push on top of the propeller, see airrace.js.
+   soar(sim,dt,aim=null){
+     clock+=dt
+     const {v,p}=sim,pace=v.length(),up=sim.air&&!sim.wreck
+     sim.help=!up||lost()?0:on('lipo')?1.15:on('nitro')?1:on('pull')?.6:on('tiny')?-.3:0
+     if(up&&aim&&on('pull')){
+       const x=aim.x-p.x,y=aim.y-p.y,z=aim.z-p.z,k=6*dt/(hypot(x,y,z)||1)
+       v.x+=x*k;v.y+=y*k*.6;v.z+=z*k
+     }
+     if(up&&lost()){entry||=pace;if(pace>max(10,entry*AIR_KEEP))v.multiplyScalar(exp(-1.5*dt))}
+     else entry=0
+     for(const name in left)if((left[name]-=dt)<=0)delete left[name]
    },
    // Motor and tires for the next step.
    before(sim){

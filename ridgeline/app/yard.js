@@ -356,7 +356,21 @@ export const bannerPosts=[-1,1].map(s=>[4,25+s*(laneHalf+1.8)])
 // Two steps up to the back door.
 box('step',steps.x,steps.z+.6,steps.w,6.8,-.2,1.7);box('step',steps.x,steps.z+1.9,steps.w-4,4.2,-.2,3.4)
 // [x, z, radius, height]: posts for props.js. These have sides, never tops.
+// The soccer goal opens towards the start. Its net is a row of thin posts to a ball.
+export const goal={x:42,z:-80,half:6.6,h:7.2,depth:4.4},goalBoard={x:52,z:-81,a:-.28}
+const netPosts=[]
+{
+ const {x,z,half,h,depth}=goal,low=h*.42
+ for(const s of [-1,1]){netPosts.push([x+s*half,z,.24,h]);for(const t of [.35,.68])netPosts.push([x+s*half,z-depth*t,.1,h+(low-h)*t])}
+ for(let i=0;i<=8;i++)netPosts.push([x-half+i*half/4,z-depth,.12,low])
+ for(const s of [-1,1])netPosts.push([...beside(goalBoard.x,goalBoard.z,goalBoard.a,s*1.9,-.2),.2,5.7])
+}
+// A campfire on the grass between the pool and the house. Sticks: angle, how far
+// out they stand, and how well done the marshmallow is.
+export const fire={x:-47.5,z:87.5,r:3.3,sticks:[[-2.2,6.4,0],[-.95,6.1,1],[.75,6.3,2]]}
 export const yardPosts=[
+ [fire.x,fire.z,fire.r+.5,1.5],...fire.sticks.map(([a,far])=>[fire.x+cos(a)*far,fire.z+sin(a)*far,.12,1.6]),
+ ...netPosts,
  ...scenery.filter(o=>o.r).flatMap(({x,z,a=0,r,h,at=[[0,0]]})=>at.map(([u,v])=>[...beside(x,z,a,u,v),r,h])),
  // The roots stand out at the foot.
  ...trees.flatMap(({x,z,r})=>[[x,z,r,60],[x,z,r*1.3,2.6]]),
@@ -523,11 +537,12 @@ export function soil(x,z){
    d(max(abs(x+60)-6.5,abs(z+66)-31),0,2),
    d(hypot(max(abs(x-64)-17,0),max(abs(z-61)-16,0))-9+2*sin(x*.19-z*.08)*cos(z*.21)+sin(z*.47+x*.2),0,2.5),
    d(hypot(x-pool.x,z-pool.z),15,3),
+   d(hypot(x+47.5,z-87.5),4.3,1.3),
    d(fence-max(abs(x),abs(z)),6,2.5))
 }
 
 // ---- Loose things and winch points ----------------------------------------------------
-export const yardAnchors=[[-17,-24],[-44,-28],[-42,34],[-75.5,-36],[-37,-60],[-22,-52],[5.5,-73],[24,-55],[44,-44],[80,-60],[81,-22],[41,6],[42,36],[56,86],[84,56],[-46,86],[-80,58],[40,72],[-8,46],[12,-20]]
+export const yardAnchors=[[-17,-24],[-44,-28],[-42,34],[-75.5,-36],[-37,-60],[-22,-52],[5.5,-73],[24,-55],[44,-44],[80,-60],[81,-22],[41,6],[42,36],[56,86],[84,56],[-41.5,80],[-80,58],[40,72],[-8,46],[12,-20]]
 const cone=(x,z,s=1)=>({kind:'cone',x,z,mass:.07*s,core:.2*s,friction:.7,shapes:[
  ['box',[.43*s,.06*s,.43*s],[0,.06*s,0],5],['cylinder',[.31*s,.25*s],[0,.43*s,0]],['cylinder',[.3*s,.12*s],[0,1.04*s,0]]]})
 const ball=(kind,x,z,r,mass,tint=0)=>({kind,x,z,r,h:r,lift:r,tint,mass,core:r>1?r*.8:0,friction:.5,shapes:[['sphere',[r],[0,0,0]]]})
@@ -553,7 +568,7 @@ export const yardDebris=[
  // Balls the dog left behind.
  ...[[-21,16],[24,1],[-46,-8],[37,-36],[-25,-24],[14,63]].map(([x,z])=>ball('tennis',x,z,.8,.06)),
  ...[[8,-22],[-10,20],[40,28],[-30,44],[46,-40]].map(([x,z])=>ball('baseball',x,z,.88,.14)),
- ball('soccer',-24,46,2.6,.38),ball('soccer',36,-52,2.6,.38),
+ ball('soccer',-24,46,2.6,.38),ball('soccer',39.5,-54,2.6,.38),
  ...[[-60,70],[-67,77],[-62,79],[-69,71]].map(([x,z],i)=>({kind:'duck',x,z,turn:i*1.7,lift:.62,mass:.05,core:.5,friction:.4,shapes:[['cylinder',[.52,.62],[0,-.1,.08]],['sphere',[.4],[0,.68,-.2]]]})),
  // Toys and tools somebody will come looking for.
  {kind:'lifeboat',x:-57,z:75,turn:2.2,lift:.62,mass:.08,core:.6,friction:.4,shapes:[['box',[.9,.55,1.35],[0,.05,0]],['sphere',[.5],[0,1.1,0]]]},
@@ -572,6 +587,10 @@ export const yardDebris=[
  ...[[-46,-34,.4],[31,-45,1.4],[-26,30,2.2],[40,-6,.2],[-48,-46,1.1],[-70,48,2.8]].map(([x,z,turn],i)=>{const d=2.2+(i%3)*.5;return {kind:'branch',x,z,turn,d,tint:i%2,lift:.32,mass:.06,core:0,friction:.6,shapes:[['box',[.24,.24,d*.95],[0,0,0]]]}}),
  ...[[-34,-50,1],[-15,64,.2]].map(([x,z,turn])=>({kind:'trowel',x,z,turn,d:3.9,lift:1.15,mass:.2,core:0,friction:.6,shapes:[['box',[.9,.3,2],[0,-.83,1.9]],['cylinder',[.4,.4],[0,.4,-2.6]]]})),
  ...[[-4.5,70,.5,.83],[17,71,2.3,.7]].map(([x,z,turn,lift])=>({kind:'gloves',x,z,turn,d:3.4,lift,mass:.12,core:0,friction:.9,shapes:[['box',[2.4,.7,3.1],[0,0,0]]]})),
+ // Everything for s'mores, beside the campfire.
+ ...[[-41.6,86.2,0],[-40.3,86.8,1],[-41.2,87.7,0],[-39.9,85.5,0],[-42.4,85,1],[-43,92.6,0]].map(([x,z,tint],i)=>({kind:'mallow',x,z,tint,lift:.5,turn:i,mass:.04,core:0,friction:.8,shapes:[['cylinder',[.49,.55],[0,0,0]]]})),
+ ...[0,1,2].map(k=>({kind:'cracker',x:-42.4,z:89.4,turn:.3+k*.22,lift:.1+k*.21,mass:.06,core:0,friction:.8,shapes:[['box',[1.14,.1,1.14],[0,0,0]]]})),
+ {kind:'chocolate',x:-40,z:90,turn:2.6,lift:.16,mass:.12,core:0,friction:.6,shapes:[['box',[1.75,.15,.76],[-.1,0,0]]]},
  // Small pumpkins that got away from the patch.
  ...[[71,63],[57,50],[60.5,66]].map(([x,z],i)=>ball('pumpkin',x,z,[1.15,1.3,1][i],.3,i)),
  // Flags lean over and spring back.

@@ -4,6 +4,7 @@
 import * as T from './node_modules/three/build/three.module.js'
 import {scanSet,gather} from './scans.js'
 import {split} from './cull.js'
+import {seeThrough} from './debris.js'
 import {blockScale,lying} from './clutter.js'
 const {PI}=Math
 const up=new T.Vector3(0,1,0),flat=new T.Vector3(1,1,1)
@@ -62,7 +63,7 @@ export function openLarder(scene,shadow,placed,set='larder'){
    },
    // Pieces for debris.js, drawn together. `place`: how the scan sits in the piece.
    loose(specs,height){
-     const batch=new T.BatchedMesh(specs.length,3,3,scans.material),matrix=new T.Matrix4()
+     const batch=new T.BatchedMesh(specs.length,3,3,seeThrough(scans.material.clone())),matrix=new T.Matrix4()
      batch.frustumCulled=false;batch.sortObjects=false;batch.castShadow=batch.receiveShadow=true;batch.visible=false;scene.add(batch)
      // Hardly any light gets under an object, so a soft dark patch goes with it.
      const under=new T.InstancedMesh(blot,shadow,specs.length),spot=new T.Vector3(),size=new T.Vector3(),turn=new T.Quaternion(),face=new T.Vector3()

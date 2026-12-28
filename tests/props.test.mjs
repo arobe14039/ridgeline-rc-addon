@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Vector3 as V,Quaternion as Q} from '../ridgeline/app/node_modules/three/build/three.module.js'
 import {Crawler,STEP} from '../ridgeline/app/physics.js'
 import {fleet,racer,vehicles} from '../ridgeline/app/models.js'
-import {debris,solids,solidField,overlap,strike,openGround} from '../ridgeline/app/props.js'
+import {debris,solids,solidField,overlap,fence,outline,strike,openGround} from '../ridgeline/app/props.js'
 import {createDebris,bend} from '../ridgeline/app/debris.js'
 import {segments,floorAt,playHeight,playPlaces} from '../ridgeline/app/playroom.js'
 import {cupPath,cupStarts,tablePlaces,surface,paperHeight} from '../ridgeline/app/tabletop.js'
@@ -203,4 +203,25 @@ test('rooms relay resting places, reject bad rows and brief late drivers',()=>{
 })
 test('winch points are listed once per course as solid posts',()=>{
  posts.forEach((list,i)=>assert.equal(list.filter(o=>o.anchor).length,anchors[i].length))
+})
+test('a thick post is found from every place a vehicle can touch it',()=>{
+ for(const r of [.2,3,4.2,7])for(const x of [0,3.9,7.9]){
+   const post={x,z:x/2,r,y0:0,y1:3},field=solidField([post])
+   for(const model of vehicles)for(let a=0;a<6.28;a+=.2)for(let d=.2;d<r+3;d+=.2){
+     const rig={model,p:{x:post.x+d*Math.cos(a),y:1,z:post.z+d*Math.sin(a)},q:{x:0,z:0},yaw:a}
+     if(overlap(rig,post.x,post.z,r,0,3))assert.ok(field.near(rig.p.x,rig.p.z)?.includes(post),`${model.id} r ${r} at ${d.toFixed(1)}`)
+   }
+ }
+})
+test('the barrier round a square course holds a vehicle at any angle',()=>{
+ for(const model of vehicles.map(m=>({...tune(m,[])})))for(let yaw=0;yaw<6.28;yaw+=.3)for(const [vx,vz] of [[9,0],[-9,2],[3,8],[0,-9]]){
+   const b=outline(model),rig={model,yaw,p:new V(Math.sign(vx)*62.2,1,Math.sign(vz)*62.2),q:{x:0,z:0},v:new V(vx,0,vz),omega:new V()}
+   const hit=fence(rig,3,62.3)
+   assert.ok(hit>0)
+   for(const u of [-b.w,b.w])for(const w of [-b.front,b.rear]){
+     const x=rig.p.x+u*Math.cos(yaw)+w*Math.sin(yaw),z=rig.p.z+w*Math.cos(yaw)-u*Math.sin(yaw)
+     assert.ok(Math.max(Math.abs(x),Math.abs(z))<62.31,`${model.id} ${yaw.toFixed(1)} ${x} ${z}`)
+   }
+   rig.p.set(62,9,0);assert.equal(fence(rig,1.4,62.3),0)
+ }
 })
