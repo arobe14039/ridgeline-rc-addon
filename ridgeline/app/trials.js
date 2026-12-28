@@ -3,6 +3,7 @@
 import {cupPath,cupLength} from './tabletop.js'
 import {tourPath,tourLength,tourStart} from './pizzeria.js'
 import {segments,marks,dropStart} from './playroom.js'
+import {tourPath as boardPath,tourLength as boardLength,tourStart as boardStart,laneHalf as boardHalf} from './gamesroom.js'
 import {copperPath,copperLength,copperHalf,copperStart} from './basin.js'
 import {rallyPath,rallyLength,rallyStart} from './rally.js'
 import {scramble,scrambleLength,laneHalf} from './yard.js'
@@ -73,7 +74,8 @@ export const circuits=[rally(),kitchen(),playroom(),null,backyard()]
 export const tours=[
  circuit('copperhead','Copperhead',copperPath,copperLength,copperHalf+.6,24,copperStart,0),
  circuit('pizza-run','Pizza Run',tourPath,tourLength,6.6,24,tourStart,1),
- circuit('garage-circuit','Garage Circuit',garageLoop,garageLength,GARAGE+.4,26,{x:96,z:28,a:-Math.PI/2},3)
+ circuit('garage-circuit','Garage Circuit',garageLoop,garageLength,GARAGE+.4,26,{x:96,z:28,a:-Math.PI/2},3),
+ circuit('play-tour','Board Game Boulevard',boardPath,boardLength,boardHalf+.8,40,boardStart,2)
 ]
 // Everything a driver can start. Circuits are laps. Offroad trials run once from
 // the first gate to the last, from checkpoint to checkpoint, for anything with
@@ -240,8 +242,10 @@ const tall=scale.map((s,i)=>i===1?400:s)
 const far=scale.map((s,i)=>i===2?160:s)
 // Newer events may lie anywhere on a larger map: a little coarser then, up to 409 units.
 const wide=scale.map((s,i)=>i===0||i===2?80:s)
+// The games room reaches further still.
+const widest=scale.map((s,i)=>i===0||i===2?72:s)
 const reaches=({path=[]})=>path.some(p=>abs(p.x)>155||abs(p.z)>155)
-export const scaleOf=event=>event.ring?tall:event.id===0?far:(event.wide??=reaches(event))?wide:scale
+export const scaleOf=event=>event.ring?tall:event.id===0?far:(event.wide??=reaches(event))?(event.widest??=event.path.some(p=>max(abs(p.x),abs(p.z))>400))?widest:wide:scale
 export function pack(rows,scales=scale){
  const data=new DataView(new ArrayBuffer(rows.length*FIELDS*2))
  rows.forEach((row,i)=>row.forEach((v,j)=>

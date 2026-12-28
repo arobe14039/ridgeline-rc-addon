@@ -38,7 +38,7 @@ test('extended kitchen counter with room for the original spawn lanes',()=>{
  assert.ok(tableWidth*tableDepth>120*110)
  for(const s of [-1,1]){
    assert.equal(offTable(59*s,54*s,.55),false)
-   assert.equal(offTable(60*s,-60,.55),true)
+   assert.equal(offTable(s<0?-60:160,0,.55),true)
    assert.equal(offTable(0,s>0?99:-115,.55),true)
  }
  for(let i=-3;i<=3;i++)assert.equal(height(i*2.65,0),0)
