@@ -2,7 +2,7 @@
 // things trucks can push. Positions and sizes come from yard.js.
 import {density} from './weather.js'
 import {fence,trees,steps,hoops,hoopHalf,bannerPosts,sprinkler,gnomes,scenery,shrubs,creepers,
- relief,soil,stackAt,hill,patio,pool,windmills,washPost} from './yard.js'
+ relief,soil,stackAt,hill,patio,pool,windmills,washPost,block} from './yard.js'
 import {drawDebris} from './debris.js'
 import {finds} from './finds.js'
 import {whenScanned,stand,loose,leafy,peak,breeze} from './scans.js'
@@ -170,6 +170,20 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
    for(const list of quarters){
      for(let i=list.length-1;i>0;i--){const j=floor(rand()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
      const m=new T.InstancedMesh(crown.geometry,own,list.length);list.forEach(([t,c],i)=>{m.setMatrixAt(i,t);m.setColorAt(i,c)});m.receiveShadow=true;scene.add(m);foliage.push([m,list.length])
+   }
+ }
+ // The chopping block: bark that flares at the foot, pale rings on top.
+ {
+   const {x,z,r,h}=block,y=relief(x,z),g=new T.CylinderGeometry(1,1,h+1,72,14,true),p=g.attributes.position,uv=g.attributes.uv
+   for(let i=0;i<p.count;i++){const a=uv.getX(i)*2*PI,v=p.getY(i)/(h+1)+.5,R=r*(1+.16*(1-v)**3*(1+.8*cos(a*4+1)))+.16*abs(sin(a*17+sin(v*4+a*3)))-.12*(v>.95);p.setX(i,sin(a)*R);p.setZ(i,cos(a)*R);uv.setXY(i,uv.getX(i)*4,v*h/7.4)}
+   g.computeVertexNormals();add(g,bark,x,y+h/2-.5,z)
+   const top=new T.CircleGeometry(r+.02,48).rotateX(-PI/2);add(top,looks.cut,x,y+h,z,0,1)
+   // Split logs lie beside it.
+   for(const [u,v,a,l,tip] of [[-6.6,1.2,.5,5.6,2.5],[-7.6,4.4,.9,5,.1],[-5.4,6.8,2.4,5.4,2.1]]){
+     const Y=relief(x+u,z+v)+(tip>1?.75:.02),lay=(g,m)=>add(g,m,x+u,Y,z+v,tip,a)
+     const q=new T.CylinderGeometry(1.25,1.25,l,18,1,true,0,PI),uv=q.attributes.uv;for(let i=0;i<uv.count;i++)uv.setY(i,uv.getY(i)*l/7.4)
+     lay(q.rotateZ(PI/2),bark);lay(saw(new T.PlaneGeometry(l,2.5).rotateX(PI/2),l,.01,2.5),handle)
+     for(const e of [-1,1])lay(new T.CircleGeometry(1.25,18,0,PI).rotateY(e*PI/2).translate(e*l/2,0,0),looks.cut)
    }
  }
  // Leaves off the trees: most lie about, a few are on their way down.
