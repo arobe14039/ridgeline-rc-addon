@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.159.0
+
+- Two boxes of honey oat wheels have spilled on the Kitchen's worktop. Drive through and they scatter and crunch; they lie in their heap again some time after everybody has left.
+- The rims of the waffle plates and the outer bananas are solid now, so nothing pokes into a vehicle.
+
 ## 1.158.1
 
 - You can now hear the weights on the Hard offroad trials rush past, louder the closer you are, so you can time them by ear.
