@@ -12,7 +12,7 @@ export const title='Kitchen Grand Prix'
 export const toaster={from:157,to:169,half:4.4}
 // Straight across the hob, over spilled sugar and between the flames: quicker only for
 // whoever has a boost left.
-const cut={name:'Across the Hob',from:448,to:528,side:-1,points:[[.6,-39.5],[-4,-43.4],[-11,-45.2],[-19,-45.2],[-26,-43.6],[-30.4,-40]],wide:3.4,left:.5,right:.5,lift:2.35,pads:[[30,0]],cogs:[[14,0],[18,0],[24,0]],rough:true,surface:'sugar',material:'dirt'}
+const cut={name:'Across the Hob',from:446,to:528,side:-1,points:[[.2,-38.6],[-4,-43.4],[-11,-45.2],[-19,-45.2],[-26,-43.6],[-30.4,-40]],soft:80,wide:3.4,left:.5,right:.5,lift:2.35,pads:[[30,0]],cogs:[[14,0],[18,0],[24,0]],rough:true,surface:'sugar',material:'dirt'}
 export const kitchen=layTrack({
  bounds:{x0:-130,x1:124,z0:-100,z1:90},
  start:[-26,66],
