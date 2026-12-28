@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.213.0
+## 1.214.0
 
 **Kitchen Grand Prix: a big jump, a shortcut and swinging ladles**
 
@@ -9,6 +9,12 @@
 - Copper ladles swing over the road in the Cereal Tunnel instead of the rolling oranges. The oranges on the flour are still there.
 - The toaster stands a little earlier, so there is room for the run-up.
 - For the other tracks: a race track can now have a second road that leaves the lap and joins it again.
+
+
+## 1.213.0
+
+- Race items rebuilt in finer detail: the monster tire, shock spring, robot vacuum, rocket, rubber band, magnet, nitro can, transmitter and wind-up mouse. Their buttons show the new models.
+- What crosses the race tracks is new too: a tin robot with a gauge and coil arms, a robot mower with headlights, and a finer tumbleweed.
 
 ## 1.212.0
 
