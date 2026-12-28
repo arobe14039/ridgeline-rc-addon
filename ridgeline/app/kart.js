@@ -31,7 +31,7 @@ const BEND=.082
 // Gearing that brings every vehicle of a cup to about the same lap time.
 // Races only, and not for Easy computer drivers, who never go flat out.
 // Measured with one good driver alone on the four race tracks.
-const EVEN={'kdx200-1987':1.03,'mg-midget-1972':1.01,'gymkhana-sti':.972,'skitter-8':.98,'clay-comet':.99,'apex-27':.955,'summit-01':1.015,'scx30-rubicon':1.012,'cragjack':1.012,'tall-order':1.005,'sportsman-570':1.005}
+const EVEN={'kdx200-1987':1.03,'mg-midget-1972':1.01,'gymkhana-sti':.972,'skitter-8':.98,'clay-comet':.99,'apex-27':.955,'scx30-rubicon':1.012,'cragjack':1.012,'tall-order':1.005,'sportsman-570':1.005}
 export const COGS=10,COG=.008
 // Each cog picked up gives a little push at once, in shares of top speed.
 const KICK=.035

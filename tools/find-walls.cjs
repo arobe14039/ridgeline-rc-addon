@@ -13,8 +13,8 @@ const inPage=`
 window.walls=(smallest,STEP=course>4?.16:.1,LOW=.12,TOP=2.2)=>{
  const stage=stages[course],scene=stage?.scene??desert,height=stage?stage.height:rockHeight,half=Math.ceil(Math.max(extent+4,edgeOf[course]??0,20))
  // Longer than wide courses: the drive starts anywhere, so the net covers both.
- const N=Math.round(half*2/STEP),cz=[45,typeof tableCenter==='number'?tableCenter:0][course]??mapZ??0,X=i=>-half+(i+.5)*STEP,Z=j=>cz-half+(j+.5)*STEP
- const cell=(x,z)=>Math.floor((x+half)/STEP)+Math.floor((z-cz+half)/STEP)*N
+ const N=Math.round(half*2/STEP),cz=[45,typeof tableCenter==='number'?tableCenter:0][course]??mapZ??0,midX=course>4?0:mapX,X=i=>midX-half+(i+.5)*STEP,Z=j=>cz-half+(j+.5)*STEP
+ const cell=(x,z)=>Math.floor((x-midX+half)/STEP)+Math.floor((z-cz+half)/STEP)*N
  const layers=[0,1].map(()=>({f:new Float32Array(N*N).fill(NaN)})),stops=[]
  // A vehicle reaches as high as TOP: whatever hangs lower stops its roof.
  const RIDE=1,HEAD=1.2,lane=course>4?raceCourses[course].layout:null
@@ -30,6 +30,8 @@ window.walls=(smallest,STEP=course>4?.16:.1,LOW=.12,TOP=2.2)=>{
      const x=X(I),z=Z(J),on=lane?.near(x,z)
      // On a race track the barrier ends the drive: nothing beyond it can be touched.
      if(lane&&(!on||(on.off>0?on.off-on.p.right:-on.off-on.p.left)>0))continue
+     // Past the edge of the desert there is no land, and the game brings you back.
+     if(course===0&&offWorld(x,z))continue
      const h=height(x,z,f+RIDE,HEAD)
      if(h<f-25)continue
      const p=stuck(x,z,h)??stuck(x,z,f)
@@ -54,12 +56,12 @@ window.walls=(smallest,STEP=course>4?.16:.1,LOW=.12,TOP=2.2)=>{
  }
  const part=(ax,ay,az,bx,by,bz,cx,cy,cz_)=>{
    const x0=Math.min(ax,bx,cx),x1=Math.max(ax,bx,cx),z0=Math.min(az,bz,cz_),z1=Math.max(az,bz,cz_),y0=Math.min(ay,by,cy),y1=Math.max(ay,by,cy)
-   const i0=Math.max(0,Math.floor((x0+half)/STEP/TILE)),i1=Math.min(M-1,Math.floor((x1+half)/STEP/TILE)),j0=Math.max(0,Math.floor((z0-cz+half)/STEP/TILE)),j1=Math.min(M-1,Math.floor((z1-cz+half)/STEP/TILE))
+   const i0=Math.max(0,Math.floor((x0-midX+half)/STEP/TILE)),i1=Math.min(M-1,Math.floor((x1-midX+half)/STEP/TILE)),j0=Math.max(0,Math.floor((z0-cz+half)/STEP/TILE)),j1=Math.min(M-1,Math.floor((z1-cz+half)/STEP/TILE))
    let l=1e9,h=-1e9
    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const t=j*M+i;if(lo[t]<l)l=lo[t];if(hi[t]>h)h=hi[t]}
    if(y1<l+LOW||y0>h+TOP)return
    const ab=(ax-bx)**2+(ay-by)**2+(az-bz)**2,bc=(bx-cx)**2+(by-cy)**2+(bz-cz_)**2,ca=(cx-ax)**2+(cy-ay)**2+(cz_-az)**2,m=Math.max(ab,bc,ca)
-   if(m<STEP*STEP*.8){if(x0>-half&&x1<half&&z0>cz-half&&z1<cz+half)mark((ax+bx+cx)/3,(ay+by+cy)/3,(az+bz+cz_)/3);return}
+   if(m<STEP*STEP*.8){if(x0>midX-half&&x1<midX+half&&z0>cz-half&&z1<cz+half)mark((ax+bx+cx)/3,(ay+by+cy)/3,(az+bz+cz_)/3);return}
    if(m===ab){const x=(ax+bx)/2,y=(ay+by)/2,z=(az+bz)/2;part(ax,ay,az,x,y,z,cx,cy,cz_);part(x,y,z,bx,by,bz,cx,cy,cz_)}
    else if(m===bc){const x=(bx+cx)/2,y=(by+cy)/2,z=(bz+cz_)/2;part(ax,ay,az,bx,by,bz,x,y,z);part(ax,ay,az,x,y,z,cx,cy,cz_)}
    else{const x=(ax+cx)/2,y=(ay+cy)/2,z=(az+cz_)/2;part(ax,ay,az,bx,by,bz,x,y,z);part(x,y,z,bx,by,bz,cx,cy,cz_)}
@@ -102,7 +104,7 @@ window.walls=(smallest,STEP=course>4?.16:.1,LOW=.12,TOP=2.2)=>{
  const through=new Map()
  for(const n of [0,1])for(let k=0;k<N*N;k++)if(felt[n][k]&&layers[n].f[k]===layers[n].f[k])through.set(k,felt[n][k])
  const ghosts=cluster([...through.keys()],list=>({nearest:names[most(list.map(k=>through.get(k)))]})).filter(o=>o.cells>=8).sort((a,b)=>b.cells-a.cells)
- window.shown=(x,z,r,D)=>{let t='';D??=Math.max(.1,r/40);const c=Math.round(D/STEP);for(let j=Math.round((z-r-cz+half)/STEP);j<(z+r-cz+half)/STEP;j+=c){for(let i=Math.round((x-r+half)/STEP);i<(x+r+half)/STEP;i+=c){let s=' ',rank=0;const put=(q,n)=>{if(n>rank){rank=n;s=q}};for(let b=0;b<c;b++)for(let a=0;a<c;a++){const k=(j+b)*N+i+a;if(bad.has(k))put('#',6);else if(through.has(k))put('o',5);else if(good.has(k))put('|',4);else if(drawn[0][k]||drawn[1][k])put('+',3);else if(layers[0].f[k]===layers[0].f[k])put('.',2)}t+=s}t+=String.fromCharCode(10)}return t}
+ window.shown=(x,z,r,D)=>{let t='';D??=Math.max(.1,r/40);const c=Math.round(D/STEP);for(let j=Math.round((z-r-cz+half)/STEP);j<(z+r-cz+half)/STEP;j+=c){for(let i=Math.round((x-r-midX+half)/STEP);i<(x+r-midX+half)/STEP;i+=c){let s=' ',rank=0;const put=(q,n)=>{if(n>rank){rank=n;s=q}};for(let b=0;b<c;b++)for(let a=0;a<c;a++){const k=(j+b)*N+i+a;if(bad.has(k))put('#',6);else if(through.has(k))put('o',5);else if(good.has(k))put('|',4);else if(drawn[0][k]||drawn[1][k])put('+',3);else if(layers[0].f[k]===layers[0].f[k])put('.',2)}t+=s}t+=String.fromCharCode(10)}return t}
  return {walls,ghosts,reached:Math.round(queue.length/3*STEP*STEP),triangles:count}
 }
 const edgeOf=[,,,,,130,130,130,130]

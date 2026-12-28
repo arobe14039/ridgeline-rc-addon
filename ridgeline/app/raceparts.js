@@ -51,7 +51,7 @@ export const randomSetup=(random=Math.random)=>sizes.map(n=>Math.floor(random()*
 export const CHARACTER={
  'gymkhana-sti':['Corner carver',-1,0,1],'apex-27':['Top speed',2,-1,-1],'mg-midget-1972':['Light and nimble',-2,1,1],
  'kdx200-1987':['Quick off the line',0,1,-1],'skitter-8':['Quick off the line',0,1,-1],'clay-comet':['Drift king',0,-1,1],
- 'summit-01':['Strong and steady',1,-1,0],'cj5-1976':['Keen and light',-1,1,0],'scx30-k10':['Good at everything',0,0,0],
+ 'cj5-1976':['Keen and light',-1,1,0],'scx30-k10':['Good at everything',0,0,0],
  'sportsman-570':['Quick and nimble',-2,1,1],'scx30-rubicon':['Sure-footed',0,-1,1],'tall-order':['Heavy and fast',1,-1,0],
  'cragjack':['Quick heavyweight',-1,1,0],'dust-baron':['Fast in the open',2,-1,-1]
 }

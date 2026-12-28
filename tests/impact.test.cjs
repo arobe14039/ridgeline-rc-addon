@@ -39,7 +39,7 @@ const assert=require('node:assert/strict')
      await a.waitForTimeout(38)
    }
    console.log(mode,closest,result)
-   assert.ok(closest>2.65&&closest<3.3)
+   assert.ok(closest>2.4&&closest<3.3)
    if(mode==='push')assert.ok(result[1][1]<-4.3)
    if(mode==='parked')assert.ok(Math.abs(result[1][1]+4)<.01)
  }

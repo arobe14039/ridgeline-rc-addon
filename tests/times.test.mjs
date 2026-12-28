@@ -88,6 +88,8 @@ test('the server shares a posted time with everyone connected',async t=>{
  assert.equal(boards[1][0].name,'Ann')
  assert.equal(await (await fetch(base+'/ghosts/'+boards[1][0].ghost)).text(),'AAAA')
  assert.equal((await fetch(base+'/ghosts/..%2f..%2ftimes.json')).status,404)
+ assert.equal(await post('/times',run(2,'Bo',45,{vehicle:'summit-01'})),204)
+ assert.deepEqual((await (await fetch(base+'/times.json?course=1')).json()).boards[1].map(r=>r.vehicle),['summit-01','apex-27'],'a vehicle taken out of the game keeps its times')
  assert.equal(await post('/driver',{player:player(1),name:'Annie'}),204)
  ws.send(JSON.stringify({revision:0,name:'Zed'}))
  assert.ok(await until(m=>m.names&&Object.values(m.names).includes('Zed')))

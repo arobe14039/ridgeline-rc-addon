@@ -22,7 +22,7 @@ const flying={heli:aircraft,plane:airplane}
 const W=560,H=350,SCALE=3
 const gl=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})
 gl.setSize(W*SCALE,H*SCALE);gl.toneMapping=T.CustomToneMapping;gl.toneMappingExposure=1.25
-window.ids=vehicles.map(m=>m.id)
+window.ids=vehicles.filter(m=>!m.retired).map(m=>m.id)
 window.shoot=id=>{
  const model=tune(vehicles.find(m=>m.id===id),[]),scene=new T.Scene()
  // Same studio reflections as the garage, with more fill for small sizes.

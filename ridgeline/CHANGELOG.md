@@ -1,11 +1,35 @@
 # Changelog
 
-## 1.250.0
+## 1.222.0
 
 **Races: faster shots, and look behind on the left stick.**
 
 - Rubber bands, wind-up mice, the robot vacuum, paper darts and thrown traps fly clearly faster.
 - Press the left stick in and hold it to look behind you. RB no longer does this.
+
+## 1.221.1
+
+- Proving Ground: the oil jug and the bucket under the camper van are solid exactly where they are drawn.
+
+## 1.221.0
+
+**Summit 01 is gone**
+
+- Summit 01 is out of free roam, trials, races, the garage and the menus. Computer drivers no longer pick it either.
+- Tall Order takes its place: it is the first vehicle of a new player and always free. If you last drove Summit 01, the game opens with Tall Order.
+- Best times set with Summit 01 stay on the leaderboards. Their ghosts now look like Tall Order.
+- Your builds of all other vehicles stay as they were.
+
+## 1.220.0
+
+**Red Rock Pass opens up to the east: Geyser Basin and the Copperhead track.**
+
+- Two canyon passes lead into new land. Follow the wash east through the stone arch, or go round the bend at the end of the rally valley.
+- The Copperhead is a new time trials track, about a sixth longer than the Red Rock Rally. It crosses itself: over a timber bridge first, then through the canyon under it. It has its own best times, ghosts, leaderboard, pin and starting point in the Drive menu.
+- Geysers splutter, then blow. Wait on top of one and it throws your truck up.
+- The Prism is a hot spring in all the colors of the rainbow. Last Drop is a roadside filling station with a turning sign, and the oil pumps in the north nod all day.
+- Wheels and bumpers now meet the drawn branches of the quiver trees everywhere on Red Rock Pass, with fewer invisible gaps than before.
+- The Red Rock Rally, all trials, runways and saved times stay as they were.
 
 ## 1.219.0
 
