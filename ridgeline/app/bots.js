@@ -3,7 +3,7 @@
 import {hazards,hazardAt,nearest} from './hazards.js'
 import {Vector3 as V,Quaternion as Q} from './node_modules/three/build/three.module.js'
 import {STEP,collideRigs,supportOnRigs} from './physics.js'
-import {vehicles} from './models.js'
+import {vehicles,START} from './models.js'
 import {tune} from './tuning.js'
 import {driverOf} from './motorbike.js'
 import {buildWorld} from './world.js'
@@ -287,7 +287,7 @@ export function createField({course,laps,bots,level=0}){
      if(gates[id]!==undefined)lead=max(lead??0,progress(track,gates[id],{x,z}))
      if(old&&seq!==undefined&&old.seq===seq)continue
      const key=body[6]+':'+settings,epoch=body[40]
-     const next={model:old?.key===key?old.model:tune(vehicles[body[6]]??vehicles[0],settings),key,seq,p:new V(x,y,z),q:new Q(qx,qy,qz,qw).normalize(),
+     const next={model:old?.key===key?old.model:tune(vehicles[body[6]]??vehicles[START],settings),key,seq,p:new V(x,y,z),q:new Q(qx,qy,qz,qw).normalize(),
        epoch,yaw,v:new V(vx,body[41]??0,vz).clampLength(0,36),omega:new V(0,clamp(turn,-8,8),0),parked:!!parked,age:0,stamp:body[42],delay:old?.delay??createDelay(),fresh:old&&old.epoch!==epoch?2:old?.fresh??0}
      peers.set(id,reconcile(old,next,.03+next.delay(next.stamp,now)))
    }

@@ -7,7 +7,7 @@ const kits='|Kit 1|Kit 2|Kit 3|Kit 4|Kit 5'
 const strong=v=>v===2||v===KIT+1
 export const pullOf=(base,v)=>!base?.road&&strong(v)?68:46
 // How far the body reaches forward and back of its center, for contacts.
-export const noseOf=m=>m.halfLength??(m.pick?.front&&(m.pick.front<KIT||m.body==='expedition')?1.76:1.54)
+export const noseOf=m=>m.halfLength??(m.pick?.front&&m.pick.front<KIT?1.76:1.54)
 export const tailOf=m=>m.halfLength??(m.pick?.rear&&m.pick.rear<KIT?1.76:1.57)
 // Motors from here on are for fun: race laps driven with one are not saved.
 export const WILD=3
@@ -36,7 +36,7 @@ export const slots=[
  ['rear','Rear bumper','Armor','Factory|Tube guard|Tow package'+kits,'The tow package raises towing pull from 46 to 68 N. Adds overhang and mass.'],
  ['rails','Rock sliders','Armor','None|Tube sliders|Steel steps','Adds rocker contacts and mass on both sides.'],
  ['lights','Auxiliary lights','Armor','Factory|Twin spots|LED bar','Adds forward lighting and mounting weight.'],
- ['trim','Cabin & trim','Body','Factory|Saddle tan|Arctic grey','Seat upholstery on the CJ-7 and Midget, trim on the Summit. Cosmetic only.'],
+ ['trim','Cabin & trim','Body','Factory|Saddle tan|Arctic grey','Seat upholstery on the CJ-7 and Midget, trim on the K10 and Wrangler. Cosmetic only.'],
  ['glass','Glazing','Body','Factory|Smoke|Ice blue','Windshield and window tint. Cosmetic only.'],
  ['cargo','Cargo','Body','Empty|Tool chest|Expedition kit','Storage on the rack or rear deck adds weight and changes roll inertia.'],
  ['skid','Skid plate','Body','Factory|Alloy skid|Steel belly pan','A flat underbody contact surface adds mass and reduces clearance.'],

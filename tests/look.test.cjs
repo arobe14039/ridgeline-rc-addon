@@ -31,7 +31,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  for(const course of [0,1,2,3,4]){
    await page.goto((process.env.GAME_URL||'http://localhost:3000')+'/?room=look-'+course+'-'+Date.now()+'&course='+course)
    await page.waitForFunction(()=>window.tick&&document.querySelector('#players').textContent.includes('ONLINE'))
-   for(const [name,i] of [['truck',0],['jeep',1],['wrangler',11],['racer',3],['midget',6],['subaru',7],['quad',8],['bike',9],['heli',2],['plane',5],['biplane',10],['paperplane',12],['monster',13],['buggy',14],['sprint',15],['bouncer',16],['desert',17]]){
+   for(const [name,i] of [['jeep',1],['wrangler',11],['racer',3],['midget',6],['subaru',7],['quad',8],['bike',9],['heli',2],['plane',5],['biplane',10],['paperplane',12],['monster',13],['buggy',14],['sprint',15],['bouncer',16],['desert',17]]){
      await page.evaluate(([i,up])=>pick(i,up),[i,name.endsWith('plane')])
      for(let view=0;view<3;view++){
        const at=name+' course '+course+' view '+view
@@ -64,7 +64,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  const from=await page.evaluate(()=>tick(1)),turned=await page.evaluate(()=>stick(1,0,60))
  assert.ok(Math.abs(turned.yaw-from.yaw)>.2&&Math.abs(turned.tilt)<.01)
  // Once driving, the camera settles back when the stick is released.
- await page.evaluate(()=>{choose(0);tick(30);stick(0,1,40);pad.buttons[7].value=1;tick(150);pad.buttons[7].value=0})
+ await page.evaluate(()=>{choose(13);tick(30);stick(0,1,40);pad.buttons[7].value=1;tick(150);pad.buttons[7].value=0})
  assert.ok(Math.abs((await page.evaluate(()=>tick(1))).tilt)<.05)
  assert.deepEqual(errors,[])
  console.log('Right stick camera height passed for every vehicle, view and course')
