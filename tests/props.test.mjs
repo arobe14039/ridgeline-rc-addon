@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Vector3 as V,Quaternion as Q} from '../ridgeline/app/node_modules/three/build/three.module.js'
 import {Crawler,STEP} from '../ridgeline/app/physics.js'
 import {fleet,racer,vehicles} from '../ridgeline/app/models.js'
-import {debris,solids,solidField,overlap,fence,outline,strike,openGround,border,wall} from '../ridgeline/app/props.js'
+import {debris,looseName,solids,solidField,overlap,fence,outline,strike,openGround,border,wall} from '../ridgeline/app/props.js'
 import {createDebris,bend} from '../ridgeline/app/debris.js'
 import {segments,floorAt,playHeight,playPlaces} from '../ridgeline/app/playroom.js'
 import {cupPath,cupStarts,tablePlaces,surface,paperHeight} from '../ridgeline/app/tabletop.js'
@@ -254,4 +254,20 @@ test('a ball does not roll into a thick post from the square beside it',async()=
    assert.ok(ball.p.distanceTo(ball.home.p)>.2,'it was pushed')
    assert.ok(least>3.85,'came within '+least.toFixed(2))
  }finally{world.dispose()}
+})
+// Their solid shape is cut from the model (tools/find-loose.cjs), so it can stand differently.
+test('things with a shape cut from their model stay where they are put, and move when hit',async()=>{
+ const kinds=new Map(debris.flatMap(list=>list??[]).filter(o=>o.solid).map(o=>[looseName(o),o]))
+ assert.ok(kinds.size>20)
+ for(const [name,o] of kinds){
+   const world=await createDebris([{spec:{...o,x:0,y:0,z:0}}],{ground:flat}),[item]=world.items
+   try{
+     const truck={id:'self',own:true,model:fleet[0],p:new V(0,.9,8),q:new Q(),yaw:0,v:new V(),omega:new V()}
+     for(let k=0;k<75;k++)world.update(1/30,[truck])
+     assert.ok(item.p.distanceTo(item.home.p)<.45,`${name} moves ${item.p.distanceTo(item.home.p).toFixed(2)} by itself`)
+     assert.ok(item.q.angleTo(item.home.q)<.4,`${name} tips over by ${item.q.angleTo(item.home.q).toFixed(2)}`)
+     truck.v.z=-4;for(let k=0;k<75;k++){truck.p.z-=4/30;world.update(1/30,[truck])}
+     assert.ok(item.p.distanceTo(item.home.p)>.1,name+' does not move')
+   }finally{world.dispose()}
+ }
 })
