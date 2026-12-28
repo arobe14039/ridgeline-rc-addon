@@ -19,7 +19,7 @@ window.rigsNow=()=>[car,...others.values()].map(o=>o.model.settings)
 window.worn=()=>[car,...others.values()].map(o=>String(o.race?.now??''))
 window.tick=n=>{while(n--)frame(last+1000/60)}
 window.go=index=>{choose(index);tick(2);openGarage();tick(2)}
-window.rides=fleet.map((m,i)=>[i,m.id,m.body]).filter(([,,body])=>!['plane','heli'].includes(body))
+window.rides=fleet.map((m,i)=>[i,m.id,m.body]).filter(([i,,body])=>!fleet[i].retired&&!['plane','heli'].includes(body))
 window.stage=builder.scene
 window.pad={mapping:'standard',connected:true,index:0,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))}
 window.press=i=>{pad.buttons[i].pressed=true;tick(1);pad.buttons[i].pressed=false;tick(1)}
@@ -30,10 +30,10 @@ setInterval(()=>tick(2),50)`
   await page.goto(url);await page.waitForFunction(()=>window.tick&&document.querySelector('#players').textContent.includes('ONLINE'))
   return page
  }
- // Builds of the earlier garage: one in use on the Summit, one in slot 2.
+ // Builds of the earlier garage: one in use on Tall Order, one in slot 2.
  const used=Array(26).fill(0),kept=Array(26).fill(0)
  Object.assign(used,{0:5,1:1,3:1,4:1,16:2,20:1,24:2});Object.assign(kept,{3:2,7:1,14:2})
- const a=await open(`localStorage['build:summit-01']??='${JSON.stringify(used)}';localStorage['garage:v1:summit-01:1']??='${JSON.stringify(kept)}'`)
+ const a=await open(`localStorage['build:tall-order']??='${JSON.stringify(used)}';localStorage['garage:v1:tall-order:1']??='${JSON.stringify(kept)}'`)
  const peer=await open()
  const text=s=>a.textContent('#builder '+s),spin=(reel,n,by='down')=>a.evaluate(([reel,n,by])=>{for(let i=0;i<n;i++)document.querySelector('#builder [data-key='+by+reel+']').click()},[reel,n,by])
  const current=()=>a.evaluate(()=>rigsNow()[0]),shut=()=>a.waitForFunction(()=>!document.body.classList.contains('editing'))

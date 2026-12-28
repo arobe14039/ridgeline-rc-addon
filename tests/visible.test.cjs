@@ -1,6 +1,6 @@
 // Every vehicle can be seen after a reload, as when the game updates itself,
 // and after each course change. Frames run before the room answers. A vehicle
-// counts as seen when hiding its model changes the picture.
+// that is no longer in the game opens as Tall Order. A vehicle counts as seen when hiding its model changes the picture.
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const ids=['summit-01','cj5-1976','kestrel-h1','apex-27','scx30-k10','swift-a1','mg-midget-1972','gymkhana-sti','sportsman-570','kdx200-1987','balsa-biplane','scx30-rubicon','paper-plane','tall-order','skitter-8','clay-comet','cragjack','dust-baron']
@@ -32,7 +32,7 @@ window.early=tick(3)`
      if(course!==4)await page.evaluate(c=>go(c),course)
      await page.waitForFunction(c=>{const s=tick(1);return s.course===c&&!s.joining},course)
      const [state,share]=await page.evaluate(()=>[tick(30),seen()])
-     assert.equal(state.id,id)
+     assert.equal(state.id,id==='summit-01'?'tall-order':id)
      shares.push(share)
    }
    console.log(id,shares.map(s=>(100*s).toFixed(1)+'%').join(' '))

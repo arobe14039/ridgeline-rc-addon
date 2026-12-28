@@ -39,7 +39,7 @@ test('the way past the sleeping bear is open, joins the lap at both ends and cou
    }
    return Infinity
  }
- for(const id of ['gymkhana-sti','apex-27','summit-01','cragjack','skitter-8']){
+ for(const id of ['gymkhana-sti','apex-27','cragjack','skitter-8']){
    const slow=ride(id),quick=ride(id,{boost:true}),round=lap(id);if(process.env.SHOW)console.log(id,slow.toFixed(1),quick.toFixed(1),'round',round.toFixed(1))
    assert.ok(quick<round-.7,`${id}: ${quick} with a boost, ${round} round the bend`);assert.ok(slow>round-.4,`${id}: ${slow} without one, ${round} round the bend`)
  }

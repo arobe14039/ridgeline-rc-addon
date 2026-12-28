@@ -1,12 +1,25 @@
 # Changelog
 
-## 1.221.0
+## 1.222.0
 
 **Toybox Grand Prix: Sleepy Bear Pass, a shortcut with a risk.**
 
 - A padded runner now cuts straight over the bed, where the road goes round the edge. Arrows on the road and a yellow sign show the way in.
 - It is soft and slow. With a boost you come out about a second ahead. Without one you gain little or nothing, or lose up to a second and a half.
 - A giant teddy bear sleeps beside it under a patchwork blanket, and kicks in its sleep. Watch for its foot.
+
+## 1.221.1
+
+- Proving Ground: the oil jug and the bucket under the camper van are solid exactly where they are drawn.
+
+## 1.221.0
+
+**Summit 01 is gone**
+
+- Summit 01 is out of free roam, trials, races, the garage and the menus. Computer drivers no longer pick it either.
+- Tall Order takes its place: it is the first vehicle of a new player and always free. If you last drove Summit 01, the game opens with Tall Order.
+- Best times set with Summit 01 stay on the leaderboards. Their ghosts now look like Tall Order.
+- Your builds of all other vehicles stay as they were.
 
 ## 1.220.0
 
@@ -24,8 +37,6 @@
 **Kitchen shortcut: no more pull at its entrance**
 
 - The light steering help at the edge of the road now knows about shortcuts. It lets you turn in without a boost, and it no longer nudges the car the wrong way on the shortcut across the hob.
-
-
 
 ## 1.218.0
 
