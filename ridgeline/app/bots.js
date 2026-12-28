@@ -16,7 +16,7 @@ import {createStunts} from './stunts.js'
 import {solids,solidField} from './props.js'
 import {crossing} from './trials.js'
 import {createEffects} from './effects.js'
-import {createKart,stickFor} from './kart.js'
+import {createKart,SLIDE,stickFor} from './kart.js'
 import {trapRadius} from './items.js'
 import {reconcile,advancePeer,touched} from './network.js'
 import {createDelay} from './clock.js'
@@ -225,7 +225,7 @@ export function createField({course,laps,bots,level=0}){
    let bend=0
    for(let d=2;d<4+pace*1.1;d+=5)bend=max(bend,abs(bendOf(car,d,d+5)))
    // A hairpin tighter than the tightest slide has to be taken slower.
-   if(wide<=.3&&kart.drifting)return max(limit,top*style.pace*min(1,(.115/bend)**1.3))
+   if(wide<=.3&&kart.drifting)return max(limit,top*style.pace*min(1,(SLIDE.tight*.8/bend)**1.3))
    return limit*(kart.boosting&&bend<.035?style.boost:1.04)
  }
  function step(){
