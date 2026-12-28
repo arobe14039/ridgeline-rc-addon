@@ -411,7 +411,7 @@ export function playGrip(x,z){
 export function playHeight(x,z,y=Infinity,head){
  return max(floorAt(x,z,y,head),deckAt(x,z,y,rail,head))
 }
-playHeight.grip=playGrip;playHeight.roof=(x,z,y,head)=>min(playCovers.roof(x,z,y,head),byCourse[2].roof(x,z,y,head),deckRoof(x,z,y,head))
+playHeight.grip=playGrip;playHeight.flow=byCourse[2].flow;playHeight.roof=(x,z,y,head)=>min(playCovers.roof(x,z,y,head),byCourse[2].roof(x,z,y,head),deckRoof(x,z,y,head))
 
 // ---- Rails, boosters and the demo driver ----------------------------------
 // Side rails hold the low racer on the deck. Trucks climb over them.

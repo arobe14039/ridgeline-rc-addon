@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.199.1
+
+- Groundwork for larger maps: offroad trials can now use conveyor belts,
+  turntables, travelling platforms, shaking plates, nodding beams and turning
+  drums. They carry every vehicle that stands on them.
+
+## 1.199.0
+
+**Garden things in the Backyard rebuilt by hand.**
+
+- New models for the lantern, watering can, dustbin, compost bags, dog bowl, storage box, well bucket, flower boxes, raised bed and clay pots. They stay round, clean and sharp when you park right beside them, and their solid shapes match.
+- There is a new garden basket full of carrots by the left fence.
+- Backyard Supercross gets the same new models.
+- A golden nut behind a patio chair can be reached again, and the runway's take-off line is clear.
+
 ## 1.198.0
 
 **Groundwork for livelier race tracks**
