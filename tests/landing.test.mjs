@@ -1,10 +1,10 @@
 // After big air every land vehicle lands once: one dip, no second hop, soon calm.
+// Races have their own landings in kart.js, see tests/kart.test.mjs.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {vehicles} from '../ridgeline/app/models.js'
 import {driverOf} from '../ridgeline/app/motorbike.js'
 import {tune,roamTune} from '../ridgeline/app/tuning.js'
-import {raceTune} from '../ridgeline/app/race.js'
 
 const {sin,cos,max,abs}=Math
 // Drops a rolling vehicle and returns how it lands. `nose` and `side` in radians.
@@ -28,7 +28,7 @@ function land(model,drop,speed,nose=0,side=0){
 }
 for(const base of vehicles.filter(m=>!['plane','heli'].includes(m.body)))test(base.id+' lands once and settles',()=>{
  const stock=tune(base,[])
- for(const model of [stock,roamTune(stock),raceTune(stock,[])])for(const [drop,speed,nose,side] of [[1.5,8],[4,12],[7,14],[4,12,.25],[4,12,-.25],[4,12,.1,.25]]){
+ for(const model of [stock,roamTune(stock)])for(const [drop,speed,nose,side] of [[1.5,8],[4,12],[7,14],[4,12,.25],[4,12,-.25],[4,12,.1,.25]]){
    const {air,back,busy}=land(model,drop,speed,nose,side),name=`from ${drop}, nose ${nose??0}, side ${side??0}: `
    assert.ok(air<.06,name+'in the air again for '+air)
    assert.ok(back<.3,name+'comes back up '+back)

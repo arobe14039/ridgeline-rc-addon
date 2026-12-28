@@ -82,11 +82,12 @@ const DROP=1.2
 // After more than `air` seconds off the ground a vehicle lands once and settles. For
 // `time` seconds its body may come back up no faster than `rise` along the ground's
 // normal, and nose and tail stop slapping up and down. The springs still do the
-// work, so weight changes nothing: every force here is per unit of mass.
+// work, and every force here is per unit of mass, so weight changes nothing. In
+// races kart.js does this instead.
 const LANDING={air:.2,time:.8,rise:.8,hold:40,most:90,pitch:16}
 export function settle(rig,floor,force,torque,right,dt){
   const {v,omega,model}=rig
-  if(rig.airTime>LANDING.air)rig.soak=LANDING.time
+  if(rig.airTime>LANDING.air&&!model.kart)rig.soak=LANDING.time
   if(!(rig.soak>0)||!floor.lengthSq())return
   rig.soak-=dt
   floor.normalize()

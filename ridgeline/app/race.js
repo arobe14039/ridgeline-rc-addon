@@ -179,7 +179,8 @@ export function raceTune(model,parts){
  drive.high*=1+speed/100
  drive.thrust*=1+launch/100
  drive.grip*=1+grip/100
- return Object.freeze({...tuned,eager:false,drive})
+ // `kart`: kart.js looks after its landings.
+ return Object.freeze({...tuned,eager:false,kart:true,drive})
 }
 const FAST=17.8
 const RACE={high:17.5,thrust:1.75,grip:1.12,fade:.0035}
