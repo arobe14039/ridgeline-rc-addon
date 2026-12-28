@@ -1350,7 +1350,7 @@ function controlRows(){
  const air=selection===2,wheelie=how=>selection===KDX||selection===TALL?[['Wheelie',how+' with the throttle on']]:[]
  if(activePad!==null)return air
   ?[['Fly','Left stick'],['Turn','Right stick left / right'],['Look up / down','Right stick up / down'],['Up / down','RT / LT'],['Magnet','X'],['Winch','D-pad up / down'],['Camera','Y'],['Menu','☰']]
-  :[['Drive / reverse','RT / LT'],['Steer, or tilt in the air','Left stick'],['Look around, up and down','Right stick'],...race?[['Drift, or trick in the air','A'],['Use item, hold to keep it behind you','X'],['Throw it ahead or back','Left stick with X'],['Look behind','Hold RB']]:[[drifts()?'Brake and drift':'Brake','A']],...wheelie('Left stick down'),['Slow, precise throttle','LB'],['Shift 4H / 4L','X'],['Recover','B'],['Camera','Y'],['Garage','RB'],['Rescue','D-pad up'],['Winch in / out','D-pad up / down'],['Detach cable','RB'],['Retry trial','D-pad left'],['Exit trial','D-pad right'],['Map','View'],['Menu','☰']]
+  :[['Drive / reverse','RT / LT'],['Steer, or tilt in the air','Left stick'],['Look around, up and down','Right stick'],...race?[['Drift, or trick in the air','A'],['Use item, hold to keep it behind you','X'],['Throw it ahead or back','Left stick with X'],['Look behind','Hold the left stick in']]:[[drifts()?'Brake and drift':'Brake','A']],...wheelie('Left stick down'),['Slow, precise throttle','LB'],['Shift 4H / 4L','X'],['Recover','B'],['Camera','Y'],['Garage','RB'],['Rescue','D-pad up'],['Winch in / out','D-pad up / down'],['Detach cable','RB'],['Retry trial','D-pad left'],['Exit trial','D-pad right'],['Map','View'],['Menu','☰']]
  if(document.body.classList.contains('touch'))return air
   ?[['Turn','Slide on the left side'],['Fly','Forward / Back'],['Height','Rise / Lower']]
   :[['Steer','Slide on the left side'],['Tilt in the air','Slide any way'],...wheelie('Slide down'),['Drive','Hold Throttle'],...drifts()&&!race?[['Drift','Tap Drift while you steer']]:[],...race?[['Drift, or trick in the air','Hold Drift while you steer'],['Use item, hold to keep it behind you','Tap the item'],['Throw it ahead or back','Swipe the item up or down']]:[],['Brake, then reverse','Hold Brake'],['Swap pedals','Slide your thumb across'],['Look around','Drag the scenery'],['Shift 4H / 4L','Tap the gear'],['Map','Tap the small map']]
@@ -1916,7 +1916,7 @@ const things=createRaceItems({sound,lead:()=>networkLead,kart,card:boot.card,me:
   :guest?{use:'/',hint:'Hold / to keep it behind you. Press , to send it the other way'}:{use:'E',hint:'Hold E to keep it behind you. Press Q to send it the other way'}})
 things.feel(rumble.pulse)
 // Phones hold the throttle by themselves in races, unless switched off.
-let autoGas=true,padBehind=false
+let autoGas=true,padBehind=false,stickAt=0
 try{autoGas=localStorage.getItem(storage+'autoGas')!=='off'}catch{}
 try{kart.edge=localStorage.getItem(storage+'edgeHelp')!=='off'}catch{}
 // What the kart layer has just done: sounds, sparks and a word on the screen.
@@ -2068,7 +2068,9 @@ function controller(dt){
      else if(previous[2]&&!down[2])things.release(way)
    }else if(hit(2)&&!challenge.accept()&&!startNext())shift()
    if(hit(3))nextView()
-   padBehind=race&&!!down[5]
+   // The left stick pressed in, for a moment, so a hard turn does not do it by accident.
+   stickAt=down[10]?stickAt||performance.now():0
+   padBehind=race&&stickAt>0&&performance.now()-stickAt>110
    if(hit(1))recover()
    if(hit(11))orbit=tilt=0
    // Every vehicle keeps D-pad left and right free for these two.
@@ -2147,6 +2149,8 @@ function keepCameraInside(dt){
 let stats
 // The body leans, squats and dips over its wheels: see sway.js. Benchmarks go without.
 let revving=0
+// The gas pedal itself, for the sound of the motor before the start.
+let pedal=0
 function sit(rig,body,steer,spin,lengths,blend,dt,rev=0){
  if(podium.on)return standStill(rig,body,spin)
  rig.halt=null
@@ -2232,7 +2236,7 @@ function frame(now){
    // The rocket start listens to the pedal, not to the automatic throttle.
    const push=gas,auto=autoGas&&!winged()&&activePad===null&&document.body.classList.contains('touch')&&!panel.open&&!atlas.open
    if(auto&&!gas&&!keys.s)gas=1
-   revving=max(0,gas)
+   revving=max(0,gas);pedal=max(0,push)
    ;({gas,steering,brake,airPitch,airRoll,rudder}=racing.controls(sim,{gas,steering,brake,airPitch,airRoll,rudder},push))
    if(racing.live&&!winged()){
      if(racing.driving)({gas,steering,brake,airPitch,airRoll}=kart.controls(sim,{gas,steering,brake,airPitch,airRoll},things.effects.lost))
@@ -2354,7 +2358,7 @@ function frame(now){
  }
  const physicsMs=performance.now()-stepStart
  truth=stepStart-accumulator*1000
- sound.update(sim,{low,course,dt,cam,spots:race&&things.crossing.length?[...stages[course]?.spots??[],...things.crossing]:course?stages[course]?.spots:wildSounds,impact,hit:struck,loaded:rescue.loaded,attached:rescue.attached},panel.open||atlas.open||touring||!!arrival)
+ sound.update(sim,{low,course,dt,cam,spots:race&&things.crossing.length?[...stages[course]?.spots??[],...things.crossing]:course?stages[course]?.spots:wildSounds,impact,hit:struck,loaded:rescue.loaded,attached:rescue.attached,rev:race&&racing.holds&&racing.until>0?pedal:0},panel.open||atlas.open||touring||!!arrival)
  const parked=!!arrival||panel.open||atlas.open||touring||driver.open||account.open||$('performancePanel').open||race&&(racing.staged||racing.watching!==null)
  if(!home.active&&(race&&!racing.staged||!parked&&(abs(gas)>.05||sim.v.length()>1)))window.driving()
  rumble.update(dt,seatPad,parked?null:sim,{low,course,impact,hit:struck,brake,reel,loaded:rescue.loaded,attached:rescue.attached,fx:race?things.effects.left:undefined})

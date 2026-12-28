@@ -755,6 +755,17 @@ export function dressTrials(scene,course,ground,native){
  // What swings across a lane, from an arm on a post beside it. Its own origin
  // is where the rope is tied, one ROPE above its middle.
  const weights={
+   // A meatball the size of a truck, with sauce running down it and a basil leaf.
+   meatball(at){
+     const g=new T.IcosahedronGeometry(.55,5);g.deleteAttribute('uv');const ball=mergeVertices(g,1e-4),p=ball.attributes.position,q=new T.Vector3()
+     for(let i=0;i<p.count;i++){q.fromBufferAttribute(p,i);const k=1+.035*sin(q.x*13+1)*sin(q.y*11)*sin(q.z*12+2)+.02*sin(q.x*27)*sin(q.z*25);p.setXYZ(i,q.x*k,q.y*k,q.z*k)}
+     ball.computeVertexNormals();add(crumb(),ball,at,0x8a4a28)
+     const S=48,R=14,pos=[],ix=[];for(let j=0;j<=R;j++)for(let i=0;i<=S;i++){const a=i/S*2*PI,b=j/R*(1.15+.3*sin(a*3+1)+.17*sin(a*5)),r=.585-.02*(j/R)**4;pos.push(r*sin(b)*cos(a),r*cos(b),r*sin(b)*sin(a))}
+     for(let j=0;j<R;j++)for(let i=0;i<S;i++){const a=j*(S+1)+i,b=a+S+1;ix.push(a,a+1,b,b,a+1,b+1)}
+     const sauce=new T.BufferGeometry();sauce.setAttribute('position',new T.Float32BufferAttribute(pos,3));sauce.setIndex(ix);sauce.computeVertexNormals();add(candy(),sauce,at,0xc8341c)
+     for(const k of [0,2.3])add(painted(),new T.SphereGeometry(.2,14,8).scale(.62,.14,1.15).translate(0,.04,.2).rotateX(.35).rotateY(k),at.clone().multiply(shift(0,.55,0)),k?0x4f9a3c:0x3f8432)
+     return .58
+   },
    // An ore bucket with a full load.
    bucket(at){
      const P=[[.001,-.42],[.36,-.42],[.4,-.38],[.52,.34],[.55,.36],[.55,.42],[.5,.42],[.46,.3],[.001,.26]].map(([r,y])=>new T.Vector2(r,y))

@@ -1,13 +1,35 @@
 # Changelog
 
-## 1.222.0
+## 1.225.0
 
 **Two new offroad trials in the Kitchen, on a longer dinner table.**
 
-- Spaghetti Junction (Hard): lasagne waves, rigatoni rollers, a tilting tagliatelle ribbon, a belt that runs against you, breadsticks that snap under your wheels, a jump and a field of ravioli.
+- Spaghetti Junction (Hard): lasagne waves, rigatoni rollers, a tilting tagliatelle ribbon, a belt that runs against you, breadsticks that snap under your wheels, a giant meatball swinging across the road, a jump and a field of ravioli.
 - The Big Cheese (Extreme): two steep climbs up red-waxed cheese, broken parmesan, a tipping pizza peel, a cheese ridge, coffee pots that bob up and down, a big jump and mozzarella that gives way.
 - Both have medals, checkpoints, ghosts, leaderboards, pins and menu entries, like the other trials.
 - The table now reaches all the way north. Look for the big cheese wheel, the steaming colander, the pasta machine and the flour with an egg in it.
+
+## 1.224.0
+
+**Rev your motor on the start line**
+
+- Hold the gas during the countdown and you hear your motor rev up and down while you wait. Let go and it winds down. At "Go" it blends into the sound of driving off.
+- It follows the pedal in planes too.
+
+## 1.223.0
+
+**Red Rock Canyon Run, round 3.**
+
+- New shortcut: the Stamp Mill, a narrow tunnel through the rock that skips the High Trestle.
+- Three iron stamps slam down inside. Watch the red lamp, or be flattened.
+- The loose ore slows you down, so save a boost for it.
+
+## 1.222.0
+
+**Races: faster shots, and look behind on the left stick.**
+
+- Rubber bands, wind-up mice, the robot vacuum, paper darts and thrown traps fly clearly faster.
+- Press the left stick in and hold it to look behind you. RB no longer does this.
 
 ## 1.221.1
 

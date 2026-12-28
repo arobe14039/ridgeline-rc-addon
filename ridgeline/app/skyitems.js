@@ -93,7 +93,7 @@ export function createSkyItems({course,level=0,open=true,pace=21,random=Math.ran
    const target=nextUp(c),others=[...cars.values()].filter(o=>o!==c&&active(o)),gap=o=>wrapped(o.at-c.at)
    if(kind==='magnet')return !inRange(c,target)
    if(kind==='zapper')return !target
-   if(kind==='dart'){const v=target?hypot(target.v.x,target.v.y,target.v.z):0;return !target||(target.far-c.far)*L/n>9*(max(v*1.4,pace*1.35)-v)}
+   if(kind==='dart'){const v=target?hypot(target.v.x,target.v.y,target.v.z):0;return !target||(target.far-c.far)*L/n>9*(max(v*1.75,pace*1.85)-v)}
    if(kind==='horn')return !others.some(o=>between(o.p,c.p)<7)&&!drops.some(d=>between(d,c.p)<10)&&!movers.some(m=>between(m,c.p)<14)
    if(kind==='balloons')return !others.some(o=>way>0?gap(o)>0&&gap(o)<pace*4:o.rank>c.rank)
    return false
@@ -132,7 +132,7 @@ export function createSkyItems({course,level=0,open=true,pace=21,random=Math.ran
      const far=way>0?airPoint(track,c.at+pace*1.3+speed*.55,clamp(c.side,-3,3),clamp(c.up,-1,2)):{x:c.p.x-c.v.x/speed*3,y:c.p.y-c.v.y/speed*3,z:c.p.z-c.v.z/speed*3,a:c.yaw}
      drops.push({id:++serial,kind,x:far.x,y:far.y,z:far.z,a:far.a,by:c.car,from:way>0?car.id:0,born:now+(way>0?THROW:0)})
      if(drops.length>DROPS)drops.shift()
-   }else movers.push({id:++serial,kind,by:car,at:c.at+3,side:c.side,up:c.up,speed:max(speed,pace),to:target,until:now+11000,x:c.p.x,y:c.p.y,z:c.p.z,a:c.yaw})
+   }else movers.push({id:++serial,kind,by:car,at:c.at+3,side:c.side,up:c.up,speed:max(speed,pace)+pace*.5,to:target,until:now+11000,x:c.p.x,y:c.p.y,z:c.p.z,a:c.yaw})
    return true
  }
  function look(list,now){
@@ -181,7 +181,7 @@ export function createSkyItems({course,level=0,open=true,pace=21,random=Math.ran
    m.hunts=target.car.id;m.was={x:m.x,y:m.y,z:m.z}
    const gap=wrapped(target.at-m.at),pull=hypot(target.v.x,target.v.y,target.v.z)
    if(gap<-4)return false
-   m.speed+=clamp(max(pull*1.4,pace*1.35)-m.speed,-pace*4*dt,pace*2.5*dt)
+   m.speed+=clamp(max(pull*1.75,pace*1.85)-m.speed,-pace*5*dt,pace*5*dt)
    m.at=(m.at+m.speed*dt)%L
    const close=gap<pace*.9,k=min(1,dt*(close?5:1.5))
    m.side+=((close?target.side:0)-m.side)*k;m.up+=((close?target.up:0)-m.up)*k

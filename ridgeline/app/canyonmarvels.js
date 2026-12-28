@@ -4,7 +4,7 @@
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries,toCreasedNormals} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
-import {layout,mine,narrows,gate,railway,crossing,derrick,grates} from './canyonprix.js'
+import {layout,mine,narrows,gate,railway,crossing,derrick,grates,cave} from './canyonprix.js'
 const {abs,min,max,sin,cos,PI,floor,round,hypot,atan2}=Math
 const {beside,level,near}=layout
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),ease=x=>clamp(x)**2*(3-2*clamp(x))
@@ -416,4 +416,88 @@ export function sheriff({kit,scene,terrain,x,z,turn,size=1.5,moving}){
    hat.position.y=8.9+near*(1.5+.25*sin(t*5));hat.rotation.x=.06+near*.32;hat.rotation.z=.05*sin(t*1.7+1)
    if(far<130){const P=cloth.attributes.position;for(let i=0;i<P.count;i++){const u=still[i*3]/3;P.setZ(i,.36*u*sin(t*7-u*7+still[i*3+1]));P.setY(i,still[i*3+1]-.12*u*sin(t*3.5-u*4))}P.needsUpdate=true;cloth.computeVertexNormals()}
  })
+}
+
+// The short way past the trestle: a tunnel through the rock, deep in loose ore.
+export function stampMill({kit,scene,terrain,timber,stone,strata,soil,lanterns,glowing}){
+ const {mat,add,box,rod,lathe,cylinder,claim,paint,show}=kit,cut=layout.cuts[0],list=cut.path,edge=(p,s)=>s*(s>0?p.right:p.left),at=(p,o,h=0)=>[p.x-p.dz*o,layout.level(p,o,0,true)+h,p.z+p.dx*o]
+ // `line(p,t)` gives the place across and the height over the road, from t=0 to 1.
+ const ribbon=(a,b,cols,line,uv)=>{
+   const pos=[],tex=[],idx=[],W=cols+1
+   for(let i=a;i<=b;i++)for(let k=0;k<=cols;k++){const p=list[i],[o,h]=line(p,k/cols,i);pos.push(...at(p,o,h));tex.push(...uv(o,p.s,k/cols))}
+   for(let r=0;r<b-a;r++)for(let k=0;k<cols;k++){const q=r*W+k;idx.push(q,q+1,q+W+1,q,q+W+1,q+W)}
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(tex,2));g.setIndex(idx);g.computeVertexNormals();return g
+ }
+ const lap=layout.path.filter(p=>p.distance>cut.from-30&&p.distance<cut.to+30),beyond=(x,z)=>{let best=1e9,out=9;for(const q of lap){const d=(q.x-x)**2+(q.z-z)**2;if(d<best){best=d;const off=(z-q.z)*q.dx-(x-q.x)*q.dz;out=off>0?off-q.right:-off-q.left}}return out}
+ // Broken ore: dark stones with veins of gold and turquoise.
+ const ore=mat(0xffffff,{roughness:.85,map:paint(512,512,(c,w,h)=>{
+   c.fillStyle='#5e4032';c.fillRect(0,0,w,h);const rand=kit.rand
+   for(let i=0;i<420;i++){const x=rand()*w,y=rand()*h,r=7+rand()*17,a0=rand()*7,tone=i%19===0?'#e6b04a':i%31===0?'#5fc4bc':['#7d5742','#8d6650','#6d4a39','#9b745b'][i%4];for(const X of [x-w,x,x+w])for(const Y of [y-h,y,y+h])for(const [s,color,k] of [[1.14,'#3d2820b0',3],[1,tone,0],[.55,'#ffffff18',-2]]){c.fillStyle=color;c.beginPath();for(let j=0;j<7;j++){const a=a0+j*PI*2/7,R=r*s*(.82+.18*sin(j*2.3+i));c.lineTo(X+cos(a)*R,Y+k+sin(a)*R*.85)}c.fill()}}
+ })})
+ const a=max(2,cut.free[0]-10),b=min(list.length-3,cut.free[1]+10)
+ show(ribbon(a,b,16,(p,t)=>{const o=-p.left+t*(p.left+p.right),q=at(p,o),s=beyond(q[0],q[2]);return [o,s<-.25?-.12:s<.4?.02:.03+.05*sin(p.s*1.3+o*1.1)**2]},(o,d)=>[o/8,d/8]),ore,{cut:false})
+ const index=s=>list.findIndex(p=>p.s>=s),from=index(cave.from),to=index(cave.to)
+ // Logs along both edges, outside the rock.
+ for(const s of [-1,1])for(const [i,j] of layout.closed(list,s,.35)){
+   const post=k=>{const p=list[k],[x,y,z]=at(p,edge(p,s)+s*.4);add(new T.CylinderGeometry(.3,.34,3,12),timber[1],x,y+.4,z);add(new T.SphereGeometry(.31,14,8,0,7,0,PI/2).scale(1,.5,1),timber[0],x,y+1.9,z)}
+   for(const [m,n] of [[i,min(j,from+1)],[max(i,to-1),j]])if(n-m>2){const step=6;for(let k=m;k<n;k+=step){const e=min(n,k+step);post(k);for(const h of [.55,1.25]){const p=list[k],q=list[e];rod(timber[2],at(p,edge(p,s)+s*.4,h),at(q,edge(q,s)+s*.4,h),.24,.24,10)}}post(n)}
+ }
+ // Where the barrier of the lap ends.
+ for(const s of [-1,1])for(const [i,j] of layout.closed(layout.path,s,.4))for(const k of [i,j]){if(k<=0||k>=layout.path.length-1)continue;const p=layout.path[k],o=edge(p,s)+s*.6,x=p.x-p.dz*o,z=p.z+p.dx*o,y=level(p,edge(p,s));add(new T.CylinderGeometry(.55,.6,3.2,16),timber[0],x,y+.7,z);add(new T.TorusGeometry(.58,.1,8,20).rotateX(PI/2),kit.iron??=mat(0x3a3438,{roughness:.5,metalness:.4}),x,y+1.7,z);add(new T.SphereGeometry(.56,18,10,0,7,0,PI/2).scale(1,.5,1),timber[2],x,y+2.3,z)}
+ // The rock: a smooth vault inside, layered cliffs outside, closed at both mouths.
+ const K=26,pow=(v,k)=>Math.sign(v)*abs(v)**k,inside=(p,k)=>{const a=PI*(1-k/K),W=p.right+.42;return [cos(a)<0?-W*abs(cos(a))**.42:W*abs(cos(a))**.42,-.5+8.9*sin(a)**.62*(1+.035*sin(p.s*.9+k*1.7))]}
+ const outside=(p,k)=>{const a=PI*(1-k/K),side=cos(a),wide=side>0?9.2:14,end=1-.16*(1-ease(min(p.s-cave.from,cave.to-p.s)/7)),o=pow(side,.34)*wide*end*(1+.05*sin(p.s*.42+k)+.03*sin(p.s*1.1+k*2)),h=min(15,(16.4+.8*sin(p.s*.23))*end*sin(a)**.3);const x=p.x-p.dz*o,z=p.z+p.dx*o;return [o,k===0||k===K?terrain(x,z)-2-layout.level(p,o,0,true):h-(sin(a)<.12?1.5:0)]}
+ const vault=[],shell=[]
+ const sheet=(ring,flip,out)=>{const pos=[],uv=[],idx=[],W=K+1;for(let i=from,r=0;;i=min(to,i+4),r++){const p=list[i];for(let k=0;k<=K;k++){const [o,h]=ring(p,k),[x,y,z]=at(p,o,h);pos.push(x,y,z);uv.push((p.s+abs(o)*.6)/64,y/HIGH)}if(i===to){for(let q=0;q<r;q++)for(let k=0;k<K;k++){const e=q*W+k;flip?idx.push(e,e+1,e+W+1,e,e+W+1,e+W):idx.push(e,e+W+1,e+1,e,e+W,e+W+1)}break}}
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();out.push(g)}
+ sheet(inside,true,vault);sheet(outside,false,shell)
+ for(const i of [from,to]){const p=list[i],pos=[],uv=[],idx=[];for(let k=0;k<=K;k++)for(let r=0;r<=4;r++){const u=inside(p,k),v=outside(p,k),t=r/4,o=r===4?v[0]:u[0]+(v[0]-u[0])*t,h=r===4?v[1]:u[1]+(v[1]-u[1])*t,push=r%4?(i===from?-1:1)*1.5*sin(PI*t)*(1+.3*sin(k*1.9)):0,[x,y,z]=at(p,o,h);pos.push(x+p.dx*push,y,z+p.dz*push);uv.push(o/64,y/HIGH)}
+   for(let k=0;k<K;k++)for(let r=0;r<4;r++){const e=k*5+r;i===from?idx.push(e,e+1,e+6,e,e+6,e+5):idx.push(e,e+6,e+1,e,e+5,e+6)}
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();shell.push(g)}
+ const dark=mat(0xe0a488,{map:strata,roughness:.95,side:T.DoubleSide,emissive:0xa8704a,emissiveMap:strata,emissiveIntensity:.3})
+ for(const g of vault){const o=new T.Mesh(g,dark);o.castShadow=o.receiveShadow=true;scene.add(o)}
+ {const o=new T.Mesh(toCreasedNormals(mergeGeometries(shell),.7),stone);o.castShadow=o.receiveShadow=true;scene.add(o)}
+ // Frames of timber inside with a lantern on each, and a sign over the way in.
+ const frames=[from+1,to-1];for(let s=cave.from+8;s<cave.to-4;s+=9)frames.push(index(s))
+ for(const i of frames){
+   const p=list[i],yaw=atan2(-p.dx,-p.dz),big=i===from+1||i===to-1,W=p.right+.1,T0=big?7.2:6.7
+   for(const s of [-1,1]){const [x,y,z]=at(p,s*W);box(timber[0],x,y+T0/2-.3,z,.62,T0+.6,.7,.06,0,yaw);const e=at(p,s*(W-.2),T0-1.9),f=at(p,s*(W-2),T0-.2);rod(timber[1],e,f,.2,.2,8)}
+   const [x,y,z]=at(p,0,T0);box(timber[1],x,y,z,W*2+1.5,.75,.8,.06,0,yaw)
+   if(!big)for(const s of [-1,1]){const [u,v,w]=at(p,s*(W-1.35),T0-1.3);rod(kit.iron,[u,v+.6,w],[u,v+1.1,w],.05,.05,6);lathe(glowing(),[[0,-.6],[.32,-.55],[.38,0],[.32,.42],[0,.46]],u,v,w,12);lathe(timber[1],[[0,.8],[.42,.6],[.46,.45],[0,.45]],u,v,w,10);lanterns.push([u,v,w,.7])}
+ }
+ {
+   const p=list[from],yaw=atan2(-p.dx,-p.dz),[x,y,z]=at(p,0,8.7),face=mat(0xffffff,{roughness:.7,map:paint(1024,256,(c,w,h)=>{c.fillStyle='#f2b233';c.fillRect(0,0,w,h);c.strokeStyle='#1f2226';c.lineWidth=16;c.strokeRect(14,14,w-28,h-28);c.fillStyle='#1f2226';c.textAlign='center';c.textBaseline='middle';c.font='800 128px B, sans-serif';c.fillText('STAMP MILL',w/2+70,h/2+8,700);c.beginPath();for(const [u,v] of [[150,34],[72,142],[122,142],[104,222],[186,108],[136,108]])c.lineTo(u+10,v);c.fill()})})
+   box(timber[2],x-p.dx*1.9,y,z-p.dz*1.9,8,2.3,.3,.08,0,yaw);add(new T.PlaneGeometry(7.7,1.95),face,x-p.dx*2.07,y,z-p.dz*2.07,0,yaw)
+   for(const s of [-1,1])rod(timber[0],at(p,s*3,7),[x-p.dx*1.7-p.dz*s*3,y-.6,z-p.dz*1.7+p.dx*s*3],.2,.2,8)
+ }
+ // Crystals in the walls, above the cars, and one lamp each side of the way in.
+ for(let n=0,s=cave.from+4;s<cave.to-3;s+=3,n++){
+   const p=list[index(s)],side=n%2?1:-1,o=side*(p.right+.35),h=3.7+1.5*sin(n*2.1)**2,color=n%3?(kit.teal??=mat(0x54d8cc,{roughness:.3,emissive:0x1f8f88,emissiveIntensity:.6})):(kit.gold??=mat(0xe0a03c,{roughness:.4,emissive:0x8a5210,emissiveIntensity:.5}))
+   {const [x,y,z]=at(p,o+side*.1,h);add(new T.SphereGeometry(.75,14,10).scale(.3,.62,1.7),kit.lode??=mat(0xa04a38,{roughness:.9}),x,y,z)}
+   for(let k=0;k<5;k++){const [x,y,z]=at(p,o,h+.3*sin(k*2.4)*(k>0)),size=k?.5+.14*sin(k*3+n):.95,g=new T.CylinderGeometry(.02,.24*size+.06,1.5*size,6).translate(0,.6*size,0).rotateX((k-2)*.3).rotateZ(side*(1.05+.3*sin(k*4)));add(g,color,x,y,z+(k?(k-2.5)*.42:0),0,atan2(-p.dx,-p.dz))}
+ }
+ for(const s of [-1,1]){const p=list[from-1],[x,y,z]=at(p,s*(p.right+.75),5.1);lathe(glowing(),[[0,-.6],[.32,-.55],[.38,0],[.32,.42],[0,.46]],x-p.dx,y,z-p.dz,12);lathe(timber[1],[[0,.8],[.42,.6],[.46,.45],[0,.45]],x-p.dx,y,z-p.dz,10);rod(timber[1],[x-p.dx*1.2,y+.8,z-p.dz*1.2],[x+p.dx*.6,y+.8,z+p.dz*.6],.12,.12,8);lanterns.push([x-p.dx,y,z-p.dz,.9])}
+ // Heaps of ore before the mouth and behind.
+ for(const [i,s] of [[from-6,1],[to+6,-1],[to+5,1]]){const p=list[clamp(i,0,list.length-1)],o=edge(p,s)+s*3,x=p.x-p.dz*o,z=p.z+p.dx*o,y=terrain(x,z);if(layout.near(x,z)&&beyond(x,z)<2.5)continue;for(let k=0;k<16;k++){const a=k*2.4,r=1.9*Math.sqrt(k/16);add(new T.IcosahedronGeometry(.62+.2*sin(k*3),0).rotateX(k).rotateY(k*2),k%4?(kit.gold??=mat(0xe0a03c,{roughness:.45})):(kit.teal??=mat(0x54d8cc,{roughness:.35})),x+cos(a)*r,y+.25+(1-r/2)*1.1,z+sin(a)*r)}claim(x,z,2.4)}
+ for(let i=a;i<b;i+=8)claim(list[i].x,list[i].z,i>from&&i<to?9:5)
+}
+// Three iron stamps in a row across the tunnel. They shiver, drop, and are wound up again.
+export const stamps=({kit,spray})=>{
+ const {mat,add}=kit
+ return parent=>{
+   const o=new T.Group(),iron=mat(0x4a4348),bright=mat(0x9d9698),brass=mat(0xd9a441),red=mat(0xb93a2a),R=(w,h,d,r=.08)=>new RoundedBoxGeometry(w,h,d,3,r)
+   const group=[-1,0,1].map(k=>{const m=bake(kit.piece(()=>{
+     add(R(3,.5,2.2,.12),bright,0,.25,0);add(R(2.7,1.3,1.95,.16),red,0,1.1,0);for(const s of [-1,1]){add(R(.12,1.36,2.02,.04),iron,s*.9,1.1,0);for(const u of [-.7,.7])add(new T.SphereGeometry(.09,10,8),brass,s*1.37,1.45,u)}
+     add(new T.CylinderGeometry(.62,.8,.5,24),iron,0,1.95,0);add(new T.CylinderGeometry(.3,.3,7,18),bright,0,5.4,0);add(new T.CylinderGeometry(.55,.55,.35,20),brass,0,4.2,0)
+   }),{roughness:.42,metalness:.45});m.position.z=k*2.35;o.add(m);return m})
+   // The plate they fall on, striped yellow and black, flush with the road.
+   const plate=new T.Mesh(new T.PlaneGeometry(3.6,7.2).rotateX(-PI/2),mat(0xffffff,{roughness:.6,metalness:.2,polygonOffset:true,polygonOffsetFactor:-2,map:kit.paint(256,512,(c,w,h)=>{c.fillStyle='#5a5256';c.fillRect(0,0,w,h);c.save();c.beginPath();c.rect(0,0,w,h);c.rect(w-34,34,68-w,h-68);c.clip();for(let y=-w;y<h+w;y+=64){c.fillStyle='#f2b233';c.beginPath();c.moveTo(0,y);c.lineTo(w,y-w);c.lineTo(w,y-w+32);c.lineTo(0,y+32);c.fill()}c.restore()})}))
+   plate.position.y=.1;plate.receiveShadow=true;const lamp=new T.Mesh(new T.SphereGeometry(.34,18,12),mat(0x5a120a,{emissive:0xff2a12,emissiveIntensity:0,roughness:.3})),dust=spray(18,{color:0xd9b48a,opacity:.5});lamp.position.set(1.8,6.1,0);o.add(plate,lamp,dust.mesh);parent.add(o)
+   return Object.assign(o,{go(t,side,pace,at){
+     const down=at.here?ease(at.burst/.1)*(1-ease((at.burst-.55)/.45)):0,warn=at.here?0:at.warn
+     group.forEach((m,i)=>{m.position.y=.12+4.9*(1-down)+(warn?.3*warn+.06*sin(t*46+i*2):0)})
+     lamp.material.emissiveIntensity=at.here?3:warn>0&&Math.floor(t*8)%2?3:.1
+     dust.each((i,put)=>{const f=at.here?at.burst:1,a=i*2.4;put(cos(a)*(1.6+2.4*f),.2+.9*f,sin(a)*(2.6+1.4*f),.8+1.8*f,at.here&&f>.08?.8*(1-f):0)})
+   }})
+ }
 }
