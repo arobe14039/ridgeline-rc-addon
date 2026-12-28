@@ -86,8 +86,10 @@ export function createCrowd(){
    }
  }
  return {
-   update(rigs,eye,level){
+   // `own` is always whole. Only its bolts and brackets cast no shadow of their own.
+   update(rigs,eye,level,own=null){
      clock++;until=performance.now()+3
+     if(own)apply(own,0,level)
      for(const rig of rigs){
        const at=rig.proxy?.p??rig.p.position
        apply(rig,hypot(at.x-eye.x,at.y-eye.y,at.z-eye.z),level)

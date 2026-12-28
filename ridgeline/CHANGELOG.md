@@ -1,10 +1,15 @@
 # Changelog
 
-## 1.140.1
+## 1.141.1
 
-**The Kitchen is lighter to draw.**
+- The winch anchors on every course are drawn together instead of one by one, which saves up to 26 draws in the Kitchen.
 
-- The room around the counter and the winch anchors on every course are drawn in far fewer steps: about 30 percent fewer in the Kitchen's busiest view on Low, and over 20 percent fewer on Medium. It looks the same.
+## 1.141.0
+
+**Races ask less of the processor.**
+
+- The rooms and the rally start are now drawn in fewer, larger pieces. In a Kitchen Grand Prix with eight cars the course takes about half as many separate draws, which helps phones, TVs and older laptops most.
+- Everything looks the same.
 
 ## 1.140.0
 
