@@ -155,7 +155,7 @@ export function tableHeight(x,z){
 export const standing=[
  ['candle',88,1,.4,1],['cook',103.5,2,.35,1],['pasta',92.5,12.5,.5,1],['basil',150.5,42.6,.2,1],['tomatoes',113,42.6,.3,1],['mozzarella',124.5,45,0,1],['cruet',137.5,43.6,.8,1],
  ['mill',133.5,70.6,0,1],['salt',126.4,72.6,.6,1],['bread',110.5,69.6,.12,1],['parmesan',97,70.2,.4,1],['garlic',89.5,69.4,1,1],['garlic',86.6,71.8,2.6,.8],
- ['napkin',84.5,-27.6,0,1],['napkin',120,-28,0,1],['tomatoes',157,-24,1.2,.8],['garlic',101.8,40.8,.4,.9],['basil',64.6,95,2,.8],['salt',156.4,94.8,0,.8]
+ ['napkin',84.5,-27.6,0,1],['napkin',120,-28,0,1],['tomatoes',157,-24,1.2,.8],['garlic',101.8,40.8,.4,.9],['salt',156.4,94.8,0,.8]
 ]
 export const chairs=[[92,-47,0],[136,-47,0],[177,8,-PI/2],[177,62,-PI/2],[88,114,PI],[132,114,PI]]
 // Two forks hold up the banner over the line.
@@ -173,7 +173,7 @@ export const tourStart={x:tourPath[0].x,z:tourPath[0].z+3,a:0}
 export const tourStarts=[['Pizza Run start',tourStart],...[['Rolling Pins',84],['Lasagne Leap',203],['Grater Tunnel',278]].map(([name,at])=>{const {x,z,turn}=beside(at);return [name,{x,z,a:turn}]})]
 export const dinnerPlaces=[
  ['Pizza Run',71,56,'Dinner table'],['Cheese Drop',...['x','z'].map(k=>beside(31)[k]),'Jump'],['Rolling Pins',108,-16,'Rhythm'],['The Big Pizza',pizza.x,pizza.z,'Drift turn'],
- ['Lasagne Leap',...['x','z'].map(k=>beside(220)[k]),'Double'],['Grater Tunnel',grater.x,grater.z,'Narrow'],['Menu Bend',149,84,'Banked turn'],['Candle Corner',88,4,'Landmark']
+ ['Lasagne Leap',...['x','z'].map(k=>beside(220)[k]),'Double'],['Grater Tunnel',grater.x,grater.z,'Narrow'],['Menu Bend',149,84,'Banked turn'],['Candle Corner',82,7,'Landmark']
 ].map(p=>[p[0],round(p[1]*10)/10,round(p[2]*10)/10,p[3]])
 export const dinnerRegion=(x,z)=>dinnerPlaces.reduce((a,b)=>hypot(a[1]-x,a[2]-z)<hypot(b[1]-x,b[2]-z)?a:b)
 const onRoad=(x,z)=>abs(tourAt(x,z)?.off??99)<ROAD.half

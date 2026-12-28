@@ -7,7 +7,7 @@ import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/R
 import {mergeGeometries,mergeVertices,toCreasedNormals} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {loft} from './loft.js'
 const {PI,sin,cos,min,max,hypot,abs,floor}=Math,V=T.Vector3
-export const ink={cream:0xf4e6c8,white:0xf6f0e4,red:0xc9402b,deep:0x8f2a1f,tomato:0xd9432a,green:0x5f8f3c,leaf:0x4f8a3a,pale:0x86ad52,basil:0x3f7a35,straw:0xd9a95c,reed:0xb27f3c,bottle:0x2f5a3c,
+export const ink={cream:0xf4e6c8,white:0xf6f0e4,red:0xc9402b,deep:0x8f2a1f,tomato:0xd9432a,green:0x5f8f3c,leaf:0x5c9c42,pale:0x86ad52,basil:0x4f9440,straw:0xd9a95c,reed:0xb27f3c,bottle:0x2f5a3c,
  wax:0xf2e2bd,walnut:0x7a4a28,oak:0xc58b4c,honey:0xe0a95f,steel:0xb9bec6,brass:0xd9a441,teal:0x2f7f7a,navy:0x2c4a6e,terracotta:0xc06a3f,clay:0x9c4f2c,crust:0xcf8a3c,toast:0xa8602a,crumb:0xf0d39a,pasta:0xf0c869,noodle:0xdfae49,
  sauce:0xc23a1e,meat:0x7d4326,cheese:0xf3c545,rind:0xd8962c,garlic:0xf1e6d6,lilac:0xb79ab8,oil:0xe0b33a,dark:0x35303c,skin:0xe9b98c,blush:0xdf8f6e}
 
@@ -37,7 +37,7 @@ export function bench(){
    for(let i=0;i<N;i++)for(let j=0;j<2*K;j++){const a=i*(2*K+1)+j,b=a+2*K+1;index.push(a,b,a+1,a+1,b,b+1)}
    const top=new T.BufferGeometry();top.setAttribute('position',new T.Float32BufferAttribute(pos,3));top.setIndex(index);top.computeVertexNormals()
    const under=top.clone();under.setIndex(index.map((_,i)=>index[i-i%3+2-i%3]));under.computeVertexNormals();under.translate(0,-.02,0)
-   const o={rx,ry,rz,gloss,tint:(a,b,c)=>.82+.3*c/l+.12*(abs(a)<.02*w?1:0)};put(top,color,x,y,z,o);put(under,color,x,y,z,{...o,tint:()=>.72})
+   const o={rx,ry,rz,gloss,tint:(a,b,c)=>1.02+.42*c/l+.2*(abs(a)<.02*w?1:0)};put(top,color,x,y,z,o);put(under,color,x,y,z,{...o,tint:()=>.95})
  }
  const at=(x,y,z,turn,make,k=1)=>{const old=base;base=new T.Matrix4().compose(new V(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(0,turn,0)),new V(k,k,k));if(old)base.premultiply(old);make();base=old}
  // Darker and cooler toward the table and on undersides.
@@ -51,6 +51,41 @@ export function bench(){
  }
  return {put,box,turned,ball,tube,ring,leaf,at,list,finish}
 }
+// For the graphics card: equal corners once, in 28 bytes instead of 40 each. The
+// gloss goes along as the fourth part of the color.
+export function slim(g){
+ const {position:P,normal:N,color:C,gloss:S}=g.attributes,ix=g.index?.array,n=ix?.length??P.count
+ const size=1<<Math.ceil(Math.log2(P.count*2)),table=new Int32Array(size).fill(-1),from=new Uint32Array(P.count),keys=new Int32Array(P.count*10),index=new Uint32Array(n),key=new Int32Array(10)
+ const p=P.array,q=N.array,c=C.array,s=S.array,seen=new Int32Array(P.count).fill(-1);let used=0
+ for(let i=0;i<n;i++){
+   const v=ix?ix[i]:i
+   if(seen[v]<0){
+     let h=17
+     for(let k=0;k<3;k++){key[k]=Math.round(p[v*3+k]*1000);key[k+3]=Math.round(q[v*3+k]*120);key[k+6]=Math.round(c[v*3+k]*250)}
+     key[9]=Math.round(s[v]*100)
+     for(let k=0;k<10;k++)h=Math.imul(h^key[k],0x9E3779B1),h^=h>>>15
+     h&=size-1
+     search:for(;;h=(h+1)&size-1){
+       const o=table[h]
+       if(o<0){table[h]=used;from[used]=v;keys.set(key,used*10);seen[v]=used++;break}
+       for(let k=0;k<10;k++)if(keys[o*10+k]!==key[k])continue search
+       seen[v]=o;break
+     }
+   }
+   index[i]=seen[v]
+ }
+ const pos=new Float32Array(used*3),nor=new Int16Array(used*4),col=new Uint16Array(used*4),short=v=>Math.round(min(1,max(0,v))*65535)
+ for(let i=0;i<used;i++){
+   const v=from[i]
+   for(let k=0;k<3;k++){pos[i*3+k]=p[v*3+k];nor[i*4+k]=Math.round(min(1,max(-1,q[v*3+k]))*32767);col[i*4+k]=short(c[v*3+k])}
+   col[i*4+3]=short(s[v])
+ }
+ const o=new T.BufferGeometry()
+ o.setAttribute('position',new T.BufferAttribute(pos,3));o.setAttribute('normal',new T.BufferAttribute(nor,4,true));o.setAttribute('color',new T.BufferAttribute(col,4,true))
+ o.setIndex(new T.BufferAttribute(used<65536?Uint16Array.from(index):index,1));return o
+}
+// One skin without a seam, for shapes that were pushed out of round.
+const skin=g=>{g.deleteAttribute('uv');g.deleteAttribute('normal');const h=mergeVertices(g,1e-3);h.computeVertexNormals();return h}
 const around=(n,f)=>{for(let i=0;i<n;i++)f(i*2*PI/n,i)}
 
 // ---- Models -------------------------------------------------------------------------------
@@ -62,9 +97,9 @@ export const dishes={
    const radius=y=>{for(let i=1;i<body.length;i++)if(y<=body[i][1]){const [a,p]=body[i-1],[b,q]=body[i],t=(y-p)/(q-p);return a+(b-a)*t}return 2}
    // Plaited: every round goes over and under twenty stakes.
    for(let k=0;k<17;k++){
-     const y=.5+k*.36,r=radius(y),g=new T.TorusGeometry(r,.2,8,80).rotateX(PI/2),p=g.attributes.position
+     const y=.5+k*.36,r=radius(y),g=new T.TorusGeometry(r,.2,6,64).rotateX(PI/2),p=g.attributes.position
      for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),a=Math.atan2(z,x),w=1+.028*cos(a*20+k*PI);p.setX(i,x*w);p.setZ(i,z*w)}
-     g.computeVertexNormals();put(g,k%4===3?ink.reed:ink.straw,0,y,0,{gloss:.12,tint:(x,_,z)=>.9+.12*cos(Math.atan2(z,x)*20+k*PI)})
+     put(skin(g),k%4===3?ink.reed:ink.straw,0,y,0,{gloss:.12,tint:(x,_,z)=>.9+.12*cos(Math.atan2(z,x)*20+k*PI)})
    }
    ring(ink.red,0,4.75,0,3.42,.13,{gloss:.2});ring(ink.reed,0,6.6,0,1.98,.24,{gloss:.1})
    for(const s of [-1,1])tube(ink.reed,[[s*3.5,3.4,0],[s*4.35,4.6,0],[s*3.9,6.3,0],[s*2.2,7,0],[s*1.5,7.1,0]],.17,{gloss:.1})
@@ -98,7 +133,7 @@ export const dishes={
    for(let i=0;i<46;i++){
      const a=i*2.399,h=i/46,r=(3.5-1.9*h)*(.75+.25*sin(i*1.7)),pts=[]
      for(let k=0;k<9;k++){const b=a+k*.62*(i%2?1:-1),w=1+.13*sin(k*2.1+i);pts.push([r*w*cos(b)+.5*sin(i*3.1),1.25+h*2.0+.22*sin(k*1.9+i*2.7)-.05*r,r*w*sin(b)+.5*cos(i*1.9)])}
-     tube(i%3?ink.pasta:ink.noodle,pts,.155,{gloss:.55,n:7,steps:34})
+     tube(i%3?ink.pasta:ink.noodle,pts,.155,{gloss:.55,n:6,steps:28})
    }
    ball(ink.pasta,0,1.2,0,3.3,.62,1,{gloss:.4});ball(ink.sauce,.1,2.72,0,1.95,.42,.92,{gloss:.75,n:[36,18]});around(6,(a,i)=>ball(ink.sauce,1.75*cos(a+.3),2.45,1.65*sin(a+.3),.62+.1*sin(i*3),.5,.9,{gloss:.75}))
    for(const [x,z,r,y] of [[.95,.7,.95,3.6],[-1.05,.55,.9,3.5],[.05,-1.05,.98,3.62]])ball(ink.meat,x,y,z,r,.95,1,{gloss:.45,tint:(a,b,c)=>.9+.22*sin(a*7+b*3)*sin(c*6+1)*sin(b*8)})
@@ -119,7 +154,7 @@ export const dishes={
    for(const [i,[x,z,r]] of spots.entries()){
      const g=new T.SphereGeometry(r,44,28),p=g.attributes.position
      for(let k=0;k<p.count;k++){const a=Math.atan2(p.getZ(k),p.getX(k)),y=p.getY(k)/r,w=1+.028*cos(a*6+i)*(1-y*y);p.setXYZ(k,p.getX(k)*w,p.getY(k)*.86-(y>.6?(y-.6)*.45*r:0),p.getZ(k)*w)}
-     g.computeVertexNormals();put(g,i===3?0xe56a2c:ink.tomato,x,r*.84,z,{gloss:.9,ry:i*1.3})
+     put(skin(g),i===3?0xe56a2c:ink.tomato,x,r*.84,z,{gloss:.9,ry:i*1.3})
      around(6,a=>leaf(ink.leaf,x,r*1.5,z,r*.72,r*.15,{ry:a+i,rx:-.06,bend:-.35,cup:.5}));tube(ink.green,[[x,r*1.42,z],[x*.93,r*1.42+.5,z*.93],[x*.6,2.9+.2*i,z*.6]],.11,{gloss:.3,n:8})
    }
    tube(ink.green,[[-2.4,3.05,-2.6],[-1.2,2.95,-.4],[.7,3.1,.3],[1.7,3.3,1.6],[2.2,3.9,2.2]],.17,{gloss:.3,n:10})
@@ -148,7 +183,7 @@ export const dishes={
  garlic({put,tube,ball}){
    const g=new T.LatheGeometry([[0,.1],[.7,0],[1.25,.35],[1.42,.95],[1.2,1.55],[.6,2.0],[.26,2.4],[.2,2.9]].map(p=>new T.Vector2(...p)),60),p=g.attributes.position
    for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i)),w=1+.085*abs(cos(a*4.5))-.05;p.setX(i,p.getX(i)*w);p.setZ(i,p.getZ(i)*w)}
-   g.computeVertexNormals();put(g,ink.garlic,0,0,0,{gloss:.35,tint:(x,y,z)=>new T.Color(ink.garlic).lerp(new T.Color(ink.lilac),.38*max(0,sin(Math.atan2(z,x)*18))*(y<2?1:.2))});tube(ink.crumb,[[0,2.8,0],[.06,3.2,.02],[.2,3.6,.08]],.17,{gloss:.1,n:10});ball(ink.crumb,.22,3.62,.09,.18,.6,1,{gloss:.1})
+   put(skin(g),ink.garlic,0,0,0,{gloss:.35,tint:(x,y,z)=>new T.Color(ink.garlic).lerp(new T.Color(ink.lilac),.38*max(0,sin(Math.atan2(z,x)*18))*(y<2?1:.2))});tube(ink.crumb,[[0,2.8,0],[.06,3.2,.02],[.2,3.6,.08]],.17,{gloss:.1,n:10});ball(ink.crumb,.22,3.62,.09,.18,.6,1,{gloss:.1})
  },
  // A folded cloth fan in a wooden ring.
  napkin({put,ring,turned}){
@@ -161,7 +196,7 @@ export const dishes={
  bread({put,tube,ball,box}){
    // An oval basket: rounds of willow over and under its stakes.
    const X=5.6,Z=3.1
-   for(let k=0;k<8;k++){const y=.22+k*.33,w=.86+.016*k;tube(k%3===2?ink.reed:ink.straw,Array.from({length:44},(_,i)=>{const a=i/44*2*PI,o=1+.022*cos(i*PI/2*2+k*PI);return [X*w*o*cos(a),y,Z*w*o*sin(a)]}),.2,{closed:true,steps:132,n:8,gloss:.12})}
+   for(let k=0;k<8;k++){const y=.22+k*.33,w=.86+.016*k;tube(k%3===2?ink.reed:ink.straw,Array.from({length:44},(_,i)=>{const a=i/44*2*PI,o=1+.022*cos(i*PI/2*2+k*PI);return [X*w*o*cos(a),y,Z*w*o*sin(a)]}),.2,{closed:true,steps:96,n:6,gloss:.12})}
    around(22,a=>tube(ink.reed,[[X*.84*cos(a),.05,Z*.84*sin(a)],[X*.93*cos(a),1.4,Z*.93*sin(a)],[X*.98*cos(a),2.75,Z*.98*sin(a)]],.13,{gloss:.12,n:7,steps:6}));tube(ink.reed,Array.from({length:32},(_,i)=>{const a=i/32*2*PI;return [X*.985*cos(a),2.85+.04*sin(i*4),Z*.985*sin(a)]}),.3,{closed:true,steps:96,n:9,gloss:.12})
    put(new T.CylinderGeometry(1,1,.3,48).scale(X*.85,1,Z*.85),ink.reed,0,.2,0,{gloss:.1})
    // Cloth under the bread, its corners over the rim.

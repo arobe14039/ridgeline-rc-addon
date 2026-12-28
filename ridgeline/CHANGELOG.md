@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.200.0
+
+**The Kitchen gets a dinner table, with a new time trials track: the Pizza Run.**
+
+- Drive off the east side of the counter onto a table laid for dinner, under three red lamps. There is a big pizza, spaghetti with meatballs, a candle in a straw bottle that really burns, a wooden cook who tosses dough, and much more to drive around. Rigatoni, olives and cherry tomatoes roll away when you bump them.
+- The Pizza Run is about a fifth longer than the Kitchen Cup and wide enough for the faster trucks. It jumps off a slab of cheese, rolls over rolling pins, leaps two lasagnes and dives through a cheese grater.
+- It has its own best times, ghosts, leaderboard, pin and starting points in the Drive menu.
+- The Kitchen Cup, the trials and all saved times stay as they were.
+- The Kitchen's scenery shares its corners now, so the bigger map needs little more memory.
+
 ## 1.199.1
 
 - Groundwork for larger maps: offroad trials can now use conveyor belts,

@@ -3,9 +3,9 @@
 // that stands around them. The shapes of the small things are in trattoria.js.
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import {mergeGeometries,toCreasedNormals} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
+import {mergeGeometries,mergeVertices,toCreasedNormals} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {grain,planks} from './surface.js'
-import {bench,dish,ink} from './trattoria.js'
+import {bench,dish,ink,slim} from './trattoria.js'
 import {table,tourPath,tourLength,beside,roadHeight,tableHeight,cheese,rollers,piles,grater,pizza,toppings,standing,chairs,gantry,ROAD} from './pizzeria.js'
 const {PI,sin,cos,abs,min,max,hypot,floor,round,sqrt,atan2}=Math,V=T.Vector3
 const CLOTH={x0:62.8,z0:-24.6,tile:8},LIFT=.016,FLOOR=-28
@@ -18,7 +18,7 @@ export function glazed(mat,lamplit){
  const m=lamplit(grain(mat(0xffffff,{vertexColors:true,roughness:.5}),{scale:3.2,tone:.09,bump:.01,gloss:.14})),before=m.onBeforeCompile,key=m.customProgramCacheKey()
  m.onBeforeCompile=(s,gl)=>{
    before.call(m,s,gl)
-   s.vertexShader='attribute float gloss;varying float glossy;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nglossy=gloss;')
+   s.vertexShader='varying float glossy;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nglossy=color.a;')
    s.fragmentShader='varying float glossy;\n'+s.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+.42-.72*glossy,.12,1.);')
  }
  m.customProgramCacheKey=()=>'glazed'+key
@@ -26,7 +26,7 @@ export function glazed(mat,lamplit){
 }
 // Loose things of the table, for debris.js: each is one shape.
 export function morsels({add,clay}){
- const once=make=>{let g=null;return spec=>{g??=(b=>{make(b);return b.finish({ground:.5,deep:.2})})(bench());add(g.clone(),clay,0,0,0)}}
+ const once=make=>{let g=null;return spec=>{g??=(b=>{make(b);return slim(b.finish({ground:.5,deep:.2,weld:false}))})(bench());add(g.clone(),clay,0,0,0)}}
  const tubeOf=b=>{
    // Rigatoni: open, ridged all round and cut straight.
    const n=48,pos=[],index=[],ring=(r,y,ridge)=>{for(let i=0;i<=n;i++){const a=i/n*2*PI,w=r+(ridge?.035*cos(a*12):0);pos.push(w*cos(a),y,w*sin(a))}},rows=[[.38,-1.2],[.52,-1.22,1],[.55,-1.12,1],[.55,1.12,1],[.52,1.22,1],[.38,1.2],[.38,-1.2]]
@@ -60,7 +60,7 @@ export function setTable({scene,mat,paint,rand,add,shade,lamplit,clay}){
    for(const s of [-1,1])b.box(c,mx,-3.4,mz+s*(D/2-4),W-10,3.8,1.6,.3,{gloss:.4});b.box(c,table.x1-4,-3.4,mz,1.6,3.8,D-10,.3,{gloss:.4})
    for(const x of [table.x0+6,table.x1-5])for(const z of [table.z0+5,table.z1-5])b.turned(c,[[0,FLOOR],[1.5,FLOOR],[1.9,FLOOR+1.2],[1.3,FLOOR+3],[1.7,FLOOR+8],[2.4,-9],[2.0,-7.4],[2.7,-6.6],[2.7,-1.6],[0,-1.6]],x,0,z,{gloss:.4,n:28})
    for(const [x,z,turn] of chairs)b.at(x,0,z,turn,()=>b.list.push(dish('chair').clone().toNonIndexed().rotateY(turn).translate(x,0,z)))
-   add(b.finish({deep:0}),clay,0,0,0)
+   add(slim(b.finish({deep:0,weld:false})),clay,0,0,0)
  }
 
  // ---- Cloth -----------------------------------------------------------------------------
@@ -104,7 +104,7 @@ export function setTable({scene,mat,paint,rand,add,shade,lamplit,clay}){
    c.fillStyle='#3b4a52';c.fillRect(U(-inner),0,U(inner)-U(-inner),h)
    c.save();c.beginPath();c.rect(U(-inner),0,U(inner)-U(-inner),h);c.clip()
    // Wiped many times: long pale smears, and dark lanes where the wheels go.
-   for(let i=0;i<46;i++)for(const s of [-h,0,h]){const x=U((i*.618%1-.5)*2*inner),y=i*.37%1*h,g=c.createLinearGradient(x,y-150,x,y+150);g.addColorStop(0,'#dfe8e400');g.addColorStop(.5,'#dfe8e412');g.addColorStop(1,'#dfe8e400');c.fillStyle=g;c.fillRect(x-14-i%5*6,y-150+s,28+i%5*12,300)}
+   for(let i=0;i<46;i++)for(const s of [-h,0,h]){const x=U((i*.618%1-.5)*2*inner),y=i*.37%1*h,g=c.createLinearGradient(x,y-150,x,y+150);g.addColorStop(0,'#dfe8e400');g.addColorStop(.5,'#dfe8e412');g.addColorStop(1,'#dfe8e400');c.fillStyle=g;c.save();c.translate(0,s);c.fillRect(x-14-i%5*6,y-150,28+i%5*12,300);c.restore()}
    for(const o of [-1.7,1.7]){const g=c.createLinearGradient(U(o-1),0,U(o+1),0);g.addColorStop(0,'#1c262c00');g.addColorStop(.5,'#1c262c66');g.addColorStop(1,'#1c262c00');c.fillStyle=g;c.fillRect(U(o-1),0,2*px,h)}
    for(let i=0;i<9000;i++){c.fillStyle=rand()<.5?'#ffffff10':'#10181c18';c.fillRect(rand()*w,rand()*h,1.5,2+rand()*3)}
    const chalk=(color,width,draw)=>{for(let k=0;k<3;k++){c.strokeStyle=color;c.globalAlpha=.42;c.lineWidth=width*(1-.2*k);c.lineCap='round';c.lineJoin='round';c.setLineDash(k?[13,2,6,1]:[]);c.save();c.translate((k-1)*1.4,(k-1)*1.1);c.beginPath();draw();c.stroke();c.restore()}c.setLineDash([]);c.globalAlpha=1}
@@ -135,10 +135,10 @@ export function setTable({scene,mat,paint,rand,add,shade,lamplit,clay}){
  })
  const signs=mat(0xffffff,{map:sign,roughness:.9}),pennon=new T.Group(),half=gantry.out-1.25
  {
-   const face=side=>{const g=new T.PlaneGeometry(2*half,3.6,24,3),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,.03+.0*i+side*.16*sin((p.getX(i)*side+half)*1.1));g.computeVertexNormals();return side>0?g:g.rotateY(PI)}
+   const face=side=>{const g=new T.PlaneGeometry(2*half,3.6,28,6),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,.025+side*.2*cos(p.getY(i)/3.6*PI)**2*sin((p.getX(i)*side+half)*1.1));g.computeVertexNormals();return side>0?g:g.rotateY(PI)}
    for(const s of [1,-1]){const o=new T.Mesh(face(s),signs);o.castShadow=s>0;o.receiveShadow=true;pennon.add(o)}
    pennon.position.set(gantry.x,8.3,gantry.z);scene.add(pennon)
-   const b=bench();for(const y of [10.05,6.55])b.tube(ink.reed,[[gantry.x-gantry.out,y+.12,gantry.z],[gantry.x-half*.5,y,gantry.z],[gantry.x+half*.5,y,gantry.z],[gantry.x+gantry.out,y+.12,gantry.z]],.075,{gloss:.1,n:6});add(b.finish({deep:0}),clay,0,0,0)
+   const b=bench();for(const y of [10.05,6.55])b.tube(ink.reed,[[gantry.x-gantry.out,y+.12,gantry.z],[gantry.x-half*.5,y,gantry.z],[gantry.x+half*.5,y,gantry.z],[gantry.x+gantry.out,y+.12,gantry.z]],.13,{gloss:.1,n:10});add(slim(b.finish({deep:0,weld:false})),clay,0,0,0)
  }
 
  // ---- Under the road: rolling pins and lasagne --------------------------------------------
@@ -182,7 +182,7 @@ export function setTable({scene,mat,paint,rand,add,shade,lamplit,clay}){
      for(const [v,w] of [[line[1][0]+.35,.34],[line[2][0]-.35,.34]])b.box(0x2468cc,0,top(v)+.05,-v,2*H-.6,.03,w,.01,{gloss:.3})
    })
    shade(x,z-9.7,15,23,.03)
-   add(b.finish({ground:1.2,deep:.22}),clay,0,0,0)
+   add(slim(b.finish({ground:1.2,deep:.22,weld:false})),clay,0,0,0)
  }
 
  // ---- The pizza ------------------------------------------------------------------------------
@@ -222,12 +222,12 @@ export function setTable({scene,mat,paint,rand,add,shade,lamplit,clay}){
        b.put(toCreasedNormals(new T.ExtrudeGeometry(s,{depth:q-.08,bevelEnabled:true,bevelSize:.035,bevelThickness:.04,bevelSegments:2,curveSegments:10}).rotateX(-PI/2),.6),0xe7d3b0,X,y+.04,Z,{ry:o.turn,gloss:.3,tint:(a,h,c)=>-c>.38?.62:1})
      }
    }
-   add(b.finish({ground:.4,deep:.12}),clay,0,0,0);shade(x,z,32,32,.03);shade(x-R-4,z,13,6,.03)
+   add(slim(b.finish({ground:.4,deep:.12,weld:false})),clay,0,0,0);shade(x,z,32,32,.03);shade(x-R-4,z,13,6,.03)
  }
 
  // ---- Box grater: the tunnel -------------------------------------------------------------------
  {
-   const L=grater.long,H=grater.high,t=grater.thick,[a,c]=grater.wide,round0=1.1,steel=lamplit(grain(mat(0xc3c8d2,{metalness:.55,roughness:.34}),{scale:2.4,tone:.05,bump:.003,gloss:.2}));steel.userData.plain=new T.Color(0xb4bcc9)
+   const L=grater.long,H=grater.high,t=grater.thick,[a,c]=grater.wide,round0=1.1,steel=lamplit(grain(mat(0x9aa6ba,{metalness:.8,roughness:.3}),{scale:2.4,tone:.05,bump:.003,gloss:.2}));steel.userData.plain=new T.Color(0x9ba6b8)
    const parts=[],put=(g,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{g=g.index?g.toNonIndexed():g;for(const k of Object.keys(g.attributes))if(!['position','normal'].includes(k))g.deleteAttribute(k);g.applyMatrix4(new T.Matrix4().makeRotationFromEuler(new T.Euler(rx,ry,rz,'YXZ')).setPosition(x,y,z));parts.push(g)}
    // Section: up one side, over with round shoulders, down the other; outside and inside.
    const section=(w,k)=>{const p=[],r=round0-k;for(let i=0;i<=1;i++)p.push([-w+k,i*(H-round0)]);for(let i=1;i<=6;i++){const q=i/6*PI/2;p.push([-w+k+r-r*cos(q),H-round0+r*sin(q)])}return [...p,...p.slice().reverse().map(([u,y])=>[-u,y])]}
@@ -236,7 +236,7 @@ export function setTable({scene,mat,paint,rand,add,shade,lamplit,clay}){
    // Rolled rims at both ends.
    for(const [w,z] of [[a,L/2],[c,-L/2]]){const p=section(w-t/2,0).map(([u,y])=>new V(u,y,z)),curve=new T.CurvePath();for(let i=1;i<p.length;i++)curve.add(new T.LineCurve3(p[i-1],p[i]));for(let i=1;i<p.length;i++){const l=p[i].distanceTo(p[i-1]);if(l<.01)continue;put(new T.CylinderGeometry(.23,.23,l,12).translate(0,l/2,0).applyQuaternion(new T.Quaternion().setFromUnitVectors(new V(0,1,0),p[i].clone().sub(p[i-1]).normalize())),p[i-1].x,p[i-1].y,p[i-1].z);if(i<p.length-1)put(new T.SphereGeometry(.23,12,8),p[i].x,p[i].y,p[i].z)}}
    // Teeth: raised eyes in rows, coarse on the roof, fine on the sides.
-   const eye=(r,h)=>new T.LatheGeometry([[r*1.35,0],[r*1.05,h*.35],[r*.72,h],[r*.6,h*.8]].map(p=>new T.Vector2(...p)),12),dark=[],hole=r=>new T.CircleGeometry(r*.66,12)
+   const eye=(r,h)=>new T.LatheGeometry([[r*1.35,0],[r*1.05,h*.35],[r*.72,h],[r*.6,h*.8]].map(p=>new T.Vector2(...p)),20),dark=[],hole=r=>new T.CircleGeometry(r*.66,20)
    const roof=[],flank=[]
    for(let j=0;j<7;j++)for(let i=0;i<9;i++)roof.push([(j-3)*1.72+(i%2?.43:-.43),(i-4)*1.85])
    for(let j=0;j<4;j++)for(let i=0;i<13;i++)flank.push([1.5+j*1.35,(i-6)*1.3+(j%2?.33:-.33)])
@@ -244,22 +244,27 @@ export function setTable({scene,mat,paint,rand,add,shade,lamplit,clay}){
    const hollow=mat(0x3a3442,{roughness:.8}),M=(g,x,y,z,rx,rz)=>{g.applyMatrix4(new T.Matrix4().makeRotationFromEuler(new T.Euler(rx,0,rz,'YXZ')).setPosition(x,y,z));dark.push(g.toNonIndexed())}
    for(const [u,z] of roof){put(eye(.42,.26),u,H,z);M(hole(.42),u,H+.21,z,-PI/2,0)}
    for(const s of [-1,1])for(const [y,z] of flank){const w=widthAt(z);put(eye(.26,.17),s*w,y,z,0,0,-s*PI/2);const g=hole(.26).rotateY(s*PI/2);g.translate(s*(w+.135),y,z);dark.push(g.toNonIndexed())}
+   // From inside, the light of the kitchen falls through every eye.
+   const beams=[],glint=(r,make)=>{for(const [k,tone] of [[1.25,[.36,.33,.37]],[.92,[1,.83,.55]]]){const g=make(new T.CircleGeometry(r*k,18),k<1?.034:.02),c=new Float32Array(g.attributes.position.count*3);for(let i=0;i<c.length;i++)c[i]=tone[i%3];g.setAttribute('color',new T.BufferAttribute(c,3));beams.push(g)}}
+   for(const [u,z] of roof)glint(.3,(g,o)=>g.rotateX(PI/2).translate(u,H-t-o,z))
+   for(const s of [-1,1])for(const [y,z] of flank)glint(.2,(g,o)=>g.rotateY(-s*PI/2).translate(s*(widthAt(z)-t-o),y,z))
+   add(mergeGeometries(beams).rotateY(grater.turn).translate(grater.x,0,grater.z),new T.MeshBasicMaterial({vertexColors:true}),0,0,0)
    // A bail handle that stands up at the narrow end.
    put(new T.TorusGeometry(4.4,.42,14,40,PI).scale(1,.55,1),0,H+.1,-L/2+1.2);for(const s of [-1,1])put(new T.CylinderGeometry(.62,.62,.7,20),s*4.4,H+.2,-L/2+1.2)
    const body=mergeGeometries(parts).rotateY(grater.turn).translate(grater.x,0,grater.z),holes=mergeGeometries(dark).rotateY(grater.turn).translate(grater.x,0,grater.z)
    for(const g of [body])g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(g.attributes.position.count*2),2))
-   add(body,steel,0,0,0);add(holes,hollow,0,0,0)
-   const b=bench();b.at(grater.x,0,grater.z,grater.turn,()=>b.tube(ink.red,Array.from({length:9},(_,i)=>{const q=PI*(.25+.5*i/8);return [4.4*cos(q),H+.1+2.42*sin(q),-L/2+1.2]}),.62,{gloss:.6,n:16,steps:30}));add(b.finish({deep:0}),clay,0,0,0)
+   add(mergeVertices(body,1e-3),steel,0,0,0);add(mergeVertices(holes,1e-3),hollow,0,0,0)
+   const b=bench();b.at(grater.x,0,grater.z,grater.turn,()=>b.tube(ink.red,Array.from({length:9},(_,i)=>{const q=PI*(.25+.5*i/8);return [4.4*cos(q),H+.1+2.42*sin(q),-L/2+1.2]}),.62,{gloss:.6,n:16,steps:30}));add(slim(b.finish({deep:0,weld:false})),clay,0,0,0)
    for(const s of [-1,1]){const u=s*(a+c)/2;shade(grater.x-u*grater.dz,grater.z+u*grater.dx,L+3,4,.09)}
  }
 
  // ---- Everything else ----------------------------------------------------------------------------
  {
    const list=[]
-   const one=(id,x,z,turn,k)=>{const g=dish(id).toNonIndexed();g.applyMatrix4(new T.Matrix4().makeRotationY(turn).scale(new V(k,k,k)).setPosition(x,LIFT,z));list.push(g);g.computeBoundingBox()}
+   const one=(id,x,z,turn,k)=>{const g=dish(id).clone();g.applyMatrix4(new T.Matrix4().makeRotationY(turn).scale(new V(k,k,k)).setPosition(x,LIFT,z));list.push(g)}
    for(const [id,x,z,turn,k] of standing){one(id,x,z,turn,k);const w={candle:9,pasta:14,bread:14,mozzarella:10,cook:8.5,tomatoes:9.5,napkin:8}[id]??5.4;shade(x,z,w*k,(id==='bread'?9:id==='napkin'?4.5:w)*k,.03)}
    for(const s of [-1,1]){one('fork',gantry.x+s*gantry.out,gantry.z,0,1);shade(gantry.x+s*gantry.out,gantry.z,5.4,5.4,.03)}
-   add(mergeGeometries(list),clay,0,0,0)
+   add(slim(mergeGeometries(list)),clay,0,0,0)
  }
 
  // ---- What moves -----------------------------------------------------------------------------------
@@ -273,7 +278,7 @@ export function setTable({scene,mat,paint,rand,add,shade,lamplit,clay}){
  // The cook throws the dough, spinning, and it comes down wider.
  const [,kx,kz,turn]=standing.find(o=>o[0]==='cook'),b=bench()
  b.turned(ink.crumb,[[0,-.14],[1.5,-.12],[2.1,-.1],[2.32,.02],[2.28,.16],[2.08,.2],[1.9,.12],[0,.06]],0,0,0,{gloss:.15,n:56,tint:(x,y,z)=>.93+.08*sin(atan2(z,x)*5+hypot(x,z)*2)})
- const dough=new T.Mesh(b.finish({deep:0}),clay),px=kx+1.22*sin(turn),pz=kz+1.22*cos(turn);dough.castShadow=dough.receiveShadow=true;scene.add(dough)
+ const dough=new T.Mesh(slim(b.finish({deep:0,weld:false})),clay),px=kx+1.22*sin(turn),pz=kz+1.22*cos(turn);dough.castShadow=dough.receiveShadow=true;scene.add(dough)
  return t=>{
    time.value=t%1000
    const f=1+.05*sin(t*9)+.04*sin(t*23);halo.scale.set(7*f,7*f,1)
