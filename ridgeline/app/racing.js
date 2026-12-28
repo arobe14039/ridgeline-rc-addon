@@ -427,8 +427,15 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
      make('div','rfoot',next,prompts(true),go))
    countdown()
  }
+ // Others change the lobby all the time. New buttons under a finger would
+ // swallow the press, so they wait until it is done.
+ let pressing=-Infinity,stale=false
+ stage.addEventListener('pointerdown',()=>pressing=performance.now())
+ for(const type of ['pointerup','pointercancel'])addEventListener(type,()=>setTimeout(()=>{pressing=-Infinity;if(stale)draw()},80))
  function draw(){
    const on=staged()
+   if(performance.now()-pressing<3000&&on&&shown===info.phase){stale=true;return}
+   stale=false
    const now=performance.now()
    if(info.closing!==null)closeAt=now+info.closing
    if(on&&info.clock!==null)nextAt=now+info.clock
