@@ -55,13 +55,9 @@ export function kitMaterial(){
 
 // ---- The kit ------------------------------------------------------------------------------
 const M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),P=new T.Vector3(),ONE=new T.Vector3(1,1,1),tone=new T.Color(),up=new T.Vector3(0,1,0)
-<<<<<<< HEAD
-export function kit(){
-=======
 // `places`: where the drawings lie, for a kit with a picture of its own (gardenkit.js).
 // `grain`: how much of the wood's picture lies across a board.
 export function kit(places=drawn,grain=.25){
->>>>>>> origin/main
  const list=[]
  // look: a finish or a drawing. A drawing spans the uv of the shape, `times` over.
  function add(g,color,look='matte',at=[0,0,0],turn=[0,0,0],dark){
