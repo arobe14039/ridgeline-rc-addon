@@ -255,7 +255,7 @@ export function layTrack({corners,start,wide,left,right,lift,bank,ramps=[],humps
  function main(p){
    if(!roads.length)return p
    const s=near(p.x,p.z);if(!s||s.p.cut===undefined)return p
-   const o=s.p,road=roads[o.cut],d=(o.distance+s.along*road.gap/road.length+length)%length,q=at(d),off=clamp(s.off,-q.half,q.half),step=d-q.distance
+   const o=s.p,d=(o.distance+length)%length,q=at(d),off=clamp(s.off,-q.half,q.half),step=d-q.distance
    seen.x=q.x+q.dx*step-q.dz*off;seen.z=q.z+q.dz*step+q.dx*off;seen.y=p.y
    return seen
  }
@@ -277,6 +277,12 @@ export function layTrack({corners,start,wide,left,right,lift,bank,ramps=[],humps
  const besideCut=(index,s,side=0)=>{const p=roads[index].path[clamp(round(s/PITCH),0,roads[index].path.length-1)];return {x:p.x-p.dz*side,z:p.z+p.dx*side,y:level(p,side),dx:p.dx,dz:p.dz,turn:atan2(-p.dx,-p.dz),p}}
  // The part of each that runs outside the lap, for drawing it.
  for(const road of roads){
+   // A car that changes from one to the other should not seem to jump ahead or back.
+   const {path:list,from}=road,ahead=d=>(d-from+length)%length,off=list.filter(p=>beyond(nearMain(p.x,p.z,aux)??{off:99,p:{right:0}})>0)
+   if(off.length){
+     const keys=[[0,0],...[off[0],off.at(-1)].map(p=>[p.i,ahead(nearMain(p.x,p.z,aux)?.p.distance??p.distance)]),[list.length-1,road.gap]]
+     if(keys.every((k,i)=>!i||k[1]>keys[i-1][1]))for(const p of list){const i=max(1,keys.findIndex(k=>k[0]>=p.i)),[a,u]=keys[i-1],[b,v]=keys[i];p.distance=(from+u+(v-u)*(p.i-a)/(b-a))%length}
+   }
    const free=road.path.filter(p=>[-1,0,1].some(k=>{const o=k*(k>0?p.right:p.left),s=nearMain(p.x-p.dz*o,p.z+p.dx*o,aux);return !s||beyond(s)>0}))
    road.free=[free[0].i,free.at(-1).i]
  }

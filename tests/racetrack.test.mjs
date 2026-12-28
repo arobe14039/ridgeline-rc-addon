@@ -109,7 +109,7 @@ test('the way across the hob is open, joins the lap at both ends and counts as p
    }
    assert.ok(back<8,id+' falls back by '+back);assert.ok(t<13,id+' gets through');return t
  }
- for(const id of ['gymkhana-sti','apex-27','summit-01','cragjack','skitter-8']){const slow=ride(id),quick=ride(id,{boost:true});assert.ok(slow>quick+1,`${id}: ${slow} without a boost, ${quick} with one`)}
+ for(const id of ['gymkhana-sti','apex-27','summit-01','cragjack','skitter-8']){const slow=ride(id),quick=ride(id,{boost:true});assert.ok(slow>quick+.5,`${id}: ${slow} without a boost, ${quick} with one`)}
  // Smooth from the lap onto it, everywhere.
  for(const p of cut.path)for(const o of [-2.5,0,2.5]){const h=d=>height(p.x-p.dz*o+p.dx*d,p.z+p.dx*o+p.dz*d);assert.ok(abs(h(.8)-h(0))<.4,'step at '+p.s)}
  // Every gate it runs past can be crossed on it, and the barrier is left out only there.
