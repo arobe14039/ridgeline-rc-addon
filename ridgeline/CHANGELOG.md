@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.116.2
+## 1.117.1
 
 **Better for two on one keyboard, and for looking around on touch screens.**
 
@@ -8,6 +8,15 @@
 - In split screen on one keyboard, each player's menu lists the keys that work for them.
 - Player two can now bring the helicopter down and drive slowly with the right Shift key, switch the magnet with the slash key, and slow a plane down with Enter.
 - In split-screen races, Q always belongs to player one.
+
+## 1.117.0
+
+**Offroad trials are more fun to finish, and fairer.**
+
+- START and FINISH banners stand over every trial, made of what each map is made of.
+- The finish has confetti and a medal card that says what the next medal takes. Press X, or tap the button, to go straight to the next trial.
+- Checkpoint flags jump when you pass, and checkpoints and faults have their own sounds.
+- 27 obstacles are a little kinder, mostly first steps, steep ways down and a few boards that beat one vehicle nearly every time. The changed trials start with empty leaderboards.
 
 ## 1.116.1
 

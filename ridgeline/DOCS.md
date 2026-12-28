@@ -439,7 +439,7 @@ Twelve obstacle courses, three on each map, that ask everything of a vehicle: wa
 | Playroom Speedway | Toy Box Trail | Shelf Life | Block Party |
 | The Backyard | Timber Yard | Frame Twister | The Widowmaker |
 
-Drive through the pairs of posts in order. Each pair is a checkpoint, and the next one glows green under a floating pointer. The clock runs from the first pair to the last.
+Drive through the pairs of posts in order. Each pair is a checkpoint, and the next one glows green under a floating pointer. The clock runs from the START banner to the FINISH banner.
 
 - **Faults**: fall off, roll over or leave the course and you are back at the last checkpoint within a moment, with **5 seconds** added. Recover does the same, so use it when you are stuck.
 - **Medals**: finishing earns Bronze. Silver and Gold have a time to beat, shown at the start line. Platinum also has to be without a fault.
@@ -451,6 +451,7 @@ Drive through the pairs of posts in order. Each pair is a checkpoint, and the ne
 - Stamps, bobbing blocks and spring boards never stop. They start from the same place after every fault, so you can learn the rhythm.
 - The rope bridge on Broken Trestle and the trampolines on Shelf Life move under you. Keep a steady pace and steer gently.
 - Yellow arrows and blue tape mark the way in the Kitchen and the Backyard.
+- At the finish a card shows your medal and what the next one takes. Press **X** on the keyboard or controller, or tap the button, to go straight to the next trial on that map you have no Gold in. D-pad left still retries.
 - The camera sits a little higher than in free roam, and rises further to keep your vehicle in view on steep ways down.
 - Attaching a cable or being lifted cancels the run. If you miss a checkpoint, go back for it or retry.
 
