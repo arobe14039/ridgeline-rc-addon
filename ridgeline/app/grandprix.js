@@ -12,7 +12,7 @@ export const title='Kitchen Grand Prix'
 export const toaster={from:157,to:169,half:4.4}
 // Straight across the hob, over spilled sugar and between the flames: quicker only for
 // whoever has a boost left.
-const cut={name:'Across the Hob',from:446,to:528,side:-1,points:[[.2,-38.6],[-4,-43.4],[-11,-45.2],[-19,-45.2],[-26,-43.6],[-30.4,-40]],soft:80,wide:3.4,left:.5,right:.5,lift:2.35,pads:[[30,0]],cogs:[[14,0],[18,0],[24,0]],rough:true,surface:'sugar',material:'dirt'}
+const cut={name:'Across the Hob',from:446,to:528,side:-1,points:[[.2,-38.6],[-4,-43.4],[-11,-45.2],[-19,-45.2],[-26,-43.6],[-30.4,-40]],soft:80,wide:3.4,left:.5,right:.5,lift:2.35,cogs:[[14,0],[18,0],[24,0]],rough:true,surface:'sugar',material:'dirt'}
 export const kitchen=layTrack({
  bounds:{x0:-130,x1:124,z0:-100,z1:90},
  start:[-26,66],
@@ -78,6 +78,8 @@ kitchen.colorAt=(x,z)=>{
  if(!s||off>max(s.p.left,s.p.right)||s.off>s.p.right||-s.off>s.p.left)return [146,104,66]
  return off>s.p.half||s.p.cut!==undefined?[238,226,206]:chart[sectionAt(s.p.distance)[3]]
 }
+// What the wheels throw up there, see kickup.js.
+kitchen.surfaceAt=(x,z)=>{const s=kitchen.near(x,z);return !s?'board':s.p.cut!==undefined?'sugar':abs(s.off)>s.p.half?s.p.distance>216&&s.p.distance<290?'suds':'sugar':sectionAt(s.p.distance)[3]}
 kitchen.materialAt=(x,z)=>{const s=kitchen.near(x,z);return !s?'wood':s.p.cut!==undefined||abs(s.off)>s.p.half?'dirt':sectionAt(s.p.distance)[4]}
 
 // ---- Things in the way -----------------------------------------------------------

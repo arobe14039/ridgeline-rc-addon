@@ -20,7 +20,7 @@ export const bed={x0:-7,x1:137,z0:-125,z1:-49,y:9.3}
 const land=(x,z)=>{const d=min(x-bed.x0,bed.x1-x,z-bed.z0+9,bed.z1-z);return bed.y*(1-(1-ease(d/2.6))**2)}
 // Straight over the quilt between the pillows, past the feet of a bear that is fast
 // asleep: quicker only for whoever has a boost left.
-export const nap={name:'Sleepy Bear Pass',from:290,to:437,side:-1,points:[[91.6,-44],[88.6,-50.6],[84,-56],[78,-60.4],[70,-63.4],[60,-64.4],[46,-63.8],[36,-62.6],[27,-59.4],[20.5,-55]],soft:80,wide:3.6,left:.5,right:.5,lift:9.6,humps:[[74,.5,4]],pads:[[36,.8],[67,0]],cogs:[[20,0],[25,0],[45,1.8],[59,0],[78,0],[83,0]],rough:true,surface:'duvet',material:'carpet'}
+export const nap={name:'Sleepy Bear Pass',from:290,to:437,side:-1,points:[[91.6,-44],[88.6,-50.6],[84,-56],[78,-60.4],[70,-63.4],[60,-64.4],[46,-63.8],[36,-62.6],[27,-59.4],[20.5,-55]],soft:80,wide:3.6,left:.5,right:.5,lift:9.6,humps:[[74,.5,4]],cogs:[[20,0],[25,0],[45,1.8],[59,0],[78,0],[83,0]],rough:true,surface:'duvet',material:'carpet'}
 export const layout=layTrack({
  bounds:{x0:-138,x1:138,z0:-126,z1:126},land,start:[-36,86],
  corners:[[95,86,25],[95,26,23],[52,26,21],[52,-18,21],[97,-18,23],[97,-86,26],[12,-86,24],[12,48,23],[-32,48,23],[-32,-84,26],[-98,-84,26],[-98,-36,40],[-72,-2,30],[-98,34,40],[-98,86,26]],
@@ -37,7 +37,11 @@ export const layout=layTrack({
 })
 const {near,level}=layout
 export const {beside}=layout
-export const pads=[[30,-5.4],[30,5.4],[124,7.2],[222,-7],[270,-3],[270,3],[340,7.2],[420,0],[512,-4],[512,5],[548,-7.4],[612,8.8],[656,0],[700,7.2],[742,7.4],[822,-6.2],[908,7.2],[948,-5],[948,5]]
+// Only the middle of the shortcut is deep, so that one boost carries a car through it.
+export const deep=[30,50]
+const everywhere=layout.rough
+layout.rough=(x,z)=>{const r=everywhere(x,z);if(r!==2)return r;const {s}=near(x,z).p;return s>deep[0]&&s<deep[1]?2:false}
+export const pads=[[30,-5.4],[30,5.4],[124,7.2],[222,-7],[268,3],[268,7.6],[340,7.2],[420,0],[512,-4],[512,5],[548,-7.4],[612,8.8],[656,0],[700,7.2],[742,7.4],[822,-6.2],[908,7.2],[948,-5],[948,5]]
 export const boxes=[[88,-6,6,5],[196,-6.4,6.4,5],[312,-6.4,6.4,5],[497,-6,6,5],[596,-6.2,6.2,5],[627,-12.2,-7.2,3],[714,-6.4,6.4,6],[828,-6,6,5],[940,-6.4,6.4,6]]
 export const cogs=[[14,0],[44,0],[104,-5],[126,-6.6],[150,-6.8],[176,-6],[208,5],[228,6.6],[246,5.6],[268,0],[288,-5],[304,0],[322,-5],[340,-6.6],[366,3],[380,3],[398,-6],[416,-6.4],[434,0],[484,0],[506,4],[522,6.6],[546,7],[570,6.4],[606,0],[626,-6.2],[646,-3],[672,-5],[692,-6.8],[730,-6.6],[754,-6],[780,0],[794,3],[812,6],[838,5],[862,0],[884,-5],[904,-6.8],[924,-6],[956,0]]
 // Tin robots walk over the bed and out of the orange curve. The toy train crosses the

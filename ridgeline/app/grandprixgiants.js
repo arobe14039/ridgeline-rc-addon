@@ -160,7 +160,7 @@ export function hot(material,time){
    s.uniforms.hotTime=time
    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float hotTime;')
      .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-{vec2 u=vec2((vMapUv.x-.5)*18.,vMapUv.y*18.);float nth=floor((u.y-455.)/22.);vec2 q=vec2(u.x,u.y-455.-(nth+.5)*22.);
+{vec2 u=vec2((floorUv.x-.5)*18.,floorUv.y*18.);float nth=floor((u.y-455.)/22.);vec2 q=vec2(u.x,u.y-455.-(nth+.5)*22.);
 float a=atan(q.y,q.x),r=length(q)+a/6.2831853*1.5,k=fract(r/1.5),wire=smoothstep(.2,.3,k)*(1.-smoothstep(.62,.72,k))*smoothstep(1.4,1.7,r)*(1.-smoothstep(7.4,7.6,r));
 float beat=.5+.5*sin(hotTime*.9+nth*2.1),run=.5+.5*sin(a*2.-hotTime*1.7+r*.5),core=1.-abs(k-.46)*4.;
 vec3 glow=mix(vec3(.72,.045,.01),vec3(1.25,.27,.025),clamp(core*(.35+.65*run),0.,1.));

@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.245.0
+
+**Floors with real depth, and new speed pads**
+
+- Kitchen Grand Prix has 3D floors: slates with worn edges, planks with gaps, studs in the sink, a quilted tablecloth, griddle ribs on the Hob and rippled flour.
+- New speed pads on every race track: a belt between rails with running lights, and thick arrows that leap along it. They blaze when somebody drives over them.
+- No speed pad in the Kitchen shortcut any more. It is only quicker if you bring a boost.
+
+## 1.244.0
+
+**Toybox Grand Prix: Sleepy Bear Pass without speed pads.**
+
+- No speed pads in the shortcut any more. Bring your own boost: it carries you through and saves a second or more. Without one the shortcut costs you about a second.
+- The slow stretch is now a bed of deep, plump cushions that wheels sink into.
+- Every car and truck can turn in now. Two speed pads just before the entrance threw most of them past it, so they moved to the right side of the road.
+
 ## 1.243.0
 
 **Every menu redesigned around the controller**
