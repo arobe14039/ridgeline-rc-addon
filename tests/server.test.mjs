@@ -7,7 +7,7 @@ import {once} from 'node:events'
 import {request} from 'node:http'
 import {connect} from 'node:net'
 import {gunzipSync} from 'node:zlib'
-import {mkdtempSync,readFileSync} from 'node:fs'
+import {mkdtempSync,readdirSync,readFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {fileURLToPath} from 'node:url'
 import WebSocket from '../ridgeline/app/node_modules/ws/wrapper.mjs'
@@ -37,6 +37,11 @@ test('server',async t=>{
      const list=[...page.matchAll(/rel="modulepreload" href="([^"]+)"/g)].map(m=>m[1])
      assert.ok(list.length>70);assert.equal(new Set(list).size,list.length)
      for(const path of list)assert.equal((await get(path)).status,200,path)
+   })
+   await t.test('hands out every picture in the folder',async()=>{
+     const page=(await get('/')).body.toString()
+     const lost=readdirSync(app).filter(file=>/\.(jpg|webp|png)$/.test(file)&&!page.includes('/'+file+'?v='))
+     assert.deepEqual(lost,[],'list them in server.cjs')
    })
    await t.test('gives the seat of a silent device back',async()=>{
      const open=async()=>{const s=new WebSocket('ws://127.0.0.1:'+port+'/?room=quiet&listed=1&name=Quiet');await once(s,'open');return s}

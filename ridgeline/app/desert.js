@@ -8,9 +8,9 @@ import {fire} from './wild.js'
 const {PI,sin,cos,min,max,abs,hypot,floor}=Math
 const V=T.Vector3
 // Pictures are neutral stone and gray wood. The desert's dust is on all of it.
-const dusty={pillars:0xe9a27c,block:0xe0997a,lump:0xe39a72,log:0xe8c4a2,barrel:0x8a7468,fire:0xd9a88a}
+const dusty={pillars:0xe9a27c,block:0xe0997a,lump:0xe39a72,log:0xe8c4a2,fire:0xd9a88a}
 // How far away each still shows. Small plants go first.
-const reach={quiverA:3,quiverB:2.4,pillars:2.4,block:2.4,lump:2,log:1.6,barrel:2,chest:2,fire:2,generator:2,scrubA:1.3,scrubB:1.3,othonna:1.2,rooibosA:1.2}
+const reach={quiverA:3,quiverB:2.4,pillars:2.4,block:2.4,lump:2,log:1.6,barrel:2,crate:2,chest:2,fire:2,generator:2,scrubA:1.3,scrubB:1.3,othonna:1.2,rooibosA:1.2}
 export function dressDesert(scene,things,details){
  whenScanned(()=>{
    for(const [name,list] of Object.entries(Object.groupBy(things,o=>o.scan))){
@@ -133,9 +133,9 @@ export function desertLife(scene,ground){
    birds.push({o,arms,x,z,r,y,speed,phase})
  }
  // ---- Tumbleweeds ----
- // They blow across in the wind, from one rim to the other.
+ // They blow across in the wind, from one rim to the other, clear of the jumps.
  const twigs=new T.MeshStandardMaterial({color:0xb48a58,roughness:1}),shape=tumbleweed(),weeds=[]
- for(const [z,size,speed,at,sway] of [[-14,.95,4.3,0,7],[9,.75,5.1,62,5],[30,1.1,3.9,120,9],[-38,.8,4.7,150,6],[128,1,4.6,40,8],[158,.85,5.2,110,7]]){
+ for(const [z,size,speed,at,sway] of [[-14,.95,4.3,0,7],[9,.75,5.1,62,5],[45,1.1,3.9,120,3],[-24,.8,4.7,150,4],[128,1,4.6,40,8],[158,.85,5.2,110,7]]){
    const m=new T.Mesh(shape,twigs);m.castShadow=true;scene.add(m);weeds.push({m,z,size,speed,at,sway,push:new V(),y:null})
  }
  const WAY=184,axis=new V()
