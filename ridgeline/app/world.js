@@ -2,14 +2,17 @@ import * as T from './node_modules/three/build/three.module.js'
 import {heightField} from './height.js'
 import {byCourse} from './stages.js'
 import {spring,springGap,camper} from './landmarks.js'
-import {plan,camp} from './wild.js'
+import {scatter,stand,camp,basinArea} from './wild.js'
 import {layField} from './lying.js'
+import {basin,basinRelief,basinRoom,copperRoads,copperLine,copperHalf,copperGap,prismGap,geysers,ways,wayAt,cutWays,bridgeTop,bridgeRoof} from './basin.js'
 import {rallyLine,rallyRoad,rallyHalf,rallyGap,valley} from './rally.js'
-const {sin,cos,abs,max,min,hypot,floor,PI}=Math
+const {sin,cos,abs,max,min,hypot,floor,round,PI}=Math
 const smooth=T.MathUtils.smoothstep
-// The desert is 216 wide. It runs from 108 north of camp to 198 south.
+// The older desert is 216 wide. It runs from 108 north of camp to 198 south.
+// Geyser Basin (basin.js) joins it in the east.
 export const extent=108, south=198, cells=720, rows=1020
-export const offWorld=(x,z,pad=0)=>abs(x)>extent-pad||z<pad-extent||z>south-pad
+export const offWest=(x,z,pad=0)=>abs(x)>extent-pad||z<pad-extent||z>south-pad
+export const offWorld=(x,z,pad=0)=>offWest(x,z,pad)&&(x<extent-pad||x>basin.x1-pad||z<basin.z0+pad||z>basin.z1-pad)
 export const places=[
  ['Base Camp',0,0,'Open sand'],
  ['Staircase',-44,-50,'Stepped slabs'],
@@ -20,7 +23,12 @@ export const places=[
  ['Dry Lake',0,76,'Salt flats'],
  ['Red Rock Rally',2,120,'Dirt circuit'],
  ['Stone Arch',24,5.6,'Drive below it'],
- ['The Spring',26,42,'Water in the sand']
+ ['The Spring',26,42,'Water in the sand'],
+ ['Geyser Basin',160,-15,'Hot springs'],
+ ['Copperhead',184,16,'Dirt figure eight'],
+ ['Last Drop',203,54,'Filling station'],
+ ['Black Gold',216,-50,'Old oil field'],
+ ['Boiling Point',142,72,'Steaming terraces']
 ]
 export function region(x,z){
  return places.reduce((p,q)=>hypot(x-p[1],z-p[2])<hypot(x-q[1],z-q[2])?p:q)
@@ -45,6 +53,8 @@ export function openLane(x,z){
  return min(spine-(x>0?2*smooth(-z,48,66):0),flank,wash(x,z))
 }
 const plateau=(d,w)=>1-smooth(d,0,w)
+// The wall of rock round the land, by how far out it is.
+const rim=(x,z)=>{const sway=2*sin(z*.25)+1.7*sin(x*.22);return edge=>smooth(edge+sway,89,104)*(12+2.2*sin(x*.3+z*.4))+smooth(edge,99,106)*10}
 function relief(x,z){
  const d=wash(x,z),r=hypot(x,z)
  const roll=1.34*sin(x*.083)*cos(z*.074)+.71*sin(.19*x+.12*z)
@@ -73,8 +83,7 @@ function relief(x,z){
  // South of the ridge the ground follows the rally road.
  const beyond=smooth(z,100,111)
  if(beyond)h+=(valley(x,z)+.55*roll+.2*sin(z*.56+x*.22)-h)*beyond
- const sway=2*sin(z*.25)+1.7*sin(x*.22)
- const wall=edge=>smooth(edge+sway,89,104)*(12+2.2*sin(x*.3+z*.4))+smooth(edge,99,106)*10
+ const wall=rim(x,z)
  // A lower ridge splits the two halves. The pass follows the wash through it.
  const gap=smooth(abs(x-5*sin(z*.083)-3*sin(z*.18)),4,12)
  h+=max(wall(max(abs(x),-z,z-90)),gap*wall(98-abs(z-98)))
@@ -120,14 +129,15 @@ export function* worldSteps(){
  const hills=new Float32Array(pos.count)
  let seed=237
  const rand=()=> (seed=seed*16807%2147483647)/2147483647
+ let left=-extent,top=-extent,row=stride,into=hills
  const stamp=(x,z,r,h,k)=>{
-  const u=(x+extent)/.3,v=(z+extent)/.3,w=r/.3
+  const u=(x-left)/.3,v=(z-top)/.3,w=r/.3
   for(let j=Math.ceil(v-w);j<=v+w;j++)for(let i=Math.ceil(u-w);i<=u+w;i++){
    const dx=(i-u)/w,dz=(j-v)/w
    const q=(dx+dz*sin(k)*.56)**2+dz*dz*(1+.88*cos(k*.72)**2)+.07*sin(i*.4)*cos(j*.48)
    if(q>1)continue
-   const idx=j*stride+i
-   hills[idx]=max(hills[idx],h*min(.85+dx*.13,(1-q)*1.12)*(.96+.04*sin(i*.94+j*.57)))
+   const idx=j*row+i
+   into[idx]=max(into[idx],h*min(.85+dx*.13,(1-q)*1.12)*(.96+.04*sin(i*.94+j*.57)))
   }
  }
  // Stamp rock outcrops into the mesh itself so a tire can climb each face.
@@ -171,18 +181,86 @@ export function* worldSteps(){
   colors[i*3+2]=road?.blend??0
  }
  terrain.setAttribute('color',new T.BufferAttribute(colors,3))
- terrain.computeVertexNormals()
- const floorAt=heightField(pos.array,cells,rows,-extent,-extent)
- // Loose sandstone relative to dry wood. The rally road is packed dirt.
- floorAt.grip=(x,z)=>abs(rallyLine(x,z))<rallyHalf?1:.96
+ const west=heightField(pos.array,cells,rows,-extent,-extent)
+ yield
+ // Planned on the ground as it was, so that everything keeps its place.
+ const first=scatter(west)
+ yield
+ // The ways into Geyser Basin, cut through the wall in the east.
+ for(const way of ways){const [a,,b]=[way.line[0],0,way.line.at(-1)];way.ends=[west(...a),basinRelief(...b,rim(...b))]}
+ const cut=new Uint8Array(pos.count)
+ for(let j=0;j<=rows;j++)for(let i=floor((66+extent)/.3);i<=cells;i++){
+  const k=j*stride+i,x=pos.getX(k),z=pos.getZ(k),h=pos.getY(k),y=cutWays(x,z,h)
+  if(y>h-.004)continue
+  pos.setY(k,y);cut[k]=1
+  const at=wayAt(x,z),wall=smooth(at.d-at.way.half,-.4,1.2)
+  colors[k*3]+=(.08+.62*wall-colors[k*3])*min(1,(h-y)*3);colors[k*3+1]=.93+.05*sin(y*2.6)+.06*cos(.32*x+z*.21)
+ }
+ const near=(x,z,r)=>{
+  if(x<62)return false
+  for(let u=-r;u<=r;u+=.3)for(let v=-r;v<=r;v+=.3){const i=Math.round((x+u+extent)/.3),j=Math.round((z+v+extent)/.3);if(i<=cells&&j>=0&&j<=rows&&cut[j*stride+i])return true}
+  return false
+ }
+ first.things=first.things.filter(o=>!near(o.x,o.z,min(3,o.s*.4)));first.posts=first.posts.filter(([x,z,r])=>!near(x,z,min(3,r)))
+ yield
+ // ---- Geyser Basin ----
+ const land=new T.PlaneGeometry(basin.x1-basin.x0,basin.z1-basin.z0,basin.cols,basin.rows).rotateX(-PI/2)
+ land.deleteAttribute('uv')
+ const P=land.attributes.position,line=basin.cols+1,tint=new Float32Array(P.count*3)
+ into=new Float32Array(P.count);left=basin.x0;top=basin.z0;row=line
+ let dice=4177
+ const cast=()=> (dice=dice*16807%2147483647)/2147483647
+ for(let k=0;k<1250;k++){
+  if(k%64===0)yield
+  const x=118+cast()*124,z=-86+cast()*196,size=1.1+cast()**2.6*6.2,h=cast(),r=min(size,basinRoom(x,z)-.4,z>0?basin.z1-2-z:z-basin.z0-2,x-111)
+  if(r>.9)stamp(x,z,r,r*(.3+h*.85),k)
+ }
+ for(let i=0;i<P.count;i++){
+  if(i%4096===0)yield
+  const x=basin.x0+(i%line)*.3,z=basin.z0+floor(i/line)*.3
+  P.setX(i,x);P.setZ(i,z)
+  const seam=smooth(x,108,121),wall=rim(x,z),gap=copperGap(x,z)
+  let h=seam<1?relief(x,z):0,rock=(1-seam)*max(smooth(wash(x,z),1,10),smooth(z,103,110)),road=0
+  if(seam>0)h+=(basinRelief(x,z,wall)-h)*seam
+  h=byCourse[0].bed(x,z,h+into[i])
+  rock+=smooth(gap,9,22)*seam
+  let lift=into[i]*.39
+  for(const lane of copperRoads(x,z)??[]){
+   h+=(lane.y+.022*sin(x*2.3+z*1.7)*cos(z*2.9-x)-h)*lane.blend
+   road=max(road,lane.blend);rock*=1-lane.blend
+  }
+  const y=cutWays(x,z,h)
+  if(y<h-.004){const at=wayAt(x,z);rock+=(.1+1*smooth(at.d-at.way.half,-.4,1.2)-rock)*min(1,(h-y)*3);h=y}
+  P.setY(i,h)
+  tint[i*3]=min(1,rock*.69+lift*(1-road))
+  // Pale crust round the hot water.
+  let crust=1-smooth(prismGap(x,z),1.5,9)
+  for(const g of geysers)crust=max(crust,1-smooth(hypot(x-g.x,z-g.z),g.r*.9,g.r*2.1))
+  tint[i*3]*=1-crust;tint[i*3+1]=(.93+.05*sin(h*2.6)+.06*cos(.32*x+z*.21))*(1+.5*crust);tint[i*3+2]=max(road,crust)
+ }
+ land.setAttribute('color',new T.BufferAttribute(tint,3))
+ // Both nets have the same points along the seam.
+ for(let j=0;j<=basin.rows;j++){const a=j*line,b=(j+round((basin.z0+extent)/.3))*stride+cells;P.setY(a,pos.getY(b));for(const n of [0,1,2])tint[a*3+n]=colors[b*3+n]}
+ terrain.computeVertexNormals();land.computeVertexNormals()
+ const N=terrain.attributes.normal,M=land.attributes.normal
+ for(let j=0;j<=basin.rows;j++){
+  const a=j*line,b=(j+round((basin.z0+extent)/.3))*stride+cells,x=N.getX(b)+M.getX(a),y=N.getY(b)+M.getY(a),z=N.getZ(b)+M.getZ(a),l=hypot(x,y,z)
+  N.setXYZ(b,x/l,y/l,z/l);M.setXYZ(a,x/l,y/l,z/l)
+ }
+ const east=heightField(P.array,basin.cols,basin.rows,basin.x0,basin.z0)
+ const floorAt=(x,z)=>x>extent&&z>=basin.z0&&z<=basin.z1?east(x,z):west(x,z)
+ // Loose sandstone relative to dry wood. The race tracks are packed dirt.
+ floorAt.grip=(x,z)=>abs(rallyLine(x,z))<rallyHalf||abs(copperLine(x,z))<copperHalf?1:.96
  // `ground` is the bare desert, without the trials built over it.
  yield
  // Fallen trees, branches and boulders are ground as well.
- const wild=plan(floorAt),lying=layField(wild.things,floorAt)
- const jumps=(x,z)=>max(floorAt(x,z),onCartons(x,z),lying(x,z));jumps.grip=floorAt.grip
+ const second=scatter(floorAt,basinArea),wild=floorAt.planned=stand(floorAt,{things:[...first.things,...second.things],posts:[...first.posts,...second.posts]})
+ yield
+ const lying=layField(wild.things,floorAt)
+ const jumps=(x,z,y,head)=>max(floorAt(x,z),onCartons(x,z),lying(x,z),bridgeTop(x,z,y,head));jumps.grip=floorAt.grip;jumps.roof=bridgeRoof
  const height=byCourse[0].over(jumps)
  height.ground=floorAt
- return {terrain,height,wild}
+ return {terrain,land,height,wild}
 }
 
 // Shared vertex buffers, independent index ranges for frustum culling. Each tile
