@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.132.0
+
+**The Proving Ground is now an RC builder's garage.**
+
+- The bare blue test floor is a giant cutting mat in a garage: a workbench under the windows, a pegboard full of tools, a red tool chest, racks with boxes and tires, a bicycle on the wall and a big door. An RC blimp circles under the lamps.
+- The three slopes, the diagonal steps and the launch are built of plywood and tape. Their shape has not changed, so they test a car exactly as before.
+- New: three cardboard jumps beside the runway, and a corner with giant paint tins, tape and nuts to weave through. Both are in the list of starting places.
+
 ## 1.131.1
 
 **The game starts again.**
