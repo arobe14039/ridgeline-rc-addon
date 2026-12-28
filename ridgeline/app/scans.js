@@ -5,6 +5,7 @@ import {foldAway} from './debris.js'
 import * as T from 'three'
 import {picture as paint,isPacked} from './pictures.js'
 import {SOFT} from './surface.js'
+import {pots,gardenNames,gardenShape,gardenMaterial} from './gardenkit.js'
 const loaded=new Map(),models=new Map()
 // Two files can use one name for different things, such as the Backyard's crate
 // and the desert's. The course that is being built puts its own on top. The
@@ -13,7 +14,9 @@ const file=list=>{for(const [name,model] of list)models.set(name,model)}
 const load=name=>globalThis.boot.data(name).then(b=>{
  if(!loaded.has(name)){
    const {head,at,buffer}=read(b)
-   loaded.set(name,Object.entries(head).filter(([,model])=>model.parts).map(([id,model])=>[id,{...model,at,buffer}]))
+   loaded.set(name,Object.entries(head).filter(([,model])=>model.parts).map(([id,model])=>[id,{...model,at,buffer,pot:name==='scans.bin'?pots[id]:null}]))
+   // Some of the garden's things are built by hand and take the place of a scan.
+   if(name==='scans.bin')loaded.set(name,[...loaded.get(name).filter(([id])=>!gardenNames.includes(id)||id in pots),...gardenNames.filter(id=>!(id in pots)).map(id=>[id,{made:id}])])
  }
  file(loaded.get(name))
 })
@@ -78,7 +81,9 @@ function surface(p){
 // is under the middle, or at the middle for things that roll or lie about.
 export function parts(name){
  const model=models.get(name)
- if(shapes.has(model))return shapes.get(model)
+ if(model.made)return [{geometry:gardenShape(model.made),material:gardenMaterial()}]
+ const pot=model.pot&&{geometry:gardenShape(name),material:gardenMaterial()}
+ if(shapes.has(model))return pot?[pot,...shapes.get(model)]:shapes.get(model)
  const {at,buffer,parts}=model,list=parts.map(p=>{
    const P=new Int16Array(buffer,at+p.p,p.verts*3),N=new Int8Array(buffer,at+p.n,p.verts*3),U=new Uint16Array(buffer,at+p.u,p.verts*2),I=new (p.wide?Uint32Array:Uint16Array)(buffer,at+p.i,p.count),g=new T.BufferGeometry()
    g.setAttribute('position',new T.BufferAttribute(Float32Array.from(P,v=>v/32000),3))
@@ -86,11 +91,12 @@ export function parts(name){
    g.setAttribute('uv',new T.BufferAttribute(Float32Array.from(U,(v,i)=>p.uv[i%2]+v/65535*p.uv[2+i%2]),2))
    // Thin leaves glow with the light behind them, whichever way they face.
    if(p.cut){const n=g.attributes.normal,v=new T.Vector3();for(let i=0;i<n.count;i++){v.fromBufferAttribute(n,i);v.y=Math.abs(v.y)+.9;v.normalize();n.setXYZ(i,v.x,v.y,v.z)}}
-   g.setIndex(new T.BufferAttribute(I,1))
+   // Of a plant in a pot only what grows out of the soil.
+   g.setIndex(new T.BufferAttribute(model.pot&&!p.cut?I.filter((_,i)=>[0,1,2].some(k=>P[I[i-i%3+k]*3+1]>(model.pot.soil+.02)*32000)):I,1))
    return {geometry:g,material:surface(p)}
  })
  shapes.set(model,list)
- return list
+ return pot?[pot,...list]:list
 }
 // Runs `fill` once the shapes are here: at once when this course was the first
 // one loaded, a moment later after a change of course.

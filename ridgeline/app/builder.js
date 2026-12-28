@@ -5,7 +5,7 @@ import * as T from 'three'
 import {light} from './lighting.js'
 import {buildVehicle,fitVehicle,pose} from './vehicle.js'
 import {fitRace,part,setupModel,standing} from './racekit.js'
-import {reels,namesFor,raceBias,randomSetup,FACTORY} from './raceparts.js'
+import {reels,namesFor,raceBias,WORTH,randomSetup,FACTORY} from './raceparts.js'
 import {palette} from './tuning.js'
 import {raceTune} from './race.js'
 const {PI,sin,cos,min,max,abs,round,exp}=Math
@@ -27,11 +27,11 @@ function racePlan(model){
    look:kind==='color'?i?palette[i]:palette[model.settings[0]]:kind==='rear'?[i,0]:kind==='front'?[0,i]:i}))})),
   tune:parts=>raceTune(model,parts),
   fit(rig,tuned,parts){fitVehicle(rig,tuned);fitRace(rig,parts)},
-  figures:parts=>raceBias(parts,base).map((change,i)=>({name:figure[i],change,lit:3+change})),
+  figures:parts=>raceBias(parts,base).map((points,i)=>({name:figure[i],change:points*WORTH[i],lit:3+points})),
   // What one part trades by itself.
   trade(parts,focus){
    const alone=FACTORY.slice();alone[focus]=parts[focus]
-   const own=raceBias(alone,base).flatMap((v,i)=>v?[make('b',v>0?'up':'down',(v>0?'+':'−')+abs(v)+'% '+figure[i].toLowerCase())]:[])
+   const own=raceBias(alone,base).flatMap((v,i)=>v?[make('b',v>0?'up':'down',(v>0?'+':'−')+abs(v)*WORTH[i]+'% '+figure[i].toLowerCase())]:[])
    return own.length?own:[make('span','',focus?parts[focus]?'Balanced':'As it comes: balanced':'Cosmetic only')]
   },
   remix:()=>randomSetup()}

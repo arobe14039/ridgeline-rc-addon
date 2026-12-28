@@ -105,7 +105,7 @@ export function toastIsland({put,paint,mat,add,box,scene,sets,shade},moving){
  const arrow=paint(256,256,(c,w,h)=>{c.fillStyle='#ffc21a';c.fillRect(0,0,w,h);c.fillStyle='#17191c';c.beginPath();c.moveTo(128,226);c.lineTo(20,110);c.lineTo(86,110);c.lineTo(86,30);c.lineTo(170,30);c.lineTo(170,110);c.lineTo(236,110);c.fill();c.lineWidth=14;c.strokeStyle='#17191c';c.strokeRect(7,7,w-14,h-14)})
  const sign=mat(0xffffff,{map:arrow,roughness:.6}),wood=mat(0xc78e55,{roughness:.8})
  for(const s of [-1,1]){
-   const q=at(toaster.from-3.2,s*2.4),yaw=q.turn
+   const q=at(toaster.from-3.2,s*1.6),yaw=q.turn
    box(wood,q.x,y+1.2,q.z,.16,2.4,.16);add(new T.BoxGeometry(1.9,1.9,.12).rotateZ(PI/4),wood,q.x,y+2.6,q.z,0,yaw)
    const face=new T.PlaneGeometry(1.8,1.8).rotateZ(-s*PI/4*-1);add(face,sign,q.x+sin(yaw)*.08,y+2.6,q.z+cos(yaw)*.08,0,yaw)
  }

@@ -2,6 +2,8 @@
 // what lies about a garden. One unit is about 4 cm, so a brick is five long.
 // Layout, surfaces and contact only. backyard.js draws it. No renderer
 // imports: the browser physics, the room server and the tests share this file.
+import {shaped} from './standing.js'
+import {yardShapes} from './yardsolids.js'
 import {heightField} from './height.js'
 import {createCovers,plank} from './covers.js'
 import {byCourse,beside as offTrial} from './stages.js'
@@ -289,13 +291,11 @@ for(const {x,z,a,h} of cartons){
  box('card',x,z,7,5.4,g-.6,g+h,{a});box('card',...place(6.6),6.4,8.2,0,end(10.6),{y2:g+h+.02,a,thick:.2,mark:'arrow'});box('card',...place(-6.6),6.4,8.2,0,end(-10.6),{y2:g+h+.02,a:a+PI,thick:.2,mark:'arrow',tint:1})
 }
 for(const [x,z,w,d,h,a,up] of [[-27,-41,4.6,3.6,3.2,.5,0],[-26.6,-41.2,3.2,2.8,2.1,1.1,3.2],[-22.4,-39.8,3.4,3,2.4,-.4,0],[27,-38,4.4,3.4,3,-.3,0]]){const g=relief(x,z);box('card',x,z,w,d,g+up-(up?0:.4),g+up+h,{a,mark:up?'up':'box'})}
-// The foot plate of the hand truck lies in the grass. garden.js draws it.
-box('lane',-86.3,-1.5,5.2,9,-.3,.6)
 // Split logs by the chopping block: across, along, heading, length and how far
 // each has rolled over. garden.js draws them.
 export const block={x:90.6,z:71.5,r:4.3,h:5.2}
 export const splits=[[-6.6,1.2,.5,5.6,2.5],[-7.6,4.4,.9,5,.1],[-5.4,6.8,2.4,5.4,2.1]]
-for(const [u,v,a,l] of splits)log('lane',block.x+u,block.z+v,1.2,l,{a:a+PI/2,y:relief(block.x+u,block.z+v)+.08})
+export const splitY=(u,v,tip)=>relief(block.x+u,block.z+v)+(tip>1?.75:.02)
 // The skittle lane and the timbers along it. skittles.js draws both.
 box('lane',alley.x,(alley.from+alley.to)/2,alley.half*2,alley.from-alley.to,-.2,alley.top)
 for(const s of [-1,1])box('lane',alley.x+s*(alley.half+alley.rail/2),(alley.line+alley.to)/2,alley.rail,alley.line-alley.to,-.4,1.14)
@@ -315,6 +315,12 @@ export const hoseRadius=.3
 // What stands about, as scans: s is the longest side, r and h the post that
 // stops a truck, `at` further posts from the middle.
 export const trees=[{x:88,z:-8,r:6.5},{x:-88,z:-46,r:5.4}]
+// How far the bark reaches at a height, in the direction a. garden.js draws it.
+export const TRUNK=3,rootAt=(x,a)=>.16+.75*max(0,cos(a*5+x+.5*sin(a*2)))**3
+export function barkAt({x,r},y,a){
+ const v=sqrt(max(0,y+1)/62),down=exp(-max(0,y)/2.6),ridge=abs(sin(a*21+1.6*sin(y*.42+a*3)+.7*sin(y*1.3)))
+ return r*(1-.2*v)*(1+.05*sin(a*3+y*.16))+down*r*rootAt(x,a)+.34*ridge*(1-.6*down)-.1+.1*sin(a*47+y*2.3)
+}
 export const gnomes=[[6.5,-77,.62],[-79,-20,1],[82,-36,1],[40,92,1],[-42,96,1]]
 const lanterns=[[-13,14],[13,14],[-13.5,-3],[13.5,-3],[-38,64],[38,66],[-38,99],[38,99],[38.5,31.5],[-44,40],[-44,-24],[29,-53],[-32,-44]]
 const legs=(u,v)=>[[-u,-v],[u,-v],[-u,v],[u,v]]
@@ -328,15 +334,15 @@ export const scenery=[
  {scan:'table',x:22,z:92.3,y:0,s:16,a:0,at:legs(6.3,6.3),r:.4,h:16},
  {scan:'propane',x:35.2,z:92.5,y:0,s:13,r:3.9,h:13},{scan:'crate',x:-33,z:87,y:0,s:13,a:1.4,at:[[-4,0],[0,0],[4,0]],r:3,h:5.4},
  // Tools and garden odds and ends.
- {scan:'compost',x:29,z:-72,s:20,a:2.5,sink:1.2,at:[[0,-6],[0,0],[0,6]],r:6.4,h:4},{scan:'compostUp',x:22,z:-86,s:16.5,a:.4,at:[[-4,0],[0,0],[4,0]],r:4,h:16},
+ {scan:'compost',x:29,z:-72,s:20,a:2.5,sink:.35,at:[[0,-6],[0,0],[0,6]],r:6.4,h:4},{scan:'compostUp',x:22,z:-86,s:16.5,a:.4,at:[[-4,0],[0,0],[4,0]],r:4,h:16},
  {scan:'spade',x:-13,z:-88,s:26,a:.4,rz:.09,sink:4.5,r:.55,h:21},{scan:'can',x:-87,z:43,s:13.5,a:1.1,r:3.2,h:5.6},
  {scan:'toolbox',x:-22,z:-5,s:9.5,a:.9,at:[[-2.6,0],[0,0],[2.6,0]],r:2.9,h:6.8},
- {scan:'bin',x:-90,z:12,s:21,a:1.8,sink:.3,r:7,h:20},{scan:'basket',x:-90,z:25,s:9.8,a:.35,r:4.2,h:6},
+ {scan:'bin',x:-90.6,z:12,s:20,a:.12,sink:.3,r:7,h:20},{scan:'basket',x:-90.5,z:33,s:9.5,a:1.1},
  {scan:'bucket',x:-93,z:55,s:13,a:.5,r:4.3,h:8.4},
  {scan:'hose',x:-20,z:98.6,y:14,s:13.5,a:PI},{scan:'aircon',x:-36,z:97.4,y:9.5,s:19,a:PI},{scan:'walllamp',x:-10,z:99,y:33,s:9.5,a:PI},
  // Left against the house and the fence.
  {scan:'broom',x:-14.5,z:97.3,y:0,s:33,a:PI,rx:-.07,r:.4,h:30,at:[[-3,0],[0,0],[3,0]]},{scan:'boots',x:-10.6,z:96.4,y:0,s:8.8,a:PI+.3,r:1.6,h:8,at:[[-1.9,0],[1.9,0]]},
- {scan:'dogbowl',x:30.5,z:79,y:0,s:8.2,a:.4,r:2.3,h:2,at:[[-1.9,0],[1.9,0]]},
+ {scan:'dogbowl',x:32.4,z:79,y:0,s:8.2,a:.4,r:2.3,h:2,at:[[-1.9,0],[1.9,0]]},
  {scan:'bench',x:93.8,z:-54,s:27.6,a:-PI/2,at:[[-12.5,-3],[-12.5,3],[12.5,-3],[12.5,3]],r:1.4,h:20},{scan:'felthat',x:93.4,z:-48,y:12.2,s:8.4,a:.7},
  {scan:'ladder',x:-93.5,z:-20,s:31,a:1.25,at:legs(10,4.5),r:.8,h:26},{scan:'handtruck',x:-91.6,z:-2,s:33,a:PI/2,at:[[-5,0],[0,0],[5,0]],r:3,h:32},
  {scan:'planter',x:-66,z:94.2,s:29.8,a:PI,at:[[-11,0],[-5.5,0],[0,0],[5.5,0],[11,0]],r:5.5,h:10.5},{scan:'planter',x:94.2,z:47,s:29.8,a:-PI/2,at:[[-11,0],[-5.5,0],[0,0],[5.5,0],[11,0]],r:5.5,h:10.5},
@@ -345,6 +351,8 @@ export const scenery=[
 
  {scan:'sprinklerBody',x:22,z:-7,s:3.6,a:.4,r:1.3,h:1.6}
 ]
+// Copies share the discs in yardsolids.js, except for things that lean or are sunk.
+export const solidKey=o=>o.scan+(o.rx||o.rz||o.sink>1?'@'+Math.round(o.x)+','+Math.round(o.z):'')
 // Shrubs in the beds and creepers up the fence: [x, z, height] and
 // [side, along, width, height], sides as in garden.js. Soft, so not solid.
 export const shrubs=[],creepers=[[0,-62,34,30],[0,14,22,24],[0,84,26,35],[1,-72,30,27],[1,34,20,33],[1,84,26,22],[2,-84,28,33],[2,70,40,25],[3,-88,26,25],[3,-6,30,34],[3,74,34,28]]
@@ -394,25 +402,28 @@ export const tank={x:canyon(-66)+7.9,z:-66,a:-1.9,size:1}
 // Thin things that lie or lean along a line, as a row of posts.
 const row=(ax,az,bx,bz,r,h)=>{const n=ceil(hypot(bx-ax,bz-az)/(r*1.6));return Array.from({length:n+1},(_,i)=>[ax+(bx-ax)*i/n,az+(bz-az)*i/n,r,h])}
 export const yardPosts=[
- // Bars between the feet of the patio chairs, the lid that leans on the bin, the drainpipe.
- ...row(-19.8,82.4,-25.7,88.7,.5,1.3),...row(-13.4,87.4,-19.6,93.7,.5,1.3),...row(-13.2,87.8,-5.1,87.7,.42,1.3),
- ...row(-92.4,20.8,-84.2,18.5,.55,13),[-43,97,1.2,60],
- // Feet of the two urns, corners of the compost bags, wheels of the hand truck.
- [-27.1,96.5,2.45,2.2],[43.5,91.9,2.45,2.2],[36.4,-72.7,2.2,3],[22.3,-73.4,1.2,2],[28.4,-82.7,1.5,13],[25.5,-78.6,.8,3],[-96.2,2.5,1,4],[-96.4,-6.6,.9,4],
- ...fire.sticks.map(([a,far])=>[fire.x+cos(a)*far*.84,fire.z+sin(a)*far*.84,.12,2]),
- [fire.x,fire.z,fire.r+.85,1.5],...fire.sticks.map(([a,far])=>[fire.x+cos(a)*far,fire.z+sin(a)*far,.12,1.6]),
+ // The drainpipe.
+ [-43,97,1.2,60],
  ...netPosts,
- // The toy tank: hull and turret.
- ...[-3,-1.5,0,1.5,3].flatMap(v=>[-1.3,1.3].map(u=>[...beside(tank.x,tank.z,tank.a,u,v),1.15,2.2])),[tank.x,tank.z,1.6,3.6],
- // The board behind the skittles, and the legs of the chalkboard.
- ...Array.from({length:9},(_,i)=>[alley.x+(i-4)*1.04,alley.to-.5,.3,3]),...row(...beside(alleyBoard.x,alleyBoard.z,alleyBoard.a,-2.6),...beside(alleyBoard.x,alleyBoard.z,alleyBoard.a,2.6),.24,6.5),
- ...scenery.filter(o=>o.r).flatMap(({x,z,a=0,r,h,at=[[0,0]]})=>at.map(([u,v])=>[...beside(x,z,a,u,v),r,h])),
- ...trees.map(({x,z,r})=>[x,z,r,60]),
  ...hoops.flatMap(([x,z,a])=>[-1,1].map(s=>[...beside(x,z,a,s*hoopHalf),.1,4.4])),
  ...bannerPosts.map(([x,z])=>[x,z,.32,7.4]),
- ...windmills.map(([x,z])=>[x,z,.17,8]),[washPost.x,washPost.z,.9,38],[block.x,block.z,block.r,block.h],[block.x,block.z,block.r*1.14,1.5],
+ ...windmills.map(([x,z])=>[x,z,.17,8]),[washPost.x,washPost.z,.9,38],
  ...pumpkins.map(({x,z,r})=>[x,z,r*.92,r*1.4])
 ]
+// Things built in code whose solid shape is read off the drawing, see
+// tools/build-yard-solids.mjs: all that is drawn within `reach` and below `top`,
+// or in a strip `wide` to each side along heading `a`. `from`: only above this height.
+const site=(name,x,z,reach,top,wide,a=0,from=-1)=>({name,x,z,y:relief(x,z),reach,top,wide,a,from})
+export const yardSites=[
+ site('fire',fire.x,fire.z,7.4,6),site('tank',tank.x,tank.z,6.5,8),site('stump',block.x,block.z,5.6,6.5),
+ site('pins',alley.x,alley.to-.6,.7,4,6),site('chalkboard',alleyBoard.x,alleyBoard.z,1.6,8,3.4,alleyBoard.a),
+ ...trees.map((t,i)=>site('trunk'+i,t.x,t.z,t.r*1.8,40,0,0,TRUNK-.4))
+]
+// The scans, solid as they are drawn: {x, z, r, y0, y1}.
+export const yardStanding=[...yardSites.flatMap(o=>shaped(yardShapes[o.name]??[],o.x,o.y,o.z)),...scenery.flatMap(o=>{
+ const discs=yardShapes[solidKey(o)]
+ return discs?shaped(discs,o.x,o.y??relief(o.x,o.z),o.z,o.a,o.s):[]
+})]
 
 // ---- Surface under the tires ------------------------------------------------------
 const bins=new Map(),SPAN=6
@@ -447,12 +458,30 @@ for(const o of pieces)if(!leaning(o)){
    return abs(u)>=side||abs(v)>half?NONE:o.y+sqrt(side*side-u*u)
  })
 }
-// Roots run out from the foot of a tree, in the shape garden.js draws.
-export const rootAt=(x,a)=>.16+.75*max(0,cos(a*5+x+.5*sin(a*2)))**3
+// Roots run out from the foot of a tree. Up to TRUNK they are ground to climb on,
+// above it the trunk is a post.
 for(const t of trees)zone(t.x,t.z,t.r*2,(x,z)=>{
- const u=x-t.x,v=z-t.z,d=hypot(u,v)/t.r-1.03,spread=rootAt(t.x,atan2(v,u))
- return d>=spread?NONE:relief(t.x,t.z)+(d<=0?3:min(3,-2.6*Math.log(d/spread)))
+ const u=x-t.x,v=z-t.z,d=hypot(u,v),a=atan2(v,u),low=relief(t.x,t.z)
+ if(d>=barkAt(t,0,a))return NONE
+ let y=0,top=TRUNK
+ if(d<barkAt(t,top,a))return low+top
+ for(let i=0;i<9;i++){const m=(y+top)/2;if(barkAt(t,m,a)>d)y=m;else top=m}
+ return low+y
 })
+// The foot plate of the hand truck lies in the grass, its front corners round.
+zone(-86,-1.7,6,(x,z)=>x<-88||x>-83.9||hypot(max(0,x+85.9),max(0,abs(z+1.7)-2.7))>2?NONE:.5)
+// Split logs: half a round, rolled over by `tip`.
+for(const [p,q,a,l,tip] of splits){
+ const X=block.x+p,Z=block.z+q,y=splitY(p,q,tip),R=1.25,ny=cos(tip),nw=sin(tip)
+ zone(X,Z,l/2+R,(x,z)=>{
+   const u=x-X,v=z-Z,w=u*sin(a)+v*cos(a)
+   if(abs(u*cos(a)-v*sin(a))>l/2||abs(w)>=R)return NONE
+   const c=sqrt(R*R-w*w)
+   if(w*nw+c*ny>=0)return y+c
+   const flat=-w*nw/ny
+   return ny<0&&flat>-c?y+flat:NONE
+ })
+}
 // Inflated ring round the pool, flat floor inside.
 zone(pool.x,pool.z,pool.r+pool.tube,(x,z)=>{
  const d=hypot(x-pool.x,z-pool.z)-pool.r
@@ -504,7 +533,7 @@ export function* yardSteps(data){
  }
  const ground=heightField(grid,yardCells,yardCells,-yardExtent,-yardExtent)
  const height=(x,z,y,head)=>max(ground(x,z),stackAt(x,z,y,head))
- height.grip=yardGrip;height.roof=roof
+ height.grip=yardGrip;height.roof=roof;height.flow=byCourse[4].flow
  height.ground=ground
  return {height,grid}
 }

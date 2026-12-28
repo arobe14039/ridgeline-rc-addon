@@ -21,6 +21,8 @@ import {cereal} from './cereal.js'
 import {flour} from './flour.js'
 import {toast} from './toaster.js'
 import {kitchenRoom,pendants} from './kitchenroom.js'
+import {setTable,glazed,morsels,dinnerLamps} from './pizzascape.js'
+import {table} from './pizzeria.js'
 import {mote} from './weather.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
@@ -46,7 +48,7 @@ export function buildKitchen(){
  Object.assign(sun.shadow.camera,{left:-28,right:28,bottom:-27,top:27,near:.5,far:85})
  sun.shadow.bias=-.00013;sun.shadow.normalBias=.023;sun.shadow.radius=2
  scene.add(sun,sun.target,new T.HemisphereLight(0x99a2ee,0xc08a55,.85))
- windows(scene,{width:200,depth:tableDepth+66,height:19,z:tableCenter,wall:11})
+ windows(scene,{width:300,depth:tableDepth+66,height:19,z:tableCenter,wall:11})
  const bounce=new T.DirectionalLight(0xa9b4ff,.4)
  bounce.position.set(9,7,9);scene.add(bounce)
  let seed=31
@@ -110,7 +112,7 @@ export function buildKitchen(){
      return
    }
    if(!batches.has(m))batches.set(m,[])
-   batches.get(m).push(g.index?g.toNonIndexed():g)
+   batches.get(m).push(g)
  }
  const box=(m,x,y,z,w,h,d,r=0,rx=0,ry=0,rz=0)=>add(bending&&d>5?new T.BoxGeometry(w,h,d,1,1,18):r?new RoundedBoxGeometry(w,h,d,1,r):new T.BoxGeometry(w,h,d),m,x,y,z,rx,ry,rz)
  const cylinder=(m,x,y,z,r,h,n=48)=>add(new T.CylinderGeometry(r,r,h,n),m,x,y,z)
@@ -139,6 +141,7 @@ export function buildKitchen(){
    for(const [x0,x1] of [[-60,west],[east,60]])plank(x0,x1,north,south)
    plank(west,east,front,south);plank(west,east,north,back)
  }
+ const laid=m=>pools(m,[...dinnerLamps,[88,1,15]]),clay=glazed(mat,laid),dinner=setTable({scene,mat,paint,rand,add,shade,lamplit:laid,clay})
  const patches=terrainPatches()
  const foil=mat(0xebe8db,{metalness:.84,roughness:.24})
  const dark=mat(0x283039),cream=mat(0xffedbf),red=mat(0xe34222),blue=mat(0x007c89),yellow=mat(0xffad12)
@@ -317,7 +320,7 @@ export function buildKitchen(){
    for(let i=0;i<5200;i++){const s=1+rand()*3;c.fillStyle=['#ffffff','#fffaf0','#ddd0cf','#cdbfc9'][i%4];c.globalAlpha=.35+rand()*.5;c.fillRect(rand()*w,rand()*h,s,s)}
    c.globalAlpha=1
  }),sweet=mat(0xffffff,{map:grains,bumpMap:grains,bumpScale:.6,roughness:.55}),cube=()=>box(sweet,0,SUGAR/2,0,SUGAR,SUGAR,SUGAR,.09)
- const models={domino,sugar:cube,placard,flag:({tint})=>flag(0,0,0,tint?yellow:red),cone:trafficCone({add,mat,paint,rand}),egg}
+ const models={...morsels({add,clay}),domino,sugar:cube,placard,flag:({tint})=>flag(0,0,0,tint?yellow:red),cone:trafficCone({add,mat,paint,rand}),egg}
  // For tools/build-kitchen-solids.mjs: what is loose or belongs to a trial.
  const tag=(what,f)=>{const n=scene.children.length,out=f();for(const o of scene.children.slice(n))o.userData[what]=true;return out}
  const scanned=dressOffroad({scene,image,loose:debris[1].filter(o=>o.scan),box,cylinder,add,mat,ring,shade})
@@ -342,15 +345,17 @@ export function buildKitchen(){
  const life=bringToLife({scene,larder,add,mat,paint,rand,ground:bare}),cook=simmer({scene,mat,paint,rand,ground:bare}),pop=toast({scene,mat,paint,rand,shade}),burst=bubbleWrap({scene,mat,shade}),powder=flour({scene}),oats=cereal({scene,mat,rand,height:solid}),turn=papercraft({scene,mat,paint,rand,add,box,ground:bare,shade})
  // Batch static geometry by material to keep draw calls down.
  for(const [m,parts] of batches){
-   const item=new T.Mesh(mergeGeometries(parts),m)
+   // Shared corners stay shared where every part has them: far less memory.
+   const shared=parts.every(g=>g.index)
+   const item=new T.Mesh(mergeGeometries(shared?parts:parts.map(g=>g.index?g.toNonIndexed():g)),m)
    item.castShadow=item.receiveShadow=m!==shadow
    scene.add(item)
  }
  const dust=new T.BufferGeometry()
- dust.setAttribute('position',new T.Float32BufferAttribute(Array.from({length:1350},()=>[(rand()-.5)*tableWidth,rand()*14,(rand()-.5)*tableDepth+tableCenter]).flat(),3))
+ dust.setAttribute('position',new T.Float32BufferAttribute(Array.from({length:2300},()=>[-tableWidth/2+rand()*(table.x1+tableWidth/2),rand()*14,(rand()-.5)*tableDepth+tableCenter]).flat(),3))
  const flecks=new T.Points(dust,mote(new T.PointsMaterial({size:.032,color:0xffeabd,transparent:true,opacity:.52,depthWrite:false})))
  scene.add(flecks)
- const room=kitchenRoom(scene,counter)
+ const room=kitchenRoom(scene,counter,{east:table.x1,lamps:dinnerLamps})
  let time=0
  let sag=0,tilt=0
  function deflect(x,z){return (sag+tilt*x)*span(z)+sag*.34*ramp(z)}
@@ -365,7 +370,7 @@ export function buildKitchen(){
  return {scene,height,solid,loose,props,train:life.train,movers:life.movers,bridge,deflect,stir(dt,rigs,scale){powder(dt,rigs,scale,solid);return {pops:burst(dt,rigs),crunch:oats(dt,rigs)}},update(dt,x=0,z=0){
    // Keep shadow resolution local even at the far corners.
    follow(sun,x,z,-19,22,-20)
-   time+=dt;trialScene.update();settle(solid);larder.settle(solid);life.update(dt,x,z);cook(airClock());turn(airClock());pop(airClock());room(time)
+   time+=dt;trialScene.update();settle(solid);larder.settle(solid);life.update(dt,x,z);cook(airClock());turn(airClock());pop(airClock());dinner(airClock());room(time)
    flecks.position.set(.55*sin(time*.43),.28*sin(time*.65),.24*cos(time*.61))
  }}
 }

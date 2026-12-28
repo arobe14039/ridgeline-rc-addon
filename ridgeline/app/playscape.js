@@ -17,6 +17,8 @@ import {trafficCone} from './pantry.js'
 import {trackKit,curve} from './trackkit.js'
 import {roomWidth,roomDepth} from './playroom.js'
 import {jackBox,brickCrane,carousel} from './playprops.js'
+import {pianoRun,space,party,chalk,crossing,GATE} from './playshow.js'
+import {yard,bedtime} from './playyard.js'
 import {layout,sections,tower,fort,books,stunt,bed} from './playprix.js'
 const {abs,min,max,sin,cos,hypot,PI,floor,round,atan2,exp}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),ease=x=>clamp(x)**2*(3-2*clamp(x))
@@ -73,7 +75,7 @@ export function* toyboxSteps(loose){
  const painted=mat(0xffffff,{roughness:.6,map:paint(1024,1024,(c,w,h)=>{
    // Floorboards somebody was allowed to paint: across the road, two blues, worn edges.
    for(let i=0;i<8;i++){
-     const y=i*h/8,b=h/8,k=rand()*7;c.save();c.beginPath();c.rect(0,y,w,b);c.clip();c.fillStyle=['#d9b27c','#cfa56c','#e0bb88','#c99f68'][i%4];c.fillRect(0,y,w,b)
+     const y=i*h/8,b=h/8,k=rand()*7;c.save();c.beginPath();c.rect(0,y,w,b);c.clip();c.fillStyle=['#b98a54','#ad7d48','#c29560','#a57643'][i%4];c.fillRect(0,y,w,b)
      for(let j=0;j<6;j++){const v=y+(j+.5)*b/6;c.strokeStyle=j%2?'#8a5a2a30':'#fff0d038';c.lineWidth=4+rand()*6;c.beginPath();for(let x=-8;x<=w+8;x+=12)c.lineTo(x,v+7*sin(x*2*PI/w+k+j*.4));c.stroke()}
      c.restore();c.fillStyle='#7a4c2490';c.fillRect(0,y-3,w,6)
    }
@@ -112,16 +114,16 @@ export function* toyboxSteps(loose){
    for(let i=0;i<8;i++)for(let j=0;j<8;j++){const x=(i+.5)*q,y=(j+.5)*q;c.fillStyle='#1f573058';c.beginPath();c.arc(x+7,y+9,q*.32,0,7);c.fill();c.fillStyle='#58ab66';c.beginPath();c.arc(x,y,q*.3,0,7);c.fill();c.fillStyle='#74c07c70';c.beginPath();c.arc(x-3,y-4,q*.22,0,7);c.fill()}
    c.fillStyle='#24603650';c.fillRect(0,0,w,5);c.fillRect(0,0,5,h)
  })})
- const foam=mat(0xffffff,{roughness:.9,map:paint(1024,1024,(c,w,h)=>{
-   const q=w/2,colors=['#e0a03a','#4c8fa0','#d9694a','#7aa860'],tab=(x,y,a,color)=>{c.save();c.translate(x,y);c.rotate(a);c.fillStyle='#3a1c2030';c.beginPath();c.arc(5,-30,40,0,7);c.fill();c.fillStyle=color;c.beginPath();c.arc(0,-32,38,0,7);c.fill();c.fillRect(-24,-14,48,22);c.restore()}
-   for(let i=0;i<2;i++)for(let j=0;j<2;j++){c.fillStyle=colors[i+j*2];c.fillRect(i*q,j*q,q,q);const g=c.createLinearGradient(i*q,j*q,i*q+q,j*q+q);g.addColorStop(0,'#ffffff22');g.addColorStop(1,'#30102022');c.fillStyle=g;c.fillRect(i*q,j*q,q,q)}
-   for(let i=0;i<=2;i++)for(let j=0;j<2;j++)for(let k=0;k<4;k++)tab(i*q,(j+(k+.5)/4)*q,k%2?PI/2:-PI/2,colors[(k%2?(i+1)%2:i%2)+j*2])
-   for(let j=0;j<=2;j++)for(let i=0;i<2;i++)for(let k=0;k<4;k++)tab((i+(k+.5)/4)*q,j*q,k%2?0:PI,colors[i+(k%2?j%2:(j+1)%2)*2])
+ // Outer space, in poster paint, for the road through the fort.
+ const cosmos=mat(0xffffff,{roughness:.85,map:paint(1024,1024,(c,w,h)=>{
+   c.fillStyle='#5264b4';c.fillRect(0,0,w,h)
+   for(let i=0;i<18;i++){const x=rand()*w,y=rand()*h,r=110+rand()*190,k=['#6677c8','#6f55b0','#43539c','#4f8fbc'][i%4];for(const X of [x-w,x,x+w])for(const Y of [y-h,y,y+h]){const g=c.createRadialGradient(X,Y,0,X,Y,r);g.addColorStop(0,k+'90');g.addColorStop(1,k+'00');c.fillStyle=g;c.fillRect(X-r,Y-r,2*r,2*r)}}
+   for(let i=0;i<16;i++){const x=50+rand()*(w-100),y=50+rand()*(h-100),r=10+rand()*20,a=rand()*7;c.fillStyle=['#f6e6a8','#dfe8ff','#f4c27a'][i%3];c.beginPath();for(let k=0;k<10;k++){const q=a+k*PI/5,s=k%2?r*.45:r;c.lineTo(x+s*sin(q),y-s*cos(q))}c.fill()}
  })})
- const surfaces={rug:rugRoad,planks:painted,quilt,orange:plastic,card:kraft,brick:plate,foam}
- const uvs={rug:(o,d)=>[o/16,d/16],planks:(o,d)=>[o/30,d/22],quilt:(o,d)=>[o/26,d/26],orange:(o,d,t)=>[t,d/16],card:(o,d)=>[o/24,d/24],brick:(o,d)=>[o/10,d/10],foam:(o,d)=>[o/20,d/20]}
+ const surfaces={rug:rugRoad,planks:painted,quilt,orange:plastic,card:cosmos,brick:plate}
+ const uvs={rug:(o,d)=>[o/16,d/16],planks:(o,d)=>[o/30,d/22],quilt:(o,d)=>[o/26,d/26],orange:(o,d,t)=>[t,d/16],card:(o,d)=>[o/29,d/29],brick:(o,d)=>[o/10,d/10]}
  const ends=sections.map((s,i)=>[s[0],sections[i+1]?.[0]??length,s[3]])
- for(const [d0,d1,kind] of ends)if(kind!=='books')show(strip(d0,d1,16,(p,t)=>{const o=(t*2-1)*(p.half+.1);return [o,road(p,o,.016)]},uvs[kind]),surfaces[kind])
+ for(const [d0,d1,kind] of ends)if(kind!=='books'&&kind!=='piano')show(strip(d0,d1,16,(p,t)=>{const o=(t*2-1)*(p.half+.1);return [o,road(p,o,.016)]},uvs[kind]),surfaces[kind])
  // The stairway: big flat books, each lying a little over the one before.
  {
    const [a,b]=[sections[2][0],sections[3][0]],count=round((b-a)/11.6),long=(b-a)/count
@@ -140,7 +142,7 @@ export function* toyboxSteps(loose){
    // Bands beside the road: green felt on the rug, plain wood elsewhere.
  }
  const felt=mat(0xffffff,{roughness:.95,map:paint(512,512,(c,w,h)=>{c.fillStyle='#6f9a4e';c.fillRect(0,0,w,h);for(let i=0;i<30;i++){c.fillStyle=i%2?'#7fab5838':'#5c86423a';c.beginPath();c.ellipse(rand()*w,rand()*h,40+rand()*70,20+rand()*40,rand()*3,0,7);c.fill()}cloth(c,w,h,16,.05)})})
- const verge={rug:felt,planks:lamplit(grain(mat(0xb87a48,{map:picture('oak.jpg'),roughness:.5}))),books:mat(0x9a4632,{roughness:.8}),quilt:mat(0x4a6ea6,{roughness:.95}),orange:mat(0xd9641c,{roughness:.36}),card:kraft,brick:mat(0x2f6fb4,{roughness:.4}),foam:mat(0x5a4a78,{roughness:.9})}
+ const verge={rug:felt,planks:lamplit(grain(mat(0xb87a48,{map:picture('oak.jpg'),roughness:.5}))),books:mat(0x9a4632,{roughness:.8}),quilt:mat(0x4a6ea6,{roughness:.95}),orange:mat(0xd9641c,{roughness:.36}),card:kraft,brick:mat(0x2f6fb4,{roughness:.4}),piano:mat(0xb23a2c,{roughness:.4})}
  for(const [d0,d1,kind] of ends)for(const s of [-1,1])show(strip(d0,d1,3,(p,t)=>{const k=s>0?t:1-t,o=s*(p.half+.05+k*(wallOf(p,s)-p.half+1.2));return [o,road(p,clamp(o,-p.left,p.right),.02+.14*sin(PI*min(1,k*1.4)))]},(o,d)=>[o/16,d/16]),verge[kind])
  // Edge lines: a white cord, stitched down.
  {
@@ -175,15 +177,18 @@ export function* toyboxSteps(loose){
    const cushion=mat(0xffffff,{roughness:.95,map:paint(256,256,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);for(let i=0;i<4;i++){c.fillStyle='#ffffff';c.fillRect(i*64,0,64,h);c.fillStyle='#d8506030';c.fillRect(i*64,0,30,h)}cloth(c,w,h,16,.05)})})
    const roll=new T.CapsuleGeometry(.86,1.36,6,14).rotateX(PI/2),sets={brick:[[],[]],crayon:[[],[]],roll:[[],[]]}
    const colors={brick:tints.slice(0,4),crayon:['#d2452f','#2c62b4','#e6a52a','#3f8f52','#e07a2c','#7a4a8c'],roll:['#efdfba','#e0a040','#7fae94']}
-   const kindAt=(d,p)=>d>books.to-4&&d<440?'roll':abs(p.turn)>.012||d>length-24||d<14||d>stunt.from&&d<fort.to+2?'brick':'crayon'
+   const kindAt=(d,p)=>d>books.to-4&&d<440?'roll':abs(p.turn)>.012||d>length-24||d<14||d>stunt.from&&d<fort.to+2||abs(d-GATE.at)<20?'brick':'crayon'
    for(const s of [-1,1]){
-     let k=0
+     let k=0,fit=1
      for(let d=1.5;d<length-1;){
-       const {p}=beside(d),kind=kindAt(d,p),long=kind==='crayon'?5.95:3.02,mid=beside(d+(long-3.02)/2).p,wall=s*wallOf(mid,s),q=beside(d+(long-3.02)/2,wall+s*.74),y=level(mid,wall),pitch=atan2(level(beside(d+long/2+1).p,s*wallOf(beside(d+long/2+1).p,s))-level(beside(d-1).p,s*wallOf(beside(d-1).p,s)),long/2+2)
+       // The bricks end exactly at the gate posts of the railway, and go on behind them.
+       const left=GATE.at-GATE.half-d
+       if(left<1&&left>-3){d=GATE.at+GATE.half+1.51;fit=1}else if(left>0&&left<20&&fit===1){const n=round((left+1.51)/3.02);fit=(left+1.51)/n/3.02;d+=1.51*(fit-1)}
+       const {p}=beside(d),kind=kindAt(d,p),long=kind==='crayon'?5.95:3.02*fit,mid=beside(d+(long-3.02)/2).p,wall=s*wallOf(mid,s),q=beside(d+(long-3.02)/2,wall+s*.74),y=level(mid,wall),pitch=atan2(level(beside(d+long/2+1).p,s*wallOf(beside(d+long/2+1).p,s))-level(beside(d-1).p,s*wallOf(beside(d-1).p,s)),long/2+2)
        const [list,shades]=sets[kind];k++
-       dummy.position.set(q.x,y+(kind==='brick'?-.05:kind==='roll'?.72:.68),q.z);const turned=kind==='crayon'&&s>0;dummy.rotation.set(turned?-pitch:pitch,q.turn+(kind==='crayon'?.012*sin(d)+(turned?PI:0):.03*sin(d*7)),0);dummy.scale.setScalar(1);dummy.updateMatrix();list.push(dummy.matrix.clone());shades.push(C(colors[kind][(kind==='roll'?floor(k/2):k)%colors[kind].length]))
+       dummy.position.set(q.x,y+(kind==='brick'?-.05:kind==='roll'?.72:.68),q.z);const turned=kind==='crayon'&&s>0;dummy.rotation.set(turned?-pitch:pitch,q.turn+(kind==='crayon'?.012*sin(d)+(turned?PI:0):.03*sin(d*7)),0);dummy.scale.set(1,1,fit);dummy.updateMatrix();list.push(dummy.matrix.clone());shades.push(C(colors[kind][(kind==='roll'?floor(k/2):k)%colors[kind].length]))
        if(kind==='brick'&&k%4===1&&!(d>fort.from&&d<fort.to)){dummy.position.y+=1.42;dummy.updateMatrix();list.push(dummy.matrix.clone());shades.push(C(colors.brick[(k+2)%4]))}
-       d+=long/(1-s*p.turn*(wallOf(p,s)+.7))
+       d+=long/max(.4,1-s*p.turn*(wallOf(p,s)+.7))
      }
    }
    many(brick,mat(0xffffff,{roughness:.36}),sets.brick[0],{colors:sets.brick[1],cell:80});many(lay,mat(0xffffff,{map:wax,roughness:.55}),sets.crayon[0],{colors:sets.crayon[1],cell:80});many(roll,cushion,sets.roll[0],{colors:sets.roll[1],cell:80})
@@ -205,14 +210,24 @@ export function* toyboxSteps(loose){
  }
  flush()
  yield
- const {signal}=toys({scene,kit,timber,honey,blue,blueDark,kraft,quilt,plastic,moving,clock,larder,ground,shade,soft})
+ const {signal,keys,show:fun,rail}=toys({scene,kit,timber,honey,blue,blueDark,kraft,quilt,plastic,moving,clock,larder,ground,shade,soft})
  flush()
  yield
  const cone=trafficCone({add,mat,paint,rand}),props=drawDebris(scene,loose,()=>piece(cone))
  allPlaced()
  const height=(x,z)=>layout.ground(x,z)
  height.grip=()=>1.06
- return {scene,height,solid:height,props,signal,items:[],loose:[],movers:[],update(dt,x=0,z=0){
+ // What answers when a car drives over it: [id, place round the lap].
+ const touch=(dt,cars,answer)=>{
+   for(const {id,own,p,model} of cars){
+     if(!model)continue
+     const s=near(p.x,p.z);if(!s)continue
+     const d=s.p.distance+s.along;fun.drive(id,d,!!own,answer)
+     if(p.y<s.p.lift+2)keys.drive(id,d+model.wheelbase/2,p.x,p.z,!!own,answer)
+   }
+   keys.update(dt);fun.update(dt);rail.update();rail.hear(dt,cars.find(c=>c.own)?.p,answer)
+ }
+ return {scene,height,solid:height,props,touch,signal(go){signal(go);fun.go(!!go)},items:[],loose:[],movers:[],update(dt,x=0,z=0){
    const t=airClock()%3600
    clock.value=t
    follow(sun,x,z,18,34,-44)
@@ -229,6 +244,8 @@ function toys({scene,kit,timber,honey,blue,blueDark,kraft,quilt,plastic,moving,c
  const stand=(id,x,z,k,turn=0,tilt=0,y=ground(x,z))=>larder.stand(id,x,y,z,turn,[k,k,k],tilt)
  // Beside the road, only where there is room.
  const by=(d,s,out,r,build)=>{const {p}=beside(d),v=beside(d,s*((s>0?p.right:p.left)+out));if(free(v.x,v.z)<r)return false;claim(v.x,v.z,r+.6);build(v.x,ground(v.x,v.z),v.z,v.turn-s*PI/2,v);return true}
+ const keys=pianoRun({kit:{...kit,by},scene,moving,shade,timber,honey,brass}),fun=party({kit,scene,moving,tints}),rail=crossing({kit,scene,moving,shade,timber,honey,fx:fun.fx})
+ chalk({kit});yard({kit,scene,moving,shade})
  // ---- Landmarks outside the wide bends, seen over the hood all the way round
  by(130,1,14,9,(x,y,z,a)=>jackBox({kit,scene,larder,x,y,z,turn:a,moving,tints}))
  by(738,1,12.5,7,(x,y,z,a)=>brickCrane({scene,x,y,z,turn:a,moving,shade}))
@@ -294,12 +311,13 @@ function toys({scene,kit,timber,honey,blue,blueDark,kraft,quilt,plastic,moving,c
  // ---- The fort: cartons with windows cut in them, a roof, flags, fairy lights and ring towers
  {
    const wide=(p)=>max(p.left,p.right)+2,H=13.5,at=(d,o,y)=>{const v=beside(d,o);return [v.x,y,v.z]}
+   const windowOf=k=>{const shape=new T.Shape([[-4.8,0],[4.8,0],[4.8,H],[-4.8,H]].map(p=>new T.Vector2(...p))),hole=new T.Path();if(k%2)hole.absarc(0,7.6,2.3,0,2*PI);else{for(const [x,y] of [[-2,5.8],[2,5.8],[2,10],[-2,10]])hole.lineTo(x,y);hole.closePath()}shape.holes.push(hole);return shape}
+   space({kit,scene,moving,wide,H,windowOf})
    for(let d=fort.from,k=0;d<fort.to-1;d+=9.7,k++){
      const a=beside(d+4.85),w=wide(a.p),turn=a.turn
      for(const s of [-1,1]){
        // A wall with a window, seen from both sides, and flaps left open.
-       const v=beside(d+4.85,s*w);const shape=new T.Shape([[-4.8,0],[4.8,0],[4.8,H],[-4.8,H]].map(p=>new T.Vector2(...p))),hole=new T.Path();if(k%2){hole.absarc(0,7.6,2.3,0,2*PI);shape.holes.push(hole)}else{for(const [x,y] of [[-2,5.8],[2,5.8],[2,10],[-2,10]])hole.lineTo(x,y);hole.closePath();shape.holes.push(hole)}
-       const g=new T.ExtrudeGeometry(shape,{depth:.5,bevelEnabled:false,curveSegments:20}).translate(0,0,-.25),uv=g.attributes.uv,P=g.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,P.getX(i)/20+k*.31,P.getY(i)/20+.1);add(g,kraft,v.x,-.1,v.z,0,turn+PI/2);claim(v.x,v.z,5.4)
+       const v=beside(d+4.85,s*w);const g=new T.ExtrudeGeometry(windowOf(k),{depth:.5,bevelEnabled:false,curveSegments:20}).translate(0,0,-.25),uv=g.attributes.uv,P=g.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,P.getX(i)/20+k*.31,P.getY(i)/20+.1);add(g,kraft,v.x,-.1,v.z,0,turn+PI/2);claim(v.x,v.z,5.4)
        if(k%2===0){const f=beside(d+4.85,s*(w+1.1));box(kraft,f.x,9.6,f.z,.3,3,4,0,0,turn,s*.9)}
        const e=beside(d,s*w);box(blue,e.x,H/2,e.z,.72,H,.9,0,0,turn)
      }
@@ -308,14 +326,14 @@ function toys({scene,kit,timber,honey,blue,blueDark,kraft,quilt,plastic,moving,c
      // Battlements and a flag on every second one.
      for(const s of [-1,1]){for(const u of [-3,.2,3.4]){const e=beside(d+4.85+u,s*(w+.3));box(kraft,e.x,H+1.4,e.z,.5,2.2,2,0,0,turn)}}
    }
-   const front=beside(fort.from-.6),w=wide(front.p),name=mat(0xffffff,{roughness:.85,map:paint(1024,256,(c,W,h)=>{c.fillStyle='#c8955c';c.fillRect(0,0,W,h);c.strokeStyle='#2a6fd0';c.lineWidth=22;c.strokeRect(14,14,W-28,h-28);c.fillStyle='#8a2f22';c.textAlign='center';c.textBaseline='middle';c.font='800 170px B, sans-serif';c.save();c.translate(W/2,h/2+8);c.rotate(-.015);c.fillText('CARDBOARD FORT',0,0,W-110);c.restore()})})
+   const front=beside(fort.from-.6),w=wide(front.p),name=mat(0xffffff,{roughness:.85,map:paint(1024,256,(c,W,h)=>{c.fillStyle='#c8955c';c.fillRect(0,0,W,h);c.strokeStyle='#2a6fd0';c.lineWidth=22;c.strokeRect(14,14,W-28,h-28);c.fillStyle='#8a2f22';c.textAlign='center';c.textBaseline='middle';c.font='800 170px B, sans-serif';c.save();c.translate(W/2,h/2+8);c.rotate(-.015);c.fillText('SPACE FORT',0,0,W-110);c.restore()})})
    add(new T.PlaneGeometry(20,5),name,front.x,H+2.2,front.z,0,front.turn);box(kraft,front.x+front.dx*.2,H+2.2,front.z+front.dz*.2,20.4,5.4,.3,0,0,front.turn)
    // Two towers at the way in, with pointed paper hats.
    for(const [d,k] of [[fort.from-1,0],[fort.to+.6,1]])for(const s of [-1,1]){const v=beside(d,s*(wide(beside(d).p)+1.6));cylinder(kraft,v.x,9,v.z,2.6,18.2,22);for(const y of [4,12.4])cylinder(blue,v.x,y,v.z,2.66,.8,22);lathe(painted[(k*2+(s>0))%4],[[3.4,0],[3.2,.2],[0,6.4]],v.x,18,v.z,24);claim(v.x,v.z,4);lights.push([v.x+v.dx*(k?1:-1)*3,8.6,v.z+v.dz*(k?1:-1)*3,1])}
    const run=s=>Array.from({length:5},(_,i)=>{const d=fort.from+3+i*(fort.to-fort.from-6)/4;return at(d,s*(wide(beside(d).p)-1.4),H-.9)});festoon(scene,[run(-1),run(1)],{gap:2.6,bulb:.42,glow:3.6})
    // Ring towers hold up the roof.
-   for(const [i,t] of [0,.5,1].entries()){const v=beside(tower.from+(tower.to-tower.from)*t),big=i===1?3.9:3.1;let y=v.p.lift;cylinder(cream,v.x,y+H/2,v.z,1,H,18);lathe(painted[1],[[0,0],[big+.2,0],[big+.2,.5],[big-.2,.9],[0,.9]],v.x,y,v.z,30);y+=.9
-     for(let k=0;y<v.p.lift+H-.5;k++){const r=big*max(.52,1-.075*k),q=min(1.15,r*.3);add(new T.TorusGeometry(r-q,q,12,30).rotateX(PI/2).scale(1,.95,1),gloss[(k+i*2)%6],v.x,y+q,v.z);y+=q*1.84}}
+   for(const [i,t] of [0,.5,1].entries()){const v=beside(tower.from+(tower.to-tower.from)*t),big=i===1?3.9:3.1;let y=v.p.lift;cylinder(cream,v.x,y+H/2,v.z,1,H,18);lathe(painted[1],[[0,0],[big+.2,0],[big+.2,.5],[big+.12,.7],[big-.2,.9],[0,.9]],v.x,y,v.z,56);y+=.9
+     for(let k=0;y<v.p.lift+H-.5;k++){const r=big*max(.52,1-.075*k),q=min(1.15,r*.3);add(new T.TorusGeometry(r-q,q,20,56).rotateX(PI/2).scale(1,.95,1),gloss[(k+i*2)%6],v.x,y+q,v.z);y+=q*1.84}}
    const arrow=k=>paint(256,256,(c,w,h)=>{c.fillStyle='#ffc21a';c.fillRect(0,0,w,h);c.fillStyle='#17191c';c.translate(128,128);c.rotate(k*.8);c.translate(-128,-128);c.beginPath();c.moveTo(128,34);c.lineTo(214,136);c.lineTo(158,136);c.lineTo(158,222);c.lineTo(98,222);c.lineTo(98,136);c.lineTo(42,136);c.fill()})
    for(const k of [-1,1]){const v=beside(tower.from-5.2,k*1.7),y=level(v.p,0),m=mat(0xffffff,{map:arrow(k),roughness:.6,emissive:0xffffff,emissiveIntensity:.12});box(timber[0],v.x,y+1.2,v.z,.24,2.5,.24);box(honey,v.x,y+3.2,v.z,2.7,2.7,.2,.06,0,v.turn);add(new T.PlaneGeometry(2.45,2.45),m,v.x+sin(v.turn)*.13,y+3.2,v.z+cos(v.turn)*.13,0,v.turn)}
  }
@@ -355,7 +373,7 @@ function toys({scene,kit,timber,honey,blue,blueDark,kraft,quilt,plastic,moving,c
    pose(0);moving.push(pose)
  }
 
- // ---- In the air: a toy plane, balloons on strings, planets over the bed
+ // ---- In the air: a toy plane, balloons on strings, a mobile over the bed
  {
    const plane=new T.Group();plane.add(larder.model('redplane',new T.Matrix4().makeScale(1.8,1.8,1.8)));scene.add(plane)
    const line=new T.CatmullRomCurve3([[-90,34,60],[-40,28,10],[-60,36,-60],[10,32,-30],[70,38,-90],[110,34,-10],[60,28,50],[0,34,100]].map(p=>new T.Vector3(...p)),true),P=new T.Vector3(),D=new T.Vector3(),L=line.getLength()
@@ -365,11 +383,7 @@ function toys({scene,kit,timber,honey,blue,blueDark,kraft,quilt,plastic,moving,c
    const total=groups.length*3,bags=new T.InstancedMesh(bag,mat(0xffffff,{roughness:.28}),total),cords=new T.InstancedMesh(new T.CylinderGeometry(.05,.05,1,5).translate(0,.5,0),string,total),e=new T.Object3D(),A=new T.Vector3(),B=new T.Vector3(),up=new T.Vector3(0,1,0)
    for(const o of [bags,cords]){o.frustumCulled=false;scene.add(o)}bags.castShadow=true;for(let i=0;i<total;i++)bags.setColorAt(i,new T.Color(tints[(i*5+floor(i/3))%6]))
    moving.push(t=>{groups.forEach(([x,y,z],g)=>{for(let k=0;k<3;k++){const i=g*3+k,a=k*2.1+g;A.set(x,y,z);B.set(x+2.6*cos(a)+.8*sin(t*.7+i),y+11+k*2.4+.4*sin(t*.9+i*2),z+2.6*sin(a)+.8*cos(t*.6+i));e.position.copy(B);e.position.y+=3.8;e.quaternion.identity();e.rotation.set(.08*sin(t*.8+i),0,.08*cos(t*.7+i));e.scale.setScalar(1);e.updateMatrix();bags.setMatrixAt(i,e.matrix);D.subVectors(B,A);const l=D.length();e.position.copy(A);e.quaternion.setFromUnitVectors(up,D.normalize());e.scale.set(1,l,1);e.updateMatrix();cords.setMatrixAt(i,e.matrix)}});bags.instanceMatrix.needsUpdate=cords.instanceMatrix.needsUpdate=true})
-   const mobile=new T.Group(),X=56,Z=-84;mobile.position.set(X,46,Z);scene.add(mobile)
-   const hang=(g,m,x,y,z)=>{const q=new T.Mesh(g,m);q.position.set(x,y,z);q.castShadow=true;mobile.add(q)}
-   for(let i=0;i<3;i++)hang(new T.CylinderGeometry(.22,.22,34,8).rotateZ(PI/2).rotateY(i*PI/3),honey,0,0,0);hang(new T.CylinderGeometry(.12,.12,32,6).translate(0,16,0),string,0,0,0);hang(new T.SphereGeometry(4.4,28,20),mat(0xffc25a,{emissive:0xffa030,emissiveIntensity:.9,roughness:.5}),0,-7,0)
-   for(let i=0;i<6;i++){const a=i*PI/3,l=6+i%3*3,r=[2.4,1.7,3,2,2.7,1.5][i];hang(new T.CylinderGeometry(.06,.06,l,5).translate(0,-l/2,0),string,16.6*cos(a),0,16.6*sin(a));hang(new T.SphereGeometry(r,22,16),gloss[i],16.6*cos(a),-l-r,16.6*sin(a));if(i===2)hang(new T.TorusGeometry(r*1.7,.4,6,30).rotateX(1.2).scale(1,.5,1),mustard,16.6*cos(a),-l-r,16.6*sin(a))}
-   moving.push(t=>{mobile.rotation.y=t*.16;mobile.rotation.z=.02*sin(t*.5)})
+   bedtime({kit,scene,moving,honey})
  }
 
  // ---- Spinning tops and a rolling ball
@@ -381,7 +395,7 @@ function toys({scene,kit,timber,honey,blue,blueDark,kraft,quilt,plastic,moving,c
  }
 
  // ---- The crowd: bears, dinosaurs and robots on benches of rulers and planks
- kit.crowd({larder,ground,moving,density,kinds:[['bear',.52],['triceratops',.92],['robot',.62]],benches:[teal,honey,coral],leg:timber[1],stands:[[-26,-1,24],[6,-1,14],[56,-1,18],[140,1,18,2],[208,-1,14,2],[300,1,14,2],[416,-1,14,2],[528,-1,20,3],[556,-1,16,3],[676,1,14,2],[730,1,18,2],[808,1,14,2],[868,1,14,2]]})
+ kit.crowd({larder,ground,moving,density,kinds:[['bear',.52],['triceratops',.92],['robot',.62]],benches:[teal,honey,coral],leg:timber[1],stands:[[-26,-1,24],[6,-1,14],[56,-1,18],[140,1,18,2],[208,-1,14,2],[300,1,14,2],[416,-1,14,2],[528,-1,20,3],[556,-1,16,3],[676,1,14,2],[730,1,18,2],[808,1,14,2],[862,1,13,2]]})
  // ---- Pennants, arrows, windmills, parts boxes, string lights
  {
    const pole=(d,o,h)=>{const v=beside(d,o),y=ground(v.x,v.z)-.2,top=level(v.p,0)+h;rod(timber[0],[v.x,y,v.z],[v.x,top+.3,v.z],.36,.28,10);lathe(gloss[floor(abs(d))%6],[[0,0],[.7,.2],[.8,.8],[.5,1.4],[0,1.5]],v.x,top+.2,v.z,14);return [v.x,top,v.z]},run=[]
@@ -394,5 +408,5 @@ function toys({scene,kit,timber,honey,blue,blueDark,kraft,quilt,plastic,moving,c
  }
  for(const [x,y,z,s] of lights)lathe(mat(0xffc46a,{emissive:0xffa53a,emissiveIntensity:2.2,roughness:.4}),[[0,-.8],[.5,-.7],[.6,0],[.5,.6],[0,.7]],x,y,z,12)
  halos(scene,lights,{size:6,strength:.55})
- return {signal}
+ return {signal,keys,show:fun,rail}
 }

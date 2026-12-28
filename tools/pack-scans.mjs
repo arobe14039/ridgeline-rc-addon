@@ -44,17 +44,10 @@ const sets={yard:{
  felthat:['DPC_Handmade_Hat_Brown',/./,2200,512],dogbowl:['Grreat_Choice_Dog_Double_Dish_Plastic_Blue',/./,1600,512],mallet:['Cole_Hardware_Hammer_Black',/./,1300,512,1],
  torch:['HeavyDuty_Flashlight',/./,1700,512,1],clamp:['Pony_C_Clamp_1440',/./,1700,512,1]
 },desert:{
- quiverA:['quiver_tree_01',/./,12000,1024],quiverB:['quiver_tree_02',/./,9000,1024],
  succulentA:['cheiridopsis_succulent',/_b_/,1500,512],succulentB:['cheiridopsis_succulent',/_d_/,2600,512],
  rooibosA:['wild_rooibos_bush',/_a/,3600,512],rooibosB:['wild_rooibos_bush',/_c/,1800,512],rooibosC:['wild_rooibos_bush',/_e/,900,512],
  gazaniaA:['flower_gazania',/_h_/,2200,512],gazaniaC:['flower_gazania',/_c_/,752,512],iceplant:['crystalline_iceplant',/_e_/,900,512],scrubA:['shrub_02',/_a/,2600,512],scrubB:['shrub_02',/_c/,2600,512],
- heliophila:['flower_heliophila',/small/,3000,512],othonna:['othonna_cerarioides',/_d/,3200,512],
- pillars:['namaqualand_boulder_02',/./,3600,1024],block:['namaqualand_boulder_04',/./,2600,1024],lump:['namaqualand_boulder_06',/./,2600,1024],
- stoneA:['namaqualand_boulders_01',/_a/,90,512],stoneB:['namaqualand_boulders_01',/_b/,90,512],stoneC:['namaqualand_rocks_01',/_c/,90,512],stoneD:['namaqualand_stones_01',/_c/,90,512],
- gritA:['namaqualand_boulders_01',/_a/,26,512],gritB:['namaqualand_boulders_01',/_b/,26,512],gritC:['namaqualand_rocks_01',/_c/,26,512],gritD:['namaqualand_stones_01',/_c/,26,512],
- branch:['dead_quiver_branch_01',/./,900,512,1],branchB:['dead_quiver_branch_02',/./,900,512,1],log:['dead_tree_trunk_02',/./,3600,1024],
- fire:['stone_fire_pit',/./,2400,512],jerrycan:['metal_jerrycan_green',/./,3200,512],lamp:['Lantern_01',/^Lantern_01$/,2000,512],stool:['folding_wooden_stool',/./,2600,512],chest:['metal_tool_chest',/./,4200,1024],
- barrel:['Barrel_02',/./,1800,1024],crate:['wooden_crate_01',/./,2400,512],oldcan:['can_rusted',/./,900,512,1],hat:['fishermans_hat',/./,2400,512],pump:['tire_pump',/./,3000,512],generator:['portable_generator',/./,5200,1024]
+ heliophila:['flower_heliophila',/small/,3000,512],othonna:['othonna_cerarioides',/_d/,3200,512]
 }}
 // A Google scan as a glTF scene: one mesh and one picture, z up.
 function wavefront(dir){

@@ -1,6 +1,6 @@
 // Computer drivers for race mode. They run the same physics as everyone else, on
 // the server, so every player sees the same cars. No renderer or DOM imports.
-import {hazards,hazardAt} from './hazards.js'
+import {hazards,hazardAt,nearest} from './hazards.js'
 import {Vector3 as V,Quaternion as Q} from './node_modules/three/build/three.module.js'
 import {STEP,collideRigs,supportOnRigs} from './physics.js'
 import {vehicles} from './models.js'
@@ -50,9 +50,9 @@ export const PACE={road:[.56,.9],playroom:[.95,1.15]}
 export const LEVELS=[null,{pace:[.72,.82],playroom:[1.03,1.12]},{pace:[.95,1],playroom:[1.12,1.25]}]
 
 // How they play, per level: share of the bends they slide through and of the jumps
-// they do a stunt on, how fast they go through a slide and how much of a boost
+// they do a stunt on, of the straights they leap on, how fast they go through a slide and how much of a boost
 // they dare to use on a straight.
-export const PLAY=[{slide:.45,stunt:.4,pace:.72,boost:1.15},{slide:.75,stunt:.7,pace:.86,boost:1.2},{slide:1,stunt:.95,pace:1,boost:1.34}]
+export const PLAY=[{slide:.45,stunt:.4,leap:0,pace:.72,boost:1.15},{slide:.75,stunt:.7,leap:.4,pace:.86,boost:1.2},{slide:1,stunt:.95,leap:.7,pace:1,boost:1.34}]
 // Without measured speeds, a car is flat out all the way round.
 const FLAT=[20]
 
@@ -122,10 +122,13 @@ export function createField({course,laps,bots,level=0}){
    }
    // What crosses the road: where it will be by the time the car gets there.
    if(roam!==null&&speed>3)for(const h of roaming)if(level>1||(h.id+car.slot+car.passed)%(level?3:2)){
-     const x=h.p.x-p.x,z=h.p.z-p.z,far=x*here.dx+z*here.dz
-     if(far<0||far>distance+8||abs(x)+abs(z)>50)continue
-     const at=hazardAt(h,roam+far/speed,spot),u=at.x-p.x,w=at.z-p.z,along=u*here.dx+w*here.dz,across=-u*here.dz+w*here.dx
-     if(at.here&&along>.5&&abs(across)<h.radius+1.2&&(!near||along<near.along))near={across,along,speed:0,trap:h.radius}
+     let at=hazardAt(h,roam,spot),x=at.x-p.x,z=at.z-p.z,far=x*here.dx+z*here.dz
+     if(far<0||far>distance+8+at.pace||abs(x)+abs(z)>60+h.long)continue
+     // One that comes along the road meets the car sooner, or later.
+     far/=max(.3,1-(at.dx*here.dx+at.dz*here.dz)*at.pace/speed)
+     at=hazardAt(h,roam+far/speed,spot)
+     const body=nearest(h,at,p.x+here.dx*far,p.z+here.dz*far),u=body.x-p.x,w=body.z-p.z,along=u*here.dx+w*here.dz,across=-u*here.dz+w*here.dx
+     if(at.here&&at.up<h.high+.5&&along>.5&&abs(across)<h.radius+1.2&&(!near||along<near.along))near={across,along,speed:0,trap:h.radius}
    }
    return near
  }
@@ -213,6 +216,12 @@ export function createField({course,laps,bots,level=0}){
    if(abs(soon)<.025)car.bend=0
    else if(way!==car.bend&&abs(soon)>.036){car.bend=way;car.keen=roll(car)<style.slide}
    if(car.bend&&car.keen&&arc*way>.028&&pace>top*.45)return {...c,gas:1,slide:true,steering:way*max(.3,abs(c.steering))}
+   // A long straight: wind up for a leap, and let go in time for the next bend.
+   const open=far=>{for(let d=2;d<far;d+=5)if(abs(bendOf(car,d,d+5))>.022)return false;return abs(c.steering)<.3&&c.gas>.5}
+   if(car.wind)car.wind=(car.wound+=STEP)<2.35&&open(pace*1.1)
+   else if(!open(pace*.7))car.straight=false
+   else if(track.layout&&!car.straight&&!kart.boosting&&open(pace*2.6)){car.straight=true;car.wound=0;car.wind=roll(car)<style.leap}
+   if(car.wind)return {...c,slide:true,steering:clamp(c.steering,-.18,.18)}
    return c
  }
  // The most speed a boost may give here: a lot on a straight, little before a bend.

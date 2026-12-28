@@ -28,8 +28,8 @@ window.triangles=(use,skip)=>{
 }
 `
 module.exports=async(course,script,{level='low',bare}={})=>{
- const browser=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']})
- const page=await browser.newPage({viewport:{width:320,height:180}});page.setDefaultTimeout(600000);page.on('pageerror',e=>{if(!/textContent/.test(e.message))console.log('Error',e.message)})
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--no-sandbox','--disable-features=LocalNetworkAccessChecks','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']})
+ const page=await browser.newPage({viewport:{width:320,height:180}});page.setDefaultTimeout(600000);const told=new Set();page.on('pageerror',e=>{if(!/textContent/.test(e.message)&&!told.has(e.message)){told.add(e.message);console.log('Error',e.message)}})
  await page.addInitScript(l=>{localStorage.driverName='Finder';localStorage.setItem('ridgeline.level',l)},level)
  const track=course>4,edit=(name,change)=>page.route(name,async r=>{const res=await r.fetch();await r.fulfill({response:res,body:change(await res.text())})})
  // The race tracks have no room of their own outside a race.
@@ -37,7 +37,7 @@ module.exports=async(course,script,{level='low',bare}={})=>{
  // `bare`: a list of solids that is being made afresh.
  if(bare)await edit(bare,t=>t.replace(/\nexport const (\w+)=[^]*/,'\nexport const $1=[]').replace(/^export const (\w+)=.*/,'export const $1=[]'))
  await edit('**/game.js',t=>t.replaceAll('requestAnimationFrame(frame)','')
-   .replace('function receive(msg){',track?'function receive(msg){if(msg&&msg.course===1)msg.course='+course+';':'function receive(msg){')
+   .replace('function receive(msg){',track?'function receive(msg){if(msg&&msg.course===1)msg.course='+course+';if(msg?.objects)msg.objects=[];':'function receive(msg){')
    .replace('await (quality.post?trailCamera.compile():gl.compileAsync(scene,cam))','')
    .replace(/ if\(quality\.post\)trailCamera/,' if(!window.draw);else if(quality.post)trailCamera')
    +everything+script)

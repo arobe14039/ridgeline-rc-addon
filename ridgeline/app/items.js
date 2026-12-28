@@ -4,7 +4,7 @@
 import {tracks,roadSpot,roadHalf,aside,Tracker,progress} from './race.js'
 import {LAST,knocks} from './effects.js'
 import {CLOCK} from './clock.js'
-import {hazards,hazardAt} from './hazards.js'
+import {hazards,hazardAt,nearest} from './hazards.js'
 import {playHeight} from './playroom.js'
 export {LAST}
 const {hypot,sin,cos,atan2,min,max,abs,PI}=Math
@@ -124,6 +124,8 @@ export function createItems({course,pace,level=0,open=true,random=Math.random}){
  function strike(c,effect,kind,by,now){
    if(c.car.done||now<c.safe||safeZone(course,c.at))return false
    if(mighty(c,now))return true
+   // Thrown up in the air is a chance for a stunt and costs nothing.
+   if(effect==='launch'){if(!has(c,effect,now)){give(c,effect,now);c.safe=now+LAST.launch*1000+400;say('launch',c.car.id,kind)}return true}
    if(has(c,'wrap',now)){
      delete c.fx.wrap;c.safe=now+900;give(c,'nitro',now,.6)
      say('block',c.car.id,kind,by?.id??0);return true
@@ -268,6 +270,8 @@ export function createItems({course,pace,level=0,open=true,random=Math.random}){
      let gone=now-d.born>DROP_LIFE
      if(now>=d.born)for(const c of order){
        if(gone)break
+       // Whoever leaps or does a stunt is above it.
+       if(c.look?.[2])continue
        if(d.level!==null&&abs(c.p.y-d.level)>1.7||c.car===d.by&&now-d.born<900||near(c.last,c.p,d)>radius)continue
        if(strike(c,effect,d.kind,d.by,now)){dirty=true;gone=--d.hits<=0||mighty(c,now)}
      }
@@ -286,7 +290,7 @@ export function createItems({course,pace,level=0,open=true,random=Math.random}){
  function crossed(order,now){
    for(const h of roaming){
      const at=hazardAt(h,(now-began)/1000,spot)
-     if(at.here)for(const c of order)if(abs(c.p.x-at.x)<9&&abs(c.p.z-at.z)<9&&abs(c.p.y-at.y-.5-at.up)<1.5&&near(c.last,c.p,at)<h.radius)strike(c,h.effect,h.kind,null,now)
+     if(at.here)for(const c of order)if(abs(c.p.x-at.x)<9+h.long&&abs(c.p.z-at.z)<9+h.long&&abs(c.p.y-at.y-.5-at.up)<h.high&&near(c.last,c.p,nearest(h,at,c.p.x,c.p.z))<h.radius)strike(c,h.effect,h.kind,null,now)
    }
  }
  // Something held behind the car takes a hit that comes from there.

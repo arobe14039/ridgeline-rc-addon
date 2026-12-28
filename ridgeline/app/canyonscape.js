@@ -9,13 +9,15 @@ import {festoon,halos} from './evening.js'
 import {density} from './weather.js'
 import {drawDebris} from './debris.js'
 import {whenScanned,stand} from './scans.js'
+import {made,standKit} from './desertkit.js'
 import {openLarder} from './larder.js'
 import {airClock} from './clutter.js'
 import {trafficCone} from './pantry.js'
 import {split} from './cull.js'
 import {trackKit,curve,puffs} from './trackkit.js'
 import {dig,billboard,oreTrain,eagles} from './canyonprops.js'
-import {layout,sections,pillar,mine,trestle,river,stream,lake,bank,gorge} from './canyonprix.js'
+import {twinFalls,express,ropeway,slot,levelCrossing,oreCart,geyser,gratings,gallows,oreBucket,sheriff} from './canyonmarvels.js'
+import {layout,sections,pillar,mine,trestle,river,stream,lake,bank,gorge,gate,narrows,railway,crossing,grates} from './canyonprix.js'
 const {abs,min,max,sin,cos,hypot,PI,floor,round,atan2,exp}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),ease=x=>clamp(x)**2*(3-2*clamp(x))
 const {path,length,bounds,near,level,beside}=layout,n=path.length
@@ -31,7 +33,7 @@ export function terrain(x,z){
 }
 
 export function* canyonSteps(loose){
- const scene=new T.Scene(),kit=trackKit(scene,layout,{seed:271,margin:2.4}),clock={value:0},moving=[]
+ const scene=new T.Scene(),kit=trackKit(scene,layout,{seed:271,margin:2.4,cell:88}),clock={value:0},moving=[]
  const {rand,paint,mat,add,put,wooden,box,cylinder,lathe,rod,tube,piece,flush,strip,show,many,road,claim,free,carton}=kit
  const C=(...a)=>new T.Color(...a),tone=C(),mix=C(),dummy=new T.Object3D();dummy.rotation.order='YXZ'
  let allPlaced;const placed=new Promise(r=>{allPlaced=r})
@@ -58,13 +60,14 @@ export function* canyonSteps(loose){
  const stone=mat(0xffffff,{map:strata,roughness:.92,side:T.DoubleSide})
  // Rings of points from bottom to top, [[outward, height], ...], round a closed line.
  // `at(k)` gives the place and the way out for k from 0 to 1.
- function cliff(at,rows,K,{wild=1,close=true,seed=0}={}){
+ function cliff(at,rows,K,{wild=1,close=true,seed=0,lid=false}={}){
    const pos=[],uv=[],idx=[],W=K+1
    let along=0,last=null
    for(let k=0;k<=K;k++){
      const t=k/K,{x,z,nx,nz,high=1}=at(t);if(last)along+=hypot(x-last[0],z-last[1]);last=[x,z]
      const a=t*2*PI,rib=wild*(1.5*abs(sin(a*7+seed+1.3*sin(a*3)))+.9*sin(a*17+seed*2))
-     rows.forEach(([out,y],r)=>{const o=out+rib*(1-r/rows.length*.35)*(r?1:1.15)+wild*.5*sin(r*2.4+a*9);pos.push(x+nx*o,y*(r?high:1)+(r>1?wild*.5*sin(a*11+r):0),z+nz*o)})
+     // A flat top is smooth: the folds of the sides end at its rim.
+     rows.forEach(([out,y],r)=>{const calm=lid?[0,.4][rows.length-1-r]??1:1,o=out+calm*(rib*(1-r/rows.length*.35)*(r?1:1.15)+wild*.5*sin(r*2.4+a*9));pos.push(x+nx*o,y*(r?high:1)+(r>1?wild*.5*sin(a*11+r):0),z+nz*o)})
      along+=0;for(let r=0;r<rows.length;r++)uv.push(along/70,pos[(k*rows.length+r)*3+1]/HIGH+.02*seed)
    }
    const R=rows.length;for(let k=0;k<K;k++)for(let r=0;r+1<R;r++){const a=k*R+r;idx.push(a,a+1,a+R+1,a,a+R+1,a+R)}
@@ -73,7 +76,7 @@ export function* canyonSteps(loose){
  }
  // A mesa that stands free: steps in from ledge to ledge, flat on top.
  const profile=(h,r)=>[[r*.1,-3],[r*.05,h*.12],[-r*.02,h*.3],[-r*.13,h*.32],[-r*.16,h*.6],[-r*.3,h*.63],[-r*.33,h*.95],[-r*.38,h],[-r*.8,h+.6],[-r*.99,h+.8]]
- const mesa=(x,y,z,rx,rz,h,{seed=x*.3+z*.7,K=40,wild=1}={})=>cliff(t=>{const a=-t*2*PI;return {x:x+cos(a)*rx,z:z+sin(a)*rz,nx:cos(a)*rx/max(rx,rz),nz:sin(a)*rz/max(rx,rz)}},profile(h,max(rx,rz)).map(([o,v])=>[o,v+y]),K,{seed,wild:wild*min(1,rx/9)})
+ const mesa=(x,y,z,rx,rz,h,{seed=x*.3+z*.7,K=40,wild=1}={})=>cliff(t=>{const a=-t*2*PI;return {x:x+cos(a)*rx,z:z+sin(a)*rz,nx:cos(a)*rx/max(rx,rz),nz:sin(a)*rz/max(rx,rz)}},profile(h,max(rx,rz)).map(([o,v])=>[o,v+y]),K,{seed,lid:true,wild:wild*min(1,rx/9)})
  {
    // The wall of the canyon all the way round, higher in some places.
    const X0=bounds.x0-3,X1=bounds.x1+3,Z0=bounds.z0-3,Z1=bounds.z1+3,r=34,W=X1-X0-2*r,D=Z1-Z0-2*r,arc=r*PI/2,all=2*(W+D)+4*arc
@@ -141,7 +144,7 @@ export function* canyonSteps(loose){
    for(let i=0;i<150;i++){const x=rand()*w,y=rand()*h,r=16+rand()*34,a=rand()*3;for(const X of [x-w,x,x+w])for(const Y of [y-h,y,y+h]){c.fillStyle='#4c352c48';c.beginPath();c.ellipse(X+6,Y+8,r*1.08,r*.8,a,0,7);c.fill();c.fillStyle=['#a5815e','#92725a','#b8946c','#7f6a60','#a06a4c'][i%5];c.beginPath();c.ellipse(X,Y,r,r*.74,a,0,7);c.fill();c.fillStyle='#ffe8c426';c.beginPath();c.ellipse(X-r*.2,Y-r*.2,r*.6,r*.4,a,0,7);c.fill()}}
  })})
  // Geyser crust: scales of lime with ochre and turquoise in the seams.
- const lime=mat(0xffffff,{roughness:.86,map:paint(1024,1024,(c,w,h)=>{
+ const lime=mat(0xffffff,{roughness:.86,vertexColors:true,map:paint(1024,1024,(c,w,h)=>{
    c.fillStyle='#c9ad80';c.fillRect(0,0,w,h)
    for(let i=0;i<46;i++){const x=rand()*w,y=rand()*h,r=50+rand()*90,k=rand()*7;for(const X of [x-w,x,x+w])for(const Y of [y-h,y,y+h])for(const [s,color] of [[1.12,i%4?'#c98a4a50':'#5fa39a58'],[1,i%2?'#d3b98f':'#c4a477']]){c.fillStyle=color;c.beginPath();for(let a=0;a<6.28;a+=.2)c.lineTo(X+cos(a)*r*s*(1+.12*sin(a*3+k)),Y+sin(a)*r*.8*s*(1+.1*sin(a*4+k)));c.fill()}}
  })})
@@ -152,11 +155,18 @@ export function* canyonSteps(loose){
      c.restore();c.fillStyle='#2e170cc0';c.fillRect(x-4,0,8,h);c.fillStyle='#3a2015a0';for(const v of [.12,.38,.62,.88])for(const u of [.2,.8]){c.beginPath();c.arc(x+u*b,v*h,6,0,7);c.fill()}
    }
  })})
+ const spring=[0x4fb0a8,0x9cc9a0,0xf0c463,0xe08a4a,0xfff4e4].map(c=>C(c));spring.at=[.02,.1,.2,.34,.52]
  const surfaces={dust:soil,mine:soil,rock:slick,wet:ford,salt:lime,timber:decking}
- const tones={dust:dirt(C(0xc98d55),C(0xe0b47c),C(0x9a5f38)),mine:dirt(C(0x8a5a3c),C(0xa8754e),C(0x5f3a28)),timber:(p,o,d)=>tone.setScalar(.8+.3*((floor(d/2.7)*.618)%1))}
+ const tones={dust:dirt(C(0xc98d55),C(0xe0b47c),C(0x9a5f38)),mine:dirt(C(0x8a5a3c),C(0xa8754e),C(0x5f3a28)),salt:(p,o)=>{
+   // Rings of color as round a hot spring: turquoise at the inside, then gold and rust.
+   const t=(p.half-o)/(2*p.half)+.045*sin(p.distance*.21)+.03*sin(p.distance*.53+o*.4),k=ease(min(p.distance-622,710-p.distance)/12)
+   tone.copy(spring[4]);for(let i=0;i<4;i++)if(t<spring.at[i+1]){tone.copy(spring[i]).lerp(spring[i+1],ease((t-spring.at[i])/(spring.at[i+1]-spring.at[i])));break}
+   return tone.lerp(mix.setScalar(1),1-k)
+ },timber:(p,o,d)=>tone.setScalar(.8+.3*((floor(d/2.7)*.618)%1))}
  const uvs={timber:(o,d)=>[d/2.7/8,o/26+.5],rock:(o,d)=>[o/22,d/22],wet:(o,d)=>[o/20,d/20],salt:(o,d)=>[o/22,d/22]}
  const ends=sections.map((s,i)=>[s[0],sections[i+1]?.[0]??length,s[3]])
- for(const [d0,d1,kind] of ends)show(strip(d0,d1,tones[kind]&&kind!=='timber'?22:12,(p,t)=>{const o=(t*2-1)*(p.half+.1);return [o,road(p,o,.016)]},uvs[kind]??((o,d)=>[o/15,d/15]),{tone:tones[kind]??null}),surfaces[kind])
+ const laid=ends.flatMap(([a,b,kind])=>{if(kind!=='timber')return [[a,b,kind]];const list=[];for(const [from,to] of grates){list.push([a,from,kind]);a=to}return [...list,[a,b,kind]]})
+ for(const [d0,d1,kind] of laid)show(strip(d0,d1,tones[kind]&&kind!=='timber'?22:12,(p,t)=>{const o=(t*2-1)*(p.half+.1);return [o,road(p,o,.016)]},uvs[kind]??((o,d)=>[o/15,d/15]),{tone:tones[kind]??null}),surfaces[kind],{cut:false})
  // Ruts of a hundred races on the quick line.
  {
    const ruts=paint(256,1024,(c,w,h)=>{
@@ -165,15 +175,15 @@ export function* canyonSteps(loose){
      for(let i=0;i<13;i++){const x=24+rand()*(w-92),a=.05+rand()*.09,k=rand()*7;c.strokeStyle='rgba(34,14,8,'+a*1.3+')';c.lineWidth=13;for(const u of [7,43]){c.beginPath();for(let y=-16;y<=h+16;y+=16)c.lineTo(x+u+10*sin(y/h*2*PI+k),y);c.stroke()}}
    })
    const worn=mat(0xffffff,{map:ruts,transparent:true,opacity:.75,depthWrite:false,roughness:.9,polygonOffset:true,polygonOffsetFactor:-1})
-   for(const [a,b] of [[0,river.from],[river.to+2,length]])show(strip(a,b,6,(p,t)=>{const o=quick(p)+(t-.5)*7;return [o,road(p,o,.03)]},(o,d,t)=>[t,d/30]),worn,{order:1})
+   for(const [a,b] of [[0,river.from],...[river.to+2,...grates.flat(),length].reduce((l,d,i,all)=>i%2?[...l,[all[i-1],d]]:l,[])])show(strip(a,b,6,(p,t)=>{const o=quick(p)+(t-.5)*7;return [o,road(p,o,.03)]},(o,d,t)=>[t,d/30]),worn,{order:1,cut:false})
    // Chalk along both edges.
    const chalk=mat(0xffffff,{transparent:true,depthWrite:false,roughness:1,polygonOffset:true,polygonOffsetFactor:-1,map:paint(128,1024,(c,w,h)=>{
      c.clearRect(0,0,w,h);for(let i=0;i<9000;i++){const x=w/2+(rand()+rand()+rand()-1.5)*w*.5,y=rand()*h;c.fillStyle='rgba(250,240,218,'+(.3+rand()*.6)*(.6+.4*sin(y/h*6*PI+1))+')';c.beginPath();c.arc(x,y,1+rand()*3.4,0,7);c.fill()}
    })})
-   for(const s of [-1,1])show(strip(0,length,2,(p,t)=>{const o=s*(p.half-.35)+(t-.5)*.8;return [o,road(p,o,.036)]},(o,d,t)=>[t,d/9]),chalk,{order:1})
+   for(const s of [-1,1])show(strip(0,length,2,(p,t)=>{const o=s*(p.half-.35)+(t-.5)*.8;return [o,road(p,o,.036)]},(o,d,t)=>[t,d/9]),chalk,{order:1,cut:false})
    kit.grid({chalk:mat(0xfaf0da,{roughness:1,transparent:true,opacity:.85})})
  }
- for(const s of [-1,1])show(strip(0,length,3,(p,t)=>{const k=s>0?t:1-t,o=s*(p.half+.05+k*((s>0?p.right:p.left)-p.half+.4));return [o,road(p,clamp(o,-p.left,p.right),.02+.16*sin(PI*min(1,k*1.4)))]},(o,d)=>[o/9,d/9],{tone:(p,o)=>tone.copy(pale).lerp(warm,.6*wave(o*3+p.x,p.z))}),soil)
+ for(const s of [-1,1])show(strip(0,length,3,(p,t)=>{const k=s>0?t:1-t,o=s*(p.half+.05+k*((s>0?p.right:p.left)-p.half+.4));return [o,road(p,clamp(o,-p.left,p.right),.02+.16*sin(PI*min(1,k*1.4)))]},(o,d)=>[o/9,d/9],{tone:(p,o)=>tone.copy(pale).lerp(warm,.6*wave(o*3+p.x,p.z))}),soil,{cut:false})
  const timber=[0x8a5d36,0x74492a,0x9c7044].map(c=>wooden(c)),board=[0xc48f55,0xb07c46].map(c=>wooden(c))
  for(const [d] of ends.slice(1))if(d!==sections[4][0])show(strip(d-.7,d+.7,10,(p,t)=>{const o=(t*2-1)*(p.half+.2);return [o,road(p,o,.09)]},(o,d,t)=>[.03+(d%1.4)/1.4*.1,o/24]),timber[1],{cut:false})
  for(const [from,lip,,lo,hi] of layout.kickers)show(strip(from,lip+1,18,(p,t)=>{const o=lo-.5+t*(hi-lo+1);return [o,road(p,o,.03)+level(p,o)-road(p,o)]},(o,d,t)=>[t,(d-from)/(lip-from)]),kit.plywood({sheets:1}),{cast:true,cut:false})
@@ -198,22 +208,22 @@ export function* canyonSteps(loose){
    for(const s of [-1,1]){
      let grow=1
      for(let d=1.5;d<length-1;d+=3.02/grow){
-       const {p}=beside(d);grow=1-s*p.turn*((s>0?p.right:p.left)+.7);if(onTrestle(d))continue
+       const {p}=beside(d);grow=max(.4,1-s*p.turn*((s>0?p.right:p.left)+.7));if(onTrestle(d)||abs(d-crossing.at)<2.4||d>narrows.from+3&&d<narrows.to-3)continue
        const wall=s*(s>0?p.right:p.left),q=beside(d,wall+s*.72),y=level(p,wall),fall=atan2(level(beside(d+1.4).p,wall)-level(beside(d-1.4).p,wall),2.8)
        if(abs(lean[p.i])>.28||d>length-20||d<12||inMine(d)){
          dummy.position.set(q.x,y-.06,q.z);dummy.rotation.set(fall,q.turn+.06*sin(d*7),.03*sin(d*3));dummy.updateMatrix();bales.push(dummy.matrix.clone());shades.push(C().setScalar(.88+.2*rand()))
        }else pipes.push([q,y,fall,d])
      }
    }
-   many(bale,mat(0xffffff,{map:straw,roughness:.95}),bales,{colors:shades,cell:80});kit.drains(pipes)
+   many(bale,mat(0xffffff,{map:straw,roughness:.95}),bales,{colors:shades,cell:100});kit.drains(pipes)
  }
  // ---- The trestle: bents of heavy timber down to the floor of the gorge -------------------------
  {
    const pale=wooden(0xb07a48,.8)
    for(const s of [-1,1]){
      const wall=p=>s>0?p.right:p.left
-     for(const [y0,y1,out,wide,m] of [[-1.3,.1,.5,.4,timber[1]],[1.5,1.9,.75,.5,pale],[.6,.95,.75,.26,pale]])show(strip(trestle.from,trestle.to,4,(p,t)=>{const i=round(t*4),o=wall(p)+out+[0,0,wide,wide,0][i],y=road(p,s*wall(p));return [s*o,y+[y0,y1,y1,y0,y0][i]]},(o,d,t)=>[(5.1+t*.8)/8,d/24],{step:2}),Object.assign(m.clone(),{side:T.DoubleSide,onBeforeCompile:m.onBeforeCompile,customProgramCacheKey:m.customProgramCacheKey}),{cast:true})
-     for(let d=trestle.from+2;d<trestle.to-1;d+=4){const {p}=beside(d),q=beside(d,s*(wall(p)+1.05)),y=road(p,s*wall(p));box(timber[0],q.x,y+.6,q.z,.6,3.1,.6,.05,0,q.turn);cylinder(pale,q.x,y+2.2,q.z,.45,.14,4)}
+     for(const [y0,y1,out,wide,m] of [[-1.3,.1,.5,.4,timber[1]],[1.5,1.9,.04,.5,pale],[.6,.95,.04,.26,pale]])show(strip(trestle.from,trestle.to,4,(p,t)=>{const i=round(t*4),o=wall(p)+out+[0,0,wide,wide,0][i],y=road(p,s*wall(p));return [s*o,y+[y0,y1,y1,y0,y0][i]]},(o,d,t)=>[(5.1+t*.8)/8,d/24],{step:2}),Object.assign(m.clone(),{side:T.DoubleSide,onBeforeCompile:m.onBeforeCompile,customProgramCacheKey:m.customProgramCacheKey}),{cast:true})
+     for(let d=trestle.from+2;d<trestle.to-1;d+=4){const {p}=beside(d),q=beside(d,s*(wall(p)+.62)),y=road(p,s*wall(p));box(timber[0],q.x,y+.6,q.z,.6,3.1,.6,.05,0,q.turn);cylinder(pale,q.x,y+2.2,q.z,.45,.14,4)}
    }
    for(let d=trestle.from+7,i=0;d<trestle.to-5;d+=7.2,i++){
      const {p}=beside(d),w=p.left+1,e=p.right+1,yl=road(p,-p.left)-1,yr=road(p,p.right)-1
@@ -224,7 +234,6 @@ export function* canyonSteps(loose){
      if(deep>5)for(const [a,b] of deep>11?[[.08,.5],[.52,.94]]:[[.1,.92]]){rod(timber[1],mixed(L,a),mixed(R,b),.26,.26,6);rod(timber[1],mixed(R,a),mixed(L,b),.26,.26,6);rod(timber[0],mixed(L,b),mixed(R,b),.32,.32,6)}
    }
  }
- flush()
  yield
 
  // ---- Water: the river, the lake and the fall ----------------------------------------------------
@@ -250,6 +259,8 @@ export function* canyonSteps(loose){
    }
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals()
    show(g,water,{order:2})
+   // White water at the bottom of the gorge, far below the trestle.
+   show(strip(trestle.from+6,trestle.to-6,6,(p,t,d)=>[(t-.5)*17+4*sin(d*.09),-7.4+.12*sin(d*.7+t*9)],(o,d)=>[o/20,-d/22]),water,{order:2,cut:false})
    // It comes over the wall behind the river's first bend.
    const w=new T.PlaneGeometry(13,44,8,16),p=w.attributes.position,q=w.attributes.uv;for(let i=0;i<p.count;i++){const v=q.getY(i),out=5*(1-v)**1.6;p.setXYZ(i,p.getX(i)*(1.12-.2*v),v*42-.4,out+.7*sin(p.getX(i)*1.1));q.setXY(i,q.getX(i),v*1.6)}
    w.computeVertexNormals();w.translate(stream[0][0],0,bounds.z0-1.5);const o=new T.Mesh(w,fall);scene.add(o)
@@ -310,30 +321,40 @@ export function* canyonSteps(loose){
    for(let d=mine.from+14,i=0;d<mine.to-4;d+=11,i++){const {p}=beside(d);for(const k of [-1,1]){const l=beside(d,k*(W(p)-3.4));lanterns.push([l.x,p.lift+9,l.z])}}
    // The pillar, with ore that glows.
    const mid=(pillar.from+pillar.to)/2,c=beside(mid),long=(pillar.to-pillar.from)/2+1
-   const g=new T.CylinderGeometry(1,1,1,26,9,true),P=g.attributes.position,uv=g.attributes.uv
-   for(let i=0;i<P.count;i++){const v=P.getY(i)+.5,a=atan2(P.getZ(i),P.getX(i)),r=(.86+.32*abs(2*v-1)**2.2)*(1+.07*sin(a*5+v*9)+.05*sin(a*9));P.setXYZ(i,cos(a)*r*(pillar.half-.5),v*(HI+1)-.6,sin(a)*r*long);uv.setXY(i,a/6,(v*HI+c.y)/HIGH)}
-   g.computeVertexNormals();add(g,dark,c.x,c.p.lift,c.z,0,c.turn);claim(c.x,c.z,7)
+   const S=72,g=new T.CylinderGeometry(1,1,1,S,26,true),P=g.attributes.position,uv=g.attributes.uv,N=g.attributes.normal
+   for(let i=0;i<P.count;i++){const v=P.getY(i)+.5,a=atan2(P.getZ(i),P.getX(i)),r=(.86+.32*abs(2*v-1)**2.2)*(1+.07*sin(a*5+v*9)+.05*sin(a*9)+.018*sin(v*44+1.5*sin(a*2)));P.setXYZ(i,cos(a)*r*(pillar.half-.95),v*(HI+1)-.6,sin(a)*r*long);uv.setXY(i,a/6,(v*HI+c.y)/HIGH)}
+   // The first and the last column are the same edge: they share their light.
+   g.computeVertexNormals();for(let i=0;i<P.count;i+=S+1){const j=i+S,n=[N.getX(i)+N.getX(j),N.getY(i)+N.getY(j),N.getZ(i)+N.getZ(j)],k=1/hypot(...n);for(const q of [i,j])N.setXYZ(q,...n.map(m=>m*k))}
+   add(g,dark,c.x,c.p.lift,c.z,0,c.turn);claim(c.x,c.z,7)
    const gem=[0x54e0d0,0xf0a83c].map(e=>mat(e,{emissive:e,emissiveIntensity:.75,roughness:.2,flatShading:true}))
    const cluster=(x,y,z,s,i)=>{for(let k=0;k<5;k++){const a=k*2.4+i,h=s*(1.5-.2*k);add(new T.CylinderGeometry(.02,.32*s,h,5).translate(0,h/2,0),gem[i%2],x,y,z,.7*sin(a)*(k?1:.1),0,.7*cos(a)*(k?1:.1))}lanterns.push([x,y+.7,z,.7])}
-   for(let i=0;i<5;i++){const a=i*1.3,s=beside(mid+cos(a)*(long-.2),sin(a)*(pillar.half-.4));cluster(s.x,s.p.lift+1.2+i%3*1.6,s.z,.9,i)}
+   for(let i=0;i<5;i++){const a=i*1.3,s=beside(mid+cos(a)*(long-.2),sin(a)*(pillar.half-1.15));cluster(s.x,s.p.lift+1.2+i%3*1.6,s.z,.9,i)}
    for(let d=mine.from+6,i=0;d<mine.to;d+=8,i++){const k=i%2?1:-1,{p}=beside(d),s=beside(d,k*(W(p)-.3));cluster(s.x,p.lift+.3,s.z,1.15,i)}
    // Which way round? Both are right.
    const arrow=paint(256,256,(c,w,h)=>{c.fillStyle='#ffc21a';c.fillRect(0,0,w,h);c.fillStyle='#17191c';c.beginPath();c.moveTo(128,226);c.lineTo(20,110);c.lineTo(86,110);c.lineTo(86,30);c.lineTo(170,30);c.lineTo(170,110);c.lineTo(236,110);c.fill();c.lineWidth=14;c.strokeStyle='#17191c';c.strokeRect(7,7,w-14,h-14)}),face=mat(0xffffff,{map:arrow,roughness:.6,emissive:0xffffff,emissiveMap:arrow,emissiveIntensity:.22})
-   for(const k of [-1,1]){const v=beside(pillar.from-3.6,k*1.6),y=level(v.p,0);box(timber[0],v.x,y+1.2,v.z,.22,2.4,.22);add(new T.BoxGeometry(2.1,2.1,.14).rotateZ(PI/4),board[0],v.x,y+2.6,v.z,0,v.turn);add(new T.PlaneGeometry(1.95,1.95).rotateZ(k*PI/4),face,v.x+sin(v.turn)*.09,y+2.6,v.z+cos(v.turn)*.09,0,v.turn)}
+   for(const k of [-1,1]){const v=beside(pillar.from-3.2,k*1.36),y=level(v.p,0);box(timber[0],v.x,y+1.2,v.z,.22,2.4,.22);add(new T.BoxGeometry(1.8,1.8,.14).rotateZ(PI/4),board[0],v.x,y+2.6,v.z,0,v.turn);add(new T.PlaneGeometry(1.66,1.66).rotateZ(k*PI/4),face,v.x+sin(v.turn)*.09,y+2.6,v.z+cos(v.turn)*.09,0,v.turn)}
    for(const [x,y,z,s] of lanterns){if(s)continue;lathe(timber[1],[[0,.9],[.5,.7],[.55,.55],[0,.55]],x,y,z,10);lathe(glowing(),[[0,-.75],[.4,-.7],[.46,0],[.4,.5],[0,.55]],x,y,z,12)}
  }
  function glowing(){return glowing.m??=mat(0xffc46a,{emissive:0xffa53a,emissiveIntensity:2.2,roughness:.4})}
  yield
 
- const {signal,crew}=landmarks({scene,kit,timber,board,stone,mesa,soil,mat,moving,lanterns,puffs:spray,glowing,clock,placed,rand,strata,slick})
+ const {signal,voices}=landmarks({scene,kit,timber,board,stone,mesa,soil,mat,moving,lanterns,puffs:spray,glowing,clock,placed,rand,strata,slick})
+ const sounds=twinFalls({kit,scene,terrain,mesa,stone,fall,spray,moving});ropeway({kit,scene,timber,moving});slot({kit,scene,terrain,mesa});levelCrossing({kit,terrain,mesa,stone,timber,moving});gratings({kit});gallows({kit,terrain,timber})
+ scene.userData.roamers={oretrain:oreCart(kit),geyser:geyser({kit,scene,spray}),orebucket:oreBucket(kit)}
  halos(scene,lanterns,{size:5.4,strength:.55})
  yield
 
  // Nothing grows where the landmarks outside the wide bends will stand.
  {const v=beside(219,28),a=v.turn-PI/2;for(const u of [-12,0,12])claim(v.x+u*cos(a),v.z-u*sin(a),9)}
  {const v=beside(394,21),a=v.turn-PI/2+.45;for(const u of [-6,0,6])claim(v.x+u*cos(a),v.z-u*sin(a),4)}
- for(let d=740;d<=822;d+=4){const v=beside(d,beside(d).p.right+7.5);claim(v.x,v.z,2.6)}
+ for(let d=84;d<=126;d+=4){const v=beside(d,beside(d).p.right+7.5);claim(v.x,v.z,2.6)}
+ for(let d=narrows.from;d<=narrows.to;d+=3){const {p}=beside(d),a=beside(d,p.right+5),b=beside(d,-p.left-3);claim(a.x,a.z,6);claim(b.x,b.z,4)}
+ for(const [d,o,r] of narrows.towers){const v=beside(d,-o);claim(v.x,v.z,r+1)}
+ for(const s of [-1,1]){const v=beside(gate.at,s*(gate.reach+4));claim(v.x,v.z,14);const f=beside(gate.at-11,s*gate.reach);claim(f.x,f.z,7)}
+ for(const s of [-1,1]){const {p}=beside(crossing.at),v=beside(crossing.at,s*((s>0?p.right:p.left)+9.4));claim(v.x,v.z,8.6)}
+ for(const p of railway.line.getSpacedPoints(110))claim(p.x,p.z,3)
  claim(-29,-25,7)
+ for(const [d,s,out] of [[638,1,5],[664,1,5.4],[690,1,5],[648,-1,5.4],[678,-1,5.2]]){const {p}=beside(d),v=beside(d,s*((s>0?p.right:p.left)+out));claim(v.x,v.z,3)}
  // ---- What grows: saguaros, quiver trees, brush ------------------------------------------------------------
  const scans=new Map(),place=(name,x,z,s,a=0,r=0,more={})=>{
    if(r&&free(x,z)<r*.6)return false
@@ -352,7 +373,7 @@ export function* canyonSteps(loose){
      const x=bounds.x0+6+rand()*(bounds.x1-bounds.x0-12),z=bounds.z0+6+rand()*(bounds.z1-bounds.z0-12);if(free(x,z)<2.4||bank(x,z)<4||gorge(x,z)>.1||basin(x,z)>.1||sin(x*.05+1)*cos(z*.06)<-.25)continue
      claim(x,z,2.6);dummy.position.set(x,terrain(x,z)-.3,z);dummy.rotation.set(0,rand()*7,.05*(rand()-.5));dummy.scale.setScalar(.8+rand()*.55);dummy.updateMatrix();spots[k++%3].push(dummy.matrix.clone())
    }
-   dummy.scale.setScalar(1);kinds.forEach((g,i)=>many(g,green,spots[i],{cell:110}))
+   dummy.scale.setScalar(1);kinds.forEach((g,i)=>many(g,green,spots[i],{cell:400}))
    for(const [x,z,s] of [[138,96,26],[-138,-2,22],[98,16,18],[-30,62,17],[60,-84,20],[146,-60,24],[-8,-52,16],[-140,96,20]])place(s>19?'quiverA':'quiverB',x,z,s,x,3)
    const small=[['succulentA',2.4],['rooibosA',4.6],['iceplant',2.6],['rooibosB',4.2],['gazaniaC',3],['succulentB',2.2],['heliophila',2.6]]
    for(let i=0;i<1300;i++){
@@ -364,8 +385,9 @@ export function* canyonSteps(loose){
    // Boulders in the colors of the wall.
    for(let i=0,k=0;i<700&&k<46;i++){const x=bounds.x0+4+rand()*(bounds.x1-bounds.x0-8),z=bounds.z0+4+rand()*(bounds.z1-bounds.z0-8),r=1.6+rand()**2*5;if(free(x,z)<r+.6||basin(x,z)>.2)continue;k++;claim(x,z,r);add(mesa(x,terrain(x,z)-.4,z,r,r*(.7+.3*rand()),r*(.8+rand()*.9),{K:14,wild:.7}),stone)}
  }
- const little=[],keep=new Set(['quiverA','quiverB'])
- whenScanned(()=>{for(const [name,list] of scans)for(const mesh of stand(scene,name,list)){mesh.computeBoundingSphere();if(!keep.has(name))little.push(mesh)}},SCANS)
+ const little=[]
+ for(const [name,list] of scans)if(made(name)){for(const mesh of standKit(scene,name,list))mesh.computeBoundingSphere();scans.delete(name)}
+ whenScanned(()=>{for(const [name,list] of scans)for(const mesh of stand(scene,name,list)){mesh.computeBoundingSphere();little.push(mesh)}},SCANS)
  flush()
  yield
 
@@ -374,7 +396,7 @@ export function* canyonSteps(loose){
  allPlaced()
  const height=(x,z)=>layout.ground(x,z)
  height.grip=()=>1.06
- return {scene,height,solid:height,props,signal,items:[],loose:[],movers:[],update(dt,x=0,z=0){
+ return {scene,height,solid:height,props,signal,spots:[...sounds,...voices],items:[],loose:[],movers:[],update(dt,x=0,z=0){
    light(x,z)
    const t=airClock()%3600,far=60+34*density.value
    clock.value=t
@@ -460,6 +482,8 @@ function landmarks({scene,kit,timber,board,stone,mesa,soil,mat,moving,lanterns,p
  }
  for(const [d,s,k,out] of [[-26,1,2],[-12,1,0],[15,1,1],[28,1,4],[42,1,3],[56,1,5],[70,1,6],[-24,-1,4,6],[36,-1,5,6],[52,-1,2,6]])shop(d,s,k,out)
 
+ {const {p}=beside(97),v=beside(97,p.right+7.4),a=beside(40);sheriff({kit,scene,terrain,x:v.x,z:v.z,turn:atan2(-a.dx,-a.dz)-.25,size:1.3,moving})}
+
  // ---- Water tower and wind pump
  {
    const tower=(x,z,h)=>{const y=terrain(x,z);claim(x,z,5);for(const u of [-1,1])for(const v of [-1,1])rod(timber[0],[x+u*3.4,y-.5,z+v*3.4],[x+u*2.6,y+h,z+v*2.6],.4,.36,8);for(const k of [.3,.7])for(const [a,b,c,d] of [[-1,-1,1,-1],[1,-1,1,1],[1,1,-1,1],[-1,1,-1,-1]])rod(timber[1],[x+a*3,y+h*k,z+b*3],[x+c*3,y+h*(k+.22),z+d*3],.18)
@@ -473,7 +497,7 @@ function landmarks({scene,kit,timber,board,stone,mesa,soil,mat,moving,lanterns,p
      rod(steel,[x+sin(turn),y+h+.6,z+cos(turn)],[x-sin(turn)*3.4,y+h+.6,z-cos(turn)*3.4],.14);box(teal,x-sin(turn)*4,y+h+.6,z-cos(turn)*4,.12,2.2,2.4,.04,0,turn)
      moving.push(t=>{o.rotation.z=-t*(1.1+.2*k)-.4*sin(t*.4+k)})
    }
-   for(const [d,o,h,k] of [[82,20,15,1],[250,-19,14,2],[392,-20,14,3],[752,-22,15,4]]){const v=beside(d,o);if(free(v.x,v.z)>2)wheel(v.x,v.z,h,v.turn+.4*k,k)}
+   for(const [d,o,h,k] of [[392,-20,14,3]]){const v=beside(d,o);if(free(v.x,v.z)>2)wheel(v.x,v.z,h,v.turn+.4*k,k)}
  }
 
  // ---- A natural arch over Eagle Bend
@@ -489,7 +513,7 @@ function landmarks({scene,kit,timber,board,stone,mesa,soil,mat,moving,lanterns,p
    claim(a.x,a.z,6);claim(b.x,b.z,6)
  }
  // ---- Mesas and hoodoos inside the course
- for(const [x,z,r,h] of [[104,2,8,20],[74,-54,9,24],[132,-84,14,30],[-22,-54,9,18],[-98,62,8,15],[42,64,5,17],[118,86,10,22],[-96,-52,9,26]]){if(free(x,z)<r*.7)continue;claim(x,z,r+1);add(mesa(x,terrain(x,z)-2,z,r,r*.8,h),stone)}
+ for(const [x,z,r,h] of [[104,2,8,20],[74,-54,9,24],[132,-84,14,30],[-22,-54,9,18],[42,64,5,17],[118,86,10,22],[-96,-52,9,26]]){if(free(x,z)<r*.7)continue;claim(x,z,r+1);add(mesa(x,terrain(x,z)-2,z,r,r*.8,h),stone)}
  {
    // Balanced rocks: a thin neck with a cap on top.
    for(const [d,o,h] of [[116,17,10],[176,-16,9],[276,17,12],[384,18,9],[694,17,11],[738,-19,12],[800,-18,10],[656,18,8]]){
@@ -504,11 +528,13 @@ function landmarks({scene,kit,timber,board,stone,mesa,soil,mat,moving,lanterns,p
  {const v=beside(236,24);eagles({kit,scene,terrain,mesa,stone,x:v.x,z:v.z,moving})}
  {const v=beside(219,28);dig({kit,terrain,x:v.x,z:v.z,turn:v.turn-PI/2,timber})}
  {const v=beside(394,21);billboard({kit,terrain,x:v.x,z:v.z,y:level(v.p,v.p.right)+2,turn:v.turn-PI/2+.45,timber})}
- oreTrain({kit,scene,terrain,mesa,stone,from:740,to:822,out:7.5,timber,moving})
+ oreTrain({kit,scene,terrain,mesa,stone,from:84,to:126,out:7.5,timber,moving})
  // ---- Geyser basin: terraces of lime with hot water, which go off in turn
  {
    const rim=mat(0xe9d2a6,{roughness:.8}),ochre=mat(0xd08a3e,{roughness:.75}),pool=mat(0x4fc4c0,{roughness:.08,emissive:0x1f8f96,emissiveIntensity:.35}),deep=mat(0x1f7f94,{roughness:.1,emissive:0x0f5f7c,emissiveIntensity:.3}),vents=[]
-   for(const [x,z,r,kept] of [[-72,1,5.2],[-29,-25,4.8,true],[-82,10,3.8],[-86,-8,4.4],[-70,14,2.8],[-94,3,3.4],[-76,-14,2.6]]){
+   // Close to the bend on both sides, then a few farther in.
+   const near=[[638,1,5,3.6],[664,1,5.4,4.2],[690,1,5,3.4],[648,-1,5.4,4],[678,-1,5.2,3.6]].map(([d,s,out,r])=>{const {p}=beside(d),v=beside(d,s*((s>0?p.right:p.left)+out));return [v.x,v.z,r]})
+   for(const [x,z,r,kept] of [...near,[-29,-25,4.8,true],[-86,-8,4.4],[-90,8,3.4]]){
      if(!kept&&free(x,z)<r*.5)continue;claim(x,z,r+1.5);const foot=terrain(x,z),y=kept?foot+7.2:foot-.5
      // The one outside the bend stands on a rock, so that it shows over the bales.
      if(kept)add(mesa(x,foot-1.5,z,r*2.1,r*1.9,9.2,{wild:.6}),stone)
@@ -519,37 +545,21 @@ function landmarks({scene,kit,timber,board,stone,mesa,soil,mat,moving,lanterns,p
    moving.push((t,dt,px,pz)=>{
      steam.mesh.visible=hypot(px+80,pz)<120;if(!steam.mesh.visible)return
      steam.each((i,put)=>{
-       const v=i%vents.length,[x,y,z,r]=vents[v],k=floor(i/vents.length),big=v<4,f=(t*(big?.62:.3)+k/each*(big?1:1)+v*.37)%1
+       const v=i%vents.length,[x,y,z,r]=vents[v],k=floor(i/vents.length),big=v<6,f=(t*(big?.62:.3)+k/each*(big?1:1)+v*.37)%1
        // Every few seconds one of them shoots up; between, it only steams.
-       const phase=(t+v*3.1)%12.4,on=big?ease(phase/.5)*ease((3.4-phase)/1.2):0,a=k*2.4+v,h=(big?5+15*on:5)
+       const phase=(t+v*2.3)%11.5,on=big?ease(phase/.5)*ease((3.4-phase)/1.2):0,a=k*2.4+v,h=(big?5+17*on:5)
        put(x+cos(a)*(.4+f*(1.6+on)),y+.3+h*f*(1.6-.6*f),z+sin(a)*(.4+f*(1.6+on)),(2.6+4.6*f)*(.6+.6*on)*(.6+r*.1),(1-f)*min(1,f*7)*(.25+.4*on))
      })
    })
  }
 
- // ---- A wooden train round the lake, on its own little viaduct
+ // ---- The steam train, high over the canyon
  const larder=openLarder(scene,mat(0x1d1013,{transparent:true,opacity:.0,depthWrite:false}),placed)
- {
-   const cx=6,cz=49,RX=27,RZ=17,yTop=8.2,at=a=>[cx+RX*cos(a),yTop,cz+RZ*sin(a)],N=96,rail=new T.CatmullRomCurve3(Array.from({length:N},(_,i)=>new T.Vector3(...at(i/N*2*PI))),true),iron=mat(0x6a5a58,{roughness:.4,metalness:.6}),P=new T.Vector3(),D=new T.Vector3(),long=rail.getLength()
-   const sleepers=[],o=new T.Object3D(),count=round(long/1.5)
-   for(const s of [-1,1]){const line=new T.CatmullRomCurve3(Array.from({length:N},(_,i)=>{const t=i/N;rail.getPointAt(t,P);rail.getTangentAt(t,D);return new T.Vector3(P.x-D.z*s*.82,yTop+.16,P.z+D.x*s*.82)}),true);kit.put(new T.TubeGeometry(line,150,.11,5,true),iron)}
-   for(let i=0;i<count;i++){const t=i/count;rail.getPointAt(t,P);rail.getTangentAt(t,D);o.position.set(P.x,yTop-.06,P.z);o.rotation.y=atan2(D.x,D.z);o.updateMatrix();sleepers.push(o.matrix.clone())
-     if(i%5===0){const y=terrain(P.x,P.z)-.4;if(y<yTop-1.2)for(const s of [-1,1]){rod(timber[i%2],[P.x-D.z*s*1.7,y,P.z+D.x*s*1.7],[P.x-D.z*s*.9,yTop-.5,P.z+D.x*s*.9],.27,.23,7)}box(timber[1],P.x,yTop-.45,P.z,2.8,.5,.6,0,0,atan2(D.x,D.z));claim(P.x,P.z,2.2)}}
-   for(const s of [-1,1]){const line=new T.CatmullRomCurve3(Array.from({length:N},(_,i)=>{const t=i/N;rail.getPointAt(t,P);rail.getTangentAt(t,D);return new T.Vector3(P.x-D.z*s*.9,yTop-.32,P.z+D.x*s*.9)}),true);kit.put(new T.TubeGeometry(line,120,.24,5,true),timber[0])}
-   {const g=new T.BoxGeometry(2.6,.2,.6);kit.saw(g,2.6,.2,.6);many(g,timber[2],sleepers)}
-   const cars=['engine','tender','wagonred','wagonblue','wagonred'].map((id,i)=>{const m=larder.model(id,new T.Matrix4().makeScale(1.25,1.25,1.25));const g=new T.Group();g.add(m);scene.add(g);return {g,back:[0,3.6,6.8,10,13.2][i]*1.25}})
-   const smoke=puffs(16,{color:0xfff0e0,opacity:.6})
-   moving.push(t=>{
-     const run=t*5.2
-     for(const {g,back} of cars){const u=(((run-back)/long)%1+1)%1;rail.getPointAt(u,P);rail.getTangentAt(u,D);g.position.set(P.x,yTop+.28+.03*sin(t*9+back),P.z);g.rotation.y=atan2(D.x,D.z)+cars.turn}
-     smoke.each((i,put)=>{const age=(t*.7+i/16)%1,u=(((run-age*1.4*5.2+1.2)/long)%1+1)%1;rail.getPointAt(u,P);put(P.x,yTop+3.2+age*4,P.z,1.2+2.8*age,(1-age)*min(1,age*8))})
-   })
-   cars.turn=0
- }
+ const voices=express({kit,scene,terrain,timber,spray:puffs,moving})
 
  // ---- Dinosaurs on the stands, who hop when somebody comes past
  kit.crowd({larder,ground:terrain,moving,density,kinds:[['triceratops',.62],['trex',.62]],benches:[teal,board[0],brick],leg:timber[1],glow:2.6,
-   stands:[[-44,-1,24],[18,-1,20],[100,-1,16,2],[160,1,16,2],[352,-1,14,2],[406,1,14,2],[664,-1,20,3],[716,1,16,3],[836,-1,14,2]]})
+   stands:[[-44,-1,24],[18,-1,20],[100,-1,16,2],[160,1,16,2],[334,-1,14,2],[406,1,14,2],[663,-1,14,3],[716,1,16,3],[836,-1,14,2]]})
 
  // ---- Hot-air balloons that rise and sink over the canyon
  {
@@ -574,18 +584,18 @@ function landmarks({scene,kit,timber,board,stone,mesa,soil,mat,moving,lanterns,p
    const pole=(d,o,h)=>{const v=beside(d,o),y=trestle.from<d&&d<trestle.to?level(v.p,clamp(o,-v.p.left,v.p.right))-1:terrain(v.x,v.z)-.5,top=level(v.p,0)+h;rod(timber[0],[v.x,y,v.z],[v.x,top+.3,v.z],.34,.26,10);return [v.x,top,v.z]}
    const zigzag=(from,to,by,reach,h)=>{const run=[];for(let d=from,s=1;d<=to;d+=by,s=-s)run.push(pole(d,s*reach,h));return run}
    festoon(scene,[zigzag(-46,-14,16,13.4,12.6),zigzag(12,76,16,13.4,12.6),zigzag(516,606,18,13.6,12)],{gap:3.4,bulb:.5,glow:3.1})
-   kit.pennants([[96,15],[254,15],[352,14],[414,15],[630,15],[706,15],[812,15]],{colors:['#d2492a','#2f7d7c','#f2dfb8','#e8a23a','#34506e'],time:clock,string,post:(v,h)=>rod(timber[0],[v.x,terrain(v.x,v.z)-.5,v.z],[v.x,h+.3,v.z],.3,.22,8)})
+   kit.pennants([[112,15],[254,15],[352,14],[414,15],[630,15],[706,15]],{colors:['#d2492a','#2f7d7c','#f2dfb8','#e8a23a','#34506e'],time:clock,string,post:(v,h)=>rod(timber[0],[v.x,terrain(v.x,v.z)-.5,v.z],[v.x,h+.3,v.z],.3,.22,8)})
    kit.chevrons({ink:'#1f2224',paper:'#f4b92e',back:timber[1]})
  }
  // ---- Parts boxes and paper windmills beside the road
- for(const [k,[d,s,out]] of [[-34,1,5],[84,-1,5],[162,1,6],[270,-1,6],[346,1,6],[372,-1,6],[496,1,6],[624,1,6],[722,1,6],[728,-1,6],[822,1,6]].entries()){
+ for(const [k,[d,s,out]] of [[-34,1,5],[84,-1,5],[162,1,6],[372,-1,6],[496,1,6],[624,1,6],[722,1,6],[728,-1,6],[822,1,6]].entries()){
    const {p}=beside(d),v=beside(d,s*((s>0?p.right:p.left)+out));if(free(v.x,v.z)<1.5)continue
    const y=terrain(v.x,v.z)-.15,a=v.turn+(k%3-1)*.3;claim(v.x,v.z,5)
    const top=carton(v.x,y,v.z,5.2,3.8,4.4,a,{print:k});carton(v.x+.4,top,v.z-.2,3.6,2.8,3.4,a+.35,{print:k+1,open:k%2===0});carton(v.x+cos(a)*5,y,v.z-sin(a)*5,3.6,3,3.6,a-.4,{print:k+2,open:k%2===1})
  }
  {
-   const spots=[];for(const [d,s] of [[92,1],[142,-1],[196,1],[336,-1],[382,1],[500,-1],[640,-1],[690,-1],[744,1],[806,1]]){const {p}=beside(d);for(const k of [0,2.6]){const v=beside(d+k,s*((s>0?p.right:p.left)+2.6+k*.4));spots.push([v.x,terrain(v.x,v.z),v.z,1.5+(k?.35:0),v.turn+.2*s])}}
+   const spots=[];for(const [d,s] of [[142,-1],[196,1],[336,-1],[382,1],[500,-1],[640,-1],[690,-1]]){const {p}=beside(d);for(const k of [0,2.6]){const v=beside(d+k,s*((s>0?p.right:p.left)+2.6+k*.4));spots.push([v.x,terrain(v.x,v.z),v.z,1.5+(k?.35:0),v.turn+.2*s])}}
    kit.pinwheels(spots,{colors:[0xe06a24,0xf2dfb8,0x3a7f86,0xf4b92e],moving})
  }
- return {signal}
+ return {signal,voices}
 }

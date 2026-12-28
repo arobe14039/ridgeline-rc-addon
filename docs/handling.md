@@ -1,3 +1,20 @@
+# Landings and the climb to top speed · 1.190.0
+
+A 7 unit drop at 14 units a second, level ground. Time in the air again after touching down, before and now.
+
+| Vehicle | Before | Now |
+| --- | ---: | ---: |
+| KDX200 | 1.03 s | 0 |
+| SCX30 CJ-7 | 0.65 s | 0 |
+| Subaru | 0.58 s | 0 |
+| Rubicon | 0.52 s | 0 |
+| K10 | 0.42 s | 0 |
+| Apex 27 | 0.26 s | 0 |
+
+Doubling the mass gave the same numbers, because every force is per unit of mass. The springs and the hard contact of the belly gave back too much. `LANDING` and `settle` in `physics.js` let the body rise no faster than .8 units a second for .8 seconds after a flight, and damp the pitch. With less pitch damping (9 instead of 16) the Apex tips over in the Waffle Run triple. In races `kart.js` does its own version (`kart` in `raceTune`). `tests/landing.test.mjs` guards it.
+
+In free roam a motor loses 60 percent of its pull by top speed (`EASE` in `tuning.js`, `drive.ease`). The Apex needs 2.0 seconds to 90 percent instead of 1.3. Launch and top speed are the same. In the air the motor keeps its full pull, because spinning the wheels up holds the nose up. Scripted flat out laps of the Red Rock Rally got .4 to .6 seconds slower in the cars; `RULES` was not raised. Offroad trials do not use it.
+
 # Trucks in free roam · 1.183.0
 
 Stock builds, level ground, top speed in 4H. Simulated speeds and units.

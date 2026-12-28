@@ -20,7 +20,7 @@ window.standing=async(RISE)=>{
  const out=[],flat=[],near=new Set(),mark=(x,z)=>Math.floor(x*2)*4096+Math.floor(z*2)
  triangles((name,soft,ax,ay,az,bx,by,bz,cx,cy,cz)=>{
    const x=(ax+bx+cx)/3,z=(az+bz+cz)/3
-   if(soft||offTable(x,z,-1.5)||Math.min(ay,by,cy)>13)return
+   if(soft||x>60||offTable(x,z,-1.5)||Math.min(ay,by,cy)>13)return
    const t=[ax,ay,az,bx,by,bz,cx,cy,cz];let up=0
    for(const [p,y,q] of [[ax,ay,az],[bx,by,bz],[cx,cy,cz]])up=Math.max(up,y-under(p,y,q))
    if(up<=RISE)return void(up>-.3&&Math.max(ax,bx,cx)-Math.min(ax,bx,cx)<12&&Math.max(az,bz,cz)-Math.min(az,bz,cz)<12&&Math.min(ay,by,cy)<solid(x,z,-Infinity,0)+.5&&flat.push([...t,0]))

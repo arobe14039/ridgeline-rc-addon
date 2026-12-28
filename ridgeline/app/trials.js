@@ -1,6 +1,7 @@
 // Time trial rules: gates, lap clock, saved laps and ghost playback. No
 // renderer or DOM imports, so the tests drive the same code as the browser.
 import {cupPath,cupLength} from './tabletop.js'
+import {tourPath,tourLength,tourStart} from './pizzeria.js'
 import {segments,marks,dropStart} from './playroom.js'
 import {rallyPath,rallyLength,rallyStart} from './rally.js'
 import {scramble,scrambleLength,laneHalf} from './yard.js'
@@ -23,7 +24,8 @@ function fingerprint(points){
  for(const {x,z,y=0} of points)for(const v of [x,z,y])hash=(Math.imul(hash,31)+round(v*20))|0
  return hash>>>0
 }
-function circuit(id,name,points,length,half,spacing,start){
+// `course` is only needed for a second circuit, whose id is a name.
+function circuit(id,name,points,length,half,spacing,start,course=id){
  const count=round(length/spacing),gates=[]
  let k=0
  for(let i=0;i<count;i++){
@@ -31,7 +33,7 @@ function circuit(id,name,points,length,half,spacing,start){
    const {x,z,y,dx,dz}=points[k]
    gates.push({x,z,y,dx,dz,half:points[k].half??half})
  }
- return {id,course:id,name,gates,start,length,path:points,version:fingerprint(points)}
+ return {id,course,name,gates,start,length,path:points,version:fingerprint(points)}
 }
 function kitchen(){
  const first=cupPath.findIndex(p=>p.x>=-9.8)
@@ -63,10 +65,16 @@ function backyard(){
 }
 // Indexed by course. The Proving Ground has no circuit.
 export const circuits=[rally(),kitchen(),playroom(),null,backyard()]
+// More circuits on the same courses, for time trials in free roam. One line each:
+// circuit('name-of-it','Title',points,length,half,spacing,start,course). Points
+// carry x, z, the way dx, dz and the distance from the line, as cupPath does.
+export const tours=[
+ circuit('pizza-run','Pizza Run',tourPath,tourLength,6.6,24,tourStart,1),
+]
 // Everything a driver can start. Circuits are laps. Offroad trials run once from
 // the first gate to the last, from checkpoint to checkpoint, for anything with
 // ground clearance. Ring courses run once, for the plane.
-export const events=[...circuits.filter(Boolean),...stages.map(({pieces,props,...s})=>({...s,offroad:true,version:fingerprint(s.path)})),...rings]
+export const events=[...circuits.filter(Boolean),...tours,...stages.map(({pieces,props,...s})=>({...s,offroad:true,version:fingerprint(s.path)})),...rings]
 const find=id=>events.find(e=>e.id===id)
 export const eligible=(event,body)=>event.ring?body==='plane':body!=='heli'&&body!=='plane'&&!(event.offroad&&['racer','midget','gymkhana','buggy','sprint'].includes(body))
 const single=event=>!!(event.offroad||event.ring)
@@ -226,7 +234,10 @@ const scale=[200,1000,200,32000,32000,32000,32000,16000,8000,8000,8000,8000]
 const tall=scale.map((s,i)=>i===1?400:s)
 // The rally valley lies past the 160 units that fit at the usual precision.
 const far=scale.map((s,i)=>i===2?160:s)
-const scaleOf=event=>event.ring?tall:event.id===0?far:scale
+// Newer events may lie anywhere on a larger map: a little coarser then, up to 409 units.
+const wide=scale.map((s,i)=>i===0||i===2?80:s)
+const reaches=({path=[]})=>path.some(p=>abs(p.x)>155||abs(p.z)>155)
+export const scaleOf=event=>event.ring?tall:event.id===0?far:(event.wide??=reaches(event))?wide:scale
 export function pack(rows,scales=scale){
  const data=new DataView(new ArrayBuffer(rows.length*FIELDS*2))
  rows.forEach((row,i)=>row.forEach((v,j)=>

@@ -5,6 +5,7 @@
 // Free roam and time trials never use it. No renderer or DOM imports.
 import {Vector3 as V,Quaternion as Q} from './node_modules/three/build/three.module.js'
 import {tracks,roadSpot} from './race.js'
+import {STEP} from './physics.js'
 const {sin,cos,atan2,min,max,abs,hypot,exp,sign}=Math
 const clamp=(x,l,h)=>max(l,min(h,x)),wrap=a=>atan2(sin(a),cos(a))
 const nose=new V(),up=new V(),axis=new V(),turn=new Q(),aim=new Q(),UP=new V(0,1,0)
@@ -21,7 +22,7 @@ export const TIERS=[{charge:.8,boost:.75},{charge:1.9,boost:1.35},{charge:3.3,bo
 // springs, how firmly that is held, and the climb that counts as another ramp.
 export const SETTLE={time:.8,rise:.35,hold:30,ramp:1.6,calm:9}
 // How firmly a car that is not drifting stops turning when its driver does.
-export const STEADY={play:.12,hold:12}
+export const STEADY={play:.12,hold:24}
 export const SLIDE={tight:.096,middle:.046,wide:.012,angle:[.36,.48,.62],kick:11,ease:5,build:1.1,soft:.6}
 // How fast full steering turns the path of a car in the air, in radians per second.
 const AIR=.5
@@ -30,8 +31,10 @@ const BEND=.082
 // Gearing that brings every vehicle of a cup to about the same lap time.
 // Races only, and not for Easy computer drivers, who never go flat out.
 // Measured with one good driver alone on the four race tracks.
-const EVEN={'kdx200-1987':1.12,'mg-midget-1972':1.015,'gymkhana-sti':.985,'apex-27':.97,'summit-01':1.015}
+const EVEN={'kdx200-1987':1.03,'mg-midget-1972':1.01,'gymkhana-sti':.972,'skitter-8':.98,'clay-comet':.99,'apex-27':.955,'summit-01':1.015,'scx30-rubicon':1.012,'cragjack':1.012,'tall-order':1.005,'sportsman-570':1.005}
 export const COGS=10,COG=.008
+// Each cog picked up gives a little push at once, in shares of top speed.
+const KICK=.035
 // Seconds before the start in which pressing the throttle gives a rocket start.
 export const ROCKET=[2,1.25]
 // `time` is how long to follow another car before the boost. A slip out of its wake
@@ -42,9 +45,17 @@ export const DRAFT={near:2,far:13,wide:1.7,time:2.6,grace:.35,fade:1.3}
 // landing, the button gets a drift ready instead.
 export const STUNT={height:.8,clear:.35,time:.42}
 const TRICK=.5
+// The drift button held without steering winds the springs up: after `wait`, up to
+// two colors of sparks. Letting go leaps clear of anything on the road, and landing
+// gives the boost. While it winds up the car steers less.
+export const LEAP={wait:.3,charge:[1,2.2],boost:[.55,1.05],power:[.75,.9],up:[3.4,4.2],steer:.5}
 // How much of its speed a car keeps when it lands on its wheels.
 const LANDING={air:.08,time:.3,keep:.95}
 const FULL=1.34
+// A light hand at the edge of the road, for players on the race tracks: where a car is
+// about to leave the road in `ahead` seconds, its line is bent back by up to `most`
+// radians a second. Whoever steers off the road in a boost means it: a short cut.
+export const EDGE={ahead:.45,room:1.1,gain:.6,most:1.2}
 
 // Strips on the road that boost every car that drives over them: distance round
 // the lap and place across the road, clear of jumps and sharp bends.
@@ -61,25 +72,27 @@ export function stickFor(bend){
 export function createKart({random=Math.random,even=true}={}){
  const par=sim=>even?EVEN[sim.model.id]??1:1
  let course=-1,bot=false
- let drift=null,left=0,strength=0,span=1,held=false,hop=0,air=0,trick=0,jumped=false,draft=0,wake=0,flipped=0,start=null,stall=0,snap=0,still=0,room=0,falls=0,tall=0,stunt=1,wish=0,settle=0
+ let drift=null,left=0,strength=0,span=1,held=false,hop=0,air=0,trick=0,jumped=false,draft=0,wake=0,flipped=0,start=null,stall=0,snap=0,still=0,room=0,falls=0,tall=0,stunt=1,wish=0,settle=0,zest=1,fuel=false,wound=0,leap=0,armed=false,had=0
  // The speed it flies with, and for how long after the landing it still counts.
  const flight={x:0,z:0,left:0}
  let news=[],pad=-1
  const say=(...row)=>{if(news.length<20)news.push(row)}
  function boost(seconds,power=1,why='boost'){
+   seconds*=zest
    if(seconds*power<left*strength*.8)return
    left=span=seconds;strength=power;say('boost',why,seconds)
  }
- function clear(){drift=null;left=strength=hop=air=trick=draft=wake=flipped=stall=snap=still=room=falls=tall=settle=0;held=jumped=false;pad=-1;news=[];flight.left=0}
+ const coil=()=>LEAP.charge.filter(t=>wound>=t).length
+ function clear(){drift=null;wound=leap=0;armed=false;left=strength=hop=air=trick=draft=wake=flipped=stall=snap=still=room=falls=tall=settle=0;held=jumped=false;pad=-1;news=[];flight.left=0}
  return {
    // Which track, and whether a computer drives.
    set(next,computer=false){if(next!==course)clear();course=next;bot=computer},
-   clear,boost,cogs:0,catchup:0,
+   clear,boost,cogs:0,catchup:0,edge:true,
    // Computer drivers never boost past what the next bend allows.
    cap:Infinity,
    // What others need to see: spark color, whether it is boosting, and
-   // its stunt: 1 rolls right, 2 rolls left, 3 flips forward, 4 spins round.
-   get look(){return [drift?drift.tier+1:0,left>0?1:0,trick>0?stunt:0]},
+   // its stunt: 1 rolls right, 2 rolls left, 3 flips forward, 4 spins round, 5 leaps.
+   get look(){return [drift?drift.tier+1:wound>LEAP.wait?coil()+1:0,left>0?1:0,trick>0?stunt:leap?5:0]},
    get drifting(){return drift},
    // High enough for a stunt right now.
    get airborne(){return tall>STUNT.height&&room>STUNT.clear&&falls>STUNT.time},
@@ -111,17 +124,27 @@ export function createKart({random=Math.random,even=true}={}){
      held=button
      const pace=hypot(sim.v.x,sim.v.z),top=sim.model.drive.high,grounded=sim.wheels.some(w=>w.load>0)
      wish=clamp(c.steering||0,-1,1)
-     if(lost){drift=null;hop=0;return {...c,brake:false}}
+     if(lost){drift=null;hop=wound=leap=0;armed=false;return {...c,brake:false}}
      if(press){
        if(this.airborne&&!grounded){if(!jumped){jumped=true;trick=TRICK
          // The stick picks the stunt: a roll to that side. Without it, a flip or a spin.
          stunt=abs(c.steering)>.35?c.steering>0?2:1:random()<.5?3:4;say('trick',stunt)}}
-       else if(grounded&&pace>top*.3&&c.gas>=0){hop=.22;sim.v.y+=2.3;say('hop')}
+       else if(grounded&&pace>top*.3&&c.gas>=0){armed=true;hop=.22;sim.v.y+=2.3;say('hop')}
      }
      // The slide starts at once, in the hop or over a bump, while the button is down.
      if(button&&!jumped&&!drift&&(grounded||hop||room<STUNT.height)&&abs(c.steering)>.2&&pace>top*.34&&c.gas>=0){
        const way=sign(c.steering)
        drift={way,charge:0,tier:0,bend:way*clamp(sim.omega.y*way/max(pace,5),0,SLIDE.middle),angle:0,age:0,stick:0};say('slide')
+       // What was wound up is not lost: it goes into the slide.
+       drift.charge=min(wound,LEAP.charge[1])*.5;wound=0;armed=false
+     }
+     // ---- Winding up on a straight, and the leap.
+     if(button&&armed&&!drift&&!jumped&&pace>top*.4&&c.gas>=0){
+       if(grounded&&!left){const was=coil();wound+=STEP;if(coil()>was)say('spark',coil())}
+     }else{
+       const tier=button?0:coil()
+       if(tier&&grounded&&!drift){leap=tier;sim.v.y=max(sim.v.y,0)+LEAP.up[tier-1];say('leap',tier)}
+       wound=0;if(!button)armed=false
      }
      if(drift){
        if(!button){
@@ -135,11 +158,17 @@ export function createKart({random=Math.random,even=true}={}){
      // A bike has to lean into the bend it is really going round.
      // In the air its front wheel comes back to the middle: landing on a turned one
      // throws it across the road.
-     const steering=!sim.model.bike?c.steering:drift?drift.way*clamp(abs(drift.bend)/BEND,.12,1):c.steering*(grounded?1:.15)
-     return {...c,steering,gas:stall?0:drift?max(c.gas,.8):c.gas,brake:bot&&!drift&&!!c.brake}
+     const calm=wound>LEAP.wait?LEAP.steer:1
+     const steering=!sim.model.bike?c.steering*calm:drift?drift.way*clamp(abs(drift.bend)/BEND,.12,1):c.steering*calm*(grounded?1:.15)
+     // On a bike the brake lever would kick the rear wheel out, so it slows with both.
+     const slow=bot&&!drift&&!!c.brake,bike=!!sim.model.bike
+     return {...c,steering,gas:stall?0:drift?max(c.gas,.8):slow&&bike?-1:c.gas,brake:slow&&!bike}
    },
    // After effects.before: motor and tires for the next step.
    before(sim){
+     zest=sim.model.drive.zest??1
+     // A boost from an item, or Monster Tires.
+     fuel=(sim.power??1)>1.2
      const gear=(1+COG*this.cogs+this.catchup)*par(sim)
      sim.power=(sim.power??1)*(left>0?max(1,1+.38*strength):1)*gear
      if(drift)sim.hold=(sim.hold??1)*(sim.model.bike?.1:.22)
@@ -150,7 +179,7 @@ export function createKart({random=Math.random,even=true}={}){
    after(sim,dt,{riding=false,lost=false,others=[],c={},height=sim.height}={}){
      left=max(0,left-dt);trick=max(0,trick-dt);stall=max(0,stall-dt);snap=max(0,snap-dt);hop=max(0,hop-dt)
      if(riding){air=0;drift=null;return}
-     const {p,v,omega,q,model}=sim,bike=model.bike,top=model.drive.high*(1+COG*this.cogs+this.catchup)*par(sim)
+     const {p,v,omega,q,model}=sim,bike=model.bike,sharp=model.drive.turn??1,top=model.drive.high*(1+COG*this.cogs+this.catchup)*par(sim)
      nose.set(0,0,-1).applyQuaternion(q);up.copy(UP).applyQuaternion(q)
      const grounded=sim.wheels.some(w=>w.load>0),pace=hypot(v.x,v.z),steering=clamp(c.steering||0,-1,1)
      // ---- How high it is, from the lowest wheel to the road, and for how long yet
@@ -171,9 +200,11 @@ export function createKart({random=Math.random,even=true}={}){
      if(grounded){
        if(air>.22&&!hop){
          if(jumped)boost(.95,.9,'trick')
+         else if(leap)boost(LEAP.boost[leap-1],LEAP.power[leap-1],'leap')
          say('land',air)
        }
        if(air>.3&&!hop)settle=SETTLE.time
+       if(air>.1||settle>0||!hop&&v.y<1)leap=0
        air=0;jumped=false
      }else{
        air+=dt
@@ -197,6 +228,9 @@ export function createKart({random=Math.random,even=true}={}){
        if(lost||stall||(c.gas??1)<0||up.y<.6)flight.left=0
        else if(now>2&&now<want&&height(p.x+v.x/now,p.z+v.z/now,p.y)-height(p.x,p.z,p.y)<.6){const k=1+(want/now-1)*min(1,25*dt);v.x*=k;v.z*=k}
      }
+     // ---- A cog picked up
+     if(this.cogs>had&&!lost&&grounded&&pace>3&&pace<top*1.3){const k=1+KICK*top/pace;v.x*=k;v.z*=k}
+     had=this.cogs
      // ---- Boost pads
      const list=pads[course]
      let on=-1
@@ -218,8 +252,23 @@ export function createKart({random=Math.random,even=true}={}){
      if(!wake)draft=max(0,draft-dt/DRAFT.fade)
      else if(towed&&!left)draft=min(1,draft+dt/DRAFT.time)
      if(draft===1){draft=wake=0;boost(1.5,.95,'draft')}
+     // ---- The edge of the road
+     const layout=tracks[course]?.layout
+     if(this.edge&&!bot&&!lost&&layout&&(grounded||drift)&&pace>top*.35){
+       const here=layout.near(p.x,p.z)
+       if(here){
+         const {path,length}=layout,n=path.length,{ahead,room:spare,gain,most}=EDGE
+         const q1=path[(here.p.i+Math.round(pace*ahead*n/length))%n],turned=omega.y*ahead/2,s=sin(turned),k=cos(turned)
+         const x=p.x+(v.x*k+v.z*s)*ahead-q1.x,z=p.z+(v.z*k-v.x*s)*ahead-q1.z
+         const off=z*q1.dx-x*q1.dz,over=abs(off)-(q1.half-spare),side=sign(off)
+         if(over>0&&!((left||fuel)&&wish*side<-.3)){
+           const by=side*min(most,over*gain)*dt,a=sin(by),b=cos(by),vx=v.x,vz=v.z
+           v.x=vx*b+vz*a;v.z=vz*b-vx*a;q.premultiply(turn.setFromAxisAngle(UP,by))
+         }
+       }
+     }
      // ---- Sugar beside the road
-     if(grounded&&!left&&!bike&&tracks[course]?.layout?.rough(p.x,p.z)){
+     if(grounded&&!left&&!fuel&&!bike&&tracks[course]?.layout?.rough(p.x,p.z)){
        const most=top*.6
        if(pace>most){const k=exp(-2.6*dt);v.x*=k;v.z*=k}
      }
@@ -239,7 +288,7 @@ export function createKart({random=Math.random,even=true}={}){
          const inward=held>0?held*grown:held
          const bend=inward>0?middle+(tight-middle)*inward**1.5:middle+(middle-wide)*inward
          drift.age+=dt
-         drift.bend+=(bend*(soft+(1-soft)*grown)*drift.way-drift.bend)*min(1,ease*dt)
+         drift.bend+=(bend*sharp*(soft+(1-soft)*grown)*drift.way-drift.bend)*min(1,ease*dt)
          drift.angle+=((inward>0?angle[1]+(angle[2]-angle[1])*inward:angle[1]+(angle[1]-angle[0])*inward)-drift.angle)*min(1,6*dt)
          const rate=drift.bend*max(pace,5),s=sin(rate*dt),k=cos(rate*dt),x=v.x,z=v.z
          // Positive turns left, from -z towards -x.
@@ -250,23 +299,26 @@ export function createKart({random=Math.random,even=true}={}){
          // The front wheels stay turned the way the driver steers.
          sim.steer=clamp(drift.way*.12+drift.stick*.3,-.42,.42)
          if((c.gas??1)>0&&pace<top*.99){const push=1+min(.02,1.4*dt*(1-pace/top)*4);v.x*=push;v.z*=push}
-         if(grounded||hop)drift.charge+=dt*(1+.6*max(0,inward)-.25*max(0,-inward))
+         if(grounded||hop)drift.charge+=dt*sharp*(1+.6*max(0,inward)-.25*max(0,-inward))
          const tier=TIERS.filter(t=>drift.charge>=t.charge).length
          if(tier>drift.tier){drift.tier=tier;say('spark',tier)}
-       }else if(!bike){
+       }else{
          // Tires that hold their line: sideways speed turns into forward speed.
          const x=cos(sim.yaw),z=-sin(sim.yaw),side=v.x*x+v.z*z,k=1-exp(-(snap?4.5:5)*dt)
          v.x-=side*x*k;v.z-=side*z*k
          const gain=abs(side)*k*.55*sign(v.dot(nose));v.x+=nose.x*gain;v.z+=nose.z*gain
          // Out of a slide the nose comes back to the way the car goes.
-         if(snap){const slip=wrap(sim.yaw-atan2(-v.x,-v.z));omega.y+=(clamp(-slip*7,-5,5)+steering*BEND*pace-omega.y)*min(1,14*dt)}
+         if(snap){const slip=wrap(sim.yaw-atan2(-v.x,-v.z));omega.y+=(clamp(-slip*7,-5,5)+steering*BEND*sharp*pace-omega.y)*min(1,14*dt)}
          // Real tires run wide at this speed. These follow the wheel.
-         const rate=steering*BEND*min(pace,top)*sign(v.dot(nose))
-         if(pace>3&&abs(rate)>.3&&omega.y*sign(rate)<abs(rate))omega.y+=(rate-omega.y)*min(1,10*dt)
+         const rate=steering*BEND*sharp*min(pace,top)*sign(v.dot(nose))
+         if(pace>3&&abs(rate)>.3&&omega.y*sign(rate)<abs(rate))omega.y+=(rate-omega.y)*min(1,(bike?45:10)*dt)
          // Nor do they turn further than the front wheels ask for. A tall truck would
          // go on turning by itself after a drift, up on two wheels, until it spins.
          if(pace>3){
-           const asked=pace*Math.tan(sim.steer)/model.wheelbase,most=max(rate,asked,0)+STEADY.play,least=min(rate,asked,0)-STEADY.play
+           // At speed they all take the same bend: a short one with a big lock would
+           // turn tighter by plain steering than in a slide.
+           // A bike would run wide instead: it leans first, and its tires follow late.
+           const own=bike?rate:pace*Math.tan(sim.steer)/model.wheelbase,asked=own+(rate-own)*clamp((pace-6)/5,0,1),most=max(rate,asked,0)+STEADY.play,least=min(rate,asked,0)-STEADY.play
            omega.y+=(clamp(omega.y,least,most)-omega.y)*min(1,STEADY.hold*dt)
          }
        }

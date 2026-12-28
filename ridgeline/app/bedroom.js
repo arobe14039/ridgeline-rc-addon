@@ -11,7 +11,7 @@ import {mote} from './weather.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
-import {track,marks,jumps,loop,lane,rail,deck,bedTop,roomWidth,roomDepth,wallHeight,bed,chest,shelf,desk,beanBag,board,
+import {track,marks,jumps,loop,lane,rail,deck,bedTop,roomWidth,roomDepth,wallHeight,bed,chest,shelf,desk,beanBag,board,boardHalf,boardRise,
  blanket,blanketHeight,pillow,headboard,cartonJumps,giants,storybooks,playHeight,playItems} from './playroom.js'
 import {stock} from './toys.js'
 import {playthings} from './playthingscape.js'
@@ -157,6 +157,7 @@ export function* playroomSteps(){
  for(const x of [-1,1])for(const z of [-1,1])timber(walnut,bed.x+x*(bed.w/2-1.4),1.6,bed.z+z*(bed.d/2-1.4),2.4,3.2,2.4)
  {
    const {x,z,w,d,h}=headboard,n=6
+   box(walnut,x,h/2,z,.4,h-2,d-3)
    for(let i=0;i<n;i++)timber(honey,x,h/2-.6,z+(i+.5-n/2)*(d-3)/n,w*.55,h-2,(d-3)/n-.24,.3)
    for(const s of [-1,1]){timber(walnut,x,h/2,z+s*(d/2-.9),w,h,1.8,.4);turnedOn(brass,[[0,0],[.9,0],[.6,.5],[1.05,1.3],[.8,2],[0,2.3]],x,h,z+s*(d/2-.9))}
    timber(walnut,x,h-1.4,z,w,2.4,d-2,.5);timber(walnut,x,10,z,w,1.6,d-2,.4)
@@ -258,17 +259,35 @@ export function* playroomSteps(){
  const grip=mat(0x23262b,{roughness:1,side:T.DoubleSide})
  const plate=new T.PlaneGeometry(board.length,board.width,56,8).rotateX(-PI/2)
  for(let i=0,p=plate.attributes.position;i<p.count;i++){
-   const u=p.getX(i),end=max(0,abs(u)-board.length/2+4)
-   p.setXYZ(i,u,board.h+end*.3,p.getZ(i)*Math.sqrt(max(.05,1-(end/4.2)**2)))
+   const u=p.getX(i)
+   p.setXYZ(i,u,board.h+boardRise(u),p.getZ(i)*boardHalf(u)*2/board.width)
  }
  plate.computeVertexNormals();plate.translate(board.x,0,board.z)
  put(plate,grip)
  const maple=plate.clone().translate(0,-.3,0)
  put(maple,mat(0xe9b877,{map:wood,side:T.DoubleSide}))
- const urethane=mat(0xf4e04a,{roughness:.3})
+ // Its edge: seven plies of maple, every other one dyed.
+ {
+   const rim=[],across=57,p=plate.attributes.position
+   for(let i=0;i<across-1;i++)rim.push(i);for(let j=0;j<8;j++)rim.push(j*across+across-1);for(let i=across-1;i>0;i--)rim.push(8*across+i);for(let j=8;j>0;j--)rim.push(j*across)
+   for(const [k,m] of [0xf0c78e,0xd2452f,0xe9b877,0xd2452f,0xf0c78e].map((c,k)=>[k,mat(c,{roughness:.5,side:T.DoubleSide})])){
+     const pos=[],index=[];rim.forEach((v,i)=>{const n=(i+1)%rim.length;for(const d of [0,-.06])pos.push(p.getX(v),p.getY(v)-k*.06+d,p.getZ(v));index.push(i*2,i*2+1,n*2,n*2,i*2+1,n*2+1)})
+     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(pos.length/3*2),2));g.setIndex(index);g.computeVertexNormals();put(g,m)
+   }
+ }
+ const urethane=mat(0xf4e04a,{roughness:.42}),cap=mat(0xe05a3a,{roughness:.45})
  for(const sx of [-1,1]){
-   box(steel,board.x+sx*8.6,1.35,board.z,1.6,.9,6.4,.2)
-   for(const sz of [-1,1])add(new T.CylinderGeometry(.95,.95,1.1,28),urethane,board.x+sx*8.6,.95,board.z+sz*3.3,PI/2)
+   const x=board.x+sx*8.6
+   // A truck: plate, rubber cushion and kingpin over a hanger that tapers to its axle.
+   box(steel,x,1.9,board.z,1.86,.16,3.4,.06);turnedOn(cap,[[0,0],[.44,0],[.5,.08],[.5,.2],[.44,.28],[0,.28]],x,1.56,board.z,26);turnedOn(steel,[[0,0],[.2,0],[.2,.14],[0,.16]],x,.62,board.z,6)
+   turnedOn(steel,[[0,-2.8],[.26,-2.8],[.3,-2.6],[.34,-1],[.62,-.5],[.66,0],[.62,.5],[.34,1],[.3,2.6],[.26,2.8],[0,2.8]],x,1.15,board.z,24,PI/2)
+   for(const u of [-.68,.68])for(const v of [-1.35,1.35])turnedOn(steel,[[0,0],[.12,0],[.12,-.05],[0,-.07]],x+u,1.82,board.z+v,10)
+   for(const sz of [-1,1]){
+     const z=board.z+sz*3.3,out=sz*PI/2
+     // Wheels with round shoulders, a hub, a bearing and the nut.
+     turnedOn(urethane,[[.42,-.42],[.6,-.55],[.78,-.55],[.9,-.45],[.95,-.28],[.95,.28],[.9,.45],[.78,.55],[.6,.55],[.42,.42]],x,.95,z,44,out)
+     turnedOn(cap,[[.2,.3],[.44,.34],[.44,.43],[.36,.46]],x,.95,z,32,out);turnedOn(steel,[[0,.44],[.2,.44],[.22,.36],[.22,-.44],[0,-.44]],x,.95,z,26,out);turnedOn(steel,[[0,.56],[.12,.56],[.13,.44]],x,.95,z,6,out)
+   }
  }
  const ruler=mat(0xffffff,{map:paint(512,128,(c,w,h)=>{
    c.fillStyle='#ffd447';c.fillRect(0,0,w,h);c.fillStyle='#3a2d12'
