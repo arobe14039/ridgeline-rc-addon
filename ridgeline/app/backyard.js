@@ -239,6 +239,7 @@ export function* backyardSteps(props){
  const onto=(o,g,m,v,lift=.02)=>{const p=g.attributes.position,top=v=>o.y1+(o.y2-o.y1)*(.5-v/o.d);for(let i=0;i<p.count;i++){const z=p.getZ(i)+v;p.setXYZ(i,p.getX(i),p.getY(i)+top(z)+lift,z)}g.computeVertexNormals();add(g,m,o.x,0,o.z,0,o.a)}
  const strip=(o,v,wide=.62,long=o.w+.08)=>onto(o,new T.BoxGeometry(long,.03,wide).rotateY((rand()-.5)*.05),tape,v,.012)
  for(const o of pieces){
+   if(o.look==='lane')continue
    if(o.look==='card'||o.look==='ply'&&o.y1!==o.y2){
      if(o.y1!==o.y2){strip(o,o.d/2-.32);strip(o,.5-o.d/2);if(o.look==='ply')strip(o,o.d*.12)}
      else {onto(o,new T.BoxGeometry(.6,.03,o.d+.06),tape,0,.012);for(const e of [-1,1]){const [x,z]=[o.x+sin(o.a)*e*(o.d/2+.015),o.z+cos(o.a)*e*(o.d/2+.015)];box(tape,x,o.y1-.3,z,.6,.6,.03,0,0,o.a)}}
@@ -247,6 +248,7 @@ export function* backyardSteps(props){
    }
  }
  for(const o of pieces){
+   if(o.look==='lane')continue
    const m=looks[o.look][o.tint%looks[o.look].length],c=cos(o.a),s=sin(o.a)
    const at=(u,v)=>[o.x+u*c+v*s,o.z-u*s+v*c]
    if(o.type==='log'){
