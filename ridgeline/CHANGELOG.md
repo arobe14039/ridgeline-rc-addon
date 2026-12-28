@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.135.0
+
+**Items for the Flight Cup.**
+
+- Mystery boxes now hang from balloons along every flight race. Planes get eight items: Turbo LiPo, Nitro Can, Bubble Wrap, Mega Magnet, Air Horn, Shrink Zapper, and two of their own.
+- New: the Paper Dart chases the plane ahead and rolls it over. Party Balloons hang in the air behind you, or fly ahead, and shake whoever hits them.
+- Computer pilots use items too, and the good ones steer around balloons. A hit costs a plane speed but never brings it down. The host can switch the boxes off as before.
+- A paper windmill stood in the way of take-off on the Kitchen's runway, and half the planes in the Flight Cup crashed into it. It has moved.
+- The plane behind you no longer blocks your view.
+
 ## 1.134.0
 
 **Fairer restarts in the offroad trials.**

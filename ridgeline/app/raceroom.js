@@ -4,6 +4,7 @@
 import {recruit} from './crew.js'
 import {validSetup,cups,levels,trackOf,finishOf,progress,order,standings,POINTS} from './race.js'
 import {createItems} from './items.js'
+import {createSkyItems} from './skyitems.js'
 import {vehicles} from './models.js'
 export const TIMES={load:25000,count:4500,closing:45000,flag:3000,results:14000,final:60000,limit:720000,back:15000,pause:5000,pick:45000}
 const SEATS=8
@@ -81,7 +82,7 @@ export function createRace(room,{move,now=Date.now,crew:createCrew,hire,may=()=>
    for(const e of bots())e.socket.state=null
    enter('load',TIMES.load)
    move(race().course)
-   items=cups[cup].air?null:createItems({course:race().course,pace:Math.max(...cups[cup].cars.map(car=>vehicles[car].road?18:13)),level,open:boxes})
+   items=cups[cup].air?createSkyItems({course:race().course,level,open:boxes}):createItems({course:race().course,pace:Math.max(...cups[cup].cars.map(car=>vehicles[car].road?18:13)),level,open:boxes})
    crewed=spare.length>0
    if(crewed)crew.load({...race(),level,bots:bots().map(e=>({id:e.socket.id,car:e.car,settings:e.settings,skill:e.skill,slot:e.slot}))})
    else crew?.stop()
@@ -251,7 +252,7 @@ export function createRace(room,{move,now=Date.now,crew:createCrew,hire,may=()=>
    itemsAt=t
    const news=items.report(t)
    // The computer drivers need to know what hit them and what is in the way.
-   if(crewed&&news?.cars)crew.items(Object.fromEntries(bots().map(e=>[e.socket.id,news.cars[e.socket.id]?.fx??{}])),items.drops.map(d=>[d.id,d.kind,d.x,d.level,d.z]),
+   if(crewed&&news?.cars)crew.items(Object.fromEntries(bots().map(e=>[e.socket.id,news.cars[e.socket.id]?.fx??{}])),items.drops.map(d=>[d.id,d.kind,d.x,d.level??d.y,d.z]),
      [...items.cars].filter(([,c])=>c.fx.monster>t||c.fx.rocket>t).map(([e])=>e.id),Object.fromEntries(bots().map(e=>[e.socket.id,news.cars[e.socket.id]?.cogs??0])))
    return news
  }
