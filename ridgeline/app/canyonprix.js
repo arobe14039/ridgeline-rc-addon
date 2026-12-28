@@ -3,6 +3,7 @@
 // Layout, surfaces and contact; canyonscape.js draws it. One unit is about 4 cm.
 import {islandSolids} from './raceislands.js'
 import {layTrack} from './racetrack.js'
+import {CatmullRomCurve3,Vector3} from './node_modules/three/build/three.module.js'
 const {abs,max,min,sin,cos,exp,hypot}=Math
 const ease=x=>{x=max(0,min(1,x));return x*x*(3-2*x)}
 export const COURSE=7
@@ -12,6 +13,11 @@ export const pillar={from:449,to:460,half:4.4}
 export const mine={from:424,to:488}
 export const trestle={from:504,to:618}
 export const river={from:292,to:334,level:.62}
+// The hole in the rock that cars leap through, between two waterfalls.
+export const gate={at:296,high:21.6,reach:21.8}
+// The slot canyon: from, to, the towers inside its bends [distance, how far to the
+// left, radius, height] and the arrow boards on its wall.
+export const narrows={from:742,to:824,towers:[[759,24,4.6,15],[801,24,4.4,14]],arrows:[750,758,766,794,802,810]}
 // ---- The land: it follows the road up and down, so there are no steps, and
 // opens into a gorge under the trestle.
 let coarse=null
@@ -30,9 +36,11 @@ let span=null
 // The river falls from the north wall, crosses the road at the ford and ends in
 // a lake below Main Street.
 export const stream=[[100,-124],[88,-88],[62,-50],[37,-15],[19,16],[8,46]],lake={x:6,z:50,r:13}
+// Where the left one of the two waterfalls runs off to the river.
+export const creek=[[63,13],[50,12],[36,4],[27,3]]
 export const bank=(x,z)=>{
  let d=hypot(x-lake.x,z-lake.z)-lake.r
- for(let i=1;i<stream.length;i++){const [a,b]=stream[i-1],[u,v]=stream[i],t=max(0,min(1,((x-a)*(u-a)+(z-b)*(v-b))/((u-a)**2+(v-b)**2)));d=min(d,hypot(a+(u-a)*t-x,b+(v-b)*t-z)-5.5)}
+ for(const [way,wide] of [[stream,5.5],[creek,4]])for(let i=1;i<way.length;i++){const [a,b]=way[i-1],[u,v]=way[i],t=max(0,min(1,((x-a)*(u-a)+(z-b)*(v-b))/((u-a)**2+(v-b)**2)));d=min(d,hypot(a+(u-a)*t-x,b+(v-b)*t-z)-wide)}
  return d+1.6*sin(x*.31+z*.12)*cos(z*.27)
 }
 const land=(x,z)=>{
@@ -62,7 +70,7 @@ export const cogs=[[16,0],[78,-5],[94,-6.6],[108,-6.4],[132,6],[146,6.4],[186,-6
 export const sections=[
  [0,'Main Street','Start and finish','dust','dirt'],[78,'Rimrock','Edge of the canyon','rock','stone'],[164,'Eagle Bend','Long slide left','dust','dirt'],[258,'River Leap','Down to the water','rock','stone'],
  [290,'The Ford','Splash through','wet','stone'],[340,'Cottonwood','Out of the river','dust','dirt'],[422,'Lost Mine','Boxes or boost','mine','dirt'],[490,'High Trestle','Do not look down','timber','wood'],
- [622,'Geyser Basin','Long slide right','salt','dirt'],[710,'The Slickrock','Jump, then bank','rock','stone'],[826,'Main Street','Home','dust','dirt']
+ [622,'Geyser Basin','Long slide right','salt','dirt'],[710,'The Slickrock','Jump into the canyon','rock','stone'],[742,'Echo Canyon','Between the walls','rock','stone'],[826,'Main Street','Home','dust','dirt']
 ]
 export const {sectionAt,places,regionAt}=layout.name(sections,'The Canyon')
 const chart={dust:[206,146,98],rock:[190,104,70],wet:[84,140,150],mine:[104,76,60],timber:[150,112,76],salt:[222,204,172]}
@@ -77,3 +85,11 @@ layout.materialAt=(x,z)=>{const s=near(x,z);return !s||abs(s.off)>s.p.half?'dirt
 export const posts=islandSolids[COURSE]
 const cone=(d,side)=>{const {x,z}=beside(d,side);return {kind:'cone',x,z,mass:.07,core:.2,friction:.7,shapes:[['box',[.43,.06,.43],[0,.06,0],5],['cylinder',[.31,.25],[0,.43,0]],['cylinder',[.3,.12],[0,1.04,0]]]}}
 export const loose=[...[[441,0],[439,-1.7],[439,1.7],[464,0]],...[[190,-12.4],[240,-12.4],[640,12.2],[700,12.2],[752,-12],[806,-12],[96,-12.4],[142,12]]].map(([d,s])=>cone(d,s))
+export const railway={}
+// The steam train goes over the hole in the rock, over the road at Cottonwood and
+// back past the lake. `over`: x, z and radius of the rock that carries it.
+{
+ const {x,z}=beside(gate.at)
+ railway.over=[x,z,30];railway.rock=p=>hypot(p[0]-x,p[2]-z)<30
+ railway.line=new CatmullRomCurve3([[x+2,22.6,z+30],[x,22.8,z+12],[x,22.8,z-12],[x-1,22.4,z-30],[x-6,20.4,z-47],[x-20,17,z-58],[18,14.6,-71],[-6,13.8,-65],[-25,13.6,-50],[-29,13.4,-28],[-25,13.2,-4],[-14,13.6,16],[6,15.4,29],[30,18.6,35],[x-10,21.6,z+42]].map(p=>new Vector3(...p)),true)
+}
