@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.197.1
+
+- Groundwork for larger maps: offroad trials can now use conveyor belts,
+  turntables, travelling platforms, shaking plates, nodding beams and turning
+  drums. They carry every vehicle that stands on them.
+
 ## 1.197.0
 
 **The Playroom: the last glass boxes are gone**
