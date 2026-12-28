@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.200.0
+
+- Offroad trials at Red Rock Pass and in the Backyard: dirt mounds, boulders, rock beds and turf no longer float between the decks. They grow out of the ground, in the ground's own rock, sand, soil and grass, and are solid all the way down. The way over the top is the same, so all best times stay.
+- Red Rock Pass: the leaning quiver trees stop you at the trunk you see, not beside it.
+- Bumpers of the Summit, Tall Order, Cragjack, Skitter, MG Midget and Gymkhana Subaru touch things where they are drawn.
+
 ## 1.199.0
 
 **Garden things in the Backyard rebuilt by hand.**
