@@ -542,34 +542,8 @@ function landmarks({scene,kit,timber,board,stone,mesa,soil,mat,moving,lanterns,p
  }
 
  // ---- Dinosaurs on the stands, who hop when somebody comes past
- {
-   const kinds=[['triceratops',.62],['trex',.62]],seats=kinds.map(()=>[])
-   const stands=(d,s,w,rows=3,base=1,out=3)=>{
-     const a=beside(d),wall=s>0?a.p.right:a.p.left,c=beside(d,s*(wall+out)),y0=level(a.p,s*wall),yaw=a.turn-s*PI/2,at=(u,v)=>[c.x+cos(yaw)*u-sin(yaw)*v,c.z-sin(yaw)*u-cos(yaw)*v]
-     for(let row=0;row<rows;row++){
-       const top=y0+base+row*2.1,[x,z]=at(0,row*3.4+1.5),foot=min(terrain(...at(-w/2,row*3.4+1.5)),terrain(...at(w/2,row*3.4+1.5)),top-1)-.5
-       box([teal,board[0],brick][row%3],x,top,z,w,.36,3,.06,0,yaw)
-       for(let u=-w/2+.5;u<=w/2;u+=(w-1)/4){const [X,Z]=at(u,row*3.4+1.5);box(timber[1],X,(top+foot)/2,Z,.5,top-foot,2.4,0,0,yaw)}
-       for(let i=0,k=floor(w/4.4);i<k;i++){if((i*5+row*3)%9===0)continue;const [X,Z]=at((i+.5)*w/k-w/2+(rand()-.5)*.5,row*3.4+1.5);seats[(i+row)%2].push([X,top+.18,Z,yaw+(rand()-.5)*.6,rand()*9])}
-     }
-     for(let u=-w/2;u<=w/2;u+=3)claim(...at(u,3.4*rows/2),3.4*rows/2)
-   }
-   stands(-44,-1,24);stands(18,-1,20);stands(100,-1,16,2);stands(236,1,18,2);stands(352,-1,14,2);stands(406,1,14,2);stands(664,-1,20,3);stands(780,1,20,3);stands(836,-1,14,2)
-   const o=new T.Object3D(),teams=kinds.map(([id,k],i)=>({mesh:larder.crowd(id,seats[i].length),list:seats[i],k}));for(const {mesh,list} of teams){scene.add(mesh);for(const s of list)s.tint=new T.Color().setHSL(.06+.12*(s[4]%1),.35,.7).multiplyScalar(2.6)}
-   // Only those near enough to be made out are drawn, nearest course section first.
-   let lastX=1e9,lastZ=0
-   const seen=teams.map(()=>[])
-   moving.push((t,dt,px,pz)=>{
-     const fresh=hypot(px-lastX,pz-lastZ)>5,reach=62+40*density.value
-     if(fresh){lastX=px;lastZ=pz}
-     teams.forEach(({mesh,list,k},j)=>{
-       if(fresh){seen[j]=list.filter(s=>hypot(px-s[0],pz-s[2])<reach);mesh.count=seen[j].length;seen[j].forEach((s,i)=>mesh.setColorAt(i,s.tint));if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true}
-       let moved=fresh
-       seen[j].forEach((s,i)=>{const [x,y,z,yaw,a]=s,near=clamp((40-hypot(px-x,pz-z))/22);if(!near&&!s.near&&!fresh)return;s.near=near;moved=true;o.position.set(x,y+near*abs(sin(t*5.6+a*3))**1.4*.9,z);o.rotation.set(0,yaw,near*.1*sin(t*5.6+a*3));o.scale.setScalar(k*(1+.16*(a%1)));o.updateMatrix();mesh.setMatrixAt(i,o.matrix)})
-       if(moved)mesh.instanceMatrix.needsUpdate=true
-     })
-   })
- }
+ kit.crowd({larder,ground:terrain,moving,density,kinds:[['triceratops',.62],['trex',.62]],benches:[teal,board[0],brick],leg:timber[1],glow:2.6,
+   stands:[[-44,-1,24],[18,-1,20],[100,-1,16,2],[236,1,18,2],[352,-1,14,2],[406,1,14,2],[664,-1,20,3],[780,1,20,3],[836,-1,14,2]]})
 
  // ---- Hot-air balloons that rise and sink over the canyon
  {

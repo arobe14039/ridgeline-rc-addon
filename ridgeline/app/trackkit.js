@@ -259,6 +259,37 @@ export function trackKit(scene,layout,{seed=97,margin=1.7}={}){
    many(pipe,orange,laid);many(new T.CylinderGeometry(.88,.88,.62,18,1,true).rotateX(PI/2),blue,bands)
    {const g=new T.BoxGeometry(.24,2.5,.34);saw(g,.24,2.5,.34);many(g,peg,pegs)}
  }
+ // ---- Benches of toys beside the road, who hop when somebody comes past -----------------
+ // stands: [distance, side, width, rows, height above the road, gap to the barrier].
+ // kinds: [scan, size]. `glow` lifts scans that were photographed dark.
+ function crowd({larder,stands,kinds,benches,leg,ground,moving,density,glow=1}){
+   const seats=kinds.map(()=>[]),o=new T.Object3D()
+   for(const [d,s,w,rows=3,base=1,out=3] of stands){
+     const a=layout.beside(d),wall=s>0?a.p.right:a.p.left,c=layout.beside(d,s*(wall+out)),y0=layout.level(a.p,s*wall),yaw=a.turn-s*PI/2,at=(u,v)=>[c.x+cos(yaw)*u-sin(yaw)*v,c.z-sin(yaw)*u-cos(yaw)*v]
+     for(let row=0;row<rows;row++){
+       const top=y0+base+row*2.1,[x,z]=at(0,row*3.4+1.5),foot=min(ground(...at(-w/2,row*3.4+1.5)),ground(...at(w/2,row*3.4+1.5)),top-1)-.5
+       box(benches[row%benches.length],x,top,z,w,.36,3,.06,0,yaw)
+       for(let u=-w/2+.5;u<=w/2;u+=(w-1)/4){const [X,Z]=at(u,row*3.4+1.5);box(leg,X,(top+foot)/2,Z,.5,top-foot,2.4,0,0,yaw)}
+       for(let i=0,k=floor(w/4.4);i<k;i++){if((i*5+row*3)%9===0)continue;const [X,Z]=at((i+.5)*w/k-w/2+(rand()-.5)*.5,row*3.4+1.5),a=rand()*9
+         seats[(i+row)%kinds.length].push({x:X,y:top+.18,z:Z,yaw:yaw+(rand()-.5)*.6,a,near:0,tint:new T.Color().setHSL(.06+.12*(a%1),.35,.7).multiplyScalar(glow)})}
+     }
+     for(let u=-w/2;u<=w/2;u+=3)claim(...at(u,3.4*rows/2),3.4*rows/2)
+   }
+   const teams=kinds.map(([id,k],i)=>({mesh:larder.crowd(id,seats[i].length),list:seats[i],k,seen:[]}));for(const {mesh} of teams)scene.add(mesh)
+   // Only those near enough to be made out are drawn.
+   let lastX=1e9,lastZ=0
+   moving.push((t,dt,px,pz)=>{
+     const fresh=hypot(px-lastX,pz-lastZ)>5,reach=62+40*density.value
+     if(fresh){lastX=px;lastZ=pz}
+     for(const team of teams){
+       const {mesh,list,k}=team
+       if(fresh){team.seen=list.filter(s=>hypot(px-s.x,pz-s.z)<reach);mesh.count=team.seen.length;if(glow!==1){team.seen.forEach((s,i)=>mesh.setColorAt(i,s.tint));if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true}}
+       let moved=fresh
+       team.seen.forEach((s,i)=>{const {x,y,z,yaw,a}=s,near=max(0,min(1,(40-hypot(px-x,pz-z))/22));if(!near&&!s.near&&!fresh)return;s.near=near;moved=true;o.position.set(x,y+near*abs(sin(t*5.6+a*3))**1.4*.9,z);o.rotation.set(0,yaw,near*.1*sin(t*5.6+a*3));o.scale.setScalar(k*(1+.16*(a%1)));o.updateMatrix();mesh.setMatrixAt(i,o.matrix)})
+       if(moved)mesh.instanceMatrix.needsUpdate=true
+     }
+   })
+ }
  // Paper windmills on sticks, which spin in the wind: [x, y, z, size, turn].
  function pinwheels(spots,{colors,moving}){
    const pos=[],idx=[];for(let i=0;i<4;i++){const a=i*PI/2,P=(r,b,z)=>pos.push(cos(a+b)*r,sin(a+b)*r,z);P(0,0,.12);P(1,0,0);P(1.12,PI/4,.02);P(.5,PI/3,.3);const k=i*4;idx.push(k,k+1,k+2,k,k+2,k+3)}
@@ -273,5 +304,5 @@ export function trackKit(scene,layout,{seed=97,margin=1.7}={}){
    }
    turnAll(0);moving.push(turnAll)
  }
- return {scene,layout,rand,paint,image,mat,put,add,saw,wooden,box,cylinder,lathe,rod,tube,piece,flush,strip,show,many,road,claim,free,chevrons,pennants,grid,lamps,boards,plywood,carton,pinwheels,soil,drains}
+ return {scene,layout,rand,paint,image,mat,put,add,saw,wooden,box,cylinder,lathe,rod,tube,piece,flush,strip,show,many,road,claim,free,chevrons,pennants,grid,lamps,boards,plywood,carton,crowd,pinwheels,soil,drains}
 }
