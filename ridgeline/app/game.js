@@ -10,9 +10,9 @@ import {landmarks} from './landmarkscape.js'
 import {springGap} from './landmarks.js'
 import {stations,labHeight,labSlabs,labRegion,labChart,Recorder} from './lab.js'
 import {buildLab} from './labscape.js'
-import {blocked,createCrane} from './camera.js'
+import {blocked,createCrane,createChase} from './camera.js'
 const recorder=new Recorder()
-let reverse=0,heading=0
+let reverse=0
 import {diagnostics,routes as benchmarks} from './metrics.js'
 import {driver as testDriver} from './benchmark.js'
 import {guest,localPlayers,keyName,shortcut} from './split.js'
@@ -600,8 +600,8 @@ function teleport(point,recovered=false){
    sim.wheels.forEach(w=>w.load=w.spin=0)
  }
  x=sim.p.x;z=sim.p.z;a=sim.yaw
- recorder.reset();$('labHud').textContent='';crane.reset();reverse=0;heading=a;stuntView=0
- level=cameraHeight=sim.p.y;speed=accumulator=orbit=tilt=0
+ recorder.reset();$('labHud').textContent='';crane.reset();chase.reset(sim.p,a);reverse=0;stuntView=0
+ level=sim.p.y;speed=accumulator=orbit=tilt=0
 }
 // After a crash: back in the air at the last ring of a run, or to the runway.
 let flightHeading=0,flightClimb=0,flightBank=0,upHeld=false,keyRoll=0,keyPitch=0,tricks=null
@@ -754,7 +754,11 @@ function startNext(){
 $('trialNext').onclick=startNext
 function endTrial(){trials.exit();challenge.rest(sim.p)}
 $('trialExit').onclick=endTrial
-const nextView=()=>{view=(view+1)%3}
+const nextView=()=>{
+ // A new view starts clean, without the last one's way round an obstacle.
+ crane.reset()
+ view=(view+1)%3
+}
 $('recover').onclick=()=>recover()
 $('camera').onclick=nextView
 function openGarage(){
@@ -1798,12 +1802,12 @@ function hud(){
  if(atlas.open)drawMap()
 }
 
-const lookTarget=new V(),stuntSpot=new V(),crane=createCrane(),filmed=new V()
+const lookTarget=new V(),stuntSpot=new V(),crane=createCrane(),chase=createChase(),filmed=new V()
 // Is a point inside the ground, a deck, a thick post or a loose object?
 const hidden=(x,y,z)=>(course===2?blocked(x,y,z):terrainHeight(x,z,y,.15)>y-.15)||!!debris?.hides(x,y,z)||
  !!fixed?.near(x,z)?.some(o=>o.r>=.3&&y>o.y0&&y<o.y1&&(x-o.x)**2+(z-o.z)**2<(o.r+.1)**2)
 let stuntView=0,rushing=0
-let lastHud=-Infinity,last=performance.now(),cameraHeight=sim.p.y
+let lastHud=-Infinity,last=performance.now()
 const hints=$('hints')
 // Seconds of driving since the key reminders last changed.
 let driven=0
@@ -2340,15 +2344,12 @@ function frame(now){
  // A lap of honour, seen from all sides.
  if(race&&racing.over&&!showing&&!winged()&&racing.watching===null)orbit=(parade+=dt*min(.6,parade*.8+.1));else parade=0
  const inverted=sim.q.x**2+sim.q.z**2>.46
- // In a race the camera looks where the car goes, so a slide does not swing it.
- let facing=a
- if(karting&&speed>4&&sim.v.x*sin(a)+sim.v.z*cos(a)<0){const slide=Math.atan2(-sim.v.x,-sim.v.z)-a;facing+=.6*Math.atan2(sin(slide),cos(slide))}
- const delta=facing-heading
- if(!inverted)heading+=Math.atan2(sin(delta),cos(delta))*(1-Math.exp(-dt*(karting?10:17)))
+ // The camera floats behind the vehicle. In the air it keeps its direction, so
+ // a flip or spin plays out in view.
+ chase.follow(sim.p,a,dt,{hold:inverted||selection!==HELI&&!winged()&&sim.airTime>.12,hurry:karting?1.2:selection===HELI?1.4:1})
  const backing=sim.v.x*sin(a)+sim.v.z*cos(a)
  reverse+=(max(0,min(1,backing*.55))-reverse)*(1-Math.exp(-dt*5))
- cameraHeight+=(sim.p.y-cameraHeight)*(1-Math.exp(-dt*(sim.v.y< -2?14:9)))
- let y=cameraHeight+(selection?0:.08),dist=(selection?[5.1,8,3.88]:[5.8,8,4.42])[view]*max(1,1/cam.aspect*.83),t=heading+orbit
+ let y=chase.level+(selection?0:.08),dist=(selection?[5.1,8,3.88]:[5.8,8,4.42])[view]*max(1,1/cam.aspect*.83),t=chase.heading+orbit
  if(selection===3)dist=[4.55,7.6,3.3][view]*max(1,.83/cam.aspect)
  if(selection===MIDGET)dist=[5,7.8,3.7][view]*max(1,.83/cam.aspect)
  if(selection===SUBARU)dist=[5.4,8.1,4][view]*max(1,.83/cam.aspect)
@@ -2359,21 +2360,24 @@ function frame(now){
  const close=selection===1&&view===2
  const wide=race?max(things.rush(),racing.pushed?1:0):0
  rushing+=(wide-rushing)*(1-Math.exp(-dt*(wide?9:3)))
- const fov=close?39:winged()?Math.round(550+120*min(1,max(0,(speed-12)/9)))/10:55+Math.round(18*rushing)/2
- if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
+ const fov=close?39:winged()?Math.round(550+120*min(1,max(0,(speed-12)/9)))/10:55+9*rushing+(touring?0:4*min(1,chase.pace/16)**2)
+ if(abs(cam.fov-fov)>.01){cam.fov=fov;cam.updateProjectionMatrix()}
  if(close)dist*=1.32
  if(course)dist*=1.13
  if(touring)dist*=1.3
  if(race)dist*=things.back(car)
  if(selection!==2)dist+=reverse*1.7
- cam.position.set(x+dist*sin(t),y+(close?1.49:[trials.active&&trials.event.offroad?3.2:1.9,5,1.18][view]),z+dist*cos(t))
+ // Close up there is less room to float.
+ const loose=view===2?.6:1
+ cam.position.set(x+dist*sin(t)+chase.drift.x*loose,y+(close?1.49:[trials.active&&trials.event.offroad?3.2:1.9,5,1.18][view]),z+dist*cos(t)+chase.drift.z*loose)
  if(!winged()&&selection!==HELI)tiltCamera(.05)
  keepCameraInside()
  if(course!==2){
-   cam.position.y=max(cam.position.y,terrainHeight(cam.position.x,cam.position.z)+.55)
+   cam.position.y=chase.above(cam.position.x,cam.position.y,cam.position.z,dt,terrainHeight)
  }
  const lead=close?0:2-3.2*reverse
- lookTarget.set(x-lead*sin(t),y+(close?.26:view===2?.16:selection===3?.28:selection===MIDGET?.36:selection===SUBARU?.42:selection===SPORTSMAN?.4:selection===KDX?.45:selection===TALL?.8:far?.5:course?.83:.48),z-lead*cos(t))
+ const into=t+chase.lean
+ lookTarget.set(x-lead*sin(into)+chase.drift.x*loose*.45,y+(close?.26:view===2?.16:selection===3?.28:selection===MIDGET?.36:selection===SUBARU?.42:selection===SPORTSMAN?.4:selection===KDX?.45:selection===TALL?.8:far?.5:course?.83:.48),z-lead*cos(into)+chase.drift.z*loose*.45)
  // Side-on stunt camera while the loop rail carries the car.
  stuntView+=((course===2&&stunts.riding?1:0)-stuntView)*(1-Math.exp(-dt*7))
  if(stuntView>.01){
@@ -2402,7 +2406,7 @@ function frame(now){
    const pivot=stuntSpot.set(x,sim.p.y+.46,z),length=pivot.distanceTo(cam.position)
    if(hypot(x-filmed.x,z-filmed.z)>3)crane.reset()
    filmed.copy(sim.p)
-   const kept=crane.place(pivot,cam.position,sim.v,dt,hidden)*length
+   const kept=crane.place(pivot,cam.position,sim.v,dt,hidden,!(trials.active&&trials.event.offroad))*length
    // Aim closer to the vehicle from high above or close by.
    lookTarget.lerp(pivot,max(0,1-kept/3,min(.75,abs(crane.up)*.9)))
  }else crane.reset()

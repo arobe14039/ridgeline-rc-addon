@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.166.0
+
+**A camera that floats behind the car.**
+
+- The driving camera no longer sticks to the back of the car. It swings wide in a turn and comes round after you, falls back when you pull away, and closes up when you brake.
+- Bumps move the car in the picture instead of shaking the whole picture.
+- In a slide you see the side of the car. In a jump the camera keeps its direction, so flips and spins play out in view.
+- The view widens a little at speed.
+- Fixed: the camera dodged every bump, post and small object on the way, and sometimes jumped in a single frame. It now lets those pass, and only moves, gently, when something really blocks the view. The offroad trials keep their quick camera for steep drops.
+
 ## 1.165.1
 
 **Courses give back their memory when you leave.**
