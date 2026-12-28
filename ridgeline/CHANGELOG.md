@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.152.0
+## 1.154.0
 
 **Hear them coming.**
 
@@ -8,6 +8,19 @@
 - Backyard Supercross: a row of nodding sunflowers in clay pots outside Flowerpot Bend, and supper on a smoking grill beside the Decking.
 - Red Rock Canyon Run: eagles circle over their nest on a needle of rock at Eagle Bend, and the waterfall falls in white strands instead of one flat sheet.
 
+
+
+## 1.153.0
+
+- A pyramid of 28 sugar cubes stands where the Kitchen's stick bridge comes down. Crash through it: it builds itself up again once everybody has left.
+
+## 1.152.0
+
+**Golden nuts to find, a floor piano and sounds all around.**
+
+- Ten golden nuts are hidden on each of the five free roam maps: under the stone arch, in the blanket fort, behind a garden gnome, at the bottom of the sink. Drive through one to keep it. The map counts what you found, and circles the last three once you have seven. An account carries them to your other devices.
+- A floor piano in the Playroom. Every wheel plays the key it rolls over. Follow the gold key to play one of four songs, and the piano plays it back for you.
+- Red Rock Pass, the Playroom and the Proving Ground have sounds of their own: water at the spring, the campfire, insects in the heat, marbles, a music box, the wooden train and a radio on the workbench. Each comes from the side it is on.
 
 ## 1.151.0
 

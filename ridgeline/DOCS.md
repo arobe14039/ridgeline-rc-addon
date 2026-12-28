@@ -444,6 +444,16 @@ Your best lap in each vehicle is saved in this browser, separately for player tw
 
 **Red Rock Rally** is in the valley south of Red Rock Pass. Drive through the gap in the ridge behind Dry Lake, or choose **Time trial** or **Rally start line** in the Drive tab. The loop is about as long as the Kitchen Cup. Ease off before the crests in the Apex, and use the banked outside of each bend.
 
+## Golden nuts
+
+Ten golden nuts are hidden on each of the five free roam courses: Red Rock Pass, the Kitchen, the Playroom, the Proving Ground and the Backyard. Drive through one to keep it. Every nut can be reached by any truck; some take a climb, a jump or a look behind something. Aircraft can pick them up too.
+
+The game counts what you found, and the map shows it. After seven on a course the map also circles the last three. Nuts stay out of sight during time trials, offroad trials and races. What you found stays on the device, both halves of a split screen share it, and an account carries it to your other devices.
+
+## Floor piano
+
+The mat in the east of the Playroom, beside the Wall Ride, is a piano with two octaves. A wheel plays the key it rolls onto, so driving along it plays a scale. One key glows gold: roll over it, then over the next one, and you play the song on the board. Other keys may sound in between. After the last key the piano plays the whole song, and the board moves on to the next of four. Everybody in the room can play at once.
+
 ## Leaderboards and your name
 
 Every race, offroad trial and ring trial has a leaderboard with the three best drivers. It shows at the start line, before and after a run, and under **Online** in the game menu, where each time also names its vehicle. Leaderboards are shared by every room on this server, private ones included. A driver appears once, with their best time in any vehicle.

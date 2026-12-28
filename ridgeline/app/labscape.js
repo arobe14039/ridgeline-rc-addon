@@ -11,7 +11,7 @@ import {grain,planks,pools} from './surface.js'
 import {cartons,lanes} from './papercraft.js'
 import {shed,lampPools} from './shed.js'
 import {testGear} from './testgear.js'
-import {stations,labHeight,cartonJumps,giants,washboard} from './lab.js'
+import {stations,labHeight,labSounds,cartonJumps,giants,washboard} from './lab.js'
 const {PI,sin,cos,abs,min,max,round,floor,hypot}=Math
 const cream='#f1e2be',mustard='#f0b23a',accents=['#2f9a92','#e0a02e','#d9583a','#83405f','#2f6fb8','#d9583a']
 
@@ -234,5 +234,5 @@ export function buildLab(){
    const a=time*.085;blimp.position.set(43*cos(a),43.4+.7*sin(time*.6),36*sin(a));blimp.rotation.set(.03*sin(time*.6),-Math.atan2(36*cos(a),-43*sin(a))-PI/2,.05*sin(time*.4))
    rotors.forEach((r,i)=>{r.rotation.z=time*(i?-19:19)});flecks.position.set(.6*sin(time*.4),.3*sin(time*.6),.3*cos(time*.55))
  }
- return {scene,items:[],loose:[],props:gear.props,solid:labHeight,height:labHeight,update(dt,x=0,z=0){follow(sun,x,z,17,32,-31);drift(dt);gear.update(dt,x,z)}}
+ return {scene,items:[],loose:[],props:gear.props,spots:labSounds,solid:labHeight,height:labHeight,update(dt,x=0,z=0){follow(sun,x,z,17,32,-31);drift(dt);gear.update(dt,x,z)}}
 }

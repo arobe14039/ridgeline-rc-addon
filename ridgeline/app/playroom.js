@@ -3,7 +3,7 @@
 // server and the tests all read the same layout.
 import {createCovers,plank} from './covers.js'
 import {byCourse} from './stages.js'
-import {thingCovers,thingSlabs,thingPosts,lift,fort,garage} from './playthings.js'
+import {thingCovers,thingSlabs,thingPosts,lift,fort,garage,piano} from './playthings.js'
 const {abs,min,max,sin,cos,hypot,PI,floor,ceil,atan2,sqrt,sign,round}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x))
 const smooth=x=>clamp(x)**2*(3-2*clamp(x))
@@ -21,7 +21,7 @@ export const playPlaces=[
  ['Chicane',-17,5,'S-bends'],['Turbo Straight',-42,33,'Booster'],['Sky Helix',-59,-21.5,'Two-turn climb'],
  ['Blanket Mountain',-33,-27,'Crawler climb'],['Bed Top',-45,-52,'Start gate'],['Toy Chest',-63,52,'Corner'],
  ['Desk Cave',55,56,'Under the desk'],['Skate Park',-38,57,'Board and ramp'],['Bean Bag Hill',-44,6,'Soft climb'],
- ['Pit Tent',-92,31,'Drive through'],['Garage',83,96,'Ramp to the roof'],['Marble Run',18,80,'Always rolling']
+ ['Pit Tent',-92,31,'Drive through'],['Garage',83,96,'Ramp to the roof'],['Marble Run',18,80,'Always rolling'],['Floor Piano',74.5,-52.2,'Play with your wheels']
 ]
 export function playRegion(x,z){
  return playPlaces.reduce((a,b)=>hypot(a[1]-x,a[2]-z)<hypot(b[1]-x,b[2]-z)?a:b)
@@ -257,8 +257,8 @@ for(const [x,z] of [[-106,80],[-92,94],[94,79],[94,-83],[-91,-82],[-100,-54],[10
 // Homemade jumps of folded cartons, as in the Kitchen: where they start, width
 // and outline [along, height]. They run along z. See papercraft.js.
 export const cartonJumps=[
- {x:96,z:-52,w:5.4,turn:-PI/2,line:[[0,0],[4.6,1.5],[7.6,1.5],[12.2,0]]},
- {x:96,z:-31,w:5.4,turn:-PI/2,line:[[0,0],[3,.95],[3.7,.95],[6.4,.12],[7,.12],[9.7,.95],[10.4,.95],[13.4,0]]},
+ {x:99.5,z:-52,w:5.4,turn:-PI/2,line:[[0,0],[4.6,1.5],[7.6,1.5],[12.2,0]]},
+ {x:99.5,z:-31,w:5.4,turn:-PI/2,line:[[0,0],[3,.95],[3.7,.95],[6.4,.12],[7,.12],[9.7,.95],[10.4,.95],[13.4,0]]},
  {x:-97,z:-36,w:5.4,turn:-PI/2,line:[[0,0],[5.2,1.9],[9,1.9],[14.2,0]]},
  {x:-6,z:63,w:5.4,turn:-PI/2,line:[[0,0],[4.6,1.5],[7.6,1.5],[12.2,0]]}
 ]
@@ -435,6 +435,7 @@ export function chartColor(x,z){
  if(abs(x-fort.x)<fort.half&&abs(z-fort.z)<fort.long/2)return floor((abs(x-fort.x)+1)/3)%2?[52,146,140]:[240,226,196]
  if(hypot(x-garage.x,z-garage.z)<30&&h>1&&h<=garage.h+1)return [104,114,150]
  if(h>0)return h>9?[214,196,170]:[226,84,70]
+ if(abs(x-piano.x)<piano.long/2+1&&abs(z-piano.z)<piano.deep/2+1)return z<piano.z&&floor((x-piano.x+17.6)/1.1)%2?[44,44,60]:[243,234,214]
  if(abs(x-rug.x)<rug.w/2&&abs(z-rug.z)<rug.d/2)return [108,160,104]
  return null
 }

@@ -39,7 +39,7 @@ import {worldSteps,tiles,places as rockPlaces,region as rockRegion,wash,extent a
 import {createWeather,mesaGeometry,sandstone,grassMaterial} from './weather.js'
 import {dressDesert,desertLife,realStones,stoneMaterial,tuftGeometry} from './desert.js'
 import {outpost} from './outpost.js'
-import {plan as planDesert} from './wild.js'
+import {plan as planDesert,wildSounds} from './wild.js'
 import {rallyGap,rallyHalf,rallyLine,rallyStart} from './rally.js'
 import {buildRally} from './rallyscape.js'
 import {buildVehicle,fitVehicle,pose,contactShadows} from './vehicle.js'
@@ -68,6 +68,7 @@ import {createKart} from './kart.js'
 import {createPodium} from './podium.js'
 import {events,eligible,clock,medalOf} from './trials.js'
 import {createApplause} from './applause.js'
+import {createTreasure} from './treasurescape.js'
 import {byCourse} from './stages.js'
 import {dressTrials} from './stagescape.js'
 import {createTouchWheel,createPedals} from './touch.js'
@@ -715,12 +716,14 @@ function startTrial(event=trials.event){
 const earned=event=>{const best=trials.best(event.id,sim.model.id);return best&&medalOf(event,best)}
 const eventName=event=>event.name+(event.offroad||event.ring?'':' time trial')
 const challenge=createChallenge(guest),pins=createPins(new V()),driverTags=createDrivers(new V())
+const treasure=createTreasure({sound,pulse:rumble.pulse,notify:text=>rescue.notify(text),ground:(x,z,y)=>terrainHeight(x,z,y)})
 // Ghost traffic, start-line prompts and pins for the course on screen.
 let boardsReady=null
 function openCourse(){
  if(run)return
  boardsReady=times.load(course)
  trials.roam(course,scene,terrainHeight)
+ treasure.open(course,scene,terrainHeight)
  challenge.set(events.filter(e=>e.course===course).map(event=>({...event.gates[0],title:eventName(event),
    accept:()=>startTrial(event),open:()=>eligible(event,sim.model.body)&&!sim.air,
    board:()=>times.board(event.id),
@@ -832,6 +835,7 @@ function moveProps(dt){
  const movers=race&&racing.watching!==null?[]:[Object.assign(self,{id:'self',own:true,model:sim.model,p:sim.p,q:sim.q,yaw:sim.yaw,v:sim.v,omega:sim.omega})]
  if(!joining)for(const [uid,o] of others)if(o.proxy)movers.push({id:uid,model:o.proxy.model,p:o.proxy.p,q:o.proxy.q,yaw:o.proxy.yaw,v:o.proxy.v,omega:o.proxy.omega})
  trials.bend(movers,dt)
+ stages[course]?.touch?.(dt,movers,answer)
  if(!debris)return
  const pace=hypot(sim.v.x,sim.v.z)
  const hit=debris.update(dt,[...movers,...rescue.toys,...stages[course]?.movers??[]])
@@ -851,7 +855,12 @@ function moveProps(dt){
  }
 }
 const self={}
-// Cars that were just recovered in a race do not collide.
+// What a course can do when somebody drives over something that answers.
+const answer={
+ key(key,loud,at){sound.pling?.(key,loud*max(0,1-hypot(sim.p.x-at.x,sim.p.z-at.z)/90)**1.5)},
+ notify(text,at){if(hypot(sim.p.x-at.x,sim.p.z-at.z)<45)rescue.notify(text)},
+ cheer(at){if(hypot(sim.p.x-at.x,sim.p.z-at.z)<45)rumble.pulse?.(.4,.5,.25)}
+}
 const passes=o=>race&&(racing.phantom||o.fresh>performance.now()||things.mighty(id)||things.mighty(o.uid))
 let propTick=0
 // Hardest hit of this frame against something upright, for the sound of it.
@@ -968,6 +977,7 @@ function restore(keys){
    teleport(slot)
  })
  times.renew()
+ treasure.load()
 }
 // The home screen: the way to the shop, and the courses for a new lobby.
 function lockCourses(){
@@ -1728,6 +1738,16 @@ function drawMap(){
  large.fillStyle='#ffffffd0'
  for(const r of runways[course]){large.save();large.translate(360+r.x/unit,360+(r.z-mapZ)/unit);large.rotate(-r.a);large.fillRect(-RUNWAY.width/4/unit,-RUNWAY.length/2/unit,RUNWAY.width/2/unit,RUNWAY.length/unit);large.restore()}
  for(const {course:c,gates:[g]} of events)if(c===course)marker(large,360+g.x/unit,360+(g.z-mapZ)/unit,'#ff893e',5*dot)
+ for(const nut of treasure.marks){
+  const u=360+nut.x/unit,v=360+(nut.z-mapZ)/unit
+  large.beginPath()
+  if(nut.found){
+   for(const [r,way] of [[7,1],[2.8,-1]]){for(let k=0;k<6;k++)large[k?'lineTo':'moveTo'](u+r*dot*sin(k*way*PI/3),v+r*dot*cos(k*way*PI/3));large.closePath()}
+   large.lineWidth=2*dot;large.strokeStyle='#2a1c04';large.stroke();large.fillStyle='#ffc933';large.fill()
+  }else{large.arc(u,v,7*dot,0,7);large.lineWidth=2.4*dot;large.strokeStyle='#ffc933';large.setLineDash([3.4*dot,2.6*dot]);large.stroke();large.setLineDash([])}
+ }
+ $('nutCount').textContent=treasure.count+' of '+treasure.total
+ $('nutKey').hidden=!treasure.total
  vehicleArrow(large,360+x/unit,360+(z-mapZ)/unit,-a,dot)
 }
 function toggleMap(){
@@ -2233,7 +2253,7 @@ function frame(now){
  }
  const physicsMs=performance.now()-stepStart
  truth=stepStart-accumulator*1000
- sound.update(sim,{low,course,dt,cam,spots:race&&things.crossing.length?[...stages[course]?.spots??[],...things.crossing]:stages[course]?.spots,impact,hit:struck,loaded:rescue.loaded,attached:rescue.attached},panel.open||atlas.open||touring||!!arrival)
+ sound.update(sim,{low,course,dt,cam,spots:race&&things.crossing.length?[...stages[course]?.spots??[],...things.crossing]:course?stages[course]?.spots:wildSounds,impact,hit:struck,loaded:rescue.loaded,attached:rescue.attached},panel.open||atlas.open||touring||!!arrival)
  const parked=!!arrival||panel.open||atlas.open||touring||driver.open||account.open||$('performancePanel').open||race&&(racing.staged||racing.watching!==null)
  rumble.update(dt,seatPad,parked?null:sim,{low,course,impact,hit:struck,brake,reel,loaded:rescue.loaded,attached:rescue.attached,fx:race?things.effects.left:undefined})
  if(race){
@@ -2255,6 +2275,7 @@ function frame(now){
  }
  if(driven<12&&speed>1&&!touring&&!panel.open&&(driven+=dt)>=12)document.body.classList.add('settled')
  trials.draw(sim,dt,cam,race?racing.hoops:null)
+ treasure.update(dt,sim.p,!run&&!race&&!touring&&!joining&&!home.active&&!trials.active,car.fly?.7:0)
  challenge.update(sim.p,!run&&!race&&!touring&&!joining&&!trials.active&&selection!==HELI&&!rescue.attached&&!panel.open&&!atlas.open)
  $('labHud').hidden=course!==3||car.fly||panel.open||atlas.open
  // Set, not eased: easing can never leave a position that is not a number, and
