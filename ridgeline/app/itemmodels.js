@@ -98,22 +98,70 @@ export function cog(){
 }
 
 // ---- Boost pad -------------------------------------------------------------------------
-// A strip that lies on the road, with arrows that run along it. `under(x,z)` is how
-// far the road is above the middle.
-const arrows=once(()=>{
- const t=texture(128,128,(c,w)=>{
-   c.fillStyle='#24282d';c.fillRect(0,0,w,w);c.fillStyle='#f0702b'
-   c.beginPath();for(const [x,y] of [[64,14],[118,68],[118,104],[64,50],[10,104],[10,68]])c.lineTo(x,y);c.fill()
-   c.fillStyle='#d9d5cc';c.fillRect(0,0,4,w);c.fillRect(w-4,0,4,w)
+// A conveyor belt let into the road: a dark rubber bed between two painted rails with
+// running lights, and thick arrows that leap along it. All pads of a track are three
+// draws. `list` holds {x,y,z,a}, `under(p,u,w)` is how far the road is above the middle
+// of pad p, u to its side and w along it.
+const bed=(wide,long)=>{
+ const parts=[],tint=(g,color,low=1)=>{
+   g=g.index?g.toNonIndexed():g;for(const k of Object.keys(g.attributes))if(k!=='position'&&k!=='normal')g.deleteAttribute(k)
+   const c=new T.Color(color),n=g.attributes.position.count,rgb=new Float32Array(n*3);for(let i=0;i<n;i++)c.clone().multiplyScalar(g.attributes.normal.getY(i)>.5?1:low).toArray(rgb,i*3)
+   g.setAttribute('color',new T.BufferAttribute(rgb,3));parts.push(g)}
+ // Thick enough to reach into the ground where the road bends away under it.
+ tint(new RoundedBoxGeometry(wide-.3,.5,long-.1,2,.04).translate(0,-.21,0),0x1b2430)
+ // Ribs across the rubber, and a roller at each end.
+ for(let z=-long/2+.42;z<long/2-.3;z+=.2)tint(new T.BoxGeometry(wide-.62,.03,.07).translate(0,.052,z),0x2f3d4f)
+ for(const s of [-1,1]){
+   tint(new T.CylinderGeometry(.13,.13,wide-.4,16).rotateZ(PI/2).translate(0,-.01,s*(long/2-.12)),0xe9e2d2)
+   for(let i=-2;i<3;i++)tint(new T.CylinderGeometry(.136,.136,.2,16).rotateZ(PI/2).translate(i*.52,-.01,s*(long/2-.12)),0xd8432e)
+   tint(new RoundedBoxGeometry(.34,.62,long+.16,3,.09).translate(s*(wide/2-.09),-.2,0),0x2467cf,.72)
+   for(const z of [-1,1])tint(new T.CylinderGeometry(.075,.075,.03,6).translate(s*(wide/2-.09),.12,z*(long/2-.06)),0xe9e2d2)
+ }
+ return mergeGeometries(parts)
+}
+const leaping=(wide)=>{
+ const s=new T.Shape(),w=wide/2-.42;s.moveTo(0,.42);s.lineTo(w,-.14);s.lineTo(w,-.44);s.lineTo(0,.08);s.lineTo(-w,-.44);s.lineTo(-w,-.14);s.closePath()
+ const g=new T.ExtrudeGeometry(s,{depth:.1,bevelEnabled:true,bevelSize:.04,bevelThickness:.035,bevelSegments:2}).rotateX(-PI/2)
+ // Lit from inside: bright on top, deeper down the sides.
+ const at=g.attributes.position,up=g.attributes.normal,n=at.count,rgb=new Float32Array(n*3),top=new T.Color(0xffd23a),side=new T.Color(0xe8501c),c=new T.Color()
+ for(let i=0;i<n;i++)c.lerpColors(side,top,max(0,up.getY(i))).toArray(rgb,i*3)
+ g.setAttribute('color',new T.BufferAttribute(rgb,3));return g
+}
+export function boostPads(parent,list,wide,long,under){
+ const ARROWS=3,LAMPS=7,root=new T.Group();parent.add(root)
+ if(!list.length)return {root,update(){},hit(){},dispose(){}}
+ const many=(g,m,n)=>{const o=new T.InstancedMesh(g,m,n);o.receiveShadow=true;o.frustumCulled=false;root.add(o);return o}
+ const beds=many(bed(wide,long),new T.MeshStandardMaterial({vertexColors:true,roughness:.55}),list.length)
+ const glow=()=>new T.MeshBasicMaterial({vertexColors:true}),run=many(leaping(wide),glow(),list.length*ARROWS),lamps=many(new T.SphereGeometry(.085,10,6),new T.MeshBasicMaterial({color:0xffffff}),list.length*LAMPS*2)
+ const up=new T.Vector3(),ahead=new T.Vector3(),right=new T.Vector3(),local=new T.Matrix4(),o=new T.Object3D(),color=new T.Color(),places=list.map((p,i)=>{
+   // It lies as the road does: banked in a bend, tilted on a slope.
+   const u=wide*.4,w=long*.4,dx=(under(p,u,0)-under(p,-u,0))/(2*u),dz=(under(p,0,w)-under(p,0,-w))/(2*w),c=cos(p.a),s=sin(p.a)
+   right.set(c,dx,-s).normalize();ahead.set(s,dz,c).normalize();up.crossVectors(ahead,right).normalize();ahead.crossVectors(right,up)
+   const m=new T.Matrix4().makeBasis(right,up,ahead).setPosition(p.x,p.y+.02,p.z);beds.setMatrixAt(i,m)
+   return {m,x:p.x,y:p.y,z:p.z,heat:0,phase:0}
  })
- t.wrapS=t.wrapT=T.RepeatWrapping
- return new T.MeshBasicMaterial({map:t,color:0xffffff,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4})
-})
-export function boostPad(parent,wide,long,under){
- const g=new T.PlaneGeometry(wide,long,6,8).rotateX(-PI/2),at=g.attributes.position,uv=g.attributes.uv
- for(let i=0;i<at.count;i++){at.setY(i,under(at.getX(i),at.getZ(i)));uv.setY(i,uv.getY(i)*2)}
- const o=mesh(parent,g,arrows());o.castShadow=false
- return o
+ beds.computeBoundingSphere()
+ const rail=wide/2-.09
+ return {root,
+   // A car drove over it: it blazes, and its arrows race.
+   hit(x,y,z){for(const p of places)if(Math.hypot(x-p.x,z-p.z)<2.1&&abs(y-p.y)<2)p.heat=1},
+   update(dt,t){
+     places.forEach((p,i)=>{
+       p.heat=max(0,p.heat-dt*1.7);p.phase=(p.phase+dt*(.62+2.4*p.heat))%1
+       for(let k=0;k<ARROWS;k++){
+         const f=(k+p.phase)/ARROWS,end=min(1,f*7,(1-f)*7),leap=max(0,sin((f*2-t*.9)*2*PI))*.16*(1-p.heat)
+         o.position.set(0,.05+leap*end,(.5-f)*(long-.7)+.05);o.rotation.set(0,0,0);o.scale.set(.6+.4*end,max(.01,end),.6+.4*end);o.updateMatrix()
+         run.setMatrixAt(i*ARROWS+k,local.multiplyMatrices(p.m,o.matrix));run.setColorAt(i*ARROWS+k,color.setScalar(.82+.5*f+.9*p.heat))
+       }
+       for(let k=0;k<LAMPS*2;k++){
+         const row=k%LAMPS,s=k<LAMPS?-1:1,lit=max(0,cos((row/LAMPS+t*(1.1+p.heat))*2*PI))**3
+         o.position.set(s*rail,.115,(.5-(row+.5)/LAMPS)*(long-.3));o.scale.setScalar(1);o.updateMatrix()
+         lamps.setMatrixAt(i*LAMPS*2+k,local.multiplyMatrices(p.m,o.matrix));lamps.setColorAt(i*LAMPS*2+k,color.setRGB(.35+1.3*lit+p.heat,.2+1.1*lit+p.heat,.12+.55*lit+p.heat))
+       }
+     })
+     run.instanceMatrix.needsUpdate=lamps.instanceMatrix.needsUpdate=run.instanceColor.needsUpdate=lamps.instanceColor.needsUpdate=true
+   },
+   dispose(){root.removeFromParent();for(const o of [beds,run,lamps]){o.geometry.dispose();o.material.dispose();o.dispose()}}}
 }
 
 // ---- Banana peel ----------------------------------------------------------------------
