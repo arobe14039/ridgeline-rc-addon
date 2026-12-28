@@ -2,10 +2,10 @@
 
 ## 1.118.2
 
-**A sturdier server, and buttons that always take your press.**
+**Two small corrections in the menus.**
 
-- A single broken connection could stop the whole game for everyone. It is now simply turned away, and trouble in one room no longer reaches the others.
-- In the race lobby and the lobby list, a press counted for nothing when somebody else changed something at that moment. It always counts now.
+- In a race, the Online tab listed computer drivers as unknown players. It now shows only the people in the room.
+- With two players on one keyboard, the landing tip told the second player to press S to slow down. It now names their own key, Enter.
 
 ## 1.118.1
 
