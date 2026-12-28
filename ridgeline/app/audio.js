@@ -330,7 +330,9 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
      echo.buffer=ir
    }
  }
- // Things that sound where they stand, such as a fire: {x, z, sound, reach, level}.
+ // Things that sound where they are, such as a fire: {x, z, sound, reach, level}.
+ // `loop` names one of the running sounds instead, played at `rate`. Those that move
+ // change their own x, z and level.
  const standing=new Map()
  function near(list,p,cam){
    for(const [spot,n] of standing)if(!list?.includes(spot)){
@@ -344,9 +346,9 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
      if(!n){
        if(!close)continue
        standing.set(spot,n={})
-       ready('spot-'+spot.sound).then(buffer=>{
+       ready(spot.loop??'spot-'+spot.sound).then(buffer=>{
          if(!buffer||standing.get(spot)!==n)return
-         n.source=node('BufferSource',{buffer,loop:true,loopStart:PAD,loopEnd:buffer.duration-PAD});n.gain=node('Gain',{gain:0})
+         n.source=node('BufferSource',{buffer,loop:true,loopStart:PAD,loopEnd:buffer.duration-PAD});n.gain=node('Gain',{gain:0});n.source.playbackRate.value=spot.rate??1
          if(ctx.createStereoPanner)n.pan=node('StereoPanner')
          chain(n.source,n.gain,...n.pan?[n.pan]:[],master);n.source.start(0,PAD+random()*(buffer.duration-2*PAD));running.add(n.source)
        })

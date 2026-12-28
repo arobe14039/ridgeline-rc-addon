@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.154.0
+
+**Hear them coming.**
+
+- The oranges, robot mowers, tumbleweeds and tin robots that cross the race tracks can be heard as you come near, on the side they come from. They are red dots on the small map.
+- Backyard Supercross: a row of nodding sunflowers in clay pots outside Flowerpot Bend, and supper on a smoking grill beside the Decking.
+- Red Rock Canyon Run: eagles circle over their nest on a needle of rock at Eagle Bend, and the waterfall falls in white strands instead of one flat sheet.
+
+
+
 ## 1.153.0
 
 - A pyramid of 28 sugar cubes stands where the Kitchen's stick bridge comes down. Crash through it: it builds itself up again once everybody has left.
