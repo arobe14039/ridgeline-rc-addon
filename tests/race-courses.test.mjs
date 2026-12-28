@@ -3,7 +3,7 @@
 // Kitchen Grand Prix and what is special about it.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {cups,tracks,grid,respawnAt,aside,raceTune} from '../ridgeline/app/race.js'
+import {cups,tracks,grid,respawnAt,aside,raceTune,slack,gateAt} from '../ridgeline/app/race.js'
 import {raceCourses} from '../ridgeline/app/racecourses.js'
 import {ground,createField} from '../ridgeline/app/bots.js'
 import {solids,debris} from '../ridgeline/app/props.js'
@@ -87,6 +87,12 @@ for(const course of raceCourses.slice(6)){
  test(title+': loose things start inside the walls',()=>{
    assert.equal(debris[COURSE],loose);assert.ok(solids(COURSE,height).length>=posts.length)
    for(const o of loose){const n=layout.near(o.x,o.z);assert.ok(n&&n.off<n.p.right&&-n.off<n.p.left,'in the wall: '+n.p.distance)}
+ })
+ test(title+': a recovered car is never put back so far that it counts as astray',()=>{
+   for(let passed=2;passed<=track.gates.length;passed++)for(const ahead of [0,8,16]){
+     const from=gateAt(track,passed-1),behind=from-respawnAt(track,passed,from+ahead)
+     assert.ok(behind<slack(track)-4,`gate ${passed}: ${behind} back`)
+   }
  })
  test(title+': eight cars of each level finish a lap without getting stuck',()=>{
    for(const level of [0,1,2])for(const cup of cups.filter(c=>!c.air)){

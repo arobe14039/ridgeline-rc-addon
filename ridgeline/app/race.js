@@ -64,6 +64,9 @@ const leaps=track=>track.leaps??=track.path.flatMap((p,i)=>{
  return q&&hypot(q.x-p.x,q.z-p.z)>2.5?[q.distance]:[]
 })
 export const gateAt=(track,passed)=>(passed%track.gates.length)*track.length/track.gates.length
+// How far before its last gate a car may be without having strayed. Something that
+// stands in the road can put a recovered car more than one gate back.
+export const slack=track=>max(track.length/track.gates.length,min(64,track.length/4))
 // Where a recovered car goes back on the road, as a distance into the lap: the
 // last safe place, never ahead of the gates it has passed. From a standstill it
 // could not clear a leap, so it goes past one.

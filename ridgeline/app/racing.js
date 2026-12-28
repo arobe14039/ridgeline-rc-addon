@@ -1,6 +1,6 @@
 // Race mode in the browser: lobby, start, gates, places, results. The rules are in
 // race.js and the room server has the last word on phases and points.
-import {cups,levels,trackOf,finishOf,grid,roadSpot,respawnAt,gateAt,Tracker,progress,order,standings,nth,racingLine,roadHalf} from './race.js'
+import {cups,levels,trackOf,finishOf,grid,roadSpot,respawnAt,gateAt,slack,Tracker,progress,order,standings,nth,racingLine,roadHalf} from './race.js'
 import {crossing,clock,gap} from './trials.js'
 import {pilot} from './playroom.js'
 import {FACTORY,namesFor,reels,validSetup} from './raceparts.js'
@@ -160,7 +160,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    wrong=onRoad&&speed<-2?wrong+dt:0
    // On another part of the lap counts as off the road too.
    const t=track(),room=t.length/t.gates.length,along=passed?((p.distance-gateAt(t,passed-1))%t.length+t.length)%t.length:0
-   const astray=along>room*2&&along<t.length-room
+   const astray=along>room*2&&along<t.length-slack(t)
    // Coming back to the road by itself is fine.
    const wide=tracker.off>half+2.5
    off=wide||astray?off+(wide&&!astray&&tracker.off<far-dt?0:dt):0;far=tracker.off
