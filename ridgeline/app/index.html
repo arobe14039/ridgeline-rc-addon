@@ -90,7 +90,7 @@ header{display:contents}
 #trialPace{--metal:#c98046;display:flex;align-items:center;gap:8px;margin-top:6px;font:700 12px/1 A;font-variant-numeric:tabular-nums;color:var(--metal);white-space:nowrap}#trialPace[hidden]{display:none}
 #trialPace[data-medal=silver]{--metal:#c6d0da}#trialPace[data-medal=gold]{--metal:#ffc845}#trialPace[data-medal=platinum]{--metal:#a8f0ff}
 #trialPace .lane{flex:1;height:5px;border-radius:3px;background:#ffffff24;overflow:hidden}#trialPace .lane i{display:block;height:100%;border-radius:3px;background:var(--metal);transform-origin:left}
-#trialPace[data-medal=bronze] .lane{display:none}#trialPace[data-medal=bronze]{justify-content:center}
+.touch #trialPace{flex-wrap:wrap;justify-content:center;gap:5px}.touch #trialPace .lane{order:1;flex:0 0 100%;height:4px}#trialPace[data-medal=bronze] .lane{display:none}#trialPace[data-medal=bronze]{justify-content:center}
 #trial button{pointer-events:auto;display:grid;place-items:center;width:44px;height:44px;padding:0;background:#ffffff1f}
 #trial button:active{background:var(--hot);color:var(--ink)}
 /* The D-pad direction under each button, for controller players. */
@@ -328,7 +328,7 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
  .touch #itemName{right:0;bottom:calc(100% + 9px)}
  .touch #itemSlot{bottom:calc(var(--b) + 210px)}.touch.drifting #itemSlot{bottom:calc(var(--b) + 262px)}
  .drifting #rail{bottom:calc(var(--b) + 202px)}.flying #rail{bottom:calc(var(--b) + 176px)}
- .steerZone{height:42%}#steeringWheel{width:142px}#wheelHelp{bottom:calc(var(--b) + 212px)}.drifting #wheelHelp{bottom:calc(var(--b) + 262px)}.flying #wheelHelp{bottom:calc(var(--b) + 238px)}
+ .steerZone{height:42%}#steeringWheel{width:min(142px,100vw - 218px)}#wheelHelp{bottom:calc(var(--b) + 212px)}.drifting #wheelHelp{bottom:calc(var(--b) + 262px)}.flying #wheelHelp{bottom:calc(var(--b) + 238px)}
 }
 /* ---- Local split screen ----------------------------------------------- */
 .duo:not(.guest){position:relative;width:50vw;height:100vh;height:100dvh}
@@ -625,7 +625,7 @@ for(const name of ['localStorage','sessionStorage'])try{window[name].length}catc
   const rem=Math.round(Math.min(base*sizes[picked][1],Math.max(16,width/19,height/19))*4)/4,w=width/rem*16,h=height/rem*16
   root.style.fontSize=rem+'px'
   // The layouts, by how much fits. A half of a split screen counts as its own.
-  for(const [name,on] of [['tiny',w<=480],['narrow',w<=700],['medium',w<=1000],['short',h<=500&&w>h],['low',h<=760],['cramped',h<=660],['upright',w<h],['small',w<=820||h<=500&&w>h]])if(classList.contains(name)!==on)classList.toggle(name,on)
+  for(const [name,on] of [['tiny',w<=480],['narrow',w<=700],['medium',w<=1000],['short',h<=500&&w>h],['flat',h<=345&&w>h],['low',h<=760],['cramped',h<=660],['upright',w<h],['small',w<=820||h<=500&&w>h]])if(classList.contains(name)!==on)classList.toggle(name,on)
  }
  fit();addEventListener('resize',fit)
  let split=''
@@ -803,11 +803,13 @@ body.loading .hfoot .hload{display:flex}
 .narrow .hfoot .hload{position:absolute;bottom:calc(100% + .75rem);left:0}
 @keyframes hsheet{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
 /* Phones on their side. */
-.short .hbrand h1{font-size:2.3rem}.short .hbrand svg{width:2.75rem}.short .hbrand p{display:none}
+.short.low .hbrand h1{font-size:2.3rem;white-space:nowrap}.short.low .hbrand svg{width:2.75rem}.short .hbrand p{display:none}
 .short #hmenu{width:min(21rem,100%);gap:0}.short #hmenu button b{font-size:1.5rem}.short #hmenu button span{display:none}.short #home #hmenu button{align-content:center;padding:.3rem .75rem .3rem 1rem;min-height:44px}
 /* With a shop there are six ways on. Small screens drop the small print, flat ones pair them up. */
-.shop.cramped #hmenu button:not(#hquick) span{display:none}
+:is(.shop,.narrow).cramped #hmenu button:not(#hquick) span{display:none}
 .shop.short #hmenu{display:grid;grid-template-columns:1fr 1fr;width:min(27rem,100%)}.shop.short #hquick,.shop.short [data-view=code]{grid-column:1/-1}.shop.short #hrace{order:0}.shop.short #homeShop{order:1}.shop.short [data-view]{order:2}.shop.short.narrow #hmenu button b{font-size:1.25rem;white-space:nowrap}
+/* A browser bar can leave very little height. */
+.flat:not(.shop) #hmenu{display:grid;grid-template-columns:1fr 1fr;width:min(27rem,100%)}.flat:not(.shop) #hquick{grid-column:1/-1}.flat:not(.shop) #home #hmenu button:not(#hquick){padding:.3rem .4rem .3rem .75rem}.flat:not(.shop) #hmenu button:not(#hquick) b{font-size:1.2rem;white-space:nowrap}
 .short #home #hmenu #hquick{padding:.4rem 1.1rem;margin-bottom:.2rem}.short.home #home{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);padding-top:.9rem;padding-bottom:.7rem;gap:.4rem 1.5rem}
 .short #hpanel{grid-area:1/2/4/3;align-self:stretch;width:100%;z-index:1;padding:.875rem 1.375rem}.short #hlist{max-height:none;overflow:visible}.short .hbrand{grid-column:1}.short .paneled .hfoot{grid-column:1}.short #home .hfoot button{min-height:44px;padding:0 .7rem}.short .paneled .hfoot button span:not(:only-child){overflow:hidden;text-overflow:ellipsis}
 .short .hsubmit{bottom:-.875rem;margin-bottom:-.875rem;padding-bottom:.875rem}
