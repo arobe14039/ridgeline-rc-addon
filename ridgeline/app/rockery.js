@@ -43,9 +43,9 @@ export function rockery({scene,mat,ground}){
  plant.castShadow=plant.receiveShadow=true;scene.add(plant)
 
  // ---- The contest --------------------------------------------------------------------
- let next=0,time=0,touched=new Set(),before=null,list=null,best=null
+ let next=0,time=0,missed=0,touched=new Set(),before=null,list=null,best=null
  try{best=JSON.parse(localStorage.getItem('ridgeline.rockery'))}catch{/* Private windows keep no score. */}
- const stop=()=>{next=0;time=0;touched.clear()}
+ const stop=()=>{next=0;time=0;missed=0;touched.clear()}
  return function play(dt,loose,at,say){
    if(list?.loose!==loose.items){list=loose.items.filter(i=>i.spec.kind==='marker');list.loose=loose.items}
    const gate=rockGates[next],last=before;before={x:at.x,z:at.z}
@@ -57,7 +57,9 @@ export function rockery({scene,mat,ground}){
      if(time>300||hypot(at.x-gate.x,at.z-gate.z)>34){stop();return}
    }
    const side=(p)=>(p.x-gate.x)*gate.dx+(p.z-gate.z)*gate.dz,across=(at.x-gate.x)*gate.dz-(at.z-gate.z)*gate.dx
-   if(side(last)>0||side(at)<=0||abs(across)>gate.half)return
+   if(side(last)>0||side(at)<=0)return
+   // Past a gate on its outside: it still has to be driven.
+   if(abs(across)>gate.half){if(next&&missed!==next){missed=next;say('Missed gate '+(next+1)+'. Go back and drive through it')}return}
    next++
    if(next<rockGates.length){say(next===1?'Rockery gates: 1 of 6. Mind the markers':'Gate '+next+' of 6');return}
    const faults=touched.size,better=!best||faults<best[0]||faults===best[0]&&time<best[1]
