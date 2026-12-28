@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.172.0
+
+**Drifts start on your line.**
+
+- In races a drift no longer throws the car around at the start. It keeps its line while the tail swings out, and holding the stick into the bend tightens the slide over about a second. Let go for a wide slide, or steer the other way to straighten out at once.
+
 ## 1.171.0
 
 - Eight race sounds are back to how they were before 1.167.0: drift charge, spinning out, hits and bumps, the spring, the zapper, monster wheels, the failed start and the last lap.

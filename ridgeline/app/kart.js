@@ -14,7 +14,10 @@ export const TIERS=[{charge:.8,boost:.75},{charge:1.9,boost:1.35},{charge:3.3,bo
 // A power slide. The stick picks the bend, as turn per unit of road: held into the
 // slide, let go, or held away from it. The car hangs its tail out by `angle`, more
 // in a tight one. `kick` is how fast the tail swings round at the start.
-export const SLIDE={tight:.145,middle:.06,wide:.014,angle:[.34,.5,.68],kick:15,ease:5.5}
+// A slide starts on the line the car is on. A stick held into it tightens it over
+// `build` seconds, so that nobody is thrown into the wall by the start. Steering
+// out of it always works at once.
+export const SLIDE={tight:.096,middle:.046,wide:.012,angle:[.36,.48,.62],kick:11,ease:5,build:1.1,soft:.6}
 // How fast full steering turns the path of a car in the air, in radians per second.
 const AIR=.5
 // The sharpest bend at full steering without a drift.
@@ -112,7 +115,8 @@ export function createKart({random=Math.random,even=true}={}){
      }
      // The slide starts at once, in the hop or over a bump, while the button is down.
      if(button&&!jumped&&!drift&&(grounded||hop||room<STUNT.height)&&abs(c.steering)>.2&&pace>top*.34&&c.gas>=0){
-       drift={way:sign(c.steering),charge:0,tier:0,bend:0,angle:0,age:0,stick:0};say('slide')
+       const way=sign(c.steering)
+       drift={way,charge:0,tier:0,bend:way*clamp(sim.omega.y*way/max(pace,5),0,SLIDE.middle),angle:0,age:0,stick:0};say('slide')
      }
      if(drift){
        if(!button){
@@ -215,16 +219,17 @@ export function createKart({random=Math.random,even=true}={}){
        if(drift){
          // The car slides round a bend of its own, and the tires only follow. Steer in
          // to tighten it, let go for a long one, steer out to run almost straight.
-         const inward=drift.stick*drift.way,{tight,middle,wide,angle,kick,ease}=SLIDE
+         const {tight,middle,wide,angle,kick,ease,build,soft}=SLIDE,ready=min(1,drift.age/build),grown=ready*ready*(3-2*ready),held=drift.stick*drift.way
+         const inward=held>0?held*grown:held
          const bend=inward>0?middle+(tight-middle)*inward**1.5:middle+(middle-wide)*inward
          drift.age+=dt
-         drift.bend+=(bend*drift.way-drift.bend)*min(1,ease*dt)
-         drift.angle+=((inward>0?angle[1]+(angle[2]-angle[1])*inward:angle[1]+(angle[1]-angle[0])*inward)-drift.angle)*min(1,8*dt)
+         drift.bend+=(bend*(soft+(1-soft)*grown)*drift.way-drift.bend)*min(1,ease*dt)
+         drift.angle+=((inward>0?angle[1]+(angle[2]-angle[1])*inward:angle[1]+(angle[1]-angle[0])*inward)-drift.angle)*min(1,6*dt)
          const rate=drift.bend*max(pace,5),s=sin(rate*dt),k=cos(rate*dt),x=v.x,z=v.z
          // Positive turns left, from -z towards -x.
          v.x=x*k+z*s;v.z=z*k-x*s
          // The tail swings out, a little too far, and settles.
-         const way=atan2(-v.x,-v.z),slip=wrap(sim.yaw-way),want=drift.angle*drift.way*(1+.3*exp(-5*drift.age)*sin(min(1,drift.age*3)*Math.PI))
+         const way=atan2(-v.x,-v.z),slip=wrap(sim.yaw-way),want=drift.angle*drift.way*(1+.15*exp(-5*drift.age)*sin(min(1,drift.age*3)*Math.PI))
          omega.y+=(rate+clamp((want-slip)*(bike?20:11),-8,8)-omega.y)*min(1,kick*dt)
          // The front wheels stay turned the way the driver steers.
          sim.steer=clamp(drift.way*.12+drift.stick*.3,-.42,.42)

@@ -79,7 +79,16 @@ test('a slide follows the stick: tight, wide or nearly straight, at full speed',
      for(let i=0;i<12;i++){t.run(.1,{steering:stick,brake:true});const now=way();sum+=wrap(now-last);last=now;slip=wrap(t.sim.yaw-now)}
      assert.ok(t.speed()>top*.95,vehicles[index].id+' keeps its speed');assert.ok(slip>.2,vehicles[index].id+' hangs its tail out '+slip);return sum}
    const [out,middle,into]=[-1,0,1].map(turn)
-   assert.ok(out>0&&middle>out*1.4&&into>middle*1.6,vehicles[index].id+' '+[out,middle,into])
+   assert.ok(out>0&&middle>out*1.4&&into>middle*1.5,vehicles[index].id+' '+[out,middle,into])
+ }
+})
+test('a drift starts on the line the car is on, even with the stick held over',()=>{
+ for(const index of wheeled){
+   const turn=(seconds,brake)=>{const t=drive(index);t.run(5);const x=t.sim.p.x;t.run(seconds,{steering:1,brake});return [Math.abs(Math.atan2(-t.sim.v.x,-t.sim.v.z)),Math.abs(t.sim.p.x-x),t]}
+   const name=vehicles[index].id,[early,aside,t]=turn(.5,true)
+   assert.ok(t.kart.drifting);assert.ok(early>.15&&early<.65,name+' turns '+early+' at first');assert.ok(aside<2.5,name+' goes '+aside+' sideways')
+   // Held, it gets tight after all.
+   assert.ok(turn(2,true)[0]>1.9||turn(1.5,true)[0]>1.3,name+' tightens')
  }
 })
 test('a car on its roof is back on its wheels within a second',()=>{
