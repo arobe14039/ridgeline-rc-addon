@@ -6,6 +6,7 @@ import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {noise} from './weather.js'
+import {shelfCar} from './toybox.js'
 const {PI,sin,cos,abs,min,max,round,floor}=Math
 // What a surface is made of, see the shader.
 export const PLAIN=0,UPRIGHT=1,LYING=2,TILE=3,SLAB=4,LAMP=5,GLASS=6,CARD=7,CLOTH=8,METAL=9,MURAL=10
@@ -181,11 +182,11 @@ export function roomKit({x0,x1,z0,z1,FLOOR,TOP,wallColor=0x9cb0b2,wallKind=PLAIN
      }
    }
  }
+ let small=null
  // A small car seen from the side, turned by `turn`.
  function toyCar(u,y,w,c,k=1,turn=0){
-   const s=sin(turn),q=cos(turn),at=(f,h,r)=>[u+f*q*k+r*s*k,y+h*k,w-f*s*k+r*q*k]
-   box(c,METAL,...at(0,1.7,0),8*k,1.7*k,3.7*k,.6*k,0,turn);box(iron,METAL,...at(-.4,3,0),4.2*k,1.6*k,3.1*k,.6*k,0,turn);box(c,METAL,...at(-.4,3.85,0),3.4*k,.35*k,2.8*k,.15*k,0,turn)
-   for(const f of [-2.5,2.5])for(const r of [-1.7,1.7]){rod(iron,PLAIN,...at(f,1.15,r),1.15*k,1*k,PI/2,turn);rod(cream,METAL,...at(f,1.15,r*1.06),.6*k,1*k,PI/2,turn)}
+   const paints={body:[c,METAL],glass:[0x27364a,METAL],dark:[iron,PLAIN],trim:[c===cream?honey:cream,METAL],lamp:[0xc23a2c,METAL]}
+   for(const [g,part] of small??=shelfCar())put(g.clone().scale(2.05*k,2.05*k,2.05*k),...paints[part],u,y,w,0,turn)
  }
  // Cardboard track with blue tape on its edges, from one ledge to another.
  function track(points,w,width=9){

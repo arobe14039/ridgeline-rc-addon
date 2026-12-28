@@ -12,6 +12,7 @@ const assert=require('node:assert/strict')
      const fill=CanvasRenderingContext2D.prototype.fillText
      CanvasRenderingContext2D.prototype.fillText=function(text,...rest){
        (this.canvas.words??=[]).push(text)
+       const {x,y}=this.getTransform().transformPoint(new DOMPoint(rest[0],rest[1]));(this.canvas.spots??=[]).push([x,y])
        return fill.call(this,text,...rest)
      }
    })
@@ -24,6 +25,17 @@ window.ready=wanted=>{frame(last+1000/60);return !!debris&&!joining&&course===wa
 // hills, and printed products have rims, handles, wires, fuzz or neighbors.
 // Skewers hold up the plain backs of the kitchen placards, clear of the stamp.
 const lettered=words=>words?.some(w=>/[A-Z]{3}/i.test(w))&&!['THE DAILY RC','Fizz','LiPo','RIDGE CELL','YARD & DECK','PVC','BIRDIE','COURT 2','Polar King','RC-0117'].some(w=>words.join(' ').includes(w))&&words
+// All toy cars, dinosaurs and castles share one picture (toybox.js). Only the
+// parts of it with letters are signs.
+const onLetters=(mesh,index,i)=>{
+ const {image}=mesh.material.map,uv=mesh.geometry.attributes.uv
+ if(!image.words.includes('SCHOOL BUS'))return true
+ // Plain paint is a single point of the picture.
+ const at=k=>index?index.getX(i+k):i+k
+ if([1,2].every(k=>uv.getX(at(k))===uv.getX(at(0))&&uv.getY(at(k))===uv.getY(at(0))))return false
+ const [x,y]=['getX','getY'].map(get=>[0,1,2].reduce((sum,k)=>sum+uv[get](at(k))/3,0))
+ return image.spots.some(([X,Y])=>Math.abs(X-x*image.width)<64&&Math.abs(Y-(mesh.material.map.flipY?1-y:y)*image.height)<40)
+}
 window.inspect=()=>{
  const own=new Set([car.root??car,...rigs.keys()]),faces=[],cells=new Map(),SIZE=2,DEPTH=.35
  const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),n=new T.Vector3(),m=new T.Matrix4()
@@ -33,9 +45,9 @@ window.inspect=()=>{
      const [A,B,C]=[a,b,c].map((v,k)=>v.fromBufferAttribute(p,index?index.getX(i+k):i+k).applyMatrix4(matrix).clone())
      n.subVectors(B,A).cross(m0.subVectors(C,A))
      if(n.lengthSq()<1e-10)continue
-     const t={mesh,A,B,C,n:n.clone().normalize(),words}
+     const t={mesh,A,B,C,n:n.clone().normalize(),words:words&&onLetters(mesh,index,i)?words:null}
      // Printed floors and rugs have things standing on them.
-     if(words&&t.n.y<.7)faces.push(t)
+     if(t.words&&t.n.y<.7)faces.push(t)
      if(mesh.material.transparent)continue
      const lo=A.clone().min(B).min(C),hi=A.clone().max(B).max(C)
      // Ground and walls span many cells and are never sign parts.

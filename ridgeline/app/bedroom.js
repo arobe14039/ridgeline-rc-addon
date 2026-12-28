@@ -484,7 +484,7 @@ export function* playroomSteps(){
  const {animate,models}=stock(kit)
  yield
 // Parked cars are scans; the rest is drawn here.
- const garage=[['carred',1.98],['police',1.48],['caryellow',1.78],['cargreen',1.92],['taxi',1.46],['bus',.96]]
+ const garage=[['carred',1.71],['police',1.48],['caryellow',1.78],['cargreen',1.75],['taxi',1.46],['bus',.96]]
  const drawn=drawDebris(scene,debris[2].filter(o=>o.kind!=='car'),spec=>piece(()=>models[spec.kind](spec)))
  const parked=larder.loose(debris[2].filter(o=>o.kind==='car').map(spec=>{
    const [id,k]=garage[spec.tint]
