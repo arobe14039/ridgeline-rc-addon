@@ -1,11 +1,25 @@
 # Changelog
 
-## 1.227.0
+## 1.229.0
 
 **The Playroom's skateboard has real wheel bearings**
 
 - Every wheel has a ball bearing in both faces, with an axle and a nut through it, so you can no longer see through the wheels.
 - A few lamp shades, lids and caps on other maps had the same fault, a surface that was missing from one side, and are whole now.
+
+## 1.228.0
+
+**Red Rock Canyon Run: a pad in its place.**
+
+- The boost pad before the Stamp Mill shortcut now lies fully on the deck.
+
+## 1.227.0
+
+**Toybox Grand Prix: Sleepy Bear Pass, a shortcut with a risk.**
+
+- A padded runner now cuts straight over the bed, where the road goes round the edge. Arrows on the road and a yellow sign show the way in.
+- It is soft and slow. With a boost you come out about a second ahead. Without one you gain nothing, or lose up to a second and a half.
+- A giant teddy bear sleeps beside it under a patchwork blanket, and kicks in its sleep. Watch for its foot.
 
 ## 1.226.0
 
