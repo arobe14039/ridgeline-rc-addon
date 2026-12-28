@@ -1,9 +1,18 @@
 # Changelog
 
-## 1.208.0
+## 1.209.0
 
 - Race items rebuilt in finer detail: the monster tire, shock spring, robot vacuum, rocket, rubber band, magnet, nitro can, transmitter and wind-up mouse. Their buttons show the new models.
 - What crosses the race tracks is new too: a tin robot with a gauge and coil arms, a robot mower with headlights, and a finer tumbleweed.
+
+## 1.208.0
+
+**Races: a light hand at the edge of the road, and a look behind you.**
+
+- Edge help: just before you would run off the road, your line is bent back a little. In our test laps a driver on keys scraped the wall about 3 times a lap, and now less than once.
+- It leaves you alone when you steer into a shortcut with a boost. Switch it off in Settings, under Controls.
+- A gold cog now gives a little push the moment you pick it up.
+- Hold V, or RB on a controller, to look behind you. Player two on the keyboard uses the period key.
 
 ## 1.207.0
 
