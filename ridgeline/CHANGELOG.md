@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.156.1
+
+**Back means back, and the screen stays on.**
+
+- Phones and tablets: a Back swipe, or a thumb that starts at the edge of the screen, no longer ends the game in the middle of a drive. It closes what is open, or opens the menu. Back twice in a row leaves.
+- The screen no longer goes dark while you drive with a controller, where the browser allows it.
+- When the browser does not know the buttons of a controller, the game says so instead of doing nothing.
+- The keyboard shortcut for flight controls closes the map first, instead of opening the menu on top of it.
+- The medal overview grows with the text size and with large screens, like the rest of the menu.
+- Player two's half, or a second tab, no longer trips over a graphics change made while it is still loading.
+- A key let go in the race lobby no longer counts as held.
+
 ## 1.156.0
 
 **A cup stays full.**
