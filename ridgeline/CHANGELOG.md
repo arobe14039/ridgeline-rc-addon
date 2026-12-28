@@ -1,10 +1,15 @@
 # Changelog
 
-## 1.239.0
+## 1.240.0
 
 **Red Rock Canyon Run: no speed pads in the shortcut.**
 
 - The Stamp Mill tunnel has no boost pads any more. Its loose ore no longer slows you down either: it is short, and the iron stamps are the risk.
+
+## 1.239.0
+
+- Backyard Supercross: the speed pad in the Veg Patch shortcut is gone. Bring your own boost: about a second quicker with one, more than two seconds slower without.
+
 
 ## 1.238.0
 
