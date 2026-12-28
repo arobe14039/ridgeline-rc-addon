@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.234.0
+
+- Things that move when you hit them now have the solid shape you see, in the Playroom and the Backyard. The spinosaurus, shark, gloves, tape measure, trowels, clamp, branches, toy bus, crayons, checkers pieces and more used to be simple boxes, up to 1.7 units too large or too small.
+
 ## 1.233.0
 
 - Games Room: the cloth snake's tail and neck are closed and round, where you could look into the cloth before.
