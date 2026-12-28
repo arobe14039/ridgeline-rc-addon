@@ -23,11 +23,13 @@ function read(buffer){
 const pictures=new Map(),materials=new Map(),shapes=new Map()
 // Scans keep the glTF convention: the picture's first row is v = 0. Kept apart
 // for each kind, because a change of graphics level changes which one is used.
+// The labels of nearly everything on sale are in this one picture.
+const labels=file=>file==='scan-larder-color.webp'
 const kindOf=file=>isPacked(file)?'packed ':''
 export function picture(file,color=false){
  const key=kindOf(file)+file
  if(!pictures.has(key)){
-   const map=paint(file,{color,flip:false,sharp:4})
+   const map=paint(file,{color,flip:false,sharp:4,fine:labels(file)?2:1})
    pictures.set(key,map)
    map.addEventListener('dispose',()=>forget(key,map))
  }
@@ -141,8 +143,7 @@ function unpack(buffer){
 // `ready` resolves to the shapes by id. The material can be used before that.
 export function scanSet(name,{relief=true}={}){
  const at=part=>picture('scan-'+name+'-'+part+'.webp',part==='color'),gloss=at('gloss')
- // The labels of nearly everything on sale are in this one picture.
- if(name==='larder')at('color').userData.detail=1.5
+ if(labels('scan-'+name+'-color.webp'))at('color').userData.detail=1.5
  const material=new T.MeshStandardMaterial({map:at('color'),normalMap:relief?at('relief'):null,roughnessMap:gloss,metalnessMap:gloss,roughness:1,metalness:1,vertexColors:true})
  return {material,ready:globalThis.boot.data('scans-'+name+'.bin').then(unpack)}
 }

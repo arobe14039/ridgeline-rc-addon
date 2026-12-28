@@ -1,11 +1,53 @@
 # Changelog
 
-## 1.117.0
+## 1.119.0
 
 **A cableway over the hill climb.**
 
 - Backyard: a homemade cableway runs along the back fence. Four painted wooden cabins, each with its own light, circle round two old RC wheels.
 - Fixed: going from the Backyard to the Kitchen or Red Rock Pass and back could leave the loading screen up for good, or show the wrong crate and flowers.
+
+## 1.118.1
+
+**A sturdier server, and buttons that always take your press.**
+
+- A single broken connection could stop the whole game for everyone. It is now simply turned away, and trouble in one room no longer reaches the others.
+- In the race lobby and the lobby list, a press counted for nothing when somebody else changed something at that moment. It always counts now.
+
+## 1.118.0
+
+**A toaster pops up in the Kitchen.**
+
+- A teal toaster stands between the flour hills and the potatoes. Its lever goes down, the slots glow, and two slices jump out. Everyone in a room sees it at the same moment.
+- The clock on the kitchen wall shows your real time.
+- Labels on food boxes stay sharp on Low and Medium with the new memory-saving pictures.
+
+## 1.117.1
+
+**Better for two on one keyboard, and for looking around on touch screens.**
+
+- On phones and tablets, you can drag the scenery to look around while you steer and drive. Before, the second thumb made the camera jump or let go of it.
+- In split screen on one keyboard, each player's menu lists the keys that work for them.
+- Player two can now bring the helicopter down and drive slowly with the right Shift key, switch the magnet with the slash key, and slow a plane down with Enter.
+- In split-screen races, Q always belongs to player one.
+
+## 1.117.0
+
+**Offroad trials are more fun to finish, and fairer.**
+
+- START and FINISH banners stand over every trial, made of what each map is made of.
+- The finish has confetti and a medal card that says what the next medal takes. Press X, or tap the button, to go straight to the next trial.
+- Checkpoint flags jump when you pass, and checkpoints and faults have their own sounds.
+- 27 obstacles are a little kinder, mostly first steps, steep ways down and a few boards that beat one vehicle nearly every time. The changed trials start with empty leaderboards.
+
+## 1.116.1
+
+**Race lobbies hold up better when somebody drops out.**
+
+- When the last driver who is not ready leaves the lobby or the results, the race goes on for the others. Before, everyone had to press Ready again.
+- A short connection loss in the race lobby no longer throws away your car, its parts and your Ready.
+- Player two on the keyboard is told the right key, Backspace, to get back on the track.
+- In shared rooms, the newer vehicles push fruit, cans and books where their bumpers really are.
 
 ## 1.116.0
 

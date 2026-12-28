@@ -34,7 +34,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
  }
  // Ignore the server's idea of the car until it has heard about this one.
  // `making` is what this player is doing in the lobby: picking a car, building it or done.
- let making='cars',parts=[...FACTORY],picked=-Infinity,photo=null,chosen=null
+ let lost=null,making='cars',parts=[...FACTORY],picked=-Infinity,photo=null,chosen=null
  function pick(index,refit){picked=performance.now();choose(index,refit);send({car:index,ready:false})}
  // The last build of each car comes back the next time it is picked.
  const saved=index=>(guest?'p2:':'')+'race:'+model(index).base.id
@@ -67,6 +67,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
  function receive(next,id,lag,isHost){
    const before=info
    const back=self&&self!==id
+   if(back)lost={cup:info?.cup,ready:!!me()?.ready}
    info=next;self=id;host=isHost
    const mine=me(),{phase}=info
    // Arrived in the middle of a race: drive along, if there is a car free.
@@ -86,7 +87,12 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
        // Bring the car you last drove, if this cup allows it.
        if(cup().cars.includes(selection()))pick(selection(),true)
        else choose(mine.car,true)
+     }else if(lost?.cup===info.cup){
+       // The server forgot this driver with the lost connection. Carry on with the same car.
+       picked=performance.now()
+       send({car:selection(),...making==='set'&&{setup:parts},...lost.ready&&{ready:true}})
      }else if(mine.car!==selection()&&(before.cup!==info.cup||performance.now()-picked>800)){builder.close();making='cars';chosen=null;choose(mine.car)}
+     lost=null
      const slot=info.drivers.filter(d=>d.id).indexOf(mine)
      if(now!==running||before?.phase!=='lobby')place(grid(trackOf(cup().races[0]),slot))
    }else if(now.endsWith('race')&&(now!==running||!before||mine?.racing&&!before.drivers.find(d=>d.id===self)?.racing&&!back)){
@@ -255,7 +261,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
      }))
    }
  }
- const hint=()=>body.classList.contains('controller')?'Press B to go back':body.classList.contains('touch')?'Tap Recover to go back':'Press R to go back'
+ const hint=()=>body.classList.contains('controller')?'Press B to go back':body.classList.contains('touch')?'Tap the round arrow to go back':'Press '+(guest?'Backspace':'R')+' to go back'
  const throttle=()=>body.classList.contains('controller')?'RT':body.classList.contains('touch')?'the throttle':guest?'Up':'W'
  const drift=()=>body.classList.contains('controller')?'A':body.classList.contains('touch')?'Drift':guest?'Enter':'Space'
  const tip=()=>air()?'':[()=>'Press '+throttle()+' just after the 2 for a rocket start',()=>'Hold '+drift()+' in a bend. When the sparks change color, let go for a boost',
@@ -421,8 +427,15 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
      make('div','rfoot',next,prompts(true),go))
    countdown()
  }
+ // Others change the lobby all the time. New buttons under a finger would
+ // swallow the press, so they wait until it is done.
+ let pressing=-Infinity,stale=false
+ stage.addEventListener('pointerdown',()=>pressing=performance.now())
+ for(const type of ['pointerup','pointercancel'])addEventListener(type,()=>setTimeout(()=>{pressing=-Infinity;if(stale)draw()},80))
  function draw(){
    const on=staged()
+   if(performance.now()-pressing<3000&&on&&shown===info.phase){stale=true;return}
+   stale=false
    const now=performance.now()
    if(info.closing!==null)closeAt=now+info.closing
    if(on&&info.clock!==null)nextAt=now+info.clock

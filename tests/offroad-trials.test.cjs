@@ -75,8 +75,14 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  await page.keyboard.press('b')
  assert.ok(!/FAULT/.test(await text('trialBest')))
  const done=await page.evaluate(()=>{go(true);return until('First run',110)})
- assert.match(done??'',/^(Gold|Silver|Platinum) · no faults · First run \d:\d\d\.\d{3}$/)
+ assert.match(done??'',/^No faults · First run \d:\d\d\.\d{3}$/)
+ assert.match(await text('medalName'),/^(Gold|Silver|Platinum)$/)
  await shot('trial-finish')
+ // X goes straight on to a trial still to win, and back again.
+ const next=await text('trialNextName')
+ assert.ok(await page.isVisible('#trialNext'));await page.keyboard.press('x')
+ await page.waitForFunction(name=>document.getElementById('mode').textContent.startsWith(name.toUpperCase()),next,{timeout:5000,polling:100})
+ assert.equal(await page.isVisible('#trialMedal'),false)
  await page.evaluate(()=>{go(false);tick(400)})
  // The run drives as a ghost in free roam and shows in the prompt.
  await page.click('#trialExit')
