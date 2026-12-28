@@ -1,5 +1,106 @@
 # Changelog
 
+## 1.223.0
+
+**Red Rock Canyon Run, round 3.**
+
+- New shortcut: the Stamp Mill, a narrow tunnel through the rock that skips the High Trestle.
+- Three iron stamps slam down inside. Watch the red lamp, or be flattened.
+- The loose ore slows you down, so save a boost for it.
+
+## 1.222.0
+
+**Races: faster shots, and look behind on the left stick.**
+
+- Rubber bands, wind-up mice, the robot vacuum, paper darts and thrown traps fly clearly faster.
+- Press the left stick in and hold it to look behind you. RB no longer does this.
+
+## 1.221.1
+
+- Proving Ground: the oil jug and the bucket under the camper van are solid exactly where they are drawn.
+
+## 1.221.0
+
+**Summit 01 is gone**
+
+- Summit 01 is out of free roam, trials, races, the garage and the menus. Computer drivers no longer pick it either.
+- Tall Order takes its place: it is the first vehicle of a new player and always free. If you last drove Summit 01, the game opens with Tall Order.
+- Best times set with Summit 01 stay on the leaderboards. Their ghosts now look like Tall Order.
+- Your builds of all other vehicles stay as they were.
+
+## 1.220.0
+
+**Red Rock Pass opens up to the east: Geyser Basin and the Copperhead track.**
+
+- Two canyon passes lead into new land. Follow the wash east through the stone arch, or go round the bend at the end of the rally valley.
+- The Copperhead is a new time trials track, about a sixth longer than the Red Rock Rally. It crosses itself: over a timber bridge first, then through the canyon under it. It has its own best times, ghosts, leaderboard, pin and starting point in the Drive menu.
+- Geysers splutter, then blow. Wait on top of one and it throws your truck up.
+- The Prism is a hot spring in all the colors of the rainbow. Last Drop is a roadside filling station with a turning sign, and the oil pumps in the north nod all day.
+- Wheels and bumpers now meet the drawn branches of the quiver trees everywhere on Red Rock Pass, with fewer invisible gaps than before.
+- The Red Rock Rally, all trials, runways and saved times stay as they were.
+
+## 1.219.0
+
+**Kitchen shortcut: no more pull at its entrance**
+
+- The light steering help at the edge of the road now knows about shortcuts. It lets you turn in without a boost, and it no longer nudges the car the wrong way on the shortcut across the hob.
+
+
+
+## 1.218.0
+
+**Smoother bumping in races**
+
+- Cars that touch bump once and part. Before, they stuck together for half a second or more, and a hit from the side could pop your car sideways.
+- A glancing hit on a wall or fence keeps part of your speed and turns the car along it. Before, it could stop you dead.
+- A shrunken car shrinks smoothly, also when it is in the lead.
+- On a slow connection, the car you pick in the lobby stays picked.
+
+## 1.217.0
+
+- Playroom: the fire engine stops you exactly where it is drawn, also at its bumper, wheels and ladder. Before, it was one large invisible box. Its wheels have painted hubs.
+
+## 1.216.0
+
+- The Proving Ground is almost twice as large. East of the mat lies a second garage bay with an old camper van up on stands. You can drive right underneath it.
+- New race track, the **Garage Circuit**: round the van and under it, with banked plywood bends, a tabletop jump, rollers and a ramp over the cables. It has a timed lap, a ghost and a leaderboard, and is a little longer than the other small tracks.
+- The Proving Ground's first two offroad trials: **Tool Time** (Medium) along the workbench, with a hoist, a giant tape measure, a running belt sander and screwdrivers to climb over, and **Crash Test** (Hard) along the garage door, with turning rollers, shaking plates, a swinging mallet and airbags to bounce on.
+- The new bay is alive: a floor robot sweeps the far end, a lamp swings, the ceiling fan turns and the van drips oil.
+- The start list in the menu names the new track and trials.
+
+## 1.215.0
+
+**Races: hit? Tap Drift in time and come back with a boost.**
+
+- Tap Drift just as your car gets over a hit, or as soon as it is set back on the road, for a comeback boost. Only the first tap counts, so timing beats hammering the button. The game says how the first two times.
+- Medium and Hard computer drivers do it too, but not every time.
+
+## 1.214.0
+
+**Kitchen Grand Prix: a big jump, a shortcut and swinging ladles**
+
+- The Big Dip: the whole field now jumps off the breadboard into the sink, on every lap, between tall chopping boards. There is about a second in the air, enough for a stunt, and your car splashes when it lands.
+- A shortcut across the hob: turn left under the lightning sign after the Cereal Tunnel. Deep sugar covers it, so without a boost it is no quicker than the bend. With a boost it saves almost two seconds. A gas ring in the middle flares up every few seconds: it ticks blue first.
+- Copper ladles swing over the road in the Cereal Tunnel instead of the rolling oranges. The oranges on the flour are still there.
+- The toaster stands a little earlier, so there is room for the run-up.
+- For the other tracks: a race track can now have a second road that leaves the lap and joins it again.
+
+## 1.213.0
+
+- Race items rebuilt in finer detail: the monster tire, shock spring, robot vacuum, rocket, rubber band, magnet, nitro can, transmitter and wind-up mouse. Their buttons show the new models.
+- What crosses the race tracks is new too: a tin robot with a gauge and coil arms, a robot mower with headlights, and a finer tumbleweed.
+
+## 1.212.0
+
+**Backyard Supercross comes to life**
+
+- A big moment every lap: leap off the Mound over a paddling pool full of ducks, under a striped arch, and land on a water slide with jets of water over the road and a rainbow. If you are too slow you fall in, splash through and climb out.
+- Moles live under the lawn of the Sprinkler Turn. The soil trembles, then one pops up. Drive over him at that moment and he throws you into the air, high enough for a stunt.
+- An old tire on a rope swings across the end of the Sandbox. Time it well.
+- The Whoops now run under a giant picnic table laid for supper, and washing flutters over the climb to the Mound.
+- A treehouse with lit windows looks out over the whole yard, with a duck riding a zip line. A bubble machine blows soap bubbles over the start.
+- The track is no heavier to draw than it was before.
+
 ## 1.211.0
 
 **Red Rock Canyon Run, round 2.**

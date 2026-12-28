@@ -44,7 +44,7 @@ function check(boxes,width,height,touch,label){
  const page=await open({viewport:{width:844,height:390},hasTouch:true,isMobile:true})
  for(const [width,height] of [[844,390],[667,375],[932,430],[390,844],[360,640],[430,932],[1080,810],[810,1080]]){
    await page.setViewportSize({width,height})
-   for(const [vehicle,index] of [['truck',0],['drift car',3],['helicopter',2],['plane',5]]){
+   for(const [vehicle,index] of [['truck',13],['drift car',3],['helicopter',2],['plane',5]]){
      await page.evaluate(i=>pick(i),index)
      const label=vehicle+' at '+width+'x'+height
      check(await page.evaluate(measure,phone),width,height,true,label)
@@ -82,7 +82,7 @@ function check(boxes,width,height,touch,label){
  }
  // A tablet in split screen: each player has a controller and half the width.
  for(const [width,height] of [[1180,820],[1366,1024],[1112,834]]){
-   await page.setViewportSize({width,height});await page.evaluate(()=>pick(0))
+   await page.setViewportSize({width,height});await page.evaluate(()=>pick(13))
    await page.evaluate(()=>document.body.classList.add('duo','controller'))
    check(await page.evaluate(measure,['#map','#dash','.tl','#lean','#garageBtn','#online','#menu','#joinLocal']),width/2,height,false,'split screen at '+width+'x'+height)
    await page.evaluate(()=>document.body.classList.remove('duo','controller'))
@@ -117,11 +117,11 @@ function check(boxes,width,height,touch,label){
  await page.tap('#camera')
  assert.equal((await page.evaluate(()=>tick(1))).view,(state.view+1)%3)
  // Every land vehicle has the Drift button. In 4L a truck only brakes.
- for(const [index,shown] of [[0,true],[1,true],[4,true],[8,true],[9,true],[11,true],[13,true],[14,true],[15,true],[16,true],[17,true],[2,false],[5,false]]){
+ for(const [index,shown] of [[1,true],[4,true],[8,true],[9,true],[11,true],[13,true],[14,true],[15,true],[16,true],[17,true],[2,false],[5,false]]){
    await page.evaluate(i=>pick(i),index)
    assert.equal(await page.locator('#drift').isVisible(),shown,'Drift button for vehicle '+index)
  }
- await page.evaluate(()=>pick(0))
+ await page.evaluate(()=>pick(13))
  await page.tap('#gear')
  assert.equal(await page.locator('#drift').isVisible(),false,'no Drift button in 4L')
  await page.tap('#gear')
@@ -174,7 +174,7 @@ function check(boxes,width,height,touch,label){
    if(await desk.evaluate(()=>tick(1).speed)<1)await desk.keyboard.press('r')
  }
  assert.ok(await settled())
- await desk.evaluate(()=>pick(0))
+ await desk.evaluate(()=>pick(13))
  assert.equal(await desk.evaluate(()=>document.body.classList.contains('settled')),false)
  assert.deepEqual(problems,[])
  assert.deepEqual(errors,[])

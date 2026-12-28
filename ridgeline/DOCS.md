@@ -16,6 +16,8 @@ The test floor is a giant cutting mat in an RC builder's garage. North of the ru
 
 More test gear stands round the edge, each with its own start in the game menu. The **Quarter pipe** along the south edge is a bent sheet of plywood with a deck on top. The **Washboard** in the southwest has 16 rods, each thicker than the last. The **Box tunnel** in the southeast leads into a **Slalom** of seven cones. The speed board beside the braking lane shows your speed over the line and the distance you needed to stop. Cones, tires, paint pots, foam blocks and balls are loose.
 
+East of the mat lies the garage's second bay. An old camper van stands up on stands there, and you can drive underneath it. The **Garage Circuit** runs round the van and under it, 417 units with banked plywood bends, a tabletop jump, rollers and a ramp over the cables. It is a timed lap with a ghost and a leaderboard like the other race tracks. Two offroad trials stand beside it: **Tool Time** along the workbench and **Crash Test** along the garage door. A floor robot sweeps the far end; it will push you out of its way.
+
 Start a lobby here or select **Proving Ground** as host. Open the game menu again to line up at a station. Use **4L** for the 15°, 25° and 35° grades and the diagonal steps. Use **4H** for the braking lane, jump and skidpad. On the braking lane, brake at the checkered line and read stopping distance from the five-meter marks. The center circle on the skidpad has a 13-meter radius. Distances use simulation units.
 
 The readout shows body roll, peak upward velocity in the first 0.4 seconds after landing, contact loads and slip speeds. Wheel order is left front, left rear, right front, right rear. Open **Performance test** in the game menu's **Settings** and choose **Save report** before changing stations. The lab field holds the latest 90 seconds at 20 samples per second, including suspension lengths. Recovery, moving to another station and changing vehicle restart recording.
@@ -60,7 +62,7 @@ These rooms do not appear in the lobby list. To let anyone find your race, pick 
 
 | Cup | Tracks | Vehicles |
 |---|---|---|
-| Race Circuit | Kitchen Grand Prix, Backyard Supercross, Red Rock Canyon Run and Toybox Grand Prix with 3 laps each | Every car and truck: Gymkhana Subaru, Apex 27, MG Midget, KDX200, Skitter 8, Clay Comet 14, Summit 01, Jeep CJ-7, Jeep Wrangler, Chevrolet K10, Sportsman 570, Tall Order, Cragjack 4, Dust Baron 52 |
+| Race Circuit | Kitchen Grand Prix, Backyard Supercross, Red Rock Canyon Run and Toybox Grand Prix with 3 laps each | Every car and truck: Gymkhana Subaru, Apex 27, MG Midget, KDX200, Skitter 8, Clay Comet 14, Jeep CJ-7, Jeep Wrangler, Chevrolet K10, Sportsman 570, Tall Order, Cragjack 4, Dust Baron 52 |
 | Flight Cup | Countertop, Backyard, Canyon, Training and Bedroom Rings with 3 laps each | Swift A1, Balsa Biplane, Paper Plane |
 
 In a race the trucks are geared up to the pace of the race cars, so pick whichever you like. Free roam and trials keep their own speeds. The host picks the cup. Choose a vehicle and it drives onto a turntable, ready to be built. There are four reels side by side: **Color**, **Wheels**, **Rear** and **Front**. Each spins up and down without end. Whatever stops in the frame is fitted to the car at once.
@@ -91,16 +93,17 @@ Races on wheels have a handling of their own. Free roam and time trials are not 
 | Trick | Tap **Drift** high up in a jump. Steer to roll to that side, or let go of the stick for a flip or a spin. You get a boost when you land. Over a bump, or just before the landing, the button gets a drift ready instead: keep it held and steer |
 | Steer a jump | Steer in the air to bend your flight a little, so a crooked jump still lands on the road |
 | Leap | On a straight, hold **Drift** without steering. The car winds up and the sparks turn blue, then orange. Let go to leap over whatever lies on the road, with a boost when you land. Steer before you let go and what you wound up goes into the drift |
+| Comeback | Tap **Drift** just as the car gets over a hit, or as soon as it is back on the road after a recovery. You get a boost. Only the first tap counts, so time it |
 | Shortcuts | Loose ground beside the road slows you down, but not during a boost or on Monster Tires |
 | Slipstream | Stay close behind another car for two to three seconds. Streaks grow at the edges of the screen and the **Slipstream** bar fills. When it is full, you get a boost |
 | Boost pads | Drive over the orange strips with arrows |
 | Gold cogs | Each one gives a little push and raises your top speed a little, up to ten. A hit makes you drop three |
 
-Computer drivers use the same moves: Easy drivers slide through about half the bends, Hard ones through all of them. Medium and Hard drivers leap as well.
+Computer drivers use the same moves: Easy drivers slide through about half the bends, Hard ones through all of them. Medium and Hard drivers leap and come back with a boost as well.
 
 Every vehicle takes the same bends and laps about as fast, but each is good at something: top speed, a quick launch or tight corners. The words under its name say which. Light vehicles get pushed around more and heavy ones less.
 
-There is no brake button to hit by mistake: **Drift** never slows the car, and reverse still brakes. Trucks have gears of their own in races. Drivers far behind get up to 8 percent more speed. On a touch screen the car holds the throttle by itself. Switch that off with **Auto throttle** in **Settings**. Where you are about to run off the road, **Edge help** bends your line back a little. It never works against you in a shortcut with a boost, and you can switch it off in **Settings** under **Controls**. Hold **V** or **RB** to look behind you. Each track has its own **race music**, which speeds up on the last lap. You can turn it off under **Sound**.
+There is no brake button to hit by mistake: **Drift** never slows the car, and reverse still brakes. Trucks have gears of their own in races. Drivers far behind get up to 8 percent more speed. On a touch screen the car holds the throttle by itself. Switch that off with **Auto throttle** in **Settings**. Where you are about to run off the road, **Edge help** bends your line back a little. It never works against you in a shortcut with a boost, and you can switch it off in **Settings** under **Controls**. Hold **V**, or press the left stick in and hold it, to look behind you. Each track has its own **race music**, which speeds up on the last lap. You can turn it off under **Sound**.
 
 ### Kitchen Grand Prix
 
@@ -128,13 +131,15 @@ A dirt track for races only, dug through the garden, with banked bends and big j
 |---|---|
 | Fence Line | Start and finish in front of the gnomes, with two boost pads and six boxes |
 | Compost Berm | 180 degrees to the left. Ride high on the bank, where the boost pad is |
-| The Whoops | Four rollers in a row. Skim the tops |
-| Sprinkler Turn | One long drift to the right over the mown lawn |
+| The Whoops | Four rollers in a row under a huge picnic table. Skim the tops |
+| Sprinkler Turn | One long drift to the right over the mown lawn. Three moles live here. The soil trembles before one pops up. Drive over him then and he throws you high enough for a stunt |
 | The Tabletop | A ramp for a stunt, with boxes where you land |
 | Flowerpot Bend | A steep brick bank to the left |
-| The Mound | Uphill over a boost pad, then the longest leap of the lap |
+| The Mound | Uphill under the washing and over a boost pad |
+| Duck Pond | The longest leap of the lap, over a paddling pool. Slow cars fall in, splash through and climb out |
+| Splash Slide | You land on a wet water slide with two boost pads, under jets of water |
 | Stump Split | Left of the stump for boxes, right for a boost pad and a ramp |
-| Sandbox | Wide and to the left |
+| Sandbox | Wide and to the left. An old tire on a rope swings across the exit |
 | The Decking | Three bends high on the boards, then down to the line |
 
 Long grass lies along both edges and inside the bends. It slows a car that is not boosting.
@@ -188,7 +193,7 @@ No item is ever wasted: with nobody close enough to use it on, it turns into a *
 
 The further behind you are, the stronger the items. The leader mostly gets things to drop or hide behind. A hit spins the car for about a second, but you keep your direction and some speed, and you cannot be hit again for a moment. Computer drivers use items too: on Easy after a while, on Medium and Hard when it pays off, and Hard drivers steer around everything on the road.
 
-On the four race tracks something also crosses the road in two places each lap: **oranges** roll over the Kitchen Grand Prix, **robot mowers** drive over the Backyard Supercross, the wind blows **tumbleweeds** over the Red Rock Canyon Run and **tin robots** march over the Toybox Grand Prix. Yellow boards beside the road show what is coming. You can hear them when you are near, and the small map shows them as red dots. Whoever runs into one loses a moment and up to three cogs. Everybody sees them in the same place, and there is always a way past.
+On the four race tracks something also crosses the road in two places each lap: **oranges** roll over the Kitchen Grand Prix, **robot mowers** drive over the Backyard Supercross and a **tire** swings over its Sandbox, the wind blows **tumbleweeds** over the Red Rock Canyon Run and **tin robots** march over the Toybox Grand Prix. Yellow boards beside the road show what is coming. You can hear them when you are near, and the small map shows them as red dots. Whoever runs into one loses a moment and up to three cogs. Everybody sees them in the same place, and there is always a way past.
 
 The host can switch **Mystery boxes** off in the race lobby. Nothing crosses the road then either. Drift boosts, cogs and boost pads stay. Free roam and time trials never have any of this, so saved times stay fair.
 
@@ -236,7 +241,7 @@ Open the Ridgeline RC page in Home Assistant, turn on **Show in sidebar** and pi
 
 - **Overview**: the main switch for locks, what is left to do before selling, visits, members and sales.
 - **Members**: search, edit, block, delete, mark as tester, give or take back unlocks and make password reset codes.
-- **Content**: each vehicle and course is Free, Members (free with an account), For sale or Hidden. **Use the suggested split** sets them all at once. Summit 01 and the Kitchen are always free, and each race cup keeps at least one free vehicle.
+- **Content**: each vehicle and course is Free, Members (free with an account), For sale or Hidden. **Use the suggested split** sets them all at once. Tall Order and the Kitchen are always free, and each race cup keeps at least one free vehicle.
 - **Packs and prices**: what players buy. One payment, no subscription. A few packs are there as drafts, not on sale.
 - **Sales**: every payment, with refunds and a download.
 - **Playing now**, **Best times**, **Settings** and **Activity**.
@@ -457,6 +462,8 @@ Your best lap in each vehicle is saved in this browser, separately for player tw
 
 **Red Rock Rally** is in the valley south of Red Rock Pass. Drive through the gap in the ridge behind Dry Lake, or choose **Time trial** or **Rally start line** in the Drive tab. The loop is about as long as the Kitchen Cup. Ease off before the crests in the Apex, and use the banked outside of each bend.
 
+**The Copperhead** is in Geyser Basin, east of Red Rock Pass. Drive through the stone arch over the east wash, or choose **Copperhead start line** in the Drive tab. It is about a sixth longer than the rally. Cross the timber bridge, pass the filling station, then hold your speed over the crests and dive under the bridge you just crossed. Off the track, look for the geysers: when one starts to splutter, park on it.
+
 ## Golden nuts
 
 Ten golden nuts are hidden on each of the five free roam courses: Red Rock Pass, the Kitchen, the Playroom, the Proving Ground and the Backyard. Drive through one to keep it. Every nut can be reached by any truck; some take a climb, a jump or a look behind something. Aircraft can pick them up too.
@@ -491,7 +498,7 @@ The server keeps the times and the ghosts of the top three in the add-on's data 
 
 ## Offroad trials
 
-Twelve obstacle courses, three on each map, that ask everything of a vehicle: walls, balance beams, seesaws, boulders, gaps and long climbs, high above the ground, joined by wide, banked bends. Each trial has its own obstacles. Any offroad vehicle may enter: the trucks, the Jeeps, the Sportsman, the KDX200, Tall Order, Cragjack 4 and Dust Baron 52. Drive up to the marker posts and accept the challenge, or pick a trial from the Drive tab of the menu. You start in 4H and can shift to 4L at any time.
+Fourteen obstacle courses that ask everything of a vehicle: walls, balance beams, seesaws, boulders, gaps and long climbs, high above the ground, joined by wide, banked bends. Each trial has its own obstacles. Any offroad vehicle may enter: the trucks, the Jeeps, the Sportsman, the KDX200, Tall Order, Cragjack 4 and Dust Baron 52. Drive up to the marker posts and accept the challenge, or pick a trial from the Drive tab of the menu. You start in 4H and can shift to 4L at any time.
 
 | Course | Medium | Hard | Extreme |
 | --- | --- | --- | --- |
@@ -499,6 +506,7 @@ Twelve obstacle courses, three on each map, that ask everything of a vehicle: wa
 | Kitchen Workshop | Chopping Block | Sink or Swim | Tower of Books |
 | Playroom Speedway | Toy Box Trail | Shelf Life | Block Party |
 | The Backyard | Timber Yard | Frame Twister | The Widowmaker |
+| Proving Ground | Tool Time | Crash Test | |
 
 Drive through the pairs of posts in order. Each pair is a checkpoint, and the next one glows green under a floating pointer. The clock runs from the START banner to the FINISH banner.
 
@@ -512,10 +520,11 @@ Drive through the pairs of posts in order. Each pair is a checkpoint, and the ne
 - Each Hard trial has something heavy swinging across the lane on a rope: a bucket of stones, a mug, a bauble or a tire. Wait at the orange line until it has passed, then drive.
 - Stamps, bobbing blocks and spring boards never stop. They start from the same place after every fault, so you can learn the rhythm.
 - The rope bridge on Broken Trestle and the trampolines on Shelf Life move under you. Keep a steady pace and steer gently.
+- On Tool Time and Crash Test some floors move. The belt sander carries you along, turning rollers pull at the wheels and shaking plates push you sideways. Steer against them early and gently.
 - Yellow arrows and blue tape mark the way in the Kitchen and the Backyard.
 - The medal at the finish says **Time saved** once your time is on the leaderboard, or why it is not.
 - During a run, the bar under the clock shows the best medal you can still earn and the seconds left for it. A fault takes 5 seconds off it, and Platinum with it.
-- **Drive** in the menu shows your medals in all twelve trials for the vehicle you are in.
+- **Drive** in the menu shows your medals in all trials for the vehicle you are in.
 - At the finish a card shows your medal and what the next one takes. Press **X** on the keyboard or controller, or tap the button, to go straight to the next trial on that map you have no Gold in. D-pad left still retries.
 - The camera sits a little higher than in free roam, and rises further to keep your vehicle in view on steep ways down.
 - Attaching a cable or being lifted cancels the run. If you miss a checkpoint, go back for it or retry.
@@ -678,7 +687,7 @@ Jolt integrates the chassis and four wheel hubs at 180 Hz. Four travel-limited s
 
 ## Tires and differentials • Phase 3
 
-Select **Front diff** or **Rear diff** to cycle modes. The Summit and Jeep start with both axles locked. Changes apply immediately and save separately per truck in this browser.
+Select **Front diff** or **Rear diff** to cycle modes. Trucks start with both axles locked. Changes apply immediately and save separately per truck in this browser.
 
 - **Locked** keeps both wheels on that axle at the same speed. Use it to climb when a tire lifts.
 - **Limited slip** uses a clutch to resist large differences in wheel speed while allowing some movement through turns.

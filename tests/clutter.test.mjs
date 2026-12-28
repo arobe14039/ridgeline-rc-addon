@@ -9,7 +9,7 @@ import {createDebris} from '../ridgeline/app/debris.js'
 import {events} from '../ridgeline/app/trials.js'
 import {runways,RUNWAY} from '../ridgeline/app/rings.js'
 import {Crawler,STEP} from '../ridgeline/app/physics.js'
-import {fleet} from '../ridgeline/app/models.js'
+import {summit} from '../ridgeline/app/models.js'
 const {hypot,abs,sin,cos,min,max}=Math
 const {flights,butterflies,butterflyAt,bees,beeAt,railAt,railLength,trainPosts,moveTrain}=workshopLife
 const height=surface(paperHeight),live=surface(paperHeight,terrainPatches(),true),posts=solids(1,height)
@@ -49,7 +49,7 @@ test('the railway is clear and its train stops a truck without throwing it',()=>
    for(const o of [...debris[1],...posts])assert.ok(hypot(o.x-x,o.z-z)>.68+(o.wide??o.r??.3)*.75,`${o.id??o.kind??'post'} ${o.x},${o.z}`)
    assert.ok(((q.x-x)*sin(turn)+(q.z-z)*cos(turn))>.009,'faces the way it goes')
  }
- const train=trainPosts(),field=solidField([]),sim=new Crawler(live,fleet[0])
+ const train=trainPosts(),field=solidField([]),sim=new Crawler(live,summit)
  sim.reset(57.6,48,0)
  let top=0
  for(let i=0;i<30/STEP;i++){moveTrain(train,i*STEP);sim.step(0,0);field.bump(sim,train);top=max(top,hypot(sim.v.x,sim.v.z));assert.ok(sim.q.x**2+sim.q.z**2<.3,'stays on its wheels')}
@@ -118,7 +118,7 @@ test('groceries stay put until hit, then move and settle',async()=>{
  const world=await createDebris(kinds.map((spec,i)=>({spec:{...spec,x:i*60,z:0,lift:spec.lift>.6?0:spec.lift}})),{ground:()=>0})
  try{
    for(const [i,item] of world.items.entries()){
-     const truck={id:'self',own:true,model:fleet[0],p:new V(item.p.x+item.spec.wide+2.5,.9,item.p.z),q:new Q(),yaw:0,v:new V(),omega:new V()}
+     const truck={id:'self',own:true,model:summit,p:new V(item.p.x+item.spec.wide+2.5,.9,item.p.z),q:new Q(),yaw:0,v:new V(),omega:new V()}
      for(let k=0;k<50;k++)world.update(1/30,[truck])
      assert.ok(item.p.distanceTo(item.home.p)<.12,`${ids[i]} stands still, moved ${item.p.distanceTo(item.home.p).toFixed(2)}`)
      // Drive through it sideways.
@@ -136,7 +136,7 @@ test('the tea things stand still on the folds of the tablecloth',async()=>{
  const specs=loose.filter(o=>o.x>43&&o.x<56&&o.z> -42&&o.z< -6),world=await createDebris(specs.map(spec=>({spec})),{ground:live,posts})
  try{
    assert.ok(specs.length>10)
-   const truck={id:'self',own:true,model:fleet[0],p:new V(),q:new Q(),yaw:0,v:new V(),omega:new V()}
+   const truck={id:'self',own:true,model:summit,p:new V(),q:new Q(),yaw:0,v:new V(),omega:new V()}
    for(const item of world.items){
      // Beside the cloth: near enough to wake them, too far to touch.
      truck.p.set(57.4,.9,item.p.z)

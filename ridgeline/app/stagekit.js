@@ -358,9 +358,9 @@ export function pen({x,z,a=0,y=0,floor:ground=0,w=3.4,skin,seed=1}){
      fresh=true;go(n*each);return api
    },
    // Skins that give way and throw a vehicle back up.
-   trampolines(n,{each=2.6,depth=.55}={}){
+   trampolines(n,{each=2.6,depth=.55,look='skin'}={}){
      const L=n*each;api.cradle(L,depth+1.3)
-     for(let i=0;i<n;i++)api.lift(each-.1,{mode:'sink',depth,speed:2.2,back:4},{t:(i+.5)*each,thick:.9,look:'skin',tint:i})
+     for(let i=0;i<n;i++)api.lift(each-.1,{mode:'sink',depth,speed:2.2,back:4},{t:(i+.5)*each,thick:.9,look,tint:i})
      fresh=true;go(L);return api
    },
    // Something heavy on a rope swings across a board of length L, `t` along it.
@@ -487,7 +487,7 @@ export function postShape(course,p,y){
  const block=(half,from,to)=>{disc(0,0,half,from,to);const r=half*.3,e=half-r;for(const u of [-1,1]){for(const v of [-1,1])disc(u*e,v*e,r,from,to);disc(u*half*.55,0,half*.45,from,to);disc(0,u*half*.55,half*.45,from,to)}}
  const H=p.y1-y,foot=y-.3,indoors=course===1||course===2
  if(p.swing){disc(0,0,indoors?.2:.2,foot,p.y1);if(indoors)disc(0,0,.8,foot,y+.15)}
- else if(!p.leg)disc(0,0,[.12,.13,.15,.12,.09][course],foot,p.y1)
+ else if(!p.leg)disc(0,0,[.12,.13,.15,.09,.09][course],foot,p.y1)
  else if(course===2)block(.46,foot,p.y1)
  else if(course!==1)disc(0,0,.17,foot,p.y1)
  else if(isCarton(H,p.leg.i,{x:p.leg.x,y1:p.y1}))block(.7,foot,p.y1)
