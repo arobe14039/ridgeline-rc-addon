@@ -7,6 +7,7 @@
 - The Backyard's fence and the furniture round the Playroom are solid. Driving into them no longer puts you back on the course.
 - A ball that already lies in the soccer net does not count as a new goal when somebody nudges it.
 - Two players on one screen share the soccer board, and it switches between feet and meters with your setting.
+- In the Flight Cup the right stick throws balloons ahead, because the left stick flies the plane. On low phone screens the item stands clear of the news and the gauges.
 
 ## 1.135.0
 

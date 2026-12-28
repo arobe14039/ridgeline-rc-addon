@@ -1812,7 +1812,7 @@ racing=createRacing({guest,builder,account,model:index=>builds[index],send:packe
 const things=createRaceItems({sound,lead:()=>networkLead,kart,card:boot.card,me:()=>id,
  send:packet=>{if(socket?.readyState===1)socket.send(JSON.stringify({revision,race:packet}))},
  height:(x,z,y=Infinity)=>terrainHeight(x,z,y),name:uid=>names[uid]??racing.driver(uid)?.name??'Someone',
- keys:()=>activePad!==null?{use:'X',hint:'Hold X to keep it behind you. Stick up and let go to throw it'}
+ keys:()=>activePad!==null?{use:'X',hint:'Hold X to keep it behind you. '+(winged()?'Right stick':'Stick')+' up and let go to throw it'}
   :document.body.classList.contains('touch')?{use:'',hint:'Hold to keep it behind you. Swipe up to throw it'}
   :guest?{use:'/',hint:'Hold / to keep it behind you. Press , to send it the other way'}:{use:'E',hint:'Hold E to keep it behind you. Press Q to send it the other way'}})
 things.feel(rumble.pulse)
@@ -1933,7 +1933,8 @@ function controller(dt){
    if(hit(12)&&!race&&!rescue.attached&&selection!==HELI)rescueMenu()
    if(race){
      // The stick says which way it goes when the button comes up.
-     const stick=pad.axes[1]||0,way=stick<-.6?1:stick>.6?-1:0
+     // A pilot's left stick flies the plane.
+     const stick=pad.axes[winged()?3:1]||0,way=stick<-.6?1:stick>.6?-1:0
      if(hit(2))things.press()
      else if(previous[2]&&!down[2])things.release(way)
    }else if(hit(2)&&!challenge.accept()&&!startNext())shift()
