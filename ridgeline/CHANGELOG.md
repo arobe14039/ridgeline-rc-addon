@@ -1,12 +1,42 @@
 # Changelog
 
-## 1.196.0
+## 1.198.0
 
 **Smoother multiplayer: other cars no longer leap when they get close**
 
 - Other cars and planes are drawn where they really are. Before, they were drawn about a car length behind, and leaped forward the moment they came close to you, and back again when they pulled away. It happened in every pass, in races and in free roam.
 - The wheels, springs and steering of nearby cars turn evenly. Before, they moved in 30 small steps a second.
 - On the race tracks the camera eases round what stands in the road, on the side your car takes. Before, it was pushed sideways, and could switch sides.
+
+## 1.197.0
+
+**The Playroom: the last glass boxes are gone**
+
+- Vehicles fit under the raised race track wherever there is room for them. Before, the air below it was a wall.
+- The skateboard is new: a deck of seven layers with softly bent ends, real trucks and round wheels. You can drive around its rounded nose and tail.
+- The little houses on the rug have proper roofs of overlapping boards, with a ridge and a chimney, and you can land on them.
+- Crayons have a paper sleeve and a worn tip.
+- The bear on the bed, the headboard, the marble run and the board of the floor piano now stop you exactly where you see them.
+- The open slot behind the drawers in the corner of the room is closed, and knobs, jars and plant pots are properly round.
+
+## 1.196.2
+
+- Groundwork for larger maps: a map can have a second time trial track with its own best times and ghosts, and more than three offroad trials. Saved times are kept.
+
+## 1.196.1
+
+**Getting ready for larger maps.** Nothing changes in the game yet.
+
+- The map can be drawn for a course that reaches further to one side than to the other.
+- Course edges can be uneven, and a course can have solid walls inside with gaps to drive through.
+
+## 1.196.0
+
+**Livelier vehicles everywhere**
+
+- The body movement from races is now in free roam, time trials and offroad trials too. Vehicles lean out of bends, squat when you accelerate, dive when you brake and dip once on a landing, and the antenna whips along. Other players' vehicles do the same.
+- Slow rock crawling stays calm, and the wheels stay where they are on the ground.
+- It only changes how vehicles look, not how they drive. The power slide stays in races.
 
 ## 1.195.0
 
