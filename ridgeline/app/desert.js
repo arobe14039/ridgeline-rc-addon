@@ -122,6 +122,9 @@ export function desertLife(scene,ground){
  const charred=new T.MeshStandardMaterial({color:0x2a1a12,roughness:1,emissive:0xff4a10,emissiveIntensity:.35}),wood=[]
  for(let i=0;i<6;i++){const a=i*PI/3+.2;wood.push(new T.CylinderGeometry(.13,.16,1.9,9).rotateZ(1.02).translate(.62,.42,0).rotateY(a))}
  const logs=new T.Mesh(mergeGeometries(wood),charred);logs.position.set(fire.x,base,fire.z);logs.castShadow=true;scene.add(logs)
+ // Ash inside the ring, higher in the middle.
+ const ash=new T.Mesh(new T.CircleGeometry(1.62,28).rotateX(-PI/2),new T.MeshStandardMaterial({color:0x2b211d,roughness:1})),heap=ash.geometry.attributes.position
+ heap.setY(0,.14);ash.geometry.computeVertexNormals();ash.position.set(fire.x,base+.03,fire.z);ash.receiveShadow=true;scene.add(ash)
  const glow=haze(26,{glow:true,color:[2.2,.62,.1]}),smoke=haze(18,{color:[.5,.42,.38],alpha:.34})
  // ---- Dust devils and the haze they carry ----
  const spout=haze(150,{color:[.74,.36,.17],alpha:.42}),devils=[[-28,-22,19,11,.021,0],[30,28,17,14,.017,2.1],[10,150,24,20,.015,4]]

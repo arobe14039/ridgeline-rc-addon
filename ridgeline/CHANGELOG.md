@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.169.0
+## 1.173.0
 
 **Half as many hoops in the plane races.**
 
@@ -10,6 +10,38 @@
 - The ring trials in free roam are one lap of the same courses, so they are easier too, and their best times and leaderboards start over. All other times are kept.
 - Fixed: the Rockery gates in the Backyard no longer tell planes flying over them that they missed a gate.
 - Fixed: planes at the back of the starting grid keep their own place. Two players could start on the same spot.
+
+## 1.172.0
+
+**Drifts start on your line.**
+
+- In races a drift no longer throws the car around at the start. It keeps its line while the tail swings out, and holding the stick into the bend tightens the slide over about a second. Let go for a wide slide, or steer the other way to straighten out at once.
+
+## 1.171.0
+
+- Eight race sounds are back to how they were before 1.167.0: drift charge, spinning out, hits and bumps, the spring, the zapper, monster wheels, the failed start and the last lap.
+
+## 1.170.0
+
+**Real music and real places.**
+
+- New race music: a different free song for the Kitchen, the Backyard, Red Rock and the Playroom. It still speeds up on the last lap.
+- New music on the start screen.
+- The background of every course is now a recording of a real place: desert wind, a garden, a kitchen, a quiet room and a workshop.
+- The floor piano is a real toy piano, and the summit bells are a real brass handbell.
+- The sprinkler, cicadas, music box, radio, toy train and marble run are recordings of the real thing.
+- Sliding tires are now a recording of real squealing tires.
+- The mystery box has its earlier sound back.
+- Engines, motors and rolling tires sound the same as before.
+
+## 1.169.0
+
+**Fallen trees and the campfire on Red Rock Pass are really there.**
+
+- Fallen trees, branches and boulders are now solid exactly as they are drawn. Wheels used to sink into them; now they climb, and a crawler can get over a fallen tree.
+- Fallen trees lie flat along the sand, a little smaller than before.
+- The sand round the campfire is level, so the ring of stones, the logs, the barrel and the rest of the camp stand on the ground.
+- Crates, barrels, cans and trees on uneven sand all over the course now go down to the ground on every side.
 
 ## 1.168.1
 
