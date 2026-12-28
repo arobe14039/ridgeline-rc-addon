@@ -137,6 +137,7 @@ export function* backyardSteps(props){
 
  // ---- Rocks -------------------------------------------------------------------------
  const rockPhoto=picture('rock'),stone=photo(mat(0xffffff,{vertexColors:true,roughness:.92}),{map:rockPhoto,scale:.17,depth:.2})
+ const moss=new T.Color(0x6f8433)
  const tones=[0x9a948a,0xb3a68f,0x83817c,0xa58d74].map(c=>new T.Color(c))
  for(const [index,o] of rocks.entries()){
    if(index%40===0)yield
@@ -158,6 +159,8 @@ export function* backyardSteps(props){
      // Soil stains the foot, lichen the top.
      const up=(xyz[i+1]-o.base)/o.h,k=.58+.5*min(1,max(0,up))
      shade.copy(tone).multiplyScalar(k);if(up<.25)shade.lerp(dirt,.35)
+     // Moss in cushions on the tops of the larger stones.
+     if(!small&&o.x>40){const X=xyz[i],Z=xyz[i+2],patch=sin(X*.9+o.tone*9+sin(Z*1.1))*sin(Z*.8-o.tone*5)+.5*sin(X*2.3+Z*1.9+o.x)*sin(Z*2.7-X);shade.lerp(moss,.85*min(1,max(0,(patch-.28)*3.2))*min(1,max(0,(up-.45)*3)))}
      rgb.push(shade.r,shade.g,shade.b)
    }
    const g=new T.BufferGeometry()
