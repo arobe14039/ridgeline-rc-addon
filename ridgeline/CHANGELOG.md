@@ -1,11 +1,64 @@
 # Changelog
 
-## 1.235.0
+## 1.215.0
 
 **Races: hit? Tap Drift in time and come back with a boost.**
 
 - Tap Drift just as your car gets over a hit, or as soon as it is set back on the road, for a comeback boost. Only the first tap counts, so timing beats hammering the button. The game says how the first two times.
 - Medium and Hard computer drivers do it too, but not every time.
+
+## 1.214.0
+
+**Kitchen Grand Prix: a big jump, a shortcut and swinging ladles**
+
+- The Big Dip: the whole field now jumps off the breadboard into the sink, on every lap, between tall chopping boards. There is about a second in the air, enough for a stunt, and your car splashes when it lands.
+- A shortcut across the hob: turn left under the lightning sign after the Cereal Tunnel. Deep sugar covers it, so without a boost it is no quicker than the bend. With a boost it saves almost two seconds. A gas ring in the middle flares up every few seconds: it ticks blue first.
+- Copper ladles swing over the road in the Cereal Tunnel instead of the rolling oranges. The oranges on the flour are still there.
+- The toaster stands a little earlier, so there is room for the run-up.
+- For the other tracks: a race track can now have a second road that leaves the lap and joins it again.
+
+
+## 1.213.0
+
+- Race items rebuilt in finer detail: the monster tire, shock spring, robot vacuum, rocket, rubber band, magnet, nitro can, transmitter and wind-up mouse. Their buttons show the new models.
+- What crosses the race tracks is new too: a tin robot with a gauge and coil arms, a robot mower with headlights, and a finer tumbleweed.
+
+## 1.212.0
+
+**Backyard Supercross comes to life**
+
+- A big moment every lap: leap off the Mound over a paddling pool full of ducks, under a striped arch, and land on a water slide with jets of water over the road and a rainbow. If you are too slow you fall in, splash through and climb out.
+- Moles live under the lawn of the Sprinkler Turn. The soil trembles, then one pops up. Drive over him at that moment and he throws you into the air, high enough for a stunt.
+- An old tire on a rope swings across the end of the Sandbox. Time it well.
+- The Whoops now run under a giant picnic table laid for supper, and washing flutters over the climb to the Mound.
+- A treehouse with lit windows looks out over the whole yard, with a duck riding a zip line. A bubble machine blows soap bubbles over the start.
+- The track is no heavier to draw than it was before.
+
+## 1.211.0
+
+**Red Rock Canyon Run, round 2.**
+
+- An iron bucket full of ore swings over the High Trestle. Time it, or go round it.
+- Iron gratings in the deck show the gorge and the white water far below.
+- A giant cactus sheriff waves the checkered flag at the end of Main Street and lifts his hat when you come by.
+
+## 1.210.0
+
+**Toybox Grand Prix: watch out for the ball**
+
+- The green brick plate is now a toy building site. A big ball swings over the road from a yellow crane. It is low in the middle and high at both ends, so time it, or drive under it at the edge.
+- A digger loads bricks on the inside of the bend.
+- A bedtime mobile turns above the quilt: a glowing moon, sheep, clouds and stars.
+
+## 1.209.0
+
+**The Kitchen gets a dinner table, with a new time trials track: the Pizza Run.**
+
+- Drive off the east side of the counter onto a table laid for dinner, under three red lamps. There is a big pizza, spaghetti with meatballs, a candle in a straw bottle that really burns, a wooden cook who tosses dough, and much more to drive around. Rigatoni, olives and cherry tomatoes roll away when you bump them.
+- The Pizza Run is about a fifth longer than the Kitchen Cup and wide enough for the faster trucks. It jumps off a slab of cheese, rolls over rolling pins, leaps two lasagnes and dives through a cheese grater.
+- It has its own best times, ghosts, leaderboard, pin and starting points in the Drive menu.
+- The Kitchen Cup, the trials and all saved times stay as they were.
+- The Kitchen's scenery shares its corners now, so the bigger map needs little more memory.
 
 ## 1.208.0
 

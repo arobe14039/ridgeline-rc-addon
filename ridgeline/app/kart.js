@@ -66,7 +66,10 @@ export const EDGE={ahead:.45,room:1.1,gain:.6,most:1.2}
 // the lap and place across the road, clear of jumps and sharp bends.
 const strips=[[[116,0],[284,0],[344,0]],[[78,0],[180,1.6],[374,0]],[[42,0],[285,0],[545,0],[745,0],[900,0],[1045,0],[1300,0]],null,[[14,0],[148,1.6],[240,0]]]
 export const PAD={wide:1.5,long:1.7}
-export const pads=tracks.map((track,course)=>(track?.pads??strips[course])?.map(([d,side])=>({...roadSpot(track,d,side),d,flat:course!==2})))
+// What lies on the second roads of a track: `list` of a cut in its layout, as
+// [distance from its start, place across].
+const branching=(track,list,make)=>(track?.layout?.cuts??[]).flatMap(cut=>(cut[list]??[]).map(([s,side])=>{const {x,z,turn}=track.layout.besideCut(cut.index,s,side);return make({x,z,a:turn},s)}))
+export const pads=tracks.map((track,course)=>(track?.pads??strips[course])?.map(([d,side])=>({...roadSpot(track,d,side),d,flat:course!==2})).concat(branching(track,'pads',(p,s)=>({...p,s,flat:true}))))
 
 // The stick that gives a slide this bend, positive into it.
 export function stickFor(bend){
@@ -293,9 +296,11 @@ export function createKart({random=Math.random,even=true}={}){
        }
      }
      // ---- Sugar beside the road
-     if(grounded&&!left&&!fuel&&!bike&&tracks[course]?.layout?.rough(p.x,p.z)){
-       const most=top*.6
-       if(pace>most){const k=exp(-2.6*dt);v.x*=k;v.z*=k}
+     const rough=grounded&&!left&&!fuel&&tracks[course]?.layout?.rough(p.x,p.z)
+     if(rough&&(!bike||rough===2)){
+       // Deep all the way on a second road, so that only a boost makes it quicker.
+       const deep=rough===2,most=top*(deep?.28:.6)
+       if(pace>most){const k=exp(-(deep?4.5:2.6)*dt);v.x*=k;v.z*=k}
      }
      // ---- Lying on its belly, in mud or on a ridge, with little weight on the wheels
      if(!lost&&(c.gas??1)>.3&&pace<top*.45&&up.y>.6&&sim.wheels.reduce((n,w)=>n+w.load,0)<7&&p.y-height(p.x,p.z,p.y)<model.radius+model.droop-.06)v.addScaledVector(nose,22*dt)

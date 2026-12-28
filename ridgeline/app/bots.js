@@ -271,8 +271,8 @@ export function createField({course,laps,bots,level=0}){
      car.phantom=max(0,car.phantom-STEP)
      if(!car.phantom)for(const [id,o] of peers)if(!(o.fresh>0)&&!giants.has(car.id)&&!giants.has(id)&&collideRigs(sim,o,car.id<id?1:-1,true))touched(o,.03)
      if(!racing)continue
-     const a=car.last;car.last={x:sim.p.x,y:sim.p.y,z:sim.p.z}
-     if(a&&car.time===null&&crossing(track.gates[car.passed%track.gates.length],a,sim.p)>=0)cross(car)
+     const a=car.last,m=track.layout?.main(sim.p)??sim.p;car.last={x:m.x,y:m.y,z:m.z}
+     if(a&&car.time===null&&crossing(track.gates[car.passed%track.gates.length],a,car.last)>=0)cross(car)
      if(go)watch(car)
    }
    for(let i=0;i<field.length;i++)for(let j=0;j<i;j++)if(!field[i].phantom&&!field[j].phantom&&!giants.has(field[i].id)&&!giants.has(field[j].id))collideRigs(field[i].sim,field[j].sim,1,true)

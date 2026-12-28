@@ -54,12 +54,14 @@ export const boxes=tracks.map((track,course)=>track?.boxes?track.boxes.flatMap((
    return {x,z,y:course===2?y-1:null,a}
  })
 }))
+// Single ones on a second road, see `cuts` in racetrack.js.
+const lane=(track,list)=>(track?.layout?.cuts??[]).flatMap(cut=>(cut[list]??[]).map(([s,side])=>{const {x,z,turn}=track.layout.besideCut(cut.index,s,side);return {x,z,y:null,a:turn}}))
 // Lines of four gold cogs, each on its own side of the road.
 const lines=[[58,100,136,186,216,262,312],[48,104,140,206,268,286,344],[100,130,210,250,310,380,420,480,590,690,790,830,870,980,1120,1180,1260,1380,1450,1490,1550],null,[24,76,106,128,204,226,280,344]]
 export const cogs=tracks.map((track,course)=>(track?.cogs??lines[course]?.map((d,k)=>[d,[0,1.7,-1.7][k%3]]))?.flatMap(([d,side])=>Array.from({length:4},(_,i)=>{
  const {x,z,y,a}=roadSpot(track,d+i*2.6,side)
  return {x,z,y:course===2?deck({x,z,y}):null,a}
-})))
+})).concat(lane(track,'cogs')))
 const REACH=1.55,COG_REACH=1.35,DROPS=30,DROP_LIFE=60000
 const traps={peel:{radius:1.15,hits:1,effect:'spin'},marbles:{radius:1.9,hits:2,effect:'spin'},cushion:{radius:1.45,hits:2,effect:'toss'}}
 // A thrown trap is in the air for this long.
