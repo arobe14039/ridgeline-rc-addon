@@ -65,6 +65,8 @@ gl_FragColor=vec4(gl_FragColor.rgb*a,a*(1.-glow*.75));}`})
    },
    ring(p,size=6,tint=0xffffff,life=.4,alpha=.45){add('ring',p,{size:.6,grow:size/life,life,tint,alpha})},
    confetti(p,n=30,force=6){for(let i=0;i<n;i++)add('paper',[p.x+off(.6),p.y+.3,p.z+off(.6)],{v:[off(force),force*(.5+random()*.9),off(force)],size:.12+random()*.08,life:1.6+random()*1.2,tint:PARTY[i%PARTY.length],spin:off(9),turn:random()*6,fall:7,drag:1.7,flutter:true,ground:true})},
+   // A handful thrown towards (dx, dz).
+   toss(p,dx,dz,n=8,force=13){for(let i=0;i<n;i++){const f=force*(.45+random());add('paper',[p.x+off(.8),p.y+random()*.8,p.z+off(.8)],{v:[dx*f+off(3),7+random()*6,dz*f+off(3)],size:.5+random()*.3,life:2.6+random()*1.6,tint:PARTY[i%PARTY.length],spin:off(9),turn:random()*6,fall:7,drag:1.2,flutter:true,ground:true})}},
    clear(){dots=[]},
    update(dt){
      let n=0

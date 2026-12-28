@@ -1,10 +1,41 @@
 # Changelog
 
-## 1.159.0
+## 1.163.0
 
 **How far can you jump?**
 
 - A lamp board between the Proving Ground's cardboard jumps measures every jump, from the last wheel off the ground to the first one back. It keeps your longest. Any jump on the course counts, including the launch ramp.
+
+## 1.162.0
+
+**The Backyard draws less for the same picture.**
+
+- Shadows in the Backyard use a coarser version of the ground, which saves about 150,000 triangles in every frame. You can't see a difference.
+- In the Rockery, the game tells you which gate you missed.
+
+## 1.161.0
+
+**Lighter races in a close pack.**
+
+- Cars that are not right in front of you are drawn in far fewer steps. Seven cars nearby take about a third less work per frame, and look the same.
+
+## 1.160.1
+
+**The summit bells ring without stopping the game.**
+
+- Red Rock Pass: the first drive under a summit bell raised an error, the picture hung for a moment and the count never showed. It says which bell it was again.
+
+## 1.160.0
+
+**The last lap is a party.**
+
+- On the last lap of the Kitchen, Backyard, Red Rock and Playroom race tracks the crowds throw colored paper over the road as you drive past, at every stand once.
+
+
+## 1.159.0
+
+- Two boxes of honey oat wheels have spilled on the Kitchen's worktop. Drive through and they scatter and crunch; they lie in their heap again some time after everybody has left.
+- The rims of the waffle plates and the outer bananas are solid now, so nothing pokes into a vehicle.
 
 ## 1.158.1
 

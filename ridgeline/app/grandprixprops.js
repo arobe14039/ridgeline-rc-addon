@@ -399,6 +399,7 @@ export function crowd({mat,box,wood,scene,larder,paint,shade,add,claim},moving){
    const put=(u,v)=>[x+cos(yaw)*u-sin(yaw)*v,z-sin(yaw)*u-cos(yaw)*v]
    for(let row=0;row<rows;row++){const [a,b]=put(0,row*3.1+1.5);box(row%2?blue:beech,a,(base+1.4+row*1.6)/2,b,w,base+1.4+row*1.6,3.1,.06,0,yaw)}
    const [fx,fz]=put(0,-.07);add(new T.PlaneGeometry(w-.6,min(1.2,w/12)),front,fx,base+.72,fz,0,yaw)
+   {const [a,b]=put(0,1);(scene.userData.stands??=[]).push({x:a,y:base+3.6,z:b,w,yaw})}
    const [sx,sz]=put(0,rows*1.55);shade(sx,sz,rows===3?w+5:w,rows===3?14:w*.8)
    for(let u=-w/2+2;u<w/2;u+=4){const [a,b]=put(u,rows*1.5);claim(a,b,rows*1.6)}
    for(let row=0;row<rows;row++)for(let i=0,c=floor(w/4.6);i<c;i++){

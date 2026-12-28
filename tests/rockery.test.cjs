@@ -18,9 +18,13 @@ window.truck=()=>({x:sim.p.x,z:sim.p.z,a:sim.yaw,best:JSON.parse(localStorage.ge
  assert.equal((await look()).best,null,'only driving counts')
  // Rolled through the gates in small steps, as a truck crawls.
  const first=gates[0];await p.evaluate(g=>{place(g.x-4*g.dx,g.z-4*g.dz,Math.atan2(-g.dx,-g.dz));tick(5)},first)
- const way=[{x:first.x-4*first.dx,z:first.z-4*first.dz},...gates.flatMap(g=>[-1.2,1.2].map(k=>({x:g.x+k*g.dx,z:g.z+k*g.dz})))]
- for(let i=1;i<way.length;i++){const a=way[i-1],c=way[i],n=Math.ceil(Math.hypot(c.x-a.x,c.z-a.z)/.8)
-  for(let k=1;k<=n;k++)await p.evaluate(([x,z,h])=>{place(x,z,h);tick(2)},[a.x+(c.x-a.x)*k/n,a.z+(c.z-a.z)*k/n,Math.atan2(a.x-c.x,a.z-c.z)])}
+ const roll=async way=>{for(let i=1;i<way.length;i++){const a=way[i-1],c=way[i],n=Math.ceil(Math.hypot(c.x-a.x,c.z-a.z)/.8)
+  for(let k=1;k<=n;k++)await p.evaluate(([x,z,h])=>{place(x,z,h);tick(2)},[a.x+(c.x-a.x)*k/n,a.z+(c.z-a.z)*k/n,Math.atan2(a.x-c.x,a.z-c.z)])}}
+ const start={x:first.x-4*first.dx,z:first.z-4*first.dz},through=(g,off=0)=>[-1.2,1.2].map(k=>({x:g.x+k*g.dx+off*g.dz,z:g.z+k*g.dz-off*g.dx}))
+ // Beside the second gate: the driver is told, and has to go back for it.
+ await roll([start,...through(first),...through(gates[1],3.6)])
+ assert.match(await p.evaluate(()=>document.body.textContent),/Missed gate 2/,'a missed gate is named')
+ await roll([through(gates[1],3.6)[1],...through(gates[1],3.6).reverse(),...gates.slice(1).flatMap(g=>through(g))])
  const end=await look();if(process.env.LOG)console.log(JSON.stringify(end))
  assert(end.best,'six gates in order are a run');assert(end.best[1]>1,'with a time');assert(end.best[0]>=end.knocked&&end.best[0]<=12,'markers are counted')
  console.log('Six gates, '+end.best[0]+' markers touched')

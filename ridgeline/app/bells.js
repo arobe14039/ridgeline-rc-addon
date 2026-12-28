@@ -8,7 +8,7 @@ export const GATE={half:2.7,tall:5.2,mouth:2.7}
 // The two posts of each gate: x, z, radius, height.
 export const bellPosts=summits.flatMap(({x,z,turn})=>[-1,1].map(s=>[x+s*GATE.half*cos(turn),z-s*GATE.half*sin(turn),.24,GATE.tall]))
 export const bellGap=(x,z)=>Math.min(...summits.map(b=>hypot(b.x-x,b.z-z)))
-// ring(bell, loudness) sounds one. rang(count) after each new one, all() after the last.
+// ring(bell, loudness) sounds one. rang(count, bell) after each new one, all(bell) after the last.
 export function createBells({height,ring,rang,all}){
  const bells=summits.map(b=>({...b,y:height(b.x,b.z),swing:0,time:9,inside:false,rung:false}))
  let queue=[],time=0
@@ -24,10 +24,10 @@ export function createBells({height,ring,rang,all}){
        if(now&&!b.inside&&!queue.length){
          strike(b)
          if(!b.rung){
-           b.rung=true;rang(this.count)
+           b.rung=true;rang(this.count,b)
            if(this.count===bells.length){
              // All of them together, up and down the hills.
-             all();[0,1,2,3,4,3,4,2,3,1,2,0].forEach((i,k)=>queue.push({at:time+1.4+k*.34,b:bells[i]}))
+             all(b);[0,1,2,3,4,3,4,2,3,1,2,0].forEach((i,k)=>queue.push({at:time+1.4+k*.34,b:bells[i]}))
            }
          }
        }
