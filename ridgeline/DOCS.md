@@ -607,6 +607,8 @@ Yellow map sections mark the widened jumps. Blue strips mark boosters. For a clo
 
 Four cardboard jumps with blue tape stand on the open floor: two in a line on the east side, one on the west side and one in front of the door. The big toys in groups are solid.
 
+Three larger things invite a detour. The **Pit Tent** in the west is a blanket over broomsticks, open at both ends. The **Garage** in the southeast corner has a ramp to its roof: park there, or drive off the open side. The **Marble Run** in the south never stops.
+
 Rails only hold the Apex. Trucks drive over them and are too slow for the loop without the booster. Trucks reach the bed in 4L by **Blanket Mountain** on the south side of the bed. The city rug, the skateboard ramp, the storybook steps, the bean bag and the space under the desk are open for free roaming. The block wall on the rug, the bowling pins and the balls are loose and shared with everyone in the room. Cones, parked toy cars, bricks, crayons, marbles and most block towers are loose too. The host can reset them from the game menu.
 
 ## Kitchen Workshop routes
