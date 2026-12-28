@@ -13,6 +13,7 @@ import {insects,airClock} from './clutter.js'
 import {flutter} from './insects.js'
 import {campfire,treats} from './campfire.js'
 import {soccer,leatherBall} from './soccer.js'
+import {skittles,skittleModels} from './skittles.js'
 import {washing,windmills as mills,chalk} from './washday.js'
 const {sin,cos,PI,abs,max,min,hypot,sqrt,floor}=Math
 export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,paint,bumps,rand,piece,wooden,saw,barkPhoto,rockPhoto,photo,image,looks,rubber,screw,hose,RoundedBoxGeometry,mergeGeometries,clock,specs}){
@@ -313,7 +314,8 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
 
  // ---- Loose objects ------------------------------------------------------------------------------------------------
  const pine=looks.board[1]
- const models={...treats({add,mat,paint,box,RoundedBoxGeometry}),...finds({T,add,box,cylinder,ball,tube,rod,turn,mat,grain,paint,bumps,rand,looks,saw,rubber,screw,steel,RoundedBoxGeometry}),
+ const alley=skittleModels({mat,turn,wood:handle})
+ const models={skittle:alley.skittle,...treats({add,mat,paint,box,RoundedBoxGeometry}),...finds({T,add,box,cylinder,ball,tube,rod,turn,mat,grain,paint,bumps,rand,looks,saw,rubber,screw,steel,RoundedBoxGeometry}),
    sign({heading,caption}){
      const face=paint(768,384,(c,w,h)=>{
        // Two photographed fence boards, lying on their side.
@@ -335,7 +337,7 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
    spray:({tint})=>loose(['sprayA','sprayB','sprayC'][tint],[5.3,5.2,3.9][tint]),
    driver:({h})=>loose('driver',h),
    baseball:({r})=>loose('baseball',r*2),
-   soccer:({r})=>leatherBall(mat,r),
+   soccer:({r})=>leatherBall(mat,r),croquet:({r})=>alley.croquet(r),
    pumpkin:({r,tint})=>pumpkin(mat,r*1.12,peel[tint]),
    duck:()=>loose('duck',1.75,{ry:PI,y:.22}),
    pot:()=>loose('pot',2.75),
@@ -358,11 +360,12 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
  patch({scene,mat,pumpkins,vines:pumpkinVines,leaves:pumpkinLeaves,ground:relief})
  campfire({scene,mat,add,rod,barkPhoto,rockPhoto,photo,wood:handle,ground:relief,clock})
  const pitch=soccer({scene,mat,paint,rod,ball,box,wood:handle,cardboard:mat(0xb98a55,{roughness:.95}),ground:relief})
+ const bowl=skittles({scene,mat,paint,box,cylinder,wood:handle,plank:[...looks.board,...looks.ply],screw,party:pitch.party})
  const riding=cableway({scene,mat,wood:handle,box,rod,from:-76,to:76,y:33,z:-88.5,wall:-fence+.4})
  // Pieces remember where they are until the shapes arrive.
  const props=specs.map(spec=>({spec,p:new T.Vector3(),q:new T.Quaternion(),draw(p,q){this.p.copy(p);this.q.copy(q);this.real?.draw(p,q)}}))
  whenScanned(()=>drawDebris(scene,specs,spec=>scanned[spec.kind]?.(spec)??piece(()=>models[spec.kind](spec))).forEach((real,i)=>{props[i].real=real;real.draw(props[i].p,props[i].q)}))
- return {props,play:pitch.play,train:riding.solid,update(dt,time,x,z){
+ return {props,play(...now){pitch.play(...now);bowl(...now)},train:riding.solid,update(dt,time,x,z){
    crown.count=Math.floor(leafage.length*min(1,.3+density.value*.7))
    for(const [mesh,full] of flora)mesh.count=Math.ceil(full*min(1,.3+density.value*.7))
    for(const [mesh,full] of foliage)mesh.count=Math.ceil(full*min(1,.35+density.value*.65))

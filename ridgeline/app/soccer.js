@@ -137,8 +137,10 @@ export function soccer({scene,mat,paint,rod,ball,box,wood,cardboard,ground}){
      pull.value.x=item.p.x;pull.value.y=item.p.y;swing=1;write()
      fx.ready()
      for(const s of [-1,1])for(let i=0;i<(fresh?90:55);i++)fx.add('paper',[x+s*half,top,z],{v:[fx.off(5)-s*4,5+Math.random()*9,3+fx.off(5)],size:.26+Math.random()*.2,life:2+Math.random()*1.6,tint:PAPER[i%PAPER.length],spin:fx.off(9),turn:Math.random()*6,fall:8,drag:1.1,flutter:true})
-     cheer(fresh,lengthText(shot))
+     cheer('Goal! '+lengthText(shot)+(fresh?', your longest yet':''),fresh)
    }
  }
- return {play}
+ // Paper over any line, for others who have something to celebrate.
+ const party=([ax,ay,az],[bx,by,bz],n)=>{fx.ready();for(let i=0;i<n;i++){const t=Math.random();fx.add('paper',[ax+(bx-ax)*t,ay+(by-ay)*t,az+(bz-az)*t],{v:[fx.off(5),7+Math.random()*9,fx.off(5)],size:.26+Math.random()*.2,life:2+Math.random()*1.6,tint:PAPER[i%PAPER.length],spin:fx.off(9),turn:Math.random()*6,fall:8,drag:1.1,flutter:true})}}
+ return {play,party}
 }
