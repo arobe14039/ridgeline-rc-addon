@@ -652,14 +652,46 @@ for(const name of ['localStorage','sessionStorage'])try{window[name].length}catc
   }
   return sizes[picked][0]
  }
- // The Back key of a Samsung or LG remote works like Escape.
+ // Back closes what is open and otherwise works like Escape. Returns false when
+ // there is nothing left to go back from.
+ const goBack=()=>{
+  const dialog=document.querySelector('#driver[open],#account[open]')||[...document.querySelectorAll('dialog[open]')].pop(),home=document.body.classList.contains('home')
+  if(dialog){if(dialog.dispatchEvent(new Event('cancel',{cancelable:true})))dialog.close();return true}
+  if(home&&!document.querySelector('#home.paneled'))return false
+  ;(document.activeElement||document.body).dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))
+  return true
+ }
+ // The Back key of a Samsung or LG remote.
  addEventListener('keydown',e=>{
   if(e.keyCode!==10009&&e.keyCode!==461)return
-  e.preventDefault();e.stopImmediatePropagation()
-  const dialog=document.querySelector('#driver[open],#account[open]')||[...document.querySelectorAll('dialog[open]')].pop()
-  if(dialog){if(dialog.dispatchEvent(new Event('cancel',{cancelable:true})))dialog.close()}
-  else (document.activeElement||document.body).dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))
+  e.preventDefault();e.stopImmediatePropagation();goBack()
  },true)
+ // A thumb that starts at the edge of a phone means Back to the browser. That
+ // used to end the game in the middle of a drive. Now it opens the menu, and only
+ // a second Back, with no touch in between, leaves.
+ if(window.frameElement?.id!=='copilot'){
+  const mine=()=>history.state?.ridgeline===true
+  let here=location.href
+  const guard=()=>{if(!mine()){here=location.href;history.pushState({ridgeline:true},'',here)}}
+  addEventListener('pointerup',guard,true)
+  addEventListener('keydown',e=>{if(e.isTrusted&&e.key!=='Escape')guard()},true)
+  addEventListener('popstate',()=>{
+   if(mine())return
+   // The address has changed since: the room that was joined, for one.
+   if(location.href!==here)history.replaceState(null,'',here)
+   if(!goBack())history.back()
+  })
+  window.moved=to=>{history.replaceState(history.state,'',to);here=location.href}
+ }else window.moved=to=>history.replaceState(null,'',to)
+ // The screen stays on while somebody drives. A controller does not count as a
+ // touch, so phones and tablets went dark in the middle of a race.
+ let lock=null,driven=-1e9
+ window.driving=()=>{driven=performance.now()}
+ if(navigator.wakeLock)setInterval(async()=>{
+  const on=!document.hidden&&performance.now()-driven<90000
+  if(!on){lock?.release().catch(()=>{});lock=null}
+  else if(!lock||lock.released)try{lock=await navigator.wakeLock.request('screen')}catch{}
+ },5000)
 }
 </script>
 <header>

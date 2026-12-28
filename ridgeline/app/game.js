@@ -1073,7 +1073,7 @@ let heard=0,quiet=0,tries=0
 function connect(){
  if(revision>=0)query=query.replace(/&on=\d/g,'')+lastCourse()
  // Only for this visit: it does not belong in a link for others.
- else if(params.has('on'))history.replaceState(null,'',location.pathname+location.search.replace(/&on=\d/g,''))
+ else if(params.has('on'))moved(location.pathname+location.search.replace(/&on=\d/g,''))
  socket=new WebSocket(location.origin.replace('http','ws')+'/play'+(query||'?')+'&seat='+seat+'&page='+page+'&driver='+encodeURIComponent(driver.name))
  socket.onopen=()=>{
    tries=0
@@ -1130,7 +1130,7 @@ const home=createHome({ready:next=>driver.ready(next),enter(lobby){
  const q=new URLSearchParams({room:lobby.room})
  // Kept in the link, so a race room is one again after everyone has left.
  if(lobby.mode==='race'&&lobby.room!=='race')q.set('mode','race')
- history.replaceState(null,'','?'+q)
+ moved('?'+q)
  if(lobby.create){
    q.set('name',lobby.name);q.set('course',lobby.course)
    if(lobby.listed)q.set('listed','1')
@@ -1892,10 +1892,16 @@ function buildPad(pad,hit,dx,dy,dt){
  else if(hit(3))builder.key('y')
  builder.look(axis(pad.axes[2]||0,.17),axis(pad.axes[3]||0,.17),dt)
 }
+let oddPad=false
 function controller(dt){
  let pads=[]
  seatPad=null
- try{pads=Array.from(navigator.getGamepads?.()||[]).filter(g=>g?.connected!==false&&g?.mapping==='standard')}
+ try{
+   const all=Array.from(navigator.getGamepads?.()||[]).filter(g=>g&&g.connected!==false)
+   pads=all.filter(g=>g.mapping==='standard')
+   // Say so, instead of doing nothing, when the browser has no names for the buttons.
+   if(!oddPad&&!guest&&!pads.length&&all.some(g=>g.buttons.some(b=>b.pressed))){oddPad=true;window.notice('This browser does not know the buttons of this controller. Try Chrome or Edge.')}
+ }
  catch{/* Browsers may deny access in an embedded preview. */}
  const pad=seats.select(pads,activePad)
  if((pad?.index??null)!==activePad){
@@ -2233,6 +2239,7 @@ function frame(now){
  truth=stepStart-accumulator*1000
  sound.update(sim,{low,course,dt,cam,spots:stages[course]?.spots,impact,hit:struck,loaded:rescue.loaded,attached:rescue.attached},panel.open||atlas.open||touring||!!arrival)
  const parked=!!arrival||panel.open||atlas.open||touring||driver.open||account.open||$('performancePanel').open||race&&(racing.staged||racing.watching!==null)
+ if(!home.active&&(race&&!racing.staged||!parked&&(abs(gas)>.05||sim.v.length()>1)))window.driving()
  rumble.update(dt,seatPad,parked?null:sim,{low,course,impact,hit:struck,brake,reel,loaded:rescue.loaded,attached:rescue.attached,fx:race?things.effects.left:undefined})
  if(race){
    if(racing.watch(sim,dt,things.effects.flying))recover()
