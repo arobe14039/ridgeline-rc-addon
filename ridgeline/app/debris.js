@@ -52,19 +52,21 @@ export function bend(s,movers,dt,down=false,out){
 // How far from the lens small things thin out when they stand in front of the
 // vehicle that the camera follows. 0: nothing does.
 export const lens={value:0}
-export function seeThrough(m){
- if(!m.isMeshStandardMaterial)return m
+// `leaves`: dense plants, which open up completely and right up to the vehicle.
+export function seeThrough(m,leaves=false){
+ if(!m.isMeshStandardMaterial||m.customProgramCacheKey().startsWith('glass'))return m
  const before=Object.hasOwn(m,'onBeforeCompile')?m.onBeforeCompile:null,key=before?m.customProgramCacheKey():''
  m.onBeforeCompile=(s,gl)=>{
    before?.call(m,s,gl)
    s.uniforms.lens=lens
    s.fragmentShader='uniform float lens;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
-     if(vViewPosition.z<lens){
-       float gone=(1.-smoothstep(lens*.7,lens,vViewPosition.z))*(1.-smoothstep(.9,1.7,length(vViewPosition.xy)));
-       if(gone*.86>fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))))discard;
+     float reach=lens*${leaves?'1.55':'1.'};
+     if(vViewPosition.z<reach){
+       float gone=(1.-smoothstep(reach*${leaves?'.86':'.7'},reach,vViewPosition.z))*(1.-smoothstep(${leaves?'1.3,2.6':'.9,1.7'},length(vViewPosition.xy)));
+       if(gone*${leaves?'1.02':'.86'}>fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))))discard;
      }`)
  }
- m.customProgramCacheKey=()=>'glass'+key
+ m.customProgramCacheKey=()=>'glass'+(leaves?'leaves':'')+key
  return m
 }
 

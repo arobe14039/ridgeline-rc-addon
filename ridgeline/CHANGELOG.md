@@ -1,12 +1,24 @@
 # Changelog
 
-## 1.150.0
+## 1.152.0
 
 **Hear them coming.**
 
 - The oranges, robot mowers, tumbleweeds and tin robots that cross the race tracks can be heard as you come near, on the side they come from. They are red dots on the small map.
 - Backyard Supercross: a row of nodding sunflowers in clay pots outside Flowerpot Bend, and supper on a smoking grill beside the Decking.
 - Red Rock Canyon Run: eagles circle over their nest on a needle of rock at Eagle Bend, and the waterfall falls in white strands instead of one flat sheet.
+
+
+## 1.151.0
+
+**Everything in the Backyard is solid now.**
+
+- The hand truck, tree roots, split logs, plant pots, compost bags, bin lid, chair feet and chalkboard stop your truck or carry it. Before, you could drive through parts of them.
+- When you drive into a bush or behind pumpkin leaves, the leaves thin out so that you can still see your truck. This works on every map with bushes.
+
+## 1.150.0
+
+- Flour behaves like flour in the Kitchen: it puffs up behind your wheels, keeps your tracks for a minute, powders your truck, and your tires leave white prints on the worktop until they are clean.
 
 ## 1.149.0
 
