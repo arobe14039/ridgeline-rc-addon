@@ -15,6 +15,8 @@ export const knocks=['spin','bump','toss','held']
 // Share of its speed that a car keeps through each of them.
 const KEEP={spin:.3,bump:.38,toss:.25,held:.12}
 const ROCKET=1.85
+// The speed a car is off with again after a hit, as a share of its top speed.
+const OFF=.6
 // A plane that is hit keeps more, or it would fall out of the sky.
 const AIR_KEEP=.55
 // Upward speed of a car that a spout or a spring in the road throws up: 3 units high,
@@ -147,7 +149,7 @@ export function createEffects(){
      for(const name in left)if((left[name]-=dt)<=0){
        delete left[name]
        // Off again at once: nobody has to build up speed from nothing.
-       if(!riding&&knocks.includes(name)&&up.y>.5&&hypot(v.x,v.z)<top*.5){v.x-=sin(sim.yaw)*top*.22;v.z-=cos(sim.yaw)*top*.22}
+       if(!riding&&knocks.includes(name)&&up.y>.5&&hypot(v.x,v.z)<top*OFF){v.x=-sin(sim.yaw)*top*OFF;v.z=-cos(sim.yaw)*top*OFF}
      }
    }}
 }
