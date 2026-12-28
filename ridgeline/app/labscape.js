@@ -52,7 +52,7 @@ export function buildLab(){
    c.scale(16,16);c.translate(64,64)
    const fill=(color,x,z,w,h)=>{c.fillStyle=color;c.fillRect(x,z,w,h)}
    const text=(words,x,z,size,color,wide=40,turn=0)=>{c.save();c.translate(x,z);c.rotate(turn);c.textAlign='center';c.textBaseline='middle';c.fillStyle=color;c.font='900 '+size+'px sans-serif';c.fillText(words,0,0,wide);c.restore()}
-   fill('#1d7468',-64,-64,128,128)
+   fill('#357a6d',-64,-64,128,128)
    // Broad, faint wear, so no two corners look alike.
    for(let i=0;i<70;i++){c.fillStyle=i%2?'rgba(120,214,176,.05)':'rgba(6,46,58,.07)';c.beginPath();c.ellipse(rand()*128-64,rand()*128-64,5+rand()*13,3+rand()*8,rand()*3,0,7);c.fill()}
    for(let i=-60;i<=60;i+=4){const strong=i%20===0;for(const [x,z,w,h] of [[i,-60,.09,120],[-60,i,120,.09]])fill(strong?'rgba(241,226,190,.62)':'rgba(180,232,200,.26)',x-(w<1?w/2:0),z-(h<1?h/2:0),strong&&w<1?.17:w,strong&&h<1?.17:h)}

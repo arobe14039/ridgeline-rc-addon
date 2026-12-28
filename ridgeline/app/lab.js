@@ -5,14 +5,14 @@ export const stations=[
  ...slopes.map((a,i)=>[a+'°',-45+13*i,-4,'Grade']),
  ['Cross steps',-6,-4,'Articulation'],['Brake',8,30,'Stop at zero'],
  ['Launch',24,3,'Air trim'],['Skidpad',45,30,'R13'],
- ['Cardboard jumps',-32,44,'Table, double, big table'],['Paint shelf',40,-8,'Giant tins and nuts']
+ ['Cardboard jumps',-25,38.5,'Table, double, big table'],['Paint shelf',40,-8,'Giant tins and nuts']
 ]
 // Free practice beside the lanes: cardboard jumps that run north, and large
 // things from the workbench as [kind, x, z, radius, height, turn].
 export const cartonJumps=[
- {x:-46,z:32,w:5.4,turn:PI/2,line:[[0,0],[4.6,1.5],[7.6,1.5],[12.2,0]]},
- {x:-32,z:34,w:5.4,turn:PI/2,line:[[0,0],[3,.95],[3.7,.95],[6.4,.12],[7,.12],[9.7,.95],[10.4,.95],[13.4,0]]},
- {x:-18,z:32,w:5.4,turn:PI/2,line:[[0,0],[5.2,1.9],[9,1.9],[14.2,0]]}
+ {x:-45,z:32,w:5.4,turn:PI/2,line:[[0,0],[4.6,1.5],[7.6,1.5],[12.2,0]]},
+ {x:-25,z:34,w:5.4,turn:PI/2,line:[[0,0],[3,.95],[3.7,.95],[6.4,.12],[7,.12],[9.7,.95],[10.4,.95],[13.4,0]]},
+ {x:-12,z:32,w:5.4,turn:PI/2,line:[[0,0],[5.2,1.9],[9,1.9],[14.2,0]]}
 ]
 export const giants=[
  ['tin',44,-50,3.5,7.6,0],['tin',52,-46,3.5,7.6,1],['spray',36.5,-52,1.7,9.6,0],['roll',44,-36,3.9,3.2,0],['roll',52.5,-34,3.1,2.6,1],
@@ -46,7 +46,7 @@ export function labHeight(x,z){
 }
 labHeight.grip=()=>1
 export function labRegion(x,z){
- if(z>14&&x<-10)return stations[7]
+ if(z>14&&x<-8)return stations[7]
  if(x>32&&z<-10)return stations[8]
  return stations.slice(0,7).find(([,u,v])=>Math.abs(u-x)<5&&z<v+5)??['Test Division']
 }
