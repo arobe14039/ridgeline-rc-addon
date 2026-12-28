@@ -1,5 +1,12 @@
 # Changelog
 
+## next
+
+**A sturdier server, and buttons that always take your press.**
+
+- A single broken connection could stop the whole game for everyone. It is now simply turned away, and trouble in one room no longer reaches the others.
+- In the race lobby and the lobby list, a press counted for nothing when somebody else changed something at that moment. It always counts now.
+
 ## 1.117.1
 
 **Better for two on one keyboard, and for looking around on touch screens.**
