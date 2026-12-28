@@ -6,7 +6,7 @@ import {patch,pumpkin,peel} from './pumpkins.js'
 import {density} from './weather.js'
 import {fence,trees,steps,hoops,hoopHalf,bannerPosts,sprinkler,gnomes,scenery,shrubs,creepers,
  relief,soil,stackAt,hill,patio,pool,windmills,washPost,block,splits,tank,rootAt,pumpkins,pumpkinVines,pumpkinLeaves} from './yard.js'
-import {drawDebris,seeThrough} from './debris.js'
+import {drawDebris,foldAway} from './debris.js'
 import {finds} from './finds.js'
 import {whenScanned,stand,parts,loose,leafy,peak,breeze} from './scans.js'
 import {insects,airClock} from './clutter.js'
@@ -152,7 +152,7 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
      const y=relief(x,z),hue=[.24,.28,.21,.31][k%4],n=3+(h>13)*2
      for(let i=0;i<n;i++){
        const a=i*2.4+k,d=i?h*.27:0,r=h*(i?.25+rand()*.08:.34),X=x+cos(a)*d*1.2,Z=z+sin(a)*d*.8,Y=y+(i?h*(.26+rand()*.2):h*.62)
-       dummy.position.set(X,Y,Z);dummy.rotation.set(rand()*3,rand()*3,0);dummy.scale.set(r*.82,r*.86,r*.82);dummy.updateMatrix();hearts.push(dummy.matrix.clone())
+       dummy.position.set(X,Y,Z);dummy.rotation.set(rand()*3,rand()*3,0);dummy.scale.set(r*.7,r*.74,r*.7);dummy.updateMatrix();hearts.push(dummy.matrix.clone())
        const count=70+r*16|0
        for(let j=0;j<count;j++){const v=1-1.75*(j+.5)/count,b=j*2.4,q=sqrt(max(0,1-v*v)),far=r*(.8+rand()*.36);leaf(X+cos(b)*q*far,max(y+.3,Y+v*far),Z+sin(b)*q*far,1.7+h*.05+rand()*.9,[hue+rand()*.03,.5+rand()*.18,.42+max(0,v+.5)*.2+rand()*.12])}
      }
@@ -171,7 +171,7 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
      }
    }
    for(const [a,b] of stems)rod(bark,a,b,.17,.13,5)
-   const core=new T.InstancedMesh(heart.geometry,seeThrough(mat(0x1c2c12,{roughness:1,envMapIntensity:.4,side:T.DoubleSide}),true),hearts.length);hearts.forEach((m,i)=>core.setMatrixAt(i,m));core.castShadow=core.receiveShadow=true;scene.add(core)
+   const core=new T.InstancedMesh(heart.geometry,foldAway(mat(0x64753f,{map:tile,roughness:1,envMapIntensity:.4}),1),hearts.length);hearts.forEach((m,i)=>core.setMatrixAt(i,m));core.castShadow=core.receiveShadow=true;scene.add(core)
    // One mesh a quarter, so half of them are out of view.
    const own=leafy(mat(0xffffff,{map:image('scan-sprig.webp'),alphaTest:.45,roughness:.6,envMapIntensity:.5,side:T.DoubleSide}),.5)
    const quarters=[[],[],[],[]];for(const l of leaves){const e=l[0].elements;quarters[(abs(e[12])>abs(e[14])?1:0)*2+(e[abs(e[12])>abs(e[14])?12:14]>0?1:0)].push(l)}
