@@ -1,6 +1,14 @@
 # Changelog
 
-## 1.114.0
+## 1.115.0
+
+**Finer brushwork in the Backyard.**
+
+- A proper chopping block stands by the fence, with the hatchet in it and split logs beside it.
+- The planter boxes show clean wood grain, and the rocks are broad painted faces without the honeycomb pattern.
+- The bag of compost lies on the grass now instead of hovering over it.
+
+## 1.114.2
 
 **More to see on the Kitchen and Backyard race tracks.**
 
