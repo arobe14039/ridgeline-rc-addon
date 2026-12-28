@@ -1,5 +1,42 @@
 # Changelog
 
+## 1.120.0
+
+**A cableway over the hill climb.**
+
+- Backyard: a homemade cableway runs along the back fence. Four painted wooden cabins, each with its own light, circle round two old RC wheels.
+- Fixed: going from the Backyard to the Kitchen or Red Rock Pass and back could leave the loading screen up for good, or show the wrong crate and flowers.
+
+## 1.119.0
+
+**A new race track: Red Rock Canyon Run.**
+
+- A wide track made for racing, drifting and items, in a canyon of painted rock. Race down the main street of a mining town, through a river, into a lamp-lit mine where the road splits around a pillar, over a high wooden trestle and past geysers.
+- There is a lot going on around it: a wooden train circles the lake, hot-air balloons drift overhead, a waterfall drops into the river, tumbleweeds roll, and toy dinosaurs hop in the stands.
+- It is the third race of the Speed Cup and of the Truck Cup, in place of the Red Rock rally track. The rally track stays in free roam and time trials.
+
+## 1.118.2
+
+**Two small corrections in the menus.**
+
+- In a race, the Online tab listed computer drivers as unknown players. It now shows only the people in the room.
+- With two players on one keyboard, the landing tip told the second player to press S to slow down. It now names their own key, Enter.
+
+## 1.118.1
+
+**A sturdier server, and buttons that always take your press.**
+
+- A single broken connection could stop the whole game for everyone. It is now simply turned away, and trouble in one room no longer reaches the others.
+- In the race lobby and the lobby list, a press counted for nothing when somebody else changed something at that moment. It always counts now.
+
+## 1.118.0
+
+**A toaster pops up in the Kitchen.**
+
+- A teal toaster stands between the flour hills and the potatoes. Its lever goes down, the slots glow, and two slices jump out. Everyone in a room sees it at the same moment.
+- The clock on the kitchen wall shows your real time.
+- Labels on food boxes stay sharp on Low and Medium with the new memory-saving pictures.
+
 ## 1.117.1
 
 **Better for two on one keyboard, and for looking around on touch screens.**

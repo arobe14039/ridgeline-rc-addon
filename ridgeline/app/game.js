@@ -54,6 +54,7 @@ import {raceTune,tracks} from './race.js'
 import {raceCourses} from './racecourses.js'
 import {grandprixSteps} from './grandprixscape.js'
 import {gardenSteps} from './gardenscape.js'
+import {canyonSteps} from './canyonscape.js'
 import {createRaceItems} from './raceitems.js'
 import {createKart} from './kart.js'
 import {events,eligible,clock,medalOf} from './trials.js'
@@ -375,7 +376,7 @@ function receiveProps({props,revision:r}){
 }
 const stages=courses.map(()=>null),stunts=createStunts()
 // Courses are built when first needed, and again after retire() let them go.
-const makers=[desertSteps,null,playroomSteps,null,()=>backyardSteps(looseThings[4]),...[grandprixSteps,gardenSteps].map((steps,i)=>()=>steps(looseThings[5+i]))],jobs=courses.map(()=>null)
+const makers=[desertSteps,null,playroomSteps,null,()=>backyardSteps(looseThings[4]),...[grandprixSteps,gardenSteps,canyonSteps].map((steps,i)=>()=>steps(looseThings[5+i]))],jobs=courses.map(()=>null)
 const built=index=>index?!!stages[index]:!!rockHeight&&!jobs[0]
 function prepareCourse(index,budget=Infinity){
  const start=performance.now()
@@ -434,7 +435,7 @@ function loadCourse(index){
  if(course&&!scene.userData.split){scene.userData.split=true;splitLarge(scene)}
  light(gl,scene)
  applyScene(scene,quality)
- gl.toneMappingExposure=[1.36,1.16,1.08,1.1,1.12,1.16,1.12][course]
+ gl.toneMappingExposure=[1.36,1.16,1.08,1.1,1.12,1.16,1.12,1.06][course]
  level=Infinity
  rescue.course(scene,index,course?stages[course].solid:rockHeight)
  if(runways[index].length)fields[index]??=buildAirfield(scene,index,course?stages[course].height:rockHeight)
@@ -1282,7 +1283,7 @@ const ways={
 }
 function tip(){
  if(race&&!winged())return 'Hold drift while you steer, wait for the sparks to change color and let go for a boost. Press the throttle just after the 2 for a rocket start. Tap drift as you leave a jump for another boost.'
- if(winged())return 'Hold the throttle and pull back to take off. To turn, roll to one side, then pull back gently. Let go and the plane levels out. With some height, keep holding for rolls and loops. To land, line up with a runway and hold '+(activePad!==null?'LT.':document.body.classList.contains('touch')?'Slow.':'S.')
+ if(winged())return 'Hold the throttle and pull back to take off. To turn, roll to one side, then pull back gently. Let go and the plane levels out. With some height, keep holding for rolls and loops. To land, line up with a runway and hold '+(activePad!==null?'LT.':document.body.classList.contains('touch')?'Slow.':guest?'Enter.':'S.')
  if(selection===2)return 'Hover above a truck, lower the magnet near its roof and switch it on to pick it up. Release the controls to hover.'
  if(selection===KDX)return 'Steer and the bike leans in. Tap the brake as you steer to slide the rear wheel. Pull back with the throttle on for a wheelie: '+(activePad!==null?'left stick down.':document.body.classList.contains('touch')?'slide down on the left side.':'hold the Down arrow with W.')+' In the air, tilt it to match the landing. After a fall, the throttle picks it up.'
  if(ways[selection])return ways[selection]()
@@ -1444,12 +1445,14 @@ function onlinePane(pane){
  }
  fillBoards()
  if(times.closed&&!guest)section(pane,'',[button('Join the leaderboard',()=>account.show('signin'),{icon:'flag',lead:true,detail:'Times here are shared by players with a free account'})],'lead')
- const list=section(pane,states.length===1?'Drivers in this room':states.length+' drivers in this room',[],'')
+ // Everyone in the room, also who is still loading. Not the computer drivers of a race.
+ const here=Object.keys(names).map(Number)
+ const list=section(pane,here.length<2?'Drivers in this room':here.length+' drivers in this room',[],'')
  const people=document.createElement('ul')
  people.id='drivers'
- for(const [uid,X,Z] of states){
-   const row=document.createElement('li'),where=document.createElement('span')
-   where.textContent=region(X,Z)[0]
+ for(const uid of here){
+   const row=document.createElement('li'),where=document.createElement('span'),[,X,Z]=states.find(([n])=>n===uid)??[]
+   where.textContent=X===undefined?'':region(X,Z)[0]
    row.append(uid===id?driver.name+' (you)':nameOf(uid),where)
    people.append(row)
  }
@@ -1754,7 +1757,7 @@ let seatPad=null
 let activePad=null,previous=[],steps=createSteps()
 racing=createRacing({guest,builder,account,model:index=>builds[index],send:packet=>{if(socket?.readyState===1)socket.send(JSON.stringify({revision,race:packet}))},
  names:fleetNotes.map(([title])=>title),notes:fleetNotes.map(([,,note])=>note),
- card:index=>boot.card(fleet[index].id),thumb:index=>index===3?boot.card('training'):boot.texture(['red-rock','workshop','playroom',,'backyard','grandprix','gardenprix'][index]+'.jpg').src,
+ card:index=>boot.card(fleet[index].id),thumb:index=>index===3?boot.card('training'):boot.texture(['red-rock','workshop','playroom',,'backyard','grandprix','gardenprix','canyonprix'][index]+'.jpg').src,
  choose(index,refit){if(index!==selection)choose(index);else if(refit){sim=createTruck(builds[index]);if(!car.fly)fitVehicle(car,sim.model)}},
  place(spot,roll=0){
    if(low)shift()

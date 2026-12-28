@@ -4,6 +4,7 @@ import {surface,paperHeight,terrainPatches,jumps,jumpHeight,windmills,cupPath} f
 import {solids} from '../ridgeline/app/props.js'
 import {events} from '../ridgeline/app/trials.js'
 import {Crawler,STEP} from '../ridgeline/app/physics.js'
+import {leverAt,breadAt} from '../ridgeline/app/clutter.js'
 import {fleet} from '../ridgeline/app/models.js'
 const {hypot,PI,abs,max}=Math
 const height=surface(paperHeight),live=surface(paperHeight,terrainPatches(),true)
@@ -31,4 +32,12 @@ test('windmills stand beside the ways, on bare worktop',()=>{
    assert.ok(cupPath.every(p=>hypot(p.x-x,p.z-z)>6),`${x},${z}`)
    for(const e of events)if(e.course===1&&!e.air)for(const p of e.path??[])if((p.y??0)<3.5)assert.ok(hypot(p.x-x,p.z-z)>(p.half??1)+.7,`${x},${z} on ${e.id}`)
  }
+})
+test('the toaster pops its bread up and catches it again',()=>{
+ let top=0
+ for(const i of [0,1])for(let t=0;t<48;t+=.01){
+   const a=breadAt(t,i),b=breadAt(t+.01,i)
+   assert.ok(abs(a.y-b.y)<.4,`jumps at ${t.toFixed(2)}: ${a.y} to ${b.y}`);assert.ok(a.y>=-1.76);top=max(top,a.y)
+ }
+ assert.ok(top>1.5&&top<4,`${top}`);assert.deepEqual([leverAt(3),leverAt(12),leverAt(20)],[0,1,0]);assert.ok(43200%24===0)
 })
