@@ -29,6 +29,10 @@ const RANGE=60
 const OWN='own'
 const FAULTS={rolled:'Rolled over',fell:'Fell off',left:'Off the course',reset:'Back to the checkpoint'}
 const faultsOf=n=>n===1?'1 fault':n+' faults'
+// What the finish says about a new best, by where it ended up.
+const REFUSED='Saved here, but the leaderboard refused it. Reload the page before the next run'
+const SAVED={shared:'Time saved',slower:'Time saved. You are faster in another vehicle, and that one is on the leaderboard',device:'Time saved on this device',later:['Saved here. The server does not answer, so the leaderboard gets it later',true],refused:[REFUSED,true]}
+const LOST={...SAVED,shared:['On the leaderboard, but this browser is full and could not keep it',true],...Object.fromEntries(['slower','device','later','refused'].map(k=>[k,['Not saved: the storage of this browser is full',true]]))}
 export function createTrials({storage,times,dt,build,fit,pose,start,applause}){
  const hud=$('trial'),label=$('mode'),free=label.textContent
  const position=new T.Vector3(),rotation=new T.Quaternion(),forward=new T.Vector3()
@@ -55,6 +59,12 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause}){
    else say('')
  }
  let vehicleId=''
+ // Under the medal: whether the time was kept, and where.
+ function saved(text=''){
+   const [line,bad]=[].concat(text),box=$('medalSaved')
+   if(event.offroad){box.textContent=line;box.dataset.tone=bad?'bad':''}
+   else if(bad)say(line,'bad',8)
+ }
  function record(){
    const old=!best&&outdated(localStorage,storage,event.id,vehicleId),parts=[best?'BEST '+clock(best.time)+(event.offroad?' '+medalOf(event,best).toUpperCase():''):old?'NEW LAYOUT · OLD BEST '+clock(old):'NO BEST YET']
    // Lined up at the start, the medal to go for.
@@ -211,6 +221,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause}){
      }else idle()
    }else if(news==='finish'){
      const {finished}=lap,old=best
+     let tell=old&&event.offroad?'Your best stays '+clock(old.time):''
      const clean=event.offroad?(finished.faults?faultsOf(finished.faults):'No faults')+' · ':'',once=event.offroad||event.ring,first=once?'First run ':'First lap '
      // Laps with one of the wild garage motors are for fun only.
      if(!counts(event,sim.model.settings))say(clean+(once?'Run ':'Lap ')+clock(finished.time)+' · not saved with this motor','good',6)
@@ -219,9 +230,11 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause}){
        const kept=saveBest(localStorage,storage,event.id,sim.model.id,best)
        say(clean+(old?'New best '+clock(best.time)+' ('+gap(best.time-old.time)+')':first+clock(best.time))+(kept?'':' · not saved, browser storage is full'),'good',6)
        dress(OWN,sim.model.id,best)
-       times.finish(event.id,{...best,vehicle:sim.model.id})
+       const run=lap,told=kept?SAVED:LOST
+       tell='Saving your time'
+       times.finish(event.id,{...best,vehicle:sim.model.id}).then(where=>{if(lap===run&&run.finished===finished)saved(told[where])})
      }else say(clean+(once?'Run ':'Lap ')+clock(finished.time)+' ('+gap(finished.time-old.time)+')','bad',6)
-     if(event.offroad)award(medalOf(event,finished),sim.model.id)
+     if(event.offroad)award(medalOf(event,finished),sim.model.id);saved(tell)
      applause?.finish(event.gates.at(once?-1:0),event.offroad&&medalOf(event,finished),best!==old)
      board(8)
      record()
