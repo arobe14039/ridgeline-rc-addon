@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.194.0
+
+- Offroad trials, on every map: you can drive under logs, pencils and bowls that lie on boards. Before, an invisible wall reached down from them to the floor.
+- The legs of the trials are solid in their real width: tins, cartons, toy blocks and posts stop you where you touch them.
+- The Playroom's trials stand on new toy blocks with rounded edges and inlays. In the Backyard and at Red Rock Pass the wood grain runs up the posts.
+
 ## 1.193.0
 
 **Softer landings, and a longer climb to top speed**
