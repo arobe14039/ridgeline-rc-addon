@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.174.0
+
+- New mud sound: thick, sucking mud when a truck plunges into the bog and drives through it.
+- **Fixed: mud and water buzzed.** The splash started again on every frame while the wheels sank in. Now each plunge splashes once.
+
 ## 1.173.0
 
 **Half as many hoops in the plane races.**

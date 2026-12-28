@@ -195,7 +195,6 @@ save('thumper',level(thumper()),'96k')
 print('tires')
 stones=[load(O+'dig-1')]+[sosfiltfilt(butter(2,500,'high',fs=SR,output='sos'),load(O+f'ice-{i}')) for i in range(1,5)]+[load(O+'sprinkle-1')]
 leaves=[load(O+f'leaves-{i}') for i in range(1,6)]
-wet=[load(O+f'squish-{i}') for i in range(1,6)]
 water=[load(O+'splash-1'),load(O+'splash-2'),load(O+'splash-3'),load(O+'swim-1'),load(O+'water_flow-1')]
 n5=5*SR
 ground=lambda lo,hi:spectrum(n5,band(lo,hi,1))*(1+.25*slow(n5,6))
@@ -203,7 +202,6 @@ save('roll-dirt',level(scatter(5,stones,520,(.012,.07),(.7,1.7),.9,160)+.55*grou
 save('roll-grass',level(ring(scatter(5,leaves,260,(.03,.12),(.55,1),.6,200),band(200,6500,1))+.6*ground(60,300)))
 paper=[load(O+f'paper-{i}') for i in range(1,6)]+[load(O+f'page_turn-{i}') for i in range(1,4)]
 save('roll-paper',level(scatter(5,paper,150,(.02,.1),(.7,1.3),.7,150)+.6*ground(90,500)))
-save('roll-mud',level(scatter(5,wet,70,(.06,.24),(.45,.9),.6,90)*.9+.7*ground(80,600)+.25*scatter(5,water,60,(.05,.2),(.5,.9),.6,120)))
 save('roll-water',level(scatter(5,water,90,(.08,.3),(.7,1.2),.5,120)))
 save('roll-wood',level(rolling(5,band(120,1500,1),30,.7,60,modes((118,7,1),(187,8,.9),(296,9,.8),(455,9,.5),(760,8,.3)))))
 save('roll-plastic',level(rolling(5,band(200,2600,1),34,.6,30,modes((210,9,.7),(385,10,1),(690,11,.8),(1180,12,.5),(1900,10,.25)))))
