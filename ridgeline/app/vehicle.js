@@ -125,117 +125,6 @@ function plaque(p,x,y,z,w,h,text,bg,fg){
  })
  return mesh(p,new T.PlaneGeometry(w,h),mat(0xffffff,.12,.38,{map}),x,y,z)
 }
-const doorArt=mat(0xffffff,0,.55,{transparent:true,depthWrite:false,map:texture(1024,640,(c,w,h)=>{
- let seed=32
- const rand=()=> (seed=48271*seed%2147483647)/2147483647
- c.fillStyle='#2a2925'
- c.beginPath();c.moveTo(0,485)
- for(let i=0;i<=w;i+=4)c.lineTo(i,397+42*sin(i*.021)+39*cos(i*.013)-162*Math.exp(-((i-600)**2)/14000)+rand()*21)
- c.lineTo(w,540);c.lineTo(0,540);c.fill()
- c.fillRect(0,551,w,14)
- c.font='italic 900 74px sans-serif';c.fillStyle='#ffdf97';c.fillText('S U M M I T',183,509)
- c.font='900 58px sans-serif';c.fillStyle='#2a2925';c.fillText('01',736,183)
- c.fillRect(732,204,87,7)
- for(let i=0;i<17000;i++){
-  const x=rand()*w,y=rand()**2*490
-  c.fillStyle=i%2?'#72402955':'#efc48b66'
-  c.fillRect(x,h-y,rand()**4*9+1,rand()*5)
- }
-})})
-const liner=mat(0x101014,0,.9)
-function expedition(b,model,paint,lamp){
- const part=(...a)=>box(b,...a)
- // A high floor on the ladder frame leaves room for the drivetrain, and the
- // raised shoulders leave open pockets over the tires.
- part(seal,0,.13,0,.66,.08,2.68,.02)
- part(seal,0,.13,0,1.38,.08,.9,.02)
- part(paint,0,.404,0,1.5,.142,2.94,.054)
- part(paint,0,.48,-1.07,1.21,.085,.74,.04)
- part(paint,0,.71,.34,1.39,.56,2.11,.08)
- part(trim,0,1.003,.345,1.485,.105,2.19,.051)
- part(paint,0,1.033,.345,1.462,.081,2.17,.038)
- for(const s of [-1,1]){
-  const panel=group(b,s*.717,.715,.35);panel.rotation.order="YXZ";panel.rotation.y=s*PI/2;panel.rotation.x=-.102
-  for(const [z,w] of [[-.668,.664],[.027,.615],[.707,.54]]){
-   box(panel,seal,-s*z,0,0,w,.459,.036,.017)
-   box(panel,glass,-s*z,0,.013,w-.042,.407,.032,.015)
-  }
-  const graphic=mesh(b,new T.PlaneGeometry(.786,.49),doorArt,s*.748,.073,0)
-  graphic.rotation.y=s*PI/2
-  part(paint,s*.695,.092,0,.1,.55,.91,.042)
-  for(const z of [-.44,.44])part(liner,s*.6,.05,z,.2,.36,.024,.008)
-  part(trim,s*.747,.458,0,.028,.027,2.78)
-  part(alloy,s*.77,-.163,0,.187,.062,.851,.023)
-  for(let j=0;j<6;j++)part(steel,s*.805,-.131,j*.12-.30,.089,.006,.014)
-  for(const z of [-.382,.316]){
-   part(trim,s*.748,.093,z,.009,.48,.009)
-   part(trim,s*.758,.293,z-.095,.041,.047,.153,.014)
-   for(const y of [-.041,.19])part(alloy,s*.758,y,z,.034,.052,.046,.008)
-  }
-  part(trim,s*.79,.558,-.606,.215,.034,.058,.012)
-  part(trim,s*.898,.617,-.615,.145,.205,.078,.037)
-  part(steel,s*.898,.62,-.577,.118,.164,.013,.006)
-  for(const z of [-model.wheelbase/2,model.wheelbase/2]){
-   part(liner,s*.335,.23,z,.026,.28,.96,.012)
-   const f=group(b,s*.723,0,z);f.rotation.y=s*PI/2
-   const path=[[-.545,-.11],[-.526,.128],[-.365,.346],[-.273,.398],[.273,.398],[.365,.346],[.526,.128],[.545,-.11]]
-   for(let i=1;i<path.length;i++){
-    const [x,y]=path[i-1],[X,Y]=path[i]
-    box(f,trim,(x+X)/2,(y+Y)/2,.039,Math.hypot(X-x,Y-y)+.034,.078,.274,.022).rotation.z=Math.atan2(Y-y,X-x)
-    disc(f,steel,(x+X)/2,(y+Y)/2,.179,.011,.009,6)
-   }
-  }
-  part(trim,s*.596,1.147,.346,.055,.081,1.924,.023)
-  for(const z of [-.49,.31,1.16])part(alloy,s*.587,1.102,z,.089,.104,.081,.012)
-  part(trim,s*.59,.478,-1.053,.135,.028,.344,.012)
-  for(let i=0;i<7;i++)part(alloy,s*.59,.495,-1.19+i*.044,.116,.014,.012)
- }
- for(let i=0;i<11;i++)part(alloy,0,1.121,-.52+i*.17,1.194,.049,.08,.013)
- for(const z of [-.602,1.285])part(trim,0,1.155,z,1.236,.066,.062,.023)
- for(const s of [-1,1]){
-  const face=group(b,0,0,s*1.414);face.rotation.y=s<0?PI:0
-  box(face,seal,0,.704,s<0?-.651:.002,1.298,.466,.042,.019).rotation.x=s<0?-.19:-.066
-  box(face,glass,0,.705,s<0?-.635:.016,1.235,.413,.036,.016).rotation.x=s<0?-.19:-.066
-  box(face,paint,0,.095,.009,1.452,.517,.101,.039)
-  box(face,trim,0,-.155,.086,1.62,.172,.203,.047)
-  box(face,alloy,0,-.129,.183,1.453,.073,.024,.009)
-  for(const side of [-1,1]){
-   box(face,seal,side*.427,-.146,.213,.13,.105,.058,.016)
-   ring(face,red,side*.427,-.199,.249,.05,.014,20)
-   for(let j=0;j<2;j++)disc(face,steel,side*(.592+j*.089),-.127,.2,.013,.016,6)
-  }
- }
- // Grille, projector headlights and roof light bar
- part(seal,0,.166,-1.473,.922,.353,.035,.017)
- for(let i=0;i<8;i++)part(alloy,0,.02+i*.041,-1.497,.882,.017,.026,.006)
- plaque(b,0,.184,-1.518,.45,.072,'S U M M I T','#121416','#e9e9df').rotation.y=PI
- part(trim,0,1.166,-.663,1.17,.126,.087,.021)
- for(let i=0;i<20;i++)part(led,-.532+i*.056,1.163,-.709,.041,.069,.009)
- for(const s of [-1,1]){
-  const x=s*.589
-  disc(b,trim,x,.187,-1.48,.128,.06)
-  ring(b,led,x,.187,-1.517,.096,.012)
-  disc(b,steel,x,.187,-1.512,.063,.02)
-  part(led,x,.187,-1.527,.147,.022,.009)
-  part(trim,x,.16,1.487,.175,.414,.064,.029)
-  for(const y of [.045,.266]){
-   disc(b,red,x,y,1.522,.074,.026)
-   ring(b,lamp,x,y,1.541,.053,.013)
-   disc(b,lamp,x,y,1.542,.024,.009)
-  }
-  part(led,x,.157,1.526,.109,.034,.014)
-  part(trim,s*.493,.203,1.478,.011,.612,.018)
- }
- for(const s of [-1,1]){
-  part(trim,s*.345,.541,-.828,.487,.018,.018,.008).rotation.z=.08
-  part(trim,s*.325,.515,-.839,.299,.019,.028,.006).rotation.z=.22
- }
- part(lamp,0,.94,1.437,.414,.035,.023,.009)
- part(trim,0,.439,1.505,.25,.33,.212,.044)
- wheel(b,model).position.set(0,.407,1.665)
- part(trim,0,-.134,1.637,.493,.143,.042,.019)
- plaque(b,0,-.133,1.661,.432,.099,'R D G  •  01','#151619','#ffda88')
-}
 const contactMap=texture(128,128,c=>{
  const gradient=c.createRadialGradient(64,64,0,64,64,64)
  gradient.addColorStop(0,'#160e09ef');gradient.addColorStop(.43,'#21130fc2');gradient.addColorStop(1,'#21130f00')
@@ -361,7 +250,7 @@ function steelWheel(model){
 // Reuse one chassis per vehicle. Only the changed material or accessory is cloned.
 const accessories=new Map()
 const coatings=[null,mat(0x262c35,.65,.28),mat(0xdcb16a,.73,.29),chrome]
-// `body` is set for the two Jeeps, whose parts sit elsewhere than on the Summit.
+// `body` is set for the two Jeeps, whose parts sit elsewhere.
 function accessory(parent,type,level,body){
  if(!level)return
  const key=[type,level,body].join(':')
@@ -441,7 +330,7 @@ function accessory(parent,type,level,body){
   }
   // Load bed behind the CJ-7's rear bench, or the Wrangler's roof cases.
   if(body&&type==='cargo'){g.scale.z=.64;g.position.z=cj?.99:.4}
-  // Both bumpers sit higher and closer in than the Summit's. The Wrangler's rear
+  // Both bumpers sit higher and closer in than on other trucks. The Wrangler's rear
   // one stays below the spare wheel.
   const shift=cj?{front:[.125,.13],rear:[.125,-.02]}[type]:jlu?{front:[.13,.15],rear:[-.06,-.22]}[type]:null
   if(shift)for(const o of g.children){o.position.y+=shift[0];o.position.z+=shift[1]}
@@ -539,6 +428,7 @@ function magWheel(){
  disc(w,seal,0,0,8.32,1.86,.3,6)
  return bake(w)
 }
+const liner=mat(0x101014,0,.9)
 function pickup(b,model,paint,lamp){
  const p=group(b);p.scale.setScalar(model.mm)
  const amber=mat(0xee6818,.3,.22),bright=mat(0xe7ebf0,.72,.19),liner=mat(0x1c2127,.12,.71)
@@ -649,7 +539,7 @@ function pickup(b,model,paint,lamp){
  box(p,trim,0,30.8,83,6.2,3.6,2.4,.5)
  box(p,seal,0,31,84.25,3.4,2.5,.5)
 }
-const builders={expedition,jeep:buildJeep,wrangler:buildWrangler,k10:pickup}
+const builders={jeep:buildJeep,wrangler:buildWrangler,k10:pickup}
 const presets=new Map()
 export function buildVehicle(scene,config,color=config.color){
  if(config.body==='racer')return apex(scene,config)
@@ -687,7 +577,7 @@ export function buildVehicle(scene,config,color=config.color){
   if(o.material===preset.lamp)o.material=lamp
  })
  p.add(b);b.position.y=model.offset
- const whip=model.body==='k10'?rcAntenna(p,-27.8*model.mm,27*model.mm,74*model.mm,paint):model.body==='jeep'?rcAntenna(p,-27.6*model.mm,model.offset+50*model.mm,74.6*model.mm,paint):model.body==='wrangler'?rcAntenna(p,27.2*model.mm,model.offset+41*model.mm,-37*model.mm,paint):rcAntenna(p,-.669,model.offset+.52,1.43,paint)
+ const whip=model.body==='k10'?rcAntenna(p,-27.8*model.mm,27*model.mm,74*model.mm,paint):model.body==='jeep'?rcAntenna(p,-27.6*model.mm,model.offset+50*model.mm,74.6*model.mm,paint):rcAntenna(p,27.2*model.mm,model.offset+41*model.mm,-37*model.mm,paint)
  for(const [x,z] of model.corners){
   const mount=group(p,x,0,z),tire=group(mount)
   wheel(tire,model).rotation.y=Math.sign(x)*PI/2

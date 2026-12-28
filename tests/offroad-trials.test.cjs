@@ -12,6 +12,8 @@ const follow=source.slice(source.indexOf('export function follow'),source.indexO
  const page=await b.newPage({viewport:{width:1280,height:720}})
  page.setDefaultTimeout(60000)
  const errors=[]
+ // A steady crawler, so that the pilot's clean run stays clean.
+ await page.addInitScript(()=>{localStorage.rig??='cj5-1976'})
  page.on('pageerror',e=>{errors.push(e.message);console.log(e.stack)})
  await page.route('**/game.js',async r=>{
    const response=await r.fetch()

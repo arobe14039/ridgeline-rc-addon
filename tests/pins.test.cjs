@@ -50,16 +50,16 @@ window.shoot=()=>{window.draw=true;frame(last+20);window.draw=false;return gl.do
  const course=async i=>{await page.evaluate(i=>requestCourse(i),i);await page.waitForFunction(i=>tick(1)===i,i);await page.evaluate(()=>tick(30))}
  // A truck can enter offroad trials and circuits, a road car circuits only, the
  // plane its rings. The helicopter sees everything on the ground.
- for(const [vehicle,index] of [['truck',0],['road car',3],['plane',5]]){
+ for(const [vehicle,index] of [['truck',13],['road car',3],['plane',5]]){
    await page.evaluate(i=>pick(i),index)
    assert.deepEqual(await around(page,0,0),await page.evaluate(()=>usable()),vehicle)
  }
- await page.evaluate(()=>pick(0))
+ await page.evaluate(()=>pick(13))
  const ground=await page.evaluate(()=>usable())
  await page.evaluate(()=>pick(2))
  assert.deepEqual(await around(page,0,0),ground)
  await shot(page,'kitchen-helicopter')
- await page.evaluate(()=>{pick(0);aim('babel')})
+ await page.evaluate(()=>{pick(13);aim('babel')})
  assert.ok((await names(page)).includes('Tower of Books'))
  await shot(page,'kitchen')
  // Gone for the whole challenge, before the clock starts too, and back after.

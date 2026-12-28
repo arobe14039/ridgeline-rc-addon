@@ -1,5 +1,6 @@
 // What a tire is rolling on, for the sound of it. Grip lives with each course.
 import {rallyRoad} from './rally.js'
+import {nearCopper,onBridge} from './basin.js'
 import {deckAt,floorAt,rug,blanket,bed,beanBag,pillow} from './playroom.js'
 import {offroadSurface,south} from './offroad.js'
 import {table,tableSurface} from './pizzeria.js'
@@ -10,7 +11,7 @@ const {abs,max,hypot}=Math
 const inside=(o,x,z)=>abs(x-o.x)<o.w/2&&abs(z-o.z)<o.d/2
 const courses=[
  (x,z,y,height)=>{
-   if(rallyRoad(x,z))return 'dirt'
+   if(rallyRoad(x,z)||nearCopper(x,z))return onBridge(x,z,y)?'wood':'dirt'
    // Sand lies in the wash. Steep faces are bare sandstone.
    const e=.5,slope=hypot(height(x+e,z)-height(x-e,z),height(x,z+e)-height(x,z-e))/(2*e)
    return slope>.45?'stone':'dirt'

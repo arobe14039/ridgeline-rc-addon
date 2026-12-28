@@ -63,7 +63,7 @@ test('whatever steers down the middle goes round the toaster',()=>{
    if(d>toaster.from-1&&d<toaster.to)assert.ok(abs(side)>toaster.half+.5,'the mouse hits it at '+d)
  }
  // A car that has finished is driven on by the game.
- for(const id of ['gymkhana-sti','summit-01']){
+ for(const id of ['gymkhana-sti','tall-order']){
    const vehicle=vehicles.find(v=>v.id===id),car=new (driverOf(vehicle))(height,raceTune(tune(vehicle,[]))),tracker=new Tracker(track),spot=beside(100)
    car.reset(spot.x,spot.z,spot.turn);let past=false
    for(let i=0;i<40/STEP&&!past;i++){const c=racingLine(track,car,tracker,.6);car.step(c.gas,c.steering,c.brake,false);kitchen.rails(car,STEP)
@@ -75,7 +75,7 @@ test('whatever steers down the middle goes round the toaster',()=>{
 
 test('every car jumps off the board into the sink and lands on the road, slow or boosted',()=>{
  const [from,lip]=kitchen.ramps[0],side=2
- for(const [id,pace] of [['apex-27',12],['apex-27',24],['gymkhana-sti',18],['summit-01',11],['kdx200-1987',16],['skitter-8',19],['clay-comet',18],['tall-order',12],['cragjack',12],['dust-baron',12]]){
+ for(const [id,pace] of [['apex-27',12],['apex-27',24],['gymkhana-sti',18],['kdx200-1987',16],['skitter-8',19],['clay-comet',18],['tall-order',12],['cragjack',12],['dust-baron',12]]){
    const vehicle=vehicles.find(v=>v.id===id),car=new (driverOf(vehicle))(height,raceTune(tune(vehicle,[]))),spot=beside(from-6,side),kart=createKart()
    kart.set(COURSE,true);car.reset(spot.x,spot.z,spot.turn);car.v.set(-sin(spot.turn)*pace,0,-cos(spot.turn)*pace)
    let air=0,most=0,top=0
@@ -94,22 +94,25 @@ test('every car jumps off the board into the sink and lands on the road, slow or
 })
 
 test('the way across the hob is open, joins the lap at both ends and counts as part of it',()=>{
- const [cut]=kitchen.cuts,ride=(id,{boost=false,pace=17}={})=>{
+ const [cut]=kitchen.cuts,ride=(id,{boost=false,pace=17,player=false}={})=>{
    const vehicle=vehicles.find(v=>v.id===id),car=new (driverOf(vehicle))(height,raceTune(tune(vehicle,[]))),kart=createKart(),spot=beside(cut.from-14,-2),tracker=new Tracker(track)
-   kart.set(COURSE,true);car.reset(spot.x,spot.z,spot.turn);car.v.set(-sin(spot.turn)*pace,0,-cos(spot.turn)*pace)
+   kart.set(COURSE,!player);car.reset(spot.x,spot.z,spot.turn);car.v.set(-sin(spot.turn)*pace,0,-cos(spot.turn)*pace)
    let t=0,last=0,back=0,used=false
    for(;t<14;t+=STEP){
      let near=0,best=1e9;cut.path.forEach((p,i)=>{const d=hypot(p.x-car.p.x,p.z-car.p.z);if(d<best){best=d;near=i}})
      const p=tracker.find(car.p),end=near>cut.path.length-10,q=end?beside(p.distance+9,-3):cut.path[min(cut.path.length-1,near+16)],a=Math.atan2(car.p.x-q.x,car.p.z-q.z)-car.yaw
      if(boost&&!used&&p.distance>cut.from-6){used=true;kart.boost(1.6,1)}
-     car.power=car.hold=1;kart.before(car);car.step(1,max(-1,min(1,2.2*Math.atan2(sin(a),cos(a)))),false,false);kitchen.rails(car,STEP);kart.after(car,STEP,{c:{gas:1}})
+     const c=kart.controls(car,{gas:1,steering:max(-1,min(1,2.2*Math.atan2(sin(a),cos(a))))},false)
+     car.power=car.hold=1;kart.before(car);car.step(c.gas,c.steering,false,false);kitchen.rails(car,STEP);kart.after(car,STEP,{c})
      back=max(back,last-p.distance);last=p.distance
      assert.ok(tracker.off<max(p.left,p.right)+1.5,id+' counts as off the road at '+p.distance)
      if(p.distance>cut.to+6)break
    }
    assert.ok(back<8,id+' falls back by '+back);assert.ok(t<13,id+' gets through');return t
  }
- for(const id of ['gymkhana-sti','apex-27','summit-01','cragjack','skitter-8']){const slow=ride(id),quick=ride(id,{boost:true});assert.ok(slow>quick+1,`${id}: ${slow} without a boost, ${quick} with one`)}
+ for(const id of ['gymkhana-sti','apex-27','cragjack','skitter-8']){const slow=ride(id),quick=ride(id,{boost:true});assert.ok(slow>quick+1,`${id}: ${slow} without a boost, ${quick} with one`)}
+ // The help at the edge of the road lets a player in, and does not push about on it.
+ for(const boost of [false,true])for(const id of ['gymkhana-sti','tall-order']){const own=ride(id,{boost,player:true}),other=ride(id,{boost});assert.ok(abs(own-other)<.45,`${id}: a player needs ${own}, a computer driver ${other}`)}
  // Smooth from the lap onto it, everywhere.
  for(const p of cut.path)for(const o of [-2.5,0,2.5]){const h=d=>height(p.x-p.dz*o+p.dx*d,p.z+p.dx*o+p.dz*d);assert.ok(abs(h(.8)-h(0))<.4,'step at '+p.s)}
  // Every gate it runs past can be crossed on it, and the barrier is left out only there.

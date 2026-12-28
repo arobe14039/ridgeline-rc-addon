@@ -2,7 +2,6 @@
 // owner to take to a lawyer. It is not legal advice.
 const levels={ask:'Get permission first',check:'Check first',own:'Looks fine'}
 module.exports={levels,rights:{
- 'vehicle:summit-01':['check','Our own design, but Traxxas sells an RC truck called Summit. Pick another name before selling it.'],
  'vehicle:cj5-1976':['ask','Copies a Jeep (Stellantis) as made by Axial (Horizon Hobby), with Jeep, Renegade and GenRight markings.'],
  'vehicle:kestrel-h1':['own','Our own helicopter, name and markings.'],
  'vehicle:apex-27':['own','Our own race car and name.'],
