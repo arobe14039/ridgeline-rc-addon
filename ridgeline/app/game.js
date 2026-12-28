@@ -1925,7 +1925,8 @@ let hinted=0,bumpAt=0,parade=0,sentLook='0,0,0'
 // On the podium a car is parked, whatever it still does on the road: straight front
 // wheels that stand still, an upright body and springs under its own weight.
 function standStill(rig,body,spin){
- rig.halt??=spin
+ // A copy: the wheels of other cars go on turning in their list, see easeParts.
+ rig.halt??=Array.isArray(spin)?spin.slice():spin
  const {droop,spring}=rig.model;pose(rig,body.p,body.q,0,rig.halt,Array(4).fill(droop-9.81/(4*spring)))
  settle(rig,{roll:0,whip:[0,0]})
 }
