@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.140.0
+
+**New test gear on the Proving Ground.**
+
+- A quarter pipe of bent plywood along the south edge. Take a run, go up, come back down or land on the deck behind the edge.
+- A speed board at the end of the Brake lane. It shows your speed as you come up, holds your speed over the line, and tells how far you needed to stop.
+- A washboard of 16 rods, each thicker than the last, to see what your suspension does.
+- A carton to drive through, with lights inside, and seven cones behind it for a slalom.
+- Stacks of tires, a pyramid of paint pots, a pile of foam blocks and three balls. All of them move when you hit them.
+- The new tests have their own starts in the game menu and are on the map.
+
 ## 1.139.0
 
 **More to play with in the Playroom.**

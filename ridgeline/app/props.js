@@ -103,14 +103,14 @@ const rally=[]
 }
 // The Proving Ground: cones to weave through, stacks of tires, a pyramid of small
 // paint pots, a pile of foam blocks and three balls.
-const garage=[
+const bench=[
  ...slalom.map(([x,z])=>cone(x,z,1.5,'bigcone')),
  ...[[-57,-56.5],[-56.6,54],[-52.8,55.6],[10.6,56],[50.4,56.8],[57.4,-57]].flatMap(([x,z],s)=>Array.from({length:4-s%2},(_,k)=>({kind:'slick',x,z,lift:.46+k*.92,tint:(s+k)%4?0:1,turn:k*1.3,mass:.2,core:.9,friction:.9,shapes:[['cylinder',[.45,1.25],[0,0,0]]]}))),
  ...[3,2,1].flatMap((n,k)=>Array.from({length:n},(_,i)=>({kind:'pot',x:43.6+(i-(n-1)/2)*1.72,z:0,lift:k*1.42,tint:(i+k*2)%4,turn:i+k,mass:.14,core:.5,friction:.6,shapes:[['cylinder',[.7,.8],[0,.71,0]]]}))),
  ...[3,2,1].flatMap((n,k)=>Array.from({length:n},(_,i)=>({kind:'foam',x:-35+(i-(n-1)/2)*2.3,z:20,lift:1.05+k*2.1,tint:(i*2+k)%4,turn:(i-k)*.06,mass:.1,core:.9,friction:.9,shapes:[['box',[1.05,1.05,1.05],[0,0,0]]]}))),
  ...[[-1.6,24],[.8,27.4],[-4,29]].map(([x,z],i)=>({kind:'ball',x,z,lift:1,tint:i,mass:.1,core:.6,friction:.5,shapes:[['sphere',[1],[0,0,0]]]}))
 ]
-export const debris=[rally,kitchen,playroom,garage,yardDebris,...raceCourses.slice(5).map(c=>c.loose)]
+export const debris=[rally,kitchen,playroom,bench,yardDebris,...raceCourses.slice(5).map(c=>c.loose)]
 
 // ---- Fixed posts --------------------------------------------------------------
 // Trestle legs under one run of track: every tenth frame, both sides, wherever

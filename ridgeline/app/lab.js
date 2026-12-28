@@ -30,8 +30,8 @@ export const quarterTop=quarter.R-Math.sqrt(quarter.R**2-quarter.run**2)
 export const tunnel={x:56,z:42,half:3.2,wall:.35,long:12,h:5.2}
 export const cones=Array.from({length:7},(_,i)=>[56.5,26-i*6])
 // The board that shows the speed over the line and the way to a stop.
-export const board={x:14.9,z:-31,w:5,h:3,foot:1.7}
-export const labPosts=[-1.9,0,1.9].map(u=>[board.x+u,board.z,.28,board.foot+board.h])
+export const board={x:15,z:-22,w:5.7,h:3.45,foot:1.7}
+export const labPosts=[-2,0,2].map(u=>[board.x+u,board.z,.28,board.foot+board.h])
 const lid=createCovers([plank({x:tunnel.x,z:tunnel.z,w:2*(tunnel.half+tunnel.wall),d:tunnel.long,from:tunnel.h,thick:.3})])
 const south=(x,z,y,head)=>{
  const q=quarter
