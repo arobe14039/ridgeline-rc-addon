@@ -66,6 +66,7 @@ import {createRaceItems} from './raceitems.js'
 import {createKart} from './kart.js'
 import {events,eligible,clock,medalOf} from './trials.js'
 import {createApplause} from './applause.js'
+import {createTreasure} from './treasurescape.js'
 import {byCourse} from './stages.js'
 import {dressTrials} from './stagescape.js'
 import {createTouchWheel,createPedals} from './touch.js'
@@ -713,12 +714,14 @@ function startTrial(event=trials.event){
 const earned=event=>{const best=trials.best(event.id,sim.model.id);return best&&medalOf(event,best)}
 const eventName=event=>event.name+(event.offroad||event.ring?'':' time trial')
 const challenge=createChallenge(guest),pins=createPins(new V()),driverTags=createDrivers(new V())
+const treasure=createTreasure({sound,pulse:rumble.pulse,notify:text=>rescue.notify(text),ground:(x,z,y)=>terrainHeight(x,z,y)})
 // Ghost traffic, start-line prompts and pins for the course on screen.
 let boardsReady=null
 function openCourse(){
  if(run)return
  boardsReady=times.load(course)
  trials.roam(course,scene,terrainHeight)
+ treasure.open(course,scene,terrainHeight)
  challenge.set(events.filter(e=>e.course===course).map(event=>({...event.gates[0],title:eventName(event),
    accept:()=>startTrial(event),open:()=>eligible(event,sim.model.body)&&!sim.air,
    board:()=>times.board(event.id),
@@ -966,6 +969,7 @@ function restore(keys){
    teleport(slot)
  })
  times.renew()
+ treasure.load()
 }
 // The home screen: the way to the shop, and the courses for a new lobby.
 function lockCourses(){
@@ -1726,6 +1730,13 @@ function drawMap(){
  large.fillStyle='#ffffffd0'
  for(const r of runways[course]){large.save();large.translate(360+r.x/unit,360+(r.z-mapZ)/unit);large.rotate(-r.a);large.fillRect(-RUNWAY.width/4/unit,-RUNWAY.length/2/unit,RUNWAY.width/2/unit,RUNWAY.length/unit);large.restore()}
  for(const {course:c,gates:[g]} of events)if(c===course)marker(large,360+g.x/unit,360+(g.z-mapZ)/unit,'#ff893e',5*dot)
+ for(const nut of treasure.marks){
+  const u=360+nut.x/unit,v=360+(nut.z-mapZ)/unit
+  if(nut.found)marker(large,u,v,'#ffc933',4.4*dot)
+  else{large.beginPath();large.arc(u,v,7*dot,0,7);large.lineWidth=2.4*dot;large.strokeStyle='#ffc933';large.setLineDash([3.4*dot,2.6*dot]);large.stroke();large.setLineDash([])}
+ }
+ $('nutCount').textContent=treasure.count+' of '+treasure.total
+ $('nutKey').hidden=!treasure.total
  vehicleArrow(large,360+x/unit,360+(z-mapZ)/unit,-a,dot)
 }
 function toggleMap(){
@@ -2237,6 +2248,7 @@ function frame(now){
  }
  if(driven<12&&speed>1&&!touring&&!panel.open&&(driven+=dt)>=12)document.body.classList.add('settled')
  trials.draw(sim,dt,cam,race?racing.hoops:null)
+ treasure.update(dt,sim.p,!run&&!race&&!touring&&!joining&&!home.active&&!trials.active,car.fly?.7:0)
  challenge.update(sim.p,!run&&!race&&!touring&&!joining&&!trials.active&&selection!==HELI&&!rescue.attached&&!panel.open&&!atlas.open)
  $('labHud').hidden=course!==3||car.fly||panel.open||atlas.open
  // Set, not eased: easing can never leave a position that is not a number, and
