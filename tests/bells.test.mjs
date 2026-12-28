@@ -44,7 +44,7 @@ for(const model of fleet)test(model.id+' climbs to every bell',()=>{
 
 test('each bell counts once, all five play together and then start over',()=>{
  const rung=[],counts=[];let done=0
- const game=createBells({height,ring:b=>rung.push(b.note),rang:n=>counts.push(n),all:()=>done++})
+ const game=createBells({height,ring:b=>rung.push(b.note),rang:(n,b)=>{assert.ok(b.x!==undefined,'says which bell');counts.push(n)},all:b=>{assert.ok(b.x!==undefined);done++}})
  const at=b=>[{p:{x:b.x,y:b.y+.6,z:b.z}}],away=[{p:{x:0,y:0,z:0}}],wait=(s,m)=>{for(let t=0;t<s;t+=1/60)game.update(1/60,m)}
  for(const b of game.bells.slice(0,4)){wait(1,at(b));wait(1,away)}
  assert.deepEqual(counts,[1,2,3,4]);assert.equal(rung.length,4,'no second ring while standing there')
