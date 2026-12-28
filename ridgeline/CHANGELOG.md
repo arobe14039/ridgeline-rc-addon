@@ -1,12 +1,46 @@
 # Changelog
 
-## 1.148.0
+## 1.152.0
 
 **Golden nuts to find, a floor piano and sounds all around.**
 
 - Ten golden nuts are hidden on each of the five free roam maps: under the stone arch, in the blanket fort, behind a garden gnome, at the bottom of the sink. Drive through one to keep it. The map counts what you found, and circles the last three once you have seven. An account carries them to your other devices.
 - A floor piano in the Playroom. Every wheel plays the key it rolls over. Follow the gold key to play one of four songs, and the piano plays it back for you.
 - Red Rock Pass, the Playroom and the Proving Ground have sounds of their own: water at the spring, the campfire, insects in the heat, marbles, a music box, the wooden train and a radio on the workbench. Each comes from the side it is on.
+
+## 1.151.0
+
+**Everything in the Backyard is solid now.**
+
+- The hand truck, tree roots, split logs, plant pots, compost bags, bin lid, chair feet and chalkboard stop your truck or carry it. Before, you could drive through parts of them.
+- When you drive into a bush or behind pumpkin leaves, the leaves thin out so that you can still see your truck. This works on every map with bushes.
+
+## 1.150.0
+
+- Flour behaves like flour in the Kitchen: it puffs up behind your wheels, keeps your tracks for a minute, powders your truck, and your tires leave white prints on the worktop until they are clean.
+
+## 1.149.0
+
+**Offroad trials that build up.**
+
+- Sink or Swim, Tower of Books and Devil's Ladder no longer open with one of their hardest obstacles. Each starts with a warm-up and gets harder from there. Best times start over in these three.
+- Tower of Books: a mixing bowl no longer blocks the camera at the start.
+- The camera was checked against everything drawn in all twelve trials, on a whole run and after a restart at every checkpoint. Nothing else is in the way.
+
+## 1.148.0
+
+**Every car can win the cup.**
+
+- Speed Cup cars are now about equally fast in good hands. The KDX200 used to lose two seconds a lap. Easy computer drivers, free roam and time trials are as before.
+- Between two races the points count up and the drivers overtake each other in the standings, with arrows for places won and lost.
+- While you wait at the finish, the list shows how far behind the winner each driver came in.
+
+## 1.147.1
+
+**A net behind the quarter pipe.**
+
+- Whoever takes the Proving Ground's quarter pipe too fast lands in a net and drops back onto the deck. Before, the car flew over the barrier and was sent back to an earlier place.
+- Balls, cones and other loose things no longer sink into thick objects such as cans and buckets.
 
 ## 1.147.0
 

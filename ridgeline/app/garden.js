@@ -5,8 +5,8 @@ import {doormat,badge} from './tirehump.js'
 import {patch,pumpkin,peel} from './pumpkins.js'
 import {density} from './weather.js'
 import {fence,trees,steps,hoops,hoopHalf,bannerPosts,sprinkler,gnomes,scenery,shrubs,creepers,
- relief,soil,stackAt,hill,patio,pool,windmills,washPost,block,pumpkins,pumpkinVines,pumpkinLeaves} from './yard.js'
-import {drawDebris} from './debris.js'
+ relief,soil,stackAt,hill,patio,pool,windmills,washPost,block,splits,rootAt,pumpkins,pumpkinVines,pumpkinLeaves} from './yard.js'
+import {drawDebris,seeThrough} from './debris.js'
 import {finds} from './finds.js'
 import {whenScanned,stand,parts,loose,leafy,peak,breeze} from './scans.js'
 import {insects,airClock} from './clutter.js'
@@ -105,9 +105,9 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
    for(let i=0;i<p.count;i++){
      // Rows crowd towards the roots, which run out along the ground.
      const v=(p.getY(i)+.5)**2,y=v*62-1,a=Math.atan2(p.getZ(i),p.getX(i)),down=Math.exp(-max(0,y)/2.6)
-     const root=max(0,cos(a*5+x+.5*sin(a*2)))**3,ridge=abs(sin(a*21+1.6*sin(y*.42+a*3)+.7*sin(y*1.3)))
-     const R=r*(1-.2*v)*(1+.05*sin(a*3+y*.16))+down*r*(.16+.75*root)+.34*ridge*(1-.6*down)-.1+.1*sin(a*47+y*2.3)
-     p.setXYZ(i,cos(a)*R,y,sin(a)*R);uv.setXY(i,i%121/120*6,(y-down*r*(.16+.75*root))/7.4)
+     const spread=rootAt(x,a),ridge=abs(sin(a*21+1.6*sin(y*.42+a*3)+.7*sin(y*1.3)))
+     const R=r*(1-.2*v)*(1+.05*sin(a*3+y*.16))+down*r*spread+.34*ridge*(1-.6*down)-.1+.1*sin(a*47+y*2.3)
+     p.setXYZ(i,cos(a)*R,y,sin(a)*R);uv.setXY(i,i%121/120*6,(y-down*r*spread)/7.4)
    }
    // The bark closes without a seam.
    g.computeVertexNormals();for(let i=0;i<p.count;i+=121){const N=g.attributes.normal,m=k=>(N.getComponent(i,k)+N.getComponent(i+120,k))/2,n=[m(0),m(1),m(2)];N.setXYZ(i,...n);N.setXYZ(i+120,...n)}
@@ -169,7 +169,7 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
      }
    }
    for(const [a,b] of stems)rod(bark,a,b,.17,.13,5)
-   const core=new T.InstancedMesh(heart.geometry,mat(0x33451f,{roughness:1,envMapIntensity:.4}),hearts.length);hearts.forEach((m,i)=>core.setMatrixAt(i,m));core.castShadow=core.receiveShadow=true;scene.add(core)
+   const core=new T.InstancedMesh(heart.geometry,seeThrough(mat(0x33451f,{roughness:1,envMapIntensity:.4,side:T.DoubleSide}),true),hearts.length);hearts.forEach((m,i)=>core.setMatrixAt(i,m));core.castShadow=core.receiveShadow=true;scene.add(core)
    // One mesh a quarter, so half of them are out of view.
    const own=leafy(mat(0xffffff,{map:image('scan-sprig.webp'),alphaTest:.45,roughness:.6,envMapIntensity:.5,side:T.DoubleSide}),.5)
    const quarters=[[],[],[],[]];for(const l of leaves){const e=l[0].elements;quarters[(abs(e[12])>abs(e[14])?1:0)*2+(e[abs(e[12])>abs(e[14])?12:14]>0?1:0)].push(l)}
@@ -185,7 +185,7 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
    g.computeVertexNormals();add(g,bark,x,y+h/2-.5,z)
    const top=new T.CircleGeometry(r+.02,48).rotateX(-PI/2);add(top,looks.cut,x,y+h,z,0,1)
    // Split logs lie beside it.
-   for(const [u,v,a,l,tip] of [[-6.6,1.2,.5,5.6,2.5],[-7.6,4.4,.9,5,.1],[-5.4,6.8,2.4,5.4,2.1]]){
+   for(const [u,v,a,l,tip] of splits){
      const Y=relief(x+u,z+v)+(tip>1?.75:.02),lay=(g,m)=>add(g,m,x+u,Y,z+v,tip,a)
      const q=new T.CylinderGeometry(1.25,1.25,l,18,1,true,0,PI),uv=q.attributes.uv;for(let i=0;i<uv.count;i++)uv.setY(i,uv.getY(i)*l/7.4)
      lay(q.rotateZ(PI/2),bark);lay(saw(new T.PlaneGeometry(l,2.5).rotateX(PI/2),l,.01,2.5),handle)

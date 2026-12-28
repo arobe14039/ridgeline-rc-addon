@@ -1,7 +1,7 @@
 // Things on the courses that are not part of the ground: posts that stop a
 // vehicle, markers that bend, and loose objects that get knocked about.
 // Data and contact maths only. debris.js moves and draws the loose ones.
-import {giants as workbench,cones as slalom,labPosts} from './lab.js'
+import {giants as workbench,cones as slalom,labPosts,net} from './lab.js'
 import {runSpans,lodgers,garage} from './playthings.js'
 import {archPosts} from './landmarks.js'
 import {noseOf,tailOf} from './tuning.js'
@@ -269,6 +269,11 @@ export function fence(rig,top,halfX,halfZ=halfX){
  return hard
 }
 const CELL=8
+// The same with the net on the Proving Ground, which stops everything but aircraft.
+export const border=(rig,course,flies)=>{
+ const [top,...sides]=edges[course],{x,z}=rig.p
+ return fence(rig,course===3&&!flies&&z>50&&x>net.x0&&x<net.x1?net.top:top,...sides)
+}
 // The barrier, the fence and the walls of the courses that have one: top, sizes.
 export const edges=[null,null,[wallHeight,roomWidth/2-.7,roomDepth/2-.7],[1.4,62.3],[38,yardFence-.3]]
 export function solidField(list){
