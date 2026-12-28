@@ -11,6 +11,13 @@
 - The bear on the bed, the headboard, the marble run and the board of the floor piano now stop you exactly where you see them.
 - The open slot behind the drawers in the corner of the room is closed, and knobs, jars and plant pots are properly round.
 
+## 1.196.1
+
+**Getting ready for larger maps.** Nothing changes in the game yet.
+
+- The map can be drawn for a course that reaches further to one side than to the other.
+- Course edges can be uneven, and a course can have solid walls inside with gaps to drive through.
+
 ## 1.196.0
 
 **Livelier vehicles everywhere**
