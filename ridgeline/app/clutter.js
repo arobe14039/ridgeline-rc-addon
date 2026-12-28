@@ -45,7 +45,7 @@ const picnic=[
 ]
 export const clutter=[
  // Behind Pantry Pass, along the back of the old counter.
- ['soda',29,-49.4,.12],['cola',42,-49.2,-.1],['soup',-2,-49.5,.4],['soup',-.2,-51.2,2.1],['tuna',-2.4,-52,1],['tuna',-2.4,-52,2.2,.96],
+ ['soda',29,-49.4,.12],['cola',42,-49.2,-.1],['soup',-2,-49.5,.4],['soup',-.2,-51.2,2.1],['tuna',-3.9,-52,1],['tuna',-3.9,-52,2.2,.96],
  ['cocoamix',10,-49,.5],['meat',10.4,-52,.2],['mustard',-14,-51.6,2.7],['sugar',-24.4,-51,.8],
  // Between the pantry shelves and the paper hills.
  ['instant',-9.6,-21.2,.5],['sprinkles',-6.4,-22.4,.2],['pencilcase',23.4,-14.6,1.3],['cup',10.4,-22.6,2.4],['dipper',12.8,-21.6,1.2,0,1],

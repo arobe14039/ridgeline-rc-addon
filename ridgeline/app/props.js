@@ -292,7 +292,7 @@ export function solidField(list){
      const hit=overlap(rig,o.x,o.z,o.r,o.y0,o.y1)
      if(!hit)return
      rig.p.x+=hit.nx*hit.depth;rig.p.z+=hit.nz*hit.depth
-     hard=max(hard,strike(rig,hit))
+     hard=max(hard,strike(rig,hit,o.mass,.18,o.vx,o.vz))
    }
    near(rig.p.x,rig.p.z)?.forEach(test)
    moving?.forEach(test)
