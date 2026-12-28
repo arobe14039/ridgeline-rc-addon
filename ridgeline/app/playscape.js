@@ -17,6 +17,7 @@ import {trafficCone} from './pantry.js'
 import {trackKit,curve} from './trackkit.js'
 import {roomWidth,roomDepth} from './playroom.js'
 import {jackBox,brickCrane,carousel} from './playprops.js'
+import {pianoRun,space,party,chalk} from './playshow.js'
 import {layout,sections,tower,fort,books,stunt,bed} from './playprix.js'
 const {abs,min,max,sin,cos,hypot,PI,floor,round,atan2,exp}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),ease=x=>clamp(x)**2*(3-2*clamp(x))
@@ -73,7 +74,7 @@ export function* toyboxSteps(loose){
  const painted=mat(0xffffff,{roughness:.6,map:paint(1024,1024,(c,w,h)=>{
    // Floorboards somebody was allowed to paint: across the road, two blues, worn edges.
    for(let i=0;i<8;i++){
-     const y=i*h/8,b=h/8,k=rand()*7;c.save();c.beginPath();c.rect(0,y,w,b);c.clip();c.fillStyle=['#d9b27c','#cfa56c','#e0bb88','#c99f68'][i%4];c.fillRect(0,y,w,b)
+     const y=i*h/8,b=h/8,k=rand()*7;c.save();c.beginPath();c.rect(0,y,w,b);c.clip();c.fillStyle=['#b98a54','#ad7d48','#c29560','#a57643'][i%4];c.fillRect(0,y,w,b)
      for(let j=0;j<6;j++){const v=y+(j+.5)*b/6;c.strokeStyle=j%2?'#8a5a2a30':'#fff0d038';c.lineWidth=4+rand()*6;c.beginPath();for(let x=-8;x<=w+8;x+=12)c.lineTo(x,v+7*sin(x*2*PI/w+k+j*.4));c.stroke()}
      c.restore();c.fillStyle='#7a4c2490';c.fillRect(0,y-3,w,6)
    }
@@ -112,16 +113,16 @@ export function* toyboxSteps(loose){
    for(let i=0;i<8;i++)for(let j=0;j<8;j++){const x=(i+.5)*q,y=(j+.5)*q;c.fillStyle='#1f573058';c.beginPath();c.arc(x+7,y+9,q*.32,0,7);c.fill();c.fillStyle='#58ab66';c.beginPath();c.arc(x,y,q*.3,0,7);c.fill();c.fillStyle='#74c07c70';c.beginPath();c.arc(x-3,y-4,q*.22,0,7);c.fill()}
    c.fillStyle='#24603650';c.fillRect(0,0,w,5);c.fillRect(0,0,5,h)
  })})
- const foam=mat(0xffffff,{roughness:.9,map:paint(1024,1024,(c,w,h)=>{
-   const q=w/2,colors=['#e0a03a','#4c8fa0','#d9694a','#7aa860'],tab=(x,y,a,color)=>{c.save();c.translate(x,y);c.rotate(a);c.fillStyle='#3a1c2030';c.beginPath();c.arc(5,-30,40,0,7);c.fill();c.fillStyle=color;c.beginPath();c.arc(0,-32,38,0,7);c.fill();c.fillRect(-24,-14,48,22);c.restore()}
-   for(let i=0;i<2;i++)for(let j=0;j<2;j++){c.fillStyle=colors[i+j*2];c.fillRect(i*q,j*q,q,q);const g=c.createLinearGradient(i*q,j*q,i*q+q,j*q+q);g.addColorStop(0,'#ffffff22');g.addColorStop(1,'#30102022');c.fillStyle=g;c.fillRect(i*q,j*q,q,q)}
-   for(let i=0;i<=2;i++)for(let j=0;j<2;j++)for(let k=0;k<4;k++)tab(i*q,(j+(k+.5)/4)*q,k%2?PI/2:-PI/2,colors[(k%2?(i+1)%2:i%2)+j*2])
-   for(let j=0;j<=2;j++)for(let i=0;i<2;i++)for(let k=0;k<4;k++)tab((i+(k+.5)/4)*q,j*q,k%2?0:PI,colors[i+(k%2?j%2:(j+1)%2)*2])
+ // Outer space, in poster paint, for the road through the fort.
+ const cosmos=mat(0xffffff,{roughness:.85,map:paint(1024,1024,(c,w,h)=>{
+   c.fillStyle='#5264b4';c.fillRect(0,0,w,h)
+   for(let i=0;i<18;i++){const x=rand()*w,y=rand()*h,r=110+rand()*190,k=['#6677c8','#6f55b0','#43539c','#4f8fbc'][i%4];for(const X of [x-w,x,x+w])for(const Y of [y-h,y,y+h]){const g=c.createRadialGradient(X,Y,0,X,Y,r);g.addColorStop(0,k+'90');g.addColorStop(1,k+'00');c.fillStyle=g;c.fillRect(X-r,Y-r,2*r,2*r)}}
+   for(let i=0;i<16;i++){const x=50+rand()*(w-100),y=50+rand()*(h-100),r=10+rand()*20,a=rand()*7;c.fillStyle=['#f6e6a8','#dfe8ff','#f4c27a'][i%3];c.beginPath();for(let k=0;k<10;k++){const q=a+k*PI/5,s=k%2?r*.45:r;c.lineTo(x+s*sin(q),y-s*cos(q))}c.fill()}
  })})
- const surfaces={rug:rugRoad,planks:painted,quilt,orange:plastic,card:kraft,brick:plate,foam}
- const uvs={rug:(o,d)=>[o/16,d/16],planks:(o,d)=>[o/30,d/22],quilt:(o,d)=>[o/26,d/26],orange:(o,d,t)=>[t,d/16],card:(o,d)=>[o/24,d/24],brick:(o,d)=>[o/10,d/10],foam:(o,d)=>[o/20,d/20]}
+ const surfaces={rug:rugRoad,planks:painted,quilt,orange:plastic,card:cosmos,brick:plate}
+ const uvs={rug:(o,d)=>[o/16,d/16],planks:(o,d)=>[o/30,d/22],quilt:(o,d)=>[o/26,d/26],orange:(o,d,t)=>[t,d/16],card:(o,d)=>[o/29,d/29],brick:(o,d)=>[o/10,d/10]}
  const ends=sections.map((s,i)=>[s[0],sections[i+1]?.[0]??length,s[3]])
- for(const [d0,d1,kind] of ends)if(kind!=='books')show(strip(d0,d1,16,(p,t)=>{const o=(t*2-1)*(p.half+.1);return [o,road(p,o,.016)]},uvs[kind]),surfaces[kind])
+ for(const [d0,d1,kind] of ends)if(kind!=='books'&&kind!=='piano')show(strip(d0,d1,16,(p,t)=>{const o=(t*2-1)*(p.half+.1);return [o,road(p,o,.016)]},uvs[kind]),surfaces[kind])
  // The stairway: big flat books, each lying a little over the one before.
  {
    const [a,b]=[sections[2][0],sections[3][0]],count=round((b-a)/11.6),long=(b-a)/count
@@ -140,7 +141,7 @@ export function* toyboxSteps(loose){
    // Bands beside the road: green felt on the rug, plain wood elsewhere.
  }
  const felt=mat(0xffffff,{roughness:.95,map:paint(512,512,(c,w,h)=>{c.fillStyle='#6f9a4e';c.fillRect(0,0,w,h);for(let i=0;i<30;i++){c.fillStyle=i%2?'#7fab5838':'#5c86423a';c.beginPath();c.ellipse(rand()*w,rand()*h,40+rand()*70,20+rand()*40,rand()*3,0,7);c.fill()}cloth(c,w,h,16,.05)})})
- const verge={rug:felt,planks:lamplit(grain(mat(0xb87a48,{map:picture('oak.jpg'),roughness:.5}))),books:mat(0x9a4632,{roughness:.8}),quilt:mat(0x4a6ea6,{roughness:.95}),orange:mat(0xd9641c,{roughness:.36}),card:kraft,brick:mat(0x2f6fb4,{roughness:.4}),foam:mat(0x5a4a78,{roughness:.9})}
+ const verge={rug:felt,planks:lamplit(grain(mat(0xb87a48,{map:picture('oak.jpg'),roughness:.5}))),books:mat(0x9a4632,{roughness:.8}),quilt:mat(0x4a6ea6,{roughness:.95}),orange:mat(0xd9641c,{roughness:.36}),card:kraft,brick:mat(0x2f6fb4,{roughness:.4}),piano:mat(0xb23a2c,{roughness:.4})}
  for(const [d0,d1,kind] of ends)for(const s of [-1,1])show(strip(d0,d1,3,(p,t)=>{const k=s>0?t:1-t,o=s*(p.half+.05+k*(wallOf(p,s)-p.half+1.2));return [o,road(p,clamp(o,-p.left,p.right),.02+.14*sin(PI*min(1,k*1.4)))]},(o,d)=>[o/16,d/16]),verge[kind])
  // Edge lines: a white cord, stitched down.
  {
@@ -205,14 +206,24 @@ export function* toyboxSteps(loose){
  }
  flush()
  yield
- const {signal}=toys({scene,kit,timber,honey,blue,blueDark,kraft,quilt,plastic,moving,clock,larder,ground,shade,soft})
+ const {signal,keys,show:fun}=toys({scene,kit,timber,honey,blue,blueDark,kraft,quilt,plastic,moving,clock,larder,ground,shade,soft})
  flush()
  yield
  const cone=trafficCone({add,mat,paint,rand}),props=drawDebris(scene,loose,()=>piece(cone))
  allPlaced()
  const height=(x,z)=>layout.ground(x,z)
  height.grip=()=>1.06
- return {scene,height,solid:height,props,signal,items:[],loose:[],movers:[],update(dt,x=0,z=0){
+ // What answers when a car drives over it: [id, place round the lap].
+ const touch=(dt,cars,answer)=>{
+   for(const {id,own,p,model} of cars){
+     if(!model)continue
+     const s=near(p.x,p.z);if(!s)continue
+     const d=s.p.distance+s.along;fun.drive(id,d,!!own,answer)
+     if(p.y<s.p.lift+2)keys.drive(id,d+model.front,p.x,p.z,!!own,answer)
+   }
+   keys.update(dt);fun.update(dt)
+ }
+ return {scene,height,solid:height,props,touch,signal(go){signal(go);fun.go(!!go)},items:[],loose:[],movers:[],update(dt,x=0,z=0){
    const t=airClock()%3600
    clock.value=t
    follow(sun,x,z,18,34,-44)
@@ -229,6 +240,8 @@ function toys({scene,kit,timber,honey,blue,blueDark,kraft,quilt,plastic,moving,c
  const stand=(id,x,z,k,turn=0,tilt=0,y=ground(x,z))=>larder.stand(id,x,y,z,turn,[k,k,k],tilt)
  // Beside the road, only where there is room.
  const by=(d,s,out,r,build)=>{const {p}=beside(d),v=beside(d,s*((s>0?p.right:p.left)+out));if(free(v.x,v.z)<r)return false;claim(v.x,v.z,r+.6);build(v.x,ground(v.x,v.z),v.z,v.turn-s*PI/2,v);return true}
+ const keys=pianoRun({kit:{...kit,by},scene,moving,shade,timber,honey,brass}),fun=party({kit,scene,moving,tints})
+ chalk({kit})
  // ---- Landmarks outside the wide bends, seen over the hood all the way round
  by(130,1,14,9,(x,y,z,a)=>jackBox({kit,scene,larder,x,y,z,turn:a,moving,tints}))
  by(738,1,12.5,7,(x,y,z,a)=>brickCrane({scene,x,y,z,turn:a,moving,shade}))
@@ -294,12 +307,13 @@ function toys({scene,kit,timber,honey,blue,blueDark,kraft,quilt,plastic,moving,c
  // ---- The fort: cartons with windows cut in them, a roof, flags, fairy lights and ring towers
  {
    const wide=(p)=>max(p.left,p.right)+2,H=13.5,at=(d,o,y)=>{const v=beside(d,o);return [v.x,y,v.z]}
+   const windowOf=k=>{const shape=new T.Shape([[-4.8,0],[4.8,0],[4.8,H],[-4.8,H]].map(p=>new T.Vector2(...p))),hole=new T.Path();if(k%2)hole.absarc(0,7.6,2.3,0,2*PI);else{for(const [x,y] of [[-2,5.8],[2,5.8],[2,10],[-2,10]])hole.lineTo(x,y);hole.closePath()}shape.holes.push(hole);return shape}
+   space({kit,scene,moving,wide,H,windowOf})
    for(let d=fort.from,k=0;d<fort.to-1;d+=9.7,k++){
      const a=beside(d+4.85),w=wide(a.p),turn=a.turn
      for(const s of [-1,1]){
        // A wall with a window, seen from both sides, and flaps left open.
-       const v=beside(d+4.85,s*w);const shape=new T.Shape([[-4.8,0],[4.8,0],[4.8,H],[-4.8,H]].map(p=>new T.Vector2(...p))),hole=new T.Path();if(k%2){hole.absarc(0,7.6,2.3,0,2*PI);shape.holes.push(hole)}else{for(const [x,y] of [[-2,5.8],[2,5.8],[2,10],[-2,10]])hole.lineTo(x,y);hole.closePath();shape.holes.push(hole)}
-       const g=new T.ExtrudeGeometry(shape,{depth:.5,bevelEnabled:false,curveSegments:20}).translate(0,0,-.25),uv=g.attributes.uv,P=g.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,P.getX(i)/20+k*.31,P.getY(i)/20+.1);add(g,kraft,v.x,-.1,v.z,0,turn+PI/2);claim(v.x,v.z,5.4)
+       const v=beside(d+4.85,s*w);const g=new T.ExtrudeGeometry(windowOf(k),{depth:.5,bevelEnabled:false,curveSegments:20}).translate(0,0,-.25),uv=g.attributes.uv,P=g.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,P.getX(i)/20+k*.31,P.getY(i)/20+.1);add(g,kraft,v.x,-.1,v.z,0,turn+PI/2);claim(v.x,v.z,5.4)
        if(k%2===0){const f=beside(d+4.85,s*(w+1.1));box(kraft,f.x,9.6,f.z,.3,3,4,0,0,turn,s*.9)}
        const e=beside(d,s*w);box(blue,e.x,H/2,e.z,.72,H,.9,0,0,turn)
      }
@@ -308,7 +322,7 @@ function toys({scene,kit,timber,honey,blue,blueDark,kraft,quilt,plastic,moving,c
      // Battlements and a flag on every second one.
      for(const s of [-1,1]){for(const u of [-3,.2,3.4]){const e=beside(d+4.85+u,s*(w+.3));box(kraft,e.x,H+1.4,e.z,.5,2.2,2,0,0,turn)}}
    }
-   const front=beside(fort.from-.6),w=wide(front.p),name=mat(0xffffff,{roughness:.85,map:paint(1024,256,(c,W,h)=>{c.fillStyle='#c8955c';c.fillRect(0,0,W,h);c.strokeStyle='#2a6fd0';c.lineWidth=22;c.strokeRect(14,14,W-28,h-28);c.fillStyle='#8a2f22';c.textAlign='center';c.textBaseline='middle';c.font='800 170px B, sans-serif';c.save();c.translate(W/2,h/2+8);c.rotate(-.015);c.fillText('CARDBOARD FORT',0,0,W-110);c.restore()})})
+   const front=beside(fort.from-.6),w=wide(front.p),name=mat(0xffffff,{roughness:.85,map:paint(1024,256,(c,W,h)=>{c.fillStyle='#c8955c';c.fillRect(0,0,W,h);c.strokeStyle='#2a6fd0';c.lineWidth=22;c.strokeRect(14,14,W-28,h-28);c.fillStyle='#8a2f22';c.textAlign='center';c.textBaseline='middle';c.font='800 170px B, sans-serif';c.save();c.translate(W/2,h/2+8);c.rotate(-.015);c.fillText('SPACE FORT',0,0,W-110);c.restore()})})
    add(new T.PlaneGeometry(20,5),name,front.x,H+2.2,front.z,0,front.turn);box(kraft,front.x+front.dx*.2,H+2.2,front.z+front.dz*.2,20.4,5.4,.3,0,0,front.turn)
    // Two towers at the way in, with pointed paper hats.
    for(const [d,k] of [[fort.from-1,0],[fort.to+.6,1]])for(const s of [-1,1]){const v=beside(d,s*(wide(beside(d).p)+1.6));cylinder(kraft,v.x,9,v.z,2.6,18.2,22);for(const y of [4,12.4])cylinder(blue,v.x,y,v.z,2.66,.8,22);lathe(painted[(k*2+(s>0))%4],[[3.4,0],[3.2,.2],[0,6.4]],v.x,18,v.z,24);claim(v.x,v.z,4);lights.push([v.x+v.dx*(k?1:-1)*3,8.6,v.z+v.dz*(k?1:-1)*3,1])}
@@ -394,5 +408,5 @@ function toys({scene,kit,timber,honey,blue,blueDark,kraft,quilt,plastic,moving,c
  }
  for(const [x,y,z,s] of lights)lathe(mat(0xffc46a,{emissive:0xffa53a,emissiveIntensity:2.2,roughness:.4}),[[0,-.8],[.5,-.7],[.6,0],[.5,.6],[0,.7]],x,y,z,12)
  halos(scene,lights,{size:6,strength:.55})
- return {signal}
+ return {signal,keys,show:fun}
 }
