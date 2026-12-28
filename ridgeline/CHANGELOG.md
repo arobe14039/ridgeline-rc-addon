@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.181.0
+
+**Clear ramps**
+
+- A lantern stood in the middle of a cardboard ramp in the Backyard. It now stands beside it, and so do the branch, the spray can, the trowel and the lifeboat that lay before other ramps.
+- Every jump, ramp and marked road on every map and race track is now checked for things in the way before each release.
+
 ## 1.180.0
 
 **New toy cars, dinosaurs and a fairytale castle, solid exactly as you see them**

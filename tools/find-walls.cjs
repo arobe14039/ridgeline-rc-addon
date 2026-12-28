@@ -7,10 +7,9 @@
 // SMALLEST=0.25 is the gap that counts. OUT=file.json keeps the full list.
 // Each x,z,reach draws a map: # stopped far from anything drawn, | stopped at a drawn
 // surface, o drawn but driven through, + drawn, . free, blank not reached.
-const {chromium}=require('playwright'),fs=require('fs')
+const open=require('./course-page.cjs'),fs=require('fs')
 const course=+(process.argv[2]??2),smallest=+(process.env.SMALLEST??.25)
 const inPage=`
-window.tick=n=>{for(let i=0;i<n;i++)frame(last+1000/60)}
 window.walls=(smallest,STEP=.1,LOW=.12,TOP=1.8)=>{
  const stage=stages[course],scene=stage?.scene??desert,height=stage?stage.height:rockHeight,half=Math.ceil(Math.max(extent+4,edgeOf[course]??0,20))
  // Longer than wide courses: the drive starts anywhere, so the net covers both.
@@ -61,29 +60,11 @@ window.walls=(smallest,STEP=.1,LOW=.12,TOP=1.8)=>{
    else if(m===bc){const x=(bx+cx)/2,y=(by+cy)/2,z=(bz+cz_)/2;part(ax,ay,az,bx,by,bz,x,y,z);part(ax,ay,az,x,y,z,cx,cy,cz_)}
    else{const x=(ax+cx)/2,y=(ay+cy)/2,z=(az+cz_)/2;part(ax,ay,az,bx,by,bz,x,y,z);part(x,y,z,bx,by,bz,cx,cy,cz_)}
  }
- const cars=new Set([...rigs.values()].map(r=>r.rig.p)),v=new T.Vector3(),e=new T.Matrix4()
- const moving=new Set([...(stage?.loose??[]),...cars])
- scene.updateMatrixWorld(true)
- const visit=o=>{
-   if(!o.visible||moving.has(o))return
-   if(o.isMesh&&!o.isBatchedMesh&&o.geometry.attributes.position){
-     const m=[o.material].flat()[0],P=o.geometry.attributes.position,I=o.geometry.index,total=I?I.count:P.count
-     if(!(m.transparent&&!m.depthWrite)&&m.colorWrite!==false&&total){
-       id=names.length;names.push([o.name,m.name,m.color?.getHexString?.(),o.isInstancedMesh?'x'+o.count:''].filter(Boolean).join(' ')||'mesh');soft.push(m.alphaTest>0||m.customProgramCacheKey?.()==='lawn'||m.userData?.soft)
-       const size=P.count,W=new Float32Array(size*3)
-       const range=o.geometry.drawRange,from=range.start,to=Math.min(total,range.start+range.count)
-       for(let n=0;n<(o.isInstancedMesh?o.count:1);n++){
-         if(o.isInstancedMesh){o.getMatrixAt(n,e);e.premultiply(o.matrixWorld)}else e.copy(o.matrixWorld)
-         if(o.isInstancedMesh&&total>300||!o.isInstancedMesh||true){
-           for(let q=0;q<size;q++){v.fromBufferAttribute(P,q).applyMatrix4(e);W[q*3]=v.x;W[q*3+1]=v.y;W[q*3+2]=v.z}
-         }
-         for(let q=from;q+2<to;q+=3){const a=(I?I.getX(q):q)*3,b=(I?I.getX(q+1):q+1)*3,c=(I?I.getX(q+2):q+2)*3;count++;part(W[a],W[a+1],W[a+2],W[b],W[b+1],W[b+2],W[c],W[c+1],W[c+2])}
-       }
-     }
-   }
-   for(const c of o.children)visit(c)
- }
- visit(scene)
+ const ids=new Map()
+ triangles((name,cut,...t)=>{
+   const key=name+cut;if(!ids.has(key)){ids.set(key,names.length);names.push(name);soft.push(cut)}
+   id=ids.get(key);count++;part(...t)
+ })
  // Distance to the nearest drawn surface, exact enough: grow by one cell at a time.
  const FAR=8/STEP
  const reach=drawn.map(d=>{
@@ -118,19 +99,14 @@ window.walls=(smallest,STEP=.1,LOW=.12,TOP=1.8)=>{
  window.shown=(x,z,r,D)=>{let t='';D??=Math.max(.1,r/40);const c=Math.round(D/STEP);for(let j=Math.round((z-r-cz+half)/STEP);j<(z+r-cz+half)/STEP;j+=c){for(let i=Math.round((x-r+half)/STEP);i<(x+r+half)/STEP;i+=c){let s=' ',rank=0;const put=(q,n)=>{if(n>rank){rank=n;s=q}};for(let b=0;b<c;b++)for(let a=0;a<c;a++){const k=(j+b)*N+i+a;if(bad.has(k))put('#',6);else if(through.has(k))put('o',5);else if(good.has(k))put('|',4);else if(drawn[0][k]||drawn[1][k])put('+',3);else if(layers[0].f[k]===layers[0].f[k])put('.',2)}t+=s}t+=String.fromCharCode(10)}return t}
  return {walls,ghosts,reached:Math.round(queue.length/3*STEP*STEP),triangles:count}
 }
-const edgeOf=[]
+const edgeOf=[,,,,,130,130,130,130]
 `
 ;(async()=>{
- const b=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']})
- const page=await b.newPage({viewport:{width:320,height:180}});page.setDefaultTimeout(900000);page.on('pageerror',e=>console.log('Error',e.message))
- await page.addInitScript(()=>{localStorage.driverName='Finder';localStorage.setItem('ridgeline.level','low')})
- await page.route('**/game.js',async r=>{const res=await r.fetch();await r.fulfill({response:res,body:(await res.text()).replaceAll('requestAnimationFrame(frame)','')+inPage})})
- await page.goto((process.env.GAME_URL||'http://localhost:3000')+'/?room=walls-'+Date.now()+'&create=1&course='+course);await page.waitForFunction(()=>window.tick&&document.querySelector('#players').textContent.includes('ONLINE'))
- await page.evaluate(()=>tick(30));await page.waitForLoadState('networkidle');await page.waitForTimeout(3000);await page.evaluate(()=>tick(20))
+ const {browser,page}=await open(course,inPage)
  const {walls,ghosts,reached,triangles}=await page.evaluate(s=>walls(s),smallest)
  if(process.env.OUT)fs.writeFileSync(process.env.OUT,JSON.stringify({walls,ghosts},null,1))
  console.log(`Course ${course}: ${reached} square units reached, ${triangles} triangles. ${walls.length} invisible walls, ${ghosts.length} things driven through.`)
  for(const o of walls.slice(0,+(process.env.MOST??60)))console.log('WALL ',`${o.x}, ${o.z}`.padEnd(16),`${o.wide} x ${o.deep}`.padEnd(13),`gap ${o.gap} mean ${o.mean}`.padEnd(21),`floor ${o.level}`.padEnd(11),o.by,'| nearest',o.nearest)
  for(const o of ghosts.slice(0,+(process.env.MOST??60)))console.log('GHOST',`${o.x}, ${o.z}`.padEnd(16),`${o.wide} x ${o.deep}`.padEnd(13),`cells ${o.cells}`.padEnd(12),o.nearest)
  for(const spot of process.argv.slice(3)){console.log(spot);console.log(await page.evaluate(a=>shown(...a),spot.split(',').map(Number)))}
- await b.close()})().catch(e=>{console.error(e);process.exit(1)})
+ await browser.close()})().catch(e=>{console.error(e);process.exit(1)})
