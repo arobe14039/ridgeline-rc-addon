@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.130.0
+
+**Landmarks on Red Rock Pass.**
+
+- A stone arch stands over the wash east of the start. Drive through below it.
+- Southeast of the start, a blue spring lies in the sand between palms and flowers, with a paper boat on it that you can push. Wheels leave rings in the water.
+- A teal and cream camper with a striped awning is parked at the camp, its windows lit.
+- Three hot-air balloons drift over the rim.
+- The arch and the spring are on the map and in the list of places.
+- Dust in the air is soft and round on every course. It used to show as small squares close to the camera.
+
 ## 1.129.0
 
 **The Proving Ground is now an RC builder's garage.**

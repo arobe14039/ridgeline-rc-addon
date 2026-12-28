@@ -7,6 +7,7 @@ const quickest=createPing()
 // `truth` is when the car was last where it says it is.
 let epoch=0,networkLead=0,truth=0,told=-1
 import {landmarks} from './landmarkscape.js'
+import {springGap} from './landmarks.js'
 import {stations,labRegion,labChart,Recorder} from './lab.js'
 import {buildLab} from './labscape.js'
 import {blocked,createCrane} from './camera.js'
@@ -1645,6 +1646,7 @@ for(let j=0;j<cells;j++){
    for(let c=0;c<3;c++)image.data[ink+c]=min(255,(rgb[c]+value*40)*min(1.25,shade))
  }else if(!course){
    if(abs(rallyLine(u,v))<rallyHalf)image.data.set([244*light,206*light,150*light],ink)
+   else if(springGap(u,v)<.3)image.data.set([64,158,156],ink)
  }else{
    let rgb
    if(v<worktopEnd)rgb=offroadChart(u,v)
