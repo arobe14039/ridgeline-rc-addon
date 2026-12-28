@@ -38,7 +38,8 @@ async function pack(name){
  if(Math.max(width,height)>LARGEST)picture=sharp(await picture.png({compressionLevel:1}).toBuffer()).resize({width:width>=height?LARGEST:null,height:height>width?LARGEST:null})
  const {data:pixels,info}=await picture.ensureAlpha().raw().toBuffer({resolveWithObject:true})
  const packed=await encodeToKTX2(new Uint8Array(pixels),{isUASTC:false,generateMipmap:true,isNormalMap:bumps,isPerceptual:!bumps,isSetKTX2SRGBTransferFunc:!bumps&&!data3,
-   qualityLevel:bumps?190:128,compressionLevel:2,imageDecoder:async()=>({width:info.width,height:info.height,data:new Uint8Array(pixels)})})
+   qualityLevel:name==='scan-larder-color.webp'?240:bumps?190:128,   // that one is full of lettering
+  compressionLevel:2,imageDecoder:async()=>({width:info.width,height:info.height,data:new Uint8Array(pixels)})})
  fs.mkdirSync(new URL('packed/',app),{recursive:true});fs.writeFileSync(copyOf(name),packed)
  return [name,info.width+'x'+info.height,(data.length/1024|0)+' kB to',(packed.length/1024|0)+' kB'].join(' ')
 }
