@@ -165,7 +165,7 @@ export function* canyonSteps(loose){
  },timber:(p,o,d)=>tone.setScalar(.8+.3*((floor(d/2.7)*.618)%1))}
  const uvs={timber:(o,d)=>[d/2.7/8,o/26+.5],rock:(o,d)=>[o/22,d/22],wet:(o,d)=>[o/20,d/20],salt:(o,d)=>[o/22,d/22]}
  const ends=sections.map((s,i)=>[s[0],sections[i+1]?.[0]??length,s[3]])
- for(const [d0,d1,kind] of ends)show(strip(d0,d1,tones[kind]&&kind!=='timber'?22:12,(p,t)=>{const o=(t*2-1)*(p.half+.1);return [o,road(p,o,.016)]},uvs[kind]??((o,d)=>[o/15,d/15]),{tone:tones[kind]??null}),surfaces[kind])
+ for(const [d0,d1,kind] of ends)show(strip(d0,d1,tones[kind]&&kind!=='timber'?22:12,(p,t)=>{const o=(t*2-1)*(p.half+.1);return [o,road(p,o,.016)]},uvs[kind]??((o,d)=>[o/15,d/15]),{tone:tones[kind]??null}),surfaces[kind],{cut:false})
  // Ruts of a hundred races on the quick line.
  {
    const ruts=paint(256,1024,(c,w,h)=>{
@@ -174,15 +174,15 @@ export function* canyonSteps(loose){
      for(let i=0;i<13;i++){const x=24+rand()*(w-92),a=.05+rand()*.09,k=rand()*7;c.strokeStyle='rgba(34,14,8,'+a*1.3+')';c.lineWidth=13;for(const u of [7,43]){c.beginPath();for(let y=-16;y<=h+16;y+=16)c.lineTo(x+u+10*sin(y/h*2*PI+k),y);c.stroke()}}
    })
    const worn=mat(0xffffff,{map:ruts,transparent:true,opacity:.75,depthWrite:false,roughness:.9,polygonOffset:true,polygonOffsetFactor:-1})
-   for(const [a,b] of [[0,river.from],[river.to+2,length]])show(strip(a,b,6,(p,t)=>{const o=quick(p)+(t-.5)*7;return [o,road(p,o,.03)]},(o,d,t)=>[t,d/30]),worn,{order:1})
+   for(const [a,b] of [[0,river.from],[river.to+2,length]])show(strip(a,b,6,(p,t)=>{const o=quick(p)+(t-.5)*7;return [o,road(p,o,.03)]},(o,d,t)=>[t,d/30]),worn,{order:1,cut:false})
    // Chalk along both edges.
    const chalk=mat(0xffffff,{transparent:true,depthWrite:false,roughness:1,polygonOffset:true,polygonOffsetFactor:-1,map:paint(128,1024,(c,w,h)=>{
      c.clearRect(0,0,w,h);for(let i=0;i<9000;i++){const x=w/2+(rand()+rand()+rand()-1.5)*w*.5,y=rand()*h;c.fillStyle='rgba(250,240,218,'+(.3+rand()*.6)*(.6+.4*sin(y/h*6*PI+1))+')';c.beginPath();c.arc(x,y,1+rand()*3.4,0,7);c.fill()}
    })})
-   for(const s of [-1,1])show(strip(0,length,2,(p,t)=>{const o=s*(p.half-.35)+(t-.5)*.8;return [o,road(p,o,.036)]},(o,d,t)=>[t,d/9]),chalk,{order:1})
+   for(const s of [-1,1])show(strip(0,length,2,(p,t)=>{const o=s*(p.half-.35)+(t-.5)*.8;return [o,road(p,o,.036)]},(o,d,t)=>[t,d/9]),chalk,{order:1,cut:false})
    kit.grid({chalk:mat(0xfaf0da,{roughness:1,transparent:true,opacity:.85})})
  }
- for(const s of [-1,1])show(strip(0,length,3,(p,t)=>{const k=s>0?t:1-t,o=s*(p.half+.05+k*((s>0?p.right:p.left)-p.half+.4));return [o,road(p,clamp(o,-p.left,p.right),.02+.16*sin(PI*min(1,k*1.4)))]},(o,d)=>[o/9,d/9],{tone:(p,o)=>tone.copy(pale).lerp(warm,.6*wave(o*3+p.x,p.z))}),soil)
+ for(const s of [-1,1])show(strip(0,length,3,(p,t)=>{const k=s>0?t:1-t,o=s*(p.half+.05+k*((s>0?p.right:p.left)-p.half+.4));return [o,road(p,clamp(o,-p.left,p.right),.02+.16*sin(PI*min(1,k*1.4)))]},(o,d)=>[o/9,d/9],{tone:(p,o)=>tone.copy(pale).lerp(warm,.6*wave(o*3+p.x,p.z))}),soil,{cut:false})
  const timber=[0x8a5d36,0x74492a,0x9c7044].map(c=>wooden(c)),board=[0xc48f55,0xb07c46].map(c=>wooden(c))
  for(const [d] of ends.slice(1))if(d!==sections[4][0])show(strip(d-.7,d+.7,10,(p,t)=>{const o=(t*2-1)*(p.half+.2);return [o,road(p,o,.09)]},(o,d,t)=>[.03+(d%1.4)/1.4*.1,o/24]),timber[1],{cut:false})
  for(const [from,lip,,lo,hi] of layout.kickers)show(strip(from,lip+1,18,(p,t)=>{const o=lo-.5+t*(hi-lo+1);return [o,road(p,o,.03)+level(p,o)-road(p,o)]},(o,d,t)=>[t,(d-from)/(lip-from)]),kit.plywood({sheets:1}),{cast:true,cut:false})
@@ -233,7 +233,6 @@ export function* canyonSteps(loose){
      if(deep>5)for(const [a,b] of deep>11?[[.08,.5],[.52,.94]]:[[.1,.92]]){rod(timber[1],mixed(L,a),mixed(R,b),.26,.26,6);rod(timber[1],mixed(R,a),mixed(L,b),.26,.26,6);rod(timber[0],mixed(L,b),mixed(R,b),.32,.32,6)}
    }
  }
- flush()
  yield
 
  // ---- Water: the river, the lake and the fall ----------------------------------------------------
@@ -339,7 +338,6 @@ export function* canyonSteps(loose){
  const {signal,voices}=landmarks({scene,kit,timber,board,stone,mesa,soil,mat,moving,lanterns,puffs:spray,glowing,clock,placed,rand,strata,slick})
  const sounds=twinFalls({kit,scene,terrain,mesa,stone,fall,spray,moving});ropeway({kit,scene,timber,moving});slot({kit,scene,terrain,mesa});levelCrossing({kit,terrain,mesa,stone,timber,moving})
  scene.userData.roamers={oretrain:oreCart(kit),geyser:geyser({kit,scene,spray})}
- flush()
  halos(scene,lanterns,{size:5.4,strength:.55})
  yield
 
@@ -372,7 +370,7 @@ export function* canyonSteps(loose){
      const x=bounds.x0+6+rand()*(bounds.x1-bounds.x0-12),z=bounds.z0+6+rand()*(bounds.z1-bounds.z0-12);if(free(x,z)<2.4||bank(x,z)<4||gorge(x,z)>.1||basin(x,z)>.1||sin(x*.05+1)*cos(z*.06)<-.25)continue
      claim(x,z,2.6);dummy.position.set(x,terrain(x,z)-.3,z);dummy.rotation.set(0,rand()*7,.05*(rand()-.5));dummy.scale.setScalar(.8+rand()*.55);dummy.updateMatrix();spots[k++%3].push(dummy.matrix.clone())
    }
-   dummy.scale.setScalar(1);kinds.forEach((g,i)=>many(g,green,spots[i],{cell:110}))
+   dummy.scale.setScalar(1);kinds.forEach((g,i)=>many(g,green,spots[i],{cell:400}))
    for(const [x,z,s] of [[138,96,26],[-138,-2,22],[98,16,18],[-30,62,17],[60,-84,20],[146,-60,24],[-8,-52,16],[-140,96,20]])place(s>19?'quiverA':'quiverB',x,z,s,x,3)
    const small=[['succulentA',2.4],['rooibosA',4.6],['iceplant',2.6],['rooibosB',4.2],['gazaniaC',3],['succulentB',2.2],['heliophila',2.6]]
    for(let i=0;i<1300;i++){
