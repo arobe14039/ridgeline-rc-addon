@@ -55,7 +55,7 @@ export function kitMaterial(){
 
 // ---- The kit ------------------------------------------------------------------------------
 const M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),P=new T.Vector3(),ONE=new T.Vector3(1,1,1),tone=new T.Color(),up=new T.Vector3(0,1,0)
-function kit(){
+export function kit(){
  const list=[]
  // look: a finish or a drawing. A drawing spans the uv of the shape, `times` over.
  function add(g,color,look='matte',at=[0,0,0],turn=[0,0,0],dark){
@@ -91,7 +91,7 @@ function kit(){
    for(let i=0;i<p.count;i++){const v=min(1,shade+(1-shade)*p.getY(i)/to)*(n.getY(i)<-.5?.62:1);c.setXYZ(i,c.getX(i)*v,c.getY(i)*v,c.getZ(i)*v)}
    return mergeVertices(g,1e-4)
  }
- return {add,box,board,turned,rod,pipe,done}
+ return {list,add,box,board,turned,rod,pipe,done}
 }
 const label=(k,id,at,w,h,turn)=>k.add(new T.PlaneGeometry(w,h),0xffffff,id,at,turn)
 

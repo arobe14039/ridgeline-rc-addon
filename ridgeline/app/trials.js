@@ -2,6 +2,7 @@
 // renderer or DOM imports, so the tests drive the same code as the browser.
 import {cupPath,cupLength} from './tabletop.js'
 import {segments,marks,dropStart} from './playroom.js'
+import {copperPath,copperLength,copperHalf,copperStart} from './basin.js'
 import {rallyPath,rallyLength,rallyStart} from './rally.js'
 import {scramble,scrambleLength,laneHalf} from './yard.js'
 import {stages} from './stages.js'
@@ -68,6 +69,7 @@ export const circuits=[rally(),kitchen(),playroom(),null,backyard()]
 // circuit('name-of-it','Title',points,length,half,spacing,start,course). Points
 // carry x, z, the way dx, dz and the distance from the line, as cupPath does.
 export const tours=[
+ circuit('copperhead','Copperhead',copperPath,copperLength,copperHalf+.6,24,copperStart,0),
 ]
 // Everything a driver can start. Circuits are laps. Offroad trials run once from
 // the first gate to the last, from checkpoint to checkpoint, for anything with

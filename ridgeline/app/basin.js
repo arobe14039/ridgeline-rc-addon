@@ -1,6 +1,7 @@
 // Geyser Basin: the land east of Red Rock Pass, and the Copperhead, the race
 // track that crosses itself in it. Where everything is and how high the ground
 // lies. world.js makes the terrain of it. No renderer imports.
+import {basinSolids} from './basinsolids.js'
 import {createCovers,plank} from './covers.js'
 const {abs,min,max,hypot,sin,cos,PI,floor,ceil,atan2,tan,acos,exp,sign,round}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x))
@@ -75,6 +76,7 @@ bridge.y=line.reduce((a,p)=>p.over&&hypot(p.x-bridge.x,p.z-bridge.z)<hypot(a.x-b
 export const bridgeDeck=plank({x:bridge.x,z:bridge.z,w:bridge.wide*2,d:bridge.half*2,from:bridge.y,thick:bridge.thick,a:PI/2})
 const deck=createCovers([bridgeDeck]),byBridge=(x,z)=>abs(x-bridge.x)<16&&abs(z-bridge.z)<11
 export const bridgeTop=(x,z,y,head)=>byBridge(x,z)?deck.top(x,z,y,head):-Infinity
+export const onBridge=(x,z,y)=>y>bridge.y-.2&&abs(x-bridge.x)<bridge.half&&abs(z-bridge.z)<bridge.wide
 export const bridgeRoof=(x,z,y,head)=>byBridge(x,z)?deck.roof(x,z,y,head):Infinity
 const CELL=4,bins=new Map(),key=(i,j)=>(i+64)*256+j
 for(const p of line)for(let i=floor((p.x-12)/CELL);i<=floor((p.x+12)/CELL);i++)for(let j=floor((p.z-12)/CELL);j<=floor((p.z+12)/CELL);j++){
@@ -120,6 +122,22 @@ export const copperGap=(x,z)=>x<90?Infinity:nodes.reduce((d,p)=>min(d,hypot(p.x-
 export const beside=(p,lat)=>[p.x-p.dz*lat,p.z+p.dx*lat]
 export const copperStart=(p=>({x:p.x,z:p.z,a:atan2(-p.dx,-p.dz)}))(line.at(-16))
 
+// The start gantry, like the one of the rally, and the timber legs and rails of the bridge.
+export const copperGantry={reach:7.7,top:4.3,r:.26}
+export const bridgeLegs=[-1,1].flatMap(s=>[-6.4,-2.2,2.2,6.4].map(v=>({x:bridge.x+s*9.3,z:bridge.z+v,r:.27})))
+export const railY=[.62,1.12]
+export const copperPosts=[-1,1].map(s=>[...beside(line[0],s*copperGantry.reach),copperGantry.r,copperGantry.top+.8])
+export const copperSpans=(()=>{
+ const p=line[0],a=atan2(-p.dx,-p.dz),top=p.y+copperGantry.top,y=bridge.y,out=[]
+ for(let i=-16;i<=16;i++){const u=i*.489;out.push([p.x+u*cos(a),p.z-u*sin(a),.31,top-.5,top+.85])}
+ for(const {x,z,r} of bridgeLegs)out.push([x,z,r,-3,y-bridge.thick])
+ // Both rails, in one row of round posts as thick as the beams.
+ for(const s of [-1,1])for(let u=-bridge.half;u<=bridge.half+.01;u+=.31)out.push([bridge.x+u,bridge.z+s*(bridge.wide-.2),.16,y-.4,y+railY[1]+.12])
+ return out
+})()
+// Off every road, and not on or under the bridge.
+export const copperFree=(x,z)=>copperGap(x,z)>copperHalf+.4&&(abs(x-bridge.x)>bridge.half+1||abs(z-bridge.z)>10)
+
 // ---- What the land holds ----------------------------------------------------------------
 // The Prism, a hot spring in all colors on a mound of its own: middle, how far
 // the water reaches, its level and how deep it is, and how far the mound goes.
@@ -133,12 +151,42 @@ export const geysers=[
  {x:146,z:2,r:1.7,h:.9,blow:6,every:13,at:4},
  {x:147,z:66,r:2.8,h:1.6,blow:17,every:31,at:15},{x:165,z:94,r:1.8,h:1,blow:7,every:15,at:9}
 ]
+// How strong it blows right now, 0 to 1, and for how long already. It follows the
+// clock, so everybody in a room sees the same.
+const LASTS=6.5
+export function geyserAt(g,time){
+ const since=(time+g.at)%g.every
+ if(since<LASTS)return [ease(since/.8)*ease((LASTS-since)/2.2)*(.93+.07*sin(since*9)),since]
+ // It splutters before the next one.
+ const left=g.every-since
+ return left<3?[.13*abs(sin(left*4.6)),since]:[0,since]
+}
+// What it does to a vehicle over it: up it goes, slowly enough to come down on its wheels.
+export function geyserLift(rig,time,dt){
+ const {p,v}=rig
+ if(p.x<130||p.x>180)return 0
+ for(const g of geysers){
+   const d=hypot(p.x-g.x,p.z-g.z)
+   if(d>g.r*.9+.4)continue
+   const [power]=geyserAt(g,time),y=p.y-g.y,top=g.blow*.42*power
+   if(power<.3||y>top||y<-1)return 0
+   const want=min(9,3+(top-y)*1.6)
+   v.y+=max(0,want-v.y)*min(1,dt*9);return power
+ }
+ return 0
+}
 // Level ground for buildings: middle, size and the soft edge around it.
-export const pads=[{x:203,z:54,w:20,d:32,edge:6},{x:212,z:-6,w:26,d:16,edge:7}]
+export const pads=[{x:203.6,z:54,w:20,d:32,edge:5},{x:213,z:-6.5,w:27,d:15,edge:6},{x:212,z:-24.5,w:9,d:9,edge:5},{x:160,z:32,w:7,d:6,edge:4}]
 const padGap=(o,x,z)=>max(abs(x-o.x)-o.w/2,abs(z-o.z)-o.d/2)
+// What stands there, built by basinkit.js: [shape, x, z, which way it faces].
+export const stands=[
+ ['station',207.4,60,-PI/2],['signpost',196.6,41.6,PI/2+.5],['watertower',209.6,43.4,.3],['windpump',160,32,.4],
+ ['derrick',212,-24.5,.12],['pumpjack',206.5,-7,.35],['pumpjack',216.5,-4.6,-2.5],['tank',222,-11.6,.2]
+]
 // Broad ground level: near the road it follows the road. Not beside the deep cut.
 const level=(x,z)=>{let sum=.0008,total=.0016;for(const p of nodes){if(part(p))continue;const w=1/((p.x-x)**2+(p.z-z)**2+30)**2;sum+=w*32;total+=w*32*p.base}return total/sum}
 for(const o of pads)o.y=level(o.x,o.z)
+for(const g of geysers)g.y=level(g.x,g.z)
 
 // The ways in: a canyon east of the stone arch, and a gap from the rally valley.
 // Each is a line of [x, z, height], as wide as `half` at the bottom.
@@ -196,6 +244,11 @@ export function basinRelief(x,z,rim){
  }
  return h+max(rim(x-144),rim(-z+12),rim(z-12),rim(216-x))
 }
+// What is solid of it, from the shapes in basinsolids.js.
+export const standsSolid=ground=>stands.flatMap(([name,x,z,a])=>{
+ const c=cos(a),s=sin(a),y=ground(x,z)
+ return basinSolids[name].map(([u,v,r,y0,y1])=>({x:x+u*c+v*s,z:z+v*c-u*s,r,y0:y+y0-(y0<.1?.4:0),y1:y+y1}))
+})
 // Flat-topped rocks: x, z, radius and how many benches high.
 export const buttes=[[205,-52,11,4],[236,-30,9,3],[124,46,8,3],[206,108,10,2]]
 // Free ground around a spot: road, ways in, spring, geysers, buildings.

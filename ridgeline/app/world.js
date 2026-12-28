@@ -4,7 +4,7 @@ import {byCourse} from './stages.js'
 import {spring,springGap,camper} from './landmarks.js'
 import {scatter,stand,camp,basinArea} from './wild.js'
 import {layField} from './lying.js'
-import {basin,basinRelief,basinRoom,copperRoads,copperLine,copperHalf,copperGap,prismGap,geysers,ways,wayAt,cutWays,bridgeTop,bridgeRoof} from './basin.js'
+import {basin,basinRelief,basinRoom,copperRoads,copperLine,copperHalf,copperGap,prismGap,geysers,ways,wayAt,cutWays,bridgeTop,bridgeRoof,onBridge} from './basin.js'
 import {rallyLine,rallyRoad,rallyHalf,rallyGap,valley} from './rally.js'
 const {sin,cos,abs,max,min,hypot,floor,round,PI}=Math
 const smooth=T.MathUtils.smoothstep
@@ -250,7 +250,7 @@ export function* worldSteps(){
  const east=heightField(P.array,basin.cols,basin.rows,basin.x0,basin.z0)
  const floorAt=(x,z)=>x>extent&&z>=basin.z0&&z<=basin.z1?east(x,z):west(x,z)
  // Loose sandstone relative to dry wood. The race tracks are packed dirt.
- floorAt.grip=(x,z)=>abs(rallyLine(x,z))<rallyHalf||abs(copperLine(x,z))<copperHalf?1:.96
+ floorAt.grip=(x,z)=>abs(rallyLine(x,z))<rallyHalf||abs(copperLine(x,z))<copperHalf||onBridge(x,z,Infinity)?1:.96
  // `ground` is the bare desert, without the trials built over it.
  yield
  // Fallen trees, branches and boulders are ground as well.

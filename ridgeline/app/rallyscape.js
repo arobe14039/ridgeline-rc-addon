@@ -1,18 +1,25 @@
-// What stands beside the Red Rock Rally, and the packed dirt drawn on it.
-// Positions and contact shapes are in rally.js and props.js.
+// What stands beside the dirt tracks of Red Rock Pass, the Rally and the Copperhead,
+// and the packed dirt drawn on them. Positions and contact shapes are in rally.js,
+// basin.js and props.js.
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {grain} from './surface.js'
 import {drawDebris} from './debris.js'
 import {debris} from './props.js'
-import {nearRally,rallyPath,rallyLength,rallyLine,gantry,tent} from './rally.js'
+import {nearRally,rallyPath,rallyLength,gantry,tent} from './rally.js'
+import {nearCopper,copperPath,copperLength,copperGantry} from './basin.js'
 const {abs,sin,cos,PI,atan2,round,floor,min,max,hypot}=Math
 const V=T.Vector3
 let seed=77
 const rand=()=>(seed=seed*16807%2147483647)/2147483647
-// Width of the drawn road, soft edges included, and texture repeats per lap.
+// Width of the drawn road, soft edges included, and how often its picture repeats in a lap.
 const WIDE=13.6,REPEATS=16
+const tracks={
+ rally:{near:nearRally,length:rallyLength,wide:WIDE,repeats:REPEATS,above:109},
+ // Nothing is drawn on the ground below the bridge for the road that crosses it.
+ copper:{near:(x,z)=>nearCopper(x,z,p=>!p.over),length:copperLength,wide:15.9,repeats:19,above:-1e9}
+}
 function paint(w,h,draw){
  const canvas=document.createElement('canvas')
  canvas.width=w;canvas.height=h
@@ -67,35 +74,35 @@ function dirt(){
  return grain(new T.MeshStandardMaterial({map,roughness:.94,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),{scale:3.4,tone:.34,bump:.05,gloss:.12})
 }
 // Reuse the ground's own triangles, so the road never floats or flickers.
-function road(root,terrain){
+function road(root,terrain,material,{near,length,wide,repeats,above}){
  const pos=terrain.attributes.position,normal=terrain.attributes.normal,index=terrain.index.array
- const chunks=Array.from({length:REPEATS},()=>({ids:new Map(),xyz:[],up:[],uv:[],index:[]}))
+ const chunks=Array.from({length:repeats},()=>({ids:new Map(),xyz:[],up:[],uv:[],index:[]}))
  const cache=new Map()
  const spot=i=>{
    if(!cache.has(i)){
-     const x=pos.getX(i),z=pos.getZ(i),p=nearRally(x,z)
-     cache.set(i,p&&hypot(p.x-x,p.z-z)<WIDE/2+.5?[rallyLine(x,z)/WIDE+.5,(p.distance+(x-p.x)*p.dx+(z-p.z)*p.dz)/rallyLength*REPEATS]:null)
+     const x=pos.getX(i),z=pos.getZ(i),p=near(x,z)
+     cache.set(i,p&&hypot(p.x-x,p.z-z)<wide/2+.5?[((z-p.z)*p.dx-(x-p.x)*p.dz)/wide+.5,(p.distance+(x-p.x)*p.dx+(z-p.z)*p.dz)/length*repeats]:null)
    }
    return cache.get(i)
  }
  for(let t=0;t<index.length;t+=3){
-   if(pos.getZ(index[t])<109)continue
+   if(pos.getZ(index[t])<above)continue
    const at=[spot(index[t]),spot(index[t+1]),spot(index[t+2])]
    if(at.some(p=>!p))continue
-   const part=chunks[(floor(at[0][1])+REPEATS)%REPEATS]
+   const part=chunks[(floor(at[0][1])+repeats)%repeats]
    at.forEach(([u,v],k)=>{
      // Around the start line the lap distance wraps back to zero.
-     const turn=round((at[0][1]-v)/REPEATS),id=index[t+k]+':'+turn
+     const turn=round((at[0][1]-v)/repeats),id=index[t+k]+':'+turn
      if(!part.ids.has(id)){
        const i=index[t+k]
        part.ids.set(id,part.ids.size)
-       part.xyz.push(pos.getX(i),pos.getY(i),pos.getZ(i));part.up.push(normal.getX(i),normal.getY(i),normal.getZ(i));part.uv.push(u,v+turn*REPEATS)
+       part.xyz.push(pos.getX(i),pos.getY(i),pos.getZ(i));part.up.push(normal.getX(i),normal.getY(i),normal.getZ(i));part.uv.push(u,v+turn*repeats)
      }
      part.index.push(part.ids.get(id))
    })
  }
- const material=dirt()
  for(const {xyz,up,uv,index} of chunks){
+   if(!index.length)continue
    const g=new T.BufferGeometry()
    for(const [name,list,size] of [['position',xyz,3],['normal',up,3],['uv',uv,2]])g.setAttribute(name,new T.Float32BufferAttribute(list,size))
    g.setIndex(index)
@@ -103,9 +110,10 @@ function road(root,terrain){
    mesh.receiveShadow=true;root.add(mesh)
  }
 }
-export function buildRally(scene,terrain,height){
- const root=new T.Group();scene.add(root)
- road(root,terrain)
+// `land` is the ground of Geyser Basin. Returns a group for each track, and the loose things.
+export function buildRally(scene,terrain,land,height){
+ const root=new T.Group(),copper=new T.Group();scene.add(root,copper)
+ {const m=dirt();road(root,terrain,m,tracks.rally);road(copper,land,m,tracks.copper)}
  const mat=(color,extra={})=>new T.MeshStandardMaterial({color,roughness:.7,...extra})
  const steel=mat(0xc9d0d4,{metalness:.6,roughness:.36}),black=mat(0x1b1f24,{roughness:.85}),orange=mat(0xd9501f,{roughness:.85}),teal=mat(0x12697a,{roughness:.85}),cloth=mat(0xffffff,{side:T.DoubleSide,roughness:.9})
  const add=(g,m,p,parent=root)=>{const o=new T.Mesh(g,m);o.position.set(...p);o.castShadow=o.receiveShadow=true;parent.add(o);return o}
@@ -124,9 +132,9 @@ export function buildRally(scene,terrain,height){
  const bag=sack()
  function sandbag(parent,x,y,z,yaw=0){add(bag,burlap,[x,y,z],parent).rotation.y=yaw}
  // Start gantry: truss legs, a printed beam and two flags.
- {
-   const p=rallyPath[0],arch=new T.Group(),{reach,top,r}=gantry
-   arch.position.set(p.x,0,p.z);arch.rotation.y=atan2(-p.dx,-p.dz);root.add(arch)
+ for(const [into,p,{reach,top,r},title,middle,back] of [[root,rallyPath[0],gantry,'RED ROCK RALLY','#f2581d','#16242c'],[copper,copperPath[0],copperGantry,'COPPERHEAD','#b8482a','#1d4a4c']]){
+   const arch=new T.Group()
+   arch.position.set(p.x,0,p.z);arch.rotation.y=atan2(-p.dx,-p.dz);into.add(arch)
    const deck=p.y+top
    for(const s of [-1,1]){
      const x=s*reach,foot=height(p.x-p.dz*x,p.z+p.dx*x)
@@ -148,11 +156,11 @@ export function buildRally(scene,terrain,height){
      add(flag,s>0?orange.clone():teal.clone(),[x,deck+1.5,0],arch).material.side=T.DoubleSide
    }
    const banner=paint(2048,192,(c,w,h)=>{
-     c.fillStyle='#16242c';c.fillRect(0,0,w,h)
-     c.fillStyle='#f2581d';c.beginPath();c.moveTo(330,0);c.lineTo(1718,0);c.lineTo(1660,h);c.lineTo(388,h);c.fill()
+     c.fillStyle=back;c.fillRect(0,0,w,h)
+     c.fillStyle=middle;c.beginPath();c.moveTo(330,0);c.lineTo(1718,0);c.lineTo(1660,h);c.lineTo(388,h);c.fill()
      for(const x0 of [0,w-288])for(let i=0;i<6;i++)for(let j=0;j<4;j++){c.fillStyle=(i+j)%2?'#fff3da':'#11181d';c.fillRect(x0+i*48,j*48,48,48)}
      c.fillStyle='#fff6e4';c.textAlign='center';c.textBaseline='middle';c.font='italic 800 138px B, sans-serif'
-     c.fillText('RED ROCK RALLY',w/2,h/2+8,1180)
+     c.fillText(title,w/2,h/2+8,1180)
      // Printed vinyl: tension creases, eyelets, dust along the bottom.
      for(let i=0;i<70;i++){const x=rand()*w,g=c.createLinearGradient(x-14,0,x+14,0);g.addColorStop(0,'#0000');g.addColorStop(.5,i%2?'#0000001c':'#ffffff16');g.addColorStop(1,'#0000');c.fillStyle=g;c.fillRect(x-14,0,28,h)}
      for(let x=24;x<w;x+=125)for(const y of [11,h-11]){c.fillStyle='#aab0b2';c.beginPath();c.arc(x,y,6,0,7);c.fill();c.fillStyle='#0c1114';c.beginPath();c.arc(x,y,3,0,7);c.fill()}
@@ -201,13 +209,15 @@ export function buildRally(scene,terrain,height){
  const shift=(g,x,y,z)=>g.translate(x,y,z),plain=g=>g.index?g.toNonIndexed():g
  const merge=list=>mergeGeometries(list.map(plain))
  // The gantry and the tent have about 250 parts. One mesh for each finish.
- root.updateMatrixWorld(true)
- for(const m of [steel,black,burlap]){
+ for(const into of [root,copper]){
+  into.updateMatrixWorld(true)
+  for(const m of [steel,black,burlap]){
    const parts=[]
-   root.traverse(o=>{if(o.material===m)parts.push(o)})
-   const whole=add(merge(parts.map(o=>o.geometry.clone().applyMatrix4(o.matrixWorld))),m,[0,0,0])
+   into.traverse(o=>{if(o.material===m)parts.push(o)})
+   const whole=add(merge(parts.map(o=>o.geometry.clone().applyMatrix4(o.matrixWorld))),m,[0,0,0],into)
    for(const o of parts)o.removeFromParent()
    whole.updateMatrixWorld()
+  }
  }
 
  // Loose things: one model per kind, around its own origin on the ground.
@@ -315,6 +325,8 @@ export function buildRally(scene,terrain,height){
    const lift=spec.lift??0
    return {...spec,x:x+n.x*lift,z:z+n.z*lift,y:height(x,z)+n.y*lift,lift:0,q:new T.Quaternion().setFromUnitVectors(up,n).multiply(turn.setFromAxisAngle(up,spec.turn??0))}
  })
- const props=drawDebris(root,specs,spec=>model[spec.kind](spec))
- return {root,props}
+ // Each track draws its own, so that the far one costs nothing. They share the shapes.
+ const shapes=new Map(),shape=spec=>{const k=spec.kind+spec.tint;if(!shapes.has(k))shapes.set(k,model[spec.kind](spec));return shapes.get(k)}
+ const first=specs.findIndex(s=>s.x>108)
+ return {root,copper,props:[...drawDebris(root,specs.slice(0,first),shape),...drawDebris(copper,specs.slice(first),shape)]}
 }

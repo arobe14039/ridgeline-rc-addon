@@ -6,7 +6,7 @@ import {bellPosts,bellBeams,summits} from './bells.js'
 import {anchors} from './shared.js'
 import {beside as offTrial} from './stages.js'
 import {rallyGap,rallyHalf,rallyPosts} from './rally.js'
-import {basinRoom} from './basin.js'
+import {basinRoom,standsSolid} from './basin.js'
 import {runways,RUNWAY,flights} from './rings.js'
 import {lies} from './lying.js'
 import {desertPlaced} from './standing.js'
@@ -194,6 +194,6 @@ export function scatter(ground,where=oldArea){
 }
 // What is really solid: the shapes that are drawn, and the poles that are round anyway.
 export function stand(ground,{things,posts}){
- const solid=[...poles,signpost,...pinwheels,...bellPosts,...signs(ground),...bellBeams(ground),...desertPlaced({scan:'camper',...camper,s:1}),...things.flatMap(o=>desertPlaced(o,lies(o.scan)))]
+ const solid=[...poles,signpost,...pinwheels,...bellPosts,...signs(ground),...bellBeams(ground),...standsSolid(ground),...desertPlaced({scan:'camper',...camper,s:1}),...things.flatMap(o=>desertPlaced(o,lies(o.scan)))]
  return {things,posts,solid}
 }

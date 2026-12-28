@@ -49,7 +49,7 @@ export function tuftGeometry(seed=5,blades=20){
 // Everything here follows the clock, so all players in a room see the same.
 const soft=`float puff(vec2 uv){float d=length(uv-.5)*2.;return max(0.,1.-d*d);}`
 // Soft dots that face the camera. attributes: size, seed, tone (0 dark, 1 bright).
-function haze(count,{glow=false,color=[1,1,1],alpha=1}){
+export function haze(count,{glow=false,color=[1,1,1],alpha=1}){
  const g=new T.BufferGeometry(),pos=new T.BufferAttribute(new Float32Array(count*3),3),look=new T.BufferAttribute(new Float32Array(count*3),3)
  g.setAttribute('position',pos);g.setAttribute('look',look)
  const m=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:glow?T.AdditiveBlending:T.NormalBlending,uniforms:{noise,scale:{value:600}},
