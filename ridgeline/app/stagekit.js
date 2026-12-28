@@ -87,7 +87,7 @@ export const cover=o=>({x:o.x,z:o.z,...shapes[o.type](o)})
 // `skin` names what a part is made of on this course. Heights are the top of
 // the lane. `floor` is the ground below it, where the supports stand.
 export function pen({x,z,a=0,y=0,floor:ground=0,w=3.4,skin,seed=1}){
- const pieces=[],path=[],gates=[],props=[]
+ const pieces=[],path=[],gates=[],props=[],swings=[]
  let random=seed*7919%2147483647
  const rand=()=>(random=random*16807%2147483647)/2147483647
  let tint=0,fresh=true,pace=3
@@ -326,6 +326,14 @@ export function pen({x,z,a=0,y=0,floor:ground=0,w=3.4,skin,seed=1}){
      for(let i=0;i<n;i++)api.lift(each-.1,{mode:'sink',depth,speed:2.2,back:4},{t:(i+.5)*each,thick:.9,look:'skin',tint:i})
      fresh=true;go(L);return api
    },
+   // Something heavy on a rope swings across a board of length L, `t` along it.
+   // Its post stands to one side, tall enough for the camera to pass below.
+   swing(L,{look,t=L/2,rise=0,period=5.6,phase=0,side=1,r=.55}={}){
+     const f=frame(),[X,Z]=spot(f,0,t),[px,pz]=spot(f,side*POST,t),o={...f,x:X,z:Z,y:y+rise*t/L,slope:rise/L,look,period,phase,side,r,floor:ground,post:{x:px,z:pz}}
+     const from=path.length;swings.push(o);api.run(L,{rise})
+     for(const p of path.slice(from))p.swing=o
+     return api
+   },
    // Drivers start again from here. Give it a flat run-up.
    gate(half=w/2+.25){
      gates.push({x,z,y,dx:-sin(a),dz:-cos(a),half,at:path.length});return api
@@ -333,13 +341,19 @@ export function pen({x,z,a=0,y=0,floor:ground=0,w=3.4,skin,seed=1}){
    // Anything else on this course: piece(type, u, t, options).
    piece(type,u,t,o){put(type,u,t,{legs:false,...o});return api},
    prop(kind,u,t,o={}){const [X,Z]=spot(frame(),u,t);props.push({kind,x:X,z:Z,y,a,...o});return api},
-   done(){return {pieces,path,gates,props}}
+   done(){return {pieces,path,gates,props,swings}}
  }
  const {round}=Math
  mark(w/2,{soil:true})
  return api
 }
 
+// ---- Swinging things ---------------------------------------------------------------
+// Where the rope hangs from, how long it is and how far out it swings.
+export const HANG=6.1,ROPE=4.95,OUT=3.3,POST=4.5
+// Across the lane at a time, and up from its lowest point.
+export const swingAt=(o,time)=>OUT*sin(2*PI*(time/o.period-o.phase))
+export const swingUp=u=>ROPE-sqrt(ROPE*ROPE-u*u)
 // ---- Ground ----------------------------------------------------------------------
 // Level the ground where a trial starts and ends on it, and dig it out from
 // under the decks, so a course's own hills never poke through. Returns the new
@@ -420,7 +434,14 @@ const clearOf=(stages,o)=>{
 export function createStage(stages,gripOf=()=>1.04){
  const pieces=stages.flatMap(s=>s.pieces.map(o=>Object.assign(o,{trial:s.id}))),covers=createCovers(pieces.map(o=>Object.assign(cover(o),{piece:o})))
  const tips=pieces.filter(o=>o.type==='tip'),lifts=pieces.filter(o=>o.type==='lift'),struck=[]
+ const swings=stages.flatMap(s=>s.swings??[]),balls=swings.map(o=>({x:o.x,z:o.z,r:o.r,y0:0,y1:0,vx:0,vz:0,mass:3}))
+ const place=()=>swings.forEach((o,i)=>{
+   const u=swingAt(o,clock),y=o.y+HANG-ROPE+swingUp(u),v=(swingAt(o,clock+.01)-u)*100
+   Object.assign(balls[i],{x:o.x+u*o.c,z:o.z-u*o.s,y0:y-o.r,y1:y+o.r,vx:v*o.c,vz:-v*o.s})
+ })
  let clock=0
+ for(const o of swings)o.ahead=t=>swingAt(o,clock+t)
+ place()
  const arches=archesOf(stages)
  // Most of a course has no trial on it. One byte per cell answers that.
  const CELL=2,SIZE=256,busy=new Uint8Array(SIZE*SIZE)
@@ -428,7 +449,7 @@ export function createStage(stages,gripOf=()=>1.04){
    busy[(i+128)*SIZE+j+128]=1
  let away=false
  const near=(x,z)=>!away&&busy[(floor(x/CELL)+128)*SIZE+floor(z/CELL)+128]
- return {pieces,movers:[...tips,...lifts],struck,covers,bed:groundwork(stages),posts:stages.flatMap(s=>supports(s.pieces)).flatMap(o=>[-1,1].map(s=>({x:o.x+s*reachOf(o)*o.c,z:o.z-s*reachOf(o)*o.s,y1:o.y1}))).map(p=>({...p,clear:min(p.y1,clearOf(stages,p))})).concat(arches.flatMap(o=>o.poles)),arches,supports:stages.flatMap(s=>supports(s.pieces)),
+ return {pieces,movers:[...tips,...lifts,...swings],swings,balls,get clock(){return clock},struck,covers,bed:groundwork(stages),posts:stages.flatMap(s=>supports(s.pieces)).flatMap(o=>[-1,1].map(s=>({x:o.x+s*reachOf(o)*o.c,z:o.z-s*reachOf(o)*o.s,y1:o.y1}))).map(p=>({...p,clear:min(p.y1,clearOf(stages,p))})).concat(arches.flatMap(o=>o.poles),swings.map(o=>({...o.post,y1:o.y+HANG,clear:o.y+HANG}))),arches,supports:stages.flatMap(s=>supports(s.pieces)),
    top:(x,z,y,head)=>near(x,z)?covers.top(x,z,y,head):NONE,
    roof:(x,z,y,head)=>near(x,z)?covers.roof(x,z,y,head):Infinity,
    on(x,z){
@@ -451,7 +472,7 @@ export function createStage(stages,gripOf=()=>1.04){
    // by `rise` and waits. fall: drops `hold` seconds after the first touch.
    // bob: never stops. `struck` lists what was touched for the first time.
    move(rigs,dt){
-     clock+=dt;struck.length=0
+     clock+=dt;struck.length=0;place()
      for(const o of lifts){
        if(o.mode==='bob'){o.y=o.home+o.swing*sin(2*PI*(clock/o.period-o.phase));continue}
        // A ride leaves once the driver is well aboard.
@@ -501,7 +522,7 @@ export function createStage(stages,gripOf=()=>1.04){
    // Back to rest. In the named trial, seesaws before point `at` of its path
    // stay the way a driver leaves them.
    reset(id,at=0){
-     clock=0
+     clock=0;place()
      for(const o of tips){const done=id&&o.rest&&o.at<at&&o.trial===id;o.angle=(done?-1:1)*o.rest*o.limit;o.rate=0;o.idle=done?0:9}
      for(const o of lifts)Object.assign(o,{y:o.home,rate:0,load:0,idle:0})
    }

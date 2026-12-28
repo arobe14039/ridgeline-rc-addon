@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.155.0
+
+- **Something heavy swings across every Hard offroad trial.** A bucket of stones on Broken Trestle, a mug on Sink or Swim, a bauble on Shelf Life and a tire on Frame Twister. Wait at the orange line, then go. If you mistime it, it shoves you off the boards. The swing starts from the same place after every fault, so you can learn the rhythm.
+- Best times on these four trials start over, because their layouts changed.
+
 ## 1.154.0
 
 **Hear them coming.**
