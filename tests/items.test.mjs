@@ -1,7 +1,7 @@
 import test from 'node:test'
 import {HAZARDS,hazards,hazardAt} from '../ridgeline/app/hazards.js'
 import assert from 'node:assert/strict'
-import {createItems,draw,boxes,cogs,ITEMS,KINDS,OPEN,RETURN,COGS,THROW,safeZone} from '../ridgeline/app/items.js'
+import {createItems,draw,boxes,cogs,ITEMS,KINDS,OPEN,RETURN,COGS,THROW,safeZone,ALONE,alone} from '../ridgeline/app/items.js'
 import {createEffects,tumble,LAST} from '../ridgeline/app/effects.js'
 import {createField,ground} from '../ridgeline/app/bots.js'
 import {recruit} from '../ridgeline/app/crew.js'
@@ -130,8 +130,8 @@ test('the mouse and the vacuum run round the lap to their target, whatever is on
  assert.ok(p.fx(0).held,'and in the Playroom')
 })
 test('rubber bands stay on the road, bounce off its edges and come three at a time',()=>{
- const t=road(2);t.put(0,300);t.hand(1,'band');t.cars[1].state[3]+=.5
- assert.ok(t.use(1));const tracker=new Tracker(tracks[1])
+ const t=road(2);t.put(0,20);t.hand(1,'band');t.cars[1].state[3]+=.5
+ assert.ok(t.use(1,1));const tracker=new Tracker(tracks[1])
  let bounced=0
  for(let i=0;i<60;i++){t.step();for(const m of t.last.movers){tracker.find({x:m[2],z:m[4],y:0});assert.ok(tracker.off<7.4,'off by '+tracker.off)}bounced=t.news.filter(n=>n[0]==='bounce').length}
  assert.ok(bounced>=2);assert.equal(t.of(1).uses,2);assert.equal(t.of(1).item,'band')
@@ -148,7 +148,7 @@ test('the zapper shrinks everyone ahead, longest for the leader, and they lose t
 test('the magnet pulls in and steals an item and cogs',()=>{
  const m=road(2);m.hand(0,'lipo');m.of(0).cogs=4;m.hand(1,'magnet');assert.ok(m.use(1));assert.ok(m.fx(1).pull);assert.equal(m.last.cars[2].to,1)
  m.put(1,57);m.step();assert.equal(m.of(0).item,null);assert.equal(m.of(1).item,'lipo');assert.equal(m.fx(1).pull,undefined);assert.equal(m.of(0).cogs,1)
- const far=road(2);far.put(0,200);far.hand(1,'magnet');assert.equal(far.use(1),false);assert.equal(far.of(1).item,'magnet')
+ const far=road(2);far.put(0,200);far.hand(1,'magnet');assert.ok(far.use(1));assert.equal(far.fx(1).pull,undefined);assert.ok(far.fx(1).nitro,'a boost instead');assert.equal(far.of(1).item,null)
 })
 test('the air horn clears everything around, even the vacuum',()=>{
  const t=road(3);t.put(0,60);t.put(1,57);t.put(2,20);t.hand(0,'peel');t.use(0);t.hand(0,'horn');t.of(1).safe=0;t.use(0)
@@ -161,10 +161,23 @@ test('the rocket knocks cars aside and lets go in the lead',()=>{
  const t=road(3);t.put(0,150);t.hand(2,'rocket');assert.ok(t.use(2));t.put(2,47);t.step();assert.ok(t.fx(1).spin);assert.equal(t.fx(2).spin,undefined)
  t.step(1400);assert.ok(t.fx(2).rocket);t.put(2,160);t.step(66);assert.equal(t.fx(2).rocket,undefined)
 })
+test('every item does something with nobody near, and brings back most who is furthest behind',()=>{
+ const left=(kind,at,from)=>{const t=road(2);t.put(0,at);t.put(1,from);t.hand(1,kind);assert.ok(t.use(1),kind);return {t,fx:t.fx(1)}}
+ for(const kind of KINDS){
+   const {t,fx}=left(kind,200,20),chase=t.last.movers?.length||t.news.some(n=>n[0]==='hit')
+   assert.ok(Object.keys(fx).length||chase,kind+' does something');assert.ok(!t.items.drops.length,kind+' is not left lying where nobody comes')
+   if(ALONE[kind]&&!chase){assert.ok(fx.nitro);assert.ok(t.news.some(n=>n[0]==='alone'&&n[1]===2&&n[2]===kind))}
+ }
+ assert.ok(alone('magnet',150,18)>alone('magnet',40,18)*1.2)
+ // Close to somebody they do what they are for.
+ for(const kind of Object.keys(ALONE).filter(k=>ITEMS[k])){const t=road(3);t.put(0,66);t.put(1,60);t.put(2,56);t.hand(1,kind);t.use(1);assert.ok(!t.news.some(n=>n[0]==='alone'),kind)}
+ // The leader shoots at whoever follows.
+ const b=road(2);b.hand(0,'band');const at=b.cars[0].state;b.cars[1].state[1]=at[1]+6*Math.sin(at[3]);b.cars[1].state[2]=at[2]+6*Math.cos(at[3]);b.step();b.use(0);b.step(400);assert.ok(b.fx(1).bump)
+})
 test('no hits before a stunt, after the flag, or twice in a row',()=>{
  assert.ok(safeZone(2,60));assert.ok(!safeZone(2,120))
- const t=road(2);t.hand(0,'zapper');assert.equal(t.use(0),false,'nobody is ahead')
- t.hand(1,'zapper');t.cars[0].done=true;t.step();assert.equal(t.use(1),false)
+ const t=road(2);t.hand(0,'zapper');assert.ok(t.use(0));assert.equal(t.fx(1).tiny,undefined);assert.ok(t.fx(0).nitro,'nobody is ahead')
+ t.hand(1,'zapper');t.cars[0].done=true;t.step();assert.ok(t.use(1));assert.equal(t.of(0).fx.tiny,undefined)
  const u=road(2);u.hand(1,'mouse');u.use(1);u.step(3000);const hits=()=>u.news.filter(n=>n[0]==='hit').length;assert.equal(hits(),1)
  u.hand(1,'mouse');u.of(0).safe=Infinity;u.use(1);u.step(1500);assert.equal(hits(),1)
 })

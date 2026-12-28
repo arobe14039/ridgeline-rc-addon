@@ -12,25 +12,30 @@ const clamp=(x,l,h)=>max(l,min(h,x))
 // The Playroom has roads above roads. The line of its road is only roughly at the
 // surface, so look the surface up, unless there is a gap to jump.
 const deck=({x,z,y})=>{const h=playHeight(x,z,y);return abs(h-y+1)<1.3?h:y-1}
-// `odds` are for the leader, the middle and the back of the field.
+// `odds` are for the leader, the middle and the back of the field. Who is far behind
+// gets what brings them back: boosts, big tires and rockets, not traps.
 // `ahead`: only for someone with a car to catch. `uses`: more than one go.
 // `trail`: can be held behind the car, where it takes the first hit.
 export const ITEMS={
- lipo:{name:'Turbo LiPo',note:'One huge boost',odds:[1,6,3]},
- nitro:{name:'Nitro Can',note:'Three boosts',odds:[0,3,7],uses:3},
- mouse:{name:'Wind-up Mouse',note:'Chases the car ahead',odds:[0,7,3],ahead:true,trail:true},
- band:{name:'Rubber Bands',note:'Three shots that bounce',odds:[3,5,1],uses:3,trail:true},
+ lipo:{name:'Turbo LiPo',note:'One huge boost',odds:[1,6,4]},
+ nitro:{name:'Nitro Can',note:'Three boosts',odds:[0,3,7.5],uses:3},
+ mouse:{name:'Wind-up Mouse',note:'Chases the car ahead',odds:[0,7,1.6],ahead:true,trail:true},
+ band:{name:'Rubber Bands',note:'Three shots that bounce',odds:[3,5,.2],uses:3,trail:true},
  zapper:{name:'Shrink Zapper',note:'Shrinks everyone ahead',odds:[0,.3,2.6],ahead:true,rare:true},
- vacuum:{name:'Robot Vacuum',note:'Hunts down the leader',odds:[0,.6,2.4],ahead:true,rare:true},
- peel:{name:'Banana Peel',note:'Drop it or throw it ahead',odds:[8,3,.2],trail:true},
- marbles:{name:'Giant Marbles',note:'A wide spill of trouble',odds:[5,3,.2],trail:true},
- cushion:{name:'Shock Spring',note:'Flips whoever hits it',odds:[5,4,.6],trail:true},
- wrap:{name:'Bubble Wrap',note:'Blocks one hit, then pops into a boost',odds:[5,2,.6]},
- magnet:{name:'Mega Magnet',note:'Pulls you in and steals an item',odds:[0,4,2],ahead:true},
- monster:{name:'Monster Tires',note:'Roll right over everybody',odds:[0,1,5]},
- rocket:{name:'Bottle Rocket',note:'Hold on tight',odds:[0,.2,4.5],ahead:true},
- horn:{name:'Air Horn',note:'Blasts everything near you',odds:[2.4,1.6,.3]}
+ vacuum:{name:'Robot Vacuum',note:'Hunts down the leader',odds:[0,.8,1.4],ahead:true,rare:true},
+ peel:{name:'Banana Peel',note:'Drop it or throw it ahead',odds:[8,3,0],trail:true},
+ marbles:{name:'Giant Marbles',note:'A wide spill of trouble',odds:[5,3,0],trail:true},
+ cushion:{name:'Shock Spring',note:'Flips whoever hits it',odds:[5,4,0],trail:true},
+ wrap:{name:'Bubble Wrap',note:'Blocks one hit, then pops into a boost',odds:[5,2,.2]},
+ magnet:{name:'Mega Magnet',note:'Pulls you in and steals an item',odds:[0,4,1.6],ahead:true},
+ monster:{name:'Monster Tires',note:'Roll right over everybody',odds:[0,1,5.5]},
+ rocket:{name:'Bottle Rocket',note:'Hold on tight',odds:[0,.2,6],ahead:true},
+ horn:{name:'Air Horn',note:'Blasts everything near you',odds:[2.4,1.6,0]}
 }
+// An item with nobody to use it on is never wasted: it turns into a boost of so many
+// seconds, longer for whoever is far behind.
+export const ALONE={mouse:1.3,vacuum:1.7,zapper:1.7,magnet:1.3,horn:1.1,band:.6,peel:1,marbles:1.2,cushion:1.2,dart:1.3,balloons:1}
+export const alone=(kind,gap,pace)=>ALONE[kind]*(1+.6*min(1,gap/(pace*8)))
 export const KINDS=Object.keys(ITEMS)
 // How long a box takes to open, and to come back. Cogs take a little longer.
 export const OPEN=900,RETURN=1000,COGS_BACK=7000
@@ -146,6 +151,19 @@ export function createItems({course,pace,level=0,open=true,random=Math.random}){
  const nextUp=c=>ahead(c).sort((a,b)=>b.rank-a.rank)[0]
  // Pulls only work on a car that is within a couple of seconds.
  const inRange=(c,o)=>o&&!!(o=wrapped(o.at-c.at))&&o>0&&o<pace*2.6
+ // Whether there is anybody, or anything, that this item would do something to.
+ function lonely(c,kind,way,now){
+   const target=nextUp(c),others=[...cars.values()].filter(o=>o!==c&&active(o)),gap=o=>wrapped(o.at-c.at),beside=(p,d)=>hypot(p.x-c.p.x,p.z-c.p.z)<d
+   if(kind==='magnet')return !inRange(c,target)
+   if(kind==='zapper'||kind==='vacuum')return !target
+   // A mouse gives up after twelve seconds: can it get there by then?
+   if(kind==='mouse'){const v=target?hypot(target.vx,target.vz):0;return !target||(target.far-c.far)*L/track.gates.length>10*(max(v*1.35,pace*1.5)-v)}
+   if(kind==='horn')return !others.some(o=>beside(o.p,8))&&!drops.some(d=>beside(d,8))&&!movers.some(m=>!m.prey&&beside(m,13))
+   if(kind==='band')return !others.some(o=>abs(gap(o))<pace*2.2)
+   // A trap needs somebody behind, or somebody to throw it at.
+   if(traps[kind])return !others.some(o=>way>0?gap(o)>0&&gap(o)<pace*4:o.rank>c.rank)
+   return false
+ }
  const busy=(c,now)=>knocks.some(k=>has(c,k,now))||has(c,'rocket',now)
  // Holds an item behind the car until it is used.
  function hold(car,now){
@@ -159,7 +177,13 @@ export function createItems({course,pace,level=0,open=true,random=Math.random}){
    if(!c?.item||now<c.ready||!active(c)||busy(c,now))return false
    const kind=c.item,target=nextUp(c)
    c.now=now
-   if(kind==='magnet'&&!inRange(c,target)||(kind==='mouse'||kind==='zapper'||kind==='vacuum')&&!target){c.trail=false;dirty=true;say('deny',car.id);return false}
+   if(lonely(c,kind,way,now)){
+     c.trail=false;c.ready=now+280;spend(c,now)
+     give(c,'nitro',now,max(alone(kind,c.gap,pace),((c.fx.nitro??0)-now)/1000))
+     say('alone',car.id,kind);return true
+   }
+   // Nobody ahead to shoot at: the ones behind, then.
+   if(kind==='band'&&!way&&![...cars.values()].some(o=>o!==c&&active(o)&&wrapped(o.at-c.at)>0&&wrapped(o.at-c.at)<pace*2.2))way=-1
    const forward={x:-sin(c.yaw),z:-cos(c.yaw)},speed=hypot(c.vx,c.vz)
    c.trail=false;c.ready=now+280;spend(c,now);dirty=true
    say('use',car.id,kind)
@@ -378,7 +402,7 @@ export function createItems({course,pace,level=0,open=true,random=Math.random}){
    const kind=c.item,behind=order.filter(o=>o.rank>c.rank).map(o=>wrapped(c.at-o.at)).filter(d=>d>0)
    const before=order.filter(o=>o.rank<c.rank).map(o=>[wrapped(o.at-c.at),o]).filter(([d])=>d>0)
    const chaser=behind.length?min(...behind):Infinity
-   if(kind==='lipo'||kind==='nitro')return bend(c.at,pace*1.1)<.35&&!safeZone(course,c.at+8)
+   if(kind==='lipo'||kind==='nitro'||c.rank&&lonely(c,kind,0,now))return bend(c.at,pace*1.1)<.35&&!safeZone(course,c.at+8)
    if(kind==='mouse')return inRange(c,nextUp(c))||before.some(([d])=>d<pace*5)
    if(kind==='band')return before.some(([d,o])=>{
      if(d>pace*1.1)return false

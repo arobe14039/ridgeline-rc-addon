@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.177.0
+
+**Big arrows in the plane rings.**
+
+- Every ring now has a big arrow in the middle that points to the next ring: left, right, up or down. It is there in the plane races and in the ring trials, and you fly straight through it.
+- The arrow fades as you reach it, so you can see where you are going.
+
+## 1.176.0
+
+**No wasted items, and a real chance from last place**
+
+- Every race item now does something whenever you press it. With nobody close enough to use it on, it turns into a boost. The further behind the leader you are, the longer the boost. Flight Cup items do the same.
+- The last places get what brings you back: boosts, Monster Tires and the Bottle Rocket, and no more traps.
+- Rubber bands fly backwards by themselves when the only cars near you are behind you.
+- Computer drivers play by the same rules.
+
 ## 1.175.0
 
 **Race Circuit: cars and trucks race together**
