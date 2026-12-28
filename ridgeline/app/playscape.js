@@ -139,7 +139,7 @@ export function* toyboxSteps(loose){
    // Bands beside the road: green felt on the rug, plain wood elsewhere.
  }
  const felt=mat(0xffffff,{roughness:.95,map:paint(512,512,(c,w,h)=>{c.fillStyle='#6f9a4e';c.fillRect(0,0,w,h);for(let i=0;i<30;i++){c.fillStyle=i%2?'#7fab5838':'#5c86423a';c.beginPath();c.ellipse(rand()*w,rand()*h,40+rand()*70,20+rand()*40,rand()*3,0,7);c.fill()}cloth(c,w,h,16,.05)})})
- const verge={rug:felt,planks:lamplit(grain(mat(0xb87a48,{map:picture('oak.jpg'),roughness:.5}))),books:sheet,quilt:mat(0x4a6ea6,{roughness:.95}),orange:mat(0xd9531f,{roughness:.36}),card:kraft,brick:mat(0x2f6fb4,{roughness:.4}),foam:mat(0x5a4a78,{roughness:.9})}
+ const verge={rug:felt,planks:lamplit(grain(mat(0xb87a48,{map:picture('oak.jpg'),roughness:.5}))),books:mat(0x9a4632,{roughness:.8}),quilt:mat(0x4a6ea6,{roughness:.95}),orange:mat(0xd9531f,{roughness:.36}),card:kraft,brick:mat(0x2f6fb4,{roughness:.4}),foam:mat(0x5a4a78,{roughness:.9})}
  for(const [d0,d1,kind] of ends)for(const s of [-1,1])show(strip(d0,d1,3,(p,t)=>{const k=s>0?t:1-t,o=s*(p.half+.05+k*(wallOf(p,s)-p.half+1.2));return [o,road(p,clamp(o,-p.left,p.right),.02+.14*sin(PI*min(1,k*1.4)))]},(o,d)=>[o/16,d/16]),verge[kind])
  // Edge lines: a white cord, stitched down.
  {
@@ -169,7 +169,7 @@ export function* toyboxSteps(loose){
      c.fillStyle='#fff';c.fillRect(0,0,w,h);c.fillStyle='#ffffff';c.fillRect(0,0,w,h);c.fillStyle='#00000022';c.fillRect(150,0,740,h);c.fillStyle='#1c1420c0';for(const x of [190,216,826,852])c.fillRect(x,0,14,h)
      c.fillStyle='#1c1420b0';c.font='800 62px B, sans-serif';c.textBaseline='middle';c.textAlign='center';for(const y of [h*.25,h*.75])c.fillText('SCRIBBLE',w/2,y)
    }),lay=new T.LatheGeometry([[0,-2.92],[.72,-2.92],[.74,-2.8],[.74,2.05],[.62,2.12],[.26,2.86],[0,2.92]].map(p=>new T.Vector2(...p)),14),P=lay.attributes.position,uv=lay.attributes.uv
-   for(let i=0;i<uv.count;i++)uv.setXY(i,1-(P.getY(i)+2.92)/5.84,uv.getX(i)*2)
+   for(let i=0;i<uv.count;i++)uv.setXY(i,(P.getY(i)+2.92)/5.84,uv.getX(i)*2)
    lay.rotateX(PI/2)
    const cushion=mat(0xffffff,{roughness:.95,map:paint(256,256,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);for(let i=0;i<4;i++){c.fillStyle='#ffffff';c.fillRect(i*64,0,64,h);c.fillStyle='#d8506030';c.fillRect(i*64,0,30,h)}cloth(c,w,h,16,.05)})})
    const roll=new T.CapsuleGeometry(.86,1.36,6,14).rotateX(PI/2),sets={brick:[[],[]],crayon:[[],[]],roll:[[],[]]}
@@ -381,7 +381,7 @@ function toys({scene,kit,timber,honey,blue,blueDark,kraft,quilt,plastic,moving,c
  {
    const pole=(d,o,h)=>{const v=beside(d,o),y=ground(v.x,v.z)-.2,top=level(v.p,0)+h;rod(timber[0],[v.x,y,v.z],[v.x,top+.3,v.z],.36,.28,10);lathe(gloss[floor(abs(d))%6],[[0,0],[.7,.2],[.8,.8],[.5,1.4],[0,1.5]],v.x,top+.2,v.z,14);return [v.x,top,v.z]},run=[]
    for(let d=16,s=1;d<=84;d+=17,s=-s)run.push(pole(d,s*13.6,13));festoon(scene,[run],{gap:3.4,bulb:.5,glow:4.4})
-   kit.pennants([[-22,15],[92,16],[200,15],[308,15],[372,14],[474,15],[590,15],[770,15],[872,15]],{colors:tints,time:clock,string,post:(v,h)=>rod(timber[0],[v.x,ground(v.x,v.z)-.3,v.z],[v.x,h+.3,v.z],.32,.24,8)})
+   kit.pennants([[924,15],[92,16],[200,15],[308,15],[372,14],[474,15],[590,15],[770,15],[872,15]],{colors:tints,time:clock,string,post:(v,h)=>rod(timber[0],[v.x,ground(v.x,v.z)-.3,v.z],[v.x,h+.3,v.z],.32,.24,8)})
    kit.chevrons({ink:'#1f2224',paper:'#f4b92e',back:honey})
    for(const [k,[d,s,out]] of [[100,-1,5],[190,-1,5],[256,-1,6],[450,1,6],[462,-1,7],[602,-1,7],[664,1,6],[764,1,6],[880,1,7]].entries())by(d,s,out,2.6,(x,y,z,a)=>{const top=carton(x,y,z,5.2,3.8,4.4,a+.2,{print:k});carton(x+.4,top,z-.2,3.6,2.8,3.4,a+.5,{print:k+1,open:k%2===0})})
    const spots=[];for(const [d,s] of [[98,1],[162,1],[230,1],[344,1],[426,-1],[506,1],[588,1],[712,1],[798,1],[894,-1]])for(const k of [0,2.6]){const {p}=beside(d),v=beside(d+k,s*((s>0?p.right:p.left)+2.8+k*.4));spots.push([v.x,ground(v.x,v.z),v.z,1.5+(k?.35:0),v.turn+.2*s])}
