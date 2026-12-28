@@ -56,4 +56,18 @@ export function covers(c,w,h){
    c.restore()
  })
 }
+// START in the top half, FINISH in the bottom one.
+const CLOTH=[['#f1e2c2','#a5452b','#7a3320'],['#fbf3e2','#c43d2e','#2a5f63'],['#2f6fd0','#f7c62f','#ffffff'],['#2f7f78','#f3b52c','#fdf3da']]
+export const banner=i=>(c,w,h)=>{
+ const [cloth,trim,ink]=CLOTH[i],H=h/2,S=H/6
+ ;['START','FINISH'].forEach((word,j)=>{
+   c.save();c.translate(0,j*H);c.fillStyle=cloth;c.fillRect(0,0,w,H)
+   for(let x=0;x<w/S;x++)for(const y of [0,5]){
+     c.fillStyle=j?(x+y)%2?'#1c1f24':'#ffffff':trim
+     if(j)c.fillRect(x*S,y*S,S,S);else if(x%2)c.fillRect(x*S,y*S,S,S)
+   }
+   c.fillStyle=ink;c.textAlign='center';c.textBaseline='middle';c.font=`900 ${H*.56}px Arial Black,Arial,sans-serif`
+   c.save();c.translate(w/2,H*.53);c.transform(1,0,-.16,1,0,0);c.fillText(word,0,0,w*.8);c.restore();c.restore()
+ })
+}
 export const uvOfCover=(i,u,v)=>[(i%2+u)/2,1-((i>>1)+1-v)/2]

@@ -95,6 +95,17 @@ header{display:contents}
 .dpad path+path{fill:var(--hot)}.dpad.right{transform:scaleX(-1)}
 #trialNote{margin-top:8px;font:700 16px A;white-space:nowrap}
 #trialNote:not(:empty){padding:6px 12px;border-radius:8px;background:var(--plate)}
+/* The medal at the finish, and the way on to the next trial. */
+#trialMedal{--metal:#c98046;display:flex;align-items:center;gap:12px;margin-top:8px;padding:8px 12px 8px 10px;border-radius:14px;background:#0c1218eb;border:1px solid var(--metal);text-align:left;white-space:nowrap;animation:award .45s cubic-bezier(.2,1.6,.4,1)}
+#trialMedal[hidden]{display:none}#trialMedal[data-medal=silver]{--metal:#c6d0da}#trialMedal[data-medal=gold]{--metal:#ffc845}#trialMedal[data-medal=platinum]{--metal:#a8f0ff}
+#trialMedal svg{width:44px;height:52px;flex:none;fill:var(--metal)}#trialMedal .band{fill:#2f62c6}#trialMedal .rim{fill:none;stroke:#0003;stroke-width:2}#trialMedal .star{fill:#fff9}
+#medalName{display:block;font-size:27px;line-height:1;color:var(--metal)}#medalGoal{display:block;margin-top:4px;font:500 13px A;letter-spacing:0;text-transform:none;color:#dfe6ed}
+#trial #trialNext{display:flex;align-items:center;gap:8px;width:auto;height:auto;min-height:44px;margin-left:4px;padding:8px 14px;background:var(--hot);color:var(--ink);font-size:14px}#trial #trialNext[hidden]{display:none}
+#trial #trialNextKey{display:inline-grid;width:25px;height:25px;padding:0;border-radius:50%;background:#236be0;border:0;font-size:14px}.touch:not(.controller) #trialNext .press{display:none}
+@keyframes award{from{opacity:0;transform:scale(.6)}}
+.duo #trialMedal svg{width:30px;height:36px}.duo #medalName{font-size:21px}
+@media(max-height:560px){.touch #trialNote:has(+#trialMedal:not([hidden])){display:none}#trialMedal:not([hidden])~#trialBoard{display:none}#trialMedal svg{width:34px;height:40px}#medalName{font-size:22px}#medalGoal{white-space:normal;max-width:132px}#trialMedal #trialNext{white-space:normal;max-width:150px;text-align:left}}
+.duo #trialMedal:not([hidden])~#trialBoard{display:none}.upright #trialMedal{flex-wrap:wrap;justify-content:center}
 #trialNote[data-tone=good]{color:var(--good)}#trialNote[data-tone=bad]{color:#ffc09a}
 /* A start-line offer uses the same spot, because the two never show together. */
 #challenge{position:absolute;left:50%;top:var(--t);transform:translateX(-50%);z-index:1;text-align:center;white-space:nowrap;padding:14px 18px 16px;background:#0c1218eb;border:1px solid var(--hot);border-radius:16px;animation:challenge .22s ease-out}
@@ -104,7 +115,7 @@ header{display:contents}
 @media(hover:hover){#challengeAccept:hover{background:#ff8f57}}
 #challenge #challengeKey{display:inline-grid;width:25px;height:25px;padding:0;margin:0 4px;border-radius:50%;background:#236be0;border:0;font-size:14px}
 #challenge .tap,.touch:not(.controller) #challenge .press{display:none}.touch:not(.controller) #challenge .tap{display:inline}
-.challenged:not(.duo) #joinLocal,.touch.challenged .tl{display:none}
+.challenged:not(.duo) #joinLocal,body:not(.duo):has(#trialMedal:not([hidden]) #trialNext:not([hidden])) #joinLocal,.touch.challenged .tl{display:none}
 @keyframes challenge{from{opacity:0;transform:translate(-50%,-12px)}}
 body.ontrial:not(#_) #cableStatus{top:calc(var(--t) + 118px)}
 /* ---- Race mode -------------------------------------------------------- */
@@ -484,7 +495,7 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
 .upright #atlas[open]{grid-template:auto auto auto/auto;justify-items:center}.upright #atlas .bar{grid-area:1/1;align-items:center;width:100%}.upright #relief{grid-area:2/1}
 .upright #atlas .key{grid-area:3/1;display:flex;flex-wrap:wrap;gap:.3rem 1rem;font-size:.9375rem}.upright #atlas .key i{width:1.3rem}
 .short #atlas{padding:.75rem}
-@media(prefers-reduced-motion:reduce){.shot img{transition:none}#panel[open],#challenge,.pin>div{animation:none}#hints,#joinLocal,#wheelHelp,#steeringWheel,.pedals button{transition:none}#raceCall,#raceRush,#raceFlash,.rpos,#raceNews,#raceCogs{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.shot img{transition:none}#panel[open],#challenge,.pin>div,#trialMedal{animation:none}#hints,#joinLocal,#wheelHelp,#steeringWheel,.pedals button{transition:none}#raceCall,#raceRush,#raceFlash,.rpos,#raceNews,#raceCogs{animation:none!important}}
 /* The race build screen. The car is drawn on the canvas behind it. */
 .building>:is(#raceStage,header,#hints,#raceCall){display:none!important}
 #builder{position:absolute;inset:0;z-index:3;overflow:hidden;user-select:none;-webkit-user-select:none}
@@ -661,7 +672,7 @@ for(const name of ['localStorage','sessionStorage'])try{window[name].length}catc
 <progress aria-label="Course loading" max="100" value="0"></progress>
 <p></p><button hidden>Reload</button></div>
 </div>
-<div id="trial" hidden><div class="clock"><span class="key"><button id="trialRetry" title="Retry (B or D-pad left)" aria-label="Retry time trial"><svg class="ic"><use href="#i-retry"/></svg></button><svg class="dpad" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/><path d="M9 9v6H2V9z"/></svg></span><div><strong id="trialTime">0:00.000</strong><small id="trialBest"></small></div><span class="key"><button id="trialExit" title="Exit (D-pad right)" aria-label="Exit time trial"><svg class="ic"><use href="#i-close"/></svg></button><svg class="dpad right" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/><path d="M9 9v6H2V9z"/></svg></span></div><div id="trialNote" role="status"></div><ol id="trialBoard" class="board" hidden></ol></div>
+<div id="trial" hidden><div class="clock"><span class="key"><button id="trialRetry" title="Retry (B or D-pad left)" aria-label="Retry time trial"><svg class="ic"><use href="#i-retry"/></svg></button><svg class="dpad" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/><path d="M9 9v6H2V9z"/></svg></span><div><strong id="trialTime">0:00.000</strong><small id="trialBest"></small></div><span class="key"><button id="trialExit" title="Exit (D-pad right)" aria-label="Exit time trial"><svg class="ic"><use href="#i-close"/></svg></button><svg class="dpad right" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/><path d="M9 9v6H2V9z"/></svg></span></div><div id="trialNote" role="status"></div><div id="trialMedal" hidden><svg viewBox="0 0 48 56" aria-hidden="true"><path class="band" d="M11 0h10l6 20-8 4zM37 0H27l-6 20 8 4z"/><circle cx="24" cy="36" r="18"/><circle class="rim" cx="24" cy="36" r="13.5"/><path class="star" d="m24 26 3 6.500 7 .8-5.200 4.800 1.400 7-6.200-3.500-6.200 3.500 1.400-7-5.200-4.800 7-.8z"/></svg><div><strong id="medalName"></strong><small id="medalGoal"></small></div><button id="trialNext"><span class="press"><kbd id="trialNextKey">X</kbd></span><span>Next: <b id="trialNextName"></b></span></button></div><ol id="trialBoard" class="board" hidden></ol></div>
 <div id="dash"><span id="speed">0.0</span><div class="unit"><small id="speedUnit">MPH</small><button id="gear" title="Shift range (G)">4H</button></div><div id="lean"><small id="leanLabel">TILT</small><span id="tilt">0°</span></div></div>
 <div id="mapCorner"><canvas width="320" height="320" id="map" title="World map (M)"></canvas></div>
 <div id="hints"></div>
@@ -938,7 +949,7 @@ body.loading .hfoot .hload{display:flex}
 #perfHud>div{display:flex;align-items:baseline;gap:6px;margin-bottom:5px}#perfHud>div b{font:34px/.9 B;color:var(--good)}#perfHud>div>span:last-child{margin-left:auto;color:var(--dim)}
 #perfHud[data-tone=fair]>div b{color:#ffc24a}#perfHud[data-tone=slow]>div b{color:#ff9d7a}
 #perfHud dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0}#perfHud dt{color:var(--dim)}#perfHud dd{margin:0;text-align:right;white-space:nowrap}
-.home #perfHud,.editing #perfHud,.staged #perfHud{display:none}
+.touch:has(#trialMedal:not([hidden])) #perfHud,.home #perfHud,.editing #perfHud,.staged #perfHud{display:none}
 #perfCancel{position:fixed;top:3%;right:3%;z-index:5}
 #performancePanel{width:min(32rem,95vw);padding:1.375rem;font-size:1rem;line-height:1.5}
 #performancePanel .bar{display:flex;align-items:center;gap:1rem}
@@ -1086,6 +1097,8 @@ window.boot=(()=>{
    job.catch(()=>{delete parts[file]})
    return job
  }
+ let choose
+ const pictures=new Promise(r=>{choose=r})
  const later=ms=>new Promise(r=>setTimeout(r,ms))
  // Everything a course downloads, for a change of course. Tries each file three
  // times and stops waiting when nothing has arrived for `patience` ms. Returns
@@ -1098,7 +1111,14 @@ window.boot=(()=>{
      for(let n=0;n<3;n++){
        if(n)await later(400*2**n)
        try{
-         if(file.endsWith('.bin'))await data(file);else{texture(file);await decoding[file]}
+         if(file.endsWith('.bin'))await data(file)
+         else{
+           // Low and Medium use compressed copies, see pictures.js. Until the game
+           // has picked a level, only a picture without one can start.
+           const packed=urls['packed/'+file.replace(/\.\w+$/,'.ktx2')]&&(await pictures)(file)
+           if(packed){await packed;done(file)}
+           else{texture(file);await decoding[file]}
+         }
          missing.delete(file);heard=performance.now()
          progress(1-missing.size/total);break
        }catch{}
@@ -1117,7 +1137,7 @@ window.boot=(()=>{
  })
  ready.catch(()=>{})
  retry.onclick=()=>location.reload()
- return {initial,texture,data,load,parcels,url:file=>urls[file],sounds:__SOUNDS__,card:id=>urls['card-'+id+'.webp'],ready,done,build:"__BUILD_ID__",
+ return {initial,texture,data,load,choose,parcels,url:file=>urls[file],sounds:__SOUNDS__,card:id=>urls['card-'+id+'.webp'],ready,done,build:"__BUILD_ID__",
    finish(){clearInterval(timer);panel.remove()},
    fail(error){
      clearInterval(timer);console.error(error)

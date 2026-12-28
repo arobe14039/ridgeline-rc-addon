@@ -58,7 +58,12 @@ export function createGates(){
      if(!set)return
      clock+=dt
      const next=lap.running?lap.next:lap.done?Infinity:0
+     // A checkpoint jumps for joy as it is passed.
+     if(next!==set.next){if(next>0&&set.next!==undefined)set.pop=.45;set.next=next}
+     set.pop=Math.max(0,(set.pop??0)-dt)
+     const last=next===Infinity?set.gates.length-1:next-1
      set.gates.forEach((pair,i)=>pair.forEach(p=>{
+       p.lean.scale.setScalar(i===last?1+.55*Math.sin(set.pop/.45*Math.PI):1)
        p.post.visible=true
        paintPost(p,i===next?target:i<next?passed:waiting)
      }))

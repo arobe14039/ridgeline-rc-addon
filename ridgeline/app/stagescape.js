@@ -4,12 +4,13 @@
 import * as T from './node_modules/three/build/three.module.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {byCourse} from './stages.js'
-import {reachOf,spot,formAt,domeAt,bendAt} from './stagekit.js'
+import {BANNER,reachOf,spot,formAt,domeAt,bendAt} from './stagekit.js'
 import {rockAt} from './boulders.js'
 import {photo,grain} from './surface.js'
 import {scanSet,gather} from './scans.js'
 import {split} from './cull.js'
-import {plywood,cardboard,covers,uvOfCover,COVERS} from './homemade.js'
+import {plywood,cardboard,covers,banner,uvOfCover,COVERS} from './homemade.js'
+import {picture as load} from './pictures.js'
 const {PI,sin,cos,abs,min,max,round,ceil,floor,hypot,tan,atan2}=Math
 const ENAMEL=0xa82c22
 // The same in every garden and kitchen: painter's tape and yellow arrows show the way.
@@ -17,13 +18,7 @@ const DIPS=[0x3f8a84,0xc9603a,0x7d8c46,0xe0a63a]
 const TAPE=0x2f62c6,ARROW=0xf7ad12
 const TOYS=[0xd8402f,0x2f6fd0,0xf0b428,0x3f9d56,0xe8772e]
 
-function picture(file,data=false){
- const source=globalThis.boot.texture(file),tex=new T.Texture(source)
- if(source.complete&&source.naturalWidth)tex.needsUpdate=true
- else source.addEventListener('load',()=>{tex.needsUpdate=true},{once:true})
- tex.colorSpace=data?T.NoColorSpace:T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=8
- return tex
-}
+const picture=(file,data=false)=>load(file,{color:!data,sharp:8})
 function paint(w,h,draw){
  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h
  draw(canvas.getContext('2d'),w,h)
@@ -595,6 +590,33 @@ export function dressTrials(scene,course,ground){
    for(let j=0;j<n;j++){
      const span=reach*2,h=min(3.2,H-.5)/1,y=o.y1-.4-j*(H-.5)/n,long=hypot(span,min(h,(H-.5)/n))
      for(const k of [-1,1])add(wood(),beam(.2,.12,long,j+1,rand()).rotateX(-PI/2),at.clone().multiply(shift(0,y-min(h,(H-.5)/n)/2,k*.2)).multiply(new T.Matrix4().makeRotationZ(k*atan2(span,min(h,(H-.5)/n)))),color,.9)
+   }
+ }
+ // Banners, on whatever is long and thin around here.
+ const cloth=()=>lib.cloth??=mat(0xffffff,{roughness:.9,map:paint(768,320,banner(desert?0:kitchen?1:toys?2:3))})
+ for(const o of kit.arches){
+   const out=new T.Vector3(o.poles[1].x-o.poles[0].x,0,o.poles[1].z-o.poles[0].z),wide=out.length()
+   out.normalize()
+   for(const [i,p] of o.poles.entries()){
+     const y0=ground(p.x,p.z)-.15,H=p.y1-y0+.25,at=shift(p.x,y0,p.z),rod=(r,h,color,material,y,top=r)=>add(material,new T.CylinderGeometry(top,r,h,toys||kitchen?12:10).translate(0,y+h/2,0),at.clone(),color)
+     if(kitchen){rod(.13,H-.5,[0xf0b429,0x3f8a84][i],painted(),0);rod(.135,.22,0xc9ced2,steel(),H-.5);rod(.125,.26,0xe58a86,foam(),H-.28)}
+     else if(toys){rod(.15,H-.4,TOYS[i?1:0],painted(),0);rod(.12,.4,TOYS[i?1:0],painted(),H-.4,.04)}
+     else if(yard){rod(.09,H,0xc9a24e,painted(),0);for(let y=.9;y<H;y+=1.05)rod(.105,.06,0x9a7430,painted(),y)}
+     else rod(.12,H,0x8b684a,wood(),0,.1)
+     // Tied on with tape, and a stone's weight of it at the foot.
+     for(const y of [BANNER-.12,BANNER-.92])add(tape(),new T.CylinderGeometry(.16,.16,.12,12),shift(p.x,o.y+y,p.z),home?TAPE:0xe9e0cc)
+   }
+   // The cloth sags, and reads right from both sides.
+   const n=12,drop=.92
+   for(const face of [1,-1]){
+     const P=[],U=[],I=[]
+     for(let i=0;i<=n;i++)for(const k of [0,1]){
+       const s=i/n,w=(s-.5)*(wide-.2),sag=.22*(1-(2*s-1)**2),belly=.07*sin(s*PI*3)*k+face*.012
+       P.push(o.x+out.x*w+o.dx*belly,o.y+BANNER-.06-sag-k*drop,o.z+out.z*w+o.dz*belly)
+       U.push(face>0?1-s:s,(o.finish?.5:1)-k*.5)
+     }
+     for(let i=0;i<n;i++){const a=i*2;face>0?I.push(a,a+2,a+1,a+1,a+2,a+3):I.push(a,a+1,a+2,a+1,a+3,a+2)}
+     add(cloth(),shaped(P,null,U,I))
    }
  }
  // One mesh for each material.

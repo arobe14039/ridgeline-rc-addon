@@ -8,6 +8,50 @@
 - There is a lot going on around it: a wooden train circles the lake, hot-air balloons drift overhead, a waterfall drops into the river, tumbleweeds roll, and toy dinosaurs hop in the stands.
 - It is the third race of the Speed Cup and of the Truck Cup, in place of the Red Rock rally track. The rally track stays in free roam and time trials.
 
+## 1.117.1
+
+**Better for two on one keyboard, and for looking around on touch screens.**
+
+- On phones and tablets, you can drag the scenery to look around while you steer and drive. Before, the second thumb made the camera jump or let go of it.
+- In split screen on one keyboard, each player's menu lists the keys that work for them.
+- Player two can now bring the helicopter down and drive slowly with the right Shift key, switch the magnet with the slash key, and slow a plane down with Enter.
+- In split-screen races, Q always belongs to player one.
+
+## 1.117.0
+
+**Offroad trials are more fun to finish, and fairer.**
+
+- START and FINISH banners stand over every trial, made of what each map is made of.
+- The finish has confetti and a medal card that says what the next medal takes. Press X, or tap the button, to go straight to the next trial.
+- Checkpoint flags jump when you pass, and checkpoints and faults have their own sounds.
+- 27 obstacles are a little kinder, mostly first steps, steep ways down and a few boards that beat one vehicle nearly every time. The changed trials start with empty leaderboards.
+
+## 1.116.1
+
+**Race lobbies hold up better when somebody drops out.**
+
+- When the last driver who is not ready leaves the lobby or the results, the race goes on for the others. Before, everyone had to press Ready again.
+- A short connection loss in the race lobby no longer throws away your car, its parts and your Ready.
+- Player two on the keyboard is told the right key, Backspace, to get back on the track.
+- In shared rooms, the newer vehicles push fruit, cans and books where their bumpers really are.
+
+## 1.116.0
+
+**Lighter scenery on phones, tablets and laptops.**
+
+- Low and Medium draw the scenery with compressed pictures that the graphics chip reads directly. On Medium the Backyard needs about half the graphics memory it did, and the home screen about a third less.
+- Ground far away is drawn with fewer triangles. The Backyard draws about half as much on Medium, and Red Rock Pass about a quarter less.
+- Both look the same as before. High and Ultra keep the original pictures.
+- The first lightning strike on Red Rock Pass no longer loads during the drive.
+
+## 1.115.0
+
+**Finer brushwork in the Backyard.**
+
+- A proper chopping block stands by the fence, with the hatchet in it and split logs beside it.
+- The planter boxes show clean wood grain, and the rocks are broad painted faces without the honeycomb pattern.
+- The bag of compost lies on the grass now instead of hovering over it.
+
 ## 1.114.2
 
 **More to see on the Kitchen and Backyard race tracks.**
