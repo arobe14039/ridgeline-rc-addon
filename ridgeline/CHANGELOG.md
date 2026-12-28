@@ -8,6 +8,23 @@
 - Around it: a crowd of toys on benches, a wooden train, cars that run the orange loop, a toy plane, a planet mobile, balloons, spinning tops, a town of blocks and strings of lamps.
 - It is the last race of the Speed Cup (3 laps) and the Truck Cup (2 laps). Every wheeled race now runs on a track made for racing. Playroom Speedway stays in free roam and time trials.
 
+## 1.123.1
+
+**More finishing touches in the Kitchen.**
+
+- The pinboard and the fridge show the real Kitchen Cup circuit, and clouds drift past the windows.
+- The sink looks like steel on Low graphics instead of plain white, and the labels on its tins are sharper there.
+- The big cake is a warm brown instead of nearly black.
+
+## 1.123.0
+
+**A pumpkin patch in the Backyard.**
+
+- Seven ribbed pumpkins with vines and broad leaves grow beside the Timber Yard. Three small ones got away and can be pushed around.
+- The boulders in the corners match the rockery, the garden hose lies in bends instead of corners, and the rockery's gravel no longer ends in a straight line.
+- The cableway's cabins and wheels are solid for planes and helicopters.
+- Nothing covers the print on the cardboard boxes or the edge of the trials' banners anymore.
+
 ## 1.122.0
 
 **Fairer races, and lighter online ones.**
