@@ -16,7 +16,9 @@ import {trackKit} from './trackkit.js'
 import {stumpOf,castle,compost,sunflowers,grill} from './gardenprops.js'
 import {picnic,washing} from './gardentable.js'
 import {treehouse,bubbles} from './treehouse.js'
-import {layout,sections,sectionAt,stump} from './gardenprix.js'
+import {splash} from './gardenpool.js'
+import {mole,tireswing,swingframe,SWING} from './gardenpests.js'
+import {layout,sections,sectionAt,stump,pool,slide,hazards,SWING_ROPE} from './gardenprix.js'
 const {abs,min,max,sin,cos,hypot,PI,floor,round,sqrt,atan2,exp}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),ease=x=>clamp(x)**2*(3-2*clamp(x))
 const {path,length,bounds,near,level,beside}=layout,n=path.length
@@ -34,7 +36,7 @@ export function terrain(x,z){
 }
 
 export function* gardenSteps(loose){
- const scene=new T.Scene(),kit=trackKit(scene,layout,{seed:613,margin:2.4})
+ const scene=new T.Scene(),kit=trackKit(scene,layout,{seed:613,margin:2.4,steps:4})
  const {rand,paint,image,mat,add,wooden,box,cylinder,lathe,rod,tube,piece,flush,strip,show,many,road,claim,free,put}=kit
  const moving=[]
  // The same evening as in the Backyard.
@@ -137,7 +139,10 @@ export function* gardenSteps(loose){
    turf:(p,off,d)=>{const line=exp(-(((off-quick(p))/2.6)**2));return tone.copy(mown[floor(d/4.6)%2]).lerp(clay,.9*ease((line-.42)*4))}
  }
  const ends=sections.map((s,i)=>[s[0],sections[i+1]?.[0]??length,s[3]])
+ // The pool and the slide are drawn by gardenpool.js.
+ const wetFrom=pool.from-3,wetTo=slide.to,wet=d=>d>wetFrom&&d<wetTo,dryStrip=(f,...more)=>[[0,wetFrom],[wetTo,length]].forEach(([a,b])=>f(a,b,...more))
  for(const [d0,d1,kind] of ends){
+   if(kind==='pool'||kind==='slide')continue
    const uv={deck:(o,d)=>[d/2.7/8,o/26+.5],turf:(o,d)=>[o/14,d/14],clay:(o,d)=>[o/15,d/15],loam:(o,d)=>[o/15,d/15],sand:(o,d)=>[o/13,d/13]}[kind]??((o,d)=>[o,d])
    show(strip(d0,d1,tones[kind]?22:12,(p,t)=>{const o=(t*2-1)*(p.half+.1);return [o,road(p,o,kind==='brick'?-.02:.016)]},uv,{tone:tones[kind]??(kind==='deck'?(p,o,d)=>tone.setScalar(.72+.36*((floor(d/2.7)*.618)%1)):kind==='sand'?(p,o,d)=>{const x=p.x-p.dz*o,z=p.z+p.dx*o;return tone.setRGB(1,.98,.93).multiplyScalar(.86+.2*wave(x*2.1,z*1.7)+.13*sin(d*1.7+1.6*sin(o*.4)+.8*sin(o*.9+d*.1))-.2*exp(-(((o-quick(p))/3)**2)))}:null)}),surfaces[kind])
  }
@@ -182,7 +187,7 @@ export function* gardenSteps(loose){
      }
    })
    const worn=mat(0xffffff,{map:ruts,transparent:true,opacity:.8,depthWrite:false,roughness:.9,polygonOffset:true,polygonOffsetFactor:-1})
-   show(strip(0,length,6,(p,t)=>{const o=quick(p)+(t*2-1)*3.2;return [o,road(p,o,p.distance>315&&p.distance<406?.075:.034)]},(o,d,t)=>[t,d/26]),worn,{order:1})
+   dryStrip((a,b)=>show(strip(a,b,6,(p,t)=>{const o=quick(p)+(t*2-1)*3.2;return [o,road(p,o,p.distance>315&&p.distance<406?.075:.034)]},(o,d,t)=>[t,d/26]),worn,{order:1}))
  }
  // Chalk from the line marker along both edges, thin where wheels cross it.
  {
@@ -190,18 +195,18 @@ export function* gardenSteps(loose){
      c.clearRect(0,0,w,h)
      for(let i=0;i<9000;i++){const x=w/2+(rand()+rand()+rand()-1.5)*w*.52,y=rand()*h;c.fillStyle='rgba(248,244,232,'+(.25+rand()*.6)*(.55+.45*sin(y/h*2*PI*3+1))+')';c.beginPath();c.arc(x,y,1+rand()*3.4,0,7);c.fill()}
    }),chalk=mat(0xffffff,{map:powder,transparent:true,depthWrite:false,roughness:1,polygonOffset:true,polygonOffsetFactor:-1})
-   for(const s of [-1,1])show(strip(0,length,2,(p,t)=>{const o=s*(p.half-.35)+(t-.5)*.8;return [o,road(p,o,p.distance>315&&p.distance<406?.08:.036)]},(o,d,t)=>[t,d/9]),chalk,{order:1})
+   for(const s of [-1,1])dryStrip((a,b)=>show(strip(a,b,2,(p,t)=>{const o=s*(p.half-.35)+(t-.5)*.8;return [o,road(p,o,p.distance>315&&p.distance<406?.08:.036)]},(o,d,t)=>[t,d/9]),chalk,{order:1}))
    kit.grid({chalk:mat(0xf4f1e6,{roughness:1,transparent:true,opacity:.8})})
  }
  // Verge: rough grass over earth, from the edge of the road to the barrier.
  const verge=(p,off)=>tone.copy(turf).lerp(turf2,wave(off*3+p.x,p.z)).lerp(loam,.25)
  const curbs=wooden(0xffffff,.7)
  for(const s of [-1,1]){
-   show(strip(0,length,3,(p,t)=>{const k=s>0?t:1-t,o=s*(p.half+.05+k*((s>0?p.right:p.left)-p.half+.4));return [o,road(p,clamp(o,-p.left,p.right),.02+.14*sin(PI*min(1,k*1.4)))]},(o,d)=>[o,d],{tone:verge}),earth)
+   dryStrip((a,b)=>show(strip(a,b,3,(p,t)=>{const k=s>0?t:1-t,o=s*(p.half+.05+k*((s>0?p.right:p.left)-p.half+.4));return [o,road(p,clamp(o,-p.left,p.right),.02+.14*sin(PI*min(1,k*1.4)))]},(o,d)=>[o,d],{tone:verge}),earth))
  }
  // Where one surface meets the next lies a sleeper, flush with the road.
  const timber=[0x8f683c,0x7d5a33,0x9c7342].map(c=>wooden(c)),board=[0xc99355,0xb98246].map(c=>wooden(c))
- for(const [d] of ends.slice(1))show(strip(d-.7,d+.7,10,(p,t)=>{const o=(t*2-1)*(p.half+.2);return [o,road(p,o,.09)]},(o,d,t)=>[.03+(d%1.4)/1.4*.1,o/24]),timber[1],{cut:false})
+ for(const [d,,kind] of ends.slice(1))if(kind!=='pool'&&kind!=='slide')show(strip(d-.7,d+.7,10,(p,t)=>{const o=(t*2-1)*(p.half+.2);return [o,road(p,o,.09)]},(o,d,t)=>[.03+(d%1.4)/1.4*.1,o/24]),timber[1],{cut:false})
  // The plank ramp past the stump.
  for(const [from,lip,,lo,hi] of layout.kickers)show(strip(from,lip+1,18,(p,t)=>{const o=lo-.5+t*(hi-lo+1);return [o,road(p,o,.03)+level(p,o)-road(p,o)]},(o,d,t)=>[t,(d-from)/(lip-from)]),kit.plywood({sheets:1}),{cast:true,cut:false})
  // Sheets of plywood on the way up to each big jump, taped to one another.
@@ -218,28 +223,32 @@ export function* gardenSteps(loose){
    const shape=new T.Shape();[[-.62,0],[.62,0],[.5,1.45],[.42,1.55],[-.42,1.55],[-.5,1.45]].forEach(([u,v],i)=>i?shape.lineTo(u,v):shape.moveTo(u,v));shape.closePath()
    const long=2.96,g=new T.ExtrudeGeometry(shape,{depth:long-.2,bevelEnabled:true,bevelSize:.09,bevelThickness:.1,bevelSegments:2}).translate(0,.06,-(long-.2)/2)
    {const P=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,(P.getX(i)>0?-1:1)*P.getZ(i)/long+.5,(P.getY(i)-.06)/1.7)}
-   const cover=(ground,ink,word)=>grain(mat(0xffffff,{roughness:.42,map:paint(512,256,(c,w,h)=>{
+   // Few words and calm colors, so that the arrows and the ramps stand out. All four
+   // covers share one picture, so that a square of the course is one thing to draw.
+   const looks=[['#d9622b','#fff0d8','RIDGELINE'],['#e9dcc0','#c9572a',''],['#2f5d52','#f3e3c2',''],['#2f5d52','#f3e3c2','BACKYARD']]
+   const cover=grain(mat(0xffffff,{roughness:.42,map:paint(512,1024,(c,w,H)=>{const h=H/4;looks.forEach(([ground,ink,word],i)=>{
+     c.save();c.translate(0,i*h);c.beginPath();c.rect(0,0,w,h);c.clip()
      c.fillStyle=ground;c.fillRect(0,0,w,h);c.fillStyle=ink;c.fillRect(0,h-34,w,14);c.fillRect(0,16,w,8)
      c.textAlign='center';c.font='italic 800 104px B, sans-serif';c.fillText(word,w/2,170,430)
      c.strokeStyle='#0003';c.lineWidth=3;c.strokeRect(6,6,w-12,h-12)
      for(let i=0;i<70;i++){c.fillStyle='rgba(88,54,28,'+rand()*.35+')';c.beginPath();c.arc(rand()*w,h-rand()**2.4*h,1+rand()*5,0,7);c.fill()}
-   })}),{scale:3,tone:.1,bump:.012,gloss:.2})
-   // Few words and calm colors, so that the arrows and the ramps stand out.
-   const covers=[cover('#d9622b','#fff0d8','RIDGELINE'),cover('#e9dcc0','#c9572a',''),cover('#2f5d52','#f3e3c2',''),cover('#2f5d52','#f3e3c2','BACKYARD')],lists=covers.map(()=>[]),o=new T.Object3D();o.rotation.order='YXZ'
+     c.restore()
+   })})}),{scale:3,tone:.1,bump:.012,gloss:.2})
+   const blocks=looks.map((_,i)=>{const o=g.clone(),uv=o.attributes.uv;for(let k=0;k<uv.count;k++)uv.setXY(k,uv.getX(k),(3-i+clamp(uv.getY(k),.01,.99))/4);return o})
+   const o=new T.Object3D();o.rotation.order='YXZ'
    const logs=[]
    for(const s of [-1,1]){
      let k=0
      let grow=1
      for(let d=1.5;d<length-1;d+=3.02/grow){
        const {p}=beside(d);grow=max(.4,1-s*p.turn*((s>0?p.right:p.left)+.7));const deck=d>deckFrom+1&&d<deckTo-1
-       if(deck)continue
+       if(deck||wet(d))continue
        const wall=s*(s>0?p.right:p.left),q=beside(d,wall+s*.72),y=level(p,wall),fall=atan2(level(beside(d+1.4).p,wall)-level(beside(d-1.4).p,wall),2.8)
        const soft=abs(lean[p.i])>.28||d>length-20||d<12
        o.position.set(q.x,y-.06,q.z);o.rotation.set(fall,q.turn+(soft?.03*sin(d*7):0),0);o.updateMatrix()
-       if(soft)lists[[0,1,1,2,3,2,1,1][k++%8]].push(o.matrix.clone());else logs.push([q,y,fall,d])
+       if(soft)put(blocks[[0,1,1,2,3,2,1,1][k++%8]].clone().applyMatrix4(o.matrix),cover);else logs.push([q,y,fall,d])
      }
    }
-   covers.forEach((m,i)=>many(g,m,lists[i]))
    kit.drains(logs)
  }
  yield
@@ -384,6 +393,15 @@ export function* gardenSteps(loose){
  washing({kit,scene,layout,terrain,time:clock,moving})
  treehouse({kit,scene,layout,terrain,...trees[0],moving})
  bubbles({kit,scene,layout,terrain,distance:30,moving})
+ splash({kit,scene,layout,terrain,pool,slide,moving})
+ // What moves on the road hangs from this frame or lives below the lawn.
+ swingframe({kit,layout,terrain,distance:hazards.find(h=>h[0]==='tireswing')[1]})
+ scene.userData.roamers={
+   mole:g=>{const o=mole(g),go=o.go.bind(o);return Object.assign(o,{go(t,side,speed,at){go(t,at.here?min(1,at.burst*9,(1-at.burst)*7):.12*at.warn)}})},
+   tireswing:g=>{const o=new T.Group(),swing=tireswing(o);g.add(o);return Object.assign(o,{go(t,side,speed,at){
+     // The place is that of the tire; the rope hangs from the beam above.
+     swing.position.set(-SWING_ROPE*sin(at.tilt),SWING.L-SWING_ROPE*(1-cos(at.tilt)),0);swing.rotation.y=-PI/2;swing.go(t,at.tilt)}})}
+ }
  const {signal,crew}=landmarks({kit,place,surfaces,timber,board,log,bark,earth,sand,moving})
  yield
  // Beds of flowers, ferns under the trees, weeds in the lawn.
@@ -440,7 +458,7 @@ export function* gardenSteps(loose){
    for(const s of [-1,1])for(let d=0;d<length;d+=.62){
      const {p}=beside(d);if(d>deckFrom-1&&d<deckTo+1)continue
      const wall=s>0?p.right:p.left
-     for(let o=p.half+.35;o<wall-.1;o+=.62){const q=beside(d+rand()*.5,s*(o+rand()*.4));sow(q.x,road(p,s*o,.04),q.z,.62+rand()*.5,1.3)}
+     if(!wet(d))for(let o=p.half+.35;o<wall-.1;o+=.62){const q=beside(d+rand()*.5,s*(o+rand()*.4));sow(q.x,road(p,s*o,.04),q.z,.62+rand()*.5,1.3)}
      for(let o=wall+1.5;o<wall+11;o+=.8+(o-wall)*.11){const q=beside(d+rand()*.6,s*(o+rand()*.7));if(free(q.x,q.z)>-.8)sow(q.x,terrain(q.x,q.z),q.z,.6+rand()*.7,1.5)}
    }
    yield
@@ -469,7 +487,7 @@ export function* gardenSteps(loose){
    for(const [list,reach] of [[small,far*.8],[crew,far*1.5]])for(const m of list){const c=m.boundingSphere?.center;if(c)m.visible=hypot(c.x-x,c.z-z)<reach+(m.boundingSphere.radius>14?10:0)}
    for(const plot of plots){const c=plot.boundingSphere.center;plot.visible=hypot(c.x-x,c.z-z)<far;plot.count=Math.ceil(plot.userData.full*k)}
    crown.count=floor(leaves*k);for(const m of bushes)m.count=floor(m.userData.full*max(k,.7))
-   for(const move of moving)move(t,dt,x,z)
+   for(const move of moving)move(t,dt,x,z,y)
  }}
 }
 
@@ -515,7 +533,7 @@ function landmarks({kit,place,timber,board,log,bark,earth,sand,moving}){
    // Where paper is thrown from on the last lap (raceitems.js).
    {const [x,z]=at(0,1);(scene.userData.stands??=[]).push({x,y:y0+base+2.4,z,w,yaw})}
  }
- stands(-46,1,30);stands(26,1,30);stands(470,1,24,3,.6);stands(340,-1,12,2,1.4);stands(118,1,14,2,1);stands(236,-1,12,2,1);stands(560,1,14,2,1)
+ stands(-46,1,30);stands(26,1,30);stands(470,1,24,3,.6);stands(340,-1,12,2,1.4);stands(118,1,14,2,1);stands(236,-1,12,2,1);stands(560,1,14,2,1);stands(484,-1,18,3,.6,4.6)
  // They hop when somebody comes past.
  const crew=[]
  whenScanned(()=>{
@@ -611,7 +629,7 @@ function landmarks({kit,place,timber,board,log,bark,earth,sand,moving}){
    })}))
    cloth.frustumCulled=false;cloth.castShadow=true;scene.add(cloth)
    const tow=new T.BufferGeometry(),ends=new T.BufferAttribute(line,3);tow.setAttribute('position',ends);const rope=new T.Line(tow,new T.LineBasicMaterial({color:0x4a4038}));rope.frustumCulled=false;scene.add(rope)
-   const RATE=.17,R=84,where=a=>[R*cos(a),29+2.4*sin(a*2),(R-22)*sin(a)]
+   const RATE=.17,R=84,where=a=>[R*cos(a),38+2.4*sin(a*2),(R-22)*sin(a)]
    moving.push(t=>{
      const a=-t*RATE,p=where(a),q=where(a-.02)
      o.position.set(...p);o.rotation.set(-atan2(q[1]-p[1],hypot(q[0]-p[0],q[2]-p[2])),atan2(q[0]-p[0],q[2]-p[2]),-.24+.05*sin(t*1.3),'YXZ');prop.rotation.z=t*31
@@ -663,7 +681,7 @@ function landmarks({kit,place,timber,board,log,bark,earth,sand,moving}){
  pennants([[22,15],[46,15],[306,15],[552,16],[612,15],[636,15],[740,15],[788,15]],{colors,time:clock,string,post,high:12})
  // Feather flags at the jumps.
  {
-   const list=[];for(const d of [283,295,440,456,484,516])for(const s of [-1,1]){const {p}=beside(d);list.push([d,s*((s>0?p.right:p.left)+2.2)])}
+   const list=[];for(const d of [283,295,440,454,528])for(const s of [-1,1]){const {p}=beside(d);list.push([d,s*((s>0?p.right:p.left)+2.2)])}
    const pos=[],uv=[],loose=[],K=9;for(const [i,[d,o]] of list.entries()){const v=beside(d,o),y=terrain(v.x,v.z);rod(white,[v.x,y-.4,v.z],[v.x,y+8.4,v.z],.09,.05,6)
      const wide=t=>2*(1-.55*t**2.4),dirX=-v.dx,dirZ=-v.dz;for(let k=0;k<K;k++){const a=k/K,b=(k+1)/K,P=(t,u)=>{pos.push(v.x+dirX*u*wide(t),y+1.6+t*6.6,v.z+dirZ*u*wide(t));uv.push(o<0?1-u:u,t);loose.push(u)};P(a,0);P(a,1);P(b,1);P(a,0);P(b,1);P(b,0)}}
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('loose',new T.Float32BufferAttribute(loose,1));g.computeVertexNormals()
@@ -686,7 +704,7 @@ function landmarks({kit,place,timber,board,log,bark,earth,sand,moving}){
  // ---- Cardboard boxes that stand about
  {
    // Stacks beside the road: [distance, side, further out].
-   for(const [k,[d,s,out]] of [[-22,-1,5],[70,1,5],[196,-1,6],[300,1,6],[408,1,5],[486,-1,6],[548,1,5],[616,-1,6],[786,1,6]].entries()){
+   for(const [k,[d,s,out]] of [[-22,-1,5],[70,1,5],[196,-1,6],[300,1,6],[408,1,5],[548,1,5],[616,-1,6],[786,1,6]].entries()){
      const {p}=beside(d),v=beside(d,s*((s>0?p.right:p.left)+out));if(free(v.x,v.z)<1.5)continue
      const y=terrain(v.x,v.z)-.15,a=v.turn+(k%3-1)*.3;claim(v.x,v.z,5)
      const top=carton(v.x,y,v.z,5.2,3.8,4.4,a,{print:k});carton(v.x+.4,top,v.z-.2,3.6,2.8,3.4,a+.35,{print:k+1,open:k%2===0})
@@ -708,8 +726,14 @@ function landmarks({kit,place,timber,board,log,bark,earth,sand,moving}){
      c.globalCompositeOperation='destination-in';const all=new Path2D();all.addPath(fore);all.addPath(hind);c.fill(all)
    }),half=new T.PlaneGeometry(1.5,1.5).rotateX(-PI/2).translate(.75,0,0),tints=[0xff9a2a,0xffffff,0x6fb7ff,0xffe05a]
    const spots=[[22,-50],[-60,-2],[-40,48],[40,10],[78,30],[-128,60],[10,44],[80,-70],[-70,-60],[112,60]]
-   const flies=spots.map(([x,z],i)=>{const g=new T.Group(),m=mat(tints[i%4],{map:wing,alphaTest:.5,side:T.DoubleSide,roughness:.7}),pair=[1,-1].map(s=>{const w=new T.Mesh(half,m);w.scale.x=s;g.add(w);return w});scene.add(g);return {g,pair,x,z,i}})
-   moving.push(t=>{for(const {g,pair,x,z,i} of flies){const a=t*.5+i*9,X=x+9*sin(a)+3*sin(a*2.7),Z=z+8*cos(a*.8);g.rotation.y=atan2(g.position.x-X,g.position.z-Z);g.position.set(X,terrain(X,Z)+4+1.6*sin(a*3.1),Z);const f=.9*sin(t*17+i);pair[0].rotation.z=.25+f;pair[1].rotation.z=-.25-f}})
+   // Two wings each, all of them one thing to draw.
+   const wings=new T.InstancedMesh(half,mat(0xffffff,{map:wing,alphaTest:.5,side:T.DoubleSide,roughness:.7}),spots.length*2),o=new T.Object3D(),flies=spots.map(([x,z],i)=>({x,z,X:x,Z:z}));o.rotation.order='YXZ';wings.frustumCulled=false;scene.add(wings)
+   flies.forEach((_,i)=>{for(const k of [0,1])wings.setColorAt(i*2+k,new T.Color(tints[i%4]))})
+   moving.push(t=>{
+     flies.forEach((f,i)=>{const a=t*.5+i*9,X=f.x+9*sin(a)+3*sin(a*2.7),Z=f.z+8*cos(a*.8),b=.9*sin(t*17+i);o.position.set(X,terrain(X,Z)+4+1.6*sin(a*3.1),Z)
+       for(const k of [0,1]){o.rotation.set(0,atan2(f.X-X,f.Z-Z),k?-.25-b:.25+b);o.scale.set(k?-1:1,1,1);o.updateMatrix();wings.setMatrixAt(i*2+k,o.matrix)}f.X=X;f.Z=Z})
+     wings.instanceMatrix.needsUpdate=true
+   })
  }
  return {signal,crew}
 }

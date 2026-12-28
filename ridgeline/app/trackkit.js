@@ -1,6 +1,7 @@
 // Tools shared by the scenery of the race-only tracks: batches of shapes,
 // ribbons along the road, sawn wood, arrow boards and pennants. `layout` comes
-// from racetrack.js.
+// from racetrack.js. `steps`: how many shades of gloss plain parts keep; fewer is
+// less to draw.
 import {picture as load} from './pictures.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
@@ -10,7 +11,7 @@ import {split} from './cull.js'
 const {abs,min,max,sin,cos,hypot,PI,floor,round}=Math
 const V=T.Vector3
 export const curve=points=>new T.CatmullRomCurve3(points.map(p=>new V(...p)))
-export function trackKit(scene,layout,{seed=97,margin=1.7}={}){
+export function trackKit(scene,layout,{seed=97,margin=1.7,steps=8}={}){
  const {path,length,bounds}=layout,n=path.length
  const rand=()=>(seed=seed*16807%2147483647)/2147483647
  function paint(w,h,draw){
@@ -67,7 +68,7 @@ export function trackKit(scene,layout,{seed=97,margin=1.7}={}){
  function gather(){
    for(const [m,parts] of [...batches])if(plain(m)||m.userData.wood){
      const wood=m.userData.wood
-     const rough=round(m.roughness*8)/8,metal=round(m.metalness*4)/4,key=[wood,rough,metal,m.side,m.flatShading].join()
+     const rough=round(m.roughness*steps)/steps,metal=round(m.metalness*4)/4,key=[wood,rough,metal,m.side,m.flatShading].join()
      let shared=paints.get(key)
      if(!shared&&wood){paints.set(key,shared=wooden(0xffffff,rough));shared.vertexColors=true;shared.userData.wood=false}
      else if(!shared)paints.set(key,shared=new T.MeshStandardMaterial({roughness:rough,metalness:metal,side:m.side,flatShading:m.flatShading,vertexColors:true}))

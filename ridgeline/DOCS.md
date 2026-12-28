@@ -124,13 +124,15 @@ A dirt track for races only, dug through the garden, with banked bends and big j
 |---|---|
 | Fence Line | Start and finish in front of the gnomes, with two boost pads and six boxes |
 | Compost Berm | 180 degrees to the left. Ride high on the bank, where the boost pad is |
-| The Whoops | Four rollers in a row. Skim the tops |
-| Sprinkler Turn | One long drift to the right over the mown lawn |
+| The Whoops | Four rollers in a row under a huge picnic table. Skim the tops |
+| Sprinkler Turn | One long drift to the right over the mown lawn. Three moles live here. The soil trembles before one pops up. Drive over him then and he throws you high enough for a stunt |
 | The Tabletop | A ramp for a stunt, with boxes where you land |
 | Flowerpot Bend | A steep brick bank to the left |
-| The Mound | Uphill over a boost pad, then the longest leap of the lap |
+| The Mound | Uphill under the washing and over a boost pad |
+| Duck Pond | The longest leap of the lap, over a paddling pool. Slow cars fall in, splash through and climb out |
+| Splash Slide | You land on a wet water slide with two boost pads, under jets of water |
 | Stump Split | Left of the stump for boxes, right for a boost pad and a ramp |
-| Sandbox | Wide and to the left |
+| Sandbox | Wide and to the left. An old tire on a rope swings across the exit |
 | The Decking | Three bends high on the boards, then down to the line |
 
 Long grass lies along both edges and inside the bends. It slows a car that is not boosting.
@@ -184,7 +186,7 @@ No item is ever wasted: with nobody close enough to use it on, it turns into a *
 
 The further behind you are, the stronger the items. The leader mostly gets things to drop or hide behind. A hit spins the car for about a second, but you keep your direction and some speed, and you cannot be hit again for a moment. Computer drivers use items too: on Easy after a while, on Medium and Hard when it pays off, and Hard drivers steer around everything on the road.
 
-On the four race tracks something also crosses the road in two places each lap: **oranges** roll over the Kitchen Grand Prix, **robot mowers** drive over the Backyard Supercross, the wind blows **tumbleweeds** over the Red Rock Canyon Run and **tin robots** march over the Toybox Grand Prix. Yellow boards beside the road show what is coming. You can hear them when you are near, and the small map shows them as red dots. Whoever runs into one loses a moment and up to three cogs. Everybody sees them in the same place, and there is always a way past.
+On the four race tracks something also crosses the road in two places each lap: **oranges** roll over the Kitchen Grand Prix, **robot mowers** drive over the Backyard Supercross and a **tire** swings over its Sandbox, the wind blows **tumbleweeds** over the Red Rock Canyon Run and **tin robots** march over the Toybox Grand Prix. Yellow boards beside the road show what is coming. You can hear them when you are near, and the small map shows them as red dots. Whoever runs into one loses a moment and up to three cogs. Everybody sees them in the same place, and there is always a way past.
 
 The host can switch **Mystery boxes** off in the race lobby. Nothing crosses the road then either. Drift boosts, cogs and boost pads stay. Free roam and time trials never have any of this, so saved times stay fair.
 
