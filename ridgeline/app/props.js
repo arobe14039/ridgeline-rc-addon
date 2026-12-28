@@ -8,6 +8,7 @@ import {archPosts} from './landmarks.js'
 import {noseOf,tailOf} from './tuning.js'
 import {anchors} from './shared.js'
 import {cupPath,jars,cookies,windmills,scoop,dominoes,sugar,SUGAR} from './tabletop.js'
+import {tourPath,tourGap,tableHeight,tablePosts,pizza,beside as tourSide} from './pizzeria.js'
 import {runways,RUNWAY} from './rings.js'
 import {byCourse,beside as offTrial} from './stages.js'
 import {postShape} from './stagekit.js'
@@ -58,8 +59,28 @@ const kitchen=[
  ...larder,...eggs,
  // They stand up again by themselves, `again` seconds after everybody has left.
  ...dominoes.map(([x,z,h,turn],i)=>({kind:'domino',x,z,turn,tint:i%5,h,w:h*.52,d:h*.17,again:20,mass:.03*h**3*.35,core:0,friction:.25,shapes:[['box',[h*.26,h/2,h*.085],[0,h/2,0]]]})),
- ...sugar.map(([x,z,lift,turn])=>({kind:'sugar',x,z,lift,turn,again:20,mass:.045,core:0,friction:.55,shapes:[['box',[SUGAR/2-.01,SUGAR/2-.005,SUGAR/2-.01],[0,SUGAR/2,0]]]}))
+ ...sugar.map(([x,z,lift,turn])=>({kind:'sugar',x,z,lift,turn,again:20,mass:.045,core:0,friction:.55,shapes:[['box',[SUGAR/2-.01,SUGAR/2-.005,SUGAR/2-.01],[0,SUGAR/2,0]]]})),
+ ...dinnerThings()
 ]
+// Along the Pizza Run: cones and flags as on the Cup, menu cards at the tight bends
+// and what rolled off the plates. Last, as all numbers before them must stay.
+function dinnerThings(){
+ const list=[],free=(x,z,r)=>x>62&&x<158&&z>-30&&z<97&&tourGap(x,z)>8.2+r&&tableHeight(x,z)<.01&&tablePosts.every(o=>o.y0>1||hypot(o.x-x,o.z-z)>o.r+r+.25)&&list.every(o=>hypot(o.x-x,o.z-z)>r+(o.kind==='placard'?1.8:.75))
+ for(const [at,side,heading,caption] of [[60,-1,'ROLLING PINS','RHYTHM'],[205,-1,'LASAGNE','DOUBLE'],[272,-1,'GRATER','LIGHTS ON'],[436,-1,'PIZZA RUN','LAST BEND']]){
+   const {x,z,turn}=tourSide(at,side*10);if(free(x,z,1.7))list.push(placard([x,z,heading,caption,turn]))
+ }
+ for(const p of tourPath)if(p.i%16===0){
+   const d=8.5*Math.sign(p.bank||1),x=p.x-p.dz*d,z=p.z+p.dx*d
+   if(abs(p.bank)>1.2){if(x>61&&x<159.2&&z<98.2&&free(clamp(x,63,157.9),clamp(z,-29,96.9),.3))list.push(cone(x,z,1,'cone'))}
+   else if(p.i%48===0)for(const s of [-1,1]){const u=p.x-p.dz*s*8.4,w=p.z+p.dx*s*8.4;if(free(u,w,.2))list.push(flag(u,w,s>0?1:0))}
+ }
+ let seed=4711;const rand=()=>(seed=seed*16807%2147483647)/2147483647
+ const strew=(kind,n,size,make)=>{for(let k=0,m=0;m<n&&k<4000;k++){const x=62+rand()*96,z=-30+rand()*127;if(free(x,z,size)){list.push(make(x,z,m));m++}}}
+ const round=(kind,r,mass)=>(x,z,i)=>({kind,x,z,lift:r,turn:i*1.9,pitch:i%3-1,tint:i%2,mass,core:0,friction:.5,shapes:[['sphere',[r],[0,0,0]]]})
+ strew('rigatoni',34,1.3,(x,z,i)=>({kind:'rigatoni',x,z,lift:.55,pitch:PI/2,turn:i*2.4,mass:.05,core:0,friction:.5,shapes:[['cylinder',[1.2,.55],[0,0,0]]]}))
+ strew('olive',26,.6,round('olive',.54,.04));strew('cherry',18,.8,round('cherry',.7,.05))
+ return list
+}
 const playroom=[
  ...cones.map(([x,z])=>cone(x,z,1,'cone')),
  ...parked.map(([x,z,quarter,tint])=>({kind:'car',x,z,turn:quarter?PI/2:0,tint,mass:.4,core:.55,friction:.3,shapes:[
@@ -163,6 +184,7 @@ export function solids(course,ground,extra=[]){
  if(course===3){for(const [,x,z,r,h] of workbench)stand(x,z,r,h);for(const post of [...labPosts,...deckPosts])stand(...post)}
  if(course===1){
    for(const post of offroadPosts)stand(...post)
+   list.push(...tablePosts)
    for(const [x,z] of windmills){stand(x,z,.55,.95);stand(x,z,.08,3.4)}
    for(const [f,r,h] of [[.12,1.3,1.6],[.36,1.3,1.9],[.62,.4,1.9],[.8,.4,1.5],[.96,.45,1]])stand(scoop.nose[0]+(scoop.end[0]-scoop.nose[0])*f,scoop.nose[1]+(scoop.end[1]-scoop.nose[1])*f,r,h)
    for(const [z,...ends] of poles)for(const x of ends){stand(x,z,.63,.24);stand(x,z,.1,5.6)}

@@ -33,6 +33,7 @@ import {playPlaces,playRegion,offRoom,guard,pilot,roomWidth,roomDepth,marks,drop
 import {createStunts} from './stunts.js'
 import {tablePlaces,tableCenter,tableDepth,cupStart,cupStarts,offTable,bumpProps,tableRegion,raceLine,kitchenSlabs} from './tabletop.js'
 import {offroadChart,south as worktopEnd} from './offroad.js'
+import {table as dinnerTable,tableChart,tourStarts} from './pizzeria.js'
 import {createGarage} from './garage.js'
 import {tune,clean,roamTune} from './tuning.js'
 import {worldSteps,tiles,places as rockPlaces,region as rockRegion,wash,extent as rockExtent,south,offWorld,cells,jumpGap} from './world.js'
@@ -454,6 +455,8 @@ function loadCourse(index){
  if(course&&!scene.userData.split){scene.userData.split=true;splitLarge(scene)}
  light(gl,scene)
  applyScene(scene,quality)
+ // The Kitchen's far walls are further off since the dinner table stands in it.
+ cam.far=course===1?520:350;cam.updateProjectionMatrix()
  gl.toneMappingExposure=[1.36,1.16,1.08,1.1,1.12,1.16,1.12,1.06,1.08][course]
  level=Infinity
  rescue.course(scene,index,course?stages[course].solid:rockHeight)
@@ -461,9 +464,9 @@ function loadCourse(index){
  loadProps(index)
  places=[rockPlaces,tablePlaces,playPlaces,stations,yardPlaces][course]??raceCourses[course].places
  // The middle of the course, for the ones that are not built round 0, 0.
- mapX=[0,0,0,0,0][index]??raceCourses[index].layout.chart.x??0
+ mapX=[0,(dinnerTable.x1-60)/2,0,0,0][index]??raceCourses[index].layout.chart.x??0
  mapZ=index>4?raceCourses[index].layout.chart.z:index===1?tableCenter:index?0:(south-rockExtent)/2
- extent=[(south+rockExtent)/2,tableDepth/2+4,roomWidth/2+3,64,yardExtent][course]??raceCourses[course].layout.chart.extent
+ extent=[(south+rockExtent)/2,max(tableDepth,dinnerTable.x1+60)/2+4,roomWidth/2+3,64,yardExtent][course]??raceCourses[course].layout.chart.extent
  unit=extent/360
  document.title='Ridgeline RC • '+courses[course]
  for(const name of ['course','atlasTitle'])$(name).textContent=courses[course].toUpperCase()
@@ -1354,7 +1357,7 @@ function tip(){
  if(course===3)return 'Pick a start for each handling test. Performance in Settings exports the last 90 seconds of wheel data.'
  if(sporty())return course===1?'Follow the cream arrows. Ease off over the jumps, and tap the brake as you turn in to drift.':'Hold the throttle, steer in and tap the brake to slide. Ease the steering back to straighten out.'
  if(course===2)return 'Launch from the bed down the Mega Drop, hold the throttle through the loop and line up early for the Gap Jump.'
- return course===1?'Take 4L up the Flour Alps or over Pantry Pass. Past them lie the Spud Quarry, the sink, the hob and the Chopping Block. The Kitchen Cup circuit is south, in 4H.':'Use 4L for rock climbs and 4H for open ground. In 4H, tap the brake as you turn to drift. The rally track is south, through the pass behind Dry Lake.'
+ return course===1?'Take 4L up the Flour Alps or over Pantry Pass. Past them lie the Spud Quarry, the sink, the hob and the Chopping Block. The Kitchen Cup circuit is south, in 4H. On the dinner table to the east waits the Pizza Run.':'Use 4L for rock climbs and 4H for open ground. In 4H, tap the brake as you turn to drift. The rally track is south, through the pass behind Dry Lake.'
 }
 function startPoints(){
  if(winged())return runways[course].map(r=>button(r.name,act(()=>{if(trials.active)trials.exit();teleport({...threshold(r),strip:true});challenge.renew()})))
@@ -1365,7 +1368,7 @@ function startPoints(){
    teleport(start);safe.push(start)
  })
  if(course===3)return stations.map(([name,x,z,,a=0])=>button(name,go(()=>freeSpot({x,z,a}),false)))
- if(course===1&&sporty())return [...cupStarts].map(([name,spot])=>button(name,go(()=>freeSpot(spot))))
+ if(course===1&&sporty())return [...cupStarts,...tourStarts].map(([name,spot])=>button(name,go(()=>freeSpot(spot))))
  if(!course&&selection!==2)return [button('Rally start line',go(()=>freeSpot(rallyStart)))]
  if((course===4||course===1)&&selection!==2)return events.filter(e=>e.course===course&&!e.ring&&eligible(e,sim.model.body)).map(e=>button(e.name,go(()=>freeSpot(e.start))))
  if(course!==2||selection===2)return []
@@ -1710,7 +1713,8 @@ for(let j=0;j<cells;j++){
    else if(springGap(u,v)<.3)image.data.set([64,158,156],ink)
  }else{
    let rgb
-   if(v<worktopEnd)rgb=offroadChart(u,v)
+   if(u>dinnerTable.x0)rgb=offTable(u,v)?null:tableChart(u,v)
+   else if(v<worktopEnd)rgb=offroadChart(u,v)
    else if(abs(raceLine(u,v))<4.8)rgb=[216,136,58]
    else if(abs(u)<24&&abs(v-32)<5)rgb=[48,86,107]
    else if(abs(v+37)<3.2&&abs(u)<26)rgb=[182,135,61]

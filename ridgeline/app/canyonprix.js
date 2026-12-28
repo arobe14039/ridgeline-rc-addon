@@ -4,7 +4,7 @@
 import {islandSolids} from './raceislands.js'
 import {layTrack} from './racetrack.js'
 import {CatmullRomCurve3,Vector3} from './node_modules/three/build/three.module.js'
-const {abs,max,min,sin,cos,exp,hypot}=Math
+const {abs,max,min,sin,cos,exp,hypot,PI}=Math
 const ease=x=>{x=max(0,min(1,x));return x*x*(3-2*x)}
 export const COURSE=7
 export const title='Red Rock Canyon Run'
@@ -12,6 +12,9 @@ export const title='Red Rock Canyon Run'
 export const pillar={from:449,to:460,half:4.4}
 export const mine={from:424,to:488}
 export const trestle={from:504,to:618}
+// Iron gratings in the deck, and the gallows from which an ore bucket swings over it.
+export const grates=[[533.6,538.6],[574,579],[588,593]]
+export const derrick={at:546,rope:12}
 export const river={from:292,to:334,level:.62}
 // The hole in the rock that cars leap through, between two waterfalls.
 export const gate={at:296,high:21.6,reach:21.8}
@@ -74,9 +77,12 @@ export const hazardKinds={
  oretrain:{name:'ore train',radius:1.7,effect:'spin',move:'pass',long:7.4,high:2.6,reach:20,share:.56,dusty:false,voice:['spot-train',1.15,.75,46],
    sign(c){c.fillRect(-44,-14,62,34);c.fillRect(-2,-44,34,44);c.fillRect(-36,-36,12,24);for(const x of [-28,2,24]){c.beginPath();c.arc(x,28,11,0,7);c.fill()}c.beginPath();c.moveTo(-44,20);c.lineTo(-62,34);c.lineTo(-44,34);c.fill()}},
  geyser:{name:'geyser',radius:2,effect:'launch',move:'burst',high:3,warn:1.2,last:1.5,voice:['roll-water',1.5,.8,40],
-   sign(c){c.beginPath();c.ellipse(0,42,44,10,0,0,7);c.fill();for(const [x,y,b] of [[0,-56,0],[-20,-34,-24],[20,-34,24]]){c.beginPath();c.moveTo(x*.3,38);c.quadraticCurveTo(x*.4,y,x+b*.8,y+12);c.stroke()}}}
+   sign(c){c.beginPath();c.ellipse(0,42,44,10,0,0,7);c.fill();for(const [x,y,b] of [[0,-56,0],[-20,-34,-24],[20,-34,24]]){c.beginPath();c.moveTo(x*.3,38);c.quadraticCurveTo(x*.4,y,x+b*.8,y+12);c.stroke()}}},
+ orebucket:{name:'ore bucket',radius:1.75,effect:'bump',move:'swing',high:3,dusty:false,voice:['roll-wood',.55,.5,30],
+   sign(c){c.beginPath();c.moveTo(-26,2);c.lineTo(26,2);c.lineTo(18,44);c.lineTo(-18,44);c.fill();c.beginPath();c.arc(0,2,24,PI,0);c.stroke();c.beginPath();c.moveTo(0,-22);c.lineTo(0,-48);c.stroke();for(const s of [-1,1]){c.beginPath();c.moveTo(s*58,22);c.lineTo(s*38,8);c.lineTo(s*38,36);c.fill()}}}
 }
 export const hazards=[['tumbleweed',194,5.6,0],['tumbleweed',206,6.4,.45],['oretrain',crossing.at,9.4,.2,{way:1}],['tumbleweed',400,6,.3],
+ ['orebucket',derrick.at,4.8,0,{rope:derrick.rope,wide:6.6}],
  ['geyser',674,5.4,0,{side:-5.6}],['geyser',674,5.4,1/3,{side:.4}],['geyser',674,5.4,2/3,{side:6.4}]]
 // [from, name, note, surface, sound under the tires]
 export const sections=[
