@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.218.0
+
+**Toybox Grand Prix: Sleepy Bear Pass, a shortcut with a risk.**
+
+- A padded runner now cuts straight over the bed, where the road goes round the edge. Arrows on the road and a yellow sign show the way in.
+- It is soft and slow. With a boost you come out about a second ahead. Without one you gain little or nothing, or lose up to a second and a half.
+- A giant teddy bear sleeps beside it under a patchwork blanket, and kicks in its sleep. Watch for its foot.
+
 ## 1.217.0
 
 - Playroom: the fire engine stops you exactly where it is drawn, also at its bumper, wheels and ladder. Before, it was one large invisible box. Its wheels have painted hubs.

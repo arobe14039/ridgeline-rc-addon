@@ -25,9 +25,10 @@ export function napPass({kit,scene,moving,timber,ground}){
    for(let j=0;j<4;j++)for(let i=0;i<4;i++){const x=i*128,y=j*128,g=c.createRadialGradient(x+56,y+50,8,x+64,y+64,92),pink=(i+j)%2;g.addColorStop(0,pink?'#eba58c':'#fff1d2');g.addColorStop(.7,pink?'#d98a72':'#efd9b0');g.addColorStop(1,pink?'#ad5f50':'#c4a477');c.fillStyle=g;c.fillRect(x,y,128,128)}
    c.strokeStyle='#fff6e090';c.lineWidth=4;c.setLineDash([11,9]);for(let i=0;i<4;i++){c.beginPath();c.moveTo(i*128+7,0);c.lineTo(i*128+7,h);c.moveTo(0,i*128+7);c.lineTo(w,i*128+7);c.stroke()}
  })}),W=cut.path[60].left+cut.path[60].right
+ const pressed=(s,o)=>min(1,...cut.pads.map(([at,side])=>ease(max((abs(s-at)-2.1)/.9,(abs(o-side)-1.8)/.7))))
  const [a,b]=[max(2,cut.free[0]-8),min(list.length-3,cut.free[1]+8)]
- // Under the road of the lap where the two overlap, so that it ends at the edge there.
- show(ribbon(a,b,32,(p,t)=>{const o=-p.left+t*(p.left+p.right),out=beyond(p.x-p.dz*o,p.z+p.dx*o),puff=.11*(abs(sin(t*4*PI))*abs(sin(p.s/W*4*PI)))**.6;return [o,level(p,o)+(out<-.2?-.14:out<1.3?.03:.03+puff)]},(o,s,t)=>[t,s/W]),down,{cut:false})
+ // Pressed flat under the boost pads, which lie on it. Under the road of the lap where the two overlap, so that it ends at the edge there.
+ show(ribbon(a,b,32,(p,t)=>{const o=-p.left+t*(p.left+p.right),out=beyond(p.x-p.dz*o,p.z+p.dx*o),puff=.11*(abs(sin(t*4*PI))*abs(sin(p.s/W*4*PI)))**.6;return [o,level(p,o)+(out<-.2?-.14:out<1.3?.03:-.03+(.06+puff)*pressed(p.s,o))]},(o,s,t)=>[t,s/W]),down,{cut:false})
  // ---- Arrows sewn on the lap show the way in
  {
    const felt=mat(0xffffff,{roughness:.95,transparent:true,polygonOffset:true,polygonOffsetFactor:-2,map:paint(256,256,(c,w,h)=>{c.clearRect(0,0,w,h);c.beginPath();for(const [x,y] of [[128,18],[236,140],[178,140],[178,238],[78,238],[78,140],[20,140]])c.lineTo(x,y);c.closePath();c.fillStyle='#e89a82';c.fill();c.clip();c.strokeStyle='#b8604c';c.lineWidth=12;c.stroke();c.translate(128,134);c.scale(.82,.82);c.translate(-128,-134);c.strokeStyle='#fff1d2';c.lineWidth=8;c.setLineDash([18,12]);c.stroke()})})
@@ -55,7 +56,7 @@ export function napPass({kit,scene,moving,timber,ground}){
        const q=layout.path[(p.i-70+layout.path.length)%layout.path.length],turn=atan2(q.x-x,q.z-z),g=(m)=>m.rotateY(turn).translate(x,y,z)
        const face=mat(0xffffff,{roughness:.6,map:paint(512,320,(c,w,h)=>{c.fillStyle='#f2b233';c.fillRect(0,0,w,h);c.strokeStyle='#26222e';c.lineWidth=16;c.strokeRect(14,14,w-28,h-28);c.fillStyle='#26222e';c.beginPath();for(const [x,y] of [[150,50],[72,176],[126,176],[106,272],[196,140],[142,140]])c.lineTo(x,y);c.fill()
          c.font='800 130px B, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('Z',268,196);c.font='800 96px B, sans-serif';c.fillText('Z',348,142);c.font='800 70px B, sans-serif';c.fillText('Z',412,98)})})
-       for(const k of [-1.3,1.3])put(g(new T.CylinderGeometry(.17,.2,4.6,12).translate(k,3.2,0)),timber[1])
+       for(const k of [-1.3,1.3]){const post=new T.CylinderGeometry(.17,.2,4.6,16),u=post.attributes.uv;for(let i=0;i<u.count;i++)u.setX(i,u.getX(i)*.22);put(g(post.translate(k,3.2,0)),timber[1])}
        put(g(new RoundedBoxGeometry(4.7,3,.26,2,.1).translate(0,5.9,0)),timber[2]);put(g(new T.PlaneGeometry(4.4,2.75).translate(0,5.9,.145)),face)
      }
    }
