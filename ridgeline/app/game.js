@@ -91,6 +91,7 @@ import {airplane,airEffects} from './airplane.js'
 import {biplane} from './biplane.js'
 import {paperplane} from './paperplane.js'
 import {createGlide} from './glide.js'
+import {createSway,settle} from './sway.js'
 import {soar,park,launch,altitude,flightOf,crash} from './wings.js'
 import {runways,threshold,zones,airGround,resume,flightPath,navigate,RUNWAY} from './rings.js'
 import {buildAirfield} from './airfield.js'
@@ -2081,6 +2082,14 @@ function keepCameraInside(){
  cam.position.z=max(-d,min(d,cam.position.z))
 }
 let stats
+// In a race the body leans, squats and bounces over its wheels: see sway.js.
+let revving=0
+function sit(rig,body,steer,spin,lengths,blend,dt,rev=0){
+ if(!race)return pose(rig,body.p,body.q,steer,spin,lengths,blend)
+ rig.sway??=createSway(rig.model)
+ const s=rig.sway.step(body,lengths.slice(0,4),dt,rev)
+ pose(rig,s.p,s.q,steer,spin,s.lengths,blend);settle(rig,s)
+}
 const groundPeers=[],riders=[],crowd=createCrowd(),glide=createGlide()
 function beginRun(){
  if(joining||revision<0)return false
@@ -2157,6 +2166,7 @@ function frame(now){
    // The rocket start listens to the pedal, not to the automatic throttle.
    const push=gas,auto=autoGas&&!winged()&&activePad===null&&document.body.classList.contains('touch')&&!panel.open&&!atlas.open
    if(auto&&!gas&&!keys.s)gas=1
+   revving=max(0,gas)
    ;({gas,steering,brake,airPitch,airRoll,rudder}=racing.controls(sim,{gas,steering,brake,airPitch,airRoll,rudder},push))
    if(racing.live&&!winged()){
      if(racing.driving)({gas,steering,brake,airPitch,airRoll}=kart.controls(sim,{gas,steering,brake,airPitch,airRoll},things.effects.lost))
@@ -2319,7 +2329,7 @@ function frame(now){
  else{
  if(race)fitRace(car,racing.setup);else fitKit(car)
  car.lamp.color.set(brake?0xff8062:0xff240d)
- pose(car,sim.p,sim.q,sim.steer,sim.wheels.map(w=>w.spin),sim.wheels.map(w=>w.length))
+ sit(car,sim,sim.steer,sim.wheels.map(w=>w.spin),sim.wheels.map(w=>w.length),1,dt,race&&racing.until>0?revving:0)
  if(race&&car.p.visible)things.dress(car,id,dt)
  rigs.get(selection).shade(car.p.scale.x)
  }
@@ -2329,7 +2339,7 @@ function frame(now){
  const near=b.p.distanceToSquared(sim.p)<25
  things.undress(o)
  if(o.fly)o.fly(b.p,b.q,o.ready?min(1,dt*18):1,dt)
- else pose(o,b.p,b.q,steer,o.body.length>=45?o.body.slice(41,45):spin,lengths,o.ready&&!near?min(1,dt*14):1)
+ else sit(o,b,steer,o.body.length>=45?o.body.slice(41,45):spin,lengths,o.ready&&!near?min(1,dt*14):1,dt)
  o.ready=true
   // Everyone sees the parts each driver chose.
   if(!o.fly)race?fitRace(o,racing.driver(uid)?.setup):fitKit(o)
