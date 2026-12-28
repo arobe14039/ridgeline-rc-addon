@@ -1412,10 +1412,12 @@ const leaveRoom=()=>{socket?.close(4001);location.href=location.pathname}
 function medalCase(){
  const box=document.createElement('div'),title=document.createElement('strong'),maps=document.createElement('div')
  let golds=0,count=0
- for(const place of [0,1,2,4]){
+ for(const place of [0,1,2,3,4]){
+   const here=events.filter(e=>e.offroad&&e.course===place)
+   if(!here.length)continue
    const group=document.createElement('span'),name=document.createElement('small')
-   name.textContent=courses[place].split(' ')[place===4?1:0].replace('Red','Red Rock');group.append(name)
-   for(const event of events.filter(e=>e.offroad&&e.course===place)){
+   name.textContent=['Red Rock','Kitchen','Playroom','Proving','Backyard'][place];group.append(name)
+   for(const event of here){
      const best=trials.best(event.id,sim.model.id),medal=best?medalOf(event,best):'',disc=document.createElement('i')
      count++;if(medal==='Gold'||medal==='Platinum')golds++
      disc.dataset.medal=medal.toLowerCase();disc.title=event.name+' · '+(medal||'no medal yet')
@@ -1437,7 +1439,7 @@ function drivePane(pane){
    return (event.grade?event.grade+', ':'')+(best?(event.offroad?medalOf(event,best)+', ':'')+'best '+clock(best.time):trials.outdated(event.id,sim.model.id)?'new layout, no run yet':event.offroad||event.ring?'no run yet':'set a first lap')+(top?', record '+clock(top.time)+' by '+top.name:'')
  }
  if(trials.active)lead.push(button(trials.event.offroad?'Exit trial':trials.event.ring?'Exit ring trial':'Exit time trial',act(endTrial),{icon:'flag',lead:true,id:'trialStart',detail:'Go back to free roam'}))
- else for(const event of open.filter(e=>!e.offroad))lead.push(button(event.ring?'Ring trial':'Time trial',act(()=>startTrial(event)),{icon:'flag',lead:true,id:'trialStart',detail:event.name+', '+entry(event)}))
+ else for(const event of open.filter(e=>!e.offroad))lead.push(button(event.ring?'Ring trial':'Time trial',act(()=>startTrial(event)),{icon:'flag',lead:true,id:lead.length?'trialStart'+(lead.length+1):'trialStart',detail:event.name+', '+entry(event)}))
 
  // What a driver opens the menu for in a hurry comes first, then things to do.
  section(pane,'',[resume],'lead')
