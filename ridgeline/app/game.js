@@ -6,7 +6,8 @@ const network=corrections()
 const quickest=createPing()
 // `truth` is when the car was last where it says it is.
 let epoch=0,networkLead=0,truth=0,told=-1
-import {buildLab,stations,Recorder} from './lab.js'
+import {stations,Recorder} from './lab.js'
+import {buildLab} from './labscape.js'
 import {blocked,createCrane} from './camera.js'
 const recorder=new Recorder()
 let reverse=0,heading=0

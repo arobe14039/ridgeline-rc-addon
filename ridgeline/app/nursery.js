@@ -21,7 +21,7 @@ const disc=r=>new T.CircleGeometry(r,24)
 const big={castle:1.15,trex:1.5,bear:1.6,robot:1.25,bowling:1.2,mushrooms:1.5,hammerbox:1.3,trainset:1.5,rings:2,xylophone:1.3,fireengine:1.8,excavator:1.8,roadworks:1.8,sticks:1.35,roller:1.9,speedboat:1.9,teaset:1.3,triceratops:1.4,basket:1.1}
 // Returns {update, tops}: places on the furniture for `toys` to stand on.
 export function nursery(scene){
- const {rand,pick,panes,put,box,rod,turned,lamp,side,middle,finish,books,plant,frame,plain,windowAt,track,jar}=roomKit({x0,x1,z0,z1,FLOOR:0,TOP,wallColor:0x7c93b8,wallKind:MURAL,curtains:[mustard,coral]})
+ const {rand,pick,panes,put,box,rod,turned,lamp,side,middle,finish,books,plant,frame,plain,windowAt,track,jar,toyCar}=roomKit({x0,x1,z0,z1,FLOOR:0,TOP,wallColor:0x7c93b8,wallKind:MURAL,curtains:[mustard,coral]})
  const bins=[teal,mustard,coral,navy,mint,plum],tops=[]
  let place=null
  const stand=(id,u,y,w,turn=0,k=1,tilt=0)=>{const [x,z,a]=place;tops.push([id,x+u*cos(a)+w*sin(a),y,z-u*sin(a)+w*cos(a),a+turn,k*(big[id]??1),tilt])}
@@ -32,11 +32,6 @@ export function nursery(scene){
  function bin(u,y,w,a,b,c=pick(bins)){
    box(c,CLOTH,u,y+b/2,w,a,b,6.4,.9);box(cream,PLAIN,u,y+b-.7,w+.12,a+.1,1,6.4,.4)
    box(walnut,PLAIN,u,y+b*.52,w+3.3,a*.26,1.1,.5,.2)
- }
- function toyCar(u,y,w,c,k=1,turn=0){
-   const s=sin(turn),q=cos(turn),at=(f,h,r)=>[u+f*q*k+r*s*k,y+h*k,w-f*s*k+r*q*k]
-   box(c,METAL,...at(0,1.7,0),8*k,1.7*k,3.7*k,.6*k,0,turn);box(iron,METAL,...at(-.4,3,0),4.2*k,1.6*k,3.1*k,.6*k,0,turn);box(c,METAL,...at(-.4,3.85,0),3.4*k,.35*k,2.8*k,.15*k,0,turn)
-   for(const f of [-2.5,2.5])for(const r of [-1.7,1.7]){rod(iron,PLAIN,...at(f,1.15,r),1.15*k,1*k,PI/2,turn);rod(cream,METAL,...at(f,1.15,r*1.06),.6*k,1*k,PI/2,turn)}
  }
  // Open cubes with a thick top. `fill`: what goes in each, left to right, top to bottom.
  function cubes(a,b,rows,{h=9,color=honey,back=0x6b4426,kind=UPRIGHT,fill}={}){
