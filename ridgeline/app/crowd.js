@@ -91,7 +91,7 @@ export function createCrowd(){
      clock++;until=performance.now()+3
      if(own)apply(own,0,level)
      for(const rig of rigs){
-       const at=rig.proxy?.p??rig.p.position
+       const at=rig.shown?rig.p.position:rig.proxy?.p??rig.p.position
        apply(rig,hypot(at.x-eye.x,at.y-eye.y,at.z-eye.z),level)
      }
    }}
