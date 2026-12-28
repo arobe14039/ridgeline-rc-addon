@@ -1283,7 +1283,7 @@ const ways={
 }
 function tip(){
  if(race&&!winged())return 'Hold drift while you steer, wait for the sparks to change color and let go for a boost. Press the throttle just after the 2 for a rocket start. Tap drift as you leave a jump for another boost.'
- if(winged())return 'Hold the throttle and pull back to take off. To turn, roll to one side, then pull back gently. Let go and the plane levels out. With some height, keep holding for rolls and loops. To land, line up with a runway and hold '+(activePad!==null?'LT.':document.body.classList.contains('touch')?'Slow.':'S.')
+ if(winged())return 'Hold the throttle and pull back to take off. To turn, roll to one side, then pull back gently. Let go and the plane levels out. With some height, keep holding for rolls and loops. To land, line up with a runway and hold '+(activePad!==null?'LT.':document.body.classList.contains('touch')?'Slow.':guest?'Enter.':'S.')
  if(selection===2)return 'Hover above a truck, lower the magnet near its roof and switch it on to pick it up. Release the controls to hover.'
  if(selection===KDX)return 'Steer and the bike leans in. Tap the brake as you steer to slide the rear wheel. Pull back with the throttle on for a wheelie: '+(activePad!==null?'left stick down.':document.body.classList.contains('touch')?'slide down on the left side.':'hold the Down arrow with W.')+' In the air, tilt it to match the landing. After a fall, the throttle picks it up.'
  if(ways[selection])return ways[selection]()
@@ -1445,12 +1445,14 @@ function onlinePane(pane){
  }
  fillBoards()
  if(times.closed&&!guest)section(pane,'',[button('Join the leaderboard',()=>account.show('signin'),{icon:'flag',lead:true,detail:'Times here are shared by players with a free account'})],'lead')
- const list=section(pane,states.length===1?'Drivers in this room':states.length+' drivers in this room',[],'')
+ // Everyone in the room, also who is still loading. Not the computer drivers of a race.
+ const here=Object.keys(names).map(Number)
+ const list=section(pane,here.length<2?'Drivers in this room':here.length+' drivers in this room',[],'')
  const people=document.createElement('ul')
  people.id='drivers'
- for(const [uid,X,Z] of states){
-   const row=document.createElement('li'),where=document.createElement('span')
-   where.textContent=region(X,Z)[0]
+ for(const uid of here){
+   const row=document.createElement('li'),where=document.createElement('span'),[,X,Z]=states.find(([n])=>n===uid)??[]
+   where.textContent=X===undefined?'':region(X,Z)[0]
    row.append(uid===id?driver.name+' (you)':nameOf(uid),where)
    people.append(row)
  }

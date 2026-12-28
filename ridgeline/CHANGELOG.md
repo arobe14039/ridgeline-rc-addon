@@ -8,6 +8,13 @@
 - There is a lot going on around it: a wooden train circles the lake, hot-air balloons drift overhead, a waterfall drops into the river, tumbleweeds roll, and toy dinosaurs hop in the stands.
 - It is the third race of the Speed Cup and of the Truck Cup, in place of the Red Rock rally track. The rally track stays in free roam and time trials.
 
+## 1.118.2
+
+**Two small corrections in the menus.**
+
+- In a race, the Online tab listed computer drivers as unknown players. It now shows only the people in the room.
+- With two players on one keyboard, the landing tip told the second player to press S to slow down. It now names their own key, Enter.
+
 ## 1.118.1
 
 **A sturdier server, and buttons that always take your press.**
