@@ -25,4 +25,6 @@ export const camper={x:-33.2,z:15.4,y:1.6,a:PI/2,l:12.4,w:5.4,h:7}
 export const camperAt=(u,v)=>[camper.x+u*cos(camper.a)+v*sin(camper.a),camper.z+v*cos(camper.a)-u*sin(camper.a)]
 // Poles of its awning, along its door side.
 export const awning=[[-3.6,5.9],[3.4,5.9]].map(p=>camperAt(...p))
-export const camperPosts=[...[-4,-1.4,1.4,4].map(u=>[...camperAt(u,0),2.75,camper.h]),...awning.map(p=>[...p,.12,4.4])]
+export const camperPosts=[...[-4,-1.4,1.4,4].map(u=>[...camperAt(u,0),2.75,camper.h]),...awning.map(p=>[...p,.12,4.4]),
+ // The step, the folding table, two chairs, and the hitch with its gas bottle.
+ ...[[1.4,3.7,.55,.75],[2.5,3.7,.55,.75],[-3.6,4.6,.72,1.75],[-2.4,4.6,.72,1.75],[-.7,4.7,.68,2.1],[-5.2,4.7,.68,2.1],[7,0,.45,2.6],[8,0,.25,1.4]].map(([u,v,r,h])=>[...camperAt(u,v),r,h])]

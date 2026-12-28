@@ -63,7 +63,7 @@ setInterval(()=>frame(performance.now()),16)`
  await ann.locator('[data-key=items]').scrollIntoViewIfNeeded()
  const spot=await ann.locator('[data-key=items]').boundingBox()
  await ann.mouse.move(spot.x+spot.width/2,spot.y+spot.height/2);await ann.mouse.down()
- await bo.click('[data-key=back]');await ann.waitForTimeout(700)
+ await bo.evaluate(()=>document.querySelector('[data-key=back]').click());await ann.waitForTimeout(700)
  await ann.mouse.up()
  await ann.waitForFunction(()=>document.querySelector('[data-key=items]').getAttribute('aria-pressed')==='false'&&document.querySelector('.rlist').textContent.includes('Picking'))
  await ann.click('[data-key=items]')

@@ -69,6 +69,7 @@ import {createPodium} from './podium.js'
 import {events,eligible,clock,medalOf} from './trials.js'
 import {createApplause} from './applause.js'
 import {createTreasure} from './treasurescape.js'
+import {summitBells} from './bellscape.js'
 import {byCourse} from './stages.js'
 import {dressTrials} from './stagescape.js'
 import {createTouchWheel,createPedals} from './touch.js'
@@ -209,15 +210,17 @@ function applyGraphics(next){
  const note=$('graphicsNote')
  if(note)note.textContent=noteOf(picked)
 }
+// The garage, once it exists: the level can change in another tab while this page loads.
+let bench=null
 function changeLevel(next){
  preset=next;quality=levels[next];governor.reset()
  sentinel.mark(preset)
  applyGlobals(gl,quality)
- limitTextures(gl,textureLimit(),[scene,builder.scene]);choosePictures()
+ limitTextures(gl,textureLimit(),bench?[scene,builder.scene]:[scene]);choosePictures()
  if(quality.taps)pipeline.sampling(quality.taps)
  else pipeline.release()
  applyScene(scene,quality)
- if(!garage.openNow)resize()
+ if(!bench?.openNow)resize()
 }
 function setGraphics(next){
  picked=next
@@ -231,7 +234,7 @@ addEventListener('storage',e=>{
  applyGraphics(picked==='auto'?autoLevel:picked)
 })
 addEventListener('keydown',e=>{
- if(!run&&e.key==='F8'&&!e.repeat&&!garage.openNow){e.preventDefault();nextGraphics();rescue.notify('Graphics · '+(picked==='auto'?'Auto, '+quality.name:quality.name))}
+ if(bench&&!run&&e.key==='F8'&&!e.repeat&&!garage.openNow){e.preventDefault();nextGraphics();rescue.notify('Graphics · '+(picked==='auto'?'Auto, '+quality.name:quality.name))}
 })
 const {sin,cos,PI,abs,atan2,hypot,min,max,floor}=Math,V=T.Vector3
 let seed=432
@@ -250,7 +253,7 @@ let level=Infinity
 const terrainHeight=(x,z,y=level,head)=>course?rescue.height(x,z,y,head):rockHeight(x,z,y,head)
 terrainHeight.roof=(x,z,y,head)=>(course?stages[course]?.height:rockHeight)?.roof?.(x,z,y,head)??Infinity
 terrainHeight.grip=(x,z)=>course?stages[course].height.grip(x,z):rockHeight.grip(x,z)
-let rockHeight,rockFloor,trialScene,enliven,sun,weather,kitchen,playroom,rally
+let ringBells,rockHeight,rockFloor,trialScene,enliven,sun,weather,kitchen,playroom,rally
 const details=[]
 // The plane also lands on the desk, and falls off the kitchen counter.
 const airGrounds=zones.map((_,i)=>airGround(i,terrainHeight))
@@ -337,7 +340,7 @@ function* desertSteps(){
  const wild=planDesert(rockFloor)
  cacti.push(...wild.posts)
  dressDesert(scene,wild.things,details)
- {const life=desertLife(scene,rockFloor),spin=outpost(scene,rockFloor),drift=landmarks(scene,rockFloor,rockMaterial);enliven=(seconds,dt,...rest)=>{life(seconds,dt,...rest);spin(seconds%3600);drift(seconds%3600,dt,sim)}}
+ {const life=desertLife(scene,rockFloor),spin=outpost(scene,rockFloor),drift=landmarks(scene,rockFloor,rockMaterial);ringBells=summitBells(scene,rockFloor);enliven=(seconds,dt,...rest)=>{life(seconds,dt,...rest);spin(seconds%3600);drift(seconds%3600,dt,sim)}}
  yield
  for(let [geo,groups] of batches){
   const material=geo===grass?grassMaterial():geo===mesa?new T.MeshStandardMaterial({vertexColors:true}):stoneMaterial(pebbles.indexOf(geo))
@@ -421,7 +424,7 @@ function retire(){
    const old=index?stages[index].scene:desert
    // A course that starts with nothing left of the last visit.
    if(index)stages[index]=null
-   else{weather.dispose();rockHeight=sun=weather=rally=enliven=null;details.length=stones.length=cacti.length=0;seed=432}
+   else{weather.dispose();rockHeight=sun=weather=rally=enliven=ringBells=null;details.length=stones.length=cacti.length=0;seed=432}
    if(index===1)kitchen=null
    if(index===2)playroom=null
    fields[index]=null
@@ -671,6 +674,7 @@ gl.domElement.addEventListener('webglcontextlost',()=>{
    },10000)
  },400)
 })
+bench=garage
 gl.domElement.addEventListener('webglcontextrestored',()=>{
  clearTimeout(lostTimer);lostTimer=null
  if(lostCover){lostCover=false;cover.progress(1);cover.hide()}
@@ -750,6 +754,7 @@ const nextView=()=>{view=(view+1)%3}
 $('recover').onclick=()=>recover()
 $('camera').onclick=nextView
 function openGarage(){
+ if(atlas.open)atlas.close()
  if(racing.on)return
  if(car.fly)return show('settings')
  rescue.release()
@@ -760,6 +765,8 @@ function openGarage(){
 }
 $('garageBtn').onclick=openGarage
 function key(e){
+ // Whatever is on the screen by now, a key that is let go is no longer held.
+ if(e.type==='keyup')keys[keyName(e)]=false
  if(home.active&&!panel.open||run||$('performancePanel').open)return
  if(driver.open||account.open||arrival)return
  rumble.away()
@@ -836,7 +843,8 @@ function moveProps(dt){
  const movers=race&&racing.watching!==null?[]:[Object.assign(self,{id:'self',own:true,model:sim.model,p:sim.p,q:sim.q,yaw:sim.yaw,v:sim.v,omega:sim.omega})]
  if(!joining)for(const [uid,o] of others)if(o.proxy)movers.push({id:uid,model:o.proxy.model,p:o.proxy.p,q:o.proxy.q,yaw:o.proxy.yaw,v:o.proxy.v,omega:o.proxy.omega})
  trials.bend(movers,dt)
- stages[course]?.touch?.(dt,movers,answer)
+ const touch=course?stages[course]?.touch:ringBells
+ touch?.(dt,movers,answer)
  if(!debris)return
  const pace=hypot(sim.v.x,sim.v.z)
  const hit=debris.update(dt,[...movers,...rescue.toys,...stages[course]?.movers??[]])
@@ -858,7 +866,8 @@ function moveProps(dt){
 const self={}
 // What a course can do when somebody drives over something that answers.
 const answer={
- key(key,loud,at){sound.pling?.(key,loud*max(0,1-hypot(sim.p.x-at.x,sim.p.z-at.z)/90)**1.5)},
+ // A bell carries across the valley, a piano key across the room.
+ key(key,loud,at,bell){const dx=at.x-sim.p.x,dz=at.z-sim.p.z,d=hypot(dx,dz),e=cam.matrixWorld.elements;sound.pling?.(key,loud*max(0,1-d/(bell?260:90))**1.5,.7*(dx*e[0]+dz*e[2])/max(8,d),bell)},
  notify(text,at){if(hypot(sim.p.x-at.x,sim.p.z-at.z)<45)rescue.notify(text)},
  cheer(at){if(hypot(sim.p.x-at.x,sim.p.z-at.z)<45)rumble.pulse?.(.4,.5,.25)}
 }
@@ -1085,7 +1094,7 @@ let heard=0,quiet=0,tries=0
 function connect(){
  if(revision>=0)query=query.replace(/&on=\d/g,'')+lastCourse()
  // Only for this visit: it does not belong in a link for others.
- else if(params.has('on'))history.replaceState(null,'',location.pathname+location.search.replace(/&on=\d/g,''))
+ else if(params.has('on'))moved(location.pathname+location.search.replace(/&on=\d/g,''))
  socket=new WebSocket(location.origin.replace('http','ws')+'/play'+(query||'?')+'&seat='+seat+'&page='+page+'&driver='+encodeURIComponent(driver.name))
  socket.onopen=()=>{
    tries=0
@@ -1142,7 +1151,7 @@ const home=createHome({ready:next=>driver.ready(next),enter(lobby){
  const q=new URLSearchParams({room:lobby.room})
  // Kept in the link, so a race room is one again after everyone has left.
  if(lobby.mode==='race'&&lobby.room!=='race')q.set('mode','race')
- history.replaceState(null,'','?'+q)
+ moved('?'+q)
  if(lobby.create){
    q.set('name',lobby.name);q.set('course',lobby.course)
    if(lobby.listed)q.set('listed','1')
@@ -1915,10 +1924,16 @@ function buildPad(pad,hit,dx,dy,dt){
  else if(hit(3))builder.key('y')
  builder.look(axis(pad.axes[2]||0,.17),axis(pad.axes[3]||0,.17),dt)
 }
+let oddPad=false
 function controller(dt){
  let pads=[]
  seatPad=null
- try{pads=Array.from(navigator.getGamepads?.()||[]).filter(g=>g?.connected!==false&&g?.mapping==='standard')}
+ try{
+   const all=Array.from(navigator.getGamepads?.()||[]).filter(g=>g&&g.connected!==false)
+   pads=all.filter(g=>g.mapping==='standard')
+   // Say so, instead of doing nothing, when the browser has no names for the buttons.
+   if(!oddPad&&!guest&&!pads.length&&all.some(g=>g.buttons.some(b=>b.pressed))){oddPad=true;window.notice('This browser does not know the buttons of this controller. Try Chrome or Edge.')}
+ }
  catch{/* Browsers may deny access in an embedded preview. */}
  const pad=seats.select(pads,activePad)
  if((pad?.index??null)!==activePad){
@@ -2256,6 +2271,7 @@ function frame(now){
  truth=stepStart-accumulator*1000
  sound.update(sim,{low,course,dt,cam,spots:race&&things.crossing.length?[...stages[course]?.spots??[],...things.crossing]:course?stages[course]?.spots:wildSounds,impact,hit:struck,loaded:rescue.loaded,attached:rescue.attached},panel.open||atlas.open||touring||!!arrival)
  const parked=!!arrival||panel.open||atlas.open||touring||driver.open||account.open||$('performancePanel').open||race&&(racing.staged||racing.watching!==null)
+ if(!home.active&&(race&&!racing.staged||!parked&&(abs(gas)>.05||sim.v.length()>1)))window.driving()
  rumble.update(dt,seatPad,parked?null:sim,{low,course,impact,hit:struck,brake,reel,loaded:rescue.loaded,attached:rescue.attached,fx:race?things.effects.left:undefined})
  if(race){
    if(racing.watch(sim,dt,things.effects.flying))recover()
