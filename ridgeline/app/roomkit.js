@@ -27,7 +27,7 @@ void main(){
 }`
 const fragmentShader=`
 varying vec3 at,facing,tint;varying float kind;
-uniform sampler2D noise;uniform vec3 low,high,sun,lampAt[LAMPS],lampColor[LAMPS];uniform vec4 pane[PANES];
+uniform float time;uniform sampler2D noise;uniform vec3 low,high,sun,lampAt[LAMPS],lampColor[LAMPS];uniform vec4 pane[PANES];
 #include <common>
 #include <fog_pars_fragment>
 float grainLines(vec2 p){
@@ -60,7 +60,7 @@ void main(){
   // Outside: evening sky over painted trees. No fog, always bright.
   float u=(q.x>q.z?at.z:at.x),v=at.y,a=texture2D(noise,vec2(u,v)*.006).r,b=texture2D(noise,vec2(u+40.,v)*.017).r;
   vec3 sky=mix(vec3(1.5,.86,.42),vec3(.52,.62,.95),smoothstep(4.,58.,v));
-  float cloud=smoothstep(.52,.6,texture2D(noise,vec2(u*.003,v*.011)).r);sky=mix(sky,vec3(1.6,1.1,.8),cloud*.6);
+  float cloud=smoothstep(.52,.6,texture2D(noise,vec2(u*.003+time*.0007,v*.011)).r);sky=mix(sky,vec3(1.6,1.1,.8),cloud*.6);
   float far=smoothstep(.6,-.6,v-12.-26.*(a-.3)-8.*b),near=smoothstep(.6,-.6,v+1.-34.*(a-.35)*sin(u*.05)-12.*b);
   c=mix(sky,mix(vec3(.36,.46,.24),vec3(.62,.6,.24),b),far);c=mix(c,mix(vec3(.10,.2,.07),vec3(.3,.4,.1),smoothstep(.4,.6,b)),near);
   gl_FragColor=vec4(c,1.);

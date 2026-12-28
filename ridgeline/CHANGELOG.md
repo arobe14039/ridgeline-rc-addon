@@ -1,10 +1,18 @@
 # Changelog
 
-## 1.123.1
+## 1.123.2
 
 **Lighter on memory over a long evening.**
 
 - Every time the menu opened, the old one stayed behind in memory. It is now let go.
+
+## 1.123.1
+
+**More finishing touches in the Kitchen.**
+
+- The pinboard and the fridge show the real Kitchen Cup circuit, and clouds drift past the windows.
+- The sink looks like steel on Low graphics instead of plain white, and the labels on its tins are sharper there.
+- The big cake is a warm brown instead of nearly black.
 
 ## 1.123.0
 
