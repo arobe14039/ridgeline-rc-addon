@@ -65,15 +65,15 @@ def boards():
   out[:,s]*=(1-.6*smooth(2,0,edge))[...,None]
  save('boards',out,high)
 def bark():
- """Tall plates with deep furrows between them."""
- w,h=1024,1024;wx=(noise(w,h,60,150)-.5)*70+(noise(w,h,9,40)-.5)*16;wy=(noise(w,h,90)-.5)*60+(noise(w,h,14)-.5)*70
- d,at,_=cells(w,h,120,1,8,wx,wy);gap=d[...,1]-d[...,0]
- plate=smooth(-2,17,gap);tone=rng.random(150)[at[...,0]];grain=noise(w,h,7,120);moss=noise(w,h,170,260)
- high=plate*(.62+.2*tone)+.35*(grain-.5)*plate
- c=np.ones((h,w,3))*(.84+.24*tone+.34*(smooth(.42,.6,grain)-.5))[...,None]
- c=blend(c,[1.3,1.24,1.12],.5*smooth(9,15,gap)*smooth(24,14,gap))      # a lit rim on every plate
- c=blend(c,[.92,1.12,.56],.42*smooth(.62,.8,moss)*plate)
- c=blend(c,[.52,.44,.38],(1-plate)*.85)
+ """Broad plates with soft furrows between them, calm enough to read from afar."""
+ w,h=1024,1024;wx=(noise(w,h,70,190)-.5)*64+(noise(w,h,13,48)-.5)*22;wy=(noise(w,h,110)-.5)*60+(noise(w,h,20)-.5)*80
+ d,at,_=cells(w,h,72,1,7,wx,wy);gap=d[...,1]-d[...,0]
+ plate=smooth(-3,18,gap);tone=rng.random(90)[at[...,0]];grain=noise(w,h,11,170);moss=noise(w,h,170,260)
+ high=plate*(.66+.16*tone)+.2*(grain-.5)*plate
+ c=np.ones((h,w,3))*(.88+.17*tone+.15*(smooth(.36,.64,grain)-.5))[...,None]
+ c=blend(c,[1.24,1.18,1.07],.34*smooth(10,17,gap)*smooth(32,17,gap))    # a lit rim on every plate
+ c=blend(c,[.92,1.12,.56],.36*smooth(.62,.8,moss)*plate)
+ c=blend(c,[.60,.51,.44],(1-plate)*.8)
  save('bark',c,high)
 def soil():
  """Packed earth: soft lumps, a few cracks and rounded pebbles of two sizes."""
