@@ -1,12 +1,20 @@
 # Changelog
 
-## 0.0.1
+## 1.130.1
 
 **Races on low phone screens.**
 
 - On phones held sideways with little height, the item button no longer covers the menu button.
 - The hint on holding an item behind you waits until the name of the item is gone, so the two no longer overlap.
 - Arrow keys in small dialogs work even when nothing is selected yet.
+
+## 1.130.0
+
+**Splashes and ripples in the Backyard.**
+
+- Wheels throw up far more mud and water, and rings spread from them across the pool, the puddles and the ruts.
+- Puddles and the canyon's water thin out to a wet shore instead of ending in a jagged edge.
+- A "King of the hill" flag waves on top of the hill, and the logs have bark of the right size.
 
 ## 1.129.1
 
