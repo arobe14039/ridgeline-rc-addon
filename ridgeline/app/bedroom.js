@@ -7,6 +7,7 @@ import {nursery,lampPools,GAP} from './nursery.js'
 import {openLarder} from './larder.js'
 import {cartons,lanes} from './papercraft.js'
 import {festoon} from './evening.js'
+import {mote} from './weather.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -515,7 +516,7 @@ export function* playroomSteps(){
  }
  const dust=new T.BufferGeometry()
  dust.setAttribute('position',new T.Float32BufferAttribute(Array.from({length:1500},()=>[(rand()-.5)*roomWidth,rand()*26,(rand()-.5)*roomDepth]).flat(),3))
- const flecks=new T.Points(dust,new T.PointsMaterial({size:.05,color:0xfff0c8,transparent:true,opacity:.5,depthWrite:false}))
+ const flecks=new T.Points(dust,mote(new T.PointsMaterial({size:.05,color:0xfff0c8,transparent:true,opacity:.5,depthWrite:false})))
  scene.add(flecks)
  let time=0
  const trialScene=dressTrials(scene,2,(x,z)=>byCourse[2].without(()=>playHeight(x,z,1,-Infinity)))

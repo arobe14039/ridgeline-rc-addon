@@ -76,7 +76,7 @@ export function soccer({scene,mat,paint,rod,ball,box,wood,cardboard,ground}){
  for(const g of strings)g.dispose()
 
  // The score, in marker pen on the side of a carton.
- let [goals,far]=saved(),fresh=null
+ let [goals,far]=saved(),fresh=null,written=''
  const W=512,H=384
  const face=paint(W,H,()=>{}),pen=face.image.getContext('2d')
  function write(){
@@ -89,6 +89,7 @@ export function soccer({scene,mat,paint,rod,ball,box,wood,cardboard,ground}){
    c.fillStyle='#c23b22';c.font='900 '+(goals>99?130:168)+'px "Arial Black",Arial,sans-serif';c.fillText(goals,W/2,250)
    c.fillStyle='#2a2320';c.font='800 34px Arial,sans-serif';c.fillText(goals===1?'YOUR GOAL':'YOUR GOALS',W/2,298)
    if(far){c.fillStyle='#235a9e';c.font='800 32px Arial,sans-serif';c.fillText('LONGEST SHOT  '+lengthText(far),W/2,350)}
+   written=lengthText(far)
    face.needsUpdate=true
  }
  write()
@@ -101,12 +102,14 @@ export function soccer({scene,mat,paint,rod,ball,box,wood,cardboard,ground}){
  }
 
  const fx=createRaceFx(ground);scene.add(fx.object)
- const track=new Map();let swing=0
+ const track=new WeakMap();let swing=0
  const inside=p=>abs(p.x-x)<half-.2&&p.y<top&&p.z<z-.2&&p.z>back-1
  // loose: what lies about, from debris.js. at: the driver's own vehicle.
  function play(dt,loose,at,cheer){
    if(swing>0){swing=max(0,swing-dt*.8);pull.value.z=1.1*swing*swing*cos((1-swing)*21)}
    fx.update(dt)
+   // Meters or feet, whichever the player reads now.
+   if(written!==lengthText(far))write()
    for(const item of loose.items){
      if(!BALLS.has(item.spec.kind)||!item.p)continue
      let t=track.get(item);if(!t)track.set(item,t={from:null,won:0})
@@ -115,15 +118,21 @@ export function soccer({scene,mat,paint,rod,ball,box,wood,cardboard,ground}){
        if((t.won-=dt)<=0){t.won=0;t.from=null;loose.send(item)}
        continue
      }
+     // Only the driver who pushed it last can score with it.
+     if(!item.own)t.from=null
      if(!item.awake||!item.own){
        // One that was left in the bushes finds its way back after a minute.
        if(item.spec.kind==='soccer'&&item.own&&item.moved&&hypot(item.p.x-at.x,item.p.z-at.z)>16&&item.p.distanceTo(item.home.p)>6){if((t.idle=(t.idle??0)+dt)>60){t.idle=0;loose.send(item)}}else t.idle=0
        continue
      }
      t.idle=0
-     if(hypot(item.p.x-at.x,item.p.z-at.z)<item.reach+3)t.from=hypot(item.p.x-x,item.p.z-z)
+     // A ball that already lies in the net has to come out first.
+     if(!inside(item.p)&&hypot(item.p.x-at.x,item.p.z-at.z)<item.reach+3)t.from=hypot(item.p.x-x,item.p.z-z)
      if(t.from===null||!inside(item.p))continue
-     const shot=t.from;t.won=2.6;goals++;fresh=shot>far;if(fresh)far=shot
+     const shot=t.from,before=saved()
+     // Two players on one screen write on the same board.
+     goals=max(goals,before[0])+1;far=max(far,before[1])
+     t.won=2.6;fresh=shot>far;if(fresh)far=shot
      try{localStorage.setItem('ridgeline.soccer',JSON.stringify([goals,+far.toFixed(1)]))}catch{/* Private windows keep no score. */}
      pull.value.x=item.p.x;pull.value.y=item.p.y;swing=1;write()
      fx.ready()

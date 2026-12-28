@@ -216,12 +216,12 @@ test('a thick post is found from every place a vehicle can touch it',()=>{
 test('the barrier round a square course holds a vehicle at any angle',()=>{
  for(const model of vehicles.map(m=>({...tune(m,[])})))for(let yaw=0;yaw<6.28;yaw+=.3)for(const [vx,vz] of [[9,0],[-9,2],[3,8],[0,-9]]){
    const b=outline(model),rig={model,yaw,p:new V(Math.sign(vx)*62.2,1,Math.sign(vz)*62.2),q:{x:0,z:0},v:new V(vx,0,vz),omega:new V()}
-   const hit=fence(rig,62.3,3)
+   const hit=fence(rig,3,62.3)
    assert.ok(hit>0)
    for(const u of [-b.w,b.w])for(const w of [-b.front,b.rear]){
      const x=rig.p.x+u*Math.cos(yaw)+w*Math.sin(yaw),z=rig.p.z+w*Math.cos(yaw)-u*Math.sin(yaw)
      assert.ok(Math.max(Math.abs(x),Math.abs(z))<62.31,`${model.id} ${yaw.toFixed(1)} ${x} ${z}`)
    }
-   rig.p.set(62,9,0);assert.equal(fence(rig,62.3,1.4),0)
+   rig.p.set(62,9,0);assert.equal(fence(rig,1.4,62.3),0)
  }
 })
