@@ -1,5 +1,15 @@
 # Changelog
 
+## 9.9.9
+
+**Kitchen Grand Prix: a big jump, a shortcut and swinging ladles**
+
+- The Big Dip: the whole field now jumps off the breadboard into the sink, on every lap, between tall chopping boards. There is about a second in the air, enough for a stunt, and your car splashes when it lands.
+- A shortcut across the hob: turn left under the lightning sign after the Cereal Tunnel. Deep sugar covers it, so without a boost it is slower than the bend. With a boost it saves almost two seconds. A gas ring in the middle flares up every few seconds: it ticks blue first.
+- Copper ladles swing over the road in the Cereal Tunnel instead of the rolling oranges. The oranges on the flour are still there.
+- The toaster stands a little earlier, so there is room for the run-up.
+- For the other tracks: a race track can now have a second road that leaves the lap and joins it again.
+
 ## 1.199.1
 
 - Groundwork for larger maps: offroad trials can now use conveyor belts,

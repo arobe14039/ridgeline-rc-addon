@@ -5,34 +5,52 @@ import {islandSolids} from './raceislands.js'
 import {layTrack} from './racetrack.js'
 import {wildlife} from './clutter.js'
 import {circuit,glide} from './airshow.js'
-const {abs,max,sin,cos}=Math
+const {abs,max,sin,cos,PI}=Math
 export const COURSE=5
 export const title='Kitchen Grand Prix'
 // The toaster stands in the middle of the road, in a stretch twice as wide.
-export const toaster={from:166,to:178,half:4.4}
+export const toaster={from:157,to:169,half:4.4}
+// Straight across the hob, over spilled sugar and between the flames: quicker only for
+// whoever has a boost left.
+const cut={name:'Across the Hob',from:448,to:528,side:-1,points:[[.6,-39.5],[-4,-43.4],[-11,-45.2],[-19,-45.2],[-26,-43.6],[-30.4,-40]],wide:3.4,left:.5,right:.5,lift:2.35,pads:[[30,0]],cogs:[[14,0],[18,0],[24,0]],rough:true,surface:'sugar',material:'dirt'}
 export const kitchen=layTrack({
  bounds:{x0:-130,x1:124,z0:-100,z1:90},
  start:[-26,66],
  corners:[[98,66,30],[94,-66,21],[51,-66,21],[55,23,22],[8,31,22],[4,-66,21],[-38,-66,21],[-34,-12,15],[-98,-22,20],[-104,30,22],[-84,66,20]],
- wide:[[0,9],[85,9],[110,9.5],[140,9],[163,14],[181,14],[208,9],[250,9.5],[300,8.5],[330,9],[370,10],[405,9],[420,8.2],[452,8.2],[480,9.5],[520,9],[548,8.6],[600,9],[630,8.4],[655,8.4],[680,9.5],[715,9]],
+ wide:[[0,9],[85,9],[110,9.5],[138,9],[154,14],[172,14],[192,9.4],[208,9.4],[250,9.5],[300,8.5],[330,9],[370,10],[405,9],[420,8.2],[452,8.2],[480,9.5],[520,9],[548,8.6],[600,9],[630,8.4],[655,8.4],[680,9.5],[715,9]],
  // Sugar: narrow outside, wide inside the bends for whoever has a boost to spare.
  left:[[0,1.8],[218,1.8],[236,4.2],[274,4.2],[292,1.8],[455,1.8],[474,4],[514,4],[530,1.8],[664,1.8],[680,3.4],[698,1.8]],
  right:[[0,1.8],[334,1.8],[352,4.4],[392,4.4],[410,1.8],[532,1.8],[542,2.6],[558,2.6],[570,1.8]],
- lift:[[0,.3],[90,.3],[140,3],[196,3],[242,-4.6],[266,-4.6],[306,.4],[438,.4],[470,2.6],[510,2.6],[548,.3]],
+ lift:[[0,.3],[90,.3],[140,3],[187,3],[226,-4.6],[266,-4.6],[306,.4],[438,.4],[470,2.6],[510,2.6],[548,.3]],
  bank:[[88,0],[106,2.4],[130,2.4],[148,0],[212,0],[238,5],[270,5],[298,0],[330,0],[352,-2.4],[392,-2.4],[412,0],[454,0],[476,3.8],[510,3.8],[530,0],[534,0],[544,-1.7],[558,-1.7],[570,0],[584,0],[596,2],[614,2],[628,0],[658,0],[674,2.6],[694,2.6],[712,0]],
  // Off the chopping board into the tablecloth bend.
- ramps:[[300,315,1.3,331]],
+ // Off the board into the sink, all of them, on every lap.
+ ramps:[[177,188,.95,203],[300,315,1.3,331]],
+ tall:[[184,232,9.5]],
+ cuts:[cut],
  humps:[[630,.75,3.4],[641,.85,3.4],[652,.75,3.4]],
- // A leap into the sink for whoever took the boost pad beside the toaster.
- kickers:[[185,196,1.5,3.4,8.8]],
  islands:[[toaster.from,toaster.to,toaster.half,-1]]
 })
 export {kitchen as layout}
 // [distance, place across the road]. Pads boost, so each asks for something.
-export const pads=[[34,-5],[34,5],[172,9.4],[256,6.2],[298,-3.4],[298,3.4],[416,0],[492,6.4],[572,-4.5],[574,4.5],[708,0],[728,-5],[728,5]]
+export const pads=[[34,-5],[34,5],[163,9.4],[256,6.2],[298,-3.4],[298,3.4],[416,0],[492,6.4],[572,-4.5],[574,4.5],[708,0],[728,-5],[728,5]]
 // [distance, first and last place across, how many].
-export const boxes=[[62,-6.5,6.5,6],[172,-11.5,-7,3],[284,-5.6,5.6,5],[432,-6,6,6],[590,-6,6,6],[668,-5.6,5.6,5]]
-export const cogs=[[20,0],[78,-4],[104,-5],[124,-6],[150,5],[190,-3],[214,0],[238,-5.5],[322,0],[346,5],[366,6],[386,5],[442,0],[470,-5.5],[504,-6],[532,4],[546,5],[602,-5],[624,3],[646,0],[684,-6],[718,-3.4]]
+export const boxes=[[62,-6.5,6.5,6],[163,-11.5,-7,3],[284,-5.6,5.6,5],[432,-6,6,6],[590,-6,6,6],[668,-5.6,5.6,5]]
+export const cogs=[[20,0],[78,-4],[104,-5],[124,-6],[150,5],[178,-3],[214,0],[238,-5.5],[322,0],[346,5],[366,6],[386,5],[442,0],[470,-5.5],[504,-6],[532,4],[546,5],[602,-5],[624,3],[646,0],[684,-6],[718,-3.4]]
+
+// ---- What moves over the road ---------------------------------------------------
+// Copper ladles swing from the shelf in the Cereal Tunnel, a gas ring in the shortcut
+// flares up, and two oranges roll over the flour. See hazards.js.
+const drip=c=>{c.lineWidth=13;c.beginPath();c.moveTo(34,-58);c.lineTo(4,22);c.stroke();c.beginPath();c.arc(-10,18,34,-.35,2.8);c.closePath();c.fill();c.lineWidth=7;for(const s of [-1,1]){c.beginPath();c.arc(20,-60,118,PI/2+s*.42-.1,PI/2+s*.42+.1);c.stroke()}}
+export const hazardKinds={
+ ladle:{name:'ladle',radius:1.75,effect:'bump',high:1.7,sign:drip,dusty:false,voice:['roll-wood',1.6,.16,24]},
+ flame:{name:'gas flame',radius:2,effect:'spin',board:false,dusty:false,voice:['roll-grass',2.2,.3,24]}
+}
+export const hazards=[
+ ['ladle',423,4.4,0,{move:'swing',rope:10.6,wide:6.6}],['ladle',444,4.4,.3,{move:'swing',rope:10.6,wide:6.6}],
+ ['flame',480,4.6,0,{move:'burst',cut:[0,19],warn:1.1,last:1.3}],
+ ['orange',603,7.6,.25],['orange',613,7.6,.75]
+]
 
 // ---- What the road is made of, from where on ----------------------------------
 // [from, name, note, surface, sound under the tires]
@@ -52,9 +70,9 @@ kitchen.colorAt=(x,z)=>{
  if(kitchen.outside(x,z,0))return null
  const s=kitchen.near(x,z),off=s?abs(s.off):99
  if(!s||off>max(s.p.left,s.p.right)||s.off>s.p.right||-s.off>s.p.left)return [146,104,66]
- return off>s.p.half?[238,226,206]:chart[sectionAt(s.p.distance)[3]]
+ return off>s.p.half||s.p.cut!==undefined?[238,226,206]:chart[sectionAt(s.p.distance)[3]]
 }
-kitchen.materialAt=(x,z)=>{const s=kitchen.near(x,z);return !s?'wood':abs(s.off)>s.p.half?'dirt':sectionAt(s.p.distance)[4]}
+kitchen.materialAt=(x,z)=>{const s=kitchen.near(x,z);return !s?'wood':s.p.cut!==undefined||abs(s.off)>s.p.half?'dirt':sectionAt(s.p.distance)[4]}
 
 // ---- Things in the way -----------------------------------------------------------
 export const beside=kitchen.beside
@@ -64,7 +82,7 @@ const cone=(d,side)=>{const {x,z}=beside(d,side);return {kind:'cone',x,z,mass:.0
 const cube=(d,side,k)=>{const {x,z,turn}=beside(d,side),h=.42;return {kind:'sugar',x:x+.03*k,z,lift:h+k*h*2,turn:turn+k*.7+d,mass:.05,core:0,friction:.7,shapes:[['box',[h-.01,h-.01,h-.01],[0,0,0]]]}}
 const pile=(d,side)=>[cube(d-.5,side,0),cube(d+.5,side,0),cube(d,side,1)]
 export const loose=[
- ...[[158,0],[156,-1.6],[156,1.6],[183,0],[184,2.1]].map(([d,s])=>cone(d,s)),
+ ...[[149,0],[147,-1.6],[147,1.6],[173.5,0],[174.5,2.1]].map(([d,s])=>cone(d,s)),
  ...[[243,-11.5],[262,-11.5],[357,12.4],[372,12.4],[386,12.4],[482,-11.6],[496,-11.6],[508,-11.6]].flatMap(([d,s])=>pile(d,s)),
  ...[546,553,560].flatMap(d=>pile(d,-9.6))
 ]
