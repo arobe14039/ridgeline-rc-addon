@@ -12,7 +12,7 @@ const recorder=new Recorder()
 let reverse=0,heading=0
 import {diagnostics,routes as benchmarks} from './metrics.js'
 import {driver as testDriver} from './benchmark.js'
-import {guest,localPlayers} from './split.js'
+import {guest,localPlayers,keyName,shortcut} from './split.js'
 import {createRescue} from './rescue.js'
 import {solids,solidField} from './props.js'
 import {createDebris} from './debris.js'
@@ -754,7 +754,8 @@ function key(e){
  if(home.active&&!panel.open||run||$('performancePanel').open)return
  if(driver.open||account.open||arrival)return
  rumble.away()
- let k=e.key.toLowerCase()
+ if(shortcut(e)){if(e.metaKey)keys={};return}
+ let k=keyName(e)
  if(k===' '&&!panel.open&&!atlas.open&&!garage.openNow)e.preventDefault()
  if(garage.openNow){
    if(e.type==='keydown'){if(k.startsWith('arrow')||[' ','enter','escape','backspace'].includes(k))e.preventDefault();if(!e.repeat||k.startsWith('arrow'))garage.key(k)}
