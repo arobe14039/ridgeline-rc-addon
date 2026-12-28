@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.116.0
+
+**Lighter scenery on phones, tablets and laptops.**
+
+- Low and Medium draw the scenery with compressed pictures that the graphics chip reads directly. On Medium the Backyard needs about half the graphics memory it did, and the home screen about a third less.
+- Ground far away is drawn with fewer triangles. The Backyard draws about half as much on Medium, and Red Rock Pass about a quarter less.
+- Both look the same as before. High and Ultra keep the original pictures.
+- The first lightning strike on Red Rock Pass no longer loads during the drive.
+
 ## 1.115.0
 
 **Finer brushwork in the Backyard.**

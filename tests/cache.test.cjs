@@ -65,7 +65,7 @@ async function stop(){
   await Promise.all([page.waitForEvent('load'),page.evaluate(()=>document.querySelector('#builder [data-key=back]').click())])
   const updated=await verify(next)
   assert.notEqual(updated[physics].url,cold[physics].url)
-  for(const path of [jolt,'/content/kitchen.jpg','/content/oak.jpg','/content/node_modules/three/build/three.module.js']){
+  for(const path of [jolt,'/content/kitchen.jpg','/content/packed/oak.ktx2','/content/node_modules/three/build/three.module.js']){
     assert.equal(updated[path].url,cold[path].url)
     assert.equal(updated[path].bytes,0,path)
   }

@@ -96,7 +96,7 @@ const loser=gl.getContext().getExtension('WEBGL_lose_context');window.context=()
    // Half of the first downloads fail, as on a bad connection.
    async connection(){
      const seen=new Set()
-     const page=await open({path:'/?room=net-'+Date.now()+'&course=1',route:page=>page.route(/\.(webp|bin|jpg)\?v=/,r=>{
+     const page=await open({path:'/?room=net-'+Date.now()+'&course=1',route:page=>page.route(/\.(webp|bin|jpg|ktx2|wasm)\?v=/,r=>{
        const name=r.request().url();if(seen.has(name))return r.continue()
        seen.add(name);return r.abort()
      })})
