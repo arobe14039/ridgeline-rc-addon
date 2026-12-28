@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.189.0
+
+**Parked on the podium.**
+
+- At the end of a cup the wheels of the best three cars stand still, and so do the propellers of the planes.
+
+
 ## 1.188.0
 
 **Cars land and stay down in races**
