@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.248.0
+
+**Lighter rooms**
+
+- The rooms around the Kitchen, Playroom and Backyard tracks take fewer steps to draw. On Kitchen Grand Prix every view is 6 to 11 percent lighter, and looks the same.
+
 ## 1.247.0
 
 **Races: wheels throw up whatever they drive on.**
