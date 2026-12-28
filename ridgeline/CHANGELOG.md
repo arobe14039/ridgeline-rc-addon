@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.242.0
+
+**Calmer race camera at the start and finish**
+
+- The camera no longer shivers while it swings round your car in the countdown.
+- After the finish it glides on to the results. Before, it jumped to another side.
+- Beside an island it stays on its side when the car crosses over, and takes its time to the other side.
+
 ## 1.241.0
 
 **Red Rock Canyon Run: no speed pads in the shortcut.**
@@ -16,7 +24,6 @@
 ## 1.239.0
 
 - Backyard Supercross: the speed pad in the Veg Patch shortcut is gone. Bring your own boost: about a second quicker with one, more than two seconds slower without.
-
 
 ## 1.238.0
 
