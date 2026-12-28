@@ -627,7 +627,7 @@ function landmarks({kit,place,timber,board,log,bark,earth,sand,moving}){
    const g=new T.BufferGeometry(),place=new T.BufferAttribute(at,3);g.setAttribute('position',place);g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.setAttribute('normal',new T.Float32BufferAttribute(Array.from({length:(N+1)*4},()=>[0,1,0]).flat(),3))
    const cloth=new T.Mesh(g,mat(0xffffff,{roughness:.9,map:paint(1024,168,(c,w,h)=>{
      c.fillStyle='#f3e6c9';c.fillRect(0,0,w,h);c.fillStyle='#d2492a';c.fillRect(0,0,w,16);c.fillRect(0,h-16,w,16)
-     c.fillStyle='#26343c';c.font='italic 900 98px "Barlow Condensed",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('BACKYARD SUPERCROSS',w/2,h/2+5,w-70)
+     c.fillStyle='#26343c';c.font='italic 800 112px B, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('BACKYARD SUPERCROSS',w/2,h/2+5,w-70)
    })}))
    cloth.frustumCulled=false;cloth.castShadow=true;scene.add(cloth)
    const tow=new T.BufferGeometry(),ends=new T.BufferAttribute(line,3);tow.setAttribute('position',ends);const rope=new T.Line(tow,new T.LineBasicMaterial({color:0x4a4038}));rope.frustumCulled=false;scene.add(rope)
