@@ -70,6 +70,7 @@ save('place-bench',level(circle(cut(load('workshop',20,46),50),2),-33),'96k')
 # ---- One place in a course -----------------------------------------------------------
 mono=lambda name,start,end:load(name,start,end,1)
 save('spot-cicadas',level(circle(even(cut(mono('cicadas',4,18),1500),4,.5),1.5),-24),'64k')
+save('spot-hens',level(circle(even(cut(mono('hens',28.5,42.5),220),1.2,.6),1),-24),'64k')
 save('spot-sprinkler',level(circle(cut(mono('sprinkler',.3,6.9),500),.4),-24),'64k')
 save('spot-train',level(circle(even(cut(mono('train',2,10),150),1.5),.8),-24),'64k')
 save('spot-musicbox',level(circle(cut(mono('musicbox',0,None),200),.3),-24),'64k')

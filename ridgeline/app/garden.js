@@ -169,7 +169,7 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
      for(let i=0;i<7;i++){
        let U=u+(i-3)*.7,Y=.4;const lean=(i-3)/3*w*.46
        while(Y<h*(.72+.28*cos(i-3))){const nu=u+(i-3)*.7+lean*(Y/h)**.8+1.2*sin(Y*.5+i),ny=Y+2.6,[ax,az]=place(U,.45),[bx,bz]=place(nu,.45);stems.push([[ax,Y,az],[bx,ny,bz]]);U=nu;Y=ny
-         for(let j=0;j<7+h*.2;j++){const across=U+(rand()-.5)*w*.3,deep=rand()**.7,[X,Z]=place(across,.5+deep*3.4*max(.15,1-((across-u)/w/.6)**2)*(1.1-.5*Y/h));leaf(X,Y+(rand()-.5)*4,Z,1.8+rand()*1.3,[.26+rand()*.05,.5+rand()*.18,.26+deep*.42],(rand()-.5)*1.1,face+(rand()-.5)*1.3,rand()*7)}
+         for(let j=0;j<7+h*.2;j++){const across=U+(rand()-.5)*w*.3,deep=rand()**.7,[X,Z]=place(across,.5+deep*3.4*max(.15,1-((across-u)/w/.6)**2)*(1.1-.5*Y/h));if(abs(across)<fence-1.5)leaf(X,Y+(rand()-.5)*4,Z,1.8+rand()*1.3,[.26+rand()*.05,.5+rand()*.18,.26+deep*.42],(rand()-.5)*1.1,face+(rand()-.5)*1.3,rand()*7)}
        }
      }
    }
@@ -234,13 +234,15 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
    const x=rand()*196-98,z=rand()*196-98,edge=max(abs(x),abs(z)),bed=edge>91.5
    if(!bed&&(i%3||soil(x,z)>.05||hypot(x,z)<16||max(abs(x-patio.x)-patio.w/2,abs(z-patio.z)-patio.d/2)<1||hypot(x-pool.x,z-pool.z)<16)||stackAt(x,z)>-9||bed&&z>64&&abs(x)<37)continue
    if(trees.some(t=>hypot(t.x-x,t.z-z)<t.r*1.8)||scenery.some(o=>o.r&&hypot(o.x-x,o.z-z)<o.r+1))continue
+   // The way through the fence stays open.
+   if(x>70&&abs(z+22.3)<7.5)continue
    const y=relief(x,z)-.06,a=rand()*7,shade=trees.some(t=>hypot(t.x-x,t.z-z)<24)
    if(bed){
      const [name,s]=shade&&i%2?['fernA',9]:[['gazaniaA',6.4],['gazaniaC',4.6],['periwinkleB',4.6],['ursinia',5.2]][floor((x+z+200)/14+rand()*1.3)%4]
      beds[name].push({x,y,z,a,s:s*(.8+rand()*.4)})
      // Something taller or lower beside it, so the beds fill up.
      const [other,t]=[['empodium',7.4],['celandine',5.6],['nettle',8.6],['empodiumB',6.2],['celandine',4.8]][i%5],X=x+3*sin(a),Z=z+3*cos(a)
-     if(max(abs(X),abs(Z))>92&&max(abs(X),abs(Z))<98.5)beds[other].push({x:X,y:relief(X,Z)-.06,z:Z,a:a*3,s:t*(.8+rand()*.4)})
+     if(max(abs(X),abs(Z))>92&&max(abs(X),abs(Z))<98.5&&!(X>70&&abs(Z+22.3)<7.5))beds[other].push({x:X,y:relief(X,Z)-.06,z:Z,a:a*3,s:t*(.8+rand()*.4)})
    }else{const [name,s]=[['dandelion',2.6],['weed',2.9],['sorrel',2.1]][i%9<4?0:i%9<7?1:2];wild[name].push({x,y,z,a,s:s*(.8+rand()*.5)})}
  }
  let critters=null

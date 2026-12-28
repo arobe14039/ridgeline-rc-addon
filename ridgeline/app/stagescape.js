@@ -599,7 +599,7 @@ export function dressTrials(scene,course,ground,native){
      turf(){whole(lawn(),0x477026,{deep:.1});add(earth(),curved(lift(-.1),[-half+.02,half-.02],[-o.d/2,o.d/2],8,ceil(o.d*2),.24,(u,t)=>[u*.2,t*.2]),null,0x6a4f38)},
      // Folded sheet zinc with a rolled rim.
      trough(){
-       whole(steel(),0xb4bdc4,{deep:.12});for(const k of [-1,1])line(k*(half-.09),.18,0xd2d8dc,steel(),{h:.05})
+       whole(painted(),0x7f8d96,{deep:.12});for(const k of [-1,1])line(k*(half-.09),.18,0xa9b5bc,painted(),{h:.05})
        for(let t=-o.d/2+1.2;t<o.d/2-.6;t+=1.6)add(steel(),curved(lift(.02),[-half,half],[t,t+.14],6,1,.04,(u,q)=>[u,q]),null,0x9aa4ac)
      },
      // One leaf of the beanstalk, with its veins.
@@ -607,6 +607,7 @@ export function dressTrials(scene,course,ground,native){
        whole(painted(),0x5c9440,{deep:.14});line(0,.26,0xa9c76a,painted(),{h:.022});for(const k of [-1,1])line(k*(half-.05),.1,0x47782f,painted(),{h:.02})
        for(let t=-o.d/2+.5;t<o.d/2-1.2;t+=1.05)for(const k of [-1,1])add(painted(),curved((u,q)=>{const p=at(u,min(o.d/2,q+abs(u)*.75));p[1]+=.02;return p},k>0?[.1,half-.12]:[.12-half,-.1],[t,t+.1],7,1,.03,(a,b)=>[a,b]),null,0x94b95a)
      },
+     eggcrate(){whole(pulp(),0xb79a78,{deep:.16})},
      eggtray(){whole(pulp(),0x6e9c98,{deep:.14})},
      tent(){
        const n=5,s=o.w/n;for(let i=0;i<n;i++)add(foam(),curved(at,[-half+i*s,-half+(i+1)*s],[-o.d/2,o.d/2],4,ceil(o.d*2),.08,(u,t)=>[u*.3,t*.3]),null,i%2?0xf6efe0:0xd8402f)

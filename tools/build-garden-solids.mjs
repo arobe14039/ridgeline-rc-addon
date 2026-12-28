@@ -1,7 +1,7 @@
 // Cuts the vegetable garden's models into upright discs, so that what is solid
 // follows what is drawn. Writes app/gardensolids.js; allotment.js puts them in place.
 //   node tools/build-garden-solids.mjs [name ...]
-// Run it after changing glasshouse.js, henhouse.js, gardenlife.js or crops.js.
+// Run it after changing glasshouse.js, henhouse.js, gardenlife.js, beanstalk.js or crops.js.
 import fs from 'node:fs'
 import {registerHooks} from 'node:module'
 import {pack} from './build-solids.mjs'
@@ -14,7 +14,7 @@ const canvas=()=>({width:1,height:1,style:{},getContext:()=>brush,addEventListen
 globalThis.document??={createElement:canvas,createElementNS:canvas};globalThis.window??=globalThis;globalThis.Path2D??=class{moveTo(){}lineTo(){}}
 globalThis.boot??={url:n=>n,texture:()=>canvas()}
 const {RoundedBoxGeometry}=await import(new URL('node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js',app))
-const load=name=>import(new URL(name,app)),[glass,hens,life,crops,{gardenShapes:old}]=await Promise.all(['glasshouse.js','henhouse.js','gardenlife.js','crops.js','gardensolids.js'].map(load))
+const load=name=>import(new URL(name,app)),[glass,hens,life,crops,{gardenShapes:old},{beanstalk}]=await Promise.all(['glasshouse.js','henhouse.js','gardenlife.js','crops.js','gardensolids.js','beanstalk.js'].map(load))
 const mat=(color,o={})=>new T.MeshStandardMaterial({color,...o}),paint=()=>new T.Texture(),wooden=c=>mat(c)
 let seed=77
 const kit={T,mat,paint,wooden,RoundedBoxGeometry,rand:()=>(seed=seed*16807%2147483647)/2147483647,scene:new T.Scene()}
@@ -43,6 +43,7 @@ const models={
  waterwheel:()=>{const g=glass.waterwheel(kit);return [read(g,(x,y,z,o)=>o.name!=='fall')]},
  footbridge:()=>[read(glass.footbridge(kit),(x,y,z)=>abs(x)>6.3||y<glass.bridgeTop(z)-.6),{low:[.15,.16,.4],high:[.18,.18,.5]}],
  scarecrow:()=>[read(life.scarecrow(kit),(x,y)=>y>.45),{high:[.7,.7,1.2]}],
+ beanstalk:()=>[read(beanstalk(kit),(x,y,z,o)=>o.name==='stem'),{low:[.25,.25,.5],high:[.5,.5,1.2]}],
  barrow:()=>[read(glass.barrow(kit))],butt:()=>[read(glass.butt(kit))],coldframe:()=>[read(glass.coldframe(kit)),{high:[.25,.25,.5]}],
  feeder:()=>[read(hens.feeder(kit),(x,y,z)=>y>.3)],drinker:()=>[read(hens.drinker(kit))],
  rake:()=>[read(life.rake(kit))],fork:()=>[read(life.fork(kit))],

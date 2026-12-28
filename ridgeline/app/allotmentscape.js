@@ -6,6 +6,7 @@ import {glasshouse,waterwheel,footbridge,barrow,butt,coldframe,trays,labels} fro
 import {coop as henhouse,flock,feeder,drinker,run as wire} from './henhouse.js'
 import {scarecrow,crows,tractor,wagon,mole,bales as straw,cloches,rake,fork} from './gardenlife.js'
 import {crops} from './crops.js'
+import {beanstalk} from './beanstalk.js'
 import {shaped} from './standing.js'
 import {gardenShapes} from './gardensolids.js'
 import {tiles,coarseShadow} from './world.js'
@@ -72,11 +73,11 @@ export function* allotment(kit){
  crops({scene,mat,paint,plants,ground:relief})
  yield
  // ---- Buildings and gear -----------------------------------------------------------
- const make={coop:henhouse,waterwheel,footbridge,scarecrow,glasshouse,barrow,butt,coldframe,feeder,drinker,rake,fork},holes=[]
+ const make={beanstalk,coop:henhouse,waterwheel,footbridge,scarecrow,glasshouse,barrow,butt,coldframe,feeder,drinker,rake,fork},holes=[]
  for(const o of standing){
    if(o.model==='hill'){const g=place(mole(own),o);holes.push({g,...o});continue}
    const g=place(make[o.model](own),o),update=g.update??g.userData.update
-   if(update)moving.push({update,x:o.x,z:o.z,far:o.model==='coop'||o.model==='scarecrow'?170:90})
+   if(update)moving.push({update,x:o.x,z:o.z,far:o.model==='coop'||o.model==='scarecrow'||o.model==='beanstalk'?170:90})
    yield
  }
  scene.add(straw({...own,list:bales.map(o=>({...o,y:relief(o.x,o.z)+o.y}))}))

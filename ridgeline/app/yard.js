@@ -8,7 +8,7 @@ import {heightField} from './height.js'
 import {createCovers,plank} from './covers.js'
 import {byCourse,beside as offTrial} from './stages.js'
 import {rockAt} from './boulders.js'
-import {plot,gap,mesh,run,runHalf,lapOf,plotGround,plotSoil,plotStanding,rillAt,bridgePlanks,plotSlabs,roofDiscs,house,coop,tractorRound} from './allotment.js'
+import {plot,gap,mesh,run,runHalf,lapOf,plotGround,plotSoil,plotStanding,rillAt,bridgePlanks,plotSlabs,roofDiscs,house,coop,tractorRound,wheel} from './allotment.js'
 const {abs,min,max,sin,cos,hypot,PI,floor,ceil,atan2,sqrt,exp}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x))
 const ease=x=>clamp(x)**2*(3-2*clamp(x))
@@ -28,7 +28,7 @@ export const yardPlaces=[
  ['The Rockery',60,-4,'Rock garden'],['Tank Trap',64,-70,'Mud canyon'],['Frame Twister',-60,-64,'Logs and holes'],
  ['Lumber Yard',71.5,62,'Planks and blocks'],['Splash Zone',-64,72,'Paddling pool'],['The Patio',0,84,'Runway'],
  ['Backyard Scramble',0,30,'Dirt circuit'],['Skittle Alley',-78,46,'Lawn game'],
- ['Harvest Run',128,52,'Garden race track'],['The Glasshouse',188,8,'Drive through'],['Hen Yard',163,-80,'Mind the hens'],['Bean Rows',165,74,'Behind the corn']
+ ['Harvest Run',128,52,'Garden race track'],['The Glasshouse',188,8,'Drive through'],['Hen Yard',106,-82,'Mind the hens'],['Bean Rows',106,85,'Behind the corn']
 ]
 export function yardRegion(x,z){
  if(x>fence){
@@ -375,6 +375,7 @@ export const shrubs=[],creepers=[[0,-62,34,30],[0,14,22,24],[0,84,26,35],[1,-72,
    const n=side*24+i,u=-94+i*8.2+noise(n,1)*4,v=95.4+noise(n,2)*2.6,[x,z]=[[u,-v],[v,u],[u,v],[-v,u]][side],h=8+15*noise(n,3)**1.6
    if(side===2&&abs(x)<52||noise(n,4)<.24)continue
    if(scenery.some(o=>o.r&&hypot(o.x-x,o.z-z)<o.r+(o.at?9:3)+h*.3)||trees.some(t=>hypot(t.x-x,t.z-z)<t.r*2.4)||rocks.some(o=>o.r>4&&hypot(o.x-x,o.z-z)<o.r+3+h*.3))continue
+   if(side===1&&abs(z+22.3)<9+h*.45)continue
    shrubs.push([x,z,h])
  }
 }
@@ -408,7 +409,8 @@ export const fire={x:-47.5,z:87.5,r:3.3,sticks:[[-2.2,6.4,0],[-.95,6.1,1],[.75,6
 export const yardSounds=[
  {x:fire.x,z:fire.z,sound:'fire',reach:34,level:.6},{x:pool.x,z:pool.z,sound:'pool',reach:30,level:.3},
  {x:sprinkler.x,z:sprinkler.z,sound:'sprinkler',reach:26,level:.3},
- {x:76,z:84,sound:'crickets',reach:46,level:.4},{x:-84,z:-78,sound:'crickets',reach:46,level:.4}
+ {x:76,z:84,sound:'crickets',reach:46,level:.4},{x:-84,z:-78,sound:'crickets',reach:46,level:.4},
+ {x:wheel.x,z:wheel.z,sound:'creek',reach:40,level:.42},{x:coop.x-22,z:coop.z+4,sound:'hens',reach:48,level:.4},{x:204,z:88,sound:'crickets',reach:46,level:.4}
 ]
 // The toy tank on the canyon's bank, nose over the edge.
 export const tank={x:canyon(-66)+7.9,z:-66,a:-1.9,size:1}
@@ -670,7 +672,8 @@ export const yardDebris=[
  // Signs painted on fence offcuts.
  ...[[-50,46.5,.3,'HOG WALLOW','MUD BOG'],[-5,-33.5,.2,'WIDOWMAKER','HOLD ON'],[51,31.5,-.2,'THE ROCKERY','ROCK GARDEN'],
    [73,-42,-.35,'TANK TRAP','BRING A WINCH'],[-66,-30.5,-.2,'FRAME TWISTER','ONE WHEEL UP'],[42,41,.5,'TIMBER YARD','MIND THE GAP'],
-   [-49,63,-.9,'SPLASH ZONE','TRUCK WASH'],[13,19,-.35,'SCRAMBLE','FULL SEND']].map(a=>board(...a)),
+   [-49,63,-.9,'SPLASH ZONE','TRUCK WASH'],[13,19,-.35,'SCRAMBLE','FULL SEND'],
+   [80,-29.5,-1.25,'VEG PATCH','THROUGH THE GAP'],[111.5,-14.5,-1.4,'HARVEST RUN','MIND THE MELONS'],[104.4,-88.4,.1,'HEN HOUSE','NO HONKING'],[105,90.4,3,'BEANSTALK','LOOK UP']].map(a=>board(...a)),
  // Pit crew: paint, batteries, tools.
  ...[[-8.6,-10.5],[-6.4,-11.6],[-9.9,-12.9]].map(([x,z],i)=>upright('spray',x,z,.8,[2.65,2.6,1.95][i],.09,i,i*1.3)),
  ...[[9.6,-9.2],[12,-11.2],[9.2,-12.6]].map(([x,z],i)=>({kind:'battery',x,z,turn:.4+i*.5,lift:.36,mass:.3,core:.4,friction:.6,shapes:[['box',[1.6,.36,.6],[0,0,0]]]})),
