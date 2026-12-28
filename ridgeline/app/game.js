@@ -1889,7 +1889,7 @@ racing=createRacing({guest,builder,account,model:index=>builds[index],send:packe
    else if(podium.on){podium.hide();for(const o of others.values())o.shown=false}
    if(!racing.road&&!racing.skies)things.clear();else if(!racing.live)things.warm(gl,cam,scene);if(panel.open)panel.close();if(atlas.open)atlas.close()}})
 const podium=createPodium()
-const things=createRaceItems({sound,lead:()=>networkLead,kart,card:boot.card,me:()=>id,
+const things=createRaceItems({ownIndex:()=>selection,sound,lead:()=>networkLead,kart,card:boot.card,me:()=>id,
  send:packet=>{if(socket?.readyState===1)socket.send(JSON.stringify({revision,race:packet}))},
  height:(x,z,y=Infinity)=>terrainHeight(x,z,y),name:uid=>names[uid]??racing.driver(uid)?.name??'Someone',
  keys:()=>activePad!==null?{use:'X',hint:'Hold X to keep it behind you. '+(winged()?'Right stick':'Stick')+' up and let go to throw it'}
@@ -2389,7 +2389,7 @@ function frame(now){
  if(race){o.p.visible=!(o.fresh>performance.now()&&floor(now/110)%2)&&!(o.fly&&!showing&&b.p.distanceToSquared(cam.position)<13);things.dress(o,o.uid,dt)}
  }
  if(podium.on)award()
- if(race)things.update({party:podium.on,last:racing.last,dt,scene,index:course,cam,sim,car,others,rushing:karting||racing.skies&&!racing.watching?rushing:0,near:quality.simple?55:quality.post?130:90,on:racing.road||racing.skies,sky:racing.skies,boxes:racing.boxed,show:racing.holds&&!panel.open&&!atlas.open})
+ if(race)things.update({party:podium.on,last:racing.last,dt,scene,index:course,cam,sim,car,others,rushing:karting||racing.skies&&!racing.watching?rushing:0,near:quality.simple?55:quality.post?130:90,on:racing.road||racing.skies,sky:racing.skies,watching:racing.driving&&!(racing.phantom||0),boxes:racing.boxed,show:racing.holds&&!panel.open&&!atlas.open})
  sound.music?.(race&&racing.on&&!racing.staged&&!arrival,course,race&&racing.last)
  rescue.draw(scene,sim,dt,others)
  if(!input.look&&drag===null&&abs(speed)>.1){orbit*=Math.exp(-dt*3);if(!input.nod)tilt*=Math.exp(-dt*3)}

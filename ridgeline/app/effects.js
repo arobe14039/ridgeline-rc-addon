@@ -11,6 +11,7 @@ const nose=new V(),up=new V(),turn=new Q(),level=new Q(),Y=new V(0,1,0),X=new V(
 // Seconds that each effect lasts.
 export const LAST={lipo:1.6,nitro:.95,pull:2.6,wrap:30,monster:7,rocket:4.2,spin:.95,bump:.8,toss:1.25,held:.8,flat:1.5,tiny:4.5,launch:1.3}
 // These take the controls away. A flat car still crawls along.
+const boosts=['lipo','nitro','pull']
 export const knocks=['spin','bump','toss','held']
 // Share of its speed that a car keeps through each of them.
 const KEEP={spin:.3,bump:.38,toss:.25,held:.12}
@@ -52,7 +53,7 @@ export function tumble(left={},air=false,small=0){
  return out
 }
 export function createEffects(){
- let left={},mine={},clock=0,entry=0,thrown=false,guide=null,along=0,off=0
+ let left={},mine={},early={},clock=0,entry=0,thrown=false,guide=null,along=0,off=0
  const on=name=>(left[name]??0)>0
  const lost=()=>knocks.some(on)
  return {on,get lost(){return lost()},
@@ -62,13 +63,27 @@ export function createEffects(){
      const next=Object.fromEntries(Object.entries(fx).map(([k,ms])=>[k,ms/1000]))
      // What this driver has just used counts before the server has said so.
      for(const k in mine)if(mine[k]>clock&&!next[k]&&on(k))next[k]=left[k]
+     // A hit that this browser saw first runs on. The server's clock for it started later.
+     for(const k in early)if(early[k]>clock){
+       if(k==='wrap')delete next.wrap
+       else{if(next[k]&&on(k))next[k]=min(next[k],left[k]);if(k!=='launch')for(const b of boosts)delete next[b]}
+     }
      for(const k in next)if(knocks.includes(k)&&!on(k))entry=0
-     if(next.launch&&!on('launch'))thrown=true
+     if(next.launch&&!on('launch')&&!(early.launch>clock))thrown=true
      left=next
    },
    // Starts one at once, without waiting for the room server.
-   begin(name){if(name==='launch')thrown=true;left[name]=LAST[name];mine[name]=clock+.5},
-   clear(){left={};mine={};guide=null;thrown=false},
+   begin(name){if(name==='launch')thrown=true;delete early[name];left[name]=LAST[name];mine[name]=clock+.5},
+   // This car was hit on this screen. The server hears of it and agrees later.
+   knock(name){
+     if(name==='launch')thrown=true
+     else for(const b of boosts){delete left[b];delete mine[b]}
+     if(knocks.includes(name))entry=0
+     left[name]=LAST[name];mine[name]=clock+.8;early[name]=clock+1
+   },
+   // The Bubble Wrap took it, and gives a push.
+   pop(){delete left.wrap;delete mine.wrap;early.wrap=clock+1;left.nitro=max(left.nitro??0,.6);mine.nitro=clock+.6},
+   clear(){left={};mine={};early={};guide=null;thrown=false},
    // The driver's inputs, or what is left of them.
    controls(c){
      if(lost())return {...c,gas:0,steering:0,brake:false,airPitch:0,airRoll:0}

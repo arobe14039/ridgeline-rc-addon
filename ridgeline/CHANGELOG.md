@@ -1,5 +1,14 @@
 # Changelog
 
+## 9.9.9
+
+**Race items hit the moment they touch you**
+
+- When an item touches your car on your screen, the spin, the sound and the rumble come in the same instant. Before, a hit counted near the middle of the car and then waited for the server, about a tenth to a quarter of a second.
+- A hit counts where the item meets the bodywork, for the real length and width of each car.
+- When your shot reaches another car, it bursts on the bumper at once.
+- Fast shots can no longer pass through a car between two looks.
+
 ## 1.218.0
 
 **Smoother bumping in races**
