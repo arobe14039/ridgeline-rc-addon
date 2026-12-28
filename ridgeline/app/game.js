@@ -87,9 +87,11 @@ import {light,bake,relight} from './lighting.js'
 import {tireEffects} from './weather.js'
 import {scansFor} from './scans.js'
 import {levels,order,parse,pixelRatio,applyScene,applyGlobals,limitTextures} from './quality.js'
+import {supportPacked,usePacked,isPacked,loadPacked,picture as scenery} from './pictures.js'
 import {describe,suggest,isTight,below,createGovernor,createSentinel} from './device.js'
 import {free} from './memory.js'
 import {splitLarge} from './cull.js'
+import {simplifyFar,farSamples} from './distance.js'
 import {createCrowd} from './crowd.js'
 import {driverOf} from './motorbike.js'
 import {STEP,collideRigs,supportOnRigs} from './physics.js'
@@ -179,6 +181,10 @@ applyGlobals(gl,quality)
 // Two views on a small device share the memory of one.
 const textureLimit=()=>tight&&guest?Math.min(1024,quality.texture):quality.texture
 limitTextures(gl,textureLimit())
+// Courses already built keep the pictures they have.
+const choosePictures=()=>usePacked(preset==='low'||preset==='medium',textureLimit())
+supportPacked(gl);choosePictures()
+globalThis.boot.choose(file=>isPacked(file)&&loadPacked(file))
 gl.shadowMap.type=T.PCFShadowMap
 if(quality.taps)pipeline.sampling(quality.taps)
 const noteOf=name=>name==='auto'?'Picks the level for this device, and lowers it if frames run slow. Now on '+levels[autoLevel].name+'.':levels[name].note
@@ -196,7 +202,7 @@ function changeLevel(next){
  preset=next;quality=levels[next];governor.reset()
  sentinel.mark(preset)
  applyGlobals(gl,quality)
- limitTextures(gl,textureLimit(),[scene,builder.scene])
+ limitTextures(gl,textureLimit(),[scene,builder.scene]);choosePictures()
  if(quality.taps)pipeline.sampling(quality.taps)
  else pipeline.release()
  applyScene(scene,quality)
@@ -259,13 +265,7 @@ function* desertSteps(){
  weather=createWeather(scene,sun,ambient)
  const {terrain,height}=yield* worldSteps()
  rockHeight=height;rockFloor=height.ground
- const picture=file=>{
-  const source=globalThis.boot.texture(file),map=new T.Texture(source)
-  if(source.complete&&source.naturalWidth)map.needsUpdate=true
-  else source.addEventListener('load',()=>{map.needsUpdate=true},{once:true})
-  map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=quality.simple?1:quality.post?4:2
-  return map
- }
+ const picture=file=>scenery(file,{sharp:quality.simple?1:quality.post?4:2})
  const rockMaterial=sandstone(picture('photo-cliff.webp'),picture('photo-gravel.webp'))
  for(const tile of tiles(terrain))mesh(tile,rockMaterial,0,0,0,scene).castShadow=false
  rally=buildRally(scene,terrain,rockFloor)
@@ -2321,12 +2321,13 @@ function frame(now){
    stats.trace.push([ticks,segment,gas,steering,+!!brake,airPitch,input.lift||0,x,sim.p.y,z,...cam.position.toArray(),...cam.quaternion.toArray()].map(round))
  }
  crowd.update(others.values(),cam.position,quality.crowd)
+ simplifyFar(scene,cam.position,quality.ground)
  gl.info.reset()
  if(now-lastHud>=50||now<lastHud){hud();lastHud=now}
  // A course that is loading has to be drawn, so it goes first.
  if(builder.on&&!arrival)builder.render(dt)
  else{
-   const settle=arrival&&showAll(scene,trials.samples())
+   const settle=arrival&&showAll(scene,[...trials.samples(),...farSamples(scene,quality.ground)])
    drawCourse()
    if(arrival){settle();arrival.frames++}
  }
@@ -2355,7 +2356,7 @@ performance.measure('rc.shaders','shader-start')
 // The whole course once, still covered. Otherwise each part would go to the
 // graphics chip when it first comes into view, which jerks at speed.
 {
- const settle=showAll(scene,trials.samples())
+ const settle=showAll(scene,[...trials.samples(),...farSamples(scene,quality.ground)])
  drawCourse();settle()
 }
 gl.info.autoReset=false

@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.116.0
+## 1.117.0
 
 **Offroad trials are more fun to finish, and fairer.**
 
@@ -8,6 +8,15 @@
 - The finish has confetti and a medal card that says what the next medal takes. Press X, or tap the button, to go straight to the next trial.
 - Checkpoint flags jump when you pass, and checkpoints and faults have their own sounds.
 - 27 obstacles are a little kinder, mostly first steps, steep ways down and a few boards that beat one vehicle nearly every time. The changed trials start with empty leaderboards.
+
+## 1.116.0
+
+**Lighter scenery on phones, tablets and laptops.**
+
+- Low and Medium draw the scenery with compressed pictures that the graphics chip reads directly. On Medium the Backyard needs about half the graphics memory it did, and the home screen about a third less.
+- Ground far away is drawn with fewer triangles. The Backyard draws about half as much on Medium, and Red Rock Pass about a quarter less.
+- Both look the same as before. High and Ultra keep the original pictures.
+- The first lightning strike on Red Rock Pass no longer loads during the drive.
 
 ## 1.115.0
 

@@ -1097,6 +1097,8 @@ window.boot=(()=>{
    job.catch(()=>{delete parts[file]})
    return job
  }
+ let choose
+ const pictures=new Promise(r=>{choose=r})
  const later=ms=>new Promise(r=>setTimeout(r,ms))
  // Everything a course downloads, for a change of course. Tries each file three
  // times and stops waiting when nothing has arrived for `patience` ms. Returns
@@ -1109,7 +1111,14 @@ window.boot=(()=>{
      for(let n=0;n<3;n++){
        if(n)await later(400*2**n)
        try{
-         if(file.endsWith('.bin'))await data(file);else{texture(file);await decoding[file]}
+         if(file.endsWith('.bin'))await data(file)
+         else{
+           // Low and Medium use compressed copies, see pictures.js. Until the game
+           // has picked a level, only a picture without one can start.
+           const packed=urls['packed/'+file.replace(/\.\w+$/,'.ktx2')]&&(await pictures)(file)
+           if(packed){await packed;done(file)}
+           else{texture(file);await decoding[file]}
+         }
          missing.delete(file);heard=performance.now()
          progress(1-missing.size/total);break
        }catch{}
@@ -1128,7 +1137,7 @@ window.boot=(()=>{
  })
  ready.catch(()=>{})
  retry.onclick=()=>location.reload()
- return {initial,texture,data,load,parcels,url:file=>urls[file],sounds:__SOUNDS__,card:id=>urls['card-'+id+'.webp'],ready,done,build:"__BUILD_ID__",
+ return {initial,texture,data,load,choose,parcels,url:file=>urls[file],sounds:__SOUNDS__,card:id=>urls['card-'+id+'.webp'],ready,done,build:"__BUILD_ID__",
    finish(){clearInterval(timer);panel.remove()},
    fail(error){
      clearInterval(timer);console.error(error)
