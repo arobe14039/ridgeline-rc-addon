@@ -1,13 +1,21 @@
 # Changelog
 
-## 1.192.0
+## 1.193.0
 
 **Softer landings, and a longer climb to top speed**
 
 - After big air a vehicle dips once on its springs and stays down. Before, the dirt bike, the Jeeps and the Subaru could bounce back up for half a second or more.
 - Jumps in a row, like the Waffle Run triple, land flatter.
-- In free roam every car, truck, ATV and dirt bike takes about 40 percent longer to reach top speed. The launch and the top speed are the same.
+- In free roam every car, truck, ATV and dirt bike takes a quarter to a half longer to get up to speed. The launch and the top speed are the same.
 - Offroad trials keep their acceleration. All saved times are kept.
+
+## 1.192.0
+
+**No more glass boxes in the Backyard.**
+
+- Every object in the Backyard is now solid in exactly the shape you see: pots, chairs, tools, bins, the tree trunks and their roots, the campfire, the split logs, the toy tank and the rest. You can drive right up and touch them.
+- Open space is really open: drive between chair legs, under the table and the bench, through the ladder's rungs.
+- An invisible obstacle by the left fence is gone.
 
 ## 1.191.0
 
