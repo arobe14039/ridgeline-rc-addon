@@ -1,9 +1,15 @@
 # Changelog
 
-## 1.206.0
+## 1.207.0
 
 - Race items rebuilt in finer detail: the monster tire, shock spring, robot vacuum, rocket, rubber band, magnet, nitro can, transmitter and wind-up mouse. Their buttons show the new models.
 - What crosses the race tracks is new too: a tin robot with a gauge and coil arms, a robot mower with headlights, and a finer tumbleweed.
+
+## 1.206.0
+
+**New course pictures in the menus.**
+
+- Every course card shows the course as it looks now, larger and sharper, with vehicles designed for Ridgeline RC.
 
 ## 1.205.0
 
