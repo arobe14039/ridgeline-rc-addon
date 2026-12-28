@@ -15,7 +15,7 @@ import {driver as testDriver} from './benchmark.js'
 import {guest,localPlayers} from './split.js'
 import {createRescue} from './rescue.js'
 import {solids,solidField} from './props.js'
-import {createDebris} from './debris.js'
+import {createDebris,lens} from './debris.js'
 import {diffNames} from './drivetrain.js'
 import {createSound} from './audio.js'
 import {createRumble} from './rumble.js'
@@ -2334,6 +2334,7 @@ function frame(now){
    // Aim closer to the vehicle from high above or close by.
    lookTarget.lerp(pivot,max(0,1-kept/3,min(.75,abs(crane.up)*.9)))
  }else crane.reset()
+ lens.value=stuntView<.1?.62*cam.position.distanceTo(sim.p):0
  cam.lookAt(lookTarget)
  if(karting){const j=things.shake(dt);if(j)cam.rotateZ(j*.09*sin(now*.055)).rotateX(j*.07*sin(now*.043))}
  // Lean a little with the plane.
