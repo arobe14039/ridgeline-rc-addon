@@ -1,12 +1,18 @@
 # Changelog
 
-## 1.241.0
+## 1.242.0
 
 **Calmer race camera at the start and finish**
 
 - The camera no longer shivers while it swings round your car in the countdown.
 - After the finish it glides on to the results. Before, it jumped to another side.
 - Beside an island it stays on its side when the car crosses over, and takes its time to the other side.
+
+## 1.241.0
+
+**Red Rock Canyon Run: no speed pads in the shortcut.**
+
+- The Stamp Mill tunnel has no boost pads any more. Its loose ore no longer slows you down either: it is short, and the iron stamps are the risk.
 
 ## 1.240.0
 
