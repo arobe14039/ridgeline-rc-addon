@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.141.0
+
+**Races ask less of the processor.**
+
+- The rooms and the rally start are now drawn in fewer, larger pieces. In a Kitchen Grand Prix with eight cars the course takes about half as many separate draws, which helps phones, TVs and older laptops most.
+- Everything looks the same.
+
 ## 1.140.0
 
 **The Backyard has sounds of its own.**

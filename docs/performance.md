@@ -29,6 +29,7 @@ Rules that keep it there:
 - Scenery pictures have compressed copies in `packed/`, for Low and Medium. Load them with `picture()` in pictures.js and run `tools/pack-textures.mjs` after adding or changing one. Without a current copy the game uses the picture itself, which takes 4 to 8 times the memory.
 - Ground cut with `tiles()` in world.js is drawn coarser with distance (distance.js, `ground` per level in quality.js). Any shape can do the same: list coarser versions in `geometry.userData.coarser`.
 - Large scenery goes through `splitLarge()`, so the camera and the shadow pass can skip parts of it.
+- Every separate mesh costs processor time, also a small one. Merge the parts of a thing that share a material, as rallyscape.js does for its gantry, and share materials between things.
 - `crowd.js` thins distant vehicles. Its distances per level are in quality.js. High and Ultra start far out.
 - No course is built ahead of time in a room.
 
