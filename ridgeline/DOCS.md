@@ -586,9 +586,9 @@ Sound starts after a click, tap or key press. Browsers do not count controller b
 - The helicopter has blade slap and gear whine. The plane has propeller snarl and wind that build with speed.
 - Each course has a quiet background, and indoor courses echo a little.
 
-Sliding tires, bubble wrap and some race item sounds were made with [ElevenLabs](https://elevenlabs.io), on its free plan: they are not for commercial use. The [list](../tools/eleven-sounds.json) has the words each one was made from.
+The sound of sliding tires was made with [ElevenLabs](https://elevenlabs.io), on its free plan: it is not for commercial use. The [note](../tools/eleven-sounds.json) has the words it was made from.
 
-The other race item sounds, the item effects and the race music are made for this game, without downloads. `tools/item-cards.cjs` renders the pictures of the items and `tools/build-item-sounds.py` makes their sounds.
+Bubble wrap and the race items are public domain (CC0) recordings of real things. The [source list](../tools/item-recordings.json) names each one from Freesound with its author and page. The item effects and the race music are made for this game, without downloads. `tools/item-cards.cjs` renders the pictures of the items and `tools/build-item-sounds.py` makes their sounds.
 
 The recordings are public domain (CC0), by [Kenney](https://kenney.nl) and authors on OpenGameArt and Freesound. Electric motor, gear, steering and aircraft loops use seven [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) recordings. The [source list](../tools/rc-recordings.json) includes authors, original pages, download links and SHA-256 checksums. `tools/build-rc-audio.py` filters, blends and loops those recordings. `tools/build-sounds.py` makes the combustion engines, tire rumble, impacts and ambience.
 

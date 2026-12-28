@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.168.0
+
+**Race sounds recorded from real things.**
+
+- Bubble wrap pops are now real bubble wrap: twelve different single pops.
+- All the race item sounds are new, cut from free recordings of real things: a door stop for the spring, a firework for the rocket, a bicycle horn for warnings and more. Only the winning trumpets were played on a computer.
+- The robot vacuum and the clockwork mouse use recordings of a vacuum cleaner and a wind-up toy.
+- Vehicles and sliding tires sound the same as before.
+
 ## 1.167.1
 
 - **Offroad trials now save your time with every motor.** With a Modified or Insane motor you got a medal, but the time was thrown away. Race laps and ring runs with those two motors are still just for fun.
