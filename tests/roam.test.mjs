@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import {vehicles} from '../ridgeline/app/models.js'
 import {Crawler} from '../ridgeline/app/physics.js'
 import {tune,slots,roamTune,isTruck} from '../ridgeline/app/tuning.js'
+import {driverOf} from '../ridgeline/app/motorbike.js'
 import {raceTune} from '../ridgeline/app/race.js'
 
 const build=parts=>slots.map(([key])=>parts[key]||0)
@@ -15,9 +16,13 @@ const drive=(model,seconds,controls,height=()=>0)=>{
 }
 const lean=c=>acos(1-2*(c.q.x**2+c.q.z**2))
 
-test('the seven trucks and Jeeps get the free roam gears, nothing else does',()=>{
+test('the seven trucks and Jeeps get the fast free roam gears, nothing else does',()=>{
  assert.deepEqual(trucks.map(m=>m.id).sort(),['cj5-1976','cragjack','dust-baron','scx30-k10','scx30-rubicon','summit-01','tall-order'])
- for(const base of vehicles.filter(m=>!isTruck(m))){const m=tune(base,[]);assert.equal(roamTune(m),m,base.id)}
+ for(const base of vehicles.filter(m=>!isTruck(m))){
+   const m=tune(base,[]),roam=roamTune(m)
+   assert.ok(!roam.quick);assert.equal(roam.drive.high,m.drive.high,base.id)
+   if(['plane','heli'].includes(m.body))assert.equal(roam,m)
+ }
 })
 for(const base of trucks){
  const trail=tune(base,[]),roam=roamTune(trail)
@@ -81,6 +86,17 @@ for(const base of trucks)test(base.id+' never spins out or flips at speed, on fl
    }
    assert.ok(most<.8,name+' '+JSON.stringify(parts)+' slides '+most);assert.ok(lean(c)<.6,name+' leans '+lean(c))
  }
+})
+for(const base of vehicles.filter(m=>!['plane','heli'].includes(m.body)))test(base.id+' climbs to the same top speed more gradually in free roam',()=>{
+ const m=tune(base,[]),roam=roamTune(m),climb=model=>{
+   const c=new (driverOf(model))(()=>0,model),v=[]
+   for(let i=0;i<10*180;i++){c.step(1,0);v.push(c.v.length())}
+   return {top:v.at(-1),time:v.findIndex(x=>x>=.9*v.at(-1))/180}
+ }
+ const fast={...roam,drive:{...roam.drive,ease:0}},a=climb(fast),b=climb(roam)
+ assert.ok(Math.abs(b.top/a.top-1)<.02,b.top+' instead of '+a.top)
+ assert.ok(b.time>a.time*1.2&&b.time<a.time*1.65,b.time+' instead of '+a.time)
+ assert.equal(m.drive.ease,undefined)
 })
 test('races and offroad trials keep their own gears',()=>{
  for(const base of trucks){

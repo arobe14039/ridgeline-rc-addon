@@ -61,12 +61,13 @@ export function stickFor(bend){
 export function createKart({random=Math.random,even=true}={}){
  const par=sim=>even?EVEN[sim.model.id]??1:1
  let course=-1,bot=false
- let drift=null,left=0,strength=0,span=1,held=false,hop=0,air=0,trick=0,jumped=false,draft=0,wake=0,flipped=0,start=null,stall=0,snap=0,still=0,room=0,falls=0,tall=0,stunt=1,wish=0,settle=0
+ let drift=null,left=0,strength=0,span=1,held=false,hop=0,air=0,trick=0,jumped=false,draft=0,wake=0,flipped=0,start=null,stall=0,snap=0,still=0,room=0,falls=0,tall=0,stunt=1,wish=0,settle=0,zest=1
  // The speed it flies with, and for how long after the landing it still counts.
  const flight={x:0,z:0,left:0}
  let news=[],pad=-1
  const say=(...row)=>{if(news.length<20)news.push(row)}
  function boost(seconds,power=1,why='boost'){
+   seconds*=zest
    if(seconds*power<left*strength*.8)return
    left=span=seconds;strength=power;say('boost',why,seconds)
  }
@@ -140,6 +141,7 @@ export function createKart({random=Math.random,even=true}={}){
    },
    // After effects.before: motor and tires for the next step.
    before(sim){
+     zest=sim.model.drive.zest??1
      const gear=(1+COG*this.cogs+this.catchup)*par(sim)
      sim.power=(sim.power??1)*(left>0?max(1,1+.38*strength):1)*gear
      if(drift)sim.hold=(sim.hold??1)*(sim.model.bike?.1:.22)
@@ -150,7 +152,7 @@ export function createKart({random=Math.random,even=true}={}){
    after(sim,dt,{riding=false,lost=false,others=[],c={},height=sim.height}={}){
      left=max(0,left-dt);trick=max(0,trick-dt);stall=max(0,stall-dt);snap=max(0,snap-dt);hop=max(0,hop-dt)
      if(riding){air=0;drift=null;return}
-     const {p,v,omega,q,model}=sim,bike=model.bike,top=model.drive.high*(1+COG*this.cogs+this.catchup)*par(sim)
+     const {p,v,omega,q,model}=sim,bike=model.bike,sharp=model.drive.turn??1,top=model.drive.high*(1+COG*this.cogs+this.catchup)*par(sim)
      nose.set(0,0,-1).applyQuaternion(q);up.copy(UP).applyQuaternion(q)
      const grounded=sim.wheels.some(w=>w.load>0),pace=hypot(v.x,v.z),steering=clamp(c.steering||0,-1,1)
      // ---- How high it is, from the lowest wheel to the road, and for how long yet
@@ -239,7 +241,7 @@ export function createKart({random=Math.random,even=true}={}){
          const inward=held>0?held*grown:held
          const bend=inward>0?middle+(tight-middle)*inward**1.5:middle+(middle-wide)*inward
          drift.age+=dt
-         drift.bend+=(bend*(soft+(1-soft)*grown)*drift.way-drift.bend)*min(1,ease*dt)
+         drift.bend+=(bend*sharp*(soft+(1-soft)*grown)*drift.way-drift.bend)*min(1,ease*dt)
          drift.angle+=((inward>0?angle[1]+(angle[2]-angle[1])*inward:angle[1]+(angle[1]-angle[0])*inward)-drift.angle)*min(1,6*dt)
          const rate=drift.bend*max(pace,5),s=sin(rate*dt),k=cos(rate*dt),x=v.x,z=v.z
          // Positive turns left, from -z towards -x.
@@ -250,7 +252,7 @@ export function createKart({random=Math.random,even=true}={}){
          // The front wheels stay turned the way the driver steers.
          sim.steer=clamp(drift.way*.12+drift.stick*.3,-.42,.42)
          if((c.gas??1)>0&&pace<top*.99){const push=1+min(.02,1.4*dt*(1-pace/top)*4);v.x*=push;v.z*=push}
-         if(grounded||hop)drift.charge+=dt*(1+.6*max(0,inward)-.25*max(0,-inward))
+         if(grounded||hop)drift.charge+=dt*sharp*(1+.6*max(0,inward)-.25*max(0,-inward))
          const tier=TIERS.filter(t=>drift.charge>=t.charge).length
          if(tier>drift.tier){drift.tier=tier;say('spark',tier)}
        }else if(!bike){
@@ -259,9 +261,9 @@ export function createKart({random=Math.random,even=true}={}){
          v.x-=side*x*k;v.z-=side*z*k
          const gain=abs(side)*k*.55*sign(v.dot(nose));v.x+=nose.x*gain;v.z+=nose.z*gain
          // Out of a slide the nose comes back to the way the car goes.
-         if(snap){const slip=wrap(sim.yaw-atan2(-v.x,-v.z));omega.y+=(clamp(-slip*7,-5,5)+steering*BEND*pace-omega.y)*min(1,14*dt)}
+         if(snap){const slip=wrap(sim.yaw-atan2(-v.x,-v.z));omega.y+=(clamp(-slip*7,-5,5)+steering*BEND*sharp*pace-omega.y)*min(1,14*dt)}
          // Real tires run wide at this speed. These follow the wheel.
-         const rate=steering*BEND*min(pace,top)*sign(v.dot(nose))
+         const rate=steering*BEND*sharp*min(pace,top)*sign(v.dot(nose))
          if(pace>3&&abs(rate)>.3&&omega.y*sign(rate)<abs(rate))omega.y+=(rate-omega.y)*min(1,10*dt)
          // Nor do they turn further than the front wheels ask for. A tall truck would
          // go on turning by itself after a drift, up on two wheels, until it spins.

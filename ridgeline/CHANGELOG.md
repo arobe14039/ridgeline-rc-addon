@@ -1,5 +1,39 @@
 # Changelog
 
+## 1.196.0
+
+**Livelier vehicles everywhere**
+
+- The body movement from races is now in free roam, time trials and offroad trials too. Vehicles lean out of bends, squat when you accelerate, dive when you brake and dip once on a landing, and the antenna whips along. Other players' vehicles do the same.
+- Slow rock crawling stays calm, and the wheels stay where they are on the ground.
+- It only changes how vehicles look, not how they drive. The power slide stays in races.
+
+## 1.195.0
+
+**Races: a longer climb to top speed, and parts you can feel.**
+
+- Cars and trucks take about 1.65 seconds to get close to top speed in races. Cars took about 1.2 before and trucks less than one. Top speed is the same.
+- Cars and trucks now climb alike, so nobody wins the start by the car they picked.
+- Launch parts matter: each point gives 10% more pull, not 1%, and makes every boost last 8% longer.
+- Grip parts matter: each point turns 4% tighter and charges drifts 4% faster.
+- Speed parts stay at 1% a point, which is worth about as much on the track. No build is ahead of another.
+- Boosts, rocket starts and speed strips are as quick as before.
+
+## 1.194.0
+
+- Offroad trials, on every map: you can drive under logs, pencils and bowls that lie on boards. Before, an invisible wall reached down from them to the floor.
+- The legs of the trials are solid in their real width: tins, cartons, toy blocks and posts stop you where you touch them.
+- The Playroom's trials stand on new toy blocks with rounded edges and inlays. In the Backyard and at Red Rock Pass the wood grain runs up the posts.
+
+## 1.193.0
+
+**Softer landings, and a longer climb to top speed**
+
+- After big air a vehicle dips once on its springs and stays down. Before, the dirt bike, the Jeeps and the Subaru could bounce back up for half a second or more.
+- Jumps in a row, like the Waffle Run triple, land flatter.
+- In free roam every car, truck, ATV and dirt bike takes a quarter to a half longer to get up to speed. The launch and the top speed are the same.
+- Offroad trials keep their acceleration. All saved times are kept.
+
 ## 1.192.0
 
 **No more glass boxes in the Backyard.**

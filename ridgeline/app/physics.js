@@ -79,11 +79,31 @@ function treadHeight(h,x,z,fx,fz,{radius,width}){
 // on, so a tire stands on the board until its middle is over the side. Low road
 // cars slip off the side instead.
 const DROP=1.2
+// After more than `air` seconds off the ground a vehicle lands once and settles. For
+// `time` seconds its body may come back up no faster than `rise` along the ground's
+// normal, and nose and tail stop slapping up and down. The springs still do the
+// work, and every force here is per unit of mass, so weight changes nothing. In
+// races kart.js does this instead.
+const LANDING={air:.2,time:.8,rise:.8,hold:40,most:90,pitch:16}
+export function settle(rig,floor,force,torque,right,dt){
+  const {v,omega,model}=rig
+  if(rig.airTime>LANDING.air&&!model.kart)rig.soak=LANDING.time
+  if(!(rig.soak>0)||!floor.lengthSq())return
+  rig.soak-=dt
+  floor.normalize()
+  const back=v.dot(floor)-LANDING.rise
+  if(back>0)force.addScaledVector(floor,-min(LANDING.most,back*LANDING.hold))
+  torque.addScaledVector(right,-omega.dot(right)*LANDING.pitch*model.inertia[0])
+}
 // Contact stops pushing once a vehicle already leaves the ground this fast, in
 // units per second along the surface normal. Something that turns up under a
 // parked car, or a step hit at full speed, then lifts it instead of firing it off.
 const LEAVE=3.5
 export const parting=vn=>clamp(2-vn/LEAVE,0,1)
+// The motor pulls less the faster it already turns, so top speed takes longer to
+// reach. `ease` is the share lost at top speed. Top speed itself stays the
+// same, and a boost (`power`) pulls at full strength again.
+export const easing=({ease,high},drive,power=1)=>ease?1-ease*clamp(drive/(high*power),0,1):1
 export function footing(h,x,z,e,slips=false){
   const y=h(x,z),at=(X,Z)=>{const n=h(X,Z);return !slips&&n<y-DROP?y:n}
   return new V(at(x-e,z)-at(x+e,z),2*e,at(x,z-e)-at(x,z+e)).normalize()
@@ -122,7 +142,7 @@ export class Crawler {
     this.v=new V()
     this.omega=new V()
     this.driftMix=this.steer=this.drive=this.spin=this.throttle=0
-    this.course=yaw;this.bend=this.grace=this.thrown=this.perch=0;this.pop=null
+    this.course=yaw;this.bend=this.grace=this.thrown=this.perch=this.soak=0;this.pop=null
     this.airTime=this.airControl=0
     this.rolling=false;this.heldSide=0
     this.wheels=corners.map(([x,z])=>({x,z,speed:0,spin:0,reaction:0,slip:0,length:this.model.droop-9.81/(4*this.model.spring),load:0,shear:new V()}))
@@ -179,7 +199,7 @@ export class Crawler {
     this.throttle+=clamp(gas-this.throttle,-d.ramp*dt,d.ramp*dt)
     if(brake&&!drift||!gas)this.throttle=0
     // Forces normalized by sprung mass. Inertia is in squared world units.
-    const force=new V(),torque=new V()
+    const force=new V(),torque=new V(),floor=new V()
     let touching=false,airborne=null,push=0,closing=0
     const apply=(r,f)=>{force.add(f);torque.add(new V().crossVectors(r,f))}
     const velocity=r=>new V().crossVectors(omega,r).add(v)
@@ -191,7 +211,7 @@ export class Crawler {
       touching=true
       const n=normal(X,Z,.12),vel=velocity(r),vn=vel.dot(n)
       const load=clamp(650*depth*n.y-16*vn,0,95)*parting(vn)
-      push+=load;closing=max(closing,-vn)
+      push+=load;closing=max(closing,-vn);floor.addScaledVector(n,load)
       vel.addScaledVector(n,-vn).multiplyScalar(-min(15,.65*load/max(.001,vel.length())))
       apply(r,vel.addScaledVector(n,load))
     }
@@ -224,6 +244,7 @@ export class Crawler {
       // Jolt sliders carry spring and damper loads. The tire adds compliance.
       w.load=clamp(260*[1,.8,1.22][this.model.pick.response]*(w.length-gap)*(1-HYSTERESIS*clamp(vn,0,1))-4.4*vn,0,45)*parting(vn)
       if(!w.load){w.shear.set(0,0,0);continue}
+      floor.addScaledVector(n,w.load)
       forward.projectOnPlane(n).normalize()
       const side=new V().crossVectors(forward,n)
       const speed=vel.dot(forward),lateral=vel.dot(side)
@@ -248,7 +269,7 @@ export class Crawler {
       chassis.load(index,tire,r.add(p))
     }
     const grounded=touching||this.wheels.some(w=>w.load>0)
-    if(grounded){this.airTime=this.airControl=0;this.rolling=false;this.heldSide=abs(airRoll)>AIR_ROLL.dead?Math.sign(airRoll):0}
+    if(grounded){settle(this,floor,force,torque,new V(1,0,0).applyQuaternion(q),dt);this.airTime=this.airControl=0;this.rolling=false;this.heldSide=abs(airRoll)>AIR_ROLL.dead?Math.sign(airRoll):0}
     else{
       this.airTime+=dt
       // The motor reacts against the chassis: spinning the wheels up lifts
@@ -338,7 +359,7 @@ export class Crawler {
     this.perch=this.wheels.some(w=>w.z>0&&w.load)?.3:max(0,this.perch-dt)
     const rearing=quick&&gas>0&&this.perch&&this.wheels.every(w=>w.z>0||!w.load)?Math.asin(clamp(nose.y,-1,1))+.12*omega.dot(new V(1,0,0).applyQuaternion(q))-QUICK.rear:0
     if(rearing>0)torque.addScaledVector(new V(1,0,0).applyQuaternion(q),-this.model.inertia[0]*min(45,rearing*60))
-    const motor=power*d.thrust*(quick?QUICK.push*clamp(1-rearing*5,0,1):1)*clamp((target-this.drive)*(low?10:3),low?-15:-10,low?15:10)
+    const motor=power*d.thrust*(quick?QUICK.push*clamp(1-rearing*5,0,1):1)*clamp((target-this.drive)*(low?10:3),low?-15:-10,low?15:airborne===null?10*easing(d,this.drive,power):10)
     this.drive+=dt*((gas&&!brake?motor:0)-reaction-d.loss*this.drive)/d.spinMass
     if(!gas||brake){
       const drag=(brake?24:this.freewheel?.25:d.drag*(low&&profile?profile.hold:1))*dt/d.spinMass

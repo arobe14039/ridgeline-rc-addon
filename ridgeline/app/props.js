@@ -10,6 +10,7 @@ import {anchors} from './shared.js'
 import {cupPath,jars,cookies,windmills,scoop,dominoes,sugar,SUGAR} from './tabletop.js'
 import {runways,RUNWAY} from './rings.js'
 import {byCourse,beside as offTrial} from './stages.js'
+import {postShape} from './stagekit.js'
 import {rallyPath,rallyPosts,rallySpans,rallyGap,beside as lateral} from './rally.js'
 import {yardDebris,yardPosts,yardStanding,fence as yardFence} from './yard.js'
 import {offroadPosts,looseFruit} from './offroad.js'
@@ -152,9 +153,9 @@ export function solids(course,ground,extra=[]){
  // Legs under the trials' decks.
  // The legs of a trial stop who drives underneath. They end well below the
  // boards around them, so nobody up there is held by one.
- for(const {x,z,clear} of byCourse[course]?.posts??[]){
-   const y=byCourse[course].without(()=>ground(x,z))
-   if(clear>y+.3)span(x,z,.17,y-.3,clear)
+ for(const post of byCourse[course]?.posts??[]){
+   const y=byCourse[course].without(()=>ground(post.x,post.z))
+   if(post.clear>y+.3)for(const disc of postShape(course,post,y))span(...disc)
  }
  if(course===0){for(const post of rallyPosts)stand(...post);for(const post of rallySpans(ground))span(...post)}
  if(course===0)for(const post of archPosts)span(...post)
