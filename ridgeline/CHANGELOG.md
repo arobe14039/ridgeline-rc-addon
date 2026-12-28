@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.212.0
+
+**Backyard Supercross comes to life**
+
+- A big moment every lap: leap off the Mound over a paddling pool full of ducks, under a striped arch, and land on a water slide with jets of water over the road and a rainbow. If you are too slow you fall in, splash through and climb out.
+- Moles live under the lawn of the Sprinkler Turn. The soil trembles, then one pops up. Drive over him at that moment and he throws you into the air, high enough for a stunt.
+- An old tire on a rope swings across the end of the Sandbox. Time it well.
+- The Whoops now run under a giant picnic table laid for supper, and washing flutters over the climb to the Mound.
+- A treehouse with lit windows looks out over the whole yard, with a duck riding a zip line. A bubble machine blows soap bubbles over the start.
+- The track is no heavier to draw than it was before.
+
 ## 1.211.0
 
 **Red Rock Canyon Run, round 2.**
