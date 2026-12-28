@@ -56,7 +56,7 @@ export function* toyboxSteps(loose){
    const wood=picture('oak.jpg'),oak=lamplit(planks(grain(mat(0xffdcae,{map:wood,roughness:.42}),{scale:1.1,tone:.04,bump:.002,gloss:.2}),{width:5.6,long:52}))
    const w=roomWidth+2*GAP,d=roomDepth+2*GAP,g=new T.PlaneGeometry(w,d,8,8).rotateX(-PI/2),uv=g.attributes.uv
    for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w/34,uv.getY(i)*d/70)
-   show(g,oak)
+   show(g,oak,{cut:false})
  }
  const larder=openLarder(scene,soft,placed,'toys'),room=nursery(scene)
  for(const [id,x,y,z,turn,k,tilt] of room.tops)larder.stand(id,x,y,z,turn,[k,k,k],tilt)
@@ -147,7 +147,7 @@ export function* toyboxSteps(loose){
    for(const s of [-1,1])show(strip(0,length,2,(p,t)=>{const o=s*(p.half-.3)+(t-.5)*.6;return [o,road(p,o,.05)]},(o,d,t)=>[t,d/4]),line)
    // Dashes down the middle of the rug, and two lanes at the start.
    const dash=mat(0xf4c23a,{roughness:.9})
-   for(const [a,b] of [[8,54],[82,92],[884,length-24]])for(let d=a;d<b-3;d+=7)show(strip(d,d+3.4,1,(p,t)=>{const o=(t-.5)*.55;return [o,road(p,o,.034)]},(o,d,t)=>[t,d]),dash,{cut:false})
+   for(const [a,b] of [[8,54],[82,92],[884,length-24]])for(let d=a;d<b-3;d+=7)kit.put(strip(d,d+3.4,1,(p,t)=>{const o=(t-.5)*.55;return [o,road(p,o,.034)]},(o,d,t)=>[t,d]),dash)
    kit.grid({chalk:mat(0xf6ecd6,{roughness:.9})})
  }
  // A ramp of cardboard with tape on it, wherever the road jumps.

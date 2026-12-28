@@ -14,6 +14,7 @@ import {airClock} from './clutter.js'
 import {trafficCone} from './pantry.js'
 import {split} from './cull.js'
 import {trackKit,curve} from './trackkit.js'
+import {dig,billboard,oreTrain} from './canyonprops.js'
 import {layout,sections,pillar,mine,trestle,river,stream,lake,bank,gorge} from './canyonprix.js'
 const {abs,min,max,sin,cos,hypot,PI,floor,round,atan2,exp}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),ease=x=>clamp(x)**2*(3-2*clamp(x))
@@ -321,6 +322,11 @@ export function* canyonSteps(loose){
  halos(scene,lanterns,{size:5.4,strength:.55})
  yield
 
+ // Nothing grows where the landmarks outside the wide bends will stand.
+ {const v=beside(219,28),a=v.turn-PI/2;for(const u of [-12,0,12])claim(v.x+u*cos(a),v.z-u*sin(a),9)}
+ {const v=beside(394,21),a=v.turn-PI/2+.45;for(const u of [-6,0,6])claim(v.x+u*cos(a),v.z-u*sin(a),4)}
+ for(let d=740;d<=822;d+=4){const v=beside(d,beside(d).p.right+7.5);claim(v.x,v.z,2.6)}
+ claim(-29,-25,7)
  // ---- What grows: saguaros, quiver trees, brush ------------------------------------------------------------
  const scans=new Map(),place=(name,x,z,s,a=0,r=0,more={})=>{
    if(r&&free(x,z)<r*.6)return false
@@ -501,11 +507,17 @@ function landmarks({scene,kit,timber,board,stone,mesa,soil,mat,moving,lanterns,p
    }
  }
 
+ // ---- Outside the wide bends, where a driver looks: a dig, a billboard and the ore train
+ {const v=beside(219,28);dig({kit,terrain,x:v.x,z:v.z,turn:v.turn-PI/2,timber})}
+ {const v=beside(394,21);billboard({kit,terrain,x:v.x,z:v.z,y:level(v.p,v.p.right)+2,turn:v.turn-PI/2+.45,timber})}
+ oreTrain({kit,scene,terrain,mesa,stone,from:740,to:822,out:7.5,timber,moving})
  // ---- Geyser basin: terraces of lime with hot water, which go off in turn
  {
    const rim=mat(0xe9d2a6,{roughness:.8}),ochre=mat(0xd08a3e,{roughness:.75}),pool=mat(0x4fc4c0,{roughness:.08,emissive:0x1f8f96,emissiveIntensity:.35}),deep=mat(0x1f7f94,{roughness:.1,emissive:0x0f5f7c,emissiveIntensity:.3}),vents=[]
-   for(const [x,z,r] of [[-72,1,5.2],[-82,10,3.8],[-86,-8,4.4],[-70,14,2.8],[-94,3,3.4],[-76,-14,2.6]]){
-     if(free(x,z)<r*.5)continue;claim(x,z,r+1.5);const y=terrain(x,z)-.5
+   for(const [x,z,r,kept] of [[-72,1,5.2],[-29,-25,4.8,true],[-82,10,3.8],[-86,-8,4.4],[-70,14,2.8],[-94,3,3.4],[-76,-14,2.6]]){
+     if(!kept&&free(x,z)<r*.5)continue;claim(x,z,r+1.5);const foot=terrain(x,z),y=kept?foot+7.2:foot-.5
+     // The one outside the bend stands on a rock, so that it shows over the bales.
+     if(kept)add(mesa(x,foot-1.5,z,r*2.1,r*1.9,9.2,{wild:.6}),stone)
      for(const [k,h,m] of [[1.5,.7,ochre],[1.25,1.2,rim],[1,1.8,rim]]){const g=new T.LatheGeometry([[r*k+.5,0],[r*k+.3,h*.7],[r*k,h],[r*k-.4,h],[r*k-.55,h-.3],[0,h-.3]].map(p=>new T.Vector2(...p)),34),P=g.attributes.position;for(let i=0;i<P.count;i++){const a=atan2(P.getZ(i),P.getX(i)),w=1+.07*sin(a*3+x+k*4)+.04*sin(a*7+k);P.setX(i,P.getX(i)*w);P.setZ(i,P.getZ(i)*w)}g.computeVertexNormals();add(g,m,x,y,z)}
      add(new T.CircleGeometry(r*.93,30).rotateX(-PI/2),pool,x,y+1.62,z);add(new T.CircleGeometry(r*.5,24).rotateX(-PI/2),deep,x,y+1.66,z);vents.push([x,y+1.6,z,r])
    }
@@ -543,7 +555,7 @@ function landmarks({scene,kit,timber,board,stone,mesa,soil,mat,moving,lanterns,p
 
  // ---- Dinosaurs on the stands, who hop when somebody comes past
  kit.crowd({larder,ground:terrain,moving,density,kinds:[['triceratops',.62],['trex',.62]],benches:[teal,board[0],brick],leg:timber[1],glow:2.6,
-   stands:[[-44,-1,24],[18,-1,20],[100,-1,16,2],[236,1,18,2],[352,-1,14,2],[406,1,14,2],[664,-1,20,3],[780,1,20,3],[836,-1,14,2]]})
+   stands:[[-44,-1,24],[18,-1,20],[100,-1,16,2],[160,1,16,2],[352,-1,14,2],[406,1,14,2],[664,-1,20,3],[716,1,16,3],[836,-1,14,2]]})
 
  // ---- Hot-air balloons that rise and sink over the canyon
  {
@@ -567,7 +579,7 @@ function landmarks({scene,kit,timber,board,stone,mesa,soil,mat,moving,lanterns,p
  {
    const pole=(d,o,h)=>{const v=beside(d,o),y=trestle.from<d&&d<trestle.to?level(v.p,clamp(o,-v.p.left,v.p.right))-1:terrain(v.x,v.z)-.5,top=level(v.p,0)+h;rod(timber[0],[v.x,y,v.z],[v.x,top+.3,v.z],.34,.26,10);return [v.x,top,v.z]}
    const zigzag=(from,to,by,reach,h)=>{const run=[];for(let d=from,s=1;d<=to;d+=by,s=-s)run.push(pole(d,s*reach,h));return run}
-   festoon(scene,[zigzag(-46,-14,16,13.4,12.6),zigzag(12,76,16,13.4,12.6),zigzag(516,606,18,13.6,12)],{gap:3.4,bulb:.5,glow:4.4})
+   festoon(scene,[zigzag(-46,-14,16,13.4,12.6),zigzag(12,76,16,13.4,12.6),zigzag(516,606,18,13.6,12)],{gap:3.4,bulb:.5,glow:3.1})
    kit.pennants([[96,15],[254,15],[352,14],[414,15],[630,15],[706,15],[812,15]],{colors:['#d2492a','#2f7d7c','#f2dfb8','#e8a23a','#34506e'],time:clock,string,post:(v,h)=>rod(timber[0],[v.x,terrain(v.x,v.z)-.5,v.z],[v.x,h+.3,v.z],.3,.22,8)})
    kit.chevrons({ink:'#1f2224',paper:'#f4b92e',back:timber[1]})
  }
