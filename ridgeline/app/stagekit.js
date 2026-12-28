@@ -107,7 +107,7 @@ export function pen({x,z,a=0,y=0,floor:ground=0,w=3.4,skin,seed=1}){
    for(let i=1;i<=n;i++){const t=i/n;x=X-s*L*t;z=Z-c*L*t;y=y0+rise*shape(t);mark(half,extra)}
  }
  const deck=(u,t,W,D,{look=skin.deck,y:Y=y,rise=0,bank=0,thick=.24,solid=false,legs=true,...rest}={})=>
-   put('deck',u,t,{look,w:W,d:D,y:Y,rise,bank,thick:solid?max(thick,Y-abs(rise)/2-ground+.3):thick,solid,legs:legs&&!solid,near:fresh,...rest})
+   put('deck',u,t,{look,w:W,d:D,y:Y,rise,bank,thick:solid?max(thick,Y-abs(rise)/2-ground+.3):thick,solid,legs:legs&&!solid&&!EARTH[look],near:fresh,...rest})
  const pin=(t,r,Y,{look=skin.bar,length=w,u=0,...rest}={})=>put('bar',u,t,{look,r,y:Y,length,...rest})
  const api={
    get at(){return {x,z,a,y}},
@@ -259,7 +259,7 @@ export function pen({x,z,a=0,y=0,floor:ground=0,w=3.4,skin,seed=1}){
    },
    // One big boulder to climb over.
    boulder(R,H,{look=skin.rock,sink=.12}={}){
-     const [X,Z]=spot(frame(),0,R);pieces.push({type:'rock',look,x:X,z:Z,r:R*1.2,h:H,base:y-sink*H,floor:ground,tint:tint++,...boulder(rand,{lean:.1})})
+     const [X,Z]=spot(frame(),0,R);pieces.push({type:'rock',look,x:X,z:Z,r:R*1.2,h:H,base:y-sink*H,floor:ground,tint:tint++,c:cos(a),s:sin(a),wild:y>ground,...boulder(rand,{lean:.1})})
      go(R*2);return api
    },
    // A wide bend, 1 to the right and -1 to the left. The outside is banked up.
@@ -273,7 +273,7 @@ export function pen({x,z,a=0,y=0,floor:ground=0,w=3.4,skin,seed=1}){
    },
    // A surface that is not flat: `form` names one of the forms above.
    sheet(L,form,h,{look=skin.deck,n=3,u=0,w:W=w,thick=.2,flip=0,...o}={}){
-     put('sheet',u,L/2,{look,w:W,d:L,y,form,h,n,flip,thick,rise:0,bank:0,legs:true,near:fresh,...o})
+     put('sheet',u,L/2,{look,w:W,d:L,y,form,h,n,flip,thick,rise:0,bank:0,legs:!EARTH[look],near:fresh,...o})
      if(!o.stay){fresh=false;go(L,{half:min(w,W)/2})}return api
    },
    // The same on two narrow tracks, one for each side's wheels.
@@ -360,7 +360,28 @@ export const swingUp=u=>ROPE-sqrt(ROPE*ROPE-u*u)
 // under the decks, so a course's own hills never poke through. Returns the new
 // height for a point whose ground was at h.
 const BANK=1.1,REACH=16
+// Dirt, turf and boulders without a tray are part of the ground: it comes up to
+// them as a mound, this far below their top.
+export const EARTH={spoil:.12,rubble:.12,turf:.12,sandbed:.06,pallet:.015}
+const mounds=stages=>stages.flatMap(s=>s.pieces).flatMap(o=>{
+ const sheet=EARTH[o.look],top=sheet?o.y-sheet:o.wild?o.base+.02:null
+ if(top===null)return []
+ const w=sheet?o.w/2+.35:0,d=sheet?o.d/2+(o.look==='pallet'?.3:-.05):0,round=sheet?0:o.r*.9
+ return [{o,w,d,round,top,sheet,wide:max(2,(top-o.floor)/1.05+3)}]
+})
 export function groundwork(stages){
+ const heaps=mounds(stages)
+ // The slope of a heap: steep at the top, wide at the foot, never quite even.
+ const heaped=(x,z)=>{
+   let h=-Infinity
+   for(const {o,w,d,round,top,sheet,wide} of heaps){
+     const u=(x-o.x)*o.c-(z-o.z)*o.s,t=(x-o.x)*o.s+(z-o.z)*o.c,away=max(0,hypot(max(0,abs(u)-w),max(0,abs(t)-d))-round)
+     if(away>wide)continue
+     const uneven=1+.16*sin(x*.83+z*.41)+.12*sin(z*1.27-x*.62),out=away/uneven
+     h=max(h,top+(o.form?formAt(o,clamp(u,-o.w/2,o.w/2),clamp(t,-d,d)):0)-1.45*out+.028*out*out-.12*min(1,out))
+   }
+   return h
+ }
  const bins=new Map(),CELL=8,key=(i,j)=>(i+64)*256+j+64
  const add=p=>{
    for(let i=floor((p.x-REACH)/CELL);i<=floor((p.x+REACH)/CELL);i++)for(let j=floor((p.z-REACH)/CELL);j<=floor((p.z+REACH)/CELL);j++){
@@ -374,7 +395,7 @@ export function groundwork(stages){
  }
  return (x,z,h)=>{
    const near=bins.get(key(floor(x/CELL),floor(z/CELL)))
-   if(!near)return h
+   if(!near)return max(h,heaped(x,z))
    let limit=Infinity,flat=0,level=0
    for(const p of near){
      const d=hypot(p.x-x,p.z-z)-p.half
@@ -384,7 +405,7 @@ export function groundwork(stages){
    }
    h=min(h,limit)
    flat=flat*flat*(3-2*flat)
-   return min(h+(level-h)*flat,limit)
+   return max(min(h+(level-h)*flat,limit),heaped(x,z))
  }
 }
 
