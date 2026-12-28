@@ -1,6 +1,6 @@
 # Changelog
 
-## 9.9.9
+## 1.114.0
 
 **More to see on the Kitchen and Backyard race tracks.**
 
@@ -8,6 +8,23 @@
 - A trainer plane tows a banner around Backyard Supercross, and a gnome drives rounds on a little mower.
 - The lawn and the deck boards on Backyard Supercross are calmer, so items, arrows and other cars stand out better at speed.
 - Track layouts and saved times are unchanged.
+
+## 1.114.1
+
+**The Kitchen is easier to read on Low graphics, and the cooker is lighter.**
+
+- Labels on food boxes are half again as sharp on Low.
+- The gas hob is dark teal with slate grates and cream knobs instead of nearly black.
+- The tea set has its blue flowers back.
+
+## 1.114.0
+
+**Wash day in the Backyard.**
+
+- Washing hangs on a line by the big tree and moves in the wind: towels, socks, a racing shirt and a checkered cloth.
+- Paper windmills turn in the flower beds, and somebody has drawn on the patio with chalk: a road, parking bays, hopscotch and a truck.
+- The start circle and the patio are warm sandstone. The dirt is calmer in the distance, and its pebbles lie in groups.
+- On Low graphics the grass and bushes look closer to the other levels, and courses with scanned objects are lighter to draw from the first visit on.
 
 ## 1.113.0
 
