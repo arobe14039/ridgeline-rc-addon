@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.189.0
+
+**Parked on the podium.**
+
+- At the end of a cup the wheels of the best three cars stand still, and so do the propellers of the planes.
+
+
+## 1.188.0
+
+**Cars land and stay down in races**
+
+- After big air a car or truck now dips once on its springs and settles in about half a second. Before, many of them hopped again, the dirt bike and the Jeep most of all. A ramp right after a landing still throws you as usual.
+- The body roll from the last version swings back less, so cars look planted and not springy.
+
+## 1.187.0
+
+**The home screen shows whether you are signed in**
+
+- A new box at the top of the home screen says "You are not signed in", with **Join free** and **Sign in** right there. You can still play without an account.
+- Once you are signed in, it shows your name and opens your account.
+- You can change your player name from your account.
+
 ## 1.186.0
 
 **Trucks stay steady at speed.**

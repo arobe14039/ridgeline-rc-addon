@@ -1000,8 +1000,20 @@ function restore(keys){
  times.renew()
  treasure.load()
 }
+// The home screen says who is signed in, or how to join.
+function homeAccount(){
+ const card=$('haccount'),m=account.member,[name,detail]=card.querySelectorAll('b,span')
+ card.hidden=!account.offered
+ card.classList.toggle('in',!!m)
+ name.textContent=m?m.name:'You are not signed in'
+ detail.textContent=m?'Signed in':account.joinable?'Save your builds and times on every device':'Sign in to get your builds and times'
+ $('hjoin').hidden=!!m||!account.joinable;$('hsignin').hidden=!!m;$('hme').hidden=!m
+ // A member's name is on the card.
+ $('homeName').hidden=!!m||!driver.name
+}
 // The home screen: the way to the shop, and the courses for a new lobby.
 function lockCourses(){
+ homeAccount()
  $('homeShop').hidden=!account.shop
  document.body.classList.toggle('shop',account.shop)
  const list=[...$('hcourse').children]
@@ -1010,6 +1022,9 @@ function lockCourses(){
  if(list.some(b=>b.hidden&&b.getAttribute('aria-pressed')==='true'))list[1].click()
 }
 $('homeShop').onclick=()=>account.show('shop')
+$('hjoin').onclick=()=>account.join()
+$('hsignin').onclick=()=>account.show('signin')
+$('hme').onclick=()=>account.show('manage')
 let lobbyCode=null,crashNews=sentinel.crashed
 function roomUpdate(msg){
  host=msg.host;names=msg.names??{};lobbyCode=msg.code??null
@@ -1537,7 +1552,7 @@ function driverLabels(){
  const b=$('nameSwitch')
  if(b)setChoice(b,driver.name)
  $('homeName').lastChild.textContent=driver.name
- $('homeName').hidden=!driver.name
+ homeAccount()
 }
 driverLabels()
 $('homeName').onclick=()=>driver.ask()
@@ -1872,6 +1887,13 @@ try{autoGas=localStorage.getItem(storage+'autoGas')!=='off'}catch{}
 // What the kart layer has just done: sounds, sparks and a word on the screen.
 let popAt=0,crunchAt=0   // bubble wrap and cereal
 let bumpAt=0,parade=0,sentLook='0,0,0'
+// On the podium a car is parked, whatever it still does on the road: straight front
+// wheels that stand still, an upright body and springs under its own weight.
+function standStill(rig,body,spin){
+ rig.halt??=spin
+ const {droop,spring}=rig.model;pose(rig,body.p,body.q,0,rig.halt,Array(4).fill(droop-9.81/(4*spring)))
+ settle(rig,{roll:0,whip:[0,0]})
+}
 // The best three of a cup stand on the podium, and nobody else is about.
 function award(){
  const best=racing.prize?.best??[],mine=best.indexOf(id)
@@ -2085,6 +2107,8 @@ let stats
 // In a race the body leans, squats and bounces over its wheels: see sway.js.
 let revving=0
 function sit(rig,body,steer,spin,lengths,blend,dt,rev=0){
+ if(podium.on)return standStill(rig,body,spin)
+ rig.halt=null
  if(!race)return pose(rig,body.p,body.q,steer,spin,lengths,blend)
  rig.sway??=createSway(rig.model)
  const s=rig.sway.step(body,lengths.slice(0,4),dt,rev)
@@ -2322,7 +2346,7 @@ function frame(now){
  things.undress(car)
  car.p.position.copy(sim.p);car.p.quaternion.copy(sim.q)
  if(car.fly){
-   car.fly(sim.p,sim.q,1,dt,sim.rotor,sim)
+   podium.on?car.fly(sim.p,sim.q,1,0,0):car.fly(sim.p,sim.q,1,dt,sim.rotor,sim)
    if(winged())rigs.get(selection).shade(sim,dt,cam.position)
    if(race&&car.p.visible)things.dress(car,id,dt)
  }
@@ -2338,7 +2362,7 @@ function frame(now){
  const b=o.proxy
  const near=b.p.distanceToSquared(sim.p)<25
  things.undress(o)
- if(o.fly)o.fly(b.p,b.q,o.ready?min(1,dt*18):1,dt)
+ if(o.fly)podium.on?o.fly(b.p,b.q,1,0,0):o.fly(b.p,b.q,o.ready?min(1,dt*18):1,dt)
  else sit(o,b,steer,o.body.length>=45?o.body.slice(41,45):spin,lengths,o.ready&&!near?min(1,dt*14):1,dt)
  o.ready=true
   // Everyone sees the parts each driver chose.

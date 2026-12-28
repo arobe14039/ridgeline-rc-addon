@@ -10,10 +10,12 @@ const {sin,cos,tanh,exp,min,max,PI}=Math
 // `roll` and `pitch` in radians and `heave` in units at full force, `beat` is how
 // often a second the body would bounce, `calm` how soon it stops.
 export const SWAY={
- car:{roll:.135,pitch:.065,heave:.035,beat:2.5,calm:.36},
- truck:{roll:.125,pitch:.08,heave:.07,beat:1.8,calm:.32},
+ car:{roll:.135,pitch:.065,heave:.035,beat:2.5,calm:.55},
+ truck:{roll:.125,pitch:.08,heave:.07,beat:1.8,calm:.55},
  // A bike leans into bends by itself, see motorbike.js.
- bike:{roll:0,pitch:.07,heave:.04,beat:2.2,calm:.34}}
+ bike:{roll:0,pitch:.07,heave:.04,beat:2.2,calm:.55}}
+// Up and down it only dips: a car that lands sinks once and comes back to rest.
+const DIP={beat:2.4,calm:1}
 const WHIP={reach:.5,beat:3.4,calm:.13}
 export const styleOf=model=>model.bike?SWAY.bike:model.road?SWAY.car:SWAY.truck
 const spring=(s,to,{beat,calm},dt)=>{const w=2*PI*beat;s.v+=(w*w*(to-s.x)-2*calm*w*s.v)*dt;s.x+=s.v*dt}
@@ -41,7 +43,7 @@ export function createSway(model){
     const to=[style.roll*tanh(across/13),style.pitch*(tanh(along/9)+rev*.6+shiver),-style.heave*2*tanh(upward/22)]
     const steps=Math.ceil(min(dt,.1)*240),h=min(dt,.1)/steps
     for(let i=0;i<steps;i++){
-     spring(roll,to[0],style,h);spring(pitch,to[1],style,h);spring(heave,to[2],style,h)
+     spring(roll,to[0],style,h);spring(pitch,to[1],style,h);spring(heave,to[2],DIP,h)
      spring(wx,tanh(along/9)*WHIP.reach,WHIP,h);spring(wz,-tanh(across/13)*WHIP.reach,WHIP,h)
     }
    }

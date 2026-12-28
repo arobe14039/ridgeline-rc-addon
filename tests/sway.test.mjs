@@ -23,12 +23,13 @@ test('the body leans out of a bend, squats when pushed and dives on the brakes',
  assert.ok(SWAY.truck.pitch>SWAY.car.pitch,'a truck pitches more than a car')
  assert.equal(Math.abs(drive(vehicles[9],2,()=>[15,1.2]).roll),0,'a bike leans by itself')
 })
-test('it bounces after a bend and a landing, then comes to rest',()=>{
+test('it swings back a little after a bend, dips once on a landing, and comes to rest',()=>{
  let far=0,low=0,late=0
  drive(truck,6,t=>[15,t<2?1.2:0],{each:(s,t)=>{if(t>2)far=Math.max(far,s.roll);if(t>5)late=Math.max(late,Math.abs(s.roll))}})
- assert.ok(far>.02,'swings past the middle '+far);assert.ok(late<.02,'then stops '+late)
+ assert.ok(far>.003&&far<.03,'swings past the middle '+far);assert.ok(late<.02,'then stops '+late)
  drive(truck,3,t=>[15,0,t<.5?-6:0],{each:s=>{low=Math.min(low,s.heave)}})
  assert.ok(low<-.02&&low>=-SWAY.truck.heave*1.21,'sinks '+low)
+ let up=0,sunk=false;drive(truck,3,t=>[15,0,t<.5?-6:0],{each:(s,t)=>{if(t<.5)return;sunk||=s.heave<-.02;if(sunk)up=Math.max(up,s.heave)}});assert.ok(up<.004,'and does not bounce back up '+up)
 })
 test('the wheels stay where they are on the road, and nothing goes past its limit',()=>{
  const w=new Vector3()
