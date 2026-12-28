@@ -13,7 +13,7 @@ const names=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B']
 const midi=note=>names.indexOf(note.slice(0,-1))+12*(+note.at(-1)+2)
 const chord=name=>{const minor=name.endsWith('m'),root=48+names.indexOf(minor?name.slice(0,-1):name);return [root,root+(minor?3:4),root+7]}
 // Key and pace of each course.
-const moods=[[-3,146],[0,150],[2,160],[0,150],[-5,142],[0,156],[-5,154],[2,150]]
+const moods=[[-3,146],[0,150],[2,160],[0,150],[-5,142],[0,156],[-5,154],[2,150],[4,158]]
 const STEPS=tune.length*16
 export function raceBand(ctx,out){
  const bus=ctx.createGain(),noise=ctx.createBuffer(1,ctx.sampleRate/2,ctx.sampleRate),d=noise.getChannelData(0)

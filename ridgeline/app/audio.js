@@ -10,10 +10,10 @@ const {abs,min,max,hypot,random,sqrt,exp}=Math
 const unit=x=>min(1,max(0,x))
 const PAD=.12
 // Background loudness per course, under everything the vehicle does.
-const calm=[.13,.45,.5,.4,.22,.45,.22,.3]
-const places=['desert','kitchen','bedroom','bench','garden','kitchen','garden','desert']
+const calm=[.13,.45,.5,.4,.22,.45,.22,.3,.5]
+const places=['desert','kitchen','bedroom','bench','garden','kitchen','garden','desert','bedroom']
 // Room echo per course: seconds and how much of it. Nothing answers outdoors.
-const rooms=[null,[.42,.2],[.3,.13],[.8,.2],null,[.42,.2],null,null]
+const rooms=[null,[.42,.2],[.3,.13],[.8,.2],null,[.42,.2],null,null,[.3,.13]]
 const loose=new Set(['dirt','grass','mud','water'])
 // First sound and quieter second sound of a landing or a dropped object.
 const surfaces={dirt:['dirt','soft'],grass:['grass','soft'],mud:['squish','soft'],water:['splash','soft'],wood:['wood','soft'],
