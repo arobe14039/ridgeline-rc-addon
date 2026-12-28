@@ -590,7 +590,7 @@ export const yardDebris=[
  // Everything for s'mores, beside the campfire.
  ...[[-41.6,86.2,0],[-40.3,86.8,1],[-41.2,87.7,0],[-39.9,85.5,0],[-42.4,85,1],[-43,92.6,0]].map(([x,z,tint],i)=>({kind:'mallow',x,z,tint,lift:.5,turn:i,mass:.04,core:0,friction:.8,shapes:[['cylinder',[.49,.55],[0,0,0]]]})),
  ...[0,1,2].map(k=>({kind:'cracker',x:-42.4,z:89.4,turn:.3+k*.22,lift:.1+k*.21,mass:.06,core:0,friction:.8,shapes:[['box',[1.14,.1,1.14],[0,0,0]]]})),
- {kind:'chocolate',x:-40,z:90,turn:-.5,lift:.16,mass:.12,core:0,friction:.6,shapes:[['box',[1.75,.15,.76],[-.1,0,0]]]},
+ {kind:'chocolate',x:-40,z:90,turn:2.6,lift:.16,mass:.12,core:0,friction:.6,shapes:[['box',[1.75,.15,.76],[-.1,0,0]]]},
  // Small pumpkins that got away from the patch.
  ...[[71,63],[57,50],[60.5,66]].map(([x,z],i)=>ball('pumpkin',x,z,[1.15,1.3,1][i],.3,i)),
  // Flags lean over and spring back.
