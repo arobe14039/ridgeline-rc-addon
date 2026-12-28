@@ -2,6 +2,8 @@
 // splits the road, the sandcastle outside the Sandbox and the compost bin above
 // the Compost Berm. `moving` takes functions that run every frame.
 import * as T from './node_modules/three/build/three.module.js'
+import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
+import {puffs} from './trackkit.js'
 import {pumpkin,peel} from './pumpkins.js'
 const {abs,min,max,sin,cos,PI,floor,hypot,atan2,exp}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x))
@@ -127,4 +129,63 @@ export function compost({kit,scene,x,z,y,turn,timber,moving}){
  moving.push((t,dt,px,pz)=>{bees.visible=hypot(px-x,pz-z)<70;if(!bees.visible)return
    for(let i=0;i<9;i++){const k=i*2.1,q=t*(1.1+.1*i)+k;o.position.set(x+5*sin(q)+2*sin(q*2.3),y+H+4+1.6*sin(q*1.7+k),z+4*cos(q*.8)+1.5*sin(q*3.1));o.rotation.y=q*2;o.updateMatrix();bees.setMatrixAt(i,o.matrix)}
    bees.instanceMatrix.needsUpdate=true})
+}
+
+// Several parts, each in one color, as one shape.
+function tinted(parts){
+ const c=new T.Color()
+ return mergeGeometries(parts.map(([g,color])=>{
+   g=g.index?g.toNonIndexed():g;c.set(color)
+   const n=g.attributes.position.count,rgb=new Float32Array(n*3);for(let i=0;i<n;i++)c.toArray(rgb,i*3)
+   g.setAttribute('color',new T.BufferAttribute(rgb,3));return g
+ }))
+}
+// Sunflowers in clay pots outside Flowerpot Bend. They nod in the wind and look at
+// the road. `list` holds [x, y, z, which way it looks, size].
+export function sunflowers({kit,scene,list,moving}){
+ const {mat,lathe,add}=kit,clay=[mat(0xc8623a,{roughness:.85}),mat(0xb5522f,{roughness:.85}),mat(0x2f8a86,{roughness:.5})],earth=mat(0x4a3024,{roughness:1}),cream=mat(0xf0dfba,{roughness:.8})
+ const parts=[],stem=new T.CatmullRomCurve3([[0,0,0],[.25,3.4,-.1],[-.15,7,.1],[0,9.6,.5],[0,10.3,1.3]].map(p=>new T.Vector3(...p)))
+ parts.push([new T.TubeGeometry(stem,18,.26,8),'#5f8f3a'])
+ for(const [y,a] of [[2.6,.4],[4.4,2.5],[6.2,4.6]])parts.push([new T.SphereGeometry(1,12,8).scale(1.7,.12,.8).translate(1.7,0,0).rotateZ(.35).rotateY(a).translate(0,y,0),'#4f8c3c'])
+ const head=(g,z=0)=>g.translate(0,0,z).rotateX(.18).translate(0,10.4,1.5)
+ for(const [n,r,k,color,z] of [[17,2.35,1.15,'#e9961f',-.12],[15,2,1,'#ffc638',.06]])for(let i=0;i<n;i++){const a=(i+(z>0?.5:0))/n*2*PI;parts.push([head(new T.SphereGeometry(1,10,6).scale(1.15*k,.42*k,.12).translate(r,0,0).rotateZ(a),z),color])}
+ parts.push([head(new T.SphereGeometry(1.55,24,14).scale(1,1,.42),.12),'#5a3620'],[head(new T.TorusGeometry(1.18,.3,8,26),.42),'#7a4a28'])
+ const flowers=new T.InstancedMesh(tinted(parts),new T.MeshStandardMaterial({vertexColors:true,roughness:.7}),list.length),o=new T.Object3D()
+ flowers.castShadow=flowers.receiveShadow=true;flowers.frustumCulled=false;scene.add(flowers)
+ list.forEach(([x,y,z,,k],i)=>{
+   const pot=clay[i%3]
+   lathe(pot,[[0,0],[2*k,0],[2.6*k,3.3*k],[3*k,3.3*k],[3.05*k,4.2*k],[2.6*k,4.2*k],[2.55*k,3.7*k]],x,y-.3,z,30)
+   add(new T.CircleGeometry(2.6*k,24).rotateX(-PI/2),earth,x,y+3.5*k,z)
+   if(i%3===2)add(new T.CylinderGeometry(2.44*k,2.36*k,.6*k,30,1,true),cream,x,y+1.7*k,z)
+   kit.claim(x,z,3*k)
+ })
+ o.rotation.order='YXZ'
+ const pose=(t,dt,px,pz)=>{
+   if(px!==undefined&&hypot(px-list[0][0],pz-list[0][2])>130)return
+   list.forEach(([x,y,z,a,k],i)=>{o.position.set(x,y+3.3*k,z);o.rotation.set(.05*sin(t*1.1+i),a+.12*sin(t*.5+i*2),.07*sin(t*.9+i*1.7));o.scale.setScalar(k*(.92+.16*((i*7)%5)/4));o.updateMatrix();flowers.setMatrixAt(i,o.matrix)});flowers.instanceMatrix.needsUpdate=true
+ }
+ pose(0);moving.push(pose)
+}
+// A kettle grill outside the Decking, with the lid hung on its side, supper on the
+// grate and a little smoke.
+export function grill({kit,scene,x,y,z,turn,moving}){
+ const {mat,add,rod,lathe,box}=kit,red=mat(0xc23b2a,{roughness:.3}),iron=mat(0x2b2a30,{roughness:.6}),steel=mat(0xc9ccd0,{roughness:.35,metalness:.6}),wood=mat(0xb57a40,{roughness:.8}),coal=mat(0xff7a2a,{emissive:0xff5a14,emissiveIntensity:1.6,roughness:.9}),sausage=mat(0x9a4a28,{roughness:.45}),corn=mat(0xf4c23a,{roughness:.6}),husk=mat(0x6fa04a,{roughness:.8})
+ const at=(u,h,v)=>[x+u*cos(turn)+v*sin(turn),y+h,z-u*sin(turn)+v*cos(turn)],R=6,H=11.5
+ lathe(red,[[0,-4.2],[2.6,-3.9],[4.6,-2.6],[5.8,-.6],[R,.6],[R+.35,.7],[R+.35,1.05],[R-.2,1.05],[R-.35,.4]],...at(0,H,0),44)
+ add(new T.CircleGeometry(R-.5,36).rotateX(-PI/2),coal,...at(0,H+.1,0))
+ for(let u=-5;u<=5;u+=.9){const w=Math.sqrt(R*R-u*u)-.2;rod(steel,at(u,H+1,-w),at(u,H+1,w),.1,.1,6)}
+ for(let i=0;i<3;i++){const a=i*2*PI/3+.5;rod(steel,at(3.4*cos(a),H-2.8,3.4*sin(a)),at(5.6*cos(a),.2,5.6*sin(a)),.3,.3,10)}
+ for(const s of [-1,1])add(new T.CylinderGeometry(1.3,1.3,.7,24).rotateZ(PI/2),iron,...at(4.6+s*.1,1.2,s*3.4),0,turn)
+ for(const [u,v,a] of [[-2.6,-1.6,.3],[-2.8,.2,.2],[-2.4,2,.35],[-.2,-3,.1]])add(new T.CapsuleGeometry(.5,2.4,6,14).rotateX(PI/2),sausage,...at(u,H+1.55,v),0,turn+a)
+ for(const [u,v] of [[1.8,-1.6],[2.2,.6],[1.6,2.7]]){add(new T.CapsuleGeometry(.62,2.2,6,14).rotateZ(PI/2),corn,...at(u,H+1.65,v),0,turn+.25);add(new T.ConeGeometry(.75,1.6,12).rotateZ(-PI/2),husk,...at(u+2,H+1.65,v-.5),0,turn+.25)}
+ // The lid hangs from its hook, and a shelf holds the tongs.
+ const lid=new T.SphereGeometry(R+.2,40,14,0,2*PI,0,PI*.42).scale(1,.8,1);add(lid,red,...at(-9.4,H-2.4,0),0,turn,PI/2);add(new T.TorusGeometry(1,.24,8,18,PI),iron,...at(-14.2,H-2.4,0),0,turn,PI/2)
+ box(wood,...at(9,H+.6,0),5,.5,6.4,.1,0,turn);for(const v of [-2.4,2.4])rod(steel,at(6,H-.8,v),at(10.6,H+.4,v),.16,.16,8)
+ for(const s of [-1,1])rod(steel,at(7.6,H+1.1,s*.3),at(11,H+1.1,s*.9),.12,.12,8)
+ const smoke=puffs({scene,paint:kit.paint})(12,{color:0xfff0e0,opacity:.55})
+ kit.claim(x,z,9)
+ moving.push((t,dt,px,pz)=>{
+   smoke.mesh.visible=px===undefined||hypot(px-x,pz-z)<110;if(!smoke.mesh.visible)return
+   smoke.each((i,put)=>{const u=(t*.13+i/12)%1;put(x+1.2*sin(i*2.4)+3.4*u*u+.5*sin(t*.8+i),y+H+1.8+14*u,z+1.2*cos(i*2.4)+1.6*u,2.4+6*u,min(1,u*6)*(1-u))})
+ })
 }

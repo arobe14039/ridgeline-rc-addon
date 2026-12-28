@@ -183,7 +183,7 @@ Hold the button to keep a trap, a mouse or a rubber band **behind your car**. It
 
 The further behind you are, the stronger the items. The leader mostly gets things to drop or hide behind. A hit spins the car for about a second, but you keep your direction and some speed, and you cannot be hit again for a moment. Computer drivers use items too: on Easy after a while, on Medium and Hard when it pays off, and Hard drivers steer around everything on the road.
 
-On the four race tracks something also crosses the road in two places each lap: **oranges** roll over the Kitchen Grand Prix, **robot mowers** drive over the Backyard Supercross, the wind blows **tumbleweeds** over the Red Rock Canyon Run and **tin robots** march over the Toybox Grand Prix. Yellow boards beside the road show what is coming. Whoever runs into one loses a moment and up to three cogs. Everybody sees them in the same place, and there is always a way past.
+On the four race tracks something also crosses the road in two places each lap: **oranges** roll over the Kitchen Grand Prix, **robot mowers** drive over the Backyard Supercross, the wind blows **tumbleweeds** over the Red Rock Canyon Run and **tin robots** march over the Toybox Grand Prix. Yellow boards beside the road show what is coming. You can hear them when you are near, and the small map shows them as red dots. Whoever runs into one loses a moment and up to three cogs. Everybody sees them in the same place, and there is always a way past.
 
 The host can switch **Mystery boxes** off in the race lobby. Nothing crosses the road then either. Drift boosts, cogs and boost pads stay. Free roam and time trials never have any of this, so saved times stay fair.
 
