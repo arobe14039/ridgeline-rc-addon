@@ -216,7 +216,7 @@ export function solids(course,ground,extra=[]){
    for(const [name,h] of Object.entries(archHeights))for(const s of [-1,1]){
      const m=marks[name];span(...beside(m,archShift(name),s*(K+.55)),.38,m.y-deck,m.y+h)
    }
-   for(const g of ways)for(const s of [-1,1])for(const e of [-1,1])span(...beside(g,e*(g.half+.2),s*(lane/2+rail/2)),.1,0,deck+2.44)
+   for(const g of ways)for(const s of [-1,1])for(const e of [-1,1])span(...beside(g,e*(g.half+.2),s*(lane/2+rail/2)),.09,0,deck+2.44)
    for(const name of boosters)for(const s of [-1,1])for(const u of [.7,1.5,2.3]){
      const m=marks[name];span(...beside(m,u,s*(K+1.3)),.95,m.y-deck,m.y+2.2)
    }
