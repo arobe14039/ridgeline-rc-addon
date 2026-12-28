@@ -308,6 +308,8 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
 /* Over the throttle, so a thumb rolls up to it. */
 .touch #itemSlot{bottom:calc(var(--b) + 136px);width:82px}.touch.drifting #itemSlot{bottom:calc(var(--b) + 192px)}.touch #raceItem{width:82px;height:82px}.touch #raceNews{font-size:13px;padding:6px 11px}
 .touch #itemName{right:calc(100% + 60px);bottom:-6px}
+/* No height left over the drift button: beside it instead. */
+.flat.touch:not(#_) #itemSlot{right:calc(var(--r) + 188px);bottom:calc(var(--b) + 112px)}.flat.touch #itemName{right:-188px;bottom:calc(100% - 4px)}
 .touch .tr>button{width:46px;height:46px;padding:0}
 .touch .tr>#online{width:auto;padding:0 12px}
 .touch #challenge{padding:10px 14px 12px}.touch #challengeTitle{font-size:21px;margin:2px 0}.touch #challengeAccept{margin-top:8px}
@@ -625,7 +627,7 @@ for(const name of ['localStorage','sessionStorage'])try{window[name].length}catc
   const rem=Math.round(Math.min(base*sizes[picked][1],Math.max(16,width/19,height/19))*4)/4,w=width/rem*16,h=height/rem*16
   root.style.fontSize=rem+'px'
   // The layouts, by how much fits. A half of a split screen counts as its own.
-  for(const [name,on] of [['tiny',w<=480],['narrow',w<=700],['medium',w<=1000],['short',h<=500&&w>h],['flat',h<=345&&w>h],['low',h<=760],['cramped',h<=660],['upright',w<h],['small',w<=820||h<=500&&w>h]])if(classList.contains(name)!==on)classList.toggle(name,on)
+  for(const [name,on] of [['tiny',w<=480],['narrow',w<=700],['medium',w<=1000],['short',h<=500&&w>h],['flat',h<=365&&w>h],['low',h<=760],['cramped',h<=660],['upright',w<h],['small',w<=820||h<=500&&w>h]])if(classList.contains(name)!==on)classList.toggle(name,on)
  }
  fit();addEventListener('resize',fit)
  let split=''
@@ -1076,7 +1078,7 @@ window.boot=(()=>{
  const images={},decoding={}
  const photos=names=>names.map(name=>'photo-'+name+'.webp')
  const parcels=[['scans-desert.bin'],['scans-kitchen.bin','scans-pantry.bin','scans-larder.bin'],['scans-toys.bin'],[],['scans.bin'],['scans-kitchen.bin','scans-pantry.bin','scans-larder.bin','scans-hob.bin'],['scans.bin'],['scans-desert.bin','scans-larder.bin'],['scans-toys.bin']]
- const courseFiles=[photos(['rock','bark','boards','cliff','gravel']),['kitchen.jpg','oak.jpg',...photos(['sack','concrete']),...['kitchen','pantry'].flatMap(set=>['color','relief','gloss'].map(name=>'scan-'+set+'-'+name+'.webp')),'scan-larder-color.webp','scan-larder-gloss.webp'],['kitchen.jpg','oak.jpg','scan-toys-color.webp','scan-toys-gloss.webp'],[],photos(['rock','bark','soil','grass','boards','concrete','brick','sky']),['kitchen.jpg','oak.jpg',...['kitchen','pantry'].flatMap(set=>['color','relief','gloss'].map(name=>'scan-'+set+'-'+name+'.webp')),...['larder','hob'].flatMap(set=>['color','gloss'].map(name=>'scan-'+set+'-'+name+'.webp')),...photos(['boards','concrete'])],photos(['rock','bark','soil','grass','boards','concrete','brick','sky']),['scan-larder-color.webp','scan-larder-gloss.webp',...photos(['boards']),...['quiver-tree-01-0','quiver-tree-01-1','quiver-tree-02','cheiridopsis-succulent-0','cheiridopsis-succulent-1','crystalline-iceplant','wild-rooibos-bush-0','wild-rooibos-bush-1','flower-gazania','flower-heliophila'].map(name=>'scan-desert-'+name+'.webp')],['kitchen.jpg','oak.jpg','scan-toys-color.webp','scan-toys-gloss.webp',...photos(['boards'])]]
+ const courseFiles=[photos(['rock','bark','boards','cliff','gravel']),['kitchen.jpg','oak.jpg',...photos(['sack','concrete']),...['kitchen','pantry'].flatMap(set=>['color','relief','gloss'].map(name=>'scan-'+set+'-'+name+'.webp')),'scan-larder-color.webp','scan-larder-gloss.webp'],['kitchen.jpg','oak.jpg','scan-toys-color.webp','scan-toys-gloss.webp'],['kitchen.jpg','oak.jpg'],photos(['rock','bark','soil','grass','boards','concrete','brick','sky']),['kitchen.jpg','oak.jpg',...['kitchen','pantry'].flatMap(set=>['color','relief','gloss'].map(name=>'scan-'+set+'-'+name+'.webp')),...['larder','hob'].flatMap(set=>['color','gloss'].map(name=>'scan-'+set+'-'+name+'.webp')),...photos(['boards','concrete'])],photos(['rock','bark','soil','grass','boards','concrete','brick','sky']),['scan-larder-color.webp','scan-larder-gloss.webp',...photos(['boards']),...['quiver-tree-01-0','quiver-tree-01-1','quiver-tree-02','cheiridopsis-succulent-0','cheiridopsis-succulent-1','crystalline-iceplant','wild-rooibos-bush-0','wild-rooibos-bush-1','flower-gazania','flower-heliophila'].map(name=>'scan-desert-'+name+'.webp')],['kitchen.jpg','oak.jpg','scan-toys-color.webp','scan-toys-gloss.webp',...photos(['boards'])]]
  const needs=course=>[...parcels[course],...courseFiles[course],...course===4||course===6?Object.keys(urls).filter(name=>/^scan-(?!desert-|kitchen-|pantry-|larder-|hob-|items-|toys-)/.test(name)):course?[]:Object.keys(urls).filter(name=>name.startsWith('scan-desert-'))]
  for(const file of needs(initial))tasks.add(file)
  const total=tasks.size

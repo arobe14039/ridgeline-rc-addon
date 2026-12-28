@@ -1,5 +1,36 @@
 # Changelog
 
+## 1.132.0
+
+**The Proving Ground is now an RC builder's garage.**
+
+- The bare blue test floor is a giant cutting mat in a garage: a workbench under the windows, a pegboard full of tools, a red tool chest, racks with boxes and tires, a bicycle on the wall and a big door. An RC blimp circles under the lamps.
+- The three slopes, the diagonal steps and the launch are built of plywood and tape. Their shape has not changed, so they test a car exactly as before.
+- New: three cardboard jumps beside the runway, and a corner with giant paint tins, tape and nuts to weave through. Both are in the list of starting places.
+
+## 1.131.1
+
+**The game starts again.**
+
+- 1.131.0 could not start because of a mistake in putting two updates together. Everything in 1.131.0 is in this one.
+
+## 1.131.0
+
+**More to see in the bends of the race tracks.**
+
+- Backyard Supercross: a new stump with an axe and toadstools splits the road, a giant sandcastle with flags stands over the Sandbox, and a compost bin overflows above the Compost Berm.
+- Kitchen Grand Prix: a pot of popcorn is popping beside the hob, and the sink has foam and a rack of colored plates.
+- Red Rock Canyon Run: a dinosaur dig at Eagle Bend, a billboard at Cottonwood, a geyser outside Geyser Basin and an ore train along the Slickrock.
+- The race tracks in the Backyard, Red Rock and the Playroom need about a tenth fewer drawing steps.
+
+## 1.130.1
+
+**Races on low phone screens.**
+
+- On phones held sideways with little height, the item button no longer covers the menu button.
+- The hint on holding an item behind you waits until the name of the item is gone, so the two no longer overlap.
+- Arrow keys in small dialogs work even when nothing is selected yet.
+
 ## 1.130.0
 
 **Splashes and ripples in the Backyard.**
