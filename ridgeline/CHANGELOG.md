@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.226.0
+## 1.227.0
 
 **Backyard Supercross gets a shortcut**
 
@@ -10,6 +10,15 @@
 - A giant wheelbarrow tips a steaming compost heap beside the berm, and worms stretch up to watch you pass.
 - Flowerpot Bend finally has flowerpots: a leaning tower of them, a watering can that tips and pours, and bees among the sunflowers.
 - A scarecrow turns in the wind above the vegetables.
+
+
+## 1.226.0
+
+**Red Rock Canyon Run, round 3.**
+
+- New shortcut: the Stamp Mill, a narrow tunnel through the rock that skips the High Trestle.
+- Three iron stamps slam down inside. Watch the red lamp, or be flattened.
+- The loose ore slows you down, so save a boost for it.
 
 
 ## 1.225.0
