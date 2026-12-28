@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.235.0
+## 1.239.0
 
 **Every menu redesigned around the controller**
 
@@ -14,6 +14,32 @@
 - Time trials are listed by the name of their track.
 - Credits, Terms and Privacy open inside the game with a controller.
 - In Chrome and Edge the first controller press can start the sound. Firefox and Safari still need one click or key press.
+
+## 1.238.0
+
+**Kitchen Grand Prix: the Hob heats up**
+
+- Heating rings glow through the road on the Hob, and popcorn flies out of the pot over the barrier.
+- A wobbly jelly slides across the end of the Chalk Straight. Drive into it on purpose: it throws you up for a stunt.
+- A big sieve dusts flour over the Flour Drifts.
+
+## 1.237.0
+
+**Races: Hard computer drivers ride the dirt bike better.**
+
+- They look further ahead on the KDX and run wide less often after a jump.
+
+## 1.236.0
+
+**The Playroom's toy car track: walls that work from both sides, and gates**
+
+- The side walls now stop low cars from the outside just as they do from the inside, so nobody drives in by accident and gets stuck.
+- Twelve gates let you on and off. Look for the blue ramps with yellow arrows between posts with flags.
+- Trucks still climb over the walls, and there is still room to drive under the raised parts.
+
+## 1.235.0
+
+- Things that move when you hit them now have the solid shape you see, in the Playroom and the Backyard. The spinosaurus, shark, gloves, tape measure, trowels, clamp, branches, toy bus, crayons, checkers pieces and more used to be simple boxes, up to 1.7 units too large or too small.
 
 ## 1.234.0
 
