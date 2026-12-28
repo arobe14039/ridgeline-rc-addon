@@ -8,7 +8,7 @@ import {blockScale,lying} from './clutter.js'
 const {PI}=Math
 const up=new T.Vector3(0,1,0),flat=new T.Vector3(1,1,1)
 // These photos are almost black. Lift them to a dark green and to toy colors.
-const tints={avocado:new T.Color(4.2,4.6,3),trex:new T.Color(1.9,2.3,1.3),triceratops:new T.Color(2.5,1.7,1.2)}
+const tints={avocado:new T.Color(4.2,4.6,3),trex:new T.Color(1.9,2.3,1.3),triceratops:new T.Color(2.5,1.7,1.2),carrotcake:new T.Color(1.15,1.5,1.6)}
 // Some fruit was scanned on its end. This lays it on its side.
 function laid(shapes,id){
  const g=shapes.get(id)

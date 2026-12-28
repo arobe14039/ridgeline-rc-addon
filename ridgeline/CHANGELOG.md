@@ -11,6 +11,20 @@
 - Crates and drums in teal, cream and orange stand along the trails. They are solid.
 - The offroad trials here and in the Playroom have the blue tape and yellow arrows too.
 
+## 1.123.2
+
+**Lighter on memory over a long evening.**
+
+- Every time the menu opened, the old one stayed behind in memory. It is now let go.
+
+## 1.123.1
+
+**More finishing touches in the Kitchen.**
+
+- The pinboard and the fridge show the real Kitchen Cup circuit, and clouds drift past the windows.
+- The sink looks like steel on Low graphics instead of plain white, and the labels on its tins are sharper there.
+- The big cake is a warm brown instead of nearly black.
+
 ## 1.123.0
 
 **A pumpkin patch in the Backyard.**
