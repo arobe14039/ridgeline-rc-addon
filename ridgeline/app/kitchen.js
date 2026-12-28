@@ -16,6 +16,7 @@ import {bringToLife} from './life.js'
 import {simmer} from './simmer.js'
 import {airClock} from './clutter.js'
 import {papercraft} from './papercraft.js'
+import {bubbleWrap} from './bubblewrap.js'
 import {toast} from './toaster.js'
 import {kitchenRoom,pendants} from './kitchenroom.js'
 import {mote} from './weather.js'
@@ -325,7 +326,7 @@ export function buildKitchen(){
    })
  }
  const trialScene=dressTrials(scene,1,(x,z)=>byCourse[1].without(()=>solid(x,z,-Infinity)))
- const life=bringToLife({scene,larder,add,mat,paint,rand,ground:solid}),cook=simmer({scene,mat,paint,rand,ground:solid}),pop=toast({scene,mat,paint,rand,shade}),turn=papercraft({scene,mat,paint,rand,add,box,ground:solid,shade})
+ const life=bringToLife({scene,larder,add,mat,paint,rand,ground:solid}),cook=simmer({scene,mat,paint,rand,ground:solid}),pop=toast({scene,mat,paint,rand,shade}),burst=bubbleWrap({scene,mat,shade}),turn=papercraft({scene,mat,paint,rand,add,box,ground:solid,shade})
  // Batch static geometry by material to keep draw calls down.
  for(const [m,parts] of batches){
    const item=new T.Mesh(mergeGeometries(parts),m)
@@ -348,7 +349,7 @@ export function buildKitchen(){
      pos.needsUpdate=true
    }
  }
- return {scene,height,solid,loose,props,train:life.train,movers:life.movers,bridge,deflect,update(dt,x=0,z=0){
+ return {scene,height,solid,loose,props,train:life.train,movers:life.movers,bridge,deflect,stir:burst,update(dt,x=0,z=0){
    // Keep shadow resolution local even at the far corners.
    follow(sun,x,z,-19,22,-20)
    time+=dt;trialScene.update();settle(solid);larder.settle(solid);life.update(dt,x,z);cook(airClock());turn(airClock());pop(airClock());room(time)
