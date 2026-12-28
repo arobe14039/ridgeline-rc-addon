@@ -2106,14 +2106,15 @@ function keepCameraInside(){
  cam.position.z=max(-d,min(d,cam.position.z))
 }
 let stats
-// In a race the body leans, squats and bounces over its wheels: see sway.js.
+// The body leans, squats and dips over its wheels: see sway.js. Benchmarks go without.
 let revving=0
 function sit(rig,body,steer,spin,lengths,blend,dt,rev=0){
  if(podium.on)return standStill(rig,body,spin)
  rig.halt=null
- if(!race)return pose(rig,body.p,body.q,steer,spin,lengths,blend)
- rig.sway??=createSway(rig.model)
- const s=rig.sway.step(body,lengths.slice(0,4),dt,rev)
+ if(run)return pose(rig,body.p,body.q,steer,spin,lengths,blend)
+ // The garage may have changed its wheels and springs.
+ if(rig.sway?.model!==rig.model)rig.sway=createSway(rig.model)
+ const s=rig.sway.step(body,lengths.slice(0,4),dt,rev,!race)
  pose(rig,s.p,s.q,steer,spin,s.lengths,blend);settle(rig,s)
 }
 const groundPeers=[],riders=[],crowd=createCrowd(),glide=createGlide()

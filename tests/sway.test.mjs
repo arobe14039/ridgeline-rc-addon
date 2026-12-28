@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import {Vector3,Quaternion} from '../ridgeline/app/node_modules/three/build/three.module.js'
 import {createSway,styleOf,SWAY} from '../ridgeline/app/sway.js'
 import {vehicles} from '../ridgeline/app/models.js'
+import {tune,roamTune} from '../ridgeline/app/tuning.js'
+import {driverOf} from '../ridgeline/app/motorbike.js'
 const up=new Vector3(0,1,0),wheeled=vehicles.filter(m=>m.corners&&m.drive),truck=vehicles[0],car=vehicles[3]
 // Drives along `path(t)` = [speed, turn a second, up speed] and hands over each frame.
 function drive(model,seconds,path,{fps=60,each=()=>{}}={}){
@@ -45,4 +47,27 @@ test('it feels the same at 30 and 175 frames a second, and a recovery does not s
  const sway=createSway(truck),body={p:new Vector3(),q:new Quaternion(),v:new Vector3(0,0,-17)}
  sway.step(body,[.4,.4,.4,.4],1/60);body.p.set(30,0,4);body.v.set(0,0,0)
  const s=sway.step(body,[.4,.4,.4,.4],1/60);assert.ok(Math.abs(s.pitch)<.002&&Math.abs(s.heave)<.002)
+})
+
+test('in free roam it moves at speed, rests at a crawl and in the air, and stays inside its springs',()=>{
+ const rocks=(x,z)=>.22*Math.sin(x*1.3)*Math.sin(z*1.1)+.12*Math.sin(z*2.3)
+ // Drives the real physics and returns the most lean, and how far a wheel was drawn past its travel.
+ const roam=(base,height,controls,low,lift)=>{
+   const m=roamTune(tune(base,[])),c=new (driverOf(m))(height,m),sway=createSway(m);let lean=0,past=0
+   for(let i=0;i<360;i++){
+     for(let k=0;k<3;k++)c.step(...controls(i/60),false,low)
+     if(lift){c.p.y=30;c.v.set(0,-3,-12)}
+     const lengths=lift?m.corners.map(()=>m.droop):c.wheels.map(w=>w.length),s=sway.step(c,lengths,1/60,0,true)
+     if(i>30)lean=Math.max(lean,Math.abs(s.roll),Math.abs(s.pitch))
+     for(const l of s.lengths)past=Math.max(past,m.bump-l,l-m.droop)
+   }
+   return {lean,past}
+ }
+ for(const m of wheeled.filter(m=>m.body!=='heli'&&m.body!=='plane')){
+   const bend=roam(m,()=>0,t=>[1,t>2?Math.sign(Math.sin(t*3)):0]),rough=roam(m,rocks,t=>[.8,Math.sin(t)*.5])
+   assert.ok(bend.lean>.03,m.id+' leans '+bend.lean)
+   for(const {past} of [bend,rough])assert.ok(past<.04,m.id+' wheel past its travel by '+past)
+   if(!m.road&&!m.bike){const {lean}=roam(m,rocks,t=>[.8,Math.sin(t)*.5],true);assert.ok(lean<.015,m.id+' crawls with '+lean)}
+   const {lean}=roam(m,()=>0,()=>[1,1],false,true);assert.ok(lean<.004,m.id+' in the air '+lean)
+ }
 })
