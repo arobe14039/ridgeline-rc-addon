@@ -3,7 +3,7 @@
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const url=process.env.GAME_URL||'http://localhost:3000'
-const screens=[[1920,1080],[1366,768],[1180,820],[820,1180],[1024,640],[883,412],[667,375],[412,883],[360,640],[320,568]]
+const screens=[[1920,1080],[1366,768],[1180,820],[820,1180],[1024,640],[883,412],[863,360],[740,320],[667,375],[412,883],[360,640],[320,568]]
 ;(async()=>{
  const b=require('./driver.cjs')(await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']}))
  const errors=[],wrong=[],add=(label,list)=>wrong.push(...list.map(p=>label+': '+p))
@@ -81,6 +81,10 @@ const screens=[[1920,1080],[1366,768],[1180,820],[820,1180],[1024,640],[883,412]
      await page.setViewportSize({width,height})
      await page.waitForTimeout(220)
      add('home '+width,await problems(page,'#home'))
+     add('home '+width,await page.evaluate(()=>{
+       const [brand,menu,foot]=['.hbrand','#hmenu','.hfoot'].map(s=>document.querySelector(s).getBoundingClientRect())
+       return [brand.bottom>menu.top+1&&'the title is under the menu',menu.bottom>foot.top+1&&'the menu is over the bottom buttons'].filter(Boolean)
+     }))
      for(const s of ['#hrace','[data-view=find]','[data-view=create]','[data-view=code]']){
        await page.evaluate(s=>document.querySelector('#hmenu '+s+',#hmenu>'+s).click(),s);await page.waitForTimeout(420)
        add(s+' '+width,await problems(page,'#hpanel'))

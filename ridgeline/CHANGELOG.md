@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.1
+
+**A tidier home screen on phones held sideways.**
+
+- The title no longer slips behind Free roam, and "Join with a code" no longer sits on the Settings button, when the browser leaves little height.
+
 ## 1.123.2
 
 **Lighter on memory over a long evening.**
