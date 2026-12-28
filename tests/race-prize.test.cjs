@@ -7,7 +7,7 @@ const url=process.env.GAME_URL||'http://localhost:3000'
 ;(async()=>{
  const b=await chromium.launch({args:['--no-sandbox','--enable-unsafe-swiftshader']}),errors=[]
  try{
- for(const [cup,options] of [[0,{}],[2,{viewport:{width:844,height:390},hasTouch:true,isMobile:true}]]){
+ for(const [cup,options] of [[0,{}],[1,{viewport:{width:844,height:390},hasTouch:true,isMobile:true}]]){
    const page=await (await b.newContext({viewport:{width:1280,height:720},...options})).newPage()
    page.setDefaultTimeout(+process.env.WAIT||120000);page.on('pageerror',e=>{errors.push(e.message);console.log(e.stack)})
    await page.addInitScript(()=>{localStorage.driverName='Ann'})
@@ -30,7 +30,7 @@ setInterval(()=>tick(),30)`
      await r.fulfill({response,body})
    })
    await page.goto(url+'/?mode=race&room=prize-'+cup+Date.now());await page.waitForFunction(()=>window.tick)
-   await page.waitForSelector('[data-key=cup2]')
+   await page.waitForSelector('[data-key=cup1]')
    await page.evaluate(c=>document.querySelector('[data-key=cup'+c+']').click(),cup)
    await page.waitForSelector(cup?'[data-key=car10]':'[data-key=car7]');await page.evaluate(k=>document.querySelector('[data-key=car'+k+']').click(),cup?10:7)
    if(!cup)await page.evaluate(()=>document.querySelector('#builder .bgo').click())

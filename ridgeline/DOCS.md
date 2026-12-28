@@ -60,11 +60,10 @@ These rooms do not appear in the lobby list. To let anyone find your race, pick 
 
 | Cup | Tracks | Vehicles |
 |---|---|---|
-| Speed Cup | Kitchen Grand Prix, Backyard Supercross, Red Rock Canyon Run and Toybox Grand Prix with 3 laps each | Gymkhana Subaru, Apex 27, MG Midget, KDX200, Skitter 8, Clay Comet 14 |
-| Truck Cup | Kitchen Grand Prix, Backyard Supercross, Red Rock Canyon Run and Toybox Grand Prix with 2 laps each | Summit 01, Jeep CJ-7, Jeep Wrangler, Chevrolet K10, Sportsman 570, Tall Order, Cragjack 4, Dust Baron 52 |
+| Race Circuit | Kitchen Grand Prix, Backyard Supercross, Red Rock Canyon Run and Toybox Grand Prix with 3 laps each | Every car and truck: Gymkhana Subaru, Apex 27, MG Midget, KDX200, Skitter 8, Clay Comet 14, Summit 01, Jeep CJ-7, Jeep Wrangler, Chevrolet K10, Sportsman 570, Tall Order, Cragjack 4, Dust Baron 52 |
 | Flight Cup | Countertop, Backyard, Canyon, Training and Bedroom Rings with 3 laps each | Swift A1, Balsa Biplane, Paper Plane |
 
-The host picks the cup. Choose a vehicle and it drives onto a turntable, ready to be built. There are four reels side by side: **Color**, **Wheels**, **Rear** and **Front**. Each spins up and down without end. Whatever stops in the frame is fitted to the car at once.
+In a race the trucks are geared up to the pace of the race cars, so pick whichever you like. Free roam and trials keep their own speeds. The host picks the cup. Choose a vehicle and it drives onto a turntable, ready to be built. There are four reels side by side: **Color**, **Wheels**, **Rear** and **Front**. Each spins up and down without end. Whatever stops in the frame is fitted to the car at once.
 
 - Touch or mouse: flick or drag a reel, tap a part, use the arrows or the mouse wheel. Drag the car to look around it.
 - Keyboard: left and right change reel, up and down turn it. **Enter** or **Space** locks the car in, **R** picks parts at random and **Esc** goes back to the cars. In split screen on one keyboard, P1 uses W, A, S, D and Space, P2 the arrow keys and Enter.
@@ -163,6 +162,8 @@ The Flight Cup races planes through hoops on all five courses, against other pla
 Rows of bright boxes hang across every race track. Drive through one to get a random item. It opens for about a second, and the box is back a second later. You can carry two items: the second waits in the small frame. Use the first with **E** or **X** on the keyboard, **X** on an Xbox controller, or by tapping its picture on a touch screen. On a shared keyboard, P2 uses **/**.
 
 Hold the button to keep a trap, a mouse or a rubber band **behind your car**. It takes the first hit from there. Let go to use it. To send it the **other way**, such as a banana peel thrown up the road, press **Q** (P2: **,**), hold the stick up as you let go of X, or swipe the picture up.
+
+No item is ever wasted: with nobody close enough to use it on, it turns into a **boost**, longer the further behind the leader you are. The last places get boosts, Monster Tires and rockets rather than traps.
 
 | Item | What it does |
 |---|---|

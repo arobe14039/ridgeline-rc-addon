@@ -4,7 +4,7 @@
 // No renderer or DOM imports, and nothing here may import physics.js.
 import {progress} from './race.js'
 import {flights} from './rings.js'
-import {ITEMS,LAST,OPEN,REST,draw,safeAfter} from './items.js'
+import {ITEMS,LAST,OPEN,REST,alone,draw,safeAfter} from './items.js'
 import {knocks} from './effects.js'
 import {CLOCK} from './clock.js'
 const {hypot,sin,cos,atan2,min,max}=Math
@@ -88,6 +88,16 @@ export function createSkyItems({course,level=0,open=true,pace=21,random=Math.ran
  const nextUp=c=>ahead(c).sort((a,b)=>b.rank-a.rank)[0]
  const inRange=(c,o)=>{const d=o&&wrapped(o.at-c.at);return !!o&&d>0&&d<pace*2.6}
  const busy=(c,now)=>knocks.some(k=>has(c,k,now))
+ // As in items.js: an item with nobody to use it on turns into a boost.
+ function lonely(c,kind,way){
+   const target=nextUp(c),others=[...cars.values()].filter(o=>o!==c&&active(o)),gap=o=>wrapped(o.at-c.at)
+   if(kind==='magnet')return !inRange(c,target)
+   if(kind==='zapper')return !target
+   if(kind==='dart'){const v=target?hypot(target.v.x,target.v.y,target.v.z):0;return !target||(target.far-c.far)*L/n>9*(max(v*1.4,pace*1.35)-v)}
+   if(kind==='horn')return !others.some(o=>between(o.p,c.p)<7)&&!drops.some(d=>between(d,c.p)<10)&&!movers.some(m=>between(m,c.p)<14)
+   if(kind==='balloons')return !others.some(o=>way>0?gap(o)>0&&gap(o)<pace*4:o.rank>c.rank)
+   return false
+ }
  function hold(car,now){
    const c=cars.get(car)
    if(!c?.item||c.trail||now<c.ready||!AIR_ITEMS[c.item].trail||!active(c)||busy(c,now))return false
@@ -97,7 +107,11 @@ export function createSkyItems({course,level=0,open=true,pace=21,random=Math.ran
    const c=cars.get(car)
    if(!c?.item||now<c.ready||!active(c)||busy(c,now))return false
    const kind=c.item,target=nextUp(c)
-   if(kind==='magnet'&&!inRange(c,target)||(kind==='dart'||kind==='zapper')&&!target){c.trail=false;dirty=true;say('deny',car.id);return false}
+   if(lonely(c,kind,way)){
+     c.trail=false;c.ready=now+280;spend(c,now)
+     give(c,'nitro',now,max(alone(kind,c.gap,pace),((c.fx.nitro??0)-now)/1000))
+     say('alone',car.id,kind);return true
+   }
    const speed=hypot(c.v.x,c.v.y,c.v.z)||1
    c.trail=false;c.ready=now+280;spend(c,now);dirty=true
    say('use',car.id,kind)
@@ -203,7 +217,7 @@ export function createSkyItems({course,level=0,open=true,pace=21,random=Math.ran
  }
  function wise(c,order,now){
    const kind=c.item,chaser=min(...order.filter(o=>o.rank>c.rank).map(o=>wrapped(c.at-o.at)).filter(d=>d>0),Infinity),to=nextUp(c)
-   if(kind==='lipo'||kind==='nitro')return bend(c.at)<.6
+   if(kind==='lipo'||kind==='nitro'||c.rank&&lonely(c,kind,0))return bend(c.at)<.6
    if(kind==='dart')return !!to&&wrapped(to.at-c.at)>0&&wrapped(to.at-c.at)<pace*4
    if(kind==='magnet')return inRange(c,to)
    if(kind==='balloons')return chaser>3&&chaser<pace*1.4
