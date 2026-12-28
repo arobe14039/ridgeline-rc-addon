@@ -323,7 +323,7 @@ test('every build trades point for point, and a point can be felt',()=>{
      assert.equal(points.reduce((a,b)=>a+b),0)
      // What the builder shows is what the car gets.
      ;['high','thrust','turn'].forEach((k,n)=>assert.ok(Math.abs(d[k]/base[k]-1-points[n]*WORTH[n]/100)<1e-9))
-     assert.ok(Math.abs(d.zest-1-points[1]*ZEST/100)<1e-9)
+     assert.ok(Math.abs(d.zest/base.zest-1-points[1]*ZEST/100)<1e-9)
      assert.equal(d.grip,base.grip)
    }
  }

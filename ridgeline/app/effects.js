@@ -9,14 +9,19 @@ const {sin,cos,min,max,abs,hypot,PI,exp,atan2}=Math
 const clamp=(x,l,h)=>max(l,min(h,x)),wrap=a=>atan2(sin(a),cos(a))
 const nose=new V(),up=new V(),turn=new Q(),level=new Q(),Y=new V(0,1,0),X=new V(1,0,0)
 // Seconds that each effect lasts.
-export const LAST={lipo:1.6,nitro:.95,pull:2.6,wrap:30,monster:7,rocket:4.2,spin:.95,bump:.8,toss:1.25,held:.8,flat:1.5,tiny:4.5}
+export const LAST={lipo:1.6,nitro:.95,pull:2.6,wrap:30,monster:7,rocket:4.2,spin:.95,bump:.8,toss:1.25,held:.8,flat:1.5,tiny:4.5,launch:1.3}
 // These take the controls away. A flat car still crawls along.
 export const knocks=['spin','bump','toss','held']
 // Share of its speed that a car keeps through each of them.
 const KEEP={spin:.3,bump:.38,toss:.25,held:.12}
 const ROCKET=1.85
+// The speed a car is off with again after a hit, as a share of its top speed.
+const OFF=.6
 // A plane that is hit keeps more, or it would fall out of the sky.
 const AIR_KEEP=.55
+// Upward speed of a car that a spout or a spring in the road throws up: 3 units high,
+// 1.6 s in the air, low enough for the barriers to hold it. Time for a stunt.
+const THROWN=7.7
 
 // How a car is drawn while an effect lasts: turns about its own axes, height,
 // and size across, up and along. `left` is the time left of each effect.
@@ -46,7 +51,7 @@ export function tumble(left={},air=false){
  return out
 }
 export function createEffects(){
- let left={},mine={},clock=0,entry=0,guide=null,along=0,off=0
+ let left={},mine={},clock=0,entry=0,thrown=false,guide=null,along=0,off=0
  const on=name=>(left[name]??0)>0
  const lost=()=>knocks.some(on)
  return {on,get lost(){return lost()},
@@ -57,11 +62,12 @@ export function createEffects(){
      // What this driver has just used counts before the server has said so.
      for(const k in mine)if(mine[k]>clock&&!next[k]&&on(k))next[k]=left[k]
      for(const k in next)if(knocks.includes(k)&&!on(k))entry=0
+     if(next.launch&&!on('launch'))thrown=true
      left=next
    },
    // Starts one at once, without waiting for the room server.
-   begin(name){left[name]=LAST[name];mine[name]=clock+.5},
-   clear(){left={};mine={};guide=null},
+   begin(name){if(name==='launch')thrown=true;left[name]=LAST[name];mine[name]=clock+.5},
+   clear(){left={};mine={};guide=null;thrown=false},
    // The driver's inputs, or what is left of them.
    controls(c){
      if(lost())return {...c,gas:0,steering:0,brake:false,airPitch:0,airRoll:0}
@@ -86,6 +92,7 @@ export function createEffects(){
    },
    // Motor and tires for the next step.
    before(sim){
+     if(thrown){thrown=false;if(!on('rocket'))sim.v.y=max(sim.v.y,THROWN)}
      sim.power=on('lipo')||on('nitro')?1.45:on('flat')?.5:on('tiny')?.78:on('pull')?1.35:on('monster')?1.25:1
      sim.hold=on('monster')?1.15:1
    },
@@ -142,7 +149,7 @@ export function createEffects(){
      for(const name in left)if((left[name]-=dt)<=0){
        delete left[name]
        // Off again at once: nobody has to build up speed from nothing.
-       if(!riding&&knocks.includes(name)&&up.y>.5&&hypot(v.x,v.z)<top*.5){v.x-=sin(sim.yaw)*top*.22;v.z-=cos(sim.yaw)*top*.22}
+       if(!riding&&knocks.includes(name)&&up.y>.5&&hypot(v.x,v.z)<top*OFF){v.x=-sin(sim.yaw)*top*OFF;v.z=-cos(sim.yaw)*top*OFF}
      }
    }}
 }

@@ -3,7 +3,7 @@
 // Data and contact maths only. debris.js moves and draws the loose ones.
 import {giants as workbench,cones as slalom,labPosts,deckPosts,net} from './lab.js'
 import {placed,castleOver} from './standing.js'
-import {runSpans,lodgers,garage} from './playthings.js'
+import {runSpans,pianoPanel,lodgers,garage} from './playthings.js'
 import {archPosts} from './landmarks.js'
 import {noseOf,tailOf} from './tuning.js'
 import {anchors} from './shared.js'
@@ -16,7 +16,7 @@ import {yardDebris,yardPosts,yardStanding,fence as yardFence} from './yard.js'
 import {offroadPosts,looseFruit} from './offroad.js'
 import {loose as larder,eggs} from './clutter.js'
 import {raceCourses} from './racecourses.js'
-import {giants,drawnSolid,roomWidth,roomDepth,wallHeight,track,marks,jumps,loop,lane,rail,deck,pond,floorAt,deckAt,BLOCK,towers,parked,bricks,cones,crayons,marbles} from './playroom.js'
+import {bedTop,eaves,giants,drawnSolid,roomWidth,roomDepth,wallHeight,track,marks,jumps,loop,lane,rail,deck,pond,floorAt,deckAt,BLOCK,towers,parked,bricks,cones,crayons,marbles} from './playroom.js'
 const {abs,min,max,hypot,sin,cos,PI,floor,atan2}=Math
 const clamp=(x,l,h)=>max(l,min(h,x))
 
@@ -170,8 +170,9 @@ export function solids(course,ground,extra=[]){
  }
  for(const post of raceCourses[course]?.posts??[])span(...post)
  if(course===2){
-   for(const post of runSpans)span(...post)
+   for(const post of [...runSpans,...pianoPanel(),...eaves])span(...post)
    for(const [i,[x,z,turn]] of lodgers.entries())list.push(...placed(['taxi','cargreen'][i],x,garage.h,z,turn,1.75))
+   list.push(...placed('bear',-24,bedTop,-60,.4,1.18))
    for(const [id,x,z,turn,k] of giants)if(drawnSolid.has(id))list.push(...(id==='castle'?castleOver(x,0,z,turn,k):placed(id,x,0,z,turn,k)))
    for(const run of legs)for(const p of run)span(p.x,p.z,.3,p.ground-.3,p.top)
    for(const [x,z,pole] of signs)stand(x,z,.17,pole+3)
@@ -197,6 +198,9 @@ export function trainAt(time,i){
 // ---- Contact --------------------------------------------------------------------
 // Horizontal outline and height range of a vehicle, relative to its origin.
 const boxes=new WeakMap()
+// Bumpers, wings and spare wheels that reach further than the model's own length:
+// [front, rear], measured on the drawn vehicle.
+const bumpers={'summit-01':[1.66,1.86],'tall-order':[1.4,1.36],'cragjack':[1.4,1.4],'skitter-8':[1.17,1.36],'mg-midget-1972':[1.55,1.65],'gymkhana-sti':[1.66,1.75]}
 export function outline(model){
  let b=boxes.get(model)
  if(!b){
@@ -205,7 +209,7 @@ export function outline(model){
      m.id==='balsa-biplane'?{w:1.69,front:1.15,rear:1.45,low:-.85,high:.72}:
      m.id==='paper-plane'?{w:1.18,front:1.24,rear:1.6,low:-1.26,high:.5}:
      m.body==='plane'?{w:1.6,front:1.42,rear:1.6,low:-.6,high:.35}:
-     {w:m.halfWidth??(max(m.track,m.rearTrack??m.track)+m.width)/2,front:noseOf(m),rear:tailOf(m),
+     {w:m.halfWidth??(max(m.track,m.rearTrack??m.track)+m.width)/2,front:bumpers[m.id]?.[0]??noseOf(m),rear:bumpers[m.id]?.[1]??tailOf(m),
        low:-(m.radius+m.droop),high:m.roof??(m.body==='jeep'?1:1.17)}
    boxes.set(model,b)
  }

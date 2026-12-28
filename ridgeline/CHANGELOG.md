@@ -1,5 +1,70 @@
 # Changelog
 
+## 1.203.0
+
+**Races: every vehicle in line, a leap on straights, and quicker comebacks.**
+
+- All cars and trucks take the same bends at full steering. The dirt bike used to run 50% wider and slide into the wall, and a few vehicles turned tighter by plain steering than in a drift.
+- Each vehicle is good at something: top speed, a quick launch or tight corners. The words under its name say which. They all lap about as fast.
+- Weight counts more when vehicles bump.
+- New move: hold Drift on a straight without steering to wind up, and let go to leap over whatever lies on the road, with a boost when you land. Medium and Hard computer drivers do it too.
+- Boosts and Monster Tires carry you over loose ground at full speed, so you can cut corners with them.
+- After a hit you are off again at a good pace, about 0.4 seconds sooner.
+
+## 1.202.0
+
+- Offroad trials at Red Rock Pass and in the Backyard: dirt mounds, boulders, rock beds and turf no longer float between the decks. They grow out of the ground, in the ground's own rock, sand, soil and grass, and are solid all the way down. The way over the top is the same, so all best times stay.
+- Red Rock Pass: the leaning quiver trees stop you at the trunk you see, not beside it.
+- Bumpers of the Summit, Tall Order, Cragjack, Skitter, MG Midget and Gymkhana Subaru touch things where they are drawn.
+
+## 1.201.0
+
+**Backyard tools and tins rebuilt by hand.**
+
+- New models for the small clay pots, hand cleaner tins, purple spray can, trowels, torch and mallet. You can still push them all around.
+
+## 1.200.0
+
+**Smoother multiplayer: other cars no longer leap when they get close**
+
+- Other cars and planes are drawn where they really are. Before, they were drawn about a car length behind, and leaped forward the moment they came close to you, and back again when they pulled away. It happened in every pass, in races and in free roam.
+- The wheels, springs and steering of nearby cars turn evenly. Before, they moved in 30 small steps a second.
+- On the race tracks the camera eases round what stands in the road, on the side your car takes. Before, it was pushed sideways, and could switch sides.
+
+## 1.199.1
+
+- Groundwork for larger maps: offroad trials can now use conveyor belts,
+  turntables, travelling platforms, shaking plates, nodding beams and turning
+  drums. They carry every vehicle that stands on them.
+
+## 1.199.0
+
+**Garden things in the Backyard rebuilt by hand.**
+
+- New models for the lantern, watering can, dustbin, compost bags, dog bowl, storage box, well bucket, flower boxes, raised bed and clay pots. They stay round, clean and sharp when you park right beside them, and their solid shapes match.
+- There is a new garden basket full of carrots by the left fence.
+- Backyard Supercross gets the same new models.
+- A golden nut behind a patio chair can be reached again, and the runway's take-off line is clear.
+
+## 1.198.0
+
+**Groundwork for livelier race tracks**
+
+- Race tracks can now have trains that cross in front of you, things that swing over the road or come along it, and spouts that burst after a warning. The first ones arrive with the next track updates.
+- A spout can throw your car into the air, high enough for a stunt. It costs no speed and no nuts.
+- Computer drivers see things that come towards them or drive ahead of them, and steer around them.
+
+## 1.197.0
+
+**The Playroom: the last glass boxes are gone**
+
+- Vehicles fit under the raised race track wherever there is room for them. Before, the air below it was a wall.
+- The skateboard is new: a deck of seven layers with softly bent ends, real trucks and round wheels. You can drive around its rounded nose and tail.
+- The little houses on the rug have proper roofs of overlapping boards, with a ridge and a chimney, and you can land on them.
+- Crayons have a paper sleeve and a worn tip.
+- The bear on the bed, the headboard, the marble run and the board of the floor piano now stop you exactly where you see them.
+- The open slot behind the drawers in the corner of the room is closed, and knobs, jars and plant pots are properly round.
+
 ## 1.196.2
 
 - Groundwork for larger maps: a map can have a second time trial track with its own best times and ghosts, and more than three offroad trials. Saved times are kept.
@@ -76,7 +141,6 @@
 **Parked on the podium.**
 
 - At the end of a cup the wheels of the best three cars stand still, and so do the propellers of the planes.
-
 
 ## 1.188.0
 
@@ -302,7 +366,6 @@
 
 - At the end of each lap in a race you see how long it took, and whether it was your best lap of that race.
 
-
 ## 1.163.0
 
 **How far can you jump?**
@@ -333,7 +396,6 @@
 **The last lap is a party.**
 
 - On the last lap of the Kitchen, Backyard, Red Rock and Playroom race tracks the crowds throw colored paper over the road as you drive past, at every stand once.
-
 
 ## 1.159.0
 
@@ -391,8 +453,6 @@
 - The oranges, robot mowers, tumbleweeds and tin robots that cross the race tracks can be heard as you come near, on the side they come from. They are red dots on the small map.
 - Backyard Supercross: a row of nodding sunflowers in clay pots outside Flowerpot Bend, and supper on a smoking grill beside the Decking.
 - Red Rock Canyon Run: eagles circle over their nest on a needle of rock at Eagle Bend, and the waterfall falls in white strands instead of one flat sheet.
-
-
 
 ## 1.153.0
 
