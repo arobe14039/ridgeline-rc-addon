@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.196.2
+
+- Groundwork for larger maps: a map can have a second time trial track with its own best times and ghosts, and more than three offroad trials. Saved times are kept.
+
 ## 1.196.1
 
 **Getting ready for larger maps.** Nothing changes in the game yet.
