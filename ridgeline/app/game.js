@@ -6,7 +6,7 @@ const network=corrections()
 const quickest=createPing()
 // `truth` is when the car was last where it says it is.
 let epoch=0,networkLead=0,truth=0,told=-1
-import {stations,Recorder} from './lab.js'
+import {stations,labRegion,labChart,Recorder} from './lab.js'
 import {buildLab} from './labscape.js'
 import {blocked,createCrane} from './camera.js'
 const recorder=new Recorder()
@@ -59,6 +59,7 @@ import {raceCourses} from './racecourses.js'
 import {grandprixSteps} from './grandprixscape.js'
 import {gardenSteps} from './gardenscape.js'
 import {canyonSteps} from './canyonscape.js'
+import {toyboxSteps} from './playscape.js'
 import {createRaceItems} from './raceitems.js'
 import {createKart} from './kart.js'
 import {events,eligible,clock,medalOf} from './trials.js'
@@ -146,7 +147,7 @@ const pipeline=createPipeline(gl,cam),sunTint=new T.Color(1,.72,.42)
 let scene=desert,course=0,revision=-1,host=null,places,extent,unit,mapZ
 const courses=['Red Rock Pass','Kitchen Workshop','Playroom Speedway','Proving Ground','The Backyard',...raceCourses.slice(5).map(c=>c.title)]
 function region(x,z){
- return course>4?raceCourses[course].regionAt(x,z):course===4?yardRegion(x,z):course===3?stations.find(([,u,v])=>abs(u-x)<5&&z<v+5)??['Test Division']:course===2?playRegion(x,z):course?tableRegion(x,z):rockRegion(x,z)
+ return course>4?raceCourses[course].regionAt(x,z):course===4?yardRegion(x,z):course===3?labRegion(x,z):course===2?playRegion(x,z):course?tableRegion(x,z):rockRegion(x,z)
 }
 document.body.append(gl.domElement)
 // Keep physics and UI at native timing and size. Only the 3D buffer scales.
@@ -380,7 +381,7 @@ function receiveProps({props,revision:r}){
 }
 const stages=courses.map(()=>null),stunts=createStunts()
 // Courses are built when first needed, and again after retire() let them go.
-const makers=[desertSteps,null,playroomSteps,null,()=>backyardSteps(looseThings[4]),...[grandprixSteps,gardenSteps,canyonSteps].map((steps,i)=>()=>steps(looseThings[5+i]))],jobs=courses.map(()=>null)
+const makers=[desertSteps,null,playroomSteps,null,()=>backyardSteps(looseThings[4]),...[grandprixSteps,gardenSteps,canyonSteps,toyboxSteps].map((steps,i)=>()=>steps(looseThings[5+i]))],jobs=courses.map(()=>null)
 const built=index=>index?!!stages[index]:!!rockHeight&&!jobs[0]
 function prepareCourse(index,budget=Infinity){
  const start=performance.now()
@@ -439,7 +440,7 @@ function loadCourse(index){
  if(course&&!scene.userData.split){scene.userData.split=true;splitLarge(scene)}
  light(gl,scene)
  applyScene(scene,quality)
- gl.toneMappingExposure=[1.36,1.16,1.08,1.1,1.12,1.16,1.12,1.06][course]
+ gl.toneMappingExposure=[1.36,1.16,1.08,1.1,1.12,1.16,1.12,1.06,1.08][course]
  level=Infinity
  rescue.course(scene,index,course?stages[course].solid:rockHeight)
  if(runways[index].length)fields[index]??=buildAirfield(scene,index,course?stages[course].height:rockHeight)
@@ -1355,6 +1356,25 @@ async function newPrivateRoom(){
  location.search='?room='+(code||roomCode())
 }
 const leaveRoom=()=>{socket?.close(4001);location.href=location.pathname}
+// Every offroad trial at a glance: the medals this vehicle has, map by map.
+function medalCase(){
+ const box=document.createElement('div'),title=document.createElement('strong'),maps=document.createElement('div')
+ let golds=0,count=0
+ for(const place of [0,1,2,4]){
+   const group=document.createElement('span'),name=document.createElement('small')
+   name.textContent=courses[place].split(' ')[place===4?1:0].replace('Red','Red Rock');group.append(name)
+   for(const event of events.filter(e=>e.offroad&&e.course===place)){
+     const best=trials.best(event.id,sim.model.id),medal=best?medalOf(event,best):'',disc=document.createElement('i')
+     count++;if(medal==='Gold'||medal==='Platinum')golds++
+     disc.dataset.medal=medal.toLowerCase();disc.title=event.name+' · '+(medal||'no medal yet')
+     disc.setAttribute('role','img');disc.setAttribute('aria-label',disc.title);group.append(disc)
+   }
+   maps.append(group)
+ }
+ box.id='medalCase';title.textContent='Medals in this vehicle · '+golds+' of '+count+' Gold'
+ box.append(title,maps)
+ return box
+}
 function drivePane(pane){
  if(racing.on)return racePane(pane)
  const resume=button('Resume',()=>panel.close(),{icon:'play',lead:true}),lead=[]
@@ -1379,6 +1399,7 @@ function drivePane(pane){
  if(lead.length)section(pane,trials.active?'Current run':'Race the clock',lead,'lead')
  const climbs=trials.active?[]:open.filter(e=>e.offroad)
  if(climbs.length)section(pane,'Offroad trials',climbs.map(event=>button(event.name,act(()=>startTrial(event)),{icon:'peak',lead:true,detail:entry(event)})),'lead').id='climbs'
+ if(climbs.length)pane.append(medalCase())
  if(selection===HELI)rescue.menu(pane,sim,states,course)
  const starts=startPoints()
  if(starts.length)section(pane,'Go to a start point',starts)
@@ -1619,7 +1640,8 @@ for(let j=0;j<cells;j++){
    const rgb=raceCourses[course].layout.colorAt(u,v)
    if(rgb)for(let c=0;c<3;c++)image.data[ink+c]=min(255,rgb[c]*min(1.25,shade))
  }else if(course===3){
-   image.data.set([55+value*150,88+value*80,106+value*40],ink)
+   const rgb=labChart(u,v)
+   for(let c=0;c<3;c++)image.data[ink+c]=min(255,(rgb[c]+value*40)*min(1.25,shade))
  }else if(!course){
    if(abs(rallyLine(u,v))<rallyHalf)image.data.set([244*light,206*light,150*light],ink)
  }else{
@@ -1763,7 +1785,7 @@ let seatPad=null
 let activePad=null,previous=[],steps=createSteps()
 racing=createRacing({guest,builder,account,model:index=>builds[index],send:packet=>{if(socket?.readyState===1)socket.send(JSON.stringify({revision,race:packet}))},
  names:fleetNotes.map(([title])=>title),notes:fleetNotes.map(([,,note])=>note),
- card:index=>boot.card(fleet[index].id),thumb:index=>index===3?boot.card('training'):boot.texture(['red-rock','workshop','playroom',,'backyard','grandprix','gardenprix','canyonprix'][index]+'.jpg').src,
+ card:index=>boot.card(fleet[index].id),thumb:index=>index===3?boot.card('training'):boot.texture(['red-rock','workshop','playroom',,'backyard','grandprix','gardenprix','canyonprix','playprix'][index]+'.jpg').src,
  choose(index,refit){if(index!==selection)choose(index);else if(refit){sim=createTruck(builds[index]);if(!car.fly)fitVehicle(car,sim.model)}},
  place(spot,roll=0){
    if(low)shift()

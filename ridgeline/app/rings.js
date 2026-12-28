@@ -15,7 +15,7 @@ export const runways=[
  [{name:'Test strip',x:-24,z:44,a:-Math.PI/2}],
  [{name:'Patio strip',x:0,z:81,a:-Math.PI/2}],
  // The courses for races only have none.
- [],[],[]
+ [],[],[],[]
 ]
 // Threshold: wheels just inside the near end.
 export function threshold({x,z,a,y},inset=1.9){
@@ -32,7 +32,8 @@ export const zones=[
  {x0:-88,x1:88,z0:-88,z1:88,pad:fence-90,ceiling:52},
  {x0:-128,x1:122,z0:-98,z1:88,pad:14,ceiling:42},
  {x0:-140,x1:136,z0:-104,z1:102,pad:14,ceiling:52},
- {x0:-150,x1:152,z0:-120,z1:118,pad:14,ceiling:62}
+ {x0:-150,x1:152,z0:-120,z1:118,pad:14,ceiling:62},
+ {x0:-136,x1:136,z0:-124,z1:124,pad:14,ceiling:60}
 ]
 // The ground a plane can touch: the desk top counts, the drop beside the
 // kitchen counter does not.

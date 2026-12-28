@@ -133,9 +133,9 @@ export function desertLife(scene,ground){
    birds.push({o,arms,x,z,r,y,speed,phase})
  }
  // ---- Tumbleweeds ----
- // They blow across in the wind, from one rim to the other.
+ // They blow across in the wind, from one rim to the other, clear of the jumps.
  const twigs=new T.MeshStandardMaterial({color:0xb48a58,roughness:1}),shape=tumbleweed(),weeds=[]
- for(const [z,size,speed,at,sway] of [[-14,.95,4.3,0,7],[9,.75,5.1,62,5],[30,1.1,3.9,120,9],[-38,.8,4.7,150,6],[128,1,4.6,40,8],[158,.85,5.2,110,7]]){
+ for(const [z,size,speed,at,sway] of [[-14,.95,4.3,0,7],[9,.75,5.1,62,5],[45,1.1,3.9,120,3],[-24,.8,4.7,150,4],[128,1,4.6,40,8],[158,.85,5.2,110,7]]){
    const m=new T.Mesh(shape,twigs);m.castShadow=true;scene.add(m);weeds.push({m,z,size,speed,at,sway,push:new V(),y:null})
  }
  const WAY=184,axis=new V()

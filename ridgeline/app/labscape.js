@@ -80,7 +80,7 @@ export function buildLab(){
    c.strokeStyle=mustard;c.lineWidth=.34;c.setLineDash([1.6,1.8]);c.beginPath();c.arc(32,30,13,0,2*PI);c.stroke();c.setLineDash([])
    text('SKIDPAD',32,27.6,2.6,cream);text('R 13',32,31.6,3.4,mustard);c.strokeStyle=cream;c.lineWidth=.3
    c.beginPath();c.arc(32,30,7.2,2.6,.54,true);c.stroke();c.beginPath();c.moveTo(24.2,35.6);c.lineTo(25.6,33.4);c.lineTo(27.4,35.4);c.stroke()
-   text('RIDGELINE',-30,45,6,cream,34);text('TEST DIVISION',-30,49.8,2.5,mustard,34)
+   text('RIDGELINE',-24,51.4,5,cream,34);text('TEST DIVISION',-24,56,2.4,mustard,34)
    // Old cuts and a few drops of paint.
    for(let i=0;i<46;i++){const x=rand()*116-58,z=rand()*116-58,a=rand()*3,l=2+rand()*7;c.strokeStyle='rgba(196,240,214,.22)';c.lineWidth=.06;c.beginPath();c.moveTo(x,z);c.lineTo(x+l*cos(a),z+l*sin(a));c.stroke()}
    for(const [x,z,color] of [[40,-44,accents[2]],[56,-52,mustard],[-55,52,accents[0]],[-56,8,mustard],[14,52,accents[2]]])for(let i=0;i<9;i++){c.fillStyle=color;c.beginPath();const d=i?1.2+rand()*2.4:0,a=rand()*7;c.ellipse(x+d*cos(a),z+d*sin(a),i?.12+rand()*.3:1.1,i?.12+rand()*.26:.9,a,0,7);c.fill()}
@@ -144,9 +144,9 @@ export function buildLab(){
  // ---- Beside the lanes: cardboard and what fell off the workbench ----------------------------------
  cartons(kit,cartonJumps)
  for(const {x,z,w,line} of cartonJumps){
-   const e=z+line.at(-1)[0]
-   for(const s of [-1,1])for(let v=1;v<6;v+=1.7){const a=w/2+.2+v*.14,b=a+.15;strip(tape,x+s*a,z-v,x+s*b,z-v-1.05);strip(tape,x+s*a,e+v,x+s*b,e+v+1.05)}
-   for(const v of [2,3.4])arrow(x,z-v,PI/2);arrow(x,e+3,PI/2)
+   const e=z-line.at(-1)[0]
+   for(const s of [-1,1])for(let v=1;v<6;v+=1.7){const a=w/2+.2+v*.14,b=a+.15;strip(tape,x+s*a,z+v,x+s*b,z+v+1.05);strip(tape,x+s*a,e-v,x+s*b,e-v-1.05)}
+   for(const v of [2,3.4])arrow(x,z+v,-PI/2);arrow(x,e-3,-PI/2)
  }
  const steel=mat(0xc4c8d0,{metalness:.8,roughness:.34}),iron=mat(0x33313b,{roughness:.6}),kraft=mat(0xb98448,{roughness:.9})
  const paints=accents.map(c=>mat(c,{roughness:.36})),gold=mat(0xd9a050,{metalness:.7,roughness:.35})
