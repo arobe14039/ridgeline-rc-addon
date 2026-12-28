@@ -450,6 +450,13 @@ Ten golden nuts are hidden on each of the five free roam courses: Red Rock Pass,
 
 The game counts what you found, and the map shows it. After seven on a course the map also circles the last three. Nuts stay out of sight during time trials, offroad trials and races. What you found stays on the device, both halves of a split screen share it, and an account carries it to your other devices.
 
+## Summit bells
+
+Five summits of Red Rock Pass carry a bell in a log gate. Drive under one to
+ring it; everybody nearby hears it from where it hangs. The flag beside a bell
+goes up once you have rung it. After the fifth, all of them play a tune and the
+round starts again. Every off-road truck can climb to every bell.
+
 ## Floor piano
 
 The mat in the east of the Playroom, beside the Wall Ride, is a piano with two octaves. A wheel plays the key it rolls onto, so driving along it plays a scale. One key glows gold: roll over it, then over the next one, and you play the song on the board. Other keys may sound in between. After the last key the piano plays the whole song, and the board moves on to the next of four. Everybody in the room can play at once.

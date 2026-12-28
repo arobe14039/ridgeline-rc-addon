@@ -3,7 +3,7 @@ const {createHash}=require('node:crypto')
 const zlib=require('node:zlib')
 // One build revision detects updates. Each resource has its own immutable URL.
 const files=[
- 'floorpiano.js','pianoscape.js','treasure.js','treasurescape.js','playthings.js','playthingscape.js','landmarks.js','landmarkscape.js','labscape.js','testgear.js','shed.js','outpost.js','nursery.js','scans-toys.bin','roomkit.js',
+ 'bells.js','bellscape.js','floorpiano.js','pianoscape.js','treasure.js','treasurescape.js','playthings.js','playthingscape.js','landmarks.js','landmarkscape.js','labscape.js','testgear.js','shed.js','outpost.js','nursery.js','scans-toys.bin','roomkit.js',
   'distance.js','pictures.js','vendor/basis_transcoder.js','vendor/basis_transcoder.wasm','vendor/BASIS-LICENSE.txt',
   'simmer.js','kitchenroom.js','papercraft.js','toaster.js','shelftrain.js','bubblewrap.js',
  'wings.js','rings.js','airplane.js','biplane.js','paperplane.js','airfield.js','render.js','quality.js','device.js','memory.js','cull.js','crowd.js','glide.js','lighting.js','surface.js',

@@ -2,6 +2,7 @@
 // desert.js draws it, props.js makes the hard ones solid, tests check it.
 import {wash,openLane,offWorld,jumpGap} from './world.js'
 import {archAt,spring,springGap,camperAt,camperPosts} from './landmarks.js'
+import {bellPosts,summits} from './bells.js'
 import {anchors} from './shared.js'
 import {beside as offTrial} from './stages.js'
 import {rallyGap,rallyHalf,rallyPosts} from './rally.js'
@@ -80,6 +81,8 @@ export function plan(ground){
  for(const [x,z,r,h] of [...poles,signpost,...pinwheels]){posts.push([x,z,r,h]);taken.push([x,z,1.6])}
  // The landmarks, and nothing in front of the camper's door.
  for(const post of camperPosts)posts.push(post)
+ for(const post of bellPosts)posts.push(post)
+ for(const {x,z} of summits)taken.push([x,z,4.4])
  for(const u of [-4,0,4])for(const v of [0,5])taken.push([...camperAt(u,v),4])
  for(let t=0;t<=1;t+=.05){const p=archAt(t);if(p.y<7)taken.push([p.x,p.z,p.r+1.2])}
  const pick=list=>list[floor(rand()*list.length)]

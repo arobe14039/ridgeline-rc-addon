@@ -68,6 +68,7 @@ import {createPodium} from './podium.js'
 import {events,eligible,clock,medalOf} from './trials.js'
 import {createApplause} from './applause.js'
 import {createTreasure} from './treasurescape.js'
+import {summitBells} from './bellscape.js'
 import {byCourse} from './stages.js'
 import {dressTrials} from './stagescape.js'
 import {createTouchWheel,createPedals} from './touch.js'
@@ -249,7 +250,7 @@ let level=Infinity
 const terrainHeight=(x,z,y=level,head)=>course?rescue.height(x,z,y,head):rockHeight(x,z,y,head)
 terrainHeight.roof=(x,z,y,head)=>(course?stages[course]?.height:rockHeight)?.roof?.(x,z,y,head)??Infinity
 terrainHeight.grip=(x,z)=>course?stages[course].height.grip(x,z):rockHeight.grip(x,z)
-let rockHeight,rockFloor,trialScene,enliven,sun,weather,kitchen,playroom,rally
+let ringBells,rockHeight,rockFloor,trialScene,enliven,sun,weather,kitchen,playroom,rally
 const details=[]
 // The plane also lands on the desk, and falls off the kitchen counter.
 const airGrounds=zones.map((_,i)=>airGround(i,terrainHeight))
@@ -336,7 +337,7 @@ function* desertSteps(){
  const wild=planDesert(rockFloor)
  cacti.push(...wild.posts)
  dressDesert(scene,wild.things,details)
- {const life=desertLife(scene,rockFloor),spin=outpost(scene,rockFloor),drift=landmarks(scene,rockFloor,rockMaterial);enliven=(seconds,dt,...rest)=>{life(seconds,dt,...rest);spin(seconds%3600);drift(seconds%3600,dt,sim)}}
+ {const life=desertLife(scene,rockFloor),spin=outpost(scene,rockFloor),drift=landmarks(scene,rockFloor,rockMaterial);ringBells=summitBells(scene,rockFloor);enliven=(seconds,dt,...rest)=>{life(seconds,dt,...rest);spin(seconds%3600);drift(seconds%3600,dt,sim)}}
  yield
  for(let [geo,groups] of batches){
   const material=geo===grass?grassMaterial():geo===mesa?new T.MeshStandardMaterial({vertexColors:true}):stoneMaterial(pebbles.indexOf(geo))
@@ -420,7 +421,7 @@ function retire(){
    const old=index?stages[index].scene:desert
    // A course that starts with nothing left of the last visit.
    if(index)stages[index]=null
-   else{weather.dispose();rockHeight=sun=weather=rally=enliven=null;details.length=stones.length=cacti.length=0;seed=432}
+   else{weather.dispose();rockHeight=sun=weather=rally=enliven=ringBells=null;details.length=stones.length=cacti.length=0;seed=432}
    if(index===1)kitchen=null
    if(index===2)playroom=null
    fields[index]=null
@@ -834,7 +835,8 @@ function moveProps(dt){
  const movers=race&&racing.watching!==null?[]:[Object.assign(self,{id:'self',own:true,model:sim.model,p:sim.p,q:sim.q,yaw:sim.yaw,v:sim.v,omega:sim.omega})]
  if(!joining)for(const [uid,o] of others)if(o.proxy)movers.push({id:uid,model:o.proxy.model,p:o.proxy.p,q:o.proxy.q,yaw:o.proxy.yaw,v:o.proxy.v,omega:o.proxy.omega})
  trials.bend(movers,dt)
- stages[course]?.touch?.(dt,movers,answer)
+ const touch=course?stages[course]?.touch:ringBells
+ touch?.(dt,movers,answer)
  if(!debris)return
  const pace=hypot(sim.v.x,sim.v.z)
  const hit=debris.update(dt,[...movers,...rescue.toys,...stages[course]?.movers??[]])
@@ -856,7 +858,8 @@ function moveProps(dt){
 const self={}
 // What a course can do when somebody drives over something that answers.
 const answer={
- key(key,loud,at){sound.pling?.(key,loud*max(0,1-hypot(sim.p.x-at.x,sim.p.z-at.z)/90)**1.5)},
+ // A bell carries across the valley, a piano key across the room.
+ key(key,loud,at,bell){const dx=at.x-sim.p.x,dz=at.z-sim.p.z,d=hypot(dx,dz),e=cam.matrixWorld.elements;sound.pling?.(key,loud*max(0,1-d/(bell?260:90))**1.5,.7*(dx*e[0]+dz*e[2])/max(8,d),bell)},
  notify(text,at){if(hypot(sim.p.x-at.x,sim.p.z-at.z)<45)rescue.notify(text)},
  cheer(at){if(hypot(sim.p.x-at.x,sim.p.z-at.z)<45)rumble.pulse?.(.4,.5,.25)}
 }

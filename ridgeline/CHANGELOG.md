@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.149.0
+
+**Summit bells on Red Rock Pass.**
+
+- A bell hangs on five summits of Red Rock Pass, each in a log gate with a flag you can see from below. Climb up and drive under it to ring it. Each has its own note, and once you have rung all five they play a tune together.
+
 ## 1.148.0
 
 **Golden nuts to find, a floor piano and sounds all around.**
