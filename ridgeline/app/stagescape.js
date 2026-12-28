@@ -4,7 +4,7 @@
 import * as T from './node_modules/three/build/three.module.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {byCourse} from './stages.js'
-import {BANNER,reachOf,spot,formAt,domeAt,bendAt} from './stagekit.js'
+import {BANNER,HANG,ROPE,POST,swingAt,reachOf,spot,formAt,domeAt,bendAt} from './stagekit.js'
 import {rockAt} from './boulders.js'
 import {photo,grain} from './surface.js'
 import {scanSet,gather} from './scans.js'
@@ -610,6 +610,67 @@ export function dressTrials(scene,course,ground){
      for(const k of [-1,1])add(wood(),beam(.2,.12,long,j+1,rand()).rotateX(-PI/2),at.clone().multiply(shift(0,y-min(h,(H-.5)/n)/2,k*.2)).multiply(new T.Matrix4().makeRotationZ(k*atan2(span,min(h,(H-.5)/n)))),color,.9)
    }
  }
+ // What swings across a lane, from an arm on a post beside it. Its own origin
+ // is where the rope is tied, one ROPE above its middle.
+ const weights={
+   // An ore bucket with a full load.
+   bucket(at){
+     const P=[[.001,-.42],[.36,-.42],[.4,-.38],[.52,.34],[.55,.36],[.55,.42],[.5,.42],[.46,.3],[.001,.26]].map(([r,y])=>new T.Vector2(r,y))
+     add(iron(),new T.LatheGeometry(P,24),at,0xc7572f)
+     for(const y of [-.2,.12])add(iron(),new T.TorusGeometry(.44+y*.16,.03,6,28).rotateX(PI/2).translate(0,y,0),at,0x55504a)
+     for(let i=0;i<9;i++){const a=i*2.4,r=.1+.27*(i%3)/2;add(rock(),new T.DodecahedronGeometry(.15+rand()*.07,0).translate(cos(a)*r,.36+(2-i%3)*.06,sin(a)*r),at,[0xe08a4c,0xc56b3a,0x8e93a0][i%3])}
+     add(iron(),new T.TorusGeometry(.52,.035,8,24,PI).translate(0,.38,0),at,0x55504a);return .9
+   },
+   // An enamel mug on its handle.
+   mug(at){
+     const P=[[.001,-.5],[.44,-.5],[.5,-.44],[.5,.44],[.53,.48],[.5,.51],[.46,.46],[.455,-.4],[.001,-.42]].map(([r,y])=>new T.Vector2(r,y))
+     const hung=at.clone().multiply(new T.Matrix4().makeRotationZ(PI/2)).multiply(shift(-.1,0,0))
+     add(painted(),new T.LatheGeometry(P,32),hung,0xf6ecd8)
+     for(const y of [.47,-.47])add(painted(),new T.TorusGeometry(y>0?.505:.47,.035,8,32).rotateX(PI/2).translate(0,y,0),hung,0x2c62b4)
+     for(const [y,r] of [[.12,.505],[-.1,.505]])add(painted(),new T.CylinderGeometry(r,r,.07,32,1,true).translate(0,y,0),hung,0xe2572b)
+     add(painted(),new T.TorusGeometry(.27,.065,10,20,PI).rotateZ(-PI/2).translate(.48,0,0),hung,0x2c62b4);return .68
+   },
+   // A wooden ball in two colors, with a band where they meet.
+   bauble(at){
+     add(painted(),new T.SphereGeometry(.55,32,12,0,2*PI,0,PI/2),at,0xe2402f)
+     add(painted(),new T.SphereGeometry(.55,32,12,0,2*PI,PI/2,PI/2),at,0xf2c230)
+     add(painted(),new T.CylinderGeometry(.56,.56,.14,32,1),at,0xfbf6e8)
+     add(steel(),new T.CylinderGeometry(.09,.12,.1,14).translate(0,.57,0),at,0xd9b45a);return .6
+   },
+   // An old tire, as every good tree has one.
+   tyre(at){
+     const flat=at.clone().multiply(turnY)
+     add(foam(),new T.TorusGeometry(.39,.18,14,36).scale(1,1,1.15),flat,0x2a2a2c)
+     for(let i=0;i<22;i++)for(const k of [-1,1])add(foam(),new T.BoxGeometry(.1,.07,.17).translate(0,.555,k*.1).rotateZ((i+(k>0?.5:0))*PI/11),flat,0x1f1f21)
+     add(painted(),new T.TorusGeometry(.31,.035,6,32).translate(0,0,.18),flat,0xf6ecd8);add(painted(),new T.TorusGeometry(.31,.035,6,32).translate(0,0,-.18),flat,0xf6ecd8);return .54
+   }
+ }
+ for(const o of kit.swings){
+   const {x,z}=o.post,foot=ground(x,z)-.15,top=o.y+HANG,H=top-foot,at=shift(x,foot,z).multiply(new T.Matrix4().makeRotationY(o.a)),k=o.side
+   const arm=new T.Matrix4().makeRotationY(o.a).setPosition(o.x,top,o.z),long=POST+.9,mid=k*(long/2-.45)
+   if(desert||yard){
+     const color=tone(desert?dark:[0xa8703e,0xb98048])
+     add(wood(),beam(.4,H+.2,.4,2,rand()),shift(0,H+.2,0).premultiply(at),color)
+     add(wood(),beam(.34,.34,long,5,rand()),arm.clone().multiply(shift(mid,.17,0)).multiply(turnY),color)
+     add(wood(),beam(.22,.22,2,1,rand()).translate(0,.11,0).rotateX(-PI/4),arm.clone().multiply(shift(k*(POST-.72),-.72,0)).multiply(new T.Matrix4().makeRotationY(-k*PI/2)),color)
+     if(home)for(const y of [.5,1.1])add(tape(),new T.BoxGeometry(.42,.16,.42).translate(0,H-y-.6,0),at,TAPE)
+   }else{
+     const colors=toys?[TOYS[0],TOYS[2]]:[0xf0b429,0x3f8a84]
+     add(toys?painted():oak(),new T.CylinderGeometry(.2,.2,H+.2,16).translate(0,(H+.2)/2,0),at,toys?colors[0]:0xf0c88e)
+     add(painted(),new T.CylinderGeometry(.212,.212,1.3,16).translate(0,H-.9,0),at,colors[1])
+     add(toys?painted():oak(),pipe(.16,long,16),arm.clone().multiply(shift(mid,0,0)),toys?colors[1]:0xf0c88e)
+     for(const e of [-1,1])add(painted(),new T.SphereGeometry(.24,16,12).translate(mid+e*long/2,0,0),arm,colors[0])
+     add(painted(),new T.CylinderGeometry(.75,.85,.3,24).translate(0,.3,0),at,colors[1])
+   }
+   // Wait behind the line, then go.
+   for(let i=-2,t=1.9;i<=2;i++){const [X,Z]=spot(o,i*.56,-t);add(tape(),new T.BoxGeometry(.3,.012,.16),new T.Matrix4().makeRotationY(o.a).setPosition(X,o.y+.012-o.slope*t,Z),ARROW)}
+   own=new Map()
+   const group=new T.Group();group.matrixAutoUpdate=false;scene.add(group)
+   const up=weights[o.look](shift(0,-ROPE,0))
+   add(painted(),new T.CylinderGeometry(.035,.035,ROPE-up+.1,6).translate(0,-(ROPE-up)/2,0),null,0xe6d3a4)
+   add(painted(),new T.TorusGeometry(.2,.045,6,16),null,0xe6d3a4)
+   movers.push({o,group,parts:own,angle:NaN,hung:arm});own=null
+ }
  // Banners, on whatever is long and thin around here.
  const cloth=()=>lib.cloth??=seeThrough(mat(0xffffff,{roughness:.9,map:paint(768,320,banner(desert?0:kitchen?1:toys?2:3))}))
  for(const o of kit.arches){
@@ -674,9 +735,10 @@ export function dressTrials(scene,course,ground){
  }
  const update=()=>{
    for(const m of movers){
-     const {o}=m,at=o.type==='lift'?o.y:o.angle
+     const {o}=m,at=m.hung?swingAt(o,kit.clock):o.type==='lift'?o.y:o.angle
      if(m.angle===at)continue
      m.angle=at
+     if(m.hung){m.group.matrix.copy(m.hung).multiply(new T.Matrix4().makeRotationZ(Math.asin(at/ROPE)));m.group.matrixWorldNeedsUpdate=true;continue}
      if(o.type==='lift'){
        if(m.needle)m.group.matrix.copy(m.needle).multiply(new T.Matrix4().makeRotationZ((o.y-o.home)/o.depth*2.4))
        else m.group.matrix.copy(frame(o,0,0))

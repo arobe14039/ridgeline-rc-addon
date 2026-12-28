@@ -20,7 +20,10 @@ export function createRace(room,{move,now=Date.now,crew:createCrew,hire,may=()=>
  const firstCar=s=>cups[cup].cars.find(car=>s&&may(s,car))??cups[cup].cars.find(shown)
  const race=()=>cups[cup].races[round],elapsed=()=>now()-since
  const all=()=>[...entries.values()],here=()=>all().filter(e=>e.socket&&!e.bot),bots=()=>all().filter(e=>e.bot),field=()=>all().filter(e=>e.racing)
- const host=()=>room.drivers.values().next().value
+ // The host is whoever has been here longest. A lost connection does not cost the
+ // role, whoever returns first; leaving does.
+ const arrivals=new Map()
+ const host=()=>here().reduce((a,e)=>a&&arrivals.get(a.key)<=arrivals.get(e.key)?a:e,null)?.socket
  const crew=createCrew?.({
    ready(ids){
      // A slow server takes fewer.
@@ -47,7 +50,8 @@ export function createRace(room,{move,now=Date.now,crew:createCrew,hire,may=()=>
    // Two tabs can carry the same seat. A dropped connection hands it over.
    if(entry?.socket&&!(page&&entry.page===page)&&now()-(entry.socket.lastUpdate??0)<3000){key='seat-'+s.id;entry=null}
    if(!entry)entries.set(key,entry={slot:serial++,car:firstCar(s),ready:false,racing:false,loaded:false,gates:0,at:0,time:null,points:0,gain:0,place:null,places:[]})
-   entry.page=page;entry.asked=now()
+   if(!arrivals.has(key))arrivals.set(key,s.id)
+   entry.key=key;entry.page=page;entry.asked=now()
    entry.socket=s;entry.gone=null;entry.name=s.name;s.entry=entry
    if(entries.size===1&&extra)crew?.warm(race().course,race().air)
    dirty=true
@@ -55,7 +59,7 @@ export function createRace(room,{move,now=Date.now,crew:createCrew,hire,may=()=>
  // `left` when the driver chose to go, and will not be waited for.
  function leave(s,left=false){
    const {entry}=s
-   if(entry?.socket===s){entry.socket=null;entry.ready=false;entry.gone=left?null:now()}
+   if(entry?.socket===s){entry.socket=null;entry.ready=false;entry.gone=left?null:now();if(left)arrivals.delete(entry.key)}
    if(phase==='lobby')tidy()
    // The rest may have been waiting for this driver only. A lost connection gets a moment to return.
    freed=now()+(left?0:TIMES.pause)
@@ -72,6 +76,7 @@ export function createRace(room,{move,now=Date.now,crew:createCrew,hire,may=()=>
  function load(next){
    round=next;closing=null
    if(!next&&crew)staff()
+   else if(next)relieve()
    // A player who joined during the cup takes the place of the last one.
    const spare=standings(bots())
    while(spare.length&&here().length+spare.length>SEATS)for(const [key,e] of entries)if(e===spare.at(-1)){entries.delete(key);spare.pop();break}
@@ -94,12 +99,28 @@ export function createRace(room,{move,now=Date.now,crew:createCrew,hire,may=()=>
      entries.set('bot-'+id,{...bot,bot:true,socket:{id,name:bot.name,state:null},points:0,places:[],slot:serial++})
    }
  }
+ // Between races: a computer driver goes on for somebody who left the cup, in the
+ // same car and with the same points, so the field stays full. It hands the seat
+ // back when that player returns.
+ function relieve(){
+   for(const e of here())for(const [key,b] of entries)if(b.stead===e.key&&b!==e){
+     if(!e.places.length)Object.assign(e,{points:b.points,places:b.places})
+     entries.delete(key)
+   }
+   if(!crew||!extra)return
+   for(const [key,e] of [...entries]){
+     if(e.socket||!e.places.length||e.gone&&now()-e.gone<TIMES.back||here().length+bots().length>=SEATS||!shown(e.car))continue
+     const [bot]=recruit(1,[e.car],{names:all().map(x=>x.name),cars:[]}),id=hire()
+     entries.delete(key)
+     entries.set('bot-'+id,{...bot,setup:e.setup??bot.setup,bot:true,socket:{id,name:bot.name,state:null},points:e.points,places:e.places,slot:e.slot,stead:key})
+   }
+ }
  // Someone who arrives during a race drives at once, in the place of the computer
  // driver who is last, as long as there is enough of the race left.
  function takeOver(e){
    if(e.racing||!['load','count','race'].includes(phase))return
    const total=finishOf(race()),early=phase!=='race'||elapsed()<8000
-   const bot=order(field().filter(b=>b.bot&&b.time===null&&b.gates<total*.7).map(b=>Object.assign(b,{far:b.gates}))).at(-1)
+   const free=order(field().filter(b=>b.bot&&b.time===null&&b.gates<total*.7).map(b=>Object.assign(b,{far:b.gates}))),bot=free.find(b=>b.stead===e.key)??free.at(-1)
    if(!bot&&(!early||field().length>=SEATS))return
    const taken=field().filter(x=>x!==bot).map(x=>x.slot)
    e.slot=bot?.slot??[...Array(SEATS).keys()].find(i=>!taken.includes(i))
@@ -260,6 +281,7 @@ export function createRace(room,{move,now=Date.now,crew:createCrew,hire,may=()=>
    // Whether this browser has a place in the cup.
    knows:seat=>entries.has(text(seat)),
    // Everything on the road, for someone who has just arrived.
+   get host(){return host()},
    get allThings(){return items?.report(now(),true)??null},
    renamed(s){if(s.entry){s.entry.name=s.name;dirty=true}},
    // Only cars in the race, or waiting in the lobby, are on the course.
