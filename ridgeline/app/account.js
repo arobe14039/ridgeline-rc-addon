@@ -123,7 +123,7 @@ export function createAccount(guest,picture){
      const owned=m.owned.map(key=>itemOf(key)?.name).filter(Boolean)
      return ['Your account',[line(m.email),!m.verified&&state.mail&&line('Your email is not confirmed yet.','warn'),line(owned.length?'Unlocked: '+owned.join(', '):'Everything you unlock is kept here.'),
        line('Your builds, best times and settings are saved here and follow you to every device. Graphics and volume stay with each device.','small'),
-       m.password&&button('Change password',()=>show('password')),button('Download my data',()=>{location.href='/account/export'}),button('Sign out on all devices',()=>attempt(()=>signOut('everywhere'))),button('Delete account',()=>attempt(async()=>{if(!m.password)await post('sure');show('remove')}))],
+       button('Change player name',()=>{dialog.close();driver.ask()}),m.password&&button('Change password',()=>show('password')),button('Download my data',()=>{location.href='/account/export'}),button('Sign out on all devices',()=>attempt(()=>signOut('everywhere'))),button('Delete account',()=>attempt(async()=>{if(!m.password)await post('sure');show('remove')}))],
        !m.verified&&state.mail?'Confirm email':'Sign out',async()=>{
          if(!m.verified&&state.mail){await post('resend');show('verify');return}
          await signOut('logout')
@@ -228,6 +228,8 @@ export function createAccount(guest,picture){
      if(!guest)welcome()
    },
    get open(){return dialog.open},get pass(){return state.pass??null},get member(){return state.member},
+   // For the home screen: whether there are accounts at all, and whether new ones are welcome.
+   get offered(){return !guest&&state.accounts},get joinable(){return state.signups},join:()=>visit(state.mail?'signin':'signup'),
    locked:(kind,index)=>state.locked.includes(keyOf(kind,index)),
    hidden:(kind,index)=>state.hidden.includes(keyOf(kind,index)),
    barred(kind,index){return this.locked(kind,index)||this.hidden(kind,index)},

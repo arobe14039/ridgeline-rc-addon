@@ -1000,8 +1000,20 @@ function restore(keys){
  times.renew()
  treasure.load()
 }
+// The home screen says who is signed in, or how to join.
+function homeAccount(){
+ const card=$('haccount'),m=account.member,[name,detail]=card.querySelectorAll('b,span')
+ card.hidden=!account.offered
+ card.classList.toggle('in',!!m)
+ name.textContent=m?m.name:'You are not signed in'
+ detail.textContent=m?'Signed in':account.joinable?'Save your builds and times on every device':'Sign in to get your builds and times'
+ $('hjoin').hidden=!!m||!account.joinable;$('hsignin').hidden=!!m;$('hme').hidden=!m
+ // A member's name is on the card.
+ $('homeName').hidden=!!m||!driver.name
+}
 // The home screen: the way to the shop, and the courses for a new lobby.
 function lockCourses(){
+ homeAccount()
  $('homeShop').hidden=!account.shop
  document.body.classList.toggle('shop',account.shop)
  const list=[...$('hcourse').children]
@@ -1010,6 +1022,9 @@ function lockCourses(){
  if(list.some(b=>b.hidden&&b.getAttribute('aria-pressed')==='true'))list[1].click()
 }
 $('homeShop').onclick=()=>account.show('shop')
+$('hjoin').onclick=()=>account.join()
+$('hsignin').onclick=()=>account.show('signin')
+$('hme').onclick=()=>account.show('manage')
 let lobbyCode=null,crashNews=sentinel.crashed
 function roomUpdate(msg){
  host=msg.host;names=msg.names??{};lobbyCode=msg.code??null
@@ -1537,7 +1552,7 @@ function driverLabels(){
  const b=$('nameSwitch')
  if(b)setChoice(b,driver.name)
  $('homeName').lastChild.textContent=driver.name
- $('homeName').hidden=!driver.name
+ homeAccount()
 }
 driverLabels()
 $('homeName').onclick=()=>driver.ask()

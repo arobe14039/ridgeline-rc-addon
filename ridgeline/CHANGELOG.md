@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.187.0
+
+**The home screen shows whether you are signed in**
+
+- A new box at the top of the home screen says "You are not signed in", with **Join free** and **Sign in** right there. You can still play without an account.
+- Once you are signed in, it shows your name and opens your account.
+- You can change your player name from your account.
+
 ## 1.186.0
 
 **Trucks stay steady at speed.**
