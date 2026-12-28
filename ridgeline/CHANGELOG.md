@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.205.0
+
+**New course pictures in the menus.**
+
+- Every course card shows the course as it looks now, larger and sharper, with vehicles designed for Ridgeline RC.
+
 ## 1.204.0
 
 **New loading screens.**
