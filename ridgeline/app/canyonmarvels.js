@@ -419,7 +419,7 @@ export function sheriff({kit,scene,terrain,x,z,turn,size=1.5,moving}){
 }
 
 // The short way past the trestle: a tunnel through the rock, deep in loose ore.
-export function stampMill({kit,scene,terrain,timber,stone,strata,soil,lanterns,glowing}){
+export function stampMill({ore,kit,scene,terrain,timber,stone,strata,soil,lanterns,glowing}){
  const {mat,add,box,rod,lathe,cylinder,claim,paint,show}=kit,cut=layout.cuts[0],list=cut.path,edge=(p,s)=>s*(s>0?p.right:p.left),at=(p,o,h=0)=>[p.x-p.dz*o,layout.level(p,o,0,true)+h,p.z+p.dx*o]
  // `line(p,t)` gives the place across and the height over the road, from t=0 to 1.
  const ribbon=(a,b,cols,line,uv)=>{
@@ -429,11 +429,6 @@ export function stampMill({kit,scene,terrain,timber,stone,strata,soil,lanterns,g
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(tex,2));g.setIndex(idx);g.computeVertexNormals();return g
  }
  const lap=layout.path.filter(p=>p.distance>cut.from-30&&p.distance<cut.to+30),beyond=(x,z)=>{let best=1e9,out=9;for(const q of lap){const d=(q.x-x)**2+(q.z-z)**2;if(d<best){best=d;const off=(z-q.z)*q.dx-(x-q.x)*q.dz;out=off>0?off-q.right:-off-q.left}}return out}
- // Broken ore: dark stones with veins of gold and turquoise.
- const ore=mat(0xffffff,{roughness:.85,map:paint(512,512,(c,w,h)=>{
-   c.fillStyle='#5e4032';c.fillRect(0,0,w,h);const rand=kit.rand
-   for(let i=0;i<420;i++){const x=rand()*w,y=rand()*h,r=7+rand()*17,a0=rand()*7,tone=i%19===0?'#e6b04a':i%31===0?'#5fc4bc':['#7d5742','#8d6650','#6d4a39','#9b745b'][i%4];for(const X of [x-w,x,x+w])for(const Y of [y-h,y,y+h])for(const [s,color,k] of [[1.14,'#3d2820b0',3],[1,tone,0],[.55,'#ffffff18',-2]]){c.fillStyle=color;c.beginPath();for(let j=0;j<7;j++){const a=a0+j*PI*2/7,R=r*s*(.82+.18*sin(j*2.3+i));c.lineTo(X+cos(a)*R,Y+k+sin(a)*R*.85)}c.fill()}}
- })})
  const a=max(2,cut.free[0]-10),b=min(list.length-3,cut.free[1]+10)
  show(ribbon(a,b,16,(p,t)=>{const o=-p.left+t*(p.left+p.right),q=at(p,o),s=beyond(q[0],q[2]);return [o,s<-.25?-.12:s<.4?.02:.03+.05*sin(p.s*1.3+o*1.1)**2]},(o,d)=>[o/8,d/8]),ore,{cut:false})
  const index=s=>list.findIndex(p=>p.s>=s),from=index(cave.from),to=index(cave.to)
