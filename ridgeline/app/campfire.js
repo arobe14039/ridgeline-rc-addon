@@ -145,7 +145,7 @@ export function marshmallow(r=.56,h=.98){
 }
 // What lies ready beside it, light enough to be knocked about.
 export function treats({add,mat,paint,box,RoundedBoxGeometry}){
- const sugar=[mat(0xfff6ea,{roughness:.8}),mat(0xffc3c4,{roughness:.8})],dark=mat(0x4a2413,{roughness:.35}),foil=mat(0xc9ccd4,{metalness:.8,roughness:.3})
+ const sugar=[mat(0xfff6ea,{roughness:.8}),mat(0xffc3c4,{roughness:.8})],dark=mat(0x4a2413,{roughness:.35}),paper=mat(0x2c6f6a,{roughness:.55}),foil=mat(0xc9ccd4,{metalness:.8,roughness:.3})
  let biscuit,sleeve
  return {
    mallow({tint}){add(marshmallow(),sugar[tint],0,0,0)},
@@ -160,7 +160,8 @@ export function treats({add,mat,paint,box,RoundedBoxGeometry}){
    },
    chocolate(){
      sleeve??=mat(0xffffff,{roughness:.55,map:paint(512,256,(c,w,h)=>{c.fillStyle='#2c6f6a';c.fillRect(0,0,w,h);c.fillStyle='#ffd24a';c.fillRect(0,18,w,10);c.fillRect(0,h-28,w,10);c.textAlign='center';c.fillStyle='#fff3da';c.font='800 92px B, sans-serif';c.fillText('MUDSLIDE',w/2,150,460);c.font='700 34px sans-serif';c.fillText('MILK CHOCOLATE',w/2,204,400)})})
-     add(new RoundedBoxGeometry(2.3,.3,1.56,2,.05),sleeve,.45,0,0)
+     // Printed on top only, so that no lettering is squeezed onto the edges.
+     add(new RoundedBoxGeometry(2.3,.3,1.56,2,.05),paper,.45,0,0);add(new T.PlaneGeometry(2.2,1.46),sleeve,.45,.156,0,-PI/2)
      add(new RoundedBoxGeometry(1.3,.24,1.44,1,.04),foil,-.98,0,0)
      for(let i=0;i<2;i++)for(let j=0;j<3;j++)add(new RoundedBoxGeometry(.44,.26,.42,1,.06),dark,-1.45-i*.47,.01,(j-1)*.46)
    }
