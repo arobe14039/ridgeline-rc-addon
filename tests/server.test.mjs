@@ -78,6 +78,14 @@ test('server',async t=>{
      d.close(4001);await wait(100)
      const e=await open('seat=seat-bbbbbbbb');await until(()=>e.news.length);assert.equal(e.news[0].phase,'lobby','left on purpose');e.close()
    })
+   // Parts travel once, then the rows are short.
+   const watcher=new WebSocket('ws://127.0.0.1:'+port+'/?room=rows'),heard=[];watcher.on('message',m=>heard.push(JSON.parse(m)));await once(watcher,'open')
+   const driver=new WebSocket('ws://127.0.0.1:'+port+'/?room=rows');driver.on('message',m=>{m=JSON.parse(m);if(m.revision!==undefined)driver.revision=m.revision});await once(driver,'open')
+   const state=Array(54).fill(0);state[0]=3;state[19]=2
+   for(let i=0;i<40&&!heard.some(m=>Array.isArray(m)&&m.length);i++){driver.send(JSON.stringify({revision:driver.revision,state}));await new Promise(r=>setTimeout(r,50))}
+   const first=heard.findIndex(m=>Array.isArray(m)&&m.length),parts=heard.findIndex(m=>m.fits&&Object.keys(m.fits).length)
+   assert.ok(first>0&&parts>=0&&parts<first,'parts come before the first row');assert.equal(heard[first][0].length,30)
+   watcher.close();driver.close()
    const last=new WebSocket('ws://127.0.0.1:'+port+'/?room=end');await once(last,'open')
    const hung=once(last,'close'),left=once(server,'exit')
    server.kill('SIGTERM')

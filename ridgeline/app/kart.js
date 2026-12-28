@@ -112,7 +112,9 @@ export function createKart({random=Math.random}={}){
      // Without a drift the button does nothing: nobody brakes by mistake.
      if(drift)drift.stick=clamp(c.steering,-1,1)
      // A bike has to lean into the bend it is really going round.
-     const steering=drift&&sim.model.bike?drift.way*clamp(abs(drift.bend)/BEND,.12,1):c.steering
+     // In the air its front wheel comes back to the middle: landing on a turned one
+     // throws it across the road.
+     const steering=!sim.model.bike?c.steering:drift?drift.way*clamp(abs(drift.bend)/BEND,.12,1):c.steering*(grounded?1:.15)
      return {...c,steering,gas:stall?0:drift?max(c.gas,.8):c.gas,brake:bot&&!drift&&!!c.brake}
    },
    // After effects.before: motor and tires for the next step.
