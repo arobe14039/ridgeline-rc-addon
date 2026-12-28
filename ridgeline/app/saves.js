@@ -20,7 +20,7 @@ export function merge(key,old,next,fresh){
  if(!key.startsWith('trial:'))return fresh||key==='driverId'?old:next
  const a=read(old),b=read(next),version=events.find(e=>String(e.id)===key.split(':')[1])?.version
  // A time from an older layout of the track counts for nothing.
- if(a?.version!==b?.version)return b?.version===version?next:old
+ if(a?.version!==b?.version)return a?.version===version?old:next
  return b.time<a.time?next:old
 }
 // A best time without the path it took, which would be a hundred times larger.

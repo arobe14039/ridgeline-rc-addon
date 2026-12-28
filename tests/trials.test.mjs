@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {inRange} from '../ridgeline/app/challenge.js'
-import {circuits,Lap,crossing,pack,saveBest,loadBest,loadFastest,ghostAt,clock,gap,RATE} from '../ridgeline/app/trials.js'
+import {events,circuits,Lap,crossing,pack,saveBest,loadBest,loadFastest,outdated,ghostAt,clock,gap,RATE} from '../ridgeline/app/trials.js'
 import {Crawler,STEP} from '../ridgeline/app/physics.js'
 import {summit,racer} from '../ridgeline/app/models.js'
-import {tune} from '../ridgeline/app/tuning.js'
+import {tune,clean,counts,isWild} from '../ridgeline/app/tuning.js'
 import {bumpProps,surface,paperHeight} from '../ridgeline/app/tabletop.js'
 import {playHeight,guard,pilot} from '../ridgeline/app/playroom.js'
 import {buildWorld} from '../ridgeline/app/world.js'
@@ -162,4 +162,14 @@ test('ghost poses interpolate and end with the lap',()=>{
  assert.equal(ghostAt(rows,1),null)
  assert.equal(clock(61.5),'1:01.500');assert.equal(clock(59.9999),'1:00.000')
  assert.equal(gap(-.25),'−0.250')
+})
+test('an offroad trial counts with any motor, a lap only with a fair one',()=>{
+ const wild=clean([0,0,0,0,0,0,0,4]),trial=events.find(e=>e.offroad)
+ assert.ok(isWild(wild)&&counts(trial,wild)&&!counts(circuits[0],wild)&&counts(circuits[0],clean([])))
+})
+test('a time from an older layout is not a best time, but is still told about',()=>{
+ const store=memory(),e=events.find(e=>e.offroad),run={time:50,faults:0,splits:e.gates.slice(2).map((_,i)=>i+1),build:[]}
+ assert.ok(saveBest(store,'',e.id,'apex',run));assert.equal(outdated(store,'',e.id,'apex'),null)
+ const [[key,text]]=[...store.data];store.setItem(key,text.replace(String(e.version),'1'))
+ assert.equal(loadBest(store,'',e.id,'apex'),null);assert.equal(outdated(store,'',e.id,'apex'),50);assert.equal(outdated(store,'',e.id,'other'),null)
 })

@@ -385,7 +385,7 @@ test('a player name belongs to one member',async()=>{
  await server.stop()
 })
 
-const events=(await import('../ridgeline/app/trials.js')).events,{createSync}=await import('../ridgeline/app/sync.js'),{MAX_VALUE}=await import('../ridgeline/app/saves.js')
+const events=(await import('../ridgeline/app/trials.js')).events,{createSync}=await import('../ridgeline/app/sync.js'),{MAX_VALUE,merge}=await import('../ridgeline/app/saves.js')
 const lapOf=(time,event=events[0],extra={})=>JSON.stringify({version:event.version,time,splits:[1],build:[0],...extra})
 function device(b,values={}){
  const map=new Map(Object.entries(values)),store={get length(){return map.size},key:i=>[...map.keys()][i],getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,String(v)),removeItem:k=>map.delete(k)}
@@ -411,6 +411,13 @@ test('builds, best times and settings follow an account',async()=>{
  // Changed while the answer is on its way: the newer value stays and goes next.
  pc.map.set('rig','summit-01');const slow=pc.saves.run(member.id);pc.map.set('rig','apex-27');await slow
  assert.equal(pc.map.get('rig'),'apex-27');assert.ok(pc.saves.changed());await pc.saves.run(member.id);await phone.saves.run(member.id);assert.equal(phone.map.get('rig'),'apex-27')
+ // A time from a page or a server with another layout never pushes out one that counts.
+ const gone=JSON.stringify({...JSON.parse(lapOf(20)),version:1}),older=JSON.stringify({...JSON.parse(lapOf(30)),version:2})
+ for(const fresh of [true,false]){assert.equal(merge(id,gone,lapOf(50),fresh),lapOf(50));assert.equal(merge(id,lapOf(50),gone,fresh),lapOf(50));assert.equal(merge(id,gone,older,fresh),older)}
+ {
+   const store=device(ann,{[id]:lapOf(50)}),behind=createSync({store:store.store,post:async()=>({saved:{rev:9,items:{[id]:gone}}})})
+   await behind.run('someone');assert.equal(JSON.parse(store.map.get(id)).time,50)
+ }
  // Someone else signs in on this device and takes nothing along.
  const bobs=(await ok(bob.post('signup',person('bob@example.com','Bob')))).member,shared=device(bob,Object.fromEntries(pc.map))
  await shared.saves.run(bobs.id);assert.ok(!shared.map.has(id)&&!shared.map.has('build:apex-27'));assert.equal(shared.map.get('volume'),'.5')
