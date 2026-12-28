@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.226.0
+
+**Red Rock Canyon Run, round 3.**
+
+- New shortcut: the Stamp Mill, a narrow tunnel through the rock that skips the High Trestle.
+- Three iron stamps slam down inside. Watch the red lamp, or be flattened.
+- The loose ore slows you down, so save a boost for it.
+
+
 ## 1.225.0
 
 **Races: the controller kicks when something throws you into the air.**
