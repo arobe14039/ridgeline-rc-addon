@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.196.0
+## 1.197.0
 
 **The Playroom: the last glass boxes are gone**
 
@@ -10,6 +10,14 @@
 - Crayons have a paper sleeve and a worn tip.
 - The bear on the bed, the headboard, the marble run and the board of the floor piano now stop you exactly where you see them.
 - The open slot behind the drawers in the corner of the room is closed, and knobs, jars and plant pots are properly round.
+
+## 1.196.0
+
+**Livelier vehicles everywhere**
+
+- The body movement from races is now in free roam, time trials and offroad trials too. Vehicles lean out of bends, squat when you accelerate, dive when you brake and dip once on a landing, and the antenna whips along. Other players' vehicles do the same.
+- Slow rock crawling stays calm, and the wheels stay where they are on the ground.
+- It only changes how vehicles look, not how they drive. The power slide stays in races.
 
 ## 1.195.0
 
