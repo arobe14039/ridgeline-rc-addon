@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {surface,paperHeight,terrainPatches,jumps,jumpHeight,windmills,cupPath,bubbleSheets,flourAt} from '../ridgeline/app/tabletop.js'
+import {surface,paperHeight,terrainPatches,jumps,jumpHeight,windmills,cupPath,bubbleSheets,flourAt,spills} from '../ridgeline/app/tabletop.js'
 import {solids,debris} from '../ridgeline/app/props.js'
 import {createDebris} from '../ridgeline/app/debris.js'
 import {Vector3 as V,Quaternion as Q} from '../ridgeline/app/node_modules/three/build/three.module.js'
@@ -8,6 +8,7 @@ import {events} from '../ridgeline/app/trials.js'
 import {Crawler,STEP} from '../ridgeline/app/physics.js'
 import {leverAt,breadAt} from '../ridgeline/app/clutter.js'
 import {fleet} from '../ridgeline/app/models.js'
+import {createCereal,BACK} from '../ridgeline/app/cereal.js'
 import {createTire,STEP as PRINT,REACH} from '../ridgeline/app/flour.js'
 import {createBubbles,REFILL} from '../ridgeline/app/bubblewrap.js'
 const {hypot,PI,abs,max}=Math
@@ -106,4 +107,18 @@ test('the sugar pyramid waits for a truck, falls, and is built again',async()=>{
    for(let k=0;k<60*24;k++)world.update(1/60,[truck])
    assert.equal(shifted(),0,'and up again')
  }finally{world.dispose()}
+})
+test('spilled cereal scatters, comes to rest on the worktop and finds its heap again',()=>{
+ let seed=5;const rand=()=>(seed=seed*16807%2147483647)/2147483647,heap=createCereal(height,rand),[x,z,r]=spills[0]
+ for(const o of heap.list)assert.ok(height(o.home.x,o.home.z)<.03&&cupPath.every(p=>hypot(p.x-o.home.x,p.z-o.home.z)>5.4))
+ const truck={own:true,sim:{p:new V(x,.8,z+6),v:new V(0,0,-6),yaw:0}}
+ let hit=0
+ for(let k=0;k<120;k++){truck.sim.p.z-=.1;hit+=heap.update(1/60,[truck]).hit}
+ assert.ok(hit>25,`${hit} hit`)
+ truck.sim.p.set(x+60,.8,z);truck.sim.v.set(0,0,0)
+ for(let k=0;k<60*5;k++)heap.update(1/60,[truck])
+ const gone=heap.list.filter(o=>o.moved)
+ assert.ok(gone.length>25&&gone.every(o=>!o.awake&&hypot(o.x-o.home.x,o.z-o.home.z)<14&&abs(o.y-height(o.x,o.z))<.1))
+ for(let k=0;k<20*(BACK+3);k++)heap.update(1/20,[truck])
+ assert.ok(heap.list.every(o=>o.x===o.home.x&&o.y===o.home.y&&o.size===1))
 })

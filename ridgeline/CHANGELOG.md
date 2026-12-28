@@ -1,10 +1,36 @@
 # Changelog
 
-## 1.157.0
+## 1.160.0
 
 **The last lap is a party.**
 
 - On the last lap of the Kitchen, Backyard, Red Rock and Playroom race tracks the crowds throw colored paper over the road as you drive past, at every stand once.
+
+
+## 1.159.0
+
+- Two boxes of honey oat wheels have spilled on the Kitchen's worktop. Drive through and they scatter and crunch; they lie in their heap again some time after everybody has left.
+- The rims of the waffle plates and the outer bananas are solid now, so nothing pokes into a vehicle.
+
+## 1.158.1
+
+- You can now hear the weights on the Hard offroad trials rush past, louder the closer you are, so you can time them by ear.
+
+## 1.158.0
+
+**The Backyard's Rockery is a crawling contest, and the Tank Trap has its tank.**
+
+- Six numbered gates lead through the Rockery. Drive between the red and blue markers in order: touching a marker counts against you, and your best run is kept.
+- Moss grows on the larger stones, and houseleeks sit in the cracks between them.
+- A toy tank hangs over the edge of the Tank Trap. Around it stand tank barriers made of ice lolly sticks, which you can push over.
+
+## 1.157.0
+
+**Summit bells on Red Rock Pass.**
+
+- A bell hangs on five summits of Red Rock Pass, each in a log gate with a flag you can see from below. Climb up and drive under it to ring it. Each has its own note, and once you have rung all five they play a tune together.
+- Red Rock Pass: the camper's chairs, table, step and hitch are solid now, and long boulders are solid from end to end.
+- Proving Ground: the carton and the box up on the quarter pipe's deck are solid.
 
 ## 1.156.1
 
@@ -37,6 +63,8 @@
 - The oranges, robot mowers, tumbleweeds and tin robots that cross the race tracks can be heard as you come near, on the side they come from. They are red dots on the small map.
 - Backyard Supercross: a row of nodding sunflowers in clay pots outside Flowerpot Bend, and supper on a smoking grill beside the Decking.
 - Red Rock Canyon Run: eagles circle over their nest on a needle of rock at Eagle Bend, and the waterfall falls in white strands instead of one flat sheet.
+
+
 
 ## 1.153.0
 

@@ -130,6 +130,9 @@ const {writeFileSync}=require('node:fs')
    assert.ok(pass.late.rms>pass.early.rms*1.3,kind+' is heard when it is near '+[pass.early.rms,pass.late.rms]);assert.ok(pass.late.rms<.15,kind+' does not drown the race')
  }
  // One key of the floor piano: heard at once, gone after two seconds.
+ const calm=await render('calm',{at:'wood',seconds:3,script:()=>({})}),rush=await render('rush',{at:'wood',seconds:3,script:(s,t,m)=>{if(t>1&&!s.gone){s.gone=true;m.rush(.9)}return {}}})
+ console.log('swing going past: rms',rush.all.rms.toFixed(4),'still',calm.all.rms.toFixed(4),'peak',rush.all.peak.toFixed(2))
+ assert.ok(rush.all.rms>calm.all.rms*1.2&&rush.all.peak<.7,'a weight swinging past is heard and never harsh')
  const key=await render('piano',{at:'carpet',seconds:4,script:(s,t,m)=>{if(t>.5&&!s.key){s.key=true;for(const n of [0,4,7])m.pling(n,1)}}})
  const still=await render('no-piano',{at:'carpet',seconds:4,script:()=>{}})
  assert.ok(key.all.peak>still.all.peak*1.5&&key.all.peak<.7&&key.late.rms<still.late.rms*1.4,'piano keys ring and die away '+[key,still].map(r=>[r.all.peak,r.late.rms].map(v=>v.toFixed(3))))
