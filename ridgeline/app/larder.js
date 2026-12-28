@@ -5,7 +5,6 @@
 import * as T from './node_modules/three/build/three.module.js'
 import {scanSet,gather} from './scans.js'
 import {split} from './cull.js'
-import {seeThrough} from './debris.js'
 import {blockScale,lying} from './clutter.js'
 import {built,gatherToys,toyMaterial} from './toybox.js'
 const {PI}=Math
@@ -71,7 +70,7 @@ export function openLarder(scene,shadow,placed,set='larder'){
    // Pieces for debris.js, drawn together. `place`: how the scan sits in the piece.
    loose(specs,height){
      const matrix=new T.Matrix4(),drawn=material=>{
-       const o=new T.BatchedMesh(specs.length,3,3,seeThrough(material.clone()))
+       const o=new T.BatchedMesh(specs.length,3,3,material)
        o.frustumCulled=false;o.sortObjects=false;o.castShadow=o.receiveShadow=true;o.visible=false;scene.add(o);return o
      }
      const batches=[false,true].map(own=>specs.some(o=>built(o.id)===own)?drawn(own?toys():scans.material):null),batchOf=id=>batches[+built(id)]

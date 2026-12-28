@@ -2,7 +2,7 @@
 """Build ridgeline/app/sounds/*.mp3.
 
 Real recordings (CC0) supply the impacts, birds, water, mud, gravel and leaves.
-Run build-rc-audio.py separately for the recorded electric drivetrain and aircraft,
+Run build-motor.py separately for the motor, build-rc-audio.py for the gears and aircraft,
 and build-places-and-music.py for the backgrounds, the music and the notes.
 
   mkdir /tmp/sfx && curl -s https://registry.npmjs.org/game-sound-effects/-/game-sound-effects-0.2.5.tgz | tar xz -C /tmp/sfx
@@ -24,7 +24,6 @@ src=Path(sys.argv[1])
 out=Path(__file__).resolve().parent.parent/'ridgeline/app/sounds'
 out.mkdir(exist_ok=True)
 rng=np.random.default_rng(72)
-TAU=2*np.pi
 def db(x):return 10**(x/20)
 def load(name):
     r=subprocess.run(['ffmpeg','-v','error','-i',str(src/(name+'.mp3')),'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True)
@@ -88,47 +87,11 @@ def spots():
 if '--spots' in sys.argv:spots();sys.exit()
 
 # ---- Turning parts --------------------------------------------------------------------
-def shaft(revs,hz):
-    n=int(round(revs*SR/hz));return n,np.arange(n)*revs/n
 def tooth(phase,teeth,error,sharp):
     """Gear mesh: one contact per tooth, each a little early, late, soft or hard."""
     t=phase*teeth;i=np.floor(t).astype(int)%len(error)
     u=t%1
     return (1+error[i])*(np.exp(-u*sharp)-(1-np.exp(-sharp))/sharp)
-def twostroke():
-    # Single-cylinder two-stroke: one bang per turn through an expansion chamber.
-    # No two burn alike, and the chamber rings between them.
-    n,p=shaft(300,75)
-    i=np.floor(p).astype(int)%300;u=p%1
-    burn=1+rng.normal(0,.16,300);burn[rng.random(300)<.05]*=.5
-    late=rng.normal(0,.012,300)
-    v=np.maximum(0,u-.03-late[i])
-    bang=burn[i]*(1-np.exp(-v*90))*(np.exp(-v*7.5)-.32*np.exp(-((v-.42)/.13)**2)+.16*np.exp(-((v-.72)/.1)**2))
-    bang-=bang.mean()
-    chamber=ring(bang,modes((190,3,1),(410,5,.8),(780,6,.5),(1650,5,.3)))
-    crackle=spectrum(n,band(700,7000,1))*burn[i]*np.exp(-v*11)
-    # Cooling fins and piston tick, the metal in ring-a-ding.
-    tick=spectrum(n,modes((2900,9,1),(4300,11,.7)))*np.exp(-((u-.55)%1)*26)
-    x=(bang/bang.std()+.8*chamber/chamber.std()+.34*crackle/crackle.std()+.13*tick/tick.std())*(1+.05*slow(n,5))
-    return ring(x,lambda f:band(45,7500,1)(f))
-def thumper():
-    # Four-stroke single: one firing every second turn, each a little stronger or
-    # weaker, through a long muffler. Then the intake gulp, valves and belt drive.
-    dice=np.random.default_rng(570)
-    def air(shape):
-        f=np.fft.rfftfreq(n,1/SR);x=np.fft.irfft((dice.normal(size=f.size)+1j*dice.normal(size=f.size))*shape(np.maximum(f,1)),n)
-        return x/x.std()
-    n,p=shaft(256,60)
-    stroke=p/2;u=stroke%1;fire=np.floor(stroke).astype(int)
-    power=1+dice.normal(0,.09,128);late=dice.normal(0,.006,128)
-    v=(u+late[fire])%1
-    bang=np.exp(-v/.055)-.42*np.exp(-((v-.2)/.07)**2)+.2*np.exp(-((v-.36)/.06)**2)
-    bang=bang*power[fire];bang-=bang.mean()
-    gulp=np.exp(-((u-.62)/.09)**2);gulp-=gulp.mean()
-    blow=air(band(180,1500,1))*(np.exp(-v/.09)*power[fire]+.06)
-    valves=air(band(1800,6500,1))*(np.exp(-((u-.3)%1)*46)+.8*np.exp(-((u-.55)%1)*46)+.05)
-    belt=np.sin(TAU*p*9+.5*np.sin(TAU*p/4))*(1+.2*np.sin(TAU*p))
-    return ring(bang+.3*gulp+.95*blow+.5*valves+.06*belt,lambda f:band(80,6500,1)(f)*(1+modes((96,3,2.2),(205,4,1.6),(410,4,.8))(f)))
 # ---- Tires -------------------------------------------------------------------------------
 def scatter(seconds,sources,per_second,length=(.03,.11),pitch=(.75,1.4),spread=.7,low=90):
     """Thousands of tiny pieces of real recordings, laid down like stones under a tread."""
@@ -187,11 +150,9 @@ def strike(name):
     # Equal loudness over the first tenth of a second.
     m=x[:int(.1*SR)];return x*min(.9,db(-15)/np.sqrt(np.mean(m**2))/1*abs(x).max())/abs(x).max()
 
-print('turning parts')
 # Skip the random draws formerly used by the electric loops to keep all
-# subsequent seeded combustion, terrain and room assets reproducible.
+# subsequent seeded terrain and room assets reproducible.
 rng.bit_generator.advance(1698023)
-save('thumper',level(thumper()),'96k')
 print('tires')
 stones=[load(O+'dig-1')]+[sosfiltfilt(butter(2,500,'high',fs=SR,output='sos'),load(O+f'ice-{i}')) for i in range(1,5)]+[load(O+'sprinkle-1')]
 leaves=[load(O+f'leaves-{i}') for i in range(1,6)]
@@ -220,7 +181,5 @@ for name,files in hits.items():
         strip+=[x,gap];at+=(len(x)+len(gap))/SR
 save('hits',np.concatenate(strip),'112k',wrap=False)
 (out/'hits.js').write_text('// Written by tools/build-sounds.py: [start, length] in seconds after the marker click.\nexport const hits='+json.dumps(table,separators=(',',':'))+'\n')
-# Added later: its own seed keeps every file above as it was.
-rng=np.random.default_rng(87);save('twostroke',level(twostroke()),'96k')
 print(sum(f.stat().st_size for f in out.iterdir())//1024,'KB')
 spots()

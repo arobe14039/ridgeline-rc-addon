@@ -64,7 +64,10 @@ const {writeFileSync}=require('node:fs')
          re[q]=re[p]-tr;im[q]=im[p]-ti;re[p]+=tr;im[p]+=ti}
        let num=0,den=0
        for(let i=2;i<n/2;i++){const m=Math.hypot(re[i],im[i]);num+=m*i;den+=m}
-       return {rms:Math.sqrt(sum/((b-a)*44100)),peak,centre:num/den*44100/n}
+       // The motor's whine: the clearest note between 550 and 1150 Hz.
+     let note=0,top=0
+     for(let i=Math.round(550*n/44100);i<1150*n/44100;i++){const m=Math.hypot(re[i],im[i]);if(m>top){top=m;note=i*44100/n}}
+     return {rms:Math.sqrt(sum/((b-a)*44100)),peak,centre:num/den*44100/n,note}
      }
      let bin=''
      if(window.keep){const pcm=new Int16Array(d.length*2),r=out.getChannelData(1);d.forEach((v,i)=>{pcm[i*2]=Math.max(-1,Math.min(1,v))*32767;pcm[i*2+1]=Math.max(-1,Math.min(1,r[i]))*32767})
@@ -81,7 +84,7 @@ const {writeFileSync}=require('node:fs')
      writeFileSync(keep+'/'+name+'.wav',Buffer.concat([h,pcm]))}
    assert.ok(r.finite,name+' stays finite');assert.ok(r.all.peak<1,name+' does not clip: '+r.all.peak)
    const db=x=>(20*Math.log10(x+1e-9)).toFixed(1).padStart(6)
-   console.log(name.padEnd(20),'start',db(r.early.rms),'end',db(r.late.rms),'peak',db(r.all.peak),'centre',Math.round(r.early.centre),'to',Math.round(r.late.centre))
+   console.log(name.padEnd(20),'start',db(r.early.rms),'end',db(r.late.rms),'peak',db(r.all.peak),'centre',Math.round(r.early.centre),'to',Math.round(r.late.centre),'note',Math.round(r.early.note),'to',Math.round(r.late.note))
    return r
  }
  const steering=await render('steering',{quiet:true,at:'dirt',script:(s,t)=>{
@@ -98,7 +101,7 @@ const {writeFileSync}=require('node:fs')
  const count=await page.evaluate(()=>fleetSize)
  for(const v of Array.from({length:count},(_,i)=>i).filter(i=>i!==2&&i!==5&&i!==10&&i!==12)){
    const r=await render('launch-'+v,{vehicle:v,script:launch})
-   assert.ok(r.late.rms>.03,'vehicle '+v+' is audible at speed');assert.ok(r.late.centre>r.early.centre*1.08,'vehicle '+v+' rises with speed')
+   assert.ok(r.late.rms>.03,'vehicle '+v+' is audible at speed');assert.ok(r.late.note>r.early.note*1.12,'the whine of vehicle '+v+' rises with speed: '+r.early.note+' to '+r.late.note)
  }
  const coast=(s,t)=>{s.v.z=-6;s.drive=6;s.wheels.forEach(w=>w.slip=.1)}
  const heard={}

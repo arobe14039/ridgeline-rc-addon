@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.178.0
+## 1.180.0
 
 **New toy cars, dinosaurs and a fairytale castle, solid exactly as you see them**
 
@@ -8,6 +8,22 @@
 - The Playroom's castle is now a fairytale castle with slim towers, pointed blue roofs, flags and a balcony. Drive in through the gate, across the yard and out the other side.
 - New T. rex and triceratops, large and small. You can drive right up to their feet, and between the legs of the large T. rex.
 - The Playroom and the Proving Ground now use the Kitchen's traffic cone. The old orange cone is gone.
+
+## 1.179.0
+
+**A real RC car motor**
+
+- Every car, truck, ATV and dirt bike has a new motor sound. It is cut from a recording of a real RC car, with a soft whine that rises a little as you speed up.
+- It gets quieter once you are up to speed, so long stretches at full throttle are easier on the ears.
+- The planes and the helicopter sound the same as before.
+
+## 1.178.0
+
+**Nothing turns to glass in front of the camera any more**, the first step of a round over every model in the game
+
+- Toys, boxes, balls and other things nearer to you than your vehicle stay solid and sharp. They used to be blurred, or full of small holes, so that you saw through them.
+- Leaves and bushes between you and your vehicle fold out of the way as a whole. The dark balls inside the Backyard's bushes are gone.
+- Fixed: a tin can on Red Rock Pass stood buried in steep sand.
 
 ## 1.177.0
 
