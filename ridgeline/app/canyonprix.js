@@ -118,3 +118,6 @@ export const railway={}
  railway.over=[x,z,30];railway.rock=p=>hypot(p[0]-x,p[2]-z)<30
  railway.line=new CatmullRomCurve3([[x+2,22.6,z+30],[x,22.8,z+12],[x,22.8,z-12],[x-1,22.4,z-30],[x-6,20.4,z-47],[x-20,17,z-58],[18,14.6,-71],[-6,13.8,-65],[-25,13.6,-50],[-29,13.4,-28],[-25,13.2,-4],[-14,13.6,16],[6,15.4,29],[30,18.6,35],[x-10,21.6,z+42]].map(p=>new Vector3(...p)),true)
 }
+
+// What wheels throw up: the surface of the road, sand beside it, broken stone in the tunnel.
+layout.surfaceAt=(x,z)=>{const s=layout.near(x,z);if(!s)return 'dust';if(s.p.cut!==undefined)return 'mine';const kind=sectionAt(s.p.distance)[3];return abs(s.off)>s.p.half&&kind!=='timber'?'dust':kind}
