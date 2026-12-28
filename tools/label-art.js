@@ -134,7 +134,7 @@ const wraps=p=>({
  // Drawn straight onto the can: the seam is at the ends, the front twice.
  coffee(c,w,h){c.fillStyle='#17463f';c.fillRect(0,0,w,h);peaks(c,w,h*.9,h*.1,'#0f332e',6,1);for(const y of [.035,.93]){c.fillStyle='#e8a33a';c.fillRect(0,h*y,w,h*.018);c.fillStyle='#f6e7c6';c.fillRect(0,h*(y+.024),w,h*.007)}
    for(const m of [.235,.735]){const x=w*m;c.fillStyle='#f6e7c6';c.beginPath();c.ellipse(x,h*.45,w*.158,h*.35,0,0,7);c.fill();c.fillStyle='#b4452a';c.beginPath();c.ellipse(x,h*.45,w*.15,h*.333,0,0,7);c.fill();clip(c,()=>{c.beginPath();c.ellipse(x,h*.45,w*.15,h*.333,0,0,7)},()=>{glow(c,x,h*.62,w*.14,'#f0a050','#f0a05000');picture(c,p.coffee,x,h*.64,w*.185)});text(c,'Low Range',x,h*.31,h*.17,{font:'italic 700 $px '+SLAB,fill:'#fff6e2',width:w*.2});text(c,'COFFEE',x,h*.44,h*.12,{font:'700 $px '+SLAB,fill:'#ffd27a',width:w*.22,space:.06});text(c,'GROUND  ·  300 g',x,h*.87,h*.045,{font:'700 $px '+SANS,fill:'#f6e7c6',width:w*.2,space:.08})}
-   for(const m of [.485,.985]){maker(c,w*(m>.9?.0:.485)+(m>.9?w*.965:0),h*.2,h*.1,'#17463f','#f6e7c6')}barcode(c,w*.45,h*.6,w*.07,h*.2);words(c,['One spoon','per cup.','One more','for the','driver.'],w*.45,h*.33,h*.045,{fill:'#f6e7c6',width:w*.08});facts(c,w*.935,h*.32,w*.05)}
+   for(const x of [.485,.947])maker(c,w*x,h*.2,h*.085,'#17463f','#f6e7c6');barcode(c,w*.45,h*.6,w*.07,h*.2);words(c,['One spoon','per cup.','One more','for the','driver.'],w*.45,h*.33,h*.045,{fill:'#f6e7c6',width:w*.08});facts(c,w*.935,h*.32,w*.05)}
 })
 // Drawn flat over one side of a toy. Whatever stays empty keeps the scan.
 const decals={

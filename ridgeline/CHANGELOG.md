@@ -1,10 +1,23 @@
 # Changelog
 
-## 9.9.9
+## 1.248.0
 
 **Lighter rooms**
 
 - The rooms around the Kitchen, Playroom and Backyard tracks take fewer steps to draw. On Kitchen Grand Prix every view is 6 to 11 percent lighter, and looks the same.
+
+## 1.247.0
+
+**Races: wheels throw up whatever they drive on.**
+
+- Chalk and flour, clods of dirt, blades of grass, sand, water drops, wood shavings, lint, paper and toy bricks fly from the wheels of every car, to match the floor. More of it in a drift or a boost, and a burst on every landing.
+- An item with nobody near to use it on only turns into a boost in last place. For everybody else it just does what it does. The Mega Magnet, Shrink Zapper and Robot Vacuum wait until there is somebody ahead, and let your other item come first.
+
+## 1.246.0
+
+- The Kitchen has been gone through object by object. 84 things are new models, made by hand in the game's own style: bowls, cups, pots, the kettle, food, tins, jars, toys, tires and more. They hold up from right beside them.
+- Everything fixed in the Kitchen is now solid in exactly the shape you see. You can drive up to a bowl, a can or a plate and touch it, drive in under the curve of a bowl or the handle of a pot, and nothing invisible stops you.
+- The start banner and the doughnut arches moved a little, so that nobody jumps or flies into them now that they are solid. The rubber duck no longer sits on the way out of the sink.
 
 ## 1.245.0
 
