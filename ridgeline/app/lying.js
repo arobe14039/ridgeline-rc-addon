@@ -3,10 +3,12 @@
 // renderer imports: the browser physics, the room server and the tests use it.
 import {desertTops} from './deserttops.js'
 const {abs,sin,cos,ceil,floor,max,min}=Math
-// Branches lie on their side. The scans stand upright.
-export const branchPose=[Math.PI/2+.15,0,.2]
+// How a branch lies flat, as turns about x, y and z. The scans stand upright.
+export const branchPose={branch:[Math.PI/2+.65,0,-1.5],branchB:[Math.PI/2+.1,0,.05]}
 const shapes=Object.fromEntries(Object.entries(desertTops).map(([name,[cols,rows,pitch,x,z,low,high,text]])=>
  [name,{cols,rows,pitch,x,z,low,high,data:Uint8Array.from(atob(text),c=>c.charCodeAt(0))}]))
+// The lowest point of a scan of size 1, in its pose.
+export const lowest=name=>shapes[name]?.low??0
 export const lies=name=>name in shapes
 // Samples on a square net over the course, kept only where something lies.
 const STEP=.2,SIDE=40,HALF=128,WIDE=HALF*2/(STEP*SIDE)
@@ -21,7 +23,7 @@ export function layField(things,ground){
  for(const {scan,x,y,z,s,a=0,rx=0,rz=0} of things){
    const m=shapes[scan];if(!m)continue
    // Branches are baked in their pose; the rest is turned about y, x and z.
-   const flat=scan.startsWith('branch'),cx=flat?1:cos(rx),sx=flat?0:sin(rx),cz=flat?1:cos(rz),sz=flat?0:sin(rz),ca=cos(a),sa=sin(a)
+   const flat=scan in branchPose,cx=flat?1:cos(rx),sx=flat?0:sin(rx),cz=flat?1:cos(rz),sz=flat?0:sin(rz),ca=cos(a),sa=sin(a)
    const at=[]
    for(let j=0;j<m.rows;j++)for(let i=0;i<m.cols;i++){
      const h=m.data[j*m.cols+i],px=(m.x+i*m.pitch)*s,pz=(m.z+j*m.pitch)*s,py=(m.low+h/255*m.high)*s

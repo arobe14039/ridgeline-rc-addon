@@ -7,7 +7,7 @@ import {anchors} from './shared.js'
 import {beside as offTrial} from './stages.js'
 import {rallyGap,rallyHalf,rallyPosts} from './rally.js'
 import {runways,RUNWAY,flights} from './rings.js'
-import {branchPose} from './lying.js'
+import {branchPose,lowest} from './lying.js'
 const {hypot,abs,sin,cos,floor,max,min,PI}=Math
 // How much free ground lies around a spot: washes, climbs, the rally road,
 // trials, winch points, runways and the lap around camp all count.
@@ -37,7 +37,7 @@ const kinds={
 // `level` is how far from the fire the sand is raked flat, at height y.
 export const camp={x:-20.5,z:17,turn:.5,y:.5,level:6}
 const gear=[
- ['fire',0,0,4.6,0,1.9,1.1],['log',.4,4.1,9,PI/2+.12,0,0],['stool',-3.8,-1.7,2.5,.7,.9,2.1],['hat',-3.8,-1.7,1.6,2.1,0,0,2.03],
+ ['fire',0,0,4.6,0,1.9,.9],['log',.4,4.1,9,PI/2+.12,0,0],['stool',-3.8,-1.7,2.5,.7,.9,2.1],['hat',-3.8,-1.7,1.6,2.1,0,0,2.03],
  ['jerrycan',3.9,-3.1,2.5,-.5,.75,2.5],['crate',4.9,-.3,3,-1.35,1.45,1.6],['lamp',4.9,-.3,1.9,.3,0,0,1.27],['barrel',-4.6,2.9,4,1,1.25,4],
  ['oldcan',1.6,2.35,.75,.4,0,0],['oldcan',2.1,2.5,.7,2.4,0,0],['oldcan',-2.3,1.9,.75,4,0,0]
 ]
@@ -53,6 +53,9 @@ export const poles=[[-17,23.5,.17,5.4],[-22.7,24.1,.17,6],[-27,20.5,.17,6.6],[-2
 export const signpost=[-2.2,-9.3,.2,5]
 export const pinwheels=[[7.7,30,.1,3.8],[7.7,40,.1,3.8],[-6,-41,.1,3.8],[-6,-31,.1,3.8],[-11.4,57,.1,3.8],[-11.4,67,.1,3.8]]
 // Beside the timing tent.
+// How deep some of it sits in the sand. The ring of stones is the rim of a bowl,
+// and the scan of a can has its middle at zero.
+const sunk={fire:.52,log:.35,oldcan:-.33}
 const service=[['generator',-10.6,113.2,4,.4,1.35,2.7],['jerrycan',-10.4,110.6,2.4,1.9,.7,2.4],['chest',-4,113.4,3.1,3.0,1.2,2.9],['pump',-5.6,113.9,2.7,.3,.45,2.6],['barrel',-11.6,108.6,4,2,1.2,4]]
 const gates=flights.filter(f=>f.course===0).flatMap(f=>f.gates)
 // Where the planes fly from hoop to hoop. Nothing may reach up into it: who
@@ -89,7 +92,7 @@ export function plan(ground){
    const c=cos(camp.turn),k=sin(camp.turn)
    for(const [scan,u,v,s,a,r,h,up=0] of gear){
      const x=camp.x+u*c+v*k,z=camp.z+v*c-u*k
-     put(scan,x,z,s,a+camp.turn,{y:(up?ground(x,z)+up:foot(x,z,r||s*.3))-(scan==='log'?.35:.05),tint:scan==='barrel'?0x3f918a:undefined})
+     put(scan,x,z,s,a+camp.turn,{y:(up?ground(x,z)+up:foot(x,z,r||s*.3))-(sunk[scan]??.05),tint:scan==='barrel'?0x3f918a:undefined})
      if(r)posts.push([x,z,r,h])
      if(scan==='log')for(let t=-3;t<=3;t++){const w=a+camp.turn;posts.push([x+cos(w)*t*1.15,z-sin(w)*t*1.15,.62,1.5,'low'])}
    }
@@ -110,7 +113,7 @@ export function plan(ground){
    const a=i*2.4,d=spring.r*1.02+.7+rand()*2.6,x=spring.x+cos(a)*d,z=spring.z+sin(a)*d
    if(springGap(x,z)<.35||sin(a-2.4)>.72)continue
    const [name,lo,hi]=pick([['heliophila',2,2.9],['othonna',2.6,3.8],['iceplant',1.7,2.4],['succulentB',1.8,2.6],['scrubA',3.4,4.6],['gazaniaA',2.1,2.8]])
-   put(name,x,z,lo+rand()*(hi-lo),rand()*7,{y:ground(x,z)-.06})
+   put(name,x,z,lo+rand()*(hi-lo),rand()*7,{y:foot(x,z,.35)-.06})
  }
  for(const [a,s] of [[-.5,8.6],[.35,6.8],[-1.5,7.4]]){const x=spring.x+cos(a)*8.6,z=spring.z+sin(a)*8.6;put('quiverB',x,z,s,a*3,{y:foot(x,z,.08*s)-.03*s});posts.push([x,z,.075*s,.6*s]);taken.push([x,z,1.6])}
  // Boulders first: they lie where rock would fall, at the foot of a slope.
@@ -136,12 +139,12 @@ export function plan(ground){
    const a=rand()*7
    if(!inTheWay(x,z,k.r*s,ground(x,z)+k.h*s)&&!steep(x,z,.1*s,.6)){put(name,x,z,s,a,{y:foot(x,z,.1*s)-k.sink*s});posts.push([x,z,k.r*s,k.h*s])}
    taken.push([x,z,1.4]);n++
-   for(let j=0;j<2;j++){const b=rand()*7,d=1.6+rand()*2.4,u=x+cos(b)*d,v=z+sin(b)*d;const name=rand()<.5?'branch':'branchB',s=1.6+rand()*1.2,turn=rand()*7;rand();rand();put(name,u,v,s,turn,{y:ground(u,v)+.12,rx:branchPose[0],rz:branchPose[2]})}
+   for(let j=0;j<2;j++){const b=rand()*7,d=1.6+rand()*2.4,u=x+cos(b)*d,v=z+sin(b)*d;const name=rand()<.5?'branch':'branchB',s=1.6+rand()*1.2,turn=rand()*7;rand();rand();if(!steep(u,v,s*.4,.7))put(name,u,v,s,turn,{y:foot(u,v,s*.3)-(lowest(name)+.09)*s,rx:branchPose[name][0],rz:branchPose[name][2]})}
  }
  function bush(x,z){
    if(offWorld(x,z,9)||roomAt(x,z)<.6||slope(x,z,.6)>.75||!free(x,z,.3))return
    const [name,lo,hi]=pick([['rooibosA',2.6,3.9],['rooibosB',1.8,2.8],['rooibosC',1.1,1.7],['rooibosC',1.1,1.7],['succulentA',1.2,1.9],['succulentB',1.6,2.3],['scrubA',3.6,5],['scrubB',3.6,5.2],['heliophila',1.7,2.5],['othonna',2.8,4.4]])
-   put(name,x,z,lo+rand()*(hi-lo),rand()*7,{y:ground(x,z)-.05})
+   put(name,x,z,lo+rand()*(hi-lo),rand()*7,{y:foot(x,z,.35)-.05})
  }
  // Low plants in loose groups. Bare ground between them reads as desert.
  for(let i=0;i<190;i++){
@@ -152,7 +155,7 @@ export function plan(ground){
  for(let i=0,n=0;i<900&&n<22;i++){
    const [x,z]=area()
    if(roomAt(x,z)<3||!free(x,z,3)||slope(x,z,2)>.4)continue
-   for(let j=0,m=8+floor(rand()*9);j<m;j++){const b=j*2.4,d=Math.sqrt(j)*.95,u=x+cos(b)*d,v=z+sin(b)*d;if(roomAt(u,v)>.6&&free(u,v,.4)){const flower=j%4;put(flower===3?'iceplant':flower?'gazaniaC':'gazaniaA',u,v,flower===3?1.7+rand()*.6:flower?1.3+rand()*.7:2+rand()*.8,rand()*7,{y:ground(u,v)-.05})}}
+   for(let j=0,m=8+floor(rand()*9);j<m;j++){const b=j*2.4,d=Math.sqrt(j)*.95,u=x+cos(b)*d,v=z+sin(b)*d;if(roomAt(u,v)>.6&&free(u,v,.4)){const flower=j%4;put(flower===3?'iceplant':flower?'gazaniaC':'gazaniaA',u,v,flower===3?1.7+rand()*.6:flower?1.3+rand()*.7:2+rand()*.8,rand()*7,{y:foot(u,v,.2)-.05})}}
    taken.push([x,z,2.5]);n++
  }
  // Fallen trees.
@@ -174,7 +177,7 @@ export function plan(ground){
    const [p,q]=at(-1.3,0),[r,s]=at(1.9,.5),[u,v]=at(.4,-2.3),[g,h]=at(-.4,2.2)
    const under=foot(p,q,1.5);put('crate',p,q,3,a,{tint:colorA,y:under-.08});put('crate',p,q,2.6,a+.35,{tint:colorB,y:under+1.24});posts.push([p,q,1.45,2.7])
    put('barrel',r,s,4,a,{tint:drum,y:foot(r,s,1.1)-.05});posts.push([r,s,1.25,4])
-   put('jerrycan',u,v,2.4,a+1.2,{y:foot(u,v,.7)-.05});posts.push([u,v,.72,2.4]);put('oldcan',g,h,.75,a,{y:foot(g,h,.3)-.05})
+   put('jerrycan',u,v,2.4,a+1.2,{y:foot(u,v,.7)-.05});posts.push([u,v,.72,2.4]);put('oldcan',g,h,.75,a,{y:foot(g,h,.3)-sunk.oldcan})
    taken.push([x,z,4.5]);n++
  }
  return {things,posts}

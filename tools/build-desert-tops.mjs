@@ -8,7 +8,7 @@ const app=new URL('../ridgeline/app/',import.meta.url),file=fs.readFileSync(new 
 // How many samples along the longer side.
 const names={log:72,lump:40,block:44,pillars:50,branch:34,branchB:34}
 const lines=Object.entries(names).map(([name,cells])=>{
- const pose=new Matrix4().makeRotationFromEuler(new Euler(...name.startsWith('branch')?branchPose:[0,0,0],'YXZ')),points=[],faces=[]
+ const pose=new Matrix4().makeRotationFromEuler(new Euler(...branchPose[name]??[0,0,0],'YXZ')),points=[],faces=[]
  for(const p of head[name].parts){
    const first=points.length
    for(let i=0;i<p.verts;i++)points.push(new Vector3(...[0,2,4].map(k=>file.readInt16LE(at+p.p+i*6+k)/32000)).applyMatrix4(pose))

@@ -71,7 +71,7 @@ test('fast cars are stopped or lifted by a fallen tree, not thrown about',()=>{
  }
 })
 test('nothing stands in the air',()=>{
- const foot={fire:.42,stool:.36,jerrycan:.29,crate:.45,barrel:.27,oldcan:.38,quiverA:.07,quiverB:.08}
+ const foot={fire:.42,stool:.36,jerrycan:.29,crate:.45,barrel:.27,quiverA:.07,quiverB:.08}
  let stacked=0
  for(const o of wild.things){
    const r=foot[o.scan]*o.s;if(!r)continue
@@ -81,4 +81,14 @@ test('nothing stands in the air',()=>{
  }
  assert.ok(stacked>=5)
  for(let k=0;k<24;k++)for(const r of [1,2.5,4])assert.ok(Math.abs(ground(camp.x+r*cos(k),camp.z+r*sin(k))-camp.y)<.03,'the sand round the fire is level')
+})
+test('the stones round the fire, the branches and the cans rest on the sand',()=>{
+ const ring=wild.things.find(o=>o.scan==='fire'),stones=corners(ring).filter(c=>hypot(c.x-ring.x,c.z-ring.z)>.36*ring.s)
+ for(let k=0;k<12;k++){
+   const under=min(...stones.filter(c=>Math.floor((Math.atan2(c.z-ring.z,c.x-ring.x)+PI)/PI*6)===k).map(c=>c.y-ground(c.x,c.z)))
+   assert.ok(under<.02&&under>-.4,'stones on side '+k+' '+under.toFixed(2))
+ }
+ // Branches touch the sand, also on a slope.
+ for(const o of wild.things.filter(o=>o.scan.startsWith('branch'))){const off=corners(o).map(c=>c.y-ground(c.x,c.z));assert.ok(min(...off)<.02&&max(...off)<.62*o.s+.3,o.scan+' '+max(...off).toFixed(2))}
+ for(const o of wild.things.filter(o=>o.scan==='oldcan')){const low=min(...corners(o).map(c=>c.y));assert.ok(low<ground(o.x,o.z)+.03&&low>ground(o.x,o.z)-.6,'can '+(low-ground(o.x,o.z)).toFixed(2))}
 })
