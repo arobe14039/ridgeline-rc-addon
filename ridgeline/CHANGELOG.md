@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.206.0
+## 1.207.0
 
 **Red Rock Canyon Run comes to life.**
 
@@ -9,6 +9,12 @@
 - An ore train crosses the road at a level crossing with flashing lights. Wait, or squeeze past before it.
 - The last bend runs through a narrow slot canyon of swirling red rock before you burst out into town.
 - Ore tubs ride on a cable over the mine road, and the falls and the trains can be heard as you come near.
+
+## 1.206.0
+
+**New course pictures in the menus.**
+
+- Every course card shows the course as it looks now, larger and sharper, with vehicles designed for Ridgeline RC.
 
 ## 1.205.0
 
