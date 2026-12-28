@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.1
+
+**The Toybox Grand Prix shows its picture.**
+
+- The new Playroom race track had an empty picture in the race lobby.
+
 ## 1.126.1
 
 **A tidier home screen on small phone screens.**
