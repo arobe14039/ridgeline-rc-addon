@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.122.0
+
+**Fairer races, and lighter online ones.**
+
+- The place on screen is right all the time now. It could say 8th while you were 2nd, until you reached the next checkpoint. It is measured along the road, and it takes a real pass to change it.
+- A phone or tablet that stutters as the countdown begins no longer gets its Go! later than everyone else.
+- A full race sends each player about a third less data.
+- The MG Midget, the dirt bike, the Skitter 8 and the Clay Comet are closer to the fastest cars of the Speed Cup.
+- The dirt bike straightens its front wheel in the air, so a landing no longer throws it across the road.
+- Two quick presses in the race lobby both count. The second one could get lost.
+- A computer driver that is stuck on the spot goes back on the road after four seconds.
+
 ## 1.121.1
 
 **A clean finish on The Widowmaker.**

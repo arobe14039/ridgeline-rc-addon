@@ -67,7 +67,7 @@ export function createField({course,laps,bots,level=0}){
    const model=raceTune(tune(vehicles[bot.car],bot.settings)),sim=new (driverOf(model))(height,model)
    const lane=track.path[0].y===undefined?[-1,1,0][i%3]*min(1.1,roadHalf(track)-1.6)*(lone?3.4:1):0
    const car={...bot,sim,lane,side:lane,tracker:new Tracker(track),stunts:createStunts(),effects:createEffects(),kart:createKart(),bend:0,keen:false,flight:false,chance:bot.slot*7919+13,passed:0,time:null,safe:0,
-     delay:.12+.5*(1-bot.skill)*((i*7)%5)/4,stuck:0,off:0,tipped:0,phantom:0,epoch:1,seq:0,last:null,recoveries:0,pace:1}
+     delay:.12+.5*(1-bot.skill)*((i*7)%5)/4,stuck:0,idle:0,best:0,off:0,tipped:0,phantom:0,epoch:1,seq:0,last:null,recoveries:0,pace:1}
    car.kart.set(course,true)
    if(level&&course!==2)car.plans=[0,1].map(way=>way&&!lone?null:plan(track,height,speeds[course]?.[vehicles[bot.car].id]??FLAT,way))
    put(car,grid(track,bot.slot))
@@ -92,7 +92,7 @@ export function createField({course,laps,bots,level=0}){
      while(car.passed&&car.passed%track.gates.length&&car.passed<total-1&&at>=gateAt(track,car.passed))cross(car)
      put(car,roadSpot(track,at))
    }
-   car.stuck=car.off=car.tipped=0;car.phantom=2;car.epoch++;car.recoveries++
+   car.stuck=car.off=car.tipped=car.idle=0;car.best=0;car.phantom=2;car.epoch++;car.recoveries++
  }
  // Units ahead of the best placed player.
  function gap(car){
@@ -163,7 +163,10 @@ export function createField({course,laps,bots,level=0}){
    car.stuck=speed<.6&&!car.effects.lost?car.stuck+STEP:0
    car.tipped=up<.35&&speed<2?car.tipped+STEP:0
    car.off=missed||tracker.off>half+2.5?car.off+STEP:0
-   if(car.stuck>2.2||car.tipped>1.4||car.off>(missed?.6:3))recover(car)
+   // Hopping on the spot against something is no better.
+   const far=progress(track,car.passed,sim.p)*room
+   if(far>car.best+1||car.effects.lost){car.best=max(far,car.best);car.idle=0}else car.idle+=STEP
+   if(car.time===null&&car.idle>4||car.stuck>2.2||car.tipped>1.4||car.off>(missed?.6:3))recover(car)
  }
  const roll=car=>(car.chance=(car.chance*48271+11)%2147483647)/2147483647
  // Turn per unit of road from `a` to `b` units ahead, positive to the left.

@@ -25,7 +25,13 @@ function follow(){
 window.tick=(n=1)=>{for(let i=0;i<n;i++)frame(last+1000/60)}
 window.state=()=>({x:sim.p.x,z:sim.p.z,course,live:racing.live,others:[...others.values()].map(o=>({x:o.proxy.p.x,z:o.proxy.p.z,v:o.proxy.v.length(),paint:o.model.settings[0]}))})
 window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return gl.domElement.toDataURL('image/jpeg',.9)}
-setInterval(()=>tick(window.rush??1),16)`
+setInterval(()=>tick(window.rush??1),16)
+// The place on screen beside the one that the cars on the road show.
+window.spots=[]
+const along=p=>{let best=Infinity,at=0;for(const q of tracks[course].path){const c=Math.hypot(q.x-p.x,q.z-p.z);if(c<best){best=c;at=q.distance}}return at}
+setInterval(()=>{if(!window.compare)return
+ const {length}=tracks[course],me=along(sim.p),ahead=[...others.values()].filter(o=>(along(o.proxy.p)-me+1.5*length)%length-length/2>0).length
+ window.spots.push([+document.getElementById('racePlace').textContent,1+ahead])},250)`
    await r.fulfill({response,body})
  })
  const shot=async name=>{
@@ -54,14 +60,17 @@ setInterval(()=>tick(window.rush??1),16)`
  await shot('bots-grid')
  await page.waitForSelector('.driverTag.cpu:visible b')
  assert.equal(await page.locator('.driverTag.cpu').count(),7)
- // ---- They race while the player waits, then the player follows.
+ // ---- They all set off together, and the player is a little slower.
+ await page.evaluate(()=>{window.autopilot=true})
  await page.waitForFunction(()=>state().live)
  await page.waitForFunction(()=>state().others.filter(o=>o.v>3).length>=6)
- await page.evaluate(()=>window.autopilot=true)
+ await page.evaluate(()=>{window.compare=true})
  await page.waitForTimeout(2500);await shot('bots-start')
  await page.waitForFunction(()=>document.querySelectorAll('#raceOrder li').length===8)
  await page.waitForTimeout(6000);await shot('bots-racing')
- assert.notEqual(await text('#racePlace'),'1','the player is behind')
+ const places=await page.evaluate(()=>{window.compare=false;return window.spots}),right=places.filter(([a,b])=>Math.abs(a-b)<2).length
+ console.log('place on screen right in',right,'of',places.length)
+ assert.ok(places.length>20&&right>places.length*.8,'the place on screen follows the cars')
  // Eight names fit beside the other controls.
  // Also under the longest note.
  const long=await page.addStyleTag({content:'#raceNote{font-size:0;padding:7px 14px}#raceNote::after{content:"Missed a checkpoint. Press R to return.";font-size:16px}'})

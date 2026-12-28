@@ -1,5 +1,7 @@
 import {reconcile,advancePeer,touched,corrections} from './network.js'
 import {createDelay,createPing,stamp} from './clock.js'
+import {createReader} from './wire.js'
+const reader=createReader()
 const network=corrections()
 const quickest=createPing()
 // `truth` is when the car was last where it says it is.
@@ -1004,6 +1006,8 @@ function receive(msg){
  if(Number.isFinite(msg.pong)){const rtt=performance.now()-msg.pong;stats.pong(rtt);networkLead=Math.min(.25,quickest.hear(rtt)/1000);return}
  if(msg.account){account.reload();return}
  if(msg.times){if(!run)times.load();return}
+ if(msg.fits){reader.learn(msg.fits);return}
+ if(Array.isArray(msg))msg=reader.read(msg)
  if(msg.notice){rescue.notify(msg.notice);return}
  if(arrival&&!arrival.here){hold(msg);return}
  if(msg.race){racing.receive(msg.race,id,networkLead,host===id);return}
@@ -2190,7 +2194,7 @@ function frame(now){
    }
    car.p.visible=racing.drives&&!(racing.phantom&&floor(now/110)%2)
    rigs.get(selection).root.visible=car.p.visible
-   if(!arrival)racing.update(uid=>others.get(uid)?.proxy?.p)
+   if(!arrival)racing.update(uid=>uid===id?sim.p:others.get(uid)?.proxy?.p)
  }else{remember();overturned(dt)}
  // From here to restore() every body is where it is at the time of this frame.
  {
