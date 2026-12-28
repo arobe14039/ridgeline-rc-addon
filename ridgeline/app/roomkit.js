@@ -127,7 +127,7 @@ export function roomKit({x0,x1,z0,z1,FLOOR,TOP,wallColor=0x9cb0b2,wallKind=PLAIN
    list.push(g)
  }
  const box=(color,stuff,u,y,w,a,b,c,r=0,rx=0,ry=0,rz=0)=>put(r?new RoundedBoxGeometry(a,b,c,1,min(r,a/2.01,b/2.01,c/2.01)):new T.BoxGeometry(a,b,c),color,stuff,u,y,w,rx,ry,rz)
- const rod=(color,stuff,u,y,w,r,h,rx=0,ry=0,rz=0,top=r)=>put(new T.CylinderGeometry(top,r,h,12),color,stuff,u,y,w,rx,ry,rz)
+ const rod=(color,stuff,u,y,w,r,h,rx=0,ry=0,rz=0,top=r)=>put(new T.CylinderGeometry(top,r,h,max(r,top)>1?28:14),color,stuff,u,y,w,rx,ry,rz)
  const turned=(color,stuff,points,u,y,w,k=20,rx=0,ry=0,rz=0)=>put(new T.LatheGeometry(points.map(p=>new T.Vector2(...p)),k),color,stuff,u,y,w,rx,ry,rz)
  const lamp=(u,y,w,color=0xffb560,strength=1)=>{const p=new T.Vector3(u,y,w).applyMatrix4(wall);lamps.push([p,new T.Color(color).multiplyScalar(strength)])}
  // Where a place on this wall is in the room, for things that move.
@@ -140,14 +140,14 @@ export function roomKit({x0,x1,z0,z1,FLOOR,TOP,wallColor=0x9cb0b2,wallKind=PLAIN
  const cup=(u,y,w,c=pick(crockery),k=1)=>{turned(c,METAL,[[0,0],[1.2*k,0],[1.7*k,.5*k],[1.9*k,3.2*k],[1.7*k,3.2*k],[1.5*k,.8*k],[0,.6*k]],u,y,w,14);put(new T.TorusGeometry(.95*k,.24*k,5,10),c,METAL,u+2.1*k,y+1.8*k,w)}
  const bowl=(u,y,w,c=pick(crockery),k=1)=>turned(c,METAL,[[0,0],[1.6*k,0],[1.8*k,.4*k],[3.4*k,2.2*k],[3.8*k,3.4*k],[3.5*k,3.4*k],[2.8*k,1.9*k],[0,.9*k]],u,y,w,18)
  const plates=(u,y,w,n,c=cream)=>{for(let i=0;i<n;i++)turned(i%3===2?teal:c,METAL,[[0,0],[2,0],[3.9,.6],[4,.85],[2.2,.4],[0,.4]],u,y+i*.55,w,18)}
- const jar=(u,y,w,c,h=6,lid=walnut)=>{turned(c,METAL,[[0,0],[2.1,0],[2.3,.4],[2.3,h*.8],[1.8,h*.92],[1.8,h],[0,h]],u,y,w,16);rod(lid,UPRIGHT,u,y+h+.5,w,2.05,1.2)}
+ const jar=(u,y,w,c,h=6,lid=walnut)=>{turned(c,METAL,[[0,0],[2.1,0],[2.3,.4],[2.3,h*.8],[1.8,h*.92],[1.8,h],[0,h]],u,y,w,28);rod(lid,UPRIGHT,u,y+h+.5,w,2.05,1.2)}
  const spines=[0xa8392b,0x2f6f6a,0xd49a3a,0x3b4f86,0xe5d3ab,0x6b7a33,0x8a4a6b]
  function books(a,b,y,w,h=10){
    for(let u=a;u<b;){const t=1.1+rand()*1.6,k=h*(.72+.28*rand()),lean=rand()<.12?.16:0;box(pick(spines),PLAIN,u+t/2,y+k/2,w,t-.12,k,6.4+rand(),.2,0,0,lean);if(rand()<.4)box(0xe8c86a,PLAIN,u+t/2,y+k*.75,w+3.5+.1,t*.7,.5,.2);u+=t+lean*6}
  }
  // Broad leaves on bent stalks in a clay pot.
  function plant(u,y,w,k=1,{leaves=16,spread=1,color=[0x3f7a35,0x568f3a,0x2f6338]}={}){
-   turned(terracotta,PLAIN,[[0,0],[2.6*k,0],[3.5*k,5*k],[4*k,5*k],[4*k,6.4*k],[3.4*k,6.4*k],[3.2*k,5.4*k],[0,5.4*k]],u,y,w,16)
+   turned(terracotta,PLAIN,[[0,0],[2.6*k,0],[3.5*k,5*k],[4*k,5*k],[4*k,6.4*k],[3.4*k,6.4*k],[3.2*k,5.4*k],[0,5.4*k]],u,y,w,28)
    for(let i=0;i<leaves;i++){
      const a=i*2.4,up=(.35+.65*rand())*8*k,out=(2+rand()*4)*k*spread,g=new T.PlaneGeometry(3.4*k,8*k,2,5),p=g.attributes.position
      for(let j=0;j<p.count;j++){const v=p.getY(j)/(8*k)+.5,x=p.getX(j)*sin(PI*min(1,v*.93+.07))**.8;p.setXYZ(j,x,out*.4+v*7.6*k*.72,-abs(x)*.25+up*sin(v*2.1)*.5*-1+0);p.setXYZ(j,x,5*k+up*sin(v*2.2)*.9,out*.35+v*7.6*k*.8-abs(x)*.2)}
