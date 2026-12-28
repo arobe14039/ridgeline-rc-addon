@@ -82,6 +82,8 @@ window.walls=(smallest,STEP=course>4?.16:.1,LOW=.12,TOP=2.2)=>{
  for(const [k,f,p,h] of stops){
    let gap=99,name=0
    for(const n of [0,1])if(Math.abs(wide[n][k]-f)<.5){const [g,m]=reach[n](k);if(g<gap){gap=g;name=m}}
+   // A slope climbed at many heights: neither level kept is this one.
+   if(gap===99)for(const n of [0,1]){const [g,m]=reach[n](k);if(g<gap){gap=g;name=m}}
    if(gap>smallest){const old=bad.get(k);if(!old||old.gap<gap)bad.set(k,{gap,name,f,h,p})}else good.add(k)
  }
  const cluster=(set,info)=>{
