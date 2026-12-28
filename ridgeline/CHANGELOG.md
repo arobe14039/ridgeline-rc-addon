@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.182.0
+## 1.183.0
 
 **Trucks are twice as fast in free roam.**
 
@@ -9,6 +9,10 @@
 - 4L is as slow as before. Shift down for rocks and ledges.
 - Offroad trials keep their speed, so medal times stay fair. Races have their own speeds.
 - Time trials on the circuits use the new speed. Saved times stay, and trucks can now beat them.
+
+## 1.182.0
+
+- The lifeboat in the Backyard's pool no longer lies before the other pool ramp.
 
 ## 1.181.0
 
