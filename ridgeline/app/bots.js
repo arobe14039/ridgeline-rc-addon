@@ -3,7 +3,7 @@
 import {hazards,hazardAt,nearest} from './hazards.js'
 import {Vector3 as V,Quaternion as Q} from './node_modules/three/build/three.module.js'
 import {STEP,collideRigs,supportOnRigs} from './physics.js'
-import {vehicles} from './models.js'
+import {vehicles,START} from './models.js'
 import {tune} from './tuning.js'
 import {driverOf} from './motorbike.js'
 import {buildWorld} from './world.js'
@@ -235,9 +235,10 @@ export function createField({course,laps,bots,level=0}){
  function dare(car,limit){
    const {sim,kart}=car,pace=hypot(sim.v.x,sim.v.z),style=PLAY[level],top=sim.model.drive.high
    // About to run wide: ease off instead.
-   const t=.55,{path}=track,q=path[(car.tracker.at+round(pace*t*path.length/track.length))%path.length]
+   // A bike has to lean over first, so its rider looks further ahead.
+   const bike=!!sim.model.bike,t=bike?.7:.55,{path}=track,q=path[(car.tracker.at+round(pace*t*path.length/track.length))%path.length]
    const wide=abs(-(sim.p.x+sim.v.x*t-q.x)*q.dz+(sim.p.z+sim.v.z*t-q.z)*q.dx)-roadHalf(track,q)
-   if(wide>.3)limit*=max(.6,.92-.08*wide)
+   if(wide>(bike?-1:.3))limit*=max(.6,.92-.08*max(0,wide))
    let bend=0
    for(let d=2;d<4+pace*1.1;d+=5)bend=max(bend,abs(bendOf(car,d,d+5)))
    // A hairpin tighter than the tightest slide has to be taken slower.
@@ -287,7 +288,7 @@ export function createField({course,laps,bots,level=0}){
      if(gates[id]!==undefined)lead=max(lead??0,progress(track,gates[id],{x,z}))
      if(old&&seq!==undefined&&old.seq===seq)continue
      const key=body[6]+':'+settings,epoch=body[40]
-     const next={model:old?.key===key?old.model:tune(vehicles[body[6]]??vehicles[0],settings),key,seq,p:new V(x,y,z),q:new Q(qx,qy,qz,qw).normalize(),
+     const next={model:old?.key===key?old.model:tune(vehicles[body[6]]??vehicles[START],settings),key,seq,p:new V(x,y,z),q:new Q(qx,qy,qz,qw).normalize(),
        epoch,yaw,v:new V(vx,body[41]??0,vz).clampLength(0,36),omega:new V(0,clamp(turn,-8,8),0),parked:!!parked,age:0,stamp:body[42],delay:old?.delay??createDelay(),fresh:old&&old.epoch!==epoch?2:old?.fresh??0}
      peers.set(id,reconcile(old,next,.03+next.delay(next.stamp,now)))
    }

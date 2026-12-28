@@ -29,7 +29,15 @@ window.look=()=>({on:podium.on,live:racing.live,prize:racing.prize?.best,me:id,e
 window.parts=()=>racing.prize.best.map(uid=>uid===id?car:others.get(uid)).map(o=>{const out=[],see=p=>{for(const c of p.children)if(c!==o.whip&&!c.userData.item){out.push(...c.quaternion.toArray(),c.position.y);see(c)}};see(o.p);return out})
 window.aim=()=>racing.prize.best.map(uid=>uid===id?car:others.get(uid)).flatMap(o=>(o.wheels??[]).map(w=>w.mount.rotation.y))
 // Everybody keeps driving somewhere, out of sight.
-window.roll=n=>{for(let i=0;i<n;i++){for(const w of sim.wheels)w.spin+=.4;sim.steer=.5;sim.v.x+=.5;for(const o of others.values()){o.body[5]=.5;for(let k=41;k<45;k++)o.body[k]=(o.body[k]??0)+.4}tick()}}
+window.roll=n=>{for(let i=0;i<n;i++){for(const w of sim.wheels)w.spin+=.4;sim.steer=.5;sim.v.x+=.5;for(const o of others.values()){const at=(o.body[47]??0)+33;o.body=Array.from({length:Math.max(48,o.body.length)},(_,k)=>o.body[k]??0);o.body[5]=.5;o.body[47]=at;for(let k=41;k<45;k++)o.body[k]+=.4}tick()}}
+// Every vehicle there is, one after the other, as the car of somebody else on the podium.
+window.lineup=()=>fleet.filter(b=>!b.retired).map((base,v)=>{
+ const o=makeRig(scene,tune(base,clean([]))),body=Array(48).fill(0),turned=()=>{const out=[],see=p=>{for(const c of p.children)if(c!==o.whip){out.push(...c.quaternion.toArray(),c.position.y);see(c)}};see(o.p);return out}
+ Object.assign(o,{ready:false,proxy:{parked:false,age:0,p:sim.p,q:sim.q}});let was,most=0
+ for(let i=0;i<60;i++){o.body=body.slice();o.body[5]=.5;o.body[47]=i*33;for(let k=41;k<45;k++)o.body[k]=i*.4
+   if(o.fly)o.fly(sim.p,sim.q,1,0,0);else{const w=easeParts(o,.033);sit(o,o.proxy,w.steer,w.spins,w.lengths,1,.033)}
+   o.ready=true;const now=turned();if(i>1)most=now.reduce((m,x,k)=>Math.max(m,Math.abs(x-was[k])),most);was=now}
+ o.p.removeFromParent();return [base.id,most,!!o.fly]})
 window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return gl.domElement.toDataURL('image/jpeg',.9)}
 setInterval(()=>tick(),30)`
      await r.fulfill({response,body})
@@ -62,6 +70,7 @@ setInterval(()=>tick(),30)`
    // The cars on the podium are parked, whatever they do on the road.
    const was=await page.evaluate(()=>parts());await page.evaluate(()=>roll(40));const now=await page.evaluate(()=>parts())
    now.forEach((rig,i)=>{assert.ok(rig.length>50&&rig.length===was[i].length);rig.forEach((v,k)=>assert.ok(Math.abs(v-was[i][k])<1e-6,'something turns on the podium, place '+(i+1)))})
+   const all=await page.evaluate(()=>lineup());assert.ok(all.length>=17);console.log("still:",all.map(a=>a[0]).join(", "));for(const [id,most] of all)assert.ok(most<1e-6,id+' turns on the podium: '+most)
    const aim=await page.evaluate(()=>aim());assert.equal(aim.length>0,!cup);for(const v of aim)assert.ok(Math.abs(v)<1e-6,'the wheels point straight ahead')
    assert.match(await page.textContent('.rhead h2'),/win the cup|finished/i)
    // Everybody in the race is listed. A busy server takes fewer than eight.

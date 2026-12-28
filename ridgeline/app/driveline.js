@@ -275,118 +275,6 @@ function assemble(model,spec){
  return {names:kit.names,core:kit.build(kit.core),fine:kit.build(kit.fine),links,shafts,dampers,spinners,steering,unit:u}
 }
 
-// ---- Summit: portal axles, four links and a two-speed box, as on a TRX-4 class crawler.
-const stadium=(r,R,h,n=10)=>{
- const p=[]
- for(let i=0;i<=n;i++)p.push([-r*cos(i*PI/n),-r*sin(i*PI/n)])
- for(let i=0;i<=n;i++)p.push([R*cos(i*PI/n),h+R*sin(i*PI/n)])
- return p
-}
-const circle=(x,y,r,n=20)=>Array.from({length:n},(_,i)=>[x+r*cos(i*tau/n),y+r*sin(i*tau/n)])
-const lift=.1
-function portal(kit,bone,side,at){
- const pen=kit.on(bone),fine=kit.on(bone,true)
- // Drop box: the input gear sits on top, the wheel stub below it.
- pen.plate('nylon','x',stadium(.098,.076,lift),[at+side*.012,0,0],.062,.008)
- pen.plate('gearcase','x',stadium(.082,.061,lift),[at-side*.024,0,0],.02,.005)
- pen.rod('steel',[at+side*.03,0,0],[at+side*.09,0,0],.036,.036,16)
- for(const y of [-.03,.03,.07])pen.block('nylon',at-side*.034,y,0,.008,.007,.125)
- for(let i=0;i<8;i++){
-  const a=i*PI/4+PI/8,top=sin(a)>0
-  fine.bolt('steel',[at-side*.034,(top?lift:0)+(top?.068:.089)*sin(a),(top?.068:.089)*cos(a)],[-side,0,0],.0085,.008)
- }
-}
-const summit={
- unit:1,gap:-.012,joint:.03,shaft:.021,shaftTone:'dark',bracket:'nylon',
- axles:[{x:.09,y:lift,output:[.09,-.12,-.19]},{x:.09,y:lift,output:[.09,-.12,.2]}],
- damper:{r:.03,coil:.047,tone:'red',body:.2,x:.43,clear:.16,top:[.4,.335,.1],foot:[.03,.075]},
- steer:{arm:-.155,inboard:.03,y:.045,r:.0125,w:.02,root:.03,tone:'gearcase',rodTone:'steel',horn:[-.15,.075,-1.115],drop:.1},
- axle(kit,bone,{x,pin,end,pin0}){
-  const pen=kit.on(bone),fine=kit.on(bone,true),R=.1
-  const nose=carrier(kit,bone,{x,y:lift,R,pin,tone:'nylon',cover:'gearcase',studs:8})
-  for(const s of [-1,1]){
-   const from=x+s*.075,to=s*(pin0-(end?.02:.045))
-   pen.rod('nylon',[from,lift,0],[x+s*.15,lift,0],.074,.047,18)
-   pen.rod('nylon',[x+s*.14,lift,0],[to,lift,0],.043,.043,18)
-   pen.lathe('nylon',[to-s*.03,lift,0],[s,0,0],[[.043,0],[.062,.002],[.062,.022],[.043,.03]],18)
-   for(const z of [-.034,.034])pen.block('nylon',(x+s*.14+to)/2,lift-.012,z,Math.abs(to-x-s*.14)*.96,.03,.012)
-   // Lower link and truss brackets.
-   for(const k of [-1,1])pen.plate('nylon','x',[[pin*-.035,lift],[pin*.035,lift],[pin*.075,.03],[pin*.045,.012]],[s*.33+k*.021,0,0],.01)
-   if(end)portal(kit,bone,s,s*pin0)
-   else{
-    // C-hub cradling the steering knuckle at the kingpins.
-    for(const y of [-.105,.105])pen.plate('nylon','y',circle(0,0,.036,14),[s*(pin0-.012),lift+y*.86,0],.022,.004)
-    pen.plate('nylon','x',[[-.03,.18],[.03,.18],[.055,.1],[.03,.02],[-.03,.02],[-.055,.1]],[s*(pin0-.05),0,0],.024,.005)
-    for(const y of [.185,.015])pen.block('nylon',s*(pin0-.032),y,0,.05,.018,.055)
-    fine.bolt('steel',[s*(pin0-.012),lift+.101,0],[0,1,0],.013,.012)
-    fine.bolt('steel',[s*(pin0-.012),lift-.101,0],[0,-1,0],.013,.012)
-   }
-  }
-  pen.plate('gearcase','z',[[-.3,.14],[-.24,.142],[-.1,.2],[.17,.215],[.26,.145],[.3,.14],[.3,.125],[-.3,.125]],[0,0,0],.05,.006)
-  for(const bx of [-.2,-.05,.09,.2])fine.bolt('steel',[bx,.15,.025],[0,0,1],.009,.008)
-  return nose
- },
- knuckle(kit,name,side){portal(kit,name,side,0)},
- build(kit,{link,axleZ,model,spin}){
-  const pen=kit.on('chassis'),fine=kit.on('chassis',true)
-  for(const s of [-1,1]){
-   rail(pen,'frame',s*.27,.045,[[-1.4,.05,.08],[-1.16,.06,.08],[-1.06,.13,.055],[-.8,.13,.055],[-.66,.005,.085],[.66,.005,.085],[.8,.13,.055],[1.06,.13,.055],[1.16,.06,.08],[1.4,.05,.08]])
-   for(const end of [-1,1]){
-    // Shock hoops bolted over each axle.
-    pen.hose('frame',.017,[s*.29,.12,end*axleZ-.17],[s*.36,.24,end*axleZ-.13],[s*.4,.345,end*axleZ-.05],[s*.4,.345,end*axleZ+.05],[s*.36,.24,end*axleZ+.13],[s*.29,.12,end*axleZ+.17])
-    pen.rod('steel',[s*.36,.335,end*(axleZ-.1)],[s*.44,.335,end*(axleZ-.1)],.012)
-    pen.block('dark',s*.235,-.02,end*.34,.03,.06,.05)
-    pen.block('dark',s*.235,-.13,end*.2,.018,.09,.05)
-    fine.bolt('steel',[s*.246,-.155,end*.2],[s,0,0],.014,.01)
-    for(const z of [.62,.5,.4,.25,.12])fine.bolt('steel',[s*.293,.005,end*z],[s,0,0],.01,.008)
-   }
-  }
-  for(const z of [-1.32,-.62,.62,1.32])pen.block('frame',0,Math.abs(z)>1?.05:.012,z,.52,.042,.05)
-  // Two-speed gearbox with a dropped passenger-side output.
-  const side=[[-.14,.0],[-.15,-.15],[-.115,-.195],[.125,-.195],[.165,-.155],[.165,-.03],[.11,.07],[-.1,.07]]
-  pen.plate('nylon','x',side,[.03,0,0],.21,.012)
-  for(const x of [-.035,.095])pen.plate('gearcase','x',side.map(([z,y])=>[z*1.06,(y+.06)*1.05-.06]),[x,0,0],.012,.003)
-  for(const s of [-1,1])for(const z of [-.09,-.03,.03,.09])pen.block('nylon',.03+s*.108,-.07,z,.014,.2,.012)
-  for(const x of [-.035,.095])for(const [z,y] of side)fine.bolt('steel',[x+.006,y*.95-.003,z*.96],[1,0,0],.01,.009)
-  for(const k of [-1,1])pen.lathe('gearcase',[.09,-.12,k*.14],[0,0,k],[[.052,0],[.052,.022],[.036,.03],[.036,.052],[.018,.053]],20)
-  // Selector fork and its servo on the frame.
-  pen.rod('steel',[-.05,-.02,.15],[-.05,-.02,.25],.009)
-  pen.block('black',-.19,.02,.27,.075,.07,.13)
-  fine.rod('steel',[-.05,-.02,.25],[-.17,-.02,.3],.006)
-  fine.block('label',-.151,.02,.27,.002,.04,.08)
-  // Exposed pinion and spur on the motor plate.
-  spin('spur',[.0,.045,-.176],'z',2.4);spin('pinion',[-.119,.045,-.176],'z',-10.4)
-  kit.on('spur').gear('nylon',[0,0,0],[0,0,1],.099,44,.02,5).lathe('dark',[0,0,-.02],[0,0,1],[[0,0],[.028,0],[.028,.04],[0,.04]],14)
-  kit.on('pinion').gear('brass',[0,0,0],[0,0,1],.023,11,.026)
-  pen.plate('gearcase','z',[...circle(-.119,.045,.086,18).slice(3,16),[-.02,-.045],[.03,.03],[.02,.075],[-.03,.09]],[0,0,-.203],.014,.003)
-  pen.block('gearcase',-.13,-.055,-.17,.05,.016,.08)
-  motor(kit,[-.119,.045,-.21],[0,0,-1],.079,.27,model.pick?.motor??0)
-  // Skid straps under the gearbox leave the case and yokes in view.
-  for(const z of [-.115,.13]){
-   pen.block('gearcase',0,-.207,z,.4,.016,.052)
-   for(const s of [-1,1])pen.rod('gearcase',[s*.19,-.205,z],[s*.27,-.04,z],.016)
-   for(const x of [-.12,.12])fine.bolt('steel',[x,-.214,z],[0,-1,0],.013,.008)
-  }
-  // Steering servo ahead of the axle, speed controller and receiver.
-  pen.block('black',-.15,.085,-1.2,.09,.1,.14);pen.block('black',-.15,.085,-1.21,.12,.016,.06)
-  pen.block('frame',-.15,.03,-1.21,.2,.014,.16)
-  fine.block('label',-.104,.085,-1.2,.002,.05,.09)
-  pen.block('blue',.2,.075,.42,.1,.06,.17)
-  for(let i=0;i<6;i++)fine.block('gearcase',.2,.112,.35+i*.028,.09,.016,.008)
-  fine.hose('red',.007,[.2,.08,.33],[.12,.09,.26],[.0,.1,.12],[-.08,.12,-.2],[-.1,.13,-.42])
-  fine.hose('rubber',.007,[.18,.08,.33],[.09,.1,.26],[-.03,.11,.12],[-.11,.13,-.2],[-.13,.14,-.42])
-  for(const s of [-1,1]){
-   link('lowF'+s,['chassis',[s*.215,-.165,-.2]],['axle0',[s*.33,.03,.06]],.0145,'gearcase',.012)
-   link('lowR'+s,['chassis',[s*.215,-.165,.2]],['axle1',[s*.33,.03,-.06]],.0145,'gearcase',.012)
-   link('upR'+s,['chassis',[s*.235,-.03,.34]],['axle1',[s*.075,.225,-.01]],.0125,'gearcase')
-  }
-  link('upF',['chassis',[.235,-.03,-.34]],['axle0',[.21,.175,.01]],.0125,'gearcase')
-  link('panhard',['chassis',[.25,.05,-.83]],['axle0',[-.24,.155,.11]],.0125,'gearcase')
-  pen.block('frame',.25,.06,-.83,.03,.09,.04)
-  kit.on('axle0').block('nylon',-.24,.14,.06,.03,.05,.11)
- }
-}
-
 // ---- K10: molded chassis, transverse motor and worm-drive gearbox of the SCX30.
 const k10={
  ends:[-71,80],servo:0,tower:0,joint:1.35,shaft:.95,gap:.6,shaftTone:'black',bracket:'nylon',
@@ -521,7 +409,7 @@ const rubicon={
  ...jeep,ends:[-65,67],drop:2.3,step:23.9,damper:{...jeep.damper,tone:'chrome'},
  paint:{gearcase:'nylon',black:'nylon',steel:'nylon',dark:'nylon',frame:'nylon',label:'lime',blue:'nylon',green:'nylon'}
 }
-const specs={expedition:model=>summit,k10:model=>({...k10,unit:model.mm}),jeep:model=>({...jeep,unit:model.mm}),wrangler:model=>({...rubicon,unit:model.mm})}
+const specs={k10:model=>({...k10,unit:model.mm}),jeep:model=>({...jeep,unit:model.mm}),wrangler:model=>({...rubicon,unit:model.mm})}
 
 const built=new Map()
 const blank=()=>new T.Object3D()

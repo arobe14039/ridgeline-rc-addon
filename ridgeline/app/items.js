@@ -6,6 +6,7 @@ import {LAST,knocks} from './effects.js'
 import {CLOCK} from './clock.js'
 import {hazards,hazardAt,nearest} from './hazards.js'
 import {playHeight} from './playroom.js'
+import {REACHES,wildReach,bodyOf,gapOf,slack} from './strikes.js'
 export {LAST}
 const {hypot,sin,cos,atan2,min,max,abs,PI}=Math
 const clamp=(x,l,h)=>max(l,min(h,x))
@@ -62,11 +63,18 @@ export const cogs=tracks.map((track,course)=>(track?.cogs??lines[course]?.map((d
  const {x,z,y,a}=roadSpot(track,d+i*2.6,side)
  return {x,z,y:course===2?deck({x,z,y}):null,a}
 })).concat(lane(track,'cogs')))
+// How near a car may come to what another one holds behind it.
+export const TRAIL=.7
 const REACH=1.55,COG_REACH=1.35,DROPS=30,DROP_LIFE=60000
-const traps={peel:{radius:1.15,hits:1,effect:'spin'},marbles:{radius:1.9,hits:2,effect:'spin'},cushion:{radius:1.45,hits:2,effect:'toss'}}
+export const traps={peel:{hits:1,effect:'spin'},marbles:{hits:2,effect:'spin'},cushion:{hits:2,effect:'toss'}}
 // A thrown trap is in the air for this long.
-export const THROW=650
-export const trapRadius=kind=>traps[kind].radius
+export const THROW=430
+// How fast things that are fired go, in shares of a car's top speed. A rubber band
+// gets this on top of the car's own speed, or this backward. What hunts somebody has
+// a speed of its own, at least so many times that of its prey.
+export const SHOT={band:1.5,back:1.6,mouse:2.2,vacuum:2.7,chase:1.8}
+// From the middle of a car that drives past it.
+export const trapRadius=kind=>REACHES[kind]+.75
 // Places before a stunt that cannot be done from a standstill. No hits there.
 const stunts=tracks.map(t=>t?.path.flatMap((p,i)=>{const q=t.path[i+1];return q&&hypot(q.x-p.x,q.z-p.z)>2.5?[q.distance]:[]}))
 // The rest after a hit, in ms: longer for each recent one, and forgotten after a while.
@@ -113,6 +121,10 @@ export function createItems({course,pace,level=0,open=true,random=Math.random}){
    return c
  }
  const active=c=>c.p&&!c.car.done
+ // A browser that is awake says itself when its car is touched, see `touch` below.
+ // For it the picture on its own screen counts, not where the server believes it to be.
+ const sees=(c,now)=>c.car.sees>now
+ const space=(c,from,to=from)=>gapOf(c.last,c.p,c.yaw,c.body,from,to)
  const mighty=(c,now)=>has(c,'monster',now)||has(c,'rocket',now)
  const sideOf=c=>{const here=track.path[c.tracker.at];return -(c.p.x-here.x)*here.dz+(c.p.z-here.z)*here.dx}
  // The next item moves up when one is used.
@@ -145,7 +157,7 @@ export function createItems({course,pace,level=0,open=true,random=Math.random}){
  function drop(c,kind,ahead){
    let x,z,y=null,level=c.p.y,a=c.yaw
    if(ahead){
-     const s=roadSpot(track,c.at+pace*.75+hypot(c.vx,c.vz)*.55,clamp(sideOf(c),-4,4))
+     const s=roadSpot(track,c.at+pace*.75+hypot(c.vx,c.vz)*.35,clamp(sideOf(c),-4,4))
      x=s.x;z=s.z;a=s.a;level=null;if(!flat){y=deck(s);level=y+.5}
    }else{const back=2.5;x=c.p.x+back*sin(c.yaw);z=c.p.z+back*cos(c.yaw);if(!flat)y=c.p.y-.5}
    drops.push({id:++serial,kind,x,z,y,level,a,by:c.car,from:ahead?c.car.id:0,born:c.now+(ahead?THROW:0),hits:traps[kind].hits})
@@ -161,7 +173,7 @@ export function createItems({course,pace,level=0,open=true,random=Math.random}){
    if(kind==='magnet')return !inRange(c,target)
    if(kind==='zapper'||kind==='vacuum')return !target
    // A mouse gives up after twelve seconds: can it get there by then?
-   if(kind==='mouse'){const v=target?hypot(target.vx,target.vz):0;return !target||(target.far-c.far)*L/track.gates.length>10*(max(v*1.35,pace*1.5)-v)}
+   if(kind==='mouse'){const v=target?hypot(target.vx,target.vz):0;return !target||(target.far-c.far)*L/track.gates.length>10*(max(v*SHOT.chase,pace*SHOT.mouse)-v)}
    if(kind==='horn')return !others.some(o=>beside(o.p,8))&&!drops.some(d=>beside(d,8))&&!movers.some(m=>!m.prey&&beside(m,13))
    if(kind==='band')return !others.some(o=>abs(gap(o))<pace*2.2)
    // A trap needs somebody behind, or somebody to throw it at.
@@ -211,9 +223,9 @@ export function createItems({course,pace,level=0,open=true,random=Math.random}){
    else if(kind==='band'){
      const w=way<0?-1:1
      movers.push({id:++serial,kind,by:car,x:c.p.x+forward.x*1.9*w,z:c.p.z+forward.z*1.9*w,y:flat?null:c.p.y,level:c.p.y,dx:forward.x*w,dz:forward.z*w,
-       speed:w<0?pace*.9:max(pace*.9,speed)+pace*.7,until:now+3200,own:now+500,bounces:0,tracker:new Tracker(track)})
+       speed:w<0?pace*SHOT.back:max(pace*.9,speed)+pace*SHOT.band,until:now+3200,own:now+500,bounces:0,tracker:new Tracker(track)})
    }else{
-     movers.push({id:++serial,kind,by:car,at:c.at+2.2,side:sideOf(c),speed:max(speed,pace*.7),to:kind==='mouse'?target:null,until:now+(kind==='mouse'?12000:35000),x:c.p.x,z:c.p.z,y:null,a:c.yaw})
+     movers.push({id:++serial,kind,by:car,at:c.at+2.2,side:sideOf(c),speed:max(speed,pace*.7)+pace*.5,to:kind==='mouse'?target:null,until:now+(kind==='mouse'?12000:35000),x:c.p.x,z:c.p.z,y:null,a:c.yaw})
      if(kind==='vacuum')nextRare=now+25000
    }
    return true
@@ -226,9 +238,9 @@ export function createItems({course,pace,level=0,open=true,random=Math.random}){
      const seen=car.look??null
      if(String(seen)!==String(c.look)){c.look=seen;dirty=true}
      if(!s){c.p=c.last=null;continue}
-     c.last=c.p;c.p={x:s[1],y:s[7],z:s[2]};c.yaw=s[3];c.vx=s[5];c.vz=s[6]
+     c.body=bodyOf(s[17]);c.last=c.p;c.p={x:s[1],y:s[7],z:s[2]};c.yaw=s[3];c.vx=s[5];c.vz=s[6]
      // Put back on the road: a moment to get going, and no line drawn to it.
-     if(c.epoch!==null&&c.epoch!==s[52]){c.last=null;c.safe=max(c.safe,now+2500);for(const k of [...knocks,'flat'])if(c.fx[k]){delete c.fx[k];dirty=true}}
+     if(c.epoch!==null&&c.epoch!==s[52]){c.last=null;c.safe=max(c.safe,now+2500);dirty=true;for(const k of [...knocks,'flat'])if(c.fx[k]){delete c.fx[k];dirty=true}}
      c.epoch=s[52];c.last??=c.p
      c.at=c.tracker.find(c.p).distance;c.far=progress(track,car.passed,c.p)
      if(car.done&&(c.item||Object.keys(c.fx).length)){lose(c);c.fx={};dirty=true}
@@ -266,33 +278,40 @@ export function createItems({course,pace,level=0,open=true,random=Math.random}){
    }
    for(const list of [taken,gathered])for(let i=0;i<list.length;i++)if(list[i]&&list[i]<=now){list[i]=0;dirty=true}
  }
+ // A car touched it. Returns true when it is used up.
+ function spring(d,c,now){
+   if(!strike(c,traps[d.kind].effect,d.kind,d.by,now))return false
+   dirty=true;return --d.hits<=0||mighty(c,now)
+ }
  function trapped(order,now){
    for(let i=drops.length-1;i>=0;i--){
-     const d=drops[i],{radius,effect}=traps[d.kind]
+     const d=drops[i]
      let gone=now-d.born>DROP_LIFE
      if(now>=d.born)for(const c of order){
        if(gone)break
+       if(sees(c,now))continue
        // Whoever leaps or does a stunt is above it.
        if(c.look?.[2])continue
-       if(d.level!==null&&abs(c.p.y-d.level)>1.7||c.car===d.by&&now-d.born<900||near(c.last,c.p,d)>radius)continue
-       if(strike(c,effect,d.kind,d.by,now)){dirty=true;gone=--d.hits<=0||mighty(c,now)}
+       if(d.level!==null&&abs(c.p.y-d.level)>1.7||c.car===d.by&&now-d.born<900||space(c,d)>REACHES[d.kind])continue
+       gone=spring(d,c,now)
      }
      if(gone){drops.splice(i,1);dirty=true}
    }
    // What somebody holds behind them is as good as a trap.
    for(const c of order)if(c.trail){
-     const spot={x:c.p.x+2.3*sin(c.yaw),z:c.p.z+2.3*cos(c.yaw)}
-     for(const o of order)if(o!==c&&c.trail&&abs(o.p.y-c.p.y)<1.5&&hypot(o.p.x-spot.x,o.p.z-spot.z)<1.35){
-       const kind=c.item
-       if(strike(o,traps[kind]?.effect??'bump',kind,c.car,now))spend(c,now),dirty=true
-     }
+     const at={x:c.p.x+2.3*sin(c.yaw),z:c.p.z+2.3*cos(c.yaw)}
+     for(const o of order)if(o!==c&&c.trail&&!sees(o,now)&&abs(o.p.y-c.p.y)<1.5&&gapOf(o.p,o.p,o.yaw,o.body,at)<TRAIL)towed(c,o,now)
    }
+ }
+ function towed(c,o,now){
+   const kind=c.item
+   if(strike(o,traps[kind]?.effect??'bump',kind,c.car,now)){spend(c,now);dirty=true}
  }
  // What crosses the road by itself.
  function crossed(order,now){
    for(const h of roaming){
      const at=hazardAt(h,(now-began)/1000,spot)
-     if(at.here)for(const c of order)if(abs(c.p.x-at.x)<9+h.long&&abs(c.p.z-at.z)<9+h.long&&abs(c.p.y-at.y-.5-at.up)<h.high&&near(c.last,c.p,nearest(h,at,c.p.x,c.p.z))<h.radius)strike(c,h.effect,h.kind,null,now)
+     if(at.here)for(const c of order)if(!sees(c,now)&&abs(c.p.x-at.x)<9+h.long&&abs(c.p.z-at.z)<9+h.long&&abs(c.p.y-at.y-.5-at.up)<h.high&&space(c,nearest(h,at,c.p.x,c.p.z))<wildReach(h))strike(c,h.effect,h.kind,null,now)
    }
  }
  // Something held behind the car takes a hit that comes from there.
@@ -304,9 +323,44 @@ export function createItems({course,pace,level=0,open=true,random=Math.random}){
  }
  // Something on the road in the way of a mouse or a rubber band.
  function snag(m,now){
-   const i=drops.findIndex(d=>now-d.born>300&&hypot(d.x-m.x,d.z-m.z)<1&&(flat||abs(m.level-d.level)<1.7))
+   const i=drops.findIndex(d=>now-d.born>300&&near(m.was,m,d)<1&&(flat||abs(m.level-d.level)<1.7))
    if(i<0)return false
    drops.splice(i,1);dirty=true;say('snag',m.id);return true
+ }
+ // It reached a car. Returns false when that is the end of it.
+ function meet(m,c,order,now){
+   if(m.kind!=='vacuum'&&guarded(c,m,now))return false
+   if(!strike(c,{vacuum:'held',mouse:'spin',band:'bump'}[m.kind],m.kind,m.by,now))return true
+   if(m.kind!=='vacuum'||!has(c,'held',now))return false
+   m.prey=c;c.safe=now+4000
+   // Anybody beside the leader is blown aside.
+   for(const o of order)if(o!==c&&hypot(o.p.x-c.p.x,o.p.z-c.p.z)<4.5)strike(o,'spin','vacuum',m.by,now)
+   return true
+ }
+ // The browser of `car` saw it being touched, by a trap, by something that moves, by what
+ // crosses the road or by what another car holds behind it.
+ function touch(car,what,id,now){
+   const c=cars.get(car)
+   if(!c||!active(c)||now<c.safe)return false
+   const speed=hypot(c.vx,c.vz),far=(o,v=0)=>hypot(o.x-c.p.x,o.z-c.p.z)>slack(speed,v)
+   if(what==='drop'){
+     const i=drops.findIndex(d=>d.id===id),d=drops[i]
+     if(!d||now<d.born-150||c.car===d.by&&now-d.born<700||far(d))return false
+     if(spring(d,c,now))drops.splice(i,1)
+   }else if(what==='mover'){
+     const i=movers.findIndex(m=>m.id===id),m=movers[i]
+     if(!m||m.prey||m.by===car&&(m.kind!=='band'||now<m.own-150)||far(m,m.speed)||m.kind==='vacuum'&&m.hunts!==car.id)return false
+     if(!meet(m,c,[...cars.values()].filter(active),now)){say('gone',m.id);movers.splice(i,1)}
+   }else if(what==='wild'){
+     const h=roaming.find(h=>h.id===id)
+     if(!h||began===null||far(nearest(h,hazardAt(h,(now-began)/1000,spot),c.p.x,c.p.z),h.pace??10))return false
+     strike(c,h.effect,h.kind,null,now)
+   }else if(what==='trail'){
+     const o=[...cars.values()].find(o=>o.car.id===id)
+     if(!o||o===c||!active(o)||!o.trail||far(o.p))return false
+     towed(o,c,now)
+   }else return false
+   dirty=true;return true
  }
  function roll(m,order,now,dt){
    if(now>m.until)return false
@@ -331,7 +385,7 @@ export function createItems({course,pace,level=0,open=true,random=Math.random}){
        if(++m.bounces>9)return false
      }
      m.a=atan2(-m.dx,-m.dz)
-     for(const c of order)if((c.car!==m.by||now>m.own)&&abs(c.p.y-(flat?c.p.y:m.level))<1.7&&near(m.was,m,c.p)<1.3&&(guarded(c,m,now)||strike(c,'bump','band',m.by,now)))return false
+     for(const c of order)if(!sees(c,now)&&(c.car!==m.by||now>m.own)&&abs(c.p.y-(flat?c.p.y:m.level))<1.7&&space(c,m.was,m)<REACHES.band&&!meet(m,c,order,now))return false
      return !snag(m,now)
    }
    if(m.prey){
@@ -349,26 +403,18 @@ export function createItems({course,pace,level=0,open=true,random=Math.random}){
    // Just past somebody: let them catch up. Anyone else is ahead, however far.
    let gap=target?((target.at-m.at)%L+L)%L:Infinity
    if(gap>L-pace*1.6&&target)gap-=L
-   const wanted=gap<0?pace*.25:max(target?hypot(target.vx,target.vz)*1.35:0,pace*(m.kind==='vacuum'?2:1.5))
-   m.speed+=clamp(wanted-m.speed,-pace*4*dt,pace*2.5*dt)
+   const wanted=gap<0?pace*.25:max(target?hypot(target.vx,target.vz)*SHOT.chase:0,pace*SHOT[m.kind])
+   m.speed+=clamp(wanted-m.speed,-pace*5*dt,pace*5*dt)
    m.at=(m.at+m.speed*dt)%L
    const goal=target&&gap<pace*.7&&!track.layout?.islands.some(([from,to])=>m.at>from-30&&m.at<to)?sideOf(target):aside(track,m.at,0,1)
-   m.side+=clamp(goal-m.side,-8*dt,8*dt)
+   m.side+=clamp(goal-m.side,-14*dt,14*dt)
    const {x,z,y,a}=roadSpot(track,m.at,m.side)
    Object.assign(m,{x,z,y:flat?null:deck({x,z,y}),level:y-.5,a})
    for(const c of order){
      if(c.car===m.by||m.kind==='vacuum'&&c!==target||!flat&&abs(c.p.y-m.level)>1.9)continue
-     if(near(m.was,m,c.p)>1.4)continue
-     if(m.kind==='mouse'&&guarded(c,m,now))return false
-     if(strike(c,m.kind==='vacuum'?'held':'spin',m.kind,m.by,now)){
-       if(m.kind==='vacuum'&&has(c,'held',now)){
-         m.prey=c;c.safe=now+4000
-         // Anybody beside the leader is blown aside.
-         for(const o of order)if(o!==c&&hypot(o.p.x-c.p.x,o.p.z-c.p.z)<4.5)strike(o,'spin','vacuum',m.by,now)
-         return true
-       }
-       return false
-     }
+     if(sees(c,now)||space(c,m.was,m)>REACHES[m.kind])continue
+     if(!meet(m,c,order,now))return false
+     if(m.prey)return true
    }
    return m.kind==='vacuum'||!snag(m,now)
  }
@@ -396,8 +442,8 @@ export function createItems({course,pace,level=0,open=true,random=Math.random}){
      for(const o of order){
        if(o===c||mighty(o,now)||abs(o.p.y-c.p.y)>1.8)continue
        const d=hypot(o.p.x-c.p.x,o.p.z-c.p.z)
-       if(big&&d<2.8)strike(o,'flat','monster',c.car,now)
-       else if(fast&&d<2.6)strike(o,'spin','rocket',c.car,now)
+       if(big&&d<4&&gapOf(o.last,o.p,o.yaw,o.body,c.last,c.p)<1.6)strike(o,'flat','monster',c.car,now)
+       else if(fast&&d<4&&gapOf(o.last,o.p,o.yaw,o.body,c.last,c.p)<1.4)strike(o,'spin','rocket',c.car,now)
        else if(!small&&d<1.9&&has(o,'tiny',now)&&!has(o,'flat',now)&&!busy(c,now)&&hypot(c.vx,c.vz)>pace*.35)strike(o,'flat','squash',c.car,now)
      }
    }
@@ -436,7 +482,7 @@ export function createItems({course,pace,level=0,open=true,random=Math.random}){
      else c.plan=now+700
    }
  }
- return {use,hold,
+ return {use,hold,touch,
    // `list`: the cars in the race. Call it about thirty times a second.
    step(list,now,dt){
      if(began===null){began=now;dirty=true}
@@ -454,16 +500,16 @@ export function createItems({course,pace,level=0,open=true,random=Math.random}){
      if(full){
        out.gone=gone(taken);out.cogs=gone(gathered)
        if(roaming.length)out.roam=[Math.round(now-(began??now)),+(began!==null)]
-       out.drops=drops.map(d=>[d.id,d.kind,d.x,d.y,d.z,d.a,d.from].map(short))
-       out.cars=Object.fromEntries([...cars.values()].filter(c=>c.item||c.cogs||c.look?.some(Boolean)||Object.keys(c.fx).length).map(c=>[c.car.id,{
+       out.drops=drops.map(d=>[d.id,d.kind,d.x,d.y,d.z,d.a,d.from,d.by.id].map(short))
+       out.cars=Object.fromEntries([...cars.values()].filter(c=>c.item||c.cogs||c.look?.some(Boolean)||c.safe>now||Object.keys(c.fx).length).map(c=>[c.car.id,{
          ...c.item&&{item:c.item,uses:c.uses,wait:max(0,Math.round(c.ready-now))},
          ...c.spare&&{spare:c.spare,open:max(0,Math.round(c.spareReady-now))},
          ...c.trail&&{trail:true},...c.cogs&&{cogs:c.cogs},...c.look?.some(Boolean)&&{look:c.look},
-         ...c.fx.pull&&{to:c.to.car.id},
+         ...c.fx.pull&&{to:c.to.car.id},...c.safe>now&&c.safe<Infinity&&{rest:Math.round(c.safe-now)},
          fx:Object.fromEntries(Object.entries(c.fx).map(([k,t])=>[k,Math.max(1,Math.round(t-now))]))}]))
      }
      // `at` tells the browsers how old the news is.
-     if(full||moving||movers.length)out.at=now%CLOCK,out.movers=movers.map(m=>[m.id,m.kind,m.x,m.y,m.z,m.a??0,m.prey?m.prey.car.id:-(m.hunts??0)].map(short))
+     if(full||moving||movers.length)out.at=now%CLOCK,out.movers=movers.map(m=>[m.id,m.kind,m.x,m.y,m.z,m.a??0,m.prey?m.prey.car.id:-(m.hunts??0),m.by.id].map(short))
      if(news.length&&!all)out.news=news.splice(0)
      if(!all){moving=movers.length>0;dirty=false}
      return Object.keys(out).length?out:null

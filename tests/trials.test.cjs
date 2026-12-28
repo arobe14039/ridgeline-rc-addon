@@ -85,7 +85,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  await page.evaluate(()=>window.autopilot=false)
  await page.click('#menu')
  await page.click('[data-tab=vehicle]')
- await page.getByRole('button',{name:/Summit 01/}).click()
+ await page.getByRole('button',{name:/Tall Order/}).click()
  assert.equal(await text('trialBest'),'NO BEST YET')
  await page.evaluate(()=>tick(2))
  await page.click('#trialExit')

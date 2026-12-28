@@ -1,5 +1,6 @@
 // Playroom Speedway renderer: the room, its furniture and the stunt track.
 // Every solid shape here mirrors a collider in playroom.js.
+import {indexed} from './indexed.js'
 import {follow,windows} from './lighting.js'
 import {picture as load} from './pictures.js'
 import {grain,planks,pools} from './surface.js'
@@ -11,39 +12,43 @@ import {mote} from './weather.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
-import {track,marks,jumps,loop,lane,rail,deck,bedTop,roomWidth,roomDepth,wallHeight,bed,chest,shelf,desk,beanBag,board,boardHalf,boardRise,
+import {ways,WAY,inWay,railHeight,track,marks,jumps,loop,lane,rail,deck,bedTop,roomWidth,roomDepth,wallHeight,bed,chest,shelf,desk,beanBag,board,boardHalf,boardRise,
  blanket,blanketHeight,pillow,headboard,cartonJumps,giants,storybooks,playHeight,playItems} from './playroom.js'
 import {stock} from './toys.js'
 import {playthings} from './playthingscape.js'
 import {playSounds} from './playthings.js'
 import {floorPiano} from './pianoscape.js'
+import {loose as gameToys,doorway} from './gamesroom.js'
+import {gamesRoom} from './gamescape.js'
 import {debris,legs,archHeights,archShift,boosters,trainAt} from './props.js'
 import {drawDebris} from './debris.js'
 import {dressTrials} from './stagescape.js'
 import {byCourse} from './stages.js'
 const {sin,cos,PI,abs,max,min,hypot,atan,atan2}=Math
 export function* playroomSteps(){
- const scene=new T.Scene()
+ // `scene` holds what stays in this room, and is drawn only while the camera can see
+ // into it. Light, trials and whatever can be pushed next door go into the world.
+ const world=new T.Scene(),scene=new T.Group();world.add(scene)
  const image=file=>load(file,{repeat:false})
- scene.background=new T.Color(0x3a2c30)
- scene.fog=new T.FogExp2(0xb98f86,.0012)
+ world.background=new T.Color(0x3a2c30)
+ world.fog=new T.FogExp2(0xb98f86,.0012)
  const pano=image('kitchen.jpg')
  pano.mapping=T.EquirectangularReflectionMapping
  // The photo is only seen in reflections. The room itself is built.
- scene.environment=pano
- scene.environmentRotation.y=1.9
- scene.environmentIntensity=.42
- scene.userData.studio={pano,panels:[[2.7,.7,8,5,0xfff0d4,7],[-1,.9,2,9,0xcfe4ff,4],[.6,1.35,3,3,0xfff4e2,4]]}
+ world.environment=pano
+ world.environmentRotation.y=1.9
+ world.environmentIntensity=.42
+ world.userData.studio={pano,panels:[[2.7,.7,8,5,0xfff0d4,7],[-1,.9,2,9,0xcfe4ff,4],[.6,1.35,3,3,0xfff4e2,4]]}
  // Late sun through the north windows, violet shade.
  const sun=new T.DirectionalLight(0xffc07c,5.5)
  sun.castShadow=true
  sun.shadow.mapSize.set(3072,3072)
  Object.assign(sun.shadow.camera,{left:-30,right:30,bottom:-30,top:30,near:.5,far:120})
  sun.shadow.bias=-.0004;sun.shadow.normalBias=.045;sun.shadow.radius=2
- scene.add(sun,sun.target,new T.HemisphereLight(0x99a2ee,0xc08a55,.85))
+ world.add(sun,sun.target,new T.HemisphereLight(0x99a2ee,0xc08a55,.85))
  windows(scene,{width:300,depth:300,height:29,pane:[23,31],wall:14})
  const fill=new T.DirectionalLight(0xa9b4ff,.4)
- fill.position.set(-12,14,16);scene.add(fill)
+ fill.position.set(-12,14,16);world.add(fill)
  let seed=77
  const rand=()=>(seed=seed*16807%2147483647)/2147483647
  function paint(w,h,draw){
@@ -60,7 +65,7 @@ export function* playroomSteps(){
  let target=null
  function part(index){
    const group=new T.Group(),item=playItems[index]
-   scene.add(group)
+   world.add(group)
    group.position.set(item.x,item.y,item.z)
    group.updateMatrix()
    group.userData.inverse=group.matrix.clone().invert()
@@ -85,7 +90,7 @@ export function* playroomSteps(){
      return
    }
    if(!batches.has(m))batches.set(m,[])
-   batches.get(m).push(g.index?g.toNonIndexed():g)
+   batches.get(m).push(indexed(g))
  }
  const euler=new T.Euler(),matrix=new T.Matrix4()
  function add(g,m,x,y,z,rx=0,ry=0,rz=0){
@@ -115,7 +120,7 @@ export function* playroomSteps(){
    const floor=new T.Mesh(g,oak);floor.receiveShadow=true;scene.add(floor)
  }
  let placed;const larder=openLarder(scene,blob,new Promise(done=>{placed=done}),'toys')
- const room=nursery(scene)
+ const room=nursery(scene,{door:[doorway.z0,doorway.z1,doorway.high]})
  for(const [id,x,y,z,turn,k,tilt] of room.tops)larder.stand(id,x,y,z,turn,[k,k,k],tilt)
  {
    // String lights round the room, under the ceiling.
@@ -250,7 +255,7 @@ export function* playroomSteps(){
      p.setXYZ(i,x*k*low*beanBag.r,(y*k-.05*Math.exp(-(x*x+z*z)*14))*beanBag.h,z*k*low*beanBag.r)
    }
    sack.computeVertexNormals();add(sack,mat(0xe0a02e,{roughness:.95}),beanBag.x,0,beanBag.z)
-   turnedOn(coral,[[0,.5],[.9,.42],[1.1,.1],[1.1,-.3]],beanBag.x,beanBag.h-.42,beanBag.z)
+   turnedOn(coral,[[1.1,-.3],[1.1,.1],[.9,.42],[0,.5]],beanBag.x,beanBag.h-.42,beanBag.z)
    for(let i=0;i<8;i++){const a=(i+.0)*PI/4,pts=[];for(let j=1;j<=12;j++){const t=PI/2*j/12;pts.push(new T.Vector3(beanBag.x+cos(a)*sin(t)*beanBag.r*.965,cos(t)*beanBag.h*.965+.02,beanBag.z+sin(a)*sin(t)*beanBag.r*.965))}put(new T.TubeGeometry(new T.CatmullRomCurve3(pts),20,.13,6),coral)}
  }
  shade(beanBag.x,beanBag.z,beanBag.r*2.7,beanBag.r*2.7)
@@ -279,14 +284,22 @@ export function* playroomSteps(){
  for(const sx of [-1,1]){
    const x=board.x+sx*8.6
    // A truck: plate, rubber cushion and kingpin over a hanger that tapers to its axle.
-   box(steel,x,1.9,board.z,1.86,.16,3.4,.06);turnedOn(cap,[[0,0],[.44,0],[.5,.08],[.5,.2],[.44,.28],[0,.28]],x,1.56,board.z,26);turnedOn(steel,[[0,0],[.2,0],[.2,.14],[0,.16]],x,.62,board.z,6)
-   turnedOn(steel,[[0,-2.8],[.26,-2.8],[.3,-2.6],[.34,-1],[.62,-.5],[.66,0],[.62,.5],[.34,1],[.3,2.6],[.26,2.8],[0,2.8]],x,1.15,board.z,24,PI/2)
-   for(const u of [-.68,.68])for(const v of [-1.35,1.35])turnedOn(steel,[[0,0],[.12,0],[.12,-.05],[0,-.07]],x+u,1.82,board.z+v,10)
+   box(steel,x,1.9,board.z,1.86,.16,3.4,.06);turnedOn(cap,[[0,0],[.44,0],[.5,.08],[.5,.2],[.44,.28],[0,.28]],x,1.56,board.z,26);turnedOn(steel,[[0,0],[.2,0],[.2,.16],[0,.16]],x,.18,board.z,6)
+   turnedOn(steel,[[0,-2.8],[.26,-2.8],[.3,-2.6],[.34,-1],[.62,-.5],[.66,0],[.62,.5],[.34,1],[.3,2.6],[.26,2.8],[0,2.8]],x,.95,board.z,24,PI/2)
+   for(const u of [-.68,.68])for(const v of [-1.35,1.35])turnedOn(steel,[[0,-.07],[.12,-.05],[.12,0],[0,0]],x+u,1.82,board.z+v,10)
    for(const sz of [-1,1]){
      const z=board.z+sz*3.3,out=sz*PI/2
-     // Wheels with round shoulders, a hub, a bearing and the nut.
-     turnedOn(urethane,[[.42,-.42],[.6,-.55],[.78,-.55],[.9,-.45],[.95,-.28],[.95,.28],[.9,.45],[.78,.55],[.6,.55],[.42,.42]],x,.95,z,44,out)
-     turnedOn(cap,[[.2,.3],[.44,.34],[.44,.43],[.36,.46]],x,.95,z,32,out);turnedOn(steel,[[0,.44],[.2,.44],[.22,.36],[.22,-.44],[0,-.44]],x,.95,z,26,out);turnedOn(steel,[[0,.56],[.12,.56],[.13,.44]],x,.95,z,6,out)
+     // A wheel with round shoulders on a solid core, and a ball bearing in each
+     // face of it: outer race, balls, inner race. The axle runs right through.
+     turnedOn(urethane,[[.44,-.42],[.6,-.55],[.78,-.55],[.9,-.45],[.95,-.28],[.95,.28],[.9,.45],[.78,.55],[.6,.55],[.44,.42]],x,.95,z,44,out)
+     turnedOn(cap,[[0,-.32],[.46,-.32],[.46,.32],[0,.32]],x,.95,z,36,out)
+     for(const face of [out,-out]){
+       turnedOn(cap,[[.46,.44],[.4,.45],[.385,.43],[.385,.3]],x,.95,z,36,face)
+       turnedOn(steel,[[.385,.3],[.385,.43],[.37,.45],[.31,.45],[.295,.43],[.295,.3]],x,.95,z,36,face)
+       turnedOn(steel,[[.2,.3],[.2,.43],[.185,.45],[.1,.45]],x,.95,z,30,face)
+       for(let i=0;i<8;i++){const a=i*PI/4;add(new T.SphereGeometry(.056,12,8),steel,x+cos(a)*.247,.95+sin(a)*.247,z+Math.sign(face)*.385)}
+     }
+     turnedOn(steel,[[0,.44],[.17,.44],[.17,.49],[0,.49]],x,.95,z,26,out);turnedOn(steel,[[0,.49],[.155,.49],[.155,.6],[.12,.63],[0,.63]],x,.95,z,6,out);turnedOn(steel,[[0,-.6],[.1,-.6],[.1,.7],[.08,.73],[0,.73]],x,.95,z,20,out)
    }
  }
  const ruler=mat(0xffffff,{map:paint(512,128,(c,w,h)=>{
@@ -341,9 +354,9 @@ export function* playroomSteps(){
      const q=points[min(points.length-1,i+1)],o=points[max(0,i-1)]
      const dx=q.x-o.x,dz=q.z-o.z,span=hypot(dx,dz)
      if(i)travelled+=hypot(p.x-o.x,p.z-o.z)
-     const tall=.34+max(0,abs(p.bank)-.25)*3
+     const open=p.y<1&&inWay(p.x,p.z)
      return {c:new T.Vector3(p.x,p.y,p.z),a:new T.Vector3(-dz/span,p.bank,dx/span),b:up,half:p.half,
-       wallL:p.bank<0?tall:.34,wallR:p.bank>0?tall:.34,v:travelled/6,
+       open,wallL:open?0:railHeight(p.bank,-1),wallR:open?0:railHeight(p.bank,1),v:travelled/6,
        dx:dx/span,dz:dz/span,slope:(q.y-o.y)/span,bank:p.bank,boost:p.boost,travelled}
    })
  })
@@ -364,7 +377,7 @@ export function* playroomSteps(){
      // Blue joiners clip round the channel from below.
      if(i%24===12||i===0||i===list.length-1){
        mount(new T.BoxGeometry(1.1,.1,2*K+.3),joiner,f,0,-deck-.04)
-       for(const s of [-1,1])mount(new RoundedBoxGeometry(1.1,deck+.5,.16,1,.04),joiner,f,s*(K+.07),.16-deck/2)
+       if(!f.open)for(const s of [-1,1])mount(new RoundedBoxGeometry(1.1,deck+.5,.16,1,.04),joiner,f,s*(K+.07),.16-deck/2)
      }
      if(i%10!==5)continue
      // Trestles wherever the deck leaves the ground, unless another deck is below.
@@ -374,6 +387,21 @@ export function* playroomSteps(){
        box(joiner,x,ground+.08,z,1.3,.16,1.3,.05)
      }
      if(brace.length)mount(new T.BoxGeometry(.6,.3,2*K+1.3),strut,f,0,-deck-.15)
+   }
+ }
+ // Gates in the rails: a ramp up to the deck on either side, arrows on it, and
+ // a post with a pennant at each end of the rails.
+ for(const g of ways){
+   const f={c:new T.Vector3(g.x,deck,g.z),dx:g.dx,dz:g.dz,slope:0,bank:0},K=lane/2+rail,lean=atan(deck/WAY.ramp)
+   for(const s of [-1,1]){
+     const wedge=new T.ExtrudeGeometry(new T.Shape([new T.Vector2(0,-deck),new T.Vector2(WAY.ramp,-deck),new T.Vector2(0,0)]),{depth:g.half*2,bevelEnabled:false}).translate(0,0,-g.half)
+     mount(wedge.rotateY(-s*PI/2),joiner,f,s*K)
+     for(const at of [-2.2,0,2.2])for(const e of [-1,1])mount(new T.BoxGeometry(.24,.02,.95).rotateY(e*.75).translate(e*.3,0,0).rotateX(s*lean),yellow,f,s*(K+WAY.ramp*.5),.012-deck/2,at)
+     for(const e of [-1,1]){
+       const at=e*(g.half+.2),lat=s*(lane/2+rail/2)
+       mount(new T.LatheGeometry([[0,0],[.1,0],[.1,2],[.07,2.04],[.07,2.1],[.15,2.18],[.17,2.28],[.13,2.4],[0,2.44]].map(p=>new T.Vector2(...p)),20),cream,f,lat,0,at)
+       mount(new T.ExtrudeGeometry(new T.Shape([new T.Vector2(0,1.94),new T.Vector2(1,1.62),new T.Vector2(0,1.3)]),{depth:.04,bevelEnabled:false}).rotateY(e>0?0:PI).translate(e*.09,0,e>0?-.02:.02),[teal,mustard][(e>0)^(s>0)?1:0],f,lat,0,at)
+     }
    }
  }
  // The loop: same channel wrapped round the rail path.
@@ -504,12 +532,14 @@ export function* playroomSteps(){
  yield
 // Parked cars are scans; the rest is drawn here.
  const garage=[['carred',1.64],['police',1.43],['caryellow',1.74],['cargreen',1.67],['taxi',1.43],['bus',.91]]
- const drawn=drawDebris(scene,debris[2].filter(o=>o.kind!=='car'),spec=>piece(()=>models[spec.kind](spec)))
- const parked=larder.loose(debris[2].filter(o=>o.kind==='car').map(spec=>{
+ const own=debris[2].slice(0,-gameToys.length),drawn=drawDebris(world,own.filter(o=>o.kind!=='car'),spec=>piece(()=>models[spec.kind](spec)))
+ const fixed=scene.children.length
+ const parked=larder.loose(own.filter(o=>o.kind==='car').map(spec=>{
    const [id,k]=garage[spec.tint]
    return {...spec,id,lift:0,wide:1,place:new T.Matrix4().makeRotationY(PI/2).scale(new T.Vector3(k,k,k))}
  }),playHeight)
- const line=[parked.values(),drawn.values()],props=debris[2].map(spec=>line[spec.kind==='car'?0:1].next().value)
+ world.add(...scene.children.slice(fixed))
+ const line=[parked.values(),drawn.values()],props=own.map(spec=>line[spec.kind==='car'?0:1].next().value)
  for(const [id,x,z,turn,k,w,d] of giants)if(k){larder.stand(id,x,0,z,turn,[k,k,k]);shade(x,z,(w+1)*2,((d||w)+1)*2)}
  yield
  const play=playthings({...kit,timber,honey,walnut,larder}),keys=floorPiano({...kit,walnut})
@@ -531,7 +561,6 @@ export function* playroomSteps(){
  // Two wooden planes on strings under the ceiling, always circling.
  const flyers=[['woodplane',34,46,17,56,3.2],['redplane',-14,-88,19,54,1.1]].map(([id,x,z,r,y,k])=>{const o=larder.model(id,new T.Matrix4().makeScale(k,k,k));scene.add(o);return [o,x,z,r,y]})
  const train=[0,1,2].map(()=>({x:0,z:0,r:.85,y0:-.3,y1:1.9}))
- placed()
  for(const [m,parts] of batches){
    yield
    const item=new T.Mesh(mergeGeometries(parts),m)
@@ -539,19 +568,31 @@ export function* playroomSteps(){
    if(m===blob)item.renderOrder=1
    scene.add(item)
  }
+ const games=yield* gamesRoom(world,{blob,larder})
+ placed()
+ props.push(...games.props.items)
  const dust=new T.BufferGeometry()
  dust.setAttribute('position',new T.Float32BufferAttribute(Array.from({length:1500},()=>[(rand()-.5)*roomWidth,rand()*26,(rand()-.5)*roomDepth]).flat(),3))
  const flecks=new T.Points(dust,mote(new T.PointsMaterial({size:.05,color:0xfff0c8,transparent:true,opacity:.5,depthWrite:false})))
  scene.add(flecks)
  let time=0
- const trialScene=dressTrials(scene,2,(x,z)=>byCourse[2].without(()=>playHeight(x,z,1,-Infinity)))
- return {scene,height:playHeight,solid:playHeight,loose,items:playItems,props,train,spots:playSounds,touch:keys.touch,update(dt,x=0,z=0){
+ const trialScene=dressTrials(world,2,(x,z)=>byCourse[2].without(()=>playHeight(x,z,1,-Infinity)))
+ // Each room is seen from the other one only through the doorway.
+ const way=new T.Box3(new T.Vector3(doorway.x0,0,doorway.z0),new T.Vector3(doorway.x1,doorway.high,doorway.z1)),view=new T.Frustum(),look=new T.Matrix4(),eye=new T.Vector3()
+ world.userData.whole=false
+ world.onBeforeRender=(gl,_,camera)=>{
+   if(world.userData.whole){scene.visible=games.scene.visible=true;return}
+   eye.setFromMatrixPosition(camera.matrixWorld)
+   const through=view.setFromProjectionMatrix(look.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)).intersectsBox(way)
+   scene.visible=through||eye.x<doorway.x1;games.scene.visible=through||eye.x>doorway.x0
+ }
+ return {scene:world,height:playHeight,solid:playHeight,loose,items:playItems,props,train,spots:playSounds,touch(...now){keys.touch(...now);games.props.touch(...now)},update(dt,x=0,z=0){
    trialScene.update()
    follow(sun,x,z,17,32,-31)
    time+=dt
    flecks.position.set(.6*sin(time*.4),.3*sin(time*.6),.3*cos(time*.55))
    for(const w of wheels)w.rotation.y+=w.userData.spin*dt
-   animate(time);play(time);room.update(time)
+   animate(time);play(time);room.update(time);games.update(time,dt,x,z)
    flyers.forEach(([o,x,z,r,y],i)=>{const a=time*(i?-.24:.3)+i*2;o.position.set(x+r*cos(a),y+1.2*sin(time*.7+i),z+r*sin(a));o.rotation.set(0,-a+(i?PI:0),i?-.35:.35,'YXZ')})
    train.forEach((o,i)=>{const at=trainAt(time,i);o.x=at.x;o.z=at.z})
    Object.assign(playSounds[2],{x:train[0].x,z:train[0].z})

@@ -1,11 +1,153 @@
 # Changelog
 
-## 9.9.9
+## 1.238.0
 
 **Two new offroad trials on Red Rock Pass**, both in Geyser Basin, with times, ghosts, leaderboards and medals.
 
 - **Black Gold** (Hard) circles a red rock in the oil field: over pump plates, rolling oil drums, a nodding pump beam, loose sheets of roofing tin, offset pipes and a steel ladder, then a jump.
 - **Boiling Point** (Extreme) climbs in an S past the geysers, on bands of mineral stone: tippy stones, slabs of crust that sink into a hot pool, small craters, a stone that a geyser lifts, and a jump from the top.
+
+## 1.237.0
+
+**Races: Hard computer drivers ride the dirt bike better.**
+
+- They look further ahead on the KDX and run wide less often after a jump.
+
+## 1.236.0
+
+**The Playroom's toy car track: walls that work from both sides, and gates**
+
+- The side walls now stop low cars from the outside just as they do from the inside, so nobody drives in by accident and gets stuck.
+- Twelve gates let you on and off. Look for the blue ramps with yellow arrows between posts with flags.
+- Trucks still climb over the walls, and there is still room to drive under the raised parts.
+
+## 1.235.0
+
+- Things that move when you hit them now have the solid shape you see, in the Playroom and the Backyard. The spinosaurus, shark, gloves, tape measure, trowels, clamp, branches, toy bus, crayons, checkers pieces and more used to be simple boxes, up to 1.7 units too large or too small.
+
+## 1.234.0
+
+**Race items hit the moment they touch you**
+
+- When an item touches your car on your screen, the spin, the sound and the rumble come in the same instant. Before, a hit counted near the middle of the car and then waited for the server, about a tenth to a quarter of a second.
+- A hit counts where the item meets the bodywork, for the real length and width of each car.
+- When your shot reaches another car, it bursts on the bumper at once.
+- Fast shots can no longer pass through a car between two looks.
+
+## 1.233.0
+
+- Games Room: the cloth snake's tail and neck are closed and round, where you could look into the cloth before.
+
+## 1.232.0
+
+**Kitchen Grand Prix comes to life, round two**
+
+- The sink holds water that ripples and shines, and a rubber duck swims across the road.
+- A stand mixer throws flour beside the first bend, and a teapot fills its cup at Tablecloth Turn.
+- Pans, whisks and turners sway on racks over the bends.
+- Peppercorns roll across the road at Peppercorn. They come in threes: wait for the gap or steer round them.
+
+## 1.232.0
+
+**The Playroom gets a second room: the Games Room.**
+
+- Drive through the new doorway beside the Wall Ride. The floor is one huge game night: giant chess, a house of cards, dominoes, dice, a checkers bend with red and white stacks, a snake, an hourglass, a pinball corner and a prize wheel.
+- Board Game Boulevard is a new time trials track, slightly longer than Playroom Speedway. The road is a painted board game. It has its own best times, ghosts, leaderboard, pin and starting point.
+- Marble Run (Medium) is a new offroad trial: a lift for marbles, a glossy chute, big glass marbles, a funnel and a flipper.
+- Off the Record (Hard) is the other one: faders that slide, a record that turns under your wheels, leaning sleeves, cushions and thumping speakers.
+- Bowl with your car on the Top Toy Bowl lane, ring the pinball bumpers and knock over the dominoes. They set themselves up again.
+- Only the room you can see is drawn, and both rooms together need about as much memory as the old one did.
+- Playroom Speedway, the three older trials, runways, rings and all saved times stay as they were.
+
+## 1.231.0
+
+**Two new offroad trials in the Kitchen, on a longer dinner table.**
+
+- Spaghetti Junction (Hard): lasagne waves, rigatoni rollers, a tilting tagliatelle ribbon, a belt that runs against you, breadsticks that snap under your wheels, a giant meatball swinging across the road, a jump and a field of ravioli.
+- The Big Cheese (Extreme): two steep climbs up red-waxed cheese, broken parmesan, a tipping pizza peel, a cheese ridge, coffee pots that bob up and down, a big jump and mozzarella that gives way.
+- Both have medals, checkpoints, ghosts, leaderboards, pins and menu entries, like the other trials.
+- The table now reaches all the way north. Look for the big cheese wheel, the steaming colander, the pasta machine and the flour with an egg in it.
+
+## 1.230.0
+
+**Backyard Supercross gets a shortcut**
+
+- The Veg Patch: a muddy path through the vegetable beds, inside the Compost Berm. Turn left by the lightning sign, under the beans. It is about a second quicker with a boost, and no quicker without one. Computer drivers stay on the main track for now.
+- Jump through three giant hula hoops on the Tabletop.
+- A gnome band, The Root Notes, plays beside the Decking.
+- A giant wheelbarrow tips a steaming compost heap beside the berm, and worms stretch up to watch you pass.
+- Flowerpot Bend finally has flowerpots: a leaning tower of them, a watering can that tips and pours, and bees among the sunflowers.
+- A scarecrow turns in the wind above the vegetables.
+
+## 1.229.0
+
+**The Playroom's skateboard has real wheel bearings**
+
+- Every wheel has a ball bearing in both faces, with an axle and a nut through it, so you can no longer see through the wheels.
+- A few lamp shades, lids and caps on other maps had the same fault, a surface that was missing from one side, and are whole now.
+
+## 1.228.0
+
+**Red Rock Canyon Run: a pad in its place.**
+
+- The boost pad before the Stamp Mill shortcut now lies fully on the deck.
+
+## 1.227.0
+
+**Toybox Grand Prix: Sleepy Bear Pass, a shortcut with a risk.**
+
+- A padded runner now cuts straight over the bed, where the road goes round the edge. Arrows on the road and a yellow sign show the way in.
+- It is soft and slow. With a boost you come out about a second ahead. Without one you gain nothing, or lose up to a second and a half.
+- A giant teddy bear sleeps beside it under a patchwork blanket, and kicks in its sleep. Watch for its foot.
+
+## 1.226.0
+
+**Red Rock Canyon Run, round 3.**
+
+- New shortcut: the Stamp Mill, a narrow tunnel through the rock that skips the High Trestle.
+- Three iron stamps slam down inside. Watch the red lamp, or be flattened.
+- The loose ore slows you down, so save a boost for it.
+
+## 1.225.0
+
+**Races: the controller kicks when something throws you into the air.**
+
+- Springs and spouts in the road that launch your car can now be felt on the controller, like every other hit.
+
+## 1.224.0
+
+**Rev your motor on the start line**
+
+- Hold the gas during the countdown and you hear your motor rev up and down while you wait. Let go and it winds down. At "Go" it blends into the sound of driving off.
+- It follows the pedal in planes too.
+
+## 1.223.0
+
+**Red Rock Canyon Run, round 3.**
+
+- New shortcut: the Stamp Mill, a narrow tunnel through the rock that skips the High Trestle.
+- Three iron stamps slam down inside. Watch the red lamp, or be flattened.
+- The loose ore slows you down, so save a boost for it.
+
+## 1.222.0
+
+**Races: faster shots, and look behind on the left stick.**
+
+- Rubber bands, wind-up mice, the robot vacuum, paper darts and thrown traps fly clearly faster.
+- Press the left stick in and hold it to look behind you. RB no longer does this.
+
+## 1.221.1
+
+- Proving Ground: the oil jug and the bucket under the camper van are solid exactly where they are drawn.
+
+## 1.221.0
+
+**Summit 01 is gone**
+
+- Summit 01 is out of free roam, trials, races, the garage and the menus. Computer drivers no longer pick it either.
+- Tall Order takes its place: it is the first vehicle of a new player and always free. If you last drove Summit 01, the game opens with Tall Order.
+- Best times set with Summit 01 stay on the leaderboards. Their ghosts now look like Tall Order.
+- Your builds of all other vehicles stay as they were.
 
 ## 1.220.0
 
@@ -23,8 +165,6 @@
 **Kitchen shortcut: no more pull at its entrance**
 
 - The light steering help at the edge of the road now knows about shortcuts. It lets you turn in without a boost, and it no longer nudges the car the wrong way on the shortcut across the hob.
-
-
 
 ## 1.218.0
 
