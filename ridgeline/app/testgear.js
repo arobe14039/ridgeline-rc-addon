@@ -3,7 +3,7 @@
 // Shapes and places come from lab.js and props.js.
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import {washboard,quarter,quarterTop,tunnel,board,createTrap} from './lab.js'
+import {washboard,quarter,quarterTop,tunnel,board,net,createTrap} from './lab.js'
 import {debris} from './props.js'
 import {drawDebris} from './debris.js'
 import {speedText,speedUnit,lengthText,onSpeedUnit} from './units.js'
@@ -50,6 +50,19 @@ export function testGear({scene,mat,paint,rand,add,shade,strip,arrow,tape,yellow
    shade(xm,z+3,w+3,run+5,.014)
    // Cones and crates of the crew up on the deck stand behind the edge.
    box(kraft,x0+2.4,h+.8,back-1,2.4,1.6,1.7,.06,0,.1);box(tape,x0+2.4,h+1.61,back-1,.5,.04,1.72,.01,0,.1);box(paints[0],x1-2.2,h+.6,back-1,2,1.2,1.4,.12,0,-.15);box(steel,x1-2.2,h+1.32,back-1,.9,.14,.2,.05,0,-.15)
+ }
+
+ // ---- The net behind it: string between poles, hung from a rope --------------------------------------
+ {
+   const {x0,x1,z,top}=net,low=1.3,cord=mat(cream,{roughness:.9}),sag=(x,y)=>.35*sin((x-x0)/(x1-x0)*PI*4)**2*sin((y-low)/(top-low)*PI)
+   const line=(m,a,b,r)=>{const d=new T.Vector3().subVectors(b,a);const o=new T.CylinderGeometry(r,r,d.length(),4,1,true);o.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.normalize()));add(o,m,(a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2)}
+   const at=(x,y)=>new T.Vector3(x,y,z+.1+sag(x,y)),N=40,M=12
+   for(let i=0;i<=N;i++)for(let j=0;j<M;j++){
+     const x=x0+(x1-x0)*i/N,y=low+(top-low)*j/M,up=low+(top-low)*(j+1)/M
+     line(cord,at(x,y),at(x,up),.035)
+     if(i<N)line(cord,at(x,up),at(x0+(x1-x0)*(i+1)/N,up),j===M-1?.08:.035)
+   }
+   for(let i=0;i<5;i++){const x=x0+(x1-x0)*i/4;add(new T.CylinderGeometry(.2,.24,top+.6,14),i%2?wood:paints[1],x,(top+.6)/2,z+.55);add(new T.SphereGeometry(.34,14,10),paints[0],x,top+.7,z+.55)}
  }
 
  // ---- A carton without ends ------------------------------------------------------------------------
