@@ -10,7 +10,7 @@ const {PI,sin,cos,min,max,abs,hypot,sign}=Math
 const pair=f=>{f(-1);f(1)}
 
 // ---- One picture for all of it. Colours are in the corners of the shapes ------------
-const drawn={wood:[0,64,256,128],bag:[256,64,192,256],rose:[0,192,96,96],paw:[96,192,96,96],sign:[0,288,256,64],zinc:[0,352,256,160],clay:[256,320,192,96],soil:[256,416,192,96]}
+const drawn={wood:[0,64,256,128],bag:[256,64,192,256],rose:[0,192,96,96],paw:[96,192,96,96],sign:[0,288,256,64],zinc:[0,352,256,160],clay:[256,320,192,96],soil:[256,416,192,96],tin:[384,0,128,64],spray:[448,64,64,128]}
 // A fifth finish glows: the flame's light in the lantern's glass.
 const GLOW=5,looks={...drawn,glow:[GLOW*64+8,8,48,48]}
 let shared=null
@@ -39,6 +39,8 @@ export function gardenMaterial(){
    })
    on(c,'rose',(w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);for(let r=0;r<5;r++)for(let i=0;i<max(1,r*6);i++){const a=i/max(1,r*6)*2*PI+r*.3;dab(c,'#3a3226',w/2+cos(a)*r*9,h/2+sin(a)*r*9,2.6,2.6)}})
    on(c,'paw',(w,h)=>{c.fillStyle='#fff6e4';c.fillRect(0,0,w,h);const ink='#e8892f';dab(c,ink,w*.5,h*.64,20,16);for(const [x,y,a] of [[.2,.45,-.4],[.38,.24,-.12],[.62,.24,.12],[.8,.45,.4]])dab(c,ink,w*x,h*y,8.5,11.5,a)})
+   on(c,'tin',(w,h)=>{c.fillStyle='#f6ead0';c.fillRect(0,0,w,h);c.fillStyle='#24323c';c.fillRect(0,h*.2,w,h*.44);word(c,'RIDGE',w/2,h*.43,24,'#f6ead0',w*.8);word(c,'HAND CLEANER',w/2,h*.8,12,'#c8452e',w*.86)})
+   on(c,'spray',(w,h)=>{c.fillStyle='#f6ead0';c.fillRect(0,0,w,h);c.fillStyle='#7a4fb0';c.beginPath();c.moveTo(0,h);c.lineTo(0,h*.7);c.quadraticCurveTo(w*.5,h*.5,w,h*.66);c.lineTo(w,h);c.fill();c.fillStyle='#f0a63a';c.beginPath();c.moveTo(0,h);c.lineTo(0,h*.86);c.quadraticCurveTo(w*.5,h*.7,w,h*.82);c.lineTo(w,h);c.fill();word(c,'RIDGE',w/2,h*.16,17,'#4c2f78',w*.86);word(c,'COLOR',w/2,h*.29,17,'#4c2f78',w*.86);word(c,'GRAPE GLOSS',w/2,h*.42,9,'#5a4a3a',w*.86)})
    on(c,'sign',(w,h)=>{c.fillStyle='#f6ead0';c.fillRect(0,0,w,h);c.strokeStyle='#2f7a4a';c.lineWidth=5;c.strokeRect(6,6,w-12,h-12);word(c,'GARDEN HAVEN',w/2,h*.53,25,'#2f7a4a',w*.84)})
    // Zinc: broad pale patches, no more than a tone apart.
    on(c,'zinc',(w,h)=>{c.fillStyle='#eef1f4';c.fillRect(0,0,w,h);for(let i=0;i<46;i++)dab(c,i%2?'#e2e7ec':'#f8fafc',rand()*w,rand()*h,14+rand()*26,8+rand()*16,rand()*3)})
@@ -48,7 +50,7 @@ export function gardenMaterial(){
  map.colorSpace=T.SRGBColorSpace
  const rough=make(c=>{
    c.fillStyle='rgb(0,205,0)';c.fillRect(0,0,SIZE,SIZE);for(const [i,r,m] of Object.values(finish)){c.fillStyle=`rgb(0,${r*255|0},${m*255|0})`;c.fillRect(i*64,0,64,64)}
-   for(const [id,r,m] of [['bag',110,0],['paw',70,0],['rose',90,150],['zinc',112,150],['soil',250,0]])on(c,id,(w,h)=>{c.fillStyle=`rgb(0,${r},${m})`;c.fillRect(0,0,w,h)})
+   for(const [id,r,m] of [['bag',110,0],['paw',70,0],['tin',90,0],['spray',80,0],['rose',90,150],['zinc',112,150],['soil',250,0]])on(c,id,(w,h)=>{c.fillStyle=`rgb(0,${r},${m})`;c.fillRect(0,0,w,h)})
  })
  const glow=make(c=>{c.fillStyle='#000';c.fillRect(0,0,SIZE,SIZE);c.fillStyle='#fff';c.fillRect(GLOW*64,0,64,64)});glow.colorSpace=T.SRGBColorSpace
  shared=new T.MeshStandardMaterial({map,roughnessMap:rough,metalnessMap:rough,roughness:1,metalness:1,vertexColors:true,emissive:0xffa63c,emissiveMap:glow,emissiveIntensity:1.1})
@@ -222,8 +224,70 @@ export function gardenShape(name){
      k.turned(pot.color,'clay',pot.side,[0,0,0],56);k.turned(0x5a4030,'soil',[[0,pot.soil+.004],[pot.inner*.6,pot.soil+.002],[pot.inner,pot.soil-.004]],[0,0,0],40)
      const g=k.done({shade:.66,to:.5});g.computeBoundingBox();const size=max(...pot.side.map(p=>p[1]),2*max(...pot.side.map(p=>p[0])))
      shapes.set(name,g.scale(size,size,size).translate(pot.x,0,pot.z))
-   }else shapes.set(name,k.done(builds[name](k)))
+   }else{
+     const o=builds[name](k),g=k.done(o)
+     if(o.mid){g.computeBoundingBox();g.translate(0,-g.boundingBox.max.y/2,0)}
+     shapes.set(name,g)
+   }
  }
  return shapes.get(name)
 }
+Object.assign(builds,{
+ // ---- Things to push about. `mid`: the origin lies in the middle, as they roll.
+ pot(k){
+   k.turned(0xc4683c,'clay',[[0,0],[.3,0],[.312,.006],[.318,.02],[.4,.52],[.404,.545],[.472,.556],[.486,.572],[.5,.8],[.494,.822],[.478,.834],[.458,.83],[.446,.812],[.432,.62],[.372,.52],[.296,.05],[.05,.045],[.046,.02]],[0,0,0],56)
+   k.turned(0xb35a32,'clay',[[.351,.2],[.357,.206],[.361,.23],[.359,.238]],[0,0,0],56)
+   return {shade:.7,to:.3}
+ },
+ tin(k){
+   k.turned(0xcf4430,'gloss',[[0,.014],[.3,.014],[.306,0],[.326,0],[.334,.01],[.334,.03],[.324,.042],[.324,.8],[.334,.812],[.334,.832],[.322,.842],[.3,.836],[0,.836]],[0,0,0],52)
+   for(const y of [.11,.74])k.turned(0xf6ead0,'satin',[[.3245,y],[.3265,y+.002],[.3265,y+.022],[.3245,y+.024]],[0,0,0],52)
+   for(const a of [0,PI])wrap(k,'tin',[0,.425,0],.3262,.8,.4,a)
+   // A white screw cap with a milled edge.
+   k.turned(0xe9edf0,'metal',[[.2,.83],[.244,.834],[.244,.87],[0,.87]],[0,0,0],40);k.turned(0xf3efe4,'satin',[[0,.862],[.25,.862],[.258,.87],[.258,.975],[.25,.992],[.232,1],[.216,.992],[0,.99]],[0,0,0],48);for(let i=0;i<32;i++){const a=i*PI/16;k.box(0xf3efe4,'satin',[cos(a)*.258,.922,sin(a)*.258],[.012,.09,.018],.005,[0,-a,0])}
+   return {shade:.74,to:.2}
+ },
+ sprayB(k){
+   k.turned(0x7a4fb0,'gloss',[[0,.02],[.13,.012],[.15,0],[.164,.002],[.171,.012],[.171,.026],[.162,.036],[.162,.71],[.17,.72],[.17,.736],[.16,.748],[.148,.77],[.11,.812],[.074,.83],[0,.832]],[0,0,0],44);k.turned(0xd3dae2,'metal',[[.151,.754],[.158,.757],[.157,.766],[.148,.774],[.112,.811],[.09,.826]],[0,0,0],44)
+   for(const a of [0,PI])wrap(k,'spray',[0,.375,0],.1632,.3,.6,a)
+   // Nozzle on its cup, the hole in front.
+   k.turned(0xd3dae2,'metal',[[.06,.828],[.075,.834],[.078,.848],[.066,.856],[0,.854]],[0,0,0],30);k.turned(0xf6ead0,'satin',[[0,.85],[.044,.85],[.05,.858],[.05,.93],[.058,.94],[.058,.985],[.05,.998],[.03,1],[.02,.992],[0,.99]],[0,0,0],30);k.turned(DARK,'satin',[[0,0],[.012,0],[.012,.004],[0,.004]],[0,.963,.0565],12,[PI/2,0,0])
+   return {shade:.78,to:.2}
+ },
+ // A planting trowel: a hollow blade with a ridge, a bent neck and a turned grip.
+ trowel(k){
+   const steel=0xb9c4cf,nx=14,nz=22
+   for(const s of [1,-1]){
+     const g=new T.PlaneGeometry(1,1,nx,nz),p=g.attributes.position
+     for(let i=0;i<p.count;i++){const u=p.getX(i)*2,t=.5-p.getY(i),wide=.142*Math.sqrt(max(0,1-max(0,(t-.36)/.64)**2.3))*(.84+.16*min(1,t/.3)*1),up=.058*u*u*(1-.55*t)-.012*(1-min(1,abs(u)*5))*(1-t)
+       p.setXYZ(i,u*wide,-.12+up+.028*max(0,.2-t)*5+(s>0?.005:-.005)*(abs(u)>.99||t>.99?.4:1),.005+t*.495)}
+     if(s<0){const I=g.index.array;for(let i=0;i<I.length;i+=3)[I[i],I[i+1]]=[I[i+1],I[i]]}
+     g.computeVertexNormals();k.add(g,steel,'metal')
+   }
+   // The worn edge shines.
+   {const edge=[];for(let i=0;i<=30;i++){const a=(i/30*2-1),t=.36+.64*cos(a*PI/2),w=.142*Math.sqrt(max(0,1-((t-.36)/.64)**2.3)),x=sign(a)*w;edge.push([x,-.12+.058*(1-.55*t)*(w/.142)**2,.005+t*.495])}k.pipe(0xe8eef3,'metal',edge,.0055,{steps:70,n:7})}
+   k.pipe(0x8d99a6,'metal',[[0,-.118,.1],[0,-.108,.03],[0,-.06,-.02],[0,.01,-.045],[0,.045,-.1],[0,.05,-.17]],.0165,{steps:34,n:14});k.turned(0x8d99a6,'metal',[[0,0],[.03,.004],[.024,.05],[.016,.1],[0,.11]],[0,-.119,.12],18,[-PI/2+.05,0,0])
+   k.turned(0xb9743a,'satin',[[.018,0],[.03,.004],[.034,.02],[.03,.045],[.036,.09],[.045,.17],[.044,.24],[.035,.3],[.036,.325],[.028,.345],[0,.35]],[0,.05,-.15],30,[-PI/2+.1,0,0]);k.turned(BRASS,'metal',[[.02,0],[.0325,0],[.0345,.006],[.0345,.034],[.032,.04]],[0,.05,-.146],26,[-PI/2+.1,0,0])
+   k.pipe(0xd2402c,'matte',[[0,.095,-.47],[.035,.075,-.5],[.055,.04,-.47],[.03,.035,-.43],[0,.09,-.455]],.0055,{closed:true,steps:36,n:7})
+   return {shade:.85,mid:true}
+ },
+ // A rubber torch, lens up.
+ torch(k){
+   const red=0xcf4430,rubber=0x34373f
+   k.turned(red,'satin',[[0,.04],[.088,.04],[.092,.05],[.092,.62],[.1,.65],[.13,.72],[.134,.74]],[0,0,0],40);k.turned(rubber,'matte',[[0,0],[.08,0],[.098,.012],[.104,.03],[.104,.1],[.098,.112],[.088,.114]],[0,0,0],40)
+   for(let i=0;i<9;i++)k.turned(rubber,'matte',[[.09,0],[.1,.004],[.102,.014],[.1,.024],[.09,.028]],[0,.17+i*.036,0],36)
+   k.turned(rubber,'matte',[[.12,.7],[.146,.72],[.162,.75],[.168,.78],[.168,.965],[.162,.985],[.15,1],[.138,.994],[.136,.97]],[0,0,0],44);for(let i=0;i<12;i++){const a=i*PI/6;k.box(rubber,'matte',[cos(a)*.166,.86,sin(a)*.166],[.018,.17,.034],.008,[0,-a,0])}
+   k.turned(0xe8eef3,'metal',[[.137,.978],[.128,.94],[.104,.88],[.07,.83],[.036,.805],[0,.8]],[0,0,0],44);k.turned(0xfff0c0,'glow',[[.026,.79],[.034,.83],[.036,.86],[.026,.885],[0,.895]],[0,0,0],20)
+   k.box(rubber,'matte',[0,.59,.092],[.05,.12,.03],.012);k.box(0xf0a63a,'satin',[0,.6,.108],[.026,.05,.018],.008)
+   return {shade:.9,mid:true}
+ },
+ // A rubber mallet, head at the end of +x.
+ mallet(k){
+   k.turned(0x33363e,'matte',[[0,-.164],[.076,-.164],[.09,-.158],[.099,-.144],[.103,-.12],[.1,-.07],[.092,-.05],[.092,.05],[.1,.07],[.103,.12],[.099,.144],[.09,.158],[.076,.164],[0,.164]],[.386,.164,0],44)
+   for(const y of [-.055,.043])k.turned(0xf0a63a,'satin',[[.09,y],[.0945,y+.002],[.0945,y+.01],[.09,y+.012]],[.386,.164,0],44)
+   k.turned(0xd9954c,'satin',[[0,-.5],[.026,-.498],[.036,-.485],[.04,-.45],[.037,-.36],[.03,-.24],[.026,-.05],[.026,.29],[.03,.31],[.03,.492],[.022,.498],[0,.498]],[0,.164,0],28,[0,0,-PI/2])
+   k.turned(0xcf4430,'satin',[[.0385,-.47],[.0415,-.45],[.0385,-.35],[.036,-.34]],[0,.164,0],28,[0,0,-PI/2])
+   return {shade:.9,mid:true}
+ }
+})
 export const gardenNames=[...Object.keys(builds),...Object.keys(pots)]

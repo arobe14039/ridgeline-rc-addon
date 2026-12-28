@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.201.0
+## 1.202.0
 
 **Races: every vehicle in line, a leap on straights, and quicker comebacks.**
 
@@ -10,6 +10,12 @@
 - New move: hold Drift on a straight without steering to wind up, and let go to leap over whatever lies on the road, with a boost when you land. Medium and Hard computer drivers do it too.
 - Boosts and Monster Tires carry you over loose ground at full speed, so you can cut corners with them.
 - After a hit you are off again at a good pace, about 0.4 seconds sooner.
+
+## 1.201.0
+
+**Backyard tools and tins rebuilt by hand.**
+
+- New models for the small clay pots, hand cleaner tins, purple spray can, trowels, torch and mallet. You can still push them all around.
 
 ## 1.200.0
 
