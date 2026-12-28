@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.186.0
+
+**Trucks stay steady at speed.**
+
+- Letting go of the throttle in a fast turn no longer spins a truck around. Quick flicks, braking in a turn and the end of a drift stay in line too, on dirt and bumps as well.
+- Tall Order with a fast motor no longer flips over backwards on bumps.
+- This is for free roam and time trials.
+
 ## 1.185.0
 
 **Steady trucks, and cars you can feel: body roll, dive and squat in races**
