@@ -27,13 +27,14 @@ export const tracks=[...circuits.map(c=>c&&{...c,gates:c.gates.map(g=>({...g,hal
  ...raceCourses.slice(5).map(raceOnly)]
 // Half the width of the road at a point of its path.
 export const roadHalf=(track,p)=>p?.half??track.gates[0].half-WIDE
-// Two cups on wheels, because the trucks lap at half the pace of the cars. `races` lists
-// course and laps in order, all on the tracks made for racing. The planes have their own, on every course.
+// One cup for everything on wheels: raceTune brings the trucks up to the pace of the
+// cars. `races` lists course and laps in order, all on the tracks made for racing.
+// The planes have their own, on every course.
 const id=name=>vehicles.findIndex(v=>v.id===name)
 const cupOf=(name,note,races,cars)=>({name,note,cars:cars.map(id),races:races.map(([course,laps])=>({course,laps,name:tracks[course].name}))})
 export const cups=[
- cupOf('Speed Cup','Four tracks for the fast ones',[[5,3],[6,3],[7,3],[8,3]],['gymkhana-sti','apex-27','mg-midget-1972','kdx200-1987','skitter-8','clay-comet']),
- cupOf('Truck Cup','Four tracks for trucks and the four-wheeler',[[5,2],[6,2],[7,2],[8,2]],['summit-01','cj5-1976','scx30-k10','sportsman-570','scx30-rubicon','tall-order','cragjack','dust-baron']),
+ cupOf('Race Circuit','Four tracks for every car and truck',[[5,3],[6,3],[7,3],[8,3]],['gymkhana-sti','apex-27','mg-midget-1972','kdx200-1987','skitter-8','clay-comet',
+   'summit-01','cj5-1976','scx30-k10','sportsman-570','scx30-rubicon','tall-order','cragjack','dust-baron']),
  {name:'Flight Cup',note:'Five ring races for the planes',air:true,cars:['swift-a1','balsa-biplane','paper-plane'].map(id),
    races:[1,4,0,3,2].map(course=>({course,laps:flights[course].laps,name:flights[course].name,air:true}))}
 ]
@@ -172,7 +173,7 @@ export function raceTune(model,parts){
  if(tuned.body==='plane')return Object.freeze({...tuned,flight:raceFlight(model.base?.id??model.id)})
  // Trucks get racing gears. kart.js keeps them on their wheels at that speed.
  if(!tuned.road)Object.assign(drive,{high:RACE.high,thrust:drive.thrust*RACE.thrust,grip:drive.grip*RACE.grip,ramp:5.8,rate:5.4,fade:RACE.fade,drag:4})
- // The slower cars of the Speed Cup catch up more than half of what they lack, so
+ // The slower cars catch up more than half of what they lack, so
  // that any of them can win.
  else drive.high=max(drive.high,FAST-(FAST-drive.high)*.45)
  drive.high*=1+speed/100
@@ -181,4 +182,4 @@ export function raceTune(model,parts){
  return Object.freeze({...tuned,eager:false,drive})
 }
 const FAST=17.8
-const RACE={high:13,thrust:1.35,grip:1.12,fade:.0035}
+const RACE={high:17.5,thrust:1.75,grip:1.12,fade:.0035}

@@ -258,10 +258,12 @@ test('an orange spins whoever it meets, bubble wrap takes it, and without items 
 })
 
 // ---- Whole races --------------------------------------------------------------------------
+// The race cars and the trucks of the Race Circuit, apart.
+const fields=[true,false].map(road=>({name:road?'race cars':'trucks',cars:cups[0].cars.filter(i=>!!vehicles[i].road===road)}))
 for(const [n,[cup,course,level]] of [[0,5,2],[0,4,1],[0,0,2],[0,2,1],[1,5,2],[1,4,1],[1,0,0]].entries())if(!only||only.includes(n))
-test('computer drivers race '+tracks[course].name+' in the '+cups[cup].name+' with items',()=>{
- const bots=recruit(8,cups[cup].cars,{names:[],cars:[]},seeded(5)).map((b,i)=>({...b,id:i+1,slot:i}))
- const f=createField({course,laps:1,level,bots}),items=createItems({course,level,pace:cup?13:18,random:seeded(8)}),cars=bots.map(b=>({id:b.id,bot:true,passed:0,done:false}))
+test('computer drivers race '+tracks[course].name+' with '+fields[cup].name+' and items',()=>{
+ const bots=recruit(8,fields[cup].cars,{names:[],cars:[]},seeded(5)).map((b,i)=>({...b,id:i+1,slot:i}))
+ const f=createField({course,laps:1,level,bots}),items=createItems({course,level,pace:18,random:seeded(8)}),cars=bots.map(b=>({id:b.id,bot:true,passed:0,done:false}))
  const count={},hits={};let now=1e6
  f.go()
  for(let i=0;i<210/STEP&&f.field.some(c=>c.time===null);i++){

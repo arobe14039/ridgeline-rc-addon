@@ -25,7 +25,7 @@ const BEND=.082
 // Gearing that brings every vehicle of a cup to about the same lap time.
 // Races only, and not for Easy computer drivers, who never go flat out.
 // Measured with one good driver alone on the four race tracks.
-const EVEN={'kdx200-1987':1.12,'mg-midget-1972':1.015,'gymkhana-sti':.985,'apex-27':.97}
+const EVEN={'kdx200-1987':1.12,'mg-midget-1972':1.015,'gymkhana-sti':.985,'apex-27':.97,'summit-01':1.015}
 export const COGS=10,COG=.008
 // Seconds before the start in which pressing the throttle gives a rocket start.
 export const ROCKET=[2,1.25]
