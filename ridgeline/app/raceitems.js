@@ -508,7 +508,7 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
    if(pips.childElementCount!==(uses>1?uses:0))pips.replaceChildren(...Array.from({length:uses>1?uses:0},()=>document.createElement('i')))
    if($('itemKey').textContent!==keys().use)$('itemKey').textContent=keys().use
    // Something is after this car.
-   let coming='',near=75
+   let coming='',near=110
    for(const {row,o} of moving.values())if(row[6]===-me()&&own){const d=o.position.distanceTo(own);if(d<near){near=d;coming=title(row[1])+' behind you!'}}
    if(coming&&clock>beep){beep=clock+(near<25?.22:near<45?.4:.65);sound.item?.('warn',.7,0)}
    if(coming!==hunter)hunter=coming
