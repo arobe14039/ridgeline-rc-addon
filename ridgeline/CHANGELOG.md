@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.126.1
+
+**A tidier home screen on small phone screens.**
+
+- The title no longer slips behind Free roam, and "Join with a code" no longer sits on the Settings button, when the browser leaves little height.
+- On small phones held upright, the menu no longer covers the title.
+- On very narrow phones, the steering wheel no longer sits under the brake.
+- On touch screens, the medal bar in offroad trials runs the full width of the clock, so you can see it drain.
+
 ## 1.126.0
 
 **Real mud in the Backyard's bog.**
