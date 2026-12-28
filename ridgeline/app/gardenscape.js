@@ -103,29 +103,7 @@ export function* gardenSteps(loose){
      for(const X of [x0-w,x0])for(const Y of [y0-h,y0])for(const [o,color] of [[0,'#9a7c5c22'],[-thick,'#ffffff3a']]){c.fillStyle=color;c.beginPath();c.moveTo(X,Y+o);c.quadraticCurveTo(X+long/2,Y+bow-thick+o,X+long,Y+o);c.quadraticCurveTo(X+long/2,Y+bow+thick+o,X,Y+o);c.fill()}
    }
  })})
- // Raked, packed soil: broad patches, soft rake lines along the road and small stones in loose groups.
- const packed=mat(0xffffff,{roughness:.95,vertexColors:true,map:paint(1024,1024,(c,w,h)=>{
-   c.fillStyle='#ebe5de';c.fillRect(0,0,w,h)
-   const around=(x,y,r,draw)=>{for(const X of [x-w,x,x+w])for(const Y of [y-h,y,y+h])if(X>-r&&X<w+r&&Y>-r&&Y<h+r)draw(X,Y)}
-   for(let i=0;i<70;i++){
-     const r=70+rand()*150,shade=i%2?'255,250,240':'120,84,60',a=rand()*3
-     around(rand()*w,rand()*h,r,(X,Y)=>{const g=c.createRadialGradient(0,0,r*.45,0,0,r);g.addColorStop(0,`rgba(${shade},.13)`);g.addColorStop(1,`rgba(${shade},0)`);c.save();c.translate(X,Y);c.rotate(a);c.scale(1,.55);c.fillStyle=g;c.fillRect(-r,-r,2*r,2*r);c.restore()})
-   }
-   for(let i=0;i<64;i++){
-     const x=(i+.3*rand())*w/64,long=180+rand()*420,bow=rand()*14-7,thick=3+rand()*4,dark=i%2
-     around(x,rand()*h,600,(X,Y)=>{c.fillStyle=dark?'#7a543a1e':'#ffffff2c';c.beginPath();c.moveTo(X,Y);c.quadraticCurveTo(X+bow+thick,Y+long/2,X,Y+long);c.quadraticCurveTo(X+bow-thick,Y+long/2,X,Y);c.fill()})
-   }
-   for(let i=0;i<15;i++){
-     const x0=rand()*w,y0=rand()*h
-     for(let k=2+floor(rand()*4);k--;){
-       const r=5+rand()*9,a=rand()*3,fill=['#fff6e6','#e2cdb4','#cdb9a6'][floor(rand()*3)]
-       around(x0+rand()*110-55,y0+rand()*110-55,40,(X,Y)=>{
-         const oval=(dx,dy,k,style)=>{c.fillStyle=style;c.beginPath();c.ellipse(X+dx,Y+dy,r*k,r*.74*k,a,0,7);c.fill()}
-         oval(r*.35,r*.4,1.15,'#5a382440');oval(0,0,1,fill);oval(-r*.2,-r*.2,.6,'#ffffff55')
-       })
-     }
-   }
- })})
+ const packed=kit.soil()
  // Decking, eight boards to a picture: a few broad flames of grain on each.
  const planks=mat(0xffffff,{roughness:.6,vertexColors:true,map:paint(1024,1024,(c,w,h)=>{
    for(let i=0;i<8;i++){
@@ -259,17 +237,7 @@ export function* gardenSteps(loose){
      }
    }
    covers.forEach((m,i)=>many(g,m,lists[i]))
-   // Drain pipe, as RC clubs lay round their tracks, pegged down and taped.
-   const ribs=[],N=6,LONG=3.06;for(let k=0;k<=N*4;k++){const at=k%4,z=(k/(N*4)-.5)*LONG;ribs.push(new T.Vector2(at===1||at===2?.84:.7,z))}
-   const pipe=new T.LatheGeometry(ribs,14).rotateX(PI/2),orange=mat(0xe06a24,{roughness:.48,side:T.DoubleSide}),blue=mat(0x2f78c4,{roughness:.62}),peg=wooden(0xc99a63),laid=[],bands=[],pegs=[],pegHeads=[]
-   logs.forEach(([q,y,fall,d],k)=>{
-     o.position.set(q.x,y+.76,q.z);o.rotation.set(fall,q.turn,0);o.updateMatrix();laid.push(o.matrix.clone())
-     if(k%4)return
-     const w=(rand()-.5)*.06;o.rotation.set(fall,q.turn+w,0);o.updateMatrix();bands.push(o.matrix.clone())
-     for(const s of [-1,1]){o.position.set(q.x+cos(q.turn)*s*1.02,y+.7,q.z-sin(q.turn)*s*1.02);o.rotation.set(0,q.turn,s*.07);o.updateMatrix();pegs.push(o.matrix.clone())}
-   })
-   many(pipe,orange,laid);many(new T.CylinderGeometry(.88,.88,.62,18,1,true).rotateX(PI/2),blue,bands)
-   {const g=new T.BoxGeometry(.24,2.5,.34);kit.saw(g,.24,2.5,.34);many(g,peg,pegs)}
+   kit.drains(logs)
  }
  yield
  // ---- The decking: joists, posts, a rail and lanterns -----------------------------------------

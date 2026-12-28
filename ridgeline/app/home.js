@@ -1,7 +1,7 @@
 // Home screen: find, start or join a lobby before any connection is made.
 // The pure helpers at the top are shared with the tests.
 import {nextInRows,regain,selected} from './menu.js'
-export const courseNames=['Red Rock Pass','Kitchen Workshop','Playroom Speedway','Proving Ground','The Backyard','Kitchen Grand Prix','Backyard Supercross']
+export const courseNames=['Red Rock Pass','Kitchen Workshop','Playroom Speedway','Proving Ground','The Backyard','Kitchen Grand Prix','Backyard Supercross','Red Rock Canyon Run']
 export function roomCode(){
  return Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
 }

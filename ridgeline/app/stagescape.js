@@ -26,6 +26,20 @@ function paint(w,h,draw){
  tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=8;tex.wrapS=tex.wrapT=T.RepeatWrapping
  return tex
 }
+// Steep ways down bring the lens past a banner. The cloth thins out where it
+// would hang between the lens and the driver, and right in front of the lens.
+function seeThrough(material){
+ material.onBeforeCompile=shader=>{
+   shader.fragmentShader=shader.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+{float far=length(vViewPosition),rise=vViewPosition.y/-vViewPosition.z;
+ float thin=max(1.-smoothstep(2.4,4.,far),(1.-smoothstep(6.5,8.,far))*(1.-smoothstep(.1,.25,rise)));
+ vec2 cell=mod(floor(gl_FragCoord.xy),4.);
+ float step4=mod(cell.x*5.+cell.y*7.+floor(cell.y/2.)*3.,16.)/16.;
+ if(thin>step4+.03)discard;}`)
+ }
+ material.customProgramCacheKey=()=>'banner'
+ return material
+}
 // From a piece's own axes to the course. x is to the right of travel, z behind,
 // y = 0 its top. Slopes are a shear, exactly as the contact surface has them.
 const frame=(o,rise=o.rise??0,bank=o.bank??0)=>new T.Matrix4().set(
@@ -593,7 +607,7 @@ export function dressTrials(scene,course,ground){
    }
  }
  // Banners, on whatever is long and thin around here.
- const cloth=()=>lib.cloth??=mat(0xffffff,{roughness:.9,map:paint(768,320,banner(desert?0:kitchen?1:toys?2:3))})
+ const cloth=()=>lib.cloth??=seeThrough(mat(0xffffff,{roughness:.9,map:paint(768,320,banner(desert?0:kitchen?1:toys?2:3))}))
  for(const o of kit.arches){
    const out=new T.Vector3(o.poles[1].x-o.poles[0].x,0,o.poles[1].z-o.poles[0].z),wide=out.length()
    out.normalize()
