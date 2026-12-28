@@ -16,8 +16,8 @@ import {trafficCone} from './pantry.js'
 import {split} from './cull.js'
 import {trackKit,curve,puffs} from './trackkit.js'
 import {dig,billboard,oreTrain,eagles} from './canyonprops.js'
-import {twinFalls,express,ropeway,slot,levelCrossing,oreCart,geyser} from './canyonmarvels.js'
-import {layout,sections,pillar,mine,trestle,river,stream,lake,bank,gorge,gate,narrows,railway,crossing} from './canyonprix.js'
+import {twinFalls,express,ropeway,slot,levelCrossing,oreCart,geyser,gratings,gallows,oreBucket,sheriff,stampMill,stamps} from './canyonmarvels.js'
+import {layout,sections,pillar,mine,trestle,river,stream,lake,bank,gorge,gate,narrows,railway,crossing,grates} from './canyonprix.js'
 const {abs,min,max,sin,cos,hypot,PI,floor,round,atan2,exp}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),ease=x=>clamp(x)**2*(3-2*clamp(x))
 const {path,length,bounds,near,level,beside}=layout,n=path.length
@@ -165,7 +165,8 @@ export function* canyonSteps(loose){
  },timber:(p,o,d)=>tone.setScalar(.8+.3*((floor(d/2.7)*.618)%1))}
  const uvs={timber:(o,d)=>[d/2.7/8,o/26+.5],rock:(o,d)=>[o/22,d/22],wet:(o,d)=>[o/20,d/20],salt:(o,d)=>[o/22,d/22]}
  const ends=sections.map((s,i)=>[s[0],sections[i+1]?.[0]??length,s[3]])
- for(const [d0,d1,kind] of ends)show(strip(d0,d1,tones[kind]&&kind!=='timber'?22:12,(p,t)=>{const o=(t*2-1)*(p.half+.1);return [o,road(p,o,.016)]},uvs[kind]??((o,d)=>[o/15,d/15]),{tone:tones[kind]??null}),surfaces[kind],{cut:false})
+ const laid=ends.flatMap(([a,b,kind])=>{if(kind!=='timber')return [[a,b,kind]];const list=[];for(const [from,to] of grates){list.push([a,from,kind]);a=to}return [...list,[a,b,kind]]})
+ for(const [d0,d1,kind] of laid)show(strip(d0,d1,tones[kind]&&kind!=='timber'?22:12,(p,t)=>{const o=(t*2-1)*(p.half+.1);return [o,road(p,o,.016)]},uvs[kind]??((o,d)=>[o/15,d/15]),{tone:tones[kind]??null}),surfaces[kind],{cut:false})
  // Ruts of a hundred races on the quick line.
  {
    const ruts=paint(256,1024,(c,w,h)=>{
@@ -174,12 +175,12 @@ export function* canyonSteps(loose){
      for(let i=0;i<13;i++){const x=24+rand()*(w-92),a=.05+rand()*.09,k=rand()*7;c.strokeStyle='rgba(34,14,8,'+a*1.3+')';c.lineWidth=13;for(const u of [7,43]){c.beginPath();for(let y=-16;y<=h+16;y+=16)c.lineTo(x+u+10*sin(y/h*2*PI+k),y);c.stroke()}}
    })
    const worn=mat(0xffffff,{map:ruts,transparent:true,opacity:.75,depthWrite:false,roughness:.9,polygonOffset:true,polygonOffsetFactor:-1})
-   for(const [a,b] of [[0,river.from],[river.to+2,length]])show(strip(a,b,6,(p,t)=>{const o=quick(p)+(t-.5)*7;return [o,road(p,o,.03)]},(o,d,t)=>[t,d/30]),worn,{order:1,cut:false})
+   for(const [a,b] of [[0,river.from],...[river.to+2,...grates.flat(),length].reduce((l,d,i,all)=>i%2?[...l,[all[i-1],d]]:l,[])])show(strip(a,b,6,(p,t)=>{const o=quick(p)+(t-.5)*7;return [o,road(p,o,.03)]},(o,d,t)=>[t,d/30]),worn,{order:1,cut:false})
    // Chalk along both edges.
    const chalk=mat(0xffffff,{transparent:true,depthWrite:false,roughness:1,polygonOffset:true,polygonOffsetFactor:-1,map:paint(128,1024,(c,w,h)=>{
      c.clearRect(0,0,w,h);for(let i=0;i<9000;i++){const x=w/2+(rand()+rand()+rand()-1.5)*w*.5,y=rand()*h;c.fillStyle='rgba(250,240,218,'+(.3+rand()*.6)*(.6+.4*sin(y/h*6*PI+1))+')';c.beginPath();c.arc(x,y,1+rand()*3.4,0,7);c.fill()}
    })})
-   for(const s of [-1,1])show(strip(0,length,2,(p,t)=>{const o=s*(p.half-.35)+(t-.5)*.8;return [o,road(p,o,.036)]},(o,d,t)=>[t,d/9]),chalk,{order:1,cut:false})
+   for(const s of [-1,1])for(const [a,b] of layout.closed(layout.path,s,.4))show(strip(layout.path[a].distance,b===layout.path.length-1?length:layout.path[b].distance,2,(p,t)=>{const o=s*(p.half-.35)+(t-.5)*.8;return [o,road(p,o,.036)]},(o,d,t)=>[t,d/9]),chalk,{order:1,cut:false})
    kit.grid({chalk:mat(0xfaf0da,{roughness:1,transparent:true,opacity:.85})})
  }
  for(const s of [-1,1])show(strip(0,length,3,(p,t)=>{const k=s>0?t:1-t,o=s*(p.half+.05+k*((s>0?p.right:p.left)-p.half+.4));return [o,road(p,clamp(o,-p.left,p.right),.02+.16*sin(PI*min(1,k*1.4)))]},(o,d)=>[o/9,d/9],{tone:(p,o)=>tone.copy(pale).lerp(warm,.6*wave(o*3+p.x,p.z))}),soil,{cut:false})
@@ -207,7 +208,7 @@ export function* canyonSteps(loose){
    for(const s of [-1,1]){
      let grow=1
      for(let d=1.5;d<length-1;d+=3.02/grow){
-       const {p}=beside(d);grow=max(.4,1-s*p.turn*((s>0?p.right:p.left)+.7));if(onTrestle(d)||abs(d-crossing.at)<2.4||d>narrows.from+3&&d<narrows.to-3)continue
+       const {p}=beside(d);grow=max(.4,1-s*p.turn*((s>0?p.right:p.left)+.7));if(layout.open(p,s,.4)||onTrestle(d)||abs(d-crossing.at)<2.4||d>narrows.from+3&&d<narrows.to-3)continue
        const wall=s*(s>0?p.right:p.left),q=beside(d,wall+s*.72),y=level(p,wall),fall=atan2(level(beside(d+1.4).p,wall)-level(beside(d-1.4).p,wall),2.8)
        if(abs(lean[p.i])>.28||d>length-20||d<12||inMine(d)){
          dummy.position.set(q.x,y-.06,q.z);dummy.rotation.set(fall,q.turn+.06*sin(d*7),.03*sin(d*3));dummy.updateMatrix();bales.push(dummy.matrix.clone());shades.push(C().setScalar(.88+.2*rand()))
@@ -218,11 +219,12 @@ export function* canyonSteps(loose){
  }
  // ---- The trestle: bents of heavy timber down to the floor of the gorge -------------------------
  {
-   const pale=wooden(0xb07a48,.8)
+   const pale=wooden(0xb07a48,.8),stands=s=>layout.closed(path,s,.4).map(([a,b])=>[max(trestle.from,path[a].distance),min(trestle.to,path[b].distance)]).filter(([a,b])=>b-a>4)
    for(const s of [-1,1]){
      const wall=p=>s>0?p.right:p.left
-     for(const [y0,y1,out,wide,m] of [[-1.3,.1,.5,.4,timber[1]],[1.5,1.9,.04,.5,pale],[.6,.95,.04,.26,pale]])show(strip(trestle.from,trestle.to,4,(p,t)=>{const i=round(t*4),o=wall(p)+out+[0,0,wide,wide,0][i],y=road(p,s*wall(p));return [s*o,y+[y0,y1,y1,y0,y0][i]]},(o,d,t)=>[(5.1+t*.8)/8,d/24],{step:2}),Object.assign(m.clone(),{side:T.DoubleSide,onBeforeCompile:m.onBeforeCompile,customProgramCacheKey:m.customProgramCacheKey}),{cast:true})
-     for(let d=trestle.from+2;d<trestle.to-1;d+=4){const {p}=beside(d),q=beside(d,s*(wall(p)+.62)),y=road(p,s*wall(p));box(timber[0],q.x,y+.6,q.z,.6,3.1,.6,.05,0,q.turn);cylinder(pale,q.x,y+2.2,q.z,.45,.14,4)}
+     // Open where the tunnel leaves and comes back.
+     for(const [y0,y1,out,wide,m] of [[-1.3,.1,.5,.4,timber[1]],[1.5,1.9,.04,.5,pale],[.6,.95,.04,.26,pale]])for(const [from,to] of stands(s))show(strip(from,to,4,(p,t)=>{const i=round(t*4),o=wall(p)+out+[0,0,wide,wide,0][i],y=road(p,s*wall(p));return [s*o,y+[y0,y1,y1,y0,y0][i]]},(o,d,t)=>[(5.1+t*.8)/8,d/24],{step:2}),Object.assign(m.clone(),{side:T.DoubleSide,onBeforeCompile:m.onBeforeCompile,customProgramCacheKey:m.customProgramCacheKey}),{cast:true})
+     for(let d=trestle.from+2;d<trestle.to-1;d+=4){const {p}=beside(d);if(layout.open(p,s,.4)||s<0&&d>612)continue;const q=beside(d,s*(wall(p)+.62)),y=road(p,s*wall(p));box(timber[0],q.x,y+.6,q.z,.6,3.1,.6,.05,0,q.turn);cylinder(pale,q.x,y+2.2,q.z,.45,.14,4)}
    }
    for(let d=trestle.from+7,i=0;d<trestle.to-5;d+=7.2,i++){
      const {p}=beside(d),w=p.left+1,e=p.right+1,yl=road(p,-p.left)-1,yr=road(p,p.right)-1
@@ -258,6 +260,8 @@ export function* canyonSteps(loose){
    }
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals()
    show(g,water,{order:2})
+   // White water at the bottom of the gorge, far below the trestle.
+   show(strip(trestle.from+6,trestle.to-6,6,(p,t,d)=>[(t-.5)*17+4*sin(d*.09),-7.4+.12*sin(d*.7+t*9)],(o,d)=>[o/20,-d/22]),water,{order:2,cut:false})
    // It comes over the wall behind the river's first bend.
    const w=new T.PlaneGeometry(13,44,8,16),p=w.attributes.position,q=w.attributes.uv;for(let i=0;i<p.count;i++){const v=q.getY(i),out=5*(1-v)**1.6;p.setXYZ(i,p.getX(i)*(1.12-.2*v),v*42-.4,out+.7*sin(p.getX(i)*1.1));q.setXY(i,q.getX(i),v*1.6)}
    w.computeVertexNormals();w.translate(stream[0][0],0,bounds.z0-1.5);const o=new T.Mesh(w,fall);scene.add(o)
@@ -336,8 +340,8 @@ export function* canyonSteps(loose){
  yield
 
  const {signal,voices}=landmarks({scene,kit,timber,board,stone,mesa,soil,mat,moving,lanterns,puffs:spray,glowing,clock,placed,rand,strata,slick})
- const sounds=twinFalls({kit,scene,terrain,mesa,stone,fall,spray,moving});ropeway({kit,scene,timber,moving});slot({kit,scene,terrain,mesa});levelCrossing({kit,terrain,mesa,stone,timber,moving})
- scene.userData.roamers={oretrain:oreCart(kit),geyser:geyser({kit,scene,spray})}
+ const sounds=twinFalls({kit,scene,terrain,mesa,stone,fall,spray,moving});ropeway({kit,scene,timber,moving});slot({kit,scene,terrain,mesa});levelCrossing({kit,terrain,mesa,stone,timber,moving});gratings({kit});gallows({kit,terrain,timber});stampMill({kit,scene,terrain,timber,stone,strata,soil,lanterns,glowing})
+ scene.userData.roamers={oretrain:oreCart(kit),geyser:geyser({kit,scene,spray}),orebucket:oreBucket(kit),stamp:stamps({kit,spray})}
  halos(scene,lanterns,{size:5.4,strength:.55})
  yield
 
@@ -479,6 +483,8 @@ function landmarks({scene,kit,timber,board,stone,mesa,soil,mat,moving,lanterns,p
  }
  for(const [d,s,k,out] of [[-26,1,2],[-12,1,0],[15,1,1],[28,1,4],[42,1,3],[56,1,5],[70,1,6],[-24,-1,4,6],[36,-1,5,6],[52,-1,2,6]])shop(d,s,k,out)
 
+ {const {p}=beside(97),v=beside(97,p.right+7.4),a=beside(40);sheriff({kit,scene,terrain,x:v.x,z:v.z,turn:atan2(-a.dx,-a.dz)-.25,size:1.3,moving})}
+
  // ---- Water tower and wind pump
  {
    const tower=(x,z,h)=>{const y=terrain(x,z);claim(x,z,5);for(const u of [-1,1])for(const v of [-1,1])rod(timber[0],[x+u*3.4,y-.5,z+v*3.4],[x+u*2.6,y+h,z+v*2.6],.4,.36,8);for(const k of [.3,.7])for(const [a,b,c,d] of [[-1,-1,1,-1],[1,-1,1,1],[1,1,-1,1],[-1,1,-1,-1]])rod(timber[1],[x+a*3,y+h*k,z+b*3],[x+c*3,y+h*(k+.22),z+d*3],.18)
@@ -492,7 +498,7 @@ function landmarks({scene,kit,timber,board,stone,mesa,soil,mat,moving,lanterns,p
      rod(steel,[x+sin(turn),y+h+.6,z+cos(turn)],[x-sin(turn)*3.4,y+h+.6,z-cos(turn)*3.4],.14);box(teal,x-sin(turn)*4,y+h+.6,z-cos(turn)*4,.12,2.2,2.4,.04,0,turn)
      moving.push(t=>{o.rotation.z=-t*(1.1+.2*k)-.4*sin(t*.4+k)})
    }
-   for(const [d,o,h,k] of [[82,20,15,1],[392,-20,14,3]]){const v=beside(d,o);if(free(v.x,v.z)>2)wheel(v.x,v.z,h,v.turn+.4*k,k)}
+   for(const [d,o,h,k] of [[392,-20,14,3]]){const v=beside(d,o);if(free(v.x,v.z)>2)wheel(v.x,v.z,h,v.turn+.4*k,k)}
  }
 
  // ---- A natural arch over Eagle Bend
@@ -508,7 +514,7 @@ function landmarks({scene,kit,timber,board,stone,mesa,soil,mat,moving,lanterns,p
    claim(a.x,a.z,6);claim(b.x,b.z,6)
  }
  // ---- Mesas and hoodoos inside the course
- for(const [x,z,r,h] of [[104,2,8,20],[74,-54,9,24],[132,-84,14,30],[-22,-54,9,18],[42,64,5,17],[118,86,10,22],[-96,-52,9,26]]){if(free(x,z)<r*.7)continue;claim(x,z,r+1);add(mesa(x,terrain(x,z)-2,z,r,r*.8,h),stone)}
+ for(const [x,z,r,h] of [[104,2,8,20],[74,-54,9,24],[132,-84,14,30],[-22,-54,9,18],[42,64,5,17],[118,86,10,22]]){if(free(x,z)<r*.7)continue;claim(x,z,r+1);add(mesa(x,terrain(x,z)-2,z,r,r*.8,h),stone)}
  {
    // Balanced rocks: a thin neck with a cap on top.
    for(const [d,o,h] of [[116,17,10],[176,-16,9],[276,17,12],[384,18,9],[694,17,11],[738,-19,12],[800,-18,10],[656,18,8]]){
@@ -579,7 +585,7 @@ function landmarks({scene,kit,timber,board,stone,mesa,soil,mat,moving,lanterns,p
    const pole=(d,o,h)=>{const v=beside(d,o),y=trestle.from<d&&d<trestle.to?level(v.p,clamp(o,-v.p.left,v.p.right))-1:terrain(v.x,v.z)-.5,top=level(v.p,0)+h;rod(timber[0],[v.x,y,v.z],[v.x,top+.3,v.z],.34,.26,10);return [v.x,top,v.z]}
    const zigzag=(from,to,by,reach,h)=>{const run=[];for(let d=from,s=1;d<=to;d+=by,s=-s)run.push(pole(d,s*reach,h));return run}
    festoon(scene,[zigzag(-46,-14,16,13.4,12.6),zigzag(12,76,16,13.4,12.6),zigzag(516,606,18,13.6,12)],{gap:3.4,bulb:.5,glow:3.1})
-   kit.pennants([[96,15],[254,15],[352,14],[414,15],[630,15],[706,15]],{colors:['#d2492a','#2f7d7c','#f2dfb8','#e8a23a','#34506e'],time:clock,string,post:(v,h)=>rod(timber[0],[v.x,terrain(v.x,v.z)-.5,v.z],[v.x,h+.3,v.z],.3,.22,8)})
+   kit.pennants([[112,15],[254,15],[352,14],[414,15],[630,15],[706,15]],{colors:['#d2492a','#2f7d7c','#f2dfb8','#e8a23a','#34506e'],time:clock,string,post:(v,h)=>rod(timber[0],[v.x,terrain(v.x,v.z)-.5,v.z],[v.x,h+.3,v.z],.3,.22,8)})
    kit.chevrons({ink:'#1f2224',paper:'#f4b92e',back:timber[1]})
  }
  // ---- Parts boxes and paper windmills beside the road
@@ -589,7 +595,7 @@ function landmarks({scene,kit,timber,board,stone,mesa,soil,mat,moving,lanterns,p
    const top=carton(v.x,y,v.z,5.2,3.8,4.4,a,{print:k});carton(v.x+.4,top,v.z-.2,3.6,2.8,3.4,a+.35,{print:k+1,open:k%2===0});carton(v.x+cos(a)*5,y,v.z-sin(a)*5,3.6,3,3.6,a-.4,{print:k+2,open:k%2===1})
  }
  {
-   const spots=[];for(const [d,s] of [[92,1],[142,-1],[196,1],[336,-1],[382,1],[500,-1],[640,-1],[690,-1]]){const {p}=beside(d);for(const k of [0,2.6]){const v=beside(d+k,s*((s>0?p.right:p.left)+2.6+k*.4));spots.push([v.x,terrain(v.x,v.z),v.z,1.5+(k?.35:0),v.turn+.2*s])}}
+   const spots=[];for(const [d,s] of [[142,-1],[196,1],[336,-1],[382,1],[640,-1],[690,-1]]){const {p}=beside(d);for(const k of [0,2.6]){const v=beside(d+k,s*((s>0?p.right:p.left)+2.6+k*.4));spots.push([v.x,terrain(v.x,v.z),v.z,1.5+(k?.35:0),v.turn+.2*s])}}
    kit.pinwheels(spots,{colors:[0xe06a24,0xf2dfb8,0x3a7f86,0xf4b92e],moving})
  }
  return {signal,voices}

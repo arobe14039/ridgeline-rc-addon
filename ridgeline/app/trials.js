@@ -1,10 +1,13 @@
 // Time trial rules: gates, lap clock, saved laps and ghost playback. No
 // renderer or DOM imports, so the tests drive the same code as the browser.
 import {cupPath,cupLength} from './tabletop.js'
+import {tourPath,tourLength,tourStart} from './pizzeria.js'
 import {segments,marks,dropStart} from './playroom.js'
-import {tourPath,tourLength,tourStart,laneHalf as tourHalf} from './gamesroom.js'
+import {tourPath as boardPath,tourLength as boardLength,tourStart as boardStart,laneHalf as boardHalf} from './gamesroom.js'
+import {copperPath,copperLength,copperHalf,copperStart} from './basin.js'
 import {rallyPath,rallyLength,rallyStart} from './rally.js'
 import {scramble,scrambleLength,laneHalf} from './yard.js'
+import {loop as garageLoop,loopLength as garageLength,HALF as GARAGE} from './bay.js'
 import {stages} from './stages.js'
 import {rings,pass} from './rings.js'
 const {abs,hypot,floor,round,max,min,sqrt}=Math
@@ -69,7 +72,10 @@ export const circuits=[rally(),kitchen(),playroom(),null,backyard()]
 // circuit('name-of-it','Title',points,length,half,spacing,start,course). Points
 // carry x, z, the way dx, dz and the distance from the line, as cupPath does.
 export const tours=[
- circuit('play-tour','Board Game Boulevard',tourPath,tourLength,tourHalf+.8,40,tourStart,2)
+ circuit('copperhead','Copperhead',copperPath,copperLength,copperHalf+.6,24,copperStart,0),
+ circuit('pizza-run','Pizza Run',tourPath,tourLength,6.6,24,tourStart,1),
+ circuit('garage-circuit','Garage Circuit',garageLoop,garageLength,GARAGE+.4,26,{x:96,z:28,a:-Math.PI/2},3),
+ circuit('play-tour','Board Game Boulevard',boardPath,boardLength,boardHalf+.8,40,boardStart,2)
 ]
 // Everything a driver can start. Circuits are laps. Offroad trials run once from
 // the first gate to the last, from checkpoint to checkpoint, for anything with

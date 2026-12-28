@@ -308,7 +308,26 @@ export const giants=[
  // Trains by the bed.
  ['trainset',-62,-78,PI/2+.15,1.7,5.6,2.4,6.4],['bear',-45,-76,.2,1.8,2.7,0,8.8],['mushrooms',-30,-79,.3,1.6,3.8,4.8,4.2]
 ]
-export const drawnSolid=new Set(giants.flatMap(([id,,,,k])=>k?[id]:[]))
+export const drawnSolid=new Set(giants.flatMap(([id,,,,k])=>k||id==='fireengine'?[id]:[]))
+// The fire engine, which playthingscape.js draws from soft boxes: [x, z, r, bottom, top].
+export const engineSpans=(()=>{
+ const X=-85,Z=83,list=[]
+ // A box with round corners: small discs along its edge, large ones inside.
+ const slab=(u,wide,deep,y0,y1,r)=>{
+   const a=wide/2-r,b=deep/2-r,n=Math.ceil(a*2/.55),m=Math.ceil(b*2/.55),big=min(wide,deep)/2
+   for(const s of [-1,1]){for(let i=0;i<=n;i++)list.push([X+u-a+i*2*a/n,Z+s*b,r,y0,y1]);for(let i=1;i<m;i++)list.push([X+u+s*a,Z-b+i*2*b/m,r,y0,y1])}
+   if(big>r*1.5)for(let i=0,k=Math.ceil((wide-big*2)/(big*.8));i<=k;i++)list.push([X+u+(k?(i/k-.5)*(wide-big*2):0),Z,big,y0,y1])
+ }
+ slab(0,12.6,4.4,1.05,1.95,.6);slab(7,.6,5.8,1.1,1.9,.28)
+ for(const u of [-4.2,-2,4.4])for(const s of [-1,1])for(const [half,y0,y1] of [[1.25,.9,1.6],[1.05,.55,1.95],[.75,.25,2.25],[.4,.04,2.46]])for(let v=-half+.42;v<half-.4+.01;v+=max(.3,(half*2-.84)/3))list.push([X+u+v,Z+s*2.45,.42,y0,y1])
+ slab(-1.9,8.8,5.68,1.75,5.05,.55);slab(4.7,4.22,5.66,1.7,5.55,.7);slab(5,1,4.6,5.5,6.1,.45)
+ for(const s of [-1,1])list.push([X+5.9,Z+s*3.12,.22,4.15,5.05])
+ // The turntable, and the ladder in steps because it slopes.
+ list.push([X-4.2,Z,1.5,5.05,5.55],[X-4.2,Z,1.1,5.5,6.45])
+ for(let u=-4.8;u<=5.7;u+=.5)for(const s of [-1,1])list.push([X+u,Z+s*.75,.13,6.4+u*.045,6.84+u*.045])
+ slab(5.6,1.3,2.1,6.95,7.5,.2)
+ return list
+})()
 // Upright posts with solid sides: x, z, radius, height.
 export const posts=[
  ...[-1,1].flatMap(sx=>[-1,1].map(sz=>[desk.x+sx*(desk.w/2-1.4),desk.z+sz*(desk.d/2-1.4),1.1,desk.h])),

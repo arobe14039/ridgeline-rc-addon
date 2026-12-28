@@ -3,6 +3,7 @@ import {createCovers,plank} from './covers.js'
 import {offroadHeight,offroadGrip,offroadCovers,offroadPlaces,offroadRegion,south,north} from './offroad.js'
 import {noseOf,tailOf} from './tuning.js'
 import {byCourse} from './stages.js'
+import {table,onTable,tableHeight,tableCovers,tableSlabs,tableGrip,dinnerPlaces,dinnerRegion} from './pizzeria.js'
 
 // All measurements are in the same game units as the original 40 x 33 board.
 export const tableWidth=120,tableDepth=99-north,tableCenter=(99+north)/2
@@ -16,11 +17,13 @@ export const tablePlaces=[
  ['Kitchen Cup',0,47,'Rhythm jumps'],['Toast Bend',38,31,'Banked turn'],
  ['Pit Paddock',0,32,'RC service'],['Whisk Alley',-50,53,'Slalom'],
  ['Batter Bend',-42,81,'Drift turn'],['Waffle Run',-15,84,'Triple'],
- ['Cocoa Curve',26,74,'Hairpin'],['Sugar Rush',-4,64,'Double'],['Caramel Hook',-32,54,'Reverse bank'],...offroadPlaces
+ ['Cocoa Curve',26,74,'Hairpin'],['Sugar Rush',-4,64,'Double'],['Caramel Hook',-32,54,'Reverse bank'],...offroadPlaces,...dinnerPlaces
 ]
-export const offTable=(x,z,pad=0)=>Math.abs(x)>tableWidth/2-pad||Math.abs(z-tableCenter)>tableDepth/2-pad
+// The dinner table stands flush against the counter, so nothing ends where they meet.
+export const offTable=(x,z,pad=0)=>(Math.abs(x)>tableWidth/2-pad||Math.abs(z-tableCenter)>tableDepth/2-pad)&&!onTable(max(x,x>0?table.x0+.001:x),z,pad)
 const {min,max,abs,sin,cos,hypot,PI}=Math
 export function tableRegion(x,z){
+ if(x>table.x0)return dinnerRegion(x,z)
  if(z<south)return offroadRegion(x,z)
  if(z< -33&&z> -41&&abs(x)<27)return tablePlaces[6]
  if(x>24&&z< -6)return tablePlaces[8]
@@ -78,20 +81,21 @@ const roadTop=(x,z)=>abs(x)<=26&&abs(z+37)<=3.2?highRoad(x):-Infinity
 export const cartons=[-10,-4,4,10].map(x=>[x,-37,4,5.9,6.34])
 export const kitchenCovers=createCovers([
  {x:0,z:-11,reach:8.3,top:bridgeTop,low:(x,z)=>deck(z)-(abs(z+11)<2.75?.33:.24)},
- {x:0,z:-37,reach:26.2,top:roadTop,low:x=>highRoad(x)-.28},...offroadCovers])
+ {x:0,z:-37,reach:26.2,top:roadTop,low:x=>highRoad(x)-.28},...offroadCovers,...tableCovers])
 // The same decks as rigid slabs, for objects that roll underneath.
 export const kitchenSlabs=[
  plank({x:0,z:-11,w:3.82,d:4.8,from:3.22,thick:.3}),
  ...[-1,1].map(s=>plank({x:0,z:-11+s*5.2,w:3.82,d:5.6,from:s<0?0:3.22,to:s<0?3.22:0,thick:.2})),
  plank({x:0,z:-37,w:25.6,d:6.4,from:6.6,thick:.27}),
  ...[-1,1].map(s=>plank({x:s*19.4,z:-37,w:6.4,d:13.2,from:s<0?0:6.6,to:s<0?6.6:0,thick:.24,a:PI/2}))
-].map(o=>o.box)
+].map(o=>o.box).concat(tableSlabs)
 export function surface(paper,patches=terrainPatches(),live=false){
  return byCourse[1].over(counter(paper,patches,live))
 }
 function counter(paper,patches,live){
  const outside=outerSurface(patches,live)
  const height=(x,z,y,head)=>{
+  if(x>table.x0)return max(tableHeight(x,z),kitchenCovers.top(x,z,y,head))
   if(z<south)return max(offroadHeight(x,z,y,head),jumpHeight(x,z)||-Infinity)   // the sink goes below 0
   if(abs(x)>20||z< -22||z>11)return max(outside(x,z),kitchenCovers.top(x,z,y,head))
   let h=x< -4&&x> -18&&z< -2&&z> -18?max(0,paper(x,z)):0
@@ -310,6 +314,7 @@ export function bumpProps(rig,live=false){
 
 // Grip multipliers for the RC tires. Keep the exposed worktop neutral.
 export function kitchenGrip(x,z){
+ if(x>table.x0)return tableGrip(x,z)
  if(z<south)return offroadGrip(x,z)
  if(z< -3&&z> -47&&x> -55&&x< -23&&!(z< -33&&z> -41&&x> -26))return .9
  if(z< -6&&z> -40&&Math.abs(x-32)<4.6)return .84

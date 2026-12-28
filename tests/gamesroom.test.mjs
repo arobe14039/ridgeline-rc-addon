@@ -22,7 +22,7 @@ test('Board Game Boulevard is one closed lap, slightly longer than Playroom Spee
   assert.ok(abs(p.turn)<1/9,'a corner at '+p.distance)}
 })
 test('the doorway joins both rooms and the wall beside it holds',()=>{
- const mid=(doorway.z0+doorway.z1)/2,field=solidField(solids(2,(x,z)=>playHeight(x,z,-1))),car=roamTune(tune(byId('summit-01'),[]))
+ const mid=(doorway.z0+doorway.z1)/2,field=solidField(solids(2,(x,z)=>playHeight(x,z,-1))),car=roamTune(tune(byId('tall-order'),[]))
  for(let x=doorway.x0-6;x<doorway.x1+6;x+=.5){assert.ok(!offRoom(x,mid,1));assert.ok(playHeight(x,mid,1)<.7)}
  for(const z of [doorway.z0-8,doorway.z1+8])assert.ok(offRoom((doorway.x0+doorway.x1)/2,z,1))
  const drive=z=>{const sim=new Crawler(playHeight,car);sim.reset(doorway.x0-12,z,-Math.PI/2)
@@ -38,7 +38,7 @@ test('nothing stands or lies on the road, and trials keep off it',()=>{
  assert.ok(decks.every(d=>d.h>8),'the card bridge is high enough for a jump')
  assert.ok(playItems.every(o=>o.x<150),'the toys the server keeps are in the first room')
 })
-for(const id of ['summit-01','apex-27'])test('a clean lap in free roam: '+id,()=>{
+for(const id of ['tall-order','apex-27'])test('a clean lap in free roam: '+id,()=>{
  const field=solidField(solids(2,(x,z)=>playHeight(x,z,-1))),car=new Crawler(playHeight,roamTune(tune(byId(id),[]))),lap=new Lap(tours.find(t=>t.id==='play-tour')??tours[0],STEP)
  car.reset(tourStart.x,tourStart.z,tourStart.a)
  let i=0,time,off=0

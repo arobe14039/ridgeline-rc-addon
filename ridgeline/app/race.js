@@ -34,7 +34,7 @@ const id=name=>vehicles.findIndex(v=>v.id===name)
 const cupOf=(name,note,races,cars)=>({name,note,cars:cars.map(id),races:races.map(([course,laps])=>({course,laps,name:tracks[course].name}))})
 export const cups=[
  cupOf('Race Circuit','Four tracks for every car and truck',[[5,3],[6,3],[7,3],[8,3]],['gymkhana-sti','apex-27','mg-midget-1972','kdx200-1987','skitter-8','clay-comet',
-   'summit-01','cj5-1976','scx30-k10','sportsman-570','scx30-rubicon','tall-order','cragjack','dust-baron']),
+   'cj5-1976','scx30-k10','sportsman-570','scx30-rubicon','tall-order','cragjack','dust-baron']),
  {name:'Flight Cup',note:'Five ring races for the planes',air:true,cars:['swift-a1','balsa-biplane','paper-plane'].map(id),
    races:[1,4,0,3,2].map(course=>({course,laps:flights[course].laps,name:flights[course].name,air:true}))}
 ]
@@ -85,6 +85,7 @@ export function respawnAt(track,passed,safe){
 export class Tracker{
  constructor(track){this.track=track;this.at=0;this.lost=true;this.off=0}
  find(p){
+   if(this.track.layout)p=this.track.layout.main(p)
    const {path}=this.track,n=path.length
    const cost=q=>hypot(q.x-p.x,q.z-p.z)+(q.y===undefined?0:3*max(0,abs(q.y+.6-p.y)-1.5))
    let best=Infinity,at=this.at
@@ -101,6 +102,7 @@ export class Tracker{
 const LATE=8
 export function progress(track,passed,p){
  if(track.air)return airProgress(track,passed,p)
+ if(track.layout)p=track.layout.main(p)
  const {path,length}=track,n=path.length,room=length/track.gates.length
  // On the grid the one nearest to the line leads.
  if(!passed){const a=track.gates[0];return 1-min(.99,max(0,(a.x-p.x)*a.dx+(a.z-p.z)*a.dz)/60)}
@@ -195,6 +197,6 @@ export function raceTune(model,parts){
 const CLIMB=.5
 // Measured so that cars and trucks take about 1.65 s to 90% of their top speed. The
 // bike takes 1.8: with more pull it falls over.
-const PULL={'gymkhana-sti':.973,'apex-27':1.09,'mg-midget-1972':1.145,'skitter-8':.95,'clay-comet':.95,'kdx200-1987':1.3,'summit-01':.97,'cj5-1976':.967,'scx30-k10':.967,'sportsman-570':.805,'scx30-rubicon':.967,'tall-order':.686,'cragjack':.667,'dust-baron':.705}
+const PULL={'gymkhana-sti':.973,'apex-27':1.09,'mg-midget-1972':1.145,'skitter-8':.95,'clay-comet':.95,'kdx200-1987':1.3,'cj5-1976':.967,'scx30-k10':.967,'sportsman-570':.805,'scx30-rubicon':.967,'tall-order':.686,'cragjack':.667,'dust-baron':.705}
 const FAST=17.8
 const RACE={high:17.5,thrust:1.75,grip:1.12,fade:.0035}

@@ -121,7 +121,7 @@ function turned(o,from=o.hole,to=o.r,drop=.06){
 // `ground` is the course without its trials: that is where the legs stand.
 // `native` is the material of the ground itself, for what belongs to it.
 export function dressTrials(scene,course,ground,native){
- const kit=byCourse[course],desert=course===0,kitchen=course===1,toys=course===2,yard=course===4,home=course!==3
+ const kit=byCourse[course],desert=course===0,kitchen=course===1,toys=course===2,lab=course===3,yard=course===4||lab
  let seed=course*977+31
  const rand=()=>(seed=seed*16807%2147483647)/2147483647
  const mat=(color,props={})=>new T.MeshStandardMaterial({color,vertexColors:true,roughness:.85,...props})
@@ -171,6 +171,12 @@ export function dressTrials(scene,course,ground,native){
    for(let i=0;i<60;i++){c.fillStyle='rgba(120,70,25,'+rand()*.09+')';c.fillRect(0,rand()*h,w,1+rand()*2)}
    c.fillStyle='#33251a';for(let i=0;i<128;i++)c.fillRect(i*8,0,1.6,i%8?i%4?18:30:44)
    c.font='bold 30px sans-serif';for(let i=1;i<16;i++)c.fillText(i,i*64-8,80)
+ })})
+ // The steel tape of a tape measure.
+ const blade=()=>lib.blade??=mat(0xffffff,{roughness:.4,map:paint(1024,340,(c,w,h)=>{
+   c.fillStyle='#f2b524';c.fillRect(0,0,w,h);c.fillStyle='#fbe39a';c.fillRect(0,h*.42,w,h*.16)
+   c.fillStyle='#2b2f3a';for(let i=0;i<80;i++){const l=i%8?i%4?26:44:78;c.fillRect(i*12.8,0,3,l);c.fillRect(i*12.8,h-l,3,l)}
+   c.font='900 64px sans-serif';c.textAlign='center';c.textBaseline='middle';for(let i=0;i<10;i++){c.fillStyle=i===5?'#d9402a':'#2b2f3a';c.save();c.translate(i*102.4+52,h/2);c.rotate(-PI/2);c.fillText(i+1,0,0);c.restore()}
  })})
  // Still parts by material, and the boards on pivots by themselves.
  const batches=new Map(),scanned=[],tint=new T.Color(),movers=[]
@@ -262,7 +268,7 @@ export function dressTrials(scene,course,ground,native){
    plank:(o,at)=>crossed(o,at),sleeper:(o,at)=>plank(at,[0,0,0],o.w,max(.34,o.thick),o.d,tone(dark)),slab:crib,sandbed:o=>add(native??earth(),curved((u,t)=>{const [x,z]=spot(o,u,t);return [x,o.y,z]},[-o.w/2,o.w/2],[-o.d/2,o.d/2],6,ceil(o.d*1.5),.3,(u,t)=>[u*.2,t*.2]),null,native?NATIVE:0xb07650),
    // The ground itself lies here, see groundwork().
    pallet(){},timber:(o,at)=>plank(at,[0,0,0],o.w,max(.34,o.thick),o.d,tone(greys)),
-   board:(o,at)=>home?sheetOf(o):lengthways(o,at),
+   board:o=>sheetOf(o),
    chopping:(o,at)=>thing('board',at,o.w,max(.24,min(.5,o.thick)),o.d,{turn:o.d>o.w}),
    ply:o=>sheetOf({...o,x:0,y:0,z:0,c:1,s:0}),
    cinder(o,at){
@@ -310,6 +316,14 @@ export function dressTrials(scene,course,ground,native){
    },
    // One corner of the headframe. The near pair carries the beam and wheels.
    post(o,at){
+     if(lab){
+       cube(at,0,.4,0,.32,o.thick+.4,.32,0xe8742a,painted(),.05)
+       add(steel(),new T.CylinderGeometry(.045,.045,o.thick,8).translate(-o.side*.24,-o.thick/2,0),at,0xb9bec2)
+       if(o.side>0)return
+       const span=o.w/2+3.5,beamAt=at.clone().multiply(shift(span/2+.02,0,0))
+       cube(beamAt,0,.72,0,span+1.1,.36,.36,0xe8742a,painted(),.05);add(steel(),new T.CylinderGeometry(.5,.5,.24,28).rotateX(PI/2).translate(0,.62,0),beamAt,0xc3c8d0)
+       return
+     }
      plank(at,[0,0,0],.32,o.thick+.4,.32,tone(dark))
      // The rope beside it, from the wheel down to the pit.
      add(iron(),new T.CylinderGeometry(.045,.045,o.thick,6).translate(-o.side*.24,-o.thick/2,0),at,0x6a5a48)
@@ -364,7 +378,7 @@ export function dressTrials(scene,course,ground,native){
        add(steel(),new T.TorusGeometry(r,.05,8,40),face,0xc9ced2);add(dial(),new T.CircleGeometry(r,40),face)
        // The needle follows the pan.
        own=new Map();add(painted(),new T.BoxGeometry(.07,1.15,.03).translate(0,.4,.03),null,0xc22f22);add(painted(),new T.CylinderGeometry(.1,.1,.06,16).rotateX(PI/2).translate(0,0,.03),null,0xc22f22)
-       const group=new T.Group();group.matrixAutoUpdate=false;scene.add(group)
+       const group=new T.Group();group.matrixAutoUpdate=false;group.userData.piece=true;scene.add(group)
        movers.push({o:kit.pieces[kit.pieces.indexOf(o)+1],group,parts:own,angle:NaN,needle:face});own=null
      }
    },
@@ -397,23 +411,74 @@ export function dressTrials(scene,course,ground,native){
      cube(at,0,-.16,0,.5,.12,.5,0x3a3d40,iron(),.03)
    },
    none(){},
+   // ---- The garage's second bay: what lies about in a workshop ----
+   spanner(o,at){
+     cube(at,0,-.004,0,o.w,o.thick+.06,o.d,0xc3c8d0,steel(),.07);cube(at,0,.002,0,o.w*.42,.05,o.d-2.2,0x8d95a2,painted(),.02)
+     for(const e of [-1,1]){const m=at.clone().multiply(shift(0,0,e*(o.d/2-.55)));add(painted(),new T.CircleGeometry(.3,6).rotateX(-PI/2).translate(0,.008,0),m,0x2b2f3a);add(steel(),new T.TorusGeometry(.33,.03,6,30).rotateX(PI/2),m,0xe4e7ea)}
+   },
+   // The plate of an engine hoist, with a hazard edge.
+   hoist(o,at){
+     cube(at,0,0,0,o.w,o.thick,o.d,0x49525e,painted(),.05)
+     for(const e of [-1,1])for(let i=0;i<7;i++)cube(at,(i-3)*o.w/7,.012,e*(o.d/2-.2),o.w/7-.02,.05,.36,i%2?0x2b2f3a:0xf0b429,painted(),.01)
+     for(let i=0;i<4;i++)cube(at,0,.01,(i-1.5)*.95,o.w-.7,.03,.12,0x6a7480,painted(),.01)
+     for(const k of [-1,1])cube(at,k*(o.w/2-.06),.05,0,.14,.32,o.d,0xe8742a,painted(),.04)
+   },
+   sander:(o,at)=>drawn.belt(o,at,{bed:0x2f8a86,slat:0xb5703c,mark:0xf6ecd8,rough:crumb()}),
+   // A spirit level. The bubble shows on both faces and on top.
+   level(o,at){
+     cube(at,0,0,0,o.w,.2,o.d,0xf0b429,painted(),.05)
+     for(const e of [-1,1])cube(at,0,.006,e*(o.d/2-.3),o.w+.02,.22,.6,0x2b2f3a,painted(),.05)
+     for(const k of [-1,1])cube(at,k*(o.w/2-.35),.006,0,.12,.03,o.d-1.4,0x2b2f3a,painted(),.01)
+     cube(at,0,.008,0,.9,.05,1.7,0x2b2f3a,painted(),.03);cube(at,0,.014,0,.62,.05,1.4,0xb9e04a,candy(),.03);cube(at,0,.018,.1,.5,.05,.42,0xeaf7b0,candy(),.03)
+     for(const z of [-.28,.46])cube(at,0,.02,z,.62,.05,.05,0x2b2f3a,painted(),.005)
+   },
+   offcut(o,at){
+     cube(at,0,0,0,o.w,o.thick,o.d,tone([0xe2ab69,0xd59a55,0xefc084]),oak(),.05);for(const k of [-1,1])cube(at,k*(o.w/2-.12),.004,0,.24,o.thick*.7,o.d+.01,DIPS[(o.tint+(k>0?1:0))&3],painted(),.03)
+   },
+   shaker(o,at){
+     cube(at,0,0,0,o.w,.2,o.d-.08,0x4a6f9c,painted(),.05)
+     for(const u of [-.33,0,.33])cube(at,u*o.w,.012,0,.3,.03,o.d-.5,0x35537a,painted(),.01)
+     for(const k of [-1,1])for(let i=0;i<4;i++)cube(at,k*(o.w/2-.14),.014,(i-1.5)*(o.d-.1)/4,.26,.05,(o.d-.1)/4-.02,i%2?0x2b2f3a:0xf0b429,painted(),.01)
+     cube(at,0,-.2,0,o.w-.5,.2,o.d-.5,0x2b2f3a,painted(),.03)
+     for(const u of [-1,1])for(const z of [-1,1])add(foam(),new T.CylinderGeometry(.2,.26,.5,14).translate(u*(o.w/2-.5),-.62,z*(o.d/2-.45)),at,0x33313b)
+   },
+   // Water-filled road blocks, one color each.
+   barrier(o,at){
+     const color=o.tint%2?0xf3e9d2:0xe2572b,other=o.tint%2?0xe2572b:0xf3e9d2
+     cube(at,0,0,0,o.w,o.thick,o.d,color,painted(),.09)
+     cube(at,0,.008,0,o.w-.34,.03,.34,other,painted(),.01)
+     for(const e of [-1,1])for(const u of [-.25,.25])cube(at,u*o.w,-o.thick*.3,e*(o.d/2-.01),o.w*.3,o.thick*.34,.06,other,painted(),.02)
+   },
+   // What mechanics lie on to roll under a car.
+   creeper(o,at){
+     cube(at,0,0,0,o.w,.2,o.d,0x9c2f22,painted(),.06)
+     for(let i=0;i<3;i++)cube(at,0,.02,(i-.75)*(o.d-1.3)/3,o.w-.5,.12,(o.d-1.3)/3-.08,0xd9583a,foam(),.05)
+     cube(at,0,.02,-o.d/2+.6,o.w-.9,.14,.85,0x2f4a7c,foam(),.06)
+     for(const u of [-1,1])for(const z of [-1,1]){add(painted(),new T.CylinderGeometry(.2,.2,.12,18).rotateZ(PI/2).translate(u*(o.w/2-.35),-.42,z*(o.d/2-.4)),at,0x2b2f3a);cube(at,u*(o.w/2-.35),-.18,z*(o.d/2-.4),.2,.2,.24,0xc3c8d0,steel(),.03)}
+   },
+   airbag(o,at){
+     add(foam(),mergeVertices(new RoundedBoxGeometry(o.w,o.thick,o.d,5,.3)).translate(0,-o.thick/2,0),at,o.tint%2?0xf6ecd8:0xefdfc0)
+     cube(at,0,.006,0,o.w-.5,.03,.09,0xd9583a,painted(),.01);cube(at,0,.006,0,.09,.03,o.d-.5,0xd9583a,painted(),.01)
+     add(painted(),new T.TorusGeometry(.62,.045,6,34).rotateX(PI/2).translate(0,.004,0),at,0xd9583a)
+     cube(at,0,-o.thick+.05,0,o.w*.5,.3,o.d*.5,0x2b2f3a,painted(),.05)
+   },
    // The bed of a belt with a roller at each end. The slats move by themselves.
-   belt(o,at){
+   belt(o,at,{bed=0xf0b429,slat=0x454b52,mark=0xf0b429,rough=foam()}={}){
      const pitch=.62,hood=.5,n=max(1,floor((o.d-2*hood)/pitch)-1),span=n*pitch,start=o.d/2-hood-.1
      for(const k of [-1,1]){
-       cube(at,k*(o.w/2-.07),.05,0,.14,.4,o.d,0xf0b429,painted(),.05)
+       cube(at,k*(o.w/2-.07),.05,0,.14,.4,o.d,bed,painted(),.05)
        cube(at,0,.012,k*(o.d/2-hood/2),o.w-.26,.3,hood,0x3b4046,painted(),.06)
-       for(let i=-2;i<=2;i++)add(painted(),new T.BoxGeometry(.2,.01,.34),at.clone().multiply(shift(i*o.w*.17,.014,k*(o.d/2-hood/2))).multiply(new T.Matrix4().makeRotationY(.6)),0xf0b429)
+       for(let i=-2;i<=2;i++)add(painted(),new T.BoxGeometry(.2,.01,.34),at.clone().multiply(shift(i*o.w*.17,.014,k*(o.d/2-hood/2))).multiply(new T.Matrix4().makeRotationY(.6)),mark)
      }
      cube(at,0,-.06,0,o.w-.3,max(.2,o.thick-.1),o.d-.3,0x2b2f34,painted(),.03)
      own=new Map()
      const here=new T.Matrix4(),way=o.speed>0?1:-1
      for(let i=0;i<=n;i++){
        const z=start-i*(o.d-2*hood-.1)/n
-       cube(here,0,0,z,o.w-.3,.07,(o.d-2*hood-.1)/n-.05,0x454b52,foam(),.03)
-       if(i%2===0)for(const k of [-1,1])add(painted(),new T.BoxGeometry(o.w*.24,.012,.13),here.clone().multiply(shift(k*o.w*.1,.004,z)).multiply(new T.Matrix4().makeRotationY(-k*way*.62)),0xf0b429)
+       cube(here,0,0,z,o.w-.3,.07,(o.d-2*hood-.1)/n-.05,slat,rough,.03)
+       if(i%2===0)for(const k of [-1,1])add(painted(),new T.BoxGeometry(o.w*.24,.012,.13),here.clone().multiply(shift(k*o.w*.1,.004,z)).multiply(new T.Matrix4().makeRotationY(-k*way*.62)),mark)
      }
-     const group=new T.Group();group.matrixAutoUpdate=false;scene.add(group)
+     const group=new T.Group();group.matrixAutoUpdate=false;group.userData.piece=true;scene.add(group)
      movers.push({o,group,parts:own,angle:NaN,belt:(o.d-2*hood-.1)/n*2});own=null
    },
    tie:(o,at)=>plank(at,[(rand()-.5)*.1,0,0],o.d,.3,o.w+(rand()-.3)*.3,tone(dark),{cross:true}),
@@ -518,7 +583,14 @@ export function dressTrials(scene,course,ground,native){
      for(const e of [-1,1])add(painted(),cap(o.r,e*L/2),at,color,.8)
      return
    }
-   const metal={pipe:0xb87b4e,wire:0xd9dde0,rung:0xc4c9cc,steelbar:0xc9ced2}[o.look]
+   if(o.look==='screwdriver'){
+     // Handles side by side, each with a rubber grip and a bright collar.
+     const color=[0xd9583a,0x2f8a86,0xe0a02e,0x2f4a7c][o.tint%4]
+     add(candy(),pipe(o.r,L,24),at,color);for(const e of [-1,1]){add(candy(),cap(o.r,e*L/2),at,color,.8);add(steel(),pipe(o.r+.012,.16,24),at.clone().multiply(shift(e*(L/2-.2),0,0)),0xd9dde0)}
+     for(let i=-2;i<=2;i++)add(foam(),pipe(o.r+.01,.2,24),at.clone().multiply(shift(i*.34,0,0)),0x2b2f3a)
+     return
+   }
+   const metal={roller:0xaab2bd,pipe:0xb87b4e,wire:0xd9dde0,rung:0xc4c9cc,steelbar:0xc9ced2}[o.look]
    if(metal||o.look==='coil'){
      add(metal?steel():painted(),pipe(o.r,L,18),at,metal??TOYS[o.tint%5]);for(const e of [-1,1])add(metal?steel():painted(),cap(o.r,e*L/2),at,metal??TOYS[o.tint%5],.7)
      return
@@ -561,7 +633,7 @@ export function dressTrials(scene,course,ground,native){
      }else{
        planks(o.look==='beech'?.86:.98,.05,o.look==='beech'?[0xeac793,0xdfb67c,0xf2d5a6]:greys,o.look==='beech'?oak():wood())
        // Edge boards show the way round from a distance.
-       if(home){edges(at,half-.12,o.d,true);arrows(at,half,-o.d/2+1.6,o.d/2-1.2,4.2)}
+       edges(at,half-.12,o.d,true);arrows(at,half,-o.d/2+1.6,o.d/2-1.2,4.2)
        for(const k of [-1,1])add(wood(),curved(lift(.05),[k*(half-.1)-.1,k*(half-.1)+.1],[-o.d/2,o.d/2],1,ceil(o.d/.7),.24,(u,t)=>[.6+u/8,t/24]),null,kitchen?0xc98f55:tone(dark))
      }
      return
@@ -599,6 +671,9 @@ export function dressTrials(scene,course,ground,native){
          const t=-o.d/2+i*s;add(painted(),curved(at,[-half,half],[t+.02,t+s-.02],4,6,.16,(u,q)=>[u,q]),null,tones[(i>>1)%4],i%2?.86:1)
          if(i%2===0)add(painted(),curved(lift(.012),[-half+.25,half-.25],[t+s*.3,t+s*.52],4,2,.02,(u,q)=>[u,q]),null,0xf6ecd8)
        }
+     },
+     blade(){
+       add(blade(),curved(at,[-half,half],[-o.d/2,o.d/2],12,ceil(o.d*4),.12,(u,t)=>[(t+o.d/2)/o.d,1-(u+half)/o.w]),null)
      },
      ruled(){add(ruler(),curved(at,[-half,half],[-o.d/2,o.d/2],2,ceil(o.d*4),.2,(u,t)=>[(t+o.d/2)/o.d,1-(u+half)/o.w]),null)}
    }
@@ -644,6 +719,11 @@ export function dressTrials(scene,course,ground,native){
      // Two swirls over the glass.
      for(const a of [0,PI]){const P=[],I=[],n=16;for(let i=0;i<=n;i++){const r=o.r*(.06+.86*i/n),b=a+i/n*2.2;for(const k of [-1,1]){const q=b+k*.17*(1-.6*abs(2*i/n-1));P.push(r*cos(q),domeAt(o,r)+.014,r*sin(q))}if(i<n){const m=i*2;I.push(m,m+1,m+2,m+1,m+3,m+2)}}const g=shaped(P,null,P.flatMap((v,i)=>i%3===2?[]:[v]),I);if(g.attributes.normal.getY(3)<0){for(let i=0;i<I.length;i+=3)[I[i],I[i+1]]=[I[i+1],I[i]];g.setIndex(I);g.computeVertexNormals()}add(candy(),g,at.clone(),0xf8f0dc)}
    }
+   else if(o.look==='socket'){
+     // A ball bearing lying flat: a steel ring with its balls showing inside.
+     part(steel(),0xc3c8d0,o.hole,o.r);for(const r of [o.hole+.05,o.r-.05])add(painted(),new T.TorusGeometry(r,.03,6,40).rotateX(PI/2).translate(0,domeAt(o,r)+.004,0),at.clone(),0x2f4a7c)
+     add(painted(),new T.TorusGeometry((o.r+o.hole)/2,.07,8,44).rotateX(PI/2).translate(0,o.h-.045,0),at.clone(),0xd9583a)
+   }
    else if(o.look==='tyre'){
      part(foam(),0x2b2b2c,o.hole,o.r)
      for(let i=0;i<26;i++){const a=i*PI/13,m=o.r*.86;add(foam(),new T.BoxGeometry(.3,.05,.12).rotateZ(-.7).translate(m,domeAt(o,m)+.01,0).rotateY(a),at.clone(),0x1d1d1e)}
@@ -658,13 +738,13 @@ export function dressTrials(scene,course,ground,native){
      // One that turns, with a painted stripe that shows it.
      own=new Map();bar({...o,x:0,y:0,z:0,a:0})
      for(let i=0;i<4;i++)add(painted(),new T.BoxGeometry(o.length-.5,.02,.16).translate(0,o.r+.004,0).rotateX(i*PI/2),null,i%2?0xf6ecd8:0xf0b429)
-     const group=new T.Group();group.matrixAutoUpdate=false;scene.add(group)
+     const group=new T.Group();group.matrixAutoUpdate=false;group.userData.piece=true;scene.add(group)
      movers.push({o,group,parts:own,angle:NaN,rolls:roller(o)});own=null
      continue
    }
    if(o.type==='disc'){
      under[o.look]?.(o);own=new Map();disc(o)
-     const group=new T.Group();group.matrixAutoUpdate=false;group.matrix.makeTranslation(o.x,o.y,o.z);scene.add(group)
+     const group=new T.Group();group.matrixAutoUpdate=false;group.userData.piece=true;group.matrix.makeTranslation(o.x,o.y,o.z);scene.add(group)
      movers.push({o,group,parts:own,angle:NaN,table:true});own=null
      continue
    }
@@ -673,7 +753,7 @@ export function dressTrials(scene,course,ground,native){
    if(o.type==='tip'){
      own=new Map()
      drawn[o.look]({...o,rise:0,bank:0},new T.Matrix4())
-     const group=new T.Group();group.matrixAutoUpdate=false;scene.add(group)
+     const group=new T.Group();group.matrixAutoUpdate=false;group.userData.piece=true;scene.add(group)
      movers.push({o,group,parts:own,angle:NaN});own=null
      // The axle it rocks on.
      const g=pipe(.17,o.rolls?o.d*.96:o.w+.3,14),at=roller({...o,y:o.y-o.thick-.17});if(o.rolls)at.multiply(turnY)
@@ -682,7 +762,7 @@ export function dressTrials(scene,course,ground,native){
    }
    if(o.type==='lift'){
      own=new Map();drawn[o.look](o,new T.Matrix4())
-     const group=new T.Group();group.matrixAutoUpdate=false;scene.add(group)
+     const group=new T.Group();group.matrixAutoUpdate=false;group.userData.piece=true;scene.add(group)
      movers.push({o,group,parts:own,angle:NaN});own=null
      if(o.look==='pump'){
        own=new Map();add(painted(),coil(),null,o.tint%2?0xd8402f:0xe8b428);add(steel(),new T.CylinderGeometry(.13,.13,1,12).translate(0,-.5,0),null,0xc4c9cc)
@@ -768,6 +848,13 @@ export function dressTrials(scene,course,ground,native){
      add(painted(),new T.CylinderGeometry(.56,.56,.14,32,1),at,0xfbf6e8)
      add(steel(),new T.CylinderGeometry(.09,.12,.1,14).translate(0,.57,0),at,0xd9b45a);return .6
    },
+   // A crash hammer: a rubber head with a steel band, on its own handle.
+   mallet(at){
+     add(foam(),new T.CylinderGeometry(.5,.5,1.12,28).rotateZ(PI/2),at,0x33313b)
+     for(const e of [-1,1])add(painted(),new T.CylinderGeometry(.51,.44,.14,28).rotateZ(-e*PI/2).translate(e*.6,0,0),at,0xe2572b)
+     for(const e of [-1,1])add(steel(),new T.CylinderGeometry(.515,.515,.1,28,1,true).rotateZ(PI/2).translate(e*.3,0,0),at,0xd9dde0)
+     add(oak(),new T.CylinderGeometry(.09,.12,.9,14).translate(0,.9,0),at,0xe7bf87);return 1.3
+   },
    // An old tire, as every good tree has one.
    tyre(at){
      const flat=at.clone().multiply(turnY)
@@ -784,7 +871,7 @@ export function dressTrials(scene,course,ground,native){
      add(wood(),upright(.4,H+.2,2,rand()),shift(0,H+.2,0).premultiply(at),color)
      add(wood(),beam(.34,.34,long,5,rand()),arm.clone().multiply(shift(mid,.17,0)).multiply(turnY),color)
      add(wood(),beam(.22,.22,2,1,rand()).translate(0,.11,0).rotateX(-PI/4),arm.clone().multiply(shift(k*(POST-.72),-.72,0)).multiply(new T.Matrix4().makeRotationY(-k*PI/2)),color)
-     if(home)for(const y of [.5,1.1])add(tape(),new T.BoxGeometry(.42,.16,.42).translate(0,H-y-.6,0),at,TAPE)
+     for(const y of [.5,1.1])add(tape(),new T.BoxGeometry(.42,.16,.42).translate(0,H-y-.6,0),at,TAPE)
    }else{
      const colors=toys?[TOYS[0],TOYS[2]]:[0xf0b429,0x3f8a84]
      add(toys?painted():oak(),new T.CylinderGeometry(.2,.2,H+.2,16).translate(0,(H+.2)/2,0),at,toys?colors[0]:0xf0c88e)
@@ -796,7 +883,7 @@ export function dressTrials(scene,course,ground,native){
    // Wait behind the line, then go.
    for(let i=-2,t=1.9;i<=2;i++){const [X,Z]=spot(o,i*.56,-t);add(tape(),new T.BoxGeometry(.3,.012,.16),new T.Matrix4().makeRotationY(o.a).setPosition(X,o.y+.012-o.slope*t,Z),ARROW)}
    own=new Map()
-   const group=new T.Group();group.matrixAutoUpdate=false;scene.add(group)
+   const group=new T.Group();group.matrixAutoUpdate=false;group.userData.piece=true;scene.add(group)
    const up=weights[o.look](shift(0,-ROPE,0))
    add(painted(),new T.CylinderGeometry(.035,.035,ROPE-up+.1,6).translate(0,-(ROPE-up)/2,0),null,0xe6d3a4)
    add(painted(),new T.TorusGeometry(.2,.045,6,16),null,0xe6d3a4)
@@ -814,7 +901,7 @@ export function dressTrials(scene,course,ground,native){
      else if(yard){rod(.09,H,0xc9a24e,painted(),0);for(let y=.9;y<H;y+=1.05)rod(.105,.06,0x9a7430,painted(),y)}
      else rod(.12,H,0x8b684a,wood(),0,.1)
      // Tied on with tape, and a stone's weight of it at the foot.
-     for(const y of [BANNER-.12,BANNER-.92])add(tape(),new T.CylinderGeometry(.16,.16,.12,12),shift(p.x,o.y+y,p.z),home?TAPE:0xe9e0cc)
+     for(const y of [BANNER-.12,BANNER-.92])add(tape(),new T.CylinderGeometry(.16,.16,.12,12),shift(p.x,o.y+y,p.z),TAPE)
    }
    // The cloth sags, and reads right from both sides.
    const n=12,drop=.92
