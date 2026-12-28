@@ -76,13 +76,13 @@ export function flour({scene}){
     #include <colorspace_fragment>
    }`}))
  puffs.frustumCulled=false;puffs.renderOrder=3;scene.add(puffs)
- let cursor=0,patched=0
+ let cursor=0,patched=0,last=null
  const puff=(x,y,z,vx,vy,vz,size)=>{const i=cursor++%PUFFS;xyz.set([x,y,z],i*3);speed.set([vx,vy,vz],i*3);life[i*2]=1;life[i*2+1]=size}
  const tires=new WeakMap(),hub=new T.Vector3()
  return (dt,rigs,size,height)=>{
    now.value+=dt;scale.value=size;pickUp('flour')
    for(const {rig,sim,own} of rigs){
-     if(own&&patched--<=0){patched=90;coat(rig)}
+     if(own&&(rig!==last||patched--<=0)){last=rig;patched=90;coat(rig)}
      if(own)muckAt.value.copy(sim.p)
      let set=tires.get(rig);if(!set)tires.set(rig,set={tires:rig.wheels.map(createTire),rear:rearOf(rig.wheels),air:0,due:0})
      const pace=hypot(sim.v.x,sim.v.z);let touching=0,down=0;const {rear}=set
