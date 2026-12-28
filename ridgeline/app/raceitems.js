@@ -389,8 +389,10 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
      const p=where(a);play('magnet',p,.8);if(p)show.sparks(p,6,{tint:0xa9d4ff})
      const loot=b==='cogs'?'cogs':title(b)
      if(mine)tell('You took '+name(c)+'’s '+loot,'good');else if(c===me()){tell(name(a)+' took your '+loot,'bad');shake=.3}
-   }else if(what==='deny'){
-     if(mine){tell(held==='magnet'?'Nobody close enough ahead':'Nobody ahead of you');sound.item?.('deny',.7,0)}
+   }else if(what==='alone'){
+     // Nobody to use it on, so it gives a push instead.
+     const p=where(a);if(p){play('nitro',p,mine?1:.8);show.puffs(p,4,{size:.6})}
+     if(mine){shake=max(shake,.15);tell(title(b)+': nobody close, so it’s a boost','good')}
    }else if(what==='bounce'){const k=moving.get(a);if(k){play('twang',k.o.position,.6);show.puffs(k.o.position,2,{size:.4})}}
    else if(what==='snag'){const k=moving.get(a);if(k){play('hit',k.o.position,.5);show.puffs(k.o.position,4,{size:.6})}}
    else if(what==='blast'){const k=moving.get(a);if(k){show.puffs(k.o.position,6);show.sparks(k.o.position,10,{nuts:4});play('hit',k.o.position)}}

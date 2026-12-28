@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.176.0
+## 1.180.0
 
 **Trucks are twice as fast in free roam.**
 
@@ -9,6 +9,38 @@
 - 4L is as slow as before. Shift down for rocks and ledges.
 - Offroad trials keep their speed, so medal times stay fair. Races have their own speeds.
 - Time trials on the circuits use the new speed. Saved times stay, and trucks can now beat them.
+
+## 1.179.0
+
+**A real RC car motor**
+
+- Every car, truck, ATV and dirt bike has a new motor sound. It is cut from a recording of a real RC car, with a soft whine that rises a little as you speed up.
+- It gets quieter once you are up to speed, so long stretches at full throttle are easier on the ears.
+- The planes and the helicopter sound the same as before.
+
+## 1.178.0
+
+**Nothing turns to glass in front of the camera any more**, the first step of a round over every model in the game
+
+- Toys, boxes, balls and other things nearer to you than your vehicle stay solid and sharp. They used to be blurred, or full of small holes, so that you saw through them.
+- Leaves and bushes between you and your vehicle fold out of the way as a whole. The dark balls inside the Backyard's bushes are gone.
+- Fixed: a tin can on Red Rock Pass stood buried in steep sand.
+
+## 1.177.0
+
+**Big arrows in the plane rings.**
+
+- Every ring now has a big arrow in the middle that points to the next ring: left, right, up or down. It is there in the plane races and in the ring trials, and you fly straight through it.
+- The arrow fades as you reach it, so you can see where you are going.
+
+## 1.176.0
+
+**No wasted items, and a real chance from last place**
+
+- Every race item now does something whenever you press it. With nobody close enough to use it on, it turns into a boost. The further behind the leader you are, the longer the boost. Flight Cup items do the same.
+- The last places get what brings you back: boosts, Monster Tires and the Bottle Rocket, and no more traps.
+- Rubber bands fly backwards by themselves when the only cars near you are behind you.
+- Computer drivers play by the same rules.
 
 ## 1.175.0
 

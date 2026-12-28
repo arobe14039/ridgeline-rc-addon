@@ -63,7 +63,7 @@ test('a paper dart chases the plane ahead, unless something behind it is in the 
    assert.equal(t.items.movers.length,0);assert.equal(!!t.items.cars.get(t.planes[0]).struck,!held)
    if(held)assert.equal(t.items.cars.get(t.planes[0]).item,null)
  }
- const t=sky(2);t.hand(0,'dart');assert.equal(t.use(0),false,'the leader has nobody to chase')
+ const t=sky(2);t.hand(0,'dart');assert.ok(t.use(0));assert.ok(t.fx(0).nitro&&!t.items.movers.length,'the leader has nobody to chase')
 })
 test('balloons wait behind the plane or are thrown ahead',()=>{
  for(const way of [0,1]){

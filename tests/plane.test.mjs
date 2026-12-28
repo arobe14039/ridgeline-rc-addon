@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Vector3 as V,Quaternion as Q} from '../ridgeline/app/node_modules/three/build/three.module.js'
 import {soar,park,launch,altitude} from '../ridgeline/app/wings.js'
-import {RUNWAY,RING,runways,threshold,rings,zones,airGround,pass,resume,flightPath,navigate} from '../ridgeline/app/rings.js'
+import {RUNWAY,RING,runways,threshold,flights,rings,zones,airGround,pass,resume,flightPath,navigate} from '../ridgeline/app/rings.js'
 import {events,eligible,Lap,saveBest,loadBest} from '../ridgeline/app/trials.js'
 import {vehicles} from '../ridgeline/app/models.js'
 import {buildWorld} from '../ridgeline/app/world.js'
@@ -147,4 +147,20 @@ test('the biplane is slower than the Swift, lifts off shorter and turns tighter,
  console.log(swift,balsa,sheet)
  assert.ok(balsa.run<swift.run&&balsa.top<swift.top*.8&&balsa.wide<swift.wide)
  assert.ok(sheet.run<balsa.run&&sheet.top<balsa.top*.93&&sheet.wide<balsa.wide)
+})
+
+test('the arrow in every hoop points to the side, and the height, of the next one',async()=>{
+ const {signpost}=await import('../ridgeline/app/airfield.js')
+ for(const [list,loop] of [[flights,true],[rings,false]])for(const e of list)e.gates.forEach((g,i)=>{
+   if(!g.radius)return
+   const n=e.gates.length,from=e.gates[(i+n-1)%n],to=e.gates[loop?(i+1)%n:i+1],{way,face}=signpost(e.gates,i,loop),name=e.name+' '+i
+   assert.ok(Math.abs(way.length()-1)<1e-6&&Math.abs(way.dot(face))<1e-6,name)
+   const cx=g.x-from.x,cz=g.z-from.z,c=Math.hypot(cx,cz)
+   // Never seen only from behind, and turned towards whoever arrives.
+   assert.ok((way.x*cx+way.z*cz)/c<.9,name+' shows its length');assert.ok(-(face.x*cx+face.z*cz)/c>.25,name+' faces the pilot')
+   if(!to)return
+   const tx=to.x-g.x,tz=to.z-g.z,turn=(cx*tz-cz*tx)/c/Math.hypot(tx,tz),side=(cx*way.z-cz*way.x)/c
+   if(Math.abs(turn)>.1)assert.ok(turn*side>0,name+' points to the right side')
+   if(Math.abs(to.y-g.y)>7)assert.ok((to.y-g.y)*way.y>0,name+' points up or down')
+ })
 })

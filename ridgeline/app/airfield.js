@@ -1,7 +1,7 @@
 // Runways, windsocks and hoops. Positions come from rings.js.
 import * as T from './node_modules/three/build/three.module.js'
 import {runways,RUNWAY,RING,GOLD} from './rings.js'
-const {sin,cos,PI,max,round,exp}=Math
+const {sin,cos,PI,max,min,round,exp}=Math
 // Surface, grain, paint, edge line: packed dirt, grip tape, play mat, tarmac.
 const looks=[
  {base:'#b98257',grain:['#8d5a38','#d9a878'],paint:'#fff3dc',edge:'#fff3dc',rough:true},
@@ -80,8 +80,23 @@ export function buildAirfield(scene,course,height){
  }}
 }
 
-// Hoops for one ring course or flight race, plus an arrow that points the way when the next
-// hoop is out of view.
+// Which way the sign in the middle of gate i points: at the gate after it. Mostly
+// that is ahead, where an arrow shows only its tail, so most of "ahead" is left out
+// and the turn, climb or dive stands out. Close to straight on it leans up, like the
+// arrow on a road sign, or down when the next hoop is lower. `face` is the side turned to whoever
+// arrives. The last gate of a trial has nothing after it: straight on.
+export function signpost(gates,i,loop){
+ const n=gates.length,g=gates[i],to=gates[loop?(i+1)%n:i+1],from=gates[loop?(i+n-1)%n:i-1]
+ const at=o=>new T.Vector3(o.x,o.y??0,o.z),here=at(g),through=new T.Vector3(g.dx,g.dy,g.dz)
+ const come=from?here.clone().sub(at(from)).normalize():through.clone(),way=to?at(to).sub(here).normalize():through
+ way.addScaledVector(come,-.7*max(0,way.dot(come))).normalize()
+ way.y+=max(0,way.dot(come)-.7)*(way.y<-.03?-2.2:2.2);way.normalize()
+ const face=come.negate();face.y+=.35
+ face.addScaledVector(way,-face.dot(way)).normalize()
+ return {way,face}
+}
+// Hoops for one ring course or flight race, with a big arrow in each to the next one,
+// plus a small arrow at the plane when the next hoop is out of view.
 export function createHoops(){
  const root=new T.Group(),hoop=new T.TorusGeometry(RING+.12,.115,12,72),band=new T.TorusGeometry(RING+.12,.15,10,6,PI/7)
  const look=(color,glow,opacity)=>new T.MeshStandardMaterial({color,emissive:color,emissiveIntensity:glow,roughness:.4,transparent:opacity<1,opacity,fog:false})
@@ -92,6 +107,14 @@ export function createHoops(){
  const film=new T.Mesh(new T.CircleGeometry(RING,48),new T.MeshBasicMaterial({map:new T.CanvasTexture(canvas),transparent:true,depthWrite:false,side:T.DoubleSide,fog:false}))
  const arrow=new T.Group(),head=new T.Mesh(new T.ConeGeometry(.17,.5,4).rotateX(-PI/2),new T.MeshBasicMaterial({color:0xff7a2c,transparent:true,opacity:.95,depthTest:false}))
  head.scale.y=.45;head.renderOrder=5;arrow.add(head)
+ // The big arrow in a hoop: a white arrow on a wider coloured one, tip along +z.
+ const pointer=(grow,thick)=>{
+   const s=new T.Shape(),k=grow
+   for(const [i,[x,y]] of [[0,1.5+k*1.7],[1.3+k*1.7,.12-k],[.5+k,.12-k],[.5+k,-1.5-k],[-.5-k,-1.5-k],[-.5-k,.12-k],[-1.3-k*1.7,.12-k]].entries())i?s.lineTo(x,y):s.moveTo(x,y)
+   return new T.ExtrudeGeometry(s,{depth:thick,bevelEnabled:false}).translate(0,0,-thick/2).rotateX(PI/2)
+ }
+ const plate=pointer(.2,.2),sign=pointer(0,.32)
+ const signs={next:[look(0xff5a10,.9,.95),look(0xffffff,.9,.95)],after:[look(0x1f8fd0,.6,.9),look(0xffffff,.55,.9)],later:[look(0x5f9cc4,.3,.5),look(0xffffff,.3,.5)]}
  // Boost hoops: slim gold rings with chevrons that run through them.
  const goldRing=new T.TorusGeometry(GOLD+.08,.085,12,56),goldRim=new T.TorusGeometry(GOLD-.14,.03,8,56),chevron=new T.Shape()
  for(const [i,[x,y]] of [[-.62,-.34],[0,.2],[.62,-.34],[.62,0],[0,.54],[-.62,0]].entries())i?chevron.lineTo(x,y):chevron.moveTo(x,y)
@@ -99,14 +122,14 @@ export function createHoops(){
  const gold=new T.MeshStandardMaterial({color:0xf2b632,emissive:0xc77a08,emissiveIntensity:.7,roughness:.28,metalness:.85,fog:false}),spent=new T.MeshStandardMaterial({color:0x8dffb0,emissive:0x8dffb0,emissiveIntensity:1.6,fog:false})
  const streak=[0,1,2].map(()=>new T.MeshBasicMaterial({color:0xffd66b,transparent:true,depthWrite:false,side:T.DoubleSide,fog:false}))
  let event=null,meshes=[],boosts=[],time=0,flash=null
- const v=new T.Vector3(),z=new T.Vector3(0,0,1)
+ const basis=new T.Matrix4(),v=new T.Vector3(),z=new T.Vector3(0,0,1)
  function show(scene,e){
    root.removeFromParent();arrow.removeFromParent()
    if(!e){event=null;return}
    scene.add(root,arrow)
    if(e===event)return
    event=e;flash=null;root.clear()
-   meshes=e.gates.map(g=>{
+   meshes=e.gates.map((g,i)=>{
      if(!g.radius)return null
      const o=new T.Group(),ring=new T.Mesh(hoop)
      o.add(ring)
@@ -114,7 +137,13 @@ export function createHoops(){
      for(let i=0;i<7;i++){const b=new T.Mesh(band);b.rotation.z=i*2*PI/7;o.add(b)}
      o.position.set(g.x,g.y,g.z);o.quaternion.setFromUnitVectors(z,v.set(g.dx,g.dy,g.dz))
      o.userData.size=g.radius/RING
-     root.add(o);return o
+     const {way,face}=signpost(e.gates,i,!e.ring),big=new T.Group()
+     big.add(new T.Mesh(plate),new T.Mesh(sign))
+     // The arrow stands in the course, not in the leaning hoop.
+     big.quaternion.setFromRotationMatrix(basis.makeBasis(v.crossVectors(face,way),face,way))
+     big.position.copy(o.position);big.userData.way=way
+     o.userData.sign=big
+     root.add(o,big);return o
    })
    boosts=(e.boosts??[]).map(g=>{
      const o=new T.Group();o.add(new T.Mesh(goldRing,gold),new T.Mesh(goldRim,gold))
@@ -141,6 +170,19 @@ export function createHoops(){
      const m=!k?looks.next:k===1?looks.after:looks.later
      o.children.forEach((q,j)=>{q.material=flash?.i===i?looks.flash:j&&!k?white:m;q.visible=!j||k<2})
      o.scale.setScalar(size*(k?1:1+.025*sin(time*5)))
+     // The arrow nudges the way it points.
+     const {sign}=o.userData,pair=!k?signs.next:k===1?signs.after:signs.later
+     // Just flown: out of the way until the camera has left it behind.
+     sign.visible=!gone&&!(k>1&&cam.position.distanceTo(o.position)<18)
+     sign.children.forEach((q,j)=>q.material=pair[j])
+     sign.scale.setScalar(size*1.25)
+     sign.position.set(event.gates[i].x,event.gates[i].y,event.gates[i].z)
+     if(!k){
+       sign.position.addScaledVector(sign.userData.way,.22*sin(time*5))
+       // Read by now: clear the view for flying through.
+       const near=plane?plane.p.distanceTo(o.position):Infinity
+       for(const m of pair)m.opacity=.95*min(1,max(.12,(near-3)/7))
+     }
    })
    if(flash){
      flash.t+=dt;meshes[flash.i]?.scale.setScalar(meshes[flash.i].userData.size*(1+flash.t*1.7))
@@ -168,6 +210,6 @@ export function createHoops(){
  }
  // One of everything a course can show, to get it ready behind the loading screen.
  const samples=()=>[[hoop,looks.next],[band,white],[hoop,looks.after],[film.geometry,film.material],[head.geometry,head.material],
-   [goldRing,gold],[goldRim,spent],[arrowShape,streak[0]]].map(([g,m])=>new T.Mesh(g,m))
+   [goldRing,gold],[goldRim,spent],[arrowShape,streak[0]],[plate,signs.next[0]],[sign,signs.next[1]]].map(([g,m])=>new T.Mesh(g,m))
  return {show,update,samples,pass(i){flash={i,t:0}},boost(i){if(boosts[i])boosts[i].userData.glow=1},get event(){return event}}
 }

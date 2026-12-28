@@ -177,7 +177,9 @@ export function plan(ground){
    const [p,q]=at(-1.3,0),[r,s]=at(1.9,.5),[u,v]=at(.4,-2.3),[g,h]=at(-.4,2.2)
    const under=foot(p,q,1.5);put('crate',p,q,3,a,{tint:colorA,y:under-.08});put('crate',p,q,2.6,a+.35,{tint:colorB,y:under+1.24});posts.push([p,q,1.45,2.7])
    put('barrel',r,s,4,a,{tint:drum,y:foot(r,s,1.1)-.05});posts.push([r,s,1.25,4])
-   put('jerrycan',u,v,2.4,a+1.2,{y:foot(u,v,.7)-.05});posts.push([u,v,.72,2.4]);put('oldcan',g,h,.75,a,{y:foot(g,h,.3)-sunk.oldcan})
+   put('jerrycan',u,v,2.4,a+1.2,{y:foot(u,v,.7)-.05});posts.push([u,v,.72,2.4]);
+   // On a steep slope a can would stand buried to its rim.
+   if(ground(g,h)-foot(g,h,.3)<.5)put('oldcan',g,h,.75,a,{y:foot(g,h,.3)-sunk.oldcan})
    taken.push([x,z,4.5]);n++
  }
  return {things,posts}
