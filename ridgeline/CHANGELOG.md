@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.146.0
+## 1.148.0
 
 **Golden nuts to find, a floor piano and sounds all around.**
 
@@ -8,7 +8,12 @@
 - A floor piano in the Playroom. Every wheel plays the key it rolls over. Follow the gold key to play one of four songs, and the piano plays it back for you.
 - Red Rock Pass, the Playroom and the Proving Ground have sounds of their own: water at the spring, the campfire, insects in the heat, marbles, a music box, the wooden train and a radio on the workbench. Each comes from the side it is on.
 
-## 1.144.0
+## 1.147.0
+
+- The Kitchen has two sheets of bubble wrap to drive over, in front of the stick bridge and near Toast Bend: the bubbles pop under your wheels and fill again after a minute.
+- The flour hills are crisper, with painted ripples, instead of blurry from above.
+
+## 1.146.0
 
 **New test gear on the Proving Ground.**
 
@@ -18,6 +23,29 @@
 - A carton to drive through, with lights inside, and seven cones behind it for a slalom.
 - Stacks of tires, a pyramid of paint pots, a pile of foam blocks and three balls. All of them move when you hit them.
 - The new tests have their own starts in the game menu and are on the map.
+
+## 1.145.1
+
+**Back in the air, facing the right way.**
+
+- A plane that starts again in the Flight Cup now faces the way the course bends. After six of the tightest hoops it used to point straight ahead, missed the next hoop, and lost up to 30 seconds.
+- On an upright phone the podium at the end of a cup is no longer dark on its right side.
+
+## 1.145.0
+
+**Watch the road.**
+
+- Something crosses each of the four race tracks now, in two places a lap: rolling oranges in the Kitchen, robot mowers in the Backyard, tumbleweeds in Red Rock and marching tin robots in the Playroom.
+- Yellow boards beside the road warn you in time, and there is always a way past. A hit costs a moment and up to three cogs. Bubble Wrap and Monster Tires help against them too.
+- Everybody in the race sees them in the same place, and computer drivers steer round them. They stay away when the host switches Mystery boxes off.
+
+## 1.144.0
+
+**Skittles in the Backyard.**
+
+- A boarded lane lies beside the mud bog, with ten pins and a wooden ball. Push the ball with any car, stop behind the white line and let it roll.
+- A chalkboard shows which pins fell, your best roll and your strikes. The pins stand up again by themselves and the ball comes back.
+- The lane is on the map as Skittle Alley.
 
 ## 1.143.0
 

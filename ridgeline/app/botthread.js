@@ -36,7 +36,7 @@ parentPort.on('message',m=>{
    if(!f)return
    if(m.go)f.at=m.go
    else if(m.drop)f.field.drop(m.drop)
-   else if(m.fx)f.field.items(m.fx,m.drops,m.giants,m.cogs)
+   else if(m.fx)f.field.items(m.fx,m.drops,m.giants,m.cogs,m.roam)
    else f.field.hear(m.cars,m.gates,Date.now())
  }
 })

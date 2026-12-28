@@ -839,7 +839,7 @@ function moveProps(dt){
  const pace=hypot(sim.v.x,sim.v.z)
  const hit=debris.update(dt,[...movers,...rescue.toys,...stages[course]?.movers??[]])
  struck=max(struck,hit)
- stages[course]?.play?.(dt,debris,sim.p,(best,far)=>{rescue.notify('Goal! '+far+(best?', your longest yet':''));sound.item?.(best?'win':'done',.8);rumble.pulse?.(.5,.6,.25)})
+ stages[course]?.play?.(dt,debris,sim.p,(text,best)=>{rescue.notify(text);sound.item?.(best?'win':'done',.8);rumble.pulse?.(.5,.6,.25)})
  for(const {kind,power,p} of debris.knocks.splice(0)){
    rumble.knock(power,p.distanceTo(sim.p))
    // Left and right as the camera sees it.
@@ -1847,6 +1847,7 @@ things.feel(rumble.pulse)
 let autoGas=true
 try{autoGas=localStorage.getItem(storage+'autoGas')!=='off'}catch{}
 // What the kart layer has just done: sounds, sparks and a word on the screen.
+let popAt=0   // bubble wrap
 let bumpAt=0,parade=0,sentLook='0,0,0'
 // The best three of a cup stand on the podium, and nobody else is about.
 function award(){
@@ -2398,7 +2399,8 @@ function frame(now){
    if(stages[course].stir){
      const rigs=car.fly?[]:[{rig:car,sim,own:true}]
      for(const o of others.values())if(!o.fly&&o.proxy)rigs.push({rig:o,sim:o.proxy})
-     stages[course].stir(dt,rigs,gl.domElement.height)
+     const burst=stages[course].stir(dt,rigs,gl.domElement.height)
+     if(burst&&now>popAt){popAt=now+55;sound.item?.('pop',min(.5,.22+burst*.06),0,1.7+Math.random()*.9);rumble.pulse?.(.05,.22,.05)}
    }
    const fx=stages[course].effects??=tireEffects(scene,course)
    fx(dt,car.fly||course===2&&stunts.riding?null:car,sim,gl.domElement.height)

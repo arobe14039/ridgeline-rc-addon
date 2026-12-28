@@ -1,4 +1,5 @@
 import test from 'node:test'
+import {HAZARDS,hazards,hazardAt} from '../ridgeline/app/hazards.js'
 import assert from 'node:assert/strict'
 import {createItems,draw,boxes,cogs,ITEMS,KINDS,OPEN,RETURN,COGS,THROW,safeZone} from '../ridgeline/app/items.js'
 import {createEffects,tumble,LAST} from '../ridgeline/app/effects.js'
@@ -222,6 +223,40 @@ test('a rocket follows the road by itself on every track',()=>{
  }
 })
 
+// ---- What crosses the race tracks by itself ----------------------------------------------------
+for(const [course,list] of hazards.entries())if(list)test('what crosses '+tracks[course].name+' leaves a way past and stays clear of boxes, pads and jumps',()=>{
+ const {layout,pads,length}=tracks[course],apart=(a,b)=>Math.abs(((a-b)%length+length*1.5)%length-length/2)
+ for(const h of list){
+   for(const b of tracks[course].boxes)assert.ok(apart(h.distance,b[0])>8,h.kind+' '+h.distance+' box '+b[0])
+   for(const p of pads)assert.ok(apart(h.distance,p[0])>6,h.kind+' '+h.distance+' pad '+p[0])
+   assert.ok(apart(h.distance,0)>60,'clear of the start');assert.ok(!safeZone(course,h.distance))
+   // Level for a while: seen in time, and nobody flies over it.
+   for(let d=-12;d<8;d+=2){const p=layout.beside(h.distance+d).p,q=layout.beside(h.distance+d+2).p;assert.ok(Math.abs(q.lift-p.lift)<.75,h.kind+' '+h.distance)}
+ }
+ let free=0,n=0,last=null
+ for(let t=0;t<120;t+=.05){
+   for(const h of list){
+     const at=hazardAt(h,t,{})
+     assert.ok(Math.abs(at.y-layout.ground(at.x,at.z))<(at.up?9:.6),h.kind+' stands on the road')
+     if(h.kind!=='tumbleweed')assert.ok(at.side>-h.p.left&&at.side<h.p.right)
+     // A car's width and more is open on one side, always.
+     n++;if(!at.here||at.side-h.radius+h.p.half>2.6||h.p.half-at.side-h.radius>2.6)free++
+   }
+   last=t
+ }
+ assert.equal(free,n)
+})
+test('an orange spins whoever it meets, bubble wrap takes it, and without items there is none',()=>{
+ const course=hazards.findIndex(h=>h?.[0].kind==='orange'),h=hazards[course][0],t=road(2,{course});t.put(0,20);t.put(1,30);t.step()
+ // Wait where it comes by.
+ const side=hazardAt(h,h.every*(.25-h.from+1),{}).side
+ t.put(0,h.distance,side);t.step(h.every*1000)
+ const hit=t.news.filter(n=>n[0]==='hit');assert.ok(hit.length===1||hit.length===2,'there and back');assert.deepEqual(hit[0].slice(1,4),[1,'orange',0])
+ t.items.cars.get(t.cars[0]).fx.wrap=Infinity;t.items.cars.get(t.cars[0]).safe=0;t.news.length=0;t.step(h.every*1000);assert.ok(t.news.some(n=>n[0]==='block'&&n[2]==='orange'))
+ const off=createItems({course,pace:18,open:false});off.step(t.cars,5,.03);assert.equal(off.roam(9000),null);assert.equal(off.report(9000).roam,undefined)
+ assert.deepEqual(t.items.report(t.items.now??0,true).roam.length,2)
+})
+
 // ---- Whole races --------------------------------------------------------------------------
 for(const [n,[cup,course,level]] of [[0,5,2],[0,4,1],[0,0,2],[0,2,1],[1,5,2],[1,4,1],[1,0,0]].entries())if(!only||only.includes(n))
 test('computer drivers race '+tracks[course].name+' in the '+cups[cup].name+' with items',()=>{
@@ -236,7 +271,7 @@ test('computer drivers race '+tracks[course].name+' in the '+cups[cup].name+' wi
      items.step(cars,now,1/30)
      const r=items.report(now)
      for(const e of r?.news??[]){if(e[0]==='use')count[e[2]]=(count[e[2]]??0)+1;if(e[0]==='hit')hits[e[2]]=(hits[e[2]]??0)+1}
-     if(r?.cars)f.items(Object.fromEntries(cars.map(c=>[c.id,r.cars[c.id]?.fx??{}])),items.drops.map(d=>[d.id,d.kind,d.x,d.level,d.z]),cars.filter(c=>items.cars.get(c)?.fx.monster).map(c=>c.id),Object.fromEntries(cars.map(c=>[c.id,r.cars[c.id]?.cogs??0])))
+     if(r?.cars)f.items(Object.fromEntries(cars.map(c=>[c.id,r.cars[c.id]?.fx??{}])),items.drops.map(d=>[d.id,d.kind,d.x,d.level,d.z]),cars.filter(c=>items.cars.get(c)?.fx.monster).map(c=>c.id),Object.fromEntries(cars.map(c=>[c.id,r.cars[c.id]?.cogs??0])),items.roam(now))
    }
    f.step()
  }
