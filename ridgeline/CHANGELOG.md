@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.191.0
+
+- Race tracks: the toaster, the tree stump, the rock pillar in the mine and the ring tower are now solid exactly as you see them. Before, an invisible wall stood up to 13 cm in front of some of them.
+- Toybox Grand Prix: a stretch of barrier was missing beside the cardboard fort, so cars hit nothing. The bricks are back.
+- Backyard Supercross and Canyon Run: the rails along the bridges now stand where cars touch them.
+- The arrow signs in front of those obstacles are solid too, and the rock pillar has smoother stone.
+- Proving Ground: the painted sides of the big ramps follow their real curve, and the tires are rounder.
+
+## 1.190.0
+
+**Red Rock Pass: every object rebuilt, and solid exactly as it is drawn**
+
+- The boulders, trees, fallen logs and branches, the ring of stones round the fire, crates, drums, fuel cans, the lantern, folding table, hat, bean cans, generator, tool chest and tire pump are all new, built in the game's own style. No more blotchy scans.
+- Boulders are the same rock as the cliffs behind them, with the same layers.
+- Everything stops you exactly where you see it. You can drive right up to a tree trunk and under the camper if you are low enough. The stone arch, the camper, the signpost, the bell gates and the rally's start gate and tent follow their drawn shape too.
+- The camper has smooth round corners, and a proper gas bottle.
+- Red Rock Pass downloads less than before.
+
 ## 1.189.0
 
 **Parked on the podium.**

@@ -52,10 +52,10 @@ export function stumpOf({kit,scene,s,y,long,half,moving}){
  const put=(u,h,v)=>[s.x+u*cos(s.turn)+v*sin(s.turn),y+h,s.z-u*sin(s.turn)+v*cos(s.turn)]
  // Toadstools on the roots.
  const red=mat(0xd0432c,{roughness:.45}),cream=mat(0xf3e6cc,{roughness:.8})
- for(const [u,v,k] of [[-half*.98,long*.27,1.25],[-half*1.05,long*.17,.8],[half*1.0,-long*.05,1.1],[half*1.02,long*.07,.75],[half*.72,long*.42,1.3],[half*.95,long*.36,.8]]){
-   const [x,h,z]=put(u,0,v);add(new T.CylinderGeometry(.2*k,.32*k,1.7*k,12),cream,x,h+.6*k,z)
-   add(new T.SphereGeometry(.95*k,20,10,0,PI*2,0,PI/2).scale(1,.72,1),red,x,h+1.3*k,z);add(new T.CylinderGeometry(.93*k,.6*k,.12,20),cream,x,h+1.28*k,z)
-   for(let i=0;i<6;i++){const a=i*2.4,e=.3+.12*(i%3)*1.6;add(new T.SphereGeometry(.13*k,8,6),cream,x+cos(a)*sin(e)*.93*k*1.2,h+1.3*k+cos(e*1.2)*.7*k,z+sin(a)*sin(e)*.93*k*1.2)}
+ for(const [u,v,k] of [[-half*.9,long*.27,1.25],[-half*.98,long*.17,.8],[half*.9,-long*.05,1.1],[half*.98,long*.07,.75],[half*.7,long*.42,1.3],[half*.92,long*.36,.8]]){
+   const [x,h,z]=put(u,0,v);add(new T.CylinderGeometry(.2*k,.32*k,1.7*k,20),cream,x,h+.6*k,z)
+   add(new T.SphereGeometry(.95*k,36,16,0,PI*2,0,PI/2).scale(1,.72,1),red,x,h+1.3*k,z);add(new T.CylinderGeometry(.93*k,.6*k,.12,36),cream,x,h+1.28*k,z)
+   for(let i=0;i<6;i++){const a=i*2.4,e=.3+.12*(i%3)*1.6;add(new T.SphereGeometry(.13*k,12,8),cream,x+cos(a)*sin(e)*.93*k*1.2,h+1.3*k+cos(e*1.2)*.7*k,z+sin(a)*sin(e)*.93*k*1.2)}
  }
  // The axe is still in it.
  const steel=mat(0xb9c2c6,{metalness:.6,roughness:.35}),orange=mat(0xe8702a,{roughness:.5}),ash=mat(0xd9a765,{roughness:.6})

@@ -183,7 +183,7 @@ export function* toyboxSteps(loose){
        const [list,shades]=sets[kind];k++
        dummy.position.set(q.x,y+(kind==='brick'?-.05:kind==='roll'?.72:.68),q.z);const turned=kind==='crayon'&&s>0;dummy.rotation.set(turned?-pitch:pitch,q.turn+(kind==='crayon'?.012*sin(d)+(turned?PI:0):.03*sin(d*7)),0);dummy.scale.setScalar(1);dummy.updateMatrix();list.push(dummy.matrix.clone());shades.push(C(colors[kind][(kind==='roll'?floor(k/2):k)%colors[kind].length]))
        if(kind==='brick'&&k%4===1&&!(d>fort.from&&d<fort.to)){dummy.position.y+=1.42;dummy.updateMatrix();list.push(dummy.matrix.clone());shades.push(C(colors.brick[(k+2)%4]))}
-       d+=long/(1-s*p.turn*(wallOf(p,s)+.7))
+       d+=long/max(.4,1-s*p.turn*(wallOf(p,s)+.7))
      }
    }
    many(brick,mat(0xffffff,{roughness:.36}),sets.brick[0],{colors:sets.brick[1],cell:80});many(lay,mat(0xffffff,{map:wax,roughness:.55}),sets.crayon[0],{colors:sets.crayon[1],cell:80});many(roll,cushion,sets.roll[0],{colors:sets.roll[1],cell:80})
@@ -314,8 +314,8 @@ function toys({scene,kit,timber,honey,blue,blueDark,kraft,quilt,plastic,moving,c
    for(const [d,k] of [[fort.from-1,0],[fort.to+.6,1]])for(const s of [-1,1]){const v=beside(d,s*(wide(beside(d).p)+1.6));cylinder(kraft,v.x,9,v.z,2.6,18.2,22);for(const y of [4,12.4])cylinder(blue,v.x,y,v.z,2.66,.8,22);lathe(painted[(k*2+(s>0))%4],[[3.4,0],[3.2,.2],[0,6.4]],v.x,18,v.z,24);claim(v.x,v.z,4);lights.push([v.x+v.dx*(k?1:-1)*3,8.6,v.z+v.dz*(k?1:-1)*3,1])}
    const run=s=>Array.from({length:5},(_,i)=>{const d=fort.from+3+i*(fort.to-fort.from-6)/4;return at(d,s*(wide(beside(d).p)-1.4),H-.9)});festoon(scene,[run(-1),run(1)],{gap:2.6,bulb:.42,glow:3.6})
    // Ring towers hold up the roof.
-   for(const [i,t] of [0,.5,1].entries()){const v=beside(tower.from+(tower.to-tower.from)*t),big=i===1?3.9:3.1;let y=v.p.lift;cylinder(cream,v.x,y+H/2,v.z,1,H,18);lathe(painted[1],[[0,0],[big+.2,0],[big+.2,.5],[big-.2,.9],[0,.9]],v.x,y,v.z,30);y+=.9
-     for(let k=0;y<v.p.lift+H-.5;k++){const r=big*max(.52,1-.075*k),q=min(1.15,r*.3);add(new T.TorusGeometry(r-q,q,12,30).rotateX(PI/2).scale(1,.95,1),gloss[(k+i*2)%6],v.x,y+q,v.z);y+=q*1.84}}
+   for(const [i,t] of [0,.5,1].entries()){const v=beside(tower.from+(tower.to-tower.from)*t),big=i===1?3.9:3.1;let y=v.p.lift;cylinder(cream,v.x,y+H/2,v.z,1,H,18);lathe(painted[1],[[0,0],[big+.2,0],[big+.2,.5],[big+.12,.7],[big-.2,.9],[0,.9]],v.x,y,v.z,56);y+=.9
+     for(let k=0;y<v.p.lift+H-.5;k++){const r=big*max(.52,1-.075*k),q=min(1.15,r*.3);add(new T.TorusGeometry(r-q,q,20,56).rotateX(PI/2).scale(1,.95,1),gloss[(k+i*2)%6],v.x,y+q,v.z);y+=q*1.84}}
    const arrow=k=>paint(256,256,(c,w,h)=>{c.fillStyle='#ffc21a';c.fillRect(0,0,w,h);c.fillStyle='#17191c';c.translate(128,128);c.rotate(k*.8);c.translate(-128,-128);c.beginPath();c.moveTo(128,34);c.lineTo(214,136);c.lineTo(158,136);c.lineTo(158,222);c.lineTo(98,222);c.lineTo(98,136);c.lineTo(42,136);c.fill()})
    for(const k of [-1,1]){const v=beside(tower.from-5.2,k*1.7),y=level(v.p,0),m=mat(0xffffff,{map:arrow(k),roughness:.6,emissive:0xffffff,emissiveIntensity:.12});box(timber[0],v.x,y+1.2,v.z,.24,2.5,.24);box(honey,v.x,y+3.2,v.z,2.7,2.7,.2,.06,0,v.turn);add(new T.PlaneGeometry(2.45,2.45),m,v.x+sin(v.turn)*.13,y+3.2,v.z+cos(v.turn)*.13,0,v.turn)}
  }

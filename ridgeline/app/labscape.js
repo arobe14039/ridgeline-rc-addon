@@ -4,7 +4,7 @@
 import {mote} from './weather.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
+import {mergeGeometries,toCreasedNormals} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {follow,windows} from './lighting.js'
 import {picture} from './pictures.js'
 import {grain,planks,pools} from './surface.js'
@@ -109,7 +109,7 @@ export function buildLab(){
      const a=at(across[i-1],rows[j-1]),b=at(across[i],rows[j-1]),c=at(across[i],rows[j]),d=at(across[i-1],rows[j])
      for(const v of [a,b,c,a,c,d]){p.push(...v);uv.push(v[0]/15,(v[2]+v[1])/52)}
    }
-   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals();add(g,m)
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));add(toCreasedNormals(g,.5),m)
  }
  const kit={mat,paint,rand,add,shade},{tape,yellow,strip,arrow}=lanes(kit)
  const range=(a,b,n)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n)
@@ -118,10 +118,12 @@ export function buildLab(){
    const x=stations[i][1],rows=[0,14,30,44]
    lay(ply,x,[-4,4],rows)
    for(const s of [-1,1]){
-     lay(sides[i],x,s>0?[4,6]:[-6,-4],rows)
+     // The sides are twisted, so they are laid in small pieces.
+     const fine=[...range(0,14,14),...range(14,30,2).slice(1),...range(30,44,14).slice(1)]
+     lay(sides[i],x,range(s>0?4:-6,s>0?6:-4,4),fine)
      lay(tape,x,s>0?[3.45,3.95]:[-3.95,-3.45],[.3,13.9,14.1,29.9,30.1,43.7],.03)
      // A cream line along the side, under the deck.
-     lay(white,x,s>0?[4.3,4.55]:[-4.55,-4.3],[1.4,14,30,42.6],.03)
+     lay(white,x,s>0?[4.3,4.55]:[-4.55,-4.3],[1.4,...fine.slice(2,-2),42.6],.05)
    }
    lay(tape,x,[-4,4],[13.75,14.25],.04);lay(tape,x,[-4,4],[29.75,30.25],.04)
    for(const d of [5.6,7.4,9.2])for(const s of [-1,1])lay(yellow,x,s>0?[0,1.7]:[-1.7,0],[d,d+.55],.045,(v,dx)=>v-abs(dx)*.75)
@@ -145,7 +147,7 @@ export function buildLab(){
  {
    const x=stations[5][1],rows=[...range(0,8,12),11]
    lay(ply,x,[-4,4],rows)
-   for(const s of [-1,1]){lay(sides[5],x,s>0?[4,6]:[-6,-4],rows);lay(tape,x,s>0?[3.45,3.95]:[-3.95,-3.45],[.4,...range(.67,8,11)],.03)}
+   for(const s of [-1,1]){lay(sides[5],x,range(s>0?4:-6,s>0?6:-4,4),[...range(0,8,8),...range(8,11,4).slice(1)]);lay(tape,x,s>0?[3.45,3.95]:[-3.95,-3.45],[.4,...range(.67,8,11)],.03)}
    lay(tape,x,[-4,4],[7.7,8],.035)
    for(const d of [3.4,4.8,6.2])for(const s of [-1,1])lay(yellow,x,s>0?[0,1.7]:[-1.7,0],[d,d+.5],.05,(v,dx)=>v-abs(dx)*.75)
  }

@@ -3,7 +3,7 @@
 // The solid shapes are in landmarks.js.
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
+import {mergeGeometries,toCreasedNormals} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {halos} from './evening.js'
 import {noise} from './weather.js'
 import {arch,archAt,spring,shore,springGap,camper,camperAt,awning} from './landmarks.js'
@@ -17,29 +17,81 @@ const tinted=(g,color)=>{
  g.setAttribute('color',new T.BufferAttribute(list,3));for(const key of Object.keys(g.attributes))if(!['position','normal','color'].includes(key))g.deleteAttribute(key)
  return g
 }
+// The arch where it stands. tools/build-desert-tops.mjs makes these two solid.
+export function archShape(){
+ const N=96,K=40,p=[],index=[],color=[],P=new T.Vector3(),side=new T.Vector3(sin(arch.a),0,cos(arch.a)),along=new T.Vector3(cos(arch.a),0,-sin(arch.a))
+ for(let i=0;i<=N;i++){
+   // The feet go on below the sand.
+   const t=i/N,at=archAt(t),a=archAt(max(0,t-.01)),b=archAt(min(1,t+.01)),run=new T.Vector3(b.x-a.x,b.y-a.y,b.z-a.z).normalize(),out=new T.Vector3().crossVectors(side,run).normalize()
+   for(let k=0;k<K;k++){
+     const q=k/K*2*PI,c=cos(q),s=sin(q),u=t*24
+     // Broad and flat rather than round, with ledges where a bed is harder.
+     const y=at.y+c*out.y*at.r,ledge=.1*sin(y*4.05)+.06*sin(y*7.3+1),lump=.13*sin(u*.9+2*q)+.1*sin(u*1.7-q*3+1)+.06*sin(u*3.1+q*5)
+     const r=at.r*(1+lump)+ledge*(1-.6*abs(out.y))
+     P.set(at.x,at.y,at.z).addScaledVector(out,c*r).addScaledVector(side,s*r*1.18)
+     p.push(P.x,P.y,P.z);color.push(.92,.96+.06*sin(P.y*2.6),0)
+   }
+   if(i)for(let k=0;k<K;k++){const m=(k+1)%K,A=(i-1)*K+k,B=(i-1)*K+m,C=i*K+m,D=i*K+k;index.push(A,B,C,A,C,D)}
+ }
+ // Closed at both ends, so that its inside is known.
+ for(const i of [0,N]){const at=archAt(i/N),m=p.length/3;p.push(at.x,at.y,at.z);color.push(.92,.96,0);for(let k=0;k<K;k++){const a=i*K+k,b=i*K+(k+1)%K;index.push(m,...i?[a,b]:[b,a])}}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(color,3));g.setIndex(index);g.computeVertexNormals()
+ // Outward, whichever way the ring was wound.
+ const n=g.attributes.normal,top=round(N/2)*K;let highest=top;for(let k=0;k<K;k++)if(p[(top+k)*3+1]>p[highest*3+1])highest=top+k
+ if(n.getY(highest)<0){for(let i=0;i<index.length;i+=3)[index[i+1],index[i+2]]=[index[i+2],index[i+1]];g.setIndex(index);g.computeVertexNormals()}
+ return g
+}
+// The camper around its own middle: painted parts, cloth and what glows.
+export function camperShape(){
+ const {l,w}=camper,body=[],glow=[],cloth=[]
+ const add=(list,g,color,x=0,Y=0,z=0,rx=0,ry=0,rz=0)=>{if(rx)g.rotateX(rx);if(rz)g.rotateZ(rz);if(ry)g.rotateY(ry);g.translate(x,Y,z);list.push(tinted(g,color));return g}
+ const box=(list,c,x,Y,z,a,b,d,r=.1,...turn)=>add(list,new RoundedBoxGeometry(a,b,d,2,min(r,a/2.02,b/2.02,d/2.02)),c,x,Y,z,...turn)
+ // Its side: low at the back, a round nose.
+ const outline=new T.Shape();outline.moveTo(-l/2+.8,1.25);outline.lineTo(l/2-1,1.25);outline.quadraticCurveTo(l/2,1.3,l/2,2.4);outline.bezierCurveTo(l/2+.05,5,l/2-.8,6.6,l/2-3,6.75);outline.lineTo(-l/2+2.6,6.75);outline.bezierCurveTo(-l/2+.5,6.7,-l/2,5.2,-l/2,2.4);outline.quadraticCurveTo(-l/2,1.3,-l/2+.8,1.25)
+ add(body,toCreasedNormals(new T.ExtrudeGeometry(outline,{depth:w-.7,bevelEnabled:true,bevelSize:.3,bevelThickness:.35,bevelSegments:8,curveSegments:32}),.7),CREAM,0,0,-(w-.7)/2)
+ // The lower half in teal, with a coral line above it.
+ const skirt=new T.Shape();skirt.moveTo(-l/2+.8,1.2);skirt.lineTo(l/2-1,1.2);skirt.quadraticCurveTo(l/2+.04,1.25,l/2+.04,2.4);skirt.lineTo(l/2,3.5);skirt.lineTo(-l/2+.02,3.5);skirt.lineTo(-l/2-.04,2.4);skirt.quadraticCurveTo(-l/2-.04,1.25,-l/2+.8,1.2)
+ add(body,toCreasedNormals(new T.ExtrudeGeometry(skirt,{depth:w-.62,bevelEnabled:true,bevelSize:.33,bevelThickness:.36,bevelSegments:8,curveSegments:28}),.7),TEAL,0,0,-(w-.62)/2)
+ for(const s of [-1,1])box(body,CORAL,0,3.72,s*(w/2+.02),l+.5,.26,.12,.05);for(const s of [-1,1])box(body,CORAL,s*(l/2+.28),3.72,0,.14,.26,w-.2,.05)
+ // Windows: a frame, warm light, two bars.
+ const pane=(x,Y,a,b,s=1)=>{box(body,0xb9bcc6,x,Y,s*(w/2+.03),a+.36,b+.36,.16,.3);box(glow,0xffffff,x,Y,s*(w/2+.09),a,b,.1,.25);box(body,0xb9bcc6,x,Y,s*(w/2+.12),.1,b,.08,.03);box(body,CORAL,x,Y+b/2+.42,s*(w/2+.4),a+.7,.12,.9,.05,s*.35)}
+ pane(-3.6,5,2.9,1.3);pane(4.35,5,1.9,1.3);pane(-2.6,5,3,1.3,-1);pane(2.8,5,3,1.3,-1)
+ box(body,0xb9bcc6,l/2+.05,5.15,0,.5,1.7,3.6,.2,0,0,.28);box(glow,0xffffff,l/2+.14,5.2,0,.42,1.4,3.2,.2,0,0,.28)
+ // Door with a round window, a step and a lamp.
+ const D=1.95;box(body,CORAL,D,3.75,w/2+.05,2,4.4,.2,.3);add(body,new T.TorusGeometry(.55,.1,12,44),0xb9bcc6,D,4.95,w/2+.18);add(glow,new T.CircleGeometry(.5,44),0xffffff,D,4.95,w/2+.18);add(body,new T.SphereGeometry(.12,10,8),MUSTARD,D+.7,3.5,w/2+.24)
+ box(body,0x9c6236,D,.62,w/2+1,2.2,.3,1.2,.08);for(const s of [-1,1])box(body,0x9c6236,D+s*.85,.24,w/2+1,.25,.6,1,.05)
+ add(glow,new T.SphereGeometry(.22,12,10),0xffffff,D-1.45,5.6,w/2+.3);add(body,new T.CylinderGeometry(.1,.3,.2,22),INK,D-1.45,5.85,w/2+.3)
+ // Wheels under their arches, a hitch, a jack and a roof box.
+ for(const s of [-1,1]){
+   add(body,new T.TorusGeometry(.82,.36,18,48),INK,-.9,1.18,s*(w/2-.1));add(body,new T.CylinderGeometry(.56,.56,.3,40),CREAM,-.9,1.18,s*(w/2+.02),PI/2);add(body,new T.SphereGeometry(.24,12,8),0xb9bcc6,-.9,1.18,s*(w/2+.18))
+   add(body,new T.TorusGeometry(1.24,.15,12,40,PI),CREAM,-.9,1.3,s*(w/2+.12));add(body,new T.CylinderGeometry(.09,.09,2.4,16),0xb9bcc6,l/2+1,1.35,s*.5,0,-s*.38,PI/2)
+   for(const x of [-5,4.9])add(body,new T.CylinderGeometry(.11,.2,1.3,16),0xb9bcc6,x,.62,s*1.9)
+ }
+ add(body,new T.CylinderGeometry(.16,.16,1.4,18),0xb9bcc6,l/2+1.9,.7,0);add(body,new T.LatheGeometry([[0,-.6],[.3,-.6],[.4,-.54],[.42,-.44],[.42,.36],[.38,.5],[.24,.6],[.1,.64],[.1,.74],[0,.74]].map(p=>new T.Vector2(...p)),36),MUSTARD,l/2+.9,2.05,0);add(body,new T.TorusGeometry(.2,.035,8,26).rotateX(PI/2),0xb9bcc6,l/2+.9,2.82,0);for(const u of [-.24,.2])add(body,new T.TorusGeometry(.425,.022,8,36).rotateX(PI/2),0xc98f2e,l/2+.9,2.05+u,0)
+ box(body,MUSTARD,-2.4,7.4,.2,3.6,.9,2.6,.3);box(body,INK,-2.4,7.42,.2,.3,.95,2.66,.05);add(body,new T.CylinderGeometry(.28,.34,.7,22),0xb9bcc6,1.8,7.25,-1);add(body,new T.ConeGeometry(.5,.3,24),TEAL,1.8,7.75,-1)
+ // Its aerial, as on every car here.
+ add(body,new T.CylinderGeometry(.035,.05,3.6,12),INK,-5,8.4,-1.6);add(body,new T.SphereGeometry(.16,10,8),ORANGE,-5,10.2,-1.6)
+ // Awning in stripes, its front edge scalloped.
+ const A=-4,B=4,n=8,top=6.35,low=4.55,z0=w/2+.05,z1=w/2+3.35
+ for(let i=0;i<n;i++){
+   const a=A+(B-A)*i/n,b=A+(B-A)*(i+1)/n,c=i%2?CREAM:CORAL,sheet=new T.PlaneGeometry(b-a,1,1,6),q=sheet.attributes.position
+   for(let j=0;j<q.count;j++){const v=.5-q.getY(j);q.setXYZ(j,q.getX(j)+(a+b)/2,top+(low-top)*v-.22*sin(PI*v),z0+(z1-z0)*v)}
+   sheet.computeVertexNormals();cloth.push(tinted(sheet,c));const flap=new T.CircleGeometry((b-a)/2,24,PI,PI);add(cloth,flap,c,(a+b)/2,low,z1+.01)
+ }
+ for(const [x] of [[-3.6],[3.4]])add(body,new T.CylinderGeometry(.09,.1,low+.35,18),0xe9dcc0,x,low/2-.15,5.9)
+ // Under it: a folding table with a radio-control transmitter, two chairs and a rug.
+ box(body,0x9c6236,-3,1.65,4.6,2.4,.16,1.5,.06);for(const s of [-1,1])for(const t of [-1,1])add(body,new T.CylinderGeometry(.06,.06,2,12),0xb9bcc6,-3+s*.9,.72,4.6+t*.55,t*.14)
+ box(body,INK,-3.2,2.05,4.6,.9,.6,.4,.12,-.25);add(body,new T.CylinderGeometry(.03,.03,1.3,12),0xb9bcc6,-3.5,2.9,4.5);for(const s of [-1,1])add(body,new T.SphereGeometry(.09,8,6),ORANGE,-3.2+s*.22,2.15,4.85)
+ add(body,new T.CylinderGeometry(.16,.13,.36,22),CORAL,-2.2,1.9,4.8)
+ for(const [x,c,a] of [[-.7,TEAL,-.35],[-5.2,MUSTARD,.5]]){const chair=[];box(chair,c,0,1,0,1.3,.12,1.1,.05);box(chair,c,0,1.75,-.6,1.3,1.1,.12,.05,-.22);for(const s of [-1,1]){box(chair,0x9c6236,s*.68,1.3,-.05,.12,.12,1.2,.04);for(const t of [-1,1])add(chair,new T.CylinderGeometry(.05,.05,1.5,12),0xb9bcc6,s*.66,.66,0,t*.5)};const g=mergeGeometries(chair);g.rotateY(a).translate(x,0,4.7);body.push(g)}
+ for(let i=0;i<5;i++)box(cloth,[CORAL,CREAM,TEAL,CREAM,MUSTARD][i],1.1+i*.42,.05,5,.42,.05,2.6,.02)
+ return {body:mergeGeometries(body),cloth:mergeGeometries(cloth),glow:mergeGeometries(glow)}
+}
 export function landmarks(scene,ground,stone){
  const paintwork=new T.MeshStandardMaterial({vertexColors:true,roughness:.42}),matte=new T.MeshStandardMaterial({vertexColors:true,roughness:.85,side:T.DoubleSide})
  // ---- The arch, of the same beds of rock as the hills ----
  {
-   const N=72,K=26,p=[],index=[],color=[],P=new T.Vector3(),side=new T.Vector3(sin(arch.a),0,cos(arch.a)),along=new T.Vector3(cos(arch.a),0,-sin(arch.a))
-   for(let i=0;i<=N;i++){
-     // The feet go on below the sand.
-     const t=i/N,at=archAt(t),a=archAt(max(0,t-.01)),b=archAt(min(1,t+.01)),run=new T.Vector3(b.x-a.x,b.y-a.y,b.z-a.z).normalize(),out=new T.Vector3().crossVectors(side,run).normalize()
-     for(let k=0;k<K;k++){
-       const q=k/K*2*PI,c=cos(q),s=sin(q),u=t*24
-       // Broad and flat rather than round, with ledges where a bed is harder.
-       const y=at.y+c*out.y*at.r,ledge=.1*sin(y*4.05)+.06*sin(y*7.3+1),lump=.13*sin(u*.9+2*q)+.1*sin(u*1.7-q*3+1)+.06*sin(u*3.1+q*5)
-       const r=at.r*(1+lump)+ledge*(1-.6*abs(out.y))
-       P.set(at.x,at.y,at.z).addScaledVector(out,c*r).addScaledVector(side,s*r*1.18)
-       p.push(P.x,P.y,P.z);color.push(.92,.96+.06*sin(P.y*2.6),0)
-     }
-     if(i)for(let k=0;k<K;k++){const m=(k+1)%K,A=(i-1)*K+k,B=(i-1)*K+m,C=i*K+m,D=i*K+k;index.push(A,B,C,A,C,D)}
-   }
-   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(color,3));g.setIndex(index);g.computeVertexNormals()
-   // Outward, whichever way the ring was wound.
-   const n=g.attributes.normal,top=round(N/2)*K;let highest=top;for(let k=0;k<K;k++)if(p[(top+k)*3+1]>p[highest*3+1])highest=top+k
-   if(n.getY(highest)<0){for(let i=0;i<index.length;i+=3)[index[i+1],index[i+2]]=[index[i+2],index[i+1]];g.setIndex(index);g.computeVertexNormals()}
-   const o=new T.Mesh(g,stone);o.castShadow=o.receiveShadow=true;scene.add(o)
+   const o=new T.Mesh(archShape(),stone);o.castShadow=o.receiveShadow=true;scene.add(o)
  }
  // ---- The spring ----
  const clock={value:0},rings=Array.from({length:10},()=>new T.Vector4(0,0,-99,0))
@@ -78,50 +130,9 @@ export function landmarks(scene,ground,stone){
  }
  // ---- The camper, seen from its door side along +z ----
  {
-   const {l,w}=camper,y0=camper.y,body=[],glow=[],cloth=[],y=v=>v
-   const add=(list,g,color,x=0,Y=0,z=0,rx=0,ry=0,rz=0)=>{if(rx)g.rotateX(rx);if(rz)g.rotateZ(rz);if(ry)g.rotateY(ry);g.translate(x,Y,z);list.push(tinted(g,color));return g}
-   const box=(list,c,x,Y,z,a,b,d,r=.1,...turn)=>add(list,new RoundedBoxGeometry(a,b,d,2,min(r,a/2.02,b/2.02,d/2.02)),c,x,Y,z,...turn)
-   // Its side: low at the back, a round nose.
-   const outline=new T.Shape();outline.moveTo(-l/2+.8,1.25);outline.lineTo(l/2-1,1.25);outline.quadraticCurveTo(l/2,1.3,l/2,2.4);outline.bezierCurveTo(l/2+.05,5,l/2-.8,6.6,l/2-3,6.75);outline.lineTo(-l/2+2.6,6.75);outline.bezierCurveTo(-l/2+.5,6.7,-l/2,5.2,-l/2,2.4);outline.quadraticCurveTo(-l/2,1.3,-l/2+.8,1.25)
-   add(body,new T.ExtrudeGeometry(outline,{depth:w-.7,bevelEnabled:true,bevelSize:.3,bevelThickness:.35,bevelSegments:4,curveSegments:14}),CREAM,0,0,-(w-.7)/2)
-   // The lower half in teal, with a coral line above it.
-   const skirt=new T.Shape();skirt.moveTo(-l/2+.8,1.2);skirt.lineTo(l/2-1,1.2);skirt.quadraticCurveTo(l/2+.04,1.25,l/2+.04,2.4);skirt.lineTo(l/2,3.5);skirt.lineTo(-l/2+.02,3.5);skirt.lineTo(-l/2-.04,2.4);skirt.quadraticCurveTo(-l/2-.04,1.25,-l/2+.8,1.2)
-   add(body,new T.ExtrudeGeometry(skirt,{depth:w-.62,bevelEnabled:true,bevelSize:.33,bevelThickness:.36,bevelSegments:4,curveSegments:12}),TEAL,0,0,-(w-.62)/2)
-   for(const s of [-1,1])box(body,CORAL,0,3.72,s*(w/2+.02),l+.5,.26,.12,.05);for(const s of [-1,1])box(body,CORAL,s*(l/2+.28),3.72,0,.14,.26,w-.2,.05)
-   // Windows: a frame, warm light, two bars.
-   const pane=(x,Y,a,b,s=1)=>{box(body,0xb9bcc6,x,Y,s*(w/2+.03),a+.36,b+.36,.16,.3);box(glow,0xffffff,x,Y,s*(w/2+.09),a,b,.1,.25);box(body,0xb9bcc6,x,Y,s*(w/2+.12),.1,b,.08,.03);box(body,CORAL,x,Y+b/2+.42,s*(w/2+.4),a+.7,.12,.9,.05,s*.35)}
-   pane(-3.6,5,2.9,1.3);pane(4.35,5,1.9,1.3);pane(-2.6,5,3,1.3,-1);pane(2.8,5,3,1.3,-1)
-   box(body,0xb9bcc6,l/2+.05,5.15,0,.5,1.7,3.6,.2,0,0,.28);box(glow,0xffffff,l/2+.14,5.2,0,.42,1.4,3.2,.2,0,0,.28)
-   // Door with a round window, a step and a lamp.
-   const D=1.95;box(body,CORAL,D,3.75,w/2+.05,2,4.4,.2,.3);add(body,new T.TorusGeometry(.55,.1,8,28),0xb9bcc6,D,4.95,w/2+.18);add(glow,new T.CircleGeometry(.5,24),0xffffff,D,4.95,w/2+.18);add(body,new T.SphereGeometry(.12,10,8),MUSTARD,D+.7,3.5,w/2+.24)
-   box(body,0x9c6236,D,.62,w/2+1,2.2,.3,1.2,.08);for(const s of [-1,1])box(body,0x9c6236,D+s*.85,.24,w/2+1,.25,.6,1,.05)
-   add(glow,new T.SphereGeometry(.22,12,10),0xffffff,D-1.45,5.6,w/2+.3);add(body,new T.CylinderGeometry(.1,.3,.2,12),INK,D-1.45,5.85,w/2+.3)
-   // Wheels under their arches, a hitch, a jack and a roof box.
-   for(const s of [-1,1]){
-     add(body,new T.TorusGeometry(.82,.36,10,28),INK,-.9,1.18,s*(w/2-.1));add(body,new T.CylinderGeometry(.56,.56,.3,22),CREAM,-.9,1.18,s*(w/2+.02),PI/2);add(body,new T.SphereGeometry(.24,12,8),0xb9bcc6,-.9,1.18,s*(w/2+.18))
-     add(body,new T.TorusGeometry(1.24,.15,6,22,PI),CREAM,-.9,1.3,s*(w/2+.12));add(body,new T.CylinderGeometry(.09,.09,2.4,8),0xb9bcc6,l/2+1,1.35,s*.5,0,-s*.38,PI/2)
-     for(const x of [-5,4.9])add(body,new T.CylinderGeometry(.11,.2,1.3,8),0xb9bcc6,x,.62,s*1.9)
-   }
-   add(body,new T.CylinderGeometry(.16,.16,1.4,10),0xb9bcc6,l/2+1.9,.7,0);add(body,new T.CylinderGeometry(.42,.42,1.1,16),MUSTARD,l/2+.9,2,0)
-   box(body,MUSTARD,-2.4,7.4,.2,3.6,.9,2.6,.3);box(body,INK,-2.4,7.42,.2,.3,.95,2.66,.05);add(body,new T.CylinderGeometry(.28,.34,.7,12),0xb9bcc6,1.8,7.25,-1);add(body,new T.ConeGeometry(.5,.3,12),TEAL,1.8,7.75,-1)
-   // Its aerial, as on every car here.
-   add(body,new T.CylinderGeometry(.035,.05,3.6,6),INK,-5,8.4,-1.6);add(body,new T.SphereGeometry(.16,10,8),ORANGE,-5,10.2,-1.6)
-   // Awning in stripes, its front edge scalloped.
-   const A=-4,B=4,n=8,top=6.35,low=4.55,z0=w/2+.05,z1=w/2+3.35
-   for(let i=0;i<n;i++){
-     const a=A+(B-A)*i/n,b=A+(B-A)*(i+1)/n,c=i%2?CREAM:CORAL,sheet=new T.PlaneGeometry(b-a,1,1,6),q=sheet.attributes.position
-     for(let j=0;j<q.count;j++){const v=.5-q.getY(j);q.setXYZ(j,q.getX(j)+(a+b)/2,top+(low-top)*v-.22*sin(PI*v),z0+(z1-z0)*v)}
-     sheet.computeVertexNormals();cloth.push(tinted(sheet,c));const flap=new T.CircleGeometry((b-a)/2,12,PI,PI);add(cloth,flap,c,(a+b)/2,low,z1+.01)
-   }
-   for(const [x] of [[-3.6],[3.4]])add(body,new T.CylinderGeometry(.09,.1,low+.35,10),0xe9dcc0,x,low/2-.15,5.9)
-   // Under it: a folding table with a radio-control transmitter, two chairs and a rug.
-   box(body,0x9c6236,-3,1.65,4.6,2.4,.16,1.5,.06);for(const s of [-1,1])for(const t of [-1,1])add(body,new T.CylinderGeometry(.06,.06,2,6),0xb9bcc6,-3+s*.9,.72,4.6+t*.55,t*.14)
-   box(body,INK,-3.2,2.05,4.6,.9,.6,.4,.12,-.25);add(body,new T.CylinderGeometry(.03,.03,1.3,6),0xb9bcc6,-3.5,2.9,4.5);for(const s of [-1,1])add(body,new T.SphereGeometry(.09,8,6),ORANGE,-3.2+s*.22,2.15,4.85)
-   add(body,new T.CylinderGeometry(.16,.13,.36,12),CORAL,-2.2,1.9,4.8)
-   for(const [x,c,a] of [[-.7,TEAL,-.35],[-5.2,MUSTARD,.5]]){const chair=[];box(chair,c,0,1,0,1.3,.12,1.1,.05);box(chair,c,0,1.75,-.6,1.3,1.1,.12,.05,-.22);for(const s of [-1,1]){box(chair,0x9c6236,s*.68,1.3,-.05,.12,.12,1.2,.04);for(const t of [-1,1])add(chair,new T.CylinderGeometry(.05,.05,1.5,6),0xb9bcc6,s*.66,.66,0,t*.5)};const g=mergeGeometries(chair);g.rotateY(a).translate(x,0,4.7);body.push(g)}
-   for(let i=0;i<5;i++)box(cloth,[CORAL,CREAM,TEAL,CREAM,MUSTARD][i],1.1+i*.42,.05,5,.42,.05,2.6,.02)
+   const {w}=camper,y0=camper.y,{body,cloth,glow}=camperShape()
    const place=new T.Matrix4().makeRotationY(camper.a).setPosition(camper.x,y0,camper.z),lit=new T.MeshBasicMaterial({color:new T.Color(0xffc266).multiplyScalar(1.5)})
-   for(const [list,m,shadow] of [[body,paintwork,1],[cloth,matte,1],[glow,lit,0]]){const o=new T.Mesh(mergeGeometries(list).applyMatrix4(place),m);o.castShadow=o.receiveShadow=!!shadow;scene.add(o)}
+   for(const [list,m,shadow] of [[body,paintwork,1],[cloth,matte,1],[glow,lit,0]]){const o=new T.Mesh(list.applyMatrix4(place),m);o.castShadow=o.receiveShadow=!!shadow;scene.add(o)}
    const [hx,hz]=camperAt(.5,w/2+.4),[ix,iz]=camperAt(-3.6,w/2+.5),[jx,jz]=camperAt(4.35,w/2+.5);halos(scene,[[hx,y0+5.6,hz,.8],[ix,y0+5,iz,.7],[jx,y0+5,jz,.7]],{size:4,strength:.4})
  }
  // ---- Balloons ----

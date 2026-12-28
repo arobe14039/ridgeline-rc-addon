@@ -3,6 +3,7 @@
 // books, across the bed and off its end, round an orange stunt bend, through a
 // cardboard fort and home over building bricks and foam tiles.
 // Layout, surfaces and contact; playscape.js draws it. One unit is about 1.5 cm.
+import {islandSolids} from './raceislands.js'
 import {layTrack} from './racetrack.js'
 const {abs,max,min}=Math
 const ease=x=>{x=max(0,min(1,x));return x*x*(3-2*x)}
@@ -51,6 +52,6 @@ layout.colorAt=(x,z)=>{
  return abs(s.off)>s.p.half?[236,214,170]:chart[sectionAt(s.p.distance)[3]]
 }
 layout.materialAt=(x,z)=>{const s=near(x,z);return !s?'wood':abs(s.off)>s.p.half?'carpet':sectionAt(s.p.distance)[4]}
-export const posts=[0,.5,1].map(t=>{const {x,z}=beside(tower.from+(tower.to-tower.from)*t);return [x,z,3.8,14]})
+export const posts=islandSolids[COURSE]
 const cone=(d,side)=>{const {x,z}=beside(d,side);return {kind:'cone',x,z,mass:.07,core:.2,friction:.7,shapes:[['box',[.43,.06,.43],[0,.06,0],5],['cylinder',[.31,.25],[0,.43,0]],['cylinder',[.3,.12],[0,1.04,0]]]}}
 export const loose=[[614,0],[612,-1.7],[612,1.7],[637,0],[112,-12],[176,-12],[206,11.6],[248,11.6],[524,12.2],[574,12.2],[680,-12.2],[752,-12.2],[898,-12.2],[922,-12.2]].map(([d,s])=>cone(d,s))

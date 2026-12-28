@@ -115,4 +115,13 @@ export const rallyPosts=[
  ...[-1,1].map(s=>[...beside(line[0],s*gantry.reach),gantry.r,gantry.top+.8]),
  ...[-1,1].flatMap(s=>[-1,1].map(t=>[tent.x+s*tent.w,tent.z+t*tent.d,.08,tent.h]))
 ]
+// What spans them: the printed beam with its lamps, and the roof of the tent.
+export const rallySpans=ground=>{
+ const p=line[0],a=atan2(-p.dx,-p.dz),deck=p.y+gantry.top,{x,z,w,d,h}=tent,roof=max(...[-1,1].flatMap(s=>[-1,1].map(t=>ground(x+s*w,z+t*d))))+h
+ return [...Array.from({length:29},(_,i)=>{const u=(i-14)*.488;return [p.x+u*cos(a),p.z-u*sin(a),.31,deck-.5,deck+.85]}),
+   ...[[1,-.34,.12],[.78,.1,.36],[.52,.34,.62],[.26,.6,.92]].flatMap(([k,y0,y1])=>{
+     const W=(w+.15)*k,D=(d+.15)*k,r=D*.36,n=Math.ceil((W-r)/r),m=2
+     return Array.from({length:2*n+1},(_,i)=>i/n-1).flatMap(u=>Array.from({length:2*m+1},(_,i)=>[x+u*(W-r),z+(i/m-1)*(D-r),r,roof+y0,roof+y1]))
+   })]
+}
 export const rallyStart={x:line.at(-14).x,z:line.at(-14).z,a:atan2(-line.at(-14).dx,-line.at(-14).dz)}

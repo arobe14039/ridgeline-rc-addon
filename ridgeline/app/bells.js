@@ -7,6 +7,11 @@ export const summits=[[48.5,-35.5,0,.2],[-44,32,2,.6],[-58,-80,4,1.97],[9,-98,7,
 export const GATE={half:2.7,tall:5.2,mouth:2.7}
 // The two posts of each gate: x, z, radius, height.
 export const bellPosts=summits.flatMap(({x,z,turn})=>[-1,1].map(s=>[x+s*GATE.half*cos(turn),z-s*GATE.half*sin(turn),.24,GATE.tall]))
+// What spans them: the beam the bell hangs from, and the braces below it.
+export const bellBeams=ground=>summits.flatMap(({x,z,turn})=>{
+ const y=ground(x,z),at=(u,r,y0,y1)=>({x:x+u*cos(turn),z:z-u*sin(turn),r,y0:y+y0,y1:y+y1})
+ return [...Array.from({length:19},(_,i)=>at((i-9)*.37,.2,GATE.tall-.68,GATE.tall-.24)),...[-1,1].flatMap(s=>[.2,.5,.8].map(t=>at(s*(GATE.half-.1-1.15*t),.14,GATE.tall-1.9+1.2*t,GATE.tall-1.3+1.2*t)))]
+})
 export const bellGap=(x,z)=>Math.min(...summits.map(b=>hypot(b.x-x,b.z-z)))
 // ring(bell, loudness) sounds one. rang(count, bell) after each new one, all(bell) after the last.
 export function createBells({height,ring,rang,all}){
