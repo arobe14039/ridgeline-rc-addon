@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Vector3 as V,Quaternion as Q} from '../ridgeline/app/node_modules/three/build/three.module.js'
-import {reconcile,advancePeer,touched,corrections} from '../ridgeline/app/network.js'
+import {reconcile,advancePeer,touched,easeParts,corrections} from '../ridgeline/app/network.js'
 import {Crawler,collideRigs} from '../ridgeline/app/physics.js'
 import {summit} from '../ridgeline/app/models.js'
 import {tune} from '../ridgeline/app/tuning.js'
@@ -114,4 +114,19 @@ test('two drivers who push against each other over a slow connection stay apart'
    }
    assert.ok(closest>2.6&&closest<3.3,'news takes '+way+' s: '+closest)
  }
+})
+
+test('wheels, springs and steering of another car move evenly between two reports',()=>{
+ const body=(ms,spin,steer,length)=>{const b=Array(48).fill(0);b[5]=steer;b.fill(length,7,11);b.fill(spin,41,45);b[47]=ms;return b}
+ const rig={ready:true,proxy:{age:0,parked:false},body:body(9970,3,.0,.2)}
+ easeParts(rig,0)
+ // Rolling at 40 radians a second, through half a turn and the start of the clock.
+ const seen=[];let last=null,spin=3
+ for(let ms=0;ms<1000;ms+=33){
+   spin=Math.atan2(Math.sin(spin+1.32),Math.cos(spin+1.32));rig.body=body(ms+3,spin,.3,.3)
+   for(let k=0;k<6;k++){const w=easeParts(rig,.0055);if(last!==null&&ms>66)seen.push(Math.atan2(Math.sin(w.spins[0]-last.spin),Math.cos(w.spins[0]-last.spin))/.0055);if(last)assert.ok(Math.abs(w.steer-last.steer)<.03&&Math.abs(w.lengths[2]-last.length)<.016);last={spin:w.spins[0],steer:w.steer,length:w.lengths[2]}}
+ }
+ assert.ok(seen.every(v=>Math.abs(v-40)<.5),'from '+Math.min(...seen)+' to '+Math.max(...seen))
+ assert.ok(Math.abs(last.steer-.3)<.01&&Math.abs(last.length-.3)<.01)
+ rig.proxy.parked=true;assert.equal(easeParts(rig,.01).rates[0],0)
 })

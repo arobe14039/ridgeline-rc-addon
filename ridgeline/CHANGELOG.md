@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.196.0
+
+**Smoother multiplayer: other cars no longer leap when they get close**
+
+- Other cars and planes are drawn where they really are. Before, they were drawn about a car length behind, and leaped forward the moment they came close to you, and back again when they pulled away. It happened in every pass, in races and in free roam.
+- The wheels, springs and steering of nearby cars turn evenly. Before, they moved in 30 small steps a second.
+- On the race tracks the camera eases round what stands in the road, on the side your car takes. Before, it was pushed sideways, and could switch sides.
+
 ## 1.195.0
 
 **Races: a longer climb to top speed, and parts you can feel.**

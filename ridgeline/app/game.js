@@ -1,4 +1,4 @@
-import {reconcile,advancePeer,touched,corrections} from './network.js'
+import {reconcile,advancePeer,touched,easeParts,corrections} from './network.js'
 import {createDelay,createPing,stamp} from './clock.js'
 import {createReader} from './wire.js'
 const reader=createReader()
@@ -10,7 +10,7 @@ import {landmarks} from './landmarkscape.js'
 import {springGap} from './landmarks.js'
 import {stations,labHeight,labSlabs,labRegion,labChart,Recorder} from './lab.js'
 import {buildLab} from './labscape.js'
-import {blocked,createCrane,createChase} from './camera.js'
+import {blocked,createCrane,createChase,createNudge} from './camera.js'
 const recorder=new Recorder()
 let reverse=0
 import {diagnostics,routes as benchmarks} from './metrics.js'
@@ -1820,7 +1820,7 @@ function hud(){
  if(atlas.open)drawMap()
 }
 
-const lookTarget=new V(),stuntSpot=new V(),crane=createCrane(),chase=createChase(),filmed=new V()
+const lookTarget=new V(),stuntSpot=new V(),crane=createCrane(),chase=createChase(),nudge=createNudge(),filmed=new V()
 // Is a point inside the ground, a deck, a thick post or a loose object?
 const hidden=(x,y,z)=>(course===2?blocked(x,y,z):terrainHeight(x,z,y,.15)>y-.15)||!!debris?.hides(x,y,z)||
  !!fixed?.near(x,z)?.some(o=>o.r>=.3&&y>o.y0&&y<o.y1&&(x-o.x)**2+(z-o.z)**2<(o.r+.1)**2)
@@ -2091,13 +2091,14 @@ function flightCamera(dt,touring){
  const t=flightHeading+orbit,dist=[5.8,9.6,4.2][view]*max(1,.83/cam.aspect)*(touring?1.3:1)
  cam.position.set(x+dist*sin(t),sim.p.y+[1.9,3.3,1][view]-flightClimb*dist*.6,z+dist*cos(t))
  tiltCamera(-.7)
- keepCameraInside()
+ keepCameraInside(dt)
  if(course!==2)cam.position.y=max(cam.position.y,terrainHeight(cam.position.x,cam.position.z)+.6)
  else cam.position.y=max(.5,cam.position.y)
  lookTarget.set(x-3.2*sin(t),sim.p.y+.5+flightClimb*2.2,z-3.2*cos(t))
 }
-function keepCameraInside(){
- raceCourses[course]?.layout.aside(cam.position)
+function keepCameraInside(dt){
+ const road=raceCourses[course]?.layout
+ if(road)nudge.place(cam.position,sim.p,road.near(x,z)?.off??0,road.aside,dt)
  if(course!==2)return
  const w=roomWidth/2-1.4,d=roomDepth/2-1.4
  cam.position.x=max(-w,min(w,cam.position.x))
@@ -2358,12 +2359,12 @@ function frame(now){
  rigs.get(selection).shade(car.p.scale.x)
  }
  for(const [uid,o] of others){
- const [,,,,,steer,spin,...lengths]=o.body
+ // Its place is already smooth, see network.js. Easing it here once more kept cars a
+ // length behind where they are, and made them leap when they came close.
  const b=o.proxy
- const near=b.p.distanceToSquared(sim.p)<25
  things.undress(o)
- if(o.fly)podium.on?o.fly(b.p,b.q,1,0,0):o.fly(b.p,b.q,o.ready?min(1,dt*18):1,dt)
- else sit(o,b,steer,o.body.length>=45?o.body.slice(41,45):spin,lengths,o.ready&&!near?min(1,dt*14):1,dt)
+ if(o.fly)podium.on?o.fly(b.p,b.q,1,0,0):o.fly(b.p,b.q,1,dt)
+ else{const w=easeParts(o,dt);sit(o,b,w.steer,w.spins,w.lengths,1,dt)}
  o.ready=true
   // Everyone sees the parts each driver chose.
   if(!o.fly)race?fitRace(o,racing.driver(uid)?.setup):fitKit(o)
@@ -2409,7 +2410,7 @@ function frame(now){
  const loose=view===2?.6:1
  cam.position.set(x+dist*sin(t)+chase.drift.x*loose,y+(close?1.49:[trials.active&&trials.event.offroad?3.2:1.9,5,1.18][view]),z+dist*cos(t)+chase.drift.z*loose)
  if(!winged()&&selection!==HELI)tiltCamera(.05)
- keepCameraInside()
+ keepCameraInside(dt)
  if(course!==2){
    cam.position.y=chase.above(cam.position.x,cam.position.y,cam.position.z,dt,terrainHeight)
  }
@@ -2434,7 +2435,7 @@ function frame(now){
    const distance=[9+line*.42,4.5,13][view]
    cam.position.set(x+distance*sin(t),y+[4,9,2.5][view],z+distance*cos(t))
    tiltCamera(-.7)
-   keepCameraInside()
+   keepCameraInside(dt)
    if(course!==2)cam.position.y=max(cam.position.y,terrainHeight(cam.position.x,cam.position.z)+1)
    lookTarget.set(x,y-min(line+.7,y-terrainHeight(x,z))*.48,z)
  }
