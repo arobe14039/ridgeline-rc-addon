@@ -167,7 +167,7 @@ export function createRescue(stages,send,nameOf){
    }
    if(now>expiry){
      const pad=document.body.classList.contains('controller'),magnet=own?.[2]===-2
-     $('cableStatus').textContent=own?[magnet?'MAGNET':own[1]?'TOW':'WINCH',lengthText(own[3]),!magnet&&Math.round(own[10])+' N',pad?'RB to detach':!document.body.classList.contains('touch')&&'T to detach'].filter(Boolean).join('  ·  '):''
+     $('cableStatus').textContent=own?[magnet?'MAGNET':own[1]?'TOW':'WINCH',lengthText(own[3]),!magnet&&Math.round(own[10])+' N',pad?'RB to detach':!['touch','guest'].some(c=>document.body.classList.contains(c))&&'T to detach'].filter(Boolean).join('  ·  '):''
    }
    if(own?.[2]===-2&&own[0]===me){
      const h=sim.p.y-sim.height(sim.p.x,sim.p.z)
