@@ -8,6 +8,23 @@
 - The planter boxes show clean wood grain, and the rocks are broad painted faces without the honeycomb pattern.
 - The bag of compost lies on the grass now instead of hovering over it.
 
+## 1.114.2
+
+**More to see on the Kitchen and Backyard race tracks.**
+
+- Kitchen Grand Prix has a new red toaster in the middle of the road. Its levers go down with the bread, the slots glow, and the toast pops.
+- A trainer plane tows a banner around Backyard Supercross, and a gnome drives rounds on a little mower.
+- The lawn and the deck boards on Backyard Supercross are calmer, so items, arrows and other cars stand out better at speed.
+- Track layouts and saved times are unchanged.
+
+## 1.114.1
+
+**The Kitchen is easier to read on Low graphics, and the cooker is lighter.**
+
+- Labels on food boxes are half again as sharp on Low.
+- The gas hob is dark teal with slate grates and cream knobs instead of nearly black.
+- The tea set has its blue flowers back.
+
 ## 1.114.0
 
 **Wash day in the Backyard.**
