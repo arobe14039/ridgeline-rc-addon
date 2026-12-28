@@ -46,7 +46,7 @@ function pulley(){
  return mergeGeometries(parts)
 }
 // from, to: the two wheels, both at height y and depth z. wall: depth of the
-// fence they are bolted to. Call the result with the time.
+// fence they are bolted to. Returns update(time) and `solid` for props.js bump().
 export function cableway({scene,mat,wood,box,rod,from,to,y,z,wall,sag=2}){
  const long=to-from,half=PI*R,whole=2*(long+half),tones=[0xd0452c,0xe9a92f,0x2f8a88,0xd9702c]
  // Where the line is after s, with its heading.
@@ -76,13 +76,18 @@ export function cableway({scene,mat,wood,box,rod,from,to,y,z,wall,sag=2}){
    rod(wood,[x,y-6,wall+1],[x,y+1.6,z-3.6],.5)
  }
  t.rotation.order='YXZ'
- return time=>{
+ // What an aircraft can hit: two upright posts in each cabin, and the wheels.
+ const solid=[...tones.flatMap(()=>[-1.4,1.4].map(u=>({u,x:0,z:0,r:2.25,y0:0,y1:0}))),...[from,to].map(x=>({x,z,r:R+.05,y0:y-.9,y1:y+.9}))]
+ const update=time=>{
    for(let i=0;i<tones.length;i++){
      at(time*PACE+i*whole/tones.length,V)
      t.position.set(V.x,V.y,V.z);t.rotation.set(.045*sin(time*1.1+i*2),V.w,.03*sin(time*1.7+i));t.updateMatrix()
+     for(const o of solid.slice(i*2,i*2+2)){o.x=V.x+o.u*cos(V.w);o.z=V.z-o.u*sin(V.w);o.y0=V.y-HANG-5;o.y1=V.y-HANG+.5}
      hulls.setMatrixAt(i,t.matrix);rest.setMatrixAt(i,t.matrix);lamps.setMatrixAt(i,t.matrix)
    }
    for(const [i,x] of [from,to].entries()){t.position.set(x,y,z);t.rotation.set(0,time*PACE/R,0);t.updateMatrix();wheels.setMatrixAt(i,t.matrix)}
    for(const o of [hulls,rest,lamps,wheels])o.instanceMatrix.needsUpdate=true
  }
+ update(0)
+ return {update,solid}
 }

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.123.0
+
+**A pumpkin patch in the Backyard.**
+
+- Seven ribbed pumpkins with vines and broad leaves grow beside the Timber Yard. Three small ones got away and can be pushed around.
+- The boulders in the corners match the rockery, the garden hose lies in bends instead of corners, and the rockery's gravel no longer ends in a straight line.
+- The cableway's cabins and wheels are solid for planes and helicopters.
+- Nothing covers the print on the cardboard boxes or the edge of the trials' banners anymore.
+
 ## 1.122.0
 
 **Fairer races, and lighter online ones.**
