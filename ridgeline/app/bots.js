@@ -52,7 +52,7 @@ export const LEVELS=[null,{pace:[.72,.82],playroom:[1.03,1.12]},{pace:[.95,1],pl
 // How they play, per level: share of the bends they slide through and of the jumps
 // they do a stunt on, of the straights they leap on, how fast they go through a slide and how much of a boost
 // they dare to use on a straight.
-export const PLAY=[{slide:.45,stunt:.4,leap:0,pace:.72,boost:1.15},{slide:.75,stunt:.7,leap:.4,pace:.86,boost:1.2},{slide:1,stunt:.95,leap:.7,pace:1,boost:1.34}]
+export const PLAY=[{slide:.45,stunt:.4,leap:0,back:0,pace:.72,boost:1.15},{slide:.75,stunt:.7,leap:.4,back:.35,pace:.86,boost:1.2},{slide:1,stunt:.95,leap:.7,back:.7,pace:1,boost:1.34}]
 // Without measured speeds, a car is flat out all the way round.
 const FLAT=[20]
 
@@ -80,7 +80,7 @@ export function createField({course,laps,bots,level=0}){
  function put(car,{x,z,y,a}){
    car.sim.reset(x,z,a)
    if(y!==undefined)car.sim.p.y=y
-   car.kart.clear();car.bend=0;car.keen=car.flight=false;car.side=0
+   car.kart.clear();car.bend=0;car.keen=car.flight=false;car.sore=null;car.side=0
    car.stunts.reset();car.tracker.lost=true;car.last=null
  }
  function cross(car){
@@ -195,6 +195,13 @@ export function createField({course,laps,bots,level=0}){
  function play(car,c){
    const {sim,kart}=car,{p,v}=sim,pace=hypot(v.x,v.z),style=PLAY[level],top=sim.model.drive.high
    if(car.time!==null)return c
+   // One decision for each hit: a tap as soon as it is over.
+   if(car.effects.lost){car.sore??=roll(car)<style.back;return c}
+   if(car.sore!==null){
+     const tap=car.sore&&kart.chance
+     if(tap||!kart.chance&&!kart.hurting)car.sore=null
+     if(tap)return {...c,slide:true}
+   }
    if(!sim.wheels.some(w=>w.load>0)){
      // One decision for each jump.
      if(kart.airborne&&!car.flight){car.flight=true;if(roll(car)<style.stunt&&abs(bendOf(car,pace*.5,pace*.5+12))<.05)return {...c,slide:true}}

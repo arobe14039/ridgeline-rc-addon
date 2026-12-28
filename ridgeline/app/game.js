@@ -1871,7 +1871,7 @@ racing=createRacing({guest,builder,account,model:index=>builds[index],send:packe
    if(low)shift()
    teleport(spot);safe=[spot];kart.clear()
    // Rolling again after a recovery.
-   if(roll&&!winged()){sim.v.set(-sin(sim.yaw),0,-cos(sim.yaw)).multiplyScalar(roll*sim.model.drive.high);sim.drive=roll*sim.model.drive.high}
+   if(roll&&!winged()){sim.v.set(-sin(sim.yaw),0,-cos(sim.yaw)).multiplyScalar(roll*sim.model.drive.high);sim.drive=roll*sim.model.drive.high;kart.placed()}
  },kart,linked:()=>socket?.readyState===1&&performance.now()-heard<2000,cheer(place){sound.item?.(place&&place<4?'win':'done',.8,0);if(place<4)things.show.confetti(sim.p,44,6)},
  // The start lights, laps and the flag are felt as well as heard.
  sound:{...sound,tone(pitch,length){sound.tone(pitch,length);rumble.pulse(length>.3?.8:.25,length>.3?.6:.4,min(.45,length+.05))}},open:show,leave:leaveRoom,selection:()=>selection,
@@ -1902,7 +1902,7 @@ try{autoGas=localStorage.getItem(storage+'autoGas')!=='off'}catch{}
 try{kart.edge=localStorage.getItem(storage+'edgeHelp')!=='off'}catch{}
 // What the kart layer has just done: sounds, sparks and a word on the screen.
 let popAt=0,crunchAt=0   // bubble wrap and cereal
-let bumpAt=0,parade=0,sentLook='0,0,0'
+let hinted=0,bumpAt=0,parade=0,sentLook='0,0,0'
 // On the podium a car is parked, whatever it still does on the road: straight front
 // wheels that stand still, an upright body and springs under its own weight.
 function standStill(rig,body,spin){
@@ -1930,10 +1930,13 @@ function kartNews(){
      things.show.puffs(tail,n==='pad'?3:6,{size:.4,force:1.3,alpha:.35})
      if(n==='rocket')racing.shout('Rocket start!')
      else if(n==='draft')racing.shout('Slipstream!',.8)
+     else if(n==='back'){hinted=2;racing.shout('Comeback!',.8)}
    }else if(what==='spark'){sound.item?.('spark'+n,.6,0);rumble.pulse(.1*n,.25+.1*n,.1)}
    else if(what==='slide'){things.show.puffs(tail,4,{size:.55,force:1.6,alpha:.4});rumble.pulse(.25,.35,.12)}
    else if(what==='leap'){sound.item?.('trick',.55,0);things.show.puffs(tail,4,{size:.55,force:2});rumble.pulse(.2,.4,.1)}
    else if(what==='trick'){sound.item?.('trick',.7,0);rumble.pulse(.1,.5,.1)}
+   // Says how, the first two times.
+   else if(what==='missed'){if(hinted++<2)racing.shout(`Tap ${racing.button()} as you recover for a boost`,2.2)}
    else if(what==='stall'){sound.item?.('stall',.9,0);things.show.puffs(tail,8,{tint:0x55555a,size:.8});racing.shout('Too early!',.9)}
    else if(what==='land'&&n>.3)things.show.puffs(tail,5,{size:.6,force:2.4})
    else if(what==='flip'){sound.item?.('flip',.7,0);things.show.puffs(tail,3)}
