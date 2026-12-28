@@ -11,26 +11,31 @@ export function rank(rows){
 }
 export function createTimes({driver,vehicles,changed,podium=()=>{},store=localStorage}){
  // `closed` is a guest on a server where only members share their times.
- let boards={},server=null,course=null,busy=false,again=false,closed=false
+ let boards={},server=null,course=null,going=null,again=false,closed=false
  const ghosts=new Map(),own=new Map(),sentKey=driver.prefix+'timesSent'
  const mine=id=>{
    if(!own.has(id))own.set(id,loadFastest(store,id,vehicles,[driver.prefix]))
    return own.get(id)
  }
  function sent(){
-   try{const saved=JSON.parse(store.getItem(sentKey));if(saved.store===server)return saved}catch{}
-   return {store:server,times:{}}
+   try{const saved=JSON.parse(store.getItem(sentKey));if(saved.store===server)return {of:{},...saved}}catch{}
+   return {store:server,times:{},of:{}}
  }
+ // What the server has seen counts for one layout of a trial. After a change,
+ // a time that is slower than an old one there is still news.
+ const version=id=>events.find(e=>e.id===id).version
+ const seen=(id,run)=>{const {times,of}=sent();return of[id]===version(id)&&times[id]<=run.time}
+ const refused=new Map()
  const post=(path,body)=>fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},
    body:JSON.stringify({player:driver.player,name:driver.name,...body}),signal:AbortSignal.timeout(20000)})
  async function send(id,run){
-   const {version}=events.find(e=>e.id===id)
    try{
-     const {status}=await post('/times',{event:id,version,vehicle:run.vehicle,time:run.time,splits:run.splits,build:run.build,path:run.rows&&packed(id,run.rows)})
+     const {status}=await post('/times',{event:id,version:version(id),vehicle:run.vehicle,time:run.time,splits:run.splits,build:run.build,path:run.rows&&packed(id,run.rows)})
      // A refused time would be refused again. Anything else is tried later.
      if(status!==204&&status!==400)return false
+     refused.set(id,status===400&&run.time)
    }catch{return false}
-   note(record=>record.times[id]=run.time)
+   note(record=>{record.times[id]=run.time;record.of[id]=version(id)})
    return true
  }
  function note(change){
@@ -49,16 +54,17 @@ export function createTimes({driver,vehicles,changed,podium=()=>{},store=localSt
    }
    for(const {id} of events){
      const run=mine(id)
-     if(run&&!(sent().times[id]<=run.time)&&!await send(id,run))return
+     if(run&&!seen(id,run)&&!await send(id,run))return
    }
  }
  async function sync(){
    if(!server||closed)return
    again=true
-   if(busy)return
-   busy=true
-   try{while(again){again=false;await flush()}}catch{}
-   busy=false
+   going??=(async()=>{
+     try{while(again){again=false;await flush()}}catch{}
+     going=null
+   })()
+   return going
  }
  async function load(next=course){
    if(next===null)return
@@ -92,10 +98,15 @@ export function createTimes({driver,vehicles,changed,podium=()=>{},store=localSt
      try{return await ghosts.get(run.ghost)}catch{ghosts.delete(run.ghost);return null}
    },
    // A new personal best. Kept in memory too, in case the browser is full.
-   finish(id,run){
+   // Resolves to where it went: 'shared', 'slower' than this driver's time in
+   // another vehicle, 'device' for a guest, 'later' or 'refused'.
+   async finish(id,run){
      if(!(mine(id)?.time<run.time))own.set(id,run)
-     sync();changed()
+     const best=mine(id),done=sync()
+     changed()
      if(closed&&board(id).some(row=>row.mine))podium(id)
+     await done
+     return closed?'device':!seen(id,best)?'later':refused.get(id)===best.time?'refused':best.time<run.time?'slower':'shared'
    }
  }
 }
