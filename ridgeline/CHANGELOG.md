@@ -1,10 +1,23 @@
 # Changelog
 
-## 1.161.1
+## 1.163.1
 
 **Courses give back their memory when you leave.**
 
 - Leaving Red Rock Pass or the Proving Ground now frees their shapes. Before, part of a course stayed in memory after you had moved on.
+
+## 1.163.0
+
+**How far can you jump?**
+
+- A lamp board between the Proving Ground's cardboard jumps measures every jump, from the last wheel off the ground to the first one back. It keeps your longest. Any jump on the course counts, including the launch ramp.
+
+## 1.162.0
+
+**The Backyard draws less for the same picture.**
+
+- Shadows in the Backyard use a coarser version of the ground, which saves about 150,000 triangles in every frame. You can't see a difference.
+- In the Rockery, the game tells you which gate you missed.
 
 ## 1.161.0
 
