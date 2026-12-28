@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.211.0
+## 1.214.0
 
 **Red Rock Pass opens up to the east: Geyser Basin and the Copperhead track.**
 
@@ -10,6 +10,30 @@
 - The Prism is a hot spring in all the colors of the rainbow. Last Drop is a roadside filling station with a turning sign, and the oil pumps in the north nod all day.
 - Wheels and bumpers now meet the drawn branches of the quiver trees everywhere on Red Rock Pass, with fewer invisible gaps than before.
 - The Red Rock Rally, all trials, runways and saved times stay as they were.
+
+## 1.213.0
+
+- Race items rebuilt in finer detail: the monster tire, shock spring, robot vacuum, rocket, rubber band, magnet, nitro can, transmitter and wind-up mouse. Their buttons show the new models.
+- What crosses the race tracks is new too: a tin robot with a gauge and coil arms, a robot mower with headlights, and a finer tumbleweed.
+
+## 1.212.0
+
+**Backyard Supercross comes to life**
+
+- A big moment every lap: leap off the Mound over a paddling pool full of ducks, under a striped arch, and land on a water slide with jets of water over the road and a rainbow. If you are too slow you fall in, splash through and climb out.
+- Moles live under the lawn of the Sprinkler Turn. The soil trembles, then one pops up. Drive over him at that moment and he throws you into the air, high enough for a stunt.
+- An old tire on a rope swings across the end of the Sandbox. Time it well.
+- The Whoops now run under a giant picnic table laid for supper, and washing flutters over the climb to the Mound.
+- A treehouse with lit windows looks out over the whole yard, with a duck riding a zip line. A bubble machine blows soap bubbles over the start.
+- The track is no heavier to draw than it was before.
+
+## 1.211.0
+
+**Red Rock Canyon Run, round 2.**
+
+- An iron bucket full of ore swings over the High Trestle. Time it, or go round it.
+- Iron gratings in the deck show the gorge and the white water far below.
+- A giant cactus sheriff waves the checkered flag at the end of Main Street and lifts his hat when you come by.
 
 ## 1.210.0
 
