@@ -90,7 +90,7 @@ header{display:contents}
 #trialPace{--metal:#c98046;display:flex;align-items:center;gap:8px;margin-top:6px;font:700 12px/1 A;font-variant-numeric:tabular-nums;color:var(--metal);white-space:nowrap}#trialPace[hidden]{display:none}
 #trialPace[data-medal=silver]{--metal:#c6d0da}#trialPace[data-medal=gold]{--metal:#ffc845}#trialPace[data-medal=platinum]{--metal:#a8f0ff}
 #trialPace .lane{flex:1;height:5px;border-radius:3px;background:#ffffff24;overflow:hidden}#trialPace .lane i{display:block;height:100%;border-radius:3px;background:var(--metal);transform-origin:left}
-#trialPace[data-medal=bronze] .lane{display:none}#trialPace[data-medal=bronze]{justify-content:center}
+.touch #trialPace{flex-wrap:wrap;justify-content:center;gap:5px}.touch #trialPace .lane{order:1;flex:0 0 100%;height:4px}#trialPace[data-medal=bronze] .lane{display:none}#trialPace[data-medal=bronze]{justify-content:center}
 #trial button{pointer-events:auto;display:grid;place-items:center;width:44px;height:44px;padding:0;background:#ffffff1f}
 #trial button:active{background:var(--hot);color:var(--ink)}
 /* The D-pad direction under each button, for controller players. */
@@ -328,7 +328,7 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
  .touch #itemName{right:0;bottom:calc(100% + 9px)}
  .touch #itemSlot{bottom:calc(var(--b) + 210px)}.touch.drifting #itemSlot{bottom:calc(var(--b) + 262px)}
  .drifting #rail{bottom:calc(var(--b) + 202px)}.flying #rail{bottom:calc(var(--b) + 176px)}
- .steerZone{height:42%}#steeringWheel{width:142px}#wheelHelp{bottom:calc(var(--b) + 212px)}.drifting #wheelHelp{bottom:calc(var(--b) + 262px)}.flying #wheelHelp{bottom:calc(var(--b) + 238px)}
+ .steerZone{height:42%}#steeringWheel{width:min(142px,100vw - 218px)}#wheelHelp{bottom:calc(var(--b) + 212px)}.drifting #wheelHelp{bottom:calc(var(--b) + 262px)}.flying #wheelHelp{bottom:calc(var(--b) + 238px)}
 }
 /* ---- Local split screen ----------------------------------------------- */
 .duo:not(.guest){position:relative;width:50vw;height:100vh;height:100dvh}

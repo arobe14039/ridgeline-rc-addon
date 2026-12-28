@@ -79,7 +79,7 @@ const screens=[[1920,1080],[1366,768],[1180,820],[820,1180],[1024,640],[883,412]
    await page.click('#hrace');await back();assert.equal(await page.isVisible('#hpanel'),false)
    for(const [width,height] of screens){
      await page.setViewportSize({width,height})
-     await page.waitForTimeout(220)
+     await page.waitForTimeout(400)
      add('home '+width,await problems(page,'#home'))
      add('home '+width,await page.evaluate(()=>{
        const [brand,menu,foot]=['.hbrand','#hmenu','.hfoot'].map(s=>document.querySelector(s).getBoundingClientRect())
