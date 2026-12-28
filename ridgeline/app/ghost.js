@@ -1,6 +1,6 @@
 // Trial HUD, start line and ghost cars. Rules and storage are in trials.js.
 import * as T from './node_modules/three/build/three.module.js'
-import {events,Lap,Watch,FAULT,medalOf,goalOf,paceOf,loadBest,saveBest,ghostAt,clock,gap,RATE} from './trials.js'
+import {events,Lap,Watch,restart,FAULT,medalOf,goalOf,paceOf,loadBest,saveBest,ghostAt,clock,gap,RATE} from './trials.js'
 import {createGates} from './gates.js'
 import {byCourse} from './stages.js'
 import {isWild} from './tuning.js'
@@ -169,11 +169,11 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause}){
  // Taking it costs a fault. The boards on pivots go back to where they rest.
  function respawn(why='reset'){
    if(!watch||!lap.running)return null
-   const i=lap.next-1,{x,z,y,dx,dz}=event.gates[i]
+   const i=lap.next-1,spot=restart(event,i)
    lap.fault();applause?.fault();watch.from(i);lap.missed=false
    byCourse[event.course].reset(event.id,event.gates[i].at)
    say(FAULTS[why]+' · +'+FAULT+' s','bad',2.5);record()
-   return {x,z,y:y+.8,a:Math.atan2(-dx,-dz)}
+   return {...spot,y:spot.y+.8}
  }
  // Returns where to put the driver after a fault.
  function step(sim,cable){

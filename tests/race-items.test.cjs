@@ -21,7 +21,7 @@ const url=process.env.GAME_URL||'http://localhost:3000',room='items-'+Date.now()
        .replace("import {raceTune,tracks} from './race.js'","import {raceTune,racingLine,tracks,Tracker} from './race.js'")
        .replace('const input=run?{}:controller(dt)','const input=window.autopilot?follow():controller(dt)')
        .replaceAll("send:packet=>{if(socket?.readyState===1)","send:packet=>{if(packet.use){window.uses=(window.uses??0)+1;window.way=packet.way}if(packet.hold)window.holds=(window.holds??0)+1;if(socket?.readyState===1)")
-       .replace('if(msg.items){if(racing.road)','if(msg.items){window.boxNews=true;if(racing.road&&!window.staged)')
+       .replace('if(msg.items){if(racing.road||racing.skies)','if(msg.items){window.boxNews=true;if(racing.road&&!window.staged)')
        .replace('if(quality.post)trailCamera','if(!window.draw);else if(quality.post)trailCamera')+`
 let seen=null
 function follow(){if(seen?.track!==tracks[course])seen=new Tracker(tracks[course]);return {...racingLine(tracks[course],sim,seen,.6),brake:false}}
