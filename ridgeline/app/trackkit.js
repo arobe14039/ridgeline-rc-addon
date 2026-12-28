@@ -59,7 +59,7 @@ export function trackKit(scene,layout,{seed=97,margin=1.7}={}){
  const up=new V(0,1,0),one=new V(1,1,1)
  function rod(m,a,b,r,top=r,sides=12){
    const A=new V(...a),B=new V(...b),long=A.distanceTo(B),g=new T.CylinderGeometry(top,r,long,sides)
-   if(m.userData.wood){const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,(3.04+.92*uv.getX(i))/8,uv.getY(i)*long/24)}
+   if(m.userData.wood){const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,(2.04+.92*uv.getX(i))/8,uv.getY(i)*long/24)}
    put(g.applyMatrix4(new T.Matrix4().compose(A.clone().add(B).multiplyScalar(.5),new T.Quaternion().setFromUnitVectors(up,B.clone().sub(A).normalize()),one)),m)
  }
  const tube=(m,points,r,segments=points.length*6,sides=8)=>put(new T.TubeGeometry(curve(points),segments,r,sides),m)
@@ -226,6 +226,44 @@ export function trackKit(scene,layout,{seed=97,margin=1.7}={}){
    }
    return y+h
  }
+ // Raked, packed soil: broad patches, soft rake lines along the road and small stones in loose groups.
+ const soil=()=>mat(0xffffff,{roughness:.95,vertexColors:true,map:paint(1024,1024,(c,w,h)=>{
+   c.fillStyle='#ebe5de';c.fillRect(0,0,w,h)
+   const around=(x,y,r,draw)=>{for(const X of [x-w,x,x+w])for(const Y of [y-h,y,y+h])if(X>-r&&X<w+r&&Y>-r&&Y<h+r)draw(X,Y)}
+   for(let i=0;i<70;i++){
+     const r=70+rand()*150,shade=i%2?'255,250,240':'120,84,60',a=rand()*3
+     around(rand()*w,rand()*h,r,(X,Y)=>{const g=c.createRadialGradient(0,0,r*.45,0,0,r);g.addColorStop(0,`rgba(${shade},.13)`);g.addColorStop(1,`rgba(${shade},0)`);c.save();c.translate(X,Y);c.rotate(a);c.scale(1,.55);c.fillStyle=g;c.fillRect(-r,-r,2*r,2*r);c.restore()})
+   }
+   for(let i=0;i<64;i++){
+     const x=(i+.3*rand())*w/64,long=180+rand()*420,bow=rand()*14-7,thick=3+rand()*4,dark=i%2
+     around(x,rand()*h,600,(X,Y)=>{c.fillStyle=dark?'#7a543a1e':'#ffffff2c';c.beginPath();c.moveTo(X,Y);c.quadraticCurveTo(X+bow+thick,Y+long/2,X,Y+long);c.quadraticCurveTo(X+bow-thick,Y+long/2,X,Y);c.fill()})
+   }
+   for(let i=0;i<15;i++){
+     const x0=rand()*w,y0=rand()*h
+     for(let k=2+floor(rand()*4);k--;){
+       const r=5+rand()*9,a=rand()*3,fill=['#fff6e6','#e2cdb4','#cdb9a6'][floor(rand()*3)]
+       around(x0+rand()*110-55,y0+rand()*110-55,40,(X,Y)=>{
+         const oval=(dx,dy,k,style)=>{c.fillStyle=style;c.beginPath();c.ellipse(X+dx,Y+dy,r*k,r*.74*k,a,0,7);c.fill()}
+         oval(r*.35,r*.4,1.15,'#5a382440');oval(0,0,1,fill);oval(-r*.2,-r*.2,.6,'#ffffff55')
+       })
+     }
+   }
+ })})
+ // Drain pipe, as RC clubs lay round their tracks, pegged down and taped:
+ // [place beside the road, height, slope] for every 3 units of it.
+ function drains(list){
+   const o=new T.Object3D();o.rotation.order='YXZ'
+   const ribs=[],N=6,LONG=3.06;for(let k=0;k<=N*4;k++){const at=k%4,z=(k/(N*4)-.5)*LONG;ribs.push(new T.Vector2(at===1||at===2?.84:.7,z))}
+   const pipe=new T.LatheGeometry(ribs,14).rotateX(PI/2),orange=mat(0xe06a24,{roughness:.48,side:T.DoubleSide}),blue=mat(0x2f78c4,{roughness:.62}),peg=wooden(0xc99a63),laid=[],bands=[],pegs=[],pegHeads=[]
+   list.forEach(([q,y,fall,d],k)=>{
+     o.position.set(q.x,y+.76,q.z);o.rotation.set(fall,q.turn,0);o.updateMatrix();laid.push(o.matrix.clone())
+     if(k%4)return
+     const w=(rand()-.5)*.06;o.rotation.set(fall,q.turn+w,0);o.updateMatrix();bands.push(o.matrix.clone())
+     for(const s of [-1,1]){o.position.set(q.x+cos(q.turn)*s*1.02,y+.7,q.z-sin(q.turn)*s*1.02);o.rotation.set(0,q.turn,s*.07);o.updateMatrix();pegs.push(o.matrix.clone())}
+   })
+   many(pipe,orange,laid);many(new T.CylinderGeometry(.88,.88,.62,18,1,true).rotateX(PI/2),blue,bands)
+   {const g=new T.BoxGeometry(.24,2.5,.34);saw(g,.24,2.5,.34);many(g,peg,pegs)}
+ }
  // Paper windmills on sticks, which spin in the wind: [x, y, z, size, turn].
  function pinwheels(spots,{colors,moving}){
    const pos=[],idx=[];for(let i=0;i<4;i++){const a=i*PI/2,P=(r,b,z)=>pos.push(cos(a+b)*r,sin(a+b)*r,z);P(0,0,.12);P(1,0,0);P(1.12,PI/4,.02);P(.5,PI/3,.3);const k=i*4;idx.push(k,k+1,k+2,k,k+2,k+3)}
@@ -240,5 +278,5 @@ export function trackKit(scene,layout,{seed=97,margin=1.7}={}){
    }
    turnAll(0);moving.push(turnAll)
  }
- return {scene,layout,rand,paint,image,mat,put,add,saw,wooden,box,cylinder,lathe,rod,tube,piece,flush,strip,show,many,road,claim,free,chevrons,pennants,grid,lamps,boards,plywood,carton,pinwheels}
+ return {scene,layout,rand,paint,image,mat,put,add,saw,wooden,box,cylinder,lathe,rod,tube,piece,flush,strip,show,many,road,claim,free,chevrons,pennants,grid,lamps,boards,plywood,carton,pinwheels,soil,drains}
 }

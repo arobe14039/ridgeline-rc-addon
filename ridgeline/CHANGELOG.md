@@ -1,5 +1,13 @@
 # Changelog
 
+## 9.9.9
+
+**A new race track: Red Rock Canyon Run.**
+
+- A wide track made for racing, drifting and items, in a canyon of painted rock. Race down the main street of a mining town, through a river, into a lamp-lit mine where the road splits around a pillar, over a high wooden trestle and past geysers.
+- There is a lot going on around it: a wooden train circles the lake, hot-air balloons drift overhead, a waterfall drops into the river, tumbleweeds roll, and toy dinosaurs hop in the stands.
+- It is the third race of the Speed Cup and of the Truck Cup, in place of the Red Rock rally track. The rally track stays in free roam and time trials.
+
 ## 1.114.2
 
 **More to see on the Kitchen and Backyard race tracks.**

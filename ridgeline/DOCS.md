@@ -56,8 +56,8 @@ These rooms do not appear in the lobby list. To let anyone find your race, pick 
 
 | Cup | Tracks | Vehicles |
 |---|---|---|
-| Speed Cup | Kitchen Grand Prix, Backyard Supercross and Red Rock Rally with 3 laps each, Playroom Speedway with 1 | Gymkhana Subaru, Apex 27, MG Midget, KDX200, Skitter 8, Clay Comet 14 |
-| Truck Cup | Kitchen Grand Prix and Backyard Supercross with 2 laps each, Red Rock Rally with 3 | Summit 01, Jeep CJ-7, Jeep Wrangler, Chevrolet K10, Sportsman 570, Tall Order, Cragjack 4, Dust Baron 52 |
+| Speed Cup | Kitchen Grand Prix, Backyard Supercross and Red Rock Canyon Run with 3 laps each, Playroom Speedway with 1 | Gymkhana Subaru, Apex 27, MG Midget, KDX200, Skitter 8, Clay Comet 14 |
+| Truck Cup | Kitchen Grand Prix, Backyard Supercross and Red Rock Canyon Run with 2 laps each | Summit 01, Jeep CJ-7, Jeep Wrangler, Chevrolet K10, Sportsman 570, Tall Order, Cragjack 4, Dust Baron 52 |
 | Flight Cup | Countertop, Backyard, Canyon, Training and Bedroom Rings with 3 laps each | Swift A1, Balsa Biplane, Paper Plane |
 
 The host picks the cup. Choose a vehicle and it drives onto a turntable, ready to be built. There are four reels side by side: **Color**, **Wheels**, **Rear** and **Front**. Each spins up and down without end. Whatever stops in the frame is fitted to the car at once.
@@ -130,6 +130,10 @@ A dirt track for races only, dug through the garden, with banked bends and big j
 | The Decking | Three bends high on the boards, then down to the line |
 
 Long grass lies along both edges and inside the bends. It slows a car that is not boosting.
+
+### Red Rock Canyon Run
+
+A race-only track in a canyon of painted rock, wide enough for eight cars side by side with items. One lap runs down Main Street, over the slickrock, around Eagle Bend and through the arch, through the river, into the Lost Mine (pass the pillar on either side), over the High Trestle, past the geysers and over a jump back to town. It opens only in races, in the Speed Cup and the Truck Cup. The rally track of Red Rock Pass stays in free roam and time trials.
 
 ### Flight races
 
