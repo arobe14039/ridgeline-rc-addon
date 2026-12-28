@@ -73,6 +73,8 @@ function shaped(P,N,U,I){
  if(N)g.setAttribute('normal',new T.Float32BufferAttribute(N,3));else g.computeVertexNormals()
  return g
 }
+// What sandstone() reads from a color: some red sand, full light, no road.
+const NATIVE=0x80ff00
 // The visible skin of a boulder, from the function the tires feel.
 function stoneShape(o){
  const rings=9,sides=26,P=[0,rockAt(o,0,0),0],I=[],U=[]
@@ -117,7 +119,8 @@ function turned(o,from=o.hole,to=o.r,drop=.06){
 }
 
 // `ground` is the course without its trials: that is where the legs stand.
-export function dressTrials(scene,course,ground){
+// `native` is the material of the ground itself, for what belongs to it.
+export function dressTrials(scene,course,ground,native){
  const kit=byCourse[course],desert=course===0,kitchen=course===1,toys=course===2,yard=course===4,home=course!==3
  let seed=course*977+31
  const rand=()=>(seed=seed*16807%2147483647)/2147483647
@@ -256,8 +259,9 @@ export function dressTrials(scene,course,ground){
  // Scans of real things, stretched to size. Drawn once they have loaded.
  const thing=(id,at,w,h,d,{color=null,turn=0}={})=>scanned.push({id,at:at.clone(),size:[w,h,d],color,turn,own})
  const drawn={
-   plank:(o,at)=>crossed(o,at),sleeper:(o,at)=>plank(at,[0,0,0],o.w,max(.34,o.thick),o.d,tone(dark)),slab:crib,sandbed:(o,at)=>crossed(o,at,{size:.8,colors:dark}),
-   pallet:(o,at)=>crossed(o,at,{size:.86,gap:.16,colors:dark}),timber:(o,at)=>plank(at,[0,0,0],o.w,max(.34,o.thick),o.d,tone(greys)),
+   plank:(o,at)=>crossed(o,at),sleeper:(o,at)=>plank(at,[0,0,0],o.w,max(.34,o.thick),o.d,tone(dark)),slab:crib,sandbed:o=>add(native??earth(),curved((u,t)=>{const [x,z]=spot(o,u,t);return [x,o.y,z]},[-o.w/2,o.w/2],[-o.d/2,o.d/2],6,ceil(o.d*1.5),.3,(u,t)=>[u*.2,t*.2]),null,native?NATIVE:0xb07650),
+   // The ground itself lies here, see groundwork().
+   pallet(){},timber:(o,at)=>plank(at,[0,0,0],o.w,max(.34,o.thick),o.d,tone(greys)),
    board:(o,at)=>home?sheetOf(o):lengthways(o,at),
    chopping:(o,at)=>thing('board',at,o.w,max(.24,min(.5,o.thick)),o.d,{turn:o.d>o.w}),
    ply:o=>sheetOf({...o,x:0,y:0,z:0,c:1,s:0}),
@@ -393,6 +397,25 @@ export function dressTrials(scene,course,ground){
      cube(at,0,-.16,0,.5,.12,.5,0x3a3d40,iron(),.03)
    },
    none(){},
+   // The bed of a belt with a roller at each end. The slats move by themselves.
+   belt(o,at){
+     const pitch=.62,hood=.5,n=max(1,floor((o.d-2*hood)/pitch)-1),span=n*pitch,start=o.d/2-hood-.1
+     for(const k of [-1,1]){
+       cube(at,k*(o.w/2-.07),.05,0,.14,.4,o.d,0xf0b429,painted(),.05)
+       cube(at,0,.012,k*(o.d/2-hood/2),o.w-.26,.3,hood,0x3b4046,painted(),.06)
+       for(let i=-2;i<=2;i++)add(painted(),new T.BoxGeometry(.2,.01,.34),at.clone().multiply(shift(i*o.w*.17,.014,k*(o.d/2-hood/2))).multiply(new T.Matrix4().makeRotationY(.6)),0xf0b429)
+     }
+     cube(at,0,-.06,0,o.w-.3,max(.2,o.thick-.1),o.d-.3,0x2b2f34,painted(),.03)
+     own=new Map()
+     const here=new T.Matrix4(),way=o.speed>0?1:-1
+     for(let i=0;i<=n;i++){
+       const z=start-i*(o.d-2*hood-.1)/n
+       cube(here,0,0,z,o.w-.3,.07,(o.d-2*hood-.1)/n-.05,0x454b52,foam(),.03)
+       if(i%2===0)for(const k of [-1,1])add(painted(),new T.BoxGeometry(o.w*.24,.012,.13),here.clone().multiply(shift(k*o.w*.1,.004,z)).multiply(new T.Matrix4().makeRotationY(-k*way*.62)),0xf0b429)
+     }
+     const group=new T.Group();group.matrixAutoUpdate=false;scene.add(group)
+     movers.push({o,group,parts:own,angle:NaN,belt:(o.d-2*hood-.1)/n*2});own=null
+   },
    tie:(o,at)=>plank(at,[(rand()-.5)*.1,0,0],o.d,.3,o.w+(rand()-.3)*.3,tone(dark),{cross:true}),
    slat:(o,at)=>plank(at,[0,0,0],o.d,.2,o.w,tone([0x8f9aa0,0x7f8a90,0x9ba39f]),{cross:true}),
    // Powder boxes, stacked. Rope handles would be in the way of the tires.
@@ -517,8 +540,8 @@ export function dressTrials(scene,course,ground){
        whole(painted(),0x41494f,{deep:.12});for(const k of [-1,1])line(k*(half-.1),.2,0x565f66,painted(),{h:.05})
        for(let t=-o.d/2+1.5;t<o.d/2-1;t+=3)add(steel(),curved(lift(.02),[-half,half],[t,t+.2],12,1,.04,(u,q)=>[u,q]),null,0xb9bec2)
      },
-     spoil(){whole(earth(),0xb07650,{deep:.34})},
-     rubble(){whole(rock(),0xb5613f,{deep:.4})},
+     spoil(){whole(native??earth(),native?NATIVE:0xb07650,{deep:.34})},
+     rubble(){whole(native??rock(),native?NATIVE:0xb5613f,{deep:.4})},
      turf(){whole(lawn(),0x477026,{deep:.1});add(earth(),curved(lift(-.1),[-half+.02,half-.02],[-o.d/2,o.d/2],8,ceil(o.d*2),.24,(u,t)=>[u*.2,t*.2]),null,0x6a4f38)},
      eggtray(){whole(pulp(),0x6e9c98,{deep:.14})},
      tent(){
@@ -528,6 +551,16 @@ export function dressTrials(scene,course,ground){
    }
    looks[o.look]?looks[o.look]():planks(o.rail?1.1:.8,.045,o.look==='sleeper'?dark:greys)
  }
+ // A round table, drawn around its own middle.
+ const tables={
+   turntable(o){
+     const at=new T.Matrix4(),ring=(r0,r1,color,h=.006)=>add(painted(),new T.RingGeometry(r0,r1,64).rotateX(-PI/2).translate(0,h,0),at.clone(),color)
+     add(painted(),new T.CylinderGeometry(o.r-.04,o.r,o.thick,64).translate(0,-o.thick/2,0),at.clone(),0x3f8a84)
+     ring(o.r-.42,o.r-.22,0xf0b429);ring(.5,.62,0xf0b429);ring(0,.5,0xf6ecd8)
+     for(let i=0;i<8;i++)for(const k of [-1,1])add(painted(),new T.BoxGeometry(.62,.012,.13).rotateY(k*Math.sign(o.spin)*.62).translate(o.r*.56,.008,k*.17).rotateY(i*PI/4),at.clone(),0xf6ecd8)
+   }
+ }
+ const disc=o=>tables[o.look](o)
  // Round things to climb: [profile from the middle to the rim, material, color].
  function dome(o){
    const at=shift(o.x,o.y,o.z).multiply(new T.Matrix4().makeRotationY(o.tint)),part=(material,color,from,to,shade)=>add(material,turned(o,from,to),at.clone(),color,shade)
@@ -543,10 +576,25 @@ export function dressTrials(scene,course,ground){
      for(let i=0;i<26;i++){const a=i*PI/13,m=o.r*.86;add(foam(),new T.BoxGeometry(.3,.05,.12).rotateZ(-.7).translate(m,domeAt(o,m)+.01,0).rotateY(a),at.clone(),0x1d1d1e)}
    }
  }
- const stones={sandstone:[()=>rock(),[0xb5613f,0xa4543a,0xc67a4e]],stone:[()=>rock(),[0x9a958a,0x857f75,0xb0a797]],chocolate:[()=>candy(),[0x4a2614,0x5a3019,0x3d1f10]],marble:[()=>candy(),[0x4f9ad6,0xe25b4a,0xf1bf3c,0x63b56c]]}
+ const stones={sandstone:[()=>rock(),[0xb5613f,0xa4543a,0xc67a4e]],stone:[()=>rock(),[0x77736e,0x68645f,0x857e74]],chocolate:[()=>candy(),[0x4a2614,0x5a3019,0x3d1f10]],marble:[()=>candy(),[0x4f9ad6,0xe25b4a,0xf1bf3c,0x63b56c]]}
  for(const o of kit.pieces){
+   if(o.type==='rock'&&o.look==='sandstone'&&native){add(native,stoneShape(o),shift(o.x,o.base,o.z),NATIVE);continue}
    if(o.type==='rock'){const [m,colors]=stones[o.look];add(m(),stoneShape(o),shift(o.x,o.base,o.z),colors[floor(o.tone*colors.length)],.85+rand()*.25);continue}
-   if(o.type==='bar'){bar(o);continue}
+   if(o.type==='bar'){
+     if(!o.speed){bar(o);continue}
+     // One that turns, with a painted stripe that shows it.
+     own=new Map();bar({...o,x:0,y:0,z:0,a:0})
+     for(let i=0;i<4;i++)add(painted(),new T.BoxGeometry(o.length-.5,.02,.16).translate(0,o.r+.004,0).rotateX(i*PI/2),null,i%2?0xf6ecd8:0xf0b429)
+     const group=new T.Group();group.matrixAutoUpdate=false;scene.add(group)
+     movers.push({o,group,parts:own,angle:NaN,rolls:roller(o)});own=null
+     continue
+   }
+   if(o.type==='disc'){
+     own=new Map();disc(o)
+     const group=new T.Group();group.matrixAutoUpdate=false;scene.add(group)
+     movers.push({o,group,parts:own,angle:NaN,table:true});own=null
+     continue
+   }
    if(o.type==='arc'||o.type==='sheet'){surface(o);continue}
    if(o.type==='dome'){dome(o);continue}
    if(o.type==='tip'){
@@ -745,7 +793,14 @@ export function dressTrials(scene,course,ground){
  }
  const update=()=>{
    for(const m of movers){
-     const {o}=m,at=m.hung?swingAt(o,kit.clock):o.type==='lift'?o.y:o.angle
+     const {o}=m
+     if(m.rolls||m.belt||m.table){
+       if(m.rolls)m.group.matrix.copy(m.rolls).multiply(new T.Matrix4().makeRotationX(-kit.clock*o.speed/o.r))
+       else if(m.table)m.group.matrix.makeRotationY(kit.clock*o.spin).setPosition(o.x,o.y,o.z)
+       else{const gone=kit.clock*o.speed;m.group.matrix.copy(frame(o)).multiply(shift(0,0,-(gone-floor(gone/m.belt)*m.belt)))}
+       m.group.matrixWorldNeedsUpdate=true;continue
+     }
+     const at=m.hung?swingAt(o,kit.clock):o.type==='lift'?o.y+(o.roam?o.x*3+o.z*5:0):o.angle
      if(m.angle===at)continue
      m.angle=at
      if(m.hung){m.group.matrix.copy(m.hung).multiply(new T.Matrix4().makeRotationZ(Math.asin(at/ROPE)));m.group.matrixWorldNeedsUpdate=true;continue}

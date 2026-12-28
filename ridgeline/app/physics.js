@@ -159,7 +159,7 @@ export class Crawler {
     // Layered courses read the chassis height to tell a deck from a bridge overhead.
     const head=headOf(this.model),half=this.model.track/2,length=this.model.halfLength??1.76,lid=roofOver(this,base,head,half,length)
     const h=(x,z)=>base(x,z,p.y,head)
-    h.grip=base.grip
+    h.grip=base.grip;h.flow=base.flow
     const up=new V(0,1,0).applyQuaternion(q)
     chassis.begin(this,up,low)
     const nose=new V(0,0,-1).applyQuaternion(q)
@@ -246,7 +246,9 @@ export class Crawler {
       if(!w.load){w.shear.set(0,0,0);continue}
       floor.addScaledVector(n,w.load)
       forward.projectOnPlane(n).normalize()
-      const side=new V().crossVectors(forward,n)
+      const side=new V().crossVectors(forward,n),run=h.flow?.(X,Z,p.y)
+      // On a belt or a turntable, tires feel their speed over it.
+      if(run){vel.x-=run[0];vel.z-=run[1]}
       const speed=vel.dot(forward),lateral=vel.dot(side)
       const slip=speed-w.speed
       w.slip=hypot(slip,lateral)
@@ -413,14 +415,14 @@ export function supportOnRigs(truck,others){
         abs(dx*box.back.x+dz*box.back.z)>length)return y
      return max(y,box.vertical({x,z})[1])
    }
-   surface.grip=base.grip;surface.roof=base.roof
+   surface.grip=base.grip;surface.roof=base.roof;surface.flow=base.flow
    truck.supportHeight=surface
  }
 }
 
 // In races (`even`) weight counts for less, so that a monster truck nudges a small car
 // instead of throwing it off the road.
-const bulk=mass=>1.9*(mass/1.9)**.35
+const bulk=mass=>1.9*(mass/1.9)**.5
 export function collideRigs(a,b,tie=1,even=false){
  if(a.p.distanceToSquared(b.p)>25||above(a,b)||above(b,a))return false
  const A=footprint(a),B=footprint(b),delta=B.center.clone().sub(A.center)

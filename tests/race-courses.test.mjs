@@ -4,6 +4,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {cups,tracks,grid,respawnAt,aside,raceTune,slack,gateAt} from '../ridgeline/app/race.js'
+import {createNudge} from '../ridgeline/app/camera.js'
 import {raceCourses} from '../ridgeline/app/racecourses.js'
 import {ground,createField} from '../ridgeline/app/bots.js'
 import {solids,debris} from '../ridgeline/app/props.js'
@@ -54,6 +55,23 @@ for(const course of raceCourses.slice(6)){
      for(let d=0,side=0;d<length;d+=1){side+=max(-8/34,min(8/34,aside(track,d,0,1)-side));if(d>from-1&&d<to)assert.ok(abs(side)>half+.5,'the mouse hits it at '+d)}
      let last=0
      for(let d=from-16;d<to+12;d+=.5){const p=beside(d,-3.4);layout.aside(p);const n=layout.near(p.x,p.z);if(d>from-1&&d<to+1)assert.ok(abs(n.off)>half+.8,'camera inside at '+d);assert.ok(!last||abs(n.off-last)<.6,'camera jumps at '+d);last=n.off}
+   }
+ })
+ test(title+': the camera eases round it, on the side the car takes',()=>{
+   const dt=1/120
+   for(const [from,to,half] of layout.islands)for(const pace of [11,18,26])for(const way of [-1,1]){
+     const nudge=createNudge();let was=null,speed=null
+     for(let d=from-60;d<to+50;d+=pace*dt){
+       // The car moves over in time, the lens hangs behind it and cuts the corner.
+       const over=t=>way*(half+1.8)*max(0,min(1,(t-from+40)/26,(to+34-t)/26)),car=beside(d,over(d)),at={y:2,...beside(d-6.5,over(d-6.5)*.4)}
+       const plain={x:at.x,z:at.z}
+       nudge.place(at,car,over(d),layout.aside,dt)
+       const n=layout.near(at.x,at.z),along=n.p.distance
+       if(along>from&&along<to)assert.ok(n.off*way>half+.45,`${n.off.toFixed(2)} from the middle at ${along}, pace ${pace}`)
+       const push=[at.x-plain.x,at.z-plain.z]
+       if(was){const v=[(push[0]-was[0])/dt,(push[1]-was[1])/dt];if(speed)assert.ok(hypot(v[0]-speed[0],v[1]-speed[1])<1.2,'a shove at '+d.toFixed(1)+' of '+hypot(v[0]-speed[0],v[1]-speed[1]));speed=v}
+       was=push
+     }
    }
  })
  test(title+': every jump lands on the road, wheels down',()=>{

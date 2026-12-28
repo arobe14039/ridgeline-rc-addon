@@ -50,9 +50,9 @@ export const PACE={road:[.56,.9],playroom:[.95,1.15]}
 export const LEVELS=[null,{pace:[.72,.82],playroom:[1.03,1.12]},{pace:[.95,1],playroom:[1.12,1.25]}]
 
 // How they play, per level: share of the bends they slide through and of the jumps
-// they do a stunt on, how fast they go through a slide and how much of a boost
+// they do a stunt on, of the straights they leap on, how fast they go through a slide and how much of a boost
 // they dare to use on a straight.
-export const PLAY=[{slide:.45,stunt:.4,pace:.72,boost:1.15},{slide:.75,stunt:.7,pace:.86,boost:1.2},{slide:1,stunt:.95,pace:1,boost:1.34}]
+export const PLAY=[{slide:.45,stunt:.4,leap:0,pace:.72,boost:1.15},{slide:.75,stunt:.7,leap:.4,pace:.86,boost:1.2},{slide:1,stunt:.95,leap:.7,pace:1,boost:1.34}]
 // Without measured speeds, a car is flat out all the way round.
 const FLAT=[20]
 
@@ -216,6 +216,12 @@ export function createField({course,laps,bots,level=0}){
    if(abs(soon)<.025)car.bend=0
    else if(way!==car.bend&&abs(soon)>.036){car.bend=way;car.keen=roll(car)<style.slide}
    if(car.bend&&car.keen&&arc*way>.028&&pace>top*.45)return {...c,gas:1,slide:true,steering:way*max(.3,abs(c.steering))}
+   // A long straight: wind up for a leap, and let go in time for the next bend.
+   const open=far=>{for(let d=2;d<far;d+=5)if(abs(bendOf(car,d,d+5))>.022)return false;return abs(c.steering)<.3&&c.gas>.5}
+   if(car.wind)car.wind=(car.wound+=STEP)<2.35&&open(pace*1.1)
+   else if(!open(pace*.7))car.straight=false
+   else if(track.layout&&!car.straight&&!kart.boosting&&open(pace*2.6)){car.straight=true;car.wound=0;car.wind=roll(car)<style.leap}
+   if(car.wind)return {...c,slide:true,steering:clamp(c.steering,-.18,.18)}
    return c
  }
  // The most speed a boost may give here: a lot on a straight, little before a bend.
