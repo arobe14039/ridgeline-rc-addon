@@ -194,6 +194,7 @@ export function deckAt(x,z,y=Infinity,reach=rail){
 // ---- Room, furniture and toys -------------------------------------------
 export const rug={x:26,z:17,w:64,d:58}
 export const bed={x:-46.5,z:-51.5,w:57,d:27,h:bedTop}
+export const headboard={x:bed.x-bed.w/2-1.2,z:bed.z,w:2.4,d:bed.d+2,h:24}
 export const chest={x:-65,z:55,w:19,d:19,h:12}
 export const shelf={x:71,z:16,w:8,d:44,h:52}
 export const desk={x:55,z:56.5,w:34,d:15,h:21}
@@ -251,6 +252,28 @@ for(const {x,z,dx,dz,i,name} of jumps){
 for(const [x,z] of [[-106,80],[-92,94],[94,79],[94,-83],[-91,-82],[-100,-54],[105,50]]){
  for(let i=-2;i<=2;i++)towers.push([x+i*2.6,z,1+2*(2-abs(i)),i+2])
 }
+// Homemade jumps of folded cartons, as in the Kitchen: where they start, width
+// and outline [along, height]. They run along z. See papercraft.js.
+export const cartonJumps=[
+ {x:96,z:-52,w:5.4,turn:-PI/2,line:[[0,0],[4.6,1.5],[7.6,1.5],[12.2,0]]},
+ {x:96,z:-31,w:5.4,turn:-PI/2,line:[[0,0],[3,.95],[3.7,.95],[6.4,.12],[7,.12],[9.7,.95],[10.4,.95],[13.4,0]]},
+ {x:-97,z:-36,w:5.4,turn:-PI/2,line:[[0,0],[5.2,1.9],[9,1.9],[14.2,0]]},
+ {x:-21,z:67,w:5.4,turn:-PI/2,line:[[0,0],[4.6,1.5],[7.6,1.5],[12.2,0]]}
+]
+// Large toys that stand still, in groups: scan, x, z, turn, how much larger than
+// the scan, and what is solid: half width, half depth (0: round) and height.
+export const giants=[
+ // A building site for the diggers.
+ ['excavator',-101,-68,.5,2.1,4.4,0,9.6],['roller',-88,-74,-.4,2.1,3.6,0,5.6],['roadworks',-96,-81,PI/2,1.6,3.7,3.2,2.4],
+ // Dinosaurs in front of their castle.
+ ['castle',104,6,-PI/2,1.9,5.2,8,7.2],['trex',92,14,-.7,1.9,5.6,0,6.6],['triceratops',95,-4,.5,2,3.2,0,5],
+ // Skittles, rings and a xylophone.
+ ['rings',-32,86,0,2,2.2,0,10.4],['bowling',-8,86,2.9,1.5,6.6,4.6,7.2],['xylophone',-26,94,PI/2-.1,1.5,6,4.4,2.6],
+ // Fire station.
+ ['fireengine',-84,82,2.1,2.2,4.2,0,10.6],['bus',-70,86,1.2,3,3.8,0,3.2],
+ // Trains by the bed.
+ ['trainset',-62,-78,PI/2+.15,1.7,5.6,2.4,6.4],['bear',-45,-76,.2,1.8,2.7,0,8.8],['mushrooms',-30,-79,.3,1.6,3.8,4.8,4.2]
+]
 // Upright posts with solid sides: x, z, radius, height.
 export const posts=[
  ...[-1,1].flatMap(sx=>[-1,1].map(sz=>[desk.x+sx*(desk.w/2-1.4),desk.z+sz*(desk.d/2-1.4),1.1,desk.h])),
@@ -294,7 +317,7 @@ function zone(x,z,w,d,fn){
  }
 }
 const slab=({x,z,w,d,h})=>zone(x,z,w,d,()=>h)
-slab(bed);slab(chest);slab(shelf)
+slab(bed);slab(headboard);slab(chest);slab(shelf)
 zone(blanket.x,blanket.z,blanket.w,blanket.d,blanketHeight)
 zone(beanBag.x,beanBag.z,beanBag.r*2,beanBag.r*2,(u,v)=>beanBag.h*sqrt(max(0,1-(u*u+v*v)/beanBag.r**2)))
 // Skateboard deck with a ruler leaning on its east end.
@@ -303,6 +326,11 @@ for(const s of [-1,1])zone(board.x+s*8.6,board.z,1.9,board.width,()=>board.h-.3)
 zone(pillow.x,pillow.z,pillow.w,pillow.d,(u,v)=>bedTop+pillow.h*sqrt(max(0,1-(2*u/pillow.w)**2-(2*v/pillow.d)**2)))
 for(const [x,z,w,d,h] of storybooks)zone(x,z,w,d,()=>h)
 for(const [x,z,n] of blocks)zone(x,z,BLOCK,BLOCK,()=>n*BLOCK)
+for(const {x,z,w,line} of cartonJumps){
+ const long=line.at(-1)[0]
+ zone(x,z+long/2,w,long,(u,v)=>{const s=v+long/2,i=max(1,line.findIndex(([a])=>a>=s)),[a,p]=line[i-1],[b,q]=line[i];return p+(q-p)*(s-a)/(b-a)})
+}
+for(const [,x,z,,,w,d,h] of giants)d?zone(x,z,w*2,d*2,()=>h):zone(x,z,w*2,w*2,(u,v)=>u*u+v*v<=w*w?h:0)
 for(const [x,z,r,h] of posts)zone(x,z,r*2,r*2,(u,v)=>u*u+v*v<=r*r?h:0)
 export function floorAt(x,z,y,head){
  if(offRoom(x,z))return wallHeight
