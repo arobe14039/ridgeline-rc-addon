@@ -1,8 +1,16 @@
 # Changelog
 
-## 1.216.0
+## 1.217.0
 
 - Playroom: the fire engine stops you exactly where it is drawn, also at its bumper, wheels and ladder. Before, it was one large invisible box. Its wheels have painted hubs.
+
+## 1.216.0
+
+- The Proving Ground is almost twice as large. East of the mat lies a second garage bay with an old camper van up on stands. You can drive right underneath it.
+- New race track, the **Garage Circuit**: round the van and under it, with banked plywood bends, a tabletop jump, rollers and a ramp over the cables. It has a timed lap, a ghost and a leaderboard, and is a little longer than the other small tracks.
+- The Proving Ground's first two offroad trials: **Tool Time** (Medium) along the workbench, with a hoist, a giant tape measure, a running belt sander and screwdrivers to climb over, and **Crash Test** (Hard) along the garage door, with turning rollers, shaking plates, a swinging mallet and airbags to bounce on.
+- The new bay is alive: a floor robot sweeps the far end, a lamp swings, the ceiling fan turns and the van drips oil.
+- The start list in the menu names the new track and trials.
 
 ## 1.215.0
 
