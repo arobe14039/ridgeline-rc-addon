@@ -10,6 +10,10 @@
 - Offroad trials keep their speed, so medal times stay fair. Races have their own speeds.
 - Time trials on the circuits use the new speed. Saved times stay, and trucks can now beat them.
 
+## 1.182.1
+
+- The big arrows in the plane rings now point exactly at the center of the next ring. Each arrow keeps its wide side turned to you, so you can read it from any angle.
+
 ## 1.182.0
 
 - The lifeboat in the Backyard's pool no longer lies before the other pool ramp.
