@@ -1,15 +1,50 @@
 # Changelog
 
-## 1.234.0
+## 1.239.0
 
 **The Backyard is almost twice as large: a vegetable garden behind the fence**
 
 - Three boards are missing from the east fence. Drive through the gap into a garden with giant cabbages, melons and corn, a brick glasshouse, a hen house, a stream with a water wheel and a footbridge, and a beanstalk taller than the fence.
 - New race track, the **Harvest Run**: a dirt lap past the scarecrow, over the potato rows and straight through the glasshouse. It is a little longer than the Backyard Scramble and has a timed lap, a ghost and a leaderboard.
-- Two new offroad trials: **The Hen House** (Medium), over a hen ramp, perches, an egg tray, nest boxes and a rocking egg box, and **Beanstalk** (Extreme), over swaying plant labels, flower pots, turning drums, a waving leaf and seed trays that give way.
+- Two new offroad trials: **The Hen House** (Medium), over a hen ramp, perches, an egg tray, nest boxes and a rocking egg box, and **Beanstalk** (Hard), over swaying plant labels, flower pots, turning drums, a waving leaf and seed trays that give way.
 - The garden is alive: hens peck about and run from your truck, crows leave the scarecrow, a toy tractor pulls its wagon in circles and moles look out of their hills. You can hear the hens and the stream.
 - Everything there is solid in the shape you see.
 - Tracks, trials, starts and best times you had in the Backyard are unchanged.
+
+## 1.238.0
+
+**Kitchen Grand Prix: the Hob heats up**
+
+- Heating rings glow through the road on the Hob, and popcorn flies out of the pot over the barrier.
+- A wobbly jelly slides across the end of the Chalk Straight. Drive into it on purpose: it throws you up for a stunt.
+- A big sieve dusts flour over the Flour Drifts.
+
+## 1.237.0
+
+**Races: Hard computer drivers ride the dirt bike better.**
+
+- They look further ahead on the KDX and run wide less often after a jump.
+
+## 1.236.0
+
+**The Playroom's toy car track: walls that work from both sides, and gates**
+
+- The side walls now stop low cars from the outside just as they do from the inside, so nobody drives in by accident and gets stuck.
+- Twelve gates let you on and off. Look for the blue ramps with yellow arrows between posts with flags.
+- Trucks still climb over the walls, and there is still room to drive under the raised parts.
+
+## 1.235.0
+
+- Things that move when you hit them now have the solid shape you see, in the Playroom and the Backyard. The spinosaurus, shark, gloves, tape measure, trowels, clamp, branches, toy bus, crayons, checkers pieces and more used to be simple boxes, up to 1.7 units too large or too small.
+
+## 1.234.0
+
+**Race items hit the moment they touch you**
+
+- When an item touches your car on your screen, the spin, the sound and the rumble come in the same instant. Before, a hit counted near the middle of the car and then waited for the server, about a tenth to a quarter of a second.
+- A hit counts where the item meets the bodywork, for the real length and width of each car.
+- When your shot reaches another car, it bursts on the bumper at once.
+- Fast shots can no longer pass through a car between two looks.
 
 ## 1.233.0
 

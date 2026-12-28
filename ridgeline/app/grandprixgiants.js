@@ -128,7 +128,7 @@ export function racks({mat,copper,brass,scene},moving){
    body(root,rails)
    for(let i=0;i<6;i++){const o=body(root,kinds[(i*5+first)%6]());o.position.set(-9.4+i*3.76,-.2,i%2?1.4:-1.4);o.rotation.y=(i%3-1)*.35;list.push({o,k:i*1.7+first,root,x:q.x,z:q.z})}
  }
- moving.push((t,dt,px,pz)=>{for(const {o,k,root,x,z} of list){root.visible=hypot(px-x,pz-z)<120;if(root.visible){o.rotation.z=.13*sin(t*1.5+k)+.04*sin(t*3.1+k*2);o.rotation.x=.09*sin(t*1.2+k*1.6)}}})
+ moving.push((t,dt,px,pz)=>{for(const {o,k,root,x,z} of list){root.visible=hypot(px-x,pz-z)<80;if(root.visible){o.rotation.z=.13*sin(t*1.5+k)+.04*sin(t*3.1+k*2);o.rotation.x=.09*sin(t*1.2+k*1.6)}}})
 }
 
 // ---- Water in the sink: light plays on the floor, and it laps at the slope -----------------------------
@@ -152,6 +152,52 @@ float rim=smoothstep(-.34,-.12,lap)*under;diffuseColor.rgb=mix(diffuseColor.rgb,
  return m
 }
 
+// ---- The hob: heating rings glow through the iron of the road ------------------------------------------
+// Three to the bend, each a coil. The heat runs round them and comes and goes.
+export function hot(material,time){
+ const m=material.clone()
+ m.onBeforeCompile=s=>{
+   s.uniforms.hotTime=time
+   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float hotTime;')
+     .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+{vec2 u=vec2((vMapUv.x-.5)*18.,vMapUv.y*18.);float nth=floor((u.y-455.)/22.);vec2 q=vec2(u.x,u.y-455.-(nth+.5)*22.);
+float a=atan(q.y,q.x),r=length(q)+a/6.2831853*1.5,k=fract(r/1.5),wire=smoothstep(.2,.3,k)*(1.-smoothstep(.62,.72,k))*smoothstep(1.4,1.7,r)*(1.-smoothstep(7.4,7.6,r));
+float beat=.5+.5*sin(hotTime*.9+nth*2.1),run=.5+.5*sin(a*2.-hotTime*1.7+r*.5),core=1.-abs(k-.46)*4.;
+vec3 glow=mix(vec3(.72,.045,.01),vec3(1.25,.27,.025),clamp(core*(.35+.65*run),0.,1.));
+diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.02,.015),wire*.92);
+totalEmissiveRadiance+=glow*wire*(.42+.5*beat);
+totalEmissiveRadiance+=vec3(.5,.12,.03)*.16*(1.-smoothstep(2.,8.8,length(q)))*(.4+.6*beat);}`)
+ }
+ m.customProgramCacheKey=()=>'hot-iron'
+ return m
+}
+
+// ---- A sieve over the flour, tapped from side to side --------------------------------------------------
+export function sieve({mat,brass,scene},moving){
+ const q=beside(646),y=q.y+15.5,root=new T.Group();root.position.set(q.x,y,q.z);root.rotation.y=q.turn;scene.add(root)
+ const tin=mat(0xd8dcd8,{metalness:.55,roughness:.3}),red=mat(0xc0402e,{roughness:.35}),iron=mat(0x332f33,{roughness:.6}),beech=mat(0xd0995c,{roughness:.6}),powder=mat(0xf6ead2,{roughness:1})
+ const pan=body(root,[
+   [lathe([[5,-1.9],[5.25,-1.9],[5.35,1.9],[5.6,2],[5.6,2.25],[5.1,2.25],[5,1.9],[5,-1.9]],64),tin],[at(new T.CylinderGeometry(5.38,5.32,.8,64,1,true),0,.3,0),red],
+   [at(new T.CylinderGeometry(5.05,5.05,.16,56),0,-1.7,0),powder],[at(lathe([[0,1.6],[1.6,1.2],[3.4,.3],[4.9,0]],40),0,-1.5,0),powder],
+   ...Array.from({length:9},(_,i)=>{const u=-4.4+i*1.1,l=2*Math.sqrt(27-u*u)*.97;return [[at(new T.CylinderGeometry(.07,.07,l,6).rotateX(PI/2),u,-1.86,0),iron],[at(new T.CylinderGeometry(.07,.07,l,6).rotateZ(PI/2),0,-1.86,u),iron]]}).flat(),
+   [at(new T.CylinderGeometry(.55,.7,7,18).rotateZ(PI/2),9,.4,0),beech],[at(new T.SphereGeometry(.75,18,12),12.5,.4,0),red]
+ ])
+ // It hangs from the ceiling by three cords.
+ body(root,Array.from({length:3},(_,i)=>[new T.TubeGeometry(new T.LineCurve3(new V(cos(i*2.1+.5)*5.4,2,sin(i*2.1+.5)*5.4),new V(0,25,0)),1,.08,6),iron]))
+ const N=130,snow=new T.InstancedMesh(new T.IcosahedronGeometry(.13,1),powder,N),o=new T.Object3D();snow.frustumCulled=false;root.add(snow)
+ moving.push((t,dt,px,pz)=>{
+   if(!(root.visible=hypot(px-q.x,pz-q.z)<120))return
+   // Three quick taps, then a rest. The flour falls in clouds after the taps.
+   const f=t*1.1%3,tap=f<1.5?sin(f*PI*4)*(1-f/1.5):0
+   pan.position.x=.55*tap;pan.rotation.z=.05*tap;pan.position.y=.18*abs(tap)
+   for(let i=0;i<N;i++){
+     const v=(t*.36+i*.618)%1,a=i*2.4,r=4.7*Math.sqrt((i*.37)%1),puff=.55+.45*cos((t-v/.36)*1.1/3*2*PI)
+     o.position.set(cos(a)*r+.7*sin(t*1.3+i)*v+.55*tap*(1-v),-2-v*13.2,sin(a)*r+.6*cos(t*1.1+i*2)*v);o.scale.setScalar(max(.01,(.55+.9*((i*.71)%1))*puff*min(1,(1-v)*9)));o.updateMatrix();snow.setMatrixAt(i,o.matrix)
+   }
+   snow.instanceMatrix.needsUpdate=true
+ })
+}
+
 // ---- What moves over the road -----------------------------------------------------------------------------
 export const giantKinds=({mat})=>({
  // The bath duck, out for a swim.
@@ -170,6 +216,17 @@ export const giantKinds=({mat})=>({
    return Object.assign(o,{go(t,side,speed,at){
      if(was!==null&&abs(side-was)>.004){const k=clamp((at.y-level)/abs(side-was),-.5,.5);lean+=(k-lean)*.12}
      was=side;level=at.y;o.rotation.x=Math.atan(lean);b.position.y=.14*sin(t*3.4);b.rotation.z=.1*sin(t*2.7);b.rotation.x=.05*sin(t*3.4+1);const k=1+.05*sin(t*5);ring.scale.set(k,1,k)}})
+ },
+ // A jelly fresh from its mould. Whoever drives into it is thrown up.
+ jelly(group){
+   const red=mat(0xd2283a,{roughness:.12,emissive:0x7a0a18,emissiveIntensity:.35}),pale=mat(0xf4e4c6,{roughness:.35}),green=mat(0x4f8f3a,{roughness:.5}),o=new T.Group();group.add(o)
+   const g=mergeVertices(lathe([[0,2.5],[.55,2.48],[.95,2.3],[1.1,1.95],[1.2,1.75],[1.6,1.6],[1.75,1.2],[1.85,.95],[2.15,.75],[2.3,.3],[2.25,.1],[0,.1]],96)),P=g.attributes.position
+   // Flutes, as the mould has them.
+   for(let i=0;i<P.count;i++){const x=P.getX(i),z=P.getZ(i),r=hypot(x,z);if(r>.6){const k=1+.075*cos(Math.atan2(z,x)*12);P.setX(i,x*k);P.setZ(i,z*k)}}
+   g.computeVertexNormals()
+   body(o,[[lathe([[0,0],[2.6,0],[2.9,.16],[2.85,.24],[2.5,.12],[0,.12]],56),pale]])
+   const wob=body(o,[[g,red],[at(new T.SphereGeometry(.42,20,14),0,2.75,0),red],...[-1,1].map(s=>[at(new T.SphereGeometry(.5,14,10).scale(1,.16,.45),s*.5,2.52,.1,0,s*.5,s*.25),green])])
+   return Object.assign(o,{go(t,side,speed){const k=.07*sin(t*7.3)+.035*sin(t*12.1);wob.scale.set(1-k*.6,1+k,1-k*.6);wob.rotation.z=.07*sin(t*5.2);wob.rotation.x=.06*sin(t*6.1+1)}})
  },
  // Peppercorns as big as a wheel, straight out of the mill.
  pepper(group){

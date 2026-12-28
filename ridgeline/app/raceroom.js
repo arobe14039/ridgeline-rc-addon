@@ -203,6 +203,9 @@ export function createRace(room,{move,now=Date.now,crew:createCrew,hire,may=()=>
    if(phase==='race'&&e.racing&&items){
      // Pressing the item button holds it behind the car, letting go uses it.
      if(packet.hold===true)items.hold(e,now())
+     // Its browser watches for hits, for the next seconds. It says when something touched it.
+     if(packet.sees===true)e.sees=now()+5000
+     if(Array.isArray(packet.touch)&&Number.isInteger(packet.touch[1]))items.touch?.(e,packet.touch[0],packet.touch[1],now())
      if(packet.use===true)items.use(e,now(),Math.sign(packet.way)||0)
      // Sparks, boosts and tricks, for the others to see.
      if(Array.isArray(packet.look)&&packet.look.length===3&&packet.look.every(n=>Number.isInteger(n)&&n>=0&&n<6))e.look=packet.look
