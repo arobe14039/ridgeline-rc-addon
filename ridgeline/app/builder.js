@@ -210,8 +210,7 @@ export function createBuilder({gl,sound}){
  const act=(text,key,run,cls='')=>{const b=make('button',cls,text);b.dataset.key=key;b.onclick=run;return b}
  const back=act('Change car','back',()=>leave()),mix=act('Surprise me','mix',()=>shuffle()),done=act('Lock it in','confirm',()=>confirm(),'bgo')
  const head=make('small'),words=[back,mix,done].map(b=>b.firstChild)
- const hint=(b,key)=>{const k=make('kbd','bkey',key);k.setAttribute('aria-hidden','true');b.prepend(k)}
- hint(back,'B');hint(mix,'Y');hint(done,'A')
+ back.dataset.pad='b';mix.dataset.pad='y';done.dataset.pad='a'
  stats.replaceChildren(...[0,1,2].map(()=>make('div','',make('span'),make('i','',...Array.from({length:5},()=>make('b'))),make('em'))))
  root.append(view,make('div','bhead',head,title),make('div','bpanel',make('div','bname',label,trade),stats,track),make('div','bfoot',back,mix,done),stamp)
  let rig,mini,model,plan,parts=[...FACTORY],focus=0,columns=[],visit=0,ready=false,finish=null,cancel=null,on=false

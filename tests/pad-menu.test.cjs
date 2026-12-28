@@ -14,7 +14,7 @@ const [A,B,LB,RB,MENU,UP,DOWN,LEFT,RIGHT]=[0,1,4,5,9,12,13,14,15]
    page.on('pageerror',e=>errors.push(e.stack))
    await page.addInitScript(()=>{
      const pads=[0,1].map(index=>({index,mapping:'standard',connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))}))
-     if(window===parent){window.pads=pads;window.live=[pads[0]]}
+     if(window===parent){window.pads=pads;window.live=[window.pads[0]]}
      navigator.getGamepads=()=>parent.live
    })
    await page.route('**/game.js',async r=>{
@@ -23,12 +23,12 @@ const [A,B,LB,RB,MENU,UP,DOWN,LEFT,RIGHT]=[0,1,4,5,9,12,13,14,15]
        .replace('if(quality.post)trailCamera','if(1);else if(quality.post)trailCamera')+`
 window.tick=(n=1)=>{for(let i=0;i<n;i++)frame(last+1000/60)}
 window.press=(i,n=0)=>{const p=parent.pads[n];p.buttons[i].pressed=true;tick();p.buttons[i].pressed=false;tick()}
-window.push=(x,y,frames=1)=>{pads[0].axes[0]=x;pads[0].axes[1]=y;tick(frames);pads[0].axes[0]=pads[0].axes[1]=0;tick()}
-window.at=()=>{const e=document.querySelector('[data-aim]')??document.body,r=e.getBoundingClientRect(),m=document.querySelector('#mbody').getBoundingClientRect();return {text:e.textContent.slice(0,30),inside:!!e.closest('#mbody'),aimed:e.hasAttribute('data-aim')&&document.querySelectorAll('[data-aim]').length===1,ring:getComputedStyle(e).outlineStyle==='solid'&&getComputedStyle(e).outlineWidth==='3px',seen:r.bottom>m.top&&r.top<m.bottom,tab:document.querySelector('[role=tab][aria-selected=true]').dataset.tab}}
+window.push=(x,y,frames=1)=>{window.pads[0].axes[0]=x;window.pads[0].axes[1]=y;tick(frames);window.pads[0].axes[0]=window.pads[0].axes[1]=0;tick()}
+window.at=()=>{const e=document.querySelector('[data-aim]')??document.body,r=e.getBoundingClientRect(),m=document.querySelector('#mbody').getBoundingClientRect();return {text:e.textContent.slice(0,30),inside:!!e.closest('#mbody'),aimed:e.hasAttribute('data-aim')&&document.querySelectorAll('[data-aim]').length===1,ring:getComputedStyle(e).outlineStyle==='solid'&&parseFloat(getComputedStyle(e).outlineWidth)>=3,seen:r.bottom>m.top&&r.top<m.bottom,tab:document.querySelector('[role=tab][aria-selected=true]').dataset.tab}}
 window.pick=i=>{choose(i);tick(2)}
 // Press each direction on each button of a screen, then follow the presses.
 window.explore=(root,buttons)=>{
- const items=()=>[...document.querySelector(root).querySelectorAll('button:enabled,[data-focus]')].filter(e=>e.getClientRects().length)
+ const items=()=>[...document.querySelector(root).querySelectorAll('button:enabled,input:not(#hracecode),a[href],[data-focus]')].filter(e=>e.getClientRects().length)
  const list=items(),start=list.indexOf(document.activeElement),next=list.map(()=>[]),wrong=[],values=()=>list.map(e=>e.matches('.choice')?e.textContent:'').join(),before=values()
  list.forEach((e,i)=>{for(const d of [12,13,14,15]){
    e.focus();press(d)
@@ -38,7 +38,7 @@ window.explore=(root,buttons)=>{
  }})
  if(values()!==before)wrong.push('moving changed a setting: '+before+' to '+values())
  const seen=new Set([start]);for(const i of seen)for(const j of next[i]??[])seen.add(j)
- return {count:list.length,start,wrong,missed:list.filter((e,i)=>!seen.has(i)).map(e=>e.textContent)}
+ return {count:list.length,start,wrong,missed:list.filter((e,i)=>!seen.has(i)).map(e=>e.textContent),map:list.map((e,i)=>e.textContent.slice(0,22)+' > '+next[i].map(j=>list[j]?.textContent.slice(0,14)).join(' | '))}
 }`})
    })
    await page.goto(url+path)
@@ -53,7 +53,7 @@ window.explore=(root,buttons)=>{
    const r=await page.evaluate(root=>explore(root),root)
    assert.deepEqual(r.wrong,[],label+' keeps the selection')
    assert.ok(r.count>0&&r.start>=0,label+' starts on a button')
-   assert.deepEqual(r.missed,[],label+' reaches every button')
+   assert.deepEqual(r.missed,[],label+' reaches every button\n'+r.map.join('\n'))
    return r.count
  }
  const good=(s,tab,label)=>{assert.equal(s.tab,tab,label);assert.ok(s.inside&&s.aimed&&s.ring&&s.seen,label+' '+JSON.stringify(s))}
@@ -67,7 +67,7 @@ window.explore=(root,buttons)=>{
        for(const tab of ['drive','vehicle','course','online','settings']){
          const label=[tab,course,width].join(' ')
          good(await at(page),tab,label)
-         assert.ok(await page.isVisible('.bumpers')&&await page.evaluate(()=>{const r=document.querySelector('.bumpers').getBoundingClientRect();return r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&r.height>=30&&document.querySelector('.bumpers').innerText.replace(/\s+/g,' ')==='LB RB to switch'&&document.querySelector('.bumpers').scrollWidth<=r.width}),label+' hint')
+         assert.ok(await page.evaluate(()=>[...document.querySelectorAll('.tabbar .gl')].map(e=>[e.getBoundingClientRect(),getComputedStyle(e,':before').content]).every(([r,text],i)=>r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.height>=30&&text===['"LB"','"RB"'][i])&&/Switch tab/.test(document.querySelector('#panel #padbar').textContent)),label+' hint')
          await shot(page,'menu-'+[tab,course,width].join('-'))
          await all(page,'#mbody',label)
          assert.equal((await at(page)).tab,tab,label+': only LB and RB change tabs')
@@ -91,15 +91,15 @@ window.explore=(root,buttons)=>{
        await page.evaluate(()=>push(.9,0));const second=await at(page)
        assert.notEqual(second.text,first.text)
        await page.evaluate(()=>push(-.9,0));assert.equal((await at(page)).text,first.text)
-       await page.evaluate(()=>{pads[0].axes[0]=.62;tick();pads[0].axes[0]=.55;tick();pads[0].axes[0]=.62;tick();pads[0].axes[0]=0;tick()})
+       await page.evaluate(()=>{window.pads[0].axes[0]=.62;tick();window.pads[0].axes[0]=.55;tick();window.pads[0].axes[0]=.62;tick();window.pads[0].axes[0]=0;tick()})
        assert.equal((await at(page)).text,second.text,'one shaky push is one step')
        const jumps=await page.evaluate(()=>{const e=document.activeElement;push(0,.9,50);return e!==document.activeElement&&document.activeElement.textContent})
        assert.ok(jumps);good(await at(page),'vehicle','held stick')
        await press(page,B)
        // Steering held while the menu opens does not move the selection.
-       await page.evaluate(()=>{pads[0].axes[0]=1;tick(3);press(9);tick(60)})
+       await page.evaluate(()=>{window.pads[0].axes[0]=1;tick(3);press(9);tick(60)})
        assert.match((await at(page)).text,/Resume/)
-       await page.evaluate(()=>{pads[0].axes[0]=0;tick()})
+       await page.evaluate(()=>{window.pads[0].axes[0]=0;tick()})
        // A mouse click hides the browser's own focus ring. Ours stays.
        await page.click('[data-tab=settings]');await page.click('#sound')
        await press(page,DOWN);good(await at(page),'settings','after the mouse')
@@ -116,12 +116,12 @@ window.explore=(root,buttons)=>{
        await press(page,B)
        // A setting changes only after A opens it. A keeps the value, B undoes it.
        await press(page,MENU);await press(page,RB)
-       const row=()=>page.evaluate(()=>{const b=document.querySelector('#diff0');return {value:b.querySelector('b').textContent,open:b.matches('.open'),aimed:b.hasAttribute('data-aim'),arrows:getComputedStyle(b.querySelector('i')).visibility==='visible',hint:document.querySelector('#panel>.prompts').innerText.replace(/\s+/g,' ')}})
+       const row=()=>page.evaluate(()=>{const b=document.querySelector('#diff0');return {value:b.querySelector('b').textContent,open:b.matches('.open'),aimed:b.hasAttribute('data-aim'),arrows:getComputedStyle(b.querySelector('i')).visibility==='visible',hint:document.querySelector('#panel #padbar').innerText.replace(/\s+/g,' ')}})
        await page.evaluate(()=>{document.querySelector('#diff0').focus();tick()});const shut=await row()
-       assert.ok(shut.aimed&&!shut.open&&!shut.arrows,JSON.stringify(shut));assert.match(shut.hint,/Select/)
+       assert.ok(shut.aimed&&!shut.open&&!shut.arrows,JSON.stringify(shut));assert.match(shut.hint,/^\s*Change.*Close menu/)
        await press(page,RIGHT);assert.deepEqual([(await row()).value,(await row()).aimed],[shut.value,false],'right moves on')
        await press(page,LEFT);assert.ok((await row()).aimed,'left comes back')
-       await press(page,A);let now=await row();assert.ok(now.open&&now.arrows,'A opens it');assert.match(now.hint,/Change.*Done.*Undo/);assert.doesNotMatch(now.hint,/Select/)
+       await press(page,A);let now=await row();assert.ok(now.open&&now.arrows,'A opens it');assert.match(now.hint,/Change.*Done.*Undo/);assert.doesNotMatch(now.hint,/Close menu/)
        await shot(page,'open-row')
        await press(page,RIGHT);now=await row();assert.ok(now.open&&now.aimed);assert.notEqual(now.value,shut.value)
        await press(page,B);now=await row();assert.deepEqual([now.value,now.open],[shut.value,false],'B undoes');assert.ok(await page.isVisible('#panel'))
@@ -174,7 +174,7 @@ window.explore=(root,buttons)=>{
    await press(page,A);await press(page,A)
    await page.waitForFunction(()=>{tick();return document.querySelector('.rbuilt')})
    assert.equal(await page.evaluate(()=>document.activeElement.dataset.key),'go')
-   await press(page,MENU);assert.ok(await page.isVisible('#panel'));await press(page,B)
+   await press(page,8);assert.ok(await page.isVisible('#panel'));await press(page,B)
    await page.evaluate(()=>{document.activeElement.blur();press(12)})
    assert.ok(await page.evaluate(()=>document.activeElement.matches('#panel ~ * button,button')),'selection comes back')
    await page.close()
@@ -188,7 +188,7 @@ window.explore=(root,buttons)=>{
    await press(page,MENU);await guest.evaluate(()=>{tick();press(9,1);press(5,1);press(15,1)})
    await press(page,RB)
    good(await at(page),'vehicle','player one');good(await guest.evaluate(()=>at()),'vehicle','player two')
-   assert.ok(await page.isVisible('.bumpers')&&await guest.isVisible('.bumpers'))
+   assert.ok(await page.isVisible('.tabbar .gl')&&await guest.isVisible('.tabbar .gl'))
    await shot(page,'split')
    // Taking turns, each player keeps their own place.
    for(let i=0;i<2;i++){await press(page,RIGHT);await guest.evaluate(()=>press(13,1))}

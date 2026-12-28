@@ -1,5 +1,45 @@
 # Changelog
 
+## 1.243.0
+
+**Every menu redesigned around the controller**
+
+- The whole game can be played without a mouse or a keyboard: every menu, option, code, name and sign-in.
+- Buttons show the controller button that presses them, and a bar at the foot of every screen says what each button does.
+- Clear selection: the orange item with the white outline is where you are.
+- ☰ always presses the main button: Resume, Save, Create, Join or Start race. LB and RB switch tabs, LT and RT jump through long lists.
+- A keyboard on the screen for names, emails, passwords and searches. X in the name window draws a random name.
+- New home screen with pictures, a full-screen game menu in two columns, and a new look for the race lobby, results, garage, Shop and account windows.
+- B in the race lobby only moves to Leave, so nobody leaves by accident.
+- Time trials are listed by the name of their track.
+- Credits, Terms and Privacy open inside the game with a controller.
+- In Chrome and Edge the first controller press can start the sound. Firefox and Safari still need one click or key press.
+
+## 1.242.0
+
+**Calmer race camera at the start and finish**
+
+- The camera no longer shivers while it swings round your car in the countdown.
+- After the finish it glides on to the results. Before, it jumped to another side.
+- Beside an island it stays on its side when the car crosses over, and takes its time to the other side.
+
+## 1.241.0
+
+**Red Rock Canyon Run: no speed pads in the shortcut.**
+
+- The Stamp Mill tunnel has no boost pads any more. Its loose ore no longer slows you down either: it is short, and the iron stamps are the risk.
+
+## 1.240.0
+
+**Two new offroad trials on Red Rock Pass**, both in Geyser Basin, with times, ghosts, leaderboards and medals.
+
+- **Black Gold** (Hard) circles a red rock in the oil field: over pump plates, rolling oil drums, a nodding pump beam, loose sheets of roofing tin, offset pipes and a steel ladder, then a jump.
+- **Boiling Point** (Extreme) climbs in an S past the geysers, on bands of mineral stone: tippy stones, slabs of crust that sink into a hot pool, small craters, a stone that a geyser lifts, and a jump from the top.
+
+## 1.239.0
+
+- Backyard Supercross: the speed pad in the Veg Patch shortcut is gone. Bring your own boost: about a second quicker with one, more than two seconds slower without.
+
 ## 1.238.0
 
 **Kitchen Grand Prix: the Hob heats up**
