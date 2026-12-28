@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.225.0
+## 1.227.0
 
 **The Playroom gets a second room: the Games Room.**
 
@@ -11,6 +11,21 @@
 - Bowl with your car on the Top Toy Bowl lane, ring the pinball bumpers and knock over the dominoes. They set themselves up again.
 - Only the room you can see is drawn, and both rooms together need about as much memory as the old one did.
 - Playroom Speedway, the three older trials, runways, rings and all saved times stay as they were.
+
+## 1.226.0
+
+**Red Rock Canyon Run, round 3.**
+
+- New shortcut: the Stamp Mill, a narrow tunnel through the rock that skips the High Trestle.
+- Three iron stamps slam down inside. Watch the red lamp, or be flattened.
+- The loose ore slows you down, so save a boost for it.
+
+
+## 1.225.0
+
+**Races: the controller kicks when something throws you into the air.**
+
+- Springs and spouts in the road that launch your car can now be felt on the controller, like every other hit.
 
 ## 1.224.0
 
