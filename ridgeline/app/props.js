@@ -16,6 +16,7 @@ import {byCourse,beside as offTrial} from './stages.js'
 import {postShape} from './stagekit.js'
 import {copperPath,copperPosts,copperSpans,copperFree} from './basin.js'
 import {rallyPath,rallyPosts,rallySpans,rallyGap,beside as lateral} from './rally.js'
+import {looseSolids} from './loosesolids.js'
 import {yardDebris,yardPosts,yardStanding,fence as yardFence} from './yard.js'
 import {offroadPosts,looseFruit} from './offroad.js'
 import {loose as larder,eggs} from './clutter.js'
@@ -146,7 +147,11 @@ const bench=[
  ...[3,2,1].flatMap((n,k)=>Array.from({length:n},(_,i)=>({kind:'foam',x:-35+(i-(n-1)/2)*2.3,z:20,lift:1.05+k*2.1,tint:(i*2+k)%4,turn:(i-k)*.06,mass:.1,core:.9,friction:.9,shapes:[['box',[1.05,1.05,1.05],[0,0,0]]]}))),
  ...[[-1.6,24],[.8,27.4],[-4,29]].map(([x,z],i)=>({kind:'ball',x,z,lift:1,tint:i,mass:.1,core:.6,friction:.5,shapes:[['sphere',[1],[0,0,0]]]}))
 ]
+// Things that are neither box nor ball get their solid shape from their model:
+// `solid` is a list of convex pieces, written by tools/find-loose.cjs.
+export const looseName=o=>[o.kind,o.kind==='car'?undefined:o.id,...({car:[o.tint],spray:[o.tint],branch:[o.d,o.tint],pumpkin:[o.shapes?.[0][1][0]]})[o.kind]??[]].filter(n=>n!==undefined).join(' ')
 export const debris=[rally,kitchen,playroom,bench,yardDebris,...raceCourses.slice(5).map(c=>c.loose)]
+for(const list of debris)for(const o of list??[]){const solid=looseSolids[looseName(o)];if(solid)o.solid=solid}
 
 // ---- Fixed posts --------------------------------------------------------------
 // Trestle legs under one run of track: every tenth frame, both sides, wherever

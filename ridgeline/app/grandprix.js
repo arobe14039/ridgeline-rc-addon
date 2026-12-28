@@ -44,11 +44,15 @@ export const cogs=[[20,0],[78,-4],[104,-5],[124,-6],[150,5],[178,-3],[214,0],[23
 const drip=c=>{c.lineWidth=13;c.beginPath();c.moveTo(34,-58);c.lineTo(4,22);c.stroke();c.beginPath();c.arc(-10,18,34,-.35,2.8);c.closePath();c.fill();c.lineWidth=7;for(const s of [-1,1]){c.beginPath();c.arc(20,-60,118,PI/2+s*.42-.1,PI/2+s*.42+.1);c.stroke()}}
 export const hazardKinds={
  ladle:{name:'ladle',radius:1.75,effect:'bump',high:1.7,sign:drip,dusty:false,voice:['roll-wood',1.6,.16,24]},
+ duck:{name:'rubber duck',radius:2.1,effect:'bump',high:2,dusty:false,voice:['roll-wood',1.2,0,20],sign:c=>{c.beginPath();c.arc(-16,-24,24,0,7);c.fill();c.beginPath();c.ellipse(8,22,46,28,0,0,7);c.fill();c.beginPath();c.moveTo(-38,-30);c.lineTo(-64,-20);c.lineTo(-38,-12);c.fill();c.beginPath();c.moveTo(40,14);c.lineTo(66,-14);c.lineTo(52,32);c.fill()}},
+ pepper:{name:'peppercorn',radius:1.5,effect:'spin',turns:false,voice:['roll-wood',.9,.4,32],sign:c=>{for(const [x,y,r] of [[-22,18,26],[26,24,20],[8,-26,24]]){c.beginPath();c.arc(x,y,r,0,7);c.fill()}for(const y of [-30,0,30]){c.beginPath();c.moveTo(-70,y);c.lineTo(-52,y);c.stroke()}}},
  flame:{name:'gas flame',radius:2,effect:'spin',board:false,dusty:false,voice:['roll-grass',2.2,.3,24]}
 }
 export const hazards=[
  ['ladle',423,4.4,0,{move:'swing',rope:10.6,wide:6.6}],['ladle',444,4.4,.3,{move:'swing',rope:10.6,wide:6.6}],
  ['flame',480,4.6,0,{move:'burst',cut:[0,19],warn:1.1,last:1.3}],
+ ['duck',243,11,0],
+ ...[0,.13,.26].map(from=>['pepper',561,7.4,from,{move:'pass',share:.36,reach:5,hop:2.6}]),
  ['orange',603,7.6,.25],['orange',613,7.6,.75]
 ]
 

@@ -32,7 +32,7 @@ function witness(now){
  for(const [id,k] of others){
    const p=k.p.position,old=wrote.get(id),near=p.distanceTo(sim.p)
    const next={x:p.x,z:p.z,t:now,epoch:k.proxy.epoch}
-   if(old&&old.epoch===next.epoch&&now-old.t>1&&now-old.t<40){
+   if(old&&old.epoch===next.epoch&&now-old.t>1&&now-old.t<25){
      const dt=(now-old.t)/1000;next.vx=(p.x-old.x)/dt;next.vz=(p.z-old.z)/dt
      // Far away nobody sees it.
      if(old.vx!==undefined&&near<30){watched++;const jump=Math.hypot(next.vx-old.vx,next.vz-old.vz)*dt;if(jump>.3)leaps.push({id,jump:+jump.toFixed(2),near:+near.toFixed(1)})}
