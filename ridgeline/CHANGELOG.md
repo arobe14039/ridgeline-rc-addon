@@ -1,5 +1,36 @@
 # Changelog
 
+## 1.203.0
+
+**Races: every vehicle in line, a leap on straights, and quicker comebacks.**
+
+- All cars and trucks take the same bends at full steering. The dirt bike used to run 50% wider and slide into the wall, and a few vehicles turned tighter by plain steering than in a drift.
+- Each vehicle is good at something: top speed, a quick launch or tight corners. The words under its name say which. They all lap about as fast.
+- Weight counts more when vehicles bump.
+- New move: hold Drift on a straight without steering to wind up, and let go to leap over whatever lies on the road, with a boost when you land. Medium and Hard computer drivers do it too.
+- Boosts and Monster Tires carry you over loose ground at full speed, so you can cut corners with them.
+- After a hit you are off again at a good pace, about 0.4 seconds sooner.
+
+## 1.202.0
+
+- Offroad trials at Red Rock Pass and in the Backyard: dirt mounds, boulders, rock beds and turf no longer float between the decks. They grow out of the ground, in the ground's own rock, sand, soil and grass, and are solid all the way down. The way over the top is the same, so all best times stay.
+- Red Rock Pass: the leaning quiver trees stop you at the trunk you see, not beside it.
+- Bumpers of the Summit, Tall Order, Cragjack, Skitter, MG Midget and Gymkhana Subaru touch things where they are drawn.
+
+## 1.201.0
+
+**Backyard tools and tins rebuilt by hand.**
+
+- New models for the small clay pots, hand cleaner tins, purple spray can, trowels, torch and mallet. You can still push them all around.
+
+## 1.200.0
+
+**Smoother multiplayer: other cars no longer leap when they get close**
+
+- Other cars and planes are drawn where they really are. Before, they were drawn about a car length behind, and leaped forward the moment they came close to you, and back again when they pulled away. It happened in every pass, in races and in free roam.
+- The wheels, springs and steering of nearby cars turn evenly. Before, they moved in 30 small steps a second.
+- On the race tracks the camera eases round what stands in the road, on the side your car takes. Before, it was pushed sideways, and could switch sides.
+
 ## 1.199.1
 
 - Groundwork for larger maps: offroad trials can now use conveyor belts,
