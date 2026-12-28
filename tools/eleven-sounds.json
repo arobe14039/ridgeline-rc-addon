@@ -1,0 +1,102 @@
+{
+ "licence": "Made on the ElevenLabs free plan: not for commercial use, and ElevenLabs must be credited. Make every one again on a paid plan before anything in the game is sold.",
+ "model": "eleven_text_to_sound_v3",
+ "sounds": [
+  {
+   "name": "scuff",
+   "usedFor": "sliding tires",
+   "prompt": "Small rubber tires sliding continuously on a smooth hard floor, steady rubbery squeal and scrub, close-mic, dry",
+   "seconds": 4,
+   "promptInfluence": 0.6,
+   "loop": true
+  },
+  {
+   "name": "item-bubble",
+   "usedFor": "bubble wrap",
+   "prompt": "Single bubbles of plastic bubble wrap popped by hand one at a time, separate crisp dry snaps with a short silence between each, close-mic",
+   "seconds": 4,
+   "promptInfluence": 0.7,
+   "loop": false
+  },
+  {
+   "name": "item-pop",
+   "usedFor": "bubble wrap",
+   "prompt": "Real plastic bubble wrap being driven over, a quick run of crisp dry snapping pops, irregular, close-mic, no music",
+   "seconds": 1.5,
+   "promptInfluence": 0.7,
+   "loop": false
+  },
+  {
+   "name": "item-wrap",
+   "usedFor": "bubble wrap",
+   "prompt": "Sheet of plastic bubble wrap wrapped quickly around an object, crinkling plastic with two or three small bubbles popping, close-mic",
+   "seconds": 0.8,
+   "promptInfluence": 0.7,
+   "loop": false
+  },
+  {
+   "name": "item-peel",
+   "usedFor": "dropped peel",
+   "prompt": "Banana peel dropped on a floor, soft wet slap, short, close-mic",
+   "seconds": 0.5,
+   "promptInfluence": 0.6,
+   "loop": false
+  },
+  {
+   "name": "item-marbles",
+   "usedFor": "marbles",
+   "prompt": "Handful of glass marbles spilled on a hard floor, bouncing and scattering, short, close-mic",
+   "seconds": 1.2,
+   "promptInfluence": 0.6,
+   "loop": false
+  },
+  {
+   "name": "item-boost",
+   "usedFor": "boosts",
+   "prompt": "Small racing kart speed boost, punchy compressed air burst with a rising motor surge, close-mic",
+   "seconds": 1,
+   "promptInfluence": 0.6,
+   "loop": false
+  },
+  {
+   "name": "item-slip",
+   "usedFor": "spinning out",
+   "prompt": "Small rubber tires skidding out on a smooth floor, short squeal",
+   "seconds": 0.8,
+   "promptInfluence": 0.6,
+   "loop": false
+  },
+  {
+   "name": "item-spring",
+   "usedFor": "springs, and turning back over",
+   "prompt": "Metal coil spring released, one bouncy boing, close-mic, short",
+   "seconds": 0.7,
+   "promptInfluence": 0.6,
+   "loop": false
+  },
+  {
+   "name": "item-rocket",
+   "usedFor": "rocket",
+   "prompt": "Bottle rocket firework launching, sharp hiss rushing away, no explosion",
+   "seconds": 1.5,
+   "promptInfluence": 0.6,
+   "loop": false
+  },
+  {
+   "name": "item-cog",
+   "usedFor": "cogs, and an item ready to use",
+   "prompt": "Small brass gear picked up, one bright clean metal ting, short",
+   "seconds": 0.5,
+   "promptInfluence": 0.6,
+   "loop": false
+  },
+  {
+   "name": "item-hit",
+   "usedFor": "bumps and hits",
+   "prompt": "Two plastic RC car bodies knocking together, one solid hollow clack, short, close-mic",
+   "seconds": 0.5,
+   "promptInfluence": 0.6,
+   "loop": false
+  }
+ ]
+}
