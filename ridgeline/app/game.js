@@ -31,9 +31,10 @@ import {tablePlaces,tableCenter,tableDepth,cupStart,cupStarts,offTable,bumpProps
 import {offroadChart,south as worktopEnd} from './offroad.js'
 import {createGarage} from './garage.js'
 import {tune,clean} from './tuning.js'
-import {worldSteps,tiles,places as rockPlaces,region as rockRegion,wash,extent as rockExtent,south,offWorld,cells} from './world.js'
+import {worldSteps,tiles,places as rockPlaces,region as rockRegion,wash,extent as rockExtent,south,offWorld,cells,jumpGap} from './world.js'
 import {createWeather,mesaGeometry,sandstone,grassMaterial} from './weather.js'
 import {dressDesert,desertLife,realStones,stoneMaterial,tuftGeometry} from './desert.js'
+import {outpost} from './outpost.js'
 import {plan as planDesert} from './wild.js'
 import {rallyGap,rallyHalf,rallyLine,rallyStart} from './rally.js'
 import {buildRally} from './rallyscape.js'
@@ -259,7 +260,7 @@ function onStrip(index,x,z,pad=0){
 const nearestRunway=(x,z)=>runways[course].reduce((p,q)=>hypot(q.x-x,q.z-z)<hypot(p.x-x,p.z-z)?q:p)
 function* desertSteps(){
  const scene=desert
- scene.fog=new T.FogExp2(0xffc29a,.014)
+ scene.fog=new T.FogExp2(0xc88f88,.0078)
  sun=new T.DirectionalLight(0xffdfaf,3.1)
  sun.castShadow=true;sun.shadow.mapSize.set(2048,2048)
  Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10,far:85})
@@ -299,14 +300,14 @@ function* desertSteps(){
 
   // The far rim stands south of the rally valley.
   if(z>100)z+=south-rockExtent
-  instance(mesa,[0x9e4634,0xa94c35,0xbb6040,0x8c4736][i%4],x,-7,z,w,h,w*.78,t)
+  instance(mesa,[0xffffff,0xf2dcd6,0xfff0dc,0xe6d0d4][i%4],x,-7,z,w,h,w*.78,t)
  }
  // A separate sequence for the valley keeps the older scenery as it was.
  let next=5081
  const more=()=> (next=next*16807%2147483647)/2147483647
  for(let i=0;i<18;i++){
   const w=3+more()*10
-  instance(mesa,[0x9e4634,0xa94c35,0xbb6040,0x8c4736][i%4],(i%2?1:-1)*(123+more()*23),-7,102+(i>>1)*11+more()*6,w,24+more()*31,w*.78,i*2.4)
+  instance(mesa,[0xffffff,0xf2dcd6,0xfff0dc,0xe6d0d4][i%4],(i%2?1:-1)*(123+more()*23),-7,102+(i>>1)*11+more()*6,w,24+more()*31,w*.78,i*2.4)
  }
  for(let i=0;i<10500;i++){
   if(i%512===0)yield
@@ -320,7 +321,7 @@ function* desertSteps(){
  for(let i=0;i<25500;i++){
   if(i%512===0)yield
   let x=rand()*200-100,z=rand()*200-100
-  if(onStrip(0,x,z,3.5)||byCourse[0].top(x,z)>-Infinity)continue
+  if(onStrip(0,x,z,3.5)||jumpGap(x,z)<.6||byCourse[0].top(x,z)>-Infinity)continue
   let d=wash(x,z),y=rockFloor(x,z),r=(.025+rand()**5*.23)*(d<2?.22:1)
   const rock=instance(pebbles[i%4+(r<.1?4:0)],[0xa05439,0xce8256,0x904635,0xe8ae78][i%4],x,y,z,r,r*.72,r*.8,i)
   // Fist-sized stones lie loose. Smaller ones are grit.
@@ -330,7 +331,7 @@ function* desertSteps(){
  const wild=planDesert(rockFloor)
  cacti.push(...wild.posts)
  dressDesert(scene,wild.things,details)
- enliven=desertLife(scene,rockFloor)
+ {const life=desertLife(scene,rockFloor),spin=outpost(scene,rockFloor);enliven=(seconds,...rest)=>{life(seconds,...rest);spin(seconds%3600)}}
  yield
  for(let [geo,groups] of batches){
   const material=geo===grass?grassMaterial():geo===mesa?new T.MeshStandardMaterial({vertexColors:true}):stoneMaterial(pebbles.indexOf(geo))
