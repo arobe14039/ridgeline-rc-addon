@@ -24,7 +24,9 @@ export const giants=[
 // Rods across a lane, each thicker than the last: x, half width, first z, spacing.
 export const washboard={x:-55,half:3,z:42,step:1.9,count:16,rod:i=>.1+i*.013}
 // A bent sheet of plywood against the south edge, with a deck on top.
-export const quarter={x0:14,x1:48,z:50.5,run:7,R:8,back:60}
+export const quarter={x0:14,x1:48,z:50.5,run:7,R:8,back:62.2}
+// Hung over the barrier behind it, for whoever leaves the ramp too fast.
+export const net={x0:9,x1:53,z:62.7,top:15}
 export const quarterTop=quarter.R-Math.sqrt(quarter.R**2-quarter.run**2)
 // A large carton without ends. `half` is inside; the walls stand outside it.
 export const tunnel={x:56,z:42,half:3.2,wall:.35,long:12,h:5.2}
