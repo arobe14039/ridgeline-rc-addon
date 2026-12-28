@@ -49,6 +49,8 @@ export function jumpHeight(x,z){
 export const windmills=[[12,-73.6],[29,-73.6],[-21,-112],[52,-112],[-56,-58],[56,-44],[-20,-31],[17,-11],[56,2],[-19,9],[24,29],[-57,32],[-19,51],[60,58],[-56,72]]
 // Bubble wrap out of the parcels, to drive over: middle, size and turn.
 export const bubbleSheets=[{x:.6,z:6.5,w:8,d:5.6,a:.06},{x:50.4,z:14,w:7,d:5.6,a:-.32}]
+// Cereal spilled beside its boxes: [x, z, radius, pieces].
+export const spills=[[-14,-24,2.7,120],[-13,-43.8,2.6,110]]
 // Where wheels turn up flour: the hills, but not their bare corner.
 export const flourAt=(x,z)=>x> -54.7&&x< -23.3&&z> -46.7&&z< -3.3
 // A flour scoop left in the hills: its nose and the end of its handle.
@@ -249,7 +251,7 @@ const extraProps=[
  // Bowls lean outwards, so a car gets under the rim.
  ...bowls.map(([x,z,r,h])=>[x,z,r*.84,h]),
  ...cookies.map(([x,z,n])=>[x,z,2.15,n*.63]),
- ...waffles.map(([x,z])=>[x,z,4.1,1.65]),
+ ...waffles.map(([x,z])=>[x,z,4.4,1.65]),
  ...arches.flatMap(([x,z])=>[-6.6,6.6].map(d=>[x,z+d,1,2.3])),
  ...jars.map(([x,z])=>[x,z,1.48,4]),
  ...towers.flatMap(([x,z])=>[-2.4,0,2.4].map(d=>[x+d,z,1.75,10.4])),

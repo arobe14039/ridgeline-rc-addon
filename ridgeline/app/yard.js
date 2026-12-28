@@ -389,6 +389,8 @@ export const yardSounds=[
  {x:sprinkler.x,z:sprinkler.z,sound:'sprinkler',reach:26,level:.3},
  {x:76,z:84,sound:'crickets',reach:46,level:.4},{x:-84,z:-78,sound:'crickets',reach:46,level:.4}
 ]
+// The toy tank on the canyon's bank, nose over the edge.
+export const tank={x:canyon(-66)+7.9,z:-66,a:-1.9,size:1}
 // Thin things that lie or lean along a line, as a row of posts.
 const row=(ax,az,bx,bz,r,h)=>{const n=ceil(hypot(bx-ax,bz-az)/(r*1.6));return Array.from({length:n+1},(_,i)=>[ax+(bx-ax)*i/n,az+(bz-az)*i/n,r,h])}
 export const yardPosts=[
@@ -400,6 +402,8 @@ export const yardPosts=[
  ...fire.sticks.map(([a,far])=>[fire.x+cos(a)*far*.84,fire.z+sin(a)*far*.84,.12,2]),
  [fire.x,fire.z,fire.r+.85,1.5],...fire.sticks.map(([a,far])=>[fire.x+cos(a)*far,fire.z+sin(a)*far,.12,1.6]),
  ...netPosts,
+ // The toy tank: hull and turret.
+ ...[-3,-1.5,0,1.5,3].flatMap(v=>[-1.3,1.3].map(u=>[...beside(tank.x,tank.z,tank.a,u,v),1.15,2.2])),[tank.x,tank.z,1.6,3.6],
  // The board behind the skittles, and the legs of the chalkboard.
  ...Array.from({length:9},(_,i)=>[alley.x+(i-4)*1.04,alley.to-.5,.3,3]),...row(...beside(alleyBoard.x,alleyBoard.z,alleyBoard.a,-2.6),...beside(alleyBoard.x,alleyBoard.z,alleyBoard.a,2.6),.24,6.5),
  ...scenery.filter(o=>o.r).flatMap(({x,z,a=0,r,h,at=[[0,0]]})=>at.map(([u,v])=>[...beside(x,z,a,u,v),r,h])),
@@ -473,6 +477,22 @@ export function stackAt(x,z,y=Infinity,head){
  let h=max(NONE,yardCovers.top(x,z,y,head),byCourse[4].top(x,z,y,head))
  if(list)for(const f of list)h=max(h,f(x,z,y))
  return h
+}
+// Six gates through the Rockery, driven north. Posts stand on open soil, as far
+// out as the nearest stone allows.
+export const rockGates=[20,10.5,1,-8.5,-18,-28].map(z=>{
+ const x=rockeryLine(z),n=hypot(rockeryLine(z-.5)-rockeryLine(z+.5),1),dx=(rockeryLine(z-.5)-rockeryLine(z+.5))/n,dz=-1/n,open=(x,z)=>stackAt(x,z)<-9
+ const post=s=>{for(let d=1.9;d<3.6;d+=.1)for(const v of [0,.4,-.4,.8,-.8]){const X=x-s*d*dz+v*dx,Z=z+s*d*dx+v*dz;if(open(X,Z)&&open(X+.12,Z)&&open(X-.12,Z)&&open(X,Z+.12)&&open(X,Z-.12))return [X,Z]}return [x-s*2.6*dz,z+s*2.6*dx]}
+ return {x,z,dx,dz,half:3.4,posts:[post(-1),post(1)]}
+})
+// Houseleeks in the cracks between the stones, off the line.
+export const rosettes=[]
+for(let i=0;i<900&&rosettes.length<110;i++){
+ const n=k=>abs(sin(i*12.9898+k*78.233)*43758.5453)%1,x=42+n(1)*36,z=-32+n(2)*55
+ if(abs(x-rockeryLine(z))<3.6||stackAt(x,z)>-9||abs(lap(x,z).off)<6)continue
+ // Beside a stone, and never two in one place.
+ if(![0,1,2,3,4,5].some(k=>stackAt(x+.9*cos(k),z+.9*sin(k))>-9)||rosettes.some(o=>hypot(o.x-x,o.z-z)<1.1)||rockGates.some(g=>g.posts.some(p=>hypot(p[0]-x,p[1]-z)<1)))continue
+ rosettes.push({x,z,s:1.1+n(3)*1.3,a:n(4)*7,tone:n(5)})
 }
 const roof=(x,z,y,head)=>min(yardCovers.roof(x,z,y,head),byCourse[4].roof(x,z,y,head))
 // Bake the ground the renderer draws. `rows` vertices, y in every third slot.
@@ -627,6 +647,9 @@ export const yardDebris=[
  ...[[-41.6,86.2,0],[-40.3,86.8,1],[-41.2,87.7,0],[-39.9,85.5,0],[-42.4,85,1],[-43,92.6,0]].map(([x,z,tint],i)=>({kind:'mallow',x,z,tint,lift:.5,turn:i,mass:.04,core:0,friction:.8,shapes:[['cylinder',[.49,.55],[0,0,0]]]})),
  ...[0,1,2].map(k=>({kind:'cracker',x:-42.4,z:89.4,turn:.3+k*.22,lift:.1+k*.21,mass:.06,core:0,friction:.8,shapes:[['box',[1.14,.1,1.14],[0,0,0]]]})),
  {kind:'chocolate',x:-40,z:90,turn:2.6,lift:.16,mass:.12,core:0,friction:.6,shapes:[['box',[1.75,.15,.76],[-.1,0,0]]]},
+ // Markers of the crawling gates, and barriers of ice lolly sticks round the canyon.
+ ...rockGates.flatMap(({posts},i)=>posts.map(([x,z],k)=>({kind:'marker',flex:true,x,z,tint:i*2+k,h:2.5,r:.06}))),
+ ...[[54.6,-40.4,.4],[51,-42.6,1.9],[76.4,-45,2.6],[79.4,-47.6,.9],[82,-51.6,3.3],[49.4,-46.6,1.4]].map(([x,z,turn])=>({kind:'hedgehog',x,z,turn,pitch:-.6155,roll:PI/4,lift:1.02,mass:.09,core:0,friction:.8,shapes:[['box',[1.6,.22,.06],[0,0,.08]],['box',[.06,1.6,.22],[0,0,-.08]],['box',[.22,.06,1.6],[0,.08,0]]]})),
  // Skittles and their ball.
  ...alley.pins.map(([x,z])=>({kind:'skittle',x,z,y:alley.top,turn:0,mass:.095,core:0,friction:.4,again:25,shapes:[['cylinder',[.15,.28],[0,.15,0]],['cylinder',[.42,.5],[0,.9,0]],['cylinder',[.75,.29],[0,2.1,0],.6]]})),
  {...ball('croquet',alley.x,alley.ball,.95,.95),y:alley.top},

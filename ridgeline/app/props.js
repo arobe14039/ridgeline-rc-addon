@@ -1,7 +1,7 @@
 // Things on the courses that are not part of the ground: posts that stop a
 // vehicle, markers that bend, and loose objects that get knocked about.
 // Data and contact maths only. debris.js moves and draws the loose ones.
-import {giants as workbench,cones as slalom,labPosts,net} from './lab.js'
+import {giants as workbench,cones as slalom,labPosts,deckPosts,net} from './lab.js'
 import {runSpans,lodgers,garage} from './playthings.js'
 import {archPosts} from './landmarks.js'
 import {noseOf,tailOf} from './tuning.js'
@@ -158,7 +158,7 @@ export function solids(course,ground,extra=[]){
  if(course===0)for(const post of rallyPosts)stand(...post)
  if(course===0)for(const post of archPosts)span(...post)
  if(course===4)for(const post of yardPosts)stand(...post)
- if(course===3){for(const [,x,z,r,h] of workbench)stand(x,z,r,h);for(const post of labPosts)stand(...post)}
+ if(course===3){for(const [,x,z,r,h] of workbench)stand(x,z,r,h);for(const post of [...labPosts,...deckPosts])stand(...post)}
  if(course===1){
    for(const post of offroadPosts)stand(...post)
    for(const [x,z] of windmills){stand(x,z,.55,.95);stand(x,z,.08,3.4)}
@@ -293,7 +293,7 @@ export function solidField(list){
      const hit=overlap(rig,o.x,o.z,o.r,o.y0,o.y1)
      if(!hit)return
      rig.p.x+=hit.nx*hit.depth;rig.p.z+=hit.nz*hit.depth
-     hard=max(hard,strike(rig,hit))
+     hard=max(hard,strike(rig,hit,o.mass,.18,o.vx,o.vz))
    }
    near(rig.p.x,rig.p.z)?.forEach(test)
    moving?.forEach(test)

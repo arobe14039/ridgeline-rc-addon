@@ -1,10 +1,59 @@
 # Changelog
 
-## 1.155.0
+## 1.160.0
 
 **Lighter races in a close pack.**
 
 - Cars that are not right in front of you are drawn in far fewer steps. Seven cars nearby take about a third less work per frame, and look the same.
+
+## 1.159.0
+
+- Two boxes of honey oat wheels have spilled on the Kitchen's worktop. Drive through and they scatter and crunch; they lie in their heap again some time after everybody has left.
+- The rims of the waffle plates and the outer bananas are solid now, so nothing pokes into a vehicle.
+
+## 1.158.1
+
+- You can now hear the weights on the Hard offroad trials rush past, louder the closer you are, so you can time them by ear.
+
+## 1.158.0
+
+**The Backyard's Rockery is a crawling contest, and the Tank Trap has its tank.**
+
+- Six numbered gates lead through the Rockery. Drive between the red and blue markers in order: touching a marker counts against you, and your best run is kept.
+- Moss grows on the larger stones, and houseleeks sit in the cracks between them.
+- A toy tank hangs over the edge of the Tank Trap. Around it stand tank barriers made of ice lolly sticks, which you can push over.
+
+## 1.157.0
+
+**Summit bells on Red Rock Pass.**
+
+- A bell hangs on five summits of Red Rock Pass, each in a log gate with a flag you can see from below. Climb up and drive under it to ring it. Each has its own note, and once you have rung all five they play a tune together.
+- Red Rock Pass: the camper's chairs, table, step and hitch are solid now, and long boulders are solid from end to end.
+- Proving Ground: the carton and the box up on the quarter pipe's deck are solid.
+
+## 1.156.1
+
+**Back means back, and the screen stays on.**
+
+- Phones and tablets: a Back swipe, or a thumb that starts at the edge of the screen, no longer ends the game in the middle of a drive. It closes what is open, or opens the menu. Back twice in a row leaves.
+- The screen no longer goes dark while you drive with a controller, where the browser allows it.
+- When the browser does not know the buttons of a controller, the game says so instead of doing nothing.
+- The keyboard shortcut for flight controls closes the map first, instead of opening the menu on top of it.
+- The medal overview grows with the text size and with large screens, like the rest of the menu.
+- Player two's half, or a second tab, no longer trips over a graphics change made while it is still loading.
+- A key let go in the race lobby no longer counts as held.
+
+## 1.156.0
+
+**A cup stays full.**
+
+- When somebody leaves during a cup, a computer driver takes over their car and points from the next race. They get both back when they return.
+- The host of a race room stays the host after a lost connection, even when somebody else is back first.
+
+## 1.155.0
+
+- **Something heavy swings across every Hard offroad trial.** A bucket of stones on Broken Trestle, a mug on Sink or Swim, a bauble on Shelf Life and a tire on Frame Twister. Wait at the orange line, then go. If you mistime it, it shoves you off the boards. The swing starts from the same place after every fault, so you can learn the rhythm.
+- Best times on these four trials start over, because their layouts changed.
 
 ## 1.154.0
 

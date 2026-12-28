@@ -128,7 +128,7 @@ export async function createDebris(items,{ground,posts=[],slabs=[]}){
      return
    }
    item.home={p:new V(spec.x,(spec.y??ground(spec.x,spec.z))+(spec.lift??0),spec.z),
-     q:spec.q?.clone()??new Q().setFromEuler(euler.set(spec.pitch??0,spec.turn??0,0,'YXZ'))}
+     q:spec.q?.clone()??new Q().setFromEuler(euler.set(spec.pitch??0,spec.turn??0,spec.roll??0,'YXZ'))}
    item.p=item.home.p.clone();item.q=item.home.q.clone();item.v=new V();item.body=null;item.moved=item.awake=item.dirty=false
    item.reach=max(...spec.shapes.map(([type,size,at])=>hypot(...at)+hypot(...size)))
    if(!spec.kick)item.draw?.(item.p,item.q)
