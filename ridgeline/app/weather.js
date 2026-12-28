@@ -1,3 +1,4 @@
+import {flourAt} from './tabletop.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {choice,setChoice} from './menu.js'
 const {min,max,cos,sin,PI}=Math
@@ -329,7 +330,8 @@ function precipitation(scene){
 }
 
 // Ring of tread prints, projected on the actual terrain triangles.
-function wheelMarks(scene,slipOnly=false,color=[.042,.018,.011]){
+// free: places that show tracks of their own.
+function wheelMarks(scene,slipOnly=false,color=[.042,.018,.011],free=null){
  const count=680,points=new T.BufferAttribute(new Float32Array(count*18),3)
  const opacity=new T.BufferAttribute(new Float32Array(count*6),1)
  const geo=new T.BufferGeometry()
@@ -361,7 +363,7 @@ function wheelMarks(scene,slipOnly=false,color=[.042,.018,.011]){
    if(length<.1)return
    const dx=(v.x-prev.x)/length,dz=(v.z-prev.z)/length
    const strength=slipOnly?smooth(sim.wheels[i].slip,.8,3.6):1
-   if(strength<.03){prev.copy(v);return}
+   if(strength<.03||free?.(v.x,v.z)){prev.copy(v);return}
    const steps=Math.ceil(length/.15)
    for(let k=0;k<steps;k++){
     const slot=index++%count
@@ -463,7 +465,7 @@ export function createWeather(scene,sun,ambient){
 export function tireEffects(scene,course){
  const [sunlit,color,alpha]=[null,[[.95,.78,.55],[.07,.03,.02],.42],[[.86,.84,.82],[.05,.03,.04],.3],[[.8,.84,.88],[.01,.012,.015],.42],[[.62,.46,.3],[.05,.03,.015],.45],[[.98,.97,.94],[.02,.018,.02],.4],[[.62,.46,.3],[.05,.03,.015],.45],[[.94,.53,.24],[.06,.03,.015],.5],[[.98,.93,.86],[.04,.025,.03],.35]][course]
  const puff=spray(scene,{sunlit,wet:sunlit,alpha},sim=>sim.wheels.reduce((n,w)=>n+(w.load?min(26,max(0,w.slip-1)*11):0),0))
- const marks=wheelMarks(scene,true,color)
+ const marks=wheelMarks(scene,true,color,course===1?flourAt:null)
  return (dt,car,sim,scale)=>{puff(dt,car,sim,scale);marks(dt,car,sim)}
 }
 
