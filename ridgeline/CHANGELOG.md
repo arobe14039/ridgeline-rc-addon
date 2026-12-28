@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.227.0
+## 1.228.0
 
 **Backyard Supercross gets a shortcut**
 
@@ -11,6 +11,14 @@
 - Flowerpot Bend finally has flowerpots: a leaning tower of them, a watering can that tips and pours, and bees among the sunflowers.
 - A scarecrow turns in the wind above the vegetables.
 
+
+## 1.227.0
+
+**Toybox Grand Prix: Sleepy Bear Pass, a shortcut with a risk.**
+
+- A padded runner now cuts straight over the bed, where the road goes round the edge. Arrows on the road and a yellow sign show the way in.
+- It is soft and slow. With a boost you come out about a second ahead. Without one you gain nothing, or lose up to a second and a half.
+- A giant teddy bear sleeps beside it under a patchwork blanket, and kicks in its sleep. Watch for its foot.
 
 ## 1.226.0
 
