@@ -43,14 +43,15 @@ const models={
  waterwheel:()=>{const g=glass.waterwheel(kit);return [read(g,(x,y,z,o)=>o.name!=='fall')]},
  footbridge:()=>[read(glass.footbridge(kit),(x,y,z)=>abs(x)>6.3||y<glass.bridgeTop(z)-.6),{low:[.15,.16,.4],high:[.18,.18,.5]}],
  scarecrow:()=>[read(life.scarecrow(kit),(x,y)=>y>.45),{high:[.7,.7,1.2]}],
- beanstalk:()=>[read(beanstalk(kit),(x,y,z,o)=>o.name==='stem'),{low:[.25,.25,.5],high:[.5,.5,1.2]}],
- barrow:()=>[read(glass.barrow(kit))],butt:()=>[read(glass.butt(kit))],coldframe:()=>[read(glass.coldframe(kit)),{high:[.25,.25,.5]}],
+ beanstalk:()=>[read(beanstalk(kit),(x,y,z,o)=>o.name==='stem'&&y>.4),{low:[.13,.13,.3],high:[.4,.4,1.2]}],
+ barrow:()=>[read(glass.barrow(kit))],butt:()=>[read(glass.butt(kit)),{high:[.2,.2,.5]}],coldframe:()=>[read(glass.coldframe(kit)),{high:[.25,.25,.5]}],
  feeder:()=>[read(hens.feeder(kit),(x,y,z)=>y>.3)],drinker:()=>[read(hens.drinker(kit))],
- rake:()=>[read(life.rake(kit))],fork:()=>[read(life.fork(kit))],
+ rake:()=>[read(life.rake(kit))],fork:()=>[read(life.fork(kit)),{high:[.18,.18,.6]}],
  // Walls and roof are boxes and slopes, see allotment.js. This is what stands inside
  // and the doors that lean against the ends.
- glasshouse:()=>[read(glass.glasshouse(kit),(x,y,z)=>y<24&&(abs(x)<21.6&&abs(z)<31.6||abs(z)>34.2)),{high:[.3,.32,.7]}],
- bale:()=>[read(life.bales({...kit,list:[{x:0,y:0,z:0,a:0}]}),(x,y,z)=>abs(x)<7.3&&abs(z)<4.3&&y>.3)],
+ glasshouse:()=>[read(glass.glasshouse(kit),(x,y,z)=>y<24&&(abs(x)<21.6&&abs(z)<31.6||abs(z)>33.4||abs(x)>23.4)),{high:[.3,.32,.7]}],
+ tray:()=>[read(glass.trays({...kit,list:[{x:0,y:0,z:0,a:0}]}),(x,y)=>y<1.15&&y>.02)],hill:()=>[read(life.mole(kit).getObjectByName('hill'),(x,y)=>y>.25),{low:[.15,.15,.25]}],
+ bale:()=>[read(life.bales({...kit,list:[{x:0,y:0,z:0,a:0}]}),(x,y,z)=>abs(x)<7.3&&abs(z)<4.3&&y>.3),{high:[.2,.2,.5]}],
  tractor:()=>[read(life.tractor(kit)),{low:[.3,.3,.6]}],wagon:()=>[read(life.wagon(kit)),{low:[.3,.3,.6]}],
  ...Object.fromEntries(['cabbage','redcabbage','lettuce','carrot','corn','tomato','beans','melon','onion'].map(kind=>[kind,()=>[read(new T.Mesh(crops.shapes[kind]().solid,mat(0))),{low:kind==='corn'||kind==='tomato'||kind==='beans'?[.12,.12,.5]:[.15,.15,.3]}]]))
 }

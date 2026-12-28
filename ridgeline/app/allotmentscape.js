@@ -10,7 +10,7 @@ import {beanstalk} from './beanstalk.js'
 import {shaped} from './standing.js'
 import {gardenShapes} from './gardensolids.js'
 import {tiles,coarseShadow} from './world.js'
-import {plot,gap,mesh,run,runHalf,lapOf,plotSoil,standing,bales,plants,beds,rill,rillAt,house,coop,tractorRound,potatoes,heap,scarecrow as guard,laneAt} from './allotment.js'
+import {plot,gap,mesh,run,runHalf,lapOf,plotSoil,standing,bales,plants,beds,rill,rillAt,house,coop,tractorRound,potatoes,heap,scarecrow as guard,laneAt,seedlings,arch} from './allotment.js'
 const {sin,cos,PI,abs,max,min,hypot,atan2,exp}=Math
 const BOARD=3.55,TOP=42
 
@@ -81,7 +81,7 @@ export function* allotment(kit){
    yield
  }
  scene.add(straw({...own,list:bales.map(o=>({...o,y:relief(o.x,o.z)+o.y}))}))
- scene.add(trays({...own,list:[[176.6,61.5,.2],[184,64,1.4],[160.8,31.6,.1],[214.8,28,1.6]].map(([x,z,a])=>({x,z,y:relief(x,z),a}))}))
+ scene.add(trays({...own,list:seedlings.map(o=>({...o,y:relief(o.x,o.z)}))}))
  scene.add(labels({...own,list:[['cabbage',155.4,-7.4,.2],['lettuce',130.6,-36.4,-.8],['sweetcorn',110.6,59.4,1.2],['tomatoes',109.2,21.4,1],['carrots',109,-31,1.3],['pumpkins',119,34.6,2.9],['beans',170.6,45.2,3.2]].map(([name,x,z,a])=>({name,x,z,a,y:relief(x,z)-.4}))}))
  scene.add(cloches({mat,list:[[181,38.4],[184.6,30.4],[125.8,-23.4]].filter(([x,z])=>abs(lapOf(x,z).off)>runHalf+4).map(([x,z],i)=>({x,z,y:relief(x,z),a:i}))}))
  yield
@@ -95,7 +95,7 @@ export function* allotment(kit){
  // ---- Start arch -----------------------------------------------------------------------
  // Bean poles with a painted board between them, over the line.
  {
-   const p=run.find(p=>p.x>=128),a=atan2(-p.dx,-p.dz),g=new T.Group(),pole=wooden(0xc39a5a),wide=runHalf+2
+   const p=arch,a=atan2(-p.dx,-p.dz),g=new T.Group(),pole=wooden(0xc39a5a),wide=runHalf+2
    for(const s of [-1,1])for(const k of [-1,1]){const m=new T.Mesh(new T.CylinderGeometry(.24,.32,12.4,10),pole);m.position.set(s*wide+k*.55*s,5.7,k*.3);m.rotation.set(k*.05,0,-k*s*.1);m.castShadow=true;g.add(m)}
    const face=paint(1024,192,(c,w,h)=>{
      c.fillStyle='#e9c88e';c.fillRect(0,0,w,h);for(let i=0;i<60;i++){c.fillStyle=`rgba(120,76,36,${.05+.1*rand()})`;c.fillRect(0,rand()*h,w,1+rand()*3)}

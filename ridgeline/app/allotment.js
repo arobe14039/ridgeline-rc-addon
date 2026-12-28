@@ -99,6 +99,10 @@ export const standing=[
 ]
 // Straw bales: along the lane where a car would run into something harder.
 export const bales=[[201.5,45.5,.75,0],[205.4,35,1.45,0],[207,44.2,1.2,0],[204,40.4,1.1,7],[104.9,-60,1.5,0],[104.8,-101,.4,0],[199.8,-55,-.7,0],[172.8,14.5,1.57,0],[107.2,61,2.3,0]].map(([x,z,a,y])=>({x,z,a,y}))
+// Seed trays, waiting to be planted out.
+export const seedlings=[[182.6,62.6,.2],[189.6,63.4,1.4],[160.8,31.6,.1],[214.8,28,1.6]].map(([x,z,a])=>({x,z,a}))
+// The start arch: two poles on each side of the line, leaning together.
+export const arch=run.find(p=>p.x>=128)
 // Beds of rows: middle, size, the kind and spacing of plants. Rows run along `d`
 // unless `turn`.
 export const beds=[
@@ -121,7 +125,9 @@ const bedAt=(o,x,z)=>o.round?hypot(x-o.x,z-o.z)-o.w/2:max(abs(x-o.x)-o.w/2,abs(z
 export function plotGround(x,z){
  const lawn=.22*sin(x*.067+.7)*cos(z*.071)+.1*sin(x*.19+z*.13)
  let h=lawn
- const flat=max(plateau(max(abs(x-house.x)-house.w/2-2,abs(z-house.z)-house.d/2-2),1,5),plateau(max(abs(x-coop.x)-24,abs(z-coop.z)-17),0,4),plateau(hypot(x-tractorRound.x,z-tractorRound.z),16,6))
+ const flat=max(plateau(max(abs(x-house.x)-house.w/2-2,abs(z-house.z)-house.d/2-2),1,5),plateau(max(abs(x-coop.x)-24,abs(z-coop.z)-17),0,4),plateau(hypot(x-tractorRound.x,z-tractorRound.z),16,6),
+   // Where the two trials start and end.
+   plateau(max(abs(x-113)-10,abs(abs(z+.6)-83)-12.5),0,5))
  h*=1-flat
  // Earth drawn up along the rows.
  for(const o of beds){
@@ -186,13 +192,15 @@ export function plotStanding(ground){
  const list=[]
  for(const o of standing)if(gardenShapes[o.model])list.push(...shaped(gardenShapes[o.model],o.x,(o.y??ground(o.x,o.z))-(o.sink??0),o.z,o.a??0))
  for(const o of bales)list.push(...shaped(gardenShapes.bale,o.x,ground(o.x,o.z)+o.y,o.z,o.a))
+ for(const o of seedlings)list.push(...shaped(gardenShapes.tray??[],o.x,ground(o.x,o.z),o.z,o.a))
+ for(const s of [-1,1])for(const k of [-1,1])for(let y=0;y<12;y+=2){const u=s*(runHalf+2+k*.55+k*.1*(y-5.3)),v=k*(.3+.05*(y-5.3));list.push({x:arch.x-arch.dz*u-arch.dx*v,z:arch.z+arch.dx*u-arch.dz*v,r:.33,y0:ground(arch.x,arch.z)+y-.6,y1:ground(arch.x,arch.z)+y+1.4})}
  for(const [kind,all] of Object.entries(plants))if(gardenShapes[kind])for(const o of all)list.push(...shaped(gardenShapes[kind],o.x,ground(o.x,o.z),o.z,o.a,o.s))
  return list
 }
 // The deck of the footbridge, in planks that follow its curve.
 const PLANKS=13
 export const bridgePlanks=Array.from({length:PLANKS},(_,i)=>{
- const L=bridge.reach*2/PLANKS,v0=-bridge.reach+i*L,v1=v0+L,base=0,m=(v0+v1)/2
+ const reach=bridge.reach-.5,L=reach*2/PLANKS,v0=-reach+i*L,v1=v0+L,base=0,m=(v0+v1)/2
  return plank({x:bridge.x+sin(bridge.a)*m,z:bridge.z+cos(bridge.a)*m,w:bridge.half*2,d:L+.02,from:bridgeTop(v0)+base,to:bridgeTop(v1)+base,thick:.5,a:bridge.a})
 })
 // Upright walls: the fence between yard and garden, open at the gap, and the
@@ -204,7 +212,7 @@ export const plotWalls=[
  ...[-1,1].flatMap(s=>[-1,1].map(e=>({x0:min(hx+s*door/2,hx+s*hw/2),x1:max(hx+s*door/2,hx+s*hw/2),z0:hz+e*(hd/2-.6)-.8,z1:hz+e*(hd/2-.6)+.8,top:eaves})))
 ]
 // The same for loose things, which are rigid bodies.
-export const plotSlabs=[...bridgePlanks.map(o=>o.box),...plotWalls.map(({x0,x1,z0,z1,top})=>({x:(x0+x1)/2,y:top/2-1,z:(z0+z1)/2,half:[(x1-x0)/2,top/2+1,(z1-z0)/2],turn:0,pitch:0}))]
+export const plotSlabs=[...bridgePlanks.map(o=>o.box),...plotWalls.map(({x0,x1,z0,z1,top})=>({x:(x0+x1)/2,y:top/2-1,z:(z0+z1)/2,half:[(x1-x0)/2,top/2+1,(z1-z0)/2],turn:0,pitch:0,wall:true}))]
 // The glasshouse's roof and gables, for whoever flies.
 export const roofDiscs=[]
 {
