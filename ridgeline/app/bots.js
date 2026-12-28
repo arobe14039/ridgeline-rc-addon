@@ -21,7 +21,7 @@ import {reconcile,advancePeer,touched} from './network.js'
 import {createDelay} from './clock.js'
 import {plan,follow,sideAt} from './line.js'
 import {speeds} from './speeds.js'
-import {tracks,finishOf,grid,roadSpot,respawnAt,gateAt,Tracker,progress,racingLine,raceTune,roadHalf} from './race.js'
+import {tracks,finishOf,grid,roadSpot,respawnAt,slack,gateAt,Tracker,progress,racingLine,raceTune,roadHalf} from './race.js'
 const {hypot,sin,cos,atan2,sign,min,max,abs,round}=Math
 const wrap=a=>atan2(sin(a),cos(a))
 const clamp=(x,l,h)=>max(l,min(h,x))
@@ -92,7 +92,7 @@ export function createField({course,laps,bots,level=0}){
      while(car.passed&&car.passed%track.gates.length&&car.passed<total-1&&at>=gateAt(track,car.passed))cross(car)
      put(car,roadSpot(track,at))
    }
-   car.stuck=car.off=car.tipped=car.idle=0;car.best=0;car.phantom=2;car.epoch++;car.recoveries++
+   car.stuck=car.off=car.tipped=car.idle=0;car.best=-Infinity;car.phantom=2;car.epoch++;car.recoveries++
  }
  // Units ahead of the best placed player.
  function gap(car){
@@ -158,13 +158,15 @@ export function createField({course,laps,bots,level=0}){
  function watch(car){
    const {sim,tracker}=car,p=track.path[tracker.at],half=p.right?max(p.left,p.right):roadHalf(track,p),up=1-2*(sim.q.x**2+sim.q.z**2),speed=hypot(sim.v.x,sim.v.z)
    const along=car.passed?((p.distance-gateAt(track,car.passed-1))%track.length+track.length)%track.length:0
-   const missed=car.time===null&&car.passed&&along>room+7&&along<track.length-room
+   // Something that stands in the road can put a recovered car more than a gate back.
+   const behind=along>track.length-slack(track)
+   const missed=car.time===null&&car.passed&&along>room+7&&!behind
    if(!missed&&tracker.off<half+1&&up>.7&&speed>1)car.safe=p.distance
    car.stuck=speed<.6&&!car.effects.lost?car.stuck+STEP:0
    car.tipped=up<.35&&speed<2?car.tipped+STEP:0
    car.off=missed||tracker.off>half+2.5?car.off+STEP:0
    // Hopping on the spot against something is no better.
-   const far=progress(track,car.passed,sim.p)*room
+   const far=behind?car.passed*room+along-track.length:progress(track,car.passed,sim.p)*room
    if(far>car.best+1||car.effects.lost){car.best=max(far,car.best);car.idle=0}else car.idle+=STEP
    if(car.time===null&&car.idle>4||car.stuck>2.2||car.tipped>1.4||car.off>(missed?.6:3))recover(car)
  }

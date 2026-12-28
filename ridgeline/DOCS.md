@@ -56,8 +56,8 @@ These rooms do not appear in the lobby list. To let anyone find your race, pick 
 
 | Cup | Tracks | Vehicles |
 |---|---|---|
-| Speed Cup | Kitchen Grand Prix, Backyard Supercross and Red Rock Canyon Run with 3 laps each, Playroom Speedway with 1 | Gymkhana Subaru, Apex 27, MG Midget, KDX200, Skitter 8, Clay Comet 14 |
-| Truck Cup | Kitchen Grand Prix, Backyard Supercross and Red Rock Canyon Run with 2 laps each | Summit 01, Jeep CJ-7, Jeep Wrangler, Chevrolet K10, Sportsman 570, Tall Order, Cragjack 4, Dust Baron 52 |
+| Speed Cup | Kitchen Grand Prix, Backyard Supercross, Red Rock Canyon Run and Toybox Grand Prix with 3 laps each | Gymkhana Subaru, Apex 27, MG Midget, KDX200, Skitter 8, Clay Comet 14 |
+| Truck Cup | Kitchen Grand Prix, Backyard Supercross, Red Rock Canyon Run and Toybox Grand Prix with 2 laps each | Summit 01, Jeep CJ-7, Jeep Wrangler, Chevrolet K10, Sportsman 570, Tall Order, Cragjack 4, Dust Baron 52 |
 | Flight Cup | Countertop, Backyard, Canyon, Training and Bedroom Rings with 3 laps each | Swift A1, Balsa Biplane, Paper Plane |
 
 The host picks the cup. Choose a vehicle and it drives onto a turntable, ready to be built. There are four reels side by side: **Color**, **Wheels**, **Rear** and **Front**. Each spins up and down without end. Whatever stops in the frame is fitted to the car at once.
@@ -134,6 +134,10 @@ Long grass lies along both edges and inside the bends. It slows a car that is no
 ### Red Rock Canyon Run
 
 A race-only track in a canyon of painted rock, wide enough for eight cars side by side with items. One lap runs down Main Street, over the slickrock, around Eagle Bend and through the arch, through the river, into the Lost Mine (pass the pillar on either side), over the High Trestle, past the geysers and over a jump back to town. It opens only in races, in the Speed Cup and the Truck Cup. The rally track of Red Rock Pass stays in free roam and time trials.
+
+### Toybox Grand Prix
+
+A race-only track across the floor of the Playroom, wide enough for eight cars side by side with items. One lap runs over the city rug and its jump, up the stacked picture books, across the quilt on top of the bed, off the Pillow Leap, through the orange loop, into the cardboard fort (pass the ring tower on either side), then over the building brick plate and the puzzle mat back to the rug. It opens only in races, in the Speed Cup and the Truck Cup. Playroom Speedway stays in free roam and time trials.
 
 ### Flight races
 
@@ -455,6 +459,8 @@ Drive through the pairs of posts in order. Each pair is a checkpoint, and the ne
 - Stamps, bobbing blocks and spring boards never stop. They start from the same place after every fault, so you can learn the rhythm.
 - The rope bridge on Broken Trestle and the trampolines on Shelf Life move under you. Keep a steady pace and steer gently.
 - Yellow arrows and blue tape mark the way in the Kitchen and the Backyard.
+- During a run, the bar under the clock shows the best medal you can still earn and the seconds left for it. A fault takes 5 seconds off it, and Platinum with it.
+- **Drive** in the menu shows your medals in all twelve trials for the vehicle you are in.
 - At the finish a card shows your medal and what the next one takes. Press **X** on the keyboard or controller, or tap the button, to go straight to the next trial on that map you have no Gold in. D-pad left still retries.
 - The camera sits a little higher than in free roam, and rises further to keep your vehicle in view on steep ways down.
 - Attaching a cable or being lifted cancels the run. If you miss a checkpoint, go back for it or retry.
