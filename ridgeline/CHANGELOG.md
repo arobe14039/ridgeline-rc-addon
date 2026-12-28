@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.176.0
+## 1.178.0
 
 **Nothing turns to glass in front of the camera any more**, the first step of a round over every model in the game
 
