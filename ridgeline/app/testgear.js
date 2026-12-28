@@ -1,0 +1,139 @@
+// Draws the rest of the Proving Ground's test gear: the washboard, the quarter
+// pipe, the carton to drive through, the speed board and the loose things.
+// Shapes and places come from lab.js and props.js.
+import * as T from './node_modules/three/build/three.module.js'
+import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import {washboard,quarter,quarterTop,tunnel,board,net,createTrap} from './lab.js'
+import {debris} from './props.js'
+import {drawDebris} from './debris.js'
+import {speedText,speedUnit,lengthText,onSpeedUnit} from './units.js'
+const {PI,sin,cos,min,max,sqrt,hypot}=Math
+export function testGear({scene,mat,paint,rand,add,shade,strip,arrow,tape,yellow,ply,wood,white,sides,paints,steel,iron,kraft,cream}){
+ const box=(m,x,y,z,w,h,d,r=.05,rx=0,ry=0,rz=0)=>add(new RoundedBoxGeometry(w,h,d,2,min(r,w/2.1,h/2.1,d/2.1)),m,x,y,z,rx,ry,rz)
+ const quad=(m,uv,...p)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([0,1,2,0,2,3].flatMap(i=>p[i]),3));g.setAttribute('uv',new T.Float32BufferAttribute([0,1,2,0,2,3].flatMap(i=>uv[i]),2));g.computeVertexNormals();add(g,m)}
+
+ // ---- Washboard: rods held by a strip of tape on each side ----------------------------------
+ {
+   const {x,half,z,step,count,rod}=washboard
+   for(let i=0;i<count;i++){
+     const r=rod(i),Z=z-i*step
+     add(new T.CylinderGeometry(r,r,half*2,14).rotateZ(PI/2),i%2?wood:paints[[4,1,0][(i>>1)%3]],x,0,Z)
+     for(const s of [-1,1]){add(new T.SphereGeometry(r,14,8),steel,x+s*half,0,Z);box(tape,x+s*(half-.7),r*.55,Z,.5,r*1.02+.03,r*2+.9,.03)}
+   }
+   shade(x,z-count*step/2,half*2+1.6,count*step+3,.014)
+ }
+
+ // ---- Quarter pipe: bent plywood on ribs, a steel edge, a deck on top ---------------------------
+ {
+   const {x0,x1,z,run,R,back}=quarter,w=x1-x0,xm=(x0+x1)/2,h=quarterTop,at=d=>R-sqrt(R*R-d*d),n=18
+   for(let k=0;k<4;k++){
+     const a=x0+k*w/4,b=a+w/4-.06
+     for(let i=0;i<n;i++){const d=i/n*run,e=(i+1)/n*run,y=at(d)+.012,Y=at(e)+.012,t=v=>R*Math.asin(v/R)/52+k*.31;quad(ply,[[a/15,t(d)],[a/15,t(e)],[b/15,t(e)],[b/15,t(d)]].map(([u,v])=>[u,v]),[a,y,z+d],[a,Y,z+e],[b,Y,z+e],[b,y,z+d])}
+   }
+   box(wood,xm,h-.13,(z+run+back)/2,w,.28,back-z-run,.06);box(sides[4],xm,h/2-.15,back-.2,w-.2,h-.3,.3)
+   add(new T.CylinderGeometry(.16,.16,w+.3,14).rotateZ(PI/2),steel,xm,h+.02,z+run)
+   // Painted cheeks with a stripe that follows the bend.
+   for(const s of [-1,1]){
+     const X=s<0?x0:x1,shape=new T.Shape([[0,0],...Array.from({length:n},(_,i)=>{const d=(i+1)/n*run;return [d,at(d)]}),[back-z,h],[back-z,0]].map(p=>new T.Vector2(...p)))
+     add(new T.ExtrudeGeometry(shape,{depth:.3,bevelEnabled:false}).rotateY(-PI/2),sides[2],X+(s<0?0:.3),0,z)
+     const out=X+s*.03+(s>0?.3:-.3);for(let i=3;i<n;i++){const d=i/n*run,e=(i+1)/n*run,p=[[out,at(d)*.72,z+d+.3],[out,at(e)*.72,z+e+.3],[out,at(e)*.72+.3,z+e+.3],[out,at(d)*.72+.3,z+d+.3]];quad(white,[[0,0],[1,0],[1,1],[0,1]],...(s>0?[p[1],p[0],p[3],p[2]]:p))}
+   }
+   // Tape along the joints, arrows up the bend, a dashed line where it begins.
+   const on=(m,X,W,d,e,lift=.03)=>{const c=max(2,Math.ceil((e-d)*2));for(let i=0;i<c;i++){const a=d+(e-d)*i/c,b=d+(e-d)*(i+1)/c;quad(m,[[0,0],[0,1],[1,1],[1,0]],[X-W/2,at(a)+lift,z+a],[X-W/2,at(b)+lift,z+b],[X+W/2,at(b)+lift,z+b],[X+W/2,at(a)+lift,z+a])}}
+   for(let k=1;k<4;k++)on(tape,x0+k*w/4,.42,.1,run-.25)
+   for(const X of [x0+.3,x1-.3])on(tape,X,.4,.1,run-.25)
+   for(const k of [.125,.375,.625,.875])for(const d of [2.4,3.7,4.9])for(const s of [-1,1]){
+     const X=x0+k*w,y=v=>at(v)+.035,p=[[X+s*1.5,y(d),z+d],[X,y(d+.9),z+d+.9],[X,y(d+1.35),z+d+1.35],[X+s*1.5,y(d+.45),z+d+.45]];quad(yellow,[[0,0],[1,0],[1,1],[0,1]],...(s<0?p:[p[1],p[0],p[3],p[2]]))
+   }
+   for(let X=x0+1;X<x1;X+=2.2)strip(tape,X,z-.7,X+1.2,z-.7)
+   for(const s of [-.25,.25])for(const v of [3,4.6])arrow(xm+s*w,z-v,PI/2)
+   shade(xm,z+3,w+3,run+5,.014)
+   // Cones and crates of the crew up on the deck stand behind the edge.
+   box(kraft,x0+2.4,h+.8,back-1,2.4,1.6,1.7,.06,0,.1);box(tape,x0+2.4,h+1.61,back-1,.5,.04,1.72,.01,0,.1);box(paints[0],x1-2.2,h+.6,back-1,2,1.2,1.4,.12,0,-.15);box(steel,x1-2.2,h+1.32,back-1,.9,.14,.2,.05,0,-.15)
+ }
+
+ // ---- The net behind it: string between poles, hung from a rope --------------------------------------
+ {
+   const {x0,x1,z,top}=net,low=1.3,cord=mat(cream,{roughness:.9}),sag=(x,y)=>.35*sin((x-x0)/(x1-x0)*PI*4)**2*sin((y-low)/(top-low)*PI)
+   const line=(m,a,b,r)=>{const d=new T.Vector3().subVectors(b,a);const o=new T.CylinderGeometry(r,r,d.length(),4,1,true);o.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.normalize()));add(o,m,(a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2)}
+   const at=(x,y)=>new T.Vector3(x,y,z+.1+sag(x,y)),N=40,M=12
+   for(let i=0;i<=N;i++)for(let j=0;j<M;j++){
+     const x=x0+(x1-x0)*i/N,y=low+(top-low)*j/M,up=low+(top-low)*(j+1)/M
+     line(cord,at(x,y),at(x,up),.035)
+     if(i<N)line(cord,at(x,up),at(x0+(x1-x0)*(i+1)/N,up),j===M-1?.08:.035)
+   }
+   for(let i=0;i<5;i++){const x=x0+(x1-x0)*i/4;add(new T.CylinderGeometry(.2,.24,top+.6,14),i%2?wood:paints[1],x,(top+.6)/2,z+.55);add(new T.SphereGeometry(.34,14,10),paints[0],x,top+.7,z+.55)}
+ }
+
+ // ---- A carton without ends ------------------------------------------------------------------------
+ {
+   const {x,z,half,wall,long,h}=tunnel,W=half+wall
+   const print=paint(1024,440,(c,w,H)=>{
+     c.fillStyle='#c08c54';c.fillRect(0,0,w,H);for(let i=0;i<w;i+=14){c.fillStyle='rgba(112,68,30,.10)';c.fillRect(i,0,7,H)}
+     for(let i=0;i<24;i++){c.fillStyle=i%2?'rgba(255,226,176,.06)':'rgba(96,54,22,.06)';c.beginPath();c.ellipse(rand()*w,rand()*H,60+rand()*120,14+rand()*36,rand(),0,7);c.fill()}
+     const ink='#7a3d22';c.fillStyle=c.strokeStyle=ink;c.textAlign='center';c.textBaseline='middle'
+     c.font='900 128px sans-serif';c.fillText('1:10 SCALE',w*.42,H*.36,640);c.font='800 52px sans-serif';c.fillText('HANDLE WITH THROTTLE',w*.42,H*.62,640)
+     c.lineWidth=9;c.strokeRect(w*.42-350,H*.17,700,H*.6)
+     for(const k of [.84,.93]){const X=w*k;c.beginPath();c.moveTo(X,H*.2);c.lineTo(X+34,H*.38);c.lineTo(X+12,H*.38);c.lineTo(X+12,H*.7);c.lineTo(X-12,H*.7);c.lineTo(X-12,H*.38);c.lineTo(X-34,H*.38);c.fill()}
+     c.fillRect(w*.8,H*.77,w*.17,9)
+   })
+   print.wrapS=print.wrapT=T.ClampToEdgeWrapping
+   const face=mat(0xffffff,{map:print,roughness:.9}),dark=mat(0x8c6238,{roughness:.95})
+   for(const s of [-1,1]){
+     box(kraft,x+s*(half+wall/2),h/2,z,wall,h,long,.04);add(new T.PlaneGeometry(long-.1,h-.1),face,x+s*(W+.012),h/2,z,0,s*PI/2)
+     // The flaps: two folded back along the sides, one up, one down as a sill.
+     for(const e of [-1,1]){box(dark,x+s*(W+.55),h/2,z+e*(long/2-.35),1.5,h-.5,.1,.02,0,s*e*1.05)}
+   }
+   box(kraft,x,h-.15,z,W*2,.3,long,.04)
+   for(const e of [-1,1]){box(kraft,x,h+.75,z+e*(long/2+.42),W*2-.3,1.8,.1,.02,e*.5);box(kraft,x,.03,z+e*(long/2+.8),half*2-.2,.05,1.6,.01)}
+   // Tape along the seam of the lid, and lights hung inside.
+   box(tape,x,h+.012,z,1.1,.03,long+.1,.01);for(const e of [-1,1])for(const q of [-.36,0,.36])arrow(x,z+q*long,-PI/2)
+   const bulb=mat(0xffe0a8,{emissive:0xffb050,emissiveIntensity:2.6})
+   for(let i=0;i<9;i++)for(const s of [-1,1]){const v=(i-4)*1.35;add(new T.SphereGeometry(.17,10,8),bulb,x+s*(half-.35),h-.75-.14*sin(i*2.1),z+v);if(i<8)box(iron,x+s*(half-.32),h-.6,z+v+.67,.05,.05,1.36,.02)}
+   shade(x,z,W*2+3,long+3,.014)
+ }
+
+ // ---- The speed board over the end of the Brake lane --------------------------------------------------
+ const canvas=document.createElement('canvas');canvas.width=640;canvas.height=384
+ const screen=new T.CanvasTexture(canvas);screen.colorSpace=T.SRGBColorSpace;screen.anisotropy=4
+ {
+   const {x,z,w,h,foot}=board,y=foot+h/2
+   for(const s of [-2,2]){box(steel,x+s,(foot+h)/2,z,.26,foot+h,.26,.08);box(iron,x+s,.1,z,1.2,.2,1.6,.08)}
+   box(iron,x,y,z,w,h,.42,.14);box(paints[1],x,y+h/2+.12,z,w+.2,.24,.6,.08);box(paints[1],x,y-h/2-.02,z,w+.2,.18,.6,.08)
+   // Lit by itself, so it reads the same on every graphics level.
+   const glass=new T.Mesh(new T.PlaneGeometry(w-.36,(w-.36)*.6),new T.MeshBasicMaterial({map:screen,toneMapped:true}));glass.position.set(x,y,z+.225);scene.add(glass)
+   shade(x,z,w+2,3,.014)
+ }
+ const c=canvas.getContext('2d'),trap=createTrap();let wrote=''
+ function write(){
+   const {mode,speed,stop}=trap.shown,unit=speedUnit(),live=mode==='live',big=mode==='ready'?'GO':speedText(speed)
+   const lower=mode==='ready'?'BRAKE AT THE LINE':live?'BRAKE AT THE LINE':mode==='braking'?'STOP!':mode==='missed'?'NO STOP':'STOPPED IN '+lengthText(stop).toUpperCase()
+   const key=[big,lower,unit].join('|');if(key===wrote)return
+   wrote=key;c.fillStyle='#17131a';c.fillRect(0,0,640,384)
+   c.textBaseline='middle';c.textAlign='center';c.fillStyle='#8f8596';c.font='800 34px sans-serif';c.fillText(mode==='ready'?'BRAKE TEST':live?'SPEED':'SPEED OVER THE LINE',320,40,600)
+   c.fillStyle=mode==='done'?'#7fe39a':mode==='braking'||mode==='missed'?'#ff7a4f':'#ffc24a';c.font='900 190px sans-serif'
+   if(mode==='ready')c.fillText(big,320,170);else{c.textAlign='right';c.fillText(big,400,170,370);c.textAlign='left';c.font='900 64px sans-serif';c.fillText(unit,424,206,200)}
+   c.textAlign='center';c.font='900 58px sans-serif';c.fillText(lower,320,322,604)
+   // Rows of lamps rather than a smooth picture.
+   c.fillStyle='rgba(23,19,26,.34)';for(let i=0;i<384;i+=8)c.fillRect(0,i,640,2);for(let i=0;i<640;i+=8)c.fillRect(i,0,2,384)
+   screen.needsUpdate=true
+ }
+ onSpeedUnit(()=>{wrote='';write()})
+
+ // ---- Loose things --------------------------------------------------------------------------------------
+ const rubber=mat(0x2c2a31,{roughness:.85}),foam=[2,0,1,3].map(i=>mat(['#2f9a92','#e0a02e','#d9583a','#6f9f77'][i],{roughness:.95})),orange=mat(0xf0642a,{roughness:.55}),lids=[0,2,1,4].map(i=>paints[i])
+ const turned=(points,n=28)=>new T.LatheGeometry(points.map(p=>new T.Vector2(...p)),n),part=(geometry,material)=>({geometry:geometry.index?geometry.toNonIndexed():geometry,material})
+ const models={
+   bigcone:()=>[part(new T.ConeGeometry(.6,1.8,24).translate(0,.95,0),orange),part(new RoundedBoxGeometry(1.4,.14,1.4,2,.04).translate(0,.07,0),orange),part(new T.CylinderGeometry(.34,.44,.3,24).translate(0,.95,0),white)],
+   slick:({tint})=>{
+     const tread=[];for(let i=0;i<=8;i++)tread.push([1.25-(i===0||i===8?.12:0),-.45+i*.1125])
+     return [part(turned([[.74,-.4],[1.1,-.45],...tread,[1.1,.45],[.74,.4]],36),rubber),part(turned([[.2,-.12],[.72,-.3],[.78,-.38],[.78,.38],[.72,.3],[.2,.2],[.2,-.12]],28),tint?paints[1]:white)]
+   },
+   pot:({tint})=>[part(turned([[0,0],[.76,0],[.8,.05],[.8,.16],[.77,.2],[.77,1.12],[.8,1.16],[.8,1.3]]),steel),part(turned([[.785,.28],[.785,1.02]]),lids[tint]),part(turned([[.8,1.3],[.74,1.38],[.68,1.36],[.62,1.3],[0,1.3]]),lids[tint]),part(new RoundedBoxGeometry(.7,.42,.04,1,.015).translate(0,.66,.785),white)],
+   foam:({tint})=>[part(new RoundedBoxGeometry(2.1,2.1,2.1,3,.22),foam[tint])],
+   ball:({tint})=>[part(new T.SphereGeometry(1,28,18),[paints[1],paints[0],paints[2]][tint]),part(new T.TorusGeometry(1.002,.05,6,40).rotateX(tint),white)]
+ }
+ const props=drawDebris(scene,debris[3],spec=>models[spec.kind](spec))
+ for(const s of debris[3])if(!s.lift||s.kind==='slick'&&s.lift<.5)shade(s.x,s.z,s.kind==='slick'?3.8:2.4,s.kind==='slick'?3.8:2.4,.014)
+ return {props,update(dt,x,z){trap.step(dt,x,z);write()}}
+}

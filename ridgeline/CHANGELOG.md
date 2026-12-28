@@ -1,5 +1,63 @@
 # Changelog
 
+## 1.150.0
+
+- Flour behaves like flour in the Kitchen: it puffs up behind your wheels, keeps your tracks for a minute, powders your truck, and your tires leave white prints on the worktop until they are clean.
+
+## 1.149.0
+
+**Offroad trials that build up.**
+
+- Sink or Swim, Tower of Books and Devil's Ladder no longer open with one of their hardest obstacles. Each starts with a warm-up and gets harder from there. Best times start over in these three.
+- Tower of Books: a mixing bowl no longer blocks the camera at the start.
+- The camera was checked against everything drawn in all twelve trials, on a whole run and after a restart at every checkpoint. Nothing else is in the way.
+
+## 1.148.0
+
+**Every car can win the cup.**
+
+- Speed Cup cars are now about equally fast in good hands. The KDX200 used to lose two seconds a lap. Easy computer drivers, free roam and time trials are as before.
+- Between two races the points count up and the drivers overtake each other in the standings, with arrows for places won and lost.
+- While you wait at the finish, the list shows how far behind the winner each driver came in.
+
+## 1.147.1
+
+**A net behind the quarter pipe.**
+
+- Whoever takes the Proving Ground's quarter pipe too fast lands in a net and drops back onto the deck. Before, the car flew over the barrier and was sent back to an earlier place.
+- Balls, cones and other loose things no longer sink into thick objects such as cans and buckets.
+
+## 1.147.0
+
+- The Kitchen has two sheets of bubble wrap to drive over, in front of the stick bridge and near Toast Bend: the bubbles pop under your wheels and fill again after a minute.
+- The flour hills are crisper, with painted ripples, instead of blurry from above.
+
+## 1.146.0
+
+**New test gear on the Proving Ground.**
+
+- A quarter pipe of bent plywood along the south edge. Take a run, go up, come back down or land on the deck behind the edge.
+- A speed board at the end of the Brake lane. It shows your speed as you come up, holds your speed over the line, and tells how far you needed to stop.
+- A washboard of 16 rods, each thicker than the last, to see what your suspension does.
+- A carton to drive through, with lights inside, and seven cones behind it for a slalom.
+- Stacks of tires, a pyramid of paint pots, a pile of foam blocks and three balls. All of them move when you hit them.
+- The new tests have their own starts in the game menu and are on the map.
+
+## 1.145.1
+
+**Back in the air, facing the right way.**
+
+- A plane that starts again in the Flight Cup now faces the way the course bends. After six of the tightest hoops it used to point straight ahead, missed the next hoop, and lost up to 30 seconds.
+- On an upright phone the podium at the end of a cup is no longer dark on its right side.
+
+## 1.145.0
+
+**Watch the road.**
+
+- Something crosses each of the four race tracks now, in two places a lap: rolling oranges in the Kitchen, robot mowers in the Backyard, tumbleweeds in Red Rock and marching tin robots in the Playroom.
+- Yellow boards beside the road warn you in time, and there is always a way past. A hit costs a moment and up to three cogs. Bubble Wrap and Monster Tires help against them too.
+- Everybody in the race sees them in the same place, and computer drivers steer round them. They stay away when the host switches Mystery boxes off.
+
 ## 1.144.0
 
 **Skittles in the Backyard.**
