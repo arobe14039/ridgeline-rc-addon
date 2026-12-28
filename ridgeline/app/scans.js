@@ -1,6 +1,7 @@
 // Photographed 3D scans from Poly Haven (CC0), packed by tools/pack-scans.mjs.
 // scans.bin holds the Backyard's shapes and scans-desert.bin those of Red Rock
 // Pass; scan-*.webp hold the surfaces.
+import {seeThrough} from './debris.js'
 import * as T from 'three'
 import {picture as paint,isPacked} from './pictures.js'
 import {SOFT} from './surface.js'
@@ -61,7 +62,8 @@ export function leafy(m,up=0,bend=0){
    normal=normalize(normal*faceDirection+${up.toFixed(2)}*(viewMatrix*vec4(0.,1.,0.,0.)).xyz);`)
  }
  m.customProgramCacheKey=()=>'leafy'+up+'/'+bend
- return m
+ // Leaves between the lens and the driver's own vehicle thin out.
+ return seeThrough(m,true)
 }
 function surface(p){
  const key=[p.map,p.cut,p.two].join()
