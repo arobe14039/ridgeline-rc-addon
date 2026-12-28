@@ -38,6 +38,35 @@ export function nextInRows(boxes,from,dx,dy){
  const side=b=>Math.max(0,a.left-b.right,b.left-a.right)*1e3+Math.abs(a.left-b.left)
  return ahead.filter(([b])=>Math.min(near.bottom,b.bottom)-Math.max(near.top,b.top)>4).reduce((p,q)=>side(q[0])<side(p[0])?q:p)[1]
 }
+// Things to select, column by column: down stays in its column, left and right
+// go to the nearest thing in the next one. Without columns it moves by rows.
+// Going back to a column returns to where you were in it.
+let step=null
+export function neighbor(list,now,dx,dy){
+ const back=step&&step.to===now&&dx&&step.dx===-dx&&list.includes(step.from)
+ const to=back?step.from:seek(list,now,dx,dy)
+ step=dx&&to.closest('[data-col]')!==now.closest('[data-col]')?{from:now,to,dx}:null
+ return to
+}
+function seek(list,now,dx,dy){
+ const go=items=>items[nextInRows(items.map(e=>e.getBoundingClientRect()),items.indexOf(now),dx,dy)]??now
+ const column=now.closest('[data-col]')
+ if(!column)return go(list)
+ const inside=go(list.filter(e=>e.closest('[data-col]')===column))
+ if(inside!==now)return inside
+ if(dy){
+   // Where columns are stacked, the next one starts where this one ends.
+   const box=column.getBoundingClientRect()
+   return go(list.filter(e=>{
+     const other=e.closest('[data-col]'),b=other?.getBoundingClientRect()
+     return e===now||!other||other!==column&&(dy>0?b.top>=box.bottom-4:b.bottom<=box.top+4)
+   }))
+ }
+ const a=now.getBoundingClientRect(),beside=list.map(e=>[e,e.getBoundingClientRect()]).filter(([e,b])=>e.closest('[data-col]')!==column&&(dx>0?b.left>=a.right-4:b.right<=a.left+4))
+ const far=b=>Math.max(0,b.top-a.bottom,a.top-b.bottom)*2+(dx>0?b.left-a.right:a.left-b.right)
+ return beside.reduce((p,q)=>!p||far(q[1])<far(p[1])?q:p,null)?.[0]??now
+}
+export function aim(el){el?.focus({preventScroll:true});el?.scrollIntoView({block:'nearest'})}
 // D-pad or left stick as single steps. A held direction repeats, but not one
 // already held when the screen opened, such as steering.
 export function createSteps(){
@@ -63,10 +92,10 @@ export function createSteps(){
 // click, and drop the focus when the other half of a split screen takes it, so
 // remember the selection and mark it ourselves.
 let aimed=null,spot=null
-const visible=el=>el?.isConnected&&el.getClientRects().length>0
+export const visible=el=>el?.isConnected&&el.getClientRects().length>0
 export function selected(){
  const el=document.activeElement
- return el?.matches('button,select,input,[data-focus]')&&visible(el)||!visible(aimed)?el:aimed
+ return el?.matches('button,select,input,a[href],[data-focus]')&&visible(el)||!visible(aimed)?el:aimed
 }
 export function mark(on){
  const el=on?selected():null,next=el&&el!==document.body?el:null
@@ -94,6 +123,7 @@ function shut(undo=false){
  if(undo)for(;moved;moved-=by)el.turn(-by)
  moved=0
 }
+export const opening=()=>!!opened
 export function activate(el){
  if(!el.turn)return el.click()
  opened=el;moved=0;el.classList.add('open');document.body.classList.add('turning')
@@ -144,14 +174,6 @@ export function choice(label,value,run,{id,detail,icon,turns}={}){
 export const setChoice=(b,value)=>{b.querySelector('b').textContent=value}
 // The value `by` places along, round the ends.
 export const cycle=(list,now,by)=>list[(list.indexOf(now)+by+list.length)%list.length]
-// Which buttons select and go back, for a controller and for a keyboard. A
-// screen with nothing behind it names the menu button instead.
-export function prompts(menu=false){
- const box=document.createElement('div')
- box.className='prompts';box.setAttribute('aria-hidden','true')
- box.innerHTML='<span class="pad now"><b>◂</b><b>▸</b>Change</span><span class="pad now"><b class="a">A</b>Done</span><span class="pad now"><b class="b">B</b>Undo</span><span class="pad"><b class="a">A</b>Select</span>'+(menu?'<span class="pad"><b>☰</b>Menu</span>':'<span class="pad"><b class="b">B</b>Back</span>')+'<span class="keys"><kbd>↑</kbd><kbd>↓</kbd>Move</span><span class="keys"><kbd>Enter</kbd>Select</span><span class="keys"><kbd>Esc</kbd>'+(menu?'Menu':'Back')+'</span>'
- return box
-}
 // Arrow keys for a small dialog, so a TV remote can leave the text field.
 export function arrows(dialog){
  dialog.addEventListener('keydown',e=>{
@@ -166,9 +188,16 @@ export function arrows(dialog){
 export function section(pane,title,buttons=[],className='grid'){
  const box=document.createElement('div'),grid=document.createElement('div')
  if(title){const h=document.createElement('h3');h.textContent=title;box.append(h)}
- grid.className=className
+ grid.className=className;box.dataset.group=''
  grid.append(...buttons);box.append(grid);pane.append(box)
  return grid
+}
+
+// Side by side where there is room. Down stays in a column, left and right change it.
+export function columns(pane,count=2){
+ const box=document.createElement('div'),list=Array.from({length:count},()=>{const c=document.createElement('div');c.dataset.col='';return c})
+ box.className='cols';box.append(...list);pane.append(box)
+ return list
 }
 
 export function createMenu(){
@@ -221,9 +250,22 @@ export function createMenu(){
    const now=selected(),r=now.getBoundingClientRect(),view=body.getBoundingClientRect()
    // Text past the last button was scrolled into view. Come back to the button.
    if(dy<0&&r.bottom<view.top+8||dy>0&&r.top>view.bottom-8)return now.scrollIntoView({block:'nearest'})
-   const next=list[nextInRows(list.map(b=>b.getBoundingClientRect()),list.indexOf(now),dx,dy)]
-   if(next===now)return scroll()
-   next.focus({preventScroll:true});next.scrollIntoView({block:'nearest'})
+   const next=neighbor(list,now,dx,dy)
+   next===now?scroll():aim(next)
  }
- return {panes,select,move,step,enter,walk,press(){const list=inside();if(!regain(list))activate(selected())}}
+ // LT and RT go to the first thing of the group before or after this one.
+ const starts=()=>{
+   const list=inside(),heads=[...panes[current].querySelectorAll('[data-group],h4')].map(g=>list.find(b=>g.matches('h4')?g.compareDocumentPosition(b)&4:g.contains(b)))
+   return [list,[...new Set(heads.filter(Boolean))].sort((p,q)=>list.indexOf(p)-list.indexOf(q))]
+ }
+ function jump(by){
+   const [list,heads]=starts(),at=list.indexOf(selected())
+   const to=by>0?heads.find(b=>list.indexOf(b)>at)??list.at(-1):heads.findLast(b=>list.indexOf(b)<at)??list[0]
+   if(!to)return
+   aim(to)
+   if(to===list[0])body.scrollTop=0
+ }
+ return {panes,select,move,step,enter,walk,jump,get jumps(){return !panel.matches('.compact')&&starts()[1].length>2},pane:()=>panes[current],
+   // The selected thing, or null when the press only brought the selection back.
+   get pick(){return regain(inside())?null:selected()}}
 }

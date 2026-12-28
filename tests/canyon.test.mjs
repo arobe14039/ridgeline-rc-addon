@@ -8,6 +8,7 @@ import {vehicles} from '../ridgeline/app/models.js'
 import {tune} from '../ridgeline/app/tuning.js'
 import {driverOf} from '../ridgeline/app/motorbike.js'
 import {createKart} from '../ridgeline/app/kart.js'
+import {pads} from '../ridgeline/app/kart.js'
 import {STEP} from '../ridgeline/app/physics.js'
 const {min,max,abs,hypot,sin,cos,atan2}=Math,{path,beside}=layout,[cut]=layout.cuts,height=ground(COURSE)
 
@@ -37,6 +38,7 @@ test('the tunnel joins the lap smoothly, and the barrier is open only there',()=
  for(const p of cut.path){const m=layout.main({x:p.x,y:0,z:p.z}),n=layout.near(m.x,m.z);assert.ok(n.p.cut===undefined&&abs(n.off)<=max(n.p.left,n.p.right))}
  for(const s of [-1,1])for(const p of path)if(layout.open(p,s))assert.ok(s<0&&p.distance>cut.from-12&&p.distance<cut.to+12,'gap at '+p.distance)
 })
+test('the tunnel has no boost pads',()=>{assert.equal(cut.pads?.length??0,0);assert.ok(!pads[COURSE].some(p=>p.s!==undefined))})
 test('the stamps stand in the tunnel and leave time to pass',()=>{
  const [kind,,every,,at]=hazards.find(([kind])=>kind==='stamp');assert.ok(at.cut[1]>cave.from&&at.cut[1]<cave.to)
  const {warn,last}=hazardKinds[kind];assert.ok(last<every*.4);assert.ok(warn>=1)
