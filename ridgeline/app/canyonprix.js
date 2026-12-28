@@ -17,7 +17,7 @@ export const grates=[[533.6,538.6],[574,579],[588,593]]
 export const derrick={at:546,rope:12}
 // The short way past the trestle: a narrow tunnel through the rock inside its bend,
 // deep in loose ore. The pads carry a car through, if it gets past the stamps. `cave`: where the rock covers it.
-const cut={name:'Stamp Mill Tunnel',from:483,to:627,side:-1,points:[[-85,-81.6],[-90.1,-76.5],[-92,-69.5],[-92,-60],[-92,-50],[-91.6,-43],[-89.6,-36.5],[-85,-31.6]],soft:24,wide:3.6,left:.5,right:.5,lift:6,rough:true,pads:[[15,0],[46,0]],cogs:[[23,0],[38,-1.4],[41,1.4],[58,0]]}
+const cut={name:'Stamp Mill Tunnel',from:483,to:627,side:-1,points:[[-85,-81.6],[-90.1,-76.5],[-92,-69.5],[-92,-60],[-92,-50],[-91.6,-43],[-89.6,-36.5],[-85,-31.6]],soft:24,wide:3.6,left:.5,right:.5,lift:6,rough:true,pads:[[14,0],[46,0]],cogs:[[23,0],[38,-1.4],[41,1.4],[58,0]]}
 export const cave={from:23,to:59}
 export const river={from:292,to:334,level:.62}
 // The hole in the rock that cars leap through, between two waterfalls.

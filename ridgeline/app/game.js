@@ -30,7 +30,8 @@ import {washTruck} from './muck.js'
 import {yardPlaces,yardRegion,offYard,yardExtent,yardChart,scrambleLine,wade,yardSlabs} from './yard.js'
 import {debris as looseThings} from './props.js'
 import {items} from './shared.js'
-import {playPlaces,playRegion,offRoom,guard,pilot,roomWidth,roomDepth,marks,dropStart,chartColor,loop,lane,playSlabs} from './playroom.js'
+import {hall,doorway} from './gamesroom.js'
+import {playPlaces,playRegion,offRoom,playMiddle,playReach,guard,pilot,roomWidth,roomDepth,marks,dropStart,chartColor,loop,lane,playSlabs} from './playroom.js'
 import {createStunts} from './stunts.js'
 import {tablePlaces,tableCenter,tableDepth,cupStart,cupStarts,offTable,bumpProps,tableRegion,raceLine,kitchenSlabs} from './tabletop.js'
 import {offroadChart,south as worktopEnd} from './offroad.js'
@@ -482,9 +483,9 @@ function loadCourse(index){
  loadProps(index)
  places=[rockPlaces,tablePlaces,playPlaces,stations,yardPlaces][course]??raceCourses[course].places
  // The middle of the course, for the ones that are not built round 0, 0.
- mapX=[(basin.x1-rockExtent)/2,(dinnerTable.x1-60)/2,0,(bay.x1-64)/2,0][index]??raceCourses[index].layout.chart.x??0
+ mapX=[(basin.x1-rockExtent)/2,(dinnerTable.x1-60)/2,playMiddle,(bay.x1-64)/2,0][index]??raceCourses[index].layout.chart.x??0
  mapZ=index>4?raceCourses[index].layout.chart.z:index===1?tableCenter:index?0:(south-rockExtent)/2
- extent=[(basin.x1+rockExtent)/2,max(tableDepth,dinnerTable.x1+60)/2+4,roomWidth/2+3,(bay.x1+66)/2,yardExtent][course]??raceCourses[course].layout.chart.extent
+ extent=[(basin.x1+rockExtent)/2,max(tableDepth,dinnerTable.x1+60)/2+4,playReach+3,(bay.x1+66)/2,yardExtent][course]??raceCourses[course].layout.chart.extent
  unit=extent/360
  document.title='Ridgeline RC • '+courses[course]
  for(const name of ['course','atlasTitle'])$(name).textContent=courses[course].toUpperCase()
@@ -1377,7 +1378,7 @@ function tip(){
  if(course===3)return 'Pick a start for each handling test, or drive east under the camper van for the Garage Circuit and two offroad trials. Performance in Settings exports the last 90 seconds of wheel data.'
  if(sporty())return course===1?'Follow the cream arrows. Ease off over the jumps, and tap the brake as you turn in to drift.':'Hold the throttle, steer in and tap the brake to slide. Ease the steering back to straighten out.'
  if(course===2)return 'Launch from the bed down the Mega Drop, hold the throttle through the loop and line up early for the Gap Jump.'
- return course===1?'Take 4L up the Flour Alps or over Pantry Pass. Past them lie the Spud Quarry, the sink, the hob and the Chopping Block. The Kitchen Cup circuit is south, in 4H. On the dinner table to the east waits the Pizza Run.':'Use 4L for rock climbs and 4H for open ground. In 4H, tap the brake as you turn to drift. The rally track is south, through the pass behind Dry Lake.'
+ return course===1?'Take 4L up the Flour Alps or over Pantry Pass. Past them lie the Spud Quarry, the sink, the hob and the Chopping Block. The Kitchen Cup circuit is south, in 4H. On the dinner table to the east waits the Pizza Run, with two more trials north of it.':'Use 4L for rock climbs and 4H for open ground. In 4H, tap the brake as you turn to drift. The rally track is south, through the pass behind Dry Lake.'
 }
 function startPoints(){
  if(winged())return runways[course].map(r=>button(r.name,act(()=>{if(trials.active)trials.exit();teleport({...threshold(r),strip:true});challenge.renew()})))
@@ -1908,7 +1909,7 @@ racing=createRacing({guest,builder,account,model:index=>builds[index],send:packe
    else if(podium.on){podium.hide();for(const o of others.values())o.shown=false}
    if(!racing.road&&!racing.skies)things.clear();else if(!racing.live)things.warm(gl,cam,scene);if(panel.open)panel.close();if(atlas.open)atlas.close()}})
 const podium=createPodium()
-const things=createRaceItems({sound,lead:()=>networkLead,kart,card:boot.card,me:()=>id,
+const things=createRaceItems({ownIndex:()=>selection,sound,lead:()=>networkLead,kart,card:boot.card,me:()=>id,
  send:packet=>{if(socket?.readyState===1)socket.send(JSON.stringify({revision,race:packet}))},
  height:(x,z,y=Infinity)=>terrainHeight(x,z,y),name:uid=>names[uid]??racing.driver(uid)?.name??'Someone',
  keys:()=>activePad!==null?{use:'X',hint:'Hold X to keep it behind you. '+(winged()?'Right stick':'Stick')+' up and let go to throw it'}
@@ -1925,7 +1926,8 @@ let hinted=0,bumpAt=0,parade=0,sentLook='0,0,0'
 // On the podium a car is parked, whatever it still does on the road: straight front
 // wheels that stand still, an upright body and springs under its own weight.
 function standStill(rig,body,spin){
- rig.halt??=spin
+ // A copy: the wheels of other cars go on turning in their list, see easeParts.
+ rig.halt??=Array.isArray(spin)?spin.slice():spin
  const {droop,spring}=rig.model;pose(rig,body.p,body.q,0,rig.halt,Array(4).fill(droop-9.81/(4*spring)))
  settle(rig,{roll:0,whip:[0,0]})
 }
@@ -2142,13 +2144,23 @@ function keepCameraInside(dt){
  const road=raceCourses[course]?.layout
  if(road)nudge.place(cam.position,sim.p,road.near(x,z)?.off??0,road.aside,dt)
  if(course!==2)return
- const w=roomWidth/2-1.4,d=roomDepth/2-1.4
- cam.position.x=max(-w,min(w,cam.position.x))
- cam.position.z=max(-d,min(d,cam.position.z))
+ const d=roomDepth/2-1.4,c=cam.position
+ c.x=max(1.4-roomWidth/2,min(hall.x1-1.4,c.x))
+ c.z=max(-d,min(d,c.z))
+ // Between the two rooms it stays in the doorway, or on the side the vehicle is on.
+ const x0=doorway.x0-1.4,x1=doorway.x1+1.4,z0=doorway.z0+1.4,z1=doorway.z1-1.4
+ if(c.x>x0&&c.x<x1){
+   const z=max(z0,min(z1,c.z)),side=x<x0?x0:x>x1?x1:null
+   if(side===null||abs(z-c.z)<abs(side-c.x))c.z=z
+   else c.x=side
+   if(c.z===z)c.y=min(c.y,doorway.high-.8)
+ }
 }
 let stats
 // The body leans, squats and dips over its wheels: see sway.js. Benchmarks go without.
 let revving=0
+// The gas pedal itself, for the sound of the motor before the start.
+let pedal=0
 function sit(rig,body,steer,spin,lengths,blend,dt,rev=0){
  if(podium.on)return standStill(rig,body,spin)
  rig.halt=null
@@ -2234,7 +2246,7 @@ function frame(now){
    // The rocket start listens to the pedal, not to the automatic throttle.
    const push=gas,auto=autoGas&&!winged()&&activePad===null&&document.body.classList.contains('touch')&&!panel.open&&!atlas.open
    if(auto&&!gas&&!keys.s)gas=1
-   revving=max(0,gas)
+   revving=max(0,gas);pedal=max(0,push)
    ;({gas,steering,brake,airPitch,airRoll,rudder}=racing.controls(sim,{gas,steering,brake,airPitch,airRoll,rudder},push))
    if(racing.live&&!winged()){
      if(racing.driving)({gas,steering,brake,airPitch,airRoll}=kart.controls(sim,{gas,steering,brake,airPitch,airRoll},things.effects.lost))
@@ -2356,7 +2368,7 @@ function frame(now){
  }
  const physicsMs=performance.now()-stepStart
  truth=stepStart-accumulator*1000
- sound.update(sim,{low,course,dt,cam,spots:race&&things.crossing.length?[...stages[course]?.spots??[],...things.crossing]:course?stages[course]?.spots:wildSounds,impact,hit:struck,loaded:rescue.loaded,attached:rescue.attached},panel.open||atlas.open||touring||!!arrival)
+ sound.update(sim,{low,course,dt,cam,spots:race&&things.crossing.length?[...stages[course]?.spots??[],...things.crossing]:course?stages[course]?.spots:wildSounds,impact,hit:struck,loaded:rescue.loaded,attached:rescue.attached,rev:race&&racing.holds&&racing.until>0?pedal:0},panel.open||atlas.open||touring||!!arrival)
  const parked=!!arrival||panel.open||atlas.open||touring||driver.open||account.open||$('performancePanel').open||race&&(racing.staged||racing.watching!==null)
  if(!home.active&&(race&&!racing.staged||!parked&&(abs(gas)>.05||sim.v.length()>1)))window.driving()
  rumble.update(dt,seatPad,parked?null:sim,{low,course,impact,hit:struck,brake,reel,loaded:rescue.loaded,attached:rescue.attached,fx:race?things.effects.left:undefined})
@@ -2411,7 +2423,7 @@ function frame(now){
  if(race){o.p.visible=!(o.fresh>performance.now()&&floor(now/110)%2)&&!(o.fly&&!showing&&b.p.distanceToSquared(cam.position)<13);things.dress(o,o.uid,dt)}
  }
  if(podium.on)award()
- if(race)things.update({party:podium.on,last:racing.last,dt,scene,index:course,cam,sim,car,others,rushing:karting||racing.skies&&!racing.watching?rushing:0,near:quality.simple?55:quality.post?130:90,on:racing.road||racing.skies,sky:racing.skies,boxes:racing.boxed,show:racing.holds&&!panel.open&&!atlas.open})
+ if(race)things.update({party:podium.on,last:racing.last,dt,scene,index:course,cam,sim,car,others,rushing:karting||racing.skies&&!racing.watching?rushing:0,near:quality.simple?55:quality.post?130:90,on:racing.road||racing.skies,sky:racing.skies,watching:racing.driving&&!(racing.phantom||0),boxes:racing.boxed,show:racing.holds&&!panel.open&&!atlas.open})
  sound.music?.(race&&racing.on&&!racing.staged&&!arrival,course,race&&racing.last)
  rescue.draw(scene,sim,dt,others)
  if(!input.look&&drag===null&&abs(speed)>.1){orbit*=Math.exp(-dt*3);if(!input.nod)tilt*=Math.exp(-dt*3)}

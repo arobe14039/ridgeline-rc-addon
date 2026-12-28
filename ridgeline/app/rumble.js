@@ -17,7 +17,7 @@ const engines={twostroke:[.02,.17],thumper:[.12,.07],bigblock:[.14,.05],smallblo
 // shake while it lasts.
 const effects={
  lipo:[.7,.9,.35,.2,.34],nitro:[.75,.9,.3,.24,.36],pull:[.3,.6,.2,.12,.26],monster:[.8,.5,.35,.12,.05],wrap:[.1,.35,.08,0,0],rocket:[1,.9,.5,.34,.3],
- spin:[1,.8,.35,.3,.25],bump:[.9,.7,.3,.25,.2],toss:[1,1,.45,.1,.15],held:[.9,.9,.4,.45,.5],flat:[1,.8,.4,.1,.1],tiny:[.5,.9,.3,0,.08]
+ spin:[1,.8,.35,.3,.25],bump:[.9,.7,.3,.25,.2],toss:[1,1,.45,.1,.15],held:[.9,.9,.4,.45,.5],flat:[1,.8,.4,.1,.1],tiny:[.5,.9,.3,0,.08],launch:[.7,.85,.25,0,0]
 }
 
 export function createFeel(){

@@ -98,7 +98,7 @@ export function playthings({scene,put,add,box,cylinder,ball,mat,paint,shade,rand
    // Lights inside and a lantern on the ridge.
    const lights=[];for(let i=0;i<=6;i++)lights.push([x+(i%2?1:-1)*3.4,ridge*.62,z+(i-3)*long/6.6])
    festoon(scene,[lights],{gap:1.9,bulb:.42,glow:1.3,sag:.12})
-   stick(dark,[x,ridge,z],[x,ridge-2,z],.05,6);turned(yellow,[[0,2.5],[.3,2.4],[.9,1.9],[.9,1.75],[.2,1.7]],x,ridge-4.3,z);turned(amber,[[.62,0],[.62,1.75]],x,ridge-4.3,z);turned(yellow,[[0,-.25],[.9,-.25],[.9,0],[0,0]],x,ridge-4.3,z)
+   stick(dark,[x,ridge,z],[x,ridge-2,z],.05,6);turned(yellow,[[.2,1.7],[.9,1.75],[.9,1.9],[.3,2.4],[0,2.5]],x,ridge-4.3,z);turned(amber,[[.62,0],[.62,1.75]],x,ridge-4.3,z);turned(yellow,[[0,-.25],[.9,-.25],[.9,0],[0,0]],x,ridge-4.3,z)
    halos(scene,[[x,ridge-3.4,z]],{size:7,strength:.22})
    // A board over the north way in, for people who can read.
    const Z=z-long/2-1.7,Y=9.1;box(honey,x,Y,Z,6.6,2.5,.3,.1)
@@ -138,7 +138,7 @@ export function playthings({scene,put,add,box,cylinder,ball,mat,paint,shade,rand
    const {x:X,z:Z,half:q,h:H}=lift
    for(const a of [-1,1])for(const b of [-1,1])box(coral,X+a*(q-.3),H/2,Z+b*(q-.3),.6,H,.6,.12)
    box(teal,X,H/2+.2,Z+q-.35,q*2-.8,H-1,.3,.05);for(const s of [-1,1])for(let k=0;k<3;k++)box(k%2?cream:teal,X+s*(q-.3),1.7+k*3.7,Z,.26,2.6,q*2-1,.08)
-   for(const y of [.2,H-1.6])box(coral,X,y+.1,Z,q*2,.5,q*2,.1);box(deep,X,H-.3,Z,q*2+1,.6,q*2+1,.2);turned(yellow,[[0,1.5],[.2,1.4],[.26,1.1],[1.8,.1],[1.9,0]],X,H,Z,4,0,PI/4)
+   for(const y of [.2,H-1.6])box(coral,X,y+.1,Z,q*2,.5,q*2,.1);box(deep,X,H-.3,Z,q*2+1,.6,q*2+1,.2);turned(yellow,[[1.9,0],[1.8,.1],[.26,1.1],[.2,1.4],[0,1.5]],X,H,Z,4,0,PI/4)
    stick(dark,[X-.8,.5,Z+q-.7],[X-.8,H-1.6,Z+q-.7],.08,8);stick(dark,[X+.8,.5,Z+q-.7],[X+.8,H-1.6,Z+q-.7],.08,8)
    const plate=plateText('GARAGE',q*2+3.6,2.1,'#f0b33a','#23282e');box(dark,X,H+2.4,Z,q*2+4,2.5,.4,.12)
    for(const s of [-1,1])add(new T.PlaneGeometry(q*2+3.6,2.1),plate,X,H+2.4,Z+s*.22,0,s>0?0:PI)
