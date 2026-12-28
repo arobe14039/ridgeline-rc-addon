@@ -253,7 +253,7 @@ export function createRace(room,{move,now=Date.now,crew:createCrew,hire,may=()=>
    const news=items.report(t)
    // The computer drivers need to know what hit them and what is in the way.
    if(crewed&&news?.cars)crew.items(Object.fromEntries(bots().map(e=>[e.socket.id,news.cars[e.socket.id]?.fx??{}])),items.drops.map(d=>[d.id,d.kind,d.x,d.level??d.y,d.z]),
-     [...items.cars].filter(([,c])=>c.fx.monster>t||c.fx.rocket>t).map(([e])=>e.id),Object.fromEntries(bots().map(e=>[e.socket.id,news.cars[e.socket.id]?.cogs??0])))
+     [...items.cars].filter(([,c])=>c.fx.monster>t||c.fx.rocket>t).map(([e])=>e.id),Object.fromEntries(bots().map(e=>[e.socket.id,news.cars[e.socket.id]?.cogs??0])),items.roam?.(t)??null)
    return news
  }
  return {join,leave,message,tick,snapshot,things,

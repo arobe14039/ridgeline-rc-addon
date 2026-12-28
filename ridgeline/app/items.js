@@ -4,6 +4,7 @@
 import {tracks,roadSpot,roadHalf,aside,Tracker,progress} from './race.js'
 import {LAST,knocks} from './effects.js'
 import {CLOCK} from './clock.js'
+import {hazards,hazardAt} from './hazards.js'
 import {playHeight} from './playroom.js'
 export {LAST}
 const {hypot,sin,cos,atan2,min,max,abs,PI}=Math
@@ -93,7 +94,7 @@ export function draw(share,{leading=false,rare=true,far=true,not=null,table=ITEM
 export function createItems({course,pace,level=0,open=true,random=Math.random}){
  const track=tracks[course],spots=open?boxes[course]:[],taken=spots.map(()=>0),L=track.length,flat=course!==2
  const wheels=cogs[course],gathered=wheels.map(()=>0)
- const cars=new Map(),drops=[],movers=[],news=[]
+ const cars=new Map(),drops=[],movers=[],news=[],roaming=open?hazards[course]??[]:[],spot={}
  let serial=0,dirty=true,moving=false,nextRare=0,began=null
  const say=(...row)=>{if(news.length<60)news.push(row)}
  const has=(c,name,now)=>(c.fx[name]??0)>now
@@ -257,6 +258,13 @@ export function createItems({course,pace,level=0,open=true,random=Math.random}){
      }
    }
  }
+ // What crosses the road by itself.
+ function crossed(order,now){
+   for(const h of roaming){
+     const at=hazardAt(h,(now-began)/1000,spot)
+     if(at.here)for(const c of order)if(abs(c.p.x-at.x)<9&&abs(c.p.z-at.z)<9&&abs(c.p.y-at.y-.5-at.up)<1.5&&near(c.last,c.p,at)<h.radius)strike(c,h.effect,h.kind,null,now)
+   }
+ }
  // Something held behind the car takes a hit that comes from there.
  function guarded(c,m,now){
    if(!c.trail)return false
@@ -401,18 +409,21 @@ export function createItems({course,pace,level=0,open=true,random=Math.random}){
  return {use,hold,
    // `list`: the cars in the race. Call it about thirty times a second.
    step(list,now,dt){
-     began??=now
+     if(began===null){began=now;dirty=true}
      const order=look(list,now)
-     collect(order,now);trapped(order,now)
+     collect(order,now);trapped(order,now);crossed(order,now)
      for(let i=movers.length-1;i>=0;i--){const m=movers[i];if(!roll(m,order,now,dt)){say('gone',m.id);const at=movers.indexOf(m);if(at>=0)movers.splice(at,1)}}
      contact(order,now);think(order,now)
    },
    cars,drops,movers,taken,gathered,
+   // Milliseconds since the start, for whatever roams the road. Null if nothing does.
+   roam:now=>roaming.length&&began!==null?Math.round(now-began):null,
    // What the browsers need. Null when nothing changed.
    report(now,all=false){
      const full=dirty||all,out={},gone=list=>list.flatMap((t,i)=>t?[i]:[])
      if(full){
        out.gone=gone(taken);out.cogs=gone(gathered)
+       if(roaming.length)out.roam=[Math.round(now-(began??now)),+(began!==null)]
        out.drops=drops.map(d=>[d.id,d.kind,d.x,d.y,d.z,d.a,d.from].map(short))
        out.cars=Object.fromEntries([...cars.values()].filter(c=>c.item||c.cogs||c.look?.some(Boolean)||Object.keys(c.fx).length).map(c=>[c.car.id,{
          ...c.item&&{item:c.item,uses:c.uses,wait:max(0,Math.round(c.ready-now))},

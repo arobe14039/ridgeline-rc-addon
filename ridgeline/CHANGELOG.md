@@ -1,11 +1,27 @@
 # Changelog
 
-## 0.0.1
+## 1.145.1
 
 **Back in the air, facing the right way.**
 
 - A plane that starts again in the Flight Cup now faces the way the course bends. After six of the tightest hoops it used to point straight ahead, missed the next hoop, and lost up to 30 seconds.
 - On an upright phone the podium at the end of a cup is no longer dark on its right side.
+
+## 1.145.0
+
+**Watch the road.**
+
+- Something crosses each of the four race tracks now, in two places a lap: rolling oranges in the Kitchen, robot mowers in the Backyard, tumbleweeds in Red Rock and marching tin robots in the Playroom.
+- Yellow boards beside the road warn you in time, and there is always a way past. A hit costs a moment and up to three cogs. Bubble Wrap and Monster Tires help against them too.
+- Everybody in the race sees them in the same place, and computer drivers steer round them. They stay away when the host switches Mystery boxes off.
+
+## 1.144.0
+
+**Skittles in the Backyard.**
+
+- A boarded lane lies beside the mud bog, with ten pins and a wooden ball. Push the ball with any car, stop behind the white line and let it roll.
+- A chalkboard shows which pins fell, your best roll and your strikes. The pins stand up again by themselves and the ball comes back.
+- The lane is on the map as Skittle Alley.
 
 ## 1.143.0
 

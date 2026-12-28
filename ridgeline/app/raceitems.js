@@ -6,18 +6,21 @@ import * as T from 'three'
 import {KINDS,OPEN,THROW,boxes,cogs} from './items.js'
 import {AIR_KINDS,airBoxes,itemOf} from './skyitems.js'
 import {createEffects,tumble} from './effects.js'
+import {HAZARDS,hazards,hazardAt} from './hazards.js'
 import {pads,PAD} from './kart.js'
-import {crate,cog,peel,marbles,spring,mouse,vacuum,band,shell,breathe,jet,pictures,boostPad,dart,balloons,lifter} from './itemmodels.js'
+import {crate,cog,peel,marbles,spring,mouse,vacuum,band,shell,breathe,jet,pictures,boostPad,dart,balloons,lifter,orange,mower,tumbleweed,robot,warning} from './itemmodels.js'
 import {CLOCK,createDelay} from './clock.js'
 import {createRaceFx,SPARKS,SMOKE,DUST} from './racefx.js'
-const {sin,cos,min,max,abs,hypot,exp,floor,random,PI}=Math,V=T.Vector3
+const {sin,cos,min,max,abs,hypot,exp,floor,random,PI,atan2}=Math,V=T.Vector3
 const $=id=>document.getElementById(id)
 const ease=(dt,k)=>1-exp(-dt*k),clamp=(x,l,h)=>max(l,min(h,x))
 const drops={peel,marbles,cushion:spring,balloons},movers={mouse,vacuum,band,dart}
+// What crosses the race tracks by itself.
+const roamers={orange,mower,tumbleweed,robot}
 // These have no sound of their own.
 const voice={dart:'throw',balloons:'throw'}
 // The sound of a car that this hits.
-const hits={peel:'slip',marbles:'marbles',cushion:'spring',mouse:'hit',band:'twang',zapper:'zapper',vacuum:'gulp',monster:'squash',squash:'squash',rocket:'hit',horn:'hit',dart:'hit',balloons:'pop'}
+const hits={peel:'slip',marbles:'marbles',cushion:'spring',mouse:'hit',band:'twang',zapper:'zapper',vacuum:'gulp',monster:'squash',squash:'squash',rocket:'hit',horn:'hit',dart:'hit',balloons:'pop',orange:'hit',mower:'hit',tumbleweed:'hit',robot:'hit'}
 const self=['lipo','nitro','wrap','monster','rocket']
 // Each cog in a row rings a little higher.
 const scale=[0,2,4,5,7,9,11,12,14,16]
@@ -48,6 +51,19 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
    course=next
    spots=((air?airBoxes:boxes)[course]??[]).map((b,i)=>({...b,y:b.y??height(b.x,b.z),turn:i*2.4,grown:1,until:0}))
    wheels=(air?[]:cogs[course]??[]).map((b,i)=>({...b,y:b.y??height(b.x,b.z),turn:i*.35,grown:1,until:0}))
+   if(wild)root.remove(wild.group)
+   wild=null
+   if(!air&&hazards[course]?.length){
+     const group=new T.Group(),list=hazards[course].map(h=>({h,o:roamers[h.kind](group),at:{},puff:0})),seen=[]
+     root.add(group)
+     for(const {h} of list){
+       if(seen.some(d=>abs(d-h.distance)<30))continue
+       seen.push(h.distance)
+       // A board on each side, early enough to choose a line.
+       for(const s of [-1,1]){const g=boardPlace(h,s),o=warning(group,h.kind);o.position.set(g.x,max(height(g.x,g.z),g.y)-.2,g.z);o.rotation.y=g.a}
+     }
+     wild={group,list,from:null,time:0}
+   }
    if(strips){root.remove(strips);for(const o of strips.children)o.geometry.dispose()}
    strips=new T.Group();root.add(strips)
    for(const p of air?[]:pads[course]??[]){
@@ -165,6 +181,34 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
        show.add('puff',o.position.clone().setY(o.position.y+.15),{size:kind==='vacuum'?.6:kind==='dart'?.22:.35,grow:1,life:.45,alpha:.35,tint:kind==='dart'?0xf4f6f8:DUST,v:[0,.3,0],turn:random()*6})
      }
    }
+ }
+
+ // ---- What crosses the road by itself ----------------------------------------------
+ // Its place follows from the time alone. The server says how long it has been.
+ let wild=null
+ function roam(dt){
+   if(!wild)return
+   wild.group.visible=boxed
+   if(!boxed)return
+   if(wild.from!==null){const t=performance.now()/1000-wild.from,off=t-wild.time;wild.time+=abs(off)>.5?off:dt+(off-dt)*ease(dt,3)}
+   for(const w of wild.list){
+     const {h,o}=w,at=hazardAt(h,wild.time,w.at),far=hypot(at.x-eyes.position.x,at.z-eyes.position.z)
+     o.visible=at.here&&far<range*1.6
+     if(!o.visible){w.seen=false;continue}
+     o.position.set(at.x,at.y+at.up,at.z)
+     // An orange rolls back the way it came. The others turn round at the edge.
+     const way=h.kind==='orange'?1:Math.sign(at.speed||1),turned=slope(at.x,at.z,at.y,atan2(way*h.p.dz,-way*h.p.dx))
+     w.seen?o.quaternion.slerp(turned,ease(dt,6)):o.quaternion.copy(turned);w.seen=true
+     o.go(wild.time,at.side*way,abs(at.speed))
+     if((w.puff-=dt)<0&&abs(at.speed)>1&&far<70){
+       w.puff=h.kind==='tumbleweed'?.12:.16
+       if(at.up<.3)show.add('puff',v.set(at.x-at.dx*.8,at.y+.15,at.z-at.dz*.8),{size:.45,grow:1.3,life:.5,alpha:.3,tint:h.kind==='mower'?0x7fae5a:DUST,v:[0,.4,0],turn:random()*6})
+     }
+   }
+ }
+ function boardPlace(h,s){
+   const track=h.path,p=track[(h.p.i-68+track.length)%track.length],side=s*((s>0?p.right:p.left)+2.6)
+   return {x:p.x-p.dz*side,z:p.z+p.dx*side,y:h.level(p,s*(s>0?p.right:p.left)),a:atan2(-p.dx,-p.dz)}
  }
 
  // ---- On the cars -------------------------------------------------------------------
@@ -311,7 +355,8 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
        if(b==='zapper')show.add('arc',[p.x,p.y+.8,p.z],{size:1.3,life:.14,tint:0x9fd8ff,glow:.8,turn:show.off(.6)})
        for(let i=0;i<(d??0);i++)show.add('nut',p,{size:.2,life:1,tint:0xf0b43a,v:[show.off(3),3.5+random()*2,show.off(3)],fall:12,spin:show.off(9),ground:true})
      }
-     if(mine){shake=.35;tell(!c||c===me()?'You ran into your own '+title(b):b==='squash'||b==='monster'?name(c)+' squashed you':name(c)+'’s '+title(b)+' got you','bad')}
+     if(mine&&HAZARDS[b]){shake=.35;tell('Watch out for the '+HAZARDS[b].name+'!','bad')}
+     else if(mine){shake=.35;tell(!c||c===me()?'You ran into your own '+title(b):b==='squash'||b==='monster'?name(c)+' squashed you':name(c)+'’s '+title(b)+' got you','bad')}
      else if(by){tell(b==='squash'||b==='monster'?'You squashed '+name(a):'Your '+title(b)+' got '+name(a),'good');sound.item?.('ready',.45,0,1.5)}
    }else if(what==='block'){
      const p=where(a);if(p){show.ring(p,3.6,0xe6f4fa);for(let i=0;i<6;i++)show.add('ring',p,{size:.16+random()*.2,life:.45,tint:0xe6f4fa,alpha:.6,v:[show.off(3),1+random()*2,show.off(3)],drag:2})}
@@ -360,6 +405,10 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
      const now=new Set(packet.drops.map(d=>d[0]))
      for(const id of [...laid.keys()])if(!now.has(id))lift(id)
      for(const d of packet.drops)if(!laid.has(d[0]))lay(d)
+   }
+   if(packet.roam&&wild){
+     const [ms,on]=packet.roam,from=performance.now()/1000-ms/1000-lead()*.7-(packet.at===undefined?0:delay(packet.at,performance.now()))
+     if(!on){wild.from=null;wild.time=0}else wild.from=wild.from===null?from:wild.from+(from-wild.from)*.25
    }
    if(packet.movers){
      // A little ahead of the news, as the cars are: where it will be when what it
@@ -512,7 +561,7 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
      for(const [id,c] of Object.entries(state.cars))if(+id!==me())for(const k in c.fx)c.fx[k]=max(0,c.fx[k]-dt)
      breathe(clock)
      if(hud||held)touch()
-     drawBoxes(dt,cam.position);drive(dt)
+     drawBoxes(dt,cam.position);drive(dt);roam(dt)
      for(const o of strips.children)o.material.map.offset.y=-(clock*1.6%1)
      let humming=0,ticking=0
      for(const {o,row} of moving.values()){
