@@ -2,7 +2,8 @@
 // Everything works without one. The server decides what is unlocked; this file
 // only shows it, and nothing is locked while the server cannot be asked. What a
 // player has not bought is only in the shop, not in the lists of the game.
-import {arrows,button,choice,nextInRows,regain,selected} from './menu.js'
+import {arrows,button,choice} from './menu.js'
+import {assign,form} from './pad.js'
 import {catalog,itemOf,keyOf,price} from './catalog.js'
 import {createSync} from './sync.js'
 const open={accounts:false,signups:false,member:null,locked:[],hidden:[],perks:[],store:false}
@@ -74,8 +75,8 @@ export function createAccount(guest,picture){
  const field=(label,name,props)=>{const l=make('label',label),i=make('input','',{name,autocapitalize:'none',spellcheck:false,required:true,...props});l.append(i);return l}
  const mail=()=>field('Email','email',{type:'email',autocomplete:'username',value:email,maxLength:254})
  const secret=(label,name,fresh)=>field(label,name,{type:'password',autocomplete:fresh?'new-password':'current-password',maxLength:200})
- const code=()=>field('Code','code',{autocomplete:'one-time-code',maxLength:14})
- const called=()=>field('Player name','name',{autocomplete:'nickname',maxLength:16,value:driver?.name??''})
+ const code=()=>{const l=field('Code','code',{autocomplete:'one-time-code',maxLength:14});if(state.mail)l.lastChild.dataset.keys='digits';return l}
+ const called=()=>{const l=field('Player name','name',{autocomplete:'nickname',maxLength:16,value:driver?.name??''});l.lastChild.dataset.words='';return l}
  const born=()=>[field('Year you were born','year',{inputMode:'numeric',autocomplete:'bday-year',maxLength:4}),line('Only used to check your age. It is not kept.','small')]
  // What an account opens for free, with pictures.
  const gifts=()=>{
@@ -153,6 +154,7 @@ export function createAccount(guest,picture){
      const left=packs.some(p=>!p.owned)
      return ['Shop',[line(!packs.length?'Nothing is for sale right now.':left?'Pay once and keep it, on every device where you sign in. There is no subscription.':'You have everything in the shop.'),
        left&&!store.open&&line(member?.tester?'Buying is not set up yet. It needs a Stripe key and the game’s web address. The control room shows how.':'Buying is closed right now. Come back later.','warn'),
+       left&&store.open&&document.body.classList.contains('controller')&&line('The payment page belongs to Stripe and needs a keyboard or a phone. Everything before it works with the controller.','small'),
        left&&store.open&&store.practice&&line('Practice mode: use card 4242 4242 4242 4242. No money moves.','warn'),...cards,left&&store.open&&legal()],null,null,
        [!member&&state.accounts&&button('I already bought something. Sign in',()=>show('signin','shop')),button('Close',()=>dialog.close())]]
    }
@@ -181,7 +183,9 @@ export function createAccount(guest,picture){
    if(typed)email=typed
    const [heading,parts,label,run,rest]=views[name]()
    title.textContent=heading
-   const go=label&&make('button',label,{className:'go'}),foot=make('div','',{className:'foot'})
+   // Signing out is not the main thing to do here, so it takes walking to it.
+   const quiet=label==='Sign out',go=label&&make('button',label,{className:quiet?'':'go'}),foot=make('div','',{className:'foot'})
+   if(go&&!quiet)assign(go,'menu')
    foot.append(...rest.filter(Boolean))
    const error=line('');error.setAttribute('role','alert')
    body.replaceChildren(...parts.filter(Boolean),error,...go?[go]:[],foot)
@@ -193,7 +197,7 @@ export function createAccount(guest,picture){
    }
    if(!dialog.open){typing();dialog.showModal()}
    dialog.scrollTop=0
-   const inputs=[...body.querySelectorAll('input')],target=document.body.matches('.controller')||matchMedia('(pointer:coarse)').matches?body.querySelector('button'):inputs.find(i=>!i.value)??body.querySelector('button')
+   const inputs=[...body.querySelectorAll('input')],target=document.body.matches('.controller')?inputs.find(i=>!i.value)??(quiet?null:go)??body.querySelector('button'):matchMedia('(pointer:coarse)').matches?body.querySelector('button'):inputs.find(i=>!i.value)??body.querySelector('button')
    target?.focus({preventScroll:true})
  }
  body.noValidate=true
@@ -265,16 +269,5 @@ export function createAccount(guest,picture){
    },
    // The owner is looking at the game as a new player.
    previewRow(){return state.preview?choice('Guest preview','End',()=>{location.href='/?preview=off'},{detail:'Shows the game as it will be with locks on'}):null},
-   pad(hit,dx,dy){
-     const list=[...dialog.querySelectorAll('button:enabled,input,a')].filter(b=>b.getClientRects().length)
-     if(hit(1))return dialog.close()
-     if(regain(list))return
-     if(dx||dy){
-       const next=list[nextInRows(list.map(b=>b.getBoundingClientRect()),list.indexOf(selected()),dx,dy)]
-       next?.focus({preventScroll:true});next?.scrollIntoView({block:'nearest'})
-     }else if(hit(0)){
-       if(selected().matches('input'))say('Type with a keyboard, or sign in on a phone or computer.')
-       else selected().click()
-     }
-   }}
+   pad(hit,dx,dy){form(dialog,hit,dx,dy,{back:()=>dialog.close()})}}
 }

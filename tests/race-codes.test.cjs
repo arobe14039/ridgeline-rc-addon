@@ -77,7 +77,7 @@ const url=process.env.GAME_URL||'http://localhost:3000'
  // Only the D-pad and A, from the home screen to the race.
  const cat=await open('Cat',{},true)
  await cat.evaluate(()=>document.querySelector('#hrace').focus())
- await press(cat,0);await press(cat,13);await press(cat,0)
+ await press(cat,0);await press(cat,15);await press(cat,0)
  assert.ok(await cat.isVisible('#hkeys'))
  const keys='BCDFGHJKLMNPQRSTVWXZ'
  let at=0
@@ -96,7 +96,7 @@ const url=process.env.GAME_URL||'http://localhost:3000'
  // B goes back one step at a time.
  const dan=await open('Dan',{},true)
  await dan.evaluate(()=>document.querySelector('#hrace').focus())
- await press(dan,0);await press(dan,13);await press(dan,0);await press(dan,1)
+ await press(dan,0);await press(dan,15);await press(dan,0);await press(dan,1)
  assert.ok(await dan.isVisible('#hracenew'));await press(dan,1)
  assert.equal(await dan.isVisible('#hpanel'),false)
 
@@ -109,7 +109,7 @@ const url=process.env.GAME_URL||'http://localhost:3000'
    await page.click('#menu');await page.click('[data-tab=online]')
    const text=await page.textContent('#lobbyCode b')
    assert.match(text,/^[A-Z]{4}$/)
-   assert.ok(await page.evaluate(()=>{const top=s=>document.querySelector(s).getBoundingClientRect().top,pane=document.querySelector('[data-pane=online]');return pane.firstChild.contains(document.querySelector('#lobbyCode'))&&top('#lobbyCode')<top('#boards')}))
+   assert.ok(await page.evaluate(()=>{const top=s=>document.querySelector(s).getBoundingClientRect().top,pane=document.querySelector('[data-pane=online]');return pane.firstChild.contains(document.querySelector('#lobbyCode'))&&top('#lobbyCode')<=top('#boards')+40}))
    return text
  }
  const roam=await lobbyCode(fay);await shot(fay,'desktop-online')

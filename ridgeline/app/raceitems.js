@@ -11,7 +11,7 @@ import {AIR_KINDS,airBoxes,itemOf} from './skyitems.js'
 import {createEffects,tumble} from './effects.js'
 import {HAZARDS,hazards,hazardAt,nearest} from './hazards.js'
 import {pads,PAD} from './kart.js'
-import {crate,cog,peel,marbles,spring,mouse,vacuum,band,shell,breathe,jet,pictures,boostPad,dart,balloons,lifter,orange,mower,tumbleweed,robot,warning} from './itemmodels.js'
+import {crate,cog,peel,marbles,spring,mouse,vacuum,band,shell,breathe,jet,pictures,boostPads,dart,balloons,lifter,orange,mower,tumbleweed,robot,warning} from './itemmodels.js'
 import {CLOCK,createDelay} from './clock.js'
 import {createRaceFx,SPARKS,SMOKE,DUST} from './racefx.js'
 import {createKicks,floorOf} from './kickup.js'
@@ -73,13 +73,9 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart,o
      }
      wild={group,list,from:null,time:0}
    }
-   if(strips){root.remove(strips);for(const o of strips.children)o.geometry.dispose()}
-   strips=new T.Group();root.add(strips)
-   for(const p of air?[]:pads[course]??[]){
-     const y=p.y===undefined?height(p.x,p.z):p.y-1,c=cos(p.a),s=sin(p.a)
-     const o=boostPad(strips,PAD.wide*2,PAD.long*2,(u,w)=>clamp(height(p.x+u*c+w*s,p.z-u*s+w*c,y+.8)-y,-.5,.5))
-     o.position.set(p.x,y+.035,p.z);o.rotation.y=p.a
-   }
+   strips?.dispose()
+   strips=boostPads(root,(air?[]:pads[course]??[]).map(p=>({...p,y:p.y===undefined?height(p.x,p.z):p.y-1})),PAD.wide*2,PAD.long*2,
+     (p,u,w)=>{const c=cos(p.a),s=sin(p.a);return clamp(height(p.x+u*c+w*s,p.z-u*s+w*c,p.y+.8)-p.y,-.9,.9)})
  }
  const cards=[0xe8662a,0xe0b23a,0x2f7f95,0xc23b2e,0x4a6f9e]
  function opened(b){
@@ -693,21 +689,22 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart,o
      if(party){
        // Only the confetti of a prize-giving.
        crates();if(root.parent!==scene)scene.add(root)
-       for(const o of [...Object.values(box),strips])if(o)o.visible=false
+       for(const o of [...Object.values(box),strips?.root])if(o)o.visible=false
        for(const w of wild?.list??[])w.o.visible=false
        show.simple=near<60;show.update(dt)
      }
      if(!on){if(!button.hidden)draw(false);drawTow(false);$('raceRush').style.opacity=0;return}
      crates()
      if(root.parent!==scene)scene.add(root)
-     if(strips)strips.visible=true
+     if(strips)strips.root.visible=true
      if(course!==index||air!==sky){air=sky;place(index,scene)}
      show.simple=near<60
      for(const [id,c] of Object.entries(state.cars))if(+id!==me())for(const k in c.fx)c.fx[k]=max(0,c.fx[k]-dt)
      breathe(clock)
      if(hud||held)touch()
      drawBoxes(dt,cam.position);drive(dt);roam(dt);if(watching&&!sky)meet(sim,dt);else lastOwn=null;applaud(scene.userData.stands,last&&hud,dt)
-     for(const o of strips.children)o.material.map.offset.y=-(clock*1.6%1)
+     strips.hit(sim.p.x,sim.p.y,sim.p.z);for(const c of others?.values?.()??[])strips.hit(c.p.position.x,c.p.position.y,c.p.position.z)
+     strips.update(dt,clock)
      let humming=0,ticking=0
      for(const {o,row} of moving.values()){
        const near=1/(1+(o.position.distanceTo(own)*.09)**2)
