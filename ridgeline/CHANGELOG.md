@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.112.0
+## 1.114.0
 
 **Lighter scenery on phones, tablets and laptops.**
 
@@ -8,6 +8,25 @@
 - Ground far away is drawn with fewer triangles. The Backyard draws about half as much on Medium, and Red Rock Pass about a quarter less.
 - Both look the same as before. High and Ultra keep the original pictures.
 - The first lightning strike on Red Rock Pass no longer loads during the drive.
+
+## 1.113.0
+
+**The Kitchen gets homemade cardboard jumps and paper windmills.**
+
+- A new jump line on the worktop beside the cooker: a tabletop and a double fold, cut from cartons, with blue tape and yellow arrows. Every vehicle can drive it, both ways, and it is not part of any timed race.
+- Paper windmills stand in wine corks all over the counter and turn in the draft.
+- The flour hills have soft shadows and old tire tracks now, and somebody left a scoop in them.
+- Yellow tape arrows lead through the oranges, the toy dinosaurs are no longer black, and there is less scattered around the middle of the counter.
+
+## 1.112.0
+
+**Kitchen Grand Prix moves into the new Kitchen.**
+
+- The race track now stands in the built kitchen with its olive cabinets, teal tiles, tall windows and warm lamps, in late afternoon light.
+- Every road surface is painted: a teal chalkboard with doodles, honey bread boards, a dotted sink, a checked tablecloth and a ribbed griddle. Direction arrows are yellow everywhere.
+- The jumps are plywood with blue tape. String lights hang over the start, the toaster and the way home, with parts boxes and turning paper umbrellas along the road.
+- Backyard Supercross has a calmer road of raked soil, so items and arrows stand out better.
+- Track layouts and saved times are unchanged.
 
 ## 1.111.2
 
