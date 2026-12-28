@@ -453,9 +453,9 @@ The game counts what you found, and the map shows it. After seven on a course th
 ## Summit bells
 
 Five summits of Red Rock Pass carry a bell in a log gate. Drive under one to
-ring it; everybody nearby hears it from where it hangs. The flag beside a bell
-goes up once you have rung it. After the fifth, all of them play a tune and the
-round starts again. Every off-road truck can climb to every bell.
+ring it; everybody nearby hears it from where it hangs. A flag marks
+each gate from below. After the fifth, all of them play a tune and the round
+starts again. Every off-road truck can climb to every bell.
 
 ## Floor piano
 
