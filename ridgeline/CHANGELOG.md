@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.219.0
+## 1.221.0
 
 **Two new offroad trials in the Kitchen, on a longer dinner table.**
 
@@ -8,6 +8,25 @@
 - The Big Cheese (Extreme): two steep climbs up red-waxed cheese, broken parmesan, a tipping pizza peel, a cheese ridge, coffee pots that bob up and down, a big jump and mozzarella that gives way.
 - Both have medals, checkpoints, ghosts, leaderboards, pins and menu entries, like the other trials.
 - The table now reaches all the way north. Look for the big cheese wheel, the steaming colander, the pasta machine and the flour with an egg in it.
+
+## 1.220.0
+
+**Red Rock Pass opens up to the east: Geyser Basin and the Copperhead track.**
+
+- Two canyon passes lead into new land. Follow the wash east through the stone arch, or go round the bend at the end of the rally valley.
+- The Copperhead is a new time trials track, about a sixth longer than the Red Rock Rally. It crosses itself: over a timber bridge first, then through the canyon under it. It has its own best times, ghosts, leaderboard, pin and starting point in the Drive menu.
+- Geysers splutter, then blow. Wait on top of one and it throws your truck up.
+- The Prism is a hot spring in all the colors of the rainbow. Last Drop is a roadside filling station with a turning sign, and the oil pumps in the north nod all day.
+- Wheels and bumpers now meet the drawn branches of the quiver trees everywhere on Red Rock Pass, with fewer invisible gaps than before.
+- The Red Rock Rally, all trials, runways and saved times stay as they were.
+
+## 1.219.0
+
+**Kitchen shortcut: no more pull at its entrance**
+
+- The light steering help at the edge of the road now knows about shortcuts. It lets you turn in without a boost, and it no longer nudges the car the wrong way on the shortcut across the hob.
+
+
 
 ## 1.218.0
 

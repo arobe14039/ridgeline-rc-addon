@@ -462,6 +462,8 @@ Your best lap in each vehicle is saved in this browser, separately for player tw
 
 **Red Rock Rally** is in the valley south of Red Rock Pass. Drive through the gap in the ridge behind Dry Lake, or choose **Time trial** or **Rally start line** in the Drive tab. The loop is about as long as the Kitchen Cup. Ease off before the crests in the Apex, and use the banked outside of each bend.
 
+**The Copperhead** is in Geyser Basin, east of Red Rock Pass. Drive through the stone arch over the east wash, or choose **Copperhead start line** in the Drive tab. It is about a sixth longer than the rally. Cross the timber bridge, pass the filling station, then hold your speed over the crests and dive under the bridge you just crossed. Off the track, look for the geysers: when one starts to splutter, park on it.
+
 ## Golden nuts
 
 Ten golden nuts are hidden on each of the five free roam courses: Red Rock Pass, the Kitchen, the Playroom, the Proving Ground and the Backyard. Drive through one to keep it. Every nut can be reached by any truck; some take a climb, a jump or a look behind something. Aircraft can pick them up too.
