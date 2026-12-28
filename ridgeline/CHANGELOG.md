@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.217.0
+
+- Playroom: the fire engine stops you exactly where it is drawn, also at its bumper, wheels and ladder. Before, it was one large invisible box. Its wheels have painted hubs.
+
 ## 1.216.0
 
 - The Proving Ground is almost twice as large. East of the mat lies a second garage bay with an old camper van up on stands. You can drive right underneath it.
