@@ -105,6 +105,7 @@ import {free} from './memory.js'
 import {splitLarge} from './cull.js'
 import {simplifyFar,farSamples} from './distance.js'
 import {createCrowd} from './crowd.js'
+import {bundleSamples} from './bundle.js'
 import {driverOf} from './motorbike.js'
 import {STEP,collideRigs,supportOnRigs} from './physics.js'
 import * as T from './node_modules/three/build/three.module.js'
@@ -615,7 +616,8 @@ const WHITE=[0,2,4,5,7,9,11]
 function strikeBoard(o){
  const near=1-hypot(o.x-sim.p.x,o.z-sim.p.z)/26
  if(near<=0)return
- if(o.note!==undefined)sound.note?.(60+12*Math.floor(o.note/7)+WHITE[o.note%7],.2*near)
+ if(o.period&&o.post)sound.rush?.(.9*near*near)
+ else if(o.note!==undefined)sound.note?.(60+12*Math.floor(o.note/7)+WHITE[o.note%7],.2*near)
  else if(o.mode!=='bob'&&!['sponge','skin'].includes(o.look))sound.knock(o.mode==='fall'?'wood':'metal',4*near)
 }
 // Over the edge: go back far enough to brake or turn before it.
@@ -1858,7 +1860,7 @@ things.feel(rumble.pulse)
 let autoGas=true
 try{autoGas=localStorage.getItem(storage+'autoGas')!=='off'}catch{}
 // What the kart layer has just done: sounds, sparks and a word on the screen.
-let popAt=0   // bubble wrap
+let popAt=0,crunchAt=0   // bubble wrap and cereal
 let bumpAt=0,parade=0,sentLook='0,0,0'
 // The best three of a cup stand on the podium, and nobody else is about.
 function award(){
@@ -2323,7 +2325,7 @@ function frame(now){
  if(race){o.p.visible=!(o.fresh>performance.now()&&floor(now/110)%2)&&!(o.fly&&!showing&&b.p.distanceToSquared(cam.position)<13);things.dress(o,o.uid,dt)}
  }
  if(podium.on)award()
- if(race)things.update({party:podium.on,dt,scene,index:course,cam,sim,car,others,rushing:karting||racing.skies&&!racing.watching?rushing:0,near:quality.simple?55:quality.post?130:90,on:racing.road||racing.skies,sky:racing.skies,boxes:racing.boxed,show:racing.holds&&!panel.open&&!atlas.open})
+ if(race)things.update({party:podium.on,last:racing.last,dt,scene,index:course,cam,sim,car,others,rushing:karting||racing.skies&&!racing.watching?rushing:0,near:quality.simple?55:quality.post?130:90,on:racing.road||racing.skies,sky:racing.skies,boxes:racing.boxed,show:racing.holds&&!panel.open&&!atlas.open})
  sound.music?.(race&&racing.on&&!racing.staged&&!arrival,course,race&&racing.last)
  rescue.draw(scene,sim,dt,others)
  if(!input.look&&drag===null&&abs(speed)>.1){orbit*=Math.exp(-dt*3);if(!input.nod)tilt*=Math.exp(-dt*3)}
@@ -2417,8 +2419,9 @@ function frame(now){
    if(stages[course].stir){
      const rigs=car.fly?[]:[{rig:car,sim,own:true}]
      for(const o of others.values())if(!o.fly&&o.proxy)rigs.push({rig:o,sim:o.proxy})
-     const burst=stages[course].stir(dt,rigs,gl.domElement.height)
-     if(burst&&now>popAt){popAt=now+55;sound.item?.('pop',min(.5,.22+burst*.06),0,1.7+Math.random()*.9);rumble.pulse?.(.05,.22,.05)}
+     const {pops=0,crunch=0}=stages[course].stir(dt,rigs,gl.domElement.height)??{}
+     if(pops&&now>popAt){popAt=now+55;sound.item?.('pop',min(.5,.22+pops*.06),0,1.7+Math.random()*.9);rumble.pulse?.(.05,.22,.05)}
+     if(crunch&&now>crunchAt){crunchAt=now+70;sound.knock('cereal',min(3,.8+crunch*.3),1);rumble.pulse?.(.03,.12,.04)}
    }
    const fx=stages[course].effects??=tireEffects(scene,course)
    fx(dt,car.fly||course===2&&stunts.riding?null:car,sim,gl.domElement.height)
@@ -2443,7 +2446,7 @@ function frame(now){
  // A course that is loading has to be drawn, so it goes first.
  if(builder.on&&!arrival)builder.render(dt)
  else{
-   const settle=arrival&&showAll(scene,[...trials.samples(),...farSamples(scene,quality.ground)])
+   const settle=arrival&&showAll(scene,[...trials.samples(),...bundleSamples(),...farSamples(scene,quality.ground)])
    drawCourse()
    if(arrival){settle();arrival.frames++}
  }
@@ -2472,7 +2475,7 @@ performance.measure('rc.shaders','shader-start')
 // The whole course once, still covered. Otherwise each part would go to the
 // graphics chip when it first comes into view, which jerks at speed.
 {
- const settle=showAll(scene,[...trials.samples(),...farSamples(scene,quality.ground)])
+ const settle=showAll(scene,[...trials.samples(),...bundleSamples(),...farSamples(scene,quality.ground)])
  drawCourse();settle()
 }
 gl.info.autoReset=false

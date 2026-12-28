@@ -506,6 +506,8 @@ function landmarks({kit,place,timber,board,log,bark,earth,sand,moving}){
      }
    }
    for(let u=-w/2;u<=w/2;u+=3)claim(...at(u,3.2*rows/2),3.2*rows/2)
+   // Where paper is thrown from on the last lap (raceitems.js).
+   {const [x,z]=at(0,1);(scene.userData.stands??=[]).push({x,y:y0+base+2.4,z,w,yaw})}
  }
  stands(-46,1,30);stands(26,1,30);stands(470,1,24,3,.6);stands(340,-1,12,2,1.4);stands(118,1,14,2,1);stands(236,-1,12,2,1);stands(560,1,14,2,1)
  // They hop when somebody comes past.
