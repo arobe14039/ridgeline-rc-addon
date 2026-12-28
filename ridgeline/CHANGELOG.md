@@ -1,10 +1,17 @@
 # Changelog
 
-## 1.240.0
+## 1.241.0
 
 **Red Rock Canyon Run: no speed pads in the shortcut.**
 
 - The Stamp Mill tunnel has no boost pads any more. Its loose ore no longer slows you down either: it is short, and the iron stamps are the risk.
+
+## 1.240.0
+
+**Two new offroad trials on Red Rock Pass**, both in Geyser Basin, with times, ghosts, leaderboards and medals.
+
+- **Black Gold** (Hard) circles a red rock in the oil field: over pump plates, rolling oil drums, a nodding pump beam, loose sheets of roofing tin, offset pipes and a steel ladder, then a jump.
+- **Boiling Point** (Extreme) climbs in an S past the geysers, on bands of mineral stone: tippy stones, slabs of crust that sink into a hot pool, small craters, a stone that a geyser lifts, and a jump from the top.
 
 ## 1.239.0
 
