@@ -1,5 +1,46 @@
 # Changelog
 
+## 1.197.0
+
+**The Playroom: the last glass boxes are gone**
+
+- Vehicles fit under the raised race track wherever there is room for them. Before, the air below it was a wall.
+- The skateboard is new: a deck of seven layers with softly bent ends, real trucks and round wheels. You can drive around its rounded nose and tail.
+- The little houses on the rug have proper roofs of overlapping boards, with a ridge and a chimney, and you can land on them.
+- Crayons have a paper sleeve and a worn tip.
+- The bear on the bed, the headboard, the marble run and the board of the floor piano now stop you exactly where you see them.
+- The open slot behind the drawers in the corner of the room is closed, and knobs, jars and plant pots are properly round.
+
+## 1.196.2
+
+- Groundwork for larger maps: a map can have a second time trial track with its own best times and ghosts, and more than three offroad trials. Saved times are kept.
+
+## 1.196.1
+
+**Getting ready for larger maps.** Nothing changes in the game yet.
+
+- The map can be drawn for a course that reaches further to one side than to the other.
+- Course edges can be uneven, and a course can have solid walls inside with gaps to drive through.
+
+## 1.196.0
+
+**Livelier vehicles everywhere**
+
+- The body movement from races is now in free roam, time trials and offroad trials too. Vehicles lean out of bends, squat when you accelerate, dive when you brake and dip once on a landing, and the antenna whips along. Other players' vehicles do the same.
+- Slow rock crawling stays calm, and the wheels stay where they are on the ground.
+- It only changes how vehicles look, not how they drive. The power slide stays in races.
+
+## 1.195.0
+
+**Races: a longer climb to top speed, and parts you can feel.**
+
+- Cars and trucks take about 1.65 seconds to get close to top speed in races. Cars took about 1.2 before and trucks less than one. Top speed is the same.
+- Cars and trucks now climb alike, so nobody wins the start by the car they picked.
+- Launch parts matter: each point gives 10% more pull, not 1%, and makes every boost last 8% longer.
+- Grip parts matter: each point turns 4% tighter and charges drifts 4% faster.
+- Speed parts stay at 1% a point, which is worth about as much on the track. No build is ahead of another.
+- Boosts, rocket starts and speed strips are as quick as before.
+
 ## 1.194.0
 
 - Offroad trials, on every map: you can drive under logs, pencils and bowls that lie on boards. Before, an invisible wall reached down from them to the floor.

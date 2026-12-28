@@ -69,7 +69,7 @@ In a race the trucks are geared up to the pace of the race cars, so pick whichev
 - Keyboard: left and right change reel, up and down turn it. **Enter** or **Space** locks the car in, **R** picks parts at random and **Esc** goes back to the cars. In split screen on one keyboard, P1 uses W, A, S, D and Space, P2 the arrow keys and Enter.
 - Controller: the left stick or D-pad does the same, the right stick turns the car. **A** locks it in, **Y** picks at random and **B** goes back.
 
-Cars, trucks and the KDX200 have parts of their own, six for each reel with the factory ones. Everyone in the race sees them on your car. A part is neutral or trades one percentage point between Speed, Launch and Grip, so no build is ahead of another. The readout shows the total. Color is for looks only, and **My paint** keeps the finish from your garage. Wheels, body kits, motors and setups from the garage stay in free roam.
+Cars, trucks and the KDX200 have parts of their own, six for each reel with the factory ones. Everyone in the race sees them on your car. A part is neutral or trades one point between Speed, Launch and Grip. A point of Speed is 1% more top speed. A point of Launch is 10% more pull and makes every boost last 8% longer. A point of Grip turns 4% tighter and charges drifts 4% faster. They are weighed against each other, so no build is ahead of another. The readout shows the total. Color is for looks only, and **My paint** keeps the finish from your garage. Wheels, body kits, motors and setups from the garage stay in free roam.
 
 Press **Lock it in**, then **Ready**. **Change parts** in the lobby opens the builder again. The host can use **Start now** once every driver has locked in a car. Someone who has not picked one for 45 seconds is marked **Away?** and no longer holds up the start: they race in a factory car. Changing cups resets everyone's choices. The build lasts for the cup, and your last build of each vehicle is remembered on that device.
 
@@ -301,6 +301,10 @@ The [Axial SCX30 K10](https://www.axialadventure.com/product/axial-1-30-scx30-ch
 Every land vehicle drifts. Turn and tap **Space**, **Xbox A** or **Drift**, then keep the throttle and the steering on to hold the slide. More steering holds a wider angle. Lift off, straighten or countersteer to regain grip. Braking in a straight line stops the vehicle.
 
 Trucks, Jeeps and the ATV drift in 4H once they are rolling. In 4L, at a crawl and on steep faces the same button only brakes, and the touch **Drift** button is hidden in 4L.
+
+## Body movement
+
+Cars, trucks and the ATV lean out of bends, squat when you accelerate, dive when you brake and dip on landings, and the antenna whips along. The dirt bike leans by itself and only squats, dives and dips. This is for looks: it changes nothing about how a vehicle drives, and at a crawl it stays calm.
 
 ## Trucks in 4H and 4L
 

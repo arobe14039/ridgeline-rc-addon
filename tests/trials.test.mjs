@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {inRange} from '../ridgeline/app/challenge.js'
-import {events,circuits,Lap,crossing,pack,saveBest,loadBest,loadFastest,outdated,ghostAt,clock,gap,RATE} from '../ridgeline/app/trials.js'
+import {events,circuits,tours,scaleOf,unpack,Lap,crossing,pack,saveBest,loadBest,loadFastest,outdated,ghostAt,clock,gap,RATE} from '../ridgeline/app/trials.js'
 import {Crawler,STEP} from '../ridgeline/app/physics.js'
 import {summit,racer} from '../ridgeline/app/models.js'
 import {tune,clean,counts,isWild} from '../ridgeline/app/tuning.js'
@@ -172,4 +172,15 @@ test('a time from an older layout is not a best time, but is still told about',(
  assert.ok(saveBest(store,'',e.id,'apex',run));assert.equal(outdated(store,'',e.id,'apex'),null)
  const [[key,text]]=[...store.data];store.setItem(key,text.replace(String(e.version),'1'))
  assert.equal(loadBest(store,'',e.id,'apex'),null);assert.equal(outdated(store,'',e.id,'apex'),50);assert.equal(outdated(store,'',e.id,'other'),null)
+})
+
+test('second circuits have names of their own and ghosts reach the far end of a large map',()=>{
+ for(const e of tours){
+   assert.equal(typeof e.id,'string');assert.ok(events.includes(e)&&circuits[e.course]!==e)
+   assert.ok(e.gates.length>5&&e.path.every(p=>Math.abs(p.x)<405&&Math.abs(p.z)<405),e.id)
+ }
+ const row=[-390.37,3.21,288.04,0,0,0,1,.5,.3,.3,.3,.3],far={path:[{x:-214,z:0}]},near={path:[{x:20,z:-90}]}
+ const copy=unpack(pack([row,row],scaleOf(far)),scaleOf(far))[1]
+ row.forEach((v,i)=>assert.ok(Math.abs(v-copy[i])<.007))
+ assert.equal(scaleOf(near),scaleOf(events.find(e=>e.id===1)),'old ghosts stay readable')
 })
