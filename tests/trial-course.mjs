@@ -7,7 +7,7 @@ import {vehicles} from '../ridgeline/app/models.js'
 import {tune} from '../ridgeline/app/tuning.js'
 import {byCourse} from '../ridgeline/app/stages.js'
 import {solids} from '../ridgeline/app/props.js'
-import {follow,run} from './trial-driver.mjs'
+import {follow,run,leg} from './trial-driver.mjs'
 const {hypot}=Math
 export function trialCourse(course,height,inside){
  const trials=events.filter(e=>e.offroad&&e.course===course),drivers=vehicles.filter(m=>eligible(trials[0],m.body)).map(m=>tune(m,[]))
@@ -22,6 +22,10 @@ export function trialCourse(course,height,inside){
        assert.equal(r.splits.length,event.gates.length-2)
        assert.notEqual(medalOf(event,{time:1,faults:0}),medalOf(event,r),'platinum needs more than a careful run')
      }
+   })
+   test(event.name+' lets every vehicle carry on from each checkpoint',()=>{
+     const traps=drivers.flatMap(model=>event.gates.slice(0,-1).flatMap((g,i)=>leg(event,model,height,i,[1,.85,1.2])?[]:[model.id+' after checkpoint '+i]))
+     assert.deepEqual(traps,[])
    })
    test(event.name+' is not beaten by creeping',()=>{
      const model=drivers.find(m=>m.id==='scx30-k10')

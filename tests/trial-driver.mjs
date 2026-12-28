@@ -3,7 +3,7 @@
 import {Vector3 as V} from '../ridgeline/app/node_modules/three/build/three.module.js'
 import {STEP} from '../ridgeline/app/physics.js'
 import {driverOf} from '../ridgeline/app/motorbike.js'
-import {Lap,Watch} from '../ridgeline/app/trials.js'
+import {Lap,Watch,restart} from '../ridgeline/app/trials.js'
 import {byCourse} from '../ridgeline/app/stages.js'
 import {solids,solidField} from '../ridgeline/app/props.js'
 import {bumpProps} from '../ridgeline/app/tabletop.js'
@@ -37,7 +37,7 @@ const posts=[]
 export function run(event,model,height,{control,spy,paces=PACES,limit=600,patience=18}={}){
  const kit=byCourse[event.course],lap=new Lap(event,STEP),watch=new Watch(event),field=posts[event.course]??=solidField(solids(event.course,height)),car=new (driverOf(model))(height,model)
  let placed=true
- const place=i=>{const g=event.gates[i];kit.reset(event.id,g.at);car.reset(g.x,g.z,atan2(-g.dx,-g.dz));car.v.set(0,0,0);lap.jump();watch.from(i);placed=true}
+ const place=i=>{const g=restart(event,i);kit.reset(event.id,event.gates[i].at);car.reset(g.x,g.z,g.a);car.v.set(0,0,0);lap.jump();watch.from(i);placed=true}
  place(0);lap.begin(0,car)
  let tries=0,since=0,next=1
  const reasons={}
@@ -59,4 +59,21 @@ export function run(event,model,height,{control,spy,paces=PACES,limit=600,patien
    }
  }
  return {done:false,gate:lap.next-1,why:'time',faults:lap.faults,reasons}
+}
+// From a standstill at checkpoint i, as after a fault: whether one of these
+// speeds takes the vehicle to the next checkpoint.
+export function leg(event,model,height,i,speeds){
+ const kit=byCourse[event.course],watch=new Watch(event),car=new (driverOf(model))(height,model),g=restart(event,i)
+ return speeds.some(k=>{
+   kit.reset(event.id,event.gates[i].at);car.reset(g.x,g.z,g.a);car.v.set(0,0,0);watch.from(i)
+   for(let t=0;t<25;t+=STEP){
+     const c=follow(car,event.path,watch.at,k)
+     car.step(c.gas,c.steer,false,false,undefined,c.pitch,0)
+     if(event.course===1)bumpProps(car);else if(event.course===2)guard(car,STEP);else if(event.course===4)wade(car,STEP)
+     kit.move([car],STEP)
+     if(watch.step(car,i+1,STEP))return false
+     if(watch.at>=event.gates[i+1].at-2)return true
+   }
+   return false
+ })
 }
