@@ -8,6 +8,7 @@ import {yardSounds,yardSteps,yardExtent,yardCells,relief,stackAt,soil,lap,laneHa
 import {tireHump} from './tirehump.js'
 import {tiles} from './world.js'
 import {noise,rich,density} from './weather.js'
+import {coat,muck,muckAt,pickUp} from './muck.js'
 import {picture as load} from './pictures.js'
 import {evening,festoon,halos} from './evening.js'
 import {grain,photo,SOFT} from './surface.js'
@@ -17,36 +18,6 @@ import {dressTrials} from './stagescape.js'
 import {byCourse} from './stages.js'
 const {sin,cos,PI,abs,max,min,hypot,sqrt,round,exp}=Math,whole=Math.floor
 const clock={value:0},press={value:new T.Vector3(0,-99,0)}
-
-// ---- Mud on the paint --------------------------------------------------------------
-// Builds up from the sills as the truck wades, and washes off in the pool.
-const muck={value:0},muckAt={value:new T.Vector3()},coated=new WeakSet()
-export function washTruck(){muck.value=0}
-function coat(rig){
- rig.p.traverse(o=>{
-   const m=o.material
-   if(!o.isMesh||!m?.isMeshStandardMaterial||m.transparent||coated.has(m))return
-   coated.add(m)
-   const before=m.onBeforeCompile,key=m.customProgramCacheKey()
-   m.onBeforeCompile=(s,gl)=>{
-     before.call(m,s,gl)
-     Object.assign(s.uniforms,{muck,muckAt,muckNoise:noise})
-     s.vertexShader='varying vec3 muckLocal;varying float muckHigh;uniform vec3 muckAt;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
-       muckLocal=position;muckHigh=(modelMatrix*vec4(position,1.)).y-muckAt.y;`)
-     s.fragmentShader='varying vec3 muckLocal;varying float muckHigh;uniform float muck;uniform sampler2D muckNoise;float muckCover=0.;\n'+s.fragmentShader
-       .replace('#include <color_fragment>',`#include <color_fragment>
-       float muckSpot=texture2D(muckNoise,muckLocal.xz*.31+muckLocal.y*.23).r*.6+texture2D(muckNoise,muckLocal.zy*1.3+.4).r*.4;
-       muckCover=smoothstep(.0,.16,muck*1.25-.8*smoothstep(-.5,.9,muckHigh)-(1.-muckSpot)*.75+.04*muck)*step(.01,muck);
-       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.105,.058,.028)*(.7+.7*muckSpot),muckCover*.94);`)
-       .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-       roughnessFactor=mix(roughnessFactor,.5+.4*muckSpot,muckCover);`)
-       .replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
-       metalnessFactor*=1.-muckCover;`)
-   }
-   m.customProgramCacheKey=()=>key+'muck'
-   m.needsUpdate=true
- })
-}
 
 // ---- The course ------------------------------------------------------------------------------
 export function* backyardSteps(props){
@@ -239,6 +210,7 @@ export function* backyardSteps(props){
  const onto=(o,g,m,v,lift=.02)=>{const p=g.attributes.position,top=v=>o.y1+(o.y2-o.y1)*(.5-v/o.d);for(let i=0;i<p.count;i++){const z=p.getZ(i)+v;p.setXYZ(i,p.getX(i),p.getY(i)+top(z)+lift,z)}g.computeVertexNormals();add(g,m,o.x,0,o.z,0,o.a)}
  const strip=(o,v,wide=.62,long=o.w+.08)=>onto(o,new T.BoxGeometry(long,.03,wide).rotateY((rand()-.5)*.05),tape,v,.012)
  for(const o of pieces){
+   if(o.look==='lane')continue
    if(o.look==='card'||o.look==='ply'&&o.y1!==o.y2){
      if(o.y1!==o.y2){strip(o,o.d/2-.32);strip(o,.5-o.d/2);if(o.look==='ply')strip(o,o.d*.12)}
      else {onto(o,new T.BoxGeometry(.6,.03,o.d+.06),tape,0,.012);for(const e of [-1,1]){const [x,z]=[o.x+sin(o.a)*e*(o.d/2+.015),o.z+cos(o.a)*e*(o.d/2+.015)];box(tape,x,o.y1-.3,z,.6,.6,.03,0,0,o.a)}}
@@ -247,6 +219,7 @@ export function* backyardSteps(props){
    }
  }
  for(const o of pieces){
+   if(o.look==='lane')continue
    const m=looks[o.look][o.tint%looks[o.look].length],c=cos(o.a),s=sin(o.a)
    const at=(u,v)=>[o.x+u*c+v*s,o.z-u*s+v*c]
    if(o.type==='log'){
@@ -560,7 +533,7 @@ export function* backyardSteps(props){
  }
  // rigs: [{rig, sim, own}], each with wheel mounts in the scene.
  function stir(dt,rigs,scale){
-   spit.value=scale
+   spit.value=scale;pickUp('mud')
    let changed=false
    for(const {rig,sim,own} of rigs){
      if(own&&patched--<=0){patched=90;coat(rig)}

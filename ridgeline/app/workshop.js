@@ -1,6 +1,7 @@
 import {grain} from './surface.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {cupBounds,cupPath,cookies,waffles,arches,dishes,fruit,bowls,jars,towers,pins,highRoad} from './tabletop.js'
+import {noise} from './weather.js'
 import {poles} from './props.js'
 import {stock} from './pantry.js'
 const {sin,cos,PI,max,min,hypot}=Math
@@ -30,6 +31,21 @@ export function furnish({ground,lamplit,shadow,part,endPart,scene,patches,box,ma
    for(let i=0;i<w;i+=3){c.fillRect(i,0,1,h);c.fillRect(0,i,w,1)}
  })
  cloth.repeat.set(2,6)
+ // Wind ripples drawn on the flour: short strokes that taper off, crisp from
+ // close by and from above. They thin out where they would shimmer.
+ function ripples(m){
+   m.onBeforeCompile=s=>{
+     s.uniforms.rippleNoise=noise
+     s.vertexShader='varying vec3 ripplePos;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nripplePos=(modelMatrix*vec4(position,1.)).xyz;')
+     s.fragmentShader='uniform sampler2D rippleNoise;varying vec3 ripplePos;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+      vec2 q=ripplePos.xz;float bend=textureLod(rippleNoise,q*.021,3.5).r,patches=textureLod(rippleNoise,q*.034+.4,3.).r;
+      float wave=q.x*.34+q.y*.86+bend*5.5+ripplePos.y*.55,wide=fwidth(wave);
+      float line=abs(fract(wave)-.5),thick=.13*smoothstep(.46,.66,patches);
+      float stroke=(1.-smoothstep(thick,thick+max(.035,wide*1.2),line))*step(.002,thick)*(1.-smoothstep(.16,.42,wide));
+      diffuseColor.rgb*=1.-stroke*vec3(.15,.18,.06);`)
+   }
+   m.customProgramCacheKey=()=>'ripples';return m
+ }
  // Flour: hollows turn violet, crests warm, and somebody has driven here before.
  function dusted(g,data,cols,rows){
    const color=new Float32Array(data.length),far=9,y=(i,j)=>data[(max(0,min(rows-1,j))*cols+max(0,min(cols-1,i)))*3+1],smooth=v=>{v=max(0,min(1,v));return v*v*(3-2*v)}
@@ -41,11 +57,15 @@ export function furnish({ground,lamplit,shadow,part,endPart,scene,patches,box,ma
        for(let j=Math.floor(v)-1;j<v+2;j++)for(let i=Math.floor(u)-1;i<u+2;i++)if(i>=0&&j>=0&&i<cols&&j<rows)marks[j*cols+i]=max(marks[j*cols+i],1-smooth(hypot(i-u,j-v)/1.7))
      }
    }
+   // Two flat tones with a soft edge between them, as if laid on with a brush,
+   // and thin bright crests: one smooth ramp looks out of focus from above.
+   const ring=(i,j,far)=>{let sum=0;for(let k=0;k<8;k++)sum+=y(i+Math.round(far*cos(k*PI/4)),j+Math.round(far*sin(k*PI/4)))/8;return sum-y(i,j)}
+   const step=(v,at,soft)=>smooth((v-at)/soft+.5)
    for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
-     let around=0
-     for(let k=0;k<8;k++)around+=y(i+Math.round(far*cos(k*PI/4)),j+Math.round(far*sin(k*PI/4)))/8
-     const k=j*cols+i,low=smooth((around-y(i,j)+.12)/.75),shade=min(1,low*.75+marks[k]*.6)
-     color.set([1-.30*shade,.965-.36*shade,.9-.12*shade],k*3)
+     const k=j*cols+i,wide=ring(i,j,far),near=ring(i,j,3)
+     const low=step(wide,.07,.06)*.45+step(wide,.27,.08)*.4,crest=step(-near,.022,.014)*(1-low)
+     const shade=min(1,low+step(marks[k],.45,.5)*.5)
+     color.set([1-.30*shade+.05*crest,.955-.35*shade+.05*crest,.875-.10*shade+.08*crest],k*3)
    }
    g.setAttribute('color',new T.BufferAttribute(color,3))
  }
@@ -100,7 +120,7 @@ export function furnish({ground,lamplit,shadow,part,endPart,scene,patches,box,ma
  })
  race.flipY=false;race.anisotropy=8
  const road=lamplit(grain(mat(0xffffff,{map:race,roughness:.8,alphaTest:.5}),{scale:4.6,tone:.1,bump:.016,gloss:.2,vary:true}))
- const surfaces=[mat(0xfff5e5,{map:speckle,bumpMap:speckle,bumpScale:.02,roughness:.97,vertexColors:true}),road,
+ const surfaces=[ripples(mat(0xfff5e5,{map:speckle,bumpMap:speckle,bumpScale:.02,roughness:.97,vertexColors:true})),road,
    mat(0xffffff,{map:cloth,bumpMap:cloth,bumpScale:.048})]
  patches.forEach(({x,z,w,d,cols,rows,data},i)=>{
    const g=new T.PlaneGeometry(w,d,cols,rows)

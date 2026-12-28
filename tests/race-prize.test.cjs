@@ -17,6 +17,10 @@ const hearAll=racing.receive;let lastHeard=null
 racing.receive=(m,...rest)=>{lastHeard=m;if(!window.ended)hearAll(m,...rest)}
 window.end=()=>{window.ended=true;const m=structuredClone(lastHeard);m.phase='final';m.clock=50000
  m.drivers.forEach((d,i)=>Object.assign(d,{place:i+1,time:80+i,gain:9-i,points:40-i*4,places:[i+1,i+1],ready:false}));hearAll(m,id,.05,true)}
+// The second race: the last of the cup so far wins it, so the rows change places.
+window.between=()=>{window.ended=true;const m=structuredClone(lastHeard),n=m.drivers.length;m.phase='results';m.round=1;m.clock=50000
+ m.drivers.forEach((d,i)=>Object.assign(d,{place:i+1,time:80+i,gain:20-2*i,points:20-2*i+i,places:[n-i,i+1],ready:false}));hearAll(m,id,.05,true)}
+window.rows=()=>[...document.querySelectorAll('.tally li')].map(l=>({name:l.querySelector('b').firstChild.textContent,rank:l.querySelector('i').textContent,points:l.querySelector('em').textContent,move:l.querySelector('.rmove').textContent,at:l.getBoundingClientRect().top}))
 window.back=()=>{const m=structuredClone(lastHeard);m.phase='lobby';m.clock=null;m.drivers=m.drivers.filter(d=>d.id===id);hearAll(m,id,.05,true)}
 window.tick=(n=1)=>{for(let i=0;i<n;i++)frame(last+1000/60)}
 window.look=()=>({on:podium.on,live:racing.live,prize:racing.prize?.best,me:id,eye:cam.position.toArray(),
@@ -32,6 +36,16 @@ setInterval(()=>tick(),30)`
    if(!cup)await page.evaluate(()=>document.querySelector('#builder .bgo').click())
    await page.waitForSelector('[data-key=go]');await page.evaluate(()=>document.querySelector('[data-key=go]').click())
    await page.waitForFunction(()=>look().live&&look().cars.length>3)
+   // Between two races the points count up and the rows overtake each other.
+   await page.evaluate(()=>between())
+   const early=await page.evaluate(()=>rows()),n=early.length
+   assert.equal(early[0].rank,String(n));assert.equal(early[0].points,'0 points')
+   assert.ok(early[0].at>early[n-1].at,'the winner of this race starts at the bottom')
+   await page.waitForFunction(()=>rows()[0].points==='20 points'&&document.querySelector('.tally li').style.transform==='')
+   const late=await page.evaluate(()=>rows())
+   assert.deepEqual(late.map(r=>r.rank),late.map((_,i)=>String(i+1)));assert.equal(late[0].move,'▲'+(n-1));assert.equal(late[n-1].move,'▼'+(n-1))
+   assert.ok(late.every((r,i)=>!i||r.at>late[i-1].at))
+   if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'/results'+cup+'.png'})
    await page.evaluate(()=>{end();tick(240)})
    const s=await page.evaluate(()=>look())
    assert.ok(s.on);assert.equal(s.prize.length,3)

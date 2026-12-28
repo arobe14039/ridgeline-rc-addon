@@ -8,7 +8,7 @@ const quickest=createPing()
 let epoch=0,networkLead=0,truth=0,told=-1
 import {landmarks} from './landmarkscape.js'
 import {springGap} from './landmarks.js'
-import {stations,labRegion,labChart,Recorder} from './lab.js'
+import {stations,labHeight,labSlabs,labRegion,labChart,Recorder} from './lab.js'
 import {buildLab} from './labscape.js'
 import {blocked,createCrane} from './camera.js'
 const recorder=new Recorder()
@@ -17,14 +17,15 @@ import {diagnostics,routes as benchmarks} from './metrics.js'
 import {driver as testDriver} from './benchmark.js'
 import {guest,localPlayers,keyName,shortcut} from './split.js'
 import {createRescue} from './rescue.js'
-import {solids,solidField,fence,edges as borders} from './props.js'
+import {solids,solidField,border,edges as borders} from './props.js'
 import {createDebris,lens} from './debris.js'
 import {diffNames} from './drivetrain.js'
 import {createSound} from './audio.js'
 import {createRumble} from './rumble.js'
 import {buildKitchen} from './kitchen.js'
 import {playroomSteps} from './bedroom.js'
-import {backyardSteps,washTruck} from './backyard.js'
+import {backyardSteps} from './backyard.js'
+import {washTruck} from './muck.js'
 import {yardPlaces,yardRegion,offYard,yardExtent,yardChart,scrambleLine,wade,yardSlabs} from './yard.js'
 import {debris as looseThings} from './props.js'
 import {items} from './shared.js'
@@ -38,7 +39,7 @@ import {worldSteps,tiles,places as rockPlaces,region as rockRegion,wash,extent a
 import {createWeather,mesaGeometry,sandstone,grassMaterial} from './weather.js'
 import {dressDesert,desertLife,realStones,stoneMaterial,tuftGeometry} from './desert.js'
 import {outpost} from './outpost.js'
-import {plan as planDesert} from './wild.js'
+import {plan as planDesert,wildSounds} from './wild.js'
 import {rallyGap,rallyHalf,rallyLine,rallyStart} from './rally.js'
 import {buildRally} from './rallyscape.js'
 import {buildVehicle,fitVehicle,pose,contactShadows} from './vehicle.js'
@@ -67,6 +68,7 @@ import {createKart} from './kart.js'
 import {createPodium} from './podium.js'
 import {events,eligible,clock,medalOf} from './trials.js'
 import {createApplause} from './applause.js'
+import {createTreasure} from './treasurescape.js'
 import {byCourse} from './stages.js'
 import {dressTrials} from './stagescape.js'
 import {createTouchWheel,createPedals} from './touch.js'
@@ -364,12 +366,12 @@ function stoneItems(){
 let fixed=null,debris=null,visit=0,propsReady=null
 function loadProps(index){
  // The ground below any deck. The decks themselves are slabs.
- const ground=index===2?(x,z)=>stages[2].solid(x,z,1.5,-Infinity):index===1?(x,z)=>offTable(x,z)?-30:kitchen.solid(x,z,-Infinity):index?stages[index].floor??stages[index].solid:rockFloor
+ const ground=index===2?(x,z)=>stages[2].solid(x,z,1.5,-Infinity):index===1?(x,z)=>offTable(x,z)?-30:kitchen.solid(x,z,-Infinity):index===3?(x,z)=>labHeight(x,z,-Infinity,0):index?stages[index].floor??stages[index].solid:rockFloor
  const posts=solids(index,index===2?(x,z)=>stages[2].solid(x,z,-1):ground,index?[]:cacti)
  fixed=solidField(posts)
  debris?.reset();debris?.dispose();debris=null
  const turn=++visit
- propsReady=createDebris(index?stages[index].props??[]:[...stoneItems(),...rally.props],{ground,posts,slabs:[[],kitchenSlabs,playSlabs,[],yardSlabs][index]??[]}).then(next=>{
+ propsReady=createDebris(index?stages[index].props??[]:[...stoneItems(),...rally.props],{ground,posts,slabs:[[],kitchenSlabs,playSlabs,labSlabs,yardSlabs][index]??[]}).then(next=>{
    if(turn!==visit){next.dispose();return}
    debris=next
    if(settled?.revision===revision)next.place(settled.rows)
@@ -715,12 +717,14 @@ function startTrial(event=trials.event){
 const earned=event=>{const best=trials.best(event.id,sim.model.id);return best&&medalOf(event,best)}
 const eventName=event=>event.name+(event.offroad||event.ring?'':' time trial')
 const challenge=createChallenge(guest),pins=createPins(new V()),driverTags=createDrivers(new V())
+const treasure=createTreasure({sound,pulse:rumble.pulse,notify:text=>rescue.notify(text),ground:(x,z,y)=>terrainHeight(x,z,y)})
 // Ghost traffic, start-line prompts and pins for the course on screen.
 let boardsReady=null
 function openCourse(){
  if(run)return
  boardsReady=times.load(course)
  trials.roam(course,scene,terrainHeight)
+ treasure.open(course,scene,terrainHeight)
  challenge.set(events.filter(e=>e.course===course).map(event=>({...event.gates[0],title:eventName(event),
    accept:()=>startTrial(event),open:()=>eligible(event,sim.model.body)&&!sim.air,
    board:()=>times.board(event.id),
@@ -832,11 +836,12 @@ function moveProps(dt){
  const movers=race&&racing.watching!==null?[]:[Object.assign(self,{id:'self',own:true,model:sim.model,p:sim.p,q:sim.q,yaw:sim.yaw,v:sim.v,omega:sim.omega})]
  if(!joining)for(const [uid,o] of others)if(o.proxy)movers.push({id:uid,model:o.proxy.model,p:o.proxy.p,q:o.proxy.q,yaw:o.proxy.yaw,v:o.proxy.v,omega:o.proxy.omega})
  trials.bend(movers,dt)
+ stages[course]?.touch?.(dt,movers,answer)
  if(!debris)return
  const pace=hypot(sim.v.x,sim.v.z)
  const hit=debris.update(dt,[...movers,...rescue.toys,...stages[course]?.movers??[]])
  struck=max(struck,hit)
- stages[course]?.play?.(dt,debris,sim.p,(best,far)=>{rescue.notify('Goal! '+far+(best?', your longest yet':''));sound.item?.(best?'win':'done',.8);rumble.pulse?.(.5,.6,.25)})
+ stages[course]?.play?.(dt,debris,sim.p,(text,best)=>{rescue.notify(text);sound.item?.(best?'win':'done',.8);rumble.pulse?.(.5,.6,.25)})
  for(const {kind,power,p} of debris.knocks.splice(0)){
    rumble.knock(power,p.distanceTo(sim.p))
    // Left and right as the camera sees it.
@@ -851,7 +856,12 @@ function moveProps(dt){
  }
 }
 const self={}
-// Cars that were just recovered in a race do not collide.
+// What a course can do when somebody drives over something that answers.
+const answer={
+ key(key,loud,at){sound.pling?.(key,loud*max(0,1-hypot(sim.p.x-at.x,sim.p.z-at.z)/90)**1.5)},
+ notify(text,at){if(hypot(sim.p.x-at.x,sim.p.z-at.z)<45)rescue.notify(text)},
+ cheer(at){if(hypot(sim.p.x-at.x,sim.p.z-at.z)<45)rumble.pulse?.(.4,.5,.25)}
+}
 const passes=o=>race&&(racing.phantom||o.fresh>performance.now()||things.mighty(id)||things.mighty(o.uid))
 let propTick=0
 // Hardest hit of this frame against something upright, for the sound of it.
@@ -968,6 +978,7 @@ function restore(keys){
    teleport(slot)
  })
  times.renew()
+ treasure.load()
 }
 // The home screen: the way to the shop, and the courses for a new lobby.
 function lockCourses(){
@@ -1314,7 +1325,7 @@ function startPoints(){
    const start=spot()
    teleport(start);safe.push(start)
  })
- if(course===3)return stations.map(([name,x,z])=>button(name,go(()=>freeSpot({x,z,a:0}),false)))
+ if(course===3)return stations.map(([name,x,z,,a=0])=>button(name,go(()=>freeSpot({x,z,a}),false)))
  if(course===1&&sporty())return [...cupStarts].map(([name,spot])=>button(name,go(()=>freeSpot(spot))))
  if(!course&&selection!==2)return [button('Rally start line',go(()=>freeSpot(rallyStart)))]
  if((course===4||course===1)&&selection!==2)return events.filter(e=>e.course===course&&!e.ring&&eligible(e,sim.model.body)).map(e=>button(e.name,go(()=>freeSpot(e.start))))
@@ -1728,6 +1739,16 @@ function drawMap(){
  large.fillStyle='#ffffffd0'
  for(const r of runways[course]){large.save();large.translate(360+r.x/unit,360+(r.z-mapZ)/unit);large.rotate(-r.a);large.fillRect(-RUNWAY.width/4/unit,-RUNWAY.length/2/unit,RUNWAY.width/2/unit,RUNWAY.length/unit);large.restore()}
  for(const {course:c,gates:[g]} of events)if(c===course)marker(large,360+g.x/unit,360+(g.z-mapZ)/unit,'#ff893e',5*dot)
+ for(const nut of treasure.marks){
+  const u=360+nut.x/unit,v=360+(nut.z-mapZ)/unit
+  large.beginPath()
+  if(nut.found){
+   for(const [r,way] of [[7,1],[2.8,-1]]){for(let k=0;k<6;k++)large[k?'lineTo':'moveTo'](u+r*dot*sin(k*way*PI/3),v+r*dot*cos(k*way*PI/3));large.closePath()}
+   large.lineWidth=2*dot;large.strokeStyle='#2a1c04';large.stroke();large.fillStyle='#ffc933';large.fill()
+  }else{large.arc(u,v,7*dot,0,7);large.lineWidth=2.4*dot;large.strokeStyle='#ffc933';large.setLineDash([3.4*dot,2.6*dot]);large.stroke();large.setLineDash([])}
+ }
+ $('nutCount').textContent=treasure.count+' of '+treasure.total
+ $('nutKey').hidden=!treasure.total
  vehicleArrow(large,360+x/unit,360+(z-mapZ)/unit,-a,dot)
 }
 function toggleMap(){
@@ -1828,6 +1849,7 @@ things.feel(rumble.pulse)
 let autoGas=true
 try{autoGas=localStorage.getItem(storage+'autoGas')!=='off'}catch{}
 // What the kart layer has just done: sounds, sparks and a word on the screen.
+let popAt=0   // bubble wrap
 let bumpAt=0,parade=0,sentLook='0,0,0'
 // The best three of a cup stand on the podium, and nobody else is about.
 function award(){
@@ -2197,7 +2219,7 @@ function frame(now){
      if(karting&&!things.effects.flying)kart.after(sim,STEP,{riding:stunts.riding,lost:things.effects.lost,others:slips,c:{gas,steering,airPitch,airRoll},height:terrainHeight})
    }
    if(!stunts.riding&&!lead&&!(karting&&things.effects.flying)){
-     const hit=max(fixed.bump(sim,stages[course]?.train),borders[course]&&(course===3||!car.fly)?fence(sim,...borders[course]):0,course===3||course===1&&!rescue.live?0:rescue.shove(sim,STEP))
+     const hit=max(fixed.bump(sim,stages[course]?.train),borders[course]&&(course===3||!car.fly)?border(sim,course,!!car.fly):0,course===3||course===1&&!rescue.live?0:rescue.shove(sim,STEP))
      struck=max(struck,hit)
      // A plane breaks on a post at speed and stops against it while taxiing.
      if(hit&&winged()&&!sim.wreck){if(hit>4)crash(sim);else if(!sim.air&&hit>.2)sim.pace=0}
@@ -2231,7 +2253,7 @@ function frame(now){
  }
  const physicsMs=performance.now()-stepStart
  truth=stepStart-accumulator*1000
- sound.update(sim,{low,course,dt,cam,spots:stages[course]?.spots,impact,hit:struck,loaded:rescue.loaded,attached:rescue.attached},panel.open||atlas.open||touring||!!arrival)
+ sound.update(sim,{low,course,dt,cam,spots:course?stages[course]?.spots:wildSounds,impact,hit:struck,loaded:rescue.loaded,attached:rescue.attached},panel.open||atlas.open||touring||!!arrival)
  const parked=!!arrival||panel.open||atlas.open||touring||driver.open||account.open||$('performancePanel').open||race&&(racing.staged||racing.watching!==null)
  rumble.update(dt,seatPad,parked?null:sim,{low,course,impact,hit:struck,brake,reel,loaded:rescue.loaded,attached:rescue.attached,fx:race?things.effects.left:undefined})
  if(race){
@@ -2253,6 +2275,7 @@ function frame(now){
  }
  if(driven<12&&speed>1&&!touring&&!panel.open&&(driven+=dt)>=12)document.body.classList.add('settled')
  trials.draw(sim,dt,cam,race?racing.hoops:null)
+ treasure.update(dt,sim.p,!run&&!race&&!touring&&!joining&&!home.active&&!trials.active,car.fly?.7:0)
  challenge.update(sim.p,!run&&!race&&!touring&&!joining&&!trials.active&&selection!==HELI&&!rescue.attached&&!panel.open&&!atlas.open)
  $('labHud').hidden=course!==3||car.fly||panel.open||atlas.open
  // Set, not eased: easing can never leave a position that is not a number, and
@@ -2378,7 +2401,8 @@ function frame(now){
    if(stages[course].stir){
      const rigs=car.fly?[]:[{rig:car,sim,own:true}]
      for(const o of others.values())if(!o.fly&&o.proxy)rigs.push({rig:o,sim:o.proxy})
-     stages[course].stir(dt,rigs,gl.domElement.height)
+     const burst=stages[course].stir(dt,rigs,gl.domElement.height)
+     if(burst&&now>popAt){popAt=now+55;sound.item?.('pop',min(.5,.22+burst*.06),0,1.7+Math.random()*.9);rumble.pulse?.(.05,.22,.05)}
    }
    const fx=stages[course].effects??=tireEffects(scene,course)
    fx(dt,car.fly||course===2&&stunts.riding?null:car,sim,gl.domElement.height)

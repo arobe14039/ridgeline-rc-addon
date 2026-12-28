@@ -14,6 +14,8 @@ The game checks for a new release on reconnect and while open. Unchanged texture
 
 The test floor is a giant cutting mat in an RC builder's garage. North of the runway stand three cardboard jumps, and giant paint tins, rolls of tape and nuts fill the northeast corner. They are solid.
 
+More test gear stands round the edge, each with its own start in the game menu. The **Quarter pipe** along the south edge is a bent sheet of plywood with a deck on top. The **Washboard** in the southwest has 16 rods, each thicker than the last. The **Box tunnel** in the southeast leads into a **Slalom** of seven cones. The speed board beside the braking lane shows your speed over the line and the distance you needed to stop. Cones, tires, paint pots, foam blocks and balls are loose.
+
 Start a lobby here or select **Proving Ground** as host. Open the game menu again to line up at a station. Use **4L** for the 15°, 25° and 35° grades and the diagonal steps. Use **4H** for the braking lane, jump and skidpad. On the braking lane, brake at the checkered line and read stopping distance from the five-meter marks. The center circle on the skidpad has a 13-meter radius. Distances use simulation units.
 
 The readout shows body roll, peak upward velocity in the first 0.4 seconds after landing, contact loads and slip speeds. Wheel order is left front, left rear, right front, right rear. Open **Performance test** in the game menu's **Settings** and choose **Save report** before changing stations. The lab field holds the latest 90 seconds at 20 samples per second, including suspension lengths. Recovery, moving to another station and changing vehicle restart recording.
@@ -72,7 +74,7 @@ Cars, trucks and the KDX200 have parts of their own, six for each reel with the 
 
 Press **Lock it in**, then **Ready**. **Change parts** in the lobby opens the builder again. The host can use **Start now** once every driver has locked in a car. Someone who has not picked one for 45 seconds is marked **Away?** and no longer holds up the start: they race in a factory car. Changing cups resets everyone's choices. The build lasts for the cup, and your last build of each vehicle is remembered on that device.
 
-- Finishes earn 10, 8, 6, 5, 4, 3, 2 and 1 points. The most points after the last track wins. Equal points go to the better single results. After the last race the best three stand on a podium at the start line, with the cup's standings beside it.
+- Finishes earn 10, 8, 6, 5, 4, 3, 2 and 1 points. The most points after the last track wins. Equal points go to the better single results. Between races the standings show who moved up and down. After the last race the best three stand on a podium at the start line, with the cup's standings beside it.
 - After the first track, the leader starts at the back of the grid.
 - Drive through every part of the track in order. If you miss a checkpoint, leave the road or get stuck, you are back on it within about two seconds, already rolling. **Recover** (R or B) does it at once. A car on its roof lands back on its wheels by itself.
 - The race ends 45 seconds after the first player finishes. Cars still driving are placed by distance.
@@ -181,7 +183,9 @@ Hold the button to keep a trap, a mouse or a rubber band **behind your car**. It
 
 The further behind you are, the stronger the items. The leader mostly gets things to drop or hide behind. A hit spins the car for about a second, but you keep your direction and some speed, and you cannot be hit again for a moment. Computer drivers use items too: on Easy after a while, on Medium and Hard when it pays off, and Hard drivers steer around everything on the road.
 
-The host can switch **Mystery boxes** off in the race lobby. Drift boosts, cogs and boost pads stay. Free roam and time trials never have any of this, so saved times stay fair.
+On the four race tracks something also crosses the road in two places each lap: **oranges** roll over the Kitchen Grand Prix, **robot mowers** drive over the Backyard Supercross, the wind blows **tumbleweeds** over the Red Rock Canyon Run and **tin robots** march over the Toybox Grand Prix. Yellow boards beside the road show what is coming. Whoever runs into one loses a moment and up to three cogs. Everybody sees them in the same place, and there is always a way past.
+
+The host can switch **Mystery boxes** off in the race lobby. Nothing crosses the road then either. Drift boosts, cogs and boost pads stay. Free roam and time trials never have any of this, so saved times stay fair.
 
 **In the Flight Cup** the boxes hang from balloons along the route, in rows of four. Planes get eight items: Turbo LiPo, Nitro Can, Bubble Wrap, Mega Magnet, Air Horn and Shrink Zapper, and two of their own:
 
@@ -439,6 +443,16 @@ In free roam, the fastest lap anyone has set on that circuit drives round as a g
 Your best lap in each vehicle is saved in this browser, separately for player two in split screen. If storage is full, the time is kept without its ghost. Ghosts are not stored for laps over ten minutes. A changed course layout starts a fresh record.
 
 **Red Rock Rally** is in the valley south of Red Rock Pass. Drive through the gap in the ridge behind Dry Lake, or choose **Time trial** or **Rally start line** in the Drive tab. The loop is about as long as the Kitchen Cup. Ease off before the crests in the Apex, and use the banked outside of each bend.
+
+## Golden nuts
+
+Ten golden nuts are hidden on each of the five free roam courses: Red Rock Pass, the Kitchen, the Playroom, the Proving Ground and the Backyard. Drive through one to keep it. Every nut can be reached by any truck; some take a climb, a jump or a look behind something. Aircraft can pick them up too.
+
+The game counts what you found, and the map shows it. After seven on a course the map also circles the last three. Nuts stay out of sight during time trials, offroad trials and races. What you found stays on the device, both halves of a split screen share it, and an account carries it to your other devices.
+
+## Floor piano
+
+The mat in the east of the Playroom, beside the Wall Ride, is a piano with two octaves. A wheel plays the key it rolls onto, so driving along it plays a scale. One key glows gold: roll over it, then over the next one, and you play the song on the board. Other keys may sound in between. After the last key the piano plays the whole song, and the board moves on to the next of four. Everybody in the room can play at once.
 
 ## Leaderboards and your name
 

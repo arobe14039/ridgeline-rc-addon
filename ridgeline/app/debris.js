@@ -52,19 +52,21 @@ export function bend(s,movers,dt,down=false,out){
 // How far from the lens small things thin out when they stand in front of the
 // vehicle that the camera follows. 0: nothing does.
 export const lens={value:0}
-export function seeThrough(m){
- if(!m.isMeshStandardMaterial)return m
+// `leaves`: dense plants, which open up completely and right up to the vehicle.
+export function seeThrough(m,leaves=false){
+ if(!m.isMeshStandardMaterial||m.customProgramCacheKey().startsWith('glass'))return m
  const before=Object.hasOwn(m,'onBeforeCompile')?m.onBeforeCompile:null,key=before?m.customProgramCacheKey():''
  m.onBeforeCompile=(s,gl)=>{
    before?.call(m,s,gl)
    s.uniforms.lens=lens
    s.fragmentShader='uniform float lens;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
-     if(vViewPosition.z<lens){
-       float gone=(1.-smoothstep(lens*.7,lens,vViewPosition.z))*(1.-smoothstep(.9,1.7,length(vViewPosition.xy)));
-       if(gone*.86>fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))))discard;
+     float reach=lens*${leaves?'1.55':'1.'};
+     if(vViewPosition.z<reach){
+       float gone=(1.-smoothstep(reach*${leaves?'.86':'.7'},reach,vViewPosition.z))*(1.-smoothstep(${leaves?'1.3,2.6':'.9,1.7'},length(vViewPosition.xy)));
+       if(gone*${leaves?'1.02':'.86'}>fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))))discard;
      }`)
  }
- m.customProgramCacheKey=()=>'glass'+key
+ m.customProgramCacheKey=()=>'glass'+(leaves?'leaves':'')+key
  return m
 }
 
@@ -187,7 +189,10 @@ export async function createDebris(items,{ground,posts=[],slabs=[]}){
        if(!result.IsValid())throw Error('Invalid prop ground')
        tile={bodies:[create(result.Get(),out.set(0,0,0),still,J.EMotionType_Static)]}
        result.Clear();J.destroy(cfg)
-       for(const o of posts)if(o.x>=x0&&o.x<x0+TILE&&o.z>=z0&&o.z<z0+TILE){
+       for(const o of posts){
+         // A thick post also belongs to the squares it reaches into.
+         const r=max(0,o.r-1)
+         if(o.x+r<x0||o.x-r>=x0+TILE||o.z+r<z0||o.z-r>=z0+TILE)continue
          const half=(o.y1-o.y0)/2
          tile.bodies.push(create(new J.CylinderShape(half,o.r,min(.02,o.r*.3)),out.set(o.x,o.y0+half,o.z),still,J.EMotionType_Static))
        }
