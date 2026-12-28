@@ -8,6 +8,7 @@
 - The screen no longer goes dark while you drive with a controller, where the browser allows it.
 - When the browser does not know the buttons of a controller, the game says so instead of doing nothing.
 - The keyboard shortcut for flight controls closes the map first, instead of opening the menu on top of it.
+- The medal overview grows with the text size and with large screens, like the rest of the menu.
 - A key let go in the race lobby no longer counts as held.
 
 ## 1.154.0
