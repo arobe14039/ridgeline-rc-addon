@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.160.1
+
+**The summit bells ring without stopping the game.**
+
+- Red Rock Pass: the first drive under a summit bell raised an error, the picture hung for a moment and the count never showed. It says which bell it was again.
+
 ## 1.160.0
 
 **The last lap is a party.**
