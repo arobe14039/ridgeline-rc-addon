@@ -196,6 +196,8 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
    wild.group.visible=boxed
    if(!boxed)return
    if(wild.from!==null){const t=performance.now()/1000-wild.from,off=t-wild.time;wild.time+=abs(off)>.5?off:dt+(off-dt)*ease(dt,3)}
+   // So that the scenery can warn of what is on its way.
+   if(root.parent)root.parent.userData.roam=wild.time
    for(const w of wild.list){
      const {h,o}=w,at=hazardAt(h,wild.time,w.at),far=hypot(at.x-eyes.position.x,at.z-eyes.position.z)-h.long,still=h.move==='burst'
      o.visible=(at.here||still)&&far<range*1.6
