@@ -2,6 +2,8 @@ import * as T from './node_modules/three/build/three.module.js'
 import {heightField} from './height.js'
 import {byCourse} from './stages.js'
 import {spring,springGap,camper} from './landmarks.js'
+import {plan,camp} from './wild.js'
+import {layField} from './lying.js'
 import {rallyLine,rallyRoad,rallyHalf,rallyGap,valley} from './rally.js'
 const {sin,cos,abs,max,min,hypot,floor,PI}=Math
 const smooth=T.MathUtils.smoothstep
@@ -87,6 +89,9 @@ const rake=(x,z,h)=>{for(const j of raked){const d=max(abs(x-j.x)-j.w/2,abs(z-j.
 const hollow=(x,z,h)=>{
  // The camper stands on a level patch.
  const out=max(abs(x-camper.x)-4.4,abs(z-camper.z)-7)
+ // So do the fire and what stands around it.
+ const round=hypot(x-camp.x,z-camp.z)
+ if(round<camp.level+3.4)h+=(camp.y-h)*(1-smooth(round,camp.level,camp.level+3.4))
  if(out<4)return h+(camper.y-h)*(1-smooth(out,0,4))
  if(abs(x-spring.x)>14||abs(z-spring.z)>14)return h
  const d=springGap(x,z)
@@ -171,10 +176,13 @@ export function* worldSteps(){
  // Loose sandstone relative to dry wood. The rally road is packed dirt.
  floorAt.grip=(x,z)=>abs(rallyLine(x,z))<rallyHalf?1:.96
  // `ground` is the bare desert, without the trials built over it.
- const jumps=(x,z)=>max(floorAt(x,z),onCartons(x,z));jumps.grip=floorAt.grip
+ yield
+ // Fallen trees, branches and boulders are ground as well.
+ const wild=plan(floorAt),lying=layField(wild.things,floorAt)
+ const jumps=(x,z)=>max(floorAt(x,z),onCartons(x,z),lying(x,z));jumps.grip=floorAt.grip
  const height=byCourse[0].over(jumps)
  height.ground=floorAt
- return {terrain,height}
+ return {terrain,height,wild}
 }
 
 // Shared vertex buffers, independent index ranges for frustum culling. Each tile

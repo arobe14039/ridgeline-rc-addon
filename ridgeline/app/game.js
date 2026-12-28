@@ -39,7 +39,7 @@ import {worldSteps,tiles,places as rockPlaces,region as rockRegion,wash,extent a
 import {createWeather,mesaGeometry,sandstone,grassMaterial} from './weather.js'
 import {dressDesert,desertLife,realStones,stoneMaterial,tuftGeometry} from './desert.js'
 import {outpost} from './outpost.js'
-import {plan as planDesert,wildSounds} from './wild.js'
+import {wildSounds} from './wild.js'
 import {rallyGap,rallyHalf,rallyLine,rallyStart} from './rally.js'
 import {buildRally} from './rallyscape.js'
 import {buildVehicle,fitVehicle,pose,contactShadows} from './vehicle.js'
@@ -278,7 +278,7 @@ function* desertSteps(){
  const ambient=new T.HemisphereLight(0xfff3ef,0xbf948b,1.65)
  scene.add(sun,sun.target,ambient)
  weather=createWeather(scene,sun,ambient)
- const {terrain,height}=yield* worldSteps()
+ const {terrain,height,wild}=yield* worldSteps()
  rockHeight=height;rockFloor=height.ground
  const picture=file=>scenery(file,{sharp:quality.simple?1:quality.post?4:2})
  const rockMaterial=sandstone(picture('photo-cliff.webp'),picture('photo-gravel.webp'))
@@ -338,7 +338,6 @@ function* desertSteps(){
   if(r>.175&&max(abs(x),abs(z))<99)stones.push({rock,x,y,z,r,turn:i})
   if(d>2.4&&i%7===0)tuft(x,y,z,rand)
  }
- const wild=planDesert(rockFloor)
  cacti.push(...wild.posts)
  dressDesert(scene,wild.things,details)
  {const life=desertLife(scene,rockFloor),spin=outpost(scene,rockFloor),drift=landmarks(scene,rockFloor,rockMaterial);ringBells=summitBells(scene,rockFloor);enliven=(seconds,dt,...rest)=>{life(seconds,dt,...rest);spin(seconds%3600);drift(seconds%3600,dt,sim)}}
@@ -371,7 +370,8 @@ function loadProps(index){
  // The ground below any deck. The decks themselves are slabs.
  const ground=index===2?(x,z)=>stages[2].solid(x,z,1.5,-Infinity):index===1?(x,z)=>offTable(x,z)?-30:kitchen.solid(x,z,-Infinity):index===3?(x,z)=>labHeight(x,z,-Infinity,0):index?stages[index].floor??stages[index].solid:rockFloor
  const posts=solids(index,index===2?(x,z)=>stages[2].solid(x,z,-1):ground,index?[]:cacti)
- fixed=solidField(posts)
+ // Wheels climb over the low ones: they are part of the ground.
+ fixed=solidField(posts.filter(p=>!p.low))
  debris?.reset();debris?.dispose();debris=null
  const turn=++visit
  propsReady=createDebris(index?stages[index].props??[]:[...stoneItems(),...rally.props],{ground,posts,slabs:[[],kitchenSlabs,playSlabs,labSlabs,yardSlabs][index]??[]}).then(next=>{

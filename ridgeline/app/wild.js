@@ -7,6 +7,7 @@ import {anchors} from './shared.js'
 import {beside as offTrial} from './stages.js'
 import {rallyGap,rallyHalf,rallyPosts} from './rally.js'
 import {runways,RUNWAY,flights} from './rings.js'
+import {branchPose} from './lying.js'
 const {hypot,abs,sin,cos,floor,max,min,PI}=Math
 // How much free ground lies around a spot: washes, climbs, the rally road,
 // trials, winch points, runways and the lap around camp all count.
@@ -33,7 +34,8 @@ const kinds={
  pillars:{s:[5,8.5],r:.2,h:.3,sink:.06},block:{s:[3.4,7],r:.4,h:.7,sink:.12},lump:{s:[3,5.6],r:.24,h:.48,sink:.1}
 }
 // Camp: what stands around the fire. [scan, along, across, size, turn, solid radius, height]
-export const camp={x:-20.5,z:17,turn:.5}
+// `level` is how far from the fire the sand is raked flat, at height y.
+export const camp={x:-20.5,z:17,turn:.5,y:.5,level:6}
 const gear=[
  ['fire',0,0,4.6,0,1.9,1.1],['log',.4,4.1,9,PI/2+.12,0,0],['stool',-3.8,-1.7,2.5,.7,.9,2.1],['hat',-3.8,-1.7,1.6,2.1,0,0,2.03],
  ['jerrycan',3.9,-3.1,2.5,-.5,.75,2.5],['crate',4.9,-.3,3,-1.35,1.45,1.6],['lamp',4.9,-.3,1.9,.3,0,0,1.27],['barrel',-4.6,2.9,4,1,1.25,4],
@@ -65,18 +67,34 @@ export function plan(ground){
  // Planes come in low through the rings, whatever stands below.
  const free=(x,z,r)=>taken.every(([u,v,q])=>hypot(u-x,v-z)>r+q)&&(r<1||gates.every(g=>hypot(g.x-x,g.z-z)>r*.6+4||(g.y??0)-ground(x,z)>13))
  const put=(scan,x,z,s,a,{y=ground(x,z),rx=0,rz=0,tint}={})=>things.push({scan,x,y,z,s,a,rx,rz,tint})
+ // The lowest sand under a round foot. What stands there goes down to it, so
+ // that no edge hangs in the air.
+ const foot=(x,z,r)=>{let low=ground(x,z);for(let i=0;i<16;i++)for(const q of [.5,1])low=min(low,ground(x+r*q*cos(i*PI/8),z+r*q*sin(i*PI/8)));return low}
+ // On a ridge it would sink too deep: left out.
+ const steep=(x,z,r,most)=>ground(x,z)-foot(x,z,r)>most
  // Standing on a slope, half way between upright and square to it.
  const settle=(x,z,e,k=.5)=>({rx:Math.atan((ground(x,z+e)-ground(x,z-e))/(2*e))*-k*-1,rz:Math.atan((ground(x+e,z)-ground(x-e,z))/(2*e))*k})
+ // A fallen tree lies where the sand is straight under it from end to end: the
+ // best of the spots and turns near by. Returns what it lies like.
+ const bed=(x,z,s,reach)=>{
+   let best={off:Infinity}
+   for(let i=0;i<=16;i++)for(let j=0;j<12;j++){
+     const d=i&&reach*(i>8?1:.5),u=x+d*cos(i*PI/4),v=z+d*sin(i*PI/4),a=j*PI/6,c=cos(a),k=sin(a),g=[-.45,-.3,-.15,0,.15,.3,.45].map(t=>ground(u+c*t*s,v-k*t*s))
+     const lean=(g[6]+g[5]-g[0]-g[1])/(1.5*s),y=(g[0]+g[1]+g[5]+g[6])/4,gap=g.map((h,n)=>h-y-lean*(n-3)*.15*s),off=max(...gap)-min(...gap)+abs(lean)*.4
+     if(off<best.off)best={off,x:u,z:v,a,rz:Math.atan(lean),y:y+min(...gap)}
+   }
+   return best
+ }
  {
    const c=cos(camp.turn),k=sin(camp.turn)
    for(const [scan,u,v,s,a,r,h,up=0] of gear){
      const x=camp.x+u*c+v*k,z=camp.z+v*c-u*k
-     put(scan,x,z,s,a+camp.turn,{y:ground(x,z)+up-(scan==='log'?.35:.05),tint:scan==='barrel'?0x3f918a:undefined})
+     put(scan,x,z,s,a+camp.turn,{y:(up?ground(x,z)+up:foot(x,z,r||s*.3))-(scan==='log'?.35:.05),tint:scan==='barrel'?0x3f918a:undefined})
      if(r)posts.push([x,z,r,h])
-     if(scan==='log')for(let t=-3;t<=3;t++){const w=a+camp.turn;posts.push([x+cos(w)*t*1.15,z-sin(w)*t*1.15,.62,1.5])}
+     if(scan==='log')for(let t=-3;t<=3;t++){const w=a+camp.turn;posts.push([x+cos(w)*t*1.15,z-sin(w)*t*1.15,.62,1.5,'low'])}
    }
    taken.push([camp.x,camp.z,8.5])
-   for(const [scan,x,z,s,a,r,h] of service){put(scan,x,z,s,a,{y:ground(x,z)-.05,tint:scan==='barrel'?0xd9662e:undefined});posts.push([x,z,r,h]);taken.push([x,z,r+2])}
+   for(const [scan,x,z,s,a,r,h] of service){put(scan,x,z,s,a,{y:foot(x,z,r)-.05,tint:scan==='barrel'?0xd9662e:undefined});posts.push([x,z,r,h]);taken.push([x,z,r+2])}
  }
  for(const [x,z,r,h] of [...poles,signpost,...pinwheels]){posts.push([x,z,r,h]);taken.push([x,z,1.6])}
  // The landmarks, and nothing in front of the camper's door.
@@ -94,15 +112,15 @@ export function plan(ground){
    const [name,lo,hi]=pick([['heliophila',2,2.9],['othonna',2.6,3.8],['iceplant',1.7,2.4],['succulentB',1.8,2.6],['scrubA',3.4,4.6],['gazaniaA',2.1,2.8]])
    put(name,x,z,lo+rand()*(hi-lo),rand()*7,{y:ground(x,z)-.06})
  }
- for(const [a,s] of [[-.5,8.6],[.35,6.8],[-1.5,7.4]]){const x=spring.x+cos(a)*8.6,z=spring.z+sin(a)*8.6;put('quiverB',x,z,s,a*3,{y:ground(x,z)-.03*s});posts.push([x,z,.075*s,.6*s]);taken.push([x,z,1.6])}
+ for(const [a,s] of [[-.5,8.6],[.35,6.8],[-1.5,7.4]]){const x=spring.x+cos(a)*8.6,z=spring.z+sin(a)*8.6;put('quiverB',x,z,s,a*3,{y:foot(x,z,.08*s)-.03*s});posts.push([x,z,.075*s,.6*s]);taken.push([x,z,1.6])}
  // Boulders first: they lie where rock would fall, at the foot of a slope.
  for(let i=0,n=0;i<3000&&n<78;i++){
    const [x,z]=area(),name=pick(['pillars','block','block','lump','lump']),k=kinds[name],s=k.s[0]+rand()*(k.s[1]-k.s[0]),r=k.r*s
    if(roomAt(x,z)<r+2||!free(x,z,s*.6+1.5)||slope(x,z,s*.4)>.42)continue
    const a=rand()*7
    // Left out after the dice are thrown, so that everything else keeps its place.
-   const skip=inTheWay(x,z,name==='pillars'?s*.47:r,ground(x,z)+k.h*s)
-   if(!skip)put(name,x,z,s,a,{y:ground(x,z)-k.sink*s,...settle(x,z,s*.4)})
+   const skip=inTheWay(x,z,name==='pillars'?s*.47:r,ground(x,z)+k.h*s)||steep(x,z,s*.4,s*.22)
+   if(!skip)put(name,x,z,s,a,{y:(ground(x,z)+foot(x,z,s*.4))/2-k.sink*s,...settle(x,z,s*.4)})
    // The pillars stand in a row, so they need more than one post.
    if(skip);else if(name==='pillars')for(const t of [-1,0,1])posts.push([x+cos(a)*t*s*.3,z-sin(a)*t*s*.3,.17*s,k.h*s])
    // This one is twice as long as wide.
@@ -116,9 +134,9 @@ export function plan(ground){
    const [x,z]=area(),name=rand()<.52?'quiverA':'quiverB',k=kinds[name],s=k.s[0]+rand()*(k.s[1]-k.s[0])
    if(roomAt(x,z)<(name==='quiverB'?4.5:2.4)||!free(x,z,5)||slope(x,z,1)>.38)continue
    const a=rand()*7
-   if(!inTheWay(x,z,k.r*s,ground(x,z)+k.h*s)){put(name,x,z,s,a,{y:ground(x,z)-k.sink*s});posts.push([x,z,k.r*s,k.h*s])}
+   if(!inTheWay(x,z,k.r*s,ground(x,z)+k.h*s)&&!steep(x,z,.1*s,.6)){put(name,x,z,s,a,{y:foot(x,z,.1*s)-k.sink*s});posts.push([x,z,k.r*s,k.h*s])}
    taken.push([x,z,1.4]);n++
-   for(let j=0;j<2;j++){const b=rand()*7,d=1.6+rand()*2.4,u=x+cos(b)*d,v=z+sin(b)*d;put(rand()<.5?'branch':'branchB',u,v,1.6+rand()*1.2,rand()*7,{y:ground(u,v)+.12,rx:PI/2+rand()*.3,rz:rand()*.4})}
+   for(let j=0;j<2;j++){const b=rand()*7,d=1.6+rand()*2.4,u=x+cos(b)*d,v=z+sin(b)*d;const name=rand()<.5?'branch':'branchB',s=1.6+rand()*1.2,turn=rand()*7;rand();rand();put(name,u,v,s,turn,{y:ground(u,v)+.12,rx:branchPose[0],rz:branchPose[2]})}
  }
  function bush(x,z){
    if(offWorld(x,z,9)||roomAt(x,z)<.6||slope(x,z,.6)>.75||!free(x,z,.3))return
@@ -141,19 +159,22 @@ export function plan(ground){
  for(let i=0,n=0;i<2500&&n<12;i++){
    const [x,z]=area(),s=7+rand()*4
    if(roomAt(x,z)<s*.5+1.4||!free(x,z,s*.5+1)||slope(x,z,s*.4)>.2)continue
-   const a=rand()*7;put('log',x,z,s,a,{y:ground(x,z)-.1,...settle(x,z,s*.4,.9)})
-   for(let t=-3;t<=3;t++)posts.push([x+cos(a)*t*s*.13,z-sin(a)*t*s*.13,s*.068,s*.17])
+   rand()
+   // Partly buried and no thicker than a truck can climb. Loose things meet the posts.
+   const q=s*.65,{x:u,z:v,y,a,rz}=bed(x,z,q,s*.17+1)
+   put('log',u,v,q,a,{y:y-q*.1,rz})
+   for(let t=-3;t<=3;t++)posts.push([u+cos(a)*t*q*.13,v-sin(a)*t*q*.13,q*.068,q*.17,'low'])
    taken.push([x,z,s*.5]);n++
  }
  // Gear left beside the trails: crates and a drum in the club's colors.
  for(let i=0,n=0;i<3000&&n<9;i++){
    const [x,z]=area(),a=rand()*7,c=cos(a),k=sin(a),at=(u,v)=>[x+u*c+v*k,z+v*c-u*k]
-   if(roomAt(x,z)<4.4||!free(x,z,4)||slope(x,z,2)>.16)continue
+   if(roomAt(x,z)<4.4||!free(x,z,4)||slope(x,z,2)>.16||steep(x,z,3.4,.7))continue
    const [colorA,colorB,drum]=pick([[0x7fc4bd,0xf2ddb0,0xd9662e],[0xf0a070,0x7fc4bd,0xf0e2c0],[0xf2ddb0,0xf0a070,0x3f918a]])
    const [p,q]=at(-1.3,0),[r,s]=at(1.9,.5),[u,v]=at(.4,-2.3),[g,h]=at(-.4,2.2)
-   put('crate',p,q,3,a,{tint:colorA,y:ground(p,q)-.08});put('crate',p,q,2.6,a+.35,{tint:colorB,y:ground(p,q)+1.24});posts.push([p,q,1.45,2.7])
-   put('barrel',r,s,4,a,{tint:drum,y:ground(r,s)-.05});posts.push([r,s,1.25,4])
-   put('jerrycan',u,v,2.4,a+1.2,{y:ground(u,v)-.05});posts.push([u,v,.72,2.4]);put('oldcan',g,h,.75,a,{y:ground(g,h)-.05})
+   const under=foot(p,q,1.5);put('crate',p,q,3,a,{tint:colorA,y:under-.08});put('crate',p,q,2.6,a+.35,{tint:colorB,y:under+1.24});posts.push([p,q,1.45,2.7])
+   put('barrel',r,s,4,a,{tint:drum,y:foot(r,s,1.1)-.05});posts.push([r,s,1.25,4])
+   put('jerrycan',u,v,2.4,a+1.2,{y:foot(u,v,.7)-.05});posts.push([u,v,.72,2.4]);put('oldcan',g,h,.75,a,{y:foot(g,h,.3)-.05})
    taken.push([x,z,4.5]);n++
  }
  return {things,posts}

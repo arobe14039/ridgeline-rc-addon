@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.167.0
+
+**Fallen trees and the campfire on Red Rock Pass are really there.**
+
+- Fallen trees, branches and boulders are now solid exactly as they are drawn. Wheels used to sink into them; now they climb, and a crawler can get over a fallen tree.
+- Fallen trees lie flat along the sand, a little smaller than before.
+- The sand round the campfire is level, so the ring of stones, the logs, the barrel and the rest of the camp stand on the ground.
+- Crates, barrels, cans and trees on uneven sand all over the course now go down to the ground on every side.
+
 ## 1.166.0
 
 **A camera that floats behind the car.**
