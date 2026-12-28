@@ -33,6 +33,23 @@ for(const index of wheeled)test('the '+vehicles[index].id+' drifts, charges thre
  const way=Math.atan2(-t.sim.v.x,-t.sim.v.z);assert.ok(Math.abs(Math.atan2(Math.sin(way-t.sim.yaw),Math.cos(way-t.sim.yaw)))<.15)
  t.run(3);assert.ok(t.speed()<top*1.1);t.run(1.5,{steering:-1});assert.ok(t.up>(t.sim.model.bike?.3:.6),'leans to '+t.up)
 })
+test('after a drift every car and truck goes straight as soon as the wheel is straight',()=>{
+ for(const index of wheeled.filter(i=>!vehicles[i].bike))for(const [first,then] of [[1.4,-1],[1.2,1]]){
+   const t=drive(index);t.run(5);t.run(first,{steering:1,brake:true});t.run(.5,{steering:then})
+   t.run(.6);t.turned=0;t.run(2);assert.ok(Math.abs(t.turned)<.35,vehicles[index].id+' went on turning by '+t.turned);assert.ok(Math.abs(t.sim.omega.y)<.2)
+ }
+})
+test('after big air every car dips once and stays down, but the next ramp still throws it',()=>{
+ for(const index of wheeled)for(const up of [6,10]){
+   const t=drive(index);t.run(4);const ride=t.sim.p.y;t.sim.v.y=up;let down=0
+   for(let i=0;i<500;i++){t.run(STEP);const on=t.sim.wheels.some(w=>w.load>0);if(i>90&&on)down||=i;if(down&&i>down+30){assert.ok(t.sim.p.y-ride<.12,vehicles[index].id+' hops '+(t.sim.p.y-ride))}}
+ }
+ // Down on a ramp's foot: up it goes and off.
+ const t=drive(3),hill=(x,z)=>{const d=-z-from;return d<0||d>9?0:d*.35};let from=1e9,top=0
+ t.run(4);t.sim.v.y=5;t.run(.6);from=-t.sim.p.z+8;t.sim.height=hill
+ for(let i=0;i<400;i++){t.run(STEP,{},{height:hill});top=Math.max(top,t.sim.p.y)}
+ assert.ok(top>3.4,'flies off the ramp '+top)
+})
 test('a short drift gives nothing, and the drift button never brakes',()=>{
  const t=drive(7),top=t.run(6);t.run(.4,{steering:1,brake:true});t.run(.1);assert.ok(!t.news.some(n=>n[0]==='boost'))
  assert.ok(t.run(1,{brake:true})>top*.95)

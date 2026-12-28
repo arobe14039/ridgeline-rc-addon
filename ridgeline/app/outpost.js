@@ -8,8 +8,8 @@ import {festoon} from './evening.js'
 import {windmills} from './washday.js'
 import {photo} from './surface.js'
 import {picture} from './pictures.js'
-import {cartonJumps,places} from './world.js'
-import {poles,signpost,pinwheels} from './wild.js'
+import {cartonJumps} from './world.js'
+import {poles,signpost,signBoards,pinwheels} from './wild.js'
 const {PI,atan2,hypot,min}=Math
 const TEAL='#2f7d7c',CREAM='#f3e6c6',ORANGE='#e2632c',YELLOW='#f4b92e',INK='#4a2618'
 export function outpost(scene,ground){
@@ -46,8 +46,8 @@ export function outpost(scene,ground){
  {
    const [x,z,,h]=signpost,y=ground(x,z);rod(timber,[x,y-.4,z],[x,y+h,z],.2,.17,14)
    put(new T.ConeGeometry(.27,.34,14).translate(x,y+h+.15,z),timber)
-   const looks=[[CREAM,INK],[TEAL,CREAM],[ORANGE,CREAM],[YELLOW,INK],[CREAM,TEAL],[TEAL,CREAM],[ORANGE,CREAM]],signs=places.slice(1,8),W=1024,H=128*signs.length
-   const sheet=mat(0xffffff,{roughness:.75,map:paint(W,H,(c,w)=>signs.forEach(([name],i)=>{
+   const signs=signBoards(),looks=[[CREAM,INK],[TEAL,CREAM],[ORANGE,CREAM],[YELLOW,INK],[CREAM,TEAL],[TEAL,CREAM],[ORANGE,CREAM]],W=1024,H=128*signs.length
+   const sheet=mat(0xffffff,{roughness:.75,map:paint(W,H,(c,w)=>signs.forEach(({name},i)=>{
      const [back,ink]=looks[i%looks.length],top=i*128
      c.fillStyle=back;c.fillRect(0,top,w,128)
      // Brushed on: long streaks in nearly the same tone.
@@ -55,12 +55,12 @@ export function outpost(scene,ground){
      c.fillStyle=ink;c.font='800 78px "Barlow Condensed",sans-serif';c.textBaseline='middle';c.textAlign='center';c.fillText(name.toUpperCase(),w*.47,top+68,w*.76)
    }))})
    const boards=looks.map(([c])=>mat(c,{roughness:.75}))
-   signs.forEach(([name,X,Z],i)=>{
+   signs.forEach(({a,lean:tilt,y:up},i)=>{
      const shape=new T.Shape([[-1.75,-.3],[1.45,-.3],[1.85,0],[1.45,.3],[-1.75,.3],[-1.62,0]].map(p=>new T.Vector2(...p)))
      // Two thin boards with the post between them, so it can be read from both sides.
-     const a=atan2(-(Z-z),X-x),tilt=(rand()-.5)*.09,back=boards[i%looks.length]
+     const back=boards[i%looks.length]
      for(const side of [1,-1]){
-       const hang=g=>{if(side<0)g.scale(1,1,-1);g.rotateZ(tilt).translate(.75,0,0).rotateY(a).translate(x,y+h-.35-i*.68,z);return g}
+       const hang=g=>{if(side<0)g.scale(1,1,-1);g.rotateZ(tilt).translate(.75,0,0).rotateY(a).translate(x,y+up,z);return g}
        // Turned over, a shape needs its corners the other way round.
        const turn=g=>{if(side<0)for(const {array:v,itemSize:n} of Object.values(g.attributes))for(let k=0;k<v.length;k+=n*3)for(let j=0;j<n;j++){const t=v[k+n+j];v[k+n+j]=v[k+2*n+j];v[k+2*n+j]=t}return g}
        put(hang(turn(new T.ExtrudeGeometry(shape,{depth:.05,bevelEnabled:true,bevelSize:.02,bevelThickness:.02,bevelSegments:1}).toNonIndexed().translate(0,0,.23))),back)

@@ -229,7 +229,7 @@ export function* gardenSteps(loose){
      let k=0
      let grow=1
      for(let d=1.5;d<length-1;d+=3.02/grow){
-       const {p}=beside(d);grow=1-s*p.turn*((s>0?p.right:p.left)+.7);const deck=d>deckFrom+1&&d<deckTo-1
+       const {p}=beside(d);grow=max(.4,1-s*p.turn*((s>0?p.right:p.left)+.7));const deck=d>deckFrom+1&&d<deckTo-1
        if(deck)continue
        const wall=s*(s>0?p.right:p.left),q=beside(d,wall+s*.72),y=level(p,wall),fall=atan2(level(beside(d+1.4).p,wall)-level(beside(d-1.4).p,wall),2.8)
        const soft=abs(lean[p.i])>.28||d>length-20||d<12
@@ -247,9 +247,9 @@ export function* gardenSteps(loose){
    for(const s of [-1,1]){
      const wall=p=>s>0?p.right:p.left
      // Fascia below the edge, and two rails above it.
-     for(const [y0,y1,out,wide,m] of [[-1.1,.1,.5,.34,dark],[1.5,1.85,.75,.5,pale],[.65,.95,.75,.24,pale]])show(strip(deckFrom,deckTo,4,(p,t)=>{const i=round(t*4),o=wall(p)+out+[0,0,wide,wide,0][i],y=road(p,s*wall(p));return [s*o,y+[y0,y1,y1,y0,y0][i]]},(o,d,t)=>[(5.1+t*.8)/8,d/24],{step:2}),Object.assign(m.clone(),{side:T.DoubleSide,onBeforeCompile:m.onBeforeCompile,customProgramCacheKey:m.customProgramCacheKey}),{cast:true})
+     for(const [y0,y1,out,wide,m] of [[-1.1,.1,.5,.34,dark],[1.5,1.85,.04,.5,pale],[.65,.95,.04,.24,pale]])show(strip(deckFrom,deckTo,4,(p,t)=>{const i=round(t*4),o=wall(p)+out+[0,0,wide,wide,0][i],y=road(p,s*wall(p));return [s*o,y+[y0,y1,y1,y0,y0][i]]},(o,d,t)=>[(5.1+t*.8)/8,d/24],{step:2}),Object.assign(m.clone(),{side:T.DoubleSide,onBeforeCompile:m.onBeforeCompile,customProgramCacheKey:m.customProgramCacheKey}),{cast:true})
      for(let d=deckFrom+1.5,i=0;d<deckTo-1;d+=4.2,i++){
-       const {p}=beside(d),q=beside(d,s*(wall(p)+1.05)),y=road(p,s*wall(p)),foot=terrain(q.x,q.z)-.4
+       const {p}=beside(d),q=beside(d,s*(wall(p)+.62)),y=road(p,s*wall(p)),foot=terrain(q.x,q.z)-.4
        box(dark,q.x,(y+2+foot)/2,q.z,.62,y+2-foot,.62,.05,0,q.turn)
        cylinder(pale,q.x,y+2.06,q.z,.46,.14,4)
      }

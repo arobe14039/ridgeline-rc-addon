@@ -30,8 +30,9 @@ const CORNER={lock:.35,road:11,truck:5}
 // `from` units per second a harder pull through turns and slides, by `gain` for
 // each unit of speed up to `most`. The motor eases off when the front wheels are up
 // and the nose passes `rear`, in radians, so a hard start never ends on the roof.
+// Past `slip`, in radians, a push of `tail` brings the rear back in line outside drifts.
 // Low range knows none of it.
-const QUICK={push:1.35,from:7,gain:1.2,most:10,rear:.62}
+const QUICK={push:1.35,from:7,gain:1.2,most:10,rear:.62,slip:.12,tail:30}
 // Turning push for a slide, per unit of yaw inertia. `course` is the rate at
 // which the path itself bends; the body follows it at the wanted angle.
 export function swing(rig,steering,slipAngle,dt,limit=SLIDE.limit,reach=SLIDE.angle){
@@ -121,7 +122,7 @@ export class Crawler {
     this.v=new V()
     this.omega=new V()
     this.driftMix=this.steer=this.drive=this.spin=this.throttle=0
-    this.course=yaw;this.bend=this.grace=this.thrown=0;this.pop=null
+    this.course=yaw;this.bend=this.grace=this.thrown=this.perch=0;this.pop=null
     this.airTime=this.airControl=0
     this.rolling=false;this.heldSide=0
     this.wheels=corners.map(([x,z])=>({x,z,speed:0,spin:0,reaction:0,slip:0,length:this.model.droop-9.81/(4*this.model.spring),load:0,shear:new V()}))
@@ -285,10 +286,12 @@ export class Crawler {
     }
     // At twice the speed a truck needs the same calm over bumps, but keeps its flex when slow.
     else if(quick&&up.y>.3){
-      const support=min(1,this.wheels.reduce((n,w)=>n+w.load,0)/9.81)*clamp((ground-QUICK.from)/6,0,1)
-      torque.addScaledVector(nose,-omega.dot(nose)*support*ROLL_DAMPING*this.model.inertia[2])
-      // Nor does a hard turn end in a spin.
-      torque.y-=this.model.inertia[1]*support*(1-this.driftMix)*slideAssist*(slipAngle*12+omega.y*2)
+      const support=min(1,this.wheels.reduce((n,w)=>n+w.load,0)/9.81)
+      torque.addScaledVector(nose,-omega.dot(nose)*support*clamp((ground-QUICK.from)/6,0,1)*ROLL_DAMPING*this.model.inertia[2])
+      // The tail stays behind the truck in hard turns, quick flicks and when the
+      // throttle is let go. Rolling backwards is no slide.
+      const ahead=-v.x*sin(this.yaw)-v.z*cos(this.yaw)
+      if(ahead>0||abs(sideSpeed)>-ahead)torque.y-=this.model.inertia[1]*support*(1-this.driftMix)*clamp((ground-2)/4,0,1)*clamp((abs(slipAngle)-QUICK.slip)*4,0,1)*(slipAngle*QUICK.tail+omega.y*3)
     }
     if(this.driftMix){
       // Guided only while it slides.
@@ -331,7 +334,9 @@ export class Crawler {
       torque.addScaledVector(nose,-rollRate*gain*this.model.inertia[2])
     }
     if(drift)brake=false
-    const rearing=quick&&gas>0&&this.wheels.every(w=>w.z>0?w.load:!w.load)?Math.asin(clamp(nose.y,-1,1))+.12*omega.dot(new V(1,0,0).applyQuaternion(q))-QUICK.rear:0
+    // Over bumps the rear wheels leave the ground for a moment too. A real jump stays free.
+    this.perch=this.wheels.some(w=>w.z>0&&w.load)?.3:max(0,this.perch-dt)
+    const rearing=quick&&gas>0&&this.perch&&this.wheels.every(w=>w.z>0||!w.load)?Math.asin(clamp(nose.y,-1,1))+.12*omega.dot(new V(1,0,0).applyQuaternion(q))-QUICK.rear:0
     if(rearing>0)torque.addScaledVector(new V(1,0,0).applyQuaternion(q),-this.model.inertia[0]*min(45,rearing*60))
     const motor=power*d.thrust*(quick?QUICK.push*clamp(1-rearing*5,0,1):1)*clamp((target-this.drive)*(low?10:3),low?-15:-10,low?15:10)
     this.drive+=dt*((gas&&!brake?motor:0)-reaction-d.loss*this.drive)/d.spinMass

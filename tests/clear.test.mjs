@@ -15,7 +15,7 @@ import {ground} from '../ridgeline/app/bots.js'
 import {raceCourses} from '../ridgeline/app/racecourses.js'
 const {sin,cos,abs,max,hypot,PI}=Math
 const world=buildWorld().height,heights=[world.ground,surface(paperHeight),(x,z)=>playHeight(x,z,-1),labHeight,buildYard(),...raceCourses.slice(5).map(c=>ground(c.COURSE))]
-const fixed=heights.map((h,i)=>solids(i,h,i?[]:plan(h).posts)),loose=debris.map(list=>list.filter(o=>!o.flex))
+const fixed=heights.map((h,i)=>solids(i,h,i?[]:plan(h).solid)),loose=debris.map(list=>list.filter(o=>!o.flex))
 // Homemade jumps start at x, z and run along `turn`. Boards slope along their heading.
 const jump=({x,z,w,line,turn=0})=>{const d=line.at(-1)[0];return {x:x+cos(turn)*d/2,z:z-sin(turn)*d/2,a:turn+PI/2,w,d}}
 const ramps=[desertJumps.map(jump),kitchenJumps.map(jump),[],labJumps.map(jump),pieces.filter(o=>o.type==='box'&&abs(o.y2-o.y1)>.3)]
@@ -47,9 +47,10 @@ roads.forEach((road,course)=>{if(road)test('the road is clear: '+names[course],(
  const [path,half]=road,found=new Set()
  for(const p of path){
    const y=p.y??p.lift
+   // What spans the rally's road high up is not in the way.
    // A thing the track splits round is meant to be there.
    if(raceCourses[course]?.layout.islands.some(([a,b])=>p.distance>a-18&&p.distance<b+18))continue
-   for(const o of fixed[course])if(hypot(o.x-p.x,o.z-p.z)<o.r+half(p)&&(y===undefined||course<5||o.y1>y+.3&&o.y0<y+1.6))found.add(`post ${o.x.toFixed(1)}, ${o.z.toFixed(1)} r ${o.r}`)
+   for(const o of fixed[course])if(hypot(o.x-p.x,o.z-p.z)<o.r+half(p)&&!(course===0&&o.y0>p.y+2.5)&&(y===undefined||course<5||o.y1>y+.3&&o.y0<y+1.6))found.add(`post ${o.x.toFixed(1)}, ${o.z.toFixed(1)} r ${o.r}`)
  }
  assert.deepEqual([...found],[])
 })})

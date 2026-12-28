@@ -11,7 +11,7 @@ const navy=0x2f4a7c,mustard=0xe0a02e,coral=0xd9583a,mint=0x7fae94,steel=0xb9bcc6
 const shop=[[-40,-34],[0,-34],[40,-34],[-40,22],[0,22],[40,22]]
 export const lampPools=shop.map(([x,z])=>[x,z,25])
 
-const ring=(r,t,k=22)=>new T.TorusGeometry(r,t,8,k)
+const ring=(r,t,k=40)=>new T.TorusGeometry(r,t,14,k)
 export function shed(scene){
  const {rand,pick,panes,put,box,rod,turned,lamp,side,middle,finish,books,plant,frame,plain,windowAt,jar,toyCar}=roomKit({x0:-S,x1:S,z0:-S,z1:S,FLOOR:-.4,TOP,wallColor:0xa9b7a4,curtains:[mustard,coral],seed:4711})
  const paints=[teal,mustard,coral,navy,mint,cream]
@@ -74,7 +74,7 @@ export function shed(scene){
  function saw(u,y){
    const g=new T.Shape([[-9,-2.6],[8,.4],[8,2.8],[-9,2.8]].map(p=>new T.Vector2(...p)));put(new T.ExtrudeGeometry(g,{depth:.25,bevelEnabled:false}),steel,METAL,u,y,2.1)
    for(let i=0;i<13;i++)put(new T.ConeGeometry(.5,.8,4),steel,METAL,u-8+i*1.24,y-2.7+i*.22,2.2,0,0,PI)
-   put(ring(2.6,.9,14),coral,PLAIN,u-10.4,y+.4,2.4);hook(u+5,y+3)
+   put(ring(2.6,.9),coral,PLAIN,u-10.4,y+.4,2.4);hook(u+5,y+3)
  }
  function pliers(u,y,c){for(const s of [-1,1]){box(c,PLAIN,u+s*1.1,y-2.6,2.4,.95,6.4,1,.4,0,0,s*.16);box(steel,METAL,u+s*.45,y+2.5,2.4,.95,4,.9,.3,0,0,-s*.1)}rod(iron,METAL,u,y+.5,2.7,.8,1,PI/2);hook(u,y-.6)}
  function clamp(u,y,h){rod(steel,METAL,u,y,2.2,.45,h);box(orange,METAL,u+1.4,y+h/2-.8,2.2,4.2,1.5,1.4,.4);box(orange,METAL,u+1.4,y-h*.18,2.2,4.2,1.5,1.4,.4);rod(walnut,UPRIGHT,u+2.8,y-h*.18-3,2.2,.7,4)}

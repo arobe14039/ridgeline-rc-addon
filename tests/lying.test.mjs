@@ -1,32 +1,36 @@
-// Fallen trees, branches and boulders of Red Rock Pass are ground for wheels,
-// in the shape they are drawn in, and nothing stands in the air.
+// Fallen trees, branches, boulders and the stones round the fire are ground for
+// wheels on Red Rock Pass, the rest stops a vehicle, all in the shape that is
+// drawn, and nothing stands in the air.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import fs from 'node:fs'
+import {registerHooks} from 'node:module'
 import {Euler,Matrix4,Quaternion,Vector3} from '../ridgeline/app/node_modules/three/build/three.module.js'
 import {layField,lies} from '../ridgeline/app/lying.js'
 import {buildWorld} from '../ridgeline/app/world.js'
 import {camp} from '../ridgeline/app/wild.js'
 import {Crawler,STEP} from '../ridgeline/app/physics.js'
+import {desertPlaced} from '../ridgeline/app/standing.js'
 import {driverOf} from '../ridgeline/app/motorbike.js'
 import {fleet,vehicles} from '../ridgeline/app/models.js'
 const {hypot,sin,cos,PI,min,max}=Math
 const {height,wild}=buildWorld(),ground=height.ground
 const flat=()=>0
 
-const drawn=['log','branch','branchB','block','lump','pillars']
+const three=new URL('../ridgeline/app/node_modules/three/build/three.module.js',import.meta.url).href
+registerHooks({resolve:(name,context,next)=>name==='three'?{url:three,shortCircuit:true}:next(name,context)})
+const {kitShape,made}=await import('../ridgeline/app/desertkit.js')
+const drawn=['log','branch','branchB','block','lump','pillars','fire']
 const inside=o=>max(Math.abs(o.x),Math.abs(o.z))<98
-// The corners of a scan as the page draws it.
-const file=fs.readFileSync(new URL('../ridgeline/app/scans-desert.bin',import.meta.url)),size=file.readUInt32LE(0),head=JSON.parse(file.subarray(4,4+size))
+// The corners of a shape as the page draws it.
 function corners(o){
  const pose=new Matrix4().compose(new Vector3(o.x,o.y,o.z),new Quaternion().setFromEuler(new Euler(o.rx,o.a,o.rz,'YXZ')),new Vector3(o.s,o.s,o.s)),list=[]
- for(const p of head[o.scan].parts)for(let i=0;i<p.verts;i++)list.push(new Vector3(...[0,2,4].map(k=>file.readInt16LE(4+size+p.p+i*6+k)/32000)).applyMatrix4(pose))
+ const p=kitShape(o.scan).attributes.position;for(let i=0;i<p.count;i++)list.push(new Vector3().fromBufferAttribute(p,i).applyMatrix4(pose))
  return list
 }
 test('wheels meet the surface that is drawn',()=>{
  for(const scan of drawn){
    assert.ok(lies(scan),scan)
-   const all=wild.things.filter(o=>o.scan===scan&&inside(o));assert.ok(all.length>4,scan)
+   const all=wild.things.filter(o=>o.scan===scan&&inside(o));assert.ok(all.length>(scan==='fire'?0:4),scan)
    for(const o of all.slice(0,5)){
      const list=corners(o),off=[]
      for(const c of list){
@@ -91,4 +95,27 @@ test('the stones round the fire, the branches and the cans rest on the sand',()=
  // Branches touch the sand, also on a slope.
  for(const o of wild.things.filter(o=>o.scan.startsWith('branch'))){const off=corners(o).map(c=>c.y-ground(c.x,c.z));assert.ok(min(...off)<.02&&max(...off)<.62*o.s+.3,o.scan+' '+max(...off).toFixed(2))}
  for(const o of wild.things.filter(o=>o.scan==='oldcan')){const low=min(...corners(o).map(c=>c.y));assert.ok(low<ground(o.x,o.z)+.03&&low>ground(o.x,o.z)-.6,'can '+(low-ground(o.x,o.z)).toFixed(2))}
+})
+// Points all over the shape, not only its corners.
+function surface(o){
+ const p=corners(o),index=kitShape(o.scan).index.array,list=[]
+ for(let i=0;i<index.length;i+=3){
+   const [a,b,c]=[0,1,2].map(k=>p[index[i+k]]),n=1+Math.floor(max(a.distanceTo(b),b.distanceTo(c),c.distanceTo(a))/(.07*o.s))
+   for(let u=0;u<=n;u++)for(let v=0;v<=n-u;v++)list.push(new Vector3().addScaledVector(a,(n-u-v)/n).addScaledVector(b,u/n).addScaledVector(c,v/n))
+ }
+ return list
+}
+test('whatever is drawn is solid, and nothing else is',()=>{
+ for(const scan of [...new Set(wild.things.map(o=>o.scan))].filter(name=>made(name)&&!name.startsWith('branch'))){
+   const o=wild.things.find(o=>o.scan===scan),list=desertPlaced(o),p=surface(o),low=min(...p.map(q=>q.y)),high=max(...p.map(q=>q.y))
+   assert.ok(list.length,scan)
+   // No disc reaches further out than what is drawn beside it.
+   for(const d of list)for(let k=0;k<8;k++){
+     const x=d.x+d.r*cos(k*PI/4),z=d.z+d.r*sin(k*PI/4);assert.ok(d.y0>low-.06*o.s&&d.y1<high+.06*o.s,scan)
+     assert.ok(p.some(q=>hypot(q.x-x,q.z-z)<.12*o.s&&q.y>d.y0-.35*o.s&&q.y<d.y1+.35*o.s)||hypot(x-o.x,z-o.z)<.35*o.s,`${scan} is solid beside its shape`)
+   }
+   // And all of it is felt, but for thin tips.
+   const out=p.filter(q=>!list.some(d=>q.y>d.y0-.05*o.s&&q.y<d.y1+.05*o.s&&hypot(q.x-d.x,q.z-d.z)<d.r+.05*o.s))
+   if(!scan.startsWith('quiver'))assert.ok(out.length<p.length*.08,`${scan} can be driven into: ${(out.length/p.length).toFixed(2)}`)
+ }
 })

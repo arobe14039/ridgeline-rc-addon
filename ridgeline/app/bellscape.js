@@ -3,6 +3,7 @@
 import * as T from './node_modules/three/build/three.module.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {GATE,createBells,summits} from './bells.js'
+import {kitShape} from './desertkit.js'
 import {createRaceFx} from './racefx.js'
 const {sin,cos,PI}=Math
 const FLAGS=[0xe8742a,0x2f8a86,0xeab044,0xd9583a,0x3f78b8]
@@ -21,16 +22,16 @@ export function summitBells(scene,ground){
  // A peeled pole: thicker at one end, with knots, bands of cord where two meet.
  const pole=(list,m,a,b,r,color=0x8a5c3a)=>{
    const A=new T.Vector3(...a),d=new T.Vector3(...b).sub(A),long=d.length()
-   const g=tinted(new T.CylinderGeometry(r*.86,r,long,9,6),color,(x,y)=>.86+.2*sin(y*2.3+x*5)**2+(y<-long/2+.5?-.16:0))
+   const g=tinted(new T.CylinderGeometry(r*.86,r,long,18,6),color,(x,y)=>.86+.2*sin(y*2.3+x*5)**2+(y<-long/2+.5?-.16:0))
    list.push(g.translate(0,long/2,0).applyQuaternion(new T.Quaternion().setFromUnitVectors(up,d.normalize())).translate(...a).applyMatrix4(m))
  }
- const cord=(m,x,y)=>{for(let k=0;k<3;k++)timber.push(tinted(new T.TorusGeometry(.27,.055,6,14).rotateX(PI/2+.12*(k-1)).translate(x,y+(k-1)*.12,0),0xe6d3a6).applyMatrix4(m))}
+ const cord=(m,x,y)=>{for(let k=0;k<3;k++)timber.push(tinted(new T.TorusGeometry(.27,.055,10,28).rotateX(PI/2+.12*(k-1)).translate(x,y+(k-1)*.12,0),0xe6d3a6).applyMatrix4(m))}
  const place=summits.map(({x,z,turn},i)=>{
    const y=ground(x,z),m=new T.Matrix4().makeRotationY(turn).setPosition(x,y,z),foot=s=>ground(x+s*half*cos(turn),z-s*half*sin(turn))-y
    for(const s of [-1,1]){
      pole(timber,m,[s*half,foot(s)-.5,0],[s*(half-.12),tall,0],.24);cord(m,s*(half-.1),tall-.5)
      // Stones hold each foot.
-     for(let k=0;k<5;k++){const a=k*1.26+i,g=new T.DodecahedronGeometry(.3+.08*sin(k*3+i));g.scale(1.2,.75,1).rotateY(a).translate(s*half+.5*cos(a),foot(s)+.1,.5*sin(a));timber.push(tinted(g,k%2?0xb86a45:0xcf8558).applyMatrix4(m))}
+     for(let k=0;k<5;k++){const a=k*1.26+i,g=kitShape('stone'+'ABCD'[(k+i)%4]).clone();g.scale(.8,.8,.8).rotateY(a).translate(s*half+.5*cos(a),foot(s)-.12,.5*sin(a));timber.push(tinted(g,k%2?0xb86a45:0xcf8558).applyMatrix4(m))}
    }
    pole(timber,m,[-half-.7,tall-.5,0],[half+.7,tall-.42,0],.2,0x7a4f32)
    for(const s of [-1,1])pole(timber,m,[s*(half-.1),tall-1.7,0],[s*(half-1.25),tall-.5,0],.1,0x9a6a44)

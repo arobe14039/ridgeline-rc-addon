@@ -103,7 +103,7 @@ export function sandstone(cliff,gravel){
  const m=new T.MeshStandardMaterial({vertexColors:true})
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{weatherNoise:noise,storm,rich,cliff:{value:cliff},gravel:{value:gravel}})
-  s.vertexShader='varying vec3 stonePos,stoneNormal;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n stonePos=position;stoneNormal=normal;')
+  s.vertexShader='varying vec3 stonePos,stoneNormal;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n stonePos=position;stoneNormal=normal;\n #ifdef USE_INSTANCING\n stonePos=(instanceMatrix*vec4(position,1.)).xyz;stoneNormal=mat3(instanceMatrix)*normal;\n #endif')
   // Low has simple lighting, and reads half as many pictures for each pixel.
   const lean=s.fragmentShader.includes('#define LAMBERT')
   s.fragmentShader=`${lean?'#define LEAN':''}

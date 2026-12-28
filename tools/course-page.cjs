@@ -1,6 +1,5 @@
 // Opens a course in a browser without its frame loop, for tools that measure what
 // is drawn against what is solid. window.tick(n) runs frames; `script` is added to
-// game.js and sees everything in it. `bare` leaves out the shapes in app/snug.js.
 const {chromium}=require('playwright')
 // window.triangles(use): every solid looking triangle of the course that stands still.
 // use(mesh name, is it soft, nine numbers).
@@ -28,16 +27,15 @@ window.triangles=use=>{
  })
 }
 `
-module.exports=async(course,script,{bare=false,level='low'}={})=>{
- const browser=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']})
- const page=await browser.newPage({viewport:{width:320,height:180}});page.setDefaultTimeout(600000);page.on('pageerror',e=>{if(!/textContent/.test(e.message))console.log('Error',e.message)})
+module.exports=async(course,script,{level='low'}={})=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--no-sandbox','--disable-features=LocalNetworkAccessChecks','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']})
+ const page=await browser.newPage({viewport:{width:320,height:180}});page.setDefaultTimeout(600000);const told=new Set();page.on('pageerror',e=>{if(!/textContent/.test(e.message)&&!told.has(e.message)){told.add(e.message);console.log('Error',e.message)}})
  await page.addInitScript(l=>{localStorage.driverName='Finder';localStorage.setItem('ridgeline.level',l)},level)
  const track=course>4,edit=(name,change)=>page.route(name,async r=>{const res=await r.fetch();await r.fulfill({response:res,body:change(await res.text())})})
  // The race tracks have no room of their own outside a race.
  if(track)await edit(u=>u.pathname==='/',t=>t.replace('const initial=1,','const initial='+course+','))
- if(bare)await edit('**/snug.js',t=>t.slice(0,t.indexOf('export const fitted='))+'export const fitted=[]\n')
  await edit('**/game.js',t=>t.replaceAll('requestAnimationFrame(frame)','')
-   .replace('function receive(msg){',track?'function receive(msg){if(msg&&msg.course===1)msg.course='+course+';':'function receive(msg){')
+   .replace('function receive(msg){',track?'function receive(msg){if(msg&&msg.course===1)msg.course='+course+';if(msg?.objects)msg.objects=[];':'function receive(msg){')
    .replace('await (quality.post?trailCamera.compile():gl.compileAsync(scene,cam))','')
    .replace(/ if\(quality\.post\)trailCamera/,' if(!window.draw);else if(quality.post)trailCamera')
    +everything+script)

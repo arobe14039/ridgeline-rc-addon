@@ -9,6 +9,7 @@ import {festoon,halos} from './evening.js'
 import {density} from './weather.js'
 import {drawDebris} from './debris.js'
 import {whenScanned,stand} from './scans.js'
+import {made,standKit} from './desertkit.js'
 import {openLarder} from './larder.js'
 import {airClock} from './clutter.js'
 import {trafficCone} from './pantry.js'
@@ -198,7 +199,7 @@ export function* canyonSteps(loose){
    for(const s of [-1,1]){
      let grow=1
      for(let d=1.5;d<length-1;d+=3.02/grow){
-       const {p}=beside(d);grow=1-s*p.turn*((s>0?p.right:p.left)+.7);if(onTrestle(d))continue
+       const {p}=beside(d);grow=max(.4,1-s*p.turn*((s>0?p.right:p.left)+.7));if(onTrestle(d))continue
        const wall=s*(s>0?p.right:p.left),q=beside(d,wall+s*.72),y=level(p,wall),fall=atan2(level(beside(d+1.4).p,wall)-level(beside(d-1.4).p,wall),2.8)
        if(abs(lean[p.i])>.28||d>length-20||d<12||inMine(d)){
          dummy.position.set(q.x,y-.06,q.z);dummy.rotation.set(fall,q.turn+.06*sin(d*7),.03*sin(d*3));dummy.updateMatrix();bales.push(dummy.matrix.clone());shades.push(C().setScalar(.88+.2*rand()))
@@ -212,8 +213,8 @@ export function* canyonSteps(loose){
    const pale=wooden(0xb07a48,.8)
    for(const s of [-1,1]){
      const wall=p=>s>0?p.right:p.left
-     for(const [y0,y1,out,wide,m] of [[-1.3,.1,.5,.4,timber[1]],[1.5,1.9,.75,.5,pale],[.6,.95,.75,.26,pale]])show(strip(trestle.from,trestle.to,4,(p,t)=>{const i=round(t*4),o=wall(p)+out+[0,0,wide,wide,0][i],y=road(p,s*wall(p));return [s*o,y+[y0,y1,y1,y0,y0][i]]},(o,d,t)=>[(5.1+t*.8)/8,d/24],{step:2}),Object.assign(m.clone(),{side:T.DoubleSide,onBeforeCompile:m.onBeforeCompile,customProgramCacheKey:m.customProgramCacheKey}),{cast:true})
-     for(let d=trestle.from+2;d<trestle.to-1;d+=4){const {p}=beside(d),q=beside(d,s*(wall(p)+1.05)),y=road(p,s*wall(p));box(timber[0],q.x,y+.6,q.z,.6,3.1,.6,.05,0,q.turn);cylinder(pale,q.x,y+2.2,q.z,.45,.14,4)}
+     for(const [y0,y1,out,wide,m] of [[-1.3,.1,.5,.4,timber[1]],[1.5,1.9,.04,.5,pale],[.6,.95,.04,.26,pale]])show(strip(trestle.from,trestle.to,4,(p,t)=>{const i=round(t*4),o=wall(p)+out+[0,0,wide,wide,0][i],y=road(p,s*wall(p));return [s*o,y+[y0,y1,y1,y0,y0][i]]},(o,d,t)=>[(5.1+t*.8)/8,d/24],{step:2}),Object.assign(m.clone(),{side:T.DoubleSide,onBeforeCompile:m.onBeforeCompile,customProgramCacheKey:m.customProgramCacheKey}),{cast:true})
+     for(let d=trestle.from+2;d<trestle.to-1;d+=4){const {p}=beside(d),q=beside(d,s*(wall(p)+.62)),y=road(p,s*wall(p));box(timber[0],q.x,y+.6,q.z,.6,3.1,.6,.05,0,q.turn);cylinder(pale,q.x,y+2.2,q.z,.45,.14,4)}
    }
    for(let d=trestle.from+7,i=0;d<trestle.to-5;d+=7.2,i++){
      const {p}=beside(d),w=p.left+1,e=p.right+1,yl=road(p,-p.left)-1,yr=road(p,p.right)-1
@@ -310,16 +311,18 @@ export function* canyonSteps(loose){
    for(let d=mine.from+14,i=0;d<mine.to-4;d+=11,i++){const {p}=beside(d);for(const k of [-1,1]){const l=beside(d,k*(W(p)-3.4));lanterns.push([l.x,p.lift+9,l.z])}}
    // The pillar, with ore that glows.
    const mid=(pillar.from+pillar.to)/2,c=beside(mid),long=(pillar.to-pillar.from)/2+1
-   const g=new T.CylinderGeometry(1,1,1,26,9,true),P=g.attributes.position,uv=g.attributes.uv
-   for(let i=0;i<P.count;i++){const v=P.getY(i)+.5,a=atan2(P.getZ(i),P.getX(i)),r=(.86+.32*abs(2*v-1)**2.2)*(1+.07*sin(a*5+v*9)+.05*sin(a*9));P.setXYZ(i,cos(a)*r*(pillar.half-.5),v*(HI+1)-.6,sin(a)*r*long);uv.setXY(i,a/6,(v*HI+c.y)/HIGH)}
-   g.computeVertexNormals();add(g,dark,c.x,c.p.lift,c.z,0,c.turn);claim(c.x,c.z,7)
+   const S=72,g=new T.CylinderGeometry(1,1,1,S,26,true),P=g.attributes.position,uv=g.attributes.uv,N=g.attributes.normal
+   for(let i=0;i<P.count;i++){const v=P.getY(i)+.5,a=atan2(P.getZ(i),P.getX(i)),r=(.86+.32*abs(2*v-1)**2.2)*(1+.07*sin(a*5+v*9)+.05*sin(a*9)+.018*sin(v*44+1.5*sin(a*2)));P.setXYZ(i,cos(a)*r*(pillar.half-.95),v*(HI+1)-.6,sin(a)*r*long);uv.setXY(i,a/6,(v*HI+c.y)/HIGH)}
+   // The first and the last column are the same edge: they share their light.
+   g.computeVertexNormals();for(let i=0;i<P.count;i+=S+1){const j=i+S,n=[N.getX(i)+N.getX(j),N.getY(i)+N.getY(j),N.getZ(i)+N.getZ(j)],k=1/hypot(...n);for(const q of [i,j])N.setXYZ(q,...n.map(m=>m*k))}
+   add(g,dark,c.x,c.p.lift,c.z,0,c.turn);claim(c.x,c.z,7)
    const gem=[0x54e0d0,0xf0a83c].map(e=>mat(e,{emissive:e,emissiveIntensity:.75,roughness:.2,flatShading:true}))
    const cluster=(x,y,z,s,i)=>{for(let k=0;k<5;k++){const a=k*2.4+i,h=s*(1.5-.2*k);add(new T.CylinderGeometry(.02,.32*s,h,5).translate(0,h/2,0),gem[i%2],x,y,z,.7*sin(a)*(k?1:.1),0,.7*cos(a)*(k?1:.1))}lanterns.push([x,y+.7,z,.7])}
-   for(let i=0;i<5;i++){const a=i*1.3,s=beside(mid+cos(a)*(long-.2),sin(a)*(pillar.half-.4));cluster(s.x,s.p.lift+1.2+i%3*1.6,s.z,.9,i)}
+   for(let i=0;i<5;i++){const a=i*1.3,s=beside(mid+cos(a)*(long-.2),sin(a)*(pillar.half-1.15));cluster(s.x,s.p.lift+1.2+i%3*1.6,s.z,.9,i)}
    for(let d=mine.from+6,i=0;d<mine.to;d+=8,i++){const k=i%2?1:-1,{p}=beside(d),s=beside(d,k*(W(p)-.3));cluster(s.x,p.lift+.3,s.z,1.15,i)}
    // Which way round? Both are right.
    const arrow=paint(256,256,(c,w,h)=>{c.fillStyle='#ffc21a';c.fillRect(0,0,w,h);c.fillStyle='#17191c';c.beginPath();c.moveTo(128,226);c.lineTo(20,110);c.lineTo(86,110);c.lineTo(86,30);c.lineTo(170,30);c.lineTo(170,110);c.lineTo(236,110);c.fill();c.lineWidth=14;c.strokeStyle='#17191c';c.strokeRect(7,7,w-14,h-14)}),face=mat(0xffffff,{map:arrow,roughness:.6,emissive:0xffffff,emissiveMap:arrow,emissiveIntensity:.22})
-   for(const k of [-1,1]){const v=beside(pillar.from-3.6,k*1.6),y=level(v.p,0);box(timber[0],v.x,y+1.2,v.z,.22,2.4,.22);add(new T.BoxGeometry(2.1,2.1,.14).rotateZ(PI/4),board[0],v.x,y+2.6,v.z,0,v.turn);add(new T.PlaneGeometry(1.95,1.95).rotateZ(k*PI/4),face,v.x+sin(v.turn)*.09,y+2.6,v.z+cos(v.turn)*.09,0,v.turn)}
+   for(const k of [-1,1]){const v=beside(pillar.from-3.2,k*1.36),y=level(v.p,0);box(timber[0],v.x,y+1.2,v.z,.22,2.4,.22);add(new T.BoxGeometry(1.8,1.8,.14).rotateZ(PI/4),board[0],v.x,y+2.6,v.z,0,v.turn);add(new T.PlaneGeometry(1.66,1.66).rotateZ(k*PI/4),face,v.x+sin(v.turn)*.09,y+2.6,v.z+cos(v.turn)*.09,0,v.turn)}
    for(const [x,y,z,s] of lanterns){if(s)continue;lathe(timber[1],[[0,.9],[.5,.7],[.55,.55],[0,.55]],x,y,z,10);lathe(glowing(),[[0,-.75],[.4,-.7],[.46,0],[.4,.5],[0,.55]],x,y,z,12)}
  }
  function glowing(){return glowing.m??=mat(0xffc46a,{emissive:0xffa53a,emissiveIntensity:2.2,roughness:.4})}
@@ -364,8 +367,9 @@ export function* canyonSteps(loose){
    // Boulders in the colors of the wall.
    for(let i=0,k=0;i<700&&k<46;i++){const x=bounds.x0+4+rand()*(bounds.x1-bounds.x0-8),z=bounds.z0+4+rand()*(bounds.z1-bounds.z0-8),r=1.6+rand()**2*5;if(free(x,z)<r+.6||basin(x,z)>.2)continue;k++;claim(x,z,r);add(mesa(x,terrain(x,z)-.4,z,r,r*(.7+.3*rand()),r*(.8+rand()*.9),{K:14,wild:.7}),stone)}
  }
- const little=[],keep=new Set(['quiverA','quiverB'])
- whenScanned(()=>{for(const [name,list] of scans)for(const mesh of stand(scene,name,list)){mesh.computeBoundingSphere();if(!keep.has(name))little.push(mesh)}},SCANS)
+ const little=[]
+ for(const [name,list] of scans)if(made(name)){for(const mesh of standKit(scene,name,list))mesh.computeBoundingSphere();scans.delete(name)}
+ whenScanned(()=>{for(const [name,list] of scans)for(const mesh of stand(scene,name,list)){mesh.computeBoundingSphere();little.push(mesh)}},SCANS)
  flush()
  yield
 

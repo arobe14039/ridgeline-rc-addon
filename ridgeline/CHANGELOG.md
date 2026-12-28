@@ -1,5 +1,72 @@
 # Changelog
 
+## 1.191.0
+
+- Race tracks: the toaster, the tree stump, the rock pillar in the mine and the ring tower are now solid exactly as you see them. Before, an invisible wall stood up to 13 cm in front of some of them.
+- Toybox Grand Prix: a stretch of barrier was missing beside the cardboard fort, so cars hit nothing. The bricks are back.
+- Backyard Supercross and Canyon Run: the rails along the bridges now stand where cars touch them.
+- The arrow signs in front of those obstacles are solid too, and the rock pillar has smoother stone.
+- Proving Ground: the painted sides of the big ramps follow their real curve, and the tires are rounder.
+
+## 1.190.0
+
+**Red Rock Pass: every object rebuilt, and solid exactly as it is drawn**
+
+- The boulders, trees, fallen logs and branches, the ring of stones round the fire, crates, drums, fuel cans, the lantern, folding table, hat, bean cans, generator, tool chest and tire pump are all new, built in the game's own style. No more blotchy scans.
+- Boulders are the same rock as the cliffs behind them, with the same layers.
+- Everything stops you exactly where you see it. You can drive right up to a tree trunk and under the camper if you are low enough. The stone arch, the camper, the signpost, the bell gates and the rally's start gate and tent follow their drawn shape too.
+- The camper has smooth round corners, and a proper gas bottle.
+- Red Rock Pass downloads less than before.
+
+## 1.189.0
+
+**Parked on the podium.**
+
+- At the end of a cup the wheels of the best three cars stand still, and so do the propellers of the planes.
+
+
+## 1.188.0
+
+**Cars land and stay down in races**
+
+- After big air a car or truck now dips once on its springs and settles in about half a second. Before, many of them hopped again, the dirt bike and the Jeep most of all. A ramp right after a landing still throws you as usual.
+- The body roll from the last version swings back less, so cars look planted and not springy.
+
+## 1.187.0
+
+**The home screen shows whether you are signed in**
+
+- A new box at the top of the home screen says "You are not signed in", with **Join free** and **Sign in** right there. You can still play without an account.
+- Once you are signed in, it shows your name and opens your account.
+- You can change your player name from your account.
+
+## 1.186.0
+
+**Trucks stay steady at speed.**
+
+- Letting go of the throttle in a fast turn no longer spins a truck around. Quick flicks, braking in a turn and the end of a drift stay in line too, on dirt and bumps as well.
+- Tall Order with a fast motor no longer flips over backwards on bumps.
+- This is for free roam and time trials.
+
+## 1.185.0
+
+**Steady trucks, and cars you can feel: body roll, dive and squat in races**
+
+- **Fixed: trucks fishtailed and spun out at speed in races.** After a drift a truck could go on turning by itself for seconds with the wheel straight. Now it goes straight as soon as you do, like the race cars. The drift itself and the top speed are the same.
+- In a race every car and truck now moves on its springs. It leans out of bends, squats when it boosts, dives when it slows down hard and sinks and bounces back on landings. Trucks sway slower and softer, race cars are quick and tight.
+- The antenna whips along, and on the starting line the car squats when you hold the throttle.
+- The other drivers' cars do the same. The wheels stay on the road, and the camera stays as it was.
+- How the cars steer, their speed and free roam have not changed.
+- Fixed: on phones a long race message could cover the name of your item.
+
+## 1.184.0
+
+**New bowling animals and seventeen more toys, solid where you see them**
+
+- The Playroom's wooden monkeys and their ball, the digger, the roller, the road works, the ring tower, the xylophone, the pull-along train, the stacking bear and the mushrooms are built anew by hand: round where they should be round, with clean paint and wood grain.
+- **No more glass box.** You drive right up to each of them, between the pins, and up to the wheels of the digger. The school bus is solid as drawn too.
+- The small toys on the shelves and in the race track's toy box are new as well: robot, planes, speedboat, tea set, fire engine, hammer bench and basket.
+
 ## 1.183.0
 
 **Trucks are twice as fast in free roam.**
