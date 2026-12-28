@@ -83,7 +83,7 @@ const screens=[[1920,1080],[1366,768],[1180,820],[820,1180],[1024,640],[883,412]
      add('home '+width,await problems(page,'#home'))
      add('home '+width,await page.evaluate(()=>{
        const [brand,menu,foot]=['.hbrand','#hmenu','.hfoot'].map(s=>document.querySelector(s).getBoundingClientRect())
-       return [brand.bottom>menu.top+1&&'the title is under the menu',menu.bottom>foot.top+1&&'the menu is over the bottom buttons'].filter(Boolean)
+       return [brand.bottom>menu.top+1&&'the title is under the menu '+[brand.bottom,menu.top],menu.bottom>foot.top+1&&'the menu is over the bottom buttons'].filter(Boolean)
      }))
      for(const s of ['#hrace','[data-view=find]','[data-view=create]','[data-view=code]']){
        await page.evaluate(s=>document.querySelector('#hmenu '+s+',#hmenu>'+s).click(),s);await page.waitForTimeout(420)
