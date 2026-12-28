@@ -275,7 +275,7 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart})
    g.monster+=g.speed*dt
    if(abs(g.monster)<.004&&!on('monster'))g.monster=g.speed=0
    g.small+=((on('tiny')?1:0)-g.small)*ease(dt,8)
-   const s=extent(rig),t=tumble(left,!!rig.fly),k=1+(rig.ride?.45:.3)*g.monster,flip=g.flip?1-g.flip/.45:0
+   const s=extent(rig),t=tumble(left,!!rig.fly,g.small),k=1+(rig.ride?.45:.3)*g.monster,flip=g.flip?1-g.flip/.45:0
    if(g.monster||g.flip||t.yaw||t.pitch||t.roll||t.lift||t.wide!==1||t.high!==1){
      const hub=!rig.ride&&rig.wheels&&g.monster?.42*g.monster*rig.model.radius:0
      rig.grown={hub,position:rig.p.position.clone(),quaternion:rig.p.quaternion.clone()}

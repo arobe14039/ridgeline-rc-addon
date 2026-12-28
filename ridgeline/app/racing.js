@@ -37,8 +37,8 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
  }
  // Ignore the server's idea of the car until it has heard about this one.
  // `making` is what this player is doing in the lobby: picking a car, building it or done.
- let lost=null,making='cars',parts=[...FACTORY],picked=-Infinity,photo=null,chosen=null
- function pick(index,refit){picked=performance.now();choose(index,refit);send({car:index,ready:false})}
+ let lost=null,making='cars',parts=[...FACTORY],picked=-Infinity,unheard=false,photo=null,chosen=null
+ function pick(index,refit){picked=performance.now();unheard=true;choose(index,refit);send({car:index,ready:false})}
  // The last build of each car comes back the next time it is picked.
  const saved=index=>(guest?'p2:':'')+'race:'+model(index).base.id
  function build(){
@@ -73,6 +73,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    if(back)lost={cup:info?.cup,ready:!!me()?.ready}
    info=next;self=id;host=isHost
    const mine=me(),{phase}=info
+   if(mine?.car===selection())unheard=false
    // Arrived in the middle of a race: drive along, if there is a car free.
    if(phase==='lobby')asked=''
    else if(mine&&!mine.racing&&['load','count','race'].includes(phase)&&asked!==info.cup+':'+info.round){asked=info.cup+':'+info.round;send({drive:true})}
@@ -94,7 +95,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
        // The server forgot this driver with the lost connection. Carry on with the same car.
        picked=performance.now()
        send({car:selection(),...making==='set'&&{setup:parts},...lost.ready&&{ready:true}})
-     }else if(mine.car!==selection()&&(before.cup!==info.cup||performance.now()-picked>800)){builder.close();making='cars';chosen=null;choose(mine.car)}
+     }else if(mine.car!==selection()&&(before.cup!==info.cup||performance.now()-picked>(unheard?6000:800))){builder.close();making='cars';chosen=null;choose(mine.car)}
      lost=null
      const slot=info.drivers.filter(d=>d.id).indexOf(mine)
      if(now!==running||before?.phase!=='lobby')place(grid(trackOf(cup().races[0]),slot))

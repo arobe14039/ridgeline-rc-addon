@@ -1,5 +1,14 @@
 # Changelog
 
+## 9.9.9
+
+**Smoother bumping in races**
+
+- Cars that touch bump once and part. Before, they stuck together for half a second or more, and a hit from the side could pop your car sideways.
+- A glancing hit on a wall or fence keeps part of your speed and turns the car along it. Before, it could stop you dead.
+- A shrunken car shrinks smoothly, also when it is in the lead.
+- On a slow connection, the car you pick in the lobby stays picked.
+
 ## 1.200.0
 
 **Smoother multiplayer: other cars no longer leap when they get close**

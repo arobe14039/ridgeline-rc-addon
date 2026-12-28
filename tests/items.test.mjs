@@ -223,6 +223,8 @@ test('hits are drawn as whole turns that end where they began',()=>{
  }
  for(const name of ['spin','bump','toss']){const t=tumble({[name]:.004});for(const k of ['yaw','pitch','roll'])assert.ok(Math.abs(Math.sin(t[k]))<.1&&Math.cos(t[k])>.9,name+' '+k+' '+t[k]);assert.ok(t.lift<.3)}
  assert.deepEqual(tumble({}),{yaw:0,pitch:0,roll:0,lift:0,wide:1,high:1,long:1})
+ // A driver in front shrinks for a shorter time, yet never in one step.
+ assert.equal(tumble({tiny:2.5},false,0).wide,1);assert.ok(tumble({tiny:2.5},false,1).wide<.7)
 })
 test('a rocket follows the road by itself on every track',()=>{
  for(const course of [0,1,2,4,5]){
