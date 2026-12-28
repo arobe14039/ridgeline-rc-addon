@@ -34,7 +34,7 @@ const id=name=>vehicles.findIndex(v=>v.id===name)
 const cupOf=(name,note,races,cars)=>({name,note,cars:cars.map(id),races:races.map(([course,laps])=>({course,laps,name:tracks[course].name}))})
 export const cups=[
  cupOf('Race Circuit','Four tracks for every car and truck',[[5,3],[6,3],[7,3],[8,3]],['gymkhana-sti','apex-27','mg-midget-1972','kdx200-1987','skitter-8','clay-comet',
-   'summit-01','cj5-1976','scx30-k10','sportsman-570','scx30-rubicon','tall-order','cragjack','dust-baron']),
+   'cj5-1976','scx30-k10','sportsman-570','scx30-rubicon','tall-order','cragjack','dust-baron']),
  {name:'Flight Cup',note:'Five ring races for the planes',air:true,cars:['swift-a1','balsa-biplane','paper-plane'].map(id),
    races:[1,4,0,3,2].map(course=>({course,laps:flights[course].laps,name:flights[course].name,air:true}))}
 ]

@@ -63,7 +63,7 @@ test('whatever steers down the middle goes round the toaster',()=>{
    if(d>toaster.from-1&&d<toaster.to)assert.ok(abs(side)>toaster.half+.5,'the mouse hits it at '+d)
  }
  // A car that has finished is driven on by the game.
- for(const id of ['gymkhana-sti','summit-01']){
+ for(const id of ['gymkhana-sti','tall-order']){
    const vehicle=vehicles.find(v=>v.id===id),car=new (driverOf(vehicle))(height,raceTune(tune(vehicle,[]))),tracker=new Tracker(track),spot=beside(100)
    car.reset(spot.x,spot.z,spot.turn);let past=false
    for(let i=0;i<40/STEP&&!past;i++){const c=racingLine(track,car,tracker,.6);car.step(c.gas,c.steering,c.brake,false);kitchen.rails(car,STEP)
@@ -75,7 +75,7 @@ test('whatever steers down the middle goes round the toaster',()=>{
 
 test('the kicker throws a car into the sink and it lands on the road',()=>{
  const [from,lip,,lo,hi]=kitchen.kickers[0],side=(lo+hi)/2
- for(const [id,pace] of [['apex-27',14],['apex-27',21],['gymkhana-sti',18],['summit-01',11],['kdx200-1987',16],['skitter-8',19],['clay-comet',18],['tall-order',12],['cragjack',12],['dust-baron',12]]){
+ for(const [id,pace] of [['apex-27',14],['apex-27',21],['gymkhana-sti',18],['kdx200-1987',16],['skitter-8',19],['clay-comet',18],['tall-order',12],['cragjack',12],['dust-baron',12]]){
    const vehicle=vehicles.find(v=>v.id===id),car=new (driverOf(vehicle))(height,raceTune(tune(vehicle,[]))),spot=beside(from-6,side),kart=createKart()
    kart.set(COURSE,true);car.reset(spot.x,spot.z,spot.turn);car.v.set(-sin(spot.turn)*pace,0,-cos(spot.turn)*pace)
    let air=0,most=0,top=0

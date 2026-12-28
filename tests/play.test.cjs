@@ -21,12 +21,12 @@ window.visit=(x,z,a=0,n=8)=>{teleport({x,z,a});tick(n);return $('cableStatus').t
    return {page,errors}
  }
  {
-   const {page,errors}=await open(2,'summit-01')
+   const {page,errors}=await open(2,'tall-order')
    const {songs,steps,whites}=await import('../ridgeline/app/floorpiano.js'),{piano}=await import('../ridgeline/app/playthings.js')
-   const {outline}=await import('../ridgeline/app/props.js'),{fleet}=await import('../ridgeline/app/models.js')
+   const {outline}=await import('../ridgeline/app/props.js'),{tallorder}=await import('../ridgeline/app/models.js')
    // Side on along the front edge, so that only the wheels of one side touch,
    // with the rear one on the key.
-   const o=outline(fleet[0]),wide=piano.long/piano.keys
+   const o=outline(tallorder),wide=piano.long/piano.keys
    const spots=steps(songs[0]).map(([[note]])=>[piano.x-piano.long/2+(whites.indexOf(note)+.5)*wide,piano.z+piano.deep/2-.6])
    const said=await page.evaluate(([spots,back,side])=>{
      const out=[]

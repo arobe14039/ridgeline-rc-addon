@@ -4,7 +4,7 @@ Stock builds, level ground, top speed in 4H. Simulated speeds and units.
 
 | Vehicle | Top speed before | Now | 90% of it after | Turning radius | Radius in a drift | Stops in |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Summit 01, K10, Jeeps | 7.3 | 14.8 | 1.4 s | 10.5 | 10.8 | 10.2 |
+| K10, Jeeps | 7.3 | 14.8 | 1.4 s | 10.5 | 10.8 | 10.2 |
 | Tall Order | 11.1 | 22.5 | 1.8 s | 23.8 | 22.3 | 22.5 |
 | Cragjack 4 | 9.3 | 18.7 | 1.3 s | 14 | 14 | 13.7 |
 | Dust Baron 52 | 11.0 | 22.3 | 1.7 s | 20 | 21 | 21.0 |
@@ -35,7 +35,6 @@ Stock builds, level ground, 180 Hz Jolt, top speed in 4H, then full throttle and
 | Apex 27 | 9° | 20° | 26.9 | 15.3 | 10.8 |
 | MG Midget | 10° | 20° | 20.7 | 11.9 | 8.5 |
 | Subaru | 13° | 20° | 19.8 | 12.1 | 8.6 |
-| Summit 01 | 36° | 36° | 4.6 | 4.1 | 3.2 |
 | Sportsman 570 | 14° | 20° | 11.3 | 8.0 | 8.2 |
 
 The front wheels lost lock with the square of the speed (`drive.fade`), and the tires ran wide on top of that. `CORNER` in `physics.js` sets the smallest lock and an extra pull toward the inside of the turn. The pull acts at the center of mass. Raising tire grip by the same amount rolled 5 to 7 of 14 random builds over; the pull rolled none. The road cars now slide on the same model as the trucks, with their own `ROAD_SLIDE`. `RULES` was not raised: laps get quicker, so old best times can be beaten.
@@ -48,7 +47,6 @@ Stock builds, level ground, 180 Hz Jolt. Top speed in 4H, full steering, brake t
 | --- | ---: | ---: | ---: | ---: |
 | Apex 27 | 17.4 | 18° | 9° to 11° | 14.6 |
 | Subaru | 17.4 | 19° | 13° to 17° | 13.4 |
-| Summit 01 | 7.3 | 20° | 7° to 13° | 5.4 |
 | SCX30 K10 | 7.3 | 21° | 7° to 13° | 5.5 |
 | Sportsman 570 | 10.3 | 22° | 7° to 10° | 8.4 |
 | KDX200 | 15.5 | 22° | 3° to 7° | 11.6 |
@@ -70,7 +68,6 @@ Compared with 1.36.0. Tips per 1,000 units on Kitchen Cup by a scripted driver t
 | Apex, stock | 4.7 | 4.4 |
 | Apex, fastest motor, battery and gearing | 14.1 | 7.9 |
 | Apex, fast with tall grippy tires and lift | 17.5 | 9.9 |
-| Summit, fast | 4.6 | 1.2 |
 | CJ-5, fast | 6.1 | 2.0 |
 | K10, fast | 6.6 | 3.3 |
 
@@ -97,7 +94,6 @@ Node 24 on Linux, stock builds, level ground, 180 Hz Jolt. Compare against 1.18.
 
 | Vehicle | Previous distance | New distance | Previous return | New return |
 | --- | ---: | ---: | ---: | ---: |
-| Summit 01 | 1.039 m | 0.877 m | 172 ms | 150 ms |
 | 1976 CJ-5 | 1.039 m | 0.918 m | 172 ms | 161 ms |
 | SCX30 K10 | 1.039 m | 0.841 m | 172 ms | 144 ms |
 

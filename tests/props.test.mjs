@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Vector3 as V,Quaternion as Q} from '../ridgeline/app/node_modules/three/build/three.module.js'
 import {Crawler,STEP} from '../ridgeline/app/physics.js'
-import {fleet,racer,vehicles} from '../ridgeline/app/models.js'
+import {fleet,summit,racer,vehicles} from '../ridgeline/app/models.js'
 import {debris,solids,solidField,overlap,fence,outline,strike,openGround,border} from '../ridgeline/app/props.js'
 import {createDebris,bend} from '../ridgeline/app/debris.js'
 import {segments,floorAt,playHeight,playPlaces} from '../ridgeline/app/playroom.js'
@@ -114,10 +114,10 @@ test('a block tower stands until it is hit, then falls and slows the truck',asyn
  const specs=debris[2].filter(d=>d.kind==='block').slice(0,4).map((d,k)=>({...d,x:0,z:-14,lift:1.2+2.4*k}))
  const world=await createDebris(specs.map(spec=>({spec})),{ground:flat})
  try{
-  const sim=new Crawler(flat,fleet[0]);sim.reset(0,-6,0)
+  const sim=new Crawler(flat,summit);sim.reset(0,-6,0)
   for(let i=0;i<60;i++)world.update(frame,[mover(sim)])
   assert.ok(world.items.every(o=>o.p.distanceTo(o.home.p)<.05),'stands by itself')
-  const free=new Crawler(flat,fleet[0]);free.reset(0,-6,0)
+  const free=new Crawler(flat,summit);free.reset(0,-6,0)
   drive(sim,2.5,{world});drive(free,2.5)
   assert.ok(world.items.some(o=>o.p.y<o.home.p.y-1),'topples')
   assert.ok(free.p.z<sim.p.z-.3,'weight is felt')
@@ -130,7 +130,7 @@ test('every loose object rests where it is drawn',async()=>{
    const base=grounds[course],ground=course===4?(x,z)=>max(base(x,z,1),liquidAt(x,z)):course===2?(x,z)=>playHeight(x,z,1.5):surface(paperHeight,undefined,true)
    const world=await createDebris(debris[course].map(spec=>({spec})),{ground,posts:posts[course]})
    try{
-    const rig={model:tune(fleet[0],[]),p:new V(),q:new Q(),yaw:0,v:new V(),omega:new V()}
+    const rig={model:tune(summit,[]),p:new V(),q:new Q(),yaw:0,v:new V(),omega:new V()}
     const drift=[]
     for(const item of world.items){
       if(!item.home)continue
@@ -152,7 +152,7 @@ test('a wedged toy car stops the truck instead of vanishing inside it',async()=>
  const wall=(x,z)=>z< -10.5?20:0
  const world=await createDebris([{spec}],{ground:wall})
  try{
-  const sim=new Crawler(flat,fleet[0]);sim.reset(0,0,0)
+  const sim=new Crawler(flat,summit);sim.reset(0,0,0)
   // Pushed long enough, the car tips up on end or squirts out sideways. When
   // that happens varies. Until then the truck must stay behind it.
   let held=0
@@ -165,7 +165,7 @@ test('a wedged toy car stops the truck instead of vanishing inside it',async()=>
 })
 
 test('flexible markers bend away and spring back',()=>{
- const s={x:.3,z:-6,y:0,h:1.7,r:.09},q=new Q(),sim=new Crawler(flat,fleet[0])
+ const s={x:.3,z:-6,y:0,h:1.7,r:.09},q=new Q(),sim=new Crawler(flat,summit)
  sim.reset(0,0,0)
  let most=0
  for(let t=0;t<4;t+=frame){for(let i=0;i<6;i++)sim.step(1,0);bend(s,[mover(sim)],frame,false,q);most=max(most,hypot(s.lx,s.lz))}
@@ -178,14 +178,14 @@ test('stones are dug out by a tire, not by a truck passing nearby',async()=>{
  const stone=x=>({spec:{kind:'stone',kick:true,size:.11,x,z:-5,y:0,turn:1,mass:.05,core:0,friction:.9,shapes:[['box',[.17,.1,.13],[0,0,0]]]}})
  const world=await createDebris([stone(.8),stone(2.2)],{ground:flat})
  try{
-  const sim=new Crawler(flat,fleet[0]);sim.reset(0,0,0)
+  const sim=new Crawler(flat,summit);sim.reset(0,0,0)
   drive(sim,3,{world})
   assert.ok(world.items[0].moved);assert.ok(!world.items[1].moved)
  }finally{world.dispose()}
 })
 
 test('momentum is shared between a vehicle and what it hits',()=>{
- const rig={model:{...tune(fleet[0],[])},p:new V(),q:new Q(),yaw:0,v:new V(0,0,-10),omega:new V()}
+ const rig={model:{...tune(summit,[])},p:new V(),q:new Q(),yaw:0,v:new V(0,0,-10),omega:new V()}
  const m=rig.model.mass,bump=strike(rig,overlap(rig,0,-1.7,.4,-.5,.5),m,0)
  assert.ok(abs(rig.v.z+5)<1e-6);assert.ok(abs(bump-5)<1e-6)
 })
@@ -235,7 +235,7 @@ test('a ball does not roll into a thick post from the square beside it',async()=
  const spec={kind:'ball',x:3.9,z:3,lift:.6,mass:.05,core:0,friction:.6,shapes:[['sphere',[.6],[0,0,0]]]}
  const world=await createDebris([{spec}],{ground:flat,posts:[{x:-.9,z:3,r:3.4,y0:-1,y1:5}]}),[ball]=world.items
  try{
-   const truck={id:'self',own:true,model:fleet[0],p:new V(9,.9,3),q:new Q(),yaw:0,v:new V(-3,0,0),omega:new V()}
+   const truck={id:'self',own:true,model:summit,p:new V(9,.9,3),q:new Q(),yaw:0,v:new V(-3,0,0),omega:new V()}
    let least=9
    for(let k=0;k<60;k++){if(truck.p.x>5.3)truck.p.x-=.1;world.update(1/30,[truck]);least=Math.min(least,Math.hypot(ball.p.x+.9,ball.p.z-3))}
    assert.ok(ball.p.distanceTo(ball.home.p)>.2,'it was pushed')

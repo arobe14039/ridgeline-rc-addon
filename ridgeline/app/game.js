@@ -43,7 +43,7 @@ import {wildSounds} from './wild.js'
 import {rallyGap,rallyHalf,rallyLine,rallyStart} from './rally.js'
 import {buildRally} from './rallyscape.js'
 import {buildVehicle,fitVehicle,pose,contactShadows} from './vehicle.js'
-import {vehicles as fleet} from './models.js'
+import {vehicles as fleet,START} from './models.js'
 import {createAccount} from './account.js'
 import {aircraft} from './helicopter.js'
 import {fly} from './flight.js'
@@ -493,14 +493,14 @@ const storage=guest?'p2:':''
 const cover=createArrival()
 // The course on its way in, while the loading screen is up. See travel().
 let arrival=null
-let selection=0
-try{selection=Math.max(0,fleet.findIndex(m=>m.id===localStorage.getItem(storage+'rig')))}catch{}
+let selection=START
+try{const last=fleet.findIndex(m=>m.id===localStorage.getItem(storage+'rig'));if(last>=0)selection=last}catch{}
 
 // What this player may use. Only the picks of a private test run are not checked.
 const account=createAccount(guest,file=>boot.url(file))
 await account.ready
-const openRig=()=>fleet.findIndex((m,i)=>!account.barred('vehicle',i))
-if(account.barred('vehicle',selection))selection=max(0,openRig())
+// START is always free, and stands in for a vehicle that is gone.
+if(account.barred('vehicle',selection))selection=START
 if(run)selection=benchmarks[run][2]
 const builds=fleet.map(model=>{
  let saved
@@ -697,13 +697,15 @@ const driver=createDriver(guest,(name,fromAccount)=>{
  socket.send(JSON.stringify({revision,name:driver.name}))
  times.load()
 })
+// Runs of a vehicle that is gone are driven by one of about the same size.
+const ghostRig=id=>{const model=fleet.find(m=>m.id===id);return model.retired?fleet[START]:model}
 const times=createTimes({driver,vehicles:fleet.map(m=>m.id),changed(){
  trials.update();challenge.refresh();fillBoards()
 },podium(){setTimeout(()=>{if(!arrival&&!race)account.invite('board')},1800)}})
 const trials=createTrials({storage,times,dt:STEP,applause:createApplause({sound,pulse:rumble.pulse,ground:(x,z,y)=>terrainHeight(x,z,y)}),
  pose:(rig,p,q,...rest)=>rig.fly?rig.fly(p,q,1,1/60):pose(rig,p,q,...rest),
- build:(scene,id,settings)=>makeRig(scene,tune(fleet.find(m=>m.id===id),settings)),
- fit:(rig,id,settings)=>{if(!rig.fly){fitVehicle(rig,tune(fleet.find(m=>m.id===id),settings));fitKit(rig)}},
+ build:(scene,id,settings)=>makeRig(scene,tune(ghostRig(id),settings)),
+ fit:(rig,id,settings)=>{if(!rig.fly){fitVehicle(rig,tune(ghostRig(id),settings));fitKit(rig)}},
  start({start:point,ring,offroad}){
    if(ring)return teleport({...point,strip:true})
    if(low)shift()
@@ -978,7 +980,7 @@ function hold(msg){
 // Signed in or out, bought something, or the owner changed what is locked.
 function locksChanged({member},old){
  if(socket?.readyState===1&&(member||old.member))socket.send(JSON.stringify({pass:account.pass}))
- if(!run&&!race&&account.barred('vehicle',selection)&&openRig()>=0){choose(openRig());window.notice('That vehicle is not unlocked')}
+ if(!run&&!race&&account.barred('vehicle',selection)){choose(START);window.notice('That vehicle is not unlocked')}
  lockCourses()
  racing.redraw()
  const tab=panel.open&&!panel.classList.contains('compact')&&document.querySelector('#mtabs [aria-selected=true]')
@@ -1075,7 +1077,7 @@ function receive(msg){
  $('players').textContent=max(1,msg.filter(([uid])=>!race||names[uid]).length)+' ONLINE';$('dot').style.background='#99f7ab'
  for(let [uid,X,Z,A,S,N,F,...body] of msg){
  if(uid===id)continue
- const base=fleet[body[11]]||fleet[0]
+ const base=fleet[body[11]]||fleet[START]
  const settings=clean(body.slice(12))
  const other=others.get(uid)
  if(other?.model.base!==base){
@@ -1169,7 +1171,7 @@ const routes=[
  {...cupStart,line:raceLine},
  // Trucks cannot hold the loop: they join after the jump.
  {...dropStart,pilot:true,truck:{x:10,z:-20.6,a:PI/2}},
- null,
+ ['Summit 01'],
  {...events.find(e=>e.id===4).start,line:scrambleLine}
 ]
 const home=createHome({ready:next=>driver.ready(next),enter(lobby){
@@ -1278,9 +1280,9 @@ function rescueMenu(){
 $('rescue').onclick=rescueMenu
 // Actions that leave the menu close it first.
 const act=run=>()=>{panel.close();run()}
-// Indexed like `fleet`: title, spoken name, what it is for.
+// Indexed like `fleet`: title, spoken name, what it is for. The first is retired.
 const fleetNotes=[
- ['Summit 01','Summit 01','Trail truck. Climbs almost anything in 4L.'],
+ ['Summit 01'],
  ['SCX30 Jeep CJ-7','SCX30 · Jeep CJ-7 Renegade','Open-top crawler on big soft tires. Turns tightly on narrow trails.'],
  ['Kestrel H1','Kestrel H1 · RC helicopter','Flies, and lifts other trucks with a magnet.'],
  ['Apex 27','Apex 27 · RC drift racer','Low and fast. Built for the race circuits.'],
@@ -1299,7 +1301,7 @@ const fleetNotes=[
  ['Cragjack 4','Cragjack 4 · rock bouncer','Steers with all four wheels and climbs what stops the others.'],
  ['Dust Baron 52','Dust Baron 52 · desert race truck','Long, soft suspension. Floats over ruts and slides wide out of corners.']
 ]
-const fleetGroups=[['Dirt and big air',[13,14,17,16,15]],['Trails and rocks',[0,1,11,4,8,9]],['Racing',[7,3,6]],['In the air',[5,10,12,2]]]
+const fleetGroups=[['Dirt and big air',[13,14,17,16,15]],['Trails and rocks',[1,11,4,8,9]],['Racing',[7,3,6]],['In the air',[5,10,12,2]]]
 // Player two on a shared keyboard, and what that leaves player one.
 function guestControls(){
  const always=[['Recover','Backspace'],['Camera','.']]
@@ -2387,7 +2389,7 @@ function frame(now){
  chase.follow(sim.p,a,dt,{hold:inverted||selection!==HELI&&!winged()&&sim.airTime>.12,hurry:karting?1.2:selection===HELI?1.4:1})
  const backing=sim.v.x*sin(a)+sim.v.z*cos(a)
  reverse+=(max(0,min(1,backing*.55))-reverse)*(1-Math.exp(-dt*5))
- let y=chase.level+(selection?0:.08),dist=(selection?[5.1,8,3.88]:[5.8,8,4.42])[view]*max(1,1/cam.aspect*.83),t=chase.heading+orbit
+ let y=chase.level,dist=[5.1,8,3.88][view]*max(1,1/cam.aspect*.83),t=chase.heading+orbit
  if(selection===3)dist=[4.55,7.6,3.3][view]*max(1,.83/cam.aspect)
  if(selection===MIDGET)dist=[5,7.8,3.7][view]*max(1,.83/cam.aspect)
  if(selection===SUBARU)dist=[5.4,8.1,4][view]*max(1,.83/cam.aspect)
