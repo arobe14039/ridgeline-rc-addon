@@ -321,6 +321,32 @@ const horn=parent=>copy(parent,'horn',p=>{
  part(p,ball(.17,18),BLACK,0,1.25,.3)
 })
 
+// ---- Things for planes --------------------------------------------------------------------
+// A dart folded from the page of a manual, nose along -z, with its tail in racing orange.
+const page=once(()=>texture(256,256,(c,w)=>{
+ c.fillStyle='#f4f0e4';c.fillRect(0,0,w,w)
+ c.fillStyle='#9aa3ad';for(let y=20;y<w*.6;y+=15)c.fillRect(16,y,w*(.55+.3*sin(y)),5)
+ c.fillStyle='#e8662a';c.fillRect(0,w*.68,w,w*.2);c.fillStyle='#c23b2e';c.fillRect(0,w*.88,w,w*.12)
+}))
+export const dart=parent=>copy(parent,'dart',p=>{
+ // Each wing with its fold down to the keel.
+ for(const s of [-1,1])part(p,sheet([[[0,.12,-1.35],[s*.02,.12,-1.35],[s*.04,.13,-1.33]],[[0,-.3,.95],[s*.1,.12,.95],[s*.92,.24,1]]],[[[.5,0],[.5,0],[.5,0]],[[.5,1],[.6,1],[1,1]]]),0xffffff,0,0,0,{map:page(),rough:.8,glow:.12,side:T.DoubleSide})
+})
+// A rubber balloon with its knot, round the origin.
+const skinOf=r=>mergeGeometries([new T.SphereGeometry(r,22,16).scale(1,1.14,1),new T.ConeGeometry(r*.13,r*.2,8).translate(0,-r*1.2,0)])
+const RUBBER={rough:.22,glow:.12}
+export const balloons=parent=>copy(parent,'balloons',p=>{
+ const list=[[0,.75,0,.62,0xe23b2e],[.85,.3,.25,.56,0xffc21f],[-.8,.25,-.2,.58,0x2a7bff],[.3,.05,-.8,.52,0x23c45e],[-.3,-.1,.75,.54,0xff7a1f]]
+ for(const [x,y,z,r,color] of list){
+   part(p,skinOf(r),color,x,y,z,RUBBER)
+   part(p,new T.TubeGeometry(new T.LineCurve3(new V(x,y-r*1.25,z),new V(0,-1.75,0)),2,.018,5),0xf4f0e4,0,0,0,{rough:.9})
+ }
+ // The wheel nut that holds them together.
+ part(p,rod(.17,.17,.16,6),0xb8bcc2,0,-1.8,0,STEEL)
+})
+// What a mystery box hangs from in the air: a balloon with its string.
+export const lifter=()=>mergeGeometries([skinOf(.8).translate(0,2.95,0),new T.CylinderGeometry(.02,.02,.7,5).translate(0,1.7,0)])
+
 // ---- The bubble -------------------------------------------------------------------------------
 const film=once(()=>new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{time:{value:0}},
  vertexShader:'varying vec3 vn,ve,vp;uniform float time;void main(){vec3 p=position;p+=normal*.012*sin(p.y*5.+time*5.)*(1.+sin(p.x*4.+time*3.));vp=p;vec4 q=modelViewMatrix*vec4(p,1.);vn=normalMatrix*normal;ve=q.xyz;gl_Position=projectionMatrix*q;}',
@@ -345,4 +371,4 @@ export function jet(parent){
  return Object.assign(p,{burn(t,size,color){const f=1+.14*sin(t*61)+.1*sin(t*97+1);outer.scale.set(.13*sqrt(size),.13*sqrt(size),size*.8*f);inner.scale.set(.07*sqrt(size),.07*sqrt(size),size*.4*(2-f));outer.material.color.setHex(color)}})
 }
 // The picture of each item on the button, and what a driver holds.
-export const pictures={lipo,nitro,mouse,band,zapper,vacuum,peel,marbles,cushion:spring,wrap:bubble,magnet,monster,rocket,horn}
+export const pictures={lipo,nitro,mouse,band,zapper,vacuum,peel,marbles,cushion:spring,wrap:bubble,magnet,monster,rocket,horn,dart,balloons}

@@ -1016,7 +1016,7 @@ function receive(msg){
  if(msg.notice){rescue.notify(msg.notice);return}
  if(arrival&&!arrival.here){hold(msg);return}
  if(msg.race){racing.receive(msg.race,id,networkLead,host===id);return}
- if(msg.items){if(racing.road)things.receive(msg.items);return}
+ if(msg.items){if(racing.road||racing.skies)things.receive(msg.items);return}
  if(msg.props){receiveProps(msg);return}
  if(msg.world){if(msg.revision===revision)rescue.receive(msg,id);return}
  if(!Array.isArray(msg)){msg.course===course?roomUpdate(msg):travel(msg);return}
@@ -1808,7 +1808,7 @@ racing=createRacing({guest,builder,account,model:index=>builds[index],send:packe
      try{done=(+localStorage.getItem('racesDone')||0)+1;localStorage.setItem('racesDone',done)}catch{}
      if(done>2)setTimeout(()=>{if(racing.staged)account.invite('races')},2500)
    }
-   if(!racing.road)things.clear();else if(!racing.live)things.warm(gl,cam,scene);if(panel.open)panel.close();if(atlas.open)atlas.close()}})
+   if(!racing.road&&!racing.skies)things.clear();else if(!racing.live)things.warm(gl,cam,scene);if(panel.open)panel.close();if(atlas.open)atlas.close()}})
 const things=createRaceItems({sound,lead:()=>networkLead,kart,card:boot.card,me:()=>id,
  send:packet=>{if(socket?.readyState===1)socket.send(JSON.stringify({revision,race:packet}))},
  height:(x,z,y=Infinity)=>terrainHeight(x,z,y),name:uid=>names[uid]??racing.driver(uid)?.name??'Someone',
@@ -2093,7 +2093,7 @@ function frame(now){
    if(racing.live&&!winged()){
      if(racing.driving)({gas,steering,brake,airPitch,airRoll}=kart.controls(sim,{gas,steering,brake,airPitch,airRoll},things.effects.lost))
      ;({gas,steering,brake,airPitch,airRoll}=things.effects.controls({gas,steering,brake,airPitch,airRoll}))
-   }
+   }else if(racing.live&&!racing.over)gas=things.effects.flight({gas}).gas
  }
  const karting=race&&racing.driving&&!winged()
  const touring=home.active,showing=touring||racing.touring
@@ -2172,7 +2172,8 @@ function frame(now){
    else if(course>4){const bump=raceCourses[course].layout.rails(sim,STEP);if(bump>1.5)struck=max(struck,bump)}
    }
    if(race&&!lead){
-     things.effects.after(sim,STEP,stunts.riding,things.aim)
+     if(winged())things.effects.soar(sim,STEP,things.aim)
+     else things.effects.after(sim,STEP,stunts.riding,things.aim)
      if(karting&&!things.effects.flying)kart.after(sim,STEP,{riding:stunts.riding,lost:things.effects.lost,others:slips,c:{gas,steering,airPitch,airRoll},height:terrainHeight})
    }
    if(!stunts.riding&&!lead&&!(karting&&things.effects.flying)){
@@ -2241,6 +2242,7 @@ function frame(now){
  if(car.fly){
    car.fly(sim.p,sim.q,1,dt,sim.rotor,sim)
    if(winged())rigs.get(selection).shade(sim,dt,cam.position)
+   if(race&&car.p.visible)things.dress(car,id,dt)
  }
  else{
  if(race)fitRace(car,racing.setup);else fitKit(car)
@@ -2259,9 +2261,9 @@ function frame(now){
  o.ready=true
   // Everyone sees the parts each driver chose.
   if(!o.fly)race?fitRace(o,racing.driver(uid)?.setup):fitKit(o)
- if(race){o.p.visible=!(o.fresh>performance.now()&&floor(now/110)%2);if(!o.fly)things.dress(o,o.uid,dt)}
+ if(race){o.p.visible=!(o.fresh>performance.now()&&floor(now/110)%2)&&!(o.fly&&!showing&&b.p.distanceToSquared(cam.position)<13);things.dress(o,o.uid,dt)}
  }
- if(race)things.update({dt,scene,index:course,cam,sim,car,others,rushing:karting?rushing:0,near:quality.simple?55:quality.post?130:90,on:racing.road,boxes:racing.boxed,show:racing.holds&&!panel.open&&!atlas.open})
+ if(race)things.update({dt,scene,index:course,cam,sim,car,others,rushing:karting||racing.skies&&!racing.watching?rushing:0,near:quality.simple?55:quality.post?130:90,on:racing.road||racing.skies,sky:racing.skies,boxes:racing.boxed,show:racing.holds&&!panel.open&&!atlas.open})
  sound.music?.(race&&racing.on&&!racing.staged&&!arrival,course,race&&racing.last)
  rescue.draw(scene,sim,dt,others)
  if(!input.look&&drag===null&&abs(speed)>.1){orbit*=Math.exp(-dt*3);if(!input.nod)tilt*=Math.exp(-dt*3)}
@@ -2290,7 +2292,7 @@ function frame(now){
  const far={[TALL]:[6.4,9.2,4.9],[SKITTER]:[4.4,7.4,3.3],[COMET]:[5,8,3.8],[CRAG]:[5.4,8.2,4.1],[BARON]:[6.2,9,4.7]}[selection]
  if(far)dist=far[view]*max(1,.83/cam.aspect)
  const close=selection===1&&view===2
- const wide=race?things.rush():0
+ const wide=race?max(things.rush(),racing.pushed?1:0):0
  rushing+=(wide-rushing)*(1-Math.exp(-dt*(wide?9:3)))
  const fov=close?39:winged()?Math.round(550+120*min(1,max(0,(speed-12)/9)))/10:55+Math.round(18*rushing)/2
  if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
@@ -2340,7 +2342,7 @@ function frame(now){
    lookTarget.lerp(pivot,max(0,1-kept/3,min(.75,abs(crane.up)*.9)))
  }else crane.reset()
  cam.lookAt(lookTarget)
- if(karting){const j=things.shake(dt);if(j)cam.rotateZ(j*.09*sin(now*.055)).rotateX(j*.07*sin(now*.043))}
+ if(karting||race&&winged()){const j=things.shake(dt);if(j)cam.rotateZ(j*.09*sin(now*.055)).rotateX(j*.07*sin(now*.043))}
  // Lean a little with the plane.
  if(winged())cam.rotateZ(flightBank*.2)
  const reserved=driverTags(others,names,race?racing:null,sim.p,cam,gl.domElement.clientWidth,gl.domElement.clientHeight,dt,!run&&!showing&&!joining&&!panel.open&&!atlas.open)
