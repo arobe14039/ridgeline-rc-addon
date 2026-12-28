@@ -225,3 +225,15 @@ test('the barrier round a square course holds a vehicle at any angle',()=>{
    rig.p.set(62,9,0);assert.equal(fence(rig,1.4,62.3),0)
  }
 })
+// The ground under loose things is built in squares, and a thick post stands in several.
+test('a ball does not roll into a thick post from the square beside it',async()=>{
+ const spec={kind:'ball',x:3.9,z:3,lift:.6,mass:.05,core:0,friction:.6,shapes:[['sphere',[.6],[0,0,0]]]}
+ const world=await createDebris([{spec}],{ground:flat,posts:[{x:-.9,z:3,r:3.4,y0:-1,y1:5}]}),[ball]=world.items
+ try{
+   const truck={id:'self',own:true,model:fleet[0],p:new V(9,.9,3),q:new Q(),yaw:0,v:new V(-3,0,0),omega:new V()}
+   let least=9
+   for(let k=0;k<60;k++){if(truck.p.x>5.3)truck.p.x-=.1;world.update(1/30,[truck]);least=Math.min(least,Math.hypot(ball.p.x+.9,ball.p.z-3))}
+   assert.ok(ball.p.distanceTo(ball.home.p)>.2,'it was pushed')
+   assert.ok(least>3.85,'came within '+least.toFixed(2))
+ }finally{world.dispose()}
+})
