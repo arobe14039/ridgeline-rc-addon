@@ -8,6 +8,12 @@
 - The three slopes, the diagonal steps and the launch are built of plywood and tape. Their shape has not changed, so they test a car exactly as before.
 - New: three cardboard jumps beside the runway, and a corner with giant paint tins, tape and nuts to weave through. Both are in the list of starting places.
 
+## 1.131.1
+
+**The game starts again.**
+
+- 1.131.0 could not start because of a mistake in putting two updates together. Everything in 1.131.0 is in this one.
+
 ## 1.131.0
 
 **More to see in the bends of the race tracks.**
