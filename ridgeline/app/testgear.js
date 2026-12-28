@@ -6,7 +6,7 @@ import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/R
 import {washboard,quarter,quarterTop,tunnel,board,jumpBoard,net,createTrap,createJumps} from './lab.js'
 import {debris} from './props.js'
 import {drawDebris} from './debris.js'
-import {speedText,speedUnit,lengthText,onSpeedUnit} from './units.js'
+import {speedText,speedUnit,lengthText} from './units.js'
 const {PI,sin,cos,min,max,sqrt,hypot}=Math
 export function testGear({scene,mat,paint,rand,add,shade,strip,arrow,tape,yellow,ply,wood,white,sides,paints,steel,iron,kraft,cream}){
  const box=(m,x,y,z,w,h,d,r=.05,rx=0,ry=0,rz=0)=>add(new RoundedBoxGeometry(w,h,d,2,min(r,w/2.1,h/2.1,d/2.1)),m,x,y,z,rx,ry,rz)
@@ -141,8 +141,10 @@ export function testGear({scene,mat,paint,rand,add,shade,strip,arrow,tape,yellow
      answer.notify('Longest jump: '+lengthText(jumps.shown.best),me.p);answer.cheer(me.p)
    }
  }
- onSpeedUnit(()=>{write();measure()})
- measure()
+ write();measure()
+ // Asks for the unit itself: a listener in units.js would keep the whole course in
+ // memory after it closes.
+ let unit=speedUnit()
 
  // ---- Loose things --------------------------------------------------------------------------------------
  const rubber=mat(0x2c2a31,{roughness:.85}),foam=[2,0,1,3].map(i=>mat(['#2f9a92','#e0a02e','#d9583a','#6f9f77'][i],{roughness:.95})),orange=mat(0xf0642a,{roughness:.55}),lids=[0,2,1,4].map(i=>paints[i])
@@ -159,5 +161,5 @@ export function testGear({scene,mat,paint,rand,add,shade,strip,arrow,tape,yellow
  }
  const props=drawDebris(scene,debris[3],spec=>models[spec.kind](spec))
  for(const s of debris[3])if(!s.lift||s.kind==='slick'&&s.lift<.5)shade(s.x,s.z,s.kind==='slick'?3.8:2.4,s.kind==='slick'?3.8:2.4,.014)
- return {props,touch,update(dt,x,z){trap.step(dt,x,z);write()}}
+ return {props,touch,update(dt,x,z){trap.step(dt,x,z);write();if(unit!==speedUnit()){unit=speedUnit();measure()}}}
 }

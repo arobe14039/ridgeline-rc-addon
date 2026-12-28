@@ -30,6 +30,7 @@ Rules that keep it there:
 - Ground cut with `tiles()` in world.js is drawn coarser with distance (distance.js, `ground` per level in quality.js). Any shape can do the same: list coarser versions in `geometry.userData.coarser`.
 - Large scenery goes through `splitLarge()`, so the camera and the shadow pass can skip parts of it.
 - Other vehicles beyond `crowd.near` (quality.js) are drawn as bundles: one mesh per moving piece for all plain parts (bundle.js). Parts with a picture, clear coat or shader of their own stay separate, so prefer plain materials for small parts. What moves, blinks or lights up is found and taken out by itself.
+- A course must be free to go once it is left. Never hand a function made inside a course to something that lives on, such as a listener in `units.js`: it keeps the whole course in memory. `retire()` in `game.js` also clears the renderer's own lists for the same reason. To check, go to the course and back twice and compare the script memory after a collection: it must not grow.
 - Every separate mesh costs processor time, also a small one. Merge the parts of a thing that share a material, as rallyscape.js does for its gantry, and share materials between things.
 - `crowd.js` thins distant vehicles. Its distances per level are in quality.js. High and Ultra start far out.
 - No course is built ahead of time in a room.

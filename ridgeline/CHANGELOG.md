@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.165.1
+
+**Courses give back their memory when you leave.**
+
+- Leaving Red Rock Pass or the Proving Ground now frees their shapes. Before, part of a course stayed in memory after you had moved on.
+
 ## 1.165.0
 
 **Calmer bark in the Backyard.**

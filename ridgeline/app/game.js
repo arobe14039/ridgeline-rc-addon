@@ -425,7 +425,7 @@ function retire(){
    const old=index?stages[index].scene:desert
    // A course that starts with nothing left of the last visit.
    if(index)stages[index]=null
-   else{weather.dispose();rockHeight=sun=weather=rally=enliven=ringBells=null;details.length=stones.length=cacti.length=0;seed=432}
+   else{weather.dispose();rockHeight=rockFloor=trialScene=sun=weather=rally=enliven=ringBells=null;details.length=stones.length=cacti.length=0;seed=432}
    if(index===1)kitchen=null
    if(index===2)playroom=null
    fields[index]=null
@@ -435,6 +435,9 @@ function retire(){
    old.clear();old.environment=old.background=null;old.userData={}
  }
  free(discarded.splice(0),live(),gl)
+ // The renderer keeps a list of what it last drew in every scene, with the shapes
+ // and pictures. Red Rock Pass uses the same scene again, so its list never went.
+ gl.renderLists.dispose()
 }
 // Vehicles that left. What they alone used goes at the next good moment.
 const discarded=[]
