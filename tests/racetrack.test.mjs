@@ -95,12 +95,12 @@ test('every car jumps off the board into the sink and lands on the road, slow or
 
 test('the way across the hob is open, joins the lap at both ends and counts as part of it',()=>{
  const [cut]=kitchen.cuts,ride=(id,{boost=false,pace=17}={})=>{
-   const vehicle=vehicles.find(v=>v.id===id),car=new (driverOf(vehicle))(height,raceTune(tune(vehicle,[]))),kart=createKart(),spot=beside(cut.from-14,-4),tracker=new Tracker(track)
+   const vehicle=vehicles.find(v=>v.id===id),car=new (driverOf(vehicle))(height,raceTune(tune(vehicle,[]))),kart=createKart(),spot=beside(cut.from-14,-2),tracker=new Tracker(track)
    kart.set(COURSE,true);car.reset(spot.x,spot.z,spot.turn);car.v.set(-sin(spot.turn)*pace,0,-cos(spot.turn)*pace)
    let t=0,last=0,back=0,used=false
    for(;t<14;t+=STEP){
      let near=0,best=1e9;cut.path.forEach((p,i)=>{const d=hypot(p.x-car.p.x,p.z-car.p.z);if(d<best){best=d;near=i}})
-     const p=tracker.find(car.p),end=near>cut.path.length-10,q=end?beside(p.distance+9,-3):cut.path[min(cut.path.length-1,near+12)],a=Math.atan2(car.p.x-q.x,car.p.z-q.z)-car.yaw
+     const p=tracker.find(car.p),end=near>cut.path.length-10,q=end?beside(p.distance+9,-3):cut.path[min(cut.path.length-1,near+16)],a=Math.atan2(car.p.x-q.x,car.p.z-q.z)-car.yaw
      if(boost&&!used&&p.distance>cut.from-6){used=true;kart.boost(1.6,1)}
      car.power=car.hold=1;kart.before(car);car.step(1,max(-1,min(1,2.2*Math.atan2(sin(a),cos(a)))),false,false);kitchen.rails(car,STEP);kart.after(car,STEP,{c:{gas:1}})
      back=max(back,last-p.distance);last=p.distance
@@ -109,7 +109,7 @@ test('the way across the hob is open, joins the lap at both ends and counts as p
    }
    assert.ok(back<8,id+' falls back by '+back);assert.ok(t<13,id+' gets through');return t
  }
- for(const id of ['gymkhana-sti','apex-27','summit-01','cragjack','skitter-8']){const slow=ride(id),quick=ride(id,{boost:true});assert.ok(slow>quick+.5,`${id}: ${slow} without a boost, ${quick} with one`)}
+ for(const id of ['gymkhana-sti','apex-27','summit-01','cragjack','skitter-8']){const slow=ride(id),quick=ride(id,{boost:true});assert.ok(slow>quick+1,`${id}: ${slow} without a boost, ${quick} with one`)}
  // Smooth from the lap onto it, everywhere.
  for(const p of cut.path)for(const o of [-2.5,0,2.5]){const h=d=>height(p.x-p.dz*o+p.dx*d,p.z+p.dx*o+p.dz*d);assert.ok(abs(h(.8)-h(0))<.4,'step at '+p.s)}
  // Every gate it runs past can be crossed on it, and the barrier is left out only there.
