@@ -183,3 +183,19 @@ export const workshopLife=wildlife({
  steam:[[18,4,-15],[41,3.2,-105.4],[23.4,8.1,-91.6],[57.8,6.2,-103.4]],
  ants:[[60,-8.6],[58.4,-9.6],[57.2,-12.6],[56.6,-16],[57.4,-19.4],[56.2,-22.4],[54.8,-24.4],[54.2,-26]]
 })
+
+// The way round a room for the toy train on its shelf (shelftrain.js): a rectangle
+// with round corners. at(s): place and heading.
+export function loop(x0,x1,z0,z1,r){
+ const a=x1-x0-2*r,b=z1-z0-2*r,arc=PI*r/2,legs=[[x0+r,z0,0,a],[x1,z0+r,-PI/2,b],[x1-r,z1,-PI,a],[x0,z1-r,-PI*1.5,b]],length=2*(a+b)+4*arc
+ return {length,legs,at(s){
+   s=((s%length)+length)%length
+   for(const [x,z,turn,long] of legs){
+     const dx=cos(turn),dz=-sin(turn)
+     if(s<long)return {x:x+dx*s,z:z+dz*s,turn}
+     s-=long
+     if(s<arc){const t=s/r;return {x:x+dx*(long+r*sin(t))-dz*r*(1-cos(t)),z:z+dz*(long+r*sin(t))+dx*r*(1-cos(t)),turn:turn-t}}
+     s-=arc
+   }
+ }}
+}

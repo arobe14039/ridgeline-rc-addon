@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.0.1
+## 1.129.1
 
 **Keys that did nothing now work.**
 
@@ -8,6 +8,12 @@
 - The letter keys drive on Russian, Greek and other keyboards too.
 - A browser shortcut, such as Ctrl or Cmd with S, no longer drives the car. On a Mac it could keep driving by itself afterwards.
 - The Rescue menu tells player two how to let go of a cable.
+
+## 1.129.0
+
+**A toy train in the Kitchen.**
+
+- A little train goes round the whole room on a shelf above the cupboards, through a tunnel in the cooker hood, with oranges, spare tires and a parcel on board.
 
 ## 1.128.1
 
