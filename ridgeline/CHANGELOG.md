@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.206.0
+## 1.209.0
 
 **Backyard Supercross comes to life**
 
@@ -10,6 +10,31 @@
 - The Whoops now run under a giant picnic table laid for supper, and washing flutters over the climb to the Mound.
 - A treehouse with lit windows looks out over the whole yard, with a duck riding a zip line. A bubble machine blows soap bubbles over the start.
 - The track is no heavier to draw than it was before.
+
+## 1.208.0
+
+**Races: a light hand at the edge of the road, and a look behind you.**
+
+- Edge help: just before you would run off the road, your line is bent back a little. In our test laps a driver on keys scraped the wall about 3 times a lap, and now less than once.
+- It leaves you alone when you steer into a shortcut with a boost. Switch it off in Settings, under Controls.
+- A gold cog now gives a little push the moment you pick it up.
+- Hold V, or RB on a controller, to look behind you. Player two on the keyboard uses the period key.
+
+## 1.207.0
+
+**Red Rock Canyon Run comes to life.**
+
+- The big jump now goes through a stone gate between two waterfalls, with a steam train crossing on top.
+- Three hot springs in the wide bend blow in turn. Their pools boil first. Drive over one as it goes off and it throws your car up, high enough for a stunt.
+- An ore train crosses the road at a level crossing with flashing lights. Wait, or squeeze past before it.
+- The last bend runs through a narrow slot canyon of swirling red rock before you burst out into town.
+- Ore tubs ride on a cable over the mine road, and the falls and the trains can be heard as you come near.
+
+## 1.206.0
+
+**New course pictures in the menus.**
+
+- Every course card shows the course as it looks now, larger and sharper, with vehicles designed for Ridgeline RC.
 
 ## 1.205.0
 
