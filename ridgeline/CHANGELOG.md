@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.201.0
+
+**Backyard tools and tins rebuilt by hand.**
+
+- New models for the small clay pots, hand cleaner tins, purple spray can, trowels, torch and mallet. You can still push them all around.
+
 ## 1.200.0
 
 **Smoother multiplayer: other cars no longer leap when they get close**
