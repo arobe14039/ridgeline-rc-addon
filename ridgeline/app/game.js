@@ -832,6 +832,7 @@ function moveProps(dt){
  const pace=hypot(sim.v.x,sim.v.z)
  const hit=debris.update(dt,[...movers,...rescue.toys,...stages[course]?.movers??[]])
  struck=max(struck,hit)
+ stages[course]?.play?.(dt,debris,sim.p,(best,far)=>{rescue.notify('Goal! '+far+(best?', your longest yet':''));sound.item?.(best?'win':'done',.8);rumble.pulse?.(.5,.6,.25)})
  for(const {kind,power,p} of debris.knocks.splice(0)){
    rumble.knock(power,p.distanceTo(sim.p))
    // Left and right as the camera sees it.
