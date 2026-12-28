@@ -49,7 +49,7 @@ export function tuftGeometry(seed=5,blades=20){
 // Everything here follows the clock, so all players in a room see the same.
 const soft=`float puff(vec2 uv){float d=length(uv-.5)*2.;return max(0.,1.-d*d);}`
 // Soft dots that face the camera. attributes: size, seed, tone (0 dark, 1 bright).
-function haze(count,{glow=false,color=[1,1,1],alpha=1}){
+export function haze(count,{glow=false,color=[1,1,1],alpha=1}){
  const g=new T.BufferGeometry(),pos=new T.BufferAttribute(new Float32Array(count*3),3),look=new T.BufferAttribute(new Float32Array(count*3),3)
  g.setAttribute('position',pos);g.setAttribute('look',look)
  const m=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:glow?T.AdditiveBlending:T.NormalBlending,uniforms:{noise,scale:{value:600}},
@@ -116,21 +116,21 @@ export function desertLife(scene,ground){
  heap.setY(0,.14);ash.geometry.computeVertexNormals();ash.position.set(fire.x,base+.03,fire.z);ash.receiveShadow=true;scene.add(ash)
  const glow=haze(26,{glow:true,color:[2.2,.62,.1]}),smoke=haze(18,{color:[.5,.42,.38],alpha:.34})
  // ---- Dust devils and the haze they carry ----
- const spout=haze(150,{color:[.74,.36,.17],alpha:.42}),devils=[[-28,-22,19,11,.021,0],[30,28,17,14,.017,2.1],[10,150,24,20,.015,4]]
+ const spout=haze(200,{color:[.74,.36,.17],alpha:.42}),devils=[[-28,-22,19,11,.021,0],[30,28,17,14,.017,2.1],[10,150,24,20,.015,4],[150,44,15,9,.018,1.2]]
  scene.add(glow.points,smoke.points,spout.points)
  // ---- Birds ----
  const {wings,body}=hawk(),feather=new T.MeshStandardMaterial({color:0x2c1f18,roughness:.95,side:T.DoubleSide}),birds=[]
- for(const [x,z,r,y,speed,size,phase] of [[-18,-34,25,31,.115,1.5,0],[-10,-30,20,35,.13,1.35,2.4],[34,-20,28,38,-.1,1.6,1],[-6,132,26,28,.12,1.5,3],[14,140,32,35,-.095,1.45,5],[-40,40,24,33,-.12,1.4,4]]){
+ for(const [x,z,r,y,speed,size,phase] of [[-18,-34,25,31,.115,1.5,0],[-10,-30,20,35,.13,1.35,2.4],[34,-20,28,38,-.1,1.6,1],[-6,132,26,28,.12,1.5,3],[14,140,32,35,-.095,1.45,5],[-40,40,24,33,-.12,1.4,4],[212,-22,17,27,.13,1.5,1.7],[206,-28,24,33,.11,1.35,4.1],[160,-14,28,36,-.1,1.6,.6],[202,58,30,34,.105,1.45,2.6]]){
    const o=new T.Group(),arms=wings.map(g=>{const m=new T.Mesh(g,feather);o.add(m);return m});o.add(new T.Mesh(body,feather));o.scale.setScalar(size);scene.add(o)
    birds.push({o,arms,x,z,r,y,speed,phase})
  }
  // ---- Tumbleweeds ----
  // They blow across in the wind, from one rim to the other, clear of the jumps.
  const twigs=new T.MeshStandardMaterial({color:0xb48a58,roughness:1}),shape=tumbleweed(),weeds=[]
- for(const [z,size,speed,at,sway] of [[-14,.95,4.3,0,7],[9,.75,5.1,62,5],[45,1.1,3.9,120,3],[-24,.8,4.7,150,4],[128,1,4.6,40,8],[158,.85,5.2,110,7]]){
-   const m=new T.Mesh(shape,twigs);m.castShadow=true;scene.add(m);weeds.push({m,z,size,speed,at,sway,push:new V(),y:null})
+ for(const [z,size,speed,at,sway,mid=0] of [[-14,.95,4.3,0,7],[9,.75,5.1,62,5],[45,1.1,3.9,120,3],[-24,.8,4.7,150,4],[128,1,4.6,40,8],[158,.85,5.2,110,7],[34,.95,4.4,20,5,179],[-82,.8,4.9,90,2,181]]){
+   const m=new T.Mesh(shape,twigs);m.castShadow=true;scene.add(m);weeds.push({m,z,size,speed,at,sway,mid,push:new V(),y:null})
  }
- const WAY=184,axis=new V()
+ const WAY=184,EAST=118,axis=new V()
  return function update(seconds,dt,sim,scale){
    const t=seconds%3600
    flameMaterial.uniforms.clock.value=t
@@ -163,7 +163,7 @@ export function desertLife(scene,ground){
      b.arms[0].rotation.z=lift;b.arms[1].rotation.z=-lift
    }
    for(const w of weeds){
-     const gone=((t+w.at)*w.speed)%WAY,x=gone-WAY/2,z=w.z+w.sway*sin(x*.045+w.at),r=w.size
+     const way=w.mid?EAST:WAY,gone=((t+w.at)*w.speed)%way,x=gone-way/2+w.mid,z=w.z+w.sway*sin(x*.045+w.at),r=w.size
      const {m,push}=w,X=x+push.x,Z=z+push.z
      // A vehicle knocks it aside. The wind brings it back to its path.
      const dx=X-sim.p.x,dz=Z-sim.p.z,near=hypot(dx,dz),reach=r+1.1

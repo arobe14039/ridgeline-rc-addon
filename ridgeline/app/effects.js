@@ -66,7 +66,7 @@ export function createEffects(){
      // A hit that this browser saw first runs on. The server's clock for it started later.
      for(const k in early)if(early[k]>clock){
        if(k==='wrap')delete next.wrap
-       else{if(next[k]&&on(k))next[k]=min(next[k],left[k]);if(k!=='launch')for(const b of boosts)delete next[b]}
+       else{if(next[k]&&on(k))next[k]=min(next[k],left[k]);if(k!=='launch')for(const b of boosts)if(!(mine[b]>clock))delete next[b]}
      }
      for(const k in next)if(knocks.includes(k)&&!on(k))entry=0
      if(next.launch&&!on('launch')&&!(early.launch>clock))thrown=true

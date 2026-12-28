@@ -13,6 +13,7 @@ import {tourPath,tourGap,tableHeight,tablePosts,pizza,beside as tourSide} from '
 import {runways,RUNWAY} from './rings.js'
 import {byCourse,beside as offTrial} from './stages.js'
 import {postShape} from './stagekit.js'
+import {copperPath,copperPosts,copperSpans,copperFree} from './basin.js'
 import {rallyPath,rallyPosts,rallySpans,rallyGap,beside as lateral} from './rally.js'
 import {yardDebris,yardPosts,yardStanding,fence as yardFence} from './yard.js'
 import {offroadPosts,looseFruit} from './offroad.js'
@@ -96,12 +97,13 @@ const playroom=[
 // Rally furniture. Corners get bales, tires and arrow boards outside and cones
 // inside. Bendy reflector stakes line the straights.
 const rally=[]
-{
+// free(x, z): is this off every road and structure? `wide` moves it all out on a wider road.
+function furnish(rallyPath,free,wide=0){
  const n=rallyPath.length,turnOf=p=>atan2(p.dx,p.dz)
  const put=(p,lat,make)=>{
-   const [x,z]=lateral(p,lat)
+   const [x,z]=lateral(p,lat+Math.sign(lat)*wide)
    // Never on another part of the road, or in the gantry.
-   if(rallyGap(x,z)>5.4&&hypot(x-rallyPath[0].x,z-rallyPath[0].z)>8.5)rally.push(...make(x,z,p))
+   if(free(x,z)&&hypot(x-rallyPath[0].x,z-rallyPath[0].z)>8.5)rally.push(...make(x,z,p))
  }
  const bale=(x,z,p)=>[{kind:'bale',x,z,turn:turnOf(p)+PI/2,mass:.3,core:.45,friction:.9,shapes:[['box',[.85,.42,.45],[0,.42,0]]]}]
  const tires=(x,z,p)=>[0,1,2].map(k=>({kind:'tire',x,z,lift:.165+k*.33,tint:k===1?1:0,turn:k,mass:.09,core:0,friction:.9,shapes:[['cylinder',[.16,.5],[0,0,0]]]}))
@@ -126,6 +128,8 @@ const rally=[]
    for(const t of [.2,.5,.8])put(at(t),side*5.7,(x,z)=>[cone(x,z,1,'cone')])
  }
 }
+furnish(rallyPath,(x,z)=>rallyGap(x,z)>5.4)
+furnish(copperPath,copperFree,1)
 // The Proving Ground: cones to weave through, stacks of tires, a pyramid of small
 // paint pots, a pile of foam blocks and three balls.
 const bench=[
@@ -179,7 +183,7 @@ export function solids(course,ground,extra=[]){
    const y=byCourse[course].without(()=>ground(post.x,post.z))
    if(post.clear>y+.3)for(const disc of postShape(course,post,y))span(...disc)
  }
- if(course===0){for(const post of rallyPosts)stand(...post);for(const post of rallySpans(ground))span(...post)}
+ if(course===0){for(const post of rallyPosts)stand(...post);for(const post of rallySpans(ground))span(...post);for(const post of copperPosts)stand(...post);for(const post of copperSpans)span(...post)}
  if(course===0)for(const post of archPosts)span(...post)
  if(course===4){for(const post of yardPosts)stand(...post);list.push(...yardStanding)}
  if(course===3){for(const [,x,z,r,h] of workbench)stand(x,z,r,h);for(const post of [...labPosts,...deckPosts])stand(...post);for(const [x,z,r,h,foot] of bayPosts)span(x,z,r,foot,foot+h)}
@@ -223,7 +227,7 @@ export function trainAt(time,i){
 const boxes=new WeakMap()
 // Bumpers, wings and spare wheels that reach further than the model's own length:
 // [front, rear], measured on the drawn vehicle.
-const bumpers={'summit-01':[1.66,1.86],'tall-order':[1.4,1.36],'cragjack':[1.4,1.4],'skitter-8':[1.17,1.36],'mg-midget-1972':[1.55,1.65],'gymkhana-sti':[1.66,1.75]}
+const bumpers={'tall-order':[1.4,1.36],'cragjack':[1.4,1.4],'skitter-8':[1.17,1.36],'mg-midget-1972':[1.55,1.65],'gymkhana-sti':[1.66,1.75]}
 export function outline(model){
  let b=boxes.get(model)
  if(!b){

@@ -6,6 +6,7 @@ import {Crawler} from '../ridgeline/app/physics.js'
 import {tune} from '../ridgeline/app/tuning.js'
 import {fleet} from '../ridgeline/app/models.js'
 import {rallyPath} from '../ridgeline/app/rally.js'
+import {copperPath,copperHalf,wayAt} from '../ridgeline/app/basin.js'
 import {runways,RUNWAY,flights} from '../ridgeline/app/rings.js'
 import {anchors} from '../ridgeline/app/shared.js'
 import {events} from '../ridgeline/app/trials.js'
@@ -15,7 +16,10 @@ const {height}=buildWorld(),ground=height.ground,{things,posts}=plan(ground)
 test('boulders, trees and camp leave every way through the desert open',()=>{
  for(const [x,z,r,h] of posts){
    const at=`${x.toFixed(1)},${z.toFixed(1)}`
-   if(z<100)assert.ok(openLane(x,z)>r+1.4,'trail '+at)
+   if(z<100&&x<108)assert.ok(openLane(x,z)>r+1.4,'trail '+at)
+   // Geyser Basin has a track of its own, and two ways in.
+   assert.ok(copperPath.every(p=>hypot(p.x-x,p.z-z)>copperHalf+r),'Copperhead '+at)
+   const way=wayAt(x,z);if(way&&x>84)assert.ok(way.d>way.way.half*.75+r,'way into the basin '+at)
    assert.ok(rallyPath.every(p=>hypot(p.x-x,p.z-z)>5.4+r),'rally '+at)
    assert.ok(abs(hypot(x,z)-14)>r+1,'lap of camp '+at)
    assert.ok(hypot(x,z)>r+3,'start '+at)

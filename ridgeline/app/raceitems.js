@@ -177,8 +177,10 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart,o
      const go=k.fresh?1:ease(dt,16),was=v.copy(o.position)
      o.visible=!(k.until>clock);k.old+=dt
      ;(k.was??=new V()).copy(k.fresh?k.o.position.set(x+k.vx*k.age,ground,z+k.vz*k.age):was)
-     o.position.x+=(x+k.vx*k.age-o.position.x)*go;o.position.z+=(z+k.vz*k.age-o.position.z)*go;o.position.y+=(ground-o.position.y)*(k.fresh?1:ease(dt,20))
+     // On at its own speed, and only what it is off by is smoothed: a fast shot would trail.
+     if(!k.fresh){o.position.x+=k.vx*dt;o.position.z+=k.vz*dt}
      k.age=min(.4,k.age+dt)
+     o.position.x+=(x+k.vx*k.age-o.position.x)*go;o.position.z+=(z+k.vz*k.age-o.position.z)*go;o.position.y+=(ground-o.position.y)*(k.fresh?1:ease(dt,20))
      if(kind==='dart'){
        // Nose along its way, rocking a little on its wings.
        o.rotation.set(clamp((o.position.y-was.y)/max(.1,hypot(o.position.x-was.x,o.position.z-was.z)),-.6,.6),a,.22*sin(clock*7),'YXZ')
@@ -601,7 +603,7 @@ export function createRaceItems({send,lead,sound,height,card,me,name,keys,kart,o
    if(pips.childElementCount!==(uses>1?uses:0))pips.replaceChildren(...Array.from({length:uses>1?uses:0},()=>document.createElement('i')))
    if($('itemKey').textContent!==keys().use)$('itemKey').textContent=keys().use
    // Something is after this car.
-   let coming='',near=75
+   let coming='',near=110
    for(const {row,o} of moving.values())if(row[6]===-me()&&own){const d=o.position.distanceTo(own);if(d<near){near=d;coming=title(row[1])+' behind you!'}}
    if(coming&&clock>beep){beep=clock+(near<25?.22:near<45?.4:.65);sound.item?.('warn',.7,0)}
    if(coming!==hunter)hunter=coming

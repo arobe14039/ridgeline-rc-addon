@@ -143,14 +143,15 @@ function createMembers(dir,{now=Date.now}={}){
  function reload(){
    if(!db)return
    states=new Map(db.prepare('SELECT item,state FROM content').all().map(r=>[r.item,r.state]))
-   packs=db.prepare('SELECT * FROM packs WHERE removed=0 ORDER BY created').all().map(p=>({...p,items:JSON.parse(p.items),active:!!p.active}))
+   packs=db.prepare('SELECT * FROM packs WHERE removed=0 ORDER BY created').all().map(p=>({...p,items:JSON.parse(p.items).filter(key=>!itemOf(key)?.retired),active:!!p.active}))
  }
  reload()
- const stateOf=key=>states.get(key)??'free'
+ // What has to stay free is free, even if it was marked otherwise before.
+ const stateOf=key=>ALWAYS_FREE.includes(key)?'free':states.get(key)??'free'
  // Null when the change is fine, else why not.
  function stateProblem(key,state){
    const item=itemOf(key)
-   if(!item||!['free','member','paid','hidden'].includes(state))return 'Unknown item.'
+   if(!item||item.retired||!['free','member','paid','hidden'].includes(state))return 'Unknown item.'
    if(state==='free')return null
    if(ALWAYS_FREE.includes(key))return item.name+' has to stay free. The game starts with it.'
    if(item.kind==='course'&&state==='hidden')return 'Courses cannot be hidden, because the race cups run on them.'

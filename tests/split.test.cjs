@@ -54,7 +54,7 @@ const assert=require('node:assert/strict')
    ws.onmessage=e=>{
      const msg=JSON.parse(e.data)
      if(msg.host){
-       const state=Array(53).fill(0)
+       const state=Array(53).fill(0);state[17]=13
        state[0]=12;state[6]=state[10]=1
        ws.send(JSON.stringify({revision:msg.revision,state}))
      }
@@ -79,7 +79,7 @@ const assert=require('node:assert/strict')
  await tick(guest,70)
  assert.ok(await page.evaluate(()=>JSON.parse(localStorage.getItem('p2:build:scx30-k10'))[0]===2&&!localStorage.getItem('build:scx30-k10')))
  await page.waitForFunction(()=>peerPaint()===2)
- assert.equal((await tick(page))[3],0)
+ assert.equal((await tick(page))[3],13)
  await guest.click('#joinLocal')
  assert.equal((await tick(page))[4],before[4])
  await page.evaluate(()=>pads.length=0)

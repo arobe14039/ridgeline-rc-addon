@@ -1,6 +1,6 @@
 # Changelog
 
-## 9.9.9
+## 1.226.0
 
 **Race items hit the moment they touch you**
 
@@ -8,6 +8,65 @@
 - A hit counts where the item meets the bodywork, for the real length and width of each car.
 - When your shot reaches another car, it bursts on the bumper at once.
 - Fast shots can no longer pass through a car between two looks.
+
+## 1.225.0
+
+**Races: the controller kicks when something throws you into the air.**
+
+- Springs and spouts in the road that launch your car can now be felt on the controller, like every other hit.
+
+## 1.224.0
+
+**Rev your motor on the start line**
+
+- Hold the gas during the countdown and you hear your motor rev up and down while you wait. Let go and it winds down. At "Go" it blends into the sound of driving off.
+- It follows the pedal in planes too.
+
+## 1.223.0
+
+**Red Rock Canyon Run, round 3.**
+
+- New shortcut: the Stamp Mill, a narrow tunnel through the rock that skips the High Trestle.
+- Three iron stamps slam down inside. Watch the red lamp, or be flattened.
+- The loose ore slows you down, so save a boost for it.
+
+## 1.222.0
+
+**Races: faster shots, and look behind on the left stick.**
+
+- Rubber bands, wind-up mice, the robot vacuum, paper darts and thrown traps fly clearly faster.
+- Press the left stick in and hold it to look behind you. RB no longer does this.
+
+## 1.221.1
+
+- Proving Ground: the oil jug and the bucket under the camper van are solid exactly where they are drawn.
+
+## 1.221.0
+
+**Summit 01 is gone**
+
+- Summit 01 is out of free roam, trials, races, the garage and the menus. Computer drivers no longer pick it either.
+- Tall Order takes its place: it is the first vehicle of a new player and always free. If you last drove Summit 01, the game opens with Tall Order.
+- Best times set with Summit 01 stay on the leaderboards. Their ghosts now look like Tall Order.
+- Your builds of all other vehicles stay as they were.
+
+## 1.220.0
+
+**Red Rock Pass opens up to the east: Geyser Basin and the Copperhead track.**
+
+- Two canyon passes lead into new land. Follow the wash east through the stone arch, or go round the bend at the end of the rally valley.
+- The Copperhead is a new time trials track, about a sixth longer than the Red Rock Rally. It crosses itself: over a timber bridge first, then through the canyon under it. It has its own best times, ghosts, leaderboard, pin and starting point in the Drive menu.
+- Geysers splutter, then blow. Wait on top of one and it throws your truck up.
+- The Prism is a hot spring in all the colors of the rainbow. Last Drop is a roadside filling station with a turning sign, and the oil pumps in the north nod all day.
+- Wheels and bumpers now meet the drawn branches of the quiver trees everywhere on Red Rock Pass, with fewer invisible gaps than before.
+- The Red Rock Rally, all trials, runways and saved times stay as they were.
+
+## 1.219.0
+
+**Kitchen shortcut: no more pull at its entrance**
+
+- The light steering help at the edge of the road now knows about shortcuts. It lets you turn in without a boost, and it no longer nudges the car the wrong way on the shortcut across the hob.
+
 
 ## 1.218.0
 
