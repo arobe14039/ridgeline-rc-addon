@@ -16,6 +16,10 @@ import {trackKit} from './trackkit.js'
 import {stumpOf,castle,compost,sunflowers,grill} from './gardenprops.js'
 import {picnic,washing} from './gardentable.js'
 import {treehouse,bubbles} from './treehouse.js'
+import {compostcorner} from './gardencompost.js'
+import {vegpatch,hoops} from './gardenpatch.js'
+import {flowerpots} from './gardenpots.js'
+import {gnomeband} from './gardenband.js'
 import {splash} from './gardenpool.js'
 import {mole,tireswing,swingframe,SWING} from './gardenpests.js'
 import {layout,sections,sectionAt,stump,pool,slide,hazards,SWING_ROPE} from './gardenprix.js'
@@ -36,7 +40,7 @@ export function terrain(x,z){
 }
 
 export function* gardenSteps(loose){
- const scene=new T.Scene(),kit=trackKit(scene,layout,{seed:613,margin:2.4,steps:4})
+ const scene=new T.Scene(),kit=trackKit(scene,layout,{seed:613,margin:2.4,steps:4,cell:76})
  const {rand,paint,image,mat,add,wooden,box,cylinder,lathe,rod,tube,piece,flush,strip,show,many,road,claim,free,put}=kit
  const moving=[]
  // The same evening as in the Backyard.
@@ -202,7 +206,7 @@ export function* gardenSteps(loose){
  const verge=(p,off)=>tone.copy(turf).lerp(turf2,wave(off*3+p.x,p.z)).lerp(loam,.25)
  const curbs=wooden(0xffffff,.7)
  for(const s of [-1,1]){
-   dryStrip((a,b)=>show(strip(a,b,3,(p,t)=>{const k=s>0?t:1-t,o=s*(p.half+.05+k*((s>0?p.right:p.left)-p.half+.4));return [o,road(p,clamp(o,-p.left,p.right),.02+.14*sin(PI*min(1,k*1.4)))]},(o,d)=>[o,d],{tone:verge}),earth))
+   dryStrip((a,b)=>show(strip(a,b,3,(p,t)=>{const k=s>0?t:1-t,o=s*(p.half+.05+k*((s>0?p.right:p.left)-p.half+.4));return [o,road(p,clamp(o,-p.left,p.right),k>.05&&layout.open(p,s)?-.5:.02+.14*sin(PI*min(1,k*1.4)))]},(o,d)=>[o,d],{tone:verge}),earth))
  }
  // Where one surface meets the next lies a sleeper, flush with the road.
  const timber=[0x8f683c,0x7d5a33,0x9c7342].map(c=>wooden(c)),board=[0xc99355,0xb98246].map(c=>wooden(c))
@@ -242,7 +246,7 @@ export function* gardenSteps(loose){
      let grow=1
      for(let d=1.5;d<length-1;d+=3.02/grow){
        const {p}=beside(d);grow=max(.4,1-s*p.turn*((s>0?p.right:p.left)+.7));const deck=d>deckFrom+1&&d<deckTo-1
-       if(deck||wet(d))continue
+       if(deck||wet(d)||layout.open(p,s,.4))continue
        const wall=s*(s>0?p.right:p.left),q=beside(d,wall+s*.72),y=level(p,wall),fall=atan2(level(beside(d+1.4).p,wall)-level(beside(d-1.4).p,wall),2.8)
        const soft=abs(lean[p.i])>.28||d>length-20||d<12
        o.position.set(q.x,y-.06,q.z);o.rotation.set(fall,q.turn+(soft?.03*sin(d*7):0),0);o.updateMatrix()
@@ -391,6 +395,10 @@ export function* gardenSteps(loose){
  }
  picnic({kit,scene,layout,terrain,from:156,to:194,moving})
  washing({kit,scene,layout,terrain,time:clock,moving})
+ vegpatch({kit,scene,layout,terrain,moving})
+ hoops({kit,layout,terrain})
+ compostcorner({kit,scene,layout,terrain,moving})
+ gnomeband({kit,scene,terrain,time:clock,moving})
  treehouse({kit,scene,layout,terrain,...trees[0],moving})
  bubbles({kit,scene,layout,terrain,distance:30,moving})
  splash({kit,scene,layout,terrain,pool,slide,moving})
@@ -403,6 +411,7 @@ export function* gardenSteps(loose){
      swing.position.set(-SWING_ROPE*sin(at.tilt),SWING.L-SWING_ROPE*(1-cos(at.tilt)),0);swing.rotation.y=-PI/2;swing.go(t,at.tilt)}})}
  }
  const {signal,crew}=landmarks({kit,place,surfaces,timber,board,log,bark,earth,sand,moving})
+ flowerpots({kit,scene,layout,terrain,time:clock,moving})
  yield
  // Beds of flowers, ferns under the trees, weeds in the lawn.
  {
@@ -458,7 +467,7 @@ export function* gardenSteps(loose){
    for(const s of [-1,1])for(let d=0;d<length;d+=.62){
      const {p}=beside(d);if(d>deckFrom-1&&d<deckTo+1)continue
      const wall=s>0?p.right:p.left
-     if(!wet(d))for(let o=p.half+.35;o<wall-.1;o+=.62){const q=beside(d+rand()*.5,s*(o+rand()*.4));sow(q.x,road(p,s*o,.04),q.z,.62+rand()*.5,1.3)}
+     if(!wet(d)&&!layout.open(p,s))for(let o=p.half+.35;o<wall-.1;o+=.62){const q=beside(d+rand()*.5,s*(o+rand()*.4));sow(q.x,road(p,s*o,.04),q.z,.62+rand()*.5,1.3)}
      for(let o=wall+1.5;o<wall+11;o+=.8+(o-wall)*.11){const q=beside(d+rand()*.6,s*(o+rand()*.7));if(free(q.x,q.z)>-.8)sow(q.x,terrain(q.x,q.z),q.z,.6+rand()*.7,1.5)}
    }
    yield
@@ -556,8 +565,7 @@ function landmarks({kit,place,timber,board,log,bark,earth,sand,moving}){
 
  // ---- Compost Berm: bins, spades and a heap inside the bend
  const inside=(d,by)=>{const {p}=beside(d),s=p.turn>0?1:-1;return beside(d,s*((s>0?p.right:p.left)+by))}
- {const c=inside(116,8);place('compostUp',c.x+1,c.z-1,15,2.2,7);place('spade',c.x+13,c.z+3,24,.4,1,{sink:4.5,rz:.09});place('bucket',c.x+14,c.z-6,10,.5,4)
-  const o=beside(118,-30);place('compost',-134,-54,18,1.2,8)}
+ place('compost',-134,-54,18,1.2,8)
  // What a driver sees ahead in the two widest bends.
  {const v=beside(101,22),y=terrain(v.x,v.z);claim(v.x,v.z,10);compost({kit,scene,x:v.x,z:v.z,y,turn:v.turn-PI/2,timber,moving})}
  {const v=beside(590,27),y=terrain(v.x,v.z);claim(v.x,v.z,16);castle({kit,scene,x:v.x,z:v.z,y,turn:v.turn-PI/2,moving})}

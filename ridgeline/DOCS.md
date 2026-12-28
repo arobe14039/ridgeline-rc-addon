@@ -131,9 +131,10 @@ A dirt track for races only, dug through the garden, with banked bends and big j
 |---|---|
 | Fence Line | Start and finish in front of the gnomes, with two boost pads and six boxes |
 | Compost Berm | 180 degrees to the left. Ride high on the bank, where the boost pad is |
+| Veg Patch | A shortcut by the lightning sign, left of the berm and under the beans. The mud is slow, so it only pays off with a boost |
 | The Whoops | Four rollers in a row under a huge picnic table. Skim the tops |
 | Sprinkler Turn | One long drift to the right over the mown lawn. Three moles live here. The soil trembles before one pops up. Drive over him then and he throws you high enough for a stunt |
-| The Tabletop | A ramp for a stunt, with boxes where you land |
+| The Tabletop | A ramp for a stunt through three giant hula hoops, with boxes where you land |
 | Flowerpot Bend | A steep brick bank to the left |
 | The Mound | Uphill under the washing and over a boost pad |
 | Duck Pond | The longest leap of the lap, over a paddling pool. Slow cars fall in, splash through and climb out |

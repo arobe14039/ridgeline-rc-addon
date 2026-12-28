@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.218.0
+
+**Backyard Supercross gets a shortcut**
+
+- The Veg Patch: a muddy path through the vegetable beds, inside the Compost Berm. Turn left by the lightning sign, under the beans. It is about a second quicker with a boost, and no quicker without one. Computer drivers stay on the main track for now.
+- Jump through three giant hula hoops on the Tabletop.
+- A gnome band, The Root Notes, plays beside the Decking.
+- A giant wheelbarrow tips a steaming compost heap beside the berm, and worms stretch up to watch you pass.
+- Flowerpot Bend finally has flowerpots: a leaning tower of them, a watering can that tips and pours, and bees among the sunflowers.
+- A scarecrow turns in the wind above the vegetables.
+
+
 ## 1.217.0
 
 - Playroom: the fire engine stops you exactly where it is drawn, also at its bumper, wheels and ladder. Before, it was one large invisible box. Its wheels have painted hubs.
