@@ -1,6 +1,17 @@
 // The second view is a regular same-origin room client with its own Jolt world.
 // Only input ownership and the viewport lifecycle cross the frame boundary.
 export const guest=window!==parent && window.frameElement?.id==='copilot'
+// What a key is called in the game. Other alphabets go by the place of the key,
+// and so do the three keys beside player two's Shift, which changes what they type.
+// Autofill sends keys without a name.
+const beside={Comma:',',Period:'.',Slash:'/'}
+export function keyName({key='',code='',shiftKey}){
+ if(shiftKey&&Object.hasOwn(beside,code))return beside[code]
+ return key.length===1&&key>'\x7f'&&/^Key[A-Z]$/.test(code)?code[3].toLowerCase():key.toLowerCase()
+}
+// Shortcuts of the browser are not for the game. A Mac never says that the other
+// key of a shortcut was let go.
+export const shortcut=e=>e.type==='keydown'&&!!(e.metaKey||e.ctrlKey&&e.key!=='Control')
 export function localPlayers(resize,canJoin,key,release,flying,racing=()=>false){
  const body=document.body,button=document.getElementById('joinLocal')
  let first=null
@@ -39,11 +50,12 @@ export function localPlayers(resize,canJoin,key,release,flying,racing=()=>false)
    button.innerHTML='Press <b>X</b> to join'
    release();resize();window.focus()
  }
- const bindings={arrowup:'arrowup',arrowdown:'arrowdown',arrowleft:'arrowleft',arrowright:'arrowright',enter:' ',backspace:'r',period:'c',comma:'g','/':'x'}
+ const bindings={arrowup:'arrowup',arrowdown:'arrowdown',arrowleft:'arrowleft',arrowright:'arrowright',enter:' ',backspace:'r','.':'c',',':'g','/':'x'}
  window.addEventListener('keydown',route,true)
  window.addEventListener('keyup',route,true)
  function route(e){
-   const k=e.key.toLowerCase()
+   if(shortcut(e)){if(e.metaKey)letGo();return}
+   const k=keyName(e)
    if(!host.active){
      if(!guest&&k==='x'&&!flying()&&e.type==='keydown'&&!e.repeat&&canJoin()){
        e.preventDefault();e.stopImmediatePropagation();join(null)
@@ -58,7 +70,8 @@ export function localPlayers(resize,canJoin,key,release,flying,racing=()=>false)
    const target=mapped?(guest?local:frame?.contentWindow.localSeat):host
    target?.key({key:mapped&&!right?bindings[k]:k,type:e.type,repeat:e.repeat,preventDefault(){}})
  }
- window.addEventListener('blur',()=>{host.release();frame?.contentWindow.localSeat?.release();release()})
+ window.addEventListener('blur',letGo)
+ function letGo(){host.release();frame?.contentWindow.localSeat?.release();release()}
  const pressed=g=>g.buttons[2]?.pressed
  function select(pads,active){
    if(guest)return pads.find(g=>g.index===host.second)
