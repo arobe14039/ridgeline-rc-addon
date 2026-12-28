@@ -9,6 +9,7 @@
 import fs from 'node:fs'
 import {createRequire} from 'node:module'
 import {fill} from './build-solids.mjs'
+import {anchors} from '../ridgeline/app/shared.js'
 const open=createRequire(import.meta.url)('./course-page.cjs'),out=new URL('../ridgeline/app/kitchensolids.js',import.meta.url),{floor,ceil,max,min,round,hypot}=Math
 const STEP=.1,RISE=.25
 const inPage=`
@@ -63,6 +64,8 @@ for(const {tri,cells} of groups.values()){
  let high=-99,ground=99;for(let i=1;i<pos.length;i+=3)high=max(high,pos[i]);for(const h of low)ground=min(ground,h)
  const xs=cells.map(c=>c[0]),zs=cells.map(c=>c[1]),box=[min(...xs),max(...xs),min(...zs),max(...zs)].map(v=>+v.toFixed(2)),wide=max(box[1]-box[0],box[3]-box[2],high-ground)
  if(rise<.5||cells.length<3)continue
+ // Winch posts have their own solid in props.js.
+ if(wide<1.6&&anchors[1].some(([x,z])=>hypot((box[0]+box[1])/2-x,(box[2]+box[3])/2-z)<.4))continue
  const at=new Map(cells.map(([x,z],i)=>[key(x,z),low[i]]))
  // The worktop closes everything from below.
  const size=wide>14?.14:wide>5?.1:.08
@@ -71,10 +74,10 @@ for(const {tri,cells} of groups.values()){
    for(const [u,v] of [[1,0],[0,1]]){const o=at.get(key(x+u*STEP,z+v*STEP));if(o===undefined||Math.abs(o-low[i])<.05)continue;const q=pos.length/3,c=x+u*s,d=z+v*s,e=min(o+.02,high);pos.push(c-v*s,y,d-u*s,c+v*s,y,d+u*s,c+v*s,e,d+u*s,c-v*s,e,d-u*s);index.push(q,q+1,q+2,q,q+2,q+3)}
  })
  let list=fill({positions:pos,index},{cell:size,fine:ground+3.2,most:wide<1.6?5:120,crumb:.05,left:.008,differ:.18,above:{most:wide<1.6?3:14,left:.1,differ:.35},hollow:7.5,inward:.5,tight:true,slip:.2})
- list=join(list).map(([x,z,r,y0,y1])=>{const f=at.get(key(x,z))??ground;return [x,z,r,y0<f+.2?f-.3:y0,y1,f]}).filter(o=>o[4]>o[5]+RISE+.1)
+ list=join(list).map(([x,z,r,y0,y1])=>{const f=at.get(key(x,z))??Math.max(ground,...[-1,0,1].flatMap(i=>[-1,0,1].map(j=>at.get(key(x+i*STEP,z+j*STEP))??ground)));return [x,z,r,y0<f+.2?f-.3:y0,y1,f]}).filter(o=>o[4]>o[5]+RISE+.1)
  // What carries a deck ends well below it, or cars on the deck would touch it.
  for(const [i,roof] of (await page.evaluate(l=>roofs(l),list)).entries()){const o=list[i];if(roof>o[4]-.1&&roof<o[4]+.6)o[4]=Math.min(o[4],roof-.45)}
- discs.push(...list.map(o=>o.slice(0,5).map(v=>round(v*100)/100)))
+ discs.push(...list.filter(o=>o[4]>o[3]+.05).map(o=>o.slice(0,5).map(v=>round(v*100)/100)))
  report.push([list.length,((box[0]+box[1])/2).toFixed(1)+', '+((box[2]+box[3])/2).toFixed(1),(box[1]-box[0]).toFixed(1)+' x '+(box[3]-box[2]).toFixed(1),'y '+ground.toFixed(1)+' to '+high.toFixed(1),tri.length+' triangles'])
 }
 await browser.close()

@@ -259,9 +259,9 @@ export function furnish({ground,lamplit,shadow,part,endPart,scene,patches,box,ma
    shade(x,z,11,11);larder.stand('plate',x,0,z,i,[1.15,.6,1.15])
    bakes.waffle(x,.3,z,.3+i)
  })
- arches.forEach(([x,z],i)=>{
-   bakes.doughnut(x,z,i)
-   for(const k of [-1,1])shade(x,z+k*6.6,4.6,4.6)
+ arches.forEach(([x,z,r],i)=>{
+   bakes.doughnut(x,z,i,r)
+   for(const k of [-1,1])shade(x,z+k*r,4.6,4.6)
  })
  // Bunting on toothpicks along the long straights.
  // Each pennant hangs over the string with a hem, narrows to a tip and curls in the draft.

@@ -35,7 +35,8 @@ function drive(sim,seconds,{world,field,gas=1,each}={}){
 }
 
 test('fixed posts leave every racing line, trial, runway and start clear',()=>{
- for(const o of posts[1])assert.ok(cupPath.every(p=>hypot(p.x-o.x,p.z-o.z)>5+o.r),`Kitchen Cup ${o.x},${o.z}`)
+ // The start arch stands over the road, with its feet close beside it.
+ for(const o of posts[1])if(o.y0<3.5)assert.ok(cupPath.every(p=>hypot(p.x-o.x,p.z-o.z)>(hypot(o.x,o.z-44)<6?3.6:5)+o.r),`Kitchen Cup ${o.x},${o.z}`)
  for(const o of posts[2])for(const s of segments){
    const t=(o.x-s.x)*s.dx+(o.z-s.z)*s.dz
    if(t< -.3||t>s.len+.3||o.y1<s.y+.1||o.y0>s.y+1.4)continue

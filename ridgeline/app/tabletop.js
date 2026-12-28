@@ -47,7 +47,7 @@ export function jumpHeight(x,z){
  return 0
 }
 // Paper windmills on skewers, each in a wine cork: [x, z]
-export const windmills=[[12,-73.6],[29,-73.6],[-21,-112],[52,-112],[-56,-58],[56,-44],[-20,-31],[17,-11],[56,2],[-19,9],[24,29],[-57,32],[-19,51],[60,58],[-56,72]]
+export const windmills=[[12,-73.6],[29,-73.6],[-21,-112],[52,-112],[-56,-58],[56,-44],[-20,-31],[17,-11],[56,2],[-19,9],[24,29],[-57,32],[-19,51],[40,62],[-56,72]]
 // Bubble wrap out of the parcels, to drive over: middle, size and turn.
 export const bubbleSheets=[{x:.6,z:6.5,w:8,d:5.6,a:.06},{x:50.4,z:14,w:7,d:5.6,a:-.32}]
 // Cereal spilled beside its boxes: [x, z, radius, pieces].
@@ -248,7 +248,7 @@ export const jars=[[-20,-27],[-15,-29],[-10.4,-27],[10.8,-28],[16,-29],[21,-27],
 export const towers=[[-19,-47,0],[-8,-48,1],[4,-47,2],[16,-48,0],[-5,-29,2],[5,-29,1],[-12,94,0],[3,94,2],[18,94,1],[44,54,0],[44,86,2]]
 export const cookies=[[-30,74,3],[-2,74,4],[12,74,2],[-29,94,5],[-42,51,3],[33,52,4],[34,87,4],[-52,76,2]]
 export const waffles=[[-18,74],[46,69]]
-export const arches=[[-34,84],[11,64]]
+export const arches=[[-34,84,6.6],[28,58,4.7]]
 const looseCans=cans.slice(4)
 const looseFruit=fruit.map(([x,z])=>[x,z,1.65,3.24])
 // Small spatial bins keep tire probes independent of total course size.

@@ -99,8 +99,8 @@ export function bakery({add,mat,paint,rand,box,ring,cylinder}){
  // ---- Doughnut arches ----------------------------------------------------------------
  const icings=[mat(0xf0799f,{roughness:.2}),mat(0x3a1a10,{roughness:.17})],sugars=['#fff3d6','#f7c531','#4fb7a4','#e8423a','#5c8fe0','#ffffff'].map(v=>mat(v,{roughness:.32}))
  const pill=new T.CapsuleGeometry(.046,.2,3,8)
- function doughnut(x,z,i){
-   const side=i?-1:1,R0=6.6,r0=1.03,face=side>0?PI:0,turns=96
+ function doughnut(x,z,i,R0){
+   const side=i?-1:1,r0=R0*.156,face=side>0?PI:0,turns=96
    // a: along the arch, b: around the dough.
    const tube=(m,from,to,steps,lift)=>{
      const pos=[],uv=[],idx=[]
