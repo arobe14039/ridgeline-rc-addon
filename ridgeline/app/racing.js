@@ -3,7 +3,8 @@
 import {cups,levels,trackOf,finishOf,grid,roadSpot,respawnAt,gateAt,slack,Tracker,progress,order,standings,nth,racingLine,roadHalf} from './race.js'
 import {crossing,clock,gap} from './trials.js'
 import {pilot} from './playroom.js'
-import {FACTORY,namesFor,reels,validSetup} from './raceparts.js'
+import {FACTORY,namesFor,reels,validSetup,character} from './raceparts.js'
+import {vehicles} from './models.js'
 import {pass} from './rings.js'
 import {airSpot,racePilot,Rush,jostle} from './airrace.js'
 import {button,nextFocus,prompts,regain,selected} from './menu.js'
@@ -277,7 +278,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
  const throttle=()=>body.classList.contains('controller')?'RT':body.classList.contains('touch')?'the throttle':guest?'Up':'W'
  const drift=()=>body.classList.contains('controller')?'A':body.classList.contains('touch')?'Drift':guest?'Enter':'Space'
  const tip=()=>air()?[()=>info.items===false?'':'Fly through a box under a balloon for an item',()=>'The small gold hoops give a boost',()=>'Stay behind another plane for a pull from its slipstream',()=>info.items===false?'':'Bubble Wrap or something held behind you stops a Paper Dart'][info.round%4]():[()=>'Press '+throttle()+' just after the 2 for a rocket start',()=>'Hold '+drift()+' in a bend. When the sparks change color, let go for a boost',
-   ()=>'Tap '+drift()+' high up in a jump for a boost when you land',()=>'Gold cogs raise your top speed. Hits make you drop some'][info.round%4]()
+   ()=>'Tap '+drift()+' high up in a jump for a boost when you land',()=>'On a straight, hold '+drift()+' without steering, then let go to leap over traps'][info.round%4]()
  let closeAt=0,nextAt=0
  // Once a frame. `at` finds another driver's car.
  function update(at){
@@ -403,6 +404,8 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    boxes.append(make('i','',info.items?'On':'Off'));boxes.disabled=!host
    const cars=make('div','rcars',...cup().cars.filter(index=>!account.barred('vehicle',index)).map(index=>{
      const b=act(names[index],()=>{chosen=index;pick(index);cup().air?settlePlane():build()},'car'+index,{lead:true,detail:notes[index],pressed:index===chosen})
+     // What it is good at, in two or three words.
+     const [word]=character(vehicles[index]);if(word)b.append(make('em','rtype',word))
      b.prepend(make('span','shot',picture(index)));return b
    }))
    const list=make('ul','rlist',...present.map(d=>person(d,picture(d.car),make('b','',d.name),make('span','',d.setup?names[d.car]:cup().air?'Picking a plane':'Picking a car'),make('i',d.ready?'yes':'',d.ready?'Ready':d.setup?'Set':d.slow?'Away?':''))))

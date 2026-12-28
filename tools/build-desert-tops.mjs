@@ -42,7 +42,7 @@ ${lines.join(',\n')}
 const rock={most:7,left:.12,differ:.35,cell:1/60},gear={most:10,left:.08,differ:.4,cell:1/60},boxy={...gear,most:18}
 const discs={block:rock,lump:rock,pillars:{...rock,most:10},log:{most:12,left:.12,differ:.6,cell:1/80},fire:{most:16,left:.1,differ:.7,cell:1/70},
  // A trunk is exact as far up as a truck reaches; the crown is for planes.
- quiverA:{fine:.3,most:6,left:.25,differ:.5,cell:1/80},quiverB:{fine:.4,most:6,left:.25,differ:.5,cell:1/80},
+ quiverA:{fine:.4,most:5,left:.2,differ:.2,cell:1/80},quiverB:{fine:.4,most:6,left:.25,differ:.25,cell:1/80},
  stool:{...gear,most:14,differ:.7},hat:gear,lamp:{...gear,differ:.5},jerrycan:gear,crate:boxy,barrel:gear,oldcan:{...gear,most:5,differ:.8,cell:1/24},generator:{...boxy,differ:.5},chest:boxy,pump:gear,
  // These two are cut at their real size. The mat before the camper's door is flat.
  arch:{shape:archShape,cell:.25,most:9,left:.1,differ:.14},camper:{shape:()=>{const {body,cloth}=camperShape();return mergeGeometries([body,cloth])},cell:.11,most:26,left:.06,differ:.08,above:.3}}
