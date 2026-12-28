@@ -3,6 +3,7 @@
 // `moving` takes functions that run every frame as (time, dt, x, z).
 import {soapFilm} from './simmer.js'
 import * as T from './node_modules/three/build/three.module.js'
+import {toCreasedNormals} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {kitchen,toaster,beside,sectionAt} from './grandprix.js'
 const {abs,min,max,sin,cos,hypot,PI,floor,sqrt,atan2}=Math
@@ -51,7 +52,33 @@ export function startLine(kit,moving){
 // ---- The toaster in the middle of the road --------------------------------------------
 export function toastIsland({put,paint,mat,add,box,scene,sets,shade},moving){
  const mid=(toaster.from+toaster.to)/2,{x,z,turn,p}=at(mid,0),y=p.lift
- sets.h('toaster',x,y+.02,z,turn,[.98,1.12,1.32]);shade(x,z,11,15,y+.03)
+ shade(x,z,11,15,y+.03)
+ // Red enamel between two chrome ends. Across is x, along the road is z.
+ const enamel=mat(0xb83a28,{roughness:.24}),chrome=mat(0xe2d8ca,{metalness:.85,roughness:.24}),black=mat(0x231f27,{roughness:.55}),ivory=mat(0xf0dfba,{roughness:.4})
+ const part=(g,m,u,h,v,rx=0,ry=0,rz=0)=>add(g.applyMatrix4(new T.Matrix4().makeRotationFromEuler(new T.Euler(rx,ry,rz)).setPosition(u,h,v)),m,x,y,z,0,turn)
+ const hump=(w,h,r)=>{const o=new T.Shape();o.moveTo(-w,0);o.lineTo(-w,h-r);o.bezierCurveTo(-w,h-r*.4,-w+r*.4,h,-w+r,h);o.lineTo(w-r,h);o.bezierCurveTo(w-r*.4,h,w,h-r*.4,w,h-r);o.lineTo(w,0);o.lineTo(-w,0);return o}
+ const loaf=(w,h,r,long,bevel)=>toCreasedNormals(new T.ExtrudeGeometry(hump(w-bevel,h-bevel,r),{depth:long-2*bevel,bevelEnabled:true,bevelSize:bevel,bevelThickness:bevel,bevelSegments:4,curveSegments:12}).translate(0,0,-long/2+bevel),.7)
+ part(loaf(3.7,5.9,2,8.9,.12),enamel,0,.55,0)
+ part(new RoundedBoxGeometry(7.7,.7,11,3,.3),chrome,0,.55,0)
+ for(const u of [-1,1])for(const v of [-1,1])part(new T.CylinderGeometry(.5,.62,.5,16),black,u*3,.2,v*4.6)
+ // Pressed lines along the sides, and a chrome strip.
+ for(const s of [-1,1]){for(const h of [2.1,2.6,3.1])part(new RoundedBoxGeometry(.14,.2,8.2,2,.06),chrome,s*3.72,h,0)}
+ const wires=[0,1].map(()=>mat(0x3a1408,{emissive:0xff5a14,emissiveIntensity:0,roughness:.8})),knobs=[]
+ for(const v of [-1,1]){
+   part(loaf(3.95,6.2,2.1,1.5,.3),chrome,0,.55,v*4.75)
+   part(loaf(3.2,5.2,1.6,.3,.1),enamel,0,.8,v*5.5)
+   for(const u of [-1.15,1.15]){
+     part(new RoundedBoxGeometry(1.5,.24,4.3,3,.1),chrome,u,6.47,v*2.15);part(new T.BoxGeometry(1.02,.06,3.8),wires[v>0?1:0],u,6.58,v*2.15)
+     part(new RoundedBoxGeometry(.8,3.4,.08,2,.03),chrome,u*1.35,3.8,v*5.67);part(new RoundedBoxGeometry(.42,3,.1,2,.04),black,u*1.35,3.8,v*5.7)
+   }
+   // The dial, with a mark, and the lamp.
+   part(new T.CylinderGeometry(.72,.8,.5,28),black,0,1.9,v*5.85,PI/2);part(new T.CylinderGeometry(.5,.5,.1,28),chrome,0,1.9,v*6.14,PI/2);part(new T.BoxGeometry(.1,.42,.08),black,.0,2.1,v*6.2)
+   for(let i=0;i<7;i++){const a=(i-3)*.62;part(new T.CylinderGeometry(.07,.07,.06,8),ivory,sin(a)*1.12,1.9+cos(a)*1.12,v*5.67,PI/2)}
+   // Both levers ride with the bread on their side.
+   const lever=new T.Group(),bar=new RoundedBoxGeometry(1.5,.5,.8,4,.22)
+   for(const u of [-1.55,1.55]){const o=new T.Mesh(bar,black);o.position.set(u,0,0);o.castShadow=true;lever.add(o)}
+   lever.position.set(x+sin(turn)*v*6.05,y+5,z+cos(turn)*v*6.05);lever.rotation.y=turn;scene.add(lever);knobs.push(lever)
+ }
  const crumb=paint(256,256,(c,w,h)=>{
    c.fillStyle='#d99c4e';c.fillRect(0,0,w,h)
    const g=c.createRadialGradient(w/2,h/2,20,w/2,h/2,150);g.addColorStop(0,'#b8702a');g.addColorStop(.6,'#c98238');g.addColorStop(.86,'#e2ac62');g.addColorStop(1,'#7a4116');c.fillStyle=g;c.fillRect(0,0,w,h)
@@ -70,14 +97,16 @@ export function toastIsland({put,paint,mat,add,box,scene,sets,shade},moving){
    const f=((t+(i>1?4.5:0)+(i%2)*.09)%9),jump=f<1.15?4*f/1.15*(1-f/1.15):0
    // Down for the wait, up with a jump, then they sit in the slots.
    const rest=f<5.6?4.6:4.6-2.4*ease((f-5.6)/.8),up=f<.12?2.2+2.4*f/.12:rest
-   o.position.y=y+up+jump*4.4;o.rotation.z=f<1.15?.5*sin(f/1.15*2*PI)*(i%2?1:-1):0
+   o.position.y=y+up+jump*4.4
+   if(i%2===0){const k=i>>1,warm=ease((f-5.8)/1.2)*(1-ease((f-8.9)/.1));wires[k].emissiveIntensity=1.6*warm;knobs[k].position.y=y+2.7+(f<.12?2.3*f/.12:f<5.6?2.3:2.3-2.3*ease((f-5.6)/.8))}
+   o.rotation.z=f<1.15?.5*sin(f/1.15*2*PI)*(i%2?1:-1):0
  }))
  // Which way round? Both are right.
  const arrow=paint(256,256,(c,w,h)=>{c.fillStyle='#ffc21a';c.fillRect(0,0,w,h);c.fillStyle='#17191c';c.beginPath();c.moveTo(128,226);c.lineTo(20,110);c.lineTo(86,110);c.lineTo(86,30);c.lineTo(170,30);c.lineTo(170,110);c.lineTo(236,110);c.fill();c.lineWidth=14;c.strokeStyle='#17191c';c.strokeRect(7,7,w-14,h-14)})
  const sign=mat(0xffffff,{map:arrow,roughness:.6}),wood=mat(0xc78e55,{roughness:.8})
  for(const s of [-1,1]){
    const q=at(toaster.from-3.2,s*2.4),yaw=q.turn
-   box(wood,q.x,y+1.2,q.z,.16,2.4,.16);box(wood,q.x,y+2.6,q.z,1.9,1.9,.12,.03,0,yaw)
+   box(wood,q.x,y+1.2,q.z,.16,2.4,.16);add(new T.BoxGeometry(1.9,1.9,.12).rotateZ(PI/4),wood,q.x,y+2.6,q.z,0,yaw)
    const face=new T.PlaneGeometry(1.8,1.8).rotateZ(-s*PI/4*-1);add(face,sign,q.x+sin(yaw)*.08,y+2.6,q.z+cos(yaw)*.08,0,yaw)
  }
 }

@@ -2,12 +2,13 @@
 // things trucks can push. Positions and sizes come from yard.js.
 import {density} from './weather.js'
 import {fence,trees,steps,hoops,hoopHalf,bannerPosts,sprinkler,gnomes,scenery,shrubs,creepers,
- relief,soil,stackAt,hill,patio,pool} from './yard.js'
+ relief,soil,stackAt,hill,patio,pool,windmills,washPost,block} from './yard.js'
 import {drawDebris} from './debris.js'
 import {finds} from './finds.js'
 import {whenScanned,stand,loose,leafy,peak,breeze} from './scans.js'
 import {insects,airClock} from './clutter.js'
 import {flutter} from './insects.js'
+import {washing,windmills as mills,chalk} from './washday.js'
 const {sin,cos,PI,abs,max,min,hypot,sqrt,floor}=Math
 export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,paint,bumps,rand,piece,wooden,saw,barkPhoto,photo,image,looks,rubber,screw,hose,RoundedBoxGeometry,mergeGeometries,clock,specs}){
  const white=mat(0xe9e5da,{roughness:.5}),orange=mat(0xd9561a,{roughness:.5}),steel=mat(0xaeb4b8,{metalness:.85,roughness:.34}),handle=wooden(0xb98a52,.6)
@@ -171,6 +172,20 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
      const m=new T.InstancedMesh(crown.geometry,own,list.length);list.forEach(([t,c],i)=>{m.setMatrixAt(i,t);m.setColorAt(i,c)});m.receiveShadow=true;scene.add(m);foliage.push([m,list.length])
    }
  }
+ // The chopping block: bark that flares at the foot, pale rings on top.
+ {
+   const {x,z,r,h}=block,y=relief(x,z),g=new T.CylinderGeometry(1,1,h+1,72,14,true),p=g.attributes.position,uv=g.attributes.uv
+   for(let i=0;i<p.count;i++){const a=uv.getX(i)*2*PI,v=p.getY(i)/(h+1)+.5,R=r*(1+.16*(1-v)**3*(1+.8*cos(a*4+1)))+.16*abs(sin(a*17+sin(v*4+a*3)))-.12*(v>.95);p.setX(i,sin(a)*R);p.setZ(i,cos(a)*R);uv.setXY(i,uv.getX(i)*4,v*h/7.4)}
+   g.computeVertexNormals();add(g,bark,x,y+h/2-.5,z)
+   const top=new T.CircleGeometry(r+.02,48).rotateX(-PI/2);add(top,looks.cut,x,y+h,z,0,1)
+   // Split logs lie beside it.
+   for(const [u,v,a,l,tip] of [[-6.6,1.2,.5,5.6,2.5],[-7.6,4.4,.9,5,.1],[-5.4,6.8,2.4,5.4,2.1]]){
+     const Y=relief(x+u,z+v)+(tip>1?.75:.02),lay=(g,m)=>add(g,m,x+u,Y,z+v,tip,a)
+     const q=new T.CylinderGeometry(1.25,1.25,l,18,1,true,0,PI),uv=q.attributes.uv;for(let i=0;i<uv.count;i++)uv.setY(i,uv.getY(i)*l/7.4)
+     lay(q.rotateZ(PI/2),bark);lay(saw(new T.PlaneGeometry(l,2.5).rotateX(PI/2),l,.01,2.5),handle)
+     for(const e of [-1,1])lay(new T.CircleGeometry(1.25,18,0,PI).rotateY(e*PI/2).translate(e*l/2,0,0),looks.cut)
+   }
+ }
  // Leaves off the trees: most lie about, a few are on their way down.
  const fallen=(()=>{
    const face=paint(128,256,(c,w,h)=>{
@@ -307,6 +322,14 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
    lifeboat:()=>loose('lifeboat',2.9,{ry:PI,y:-.55}),shark:()=>loose('shark',4.1,{y:0}),spino:()=>loose('spino',6.3),mallet:()=>loose('mallet',7),torch:()=>loose('torch',5.4),clamp:()=>loose('clamp',4.8),
    branch:({d,tint})=>loose(tint?'branchC':'branchB',d*2)
  }
+ // Washing on the line, paper windmills in the beds, chalk on the slabs.
+ {
+   const {x,z}=washPost,y=relief(x,z)
+   box(handle,x,y+18.5,z,1.5,40,1.5,.12);box(handle,x,y+36.2,z,9,1.3,1.3,.12);for(const s of [-1,1])rod(handle,[x+s*3.6,y+36,z],[x,y+31,z],.42)
+   washing({scene,paint,mat,peg:mat(0xd2a05c,{roughness:.8}),a:[x,y+37,trees[0].z+4],b:[x,y+37,z]})
+   chalk({scene,paint,mat,rand,x:patio.x,y:.03,z:patio.z,w:patio.w,d:patio.d})
+ }
+ const spinning=mills({scene,mat,rod,stick:handle,places:windmills.map(([x,z])=>[x,relief(x,z),z,Math.atan2(-x,-z)])})
  // Pieces remember where they are until the shapes arrive.
  const props=specs.map(spec=>({spec,p:new T.Vector3(),q:new T.Quaternion(),draw(p,q){this.p.copy(p);this.q.copy(q);this.real?.draw(p,q)}}))
  whenScanned(()=>drawDebris(scene,specs,spec=>scanned[spec.kind]?.(spec)??piece(()=>models[spec.kind](spec))).forEach((real,i)=>{props[i].real=real;real.draw(props[i].p,props[i].q)}))
@@ -327,7 +350,7 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
    breeze.value=time
    // By the clock, so every driver sees the same leaf come down.
    const now=airClock()
-   critters?.update(now,dt)
+   critters?.update(now,dt);spinning(now)
    hung.rotation.set(.05*sin(now*.83)+.012*sin(now*2.1),.12*sin(now*.31),.07*sin(now*.71+1))
    for(let i=0;i<fallen.count;i++){
      const life=17+i%5*2.3,clockwork=now/life+i*.377,n=floor(clockwork),f=clockwork-n,t=trees[i%2],a=n*2.4+i*1.7,d=t.r+4+(n*7+i*5)%19,X=t.x+cos(a)*d+f*9,Z=t.z+sin(a)*d+f*5
