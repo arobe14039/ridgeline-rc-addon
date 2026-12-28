@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.114.0
+## 1.115.0
 
 **Offroad trials are more fun to finish, and fairer.**
 
@@ -8,6 +8,32 @@
 - The finish has confetti and a medal card that says what the next medal takes. Press X, or tap the button, to go straight to the next trial.
 - Checkpoint flags jump when you pass, and checkpoints and faults have their own sounds.
 - 27 obstacles are a little kinder, mostly first steps, steep ways down and a few boards that beat one vehicle nearly every time. The changed trials start with empty leaderboards.
+
+## 1.114.2
+
+**More to see on the Kitchen and Backyard race tracks.**
+
+- Kitchen Grand Prix has a new red toaster in the middle of the road. Its levers go down with the bread, the slots glow, and the toast pops.
+- A trainer plane tows a banner around Backyard Supercross, and a gnome drives rounds on a little mower.
+- The lawn and the deck boards on Backyard Supercross are calmer, so items, arrows and other cars stand out better at speed.
+- Track layouts and saved times are unchanged.
+
+## 1.114.1
+
+**The Kitchen is easier to read on Low graphics, and the cooker is lighter.**
+
+- Labels on food boxes are half again as sharp on Low.
+- The gas hob is dark teal with slate grates and cream knobs instead of nearly black.
+- The tea set has its blue flowers back.
+
+## 1.114.0
+
+**Wash day in the Backyard.**
+
+- Washing hangs on a line by the big tree and moves in the wind: towels, socks, a racing shirt and a checkered cloth.
+- Paper windmills turn in the flower beds, and somebody has drawn on the patio with chalk: a road, parking bays, hopscotch and a truck.
+- The start circle and the patio are warm sandstone. The dirt is calmer in the distance, and its pebbles lie in groups.
+- On Low graphics the grass and bushes look closer to the other levels, and courses with scanned objects are lighter to draw from the first visit on.
 
 ## 1.113.0
 
