@@ -25,20 +25,9 @@ const materials={cereal:['plastic',2.1],sugar:['stone',1.8],domino:['wood',1.35]
  bottle:['plastic',.7],pipe:['plastic',.65],stick:['wood',1.5],bone:['plastic',.9],sandal:['soft',.9],
  baseball:['wood',1.5],pumpkin:['wood',.7],spray:['tin',.8],tape:['plastic',1.1],tin:['tin',1],polish:['tin',1.3],branch:['wood',1.3],trowel:['tin',1.5],gloves:['soft',.8],mallow:['soft',1.9],skittle:['wood',1.15],hedgehog:['wood',1.5],croquet:['wood',.6],cracker:['wood',1.7],chocolate:['plastic',1.2],flag:['wood',1.8],lime:['soft',1.3],lemon:['soft',1.2],apple:['wood',1.3],
  carton:['wood',.62],jar:['glass',.8],mug:['pot',1.25],cloth:['soft',.6],toy:['plastic',1.05],egg:['pot',1.9]}
-// Electric recordings have a narrower natural pitch range than combustion loops.
-const voices={
- crawler:{loop:'brushed',floor:.44,range:.8,level:.55,body:[[430,1.6,3],[1050,2,-1]]},
- // One bang per turn of the crank. The gearbox keeps it between the shift points.
- twostroke:{loop:'twostroke',base:75,idle:23,top:148,level:.5,cogs:[.17,.27,.39,.54,.74,1],body:[[230,2.2,5],[520,2.6,6],[1350,2.4,4]]},
- road:{loop:'brushless',floor:.49,range:1.05,level:.5,body:[[620,1.8,3],[1700,2,-1]]},
- // Big V8s, from the same recording turned fast enough for the bangs to run together.
- bigblock:{loop:'thumper',base:60,idle:36,top:152,level:.62,engine:true,body:[[95,1.4,6],[240,2,5],[900,2.5,3]]},
- smallblock:{loop:'thumper',base:60,idle:46,top:205,level:.56,engine:true,body:[[140,1.6,4],[460,2.2,5],[1700,2.5,4]]},
- // A four-stroke single idles at a stop, and its belt drive lets it rev ahead of the wheels.
- thumper:{loop:'thumper',base:60,idle:21,top:104,level:.6,engine:true,body:[[120,1.6,4],[330,2.4,4],[1250,2.5,2]]}
-}
-const voiceOf=model=>voices[model.voice]??voices[model.road?'road':'crawler']
-const loops=['brushed','brushless','gears','rotor','helimotor','prop','servo','thumper','twostroke','scuff','slide','wind',...['dirt','grass','mud','water','wood','plastic','stone','carpet','paper'].map(n=>'roll-'+n)]
+// One overtone of the motor at full speed, in Hz, for each speed it was recorded at. See tools/build-motor.py.
+const MOTOR=[426.6]
+const loops=[...MOTOR.map((_,i)=>'motor-'+(i+1)),'gears','rotor','helimotor','prop','servo','scuff','slide','wind',...['dirt','grass','mud','water','wood','plastic','stone','carpet','paper'].map(n=>'roll-'+n)]
 
 const singles=['key-piano','key-bell','rush','mudin-1','mudin-2','mudin-3']
 
@@ -119,18 +108,27 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
  }
 
  // ---- Vehicle ------------------------------------------------------------------
- const shells={}
- function shell(name){
-   if(shells[name])return shells[name]
-   const v=voices[name],entry=node('Gain')
-   const cover=node('BiquadFilter',{type:'lowpass',frequency:4000,Q:.5})
-   chain(entry,...v.body.map(([frequency,Q,gain])=>node('BiquadFilter',{type:'peaking',frequency,Q,gain})),cover,dry)
-   return shells[name]={motor:loop(v.loop,entry),gears:loop('gears',entry),cover:cover.frequency}
+ // Every land vehicle has this electric motor. The pitch climbs early and then
+ // levels off, and once the car is up to speed the motor settles to a quieter hum.
+ const speeds=MOTOR.map((hz,i)=>({hz,voice:loop('motor-'+(i+1))})),gears=loop('gears')
+ let effort=0,pressed=0
+ function motor(rpm,throttle,load,dt,trim){
+   const strain=load*1.4,f=speeds.at(-1).hz*trim*(.36+.64*min(1.1,rpm)**.75)*(1-.05*load)
+   effort+=(unit(max(strain,abs(throttle-pressed)*20))-effort)*min(1,dt*(strain>effort?9:.9));pressed=throttle
+   const power=unit(rpm*9)*(.17+.13*unit(rpm)+.24*effort)
+   speeds.forEach(({hz,voice},i)=>{
+     // Neighbouring recordings are blended at one pitch.
+     const below=speeds[i-1]?.hz,above=speeds[i+1]?.hz
+     let mix=1
+     if(f<hz&&below)mix=unit(Math.log(f/below)/Math.log(hz/below))
+     if(f>hz&&above)mix=1-unit(Math.log(f/hz)/Math.log(above/hz))
+     voice(power*Math.sin(mix*Math.PI/2)*1.15,f/hz,1500+2500*unit(rpm)+1200*effort,.06)
+   })
  }
  const servo=loop('servo'),scuff=loop('scuff'),slide=loop('slide'),wind=loop('wind')
  const rotor=loop('rotor'),helimotor=loop('helimotor'),prop=loop('prop')
  const rolls={}
- let before=null,steer=0,gear,body='',lastHit=-9,lastLand=-9,lastTick=0,air=0,cog=0,lengths=[],travelled=0,next=.3,depth=0,wrecked=false,loaded=false,attached=false
+ let before=null,steer=0,gear,body='',lastHit=-9,lastLand=-9,lastTick=0,air=0,lengths=[],travelled=0,next=.3,depth=0,wrecked=false,loaded=false,attached=false
  let ground='dirt',groundClock=0,flutter=0,lastPlunge=-9,plunge=0
  // Wheels plunge into mud: a different one of three recordings each time.
  const splat=power=>{plunge=plunge%3+1;single('mudin-'+plunge,power,.94+random()*.12,random()*.4-.2)}
@@ -153,8 +151,8 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
    if(power>.4){hit('plastic',power*.5,1.15,pan,.03);hit('shift',power*.25,1.2,pan,.05)}
  }
  function quietCars(){
-   for(const s of Object.values(shells)){s.motor(0);s.gears(0)}
-   servo(0);scuff(0);slide(0)
+   for(const {voice} of speeds)voice(0)
+   gears(0);servo(0);scuff(0);slide(0)
  }
  function quietAircraft(){rotor(0);helimotor(0);prop(0)}
  // Tires on whatever is underneath, from separate crunches at a crawl to a steady roar.
@@ -173,49 +171,25 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
  }
  function car(s,{low,dt,impact,hit:struck}){
    const {model}=s,d=model.drive,pick=model.pick??{}
-   const kind=model.voice in voices?model.voice:model.road?'road':'crawler',v=voices[kind]
-   if(body!==kind){quietCars();body=kind}
+   const smooth=model.road&&!model.voice
+   if(body!=='car'){quietCars();body='car'}
    const same=before===s,speed=s.v.length(),wheel=abs(s.drive),throttle=abs(s.throttle)
    const rpm=min(1.5,wheel/(low?d.low:d.high)),load=unit(abs(throttle-rpm)*1.8)*throttle
-   const {motor,gears,cover}=shell(kind)
-   flutter+=dt
-   if(v.cogs){
-     // Up a gear near the top of the power, down again when it bogs. The clutch slips at a standstill.
-     const need=rpm/v.cogs[cog]
-     if(need>.97&&cog<v.cogs.length-1){cog++;hit('shift',.12,1.1)}
-     else if(cog&&rpm/v.cogs[cog-1]<.68)cog--
-     const revs=max(rpm/v.cogs[cog],cog?0:.5*throttle),busy=.2+.62*throttle+.18*load
-     motor(v.level*busy*(.62+.38*unit(revs)),(v.idle+(v.top-v.idle)*min(1.08,revs)+.8*Math.sin(flutter*7.9)*(1-throttle))/v.base,undefined,.05)
-     // The chain and gearbox whir under it.
-     gears(unit(rpm*11)*(.03+.09*rpm),.5+rpm*1.2,undefined,.05)
-     set(cover,1500+2600*unit(revs)+5200*throttle)
-   }else{
-     const force=.16+.36*throttle+.4*load+.42*unit(rpm)*(.2+.8*throttle)
-     if(v.engine){
-       const revs=v.idle+(v.top-v.idle)*min(1.05,.5*throttle+.5*rpm)+.7*Math.sin(flutter*9.1)+.5*Math.sin(flutter*23.7)
-       motor(force*v.level,revs/v.base,undefined,.03)
-     }else{
-       // Limit transposition so even upgraded pinions retain the recorded texture.
-       const trim=[1,.93,1.06,1.1,1.14][pick.motor]??1
-       const rate=v.floor+v.range*min(1.1,rpm)*trim-.055*load
-       motor(unit(rpm*11)*force*v.level,rate,1500+4600*unit(rpm)+1700*load,.045)
-     }
-     // A freewheeling transmission stays audible after throttle release.
-     gears(unit(rpm*11)*(.05+.16*rpm+.13*load)*(kind==='road'?.45:1),.42+rpm*(low?.83:1.12),undefined,.04)
-     set(cover,v.engine?1400+7500*unit(rpm)+900*load:1700+4200*unit(rpm)+4300*load)
-   }
+   motor(rpm,throttle,load,dt,[1,.93,1.06,1.1,1.14][pick.motor]??1)
+   // A freewheeling transmission stays audible after throttle release.
+   gears(unit(rpm*11)*(.0125+.04*rpm+.0325*load),.42+rpm*(low?.83:1.12),undefined,.04)
    const contact=unit(s.wheels.reduce((n,w)=>n+w.load,0)/9.81)
    const slip=max(0,...s.wheels.map(w=>w.load?w.slip:0))
    tires(speed,contact,slip,dt)
    const skid=unit((slip-.5)*.24)*contact,soft=loose.has(ground)
    slide(soft?skid*(ground==='grass'?.2:ground==='mud'?0:.34):0,.75+.35*unit(slip/9),1800+slip*900,.05)
    const squeal={wood:1,plastic:1,stone:.8,paper:.35,carpet:.12}[ground]??0
-   scuff(skid*squeal*(kind==='road'?.42:.22),(kind==='road'?1:.72)+.22*unit(slip/8),1500+slip*700,.035)
+   scuff(skid*squeal*(smooth?.42:.22),(smooth?1:.72)+.22*unit(slip/8),1500+slip*700,.035)
    wind(unit((speed-7)/22)*.16,.8+speed*.02,900+speed*120,.15)
    const move=same?unit(abs(s.steer-steer)/max(.001,dt*d.rate)):0
-   servo(v.cogs?0:move*.07,.85+.25*move,5200,.02)
+   servo(model.bike?0:move*.07,.85+.25*move,5200,.02)
    steer=s.steer
-   if(same&&!v.cogs&&gear!==undefined&&gear!==low){hit('shift',.4);servo(.09,1.2,5200,.01)}
+   if(same&&!model.bike&&gear!==undefined&&gear!==low){hit('shift',.4);servo(.09,1.2,5200,.01)}
    gear=low
    // Suspension: links click and the body ticks when the wheels work hard.
    const work=same&&dt?s.wheels.reduce((n,w,i)=>n+abs(w.length-(lengths[i]??w.length)),0)/dt:0
