@@ -48,6 +48,12 @@ test('a trick in the air boosts on landing, and the car lands level',()=>{
  const t=drive(6);t.run(5);t.sim.v.y=7;t.run(.15);t.run(.02,{brake:true});assert.ok([3,4].includes(t.kart.look[2]));t.run(.3,{airPitch:1,airRoll:1});assert.ok(1-2*(t.sim.q.x**2+t.sim.q.z**2)<.97,'the stick tilts it')
  t.run(1.2,{airPitch:1,airRoll:1});assert.ok(t.news.some(n=>n[0]==='land'));assert.ok(t.news.some(n=>n[0]==='boost'&&n[1]==='trick'));t.run(1);assert.ok(1-2*(t.sim.q.x**2+t.sim.q.z**2)>.9)
 })
+test('a jump can be steered a little in the air',()=>{
+ for(const index of [7,9,6])for(const steering of [-1,0,1]){
+   const t=drive(index);t.run(5);t.sim.v.y=6;t.run(.05);const from=Math.atan2(-t.sim.v.x,-t.sim.v.z);t.run(.8,{steering})
+   const by=Math.atan2(-t.sim.v.x,-t.sim.v.z)-from;assert.ok(!t.sim.wheels.some(w=>w.load>0));assert.ok(steering?by*steering>.2&&by*steering<.5:Math.abs(by)<.03,vehicles[index].id+' '+steering+': '+by)
+ }
+})
 test('the stick picks the stunt',()=>{
  for(const [steering,kind] of [[1,2],[-1,1]]){const t=drive(7);t.run(5);t.sim.v.y=7;t.run(.15);t.run(.02,{brake:true,steering});assert.equal(t.kart.look[2],kind)}
 })
