@@ -1,11 +1,19 @@
 # Changelog
 
-## next
+## 1.118.1
 
 **A sturdier server, and buttons that always take your press.**
 
 - A single broken connection could stop the whole game for everyone. It is now simply turned away, and trouble in one room no longer reaches the others.
 - In the race lobby and the lobby list, a press counted for nothing when somebody else changed something at that moment. It always counts now.
+
+## 1.118.0
+
+**A toaster pops up in the Kitchen.**
+
+- A teal toaster stands between the flour hills and the potatoes. Its lever goes down, the slots glow, and two slices jump out. Everyone in a room sees it at the same moment.
+- The clock on the kitchen wall shows your real time.
+- Labels on food boxes stay sharp on Low and Medium with the new memory-saving pictures.
 
 ## 1.117.1
 
