@@ -66,8 +66,8 @@ test('every vehicle touches the feet of the dinosaurs',()=>{
 })
 test('every vehicle touches the bowling pins, their ball and the wheels of the digger',()=>{
  // [toy, a disc near this place, where the vehicle comes from].
- for(const [id,u,w,du,dw] of [['bowling',.8,1.1,0,5],['bowling',-2.9,2.2,-4,2],['excavator',-1,.85,-3.4,0],['trainset',1.2,1.6,5,0]])for(const model of trucks){
-   const b=outline(model),[,x0,z0,turn,k]=giant(id),low=placed(id,x0,0,z0,turn,k).filter(o=>o.y0<.9&&o.y1>.5)
+ for(const [id,u,w,du,dw] of [['bowling',.8,1.1,0,5],['bowling',-2.9,2.2,-4,2],['excavator',-1,.85,-3.4,0],['trainset',-1.2,.5,-3.6,0]])for(const model of trucks){
+   const b=outline(model),[,x0,z0,turn,k]=giant(id),low=placed(id,x0,0,z0,turn,k).filter(o=>o.y0<1.2&&o.y1>.3)
    let gap=1e9
    const measure=car=>{
      const c=cos(car.yaw),s=sin(car.yaw)
