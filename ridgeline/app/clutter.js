@@ -148,6 +148,20 @@ export function wildlife({rails,flights,rounds,hives,steam,ants=null}){
    ...insects({rounds,hives})
  }
 }
+// The toaster, drawn by toaster.js.
+export const ROUND=24,DOWN=6,UP=17   // seconds: a round, when the lever goes down, when it pops
+export const easing=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)}
+// 0 up, 1 down.
+export function leverAt(time){const t=time%ROUND;return t<UP?easing((t-DOWN)/.7):Math.max(0,1-(t-UP)/.09)}
+// Height of the bread over where it rests, and how far it has turned over.
+export function breadAt(time,i=0){
+ const t=time%ROUND-UP-i*.05
+ if(t<0)return {y:-1.75*leverAt(time),tilt:0}
+ // Off the springs, up in the air and back, then a small bounce.
+ const air=.95,f=t/air
+ if(f<1)return {y:1.75*(f-1)+12*f*(1-f),tilt:.5*sin(f*PI)*(i?-1:1)}
+ return {y:.4*Math.exp(-(t-air)*4)*Math.abs(sin((t-air)*9)),tilt:0}
+}
 // None of the flyers stop a vehicle.
 export const workshopLife=wildlife({
  rails:{x:54.1,r:3.5,z0:38,z1:61},
