@@ -1,6 +1,7 @@
 // What a tire is rolling on, for the sound of it. Grip lives with each course.
 import {rallyRoad} from './rally.js'
 import {deckAt,floorAt,rug,blanket,bed,beanBag,pillow} from './playroom.js'
+import {hall,gameSurface} from './gamesroom.js'
 import {offroadSurface,south} from './offroad.js'
 import {raceCourses} from './racecourses.js'
 import {stackAt,relief,soil,lap,laneHalf,patio,pool,fence} from './yard.js'
@@ -22,6 +23,7 @@ const courses=[
    return 'wood'
  },
  (x,z,y)=>{
+   if(x>hall.x0)return gameSurface(x,z)
    const deck=deckAt(x,z,y)
    if(deck>-1&&deck>=floorAt(x,z)-.05)return 'plastic'
    return inside(rug,x,z)||inside(blanket,x,z)||inside(bed,x,z)||inside(pillow,x,z)||hypot(x-beanBag.x,z-beanBag.z)<beanBag.r?'carpet':'wood'

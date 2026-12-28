@@ -17,13 +17,16 @@ import {stock} from './toys.js'
 import {playthings} from './playthingscape.js'
 import {playSounds} from './playthings.js'
 import {floorPiano} from './pianoscape.js'
+import {loose as gameToys,doorway} from './gamesroom.js'
+import {gamesRoom} from './gamescape.js'
 import {debris,legs,archHeights,archShift,boosters,trainAt} from './props.js'
 import {drawDebris} from './debris.js'
 import {dressTrials} from './stagescape.js'
 import {byCourse} from './stages.js'
 const {sin,cos,PI,abs,max,min,hypot,atan,atan2}=Math
 export function* playroomSteps(){
- const scene=new T.Scene()
+ // What stands still in this room is drawn only while the camera can see into it.
+ const world=new T.Scene(),scene=world
  const image=file=>load(file,{repeat:false})
  scene.background=new T.Color(0x3a2c30)
  scene.fog=new T.FogExp2(0xb98f86,.0012)
@@ -115,7 +118,7 @@ export function* playroomSteps(){
    const floor=new T.Mesh(g,oak);floor.receiveShadow=true;scene.add(floor)
  }
  let placed;const larder=openLarder(scene,blob,new Promise(done=>{placed=done}),'toys')
- const room=nursery(scene)
+ const room=nursery(scene,{door:[doorway.z0,doorway.z1,doorway.high]})
  for(const [id,x,y,z,turn,k,tilt] of room.tops)larder.stand(id,x,y,z,turn,[k,k,k],tilt)
  {
    // String lights round the room, under the ceiling.
@@ -504,12 +507,12 @@ export function* playroomSteps(){
  yield
 // Parked cars are scans; the rest is drawn here.
  const garage=[['carred',1.64],['police',1.43],['caryellow',1.74],['cargreen',1.67],['taxi',1.43],['bus',.91]]
- const drawn=drawDebris(scene,debris[2].filter(o=>o.kind!=='car'),spec=>piece(()=>models[spec.kind](spec)))
- const parked=larder.loose(debris[2].filter(o=>o.kind==='car').map(spec=>{
+ const own=debris[2].slice(0,-gameToys.length),drawn=drawDebris(scene,own.filter(o=>o.kind!=='car'),spec=>piece(()=>models[spec.kind](spec)))
+ const parked=larder.loose(own.filter(o=>o.kind==='car').map(spec=>{
    const [id,k]=garage[spec.tint]
    return {...spec,id,lift:0,wide:1,place:new T.Matrix4().makeRotationY(PI/2).scale(new T.Vector3(k,k,k))}
  }),playHeight)
- const line=[parked.values(),drawn.values()],props=debris[2].map(spec=>line[spec.kind==='car'?0:1].next().value)
+ const line=[parked.values(),drawn.values()],props=own.map(spec=>line[spec.kind==='car'?0:1].next().value)
  for(const [id,x,z,turn,k,w,d] of giants)if(k){larder.stand(id,x,0,z,turn,[k,k,k]);shade(x,z,(w+1)*2,((d||w)+1)*2)}
  yield
  const play=playthings({...kit,timber,honey,walnut,larder}),keys=floorPiano({...kit,walnut})
@@ -539,19 +542,21 @@ export function* playroomSteps(){
    if(m===blob)item.renderOrder=1
    scene.add(item)
  }
+ const games=yield* gamesRoom(scene,{blob})
+ props.push(...games.props.items)
  const dust=new T.BufferGeometry()
  dust.setAttribute('position',new T.Float32BufferAttribute(Array.from({length:1500},()=>[(rand()-.5)*roomWidth,rand()*26,(rand()-.5)*roomDepth]).flat(),3))
  const flecks=new T.Points(dust,mote(new T.PointsMaterial({size:.05,color:0xfff0c8,transparent:true,opacity:.5,depthWrite:false})))
  scene.add(flecks)
  let time=0
  const trialScene=dressTrials(scene,2,(x,z)=>byCourse[2].without(()=>playHeight(x,z,1,-Infinity)))
- return {scene,height:playHeight,solid:playHeight,loose,items:playItems,props,train,spots:playSounds,touch:keys.touch,update(dt,x=0,z=0){
+ return {scene,height:playHeight,solid:playHeight,loose,items:playItems,props,train,spots:playSounds,touch(...now){keys.touch(...now);games.props.touch(...now)},update(dt,x=0,z=0){
    trialScene.update()
    follow(sun,x,z,17,32,-31)
    time+=dt
    flecks.position.set(.6*sin(time*.4),.3*sin(time*.6),.3*cos(time*.55))
    for(const w of wheels)w.rotation.y+=w.userData.spin*dt
-   animate(time);play(time);room.update(time)
+   animate(time);play(time);room.update(time);games.update(time,dt,x,z)
    flyers.forEach(([o,x,z,r,y],i)=>{const a=time*(i?-.24:.3)+i*2;o.position.set(x+r*cos(a),y+1.2*sin(time*.7+i),z+r*sin(a));o.rotation.set(0,-a+(i?PI:0),i?-.35:.35,'YXZ')})
    train.forEach((o,i)=>{const at=trainAt(time,i);o.x=at.x;o.z=at.z})
    Object.assign(playSounds[2],{x:train[0].x,z:train[0].z})

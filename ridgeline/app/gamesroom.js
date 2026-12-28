@@ -7,6 +7,9 @@ const {abs,max,min,floor,round,hypot,sin,cos,PI}=Math
 // Where cars can be in the new room, and the way in through both walls.
 export const hall={x0:161,x1:436,z0:-126,z1:126}
 export const doorway={x0:138,x1:161,z0:8,z1:34,high:26}
+// Draughts lying in the road, then the rungs of a ladder: [distance, height, half its length].
+const humps=[...[882,894,906,918].map(d=>[d,.5,3]),...[1152,1158,1164,1170].map(d=>[d,.26,1.5])]
+export const draughts=humps.slice(0,4),ramps=[[270,282,1.9,304],[453,462,1.1,486],[575,587,1.8,606],[615,626,1.5,644],[1462,1474,1.7,1496]]
 export const layout=layTrack({
  bounds:hall,skirt:7,start:[232,-114],
  corners:[[425,-114,18.5],[425,-77,18.5],[272,-77,19.5],[272,-38,19.5],[425,-38,20],[425,117,22],[378,117,21],[378,4,18],[342,4,18],[342,117,18],[304,117,18],[298,84,40],[310,56,40],[303,28,30],[303,2,18],[266,2,18],[266,68,20],[240,84,20],[240,117,17],[177,117,20],[177,58,24],[199,38,22],[199,2,22],[177,-20,24],[177,-114,22]],
@@ -14,9 +17,8 @@ export const layout=layTrack({
  lift:[[0,.12],[412,.12],[436,3.2],[462,3.2],[488,.12]],
  // Banked bends: higher on the right in a left turn, on the left in a right turn.
  bank:[[0,0],[158,0],[178,-2.6],[226,-2.6],[244,0],[332,0],[350,2.6],[402,2.6],[416,0],[504,0],[522,-2.4],[548,-2.4],[564,0],[648,0],[668,-3],[728,-3],[746,0],[794,0],[812,2.4],[860,2.4],[876,0],[926,0],[944,-2.4],[990,-2.4],[1006,0],[1070,0],[1088,2.4],[1136,2.4],[1150,0],[1218,0],[1236,-1.8],[1308,-1.8],[1324,0],[1500,0],[1518,-2.2],[1546,-2.2],[1564,0]],
- ramps:[[270,282,1.9,304],[453,462,1.1,486],[575,587,1.8,606],[615,626,1.5,644],[1462,1474,1.7,1496]],
- // Draughts lying across one lane, the rungs of a ladder on another.
- humps:[...[882,894,906,918].map(d=>[d,.5,3]),...[1152,1158,1164,1170].map(d=>[d,.26,1.5])]
+ ramps,
+ humps
 })
 const {near,path,length,beside}=layout
 export const laneHalf=6.2
@@ -59,6 +61,9 @@ export const dice=[
 ].map(([x,z,s,turn,face])=>({x,z,s,turn,face}))
 // The start: a post of three dice on both sides and a beam across.
 export const gate={high:12.6,posts:[-1,1].map(s=>{const {x,z}=beside(0,s*9.9);return {x,z,s:3.15}})}
+// Pennants on poles beside the road: [distance, how far to the side].
+export const flags=[[336,12],[500,12],[1000,12],[1204,12],[1440,12]]
+export const poles=flags.flatMap(([d,w])=>{const y=layout.level(beside(d).p,0)+11.5;return [-1,1].map(s=>{const {x,z}=beside(d,s*w);return {x,z,top:y+.3}})})
 // Decks of cards that hold up the arch before the pass.
 export const decks=[-1,1].map(s=>{const {x,z,turn}=beside(424,s*11.6);return {x,z,w:3.4,d:8,h:11.6,turn}})
 // Draughts in stacks: x, z, how many, first color. `R` and `H` of one.
@@ -72,7 +77,6 @@ export const hourglass={x:282,z:36,r:6.4,h:23}
 export const houseOfCards={x:344,z:-56.5,wide:9,tall:12.6,lean:3.6,tents:3}
 export const spinner={x:209,z:80,r:17.4,arrow:7.2}
 export const bowling={x:232,z0:-16,z1:58,half:6.4}
-export const recordPlayer={x:214,z:-66,w:34,d:30,h:5}
 // Benches of toys that watch, in rows: the bench tops are solid down to the floor.
 export const stands=[[1485,-1,24,1.8],[153,1,15,2.4]].map(([d,s,w,out])=>{const {p}=beside(d),c=beside(d,s*((s>0?p.right:p.left)+out));return {x:c.x,z:c.z,turn:c.turn-s*PI/2,w,rows:2,base:1,rise:2,deep:3.4}})
 export const benches=stands.flatMap(({x,z,turn,w,rows,base,rise,deep})=>Array.from({length:rows},(_,r)=>({x:x-sin(turn)*(r+.5)*deep,z:z-cos(turn)*(r+.5)*deep,w,d:deep,h:base+r*rise,turn})))
@@ -88,7 +92,7 @@ export const loose=[
  ...[[222,64.5,0],[226.6,63.8,1],[230.8,65,2],[235.4,64,3],[218,44,4],[248,20,5]].map(([x,z,tint])=>loosely('ball',x,z,{lift:1.7,tint,mass:.42,friction:.4,shapes:[['sphere',[1.7],[0,0,0]]]}))
 ]
 export const landmarks=[
- ['Games Room',150,21,'Through the wall'],['Bowling Alley',232,50,'Ten pins'],['The Spinner',209,66,'Whose turn is it?'],['House of Cards',344,-62,'Do not breathe'],['The Record Player',214,-90,'Side B']
+ ['Games Room',150,21,'Through the wall'],['Bowling Alley',232,50,'Ten pins'],['The Spinner',209,66,'Whose turn is it?'],['House of Cards',344,-62,'Do not breathe']
 ]
 
 // ---- Ground -------------------------------------------------------------------------
@@ -167,8 +171,11 @@ export function posts(){
    if(!y)for(let l=0;l<3;l++){const a=4.2+(tall-4.2)*l/3,b=4.2+(tall-4.2)*(l+1)/3,x=foot+(head-foot)*(a+b)/2/tall;for(const u of [-3.6,-1.8,0,1.8,3.6])out.push([x,z+u,.9,a,b])}
  }
  // The beam and the banner over the start, the card across the pass.
- {const a=beside(0),r=.9;for(let u=-11;u<=11;u+=1.4)out.push([a.x-a.dz*u,a.z+a.dx*u,r,gate.high,gate.high+1.2])}
- {const a=beside(424);for(let u=-12;u<=12;u+=2)out.push([a.x-a.dz*u,a.z+a.dx*u,2,decks[0].h,decks[0].h+.4])}
+ {const a=beside(0),r=.9;for(let u=-11;u<=11;u+=1.4)out.push([a.x-a.dz*u,a.z+a.dx*u,r,gate.high,gate.high+3.6])}
+ {const a=beside(424);for(let u=-12;u<=12;u+=2)for(const v of [-2,2])out.push([a.x-a.dz*u+a.dx*v,a.z+a.dx*u+a.dz*v,2,decks[0].h,decks[0].h+.4])}
+ // The cards that lie between two storeys, and the poles of the pennants.
+ {const {x,z,wide,tall,lean,tents}=houseOfCards;for(let s=1;s<tents;s++){const w=(tents-s)*lean*1.03+.6,y=s*(tall+.35);for(let u=-w+1;u<=w-1+.01;u+=(2*w-2)/round((2*w-2)/1.7))for(const v of [-wide/2+1,-wide/6,wide/6,wide/2-1])out.push([x+u,z+v,1,y-.35,y])}}
+ for(const {x,z,top} of poles)out.push([x,z,.32,0,top])
  return out
 }
 const snakePoints=(()=>{

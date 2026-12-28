@@ -10,14 +10,14 @@ import {openLarder} from './larder.js'
 import {furniture,GAP,TOP} from './nursery.js'
 import {roomKit,PLAIN,UPRIGHT,LYING,LAMP,CARD,CLOTH,METAL,honey,walnut,teal,cream,terracotta,copper,iron} from './roomkit.js'
 import {trackKit} from './trackkit.js'
-import {layout,sections,hall,doorway,chessboard,gate} from './gamesroom.js'
+import {layout,sections,hall,doorway,chessboard,flags,draughts,ramps} from './gamesroom.js'
 import {gameProps} from './gameprops.js'
 const {abs,min,max,sin,cos,PI,floor,round}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),ease=x=>clamp(x)**2*(3-2*clamp(x))
 const {length,path}=layout
 // The room's own walls: the furniture fills the strip up to where cars can be.
 const X0=hall.x0-GAP,X1=hall.x1+GAP,Z0=hall.z0-GAP,Z1=hall.z1+GAP,MID=(X0+X1)/2
-const plum=0x5c3f5e,mustard=0xe0a02e,coral=0xc94a34,navy=0x2f4a7c,baize=0x1f6a55,mint=0x7fae94,sofa=0x3f6f8c
+const plum=0x7a5380,mustard=0xe0a02e,coral=0xc94a34,navy=0x2f4a7c,baize=0x1f6a55,mint=0x7fae94,sofa=0x3f6f8c
 export const inks=['#c8432f','#2f5f9c','#e2a02c','#3f8a5c','#8a4a7a']
 // Green enamel lamps over the table, and the lights along the walls.
 export const lamps=[[212,-96],[320,-96],[402,-57],[322,-57],[232,8],[285,70],[360,58],[401,30],[209,84],[180,-40],[176,20]]
@@ -287,11 +287,11 @@ export function* gamesRoom(world,{blob,signal}){
    show(strip(0,length,1,(p,t)=>{const o=s*(p.half+.34)+(t-.5)*.3;return [o,road(p,o,.14)]},(o,d,t)=>[t,d/4]),line,{cut:true})
  }
  // Sheets of plywood over the jumps.
- for(const [from,lip] of layout.ramps)show(strip(from-1,lip,14,(p,t)=>{const o=(t*2-1)*(p.half-.5);return [o,road(p,o,.06)]},(o,d,t)=>[t,(d-from+1)/(lip-from+1)]),kit.plywood({sheets:3}),{cut:false})
+ for(const [from,lip] of ramps)show(strip(from-1,lip,14,(p,t)=>{const o=(t*2-1)*(p.half-.5);return [o,road(p,o,.06)]},(o,d,t)=>[t,(d-from+1)/(lip-from+1)]),kit.plywood({sheets:3}),{cut:false})
  // Draughts and rungs under the humps: drawn on the road, raised with it.
  {
    const disc=[mat(0x9a2f26,{roughness:.4}),mat(0xecdcb4,{roughness:.4})]
-   for(const [i,[d]] of layout.humps.slice(0,4).entries())for(const u of [-3.3,3.3]){
+   for(const [i,[d]] of draughts.entries())for(const u of [-3.3,3.3]){
      const R=2.9,at=(r,a)=>[d+r*cos(a),u+r*sin(a)],g=new T.RingGeometry(0,R,40,5).rotateX(-PI/2),P=g.attributes.position
      for(let k=0;k<P.count;k++){const r=Math.hypot(P.getX(k),P.getZ(k)),[D,o]=at(r,Math.atan2(P.getZ(k),P.getX(k))),q=layout.beside(D,o),rib=r>R*.94?0:r>R*.8?.1:r>R*.68?.04:r>R*.3?.08:.05;P.setXYZ(k,q.x,layout.level(q.p,o,0,true)+.03+rib,q.z)}
      g.computeVertexNormals();if(g.attributes.normal.getY(8)<0){const I=g.index;for(let k=0;k<I.count;k+=3){const a=I.getX(k);I.setX(k,I.getX(k+1));I.setX(k+1,a)}g.computeVertexNormals()}
@@ -309,9 +309,8 @@ export function* gamesRoom(world,{blob,signal}){
  flush()
  // String lights over the start and the home straight.
  {
-   const pole=(d,o,h)=>{const v=layout.beside(d,o);return [v.x,v.p.lift+h,v.z]}
    const string=mat(0xe8dcc0,{roughness:.9})
-   kit.pennants([[336,12],[500,12],[1000,12],[1204,12],[1440,12]],{colors:inks,time:clock,string,post:(v,h)=>kit.rod(rail,[v.x,-.1,v.z],[v.x,h+.3,v.z],.32,.24,10)})
+   kit.pennants(flags,{colors:inks,time:clock,string,post:(v,h)=>{kit.rod(rail,[v.x,-.1,v.z],[v.x,h+.3,v.z],.32,.28,14);add(new T.SphereGeometry(.42,14,10),line,v.x,h+.4,v.z)}})
    const y=74;festoon(scene,[[X0+3,Z0+3],[X1-3,Z0+3],[X1-3,Z1-3],[X0+3,Z1-3],[X0+3,Z0+3]].slice(0,-1).map((p,i,all)=>{const q=all[(i+1)%4];return Array.from({length:6},(_,k)=>[p[0]+(q[0]-p[0])*k/5,y,p[1]+(q[1]-p[1])*k/5])}),{gap:9,bulb:1,glow:8})
    halos(scene,lamps.map(([x,z])=>[x,42,z,1]),{size:26,strength:.28})
  }
