@@ -393,6 +393,25 @@ export function dressTrials(scene,course,ground){
      cube(at,0,-.16,0,.5,.12,.5,0x3a3d40,iron(),.03)
    },
    none(){},
+   // The bed of a belt with a roller at each end. The slats move by themselves.
+   belt(o,at){
+     const pitch=.62,hood=.5,n=max(1,floor((o.d-2*hood)/pitch)-1),span=n*pitch,start=o.d/2-hood-.1
+     for(const k of [-1,1]){
+       cube(at,k*(o.w/2-.07),.05,0,.14,.4,o.d,0xf0b429,painted(),.05)
+       cube(at,0,.012,k*(o.d/2-hood/2),o.w-.26,.3,hood,0x3b4046,painted(),.06)
+       for(let i=-2;i<=2;i++)add(painted(),new T.BoxGeometry(.2,.01,.34),at.clone().multiply(shift(i*o.w*.17,.014,k*(o.d/2-hood/2))).multiply(new T.Matrix4().makeRotationY(.6)),0xf0b429)
+     }
+     cube(at,0,-.06,0,o.w-.3,max(.2,o.thick-.1),o.d-.3,0x2b2f34,painted(),.03)
+     own=new Map()
+     const here=new T.Matrix4(),way=o.speed>0?1:-1
+     for(let i=0;i<=n;i++){
+       const z=start-i*(o.d-2*hood-.1)/n
+       cube(here,0,0,z,o.w-.3,.07,(o.d-2*hood-.1)/n-.05,0x454b52,foam(),.03)
+       if(i%2===0)for(const k of [-1,1])add(painted(),new T.BoxGeometry(o.w*.24,.012,.13),here.clone().multiply(shift(k*o.w*.1,.004,z)).multiply(new T.Matrix4().makeRotationY(-k*way*.62)),0xf0b429)
+     }
+     const group=new T.Group();group.matrixAutoUpdate=false;scene.add(group)
+     movers.push({o,group,parts:own,angle:NaN,belt:(o.d-2*hood-.1)/n*2});own=null
+   },
    tie:(o,at)=>plank(at,[(rand()-.5)*.1,0,0],o.d,.3,o.w+(rand()-.3)*.3,tone(dark),{cross:true}),
    slat:(o,at)=>plank(at,[0,0,0],o.d,.2,o.w,tone([0x8f9aa0,0x7f8a90,0x9ba39f]),{cross:true}),
    // Powder boxes, stacked. Rope handles would be in the way of the tires.
@@ -528,6 +547,16 @@ export function dressTrials(scene,course,ground){
    }
    looks[o.look]?looks[o.look]():planks(o.rail?1.1:.8,.045,o.look==='sleeper'?dark:greys)
  }
+ // A round table, drawn around its own middle.
+ const tables={
+   turntable(o){
+     const at=new T.Matrix4(),ring=(r0,r1,color,h=.006)=>add(painted(),new T.RingGeometry(r0,r1,64).rotateX(-PI/2).translate(0,h,0),at.clone(),color)
+     add(painted(),new T.CylinderGeometry(o.r-.04,o.r,o.thick,64).translate(0,-o.thick/2,0),at.clone(),0x3f8a84)
+     ring(o.r-.42,o.r-.22,0xf0b429);ring(.5,.62,0xf0b429);ring(0,.5,0xf6ecd8)
+     for(let i=0;i<8;i++)for(const k of [-1,1])add(painted(),new T.BoxGeometry(.62,.012,.13).rotateY(k*Math.sign(o.spin)*.62).translate(o.r*.56,.008,k*.17).rotateY(i*PI/4),at.clone(),0xf6ecd8)
+   }
+ }
+ const disc=o=>tables[o.look](o)
  // Round things to climb: [profile from the middle to the rim, material, color].
  function dome(o){
    const at=shift(o.x,o.y,o.z).multiply(new T.Matrix4().makeRotationY(o.tint)),part=(material,color,from,to,shade)=>add(material,turned(o,from,to),at.clone(),color,shade)
@@ -546,7 +575,21 @@ export function dressTrials(scene,course,ground){
  const stones={sandstone:[()=>rock(),[0xb5613f,0xa4543a,0xc67a4e]],stone:[()=>rock(),[0x9a958a,0x857f75,0xb0a797]],chocolate:[()=>candy(),[0x4a2614,0x5a3019,0x3d1f10]],marble:[()=>candy(),[0x4f9ad6,0xe25b4a,0xf1bf3c,0x63b56c]]}
  for(const o of kit.pieces){
    if(o.type==='rock'){const [m,colors]=stones[o.look];add(m(),stoneShape(o),shift(o.x,o.base,o.z),colors[floor(o.tone*colors.length)],.85+rand()*.25);continue}
-   if(o.type==='bar'){bar(o);continue}
+   if(o.type==='bar'){
+     if(!o.speed){bar(o);continue}
+     // One that turns, with a painted stripe that shows it.
+     own=new Map();bar({...o,x:0,y:0,z:0,a:0})
+     for(let i=0;i<4;i++)add(painted(),new T.BoxGeometry(o.length-.5,.02,.16).translate(0,o.r+.004,0).rotateX(i*PI/2),null,i%2?0xf6ecd8:0xf0b429)
+     const group=new T.Group();group.matrixAutoUpdate=false;scene.add(group)
+     movers.push({o,group,parts:own,angle:NaN,rolls:roller(o)});own=null
+     continue
+   }
+   if(o.type==='disc'){
+     own=new Map();disc(o)
+     const group=new T.Group();group.matrixAutoUpdate=false;scene.add(group)
+     movers.push({o,group,parts:own,angle:NaN,table:true});own=null
+     continue
+   }
    if(o.type==='arc'||o.type==='sheet'){surface(o);continue}
    if(o.type==='dome'){dome(o);continue}
    if(o.type==='tip'){
@@ -745,7 +788,14 @@ export function dressTrials(scene,course,ground){
  }
  const update=()=>{
    for(const m of movers){
-     const {o}=m,at=m.hung?swingAt(o,kit.clock):o.type==='lift'?o.y:o.angle
+     const {o}=m
+     if(m.rolls||m.belt||m.table){
+       if(m.rolls)m.group.matrix.copy(m.rolls).multiply(new T.Matrix4().makeRotationX(-kit.clock*o.speed/o.r))
+       else if(m.table)m.group.matrix.makeRotationY(kit.clock*o.spin).setPosition(o.x,o.y,o.z)
+       else{const gone=kit.clock*o.speed;m.group.matrix.copy(frame(o)).multiply(shift(0,0,-(gone-floor(gone/m.belt)*m.belt)))}
+       m.group.matrixWorldNeedsUpdate=true;continue
+     }
+     const at=m.hung?swingAt(o,kit.clock):o.type==='lift'?o.y+(o.roam?o.x*3+o.z*5:0):o.angle
      if(m.angle===at)continue
      m.angle=at
      if(m.hung){m.group.matrix.copy(m.hung).multiply(new T.Matrix4().makeRotationZ(Math.asin(at/ROPE)));m.group.matrixWorldNeedsUpdate=true;continue}

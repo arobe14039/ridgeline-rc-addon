@@ -186,7 +186,6 @@ export const stands=[
 // Broad ground level: near the road it follows the road. Not beside the deep cut.
 const level=(x,z)=>{let sum=.0008,total=.0016;for(const p of nodes){if(part(p))continue;const w=1/((p.x-x)**2+(p.z-z)**2+30)**2;sum+=w*32;total+=w*32*p.base}return total/sum}
 for(const o of pads)o.y=level(o.x,o.z)
-for(const g of geysers)g.y=level(g.x,g.z)
 
 // The ways in: a canyon east of the stone arch, and a gap from the rally valley.
 // Each is a line of [x, z, height], as wide as `half` at the bottom.

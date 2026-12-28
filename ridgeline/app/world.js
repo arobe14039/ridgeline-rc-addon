@@ -249,6 +249,7 @@ export function* worldSteps(){
  }
  const east=heightField(P.array,basin.cols,basin.rows,basin.x0,basin.z0)
  const floorAt=(x,z)=>x>extent&&z>=basin.z0&&z<=basin.z1?east(x,z):west(x,z)
+ for(const g of geysers)g.y=floorAt(g.x,g.z)
  // Loose sandstone relative to dry wood. The race tracks are packed dirt.
  floorAt.grip=(x,z)=>abs(rallyLine(x,z))<rallyHalf||abs(copperLine(x,z))<copperHalf||onBridge(x,z,Infinity)?1:.96
  // `ground` is the bare desert, without the trials built over it.

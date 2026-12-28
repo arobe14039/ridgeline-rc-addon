@@ -43,7 +43,8 @@ import {outpost} from './outpost.js'
 import {wildSounds} from './wild.js'
 import {rallyGap,rallyHalf,rallyLine,rallyStart} from './rally.js'
 import {buildRally} from './rallyscape.js'
-import {basin,bridgeDeck,copperGap,copperHalf,copperLine,prismGap,geysers,pads} from './basin.js'
+import {basin,bridgeDeck,copperGap,copperHalf,copperLine,prismGap,geysers,geyserLift,pads} from './basin.js'
+import {geyserBasin} from './basinscape.js'
 import {buildVehicle,fitVehicle,pose,contactShadows} from './vehicle.js'
 import {vehicles as fleet} from './models.js'
 import {createAccount} from './account.js'
@@ -257,6 +258,7 @@ let level=Infinity
 const terrainHeight=(x,z,y=level,head)=>course?rescue.height(x,z,y,head):rockHeight(x,z,y,head)
 terrainHeight.roof=(x,z,y,head)=>(course?stages[course]?.height:rockHeight)?.roof?.(x,z,y,head)??Infinity
 terrainHeight.grip=(x,z)=>course?stages[course].height.grip(x,z):rockHeight.grip(x,z)
+terrainHeight.flow=(x,z,y)=>(course?stages[course]?.height:rockHeight)?.flow?.(x,z,y)
 let ringBells,rockHeight,rockFloor,trialScene,enliven,sun,weather,kitchen,playroom,rally
 const details=[]
 // The plane also lands on the desk, and falls off the kitchen counter.
@@ -357,7 +359,7 @@ function* desertSteps(){
  }
  cacti.push(...wild.solid)
  dressDesert(scene,wild.things,details,rockMaterial)
- {const life=desertLife(scene,rockFloor),spin=outpost(scene,rockFloor),drift=landmarks(scene,rockFloor,rockMaterial);ringBells=summitBells(scene,rockFloor);enliven=(seconds,dt,...rest)=>{life(seconds,dt,...rest);spin(seconds%3600);drift(seconds%3600,dt,sim)}}
+ {const life=desertLife(scene,rockFloor),spin=outpost(scene,rockFloor),drift=landmarks(scene,rockFloor,rockMaterial);ringBells=summitBells(scene,rockFloor);const east=geyserBasin(scene,land,rockFloor);enliven=(seconds,dt,...rest)=>{life(seconds,dt,...rest);spin(seconds%3600);drift(seconds%3600,dt,sim);east(seconds%3600,dt,sim,rest.at(-1))}}
  yield
  for(let [geo,groups] of batches){
   const material=geo===grass?grassMaterial():geo===mesa?new T.MeshStandardMaterial({vertexColors:true}):kitMaterial()
@@ -2295,6 +2297,7 @@ function frame(now){
    else if(course===4)wade(sim,STEP)
    else if(course>4){const bump=raceCourses[course].layout.rails(sim,STEP);if(bump>1.5)struck=max(struck,bump)}
    }
+   if(!course&&!car.fly&&!trials.active&&!run&&geyserLift(sim,Date.now()/1000%3600,STEP)>.5)struck=max(struck,.6)
    if(race&&!lead){
      if(winged())things.effects.soar(sim,STEP,things.aim)
      else things.effects.after(sim,STEP,stunts.riding,things.aim)
