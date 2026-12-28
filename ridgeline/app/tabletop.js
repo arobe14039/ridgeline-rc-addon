@@ -49,6 +49,8 @@ export function jumpHeight(x,z){
 export const windmills=[[12,-73.6],[29,-73.6],[-21,-112],[52,-112],[-56,-58],[56,-44],[-20,-31],[17,-11],[56,2],[-19,9],[24,29],[-57,32],[-19,51],[53,58],[-56,72]]
 // A flour scoop left in the hills: its nose and the end of its handle.
 export const scoop={nose:[-47,-11.6],end:[-55.4,-5.2]}
+// The toaster between the flour and the potatoes. Its long side runs along z.
+export const toaster={x:-40.2,z:-50.2,turn:.2}
 const clamp=x=>max(0,min(1,x))
 const smooth=x=>clamp(x)**2*(3-2*clamp(x))
 const peak=(x,z,w,d)=>Math.exp(-((x/w)**2+(z/d)**2))
@@ -248,6 +250,7 @@ const extraProps=[
  ...jars.map(([x,z])=>[x,z,1.48,4]),
  ...towers.flatMap(([x,z])=>[-2.4,0,2.4].map(d=>[x+d,z,1.75,10.4])),
  ...[39.4,48.6].map(z=>[0,z,.3,5]),
+ ...[-1.9,0,1.9].map(d=>[toaster.x+sin(toaster.turn)*d,toaster.z+cos(toaster.turn)*d,2,5]),
  ...[-39,-31,-23,-15].flatMap(z=>[-2.6,-1.3,0,1.3,2.6].map(dx=>[40+dx,z,.68,5.62])),
  ...[-18,18].flatMap(x=>[-2.72,0,2.72].map(d=>[x+d,32,1.35,2.4])),
  ...[-8,8].flatMap(x=>[-2,0,2].map(d=>[x+d,32,1.36,2.2])),
