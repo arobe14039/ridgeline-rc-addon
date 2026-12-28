@@ -103,6 +103,13 @@ const {writeFileSync}=require('node:fs')
    const r=await render('launch-'+v,{vehicle:v,script:launch})
    assert.ok(r.late.rms>.03,'vehicle '+v+' is audible at speed');assert.ok(r.late.note>r.early.note*1.12,'the whine of vehicle '+v+' rises with speed: '+r.early.note+' to '+r.late.note)
  }
+ // The gas before the start: heard while the car stands still, up and down, and gone again.
+ for(const v of [0,14,5]){
+   const rest=await render('waiting-'+v,{vehicle:v,seconds:4,script:(s,t)=>({rev:0})})
+   const revs=await render('revs-'+v,{vehicle:v,seconds:4,script:(s,t)=>({rev:t>.3&&t<2?1:0})})
+   assert.ok(revs.early.rms>rest.early.rms*(v===5?1.4:2.5),'vehicle '+v+' revs before the start '+[revs,rest].map(r=>r.early.rms.toFixed(4)))
+   assert.ok(revs.late.rms<rest.late.rms*1.2,'and is quiet again without gas')
+ }
  const coast=(s,t)=>{s.v.z=-6;s.drive=6;s.wheels.forEach(w=>w.slip=.1)}
  const heard={}
  for(const at of ['dirt','wood','carpet','stone','grass','paper'])heard[at]=await render('coast-'+at,{at,script:coast})
