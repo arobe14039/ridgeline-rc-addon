@@ -240,7 +240,7 @@ export function hob({put,mat,add,box,cylinder,claim,scene,time,sets,shade,iron},
    const lobes=[[0,0,0,.5,0],[.42,.18,.1,.4,0],[-.36,.26,.16,.42,0],[.04,.4,-.3,.4,0],[.02,-.24,.34,.36,1],[-.1,.1,.44,.36,0]].map(([x,y,z,r,gold])=>{
      const g=new T.IcosahedronGeometry(r,2).translate(x,y,z),n=g.attributes.position.count,c=new T.Color(gold?0xe8a63a:0xffe9bb),rgb=new Float32Array(n*3);for(let i=0;i<n;i++)c.toArray(rgb,i*3)
      g.setAttribute('color',new T.BufferAttribute(rgb,3));return g})
-   const kernel=mergeGeometries(lobes),still=130,flying=30,pop=new T.InstancedMesh(kernel,corn,still),fly=new T.InstancedMesh(kernel,corn,flying),o=new T.Object3D()
+   const kernel=mergeGeometries(lobes),still=130,flying=42,yard=Math.atan2(at(497,0).z-Z,at(497,0).x-X),pop=new T.InstancedMesh(kernel,corn,still),fly=new T.InstancedMesh(kernel,corn,flying),o=new T.Object3D()
    for(let i=0;i<still;i++){
      const a=i*2.39996,k=sqrt((i+.5)/118)
      // The last few lie on the worktop.
@@ -252,7 +252,11 @@ export function hob({put,mat,add,box,cylinder,claim,scene,time,sets,shade,iron},
      fly.visible=hypot(px-X,pz-Z)<110;if(!fly.visible)return
      for(let i=0;i<flying;i++){
        const beat=t*(.42+.012*(i%7))+i*.381,f=beat%1,turn=floor(beat)*2.4+i,far=(2+4.6*((i*.618)%1))*f,high=5+4*((i*.37)%1)
-       o.position.set(X+cos(turn)*(1.5+far),top+1.2+high*4*f*(1-f),Z+sin(turn)*(1.5+far));o.rotation.set(t*6+i,t*4+i,0);o.scale.setScalar(1.05);o.updateMatrix();fly.setMatrixAt(i,o.matrix)
+       // Every third one flies right over the barrier and lands on the road.
+       if(i%3===0){
+         const way=yard+((i*.618)%1-.5)*1.5,reach=(17+13*((i*.37)%1))*f,x=X+cos(way)*reach,z=Z+sin(way)*reach,floorY=f>.6?max(kitchen.ground(x,z),0)+.4:0
+         o.position.set(x,max(floorY,top+1.2+10*4*f*(1-f)-(top-3)*f*f),z);o.rotation.set(t*6+i,t*4+i,0);o.scale.setScalar(1.25*min(1,(1-f)*14))
+       }else{o.position.set(X+cos(turn)*(1.5+far),top+1.2+high*4*f*(1-f),Z+sin(turn)*(1.5+far));o.rotation.set(t*6+i,t*4+i,0);o.scale.setScalar(1.05)};o.updateMatrix();fly.setMatrixAt(i,o.matrix)
      }
      fly.instanceMatrix.needsUpdate=true
    })
