@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.239.0
+
+- Backyard Supercross: the speed pad in the Veg Patch shortcut is gone. Bring your own boost: about a second quicker with one, more than two seconds slower without.
+
+
 ## 1.238.0
 
 **Kitchen Grand Prix: the Hob heats up**
