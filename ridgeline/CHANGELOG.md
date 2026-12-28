@@ -1,10 +1,24 @@
 # Changelog
 
-## 1.163.1
+## 1.165.1
 
 **Courses give back their memory when you leave.**
 
 - Leaving Red Rock Pass or the Proving Ground now frees their shapes. Before, part of a course stayed in memory after you had moved on.
+
+## 1.165.0
+
+**Calmer bark in the Backyard.**
+
+- Logs and tree trunks have fewer, broader plates of bark, so they no longer flicker with thin stripes.
+- Bushes are dark inside. On Low you could see a smooth green ball between the leaves.
+
+## 1.164.0
+
+**Your lap times, in the race.**
+
+- At the end of each lap in a race you see how long it took, and whether it was your best lap of that race.
+
 
 ## 1.163.0
 
