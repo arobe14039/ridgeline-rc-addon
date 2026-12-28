@@ -139,6 +139,11 @@ export function plotGround(x,z){
    const u=abs(x-rill.x-.7*sin(z*.21)),end=max(rill.from-z,z-rill.to),k=plateau(hypot(u,max(0,end+3)),rill.half-1.5,3.4)
    h+=(rill.level-rill.deep-.08*sin(z*1.3)-h)*k
  }
+ // Earth thrown up against both ends of the footbridge.
+ {
+   const v=abs(x-bridge.x),w=abs(z-bridge.z)
+   if(v>7.6&&v<14&&w<9)h=max(h,bridgeTop(v)-.1-1.5*max(0,9.4-v)-.8*max(0,w-bridge.half+.2))
+ }
  // The lane: smooth, banked in the bends, with a low lip of thrown earth.
  const {off,s,bend}=lapOf(x,z),d=abs(off)
  if(d<9){
@@ -200,8 +205,8 @@ export function plotStanding(ground){
 // The deck of the footbridge, in planks that follow its curve.
 const PLANKS=13
 export const bridgePlanks=Array.from({length:PLANKS},(_,i)=>{
- const reach=bridge.reach-.5,L=reach*2/PLANKS,v0=-reach+i*L,v1=v0+L,base=0,m=(v0+v1)/2
- return plank({x:bridge.x+sin(bridge.a)*m,z:bridge.z+cos(bridge.a)*m,w:bridge.half*2,d:L+.02,from:bridgeTop(v0)+base,to:bridgeTop(v1)+base,thick:.5,a:bridge.a})
+ const reach=bridge.reach-1.1,L=reach*2/PLANKS,v0=-reach+i*L,v1=v0+L,base=0,m=(v0+v1)/2
+ return plank({x:bridge.x+sin(bridge.a)*m,z:bridge.z+cos(bridge.a)*m,w:bridge.half*2-.3,d:L+.02,from:bridgeTop(v0)+base,to:bridgeTop(v1)+base,thick:.5,a:bridge.a})
 })
 // Upright walls: the fence between yard and garden, open at the gap, and the
 // glasshouse, open at both doors. {x0,x1,z0,z1,top}, for props.js.
