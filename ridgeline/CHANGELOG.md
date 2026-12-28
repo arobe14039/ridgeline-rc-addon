@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.225.0
+## 1.226.0
 
 **Red Rock Canyon Run, round 3.**
 
@@ -8,6 +8,12 @@
 - Three iron stamps slam down inside. Watch the red lamp, or be flattened.
 - The loose ore slows you down, so save a boost for it.
 
+
+## 1.225.0
+
+**Races: the controller kicks when something throws you into the air.**
+
+- Springs and spouts in the road that launch your car can now be felt on the controller, like every other hit.
 
 ## 1.224.0
 
