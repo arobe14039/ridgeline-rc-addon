@@ -1,0 +1,322 @@
+// The big moments of Red Rock Canyon Run, one function each: the leap between two
+// waterfalls, the steam train that runs over the road, the ropeway in the mine and
+// the slot canyon before Main Street. canyonscape.js puts them in place.
+import * as T from './node_modules/three/build/three.module.js'
+import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import {mergeGeometries,toCreasedNormals} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
+import {layout,mine,narrows,gate,railway,crossing} from './canyonprix.js'
+const {abs,min,max,sin,cos,PI,floor,round,hypot,atan2}=Math
+const {beside,level,near}=layout
+const clamp=(x,l=0,h=1)=>max(l,min(h,x)),ease=x=>clamp(x)**2*(3-2*clamp(x))
+const HIGH=64   // one picture of the rock, from bottom to top
+
+// Many small parts in one color each become one mesh that carries its colors.
+function bake(parts,{roughness=.5,metalness=.1}={}){
+ const list=parts.map(({geometry,material})=>{
+   const g=geometry.index?geometry.toNonIndexed():geometry;for(const name of Object.keys(g.attributes))if(name!=='position'&&name!=='normal')g.deleteAttribute(name)
+   const n=g.attributes.position.count,rgb=new Float32Array(n*3);for(let i=0;i<n;i++)material.color.toArray(rgb,i*3)
+   g.setAttribute('color',new T.BufferAttribute(rgb,3));return g
+ })
+ const o=new T.Mesh(mergeGeometries(list),new T.MeshStandardMaterial({vertexColors:true,roughness,metalness}));o.castShadow=o.receiveShadow=true;return o
+}
+// A span of rock from a to b, `rise` high in the middle, thinner there than at its feet.
+export function span(a,b,{rise,thick,deep=thick,round:bow=.6,seed=0,K=34,R=16}){
+ const pos=[],uv=[],idx=[],ux=b[0]-a[0],uz=b[2]-a[2],L=hypot(ux,uz),nx=-uz/L,nz=ux/L
+ for(let i=0;i<=K;i++){
+   const t=i/K,g=PI*t,x=a[0]+ux*(.5-.5*cos(g)),z=a[2]+uz*(.5-.5*cos(g)),y=a[1]+(b[1]-a[1])*t+rise*sin(g)**bow+.5*sin(t*9+seed)*sin(g)
+   const k=(1.35-.35*sin(g))*(1+.07*sin(i*1.9+seed)),ox=-cos(g),oy=sin(g)
+   for(let j=0;j<=R;j++){const w=j/R*2*PI,q=k*(1+.09*sin(w*3+i*.7)+.05*sin(w*5+seed)),u=cos(w)*q*thick,v=sin(w)*q*deep,Y=y+oy*u;pos.push(x+ux/L*ox*u+nx*v,Y,z+uz/L*ox*u+nz*v);uv.push((L*t+v)/70,Y/HIGH)}
+ }
+ for(let i=0;i<K;i++)for(let j=0;j<R;j++){const p=i*(R+1)+j;idx.push(p,p+1,p+R+2,p,p+R+2,p+R+1)}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);return toCreasedNormals(g,.55)
+}
+
+// ---- The leap: two waterfalls beside a hole in the rock ------------------------------------------
+export function twinFalls({kit,scene,terrain,mesa,stone,fall,spray,moving}){
+ const q=beside(gate.at),feet=[],{high,reach}=gate
+ for(const s of [-1,1]){
+   const c=beside(gate.at,s*reach),y=terrain(c.x,c.z)-3
+   kit.claim(c.x,c.z,10);feet.push([c.x,high-9,c.z])
+   kit.add(mesa(c.x,y,c.z,7.6,8,high-y-.8,{wild:.8,seed:4+s,K:46}),stone)
+   // Broken ledges on the outside, so that it grows out of the ground.
+   const e=beside(gate.at+3,s*(reach+9));kit.claim(e.x,e.z,6);kit.add(mesa(e.x,terrain(e.x,e.z)-2,e.z,6,5.4,high*.55,{wild:.8,seed:8+s,K:30}),stone)
+ }
+ kit.add(span(feet[0],feet[1],{rise:6.6,thick:2.7,deep:5,round:.34,seed:2}),stone)
+ // The water comes over the shoulder of each pillar and stands a little free of it.
+ const sheets=[],foot=[]
+ for(const s of [-1,1]){
+   const at=beside(gate.at-9.6,s*(reach-3.6));at.turn+=s*.42;const low=min(terrain(at.x,at.z),.9)-.3,H=high-1.6-low,g=new T.PlaneGeometry(9.6,H,12,20),p=g.attributes.position,uv=g.attributes.uv
+   for(let i=0;i<p.count;i++){const v=uv.getY(i),u=uv.getX(i)-.5;p.setXYZ(i,p.getX(i)*(1.16-.22*v),low+v*H,-2.6*v**5+.55*sin(u*9+s)*(1-.4*v)+.9*(1-v)**2);uv.setY(i,v*H/27)}
+   g.computeVertexNormals();g.rotateY(at.turn).translate(at.x,0,at.z);sheets.push(g);foot.push([at.x,low+.4,at.z,at.turn])
+   for(let i=0;i<7;i++){const u=(i-3)*1.9,x=at.x+cos(at.turn)*u+sin(at.turn)*(2+i%3*.6),z=at.z-sin(at.turn)*u+cos(at.turn)*(2+i%3*.6);kit.add(mesa(x,low-1.2,z,1.5+.4*(i%2),1.2,1.9+.7*(i*.618%1),{K:14,wild:.6,seed:i+s}),stone)}
+ }
+ const water=new T.Mesh(mergeGeometries(sheets),fall);water.castShadow=true;scene.add(water)
+ const mist=spray(64,{color:0xe9f7f1,opacity:.34})
+ moving.push((t,dt,px,pz)=>{
+   mist.mesh.visible=hypot(px-q.x,pz-q.z)<130;if(!mist.mesh.visible)return
+   mist.each((i,put)=>{const [x,y,z,a]=foot[i%2],f=(t*.42+i*.618)%1,u=((i*.377)%1-.5)*10,v=1+5*f;put(x+cos(a)*u+sin(a)*v,y+4.6*f*(1.3-f),z-sin(a)*u+cos(a)*v,2.2+4.2*f,(1-f)*min(1,f*6))})
+ })
+ return foot.map(([x,,z])=>({x,z,loop:'roll-water',rate:.72,reach:48,level:.55}))
+}
+
+// ---- The Canyon Express -------------------------------------------------------------------------
+export function express({kit,scene,terrain,timber,spray,moving}){
+ const {mat,add,rod,box,saw,many}=kit,line=railway.line,long=line.getLength(),P=new T.Vector3(),D=new T.Vector3(),o=new T.Object3D(),iron=mat(0x6a5a58,{roughness:.38,metalness:.6})
+ const at=(t,s=0,h=0)=>{line.getPointAt((t%1+1)%1,P);line.getTangentAt((t%1+1)%1,D);const k=hypot(D.x,D.z);return [P.x-D.z/k*s,P.y+h,P.z+D.x/k*s]}
+ // Rails, beams under them and sleepers.
+ const run=(s,h,r,m,sides)=>kit.put(new T.TubeGeometry(new T.CatmullRomCurve3(Array.from({length:120},(_,i)=>new T.Vector3(...at(i/120,s,h))),true),330,r,sides,true),m)
+ for(const s of [-1,1]){run(s*.9,.12,.12,iron,6);run(s*1.05,-.52,.36,timber[0],6)}
+ {
+   const ties=[],N=round(long/1.5),g=new T.BoxGeometry(3.3,.24,.72);saw(g,3.3,.24,.72)
+   for(let i=0;i<N;i++){const p=at(i/N);o.position.set(p[0],p[1]-.1,p[2]);o.rotation.set(0,atan2(D.x,D.z),0);o.updateMatrix();ties.push(o.matrix.clone())}
+   many(g,timber[2],ties,{cell:70})
+ }
+ // Bents down to the ground, and a truss where there is a road or a rock below.
+ {
+   const N=round(long/7.6),open=i=>{const p=at(i/N),s=near(p[0],p[2]);if(s&&(s.off>0?s.off-s.p.right:-s.off-s.p.left)<2.6)return true;return p[1]-terrain(p[0],p[2])<1.6||hypot(p[0]-railway.over[0],p[2]-railway.over[1])<railway.over[2]}
+   for(let i=0;i<N;i++){
+     const t=i/N
+     if(open(i)){
+       if(!railway.rock(at(t)))for(const s of [-1,1]){const a=at(t-.5/N,s*1.2,-.7),b=at(t+.5/N,s*1.2,-.7),c=at(t-.5/N,s*1.2,-2.7),d=at(t+.5/N,s*1.2,-2.7),m=at(t,s*1.2,-2.7);rod(timber[1],c,d,.26,.26,7);rod(timber[2],a,m,.17,.17,6);rod(timber[2],m,b,.17,.17,6);rod(timber[0],a,c,.2,.2,6)}
+       continue
+     }
+     const top=at(t),drop=top[1]-terrain(top[0],top[2]),wide=1.5+drop*.13,feet=[-1,1].map(s=>{const f=at(t,s*wide);return [f[0],terrain(f[0],f[2])-.7,f[2]]}),heads=[-1,1].map(s=>at(t,s*1.05,-.8))
+     for(const k of [0,1])rod(timber[k*2],feet[k],heads[k],.4,.32,8)
+     const cap=[at(t,-1.7,-.95),at(t,1.7,-.95)];rod(timber[1],...cap,.34,.34,8)
+     const mix=(k,u)=>feet[k].map((v,j)=>v+(heads[k][j]-v)*u),floors=max(1,round(drop/6.5))
+     for(let f=0;f<floors;f++){const u=(f+.12)/floors,v=(f+.95)/floors;rod(timber[1],mix(0,u),mix(1,v),.16,.16,6);rod(timber[1],mix(1,u),mix(0,v),.16,.16,6);rod(timber[0],mix(0,v),mix(1,v),.22,.22,6)}
+     // Long braces from one bent to the next.
+     if(i%2&&!open((i+1)%N)){const n=at(t+1/N),low=(terrain(n[0],n[2])+n[1])/2;for(const s of [-1,1]){const p=at(t,s*1.05,-1);rod(timber[2],p,[n[0]+(p[0]-top[0])*1.3,low,n[2]+(p[2]-top[2])*1.3],.15,.15,6)}}
+   }
+ }
+ // ---- What runs on it. Everything points along +z.
+ const red=mat(0xb93a2a),green=mat(0x2c5c55),cream=mat(0xf0dfba),dark=mat(0x26232a),brass=mat(0xd9a441),steel=mat(0xa9a3a0),wood=mat(0x9a6636),roof=mat(0x3a4450),coal=mat(0x1b1a1f),glow=new T.MeshStandardMaterial({color:0xffc46a,emissive:0xffa94a,emissiveIntensity:1.7,roughness:.4})
+ const R=(w,h,d,r=.08)=>new RoundedBoxGeometry(w,h,d,2,r),C=(r,h,n=28,top=r)=>new T.CylinderGeometry(top,r,h,n),along=g=>g.rotateX(PI/2),turned=(pts,n=30)=>new T.LatheGeometry(pts.map(p=>new T.Vector2(...p)),n)
+ const wheels=[],make=draw=>{const lit=[],g=new T.Group(),shine=(geo,x,y,z)=>lit.push(geo.translate(x,y,z)),parts=kit.piece(()=>draw(shine));g.add(bake(parts,{roughness:.42,metalness:.18}));if(lit.length)g.add(new T.Mesh(mergeGeometries(lit.map(g=>{const n=g.index?g.toNonIndexed():g;n.deleteAttribute('uv');return n})),glow));scene.add(g);return g}
+ const engine=make(shine=>{
+   add(R(1.5,.34,7.6),dark,0,.98,-.1)
+   // Boiler with its bands, smokebox, front plate and lamp.
+   add(along(C(.98,4.5,36)),green,0,2.2,1);for(const z of [-.9,.15,1.2,2.25])add(along(C(1.02,.12,36)),brass,0,2.2,z)
+   add(along(C(1.04,1.1,36)),dark,0,2.2,3.3);add(along(turned([[0,.34],[.4,.3],[.86,.12],[.94,0],[.94,-.1]],32)),steel,0,2.2,3.88);add(along(C(.14,.3,14)),brass,0,2.2,4.2);add(new T.TorusGeometry(.42,.05,8,24),brass,0,2.2,4.12)
+   add(along(C(.42,.62,26)),brass,0,3.62,3.5);add(R(.5,.2,.5,.05),brass,0,3.2,3.5);shine(along(C(.27,.1,24)),0,3.62,3.83)
+   // Funnel, sand dome, bell and steam dome.
+   add(turned([[.3,0],[.3,1.1],[.4,1.3],[.74,1.9],[.78,2.05],[.62,2.1],[.5,1.7]],30),dark,0,3,2.75);add(new T.TorusGeometry(.75,.07,8,30).rotateX(PI/2),brass,0,5.02,2.75)
+   add(turned([[.5,0],[.5,.5],[.42,.78],[.2,.92],[0,.95]],26),brass,0,3.02,1.45);add(turned([[.56,0],[.54,.6],[.44,.92],[.2,1.08],[0,1.12]],26),red,0,3.02,-.45)
+   for(const s of [-1,1])add(C(.05,.9,8),brass,s*.34,3.5,.55);add(C(.05,.76,8).rotateZ(PI/2),brass,0,3.92,.55);add(turned([[0,.42],[.14,.4],[.2,.1],[.3,0],[.26,0]],20),brass,0,3.5,.55)
+   // Cab with a curved roof, windows and a floor.
+   for(const s of [-1,1]){add(R(.14,1.15,2.1,.05),red,s*1.16,1.9,-2.75);for(const z of [-1.8,-2.75,-3.7])add(R(.16,1.35,.2,.05),red,s*1.16,3.05,z);add(R(.18,.12,2.1,.04),brass,s*1.17,2.48,-2.75)}
+   add(R(2.3,2.6,.14,.05),red,0,2.55,-1.75);for(const s of [-1,1])shine(R(.5,.62,.06,.02),s*.66,3.05,-1.66)
+   {const g=C(1.72,3,40);g.rotateX(PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,max(p.getY(i),1.15)-1.15);g.computeVertexNormals();add(g,dark,0,3.68,-2.75)}
+   add(R(2.7,.12,3.1,.05),brass,0,3.68,-2.75);add(R(2.3,.16,2.2,.04),wood,0,1.28,-2.75)
+   // Cylinders, running boards, steps and the cowcatcher.
+   for(const s of [-1,1]){add(along(C(.42,1.25,24)),red,s*1.12,1.05,2.8);for(const z of [2.16,3.44])add(along(C(.46,.1,24)),brass,s*1.12,1.05,z);add(R(.34,.1,5.2,.04),wood,s*1.12,1.66,.8);add(new T.TubeGeometry(new T.CatmullRomCurve3([[s*1.02,2.55,-1.6],[s*1.1,2.6,1],[s*1.08,2.6,3.6]].map(p=>new T.Vector3(...p))),16,.045,6),brass,0,0,0)}
+   add(R(2.3,.34,.36,.07),red,0,1.05,3.98);for(let i=-4;i<=4;i++){const g=C(.075,1.5-.06*abs(i),6);g.rotateX(-.92+.05*abs(i));g.rotateY(i*.1);add(g,cream,i*.25,.62,4.62-.07*abs(i))}add(R(2.15,.12,.14,.04),cream,0,.2,5.02)
+ })
+ const tender=make(()=>{add(R(2.3,1.5,3.3,.14),green,0,1.95,0);add(R(2.42,.16,3.42,.05),brass,0,2.72,0);add(R(1.9,.3,3.5),dark,0,1,0);for(let i=0;i<26;i++)add(new T.IcosahedronGeometry(.34+.12*sin(i*3),0).rotateX(i).rotateY(i*2),coal,.78*sin(i*2.4),2.78+.4*cos(i*.8)**2,1.25*cos(i*2.4));for(const s of [-1,1])add(R(.06,.5,2.2,.02),cream,s*1.16,1.95,0)})
+ // Two coaches with lit windows and a wagon with barrels.
+ const coach=color=>make(shine=>{
+   add(R(1.8,.3,6),dark,0,1,0);add(R(2.44,1.05,5.7,.1),color,0,1.68,0);add(R(2.5,.14,5.8,.04),cream,0,2.24,0);add(R(2.44,.3,5.7,.08),color,0,3.42,0)
+   for(const s of [-1,1])for(let i=0;i<7;i++)add(R(.12,1.1,.24,.04),color,s*1.15,2.8,-2.7+i*.9)
+   shine(new T.BoxGeometry(2.1,.95,5.3),0,2.8,0);for(const s of [-1,1])for(let i=0;i<6;i++)add(R(.05,.05,.7,.01),cream,s*1.17,2.78,-2.25+i*.9)
+   {const g=C(1.62,6.5,40);g.rotateX(PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,max(p.getY(i),.92)*.8-.74);g.computeVertexNormals();add(g,roof,0,3.56,0)}
+   for(let i=0;i<3;i++)add(R(.5,.26,.7,.08),roof,0,4.14,-1.9+i*1.9);for(const e of [-1,1]){add(R(2.3,.12,.7,.04),wood,0,1.2,e*3.1);for(const s of [-1,1])add(C(.05,1.1,8),brass,s*1.05,1.8,e*3.4);add(C(.05,2.1,8).rotateZ(PI/2),brass,0,2.34,e*3.4)}
+ })
+ const flat=make(()=>{add(R(2.4,.3,5),wood,0,1.1,0);for(const s of [-1,1])for(let i=0;i<4;i++)add(R(.12,.9,.16,.03),dark,s*1.14,1.6,-2.1+i*1.4);for(const s of [-1,1])add(R(.1,.2,4.8,.03),wood,s*1.18,1.85,0)
+   for(let i=0;i<6;i++){const x=i%2?.55:-.55,z=-1.5+floor(i/2)*1.5;add(turned([[0,0],[.42,0],[.52,.4],[.54,.6],[.52,.8],[.42,1.2],[0,1.2]],22),i%3?wood:red,x,1.26,z);for(const y of [.22,.98])add(C(.49,.09,22),steel,x,1.26+y,z)}})
+ engine.name="express"
+ const cars=[engine,tender,coach(0xb93a2a?red:red),coach(mat(0xd99a35)),flat],back=[0,6.1,11.6,18.4,24.6]
+ // Spoked wheels: where they are along the train, how big, on which car.
+ const axles=[[0,-1.5,.95],[0,.6,.95],[0,2.3,.5],[0,3.4,.5],[1,-1,.5],[1,1,.5],...[2,3].flatMap(c=>[-2.2,-1.2,1.2,2.2].map(z=>[c,z,.48])),[4,-1.6,.48],[4,1.6,.48]]
+ const spokes=[new T.TorusGeometry(.88,.12,8,30),new T.CylinderGeometry(.2,.2,.3,14).rotateX(PI/2)].map(g=>g.toNonIndexed());for(let i=0;i<8;i++)spokes.push(new T.BoxGeometry(.09,.8,.1).translate(0,.45,0).rotateZ(i*PI/4).toNonIndexed())
+ const disc=new T.InstancedMesh(mergeGeometries(spokes).rotateY(PI/2),mat(0xa8362a,{roughness:.45,metalness:.2}),axles.length*2);disc.castShadow=true;disc.frustumCulled=false;scene.add(disc)
+ const rods=[-1,1].map(s=>{const m=new T.Mesh(R(.1,.16,2.5,.04),mat(0xb9b2a8,{roughness:.3,metalness:.6}));m.castShadow=true;engine.add(m);return {m,s}})
+ const smoke=spray(30,{color:0xfff3e4,opacity:.62}),turn=new T.Quaternion(),axis=new T.Vector3(1,0,0),M=new T.Matrix4(),v=new T.Vector3(),size=new T.Vector3(),SPEED=8.5,voice={x:0,z:0,sound:'train',rate:.8,reach:52,level:.5}
+ const pose=(t,dt,px=1e6,pz=0)=>{
+   const run=t*SPEED,spin=run/.95;[voice.x,,voice.z]=at((run+1)/long)
+   cars.forEach((g,i)=>{const u=(run-back[i])/long,a=at(u-2/long),b=at(u+2/long);g.position.set((a[0]+b[0])/2,(a[1]+b[1])/2+.2+.03*sin(t*9+i*2),(a[2]+b[2])/2);g.rotation.set(-atan2(b[1]-a[1],hypot(b[0]-a[0],b[2]-a[2])),atan2(b[0]-a[0],b[2]-a[2]),.012*sin(t*6+i),'YXZ');g.updateMatrixWorld()})
+   axles.forEach(([c,z,r],i)=>{for(const s of [-1,1]){turn.setFromAxisAngle(axis,run/r);M.compose(v.set(s*.86,r,z),turn,size.setScalar(r));M.premultiply(cars[c].matrixWorld);disc.setMatrixAt(i*2+(s>0),M)}})
+   disc.instanceMatrix.needsUpdate=true
+   for(const {m,s} of rods)m.position.set(s*1.08,.95+.42*sin(-spin+(s>0?PI/2:0)),-.45+.42*cos(-spin+(s>0?PI/2:0)))
+   smoke.each((i,put)=>{const age=(t*.5+i/30)%1,p=at((run+2.75-age*2*SPEED)/long);put(p[0]+.8*age*sin(i),p[1]+5.2+age*6.5,p[2]+.8*age*cos(i*2),1.5+4.6*age,(1-age)*min(1,age*9))})
+ }
+ pose(0);moving.push(pose);return [voice]
+}
+
+// ---- A ropeway that carries ore through the mine ---------------------------------------------------
+export function ropeway({kit,scene,timber,moving}){
+ const {mat,rod,box,add}=kit,d0=mine.from-5,d1=mine.to+5,points=[],steel=mat(0xa9a3a0,{roughness:.35,metalness:.5}),N=34
+ // Out over the left lane and back over the right one, narrow where it turns.
+ const lane=d=>{const t=min(ease((d-d0)/13),ease((d1-d)/13));return 2.1+5.9*t},spot=(d,s,h=9.4)=>{const v=beside(d,s);return new T.Vector3(v.x,v.p.lift+h,v.z)}
+ for(let i=0;i<=N;i++){const d=d0+(d1-d0)*i/N;points.push(spot(d,-lane(d)))}
+ for(const a of [.25,.5,.75])points.push(spot(d1+2.1*sin(a*PI),-2.1*cos(a*PI)))
+ for(let i=N;i>=0;i--){const d=d0+(d1-d0)*i/N;points.push(spot(d,lane(d)))}
+ for(const a of [.25,.5,.75])points.push(spot(d0-2.1*sin(a*PI),2.1*cos(a*PI)))
+ const rope=new T.CatmullRomCurve3(points,true),long=rope.getLength(),P=new T.Vector3(),D=new T.Vector3()
+ kit.put(new T.TubeGeometry(rope,260,.07,6,true),steel)
+ // Big wheels at both ends, under a frame that reaches out of the mouth.
+ const discs=[]
+ for(const [d,s] of [[d0,1],[d1,-1]]){
+   const c=beside(d),y=c.p.lift
+   for(const k of [-1,1]){const a=beside(d+s*5.4,k*3.2),b=beside(d-s*1.2,k*3.2);rod(timber[1],[a.x,y+10.6,a.z],[b.x,y+10.6,b.z],.34,.34,8)}
+   for(const e of [-.9,.9]){const a=beside(d+e,-3.7),b=beside(d+e,3.7);rod(timber[0],[a.x,y+10.3,a.z],[b.x,y+10.3,b.z],.26,.26,8)}
+   rod(steel,[c.x,y+10.6,c.z],[c.x,y+9,c.z],.16,.16,10)
+   const parts=[new T.TorusGeometry(2.05,.13,8,36),new T.CylinderGeometry(.34,.34,.4,16).rotateX(PI/2),...[0,1,2,3,4,5].map(i=>new T.BoxGeometry(.16,1.9,.12).translate(0,1.05,0).rotateZ(i*PI/3))].map(g=>g.toNonIndexed())
+   const o=new T.Mesh(mergeGeometries(parts).rotateX(PI/2),mat(0xd2492a,{roughness:.45}));o.position.set(c.x,y+9.4,c.z);o.castShadow=true;scene.add(o);discs.push(o)
+ }
+ // Tubs on hangers, heaped with ore that glows a little.
+ const COUNT=16,tub=(()=>{const parts=[],part=(g,c)=>{g=g.index?g.toNonIndexed():g;g.deleteAttribute('uv');const n=g.attributes.position.count,rgb=new Float32Array(n*3),k=new T.Color(c);for(let i=0;i<n;i++)k.toArray(rgb,i*3);g.setAttribute('color',new T.BufferAttribute(rgb,3));parts.push(g)}
+   const shell=new T.LatheGeometry([[.5,-.62],[.62,-.6],[.95,.42],[1.02,.46],[1.02,.56],[.9,.56],[.84,.3]].map(p=>new T.Vector2(...p)),22).scale(1,1,1.25);part(shell,'#2f7d7c')
+   for(const y of [-.3,.16])part(new T.CylinderGeometry(.86+y*.35,.85+y*.35,.09,22,1,true).scale(1,1,1.25),'#d9a441')
+   for(const s of [-1,1])part(new T.BoxGeometry(.12,1.75,.2).translate(s*1.06,1.1,0),'#4a4038');part(new T.BoxGeometry(2.24,.14,.22).translate(0,1.98,0),'#4a4038');part(new T.BoxGeometry(.14,.5,.18).translate(0,2.2,0),'#4a4038');part(new T.CylinderGeometry(.2,.2,.16,14).rotateZ(PI/2).translate(0,2.46,0),'#a9a3a0')
+   return mergeGeometries(parts)})()
+ const tubs=new T.InstancedMesh(tub,new T.MeshStandardMaterial({vertexColors:true,roughness:.5,side:T.DoubleSide}),COUNT);tubs.castShadow=true
+ const rocks=[];for(let i=0;i<9;i++)rocks.push(new T.IcosahedronGeometry(.36+.1*sin(i*3),0).rotateX(i).rotateZ(i*2).translate(.5*sin(i*2.4)*(i>5?.4:1),.42+(i>5?.34:0),.68*cos(i*2.4)*(i>5?.4:1)))
+ const ore=new T.InstancedMesh(mergeGeometries(rocks),mat(0xffffff,{roughness:.3,flatShading:true,emissive:0xffffff,emissiveIntensity:.0}),COUNT);ore.material.emissive.set(0x4a3a20);ore.material.emissiveIntensity=1
+ for(let i=0;i<COUNT;i++)ore.setColorAt(i,new T.Color(i%2?0x54e0d0:0xf0a83c))
+ scene.add(tubs,ore);for(const m of [tubs,ore])m.frustumCulled=false
+ const o=new T.Object3D(),mid=beside((d0+d1)/2);o.rotation.order='YXZ'
+ const pose=(t,dt,px=1e6,pz=0)=>{
+   const seen=px===1e6||hypot(px-mid.x,pz-mid.z)<120;tubs.visible=ore.visible=seen;if(!seen)return
+   for(let i=0;i<COUNT;i++){const u=((t*5.4/long+i/COUNT)%1+1)%1;rope.getPointAt(u,P);rope.getTangentAt(u,D);o.position.set(P.x,P.y-2.55,P.z);o.rotation.set(.05*sin(t*1.7+i*2),atan2(D.x,D.z),.07*sin(t*2.1+i*1.3));o.updateMatrix();tubs.setMatrixAt(i,o.matrix);ore.setMatrixAt(i,o.matrix)}
+   tubs.instanceMatrix.needsUpdate=ore.instanceMatrix.needsUpdate=true
+   for(const w of discs)w.rotation.y=-t*5.4/2.1
+ }
+ pose(0);moving.push(pose)
+}
+
+// ---- The slot canyon: tall walls, washed smooth, that lean over the road ------------------------------
+// How far the face of a wall stands out from the barrier at height y over the road.
+// Low down it follows the barrier closely, so what stops a car is what is seen.
+export const face=(d,y,side,high)=>{
+ const free=ease((y-1.5)/5),k=y/max(1,high)
+ return .16+.12*sin(d*.5+side)*ease(y/1.4)+free*(1.25*sin(d*.15+y*.4+side)+.75*sin(d*.29-y*.27+2)+.4)-(side>0?3.4:1)*ease((k-.35)/.65)
+}
+export function slot({kit,scene,terrain,mesa}){
+ const {mat,paint,rand,add,rod,box}=kit,{from,to}=narrows
+ // Long flowing layers, from wine red over orange to pale rose, as wide as they are readable.
+ const swirl=paint(1024,1024,(c,w,h)=>{
+   const tones=['#8e3a2c','#b4512f','#d9753c','#efa05c','#f6c08a','#e2824a','#c05a35','#9c4231','#cf6a3c','#f0ad72','#d9753c','#a8472e'],n=tones.length
+   const wave=(x,i)=>30*sin(x/w*2*PI+i*.8)+16*sin(x/w*4*PI+i*1.7)
+   for(let i=-2;i<=n+2;i++){c.fillStyle=tones[(i+n)%n];c.beginPath();for(let x=0;x<=w;x+=16)c.lineTo(x,i*h/n+wave(x,((i%n)+n)%n));for(let x=w;x>=0;x-=16)c.lineTo(x,(i+1)*h/n+wave(x,(((i+1)%n)+n)%n)+2);c.fill()}
+   for(let i=0;i<n*3;i++){const y=i*h/n/3,k=(i/3)%n;c.strokeStyle=i%3?'#ffe0b430':'#5a1c1830';c.lineWidth=i%3?5:12;for(const Y of [y-h,y,y+h]){c.beginPath();for(let x=-8;x<=w+8;x+=16)c.lineTo(x,Y+wave(x,k));c.stroke()}}
+ })
+ const rock=mat(0xffffff,{map:swirl,roughness:.82,side:T.DoubleSide,emissive:0xffa070,emissiveMap:swirl,emissiveIntensity:.2})
+ const tall=(d,s)=>{const e=ease((d-from)/13)*ease((to-d)/13);return s>0?.4+e*(15.5+2.6*sin(d*.11)+1.4*sin(d*.23)):.4+e*(4.4+1.1*sin(d*.2+1))}
+ const edge=p=>s=>s>0?p.right:p.left
+ for(const s of [-1,1]){
+   const pos=[],uv=[],idx=[],ROWS=15,BACK=s>0?5:3,W=ROWS+1+BACK;let n=0
+   for(let d=from;d<=to+.01;d+=1.4,n++){
+     const {p}=beside(d),wall=edge(p)(s),H=tall(d,s),foot=level(p,s*wall)-.35,thick=(s>0?7.5:4.6)*min(1,H/4)
+     for(let r=0;r<W;r++){
+       let o,y
+       if(r<=ROWS){y=H*(r/ROWS)**1.15;o=wall+face(d,y,s,H)}
+       else{const k=(r-ROWS)/BACK,top=wall+face(d,H,s,H);o=top+thick*k**.8;const q=beside(d,s*o);y=k<.6?H+.35*sin(k*5):(H+.2)*(1-ease((k-.6)/.4))+ease((k-.6)/.4)*(terrain(q.x,q.z)-foot-1.5)}
+       const q=beside(d,s*o);pos.push(q.x,foot+y,q.z);uv.push(d/52+(r>ROWS?(r-ROWS)*.05:0),(foot+y)/23+.05*sin(d*.09+s))
+     }
+   }
+   for(let i=0;i+1<n;i++)for(let r=0;r+1<W;r++){const a=i*W+r,t=[a,a+1,a+W+1,a,a+W+1,a+W];idx.push(...s>0?t:[t[0],t[2],t[1],t[3],t[5],t[4]])}
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();kit.show(g,rock,{cast:true})
+ }
+ // A tower inside each bend, and bridges of rock from it to the wall.
+ const bridges=[]
+ for(const [d,o,r,h] of narrows.towers){
+   const v=beside(d,-o),y=terrain(v.x,v.z)-1.5,S=40,V=16,g=new T.CylinderGeometry(1,1,1,S,V,false),P=g.attributes.position,uv=g.attributes.uv
+   for(let i=0;i<P.count;i++){const k=P.getY(i)+.5,a=atan2(P.getZ(i),P.getX(i)),q=hypot(P.getX(i),P.getZ(i)),R=r*q*(1.12-.34*k+.1*sin(k*9+a)+.13*sin(a*3+k*5)+.05*sin(a*5-k*8));P.setXYZ(i,cos(a)*R,k*h+(1-q)*.8*(k>.5?1:-1),sin(a)*R);uv.setXY(i,a/6.283*.6,(k*h+y)/23)}
+   g.computeVertexNormals();add(g,rock,v.x,y,v.z);kit.claim(v.x,v.z,r+1)
+   const w=beside(d+3),e=beside(d+3,w.p.right+4),H=tall(d+3,1);bridges.push([[v.x,y+h*.66,v.z],[e.x,level(w.p,w.p.right)+H*.45,e.z]])
+ }
+ bridges.forEach(([a,b],i)=>add(span(a,b,{rise:3.4,thick:1.5,deep:2.2,seed:i*3,K:26,R:14}),rock))
+ // Arrow boards on the wall, where the usual ones would be inside the rock.
+ const sign=paint(256,256,(c,w,h)=>{c.fillStyle='#f4b92e';c.fillRect(0,0,w,h);c.fillStyle='#1f2224';c.translate(w,0);c.scale(-1,1);for(const x of [10,120]){c.beginPath();c.moveTo(x,20);c.lineTo(x+54,20);c.lineTo(x+116,128);c.lineTo(x+54,236);c.lineTo(x,236);c.lineTo(x+62,128);c.fill()}}),front=mat(0xffffff,{map:sign,roughness:.6}),backing=kit.wooden(0x74492a)
+ for(const d of narrows.arrows){
+   const {p}=beside(d),y=3.3,o=p.right+min(face(d,y-1.3,1,tall(d,1)),face(d,y+1.3,1,tall(d,1)))-.55,q=beside(d,o),Y=level(p,p.right)+y,a=q.turn-PI/2+.5
+   box(backing,q.x,Y,q.z,2.9,2.9,.2,.05,0,a);add(new T.PlaneGeometry(2.7,2.7),front,q.x+sin(a)*.12,Y,q.z+cos(a)*.12,0,a)
+   for(const u of [-1,1])rod(backing,[q.x+cos(a)*u,Y,q.z-sin(a)*u],[q.x+cos(a)*u-sin(q.turn-PI/2)*2.4,Y,q.z-sin(a)*u-cos(q.turn-PI/2)*2.4],.12,.12,6)
+ }
+}
+
+// ---- What moves on the road, see hazards.js --------------------------------------------------------
+// Where the ore train crosses: two rocks with timbered mouths, rails in the road, lamps.
+export function levelCrossing({kit,terrain,mesa,stone,timber,moving}){
+ const {mat,rod,box,add,road}=kit,d=crossing.at,c=beside(d),steel=mat(0xa9a3a0,{roughness:.35,metalness:.6}),dark=mat(0x150d10,{roughness:1}),red=mat(0x5a0f0a,{emissive:0xff2a12,emissiveIntensity:.05,roughness:.3}),blue=red.clone(),cream=mat(0xf0dfba,{roughness:.6})
+ const wall=s=>s>0?c.p.right:c.p.left,at=(o,along,h=0)=>{const v=beside(d+along,o);return [v.x,road(v.p,o)+h,v.z]}
+ kit.show(kit.strip(d-1.7,d+1.7,18,(p,t)=>{const o=-p.left-.4+t*(p.left+p.right+.8);return [o,road(p,o,.05)]},(o,d,t)=>[.03+(d%3)/24,o/24]),timber[1],{cut:false})
+ for(const k of [-.9,.9]){let last=null;for(let o=-wall(-1)-.8;o<=wall(1)+.8;o+=1.2){const p=at(max(-wall(-1),min(wall(1),o)),k,.03),q=beside(d+k,o);p[0]=q.x;p[2]=q.z;if(last)rod(steel,last,p,.1,.1,6);last=p}}
+ for(const s of [-1,1]){
+   const w=wall(s),q=beside(d,s*(w+.9)),y=level(c.p,s*w),a=q.turn-s*PI/2,face=[-sin(a),-cos(a)],B=(m,u,h,f,W,H,D,r=.08)=>box(m,q.x+cos(a)*u+sin(a)*f,y+h,q.z-sin(a)*u+cos(a)*f,W,H,D,r,0,a)
+   // `f` counts out of the rock towards the road.
+   const m=beside(d,s*(w+9.4)),foot=terrain(m.x,m.z)-1.5;kit.claim(m.x,m.z,8);add(mesa(m.x,foot,m.z,7.4,7.4,y-foot+9.5,{wild:.7,seed:s+3,K:34}),stone)
+   B(dark,0,1.7,-.5,3.3,3.6,.6,0);for(const u of [-1,1])B(timber[0],u*1.95,1.9,0,.7,4.5,1.1);B(timber[1],0,4.1,.05,5.6,.8,1.3);B(stone,0,3,-2.2,6.4,7.6,3,.5)
+   // Crossed boards and two lamps that take turns.
+   for(const e of [-1,1]){
+     const v=beside(d-e*4.6,s*(w+1.7)),g=terrain(v.x,v.z)-.4,b=v.turn+(e>0?0:PI),top=level(v.p,s*w)
+     rod(cream,[v.x,g,v.z],[v.x,top+5.4,v.z],.16,.14,10);const f=(u,h,o)=>[v.x+cos(b)*u+sin(b)*o,top+h,v.z-sin(b)*u+cos(b)*o]
+     for(const k of [-1,1])box(cream,...f(0,4.7,.2+.06*k),3.1,.5,.09,.03,0,b,k*.62)
+     box(dark,...f(0,3.2,.16),2.1,.24,.16,.05,0,b);for(const k of [-1,1]){add(new T.CylinderGeometry(.5,.5,.12,20).rotateX(PI/2),dark,...f(k*.8,3.2,.24),0,b);add(new T.SphereGeometry(.34,16,10).scale(1,1,.5),k>0?red:blue,...f(k*.8,3.2,.32),0,b)}
+   }
+ }
+ moving.push(t=>{const on=performance.now()-crossing.seen<250,k=Math.floor(t*3.2)%2;red.emissiveIntensity=on&&k?2.6:.05;blue.emissiveIntensity=on&&!k?2.6:.05})
+}
+// A small locomotive and four tubs of ore, built facing -z.
+export const oreCart=kit=>parent=>{
+ const {mat,add}=kit,o=new T.Group(),R=(w,h,d,r=.08)=>new RoundedBoxGeometry(w,h,d,2,r),iron=mat(0x3a3438),brass=mat(0xd9a441),steel=mat(0xb9b2a8),glow=new T.MeshStandardMaterial({color:0xffe2a0,emissive:0xffc262,emissiveIntensity:2.2})
+ const cars=[-7.2,-3.6,0,3.6,7.2].map((z,i)=>{
+   const g=new T.Group(),wheels=()=>{add(R(1.3,.26,2.9),iron,0,.58,0);for(const s of [-1,1])for(const k of [-.85,.85]){add(new T.CylinderGeometry(.44,.44,.16,20).rotateZ(PI/2),iron,s*.9,.46,k);add(new T.CylinderGeometry(.17,.17,.24,12).rotateZ(PI/2),brass,s*.93,.46,k)}for(const k of [-1,1])add(R(.3,.2,.5),steel,0,.6,k*1.6)}
+   g.add(bake(kit.piece(()=>{
+     wheels()
+     if(!i){
+       const red=mat(0xb93a2a);add(R(1.9,1.2,2.9,.2),red,0,1.35,0);add(R(1.7,.2,2.7,.06),brass,0,1.98,0);add(R(1.5,1,1.1,.14),red,0,2.5,.7);add(R(1.8,.16,1.5,.06),iron,0,3.08,.7);add(R(1.1,.5,.06,.02),iron,0,2.58,.13)
+       add(new T.CylinderGeometry(.36,.3,.34,20).rotateX(PI/2),brass,0,1.55,-1.52);for(const s of [-1,1])add(R(.06,.16,2.4,.02),brass,s*.97,1.3,0);add(new T.CylinderGeometry(.1,.1,.5,10),iron,0,2.3,-.7);add(new T.SphereGeometry(.26,16,8,0,7,0,PI/2),brass,0,2.5,-.7)
+       for(let k=-3;k<=3;k++)add(R(.16,.34,.1,.02).rotateZ(.5),k%2?iron:brass,k*.26,.86,-1.5)
+     }else{
+       const skin=mat(i%2?0x2f7d7c:0xd9943a),g=new T.CylinderGeometry(1.44,.98,1.5,4,1).rotateY(PI/4).scale(1,1,1.28).toNonIndexed();g.computeVertexNormals();add(g,skin,0,1.5,0)
+       for(const s of [-1,1]){add(R(.16,.2,2.72,.05),iron,s*1.02,2.26,0);add(R(2.2,.2,.16,.05),iron,0,2.26,s*1.3);for(const k of [-.6,.6])add(R(.1,1.45,.2,.03).rotateZ(-s*.2),iron,s*.9,1.5,k)}
+       for(let j=0;j<11;j++){const r=new T.IcosahedronGeometry(.38+.13*sin(j*3+i),0).rotateX(j*2).rotateY(j);add(r,mat(i%2?(j%3?0xf0a83c:0xffd072):(j%3?0x54d8cc:0xa8f0e4)),.62*sin(j*2.4),2.32+(j>7?.4:0)+.1*cos(j),.95*cos(j*2.4)*(j>7?.4:1))}
+     }
+   }),{roughness:.45,metalness:.12}))
+   if(!i){const l=new T.Mesh(new T.SphereGeometry(.29,16,10).scale(1,1,.4),glow);l.position.set(0,1.55,-1.7);g.add(l)}
+   g.position.z=z;o.add(g);return g
+ })
+ parent.add(o)
+ return Object.assign(o,{go(t,side,pace,at){
+   crossing.seen=performance.now()
+   // They come out of the rock on one side and go into the one on the other.
+   const way=Math.sign(at.across||1)
+   cars.forEach((g,i)=>{const s=at.side-way*g.position.z;g.visible=s>-at.p.left-1.1&&s<at.p.right+1.1;g.position.y=.03*sin(t*17+i*2);g.rotation.z=.015*sin(t*13+i)})
+ }})
+}
+// A geyser in the road. Its mouth boils before it goes off, and whoever is over it flies.
+export function geyser({kit,scene,spray}){
+ const {mat,paint}=kit
+ const pool=paint(256,256,(c,w)=>{c.clearRect(0,0,w,w);for(const [r,color] of [[126,'#e08a4a'],[108,'#f0c463'],[90,'#fff1d2'],[70,'#7fd6c4'],[52,'#2fa9b4'],[30,'#17627c']]){c.fillStyle=color;c.beginPath();for(let a=0;a<6.3;a+=.12)c.lineTo(128+cos(a)*r*(1+.05*sin(a*5+r)),128+sin(a)*r*(1+.05*sin(a*5+r)));c.fill()}})
+ const jet=paint(256,512,(c,w,h)=>{c.fillStyle='#bfeeea';c.fillRect(0,0,w,h);for(let i=0;i<60;i++){const x=(i*.618%1)*w,y=(i*.377%1)*h,l=90+i%7*34;c.lineCap='round';c.lineWidth=5+i%5*3;c.strokeStyle=['#ffffff','#e2faf5','#8fd8d6'][i%3];for(const Y of [y-h,y,y+h])for(const X of [x-w,x,x+w]){c.beginPath();c.moveTo(X,Y);c.lineTo(X+6*sin(i),Y+l);c.stroke()}}})
+ const flat=mat(0xffffff,{map:pool,transparent:true,depthWrite:false,roughness:.35,emissive:0x9fe8dc,emissiveIntensity:0,polygonOffset:true,polygonOffsetFactor:-2})
+ // A rope of water: wavy all round, with thick and thin places on the way up.
+ const shape=new T.LatheGeometry([[.92,0],[.68,.05],[.56,.14],[.52,.28],[.58,.42],[.54,.56],[.62,.7],[.68,.82],[.84,.92],[.9,1]].map(p=>new T.Vector2(...p)),28),S=shape.attributes.position
+ for(let i=0;i<S.count;i++){const x=S.getX(i),y=S.getY(i),z=S.getZ(i),a=Math.atan2(z,x),k=1+.1*sin(a*3+y*9)+.07*sin(a*5-y*14);S.setXYZ(i,x*k,y,z*k)}
+ shape.computeVertexNormals()
+ const water=mat(0xffffff,{map:jet,roughness:.3,side:T.DoubleSide,emissive:0xbff2ea,emissiveIntensity:.25}),foam=mat(0xffffff,{roughness:.55,emissive:0xbfeee8,emissiveIntensity:.3}),drop=new T.IcosahedronGeometry(1,2),M=new T.Matrix4()
+ // Foam: a cloud on top, a collar round the foot, and drops that fall back.
+ const TOP=16,FOOT=9,FALL=15,white=new T.Color(0xffffff),aqua=new T.Color(0xa6e6e0),
+ dome=new T.SphereGeometry(1,20,10,0,7,0,PI/2)
+ return parent=>{
+   const o=new T.Group(),ring=new T.Mesh(new T.PlaneGeometry(6,6).rotateX(-PI/2),flat.clone()),column=new T.Mesh(shape,water),bulge=new T.Mesh(dome,water),mist=spray(26,{color:0xf4fcf8,opacity:.6}),blobs=new T.InstancedMesh(drop,foam,TOP+FOOT+FALL),seed=parent.children.length*.37
+   for(let i=0;i<blobs.count;i++)blobs.setColorAt(i,i%3?white:aqua);blobs.frustumCulled=false;blobs.castShadow=true
+   ring.position.y=.07;ring.renderOrder=2;column.castShadow=true;o.add(ring,column,bulge,blobs,mist.mesh);parent.add(o)
+   return Object.assign(o,{go(t,side,pace,at){
+     const up=at.here?ease(at.burst/.14)*ease((1-at.burst)/.3):0,boil=at.here?0:at.warn
+     const high=6.6*up,wide=.7+.3*up
+     column.visible=blobs.visible=up>.01;column.scale.set(wide,high+.01,wide);column.rotation.y=t*1.1;jet.offset.y=-t*2.6
+     if(up>.01){
+       const blob=(i,x,y,z,r,tall=1)=>blobs.setMatrixAt(i,M.makeScale(r,r*tall,r).setPosition(x,y,z))
+       for(let i=0;i<TOP;i++){const out=1.45*Math.sqrt(i/TOP),a=i*2.4+t*.5,beat=.5+.5*sin(t*11+i*1.9);blob(i,cos(a)*out*wide,high+(.95-.75*out*out*.5+.3*beat)*up,sin(a)*out*wide,(.78-.2*out+.16*beat)*(.35+.65*up))}
+       for(let i=0;i<FOOT;i++){const a=i*2*PI/FOOT-t*.7,beat=.5+.5*sin(t*13+i*2.3);blob(TOP+i,cos(a)*1.05,.12+.12*beat,sin(a)*1.05,(.3+.2*beat)*(.4+.6*up),.8)}
+       for(let i=0;i<FALL;i++){const f=(t*.95+i*.618)%1,a=i*2.4,out=1+2.3*f;blob(TOP+FOOT+i,cos(a)*out,Math.max(.05,high*(1+.62*f-1.62*f*f)),sin(a)*out,(.07+.09*(i*.377%1))*Math.min(1,f*6),1.15)}
+       blobs.instanceMatrix.needsUpdate=true
+     }
+     bulge.visible=boil>.02;bulge.scale.set(.9*boil+.3,(.28+.12*sin(t*31))*boil+.02,.9*boil+.3)
+     ring.material.emissiveIntensity=.55*boil*(.6+.4*sin(t*22))+.3*up
+     mist.each((i,put)=>{const f=(t*(at.here?1.5:.8)+i/26+seed)%1,a=i*2.4;if(at.here)put(cos(a)*(.4+3.4*f*f),6.6*up*(.35+.75*f*(1.7-f)),sin(a)*(.4+3.4*f*f),1.4+3*f,up*(1-f)*min(1,f*6));else put(cos(a)*1.2*f,.2+(1.4+2.4*boil)*f,sin(a)*1.2*f,.7+1.4*f,(.16+.6*boil)*(1-f)*min(1,f*5))})
+   }})
+ }
+}
