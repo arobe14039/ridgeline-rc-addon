@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.235.0
+
+- Things that move when you hit them now have the solid shape you see, in the Playroom and the Backyard. The spinosaurus, shark, gloves, tape measure, trowels, clamp, branches, toy bus, crayons, checkers pieces and more used to be simple boxes, up to 1.7 units too large or too small.
+
 ## 1.234.0
 
 **Race items hit the moment they touch you**
