@@ -10,6 +10,7 @@ import {solidParts} from './scan-parts.mjs'
 const app=new URL('../ridgeline/app/',import.meta.url),three=new URL('node_modules/three/build/three.module.js',app).href
 registerHooks({resolve:(name,context,next)=>name==='three'?{url:three,shortCircuit:true}:next(name,context)})
 const T=await import(three),{scenery,solidKey,yardSites}=await import(new URL('yard.js',app)),{yardShapes}=await import(new URL('yardsolids.js',app))
+const {gardenNames,gardenShape}=await import(new URL('gardenkit.js',app))
 const only=process.argv.slice(2),wanted=key=>!only.length||only.includes(key.split('@')[0]),shapes={}
 // How high a vehicle on the ground reaches: exact below, coarse above.
 const HEAD=3
@@ -28,7 +29,8 @@ for(const [key,o] of seen){
  if(!wanted(key)){shapes[key]=yardShapes[key];continue}
  const turn=new T.Matrix4().makeRotationFromEuler(new T.Euler(o.rx??0,0,o.rz??0,'YXZ')),v=new T.Vector3(),positions=[],index=[],under=(o.sink??.04)/o.s
  // Leaves give way; the pot does not.
- for(const p of solidParts(buffer,o.scan)){
+ const parts=gardenNames.includes(o.scan)?[{positions:gardenShape(o.scan).attributes.position.array,index:gardenShape(o.scan).index.array}]:solidParts(buffer,o.scan)
+ for(const p of parts){
    if(p.cut&&/plant|ivy/.test(o.scan))continue
    const first=positions.length/3
    for(let i=0;i<p.positions.length;i+=3){v.set(p.positions[i],p.positions[i+1],p.positions[i+2]).applyMatrix4(turn);positions.push(v.x,v.y-under,v.z)}

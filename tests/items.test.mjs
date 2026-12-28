@@ -1,5 +1,5 @@
 import test from 'node:test'
-import {HAZARDS,hazards,hazardAt} from '../ridgeline/app/hazards.js'
+import {HAZARDS,hazards,hazardAt,nearest,MOVES} from '../ridgeline/app/hazards.js'
 import assert from 'node:assert/strict'
 import {createItems,draw,boxes,cogs,ITEMS,KINDS,OPEN,RETURN,COGS,THROW,safeZone,ALONE,alone} from '../ridgeline/app/items.js'
 import {createEffects,tumble,LAST} from '../ridgeline/app/effects.js'
@@ -251,13 +251,36 @@ for(const [course,list] of hazards.entries())if(list)test('what crosses '+tracks
    for(const h of list){
      const at=hazardAt(h,t,{})
      assert.ok(Math.abs(at.y-layout.ground(at.x,at.z))<(at.up?9:.6),h.kind+' stands on the road')
-     if(h.kind!=='tumbleweed')assert.ok(at.side>-h.p.left&&at.side<h.p.right)
+     if(at.here&&!['blow','pass'].includes(h.move))assert.ok(at.side>-h.p.left&&at.side<h.p.right)
      // A car's width and more is open on one side, always.
+     // A train closes the road, so it has to leave gaps in time instead.
+     if(h.long){let open=0;for(let u=0;u<1;u+=.02)if(!hazardAt(h,t+u*h.every,{}).here)open++;assert.ok(open>=18,h.kind+' leaves no gap');continue}
      n++;if(!at.here||at.side-h.radius+h.p.half>2.6||h.p.half-at.side-h.radius>2.6)free++
    }
    last=t
  }
  assert.equal(free,n)
+})
+test('hazards move in every way, and the length of a train counts',()=>{
+ const {layout}=tracks[5],p=layout.path[60],base={id:0,kind:'x',radius:1,long:0,high:1.5,every:10,from:0,p,level:layout.level,path:layout.path,length:layout.length}
+ const seen=(move,more={})=>{const h={...base,move,...more};return Array.from({length:201},(_,i)=>({...hazardAt(h,i*.05,{})}))}
+ assert.deepEqual(Object.keys(MOVES),['cross','blow','pass','along','swing','burst'])
+ // Where it says it goes is where it is a moment later.
+ for(const [move,more] of [['cross'],['pass',{way:-1,long:5}],['along',{run:50}],['along',{run:-60,once:true}],['swing',{rope:10,wide:7}]]){
+   const list=seen(move,more)
+   for(let i=0;i<199;i++){const a=list[i],b=list[i+1];if(!a.here||!b.here||a.pace<1)continue
+     const gone=Math.hypot(b.x-a.x,b.z-a.z);assert.ok(Math.abs(gone-a.pace*.05)<.12,move+' '+gone+' '+a.pace*.05)
+     assert.ok(((b.x-a.x)*a.dx+(b.z-a.z)*a.dz)/gone>.9,move+' faces its way')}
+ }
+ const burst=seen('burst',{warn:1,last:1.5})
+ assert.ok(Math.abs(burst.filter(a=>a.here).length-30.5)<1);assert.ok(burst[160].warn>0&&!burst[160].here);assert.equal(burst[100].warn,0)
+ const h={...base,move:'pass',long:6},at=hazardAt(h,2.5,{}),q=nearest(h,at,at.x+at.dx*5,at.z+at.dz*5)
+ assert.ok(Math.hypot(q.x-at.x-at.dx*5,q.z-at.z-at.dz*5)<1e-6);assert.ok(Math.abs(Math.hypot(nearest(h,at,at.x+at.dx*50,at.z+at.dz*50).x-at.x,nearest(h,at,at.x+at.dx*50,at.z+at.dz*50).z-at.z)-6)<1e-6)
+})
+test('a throw into the air goes up once, high enough for a stunt and not over the barriers',()=>{
+ const fx=createEffects(),sim={v:{x:0,y:0,z:-15}}
+ fx.set({launch:1300});fx.before(sim);const up=sim.v.y;assert.ok(up**2/19.62>2.4&&up**2/19.62<3.2)
+ sim.v.y=2;fx.set({launch:1200});fx.before(sim);assert.equal(sim.v.y,2);assert.equal(fx.lost,false)
 })
 test('an orange spins whoever it meets, bubble wrap takes it, and without items there is none',()=>{
  const course=hazards.findIndex(h=>h?.[0].kind==='orange'),h=hazards[course][0],t=road(2,{course});t.put(0,20);t.put(1,30);t.step()
