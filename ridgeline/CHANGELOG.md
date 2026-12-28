@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.237.0
+
+**Races: Hard computer drivers ride the dirt bike better.**
+
+- They look further ahead on the KDX and run wide less often after a jump.
+
 ## 1.236.0
 
 **The Playroom's toy car track: walls that work from both sides, and gates**
