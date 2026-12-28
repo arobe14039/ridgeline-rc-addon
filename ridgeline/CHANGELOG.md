@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.139.0
+
+**Big leaps are worth taking.**
+
+- In races, a car that lands on its wheels keeps its speed. Before, the big leaps on the race tracks could cost half of it.
+- The Pillow Leap in the Playroom, the River Leap in Red Rock and the Mound in the Backyard come down on longer slopes.
+- Toybox Grand Prix: a jack-in-the-box, a crane built of bricks and a carousel of toys stand outside the wide bends.
+
 ## 1.138.0
 
 **Landmarks on Red Rock Pass.**

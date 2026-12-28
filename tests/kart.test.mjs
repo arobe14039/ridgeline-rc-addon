@@ -103,3 +103,11 @@ test('boost pads lie on the road, clear of stunts',()=>{
    const t=new Tracker(tracks[course]);t.find({x:p.x,z:p.z,y:p.y??0});assert.ok(t.off<(tracks[course].layout?tracks[course].path[t.at].half-1:2.5),tracks[course].name);if(course!==2)assert.ok(!safeZone(course,p.d))
  }
 })
+for(const index of wheeled)test('the '+vehicles[index].id+' keeps its speed over a big drop',()=>{
+ const t=drive(index);t.run(6);t.sim.p.y+=9;t.run(1.2);const before=t.speed()
+ let least=before;for(let i=0;i<20;i++){t.run(.05);if(t.sim.wheels.some(w=>w.load>0))least=Math.min(least,t.speed())}
+ assert.ok(t.speed()>before*.88,`${before} to ${t.speed()}`);assert.ok(least>before*.5,`down to ${least}`)
+})
+test('hitting the brake on landing still brakes',()=>{
+ const t=drive(3);t.run(6);t.sim.p.y+=9;t.run(1.2);const before=t.speed();t.run(1.2,{gas:-1});assert.ok(t.speed()<before*.7)
+})
