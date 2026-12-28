@@ -5,6 +5,7 @@ import {playHeight,playItems,playSlabs,offRoom} from './playroom.js'
 import {yardHeight} from './yard.js'
 import {vehicles as fleet} from './models.js'
 import {tune,pullOf} from './tuning.js'
+import {outline} from './props.js'
 import {createHoist,swing,carry} from './hoist.js'
 const {min,max,hypot,sin,cos,abs}=Math
 const clamp=(n,a,b)=>min(b,max(a,n))
@@ -26,6 +27,8 @@ const hoist=s=>s?.state?.[18]===2
 // Neither the helicopter nor the plane is towed, lifted or pushes props.
 // Height of the contact box center above the chassis origin.
 const lift=vehicle=>vehicle===3||vehicle===6?.13:vehicle===7?.2:vehicle===9?.06:.28
+// Half the height of that box.
+const tall=vehicle=>vehicle===3?.29:vehicle===6?.3:vehicle===7?.4:vehicle===9?.5:vehicle===4?.47:.49
 const airborne=s=>hoist(s)||fleet[s?.state?.[18]]?.body==='plane'
 const parked=s=>!s?.state||s.state[46]||Date.now()-s.lastUpdate>1500
 // Resting places of light course objects, reported by the driver who hit them.
@@ -100,12 +103,9 @@ async function kitchenWorld(course=1){
      const a=s.state
      let b=cars.get(s)
      if(!b){
-       if(a[18]===3)tmp.Set(.61,.29,1.17)
-       else if(a[18]===4)tmp.Set(.731,.47,1.529)
-       else if(a[18]===6)tmp.Set(.61,.3,1.55)
-       else if(a[18]===7)tmp.Set(.68,.4,1.66)
-       else if(a[18]===9)tmp.Set(.18,.5,.98)
-       else tmp.Set(.88,.49,1.56)
+       // As wide and as long as the vehicle that the drivers see.
+       const {w,front,rear}=outline(fleet[a[18]])
+       tmp.Set(w,tall(a[18]),(front+rear)/2)
        b=create(new J.BoxShape(tmp,.09),a[1],a[7]+lift(a[18]),a[2],J.EMotionType_Kinematic)
        cars.set(s,b);shapes.set(s,a[18])
      }
