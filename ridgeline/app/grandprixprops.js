@@ -208,7 +208,8 @@ export function tunnel({sets,mat,add,box,paint,claim,shade,scene,wood}){
 // ---- The hob: a gas ring in the bend, and jets round the outside ------------------------------------------
 export function hob({put,mat,add,box,cylinder,claim,scene,time,sets,shade,iron},moving){
  const x=-17,z=-38,black=mat(0x0c0e10,{metalness:.1,roughness:.12}),cast=mat(0x24272a,{metalness:.35,roughness:.62}),alloy=mat(0xa4a7a8,{metalness:.85,roughness:.4})
- box(black,x,1.05,z,15,2.1,29,.16);claim(x,z,6);claim(x,z+10,6);claim(x,z-9,6)
+ // The cooker top ends where the shortcut runs past the flames.
+ box(black,x,1.05,z+6.7,15,2.1,16.6,.16);claim(x,z,6);claim(x,z+10,6)
  const flame=(kind)=>new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{time},
    vertexShader:'varying vec2 u;varying float k;void main(){u=uv;vec4 o=instanceMatrix*vec4(0.,0.,0.,1.);k=o.x*1.7+o.z*2.3;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}',
    fragmentShader:`varying vec2 u;varying float k;uniform float time;void main(){float y=u.y,w=sin(y*7.-time*13.+k)*.1*y+sin(y*13.-time*21.+k*2.)*.05*y;float x=abs(u.x-.5+w)*2.,tall=.74+.2*sin(time*9.+k)+.08*sin(time*23.+k*3.);float body=smoothstep(1.,.2,x/max(.05,sqrt(max(0.,1.-y/tall))*(.55+.45*smoothstep(0.,.25,y))))*step(y,tall);vec3 c=mix(vec3(.02,.12,.9),${kind?'vec3(.95,.17,.008)':'vec3(.06,.26,1.)'},smoothstep(.12,.6,y/tall));c=mix(c,${kind?'vec3(1.,.55,.1)':'vec3(.7,.85,1.)'},${kind?'.45':'.2'}*smoothstep(.5,.1,x));gl_FragColor=vec4(c,body*${kind?'.88':'.8'});\n#include <colorspace_fragment>\n}`})
@@ -217,12 +218,12 @@ export function hob({put,mat,add,box,cylinder,claim,scene,time,sets,shade,iron},
    places.forEach(([u,y,v,a],i)=>{for(const k of [0,1]){o.position.set(u,y,v);o.rotation.set(0,a+k*PI/2,0);o.updateMatrix();mesh.setMatrixAt(i*2+k,o.matrix)}})
    mesh.renderOrder=3;mesh.computeBoundingSphere();scene.add(mesh)
  }
- for(const [v,r] of [[z+6,4.6],[z-8,3.6]]){
+ for(const [v,r] of [[z+7.4,4.6]]){
    add(new T.CylinderGeometry(r*.94,r*1.06,.24,40),alloy,x,2.2,v);add(new T.CylinderGeometry(r*.8,r*.88,.6,40),cast,x,2.6,v)
    for(let i=0;i<4;i++)for(const s of [-1,1]){const a=i*PI/2+PI/4;box(cast,x+cos(a)*r*1.02,3.4,v-sin(a)*r*1.02,r*.95,.34,.4,.06,0,a)}
    jets(Array.from({length:18},(_,i)=>{const a=i*PI/9;return [x+cos(a)*r*.86,2.7,v+sin(a)*r*.86,-a]}),1,1.5,0)
  }
- sets.h('frypan',x,3.6,z+6,.9,[1.15,1,1.15]);sets.h('brasspot',x,3.6,z-8,2,[.86,.86,.86])
+ sets.h('frypan',x,3.6,z+7.4,.9,[1.15,1,1.15])
  // Jets behind the barrier all the way round the outside.
  const list=[]
  for(let d=464;d<518;d+=2.1){const p=at(d,0).p,o=p.right+2.5,q=at(d,o);list.push([q.x,kitchen.level(p,p.right)+.1,q.z,q.turn]);cylinder(cast,q.x,kitchen.level(p,p.right)-.1,q.z,.5,.6,12)}
