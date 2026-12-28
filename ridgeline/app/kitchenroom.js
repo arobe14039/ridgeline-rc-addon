@@ -214,7 +214,7 @@ export function kitchenRoom(scene,counter,{margin=82,east=counter.x1,lamps:more=
    // Enamel shades on long flexes.
    for(const [i,[cx,z]] of [...pendants(counter),...more].entries()){
      const c=i<pendants(counter).length?[0x2f7f7a,0xd9853a,0x2f7f7a][i%3]:0xb93a28
-     rod(iron,PLAIN,cx,62,z,.35,24);turned(c,METAL,[[1.6,9],[2.2,8.6],[3,6.6],[8,3.4],[11,0],[11.3,-.3],[10.4,-.2],[7.4,2.8],[0,5]],cx,46,z,32)
+     rod(iron,PLAIN,cx,62,z,.35,24);turned(c,METAL,[[0,5],[7.4,2.8],[10.4,-.2],[11.3,-.3],[11,0],[8,3.4],[3,6.6],[2.2,8.6],[1.6,9]],cx,46,z,32)
      turned(cream,METAL,[[10.9,-.4],[11.6,-.4],[11.6,.3],[10.9,.3]],cx,46,z,32);put(new T.SphereGeometry(3.1,16,10),0xffd9a0,LAMP,cx,47.4,z)
      lamps.push([new T.Vector3(cx,42,z),new T.Color(0xffa850).multiplyScalar(1.7)])
    }
