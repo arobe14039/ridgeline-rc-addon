@@ -4,7 +4,7 @@
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries,toCreasedNormals} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
-import {layout,mine,narrows,gate,railway} from './canyonprix.js'
+import {layout,mine,narrows,gate,railway,crossing} from './canyonprix.js'
 const {abs,min,max,sin,cos,PI,floor,round,hypot,atan2}=Math
 const {beside,level,near}=layout
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),ease=x=>clamp(x)**2*(3-2*clamp(x))
@@ -56,6 +56,7 @@ export function twinFalls({kit,scene,terrain,mesa,stone,fall,spray,moving}){
    mist.mesh.visible=hypot(px-q.x,pz-q.z)<130;if(!mist.mesh.visible)return
    mist.each((i,put)=>{const [x,y,z,a]=foot[i%2],f=(t*.42+i*.618)%1,u=((i*.377)%1-.5)*10,v=1+5*f;put(x+cos(a)*u+sin(a)*v,y+4.6*f*(1.3-f),z-sin(a)*u+cos(a)*v,2.2+4.2*f,(1-f)*min(1,f*6))})
  })
+ return foot.map(([x,,z])=>({x,z,loop:'roll-water',rate:.72,reach:48,level:.55}))
 }
 
 // ---- The Canyon Express -------------------------------------------------------------------------
@@ -129,16 +130,16 @@ export function express({kit,scene,terrain,timber,spray,moving}){
  const spokes=[new T.TorusGeometry(.88,.12,8,30),new T.CylinderGeometry(.2,.2,.3,14).rotateX(PI/2)].map(g=>g.toNonIndexed());for(let i=0;i<8;i++)spokes.push(new T.BoxGeometry(.09,.8,.1).translate(0,.45,0).rotateZ(i*PI/4).toNonIndexed())
  const disc=new T.InstancedMesh(mergeGeometries(spokes).rotateY(PI/2),mat(0xa8362a,{roughness:.45,metalness:.2}),axles.length*2);disc.castShadow=true;disc.frustumCulled=false;scene.add(disc)
  const rods=[-1,1].map(s=>{const m=new T.Mesh(R(.1,.16,2.5,.04),mat(0xb9b2a8,{roughness:.3,metalness:.6}));m.castShadow=true;engine.add(m);return {m,s}})
- const smoke=spray(30,{color:0xfff3e4,opacity:.62}),turn=new T.Quaternion(),axis=new T.Vector3(1,0,0),M=new T.Matrix4(),v=new T.Vector3(),size=new T.Vector3(),SPEED=8.5
+ const smoke=spray(30,{color:0xfff3e4,opacity:.62}),turn=new T.Quaternion(),axis=new T.Vector3(1,0,0),M=new T.Matrix4(),v=new T.Vector3(),size=new T.Vector3(),SPEED=8.5,voice={x:0,z:0,sound:'train',rate:.8,reach:52,level:.5}
  const pose=(t,dt,px=1e6,pz=0)=>{
-   const run=t*SPEED,spin=run/.95
+   const run=t*SPEED,spin=run/.95;[voice.x,,voice.z]=at((run+1)/long)
    cars.forEach((g,i)=>{const u=(run-back[i])/long,a=at(u-2/long),b=at(u+2/long);g.position.set((a[0]+b[0])/2,(a[1]+b[1])/2+.2+.03*sin(t*9+i*2),(a[2]+b[2])/2);g.rotation.set(-atan2(b[1]-a[1],hypot(b[0]-a[0],b[2]-a[2])),atan2(b[0]-a[0],b[2]-a[2]),.012*sin(t*6+i),'YXZ');g.updateMatrixWorld()})
    axles.forEach(([c,z,r],i)=>{for(const s of [-1,1]){turn.setFromAxisAngle(axis,run/r);M.compose(v.set(s*.86,r,z),turn,size.setScalar(r));M.premultiply(cars[c].matrixWorld);disc.setMatrixAt(i*2+(s>0),M)}})
    disc.instanceMatrix.needsUpdate=true
    for(const {m,s} of rods)m.position.set(s*1.08,.95+.42*sin(-spin+(s>0?PI/2:0)),-.45+.42*cos(-spin+(s>0?PI/2:0)))
    smoke.each((i,put)=>{const age=(t*.5+i/30)%1,p=at((run+2.75-age*2*SPEED)/long);put(p[0]+.8*age*sin(i),p[1]+5.2+age*6.5,p[2]+.8*age*cos(i*2),1.5+4.6*age,(1-age)*min(1,age*9))})
  }
- pose(0);moving.push(pose)
+ pose(0);moving.push(pose);return [voice]
 }
 
 // ---- A ropeway that carries ore through the mine ---------------------------------------------------
@@ -231,5 +232,75 @@ export function slot({kit,scene,terrain,mesa}){
    const {p}=beside(d),y=3.3,o=p.right+min(face(d,y-1.3,1,tall(d,1)),face(d,y+1.3,1,tall(d,1)))-.55,q=beside(d,o),Y=level(p,p.right)+y,a=q.turn-PI/2+.5
    box(backing,q.x,Y,q.z,2.9,2.9,.2,.05,0,a);add(new T.PlaneGeometry(2.7,2.7),front,q.x+sin(a)*.12,Y,q.z+cos(a)*.12,0,a)
    for(const u of [-1,1])rod(backing,[q.x+cos(a)*u,Y,q.z-sin(a)*u],[q.x+cos(a)*u-sin(q.turn-PI/2)*2.4,Y,q.z-sin(a)*u-cos(q.turn-PI/2)*2.4],.12,.12,6)
+ }
+}
+
+// ---- What moves on the road, see hazards.js --------------------------------------------------------
+// Where the ore train crosses: two rocks with timbered mouths, rails in the road, lamps.
+export function levelCrossing({kit,terrain,mesa,stone,timber,moving}){
+ const {mat,rod,box,add,road}=kit,d=crossing.at,c=beside(d),steel=mat(0xa9a3a0,{roughness:.35,metalness:.6}),dark=mat(0x150d10,{roughness:1}),red=mat(0x5a0f0a,{emissive:0xff2a12,emissiveIntensity:.05,roughness:.3}),blue=red.clone(),cream=mat(0xf0dfba,{roughness:.6})
+ const wall=s=>s>0?c.p.right:c.p.left,at=(o,along,h=0)=>{const v=beside(d+along,o);return [v.x,road(v.p,o)+h,v.z]}
+ kit.show(kit.strip(d-1.7,d+1.7,18,(p,t)=>{const o=-p.left-.4+t*(p.left+p.right+.8);return [o,road(p,o,.05)]},(o,d,t)=>[.03+(d%3)/24,o/24]),timber[1],{cut:false})
+ for(const k of [-.9,.9]){let last=null;for(let o=-wall(-1)-.8;o<=wall(1)+.8;o+=1.2){const p=at(max(-wall(-1),min(wall(1),o)),k,.03),q=beside(d+k,o);p[0]=q.x;p[2]=q.z;if(last)rod(steel,last,p,.1,.1,6);last=p}}
+ for(const s of [-1,1]){
+   const w=wall(s),q=beside(d,s*(w+.9)),y=level(c.p,s*w),a=q.turn-s*PI/2,face=[-sin(a),-cos(a)],B=(m,u,h,f,W,H,D,r=.08)=>box(m,q.x+cos(a)*u+sin(a)*f,y+h,q.z-sin(a)*u+cos(a)*f,W,H,D,r,0,a)
+   // `f` counts out of the rock towards the road.
+   const m=beside(d,s*(w+9.4)),foot=terrain(m.x,m.z)-1.5;kit.claim(m.x,m.z,8);add(mesa(m.x,foot,m.z,7.4,7.4,y-foot+9.5,{wild:.7,seed:s+3,K:34}),stone)
+   B(dark,0,1.7,-.5,3.3,3.6,.6,0);for(const u of [-1,1])B(timber[0],u*1.95,1.9,0,.7,4.5,1.1);B(timber[1],0,4.1,.05,5.6,.8,1.3);B(stone,0,3,-2.2,6.4,7.6,3,.5)
+   // Crossed boards and two lamps that take turns.
+   for(const e of [-1,1]){
+     const v=beside(d-e*4.6,s*(w+1.7)),g=terrain(v.x,v.z)-.4,b=v.turn+(e>0?0:PI),top=level(v.p,s*w)
+     rod(cream,[v.x,g,v.z],[v.x,top+5.4,v.z],.16,.14,10);const f=(u,h,o)=>[v.x+cos(b)*u+sin(b)*o,top+h,v.z-sin(b)*u+cos(b)*o]
+     for(const k of [-1,1])box(cream,...f(0,4.7,.2+.06*k),3.1,.5,.09,.03,0,b,k*.62)
+     box(dark,...f(0,3.2,.16),2.1,.24,.16,.05,0,b);for(const k of [-1,1]){add(new T.CylinderGeometry(.5,.5,.12,20).rotateX(PI/2),dark,...f(k*.8,3.2,.24),0,b);add(new T.SphereGeometry(.34,16,10).scale(1,1,.5),k>0?red:blue,...f(k*.8,3.2,.32),0,b)}
+   }
+ }
+ moving.push(t=>{const on=performance.now()-crossing.seen<250,k=Math.floor(t*3.2)%2;red.emissiveIntensity=on&&k?2.6:.05;blue.emissiveIntensity=on&&!k?2.6:.05})
+}
+// A small locomotive and four tubs of ore, built facing -z.
+export const oreCart=kit=>parent=>{
+ const {mat,add}=kit,o=new T.Group(),R=(w,h,d,r=.08)=>new RoundedBoxGeometry(w,h,d,2,r),iron=mat(0x3a3438),brass=mat(0xd9a441),steel=mat(0xb9b2a8),glow=new T.MeshStandardMaterial({color:0xffe2a0,emissive:0xffc262,emissiveIntensity:2.2})
+ const cars=[-7.2,-3.6,0,3.6,7.2].map((z,i)=>{
+   const g=new T.Group(),wheels=()=>{add(R(1.3,.26,2.9),iron,0,.58,0);for(const s of [-1,1])for(const k of [-.85,.85]){add(new T.CylinderGeometry(.44,.44,.16,20).rotateZ(PI/2),iron,s*.9,.46,k);add(new T.CylinderGeometry(.17,.17,.24,12).rotateZ(PI/2),brass,s*.93,.46,k)}for(const k of [-1,1])add(R(.3,.2,.5),steel,0,.6,k*1.6)}
+   g.add(bake(kit.piece(()=>{
+     wheels()
+     if(!i){
+       const red=mat(0xb93a2a);add(R(1.9,1.2,2.9,.2),red,0,1.35,0);add(R(1.7,.2,2.7,.06),brass,0,1.98,0);add(R(1.5,1,1.1,.14),red,0,2.5,.7);add(R(1.8,.16,1.5,.06),iron,0,3.08,.7);add(R(1.1,.5,.06,.02),iron,0,2.58,.13)
+       add(new T.CylinderGeometry(.36,.3,.34,20).rotateX(PI/2),brass,0,1.55,-1.52);for(const s of [-1,1])add(R(.06,.16,2.4,.02),brass,s*.97,1.3,0);add(new T.CylinderGeometry(.1,.1,.5,10),iron,0,2.3,-.7);add(new T.SphereGeometry(.26,16,8,0,7,0,PI/2),brass,0,2.5,-.7)
+       for(let k=-3;k<=3;k++)add(R(.16,.34,.1,.02).rotateZ(.5),k%2?iron:brass,k*.26,.86,-1.5)
+     }else{
+       const skin=mat(i%2?0x2f7d7c:0xd9943a),g=new T.CylinderGeometry(1.44,.98,1.5,4,1).rotateY(PI/4).scale(1,1,1.28).toNonIndexed();g.computeVertexNormals();add(g,skin,0,1.5,0)
+       for(const s of [-1,1]){add(R(.16,.2,2.72,.05),iron,s*1.02,2.26,0);add(R(2.2,.2,.16,.05),iron,0,2.26,s*1.3);for(const k of [-.6,.6])add(R(.1,1.45,.2,.03).rotateZ(-s*.2),iron,s*.9,1.5,k)}
+       for(let j=0;j<11;j++){const r=new T.IcosahedronGeometry(.38+.13*sin(j*3+i),0).rotateX(j*2).rotateY(j);add(r,mat(i%2?(j%3?0xf0a83c:0xffd072):(j%3?0x54d8cc:0xa8f0e4)),.62*sin(j*2.4),2.32+(j>7?.4:0)+.1*cos(j),.95*cos(j*2.4)*(j>7?.4:1))}
+     }
+   }),{roughness:.45,metalness:.12}))
+   if(!i){const l=new T.Mesh(new T.SphereGeometry(.29,16,10).scale(1,1,.4),glow);l.position.set(0,1.55,-1.7);g.add(l)}
+   g.position.z=z;o.add(g);return g
+ })
+ parent.add(o)
+ return Object.assign(o,{go(t,side,pace,at){
+   crossing.seen=performance.now()
+   // They come out of the rock on one side and go into the one on the other.
+   const way=Math.sign(at.across||1)
+   cars.forEach((g,i)=>{const s=at.side-way*g.position.z;g.visible=s>-at.p.left-1.1&&s<at.p.right+1.1;g.position.y=.03*sin(t*17+i*2);g.rotation.z=.015*sin(t*13+i)})
+ }})
+}
+// A geyser in the road. Its mouth boils before it goes off, and whoever is over it flies.
+export function geyser({kit,scene,spray}){
+ const {mat,paint}=kit
+ const pool=paint(256,256,(c,w)=>{c.clearRect(0,0,w,w);for(const [r,color] of [[126,'#e08a4a'],[108,'#f0c463'],[90,'#fff1d2'],[70,'#7fd6c4'],[52,'#2fa9b4'],[30,'#17627c']]){c.fillStyle=color;c.beginPath();for(let a=0;a<6.3;a+=.12)c.lineTo(128+cos(a)*r*(1+.05*sin(a*5+r)),128+sin(a)*r*(1+.05*sin(a*5+r)));c.fill()}})
+ const jet=paint(256,512,(c,w,h)=>{c.fillStyle='#bfeeea';c.fillRect(0,0,w,h);for(let i=0;i<60;i++){const x=(i*.618%1)*w,y=(i*.377%1)*h,l=90+i%7*34;c.lineCap='round';c.lineWidth=5+i%5*3;c.strokeStyle=['#ffffff','#e2faf5','#8fd8d6'][i%3];for(const Y of [y-h,y,y+h])for(const X of [x-w,x,x+w]){c.beginPath();c.moveTo(X,Y);c.lineTo(X+6*sin(i),Y+l);c.stroke()}}})
+ const flat=mat(0xffffff,{map:pool,transparent:true,depthWrite:false,roughness:.35,emissive:0x9fe8dc,emissiveIntensity:0,polygonOffset:true,polygonOffsetFactor:-2})
+ const shape=new T.LatheGeometry([[.5,0],[.62,.1],[.6,.35],[.7,.6],[1.05,.82],[1.7,.95],[2.1,.96],[1.9,.9]].map(p=>new T.Vector2(...p)),22),water=mat(0xffffff,{map:jet,roughness:.3,side:T.DoubleSide,emissive:0xbff2ea,emissiveIntensity:.25}),dome=new T.SphereGeometry(1,20,10,0,7,0,PI/2)
+ return parent=>{
+   const o=new T.Group(),ring=new T.Mesh(new T.PlaneGeometry(6,6).rotateX(-PI/2),flat.clone()),column=new T.Mesh(shape,water),bulge=new T.Mesh(dome,water),mist=spray(26,{color:0xf4fcf8,opacity:.6}),seed=parent.children.length*.37
+   ring.position.y=.07;ring.renderOrder=2;column.castShadow=true;o.add(ring,column,bulge,mist.mesh);parent.add(o)
+   return Object.assign(o,{go(t,side,pace,at){
+     const up=at.here?ease(at.burst/.14)*ease((1-at.burst)/.3):0,boil=at.here?0:at.warn
+     column.visible=up>.01;column.scale.set(.75+.35*up,9.5*up+.01,.75+.35*up);column.rotation.y=t*1.5;jet.offset.y=-t*2.6
+     bulge.visible=boil>.02;bulge.scale.set(.9*boil+.3,(.28+.12*sin(t*31))*boil+.02,.9*boil+.3)
+     ring.material.emissiveIntensity=.55*boil*(.6+.4*sin(t*22))+.3*up
+     mist.each((i,put)=>{const f=(t*(at.here?1.5:.8)+i/26+seed)%1,a=i*2.4;if(at.here)put(cos(a)*(.4+3.4*f*f),9.5*up*(.35+.75*f*(1.7-f)),sin(a)*(.4+3.4*f*f),1.4+3*f,up*(1-f)*min(1,f*6));else put(cos(a)*1.2*f,.2+(1.4+2.4*boil)*f,sin(a)*1.2*f,.7+1.4*f,(.16+.6*boil)*(1-f)*min(1,f*5))})
+   }})
  }
 }

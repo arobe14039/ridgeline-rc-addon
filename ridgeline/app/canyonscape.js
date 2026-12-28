@@ -16,8 +16,8 @@ import {trafficCone} from './pantry.js'
 import {split} from './cull.js'
 import {trackKit,curve,puffs} from './trackkit.js'
 import {dig,billboard,oreTrain,eagles} from './canyonprops.js'
-import {twinFalls,express,ropeway,slot} from './canyonmarvels.js'
-import {layout,sections,pillar,mine,trestle,river,stream,lake,bank,gorge,gate,narrows,railway} from './canyonprix.js'
+import {twinFalls,express,ropeway,slot,levelCrossing,oreCart,geyser} from './canyonmarvels.js'
+import {layout,sections,pillar,mine,trestle,river,stream,lake,bank,gorge,gate,narrows,railway,crossing} from './canyonprix.js'
 const {abs,min,max,sin,cos,hypot,PI,floor,round,atan2,exp}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),ease=x=>clamp(x)**2*(3-2*clamp(x))
 const {path,length,bounds,near,level,beside}=layout,n=path.length
@@ -207,7 +207,7 @@ export function* canyonSteps(loose){
    for(const s of [-1,1]){
      let grow=1
      for(let d=1.5;d<length-1;d+=3.02/grow){
-       const {p}=beside(d);grow=max(.4,1-s*p.turn*((s>0?p.right:p.left)+.7));if(onTrestle(d)||d>narrows.from+3&&d<narrows.to-3)continue
+       const {p}=beside(d);grow=max(.4,1-s*p.turn*((s>0?p.right:p.left)+.7));if(onTrestle(d)||abs(d-crossing.at)<2.4||d>narrows.from+3&&d<narrows.to-3)continue
        const wall=s*(s>0?p.right:p.left),q=beside(d,wall+s*.72),y=level(p,wall),fall=atan2(level(beside(d+1.4).p,wall)-level(beside(d-1.4).p,wall),2.8)
        if(abs(lean[p.i])>.28||d>length-20||d<12||inMine(d)){
          dummy.position.set(q.x,y-.06,q.z);dummy.rotation.set(fall,q.turn+.06*sin(d*7),.03*sin(d*3));dummy.updateMatrix();bales.push(dummy.matrix.clone());shades.push(C().setScalar(.88+.2*rand()))
@@ -336,8 +336,9 @@ export function* canyonSteps(loose){
  function glowing(){return glowing.m??=mat(0xffc46a,{emissive:0xffa53a,emissiveIntensity:2.2,roughness:.4})}
  yield
 
- const {signal,crew}=landmarks({scene,kit,timber,board,stone,mesa,soil,mat,moving,lanterns,puffs:spray,glowing,clock,placed,rand,strata,slick})
- twinFalls({kit,scene,terrain,mesa,stone,fall,spray,moving});ropeway({kit,scene,timber,moving});slot({kit,scene,terrain,mesa})
+ const {signal,voices}=landmarks({scene,kit,timber,board,stone,mesa,soil,mat,moving,lanterns,puffs:spray,glowing,clock,placed,rand,strata,slick})
+ const sounds=twinFalls({kit,scene,terrain,mesa,stone,fall,spray,moving});ropeway({kit,scene,timber,moving});slot({kit,scene,terrain,mesa});levelCrossing({kit,terrain,mesa,stone,timber,moving})
+ scene.userData.roamers={oretrain:oreCart(kit),geyser:geyser({kit,scene,spray})}
  flush()
  halos(scene,lanterns,{size:5.4,strength:.55})
  yield
@@ -349,6 +350,7 @@ export function* canyonSteps(loose){
  for(let d=narrows.from;d<=narrows.to;d+=3){const {p}=beside(d),a=beside(d,p.right+5),b=beside(d,-p.left-3);claim(a.x,a.z,6);claim(b.x,b.z,4)}
  for(const [d,o,r] of narrows.towers){const v=beside(d,-o);claim(v.x,v.z,r+1)}
  for(const s of [-1,1]){const v=beside(gate.at,s*(gate.reach+4));claim(v.x,v.z,14);const f=beside(gate.at-11,s*gate.reach);claim(f.x,f.z,7)}
+ for(const s of [-1,1]){const {p}=beside(crossing.at),v=beside(crossing.at,s*((s>0?p.right:p.left)+9.4));claim(v.x,v.z,8.6)}
  for(const p of railway.line.getSpacedPoints(110))claim(p.x,p.z,3)
  claim(-29,-25,7)
  for(const [d,s,out] of [[638,1,5],[664,1,5.4],[690,1,5],[648,-1,5.4],[678,-1,5.2]]){const {p}=beside(d),v=beside(d,s*((s>0?p.right:p.left)+out));claim(v.x,v.z,3)}
@@ -393,7 +395,7 @@ export function* canyonSteps(loose){
  allPlaced()
  const height=(x,z)=>layout.ground(x,z)
  height.grip=()=>1.06
- return {scene,height,solid:height,props,signal,items:[],loose:[],movers:[],update(dt,x=0,z=0){
+ return {scene,height,solid:height,props,signal,spots:[...sounds,...voices],items:[],loose:[],movers:[],update(dt,x=0,z=0){
    light(x,z)
    const t=airClock()%3600,far=60+34*density.value
    clock.value=t
@@ -550,11 +552,11 @@ function landmarks({scene,kit,timber,board,stone,mesa,soil,mat,moving,lanterns,p
 
  // ---- The steam train, high over the canyon
  const larder=openLarder(scene,mat(0x1d1013,{transparent:true,opacity:.0,depthWrite:false}),placed)
- express({kit,scene,terrain,timber,spray:puffs,moving})
+ const voices=express({kit,scene,terrain,timber,spray:puffs,moving})
 
  // ---- Dinosaurs on the stands, who hop when somebody comes past
  kit.crowd({larder,ground:terrain,moving,density,kinds:[['triceratops',.62],['trex',.62]],benches:[teal,board[0],brick],leg:timber[1],glow:2.6,
-   stands:[[-44,-1,24],[18,-1,20],[100,-1,16,2],[160,1,16,2],[352,-1,14,2],[406,1,14,2],[663,-1,14,3],[716,1,16,3],[836,-1,14,2]]})
+   stands:[[-44,-1,24],[18,-1,20],[100,-1,16,2],[160,1,16,2],[334,-1,14,2],[406,1,14,2],[663,-1,14,3],[716,1,16,3],[836,-1,14,2]]})
 
  // ---- Hot-air balloons that rise and sink over the canyon
  {
@@ -583,7 +585,7 @@ function landmarks({scene,kit,timber,board,stone,mesa,soil,mat,moving,lanterns,p
    kit.chevrons({ink:'#1f2224',paper:'#f4b92e',back:timber[1]})
  }
  // ---- Parts boxes and paper windmills beside the road
- for(const [k,[d,s,out]] of [[-34,1,5],[84,-1,5],[162,1,6],[346,1,6],[372,-1,6],[496,1,6],[624,1,6],[722,1,6],[728,-1,6],[822,1,6]].entries()){
+ for(const [k,[d,s,out]] of [[-34,1,5],[84,-1,5],[162,1,6],[372,-1,6],[496,1,6],[624,1,6],[722,1,6],[728,-1,6],[822,1,6]].entries()){
    const {p}=beside(d),v=beside(d,s*((s>0?p.right:p.left)+out));if(free(v.x,v.z)<1.5)continue
    const y=terrain(v.x,v.z)-.15,a=v.turn+(k%3-1)*.3;claim(v.x,v.z,5)
    const top=carton(v.x,y,v.z,5.2,3.8,4.4,a,{print:k});carton(v.x+.4,top,v.z-.2,3.6,2.8,3.4,a+.35,{print:k+1,open:k%2===0});carton(v.x+cos(a)*5,y,v.z-sin(a)*5,3.6,3,3.6,a-.4,{print:k+2,open:k%2===1})
@@ -592,5 +594,5 @@ function landmarks({scene,kit,timber,board,stone,mesa,soil,mat,moving,lanterns,p
    const spots=[];for(const [d,s] of [[92,1],[142,-1],[196,1],[336,-1],[382,1],[500,-1],[640,-1],[690,-1]]){const {p}=beside(d);for(const k of [0,2.6]){const v=beside(d+k,s*((s>0?p.right:p.left)+2.6+k*.4));spots.push([v.x,terrain(v.x,v.z),v.z,1.5+(k?.35:0),v.turn+.2*s])}}
    kit.pinwheels(spots,{colors:[0xe06a24,0xf2dfb8,0x3a7f86,0xf4b92e],moving})
  }
- return {signal}
+ return {signal,voices}
 }
