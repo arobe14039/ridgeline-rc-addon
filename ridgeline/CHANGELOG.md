@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.114.1
+
+**The Kitchen is easier to read on Low graphics, and the cooker is lighter.**
+
+- Labels on food boxes are half again as sharp on Low.
+- The gas hob is dark teal with slate grates and cream knobs instead of nearly black.
+- The tea set has its blue flowers back.
+
 ## 1.114.0
 
 **Wash day in the Backyard.**
