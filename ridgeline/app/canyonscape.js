@@ -16,7 +16,7 @@ import {trafficCone} from './pantry.js'
 import {split} from './cull.js'
 import {trackKit,curve,puffs} from './trackkit.js'
 import {dig,billboard,oreTrain,eagles} from './canyonprops.js'
-import {twinFalls,express,ropeway,slot,levelCrossing,oreCart,geyser,gratings,gallows,oreBucket,sheriff} from './canyonmarvels.js'
+import {twinFalls,express,ropeway,slot,levelCrossing,oreCart,geyser,gratings,gallows,oreBucket,sheriff,stampMill,stamps} from './canyonmarvels.js'
 import {layout,sections,pillar,mine,trestle,river,stream,lake,bank,gorge,gate,narrows,railway,crossing,grates} from './canyonprix.js'
 const {abs,min,max,sin,cos,hypot,PI,floor,round,atan2,exp}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),ease=x=>clamp(x)**2*(3-2*clamp(x))
@@ -180,7 +180,7 @@ export function* canyonSteps(loose){
    const chalk=mat(0xffffff,{transparent:true,depthWrite:false,roughness:1,polygonOffset:true,polygonOffsetFactor:-1,map:paint(128,1024,(c,w,h)=>{
      c.clearRect(0,0,w,h);for(let i=0;i<9000;i++){const x=w/2+(rand()+rand()+rand()-1.5)*w*.5,y=rand()*h;c.fillStyle='rgba(250,240,218,'+(.3+rand()*.6)*(.6+.4*sin(y/h*6*PI+1))+')';c.beginPath();c.arc(x,y,1+rand()*3.4,0,7);c.fill()}
    })})
-   for(const s of [-1,1])show(strip(0,length,2,(p,t)=>{const o=s*(p.half-.35)+(t-.5)*.8;return [o,road(p,o,.036)]},(o,d,t)=>[t,d/9]),chalk,{order:1,cut:false})
+   for(const s of [-1,1])for(const [a,b] of layout.closed(layout.path,s,.4))show(strip(layout.path[a].distance,b===layout.path.length-1?length:layout.path[b].distance,2,(p,t)=>{const o=s*(p.half-.35)+(t-.5)*.8;return [o,road(p,o,.036)]},(o,d,t)=>[t,d/9]),chalk,{order:1,cut:false})
    kit.grid({chalk:mat(0xfaf0da,{roughness:1,transparent:true,opacity:.85})})
  }
  for(const s of [-1,1])show(strip(0,length,3,(p,t)=>{const k=s>0?t:1-t,o=s*(p.half+.05+k*((s>0?p.right:p.left)-p.half+.4));return [o,road(p,clamp(o,-p.left,p.right),.02+.16*sin(PI*min(1,k*1.4)))]},(o,d)=>[o/9,d/9],{tone:(p,o)=>tone.copy(pale).lerp(warm,.6*wave(o*3+p.x,p.z))}),soil,{cut:false})
@@ -208,7 +208,7 @@ export function* canyonSteps(loose){
    for(const s of [-1,1]){
      let grow=1
      for(let d=1.5;d<length-1;d+=3.02/grow){
-       const {p}=beside(d);grow=max(.4,1-s*p.turn*((s>0?p.right:p.left)+.7));if(onTrestle(d)||abs(d-crossing.at)<2.4||d>narrows.from+3&&d<narrows.to-3)continue
+       const {p}=beside(d);grow=max(.4,1-s*p.turn*((s>0?p.right:p.left)+.7));if(layout.open(p,s,.4)||onTrestle(d)||abs(d-crossing.at)<2.4||d>narrows.from+3&&d<narrows.to-3)continue
        const wall=s*(s>0?p.right:p.left),q=beside(d,wall+s*.72),y=level(p,wall),fall=atan2(level(beside(d+1.4).p,wall)-level(beside(d-1.4).p,wall),2.8)
        if(abs(lean[p.i])>.28||d>length-20||d<12||inMine(d)){
          dummy.position.set(q.x,y-.06,q.z);dummy.rotation.set(fall,q.turn+.06*sin(d*7),.03*sin(d*3));dummy.updateMatrix();bales.push(dummy.matrix.clone());shades.push(C().setScalar(.88+.2*rand()))
@@ -219,11 +219,12 @@ export function* canyonSteps(loose){
  }
  // ---- The trestle: bents of heavy timber down to the floor of the gorge -------------------------
  {
-   const pale=wooden(0xb07a48,.8)
+   const pale=wooden(0xb07a48,.8),stands=s=>layout.closed(path,s,.4).map(([a,b])=>[max(trestle.from,path[a].distance),min(trestle.to,path[b].distance)]).filter(([a,b])=>b-a>4)
    for(const s of [-1,1]){
      const wall=p=>s>0?p.right:p.left
-     for(const [y0,y1,out,wide,m] of [[-1.3,.1,.5,.4,timber[1]],[1.5,1.9,.04,.5,pale],[.6,.95,.04,.26,pale]])show(strip(trestle.from,trestle.to,4,(p,t)=>{const i=round(t*4),o=wall(p)+out+[0,0,wide,wide,0][i],y=road(p,s*wall(p));return [s*o,y+[y0,y1,y1,y0,y0][i]]},(o,d,t)=>[(5.1+t*.8)/8,d/24],{step:2}),Object.assign(m.clone(),{side:T.DoubleSide,onBeforeCompile:m.onBeforeCompile,customProgramCacheKey:m.customProgramCacheKey}),{cast:true})
-     for(let d=trestle.from+2;d<trestle.to-1;d+=4){const {p}=beside(d),q=beside(d,s*(wall(p)+.62)),y=road(p,s*wall(p));box(timber[0],q.x,y+.6,q.z,.6,3.1,.6,.05,0,q.turn);cylinder(pale,q.x,y+2.2,q.z,.45,.14,4)}
+     // Open where the tunnel leaves and comes back.
+     for(const [y0,y1,out,wide,m] of [[-1.3,.1,.5,.4,timber[1]],[1.5,1.9,.04,.5,pale],[.6,.95,.04,.26,pale]])for(const [from,to] of stands(s))show(strip(from,to,4,(p,t)=>{const i=round(t*4),o=wall(p)+out+[0,0,wide,wide,0][i],y=road(p,s*wall(p));return [s*o,y+[y0,y1,y1,y0,y0][i]]},(o,d,t)=>[(5.1+t*.8)/8,d/24],{step:2}),Object.assign(m.clone(),{side:T.DoubleSide,onBeforeCompile:m.onBeforeCompile,customProgramCacheKey:m.customProgramCacheKey}),{cast:true})
+     for(let d=trestle.from+2;d<trestle.to-1;d+=4){const {p}=beside(d);if(layout.open(p,s,.4)||s<0&&d>612)continue;const q=beside(d,s*(wall(p)+.62)),y=road(p,s*wall(p));box(timber[0],q.x,y+.6,q.z,.6,3.1,.6,.05,0,q.turn);cylinder(pale,q.x,y+2.2,q.z,.45,.14,4)}
    }
    for(let d=trestle.from+7,i=0;d<trestle.to-5;d+=7.2,i++){
      const {p}=beside(d),w=p.left+1,e=p.right+1,yl=road(p,-p.left)-1,yr=road(p,p.right)-1
@@ -339,8 +340,8 @@ export function* canyonSteps(loose){
  yield
 
  const {signal,voices}=landmarks({scene,kit,timber,board,stone,mesa,soil,mat,moving,lanterns,puffs:spray,glowing,clock,placed,rand,strata,slick})
- const sounds=twinFalls({kit,scene,terrain,mesa,stone,fall,spray,moving});ropeway({kit,scene,timber,moving});slot({kit,scene,terrain,mesa});levelCrossing({kit,terrain,mesa,stone,timber,moving});gratings({kit});gallows({kit,terrain,timber})
- scene.userData.roamers={oretrain:oreCart(kit),geyser:geyser({kit,scene,spray}),orebucket:oreBucket(kit)}
+ const sounds=twinFalls({kit,scene,terrain,mesa,stone,fall,spray,moving});ropeway({kit,scene,timber,moving});slot({kit,scene,terrain,mesa});levelCrossing({kit,terrain,mesa,stone,timber,moving});gratings({kit});gallows({kit,terrain,timber});stampMill({kit,scene,terrain,timber,stone,strata,soil,lanterns,glowing})
+ scene.userData.roamers={oretrain:oreCart(kit),geyser:geyser({kit,scene,spray}),orebucket:oreBucket(kit),stamp:stamps({kit,spray})}
  halos(scene,lanterns,{size:5.4,strength:.55})
  yield
 
@@ -513,7 +514,7 @@ function landmarks({scene,kit,timber,board,stone,mesa,soil,mat,moving,lanterns,p
    claim(a.x,a.z,6);claim(b.x,b.z,6)
  }
  // ---- Mesas and hoodoos inside the course
- for(const [x,z,r,h] of [[104,2,8,20],[74,-54,9,24],[132,-84,14,30],[-22,-54,9,18],[42,64,5,17],[118,86,10,22],[-96,-52,9,26]]){if(free(x,z)<r*.7)continue;claim(x,z,r+1);add(mesa(x,terrain(x,z)-2,z,r,r*.8,h),stone)}
+ for(const [x,z,r,h] of [[104,2,8,20],[74,-54,9,24],[132,-84,14,30],[-22,-54,9,18],[42,64,5,17],[118,86,10,22]]){if(free(x,z)<r*.7)continue;claim(x,z,r+1);add(mesa(x,terrain(x,z)-2,z,r,r*.8,h),stone)}
  {
    // Balanced rocks: a thin neck with a cap on top.
    for(const [d,o,h] of [[116,17,10],[176,-16,9],[276,17,12],[384,18,9],[694,17,11],[738,-19,12],[800,-18,10],[656,18,8]]){
@@ -594,7 +595,7 @@ function landmarks({scene,kit,timber,board,stone,mesa,soil,mat,moving,lanterns,p
    const top=carton(v.x,y,v.z,5.2,3.8,4.4,a,{print:k});carton(v.x+.4,top,v.z-.2,3.6,2.8,3.4,a+.35,{print:k+1,open:k%2===0});carton(v.x+cos(a)*5,y,v.z-sin(a)*5,3.6,3,3.6,a-.4,{print:k+2,open:k%2===1})
  }
  {
-   const spots=[];for(const [d,s] of [[142,-1],[196,1],[336,-1],[382,1],[500,-1],[640,-1],[690,-1]]){const {p}=beside(d);for(const k of [0,2.6]){const v=beside(d+k,s*((s>0?p.right:p.left)+2.6+k*.4));spots.push([v.x,terrain(v.x,v.z),v.z,1.5+(k?.35:0),v.turn+.2*s])}}
+   const spots=[];for(const [d,s] of [[142,-1],[196,1],[336,-1],[382,1],[640,-1],[690,-1]]){const {p}=beside(d);for(const k of [0,2.6]){const v=beside(d+k,s*((s>0?p.right:p.left)+2.6+k*.4));spots.push([v.x,terrain(v.x,v.z),v.z,1.5+(k?.35:0),v.turn+.2*s])}}
    kit.pinwheels(spots,{colors:[0xe06a24,0xf2dfb8,0x3a7f86,0xf4b92e],moving})
  }
  return {signal,voices}
