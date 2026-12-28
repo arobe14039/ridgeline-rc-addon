@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.148.0
+
+**Every car can win the cup.**
+
+- Speed Cup cars are now about equally fast in good hands. The KDX200 used to lose two seconds a lap. Easy computer drivers, free roam and time trials are as before.
+- Between two races the points count up and the drivers overtake each other in the standings, with arrows for places won and lost.
+- While you wait at the finish, the list shows how far behind the winner each driver came in.
+
 ## 1.147.1
 
 **A net behind the quarter pipe.**
