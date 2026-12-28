@@ -281,7 +281,7 @@ for(const {x,z,a,h} of cartons){
  const place=v=>[x+sin(a)*v,z+cos(a)*v],g=relief(x,z),end=v=>relief(...place(v))+.04
  box('card',x,z,7,5.4,g-.6,g+h,{a});box('card',...place(6.6),6.4,8.2,0,end(10.6),{y2:g+h+.02,a,thick:.2,mark:'arrow'});box('card',...place(-6.6),6.4,8.2,0,end(-10.6),{y2:g+h+.02,a:a+PI,thick:.2,mark:'arrow',tint:1})
 }
-for(const [x,z,w,d,h,a,up] of [[-27,-41,4.6,3.6,3.2,.5,0],[-26.6,-41.2,3.2,2.8,2.1,1.1,3.2],[-22.5,-38.6,3.4,3,2.4,-.4,0],[27,-38,4.4,3.4,3,-.3,0]]){const g=relief(x,z);box('card',x,z,w,d,g+up-(up?0:.4),g+up+h,{a,mark:up?'up':'box'})}
+for(const [x,z,w,d,h,a,up] of [[-27,-41,4.6,3.6,3.2,.5,0],[-26.6,-41.2,3.2,2.8,2.1,1.1,3.2],[-22.4,-39.8,3.4,3,2.4,-.4,0],[27,-38,4.4,3.4,3,-.3,0]]){const g=relief(x,z);box('card',x,z,w,d,g+up-(up?0:.4),g+up+h,{a,mark:up?'up':'box'})}
 // Tractor tyre, half buried: the hump by the circuit's infield.
 export const tyre={x:6,z:47,r:6.2,w:4.4,sink:4.1}
 // Garden hose across the lawn. Drawn as one tube, felt as short bars.

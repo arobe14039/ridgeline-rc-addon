@@ -556,7 +556,7 @@ export function* backyardSteps(props){
  let time=0
  // Loose things float on mud and water, and roll under the planks.
  const floor=(x,z)=>max(height(x,z,1,-Infinity),liquidAt(x,z))
- return {scene,height,solid:height,floor,items:[],loose:[],props:garden.props,stir,
+ return {scene,height,solid:height,floor,items:[],loose:[],props:garden.props,train:garden.train,stir,
    update(dt,x=0,z=0,y=0){
      time+=dt;clock.value=time;trialScene.update()
      press.value.set(x,y,z)
