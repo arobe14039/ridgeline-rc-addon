@@ -198,6 +198,17 @@ test('without computer drivers someone who arrives at the start drives too',()=>
  start(t,[a]);const b=t.join(2);t.race.message(b,{drive:true});assert.equal(t.row(2).racing,true);assert.notEqual(t.row(2).slot,t.row(1).slot)
  t.wait(9000);const c=t.join(3);t.race.message(c,{drive:true});assert.equal(t.row(3).racing,false)
 })
+test('someone who walks away before picking a car does not hold up the lobby',()=>{
+ const t=room(),a=t.join(1),b=t.join(2),setup=[0,0,0,0]
+ t.race.message(a,{setup,ready:true,start:true});assert.equal(t.race.phase,'lobby')
+ t.wait(TIMES.pick-1000);assert.ok(!t.row(2).slow)
+ // Looking at another car counts as being there.
+ t.race.message(b,{car:cups[0].cars[1]});t.wait(2000);assert.ok(!t.row(2).slow)
+ t.wait(TIMES.pick);assert.ok(t.row(2).slow&&!t.row(1).slow)
+ t.race.message(b,{start:true});assert.equal(t.race.phase,'lobby','only for the host')
+ t.race.message(a,{start:true});assert.equal(t.race.phase,'load')
+ assert.deepEqual(t.row(2).setup,setup);assert.ok(t.row(2).racing&&!t.row(2).slow)
+})
 test('only the host picks the cup or starts without the others',()=>{
  const t=room(),a=t.join(1),b=t.join(2)
  t.race.message(b,{cup:1});t.race.message(b,{start:true})
