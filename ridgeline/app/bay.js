@@ -73,6 +73,8 @@ export const bayThings=[
 export const vacuum={x:223,z0:-14,z1:34,r:2.5,h:1.5}
 // Square things are several posts, so that a corner is a corner. [across, along, r, height, foot]
 const outline={
+ bucket:h=>[[0,0,2.55,2.2],[0,0,3,h-2.2,2.2]],
+ jug:h=>[-1,0,1].flatMap(u=>[-.35,.35].map(v=>[u,v,.85,h])),
  creeper:h=>[-1.65,-.55,.55,1.65].flatMap(v=>[-.7,.7].map(u=>[u,v,.85,h])),
  chest:h=>[-1.95,0,1.95].flatMap(v=>[-1.95,0,1.95].map(u=>[u*1.02,v*1.02,.95,h]))
 }
