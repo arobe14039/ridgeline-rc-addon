@@ -1,5 +1,11 @@
 # Changelog
 
+## 9.9.9
+
+**Lighter rooms**
+
+- The rooms around the Kitchen, Playroom and Backyard tracks take fewer steps to draw. On Kitchen Grand Prix every view is 6 to 11 percent lighter, and looks the same.
+
 ## 1.245.0
 
 **Floors with real depth, and new speed pads**
