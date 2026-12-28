@@ -43,7 +43,7 @@ import {outpost} from './outpost.js'
 import {wildSounds} from './wild.js'
 import {rallyGap,rallyHalf,rallyLine,rallyStart} from './rally.js'
 import {buildRally} from './rallyscape.js'
-import {basin,bridgeDeck,copperGap,copperHalf,copperLine,prismGap,geysers,geyserLift,pads} from './basin.js'
+import {basin,bridgeDeck,copperStart,copperGap,copperHalf,copperLine,prismGap,geysers,geyserLift,pads} from './basin.js'
 import {geyserBasin} from './basinscape.js'
 import {buildVehicle,fitVehicle,pose,contactShadows} from './vehicle.js'
 import {vehicles as fleet} from './models.js'
@@ -322,8 +322,9 @@ function* desertSteps(){
  let next=5081
  const more=()=> (next=next*16807%2147483647)/2147483647
  for(let i=0;i<18;i++){
-  const w=3+more()*10
-  instance(mesa,[0xffffff,0xf2dcd6,0xfff0dc,0xe6d0d4][i%4],(i%2?1:-1)*(123+more()*23),-7,102+(i>>1)*11+more()*6,w,24+more()*31,w*.78,i*2.4)
+  const w=3+more()*10,x=(i%2?1:-1)*(123+more()*23),z=102+(i>>1)*11+more()*6,h=24+more()*31
+  // The first ones in the east would stand in Geyser Basin.
+  instance(mesa,[0xffffff,0xf2dcd6,0xfff0dc,0xe6d0d4][i%4],x>0&&z<140?x+basin.x1-basin.x0:x,-7,z,w,h,w*.78,i*2.4)
  }
  // Round Geyser Basin, north and south of it.
  let east=6029
@@ -1381,7 +1382,7 @@ function startPoints(){
  })
  if(course===3)return stations.map(([name,x,z,,a=0])=>button(name,go(()=>freeSpot({x,z,a}),false)))
  if(course===1&&sporty())return [...cupStarts].map(([name,spot])=>button(name,go(()=>freeSpot(spot))))
- if(!course&&selection!==2)return [button('Rally start line',go(()=>freeSpot(rallyStart)))]
+ if(!course&&selection!==2)return [button('Rally start line',go(()=>freeSpot(rallyStart))),button('Copperhead start line',go(()=>freeSpot(copperStart)))]
  if((course===4||course===1)&&selection!==2)return events.filter(e=>e.course===course&&!e.ring&&eligible(e,sim.model.body)).map(e=>button(e.name,go(()=>freeSpot(e.start))))
  if(course!==2||selection===2)return []
  return [button('Mega Drop start',go(()=>dropStart)),
@@ -1718,7 +1719,7 @@ for(let j=0;j<cells;j++){
    for(let c=0;c<3;c++)image.data[ink+c]=min(255,(rgb[c]+value*40)*min(1.25,shade))
  }else if(!course){
    if(abs(rallyLine(u,v))<rallyHalf||abs(copperLine(u,v))<copperHalf)image.data.set([244*light,206*light,150*light],ink)
-   else if(springGap(u,v)<.3)image.data.set([64,158,156],ink)
+   else if(springGap(u,v)<.3||prismGap(u,v)<.2)image.data.set([64,158,156],ink)
  }else{
    let rgb
    if(v<worktopEnd)rgb=offroadChart(u,v)

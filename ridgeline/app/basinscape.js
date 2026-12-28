@@ -22,14 +22,15 @@ const rings=`
    c=mix(c,vec3(.03,.44,.46),smoothstep(-4.1,-3.3,d));c=mix(c,vec3(.16,.50,.20),smoothstep(-2.6,-1.9,d));
    c=mix(c,vec3(.86,.58,.05),smoothstep(-1.2,-.5,d));c=mix(c,vec3(.80,.25,.025),smoothstep(.5,1.2,d));
    c=mix(c,vec3(.42,.085,.03),smoothstep(2.2,3.1,d));return mix(c,vec3(.55,.30,.16),smoothstep(4.4,5.6,d));
- }`
+ }
+`
 const wet=(material,fragment)=>{
  material.onBeforeCompile=s=>{
    Object.assign(s.uniforms,{clock,rippleNoise:noise})
    s.vertexShader='attribute float shoreGap;varying float out1;varying vec3 basinAt;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n out1=shoreGap;basinAt=position;')
    s.fragmentShader=rings+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+fragment)
  }
- material.customProgramCacheKey=()=>'prism'+fragment.length
+ material.customProgramCacheKey=()=>'prism'+(material.roughness>.3?'crust':'water')
  return material
 }
 const clock={value:0}
@@ -100,7 +101,7 @@ export function geyserBasin(scene,land,ground){
    halos(scene,[p(-3.2,4.8,8),p(0,4.8,8),p(3.2,4.8,8),p(-1.7,3.3,8.3),p(1.7,3.3,8.3)],{size:3.4,strength:.34})
  }
  // ---- Steam and geysers ----
- const each=34,steam=haze(130,{color:[.93,.92,.95],alpha:.5}),jet=haze(geysers.length*each,{color:[.90,.96,1],alpha:.85})
+ const each=64,steam=haze(130,{color:[.93,.92,.95],alpha:.5}),jet=haze(geysers.length*each,{color:[.92,.98,1.04],alpha:.95})
  scene.add(steam.points,jet.points)
  const vents=[...Array.from({length:8},(_,i)=>{const a=i*2.4,r=prism.r*(.25+.6*((i*.37)%1));return [prism.x+cos(a)*r,prism.level,prism.z+sin(a)*r,1]}),...geysers.map(g=>[g.x,ground(g.x,g.z)+.1,g.z,.55])]
  const pools=new T.InstancedMesh(new T.CircleGeometry(1,28).rotateX(-PI/2),new T.MeshStandardMaterial({color:0x3f9fb0,roughness:.15}),geysers.length),M=new T.Matrix4()
@@ -130,9 +131,11 @@ export function geyserBasin(scene,land,ground){
    geysers.forEach((g,j)=>{
      const [power,since]=geyserAt(g,time);if(power<=0)return
      for(let i=0;i<each;i++){
-       // Each drop of the column flies up and falls back, a little further out.
-       const life=(time*(.62+i%3*.05)+i*.618)%1,h=4*life*(1-life),lean=.35+i%7*.12,a=i*2.4+j
-       jet.set(k++,g.x+cos(a)*lean*life*(1+power)+life*life*.9,foot[j]+h*g.blow*power*(.55+.45*((i*.37)%1)),g.z+sin(a)*lean*life*(1+power),(.5+life*1.9)*(.6+g.r*.22),min(1,life*9)*(1-life)**.5,i*.21)
+       // Two parts in three are the column, which flies up and falls back. The rest is
+       // spray that spreads at its top and drifts off.
+       const spray=i%3===2,a=i*2.4+j,wide=.55+g.r*.32
+       if(spray){const life=(time*.31+i*.618)%1;jet.set(k++,g.x+cos(a)*life*2.4+life*life*4,foot[j]+g.blow*power*(.72+.3*sin(i*1.9))-life*3,g.z+sin(a)*life*2.4,(1.6+life*3.6)*wide,min(1,life*5)*(1-life)*.75,i*.21)}
+       else{const life=(time*(.7+i%4*.06)+i*.618)%1,h=life<.6?1-(1-life/.6)**2:1-((life-.6)/.4)**2*.7,out=.1+life*life*(.5+i%5*.16);jet.set(k++,g.x+cos(a)*out*g.r*.5+life*.5,foot[j]+h*g.blow*power*(.62+.38*((i*.37)%1)),g.z+sin(a)*out*g.r*.5,(.95+life*1.5)*wide,min(1,life*14)*(1-life)**.4,i*.21)}
      }
    })
    jet.done(k,scale)

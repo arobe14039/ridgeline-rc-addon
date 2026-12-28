@@ -6,7 +6,7 @@ const {chromium}=require('playwright')
 const everything=`
 window.tick=n=>{for(let i=0;i<n;i++)frame(last+1000/60);return !joining}
 window.triangles=use=>{
- const stage=stages[course],scene=stage?.scene??desert,v=new T.Vector3(),e=new T.Matrix4(),far=new Set(course===0?details:[])
+ const stage=stages[course],scene=stage?.scene??desert,v=new T.Vector3(),e=new T.Matrix4(),far=new Set(course===0?[...details,rally.root,rally.copper]:[])
  const cars=new Set([...rigs.values()].map(r=>r.rig.p)),loose=new Set(stage?.loose??[]),was=new Map()
  const each=(o,f)=>{if(cars.has(o)||!(o.visible||far.has(o)||o.isInstancedMesh&&o.boundingSphere))return;f(o);for(const c of o.children)each(c,f)}
  // Whatever moves by itself is left out: birds, insects, blades. Loose toys count where they are.

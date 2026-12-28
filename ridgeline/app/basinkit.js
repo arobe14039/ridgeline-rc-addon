@@ -141,7 +141,7 @@ const shapes={
   k.box(MUSTARD,'satin',[-4.1,1,0],[1.1,.95,1],.14);for(let i=0;i<5;i++)k.box(INK,'satin',[-4.45+i*.18,1.5,0],[.07,.1,.86],.02);k.pipe(STEEL,'metal',[[-4.2,1.4,.3],[-4.2,2.1,.3],[-4.3,2.4,.3],[-4.6,2.5,.3]],.08,{steps:16,n:10})
   k.box(INK,'satin',[-3.4,1.15,.56],[1.9,.75,.16],.07)
   // The well: flanges, a valve wheel and a pipe that leaves along the sand.
-  k.turned(RUST,'metal',[[0,-.2],[.34,-.2],[.34,.1],[.2,.12],[.2,.5],[.32,.52],[.32,.64],[.18,.66],[.18,1.1],[.26,1.12],[.26,1.24],[.1,1.3],[0,1.3]],[4.15,0,0],22);k.pipe(RUST,'metal',[[4.15,.85,0],[4.15,.85,.7],[4.15,.6,1.1],[4.15,.16,1.4],[4,.14,2.2],[3.2,.14,3]],.1,{steps:34,n:10})
+  k.turned(RUST,'metal',[[0,-.2],[.34,-.2],[.34,.1],[.2,.12],[.2,.5],[.32,.52],[.32,.64],[.18,.66],[.18,1.1],[.26,1.12],[.26,1.24],[.1,1.3],[0,1.3]],[4.15,0,0],22);k.pipe(RUST,'metal',[[4.15,.85,0],[4.15,.85,.7],[4.15,.6,1.1],[4.15,.16,1.4],[4,.1,2.2],[3.4,.02,2.9],[2.8,-.3,3.2]],.1,{steps:34,n:10})
   k.add(new T.TorusGeometry(.26,.045,8,26),CORAL,'satin',[4.15,.85,-.42]);k.rod(STEEL,'metal',[4.15,.85,-.42],[4.15,.85,0],.05,8);for(const a of [0,PI/2])k.rod(CORAL,'satin',[4.15-.25*cos(a),.85-.25*sin(a),-.42],[4.15+.25*cos(a),.85+.25*sin(a),-.42],.03,6)
   return [.7,1.6]
  },
@@ -166,7 +166,8 @@ const shapes={
  // The bridge around its middle, with y = 0 on the deck. The floor is the top of the boards.
  bridge(k){
   const {half,wide,thick}=bridge,L=half*2,n=48,step=L/n
-  for(let i=0;i<n;i++)k.board(WOOD[(i*7)%3],[-half+(i+.5)*step,-.09+.006*sin(i*5),.05*sin(i*3)],[step-.035,.18,wide*2],undefined,.025)
+  // Every row is three boards long, with the joints in turn on one beam or the next.
+  for(let i=0;i<n;i++){const ends=[-wide,-4+i%2*1.9,2.1+i%2*1.9,wide];for(let j=0;j<3;j++)k.board(WOOD[(i*7+j*2)%3],[-half+(i+.5)*step,-.09+.006*sin(i*5+j),(ends[j]+ends[j+1])/2],[step-.035,.18,ends[j+1]-ends[j]-.03],undefined,.025)}
   for(let v=-6;v<=6;v+=2)k.board(GREY[abs(v)%3],[0,-.34,v],[L,.32,.34],undefined,.04)
   // Bents: legs on both sides of the road below, a beam across and crossed braces.
   for(const s of [-1,1]){

@@ -6,7 +6,7 @@ import {bellPosts,bellBeams,summits} from './bells.js'
 import {anchors} from './shared.js'
 import {beside as offTrial} from './stages.js'
 import {rallyGap,rallyHalf,rallyPosts} from './rally.js'
-import {basinRoom,standsSolid} from './basin.js'
+import {prism,basinRoom,standsSolid} from './basin.js'
 import {runways,RUNWAY,flights} from './rings.js'
 import {lies} from './lying.js'
 import {desertPlaced} from './standing.js'
@@ -47,7 +47,8 @@ export const fire={x:camp.x,z:camp.z}
 // What can be heard where it stands: water at the spring, the fire, insects in the heat.
 export const wildSounds=[
  {x:spring.x,z:spring.z,sound:'creek',reach:30,level:.45},{x:fire.x,z:fire.z,sound:'fire',reach:30,level:.45},
- {x:58,z:40,sound:'cicadas',reach:52,level:.16},{x:-58,z:-22,sound:'cicadas',reach:52,level:.16},{x:30,z:168,sound:'cicadas',reach:56,level:.16}
+ {x:58,z:40,sound:'cicadas',reach:52,level:.16},{x:-58,z:-22,sound:'cicadas',reach:52,level:.16},{x:30,z:168,sound:'cicadas',reach:56,level:.16},
+ {x:prism.x,z:prism.z,sound:'creek',reach:26,level:.4},{x:205,z:56,sound:'cicadas',reach:46,level:.14},{x:212,z:-10,sound:'cicadas',reach:46,level:.14}
 ]
 // Poles for the string lights, the signpost by the start and paper windmills
 // beside the jumps, all [x, z, radius, height]. Drawn by outpost.js.
@@ -131,7 +132,7 @@ export function scatter(ground,where=oldArea){
    if(roomAt(x,z)<r+2||!free(x,z,s*.6+1.5)||slope(x,z,s*.4)>.42)continue
    const a=rand()*7
    // Left out after the dice are thrown, so that everything else keeps its place.
-   const skip=inTheWay(x,z,name==='pillars'?s*.47:r,ground(x,z)+k.h*s)||steep(x,z,s*.4,s*.22)
+   const skip=inTheWay(x,z,name==='pillars'?s*.47:r,ground(x,z)+k.h*s)||steep(x,z,s*.4,old?s*.22:s*.16)
    if(!skip)put(name,x,z,s,a,{y:(ground(x,z)+foot(x,z,s*.4))/2-k.sink*s,...settle(x,z,s*.4)})
    // The pillars stand in a row, so they need more than one post.
    if(skip);else if(name==='pillars')for(const t of [-1,0,1])posts.push([x+cos(a)*t*s*.3,z-sin(a)*t*s*.3,.17*s,k.h*s])

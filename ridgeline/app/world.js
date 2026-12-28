@@ -208,7 +208,7 @@ export function* worldSteps(){
  land.deleteAttribute('uv')
  const P=land.attributes.position,line=basin.cols+1,tint=new Float32Array(P.count*3)
  into=new Float32Array(P.count);left=basin.x0;top=basin.z0;row=line
- let dice=4177
+ let dice=4181
  const cast=()=> (dice=dice*16807%2147483647)/2147483647
  for(let k=0;k<1250;k++){
   if(k%64===0)yield
@@ -240,7 +240,8 @@ export function* worldSteps(){
  }
  land.setAttribute('color',new T.BufferAttribute(tint,3))
  // Both nets have the same points along the seam.
- for(let j=0;j<=basin.rows;j++){const a=j*line,b=(j+round((basin.z0+extent)/.3))*stride+cells;P.setY(a,pos.getY(b));for(const n of [0,1,2])tint[a*3+n]=colors[b*3+n]}
+ for(let j=0;j<=basin.rows;j++){const a=j*line,b=(j+round((basin.z0+extent)/.3))*stride+cells;P.setXYZ(a,pos.getX(b),pos.getY(b),pos.getZ(b));for(const n of [0,1,2])tint[a*3+n]=colors[b*3+n]}
+ terrain.deleteAttribute('uv')
  terrain.computeVertexNormals();land.computeVertexNormals()
  const N=terrain.attributes.normal,M=land.attributes.normal
  for(let j=0;j<=basin.rows;j++){
@@ -248,7 +249,8 @@ export function* worldSteps(){
   N.setXYZ(b,x/l,y/l,z/l);M.setXYZ(a,x/l,y/l,z/l)
  }
  const east=heightField(P.array,basin.cols,basin.rows,basin.x0,basin.z0)
- const floorAt=(x,z)=>x>extent&&z>=basin.z0&&z<=basin.z1?east(x,z):west(x,z)
+ // Beyond the edges the nearer of the two goes on level.
+ const floorAt=(x,z)=>x-extent>max(0,basin.z0-z,z-basin.z1)?east(x,z):west(x,z)
  for(const g of geysers)g.y=floorAt(g.x,g.z)
  // Loose sandstone relative to dry wood. The race tracks are packed dirt.
  floorAt.grip=(x,z)=>abs(rallyLine(x,z))<rallyHalf||abs(copperLine(x,z))<copperHalf||onBridge(x,z,Infinity)?1:.96
@@ -269,12 +271,19 @@ export function* worldSteps(){
 const SIDE=60
 // With `shade` a tile also carries its first coarser version behind its own corners,
 // for `coarseShadow`.
+// The normals take 8 bytes a corner instead of 12.
 export function tiles(terrain,wide=cells,shade=false){
+ const own={...terrain.attributes},{normal}=own
+ if(normal){
+  const short=new Int16Array(normal.count*4)
+  for(let i=0;i<normal.count;i++){short[i*4]=round(normal.getX(i)*32767);short[i*4+1]=round(normal.getY(i)*32767);short[i*4+2]=round(normal.getZ(i)*32767)}
+  own.normal=new T.BufferAttribute(short,4,true)
+ }
  const pieces=[],indices=terrain.index.array,line=wide+1,P=terrain.attributes.position,box=new T.Box3(),v=new T.Vector3()
  for(let row=0;row<indices.length/6/wide;row+=SIDE)for(let col=0;col<wide;col+=SIDE){
   const shape=index=>{
    const g=new T.BufferGeometry()
-   for(const [name,attr] of Object.entries(terrain.attributes))g.setAttribute(name,attr)
+   for(const [name,attr] of Object.entries(own))g.setAttribute(name,attr)
    g.setIndex(new T.BufferAttribute(new Uint32Array(index),1))
    return g
   }
@@ -290,10 +299,10 @@ export function tiles(terrain,wide=cells,shade=false){
   g.userData.coarser=[2,4].map(step=>{const c=shape(coarse(first,line,step));c.boundingSphere=ball;return c})
   if(shade){
    // One list for both, so the coarser version costs no memory of its own.
-   const c=g.userData.coarser[0],own=part.length,more=c.index.count,both=new Uint32Array(own+more)
-   both.set(part);both.set(c.index.array,own)
+   const c=g.userData.coarser[0],near=part.length,more=c.index.count,both=new Uint32Array(near+more)
+   both.set(part);both.set(c.index.array,near)
    const index=new T.BufferAttribute(both,1)
-   g.setIndex(index).setDrawRange(0,own);c.setIndex(index).setDrawRange(own,more);g.userData.shade=[own,more]
+   g.setIndex(index).setDrawRange(0,near);c.setIndex(index).setDrawRange(near,more);g.userData.shade=[near,more]
   }
   pieces.push(g)
  }

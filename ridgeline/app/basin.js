@@ -23,7 +23,7 @@ const corners=[
 // It passes under itself at one share and over at the other.
 const profile=[[0,1.2],[.09,1.4],[.17,4],[.24,6.4],[.295,6.4],[.385,.5],[.42,.4],[.49,.6],[.55,2.4],[.62,3],[.68,3.2],[.76,3.4],[.824,6.4],[.888,6.4],[.965,2.6]]
 // Crests to fly over: [x, z, height, length].
-const crests=[[134,-26,1.2,4.6],[186,-52,1.2,4.6],[184,40,.62,2.1],[184,46.5,.7,2.1],[184,53,.7,2.1],[184,59.5,.62,2.1],[206,82,1.15,4.6],[160,16,1.1,4.4]]
+const crests=[[134,-26,1.2,4.6],[186,-52,1.2,4.6],[184,40,.62,2.1],[184,46.5,.7,2.1],[184,53,.7,2.1],[184,59.5,.62,2.1],[206,82,1.15,4.6],[160,16,.8,4.6]]
 const START=[134,-6]
 const line=[]
 {
@@ -180,7 +180,7 @@ export const pads=[{x:203.6,z:54,w:20,d:32,edge:5},{x:213,z:-6.5,w:27,d:15,edge:
 const padGap=(o,x,z)=>max(abs(x-o.x)-o.w/2,abs(z-o.z)-o.d/2)
 // What stands there, built by basinkit.js: [shape, x, z, which way it faces].
 export const stands=[
- ['station',207.4,60,-PI/2],['signpost',196.6,41.6,PI/2+.5],['watertower',209.6,43.4,.3],['windpump',160,32,.4],
+ ['station',207.4,60,-PI/2],['signpost',198.8,41.8,PI/2+.5],['watertower',204.9,42.6,.3],['windpump',160,32,.4],
  ['derrick',212,-24.5,.12],['pumpjack',206.5,-7,.35],['pumpjack',216.5,-4.6,-2.5],['tank',222,-11.6,.2]
 ]
 // Broad ground level: near the road it follows the road. Not beside the deep cut.
