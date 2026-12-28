@@ -89,6 +89,18 @@ const screens=[[1920,1080],[1366,768],[1180,820],[820,1180],[1024,640],[883,412]
    }
    await page.close()
  }
- try{await Promise.all([room(),home()]);assert.deepEqual(errors,[]);assert.deepEqual(wrong,[]);console.log('Menus on every screen, text size, TV remote and home settings passed')}
+ // A menu that was closed must not stay in memory.
+ async function memory(){
+   const page=await open('/?room=menus-kept-'+Date.now()),cdp=await page.context().newCDPSession(page);await cdp.send('Performance.enable')
+   const nodes=async()=>{
+     for(let i=0;i<2;i++)await cdp.send('HeapProfiler.collectGarbage')
+     return (await cdp.send('Performance.getMetrics')).metrics.find(m=>m.name==='Nodes').value
+   }
+   await page.evaluate(()=>open_('settings'));const before=await nodes()
+   await page.evaluate(()=>{for(let i=0;i<20;i++)open_(i%2?'settings':'drive')})
+   const kept=await nodes()-before;assert.ok(kept<150,kept+' parts of closed menus are still in memory')
+   await page.close()
+ }
+ try{await Promise.all([room(),home()]);await memory();assert.deepEqual(errors,[]);assert.deepEqual(wrong,[]);console.log('Menus on every screen, text size, TV remote and home settings passed')}
  finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

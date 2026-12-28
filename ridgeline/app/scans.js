@@ -23,8 +23,8 @@ function read(buffer){
 const pictures=new Map(),materials=new Map(),shapes=new Map()
 // Scans keep the glTF convention: the picture's first row is v = 0. Kept apart
 // for each kind, because a change of graphics level changes which one is used.
-// The labels of nearly everything on sale are in this one picture.
-const labels=file=>file==='scan-larder-color.webp'
+// The labels of nearly everything on sale are in these two pictures.
+const labels=file=>/^scan-(larder|kitchen)-color\./.test(file)
 const kindOf=file=>isPacked(file)?'packed ':''
 export function picture(file,color=false){
  const key=kindOf(file)+file

@@ -4,6 +4,7 @@
 // Its shapes and its light come from roomkit.js.
 import * as T from './node_modules/three/build/three.module.js'
 import {roomKit,PLAIN,UPRIGHT,LYING,TILE,SLAB,LAMP,CARD,CLOTH,METAL,honey,walnut,teal,cream,terracotta,copper,iron,tape,orange} from './roomkit.js'
+import {cupPath} from './tabletop.js'
 const {PI,sin,cos,abs,min,max,round,floor}=Math
 const FLOOR=-28,TOP=74,olive=0x8b9a42,oliveDark=0x5d6a2b,plaster=0x9cb0b2
 
@@ -18,6 +19,12 @@ export function kitchenRoom(scene,counter,{margin=82}={}){
  const x0=counter.x0-margin,x1=counter.x1+margin,z0=counter.z0-margin,z1=counter.z1+margin,mx=(x0+x1)/2,mz=(z0+z1)/2
  let clock=new T.Vector3()
  const {rand,pick,lamps,panes,put,box,rod,turned,lamp,spot,side,middle,finish,cup,bowl,plates,jar,books,plant,frame,plain,tiles,windowAt,track}=roomKit({x0,x1,z0,z1,FLOOR,TOP})
+ // The Kitchen Cup from above, north up, drawn with a fat marker.
+ function plan(u,y,w,a,b,color=iron,line=orange){
+   const xs=cupPath.map(p=>p.x),zs=cupPath.map(p=>p.z),x0=min(...xs),x1=max(...xs),z0=min(...zs),z1=max(...zs),k=min(a/(x1-x0),b/(z1-z0))
+   const loop=new T.CatmullRomCurve3(cupPath.filter((_,i)=>i%9===0).map(p=>new T.Vector3((p.x-(x0+x1)/2)*k,-(p.z-(z0+z1)/2)*k,0)),true)
+   put(new T.TubeGeometry(loop,150,a*.034,4,true).scale(1,1,.12),color,PLAIN,u,y,w);if(line)put(new T.TubeGeometry(loop,150,a*.009,3,true).scale(1,1,.3),line,PLAIN,u,y,w+.12)
+ }
  // A framed door or drawer front with a cup handle or knob.
  function front(u,y,w,a,b,{color=olive,drawer=false,glass=false,hinge=1}={}){
    const t=min(3,a*.2)
@@ -110,7 +117,7 @@ export function kitchenRoom(scene,counter,{margin=82}={}){
    rod(copper,METAL,cook,30,2.4,.45,38,0,0,PI/2);for(const [i,r] of [3.4,4.2,3,3.8].entries()){turned([copper,iron,copper,0xb23a2a][i],METAL,[[0,0],[r,0],[r+.3,.4],[r+.4,1.7],[r,1.7],[r-.2,.7],[0,.6]],cook-13+i*8.6,20,1.4,20,PI/2);rod(walnut,UPRIGHT,cook-13+i*8.6,20+r+3.4,2.2,.5,7)}
    // Fridge with round corners, a row of magnets and a drawing of the track.
    box(0x5fa8a0,METAL,fridge,10,13,36,-FLOOR*2+20,26,5);box(0x24524f,PLAIN,fridge,20,26,34,.8,.6);for(const [y,k] of [[27,9],[12,12]])box(0xf3e6c8,METAL,fridge-13,y,27.4,1.6,k,1.8,.7)
-   box(cream,PLAIN,fridge+4,33,26.3,13,9,.3,0,0,0,.05);put(new T.TorusGeometry(2.6,.45,4,20).scale(1.5,1,1),tape,PLAIN,fridge+4,33,26.5);for(const [i,c] of [orange,0xd9a441,tape,0x7f9a4a].entries())rod(c,PLAIN,fridge-3+i*4.4,14+3*sin(i*2),26.3,1,.7,PI/2)
+   box(cream,PLAIN,fridge+4,33,26.3,13,9,.3,0,0,0,.05);plan(fridge+4,33.2,26.45,10.6,6.6,tape,null);for(const [i,c] of [orange,0xd9a441,tape,0x7f9a4a].entries())rod(c,PLAIN,fridge-3+i*4.4,14+3*sin(i*2),26.3,1,.7,PI/2)
    box(0xc99555,CARD,fridge-4,46,11,16,8,13,.3,0,.2);box(tape,PLAIN,fridge-4,50.1,11,2.6,.3,13.2,0,0,.2);plant(fridge+10,42,12,1.1,{spread:1.6})
    // On the tops: jars, boards, bottles.
    for(let i=0;i<4;i++)jar(cook-38-i*6,0,8,pick([0xb5542a,0xd9a441,0xe5d3ab,0x7f9a4a]),10-i*1.6,honey);for(const [i,k] of [16,13].entries())box([honey,walnut][i],UPRIGHT,cook-72-i*5,k/2+.2,3+i*1.8,14-i*2,k,1.3,.6,-.14)
@@ -172,7 +179,7 @@ export function kitchenRoom(scene,counter,{margin=82}={}){
    // Pinboard: the plan of the course, photos and a paper checkered flag.
    const B=h*.12
    box(walnut,UPRIGHT,B,31,.8,76,42,1.6,.5);box(0xc08a50,CARD,B,31,1.6,72,38,.6)
-   box(cream,PLAIN,B-13,32,2.1,38,27,.2,0,0,0,.03);put(new T.TorusGeometry(8,1.1,3,40).scale(1.6,1,.2),iron,PLAIN,B-14,33,2.4);put(new T.TorusGeometry(8,.3,3,40).scale(1.6,1,.3),orange,PLAIN,B-14,33,2.5)
+   box(cream,PLAIN,B-13,32,2.1,38,27,.2,0,0,0,.03);plan(B-13,32.4,2.3,33,20)
    for(const [u,y,c,t] of [[17,42,0xd9a441,-.1],[28,30,teal,.08],[15,24,terracotta,.05]]){box(cream,PLAIN,B+u,y,2.1,11,11,.2,0,0,0,t);box(c,PLAIN,B+u,y+1,2.3,9,7.4,.1,0,0,0,t);rod(0xb23a2a,PLAIN,B+u,y+5,2.8,.6,1.2,PI/2)}
    for(let i=0;i<8;i++)for(let j=0;j<4;j++)box((i+j)%2?iron:cream,PLAIN,B+18+i*2,14.4+j*2,2.2,2,2,.2)
    for(const s of [-1,1])rod(0xb23a2a,PLAIN,B-13+s*17,44,2.6,.7,1.2,PI/2)
