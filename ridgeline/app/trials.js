@@ -6,6 +6,7 @@ import {segments,marks,dropStart} from './playroom.js'
 import {copperPath,copperLength,copperHalf,copperStart} from './basin.js'
 import {rallyPath,rallyLength,rallyStart} from './rally.js'
 import {scramble,scrambleLength,laneHalf} from './yard.js'
+import {loop as garageLoop,loopLength as garageLength,HALF as GARAGE} from './bay.js'
 import {stages} from './stages.js'
 import {rings,pass} from './rings.js'
 const {abs,hypot,floor,round,max,min,sqrt}=Math
@@ -72,6 +73,7 @@ export const circuits=[rally(),kitchen(),playroom(),null,backyard()]
 export const tours=[
  circuit('copperhead','Copperhead',copperPath,copperLength,copperHalf+.6,24,copperStart,0),
  circuit('pizza-run','Pizza Run',tourPath,tourLength,6.6,24,tourStart,1),
+ circuit('garage-circuit','Garage Circuit',garageLoop,garageLength,GARAGE+.4,26,{x:96,z:28,a:-Math.PI/2},3)
 ]
 // Everything a driver can start. Circuits are laps. Offroad trials run once from
 // the first gate to the last, from checkpoint to checkpoint, for anything with

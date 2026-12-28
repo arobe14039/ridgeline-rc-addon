@@ -28,7 +28,7 @@ export const zones=[
  {x0:-92,x1:236,z0:-92,z1:182,pad:9,ceiling:44},
  {x0:-64,x1:164,z0:-119,z1:103,pad:14,ceiling:42,open:offTable},
  {x0:-122,x1:122,z0:-110,z1:110,pad:12,ceiling:62,solid:underDesk},
- {x0:-54,x1:54,z0:-54,z1:54,pad:7,ceiling:36},
+ {x0:-54,x1:222,z0:-54,z1:54,pad:7,ceiling:36},
  {x0:-88,x1:88,z0:-88,z1:88,pad:fence-90,ceiling:52},
  {x0:-128,x1:122,z0:-98,z1:88,pad:14,ceiling:42},
  {x0:-140,x1:136,z0:-104,z1:102,pad:14,ceiling:52},
