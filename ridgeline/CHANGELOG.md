@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.168.0
+
+**Half as many hoops in the plane races.**
+
+- All five Flight Cup courses have half the hoops: 40 in all instead of 81, so 7 to 9 a lap. There is about twice as much room between them, and the bends are wider.
+- The gold boost hoops and the mystery boxes hang along the new routes.
+- If you miss the same hoop twice, you now start again pointing straight at it.
+- The ring trials in free roam are one lap of the same courses, so they are easier too, and their best times and leaderboards start over. All other times are kept.
+
 ## 1.167.0
 
 **Real sounding bubble wrap and tire slides.**
