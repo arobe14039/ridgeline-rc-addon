@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.120.1
+
+**A clear view at the finish of every offroad trial.**
+
+- After a steep way down, the FINISH banner thins out in front of the camera instead of covering your vehicle.
+- The black barrel beside Shelf Life in the Playroom is a proper wastebasket now, with crumpled paper in it.
+
 ## 1.120.0
 
 **A cableway over the hill climb.**
