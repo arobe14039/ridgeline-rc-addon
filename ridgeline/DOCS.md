@@ -455,6 +455,8 @@ Drive through the pairs of posts in order. Each pair is a checkpoint, and the ne
 - Stamps, bobbing blocks and spring boards never stop. They start from the same place after every fault, so you can learn the rhythm.
 - The rope bridge on Broken Trestle and the trampolines on Shelf Life move under you. Keep a steady pace and steer gently.
 - Yellow arrows and blue tape mark the way in the Kitchen and the Backyard.
+- During a run, the bar under the clock shows the best medal you can still earn and the seconds left for it. A fault takes 5 seconds off it, and Platinum with it.
+- **Drive** in the menu shows your medals in all twelve trials for the vehicle you are in.
 - At the finish a card shows your medal and what the next one takes. Press **X** on the keyboard or controller, or tap the button, to go straight to the next trial on that map you have no Gold in. D-pad left still retries.
 - The camera sits a little higher than in free roam, and rises further to keep your vehicle in view on steep ways down.
 - Attaching a cable or being lifted cancels the run. If you miss a checkpoint, go back for it or retry.
