@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.230.0
+## 1.232.0
 
 **The Playroom gets a second room: the Games Room.**
 
@@ -11,6 +11,27 @@
 - Bowl with your car on the Top Toy Bowl lane, ring the pinball bumpers and knock over the dominoes. They set themselves up again.
 - Only the room you can see is drawn, and both rooms together need about as much memory as the old one did.
 - Playroom Speedway, the three older trials, runways, rings and all saved times stay as they were.
+
+## 1.231.0
+
+**Two new offroad trials in the Kitchen, on a longer dinner table.**
+
+- Spaghetti Junction (Hard): lasagne waves, rigatoni rollers, a tilting tagliatelle ribbon, a belt that runs against you, breadsticks that snap under your wheels, a giant meatball swinging across the road, a jump and a field of ravioli.
+- The Big Cheese (Extreme): two steep climbs up red-waxed cheese, broken parmesan, a tipping pizza peel, a cheese ridge, coffee pots that bob up and down, a big jump and mozzarella that gives way.
+- Both have medals, checkpoints, ghosts, leaderboards, pins and menu entries, like the other trials.
+- The table now reaches all the way north. Look for the big cheese wheel, the steaming colander, the pasta machine and the flour with an egg in it.
+
+## 1.230.0
+
+**Backyard Supercross gets a shortcut**
+
+- The Veg Patch: a muddy path through the vegetable beds, inside the Compost Berm. Turn left by the lightning sign, under the beans. It is about a second quicker with a boost, and no quicker without one. Computer drivers stay on the main track for now.
+- Jump through three giant hula hoops on the Tabletop.
+- A gnome band, The Root Notes, plays beside the Decking.
+- A giant wheelbarrow tips a steaming compost heap beside the berm, and worms stretch up to watch you pass.
+- Flowerpot Bend finally has flowerpots: a leaning tower of them, a watering can that tips and pours, and bees among the sunflowers.
+- A scarecrow turns in the wind above the vegetables.
+
 
 ## 1.229.0
 

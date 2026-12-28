@@ -80,8 +80,12 @@ function dinnerThings(){
  let seed=4711;const rand=()=>(seed=seed*16807%2147483647)/2147483647
  const strew=(kind,n,size,make)=>{for(let k=0,m=0;m<n&&k<4000;k++){const x=62+rand()*96,z=-30+rand()*127;if(free(x,z,size)){list.push(make(x,z,m));m++}}}
  const round=(kind,r,mass)=>(x,z,i)=>({kind,x,z,lift:r,turn:i*1.9,pitch:i%3-1,tint:i%2,mass,core:0,friction:.5,shapes:[['sphere',[r],[0,0,0]]]})
- strew('rigatoni',34,1.3,(x,z,i)=>({kind:'rigatoni',x,z,lift:.55,pitch:PI/2,turn:i*2.4,mass:.05,core:0,friction:.5,shapes:[['cylinder',[1.2,.55],[0,0,0]]]}))
+ const rigatone=(x,z,i)=>({kind:'rigatoni',x,z,lift:.55,pitch:PI/2,turn:i*2.4,mass:.05,core:0,friction:.5,shapes:[['cylinder',[1.2,.55],[0,0,0]]]})
+ strew('rigatoni',34,1.3,rigatone)
  strew('olive',26,.6,round('olive',.54,.04));strew('cherry',18,.8,round('cherry',.7,.05))
+ // At the north end, between the trials.
+ const north=(x,z,r)=>offTrial(1,x,z)>r+1.4&&tablePosts.every(o=>o.y0>1||hypot(o.x-x,o.z-z)>o.r+r+.25)&&list.every(o=>hypot(o.x-x,o.z-z)>r+1)
+ for(const [kind,n,size,make] of [['rigatoni',16,1.3,rigatone],['cherry',9,.8,round('cherry',.7,.05)],['olive',8,.6,round('olive',.54,.04)]])for(let k=0,m=0;m<n&&k<4000;k++){const x=63+rand()*94,z=-112+rand()*80;if(north(x,z,size)){list.push(make(x,z,m));m++}}
  return list
 }
 const playroom=[

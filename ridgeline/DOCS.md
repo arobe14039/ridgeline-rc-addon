@@ -131,9 +131,10 @@ A dirt track for races only, dug through the garden, with banked bends and big j
 |---|---|
 | Fence Line | Start and finish in front of the gnomes, with two boost pads and six boxes |
 | Compost Berm | 180 degrees to the left. Ride high on the bank, where the boost pad is |
+| Veg Patch | A shortcut by the lightning sign, left of the berm and under the beans. The mud is slow, so it only pays off with a boost |
 | The Whoops | Four rollers in a row under a huge picnic table. Skim the tops |
 | Sprinkler Turn | One long drift to the right over the mown lawn. Three moles live here. The soil trembles before one pops up. Drive over him then and he throws you high enough for a stunt |
-| The Tabletop | A ramp for a stunt, with boxes where you land |
+| The Tabletop | A ramp for a stunt through three giant hula hoops, with boxes where you land |
 | Flowerpot Bend | A steep brick bank to the left |
 | The Mound | Uphill under the washing and over a boost pad |
 | Duck Pond | The longest leap of the lap, over a paddling pool. Slow cars fall in, splash through and climb out |
@@ -498,15 +499,17 @@ The server keeps the times and the ghosts of the top three in the add-on's data 
 
 ## Offroad trials
 
-Sixteen obstacle courses that ask everything of a vehicle: walls, balance beams, seesaws, boulders, gaps and long climbs, high above the ground, joined by wide, banked bends. Each trial has its own obstacles. Any offroad vehicle may enter: the trucks, the Jeeps, the Sportsman, the KDX200, Tall Order, Cragjack 4 and Dust Baron 52. Drive up to the marker posts and accept the challenge, or pick a trial from the Drive tab of the menu. You start in 4H and can shift to 4L at any time.
+Eighteen obstacle courses that ask everything of a vehicle: walls, balance beams, seesaws, boulders, gaps and long climbs, high above the ground, joined by wide, banked bends. Each trial has its own obstacles. Any offroad vehicle may enter: the trucks, the Jeeps, the Sportsman, the KDX200, Tall Order, Cragjack 4 and Dust Baron 52. Drive up to the marker posts and accept the challenge, or pick a trial from the Drive tab of the menu. You start in 4H and can shift to 4L at any time.
 
 | Course | Medium | Hard | Extreme |
 | --- | --- | --- | --- |
 | Red Rock Pass | Prospector’s Trail | Broken Trestle | Devil’s Ladder |
-| Kitchen Workshop | Chopping Block | Sink or Swim | Tower of Books |
+| Kitchen Workshop | Chopping Block | Sink or Swim, Spaghetti Junction | Tower of Books, The Big Cheese |
 | Playroom Speedway | Toy Box Trail, Marble Run | Shelf Life, Off the Record | Block Party |
 | The Backyard | Timber Yard | Frame Twister | The Widowmaker |
 | Proving Ground | Tool Time | Crash Test | |
+
+Two more trials stand on the north end of the Kitchen's dinner table. **Spaghetti Junction** (Hard) goes over lasagne, rigatoni, a tilting ribbon of tagliatelle, a belt that runs against you, breadsticks that snap, a giant swinging meatball and a field of ravioli. **The Big Cheese** (Extreme) climbs two steep cheeses, crosses parmesan blocks, a tipping pizza peel and a rounded cheese ridge, then dances over coffee pots and soft mozzarella.
 
 Drive through the pairs of posts in order. Each pair is a checkpoint, and the next one glows green under a floating pointer. The clock runs from the START banner to the FINISH banner.
 
