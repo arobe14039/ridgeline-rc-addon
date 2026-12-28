@@ -79,7 +79,7 @@ function relief(x,z){
 const raked=cartonJumps.map(j=>{const long=j.line.at(-1)[0],z=j.z+long/2;return {...j,mid:z,long,y:relief(j.x,z)}})
 // How far a spot is from the nearest one: below zero under it.
 export const jumpGap=(x,z)=>raked.reduce((d,j)=>min(d,max(abs(x-j.x)-j.w/2,abs(z-j.mid)-j.long/2)),Infinity)
-const rake=(x,z,h)=>{for(const j of raked){const d=max(abs(x-j.x)-j.w/2,abs(z-j.mid)-j.long/2);if(d<5)h+=(j.y-h)*(1-smooth(d,.6,5))}return h}
+const rake=(x,z,h)=>{for(const j of raked){const d=max(abs(x-j.x)-j.w/2,abs(z-j.mid)-j.long/2);if(d<5.6)h+=(j.y-h)*(1-smooth(d,1.5,5.6))}return h}
 function onCartons(x,z){
  for(const j of raked){
   const s=z-j.z

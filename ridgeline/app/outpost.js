@@ -54,13 +54,20 @@ export function outpost(scene,ground){
      for(let k=0;k<26;k++){c.fillStyle=rand()<.5?'#ffffff12':'#5a2c1410';c.fillRect(rand()*w*.7,top+rand()*122,w*(.2+rand()*.5),2+rand()*7)}
      c.fillStyle=ink;c.font='800 78px "Barlow Condensed",sans-serif';c.textBaseline='middle';c.textAlign='center';c.fillText(name.toUpperCase(),w*.47,top+68,w*.76)
    }))})
+   const boards=looks.map(([c])=>mat(c,{roughness:.75}))
    signs.forEach(([name,X,Z],i)=>{
      const shape=new T.Shape([[-1.75,-.3],[1.45,-.3],[1.85,0],[1.45,.3],[-1.75,.3],[-1.62,0]].map(p=>new T.Vector2(...p)))
-     const g=new T.ExtrudeGeometry(shape,{depth:.11,bevelEnabled:true,bevelSize:.02,bevelThickness:.02,bevelSegments:1}).translate(0,0,-.055).toNonIndexed(),p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv
-     // Letters read from both sides; the point stays at the far end.
-     for(let k=0;k<p.count;k++){const front=n.getZ(k)>-.5,u=(p.getX(k)+1.77)/3.64;uv.setXY(k,front?u:1-u,1-(i+min(.98,.5-p.getY(k)/.66))/signs.length)}
-     const a=atan2(-(Z-z),X-x),tilt=(rand()-.5)*.09
-     g.rotateZ(tilt).translate(.75,0,.2).rotateY(a).translate(x,y+h-.35-i*.68,z);put(g,sheet)
+     // Two thin boards with the post between them, so it can be read from both sides.
+     const a=atan2(-(Z-z),X-x),tilt=(rand()-.5)*.09,back=boards[i%looks.length]
+     for(const side of [1,-1]){
+       const hang=g=>{if(side<0)g.scale(1,1,-1);g.rotateZ(tilt).translate(.75,0,0).rotateY(a).translate(x,y+h-.35-i*.68,z);return g}
+       // Turned over, a shape needs its corners the other way round.
+       const turn=g=>{if(side<0)for(const {array:v,itemSize:n} of Object.values(g.attributes))for(let k=0;k<v.length;k+=n*3)for(let j=0;j<n;j++){const t=v[k+n+j];v[k+n+j]=v[k+2*n+j];v[k+2*n+j]=t}return g}
+       put(hang(turn(new T.ExtrudeGeometry(shape,{depth:.05,bevelEnabled:true,bevelSize:.02,bevelThickness:.02,bevelSegments:1}).toNonIndexed().translate(0,0,.23))),back)
+       const face=new T.ShapeGeometry(shape).toNonIndexed().translate(0,0,.305),p=face.attributes.position,uv=face.attributes.uv
+       for(let k=0;k<p.count;k++){const u=(p.getX(k)+1.77)/3.64;uv.setXY(k,side>0?u:1-u,1-(i+min(.98,.5-p.getY(k)/.66))/signs.length)}
+       put(hang(turn(face)),sheet)
+     }
    })
  }
  const S=.52,spin=windmills({scene:small(S),mat,rod:(m,a,b,r,top,n)=>rod(m,a.map(v=>v*S),b.map(v=>v*S),r*S,top*S,n),stick:timber,places:pinwheels.map(([x,z])=>[x/S,ground(x,z)/S,z/S,atan2(-x,-z)]),tall:3.7/S})
