@@ -53,6 +53,7 @@ export function split(mesh,cell){
  }
 }
 // Every large mesh of a finished course. Smaller ones cost less than the extra draws.
+// `userData.cell`: larger squares, for walls that are far away and cheap to draw.
 export function splitLarge(scene,cell=24,least=9000){
  const large=[]
  scene.traverse(o=>{
@@ -60,7 +61,7 @@ export function splitLarge(scene,cell=24,least=9000){
    const g=o.geometry
    if((g.index?.count??g.attributes.position.count)/3<least)return
    g.boundingSphere??(g.computeBoundingSphere(),0)
-   if(g.boundingSphere.radius>cell*.7)large.push(o)
+   if(g.boundingSphere.radius>(o.userData.cell??cell)*.7)large.push(o)
  })
- for(const o of large)split(o,cell)
+ for(const o of large)split(o,o.userData.cell??cell)
 }

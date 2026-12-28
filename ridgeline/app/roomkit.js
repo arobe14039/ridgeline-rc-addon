@@ -217,7 +217,7 @@ export function roomKit({x0,x1,z0,z1,FLOOR,TOP,wallColor=0x9cb0b2,wallKind=PLAIN
    .replaceAll('BOX0',`vec3(${[x0,FLOOR,z0].map(v=>v.toFixed(1))})`).replaceAll('BOX1',`vec3(${[x1,TOP,z1].map(v=>v.toFixed(1))})`),
    uniforms:{...T.UniformsUtils.clone(T.UniformsLib.fog),low:{value:new T.Color(low)},high:{value:new T.Color(high)},sun:{value:sun},time,noise,
      lampAt:{value:lamps.map(l=>l[0])},lampColor:{value:lamps.map(l=>l[1])},pane:{value:panes.map(p=>new T.Vector4(...p))}}})
- for(const g of walls){const o=new T.Mesh(g,material);o.name='room';o.matrixAutoUpdate=false;scene.add(o)}
+ for(const g of walls){const o=new T.Mesh(g,material);o.name='room';o.userData.cell=130;o.matrixAutoUpdate=false;scene.add(o)}
  return Object.assign(t=>{time.value=t},{material})
  }
  return {rand,pick,lamps,panes,put,box,rod,turned,lamp,spot,side,middle,loose,finish,cup,bowl,plates,jar,books,plant,frame,plain,tiles,windowAt,track,toyCar}
