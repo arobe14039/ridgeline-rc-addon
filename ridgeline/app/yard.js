@@ -627,7 +627,7 @@ export const yardDebris=[
  ball('soccer',-24,46,2.6,.38),ball('soccer',39.5,-54,2.6,.38),
  ...[[-60,70],[-67,77],[-62,79],[-69,71]].map(([x,z],i)=>({kind:'duck',x,z,turn:i*1.7,lift:.62,mass:.05,core:.5,friction:.4,shapes:[['cylinder',[.52,.62],[0,-.1,.08]],['sphere',[.4],[0,.68,-.2]]]})),
  // Toys and tools somebody will come looking for.
- {kind:'lifeboat',x:-66,z:69,turn:2.2,lift:.62,mass:.08,core:.6,friction:.4,shapes:[['box',[.9,.55,1.35],[0,.05,0]],['sphere',[.5],[0,1.1,0]]]},
+ {kind:'lifeboat',x:-72,z:75,turn:2.2,lift:.62,mass:.08,core:.6,friction:.4,shapes:[['box',[.9,.55,1.35],[0,.05,0]],['sphere',[.5],[0,1.1,0]]]},
  {kind:'shark',x:-70,z:77,turn:.6,lift:.45,mass:.08,core:.6,friction:.4,shapes:[['box',[.5,.45,1.7],[0,0,0]]]},
  {kind:'spino',x:41,z:7,turn:2.4,lift:0,mass:.3,core:.8,friction:.7,shapes:[['box',[.6,.9,1.5],[0,.9,0]],['box',[.3,.5,.9],[0,2.2,.2]]]},
  {kind:'mallet',x:38,z:70,turn:.8,lift:.84,mass:.6,core:.5,friction:.7,shapes:[['box',[2.6,.35,.35],[-.8,0,0]],['cylinder',[1.15,.72],[2.7,0,0]]]},
