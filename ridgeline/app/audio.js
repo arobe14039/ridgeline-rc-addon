@@ -429,6 +429,8 @@ export function createSound(){
  }
  // An iPad short of memory can restart its audio. The old context then stays
  // stopped, or claims to run while its clock stands still. Only a new one plays.
+ // Chrome and Edge count a press on a controller like a click, others do not.
+ let padded=0
  let asked=0,clock=0,frozen=0,patience=1.5
  function watch(dt){
    if(ctx?.state!=='running'){frozen=0;return}
@@ -440,6 +442,7 @@ export function createSound(){
  function unlock(event){
    if(!Audio||!enabled||document.hidden||inBackground||failed&&!event)return
    if(ctx?.state==='running'&&!needsTap)return
+   if(event?.type==='pad')padded||=performance.now()
    playback()
    try{
      if(event&&ctx){
@@ -504,7 +507,7 @@ export function createSound(){
    if(Audio){
      if(!enabled&&remind>0)text='Sound is off. Turn it on in Settings'
      else if(enabled&&failed)text='Tap to retry sound'
-     else if(quiet>.7)text=navigator.maxTouchPoints?'Tap to turn on sound':'Click or press any key to turn on sound'
+     else if(quiet>.7)text=document.body.classList.contains('controller')?padded&&performance.now()-padded>2000?'This browser needs one click or key press before it plays sound':'Press any button to turn on sound':navigator.maxTouchPoints?'Tap to turn on sound':'Click or press any key to turn on sound'
    }
    if(!hint||hint.textContent===text)return
    hint.textContent=text;hint.hidden=!text
