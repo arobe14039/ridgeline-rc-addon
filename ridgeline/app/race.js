@@ -85,6 +85,7 @@ export function respawnAt(track,passed,safe){
 export class Tracker{
  constructor(track){this.track=track;this.at=0;this.lost=true;this.off=0}
  find(p){
+   if(this.track.layout)p=this.track.layout.main(p)
    const {path}=this.track,n=path.length
    const cost=q=>hypot(q.x-p.x,q.z-p.z)+(q.y===undefined?0:3*max(0,abs(q.y+.6-p.y)-1.5))
    let best=Infinity,at=this.at
@@ -101,6 +102,7 @@ export class Tracker{
 const LATE=8
 export function progress(track,passed,p){
  if(track.air)return airProgress(track,passed,p)
+ if(track.layout)p=track.layout.main(p)
  const {path,length}=track,n=path.length,room=length/track.gates.length
  // On the grid the one nearest to the line leads.
  if(!passed){const a=track.gates[0];return 1-min(.99,max(0,(a.x-p.x)*a.dx+(a.z-p.z)*a.dz)/60)}
