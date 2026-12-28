@@ -13,6 +13,8 @@ const {writeFileSync}=require('node:fs')
  page.on('pageerror',e=>problems.push(e.message));page.on('console',m=>m.type()==='warning'&&problems.push(m.text()))
  // Same modules and files as the game, without the game itself.
  await page.route('**/game.js',r=>r.fulfill({contentType:'text/javascript',body:'export {}'}))
+ // The same dice for every render, so two of them differ only in what is tested.
+ await page.addInitScript(()=>{let n=1;window.sameLuck=()=>{n=1};Math.random=()=>{n=(n+0x6D2B79F5)|0;let t=Math.imul(n^n>>>15,1|n);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}})
  await page.goto(url)
  await page.evaluate(async()=>{
    const map=JSON.parse(document.querySelector('script[type=importmap]').textContent).imports
@@ -32,6 +34,7 @@ const {writeFileSync}=require('node:fs')
    if(!(peak(samples)>.005&&peak(samples)<.15&&peak(samples.slice(70000))<.00001))
      throw Error('Home music must be quiet, audible and fade to silence on exit')
    window.render=async({vehicle=0,seconds=3,at='wood',script,mute,quiet=false})=>{
+     sameLuck()
      const ctx=new OfflineAudioContext(2,seconds*44100,44100),mixer=engine(ctx,load,{quiet})
      const [course,x,z]=Array.isArray(at)?at:spots[at],model=vehicles[vehicle].body==='heli'||vehicles[vehicle].body==='plane'?vehicles[vehicle]:tune(vehicles[vehicle])
      const sim={model,p:new V(x,1,z),v:new V(),omega:new V(),yaw:0,height:()=>0,drive:0,throttle:0,steer:0,rotor:.2,depth:0,mud:0,
