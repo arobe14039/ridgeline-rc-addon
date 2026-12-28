@@ -1859,7 +1859,7 @@ things.feel(rumble.pulse)
 let autoGas=true
 try{autoGas=localStorage.getItem(storage+'autoGas')!=='off'}catch{}
 // What the kart layer has just done: sounds, sparks and a word on the screen.
-let popAt=0   // bubble wrap
+let popAt=0,crunchAt=0   // bubble wrap and cereal
 let bumpAt=0,parade=0,sentLook='0,0,0'
 // The best three of a cup stand on the podium, and nobody else is about.
 function award(){
@@ -2418,8 +2418,9 @@ function frame(now){
    if(stages[course].stir){
      const rigs=car.fly?[]:[{rig:car,sim,own:true}]
      for(const o of others.values())if(!o.fly&&o.proxy)rigs.push({rig:o,sim:o.proxy})
-     const burst=stages[course].stir(dt,rigs,gl.domElement.height)
-     if(burst&&now>popAt){popAt=now+55;sound.item?.('pop',min(.5,.22+burst*.06),0,1.7+Math.random()*.9);rumble.pulse?.(.05,.22,.05)}
+     const {pops=0,crunch=0}=stages[course].stir(dt,rigs,gl.domElement.height)??{}
+     if(pops&&now>popAt){popAt=now+55;sound.item?.('pop',min(.5,.22+pops*.06),0,1.7+Math.random()*.9);rumble.pulse?.(.05,.22,.05)}
+     if(crunch&&now>crunchAt){crunchAt=now+70;sound.knock('cereal',min(3,.8+crunch*.3),1);rumble.pulse?.(.03,.12,.04)}
    }
    const fx=stages[course].effects??=tireEffects(scene,course)
    fx(dt,car.fly||course===2&&stunts.riding?null:car,sim,gl.domElement.height)
