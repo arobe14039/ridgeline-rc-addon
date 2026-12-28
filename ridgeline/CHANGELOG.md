@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.171.0
+
+- Eight race sounds are back to how they were before 1.167.0: drift charge, spinning out, hits and bumps, the spring, the zapper, monster wheels, the failed start and the last lap.
+
 ## 1.170.0
 
 **Real music and real places.**
