@@ -6,6 +6,8 @@ const network=corrections()
 const quickest=createPing()
 // `truth` is when the car was last where it says it is.
 let epoch=0,networkLead=0,truth=0,told=-1
+import {landmarks} from './landmarkscape.js'
+import {springGap} from './landmarks.js'
 import {stations,labRegion,labChart,Recorder} from './lab.js'
 import {buildLab} from './labscape.js'
 import {blocked,createCrane} from './camera.js'
@@ -15,7 +17,7 @@ import {diagnostics,routes as benchmarks} from './metrics.js'
 import {driver as testDriver} from './benchmark.js'
 import {guest,localPlayers,keyName,shortcut} from './split.js'
 import {createRescue} from './rescue.js'
-import {solids,solidField,fence} from './props.js'
+import {solids,solidField,fence,edges as borders} from './props.js'
 import {createDebris,lens} from './debris.js'
 import {diffNames} from './drivetrain.js'
 import {createSound} from './audio.js'
@@ -332,7 +334,7 @@ function* desertSteps(){
  const wild=planDesert(rockFloor)
  cacti.push(...wild.posts)
  dressDesert(scene,wild.things,details)
- {const life=desertLife(scene,rockFloor),spin=outpost(scene,rockFloor);enliven=(seconds,...rest)=>{life(seconds,...rest);spin(seconds%3600)}}
+ {const life=desertLife(scene,rockFloor),spin=outpost(scene,rockFloor),drift=landmarks(scene,rockFloor,rockMaterial);enliven=(seconds,dt,...rest)=>{life(seconds,dt,...rest);spin(seconds%3600);drift(seconds%3600,dt,sim)}}
  yield
  for(let [geo,groups] of batches){
   const material=geo===grass?grassMaterial():geo===mesa?new T.MeshStandardMaterial({vertexColors:true}):stoneMaterial(pebbles.indexOf(geo))
@@ -1647,6 +1649,7 @@ for(let j=0;j<cells;j++){
    for(let c=0;c<3;c++)image.data[ink+c]=min(255,(rgb[c]+value*40)*min(1.25,shade))
  }else if(!course){
    if(abs(rallyLine(u,v))<rallyHalf)image.data.set([244*light,206*light,150*light],ink)
+   else if(springGap(u,v)<.3)image.data.set([64,158,156],ink)
  }else{
    let rgb
    if(v<worktopEnd)rgb=offroadChart(u,v)
@@ -1812,7 +1815,7 @@ racing=createRacing({guest,builder,account,model:index=>builds[index],send:packe
 const things=createRaceItems({sound,lead:()=>networkLead,kart,card:boot.card,me:()=>id,
  send:packet=>{if(socket?.readyState===1)socket.send(JSON.stringify({revision,race:packet}))},
  height:(x,z,y=Infinity)=>terrainHeight(x,z,y),name:uid=>names[uid]??racing.driver(uid)?.name??'Someone',
- keys:()=>activePad!==null?{use:'X',hint:'Hold X to keep it behind you. Stick up and let go to throw it'}
+ keys:()=>activePad!==null?{use:'X',hint:'Hold X to keep it behind you. '+(winged()?'Right stick':'Stick')+' up and let go to throw it'}
   :document.body.classList.contains('touch')?{use:'',hint:'Hold to keep it behind you. Swipe up to throw it'}
   :guest?{use:'/',hint:'Hold / to keep it behind you. Press , to send it the other way'}:{use:'E',hint:'Hold E to keep it behind you. Press Q to send it the other way'}})
 things.feel(rumble.pulse)
@@ -1933,7 +1936,8 @@ function controller(dt){
    if(hit(12)&&!race&&!rescue.attached&&selection!==HELI)rescueMenu()
    if(race){
      // The stick says which way it goes when the button comes up.
-     const stick=pad.axes[1]||0,way=stick<-.6?1:stick>.6?-1:0
+     // A pilot's left stick flies the plane.
+     const stick=pad.axes[winged()?3:1]||0,way=stick<-.6?1:stick>.6?-1:0
      if(hit(2))things.press()
      else if(previous[2]&&!down[2])things.release(way)
    }else if(hit(2)&&!challenge.accept()&&!startNext())shift()
@@ -2177,7 +2181,7 @@ function frame(now){
      if(karting&&!things.effects.flying)kart.after(sim,STEP,{riding:stunts.riding,lost:things.effects.lost,others:slips,c:{gas,steering,airPitch,airRoll},height:terrainHeight})
    }
    if(!stunts.riding&&!lead&&!(karting&&things.effects.flying)){
-     const hit=max(fixed.bump(sim,stages[course]?.train),course===3?fence(sim,extent-1.7,1.4):0,course===3||course===1&&!rescue.live?0:rescue.shove(sim,STEP))
+     const hit=max(fixed.bump(sim,stages[course]?.train),borders[course]&&(course===3||!car.fly)?fence(sim,...borders[course]):0,course===3||course===1&&!rescue.live?0:rescue.shove(sim,STEP))
      struck=max(struck,hit)
      // A plane breaks on a post at speed and stops against it while taxiing.
      if(hit&&winged()&&!sim.wreck){if(hit>4)crash(sim);else if(!sim.air&&hit>.2)sim.pace=0}
@@ -2207,11 +2211,11 @@ function frame(now){
    const back=trials.step(sim,rescue.attached)
    if(back){teleport(back,true);break}
    if(run&&ticks>=90*180)break
-   if(!lead&&!winged()&&(course>4?raceCourses[course].layout.outside(x,z):course===4?offYard(x,z,.8):course===2?offRoom(x,z,.6):course===1?offTable(x,z,.55):course?max(abs(x),abs(z))>extent:offWorld(x,z,3))){backOff();recover();break}
+   if(!lead&&!winged()&&(course>4?raceCourses[course].layout.outside(x,z):course===4?offYard(x,z):course===2?offRoom(x,z):course===1?offTable(x,z,.55):course?max(abs(x),abs(z))>extent:offWorld(x,z,3))){backOff();recover();break}
  }
  const physicsMs=performance.now()-stepStart
  truth=stepStart-accumulator*1000
- sound.update(sim,{low,course,dt,impact,hit:struck,loaded:rescue.loaded,attached:rescue.attached},panel.open||atlas.open||touring||!!arrival)
+ sound.update(sim,{low,course,dt,cam,spots:stages[course]?.spots,impact,hit:struck,loaded:rescue.loaded,attached:rescue.attached},panel.open||atlas.open||touring||!!arrival)
  const parked=!!arrival||panel.open||atlas.open||touring||driver.open||account.open||$('performancePanel').open||race&&(racing.staged||racing.watching!==null)
  rumble.update(dt,seatPad,parked?null:sim,{low,course,impact,hit:struck,brake,reel,loaded:rescue.loaded,attached:rescue.attached,fx:race?things.effects.left:undefined})
  if(race){

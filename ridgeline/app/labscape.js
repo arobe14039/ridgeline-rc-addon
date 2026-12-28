@@ -1,6 +1,7 @@
 // Proving Ground renderer: a giant cutting mat on the garage floor with the test
 // lanes built on it from plywood, cardboard and tape. Every solid shape here
 // mirrors lab.js. The room round it is in shed.js.
+import {mote} from './weather.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -217,7 +218,7 @@ export function buildLab(){
  }
  // Dust in the evening light.
  const dust=new T.BufferGeometry();dust.setAttribute('position',new T.Float32BufferAttribute(Array.from({length:900},()=>[(rand()-.5)*126,rand()*24,(rand()-.5)*126]).flat(),3))
- const flecks=new T.Points(dust,new T.PointsMaterial({size:.05,color:0xfff0c8,transparent:true,opacity:.5,depthWrite:false}));scene.add(flecks)
+ const flecks=new T.Points(dust,mote(new T.PointsMaterial({size:.05,color:0xfff0c8,transparent:true,opacity:.5,depthWrite:false})));scene.add(flecks)
  const room=shed(scene);let time=0
  const drift=dt=>{
    time+=dt;room(time)

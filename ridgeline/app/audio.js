@@ -23,7 +23,7 @@ const materials={domino:['wood',1.35],cone:['plastic',.8],bigcone:['plastic',.6]
  block:['wood',.7],crayon:['plastic',1.7],marble:['glass',1.6],bale:['grass',.7],tire:['soft',1.1],stone:['stone',1.6],soda:['tin',1],battery:['plastic',.75],
  radio:['plastic',.6],driver:['plastic',.9],tennis:['soft',1.5],golf:['wood',1.7],soccer:['soft',.75],duck:['plastic',.8],pot:['pot',.8],paint:['tin',.6],
  bottle:['plastic',.7],pipe:['plastic',.65],stick:['wood',1.5],bone:['plastic',.9],sandal:['soft',.9],
- baseball:['wood',1.5],pumpkin:['wood',.7],spray:['tin',.8],tape:['plastic',1.1],tin:['tin',1],polish:['tin',1.3],branch:['wood',1.3],trowel:['tin',1.5],gloves:['soft',.8],flag:['wood',1.8],lime:['soft',1.3],lemon:['soft',1.2],apple:['wood',1.3],
+ baseball:['wood',1.5],pumpkin:['wood',.7],spray:['tin',.8],tape:['plastic',1.1],tin:['tin',1],polish:['tin',1.3],branch:['wood',1.3],trowel:['tin',1.5],gloves:['soft',.8],mallow:['soft',1.9],cracker:['wood',1.7],chocolate:['plastic',1.2],flag:['wood',1.8],lime:['soft',1.3],lemon:['soft',1.2],apple:['wood',1.3],
  carton:['wood',.62],jar:['glass',.8],mug:['pot',1.25],cloth:['soft',.6],toy:['plastic',1.05],egg:['pot',1.9]}
 // Electric recordings have a narrower natural pitch range than combustion loops.
 const voices={
@@ -330,6 +330,33 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
      echo.buffer=ir
    }
  }
+ // Things that sound where they stand, such as a fire: {x, z, sound, reach, level}.
+ const standing=new Map()
+ function near(list,p,cam){
+   for(const [spot,n] of standing)if(!list?.includes(spot)){
+     standing.delete(spot)
+     if(n.gain){set(n.gain.gain,0,.1);n.source.stop(ctx.currentTime+.6);running.delete(n.source)}
+   }
+   if(quiet)return
+   for(const spot of list??[]){
+     const dx=spot.x-p.x,dz=spot.z-p.z,d=Math.hypot(dx,dz),close=max(0,1-d/spot.reach)
+     let n=standing.get(spot)
+     if(!n){
+       if(!close)continue
+       standing.set(spot,n={})
+       ready('spot-'+spot.sound).then(buffer=>{
+         if(!buffer||standing.get(spot)!==n)return
+         n.source=node('BufferSource',{buffer,loop:true,loopStart:PAD,loopEnd:buffer.duration-PAD});n.gain=node('Gain',{gain:0})
+         if(ctx.createStereoPanner)n.pan=node('StereoPanner')
+         chain(n.source,n.gain,...n.pan?[n.pan]:[],master);n.source.start(0,PAD+random()*(buffer.duration-2*PAD));running.add(n.source)
+       })
+     }
+     if(!n.gain)continue
+     set(n.gain.gain,spot.level*close**1.6,.12)
+     // Left and right as the camera sees it, in the middle when right beside it.
+     if(n.pan&&cam){const e=cam.matrixWorld.elements;set(n.pan.pan,.75*(dx*e[0]+dz*e[2])/max(6,d),.12)}
+   }
+ }
  // Keep race timing and rumble in sync with the existing cue calls.
  function tone(pitch,length){
    if(length>.3){
@@ -358,7 +385,7 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
    for(const source of running)source.stop()
    running.clear();limiter.disconnect()
  }
- return {drive,knock,visit,tone,note,item,chase,music,prime,stop,volume:v=>set(master.gain,v,.03)}
+ return {drive,knock,visit,near,tone,note,item,chase,music,prime,stop,volume:v=>set(master.gain,v,.03)}
 }
 
 // A slow eight-bar phrase. Schedule against the audio clock so the camera
@@ -582,7 +609,7 @@ export function createSound(){
    if(s.paused||document.hidden)return
    if(s===own)status(state.dt)
    const mixer=heard(s)
-   if(mixer){mixer.visit(state.course);mixer.drive(sim,state)}
+   if(mixer){mixer.visit(state.course);mixer.near(state.spots,sim.p,state.cam);mixer.drive(sim,state)}
  },knock(...args){heard(s)?.knock(...args)},tone(...args){heard(s)?.tone(...args)},
   note(...args){heard(s)?.note(...args)},item(...args){heard(s)?.item(...args)},chase(...args){heard(s)?.chase(...args)},
   // `on`: a race is running. Called every frame.

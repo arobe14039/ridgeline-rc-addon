@@ -180,6 +180,14 @@ export function sandstone(cliff,gravel){
 }
 
 // Jagged fluted rim, scree skirt and iron-rich horizontal bands.
+// Specks of dust: soft and round, and never large just before the lens.
+export function mote(material){
+ material.onBeforeCompile=s=>{
+  s.vertexShader=s.vertexShader.replace('#include <fog_vertex>','#include <fog_vertex>\n gl_PointSize=min(gl_PointSize,7.);')
+  s.fragmentShader=s.fragmentShader.replace('#include <map_particle_fragment>','#include <map_particle_fragment>\n diffuseColor.a*=smoothstep(1.,.3,length(gl_PointCoord*2.-1.));')
+ }
+ return material
+}
 export function mesaGeometry(){
  const g=new T.CylinderGeometry(1,1,1,48,26)
  const pos=g.attributes.position,colors=[]
@@ -376,8 +384,8 @@ function airParticles(scene){
  const data=new T.BufferAttribute(new Float32Array(3*most),3)
  const offset=Float32Array.from({length:most*3},random)
  geometry.setAttribute('position',data)
- const points=new T.Points(geometry,new T.PointsMaterial({color:0xffdb85,size:.022,
-  blending:T.AdditiveBlending,depthWrite:false,transparent:true}))
+ const points=new T.Points(geometry,mote(new T.PointsMaterial({color:0xffdb85,size:.022,
+  blending:T.AdditiveBlending,depthWrite:false,transparent:true})))
  points.frustumCulled=false;scene.add(points)
  return (time,sim)=>{
   const wet=storm.value>.5,n=Math.floor(560*density.value)

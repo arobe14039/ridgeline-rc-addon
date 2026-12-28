@@ -1,11 +1,53 @@
 # Changelog
 
-## 1.137.0
+## 1.141.0
 
 **Races ask less of the processor.**
 
 - The rooms and the rally start are now drawn in fewer, larger pieces. In a Kitchen Grand Prix with eight cars the course takes about half as many separate draws, which helps phones, TVs and older laptops most.
 - Everything looks the same.
+
+## 1.140.0
+
+**The Backyard has sounds of its own.**
+
+- The campfire crackles, the pool laps, the sprinkler ticks round and crickets chirp in two corners. Each gets louder as you drive up and comes from the side it is on.
+- The cableway's wheels and the campfire's logs are cheaper to draw. They look the same.
+
+## 1.139.0
+
+**Big leaps are worth taking.**
+
+- In races, a car that lands on its wheels keeps its speed. Before, the big leaps on the race tracks could cost half of it.
+- The Pillow Leap in the Playroom, the River Leap in Red Rock and the Mound in the Backyard come down on longer slopes.
+- Toybox Grand Prix: a jack-in-the-box, a crane built of bricks and a carousel of toys stand outside the wide bends.
+
+## 1.138.0
+
+**Landmarks on Red Rock Pass.**
+
+- A stone arch stands over the wash east of the start. Drive through below it.
+- Southeast of the start, a blue spring lies in the sand between palms and flowers, with a paper boat on it that you can push. Wheels leave rings in the water.
+- A teal and cream camper with a striped awning is parked at the camp, its windows lit.
+- Three hot-air balloons drift over the rim.
+- The arch and the spring are on the map and in the list of places.
+- Dust in the air is soft and round on every course. It used to show as small squares close to the camera.
+
+## 1.137.0
+
+**A campfire in the Backyard.**
+
+- A fire burns in a ring of stones between the pool and the house, with sparks, smoke and marshmallows on sticks. Its light falls on everything around it.
+- Marshmallows, crackers and a bar of chocolate lie beside it, light enough to knock about.
+
+## 1.136.1
+
+**Fences and walls you can bump into.**
+
+- The Backyard's fence and the furniture round the Playroom are solid. Driving into them no longer puts you back on the course.
+- A ball that already lies in the soccer net does not count as a new goal when somebody nudges it.
+- Two players on one screen share the soccer board, and it switches between feet and meters with your setting.
+- In the Flight Cup the right stick throws balloons ahead, because the left stick flies the plane. On low phone screens the item stands clear of the news and the gauges.
 
 ## 1.136.0
 

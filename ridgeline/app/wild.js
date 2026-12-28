@@ -1,6 +1,7 @@
 // Where Red Rock Pass's boulders, trees, bushes and camp stand. Plan only:
 // desert.js draws it, props.js makes the hard ones solid, tests check it.
 import {wash,openLane,offWorld,jumpGap} from './world.js'
+import {archAt,spring,springGap,camperAt,camperPosts} from './landmarks.js'
 import {anchors} from './shared.js'
 import {beside as offTrial} from './stages.js'
 import {rallyGap,rallyHalf,rallyPosts} from './rally.js'
@@ -11,6 +12,7 @@ const {hypot,abs,sin,cos,floor,max,min,PI}=Math
 export function roomAt(x,z){
  if(offWorld(x,z,8))return -1
  let room=min(jumpGap(x,z)-2.5,z>104?rallyGap(x,z)-rallyHalf-1.4:rallyGap(x,z)-rallyHalf,z>104?9:openLane(x,z)-1.6,z>104?9:wash(x,z)-2.6)
+ room=min(room,springGap(x,z)-1.6)
  room=min(room,hypot(x,z)-7,abs(hypot(x,z)-14)-2.4)
  // The pass between the halves.
  if(z>88&&z<118)room=min(room,abs(x-4)-9)
@@ -67,8 +69,20 @@ export function plan(ground){
    for(const [scan,x,z,s,a,r,h] of service){put(scan,x,z,s,a,{y:ground(x,z)-.05,tint:scan==='barrel'?0xd9662e:undefined});posts.push([x,z,r,h]);taken.push([x,z,r+2])}
  }
  for(const [x,z,r,h] of [...poles,signpost,...pinwheels]){posts.push([x,z,r,h]);taken.push([x,z,1.6])}
+ // The landmarks, and nothing in front of the camper's door.
+ for(const post of camperPosts)posts.push(post)
+ for(const u of [-4,0,4])for(const v of [0,5])taken.push([...camperAt(u,v),4])
+ for(let t=0;t<=1;t+=.05){const p=archAt(t);if(p.y<7)taken.push([p.x,p.z,p.r+1.2])}
  const pick=list=>list[floor(rand()*list.length)]
  const area=()=>[rand()*184-92,rand()*278-92]
+ // Green round the spring, thicker on the side away from the trail.
+ for(let i=0;i<46;i++){
+   const a=i*2.4,d=spring.r*1.02+.7+rand()*2.6,x=spring.x+cos(a)*d,z=spring.z+sin(a)*d
+   if(springGap(x,z)<.35||sin(a-2.4)>.72)continue
+   const [name,lo,hi]=pick([['heliophila',2,2.9],['othonna',2.6,3.8],['iceplant',1.7,2.4],['succulentB',1.8,2.6],['scrubA',3.4,4.6],['gazaniaA',2.1,2.8]])
+   put(name,x,z,lo+rand()*(hi-lo),rand()*7,{y:ground(x,z)-.06})
+ }
+ for(const [a,s] of [[-.5,8.6],[.35,6.8],[-1.5,7.4]]){const x=spring.x+cos(a)*8.6,z=spring.z+sin(a)*8.6;put('quiverB',x,z,s,a*3,{y:ground(x,z)-.03*s});posts.push([x,z,.075*s,.6*s]);taken.push([x,z,1.6])}
  // Boulders first: they lie where rock would fall, at the foot of a slope.
  for(let i=0,n=0;i<3000&&n<78;i++){
    const [x,z]=area(),name=pick(['pillars','block','block','lump','lump']),k=kinds[name],s=k.s[0]+rand()*(k.s[1]-k.s[0]),r=k.r*s
