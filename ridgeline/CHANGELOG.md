@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.142.0
+## 1.143.0
 
 **More to play with in the Playroom.**
 
@@ -11,6 +11,13 @@
 - Children's drawings lie on the floor, and planets, a rocket and a moon turn on a mobile under the ceiling.
 - Alphabet blocks show more letters, and a star, a wheel or a truck here and there, so no two stacks look alike.
 - The tent, the garage and the marble run are in the list of places and on the map.
+
+## 1.142.0
+
+**A podium at the end of every cup.**
+
+- After the last race the best three cars, trucks or planes stand on a homemade podium at the start line, with a trophy, a banner and confetti. The standings beside it also show the place in every race.
+- In car and truck races you are safe after a hit by an item for a little longer before the next one.
 
 ## 1.141.2
 
