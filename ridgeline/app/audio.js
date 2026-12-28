@@ -25,8 +25,8 @@ const materials={cereal:['plastic',2.1],sugar:['stone',1.8],domino:['wood',1.35]
  bottle:['plastic',.7],pipe:['plastic',.65],stick:['wood',1.5],bone:['plastic',.9],sandal:['soft',.9],
  baseball:['wood',1.5],pumpkin:['wood',.7],spray:['tin',.8],tape:['plastic',1.1],tin:['tin',1],polish:['tin',1.3],branch:['wood',1.3],trowel:['tin',1.5],gloves:['soft',.8],mallow:['soft',1.9],skittle:['wood',1.15],hedgehog:['wood',1.5],croquet:['wood',.6],cracker:['wood',1.7],chocolate:['plastic',1.2],flag:['wood',1.8],lime:['soft',1.3],lemon:['soft',1.2],apple:['wood',1.3],
  carton:['wood',.62],jar:['glass',.8],mug:['pot',1.25],cloth:['soft',.6],toy:['plastic',1.05],egg:['pot',1.9]}
-// One overtone of the motor at full speed, in Hz, for each speed it was recorded at. See tools/build-motor.py.
-const MOTOR=[426.6]
+// The note of the motor in each recording, in Hz: at a crawl and flat out. See tools/build-motor.py.
+const MOTOR=[650,1000]
 const loops=[...MOTOR.map((_,i)=>'motor-'+(i+1)),'gears','rotor','helimotor','prop','servo','scuff','slide','wind',...['dirt','grass','mud','water','wood','plastic','stone','carpet','paper'].map(n=>'roll-'+n)]
 
 const singles=['key-piano','key-bell','rush','mudin-1','mudin-2','mudin-3']
@@ -108,12 +108,12 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
  }
 
  // ---- Vehicle ------------------------------------------------------------------
- // Every land vehicle has this electric motor. The pitch climbs early and then
- // levels off, and once the car is up to speed the motor settles to a quieter hum.
+ // Every land vehicle has this electric motor. The whine rises only a
+ // little, inside light gear and wheel noise, and once the car is up to speed the motor settles to a quieter hum.
  const speeds=MOTOR.map((hz,i)=>({hz,voice:loop('motor-'+(i+1))})),gears=loop('gears')
  let effort=0,pressed=0
  function motor(rpm,throttle,load,dt,trim){
-   const strain=load*1.4,f=speeds.at(-1).hz*trim*(.36+.64*min(1.1,rpm)**.75)*(1-.05*load)
+   const strain=load*1.4,f=speeds.at(-1).hz*trim*(.62+.38*min(1.1,rpm)**.75)*(1-.05*load)
    effort+=(unit(max(strain,abs(throttle-pressed)*20))-effort)*min(1,dt*(strain>effort?9:.9));pressed=throttle
    const power=unit(rpm*9)*(.17+.13*unit(rpm)+.24*effort)
    speeds.forEach(({hz,voice},i)=>{
@@ -122,7 +122,7 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
      let mix=1
      if(f<hz&&below)mix=unit(Math.log(f/below)/Math.log(hz/below))
      if(f>hz&&above)mix=1-unit(Math.log(f/hz)/Math.log(above/hz))
-     voice(power*Math.sin(mix*Math.PI/2)*1.15,f/hz,1500+2500*unit(rpm)+1200*effort,.06)
+     voice(power*Math.sin(mix*Math.PI/2)*1.15,f/hz,3500+4500*unit(rpm)+3500*effort,.06)
    })
  }
  const servo=loop('servo'),scuff=loop('scuff'),slide=loop('slide'),wind=loop('wind')
