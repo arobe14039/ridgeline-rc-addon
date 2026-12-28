@@ -97,14 +97,14 @@ def soil():
 def rock():
  """Broad flat faces meeting in soft worn edges, and a few cracks."""
  w,h=1024,1024;wx=(noise(w,h,120)-.5)*90;wy=(noise(w,h,120)-.5)*90
- n=46;d,at,v=cells(w,h,n,1,1,wx,wy);tilt=rng.normal(0,.0042,(n,2));lift=rng.random(n)
+ n=30;d,at,v=cells(w,h,n,1,1,wx,wy);tilt=rng.normal(0,.0042,(n,2));lift=rng.random(n)
  face=lambda k:lift[at[...,k]]*.5+(v[...,k,:]*tilt[at[...,k]]).sum(-1)
- gap=d[...,1]-d[...,0];mix=smooth(-14,14,gap)
+ gap=d[...,1]-d[...,0];mix=smooth(-34,34,gap)
  high=face(0)*mix+face(1)*(1-mix);tone=rng.uniform(.84,1.14,n);tone=tone[at[...,0]]*mix+tone[at[...,1]]*(1-mix)
  stain=noise(w,h,110,70);speck=noise(w,h,16)
  c=np.ones((h,w,3))*(tone+.16*(smooth(.4,.6,stain)-.5)+.07*(smooth(.45,.55,speck)-.5))[...,None]
- c=blend(c,[1.25,1.22,1.16],.22*smooth(12,1,gap))
- d2,_,_=cells(w,h,9,1,1,wx*1.4+30*(speck-.5),wy*1.4);crack=smooth(12,2,d2[...,1]-d2[...,0])*smooth(.44,.56,noise(w,h,150))
+ c=blend(c,[1.25,1.22,1.16],.07*smooth(14,1,gap))
+ d2,_,_=cells(w,h,9,1,1,wx*1.4+30*(speck-.5),wy*1.4);crack=smooth(12,2,d2[...,1]-d2[...,0])*smooth(.54,.66,noise(w,h,150))
  c=blend(c,[.62,.58,.57],.55*crack);high-=.16*crack-.05*(speck-.5)
  save('rock',c,high,relief=.8)
 def grass():

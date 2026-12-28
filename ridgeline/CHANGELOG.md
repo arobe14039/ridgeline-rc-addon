@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.115.0
+## 1.116.0
 
 **Offroad trials are more fun to finish, and fairer.**
 
@@ -8,6 +8,14 @@
 - The finish has confetti and a medal card that says what the next medal takes. Press X, or tap the button, to go straight to the next trial.
 - Checkpoint flags jump when you pass, and checkpoints and faults have their own sounds.
 - 27 obstacles are a little kinder, mostly first steps, steep ways down and a few boards that beat one vehicle nearly every time. The changed trials start with empty leaderboards.
+
+## 1.115.0
+
+**Finer brushwork in the Backyard.**
+
+- A proper chopping block stands by the fence, with the hatchet in it and split logs beside it.
+- The planter boxes show clean wood grain, and the rocks are broad painted faces without the honeycomb pattern.
+- The bag of compost lies on the grass now instead of hovering over it.
 
 ## 1.114.2
 

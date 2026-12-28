@@ -230,6 +230,7 @@ export function* backyardSteps(props){
    log:[bark(0x8a6d50),bark(0x75604a)]
  }
  const cut=mat(0xffffff,{map:rings}),hollow=mat(0x24221f,{roughness:1}),screw=mat(0xb9bcc0,{metalness:.8,roughness:.35})
+ looks.cut=cut
  // Painter's tape holds the homemade ramps, with the way marked in paint.
  const tape=mat(0x1f62c9,{roughness:.9,envMapIntensity:.4,map:paint(64,64,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);for(let i=0;i<22;i++){c.fillStyle=i%2?'#dfe8ff':'#c9d8f4';c.fillRect(0,rand()*h,w,1+rand()*2)}})})
  const brushed=draw=>mat(0xffffff,{roughness:.7,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,map:paint(256,256,(c,w,h)=>{c.lineCap=c.lineJoin='round';draw(c,w,h)})})
