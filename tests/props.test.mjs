@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Vector3 as V,Quaternion as Q} from '../ridgeline/app/node_modules/three/build/three.module.js'
 import {Crawler,STEP} from '../ridgeline/app/physics.js'
 import {fleet,summit,racer,vehicles} from '../ridgeline/app/models.js'
-import {debris,solids,solidField,overlap,fence,outline,strike,openGround,border} from '../ridgeline/app/props.js'
+import {debris,solids,solidField,overlap,fence,outline,strike,openGround,border,wall} from '../ridgeline/app/props.js'
 import {createDebris,bend} from '../ridgeline/app/debris.js'
 import {segments,floorAt,playHeight,playPlaces} from '../ridgeline/app/playroom.js'
 import {cupPath,cupStarts,tablePlaces,surface,paperHeight} from '../ridgeline/app/tabletop.js'
@@ -41,7 +41,8 @@ test('fixed posts leave every racing line, trial, runway and start clear',()=>{
    if(t< -.3||t>s.len+.3||o.y1<s.y+.1||o.y0>s.y+1.4)continue
    assert.ok(abs((o.z-s.z)*s.dx-(o.x-s.x)*s.dz)>s.half+o.r,`Speedway ${o.x},${o.z}`)
  }
- for(const o of [...posts[0],...debris[0]])assert.ok(rallyPath.every(p=>hypot(p.x-o.x,p.z-o.z)>5.4+(o.r??0)),`Rally ${o.x},${o.z}`)
+ // The beam of the start gate spans the road, high above every roof.
+ for(const o of [...posts[0],...debris[0]])assert.ok(rallyPath.every(p=>o.y0>p.y+2.5||hypot(p.x-o.x,p.z-o.z)>5.4+(o.r??0)),`Rally ${o.x},${o.z}`)
  for(const o of posts[4])if(o.y0<2)assert.ok(scramble.every(p=>hypot(p.x-o.x,p.z-o.z)>laneHalf+o.r),`Scramble ${o.x},${o.z}`)
  // Scripted routes: the ridge run and the lap of camp on the home screen.
  for(const o of posts[0]){
@@ -223,6 +224,18 @@ test('the barrier round a square course holds a vehicle at any angle',()=>{
      assert.ok(Math.max(Math.abs(x),Math.abs(z))<62.31,`${model.id} ${yaw.toFixed(1)} ${x} ${z}`)
    }
    rig.p.set(62,9,0);assert.equal(fence(rig,1.4,62.3),0)
+   // A course that is not built round 0, 0: the same wall, 50 further on.
+   rig.p.set(62,0,0);assert.equal(fence(rig,3,62.3,62.3,50),0);rig.p.set(112.2,0,0);rig.v.set(9,0,0);rig.omega.set(0,0,0);assert.ok(fence(rig,3,62.3,62.3,50)>0)
+ }
+})
+test('a wall inside a course holds from both sides and lets vehicles through its gap',()=>{
+ const o={x0:-1,x1:1,z0:-50,z1:-6,top:30}
+ for(const m of vehicles)for(let yaw=0;yaw<6.28;yaw+=.4){
+   const model=tune(m,[]),b=outline(model),reach=Math.hypot(b.w,Math.max(b.front,b.rear)),at=(x,z,vx,vz)=>({model,yaw,p:new V(x,1,z),q:{x:0,z:0},v:new V(vx,0,vz),omega:new V()})
+   for(const s of [-1,1]){const rig=at(s*1.1,-20,-s*9,0);if(b.w+b.front<2.4){assert.ok(wall(rig,o)>0,m.id+yaw);assert.ok(rig.p.x*s>1.1)}}
+   const beside=at(0,-6+reach+.1,3,0);assert.equal(wall(beside,o),0)
+   const end=at(0,-5.9,0,-6);if(b.w+b.front<2.4){assert.ok(wall(end,o)>0);assert.ok(end.p.z>-5.9)}
+   const over=at(0,-20,3,0);over.p.y=33;assert.equal(wall(over,o),0)
  }
 })
 test('the net behind the quarter pipe stops cars in the air, and planes pass above the barrier',()=>{

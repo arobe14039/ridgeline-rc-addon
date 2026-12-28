@@ -37,7 +37,8 @@ import {createGarage} from './garage.js'
 import {tune,clean,roamTune} from './tuning.js'
 import {worldSteps,tiles,places as rockPlaces,region as rockRegion,wash,extent as rockExtent,south,offWorld,cells,jumpGap} from './world.js'
 import {createWeather,mesaGeometry,sandstone,grassMaterial} from './weather.js'
-import {dressDesert,desertLife,realStones,stoneMaterial,tuftGeometry} from './desert.js'
+import {dressDesert,desertLife,pebbleShapes,tuftGeometry} from './desert.js'
+import {kitMaterial} from './desertkit.js'
 import {outpost} from './outpost.js'
 import {wildSounds} from './wild.js'
 import {rallyGap,rallyHalf,rallyLine,rallyStart} from './rally.js'
@@ -152,7 +153,7 @@ setInterval(()=>{if(!document.hidden)sentinel.mark(preset)},60000)
 const $=id=>document.getElementById(id),desert=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.05,350),gl=new T.WebGLRenderer({antialias:!quality.simple,alpha:true,powerPreference:'high-performance'})
 gl.toneMapping=T.CustomToneMapping
 const pipeline=createPipeline(gl,cam),sunTint=new T.Color(1,.72,.42)
-let scene=desert,course=0,revision=-1,host=null,places,extent,unit,mapZ
+let scene=desert,course=0,revision=-1,host=null,places,extent,unit,mapX,mapZ
 const courses=['Red Rock Pass','Kitchen Workshop','Playroom Speedway','Proving Ground','The Backyard',...raceCourses.slice(5).map(c=>c.title)]
 function region(x,z){
  return course>4?raceCourses[course].regionAt(x,z):course===4?yardRegion(x,z):course===3?labRegion(x,z):course===2?playRegion(x,z):course?tableRegion(x,z):rockRegion(x,z)
@@ -290,7 +291,7 @@ function* desertSteps(){
  yield
  // Layered sandstone towers
  // Real stones replace these shapes once their scans are here.
- const pebbles=Array.from({length:8},()=>new T.IcosahedronGeometry(1,0)),mesa=mesaGeometry(),grass=tuftGeometry()
+ const pebbles=pebbleShapes(),mesa=mesaGeometry(),grass=tuftGeometry()
  let batches=new Map()
  function instance(g,c,x,y,z,w,h,d,rot=0,tilt=0){
   // The far rim surrounds the course, so it is cut like a cake.
@@ -325,7 +326,7 @@ function* desertSteps(){
   const x=more()*200-100,z=100+more()*90,size=more(),room=rallyGap(x,z)
   if(room<rallyHalf+.7)continue
   const y=rockFloor(x,z),r=.025+size**5*.23
-  const rock=instance(pebbles[i%4+(r<.1?4:0)],[0xa05439,0xce8256,0x904635,0xe8ae78][i%4],x,y,z,r,r*.72,r*.8,i)
+  const rock=instance(pebbles[i%4+(r<.1?8:r<.17?4:0)],[0xa05439,0xce8256,0x904635,0xe8ae78][i%4],x,y,z,r,r*.72,r*.8,i)
   if(r>.175&&!offWorld(x,z,9))stones.push({rock,x,y,z,r,turn:i})
   if(room>6.6&&i%7===0)tuft(x,y,z,more)
  }
@@ -334,26 +335,25 @@ function* desertSteps(){
   let x=rand()*200-100,z=rand()*200-100
   if(onStrip(0,x,z,3.5)||jumpGap(x,z)<.6||byCourse[0].top(x,z)>-Infinity)continue
   let d=wash(x,z),y=rockFloor(x,z),r=(.025+rand()**5*.23)*(d<2?.22:1)
-  const rock=instance(pebbles[i%4+(r<.1?4:0)],[0xa05439,0xce8256,0x904635,0xe8ae78][i%4],x,y,z,r,r*.72,r*.8,i)
+  const rock=instance(pebbles[i%4+(r<.1?8:r<.17?4:0)],[0xa05439,0xce8256,0x904635,0xe8ae78][i%4],x,y,z,r,r*.72,r*.8,i)
   // Fist-sized stones lie loose. Smaller ones are grit.
   if(r>.175&&max(abs(x),abs(z))<99)stones.push({rock,x,y,z,r,turn:i})
   if(d>2.4&&i%7===0)tuft(x,y,z,rand)
  }
- cacti.push(...wild.posts)
- dressDesert(scene,wild.things,details)
+ cacti.push(...wild.solid)
+ dressDesert(scene,wild.things,details,rockMaterial)
  {const life=desertLife(scene,rockFloor),spin=outpost(scene,rockFloor),drift=landmarks(scene,rockFloor,rockMaterial);ringBells=summitBells(scene,rockFloor);enliven=(seconds,dt,...rest)=>{life(seconds,dt,...rest);spin(seconds%3600);drift(seconds%3600,dt,sim)}}
  yield
  for(let [geo,groups] of batches){
-  const material=geo===grass?grassMaterial():geo===mesa?new T.MeshStandardMaterial({vertexColors:true}):stoneMaterial(pebbles.indexOf(geo))
+  const material=geo===grass?grassMaterial():geo===mesa?new T.MeshStandardMaterial({vertexColors:true}):kitMaterial()
   for(const items of groups.values()){
    yield
   let a=new T.InstancedMesh(geo,material,items.length)
   items.forEach((entry,i)=>{a.setMatrixAt(i,entry[0]);a.setColorAt(i,entry[1]);entry.push(a,i)})
-  a.castShadow=geo!==mesa&&pebbles.indexOf(geo)<4;a.receiveShadow=true;scene.add(a)
+  a.castShadow=geo!==mesa&&pebbles.indexOf(geo)<8;a.receiveShadow=true;scene.add(a)
   if(geo!==mesa){a.computeBoundingSphere();details.push(a)}
   }
  }
- realStones(pebbles)
 }
 const cacti=[],stones=[]
 // Loose stones share the scenery's instanced meshes.
@@ -459,6 +459,8 @@ function loadCourse(index){
  if(runways[index].length)fields[index]??=buildAirfield(scene,index,course?stages[course].height:rockHeight)
  loadProps(index)
  places=[rockPlaces,tablePlaces,playPlaces,stations,yardPlaces][course]??raceCourses[course].places
+ // The middle of the course, for the ones that are not built round 0, 0.
+ mapX=[0,0,0,0,0][index]??raceCourses[index].layout.chart.x??0
  mapZ=index>4?raceCourses[index].layout.chart.z:index===1?tableCenter:index?0:(south-rockExtent)/2
  extent=[(south+rockExtent)/2,tableDepth/2+4,roomWidth/2+3,64,yardExtent][course]??raceCourses[course].layout.chart.extent
  unit=extent/360
@@ -1414,10 +1416,12 @@ const leaveRoom=()=>{socket?.close(4001);location.href=location.pathname}
 function medalCase(){
  const box=document.createElement('div'),title=document.createElement('strong'),maps=document.createElement('div')
  let golds=0,count=0
- for(const place of [0,1,2,4]){
+ for(const place of [0,1,2,3,4]){
+   const here=events.filter(e=>e.offroad&&e.course===place)
+   if(!here.length)continue
    const group=document.createElement('span'),name=document.createElement('small')
-   name.textContent=courses[place].split(' ')[place===4?1:0].replace('Red','Red Rock');group.append(name)
-   for(const event of events.filter(e=>e.offroad&&e.course===place)){
+   name.textContent=['Red Rock','Kitchen','Playroom','Proving','Backyard'][place];group.append(name)
+   for(const event of here){
      const best=trials.best(event.id,sim.model.id),medal=best?medalOf(event,best):'',disc=document.createElement('i')
      count++;if(medal==='Gold'||medal==='Platinum')golds++
      disc.dataset.medal=medal.toLowerCase();disc.title=event.name+' · '+(medal||'no medal yet')
@@ -1439,7 +1443,7 @@ function drivePane(pane){
    return (event.grade?event.grade+', ':'')+(best?(event.offroad?medalOf(event,best)+', ':'')+'best '+clock(best.time):trials.outdated(event.id,sim.model.id)?'new layout, no run yet':event.offroad||event.ring?'no run yet':'set a first lap')+(top?', record '+clock(top.time)+' by '+top.name:'')
  }
  if(trials.active)lead.push(button(trials.event.offroad?'Exit trial':trials.event.ring?'Exit ring trial':'Exit time trial',act(endTrial),{icon:'flag',lead:true,id:'trialStart',detail:'Go back to free roam'}))
- else for(const event of open.filter(e=>!e.offroad))lead.push(button(event.ring?'Ring trial':'Time trial',act(()=>startTrial(event)),{icon:'flag',lead:true,id:'trialStart',detail:event.name+', '+entry(event)}))
+ else for(const event of open.filter(e=>!e.offroad))lead.push(button(event.ring?'Ring trial':'Time trial',act(()=>startTrial(event)),{icon:'flag',lead:true,id:lead.length?'trialStart'+(lead.length+1):'trialStart',detail:event.name+', '+entry(event)}))
 
  // What a driver opens the menu for in a hurry comes first, then things to do.
  section(pane,'',[resume],'lead')
@@ -1672,11 +1676,11 @@ function chartTerrain(){
 const row=new Float64Array(cells+1)
 for(let j=0;j<cells;j++){
  const v=j*unit-extent+mapZ
- let east=chartHeight(-extent,v)
+ let east=chartHeight(mapX-extent,v)
  for(let i=0;i<cells;i++){
- const u=i*unit-extent,h=east,north=j?row[i]:chartHeight(u,v-unit)
+ const u=i*unit-extent+mapX,h=east,north=j?row[i]:chartHeight(u,v-unit)
  row[i]=h
- east=chartHeight((i+1)*unit-extent,v)
+ east=chartHeight((i+1)*unit-extent+mapX,v)
  const light=max(.34,min(1.35,.84+1.1*(east-north)))
  const contour=floor(h/2)!==floor(east/2)||floor(h/2)!==floor(north/2)
  const shade=(contour?.71:1)*light
@@ -1748,11 +1752,11 @@ function drawMap(){
  // free spot round its place, and the small second line goes when it is tight.
  const pixel=1/fit,small=classList.contains('short')?.8:1,title=.98*small*rem*pixel,sub=.8*small*rem*pixel,taken=[]
  large.textAlign='center';large.lineJoin='round';large.strokeStyle='#1b1512';large.lineWidth=4*pixel
- for(const {course:c,gates:[g]} of events)if(c===course){const u=360+g.x/unit,v=360+(g.z-mapZ)/unit,r=5*pixel;taken.push([u-r,v-r,u+r,v+r])}
+ for(const {course:c,gates:[g]} of events)if(c===course){const u=360+(g.x-mapX)/unit,v=360+(g.z-mapZ)/unit,r=5*pixel;taken.push([u-r,v-r,u+r,v+r])}
  // Nor does a name hide under your own arrow.
- {const u=360+x/unit,v=360+(z-mapZ)/unit,r=17*pixel;taken.push([u-r,v-r,u+r,v+r])}
+ {const u=360+(x-mapX)/unit,v=360+(z-mapZ)/unit,r=17*pixel;taken.push([u-r,v-r,u+r,v+r])}
  for(const [name,u,v,feature] of places){
-  const px=360+u/unit,py=360+(v-mapZ)/unit
+  const px=360+(u-mapX)/unit,py=360+(v-mapZ)/unit
   large.font=title+'px B';const w=large.measureText(name).width
   large.font=sub+'px A';const w2=large.measureText(feature).width
   let best=null
@@ -1772,12 +1776,12 @@ function drawMap(){
   }
  }
  const dot=pixel*1.15
- for(const o of others.values())marker(large,360+o.X/unit,360+(o.Z-mapZ)/unit,'#52e2ff',7*dot)
+ for(const o of others.values())marker(large,360+(o.X-mapX)/unit,360+(o.Z-mapZ)/unit,'#52e2ff',7*dot)
  large.fillStyle='#ffffffd0'
- for(const r of runways[course]){large.save();large.translate(360+r.x/unit,360+(r.z-mapZ)/unit);large.rotate(-r.a);large.fillRect(-RUNWAY.width/4/unit,-RUNWAY.length/2/unit,RUNWAY.width/2/unit,RUNWAY.length/unit);large.restore()}
- for(const {course:c,gates:[g]} of events)if(c===course)marker(large,360+g.x/unit,360+(g.z-mapZ)/unit,'#ff893e',5*dot)
+ for(const r of runways[course]){large.save();large.translate(360+(r.x-mapX)/unit,360+(r.z-mapZ)/unit);large.rotate(-r.a);large.fillRect(-RUNWAY.width/4/unit,-RUNWAY.length/2/unit,RUNWAY.width/2/unit,RUNWAY.length/unit);large.restore()}
+ for(const {course:c,gates:[g]} of events)if(c===course)marker(large,360+(g.x-mapX)/unit,360+(g.z-mapZ)/unit,'#ff893e',5*dot)
  for(const nut of treasure.marks){
-  const u=360+nut.x/unit,v=360+(nut.z-mapZ)/unit
+  const u=360+(nut.x-mapX)/unit,v=360+(nut.z-mapZ)/unit
   large.beginPath()
   if(nut.found){
    for(const [r,way] of [[7,1],[2.8,-1]]){for(let k=0;k<6;k++)large[k?'lineTo':'moveTo'](u+r*dot*sin(k*way*PI/3),v+r*dot*cos(k*way*PI/3));large.closePath()}
@@ -1786,7 +1790,7 @@ function drawMap(){
  }
  $('nutCount').textContent=treasure.count+' of '+treasure.total
  $('nutKey').hidden=!treasure.total
- vehicleArrow(large,360+x/unit,360+(z-mapZ)/unit,-a,dot)
+ vehicleArrow(large,360+(x-mapX)/unit,360+(z-mapZ)/unit,-a,dot)
 }
 function toggleMap(){
  if(atlas.open){atlas.close();return}
@@ -1806,7 +1810,7 @@ function hud(){
  }else{$('leanLabel').textContent='TILT';$('tilt').textContent=lean+'°'}
  $('lean').classList.toggle('warn',lean>=22&&!car.fly)
  m.clearRect(0,0,320,320);m.save();m.translate(160,160);m.rotate(a);m.scale(course?4:5,course?4:5);m.translate(-x,-z)
- m.drawImage(chart,-extent,mapZ-extent,extent*2,extent*2)
+ m.drawImage(chart,mapX-extent,mapZ-extent,extent*2,extent*2)
  marker(m,0,0,'#ff9a36',course?.68:1.32)
  for(const o of others.values())marker(m,o.X,o.Z,'#52e2ff',1.12)
  m.fillStyle='#ffffffd0'
@@ -2106,14 +2110,15 @@ function keepCameraInside(){
  cam.position.z=max(-d,min(d,cam.position.z))
 }
 let stats
-// In a race the body leans, squats and bounces over its wheels: see sway.js.
+// The body leans, squats and dips over its wheels: see sway.js. Benchmarks go without.
 let revving=0
 function sit(rig,body,steer,spin,lengths,blend,dt,rev=0){
  if(podium.on)return standStill(rig,body,spin)
  rig.halt=null
- if(!race)return pose(rig,body.p,body.q,steer,spin,lengths,blend)
- rig.sway??=createSway(rig.model)
- const s=rig.sway.step(body,lengths.slice(0,4),dt,rev)
+ if(run)return pose(rig,body.p,body.q,steer,spin,lengths,blend)
+ // The garage may have changed its wheels and springs.
+ if(rig.sway?.model!==rig.model)rig.sway=createSway(rig.model)
+ const s=rig.sway.step(body,lengths.slice(0,4),dt,rev,!race)
  pose(rig,s.p,s.q,steer,spin,s.lengths,blend);settle(rig,s)
 }
 const groundPeers=[],riders=[],crowd=createCrowd(),glide=createGlide()

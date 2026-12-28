@@ -2,6 +2,7 @@
 //   node tools/build-solids.mjs                 writes app/toysolids.js
 //   import {fill} from './build-solids.mjs'     for a mesh of your own:
 //     fill({positions, index}, {cell, fine, most}) returns [[x, z, r, y0, y1], …]
+//     pack({positions, index}, {cell, out, gap}) does the same to a given error
 // Three steps: fill a grid of small cubes with the mesh and what it encloses, put
 // slices that look alike together, cover each slice with discs that never leave it.
 import fs from 'node:fs'
@@ -67,6 +68,56 @@ export function fill(mesh,{cell,fine=1e9,most=14,left=.06,differ=.16}={}){
  })
  end(layers.length)
  return out
+}
+// A slice without its holes: nothing gets into them from the side.
+function closed(mask,W,H){
+ const out=new Uint8Array(W*H).fill(1),stack=[0];out[0]=0
+ while(stack.length){const i=stack.pop(),x=i%W;for(const j of [x?i-1:-1,x<W-1?i+1:-1,i-W,i+W])if(j>=0&&j<W*H&&out[j]&&!mask[j]){out[j]=0;stack.push(j)}}
+ return out
+}
+// Squared distance to the nearest empty cell, for a whole slice at once.
+function reach(mask,W,H){
+ const D=new Float32Array(W*H),line=(at,step,n)=>{
+   const f=Array.from({length:n},(_,i)=>D[at+i*step]),v=[0],z=[-1e9,1e9];let k=0
+   for(let q=1;q<n;q++){let s;while((s=(f[q]+q*q-f[v[k]]-v[k]*v[k])/(2*q-2*v[k]))<=z[k])k--;k++;v[k]=q;z[k]=s;z[k+1]=1e9}
+   k=0;for(let q=0;q<n;q++){while(z[k+1]<q)k++;D[at+q*step]=(q-v[k])**2+f[v[k]]}
+ }
+ for(let i=0;i<D.length;i++)D[i]=mask[i]?1e7:0
+ for(let x=0;x<W;x++)line(x,W,H);for(let z=0;z<H;z++)line(z*W,1,W)
+ return D
+}
+// Like fill, but with a known error and far fewer discs for open or leaning things.
+// Of all upright discs that nowhere stand out of the mesh by more than `out`, take
+// the one that accounts for most of it, until all of it lies within `gap` of a disc.
+// from, to: only this part of the height. full: also fill what a slice encloses.
+export function pack(mesh,{cell:c,out=.12,gap=.25,from=-1e9,to=1e9,full=false}){
+ const {o,n:[W,,H],layers,lo}=cubes(mesh,c),first=max(0,floor((from-o[1])/c)),used=layers.slice(first,max(first,ceil((to-o[1])/c))).map(l=>full?closed(l,W,H):l),N=used.length
+ if(!N)return []
+ const D=used.map(l=>reach(l,W,H)),open=used.map(l=>l.slice()),list=[],all=[]
+ const each=([i,d,a,b],f)=>{
+   const x=i%W,z=floor(i/W),r=Math.sqrt(d)-.5+(out+gap)/c,R=ceil(r)
+   for(let v=max(0,z-R);v<=min(H-1,z+R);v++)for(let u=max(0,x-R);u<=min(W-1,x+R);u++)if((u-x)**2+(v-z)**2<=r*r)for(let y=max(0,a-1);y<=min(N-1,b+1);y++)if(open[y][u+v*W])f(y,u+v*W)
+ }
+ for(let i=0;i<W*H;i++)for(let y=0;y<N;y++){
+   const d=D[y][i];if(!d||y&&D[y-1][i]===d)continue
+   // Next to a clearly better place this one is not worth a try.
+   const r=Math.sqrt(d);if([1,-1,W,-W].some(s=>Math.sqrt(D[y][i+s])>r+.85)||[W+1,W-1,-W-1,1-W].some(s=>Math.sqrt(D[y][i+s])>r+1.2))continue
+   let a=y,b=y;while(a&&D[a-1][i]>=d)a--;while(b<N-1&&D[b+1][i]>=d)b++
+   all.push([i,d,a,b,3.15*(r+(out+gap)/c)**2*(b-a+3)])
+ }
+ // The best first; what one is worth only ever goes down.
+ const up=i=>{const q=all[i];while(i){const p=i-1>>1;if(all[p][4]>=q[4])break;all[i]=all[p];i=p}all[i]=q}
+ const down=i=>{const q=all[i];for(;;){let k=i*2+1;if(k>=all.length)break;if(k+1<all.length&&all[k+1][4]>all[k][4])k++;if(all[k][4]<=q[4])break;all[i]=all[k];i=k}all[i]=q}
+ all.forEach((_,i)=>up(i))
+ while(all.length){
+   const best=all[0];let count=0;each(best,()=>count++)
+   if(!count){const end=all.pop();if(all.length){all[0]=end;down(0)}continue}
+   if(count<best[4]*.97){best[4]=count;down(0);continue}
+   each(best,(y,i)=>open[y][i]=0)
+   const [i,d,a,b]=best
+   list.push([o[0]+(i%W+.5)*c,o[2]+(floor(i/W)+.5)*c,(Math.sqrt(d)-.5)*c+out,max(lo[1],o[1]+(first+a)*c),o[1]+(first+b+1)*c].map(v=>round(v*1000)/1000))
+ }
+ return list
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){
  const app=path.join(path.dirname(fileURLToPath(import.meta.url)),'../ridgeline/app'),three=pathToFileURL(path.join(app,'node_modules/three/build/three.module.js')).href

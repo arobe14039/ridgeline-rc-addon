@@ -1,41 +1,30 @@
-// Draws what wild.js planned for Red Rock Pass: scanned boulders, quiver trees,
+// Draws what wild.js planned for Red Rock Pass: boulders, quiver trees,
 // bushes and the camp, dry grass, and the life in between.
 import * as T from './node_modules/three/build/three.module.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
-import {whenScanned,stand,parts,picture} from './scans.js'
+import {whenScanned,stand} from './scans.js'
+import {made,kitShape,standKit} from './desertkit.js'
 import {noise,density} from './weather.js'
 import {fire} from './wild.js'
 const {PI,sin,cos,min,max,abs,hypot,floor}=Math
 const V=T.Vector3
-// Pictures are neutral stone and gray wood. The desert's dust is on all of it.
-const dusty={pillars:0xe9a27c,block:0xe0997a,lump:0xe39a72,log:0xe8c4a2,fire:0xd9a88a}
 // How far away each still shows. Small plants go first.
 const reach={quiverA:3,quiverB:2.4,pillars:2.4,block:2.4,lump:2,log:1.6,barrel:2,crate:2,chest:2,fire:2,generator:2,scrubA:1.3,scrubB:1.3,othonna:1.2,rooibosA:1.2}
-export function dressDesert(scene,things,details){
- whenScanned(()=>{
-   for(const [name,list] of Object.entries(Object.groupBy(things,o=>o.scan))){
-     const meshes=stand(scene,name,list)
-     for(const mesh of meshes){
-       if(dusty[name])mesh.material.color.set(dusty[name]).multiplyScalar(1.9)
-       mesh.computeBoundingSphere();mesh.userData.reach=reach[name]??1
-       details.push(mesh)
-     }
-   }
- },'scans-desert.bin')
+// Plants are scans. Rocks, trees and the camp come from desertkit.js; `stone` is
+// the ground's own material, so the beds of a cliff run on through a boulder.
+export function dressDesert(scene,things,details,stone){
+ const all=Object.entries(Object.groupBy(things,o=>o.scan)),show=(name,meshes)=>{
+   for(const mesh of meshes){mesh.computeBoundingSphere();mesh.userData.reach=reach[name]??1;details.push(mesh)}
+ }
+ for(const [name,list] of all)if(made(name))show(name,standKit(scene,name,list,stone))
+ whenScanned(()=>{for(const [name,list] of all)if(!made(name))show(name,stand(scene,name,list))},'scans-desert.bin')
 }
-// Loose stones and grit take the shape of real ones, fitted to the size that
-// debris.js rolls them at.
-const stoneFaces=['boulders-01','boulders-01','rocks-01','stones-01'].map(name=>'scan-desert-namaqualand-'+name+'.webp')
-export function realStones(kinds){
- whenScanned(()=>kinds.forEach((geometry,i)=>{
-   const [part]=parts(['stoneA','stoneB','stoneC','stoneD','gritA','gritB','gritC','gritD'][i]),g=part.geometry.clone()
-   g.computeBoundingBox()
-   const {min:a,max:b}=g.boundingBox,m=new T.Matrix4().makeScale(2/(b.x-a.x),2/(b.y-a.y),2/(b.z-a.z)).multiply(new T.Matrix4().makeTranslation(-(a.x+b.x)/2,-(a.y+b.y)/2,-(a.z+b.z)/2))
-   g.applyMatrix4(m)
-   for(const key of ['position','normal','uv'])geometry.setAttribute(key,g.attributes[key])
-   geometry.setIndex(g.index);geometry.boundingSphere=geometry.boundingBox=null
- }),'scans-desert.bin')
-}
+// Loose stones, small ones and grit, four of each, fitted to the size that debris.js rolls them at.
+export const pebbleShapes=()=>['stone','small','grit'].flatMap(size=>['A','B','C','D'].map(k=>size+k)).map(name=>{
+ const g=kitShape(name).clone();g.computeBoundingBox()
+ const {min:a,max:b}=g.boundingBox
+ return g.translate(-(a.x+b.x)/2,-(a.y+b.y)/2,-(a.z+b.z)/2).scale(2/(b.x-a.x),2/(b.y-a.y),2/(b.z-a.z))
+})
 // A clump of dry grass: thin curved blades, bleached at the tips.
 export function tuftGeometry(seed=5,blades=20){
  const rand=()=>(seed=seed*16807%2147483647)/2147483647
@@ -187,4 +176,3 @@ export function desertLife(scene,ground){
    }
  }
 }
-export const stoneMaterial=i=>new T.MeshStandardMaterial({map:picture(stoneFaces[i%4],true),color:new T.Color().setScalar(2.8),roughness:.95})

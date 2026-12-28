@@ -12,7 +12,7 @@ import {Crawler} from '../ridgeline/app/physics.js'
 import {fleet} from '../ridgeline/app/models.js'
 import {tune} from '../ridgeline/app/tuning.js'
 const {hypot,abs,sin,cos,max,PI}=Math
-const {height}=buildWorld(),ground=height.ground,posts=solids(0,ground,plan(ground).posts)
+const {height}=buildWorld(),ground=height.ground,posts=solids(0,ground,plan(ground).solid)
 
 test('there is room to drive under the arch, and its stone is solid',()=>{
  const wide=archPosts.filter(([x,z,r,y0])=>y0-ground(x,z)>5.5)

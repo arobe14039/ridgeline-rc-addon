@@ -5,7 +5,7 @@ import {doormat,badge} from './tirehump.js'
 import {patch,pumpkin,peel} from './pumpkins.js'
 import {density} from './weather.js'
 import {fence,trees,steps,hoops,hoopHalf,bannerPosts,sprinkler,gnomes,scenery,shrubs,creepers,
- relief,soil,stackAt,hill,patio,pool,windmills,washPost,block,splits,tank,rootAt,pumpkins,pumpkinVines,pumpkinLeaves} from './yard.js'
+ relief,soil,stackAt,hill,patio,pool,windmills,washPost,block,splits,tank,rootAt,barkAt,splitY,pumpkins,pumpkinVines,pumpkinLeaves} from './yard.js'
 import {drawDebris,foldAway} from './debris.js'
 import {finds} from './finds.js'
 import {whenScanned,stand,parts,loose,leafy,peak,breeze} from './scans.js'
@@ -107,8 +107,7 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
    for(let i=0;i<p.count;i++){
      // Rows crowd towards the roots, which run out along the ground.
      const v=(p.getY(i)+.5)**2,y=v*62-1,a=Math.atan2(p.getZ(i),p.getX(i)),down=Math.exp(-max(0,y)/2.6)
-     const spread=rootAt(x,a),ridge=abs(sin(a*21+1.6*sin(y*.42+a*3)+.7*sin(y*1.3)))
-     const R=r*(1-.2*v)*(1+.05*sin(a*3+y*.16))+down*r*spread+.34*ridge*(1-.6*down)-.1+.1*sin(a*47+y*2.3)
+     const spread=rootAt(x,a),R=barkAt({x,r},y,a)
      p.setXYZ(i,cos(a)*R,y,sin(a)*R);uv.setXY(i,i%121/120*6,(y-down*r*spread)/7.4)
    }
    // The bark closes without a seam.
@@ -188,7 +187,7 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
    const top=new T.CircleGeometry(r+.02,48).rotateX(-PI/2);add(top,looks.cut,x,y+h,z,0,1)
    // Split logs lie beside it.
    for(const [u,v,a,l,tip] of splits){
-     const Y=relief(x+u,z+v)+(tip>1?.75:.02),lay=(g,m)=>add(g,m,x+u,Y,z+v,tip,a)
+     const Y=splitY(u,v,tip),lay=(g,m)=>add(g,m,x+u,Y,z+v,tip,a)
      const q=new T.CylinderGeometry(1.25,1.25,l,18,1,true,0,PI),uv=q.attributes.uv;for(let i=0;i<uv.count;i++)uv.setY(i,uv.getY(i)*l/7.4)
      lay(q.rotateZ(PI/2),bark);lay(saw(new T.PlaneGeometry(l,2.5).rotateX(PI/2),l,.01,2.5),handle)
      for(const e of [-1,1])lay(new T.CircleGeometry(1.25,18,0,PI).rotateY(e*PI/2).translate(e*l/2,0,0),looks.cut)
@@ -281,7 +280,7 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
    for(const name of kinds)stand(scene,name,grown[name])
    // Butterflies settle on whatever stands highest nearby.
    const tops=(...names)=>scenery.filter(o=>names.includes(o.scan)).map(o=>peak(o.scan,{...o,y:o.y??relief(o.x,o.z)-(o.sink??.04)}))
-   const south=tops('toolbox','plant','crate').filter(p=>p[1]<14),west=tops('can','basket','bucket','gnome').filter(p=>p[0]<-30),east=tops('stump','gnome','bench').filter(p=>p[0]>60)
+   const south=tops('toolbox','plant','crate').filter(p=>p[1]<14),west=tops('can','bucket','gnome').filter(p=>p[0]<-30),east=tops('stump','gnome','bench').filter(p=>p[0]>60)
    const life=insects({rounds:[south,west,east],hives:[...beds.gazaniaA,...beds.empodium].filter((_,i)=>i%9===0).slice(0,12).map(o=>[o.x,o.y+o.s*.6+1,o.z])})
    critters=flutter({scene,mat,paint,rand,life})
    stand(arm,'sprinklerArm',[{x:0,y:0,z:0,s:4.2}])

@@ -1,7 +1,7 @@
 // Two-wheeled physics for the KDX200. Real RC motorcycles stay up with a
 // spinning gyro, so balance is a bounded torque about the roll axis. Leaning,
 // wheelies, stoppies and slides come from the forces at the two tires.
-import {Crawler,STEP,AIR_PITCH,AIR_ROLL,SLIDE,swing,tame,footing,parting} from './physics.js'
+import {Crawler,STEP,AIR_PITCH,AIR_ROLL,SLIDE,swing,tame,footing,parting,settle,easing} from './physics.js'
 import {patchGrip,tractionLimit} from './drivetrain.js'
 import {headOf,roofOver,keepUnder} from './covers.js'
 import {Vector3 as V,Quaternion as Q} from './node_modules/three/build/three.module.js'
@@ -87,7 +87,7 @@ export class Motorbike extends Crawler{
    if(!ask)this.throttle=0
    const target=this.throttle*(this.throttle<0?2.6:low?d.low:d.high)*power
 
-   const force=new V(0,-G,0),torque=new V()
+   const force=new V(0,-G,0),torque=new V(),floor=new V()
    const apply=(r,f)=>{force.add(f);torque.add(new V().crossVectors(r,f))}
    const velocity=r=>new V().crossVectors(omega,r).add(v)
    const normal=(x,z,e)=>new V(h(x-e,z)-h(x+e,z),2*e,h(x,z-e)-h(x,z+e)).normalize()
@@ -97,7 +97,7 @@ export class Motorbike extends Crawler{
    for(const [x,y,z,size] of m.shell){
      const r=new V(x,y,z).applyQuaternion(q),X=p.x+r.x,Z=p.z+r.z,depth=h(X,Z)+size-p.y-r.y
      if(depth<=0)continue
-     touching=true
+     touching=true;floor.y+=1
      const n=normal(X,Z,.1),vel=velocity(r),vn=vel.dot(n),load=clamp(scrape*depth*n.y-13*vn,0,this.down?80:26)*parting(vn)
      vel.addScaledVector(n,-vn).multiplyScalar(-min(12,(this.down?.55:.2)*load/max(.001,vel.length())))
      apply(r,vel.addScaledVector(n,load))
@@ -140,7 +140,7 @@ export class Motorbike extends Crawler{
      const load=clamp(strut*alignment,0,75)*parting(vn)
      w.load=load/2
      if(!load){w.shear.set(0,0,0);continue}
-     contact.addScaledVector(n,load)
+     contact.addScaledVector(n,load);floor.addScaledVector(n,load)
      forward.projectOnPlane(n).normalize()
      const side=new V().crossVectors(forward,n)
      const speed=vel.dot(forward),lateral=vel.dot(side),slip=speed-w.speed
@@ -170,7 +170,7 @@ export class Motorbike extends Crawler{
    const clamping=powered?[0,0]:[hard?(sliding?6:9)*clamp(1+(pitch+.1)*6,0,1):0,hard?sliding?16:6:0]
    this.driftMix+=clamp((sliding?1:0)-this.driftMix,-5*dt,9*dt)
    front.speed-=front.reaction*dt/FRONT_SPIN
-   const pulling=clamp((target-this.drive)*(low?8:3.4),-9,11.4)*d.thrust*power*clamp(1-(pitch-.85)*4,0,1)*(abs(lean)>.25&&!this.down?clamp(1.5-(this.drive-pace)/3,.12,1):1)
+   const pulling=clamp((target-this.drive)*(low?8:3.4),-9,grounded?11.4*easing(d,this.drive,power):11.4)*d.thrust*power*clamp(1-(pitch-.85)*4,0,1)*(abs(lean)>.25&&!this.down?clamp(1.5-(this.drive-pace)/3,.12,1):1)
    const was=this.drive
    this.drive+=dt*((ask?pulling:0)-rear.reaction-d.loss*this.drive)/REAR_SPIN
    const engine=!ask?(this.freewheel?.2:d.drag*.45):0
@@ -216,6 +216,7 @@ export class Motorbike extends Crawler{
      }
    }
    if(grounded){
+     settle(this,floor,force,torque,right,dt)
      this.airTime=this.airControl=0;this.rolling=false
      this.heldSide=abs(airRoll)>AIR_ROLL.dead?sign(airRoll):0
    }else{
