@@ -2,6 +2,7 @@
 // scans.bin holds the Backyard's shapes and scans-desert.bin those of Red Rock
 // Pass; scan-*.webp hold the surfaces.
 import * as T from 'three'
+import {picture as paint,isPacked} from './pictures.js'
 import {SOFT} from './surface.js'
 const loaded=new Set(),models=new Map()
 const load=file=>globalThis.boot.data(file).then(b=>{
@@ -15,15 +16,26 @@ function read(buffer){
  return {head,at,buffer}
 }
 const pictures=new Map(),materials=new Map(),shapes=new Map()
-export function picture(file,color){
- if(pictures.has(file))return pictures.get(file)
- const image=globalThis.boot.texture(file),map=new T.Texture(image)
- // Scans keep the glTF convention: the picture's first row is v = 0.
- map.flipY=false;map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=4
- if(color)map.colorSpace=T.SRGBColorSpace
- if(image.complete&&image.naturalWidth)map.needsUpdate=true;else image.addEventListener('load',()=>{map.needsUpdate=true},{once:true})
- pictures.set(file,map)
- return map
+// Scans keep the glTF convention: the picture's first row is v = 0. Kept apart
+// for each kind, because a change of graphics level changes which one is used.
+// The labels of nearly everything on sale are in this one picture.
+const labels=file=>file==='scan-larder-color.webp'
+const kindOf=file=>isPacked(file)?'packed ':''
+export function picture(file,color=false){
+ const key=kindOf(file)+file
+ if(!pictures.has(key)){
+   const map=paint(file,{color,flip:false,sharp:4,fine:labels(file)?2:1})
+   pictures.set(key,map)
+   map.addEventListener('dispose',()=>forget(key,map))
+ }
+ return pictures.get(key)
+}
+// Freed with its course: let go of everything that would keep it in memory. What
+// is still drawn holds its own references.
+function forget(key,map){
+ if(pictures.get(key)===map)pictures.delete(key)
+ for(const [name,m] of materials)if(m.map===map||m.normalMap===map)materials.delete(name)
+ for(const [name,list] of shapes)if(list.some(({material:m})=>m.map===map||m.normalMap===map))shapes.delete(name)
 }
 // Seconds on the course's clock. Plants bend in the wind by it.
 export const breeze={value:0}
@@ -125,8 +137,7 @@ function unpack(buffer){
 // `ready` resolves to the shapes by id. The material can be used before that.
 export function scanSet(name,{relief=true}={}){
  const at=part=>picture('scan-'+name+'-'+part+'.webp',part==='color'),gloss=at('gloss')
- // The labels of nearly everything on sale are in this one picture.
- if(name==='larder')at('color').userData.detail=1.5
+ if(labels('scan-'+name+'-color.webp'))at('color').userData.detail=1.5
  const material=new T.MeshStandardMaterial({map:at('color'),normalMap:relief?at('relief'):null,roughnessMap:gloss,metalnessMap:gloss,roughness:1,metalness:1,vertexColors:true})
  return {material,ready:globalThis.boot.data('scans-'+name+'.bin').then(unpack)}
 }

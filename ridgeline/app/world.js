@@ -140,20 +140,44 @@ export function* worldSteps(){
  return {terrain,height}
 }
 
-// Shared vertex buffers, independent index ranges for frustum culling.
-export function tiles(terrain){
- const pieces=[],indices=terrain.index.array
- for(let row=0;row<rows;row+=60)for(let col=0;col<cells;col+=60){
-  const g=new T.BufferGeometry()
-  for(const [name,attr] of Object.entries(terrain.attributes))g.setAttribute(name,attr)
-  const part=new Uint32Array(60*60*6)
-  for(let i=0;i<60;i++){
-   const start=((row+i)*cells+col)*6
-   part.set(indices.subarray(start,start+360),i*360)
+// Shared vertex buffers, independent index ranges for frustum culling. Each tile
+// has coarser versions of itself for when it is far away, see distance.js.
+const SIDE=60
+export function tiles(terrain,wide=cells){
+ const pieces=[],indices=terrain.index.array,line=wide+1,P=terrain.attributes.position,box=new T.Box3(),v=new T.Vector3()
+ for(let row=0;row<indices.length/6/wide;row+=SIDE)for(let col=0;col<wide;col+=SIDE){
+  const shape=index=>{
+   const g=new T.BufferGeometry()
+   for(const [name,attr] of Object.entries(terrain.attributes))g.setAttribute(name,attr)
+   g.setIndex(new T.BufferAttribute(new Uint32Array(index),1))
+   return g
   }
-  g.setIndex(new T.BufferAttribute(part,1))
-  g.boundingSphere=new T.Sphere(new T.Vector3(col*.3-99,13,row*.3-99),33)
+  const part=new Uint32Array(SIDE*SIDE*6)
+  for(let i=0;i<SIDE;i++){
+   const start=((row+i)*wide+col)*6
+   part.set(indices.subarray(start,start+SIDE*6),i*SIDE*6)
+  }
+  const g=shape(part),first=row*line+col
+  box.makeEmpty()
+  for(let i=0;i<=SIDE;i++)for(let j=0;j<=SIDE;j++)box.expandByPoint(v.fromBufferAttribute(P,first+i*line+j))
+  const ball=g.boundingSphere=box.getBoundingSphere(new T.Sphere())
+  g.userData.coarser=[2,4].map(step=>{const c=shape(coarse(first,line,step));c.boundingSphere=ball;return c})
   pieces.push(g)
  }
  return pieces
+}
+// The same tile in squares of `step` cells. Its rim keeps every corner, so there is
+// no gap beside a tile with more detail.
+export function coarse(first,line,step){
+ const list=[],at=(i,j)=>first+i*line+j
+ for(let i=0;i<SIDE;i+=step)for(let j=0;j<SIDE;j+=step){
+  const n=i+step,m=j+step
+  if(i&&j&&n<SIDE&&m<SIDE){list.push(at(i,j),at(n,j),at(i,m),at(n,j),at(n,m),at(i,m));continue}
+  // Once round the square, with every corner that lies on the rim.
+  const ring=[],run=(on,point)=>{for(let s=0;s<step;s+=on?1:step)ring.push(point(s))}
+  run(j===0,s=>at(i+s,j));run(n===SIDE,s=>at(n,j+s));run(m===SIDE,s=>at(n-s,m));run(i===0,s=>at(i,m-s))
+  const middle=at(i+step/2,j+step/2)
+  ring.forEach((a,k)=>list.push(middle,a,ring[(k+1)%ring.length]))
+ }
+ return list
 }

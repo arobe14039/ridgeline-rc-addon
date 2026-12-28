@@ -3,6 +3,7 @@ const {createHash}=require('node:crypto')
 const zlib=require('node:zlib')
 // One build revision detects updates. Each resource has its own immutable URL.
 const files=[
+  'distance.js','pictures.js','vendor/basis_transcoder.js','vendor/basis_transcoder.wasm','vendor/BASIS-LICENSE.txt',
   'simmer.js','kitchenroom.js','papercraft.js','toaster.js',
  'wings.js','rings.js','airplane.js','biplane.js','paperplane.js','airfield.js','render.js','quality.js','device.js','memory.js','cull.js','crowd.js','glide.js','lighting.js','surface.js',
  'network.js','clock.js','flight.js','hoist.js','lab.js','camera.js','metrics.js','benchmark.js','showcase-k10.jpg','showcase-apex.jpg','showcase-cup.jpg','split.js','height.js','covers.js','helicopter.js','shared.js','props.js','debris.js','rescue.js','trials.js','ghost.js','times.js','driver.js','touch.js','menu.js','units.js','challenge.js','pins.js','stages.js','stagekit.js','boulders.js','homemade.js','stagescape.js','gates.js','rally.js','rallyscape.js','race.js','airrace.js','racing.js','raceparts.js','racekit.js','builder.js','arrival.js','items.js','kart.js','racefx.js','music.js','effects.js','itemmodels.js','raceitems.js',
@@ -17,6 +18,13 @@ const files=[
 ]
 // Menu pictures, one per vehicle. See tools/vehicle-cards.cjs.
 files.push(...fs.readdirSync(__dirname).filter(name=>/^(card|photo|scan|arrive)-[\w-]+\.webp$/.test(name)))
+// Compressed copies of pictures, except where the picture has changed since. See
+// tools/pack-textures.mjs.
+for(const [name,sha] of Object.entries(JSON.parse(fs.readFileSync(__dirname+'/packed.json','utf8')))){
+ const copy='packed/'+name.replace(/\.\w+$/,'.ktx2')
+ if(fs.existsSync(__dirname+'/'+copy)&&fs.existsSync(__dirname+'/'+name)&&createHash('sha256').update(fs.readFileSync(__dirname+'/'+name)).digest('hex').startsWith(sha))files.push(copy)
+ else console.warn('Compressed picture out of date, using the original: '+name)
+}
 // Recordings and loops. See tools/build-sounds.py.
 files.push(...fs.readdirSync(__dirname+'/sounds').map(name=>'sounds/'+name))
 const template=fs.readFileSync(__dirname+'/index.html','utf8')
@@ -60,7 +68,7 @@ const html=template.replaceAll('__ASSET_ROOT__/', '/')
  .replace(/url\(['"]?\/([^'")]+)['"]?\)/g,(match,file)=>urls[file]?'url("'+urls[file]+'")':match)
  .replace('__PRELOADS__',()=>modules().map(url=>'<link rel="modulepreload" href="'+url+'">').join('\n'))
  .replace('__IMPORTS__',JSON.stringify({imports}))
- .replace('__IMAGES__',JSON.stringify(Object.fromEntries(Object.entries(urls).filter(([name])=>/\.(jpg|webp|bin)$/.test(name)))))
+ .replace('__IMAGES__',JSON.stringify(Object.fromEntries(Object.entries(urls).filter(([name])=>/\.(jpg|webp|bin|ktx2)$|basis_transcoder/.test(name)))))
  .replace('__SOUNDS__',JSON.stringify(Object.fromEntries(Object.entries(urls).filter(([name])=>name.endsWith('.mp3')))))
  .replace('__ENTRY__',prefix+'/game.js').replaceAll('__BUILD_ID__',build)
 // Compressed copies, made one at a time after the server is up, so a small
@@ -169,7 +177,7 @@ const server=require('http').createServer((req,res)=>{
  const data=immutable.get(req.url)??assets.get(versioned?path.slice(prefix.length):path)
  if(!data)return res.writeHead(404).end()
  if(versioned||immutable.has(req.url))res.setHeader('Cache-Control','public, max-age=31536000, immutable')
- send(req,res,data,{'Content-Type':path.endsWith('.js')?'text/javascript':path.endsWith('.jpg')?'image/jpeg':path.endsWith('.webp')?'image/webp':path.endsWith('.bin')?'application/octet-stream':path.endsWith('.mp3')?'audio/mpeg':path.endsWith('.txt')?'text/plain':'font/woff2'})
+ send(req,res,data,{'Content-Type':path.endsWith('.js')?'text/javascript':path.endsWith('.jpg')?'image/jpeg':path.endsWith('.webp')?'image/webp':/\.(bin|ktx2)$/.test(path)?'application/octet-stream':path.endsWith('.wasm')?'application/wasm':path.endsWith('.mp3')?'audio/mpeg':path.endsWith('.txt')?'text/plain':'font/woff2'})
 })
 const {sharedRoom,updateTruck}=require('./room.js')
 const {createRoom,listLobbies,newCode,codeOf,findRoom}=require('./lobby.cjs')
