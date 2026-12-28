@@ -143,7 +143,7 @@ const beside=(m,along,lat)=>[m.x+m.dx*along-m.dz*lat,m.z+m.dz*along+m.dx*lat]
 // {x, z, r, y0, y1}. `ground` samples the course. `extra` adds [x, z, r, height].
 export function solids(course,ground,extra=[]){
  const list=[]
- const stand=(x,z,r,h)=>{const y=ground(x,z);list.push({x,z,r,y0:y-.3,y1:y+h})}
+ const stand=(x,z,r,h,low)=>{const y=ground(x,z);list.push({x,z,r,y0:y-.3,y1:y+h,...low&&{low:true}})}
  const span=(x,z,r,y0,y1)=>list.push({x,z,r,y0,y1})
  for(const [x,z] of anchors[course]){stand(x,z,.14,1.02);list.at(-1).anchor=true}
  for(const strip of runways[course])stand(...sockAt(strip),.06,2.4)
