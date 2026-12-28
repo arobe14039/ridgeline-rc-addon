@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.239.0
+
+**Red Rock Canyon Run: no speed pads in the shortcut.**
+
+- The Stamp Mill tunnel has no boost pads any more. Its loose ore no longer slows you down either: it is short, and the iron stamps are the risk.
+
 ## 1.238.0
 
 **Kitchen Grand Prix: the Hob heats up**
