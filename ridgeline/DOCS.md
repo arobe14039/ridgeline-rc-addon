@@ -587,7 +587,7 @@ Sound starts after a click, tap or key press. Browsers do not count controller b
 - The helicopter has blade slap and gear whine. The plane has propeller snarl and wind that build with speed.
 - Each course has a quiet background, and indoor courses echo a little.
 
-Bubble wrap and the race items are public domain (CC0) recordings of real things, except the four notes of the mystery box. The [source list](../tools/item-recordings.json) names each one from Freesound with its author and page. `tools/item-cards.cjs` renders the pictures of the items and `tools/build-item-sounds.py` makes their sounds.
+Bubble wrap and the race items are public domain (CC0) recordings of real things. Parts of nine sounds, such as the drift charge and the zapper, are made in `tools/made_sounds.py` instead. The [source list](../tools/item-recordings.json) names each one from Freesound with its author and page. `tools/item-cards.cjs` renders the pictures of the items and `tools/build-item-sounds.py` makes their sounds.
 
 The music, the background of each course, the sliding tires, the floor piano, the summit bells and sounds that belong to one place are CC0 recordings too. The songs are by Zane Little Music, LushoGames and Joth. The [source list](../tools/place-recordings.json) names every one, and `tools/build-places-and-music.py` cuts them into loops.
 
