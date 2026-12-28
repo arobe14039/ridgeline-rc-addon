@@ -137,9 +137,12 @@ export function gameProps({world,scene,kit,small,oakwood,larder,shade,moving,lam
  })
  // ---- The cloth snake ------------------------------------------------------------------------------------------
  const face=(()=>{
-   const n=snakePoints.length,K=18,pos=[],uv=[],idx=[]
-   for(let i=0;i<n;i++){
-     const [x,z,r]=snakePoints[i],a=snakePoints[max(0,i-1)],b=snakePoints[min(n-1,i+1)],l=hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l,nz=(b[0]-a[0])/l
+   // The tail closes in a round tip, and the neck rounds off inside the head.
+   const [T0,T1]=snakePoints,back=hypot(T1[0]-T0[0],T1[1]-T0[1]),TIP=6,tip=Array.from({length:TIP},(_,i)=>{const a=i/TIP*PI/2,q=T0[2]*1.5*cos(a)/back;return [T0[0]-(T1[0]-T0[0])*q,T0[1]-(T1[1]-T0[1])*q,max(.004,T0[2]*sin(a))]})
+   const N0=snakePoints.at(-1),N1=snakePoints.at(-2),step=hypot(N0[0]-N1[0],N0[1]-N1[1]),neck=Array.from({length:TIP},(_,i)=>{const a=(i+1)/TIP*PI/2,q=N0[2]*.9*sin(a)/step;return [N0[0]+(N0[0]-N1[0])*q,N0[1]+(N0[1]-N1[1])*q,max(.004,N0[2]*cos(a))]})
+   const body=[...tip,...snakePoints,...neck],n=body.length,K=18,pos=[],uv=[],idx=[]
+   for(let j=0;j<n;j++){
+     const i=j-TIP,[x,z,r]=body[j],a=body[max(0,j-1)],b=body[min(n-1,j+1)],l=hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l,nz=(b[0]-a[0])/l
      // Sewn in sections: a small waist at every seam.
      const w=r*(1-.05*max(0,cos(i/10*2*PI))**10)
      for(let k=0;k<=K;k++){const t=k/K*2*PI,o=w*cos(t);pos.push(x+nx*o,w*.85+w*.85*sin(t),z+nz*o);uv.push(k/K*2,i/20)}
@@ -151,9 +154,9 @@ export function gameProps({world,scene,kit,small,oakwood,larder,shade,moving,lam
      c.fillStyle='#d8583a';for(let i=0;i<2;i++)for(let k=0;k<4;k++){const X=(k+.5)*w/4,Y=h*(i*.5+.33);c.beginPath();c.moveTo(X,Y-34);c.lineTo(X+40,Y);c.lineTo(X,Y+34);c.lineTo(X-40,Y);c.fill()}
      c.strokeStyle='#f6ecce90';c.lineWidth=4;c.setLineDash([14,10]);for(const y of [.02,.15,.52,.65]){c.beginPath();c.moveTo(0,h*y);c.lineTo(w,h*y);c.stroke()}
    })}),{scale:3.4,tone:.06,bump:.014,gloss:.02});cloth.map.repeat.set(1,1)
-   part(g,cloth);for(let i=4;i<n;i+=9)shade(snakePoints[i][0],snakePoints[i][1],6,6,.055)
+   part(g,cloth);for(let i=4;i<snakePoints.length;i+=9)shade(snakePoints[i][0],snakePoints[i][1],6,6,.055)
    // The head turns to whoever comes by and shows its tongue.
-   const [x,z]=snakePoints[n-1],head=new T.Group(),skin=mat(0x7fae4a,{roughness:.9}),eye=mat(0xf8efd8,{roughness:.3}),lid=mat(0x6a963c,{roughness:.9});head.position.set(x+.4,0,z+2.2);scene.add(head)
+   const [x,z]=snakePoints.at(-1),head=new T.Group(),skin=mat(0x7fae4a,{roughness:.9}),eye=mat(0xf8efd8,{roughness:.3}),lid=mat(0x6a963c,{roughness:.9});head.position.set(x+.4,0,z+2.2);scene.add(head)
    const on=(g,m,a,b,c)=>{const o=new T.Mesh(g,m);o.position.set(a,b,c);o.castShadow=o.receiveShadow=true;head.add(o);return o}
    on(new T.SphereGeometry(2.2,30,20).scale(1,.82,1.04),skin,0,1.84,0);on(new T.SphereGeometry(1.5,24,14).scale(1.05,.55,.8),mat(0xe8b23c,{roughness:.9}),0,1.25,1.0)
    for(const s of [-1,1]){on(new T.SphereGeometry(.72,18,14),eye,s*.95,2.95,.85);on(new T.SphereGeometry(.36,14,10),ink,s*1.02,3.05,1.38);on(new T.SphereGeometry(.11,8,6),ink,s*.42,1.7,2.12)}
