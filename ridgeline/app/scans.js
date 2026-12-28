@@ -132,11 +132,13 @@ export function loose(name,s,{rx=0,ry=0,rz=0,y=0}={}){
 // Written by tools/build-kitchen-scans.mjs, in game units, standing on y = 0.
 function unpack(buffer){
  const {head,at}=read(buffer),shapes=new Map()
- for(const [id,{size,vertices:n,indices,p,n:q,u,i}] of Object.entries(head)){
+ for(const [id,{size,vertices:n,indices,p,n:q,u,c,i}] of Object.entries(head)){
    const g=new T.BufferGeometry()
    g.setAttribute('position',new T.BufferAttribute(Float32Array.from(new Int16Array(buffer,at+p,n*3),(v,k)=>v/32767*size[k%3]),3))
    g.setAttribute('normal',new T.BufferAttribute(Float32Array.from(new Int8Array(buffer,at+q,n*3),v=>v/127),3))
    g.setAttribute('uv',new T.BufferAttribute(Float32Array.from(new Uint16Array(buffer,at+u,n*2),v=>v/65535),2))
+   // Models of tools/wares are painted on their corners, stored as square roots.
+   if(c!==undefined)g.setAttribute('color',new T.BufferAttribute(Float32Array.from(new Uint8Array(buffer,at+c,n*3),v=>(v/255)**2),3))
    g.setIndex(new T.BufferAttribute(new Uint16Array(buffer,at+i,indices),1))
    shapes.set(id,g)
  }
@@ -157,12 +159,12 @@ export function gather(shapes,list){
  const v=new T.Vector3(),m=new T.Matrix3()
  let at=0,k=0
  for(const {id,matrix,tint} of list){
-   const g=shapes.get(id),{position:P,normal:N,uv:U}=g.attributes
-   m.getNormalMatrix(matrix);uv.set(U.array,at*2)
+   const g=shapes.get(id),{position:P,normal:N,uv:U,color:C}=g.attributes
+   m.getNormalMatrix(matrix);uv.set(U.array,at*2);if(C)col.set(C.array,at*3)
    for(let i=0;i<P.count;i++){
      v.fromBufferAttribute(P,i).applyMatrix4(matrix).toArray(pos,(at+i)*3)
      v.fromBufferAttribute(N,i).applyMatrix3(m).normalize().toArray(nor,(at+i)*3)
-     if(tint)tint.toArray(col,(at+i)*3)
+     if(tint){const k=(at+i)*3;col[k]*=tint.r;col[k+1]*=tint.g;col[k+2]*=tint.b}
    }
    for(let i=0;i<g.index.count;i++)index[k++]=at+g.index.array[i]
    at+=P.count
