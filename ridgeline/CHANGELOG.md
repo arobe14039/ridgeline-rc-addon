@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.218.0
+
+**Smoother bumping in races**
+
+- Cars that touch bump once and part. Before, they stuck together for half a second or more, and a hit from the side could pop your car sideways.
+- A glancing hit on a wall or fence keeps part of your speed and turns the car along it. Before, it could stop you dead.
+- A shrunken car shrinks smoothly, also when it is in the lead.
+- On a slow connection, the car you pick in the lobby stays picked.
+
 ## 1.217.0
 
 - Playroom: the fire engine stops you exactly where it is drawn, also at its bumper, wheels and ladder. Before, it was one large invisible box. Its wheels have painted hubs.
@@ -28,7 +37,6 @@
 - Copper ladles swing over the road in the Cereal Tunnel instead of the rolling oranges. The oranges on the flour are still there.
 - The toaster stands a little earlier, so there is room for the run-up.
 - For the other tracks: a race track can now have a second road that leaves the lap and joins it again.
-
 
 ## 1.213.0
 

@@ -2313,14 +2313,10 @@ function frame(now){
    for(const [uid,o] of others){
      const b=o.proxy
      advancePeer(b,STEP)
-     const turning=sim.omega.y
-     if(!joining&&!o.fly&&!car.fly&&!lead&&!passes(o)&&collideRigs(sim,b,id<uid?1:-1,race)){
+     const bump=!joining&&!o.fly&&!car.fly&&!lead&&!passes(o)&&collideRigs(sim,b,id<uid?1:-1,race)
+     if(bump){
        touched(b,networkLead)
-       // Karts bump and carry on: a nudge never turns the car round.
-       if(karting){
-         sim.omega.y=turning+(sim.omega.y-turning)*.25
-         if(now>bumpAt){bumpAt=now+450;things.show.sparks(sim.p.clone().lerp(b.p,.5),5,{force:2.6});sound.item?.('hit',.35,0,1.35);rumble.pulse(.4,.4,.1)}
-       }
+       if(karting&&bump===true&&now>bumpAt){bumpAt=now+450;things.show.sparks(sim.p.clone().lerp(b.p,.5),5,{force:2.6});sound.item?.('hit',.35,0,1.35);rumble.pulse(.4,.4,.1)}
      }
    }
    // Fixed 90 Hz, so a hit costs the same speed at any frame rate.
