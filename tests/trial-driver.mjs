@@ -27,6 +27,9 @@ export function follow(car,path,at,k){
  // On a lift there is nothing to do but wait until it is up.
  const wait=here.lift&&path[min(path.length-1,at+5)]?.lift!==here.lift&&here.lift.y<here.lift.home+here.lift.rise-.08
  const forward=-car.v.x*sin(car.yaw)-car.v.z*cos(car.yaw)
+ // A ferry leaves once a driver is aboard, and is left when it has arrived.
+ const f=here.ferry
+ if(f&&f.sail<f.far-.08){const t=-(car.p.x-f.x)*f.s-(car.p.z-f.z)*f.c;if(t>-.35)return {gas:clamp((f.rate*.95-forward-t*.8)*1.6,-1,.4),steer:clamp(e*3,-1,1),pitch:0}}
  // Wait for something that swings across, unless it leaves time to get past.
  const ball=soon.swing??here.swing,left=ball?(car.p.x-ball.x)*ball.s+(car.p.z-ball.z)*ball.c:0
  let late=false
