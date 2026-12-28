@@ -1,5 +1,39 @@
 # Changelog
 
+## 1.128.1
+
+**The Toybox Grand Prix shows its picture.**
+
+- The new Playroom race track had an empty picture in the race lobby.
+
+## 1.128.0
+
+**Red Rock Pass in the same handmade look as the Kitchen and the Backyard.**
+
+- The rock is painted in six warm bands that run through every hill and cliff, the sand is smooth with flat stones, and the sky is blue with big soft clouds. You can see farther, all the way to the striped mesas.
+- Plants, boulders and wood are painted to match, and the rally road has a warmer, calmer surface.
+- String lights hang over the camp, a painted signpost by the start points to every place, and paper windmills spin beside the trails.
+- Three homemade cardboard jumps with blue tape and yellow arrows: one north and two south of the start. They are not part of any timed trial.
+- Crates and drums in teal, cream and orange stand along the trails. They are solid.
+- The offroad trials here and in the Playroom have the blue tape and yellow arrows too.
+
+## 1.127.0
+
+**Steer your jumps.**
+
+- In a race you can steer a little while you are in the air, so a jump you start slightly crooked can still land on the road.
+- A car that was hit by several items in a row gets a longer rest before the next one can hit it.
+- The dirt bike no longer flies off the road at the big jump on Red Rock Canyon Run, and is about three seconds a lap faster there.
+
+## 1.126.1
+
+**A tidier home screen on small phone screens.**
+
+- The title no longer slips behind Free roam, and "Join with a code" no longer sits on the Settings button, when the browser leaves little height.
+- On small phones held upright, the menu no longer covers the title.
+- On very narrow phones, the steering wheel no longer sits under the brake.
+- On touch screens, the medal bar in offroad trials runs the full width of the clock, so you can see it drain.
+
 ## 1.126.0
 
 **Real mud in the Backyard's bog.**
