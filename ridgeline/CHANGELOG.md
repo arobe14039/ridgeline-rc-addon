@@ -11,6 +11,10 @@
 - The bear on the bed, the headboard, the marble run and the board of the floor piano now stop you exactly where you see them.
 - The open slot behind the drawers in the corner of the room is closed, and knobs, jars and plant pots are properly round.
 
+## 1.196.2
+
+- Groundwork for larger maps: a map can have a second time trial track with its own best times and ghosts, and more than three offroad trials. Saved times are kept.
+
 ## 1.196.1
 
 **Getting ready for larger maps.** Nothing changes in the game yet.
