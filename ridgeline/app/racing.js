@@ -31,7 +31,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
  const staged=()=>!!info&&['lobby','results','final'].includes(info.phase)
  function announce(text,seconds=1.4,tone='',detail=''){
    call=text;callUntil=performance.now()+seconds*1000
-   $('raceCall').textContent=text;$('raceCall').dataset.tone=tone
+   $('raceCall').textContent=text;$('raceCall').dataset.tone=tone;$('raceCall').classList.toggle('long',text.length>20)
    if(detail){const small=document.createElement('small');small.textContent=detail;$('raceCall').append(' ',small)}
    // Restart the animation.
    $('raceCall').hidden=true;void $('raceCall').offsetWidth;$('raceCall').hidden=false
@@ -131,7 +131,8 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
  // Runs on physics steps. `at` is the wall clock of this step, in ms.
  function step(sim,at,dt,others){
    if(!live()||watching)return
-   const {p}=sim,a=last,{gates}=track(),n=gates.length
+   // A car on a second road counts where it would be on the lap.
+   const p=track().layout?.main(sim.p)??sim.p,a=last,{gates}=track(),n=gates.length
    last={x:p.x,y:p.y,z:p.z}
    if(rush)fly(sim,dt,others)
    if(finished||!a)return
@@ -160,7 +161,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    if(busy){off=late=still=wrong=0;const p=tracker.find(sim.p);if(passed)safe=p.distance;return false}
    const p=tracker.find(sim.p),up=1-2*(sim.q.x**2+sim.q.z**2),half=roadHalf(track(),p)+(p.right?max(p.left,p.right)-p.half:0)
    const onRoad=tracker.off<half+1.5&&sim.wheels.every(w=>w.load>.06)&&up>.7
-   const speed=sim.v.x*p.dx+sim.v.z*p.dz
+   const way=track().layout?.near(sim.p.x,sim.p.z)?.p??p,speed=sim.v.x*way.dx+sim.v.z*way.dz
    if(onRoad&&!missed&&speed>1&&passed)safe=p.distance
    wrong=onRoad&&speed<-2?wrong+dt:0
    // On another part of the lap counts as off the road too.
@@ -527,7 +528,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    get boxed(){return !!info&&!staged()&&info.items!==false},
    get holds(){return !!me()?.racing&&!finished&&watching===null},
    get live(){return live()},
-   shout:(text,seconds=1.1)=>announce(text,seconds,'good'),
+   button:drift,shout:(text,seconds=1.1)=>announce(text,seconds,'good'),
    // On the road in a race, with cogs and boost pads.
    get road(){return !!info&&!staged()&&!cup().air},
    // In the air in a race, and whether a boost hoop pushes this plane.

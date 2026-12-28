@@ -17,10 +17,10 @@ export const HAZARDS={
 }
 // [kind, distance round the lap, seconds to cross and come back, where in that it
 // starts, and more settings: see MOVES]. Straight or gently bent road, clear of boxes,
-// pads and landings, so that everybody sees them in time. A track that exports
+// pads and landings, so that everybody sees them in time. `cut:[index, s]` puts one on a
+// second road, `s` units from its start. A track that exports
 // `hazards` in its layout file, in the same form, uses those instead.
 const places={
- 5:[['orange',444,8.4,0],['orange',454,8.4,.5],['orange',603,7.6,.25],['orange',613,7.6,.75]],
  6:[['mower',140,10.4,.1],['mower',152,10.4,.6],['mower',606,9.2,0],['mower',617,9.2,.5]],
  7:[['tumbleweed',194,5.6,0],['tumbleweed',206,6.4,.45],['tumbleweed',392,6,.3],['tumbleweed',404,5.2,.8],['tumbleweed',642,6.2,.1],['tumbleweed',655,5.4,.6]],
  8:[['robot',374,11,0],['robot',384,11,.5],['robot',570,9.6,.25],['robot',581,9.6,.75]]
@@ -77,7 +77,7 @@ export const hazards=[]
 for(let course=5;raceCourse(course);course++){
  const track=raceCourse(course),{layout}=track,kinds={...HAZARDS,...track.hazardKinds}
  for(const kind in track.hazardKinds??{})HAZARDS[kind]=track.hazardKinds[kind]
- hazards[course]=(track.hazards??places[course]??[]).map(([kind,distance,every,from=0,more],i)=>({move:usual[kind]??'cross',long:0,high:1.5,...kinds[kind],...more,id:i,kind,distance,every,from,p:layout.path.findLast(p=>p.distance<=distance),level:layout.level,path:layout.path,length:layout.length}))
+ hazards[course]=(track.hazards??places[course]??[]).map(([kind,distance,every,from=0,more],i)=>({move:usual[kind]??'cross',long:0,high:1.5,...kinds[kind],...more,id:i,kind,distance,every,from,p:more?.cut?layout.besideCut(...more.cut).p:layout.path.findLast(p=>p.distance<=distance),level:layout.level,path:layout.path,length:layout.length}))
 }
 const wrap=(x,n)=>(x%n+n)%n
 // Where it is at `time` seconds: place, height of the road there, how high it is

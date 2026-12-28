@@ -19,6 +19,7 @@ import {festoon} from './evening.js'
 import {bringToLife} from './life.js'
 import {airClock} from './clutter.js'
 import {kitchen,sections,beside,life} from './grandprix.js'
+import {dive,shortcut,showKinds} from './grandprixshow.js'
 import {startLine,toastIsland,sink,breakfast,tunnel,hob,bakerCorner,infield,edges,chevrons,bunting,crowd,club as clubThings} from './grandprixprops.js'
 const {abs,min,max,sin,cos,hypot,PI,floor,round}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x))
@@ -179,11 +180,13 @@ export function* grandprixSteps(loose){
  yield
  // A strip along the lap, from distance d0 to d1. `at(p, t)` is the place across
  // the road and the height over it, for t from 0 (left) to 1.
- function strip(d0,d1,cols,at,uv,step=1){
-   const i0=floor(d0/length*n),i1=min(n,round(d1/length*n)),pos=[],tex=[],idx=[],W=cols+1
+ const strip=(d0,d1,cols,at,uv,step=1)=>ribbon(path,floor(d0/length*n),min(n,round(d1/length*n)),cols,at,uv,step)
+ // The same from one point of a road to another, for a second road too.
+ function ribbon(list,i0,i1,cols,at,uv,step=1){
+   const pos=[],tex=[],idx=[],W=cols+1
    let rows=0
    for(let i=i0;;i=min(i1,i+step)){
-     const p=path[i%n],d=p.distance+(i>=n?length:0)
+     const p=list===path?path[i%n]:list[i],d=list===path?p.distance+(i>=n?length:0):p.s
      for(let k=0;k<=cols;k++){const [off,y]=at(p,k/cols);pos.push(p.x-p.dz*off,y,p.z+p.dx*off);tex.push(...uv(off,d,k/cols,p))}
      rows++
      if(i>=i1)break
@@ -230,7 +233,7 @@ export function* grandprixSteps(loose){
    })
    const lay=Array.from({length:n},(_,i)=>{let t=0;for(let k=-46;k<=46;k+=2)t+=path[(i+k+n)%n].turn;return clamp(t/47*120,-1,1)})
    const rubber=mat(0xffffff,{map:marks,transparent:true,opacity:.6,depthWrite:false,roughness:.6,polygonOffset:true,polygonOffsetFactor:-1})
-   for(const [d0,d1] of [[0,165],[180,length]])show(strip(d0,d1,6,(p,t)=>{const o=clamp(lay[p.i]*(p.half-3.4),p.lo+2.6,p.hi-2.6)+(t*2-1)*2.7;return [o,road(p,o,.03)]},(o,d,t)=>[t,d/26]),rubber,{order:1})
+   for(const [d0,d1] of [[0,156],[171,length]])show(strip(d0,d1,6,(p,t)=>{const o=clamp(lay[p.i]*(p.half-3.4),p.lo+2.6,p.hi-2.6)+(t*2-1)*2.7;return [o,road(p,o,.03)]},(o,d,t)=>[t,d/26]),rubber,{order:1})
  }
  // The ramp: a sheet of plywood with tape and arrows, as on the Backyard's track.
  for(const [from,lip,,lo,hi] of kitchen.kickers)show(strip(from,lip+1,18,(p,t)=>{const o=lo-.5+t*(hi-lo+1);return [o,road(p,o,.03)+kitchen.level(p,o)-road(p,o)]},(o,d,t)=>[t,(d-from)/(lip-from)]),club.plywood(),{cast:true,cut:false})
@@ -247,14 +250,16 @@ export function* grandprixSteps(loose){
  const chrome=mat(0xe9edf0,{metalness:1,roughness:.1}),copper=mat(0xc9794a,{metalness:.95,roughness:.28}),steel=surfaces.steel
  const straws={red:straw('#c0452f','#f0e2c6'),teal:straw('#2f7d7c','#f0e2c6'),yellow:straw('#dd9a2c','#f0e2c6'),navy:straw('#5f7a3c','#f0e2c6')}
  const rail=[['red',0],['yellow',98],['chrome',203],['yellow',296],['navy',328],['red',411],['copper',455],['yellow',529],['teal',582],['red',663]].map(([m,d],i,all)=>[d,all[i+1]?.[1]??length,straws[m]??{chrome,copper}[m]])
+ // The stretches of a barrier that stand: none where the way over the hob leaves.
+ const stand=(s,d0,d1)=>kitchen.closed(path,s,.4).map(([a,b])=>[max(d0,path[a].distance),min(d1,b>=n-1?length:path[b].distance)]).filter(([a,b])=>b-a>1)
  const cork=grain(mat(0xb98752,{roughness:.92}),{scale:5,tone:.18,bump:.01})
  const corks=[]
  for(const s of [-1,1]){
-   for(const [d0,d1,m] of rail)for(const [r,h] of [[.36,.42],[.32,1.08]]){
+   for(const [from,to,m] of rail)for(const [d0,d1] of stand(s,from,to))for(const [r,h] of [[.36,.42],[.32,1.08]]){
      const g=strip(d0,d1,8,(p,t)=>{const a=-t*2*PI,wall=s>0?p.right:p.left,o=s*(wall+.46)+r*cos(a);return [o,road(p,s*wall,h+r*sin(a))]},(o,d,t)=>[t*2,d/2.6],2)
      show(g,m,{cast:true})
    }
-   for(let d=4;d<length;d+=8.3){const {p}=beside(d),wall=s>0?p.right:p.left,o=s*(wall+1.02);corks.push([p.x-p.dz*o,road(p,s*wall),p.z+p.dx*o,d])}
+   for(let d=4;d<length;d+=8.3){const {p}=beside(d);if(kitchen.open(p,s,.4))continue;const wall=s>0?p.right:p.left,o=s*(wall+1.02);corks.push([p.x-p.dz*o,road(p,s*wall),p.z+p.dx*o,d])}
  }
  {
    const g=new T.CylinderGeometry(.5,.46,1.75,14),o=new T.Object3D(),mesh=new T.InstancedMesh(g,cork,corks.length)
@@ -303,9 +308,9 @@ export function* grandprixSteps(loose){
    if(r){taken.push([x,z,r]);if(!y)shade(x,z,r*2.7,r*2.7)}
  }
  const claim=(x,z,r)=>taken.push([x,z,r])
- const kit={scene,time,rand,paint,mat,add,box,cylinder,ring,lathe,shade,put,claim,free,sets,larder,bakes,strip,show,road,chrome,brass,copper,steel,ply,cork,straws,wood,surfaces,image,tile,club,festoon}
+ const kit={scene,time,rand,paint,mat,add,box,cylinder,ring,lathe,shade,put,claim,free,sets,larder,bakes,strip,ribbon,show,sugar,road,chrome,brass,copper,steel,ply,cork,straws,wood,surfaces,image,tile,club,festoon}
  const moving=[]
- for(const part of [startLine,crowd,clubThings,toastIsland,sink,breakfast,tunnel,hob,bakerCorner,infield,edges,chevrons,bunting]){part(kit,moving);yield}
+ for(const part of [startLine,dive,shortcut,crowd,clubThings,toastIsland,sink,breakfast,tunnel,hob,bakerCorner,infield,edges,chevrons,bunting]){part(kit,moving);yield}
  club.flush()
  const things=bringToLife({scene,larder,add,mat,paint,rand,shadow,life})
  for(const [m,parts] of batches){
@@ -324,11 +329,12 @@ export function* grandprixSteps(loose){
  const height=(x,z)=>kitchen.ground(x,z)
  height.grip=()=>1.06
  allPlaced()
- return {scene,height,solid:height,props,signal:kit.signal,items:[],loose:[],movers:things.movers,update(dt,x=0,z=0){
+ scene.userData.roamers=showKinds(kit)
+ return {scene,height,solid:height,props,signal:kit.signal,items:[],loose:[],movers:things.movers,update(dt,x=0,z=0,y=0){
    follow(sun,x,z,-19,22,-20)
    time.value=airClock()%3600
    things.update(dt,x,z);room(time.value)
-   for(const move of moving)move(time.value,dt,x,z)
+   for(const move of moving)move(time.value,dt,x,z,y)
    flecks.position.set(.55*sin(time.value*.43),.28*sin(time.value*.65),.24*cos(time.value*.61))
  }}
 }

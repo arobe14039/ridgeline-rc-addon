@@ -1,8 +1,26 @@
 # Changelog
 
-## 1.214.0
+## 1.216.0
 
 - Playroom: the fire engine stops you exactly where it is drawn, also at its bumper, wheels and ladder. Before, it was one large invisible box. Its wheels have painted hubs.
+
+## 1.215.0
+
+**Races: hit? Tap Drift in time and come back with a boost.**
+
+- Tap Drift just as your car gets over a hit, or as soon as it is set back on the road, for a comeback boost. Only the first tap counts, so timing beats hammering the button. The game says how the first two times.
+- Medium and Hard computer drivers do it too, but not every time.
+
+## 1.214.0
+
+**Kitchen Grand Prix: a big jump, a shortcut and swinging ladles**
+
+- The Big Dip: the whole field now jumps off the breadboard into the sink, on every lap, between tall chopping boards. There is about a second in the air, enough for a stunt, and your car splashes when it lands.
+- A shortcut across the hob: turn left under the lightning sign after the Cereal Tunnel. Deep sugar covers it, so without a boost it is no quicker than the bend. With a boost it saves almost two seconds. A gas ring in the middle flares up every few seconds: it ticks blue first.
+- Copper ladles swing over the road in the Cereal Tunnel instead of the rolling oranges. The oranges on the flour are still there.
+- The toaster stands a little earlier, so there is room for the run-up.
+- For the other tracks: a race track can now have a second road that leaves the lap and joins it again.
+
 
 ## 1.213.0
 
