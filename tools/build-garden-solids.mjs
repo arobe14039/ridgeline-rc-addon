@@ -43,7 +43,7 @@ const models={
  waterwheel:()=>{const g=glass.waterwheel(kit);return [read(g,(x,y,z,o)=>o.name!=='fall')]},
  footbridge:()=>[read(glass.footbridge(kit),(x,y,z)=>abs(x)>6.3||y<glass.bridgeTop(z)-.6),{low:[.15,.16,.4],high:[.18,.18,.5]}],
  scarecrow:()=>[read(life.scarecrow(kit),(x,y)=>y>.45),{high:[.7,.7,1.2]}],
- beanstalk:()=>[read(beanstalk(kit),(x,y,z,o)=>o.name==='stem'&&y>.4),{low:[.13,.13,.3],high:[.4,.4,1.2]}],
+ beanstalk:()=>[read(beanstalk(kit),(x,y,z,o)=>o.name==='stem'&&y>.6),{low:[.13,.13,.3],high:[.4,.4,1.2]}],
  barrow:()=>[read(glass.barrow(kit))],butt:()=>[read(glass.butt(kit)),{high:[.2,.2,.5]}],coldframe:()=>[read(glass.coldframe(kit)),{high:[.25,.25,.5]}],
  feeder:()=>[read(hens.feeder(kit),(x,y,z)=>y>.3)],drinker:()=>[read(hens.drinker(kit))],
  rake:()=>[read(life.rake(kit))],fork:()=>[read(life.fork(kit)),{high:[.18,.18,.6]}],

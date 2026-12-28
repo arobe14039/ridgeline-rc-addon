@@ -86,21 +86,21 @@ export const house={x:188,z:-12,w:46,d:66,eaves:30,ridge:46,door:18}
 export const coop={x:197,z:-84,a:-.18}
 export const scarecrow={x:143.6,z:14,a:-2.5}
 export const wheel={x:135,z:-24,a:PI}
-export const bridge={x:135,z:-43.5,a:PI/2,half:6.5,reach:13}
+export const bridge={x:135,z:-42.6,a:PI/2,half:6.5,reach:13}
 // The rill: spring water from the wheel, through the ford and out under the hedge.
 export const rill={x:135,from:-65,to:-30,half:3.5,level:-.42,deep:.5}
 export const tractorRound={x:198.5,z:79,r:11.5}
 export const standing=[
  {model:'coop',...coop},{model:'waterwheel',...wheel},{model:'footbridge',...bridge},{model:'scarecrow',...scarecrow},{model:'glasshouse',x:house.x,z:house.z,a:0,y:0},
  {model:'beanstalk',x:150,z:84,a:.4},
- {model:'barrow',x:206,z:63.5,a:2.2},{model:'butt',x:160.4,z:25,a:-1.2},{model:'coldframe',x:172,z:33,a:0},
- {model:'feeder',x:172.6,z:-74,a:.4},{model:'drinker',x:214,z:-64,a:1},{model:'rake',x:104.6,z:6,a:PI/2,rx:0},{model:'fork',x:127.4,z:-39.4,a:.7,sink:3.4},
- {model:'hill',x:167,z:41.6,a:.4},{model:'hill',x:209,z:93,a:2},{model:'hill',x:127.6,z:-9,a:1.3}
+ {model:'barrow',x:206,z:63.5,a:2.2},{model:'butt',x:190,z:-69,a:-.4},{model:'coldframe',x:168.9,z:33,a:0},
+ {model:'feeder',x:172.6,z:-74,a:.4},{model:'drinker',x:214,z:-64,a:1},{model:'rake',x:104.6,z:6,a:PI/2,rx:0},{model:'fork',x:127.4,z:-38.7,a:.7,sink:3.4},
+ {model:'hill',x:176.5,z:-89.5,a:.4},{model:'hill',x:209,z:93,a:2},{model:'hill',x:127.6,z:-9,a:1.3}
 ]
 // Straw bales: along the lane where a car would run into something harder.
 export const bales=[[201.5,45.5,.75,0],[205.4,35,1.45,0],[207,44.2,1.2,0],[204,40.4,1.1,7],[104.9,-60,1.5,0],[104.8,-101,.4,0],[199.8,-55,-.7,0],[172.8,14.5,1.57,0],[107.2,61,2.3,0]].map(([x,z,a,y])=>({x,z,a,y}))
 // Seed trays, waiting to be planted out.
-export const seedlings=[[182.6,62.6,.2],[189.6,63.4,1.4],[160.8,31.6,.1],[214.8,28,1.6]].map(([x,z,a])=>({x,z,a}))
+export const seedlings=[[182.6,62.6,.2],[189.6,63.4,1.4],[158.6,43.2,.1],[214.8,28,1.6]].map(([x,z,a])=>({x,z,a}))
 // The start arch: two poles on each side of the line, leaning together.
 export const arch=run.find(p=>p.x>=128)
 // Beds of rows: middle, size, the kind and spacing of plants. Rows run along `d`
@@ -118,7 +118,7 @@ export const beds=[
  {x:tractorRound.x,z:tractorRound.z,w:13,d:13,kinds:['carrot','chard','lettuce'],row:3.6,step:3.8,round:true},
  {x:216.4,z:80,w:4,d:34,kinds:['tomato'],row:9,step:7.4}
 ].filter(o=>o.w)
-export const wigwams=[[208.6,61.5],[166.4,37.4],[108.8,-63.2]]
+export const wigwams=[[208.6,61.5],[167.4,43.9],[108.8,-63.2]]
 const bedAt=(o,x,z)=>o.round?hypot(x-o.x,z-o.z)-o.w/2:max(abs(x-o.x)-o.w/2,abs(z-o.z)-o.d/2)
 
 // ---- Ground ------------------------------------------------------------------------
