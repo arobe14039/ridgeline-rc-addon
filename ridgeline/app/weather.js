@@ -252,18 +252,23 @@ function spray(scene,{sunlit=[.94,.53,.24],wet=[.45,.54,.65],alpha=.67}={},emit=
  }`})
  const points=new T.Points(geo,mat);points.frustumCulled=false;scene.add(points)
  const v=new V()
- let cursor=0,budget=0
+ let cursor=0,budget=0,air=0,fall=0,burst=0
  return (dt,car,sim,scale)=>{
   mat.uniforms.scale.value=scale
+  // A landing kicks up a ring of dust, more after a longer fall.
+  if(!car||car.fly)air=fall=0
+  else if(sim.wheels.every(w=>!w.load)){air+=dt;fall=-sim.v.y}
+  else{if(air>.14&&fall>1.3)burst=Math.floor(min(44,8+fall*6));air=fall=0}
   for(let i=0;i<count;i++)if(life.array[i]>0){
     life.array[i]-=dt*(emit?1.25:.71+storm.value)
     for(let j=0;j<3;j++)xyz.array[3*i+j]+=speed[3*i+j]*dt
   }
   budget+=(!car?0:emit?emit(sim):min(115,Math.abs(sim.drive)*35))*dt
-  while(budget>=1){
-   budget--
+  while(budget>=1||burst>0){
+   const ring=burst>0
+   if(ring)burst--;else budget--
    const k=Math.floor(random()*4)
-   if(!sim.wheels[k].load||emit&&sim.wheels[k].slip<1)continue
+   if(!ring&&(!sim.wheels[k].load||emit&&sim.wheels[k].slip<1))continue
    const i=cursor++%count
    car.wheels[k].mount.getWorldPosition(v)
    v.y-=sim.model.radius-.06
@@ -272,6 +277,10 @@ function spray(scene,{sunlit=[.94,.53,.24],wet=[.45,.54,.65],alpha=.67}={},emit=
    speed[i*3]=.43+random()*.48-sim.v.x*.22
    speed[i*3+1]=.22+random()*.55
    speed[i*3+2]=(random()-.5)*.72-sim.v.z*.22
+   if(ring){
+    const a=random()*2*Math.PI,out=.9+random()*1.5
+    speed[i*3]=Math.cos(a)*out+sim.v.x*.3;speed[i*3+1]=.15+random()*.5;speed[i*3+2]=Math.sin(a)*out+sim.v.z*.3
+   }
   }
   xyz.needsUpdate=life.needsUpdate=true
  }
