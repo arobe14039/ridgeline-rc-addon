@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.213.0
+## 1.218.0
 
 **Summit 01 is gone**
 
@@ -8,6 +8,41 @@
 - Tall Order takes its place: it is the first vehicle of a new player and always free. If you last drove Summit 01, the game opens with Tall Order.
 - Best times set with Summit 01 stay on the leaderboards. Their ghosts now look like Tall Order.
 - Your builds of all other vehicles stay as they were.
+
+## 1.217.0
+
+- Playroom: the fire engine stops you exactly where it is drawn, also at its bumper, wheels and ladder. Before, it was one large invisible box. Its wheels have painted hubs.
+
+## 1.216.0
+
+- The Proving Ground is almost twice as large. East of the mat lies a second garage bay with an old camper van up on stands. You can drive right underneath it.
+- New race track, the **Garage Circuit**: round the van and under it, with banked plywood bends, a tabletop jump, rollers and a ramp over the cables. It has a timed lap, a ghost and a leaderboard, and is a little longer than the other small tracks.
+- The Proving Ground's first two offroad trials: **Tool Time** (Medium) along the workbench, with a hoist, a giant tape measure, a running belt sander and screwdrivers to climb over, and **Crash Test** (Hard) along the garage door, with turning rollers, shaking plates, a swinging mallet and airbags to bounce on.
+- The new bay is alive: a floor robot sweeps the far end, a lamp swings, the ceiling fan turns and the van drips oil.
+- The start list in the menu names the new track and trials.
+
+## 1.215.0
+
+**Races: hit? Tap Drift in time and come back with a boost.**
+
+- Tap Drift just as your car gets over a hit, or as soon as it is set back on the road, for a comeback boost. Only the first tap counts, so timing beats hammering the button. The game says how the first two times.
+- Medium and Hard computer drivers do it too, but not every time.
+
+## 1.214.0
+
+**Kitchen Grand Prix: a big jump, a shortcut and swinging ladles**
+
+- The Big Dip: the whole field now jumps off the breadboard into the sink, on every lap, between tall chopping boards. There is about a second in the air, enough for a stunt, and your car splashes when it lands.
+- A shortcut across the hob: turn left under the lightning sign after the Cereal Tunnel. Deep sugar covers it, so without a boost it is no quicker than the bend. With a boost it saves almost two seconds. A gas ring in the middle flares up every few seconds: it ticks blue first.
+- Copper ladles swing over the road in the Cereal Tunnel instead of the rolling oranges. The oranges on the flour are still there.
+- The toaster stands a little earlier, so there is room for the run-up.
+- For the other tracks: a race track can now have a second road that leaves the lap and joins it again.
+
+
+## 1.213.0
+
+- Race items rebuilt in finer detail: the monster tire, shock spring, robot vacuum, rocket, rubber band, magnet, nitro can, transmitter and wind-up mouse. Their buttons show the new models.
+- What crosses the race tracks is new too: a tin robot with a gauge and coil arms, a robot mower with headlights, and a finer tumbleweed.
 
 ## 1.212.0
 

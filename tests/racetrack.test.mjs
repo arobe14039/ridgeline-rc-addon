@@ -73,14 +73,14 @@ test('whatever steers down the middle goes round the toaster',()=>{
  }
 })
 
-test('the kicker throws a car into the sink and it lands on the road',()=>{
- const [from,lip,,lo,hi]=kitchen.kickers[0],side=(lo+hi)/2
- for(const [id,pace] of [['apex-27',14],['apex-27',21],['gymkhana-sti',18],['kdx200-1987',16],['skitter-8',19],['clay-comet',18],['tall-order',12],['cragjack',12],['dust-baron',12]]){
+test('every car jumps off the board into the sink and lands on the road, slow or boosted',()=>{
+ const [from,lip]=kitchen.ramps[0],side=2
+ for(const [id,pace] of [['apex-27',12],['apex-27',24],['gymkhana-sti',18],['kdx200-1987',16],['skitter-8',19],['clay-comet',18],['tall-order',12],['cragjack',12],['dust-baron',12]]){
    const vehicle=vehicles.find(v=>v.id===id),car=new (driverOf(vehicle))(height,raceTune(tune(vehicle,[]))),spot=beside(from-6,side),kart=createKart()
    kart.set(COURSE,true);car.reset(spot.x,spot.z,spot.turn);car.v.set(-sin(spot.turn)*pace,0,-cos(spot.turn)*pace)
    let air=0,most=0,top=0
    for(let i=0;i<2.4/STEP;i++){
-     const n=kitchen.near(car.p.x,car.p.z),goal=beside(n.p.distance+9,n.p.distance<215?side:2),a=Math.atan2(car.p.x-goal.x,car.p.z-goal.z)-car.yaw
+     const n=kitchen.near(car.p.x,car.p.z),goal=beside(n.p.distance+9,n.p.distance<205?side:0),a=Math.atan2(car.p.x-goal.x,car.p.z-goal.z)-car.yaw
      car.power=car.hold=1;kart.before(car);car.step(1,max(-1,min(1,2*Math.atan2(sin(a),cos(a)))),false,false);kitchen.rails(car,STEP);kart.after(car,STEP,{c:{gas:1}})
      if(car.wheels.some(w=>w.load>0))air=0;else most=max(most,air+=STEP)
      top=max(top,car.p.y-height(car.p.x,car.p.z))
@@ -91,6 +91,30 @@ test('the kicker throws a car into the sink and it lands on the road',()=>{
    assert.ok(most>.35&&most<1.6,`${id} at ${pace}: ${most.toFixed(2)} s in the air`)
    assert.ok(n.p.distance>lip+10&&abs(n.off)<n.p.right,`${id} at ${pace} ends off the road`)
  }
+})
+
+test('the way across the hob is open, joins the lap at both ends and counts as part of it',()=>{
+ const [cut]=kitchen.cuts,ride=(id,{boost=false,pace=17}={})=>{
+   const vehicle=vehicles.find(v=>v.id===id),car=new (driverOf(vehicle))(height,raceTune(tune(vehicle,[]))),kart=createKart(),spot=beside(cut.from-14,-2),tracker=new Tracker(track)
+   kart.set(COURSE,true);car.reset(spot.x,spot.z,spot.turn);car.v.set(-sin(spot.turn)*pace,0,-cos(spot.turn)*pace)
+   let t=0,last=0,back=0,used=false
+   for(;t<14;t+=STEP){
+     let near=0,best=1e9;cut.path.forEach((p,i)=>{const d=hypot(p.x-car.p.x,p.z-car.p.z);if(d<best){best=d;near=i}})
+     const p=tracker.find(car.p),end=near>cut.path.length-10,q=end?beside(p.distance+9,-3):cut.path[min(cut.path.length-1,near+16)],a=Math.atan2(car.p.x-q.x,car.p.z-q.z)-car.yaw
+     if(boost&&!used&&p.distance>cut.from-6){used=true;kart.boost(1.6,1)}
+     car.power=car.hold=1;kart.before(car);car.step(1,max(-1,min(1,2.2*Math.atan2(sin(a),cos(a)))),false,false);kitchen.rails(car,STEP);kart.after(car,STEP,{c:{gas:1}})
+     back=max(back,last-p.distance);last=p.distance
+     assert.ok(tracker.off<max(p.left,p.right)+1.5,id+' counts as off the road at '+p.distance)
+     if(p.distance>cut.to+6)break
+   }
+   assert.ok(back<8,id+' falls back by '+back);assert.ok(t<13,id+' gets through');return t
+ }
+ for(const id of ['gymkhana-sti','apex-27','cragjack','skitter-8']){const slow=ride(id),quick=ride(id,{boost:true});assert.ok(slow>quick+1,`${id}: ${slow} without a boost, ${quick} with one`)}
+ // Smooth from the lap onto it, everywhere.
+ for(const p of cut.path)for(const o of [-2.5,0,2.5]){const h=d=>height(p.x-p.dz*o+p.dx*d,p.z+p.dx*o+p.dz*d);assert.ok(abs(h(.8)-h(0))<.4,'step at '+p.s)}
+ // Every gate it runs past can be crossed on it, and the barrier is left out only there.
+ for(const p of cut.path){const m=kitchen.main({x:p.x,y:0,z:p.z}),n=kitchen.near(m.x,m.z);assert.ok(n.p.cut===undefined&&abs(n.off)<=max(n.p.left,n.p.right))}
+ for(const s of [-1,1])for(const p of path)if(kitchen.open(p,s))assert.ok(s<0&&p.distance>cut.from-12&&p.distance<cut.to+12,'gap at '+p.distance)
 })
 
 test('the camera stays out of the toaster',()=>{
