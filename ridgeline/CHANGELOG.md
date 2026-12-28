@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.123.2
+
+**Lighter on memory over a long evening.**
+
+- Every time the menu opened, the old one stayed behind in memory. It is now let go.
+
 ## 1.123.1
 
 **More finishing touches in the Kitchen.**
