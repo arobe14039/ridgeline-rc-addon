@@ -16,10 +16,10 @@ export function whole(parts,roughness=.45){
  const o=new T.Mesh(mergeGeometries(list),new T.MeshStandardMaterial({roughness,vertexColors:true}))
  o.castShadow=o.receiveShadow=true;return o
 }
-const block=(w,h,d,x,y,z,r=.15)=>new RoundedBoxGeometry(w,h,d,2,r).translate(x,y,z)
-const pin=(r,h,x,y,z,top=r,sides=20)=>new T.CylinderGeometry(top,r,h,sides).translate(x,y,z)
+export const block=(w,h,d,x,y,z,r=.15)=>new RoundedBoxGeometry(w,h,d,2,r).translate(x,y,z)
+export const pin=(r,h,x,y,z,top=r,sides=20)=>new T.CylinderGeometry(top,r,h,sides).translate(x,y,z)
 // A brick with knobs, by its middle and its number of knobs both ways.
-function brick(nx,nz,x,y,z,color,h=1.5,pitch=1.2){
+export function brick(nx,nz,x,y,z,color,h=1.5,pitch=1.2){
  const out=[[block(nx*pitch-.06,h-.05,nz*pitch-.06,x,y,z,.1),color]]
  for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)out.push([pin(.36,.3,x+(i-(nx-1)/2)*pitch,y+h/2+.13,z+(j-(nz-1)/2)*pitch,.36,12),color])
  return out

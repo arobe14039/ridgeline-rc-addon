@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.210.0
+
+**Toybox Grand Prix: watch out for the ball**
+
+- The green brick plate is now a toy building site. A big ball swings over the road from a yellow crane. It is low in the middle and high at both ends, so time it, or drive under it at the edge.
+- A digger loads bricks on the inside of the bend.
+- A bedtime mobile turns above the quilt: a glowing moon, sheep, clouds and stars.
+
 ## 1.209.0
 
 **The Kitchen gets a dinner table, with a new time trials track: the Pizza Run.**
