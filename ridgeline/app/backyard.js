@@ -3,7 +3,7 @@
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
-import {yardSteps,yardExtent,yardCells,relief,stackAt,soil,lap,laneHalf,liquidAt,wet,splash,splashLevel,scramble,rocks,rockAt,pieces,
+import {yardSounds,yardSteps,yardExtent,yardCells,relief,stackAt,soil,lap,laneHalf,liquidAt,wet,splash,splashLevel,scramble,rocks,rockAt,pieces,
  bog,pool,patio,puddles,flood,canyon,tyre,hoses,scenery,hoseRadius,hill,fence,trees,offYard} from './yard.js'
 import {tireHump} from './tirehump.js'
 import {tiles} from './world.js'
@@ -611,7 +611,7 @@ export function* backyardSteps(props){
  let time=0
  // Loose things float on mud and water, and roll under the planks.
  const floor=(x,z)=>max(height(x,z,1,-Infinity),liquidAt(x,z))
- return {scene,height,solid:height,floor,items:[],loose:[],props:garden.props,train:garden.train,play:garden.play,stir,
+ return {scene,height,solid:height,floor,items:[],loose:[],props:garden.props,train:garden.train,play:garden.play,spots:yardSounds,stir,
    update(dt,x=0,z=0,y=0){
      time+=dt;clock.value=time;trialScene.update()
      if(hypot(x-bog.x,z-bog.z)<70)bubble(time)
