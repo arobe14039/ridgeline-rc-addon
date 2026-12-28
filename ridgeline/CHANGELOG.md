@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.146.0
+
+**Red Rock Pass, the Playroom and the Proving Ground have sounds of their own.**
+
+- Red Rock Pass: water runs at the spring, the campfire crackles and insects buzz in the heat.
+- The Playroom: marbles rattle down their run, a music box plays under the mobile, and the wooden train clicks along its track.
+- The Proving Ground: a small radio on the workbench plays a slow swing tune, written for this game.
+- Each gets louder as you drive up and comes from the side it is on.
+
 ## 1.145.0
 
 **Golden nuts to find on every map.**

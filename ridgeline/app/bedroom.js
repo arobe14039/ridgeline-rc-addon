@@ -15,6 +15,7 @@ import {track,marks,jumps,loop,lane,rail,deck,bedTop,roomWidth,roomDepth,wallHei
  blanket,blanketHeight,pillow,headboard,cartonJumps,giants,storybooks,playHeight,playItems} from './playroom.js'
 import {stock} from './toys.js'
 import {playthings} from './playthingscape.js'
+import {playSounds} from './playthings.js'
 import {debris,legs,archHeights,archShift,boosters,trainAt} from './props.js'
 import {drawDebris} from './debris.js'
 import {dressTrials} from './stagescape.js'
@@ -524,7 +525,7 @@ export function* playroomSteps(){
  scene.add(flecks)
  let time=0
  const trialScene=dressTrials(scene,2,(x,z)=>byCourse[2].without(()=>playHeight(x,z,1,-Infinity)))
- return {scene,height:playHeight,solid:playHeight,loose,items:playItems,props,train,update(dt,x=0,z=0){
+ return {scene,height:playHeight,solid:playHeight,loose,items:playItems,props,train,spots:playSounds,update(dt,x=0,z=0){
    trialScene.update()
    follow(sun,x,z,17,32,-31)
    time+=dt
@@ -533,5 +534,6 @@ export function* playroomSteps(){
    animate(time);play(time);room.update(time)
    flyers.forEach(([o,x,z,r,y],i)=>{const a=time*(i?-.24:.3)+i*2;o.position.set(x+r*cos(a),y+1.2*sin(time*.7+i),z+r*sin(a));o.rotation.set(0,-a+(i?PI:0),i?-.35:.35,'YXZ')})
    train.forEach((o,i)=>{const at=trainAt(time,i);o.x=at.x;o.z=at.z})
+   Object.assign(playSounds[2],{x:train[0].x,z:train[0].z})
  }}
 }

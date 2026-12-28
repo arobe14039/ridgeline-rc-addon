@@ -82,5 +82,9 @@ export const runSpans=[[run.x,run.z,run.lift,0,run.top],...Array.from({length:5}
 // What the children drew: x, z, turn, which drawing.
 export const drawings=[[-86,-97,.3,0],[-41,-110,-.25,1],[1,-73,.2,2],[-12,-72,-.5,3],[56,87,.4,4],[97,-97,-.35,5],[-74,-90,.9,4],[52,80,-.2,0],[-83,-24,.5,2],[-2,86,.15,5],[84,32,1.3,3],[60,-73,-.3,1]]
 export const mobile={x:-74,z:4,y:46,r:9}
+// What can be heard where it stands. The train takes its sound along.
+export const playSounds=[
+ {x:run.x,z:run.z,sound:'marbles',reach:30,level:.4},{x:mobile.x,z:mobile.z,sound:'musicbox',reach:36,level:.32},{x:0,z:0,sound:'train',reach:24,level:.34}
+]
 // Everything above that stops a car: x, z, radius, height.
 export const thingPosts=[...hem,...sticks,...cushions,...columns.map(([x,z,r])=>[x,z,r,garage.h-garage.thick]),...runPosts,[run.x,run.z,run.r,run.base],[run.x,run.z,run.lift,run.top]]

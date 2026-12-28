@@ -78,9 +78,84 @@ def sprinkler():
     return spectrum(n,band(1700,8200,1))*sweep+.5*spectrum(n,band(500,1600,1))*sweep
 def crickets():
     x=circle(load('opengameart/crickets-1'));return sosfiltfilt(butter(2,1500,'high',fs=SR,output='sos'),x)
+def lay(x,at,y,gain=1):
+    """Add y to the loop x from a time in seconds, round its end."""
+    np.add.at(x,(int(at*SR)+np.arange(len(y)))%len(x),y*gain)
+def creek():
+    # The spring at Red Rock: thin water over stone, with single drops.
+    x=circle(load('opengameart/water_flow-3'));x=ring(x/x.std(),band(420,5200,1))*(1+.25*slow(len(x),.8))
+    for i in range(9):lay(x,rng.uniform(0,len(x)/SR),load('freesound/drip-%d'%(1+i%4))[:int(.5*SR)],rng.uniform(3,7))
+    return x
+def cicadas():
+    # Dry buzz of insects in the heat. It swells, breaks off and starts again.
+    n=12*SR;t=np.arange(n)/SR;x=np.zeros(n)
+    for rate,lo,hi,start,long in [(87,4300,6100,.4,4.6),(96,5000,7000,5.6,3.4),(91,4600,6500,8.2,3.2)]:
+        u=((t-start)%12)/long;swell=np.where(u<1,np.sin(np.pi*np.clip(u,0,1)**.7)**1.5,0)
+        x+=spectrum(n,band(lo,hi,3))*swell*(.35+.65*np.abs(np.sin(np.pi*np.round(rate*12)/12*t))**3)
+    return x+.05*spectrum(n,band(3000,9000,1))
+def marbles():
+    # Glass on wood: rolling in every gutter at once, a knock at each drop.
+    n=int(20/9*4*SR);x=.3*spectrum(n,modes((310,3,1),(690,4,.8),(1250,5,.6),(2300,4,.35)))*(1+.4*slow(n,5))
+    glass=[load('impact-sounds/impactGlass_light_00%d'%i) for i in range(5)];wood=[load('impact-sounds/impactWood_light_00%d'%i) for i in range(5)]
+    for turn in range(4):
+        for k in range(5):
+            at=turn*20/9+k*20/45+rng.uniform(-.03,.03);d=(turn+k)%5
+            lay(x,at,wood[d]/abs(wood[d]).max(),2.6);lay(x,at+.008,glass[d]/abs(glass[d]).max(),1.1);lay(x,at+rng.uniform(.09,.14),wood[(d+2)%5]/abs(wood[(d+2)%5]).max(),.9)
+    return x
+def toytrain():
+    # A small motor with its gears, and wheels that cross the joints of a wooden track.
+    n=int(6.4*SR);t=np.arange(n)/n;whine=sum(np.sin(TAU*np.round(f*6.4)*t+.8*np.sin(TAU*26*t))*g for f,g in [(118,.5),(236,.42),(472,.3),(1180,.14),(1416,.09)])
+    x=whine*(1+.12*slow(n,4))*.6+.35*spectrum(n,modes((420,3,1),(980,4,.7)))
+    wood=[load('impact-sounds/impactWood_medium_00%d'%i) for i in range(5)]
+    for k in range(8):
+        for j,late in enumerate((0,.11,.3,.41)):w=wood[(k+j)%5];lay(x,k*.8+late,w/abs(w).max(),(1.5,1.1,1.3,.9)[j])
+    return x
+note=lambda n:440*2**((n-69)/12)
+def musicbox():
+    # Steel tines over a small wooden box, and a tune of our own in three-four time.
+    beat=.42;bars=[(67,[79,None,83,86,None,83]),(64,[81,None,79,76,None,None]),(60,[76,None,79,84,None,83]),(62,[81,None,None,78,None,None]),
+        (67,[79,None,83,86,None,91]),(64,[88,None,86,83,None,None]),(60,[84,None,83,81,None,78]),(67,[79,None,None,None,None,None])]
+    x=np.zeros(int(len(bars)*3*beat*SR))
+    def tine(n,long):
+        t=np.arange(int(long*SR))/SR;f=note(n)
+        return (np.sin(TAU*f*t)*np.exp(-t*2.1)+.32*np.sin(TAU*f*2.0*t)*np.exp(-t*4)+.2*np.sin(TAU*f*6.27*t)*np.exp(-t*26)*(f*6.27<16000))*np.minimum(1,t/.0015)*np.clip((long-t)/.2,0,1)
+    for b,(root,tune) in enumerate(bars):
+        minor=root==64
+        for k,step in enumerate((0,3 if minor else 4,7)):lay(x,(b*3+k)*beat+rng.uniform(0,.008),tine(root+step,2.2),.42)
+        for k,n in enumerate(tune):
+            if n:lay(x,(b*3+k/2)*beat+rng.uniform(0,.01),tine(n,2.8),.85)
+    # The comb's box, and the click of the little drum with pins.
+    return ring(x,lambda f:band(300,9000,1)(f)*(1+modes((620,3,.9),(1500,4,.5))(f)))+.012*spectrum(len(x),band(1500,6000,1))
+def radio():
+    # A slow swing on a small transistor radio: bass, brushes, vibraphone and a guitar line.
+    beat=60/104;chords=[(48,(64,67,71)),(45,(64,67,72)),(50,(65,69,72)),(43,(65,69,71)),(48,(64,67,71)),(45,(61,67,69)),(50,(65,69,72)),(43,(65,68,71))]
+    n=int(len(chords)*4*beat*SR);x=np.zeros(n)
+    def tone(f,long,decay,parts):
+        t=np.arange(int(long*SR))/SR;return sum(g*np.sin(TAU*f*k*t)*np.exp(-t*decay*k**.5) for k,g in parts)*np.minimum(1,t/.004)*np.clip((long-t)/.03,0,1)
+    def pluck(f,long):
+        # A plucked string: noise that runs round and loses its edge each time.
+        d=int(SR/f);y=np.zeros(int(long*SR));y[:d]=np.convolve(rng.uniform(-1,1,d+8),np.ones(9)/9,'valid')
+        for i in range(d,len(y),d):
+            m=min(d,len(y)-i);prev=y[i-d:i];y[i:i+m]=(.996*(.5*prev+.5*np.roll(prev,1)))[:m]
+        return y*np.clip((long*SR-np.arange(len(y)))/1500,0,1)
+    swing=lambda b:(np.floor(b)+(b%1)*1.32 if b%1 else b)*beat
+    walk=[(0,7,4,2),(0,3,7,8),(0,3,7,-1),(0,4,7,4)]
+    tune=[(0,76),(1.5,74),(2,72),(3,67),(4.5,69),(5,72),(6,76),(8,77),(9.5,76),(10,74),(11,69),(12.5,71),(13,74),(14.5,71),
+          (16,79),(17.5,76),(18,72),(19.5,74),(20,73),(21.5,69),(22,67),(24,69),(25,72),(25.5,74),(26.5,77),(28,76),(29,74),(30,71)]
+    for b,(root,notes) in enumerate(chords):
+        for k,step in enumerate(walk[b%4]):lay(x,swing(b*4+k),tone(note(root+step),beat*.95,3.2,[(1,1),(2,.55),(3,.3),(4,.14)]),.75)
+        for k in (.5,2.5):
+            for m in notes:lay(x,swing(b*4+k),tone(note(m),1.1,3,[(1,1),(4,.16)]),.17)
+        for k in range(4):
+            brush=spectrum(int(.2*SR),band(2500,9000,1))*np.exp(-np.arange(int(.2*SR))/SR*(34 if k%2 else 60));lay(x,swing(b*4+k),brush,.16 if k%2 else .07)
+            if k%2:lay(x,swing(b*4+k+.5),brush,.06)
+    for at,m in tune:lay(x,swing(at),pluck(note(m-12),.95),1.1)
+    # The little speaker cuts both ends and is a touch too loud for itself.
+    x=ring(x,band(330,3300,2));x=np.tanh(1.7*x/x.std()/2.4);return ring(x,lambda f:band(260,4200,1)(f)*(1+modes((900,2,.6),(2100,3,.4))(f)))+.012*spectrum(n,band(500,4000,1))
 def spots():
     print('spots')
-    for name,make in [('fire',fire),('pool',paddling),('sprinkler',sprinkler),('crickets',crickets)]:save('spot-'+name,level(make(),-24),'64k')
+    for name,make in [('fire',fire),('pool',paddling),('sprinkler',sprinkler),('crickets',crickets),('creek',creek),('cicadas',cicadas),
+        ('marbles',marbles),('train',toytrain),('musicbox',musicbox),('radio',radio)]:save('spot-'+name,level(make(),-24),'64k')
 if '--spots' in sys.argv:spots();sys.exit()
 
 # ---- Turning parts --------------------------------------------------------------------
