@@ -183,7 +183,7 @@ for(const s of segments){
 // stretches of straight track without rails, with a small ramp up to the deck
 // on either side. [x, z, half length] on the centre line.
 export const WAY={ramp:1.6}
-export const ways=[[40,-44.6,4],[-43.75,33],[-82,112],[-17.5,112,3.4],[118,84.5],[118,69.2],[118,-28.5],[91,-112],[2.25,-112,4.25],[-88,-112],[-122,-75],[-122,-42]].map(([x,z,half=4.5])=>{
+export const ways=[[40,-44.6,4],[-43.75,33],[-82,112],[-17.5,112,3.4],[118,84.5],[118,69.2],[118,-28.5],[91,-112],[2.1,-112,3.9],[-88,-112],[-122,-75],[-122,-42]].map(([x,z,half=4.5])=>{
  const s=segments.reduce((a,b)=>b.y<1&&hypot(b.x-x,b.z-z)<hypot(a.x-x,a.z-z)?b:a)
  return {x,z,half,dx:s.dx,dz:s.dz}
 })
