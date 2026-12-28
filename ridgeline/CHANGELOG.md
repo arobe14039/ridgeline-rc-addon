@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.213.0
+
+- Race items rebuilt in finer detail: the monster tire, shock spring, robot vacuum, rocket, rubber band, magnet, nitro can, transmitter and wind-up mouse. Their buttons show the new models.
+- What crosses the race tracks is new too: a tin robot with a gauge and coil arms, a robot mower with headlights, and a finer tumbleweed.
+
 ## 1.212.0
 
 **Backyard Supercross comes to life**

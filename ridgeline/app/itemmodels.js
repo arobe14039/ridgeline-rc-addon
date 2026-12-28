@@ -2,7 +2,7 @@
 // a little larger than life so that they read at speed. Nothing here needs a download.
 import * as T from 'three'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
+import {mergeGeometries,toCreasedNormals} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {texture,group,mesh,bake} from './vehicle.js'
 const {PI,sin,cos,min,max,abs,sqrt}=Math,V=T.Vector3
 const seeded=n=>()=>(n=n*16807%2147483647)/2147483647
@@ -31,6 +31,28 @@ function paint(color,{map=null,rough=.45,glow=.05,metal=0,side=T.FrontSide}={}){
 const part=(p,g,color,x=0,y=0,z=0,look={})=>mesh(p,g,paint(color,look),x,y,z)
 const STEEL={metal:.8,rough:.35},BLACK=0x1e2125
 const ball=(r,n=20)=>new T.SphereGeometry(r,n,Math.ceil(n*.7)),rod=(a,b,h,n=20)=>new T.CylinderGeometry(a,b,h,n)
+// Turned on a lathe from [radius, height, rounding] around y, without a hard corner.
+function turned(profile,n=40){
+ const out=[]
+ profile.forEach(([x,y,round=0],i)=>{
+   const a=profile[i-1],b=profile[i+1]
+   if(!round||!a||!b)return out.push([x,y])
+   const to=([u,v],d)=>{const l=Math.hypot(u-x,v-y);return [x+(u-x)*min(.5,d/l),y+(v-y)*min(.5,d/l)]},p=to(a,round),q=to(b,round)
+   out.push(to(a,round*1.35),p)
+   for(const t of [.35,.65])out.push([0,1].map(k=>(1-t)**2*p[k]+2*t*(1-t)*[x,y][k]+t*t*q[k]))
+   out.push(q,to(b,round*1.35))
+ })
+ return new T.LatheGeometry(out.map(a=>new T.Vector2(...a)),n)
+}
+// A flat outline with thickness and soft edges, lying in x and y.
+function plate(points,deep,soft,{curves=true}={}){
+ const o=new T.Shape(),n=points.length,mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2]
+ if(curves){o.moveTo(...mid(points[n-1],points[0]));points.forEach((p,i)=>o.quadraticCurveTo(...p,...mid(p,points[(i+1)%n])))}
+ else points.forEach((p,i)=>i?o.lineTo(...p):o.moveTo(...p))
+ return toCreasedNormals(new T.ExtrudeGeometry(o,{depth:deep,bevelEnabled:true,bevelSize:soft,bevelThickness:soft,bevelSegments:3,curveSegments:6}).translate(0,0,-deep/2),.7)
+}
+// The same lying flat, seen from above: x across and z along.
+const lying=(points,deep,soft)=>plate(points,deep,soft).rotateX(PI/2)
 const finish=p=>bake(p)
 // Merged shapes are kept: each new one of a kind shares them.
 const kept=new Map()
@@ -71,8 +93,8 @@ export function cog(){
  const s=new T.Shape(),N=8
  for(let i=0;i<N;i++)for(const [t,r] of [[.0,.34],[.16,.34],[.24,.46],[.52,.46],[.6,.34],[1,.34]]){const a=(i+t)/N*2*PI;i||t?s.lineTo(r*cos(a),r*sin(a)):s.moveTo(r,0)}
  s.holes.push(new T.Path().absarc(0,0,.14,0,2*PI,true))
- const g=new T.ExtrudeGeometry(s,{depth:.1,bevelEnabled:true,bevelSize:.03,bevelThickness:.03,bevelSegments:2,curveSegments:14}).translate(0,.62,-.05)
- return {shape:g,gold:new T.MeshStandardMaterial({color:0xffc21f,metalness:.75,roughness:.3,emissive:0xff9a00,emissiveIntensity:.2})}
+ const g=new T.ExtrudeGeometry(s,{depth:.1,bevelEnabled:true,bevelSize:.03,bevelThickness:.03,bevelSegments:2,curveSegments:20}).translate(0,.62,-.05)
+ return {shape:toCreasedNormals(g,.7),gold:new T.MeshStandardMaterial({color:0xffc21f,metalness:.75,roughness:.3,emissive:0xff9a00,emissiveIntensity:.2})}
 }
 
 // ---- Boost pad -------------------------------------------------------------------------
@@ -191,9 +213,17 @@ class Coil extends T.Curve{
 // A big coil spring off a shock, with its cups. It pops up what drives over it.
 export function spring(parent){
  const p=group(parent),coil=group(p,0,.12,0)
- copy(p,'cup',q=>{part(q,rod(.92,1,.12,34),BLACK,0,.06,0);part(q,rod(.42,.46,.3,26),0x8d9299,0,.2,0,STEEL)})
- copy(coil,'coil',q=>part(q,new T.TubeGeometry(new Coil(.72,.78,4),150,.085,9),0xe0561f,0,.06,0,{rough:.3,glow:.08}))
- const lid=copy(p,'lid',q=>{part(q,rod(.9,.84,.12,34),BLACK);part(q,rod(.3,.3,.16,24),0x8d9299,0,.02,0,STEEL)})
+ copy(p,'cup',q=>{
+   part(q,turned([[0,0],[1,0,.04],[1,.1,.04],[.9,.13,.03],[.86,.09,.02],[0,.09]],40),BLACK,0,0,0,{rough:.6})
+   part(q,turned([[.5,.08],[.5,.2,.03],[.4,.36,.05],[0,.36]],40),0x8d9299,0,0,0,STEEL)
+   for(let i=0;i<6;i++){const a=i*PI/3;part(q,turned([[.06,.08],[.06,.14,.02],[0,.15]],12),0xb8bcc2,.66*cos(a),0,.66*sin(a),STEEL)}
+ })
+ copy(coil,'coil',q=>part(q,new T.TubeGeometry(new Coil(.72,.78,4),150,.09,10),0xe0561f,0,.06,0,{rough:.28,glow:.08}))
+ const lid=copy(p,'lid',q=>{
+   part(q,turned([[0,-.06],[.86,-.06,.03],[.92,.02,.04],[.88,.07,.03],[.7,.07,.02],[.66,.04,.02],[0,.04]],40),BLACK,0,0,0,{rough:.6})
+   part(q,turned([[.34,.03],[.34,.13,.03],[.2,.15,.03],[.17,.1,.02],[0,.1]],40),0x8d9299,0,0,0,STEEL)
+   part(q,new T.TorusGeometry(.79,.022,8,56).rotateX(PI/2),0xe0561f,0,.07,0,{glow:.12})
+ })
  lid.position.y=1.02
  // Trembles a little under its load.
  return Object.assign(p,{tick(t){const s=1+.025*sin(t*6);coil.scale.y=s;lid.position.y=.24+.78*s}})
@@ -202,7 +232,7 @@ export function spring(parent){
 // ---- Wind-up mouse ----------------------------------------------------------------------
 function windKey(parent){
  const k=group(parent)
- for(const s of [-1,1])part(k,new T.TorusGeometry(.15,.04,8,20),0xb8924a,s*.17,.4,0,STEEL)
+ for(const s of [-1,1])part(k,new T.TorusGeometry(.15,.04,12,30),0xb8924a,s*.17,.4,0,STEEL)
  part(k,rod(.045,.045,.4),0xb8924a,0,.18,0,STEEL)
  return finish(k)
 }
@@ -214,11 +244,11 @@ export function mouse(parent){
    const egg=part(q,ball(.6,28),0x858b94,0,.5,.15,tin);egg.scale.set(.88,.78,1.5)
    const snout=part(q,ball(.36,20),0x858b94,0,.44,-.62,tin);snout.scale.set(.85,.8,1.3)
    for(const s of [-1,1]){
-     const ear=part(q,rod(.24,.24,.05,24).rotateX(PI/2),0x6a6f77,s*.36,.98,-.22);ear.rotation.y=-s*.3
-     const pink=part(q,rod(.17,.17,.055,24).rotateX(PI/2),0xb98a86,s*.36,.98,-.228);pink.rotation.y=-s*.3
+     const ear=part(q,turned([[0,-.03],[.24,-.03,.025],[.24,.035,.025],[0,.02]],36).rotateX(-PI/2),0x6a6f77,s*.36,.98,-.22);ear.rotation.y=-s*.3
+     const pink=part(q,turned([[.18,.02],[.175,.032,.008],[0,.024]],32).rotateX(-PI/2),0xb98a86,s*.36,.98,-.22);pink.rotation.y=-s*.3
      part(q,ball(.055,12),0x0c0d0f,s*.2,.66,-.88,{rough:.12})
-     part(q,rod(.2,.2,.13,20).rotateZ(PI/2),BLACK,s*.5,.2,.55);part(q,rod(.2,.2,.13,20).rotateZ(PI/2),BLACK,s*.44,.2,-.35)
-     for(const y of [.2,.55])part(q,rod(.08,.08,.14,12).rotateZ(PI/2),0xb8bcc2,s*(y>.3?.5:.44),.2,y>.3?.55:-.35,STEEL)
+     for(const [x,z] of [[.5,.55],[.44,-.35]])part(q,turned([[0,-.06],[.2,-.065,.04],[.2,.065,.04],[0,.06]],32).rotateZ(PI/2),BLACK,s*x,.2,z,{rough:.8})
+     for(const y of [.2,.55])part(q,rod(.08,.08,.15,24).rotateZ(PI/2),0xb8bcc2,s*(y>.3?.5:.44),.2,y>.3?.55:-.35,STEEL)
    }
    part(q,ball(.075,14),0x2b2224,0,.46,-1.08)
    part(q,new T.TubeGeometry(new T.CatmullRomCurve3([[0,.42,.95],[.1,.3,1.35],[-.08,.32,1.7],[.08,.42,2]].map(a=>new V(...a))),20,.035,7),0x4a4446)
@@ -235,13 +265,18 @@ export function mouse(parent){
 export function vacuum(parent){
  const p=group(parent),body=group(p),sweeps=[]
  copy(body,'vacuum',q=>{
-   part(q,new T.LatheGeometry([[0,.1],[1.18,.1],[1.26,.16],[1.27,.42],[1.22,.5],[0,.52]].map(a=>new T.Vector2(...a)),48),0xdfe2e5,0,0,0,{rough:.3})
+   part(q,turned([[0,.1],[1.2,.1,.06],[1.27,.3,.12],[1.2,.52,.08],[0,.53]],64),0xdfe2e5,0,0,0,{rough:.3})
    part(q,new T.TorusGeometry(1.26,.075,10,48,PI).rotateX(-PI/2),0x33383e,0,.28,0)
-   part(q,rod(.98,.98,.03,44),0x2b3036,0,.53,0,{rough:.22})
-   part(q,rod(.3,.32,.17,30),0xdfe2e5,0,.62,.3,{rough:.3});part(q,rod(.305,.325,.05,30),BLACK,0,.62,.3)
+   part(q,turned([[1,.5],[1,.545,.015],[0,.55]],64),0x2b3036,0,0,0,{rough:.22});part(q,new T.TorusGeometry(.86,.014,6,64).rotateX(PI/2),0x5ad1e6,0,.548,0,{glow:.9})
+   part(q,turned([[.33,.53],[.32,.7,.05],[0,.72]],40),0xdfe2e5,0,0,.3,{rough:.3});part(q,turned([[.325,.58],[.345,.59,.01],[.34,.65,.01],[.32,.66]],40),BLACK,0,0,.3,{rough:.2})
+   for(const s of [-1,1])part(q,turned([[.07,.54],[.07,.565,.01],[0,.57]],20),0xb8bcc2,s*.24,0,-.6,STEEL)
    for(const s of [-1,1])part(q,rod(.24,.24,.12,20).rotateZ(PI/2),BLACK,s*.95,.18,.1)
  })
- for(const s of [-1,1])sweeps.push(Object.assign(copy(body,'sweep',q=>{for(let i=0;i<3;i++){const a=part(q,new RoundedBoxGeometry(.62,.03,.06,1,.01),0x3b4046,.3*cos(i*2.094),0,-.3*sin(i*2.094));a.rotation.y=i*2.094}}),{side:s}))
+ for(const s of [-1,1])sweeps.push(Object.assign(copy(body,'sweep',q=>{
+   part(q,turned([[.1,-.02],[.1,.05,.02],[0,.06]],20),0xe8662a)
+   // Three arms, each with a tuft that spreads out and droops to the floor.
+   for(let i=0;i<3;i++)for(let j=-3;j<=3;j++){const a=i*2.094+j*.03,b=i*2.094+j*.085,l=.62-.02*j*j;part(q,new T.TubeGeometry(new T.QuadraticBezierCurve3(new V(.06*cos(a),.02,.06*sin(a)),new V(.35*cos(a),.03,.35*sin(a)),new V(l*cos(b),-.055,l*sin(b))),6,.013,5),j%2?0x3b4046:0x59616a,0,0,0,{rough:.9})}
+ }),{side:s}))
  for(const o of sweeps)o.position.set(o.side*.85,.08,-.95)
  const lamp=part(body,rod(.09,.09,.03,18),0xff4a2a,0,.555,-.6,{glow:1.4})
  return Object.assign(p,{move(dt,speed,holding){
@@ -261,6 +296,30 @@ const zest=once(()=>texture(512,256,(c,w,h)=>{
  // A sticker, as on every piece of fruit.
  c.save();c.translate(w*.3,h*.46);c.rotate(-.2);c.fillStyle='#2f6fd0';c.beginPath();c.ellipse(0,0,42,34,0,0,7);c.fill();c.fillStyle='#f6e6c4';c.beginPath();c.ellipse(0,0,34,26,0,0,7);c.fill();c.fillStyle='#2f6f45';c.font='800 24px B';c.textAlign='center';c.fillText('ZING',0,9);c.restore()
 }))
+// A knobbly tire of radius R around z, turned to stand across x for a wheel. The
+// blocks sit in two rows, half a step apart, and reach round the shoulder.
+function tire(parent,R,wide,{lugs=16,rim=0xb8bcc2,turn=0,letters=false,smooth=48}={}){
+ const q=group(parent),w=wide/2,add=(g,color,look,x=0,y=0,z=0)=>part(q,g,color,x,y,z,look),RUB={rough:.88,glow:0}
+ q.rotation.y=turn
+ const r=R*.9,hole=R*.5
+ add(turned([[hole,-w*.72],[hole*1.12,-w*.86,w*.12],[r*.84,-w,w*.3],[r,-w*.72,w*.3],[r,w*.72,w*.3],[r*.84,w,w*.3],[hole*1.12,w*.86,w*.12],[hole,w*.72]],smooth).rotateX(PI/2),BLACK,RUB)
+ const block=new RoundedBoxGeometry(R*.24,R*.15,w*.98,1,R*.04),side=new RoundedBoxGeometry(R*.17,R*.24,w*.2,1,R*.028)
+ for(let i=0;i<lugs*2;i++){
+   const s=i%2?1:-1,a=i/lugs*PI,k=add(block,0x2a2d31,RUB,(r+R*.03)*cos(a),(r+R*.03)*sin(a),s*w*.5);k.rotation.set(0,s*.32,a+PI/2,'ZYX')
+   const e=add(side,0x2a2d31,RUB,r*.93*cos(a),r*.93*sin(a),s*w*.95);e.rotation.z=a+PI/2;e.rotation.order='ZYX';e.rotation.x=s*.25
+ }
+ for(const s of [-1,1]){
+   if(letters)add(new T.TorusGeometry(r*.76,R*.012,6,56),0xe9e4da,{rough:.8},0,0,s*w*.985)
+   // The ring that clamps the tire, with its bolts, and a dish with round holes.
+   const face=g=>g.rotateX(s*PI/2)
+   add(face(turned([[hole*1.14,w*.8],[hole*1.1,w*.98,R*.02],[hole*.88,w*.98,R*.02],[hole*.86,w*.4]],smooth)),rim,{rough:.35,metal:rim===0xb8bcc2?.8:.1})
+   for(let i=0;i<10;i++){const a=(i+.5)/10*2*PI;add(face(turned([[R*.028,0],[R*.028,R*.03,R*.008],[0,R*.034]],6)),0x5a6068,STEEL,hole*cos(a),hole*sin(a),s*w*.96)}
+   add(face(turned([[hole*.9,w*.5],[hole*.62,w*.34,R*.05],[hole*.3,w*.55,R*.03],[0,w*.55]],smooth)),rim,{rough:.38,metal:rim===0xb8bcc2?.8:.1})
+   for(let i=0;i<6;i++){const a=i/6*2*PI;add(new T.SphereGeometry(hole*.12,10,6),0x14161a,{rough:.9,glow:0},hole*.62*cos(a),hole*.62*sin(a),s*w*.36).scale.z=.35}
+   add(face(turned([[R*.12,w*.5],[R*.12,w*.72,R*.02],[0,w*.74]],6)),0xe8662a,{rough:.35})
+ }
+ return q
+}
 // Each of them has go(time, side, speed): how far across the road it is, and how fast it goes.
 export function orange(parent){
  const R=1.15,p=group(parent),body=group(p,0,R,0)
@@ -273,12 +332,22 @@ export function orange(parent){
 export function mower(parent){
  const p=group(parent),body=group(p),wheels=[]
  copy(body,'mower',q=>{
-   part(q,new RoundedBoxGeometry(1.9,.5,2.3,4,.24),0xf2dfb8,0,.55,0,{rough:.4});part(q,new RoundedBoxGeometry(1.5,.34,1.75,4,.16),0x2f8a86,0,.86,.1,{rough:.35})
-   part(q,new RoundedBoxGeometry(2.02,.16,2.42,3,.08),BLACK,0,.36,0);part(q,new RoundedBoxGeometry(1.3,.05,.5,2,.02),0xf4b92e,0,1.05,.4,{rough:.5});part(q,rod(.24,.27,.12,24),0xd2452f,0,1.08,-.25,{rough:.4})
-   for(let i=0;i<5;i++){const s=part(q,new RoundedBoxGeometry(.2,.12,.03,1,.01),i%2?BLACK:0xf4b92e,-.6+i*.3,.55,-1.16,{rough:.5});s.rotation.z=.3}
-   part(q,rod(.03,.04,.7,8),BLACK,.6,1.3,.7);part(q,new T.PlaneGeometry(.5,.32),0xe8662a,.85,1.5,.7,{side:T.DoubleSide,glow:.2})
+   // Seen from above: round at the nose, straight at the tail.
+   const hull=(w,l)=>[[-w*.72,-l],[w*.72,-l],[w,-l*.45],[w,l*.5],[w*.86,l],[-w*.86,l],[-w,l*.5],[-w,-l*.45]]
+   part(q,lying(hull(.93,1.12),.1,.07),BLACK,0,.4,0,{rough:.8})
+   part(q,lying(hull(.8,1),.16,.17),0xf2dfb8,0,.64,0,{rough:.35});part(q,lying(hull(.62,.76),.1,.13),0x2f8a86,0,.9,.08,{rough:.3})
+   part(q,lying(hull(.4,.3).map(([x,z])=>[x,z]),.02,.02),0xf4b92e,0,1.04,.48,{rough:.45})
+   for(let i=-2;i<=2;i++)part(q,new T.CapsuleGeometry(.018,.3,3,8).rotateX(PI/2),BLACK,i*.13,1.075,.48)
+   part(q,turned([[.3,0],[.3,.05,.02],[.24,.12,.04],[0,.13]],36),0xd2452f,0,1.02,-.25,{rough:.35})
+   // Lights and a grille make a face.
+   for(const s of [-1,1]){const eye=part(q,turned([[.13,0],[.13,.06,.02],[.1,.07,.01],[0,.05]],24).rotateX(-PI/2),0xb8bcc2,s*.42,.68,-1.1,STEEL);eye.rotation.y=-s*.18;part(q,ball(.09,16),0xfff0c4,s*.425,.68,-1.12,{glow:.9}).scale.z=.5}
+   for(let i=-1;i<=1;i++)part(q,new T.CapsuleGeometry(.022,.3,3,8).rotateZ(PI/2),BLACK,0,.66+i*.07,-1.185)
+   part(q,new T.TubeGeometry(new T.CatmullRomCurve3([[-.55,.95,1],[-.5,1.28,1.12],[0,1.36,1.16],[.5,1.28,1.12],[.55,.95,1]].map(a=>new V(...a))),30,.045,10),0xb8bcc2,0,0,0,STEEL)
+   part(q,rod(.022,.03,.85,10),0xb8bcc2,.6,1.32,.72,STEEL);part(q,ball(.045,12),0xe8662a,.6,1.76,.72)
+   const wave=t=>.05*sin(t*7),rows=[0,1].map(j=>Array.from({length:13},(_,i)=>[.6+i/12*.56,1.72-j*.34+(j?1:-1)*i/12*.05,.72+wave(i/12)*(i/12)]))
+   part(q,sheet(rows,rows.map(row=>row.map(()=>[0,0]))),0xe8662a,0,0,0,{side:T.DoubleSide,glow:.2})
  })
- for(const s of [-1,1])wheels.push(copy(p,'mowerwheel',q=>{part(q,rod(.46,.46,.26,22).rotateZ(PI/2),BLACK,0,0,0,{rough:.9});part(q,rod(.24,.24,.3,16).rotateZ(PI/2),0xe8662a);for(let i=0;i<12;i++){const a=i/12*2*PI,k=part(q,new T.BoxGeometry(.26,.1,.14),BLACK,0,.47*cos(a),.47*sin(a),{rough:.9});k.rotation.x=a}}))
+ for(const s of [-1,1])wheels.push(copy(p,'mowerwheel',q=>{tire(q,.52,.3,{lugs:11,rim:0xe8662a,turn:PI/2,smooth:28})}))
  wheels.forEach((o,i)=>o.position.set(i?1.02:-1.02,.46,.6))
  const lamp=part(p,ball(.12,14),0xffa726,0,1.2,-.25,{glow:1.6})
  return Object.assign(p,{go(t,side){
@@ -291,9 +360,9 @@ export function tumbleweed(parent){
  copy(body,'tumbleweed',q=>{
    const rand=seeded(77),tones=[0xc49a5a,0xa87b42,0xdab878,0x8f6534]
    for(let i=0;i<26;i++){
-     const r=R*(.55+.45*rand()),g=new T.TorusGeometry(r,.035+.03*rand(),5,18,PI*(1+rand())),o=part(q,g,tones[i%4],0,0,0,{rough:.95})
+     const r=R*(.55+.45*rand()),g=new T.TorusGeometry(r,.026+.024*rand(),7,40,PI*(1+rand())),o=part(q,g,tones[i%4],0,0,0,{rough:.95})
      o.rotation.set(rand()*7,rand()*7,rand()*7)
-     if(i%3===0){const k=part(q,rod(.02,.045,.55,5),tones[(i+1)%4],0,0,0,{rough:.95}),a=rand()*7,b=acosOf(rand);k.position.set(R*.92*sin(b)*cos(a),R*.92*cos(b),R*.92*sin(b)*sin(a));k.quaternion.setFromUnitVectors(new V(0,1,0),k.position.clone().normalize())}
+     if(i%3===0){const k=part(q,rod(.008,.036,.55,7),tones[(i+1)%4],0,0,0,{rough:.95}),a=rand()*7,b=acosOf(rand);k.position.set(R*.92*sin(b)*cos(a),R*.92*cos(b),R*.92*sin(b)*sin(a));k.quaternion.setFromUnitVectors(new V(0,1,0),k.position.clone().normalize())}
    }
  })
  return Object.assign(p,{go(t,side){body.rotation.x=-side/R*.8;body.rotation.z=.4*sin(side*.5)}})
@@ -303,17 +372,30 @@ export function robot(parent){
  const o=group(parent),p=group(o),body=group(p,0,.95,0),legs=[],arms=[]
  p.scale.setScalar(1.35)
  copy(body,'tinrobot',q=>{
-   part(q,new RoundedBoxGeometry(1.15,1.05,.8,3,.12),0x3a7fa8,0,.55,0,{rough:.32,metal:.25});part(q,new RoundedBoxGeometry(.8,.58,.05,2,.02),0xf2dfb8,0,.6,-.41,{rough:.4})
-   for(const [x,c] of [[-.22,0xd2452f],[.02,0xf4b92e],[.26,0x3f8f52]])part(q,rod(.08,.08,.05,16).rotateX(PI/2),c,x,.72,-.45,{glow:.25});part(q,rod(.17,.17,.04,24).rotateX(PI/2),BLACK,0,.47,-.44)
-   part(q,rod(.2,.2,.16,16),0xb8bcc2,0,1.14,0,STEEL);part(q,new RoundedBoxGeometry(.86,.66,.7,3,.1),0xe07a2c,0,1.52,0,{rough:.32,metal:.2})
-   for(const x of [-.2,.2]){part(q,rod(.16,.16,.07,20).rotateX(PI/2),0xb8bcc2,x,1.58,-.36,STEEL);part(q,ball(.11,14),0xffd98a,x,1.58,-.38,{glow:1.3})}
-   part(q,new RoundedBoxGeometry(.44,.08,.05,1,.02),BLACK,0,1.32,-.35);part(q,rod(.03,.03,.36,8),0xb8bcc2,0,2,0,STEEL);part(q,ball(.09,12),0xd2452f,0,2.2,0,{glow:.5})
+   const TIN={rough:.32,metal:.25},body=new RoundedBoxGeometry(1.15,1.05,.84,4,.27),at=body.attributes.position
+   // Broad at the shoulders, like a toy of pressed tin.
+   for(let i=0;i<at.count;i++){const k=1+.13*at.getY(i);at.setX(i,at.getX(i)*k);at.setZ(i,at.getZ(i)*k)}
+   part(q,body,0x3a7fa8,0,.55,0,TIN);part(q,new T.TorusGeometry(1,.03,8,56).scale(.5,.36,1).rotateX(PI/2),0xb8bcc2,0,.1,0,STEEL)
+   part(q,plate([[-.38,-.26],[.38,-.26],[.38,.26],[-.38,.26]],.03,.02),0xf2dfb8,0,.6,-.415,{rough:.4})
+   for(const x of [-.34,.34])for(const y of [.38,.82])part(q,ball(.026,10),0xb8bcc2,x*.9,y,-.445,STEEL)
+   for(const [x,c] of [[-.2,0xd2452f],[.02,0xf4b92e],[.24,0x3f8f52]]){part(q,turned([[.085,0],[.085,.03,.01],[.06,.035]],20).rotateX(-PI/2),0xb8bcc2,x,.73,-.44,STEEL);part(q,ball(.062,14),c,x,.73,-.465,{glow:.35}).scale.z=.7}
+   // A gauge with its needle.
+   part(q,turned([[.17,0],[.17,.05,.015],[.135,.055,.01],[.13,.03]],32).rotateX(-PI/2),0xb8bcc2,.02,.48,-.44,STEEL);part(q,rod(.135,.135,.02,28).rotateX(PI/2),0xf8f2e2,.02,.48,-.46);const hand=part(q,new T.CapsuleGeometry(.011,.1,3,6),0xd2452f,.045,.5,-.48);hand.rotation.z=-.7
+   for(let i=0;i<3;i++)part(q,new T.TorusGeometry(.17,.045,10,28).rotateX(PI/2),0xb8bcc2,0,1.1+i*.055,0,STEEL)
+   part(q,turned([[.3,1.24],[.46,1.27,.05],[.47,1.58,.1],[.36,1.84,.18],[0,1.9]],44).scale(1,1,.86),0xe07a2c,0,0,0,{rough:.32,metal:.2});part(q,new T.TorusGeometry(.468,.025,8,48).scale(1,.86,1).rotateX(PI/2),0xb8bcc2,0,1.33,0,STEEL)
+   for(const s of [-1,1]){
+     part(q,turned([[.17,0],[.17,.07,.02],[.13,.08,.01],[.12,.03]],28).rotateX(-PI/2),0xb8bcc2,s*.2,1.6,-.34,STEEL);part(q,ball(.125,18),0xffd98a,s*.2,1.6,-.37,{glow:1.3}).scale.z=.6
+     part(q,turned([[.15,0],[.15,.05,.02],[.06,.08,.02],[.05,.18,.02],[0,.19]],24).rotateZ(-s*PI/2),0xb8bcc2,s*.43,1.56,0,STEEL)
+     part(q,turned([[.24,0],[.22,.08,.03],[0,.1]],28).rotateZ(-s*PI/2),0x2c6386,s*.55,.88,0,TIN)
+   }
+   for(let i=-2;i<=2;i++)part(q,new T.CapsuleGeometry(.018,.05,3,8),BLACK,i*.075,1.385,-.4+.008*i*i)
+   part(q,rod(.02,.03,.3,10),0xb8bcc2,0,2.02,0,STEEL);part(q,ball(.085,16),0xd2452f,0,2.2,0,{glow:.5})
  })
  for(const s of [-1,1]){
-   legs.push(Object.assign(copy(p,'robotleg',q=>{part(q,rod(.15,.15,.7,14),0xb8bcc2,0,.52,0,STEEL);part(q,new RoundedBoxGeometry(.42,.24,.7,2,.08),0xe07a2c,0,.13,-.08,{rough:.35})}),{side:s}))
-   arms.push(Object.assign(copy(body,'robotarm',q=>{part(q,rod(.11,.11,.7,12),0xb8bcc2,0,-.32,0,STEEL);part(q,ball(.17,14),0xe07a2c,0,0,0,{rough:.35});part(q,new T.TorusGeometry(.15,.06,8,16,PI*1.4).rotateZ(2.7),0xe07a2c,0,-.78,0,{rough:.35})}),{side:s}))
+   legs.push(Object.assign(copy(p,'robotleg',q=>{part(q,rod(.12,.12,.7,20),0xb8bcc2,0,.55,0,STEEL);for(let i=0;i<4;i++)part(q,new T.TorusGeometry(.12,.035,8,24).rotateX(PI/2),0x8d9299,0,.38+i*.13,0,STEEL);const boot=part(q,ball(.3,26),0xe07a2c,0,.12,-.1,{rough:.35});boot.scale.set(.76,.75,1.28);part(q,lying([[-.2,-.42],[.2,-.42],[.24,0],[.2,.3],[-.2,.3],[-.24,0]],.05,.025),BLACK,0,.05,-.08,{rough:.9})}),{side:s}))
+   arms.push(Object.assign(copy(body,'robotarm',q=>{part(q,rod(.09,.09,.6,18),0xb8bcc2,0,-.32,0,STEEL);for(let i=0;i<4;i++)part(q,new T.TorusGeometry(.09,.03,8,22).rotateX(PI/2),0x8d9299,0,-.2-i*.1,0,STEEL);part(q,ball(.18,22),0xe07a2c,0,0,0,{rough:.35});part(q,turned([[.09,-.64],[.14,-.62,.03],[.14,-.54,.03],[.09,-.52]],24),0xe07a2c,0,0,0,{rough:.35});part(q,new T.TorusGeometry(.15,.06,14,28,PI*1.4).rotateZ(2.7),0xe07a2c,0,-.78,0,{rough:.35});for(const a of [2.7,2.7+PI*1.4])part(q,ball(.06,12),0xe07a2c,.15*cos(a),-.78+.15*sin(a),0,{rough:.35})}),{side:s}))
  }
- const key=copy(body,'robotkey',q=>{part(q,rod(.05,.05,.3,10).rotateX(PI/2),0xd9a050,0,0,.15,STEEL);for(const s of [-1,1])part(q,new T.TorusGeometry(.17,.055,8,18),0xd9a050,s*.19,0,.32,STEEL)})
+ const key=copy(body,'robotkey',q=>{part(q,rod(.05,.05,.3,10).rotateX(PI/2),0xd9a050,0,0,.15,STEEL);for(const s of [-1,1])part(q,new T.TorusGeometry(.17,.055,12,30),0xd9a050,s*.19,0,.32,STEEL)})
  key.position.set(0,.6,.4)
  return Object.assign(o,{go(t,side){
    const w=side*1.9
@@ -344,7 +426,12 @@ export function warning(parent,kind,draw){
 // ---- Rubber band ----------------------------------------------------------------------------
 export function band(parent){
  const p=group(parent),spin=group(p,0,.4,0)
- copy(spin,'band',q=>part(q,new T.TorusGeometry(.68,.1,10,40).scale(1,1,1.5).rotateX(PI/2),0xd2452f,0,0,0,{rough:.6,glow:.12}))
+ copy(spin,'band',q=>{
+   // A flat band with one half twist in it, so its shine runs round.
+   const rows=[],N=72,M=16
+   for(let j=0;j<=N;j++){const a=j/N*2*PI,turn=PI/2+j/N*PI;rows.push(Array.from({length:M+1},(_,i)=>{const b=-i/M*2*PI,u=.15*Math.sign(cos(b))*abs(cos(b))**.7,v=.055*Math.sign(sin(b))*abs(sin(b))**.7,x=.68+u*cos(turn)-v*sin(turn);return [x*cos(a),u*sin(turn)+v*cos(turn),x*sin(a)]}))}
+   part(q,sheet(rows,rows.map(row=>row.map(()=>[0,0]))),0xd2452f,0,0,0,{rough:.5,glow:.12,side:T.DoubleSide})
+ })
  return Object.assign(p,{move(dt){const t=p.userData.t=(p.userData.t??0)+dt;spin.rotation.y+=dt*11;spin.rotation.z=.16*sin(t*9);const s=.1*sin(t*20);spin.scale.set(1+s,1,1-s)}})
 }
 
@@ -367,7 +454,8 @@ const nitro=parent=>copy(parent,'nitro',p=>{
  part(p,rod(.5,.5,1.2,36),0xffffff,0,.68,0,{map:canLabel(),rough:.3,metal:.2})
  part(p,new T.SphereGeometry(.5,32,10,0,2*PI,0,PI/2),0xc4c8cd,0,1.28,0,STEEL).scale.y=.4
  part(p,new T.TorusGeometry(.49,.035,8,36).rotateX(PI/2),0xc4c8cd,0,.09,0,STEEL);part(p,new T.TorusGeometry(.49,.035,8,36).rotateX(PI/2),0xc4c8cd,0,1.28,0,STEEL)
- part(p,rod(.14,.14,.2),0xc4c8cd,0,1.52,0,STEEL);part(p,rod(.19,.19,.16),BLACK,0,1.66,0)
+ part(p,rod(.14,.14,.2,28),0xc4c8cd,0,1.52,0,STEEL);part(p,turned([[.2,1.57],[.2,1.75,.03],[0,1.76]],36),BLACK)
+ for(let i=0;i<20;i++){const a=i*PI/10;part(p,new T.CapsuleGeometry(.014,.11,3,6),BLACK,.2*cos(a),1.65,.2*sin(a))}
 })
 // A pistol transmitter with its wheel, trigger and aerial.
 const zapper=parent=>copy(parent,'zapper',p=>{
@@ -375,31 +463,31 @@ const zapper=parent=>copy(parent,'zapper',p=>{
  const grip=part(p,new RoundedBoxGeometry(.32,.8,.36,3,.12),BLACK,0,.6,.2);grip.rotation.x=.18
  part(p,new RoundedBoxGeometry(.62,.2,.8,3,.08),0x2c3138,0,.16,.22)
  const guard=part(p,new T.TorusGeometry(.17,.035,8,22),BLACK,0,.78,-.18);guard.rotation.y=PI/2
- part(p,new T.TorusGeometry(.31,.09,12,30).rotateY(PI/2),BLACK,.4,1.12,.05,{rough:.9});part(p,rod(.22,.22,.12,26).rotateZ(PI/2),0xb8bcc2,.38,1.12,.05,STEEL)
+ part(p,new T.TorusGeometry(.31,.09,12,30).rotateY(PI/2),BLACK,.4,1.12,.05,{rough:.9})
+ part(p,turned([[.1,.36],[.09,.47,.02],[0,.48]],28).rotateZ(-PI/2),0xb8bcc2,0,1.12,.05,STEEL);part(p,turned([[.25,.34],[.25,.4,.02],[.2,.41]],36).rotateZ(-PI/2),0xb8bcc2,0,1.12,.05,STEEL)
+ for(let i=0;i<5;i++){const a=i*1.2566,k=part(p,new T.CapsuleGeometry(.028,.16,4,10),0xb8bcc2,.4,1.12+.15*cos(a),.05+.15*sin(a),STEEL);k.rotation.x=a}
+ for(let i=0;i<26;i++){const a=i/26*2*PI;part(p,new T.CapsuleGeometry(.018,.09,3,6).rotateZ(PI/2),0x2c3138,.4,1.12+.395*cos(a),.05+.395*sin(a),{rough:.9})}
+ // The little screen and two trim knobs.
+ part(p,new RoundedBoxGeometry(.34,.03,.26,2,.012),0x0f1418,-.02,1.355,.14,{rough:.15});for(const [w,z] of [[.22,.08],[.15,.13],[.24,.18]])part(p,new T.CapsuleGeometry(.009,w,2,6).rotateZ(PI/2),0x6fe3c0,-.03,1.372,z,{glow:1})
+ for(const z of [-.12,.36])part(p,turned([[.05,0],[.05,.04,.01],[0,.045]],18),0xb8bcc2,.15,1.35,z,STEEL)
  const aerial=part(p,rod(.018,.022,.95,8),0xb8bcc2,-.12,1.75,-.3,STEEL);aerial.rotation.x=-.22
  part(p,ball(.045,10),0xe8662a,-.12,2.22,-.41);part(p,ball(.04,10),0x5fe08a,.12,1.37,-.25,{glow:1.2})
 })
 const bubble=parent=>{const p=group(parent);const s=mesh(p,new T.SphereGeometry(.8,40,28),film(),0,.8,0);s.castShadow=false;return p}
 export const magnet=parent=>copy(parent,'magnet',p=>{
  const R=.5
- part(p,new T.TorusGeometry(R,.19,14,30,PI),0xb8281f,0,.95,0,{rough:.35})
- for(const x of [-R,R]){part(p,rod(.19,.19,.4,22),0xb8281f,x,.75,0,{rough:.35});part(p,rod(.192,.192,.3,22),0xc4c8cd,x,.4,0,STEEL)}
+ part(p,new T.TorusGeometry(R,.19,24,48,PI),0xb8281f,0,.95,0,{rough:.35})
+ for(const x of [-R,R]){part(p,rod(.19,.19,.4,32),0xb8281f,x,.75,0,{rough:.35});part(p,turned([[0,.25],[.193,.25,.025],[.193,.55]],32),0xc4c8cd,x,0,0,STEEL)}
 })
-const monster=parent=>copy(parent,'monster',p=>{
- const q=group(p,0,.95,0)
- part(q,new T.TorusGeometry(.6,.34,14,34),BLACK,0,0,0,{rough:.85,glow:0})
- for(let i=0;i<14;i++){const a=i/14*2*PI,k=part(q,new RoundedBoxGeometry(.24,.2,.72,2,.06),0x2a2d31,.92*cos(a),.92*sin(a),0,{rough:.85,glow:0});k.rotation.z=a+PI/2}
- part(q,rod(.36,.36,.4,28).rotateX(PI/2),0xb8bcc2,0,0,0,STEEL);part(q,rod(.11,.11,.5,6).rotateX(PI/2),0xe8662a)
- q.rotation.y=.45
-})
+const monster=parent=>copy(parent,'monster',p=>{const q=group(p,0,1,0);tire(q,1,.78,{lugs:16,letters:true});q.rotation.y=.45})
 const stripes=once(()=>texture(256,128,(c,w,h)=>{c.fillStyle='#e9e4da';c.fillRect(0,0,w,h);c.fillStyle='#2f5d85';for(const x of [0,128])c.fillRect(x,0,64,h)}))
 // Points forward, -z, and is about three units long.
 export const rocket=parent=>copy(parent,'rocket',p=>{
- part(p,rod(.34,.34,1.7,30).rotateX(PI/2),0xffffff,0,.5,.1,{map:stripes(),rough:.7})
- part(p,new T.ConeGeometry(.35,.75,30).rotateX(-PI/2),0xb8281f,0,.5,-1.12)
- part(p,new T.TorusGeometry(.345,.03,8,30),0xb8bcc2,0,.5,.92,STEEL);part(p,rod(.18,.26,.22).rotateX(PI/2),BLACK,0,.5,1.03)
+ part(p,rod(.34,.34,1.7,44).rotateX(PI/2),0xffffff,0,.5,.1,{map:stripes(),rough:.7})
+ part(p,turned([[0,0],[.35,0,.03],[.33,.22,.12],[.2,.55,.2],[.03,.8,.03],[0,.81]],40).rotateX(-PI/2),0xb8281f,0,.5,-.75,{rough:.35});part(p,new T.TorusGeometry(.345,.025,8,40),0xe0b23a,0,.5,-.72,{rough:.4})
+ part(p,turned([[0,-.02],[.355,-.02,.02],[.355,.06,.02],[.26,.07,.01],[.25,.01]],40).rotateX(PI/2),0xb8bcc2,0,.5,.9,STEEL);part(p,turned([[.16,0],[.17,.1],[.26,.24,.02],[.22,.24,.01],[.13,.1]],32).rotateX(PI/2),BLACK,0,.5,.93)
  part(p,rod(.045,.045,2.9,8).rotateX(PI/2),0xb99566,0,.12,.75,{rough:.8})
- for(let i=0;i<3;i++){const a=i*2.094+PI/2,f=part(p,new RoundedBoxGeometry(.42,.045,.5,1,.02),0xb8281f,.5*cos(a),.5+.5*sin(a),.7);f.rotation.z=a}
+ for(let i=0;i<3;i++){const a=i*2.094+PI/2,f=part(p,plate([[0,0],[.12,.08],[.42,.5],[.45,.8],[.3,.86],[0,.66]],.02,.018).rotateX(PI/2),0xb8281f,.31*cos(a),.5+.31*sin(a),.22,{rough:.35});f.rotation.z=a}
 })
 const horn=parent=>copy(parent,'horn',p=>{
  part(p,rod(.36,.36,.95,30),0xe9e4da,0,.5,.25,{rough:.3});part(p,rod(.363,.363,.36,30),0xb8281f,0,.52,.25,{rough:.3})
