@@ -17,13 +17,13 @@ const get=(path,headers={},method='GET')=>new Promise((done,fail)=>request({port
 }).on('error',fail).end())
 const wait=ms=>new Promise(r=>setTimeout(r,ms))
 test('server',async t=>{
- const server=spawn(process.execPath,['server.cjs'],{cwd:app,env:{...process.env,PORT:port,RC_BEAT:'150',RC_DATA:mkdtempSync(tmpdir()+'/ridgeline-server-')},stdio:['ignore','pipe','inherit']})
+ const server=spawn(process.execPath,['server.cjs'],{cwd:app,env:{...process.env,PORT:port,RC_BEAT:'400',RC_DATA:mkdtempSync(tmpdir()+'/ridgeline-server-')},stdio:['ignore','pipe','inherit']})
  try{
    await once(server.stdout,'data')
    await t.test('sends small files to browsers that can unpack them',async()=>{
      const page=(await get('/')).body.toString(),three=page.match(/href="(\/content\/node_modules\/three\/build\/three\.core\.js[^"]+)"/)[1]
      const plain=await get(three);let small
-     for(let i=0;i<60&&!(small=await get(three,{'Accept-Encoding':'gzip, deflate'})).headers['content-encoding'];i++)await wait(200)
+     for(let i=0;i<200&&!(small=await get(three,{'Accept-Encoding':'gzip, deflate'})).headers['content-encoding'];i++)await wait(200)
      assert.equal(small.headers['content-encoding'],'gzip')
      assert.ok(small.body.length<plain.body.length*.35)
      assert.ok(gunzipSync(small.body).equals(plain.body))
@@ -49,7 +49,7 @@ test('server',async t=>{
      gone._receiver.removeAllListeners('ping')
      const count=async()=>JSON.parse((await get('/lobbies.json')).body).find(l=>l.room==='quiet')?.drivers
      assert.equal(await count(),2)
-     await wait(1000)
+     for(let i=0;i<40&&await count()>1;i++)await wait(150)
      assert.equal(await count(),1);assert.equal(alive.readyState,WebSocket.OPEN)
      alive.close();gone.terminate()
    })

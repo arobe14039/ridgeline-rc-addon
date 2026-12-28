@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.140.0
+## 1.144.0
 
 **New test gear on the Proving Ground.**
 
@@ -11,7 +11,7 @@
 - Stacks of tires, a pyramid of paint pots, a pile of foam blocks and three balls. All of them move when you hit them.
 - The new tests have their own starts in the game menu and are on the map.
 
-## 1.139.0
+## 1.143.0
 
 **More to play with in the Playroom.**
 
@@ -22,6 +22,47 @@
 - Children's drawings lie on the floor, and planets, a rocket and a moon turn on a mobile under the ceiling.
 - Alphabet blocks show more letters, and a star, a wheel or a truck here and there, so no two stacks look alike.
 - The tent, the garage and the marble run are in the list of places and on the map.
+
+## 1.142.0
+
+**A podium at the end of every cup.**
+
+- After the last race the best three cars, trucks or planes stand on a homemade podium at the start line, with a trophy, a banner and confetti. The standings beside it also show the place in every race.
+- In car and truck races you are safe after a hit by an item for a little longer before the next one.
+
+## 1.141.2
+
+**A clear sky over Red Rock Pass.**
+
+- A tree and a boulder stood in the way of the Canyon Rings. Planes hit them, and after a crash often the same tree again and again. The way from hoop to hoop is clear now.
+- The control room shows its overview and who is playing while a race runs on one of the race tracks. Before, both pages stayed empty.
+- The control room's notes on brand rights for the Kitchen and the Playroom are up to date.
+
+## 1.141.1
+
+- The winch anchors on every course are drawn together instead of one by one, which saves up to 26 draws in the Kitchen.
+
+## 1.141.0
+
+**Races ask less of the processor.**
+
+- The rooms and the rally start are now drawn in fewer, larger pieces. In a Kitchen Grand Prix with eight cars the course takes about half as many separate draws, which helps phones, TVs and older laptops most.
+- Everything looks the same.
+
+## 1.140.0
+
+**The Backyard has sounds of its own.**
+
+- The campfire crackles, the pool laps, the sprinkler ticks round and crickets chirp in two corners. Each gets louder as you drive up and comes from the side it is on.
+- The cableway's wheels and the campfire's logs are cheaper to draw. They look the same.
+
+## 1.139.0
+
+**Big leaps are worth taking.**
+
+- In races, a car that lands on its wheels keeps its speed. Before, the big leaps on the race tracks could cost half of it.
+- The Pillow Leap in the Playroom, the River Leap in Red Rock and the Mound in the Backyard come down on longer slopes.
+- Toybox Grand Prix: a jack-in-the-box, a crane built of bricks and a carousel of toys stand outside the wide bends.
 
 ## 1.138.0
 

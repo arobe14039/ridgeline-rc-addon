@@ -4,7 +4,7 @@
 // No renderer or DOM imports, and nothing here may import physics.js.
 import {progress} from './race.js'
 import {flights} from './rings.js'
-import {ITEMS,LAST,OPEN,draw,safeAfter} from './items.js'
+import {ITEMS,LAST,OPEN,REST,draw,safeAfter} from './items.js'
 import {knocks} from './effects.js'
 import {CLOCK} from './clock.js'
 const {hypot,sin,cos,atan2,min,max}=Math
@@ -80,7 +80,7 @@ export function createSkyItems({course,level=0,open=true,pace=21,random=Math.ran
    }
    for(const k of ['lipo','nitro','pull'])delete c.fx[k]
    give(c,effect,now);c.trail=false
-   c.safe=safeAfter(c,effect,now)
+   c.safe=safeAfter(c,effect,now,REST.air)
    say('hit',c.car.id,kind,by?.id??0,0)
    return true
  }

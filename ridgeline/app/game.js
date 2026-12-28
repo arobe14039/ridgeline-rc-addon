@@ -64,6 +64,7 @@ import {canyonSteps} from './canyonscape.js'
 import {toyboxSteps} from './playscape.js'
 import {createRaceItems} from './raceitems.js'
 import {createKart} from './kart.js'
+import {createPodium} from './podium.js'
 import {events,eligible,clock,medalOf} from './trials.js'
 import {createApplause} from './applause.js'
 import {byCourse} from './stages.js'
@@ -1811,7 +1812,10 @@ racing=createRacing({guest,builder,account,model:index=>builds[index],send:packe
      try{done=(+localStorage.getItem('racesDone')||0)+1;localStorage.setItem('racesDone',done)}catch{}
      if(done>2)setTimeout(()=>{if(racing.staged)account.invite('races')},2500)
    }
+   if(phase==='final'){const {spot,title}=racing.prize;teleport(spot);podium.show(scene,spot,title,(x,z)=>terrainHeight(x,z,spot.y??Infinity));sound.item?.('win',.8,0)}
+   else if(podium.on){podium.hide();for(const o of others.values())o.shown=false}
    if(!racing.road&&!racing.skies)things.clear();else if(!racing.live)things.warm(gl,cam,scene);if(panel.open)panel.close();if(atlas.open)atlas.close()}})
+const podium=createPodium()
 const things=createRaceItems({sound,lead:()=>networkLead,kart,card:boot.card,me:()=>id,
  send:packet=>{if(socket?.readyState===1)socket.send(JSON.stringify({revision,race:packet}))},
  height:(x,z,y=Infinity)=>terrainHeight(x,z,y),name:uid=>names[uid]??racing.driver(uid)?.name??'Someone',
@@ -1824,6 +1828,17 @@ let autoGas=true
 try{autoGas=localStorage.getItem(storage+'autoGas')!=='off'}catch{}
 // What the kart layer has just done: sounds, sparks and a word on the screen.
 let bumpAt=0,parade=0,sentLook='0,0,0'
+// The best three of a cup stand on the podium, and nobody else is about.
+function award(){
+ const best=racing.prize?.best??[],mine=best.indexOf(id)
+ for(const [uid,o] of others){
+   const k=best.indexOf(uid);o.p.visible=o.shown=k>=0
+   if(k>=0)podium.place(o,k,things.extent(o).low)
+ }
+ rigs.get(selection).root.visible=car.p.visible=mine>=0
+ if(mine>=0)podium.place(car,mine,things.extent(car).low)
+ const p=podium.party();if(p)things.show.confetti(p,20,5)
+}
 function kartNews(){
  // Smoke starts behind the car, so it never hides it.
  const tail=stuntSpot.set(sim.p.x+1.5*sin(a),sim.p.y,sim.p.z+1.5*cos(a))
@@ -2215,7 +2230,7 @@ function frame(now){
  }
  const physicsMs=performance.now()-stepStart
  truth=stepStart-accumulator*1000
- sound.update(sim,{low,course,dt,impact,hit:struck,loaded:rescue.loaded,attached:rescue.attached},panel.open||atlas.open||touring||!!arrival)
+ sound.update(sim,{low,course,dt,cam,spots:stages[course]?.spots,impact,hit:struck,loaded:rescue.loaded,attached:rescue.attached},panel.open||atlas.open||touring||!!arrival)
  const parked=!!arrival||panel.open||atlas.open||touring||driver.open||account.open||$('performancePanel').open||race&&(racing.staged||racing.watching!==null)
  rumble.update(dt,seatPad,parked?null:sim,{low,course,impact,hit:struck,brake,reel,loaded:rescue.loaded,attached:rescue.attached,fx:race?things.effects.left:undefined})
  if(race){
@@ -2267,7 +2282,8 @@ function frame(now){
   if(!o.fly)race?fitRace(o,racing.driver(uid)?.setup):fitKit(o)
  if(race){o.p.visible=!(o.fresh>performance.now()&&floor(now/110)%2)&&!(o.fly&&!showing&&b.p.distanceToSquared(cam.position)<13);things.dress(o,o.uid,dt)}
  }
- if(race)things.update({dt,scene,index:course,cam,sim,car,others,rushing:karting||racing.skies&&!racing.watching?rushing:0,near:quality.simple?55:quality.post?130:90,on:racing.road||racing.skies,sky:racing.skies,boxes:racing.boxed,show:racing.holds&&!panel.open&&!atlas.open})
+ if(podium.on)award()
+ if(race)things.update({party:podium.on,dt,scene,index:course,cam,sim,car,others,rushing:karting||racing.skies&&!racing.watching?rushing:0,near:quality.simple?55:quality.post?130:90,on:racing.road||racing.skies,sky:racing.skies,boxes:racing.boxed,show:racing.holds&&!panel.open&&!atlas.open})
  sound.music?.(race&&racing.on&&!racing.staged&&!arrival,course,race&&racing.last)
  rescue.draw(scene,sim,dt,others)
  if(!input.look&&drag===null&&abs(speed)>.1){orbit*=Math.exp(-dt*3);if(!input.nod)tilt*=Math.exp(-dt*3)}
@@ -2345,7 +2361,8 @@ function frame(now){
    // Aim closer to the vehicle from high above or close by.
    lookTarget.lerp(pivot,max(0,1-kept/3,min(.75,abs(crane.up)*.9)))
  }else crane.reset()
- lens.value=stuntView<.1?.62*cam.position.distanceTo(sim.p):0
+ lens.value=stuntView<.1&&!podium.on?.62*cam.position.distanceTo(sim.p):0
+ if(podium.on)podium.film(cam,lookTarget,dt)
  cam.lookAt(lookTarget)
  if(karting||race&&winged()){const j=things.shake(dt);if(j)cam.rotateZ(j*.09*sin(now*.055)).rotateX(j*.07*sin(now*.043))}
  // Lean a little with the plane.
@@ -2378,7 +2395,7 @@ function frame(now){
    const round=v=>+v.toFixed(4)
    stats.trace.push([ticks,segment,gas,steering,+!!brake,airPitch,input.lift||0,x,sim.p.y,z,...cam.position.toArray(),...cam.quaternion.toArray()].map(round))
  }
- crowd.update(others.values(),cam.position,quality.crowd)
+ crowd.update(others.values(),cam.position,quality.crowd,car)
  simplifyFar(scene,cam.position,quality.ground)
  gl.info.reset()
  if(now-lastHud>=50||now<lastHud){hud();lastHud=now}
