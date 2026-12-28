@@ -2427,7 +2427,7 @@ function frame(now){
      const rigs=car.fly?[]:[{rig:car,sim,own:true}]
      for(const o of others.values())if(!o.fly&&o.proxy)rigs.push({rig:o,sim:o.proxy})
      const {pops=0,crunch=0}=stages[course].stir(dt,rigs,gl.domElement.height)??{}
-     if(pops&&now>popAt){popAt=now+55;sound.item?.('pop',min(.5,.22+pops*.06),0,1.7+Math.random()*.9);rumble.pulse?.(.05,.22,.05)}
+     if(pops&&now>popAt){popAt=now+55;sound.item?.('bubble',min(.6,.3+pops*.06),Math.random()*.5-.25,.92+Math.random()*.2);rumble.pulse?.(.05,.22,.05)}
      if(crunch&&now>crunchAt){crunchAt=now+70;sound.knock('cereal',min(3,.8+crunch*.3),1);rumble.pulse?.(.03,.12,.04)}
    }
    const fx=stages[course].effects??=tireEffects(scene,course)

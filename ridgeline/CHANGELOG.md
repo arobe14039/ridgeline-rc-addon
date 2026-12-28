@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.167.0
+
+**Real sounding bubble wrap and tire slides.**
+
+- Driving over bubble wrap now pops one bubble at a time, each a little different. Before, it played a sped-up burst over and over.
+- Tires have a new sound when they slide.
+- New sounds for boosts, spinning out, springs, marbles, a dropped peel, the rocket, cogs, hits and the Bubble Wrap item.
+- Motors, engines and rolling tires sound the same as before.
+- The new sounds were made with ElevenLabs. They are listed in the credits.
+
 ## 1.166.0
 
 **A camera that floats behind the car.**
