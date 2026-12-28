@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.225.0
+## 1.229.0
 
 **Two new offroad trials in the Kitchen, on a longer dinner table.**
 
@@ -8,6 +8,35 @@
 - The Big Cheese (Extreme): two steep climbs up red-waxed cheese, broken parmesan, a tipping pizza peel, a cheese ridge, coffee pots that bob up and down, a big jump and mozzarella that gives way.
 - Both have medals, checkpoints, ghosts, leaderboards, pins and menu entries, like the other trials.
 - The table now reaches all the way north. Look for the big cheese wheel, the steaming colander, the pasta machine and the flour with an egg in it.
+
+## 1.228.0
+
+**Red Rock Canyon Run: a pad in its place.**
+
+- The boost pad before the Stamp Mill shortcut now lies fully on the deck.
+
+## 1.227.0
+
+**Toybox Grand Prix: Sleepy Bear Pass, a shortcut with a risk.**
+
+- A padded runner now cuts straight over the bed, where the road goes round the edge. Arrows on the road and a yellow sign show the way in.
+- It is soft and slow. With a boost you come out about a second ahead. Without one you gain nothing, or lose up to a second and a half.
+- A giant teddy bear sleeps beside it under a patchwork blanket, and kicks in its sleep. Watch for its foot.
+
+## 1.226.0
+
+**Red Rock Canyon Run, round 3.**
+
+- New shortcut: the Stamp Mill, a narrow tunnel through the rock that skips the High Trestle.
+- Three iron stamps slam down inside. Watch the red lamp, or be flattened.
+- The loose ore slows you down, so save a boost for it.
+
+
+## 1.225.0
+
+**Races: the controller kicks when something throws you into the air.**
+
+- Springs and spouts in the road that launch your car can now be felt on the controller, like every other hit.
 
 ## 1.224.0
 
