@@ -5,11 +5,11 @@ import {recruit} from './crew.js'
 import {validSetup,cups,levels,trackOf,finishOf,progress,order,standings,POINTS} from './race.js'
 import {createItems} from './items.js'
 import {vehicles} from './models.js'
-export const TIMES={load:25000,count:4500,closing:45000,flag:3000,results:14000,final:60000,limit:720000,back:15000}
+export const TIMES={load:25000,count:4500,closing:45000,flag:3000,results:14000,final:60000,limit:720000,back:15000,pause:5000}
 const SEATS=8
 const text=v=>typeof v==='string'&&/^[\w-]{8,64}$/.test(v)?v:null
 export function createRace(room,{move,now=Date.now,crew:createCrew,hire,may=()=>true,shown=()=>true}){
- let phase='lobby',cup=0,round=0,since=now(),until=Infinity,closing=null,dirty=true,serial=0
+ let phase='lobby',cup=0,round=0,since=now(),until=Infinity,closing=null,freed=null,dirty=true,serial=0
  // How many computer drivers to add, as far as there is room, and how good.
  let extra=SEATS-1,level=1,crewed=false
  // Mystery boxes: whether the host wants them, and this race's.
@@ -56,6 +56,8 @@ export function createRace(room,{move,now=Date.now,crew:createCrew,hire,may=()=>
    const {entry}=s
    if(entry?.socket===s){entry.socket=null;entry.ready=false;entry.gone=left?null:now()}
    if(phase==='lobby')tidy()
+   // The rest may have been waiting for this driver only. A lost connection gets a moment to return.
+   freed=now()+(left?0:TIMES.pause)
    dirty=true
  }
  function tidy(){for(const [key,e] of entries)if(!e.socket)entries.delete(key)}
@@ -183,6 +185,15 @@ export function createRace(room,{move,now=Date.now,crew:createCrew,hire,may=()=>
    }
  }
  function tick(){
+   if(freed!==null&&now()>=freed){
+     freed=null
+     const left=here()
+     if(left.length&&left.every(e=>e.ready)){
+       // Someone who is alone in the lobby now starts when they like.
+       if(phase==='lobby'){if(left.length>1&&left.every(e=>e.setup))load(0)}
+       else if(phase==='results'||phase==='final')next()
+     }
+   }
    const racing=field().filter(e=>e.socket),people=racing.filter(e=>!e.bot)
    if(crewed&&phase==='race'){
      // Computer drivers watch the players for contact and to keep up with them.

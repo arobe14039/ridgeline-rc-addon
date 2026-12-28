@@ -7,8 +7,9 @@ import {yardSteps,yardExtent,yardCells,relief,stackAt,soil,lap,laneHalf,liquidAt
  bog,pool,patio,puddles,flood,canyon,tyre,hoses,scenery,hoseRadius,hill,fence,trees,offYard} from './yard.js'
 import {tiles} from './world.js'
 import {noise,rich,density} from './weather.js'
+import {picture as load} from './pictures.js'
 import {evening,festoon,halos} from './evening.js'
-import {grain,photo} from './surface.js'
+import {grain,photo,SOFT} from './surface.js'
 import {plant} from './garden.js'
 import {whenScanned,stand} from './scans.js'
 import {dressTrials} from './stagescape.js'
@@ -61,13 +62,7 @@ export function* backyardSteps(props){
    return tex
  }
  const bumps=(w,h,draw)=>{const tex=paint(w,h,draw);tex.colorSpace=T.NoColorSpace;return tex}
- const image=file=>{
-   const source=globalThis.boot.texture(file),tex=new T.Texture(source)
-   if(source.complete&&source.naturalWidth)tex.needsUpdate=true
-   else source.addEventListener('load',()=>{tex.needsUpdate=true},{once:true})
-   tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=8
-   return tex
- }
+ const image=file=>load(file,{sharp:8})
  const mat=(color,opts={})=>new T.MeshStandardMaterial({color,roughness:.8,...opts})
  const light=evening(scene)
  yield
@@ -223,13 +218,14 @@ export function* backyardSteps(props){
    card:[0xffffff,0xf2e4d0].map(c=>mat(c,{map:card,roughness:.85})),
    timber:[0xb08a55,0x9c7a4c,0xbd9760].map(c=>wooden(c)),board:[0xe2b878,0xcfa062].map(c=>wooden(c)),
    ply:[wooden(0xd9ad70)],slat:[0xcaa97c,0xb8956a,0xd8b98c].map(c=>wooden(c)),
-   paver:[0xb9b2a6,0xa79c90,0xc3b6a4].map(c=>mineral(c,.32,.07)),
+   paver:[0xc9a274,0xb3875c,0xd4b384].map(c=>mineral(c,.32,.07)),
    cinder:[mineral(0x9b9c98,.4,.16)],
    brick:[0x8f4a36,0x74402f,0x9c5f49].map(c=>{const m=photo(mat(c,{roughness:.97}),{map:picture('brick'),uv:true,depth:.12});m.userData.brick=true;return m}),
    step:[mineral(0xb6b0a4,.3,.07)],
    log:[bark(0x8a6d50),bark(0x75604a)]
  }
  const cut=mat(0xffffff,{map:rings}),hollow=mat(0x24221f,{roughness:1}),screw=mat(0xb9bcc0,{metalness:.8,roughness:.35})
+ looks.cut=cut
  // Painter's tape holds the homemade ramps, with the way marked in paint.
  const tape=mat(0x1f62c9,{roughness:.9,envMapIntensity:.4,map:paint(64,64,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);for(let i=0;i<22;i++){c.fillStyle=i%2?'#dfe8ff':'#c9d8f4';c.fillRect(0,rand()*h,w,1+rand()*2)}})})
  const brushed=draw=>mat(0xffffff,{roughness:.7,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,map:paint(256,256,(c,w,h)=>{c.lineCap=c.lineJoin='round';draw(c,w,h)})})
@@ -285,7 +281,7 @@ export function* backyardSteps(props){
      else add(new RoundedBoxGeometry(2*PI*r/count-.12,.24,1.58,1,.05),m,r*sin(a),-.1+rand()*.02,r*cos(a),0,a)
    }
  }
- const slab=mineral(0xbcb4a5,.2,.06),slab2=mineral(0xaaa395,.2,.06)
+ const slab=mineral(0xc8a87c,.2,.06),slab2=mineral(0xb39168,.2,.06)
  for(let i=0;i<6;i++)for(let j=0;j<3;j++)box((i+j)%2?slab:slab2,patio.x-patio.w/2+(i+.5)*patio.w/6,-.25,patio.z-patio.d/2+(j+.5)*patio.d/3,patio.w/6-.16,.52,patio.d/3-.16,.05)
  yield
 
@@ -435,7 +431,7 @@ export function* backyardSteps(props){
      transformed.xz+=vec2(push.x*turn.x+push.y*turn.y,-push.x*turn.y+push.y*turn.x);
      transformed.y*=1.-.72*flat_;`)
    // Light grass from above on both sides of the blade.
-   s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);')
+   s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+SOFT('1.')).replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);')
  }
  lawn.customProgramCacheKey=()=>'lawn'
  const SIZE=16,plots=[],object=new T.Object3D(),greens=[0x5f8a28,0x4c7424,0x769432,0x426a22].map(c=>new T.Color(c))
@@ -565,6 +561,8 @@ export function* backyardSteps(props){
      time+=dt;clock.value=time;trialScene.update()
      press.value.set(x,y,z)
      light(x,z)
+     // Only there to cast shade, which Low does not draw.
+     canopy.visible=density.value>.5
      const range=18+30*min(2,density.value),share=min(1,.3+density.value*.7)
      for(const plot of plots){
        const {center,radius}=plot.boundingSphere,d=hypot(center.x-x,center.z-z)-radius

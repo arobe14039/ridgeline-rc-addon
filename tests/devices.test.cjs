@@ -16,7 +16,7 @@ const url=process.env.GAME_URL||'http://localhost:3000',only=process.env.ONLY?.s
 window.go=i=>socket.send(JSON.stringify({revision:arrival?.room.revision??revision,course:i}))
 window.pickLevel=setGraphics
 window.vehicleCount=fleet.length;window.drive=i=>{choose(i);return selection}
-window.look=()=>({course,busy:!!arrival||joining,preset,choice:picked,built:stages.map((s,i)=>+(i?!!s:!!rockHeight)).join(''),textures:gl.info.memory.textures,geometries:gl.info.memory.geometries,limit:gl.capabilities.maxTextureSize,note:document.querySelector('#cableStatus').textContent})
+window.look=()=>({course,busy:!!arrival||joining,preset,choice:picked,built:stages.map((s,i)=>+(i?!!s:!!rockHeight)).join('').replace(/0+$/,''),textures:gl.info.memory.textures,geometries:gl.info.memory.geometries,limit:gl.capabilities.maxTextureSize,note:document.querySelector('#cableStatus').textContent})
 const loser=gl.getContext().getExtension('WEBGL_lose_context');window.context=()=>loser`})})
    if(route)await route(page)
    await page.goto(url+path)
@@ -29,10 +29,10 @@ const loser=gl.getContext().getExtension('WEBGL_lose_context');window.context=()
      const page=await open({profile:devices['iPad Mini landscape']})
      assert.equal((await page.evaluate(()=>look())).choice,'auto')
      const first=await visit(page,2)
-     assert.equal(first.built,'001000','only this course is kept')
+     assert.equal(first.built,'001','only this course is kept')
      await visit(page,1)
      const again=await visit(page,2)
-     assert.equal(again.built,'001000')
+     assert.equal(again.built,'001')
      console.log('tablet',JSON.stringify([first,again]))
      assert.ok(again.textures<=first.textures+6&&again.geometries<=first.geometries+30,'a second visit holds no more than the first')
      await page.context().close()
@@ -56,13 +56,13 @@ const loser=gl.getContext().getExtension('WEBGL_lose_context');window.context=()
        Object.defineProperty(navigator,'deviceMemory',{get:()=>8});Object.defineProperty(navigator,'hardwareConcurrency',{get:()=>8})
        localStorage['ridgeline.level']='low'}})
      await visit(page,2)
-     assert.equal((await visit(page,1)).built,'011000','the last course stays for a quick way back')
+     assert.equal((await visit(page,1)).built,'011','the last course stays for a quick way back')
      // The desert is one scene for good. It must come back whole.
-     const one=await visit(page,0);assert.equal(one.built,'110000')
+     const one=await visit(page,0);assert.equal(one.built,'11')
      await visit(page,3);await visit(page,2)
      const two=await visit(page,0)
      console.log('computer',JSON.stringify([one,two]))
-     assert.equal(two.built,'101000')
+     assert.equal(two.built,'101')
      await page.context().close()
    },
    // A device that takes the graphics memory for a while.
@@ -96,7 +96,7 @@ const loser=gl.getContext().getExtension('WEBGL_lose_context');window.context=()
    // Half of the first downloads fail, as on a bad connection.
    async connection(){
      const seen=new Set()
-     const page=await open({path:'/?room=net-'+Date.now()+'&course=1',route:page=>page.route(/\.(webp|bin|jpg)\?v=/,r=>{
+     const page=await open({path:'/?room=net-'+Date.now()+'&course=1',route:page=>page.route(/\.(webp|bin|jpg|ktx2|wasm)\?v=/,r=>{
        const name=r.request().url();if(seen.has(name))return r.continue()
        seen.add(name);return r.abort()
      })})

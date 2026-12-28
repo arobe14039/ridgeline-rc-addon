@@ -1,5 +1,68 @@
 # Changelog
 
+## 1.117.0
+
+**The Playroom is a real room now, in the same handmade look as the Kitchen and the Backyard.**
+
+- The bedroom around the track is built, not plain walls: painted hills and stars, two big windows with the evening sun, paper lanterns, string lights, toy cupboards, a workbench with car bodies on a pegboard, a tall bookcase and a red door.
+- The bed, bookcase, desk, chair, toy chest, lamp and bean bag are new and detailed.
+- Real wooden toys stand in groups on the floor: a building site, dinosaurs in front of their castle, skittles, a fire engine and a bus, trains. The parked cars are toy cars from 3D scans.
+- Four homemade cardboard jumps with blue tape and yellow arrows, two on the east side, one in the west and one in front of the door. They are not part of any timed race.
+- Two toy planes circle under the ceiling, and the wooden train has a proper engine.
+- Fixed: the headboard of the bed used to float at the far wall. It is on the bed now, and solid.
+
+## 1.116.1
+
+**Race lobbies hold up better when somebody drops out.**
+
+- When the last driver who is not ready leaves the lobby or the results, the race goes on for the others. Before, everyone had to press Ready again.
+- A short connection loss in the race lobby no longer throws away your car, its parts and your Ready.
+- Player two on the keyboard is told the right key, Backspace, to get back on the track.
+- In shared rooms, the newer vehicles push fruit, cans and books where their bumpers really are.
+
+## 1.116.0
+
+**Lighter scenery on phones, tablets and laptops.**
+
+- Low and Medium draw the scenery with compressed pictures that the graphics chip reads directly. On Medium the Backyard needs about half the graphics memory it did, and the home screen about a third less.
+- Ground far away is drawn with fewer triangles. The Backyard draws about half as much on Medium, and Red Rock Pass about a quarter less.
+- Both look the same as before. High and Ultra keep the original pictures.
+- The first lightning strike on Red Rock Pass no longer loads during the drive.
+
+## 1.115.0
+
+**Finer brushwork in the Backyard.**
+
+- A proper chopping block stands by the fence, with the hatchet in it and split logs beside it.
+- The planter boxes show clean wood grain, and the rocks are broad painted faces without the honeycomb pattern.
+- The bag of compost lies on the grass now instead of hovering over it.
+
+## 1.114.2
+
+**More to see on the Kitchen and Backyard race tracks.**
+
+- Kitchen Grand Prix has a new red toaster in the middle of the road. Its levers go down with the bread, the slots glow, and the toast pops.
+- A trainer plane tows a banner around Backyard Supercross, and a gnome drives rounds on a little mower.
+- The lawn and the deck boards on Backyard Supercross are calmer, so items, arrows and other cars stand out better at speed.
+- Track layouts and saved times are unchanged.
+
+## 1.114.1
+
+**The Kitchen is easier to read on Low graphics, and the cooker is lighter.**
+
+- Labels on food boxes are half again as sharp on Low.
+- The gas hob is dark teal with slate grates and cream knobs instead of nearly black.
+- The tea set has its blue flowers back.
+
+## 1.114.0
+
+**Wash day in the Backyard.**
+
+- Washing hangs on a line by the big tree and moves in the wind: towels, socks, a racing shirt and a checkered cloth.
+- Paper windmills turn in the flower beds, and somebody has drawn on the patio with chalk: a road, parking bays, hopscotch and a truck.
+- The start circle and the patio are warm sandstone. The dirt is calmer in the distance, and its pebbles lie in groups.
+- On Low graphics the grass and bushes look closer to the other levels, and courses with scanned objects are lighter to draw from the first visit on.
+
 ## 1.113.0
 
 **The Kitchen gets homemade cardboard jumps and paper windmills.**

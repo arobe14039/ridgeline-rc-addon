@@ -1,6 +1,7 @@
 // Playroom Speedway renderer: the room, its furniture and the stunt track.
 // Every solid shape here mirrors a collider in playroom.js.
 import {follow,windows} from './lighting.js'
+import {picture as load} from './pictures.js'
 import {grain,planks,pools} from './surface.js'
 import {nursery,lampPools,GAP} from './nursery.js'
 import {openLarder} from './larder.js'
@@ -18,17 +19,8 @@ import {dressTrials} from './stagescape.js'
 import {byCourse} from './stages.js'
 const {sin,cos,PI,abs,max,min,hypot,atan,atan2}=Math
 export function* playroomSteps(){
- const scene=new T.Scene(),loader=new T.TextureLoader()
- const image=file=>{
-   const source=globalThis.boot?.texture(file)
-   const tex=source?new T.Texture(source):loader.load(new URL(file,import.meta.url).href)
-   if(source){
-     if(source.complete&&source.naturalWidth)tex.needsUpdate=true
-     else source.addEventListener("load",()=>{tex.needsUpdate=true},{once:true})
-   }
-   tex.colorSpace=T.SRGBColorSpace
-   return tex
- }
+ const scene=new T.Scene()
+ const image=file=>load(file,{repeat:false})
  scene.background=new T.Color(0x3a2c30)
  scene.fog=new T.FogExp2(0xb98f86,.0012)
  const pano=image('kitchen.jpg')

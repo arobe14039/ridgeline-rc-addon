@@ -208,6 +208,19 @@ test('only the host picks the cup or starts without the others',()=>{
  t.race.message(b,{car:6});assert.equal(t.row(2).car,cups[1].cars[0])
  t.race.message(b,{car:8});assert.equal(t.row(2).car,8)
 })
+test('the last one to get ready leaves, and the others carry on',()=>{
+ const set={setup:[0,0,0,0],ready:true}
+ const t=room(),[a,b,c]=[1,2,3].map(id=>t.join(id))
+ t.race.message(a,set);t.race.message(b,set);t.wait(30)
+ t.leave(c);t.wait(1000);assert.equal(t.race.phase,'lobby','a lost connection may come back')
+ t.wait(TIMES.pause);assert.equal(t.race.phase,'load')
+ const u=room(),[d,e]=[1,2].map(id=>u.join(id))
+ u.race.message(d,set);u.leave(e,true);u.wait(30)
+ assert.equal(u.race.phase,'lobby','nobody is thrown into a race alone')
+ const v=room(),f=v.join(1),g=v.join(2)
+ start(v,[f,g]);run(v,f,60000);run(v,g,60000);v.wait(10);v.wait(TIMES.flag);assert.equal(v.race.phase,'results')
+ v.race.message(f,{ready:true});v.leave(g,true);v.wait(30);assert.equal(v.race.phase,'load')
+})
 test('incomplete setups block ready and host start',()=>{
  const t=room(),a=t.join(1)
  for(const setup of [null,[0,0,0],[0,6,1,0],[9,0,0,0],[0,.5,1,0],[0,-1,0,0]]){

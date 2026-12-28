@@ -2,6 +2,8 @@
 // scans.bin holds the Backyard's shapes and scans-desert.bin those of Red Rock
 // Pass; scan-*.webp hold the surfaces.
 import * as T from 'three'
+import {picture as paint,isPacked} from './pictures.js'
+import {SOFT} from './surface.js'
 const loaded=new Set(),models=new Map()
 const load=file=>globalThis.boot.data(file).then(b=>{
  if(loaded.has(file))return
@@ -14,15 +16,24 @@ function read(buffer){
  return {head,at,buffer}
 }
 const pictures=new Map(),materials=new Map(),shapes=new Map()
-export function picture(file,color){
- if(pictures.has(file))return pictures.get(file)
- const image=globalThis.boot.texture(file),map=new T.Texture(image)
- // Scans keep the glTF convention: the picture's first row is v = 0.
- map.flipY=false;map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=4
- if(color)map.colorSpace=T.SRGBColorSpace
- if(image.complete&&image.naturalWidth)map.needsUpdate=true;else image.addEventListener('load',()=>{map.needsUpdate=true},{once:true})
- pictures.set(file,map)
- return map
+// Scans keep the glTF convention: the picture's first row is v = 0. Kept apart
+// for each kind, because a change of graphics level changes which one is used.
+const kindOf=file=>isPacked(file)?'packed ':''
+export function picture(file,color=false){
+ const key=kindOf(file)+file
+ if(!pictures.has(key)){
+   const map=paint(file,{color,flip:false,sharp:4})
+   pictures.set(key,map)
+   map.addEventListener('dispose',()=>forget(key,map))
+ }
+ return pictures.get(key)
+}
+// Freed with its course: let go of everything that would keep it in memory. What
+// is still drawn holds its own references.
+function forget(key,map){
+ if(pictures.get(key)===map)pictures.delete(key)
+ for(const [name,m] of materials)if(m.map===map||m.normalMap===map)materials.delete(name)
+ for(const [name,list] of shapes)if(list.some(({material:m})=>m.map===map||m.normalMap===map))shapes.delete(name)
 }
 // Seconds on the course's clock. Plants bend in the wind by it.
 export const breeze={value:0}
@@ -39,7 +50,7 @@ export function leafy(m,up=0,bend=0){
         transformed.xz+=${bend.toFixed(3)}*gust*tall*(vec2(.8,.5)*sin(breeze*1.5+root.x*.21+root.z*.17)+vec2(-.3,.45)*sin(breeze*3.7+root.z*.6+position.x*5.)+.25*vec2(sin(breeze*8.+position.z*30.),cos(breeze*7.+position.x*30.)));}
        #endif`)
    }
-   s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
+   s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+SOFT('1.',bend?1.1:1.5)).replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
    normal=normalize(normal*faceDirection+${up.toFixed(2)}*(viewMatrix*vec4(0.,1.,0.,0.)).xyz);`)
  }
  m.customProgramCacheKey=()=>'leafy'+up+'/'+bend
@@ -74,6 +85,9 @@ export function parts(name){
 // Runs `fill` once the shapes are here: at once when this course was the first
 // one loaded, a moment later after a change of course.
 export function whenScanned(fill,file='scans.bin'){loaded.has(file)?fill():load(file).then(fill).catch(e=>console.error('Scans unavailable',e))}
+// Unpacks the shapes a course needs before it is built, so that they are part
+// of its scenery from the start: simple shading on Low, split where large.
+export const scansFor=course=>Promise.allSettled((globalThis.boot.parcels?.[course]??[]).map(load))
 // Highest point of a scan once it stands at a place, for what sits on top.
 export function peak(name,{x,y,z,s,a=0,rx=0,rz=0}){
  const m=new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,a,rz,'YXZ')),new T.Vector3(s,s,s)),v=new T.Vector3(),best=new T.Vector3(0,-1e9,0)
@@ -121,6 +135,8 @@ function unpack(buffer){
 // `ready` resolves to the shapes by id. The material can be used before that.
 export function scanSet(name,{relief=true}={}){
  const at=part=>picture('scan-'+name+'-'+part+'.webp',part==='color'),gloss=at('gloss')
+ // The labels of nearly everything on sale are in this one picture.
+ if(name==='larder')at('color').userData.detail=1.5
  const material=new T.MeshStandardMaterial({map:at('color'),normalMap:relief?at('relief'):null,roughnessMap:gloss,metalnessMap:gloss,roughness:1,metalness:1,vertexColors:true})
  return {material,ready:globalThis.boot.data('scans-'+name+'.bin').then(unpack)}
 }

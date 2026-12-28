@@ -22,6 +22,20 @@ def kitchen():
   (c(0,1),8,1.1,(.80,.60,.36,.45)),(c(1,1),8,1,(.62,.44,.28,.5)),(c(2,1),7,1),(c(5,1),3,.8),(c(7,1),8,1,(.98,.78,.12,.7,1.35)),
   (c(0,2),9,1),(c(1,2),9,1),(c(2,2),5,1.2,WICKER),(c(3,2),8,1,(.66,.42,.25,.45)),(c(4,2),4,1.1,(.74,.50,.28,.35)),(c(5,2),5,.8),
   (c(0,3),5,.6),(c(1,3),8,1),(c(3,3,2,1),9,.9,(.86,.48,.30,.4))])
+ glaze(c(5,1))
+def glaze(box):
+ """The tea set's sprigs, which the brush smears, put back in cobalt blue."""
+ x,y,w,h=box;old=np.asarray(Image.open(src/'scan-kitchen-color.webp').convert('L').crop((x,y,x+w,y+h))).astype('float32')
+ path=app/'scan-kitchen-color.webp';im=Image.open(path).convert('RGB');new=im.crop((x,y,x+w,y+h))
+ # Only the three sprigs: darker than the glaze round them.
+ for u,v,U,V in [(116,70,256,136),(108,136,176,250),(232,250,292,384)]:
+  part=np.asarray(new.crop((u,v,U,V))).astype('float32');base=np.median(part.reshape(-1,3),0);line=np.clip((192-old[v:V,u:U])/60,0,1)[...,None]
+  new.paste(Image.fromarray((base*(1-line)+np.array([34,72,150])*line).astype('uint8')),(u,v))
+ # And the band round the saucer.
+ b,a=np.mgrid[:h,:w];ring=np.clip(4-np.abs(np.hypot(a-201,b-444)-58)*.55,0,1)[...,None];full=np.asarray(new).astype('float32')
+ line=np.clip((186-old)/50,0,1)[...,None];blue=np.array([222,212,194])*(1-line)+np.array([34,72,150])*line
+ new=Image.fromarray((full*(1-ring)+blue*ring).astype('uint8'))
+ im.paste(new,(x,y));im.save(path,quality=88,method=6);print('tea set')
 def hob():squares('hob',[((0,0,2048,1536),5,.9)])
 def pantry():squares('pantry',[((0,1024,1024,512),10,.9),((0,1536,512,512),8,.6),((1024,1024,1024,1024),4,.6)])
 def larder():squares('larder',[((1658,1259,522,522),7,1.1),((2548,1259,530,522),7,1.1),((1013,1953,510,490),5,.8),((2776,2303,390,440),6,1.1),((0,1443,522,522),5,1)],84)   # cake, dinosaurs, rolls, berries: the rest is print

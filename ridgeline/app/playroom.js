@@ -258,7 +258,7 @@ export const cartonJumps=[
  {x:96,z:-52,w:5.4,turn:-PI/2,line:[[0,0],[4.6,1.5],[7.6,1.5],[12.2,0]]},
  {x:96,z:-31,w:5.4,turn:-PI/2,line:[[0,0],[3,.95],[3.7,.95],[6.4,.12],[7,.12],[9.7,.95],[10.4,.95],[13.4,0]]},
  {x:-97,z:-36,w:5.4,turn:-PI/2,line:[[0,0],[5.2,1.9],[9,1.9],[14.2,0]]},
- {x:-21,z:67,w:5.4,turn:-PI/2,line:[[0,0],[4.6,1.5],[7.6,1.5],[12.2,0]]}
+ {x:-6,z:63,w:5.4,turn:-PI/2,line:[[0,0],[4.6,1.5],[7.6,1.5],[12.2,0]]}
 ]
 // Large toys that stand still, in groups: scan, x, z, turn, how much larger than
 // the scan, and what is solid: half width, half depth (0: round) and height.
@@ -266,9 +266,9 @@ export const giants=[
  // A building site for the diggers.
  ['excavator',-101,-68,.5,2.1,4.4,0,9.6],['roller',-88,-74,-.4,2.1,3.6,0,5.6],['roadworks',-96,-81,PI/2,1.6,3.7,3.2,2.4],
  // Dinosaurs in front of their castle.
- ['castle',104,6,-PI/2,1.9,5.2,8,7.2],['trex',92,14,-.7,1.9,5.6,0,6.6],['triceratops',95,-4,.5,2,3.2,0,5],
+ ['castle',104,6,-PI/2,1.9,5.2,8,7.2],['trex',88,15,-.7,1.9,5.6,0,6.6],['triceratops',88,-3,.5,2,3.2,0,5],
  // Skittles, rings and a xylophone.
- ['rings',-32,86,0,2,2.2,0,10.4],['bowling',-8,86,2.9,1.5,6.6,4.6,7.2],['xylophone',-26,94,PI/2-.1,1.5,6,4.4,2.6],
+ ['rings',-30,93,0,2,2.2,0,10.4],['bowling',-26,81,2.9,1.5,6.6,4.6,7.2],['xylophone',-17,94,PI/2-.1,1.5,6,4.4,2.6],
  // Fire station.
  ['fireengine',-84,82,2.1,2.2,4.2,0,10.6],['bus',-70,86,1.2,3,3.8,0,3.2],
  // Trains by the bed.
