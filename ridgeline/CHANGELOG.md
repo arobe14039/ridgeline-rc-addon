@@ -1,6 +1,6 @@
 # Changelog
 
-## 9.9.9
+## 1.125.0
 
 **Toybox Grand Prix: the Playroom has its own race track.**
 
@@ -8,6 +8,19 @@
 - Around it: a crowd of toys on benches, a wooden train, cars that run the orange loop, a toy plane, a planet mobile, balloons, spinning tops, a town of blocks and strings of lamps.
 - It is the last race of the Speed Cup (3 laps) and the Truck Cup (2 laps). Every wheeled race now runs on a track made for racing. Playroom Speedway stays in free roam and time trials.
 - Fixed: a car reset just past something that stands in the road, such as the pillar in the Lost Mine, could be put back so far that it was reset again and again.
+
+## 1.124.0
+
+**See which medal you are driving for.**
+
+- During an offroad trial, a bar under the clock shows the best medal you can still earn and the seconds left for it. A fault takes five seconds off it, and Platinum with it.
+- The Drive menu shows your medals in all twelve trials for the vehicle you are in.
+
+## 1.123.2
+
+**Lighter on memory over a long evening.**
+
+- Every time the menu opened, the old one stayed behind in memory. It is now let go.
 
 ## 1.123.1
 

@@ -569,6 +569,8 @@ export function createSound(){
      setChoice(b,b.disabled?'Unavailable':enabled?'On':'Off');setChoice(level,Math.round(loud*100)+'%')
      b.setAttribute('aria-pressed',String(enabled))
    }
+   // The menu is built anew each time it opens. Let go of the old one.
+   for(const old of labels.keys())if(!old.isConnected)labels.delete(old)
    label();container.append(b,level,songs,test);labels.set(b,label)
  }
  if(Audio&&enabled)for(const name of ['hits',...loops])load(name).catch(()=>{})
