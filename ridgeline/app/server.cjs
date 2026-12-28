@@ -5,7 +5,7 @@ const zlib=require('node:zlib')
 const files=[
  'nursery.js','scans-toys.bin','roomkit.js',
   'distance.js','pictures.js','vendor/basis_transcoder.js','vendor/basis_transcoder.wasm','vendor/BASIS-LICENSE.txt',
-  'simmer.js','kitchenroom.js','papercraft.js','toaster.js',
+  'simmer.js','kitchenroom.js','papercraft.js','toaster.js','shelftrain.js',
  'wings.js','rings.js','airplane.js','biplane.js','paperplane.js','airfield.js','render.js','quality.js','device.js','memory.js','cull.js','crowd.js','glide.js','lighting.js','surface.js',
  'network.js','clock.js','wire.js','flight.js','hoist.js','lab.js','camera.js','metrics.js','benchmark.js','showcase-k10.jpg','showcase-apex.jpg','showcase-cup.jpg','split.js','height.js','covers.js','helicopter.js','shared.js','props.js','debris.js','rescue.js','trials.js','ghost.js','times.js','driver.js','touch.js','menu.js','units.js','challenge.js','pins.js','stages.js','stagekit.js','boulders.js','homemade.js','applause.js','stagescape.js','gates.js','rally.js','rallyscape.js','race.js','airrace.js','racing.js','raceparts.js','racekit.js','builder.js','arrival.js','items.js','kart.js','racefx.js','music.js','effects.js','itemmodels.js','raceitems.js',
  'jolt.js','vendor/jolt-1.1.2.js','vendor/JOLT-LICENSE.txt',
