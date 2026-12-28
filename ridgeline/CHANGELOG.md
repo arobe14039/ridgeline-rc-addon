@@ -1,12 +1,18 @@
 # Changelog
 
-## 1.225.0
+## 1.226.0
 
 **Toybox Grand Prix: Sleepy Bear Pass, a shortcut with a risk.**
 
 - A padded runner now cuts straight over the bed, where the road goes round the edge. Arrows on the road and a yellow sign show the way in.
 - It is soft and slow. With a boost you come out about a second ahead. Without one you gain little or nothing, or lose up to a second and a half.
 - A giant teddy bear sleeps beside it under a patchwork blanket, and kicks in its sleep. Watch for its foot.
+
+## 1.225.0
+
+**Races: the controller kicks when something throws you into the air.**
+
+- Springs and spouts in the road that launch your car can now be felt on the controller, like every other hit.
 
 ## 1.224.0
 
