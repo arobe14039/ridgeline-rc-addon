@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.230.0
+## 1.208.0
 
 **Races: a light hand at the edge of the road, and a look behind you.**
 
@@ -8,6 +8,41 @@
 - It leaves you alone when you steer into a shortcut with a boost. Switch it off in Settings, under Controls.
 - A gold cog now gives a little push the moment you pick it up.
 - Hold V, or RB on a controller, to look behind you. Player two on the keyboard uses the period key.
+
+## 1.207.0
+
+**Red Rock Canyon Run comes to life.**
+
+- The big jump now goes through a stone gate between two waterfalls, with a steam train crossing on top.
+- Three hot springs in the wide bend blow in turn. Their pools boil first. Drive over one as it goes off and it throws your car up, high enough for a stunt.
+- An ore train crosses the road at a level crossing with flashing lights. Wait, or squeeze past before it.
+- The last bend runs through a narrow slot canyon of swirling red rock before you burst out into town.
+- Ore tubs ride on a cable over the mine road, and the falls and the trains can be heard as you come near.
+
+## 1.206.0
+
+**New course pictures in the menus.**
+
+- Every course card shows the course as it looks now, larger and sharper, with vehicles designed for Ridgeline RC.
+
+## 1.205.0
+
+**Toybox Grand Prix comes alive**
+
+- The last stretch is now a giant piano. Every key lights up and plays when a car drives over it, and driven at race pace it is a tune.
+- A wooden toy train crosses the road after the piano, out of one tunnel and into another. Lamps flash and a bell rings before it comes. Wait, go round it, or lose a moment.
+- The cardboard fort is a space fort: glowing stars, planets on strings and a rocket that circles the ring tower.
+- The jump off the bed is higher and longer, with time for a stunt, and party poppers go off when somebody takes it. The boxes and boosts after it moved clear of the landing.
+- Balloons fly up at the start, and there are chalk drawings on the floorboards.
+
+## 1.204.0
+
+**New loading screens.**
+
+- Every map and race track has a new action picture on its loading screen, taken in the game as it looks now: jumps, drifts, mud and a loop.
+- Upright phones get their own tall picture, so the vehicles are no longer cut off.
+- The first start shows Cragjack 4, Apex 27 and Skitter 8.
+- Only vehicles designed for Ridgeline RC are in the pictures.
 
 ## 1.203.0
 
