@@ -135,6 +135,8 @@ function unpack(buffer){
 // `ready` resolves to the shapes by id. The material can be used before that.
 export function scanSet(name,{relief=true}={}){
  const at=part=>picture('scan-'+name+'-'+part+'.webp',part==='color'),gloss=at('gloss')
+ // The labels of nearly everything on sale are in this one picture.
+ if(name==='larder')at('color').userData.detail=1.5
  const material=new T.MeshStandardMaterial({map:at('color'),normalMap:relief?at('relief'):null,roughnessMap:gloss,metalnessMap:gloss,roughness:1,metalness:1,vertexColors:true})
  return {material,ready:globalThis.boot.data('scans-'+name+'.bin').then(unpack)}
 }
