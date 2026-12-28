@@ -21,7 +21,7 @@ export function soft(points,r=.22,steps=3){
  }
  out.push(points.at(-1));return out
 }
-export function gameProps({scene,kit,larder,shade,moving,lamplit,heart,spade,starry,chevron,words,rail}){
+export function gameProps({world,scene,kit,small,larder,shade,moving,lamplit,heart,spade,starry,chevron,words,rail}){
  const {rand,paint,mat,add,put,box,lathe,cylinder,rod,piece,show}=kit
  const part=(g,m,x=0,y=0,z=0)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;scene.add(o);return o}
  const ivory=mat(0xefdfba,{roughness:.36}),ebony=mat(0x5b2b36,{roughness:.34}),gold=mat(0xe0ae48,{roughness:.32,metalness:.5}),ink=mat(0x2a1c22,{roughness:.5}),felt=mat(0x2f7a60,{roughness:.95})
@@ -71,7 +71,7 @@ export function gameProps({scene,kit,larder,shade,moving,lamplit,heart,spade,sta
    const {p,x,z,turn}=layout.beside(0),long=2*9.9+3.4
    gate.posts.forEach((o,k)=>{for(let i=0;i<4;i++){const m=[red,cream,blue,yellow][(i+k*2)%4];die(o.x,(i+.5)*o.s,o.z,o.s,-turn,m,m===cream?ink:cream,i+k)}shade(o.x,o.z,6,6,.06)})
    box(walnut,x,gate.high+1.8,z,long,3.6,1.7,.3,0,turn)
-   const sign=mat(0xffffff,{roughness:.5,map:paint(2048,300,(c,w,h)=>{
+   const sign=mat(0xffffff,{roughness:.5,map:small(.75,2048,300,(c,w,h)=>{
      c.fillStyle='#1f4f8a';c.fillRect(0,0,w,h);c.fillStyle='#2a62a4';for(let i=0;i<16;i++)if(i%2)c.fillRect(i*w/16,0,w/16,h)
      c.strokeStyle='#e8b04a';c.lineWidth=16;c.strokeRect(16,16,w-32,h-32);c.fillStyle='#f8ecd0';words(c,'BOARD GAME BOULEVARD',w/2,h*.53,158);c.fillStyle='#e25a3c';for(const s of [-1,1]){heart(c,w/2+s*910,h/2,52)}
    })})
@@ -82,7 +82,7 @@ export function gameProps({scene,kit,larder,shade,moving,lamplit,heart,spade,sta
  const suits=[['♥','#c23a2e'],['♠','#2a2230'],['♦','#c23a2e'],['♣','#2a2230']],diamond=(c,x,y,k)=>{c.beginPath();c.moveTo(x,y-k);c.lineTo(x+k*.72,y);c.lineTo(x,y+k);c.lineTo(x-k*.72,y);c.fill()},club=(c,x,y,k)=>{for(const [u,v] of [[0,-.48],[-.5,.18],[.5,.18]]){c.beginPath();c.arc(x+u*k,y+v*k,k*.46,0,7);c.fill()}c.beginPath();c.moveTo(x-k*.4,y+k);c.lineTo(x+k*.4,y+k);c.lineTo(x+k*.1,y);c.lineTo(x-k*.1,y);c.fill()}
  const mark=[heart,spade,diamond,club]
  // Eight pictures side by side: four faces, and the backs of four packs.
- const cards=mat(0xffffff,{roughness:.42,side:T.DoubleSide,map:paint(2048,1024,(c,w,h)=>{
+ const cards=mat(0xffffff,{roughness:.42,side:T.DoubleSide,map:small(.75,2048,1024,(c,w,h)=>{
    const W=w/4,H=h/2
    for(let i=0;i<8;i++){
      const x=(i%4)*W,y=floor(i/4)*H,X=x+W/2,Y=y+H/2,s=i%4;c.fillStyle='#f8efd8';c.fillRect(x,y,W,H)
@@ -195,7 +195,7 @@ export function gameProps({scene,kit,larder,shade,moving,lamplit,heart,spade,sta
  const arrow=(()=>{
    const {x,z,r,arrow:y}=spinner
    lathe(walnut,soft([[0,0],[r,0],[r,.18],[r-.25,.3],[0,.3]],.08,2),x,0,z,72)
-   const dial=lamplit(grain(mat(0xffffff,{roughness:.55,map:paint(1536,1536,(c,w)=>{
+   const dial=lamplit(grain(mat(0xffffff,{roughness:.55,map:small(.66,1536,1536,(c,w)=>{
      const m=w/2,tone=['#c8432f','#f2e4c0','#2f5f9c','#e2a02c','#f2e4c0','#3f8a5c','#8a4a7a','#f2e4c0'];c.fillStyle='#4a2a1c';c.fillRect(0,0,w,w)
      for(let i=0;i<8;i++){
        const a=i*PI/4;c.fillStyle=tone[i];c.beginPath();c.moveTo(m,m);c.arc(m,m,m*.95,a,a+PI/4);c.fill();c.strokeStyle='#4a2a1c';c.lineWidth=12;c.stroke()
@@ -216,7 +216,7 @@ export function gameProps({scene,kit,larder,shade,moving,lamplit,heart,spade,sta
  })()
  // ---- Bowling --------------------------------------------------------------------------------------------------------------------
  {
-   const {x,z0,z1,half}=bowling,lane=lamplit(grain(mat(0xffffff,{roughness:.24,map:paint(1024,2048,(c,w,h)=>{
+   const {x,z0,z1,half}=bowling,lane=lamplit(grain(mat(0xffffff,{roughness:.24,map:small(.75,1024,2048,(c,w,h)=>{
      const n=14;for(let i=0;i<n;i++){c.fillStyle=['#e8b878','#dda968','#efc48a','#e2b070'][i*5%4];c.fillRect(i*w/n,0,w/n+1,h);c.strokeStyle='#8a562c30';c.lineWidth=4;for(let k=0;k<3;k++){c.beginPath();c.moveTo((i+.25+k*.25)*w/n,0);c.bezierCurveTo((i+.2+k*.25)*w/n,h*.3,(i+.32+k*.25)*w/n,h*.7,(i+.25+k*.25)*w/n,h);c.stroke()}c.fillStyle='#7a4a2440';c.fillRect(i*w/n-1,0,3,h)}
      // The arrows, the dots and the foul line.
      c.fillStyle='#b5372b';for(let i=-3;i<=3;i++){const X=w/2+i*w*.12,Y=h*(.62+abs(i)*.028);c.beginPath();c.moveTo(X,Y-56);c.lineTo(X+22,Y+26);c.lineTo(X,Y+10);c.lineTo(X-22,Y+26);c.fill()}
@@ -237,7 +237,7 @@ export function gameProps({scene,kit,larder,shade,moving,lamplit,heart,spade,sta
      box(walnut,x+s*(b+c)/2,.45,(z0+z1-2.4)/2,c-b,.9,z1-z0-2.4,.1);add((()=>{const q=new T.Shape();q.moveTo(0,0);q.lineTo(2.4,0);q.lineTo(0,.9);return new T.ExtrudeGeometry(q,{depth:c-b,bevelEnabled:false}).rotateY(-PI/2)})(),walnut,x+s*(b+c)/2+(c-b)/2,0,z1-2.4)
    }
    // The mask behind the pins.
-   box(walnut,x,6,z0+1.3,2*c,12,2.6,.3);const art=mat(0xffffff,{roughness:.5,map:paint(1024,680,(c,w,h)=>{
+   box(walnut,x,6,z0+1.3,2*c,12,2.6,.3);const art=mat(0xffffff,{roughness:.5,map:small(.75,1024,680,(c,w,h)=>{
      c.fillStyle='#24406e';c.fillRect(0,0,w,h);c.fillStyle='#2f5488';for(let i=0;i<12;i++){c.beginPath();c.moveTo(w/2,h*.62);c.arc(w/2,h*.62,900,i*PI/6,i*PI/6+PI/12);c.fill()}
      c.strokeStyle='#e8b04a';c.lineWidth=16;c.strokeRect(18,18,w-36,h-36);c.fillStyle='#f8ecd0';words(c,'TOP TOY BOWL',w/2,120,118)
      const pin=(X,Y,k)=>{c.fillStyle='#f8ecd0';c.beginPath();c.moveTo(X-26*k,Y+150*k);c.bezierCurveTo(X-80*k,Y+30*k,X-24*k,Y,X-24*k,Y-60*k);c.bezierCurveTo(X-50*k,Y-130*k,X+50*k,Y-130*k,X+24*k,Y-60*k);c.bezierCurveTo(X+24*k,Y,X+80*k,Y+30*k,X+26*k,Y+150*k);c.fill();c.fillStyle='#c8432f';c.fillRect(X-24*k,Y-40*k,48*k,15*k);c.fillRect(X-26*k,Y-12*k,52*k,12*k)}
@@ -261,8 +261,9 @@ export function gameProps({scene,kit,larder,shade,moving,lamplit,heart,spade,sta
  const model={
    pin:()=>{lathe(cream,soft([[0,0],[.42,0],[.5,.16],[.66,1],[.62,1.7],[.42,2.6],[.3,3.2],[.32,3.7],[.44,4.2],[.42,4.55],[.24,4.78],[0,4.84]],.5,4),0,0,0,22);for(const [y,r] of [[3,.335],[3.4,.315]])add(new T.TorusGeometry(r,.075,8,22),red,0,y,0,PI/2)},
    domino:({w,h,d,tint})=>{
-     box([ivory,red,blue,yellow,green][tint],0,h/2,0,w,h,d*.62,.14);box(ink,0,h/2,-d*.2,w,h,d*.58,.14)
-     const pip=tint?cream:ink,f=d*.315;box(pip,0,h/2,f,w*.78,.12,.02);for(const [n,y] of [[1+(tint*2+1)%6,h*.75],[1+tint,h*.25]])for(const [u,v] of dots[n])add(new T.CircleGeometry(.2,14),pip,u*w*.27,y+v*w*.27,f+.006)
+     const m=[ivory,red,blue,yellow,green][tint];box(m,0,h/2,0,w,h,d*.62,.14);box(tint?cream:ebony,0,h/2,0,w-.06,h-.06,d*.68,.1);for(const k of [-1,1])box(m,0,h/2,k*d*.34,w,h,d*.3,.11)
+     add(starFlat(.62),gold,0,h*.68,-d*.5-.006,0,PI);add(starFlat(.34),gold,0,h*.32,-d*.5-.006,0,PI)
+     const pip=tint?cream:ink,f=d*.49;box(pip,0,h/2,f,w*.78,.12,.02);for(const [n,y] of [[1+(tint*2+1)%6,h*.75],[1+tint,h*.25]])for(const [u,v] of dots[n])add(new T.CircleGeometry(.2,14),pip,u*w*.27,y+v*w*.27,d*.5+.006)
    },
    die:({tint})=>{const m=[red,cream,blue,yellow,green][tint];die(0,0,0,1.94,0,m,m===cream?ink:cream,tint)},
    draught:({tint})=>disc(tint?cream:red,0,0,0,1.9/R),
@@ -270,7 +271,7 @@ export function gameProps({scene,kit,larder,shade,moving,lamplit,heart,spade,sta
  }
  // One material for everything loose, its colors painted on.
  const paintOne=new T.MeshStandardMaterial({vertexColors:true,roughness:.4,metalness:.05})
- const items=drawDebris(scene,loose,spec=>{
+ const items=drawDebris(world,loose,spec=>{
    const parts=piece(()=>model[spec.kind](spec)).map(({geometry:g,material:m})=>{const f=g.index?g.toNonIndexed():g,n=f.attributes.position.count,rgb=new Float32Array(n*3);for(let i=0;i<n;i++)m.color.toArray(rgb,i*3);for(const k of Object.keys(f.attributes))if(!['position','normal','uv'].includes(k))f.deleteAttribute(k);f.setAttribute('color',new T.BufferAttribute(rgb,3));return f})
    return [{geometry:mergeGeometries(parts),material:paintOne}]
  })

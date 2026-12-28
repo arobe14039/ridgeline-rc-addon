@@ -25,28 +25,29 @@ import {dressTrials} from './stagescape.js'
 import {byCourse} from './stages.js'
 const {sin,cos,PI,abs,max,min,hypot,atan,atan2}=Math
 export function* playroomSteps(){
- // What stands still in this room is drawn only while the camera can see into it.
- const world=new T.Scene(),scene=world
+ // `scene` holds what stays in this room, and is drawn only while the camera can see
+ // into it. Light, trials and whatever can be pushed next door go into the world.
+ const world=new T.Scene(),scene=new T.Group();world.add(scene)
  const image=file=>load(file,{repeat:false})
- scene.background=new T.Color(0x3a2c30)
- scene.fog=new T.FogExp2(0xb98f86,.0012)
+ world.background=new T.Color(0x3a2c30)
+ world.fog=new T.FogExp2(0xb98f86,.0012)
  const pano=image('kitchen.jpg')
  pano.mapping=T.EquirectangularReflectionMapping
  // The photo is only seen in reflections. The room itself is built.
- scene.environment=pano
- scene.environmentRotation.y=1.9
- scene.environmentIntensity=.42
- scene.userData.studio={pano,panels:[[2.7,.7,8,5,0xfff0d4,7],[-1,.9,2,9,0xcfe4ff,4],[.6,1.35,3,3,0xfff4e2,4]]}
+ world.environment=pano
+ world.environmentRotation.y=1.9
+ world.environmentIntensity=.42
+ world.userData.studio={pano,panels:[[2.7,.7,8,5,0xfff0d4,7],[-1,.9,2,9,0xcfe4ff,4],[.6,1.35,3,3,0xfff4e2,4]]}
  // Late sun through the north windows, violet shade.
  const sun=new T.DirectionalLight(0xffc07c,5.5)
  sun.castShadow=true
  sun.shadow.mapSize.set(3072,3072)
  Object.assign(sun.shadow.camera,{left:-30,right:30,bottom:-30,top:30,near:.5,far:120})
  sun.shadow.bias=-.0004;sun.shadow.normalBias=.045;sun.shadow.radius=2
- scene.add(sun,sun.target,new T.HemisphereLight(0x99a2ee,0xc08a55,.85))
+ world.add(sun,sun.target,new T.HemisphereLight(0x99a2ee,0xc08a55,.85))
  windows(scene,{width:300,depth:300,height:29,pane:[23,31],wall:14})
  const fill=new T.DirectionalLight(0xa9b4ff,.4)
- fill.position.set(-12,14,16);scene.add(fill)
+ fill.position.set(-12,14,16);world.add(fill)
  let seed=77
  const rand=()=>(seed=seed*16807%2147483647)/2147483647
  function paint(w,h,draw){
@@ -63,7 +64,7 @@ export function* playroomSteps(){
  let target=null
  function part(index){
    const group=new T.Group(),item=playItems[index]
-   scene.add(group)
+   world.add(group)
    group.position.set(item.x,item.y,item.z)
    group.updateMatrix()
    group.userData.inverse=group.matrix.clone().invert()
@@ -507,11 +508,13 @@ export function* playroomSteps(){
  yield
 // Parked cars are scans; the rest is drawn here.
  const garage=[['carred',1.64],['police',1.43],['caryellow',1.74],['cargreen',1.67],['taxi',1.43],['bus',.91]]
- const own=debris[2].slice(0,-gameToys.length),drawn=drawDebris(scene,own.filter(o=>o.kind!=='car'),spec=>piece(()=>models[spec.kind](spec)))
+ const own=debris[2].slice(0,-gameToys.length),drawn=drawDebris(world,own.filter(o=>o.kind!=='car'),spec=>piece(()=>models[spec.kind](spec)))
+ const fixed=scene.children.length
  const parked=larder.loose(own.filter(o=>o.kind==='car').map(spec=>{
    const [id,k]=garage[spec.tint]
    return {...spec,id,lift:0,wide:1,place:new T.Matrix4().makeRotationY(PI/2).scale(new T.Vector3(k,k,k))}
  }),playHeight)
+ world.add(...scene.children.slice(fixed))
  const line=[parked.values(),drawn.values()],props=own.map(spec=>line[spec.kind==='car'?0:1].next().value)
  for(const [id,x,z,turn,k,w,d] of giants)if(k){larder.stand(id,x,0,z,turn,[k,k,k]);shade(x,z,(w+1)*2,((d||w)+1)*2)}
  yield
@@ -542,15 +545,22 @@ export function* playroomSteps(){
    if(m===blob)item.renderOrder=1
    scene.add(item)
  }
- const games=yield* gamesRoom(scene,{blob})
+ const games=yield* gamesRoom(world,{blob})
  props.push(...games.props.items)
  const dust=new T.BufferGeometry()
  dust.setAttribute('position',new T.Float32BufferAttribute(Array.from({length:1500},()=>[(rand()-.5)*roomWidth,rand()*26,(rand()-.5)*roomDepth]).flat(),3))
  const flecks=new T.Points(dust,mote(new T.PointsMaterial({size:.05,color:0xfff0c8,transparent:true,opacity:.5,depthWrite:false})))
  scene.add(flecks)
  let time=0
- const trialScene=dressTrials(scene,2,(x,z)=>byCourse[2].without(()=>playHeight(x,z,1,-Infinity)))
- return {scene,height:playHeight,solid:playHeight,loose,items:playItems,props,train,spots:playSounds,touch(...now){keys.touch(...now);games.props.touch(...now)},update(dt,x=0,z=0){
+ const trialScene=dressTrials(world,2,(x,z)=>byCourse[2].without(()=>playHeight(x,z,1,-Infinity)))
+ // Each room is seen from the other one only through the doorway.
+ const way=new T.Box3(new T.Vector3(doorway.x0,0,doorway.z0),new T.Vector3(doorway.x1,doorway.high,doorway.z1)),view=new T.Frustum(),look=new T.Matrix4(),eye=new T.Vector3()
+ world.onBeforeRender=(gl,_,camera)=>{
+   eye.setFromMatrixPosition(camera.matrixWorld)
+   const through=view.setFromProjectionMatrix(look.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)).intersectsBox(way)
+   scene.visible=through||eye.x<doorway.x1;games.scene.visible=through||eye.x>doorway.x0
+ }
+ return {scene:world,height:playHeight,solid:playHeight,loose,items:playItems,props,train,spots:playSounds,touch(...now){keys.touch(...now);games.props.touch(...now)},update(dt,x=0,z=0){
    trialScene.update()
    follow(sun,x,z,17,32,-31)
    time+=dt

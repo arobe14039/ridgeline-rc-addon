@@ -158,8 +158,10 @@ function walls(scene,moving){
  middle(face=>{
    const c=(doorway.x0+doorway.x1)/2,w=doorway.x1-doorway.x0
    // The way through: posts and a beam as deep as both walls.
-   for(const [z,s] of [[doorway.z0,-1],[doorway.z1,1]]){box(walnut,UPRIGHT,c,doorway.high/2,z+s*1.5,w,doorway.high,3,.4);for(const x of [doorway.x0+1.2,doorway.x1-1.2])box(honey,UPRIGHT,x,doorway.high/2,z+s*1.3,3,doorway.high,3.6,.5)}
-   box(walnut,LYING,c,doorway.high+1.5,(doorway.z0+doorway.z1)/2,w,3,doorway.z1-doorway.z0+6,.4);for(const x of [doorway.x0+1.2,doorway.x1-1.2])box(honey,LYING,x,doorway.high+1.7,(doorway.z0+doorway.z1)/2,3,3.6,doorway.z1-doorway.z0+7.4,.5)
+   for(const [z,s] of [[doorway.z0,-1],[doorway.z1,1]]){box(walnut,UPRIGHT,c,doorway.high/2,z+s*1.2,w,doorway.high,3,.1);for(const x of [doorway.x0+1.2,doorway.x1-1.2])box(honey,UPRIGHT,x,doorway.high/2,z+s*1.3,3,doorway.high,3.6,.5)}
+   box(walnut,LYING,c,doorway.high+1.2,(doorway.z0+doorway.z1)/2,w,3,doorway.z1-doorway.z0+6,.4);for(const x of [doorway.x0+1.2,doorway.x1-1.2])box(honey,LYING,x,doorway.high+1.7,(doorway.z0+doorway.z1)/2,3,3.6,doorway.z1-doorway.z0+7.4,.5)
+   // A sill over the joint of the two floors.
+   box(walnut,LYING,c,.02,21,9,.12,doorway.z1-doorway.z0,.05);for(const s of [-1,1])box(copper,METAL,c+s*4.6,.03,21,.4,.14,doorway.z1-doorway.z0,.06)
    for(const x of [c-6,c+6]){turned(0xffd9a0,LAMP,[[0,-2],[1.4,-1.4],[1.8,0],[0,.6]],x,doorway.high-.4,21,16);lamp(x,doorway.high-3,21,0xffa850,.8)}
    box(0xcdb8a8,PLAIN,MID,TOP+.6,0,X1-X0+4,1.2,Z1-Z0+4);for(let i=0;i<7;i++)box(walnut,UPRIGHT,X0+(i+.5)*(X1-X0)/7,TOP-1.8,0,5,4,Z1-Z0,.4)
    for(const [x,z] of lamps)shade(x,z);for(const [x,z] of [lamps[1],lamps[2],lamps[4],lamps[5],lamps[6],lamps[8]])lamp(x,40,z,0xffb668,1.5)
@@ -183,13 +185,15 @@ function rodUp(scene,material,kit,x,y0,y1,z){const o=new T.Mesh(kit.loose(()=>ki
 
 // ---- The room ----------------------------------------------------------------------------
 // Everything goes into one group, which is drawn only while somebody can see it.
-export function* gamesRoom(world,{blob,signal}){
+export function* gamesRoom(world,{blob}){
  const scene=new T.Group(),moving=[],clock={value:0};world.add(scene)
  let allPlaced;const placed=new Promise(done=>{allPlaced=done})
  windows(scene,{width:286,depth:300,height:29,pane:[23,31],wall:14,x:298})
  const updateRoom=walls(scene,moving);yield
  const kit=trackKit(scene,layout,{seed:307,margin:2}),{rand,paint,mat,add,box,strip,show,road,flush}=kit
  const larder=openLarder(scene,blob,placed,'toys')
+ // A picture drawn at w by h and kept at `k` of that, to spare graphics memory.
+ const small=(k,w,h,draw)=>paint(round(w*k),round(h*k),c=>{c.scale(k,k);draw(c,w,h)})
  const shade=(x,z,w,d,y=.05)=>add(new T.PlaneGeometry(w,d),blob,x,y,z,-PI/2)
  const lamplit=m=>pools(m,lampPools)
  // ---- Floor: oak boards round a green cloth with a woven edge
@@ -200,7 +204,7 @@ export function* gamesRoom(world,{blob,signal}){
    show(g,oak,{cut:false})
  }
  const rug={x0:167,x1:431,z0:-123,z1:123}
- const felt=lamplit(grain(mat(0xffffff,{roughness:.96,map:paint(1024,1024,(c,w,h)=>{
+ const felt=lamplit(grain(mat(0xffffff,{roughness:.96,map:small(.5,1024,1024,(c,w,h)=>{
    c.fillStyle='#1f6a55';c.fillRect(0,0,w,h);const n=4,q=w/n
    for(let i=0;i<=n*2;i++)for(let j=0;j<=n*2;j++)if((i+j)%2){c.save();c.translate(i*q/2,j*q/2);c.fillStyle='#256f5a';c.beginPath();c.moveTo(0,-q*.44);c.lineTo(q*.44,0);c.lineTo(0,q*.44);c.lineTo(-q*.44,0);c.fill();c.strokeStyle='#3a866e70';c.lineWidth=5;c.beginPath();c.moveTo(0,-q*.33);c.lineTo(q*.33,0);c.lineTo(0,q*.33);c.lineTo(-q*.33,0);c.closePath();c.stroke();c.fillStyle='#d8a84a70';c.beginPath();c.arc(0,0,q*.045,0,7);c.fill();c.restore()}
    for(let y=0;y<h;y+=8){c.fillStyle='#ffffff08';c.fillRect(0,y,w,4)}
@@ -230,7 +234,7 @@ export function* gamesRoom(world,{blob,signal}){
  const chevron=(c,x,y,k)=>{c.beginPath();c.moveTo(x-k,y+k*.5);c.lineTo(x,y-k*.5);c.lineTo(x+k,y+k*.5);c.lineTo(x+k,y+k);c.lineTo(x,y);c.lineTo(x-k,y+k);c.fill()}
  const words=(c,text,x,y,size)=>{c.font='800 '+size+'px B, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(text,x,y+size*.05)}
  // Eight squares, painted twice over with other marks so that they do not repeat soon.
- const board=set=>mat(0xffffff,{roughness:.62,map:paint(1024,2048,(c,w,h)=>{
+ const board=set=>mat(0xffffff,{roughness:.62,map:small(.75,1024,2048,(c,w,h)=>{
    const q=h/8,plan=[['#e8d6ac','star'],['#c8432f','up'],['#e8d6ac','?'],['#2f5f9c','spade'],['#e8d6ac','+2'],['#e2a02c','up'],['#e8d6ac','heart'],['#3f8a5c','pips']],alt=[['#2f5f9c','up'],['#e8d6ac','crown'],['#e2a02c','spade'],['#e8d6ac','!'],['#3f8a5c','up'],['#e8d6ac','pips'],['#c8432f','star'],['#e8d6ac','x2']]
    for(const [i,[back,mark]] of (set?alt:plan).entries()){
      const y=h-(i+1)*q,light=back==='#e8d6ac',ink=light?inks[(i+set)%5]:'#f6e8c6';c.fillStyle=back;c.fillRect(0,y,w,q)
@@ -246,26 +250,26 @@ export function* gamesRoom(world,{blob,signal}){
    worn(c,w,h)
  })}),boards=[board(0),board(1)]
  const kinds={
-   chess:[mat(0xffffff,{roughness:.5,map:paint(1024,1024,(c,w,h)=>{const n=4;for(let i=0;i<n;i++)for(let j=0;j<n;j++){c.fillStyle=(i+j)%2?'#4a3040':'#ecdcb8';c.fillRect(i*w/n,j*h/n,w/n,h/n);c.strokeStyle=(i+j)%2?'#7a566080':'#c9a97090';c.lineWidth=8;c.strokeRect(i*w/n+18,j*h/n+18,w/n-36,h/n-36)}worn(c,w,h)})}),12.4],
-   cards:[mat(0xffffff,{roughness:.5,map:paint(1024,2048,(c,w,h)=>{
+   chess:[mat(0xffffff,{roughness:.5,map:small(.5,1024,1024,(c,w,h)=>{const n=4;for(let i=0;i<n;i++)for(let j=0;j<n;j++){c.fillStyle=(i+j)%2?'#4a3040':'#ecdcb8';c.fillRect(i*w/n,j*h/n,w/n,h/n);c.strokeStyle=(i+j)%2?'#7a566080':'#c9a97090';c.lineWidth=8;c.strokeRect(i*w/n+18,j*h/n+18,w/n-36,h/n-36)}worn(c,w,h)})}),12.4],
+   cards:[mat(0xffffff,{roughness:.5,map:small(.6,1024,2048,(c,w,h)=>{
      // The backs of cards, laid like tiles.
      for(let j=0;j<4;j++)for(let i=0;i<2;i++){const x=i*w/2,y=j*h/4,W=w/2,H=h/4,red=(i+j)%2;c.fillStyle='#f4ead2';c.fillRect(x,y,W,H);c.fillStyle=red?'#b8392f':'#2c5590';c.beginPath();c.roundRect(x+26,y+26,W-52,H-52,34);c.fill();c.save();c.clip();c.strokeStyle='#f4ead2';c.lineWidth=7;c.globalAlpha=.5;for(let k=-12;k<24;k++){c.beginPath();c.moveTo(x+k*46,y);c.lineTo(x+k*46+H,y+H);c.moveTo(x+k*46+H,y);c.lineTo(x+k*46,y+H);c.stroke()}c.restore();c.fillStyle='#f4ead2';c.beginPath();c.arc(x+W/2,y+H/2,84,0,7);c.fill();c.fillStyle=red?'#b8392f':'#2c5590';red?heart(c,x+W/2,y+H/2,46):spade(c,x+W/2,y+H/2,46);c.strokeStyle='#8a6a4a70';c.lineWidth=5;c.strokeRect(x,y,W,H)}
      worn(c,w,h,400)
    })}),24],
-   pinball:[mat(0xffffff,{roughness:.34,map:paint(1024,2048,(c,w,h)=>{
+   pinball:[mat(0xffffff,{roughness:.34,map:small(.6,1024,2048,(c,w,h)=>{
      c.fillStyle='#263f7a';c.fillRect(0,0,w,h);for(let i=0;i<4;i++){const g=c.createRadialGradient(w/2,(i+.5)*h/4,10,w/2,(i+.5)*h/4,460);g.addColorStop(0,'#5a6ab890');g.addColorStop(1,'#263f7a00');c.fillStyle=g;c.fillRect(0,i*h/4,w,h/4)}
      for(const u of [-1,1]){c.strokeStyle='#f0b43c';c.lineWidth=20;c.beginPath();for(let y=0;y<=h;y+=16)c.lineTo(w/2+u*(330+60*sin(y/h*4*PI)),y);c.stroke();c.strokeStyle='#e25a3c';c.lineWidth=9;c.beginPath();for(let y=0;y<=h;y+=16)c.lineTo(w/2+u*(382+60*sin(y/h*4*PI)),y);c.stroke()}
      for(let i=0;i<4;i++){const y=(i+.5)*h/4;c.fillStyle=['#f0b43c','#e25a3c'][i%2];i%2?chevron(c,w/2,y,120):starry(c,w/2,y,130);c.fillStyle='#f6e8c6';for(let k=0;k<8;k++){c.beginPath();c.arc(w/2+190*cos(k*PI/4),y+190*sin(k*PI/4),13,0,7);c.fill()}}
      worn(c,w,h,200)
    })}),40],
-   checkers:[mat(0xffffff,{roughness:.55,map:paint(1024,1024,(c,w,h)=>{const n=4;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const d=(i+j)%2;c.fillStyle=d?'#a8382c':'#e8cf9e';c.fillRect(i*w/n,j*h/n,w/n,h/n);if(d){c.strokeStyle='#d8644c70';c.lineWidth=7;c.beginPath();c.arc((i+.5)*w/n,(j+.5)*h/n,w/n*.36,0,7);c.stroke()}}worn(c,w,h)})}),12.4],
-   snake:[mat(0xffffff,{roughness:.6,map:paint(1024,2048,(c,w,h)=>{
+   checkers:[mat(0xffffff,{roughness:.55,map:small(.5,1024,1024,(c,w,h)=>{const n=4;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const d=(i+j)%2;c.fillStyle=d?'#a8382c':'#e8cf9e';c.fillRect(i*w/n,j*h/n,w/n,h/n);if(d){c.strokeStyle='#d8644c70';c.lineWidth=7;c.beginPath();c.arc((i+.5)*w/n,(j+.5)*h/n,w/n*.36,0,7);c.stroke()}}worn(c,w,h)})}),12.4],
+   snake:[mat(0xffffff,{roughness:.6,map:small(.5,1024,2048,(c,w,h)=>{
      // Scales of two greens, a yellow back.
      c.fillStyle='#4f9a56';c.fillRect(0,0,w,h);const n=8,r=w/n;for(let j=-1;j<=h/(r*.6);j++)for(let i=-1;i<=n;i++){const x=(i+(j%2?.5:0)+.5)*r,y=h-j*r*.6;c.fillStyle=j%4<2?'#4f9a56':'#3f8449';c.beginPath();c.arc(x,y,r*.52,0,7);c.fill();c.strokeStyle='#2c643a70';c.lineWidth=5;c.stroke()}
      for(let i=0;i<4;i++){const y=(i+.5)*h/4;c.fillStyle='#ecc452';c.beginPath();c.moveTo(w/2,y-190);c.lineTo(w/2+210,y);c.lineTo(w/2,y+190);c.lineTo(w/2-210,y);c.fill();c.fillStyle='#d8683c';c.beginPath();c.moveTo(w/2,y-100);c.lineTo(w/2+110,y);c.lineTo(w/2,y+100);c.lineTo(w/2-110,y);c.fill()}
      worn(c,w,h,300)
    })}),40],
-   ladder:[mat(0xffffff,{roughness:.6,map:paint(1024,1024,(c,w,h)=>{c.fillStyle='#e8d6ac';c.fillRect(0,0,w,h);c.fillStyle='#2f5f9c';c.fillRect(0,0,w,h*.03);for(const y of [.25,.75]){c.fillStyle='#8a5028';c.fillRect(0,h*y-74,w,148);c.fillStyle='#c88a4a';c.fillRect(0,h*y-66,w,122);c.fillStyle='#e0a868';c.fillRect(0,h*y-60,w,36)}for(const x of [60,w-150]){c.fillStyle='#8a5028';c.fillRect(x-8,0,106,h);c.fillStyle='#d89a56';c.fillRect(x,0,90,h);c.fillStyle='#e8b474';c.fillRect(x+8,0,24,h)}worn(c,w,h)})}),12]
+   ladder:[mat(0xffffff,{roughness:.6,map:small(.5,1024,1024,(c,w,h)=>{c.fillStyle='#e8d6ac';c.fillRect(0,0,w,h);c.fillStyle='#2f5f9c';c.fillRect(0,0,w,h*.03);for(const y of [.25,.75]){c.fillStyle='#8a5028';c.fillRect(0,h*y-74,w,148);c.fillStyle='#c88a4a';c.fillRect(0,h*y-66,w,122);c.fillStyle='#e0a868';c.fillRect(0,h*y-60,w,36)}for(const x of [60,w-150]){c.fillStyle='#8a5028';c.fillRect(x-8,0,106,h);c.fillStyle='#d89a56';c.fillRect(x,0,90,h);c.fillStyle='#e8b474';c.fillRect(x+8,0,24,h)}worn(c,w,h)})}),12]
  }
  const ends=sections.map((s,i)=>[s[0],sections[i+1]?.[0]??length,s[3]]);let half=0
  const lay=(d0,d1,m,uv,over=.02)=>show(strip(d0,d1,10,(p,t)=>{const o=(t*2-1)*(p.half+.05);return [o,road(p,o,over)]},uv),m)
@@ -277,7 +281,7 @@ export function* gamesRoom(world,{blob,signal}){
  }
  // GO: the square everybody starts from.
  {
-   const go=mat(0xffffff,{roughness:.6,map:paint(1024,1024,(c,w,h)=>{c.fillStyle='#c8432f';c.fillRect(0,0,w,h);c.strokeStyle='#f6e8c6';c.lineWidth=26;c.strokeRect(40,40,w-80,h-80);c.fillStyle='#f6e8c6';words(c,'GO!',w/2,h*.46,430);for(const u of [-1,0,1])chevron(c,w/2+u*230,h*.15,80);for(let i=0;i<16;i++)for(let j=0;j<2;j++){c.fillStyle=(i+j)%2?'#f6e8c6':'#2a1c22';c.fillRect(i*64,h-128+j*64,64,64)}worn(c,w,h)})})
+   const go=mat(0xffffff,{roughness:.6,map:small(.6,1024,1024,(c,w,h)=>{c.fillStyle='#c8432f';c.fillRect(0,0,w,h);c.strokeStyle='#f6e8c6';c.lineWidth=26;c.strokeRect(40,40,w-80,h-80);c.fillStyle='#f6e8c6';words(c,'GO!',w/2,h*.46,430);for(const u of [-1,0,1])chevron(c,w/2+u*230,h*.15,80);for(let i=0;i<16;i++)for(let j=0;j<2;j++){c.fillStyle=(i+j)%2?'#f6e8c6':'#2a1c22';c.fillRect(i*64,h-128+j*64,64,64)}worn(c,w,h)})})
    lay(0,12,go,(o,d,t)=>[t,d/12],.05)
  }
  // The edge of the board: a rounded rail of walnut with a gold line on it.
@@ -290,10 +294,16 @@ export function* gamesRoom(world,{blob,signal}){
  for(const [from,lip] of ramps)show(strip(from-1,lip,14,(p,t)=>{const o=(t*2-1)*(p.half-.5);return [o,road(p,o,.06)]},(o,d,t)=>[t,(d-from+1)/(lip-from+1)]),kit.plywood({sheets:3}),{cut:false})
  // Draughts and rungs under the humps: drawn on the road, raised with it.
  {
-   const disc=[mat(0x9a2f26,{roughness:.4}),mat(0xecdcb4,{roughness:.4})]
+   const disc=[['#3a2434','#5a3a4e','#251620'],['#f3e6c4','#fff6dc','#c9ad7c']].map(([a,b,e])=>mat(0xffffff,{roughness:.4,map:small(.5,512,512,(c,w)=>{
+     // A draught from above: light on its ribs, shade between them.
+     const m=w/2;for(const [r,q] of [[1,e],[.95,a],[.86,b],[.8,a],[.74,e],[.7,a],[.52,b],[.48,a],[.42,e],[.39,a]]){c.fillStyle=q;c.beginPath();c.arc(m,m,m*r,0,7);c.fill()}c.fillStyle='#e0ae48';starry(c,m,m,w*.15)
+   })}))
+   // The height between two points of the lap, so that a draught is round and not in steps.
+   const rise=(D,o)=>{const u=D/length*path.length,i=floor(u),k=u-i,at=j=>layout.level(path[(j+path.length)%path.length],o,0,true);return at(i)*(1-k)+at(i+1)*k}
    for(const [i,[d]] of draughts.entries())for(const u of [-3.3,3.3]){
-     const R=2.9,at=(r,a)=>[d+r*cos(a),u+r*sin(a)],g=new T.RingGeometry(0,R,40,5).rotateX(-PI/2),P=g.attributes.position
-     for(let k=0;k<P.count;k++){const r=Math.hypot(P.getX(k),P.getZ(k)),[D,o]=at(r,Math.atan2(P.getZ(k),P.getX(k))),q=layout.beside(D,o),rib=r>R*.94?0:r>R*.8?.1:r>R*.68?.04:r>R*.3?.08:.05;P.setXYZ(k,q.x,layout.level(q.p,o,0,true)+.03+rib,q.z)}
+     const mid=layout.beside(d).p
+     const R=2.9,at=(r,a)=>[d+r*cos(a),u+r*sin(a)],g=new T.RingGeometry(0,R,40,9).rotateX(-PI/2),P=g.attributes.position
+     for(let k=0;k<P.count;k++){const r=Math.hypot(P.getX(k),P.getZ(k)),[D,o]=at(r,Math.atan2(P.getZ(k),P.getX(k))),rib=r>R*.84?.03:.05;P.setXYZ(k,mid.x+mid.dx*(D-mid.distance)-mid.dz*o,rise(D,o)+.07+rib-(r>R*.99?.06:0),mid.z+mid.dz*(D-mid.distance)+mid.dx*o)}
      g.computeVertexNormals();if(g.attributes.normal.getY(8)<0){const I=g.index;for(let k=0;k<I.count;k+=3){const a=I.getX(k);I.setX(k,I.getX(k+1));I.setX(k+1,a)}g.computeVertexNormals()}
      kit.put(g,disc[(i+(u>0))%2])
    }
@@ -305,7 +315,7 @@ export function* gamesRoom(world,{blob,signal}){
    const g=new T.PlaneGeometry(x1-x0,z1-z0).rotateX(-PI/2).translate((x0+x1)/2,.085,(z0+z1)/2),uv=g.attributes.uv;for(let i=0;i<4;i++)uv.setXY(i,uv.getX(i)*(x1-x0)/square/2,uv.getY(i)*(z1-z0)/square/2);show(g,m,{cut:false})
    for(const s of [-1,1]){box(rail,(x0+x1)/2,.08,s>0?z1+.5:z0-.5,x1-x0+2,.16,1,.06);box(rail,s>0?x1+.5:x0-.5,.08,(z0+z1)/2,1,.16,z1-z0,.06)}
  }
- const props=gameProps({scene,kit,larder,shade,moving,clock,lamplit,heart,spade,starry,chevron,words,rail});yield
+ const props=gameProps({world,scene,kit,small,larder,shade,moving,clock,lamplit,heart,spade,starry,chevron,words,rail});yield
  flush()
  // String lights over the start and the home straight.
  {
