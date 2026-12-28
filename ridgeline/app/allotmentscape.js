@@ -40,8 +40,24 @@ export function* layPlot({scene,ground,material,colors}){
  for(const tile of tiles(ground,cols,true)){const part=new T.Mesh(tile,material);coarseShadow(part);part.receiveShadow=part.castShadow=true;scene.add(part)}
 }
 
+// Normals and colors in half the memory. No eye can tell.
+function slim(root){
+ const done=new Map()
+ root.traverse(({geometry:g})=>{
+   if(g)for(const name of ['normal','color']){
+     const a=g.attributes[name];if(!(a?.array instanceof Float32Array)||a.itemSize!==3||a.isInterleavedBufferAttribute)continue
+     if(!done.has(a)){
+       const top=name==='color'?65535:32767,from=a.array,to=new (name==='color'?Uint16Array:Int16Array)(a.count*4)
+       let fits=true
+       for(let i=0,j=0;i<from.length;i++,j++){if(i&&i%3===0)j++;const v=from[i];if(v>1.0001||v<(name==='color'?0:-1.0001))fits=false;to[j]=Math.round(min(1,v)*top)}
+       done.set(a,fits?new T.BufferAttribute(to,4,true):a)
+     }
+     g.setAttribute(name,done.get(a))
+   }
+ })
+}
 export function* allotment(kit){
- const {scene,mat,paint,wooden,relief,water,saw}=kit
+ const {scene,mat,paint,wooden,relief,water,saw}=kit,before=new Set(scene.children)
  let seed=9241
  const rand=()=>(seed=seed*16807%2147483647)/2147483647
  const own={...kit,rand},dummy=new T.Object3D(),moving=[]
@@ -75,7 +91,12 @@ export function* allotment(kit){
  // ---- Buildings and gear -----------------------------------------------------------
  const make={beanstalk,coop:henhouse,waterwheel,footbridge,scarecrow,glasshouse,barrow,butt,coldframe,feeder,drinker,rake,fork},holes=[]
  for(const o of standing){
-   if(o.model==='hill'){const g=place(mole(own),o);holes.push({g,...o});continue}
+   if(o.model==='hill'){
+     const g=place(mole(own),o),first=holes[0]?.g;holes.push({g,...o})
+     // The same mole three times: one set of shapes.
+     if(first){const same=[];first.traverse(m=>same.push(m));let i=0;g.traverse(m=>{const own=same[i++];if(m.isMesh){m.geometry=own.geometry;m.material=own.material}})}
+     continue
+   }
    const g=place(make[o.model](own),o),update=g.update??g.userData.update
    if(update)moving.push({update,x:o.x,z:o.z,far:o.model==='coop'||o.model==='scarecrow'||o.model==='beanstalk'?170:90})
    yield
@@ -99,11 +120,11 @@ export function* allotment(kit){
    for(const s of [-1,1])for(const k of [-1,1]){const m=new T.Mesh(new T.CylinderGeometry(.24,.32,12.4,10),pole);m.position.set(s*wide+k*.55*s,5.7,k*.3);m.rotation.set(k*.05,0,-k*s*.1);m.castShadow=true;g.add(m)}
    const face=paint(1024,192,(c,w,h)=>{
      c.fillStyle='#e9c88e';c.fillRect(0,0,w,h);for(let i=0;i<60;i++){c.fillStyle=`rgba(120,76,36,${.05+.1*rand()})`;c.fillRect(0,rand()*h,w,1+rand()*3)}
-     c.textAlign='center';c.textBaseline='middle';c.fillStyle='#d9501f';c.font='800 124px B, sans-serif';c.fillText('HARVEST RUN',w/2,h/2+8,820)
+     c.textAlign='center';c.textBaseline='middle';c.fillStyle='#d9501f';c.font='800 150px B, sans-serif';c.fillText('HARVEST RUN',w/2,h/2+8,820)
      // A carrot at each end.
      for(const s of [-1,1]){c.save();c.translate(w/2+s*455,h/2+6);c.rotate(s*.5);c.fillStyle='#f0801e';c.beginPath();c.moveTo(-17,-34);c.quadraticCurveTo(0,-46,17,-34);c.quadraticCurveTo(12,20,0,58);c.quadraticCurveTo(-12,20,-17,-34);c.fill();c.strokeStyle='#a8480e';c.lineWidth=3;for(const y of [-14,4,22]){c.beginPath();c.moveTo(-9,y);c.lineTo(2,y+2);c.stroke()}c.strokeStyle='#4f8a2c';c.lineWidth=7;c.lineCap='round';for(const k of [-1,0,1]){c.beginPath();c.moveTo(k*4,-38);c.quadraticCurveTo(k*10,-54,k*20,-68);c.stroke()}c.restore()}
    }),print=mat(0xffffff,{map:face,roughness:.8}),plank=new T.Mesh(new kit.RoundedBoxGeometry(wide*2+1.4,2.7,.3,2,.08),pole);plank.position.y=10;plank.castShadow=true;g.add(plank)
-   for(const s of [0,PI]){const m=new T.Mesh(new T.PlaneGeometry(wide*2+1,2.4),print);m.position.set(0,10,s?-.17:.17);m.rotation.y=s;g.add(m)}
+   for(const s of [0,PI]){const m=new T.Mesh(new T.PlaneGeometry(wide*2-2.4,2.1),print);m.position.set(0,10,s?-.17:.17);m.rotation.y=s;g.add(m)}
    place(g,{x:p.x,z:p.z,a})
  }
  yield
@@ -127,6 +148,9 @@ export function* allotment(kit){
    for(const p of parts[i]){p.x=x+p.d[0]*c+p.d[1]*s;p.z=z-p.d[0]*s+p.d[1]*c;p.y0=y+p.d[3];p.y1=y+p.d[4]}
  })
  drive(0)
+
+ yield
+ for(const o of scene.children)if(!before.has(o))slim(o)
 
  // ---- What the fence hides --------------------------------------------------------------
  // It is as good as opaque, so what lies behind it is only drawn when it can be seen

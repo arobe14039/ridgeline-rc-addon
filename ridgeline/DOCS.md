@@ -498,14 +498,14 @@ The server keeps the times and the ghosts of the top three in the add-on's data 
 
 ## Offroad trials
 
-Fourteen obstacle courses that ask everything of a vehicle: walls, balance beams, seesaws, boulders, gaps and long climbs, high above the ground, joined by wide, banked bends. Each trial has its own obstacles. Any offroad vehicle may enter: the trucks, the Jeeps, the Sportsman, the KDX200, Tall Order, Cragjack 4 and Dust Baron 52. Drive up to the marker posts and accept the challenge, or pick a trial from the Drive tab of the menu. You start in 4H and can shift to 4L at any time.
+Sixteen obstacle courses that ask everything of a vehicle: walls, balance beams, seesaws, boulders, gaps and long climbs, high above the ground, joined by wide, banked bends. Each trial has its own obstacles. Any offroad vehicle may enter: the trucks, the Jeeps, the Sportsman, the KDX200, Tall Order, Cragjack 4 and Dust Baron 52. Drive up to the marker posts and accept the challenge, or pick a trial from the Drive tab of the menu. You start in 4H and can shift to 4L at any time.
 
 | Course | Medium | Hard | Extreme |
 | --- | --- | --- | --- |
 | Red Rock Pass | Prospector’s Trail | Broken Trestle | Devil’s Ladder |
 | Kitchen Workshop | Chopping Block | Sink or Swim | Tower of Books |
 | Playroom Speedway | Toy Box Trail | Shelf Life | Block Party |
-| The Backyard | Timber Yard | Frame Twister | The Widowmaker |
+| The Backyard | Timber Yard, The Hen House | Frame Twister | The Widowmaker, Beanstalk |
 | Proving Ground | Tool Time | Crash Test | |
 
 Drive through the pairs of posts in order. Each pair is a checkpoint, and the next one glows green under a floating pointer. The clock runs from the START banner to the FINISH banner.
@@ -521,6 +521,7 @@ Drive through the pairs of posts in order. Each pair is a checkpoint, and the ne
 - Stamps, bobbing blocks and spring boards never stop. They start from the same place after every fault, so you can learn the rhythm.
 - The rope bridge on Broken Trestle and the trampolines on Shelf Life move under you. Keep a steady pace and steer gently.
 - On Tool Time and Crash Test some floors move. The belt sander carries you along, turning rollers pull at the wheels and shaking plates push you sideways. Steer against them early and gently.
+- On Beanstalk nothing keeps still. Roll over the labels without stopping, keep your speed on the turning drums and cross the seed trays in one go.
 - Yellow arrows and blue tape mark the way in the Kitchen and the Backyard.
 - The medal at the finish says **Time saved** once your time is on the leaderboard, or why it is not.
 - During a run, the bar under the clock shows the best medal you can still earn and the seconds left for it. A fault takes 5 seconds off it, and Platinum with it.
@@ -637,6 +638,13 @@ A fenced garden turned into an RC park, built from the things people use at home
 - **The Rockery** and **Tank Trap**: rocks and a muddy canyon to explore.
 - **Splash Zone**: plywood ramps in and out of a paddling pool. The water washes mud off the truck. A visit to the garage does too.
 - **Backyard Scramble**: the dirt circuit, with rollers, a tabletop, a mud splash, a double and a washboard.
+
+Three boards are missing from the east fence. Behind the gap lies the vegetable garden, almost as large as the yard:
+
+- **Harvest Run**: a dirt race track of 413 units, a little longer than the Backyard Scramble. It winds past the scarecrow, over the potato rows, beside the stream and straight through the glasshouse, in at one door and out at the other. It has a timed lap, a ghost and a leaderboard.
+- **The Hen House** (Medium): up the hens' ramp, along their perches, over an egg tray and the nest boxes, with the flock looking on.
+- **Beanstalk** (Extreme): round the foot of a giant beanstalk, over plant labels, flower pots, turning drums, a leaf that waves and seed trays that give way.
+- Hens peck about and run from a truck that comes too close, crows leave the scarecrow, a toy tractor pulls its wagon in circles, the water wheel turns, and three moles look out when nobody is near.
 
 ## Playroom Speedway
 

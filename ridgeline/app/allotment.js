@@ -178,7 +178,8 @@ const solidIn=standing.map(o=>({x:o.x,z:o.z,r:{coop:26,waterwheel:6.5,footbridge
 const free=(x,z,r)=>fromLane(x,z)>runHalf+1.5+r&&offTrial(4,x,z)>r+.8&&!offPlot(x,z,r*.6)&&x>plot.x0+r*.6&&!solidIn.some(o=>hypot(o.x-x,o.z-z)<o.r+r*.5)&&!bales.some(o=>hypot(o.x-x,o.z-z)<6+r)
  &&max(abs(x-house.x)-house.w/2-2,abs(z-house.z)-house.d/2-3)>r&&!(z>gap.from-1&&z<gap.to+1&&x<130)
 const size={cabbage:3.2,redcabbage:3.2,lettuce:2.6,carrot:1.6,corn:1.2,tomato:1.6,beans:7,strawberry:2.3,melon:3.2,chard:2,onion:1,marigold:1.8}
-const grow=(kind,x,z,s,a)=>{if(free(x,z,size[kind]*s))(plants[kind]??=[]).push({x,z,s,a})}
+// Tall corn stays clear of the sign over the start line.
+const grow=(kind,x,z,s,a)=>{if(!(kind==='corn'&&hypot(x-arch.x,z-arch.z)<15)&&free(x,z,size[kind]*s))(plants[kind]??=[]).push({x,z,s,a})}
 for(const o of beds){
  const [across,along]=o.turn?[o.d,o.w]:[o.w,o.d],rows=max(1,floor(across/o.row)),n=max(1,floor(along/o.step));o.rows=rows
  for(let i=0;i<rows;i++)for(let j=0;j<n;j++){

@@ -58,7 +58,10 @@ function heart(){
 }
 // A pod, hanging down from 0, plump over every bean.
 const pod=()=>shade(tube((t,p)=>(p??V()).set(.35*sin(t*2.6),-t*4.4,.2*t*t),t=>t<.04||t>.99?.05:.33*pow(sin(PI*min(1,.08+t*.93)),.45)*(1+.2*cos(t*2*PI*6)),44,12),(c,x,y)=>c.set(0x8fbf4d).lerp(new T.Color(0xc4dc7c),.5+.5*cos(-y/4.4*2*PI*6)))
-export function beanstalk({mat,rand,paint}){
+export function beanstalk({mat,paint}){
+ // Always the same plant: tools/build-garden-solids.mjs measured this one.
+ let seed=4177
+ const rand=()=>(seed=seed*16807%2147483647)/2147483647
  const g=new T.Group(),skin=mat(0xffffff,{vertexColors:true,roughness:.62}),print=veins(paint),soft=mat(0xffffff,{map:print,roughness:.55,emissive:0x5f7a2c,emissiveMap:print,emissiveIntensity:.42,side:T.DoubleSide}),add=(geo,m)=>{const o=new T.Mesh(geo,m);o.castShadow=o.receiveShadow=true;g.add(o);return o}
  const parts=[],a=new T.Color(0x548a34),b=new T.Color(0xa3c85a),old=new T.Color(0x8b7a45)
  for(const k of [0,1,2])parts.push(shade(tube((t,p)=>(p??V()).copy(spine(k,t)),t=>t>.995?.03:thick(k,t),190,20,.11),(c,x,y,z,n,i)=>c.copy(a).lerp(b,pow(.5+.5*cos(i%20/20*2*PI*5),1.4)).lerp(old,max(0,.6-y/9)).multiplyScalar(.92+.1*sin(y*.8+k*2))))
