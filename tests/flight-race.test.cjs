@@ -48,7 +48,7 @@ let real=performance.now();setInterval(()=>{const now=performance.now();let n=Ma
  const text=(page,s)=>page.textContent(s)
  try{
  const ann=await open('Ann')
- await ann.click('[data-key=cup2]')
+ await ann.click('[data-key=cup1]')
  await ann.waitForSelector('[data-key=car10]')
  await ann.waitForFunction(()=>state().selection===5)
  assert.equal(await ann.locator('.rtracks li').count(),5);assert.match(await text(ann,'.rcar h3'),/plane/)

@@ -44,10 +44,10 @@ export function ground(course){
 export const postsOn=course=>{ground(course);return posts[course]}
 
 // Easy: how hard they push, from the slowest to the quickest.
-export const PACE={road:[.56,.9],truck:[.62,.9],playroom:[.95,1.15]}
+export const PACE={road:[.56,.9],playroom:[.95,1.15]}
 // Medium and Hard follow the racing line. Share of the best speeds, from the
 // slowest to the quickest, and the push into bends on the Playroom.
-export const LEVELS=[null,{pace:[.72,.82],truck:[.8,.88],playroom:[1.03,1.12]},{pace:[.95,1],playroom:[1.12,1.25]}]
+export const LEVELS=[null,{pace:[.72,.82],playroom:[1.03,1.12]},{pace:[.95,1],playroom:[1.12,1.25]}]
 
 // How they play, per level: share of the bends they slide through and of the jumps
 // they do a stunt on, how fast they go through a slide and how much of a boost
@@ -140,9 +140,9 @@ export function createField({course,laps,bots,level=0}){
    const flagged=car.time!==null
    // A big lead makes a driver ease off, a big gap makes one push.
    const chase=clamp(-gap(car)/90,-1,1)
-   const road=vehicles[car.car].road,better=!flagged&&LEVELS[level]
-   const [slow,fast]=better?better[course===2?'playroom':!road&&better.truck?'truck':'pace']:course===2?PACE.playroom:road?PACE.road:PACE.truck
-   car.pace=flagged?(course===2?.95:road?.6:.8):slow+(fast-slow)*clamp(.15+.6*car.skill+.45*chase,0,1)
+   const better=!flagged&&LEVELS[level]
+   const [slow,fast]=better?better[course===2?'playroom':'pace']:course===2?PACE.playroom:PACE.road
+   car.pace=flagged?(course===2?.95:.6):slow+(fast-slow)*clamp(.15+.6*car.skill+.45*chase,0,1)
    if(course===2){
      // Two wheels do not take the bends any faster.
      const c=pilot(sim,better&&!vehicles[car.car].bike?car.pace:1);tracker.find(sim.p)
@@ -253,13 +253,13 @@ export function createField({course,laps,bots,level=0}){
      if(!Number.isFinite(sim.p.lengthSq()+sim.v.lengthSq()+sim.q.lengthSq())){recover(car);continue}
      if(!car.stunts.riding)posts[course].bump(sim)
      car.phantom=max(0,car.phantom-STEP)
-     if(!car.phantom)for(const [id,o] of peers)if(!(o.fresh>0)&&!giants.has(car.id)&&!giants.has(id)&&collideRigs(sim,o,car.id<id?1:-1))touched(o,.03)
+     if(!car.phantom)for(const [id,o] of peers)if(!(o.fresh>0)&&!giants.has(car.id)&&!giants.has(id)&&collideRigs(sim,o,car.id<id?1:-1,true))touched(o,.03)
      if(!racing)continue
      const a=car.last;car.last={x:sim.p.x,y:sim.p.y,z:sim.p.z}
      if(a&&car.time===null&&crossing(track.gates[car.passed%track.gates.length],a,sim.p)>=0)cross(car)
      if(go)watch(car)
    }
-   for(let i=0;i<field.length;i++)for(let j=0;j<i;j++)if(!field[i].phantom&&!field[j].phantom&&!giants.has(field[i].id)&&!giants.has(field[j].id))collideRigs(field[i].sim,field[j].sim,1)
+   for(let i=0;i<field.length;i++)for(let j=0;j<i;j++)if(!field[i].phantom&&!field[j].phantom&&!giants.has(field[i].id)&&!giants.has(field[j].id))collideRigs(field[i].sim,field[j].sim,1,true)
    for(const o of peers.values())o.fresh=max(0,(o.fresh??0)-STEP)
  }
  // Players' cars, as the room server has them, and gates passed by each.

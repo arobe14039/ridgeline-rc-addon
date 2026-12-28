@@ -138,5 +138,19 @@
     "license": "https://creativecommons.org/publicdomain/zero/1.0/",
     "source": "https://cdn.freesound.org/previews/71/71739_995351-hq.mp3",
     "sha256": "9e64108df59e561f8fe6f08090b65febd32a5539b5be49f947227d0869629dd1"
+  },
+  "sponge": {
+    "recording": "squelching.mp3 by tiddles451",
+    "page": "https://freesound.org/people/tiddles451/sounds/547446/",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://cdn.freesound.org/previews/547/547446_9912277-hq.mp3",
+    "sha256": "ee7404008e86ba7986f483adb05a7e784e8fa8ee9494f57e918f816d248e51f6"
+  },
+  "clay": {
+    "recording": "wet clay thud by HighWaistedPants",
+    "page": "https://freesound.org/people/HighWaistedPants/sounds/847272/",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://cdn.freesound.org/previews/847/847272_9790572-hq.mp3",
+    "sha256": "52720295c287994310c559244c96aede174731b7236c4dd794173f28af3761be"
   }
 }
