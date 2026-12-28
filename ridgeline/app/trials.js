@@ -1,6 +1,7 @@
 // Time trial rules: gates, lap clock, saved laps and ghost playback. No
 // renderer or DOM imports, so the tests drive the same code as the browser.
 import {cupPath,cupLength} from './tabletop.js'
+import {tourPath,tourLength,tourStart} from './pizzeria.js'
 import {segments,marks,dropStart} from './playroom.js'
 import {rallyPath,rallyLength,rallyStart} from './rally.js'
 import {scramble,scrambleLength,laneHalf} from './yard.js'
@@ -68,6 +69,7 @@ export const circuits=[rally(),kitchen(),playroom(),null,backyard()]
 // circuit('name-of-it','Title',points,length,half,spacing,start,course). Points
 // carry x, z, the way dx, dz and the distance from the line, as cupPath does.
 export const tours=[
+ circuit('pizza-run','Pizza Run',tourPath,tourLength,6.6,24,tourStart,1),
 ]
 // Everything a driver can start. Circuits are laps. Offroad trials run once from
 // the first gate to the last, from checkpoint to checkpoint, for anything with
