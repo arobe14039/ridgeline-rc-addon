@@ -10,7 +10,7 @@ const tips=[
  ['Each lane tests one part of the handling.','Try the same lane in 4H and in 4L.'],
  ['Keep your momentum up in the Hog Wallow.','The paddling pool washes off the mud.','Shift to 4L for the hill, the rocks and the planks.'],
  ['Hold a drift all the way round the sink for the longest boost.','Pass the toaster on the right for a boost pad, on the left for item boxes.','Sugar slows you down, unless you are boosting.'],
- ['Press Drift in the air off the Mound for a stunt and a boost.','Pass the stump on the left for item boxes, on the right for a boost pad.','Skim the tops of the Whoops. Slow cars roll through them.','Ride high on the berms and hold your drift.'],
+ ['Take the Mound at full speed to fly over the duck pool. Press Drift in the air for a stunt.','Drive over a mole as he pops up and he throws you into the air.','The tire swings over the Sandbox in a steady rhythm. Go when it has just passed.','Pass the stump on the left for item boxes, on the right for a boost pad.','Skim the tops of the Whoops. Slow cars roll through them.','Ride high on the berms and hold your drift.'],
  ['Take the pad before River Leap and press Drift in the air for a stunt.','In the mine, boxes are on the left of the pillar and a boost pad and ramp on the right.','Hold one drift all the way round Geyser Basin.','The banks of the Slickrock are steepest on the outside, where the boost pad is.'],
  ['Take the pad on the Bed Top before Pillow Leap and press Drift in the air for a stunt.','In the Cardboard Fort, boxes are on the left of the ring tower and a boost pad and ramp on the right.','Ride high on the Orange Curve and hold one drift all the way round.','Skim the tops of the rolls under the Puzzle Mat.']
 ]
@@ -32,7 +32,8 @@ export function createArrival(){
      value=0;visit++
      root.classList.remove('leaving');again.hidden=true
      art.classList.remove('ready')
-     art.src=boot.url('arrive-'+pictures[index]+'.webp')
+     // Upright phones have their own picture, or the vehicles would be cut off.
+     art.src=boot.url('arrive-'+pictures[index]+(innerHeight>innerWidth?'-tall':'')+'.webp')
      find('h2').textContent=name
      const list=tips[index]
      find('p').textContent=list[Math.floor(Math.random()*list.length)]

@@ -124,6 +124,9 @@ test('close behind another car, a slipstream builds up',()=>{
 test('cogs and being far behind raise the top speed a little',()=>{
  const a=drive(7),b=drive(7);b.kart.cogs=COGS;b.kart.catchup=.08;const x=a.run(8),y=b.run(8);assert.ok(y>x*1.06&&y<x*1.25,'by '+y/x)
 })
+test('a cog gives a little push at once',()=>{
+ const t=drive(3);t.run(6);const v=t.speed();t.kart.cogs=1;t.run(.03);assert.ok(t.speed()>v+.3&&t.speed()<v*1.08,`${v} to ${t.speed()}`)
+})
 test('boost pads lie on the road, clear of stunts',()=>{
  for(const [course,list] of pads.entries())for(const p of list??[]){
    const t=new Tracker(tracks[course]);t.find({x:p.x,z:p.z,y:p.y??0});assert.ok(t.off<(tracks[course].layout?tracks[course].path[t.at].half-1:2.5),tracks[course].name);if(course!==2)assert.ok(!safeZone(course,p.d))
@@ -184,4 +187,30 @@ test('loose ground slows a car, but not during a boost from an item',()=>{
  let spot=null;for(const p of path)for(const side of [-1,1])for(let d=3;d<16&&!spot;d+=.5){const x=p.x-p.dz*side*d,z=p.z+p.dx*side*d;if(layout.rough(x,z))spot={x,z}}
  const pace=power=>{const t=drive(3);t.kart.set(course);t.run(5);for(let i=0;i<60;i++){t.sim.p.x=spot.x;t.sim.p.z=spot.z;const c={gas:1,steering:0,brake:false},d=t.kart.controls(t.sim,c);t.sim.power=power;t.sim.hold=1;t.kart.before(t.sim);t.sim.step(d.gas,0,false,false);t.kart.after(t.sim,STEP,{c,height:flat})}return t.speed()}
  assert.ok(pace(1)<13);assert.ok(pace(1.45)>16)
+})
+test('edge help bends a player back onto the road, but not out of a short cut',()=>{
+ const course=5,{layout}=tracks[course],{path}=layout,n=path.length
+ // The middle of a straight: hardly any bend for the next 40 units.
+ const at=path.findIndex((p,i)=>{const q=path[(i+Math.round(40*n/layout.length))%n];return p.dx*q.dx+p.dz*q.dz>.9995}),p=path[at]
+ const run=(edge,{bot=false,boost=0,steering=0}={})=>{
+   const t=drive(3);t.run(5);t.kart.set(course,bot);t.kart.edge=edge
+   const yaw=Math.atan2(-p.dx,-p.dz)+.4,v=t.speed();t.sim.reset(p.x,p.z,yaw);t.sim.v.set(-Math.sin(yaw)*v,0,-Math.cos(yaw)*v);t.sim.drive=v
+   if(boost)t.kart.boost(boost);let off=false
+   for(let i=0;i<330;i++){t.run(STEP,{steering});off||=layout.rough(t.sim.p.x,t.sim.p.z)}
+   return off
+ }
+ assert.ok(run(false),'runs off without it');assert.ok(!run(true),'stays on with it')
+ assert.ok(run(true,{bot:true}),'computer drivers get none');assert.ok(run(true,{boost:2,steering:.35}),'a boost may cut the corner')
+})
+test('a tap as the car gets over a hit is a comeback, hammering the button is not',()=>{
+ const run=(presses,placed=false)=>{
+   const t=drive(3);t.run(3);const {kart,sim}=t,c={gas:1,steering:0,brake:false};kart.news()
+   if(placed)kart.placed()
+   for(let i=0;i<1.6/STEP;i++){const s=i*STEP;kart.controls(sim,{...c,brake:presses.some(a=>s>=a&&s<a+.08)},!placed&&s<.95)}
+   return kart.news().filter(([k])=>['boost','missed','hop'].includes(k)).map(n=>n[1]??n[0]).join()
+ }
+ assert.equal(run([.8]),'back','just before the end');assert.equal(run([1.1]),'back','just after it')
+ assert.equal(run([]),'missed');assert.equal(run([.4,.6,.8]),'missed','the first tap counts')
+ assert.equal(run([.1,.85]),'back','a tap at the hit itself does not count')
+ assert.equal(run([.4],true),'back','back on the road');assert.equal(run([.9],true).split(',')[0],'missed')
 })

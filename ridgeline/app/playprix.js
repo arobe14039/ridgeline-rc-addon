@@ -1,10 +1,11 @@
 // Toybox Grand Prix: a track for race mode only, laid out on the Playroom floor by
 // somebody with a lot of toys. Over the city rug and the floorboards, up a stairway of
 // books, across the bed and off its end, round an orange stunt bend, through a
-// cardboard fort and home over building bricks and foam tiles.
+// cardboard fort painted like outer space and home over building bricks and a toy piano.
 // Layout, surfaces and contact; playscape.js draws it. One unit is about 1.5 cm.
 import {islandSolids} from './raceislands.js'
 import {layTrack} from './racetrack.js'
+import {run} from './playtune.js'
 const {abs,max,min}=Math
 const ease=x=>{x=max(0,min(1,x));return x*x*(3-2*x)}
 export const COURSE=8
@@ -26,24 +27,30 @@ export const layout=layTrack({
  lift:[[0,.16],[214,.16],[304,9.5],[440,9.5],[498,.16]],
  bank:[[90,0],[108,3.4],[180,3.4],[192,0],[204,-3],[250,-3],[260,0],[272,2],[290,2],[302,0],[316,2.6],[352,2.6],[366,0],[380,0],[394,2.8],[420,2.8],[432,0],[500,0],[520,-5.6],[578,-5.6],[594,0],[656,0],[674,3.8],[758,3.8],[772,.8],[790,0],[804,-1.6],[838,-1.6],[850,0],[880,0],[894,3.8],[926,3.8],[940,0]],
  // A cardboard tabletop on the rug, and the leap off the end of the bed.
- ramps:[[54,64,1.3,82],[430,441,1.2,469]],
- // Rolled-up blankets under the foam tiles.
- humps:[[788,.6,3.2],[800,.6,3.2],[846,.6,3.2],[858,.6,3.2]],
+ ramps:[[54,64,1.3,82],[427,441,2.2,476]],
  kickers:[[623,633,1.15,6.2,12.4]],
  islands:[[tower.from,tower.to,tower.half,-1]]
 })
 const {near,level,path,beside}=layout
-export const pads=[[30,-5.4],[30,5.4],[124,7.2],[222,-7],[270,-3],[270,3],[340,7.2],[420,0],[486,-4],[486,4],[548,-7.4],[612,8.8],[656,0],[700,7.2],[742,7.4],[822,-6.2],[908,7.2],[948,-5],[948,5]]
-export const boxes=[[88,-6,6,5],[196,-6.4,6.4,5],[312,-6.4,6.4,5],[474,-6,6,5],[596,-6.2,6.2,5],[627,-12.2,-7.2,3],[714,-6.4,6.4,6],[828,-6,6,5],[940,-6.4,6.4,6]]
-export const cogs=[[14,0],[44,0],[104,-5],[126,-6.6],[150,-6.8],[176,-6],[208,5],[228,6.6],[246,5.6],[268,0],[288,-5],[304,0],[322,-5],[340,-6.6],[366,3],[380,3],[398,-6],[416,-6.4],[434,0],[455,0],[500,4],[522,6.6],[546,7],[570,6.4],[606,0],[626,-6.2],[646,-3],[672,-5],[692,-6.8],[730,-6.6],[754,-6],[780,0],[794,3],[812,6],[838,5],[862,0],[884,-5],[904,-6.8],[924,-6],[956,0]]
+export const pads=[[30,-5.4],[30,5.4],[124,7.2],[222,-7],[270,-3],[270,3],[340,7.2],[420,0],[512,-4],[512,5],[548,-7.4],[612,8.8],[656,0],[700,7.2],[742,7.4],[822,-6.2],[908,7.2],[948,-5],[948,5]]
+export const boxes=[[88,-6,6,5],[196,-6.4,6.4,5],[312,-6.4,6.4,5],[497,-6,6,5],[596,-6.2,6.2,5],[627,-12.2,-7.2,3],[714,-6.4,6.4,6],[828,-6,6,5],[940,-6.4,6.4,6]]
+export const cogs=[[14,0],[44,0],[104,-5],[126,-6.6],[150,-6.8],[176,-6],[208,5],[228,6.6],[246,5.6],[268,0],[288,-5],[304,0],[322,-5],[340,-6.6],[366,3],[380,3],[398,-6],[416,-6.4],[434,0],[484,0],[506,4],[522,6.6],[546,7],[570,6.4],[606,0],[626,-6.2],[646,-3],[672,-5],[692,-6.8],[730,-6.6],[754,-6],[780,0],[794,3],[812,6],[838,5],[862,0],[884,-5],[904,-6.8],[924,-6],[956,0]]
+// Tin robots walk over the bed and out of the orange curve. The toy train crosses the
+// end of the lap between two tunnels, and a ball swings over the brick plate; it is
+// high enough at both ends to pass under: see hazards.js for the settings.
+export const hazardKinds={express:{name:'toy train',radius:1.75,effect:'spin',long:6,high:4.5,move:'pass',way:-1,reach:4,share:.39,dusty:false,voice:['roll-wood',1.15,.75,60],
+ sign(c){c.beginPath();c.roundRect(-44,-20,58,36,8);c.fill();c.fillRect(8,-44,34,60);c.fillRect(-36,-42,14,26);for(const x of [-30,-4,24]){c.beginPath();c.arc(x,26,13,0,7);c.fill()}}},
+ wrecker:{name:'swinging ball',radius:2.2,effect:'bump',high:1.7,move:'swing',rope:15,wide:9.4,side:-1,dusty:false,voice:['roll-wood',.5,.3,34],
+ sign(c){c.lineWidth=7;c.beginPath();c.moveTo(-34,-44);c.lineTo(34,-44);c.moveTo(20,-44);c.lineTo(-8,8);c.stroke();c.beginPath();c.arc(-16,20,22,0,7);c.fill()}}}
+export const hazards=[['robot',374,11,0],['robot',384,11,.5],['robot',570,9.6,.25],['robot',581,9.6,.75],['wrecker',729,6.4,0],['express',880,12.5,.3]]
 // [from, name, note, surface, sound under the tires]
 export const sections=[
  [0,'City Rug','Start and finish','rug','carpet'],[92,'Floorboards','Long slide left','planks','wood'],[212,'Book Climb','Up the stories','books','paper'],[306,'Bed Top','Soft bends','quilt','carpet'],
- [442,'Pillow Leap','Off the end','planks','wood'],[stunt.from,'Orange Curve','Ride the bank','orange','plastic'],[stunt.to,'Cardboard Fort','Boxes or boost','card','paper'],
- [662,'Brick Yard','Long slide left','brick','plastic'],[772,'Puzzle Mat','Skim the rolls','foam','carpet'],[878,'City Rug','Home','rug','carpet']
+ [442,'Pillow Leap','Off the end','planks','wood'],[stunt.from,'Orange Curve','Ride the bank','orange','plastic'],[stunt.to,'Space Fort','Boxes or boost','card','paper'],
+ [662,'Brick Yard','Long slide left','brick','plastic'],[run.from,'Piano Run','Play the tune','piano','plastic'],[run.to,'City Rug','Home','rug','carpet']
 ]
 export const {sectionAt,places,regionAt}=layout.name(sections,'The Playroom')
-const chart={rug:[84,88,112],planks:[206,146,92],books:[196,84,66],quilt:[96,124,176],orange:[232,112,48],card:[190,148,98],brick:[92,164,104],foam:[230,184,92]}
+const chart={rug:[84,88,112],planks:[206,146,92],books:[196,84,66],quilt:[96,124,176],orange:[232,112,48],card:[190,148,98],brick:[92,164,104],piano:[232,222,198]}
 layout.chart={extent:142,z:0}
 layout.colorAt=(x,z)=>{
  if(layout.outside(x,z,0))return null
