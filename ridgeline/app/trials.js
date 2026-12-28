@@ -2,6 +2,7 @@
 // renderer or DOM imports, so the tests drive the same code as the browser.
 import {cupPath,cupLength} from './tabletop.js'
 import {segments,marks,dropStart} from './playroom.js'
+import {tourPath,tourLength,tourStart,laneHalf as tourHalf} from './gamesroom.js'
 import {rallyPath,rallyLength,rallyStart} from './rally.js'
 import {scramble,scrambleLength,laneHalf} from './yard.js'
 import {stages} from './stages.js'
@@ -68,6 +69,7 @@ export const circuits=[rally(),kitchen(),playroom(),null,backyard()]
 // circuit('name-of-it','Title',points,length,half,spacing,start,course). Points
 // carry x, z, the way dx, dz and the distance from the line, as cupPath does.
 export const tours=[
+ circuit('play-tour','Board Game Boulevard',tourPath,tourLength,tourHalf+.8,40,tourStart,2)
 ]
 // Everything a driver can start. Circuits are laps. Offroad trials run once from
 // the first gate to the last, from checkpoint to checkpoint, for anything with
@@ -234,8 +236,10 @@ const tall=scale.map((s,i)=>i===1?400:s)
 const far=scale.map((s,i)=>i===2?160:s)
 // Newer events may lie anywhere on a larger map: a little coarser then, up to 409 units.
 const wide=scale.map((s,i)=>i===0||i===2?80:s)
+// The games room reaches further still.
+const widest=scale.map((s,i)=>i===0||i===2?72:s)
 const reaches=({path=[]})=>path.some(p=>abs(p.x)>155||abs(p.z)>155)
-export const scaleOf=event=>event.ring?tall:event.id===0?far:(event.wide??=reaches(event))?wide:scale
+export const scaleOf=event=>event.ring?tall:event.id===0?far:(event.wide??=reaches(event))?(event.widest??=event.path.some(p=>max(abs(p.x),abs(p.z))>400))?widest:wide:scale
 export function pack(rows,scales=scale){
  const data=new DataView(new ArrayBuffer(rows.length*FIELDS*2))
  rows.forEach((row,i)=>row.forEach((v,j)=>

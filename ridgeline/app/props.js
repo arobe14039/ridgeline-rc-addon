@@ -5,6 +5,7 @@ import {giants as workbench,cones as slalom,labPosts,deckPosts,net} from './lab.
 import {placed,castleOver} from './standing.js'
 import {runSpans,pianoPanel,lodgers,garage} from './playthings.js'
 import {archPosts} from './landmarks.js'
+import {hall,doorway,loose as gameToys,posts as gamePosts} from './gamesroom.js'
 import {noseOf,tailOf} from './tuning.js'
 import {anchors} from './shared.js'
 import {cupPath,jars,cookies,windmills,scoop,dominoes,sugar,SUGAR} from './tabletop.js'
@@ -16,7 +17,7 @@ import {yardDebris,yardPosts,yardStanding,fence as yardFence} from './yard.js'
 import {offroadPosts,looseFruit} from './offroad.js'
 import {loose as larder,eggs} from './clutter.js'
 import {raceCourses} from './racecourses.js'
-import {bedTop,eaves,giants,drawnSolid,roomWidth,roomDepth,wallHeight,track,marks,jumps,loop,lane,rail,deck,pond,floorAt,deckAt,BLOCK,towers,parked,bricks,cones,crayons,marbles} from './playroom.js'
+import {bedTop,eaves,giants,drawnSolid,playReach,playMiddle,roomDepth,wallHeight,track,marks,jumps,loop,lane,rail,deck,pond,floorAt,deckAt,BLOCK,towers,parked,bricks,cones,crayons,marbles} from './playroom.js'
 const {abs,min,max,hypot,sin,cos,PI,floor,atan2}=Math
 const clamp=(x,l,h)=>max(l,min(h,x))
 
@@ -69,7 +70,9 @@ const playroom=[
  ...towers.flatMap(([x,z,levels,tint])=>Array.from({length:levels},(_,k)=>({kind:'block',x,z,lift:k*BLOCK+BLOCK/2,tint:(tint+k)%6,
    turn:((x*7+z*3+k*5)%1)*.12,mass:.24,core:1.05,friction:.6,shapes:[['box',[BLOCK/2-.03,BLOCK/2-.01,BLOCK/2-.03],[0,0,0]]]}))),
  ...crayons.map(([x,z,turn,tint])=>({kind:'crayon',x,z,lift:.17,pitch:PI/2,turn,tint,mass:.02,core:0,friction:.4,shapes:[['cylinder',[1.15,.17],[0,0,0]]]})),
- ...marbles.map(([x,z,tint])=>({kind:'marble',x,z,lift:.3,tint,mass:.035,core:0,friction:.3,shapes:[['sphere',[.3],[0,0,0]]]}))
+ ...marbles.map(([x,z,tint])=>({kind:'marble',x,z,lift:.3,tint,mass:.035,core:0,friction:.3,shapes:[['sphere',[.3],[0,0,0]]]})),
+ // Last, so the other objects keep their numbers.
+ ...gameToys
 ]
 // Rally furniture. Corners get bales, tires and arrow boards outside and cones
 // inside. Bendy reflector stakes line the straights.
@@ -170,6 +173,7 @@ export function solids(course,ground,extra=[]){
  }
  for(const post of raceCourses[course]?.posts??[])span(...post)
  if(course===2){
+   for(const post of gamePosts())span(...post)
    for(const post of [...runSpans,...pianoPanel(),...eaves])span(...post)
    for(const [i,[x,z,turn]] of lodgers.entries())list.push(...placed(['taxi','cargreen'][i],x,garage.h,z,turn,1.75))
    list.push(...placed('bear',-24,bedTop,-60,.4,1.18))
@@ -308,9 +312,11 @@ export const border=(rig,course,flies)=>{
 }
 // The barrier, the fence and the walls of the courses that have one: top, sizes and,
 // if it is not 0, 0, the middle.
-export const edges=[null,null,[wallHeight,roomWidth/2-.7,roomDepth/2-.7],[1.4,62.3],[38,yardFence-.3]]
+export const edges=[null,null,[wallHeight,playReach-.7,roomDepth/2-.7,playMiddle],[1.4,62.3],[38,yardFence-.3]]
 // Walls inside a course, with gaps to drive through: {x0,x1,z0,z1,top}, by course.
-export const inner=[]
+export const inner=[,,
+ // Both walls between the Playroom and the games room, beside the doorway.
+ [[-roomDepth,doorway.z0+.7],[doorway.z1-.7,roomDepth]].map(([z0,z1])=>({x0:doorway.x0-.7,x1:doorway.x1+.7,z0,z1,top:wallHeight}))]
 export function solidField(list){
  const bins=new Map(),key=(i,j)=>(i+64)*256+j+64
  // A vehicle can touch a thick post with its center well outside it.

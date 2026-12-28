@@ -158,11 +158,14 @@ export function roomKit({x0,x1,z0,z1,FLOOR,TOP,wallColor=0x9cb0b2,wallKind=PLAIN
  }
  const frame=(u,y,w,a,b,inside)=>{box(walnut,UPRIGHT,u,y,w,a+2.4,b+2.4,1.2,.4);box(cream,PLAIN,u,y,w+.7,a,b,.2);inside?.(u,y,w+.9)}
  // Bare wall from the floor to the ceiling, with skirting and a rail.
- function plain(width,holes=[]){
+ function plain(width,holes=[],doors=[]){
    let edges=[-width/2,...holes.flatMap(([u,,a])=>[u-a/2,u+a/2]),width/2]
    for(let i=0;i<edges.length;i+=2)box(wallColor,wallKind,(edges[i]+edges[i+1])/2,(FLOOR+TOP)/2,-1,edges[i+1]-edges[i],TOP-FLOOR,2)
    for(const [u,y,a,b] of holes){box(wallColor,wallKind,u,(FLOOR+y-b/2)/2,-1,a,y-b/2-FLOOR,2);box(wallColor,wallKind,u,(TOP+y+b/2)/2,-1,a,TOP-y-b/2,2)}
-   box(cream,PLAIN,0,TOP-2,.8,width,4,3.4,1);box(cream,PLAIN,0,TOP-5,.4,width,1.4,1.6,.5);box(cream,PLAIN,0,FLOOR+3,.5,width,6,1.6,.5)
+   box(cream,PLAIN,0,TOP-2,.8,width,4,3.4,1);box(cream,PLAIN,0,TOP-5,.4,width,1.4,1.6,.5)
+   // The skirting leaves the doors free: [from, to] along the wall.
+   const ends=[-width/2,...doors.flat(),width/2]
+   for(let i=0;i<ends.length;i+=2)box(cream,PLAIN,(ends[i]+ends[i+1])/2,FLOOR+3,.5,ends[i+1]-ends[i],6,1.6,.5)
  }
  const tiles=(a,b,y0,y1)=>box(teal,TILE,(a+b)/2,(y0+y1)/2,.35,b-a,y1-y0,.7)
  function windowAt(u,y,a,b,{curtain=true}={}){

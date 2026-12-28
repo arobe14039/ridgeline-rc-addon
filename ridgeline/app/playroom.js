@@ -4,6 +4,7 @@
 import {createCovers,plank,HEAD} from './covers.js'
 import {byCourse} from './stages.js'
 import {castleHeight} from './standing.js'
+import {hall,doorway,gameHeight,gameColor,gameSurface,inRoad,places as gamePlaces,landmarks} from './gamesroom.js'
 import {thingCovers,thingSlabs,thingPosts,lift,fort,garage,piano} from './playthings.js'
 const {abs,min,max,sin,cos,hypot,PI,floor,ceil,atan2,sqrt,sign,round}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x))
@@ -13,7 +14,13 @@ export const roomWidth=276,roomDepth=252,wallHeight=70
 export const lane=5.2,rail=.2,deck=.16,bedTop=14
 // A deck more than this far above the chassis is a bridge to pass under.
 export const TOL=2
-export const offRoom=(x,z,pad=0)=>abs(x)>roomWidth/2-pad||abs(z)>roomDepth/2-pad
+// Two rooms: this one and the games room (gamesroom.js), joined by a doorway through
+// both walls.
+export const inGames=x=>x>(doorway.x0+doorway.x1)/2
+export const offRoom=(x,z,pad=0)=>abs(z)>roomDepth/2-pad||x<pad-roomWidth/2||x>hall.x1-pad||
+ x>doorway.x0-pad&&x<doorway.x1+pad&&(z<doorway.z0+pad||z>doorway.z1-pad)
+// The middle of both rooms and half of how far they reach, for the drawn map.
+export const playMiddle=(hall.x1-roomWidth/2)/2,playReach=(hall.x1+roomWidth/2)/2
 export const playPlaces=[
  ['Whoop Alley',-122,49,'Seven rollers'],['Twin Peaks',-52,112,'Double'],['Triple Threat',61,112,'Triple'],
  ['Vortex',105,50,'Spiral climb'],['Sky Dive',118,6,'High plunge'],['Big Air',40,-108,'Super double'],
@@ -22,7 +29,8 @@ export const playPlaces=[
  ['Chicane',-17,5,'S-bends'],['Turbo Straight',-42,33,'Booster'],['Sky Helix',-59,-21.5,'Two-turn climb'],
  ['Blanket Mountain',-33,-27,'Crawler climb'],['Bed Top',-45,-52,'Start gate'],['Toy Chest',-63,52,'Corner'],
  ['Desk Cave',55,56,'Under the desk'],['Skate Park',-38,57,'Board and ramp'],['Bean Bag Hill',-44,6,'Soft climb'],
- ['Pit Tent',-92,31,'Drive through'],['Garage',83,96,'Ramp to the roof'],['Marble Run',18,80,'Always rolling'],['Floor Piano',74.5,-52.2,'Play with your wheels']
+ ['Pit Tent',-92,31,'Drive through'],['Garage',83,96,'Ramp to the roof'],['Marble Run',18,80,'Always rolling'],['Floor Piano',74.5,-52.2,'Play with your wheels'],
+ ...landmarks,...gamePlaces
 ]
 export function playRegion(x,z){
  return playPlaces.reduce((a,b)=>hypot(a[1]-x,a[2]-z)<hypot(b[1]-x,b[2]-z)?a:b)
@@ -330,7 +338,10 @@ export const boardRise=u=>{const end=max(0,abs(u)-board.length/2+4);return end<1
 export const boardHalf=u=>board.width/2*sqrt(max(.05,1-(max(0,abs(u)-board.length/2+4)/4.2)**2))
 const curl=(x,z)=>abs(x-board.x)<=board.length/2&&abs(z-board.z)<=boardHalf(x-board.x)?board.h+boardRise(x-board.x):-Infinity
 const leaning=(x,z)=>abs(x-board.x-board.length/2-4.5)<=4.5&&abs(z-board.z)<=2.2?max(0,board.h+.9-(x-board.x-board.length/2)*.36):-Infinity
+const lintel=(x,z)=>x>doorway.x0&&x<doorway.x1&&z>doorway.z0&&z<doorway.z1
 export const playCovers=createCovers([
+ // The wall above the doorway.
+ {x:(doorway.x0+doorway.x1)/2,z:(doorway.z0+doorway.z1)/2,reach:14,top:(x,z)=>lintel(x,z)?wallHeight:-Infinity,low:()=>doorway.high},
  {x:board.x,z:board.z,reach:14.6,top:curl,low:(x,z)=>curl(x,z)-.32},
  {x:board.x+board.length/2+4.5,z:board.z,reach:5.1,top:leaning,low:(x,z)=>leaning(x,z)-.2},
  ...thingCovers])
@@ -384,11 +395,13 @@ export function floorAt(x,z,y,head){
  if(offRoom(x,z))return wallHeight
  const entries=bins.get(cellKey(floor(x/6),floor(z/6)))
  let h=max(0,playCovers.top(x,z,y,head),byCourse[2].top(x,z,y,head))
+ if(x>hall.x0)return max(h,gameHeight(x,z))
  if(entries)for(const sample of entries)h=max(h,sample(x,z))
  return h
 }
 export function playGrip(x,z){
  if(byCourse[2].top(x,z)>0)return 1.04
+ if(x>hall.x0)return inRoad(x,z)?1.06:1
  if(deckAt(x,z)>-1)return 1.04
  if(abs(x-blanket.x)<12&&abs(z-blanket.z)<12||abs(x-bed.x)<bed.w/2&&abs(z-bed.z)<bed.d/2)return 1.14
  if(abs(x-rug.x)<rug.w/2&&abs(z-rug.z)<rug.d/2)return 1.08
@@ -469,6 +482,7 @@ export function pilot(rig,push=1){
 }
 // Atlas tint for one map cell, or null for the bare floor.
 export function chartColor(x,z){
+ if(x>doorway.x0)return x<hall.x0?[120,78,48]:byCourse[2].top(x,z)>0?[232,150,60]:gameColor(x,z)
  if(deckAt(x,z)>-1){
    if(hit.seg.boost)return [60,150,235]
    if(hit.seg.half>3.5)return hit.h>.48?[255,248,181]:[255,189,31]
