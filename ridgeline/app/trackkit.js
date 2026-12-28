@@ -1,6 +1,7 @@
 // Tools shared by the scenery of the race-only tracks: batches of shapes,
 // ribbons along the road, sawn wood, arrow boards and pennants. `layout` comes
-// from racetrack.js.
+// from racetrack.js. `steps`: how many shades of gloss plain parts keep; fewer is
+// less to draw.
 import {picture as load} from './pictures.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
@@ -10,7 +11,7 @@ import {split} from './cull.js'
 const {abs,min,max,sin,cos,hypot,PI,floor,round}=Math
 const V=T.Vector3
 export const curve=points=>new T.CatmullRomCurve3(points.map(p=>new V(...p)))
-export function trackKit(scene,layout,{seed=97,margin=1.7}={}){
+export function trackKit(scene,layout,{seed=97,margin=1.7,cell=48,steps=8}={}){
  const {path,length,bounds}=layout,n=path.length
  const rand=()=>(seed=seed*16807%2147483647)/2147483647
  function paint(w,h,draw){
@@ -67,7 +68,7 @@ export function trackKit(scene,layout,{seed=97,margin=1.7}={}){
  function gather(){
    for(const [m,parts] of [...batches])if(plain(m)||m.userData.wood){
      const wood=m.userData.wood
-     const rough=round(m.roughness*8)/8,metal=round(m.metalness*4)/4,key=[wood,rough,metal,m.side,m.flatShading].join()
+     const rough=round(m.roughness*steps)/steps,metal=round(m.metalness*4)/4,key=[wood,rough,metal,m.side,m.flatShading].join()
      let shared=paints.get(key)
      if(!shared&&wood){paints.set(key,shared=wooden(0xffffff,rough));shared.vertexColors=true;shared.userData.wood=false}
      else if(!shared)paints.set(key,shared=new T.MeshStandardMaterial({roughness:rough,metalness:metal,side:m.side,flatShading:m.flatShading,vertexColors:true}))
@@ -80,7 +81,7 @@ export function trackKit(scene,layout,{seed=97,margin=1.7}={}){
    for(const [m,parts] of batches){
      const o=new T.Mesh(mergeGeometries(parts),m)
      o.castShadow=o.receiveShadow=!m.transparent;scene.add(o)
-     if(o.geometry.attributes.position.count>3000)split(o,48)
+     if(o.geometry.attributes.position.count>3000)split(o,cell)
    }
    batches.clear()
  }
@@ -105,11 +106,11 @@ export function trackKit(scene,layout,{seed=97,margin=1.7}={}){
    g.setIndex(idx);g.computeVertexNormals()
    return g
  }
- const show=(g,m,{cast=false,order=0,cut=true}={})=>{const o=new T.Mesh(g,m);o.receiveShadow=true;o.castShadow=cast;o.renderOrder=order;scene.add(o);if(cut)split(o,56);return o}
+ const show=(g,m,{cast=false,order=0,cut=true}={})=>{const o=new T.Mesh(g,m);o.receiveShadow=true;o.castShadow=cast;o.renderOrder=order;scene.add(o);if(cut)split(o,cell+8);return o}
  // Many copies of one shape, in squares of the course for the same reason.
- function many(g,m,matrices,{colors=null,cast=true,cell=48}={}){
+ function many(g,m,matrices,{colors=null,cast=true,cell:square=cell}={}){
    const squares=new Map()
-   matrices.forEach((v,i)=>{const key=floor(v.elements[12]/cell)+','+floor(v.elements[14]/cell);squares.get(key)?.push(i)??squares.set(key,[i])})
+   matrices.forEach((v,i)=>{const key=floor(v.elements[12]/square)+','+floor(v.elements[14]/square);squares.get(key)?.push(i)??squares.set(key,[i])})
    return [...squares.values()].map(list=>{
      const mesh=new T.InstancedMesh(g,m,list.length)
      list.forEach((i,k)=>{mesh.setMatrixAt(k,matrices[i]);if(colors)mesh.setColorAt(k,colors[i])})

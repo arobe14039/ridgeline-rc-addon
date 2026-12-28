@@ -123,7 +123,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
  const app=path.join(path.dirname(fileURLToPath(import.meta.url)),'../ridgeline/app'),three=pathToFileURL(path.join(app,'node_modules/three/build/three.module.js')).href
  registerHooks({resolve:(name,context,next)=>name==='three'?{url:three,shortCircuit:true}:next(name,context)})
  const {toyShape}=await import(pathToFileURL(path.join(app,'toybox.js'))),{chest}=await import(pathToFileURL(path.join(app,'toychest.js'))),{drawnSolid}=await import(pathToFileURL(path.join(app,'playroom.js')))
- const car={most:6,differ:.3},wanted={trex:{fine:1.3,most:12,left:.1,differ:.35},triceratops:{fine:1.3,most:12,left:.1,differ:.3},taxi:car,police:car,carred:car,cargreen:car,caryellow:car,bus:car,...Object.fromEntries(chest.filter(id=>drawnSolid.has(id)).map(id=>[id,{fine:1.6,most:id==='xylophone'?26:14,left:.08,differ:.25}]))}
+ const car={most:6,differ:.3},wanted={trex:{fine:1.3,most:12,left:.1,differ:.35},triceratops:{fine:1.3,most:12,left:.1,differ:.3},taxi:car,police:car,carred:car,cargreen:car,caryellow:car,bus:car,...Object.fromEntries(chest.filter(id=>drawnSolid.has(id)&&id!=='fireengine').map(id=>[id,{fine:1.6,most:id==='xylophone'?26:14,left:.08,differ:.25}]))}
  const lines=Object.entries(wanted).map(([id,options])=>{
    const g=toyShape(id),list=fill({positions:g.attributes.position.array,index:g.index.array},options);g.computeBoundingBox();const {min:a,max:b}=g.boundingBox
    console.log(id,list.length,'discs',[a,b].map(v=>v.toArray().map(n=>n.toFixed(2)).join(' ')).join(' to '),g.index.count/3,'triangles')

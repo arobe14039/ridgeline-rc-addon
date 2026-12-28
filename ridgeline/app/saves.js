@@ -4,7 +4,7 @@
 import {events} from './trials.js'
 import {KEY as nuts,joined} from './treasure.js'
 export const MAX_SAVES=600,MAX_VALUE=4096,MAX_SAVE=600000
-const single=['driverId','rig','ridgeline.speedUnit','autoGas','rumble','raceMusic','raceBots','weather','lightning',nuts]
+const single=['driverId','rig','ridgeline.speedUnit','autoGas','edgeHelp','rumble','raceMusic','raceBots','weather','lightning',nuts]
 export const kept=key=>single.includes(key)||/^(build|diffs|race|trial|garage:old|garage:v1):[\w:-]{1,60}$/.test(key)
 const read=text=>{try{return JSON.parse(text)}catch{return null}}
 const current=run=>run?.time>0&&run.version

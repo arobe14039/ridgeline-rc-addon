@@ -31,8 +31,10 @@ const BEND=.082
 // Gearing that brings every vehicle of a cup to about the same lap time.
 // Races only, and not for Easy computer drivers, who never go flat out.
 // Measured with one good driver alone on the four race tracks.
-const EVEN={'kdx200-1987':1.03,'mg-midget-1972':1.01,'gymkhana-sti':.972,'skitter-8':.98,'clay-comet':.99,'apex-27':.955,'summit-01':1.015,'scx30-rubicon':1.012,'cragjack':1.012,'tall-order':1.005,'sportsman-570':1.005}
+const EVEN={'kdx200-1987':1.03,'mg-midget-1972':1.01,'gymkhana-sti':.972,'skitter-8':.98,'clay-comet':.99,'apex-27':.955,'scx30-rubicon':1.012,'cragjack':1.012,'tall-order':1.005,'sportsman-570':1.005}
 export const COGS=10,COG=.008
+// Each cog picked up gives a little push at once, in shares of top speed.
+const KICK=.035
 // Seconds before the start in which pressing the throttle gives a rocket start.
 export const ROCKET=[2,1.25]
 // `time` is how long to follow another car before the boost. A slip out of its wake
@@ -47,15 +49,27 @@ const TRICK=.5
 // two colors of sparks. Letting go leaps clear of anything on the road, and landing
 // gives the boost. While it winds up the car steers less.
 export const LEAP={wait:.3,charge:[1,2.2],boost:[.55,1.05],power:[.75,.9],up:[3.4,4.2],steer:.5}
+// The comeback: a tap on the drift button as the car gets over a hit, or is back on
+// the road, gives a boost. A tap up to `early` before that counts, or up to `late`
+// after it, or `placed` after a recovery. One tap a hit, so hammering the button
+// does not help. The first `blink` of a hit does not count at all.
+export const BACK={blink:.3,early:.35,late:.28,placed:.75,boost:.8,power:.95}
 // How much of its speed a car keeps when it lands on its wheels.
 const LANDING={air:.08,time:.3,keep:.95}
 const FULL=1.34
+// A light hand at the edge of the road, for players on the race tracks: where a car is
+// about to leave the road in `ahead` seconds, its line is bent back by up to `most`
+// radians a second. Whoever steers off the road in a boost means it: a short cut.
+export const EDGE={ahead:.45,room:1.1,gain:.6,most:1.2}
 
 // Strips on the road that boost every car that drives over them: distance round
 // the lap and place across the road, clear of jumps and sharp bends.
 const strips=[[[116,0],[284,0],[344,0]],[[78,0],[180,1.6],[374,0]],[[42,0],[285,0],[545,0],[745,0],[900,0],[1045,0],[1300,0]],null,[[14,0],[148,1.6],[240,0]]]
 export const PAD={wide:1.5,long:1.7}
-export const pads=tracks.map((track,course)=>(track?.pads??strips[course])?.map(([d,side])=>({...roadSpot(track,d,side),d,flat:course!==2})))
+// What lies on the second roads of a track: `list` of a cut in its layout, as
+// [distance from its start, place across].
+const branching=(track,list,make)=>(track?.layout?.cuts??[]).flatMap(cut=>(cut[list]??[]).map(([s,side])=>{const {x,z,turn}=track.layout.besideCut(cut.index,s,side);return make({x,z,a:turn},s)}))
+export const pads=tracks.map((track,course)=>(track?.pads??strips[course])?.map(([d,side])=>({...roadSpot(track,d,side),d,flat:course!==2})).concat(branching(track,'pads',(p,s)=>({...p,s,flat:true}))))
 
 // The stick that gives a slide this bend, positive into it.
 export function stickFor(bend){
@@ -66,7 +80,7 @@ export function stickFor(bend){
 export function createKart({random=Math.random,even=true}={}){
  const par=sim=>even?EVEN[sim.model.id]??1:1
  let course=-1,bot=false
- let drift=null,left=0,strength=0,span=1,held=false,hop=0,air=0,trick=0,jumped=false,draft=0,wake=0,flipped=0,start=null,stall=0,snap=0,still=0,room=0,falls=0,tall=0,stunt=1,wish=0,settle=0,zest=1,fuel=false,wound=0,leap=0,armed=false
+ let drift=null,left=0,strength=0,span=1,held=false,hop=0,air=0,trick=0,jumped=false,draft=0,wake=0,flipped=0,start=null,stall=0,snap=0,still=0,room=0,falls=0,tall=0,stunt=1,wish=0,settle=0,zest=1,fuel=false,wound=0,leap=0,armed=false,had=0,hurt=0,tapped=null,chance=0
  // The speed it flies with, and for how long after the landing it still counts.
  const flight={x:0,z:0,left:0}
  let news=[],pad=-1
@@ -77,11 +91,16 @@ export function createKart({random=Math.random,even=true}={}){
    left=span=seconds;strength=power;say('boost',why,seconds)
  }
  const coil=()=>LEAP.charge.filter(t=>wound>=t).length
- function clear(){drift=null;wound=leap=0;armed=false;left=strength=hop=air=trick=draft=wake=flipped=stall=snap=still=room=falls=tall=settle=0;held=jumped=false;pad=-1;news=[];flight.left=0}
+ function clear(){drift=null;hurt=chance=0;tapped=null;wound=leap=0;armed=false;left=strength=hop=air=trick=draft=wake=flipped=stall=snap=still=room=falls=tall=settle=0;held=jumped=false;pad=-1;news=[];flight.left=0}
+ function comeback(){chance=0;boost(BACK.boost,BACK.power,'back')}
  return {
    // Which track, and whether a computer drives.
    set(next,computer=false){if(next!==course)clear();course=next;bot=computer},
-   clear,boost,cogs:0,catchup:0,
+   clear,boost,
+   // Set back on the road after a recovery.
+   placed(){chance=BACK.placed},
+   get chance(){return chance>0},get hurting(){return hurt>0},
+   cogs:0,catchup:0,edge:true,
    // Computer drivers never boost past what the next bend allows.
    cap:Infinity,
    // What others need to see: spark color, whether it is boosting, and
@@ -118,7 +137,22 @@ export function createKart({random=Math.random,even=true}={}){
      held=button
      const pace=hypot(sim.v.x,sim.v.z),top=sim.model.drive.high,grounded=sim.wheels.some(w=>w.load>0)
      wish=clamp(c.steering||0,-1,1)
-     if(lost){drift=null;hop=wound=leap=0;armed=false;return {...c,brake:false}}
+     if(lost){
+       if(!hurt)tapped=null
+       hurt+=STEP;chance=0
+       if(press&&hurt>BACK.blink)tapped??=hurt
+       drift=null;hop=wound=leap=0;armed=false;return {...c,brake:false}
+     }
+     if(hurt){
+       if(tapped===null)chance=BACK.late
+       else if(hurt-tapped<=BACK.early)comeback()
+       else say('missed')
+       hurt=0
+     }else if(chance>0){
+       // The tap for a comeback is no hop.
+       if(press){comeback();return {...c,brake:false}}
+       if((chance-=STEP)<=0)say('missed')
+     }
      if(press){
        if(this.airborne&&!grounded){if(!jumped){jumped=true;trick=TRICK
          // The stick picks the stunt: a roll to that side. Without it, a flip or a spin.
@@ -222,6 +256,9 @@ export function createKart({random=Math.random,even=true}={}){
        if(lost||stall||(c.gas??1)<0||up.y<.6)flight.left=0
        else if(now>2&&now<want&&height(p.x+v.x/now,p.z+v.z/now,p.y)-height(p.x,p.z,p.y)<.6){const k=1+(want/now-1)*min(1,25*dt);v.x*=k;v.z*=k}
      }
+     // ---- A cog picked up
+     if(this.cogs>had&&!lost&&grounded&&pace>3&&pace<top*1.3){const k=1+KICK*top/pace;v.x*=k;v.z*=k}
+     had=this.cogs
      // ---- Boost pads
      const list=pads[course]
      let on=-1
@@ -243,10 +280,29 @@ export function createKart({random=Math.random,even=true}={}){
      if(!wake)draft=max(0,draft-dt/DRAFT.fade)
      else if(towed&&!left)draft=min(1,draft+dt/DRAFT.time)
      if(draft===1){draft=wake=0;boost(1.5,.95,'draft')}
+     // ---- The edge of the road
+     const layout=tracks[course]?.layout
+     if(this.edge&&!bot&&!lost&&layout&&(grounded||drift)&&pace>top*.35){
+       const here=layout.near(p.x,p.z)
+       if(here){
+         const road=here.p.cut===undefined?layout:layout.cuts[here.p.cut],{path,length}=road,n=path.length,{ahead,room:spare,gain,most}=EDGE,to=here.p.i+Math.round(pace*ahead*n/length)
+         const q1=path[road===layout?to%n:min(n-1,to)],turned=omega.y*ahead/2,s=sin(turned),k=cos(turned)
+         const x=p.x+(v.x*k+v.z*s)*ahead-q1.x,z=p.z+(v.z*k-v.x*s)*ahead-q1.z
+         const off=z*q1.dx-x*q1.dz,over=abs(off)-(q1.half-spare),side=sign(off)
+         // Nor where a second road leaves or joins, for whoever steers into it.
+         const goes=over>0&&layout.cuts?.length&&(road!==layout&&to>=n||wish*side<-.1&&layout.open(q1,side))
+         if(over>0&&!goes&&!((left||fuel)&&wish*side<-.3)){
+           const by=side*min(most,over*gain)*dt,a=sin(by),b=cos(by),vx=v.x,vz=v.z
+           v.x=vx*b+vz*a;v.z=vz*b-vx*a;q.premultiply(turn.setFromAxisAngle(UP,by))
+         }
+       }
+     }
      // ---- Sugar beside the road
-     if(grounded&&!left&&!fuel&&!bike&&tracks[course]?.layout?.rough(p.x,p.z)){
-       const most=top*.6
-       if(pace>most){const k=exp(-2.6*dt);v.x*=k;v.z*=k}
+     const rough=grounded&&!left&&!fuel&&tracks[course]?.layout?.rough(p.x,p.z)
+     if(rough&&(!bike||rough===2)){
+       // Deep all the way on a second road, so that only a boost makes it quicker.
+       const deep=rough===2,most=top*(deep?.28:.6)
+       if(pace>most){const k=exp(-(deep?4.5:2.6)*dt);v.x*=k;v.z*=k}
      }
      // ---- Lying on its belly, in mud or on a ridge, with little weight on the wheels
      if(!lost&&(c.gas??1)>.3&&pace<top*.45&&up.y>.6&&sim.wheels.reduce((n,w)=>n+w.load,0)<7&&p.y-height(p.x,p.z,p.y)<model.radius+model.droop-.06)v.addScaledVector(nose,22*dt)

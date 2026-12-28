@@ -44,3 +44,28 @@ test('truck landing from above rests on another rig and drops after it leaves',a
  for(let i=0;i<400;i++)a.step(0,0,true,false)
  assert.ok(a.p.y<1)
 })
+// ---- In races
+const {Vector3}=await import('../ridgeline/app/node_modules/three/build/three.module.js')
+const steps=(a,b,n,each=()=>{})=>{let touching=0;for(let i=0;i<n;i++){each(i);for(const r of [a,b])r.p.addScaledVector(r.v,1/180);if(collideRigs(a,b,1,true))touching++}return touching}
+test('karts side by side bump once and part, and keep their speed',()=>{
+ const a=rig(),b=rig();b.p.x=1.9
+ for(const r of [a,b])r.v.set(0,0,-15);a.v.x=1.5
+ const n=steps(a,b,180)
+ assert.ok(n>0&&n<40,n+' steps together')
+ assert.ok(b.v.x-a.v.x>=2,'they part')
+ for(const r of [a,b])assert.ok(Math.abs(r.v.z+15)<.2&&Math.abs(r.omega.y)<1)
+})
+test('two drivers who steer into each other do not stick together',()=>{
+ const a=rig(),b=rig();b.p.x=1.9
+ for(const r of [a,b])r.v.set(0,0,-15)
+ // The tires take sideways speed away and each driver pulls towards the other.
+ const n=steps(a,b,540,()=>{for(const [r,s] of [[a,1],[b,-1]])r.v.x+=(s*1.2-r.v.x)*5/180})
+ assert.ok(n<300,n+' of 540 steps together')
+})
+test('a late report that puts one kart inside another is taken back over some steps',()=>{
+ const a=rig(),b=rig();b.p.x=1.2;const x=a.p.x
+ let most=0,last=x
+ steps(a,b,40,()=>{most=Math.max(most,Math.abs(a.p.x-last));last=a.p.x})
+ assert.ok(most<.05,'a jump of '+most);assert.ok(b.p.x-a.p.x>1.8,'apart after all')
+ assert.ok(new Vector3().subVectors(a.v,b.v).length()<8)
+})

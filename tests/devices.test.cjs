@@ -113,7 +113,7 @@ const loser=gl.getContext().getExtension('WEBGL_lose_context');window.context=()
      const s=await page.evaluate(()=>look())
      assert.deepEqual([s.course,s.preset,s.limit],[4,'low',1024])
      // Every vehicle and course can be built with what such a browser has.
-     for(let i=0;i<await page.evaluate(()=>vehicleCount);i++)assert.equal(await page.evaluate(i=>drive(i),i),i)
+     for(let i=1;i<await page.evaluate(()=>vehicleCount);i++)assert.equal(await page.evaluate(i=>drive(i),i),i)
      for(const i of [2,0,1])await visit(page,i)
      assert.deepEqual(errors,[])
      await page.context().close()

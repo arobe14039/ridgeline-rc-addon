@@ -234,7 +234,7 @@ export function createAccount(guest,picture){
    get offered(){return !guest&&state.accounts},get joinable(){return state.signups},join:()=>visit(state.mail?'signin':'signup'),
    locked:(kind,index)=>state.locked.includes(keyOf(kind,index)),
    hidden:(kind,index)=>state.hidden.includes(keyOf(kind,index)),
-   barred(kind,index){return this.locked(kind,index)||this.hidden(kind,index)},
+   barred(kind,index){return !!itemOf(keyOf(kind,index))?.retired||this.locked(kind,index)||this.hidden(kind,index)},
    // Whether this player has a shop: something is for sale, or was bought there.
    get shop(){return !guest&&!!state.store&&state.store.packs.length>0},
    // A way into the shop from a list, naming what is not in it yet.
