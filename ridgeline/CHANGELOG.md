@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.236.0
+
+**The Playroom's toy car track: walls that work from both sides, and gates**
+
+- The side walls now stop low cars from the outside just as they do from the inside, so nobody drives in by accident and gets stuck.
+- Twelve gates let you on and off. Look for the blue ramps with yellow arrows between posts with flags.
+- Trucks still climb over the walls, and there is still room to drive under the raised parts.
+
 ## 1.235.0
 
 - Things that move when you hit them now have the solid shape you see, in the Playroom and the Backyard. The spinosaurus, shark, gloves, tape measure, trowels, clamp, branches, toy bus, crayons, checkers pieces and more used to be simple boxes, up to 1.7 units too large or too small.
