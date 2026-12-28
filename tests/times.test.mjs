@@ -119,3 +119,27 @@ test('times saved before sharing are sent once, then again to a new server',asyn
  assert.deepEqual(rows(server),[['Annie',50]])
  assert.equal(client.board(1)[0].mine,true)
 })
+
+test('a time on a changed layout is sent, though a faster one on the old layout went before, and the finish knows where it went',async t=>{
+ const store=new Map(),box={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)}
+ const server=createTimes(null),original=globalThis.fetch;t.after(()=>globalThis.fetch=original)
+ let mood='well'
+ globalThis.fetch=async(url,{body}={})=>{
+   if(!body)return {ok:true,json:async()=>({...server.list(1),closed:mood==='closed'})}
+   if(mood==='away')throw Error('away')
+   const data=JSON.parse(body),good=mood!=='strict'&&(url==='/times'?server.submit(data):server.rename(data.player,data.name))!==null
+   return {ok:good,status:good?204:400}
+ }
+ // What browsers hold from before: a faster time sent for this trial, no word of the layout.
+ store.set('timesSent',JSON.stringify({store:server.list(1).store,name:'Ann',times:{1:20}}))
+ const client=createClient({driver:{prefix:'',player:player(1),name:'Ann'},vehicles:['apex-27','summit-01'],changed(){},store:box})
+ const drive=(time,vehicle='apex-27')=>{const {splits}=run(1,'Ann',time);return client.finish(1,{time,splits,build:[],vehicle,rows:null})}
+ assert.equal(await drive(60),'later','no word from the server yet')
+ await client.load(1);await new Promise(r=>setTimeout(r,20));assert.deepEqual(rows(server),[['Ann',60]])
+ assert.equal(await drive(50),'shared');assert.deepEqual(rows(server),[['Ann',50]])
+ assert.equal(await drive(55,'summit-01'),'slower')
+ mood='away';assert.equal(await drive(45),'later')
+ mood='strict';assert.equal(await drive(44),'refused')
+ mood='well';assert.equal(await drive(43),'shared');assert.deepEqual(rows(server),[['Ann',43]])
+ mood='closed';await client.load(1);assert.equal(await drive(40),'device')
+})

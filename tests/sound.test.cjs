@@ -33,7 +33,7 @@ const {writeFileSync}=require('node:fs')
    const peak=part=>part.reduce((v,x)=>Math.max(v,Math.abs(x)),0)
    if(!(peak(samples)>.005&&peak(samples)<.15&&peak(samples.slice(70000))<.00001))
      throw Error('Home music must be quiet, audible and fade to silence on exit')
-   window.render=async({vehicle=0,seconds=3,at='wood',script,mute,quiet=false})=>{
+   window.render=async({vehicle=0,seconds=3,at='wood',script,mute,quiet=false,items=false})=>{
      sameLuck()
      const ctx=new OfflineAudioContext(2,seconds*44100,44100),mixer=engine(ctx,load,{quiet})
      const [course,x,z]=Array.isArray(at)?at:spots[at],model=vehicles[vehicle].body==='heli'||vehicles[vehicle].body==='plane'?vehicles[vehicle]:tune(vehicles[vehicle])
@@ -41,7 +41,9 @@ const {writeFileSync}=require('node:fs')
        wheels:[0,1,2,3].map(()=>({load:2.45,slip:0,length:.2}))}
      mixer.volume(mute?0:.85);mixer.visit(course)
      // visit starts the course ambience decode. Give it the same head start as vehicle loops.
-     await new Promise(r=>setTimeout(r,900))
+     // The race items are one long file, so it takes longer to read.
+     if(items)mixer.item('tick',0)
+     await new Promise(r=>setTimeout(r,items?5000:900))
      const step=1024/44100
      for(let t=step;t<seconds;t+=step)ctx.suspend(t).then(()=>{
        const state={course,low:false,dt:step,impact:0,hit:0,...eval('('+script+')')(sim,t,mixer)}
@@ -137,7 +139,7 @@ const {writeFileSync}=require('node:fs')
  const still=await render('no-piano',{at:'carpet',seconds:4,script:()=>{}})
  assert.ok(key.all.peak>still.all.peak*1.5&&key.all.peak<.7&&key.late.rms<still.late.rms*1.4,'piano keys ring and die away '+[key,still].map(r=>[r.all.peak,r.late.rms].map(v=>v.toFixed(3))))
  // Bubble wrap: separate pops, each over at once, not one long rattle.
- const popped=await render('bubble-wrap',{at:'carpet',seconds:5,script:(s,t,m)=>{const n=Math.floor(t/.3);if(t<4&&n!==s.n){s.n=n;m.item('bubble',.45,0,1)}}})
+ const popped=await render('bubble-wrap',{at:'carpet',seconds:5,items:true,script:(s,t,m)=>{const n=Math.floor(t/.3);if(t<4&&n!==s.n){s.n=n;m.item('bubble',.45,0,1)}}})
  assert.ok(popped.all.peak>still.all.peak*2&&popped.all.peak<.7&&popped.late.rms<still.late.rms*1.4,'bubbles pop and are gone '+[popped,still].map(r=>[r.all.peak,r.late.rms].map(v=>v.toFixed(4))))
  const hurt=await render('bad-numbers',{script:(s,t)=>{const bad=t>.8&&t<1.2;s.throttle=.8;s.drive=bad?NaN:6;s.v.z=bad?Infinity:-6;s.wheels.forEach(w=>w.slip=bad?NaN:.1);return {impact:bad?NaN:0,hit:bad?NaN:0}}})
  assert.ok(hurt.late.rms>.02,'sound survives bad numbers')

@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.168.0
+## 1.169.0
 
 **Fallen trees and the campfire on Red Rock Pass are really there.**
 
@@ -8,6 +8,27 @@
 - Fallen trees lie flat along the sand, a little smaller than before.
 - The sand round the campfire is level, so the ring of stones, the logs, the barrel and the rest of the camp stand on the ground.
 - Crates, barrels, cans and trees on uneven sand all over the course now go down to the ground on every side.
+
+## 1.168.1
+
+- **Fixed: best times that never reached the leaderboard.** After a track or trial changed its layout, a new time was only sent if it was faster than your best on the old layout. Now every best time on the current layout is sent, and times still stored in your browser follow when you next open the game.
+- The medal at the end of an offroad trial now says **Time saved**, or tells you why it could not be saved.
+
+## 1.168.0
+
+**Race sounds recorded from real things.**
+
+- Bubble wrap pops are now real bubble wrap: twelve different single pops.
+- All the race item sounds are new, cut from free recordings of real things: a door stop for the spring, a firework for the rocket, a bicycle horn for warnings and more. Only the winning trumpets were played on a computer.
+- The robot vacuum and the clockwork mouse use recordings of a vacuum cleaner and a wind-up toy.
+- Vehicles and sliding tires sound the same as before.
+
+## 1.167.1
+
+- **Offroad trials now save your time with every motor.** With a Modified or Insane motor you got a medal, but the time was thrown away. Race laps and ring runs with those two motors are still just for fun.
+- If the game updates while you play trials, the page now picks the update up between two runs. Before, it could time a run on a layout that the server no longer had, and that time was lost.
+- When a trial's layout has changed since your last run, it says so and shows your old best time, instead of "no best yet".
+- An older time from your account can no longer replace a newer one on your device.
 
 ## 1.167.0
 

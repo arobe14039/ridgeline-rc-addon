@@ -256,6 +256,13 @@ export function loadBest(store,prefix,id,vehicle){
    return {time:saved.time,faults:saved.faults??0,splits:saved.splits,build:saved.build,rows:rows?.length>1?rows:null}
  }catch{return null}
 }
+// The time of a run on a layout that has changed since, or null.
+export function outdated(store,prefix,id,vehicle){
+ try{
+   const saved=JSON.parse(store.getItem(key(prefix,id,vehicle)))
+   return saved.time>0&&saved.version!==find(id).version?saved.time:null
+ }catch{return null}
+}
 // The quickest saved run of an event across vehicles and split-screen seats.
 export function loadFastest(store,id,vehicles,prefixes=['','p2:']){
  let fastest=null

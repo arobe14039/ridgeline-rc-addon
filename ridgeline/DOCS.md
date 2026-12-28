@@ -500,6 +500,7 @@ Drive through the pairs of posts in order. Each pair is a checkpoint, and the ne
 - Stamps, bobbing blocks and spring boards never stop. They start from the same place after every fault, so you can learn the rhythm.
 - The rope bridge on Broken Trestle and the trampolines on Shelf Life move under you. Keep a steady pace and steer gently.
 - Yellow arrows and blue tape mark the way in the Kitchen and the Backyard.
+- The medal at the finish says **Time saved** once your time is on the leaderboard, or why it is not.
 - During a run, the bar under the clock shows the best medal you can still earn and the seconds left for it. A fault takes 5 seconds off it, and Platinum with it.
 - **Drive** in the menu shows your medals in all twelve trials for the vehicle you are in.
 - At the finish a card shows your medal and what the next one takes. Press **X** on the keyboard or controller, or tap the button, to go straight to the next trial on that map you have no Gold in. D-pad left still retries.
@@ -515,7 +516,7 @@ Select a ground vehicle in the game menu, then open **Garage** with the toolbar,
 - **Color**: nine paints. The Gymkhana Subaru keeps its livery, so it has no color reel.
 - **Wheels**: the race wheels, and here they also drive differently. Some grip more, others roll faster and slide more. Sand paddles stand taller.
 - **Body**: complete kits, shown on your vehicle. They are looks only, except that **Rescue** on a truck adds weight and pulls harder with the winch (68 instead of 46 N) and on tows.
-- **Motor**: Factory, Torque, Brushless, Modified and Insane. Insane reaches 2.6 times the factory speed in the trucks and the Sportsman, and 1.9 times in the cars and the KDX200. Trials and laps with Modified or Insane are timed but not saved, so best times stay fair.
+- **Motor**: Factory, Torque, Brushless, Modified and Insane. Insane reaches 2.6 times the factory speed in the trucks and the Sportsman, and 1.9 times in the cars and the KDX200. Race laps and ring runs with Modified or Insane are timed but not saved, so best times stay fair. Offroad trials save your time with any motor.
 - **Setup**: one pick for the ride height, springs, gearing and controls together. Trucks have All-round, Climber, Low and Jumper. Cars have All-round, Low, Sharp and Dirt. The KDX200 has All-round, Low and Jumper.
 
 The line beside the name says what a pick does, and the three bars compare the whole build with the factory vehicle. Swipe a reel, tap its arrows, use the mouse wheel, or use the arrow keys or D-pad. Drag the vehicle or use the right stick to look around it. **Drive** (A or Enter) keeps the build and settles the vehicle on nearby stable ground. **Reset** (Y or R) returns to factory parts. **Cancel** (B or Esc) leaves everything as it was. Each vehicle remembers its last build on this device, separately for each split-screen player.
@@ -586,9 +587,9 @@ Sound starts after a click, tap or key press. Browsers do not count controller b
 - The helicopter has blade slap and gear whine. The plane has propeller snarl and wind that build with speed.
 - Each course has a quiet background, and indoor courses echo a little.
 
-Sliding tires, bubble wrap and some race item sounds were made with [ElevenLabs](https://elevenlabs.io), on its free plan: they are not for commercial use. The [list](../tools/eleven-sounds.json) has the words each one was made from.
+The sound of sliding tires was made with [ElevenLabs](https://elevenlabs.io), on its free plan: it is not for commercial use. The [note](../tools/eleven-sounds.json) has the words it was made from.
 
-The other race item sounds, the item effects and the race music are made for this game, without downloads. `tools/item-cards.cjs` renders the pictures of the items and `tools/build-item-sounds.py` makes their sounds.
+Bubble wrap and the race items are public domain (CC0) recordings of real things. The [source list](../tools/item-recordings.json) names each one from Freesound with its author and page. The item effects and the race music are made for this game, without downloads. `tools/item-cards.cjs` renders the pictures of the items and `tools/build-item-sounds.py` makes their sounds.
 
 The recordings are public domain (CC0), by [Kenney](https://kenney.nl) and authors on OpenGameArt and Freesound. Electric motor, gear, steering and aircraft loops use seven [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) recordings. The [source list](../tools/rc-recordings.json) includes authors, original pages, download links and SHA-256 checksums. `tools/build-rc-audio.py` filters, blends and loops those recordings. `tools/build-sounds.py` makes the combustion engines, tire rumble, impacts and ambience.
 
