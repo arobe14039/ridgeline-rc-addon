@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.204.0
+## 1.205.0
 
 **Red Rock Canyon Run comes to life.**
 
@@ -9,6 +9,15 @@
 - An ore train crosses the road at a level crossing with flashing lights. Wait, or squeeze past before it.
 - The last bend runs through a narrow slot canyon of swirling red rock before you burst out into town.
 - Ore tubs ride on a cable over the mine road, and the falls and the trains can be heard as you come near.
+
+## 1.204.0
+
+**New loading screens.**
+
+- Every map and race track has a new action picture on its loading screen, taken in the game as it looks now: jumps, drifts, mud and a loop.
+- Upright phones get their own tall picture, so the vehicles are no longer cut off.
+- The first start shows Cragjack 4, Apex 27 and Skitter 8.
+- Only vehicles designed for Ridgeline RC are in the pictures.
 
 ## 1.203.0
 
