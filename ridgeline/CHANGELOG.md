@@ -9,6 +9,7 @@
 - The little houses on the rug have proper roofs of overlapping boards, with a ridge and a chimney, and you can land on them.
 - Crayons have a paper sleeve and a worn tip.
 - The bear on the bed, the headboard, the marble run and the board of the floor piano now stop you exactly where you see them.
+- The open slot behind the drawers in the corner of the room is closed, and knobs, jars and plant pots are properly round.
 
 ## 1.195.0
 
