@@ -7,14 +7,16 @@ const kinds={
  s3tc:[[2,T.RGB_S3TC_DXT1_Format],[3,T.RGBA_S3TC_DXT5_Format]],
  etc:[[0,T.RGB_ETC2_Format],[1,T.RGBA_ETC2_EAC_Format]]
 }
-let kind=null,compact=false,limit=2048
+let kind=null,compact=false,limit=2048,lean=false
 // Which compression this graphics chip has. Colors need the sRGB half of S3TC.
 export function supportPacked(gl){
  const has=name=>gl.extensions.has(name)
  kind=has('WEBGL_compressed_texture_s3tc')&&has('WEBGL_compressed_texture_s3tc_srgb')?'s3tc':has('WEBGL_compressed_texture_etc')?'etc':null
 }
 // For courses built from now on. `largest` is the longest side of a picture.
-export function usePacked(on,largest){compact=on&&!!kind;limit=largest}
+export function usePacked(on,largest){compact=on&&!!kind;limit=largest;lean=on}
+// Low and Medium: pictures that a course paints itself should be smaller there.
+export const isLean=()=>lean
 const copyOf=file=>'packed/'+file.replace(/\.\w+$/,'.ktx2')
 export const isPacked=file=>compact&&!!globalThis.boot?.url(copyOf(file))
 
