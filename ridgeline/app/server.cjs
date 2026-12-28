@@ -146,7 +146,15 @@ function shownTimes(course){
  return list
 }
 const newTimes=()=>{for(const s of hub.clients)if(s.readyState===1)s.send('{"times":true}')}
+// Nothing that one visitor sends may stop the game for the others.
 const server=require('http').createServer((req,res)=>{
+ try{answer(req,res)}
+ catch(e){
+   console.error('A page could not be served',e)
+   if(res.headersSent)res.destroy();else res.writeHead(500).end()
+ }
+})
+function answer(req,res){
  const path=req.url.split('?')[0]
  res.setHeader('Cache-Control','no-store')
  if(path==='/'||path==='/index.html'){
@@ -179,7 +187,7 @@ const server=require('http').createServer((req,res)=>{
  if(!data)return res.writeHead(404).end()
  if(versioned||immutable.has(req.url))res.setHeader('Cache-Control','public, max-age=31536000, immutable')
  send(req,res,data,{'Content-Type':path.endsWith('.js')?'text/javascript':path.endsWith('.jpg')?'image/jpeg':path.endsWith('.webp')?'image/webp':/\.(bin|ktx2)$/.test(path)?'application/octet-stream':path.endsWith('.wasm')?'application/wasm':path.endsWith('.mp3')?'audio/mpeg':path.endsWith('.txt')?'text/plain':'font/woff2'})
-})
+}
 const {sharedRoom,updateTruck}=require('./room.js')
 const {createRoom,listLobbies,newCode,codeOf,findRoom}=require('./lobby.cjs')
 const {createRace}=require('./raceroom.js')
@@ -237,7 +245,10 @@ function shut(key,room){
  room.race?.close();room.shared?.reset(true);rooms.delete(key)
 }
 hub.on('connection',(s,r)=>{
- const params=new URL(r.url,'http://local').searchParams
+ // First of all: junk from a connection that is turned away counts too.
+ s.on('error',()=>s.terminate())
+ // Not new URL: that throws on an address no browser would send.
+ const params=new URLSearchParams(r.url.split('?').slice(1).join('?'))
  const key=params.get('room')||'public'
  accounts.greet(s,r)
  // The same browser again: its old connection is dead, or soon will be.
@@ -286,7 +297,6 @@ hub.on('connection',(s,r)=>{
    else if(!s.away&&code!==LEFT&&room.race&&['load','count','race','results'].includes(room.race.phase)){clearTimeout(room.idle);room.idle=setTimeout(()=>{if(!room.drivers.size)shut(key,room)},KEEP)}
    else if(!s.away)shut(key,room)
  })
- s.on('error',()=>s.terminate())
  s.on('message',data=>{
    try{
      const packet=JSON.parse(data)
@@ -320,16 +330,23 @@ const profile=process.env.RC_PROFILE==='1'
 let cpu=process.cpuUsage(),start=performance.now(),samples=[],worldMs=0
 setInterval(()=>{
  const begin=profile?performance.now():0
- for(const {drivers,shared,race} of rooms.values()){
-   const news=race?.tick(),things=race?.things()
-   if(news){const text=JSON.stringify({race:news});for(const s of drivers)if(s.readyState===1)s.send(text)}
-   if(things){const text=JSON.stringify({items:things});for(const s of drivers)if(s.readyState===1)s.send(text)}
-   const stepStart=profile?performance.now():0
-   shared.advance(1/30)
-   if(profile)worldMs+=performance.now()-stepStart
-   shared.broadcast()
-   const states=JSON.stringify([...drivers,...race?.cars??[]].map(s=>s.state).filter(Boolean))
-   for(const s of drivers)if(s.readyState===1&&!s.bufferedAmount)s.send(states)
+ for(const room of rooms.values()){
+   const {drivers,shared,race}=room
+   try{
+     const news=race?.tick(),things=race?.things()
+     if(news){const text=JSON.stringify({race:news});for(const s of drivers)if(s.readyState===1)s.send(text)}
+     if(things){const text=JSON.stringify({items:things});for(const s of drivers)if(s.readyState===1)s.send(text)}
+     const stepStart=profile?performance.now():0
+     shared.advance(1/30)
+     if(profile)worldMs+=performance.now()-stepStart
+     shared.broadcast()
+     const states=JSON.stringify([...drivers,...race?.cars??[]].map(s=>s.state).filter(Boolean))
+     for(const s of drivers)if(s.readyState===1&&!s.bufferedAmount)s.send(states)
+   }catch(e){
+     // One room in trouble must not stop the others.
+     if(!room.failed)console.error('A room could not be updated',e)
+     room.failed=true
+   }
  }
  if(profile){
    samples.push(performance.now()-begin)
