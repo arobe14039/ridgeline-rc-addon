@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.162.0
+
+**The Backyard draws less for the same picture.**
+
+- Shadows in the Backyard use a coarser version of the ground, which saves about 150,000 triangles in every frame. You can't see a difference.
+- In the Rockery, the game tells you which gate you missed.
+
 ## 1.161.0
 
 **Lighter races in a close pack.**
