@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.205.0
+
+**Toybox Grand Prix comes alive**
+
+- The last stretch is now a giant piano. Every key lights up and plays when a car drives over it, and driven at race pace it is a tune.
+- A wooden toy train crosses the road after the piano, out of one tunnel and into another. Lamps flash and a bell rings before it comes. Wait, go round it, or lose a moment.
+- The cardboard fort is a space fort: glowing stars, planets on strings and a rocket that circles the ring tower.
+- The jump off the bed is higher and longer, with time for a stunt, and party poppers go off when somebody takes it. The boxes and boosts after it moved clear of the landing.
+- Balloons fly up at the start, and there are chalk drawings on the floorboards.
+
 ## 1.204.0
 
 **New loading screens.**
