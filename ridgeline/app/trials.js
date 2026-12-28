@@ -109,6 +109,13 @@ export function crossing(gate,a,b){
 
 // Marker posts at each end of a gate.
 export const posts=({x,z,dx,dz,half})=>[-1,1].map(s=>[x-dz*half*s,z+dx*half*s])
+// Where a driver goes on after a fault past gate i. A little behind the flags,
+// so that long vehicles don't stand with their front wheels in what comes next.
+const BACK=.8
+export function restart(event,i){
+ const {x,z,y,dx,dz}=event.gates[i],back=i?BACK:0
+ return {x:x-dx*back,z:z-dz*back,y,a:Math.atan2(-dx,-dz)}
+}
 // Watches a driver between two checkpoints of an offroad trial. A fault is
 // lying on the roof or a side, dropping off the course, or wandering away.
 const LOW=1.3,AWAY=2.6
