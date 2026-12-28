@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.211.0
+## 1.212.0
 
 **Backyard Supercross comes to life**
 
@@ -10,6 +10,14 @@
 - The Whoops now run under a giant picnic table laid for supper, and washing flutters over the climb to the Mound.
 - A treehouse with lit windows looks out over the whole yard, with a duck riding a zip line. A bubble machine blows soap bubbles over the start.
 - The track is no heavier to draw than it was before.
+
+## 1.211.0
+
+**Red Rock Canyon Run, round 2.**
+
+- An iron bucket full of ore swings over the High Trestle. Time it, or go round it.
+- Iron gratings in the deck show the gorge and the white water far below.
+- A giant cactus sheriff waves the checkered flag at the end of Main Street and lifts his hat when you come by.
 
 ## 1.210.0
 
