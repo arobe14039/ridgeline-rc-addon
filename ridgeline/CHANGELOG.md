@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.114.0
+## 1.115.0
 
 **Lighter scenery on phones, tablets and laptops.**
 
@@ -8,6 +8,8 @@
 - Ground far away is drawn with fewer triangles. The Backyard draws about half as much on Medium, and Red Rock Pass about a quarter less.
 - Both look the same as before. High and Ultra keep the original pictures.
 - The first lightning strike on Red Rock Pass no longer loads during the drive.
+
+## 1.114.0
 
 **Wash day in the Backyard.**
 
