@@ -142,7 +142,8 @@ export class Motorbike extends Crawler{
      if(!load){w.shear.set(0,0,0);continue}
      contact.addScaledVector(n,load);floor.addScaledVector(n,load)
      forward.projectOnPlane(n).normalize()
-     const side=new V().crossVectors(forward,n)
+     const side=new V().crossVectors(forward,n),run=base.flow?.(X,Z,p.y)
+     if(run){vel.x-=run[0];vel.z-=run[1]}
      const speed=vel.dot(forward),lateral=vel.dot(side),slip=speed-w.speed
      w.slip=hypot(slip,lateral)
      w.shear.projectOnPlane(n).addScaledVector(forward,slip*dt).addScaledVector(side,lateral*dt).multiplyScalar(1/(1+abs(w.speed)*dt/.3))
