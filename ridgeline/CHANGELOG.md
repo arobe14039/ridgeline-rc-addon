@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.256.1
+
+- Repairs an automatic check of the game's lobbies. Nothing changes while you play.
+
 ## 1.256.0
 
 **Races: Medium computer drivers no longer crawl round long bends.**
