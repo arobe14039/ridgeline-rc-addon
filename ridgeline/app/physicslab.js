@@ -55,6 +55,24 @@ export const hallGrip=(x,z)=>patches.find(s=>x>=s.min[0]&&x<=s.max[0]&&z>=s.min[
 // Upright posts [x, z, r, foot, top].
 export const hallPosts=part('post').map(({center:[x,y,z],radius,height})=>[x,z,radius,y-height/2,y+height/2])
 export const crashWalls=part('wall').map(({center:[x,y,z],size:[w,h,d]})=>({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,top:y+h/2}))
+// The sheer sides of the high ramps, as strips just inside them. Wheels would run up
+// such a side as if it were a steep hill. Each piece ends below the lowest ground
+// that a vehicle over it can stand on, so nobody on the ramp ever feels it.
+const FACE=.5,PIECE=2,NOSE=1.9,SIDE=1.4
+const lowest=(x0,x1,z0,z1)=>{let h=Infinity;for(let i=0;i<=4;i++)for(let j=0;j<=8;j++)h=min(h,hallHeight(x0+(x1-x0)*i/4,z0+(z1-z0)*j/8,-Infinity,0));return h}
+export const sideWalls=data.solids.filter(s=>/^(grade|side|drop|quarter)/.test(s.id)).flatMap(s=>{
+ const at=k=>s.vertices.map(v=>v[k]),x0=min(...at(0)),x1=max(...at(0)),z0=min(...at(2)),z1=max(...at(2)),list=[]
+ for(let z=z0;z<z1-.01;z+=PIECE)for(const [a,b,u,v] of [[x0,x0+FACE,x0+.02,x0+SIDE],[x1-FACE,x1,x1-SIDE,x1-.02]]){
+   const end=min(z1,z+PIECE),top=lowest(u,v,max(z0,z-NOSE),min(z1,end+NOSE))-.3
+   if(top>.7)list.push({x0:a,x1:b,z0:z,z1:end,top})
+ }
+ return list
+})
+// The outside of the banked turn is round, so posts stand in it.
+{
+ const {start,exit}=data.stations.find(s=>s.id==='bend'),X=(start.x+exit.x)/2,Z=85,R=start.x-X+4-FACE-.02
+ for(let i=0;i<=72;i++){const a=i*Math.PI/72,x=X+R*Math.cos(a),z=Z-R*Math.sin(a);hallPosts.push([x,z,FACE,-.3,hallHeight(X+(R-1.6)*Math.cos(a),Z-(R-1.6)*Math.sin(a),-Infinity,0)-.3])}
+}
 // In the form of props.js: half sizes, and the density of the first part of a cone.
 export const hallLoose=data.loose.map(({id,kind,start,mass,friction,shapes,compound})=>({kind:'lab-'+kind,...kind==='ball'&&{lift:.5},id,x:start.x,z:start.z,turn:start.yaw,mass,core:0,friction,shapes:shapes.map((s,i)=>
  [s.form,s.form==='box'?s.size.map(n=>n/2):s.form==='sphere'?[s.radius]:[s.height/2,s.radius],kind==='ball'?[0,0,0]:s.center,...compound&&!i?[5]:[]])}))

@@ -3,7 +3,7 @@
 // Data and contact maths only. debris.js moves and draws the loose ones.
 import {plot,plotWalls} from './allotment.js'
 import {bay,bayPosts} from './bay.js'
-import {hall as testHall,gate,hallPosts,hallLoose,crashWalls,byNet} from './physicslab.js'
+import {hall as testHall,gate,hallPosts,hallLoose,crashWalls,sideWalls,byNet} from './physicslab.js'
 import {giants as workbench,cones as slalom,labPosts,deckPosts,net} from './lab.js'
 import {placed,castleOver} from './standing.js'
 import {runSpans,pianoPanel,lodgers,garage} from './playthings.js'
@@ -363,7 +363,7 @@ export const inner=[,,
  // Both walls between the Playroom and the games room, beside the doorway.
  [[-roomDepth,doorway.z0+.7],[doorway.z1-.7,roomDepth]].map(([z0,z1])=>({x0:doorway.x0-.7,x1:doorway.x1+.7,z0,z1,top:wallHeight})),
  // The barrier between the Proving Ground's mat and the Physics Lab, beside the way in, and the crash wall.
- [...[[-66,gate.x0,1.4],[gate.x1,net.x0,1.4],[net.x0,net.x1,net.top,true],[net.x1,bay.x1+4,1.4]].map(([x0,x1,top,net])=>({x0,x1,z0:62.3,z1:63.7,top,net})),...crashWalls],
+ [...[[-66,gate.x0,1.4],[gate.x1,net.x0,1.4],[net.x0,net.x1,net.top,true],[net.x1,bay.x1+4,1.4]].map(([x0,x1,top,net])=>({x0,x1,z0:62.3,z1:63.7,top,net})),...crashWalls,...sideWalls],
   plotWalls]
 export function solidField(list){
  const bins=new Map(),key=(i,j)=>(i+64)*256+j+64

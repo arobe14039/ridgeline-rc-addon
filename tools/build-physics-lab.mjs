@@ -6,7 +6,7 @@
 // change this file, raise `version` when a shape, place or grip changes, and run it.
 import fs from 'node:fs'
 const {PI,sin,cos,tan,sqrt,min,max}=Math,rad=a=>a*PI/180
-export const version=1
+export const version=3
 const WIDE=8,FIRST=126,START=136
 const stations=[],solids=[],loose=[],surfaces=[]
 const round=v=>typeof v==='number'?+v.toFixed(4)+0:Array.isArray(v)?v.map(round):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,round(x)])):v
@@ -121,18 +121,18 @@ station('wall','walls','Crash wall',{x:-42,z:START,runup:54},{to:104,half:6})
 box('wall','wall','wall',[-42,1.5,103.5],[12,3,1])
 station('wall-angled','walls','Crash wall at 30°',{x:-42-24*tan(rad(30)),z:128,yaw:-rad(30)},{to:104,half:16,degrees:30})
 stations.at(-1).solids.push('wall')
-station('post','walls','Post',{x:0,z:87},{to:70,radius:.5})
-cylinder('post','post','post',[0,1.5,78],.5,3,'y')
-station('ceiling','walls','Low ceiling',{x:20,z:99},{to:78,under:2.2})
-box('ceiling','ceiling','ceiling',[20,2.35,87],[WIDE,.3,6])
-for(const [i,[u,v]] of [[-1,-1],[1,-1],[-1,1],[1,1]].entries())cylinder('ceiling','ceiling-leg-'+(i+1),'post',[20+u*3.75,1.1,87+v*2.75],.2,2.2,'y')
+station('post','walls','Post',{x:0,z:80},{to:66,radius:.5})
+cylinder('post','post','post',[0,1.5,71],.5,3,'y')
+station('ceiling','walls','Low ceiling',{x:20,z:99},{to:78,under:2.3})
+box('ceiling','ceiling','ceiling',[20,2.45,87],[WIDE,.3,6])
+for(const [i,[u,v]] of [[-1,-1],[1,-1],[-1,1],[1,1]].entries())cylinder('ceiling','ceiling-leg-'+(i+1),'post',[20+u*3.75,1.15,87+v*2.75],.2,2.3,'y')
 const stand=(kind,name,z,start,mass,friction,shapes,more={})=>{
  station('loose-'+kind,'loose',name,{x:0,z:start},{to:z-7});loose.push({id:'loose-'+kind,station:'loose-'+kind,kind,start:{x:0,y:0,z,yaw:0},mass,friction,bounce:.18,shapes,...more})
 }
 stand('box','Push a box',120,START,.4,.6,[{form:'box',center:[0,.5,0],size:[1,1,1]}])
-stand('ball','Push a ball',111,118,.2,.5,[{form:'sphere',center:[0,.5,0],radius:.5}])
-stand('cone','Hit a cone',102,109,.07,.7,[{form:'box',center:[0,.06,0],size:[.86,.12,.86]},{form:'cylinder',center:[0,.43,0],radius:.25,height:.62,axis:'y'},{form:'cylinder',center:[0,1.04,0],radius:.12,height:.6,axis:'y'}],{compound:'shapes[0] is 5 times as dense as the others'})
-stand('block','Push a heavy block',93,100,2,.7,[{form:'box',center:[0,.5,0],size:[1.6,1,1]}])
+stand('ball','Push a ball',109,116,.2,.5,[{form:'sphere',center:[0,.5,0],radius:.5}])
+stand('cone','Hit a cone',98,105,.07,.7,[{form:'box',center:[0,.06,0],size:[.86,.12,.86]},{form:'cylinder',center:[0,.43,0],radius:.25,height:.62,axis:'y'},{form:'cylinder',center:[0,1.04,0],radius:.12,height:.6,axis:'y'}],{compound:'shapes[0] is 5 times as dense as the others'})
+stand('block','Push a heavy block',87,94,2,.7,[{form:'box',center:[0,.5,0],size:[1.6,1,1]}])
 
 export const layout=round({
  name:'Ridgeline Physics Lab',version,

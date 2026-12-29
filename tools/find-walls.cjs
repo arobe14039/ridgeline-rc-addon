@@ -95,7 +95,9 @@ window.walls=(smallest,STEP=course>4?.16:.1,LOW=.12,TOP=2.2)=>{
      const stack=[s],list=[]
      while(stack.length){const k=stack.pop();list.push(k);for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++){const q=k+a+b*N;if(left.delete(q))stack.push(q)}}
      const xs=list.map(k=>X(k%N)),zs=list.map(k=>Z(Math.floor(k/N)))
-     out.push({x:+((Math.min(...xs)+Math.max(...xs))/2).toFixed(1),z:+((Math.min(...zs)+Math.max(...zs))/2).toFixed(1),wide:+(Math.max(...xs)-Math.min(...xs)).toFixed(1),deep:+(Math.max(...zs)-Math.min(...zs)).toFixed(1),cells:list.length,...info(list)})
+     // A list can be too long to spread into one call.
+     const ends=l=>l.reduce(([a,b],n)=>[n<a?n:a,n>b?n:b],[1e9,-1e9]),[x0,x1]=ends(xs),[z0,z1]=ends(zs)
+     out.push({x:+((x0+x1)/2).toFixed(1),z:+((z0+z1)/2).toFixed(1),wide:+(x1-x0).toFixed(1),deep:+(z1-z0).toFixed(1),cells:list.length,...info(list)})
    }
    return out
  }
