@@ -1,8 +1,14 @@
 # Changelog
 
-## 1.255.1
+## 1.256.1
 
 - Repairs an automatic check of the game's lobbies. Nothing changes while you play.
+
+## 1.256.0
+
+**Races: Medium computer drivers no longer crawl round long bends.**
+
+- On a long bend, such as the spiral of the Playroom Speedway, a driver that did not start a drift at once now thinks again. Medium had become slower than Easy there.
 
 ## 1.255.0
 
