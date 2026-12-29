@@ -264,7 +264,7 @@ export function* canyonSteps(loose){
  {
    const froth=mat(0xffffff,{transparent:true,opacity:.8,depthWrite:false,roughness:.8,polygonOffset:true,polygonOffsetFactor:-2,map:paint(512,128,(c,w,h)=>{c.clearRect(0,0,w,h);for(let i=0;i<260;i++){const x=rand()*w,y=h/2+(rand()+rand()-1)*h*.34+9*sin(x/w*2*PI*3),r=3+rand()*9;c.fillStyle='rgba(240,250,244,'+(.25+rand()*.5)+')';for(const X of [x-w,x,x+w]){c.beginPath();c.ellipse(X,y,r*1.6,r,0,0,7);c.fill()}}})})
    // The road leans, so the edge of the water is looked up for every line along it.
-   const mid=(river.from+river.to)/2
+   const {mid}=river
    for(const way of [-1,1]){
      const pos=[],uv=[],idx=[],K=24
      for(let k=0;k<=K;k++){

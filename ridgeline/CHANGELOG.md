@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.261.0
+## 1.262.0
 
 **Fewer small hitches in races with a full grid**
 
@@ -9,6 +9,13 @@
 - In full test races on two tracks, the slowest one percent of frames got about 40 percent shorter.
 - Stickers no longer cast a shadow of their whole sheet, clear edges included.
 - The first item box of a session now makes its sound. Item sounds were only downloaded when the first one should have played.
+
+## 1.261.0
+
+**Red Rock Canyon Run: a soft landing after the big leap.**
+
+- The hill behind the waterfalls now falls away under you, so you keep your speed when you land instead of stopping short.
+- The road runs straight under the leap, and you race out through a wider ford.
 
 ## 1.260.1
 
