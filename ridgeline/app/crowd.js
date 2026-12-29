@@ -66,7 +66,7 @@ function survey(rig){
 const sticker=m=>m.transparent&&!!m.map&&!m.alphaTest
 export function createCrowd(){
  const known=new WeakMap()
- let clock=0,until=0
+ let clock=0,until=0,busy=false
  // Which level of the plain parts as one to show, -1 for none: once every thinner shape it needs is there. Takes a
  // few milliseconds a frame until it is ready.
  function bundled(entry,{near,far:beyond,least,cast,whole}){
@@ -76,14 +76,14 @@ export function createCrowd(){
    if(entry.whole?.ready(k))return k
    // Until then a finer or coarser one, but nothing coarse close up.
    const meanwhile=()=>k&&entry.whole?.current()?[k-1,3-k].find(entry.whole.ready)??-1:-1
-   if(performance.now()>until)return meanwhile()
+   if(performance.now()>until){busy=true;return meanwhile()}
    const thinner=!entry.parts.some(({mark,heavy})=>heavy&&!(thinned.get(mark.full)?.[0]&&thinned.get(mark.full)[1]))
    if(!entry.whole){
-     if(!entry.making&&!thinner)return -1
+     if(!entry.making&&!thinner){busy=true;return -1}
      entry.making??={steps:createBundle(entry.parts.map(({mesh,mark,heavy})=>({mesh,full:mark.full,shapes:[...whole||!heavy?[mark.full]:[],...heavy?thinned.get(mark.full):[]]})),entry.moving,whole?3:2)}
    }
    else if(entry.making?.k!==k){
-     if(!thinner)return meanwhile()
+     if(!thinner){busy=true;return meanwhile()}
      const smallest=least*[0,near,beyond][k],shapes=new Map()
      for(const {mesh,mark,radius,heavy} of entry.parts)if(entry.whole.has(mesh,k)&&radius>=smallest)
        shapes.set(mesh,{shape:heavy&&k?thinned.get(mark.full)[k-1]:mark.full,cast:mark.cast&&radius>(k?cast:cast/3)})
@@ -91,6 +91,7 @@ export function createCrowd(){
    }
    let step
    do step=entry.making.steps.next();while(!step.done&&performance.now()<until)
+   busy=true
    if(!step.done)return meanwhile()
    const level=entry.making.k
    entry.making=null
@@ -127,12 +128,15 @@ export function createCrowd(){
  }
  return {
    // `own` is always whole. Only its bolts and brackets cast no shadow of their own.
-   update(rigs,eye,level,own=null){
-     clock++;until=performance.now()+3
+   // `time`: how long it may prepare, in ms.
+   update(rigs,eye,level,own=null,time=3){
+     clock++;until=performance.now()+time;busy=false
      if(own)apply(own,0,level)
      for(const rig of rigs){
        const at=rig.shown?rig.p.position:rig.proxy?.p??rig.p.position
        apply(rig,hypot(at.x-eye.x,at.y-eye.y,at.z-eye.z),level)
      }
-   }}
+   },
+   // Whether something is still being prepared.
+   get busy(){return busy}}
 }
