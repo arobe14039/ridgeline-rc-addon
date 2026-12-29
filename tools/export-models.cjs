@@ -1,4 +1,4 @@
-// Writes the Gymkhana Subaru and the Kitchen Cup end of the Kitchen as .glb files,
+// Writes the Sideshow 88 and the Kitchen Cup end of the Kitchen as .glb files,
 // for trying them in another engine. One unit is one metre, y is up, nose toward -z.
 // Needs three.js's exporter, which the game does not ship:
 //   npm pack three@0.188.0, unpack it, and point THREE_DIR at the "package" folder.
@@ -81,7 +81,7 @@ window.carOut=async()=>{
  const {buildVehicle,pose}=await import('/vehicle.js'),{vehicles}=await import('/models.js'),{tune}=await import('/tuning.js')
  const model=tune(vehicles.find(m=>m.id==='gymkhana-sti'),[]),stand=new T.Scene(),rig=buildVehicle(stand,model),ride=model.droop-9.81/(model.spring*4)
  pose(rig,new T.Vector3(0,ride+model.radius,0),new T.Quaternion(),0,0,Array(4).fill(ride));const p=rig.p;stand.updateMatrixWorld(true)
- const inv=p.matrixWorld.clone().invert(),root=new T.Group();root.name='GymkhanaSubaru'
+ const inv=p.matrixWorld.clone().invert(),root=new T.Group();root.name='Sideshow'
  const body=bag(),wheels=rig.wheels.map(()=>bag()),tires=rig.wheels.map(w=>w.tire)
  p.traverse(o=>{if(!o.isMesh||!visible(o))return;const m=[o.material].flat()[0];if(m.isMeshBasicMaterial&&m.transparent)return
   let q=o,k=-1;while(q&&q!==p){k=tires.indexOf(q);if(k>=0)break;q=q.parent}

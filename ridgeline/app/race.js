@@ -175,7 +175,7 @@ export function raceTune(model,parts){
  if(tuned.body==='plane')return Object.freeze({...tuned,flight:raceFlight(model.base?.id??model.id)})
  // Trucks get racing gears. kart.js keeps them on their wheels at that speed.
  if(!tuned.road)Object.assign(drive,{high:RACE.high,thrust:drive.thrust*RACE.thrust,grip:drive.grip*RACE.grip,ramp:5.8,rate:5.4,fade:RACE.fade,drag:4})
- // The slower cars catch up more than half of what they lack, and the Red Bull
+ // The slower cars catch up more than half of what they lack, and the Nightjar
  // comes down to the others, so that any of them can win.
  else drive.high=min(FAST,max(drive.high,FAST-(FAST-drive.high)*.45))
  // Its racing slicks stay at home, too.

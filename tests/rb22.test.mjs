@@ -1,4 +1,4 @@
-// The Red Bull RB22: by far the fastest on free roam and in time trials, planted at
+// The Nightjar 71: by far the fastest on free roam and in time trials, planted at
 // that speed, and level with the others in a race.
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -21,7 +21,7 @@ const flat=model=>new Crawler(()=>0,model)
 const run=(car,n,...inputs)=>{for(let i=0;i<n;i++)car.step(...inputs);return car}
 const others=vehicles.filter(v=>v!==rb22&&!v.retired&&!v.bike&&!['heli','plane'].includes(v.body))
 
-test('the RB22 has its network index and real proportions',()=>{
+test('the Nightjar has its network index and real proportions',()=>{
  assert.equal(vehicles.indexOf(rb22),18)
  assert.ok(Math.abs(rb22.wheelbase/rb22.unit-340)<.01,'3400 mm at 1:10')
  assert.ok(Math.abs((rb22.track+rb22.width)/rb22.unit-195)<6,'1900 mm at 1:10')
@@ -76,6 +76,6 @@ test('in a race it has no more speed or grip than the others',()=>{
  assert.ok(own.drive.high<=apex.drive.high*1.02&&own.drive.grip<=apex.drive.grip*1.05)
 })
 test('it has a note for the owner and a picture',()=>{
- assert.ok(readFileSync(new URL('../ridgeline/app/rights.cjs',import.meta.url),'utf8').includes("'vehicle:red-bull-rb22':['ask'"))
+ assert.ok(readFileSync(new URL('../ridgeline/app/rights.cjs',import.meta.url),'utf8').includes("'vehicle:red-bull-rb22':['check'"))
  assert.ok(readFileSync(new URL('../ridgeline/app/card-red-bull-rb22.webp',import.meta.url)).length>5000)
 })

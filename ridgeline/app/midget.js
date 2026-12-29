@@ -3,7 +3,7 @@ import {inch,midget as spec} from './models.js'
 import {palette} from './tuning.js'
 import {mat,group,mesh,box,disc,ring,bake,tube,panel,texture,rcAntenna,lensGlass} from './vehicle.js'
 const {PI,sin,cos,abs,min,max,sqrt,hypot,sign,exp}=Math
-// 1972 MG Midget Mk III, drawn in inches: 80 in wheelbase, y = 0 on the ground
+// The Crumpet, our own small British roadster, drawn in inches: 80 in wheelbase, y = 0 on the ground
 // at ride height, z = 0 midway between the axles and the nose toward -z.
 // Stripe edges from the centerline: red gap, wide band, red gap, pinstripe.
 export const STRIPE=[1.5,7.4,8,8.55]
@@ -171,7 +171,7 @@ const range=(a,b,n)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n)
 function blade(p,m,path,y,height,depth,out){
  return sheet(p,m,range(-PI/2,PI/2,10).map(a=>path.map(([x,z])=>[x,y+height/2*sin(a),z+out*depth*cos(a)**.6])))
 }
-const octagon=r=>new T.Shape(range(0,7,7).map(i=>new T.Vector2(r*cos((i+.5)*PI/4),r*sin((i+.5)*PI/4))))
+const roundel=r=>new T.Shape(range(0,39,39).map(i=>new T.Vector2(r*cos(i*PI/20),r*sin(i*PI/20))))
 let kit
 function materials(){
  return kit??={
@@ -187,9 +187,9 @@ function materials(){
    for(let y=0;y<h;y+=16){c.fillStyle='#26292c';c.fillRect(0,y,w,3)}
   })}),
   badge:mat(0xffffff,.25,.3,{map:texture(256,256,c=>{
-   const eight=(r,color)=>{c.beginPath();for(let i=0;i<8;i++)c.lineTo(128+r*cos((i+.5)*PI/4),128+r*sin((i+.5)*PI/4));c.closePath();c.fillStyle=color;c.fill()}
-   c.fillStyle='#c9ced2';c.fillRect(0,0,256,256);eight(124,'#e9edf0');eight(108,'#a5121b');eight(98,'#e9edf0');eight(90,'#a5121b')
-   c.fillStyle='#f3f5f6';c.font='900 96px Arial,sans-serif';c.textAlign='center';c.fillText('MG',128,163,132)
+   const plate=(r,color)=>{c.beginPath();c.arc(128,128,r,0,2*PI);c.fillStyle=color;c.fill()}
+   c.fillStyle='#c9ced2';c.fillRect(0,0,256,256);plate(126,'#e9edf0');plate(110,'#1d2c5c')
+   c.fillStyle='#f3ead2';c.translate(128,132);c.scale(108,108);emblem(c)
   })}),
   gauge:mat(0xffffff,0,.5,{map:texture(256,256,c=>{
    c.fillStyle='#0a0a0b';c.fillRect(0,0,256,256);c.translate(128,128);c.fillStyle='#f1f0e6';c.rotate(-2.3)
@@ -221,7 +221,7 @@ function alloyWheel(m){
  // Raised white letters, then the deep polished lip and barrel.
  const words=mesh(w,new T.PlaneGeometry(22.8,22.8),m.sidewall??=mat(0xffffff,0,.8,{transparent:true,depthWrite:false,map:texture(1024,1024,c=>{
   c.translate(512,512);c.fillStyle='#ebe8dc';c.font='italic 900 74px Arial,sans-serif';c.textAlign='center'
-  for(const [word,step] of [['Radial T/A',.127],['BFGoodrich',.127]]){
+  for(const [word,step] of [['Radial G/T',.127],['Tumble Tires',.118]]){
    for(let i=0;i<word.length;i++){c.save();c.rotate((i-(word.length-1)/2)*step);c.fillText(word[i],0,-376);c.restore()}
    c.rotate(PI)
   }
@@ -289,12 +289,12 @@ function build(){
  box(p,m.dark,0,13.4,-55,40,.6,6);box(p,m.dark,0,14,60,38,.6,8)
  line(m.steel,.8,[[12,7.8,20],[12,8.4,48],[15,10.6,62],[15.4,10.6,74]]);disc(p,m.steel,12,8,45,2,14,20)
  for(const z of [-AXLE,AXLE]){const axle=disc(p,m.satin,0,HUB-.6,z,1.5,38,14);axle.rotation.set(0,0,PI/2)}
- // Recessed black grille with a bright surround and the octagon in the middle.
+ // Recessed black grille with a bright surround and the roundel in the middle.
  const inner=mouth.map(([x,y,z])=>[x*.985,MOUTH[1]+(y-MOUTH[1])*.94,z+3.4])
  sheet(p,m.black,[mouth,inner].map(r=>[...r,r[0]])).material=m.lip??=mat(0x060607,0,.95,{side:T.DoubleSide})
  const edge=[...mouth,mouth[0]]
  line(m.chrome,.33,edge.filter((_,i)=>i%2===0||i===edge.length-1).map(([x,y,z])=>[x*.99,MOUTH[1]+(y-MOUTH[1])*.98,z-.05]))
- // Egg-crate bars, the bright inner frame and the octagon.
+ // Egg-crate bars, the bright inner frame and the roundel.
  const grid=(x,y,back)=>{const [X,Y,z]=bend(x,y,NOSE);return [X,Y,z+back]}
  const inside=x=>MOUTH[2]*(1-abs(x/MOUTH[0])**5)**.2-.15
  sheet(p,m.dark,[[15.8,.9],[16,3],[24,3]].map(([y,back])=>range(16.4,-16.4,14).map(x=>grid(x,y,back))))
@@ -303,7 +303,7 @@ function build(){
  const frame=range(0,2*PI,44).map(a=>{const c=cos(a),d=sin(a),q=(abs(c)**5+abs(d)**5)**-.2;return grid(13.9*c*q,MOUTH[1]+.1+1.95*d*q,.35)})
  line(m.chrome,.2,frame)
  const crestBadge=group(p,...grid(0,MOUTH[1]+.1,.3));crestBadge.rotation.y=PI
- panel(crestBadge,m.chrome,octagon(1.35),.35,.1);const face=mesh(crestBadge,new T.ShapeGeometry(octagon(1.28)),m.badge,0,0,.47)
+ panel(crestBadge,m.chrome,roundel(1.35),.35,.1);const face=mesh(crestBadge,new T.ShapeGeometry(roundel(1.28)),m.badge,0,0,.47)
  fit(face,1.28)
  // Lower intake slot in the valance.
  const slot=new T.Shape();slot.moveTo(-9,-.7);slot.lineTo(9,-.7);slot.absarc(9,0,.7,-PI/2,PI/2,false);slot.lineTo(-9,.7);slot.absarc(-9,0,.7,PI/2,3*PI/2,false)
@@ -340,15 +340,19 @@ function build(){
  for(const s of [-1,1])for(const z of [NOSE-1.2,TAIL+1])box(p,m.satin,s*10.6,14.5,z,1.4,1.4,3.5)
  // Boot: badge, name, T-handle, plate and fuel cap.
  const lid=group(p,...top(0,58,.1));lid.rotation.x=-PI/2+.16
- fit(mesh(lid,new T.ShapeGeometry(octagon(1.6)),m.badge,0,0,.12),1.6);panel(lid,m.chrome,octagon(1.65),.02,.08)
- const script=lettering(p,'MIDGET',6,1.1,'#e8ecee','',true);script.position.set(...top(12.2,65.5,.2));script.rotation.x=-PI/2+.3
+ fit(mesh(lid,new T.ShapeGeometry(roundel(1.6)),m.badge,0,0,.12),1.6);panel(lid,m.chrome,roundel(1.65),.02,.08)
+ const script=lettering(p,'CRUMPET',7,1.1,'#e8ecee','',true);
+ {// Laid along the lid, which falls away to the side and the back.
+  const V=(x,z)=>new T.Vector3(...top(x,z,.16)),X=V(15,65.5).sub(V(9.4,65.5)).normalize(),N=V(12.2,65).sub(V(12.2,66)).cross(X).negate().normalize()
+  script.position.copy(V(12.2,65.5));script.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(X,N.clone().cross(X),N))
+ }
  const handle=group(p,...panelAt(0,22.3,.1));handle.rotation.x=-.46
  disc(handle,m.chrome,0,0,.4,.85,.9,24);box(handle,m.chrome,0,.1,1,3.4,.8,.7,.32)
  const plate=group(p,...panelAt(0,15.6,1));plate.rotation.x=-.12
  box(plate,m.satin,0,0,-.1,12.4,6.4,.3,.1)
  mesh(plate,new T.PlaneGeometry(11.9,5.9),mat(0xffffff,.1,.5,{map:texture(512,256,c=>{
   c.fillStyle='#f4f2e8';c.fillRect(0,0,512,256);c.strokeStyle='#1c2c5c';c.lineWidth=8;c.strokeRect(10,10,492,236)
-  c.fillStyle='#1c2c5c';c.textAlign='center';c.font='900 138px Arial,sans-serif';c.fillText('MG 1972',256,180,440);c.font='700 34px Arial,sans-serif';c.fillText('RIDGELINE',256,62)
+  c.fillStyle='#1c2c5c';c.textAlign='center';c.font='900 138px Arial,sans-serif';c.fillText('T4 TWO',256,180,440);c.font='700 34px Arial,sans-serif';c.fillText('RIDGELINE',256,62)
  })}),0,0,.1)
  const cap=group(p,...panelAt(16.9,19.6,0));cap.rotation.x=-.46;disc(cap,m.black,0,0,.2,1.75,.5,28);mesh(cap,new T.SphereGeometry(1.45,28,14),m.chrome,0,0,.45).scale.z=.5
  // The stripes run on over the edge of the boot lid.
@@ -374,16 +378,17 @@ function tailLamp(p,m,s,line){
 }
 // Lettering outlines from Mr Dafoe (SIL Open Font License), 1000 units per em.
 const SCRIPT=[['M-51 -371Q-51 -402 -27 -431Q-3 -460 26 -487Q55 -514 112 -552Q168 -589 232 -618Q296 -648 389 -669Q482 -690 581 -690Q667 -690 752 -657Q795 -640 822 -608Q850 -575 850 -532Q850 -465 769 -398Q688 -331 486 -249Q466 -244 466 -235Q466 -232 470 -228Q612 -64 704 1Q715 10 715 19Q715 41 650 41Q585 41 542 -1Q360 -194 313 -259Q312 -263 310 -263Q307 -263 304 -259Q142 -60 117 2Q117 18 112 18Q106 18 94 12Q82 6 69 -11Q56 -28 56 -52Q56 -77 76 -113Q218 -319 376 -459Q443 -518 502 -551Q511 -559 518 -559Q526 -559 536 -552Q547 -545 547 -536Q547 -526 539 -519Q408 -387 359 -322Q346 -308 346 -303Q346 -298 351 -298H355Q475 -331 549 -364Q706 -435 787 -514Q804 -530 804 -545Q804 -568 766 -580Q727 -592 644 -592Q560 -592 439 -567Q318 -542 198 -486Q78 -431 20 -358Q12 -349 12 -346Q12 -342 23 -342Q34 -342 92 -367Q149 -392 190 -416Q254 -459 270 -459Q276 -459 276 -456Q276 -454 264 -439Q251 -424 228 -401Q206 -378 173 -350Q98 -285 35 -285Q1 -285 -20 -306Q-42 -328 -46 -350ZM960 -302Q934 -302 872 -248Q810 -195 810 -183Q810 -181 813 -181Q835 -181 900 -230Q966 -279 966 -297Q966 -302 960 -302ZM747 18Q670 18 670 -76Q670 -135 722 -202Q773 -268 843 -310Q913 -353 967 -353Q991 -353 1012 -334Q1032 -315 1032 -297Q1032 -264 985 -222Q938 -181 886 -156Q835 -130 818 -130Q802 -130 794 -145Q790 -148 783 -148Q776 -148 760 -122Q744 -95 744 -78Q744 -62 756 -58Q832 -58 921 -102Q1010 -147 1167 -259Q1178 -267 1200 -283Q1223 -299 1227 -302Q1236 -295 1236 -285Q1236 -275 1227 -267Q1177 -217 1098 -155Q1018 -93 915 -38Q812 18 747 18ZM1250 -271Q1250 -278 1240 -278Q1229 -278 1215 -267L1084 -166Q1070 -158 1052 -158Q1034 -158 1034 -171Q1034 -180 1036 -183Q1039 -186 1051 -193Q1125 -244 1253 -359Q1268 -379 1280 -379Q1292 -379 1320 -372Q1348 -364 1348 -354Q1348 -294 1337 -245Q1326 -196 1314 -170Q1303 -145 1303 -143Q1303 -141 1305 -141Q1307 -141 1313 -144Q1388 -182 1504 -268L1528 -286Q1537 -279 1537 -269Q1537 -259 1528 -251Q1526 -251 1476 -209Q1427 -167 1366 -118Q1306 -68 1237 -27Q1168 14 1130 14Q1036 14 1036 -99Q1036 -108 1044 -116Q1051 -123 1063 -123Q1063 -118 1068 -108Q1074 -97 1080 -90Q1098 -73 1132 -73Q1167 -73 1196 -116Q1226 -158 1238 -202Q1250 -245 1250 -271ZM1782 -309Q1781 -273 1738 -238Q1694 -203 1632 -203Q1606 -203 1606 -218Q1606 -224 1615 -227Q1675 -262 1691 -284Q1693 -288 1693 -293Q1693 -298 1688 -298Q1603 -286 1526 -205Q1449 -124 1449 -79Q1449 -58 1465 -58Q1539 -58 1621 -101Q1703 -144 1865 -259Q1876 -267 1898 -283Q1921 -299 1925 -302Q1934 -295 1934 -285Q1934 -275 1925 -267Q1875 -217 1796 -155Q1716 -93 1613 -38Q1510 18 1445 18Q1368 18 1368 -64Q1368 -121 1406 -176Q1444 -230 1499 -267Q1554 -304 1614 -326Q1674 -349 1710 -349Q1747 -349 1763 -339Q1779 -329 1780 -319ZM2007 -89Q2156 -169 2335 -302Q2344 -295 2344 -285Q2344 -275 2334 -266Q2324 -257 2306 -240Q2287 -223 2235 -179Q2183 -135 2138 -99Q2020 -4 1964 13Q1946 18 1925 18Q1891 18 1891 -35Q1891 -46 1900 -68Q1910 -90 1912 -94Q1913 -97 1914 -99Q1915 -101 1916 -102Q1917 -104 1917 -106Q1917 -108 1911 -108Q1906 -108 1878 -82Q1850 -55 1832 -39Q1813 -23 1790 -9Q1766 5 1751 5Q1711 5 1711 -32Q1711 -54 1726 -86Q1761 -160 1831 -234Q1901 -308 1931 -309Q1942 -309 1951 -301Q1960 -293 1960 -283Q1960 -273 1940 -253Q1920 -233 1890 -202Q1859 -170 1846 -149Q1834 -128 1834 -121Q1834 -114 1842 -114Q1850 -114 1871 -127Q1928 -166 2002 -223Q2075 -280 2096 -306Q2101 -324 2126 -324Q2174 -324 2174 -307Q2174 -300 2127 -255Q1986 -120 1986 -88Q1986 -83 1990 -83Q1995 -83 2007 -89ZM2457 -302Q2431 -302 2369 -248Q2307 -195 2307 -183Q2307 -181 2310 -181Q2332 -181 2398 -230Q2463 -279 2463 -297Q2463 -302 2457 -302ZM2244 18Q2167 18 2167 -76Q2167 -135 2218 -202Q2270 -268 2340 -310Q2410 -353 2464 -353Q2488 -353 2508 -334Q2529 -315 2529 -297Q2529 -264 2482 -222Q2435 -181 2384 -156Q2332 -130 2316 -130Q2299 -130 2291 -145Q2287 -148 2280 -148Q2273 -148 2257 -122Q2241 -95 2241 -78Q2241 -62 2253 -58Q2329 -58 2418 -102Q2507 -147 2664 -259Q2675 -267 2698 -283Q2720 -299 2724 -302Q2733 -295 2733 -285Q2733 -275 2724 -267Q2674 -217 2594 -155Q2515 -93 2412 -38Q2309 18 2244 18ZM2747 -271Q2747 -278 2736 -278Q2726 -278 2712 -267L2581 -166Q2567 -158 2549 -158Q2531 -158 2531 -171Q2531 -180 2534 -183Q2536 -186 2548 -193Q2622 -244 2750 -359Q2765 -379 2777 -379Q2789 -379 2817 -372Q2845 -364 2845 -354Q2845 -294 2834 -245Q2823 -196 2812 -170Q2800 -145 2800 -143Q2800 -141 2802 -141Q2804 -141 2810 -144Q2885 -182 3001 -268L3025 -286Q3034 -279 3034 -269Q3034 -259 3025 -251Q3023 -251 2974 -209Q2924 -167 2864 -118Q2803 -68 2734 -27Q2665 14 2627 14Q2533 14 2533 -99Q2533 -108 2540 -116Q2548 -123 2560 -123Q2560 -118 2566 -108Q2571 -97 2577 -90Q2595 -73 2630 -73Q2664 -73 2694 -116Q2723 -158 2735 -202Q2747 -245 2747 -271Z',2859],['M16 -514Q16 -529 36 -540L153 -586Q157 -588 164 -588Q172 -588 178 -581Q184 -574 191 -574Q198 -574 220 -580Q243 -585 281 -594Q319 -602 366 -610Q476 -629 595 -629Q736 -629 797 -608Q821 -599 838 -584Q854 -568 854 -546Q854 -533 836 -533Q586 -526 427 -501Q411 -499 411 -490Q411 -487 412 -484Q412 -482 404 -473L291 -352Q284 -345 284 -342Q284 -338 286 -338Q289 -338 299 -340Q364 -344 419 -344Q474 -344 482 -338Q526 -305 534 -295Q541 -285 541 -279Q541 -266 519 -263Q255 -237 234 -238Q213 -238 207 -238Q191 -238 171 -213L49 -51Q44 -43 44 -40Q44 -36 48 -36Q52 -36 60 -40Q154 -55 236 -55Q317 -55 357 -50Q412 -50 475 31Q480 38 480 44Q480 50 465 50Q216 50 86 60Q81 61 73 61Q30 61 14 41Q11 35 4 35Q-3 35 -8 42Q-14 49 -17 49Q-20 49 -29 43Q-38 37 -48 22Q-57 8 -57 -8Q-57 -25 -50 -39Q-44 -53 -34 -75Q-23 -97 14 -150Q50 -204 90 -242Q95 -247 95 -252Q95 -256 84 -256Q74 -256 64 -264Q53 -271 53 -284Q53 -298 88 -307L142 -321Q143 -321 143 -321Q159 -321 175 -342Q291 -455 317 -468Q326 -474 326 -478Q326 -481 320 -481Q314 -481 310 -480Q217 -465 162 -465Q107 -465 82 -470Q57 -475 45 -482Q19 -499 17 -509ZM572 -84Q584 -84 646 -133Q707 -182 763 -231L818 -280Q822 -284 822 -286Q822 -287 819 -287Q781 -287 720 -244Q659 -200 614 -152Q570 -103 570 -86Q570 -84 572 -84ZM745 -69Q745 -66 752 -66Q758 -66 810 -96Q946 -173 1130 -302Q1139 -295 1139 -285Q1139 -275 1129 -266Q1119 -257 1100 -240Q1082 -223 1030 -179Q978 -135 933 -99Q815 -4 759 13Q741 18 720 18Q700 15 684 3Q667 -9 667 -25Q667 -41 674 -72Q682 -104 682 -106Q682 -109 680 -109Q679 -109 675 -105Q662 -91 642 -70Q622 -50 574 -16Q525 19 495 19Q490 18 482 16Q475 13 463 -1Q451 -15 451 -41Q451 -67 490 -120Q529 -174 585 -226Q641 -277 708 -315Q775 -353 825 -353Q843 -353 855 -326Q854 -333 920 -416Q986 -500 1076 -584Q1167 -669 1217 -669Q1234 -669 1234 -653Q1234 -628 1200 -585Q1167 -542 1128 -505Q1090 -468 1029 -412Q888 -284 816 -194Q745 -104 745 -69ZM1291 -495Q1301 -495 1304 -491Q1318 -474 1318 -464Q1318 -453 1312 -446Q1306 -438 1298 -428Q1289 -419 1264 -402Q1238 -386 1214 -386Q1196 -389 1196 -408Q1196 -438 1232 -466Q1268 -495 1291 -495ZM1051 -101Q1043 -87 1043 -76Q1043 -65 1055 -65Q1062 -65 1079 -71Q1266 -169 1445 -302Q1454 -295 1454 -285Q1454 -275 1444 -266Q1434 -257 1416 -240Q1397 -223 1345 -179Q1293 -135 1248 -99Q1130 -4 1074 13Q1056 18 1035 18Q958 18 958 -64Q958 -96 993 -156Q1028 -215 1065 -260Q1102 -306 1114 -311Q1132 -322 1153 -322Q1174 -322 1193 -314Q1199 -311 1199 -306Q1199 -301 1190 -291Q1180 -281 1160 -260Q1141 -239 1102 -188Q1064 -136 1051 -101ZM1699 -462 1750 -463Q1849 -463 1894 -435Q1916 -428 1916 -417Q1916 -409 1896 -406Q1877 -403 1762 -390Q1646 -378 1603 -376Q1584 -375 1516 -310Q1447 -245 1385 -167Q1323 -89 1323 -58Q1323 -53 1328 -50Q1333 -46 1340 -46Q1348 -46 1364 -52Q1554 -164 1733 -297Q1742 -290 1742 -280Q1742 -270 1732 -260Q1722 -251 1702 -233Q1683 -215 1630 -168Q1577 -121 1530 -84Q1404 18 1354 34Q1336 39 1312 39Q1287 39 1266 14Q1246 -11 1246 -54Q1246 -97 1302 -178Q1357 -259 1453 -344Q1462 -351 1462 -357Q1462 -363 1441 -363L1378 -361Q1245 -361 1241 -391Q1210 -397 1210 -409Q1210 -413 1214 -414Q1218 -414 1221 -414Q1224 -415 1231 -416Q1238 -417 1342 -432Q1445 -447 1577 -457L1646 -549Q1652 -561 1688 -561Q1724 -561 1724 -546Q1724 -541 1716 -528L1691 -493Q1686 -477 1685 -469Q1685 -462 1699 -462ZM1904 -495Q1914 -495 1917 -491Q1931 -474 1931 -464Q1931 -453 1925 -446Q1919 -438 1910 -428Q1902 -419 1876 -402Q1851 -386 1827 -386Q1809 -389 1809 -408Q1809 -438 1845 -466Q1881 -495 1904 -495ZM1664 -101Q1656 -87 1656 -76Q1656 -65 1668 -65Q1675 -65 1692 -71Q1879 -169 2058 -302Q2067 -295 2067 -285Q2067 -275 2057 -266Q2047 -257 2028 -240Q2010 -223 1958 -179Q1906 -135 1861 -99Q1743 -4 1687 13Q1669 18 1648 18Q1571 18 1571 -64Q1571 -96 1606 -156Q1641 -215 1678 -260Q1715 -306 1727 -311Q1745 -322 1766 -322Q1787 -322 1806 -314Q1812 -311 1812 -306Q1812 -301 1802 -291Q1793 -281 1774 -260Q1754 -239 1716 -188Q1677 -136 1664 -101ZM1910 -44Q1942 -44 1989 -86Q2036 -128 2038 -144Q2026 -154 2012 -180Q1999 -207 1998 -207Q1967 -178 1943 -140Q1905 -76 1905 -52Q1905 -44 1910 -44ZM2126 -289Q2116 -289 2084 -258Q2053 -227 2053 -215Q2053 -212 2059 -203Q2065 -194 2068 -194Q2085 -194 2106 -235Q2128 -276 2128 -282Q2128 -289 2126 -289ZM2128 -160Q2156 -160 2216 -194Q2275 -228 2320 -262L2365 -297Q2374 -290 2374 -280Q2374 -270 2365 -262Q2200 -109 2115 -109Q2109 -109 2097 -111Q1984 20 1903 20Q1849 12 1835 -18Q1827 -33 1827 -56Q1827 -122 1903 -214Q1979 -305 2094 -348Q2104 -348 2109 -344Q2114 -339 2118 -338Q2122 -338 2128 -342Q2135 -347 2146 -348Q2157 -348 2169 -335Q2185 -322 2185 -303Q2185 -247 2128 -160ZM2400 -331Q2408 -331 2426 -323Q2445 -315 2445 -305Q2445 -298 2440 -291L2365 -187Q2352 -171 2352 -169Q2352 -167 2353 -167L2358 -170Q2474 -251 2549 -312Q2563 -322 2572 -322Q2582 -322 2585 -320L2613 -312Q2623 -307 2623 -299Q2623 -291 2619 -286Q2600 -265 2576 -238Q2551 -212 2539 -198Q2527 -185 2512 -168Q2497 -151 2490 -142Q2484 -133 2476 -122Q2468 -110 2465 -102Q2459 -79 2459 -62Q2459 -53 2470 -53Q2482 -53 2512 -67Q2543 -81 2586 -110Q2628 -139 2698 -192Q2769 -246 2822 -283Q2831 -276 2831 -266Q2831 -256 2822 -248Q2790 -217 2741 -170Q2692 -124 2592 -46Q2491 32 2451 32Q2374 32 2374 -50Q2374 -81 2398 -115L2441 -174Q2447 -183 2447 -184Q2447 -186 2441 -181Q2267 -36 2219 -11Q2211 -6 2199 -6Q2166 -6 2166 -36Q2166 -46 2171 -54Q2245 -122 2275 -165Q2299 -189 2326 -232Q2352 -275 2370 -303Q2389 -331 2400 -331Z',2641]]
-// The marque in a 2-unit circle, flat side up: M and G share one octagon.
+// The marque in a 2-unit circle, y down: a steaming teacup on its saucer.
 function emblem(c){
- for(const shape of [
-  [[-.68,.66],[-.68,-.52],[-.47,-.52],[-.36,-.12],[-.25,-.52],[-.04,-.52],[-.04,.66],[-.25,.66],[-.25,.12],[-.36,.46],[-.47,.12],[-.47,.66]],
-  [[.68,-.14],[.68,-.32],[.5,-.52],[.24,-.52],[.06,-.32],[.06,.46],[.24,.66],[.5,.66],[.68,.46],[.68,0],[.36,0],[.36,.18],[.47,.18],[.47,.4],[.42,.46],[.32,.46],[.27,.4],[.27,-.26],[.32,-.32],[.42,-.32],[.47,-.26],[.47,-.14]]
- ]){c.beginPath();for(const q of shape)c.lineTo(...q);c.closePath();c.fill()}
+ c.save();c.strokeStyle=c.fillStyle;c.lineCap='round'
+ c.beginPath();c.moveTo(-.58,-.16);c.lineTo(.36,-.16);c.bezierCurveTo(.36,.22,.16,.44,-.11,.44);c.bezierCurveTo(-.38,.44,-.58,.22,-.58,-.16);c.fill()
+ c.lineWidth=.12;c.beginPath();c.arc(.4,.06,.19,-1.7,1.9);c.stroke();c.beginPath();c.moveTo(-.56,.6);c.lineTo(.34,.6);c.stroke()
+ c.lineWidth=.1;for(const x of [-.3,.08]){c.beginPath();c.moveTo(x,-.32);c.bezierCurveTo(x-.16,-.44,x+.16,-.54,x,-.7);c.stroke()}
+ c.restore()
 }
 // One side of the car as seen from outside, in inches: x runs to the viewer's
 // right and y up. Band behind the front wheel, white line rising into the
-// octagon, and the team name ahead of the rear wheel.
+// roundel, and the team name ahead of the rear wheel.
 const DECAL={x:27.2,low:5.7,high:16.9,line:9.6,at:18.2,r:4.75}
 function sideDecals(p,m,s){
  const {x:end,low,high,line,at,r}=DECAL,W=4096,k=W/(2*end),H=Math.round((high-low)*k)
@@ -395,12 +400,10 @@ function sideDecals(p,m,s){
   c.scale(k,k);c.translate(end,high);c.scale(1,-1)
   c.strokeStyle=c.fillStyle='#f4f3ee';c.lineWidth=.95;c.lineJoin='miter'
   // The front of the car is on the viewer's left on the left side.
-  const cx=s*at,cy=line+.36*r,corner=i=>[cx+r*sin(i*PI/4),cy+r*cos(i*PI/4)],foot=.85*r
-  c.beginPath();c.moveTo(-end-1,line);c.lineTo(cx-foot,line)
-  for(const i of [-2,-1,0,1,2])c.lineTo(...corner(i))
-  c.lineTo(cx+foot,line);c.lineTo(end+1,line);c.stroke()
-  c.save();c.translate(cx,cy-.25);c.rotate(PI/8);c.scale(r*.98,-r*.98);emblem(c);c.restore()
-  // "Rescues (MG) Edition": script either side of a small octagon.
+  const cx=s*at,cy=line+.36*r,foot=Math.asin(-.36)
+  c.beginPath();c.moveTo(-end-1,line);c.arc(cx,cy,r,PI-foot,foot,true);c.lineTo(end+1,line);c.stroke()
+  c.save();c.translate(cx,cy-.1);c.scale(r*.98,-r*.98);emblem(c);c.restore()
+  // "Rescues Edition": script either side of a small roundel.
   const size=2.55/1000,gap=1.05,total=(SCRIPT[0][1]+SCRIPT[1][1])*size+2*gap
   let x=(s>0?-17.4:17.4)-total/2
   c.translate(0,6.85)
@@ -409,7 +412,7 @@ function sideDecals(p,m,s){
    x+=w*size
    if(!i){
     c.save();c.translate(x+gap,.62);c.scale(.95,-.95);c.lineWidth=.13;c.beginPath()
-    for(let j=0;j<8;j++)c.lineTo(sin((j+.5)*PI/4),cos((j+.5)*PI/4));c.closePath();c.stroke();c.scale(.92,.92);emblem(c);c.restore()
+    c.arc(0,0,1,0,2*PI);c.stroke();c.scale(.92,.92);emblem(c);c.restore()
     x+=2*gap
    }
   })
@@ -473,7 +476,7 @@ function cockpit(p,m,line){
  }
  for(const x of [-2.8,-1,.8,2.6])box(d,m.satin,x,25.6,-5.4,.7,1.2,.6,.15)
  box(d,m.satin,13,27.4,-5.55,11,4.6,.3,.12);disc(d,m.chrome,13,28.8,-5.3,.4,.3,12)
- lettering(d,'MG',2,1).position.set(18,30.2,-5.35)
+ lettering(d,'C72',2.4,1).position.set(18,30.2,-5.35)
  line(m.chrome,.22,[[1.2,18,1.5],[1,23.5,2.6]]);mesh(p,new T.SphereGeometry(.85,16,12),m.black,1,24,2.7)
  line(m.black,.5,[[1.4,18,1.2],[1.3,19.4,1.5]]);line(m.chrome,.3,[[2.6,18.5,12],[2.6,20.5,6]]);line(m.black,.45,[[2.6,20.4,6.4],[2.6,21,4.6]])
  for(const x of [-15,-11.5,-8])box(p,m.satin,x,14.5,-10.5,1.8,2.2,.5,.2)
@@ -492,14 +495,14 @@ function cockpit(p,m,line){
   line(m.black,.4,[[s*20.5,14,22],[s*20.4,23,26],[s*19.6,27.4,30]])
  }
 }
-// Three drilled alloy spokes, black rim and the octagon in the horn button.
+// Three drilled alloy spokes, black rim and the badge in the horn button.
 function steering(m){
  const column=group(new T.Group(),-11.4*inch,24.4*inch,.8*inch)
  column.scale.setScalar(inch);column.rotation.x=-.42
  const stalk=group(column);tube(stalk,m.satin,.75,[[0,0,-7],[0,0,-.6]]);bake(stalk)
  const wheel=group(column);wheel.name='handwheel'
  ring(wheel,m.seat,0,0,0,7.1,.5,48);disc(wheel,m.satin,0,0,-.1,1.7,1.1,28)
- fit(mesh(wheel,new T.ShapeGeometry(octagon(1)),m.badge,0,0,.48),1)
+ fit(mesh(wheel,new T.ShapeGeometry(roundel(1)),m.badge,0,0,.48),1)
  for(let i=0;i<3;i++){
   const spoke=group(wheel);spoke.rotation.z=PI+i*2*PI/3
   box(spoke,m.bright,0,4.2,-.1,1.25,5.6,.2,.08)

@@ -30,13 +30,13 @@ function rally(model,{bends=Infinity,gas},seconds,laps=Infinity){
  return {done,wide,low}
 }
 
-test('the Subaru keeps its network index and real proportions',()=>{
+test('the Sideshow keeps its network index and real proportions',()=>{
  assert.equal(vehicles.indexOf(gymkhana),7)
  assert.ok(Math.abs(gymkhana.wheelbase/rallyInch-104.3)<.01)
  assert.ok(Math.abs(gymkhana.halfLength*2/rallyInch-184)<1)
  for(const e of events)assert.equal(eligible(e,'gymkhana'),!e.offroad&&!e.ring)
 })
-test('the Subaru takes the rally bends faster than the Apex and stays on the road',()=>{
+test('the Sideshow takes the rally bends faster than the Apex and stays on the road',()=>{
  // The quickest cornering pace each car can hold for a lap without running wide.
  const quickest=model=>Math.min(...[12,13.5,15].map(bends=>rally(build(model),{bends},70,2)).filter(r=>r.done.length===2&&r.wide<rallyHalf&&r.low>.5).map(r=>Math.min(...r.done)))
  const subaru=quickest(gymkhana),apex=quickest(racer)
@@ -44,10 +44,10 @@ test('the Subaru takes the rally bends faster than the Apex and stays on the roa
  // Both land flat since 1.190.0, which lets the Apex hold a higher pace too.
  assert.ok(subaru<apex-.2)
 })
-test('the Subaru stays on its wheels at a held throttle over every rally crest',()=>{
+test('the Sideshow stays on its wheels at a held throttle over every rally crest',()=>{
  for(const gas of [.65,.8,.9,1]){const {low}=rally(build(gymkhana),{gas},45);assert.ok(low>.3,gas+' leaned to '+low)}
 })
-test('the Subaru drifts with the brake, recovers and stops upright',()=>{
+test('the Sideshow drifts with the brake, recovers and stops upright',()=>{
  const car=new Crawler(()=>0,gymkhana),top=stats(car.model)['Top speed · 4H'][0]
  const slip=()=>Math.abs(Math.asin((car.v.x*Math.cos(car.yaw)-car.v.z*Math.sin(car.yaw))/car.v.length()))
  for(let i=0;i<1400;i++)car.step(1,0)
@@ -59,14 +59,14 @@ test('the Subaru drifts with the brake, recovers and stops upright',()=>{
  for(let i=0;i<620;i++)car.step(0,0,true)
  assert.ok(car.v.length()<.1&&upright(car)>.99)
 })
-test('the Subaru does not tip over in flat turns, with any motor',()=>{
+test('the Sideshow does not tip over in flat turns, with any motor',()=>{
  for(const motor of [0,2])for(const speed of [300,700,1200]){
    const car=new Crawler(()=>0,build(gymkhana,{motor}))
    for(let i=0;i<speed;i++)car.step(1,0)
    for(let i=0;i<500;i++){car.step(1,i<250?1:-1);assert.ok(upright(car)>.85)}
  }
 })
-for(const [course,seconds] of [[1,170],[2,340]])test('the Subaru laps '+circuits[course].name,()=>{
+for(const [course,seconds] of [[1,170],[2,340]])test('the Sideshow laps '+circuits[course].name,()=>{
  const height=course===2?playHeight:surface(paperHeight)
  const car=new Crawler(height,build(gymkhana)),lap=new Lap(circuits[course],STEP),stunts=createStunts()
  const route=driver('cup'),start=course===2?circuits[2].start:route.start,done=[]

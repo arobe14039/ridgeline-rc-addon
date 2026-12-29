@@ -21,9 +21,9 @@ Source files are under [ridgeline/app](../ridgeline/app).
 | --- | --- | --- |
 | Game loop and UI | game.js, index.html, home.js, touch.js, menu.js | Input, menus, camera, HUD, maps, fullscreen, lobby browser and attract mode |
 | Vehicles | models.js, vehicle.js, rigkit.js (shared parts of the original vehicles) with tallorder.js, skitter.js, claycomet.js, cragjack.js and dustbaron.js, rb22.js with its marks in rb22art.js, tuning.js, garage.js, garagebuilds.js, builder.js | Vehicle dimensions, procedural bodywork, upgrades, the build screen shared by races and the garage, and locally saved builds |
-| SCX30 Jeep | jeep.js | Body, roll cage, cabin, decals and wheels of the CJ-7, in millimeters |
-| SCX30 Wrangler | wrangler.js | Body, racks, tools, bumpers, decals and wheels of the Wrangler Rubicon, in millimeters |
-| Drivetrain models | driveline.js | Visible motors, gearboxes, driveshafts, axles, steering and links of the K10 and both Jeeps. One skinned mesh per truck with a bone per moving part, plus a small-parts mesh hidden on Low and Medium |
+| Packmule | jeep.js | Body, roll cage, cabin, decals and wheels of the Packmule, in millimeters |
+| Bramble | wrangler.js | Body, racks, tools, bumpers, decals and wheels of the Bramble, in millimeters |
+| Drivetrain models | driveline.js | Visible motors, gearboxes, driveshafts, axles, steering and links of the Homestead, the Packmule and the Bramble. One skinned mesh per truck with a bone per moving part, plus a small-parts mesh hidden on Low and Medium |
 | Dynamics | jolt.js, physics.js, drivetrain.js, height.js | Jolt integration, contacts, terrain sampling, wheel slip, gearing, differentials and air control |
 | Things to pass under | covers.js | Decks, ramps and boards with open space below. By chassis height each is a floor, a wall or nothing. Holds vehicles under a deck, and lists rigid slabs for the loose objects. Tested by tests/under.test.mjs |
 | Flight and recovery | helicopter.js, hoist.js, rescue.js, shared.js | Hover and flight, the swinging hoist (same model in browser and server), winches, magnetic pickups, anchors and towing |

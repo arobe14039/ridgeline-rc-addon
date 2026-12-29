@@ -98,7 +98,7 @@ setInterval(()=>{if(!window.paused)tick(window.rush??1)},16)`
  await bo.waitForFunction(()=>document.querySelector('.bpart').textContent==='Wheelie bar')
  await ann.click('#builder .bgo');await bo.tap('#builder .bgo')
  await ann.waitForSelector('.rbuilt');await bo.waitForSelector('.rbuilt')
- await ann.waitForFunction(()=>/MG Midget/.test(document.querySelector('.rlist').textContent)&&state().selection===7)
+ await ann.waitForFunction(()=>/Crumpet/.test(document.querySelector('.rlist').textContent)&&state().selection===7)
  // The arrow keys and Enter work the lobby.
  await ann.keyboard.press('ArrowDown');await ann.keyboard.press('ArrowUp')
  assert.ok(await ann.evaluate(()=>document.querySelector('#raceStage').contains(document.activeElement)))

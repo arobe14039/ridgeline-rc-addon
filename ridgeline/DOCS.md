@@ -64,7 +64,7 @@ These rooms do not appear in the lobby list. To let anyone find your race, pick 
 
 | Cup | Tracks | Vehicles |
 |---|---|---|
-| Race Circuit | Kitchen Grand Prix, Backyard Supercross, Red Rock Canyon Run and Toybox Grand Prix with 3 laps each | Every car and truck: Gymkhana Subaru, Apex 27, MG Midget, KDX200, Skitter 8, Clay Comet 14, Red Bull RB22, Jeep CJ-7, Jeep Wrangler, Chevrolet K10, Sportsman 570, Tall Order, Cragjack 4, Dust Baron 52 |
+| Race Circuit | Kitchen Grand Prix, Backyard Supercross, Red Rock Canyon Run and Toybox Grand Prix with 3 laps each | Every car and truck: Sideshow 88, Apex 27, Crumpet, Horsefly 200, Skitter 8, Clay Comet 14, Nightjar 71, Packmule, Bramble, Homestead, Groundhog 500, Tall Order, Cragjack 4, Dust Baron 52 |
 | Flight Cup | Countertop, Backyard, Canyon, Training and Bedroom Rings with 3 laps each | Swift A1, Balsa Biplane, Paper Plane |
 
 In a race the trucks are geared up to the pace of the race cars, so pick whichever you like. Free roam and trials keep their own speeds. The host picks the cup. Choose a vehicle and it drives onto a turntable, ready to be built. There are four reels side by side: **Color**, **Wheels**, **Rear** and **Front**. Each spins up and down without end. Whatever stops in the frame is fitted to the car at once.
@@ -73,7 +73,7 @@ In a race the trucks are geared up to the pace of the race cars, so pick whichev
 - Keyboard: left and right change reel, up and down turn it. **Enter** or **Space** locks the car in, **R** picks parts at random and **Esc** goes back to the cars. In split screen on one keyboard, P1 uses W, A, S, D and Space, P2 the arrow keys and Enter.
 - Controller: the left stick or D-pad does the same, the right stick turns the car. **A** locks it in, **Y** picks at random and **B** goes back.
 
-Cars, trucks and the KDX200 have parts of their own, six for each reel with the factory ones. Everyone in the race sees them on your car. A part is neutral or trades one point between Speed, Launch and Grip. A point of Speed is 1% more top speed. A point of Launch is 10% more pull and makes every boost last 8% longer. A point of Grip turns 4% tighter and charges drifts 4% faster. They are weighed against each other, so no build is ahead of another. The readout shows the total. Color is for looks only, and **My paint** keeps the finish from your garage. Wheels, body kits, motors and setups from the garage stay in free roam.
+Cars, trucks and the Horsefly 200 have parts of their own, six for each reel with the factory ones. Everyone in the race sees them on your car. A part is neutral or trades one point between Speed, Launch and Grip. A point of Speed is 1% more top speed. A point of Launch is 10% more pull and makes every boost last 8% longer. A point of Grip turns 4% tighter and charges drifts 4% faster. They are weighed against each other, so no build is ahead of another. The readout shows the total. Color is for looks only, and **My paint** keeps the finish from your garage. Wheels, body kits, motors and setups from the garage stay in free roam.
 
 Press **Lock it in**, then **Ready**. **Change parts** in the lobby opens the builder again. The host can use **Start now** once every driver has locked in a car. Someone who has not picked one for 45 seconds is marked **Away?** and no longer holds up the start: they race in a factory car. Changing cups resets everyone's choices. The build lasts for the cup, and your last build of each vehicle is remembered on that device.
 
@@ -290,31 +290,29 @@ Start driving in any room. Press **X** on a second Xbox controller or the keyboa
 
 Rendering two views uses extra graphics memory and may reduce frame rate.
 
-## SCX30 Jeep CJ-7 Renegade
+## Packmule
 
-[View the Jeep on the trail](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/scx30-jeep.jpg)
+[View the Packmule on the trail](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/packmule.jpg)
 
-Open the game menu and choose **SCX30 · Jeep CJ-7 Renegade**. It follows Axial's red SCX30 CJ-7, which measures 144.5 × 73.2 × 73.2 mm with a 99 mm wheelbase, at the same scale as the K10. The body, roll cage, decals, wheels and chassis are drawn from product photos. The RC antenna is the only addition and is cosmetic. The simulation uses game-scale mass, gearing and suspension tuning.
+Open the game menu and choose **Packmule**. It is a made-up open-top trail crawler with a roll cage, big soft tires and its name on the hood. The RC antenna is cosmetic. The simulation uses game-scale mass, gearing and suspension tuning.
 
-## SCX30 Jeep Wrangler Rubicon
+## Bramble
 
-![Axial SCX30 Jeep Wrangler Rubicon](https://raw.githubusercontent.com/arobe14039/ridgeline-rc-addon/main/docs/scx30-wrangler.jpg)
+[View the Bramble on the trail](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/bramble.jpg)
 
-Open the game menu and choose **SCX30 · Jeep Wrangler Rubicon**. It follows Axial's green SCX30 Wrangler (AXI-2261T1), which has a 99 mm wheelbase and measures about 152 × 70 × 70 mm, at the same scale as the CJ-7 and K10. The racks, tools, cans, decals, wheels and tires are modeled from Axial's photos. The antenna is the only addition.
+Open the game menu and choose **Bramble**. It is a made-up four-door trail crawler with a loaded roof rack, tools and cans, at the same scale as the Packmule and the Homestead. The antenna is cosmetic.
 
-## SCX30 Chevrolet K10
+## Homestead
 
-Open the game menu and choose **SCX30 · Chevrolet K10**. The factory build uses green paint, chrome bumpers, a ribbed black bed and five-slot wheels. The flexible antenna is cosmetic. Switch to 4L for slower climbs.
+Open the game menu and choose **Homestead**, a made-up classic pickup crawler. The factory build uses green paint, chrome bumpers, a ribbed black bed and five-slot wheels. The flexible antenna is cosmetic. Switch to 4L for slower climbs. The simulation uses game-scale mass, gearing and suspension tuning.
 
-The [Axial SCX30 K10](https://www.axialadventure.com/product/axial-1-30-scx30-chevrolet-k10-4x4-truck-brushed-rtr/AXI-2260.html) measures 161 × 77 × 75 mm with a 99 mm wheelbase. The game scales those proportions to the other crawlers. Panel shapes and tire dimensions are estimated from photos. The simulation uses game-scale mass, gearing and suspension tuning.
-
-[Front view](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/k10-front.jpg) · [Bed and tailgate](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/k10-rear.jpg)
+[Front view](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/homestead-front.jpg) · [Bed and tailgate](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/homestead-rear.jpg)
 
 ## Drifting
 
 Every land vehicle drifts. Turn and tap **Space**, **Xbox A** or **Drift**, then keep the throttle and the steering on to hold the slide. More steering holds a wider angle. Lift off, straighten or countersteer to regain grip. Braking in a straight line stops the vehicle.
 
-Trucks, Jeeps and the ATV drift in 4H once they are rolling. In 4L, at a crawl and on steep faces the same button only brakes, and the touch **Drift** button is hidden in 4L.
+Trucks and the ATV drift in 4H once they are rolling. In 4L, at a crawl and on steep faces the same button only brakes, and the touch **Drift** button is hidden in 4L.
 
 ## Body movement
 
@@ -322,7 +320,7 @@ Cars, trucks and the ATV lean out of bends, squat when you accelerate, dive when
 
 ## Trucks in 4H and 4L
 
-In free roam and in time trials on the circuits, the trucks and Jeeps reach twice the speed in 4H that they have in offroad trials. Shift to **4L** with G or Xbox X for rocks, ledges and careful work: 4L is slow everywhere. Reverse is no faster than before. Offroad trials keep the slower 4H, because their obstacles and medal times are made for it.
+In free roam and in time trials on the circuits, the trucks reach twice the speed in 4H that they have in offroad trials. Shift to **4L** with G or Xbox X for rocks, ledges and careful work: 4L is slow everywhere. Reverse is no faster than before. Offroad trials keep the slower 4H, because their obstacles and medal times are made for it.
 
 ## Apex 27 RC drift racer
 
@@ -334,25 +332,25 @@ Accelerate in 4H, turn and briefly hold **Space**, **Xbox A** or **Drift** to sl
 
 The antenna and wing are cosmetic. The smaller body has its own multiplayer contact dimensions, tow points and magnetic pickup height.
 
-## 1972 MG Midget
+## Crumpet
 
-[View the Midget in the kitchen](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/mg-midget.jpg)
+[View the Crumpet in the kitchen](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/crumpet.jpg)
 
-Choose **1972 MG Midget** in the game menu. The body follows the real Mk III: an 80 in wheelbase, 137.6 in overall length and 13 in wheels, sized to match the trucks. It has the round rear wheel arches, recessed black grille and split rear bumper of the 1972 car. The eight-spoke wheels, white-letter tires, body-color sills and side decals copy the owner's own Midget. The twin racing stripes run over the bonnet and boot. The RC antenna is the only addition and is cosmetic.
+Choose **Crumpet** in the game menu. It is a made-up British roadster of the 1970s with round rear wheel arches, a recessed black grille, a split rear bumper, eight-spoke wheels, white-letter tires and twin racing stripes over the bonnet and boot. The RC antenna is cosmetic.
 
 It drives like the Apex, with less power and grip. Accelerate in 4H, and turn while tapping the brake to slide. The low body suits roads, the Kitchen Cup and Playroom Speedway rather than rock climbs, so offroad trials are for the trucks. The windshield frame is part of the contact shape.
 
-## Gymkhana Subaru STI
+## Sideshow 88
 
-[View the Subaru on the Red Rock Rally](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/gymkhana-subaru.jpg)
+[View the Sideshow on the Red Rock Rally](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/sideshow.jpg)
 
-Choose **Gymkhana Subaru STI** in the game menu. It copies Travis Pastrana's 2020 Gymkhana car: a 104.3 in wheelbase, 184 in long, with the wide body, canards, side vents, splitter, rear wing, roll cage and full race livery. The RC antenna is the only addition and is cosmetic.
+Choose **Sideshow 88** in the game menu. It is a made-up rally car with a wide body, canards, side vents, splitter, rear wing, roll cage and a full race livery with made-up sponsors. The RC antenna is cosmetic.
 
-It is made for the Red Rock Rally. It grips dirt better than the Apex and the Midget, turns harder at speed and settles quickly after a crest. Hold the throttle out of bends, and turn while tapping the brake to slide. Time trials and laps work on every course. Crawls are for the trucks.
+It is made for the Red Rock Rally. It grips dirt better than the Apex and the Crumpet, turns harder at speed and settles quickly after a crest. Hold the throttle out of bends, and turn while tapping the brake to slide. Time trials and laps work on every course. Crawls are for the trucks.
 
-## Red Bull RB22
+## Nightjar 71
 
-Choose **Red Bull RB22** in the game menu. It copies the 2026 Formula 1 car with number 6 at 1:10: 3400 mm between the axles and 1900 mm wide on the real car, with its halo, open wheels on wishbones, front and rear wing, floor, diffuser and the full livery. The RC antenna and the driver are the only additions.
+Choose **Nightjar 71** in the game menu. It is a made-up open-wheel grand prix car at 1:10 with a halo, wishbones, front and rear wing, floor, diffuser and a full livery with made-up sponsors. The RC antenna is cosmetic.
 
 It is the fastest car in the game: about 75% faster than the Apex 27 in free roam and time trials, and quicker than any truck. Its wings press it down, so it grips harder the faster it goes, and they keep it level over crests. Ease off well before a tight bend. In races it comes down to the pace of the others, so every car can still win. Its belly is low, so offroad trials are for the trucks.
 
@@ -370,26 +368,26 @@ Five vehicles designed for this game. They follow the proportions and working pa
 | **Cragjack 4** | Tube-frame rock bouncer | Steers with all four wheels and climbs what stops the other trucks |
 | **Dust Baron 52** | Long-travel desert race truck | Stays calm and fast over ruts, rollers and big landings |
 
-- **Wheelies** in Tall Order work as on the KDX200: keep the throttle on and pull back, with the **Down arrow** and **W**, the left stick down, or a slide down on the left of a touch screen. Push forward to drop the nose.
+- **Wheelies** in Tall Order work as on the Horsefly 200: keep the throttle on and pull back, with the **Down arrow** and **W**, the left stick down, or a slide down on the left of a touch screen. Push forward to drop the nose.
 - **Clay Comet 14** slides when you give full throttle with more than half steering. Ease off the throttle and it grips again. The wing presses it down the faster you go.
 - **Dust Baron 52** goes into a long slide by itself when you hold full throttle and full steering in free roam. Ease off either one and it grips again.
 - **Tall Order, Cragjack 4 and Dust Baron 52** have 4H and 4L and may enter every offroad trial. All five run the races and time trials, and drift with the drift button like every land vehicle.
 
 Every shock, link, axle and drive shaft moves with the wheels. The garage and the race builder fit them like the other cars.
 
-## Polaris Sportsman 570
+## Groundhog 500
 
-[View the Sportsman on Red Rock Pass](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/sportsman-570.jpg)
+[View the Groundhog on Red Rock Pass](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/groundhog.jpg)
 
-Choose **Polaris Sportsman 570** in the game menu. It follows the 2025 Sportsman 570 Premium in Storm Gray: a 50.5 in wheelbase, 83 in long, on 26 in tires and 14 in wheels. The struts, rear arms, drive shafts and springs move with the wheels, and the handlebar turns with the steering. The RC antenna is the only addition and is cosmetic.
+Choose **Groundhog 500** in the game menu. It is a made-up utility four-wheeler on 26 in tires and 14 in wheels. The struts, rear arms, drive shafts and springs move with the wheels, and the handlebar turns with the steering. The RC antenna is cosmetic.
 
 It drives in 4H and 4L like the trucks, with a higher top speed, a softer ride and quicker steering. It may enter every race and offroad trial. The wheelbase is short, so on a sharp crest the belly can touch before the rear wheels climb. Back up and take it with some speed.
 
-## 1987 Kawasaki KDX200
+## Horsefly 200
 
-[View the KDX200 at the Red Rock Rally](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/kdx200.jpg)
+[View the Horsefly at the Red Rock Rally](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/horsefly.jpg)
 
-Choose **1987 Kawasaki KDX200** in the game menu. It follows the real enduro bike: a 56 in wheelbase, 21 and 18 in wheels, a 43 mm fork with blue gaiters and an air-cooled two-stroke. The RC antenna is the only addition and is cosmetic.
+Choose **Horsefly 200** in the game menu. It is a made-up two-stroke enduro bike from the 1980s with 21 and 18 in wheels and a long fork with plum gaiters. The RC antenna is cosmetic.
 
 Steer and the bike leans in hard, up to about 60 degrees, with no need for the drift button. Turn and tap the brake to slide the rear wheel, then hold the throttle and the steering to keep it sliding. For a wheelie, keep the throttle on and pull back: the **Down arrow** with **W**, the left stick down, or a slide down on the left of a touch screen. In the air, the same controls tilt it to match the landing. If it falls over, the throttle picks it up, and **Recover** works as usual.
 
@@ -511,7 +509,7 @@ The server keeps the times and the ghosts of the top three in the add-on's data 
 
 ## Offroad trials
 
-Twenty obstacle courses that ask everything of a vehicle: walls, balance beams, seesaws, boulders, gaps and long climbs, high above the ground, joined by wide, banked bends. Each trial has its own obstacles. Any offroad vehicle may enter: the trucks, the Jeeps, the Sportsman, the KDX200, Tall Order, Cragjack 4 and Dust Baron 52. Drive up to the marker posts and accept the challenge, or pick a trial from the Drive tab of the menu. You start in 4H and can shift to 4L at any time.
+Twenty obstacle courses that ask everything of a vehicle: walls, balance beams, seesaws, boulders, gaps and long climbs, high above the ground, joined by wide, banked bends. Each trial has its own obstacles. Any offroad vehicle may enter: the trucks, the Groundhog, the Horsefly 200, Tall Order, Cragjack 4 and Dust Baron 52. Drive up to the marker posts and accept the challenge, or pick a trial from the Drive tab of the menu. You start in 4H and can shift to 4L at any time.
 
 | Course | Medium | Hard | Extreme |
 | --- | --- | --- | --- |
@@ -528,7 +526,7 @@ Drive through the pairs of posts in order. Each pair is a checkpoint, and the ne
 - **Faults**: fall off, roll over or leave the course and you are back at the last checkpoint within a moment, with **5 seconds** added. Recover does the same, so use it when you are stuck.
 - **Medals**: finishing earns Bronze. Silver and Gold have a time to beat, shown at the start line. Platinum also has to be without a fault.
 - Speed is not everything. Climbs and gaps need a run-up. Beams, seesaws and boulders need a steady hand. Lean the vehicle with the stick while it is in the air.
-- Beams are as wide apart as the wheels. On the KDX200, ride along one of them.
+- Beams are as wide apart as the wheels. On the Horsefly 200, ride along one of them.
 - A seesaw tips once you are past its middle. Wait for it to come down.
 - On the ore lift and in the toaster, stop in the middle and wait. It leaves once you are well aboard. Pushing against the wall can tip you over.
 - Dark, worn boards and loose blocks fall a moment after you touch them. Sponges sink while you stand on them. Keep moving.
@@ -551,11 +549,11 @@ Orange dots on both maps mark where trials start.
 
 Select a ground vehicle in the game menu, then open **Garage** with the toolbar, E or Xbox RB. It works like the build screen before a race, with five reels:
 
-- **Color**: nine paints. The Gymkhana Subaru and the Red Bull RB22 keep their livery, so they have no color reel.
+- **Color**: nine paints. The Sideshow 88 and the Nightjar 71 keep their livery, so they have no color reel.
 - **Wheels**: the race wheels, and here they also drive differently. Some grip more, others roll faster and slide more. Sand paddles stand taller.
 - **Body**: complete kits, shown on your vehicle. They are looks only, except that **Rescue** on a truck adds weight and pulls harder with the winch (68 instead of 46 N) and on tows.
-- **Motor**: Factory, Torque, Brushless, Modified and Insane. Insane reaches 2.6 times the factory speed in the trucks and the Sportsman, and 1.9 times in the cars and the KDX200. Race laps and ring runs with Modified or Insane are timed but not saved, so best times stay fair. Offroad trials save your time with any motor.
-- **Setup**: one pick for the ride height, springs, gearing and controls together. Trucks have All-round, Climber, Low and Jumper. Cars have All-round, Low, Sharp and Dirt. The KDX200 has All-round, Low and Jumper.
+- **Motor**: Factory, Torque, Brushless, Modified and Insane. Insane reaches 2.6 times the factory speed in the trucks and the Groundhog, and 1.9 times in the cars and the Horsefly 200. Race laps and ring runs with Modified or Insane are timed but not saved, so best times stay fair. Offroad trials save your time with any motor.
+- **Setup**: one pick for the ride height, springs, gearing and controls together. Trucks have All-round, Climber, Low and Jumper. Cars have All-round, Low, Sharp and Dirt. The Horsefly 200 has All-round, Low and Jumper.
 
 The line beside the name says what a pick does, and the three bars compare the whole build with the factory vehicle. Swipe a reel, tap its arrows, use the mouse wheel, or use the arrow keys or D-pad. Drag the vehicle or use the right stick to look around it. **Drive** (A or Enter) keeps the build and settles the vehicle on nearby stable ground. **Reset** (Y or R) returns to factory parts. **Cancel** (B or Esc) leaves everything as it was. Each vehicle remembers its last build on this device, separately for each split-screen player.
 
@@ -657,7 +655,7 @@ The recordings are public domain (CC0), by [Kenney](https://kenney.nl) and autho
 
 ## Controller rumble
 
-Every vehicle shakes the controller: landings, crashes, rough ground, sliding tires, the engines of the dirt bike, the Sportsman and the V8 trucks, the pull of a hard turn in a plane, and the helicopter's rotor and magnet. The start lights, laps and items of a race are felt too. In split screen each player's controller follows their own vehicle.
+Every vehicle shakes the controller: landings, crashes, rough ground, sliding tires, the engines of the dirt bike, the Groundhog and the V8 trucks, the pull of a hard turn in a plane, and the helicopter's rotor and magnet. The start lights, laps and items of a race are felt too. In split screen each player's controller follows their own vehicle.
 
 **Menu → Settings → Controller → Rumble** steps through Full, Low and Off, and shakes once so you can feel the strength. The setting is saved in this browser, separately for player two. The controller stays still in menus and while you drive with the keyboard or touch.
 

@@ -11,7 +11,7 @@ Baseline · [1.17.0](../ridgeline/CHANGELOG.md) · [Architecture](game-architect
 [1.18.0 measurements, test instructions and remaining device checks](performance.md). The instrumented build is ready for hardware validation. The exit targets remain unverified.
 
 - [x] **1A** Add a switchable performance overlay and local report export. Record median and 95th-percentile frame times, frames over 100 ms, draw calls, triangles, resolution, physics time, network latency and time to first controllable frame.
-- [x] **1B** Record repeatable 90-second runs through Kitchen Cup in the Apex, Razorback in the K10 and the Playroom loop. Include the helicopter overhead and a two-player Kitchen Cup run. Save inputs and camera paths so comparisons use the same route.
+- [x] **1B** Record repeatable 90-second runs through Kitchen Cup in the Apex, Razorback in the Homestead and the Playroom loop. Include the helicopter overhead and a two-player Kitchen Cup run. Save inputs and camera paths so comparisons use the same route.
 - [ ] **1C** Run three passes on the problem laptop, desktop and phone. Record hardware, browser, power mode and graphics preset. Compare cold and warm loads, including the first minute when spare courses are prepared.
 - [x] **1D** Fix the largest measured stalls first. Profile deferred geometry work, shader compilation, split-screen duplication and per-frame allocations. Break long jobs into smaller steps and use distance-based detail where it helps.
 - [x] **1E** Automate a before-and-after report. Keep the 180 Hz physics step and compare identical handling tests at every graphics setting.
@@ -23,7 +23,7 @@ Baseline · [1.17.0](../ridgeline/CHANGELOG.md) · [Architecture](game-architect
 [1.19.0 handling measurements and validation instructions](handling.md). Game changes are implemented. Reference matching and player validation remain open.
 
 - [x] **2A** Build a test area with measured slopes, diagonal steps, a skidpad, braking markers and a jump. Record wheel loads, slip, body roll and landing rebound.
-- [ ] **2B** Compare each crawler against reference footage. Tune low-speed throttle, steering return, hill hold, axle articulation and rollover thresholds. Keep differences between the CJ-5 and K10.
+- [ ] **2B** Compare each crawler against reference footage. Tune low-speed throttle, steering return, hill hold, axle articulation and rollover thresholds. Keep differences between the first Packmule and Homestead.
 - [x] **2C** Tune Apex drift entry, countersteer and recovery. Check takeoff, air trim and landings across stock and upgraded builds.
 - [x] **2D** Add camera obstruction checks and smooth recovery after jumps, reversing and rollovers. Test under furniture, next to walls and beneath elevated track.
 - [x] **2E** Tune helicopter hover, rotor spool and swinging cargo. Test pickup, release and a dropped truck landing on uneven terrain.
@@ -43,9 +43,9 @@ Baseline · [1.17.0](../ridgeline/CHANGELOG.md) · [Architecture](game-architect
 
 ## Phase 4 · Vehicle art and garage
 
-- [ ] **4A** Use the K10 as the reference vehicle. Create front, rear, profile, underbody and three-quarter comparison sheets under matched lighting. Track measured dimensions separately from estimates.
+- [ ] **4A** Use the Homestead as the reference vehicle. Create front, rear, profile, underbody and three-quarter comparison sheets under matched lighting. Track measured dimensions separately from estimates.
 - [ ] **4B** Refine panel curvature, glass thickness, rubber, metallic paint, chrome, lights and interior depth. Animate steering linkages, driveshafts, tire compression and antenna flex from simulation data.
-- [ ] **4C** Standardize attachment points, collision bounds, wheel clearance and levels of detail. Apply the same review to the CJ-5, Apex and helicopter.
+- [ ] **4C** Standardize attachment points, collision bounds, wheel clearance and levels of detail. Apply the same review to the first Packmule, Apex and helicopter.
 - [ ] **4D** Add saved build slots, stock comparison, undo and reset. Validate every supported part at full steering lock and suspension travel, including remote and split-screen views.
 
 **Exit** — Approve side-by-side reference renders and moving close-ups. Preview, saved build, physics and peer appearance agree. No stock wheel clips bodywork through normal travel. Retain Phase 1 performance.

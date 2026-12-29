@@ -1,12 +1,12 @@
-# Red Bull RB22 · 1.267.0
+# Nightjar 71 · 1.267.0
 
 Stock builds, level ground, free roam gears. Simulated speeds and units. The rally lap is the best one of the same simple driver.
 
 | Vehicle | Top speed | Time to 15 | Pull in a bend at 12 | At 20 | Rally lap |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Red Bull RB22 | 30.4 | 0.86 s | 2.6 g | 3.2 g | 20.5 s |
+| Nightjar 71 | 30.4 | 0.86 s | 2.6 g | 3.2 g | 20.5 s |
 | Apex 27 | 17.4 | 1.84 s | 1.7 g | 1.9 g | 25.6 s |
-| Subaru | 17.4 | 1.63 s | 2.1 g | 2.4 g | 25.4 s |
+| Sideshow | 17.4 | 1.63 s | 2.1 g | 2.4 g | 25.4 s |
 | Skitter 8 | 16.5 | 1.68 s | 2.1 g | 2.0 g | 24.8 s |
 | Tall Order | 22.5 | 1.43 s | 1.7 g | 2.4 g | 26.2 s |
 
@@ -20,11 +20,11 @@ A 7 unit drop at 14 units a second, level ground. Time in the air again after to
 
 | Vehicle | Before | Now |
 | --- | ---: | ---: |
-| KDX200 | 1.03 s | 0 |
-| SCX30 CJ-7 | 0.65 s | 0 |
-| Subaru | 0.58 s | 0 |
-| Rubicon | 0.52 s | 0 |
-| K10 | 0.42 s | 0 |
+| Horsefly 200 | 1.03 s | 0 |
+| Packmule | 0.65 s | 0 |
+| Sideshow | 0.58 s | 0 |
+| Bramble | 0.52 s | 0 |
+| Homestead | 0.42 s | 0 |
 | Apex 27 | 0.26 s | 0 |
 
 Doubling the mass gave the same numbers, because every force is per unit of mass. The springs and the hard contact of the belly gave back too much. `LANDING` and `settle` in `physics.js` let the body rise no faster than .8 units a second for .8 seconds after a flight, and damp the pitch. With less pitch damping (9 instead of 16) the Apex tips over in the Waffle Run triple. In races `kart.js` does its own version (`kart` in `raceTune`). `tests/landing.test.mjs` guards it.
@@ -37,7 +37,7 @@ Stock builds, level ground, top speed in 4H. Simulated speeds and units.
 
 | Vehicle | Top speed before | Now | 90% of it after | Turning radius | Radius in a drift | Stops in |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| K10, Jeeps | 7.3 | 14.8 | 1.4 s | 10.5 | 10.8 | 10.2 |
+| Homestead, Packmule, Bramble | 7.3 | 14.8 | 1.4 s | 10.5 | 10.8 | 10.2 |
 | Tall Order | 11.1 | 22.5 | 1.8 s | 23.8 | 22.3 | 22.5 |
 | Cragjack 4 | 9.3 | 18.7 | 1.3 s | 14 | 14 | 13.7 |
 | Dust Baron 52 | 11.0 | 22.3 | 1.7 s | 20 | 21 | 21.0 |
@@ -66,9 +66,9 @@ Stock builds, level ground, 180 Hz Jolt, top speed in 4H, then full throttle and
 | Vehicle | Front wheels before | Now | Radius before | Now | Radius in a drift |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Apex 27 | 9° | 20° | 26.9 | 15.3 | 10.8 |
-| MG Midget | 10° | 20° | 20.7 | 11.9 | 8.5 |
-| Subaru | 13° | 20° | 19.8 | 12.1 | 8.6 |
-| Sportsman 570 | 14° | 20° | 11.3 | 8.0 | 8.2 |
+| Crumpet | 10° | 20° | 20.7 | 11.9 | 8.5 |
+| Sideshow | 13° | 20° | 19.8 | 12.1 | 8.6 |
+| Groundhog 500 | 14° | 20° | 11.3 | 8.0 | 8.2 |
 
 The front wheels lost lock with the square of the speed (`drive.fade`), and the tires ran wide on top of that. `CORNER` in `physics.js` sets the smallest lock and an extra pull toward the inside of the turn. The pull acts at the center of mass. Raising tire grip by the same amount rolled 5 to 7 of 14 random builds over; the pull rolled none. The road cars now slide on the same model as the trucks, with their own `ROAD_SLIDE`. `RULES` was not raised: laps get quicker, so old best times can be beaten.
 
@@ -79,18 +79,18 @@ Stock builds, level ground, 180 Hz Jolt. Top speed in 4H, full steering, brake t
 | Vehicle | Speed before | Slide angle held | Front wheels | Speed after |
 | --- | ---: | ---: | ---: | ---: |
 | Apex 27 | 17.4 | 18° | 9° to 11° | 14.6 |
-| Subaru | 17.4 | 19° | 13° to 17° | 13.4 |
-| SCX30 K10 | 7.3 | 21° | 7° to 13° | 5.5 |
-| Sportsman 570 | 10.3 | 22° | 7° to 10° | 8.4 |
-| KDX200 | 15.5 | 22° | 3° to 7° | 11.6 |
+| Sideshow | 17.4 | 19° | 13° to 17° | 13.4 |
+| Homestead | 7.3 | 21° | 7° to 13° | 5.5 |
+| Groundhog 500 | 10.3 | 22° | 7° to 10° | 8.4 |
+| Horsefly 200 | 15.5 | 22° | 3° to 7° | 11.6 |
 
 In 1.93.0 the front wheels followed the path in a slide, which looked and felt like automatic countersteering. Alex asked for the race cars' drift instead, so the wheels now stay turned into the corner on a small lock.
 
 Drifting is slower than gripping, so saved times stay fair and `RULES` was not raised. `SLIDE` at the top of `physics.js` sets the angle and how firmly it is held. `swing` turns the body at the rate the path bends, plus a push toward the wanted angle. Braking hard while turning takes about a third longer to stop than braking straight, because the rear slides.
 
-# SCX30 Jeep · 1.49.0
+# Packmule · 1.49.0
 
-The CJ-7 replaces the CJ-5 below, under the same saved id. It is wider and lower with larger tires. Its 15% throttle distance and steering return still meet the CJ-5 targets in `tests/handling.test.mjs`. `massDrop` is .22: at .19 and under, the scripted driver slides off a croissant on Chopping Block and touches a marker.
+The Packmule replaces the first Packmule below, under the same saved id. It is wider and lower with larger tires. Its 15% throttle distance and steering return still meet the first Packmule targets in `tests/handling.test.mjs`. `massDrop` is .22: at .19 and under, the scripted driver slides off a croissant on Chopping Block and touches a marker.
 
 # Stability · 1.38.0
 
@@ -101,8 +101,8 @@ Compared with 1.36.0. Tips per 1,000 units on Kitchen Cup by a scripted driver t
 | Apex, stock | 4.7 | 4.4 |
 | Apex, fastest motor, battery and gearing | 14.1 | 7.9 |
 | Apex, fast with tall grippy tires and lift | 17.5 | 9.9 |
-| CJ-5, fast | 6.1 | 2.0 |
-| K10, fast | 6.6 | 3.3 |
+| first Packmule, fast | 6.1 | 2.0 |
+| Homestead, fast | 6.6 | 3.3 |
 
 Tips come from bumps and jump landings, not from flat turns. `massDrop` in `models.js` sets each center of gravity. `ROLL_DAMPING` in `physics.js` settles the Apex after a bump. Crawlers faster than stock lose steering lock with speed. `DISPLAY` in `units.js` scales shown speeds only.
 
@@ -114,10 +114,10 @@ Compared with 1.20.0 at commit f284b42, stock builds, level ground, 180 Hz Jolt,
 | --- | ---: | ---: |
 | Apex slide angle, handbrake tapped then throttle and steering held | gone after about 2 s | holds about 22° |
 | Apex coast from top speed | 59 units, 7.7 s | about 34 units, 4.2 s |
-| Rebound speed after a 1.5 unit drop, CJ-5 | 1.84 | 1.21 |
+| Rebound speed after a 1.5 unit drop, first Packmule | 1.84 | 1.21 |
 | Rebound speed after a 1.5 unit drop, Apex | 1.85 | 1.21 |
 
-`PATCH`, `HYSTERESIS` and `REACTION` at the top of `physics.js` set the tire relaxation distance, tire energy loss and airborne motor reaction. Raising `HYSTERESIS` or `REACTION` tips the Apex further off the Waffle Run triple at full throttle, so rerun the launch tests after changing either. The K10, Summit and CJ-5 throttle, steering return and hill hold targets below are unchanged.
+`PATCH`, `HYSTERESIS` and `REACTION` at the top of `physics.js` set the tire relaxation distance, tire energy loss and airborne motor reaction. Raising `HYSTERESIS` or `REACTION` tips the Apex further off the Waffle Run triple at full throttle, so rerun the launch tests after changing either. The Homestead, Summit and first Packmule throttle, steering return and hill hold targets below are unchanged.
 
 # Phase 2 driving checks · 1.19.0
 
@@ -127,12 +127,12 @@ Node 24 on Linux, stock builds, level ground, 180 Hz Jolt. Compare against 1.18.
 
 | Vehicle | Previous distance | New distance | Previous return | New return |
 | --- | ---: | ---: | ---: | ---: |
-| 1976 CJ-5 | 1.039 m | 0.918 m | 172 ms | 161 ms |
-| SCX30 K10 | 1.039 m | 0.841 m | 172 ms | 144 ms |
+| First Packmule | 1.039 m | 0.918 m | 172 ms | 161 ms |
+| Homestead | 1.039 m | 0.841 m | 172 ms | 144 ms |
 
 ## Regression checks
 
-Run `node --test --test-concurrency=2 tests/*.mjs` from the repository root. The handling suite checks all three inclines, diagonal suspension travel and 35° hill hold. The Apex must land upright before the end of the lane with both stock and upgraded motors. The air trim checks exercise all three motors. The camera tests sweep a line beneath and through the desk, track and walls. The flight tests check spool, hover, sling lag and a K10 dropped on uneven ground.
+Run `node --test --test-concurrency=2 tests/*.mjs` from the repository root. The handling suite checks all three inclines, diagonal suspension travel and 35° hill hold. The Apex must land upright before the end of the lane with both stock and upgraded motors. The air trim checks exercise all three motors. The camera tests sweep a line beneath and through the desk, track and walls. The flight tests check spool, hover, sling lag and a Homestead dropped on uneven ground.
 
 With GAME_URL set to the running container, run these with Playwright and Chromium installed.
 

@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {mat,group,mesh,box,disc,ring,bake,texture,lensGlass} from './vehicle.js'
-// Axial SCX30 Jeep CJ-7 "Renegade" with GenRight armor. Drawn in the K10's
+// The Packmule, our own open-top trail rig with bolt-on armor. Drawn in the pickup's
 // millimeters, because both sit on the same chassis: y = 0 on the ground at
 // ride height, z = 0 midway between the axles, nose toward -z.
 const {PI,sin,cos,abs,min,max,sqrt,hypot,sign}=Math,tau=2*PI
@@ -90,15 +90,15 @@ function hoodSkin(p,m,lift,z0=NOSE,z1=COWL){
  g.setIndex(index);g.computeVertexNormals()
  return mesh(p,g,m)
 }
-// Silver Renegade stripes over the hood and a gray panel behind them. Canvas x
+// Cream and mustard stripes over the hood and a gray panel behind them. Canvas x
 // follows z, canvas y crosses the hood.
 function hoodArt(){
  const X=34,W=Math.round((COWL-NOSE)*X),H=Math.round(SPAN*2*X/1.6),k=H/(SPAN*2)
  return texture(W,H,c=>{
   const at=(z,s)=>[(z-NOSE)*X,(s+SPAN)*k]
-  const black='#121215',silver='#d9dadd'
+  const black='#121215',cream='#f1e6c8',gold='#e8a92c'
   let z=-47
-  for(const [w,color] of [[.22,black],[2.75,'#6f7072'],[.3,black],[1.8,'#64656a'],[.42,black],[1.8,silver],[.42,black],[1.25,silver],[.46,black],[.6,silver],[.4,black],[.46,silver],[.2,black]]){
+  for(const [w,color] of [[.22,black],[3.6,cream],[.3,black],[2.2,gold],[.3,black],[1.5,cream],[.3,black],[.9,gold],[.22,black]]){
    c.fillStyle=color;c.beginPath()
    for(const [end,dir] of [[z,1],[z-w,-1]])for(let s=-SPAN*dir;abs(s)<=SPAN;s+=dir)c.lineTo(...at(end,min(max(s,-span(end)+1.2),span(end)-1.2)))
    c.fill();z-=w
@@ -109,9 +109,9 @@ function hoodArt(){
   // The name reads from the outside on both flanks.
   for(const s of [-1,1]){
    c.save();c.translate(...at(-34.3,s*(span(-34)-4.5)));if(s>0)c.scale(-1,1);else c.scale(1,-1)
-   const w=22.4*X,h=3.35*k,done=lettering(c,'Renegade',-w/2,-h/2,w,h,700)
-   c.lineJoin='round';c.strokeStyle=black;c.lineWidth=30;c.strokeText('Renegade',0,0)
-   c.fillStyle='#eceded';c.fillText('Renegade',0,0);done()
+   const w=22.4*X,h=3.35*k,done=lettering(c,'Packmule',-w/2,-h/2,w,h,700)
+   c.lineJoin='round';c.strokeStyle=black;c.lineWidth=30;c.strokeText('Packmule',0,0)
+   c.fillStyle=cream;c.fillText('Packmule',0,0);done()
    c.restore()
   }
  })
@@ -128,12 +128,10 @@ function decals(){
   banner:decal(texture(1536,150,c=>{
    c.fillStyle='rgba(190,196,204,.16)';c.fillRect(0,0,1536,150)
    c.transform(1,0,-.2,1,24,0)
-   for(const [text,x,w] of [['GENRIGHT',24,704],['OFF',806,232],['ROAD',1090,390]]){
+   for(const [text,x,w] of [['BISCUIT',24,560],['AND',640,250],['BOLT',946,430]]){
     const done=lettering(c,text,x,24,w,100,900)
     c.lineJoin='round';c.strokeStyle=c.fillStyle='#eef0f2';c.lineWidth=11;c.strokeText(text,0,0);c.fillText(text,0,0);done()
    }
-   c.strokeStyle='#eef0f2';c.lineWidth=4;c.beginPath();c.arc(768,112,15,0,tau);c.stroke()
-   c.fillStyle='#eef0f2';c.font='700 20px '+FACE;c.textAlign='center';c.fillText('R',768,119)
   }),{side:T.DoubleSide,roughness:.5}),
   scale:decal(texture(560,150,c=>{
    c.fillStyle='#0d0e0f';c.beginPath();c.roundRect(1,1,558,148,34);c.fill()
@@ -141,35 +139,32 @@ function decals(){
    c.fillStyle=g;c.beginPath();c.roundRect(13,13,534,124,26);c.fill()
    // Squared technical lettering, drawn as strokes.
    c.strokeStyle='#121314';c.lineWidth=17;c.lineJoin='round'
-   const glyph={S:[[1,0,0,0,0,.5,1,.5,1,1,0,1]],C:[[1,0,0,0,0,1,1,1]],X:[[0,0,1,1],[1,0,0,1]],3:[[0,0,1,0,1,1,0,1],[.25,.5,1,.5]],0:[[0,0,1,0,1,1,0,1,0,0,.2,0]]}
-   ;[['S',44],['C',138],['X',230],['3',354],['0',448]].forEach(([k,x])=>glyph[k].forEach(l=>{
+   const glyph={X:[[0,0,1,1],[1,0,0,1]],4:[[.72,1.1,.72,0,0,.68,1.08,.68]]}
+   ;[['4',96],['X',244],['4',384]].forEach(([k,x])=>glyph[k].forEach(l=>{
     c.beginPath();for(let i=0;i<l.length;i+=2)c.lineTo(x+l[i]*70,42+l[i+1]*66);c.stroke()
    }))
   }),{metalness:.3,roughness:.35}),
   // Molded name: lit from above, so only its edges show against the paint.
-  jeep:decal(texture(512,220,c=>{
-   const done=lettering(c,'Jeep',20,22,472,140,700)
-   c.fillStyle='rgba(255,235,230,.5)';c.fillText('Jeep',-3,-5);c.fillStyle='rgba(12,0,2,.7)';c.fillText('Jeep',4,6)
-   c.globalCompositeOperation='destination-out';c.fillText('Jeep',0,0);done()
+  mule:decal(texture(512,220,c=>{
+   const done=lettering(c,'Mule',20,22,472,140,700)
+   c.fillStyle='rgba(255,235,230,.5)';c.fillText('Mule',-3,-5);c.fillStyle='rgba(12,0,2,.7)';c.fillText('Mule',4,6)
+   c.globalCompositeOperation='destination-out';c.fillText('Mule',0,0);done()
   })),
-  // Axial emblem pressed into the door: a split ring around a forked stem.
+  // A mule shoe pressed into the door.
   door:decal(texture(320,320,c=>{
    const cut=(color,dx,dy)=>{
     c.save();c.translate(160+dx,160+dy);c.strokeStyle=color;c.lineWidth=10;c.lineCap=c.lineJoin='round'
-    const arc=(r,a,b)=>{c.beginPath();c.arc(0,0,r,a*PI,b*PI);c.stroke()},path=(...v)=>{c.beginPath();for(let i=0;i<v.length;i+=2)c.lineTo(v[i],v[i+1]);c.stroke()}
-    arc(118,.64,1.26);arc(118,-.26,.36);arc(66,.72,1.08);arc(66,-.08,.28)
-    path(-84,-83,-50,-70,-64,-22);path(84,-83,50,-70,64,-22)
-    path(-44,110,-30,70,-54,40);path(44,110,30,70,54,40)
-    path(-22,-132,-22,-20,-46,8,-30,34,0,12,30,34,46,8,22,-20,22,-132)
+    c.beginPath();c.moveTo(-74,112);c.bezierCurveTo(-150,-20,-112,-124,0,-124);c.bezierCurveTo(112,-124,150,-20,74,112)
+    c.lineTo(36,100);c.bezierCurveTo(90,-6,70,-74,0,-74);c.bezierCurveTo(-70,-74,-90,-6,-36,100);c.closePath();c.stroke()
+    c.fillStyle=color;for(const [x,y] of [[-83,40],[-94,-8],[-78,-60],[-34,-97],[34,-97],[78,-60],[94,-8],[83,40]]){c.beginPath();c.arc(x,y,7,0,tau);c.fill()}
     c.restore()
    }
    cut('rgba(130,133,136,.5)',2,3);cut('#141516',0,0)
   })),
   plate:mat(0xffffff,.05,.45,{map:texture(512,300,c=>{
    c.fillStyle='#101113';c.fillRect(0,0,512,300);c.strokeStyle='#3b3d40';c.lineWidth=8;c.strokeRect(8,8,496,284)
-   c.fillStyle='#e6b81e';let done=lettering(c,'CALIFORNIA',128,34,256,42,700);c.fillText('CALIFORNIA',0,0);done()
-   done=lettering(c,'AXICJ-7',58,104,396,140,700);c.fillText('AXICJ-7',0,0);done()
-   c.fillStyle='#cfd6e6';c.fillRect(26,30,74,44);c.fillStyle='#b32a2a';c.fillRect(412,30,74,44)
+   c.fillStyle='#e6b81e';let done=lettering(c,'RIDGELINE',128,34,256,42,700);c.fillText('RIDGELINE',0,0);done()
+   done=lettering(c,'HEE HAW',58,104,396,140,700);c.fillText('HEE HAW',0,0);done()
   })}),
   // Printed floor: gray pads, seams and tread-pattern mats on gloss black.
   floor:mat(0xffffff,.05,.42,{map:texture(1024,1536,c=>{
@@ -224,7 +219,7 @@ function tub(p,paint,lamp){
   for(const [y,z,h,w] of [[49.4,23.9,.18,4],[47.2,23.9,.18,4],[48.3,25.8,2.2,.18],[48.3,24.8,2.2,.18],[48.3,21.9,2.2,.18]])box(p,dark,s*(SKIN+.78),y,z,.18,h,w,.05)
   for(const y of [41,55.4])box(p,satin,s*(SKIN+.5),y,-8.2,1,1.5,.9,.25)
   badge(p,art.scale,s,SKIN+.06,45,-16.6,8.1,2.17)
-  badge(p,art.jeep,s,SKIN+.06,36.5,-13.2,6.9,2.95)
+  badge(p,art.mule,s,SKIN+.06,36.5,-13.2,6.9,2.95)
   // Rock slider: a step tube that stands off the sill.
   tube(p,satin,.8,[[s*29.6,28,24.4],[s*31,28,21.4],[s*33,27.9,17.6],[s*33.2,27.9,14],[s*33.2,27.9,-12],[s*33,27.9,-15.6],[s*31,28,-18.6],[s*29.6,28,-21]])
   box(p,satin,s*31.6,28.2,1,3.2,.7,14,.25)
@@ -250,7 +245,7 @@ function tub(p,paint,lamp){
   for(const [x,y] of [[27.6,48.5],[20.6,48.5],[27.6,32.8],[20.6,32.8],[20.6,40.6]])disc(p,armor,s*x,y,78.35,.26,.3,8)
  }
  box(p,dark,24.6,37.1,78.3,4.6,5.4,.5,.6);disc(p,satin,24.6,37.1,78.6,1.6,.6,24);box(p,hardware,24.6,37.1,78.95,1.9,.6,.4,.15)
- const name=mesh(p,new T.PlaneGeometry(14.4,6.2),art.jeep,0,43,77.84);name.castShadow=false
+ const name=mesh(p,new T.PlaneGeometry(14.4,6.2),art.mule,0,43,77.84);name.castShadow=false
 }
 
 function nose(p,paint){
@@ -267,8 +262,8 @@ function nose(p,paint){
   const w=halfWidth(-60.4)
   tube(p,satin,.42,[[s*(w+.4),47,-60.4],[s*(w+.3),49.6,-60.4]]);tube(p,satin,.4,[[s*(w-.1),50.2,-62],[s*(w+.3),50.4,-60.4],[s*(w+.4),50.2,-58.8]])
  }
- // Grille panel, molded black, with seven open slots.
- const slots=Array.from({length:7},(_,i)=>{const x=(i-3)*2.62;return [[x-.88,35.4,.85],[x+.88,35.4,.85],[x+.88,50.4,.85],[x-.88,50.4,.85]]})
+ // Grille panel, molded black, with four wide slots either side of a middle bar.
+ const slots=[-1,1].flatMap(s=>Array.from({length:4},(_,i)=>{const x=s*4.65,y=36.9+i*4;return [[x-3.9,y-1.35,.6],[x+3.9,y-1.35,.6],[x+3.9,y+1.35,.6],[x-3.9,y+1.35,.6]]}))
  front(p,satin,NOSE-.3,2,mirror([[14.8,31,1],[17.2,38.6,3],[19.2,43.4,3],[19.6,46.6,3],[18.6,50.4,3.4],[13.6,52,4]]),.4,slots)
  box(p,dark,0,43,NOSE+2.4,20,18,.4)
  for(let i=0;i<13;i++)box(p,hardware,0,35.4+i*1.25,NOSE+2.1,18.6,.13,.2)
@@ -414,7 +409,7 @@ export function buildJeep(b,model,paint,lamp){
 }
 
 // ---- Wheel ------------------------------------------------------------------
-// Mickey Thompson Baja Boss tire on a black Raceline wheel with ten windows
+// Chunky mud tire on a black wheel with ten windows
 // and a red beadlock ring. Local +Z faces out. Radius 19.3, width 15.
 export function bajaWheel(){
  const w=new T.Group()
@@ -456,7 +451,7 @@ export function bajaWheel(){
  // Raised name on the sidewall: black on black, as moulded.
  const name=mat(0xffffff,0,.7,{transparent:true,depthWrite:false,map:texture(1024,1024,c=>{
   c.translate(512,512);c.textAlign='center';c.textBaseline='middle';c.fillStyle='#292a2c'
-  for(const text of ['MICKEY  THOMPSON','BAJA  BOSS  M/T']){
+  for(const text of ['TUMBLE  TIRES','MUD  WALLOP  M/T']){
    c.font='900 62px '+FACE
    for(let i=0;i<text.length;i++){c.save();c.rotate((i-(text.length-1)/2)*.115);c.fillText(text[i],0,-416);c.restore()}
    c.rotate(PI)

@@ -2,10 +2,11 @@ import * as T from 'three'
 import {bikeInch as inch,kdx as spec} from './models.js'
 import {palette} from './tuning.js'
 import {mat,group,mesh,box,disc,ring,bake,tube,texture,rcAntenna,lensGlass} from './vehicle.js'
+import {word} from './livery.js'
 import {curve,within,facet,sheet,rope,decal,smooth,range} from './gymkhana.js'
 const {PI,sin,cos,tan,abs,min,max,sqrt,hypot,asin,exp,log,round,floor}=Math
-// 1987 Kawasaki KDX200, model C2. Drawn in inches, traced from Kawasaki's own
-// side view and studio photos: y = 0 on the ground at ride height, z = 0 midway
+// The Horsefly 200, a made-up 1980s two-stroke enduro bike. Drawn in inches:
+// y = 0 on the ground at ride height, z = 0 midway
 // between the axles, the front wheel toward -z and the rider's left at -x.
 const AXLE=28,FRONT=13.7,REAR=13.05,RAKE=.471
 // The fork legs, and the steering axis just behind them. The axle leads the legs.
@@ -56,9 +57,9 @@ function materials(){
   engine:grain(mat(0x161617,.35,.44,two),22,.004,.16,.16),fins:grain(mat(0x1a1a1b,.3,.55),20,.004,.2,.2),pipe:grain(mat(0x1b1a1a,.35,.5,two),16,.0025,.22,.22),
   black:grain(mat(0x131314,.02,.5,two),24,.003,.14,.12),rubber:grain(mat(0x1a1a1b,0,.72),14,.002,.16,.14),knob:grain(mat(0x1f1f20,0,.86),14,.006,.1,.22),
   cable:grain(mat(0x0e0e10,0,.42)),grip:grain(mat(0x151516,0,.8)),
-  boot:grain(mat(0x17156e,0,.46,two),14,.002,.1,.08),vinyl:grain(mat(0x17156f,0,.5,two),15,.006,.1,.06),bag:grain(mat(0x15135f,0,.44,two),13,.007,.14,.08),piping:grain(mat(0x15145e,0,.6)),
+  boot:grain(mat(0x4a1238,0,.46,two),14,.002,.1,.08),vinyl:grain(mat(0x4d143b,0,.5,two),15,.006,.1,.06),bag:grain(mat(0x421032,0,.44,two),13,.007,.14,.08),piping:grain(mat(0xd9601a,0,.6)),
   spring:grain(mat(0xb01c20,.1,.35)),gold:grain(mat(0xb09a62,.85,.34)),nylon:grain(mat(0xdedac6,0,.5,two),9,.002,.1),plate:grain(mat(0xe9e9e4,0,.42,two),14,.002,.12,.02),
-  label:grain(mat(0x0d6fc4,.05,.35)),dark:grain(mat(0x09090a,0,.85,two)),lining:grain(mat(0x0c0c0d,0,.95,two)),
+  label:grain(mat(0xd9601a,.05,.35)),dark:grain(mat(0x09090a,0,.85,two)),lining:grain(mat(0x0c0c0d,0,.95,two)),
   red:new T.MeshPhysicalMaterial({color:0x8f0b13,roughness:.14,clearcoat:1,clearcoatRoughness:.05,emissive:0x3a0205,side:T.DoubleSide}),
   mirror:mat(0xf6f5ee,1,.1,{side:T.DoubleSide,emissive:0xfff3d6,emissiveIntensity:.1}),
   // Stand-ins, swapped for each bike's own material.
@@ -271,6 +272,12 @@ const coil=(p,m,r,points,sides=5)=>mesh(p,new T.TubeGeometry(new T.CatmullRomCur
 
 // ---- Lettering, drawn as strokes on a grid with y up -----------------------------
 const glyphs={
+ H:[1.3,[[.2,0],[.2,1.42]],[[1.08,1.42],[1.08,0]],[[.2,.74],[1.08,.74]]],
+ o:[1.08,[[.5,.02],['q',.14,.02,.14,.5],['q',.14,1.02,.52,1.02],['q',.9,1.02,.9,.52],['q',.9,.02,.5,.02]]],
+ e:[1.02,[[.16,.54],[.86,.54],['q',.86,1.02,.5,1.02],['q',.14,1.02,.14,.5],['q',.14,.02,.52,.02],['q',.76,.02,.86,.18]]],
+ f:[.72,[[.26,0],[.26,1.1],['q',.28,1.46,.66,1.42]],[[.04,.92],[.6,.92]]],
+ l:[.5,[[.24,1.44],[.24,.2],['q',.24,.02,.44,.02]]],
+ y:[1,[[.14,1.04],[.5,.1]],[[.86,1.04],[.44,-.24],['q',.36,-.42,.1,-.38]]],
  K:[1.15,[[.2,0],[.2,1.42]],[[1.02,1.42],[.32,.66]],[[.5,.82],[1.06,0]]],
  a:[1.08,[[.14,.82],['q',.2,1.02,.52,1.02],['q',.9,1.02,.9,.7],[.9,0]],[[.9,.6],[.44,.6],['q',.14,.58,.14,.3],['q',.14,.02,.44,.02],['q',.78,.04,.9,.3]]],
  w:[1.46,[[.1,1.04],[.4,.06],[.74,.98],[1.08,.06],[1.38,1.04]]],
@@ -299,17 +306,14 @@ function script(c,text,x,y,w,size,strokes,lean=0){
   }
  }
 }
-// The KDX logo on the seat: heavy slanted capitals split by a thin line.
-function logo(c){
- const fill=(...polys)=>{c.fillStyle='#eef0f2';for(const q of polys){c.beginPath();q.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill('evenodd')}}
- c.save();c.transform(1,0,.13,1,0,0)
- fill([[0,0],[.86,0],[.86,1.02],[1.55,0],[2.62,0],[1.6,1.5],[2.6,3],[1.56,3],[.86,1.95],[.86,3],[0,3]])
- fill([[2.85,0],[4.7,0],[5.45,.62],[5.45,2.4],[4.72,3],[2.85,3]])
- fill([[5.5,0],[6.5,0],[7,.86],[7.55,0],[8.6,0],[7.56,1.52],[8.5,3],[7.5,3],[7.05,2.2],[6.55,3],[5.52,3],[6.5,1.5]])
- c.globalCompositeOperation='destination-out';c.fillStyle='#000'
- c.beginPath();c.moveTo(3.72,.72);c.lineTo(4.36,.72);c.lineTo(4.6,.94);c.lineTo(4.6,2.1);c.lineTo(4.36,2.3);c.lineTo(3.72,2.3);c.closePath();c.fill()
- c.fillRect(-.2,1.84,2.2,.1);c.fillRect(2.7,1.84,1.1,.1)
- c.restore()
+// The badge on the side plates: a horsefly seen from above, two units wide.
+function fly(c){
+ const egg=(x,y,a,b,turn,k)=>{c.fillStyle=k;c.beginPath();c.ellipse(x,y,a,b,turn,0,2*PI);c.fill()}
+ c.strokeStyle='#2a1022';c.lineWidth=.09;c.lineCap='round'
+ for(const s of [-1,1])for(const [y,u,v] of [[.42,.78,.9],[.2,.95,.2],[0,.8,-.62]]){c.beginPath();c.moveTo(0,y);c.lineTo(s*u*.6,y+(v-y)*.3);c.lineTo(s*u,v);c.stroke()}
+ for(const s of [-1,1])egg(s*.52,-.22,.24,.78,s*.62,'#149c98')
+ egg(0,-.42,.3,.66,0,'#4a1238');egg(0,.36,.34,.36,0,'#2a1022');for(const y of [-.3,-.56,-.8]){c.fillStyle='#d9601a';c.fillRect(-.24,y,.48,.09)}
+ for(const s of [-1,1])egg(s*.2,.78,.2,.17,s*.4,'#d9601a')
 }
 
 // ---- Bodywork ----------------------------------------------------------------------
@@ -342,8 +346,8 @@ function tank(p,m){
   // Welded seam round the belly.
   rope(p,m.paint,.055,range(-4.4,4.2,36).map(z=>tankSide(z,31.7+.02*z,e,.01)),6)
   decal(p,(x,y)=>{const u=e<0?x:7.4-x;return tankSide(-6.4+u,34.7+y-u*.05,e,.05)},7.4,3.1,c=>{
-   c.scale(.8,.8);script(c,'Kawasaki',.45,1.75,8.2,1.02,[['#f3f4f6',.6],['#1d1b86',.35]])
-   script(c,'200',3.7,.42,2.9,.72,[['#f3f4f6',.62],['#1d1b86',.33]])
+   c.scale(.8,.8);script(c,'Horsefly',.45,1.8,8.2,1.02,[['#f3f4f6',.6],['#4a1238',.35]])
+   script(c,'200',5.2,.36,2.9,.72,[['#f3f4f6',.62],['#d9601a',.33]])
   },{px:90,n:36,k:16})
   // Mounting bolt through a washer at the nose.
   const [x,y,z]=tankSide(-10.9,37.5,e,0),o=group(p,x+e*.1,y,z-.1);o.rotation.set(0,e*-.95,0)
@@ -378,7 +382,7 @@ function seat(p,m){
   sheet(p,m.vinyl,rows)
   // Stitched seam where the top cover meets the sides, and the bottom welt.
   rope(p,m.vinyl,.07,zs.slice(1).map(z=>seatAt(z,.4,e,.01)),6);rope(p,m.black,.11,zs.slice(2).map(z=>seatAt(z,.77,e,.0)),6)
-  decal(p,(x,y)=>{const z=e<0?14.9+x:23.9-x;return seatSide(z,33.05+y*.96+(z-14.9)*.33,e,.05)},9,3.5,c=>{c.translate(.3,.35);c.scale(.95,.92);logo(c)},{px:64,n:26,k:14})
+  decal(p,(x,y)=>{const z=e<0?14.9+x:23.9-x;return seatSide(z,33.05+y*.96+(z-14.9)*.33,e,.05)},9,3.5,c=>{c.translate(.3,.35);c.scale(.95,.92);word(c,'HORSEFLY',.1,.5,8.4,2,'#f3efe6',{weight:.2,lean:.16})},{px:64,n:26,k:14})
  }
  // Tool bag strapped on the rear fender: soft, a little slumped, with a zipped lid.
  const bag=group(p,0,39.5,28.55);bag.rotation.x=-.02
@@ -404,6 +408,7 @@ function sides(p,m){
   molded(p,m.paint,SIDE[e],(z,y,s)=>[e*(flank(z,y)-s),y,z],{thick:.45,roll:.3,step:.36})
   // White number plate standing just proud of the green.
   molded(p,m.plate,PLATE,(z,y,s)=>[e*(flank(z,y)+.15-s),y,z],{thick:.1,roll:.16,step:.55})
+  decal(p,(x,y)=>{const z=20.3+x,Y=26.9+y;return [e*(flank(z,Y)+.2),Y,z]},4.6,4.6,c=>{c.translate(2.3,2.3);c.scale(2.05,2.05);fly(c)},{px:90,n:16,k:16})
   const stud=(z,y,r=.3)=>{const x=flank(z,y);across(p,m.black,e*(x+.03),y,z,r*1.35,.12,20);across(p,m.steel,e*(x+.1),y,z,r,.14,18);across(p,m.dark,e*(x+.18),y,z,r*.42,.02,6)}
   stud(e<0?14.6:8.6,e<0?28.4:28.9);stud(19.75,33.75,.24);stud(20.8,29.2,.2)
  }
@@ -603,7 +608,7 @@ function wheel(m,{radius,rim,half,count,front}){
  for(const s of [-1,1]){
   const o=mesh(w,new T.RingGeometry(rim+.45,rim+1.15,72,1),mat(0x1d1d1e,0,.6,{transparent:true,depthWrite:false,map:texture(1024,1024,c=>{
    c.translate(512,512);c.fillStyle='#fff';const k=512/(rim+1.15);c.font='800 '+round(k*.44)+'px sans-serif';c.textAlign='center'
-   for(const [label,turn] of [['DUNLOP',0],[front?'80/100-21 51M':'100/100-18 59M',PI/2],['ENDURO',PI],['TUBE TYPE',PI*1.5]])for(let i=0;i<label.length;i++){c.save();c.rotate(turn+(i-(label.length-1)/2)*.048);c.fillText(label[i],0,-k*(rim+.62));c.restore()}
+   for(const [label,turn] of [['TUMBLE TIRES',0],[front?'80/100-21 51M':'100/100-18 59M',PI/2],['ENDURO',PI],['TUBE TYPE',PI*1.5]])for(let i=0;i<label.length;i++){c.save();c.rotate(turn+(i-(label.length-1)/2)*.048);c.fillText(label[i],0,-k*(rim+.62));c.restore()}
   })}),s*(half*.905),0,0);o.rotation.y=s*PI/2;o.castShadow=false
  }
  // A block standing on the carcass, facing outward at `lean`, slightly tapered.
@@ -672,7 +677,7 @@ function swingarm(p,m){
   const snail=range(0,2*PI*.97,40).map(a=>{const r=.85+.75*a/(2*PI);return [AXLE+r*cos(a+2.6),REAR+r*sin(a+2.6)]})
   plate(p,m.polish,e*5.3,snail,.18,{bevel:.03,r:.05});across(p,m.steel,e*5.5,REAR,AXLE,.66,.36,6);across(p,m.polish,e*5.75,REAR,AXLE,.36,.5,16);across(p,m.dark,e*6.01,REAR,AXLE,.18,.02,12)
   decal(p,(x,y)=>{const s=.3+(e<0?x:9.6-x)/run,[z,yy]=on(s,y-.95);return [e*5.19,yy,z]},9.6,1.9,c=>{
-   c.save();c.translate(.1,-.1);script(c,'uni-trak',.3,.35,8.8,.95,[['#17181a',.36]],.1);c.restore();script(c,'uni-trak',.3,.35,8.8,.95,[['#fbfbfa',.33]],.1)
+   c.save();c.translate(.1,-.1);script(c,'swatter',.3,.35,8.8,.95,[['#17181a',.36]],.1);c.restore();script(c,'swatter',.3,.35,8.8,.95,[['#fbfbfa',.33]],.1)
   },{px:90,n:4,k:2})
  }
  across(p,m.steel,0,REAR,AXLE,.42,10.6,16);across(p,m.alloy,0,py,pz,.95,8.4,24)

@@ -85,7 +85,7 @@ import {createTouchWheel,createPedals} from './touch.js'
 import {createMenu,createSteps,mark,button,choice,columns,section,setChoice,turning} from './menu.js'
 import {assign,form,legend,keyLegend,press as pressOn,pressShortcut,paper as legal,symbols,typing} from './pad.js'
 import {lengthText,speedText,speedUnit,toggleSpeedUnit,onSpeedUnit} from './units.js'
-const HELI=2,BIPLANE=10,PAPER=12,MIDGET=6,SUBARU=7,SPORTSMAN=8,KDX=9,TALL=13,SKITTER=14,COMET=15,CRAG=16,BARON=17,FORMULA=18
+const HELI=2,BIPLANE=10,PAPER=12,ROADSTER=6,RALLY=7,QUAD=8,BIKE=9,TALL=13,SKITTER=14,COMET=15,CRAG=16,BARON=17,FORMULA=18
 // Low road cars: high range, handbrake drifts and the race circuits.
 const sporty=()=>!!fleet[selection].road
 const winged=()=>fleet[selection].body==='plane'
@@ -563,7 +563,7 @@ const rumble=createRumble(storage+'rumble')
 let low=run==='ridge',accumulator=0
 function shift(){
  if(selection===HELI)return rescueMenu()
- if(winged()||selection===KDX)return
+ if(winged()||selection===BIKE)return
  low=!low
  flightUI()
 }
@@ -690,7 +690,7 @@ function remember(){
   if(safe.length>64)safe.shift()
  }
 }
-const rigNames={'summit-01':'Summit 01','cj5-1976':'Jeep CJ-7','apex-27':'Apex 27','scx30-k10':'Chevrolet K10','swift-a1':'Swift A1','balsa-biplane':'Balsa Biplane','paper-plane':'Paper Plane','scx30-rubicon':'Jeep Wrangler','mg-midget-1972':'MG Midget','gymkhana-sti':'Gymkhana Subaru','sportsman-570':'Sportsman 570','kdx200-1987':'Kawasaki KDX200','tall-order':'Tall Order','skitter-8':'Skitter 8','clay-comet':'Clay Comet 14','cragjack':'Cragjack 4','dust-baron':'Dust Baron 52','red-bull-rb22':'Red Bull RB22'}
+const rigNames={'summit-01':'Summit 01','cj5-1976':'Packmule','apex-27':'Apex 27','scx30-k10':'Homestead','swift-a1':'Swift A1','balsa-biplane':'Balsa Biplane','paper-plane':'Paper Plane','scx30-rubicon':'Bramble','mg-midget-1972':'Crumpet','gymkhana-sti':'Sideshow 88','sportsman-570':'Groundhog 500','kdx200-1987':'Horsefly 200','tall-order':'Tall Order','skitter-8':'Skitter 8','clay-comet':'Clay Comet 14','cragjack':'Cragjack 4','dust-baron':'Dust Baron 52','red-bull-rb22':'Nightjar 71'}
 const builder=createBuilder({gl,sound})
 const garage=createGarage(builder,rigNames,settings=>{
  const slot=stable()?{x,z,a,y:sim.p.y}:safe.at(-1)
@@ -1339,24 +1339,24 @@ const act=run=>()=>{panel.close();run()}
 // Indexed like `fleet`: title, spoken name, what it is for. The first is retired.
 const fleetNotes=[
  ['Summit 01'],
- ['SCX30 Jeep CJ-7','SCX30 · Jeep CJ-7 Renegade','Open-top crawler on big soft tires. Turns tightly on narrow trails.'],
+ ['Packmule','Packmule · open trail crawler','Open-top crawler on big soft tires. Turns tightly on narrow trails.'],
  ['Kestrel H1','Kestrel H1 · RC helicopter','Flies, and lifts other trucks with a magnet.'],
  ['Apex 27','Apex 27 · RC drift racer','Low and fast. Built for the race circuits.'],
- ['SCX30 Chevrolet K10','SCX30 · Chevrolet K10','Classic pickup crawler with a soft suspension.'],
+ ['Homestead','Homestead · classic pickup','Classic pickup crawler with a soft suspension.'],
  ['Swift A1','Swift A1 · RC stunt plane','Short take-offs, loops and rolls. Flies the ring trials.'],
- ['1972 MG Midget','1972 MG Midget','British roadster with racing stripes. Quick on roads, happy to slide.'],
- ['Gymkhana Subaru STI','Gymkhana Subaru WRX STI','Travis Pastrana’s 2020 car. All-wheel drive, made for the Red Rock Rally.'],
- ['Polaris Sportsman 570','2025 Polaris Sportsman 570 Premium','Four-wheeler in Storm Gray. Quicker than the trucks, with a cushy ride on rough ground.'],
- ['1987 Kawasaki KDX200','1987 Kawasaki KDX200 dirt bike','Two wheels. Leans into turns, wheelies and soaks up big jumps.'],
+ ['Crumpet','Crumpet · vintage roadster','British roadster with racing stripes. Quick on roads, happy to slide.'],
+ ['Sideshow 88','Sideshow 88 · rally car','All-wheel drive and a wing to match. Made for the Red Rock Rally.'],
+ ['Groundhog 500','Groundhog 500 · four-wheeler','Farm quad on big soft tires. Quicker than the trucks, with a cushy ride on rough ground.'],
+ ['Horsefly 200','Horsefly 200 · dirt bike','Two wheels. Leans into turns, wheelies and soaks up big jumps.'],
  ['Balsa Biplane','Balsa Biplane · rubber-band flyer','Slow, light and easy to turn. Flies the ring trials.'],
- ['SCX30 Jeep Wrangler','SCX30 · Jeep Wrangler Rubicon','Four-door crawler with a loaded roof rack. Steady climber with a planted ride.'],
+ ['Bramble','Bramble · four-door trail crawler','Four-door crawler with a loaded roof rack. Steady climber with a planted ride.'],
  ['Paper Plane','Paper Plane · DIY twin-propeller kit','A folded sheet of A4 with two tiny motors. The slowest and gentlest to fly.'],
  ['Tall Order','Tall Order · monster truck','Pops wheelies, holds them as long as you like and flips fast in the air.'],
  ['Skitter 8','Skitter 8 · race buggy','Light, quick and planted. Loves jumps and rough ground.'],
  ['Clay Comet 14','Clay Comet 14 · winged sprint car','Full throttle and some steering swing the tail out. Steer it with the pedal.'],
  ['Cragjack 4','Cragjack 4 · rock bouncer','Steers with all four wheels and climbs what stops the others.'],
  ['Dust Baron 52','Dust Baron 52 · desert race truck','Long, soft suspension. Floats over ruts and slides wide out of corners.'],
- ['Red Bull RB22','2026 Red Bull RB22 · Formula 1 car','The fastest car in the game. The faster it goes, the harder it grips.']
+ ['Nightjar 71','Nightjar 71 · grand prix car','The fastest car in the game. The faster it goes, the harder it grips.']
 ]
 const fleetGroups=[['Dirt and big air',[13,14,17,16,15]],['Trails and rocks',[1,11,4,8,9]],['Racing',[18,7,3,6]],['In the air',[5,10,12,2]]]
 // Player two on a shared keyboard, and what that leaves player one.
@@ -1374,12 +1374,12 @@ function planeControls(){
  return [['Throttle','W'],['Slow down, flaps and brakes','S'],...duo?[['Roll left or right','A / D'],['Climb','Numpad 5'],['Dive','Numpad 8']]:[['Roll left or right','← → or numpad 4 / 6'],['Climb','↓ or numpad 5'],['Dive','↑ or numpad 8'],['Rudder','A / D']],...fly,['Rolls and loops','Keep holding'],['Back to the runway','R'],['Camera','C'],['Retry trial','B'],['Map','M'],['Menu','Esc']]
 }
 // The bike has no low range.
-const controlList=()=>controlRows().filter(([name])=>selection!==KDX&&!race||!name.startsWith('Shift')).filter(([name])=>!race||!['Garage','Rescue','Winch in / out','Detach cable','Retry trial','Exit trial'].includes(name))
+const controlList=()=>controlRows().filter(([name])=>selection!==BIKE&&!race||!name.startsWith('Shift')).filter(([name])=>!race||!['Garage','Rescue','Winch in / out','Detach cable','Retry trial','Exit trial'].includes(name))
 function controlRows(){
  const {classList}=document.body
  if(guest&&activePad===null&&!classList.contains('touch'))return guestControls()
  if(winged())return planeControls()
- const air=selection===2,wheelie=how=>selection===KDX||selection===TALL?[['Wheelie',how+' with the throttle on']]:[]
+ const air=selection===2,wheelie=how=>selection===BIKE||selection===TALL?[['Wheelie',how+' with the throttle on']]:[]
  if(activePad!==null)return air
   ?[['Fly','Left stick'],['Turn','Right stick left / right'],['Look up / down','Right stick up / down'],['Up / down','RT / LT'],['Magnet','X'],['Winch','D-pad up / down'],['Camera','Y'],['Menu','☰']]
   :[['Drive / reverse','RT / LT'],['Steer, or tilt in the air','Left stick'],['Look around, up and down','Right stick'],...race?[['Drift, or trick in the air','A'],['Use item, hold to keep it behind you','X'],['Throw it ahead or back','Left stick with X'],['Look behind','Hold LS in']]:[[drifts()?'Brake and drift':'Brake','A']],...wheelie('Left stick down'),['Slow, precise throttle','LB'],['Shift 4H / 4L','X'],['Recover','B'],['Camera','Y'],['Garage','RB'],['Rescue','D-pad up'],['Winch in / out','D-pad up / down'],['Detach cable','RB'],['Retry trial','D-pad left'],['Exit trial','D-pad right'],['Map','View'],['Menu','☰']]
@@ -1404,9 +1404,9 @@ function tip(){
  if(race&&!winged())return 'Hold drift while you steer, wait for the sparks to change color and let go for a boost. Press the throttle just after the 2 for a rocket start. Tap drift as you leave a jump for another boost.'
  if(winged())return 'Hold the throttle and pull back to take off. To turn, roll to one side, then pull back gently. Let go and the plane levels out. With some height, keep holding for rolls and loops. To land, line up with a runway and hold '+(activePad!==null?'LT.':document.body.classList.contains('touch')?'Slow.':guest?'Enter.':'S.')
  if(selection===2)return 'Hover above a truck, lower the magnet near its roof and switch it on to pick it up. Release the controls to hover.'
- if(selection===KDX)return 'Steer and the bike leans in. Tap the brake as you steer to slide the rear wheel. Pull back with the throttle on for a wheelie: '+(activePad!==null?'left stick down.':document.body.classList.contains('touch')?'slide down on the left side.':'hold the Down arrow with W.')+' In the air, tilt it to match the landing. After a fall, the throttle picks it up.'
+ if(selection===BIKE)return 'Steer and the bike leans in. Tap the brake as you steer to slide the rear wheel. Pull back with the throttle on for a wheelie: '+(activePad!==null?'left stick down.':document.body.classList.contains('touch')?'slide down on the left side.':'hold the Down arrow with W.')+' In the air, tilt it to match the landing. After a fall, the throttle picks it up.'
  if(ways[selection])return ways[selection]()
- if(course===4)return sporty()?'The Backyard Scramble suits the '+(selection===MIDGET?'Midget':selection===SUBARU?'Subaru':'Apex')+'. Ease off for the rollers and use the berms.':'Keep your momentum up in the Hog Wallow. For the hill, rocks and planks, shift to 4L. The paddling pool washes off the mud. Through the gap in the east fence lie the vegetable garden, the Harvest Run and two more trials.'
+ if(course===4)return sporty()?'The Backyard Scramble suits the '+(selection===ROADSTER?'Crumpet':selection===RALLY?'Sideshow':'Apex')+'. Ease off for the rollers and use the berms.':'Keep your momentum up in the Hog Wallow. For the hill, rocks and planks, shift to 4L. The paddling pool washes off the mud. Through the gap in the east fence lie the vegetable garden, the Harvest Run and two more trials.'
  if(course===3)return 'Pick a start for each handling test, or drive east under the camper van for the Garage Circuit and two offroad trials. South through the gateway lies the Physics Lab, with a lane for every part of the handling. Performance in Settings exports the last 90 seconds of wheel data.'
  if(sporty())return course===1?'Follow the cream arrows. Ease off over the jumps, and tap the brake as you turn in to drift.':'Hold the throttle, steer in and tap the brake to slide. Ease the steering back to straighten out.'
  if(course===2)return 'Launch from the bed down the Mega Drop, hold the throttle through the loop and line up early for the Gap Jump.'
@@ -1915,7 +1915,7 @@ function remind(){
    :[['RT / LT','Drive'],['A',drifts()?'Drift':'Brake'],['X',race?'Use item':'Shift'],['Y','Camera'],['B','Recover'],['☰','Menu']]
   :selection===2?[['W S','Fly'],['A D','Turn'],['Space','Rise'],['Shift','Lower'],['T','Magnet'],['Esc','Menu']]
    :[['W A S D','Drive'],['Space',drifts()?'Drift':'Brake'],...race?[['E','Use item']]:[],['R','Recover'],['C','Camera'],['G','Shift'],['M','Map'],['Esc','Menu']]
- hints.replaceChildren(...list.filter(([,action])=>selection!==KDX&&!race||action!=='Shift').flatMap(([key,action],i)=>{
+ hints.replaceChildren(...list.filter(([,action])=>selection!==BIKE&&!race||action!=='Shift').flatMap(([key,action],i)=>{
    const k=activePad!==null?symbols(key):document.createElement('kbd'),label=document.createElement('span')
    if(activePad===null)k.textContent=key
    label.textContent=action
@@ -2017,7 +2017,7 @@ function flightUI(){
  const air=selection===HELI,wing=winged()
  document.body.classList.toggle('winged',wing)
  $('collective').hidden=!air
- $('gear').hidden=selection===KDX
+ $('gear').hidden=selection===BIKE
  $('drift').hidden=!drifts()
  document.body.classList.toggle('flying',air)
  document.body.classList.toggle('drifting',!$('drift').hidden)
@@ -2271,7 +2271,7 @@ function frame(now){
  let steering=+(keys.a||keys.arrowleft||false)-(keys.d||keys.arrowright||false)
  // On the bike the arrows also shift the rider's weight, so W with the Down
  // arrow is a wheelie and not two pedals at once.
- if((selection===KDX||selection===TALL)&&(keys.w||keys.s))gas=+!!keys.w-+!!keys.s
+ if((selection===BIKE||selection===TALL)&&(keys.w||keys.s))gas=+!!keys.w-+!!keys.s
  if(finished)return
  if(run&&(document.hidden||joining||!running&&!beginRun())){stats.pause();return}
  if($('performancePanel').open){keys={};stats.pause()}
@@ -2531,10 +2531,10 @@ function frame(now){
  // A look over the shoulder, for as long as the button is down.
  if(race&&racing.driving&&(guest?keys['.']:keys.v||activePad!==null&&padBehind)&&!showing)t+=Math.PI
  if(selection===3)dist=[4.55,7.6,3.3][view]*max(1,.83/cam.aspect)
- if(selection===MIDGET)dist=[5,7.8,3.7][view]*max(1,.83/cam.aspect)
- if(selection===SUBARU)dist=[5.4,8.1,4][view]*max(1,.83/cam.aspect)
- if(selection===SPORTSMAN)dist=[4.7,7.5,3.6][view]*max(1,.83/cam.aspect)
- if(selection===KDX)dist=[4,7,3][view]*max(1,.83/cam.aspect)
+ if(selection===ROADSTER)dist=[5,7.8,3.7][view]*max(1,.83/cam.aspect)
+ if(selection===RALLY)dist=[5.4,8.1,4][view]*max(1,.83/cam.aspect)
+ if(selection===QUAD)dist=[4.7,7.5,3.6][view]*max(1,.83/cam.aspect)
+ if(selection===BIKE)dist=[4,7,3][view]*max(1,.83/cam.aspect)
  const far={[TALL]:[6.4,9.2,4.9],[SKITTER]:[4.4,7.4,3.3],[COMET]:[5,8,3.8],[CRAG]:[5.4,8.2,4.1],[BARON]:[6.2,9,4.7],[FORMULA]:[5.2,8.2,3.9]}[selection]
  if(far)dist=far[view]*max(1,.83/cam.aspect)
  const close=selection===1&&view===2
@@ -2557,7 +2557,7 @@ function frame(now){
  }
  const lead=close?0:2-3.2*reverse
  const into=t+chase.lean
- lookTarget.set(x-lead*sin(into)+chase.drift.x*loose*.45,y+(close?.26:view===2?.16:selection===3?.28:selection===MIDGET?.36:selection===SUBARU?.42:selection===SPORTSMAN?.4:selection===KDX?.45:selection===TALL?.8:far?.5:course?.83:.48),z-lead*cos(into)+chase.drift.z*loose*.45)
+ lookTarget.set(x-lead*sin(into)+chase.drift.x*loose*.45,y+(close?.26:view===2?.16:selection===3?.28:selection===ROADSTER?.36:selection===RALLY?.42:selection===QUAD?.4:selection===BIKE?.45:selection===TALL?.8:far?.5:course?.83:.48),z-lead*cos(into)+chase.drift.z*loose*.45)
  // Side-on stunt camera while the loop rail carries the car.
  stuntView+=((course===2&&stunts.riding?1:0)-stuntView)*(1-Math.exp(-dt*7))
  if(stuntView>.01){

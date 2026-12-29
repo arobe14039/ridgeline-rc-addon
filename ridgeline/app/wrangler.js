@@ -2,8 +2,8 @@ import * as T from 'three'
 import {mergeGeometries,toCreasedNormals} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {mat,group,mesh,box,disc,ring,bake,texture} from './vehicle.js'
 import {smooth,mix,tube,outline,extrude,sheet,front,mirror,decal,FACE,lettering,badge} from './jeep.js'
-// Axial SCX30 Jeep Wrangler JLU Rubicon (AXI-2261T1) with its overland parts.
-// Measured from Axial's photos in millimeters: y = 0 on the ground at ride
+// The Bramble, our own four-door trail rig with its overland parts.
+// In millimeters: y = 0 on the ground at ride
 // height, z = 0 midway between the axles, nose toward -z.
 const {PI,sin,cos,abs,min,max,sqrt,hypot,sign}=Math,tau=2*PI
 const both={side:T.DoubleSide}
@@ -45,14 +45,16 @@ function bend(g,f){
 const strip=(p,m,r,points)=>{const o=tube(p,m,r,points);o.castShadow=false;return o}
 
 // ---- Artwork ----------------------------------------------------------------
-// Axial's mark: two mirrored blades. Unit size, drawn with the current fill.
+// The Bramble's mark: a blackberry under three leaves. Unit size, drawn with
+// the current fill.
 function emblem(c){
- for(const s of [-1,1]){
-  c.save();c.scale(s,1);c.beginPath();c.moveTo(.1,-.96);c.quadraticCurveTo(.45,-.95,.68,-.7)
-  c.bezierCurveTo(.3,-.62,.42,0,.98,-.04);c.quadraticCurveTo(1,.5,.47,.9);c.bezierCurveTo(.62,.5,.5,.06,.1,-.02);c.closePath();c.fill();c.restore()
+ for(const [x,y] of [[-.44,-.08],[0,-.14],[.44,-.08],[-.24,.28],[.24,.28],[0,.66]]){c.beginPath();c.arc(x,y,.21,0,tau);c.fill()}
+ for(const a of [-1.05,0,1.05]){
+  c.save();c.translate(0,-.36);c.rotate(a);c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(-.24,-.3,0,-.62);c.quadraticCurveTo(.24,-.3,0,0);c.fill();c.restore()
  }
 }
 const strokes={
+ A:[[0,1,0,0,1,0,1,1],[0,.58,1,.58]],M:[[0,1,0,0,.5,.6,1,0,1,1]],L:[[0,0,0,1,1,1]],E:[[1,0,0,0,0,1,1,1],[0,.5,.9,.5]],4:[[.72,1.1,.72,0,0,.68,1.08,.68]],
  R:[[0,1,0,0,1,0,1,.52,.1,.52],[.5,.52,1,1]],U:[[0,0,0,1,1,1,1,0]],B:[[0,0,1,0,1,1,0,1,0,0],[0,.5,1,.5]],I:[[.5,0,.5,1]],
  C:[[1,0,0,0,0,1,1,1]],O:[[0,0,1,0,1,1,0,1,0,0,.2,0]],N:[[0,1,0,0,1,1,1,0]],
  S:[[1,0,0,0,0,.5,1,.5,1,1,0,1]],X:[[0,0,1,1],[1,0,0,1]],3:[[0,0,1,0,1,1,0,1],[.25,.5,1,.5]],0:[[0,0,1,0,1,1,0,1,0,0,.2,0]]
@@ -73,45 +75,39 @@ function molded(c,draw){
  for(const [color,d] of [['rgba(150,154,160,.55)',-3],['rgba(0,0,0,.9)',3],['#232427',0]]){c.save();c.translate(0,d);c.strokeStyle=c.fillStyle=color;draw(c);c.restore()}
 }
 function wordmark(c){
- c.save();c.translate(62,75);c.scale(50,52);emblem(c);c.restore()
- c.lineWidth=13;c.lineCap=c.lineJoin='round'
- const path=f=>{c.beginPath();f();c.stroke()}
- for(const x of [186,392]){path(()=>c.arc(x,78,33,0,tau));path(()=>{c.moveTo(x+34,48);c.lineTo(x+34,112)})}
- path(()=>{c.moveTo(250,38);c.bezierCurveTo(262,88,300,88,312,38)});path(()=>{c.moveTo(250,114);c.bezierCurveTo(262,64,300,64,312,114)})
- path(()=>{c.moveTo(337,66);c.lineTo(337,112)});c.beginPath();c.arc(337,42,8,0,tau);c.fill()
- path(()=>{c.moveTo(452,28);c.lineTo(452,112);c.lineTo(500,112)})
+ c.save();c.translate(62,78);c.scale(50,50);emblem(c);c.restore()
+ const done=lettering(c,'BRAMBLE',132,44,374,66,900);c.fillText('BRAMBLE',0,0);done()
 }
 let art
 function artwork(){
  return art??={
-  rubicon:decal(texture(1200,120,c=>{
+  name:decal(texture(1200,120,c=>{
    c.transform(1,0,-.32,1,30,0)
-   write(c,'RUBICON',40,27,126,66,46,[['#17100f',50],['#a01d17',39],['#1c1817',31],['#6f7176',22]])
+   write(c,'BRAMBLE',40,27,113,66,46,[['#17100f',50],['#a01d17',39],['#1c1817',31],['#6f7176',22]])
   }),{roughness:.35,metalness:.2,side:T.BackSide}),
   mark:decal(texture(256,256,c=>{
    c.fillStyle='#0d0f0f';c.beginPath();c.roundRect(2,2,252,252,14);c.fill()
    c.fillStyle='#e6e7ec';c.translate(128,126);c.scale(96,96);emblem(c)
   })),
-  jeep:decal(texture(512,320,c=>{
-   const done=lettering(c,'Jeep',40,36,430,150,700)
-   c.lineJoin='round';c.strokeStyle='#1c1212';c.lineWidth=34;c.strokeText('Jeep',0,0);c.strokeStyle='#8e1f18';c.lineWidth=15;c.strokeText('Jeep',0,0)
-   c.fillStyle='#75777c';c.fillText('Jeep',0,0);done()
-   const small=lettering(c,'WRANGLER',44,252,424,42,700);c.fillStyle='#161a12';c.fillText('WRANGLER',0,0);small()
+  side:decal(texture(512,320,c=>{
+   const done=lettering(c,'Bramble',24,60,460,110,700)
+   c.lineJoin='round';c.strokeStyle='#1c1212';c.lineWidth=34;c.strokeText('Bramble',0,0);c.strokeStyle='#5b2a6b';c.lineWidth=15;c.strokeText('Bramble',0,0)
+   c.fillStyle='#c9c4d0';c.fillText('Bramble',0,0);done()
+   const small=lettering(c,'THICKET',44,252,424,42,700);c.fillStyle='#161a12';c.fillText('THICKET',0,0);small()
   })),
   trail:decal(texture(96,96,c=>{
-   c.fillStyle='#17100f';c.beginPath();c.arc(48,48,46,0,tau);c.fill();c.fillStyle='#b4271e';c.beginPath();c.arc(48,48,34,0,tau);c.fill()
-   c.fillStyle='#d8c9c4';c.beginPath();c.moveTo(24,60);c.lineTo(42,34);c.lineTo(52,48);c.lineTo(59,40);c.lineTo(73,60);c.fill()
+   c.fillStyle='#17100f';c.beginPath();c.arc(48,48,46,0,tau);c.fill();c.fillStyle='#5b2a6b';c.beginPath();c.arc(48,48,38,0,tau);c.fill()
+   c.fillStyle='#ded4e4';c.translate(48,48);c.scale(28,28);emblem(c)
   })),
   scale:decal(texture(560,150,c=>{
    c.fillStyle='#e4e5e6';c.beginPath();c.roundRect(2,2,556,146,34);c.fill();c.fillStyle='#0d0e0f';c.beginPath();c.roundRect(14,14,532,122,26);c.fill()
-   write(c,'SCX30',44,42,72,66,22,[['#eceded',17]])
+   write(c,'4X4',96,42,82,66,60,[['#eceded',17]])
   }),both),
-  axial:decal(texture(520,150,c=>molded(c,wordmark))),
+  maker:decal(texture(520,150,c=>molded(c,wordmark))),
   blades:decal(texture(256,256,c=>molded(c,()=>{c.translate(128,128);c.scale(110,110);emblem(c)}))),
   pressed:decal(texture(128,128,c=>{c.translate(64,64);c.scale(56,56);c.fillStyle='rgba(20,6,4,.3)';emblem(c)})),
   shield:decal(texture(256,300,c=>molded(c,()=>{
-   c.lineWidth=16;c.lineJoin='round';c.beginPath();for(const [x,y] of [[40,30],[128,14],[216,30],[206,190],[128,280],[50,190]])c.lineTo(x,y);c.closePath();c.stroke()
-   for(const x of [98,158]){c.lineWidth=20;c.beginPath();c.moveTo(x,64);c.lineTo(x,196);c.stroke()}
+   c.lineWidth=14;c.beginPath();c.arc(128,150,112,0,tau);c.stroke();c.translate(128,152);c.scale(84,84);emblem(c)
   }))),
   // Lit projector headlight, and the ribbed lens of one roof lamp.
   head:new T.MeshBasicMaterial({map:texture(256,256,c=>{
@@ -135,7 +131,7 @@ function artwork(){
      c.fillStyle='#0c0d0d';c.fillText(text[i],2,-radius+3);c.fillStyle='#34363a';c.fillText(text[i],0,-radius);c.restore()
     }
    }
-   arc('GEOLANDAR X-MT',66,-.35,.115,398);arc('YOKOHAMA',66,PI-.2,.122,398);arc('34 x 12.5 x 16mm',28,1.75,.062,398)
+   arc('THORNPROOF X/T',66,-.35,.115,398);arc('TUMBLE TIRES',66,PI-.2,.115,398);arc('34 x 12.5 x 16mm',28,1.75,.062,398)
   })})
  }
 }
@@ -177,7 +173,7 @@ function bonnet(p,paint,art){
    const z=mix(-58.8,-35.6,s<0?j/10:1-j/10),w=halfWidth(z)-SHOULDER
    rows.push(Array.from({length:7},(_,i)=>hood(s*(w+SHOULDER*1.22+i*.4),z,.06)))
   }
-  const name=loft(p,art.rubicon,rows),uv=name.geometry.attributes.uv
+  const name=loft(p,art.name,rows),uv=name.geometry.attributes.uv
   for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getY(i),1-uv.getX(i))
   name.castShadow=false
   // Louvered vent on the flank of the dome.
@@ -202,17 +198,17 @@ function bonnet(p,paint,art){
 
 // ---- Face -------------------------------------------------------------------
 function grille(p,paint,art){
- const g=group(p),slot=(x,w,y0,y1,r)=>[[x-w,y0,r],[x+w,y0,r],[x+w,y1,r],[x-w,y1,r]]
- const xs=Array.from({length:7},(_,i)=>(i-3)*3.47)
+ const g=group(p)
+ // Three wide slots, stacked.
+ const ys=[34.6,38.2,41.8],wide=11,row=y=>[[-wide,y-1.2,1],[wide,y-1.2,1],[wide,y+1.2,1],[-wide,y+1.2,1]]
  const face=mirror([[14.6,27.6,2],[16.7,30.6,3],[20.6,39.4,2.5],[20.8,46.2,4.6]])
- front(g,paint,-65.6,2,face,.2,[...xs.map(x=>slot(x,1.16,33.2,43.2,.7)),...[-1,1].map(s=>[[s*12,33.6,.3],[s*15.2,33.6,1],[s*17.2,37.4,.4],[s*12,37.4,.3]])])
+ front(g,paint,-65.6,2,face,.2,[...ys.map(row),...[-1,1].map(s=>[[s*12,33.6,.3],[s*15.2,33.6,1],[s*17.2,37.4,.4],[s*12,37.4,.3]])])
  // Raised lip round the edge of the panel.
  const lip=outline(face.map(([x,y,r])=>[x*.985,36.9+(y-36.9)*.972,r])).getSpacedPoints(90)
  tube(g,paint,.42,lip.map(v=>[v.x,v.y,-65.55]))
- for(const x of xs){
-  const edge=outline(slot(x,1.14,33.2,43.2,.7)).getSpacedPoints(28)
-  tube(g,silver,.25,edge.map(v=>[v.x,v.y,-65.62]))
-  box(g,satin,x,38.2,-64.7,1.8,9.6,.8,.35)
+ for(const y of ys){
+  tube(g,silver,.25,outline(row(y)).getSpacedPoints(60).map(v=>[v.x,v.y,-65.62]))
+  for(let i=-7;i<=7;i++)box(g,satin,i*1.4,y,-64.7,.5,2.1,.8,.2)
  }
  box(g,dark,0,38,-63.4,34,12,.4)
  for(const s of [-1,1]){
@@ -291,7 +287,7 @@ function shellBody(p,paint,lamp,art){
    box(p,satin,s*(SIDE+.55),42.1,z+.7,1.1,1.5,1.5,.35);box(p,satin,s*(SIDE+.55),42.1,z+6.7,1.1,1.6,1.7,.35)
   }
   badge(p,art.mark,s,SIDE+.05,41.2,-13.9,4.9,4.9)
-  badge(p,art.jeep,s,SIDE+.05,32.2,-25.4,4.9,3.06)
+  badge(p,art.side,s,SIDE+.05,32.2,-25.4,4.9,3.06)
   badge(p,art.trail,s,SIDE+.05,40.7,-24.4,1.8,1.8)
   // Rounded rear corner, upright below the waist and leaning in above it.
   const R=2.8,rows=[]
@@ -375,7 +371,7 @@ function racks(p,art){
  rail(p,21.7,-13.6,8,65,68.2);box(p,grain,0,66.8,7.6,43.4,2.8,1,.2)
  const nose=group(p,0,65,-16.4);nose.rotation.x=.46
  front(nose,grain,0,1,mirror([[22.3,0,.2],[21.8,3.7,.2]]),.15)
- const name=mesh(nose,new T.PlaneGeometry(14,4),art.axial,13.6,1.8,-.05);name.rotation.y=PI;name.castShadow=false
+ const name=mesh(nose,new T.PlaneGeometry(14,4),art.maker,13.6,1.8,-.05);name.rotation.y=PI;name.castShadow=false
  for(const s of [-1,1]){
   sheet(p,grain,s,22.2,1,[[-16.4,65],[-14.7,68.2],[-12.8,68.2],[-12.8,65]],.1)
   box(p,satin,s*16.7,66.7,-3,2.6,.9,20.8,.2);handle(p,s,22.2,66.4,-3.6)
@@ -500,15 +496,15 @@ export function buildWrangler(b,model,paint,lamp){
  lamps(p,art);racks(p,art);tools(p);cans(p);bumpers(p,art)
  // Full-size spare on the tailgate.
  box(p,satin,0,43,69.4,9,9,3.6,.8)
- const spare=yokohama();spare.position.set(0,43.4,76.4);spare.rotation.z=.2;p.add(spare)
+ const spare=trailWheel();spare.position.set(0,43.4,76.4);spare.rotation.z=.2;p.add(spare)
  disc(p,dark,0,43.4,75,7.6,1,40)
  disc(p,hardware,0,43.4,81.6,1.5,.7,20);box(p,dark,0,43.4,82,1.7,.35,.1);box(p,dark,0,43.4,82,.35,1.7,.1)
 }
 
 // ---- Wheel ------------------------------------------------------------------
-// Yokohama Geolandar X-MT, 34 x 12.5 x 16 mm, on a Black Rhino Atlas wheel.
+// Trail tire, 34 x 12.5 x 16 mm, on a gray wheel with slots.
 // Local +Z faces out.
-export function yokohama(){
+export function trailWheel(){
  const w=new T.Group()
  const lathe=(m,profile,n=64)=>{const a=mesh(w,new T.LatheGeometry(profile.map(v=>new T.Vector2(...v)),n),m);a.rotation.x=PI/2;return a}
  lathe(tireRubber,[[8,-4.8],[8.8,-5.5],[10.6,-5.95],[12.6,-5.9],[14.2,-5.2],[15.3,-3.9],[15.75,-2.2],[15.85,0],[15.75,2.2],[15.3,3.9],[14.2,5.2],[12.6,5.9],[10.6,5.95],[8.8,5.5],[8.2,5]])

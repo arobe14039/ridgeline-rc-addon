@@ -3,10 +3,9 @@ import {atvInch as inch,sportsman as spec} from './models.js'
 import {palette} from './tuning.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {mat,group,mesh,box,disc,ring,bake,texture,rcAntenna,lensGlass} from './vehicle.js'
-// 2025 Polaris Sportsman 570 Premium in Storm Gray, drawn in inches: 50.5 in
+// The Groundhog 500, a made-up utility quad in sand, drawn in inches: 50.5 in
 // wheelbase, z = 0 midway between the axles, nose toward -z, driver's left at
-// -x. Panel corners were measured from Polaris's studio pictures of the front
-// left and the side, with the suspension hanging as shown there.
+// -x, with the suspension hanging.
 const {PI,sin,cos,abs,min,max,sqrt,hypot,sign}=Math,tau=2*PI,V=T.Vector3
 const HUB=13,AXLE=25.25
 // The body rides this much lower on its springs than in the picture.
@@ -175,7 +174,7 @@ function finishes(){
 }
 const decal=(w,h,paint,opts)=>mat(0xffffff,0,.45,{map:texture(w,h,paint),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,...opts})
 // Wide squared capitals, drawn as strokes in a unit box.
-const glyphs={P:[[0,1,0,0,.86,0,1,.14,1,.5,.86,.62,.05,.62]],O:[[.14,0,.86,0,1,.14,1,.86,.86,1,.14,1,0,.86,0,.14,.14,0]],L:[[0,0,0,.86,.14,1,1,1]],A:[[0,1,.36,.08,.5,0,.64,.08,1,1],[.42,.7,.86,.7]],R:[[0,1,0,0,.86,0,1,.14,1,.46,.86,.58,.06,.58],[.55,.6,1,1]],I:[[.5,0,.5,1]],S:[[1,0,.14,0,0,.14,0,.36,.14,.48,.86,.48,1,.62,1,.86,.86,1,0,1]],T:[[0,0,1,0],[.5,0,.5,1]],M:[[0,1,0,0,.5,.6,1,0,1,1]],N:[[0,1,0,0,1,1,1,0]],5:[[1,0,0,0,0,.42,.86,.42,1,.56,1,.86,.86,1,0,1]],7:[[0,0,1,0,.4,1]],0:[[.14,0,.86,0,1,.14,1,.86,.86,1,.14,1,0,.86,0,.14,.14,0]]}
+const glyphs={G:[[1,.14,.86,0,.14,0,0,.14,0,.86,.14,1,.86,1,1,.86,1,.52,.55,.52]],U:[[0,0,0,.86,.14,1,.86,1,1,.86,1,0]],D:[[0,0,0,1,.84,1,1,.84,1,.16,.84,0,0,0]],H:[[0,0,0,1],[1,0,1,1],[0,.5,1,.5]],P:[[0,1,0,0,.86,0,1,.14,1,.5,.86,.62,.05,.62]],O:[[.14,0,.86,0,1,.14,1,.86,.86,1,.14,1,0,.86,0,.14,.14,0]],L:[[0,0,0,.86,.14,1,1,1]],A:[[0,1,.36,.08,.5,0,.64,.08,1,1],[.42,.7,.86,.7]],R:[[0,1,0,0,.86,0,1,.14,1,.46,.86,.58,.06,.58],[.55,.6,1,1]],I:[[.5,0,.5,1]],S:[[1,0,.14,0,0,.14,0,.36,.14,.48,.86,.48,1,.62,1,.86,.86,1,0,1]],T:[[0,0,1,0],[.5,0,.5,1]],M:[[0,1,0,0,.5,.6,1,0,1,1]],N:[[0,1,0,0,1,1,1,0]],5:[[1,0,0,0,0,.42,.86,.42,1,.56,1,.86,.86,1,0,1]],7:[[0,0,1,0,.4,1]],0:[[.14,0,.86,0,1,.14,1,.86,.86,1,.14,1,0,.86,0,.14,.14,0]]}
 function letters(c,text,x,y,w,h,weight,color,lean=.12){
  c.save();c.strokeStyle=color;c.lineWidth=weight;c.lineJoin='miter';c.lineCap='butt'
  const each=[...text].map(k=>k==='I'?.28:1),gap=.3,total=each.reduce((a,b)=>a+b,0)+gap*(text.length-1),k=(w-lean*h)/total
@@ -337,8 +336,8 @@ function face(p,m,lamp){
  block(p,m.frame,[[-6.4,13.4,-34],[6.4,13.4,-34],[7.2,11.8,-14],[-7.2,11.8,-14]],[[-6.4,12.9,-34],[6.4,12.9,-34],[7.2,11.3,-14],[-7.2,11.3,-14]],.15)
  block(p,m.panel,mirror([[3.6,23.4,-37.3],[4.2,17.4,-37.2]]),mirror([[3.6,23.4,-36],[4.2,17.4,-36]]),.2)
  box(p,m.deep,0,20.6,-37.5,3.4,4,.4,.2);for(const x of [-1,1])disc(p,m.steel,x*2.9,18.4,-37.5,.3,.4,6)
- // POLARIS pressed into the lid.
- const name=decal(1024,140,c=>{letters(c,'POLARIS',27,23,960,94,24,'rgba(120,126,130,.5)',.2);letters(c,'POLARIS',22,18,960,94,24,'#0a0b0c',.2)})
+ // GROUNDHOG pressed into the lid.
+ const name=decal(1024,140,c=>{letters(c,'GROUNDHOG',27,23,960,94,17,'rgba(120,126,130,.5)',.2);letters(c,'GROUNDHOG',22,18,960,94,17,'#0a0b0c',.2)})
  sticker(p,name,[4.1,36.95,-35.98],[-4.1,36.95,-35.98],[4.1,35.85,-36.78])
 }
 // Plate from an outline in space, thickened toward the machine's middle.
@@ -393,23 +392,23 @@ function seat(p,m){
  both(s=>pipe(p,m.panel,.12,range(1,stations.length-2,14).map(t=>{const [z,top,w]=at(t);return [s*(w+.03),top-1.35,z]}),.2,6))
 }
 function badges(p,m,paint){
- // Black, white and blue plate under the seat, and the model name on the cowl.
+ // Black, white and orange plate under the seat, and the model name on the cowl.
  const art=flipped=>decal(512,512,c=>{
   if(flipped){c.translate(512,0);c.scale(-1,1)}
   c.fillStyle='#0c0d0f';c.beginPath();c.moveTo(20,150);c.lineTo(500,20);c.lineTo(500,250);c.lineTo(90,330);c.fill()
-  c.fillStyle='#1657c8';c.beginPath();c.moveTo(110,365);c.lineTo(490,285);c.lineTo(440,480);c.lineTo(250,450);c.fill()
+  c.fillStyle='#d9601a';c.beginPath();c.moveTo(110,365);c.lineTo(490,285);c.lineTo(440,480);c.lineTo(250,450);c.fill()
   if(flipped){c.translate(512,0);c.scale(-1,1)}
   c.transform(1,flipped?.22:-.22,0,1,0,flipped?0:112)
-  letters(c,'570',flipped?90:140,110,290,110,32,'#fff',.2)
+  letters(c,'500',flipped?90:140,110,290,110,32,'#fff',.2)
  })
  const name=flipped=>decal(1024,512,c=>{
   if(flipped){c.translate(1024,0);c.scale(-1,1)}
   c.fillStyle='#101113';c.beginPath();c.moveTo(20,150);c.lineTo(1000,30);c.lineTo(860,200);c.lineTo(190,490);c.fill()
   if(flipped){c.translate(1024,0);c.scale(-1,1)}
   c.transform(1,flipped?.16:-.16,0,1,0,flipped?20:150)
-  letters(c,'SPORTSMAN',flipped?250:170,70,600,54,12,'#d5dadd',.2);letters(c,'570',flipped?400:220,160,400,92,28,'#fff',.2)
+  letters(c,'GROUNDHOG',flipped?250:170,70,600,54,8,'#d5dadd',.2);letters(c,'500',flipped?400:220,160,400,92,28,'#fff',.2)
  })
- const maker=decal(1024,160,c=>letters(c,'POLARIS',30,30,960,100,22,'#e6eaec',.2))
+ const maker=decal(1024,160,c=>letters(c,'GROUNDHOG',30,30,960,100,16,'#1b1c1e',.2))
  for(const s of [-1,1]){
   const put=(m,tl,tr,bl)=>sticker(p,m,...flip(s,[tl,tr,bl]))
   // Seen from the right the nose is on the right, so the corners swap.
@@ -419,8 +418,12 @@ function badges(p,m,paint){
   const on=(u,v)=>vec([12,40.2,-17.4]).lerp(vec([11,40.7,-9.6]),u).lerp(vec([15.4,37.2,-15]).lerp(vec([14.2,36.8,-7.6]),u),v).add(new V(.17,.17,.03)).toArray()
   put(name(s>0),...s<0?[on(.2,.08),on(1.14,.08),on(.2,.98)]:[on(1.14,.08),on(.2,.08),on(1.14,.98)])
   for(const [x,y,z] of [[10.7,32,11.2],[10.7,28,9.4]])disc(p,m.deep,s*x,y,z,.3,.4,12).rotation.set(0,0,PI/2)
-  // Star badge on the cowl.
-  const star=decal(128,128,c=>{c.fillStyle='#f3f5f7';c.fillRect(6,14,116,100);c.fillStyle='#1f4fb4';c.beginPath();for(let i=0;i<8;i++){const a=i*PI/4,r=i%2?16:50;c.lineTo(64+r*sin(a),64-r*cos(a))}c.fill()})
+  // Badge on the cowl: a groundhog's head with its two big teeth.
+  const star=decal(128,128,c=>{
+   const egg=(x,y,a,b,k)=>{c.fillStyle=k;c.beginPath();c.ellipse(x,y,a,b,0,0,tau);c.fill()}
+   c.fillStyle='#d9601a';c.fillRect(6,8,116,112);for(const x of [30,98])egg(x,38,14,13,'#3a2417');egg(64,64,44,40,'#3a2417');egg(64,82,24,17,'#e8d6b4')
+   for(const x of [46,82])egg(x,56,6,7,'#f6f1e6');egg(64,73,9,6,'#16100c');c.fillStyle='#fffdf6';c.fillRect(54,88,9,17);c.fillRect(65,88,9,17)
+  })
   sticker(p,star,s<0?[-5.75,42.05,-24.3]:[5.75,42.05,-22.6],s<0?[-5.75,42.05,-22.6]:[5.75,42.05,-24.3],s<0?[-7.4,41.35,-24.4]:[7.4,41.35,-22.5])
   // Rear side reflector.
   const r=group(p,s*23.1,36.8,27);r.rotation.set(-.12,s*PI/2,0);box(r,m.red,0,0,0,3.4,1.1,.5,.12)
@@ -517,7 +520,7 @@ function cockpit(m,paint){
   g:[0,51.2,-11.8],h:[3.8,51,-11.6],i:[6.2,49.6,-10.8],j:[6.4,47,-10.6],k:[5,44.6,-11.4],l:[0,44,-12]
  },['a b h g','b c i h','c d j i','d e k j','e f l k','g h i j k l'],{t:.5,r:.35,inside:[0,47,-15]})
  const dial=group(p,0,49.2,-10.6);dial.rotation.x=-.5;box(dial,m.deep,0,0,0,6,3.4,.8,.5)
- const screen=mat(0xffffff,0,.25,{map:texture(256,128,c=>{c.fillStyle='#0a1014';c.fillRect(0,0,256,128);c.strokeStyle='#cfe3ea';c.lineWidth=5;c.beginPath();c.arc(70,70,42,2.4,6.9);c.stroke();c.fillStyle='#e6f2f6';c.font='700 54px Arial,sans-serif';c.fillText('H',122,84);c.font='700 24px Arial,sans-serif';c.fillText('4x4',182,52);c.fillText('570',182,92)})})
+ const screen=mat(0xffffff,0,.25,{map:texture(256,128,c=>{c.fillStyle='#0a1014';c.fillRect(0,0,256,128);c.strokeStyle='#cfe3ea';c.lineWidth=5;c.beginPath();c.arc(70,70,42,2.4,6.9);c.stroke();c.fillStyle='#e6f2f6';c.font='700 54px Arial,sans-serif';c.fillText('H',122,84);c.font='700 24px Arial,sans-serif';c.fillText('4x4',182,52);c.fillText('500',182,92)})})
  mesh(dial,new T.PlaneGeometry(4.6,2.3),screen,0,0,.42)
  // Post, bar, grips.
  rod(p,m.frame,.85,[0,40,-14.4],[0,47,-11.4]);both(s=>{pipe(p,m.rubber,.28,flip(s,[[5.6,48.2,-9.6],[4.6,45,-9],[2.4,42.6,-11.4],[1.6,40,-13.4]]),1.6,8);pipe(p,m.rubber,.2,flip(s,[[7,48.4,-9.2],[5.4,44.6,-9.6],[3,42,-12.4]]),1.6,8)})
@@ -539,7 +542,7 @@ function cockpit(m,paint){
 }
 
 // ---- Wheel ------------------------------------------------------------------
-// 26 in Duro on a 14 in cast wheel. Local +z faces out. `width` is 8 or 10.
+// 26 in mud tire on a 14 in cast wheel. Local +z faces out. `width` is 8 or 10.
 function buildWheel(m,width){
  const w=new T.Group(),h=width/2
  const lathe=(o,line,n=64)=>{const a=mesh(w,new T.LatheGeometry(line.map(v=>new T.Vector2(...v)),n),o);a.rotation.x=PI/2;return a}
@@ -575,13 +578,13 @@ function buildWheel(m,width){
   pipe(w,m.tread,.13,pts,.1,5)
  }
  for(const s of [-1,1])for(const r of [8.7,9.9])ring(w,m.wall,0,0,s*(h+(r<9?-.02:.02)),r,.08,60)
- // Rim lip, barrel and the four split spokes.
+ // Rim lip, barrel and the four broad spokes.
  lathe(m.rim,[[7.8,h-1],[7.95,h-.3],[7.85,h+.06],[7.6,h+.12],[7,h-.12],[6.75,h-.5],[6.75,h-1.8]],72)
  lathe(m.dark,[[7.6,-h+.6],[7,-h+1],[6.5,-h+2],[6.5,h-2.4],[6.75,h-1.6]],56).material.side=T.DoubleSide
  const plate=new T.Shape(),P=(r,a)=>[r*sin(a),r*cos(a)]
  // One quarter: from the notch beside the hub, out along one spoke and back.
  for(let q=0;q<4;q++){
-  const a=q*PI/2,line=[P(2.5,a-.74),P(3.2,a-.5),P(4.6,a-.46),P(7.7,a-.62),P(7.7,a-.5),P(5.2,a-.27),P(4.05,a-.2),P(3.8,a),P(4.05,a+.2),P(5.2,a+.27),P(7.7,a+.5),P(7.7,a+.62),P(4.6,a+.46),P(3.2,a+.5),P(2.5,a+.74)]
+  const a=q*PI/2,line=[P(2.5,a-.74),P(3.2,a-.5),P(4.6,a-.34),P(6.6,a-.27),P(7.7,a-.36),P(7.7,a+.36),P(6.6,a+.27),P(4.6,a+.34),P(3.2,a+.5),P(2.5,a+.74)]
   line.forEach((v,i)=>q||i?plate.lineTo(...v):plate.moveTo(...v))
  }
  plate.closePath()

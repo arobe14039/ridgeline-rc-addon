@@ -25,7 +25,7 @@ export const summit=defineVehicle({
 export const inch=1.88/83.5
 // Wheel of a 1976 CJ: the narrow Trail runner option in the garage.
 export const classic=Object.freeze({id:'classic-15',radius:14*inch,width:7.5*inch})
-// Axial SCX30 Chevrolet K10. Normalize the 99 mm wheelbase to the trail fleet.
+// The Homestead pickup crawler. Normalize the 99 mm wheelbase to the trail fleet.
 // Body coordinates use millimeters above the ground at static ride height.
 const mm=1.88/99
 const settle=.087,jeepShell=[]
@@ -36,7 +36,7 @@ for(const s of [-1,1]){
  jeepShell.push([s*17,49,-54,4],[s*14,31,-66,3],[s*24,33,74,4])
 }
 jeepShell.push([0,23,0,5],[0,34,-63,4],[0,32,74,4])
-// Axial SCX30 Jeep CJ-7 on the same chassis as the K10. The id is older than
+// The Packmule on the same chassis as the Homestead. The id is older than
 // this model: saved builds and lap times depend on it.
 export const cj7=defineVehicle({
  id:'cj5-1976',handling:{flex:.08,expo:.24,center:1.06,hold:1.14,roll:1.2},massDrop:.22,body:'jeep',color:0xd01712,mm,
@@ -44,7 +44,7 @@ export const cj7=defineVehicle({
  offset:-29.3*mm,droop:10*mm+settle,bump:.122,spring:9.81/(4*settle),roof:47.4*mm,inertia:[.84,.97,.34],
  shell:jeepShell.map(([x,y,z,r])=>[x*mm,(y-29.3)*mm,z*mm,r*mm])
 })
-// Axial SCX30 Jeep Wrangler JLU Rubicon, on the same chassis with 34 x 12.5 mm
+// The Bramble, on the same chassis with 34 x 12.5 mm
 // tires. The contact shell leaves out the mirrors, tools and antenna.
 const hardtop=[]
 for(const s of [-1,1]){
@@ -85,7 +85,7 @@ export const racer=defineVehicle({
  radius:.223,width:.183,droop:.151,bump:.036,spring:48,offset:0,
  inertia:[.44,.57,.175],shell:raceShell,halfLength:1.17,roof:.49
 })
-// 1972 MG Midget, drawn in inches: 80 in wheelbase, 137 in long, 13 in wheels.
+// The Crumpet roadster, drawn in inches: 80 in wheelbase, 137 in long, 13 in wheels.
 // The contact shell leaves out the bumpers, mirrors and antenna.
 const roadster=[],midgetRide=.1,axleHeight=11.4*inch
 for(const s of [-1,1]){
@@ -101,7 +101,7 @@ export const midget=defineVehicle({
  inertia:[.76,.94,.2],halfLength:1.55,roof:43.4*inch-midgetRide-axleHeight,
  shell:roadster.map(([x,y,z,r])=>[x*inch,y*inch-midgetRide-axleHeight,z*inch,r*inch])
 })
-// 2020 Gymkhana Subaru WRX STI: 104.3 in wheelbase, 184 in long, 25 in tires.
+// The Sideshow rally car: 104.3 in wheelbase, 184 in long, 25 in tires.
 // Drawn in inches at the size of a large rally RC car. The contact shell leaves
 // out the splitter, canards, wing and antenna.
 export const rallyInch=.018
@@ -113,13 +113,13 @@ for(const s of [-1,1]){
 }
 stage.push([0,51,8,4],[0,51,28,4],[0,14,-82,5],[0,15,82,5],[0,11,0,5])
 export const gymkhana=defineVehicle({
- id:'gymkhana-sti',body:'gymkhana',road:true,rally:true,color:0x1559e0,massDrop:.22,ride:stageRide,
+ id:'gymkhana-sti',body:'gymkhana',road:true,rally:true,color:0x5f33d6,massDrop:.22,ride:stageRide,
  wheelbase:104.3*rallyInch,track:66*rallyInch,rearTrack:66*rallyInch,radius:stageHub,width:9.7*rallyInch,
  droop:stageRide+.085,bump:.05,spring:9.81/(4*.085),offset:0,
  inertia:[.8,.98,.24],halfLength:1.66,roof:55*rallyInch-stageRide-stageHub,
  shell:stage.map(([x,y,z,r])=>[x*rallyInch,y*rallyInch-stageRide-stageHub,z*rallyInch,r*rallyInch])
 })
-// 2025 Polaris Sportsman 570: 50.5 in wheelbase, 26 in tires. Drawn in inches at
+// The Groundhog 500 quad: 50.5 in wheelbase, 26 in tires. Drawn in inches at
 // the size of a large RC quad. The contact shell leaves out the racks' rails,
 // the handlebar and the antenna.
 export const atvInch=.03
@@ -131,13 +131,13 @@ for(const s of [-1,1]){
 }
 quad.push([0,45,-15,4],[0,36,8,4],[0,15,34,3.5])
 export const sportsman=defineVehicle({
- id:'sportsman-570',handling:{flex:.1,expo:.3,center:1.1,hold:1.2,roll:1.5},body:'atv',voice:'thumper',color:0x7b8a8c,massDrop:.24,ride:quadRide,
+ id:'sportsman-570',handling:{flex:.1,expo:.3,center:1.1,hold:1.2,roll:1.5},body:'atv',voice:'thumper',color:0xb58a4c,massDrop:.24,ride:quadRide,
  wheelbase:50.5*atvInch,track:39*atvInch,rearTrack:38*atvInch,radius:quadHub,width:9*atvInch,
  offset:0,droop:quadRide+.14,bump:.03,spring:9.81/(4*.14),
  inertia:[.62,.7,.3],halfLength:1.28,roof:44*atvInch-quadRide-quadHub,
  shell:quad.map(([x,y,z,r])=>[x*atvInch,(y-2)*atvInch-quadRide-quadHub,z*atvInch,r*atvInch])
 })
-// 1987 Kawasaki KDX200: 56 in wheelbase, 21 in front and 18 in rear wheels, 10.6 in
+// The Horsefly 200 dirt bike: 56 in wheelbase, 21 in front and 18 in rear wheels, 10.6 in
 // of travel. Drawn in inches. One wheel per axle, so there is no track: see motorbike.js.
 // The contact shell is what touches down in a fall: bars, pegs, seat, tail and pipe.
 export const bikeInch=.0245
@@ -145,7 +145,7 @@ const falls=[],bikeSag=.085,bikeRide=.3-bikeSag,bikeHub=13.3*bikeInch
 for(const s of [-1,1])falls.push([s*15,48,-8.5,1.4],[s*6,15.6,6.3,1],[s*6,33,-8,2],[s*4.5,26,22,2],[s*4,36,18,2])
 falls.push([0,51.5,-14,1.6],[0,37,40,1.6],[0,41,8,1.4],[0,15.8,-3,1.6])
 export const kdx=defineVehicle({
- id:'kdx200-1987',body:'kdx',road:true,bike:true,voice:'twostroke',color:0x5cb92b,
+ id:'kdx200-1987',body:'kdx',road:true,bike:true,voice:'twostroke',color:0x149c98,
  wheelbase:56*bikeInch,track:0,rearTrack:0,radius:bikeHub,width:4.2*bikeInch,
  droop:.3,bump:.04,spring:9.81/(4*bikeSag),offset:0,ride:bikeRide,
  inertia:[.3,.27,.085],halfLength:42*bikeInch,halfWidth:.17,roof:50*bikeInch-bikeRide-bikeHub,
@@ -199,11 +199,11 @@ export const baron=design({
  wheelbase:330,track:258,radius:58,width:42,ride:.3,sag:.16,up:.25,long:272,roof:264,inertia:[1.05,1.15,.55],
  shell:[[40,88,-60,8],[40,88,70,8],[96,92,-60,8],[96,92,70,8],[0,92,-240,10],[100,140,-245,12],[112,178,-165,12],[112,180,165,12],[108,150,255,12],[0,150,262,12],[70,250,-10,10],[72,250,62,10]]
 })
-// The 2026 Red Bull RB22 as a 1:10 car. `downforce` presses it down with speed, so it
+// The Nightjar 71 as a 1:10 car. `downforce` presses it down with speed, so it
 // takes fast bends flat out. The shell leaves out the wings, the mirrors and the halo.
 export const rb22=design({
  id:'red-bull-rb22',formula:true,downforce:.012,tuned:{mass:1.45,high:1.75,loss:2,low:1,thrust:1.9,grip:.5,rate:1.2,lock:1.25,damping:1.1},
- body:'formula',road:true,unit:.00575,color:0x14309a,massDrop:.09,
+ body:'formula',road:true,unit:.00575,color:0xc24a1f,massDrop:.09,
  wheelbase:340,track:162,rearTrack:152.5,radius:35.4,width:33,ride:.1,sag:.035,up:.065,long:266,roof:98,inertia:[.6,.7,.2],
  shell:[[16,22,-60,6],[46,22,-20,6],[46,22,40,6],[24,24,120,6],[8,30,-262,6],[12,42,-190,7],[56,42,0,9],[24,58,-60,7],[0,88,20,6],[16,38,160,7],[50,80,222,7],[0,42,222,6]]
 })
