@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.259.0
+
+**Fewer small hitches in races with a full grid**
+
+- The simpler shapes of cars far away are now made for every car behind the loading screen, not in the middle of the race when a car first gets far enough away.
+- They take less memory, and also work for cars with mud or flour on them.
+- In full test races on two tracks, the slowest one percent of frames got about 40 percent shorter.
+- Stickers no longer cast a shadow of their whole sheet, clear edges included.
+
 ## 1.258.0
 
 **Races no longer stop for a moment, twice per race**

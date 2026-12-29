@@ -1,6 +1,7 @@
 // Real races on a real screen: node race-frames.cjs <app folder> [out folder]. Needs Node 20+, playwright and Chrome.
 // Runs one race on each race track with seven computer drivers, an autopilot at the wheel and
 // everything drawn, and reports the time between frames and what the slow ones were busy with.
+// RELIEF=0: without the depth of floors and other surfaces.
 // TRACE=1 also keeps the browser's own log: what every part of it, the graphics process too,
 // did in each freeze, what changed on the page just before, and where the script's time goes.
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),{spawn}=require('child_process')
