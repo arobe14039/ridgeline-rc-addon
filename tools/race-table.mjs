@@ -50,7 +50,7 @@ for(const index of cups.filter(c=>!c.air).flatMap(c=>c.cars)){
  put('air',air*STEP);put('settles',still*STEP);put('land keeps',t.speed()/top)
  // A spin from an item, until it is back at nine tenths.
  for(const kind of ['spin','toss']){t=ride(index).run(6);t.effects.begin(kind);t.run(.2);put(kind,.2+t.until(()=>t.speed()>top*.9))}
- // Hit in the side by the K10 at a closing speed of 5: how far it is pushed.
+ // Hit in the side by the Homestead at a closing speed of 5: how far it is pushed.
  t=ride(index);const o=ride(8);t.run(.5,{gas:0});o.run(.5,{gas:0});o.sim.p.set(-2.6,o.sim.p.y,t.sim.p.z);o.sim.v.set(5,0,0)
  for(let i=0;i<60&&!collideRigs(t.sim,o.sim,1,true);i++)o.sim.p.x+=5*STEP
  put('shoved',t.sim.v.x)

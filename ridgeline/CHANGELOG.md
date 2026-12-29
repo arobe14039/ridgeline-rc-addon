@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.269.0
+
+**Eight vehicles have their own made-up names and looks**
+
+- The vehicles that copied real ones are now our own: **Packmule** (red open crawler), **Homestead** (pickup), **Bramble** (four-door crawler), **Crumpet** (roadster), **Sideshow 88** (rally car), **Groundhog 500** (four-wheeler), **Horsefly 200** (dirt bike) and **Nightjar 71** (grand prix car). No real logo, sponsor, driver or paint scheme is left on them.
+- They drive exactly as before. Saved builds, best times and unlocks stay with their vehicle.
+- The menus, the guide and the vehicle pictures use the new names.
+
 ## 1.268.0
 
 **The Physics Lab, a hall for testing every vehicle on the Proving Ground**

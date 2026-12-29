@@ -1,15 +1,14 @@
-// The 2026 Red Bull RB22, car 6, as a 1:10 RC car: wheelbase 340, 190 wide, 540
-// long. Millimeters of the model, measured from photos of the car seen from the side
-// and from above; see rigkit.js. The marks on it are outlines in rb22art.js.
+// The Nightjar, a made-up open-wheel grand prix car, number 71, as a 1:10 RC car:
+// wheelbase 340, 190 wide, 540 long, in millimeters of the model; see rigkit.js.
 import * as T from 'three'
 import {rb22 as spec} from './models.js'
 import {mat,texture} from './vehicle.js'
 import {facet} from './gymkhana.js'
-import {art} from './rb22art.js'
+import {word as letters} from './livery.js'
 import {finishes,smooth,range,group,mesh,box,sheet,bake,sweep,rod,ball,lathe,barrel,screw,plate,turned,driver,panel,outline,linkRows,small,assemble} from './rigkit.js'
 const {PI,sin,cos,abs,min,max,hypot,floor}=Math,tau=2*PI
 const HUB=35.4,AXLE=170
-const tone={blue:'#112a8c',deep:'#0a1a58',night:'#070b1e',black:'#08090c',yellow:'#fdb515',red:'#e2142d',white:'#f3f4f6'}
+const tone={cream:'#e6d8ba',feather:'#a98f68',night:'#1a1310',black:'#0c0a09',copper:'#c24a1f',rust:'#8f3012',ink:'#1d1512',white:'#f5efe2'}
 
 // ---- Body shells ------------------------------------------------------------------
 // Stations are [z, [[x,y], ...]], every one with the same corners from the lower edge
@@ -93,37 +92,30 @@ function pack(rows,scale){
   })}
  }
 }
-const paths=new Map(),pathOf=name=>{if(!paths.has(name))paths.set(name,new Path2D(art[name][2]));return paths.get(name)}
-// One mark, `w` wide with its lower left corner at x, y. `turn` in radians.
-// `flip` mirrors it left to right.
-function mark(c,name,x,y,w,color,{turn=0,flip=false,line,edge=0,rule='nonzero',as=name}={}){
- const [W,H]=art[as],k=w/W,h=H*k
- c.save();c.translate(x+w/2,y+h/2);c.rotate(turn);c.scale(flip?-k:k,-k);c.translate(-W/2,-H/2)
- const p=pathOf(name)
- if(line){c.strokeStyle=line;c.lineWidth=edge/k;c.lineJoin='round';c.stroke(p)}
- c.fillStyle=color;c.fill(p,rule);c.restore();return h
-}
 const fill=(c,color,points)=>{c.fillStyle=color;c.beginPath();for(const p of points)c.lineTo(...p);c.closePath();c.fill()}
-function redbull(c,x,y,w,o={}){mark(c,'redbullLine',x,y,w,tone.white,{...o,as:'redbull'});mark(c,'redbull',x,y,w,tone.red,o)}
-function mobil(c,x,y,w,o={}){mark(c,'mobil',x,y,w,tone.white,o);mark(c,'mobilO',x,y,w,tone.red,{...o,as:'mobil'})}
-function ford(c,x,y,w,{turn=0}={}){
- c.save();c.translate(x,y);c.rotate(turn);const oval=(r,k)=>{c.fillStyle=k;c.beginPath();c.ellipse(0,0,w/2*r,w*.188*r,0,0,tau);c.fill()};oval(1,tone.white);oval(.93,'#17409f')
- // Only the script of the sign, in white.
- const k=w/24;c.scale(k,-k);c.translate(-12,-12);c.fillStyle=tone.white;c.beginPath();c.ellipse(12,12,10.7,3.5,0,0,tau);c.clip();c.fill(pathOf('ford'),'evenodd');c.restore()
+// A nightjar on the wing, flying toward -x: `w` long, its beak at x, y.
+function bird(c,x,y,w,color,cut,{turn=0}={}){
+ c.save();c.translate(x,y);c.rotate(turn);c.scale(w/100,w/100)
+ const shape=(k,l)=>{c.fillStyle=k;c.beginPath();c.moveTo(l[0],l[1]);for(let i=2;i<l.length;i+=4)c.quadraticCurveTo(l[i],l[i+1],l[i+2],l[i+3]);c.closePath();c.fill()}
+ // Far wing, body with the long tail, near wing, then the pale bars on wing and tail.
+ shape(color,[27,8, 30,28,47,39, 43,25,45,8])
+ shape(color,[0,0, 4,7,12,8, 22,9,34,8, 56,7,76,3, 88,2,100,-5, 90,-6,84,-7, 62,-5,46,-5, 20,-8,9,-4, 4,-3,0,0])
+ shape(color,[24,6, 34,30,72,47, 84,51,97,50, 74,40,66,31, 58,22,54,4])
+ shape(cut,[60,33.5, 64,35,68,38, 71,39,75,38.6, 70,35,67,31, 63,31.5,60,33.5])
+ shape(cut,[78,.4, 82,.2,86,-1, 84,-3,83,-4.6, 80,-4.4,76,-4, 77,-2,78,.4]);shape(cut,[7,4.6, 9,5.6,11,4.4, 9,3.4,7,4.6])
+ c.restore()
 }
-// The squared number of the car, in a white border.
-function six(c,x,y,h){
- c.save();c.translate(x,y);c.scale(h,h);c.fillStyle=tone.white
- c.fillRect(-.09,-.09,1.08,1);c.fillRect(.14,.6,.85,.49);c.fillStyle=tone.red
- c.fillRect(0,0,.9,.62);c.fillRect(0,.5,.24,.32);c.fillRect(.22,.82,.68,.18);c.fillStyle=tone.white;c.fillRect(.24,.2,.44,.2);c.restore()
+// The number of the car on its plate.
+function number(c,x,y,h,back=tone.white,front=tone.ink){
+ fill(c,back,[[x-h*.16,y-h*.18],[x+h*1.02,y-h*.18],[x+h*1.2,y+h*1.18],[x+h*.02,y+h*1.18]]);letters(c,'71',x+h*.06,y,h*.98,h,front,{weight:.2,lean:.13})
 }
-// Pixels of a darker blue in drifts, as on the real paint.
+// Barred feathers: rows of short dashes in drifts over the paint.
 function drift(c,[x0,x1],[y0,y1],amount=.2,cell=.9){
  let n=11;const rand=()=>(n=n*48271%2147483647)/2147483647
- c.fillStyle=tone.deep
- for(let i=0,all=(x1-x0)*(y1-y0)/cell/cell*amount/9;i<all;i++){
-  let x=x0+floor(rand()*(x1-x0)/cell)*cell,y=y0+floor(rand()*(y1-y0)/cell)*cell;const long=4+rand()*12
-  c.globalAlpha=.3+.6*rand();for(let k=0;k<long;k++){c.fillRect(x,y,cell*1.02,cell*1.02);if(rand()<.6)x+=rand()<.5?cell:-cell;else y+=rand()<.5?cell:-cell}
+ c.strokeStyle=tone.feather;c.lineWidth=cell*.75
+ for(let i=0,all=(x1-x0)*(y1-y0)*amount/9;i<all;i++){
+  const x=x0+rand()*(x1-x0),y=y0+rand()*(y1-y0),bars=2+floor(rand()*3)
+  c.globalAlpha=.25+.45*rand();for(let k=0;k<bars;k++){const w=(2.6-k*.5)*(.8+rand()*.5);c.beginPath();c.moveTo(x+k*1.5-w*.3,y-w);c.quadraticCurveTo(x+k*1.5+w*.6,y,x+k*1.5-w*.3,y+w);c.stroke()}
  }
  c.globalAlpha=1
 }
@@ -132,75 +124,66 @@ const night=(c,x0,x1,y0,y1)=>{const g=c.createLinearGradient(0,y0,0,y1);g.addCol
 // the words are turned back.
 const flank=draw=>left=>c=>{
  c.save();if(!left)c.scale(-1,1)
- const say=(f,name,x,y,w,o={},...more)=>{c.save();if(!left){c.translate(2*x+w,0);c.scale(-1,1);o={...o,turn:-(o.turn??0)}}f(c,...name?[name]:[],x,y,w,...more,o);c.restore()}
- draw(c,(name,x,y,w,color=tone.white,o)=>say(mark,name,x,y,w,o,color),(f,x,y,w,o)=>say(f,null,x,y,w,o));c.restore()
+ const say=(f,x,y,w,o={})=>{c.save();if(!left){c.translate(2*x+w,0);c.scale(-1,1)}f(c,x,y,w,o);c.restore()}
+ draw(c,(text,x,y,w,h,color=tone.white,o)=>say(()=>letters(c,text,x,y,w,h,color,o),x,y,w),(f,x,y,w,o)=>say(f,x,y,w,o));c.restore()
 }
 const sideArt=flank((c,word,sign)=>{
- c.fillStyle=tone.blue;c.fillRect(-300,0,500,120);drift(c,[-215,168],[36,74],.3)
- night(c,-215,0,34,60);c.fillStyle=tone.black;c.fillRect(-215,0,400,34.5);night(c,0,170,34,56)
- // Nose: yellow tip and the charging bull.
- c.fillStyle=tone.yellow;c.beginPath();c.moveTo(-300,0);c.lineTo(-238,0);c.quadraticCurveTo(-226,32,-233,70);c.lineTo(-300,70);c.closePath();c.fill()
- for(const [k,o] of [[tone.white,{line:tone.white,edge:1.7}],[tone.red,{}]])mark(c,'charge',-241,27.6,35,k,{...o,turn:.27})
- word('carlyle',-117,50.6,33);word('onepassword',-117,42.4,33);word('hardrock',-74,42,14)
- // Engine cover: yellow airbox, bull, black spine.
- c.fillStyle=tone.yellow;c.beginPath();c.moveTo(-4,64.6);c.lineTo(-4,110);c.lineTo(70,110);c.lineTo(50,74);c.quadraticCurveTo(46,66.6,34,65);c.lineTo(8,64.6);c.closePath();c.fill()
- mark(c,'bullLine',14.9,64.9,98.6,tone.white);mark(c,'bullRed',14.9,64.9,98.6,tone.red)
+ c.fillStyle=tone.cream;c.fillRect(-300,0,500,120);drift(c,[-215,168],[36,74],.34)
+ c.fillStyle=tone.black;c.fillRect(-215,0,400,33);fill(c,tone.copper,[[-240,33],[190,33],[190,35.6],[-240,35.6]])
+ // Copper nose with a torn feather edge.
+ fill(c,tone.copper,[[-300,0],[-236,0],[-222,14],[-232,20],[-214,29],[-228,34],[-212,42],[-230,46],[-222,70],[-300,70]])
+ sign((k,x,y)=>number(k,x,y,9),-262,24,9)
+ word('OLD KETTLE',-116,50.4,32,5.6,tone.ink,{weight:.18});word('MOTOR OIL',-116,45,20,3,tone.copper,{weight:.18})
+ // Engine cover: copper airbox with the bird, black spine.
+ fill(c,tone.copper,[[-4,63.4],[-4,110],[78,110],[60,84],[70,80],[50,74],[60,69],[38,63.4]])
  fill(c,tone.black,[[51,110],[51,94.4],[60,92],[73,87.7],[84,83.4],[95,78.2],[103,74.6],[112,70.5],[122,66.6],[134,63.4],[134,110]])
- sign((k,x,y,w)=>ford(k,x+w/2,y,w),107,58.4,17);word('racing',107.6,51.8,15.6)
+ bird(c,33,84.5,30,tone.ink,tone.white,{turn:-.42})
+ word('HONEY HUBS',84,58,38,4.6,tone.ink,{weight:.18})
  // Panel gaps and fasteners.
- c.strokeStyle='#04050a';c.lineWidth=.35;for(const l of [[[-230,20],[-229,60]],[[-96,30],[-94,66]],[[26,40],[27,66]],[[106,30],[104,62]]]){c.beginPath();for(const p of l)c.lineTo(...p);c.stroke()}
- c.fillStyle='#30343c';for(const [x,y] of [[-228,33],[-228,40],[-92,36],[-92,56],[29,44],[29,60],[102,36],[102,50]]){c.beginPath();c.arc(x,y,.5,0,tau);c.fill()}
+ c.strokeStyle='#04050a';c.lineWidth=.35;for(const l of [[[-96,37],[-94,66]],[[26,40],[27,63]],[[80,37],[79,66]]]){c.beginPath();for(const p of l)c.lineTo(...p);c.stroke()}
+ c.fillStyle='#4a4038';for(const [x,y] of [[-92,40],[-92,56],[29,44],[29,60],[126,38],[126,50]]){c.beginPath();c.arc(x,y,.5,0,tau);c.fill()}
 })
 const podArt=flank((c,word)=>{
- c.fillStyle=tone.blue;c.fillRect(-90,0,280,80);drift(c,[-66,158],[30,66],.34)
- night(c,-90,190,25,43);c.fillStyle=tone.black;c.fillRect(-90,0,280,25.4)
- word('oracle',-28,32.4,103)
- word('clear',27,17.4,14,'#cfd3d8');word('hexagon',47,17.6,15,'#cfd3d8');word('siemens',68,18,14,'#cfd3d8')
- c.strokeStyle='#04050a';c.lineWidth=.35;c.beginPath();c.moveTo(-46,20);c.lineTo(-44,70);c.stroke();c.beginPath();c.moveTo(88,20);c.lineTo(86,60);c.stroke()
+ c.fillStyle=tone.cream;c.fillRect(-90,0,280,80);drift(c,[-66,158],[30,66],.3)
+ c.fillStyle=tone.black;c.fillRect(-90,0,280,27);c.fillStyle=tone.copper;c.fillRect(-90,27,280,2.6)
+ word('NIGHTJAR',-34,35.4,104,14.6,tone.ink,{weight:.2,curl:1.4})
+ word('SIXPENNY',30,17.6,19,3,'#cfc4b2');word('TRAIL CRISPS',55,17.6,24,3,'#cfc4b2')
+ c.strokeStyle='#04050a';c.lineWidth=.35;c.beginPath();c.moveTo(-46,20);c.lineTo(-44,70);c.stroke()
 })
 // Top of a sidepod: b is the way over the skin, 0 at the engine cover and 44 outside.
-const lidArt=flank((c,word,sign)=>{
- c.save();c.scale(1,-1);c.fillStyle=tone.blue;c.fillRect(-90,-10,280,70);drift(c,[-66,158],[0,44],.4);c.restore()
- const shade=c.createLinearGradient(0,-2,0,-9);shade.addColorStop(0,tone.deep);shade.addColorStop(1,'#0a1a5c00');c.fillStyle=shade;c.fillRect(-90,-9,280,14)
- word('rokt',-15,-13,21);sign(redbull,44,-17.4,52,{turn:.03})
- c.strokeStyle=tone.red;c.lineWidth=.55;c.beginPath();c.arc(36,-8.6,3.6,0,tau);c.stroke();c.lineWidth=.8;c.beginPath();for(const l of [[[37.4,-6.6],[34.8,-6.6],[34.8,-10.6],[37.4,-10.6]],[[34.8,-8.6],[37,-8.6]]])l.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.stroke()
- c.save();c.translate(-50,-22);c.rotate(PI/2);word('pepe',-15,-4,30);c.restore()
- c.strokeStyle='#070c2a';c.lineWidth=.35;c.beginPath();c.moveTo(-34,0);c.lineTo(-36,-44);c.stroke();c.beginPath();c.moveTo(26,0);c.lineTo(30,-44);c.stroke()
+const lidArt=flank((c,word)=>{
+ c.save();c.scale(1,-1);c.fillStyle=tone.cream;c.fillRect(-90,-10,280,70);drift(c,[-66,158],[0,44],.4);c.restore()
+ word('BISCUIT AND BOLT',40,-17,62,6,tone.copper,{weight:.18})
+ c.strokeStyle=tone.copper;c.lineWidth=.55;c.beginPath();c.arc(32,-14,3.6,0,tau);c.stroke();c.lineWidth=.8;c.beginPath();for(const l of [[[33.4,-12],[30.8,-12],[30.8,-16],[33.4,-16]],[[30.8,-14],[33,-14]]])l.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.stroke()
+ c.strokeStyle='#4a3a2a';c.lineWidth=.35;c.beginPath();c.moveTo(-34,0);c.lineTo(-36,-44);c.stroke();c.beginPath();c.moveTo(26,0);c.lineTo(30,-44);c.stroke()
 })
 // Nose and chassis from above: a to the car's left, b to the rear.
 const deckArt=c=>{
- c.fillStyle=tone.blue;c.fillRect(-40,-300,80,310);drift(c,[-30,30],[-210,-72],.3)
- const g=c.createLinearGradient(-15,0,15,0);g.addColorStop(0,'#070b1e00');g.addColorStop(.2,tone.night);g.addColorStop(.8,tone.night);g.addColorStop(1,'#070b1e00');c.fillStyle=g;c.fillRect(-15,-236,30,170)
- c.fillStyle=tone.yellow;c.fillRect(-40,-300,80,66)
- ford(c,0,-272.5,8.6);mark(c,'racing',-4,-277.6,8,tone.black)
- const line=(name,b,w)=>mark(c,name,-w/2,b,w,tone.white)
- mobil(c,-6.5,-231,13);line('irelli',-226,12);line('carlyle',-221.4,14);line('siemens',-216.6,11);line('att',-211.6,8);line('gate',-206.8,13);line('visa',-201.8,11)
- c.strokeStyle=tone.white;c.lineWidth=.75;c.beginPath();c.arc(0,-176,11.4,0,tau);c.stroke();six(c,-5.4,-182.4,12)
- // The watchmaker's shield.
- fill(c,tone.white,[[-10.6,-139.6],[10.6,-139.6],[10.6,-147.4],[0,-157.4],[-10.6,-147.4]]);fill(c,tone.red,[[-9.8,-146.6],[9.8,-146.6],[0,-156]]);c.fillStyle=tone.red;c.fillRect(-9.8,-148.4,19.6,3.2);c.fillStyle='#0a9a55';c.fillRect(-9.8,-144.8,19.6,4.6)
- mark(c,'tag',-6,-144.4,12,tone.white);mark(c,'heuer',-7.6,-149.4,15.2,tone.white)
- mark(c,'oracle',-17,-122,34,tone.white)
- // The sign with the sun, the right way up for the driver.
- c.save();c.translate(0,-88);c.rotate(PI);c.fillStyle='#fdc21a';c.beginPath();c.arc(0,3.6,5.4,0,tau);c.fill()
- for(const f of [false,true])for(const [k,o] of [[tone.white,{line:tone.white,edge:.7}],[tone.red,{}]])mark(c,'charge',f?.6:-16.6,-1.6,16,k,{...o,flip:!f})
- redbull(c,-17,-11.6,34);c.restore()
+ c.fillStyle=tone.cream;c.fillRect(-40,-300,80,310);drift(c,[-30,30],[-210,-72],.34)
+ fill(c,tone.copper,[[-40,-300],[40,-300],[40,-212],[14,-226],[8,-204],[0,-228],[-8,-204],[-14,-226],[-40,-212]])
+ number(c,-5.4,-262,10.4)
+ fill(c,tone.black,[[-7,-196],[7,-196],[11,-74],[-11,-74]]);fill(c,tone.copper,[[-7,-196],[-8.4,-196],[-13,-74],[-11,-74]]);fill(c,tone.copper,[[7,-196],[8.4,-196],[13,-74],[11,-74]])
+ const line=(text,b,w,h)=>letters(c,text,-w/2,b,w,h,tone.white,{weight:.19})
+ line('TUMBLE',-186,12,2.6);line('TIRES',-190,9,2.6);line('HONEY',-176,12,2.6);line('HUBS',-180,9,2.6);line('OLD',-166,8,2.6);line('KETTLE',-170,12.6,2.6)
+ bird(c,-9,-150,18,tone.copper,tone.white);line('NIGHTJAR',-126,17,4)
+ // The name once more, the right way up for the driver.
+ c.save();c.translate(0,-88);c.rotate(PI);bird(c,-9,2.4,18,tone.copper,tone.white);line('NIGHTJAR',-7,18,4);c.restore()
 }
-const finArt=flank((c)=>{c.fillStyle=tone.black;c.fillRect(20,40,140,70);c.save();c.transform(1,0,-.22,1,0,0);six(c,131.5,72.5,12);c.restore()})
-const plateF=flank((c,word,sign)=>{
- c.fillStyle='#1636b4';c.fillRect(-290,0,90,50);drift(c,[-275,-205],[4,36],.3);sign(mobil,-246,20,28);word('pegasus',-236,11.4,13,tone.red)
- c.strokeStyle='#0a0f2c';c.lineWidth=.8;c.beginPath();c.moveTo(-266,11);c.bezierCurveTo(-250,12,-242,14,-228,20);c.stroke()
+const finArt=flank((c,word,sign)=>{c.fillStyle=tone.black;c.fillRect(20,40,140,70);sign((k,x,y)=>number(k,x,y,11),116,74,11)})
+const plateF=flank((c,word)=>{
+ c.fillStyle=tone.copper;c.fillRect(-290,0,90,50);word('TUMBLE',-247,20.4,27,5,tone.white,{weight:.2});word('TIRES',-247,13,19,5,tone.ink,{weight:.2})
+ fill(c,tone.ink,[[-290,0],[-200,0],[-200,9],[-290,11.4]])
 })
-const plateR=flank((c,word,sign)=>{const g=c.createLinearGradient(0,58,0,94);g.addColorStop(0,tone.night);g.addColorStop(.45,tone.blue);c.fillStyle=g;c.fillRect(180,50,90,50);drift(c,[190,256],[70,94],.3);sign(mobil,200,77.4,46)})
+const plateR=flank((c,word)=>{c.fillStyle=tone.copper;c.fillRect(180,50,90,50);fill(c,tone.ink,[[180,50],[270,50],[270,72],[180,76]]);word('OLD KETTLE',200,79.4,46,8,tone.white,{weight:.19})})
 const wingF=c=>{
  c.fillStyle='#101115';c.fillRect(-70,-4,140,60);weave(c,-70,-4,140,60)
- const half=(x,w,first)=>{c.save();c.beginPath();const k=w/900,X=x;if(first)for(const p of [[X-5,-20],[X+478*k,-20],[X+424*k,60],[X-5,60]])c.lineTo(...p);else for(const p of [[X+478*k,-20],[X+w+5,-20],[X+w+5,60],[X+424*k,60]])c.lineTo(...p);c.clip();redbull(c,x,2.4,w);c.restore()}
- half(-65,99,true);half(-34.5,99,false)
- mark(c,'visa',-46,37.4,25,tone.white,{turn:.05});mark(c,'visa',21,37.4,25,tone.white,{turn:-.05})
+ letters(c,'NIGHT',-60,4.4,46,12,tone.white,{weight:.2,curl:1.4});letters(c,'JAR',14,4.4,38,12,tone.copper,{weight:.2,curl:1.4})
+ for(const s of [-1,1])letters(c,'SIXPENNY',s<0?-47:21,38.4,26,5.4,tone.white,{weight:.19})
 }
 function weave(c,x,y,w,h,s=1.1){c.fillStyle='#1b1d22';for(let i=0;i*s<w;i++)for(let j=i%2;j*s<h;j+=2)c.fillRect(x+i*s,y+j*s,s,s)}
-const wingR=c=>{c.fillStyle='#101115';c.fillRect(-64,-6,128,80);weave(c,-64,-6,128,80);mark(c,'gate',-47,32.5,94,tone.white)}
+const wingR=c=>{c.fillStyle='#101115';c.fillRect(-64,-6,128,80);weave(c,-64,-6,128,80);letters(c,'TRAIL CRISPS',-46,34,92,13,tone.white,{weight:.2,curl:1.4})}
 // What follows the driver all the time: the back of the flap.
-const backR=c=>{c.fillStyle=tone.night;c.fillRect(-64,-6,128,40);mark(c,'oracle',-43,6.6,86,tone.white)}
+const backR=c=>{c.fillStyle=tone.night;c.fillRect(-64,-6,128,40);letters(c,'NIGHTJAR',-42,6.4,84,13,tone.white,{weight:.21,curl:1.4})}
 const both=(name,x,y,draw)=>({[name+'L']:{x,y,draw:draw(true)},[name+'R']:{x:[-x[1],-x[0]],y,draw:draw(false)}})
 const {sideL,sideR}=both('side',[-284,169],[12,97],sideArt)
 const wrap=pack([{sideL},{sideR},both('pod',[-67,159],[12,60],podArt),both('lid',[-67,159],[-45,1],lidArt),
@@ -251,7 +234,7 @@ function bodywork(p,m){
  const top=z=>95.6-.00125*(z-34)**2,foot=z=>cover.at(1,z,6)[1]-1
  for(const e of [-1,1])panel(p,m,facet((z,t)=>[e*(.7+.8*(1-t)**3),foot(z)+(max(foot(z)+.4,z<36?foot(z)+.6:top(z))-foot(z))*t,z+(z>90?7*(1-t)*smooth(90,146,z)*1.2:0)],fine(34,134,44),fine(0,1,8),{turn:e<0,uv:(z,t,o)=>flat('fin',e,o[2],max(51,o[1]))}))
  sheet(p,m.carbon,[-.7,.7].map(x=>fine(36,134,30).map(z=>[x,top(z),z])));sheet(p,m.carbon,[-.7,.7].map(x=>[[x,top(134),134],[x*1.8,foot(134),142.4]]))
- // Camera pod on the airbox in the second car's yellow.
+ // Camera pod on the airbox in cream.
  box(p,m.black,0,97,24,5,4,13,1.4);box(p,m.neon,0,99.8,24,17,3.4,11,1.5);for(const s of [-1,1])box(p,m.neon,s*8.6,100.4,25,3.4,2.2,15,1);box(p,m.black,0,100,17.8,6,2.4,2,.8);for(const s of [-1,1])box(p,m.black,s*3.6,102,25,.9,1.4,3.4,.3)
  // Halo.
  for(const s of [-1,1])sweep(p,m.halo,t=>2.5+.5*sin(PI*min(1,t*1.4)),new T.CatmullRomCurve3([[0,85,-60],[s*6,85.6,-58.4],[s*15,86,-50],[s*23.6,85.4,-38],[s*28,83,-22],[s*28.4,79,-6],[s*27,73,6],[s*25,66,13]].map(v=>new T.Vector3(...v)),false,'centripetal').getPoints(40).map(v=>v.toArray()),14)
@@ -266,7 +249,7 @@ function under(p,m){
  plate(p,m.carbon,'y',[...side,...side.map(([x,z])=>[-x,z]).reverse()],[0,11,0],1.6);plate(p,m.dark,'y',[[-14,-96],[14,-96],[16,160],[-16,160]],[0,8.8,0],2.4)
  for(const s of [-1,1]){
   // Rolled edge, the row of slots by the rear wheel and the fins on it.
-  sweep(p,m.carbon,.9,[[s*68,11.4,-50],[s*74,12.4,-32],[s*75,13,20],[s*75,13,90]],8);sweep(p,m.blueEdge,.35,[[s*68.6,12.6,-49],[s*74.4,13.6,-31],[s*75.4,14.2,20],[s*75.4,14.2,88]],6)
+  sweep(p,m.carbon,.9,[[s*68,11.4,-50],[s*74,12.4,-32],[s*75,13,20],[s*75,13,90]],8);sweep(p,m.edge,.35,[[s*68.6,12.6,-49],[s*74.4,13.6,-31],[s*75.4,14.2,20],[s*75.4,14.2,88]],6)
   for(let i=0;i<5;i++)sheet(p,m.black,[0,1].map(t=>[0,1].map(u=>[s*(52+u*19),12.4+t*3.4,102+i*6+t*4+u*2])))
   sheet(p,m.carbon,[0,.5,1].map(t=>range(0,1,8).map(u=>[s*(74-2*t),12+t*5*u**2,60+u*42])))
   // Louvred board ahead of the sidepod.
@@ -293,7 +276,7 @@ function front(p,m){
  for(const s of [-1,1]){
   // Two pylons carry the wing from the nose.
   sheet(p,m.black,range(0,1,4).map(t=>range(0,1,8).map(u=>[s*(6.4+1.6*sin(PI*u)),12.6+10*t,-281+u*24+t*3])));sheet(p,m.black,range(0,1,4).map(t=>range(0,1,8).map(u=>[s*(6.4-1*sin(PI*u)),12.6+10*t,-281+u*24+t*3])))
-  // Blue endplate leaning out, with a blade on it and the footplate below.
+  // Copper endplate leaning out, with a blade on it and the footplate below.
   const low=u=>7.4,up=u=>13+20.5*smooth(0,.78,u)-1.2*smooth(.8,1,u),P=(u,t)=>[s*(63.4+3.6*t+2.4*u*(1-t)),low(u)+(up(u)-low(u))*t,-272+u*(61-9*t)+t*3]
   panel(p,m,facet((u,t)=>P(u,t),fine(0,1,24),fine(0,1,8),{turn:s<0,uv:(u,t,o)=>flat('plateF',s,o[2],o[1])}));sweep(p,m.carbon,.55,fine(0,1,20).map(u=>P(u,1)),6);sweep(p,m.carbon,.55,fine(0,1,6).map(t=>P(1,t)),6)
   sheet(p,m.graphite,[0,1].map(k=>range(0,1,14).map(u=>{const q=P(.1+u*.68,.2+.2*u*u);return [q[0]+s*k*4.6*sin(PI*min(1,u*.8+.12)),q[1]+k*.8,q[2]]})))
@@ -328,15 +311,13 @@ let words
 function lettering(){
  return words??=mat(0xffffff,0,.62,{transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,side:T.DoubleSide,map:texture(1024,1024,c=>{
   c.setTransform(512/HUB,0,0,-512/HUB,512,512)
-  const ringed=(name,at,r,h,turn=0)=>{const [W,H]=art[name],w=h*W/H;c.save();c.rotate(-at);c.translate(0,r);c.rotate(turn);mark(c,name,-w/2,-h/2,w,tone.white);c.restore();return w}
+  const ringed=(text,turn,wide)=>[...text].forEach((l,i)=>{if(l===' ')return;c.save();c.rotate(turn-(i-(text.length-1)/2)*wide);if(l==='I'){c.fillStyle=tone.white;c.fillRect(-.35,28.5,.7,3.4)}else letters(c,l,-1.35,28.5,2.7,3.4,tone.white,{weight:.2});c.restore()})
   for(const top of [0,PI]){
-   // The maker's name under the long bow of its first letter.
-   if(!top){c.save();c.translate(0,30.2);mark(c,'irelli',-3.6,-1.5,9.4,tone.white);fill(c,tone.white,[[-7.4,2.6],[7,2.6],[6.6,1.7],[-3.6,1.7],[-3.6,.9],[-4.2,.3],[-5,.3],[-5.2,-1.5],[-7,-1.5]]);c.fillStyle='#17181a';c.fillRect(-5.1,1,1,.7);c.restore()}
-   else{let a=PI+.36;for(const l of ['zP','','zZ','zE','zR','zO']){if(!l){a-=.09;continue}ringed(l,a,30.2,3.5,PI);a-=.128}}
+   ringed(top?'WALLOP':'TUMBLE TIRES',top,.115)
    // Bars and checkers either side.
    c.save();c.rotate(top?PI/2:-PI/2);c.strokeStyle=tone.white
-   c.lineWidth=.95;c.beginPath();c.arc(0,0,32.2,PI/2-.52,PI/2+.52);c.stroke()
-   for(let i=0;i<13;i++)for(let k=0;k<3;k++)if((i+k)%2===0||i>3&&i<9&&k===0){const a=PI/2-.5+i*1/13;c.lineWidth=1;c.beginPath();c.arc(0,0,31.1-k*1.05,a,a+1/13);c.stroke()}
+   c.lineWidth=.95;c.beginPath();c.arc(0,0,32.2,PI/2-.5,PI/2+.5);c.stroke()
+   for(let i=0;i<9;i++){const a=PI/2-.5+i/9;c.lineWidth=1.6;c.beginPath();c.arc(0,0,30.4,a,a+.055);c.stroke()}
    c.restore()
   }
  })})
@@ -366,9 +347,9 @@ function drum(m,shape){
 let kit
 function build(){
  if(kit)return kit
- const f=finishes(),m={...f,carbon:mat(0x101115,.05,.82,{side:T.DoubleSide,envMapIntensity:.4}),halo:mat(0x17181c,.4,.36),neon:mat(0xd4ec1e,.02,.42),slick:mat(0x1a1a1c,0,.7),blueEdge:mat(0x1c44d4,.2,.4),band:mat(0x1d49cf,.1,.45),well:mat(0x070809,0,.9,{side:T.DoubleSide}),titan:mat(0x8e857c,.9,.34,{side:T.DoubleSide})},body=new T.Group(),wing=new T.Group()
+ const f=finishes(),m={...f,carbon:mat(0x101115,.05,.82,{side:T.DoubleSide,envMapIntensity:.4}),halo:mat(0x17181c,.4,.36),neon:mat(0xf0e2c0,.02,.42),slick:mat(0x1a1a1c,0,.7),edge:mat(0xc24a1f,.2,.4),band:mat(0xc24a1f,.1,.45),well:mat(0x070809,0,.9,{side:T.DoubleSide}),titan:mat(0x8e857c,.9,.34,{side:T.DoubleSide})},body=new T.Group(),wing=new T.Group()
  bodywork(body,m);under(body,m);front(body,m);rearWing(wing,m)
- driver(body,[0,30,-14],.53,{suit:0x101a44,second:0xf0ede2,helmet:0x14246e,stripe:0xfdb515,wheel:[0,41,-44]})
+ driver(body,[0,30,-14],.53,{suit:0x2a201b,second:0xe6d8ba,helmet:0xe6d8ba,stripe:0xc24a1f,wheel:[0,41,-44]})
  bake(body);bake(wing)
  const blade=new T.Group(),round=new T.Group(),bar=rod(blade,m.carbon,1,[0,0,0],[0,0,10],12);bar.scale.set(2.5,.75,1);rod(round,m.gun,1.7,[0,0,0],[0,0,10],14)
  const Z=[0,0,1],end=(e,s)=>i=>[s*i[0],i[1],i[2]+e],arms=(e,h)=>[-1,1].flatMap(s=>{

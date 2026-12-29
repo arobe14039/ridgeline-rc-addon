@@ -7,7 +7,7 @@ import {steerAngle} from './physics.js'
 import {hasDriveline,fitDriveline,moveDriveline} from './driveline.js'
 import {buildMidget} from './midget.js'
 import {buildJeep,bajaWheel,seatBlack,beadlock} from './jeep.js'
-import {buildWrangler,yokohama,rimGray,smoke} from './wrangler.js'
+import {buildWrangler,trailWheel,rimGray,smoke} from './wrangler.js'
 import {buildGymkhana} from './gymkhana.js'
 import {buildSportsman} from './sportsman.js'
 import {buildKdx} from './kdx.js'
@@ -81,7 +81,7 @@ function wheel(p,model){
  let w=wheelCache.get(model.id)
  if(!w&&model.body==="k10"){w=magWheel();w.scale.setScalar(model.mm);wheelCache.set(model.id,w)}
  if(!w&&model.body==="jeep"){w=bajaWheel();w.scale.setScalar(model.mm);wheelCache.set(model.id,w)}
- if(!w&&model.body==="wrangler"){w=yokohama();w.scale.setScalar(model.mm);wheelCache.set(model.id,w)}
+ if(!w&&model.body==="wrangler"){w=trailWheel();w.scale.setScalar(model.mm);wheelCache.set(model.id,w)}
  if(!w&&model===classic){w=steelWheel(model);wheelCache.set(model.id,w)}
  if(!w){
  w=new T.Group()
@@ -251,7 +251,7 @@ function steelWheel(model){
 // Reuse one chassis per vehicle. Only the changed material or accessory is cloned.
 const accessories=new Map()
 const coatings=[null,mat(0x262c35,.65,.28),mat(0xdcb16a,.73,.29),chrome]
-// `body` is set for the two Jeeps, whose parts sit elsewhere.
+// `body` is set for the Packmule and the Bramble, whose parts sit elsewhere.
 function accessory(parent,type,level,body){
  if(!level)return
  const key=[type,level,body].join(':')
@@ -291,8 +291,8 @@ function accessory(parent,type,level,body){
    }
   }
   if(type==='lights'){
-   // On the CJ-7 the bar bolts to the windshield frame, clear of its lamps. On
-   // the Wrangler it stands on the roof rack, and the spots on the stinger.
+   // On the Packmule the bar bolts to the windshield frame, clear of its lamps. On
+   // the Bramble it stands on the roof rack, and the spots on the stinger.
    const roof=level===2,[y,z]=cj?roof?[.955,-.03]:[.235,-1.42]:jlu?roof?[.9,-.266]:[.375,-1.43]:[.143,-1.59]
    part(trim,0,y-.09,z,.64,.051,.093,.014)
    if(level===1)for(const s of [-1,1]){
@@ -329,9 +329,9 @@ function accessory(parent,type,level,body){
     else box(g,alloy,.133*sin(a),.133*cos(a),.209,.022,.138,.019).rotation.z=-a
    }
   }
-  // Load bed behind the CJ-7's rear bench, or the Wrangler's roof cases.
+  // Load bed behind the Packmule's rear bench, or the Bramble's roof cases.
   if(body&&type==='cargo'){g.scale.z=.64;g.position.z=cj?.99:.4}
-  // Both bumpers sit higher and closer in than on other trucks. The Wrangler's rear
+  // Both bumpers sit higher and closer in than on other trucks. The Bramble's rear
   // one stays below the spare wheel.
   const shift=cj?{front:[.125,.13],rear:[.125,-.02]}[type]:jlu?{front:[.13,.15],rear:[-.06,-.22]}[type]:null
   if(shift)for(const o of g.children){o.position.y+=shift[0];o.position.z+=shift[1]}
@@ -401,7 +401,8 @@ export function fitVehicle(rig,model){
  })
 }
 
-// SCX30 K10, drawn in the same millimeter coordinate system as its shell.
+// The Homestead, our own classic pickup, drawn in the same millimeter
+// coordinate system as its shell.
 function magWheel(){
  const w=new T.Group()
  mesh(w,new T.LatheGeometry([[7,-6],[10,-8],[14,-7.9],[17,-6.8],[17.8,-5],[17.8,5],[17,6.8],[14,7.9],[10,8],[7,6],[7,-6]].map(p=>new T.Vector2(...p)),64),rubber).rotation.x=PI/2
@@ -462,7 +463,7 @@ function pickup(b,model,paint,lamp){
    const side=group(p,s*30.72,0,0);side.rotation.y=s*PI/2
    box(side,chrome,-s*3,52.4,.2,6.6,1.05,.72,.3)
    box(side,seal,-s*3,52.45,.59,4.9,.46,.15)
-   plaque(side,s*20,51.8,.33,10,2.05,'SCX30','#252c32','#eeeeee')
+   plaque(side,s*20,51.8,.33,10,2.05,'4 X 4','#252c32','#eeeeee')
    plaque(side,s*32,47,.29,5.5,1.8,'V8','#c1c6cc','#19222a')
    for(const z of [-69,77]){
      box(side,chrome,-s*z,46,0,5.3,2.7,.53,.25)
@@ -509,27 +510,29 @@ function pickup(b,model,paint,lamp){
  box(p,paint,0,45,82.5,53,15,1.25,.6)
  box(p,paint,0,54.3,82.45,54,1.55,1,.48)
  // Raised, body-colored tailgate lettering.
- const glyphs={C:[7,4,4,4,7],H:[5,5,7,5,5],E:[7,4,7,4,7],V:[5,5,5,5,2],R:[6,5,6,5,5],O:[7,5,5,5,7],L:[4,4,4,4,7],T:[7,2,2,2,2]}
- Array.from('CHEVROLET').forEach((letter,i)=>glyphs[letter].forEach((bits,j)=>{
+ const glyphs={H:[5,5,7,5,5],O:[7,5,5,5,7],M:[5,7,7,5,5],E:[7,4,7,4,7],S:[7,4,7,1,7],T:[7,2,2,2,2],A:[7,5,7,5,5],D:[6,5,5,5,6]}
+ Array.from('HOMESTEAD').forEach((letter,i)=>glyphs[letter].forEach((bits,j)=>{
    for(let k=0;k<3;k++)if(bits&(4>>k))box(p,paint,4.82*(i-4)+1.12*(k-1),44.7+1.35*(2-j),83.19,1.12,1.35,.42,.055)
  }))
  box(p,bright,0,43,-73.4,59.7,16.7,2.4,1)
  box(p,trim,0,43,-74.65,56.8,14.5,.7,.33)
- for(let i=-4;i<=4;i++)box(p,steel,0,43+i*1.34,-75.11,41,.35,.4)
- box(p,bright,0,43,-75.45,45,4.2,1,.4)
- plaque(p,0,43,-76,28,3.78,'C H E V R O L E T','#ced1d5','#222329').rotation.y=PI
+ // Upright bars behind a painted crossbar that carries the name.
+ for(let i=-13;i<=13;i++)box(p,steel,i*1.36,43,-75.11,.42,12.6,.4)
+ box(p,paint,0,43,-75.45,36,5,1,.4)
+ plaque(p,0,43,-76,28,3.78,'H O M E S T E A D','#23282d','#eef1ee').rotation.y=PI
  box(p,paint,0,52,-74,58,4.8,1.7,.8)
- box(p,chrome,0,52,-75,6.8,2.25,.65,.25)
- box(p,chrome,0,52,-75,3.1,3.4,.7,.25)
- const blue=mat(0x146db4)
- box(p,blue,0,52,-75.4,6,1.5,.3)
- box(p,blue,0,52,-75.4,2.5,2.7,.3)
+ // Badge: a red barn in a chrome frame.
+ for(const [m,k,z] of [[chrome,1,-75],[mat(0xb3271e),.76,-75.35]]){
+   const barn=new T.Shape([[-2.5,-1.7],[2.5,-1.7],[2.5,.2],[1.7,1.3],[0,2],[-1.7,1.3],[-2.5,.2]].map(([x,y])=>new T.Vector2(x*k,y*k)))
+   barn.closePath();panel(p,m,barn,.6,.12).position.set(0,52,z)
+ }
+ box(p,bright,0,51.35,-75.78,1.1,1.5,.2,.05)
  for(const s of [-1,1]){
    const x=s*23
    box(p,chrome,x,43,-75,11,14.3,1.3,.56)
-   ring(p,steel,x,44,-75.9,4.68,.74)
-   disc(p,led,x,44,-76,4,.6)
-   for(let k=-3;k<=3;k++)box(p,bright,x+k,44,-76.34,.14,2*Math.sqrt(16-k*k),.09)
+   box(p,steel,x,44,-75.8,9.4,8.4,.9,.4)
+   box(p,led,x,44,-76.1,8.2,7.2,.6,.28)
+   for(let k=-3;k<=3;k++)box(p,bright,x+k*1.1,44,-76.42,.14,6.6,.09)
    box(p,amber,x,37.6,-75.76,7,1.5,.65,.3)
    box(p,chrome,s*28.1,44,82.7,3.9,15,1.9,.89)
    box(p,lamp,s*28.1,43,83.62,3.05,10.8,.92,.42)

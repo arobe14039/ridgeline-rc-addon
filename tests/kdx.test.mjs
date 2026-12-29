@@ -18,7 +18,7 @@ const upright=b=>1-2*(b.q.x**2+b.q.z**2),level=()=>0
 const leaning=b=>{const r=b.q.x*b.q.y+b.q.w*b.q.z,u=1-2*(b.q.x**2+b.q.z**2);return Math.atan2(2*r,u)}
 const ride=(b,seconds,...input)=>{for(let i=0;i<seconds/STEP;i++)b.step(...input)}
 
-test('the KDX keeps its network index and real proportions',()=>{
+test('the Horsefly keeps its network index and real proportions',()=>{
  assert.equal(vehicles.indexOf(kdx),9)
  assert.equal(driverOf(kdx),Motorbike)
  assert.notEqual(driverOf(racer),Motorbike)
