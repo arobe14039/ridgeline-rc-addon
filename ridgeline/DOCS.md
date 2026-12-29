@@ -18,6 +18,8 @@ More test gear stands round the edge, each with its own start in the game menu. 
 
 East of the mat lies the garage's second bay. An old camper van stands up on stands there, and you can drive underneath it. The **Garage Circuit** runs round the van and under it, 417 units with banked plywood bends, a tabletop jump, rollers and a ramp over the cables. It is a timed lap with a ghost and a leaderboard like the other race tracks. Two offroad trials stand beside it: **Tool Time** along the workbench and **Crash Test** along the garage door. A floor robot sweeps the far end; it will push you out of its way.
 
+South of the mat, through a gap in the barrier, lies the **Physics Lab**, a hall with 39 test stations. They cover speed, braking and steering on a flat field, wet and icy floors, climbs and side slopes from 15° to 45°, kickers, drops, ledges, bumps, a banked turn, a quarter pipe, walls and posts, a low ceiling and loose things to push. Choose **Physics Lab** in the game menu to go to the start of any station. Its shapes and grip values are listed in `app/data/physics-lab.json`, which `tools/build-physics-lab.mjs` writes.
+
 Start a lobby here or select **Proving Ground** as host. Open the game menu again to line up at a station. Use **4L** for the 15°, 25° and 35° grades and the diagonal steps. Use **4H** for the braking lane, jump and skidpad. On the braking lane, brake at the checkered line and read stopping distance from the five-meter marks. The center circle on the skidpad has a 13-meter radius. Distances use simulation units.
 
 The readout shows body roll, peak upward velocity in the first 0.4 seconds after landing, contact loads and slip speeds. Wheel order is left front, left rear, right front, right rear. Open **Performance test** in the game menu's **Settings** and choose **Save report** before changing stations. The lab field holds the latest 90 seconds at 20 samples per second, including suspension lengths. Recovery, moving to another station and changing vehicle restart recording.
@@ -62,7 +64,7 @@ These rooms do not appear in the lobby list. To let anyone find your race, pick 
 
 | Cup | Tracks | Vehicles |
 |---|---|---|
-| Race Circuit | Kitchen Grand Prix, Backyard Supercross, Red Rock Canyon Run and Toybox Grand Prix with 3 laps each | Every car and truck: Gymkhana Subaru, Apex 27, MG Midget, KDX200, Skitter 8, Clay Comet 14, Jeep CJ-7, Jeep Wrangler, Chevrolet K10, Sportsman 570, Tall Order, Cragjack 4, Dust Baron 52 |
+| Race Circuit | Kitchen Grand Prix, Backyard Supercross, Red Rock Canyon Run and Toybox Grand Prix with 3 laps each | Every car and truck: Gymkhana Subaru, Apex 27, MG Midget, KDX200, Skitter 8, Clay Comet 14, Red Bull RB22, Jeep CJ-7, Jeep Wrangler, Chevrolet K10, Sportsman 570, Tall Order, Cragjack 4, Dust Baron 52 |
 | Flight Cup | Countertop, Backyard, Canyon, Training and Bedroom Rings with 3 laps each | Swift A1, Balsa Biplane, Paper Plane |
 
 In a race the trucks are geared up to the pace of the race cars, so pick whichever you like. Free roam and trials keep their own speeds. The host picks the cup. Choose a vehicle and it drives onto a turntable, ready to be built. There are four reels side by side: **Color**, **Wheels**, **Rear** and **Front**. Each spins up and down without end. Whatever stops in the frame is fitted to the car at once.
@@ -348,6 +350,12 @@ Choose **Gymkhana Subaru STI** in the game menu. It copies Travis Pastrana's 202
 
 It is made for the Red Rock Rally. It grips dirt better than the Apex and the Midget, turns harder at speed and settles quickly after a crest. Hold the throttle out of bends, and turn while tapping the brake to slide. Time trials and laps work on every course. Crawls are for the trucks.
 
+## Red Bull RB22
+
+Choose **Red Bull RB22** in the game menu. It copies the 2026 Formula 1 car with number 6 at 1:10: 3400 mm between the axles and 1900 mm wide on the real car, with its halo, open wheels on wishbones, front and rear wing, floor, diffuser and the full livery. The RC antenna and the driver are the only additions.
+
+It is the fastest car in the game: about 75% faster than the Apex 27 in free roam and time trials, and quicker than any truck. Its wings press it down, so it grips harder the faster it goes, and they keep it level over crests. Ease off well before a tight bend. In races it comes down to the pace of the others, so every car can still win. Its belly is low, so offroad trials are for the trucks.
+
 ## Ridgeline originals
 
 [View the five originals](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/originals.jpg)
@@ -458,9 +466,10 @@ In free roam, the fastest lap anyone has set on that circuit drives round as a g
 - A pale blue ghost drives your best lap, and a gold one the record. Yours appears once you have finished a lap and fades when it gets in your way.
 - The light dot on the minimap marks the next checkpoint. Cutting past one shows a warning, and the lap only counts if you go back for it.
 - **Retry** with B, D-pad left or the on-screen button. **Exit** to free roam with D-pad right or the on-screen X. With a controller connected, both buttons show their D-pad direction.
-- The next checkpoint is a glowing green arch with its number on a banner. The one after it waits in blue. When the next one is out of sight, a round green arrow at the edge of the screen points to it and shows how far it is.
+- The next checkpoint is a pair of green flags with a thin green line between them on the ground. The pair after it waits in orange. When the next one is out of sight, a round green arrow at the edge of the screen points to it and shows how far it is.
 - **Recover** (R or B), and every automatic recovery, puts you back at the last checkpoint you passed, facing the right way. So if you miss a checkpoint, press it and drive on. The clock keeps running and there is no penalty. Before the start it takes you back to the start. Practice starts, Return to camp and attaching a cable cancel it. Changing vehicle or parts restarts the trial.
 - The clock keeps running while the game menu or map is open.
+- Other players drive straight through you, and cannot move seesaws, cones or anything else in your run. The same holds for ring trials and offroad challenges, until you exit to free roam.
 
 Your best lap in each vehicle is saved in this browser, separately for player two in split screen. If storage is full, the time is kept without its ghost. Ghosts are not stored for laps over ten minutes. A changed course layout starts a fresh record.
 
@@ -514,7 +523,7 @@ Twenty obstacle courses that ask everything of a vehicle: walls, balance beams, 
 
 Two more trials stand on the north end of the Kitchen's dinner table. **Spaghetti Junction** (Hard) goes over lasagne, rigatoni, a tilting ribbon of tagliatelle, a belt that runs against you, breadsticks that snap, a giant swinging meatball and a field of ravioli. **The Big Cheese** (Extreme) climbs two steep cheeses, crosses parmesan blocks, a tipping pizza peel and a rounded cheese ridge, then dances over coffee pots and soft mozzarella.
 
-Drive through the pairs of posts in order. Each pair is a checkpoint, and the next one is a glowing green arch with its number on a banner. When it is out of sight, a green arrow at the edge of the screen points to it. The clock runs from the START banner to the FINISH banner.
+Drive through the pairs of posts in order. Each pair is a checkpoint, and the next one has green flags with a thin green line between them on the ground. When it is out of sight, a green arrow at the edge of the screen points to it. The clock runs from the START banner to the FINISH banner.
 
 - **Faults**: fall off, roll over or leave the course and you are back at the last checkpoint within a moment, with **5 seconds** added. Recover does the same, so use it when you are stuck.
 - **Medals**: finishing earns Bronze. Silver and Gold have a time to beat, shown at the start line. Platinum also has to be without a fault.
@@ -542,7 +551,7 @@ Orange dots on both maps mark where trials start.
 
 Select a ground vehicle in the game menu, then open **Garage** with the toolbar, E or Xbox RB. It works like the build screen before a race, with five reels:
 
-- **Color**: nine paints. The Gymkhana Subaru keeps its livery, so it has no color reel.
+- **Color**: nine paints. The Gymkhana Subaru and the Red Bull RB22 keep their livery, so they have no color reel.
 - **Wheels**: the race wheels, and here they also drive differently. Some grip more, others roll faster and slide more. Sand paddles stand taller.
 - **Body**: complete kits, shown on your vehicle. They are looks only, except that **Rescue** on a truck adds weight and pulls harder with the winch (68 instead of 46 N) and on tows.
 - **Motor**: Factory, Torque, Brushless, Modified and Insane. Insane reaches 2.6 times the factory speed in the trucks and the Sportsman, and 1.9 times in the cars and the KDX200. Race laps and ring runs with Modified or Insane are timed but not saved, so best times stay fair. Offroad trials save your time with any motor.

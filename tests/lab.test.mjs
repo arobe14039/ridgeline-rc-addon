@@ -64,7 +64,7 @@ test('the test gear and the loose things leave each other, the strip, the rings 
    for(const f of flights.filter(f=>f.course===3))for(const [x,y,z] of f.path)assert.ok(hypot(away(a,x,z),max(0,y-a[5]))>2.4,a[0]+' under '+f.name)
    for(let x=a[1];x<=a[2];x+=1)for(let z=a[3];z<=a[4];z+=1)assert.ok(!onStrip(x,z,1),a[0]+' on the strip')
  }
- for(const o of debris[3]){
+ for(const o of debris[3].filter(o=>!o.kind.startsWith('lab-'))){
    assert.ok(max(abs(o.x),abs(o.z))<59.5);assert.ok(labHeight(o.x,o.z)===0&&!onStrip(o.x,o.z,1.5))
    for(const p of posts)assert.ok(hypot(p.x-o.x,p.z-o.z)>p.r+1.2,o.kind+' by a post');for(const [name,x,z] of stations)assert.ok(hypot(x-o.x,z-o.z)>3.4,o.kind+' at the start of '+name)
    for(const [,u] of stations.slice(0,6))assert.ok(abs(o.x-u)>5||o.z>(u===8?35:0)||o.z<-54,o.kind+' on a lane')

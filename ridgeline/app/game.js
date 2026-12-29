@@ -1,4 +1,4 @@
-import {reconcile,advancePeer,touched,easeParts,corrections} from './network.js'
+import {reconcile,advancePeer,touched,passing,easeParts,corrections} from './network.js'
 import {createDelay,createPing,stamp} from './clock.js'
 import {createReader} from './wire.js'
 const reader=createReader()
@@ -10,6 +10,7 @@ import {landmarks} from './landmarkscape.js'
 import {springGap} from './landmarks.js'
 import {stations,labHeight,labSlabs,labRegion,labChart,offLab,Recorder} from './lab.js'
 import {bay} from './bay.js'
+import {labTests,hallPlaces,hall as testHall} from './physicslab.js'
 import {buildLab} from './labscape.js'
 import {blocked,createCrane,createChase,createNudge} from './camera.js'
 const recorder=new Recorder()
@@ -84,7 +85,7 @@ import {createTouchWheel,createPedals} from './touch.js'
 import {createMenu,createSteps,mark,button,choice,columns,section,setChoice,turning} from './menu.js'
 import {assign,form,legend,keyLegend,press as pressOn,pressShortcut,paper as legal,symbols,typing} from './pad.js'
 import {lengthText,speedText,speedUnit,toggleSpeedUnit,onSpeedUnit} from './units.js'
-const HELI=2,BIPLANE=10,PAPER=12,MIDGET=6,SUBARU=7,SPORTSMAN=8,KDX=9,TALL=13,SKITTER=14,COMET=15,CRAG=16,BARON=17
+const HELI=2,BIPLANE=10,PAPER=12,MIDGET=6,SUBARU=7,SPORTSMAN=8,KDX=9,TALL=13,SKITTER=14,COMET=15,CRAG=16,BARON=17,FORMULA=18
 // Low road cars: high range, handbrake drifts and the race circuits.
 const sporty=()=>!!fleet[selection].road
 const winged=()=>fleet[selection].body==='plane'
@@ -409,8 +410,11 @@ function loadProps(index){
 }
 // Rows that arrive before the course has loaded.
 let settled=null
+// What others knocked over during a trial run waits until the run is over.
+const later=new Map()
 function receiveProps({props,revision:r}){
  if(r!==revision)return
+ if(trials.active){for(const row of props)later.set(row[0],row);return}
  if(debris)debris.place(props)
  else settled={revision:r,rows:[...(settled?.revision===r?settled.rows:[]),...props]}
 }
@@ -485,10 +489,10 @@ function loadCourse(index){
  rescue.course(scene,index,course?stages[course].solid:rockHeight)
  if(runways[index].length)fields[index]??=buildAirfield(scene,index,course?stages[course].height:rockHeight)
  loadProps(index)
- places=[rockPlaces,tablePlaces,playPlaces,stations,yardPlaces][course]??raceCourses[course].places
+ places=[rockPlaces,tablePlaces,playPlaces,[...stations,...hallPlaces],yardPlaces][course]??raceCourses[course].places
  // The middle of the course, for the ones that are not built round 0, 0.
  mapX=[(basin.x1-rockExtent)/2,(dinnerTable.x1-60)/2,playMiddle,(bay.x1-64)/2,(plot.x1-fence)/2][index]??raceCourses[index].layout.chart.x??0
- mapZ=index>4?raceCourses[index].layout.chart.z:index===1?tableCenter:index?0:(south-rockExtent)/2
+ mapZ=index>4?raceCourses[index].layout.chart.z:index===1?tableCenter:index===3?(testHall.z1-64)/2:index?0:(south-rockExtent)/2
  extent=[(basin.x1+rockExtent)/2,max(tableDepth,dinnerTable.x1+60)/2+4,playReach+3,(bay.x1+66)/2,(plot.x1+fence)/2+4][course]??raceCourses[course].layout.chart.extent
  unit=extent/360
  document.title='Ridgeline RC • '+courses[course]
@@ -686,7 +690,7 @@ function remember(){
   if(safe.length>64)safe.shift()
  }
 }
-const rigNames={'summit-01':'Summit 01','cj5-1976':'Jeep CJ-7','apex-27':'Apex 27','scx30-k10':'Chevrolet K10','swift-a1':'Swift A1','balsa-biplane':'Balsa Biplane','paper-plane':'Paper Plane','scx30-rubicon':'Jeep Wrangler','mg-midget-1972':'MG Midget','gymkhana-sti':'Gymkhana Subaru','sportsman-570':'Sportsman 570','kdx200-1987':'Kawasaki KDX200','tall-order':'Tall Order','skitter-8':'Skitter 8','clay-comet':'Clay Comet 14','cragjack':'Cragjack 4','dust-baron':'Dust Baron 52'}
+const rigNames={'summit-01':'Summit 01','cj5-1976':'Jeep CJ-7','apex-27':'Apex 27','scx30-k10':'Chevrolet K10','swift-a1':'Swift A1','balsa-biplane':'Balsa Biplane','paper-plane':'Paper Plane','scx30-rubicon':'Jeep Wrangler','mg-midget-1972':'MG Midget','gymkhana-sti':'Gymkhana Subaru','sportsman-570':'Sportsman 570','kdx200-1987':'Kawasaki KDX200','tall-order':'Tall Order','skitter-8':'Skitter 8','clay-comet':'Clay Comet 14','cragjack':'Cragjack 4','dust-baron':'Dust Baron 52','red-bull-rb22':'Red Bull RB22'}
 const builder=createBuilder({gl,sound})
 const garage=createGarage(builder,rigNames,settings=>{
  const slot=stable()?{x,z,a,y:sim.p.y}:safe.at(-1)
@@ -888,7 +892,7 @@ function freeSpot(point,tidy=true){
 }
 function moveProps(dt){
  const movers=race&&racing.watching!==null?[]:[Object.assign(self,{id:'self',own:true,model:sim.model,p:sim.p,q:sim.q,yaw:sim.yaw,v:sim.v,omega:sim.omega,air:/heli|plane/.test(sim.model.body)?undefined:!sim.wheels.some(w=>w.load)})]
- if(!joining)for(const [uid,o] of others)if(o.proxy)movers.push({id:uid,model:o.proxy.model,p:o.proxy.p,q:o.proxy.q,yaw:o.proxy.yaw,v:o.proxy.v,omega:o.proxy.omega})
+ if(!joining&&!trials.active)for(const [uid,o] of others)if(o.proxy)movers.push({id:uid,model:o.proxy.model,p:o.proxy.p,q:o.proxy.q,yaw:o.proxy.yaw,v:o.proxy.v,omega:o.proxy.omega})
  trials.bend(movers,dt)
  const touch=course?stages[course]?.touch:ringBells
  touch?.(dt,movers,answer)
@@ -907,6 +911,7 @@ function moveProps(dt){
  if(hit&&winged()&&!sim.air&&pace>.1)sim.pace*=min(1,hypot(sim.v.x,sim.v.z)/pace)
  if(!home.active&&!joining&&socket?.readyState===1){
    const rows=debris.report()
+   for(const [index] of rows)later.delete(index)
    if(rows.length)socket.send(JSON.stringify({revision,props:rows}))
  }
 }
@@ -919,7 +924,19 @@ const answer={
  notify(text,at){if(hypot(sim.p.x-at.x,sim.p.z-at.z)<45)rescue.notify(text)},
  cheer(at){if(hypot(sim.p.x-at.x,sim.p.z-at.z)<45)rumble.pulse?.(.4,.5,.25)}
 }
-const passes=o=>race&&(racing.phantom||o.fresh>performance.now()||things.mighty(id)||things.mighty(o.uid))
+// Drivers in a time trial or an offroad challenge, as the server names them, and what
+// it was last told about this one.
+let trying=[],toldTrial=null
+function seclude(){
+ const on=!!trials.active&&!race
+ rescue.seclude(on)
+ for(const [uid,o] of others)passing(o,on||trying.includes(uid),sim.p)
+ if(!on&&later.size&&debris){debris.place([...later.values()]);later.clear()}
+ if(race||joining||socket?.readyState!==1||revision<0||toldTrial===revision+':'+on)return
+ toldTrial=revision+':'+on
+ socket.send(JSON.stringify({revision,trial:on}))
+}
+const passes=o=>o.through||race&&(racing.phantom||o.fresh>performance.now()||things.mighty(id)||things.mighty(o.uid))
 let propTick=0
 // Hardest hit of this frame against something upright, for the sound of it.
 let struck=0
@@ -931,7 +948,7 @@ function clearPeers(){
 }
 function switchCourse(index){
  trials.exit()
- clearPeers()
+ clearPeers();later.clear()
  things.clear();things.reset()
  loadCourse(index)
  for(const {rig,root} of rigs.values())scene.add(rig.p,root)
@@ -1069,7 +1086,7 @@ function roomUpdate(msg){
  host=msg.host;names=msg.names??{};lobbyCode=msg.code??null
  const firstJoin=revision===-1
  const changed=course!==msg.course
- if(revision!==msg.revision)debris?.reset()
+ if(revision!==msg.revision){debris?.reset();later.clear()}
  revision=msg.revision
  if(changed){
    switchCourse(msg.course)
@@ -1106,7 +1123,7 @@ function receive(msg){
  if(msg.race){racing.receive(msg.race,id,networkLead,host===id);return}
  if(msg.items){if(racing.road||racing.skies)things.receive(msg.items);return}
  if(msg.props){receiveProps(msg);return}
- if(msg.world){if(msg.revision===revision)rescue.receive(msg,id);return}
+ if(msg.world){if(msg.revision===revision){trying=msg.trials??[];rescue.receive(msg,id)}return}
  if(!Array.isArray(msg)){msg.course===course?roomUpdate(msg):travel(msg);return}
  states=msg
  // Computer drivers in a race have no name in the room.
@@ -1163,6 +1180,7 @@ function connect(){
  else if(params.has('on'))moved(location.pathname+location.search.replace(/&on=\d/g,''))
  socket=new WebSocket(location.origin.replace('http','ws')+'/play'+(query||'?')+'&seat='+seat+'&page='+page+'&driver='+encodeURIComponent(driver.name))
  socket.onopen=()=>{
+   toldTrial=null
    tries=0
    window.checkBuild?.()
    // Back after a lost connection.
@@ -1337,9 +1355,10 @@ const fleetNotes=[
  ['Skitter 8','Skitter 8 · race buggy','Light, quick and planted. Loves jumps and rough ground.'],
  ['Clay Comet 14','Clay Comet 14 · winged sprint car','Full throttle and some steering swing the tail out. Steer it with the pedal.'],
  ['Cragjack 4','Cragjack 4 · rock bouncer','Steers with all four wheels and climbs what stops the others.'],
- ['Dust Baron 52','Dust Baron 52 · desert race truck','Long, soft suspension. Floats over ruts and slides wide out of corners.']
+ ['Dust Baron 52','Dust Baron 52 · desert race truck','Long, soft suspension. Floats over ruts and slides wide out of corners.'],
+ ['Red Bull RB22','2026 Red Bull RB22 · Formula 1 car','The fastest car in the game. The faster it goes, the harder it grips.']
 ]
-const fleetGroups=[['Dirt and big air',[13,14,17,16,15]],['Trails and rocks',[1,11,4,8,9]],['Racing',[7,3,6]],['In the air',[5,10,12,2]]]
+const fleetGroups=[['Dirt and big air',[13,14,17,16,15]],['Trails and rocks',[1,11,4,8,9]],['Racing',[18,7,3,6]],['In the air',[5,10,12,2]]]
 // Player two on a shared keyboard, and what that leaves player one.
 function guestControls(){
  const always=[['Recover','Backspace'],['Camera','.']]
@@ -1377,6 +1396,7 @@ const ways={
  [TALL]:()=>'From a stop, full throttle pops the nose up. Pull back to ride on two wheels ('+back()+') and push forward to drop it. In the air, the same move flips it quickly.',
  [SKITTER]:()=>'Hit the jumps flat out and level it in the air: '+back()+' raises the nose. To slide, hold the drift button a little longer than in other cars.',
  [COMET]:()=>'More than half steering at full throttle swings the tail out by itself. Ease off the throttle and it grips again. The wing presses it down the faster you go.',
+ [FORMULA]:()=>'The wings press it down, so it grips harder the faster you go. Ease off well before a tight bend, turn in, and get back on the throttle early.',
  [CRAG]:()=>'All four wheels steer, most at full lock, so it turns on the spot at low speed. For rocks and hills, shift to 4L and keep a steady throttle.',
  [BARON]:()=>'Let the suspension work: keep the throttle on over ruts and rollers. Hold full throttle and full steering and it slides by itself. Ease off and it grips again.'
 }
@@ -1387,7 +1407,7 @@ function tip(){
  if(selection===KDX)return 'Steer and the bike leans in. Tap the brake as you steer to slide the rear wheel. Pull back with the throttle on for a wheelie: '+(activePad!==null?'left stick down.':document.body.classList.contains('touch')?'slide down on the left side.':'hold the Down arrow with W.')+' In the air, tilt it to match the landing. After a fall, the throttle picks it up.'
  if(ways[selection])return ways[selection]()
  if(course===4)return sporty()?'The Backyard Scramble suits the '+(selection===MIDGET?'Midget':selection===SUBARU?'Subaru':'Apex')+'. Ease off for the rollers and use the berms.':'Keep your momentum up in the Hog Wallow. For the hill, rocks and planks, shift to 4L. The paddling pool washes off the mud. Through the gap in the east fence lie the vegetable garden, the Harvest Run and two more trials.'
- if(course===3)return 'Pick a start for each handling test, or drive east under the camper van for the Garage Circuit and two offroad trials. Performance in Settings exports the last 90 seconds of wheel data.'
+ if(course===3)return 'Pick a start for each handling test, or drive east under the camper van for the Garage Circuit and two offroad trials. South through the gateway lies the Physics Lab, with a lane for every part of the handling. Performance in Settings exports the last 90 seconds of wheel data.'
  if(sporty())return course===1?'Follow the cream arrows. Ease off over the jumps, and tap the brake as you turn in to drift.':'Hold the throttle, steer in and tap the brake to slide. Ease the steering back to straighten out.'
  if(course===2)return 'Launch from the bed down the Mega Drop, hold the throttle through the loop and line up early for the Gap Jump.'
  return course===1?'Take 4L up the Flour Alps or over Pantry Pass. Past them lie the Spud Quarry, the sink, the hob and the Chopping Block. The Kitchen Cup circuit is south, in 4H. On the dinner table to the east waits the Pizza Run, with two more trials north of it.':'Use 4L for rock climbs and 4H for open ground. In 4H, tap the brake as you turn to drift. The rally track is south, through the pass behind Dry Lake.'
@@ -1510,6 +1530,8 @@ function drivePane(pane){
  if(selection===HELI)rescue.menu(things,sim,states,course)
  const starts=startPoints()
  if(starts.length)section(things,'Go to a start point',starts)
+ // One start for every test of the Physics Lab.
+ if(course===3&&!winged()&&!trials.active)section(things,'Physics Lab',labTests.filter(s=>s.id!=='runway').map(({name,start:{x,z,yaw}})=>button(name,act(()=>{const start=freeSpot({x,z,a:yaw});teleport(start);safe.push(start)})))).id='physicsLab'
 }
 function vehiclePane(pane){
  const [mine,all]=columns(pane),[name,,about]=fleetNotes[selection],own=document.createElement('div'),words=document.createElement('div'),title=document.createElement('strong'),line=document.createElement('p'),tools=document.createElement('div')
@@ -2315,6 +2337,7 @@ function frame(now){
 
  const reel=panel.open||atlas.open?0:input.reel||Number(!!keys.f)-Number(!!keys.q)
  rescue.update(scene,sim,dt,reel)
+ seclude()
  groundPeers.length=0
  if(!joining)for(const peer of others.values())if(!peer.fly&&!passes(peer))groundPeers.push(peer)
  const rivals=race&&winged()?[...others.values()].filter(o=>o.proxy&&!passes(o)).map(o=>o.proxy):[]
@@ -2412,7 +2435,7 @@ function frame(now){
    x=sim.p.x;z=sim.p.z;a=sim.yaw;speed=sim.v.length()
    if(race)racing.step(sim,performance.now()-accumulator*1000,STEP,rivals)
    // Seesaws and wobble boards answer to everyone on them.
-   if(byCourse[course]?.movers.length){riders.length=0;if(!car.fly)riders.push(sim);for(const o of others.values())if(o.proxy&&!o.fly)riders.push(o.proxy);byCourse[course].move(riders,STEP);for(const o of byCourse[course].struck)strikeBoard(o)}
+   if(byCourse[course]?.movers.length){riders.length=0;if(!car.fly)riders.push(sim);if(!trials.active)for(const o of others.values())if(o.proxy&&!o.fly)riders.push(o.proxy);byCourse[course].move(riders,STEP);for(const o of byCourse[course].struck)strikeBoard(o)}
    const back=trials.step(sim,rescue.attached)
    if(back){teleport(back,true);break}
    if(run&&ticks>=90*180)break
@@ -2472,6 +2495,8 @@ function frame(now){
  o.ready=true
   // Everyone sees the parts each driver chose.
   if(!o.fly)race?fitRace(o,racing.driver(uid)?.setup):fitKit(o)
+ // One that drives through this car, or through the camera, hides nothing in a trial.
+ if(!race)o.p.visible=!(trials.active&&(b.p.distanceToSquared(sim.p)<4||b.p.distanceToSquared(cam.position)<9))
  if(race){o.p.visible=!(o.fresh>performance.now()&&floor(now/110)%2)&&!(o.fly&&!showing&&b.p.distanceToSquared(cam.position)<13);things.dress(o,o.uid,dt)}
  }
  if(podium.on)award()
@@ -2510,7 +2535,7 @@ function frame(now){
  if(selection===SUBARU)dist=[5.4,8.1,4][view]*max(1,.83/cam.aspect)
  if(selection===SPORTSMAN)dist=[4.7,7.5,3.6][view]*max(1,.83/cam.aspect)
  if(selection===KDX)dist=[4,7,3][view]*max(1,.83/cam.aspect)
- const far={[TALL]:[6.4,9.2,4.9],[SKITTER]:[4.4,7.4,3.3],[COMET]:[5,8,3.8],[CRAG]:[5.4,8.2,4.1],[BARON]:[6.2,9,4.7]}[selection]
+ const far={[TALL]:[6.4,9.2,4.9],[SKITTER]:[4.4,7.4,3.3],[COMET]:[5,8,3.8],[CRAG]:[5.4,8.2,4.1],[BARON]:[6.2,9,4.7],[FORMULA]:[5.2,8.2,3.9]}[selection]
  if(far)dist=far[view]*max(1,.83/cam.aspect)
  const close=selection===1&&view===2
  const wide=race?max(things.rush(),racing.pushed?1:0):0

@@ -1,5 +1,37 @@
 # Changelog
 
+## 1.268.0
+
+**The Physics Lab, a hall for testing every vehicle on the Proving Ground**
+
+- South of the cutting mat, through a gap in the barrier, lies a new hall with 39 test stations: a long flat field for speed, braking and steering, wet and icy floors, climbs and side slopes from 15 to 45 degrees, kickers, drops, ledges, rods and whoops, a banked turn, a quarter pipe, walls and posts to hit, a low ceiling, and loose things to push.
+- **Physics Lab** in the game menu takes you to the start of any station. The map shows them too.
+- The whole hall comes from one plain list of shapes and grip values, so that the Unreal version can be built from the same numbers and compared.
+
+## 1.267.0
+
+**The Red Bull RB22, the fastest car in the game**
+
+- The 2026 Red Bull Formula 1 car with number 6, built from photos: halo, open wheels on wishbones, front and rear wing, floor, diffuser, and the livery with its bulls and sponsors. The RC antenna and the driver are the only additions.
+- In free roam and time trials it is about 75 percent faster than the Apex 27, and faster than any truck. No other motor or part takes that away.
+- Its wings press it down, so it grips harder the faster it goes. They also keep it level over crests.
+- It joins the Race Circuit. There it runs at the pace of the others, so every car can still win and saved times stay fair.
+- Race parts for wheels, rear and front fit it. The livery replaces the color reel in free roam.
+
+## 1.266.0
+
+**Nobody gets in the way of your time trial or offroad challenge.**
+
+- While you are in a time trial, ring trial or offroad challenge, other players drive straight through you, and you through them.
+- They cannot tip your seesaws, set off your lifts or loose boards, or knock cones and toys into your way. What they moved shows up once you leave the trial.
+- Nobody can tow you or lift you with the helicopter magnet during a run.
+- After you leave the trial, cars become solid again as soon as they are clear of each other.
+
+## 1.265.0
+
+- Checkpoints are calmer: the arch, the banner and the lights are gone. In time trials and offroad trials alike, the next checkpoint is a pair of green flags with a thin green line between them on the ground.
+- The round arrow only shows when the next checkpoint is out of sight. Resets still go back to the last checkpoint.
+
 ## 1.264.1
 
 **The start stays clear**

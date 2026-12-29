@@ -12,7 +12,7 @@ const drivable=vehicles.filter(m=>!['heli','plane'].includes(m.body))
 for(const base of drivable){
  test(base.id+': every card makes one build and is found again',()=>{
   const reels=reelsFor(base)
-  assert.equal(reels.length,base.body==='gymkhana'?4:5)
+  assert.equal(reels.length,['gymkhana','formula'].includes(base.body)?4:5)
   for(const [r,reel] of reels.entries())for(const [i,card] of reel.cards.entries()){
    const parts=reels.map(()=>0);parts[r]=i
    const build=buildOf(reels,parts)
@@ -41,7 +41,7 @@ for(const base of drivable){
  })
  test(base.id+': builds from the old garage come back unchanged',()=>{
   const build=options.map((list,i)=>i%2+1)
-  if(base.body==='gymkhana')build[0]=build[1]=0
+  if(['gymkhana','formula'].includes(base.body))build[0]=build[1]=0
   const other=clean([]);other[at('gear')]=2
   const reels=reelsFor(base,[['My old',build],['Saved 1',other],['Saved 2',build]])
   assert.deepEqual(buildOf(reels,partsOf(reels,build)),build)

@@ -7,8 +7,10 @@ import {washboard,quarter,quarterTop,tunnel,board,jumpBoard,net,createTrap,creat
 import {debris} from './props.js'
 import {trafficCone} from './pantry.js'
 import {drawDebris} from './debris.js'
+import {grain} from './surface.js'
+import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {speedText,speedUnit,lengthText} from './units.js'
-const {PI,sin,cos,min,max,sqrt,hypot}=Math
+const {PI,sin,cos,min,max,sqrt,hypot,floor}=Math
 export function testGear({scene,mat,paint,rand,add,shade,strip,arrow,tape,yellow,ply,wood,white,sides,paints,steel,iron,kraft,cream}){
  const box=(m,x,y,z,w,h,d,r=.05,rx=0,ry=0,rz=0)=>add(new RoundedBoxGeometry(w,h,d,2,min(r,w/2.1,h/2.1,d/2.1)),m,x,y,z,rx,ry,rz)
  const quad=(m,uv,...p)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([0,1,2,0,2,3].flatMap(i=>p[i]),3));g.setAttribute('uv',new T.Float32BufferAttribute([0,1,2,0,2,3].flatMap(i=>uv[i]),2));g.computeVertexNormals();add(g,m)}
@@ -152,6 +154,9 @@ export function testGear({scene,mat,paint,rand,add,shade,strip,arrow,tape,yellow
  const turned=(points,n=28)=>new T.LatheGeometry(points.map(p=>new T.Vector2(...p)),n),part=(geometry,material)=>({geometry:geometry.index?geometry.toNonIndexed():geometry,material})
  // The Kitchen's cone, drawn piece by piece.
  const drawn=make=>{const parts=[];make({mat,paint,rand,add:(g,material,x=0,y=0,z=0)=>parts.push(part(g.translate(x,y,z),material))})();return parts}
+ // A box whose six sides each have their own field of one picture: +x -x, +y -y, +z -z.
+ const sixfold=box=>{const g=box.index?box.toNonIndexed():box,uv=g.attributes.uv,per=uv.count/6;for(let i=0;i<uv.count;i++){const f=floor(i/per);uv.setXY(i,(f%3+uv.getX(i))/3,(1-floor(f/3)+uv.getY(i))/2)}return g}
+ const sheetOf=draw=>paint(768,512,c=>{for(let f=0;f<6;f++){c.save();c.beginPath();c.rect(f%3*256,floor(f/3)*256,256,256);c.clip();c.translate(f%3*256,floor(f/3)*256);draw(c,f);c.restore()}})
  const models={
    cone:()=>drawn(trafficCone),
    slick:({tint})=>{
@@ -160,9 +165,45 @@ export function testGear({scene,mat,paint,rand,add,shade,strip,arrow,tape,yellow
    },
    pot:({tint})=>[part(turned([[0,0],[.76,0],[.8,.05],[.8,.16],[.77,.2],[.77,1.12],[.8,1.16],[.8,1.3]]),steel),part(turned([[.785,.28],[.785,1.02]]),lids[tint]),part(turned([[.8,1.3],[.74,1.38],[.68,1.36],[.62,1.3],[0,1.3]]),lids[tint]),part(new RoundedBoxGeometry(.7,.42,.04,1,.015).translate(0,.66,.785),white)],
    foam:({tint})=>[part(new RoundedBoxGeometry(2.1,2.1,2.1,3,.22),foam[tint])],
+   // The Physics Lab's, sizes from data/physics-lab.json.
+   'lab-box':()=>[part(sixfold(new RoundedBoxGeometry(1,1,1,3,.035).translate(0,.5,0)),mat(0xffffff,{roughness:.9,map:sheetOf((c,f)=>{
+     c.fillStyle=f===3?'#a8743c':'#c08c54';c.fillRect(0,0,256,256);for(let i=0;i<256;i+=8){c.fillStyle='rgba(112,68,30,.10)';c.fillRect(i,0,4,256)}
+     for(let i=0;i<8;i++){c.fillStyle=i%2?'rgba(255,226,176,.07)':'rgba(96,54,22,.07)';c.beginPath();c.ellipse(rand()*256,rand()*256,30+rand()*50,8+rand()*20,rand(),0,7);c.fill()}
+     // Tape over the flaps and a little way down the ends, print on the sides.
+     const tape=(x,y,w,h)=>{c.fillStyle='rgba(70,34,12,.35)';c.fillRect(x-2,y-2,w+4,h+4);c.fillStyle='#2a6fd0';c.fillRect(x,y,w,h);c.fillStyle='rgba(255,255,255,.12)';c.fillRect(x,y,w*.4,h)}
+     if(f===2||f===3){c.fillStyle='rgba(70,34,12,.5)';c.fillRect(126,0,4,256);tape(104,0,48,256)}
+     else if(f>3)tape(104,0,48,74)
+     if(f===2||f===3)return
+     c.fillStyle='#7a3d22';c.textAlign='center';c.textBaseline='middle';c.font='900 44px sans-serif';c.fillText('TEST BOX',128,f>3?120:84,214);c.font='800 24px sans-serif';c.fillText('0.4 KG',128,f>3?156:122,200)
+     for(const x of [96,160]){c.beginPath();c.moveTo(x,172);c.lineTo(x+18,196);c.lineTo(x+6,196);c.lineTo(x+6,228);c.lineTo(x-6,228);c.lineTo(x-6,196);c.lineTo(x-18,196);c.fill()}
+   })}))],
+   // Six sewn panels and a cap at each end.
+   'lab-ball':()=>[part(new T.SphereGeometry(.5,48,28),mat(0xffffff,{roughness:.42,map:paint(768,384,(c,w,h)=>{
+     ;['#d9583a',cream,'#e0a02e',cream,'#2f9a92',cream].forEach((color,i)=>{c.fillStyle=color;c.fillRect(i*w/6,0,w/6,h);c.fillStyle='rgba(60,26,30,.10)';c.fillRect(i*w/6,0,w/40,h)})
+     for(let i=0;i<=6;i++){c.fillStyle='rgba(60,30,30,.55)';c.fillRect(i*w/6-1.5,0,3,h)}
+     for(const [y,t] of [[0,1],[h,-1]]){c.fillStyle='#2a3442';c.fillRect(0,min(y,y+t*30),w,30);c.fillStyle='rgba(60,30,30,.55)';c.fillRect(0,y+t*30-1.5,w,3)}
+   })}))],
+   'lab-cone':()=>drawn(trafficCone),
+// Cast iron: a pocket near each end goes in to the core, with a steel bar to lift it by.
+   'lab-block':()=>{
+     const slab=(x,y,w,h,r,Path)=>{const o=new Path();[[1,1,0],[-1,1,1],[-1,-1,2],[1,-1,3]].forEach(([s,t,q])=>o.absarc(x+s*(w/2-r),y+t*(h/2-r),r,q*PI/2,(q+1)*PI/2,false));return o}
+     const b=.04,body=slab(0,.5,1.6-2*b,1-2*b,.05,T.Shape),pockets=[-.56,.56];for(const x of pockets)body.holes.push(slab(x,.5,.26+2*b,.52+2*b,.1+b,T.Path))
+     const cast=grain(mat(0x4b4d5c,{roughness:.55,metalness:.25}),{scale:3.2,tone:.12,bump:.01,gloss:.2}),pit=mat(0x23212a,{roughness:.9})
+     const out=[part(new T.ExtrudeGeometry(body,{depth:1-2*b,bevelSize:b,bevelThickness:b,bevelSegments:3,curveSegments:8}).translate(0,0,b-.5),cast)]
+     const join=(list,m)=>out.push(part(mergeGeometries(list.map(g=>{const n=g.index?g.toNonIndexed():g;for(const k of Object.keys(n.attributes))if(!['position','normal','uv'].includes(k))n.deleteAttribute(k);return n})),m))
+     join(pockets.map(x=>new T.BoxGeometry(.4,.7,.5).translate(x,.5,0)),pit)
+     join(pockets.flatMap(x=>[-1,1].map(k=>new T.CylinderGeometry(.045,.045,.6,18).translate(x,.5,k*.4))),steel)
+     // Its weight on both faces, in paint that has worn a little.
+     const sign=mat(0xffffff,{roughness:.6,map:paint(512,512,(c,w,h)=>{
+       c.fillStyle='#e0a02e';c.fillRect(0,0,w,h);c.fillStyle='rgba(120,50,20,.25)';for(let i=0;i<40;i++)c.fillRect(rand()*w,rand()*h,2+rand()*26,2+rand()*4)
+       c.strokeStyle=c.fillStyle='#2a2832';c.lineWidth=16;c.strokeRect(26,26,w-52,h-52);c.textAlign='center';c.textBaseline='middle';c.font='900 270px sans-serif';c.fillText('2',w/2,h*.4);c.font='900 120px sans-serif';c.fillText('KG',w/2,h*.76)
+     })})
+     join([-1,1].map(k=>new RoundedBoxGeometry(.62,.62,.012,2,.005).rotateY(k<0?PI:0).translate(0,.5,k*.5)),sign)
+     return out
+   },
    ball:({tint})=>[part(new T.SphereGeometry(1,28,18),[paints[1],paints[0],paints[2]][tint]),part(new T.TorusGeometry(1.002,.05,6,40).rotateX(tint),white)]
  }
  const props=drawDebris(scene,debris[3],spec=>models[spec.kind](spec))
- for(const s of debris[3])if(!s.lift||s.kind==='slick'&&s.lift<.5)shade(s.x,s.z,s.kind==='slick'?3.8:2.4,s.kind==='slick'?3.8:2.4,.014)
+ for(const s of debris[3])if(!s.lift||s.kind==='lab-ball'||s.kind==='slick'&&s.lift<.5)shade(s.x,s.z,s.kind==='slick'?3.8:2.4,s.kind==='slick'?3.8:2.4,.014)
  return {props,touch,update(dt,x,z){trap.step(dt,x,z);write();if(unit!==speedUnit()){unit=speedUnit();measure()}}}
 }
