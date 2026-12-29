@@ -6,7 +6,7 @@ import {heightField} from './height.js'
 import {tops} from './tops.js'
 import {createCovers} from './covers.js'
 import {byCourse,beside} from './stages.js'
-const {abs,min,max,sin,cos,hypot,floor,round,PI,exp}=Math
+const {abs,min,max,sin,cos,hypot,floor,round,sign,sqrt,PI,exp}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x))
 const ease=x=>clamp(x)**2*(3-2*clamp(x))
 let seed=2718
@@ -74,11 +74,32 @@ const sackField=heightField(sackData,sackCols,sackRows,0,0)
 const onSack=(x,z)=>abs(x-sack.x)<sack.w/2&&abs(z-sack.z)<sack.d/2
 const sackAt=(x,z)=>onSack(x,z)?sackField((x-sack.x+sack.w/2)*.3/sack.step,(z-sack.z+sack.d/2)*.3/sack.step):0
 {
- // Half buried in the trail, larger beside it.
- const bury=(id,x,z,size,show)=>{
-   const s=[0,1,2].map(()=>size*(.88+rand()*.24)),high=maps[id].high*s[1]
-   const y=min(sackAt(x,z),sackAt(x+.7,z),sackAt(x-.7,z),sackAt(x,z+.7),sackAt(x,z-.7))-high*(1-show),a=rand()*2*PI
-   if(fits(x,z,1.4*size,y+high))place(id,x,z,{a,s,y})
+ // Two of these in the same place? They are as round below as above. Of the
+ // ginger only the top is known, so nothing goes under it.
+ const under=(o,top)=>o.id==='ginger'?-Infinity:2*o.y+maps[o.id].high*o.s[1]-top
+ const meets=o=>{
+   const r=reach(o),near=items.filter(p=>hypot(p.x-o.x,p.z-o.z)<r+reach(p)),legs=byCourse[1].posts.filter(p=>hypot(p.x-o.x,p.z-o.z)<r+.75)
+   if(near.length||legs.length)for(let x=o.x-r;x<=o.x+r;x+=.12)for(let z=o.z-r;z<=o.z+r;z+=.12){
+     const top=topAt(o,x,z)
+     if(top===-Infinity)continue
+     if(legs.some(p=>hypot(p.x-x,p.z-z)<.75))return true
+     for(const p of near){const t=topAt(p,x,z);if(t>-Infinity&&min(t,top)>max(under(p,t),under(o,top))-.3)return true}
+   }
+   return false
+ }
+ for(const [x,z,a,s] of [[-52,-71,.4,.62],[-32.5,-80,2.7,.6],[-51,-97,1.1,.7],[-31.5,-101,.2,.58]])
+   if(fits(x,z,3*s,sackAt(x,z)+maps.ginger.high*s-.9))place('ginger',x,z,{a,s,y:sackAt(x,z)-.9})
+ // Half buried in the trail, larger beside it. One that would lie inside another
+ // rolls to the nearest free spot.
+ const bury=(id,x0,z0,size,show)=>{
+   const s=[0,1,2].map(()=>size*(.88+rand()*.24)),high=maps[id].high*s[1],a=rand()*2*PI
+   for(let k=0;k<90;k++){
+     const r=.26*sqrt(k),x=x0+r*cos(k*2.4),z=z0+r*sin(k*2.4)
+     const y=min(sackAt(x,z),sackAt(x+.7,z),sackAt(x-.7,z),sackAt(x,z+.7),sackAt(x,z-.7))-high*(1-show),spot=[]
+     if(!onSack(x+1,z)||!onSack(x-1,z)||!fits(x,z,1.4*size,y+high))continue
+     place(id,x,z,{a,s,y},spot)
+     if(!meets(spot[0])){items.push(spot[0]);return}
+   }
  }
  for(let z=-62,i=0;z>-107;z-=1.55,i++){
    const side=i%2?1:-1
@@ -89,8 +110,6 @@ const sackAt=(x,z)=>onSack(x,z)?sackField((x-sack.x+sack.w/2)*.3/sack.step,(z-sa
    if(!onSack(x+1,z)||!onSack(x-1,z))continue
    bury(['potato','potato','onion','potato'][i%4],x,z,1.05+rand()*.6,.62+rand()*.2)
  }
- for(const [x,z,a,s] of [[-52,-71,.4,.62],[-32.5,-80,2.7,.6],[-51,-97,1.1,.7],[-31.5,-101,.2,.58]])
-   if(fits(x,z,3*s,sackAt(x,z)+maps.ginger.high*s-.9))place('ginger',x,z,{a,s,y:sackAt(x,z)-.9})
 }
 
 // ---- The Sink --------------------------------------------------------------------
@@ -110,18 +129,23 @@ export function basinAt(x,z){
 const floorOf=-basin.deep-.03
 {
  // Two chopping boards lead out again, on the right, clear of Sink or Swim.
- const ramp=(x,z0,z1,y0,y1,w)=>{
-   const m=maps.board,long=12.85,wide=7.04,d=abs(z1-z0)
-   place('board',x,(z0+z1)/2,{a:PI/2,s:[d/long,.5,w/wide],roll:(y0-y1)/(z0-z1)*-1,y:(y0+y1)/2-m.high*.5})
+ // Each stands on the floor and leans on the steel edge, just past it.
+ const ramp=(x,z0,z1,w)=>{
+   const long=12.85,wide=7.04,edge=basin.z+sign(z1-z0)*(basin.d/2-.03),lift=.1
+   const at=z=>floorOf-.01+(lift-floorOf)*(z-z0)/(edge-z0)
+   place('board',x,(z0+z1)/2,{a:PI/2,s:[abs(z1-z0)/long,.09,w/wide],roll:-(lift-floorOf)/(edge-z0),y:at((z0+z1)/2)})
  }
- ramp(4.7,-69.2,-81.4,.1,-4,4.4)
- ramp(4.7,-92.2,-102.8,-4,.1,4.4)
- // Plates slid over each other, cutlery and tins on the way across.
- const dish=(x,z,s,y,tilt,roll)=>place('plate',x,z,{s:[s,s*.8,s],y:floorOf+y,tilt,roll,a:rand()*6})
- for(const [x,z,s,y,t,r] of [[-17.2,-85,1.15,0,0,0],[-13.2,-87.6,1.2,.1,.05,.04],[-10.6,-84.6,1.1,0,0,0],[-9.4,-88.2,1.2,.2,-.08,.04],[-6.2,-86.2,1.15,.12,.05,-.05],
-   [-4.4,-89.2,1.2,.18,.06,.06],[-1.6,-87,1.1,.1,-.06,0],[1.4,-89.4,1.15,0,0,0],[-19,-93,1.3,0,0,0],[-18.7,-93.2,1.3,.42,0,0],[-18.9,-92.8,1.3,.84,0,0],[-15,-78.2,1.2,0,0,0],[-15.2,-78,1.2,.4,.02,0]])dish(x,z,s,y,t,r)
- place('spoon',-11.6,-86,{a:1.1,s:1.1,y:floorOf});place('spoon',-3,-85.2,{a:2.3,s:1.1,y:floorOf+.3})
- place('sardines',-13,-82,{a:.5,y:floorOf});place('sardines',-.2,-90.6,{a:1.9,y:floorOf})
+ ramp(4.7,-82.6,-69.8,4.4)
+ ramp(4.7,-90.8,-102.2,4.4)
+ // Plates stacked on each other, one that leans on a stack, cutlery laid on them
+ // and tins between, clear of the trial's legs. Heights are where each touches
+ // what is below it, so none passes through another: [id, x, z, size, y, tilt, roll, a].
+ for(const [id,x,z,s,y,tilt,roll,a] of [
+   ['plate',-12.2,-84.6,1.2,-4.238,0,0,4.83],['plate',-12.2,-84.6,1.2,-4.071,0,0,4.85],['plate',-12.2,-84.6,1.2,-3.904,0,0,3.09],
+   ['plate',-17.7,-79.9,1.2,-4.204,0,0,1.71],['plate',-17.7,-79.9,1.2,-4.037,0,0,0.32],['plate',-7.7,-84.2,1.1,-3.789,-0.168,0.179,2.3],
+   ['plate',-6,-90.4,1.15,-4.245,0,0,2.45],['plate',-6,-90.4,1.15,-4.084,0,0,0.27],['plate',-6.2,-97,1,-4.21,0,0,0.29],
+   ['plate',-6.2,-97,1,-4.07,0,0,6],['spoon',-6,-90.4,0.8,-3.8,0,0,0.35],['spoon',-13.6,-90.2,1,-3.881,0.16,-0.042,0.5],
+   ['sardines',1.95,-85.6,1,-4.221,0,0,1.5],['sardines',-18.2,-88.6,1,-4.203,0,0,0.3]])place(id,x,z,{s:id==='plate'?[s,s*.8,s]:s,y,tilt,roll,a})
 }
 
 // ---- Burner Row --------------------------------------------------------------------
@@ -150,10 +174,11 @@ export const knobs=[25,29,35,39].map(x=>[x,-86.55,.62,.8])
  }
 }
 const smallRamp=(x0,x1,z,y0,y1)=>{
- const d=abs(x1-x0),m=maps.board
- place('board',(x0+x1)/2,z,{s:[d/12.85,.36,4.4/7.04],roll:(y1-y0)/(x1-x0),y:(y0+y1)/2-m.high*.36})
+ const d=abs(x1-x0)
+ place('board',(x0+x1)/2,z,{s:[d/12.85,.14,4.4/7.04],roll:(y1-y0)/(x1-x0),y:(y0+y1)/2})
 }
-smallRamp(9.6,15.4,-104.5,.06,.98);smallRamp(49,55.4,-93.5,.98,.06)
+// A thin board from the worktop onto the edge of the hob. Heights of its underside.
+{const k=.127;smallRamp(9.6,14.76,-104.5,.005,.005+k*5.16);smallRamp(49.24,54.4,-93.5,.005+k*5.16,.005)}
 
 // ---- Upright things: posts for props.js, [x, z, radius, height] -----------------------
 export const tap={x:-7,z:-108.4}
@@ -167,12 +192,13 @@ place('jug',11.4,-94.6,{a:1.9},scenery)
 place('teapot',11.4,-81,{a:.5},scenery);place('cup',15.4,-80.6,{a:2},scenery)
 place('bananas',56.6,-87.6,{a:.3},scenery)
 place('milk',57.6,-58.4,{a:.4},scenery);place('tomatoes',27.6,-58.4,{a:.7},scenery);place('beans',23.4,-58.2,{a:-.5},scenery)
-place('cheesebox',-30,-57.2,{a:.2},scenery)
+place('cheesebox',-30,-55.2,{a:.2},scenery)
 place('soap',-18.6,-108.8,{a:.5},scenery);place('cleaner',-14.4,-109.6,{a:-.3},scenery)
 place('duck',-12.2,-96,{y:floorOf,a:.9,s:.9},scenery);place('bowl',-8.1,-75.1,{y:floorOf,a:1,s:.92},scenery)
 place('basket',-9.5,-60.4,{a:.12},scenery)
-for(const [id,x,z,y,a] of [['onion',-6.2,-61.4,.6,1],['potato',-3.9,-61.8,.6,2.2],['onion',-1.2,-61.4,.7,4],['potato',-5.6,-58.9,.8,.4],['lemon',-2.8,-59.3,.7,1],['onion',-.6,-58.8,.6,2.6],['potato',-3.6,-60.4,1.9,1.2],['lemon',-1.6,-60.2,1.9,.3],['onion',-5.2,-60.3,1.9,3]])
- place(id,x-6.1,z,{y,a},scenery)
+// Each one lies where it touches what is under it.
+for(const [id,x,z,y,a] of [['potato',-9.5,-60.4,0.2,0.5],['onion',-7.61,-59.72,0.2,1.4],['potato',-11.88,-60.11,0.2,4.8],['onion',-7.56,-61.84,0.2,3.5],['potato',-10.01,-62.15,0.2,0.6],['lemon',-9.25,-58.32,0.2,2.6],['onion',-11.3,-57.77,0.2,2.9],['lemon',-13.03,-62.09,0.3,1],['onion',-5.89,-60.53,0.2,4.4],['potato',-6.23,-58.38,0.82,0.7],['lemon',-12.93,-58.78,1.01,2.3],['onion',-6.14,-62.62,1.2,3.1],['potato',-11.1,-61.11,1.53,2.6],['lemon',-8.33,-63.26,1.33,3.5]])
+ place(id,x,z,{y,a},scenery)
 // Loose fruit for props.js: [kind, x, z].
 export const looseFruit=[['lime',30.6,-57.6],['lime',19.4,-57.4],['lime',10.6,-88.4],['lime',-21.7,-57.6],['lemon',34.4,-58.2],['lemon',9.8,-58.6],['lemon',-24.2,-112],['apple',45.4,-58],['apple',5.4,-58.8],['apple',12.4,-111.4]]
 

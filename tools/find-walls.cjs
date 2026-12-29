@@ -36,7 +36,8 @@ window.walls=(smallest,STEP=course>4?.16:.1,LOW=.12,TOP=2.2)=>{
      if(h<f-25)continue
      const p=stuck(x,z,h)??stuck(x,z,f)
      if(p&&p.y1>f+.2||h>f+.35){stops.push([J*N+I,f,p,h]);continue}
-     enter(J*N+I,h)
+     // Off an edge onto the top of a post: the ground inside it can't be reached.
+     if(!p)enter(J*N+I,h)
    }
  }
  // The level of the nearest reached ground, up to 6 units into everything solid.
