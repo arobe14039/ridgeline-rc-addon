@@ -8,7 +8,11 @@ const SECONDS=+process.env.SECS||20
  try{
    const page=await (await browser.newContext({viewport:{width:640,height:360}})).newPage(),errors=[]
    page.setDefaultTimeout(+process.env.WAIT||90000);page.on('console',m=>{if(m.type()==='error')console.error(m.text())});page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
-   await page.addInitScript(()=>{localStorage.driverName='Eve';localStorage['ridgeline.level']='low'})
+   await page.addInitScript(()=>{localStorage.driverName='Eve';localStorage['ridgeline.level']='low'
+     // Which race displays were drawn behind the loading screen.
+     window.rehearsed=null
+     new MutationObserver(()=>{const stage=document.getElementById('rehearsal');if(stage)window.rehearsed={covered:!document.getElementById('arrival').hidden,ids:[...stage.querySelectorAll('[id]')].filter(o=>!o.hidden).map(o=>o.id)}}).observe(document,{childList:true,subtree:true})
+   })
    await page.route('**/game.js',async route=>{
      const response=await route.fetch();let body=await response.text()
      const swap=(a,b)=>{assert.ok(body.includes(a),'game.js has changed: '+a);body=body.replace(a,()=>b)}
@@ -55,5 +59,9 @@ channel.port2.postMessage(0)`
    console.log(drawn+' frames, '+watched+' looks at '+n+' other cars, leaps: '+JSON.stringify(leaps.slice(0,8)))
    assert.deepEqual(errors,[]);assert.ok(n>0&&watched>300,'other cars were near')
    assert.deepEqual(leaps,[],'no car leaps')
+   // One that Chrome first draws during a race stops the game for up to 0.2 s.
+   const shown=await page.evaluate(()=>({...window.rehearsed,all:['race','itemSlot','raceOrder','raceCall','raceRush','raceFlash'].flatMap(id=>[id,...[...document.getElementById(id).querySelectorAll('[id]')].map(o=>o.id)]),left:!!document.getElementById('rehearsal')}))
+   assert.ok(shown.covered&&!shown.left,'race displays are drawn once behind the loading screen')
+   assert.deepEqual(shown.all.filter(id=>!shown.ids.includes(id)),[],'and none is missing')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)})

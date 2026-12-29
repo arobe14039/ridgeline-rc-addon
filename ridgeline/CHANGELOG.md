@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.258.0
+
+**Races no longer stop for a moment, twice per race**
+
+- In Chrome, every race stood still for about 0.1 seconds when your first item landed in the item box, and for 0.2 seconds once more later on. Chrome was preparing to draw those displays for the first time. They are now all drawn once behind the loading screen, where you cannot see it.
+- Measured on a real PC on all four race tracks: the longest pause went from 0.2 seconds to between 0.02 and 0.06 seconds.
+
 ## 1.257.0
 
 - Kitchen Grand Prix: the rubber duck in the sink no longer swims back upside down. It also sits properly in its ring of foam.
