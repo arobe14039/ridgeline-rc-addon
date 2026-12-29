@@ -3,6 +3,7 @@
 // jumps off the bed, balloons at the start, chalk drawings on the floorboards and a
 // train that crosses the road.
 import * as T from './node_modules/three/build/three.module.js'
+import {pianoKeys} from './playfloor.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {whole} from './playprops.js'
@@ -40,10 +41,14 @@ export function pianoRun({kit,scene,moving,shade,timber,honey,brass}){
  face.onBeforeCompile=s=>{
    s.uniforms.lit={value:lit};s.uniforms.ends={value:new Float32Array(keys.map(k=>(k[1]-run.from)/long))};s.uniforms.hues={value:keys.map(k=>new T.Color(TINTS[hueOf(k[2])]))}
    s.fragmentShader='uniform float lit['+N+'],ends['+N+'];uniform vec3 hues['+N+'];\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-{float on=0.;vec3 hue=vec3(0.);float from=0.;for(int i=0;i<${N};i++){if(vMapUv.y>=from&&vMapUv.y<ends[i]){on=lit[i];hue=hues[i];}from=ends[i];}
+{float on=0.;vec3 hue=vec3(0.);float from=0.;for(int i=0;i<${N};i++){if(floorUv.y>=from&&floorUv.y<ends[i]){on=lit[i];hue=hues[i];}from=ends[i];}
 diffuseColor.rgb=mix(diffuseColor.rgb,hue*(.35+.65*diffuseColor.r),on*.85);totalEmissiveRadiance+=hue*on*.5*diffuseColor.r;}`)
  }
  face.customProgramCacheKey=()=>'piano-run'
+ {
+   const part=d=>1-(d-run.from)/long
+   pianoKeys(face,keys.map(([a,b])=>[12/512,part(b)+.13/long,1-24/512,(b-a-.26)/long]),keys.flatMap(([a],k)=>!k||k%7===3||k%5===0?[]:[[8/512,part(a+.8),.38,1.6/long]]))
+ }
  show(strip(run.from,run.to,8,(p,t)=>{const o=(t*2-1)*(p.half+.1);return [o,road(p,o,.016)]},(o,d,t)=>[t,(d-run.from)/long]),face,{cut:false})
  // ---- A metronome that keeps the beat
  const wood=timber[1],swing=[]

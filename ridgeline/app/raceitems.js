@@ -22,7 +22,7 @@ const drops={peel,marbles,cushion:spring,balloons},movers={mouse,vacuum,band,dar
 // What crosses the race tracks by itself. A track adds its own in
 // `scene.userData.roamers={kind:group=>model}`: made for a place at the origin, facing
 // -z the way it goes, with `go(time,side,speed,at)` to move its parts, `at` as in
-// hazardAt. Its `hazardKinds` hold the sound and the picture on the board.
+// hazardAt. go() turns the parts, never the model itself. Its `hazardKinds` hold the sound and the picture on the board.
 const roamers={orange,mower,tumbleweed,robot}
 // What each one sounds like: a running sound, how fast it is played, how loud and how far.
 const voices={orange:['roll-wood',.62,.5,34],mower:['brushed',.55,.34,44],tumbleweed:['roll-grass',1.25,.5,30],robot:['clockwork',.8,.55,38]}

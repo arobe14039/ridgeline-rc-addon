@@ -1,11 +1,34 @@
 # Changelog
 
-## 1.255.0
+## 1.258.0
 
 **Races no longer stop for a moment, twice per race**
 
 - In Chrome, every race stood still for about 0.1 seconds when your first item landed in the item box, and for 0.2 seconds once more later on. Chrome was preparing to draw those displays for the first time. They are now all drawn once behind the loading screen, where you cannot see it.
 - Measured on a real PC on all four race tracks: the longest pause went from 0.2 seconds to between 0.02 and 0.06 seconds.
+
+## 1.257.0
+
+- Kitchen Grand Prix: the rubber duck in the sink no longer swims back upside down. It also sits properly in its ring of foam.
+
+## 1.256.1
+
+- Repairs an automatic check of the game's lobbies. Nothing changes while you play.
+
+## 1.256.0
+
+**Races: Medium computer drivers no longer crawl round long bends.**
+
+- On a long bend, such as the spiral of the Playroom Speedway, a driver that did not start a drift at once now thinks again. Medium had become slower than Easy there.
+
+## 1.255.0
+
+**Toybox Grand Prix: floors with real depth.**
+
+- Every floor of the lap has its own shape now: chunky knitted wool on the city rug, thick floorboards with gaps and nail holes, book covers with raised letters and brass corners, a stuffed quilt, ribs on the orange track, foam puzzle mats in the space fort, real studs on the brick plate and separate piano keys.
+- The strips beside the road match them.
+- Wheels throw up what they drive over: lint, wood curls, paper scraps, small bricks or stars.
+- Floors with depth are much lighter to draw on the Low and Medium settings, on every race track.
 
 ## 1.254.0
 
@@ -30,7 +53,6 @@
 - Dirt has deep ruts with thrown-up edges along the quick line, with clods and stones beside them and pebbles pressed into it. The Sandbox has wind ripples.
 - Real blades of grass on the mown lawn of the Sprinkler Turn. They bend under your tires.
 - Deeper tracks in the mud of the Veg Patch.
-
 
 ## 1.251.0
 

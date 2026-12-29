@@ -68,6 +68,8 @@ layout.colorAt=(x,z)=>{
  if(!s||s.off>s.p.right||-s.off>s.p.left)return land(x,z)>4?[70,92,142]:[150,98,60]
  return s.p.cut!==undefined?[222,206,178]:abs(s.off)>s.p.half?[236,214,170]:chart[sectionAt(s.p.distance)[3]]
 }
+// What the wheels throw up there, see kickup.js.
+layout.surfaceAt=(x,z)=>{const s=near(x,z);return !s?'planks':s.p.cut!==undefined?'quilt':sectionAt(s.p.distance)[3]}
 layout.materialAt=(x,z)=>{const s=near(x,z);return !s?'wood':s.p.cut!==undefined||abs(s.off)>s.p.half?'carpet':sectionAt(s.p.distance)[4]}
 export const posts=islandSolids[COURSE]
 const cone=(d,side)=>{const {x,z}=beside(d,side);return {kind:'cone',x,z,mass:.07,core:.2,friction:.7,shapes:[['box',[.43,.06,.43],[0,.06,0],5],['cylinder',[.31,.25],[0,.43,0]],['cylinder',[.3,.12],[0,1.04,0]]]}}
