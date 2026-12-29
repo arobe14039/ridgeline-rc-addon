@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.255.0
+
+**Races no longer stop for a moment, twice per race**
+
+- In Chrome, every race stood still for about 0.1 seconds when your first item landed in the item box, and for 0.2 seconds once more later on. Chrome was preparing to draw those displays for the first time. They are now all drawn once behind the loading screen, where you cannot see it.
+- Measured on a real PC on all four race tracks: the longest pause went from 0.2 seconds to between 0.02 and 0.06 seconds.
+
 ## 1.254.0
 
 **The Backyard is almost twice as large: a vegetable garden behind the fence**

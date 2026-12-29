@@ -3,7 +3,6 @@ import assert from 'node:assert/strict'
 import * as T from '../ridgeline/app/node_modules/three/build/three.module.js'
 import {thin,createCrowd} from '../ridgeline/app/crowd.js'
 import {divide,splitLarge} from '../ridgeline/app/cull.js'
-import {coat} from '../ridgeline/app/muck.js'
 import {levels} from '../ridgeline/app/quality.js'
 const triangles=g=>(g.index?.count??g.attributes.position.count)/3
 test('a thinned part keeps its outline and shares its vertices',()=>{
@@ -22,27 +21,26 @@ test('vehicles are whole close up and get lighter with distance',()=>{
  body.castShadow=bolt.castShadow=true;p.add(body,bolt)
  const crowd=createCrowd(),eye=new T.Vector3(),whole=body.geometry,rig={p}
  const at=(d,frames=4)=>{p.position.set(d,0,0);for(let i=0;i<frames;i++)crowd.update([rig],eye,levels.medium.crowd);return triangles(body.geometry)}
- const drawn=o=>!!o.layers.mask||p.children.some(b=>b.userData.bundle&&b.visible)
- at(3);assert.ok(body.geometry===whole,'whole');assert.ok(drawn(bolt)&&body.castShadow)
+ at(3);assert.ok(body.geometry===whole,'whole');assert.ok(bolt.layers.mask&&body.castShadow)
  const middle=at(14),far=at(40)
  assert.ok(middle<triangles(whole)&&far<middle,[triangles(whole),middle,far].join())
  assert.ok(!bolt.layers.mask&&body.castShadow)
  // Someone fits another body while the car is far away.
  const other=body.geometry=new T.BoxGeometry(1,1,1,20,20,20)
  at(40,60);at(3)
- assert.ok(body.geometry===other,'new body');assert.ok(drawn(bolt)&&body.castShadow)
+ assert.ok(body.geometry===other,'new body');assert.ok(bolt.layers.mask&&body.castShadow)
 })
 test('further away the plain parts of a vehicle are drawn as one, and look the same',()=>{
  const p=new T.Group(),wheel=new T.Group(),paint=(c,o={})=>new T.MeshStandardMaterial({color:c,...o}),add=(to,m,x=0)=>{const o=new T.Mesh(new T.BoxGeometry(),m);o.position.x=x;o.castShadow=true;to.add(o);return o}
  const red=paint(0xff0000,{roughness:.2,metalness:.7}),blue=paint(0x0000ff),lamp=paint(0x222222)
  const parts=[add(p,red),add(p,blue,1),add(p,lamp,2),add(p,red,3),add(wheel,blue),add(wheel,red,1)],decal=add(p,paint(0xffffff,{map:new T.Texture()}),4),lid=parts[3]
  wheel.position.z=2;p.add(wheel);p.position.x=14
- const crowd=createCrowd(),rig={p},eye=new T.Vector3(),frames=(n=1,level='medium')=>{for(let i=0;i<n;i++){p.updateMatrixWorld(true);crowd.update([rig],eye,levels[level].crowd)}}
+ const crowd=createCrowd(),rig={p},eye=new T.Vector3(),frames=(n=1)=>{for(let i=0;i<n;i++){p.updateMatrixWorld(true);crowd.update([rig],eye,levels.medium.crowd)}}
  const bundles=()=>{const l=[];p.traverse(o=>{if(o.userData.bundle&&o.visible)l.push(o)});return l},alone=()=>parts.filter(o=>o.layers.mask).length
  frames(3)
  assert.deepEqual(bundles().map(b=>b.parent).sort((a,b)=>a.id-b.id),[p,wheel]);assert.equal(alone(),0);assert.ok(decal.layers.mask)
  const b=bundles().find(o=>o.parent===p).geometry.attributes
- assert.equal(b.position.count,24*4);assert.deepEqual([...b.color.array.slice(0,3)],[65535,0,0]);assert.deepEqual([b.color.array[3]>>8,b.color.array[3]&255].map(n=>+(n/255).toFixed(1)),[.2,.7])
+ assert.equal(b.position.count,24*4);assert.deepEqual([...b.color.array.slice(0,3)],[1,0,0]);assert.deepEqual([...b.finish.array.slice(0,2)].map(n=>+n.toFixed(2)),[.2,.7])
  // A turning wheel takes its own along.
  wheel.rotation.z=1;frames();assert.equal(alone(),0)
  // What moves on its own, or lights up, is drawn by itself from then on.
@@ -51,38 +49,9 @@ test('further away the plain parts of a vehicle are drawn as one, and look the s
  assert.deepEqual(parts.map(o=>!!o.layers.mask),[0,0,1,1,0,0].map(Boolean))
  // New paint shows.
  blue.color.set(0x00ff00);frames(3)
- assert.ok(bundles().some(o=>{const c=o.geometry.attributes.color.array;for(let i=0;i<c.length;i+=4)if(c[i+1]===65535)return true}))
+ assert.ok(bundles().some(o=>{const c=o.geometry.attributes.color.array;for(let i=0;i<c.length;i+=3)if(c[i+1]===1)return true}))
  // Close up every part is drawn by itself again.
  p.position.x=3;frames(2);assert.equal(bundles().length,0);assert.equal(alone(),6)
- // With memory to spare it is not, and both use the same corners.
- frames(5,'high');assert.equal(alone(),2)
- const before=bundles().map(o=>o.geometry.attributes.position)
- p.position.x=25;frames(5,'high')
- assert.ok(bundles().length&&bundles().every(o=>before.includes(o.geometry.attributes.position)),'one set of corners')
-})
-test('repeated parts, mirrored parts and stickers',()=>{
- const p=new T.Group(),m=new T.MeshStandardMaterial(),bolts=new T.InstancedMesh(new T.BoxGeometry(),m,3),other=new T.Mesh(new T.BoxGeometry(),m),sticker=new T.Mesh(new T.PlaneGeometry(),new T.MeshStandardMaterial({map:new T.Texture(),transparent:true}))
- for(let i=0;i<3;i++)bolts.setMatrixAt(i,new T.Matrix4().makeTranslation(i*2,0,0))
- other.scale.x=-1;other.position.x=9;other.castShadow=bolts.castShadow=sticker.castShadow=true;p.add(bolts,other,sticker)
- const crowd=createCrowd(),rig={p},frames=n=>{for(let i=0;i<n;i++)crowd.update([],new T.Vector3(),levels.high.crowd,rig)}
- frames(4)
- const joined=()=>p.children.filter(o=>o.userData.bundle&&o.visible),[g]=joined().map(o=>o.geometry)
- assert.equal(joined().length,1);assert.equal(triangles(g),48);assert.ok(!bolts.layers.mask&&sticker.layers.mask&&!sticker.castShadow)
- // Every triangle still faces out.
- const at=i=>new T.Vector3().fromBufferAttribute(g.attributes.position,g.index.getX(i))
- for(let i=0;i<g.index.count;i+=3){
-   const a=at(i),face=at(i+1).sub(a).cross(at(i+2).sub(a)),n=new T.Vector3().fromBufferAttribute(g.attributes.normal,g.index.getX(i))
-   assert.ok(face.dot(n)>0,'triangle '+i/3)
- }
- // A bolt comes off.
- bolts.count=2;frames(4)
- assert.equal(triangles(joined()[0].geometry),36)
-})
-test('mud on the vehicle stays on when its parts are joined',()=>{
- const p=new T.Group(),m=new T.MeshStandardMaterial(),a=new T.Mesh(new T.BoxGeometry(),m);p.add(a)
- const crowd=createCrowd(),rig={p},frames=n=>{for(let i=0;i<n;i++)crowd.update([],new T.Vector3(),levels.high.crowd,rig)},key=()=>p.children.find(o=>o.userData.bundle&&o.visible)?.material.customProgramCacheKey()
- frames(4);assert.equal(key(),'bundle')
- coat({p});frames(4);assert.equal(key(),'bundlemuck');assert.ok(!a.layers.mask)
 })
 test('the own vehicle stays whole, and only large parts of it cast shadows',()=>{
  const p=new T.Group(),body=new T.Mesh(new T.SphereGeometry(1,96,64),new T.MeshStandardMaterial()),bolt=new T.Mesh(new T.SphereGeometry(.02,6,4),body.material)

@@ -17,10 +17,10 @@ export const levels={
   ratio:1,pixels:1600*900,adaptive:.65,shadow:.5,post:false,simple:false,relief:0,particles:.7,range:32,texture:2048,ground:[24,60],
   crowd:{near:8,far:22,least:.008,cast:.4}},
  high:{name:'High',note:'For most desktops. Adds depth of field, glow and surface detail.',
-  ratio:1.6,pixels:3840*2160,adaptive:.625,shadow:1,post:true,simple:false,relief:1,particles:1,range:52,texture:4096,ground:[55,130],crowd:{near:15,far:45,least:.004,cast:.2,whole:true},
+  ratio:1.6,pixels:3840*2160,adaptive:.625,shadow:1,post:true,simple:false,relief:1,particles:1,range:52,texture:4096,ground:[55,130],crowd:{near:15,far:45,least:.004,cast:.2},
   taps:{occlusion:10,bokeh:20,shafts:14}},
  ultra:{name:'Ultra',note:'For powerful graphics cards. Highest resolution, widest shadows and longest views.',
-  ratio:2.5,supersample:1.5,pixels:3840*2160,adaptive:.625,shadow:4096,reach:true,post:true,simple:false,relief:2,particles:2,range:95,texture:8192,ground:[1e9,1e9],crowd:{near:34,far:90,least:.002,cast:.1,whole:true},
+  ratio:2.5,supersample:1.5,pixels:3840*2160,adaptive:.625,shadow:4096,reach:true,post:true,simple:false,relief:2,particles:2,range:95,texture:8192,ground:[1e9,1e9],crowd:{near:34,far:90,least:.002,cast:.1},
   taps:{occlusion:20,bokeh:44,shafts:28}}
 }
 // "laptop" was the only reduced setting before 1.30.0.

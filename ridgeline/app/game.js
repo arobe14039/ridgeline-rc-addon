@@ -974,11 +974,11 @@ async function travel(room,queue=[]){
    cover.progress(.85,'Loading textures')
    await upload(gl,scene,{pause:paintLoading,going,progress:part=>cover.progress(.85+.1*part)})
    if(!going())return
-   // Two frames of the whole course, still covered, and the simpler shapes of the vehicles. A hidden tab draws none.
+   // Two frames of the whole course, still covered. A hidden tab draws none.
    cover.progress(.96,'Ready to drive')
    trip.warm=true
    const limit=performance.now()+8000
-   while(going()&&(trip.frames<2||crowd.busy)&&!document.hidden&&!garage.openNow&&performance.now()<limit)await paintLoading()
+   while(going()&&trip.frames<2&&!document.hidden&&!garage.openNow&&performance.now()<limit)await paintLoading()
    if(!going())return
    if(racing.on)await rehearse(Object.keys(ITEMS).map(k=>boot.card('item-'+k)),paintLoading)
    if(!going())return
@@ -2593,7 +2593,7 @@ function frame(now){
    const round=v=>+v.toFixed(4)
    stats.trace.push([ticks,segment,gas,steering,+!!brake,airPitch,input.lift||0,x,sim.p.y,z,...cam.position.toArray(),...cam.quaternion.toArray()].map(round))
  }
- crowd.update(others.values(),cam.position,quality.crowd,car,arrival?120:3)
+ crowd.update(others.values(),cam.position,quality.crowd,car)
  simplifyFar(scene,cam.position,quality.ground)
  gl.info.reset()
  if(now-lastHud>=50||now<lastHud){hud();lastHud=now}

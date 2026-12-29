@@ -13,12 +13,9 @@ export function pickUp(kind){
  on=kind;muck.value=0;tint.value.setRGB(...kinds[kind])
 }
 export function coat(rig){
- // Joined parts (bundle.js) have materials of their own, with and without this.
- rig.p.traverse(o=>{if(o.isMesh&&!o.userData.bundle&&o.material?.isMeshStandardMaterial&&!o.material.transparent)soil(o.material)})
-}
-export const soiled=m=>coated.has(m)
-export function soil(m){
-   if(coated.has(m))return
+ rig.p.traverse(o=>{
+   const m=o.material
+   if(!o.isMesh||!m?.isMeshStandardMaterial||m.transparent||coated.has(m))return
    coated.add(m)
    const before=m.onBeforeCompile,key=m.customProgramCacheKey()
    m.onBeforeCompile=(s,gl)=>{
@@ -38,4 +35,5 @@ export function soil(m){
    }
    m.customProgramCacheKey=()=>key+'muck'
    m.needsUpdate=true
+ })
 }
