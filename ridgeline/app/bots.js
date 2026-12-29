@@ -80,7 +80,7 @@ export function createField({course,laps,bots,level=0}){
  function put(car,{x,z,y,a}){
    car.sim.reset(x,z,a)
    if(y!==undefined)car.sim.p.y=y
-   car.kart.clear();car.bend=0;car.keen=car.flight=false;car.sore=null;car.side=0
+   car.kart.clear();car.bend=0;car.keen=car.flight=false;car.mull=0;car.sore=null;car.side=0
    car.stunts.reset();car.tracker.lost=true;car.last=null
  }
  function cross(car){
@@ -221,7 +221,9 @@ export function createField({course,laps,bots,level=0}){
    }
    // One decision for each bend.
    if(abs(soon)<.025)car.bend=0
-   else if(way!==car.bend&&abs(soon)>.036){car.bend=way;car.keen=roll(car)<style.slide}
+   else if(way!==car.bend&&abs(soon)>.036){car.bend=way;car.keen=roll(car)<style.slide;car.mull=0}
+   // A bend that goes on and on, such as a spiral, gets a second thought. Easy drivers do not bother.
+   else if(level&&!car.keen&&way===car.bend&&abs(soon)>.036&&(car.mull+=STEP)>1.2){car.mull=0;car.keen=roll(car)<style.slide}
    if(car.bend&&car.keen&&arc*way>.028&&pace>top*.45)return {...c,gas:1,slide:true,steering:way*max(.3,abs(c.steering))}
    // A long straight: wind up for a leap, and let go in time for the next bend.
    const open=far=>{for(let d=2;d<far;d+=5)if(abs(bendOf(car,d,d+5))>.022)return false;return abs(c.steering)<.3&&c.gas>.5}
