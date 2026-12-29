@@ -1,5 +1,9 @@
 # Changelog
 
+## 9.9.9
+
+- Kitchen Grand Prix: the rubber duck in the sink no longer swims back upside down. It also sits properly in its ring of foam.
+
 ## 1.255.0
 
 **Toybox Grand Prix: floors with real depth.**
