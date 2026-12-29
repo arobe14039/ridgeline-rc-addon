@@ -1531,7 +1531,7 @@ function drivePane(pane){
  const starts=startPoints()
  if(starts.length)section(things,'Go to a start point',starts)
  // One start for every test of the Physics Lab.
- if(course===3&&!winged()&&!trials.active)section(things,'Physics Lab',labTests.filter(s=>s.id!=='runway').map(({name,start:{x,z,yaw}})=>button(name,act(()=>{const start=freeSpot({x,z,a:yaw});teleport(start);safe.push(start)}))),'rows').id='physicsLab'
+ if(course===3&&!winged()&&!trials.active)section(things,'Physics Lab',labTests.filter(s=>s.id!=='runway').map(({name,start:{x,z,yaw}})=>button(name,act(()=>{const start=freeSpot({x,z,a:yaw});teleport(start);safe.push(start)})))).id='physicsLab'
 }
 function vehiclePane(pane){
  const [mine,all]=columns(pane),[name,,about]=fleetNotes[selection],own=document.createElement('div'),words=document.createElement('div'),title=document.createElement('strong'),line=document.createElement('p'),tools=document.createElement('div')

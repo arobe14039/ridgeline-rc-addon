@@ -154,7 +154,7 @@ export function physicsLab({scene,mat,paint,rand,add,shade,strip,tape,yellow,ply
      }
    }
    if(tag){
-     const [d,w]=tag,h=s.top(d);if(h>1)plate(id,onSide(s),d,max(w/4+.36,min(h-t-rail-.6-w/4,tag[2]??2.6)),w,s.right)
+     const [d,w]=tag,h=s.top(d);if(h>1)plate(id,onSide(s),d,max(w/4+.36,min(h-t-rail-(tag[2]?.08:.6)-w/4,tag[2]??2.6)),w,s.right)
    }
  }
  // An arrow head on a deck, its point at `s`.
@@ -172,11 +172,11 @@ export function physicsLab({scene,mat,paint,rand,add,shade,strip,tape,yellow,ply
    const col=j=>rows.map(r=>r[j]),lines=[[col(0),col(1)],[col(n-1),col(n-2)],[rows[0],rows[1]],[rows.at(-1),rows.at(-2)]]
    for(const [k,[line,inner]] of lines.entries()){
      const a=side(line,inner);if(a.high<.02)continue
-     // Where the name goes: under the highest place of a side.
+     // Where the name goes: under the highest place of a side. Beside a side slope it stands high, above the lower neighbor.
      let best=0;for(let i=1;i<40;i++)if(a.top(i/40*a.long)>a.top(best)+1e-4)best=i/40*a.long
      const w=min(3.4,a.high*1.1,a.long*.5);let d=best
      if(k<2){if(group==='grades')d=best+4;else if(group==='drops')d=best+5;else if(group==='jumps')d=a.long-w/2-.45;else if(group==='sides')d=a.long/2}else d=a.long/2
-     skirt(a,color,s.id==='bend'||s.id==='quarter'||group==='sides'||k<2||a.high>.9?s.station:null,s.id!=='whoops'&&w>.5?[min(d,a.long-w/2-.1),group==='sides'?2:w,group==='sides'?99:undefined]:null)
+     skirt(a,color,s.id==='bend'||s.id==='quarter'||group==='sides'||k<2||a.high>.9?s.station:null,s.id!=='whoops'&&w>.5?[min(d,a.long-w/2-.1),group==='sides'?1.4:w,group==='sides'?99:undefined]:null)
    }
    // Tape along both edges and over the folds.
    const b=W>4?.42:.2,g=W>4?.06:.04

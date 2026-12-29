@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.268.0
+
+**The Physics Lab, a hall for testing every vehicle on the Proving Ground**
+
+- South of the cutting mat, through a gap in the barrier, lies a new hall with 39 test stations: a long flat field for speed, braking and steering, wet and icy floors, climbs and side slopes from 15 to 45 degrees, kickers, drops, ledges, rods and whoops, a banked turn, a quarter pipe, walls and posts to hit, a low ceiling, and loose things to push.
+- **Physics Lab** in the game menu takes you to the start of any station. The map shows them too.
+- The whole hall comes from one plain list of shapes and grip values, so that the Unreal version can be built from the same numbers and compared.
+
 ## 1.267.0
 
 **The Red Bull RB22, the fastest car in the game**
