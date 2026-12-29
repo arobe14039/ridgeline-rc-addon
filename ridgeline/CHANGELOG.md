@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.255.1
+
+- Repairs an automatic check of the game's lobbies. Nothing changes while you play.
+
 ## 1.255.0
 
 **Toybox Grand Prix: floors with real depth.**
