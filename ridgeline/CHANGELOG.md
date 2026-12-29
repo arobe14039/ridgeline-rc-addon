@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.265.0
+
+- Checkpoints are calmer: the arch, the banner and the lights are gone. In time trials and offroad trials alike, the next checkpoint is a pair of green flags with a thin green line between them on the ground.
+- The round arrow only shows when the next checkpoint is out of sight. Resets still go back to the last checkpoint.
+
 ## 1.264.1
 
 **The start stays clear**
