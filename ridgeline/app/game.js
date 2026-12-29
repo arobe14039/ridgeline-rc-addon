@@ -1748,7 +1748,8 @@ for(let j=0;j<cells;j++){
    else if(springGap(u,v)<.3||prismGap(u,v)<.2)image.data.set([64,158,156],ink)
  }else{
    let rgb
-   if(u>dinnerTable.x0)rgb=offTable(u,v)?null:tableChart(u,v)
+   if(byCourse[1].on(u,v))rgb=[214,158,98]
+   else if(u>dinnerTable.x0)rgb=offTable(u,v)?null:tableChart(u,v)
    else if(v<worktopEnd)rgb=offroadChart(u,v)
    else if(abs(raceLine(u,v))<4.8)rgb=[216,136,58]
    else if(abs(u)<24&&abs(v-32)<5)rgb=[48,86,107]

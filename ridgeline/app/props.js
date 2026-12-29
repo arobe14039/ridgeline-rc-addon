@@ -11,7 +11,7 @@ import {hall,doorway,loose as gameToys,posts as gamePosts,crowd as onlookers} fr
 import {noseOf,tailOf} from './tuning.js'
 import {anchors} from './shared.js'
 import {cupPath,jars,cookies,dominoes,sugar,SUGAR} from './tabletop.js'
-import {tourPath,tourGap,tableHeight,tablePosts,pizza,beside as tourSide} from './pizzeria.js'
+import {mound,sheetNear,tourPath,tourGap,tableHeight,tablePosts,pizza,beside as tourSide} from './pizzeria.js'
 import {runways,RUNWAY} from './rings.js'
 import {byCourse,beside as offTrial} from './stages.js'
 import {postShape} from './stagekit.js'
@@ -71,7 +71,7 @@ const kitchen=[
 // Along the Pizza Run: cones and flags as on the Cup, menu cards at the tight bends
 // and what rolled off the plates. Last, as all numbers before them must stay.
 function dinnerThings(){
- const list=[],free=(x,z,r)=>x>62&&x<158&&z>-30&&z<97&&tourGap(x,z)>8.2+r&&tableHeight(x,z)<.01&&tablePosts.every(o=>o.y0>1||hypot(o.x-x,o.z-z)>o.r+r+.25)&&list.every(o=>hypot(o.x-x,o.z-z)>r+(o.kind==='placard'?1.8:.75))
+ const list=[],free=(x,z,r)=>x>62&&x<158&&!sheetNear(x,z,r+1.2)&&z>-30&&z<97&&tourGap(x,z)>8.2+r&&tableHeight(x,z)<.01&&tablePosts.every(o=>o.y0>1||hypot(o.x-x,o.z-z)>o.r+r+.25)&&list.every(o=>hypot(o.x-x,o.z-z)>r+(o.kind==='placard'?1.8:.75))
  for(const [at,side,heading,caption] of [[60,-1,'ROLLING PINS','RHYTHM'],[205,-1,'LASAGNE','DOUBLE'],[272,-1,'GRATER','LIGHTS ON'],[436,-1,'PIZZA RUN','LAST BEND']]){
    const {x,z,turn}=tourSide(at,side*10);if(free(x,z,1.7))list.push(placard([x,z,heading,caption,turn]))
  }
@@ -87,7 +87,7 @@ function dinnerThings(){
  strew('rigatoni',34,1.3,rigatone)
  strew('olive',26,.6,round('olive',.54,.04));strew('cherry',18,.8,round('cherry',.7,.05))
  // At the north end, between the trials.
- const north=(x,z,r)=>offTrial(1,x,z)>r+1.4&&tablePosts.every(o=>o.y0>1||hypot(o.x-x,o.z-z)>o.r+r+.25)&&list.every(o=>hypot(o.x-x,o.z-z)>r+1)
+ const north=(x,z,r)=>offTrial(1,x,z)>r+1.4&&hypot(x-mound.x,z-mound.z)>mound.reach*mound.k+r&&!sheetNear(x,z,r+1.2)&&tablePosts.every(o=>o.y0>1||hypot(o.x-x,o.z-z)>o.r+r+.25)&&list.every(o=>hypot(o.x-x,o.z-z)>r+1)
  for(const [kind,n,size,make] of [['rigatoni',16,1.3,rigatone],['cherry',9,.8,round('cherry',.7,.05)],['olive',8,.6,round('olive',.54,.04)]])for(let k=0,m=0;m<n&&k<4000;k++){const x=63+rand()*94,z=-112+rand()*80;if(north(x,z,size)){list.push(make(x,z,m));m++}}
  return list
 }

@@ -4,7 +4,7 @@ import {kitchenSolids} from './kitchensolids.js'
 import {offroadHeight,offroadGrip,offroadCovers,offroadPlaces,offroadRegion,south,north} from './offroad.js'
 import {noseOf,tailOf} from './tuning.js'
 import {byCourse} from './stages.js'
-import {table,onTable,tableHeight,tableCovers,tableSlabs,tableGrip,dinnerPlaces,dinnerRegion} from './pizzeria.js'
+import {inFlour,table,onTable,tableHeight,tableCovers,tableSlabs,tableGrip,dinnerPlaces,dinnerRegion} from './pizzeria.js'
 
 // All measurements are in the same game units as the original 40 x 33 board.
 export const tableWidth=120,tableDepth=99-north,tableCenter=(99+north)/2
@@ -55,8 +55,8 @@ export const windmills=[[12,-73.6],[29,-73.6],[-21,-112],[52,-112],[-56,-58],[56
 export const bubbleSheets=[{x:.6,z:6.5,w:8,d:5.6,a:.06},{x:50.4,z:14,w:7,d:5.6,a:-.32}]
 // Cereal spilled beside its boxes: [x, z, radius, pieces].
 export const spills=[[-14,-24,2.7,120],[-13,-43.8,2.6,110]]
-// Where wheels turn up flour: the hills, but not their bare corner.
-export const flourAt=(x,z)=>x> -54.7&&x< -23.3&&z> -46.7&&z< -3.3
+// Where wheels turn up flour: the hills, but not their bare corner, and the heap on the table.
+export const flourAt=(x,z)=>x> -54.7&&x< -23.3&&z> -46.7&&z< -3.3||inFlour(x,z)
 // A flour scoop left in the hills: its nose and the end of its handle.
 export const scoop={nose:[-47,-11.6],end:[-55.4,-5.2]}
 // The toaster between the flour and the potatoes. Its long side runs along z.
