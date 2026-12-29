@@ -1,3 +1,19 @@
+# Red Bull RB22 · 1.264.0
+
+Stock builds, level ground, free roam gears. Simulated speeds and units. The rally lap is the best one of the same simple driver.
+
+| Vehicle | Top speed | Time to 15 | Pull in a bend at 12 | At 20 | Rally lap |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Red Bull RB22 | 30.4 | 0.86 s | 2.6 g | 3.2 g | 20.5 s |
+| Apex 27 | 17.4 | 1.84 s | 1.7 g | 1.9 g | 25.6 s |
+| Subaru | 17.4 | 1.63 s | 2.1 g | 2.4 g | 25.4 s |
+| Skitter 8 | 16.5 | 1.68 s | 2.1 g | 2.0 g | 24.8 s |
+| Tall Order | 22.5 | 1.43 s | 1.7 g | 2.4 g | 26.2 s |
+
+`formula` in `models.js` lets the wings work in the air too, outside races (`physics.js`): they pull the car back down over a crest and keep it level, its nose along its path. Without that it rolled over on the rally crests above 25 units a second. Tilting it by hand still works. `roamTune` gives it a higher limit than the wildest truck, so it stays the fastest with every motor.
+
+In races `raceTune` takes it down to the speed and grip of the other cars, and `EVEN` in `kart.js` brings its lap times level. No other vehicle drives differently, so `RULES` was not raised.
+
 # Landings and the climb to top speed · 1.190.0
 
 A 7 unit drop at 14 units a second, level ground. Time in the air again after touching down, before and now.

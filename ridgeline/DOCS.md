@@ -62,7 +62,7 @@ These rooms do not appear in the lobby list. To let anyone find your race, pick 
 
 | Cup | Tracks | Vehicles |
 |---|---|---|
-| Race Circuit | Kitchen Grand Prix, Backyard Supercross, Red Rock Canyon Run and Toybox Grand Prix with 3 laps each | Every car and truck: Gymkhana Subaru, Apex 27, MG Midget, KDX200, Skitter 8, Clay Comet 14, Jeep CJ-7, Jeep Wrangler, Chevrolet K10, Sportsman 570, Tall Order, Cragjack 4, Dust Baron 52 |
+| Race Circuit | Kitchen Grand Prix, Backyard Supercross, Red Rock Canyon Run and Toybox Grand Prix with 3 laps each | Every car and truck: Gymkhana Subaru, Apex 27, MG Midget, KDX200, Skitter 8, Clay Comet 14, Red Bull RB22, Jeep CJ-7, Jeep Wrangler, Chevrolet K10, Sportsman 570, Tall Order, Cragjack 4, Dust Baron 52 |
 | Flight Cup | Countertop, Backyard, Canyon, Training and Bedroom Rings with 3 laps each | Swift A1, Balsa Biplane, Paper Plane |
 
 In a race the trucks are geared up to the pace of the race cars, so pick whichever you like. Free roam and trials keep their own speeds. The host picks the cup. Choose a vehicle and it drives onto a turntable, ready to be built. There are four reels side by side: **Color**, **Wheels**, **Rear** and **Front**. Each spins up and down without end. Whatever stops in the frame is fitted to the car at once.
@@ -348,6 +348,12 @@ Choose **Gymkhana Subaru STI** in the game menu. It copies Travis Pastrana's 202
 
 It is made for the Red Rock Rally. It grips dirt better than the Apex and the Midget, turns harder at speed and settles quickly after a crest. Hold the throttle out of bends, and turn while tapping the brake to slide. Time trials and laps work on every course. Crawls are for the trucks.
 
+## Red Bull RB22
+
+Choose **Red Bull RB22** in the game menu. It copies the 2026 Formula 1 car with number 6 at 1:10: 3400 mm between the axles and 1900 mm wide on the real car, with its halo, open wheels on wishbones, front and rear wing, floor, diffuser and the full livery. The RC antenna and the driver are the only additions.
+
+It is the fastest car in the game: about 75% faster than the Apex 27 in free roam and time trials, and quicker than any truck. Its wings press it down, so it grips harder the faster it goes, and they keep it level over crests. Ease off well before a tight bend. In races it comes down to the pace of the others, so every car can still win. Its belly is low, so offroad trials are for the trucks.
+
 ## Ridgeline originals
 
 [View the five originals](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/originals.jpg)
@@ -541,7 +547,7 @@ Orange dots on both maps mark where trials start.
 
 Select a ground vehicle in the game menu, then open **Garage** with the toolbar, E or Xbox RB. It works like the build screen before a race, with five reels:
 
-- **Color**: nine paints. The Gymkhana Subaru keeps its livery, so it has no color reel.
+- **Color**: nine paints. The Gymkhana Subaru and the Red Bull RB22 keep their livery, so they have no color reel.
 - **Wheels**: the race wheels, and here they also drive differently. Some grip more, others roll faster and slide more. Sand paddles stand taller.
 - **Body**: complete kits, shown on your vehicle. They are looks only, except that **Rescue** on a truck adds weight and pulls harder with the winch (68 instead of 46 N) and on tows.
 - **Motor**: Factory, Torque, Brushless, Modified and Insane. Insane reaches 2.6 times the factory speed in the trucks and the Sportsman, and 1.9 times in the cars and the KDX200. Race laps and ring runs with Modified or Insane are timed but not saved, so best times stay fair. Offroad trials save your time with any motor.

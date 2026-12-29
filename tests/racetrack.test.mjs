@@ -75,7 +75,7 @@ test('whatever steers down the middle goes round the toaster',()=>{
 
 test('every car jumps off the board into the sink and lands on the road, slow or boosted',()=>{
  const [from,lip]=kitchen.ramps[0],side=2
- for(const [id,pace] of [['apex-27',12],['apex-27',24],['gymkhana-sti',18],['kdx200-1987',16],['skitter-8',19],['clay-comet',18],['tall-order',12],['cragjack',12],['dust-baron',12]]){
+ for(const [id,pace] of [['apex-27',12],['apex-27',24],['gymkhana-sti',18],['kdx200-1987',16],['skitter-8',19],['clay-comet',18],['red-bull-rb22',20],['tall-order',12],['cragjack',12],['dust-baron',12]]){
    const vehicle=vehicles.find(v=>v.id===id),car=new (driverOf(vehicle))(height,raceTune(tune(vehicle,[]))),spot=beside(from-6,side),kart=createKart()
    kart.set(COURSE,true);car.reset(spot.x,spot.z,spot.turn);car.v.set(-sin(spot.turn)*pace,0,-cos(spot.turn)*pace)
    let air=0,most=0,top=0

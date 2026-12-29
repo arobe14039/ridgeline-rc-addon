@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.264.0
+
+**The Red Bull RB22, the fastest car in the game**
+
+- The 2026 Red Bull Formula 1 car with number 6, built from photos: halo, open wheels on wishbones, front and rear wing, floor, diffuser, and the livery with its bulls and sponsors. The RC antenna and the driver are the only additions.
+- In free roam and time trials it is about 75 percent faster than the Apex 27, and faster than any truck. No other motor or part takes that away.
+- Its wings press it down, so it grips harder the faster it goes. They also keep it level over crests.
+- It joins the Race Circuit. There it runs at the pace of the others, so every car can still win and saved times stay fair.
+- Race parts for wheels, rear and front fit it. The livery replaces the color reel in free roam.
+
 ## 1.263.0
 
 **Kitchen: drive over the flour and the pasta machine.**

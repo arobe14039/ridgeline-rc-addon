@@ -84,7 +84,7 @@ import {createTouchWheel,createPedals} from './touch.js'
 import {createMenu,createSteps,mark,button,choice,columns,section,setChoice,turning} from './menu.js'
 import {assign,form,legend,keyLegend,press as pressOn,pressShortcut,paper as legal,symbols,typing} from './pad.js'
 import {lengthText,speedText,speedUnit,toggleSpeedUnit,onSpeedUnit} from './units.js'
-const HELI=2,BIPLANE=10,PAPER=12,MIDGET=6,SUBARU=7,SPORTSMAN=8,KDX=9,TALL=13,SKITTER=14,COMET=15,CRAG=16,BARON=17
+const HELI=2,BIPLANE=10,PAPER=12,MIDGET=6,SUBARU=7,SPORTSMAN=8,KDX=9,TALL=13,SKITTER=14,COMET=15,CRAG=16,BARON=17,FORMULA=18
 // Low road cars: high range, handbrake drifts and the race circuits.
 const sporty=()=>!!fleet[selection].road
 const winged=()=>fleet[selection].body==='plane'
@@ -683,7 +683,7 @@ function remember(){
   if(safe.length>64)safe.shift()
  }
 }
-const rigNames={'summit-01':'Summit 01','cj5-1976':'Jeep CJ-7','apex-27':'Apex 27','scx30-k10':'Chevrolet K10','swift-a1':'Swift A1','balsa-biplane':'Balsa Biplane','paper-plane':'Paper Plane','scx30-rubicon':'Jeep Wrangler','mg-midget-1972':'MG Midget','gymkhana-sti':'Gymkhana Subaru','sportsman-570':'Sportsman 570','kdx200-1987':'Kawasaki KDX200','tall-order':'Tall Order','skitter-8':'Skitter 8','clay-comet':'Clay Comet 14','cragjack':'Cragjack 4','dust-baron':'Dust Baron 52'}
+const rigNames={'summit-01':'Summit 01','cj5-1976':'Jeep CJ-7','apex-27':'Apex 27','scx30-k10':'Chevrolet K10','swift-a1':'Swift A1','balsa-biplane':'Balsa Biplane','paper-plane':'Paper Plane','scx30-rubicon':'Jeep Wrangler','mg-midget-1972':'MG Midget','gymkhana-sti':'Gymkhana Subaru','sportsman-570':'Sportsman 570','kdx200-1987':'Kawasaki KDX200','tall-order':'Tall Order','skitter-8':'Skitter 8','clay-comet':'Clay Comet 14','cragjack':'Cragjack 4','dust-baron':'Dust Baron 52','red-bull-rb22':'Red Bull RB22'}
 const builder=createBuilder({gl,sound})
 const garage=createGarage(builder,rigNames,settings=>{
  const slot=stable()?{x,z,a,y:sim.p.y}:safe.at(-1)
@@ -1330,9 +1330,10 @@ const fleetNotes=[
  ['Skitter 8','Skitter 8 · race buggy','Light, quick and planted. Loves jumps and rough ground.'],
  ['Clay Comet 14','Clay Comet 14 · winged sprint car','Full throttle and some steering swing the tail out. Steer it with the pedal.'],
  ['Cragjack 4','Cragjack 4 · rock bouncer','Steers with all four wheels and climbs what stops the others.'],
- ['Dust Baron 52','Dust Baron 52 · desert race truck','Long, soft suspension. Floats over ruts and slides wide out of corners.']
+ ['Dust Baron 52','Dust Baron 52 · desert race truck','Long, soft suspension. Floats over ruts and slides wide out of corners.'],
+ ['Red Bull RB22','2026 Red Bull RB22 · Formula 1 car','The fastest car in the game. The faster it goes, the harder it grips.']
 ]
-const fleetGroups=[['Dirt and big air',[13,14,17,16,15]],['Trails and rocks',[1,11,4,8,9]],['Racing',[7,3,6]],['In the air',[5,10,12,2]]]
+const fleetGroups=[['Dirt and big air',[13,14,17,16,15]],['Trails and rocks',[1,11,4,8,9]],['Racing',[18,7,3,6]],['In the air',[5,10,12,2]]]
 // Player two on a shared keyboard, and what that leaves player one.
 function guestControls(){
  const always=[['Recover','Backspace'],['Camera','.']]
@@ -1370,6 +1371,7 @@ const ways={
  [TALL]:()=>'From a stop, full throttle pops the nose up. Pull back to ride on two wheels ('+back()+') and push forward to drop it. In the air, the same move flips it quickly.',
  [SKITTER]:()=>'Hit the jumps flat out and level it in the air: '+back()+' raises the nose. To slide, hold the drift button a little longer than in other cars.',
  [COMET]:()=>'More than half steering at full throttle swings the tail out by itself. Ease off the throttle and it grips again. The wing presses it down the faster you go.',
+ [FORMULA]:()=>'The wings press it down, so it grips harder the faster you go. Ease off well before a tight bend, turn in, and get back on the throttle early.',
  [CRAG]:()=>'All four wheels steer, most at full lock, so it turns on the spot at low speed. For rocks and hills, shift to 4L and keep a steady throttle.',
  [BARON]:()=>'Let the suspension work: keep the throttle on over ruts and rollers. Hold full throttle and full steering and it slides by itself. Ease off and it grips again.'
 }
@@ -2503,7 +2505,7 @@ function frame(now){
  if(selection===SUBARU)dist=[5.4,8.1,4][view]*max(1,.83/cam.aspect)
  if(selection===SPORTSMAN)dist=[4.7,7.5,3.6][view]*max(1,.83/cam.aspect)
  if(selection===KDX)dist=[4,7,3][view]*max(1,.83/cam.aspect)
- const far={[TALL]:[6.4,9.2,4.9],[SKITTER]:[4.4,7.4,3.3],[COMET]:[5,8,3.8],[CRAG]:[5.4,8.2,4.1],[BARON]:[6.2,9,4.7]}[selection]
+ const far={[TALL]:[6.4,9.2,4.9],[SKITTER]:[4.4,7.4,3.3],[COMET]:[5,8,3.8],[CRAG]:[5.4,8.2,4.1],[BARON]:[6.2,9,4.7],[FORMULA]:[5.2,8.2,3.9]}[selection]
  if(far)dist=far[view]*max(1,.83/cam.aspect)
  const close=selection===1&&view===2
  const wide=race?max(things.rush(),racing.pushed?1:0):0

@@ -202,7 +202,7 @@ export const baron=design({
 // The 2026 Red Bull RB22 as a 1:10 car. `downforce` presses it down with speed, so it
 // takes fast bends flat out. The shell leaves out the wings, the mirrors and the halo.
 export const rb22=design({
- id:'red-bull-rb22',formula:true,downforce:.012,tuned:{mass:1.45,high:1.75,low:1,thrust:1.9,grip:.5,rate:1.2,lock:1.25,damping:1.1},
+ id:'red-bull-rb22',formula:true,downforce:.012,tuned:{mass:1.45,high:1.75,loss:2,low:1,thrust:1.9,grip:.5,rate:1.2,lock:1.25,damping:1.1},
  body:'formula',road:true,unit:.00575,color:0x14309a,massDrop:.09,
  wheelbase:340,track:162,rearTrack:152.5,radius:35.4,width:33,ride:.1,sag:.035,up:.065,long:266,roof:98,inertia:[.6,.7,.2],
  shell:[[16,22,-60,6],[46,22,-20,6],[46,22,40,6],[24,24,120,6],[8,30,-262,6],[12,42,-190,7],[56,42,0,9],[24,58,-60,7],[0,88,20,6],[16,38,160,7],[50,80,222,7],[0,42,222,6]]

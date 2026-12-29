@@ -366,7 +366,7 @@ function drum(m,shape){
 let kit
 function build(){
  if(kit)return kit
- const f=finishes(),m={...f,carbon:mat(0x121317,.12,.5,{side:T.DoubleSide}),halo:mat(0x17181c,.4,.36),neon:mat(0xd4ec1e,.02,.42),slick:mat(0x1a1a1c,0,.7),blueEdge:mat(0x1c44d4,.2,.4),band:mat(0x1d49cf,.1,.45),well:mat(0x070809,0,.9,{side:T.DoubleSide}),titan:mat(0x8e857c,.9,.34,{side:T.DoubleSide})},body=new T.Group(),wing=new T.Group()
+ const f=finishes(),m={...f,carbon:mat(0x101115,.05,.82,{side:T.DoubleSide,envMapIntensity:.4}),halo:mat(0x17181c,.4,.36),neon:mat(0xd4ec1e,.02,.42),slick:mat(0x1a1a1c,0,.7),blueEdge:mat(0x1c44d4,.2,.4),band:mat(0x1d49cf,.1,.45),well:mat(0x070809,0,.9,{side:T.DoubleSide}),titan:mat(0x8e857c,.9,.34,{side:T.DoubleSide})},body=new T.Group(),wing=new T.Group()
  bodywork(body,m);under(body,m);front(body,m);rearWing(wing,m)
  driver(body,[0,30,-14],.53,{suit:0x101a44,second:0xf0ede2,helmet:0x14246e,stripe:0xfdb515,wheel:[0,41,-44]})
  bake(body);bake(wing)

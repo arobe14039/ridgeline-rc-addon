@@ -118,6 +118,8 @@ export const isTruck=model=>!model.road&&!['atv','plane','heli'].includes(model.
 export function roamTune(model){
  if(['plane','heli'].includes(model.body))return model
  const {high}=model.drive,ease={...model.drive,ease:EASE}
+ // The Red Bull is the fastest of all, whatever the others carry.
+ if(model.formula)ease.high=Math.min(FASTEST*1.1,high)
  if(!isTruck(model))return Object.freeze({...model,drive:ease})
  return Object.freeze({...model,quick:true,drive:{...ease,reverse:high,high:Math.max(high,Math.min(FASTEST,high*2))}})
 }
