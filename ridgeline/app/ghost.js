@@ -2,6 +2,7 @@
 import * as T from './node_modules/three/build/three.module.js'
 import {events,Lap,Watch,restart,FAULT,medalOf,goalOf,paceOf,loadBest,saveBest,outdated,ghostAt,clock,gap,RATE} from './trials.js'
 import {createGates} from './gates.js'
+import {createCheckpoints} from './checkpoints.js'
 import {byCourse} from './stages.js'
 import {counts} from './tuning.js'
 import {createHoops} from './airfield.js'
@@ -37,7 +38,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause}){
  const hud=$('trial'),label=$('mode'),free=label.textContent
  const position=new T.Vector3(),rotation=new T.Quaternion(),forward=new T.Vector3()
  // Rigs are kept per event and vehicle, so a retry is instant.
- const rigs=new Map(),gates=createGates(),hoops=createHoops()
+ const rigs=new Map(),gates=createGates(),signs=createCheckpoints(),hoops=createHoops()
  let rings=null,flown=1,rush=null
  let lap=null,event=null,best=null,watch=null,flash=0,boardTime=0
  // Free roam: the quickest run of each event on this course, on repeat.
@@ -55,8 +56,13 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause}){
  function idle(){
    if(lap.done)say(offer?'':'Retry to go again')
    else if(!lap.running)say(event.ring?'Take off to start':event.offroad?'Drive through the flags to start':'Cross the line to start')
-   else if(lap.missed)say(event.ring?'Missed a ring. Follow the arrow back':event.offroad?'Missed a checkpoint. Go back for it':'Missed a checkpoint. Go back or retry','bad')
+   else if(lap.missed)say((event.ring?'Missed a ring. ':'Missed a checkpoint. ')+resetKey()+' to go back to the last one','bad')
    else say('')
+ }
+ // The button that returns to the last checkpoint, for this seat's controls.
+ function resetKey(){
+   const {classList}=document.body
+   return classList.contains('controller')?'Press B':classList.contains('touch')?'Tap the round arrow':'Press '+(parent!==window&&storage?'Backspace':'R')
  }
  let vehicleId=''
  // Under the medal: whether the time was kept, and where.
@@ -71,6 +77,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause}){
    const goal=event.offroad&&!lap.running&&!lap.done&&goalOf(event,best)
    if(goal)parts.push(goal[0].toUpperCase()+' '+Math.floor(goal[1]/60)+':'+String(goal[1]%60).padStart(2,'0'))
    if(event.offroad&&(lap.running||lap.done))parts.push((lap.running?lap.next-1+'/'+(event.gates.length-1)+' · ':'')+faultsOf(lap.faults).toUpperCase())
+   if(!event.offroad&&lap.running)parts.push(Math.min(lap.next-1,event.gates.length-1)+'/'+(event.gates.length-1))
    $('trialBest').textContent=parts.join(' · ')
  }
  const goalText=goal=>goal?goal[0]+' is '+Math.floor(goal[1]/60)+':'+String(goal[1]%60).padStart(2,'0')+(goal[0]==='Platinum'?' without a fault':''):'Nothing left to win here'
@@ -127,7 +134,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause}){
  function exit(){
    if(!lap)return
    lap=event=rush=watch=offer=null;$('trialMedal').hidden=true
-   gates.rest()
+   gates.rest();signs.hide()
    removeGhost(OWN)
    hud.hidden=true;occupy(false)
    label.textContent=free
@@ -159,7 +166,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause}){
    if(applause){applause.clear();scene.add(applause.object)}
    const here=events.filter(e=>e.course===course)
    rings=here.find(e=>e.ring);hoops.show(scene,null)
-   gates.roam(racing?[]:here.filter(e=>e.offroad),scene,ground)
+   signs.show(scene,ground);gates.roam(racing?[]:here.filter(e=>e.offroad),scene,ground)
    line.removeFromParent()
    // Playroom already has a painted start line.
    if(course<2||course===4){
@@ -184,13 +191,20 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause}){
    lap.jump();rush?.clear()
  }
  // Where the last checkpoint puts a driver back, or null outside a trial run.
- // Taking it costs a fault. The boards on pivots go back to where they rest.
+ // In an offroad trial it costs a fault, on a lap only the time it takes. The boards
+ // on pivots go back to where they rest.
  function respawn(why='reset'){
-   if(!watch||!lap.running)return null
-   const i=lap.next-1,spot=restart(event,i)
-   lap.fault();applause?.fault();watch.from(i);lap.missed=false
-   byCourse[event.course].reset(event.id,event.gates[i].at)
-   say(FAULTS[why]+' · +'+FAULT+' s','bad',2.5);record()
+   // Planes fly on from their last ring: resume() in rings.js.
+   if(!lap||event.ring||lap.done)return null
+   if(!lap.running)return event.start
+   const i=lap.next-1,spot=restart(event,i,lap.level)
+   lap.missed=false
+   if(watch){
+     lap.fault();applause?.fault();watch.from(i)
+     byCourse[event.course].reset(event.id,event.gates[i].at)
+     say(FAULTS[why]+' · +'+FAULT+' s','bad',2.5)
+   }else say(i?'Back to checkpoint '+i:'Back to the start line','bad',2.5)
+   record()
    return {...spot,y:spot.y+.8}
  }
  // Returns where to put the driver after a fault.
@@ -207,10 +221,11 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause}){
      return
    }
    const news=lap.step(sim)
+   if(news&&news!=='missed')lap.passed=true
    if(news==='start'){watch?.from(0);record();say('');board()}
    else if(news==='missed')idle()
    else if(news==='split'){
-     if(watch)record()
+     record()
      const i=lap.splits.length-1
      applause?.split(event.gates[i+1],i/event.gates.length)
      // Until you have a time of your own, the record is the one to chase.
@@ -305,6 +320,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause}){
      if(flash>0&&(flash-=elapsed)<=0)idle()
      if(boardTime>0&&(boardTime-=elapsed)<=0)board()
      if(event.offroad)gates.update(event,lap,elapsed)
+     signs.update(event,lap,sim,cam,elapsed,innerWidth,innerHeight)
    }
    built=false;applause?.update(elapsed)
    for(const [id,ghost] of ghosts){
@@ -318,8 +334,8 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause}){
    }
  }
  // Hoops, gate pointers and ghosts first show in the middle of a drive.
- const samples=()=>[...hoops.samples(),...gates.samples(),new T.Mesh(line.geometry,shell(false))]
- return {samples,begin,exit,update,moved,respawn,step,draw,roam,bend:(movers,dt)=>gates.bend(movers,dt),
+ const samples=()=>[...hoops.samples(),...signs.samples(),new T.Mesh(line.geometry,shell(false))]
+ return {samples,begin,exit,update,moved,respawn,step,draw,roam,bend(movers,dt){gates.bend(movers,dt);signs.bend(movers,dt)},
    best:(id,vehicle)=>loadBest(localStorage,storage,id,vehicle),outdated:(id,vehicle)=>outdated(localStorage,storage,id,vehicle),fastest:id=>fastest.get(id),
    get ghosts(){return [...ghosts.values()].filter(g=>g.p?.visible).map(g=>g.p.position)},
    get flown(){return lap?.running?lap.next:0},get event(){return event},get active(){return !!lap},

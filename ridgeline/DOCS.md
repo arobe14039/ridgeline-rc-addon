@@ -458,7 +458,8 @@ In free roam, the fastest lap anyone has set on that circuit drives round as a g
 - A pale blue ghost drives your best lap, and a gold one the record. Yours appears once you have finished a lap and fades when it gets in your way.
 - The light dot on the minimap marks the next checkpoint. Cutting past one shows a warning, and the lap only counts if you go back for it.
 - **Retry** with B, D-pad left or the on-screen button. **Exit** to free roam with D-pad right or the on-screen X. With a controller connected, both buttons show their D-pad direction.
-- Recover keeps the lap running. Practice starts, Return to camp and attaching a cable cancel it. Changing vehicle or parts restarts the trial.
+- The next checkpoint is a glowing green arch with its number on a banner. The one after it waits in blue. When the next one is out of sight, a round green arrow at the edge of the screen points to it and shows how far it is.
+- **Recover** (R or B), and every automatic recovery, puts you back at the last checkpoint you passed, facing the right way. So if you miss a checkpoint, press it and drive on. The clock keeps running and there is no penalty. Before the start it takes you back to the start. Practice starts, Return to camp and attaching a cable cancel it. Changing vehicle or parts restarts the trial.
 - The clock keeps running while the game menu or map is open.
 - Other players drive straight through you, and cannot move seesaws, cones or anything else in your run. The same holds for ring trials and offroad challenges, until you exit to free roam.
 
@@ -514,7 +515,7 @@ Twenty obstacle courses that ask everything of a vehicle: walls, balance beams, 
 
 Two more trials stand on the north end of the Kitchen's dinner table. **Spaghetti Junction** (Hard) goes over lasagne, rigatoni, a tilting ribbon of tagliatelle, a belt that runs against you, breadsticks that snap, a giant swinging meatball and a field of ravioli. **The Big Cheese** (Extreme) climbs two steep cheeses, crosses parmesan blocks, a tipping pizza peel and a rounded cheese ridge, then dances over coffee pots and soft mozzarella.
 
-Drive through the pairs of posts in order. Each pair is a checkpoint, and the next one glows green under a floating pointer. The clock runs from the START banner to the FINISH banner.
+Drive through the pairs of posts in order. Each pair is a checkpoint, and the next one is a glowing green arch with its number on a banner. When it is out of sight, a green arrow at the edge of the screen points to it. The clock runs from the START banner to the FINISH banner.
 
 - **Faults**: fall off, roll over or leave the course and you are back at the last checkpoint within a moment, with **5 seconds** added. Recover does the same, so use it when you are stuck.
 - **Medals**: finishing earns Bronze. Silver and Gold have a time to beat, shown at the start line. Platinum also has to be without a fault.

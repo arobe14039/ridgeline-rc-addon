@@ -4,6 +4,7 @@
 // through the room, so every driver ends up with the same course.
 import {createWorld} from './jolt.js'
 import {outline,overlap,strike} from './props.js'
+import {LINGER} from './spawn.js'
 import * as T from './node_modules/three/build/three.module.js'
 const {abs,min,max,hypot,ceil,floor,atan2,sqrt}=Math
 const V=T.Vector3,Q=T.Quaternion
@@ -111,7 +112,8 @@ export function drawDebris(scene,specs,model){
 // items: [{spec, draw}]. ground(x, z): height of the fixed course.
 // posts: entries of props.js solids().
 // slabs: decks from covers.js that stand clear of that ground.
-export async function createDebris(items,{ground,posts=[],slabs=[]}){
+// clear(x, z, r): must nothing stay here? See spawn.js.
+export async function createDebris(items,{ground,posts=[],slabs=[],clear}){
  const {J,world,bodies,pos,rot,leave}=await createWorld(true,{bodies:1024,pairs:4096,contacts:2048})
  const vec=new J.Vec3(),shapes=new Map(),tiles=new Map(),cars=new Map(),active=new Set()
  const v0=new V(),out=new V(),up=new V(0,1,0),turnQ=new Q()
@@ -236,6 +238,14 @@ export async function createDebris(items,{ground,posts=[],slabs=[]}){
    if(vehicles.some(m=>(m.p.x-item.p.x)**2+(m.p.z-item.p.z)**2<900))item.left=clock
    else if(clock-(item.left??=clock)>item.spec.again){home(item);item.left=null;settled.push(item)}
  }
+ // Something was left where drivers arrive: back to where it belongs, for everybody.
+ function tidy(item,vehicles,dt){
+   if(!item.moved||item.awake||!clear(item.p.x,item.p.z,min(item.reach,1.2)))return item.lain=0
+   item.lain=(item.lain??0)+dt
+   const {p}=item.home
+   if(item.lain<LINGER||item.p.distanceTo(p)<1||vehicles.some(m=>hypot(m.p.x-p.x,m.p.z-p.z)<item.reach+2.5))return
+   item.lain=0;home(item);item.dirty=false;settled.push(item)
+ }
  function home(item){
    rest(item)
    item.p.copy(item.home.p);item.q.copy(item.home.q);item.moved=false
@@ -288,6 +298,7 @@ export async function createDebris(items,{ground,posts=[],slabs=[]}){
    const vehicles=movers.filter(m=>m.model),self=vehicles.find(m=>m.own)
    for(const f of flexes)if(bend(f,vehicles,dt,false,f.q))f.draw?.(f.p,f.q)
    for(const item of loose){
+     if(clear&&item.moved)tidy(item,vehicles,dt)
      if(item.body)continue
      if(item.spec.again&&item.moved)standUp(item,vehicles)
      for(const m of vehicles){
@@ -368,7 +379,9 @@ export async function createDebris(items,{ground,posts=[],slabs=[]}){
  const bulky=loose.filter(o=>o.spec.core>1)
  const hides=(x,y,z)=>bulky.some(o=>o.spec.shapes[0][0]==='sphere'?(o.p.x-x)**2+(o.p.y-y)**2+(o.p.z-z)**2<(o.spec.shapes[0][1][0]+.25)**2:abs(o.p.x-x)<1.7&&abs(o.p.y-y)<1.7&&abs(o.p.z-z)<1.7&&(o.p.x-x)**2+(o.p.y-y)**2+(o.p.z-z)**2<3.2)
  const round=n=>Math.round(n*1000)/1000
- return {items,update,hides,knocks,
+ // Is something loose within `wide` and `long` of this place?
+ const near=(x,z,wide,long)=>loose.some(({p,reach,spec})=>!spec.kick&&abs(p.x-x)<wide+min(reach,1.2)&&abs(p.z-z)<long+min(reach,1.2))
+ return {items,update,hides,knocks,near,
    get active(){return [...active].filter(a=>a.awake).length},
    // Resting places of objects this driver moved, a few at a time.
    report(){

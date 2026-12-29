@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.264.0
+## 1.265.0
 
 **Nobody gets in the way of your time trial or offroad challenge.**
 
@@ -8,6 +8,22 @@
 - They cannot tip your seesaws, set off your lifts or loose boards, or knock cones and toys into your way. What they moved shows up once you leave the trial.
 - Nobody can tow you or lift you with the helicopter magnet during a run.
 - After you leave the trial, cars become solid again as soon as they are clear of each other.
+
+## 1.264.1
+
+**The start stays clear**
+
+- Joining a room no longer puts you on top of a can, ball or toy that was pushed onto the start. You get the nearest place that is free.
+- Cans, balls, cones and toys that are left at the start of a course, or where planes are set down, go back to where they belong after two seconds.
+- The can that stood right behind the Kitchen's start has moved to the far side of Soda Slalom.
+- Recovering no longer sets you down on a can that rolled there in the meantime.
+
+## 1.264.0
+
+- Checkpoints are easy to see in every time trial and offroad trial. The next one is a glowing green arch with its number on a banner, and the one after it waits in blue. A checkpoint you pass flashes and is gone.
+- When the next checkpoint or ring is out of sight, a round green arrow at the edge of the screen points to it and shows how far it is.
+- Every reset during a timed run (B on a controller, R, the round arrow, and automatic recoveries) puts you back at the last checkpoint you passed, facing the right way. Miss a checkpoint, press B and drive on. On laps the clock keeps running with no penalty. Offroad trials still add 5 seconds.
+- Time trials show how many checkpoints you have passed.
 
 ## 1.263.0
 

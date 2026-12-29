@@ -24,6 +24,12 @@ window.tick=n=>{for(let i=0;i<n;i++)frame(last+1000/60);return [x,z,arrival||joi
 window.place=(x,z,a)=>{teleport({x,z,a});frame(last+20)}
 window.traffic=()=>trials.ghosts[0]?.toArray()??null
 window.until=(text,seconds)=>{for(let i=0;i<seconds*60;i++){frame(last+1000/60);if($('trialNote').textContent.includes(text))return $('trialNote').textContent}return null}
+window.astray=()=>{
+ for(let i=0;i<3000&&!/ [2-9]\\//.test($('trialBest').textContent);i++)tick(1)
+ const event=events.find(e=>e.id===1),i=+$('trialBest').textContent.match(/(\\d+)\\/\\d+$/)[1],g=event.gates[i],shown=!$('checkpoint').hidden
+ window.autopilot=false;teleport({x:g.x+12,z:g.z+9,a:1},true);tick(30);recover();tick(2);window.autopilot=true
+ return {i,shown,off:Math.hypot(sim.p.x-g.x,sim.p.z-g.z),turn:Math.cos(sim.yaw-Math.atan2(-g.dx,-g.dz)),note:$('trialNote').textContent}
+}
 window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return gl.domElement.toDataURL('image/jpeg',.9)}`
    await r.fulfill({response,body})
  })
@@ -64,6 +70,10 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  await page.keyboard.press('r')
  await page.evaluate(()=>tick(30))
  assert.notEqual(await text('trialTime'),'0:00.000')
+ // It goes back to the last checkpoint, facing the next one, however far you strayed.
+ const back=await page.evaluate(()=>astray())
+ assert.ok(back.shown&&back.off<2.5&&back.turn>.99,JSON.stringify(back))
+ assert.equal(back.note,back.i?'Back to checkpoint '+back.i:'Back to the start line')
  await page.click('#menu')
  await page.getByRole('button',{name:'Waffle Run triple'}).click()
  await page.evaluate(()=>tick(1))
