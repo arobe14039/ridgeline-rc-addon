@@ -259,6 +259,13 @@ body.controller.ontrial:not(#_) #cableStatus{top:calc(var(--t) + 134px)}.duo.con
 .driverTag b{max-width:min(145px,30vw);overflow:hidden;text-overflow:ellipsis}
 .driverTag span{color:var(--accent);font-size:11px}
 .driverTag span:empty{display:none}
+#checkpoint{position:absolute;left:0;top:0;z-index:-1;width:0;height:0;pointer-events:none;color:#0d2a1c;transition:opacity .2s}
+#checkpoint[hidden],.home #checkpoint,.editing #checkpoint{display:none}#checkpoint.near{opacity:0}
+#checkpoint svg{position:absolute;left:-19px;top:-19px;width:38px;height:38px;padding:7px;box-sizing:border-box;border-radius:50%;background:#5cf08a;fill:currentColor;box-shadow:0 0 0 3px #fff6e6,0 4px 14px #0007;transform:rotate(var(--turn,0rad))}
+#checkpoint b{position:absolute;top:25px;left:0;transform:translateX(-50%);padding:2px 8px;border-radius:9px;background:var(--plate);color:#fff;font:700 13px/1.2 A;white-space:nowrap;font-variant-numeric:tabular-nums}
+#checkpoint.out svg{left:-25px;top:-25px;width:50px;height:50px;padding:9px;animation:nudge .7s ease-in-out infinite alternate}#checkpoint.out b{top:31px}
+#checkpoint.missed svg{background:#ff9a4d}@keyframes nudge{to{scale:1.14}}
+.duo #checkpoint{zoom:.85}
 .pin{--tint:var(--hot);position:absolute;left:0;top:0;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
 .pin.shown{opacity:1;visibility:visible}
 .pin[data-kind=offroad]{--tint:#ffc24a}.pin[data-kind=ring]{--tint:#7fdcff}
@@ -748,7 +755,7 @@ for(const name of ['localStorage','sessionStorage'])try{window[name].length}catc
 </div></header>
 <style>#reel{display:flex;gap:8px}</style>
  <div id="soundHint" role="status" hidden></div>
-<div id="cableStatus" role="status"></div><div id="driverPlates" aria-hidden="true" hidden></div><div id="pins" aria-hidden="true" hidden></div><pre id="labHud" hidden></pre>
+<div id="cableStatus" role="status"></div><div id="driverPlates" aria-hidden="true" hidden></div><div id="pins" aria-hidden="true" hidden></div><div id="checkpoint" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M12 3l8 9h-5v9H9v-9H4z"/></svg><b></b></div><pre id="labHud" hidden></pre>
 <button id="joinLocal" title="Local split screen · Press X on a spare controller or keyboard">Press <b>X</b> to join</button>
 <div id="challenge" hidden><small>CHALLENGE</small><strong id="challengeTitle"></strong><small id="challengeDetail"></small><ol id="challengeBoard" class="board" hidden></ol><button id="challengeAccept"><span class="press">Press <kbd id="challengeKey">X</kbd> to accept</span><span class="tap">Tap to accept</span></button></div>
 <div id="race" hidden><div class="rplate"><div class="rpos"><b id="racePlace">1</b><span><i id="raceNth">st</i><small id="raceOf"></small></span></div><div><strong id="raceLap"></strong><span id="raceTime"></span></div><div id="raceCogs" hidden aria-label="Gold cogs"><i></i><b id="cogCount">0</b></div></div><div id="raceNote" role="status"></div><div id="raceTow" role="status" hidden><span>Slipstream</span><i><b id="towFill"></b></i></div><div id="raceNews" role="status" hidden></div></div>
