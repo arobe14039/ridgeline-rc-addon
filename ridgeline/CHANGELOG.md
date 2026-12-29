@@ -1,9 +1,25 @@
 # Changelog
 
-## 9.9.9
+## 1.260.0
 
 - All race tracks: the 3D floors take less work to draw on High and Ultra, and look the same.
 - Red Rock Canyon Run: loads faster. It no longer waits for three pictures that aren't used anymore.
+
+## 1.259.0
+
+**New, sharper pictures on every loading screen and in the menus.**
+
+- The loading screens show the new parts of the maps: the Copperhead, the dinner table, the second garage bay and the garden with its hens. The Playroom card in the menu shows the Games Room.
+- Loading pictures have more than twice as many pixels as before, and the background is less blurred.
+- Only vehicles designed for Ridgeline RC are in them.
+- Backyard Supercross: the rubber ducks float on the pool again. They lay in the water up to their necks.
+
+## 1.258.0
+
+**Races no longer stop for a moment, twice per race**
+
+- In Chrome, every race stood still for about 0.1 seconds when your first item landed in the item box, and for 0.2 seconds once more later on. Chrome was preparing to draw those displays for the first time. They are now all drawn once behind the loading screen, where you cannot see it.
+- Measured on a real PC on all four race tracks: the longest pause went from 0.2 seconds to between 0.02 and 0.06 seconds.
 
 ## 1.257.0
 

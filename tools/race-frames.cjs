@@ -60,6 +60,7 @@ let seen=null
 function follow(){if(seen?.track!==tracks[course])seen=new Tracker(tracks[course]);const w=racingLine(tracks[course],sim,seen,.95,0);return {...w,brake:Math.abs(w.steering)>.5}}
 const watched=new MutationObserver(l=>{if(window.filming)for(const m of l)(window.page??=[]).push([performance.now(),(m.target.id||m.target.className||m.target.nodeName)+' '+(m.attributeName?m.attributeName+'='+String(m.target.getAttribute(m.attributeName)).slice(0,60):'content')])})
 watched.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden','src']})
+window.relief=async r=>{(await import('./weather.js')).rich.value=r}
 window.state=()=>({live:racing.live,n:others.size,call:document.querySelector('#raceCall').textContent})
 window.rows=[];window.took=(now,cost)=>{if(!window.filming)return;rows.push([now,+cost.toFixed(2),gl.info.render.calls,Math.round(gl.info.render.triangles/1000),gl.info.programs?.length??0,gl.info.memory.textures,gl.info.memory.geometries,+sim.v.length().toFixed(1),[...others.values()].filter(o=>o.p.position.distanceTo(sim.p)<25).length,+(performance.memory?.usedJSHeapSize/1e6).toFixed(1)])}
 window.about=()=>({screen:[innerWidth,innerHeight,devicePixelRatio],preset:quality.name,gpu:(()=>{const g=gl.getContext(),i=g.getExtension('WEBGL_debug_renderer_info');return i?g.getParameter(i.UNMASKED_RENDERER_WEBGL):''})()})
@@ -69,6 +70,7 @@ new PerformanceObserver(l=>{for(const e of l.getEntries())(window.long??=[]).pus
    await page.waitForSelector('.rgo');await page.click('[data-key=level0]')
    await page.click('[data-key=car7]');await page.click('#builder .bgo');await page.waitForSelector('.rbuilt');await page.click('.rgo')
    await page.waitForFunction(()=>window.state&&/^[123]$/.test(state().call))
+   if(process.env.RELIEF)await page.evaluate(r=>window.relief(r),+process.env.RELIEF)
    if(process.env.TRACE)await b.startTracing(page,{path:path.join(out,'trace'+course+'.json'),categories:['toplevel','gpu','gpu.angle','viz','cc','blink','v8','devtools.timeline','benchmark','disabled-by-default-gpu.service','disabled-by-default-v8.gc','disabled-by-default-v8.cpu_profiler','blink.user_timing']})
    await page.evaluate(()=>{window.filming=true;performance.mark('film-start')});await page.waitForFunction(()=>state().live);await page.evaluate(()=>{window.autopilot=true})
    await page.waitForTimeout(SECS*1000)

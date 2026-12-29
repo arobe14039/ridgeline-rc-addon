@@ -68,6 +68,51 @@ export function createArrival(){
      again.hidden=false;again.focus()
    }}
 }
+// Draws everything that a race may show on screen, once, under the loading screen.
+// Chrome builds what it needs for a kind of drawing (the rush lines, a glow, a
+// plate in another color) when it first meets it, and the whole game stood still
+// for 0.1 to 0.2 seconds then: at the first boost, for one.
+let rehearsed=''
+export async function rehearse(pictures,frame){
+ const size=innerWidth+'x'+innerHeight+devicePixelRatio
+ if(rehearsed===size)return
+ rehearsed=size
+ const root=document.getElementById('arrival'),stage=document.createElement('div')
+ stage.id='rehearsal';stage.inert=true;stage.setAttribute('aria-hidden','true')
+ const take=(id,edit)=>{
+   const o=document.getElementById(id).cloneNode(true)
+   for(const e of [o,...o.querySelectorAll('[hidden]')])e.hidden=false
+   edit?.(o,s=>o.querySelector(s));stage.append(o)
+ }
+ const pips='<i></i><i></i>',words='1st 2nd 3rd LAP 2 / 3 0:123.45',item=(name,on)=>take('itemSlot',(o,find)=>{
+   find('#raceItem').className=name;find('#raceItem').disabled=!on
+   find('#itemPicture').src=find('#nextPicture').src=pictures[0]
+   find('#itemUses').innerHTML=pips;find('#itemKey').textContent='X'
+   find('#itemName').innerHTML='<b>Item</b>'+words
+ })
+ item('full',true);item('holding',true);item('opening',false);item('',false)
+ for(const [tone,place] of [['bad',1],['good',2],['',3]]){
+   take('race',(o,find)=>{
+     find('#raceNews').dataset.tone=find('#raceNote').dataset.tone=tone
+     find('#raceNews').textContent=find('#raceNote').textContent=words
+     find('#racePlace').dataset.place=place;find('.rpos').classList.add(place===1?'up':'down')
+     find('#raceTow').className=tone==='bad'?'near':tone?'lost':'';find('#towFill').style.transform='scaleX(.6)'
+     find('#raceCogs').classList.add('bump')
+   })
+   take('raceCall',o=>{o.dataset.tone=tone==='bad'?'hot':tone;o.innerHTML='FINAL LAP 321 GO! <small>'+words+'</small>'})
+ }
+ take('raceOrder',o=>{o.innerHTML='<li class="mine"><i>1</i><b>'+words+'</b><span>+1</span></li><li class="gone"><i>2</i><b>'+words+'</b></li>'})
+ take('raceRush',o=>{o.style.opacity=.3})
+ take('raceFlash',o=>{o.style.animation='none';o.style.opacity=.2})
+ for(const src of pictures){const o=new Image();o.src=src;stage.append(o)}
+ document.body.append(stage)
+ // What an opaque screen covers whole, Chrome does not draw.
+ root.classList.add('rehearsing')
+ try{
+   await within(Promise.all([...stage.querySelectorAll('img')].map(o=>o.decode().catch(()=>{}))),1500)
+   for(let i=0;i<12;i++)await frame()
+ }finally{stage.remove();root.classList.remove('rehearsing')}
+}
 // Sends every picture in the scene to the graphics card, a few per frame.
 export async function upload(gl,scene,{pause,going,progress}){
  const list=new Set()
