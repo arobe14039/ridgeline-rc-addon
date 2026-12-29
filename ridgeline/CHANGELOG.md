@@ -1,5 +1,10 @@
 # Changelog
 
+## 9.9.9
+
+- All race tracks: the 3D floors take less work to draw on High and Ultra, and look the same.
+- Red Rock Canyon Run: loads faster. It no longer waits for three pictures that aren't used anymore.
+
 ## 1.257.0
 
 - Kitchen Grand Prix: the rubber duck in the sink no longer swims back upside down. It also sits properly in its ring of foam.
