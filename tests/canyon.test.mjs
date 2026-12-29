@@ -43,3 +43,17 @@ test('the stamps stand in the tunnel and leave time to pass',()=>{
  const [kind,,every,,at]=hazards.find(([kind])=>kind==='stamp');assert.ok(at.cut[1]>cave.from&&at.cut[1]<cave.to)
  const {warn,last}=hazardKinds[kind];assert.ok(last<every*.4);assert.ok(warn>=1)
 })
+test('cars keep their speed when they land from the river leap',()=>{
+ for(const id of ['gymkhana-sti','apex-27','cragjack','skitter-8','tall-order']){
+   const vehicle=vehicles.find(v=>v.id===id),car=new (driverOf(vehicle))(height,raceTune(tune(vehicle,[]))),kart=createKart(),spot=beside(200,0)
+   kart.set(COURSE,true);car.reset(spot.x,spot.z,spot.turn);car.v.set(-sin(spot.turn)*20,0,-cos(spot.turn)*20)
+   let air=0,longest=0,speed=0,least=99,since=0
+   for(let t=0;t<9&&since<.35;t+=STEP){
+     const d=layout.near(car.p.x,car.p.z).p.distance,q=beside(d+9,0),a=atan2(car.p.x-q.x,car.p.z-q.z)-car.yaw,pace=hypot(car.v.x,car.v.z)
+     car.power=car.hold=1;kart.before(car);car.step(1,max(-1,min(1,2*atan2(sin(a),cos(a)))),false,false);layout.rails(car,STEP);kart.after(car,STEP,{c:{gas:1}})
+     if(since||d>280&&air>.6&&car.wheels.some(w=>w.load>0)){speed||=pace;longest=max(longest,air);since+=STEP;least=min(least,hypot(car.v.x,car.v.z))}
+     air=car.wheels.some(w=>w.load>0)?0:air+STEP
+   }
+   assert.ok(longest>1,id+' flies '+longest);assert.ok(least>speed*.85,`${id} falls from ${speed} to ${least}`)
+ }
+})

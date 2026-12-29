@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.261.0
+
+**Red Rock Canyon Run: a soft landing after the big leap.**
+
+- The hill behind the waterfalls now falls away under you, so you keep your speed when you land instead of stopping short.
+- The road runs straight under the leap, and you race out through a wider ford.
+
 ## 1.260.1
 
 **Backyard garden: hens with legs, and room for the camera**
