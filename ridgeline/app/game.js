@@ -63,7 +63,7 @@ import {createPins,createDrivers} from './pins.js'
 import {createRacing} from './racing.js'
 import {createBuilder} from './builder.js'
 import {fitRace,fitKit} from './racekit.js'
-import {createArrival,within,upload,showAll} from './arrival.js'
+import {createArrival,within,upload,showAll,rehearse} from './arrival.js'
 import {raceTune,tracks} from './race.js'
 import {raceCourses} from './racecourses.js'
 import {grandprixSteps} from './grandprixscape.js'
@@ -71,6 +71,7 @@ import {gardenSteps} from './gardenscape.js'
 import {canyonSteps} from './canyonscape.js'
 import {toyboxSteps} from './playscape.js'
 import {createRaceItems} from './raceitems.js'
+import {ITEMS} from './items.js'
 import {createKart} from './kart.js'
 import {createPodium} from './podium.js'
 import {events,eligible,clock,medalOf} from './trials.js'
@@ -978,6 +979,8 @@ async function travel(room,queue=[]){
    trip.warm=true
    const limit=performance.now()+8000
    while(going()&&(trip.frames<2||crowd.busy)&&!document.hidden&&!garage.openNow&&performance.now()<limit)await paintLoading()
+   if(!going())return
+   if(racing.on)await rehearse(Object.keys(ITEMS).map(k=>boot.card('item-'+k)),paintLoading)
    if(!going())return
    cover.progress(1)
    await cover.settled()
@@ -2590,7 +2593,7 @@ function frame(now){
    const round=v=>+v.toFixed(4)
    stats.trace.push([ticks,segment,gas,steering,+!!brake,airPitch,input.lift||0,x,sim.p.y,z,...cam.position.toArray(),...cam.quaternion.toArray()].map(round))
  }
- crowd.update(others.values(),cam.position,quality.crowd,car,arrival?60:3)
+ crowd.update(others.values(),cam.position,quality.crowd,car,arrival?120:3)
  simplifyFar(scene,cam.position,quality.ground)
  gl.info.reset()
  if(now-lastHud>=50||now<lastHud){hud();lastHud=now}
