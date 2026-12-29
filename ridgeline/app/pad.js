@@ -83,11 +83,15 @@ export function press(el){typable(el)?typing.open(el):activate(el)}
 
 // One bar for the whole game, always at the foot of the screen. A dialog covers
 // everything else, so the bar moves into whichever is on top.
-const bar=document.createElement('div')
-bar.id='padbar';bar.setAttribute('aria-hidden','true')
+// Made on first use, because the tests load this file without a page.
+let bar=null
 let written=''
 function write(items,root){
  const home=root?.closest('dialog')??document.body
+ if(!bar){
+   bar=document.createElement('div');bar.id='padbar';bar.setAttribute('aria-hidden','true')
+   document.addEventListener('click',read)
+ }
  if(bar.parentNode!==home)home.append(bar)
  const now=JSON.stringify(items)
  if(now===written)return
@@ -264,8 +268,8 @@ export const paper={
    else if(hit(BUTTONS.lt)||hit(BUTTONS.rt))text.scrollBy({top:(hit(BUTTONS.rt)?1:-1)*text.clientHeight*.9})
  }
 }
-document.addEventListener('click',e=>{
+function read(e){
  const link=e.target.closest?.('a[href]'),path=link?.getAttribute('href')
  if(!papers.includes(path)||!document.body.classList.contains('controller'))return
  e.preventDefault();paper.open(path,link.textContent)
-})
+}
