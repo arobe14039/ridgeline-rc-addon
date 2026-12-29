@@ -1,4 +1,4 @@
-// The Fernowl 71: by far the fastest on free roam and in time trials, planted at
+// The Quick Finch 71: by far the fastest on free roam and in time trials, planted at
 // that speed, and level with the others in a race.
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -21,7 +21,7 @@ const flat=model=>new Crawler(()=>0,model)
 const run=(car,n,...inputs)=>{for(let i=0;i<n;i++)car.step(...inputs);return car}
 const others=vehicles.filter(v=>v!==fernowl&&!v.retired&&!v.bike&&!['heli','plane'].includes(v.body))
 
-test('the Fernowl has its network index and real proportions',()=>{
+test('the Quick Finch has its network index and real proportions',()=>{
  assert.equal(vehicles.indexOf(fernowl),18)
  assert.ok(Math.abs(fernowl.wheelbase/fernowl.unit-340)<.01,'3400 mm at 1:10')
  assert.ok(Math.abs((fernowl.track+fernowl.width)/fernowl.unit-195)<6,'1900 mm at 1:10')

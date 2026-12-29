@@ -1,4 +1,4 @@
-// The Fernowl, a made-up open-wheel grand prix car, number 71, as a 1:10 RC car:
+// The Quick Finch, a made-up open-wheel grand prix car, number 71, as a 1:10 RC car:
 // wheelbase 340, 190 wide, 540 long, in millimeters of the model; see rigkit.js.
 import * as T from 'three'
 import {fernowl as spec} from './models.js'
@@ -36,10 +36,10 @@ function hull(stations){
  return {at,from:zs[0],to:zs.at(-1),n}
 }
 const tub=hull([
- [-283,[[0,21.6],[10,21.6],[14.6,23.4],[14,25.6],[9,26.8],[0,27.2]]],
- [-279,[[0,20.6],[11,20.4],[16,23.4],[15.2,27.4],[9.8,29.2],[0,29.8]]],
- [-268,[[0,20.6],[11.4,20.4],[16.2,24.8],[15.2,30.4],[9.4,32.8],[0,33.6]]],
- [-232,[[0,26],[11,25.6],[15.2,31.4],[14.2,40],[8.6,43.6],[0,44.4]]],
+ [-283,[[0,21.5],[5,21.5],[8.4,23.4],[7.4,26.4],[4,28],[0,28.4]]],
+ [-279,[[0,20.6],[7,20.4],[11,23.8],[9.8,28.6],[5.4,31],[0,31.6]]],
+ [-268,[[0,20.6],[9,20.4],[12.8,25],[11.6,31.8],[6.2,34.8],[0,35.6]]],
+ [-232,[[0,26],[10,25.6],[13.4,31.4],[12.6,41],[7,44.6],[0,45.4]]],
  [-200,[[0,31],[12,30.6],[14.8,37.6],[13.9,48],[8,51.6],[0,52.4]]],
  [-170,[[0,33],[13.4,32.4],[16.8,41],[15.8,53],[9.4,56.8],[0,57.6]]],
  [-120,[[0,30],[16,29.4],[21.4,41],[20.2,56.6],[12,61.4],[0,62.4]]],
@@ -58,15 +58,15 @@ const cover=hull([
  [168,[[20,30],[19,38],[15.6,44],[9.8,48],[5,50.4],[1.6,51.6],[0,52]]]
 ])
 const pod=hull([
- [-66,[[34,25],[53.1,26.2],[59.9,33.8],[60.5,47],[58.5,59],[43,65.6],[29,66.8]]],
- [-46,[[35,15],[57,16.2],[65,27.4],[65.6,46],[63.1,58],[45,65.4],[29,67]]],
- [-16,[[36,12.6],[60.2,13.8],[69,24.8],[69.6,43],[67.5,55],[48,63.4],[28.4,66.6]]],
- [14,[[36,12.6],[59.5,13.8],[68,24],[68.6,41],[66.5,52.6],[47,61.6],[27.4,65.6]]],
- [42,[[34,12.6],[53.2,13.8],[60,22.6],[60.6,37.6],[59.6,51],[44,59],[25.6,63]]],
- [72,[[31,12.6],[43.7,13.8],[48,21.6],[48.6,35],[47.6,48.4],[38,55.4],[23.6,59.8]]],
- [102,[[28,12.6],[34.8,13.8],[36.8,20],[37.4,31],[36.4,42.6],[31.2,49],[21,53.4]]],
- [130,[[25,12.6],[28.6,13.8],[29.4,19],[30,28.6],[29,36.6],[26.4,42.6],[19.6,48]]],
- [158,[[21,15],[22.6,16.2],[22.6,19.6],[23.2,26.6],[22.2,32.6],[21,37],[16.6,41.6]]]
+ [-66,[[34,25],[46,28],[56,36],[60.5,47],[57,59],[43,65.6],[29,66.8]]],
+ [-46,[[35,15],[47,22],[60,33],[65.6,46],[61.6,58],[45,65.4],[29,67]]],
+ [-16,[[36,12.6],[48,19],[63,30],[69.6,43],[66,55],[48,63.4],[28.4,66.6]]],
+ [14,[[36,12.6],[47,18],[61,28],[68.6,41],[65,52.6],[47,61.6],[27.4,65.6]]],
+ [42,[[34,12.6],[42.4,17],[54,26],[60.6,37.6],[58.4,51],[44,59],[25.6,63]]],
+ [72,[[31,12.6],[36,16],[43.4,24],[48.6,35],[47.4,48.4],[38,55.4],[23.6,59.8]]],
+ [102,[[28,12.6],[30.6,15.4],[34.4,22],[37.4,31],[36.4,42.6],[31.2,49],[21,53.4]]],
+ [130,[[25,12.6],[26.4,15],[28.4,20.6],[30,28.6],[29.2,36.6],[26.4,42.6],[19.6,48]]],
+ [158,[[21,15],[21.6,17],[22.6,21],[23.2,26.6],[22.8,32.6],[21,37],[16.6,41.6]]]
 ])
 const COCKPIT=[[-10,-73],[-15,-66],[-19.4,-50],[-20.4,-24],[-18,-4],[-15,4],[15,4],[18,-4],[20.4,-24],[19.4,-50],[15,-66],[10,-73]]
 const inside=(poly,x,y)=>{let d=1e9,i=false;for(let k=0,j=poly.length-1;k<poly.length;j=k++){const [a,b]=poly[k],[c,e]=poly[j],u=c-a,v=e-b,t=min(1,max(0,((x-a)*u+(y-b)*v)/(u*u+v*v)));d=min(d,hypot(x-a-u*t,y-b-v*t));if(b>y!==e>y&&x<(c-a)*(y-b)/(e-b)+a)i=!i}return i?d:-d}
@@ -93,7 +93,7 @@ function pack(rows,scale){
  }
 }
 const fill=(c,color,points)=>{c.fillStyle=color;c.beginPath();for(const p of points)c.lineTo(...p);c.closePath();c.fill()}
-// A fern-owl on the wing, flying toward -x: `w` long, its beak at x, y.
+// A fernowl on the wing, flying toward -x: `w` long, its beak at x, y.
 function bird(c,x,y,w,color,cut,{turn=0}={}){
  c.save();c.translate(x,y);c.rotate(turn);c.scale(w/100,w/100)
  const shape=(k,l)=>{c.fillStyle=k;c.beginPath();c.moveTo(l[0],l[1]);for(let i=2;i<l.length;i+=4)c.quadraticCurveTo(l[i],l[i+1],l[i+2],l[i+3]);c.closePath();c.fill()}
@@ -136,7 +136,7 @@ const sideArt=flank((c,word,sign)=>{
  word('OLD KETTLE',-116,50.4,32,5.6,tone.ink,{weight:.18});word('MOTOR OIL',-116,45,20,3,tone.copper,{weight:.18})
  // Engine cover: copper airbox with the bird, black spine.
  fill(c,tone.copper,[[-4,63.4],[-4,110],[78,110],[60,84],[70,80],[50,74],[60,69],[38,63.4]])
- fill(c,tone.black,[[60,110],[60,88],[73,83],[84,78],[95,73],[103,69],[112,65],[122,61],[134,58],[170,50],[170,110]])
+ fill(c,tone.black,[[51,110],[51,94.4],[60,92],[73,87.7],[84,83.4],[95,78.2],[103,74.6],[112,70.5],[122,66.6],[134,63.4],[134,110]])
  bird(c,33,84.5,30,tone.ink,tone.white,{turn:-.42})
  word('HONEY HUBS',84,58,38,4.6,tone.ink,{weight:.18})
  // Panel gaps and fasteners.
@@ -146,7 +146,7 @@ const sideArt=flank((c,word,sign)=>{
 const podArt=flank((c,word)=>{
  c.fillStyle=tone.cream;c.fillRect(-90,0,280,80);drift(c,[-66,158],[30,66],.3)
  c.fillStyle=tone.black;c.fillRect(-90,0,280,27);c.fillStyle=tone.copper;c.fillRect(-90,27,280,2.6)
- word('FERNOWL',-34,35.4,104,14.6,tone.ink,{weight:.2,curl:1.4})
+ word('QUICK FINCH',-34,35.4,104,14.6,tone.ink,{weight:.2,curl:1.4})
  word('SIXPENNY',30,17.6,19,3,'#cfc4b2');word('TRAIL CRISPS',55,17.6,24,3,'#cfc4b2')
  c.strokeStyle='#04050a';c.lineWidth=.35;c.beginPath();c.moveTo(-46,20);c.lineTo(-44,70);c.stroke()
 })
@@ -165,11 +165,11 @@ const deckArt=c=>{
  fill(c,tone.black,[[-7,-196],[7,-196],[11,-74],[-11,-74]]);fill(c,tone.copper,[[-7,-196],[-8.4,-196],[-13,-74],[-11,-74]]);fill(c,tone.copper,[[7,-196],[8.4,-196],[13,-74],[11,-74]])
  const line=(text,b,w,h)=>letters(c,text,-w/2,b,w,h,tone.white,{weight:.19})
  line('TUMBLE',-186,12,2.6);line('TIRES',-190,9,2.6);line('HONEY',-176,12,2.6);line('HUBS',-180,9,2.6);line('OLD',-166,8,2.6);line('KETTLE',-170,12.6,2.6)
- bird(c,-9,-150,18,tone.copper,tone.white);line('FERNOWL',-126,17,4)
+ bird(c,-9,-150,18,tone.copper,tone.white);line('QUICK FINCH',-126,17,4)
  // The name once more, the right way up for the driver.
- c.save();c.translate(0,-88);c.rotate(PI);bird(c,-9,2.4,18,tone.copper,tone.white);line('FERNOWL',-7,18,4);c.restore()
+ c.save();c.translate(0,-88);c.rotate(PI);bird(c,-9,2.4,18,tone.copper,tone.white);line('QUICK FINCH',-7,18,4);c.restore()
 }
-const finArt=flank((c,word,sign)=>{c.fillStyle=tone.copper;c.fillRect(20,40,140,70);sign((k,x,y)=>number(k,x,y,10),110,75,10)})
+const finArt=flank((c,word,sign)=>{c.fillStyle=tone.black;c.fillRect(20,40,140,70);sign((k,x,y)=>number(k,x,y,11),116,74,11)})
 const plateF=flank((c,word)=>{
  c.fillStyle=tone.copper;c.fillRect(-290,0,90,50);word('TUMBLE',-247,20.4,27,5,tone.white,{weight:.2});word('TIRES',-247,13,19,5,tone.ink,{weight:.2})
  fill(c,tone.ink,[[-290,0],[-200,0],[-200,9],[-290,11.4]])
@@ -177,13 +177,13 @@ const plateF=flank((c,word)=>{
 const plateR=flank((c,word)=>{c.fillStyle=tone.copper;c.fillRect(180,50,90,50);fill(c,tone.ink,[[180,50],[270,50],[270,72],[180,76]]);word('OLD KETTLE',200,79.4,46,8,tone.white,{weight:.19})})
 const wingF=c=>{
  c.fillStyle='#101115';c.fillRect(-70,-4,140,60);weave(c,-70,-4,140,60)
- letters(c,'FERN',-58,4.4,42,12,tone.white,{weight:.2,curl:1.4});letters(c,'OWL',16,4.4,38,12,tone.copper,{weight:.2,curl:1.4})
+ letters(c,'QUICK',-60,4.4,42,12,tone.white,{weight:.2,curl:1.4});letters(c,'FINCH',14,4.4,42,12,tone.copper,{weight:.2,curl:1.4})
  for(const s of [-1,1])letters(c,'SIXPENNY',s<0?-47:21,38.4,26,5.4,tone.white,{weight:.19})
 }
 function weave(c,x,y,w,h,s=1.1){c.fillStyle='#1b1d22';for(let i=0;i*s<w;i++)for(let j=i%2;j*s<h;j+=2)c.fillRect(x+i*s,y+j*s,s,s)}
 const wingR=c=>{c.fillStyle='#101115';c.fillRect(-64,-6,128,80);weave(c,-64,-6,128,80);letters(c,'TRAIL CRISPS',-46,34,92,13,tone.white,{weight:.2,curl:1.4})}
 // What follows the driver all the time: the back of the flap.
-const backR=c=>{c.fillStyle=tone.night;c.fillRect(-64,-6,128,40);letters(c,'FERNOWL',-42,6.4,84,13,tone.white,{weight:.21,curl:1.4})}
+const backR=c=>{c.fillStyle=tone.night;c.fillRect(-64,-6,128,40);letters(c,'QUICK FINCH',-42,6.4,84,13,tone.white,{weight:.21,curl:1.4})}
 const both=(name,x,y,draw)=>({[name+'L']:{x,y,draw:draw(true)},[name+'R']:{x:[-x[1],-x[0]],y,draw:draw(false)}})
 const {sideL,sideR}=both('side',[-284,169],[12,97],sideArt)
 const wrap=pack([{sideL},{sideR},both('pod',[-67,159],[12,60],podArt),both('lid',[-67,159],[-45,1],lidArt),
@@ -221,26 +221,25 @@ function bodywork(p,m){
  sweep(p,m.black,.8,[...lip,lip[0]].map(([x,y])=>[x,y,1.9]),8);sheet(p,m.dark,[lip.map(([x,y])=>[x,y,2]),lip.map(([x,y])=>[x*.72,82+(y-82)*.72,24])]);plate(p,m.dark,'z',lip.map(([x,y])=>[x*.74,82+(y-82)*.74]),[0,0,24],.6)
  rod(p,m.black,.9,[0,72,3],[0,95,3],8)
  for(const s of [-1,1]){
-  // Sidepod inlet and the wing that wraps it.
+  // Ear of the airbox, sidepod inlet and the wing that wraps it.
+  const ear=ball(p,m.black,[s*9.6,87,18],1,18);ear.scale.set(3.4,2.3,9);const hollow=ball(p,m.dark,[s*10.4,87,10.6],1,12);hollow.scale.set(2,1.5,2.6)
   const ring=fine(0,6,30).map(c=>pod.at(s,-66,c)),mid=[s*45,46]
   sweep(p,m.black,.7,[...ring,ring[0]],8);sheet(p,m.dark,[1,.86,.4,0].map((k,i)=>[...ring,ring[0]].map(([x,y])=>[mid[0]+(x-mid[0])*k,mid[1]+(y-mid[1])*k,-66+[0,9,14,14][i]])))
-  // Upright fence at the outer front corner of the sidepod.
-  sheet(p,m.carbon,[0,1].map(t=>range(0,1,10).map(u=>[s*(71+1.5*t),13+u*40,-74+t*13+u*5])));sheet(p,m.edge,[0,1].map(t=>range(0,1,8).map(u=>[s*(71.3+1.2*t),53+t*.2,-69+u*12])))
+  const wing=new T.CatmullRomCurve3([[27,62],[38,67.6],[54,67.6],[66,61.6],[72,49],[74,31],[73,13]].map(([x,y])=>new T.Vector3(s*x,y,0))).getPoints(34)
+  for(const l of [0,.9])sheet(p,m.carbon,[-75,-73.4,-69,-64].map((z,i)=>wing.map((q,k)=>[q.x*(1-(i===3?.012:0)),q.y+(k<20?1:0)*[-.6,.2,.5,0][i]+l*(k<16?1:0),z+(k>18?2*smooth(18,30,k):0)])))
   // Mirror on its stalk.
   rod(p,m.carbon,.8,[s*26,63,-58],[s*38,70.4,-60],8);rod(p,m.carbon,.6,[s*27,65,-50],[s*37,71,-59],8);box(p,m.black,s*41.5,72.4,-60,12,6,6,2.4);box(p,m.chrome,s*41.5,72.4,-56.9,10,4.4,.4,1)
  }
  // Fin with the number.
- const top=z=>foot(z)+(96-foot(z))*smooth(86,112,z)-2*smooth(120,144,z),foot=z=>cover.at(1,z,6)[1]-1
- for(const e of [-1,1])panel(p,m,facet((z,t)=>[e*(.7+.8*(1-t)**3),foot(z)+(max(foot(z)+.4,top(z))-foot(z))*t,z],fine(84,146,34),fine(0,1,8),{turn:e<0,uv:(z,t,o)=>flat('fin',e,o[2],max(51,o[1]))}))
- sheet(p,m.carbon,[-.7,.7].map(x=>fine(85,146,30).map(z=>[x,top(z),z])));sheet(p,m.carbon,[-.7,.7].map(x=>[[x,top(146),146],[x*1.8,foot(146),146]]))
+ const top=z=>95.6-.00125*(z-34)**2,foot=z=>cover.at(1,z,6)[1]-1
+ for(const e of [-1,1])panel(p,m,facet((z,t)=>[e*(.7+.8*(1-t)**3),foot(z)+(max(foot(z)+.4,z<36?foot(z)+.6:top(z))-foot(z))*t,z+(z>90?7*(1-t)*smooth(90,146,z)*1.2:0)],fine(34,134,44),fine(0,1,8),{turn:e<0,uv:(z,t,o)=>flat('fin',e,o[2],max(51,o[1]))}))
+ sheet(p,m.carbon,[-.7,.7].map(x=>fine(36,134,30).map(z=>[x,top(z),z])));sheet(p,m.carbon,[-.7,.7].map(x=>[[x,top(134),134],[x*1.8,foot(134),142.4]]))
  // Camera pod on the airbox in cream.
  box(p,m.black,0,97,24,5,4,13,1.4);box(p,m.neon,0,99.8,24,17,3.4,11,1.5);for(const s of [-1,1])box(p,m.neon,s*8.6,100.4,25,3.4,2.2,15,1);box(p,m.black,0,100,17.8,6,2.4,2,.8);for(const s of [-1,1])box(p,m.black,s*3.6,102,25,.9,1.4,3.4,.3)
- // A low wraparound screen with a dark rim instead of an overhead bar.
- const rail=t=>{const a=(t-.5)*2.5;return [22.6*sin(a)/sin(1.25),65.4+1.6*(1-abs(t-.5)*2),-24-50*(cos(a)-cos(1.25))/(1-cos(1.25))]}
- const crown=t=>{const [x,y,z]=rail(t),k=sin(PI*t)**.5;return [x*(1-.12*k),y+12.5*k,z+9*k]}
- sheet(p,m.screen,[0,.25,.5,.75,1].map(k=>range(0,1,36).map(t=>{const a=rail(t),b=crown(t);return a.map((v,i)=>v+(b[i]-v)*k)}))).castShadow=false
- sweep(p,m.halo,1.1,range(0,1,36).map(crown),10);sweep(p,m.black,.8,range(0,1,36).map(rail),8)
- for(const s of [-1,1])sweep(p,m.halo,1.9,[[s*9,71,8],[s*8.6,86,6],[s*5,96.6,5],[0,98,5]],12)
+ // Halo.
+ for(const s of [-1,1])sweep(p,m.halo,t=>2.5+.5*sin(PI*min(1,t*1.4)),new T.CatmullRomCurve3([[0,85,-60],[s*6,85.6,-58.4],[s*15,86,-50],[s*23.6,85.4,-38],[s*28,83,-22],[s*28.4,79,-6],[s*27,73,6],[s*25,66,13]].map(v=>new T.Vector3(...v)),false,'centripetal').getPoints(40).map(v=>v.toArray()),14)
+ for(const [k,w] of [[-1,1],[1,1]])sweep(p,m.halo,t=>1.5+1.1*t,[[k*.7*w,64.6,-79],[k*.5,74,-71],[0,81.6,-63.6],[0,85,-59.4]],12)
+ ball(p,m.halo,[0,85.1,-59.6],2.95,16)
  // Sensors on the chassis top.
  rod(p,m.steel,.35,[0,59,-150],[0,66,-150],6);box(p,m.black,0,66,-150,7,.6,2,.2);for(const x of [-3,3])rod(p,m.steel,.25,[x,66,-150],[x,66,-154],6);rod(p,m.steel,.28,[6,62,-104],[6,77,-103],6)
  for(const s of [-1,1])for(const z of [-228,-206,-96])screw(p,m.steel,tub.at(s,z,4.2),[s*.3,1,0],.55)
@@ -277,10 +276,12 @@ function front(p,m){
  for(const s of [-1,1]){
   // Two pylons carry the wing from the nose.
   sheet(p,m.black,range(0,1,4).map(t=>range(0,1,8).map(u=>[s*(6.4+1.6*sin(PI*u)),12.6+10*t,-281+u*24+t*3])));sheet(p,m.black,range(0,1,4).map(t=>range(0,1,8).map(u=>[s*(6.4-1*sin(PI*u)),12.6+10*t,-281+u*24+t*3])))
-  // Upright copper endplate with a square back, and the footplate below.
-  const low=u=>7.4,up=u=>16+17*smooth(0,.4,u),P=(u,t)=>[s*(63.4+1.2*t),low(u)+(up(u)-low(u))*t,-272+u*60]
+  // Copper endplate leaning out, with a blade on it and the footplate below.
+  const low=u=>7.4,up=u=>13+20.5*smooth(0,.78,u)-1.2*smooth(.8,1,u),P=(u,t)=>[s*(63.4+3.6*t+2.4*u*(1-t)),low(u)+(up(u)-low(u))*t,-272+u*(61-9*t)+t*3]
   panel(p,m,facet((u,t)=>P(u,t),fine(0,1,24),fine(0,1,8),{turn:s<0,uv:(u,t,o)=>flat('plateF',s,o[2],o[1])}));sweep(p,m.carbon,.55,fine(0,1,20).map(u=>P(u,1)),6);sweep(p,m.carbon,.55,fine(0,1,6).map(t=>P(1,t)),6)
+  sheet(p,m.graphite,[0,1].map(k=>range(0,1,14).map(u=>{const q=P(.1+u*.68,.2+.2*u*u);return [q[0]+s*k*4.6*sin(PI*min(1,u*.8+.12)),q[1]+k*.8,q[2]]})))
   const F=(u,k)=>[s*(64+24*k),7.6+(k>.86?(k-.86)*16:0)+1.4*sin(PI*u)*k,-268+7*k+u*(60-3*k)];sheet(p,m.carbon,range(0,1,8).map(k=>range(0,1,14).map(u=>F(u,k))));sweep(p,m.carbon,.6,range(0,1,14).map(u=>F(u,1)),6);sweep(p,m.carbon,.6,range(0,1,6).map(k=>F(0,k)),6)
+  sheet(p,m.carbon,[0,1].map(k=>range(0,1,10).map(u=>[s*(70+4*u+k*2),8+k*(2+7*u*u),-246+u*36])))
  }
  for(const s of [-1,1])for(const x of [18,40])rod(p,m.carbon,.5,[s*x,at(0)(x,.36)[1]-1,at(0)(x,.36)[2]],[s*x,at(1)(x,.5)[1],at(1)(x,.5)[2]],6)
 }
@@ -293,7 +294,7 @@ function rearWing(p,m){
  sheet(p,m.carbon,fine(0,1,4).map(t=>xs.map(x=>{const q=tab(x,t);return [q[0],q[1]+.4,q[2]]})))
  for(const s of [-1,1]){
   const X=t=>s*(58.6+1.6*t)
-  const low=z=>62+9*(1-smooth(193,199,z)),up=z=>z<203?84+13*Math.sqrt(max(0,1-((203-z)/10)**2)):97-14*smooth(243,254,z)
+  const low=z=>z<206?79-13*smooth(193,206,z):z<220?66-6*smooth(206,220,z):z<232?60+.6*smooth(220,232,z):z<243?60.6+5.4*smooth(232,243,z):66+18*smooth(243,254,z),up=z=>z<203?80+15*Math.sqrt(max(0,1-((203-z)/10)**2)):95-3*smooth(251,254,z)
   const zs=[193,193.6,194.6,196,198,200,203,...fine(207,251,16),253,254]
   panel(p,m,facet((z,t)=>[X(t),low(z)+(max(low(z)+.2,up(z))-low(z))*t,z],zs,fine(0,1,10),{turn:s<0,uv:(z,t,o)=>flat('plateR',s,o[2],o[1])}))
   sweep(p,m.carbon,.6,[...zs.map(z=>[z,up(z),1]),...zs.toReversed().map(z=>[z,low(z),0]),[193,up(193),1]].map(([z,y,t])=>[X(t),y,z]),6)
@@ -331,9 +332,9 @@ function wheel(m,shape){
  lathe(g,m.well,[0,0,0],[0,0,1],[[24.8,-h*.99],[22.6,-h*.8],[21,-h*.5],[21,h*.6],[24.4,h*.8]],48);for(const q of [.1,-.6])lathe(g,m.well,[0,0,0],[0,0,1],[[0,h*q],[24,h*q]],40)
  // A smooth cover fills the outer half of the wheel.
  lathe(g,m.rim,[0,0,0],[0,0,1],[[24.6,h*.8],[21,h*.76],[17.2,h*.64],[16.6,h*.56],[16.6,h*.1]],72);lathe(g,m.band,[0,0,0],[0,0,1],[[26.5,h+.02],[26,h+.3],[25.2,h+.3],[24.4,h*.86]],72)
- // Five broad flat blades over a dark dish.
- const z=h*.62
- turned(g,5,q=>{const b=box(q,m.rim,0,11,z-1.6,6.4,13,1.6,.5);b.rotation.x=.12;box(q,m.edge,0,15.4,z-.4,4.2,1.1,.5,.15)})
+ // Ten spokes that fork twice, like a net.
+ const z=h*.62,spoke=(q,a,b,wide)=>{const [x0,y0,z0]=a,[x1,y1,z1]=b,l=hypot(x1-x0,y1-y0),s=box(q,m.rim,(x0+x1)/2,(y0+y1)/2,(z0+z1)/2,wide,l*1.03,1.5,.3);s.rotation.order='ZXY';s.rotation.z=-Math.atan2(x1-x0,y1-y0);s.rotation.x=Math.atan2(z1-z0,l)}
+ turned(g,10,q=>{spoke(q,[0,5,z-3],[0,10.4,z-2.2],1.9);for(const s of [-1,1])spoke(q,[0,10,z-2.2],[s*2.7,16.8,z-.6],1.5)})
  lathe(g,m.rim,[0,0,z-5],[0,0,1],[[7.4,0],[7,3],[4.6,4.2],[4.2,2]],30);lathe(g,m.gun,[0,0,z-4],[0,0,1],[[4.2,0],[4,4],[3,5.4],[2.2,5.6],[2,3],[0,3]],18);turned(g,6,q=>screw(q,m.steel,[5.8,0,z-1.2],[0,0,1],.5))
  return bake(g)
 }
@@ -346,7 +347,7 @@ function drum(m,shape){
 let kit
 function build(){
  if(kit)return kit
- const f=finishes(),m={...f,carbon:mat(0x101115,.05,.82,{side:T.DoubleSide,envMapIntensity:.4}),halo:mat(0x17181c,.4,.36),screen:mat(0x27323a,.1,.08,{transparent:true,opacity:.38,side:T.DoubleSide,depthWrite:false}),neon:mat(0xf0e2c0,.02,.42),slick:mat(0x1a1a1c,0,.7),edge:mat(0xc24a1f,.2,.4),band:mat(0xc24a1f,.1,.45),well:mat(0x070809,0,.9,{side:T.DoubleSide}),titan:mat(0x8e857c,.9,.34,{side:T.DoubleSide})},body=new T.Group(),wing=new T.Group()
+ const f=finishes(),m={...f,carbon:mat(0x101115,.05,.82,{side:T.DoubleSide,envMapIntensity:.4}),halo:mat(0x17181c,.4,.36),neon:mat(0xf0e2c0,.02,.42),slick:mat(0x1a1a1c,0,.7),edge:mat(0xc24a1f,.2,.4),band:mat(0xc24a1f,.1,.45),well:mat(0x070809,0,.9,{side:T.DoubleSide}),titan:mat(0x8e857c,.9,.34,{side:T.DoubleSide})},body=new T.Group(),wing=new T.Group()
  bodywork(body,m);under(body,m);front(body,m);rearWing(wing,m)
  driver(body,[0,30,-14],.53,{suit:0x2a201b,second:0xe6d8ba,helmet:0xe6d8ba,stripe:0xc24a1f,wheel:[0,41,-44]})
  bake(body);bake(wing)

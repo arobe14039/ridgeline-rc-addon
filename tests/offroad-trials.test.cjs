@@ -112,7 +112,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  await page.click('#menu')
  assert.equal(await page.locator('#climbs button').count(),0)
  await page.click('[data-tab=vehicle]')
- await page.getByRole('button',{name:/Furrowby/}).click()
+ await page.getByRole('button',{name:/Hay Bale/}).click()
  for(const [button,id,name] of [[1,'trestle','Broken Trestle'],[2,'chopping-block','Chopping Block'],[3,'shelf-life','Shelf Life']]){
    await page.click('#menu')
    await page.click('[data-tab=course]')

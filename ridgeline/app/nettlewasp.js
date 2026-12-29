@@ -5,7 +5,7 @@ import {mat,group,mesh,box,disc,ring,bake,tube,texture,rcAntenna,lensGlass} from
 import {word} from './livery.js'
 import {curve,within,facet,sheet,rope,decal,smooth,range} from './whirligust.js'
 const {PI,sin,cos,tan,abs,min,max,sqrt,hypot,asin,exp,log,round,floor}=Math
-// The Nettlewasp 200, a made-up 1980s two-stroke enduro bike. Drawn in inches:
+// The Dirt Cricket 200, a made-up 1980s two-stroke enduro bike. Drawn in inches:
 // y = 0 on the ground at ride height, z = 0 midway
 // between the axles, the front wheel toward -z and the rider's left at -x.
 const AXLE=28,FRONT=13.7,REAR=13.05,RAKE=.471
@@ -273,6 +273,10 @@ const coil=(p,m,r,points,sides=5)=>mesh(p,new T.TubeGeometry(new T.CatmullRomCur
 // ---- Lettering, drawn as strokes on a grid with y up -----------------------------
 const glyphs={
  H:[1.3,[[.2,0],[.2,1.42]],[[1.08,1.42],[1.08,0]],[[.2,.74],[1.08,.74]]],
+ D:[1.2,[[.2,0],[.2,1.42],[.5,1.42],['q',1.08,1.42,1.08,.72],['q',1.08,0,.5,0],[.2,0]]],
+ C:[1.2,[[1.08,1.14],['q',.96,1.44,.62,1.44],['q',.14,1.42,.14,.72],['q',.14,0,.62,-.02],['q',.96,0,1.08,.28]]],
+ c:[.92,[[.84,.84],['q',.74,1.02,.5,1.02],['q',.14,1.02,.14,.5],['q',.14,.02,.5,.02],['q',.74,.02,.84,.2]]],
+ ' ':[.5],
  o:[1.08,[[.5,.02],['q',.14,.02,.14,.5],['q',.14,1.02,.52,1.02],['q',.9,1.02,.9,.52],['q',.9,.02,.5,.02]]],
  e:[1.02,[[.16,.54],[.86,.54],['q',.86,1.02,.5,1.02],['q',.14,1.02,.14,.5],['q',.14,.02,.52,.02],['q',.76,.02,.86,.18]]],
  f:[.72,[[.26,0],[.26,1.1],['q',.28,1.46,.66,1.42]],[[.04,.92],[.6,.92]]],
@@ -288,8 +292,6 @@ const glyphs={
  n:[1.04,[[.18,0],[.18,1.04]],[[.18,.62],['q',.2,1.02,.54,1.02],['q',.84,1,.84,.68],[.84,0]]],
  t:[.7,[[.3,1.36],[.3,.3],['q',.3,.03,.62,.05]],[[.04,.98],[.62,.98]]],
  r:[.7,[[.18,0],[.18,1.04]],[[.18,.58],['q',.22,1,.64,.98]]],
- p:[1.04,[[.18,1.04],[.18,-.44]],[[.18,.62],['q',.2,1.02,.54,1.02],['q',.9,1,.9,.52],['q',.9,.02,.54,.02],['q',.22,.04,.18,.36]]],
- N:[1.24,[[.2,0],[.2,1.42],[1,0],[1,1.42]]],
  '-':[.62,[[.08,.52],[.52,.52]]],
  2:[1.06,[[.12,1.02],[.12,1.2],['q',.14,1.4,.36,1.4],[.7,1.4],['q',.92,1.4,.92,1.18],[.92,.92],['q',.92,.76,.7,.74],[.34,.7],['q',.12,.66,.12,.44],[.12,.02],[.96,.02]]],
  0:[1.06,[[.12,.24],[.12,1.18],['q',.12,1.4,.34,1.4],[.7,1.4],['q',.92,1.4,.92,1.18],[.92,.24],['q',.92,.02,.7,.02],[.34,.02],['q',.12,.02,.12,.24],[.12,.6]]]
@@ -308,16 +310,16 @@ function script(c,text,x,y,w,size,strokes,lean=0){
   }
  }
 }
-// The badge on the side plates: a wasp in flight seen from above, two units wide.
-function wasp(c){
+// The badge on the side plates: a cricket seen from above, two units wide.
+function cricket(c){
  const egg=(x,y,a,b,turn,k)=>{c.fillStyle=k;c.beginPath();c.ellipse(x,y,a,b,turn,0,2*PI);c.fill()}
- c.lineCap='round';c.strokeStyle='#1d1420';c.lineWidth=.07
- for(const s of [-1,1]){c.beginPath();c.moveTo(s*.08,.72);c.quadraticCurveTo(s*.2,1.05,s*.5,1);c.stroke()}
- for(const s of [-1,1]){egg(s*.56,.34,.62,.17,s*.42,'#8fd3cf');egg(s*.46,.06,.46,.13,-s*.12,'#8fd3cf')}
- egg(0,.3,.24,.3,0,'#1d1420');egg(0,.68,.2,.16,0,'#e8a317')
- // Narrow waist, striped abdomen and the sting.
- c.save();c.beginPath();c.moveTo(-.05,.04);c.quadraticCurveTo(-.4,-.3,-.24,-.62);c.quadraticCurveTo(-.12,-.86,0,-1.04);c.quadraticCurveTo(.12,-.86,.24,-.62);c.quadraticCurveTo(.4,-.3,.05,.04);c.closePath();c.fillStyle='#e8a317';c.fill();c.clip()
- c.fillStyle='#1d1420';for(const y of [-.2,-.42,-.64,-.84])c.fillRect(-.5,y,1,.11);c.restore()
+ const line=(w,...q)=>{c.strokeStyle='#2a1022';c.lineWidth=w;c.lineCap=c.lineJoin='round';for(const s of [-1,1]){c.beginPath();for(const [x,y] of q)c.lineTo(s*x,y);c.stroke()}}
+ // Feelers, two pairs of short legs and the long folded jumping legs.
+ line(.05,[.1,.7],[.3,.92],[.72,.98]);line(.08,[.1,.4],[.52,.5],[.72,.76]);line(.08,[.1,.14],[.58,.14],[.84,-.04])
+ line(.17,[.16,-.1],[.62,.3]);line(.08,[.62,.3],[.6,-.62],[.8,-.92]);line(.05,[.08,-.7],[.2,-1])
+ egg(0,-.24,.29,.6,0,'#4a1238')
+ for(const s of [-1,1])egg(s*.12,-.2,.14,.52,s*.08,'#149c98')
+ egg(0,.38,.27,.2,0,'#d9601a');egg(0,.62,.22,.18,0,'#4a1238');for(const s of [-1,1])egg(s*.15,.68,.07,.07,0,'#f3f4f6')
 }
 
 // ---- Bodywork ----------------------------------------------------------------------
@@ -332,19 +334,17 @@ const tankFaces=[
  [[1,.1,.2],[6.75,35.2,-7.4]],[[1,.62,.1],[6.75,35.6,-7.4]],[[1,.2,-.72],[6.7,35,-8.1]],[[1,.22,-1.9],[5.1,36,-10.4]],[[1,-.5,.1],[6.5,32.6,-6]],[[.8,1.6,-.2],[3.5,41.9,-6]]
 ]
 const tankFlank=flankOf(tankFaces)
-// Generous corners: the tank is a soft pebble, not a folded box.
-const TANK=2.3
 // The lower front of each side steps in behind a molded edge.
 const STEP=[[-5,29],[-5.9,32.9],[-6.6,33.5],[-9.2,33.2],[-13.4,36.2],[-14,29]]
 let tankSkin
 function tankSide(z,y,e,lift){
- tankSkin??=sideOf(solid(new T.Group(),null,tankFaces,{r:TANK,size:99}).geometry)
+ tankSkin??=sideOf(solid(new T.Group(),null,tankFaces,{r:.85,size:99}).geometry)
  return [e*((tankSkin(z,y)??tankFlank(z,y)-.4)+lift),y+lift*.2,z]
 }
 function tank(p,m){
  // Which side of the step a point is on, seen from the side.
  const edge=(x,y,z)=>-within(STEP,z,y)
- solid(p,m.paint,tankFaces,{r:TANK,keep:edge,size:1.3});solid(p,m.paint,tankFaces,{r:TANK,sink:.24,keep:(x,y,z)=>1-edge(x,y,z),size:1.3})
+ solid(p,m.paint,tankFaces,{r:.85,keep:edge,size:1.3});solid(p,m.paint,tankFaces,{r:.85,sink:.24,keep:(x,y,z)=>1-edge(x,y,z),size:1.3})
  for(const e of [-1,1]){
   // The molded step itself, rounded over from the upper surface.
   const line=soft(STEP.slice(0,5).map(q=>[...q,.35]),.35,5).filter(([z,y])=>y>30.9&&z>-11.4)
@@ -352,7 +352,7 @@ function tank(p,m){
   // Welded seam round the belly.
   rope(p,m.paint,.055,range(-4.4,4.2,36).map(z=>tankSide(z,31.7+.02*z,e,.01)),6)
   decal(p,(x,y)=>{const u=e<0?x:7.4-x;return tankSide(-6.4+u,34.7+y-u*.05,e,.05)},7.4,3.1,c=>{
-   c.scale(.8,.8);script(c,'Nettlewasp',.85,1.8,7.3,.95,[['#f3f4f6',.6],['#4a1238',.35]])
+   c.scale(.8,.8);script(c,'Dirt Cricket',.45,1.8,8.2,1.02,[['#f3f4f6',.6],['#4a1238',.35]])
    script(c,'200',5.2,.36,2.9,.72,[['#f3f4f6',.62],['#d9601a',.33]])
   },{px:90,n:36,k:16})
   // Mounting bolt through a washer at the nose.
@@ -388,7 +388,7 @@ function seat(p,m){
   sheet(p,m.vinyl,rows)
   // Stitched seam where the top cover meets the sides, and the bottom welt.
   rope(p,m.vinyl,.07,zs.slice(1).map(z=>seatAt(z,.4,e,.01)),6);rope(p,m.black,.11,zs.slice(2).map(z=>seatAt(z,.77,e,.0)),6)
-  decal(p,(x,y)=>{const z=e<0?14.9+x:23.9-x;return seatSide(z,33.05+y*.96+(z-14.9)*.33,e,.05)},9,3.5,c=>{c.translate(.3,.35);c.scale(.95,.92);word(c,'NETTLEWASP',.1,.6,8.4,1.7,'#f3efe6',{weight:.19,lean:.16})},{px:64,n:26,k:14})
+  decal(p,(x,y)=>{const z=e<0?14.9+x:23.9-x;return seatSide(z,33.05+y*.96+(z-14.9)*.33,e,.05)},9,3.5,c=>{c.translate(.3,.35);c.scale(.95,.92);word(c,'DIRT CRICKET',.1,.5,8.4,2,'#f3efe6',{weight:.2,lean:.16})},{px:64,n:26,k:14})
  }
  // Tool bag strapped on the rear fender: soft, a little slumped, with a zipped lid.
  const bag=group(p,0,39.5,28.55);bag.rotation.x=-.02
@@ -404,19 +404,19 @@ function seat(p,m){
 }
 
 // ---- Side panels -----------------------------------------------------------------------
-const TOP=[[7.1,30.75],[14.6,32.25],[18.4,34,2],[23,35,3],[27.6,32.8,3],[28.4,29,3],[26.6,25.2,3],[22.2,23.8,3],[18.6,25.2,2]]
-const SIDE={[-1]:[[4.1,30.75,.4],[5.7,31,.5],...TOP,[16,27.2,1.5],[12.9,27.75,.6],[7.4,29.3,.8],[4.6,29.85,.45]],1:[[3.7,30.5,.6],[5.4,31.1,.5],...TOP,[16.2,27.3,.8],[6.4,27.5,.7],[3.4,29.2,.7]]}
-const PLATE=range(0,2*PI,20).slice(0,-1).map(a=>[23.1+4.35*cos(a),29.45+4.75*sin(a),.5])
+const TOP=[[7.1,30.75],[14.6,32.25],[18.7,33.7],[19.4,33.2,.25],[20.2,33.25,.25],[20.7,34.2,.3],[23.8,34.5,1.4],[25.8,33.2,1.6],[27.6,29.6,2],[27.3,27.2,1.6],[25.6,26,1.6],[20.7,24.35,1],[19.1,24.6,1]]
+const SIDE={[-1]:[[4.1,30.75,.4],[5.7,31,.5],...TOP,[16.6,26.8,1.5],[14.6,27.7,.8],[12.9,27.75,.6],[7.4,29.3,.8],[4.6,29.85,.45]],1:[[3.7,30.5,.6],[5.4,31.1,.5],...TOP,[17.2,26.6,1],[16.2,27.3,.8],[6.4,27.5,.7],[3.4,29.2,.7]]}
+const PLATE=[[14.9,31.6,.9],[18.9,33.15,.3],[19.5,32.75,.25],[20.3,32.8,.25],[20.95,33.75,.4],[23.6,34,1.5],[25.4,32.8,1.6],[27.1,29.5,2],[26.8,27.4,1.5],[25.2,26.4,1.4],[20.8,24.85,.8],[19.5,25.1,.9],[17.3,27.3,1.2]]
 const COVER=[[.8,29.3,.6],[4.7,29.2,1.5],[13,27.5,.5],[9.7,21.2,.8],[3.6,20.5,.7]]
 const flank=(z,y)=>4.95+1.55*smooth(2,15,z)-.8*smooth(20,28.5,z)+.35*sin((y-20)*.26)-.012*max(0,28-y)**2
 function sides(p,m){
  for(const e of [-1,1]){
   molded(p,m.paint,SIDE[e],(z,y,s)=>[e*(flank(z,y)-s),y,z],{thick:.45,roll:.3,step:.36})
-  // White oval plate standing just proud of the panel.
+  // White number plate standing just proud of the green.
   molded(p,m.plate,PLATE,(z,y,s)=>[e*(flank(z,y)+.15-s),y,z],{thick:.1,roll:.16,step:.55})
-  decal(p,(x,y)=>{const z=20.6+x,Y=27+y;return [e*(flank(z,Y)+.2),Y,z]},4.6,4.6,c=>{c.translate(2.3,2.3);c.scale(2.05,2.05);wasp(c)},{px:90,n:16,k:16})
+  decal(p,(x,y)=>{const z=20.3+x,Y=26.9+y;return [e*(flank(z,Y)+.2),Y,z]},4.6,4.6,c=>{c.translate(2.3,2.3);c.scale(2.05,2.05);cricket(c)},{px:90,n:16,k:16})
   const stud=(z,y,r=.3)=>{const x=flank(z,y);across(p,m.black,e*(x+.03),y,z,r*1.35,.12,20);across(p,m.steel,e*(x+.1),y,z,r,.14,18);across(p,m.dark,e*(x+.18),y,z,r*.42,.02,6)}
-  stud(e<0?14.6:8.6,e<0?28.4:28.9);stud(16.6,29.6,.24)
+  stud(e<0?14.6:8.6,e<0?28.4:28.9);stud(19.75,33.75,.24);stud(20.8,29.2,.2)
  }
  molded(p,m.black,COVER,(z,y,s)=>[-(5.1-s+.03*(z-1)),y,z],{thick:.45,roll:.3,step:.24})
  rope(p,m.black,.07,[...soft(COVER.map(([z,y,r])=>[z+(6.2-z)*.07,y+(25.4-y)*.09,r]),.5,5)].concat([[1.2,28.8]]).slice(0,-1).map(([z,y])=>[-(5.12+.03*(z-1)),y,z]),6)
@@ -431,9 +431,15 @@ function tail(p,m){
  const at=skin(p,m.paint,TAIL,a=>a<.7?[a/.7*.94,.012+.05*(a/.7)**4]:[.94+.06*sin((a-.7)/.3*PI/2),.062+.938*((a-.7)/.3)**1.25],{across:52,steps:70,lip:.1,shift:(a,t)=>-.06*a*a*smooth(.8,1,t)})
  // Pressed ribs along the top.
  for(const u of [-.42,.42])rope(p,m.paint,.13,range(.05,.52,20).map(t=>at(t,u)),8)
- // One round tail lamp on a short black pod.
- const pod=group(p,0,35.6,37.4);pod.rotation.x=-.55
- disc(pod,m.black,0,0,-.7,2.6,3,36);disc(pod,m.red,0,0,.75,2.25,.7,36);ring(pod,m.chrome,0,0,.95,2.3,.16,36);disc(pod,m.lamp,0,0,.95,1.05,.5,24)
+ // Angular tail lamp down the slope.
+ const lamp=(m2,k,lift)=>{
+  const side=[[34.3,37.75],[36.3,37.35],[37.75,36.2],[38.5,34.6],[38.2,33.7]],low=[[34.3,37.2],[35.2,36.4],[36.4,35.3],[37.6,34.2],[38.2,33.6]],rows=[]
+  for(let i=0;i<5;i++){const w=2.7*k*[.93,1,1.02,1,.95][i];rows.push([[-w,low[i][1],low[i][0]],[-w,(side[i][1]*2+low[i][1])/3+lift,(side[i][0]*2+low[i][0])/3+lift],[-w*.86,side[i][1]+lift,side[i][0]+lift],[w*.86,side[i][1]+lift,side[i][0]+lift],[w,(side[i][1]*2+low[i][1])/3+lift,(side[i][0]*2+low[i][0])/3+lift],[w,low[i][1],low[i][0]]])}
+  rows.push(rows.at(-1).map(([x])=>[x,33.6,38.1]));rows.unshift(rows[0].map(([x])=>[x,37.3,34.2]));return sheet(p,m2,rows,true)
+ }
+ lamp(m.black,1.02,-.42);lamp(m.red,1,.06)
+ box(p,m.lamp,0,35.9,36.6,2,.7,1.4,.2).rotation.x=.75
+ for(let i=0;i<9;i++){const t=i/8,z=36.4+1.9*t,y=37.35-2.6*t**1.15;box(p,m.red,0,y,z,4.3,.05,.07)}
  // Grab rail each side of the tail, with its bolt.
  for(const e of [-1,1]){
   tube(p,m.frame,.3,[[e*4.9,35.7,23],[e*5,35.95,26.5],[e*4.95,35.95,30.7]]);bar(p,m.frame,.28,[e*4.9,33.6,25],[e*4.95,35.8,30.6])
@@ -452,24 +458,44 @@ function mudguard(p,m){
  for(const x of [-.5,.5])for(const t of [.5,.565]){const [a,b,c]=at(t,x);nut(p,m.chrome,a,b+.12,c,.34,.2,[.2,0,0]);nut(p,m.steel,a,b+.05,c,.55,.08,[.2,0,0],20)}
 }
 
-// ---- Headlight ---------------------------------------------------------------------------------
-const LAMP=-17.4
+// ---- Headlight shell ---------------------------------------------------------------------------
+const LENS=[[-2.25,41.35,.4],[2.25,41.35,.4],[2.4,45,.4],[-2.4,45,.4]],LAMP=-17.2
+const maskFaces=[
+ [[0,.03,-1],[0,43,LAMP-.05]],[[1,.1,-.3],[3.05,43,LAMP]],[[1,-.3,-.42],[2.95,41,LAMP]],[[0,.88,-.48],[0,45.3,LAMP]],
+ [[0,-.86,-.52],[0,40.75,LAMP]],[[.5,.7,-.4],[2.95,45.25,LAMP]],[[.6,-.7,-.4],[2.75,40.9,LAMP]],[[0,0,1],[0,0,-6]]
+]
 function mask(p,m){
- // One round lamp in a black bucket, hung from the fork on two arms.
- const eye=group(p,0,41.6,LAMP);eye.rotation.y=PI
- mesh(eye,new T.SphereGeometry(2.75,36,18,0,2*PI,0,PI/2),m.black,0,0,-.3).rotation.x=-PI/2;disc(eye,m.black,0,0,0,2.75,.8,40);ring(eye,m.chrome,0,0,.45,2.62,.24,44)
- const bowl=mesh(eye,new T.SphereGeometry(2.5,36,14),m.mirror,0,0,.42);bowl.scale.z=.16
- const glass=mesh(eye,new T.SphereGeometry(2.52,36,14),lensGlass,0,0,.5);glass.scale.z=.24;glass.castShadow=false
- for(let i=-6;i<=6;i++){const h=sqrt(max(0,5.6-(i*.36)**2));box(eye,m.polish,i*.36,0,.62+.17*h,.05,1.6*h,.05)}
- for(const e of [-1,1]){plate(p,m.alloy,e*2.95,[[LAMP-.2,42.3,.3],[LAMP+.6,42.4,.3],[-14,41.9,.4],[-13.8,40.6,.4],[LAMP-.2,40.9,.3]],.2);across(p,m.steel,e*3.15,41.6,LAMP+.1,.36,.3,6)}
- // Small painted fly screen above it, curved round the bars, with a white field.
- const screen=(t,u,lift=0)=>{const w=3.5-.5*t-.5*t*t;return [u*w,44.4+7*t-.5*u*u*t,LAMP+.2+3.4*t+1.5*u*u-lift]}
- const top=u=>1-.22*abs(u)**2.6
- for(const d of [0,-.14])sheet(p,m.paint,range(0,1,16).map(t=>range(-1,1,28).map(u=>screen(t*top(u),u,d))))
- rope(p,m.black,.13,[...range(-1,1,28).map(u=>screen(top(u),u)),...range(1,-1,28).map(u=>screen(0,u)),screen(top(-1),-1)],8)
- sheet(p,m.plate,range(.2,.82,10).map(t=>range(-1,1,20).map(u=>screen(t,u*.66*sqrt(max(0,1-((t-.51)/.315)**4)),.08))))
- for(const e of [-1,1])tube(p,m.black,.2,[[e*2.5,45.4,LAMP+1.4],[e*2.6,44.6,-14.4],[e*2.6,43.8,-12.8]])
- for(let i=0;i<5;i++)tube(p,m.cable,.1,[[-.4+i*.2,41.6,-14.6],[-.9+i*.4,41.2,-12.8],[-.8+i*.3,40.4,-11.2]])
+ const lens=soft(LENS,.4)
+ // Body round the lamp, open at the back where the fork passes.
+ solid(p,m.paint,maskFaces,{r:.3,size:.8,keep:(x,y,z)=>min(z<LAMP+.5?-within(lens,x,y):1,legZ(y)-2.3-z,y>44?max(-14.3-z,44.6-y):1)})
+ for(const e of [-1,1]){
+  // Leg down each side to the lower clamp, with a return along the fork.
+  const leg=(u,y)=>{const t=(40.6-y)/4.9;return [e*(3.2-.3*t-.95*(1-min(1,u*2.2))),y,-16.45+.7*t+max(0,u-.455)*2.6]}
+  sheet(p,m.paint,range(35.7,41.6,12).map(y=>range(0,1,18).map(u=>leg(u,y))))
+  sheet(p,m.paint,range(35.7,41.6,6).map(y=>[leg(0,y),[e*2.1,y,-15.7+.6*(40.6-y)/4.9]]))
+  nut(p,m.chrome,e*2.35,36.25,-16.05,.3,.2,[PI/2,0,0]);nut(p,m.black,e*2.35,36.25,-15.98,.5,.12,[PI/2,0,0],20)
+ }
+ // Cross piece under the open window.
+ sheet(p,m.paint,[[36.9,-15.75],[36.85,-16],[35.8,-15.9],[35.5,-15.3]].map(([y,z])=>range(-2.9,2.9,6).map(x=>[x,y,z])))
+ // Visor: a flat sloping board with turned-down edges, and its white plate.
+ const deep=t=>[LAMP-.15+(t<.5?0:0)+7.4*t,45.62+3.55*t-.35*t*t],half=t=>2.95+1.75*t**.8
+ const board=(t,u,lift=0)=>{const a=abs(u),[z,y]=deep(t),w=half(t),d=a>.86?((a-.86)/.14)**1.6:0;return [Math.sign(u)*w*(a<.86?a/.86*.96:.96+.04*sin((a-.86)/.14*PI/2)),y+.22*(1-(a/.86)**2)*(a<.86?1:0)-.75*d+lift,z+.3*d-lift*.5]}
+ const us=range(-1,1,40),ts=range(0,1,26),tip=(t,u)=>board(t-.13*abs(u)**5*smooth(.75,1,t),u)
+ sheet(p,m.paint,ts.map(t=>us.map(u=>tip(t,u))))
+ rope(p,m.paint,.09,[...ts.map(t=>tip(t,-1)),...us.map(u=>tip(1,u)),...ts.slice().reverse().map(t=>tip(t,1))],7)
+ const pane=soft([[-.68,.09,.06],[.68,.09,.06],[.76,.72,.1],[.5,.93,.12],[-.5,.93,.12],[-.76,.72,.1]],.08)
+ mesh(p,facet((u,t)=>board(t,u,.07),range(-.8,.8,36),range(.05,.97,24),{keep:(u,t)=>within(pane,u,t)*4}),m.plate)
+ // Lamp: black rim, bright pressed reflector, bulb with its hood, fluted glass.
+ const loop=[...lens,lens[0]]
+ sheet(p,m.paint,[0,.35].map(d=>loop.map(([x,y])=>[x*(1-d*.06),y,LAMP-.02+d])));rope(p,m.black,.13,loop.map(([x,y])=>[x*.975,43.2+(y-43.2)*.975,LAMP+.1]),8)
+ const bowl=(x,y)=>LAMP+.35+1.9*(1-min(1,(x/2.6)**2*.8+((y-43.2)/2.3)**2*.8))
+ sheet(p,m.mirror,range(41.3,45.05,22).map(y=>range(-2.4,2.4,26).map(x=>[x,y,bowl(x,y)+(abs(y-43.2)<.55?-.25:0)])))
+ disc(p,m.mirror,0,43.2,LAMP+1.2,.34,.8,20);mesh(p,new T.SphereGeometry(.3,16,12),m.plate,0,43.2,LAMP+.85)
+ const glass=sheet(p,lensGlass,range(41.3,45.05,8).map(y=>range(-2.3,2.3,20).map(x=>[x,y,LAMP-.02-.16*(1-(x/2.4)**2)])));glass.castShadow=false
+ for(let i=-6;i<=6;i++){const o=box(p,lensGlass,i*.32,43.2,LAMP-.02,.05,3,.06);o.castShadow=false}
+ for(const [x,y] of [[-2.05,44.75],[2.05,41.6],[-2,41.6]])nut(p,m.steel,x,y,LAMP-.06,.1,.08,[PI/2,0,0],10)
+ mesh(p,new T.CylinderGeometry(2.2,1.5,2.6,24),m.black,0,43.2,-13.9).rotation.x=PI/2
+ for(let i=0;i<5;i++)tube(p,m.cable,.1,[[-.4+i*.2,42.8,-12.8],[-.9+i*.4,41.6,-12],[-.8+i*.3,40.4,-11.2]])
  // Odometer behind the visor.
  const dial=group(p,.3,46.3,-11.5);dial.rotation.x=-.75
  box(dial,m.black,0,0,.1,4.2,1.9,3.1,.3)
@@ -530,8 +556,13 @@ function upper(p,m){
   // Blade of the lever, dog-legged, with a ball at the end.
   const blade=[[10.2,46.55,z+1.7],[11.4,46.4,z+1.35],[13,46.25,z+2.2],[15.2,46.1,z+3.1],[16.5,46.05,z+3.7]]
   for(const d of [-.12,.12])tube(p,m.polish,.17,blade.map(([a,b,c])=>[e*a,b+d,c]));mesh(p,new T.SphereGeometry(.36,16,12),m.polish,e*16.6,46.05,z+3.75)
-  // Open hand guard: one bent alloy bar from the grip's end to the clamp.
-  tube(p,m.polish,.3,[[e*17.1,46.5,z+5.8],[e*17.2,46.3,z+3.2],[e*15.8,46.2,z+.2],[e*12.4,46.3,z-1.1],[e*9,46.4,z+1.6]]);nut(p,m.steel,e*17.1,46.5,z+6,.36,.3,[PI/2,0,0])
+  // Handguard: a faceted scoop that wraps back over and under the hand.
+  const bend=(v,k=.22)=>v/k>30?v:k*log(1+exp(v/k))
+  const front=(x,y)=>z-1.1+bend(y-46.9)*1.9+bend(44.7-y)*1.75+bend(x-14.8)*.95+bend(12-x)*.55+.05*(x-12)
+  const guard=[[10.5,47.6,.4],[12.2,48.2,.5],[15.9,48.55,.5],[16.7,47.5,.7],[17.3,45.6,.8],[16.2,42.75,.4],[13.2,43.3,.7],[12.1,44.7,.6],[11.6,45.6,.4],[10.4,45.8,.3]]
+  molded(p,m.paint,guard,(x,y,s)=>[e*x,y,front(x,y)+s],{step:.2,thick:.22,roll:.22})
+  molded(p,m.paint,guard,(x,y,s)=>[e*x,y,front(x,y)+.26+s*0],{step:.4,thick:-.12,roll:.22})
+  box(p,m.paint,e*10.3,46.7,z+1.1,1.1,1.6,1.5,.25);nut(p,m.steel,e*10.9,46.7,front(10.9,46.7)-.05,.26,.14,[PI/2,0,0],14)
  }
  // Cables: throttle, clutch, front brake hose, speedometer.
  tube(p,m.cable,.17,[[10.9,47.4,z+3],[8.4,48.2,z+1.2],[4.4,47.4,z-.6],[1.9,44.6,z-.6],[1.3,40.6,z+1.4],[1.6,37,z+4]])
@@ -652,7 +683,7 @@ function swingarm(p,m){
   const snail=range(0,2*PI*.97,40).map(a=>{const r=.85+.75*a/(2*PI);return [AXLE+r*cos(a+2.6),REAR+r*sin(a+2.6)]})
   plate(p,m.polish,e*5.3,snail,.18,{bevel:.03,r:.05});across(p,m.steel,e*5.5,REAR,AXLE,.66,.36,6);across(p,m.polish,e*5.75,REAR,AXLE,.36,.5,16);across(p,m.dark,e*6.01,REAR,AXLE,.18,.02,12)
   decal(p,(x,y)=>{const s=.3+(e<0?x:9.6-x)/run,[z,yy]=on(s,y-.95);return [e*5.19,yy,z]},9.6,1.9,c=>{
-   c.save();c.translate(.1,-.1);script(c,'two-stroke',.3,.35,8.8,.95,[['#17181a',.36]],.1);c.restore();script(c,'two-stroke',.3,.35,8.8,.95,[['#fbfbfa',.33]],.1)
+   c.save();c.translate(.1,-.1);script(c,'racket',.3,.35,8.8,.95,[['#17181a',.36]],.1);c.restore();script(c,'racket',.3,.35,8.8,.95,[['#fbfbfa',.33]],.1)
   },{px:90,n:4,k:2})
  }
  across(p,m.steel,0,REAR,AXLE,.42,10.6,16);across(p,m.alloy,0,py,pz,.95,8.4,24)

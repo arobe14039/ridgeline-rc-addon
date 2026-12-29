@@ -251,7 +251,7 @@ function steelWheel(model){
 // Reuse one chassis per vehicle. Only the changed material or accessory is cloned.
 const accessories=new Map()
 const coatings=[null,mat(0x262c35,.65,.28),mat(0xdcb16a,.73,.29),chrome]
-// `body` is set for the Thistlejack and the Brackenback, whose parts sit elsewhere.
+// `body` is set for the Mud Newt and the Rock Toad, whose parts sit elsewhere.
 function accessory(parent,type,level,body){
  if(!level)return
  const key=[type,level,body].join(':')
@@ -291,8 +291,8 @@ function accessory(parent,type,level,body){
    }
   }
   if(type==='lights'){
-   // On the Thistlejack the bar bolts to the windshield frame, clear of its lamps. On
-   // the Brackenback it stands on the roof rack, and the spots on the stinger.
+   // On the Mud Newt the bar bolts to the windshield frame, clear of its lamps. On
+   // the Rock Toad it stands on the roof rack, and the spots on the stinger.
    const roof=level===2,[y,z]=thistlejack?roof?[.955,-.03]:[.235,-1.42]:brackenback?roof?[.9,-.266]:[.375,-1.43]:[.143,-1.59]
    part(trim,0,y-.09,z,.64,.051,.093,.014)
    if(level===1)for(const s of [-1,1]){
@@ -329,9 +329,9 @@ function accessory(parent,type,level,body){
     else box(g,alloy,.133*sin(a),.133*cos(a),.209,.022,.138,.019).rotation.z=-a
    }
   }
-  // Load bed behind the Thistlejack's rear bench, or the Brackenback's roof cases.
+  // Load bed behind the Mud Newt's rear bench, or the Rock Toad's roof cases.
   if(body&&type==='cargo'){g.scale.z=.64;g.position.z=thistlejack?.99:.4}
-  // Both bumpers sit higher and closer in than on other trucks. The Brackenback's rear
+  // Both bumpers sit higher and closer in than on other trucks. The Rock Toad's rear
   // one stays below the spare wheel.
   const shift=thistlejack?{front:[.125,.13],rear:[.125,-.02]}[type]:brackenback?{front:[.13,.15],rear:[-.06,-.22]}[type]:null
   if(shift)for(const o of g.children){o.position.y+=shift[0];o.position.z+=shift[1]}
@@ -401,7 +401,7 @@ export function fitVehicle(rig,model){
  })
 }
 
-// The Furrowby, our own farm pickup with a narrow bed between round rear fenders, drawn in the same millimeter
+// The Hay Bale, our own classic pickup, drawn in the same millimeter
 // coordinate system as its shell.
 function magWheel(){
  const w=new T.Group()
@@ -435,22 +435,18 @@ function pickup(b,model,paint,lamp){
  const p=group(b);p.scale.setScalar(model.mm)
  const amber=mat(0xee6818,.3,.22),bright=mat(0xe7ebf0,.72,.19),liner=mat(0x1c2127,.12,.71)
  const rod=(m,r,...points)=>tube(p,m,r,points)
- const brown=mat(0x4a2c1c,.05,.38)
- // Behind the cab the bed is narrow, and a round fender swells out over the wheel.
- const waist=z=>z<14.2?0:4.8*Math.min(1,Math.max(0,(Math.abs(z-49.5)-17)/7))**1.6
- // Sweep the rounded shoulder, sill and rolled lips along the two cutouts.
+ // Sweep the shoulder, crease, sill and rolled lips along the two cutouts.
  for(const s of [-1,1]){
    const rows=[],lip=[]
    for(let j=0;j<=312;j++){
      const z=-74+j*.5,d=Math.abs(Math.abs(z)-49.5)
      const bottom=31+17*Math.sqrt(Math.max(0,1-(d/18.4)**2))
      const flare=Math.max(0,1-d/21)
-     const drop=z<14.2?0:7*Math.min(1,Math.max(0,1-waist(z)/4.8))
-     const f=(x,y)=>[s*(x-waist(z)),y,z]
+     const f=(x,y)=>[s*x,y,z]
      rows.push([f(27,bottom),f(29.5+flare,bottom),f(30.2+flare,bottom+.65),
-       f(30.9+flare,Math.max(bottom+1,38)),f(31.2+flare*.7,Math.max(bottom+1.3,43)),
-       f(31+flare*.4,49.4-drop*.1),f(30.2-drop*.12,52.6-drop*.12),f(28.8-drop*.3,54.6),f(28-drop*.2,55.6),f(27.4-drop*.1,56),f(26.4,56),f(26.4,bottom)])
-     if(d<19)lip.push(f(30.5+flare,bottom+.38))
+       f(30.6+flare,Math.max(bottom+1,39)),f(30.15,Math.max(bottom+1.3,40)),
+       f(30.65,51.5),f(30.85,52),f(30.4,52.7),f(29,54.4),f(28.7,56),f(26.9,56),f(26.9,bottom)])
+     if(d<19)lip.push(f(30.26+flare,bottom+.38))
    }
    const pos=[],uv=[],indices=[]
    rows.forEach((row,i)=>row.forEach((v,j)=>{
@@ -463,26 +459,26 @@ function pickup(b,model,paint,lamp){
    g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
    g.setIndex(indices);g.computeVertexNormals();mesh(p,g,paint)
    for(const end of [-1,1])tube(p,paint,.5,lip.filter(v=>v[2]*end>0))
-   for(const z of [-25,9.5])rod(trim,.13,[s*30.4,31,z],[s*31.2,42,z],[s*31.05,49.4,z],[s*29,55,z])
-   // Running board from the door to the rear fender, with ribs.
-   box(p,trim,s*28,32.2,3,8,1.6,50,.6);for(let i=0;i<9;i++)box(p,steel,s*29,33.1,-19+i*5.4,5,.3,1.2,.1)
-   const side=group(p,s*31.1,0,0);side.rotation.y=s*PI/2
-   box(side,chrome,-s*3,50.4,.2,6.6,1.05,.72,.3)
-   box(side,seal,-s*3,50.45,.59,4.9,.46,.15)
-   plaque(side,s*20,47,.33,9,2.05,'4 X 4','#252c32','#eeeeee')
-   box(side,amber,s*69,46,.2,4.2,1.8,.6,.3)
+   for(const z of [-25,9.5,13])rod(trim,.13,[s*30,31,z],[s*30.45,42,z],[s*30.9,52,z],[s*29,55,z])
+   const side=group(p,s*30.72,0,0);side.rotation.y=s*PI/2
+   box(side,chrome,-s*3,52.4,.2,6.6,1.05,.72,.3)
+   box(side,seal,-s*3,52.45,.59,4.9,.46,.15)
+   plaque(side,s*20,51.8,.33,10,2.05,'4 X 4','#252c32','#eeeeee')
+   plaque(side,s*32,47,.29,5.5,1.8,'V8','#c1c6cc','#19222a')
+   for(const z of [-69,77]){
+     box(side,chrome,-s*z,46,0,5.3,2.7,.53,.25)
+     box(side,z<0?amber:red,-s*z,46,.34,4.7,2.05,.35,.16)
+   }
    rod(chrome,.55,[s*28,55,-18],[s*34,58,-20])
    box(p,chrome,s*34,59,-20,5.5,3.5,1.8,.65)
    box(p,steel,s*34,59,-19,4.9,2.9,.2)
  }
  // Hood crown, cowl and narrow vent windows on a tapered cab.
  box(p,paint,0,52,-47,58,7.7,54,1.45)
- box(p,paint,0,55.6,-46,14,2.2,53,1.05);box(p,chrome,0,56.9,-46,1.1,.7,50,.3)
+ box(p,paint,0,55.4,-46,31,1.55,53,.73)
  box(p,paint,0,43,-7,55,23,38,1.6)
  box(p,paint,0,64,10,53,19,3,1.25)
- box(p,brown,0,73.4,-2.6,50.4,3.6,28,1.75);box(p,brown,0,75,-2,42,1.8,22,.85)
- // Sun visor over the windshield.
- box(p,brown,0,73,-18.6,49,1,7,.45).rotation.x=-.2
+ box(p,paint,0,73.34,-3,49.6,3.32,28,1.65)
  box(p,glass,0,64.35,-20.5,48,21,1.3,.6).rotation.x=.586
  box(p,seal,0,64.5,11.54,45.5,14.4,.74,.36)
  box(p,glass,0,64.5,11.93,44.4,13.45,.46,.22)
@@ -500,44 +496,48 @@ function pickup(b,model,paint,lamp){
  }
  box(p,liner,0,47.4,-47,55,1.4,52,.5)
  // Bed liner with raised wheel tubs and twin tubular sport bars.
- box(p,liner,0,42,47,46,3,68,.8)
- for(let x=-20;x<=20;x+=2)box(p,trim,x,43.6,47,1,.82,67,.4)
- box(p,liner,0,49,15.2,46,13,2,.65)
+ box(p,liner,0,42,47,55,3,68,.8)
+ for(let x=-24;x<=24;x+=2)box(p,trim,x,43.6,47,1,.82,67,.4)
+ box(p,liner,0,49,13,55,13,2,.65)
  for(const s of [-1,1]){
-   box(p,liner,s*21.7,49,47,1.4,13,66,.48)
-   box(p,liner,s*19,45,49.5,7,8,30,2.4)
-   rod(chrome,1.35,[s*19,74,18],[s*20.4,45,46])
-   box(p,chrome,s*20.4,44.6,46,4,1,6,.45)
+   box(p,liner,s*26.6,49,47,1.4,13,68,.48)
+   box(p,liner,s*22,45,49.5,12,10,34,3)
+   rod(chrome,1.35,[s*21,74,17],[s*25.5,56,44])
+   box(p,chrome,s*26,56,44,5.5,1,6,.45)
  }
- rod(chrome,1.27,[-19.6,45,18.4],[-19.6,71,18.4],[-18.8,73,18.4],[-16.4,73.7,18.4],[0,73.7,18.4],[16.4,73.7,18.4],[18.8,73,18.4],[19.6,71,18.4],[19.6,45,18.4])
- box(p,paint,0,44.6,81,50,22,3,1)
- box(p,paint,0,45,82.5,43,14,1.25,.6)
- box(p,paint,0,54.3,82.45,44,1.55,1,.48)
+ for(const z of [15,18.3])rod(chrome,1.27,[-23,55,z],[-22,71,z],[-21,73,z],[-18,73.7,z],[0,73.7,z],[18,73.7,z],[21,73,z],[22,71,z],[23,55,z])
+ box(p,paint,0,44.6,81,59,22,3,1)
+ box(p,paint,0,45,82.5,53,15,1.25,.6)
+ box(p,paint,0,54.3,82.45,54,1.55,1,.48)
  // Raised, body-colored tailgate lettering.
- const glyphs={F:[7,4,7,4,4],U:[5,5,5,5,7],R:[6,5,6,5,5],O:[7,5,5,5,7],W:[5,5,7,7,5],B:[6,5,6,5,6],Y:[5,5,2,2,2]}
- Array.from('FURROWBY').forEach((letter,i)=>glyphs[letter].forEach((bits,j)=>{
-   for(let k=0;k<3;k++)if(bits&(4>>k))box(p,brown,4.6*(i-3.5)+1.12*(k-1),44.7+1.35*(2-j),83.19,1.12,1.35,.42,.055)
+ const glyphs={H:[5,5,7,5,5],E:[7,4,7,4,7],A:[7,5,7,5,5],Y:[5,5,2,2,2],B:[6,5,6,5,6],L:[4,4,4,4,7],' ':[]}
+ Array.from('HAY BALE').forEach((letter,i)=>glyphs[letter].forEach((bits,j)=>{
+   for(let k=0;k<3;k++)if(bits&(4>>k))box(p,paint,4.82*(i-3.5)+1.12*(k-1),44.7+1.35*(2-j),83.19,1.12,1.35,.42,.055)
  }))
- // Front: a rounded painted face with a low wide mouth, and one tall lamp in
- // each corner under a body-colored frame.
- box(p,paint,0,44.4,-73,60.4,23,4.6,2.2);box(p,paint,0,49.6,-74.4,24,11,3.6,1.7)
- box(p,bright,0,38.4,-75,48,8,1.6,.78);box(p,trim,0,38.4,-75.6,46,6.4,.9,.43)
- for(const y of [36.9,39.9])box(p,bright,0,y,-76,45,1.1,.8,.35)
- for(const x of [-15,-7.5,0,7.5,15])box(p,bright,x,38.4,-75.9,.8,6,.7,.25)
- plaque(p,0,46,-76.4,17,2.6,'F U R R O W B Y','#23282d','#eef1ee').rotation.y=PI
+ box(p,bright,0,43,-73.4,59.7,16.7,2.4,1)
+ box(p,trim,0,43,-74.65,56.8,14.5,.7,.33)
+ // Upright bars behind a painted crossbar that carries the name.
+ for(let i=-13;i<=13;i++)box(p,steel,i*1.36,43,-75.11,.42,12.6,.4)
+ box(p,paint,0,43,-75.45,36,5,1,.4)
+ plaque(p,0,43,-76,28,3.78,'H A Y   B A L E','#23282d','#eef1ee').rotation.y=PI
+ box(p,paint,0,52,-74,58,4.8,1.7,.8)
  // Badge: a red barn in a chrome frame.
- for(const [m,k,z] of [[chrome,1,-76.2],[mat(0xb3271e),.76,-76.55]]){
+ for(const [m,k,z] of [[chrome,1,-75],[mat(0xb3271e),.76,-75.35]]){
    const barn=new T.Shape([[-2.5,-1.7],[2.5,-1.7],[2.5,.2],[1.7,1.3],[0,2],[-1.7,1.3],[-2.5,.2]].map(([x,y])=>new T.Vector2(x*k,y*k)))
-   barn.closePath();panel(p,m,barn,.6,.12).position.set(0,51,z)
+   barn.closePath();panel(p,m,barn,.6,.12).position.set(0,52,z)
  }
- box(p,bright,0,50.35,-77,1.1,1.5,.2,.05)
+ box(p,bright,0,51.35,-75.78,1.1,1.5,.2,.05)
  for(const s of [-1,1]){
-   const x=s*22.2
-   box(p,paint,x,47,-74.8,10,15.6,3.4,1.6)
-   box(p,chrome,x,47,-76.1,7.6,13.2,1.2,.58);box(p,led,x,48.6,-76.5,6.2,8.6,.9,.42);box(p,amber,x,42.3,-76.5,6.2,2.4,.9,.42)
-   for(let k=-2;k<=2;k++)box(p,bright,x+k*1.15,48.6,-76.98,.14,7.6,.09)
-   // Round lamps stacked on the corners of the narrow bed.
-   for(const [m,y] of [[lamp,49.4],[red,44.4],[amber,39.8]]){disc(p,chrome,s*22.7,y,82.8,2.2,.8,28);disc(p,m,s*22.7,y,83.2,1.75,.7,28)}
+   const x=s*23
+   box(p,chrome,x,43,-75,11,14.3,1.3,.56)
+   box(p,steel,x,44,-75.8,9.4,8.4,.9,.4)
+   box(p,led,x,44,-76.1,8.2,7.2,.6,.28)
+   for(let k=-3;k<=3;k++)box(p,bright,x+k*1.1,44,-76.42,.14,6.6,.09)
+   box(p,amber,x,37.6,-75.76,7,1.5,.65,.3)
+   box(p,chrome,s*28.1,44,82.7,3.9,15,1.9,.89)
+   box(p,lamp,s*28.1,43,83.62,3.05,10.8,.92,.42)
+   box(p,bright,s*28.1,49.5,83.61,3,2,.65,.3)
+   for(const y of [39,46.8])box(p,red,s*28.1,y,84.12,3.08,.4,.16)
  }
  for(const z of [-74.5,82.4])box(p,bright,0,33,z,62,5.1,4,1.15)
  box(p,trim,0,30.8,83,6.2,3.6,2.4,.5)
@@ -582,7 +582,7 @@ export function buildVehicle(scene,config,color=config.color){
   if(o.material===preset.lamp)o.material=lamp
  })
  p.add(b);b.position.y=model.offset
- const whip=model.body==='furrowby'?rcAntenna(p,-23*model.mm,27*model.mm,74*model.mm,paint):model.body==='thistlejack'?rcAntenna(p,-27.6*model.mm,model.offset+50*model.mm,74.6*model.mm,paint):rcAntenna(p,27.2*model.mm,model.offset+41*model.mm,-37*model.mm,paint)
+ const whip=model.body==='furrowby'?rcAntenna(p,-27.8*model.mm,27*model.mm,74*model.mm,paint):model.body==='thistlejack'?rcAntenna(p,-27.6*model.mm,model.offset+50*model.mm,74.6*model.mm,paint):rcAntenna(p,27.2*model.mm,model.offset+41*model.mm,-37*model.mm,paint)
  for(const [x,z] of model.corners){
   const mount=group(p,x,0,z),tire=group(mount)
   wheel(tire,model).rotation.y=Math.sign(x)*PI/2

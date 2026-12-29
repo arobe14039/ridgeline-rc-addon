@@ -23,7 +23,7 @@ export function recent(values){
 }
 const KEY='ridgeline.perf'
 export const routes={
- cup:['Kitchen Cup · Apex 27',1,3],ridge:['Razorback · Furrowby',0,4],loop:['Playroom loop · Apex 27',2,3],
+ cup:['Kitchen Cup · Apex 27',1,3],ridge:['Razorback · Hay Bale',0,4],loop:['Playroom loop · Apex 27',2,3],
  flight:['Kitchen flyover · Kestrel',1,2],split:['Kitchen Cup · Split screen',1,3]
 }
 export function compare(current,previous){
