@@ -123,6 +123,15 @@ export function touched(peer,lead){
  if(!peer.touch&&!peer.guard)peer.guard=lead+.04
  peer.touch=max(peer.guard,.25)
 }
+// Nobody gets in the way of a trial run: while either driver is in one (`run`), the
+// two drive through each other. Afterwards they stay that way until they have parted,
+// so that nobody is thrown out of a car they happen to stand in.
+const PART=4.2
+export function passing(rig,run,p){
+ if(run)rig.through=true
+ else if(rig.through&&!(rig.proxy?.p.distanceToSquared(p)<PART*PART))rig.through=false
+ return !!rig.through
+}
 export function corrections(){
  const rows=[]
  return {

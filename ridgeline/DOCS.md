@@ -461,6 +461,7 @@ In free roam, the fastest lap anyone has set on that circuit drives round as a g
 - The next checkpoint is a pair of green flags with a thin green line between them on the ground. The pair after it waits in orange. When the next one is out of sight, a round green arrow at the edge of the screen points to it and shows how far it is.
 - **Recover** (R or B), and every automatic recovery, puts you back at the last checkpoint you passed, facing the right way. So if you miss a checkpoint, press it and drive on. The clock keeps running and there is no penalty. Before the start it takes you back to the start. Practice starts, Return to camp and attaching a cable cancel it. Changing vehicle or parts restarts the trial.
 - The clock keeps running while the game menu or map is open.
+- Other players drive straight through you, and cannot move seesaws, cones or anything else in your run. The same holds for ring trials and offroad challenges, until you exit to free roam.
 
 Your best lap in each vehicle is saved in this browser, separately for player two in split screen. If storage is full, the time is kept without its ghost. Ghosts are not stored for laps over ten minutes. A changed course layout starts a fresh record.
 

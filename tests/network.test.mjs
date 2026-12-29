@@ -130,3 +130,11 @@ test('wheels, springs and steering of another car move evenly between two report
  assert.ok(Math.abs(last.steer-.3)<.01&&Math.abs(last.length-.3)<.01)
  rig.proxy.parked=true;assert.equal(easeParts(rig,.01).rates[0],0)
 })
+test('cars pass through each other during a trial, and until they have parted after it',async()=>{
+ const {passing}=await import('../ridgeline/app/network.js'),{Vector3}=await import('../ridgeline/app/node_modules/three/build/three.module.js')
+ const rig={proxy:{p:new Vector3(1,0,0)}},own=new Vector3()
+ assert.equal(passing(rig,false,own),false);assert.equal(passing(rig,true,own),true)
+ assert.equal(passing(rig,false,own),true,'still inside each other')
+ rig.proxy.p.x=5;assert.equal(passing(rig,false,own),false)
+ rig.proxy.p.x=1;assert.equal(passing(rig,false,own),false,'solid again')
+})
