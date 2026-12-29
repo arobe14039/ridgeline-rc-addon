@@ -349,6 +349,14 @@ export class Crawler {
     }
     // Wings press the car down harder the faster it goes.
     if(this.model.downforce&&grounded&&up.y>.3)force.addScaledVector(up,-min(9,this.model.downforce*ground*ground))
+    // A Formula car's wings work over a crest too: they pull it back down and keep it
+    // level, its nose along its path. In races every car flies the same way.
+    if(this.model.formula&&!grounded&&!this.model.kart&&up.y>.3&&ground>4){
+      const air=min(1,ground/16),right=new V(1,0,0).applyQuaternion(q)
+      force.y-=min(9,this.model.downforce*ground*ground)
+      if(!this.rolling)torque.addScaledVector(nose,this.model.inertia[2]*air*(-30*right.y-9*omega.dot(nose)))
+      if(!this.airControl)torque.addScaledVector(right,this.model.inertia[0]*air*(26*(clamp(v.y/ground,-.5,.5)-nose.y)-8*omega.dot(right)))
+    }
     // Leave slow cross-axle flex free. Dampen rapid loaded roll in turns,
     // never apply a righting torque in the air or once on the door.
     if(profile&&grounded&&up.y>.55&&abs(this.steer)>.02){

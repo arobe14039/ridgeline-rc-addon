@@ -199,10 +199,18 @@ export const baron=design({
  wheelbase:330,track:258,radius:58,width:42,ride:.3,sag:.16,up:.25,long:272,roof:264,inertia:[1.05,1.15,.55],
  shell:[[40,88,-60,8],[40,88,70,8],[96,92,-60,8],[96,92,70,8],[0,92,-240,10],[100,140,-245,12],[112,178,-165,12],[112,180,165,12],[108,150,255,12],[0,150,262,12],[70,250,-10,10],[72,250,62,10]]
 })
+// The 2026 Red Bull RB22 as a 1:10 car. `downforce` presses it down with speed, so it
+// takes fast bends flat out. The shell leaves out the wings, the mirrors and the halo.
+export const rb22=design({
+ id:'red-bull-rb22',formula:true,downforce:.012,tuned:{mass:1.45,high:1.75,low:1,thrust:1.9,grip:.5,rate:1.2,lock:1.25,damping:1.1},
+ body:'formula',road:true,unit:.00575,color:0x14309a,massDrop:.09,
+ wheelbase:340,track:162,rearTrack:152.5,radius:35.4,width:33,ride:.1,sag:.035,up:.065,long:266,roof:98,inertia:[.6,.7,.2],
+ shell:[[16,22,-60,6],[46,22,-20,6],[46,22,40,6],[24,24,120,6],[8,30,-262,6],[12,42,-190,7],[56,42,0,9],[24,58,-60,7],[0,88,20,6],[16,38,160,7],[50,80,222,7],[0,42,222,6]]
+})
 // A vehicle's place in this list is its number in room messages, so one that is
 // taken out of the game keeps its place as `retired`: nobody can pick or drive it,
 // and its best times stay on the boards.
-export const vehicles=[{...summit,retired:true},cj7,{...summit,id:'kestrel-h1',body:'heli'},racer,k10,{...summit,id:'swift-a1',body:'plane'},midget,gymkhana,sportsman,kdx,{...summit,id:'balsa-biplane',body:'plane'},wrangler,{...summit,id:'paper-plane',body:'plane'},tallorder,skitter,comet,cragjack,baron]
+export const vehicles=[{...summit,retired:true},cj7,{...summit,id:'kestrel-h1',body:'heli'},racer,k10,{...summit,id:'swift-a1',body:'plane'},midget,gymkhana,sportsman,kdx,{...summit,id:'balsa-biplane',body:'plane'},wrangler,{...summit,id:'paper-plane',body:'plane'},tallorder,skitter,comet,cragjack,baron,rb22]
 // The first vehicle of a new player, and of one whose vehicle is gone. It also
 // drives the ghosts of a retired one.
 export const START=vehicles.indexOf(tallorder)
