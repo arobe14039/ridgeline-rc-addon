@@ -34,8 +34,13 @@ vec2 gx=dFdx(vMapUv),gy=dFdy(vMapUv);
 vec3 gu=(gx.x*r1+gy.x*r2)/det,gv=(gx.y*r1+gy.y*r2)/det;
 // One size of the picture for all looks on the way down: much cheaper than measuring anew.
 float lod=max(0.,log2(max(length(gx),length(gy))*${n(size)})-1.4);
-float dist=length(vViewPosition),near=1.-smoothstep(${n(far*.6)},${n(far)},dist),h;floorUv=vMapUv;
-if(floorRich>.5&&near>0.){
+float dist=length(vViewPosition),near=1.-smoothstep(${n(far*.6)},${n(far)},dist),h=texture2D(floorHigh,vMapUv).r;floorUv=vMapUv;
+// Low and Medium look at the heights only this once, and the slope comes from the pixels
+// beside. Measured before the branch: inside one, some graphics cards draw lines.
+floorSlope=(dFdx(h)*r1+dFdy(h)*r2)/det*${n(deep)};
+if(floorRich<.5)diffuseColor*=texture2D(map,vMapUv);
+else{
+if(near>0.){
  vec2 way=-vec2(dot(eye,gu),dot(eye,gv))/max(dot(eye,up),.16)*${n(deep)}*near;
  float k=0.,was=0.,old=1.,step=1./mix(5.,11.,near*(1.-.5*max(dot(eye,up),0.)));h=1.;
  for(int i=0;i<12;i++){
@@ -52,6 +57,7 @@ float e=max(${n(1.4/size)},.7*max(length(gx),length(gy)));
 float hu=textureGrad(floorHigh,floorUv+vec2(e,0.),gx,gy).r-h,hv=textureGrad(floorHigh,floorUv+vec2(0.,e),gx,gy).r-h;
 floorSlope=(hu*gu+hv*gv)/e*${n(deep)};
 diffuseColor*=textureGrad(map,floorUv,gx,gy);
+}
 float dark=1.-h;
 #if NUM_DIR_LIGHTS>0
 // The edges throw shadows into what lies lower.

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.255.0
+
+**Toybox Grand Prix: floors with real depth.**
+
+- Every floor of the lap has its own shape now: chunky knitted wool on the city rug, thick floorboards with gaps and nail holes, book covers with raised letters and brass corners, a stuffed quilt, ribs on the orange track, foam puzzle mats in the space fort, real studs on the brick plate and separate piano keys.
+- The strips beside the road match them.
+- Wheels throw up what they drive over: lint, wood curls, paper scraps, small bricks or stars.
+- Floors with depth are much lighter to draw on the Low and Medium settings, on every race track.
+
 ## 1.254.0
 
 **The Backyard is almost twice as large: a vegetable garden behind the fence**
