@@ -98,3 +98,35 @@ test('thirty rooms at once all have their loose objects',async()=>{
  const next=await kitchenWorld(1)
  next.step(new Set(),1/30);assert(next.snapshot().length);next.dispose()
 })
+
+test('nobody tows, lifts or pushes toys around a driver in a trial',async()=>{
+ const client=(id,x,vehicle=0)=>{
+  const s={id,readyState:1,bufferedAmount:0,news:[],send(d){const m=JSON.parse(d);if(m.world)this.packet=m;else this.news.push(m)}}
+  s.at=(x,y=vehicle===2?4.7:.65,z=0)=>{const a=Array(51).fill(0);a[0]=x;a[1]=z;a[6]=y;a[10]=1;a[17]=vehicle;updateTruck(s,a)}
+  s.at(x);return s
+ }
+ const a=client(1,0),b=client(2,6),pilot=client(3,0,2),room={course:0,drivers:new Set([a,b,pilot]),revision:0},world=sharedRoom(room)
+ const step=(n=1)=>{for(let i=0;i<n;i++){world.advance(1/30);world.broadcast()}}
+ step();assert.equal(b.packet.trials,undefined)
+ world.action(b,{action:'ask',target:1});step();assert.deepEqual(a.packet.requests,[[2,1]])
+ world.trial(a,true);step()
+ assert.deepEqual(b.packet.trials,[1]);assert.deepEqual(a.packet.requests,[],'an open offer ends')
+ world.action(b,{action:'ask',target:1});step()
+ assert.deepEqual(a.packet.requests,[]);assert.match(b.news.at(-1).notice,/is in a trial/)
+ const held=()=>{world.action(pilot,{action:'magnet'});for(let i=0;i<60;i++){pilot.at(0,2.6);step()};const l=b.packet.links.find(l=>l[0]===3)[1];world.action(pilot,{action:'magnet'});step();return l}
+ assert.equal(held(),0)
+ world.trial(a,false);step();assert.equal(b.packet.trials,undefined)
+ world.action(b,{action:'ask',target:1});step();assert.deepEqual(a.packet.requests,[[2,1]],'as before after the run')
+ world.reset(true)
+ // Toys: the same drive through a can, in a trial and outside one.
+ const can=items.findIndex(o=>o.kind==='can'),{x,z}=items[can]
+ for(const trial of [true,false]){
+  const c=client(1,x),room={course:1,drivers:new Set([c]),revision:0},shared=sharedRoom(room);c.at(x-4,.65,z)
+  for(let i=0;i<400&&!c.packet?.objects.length;i++){shared.advance(1/30);shared.broadcast();await new Promise(r=>setTimeout(r,10))}
+  const from=c.packet.objects.find(o=>o[0]===can);assert.ok(from)
+  shared.trial(c,trial);let at=from
+  for(let u=-4;u<3;u+=.15){c.at(x+u,.65,z);shared.advance(1/30);shared.broadcast();at=c.packet.objects.find(o=>o[0]===can)??at}
+  const moved=Math.hypot(at[1]-from[1],at[3]-from[3]);assert.ok(trial?moved<.05:moved>.5,(trial?'in a trial ':'outside ')+moved)
+  shared.reset(true)
+ }
+})

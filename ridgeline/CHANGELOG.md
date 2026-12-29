@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.266.0
+## 1.267.0
 
 **The Red Bull RB22, the fastest car in the game**
 
@@ -9,6 +9,15 @@
 - Its wings press it down, so it grips harder the faster it goes. They also keep it level over crests.
 - It joins the Race Circuit. There it runs at the pace of the others, so every car can still win and saved times stay fair.
 - Race parts for wheels, rear and front fit it. The livery replaces the color reel in free roam.
+
+## 1.266.0
+
+**Nobody gets in the way of your time trial or offroad challenge.**
+
+- While you are in a time trial, ring trial or offroad challenge, other players drive straight through you, and you through them.
+- They cannot tip your seesaws, set off your lifts or loose boards, or knock cones and toys into your way. What they moved shows up once you leave the trial.
+- Nobody can tow you or lift you with the helicopter magnet during a run.
+- After you leave the trial, cars become solid again as soon as they are clear of each other.
 
 ## 1.265.0
 
