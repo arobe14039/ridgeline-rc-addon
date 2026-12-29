@@ -2,6 +2,7 @@
 // turned, bent and blown shapes in two or three tones each. One unit is 3.5 cm,
 // everything stands on y = 0. Shapes only: tools/build-table-solids.mjs cuts the
 // solids in pizzasolids.js from them, pizzascape.js draws them.
+import {mill,sheetTop,moundRings,moundWave,moundTop,eggs} from './pizzeria.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries,mergeVertices,toCreasedNormals} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -124,22 +125,33 @@ export const dishes={
  },
  // The hand mill that rolls dough into sheets.
  pastamaker({box,turned,tube,put,ball}){
-   for(const s of [-1,1]){box(ink.red,s*3.5,2.6,0,.7,5.2,3.4,.35,{gloss:.85});box(ink.steel,s*3.5,.2,0,1.3,.4,4.6,.15,{gloss:.95});ball(ink.brass,s*3.88,3.9,0,.34,1,.6,{gloss:.95});ball(ink.brass,s*3.88,1.6,0,.34,1,.6,{gloss:.95})}
-   box(ink.steel,0,.95,0,6.4,1.1,2.6,.15,{gloss:.95})
-   for(const z of [-.72,.72])put(new T.CylinderGeometry(.66,.66,6.4,40),ink.steel,0,4,z,{rz:PI/2,gloss:.98})
-   for(const [y,z,r] of [[2.2,-1.6,.34],[5.05,0,.1]])put(new T.CylinderGeometry(r,r,6.4,20),ink.steel,0,y,z,{rz:PI/2,gloss:.98})
-   tube(ink.steel,[[3.9,4,0],[5.0,4,0],[5.3,4,.4],[5.3,2.6,2.4],[5.3,2.2,3]],.22,{gloss:.95,n:12});put(new T.CapsuleGeometry(.5,1.5,8,20),ink.walnut,6.2,2.1,3.05,{rz:PI/2,gloss:.6})
-   // The sheet that comes out in front, onto the table.
-   const pos=[],index=[],path=[[4.55,.05],[4.1,.95],[3.2,1.75],[2.2,2.5],[1.2,3.5],[.45,4.8],[.18,6.6],[.2,9.4]].map(([y,z])=>new V(0,y,z)),line=new T.CatmullRomCurve3(path),M=36,K=12
-   for(let i=0;i<=M;i++){const p=line.getPoint(i/M);for(let k=0;k<=K;k++){const u=k/K*2-1;pos.push(u*(2.75+.12*sin(i*.7+u)),p.y+.05*sin(i*.9)*abs(u),p.z)}}
+   for(const s of [-1,1]){box(ink.red,s*4.2,2.8,0,.7,5.6,3.4,.35,{gloss:.85});box(ink.steel,s*4.2,.2,0,1.3,.4,4.6,.15,{gloss:.95});ball(ink.brass,s*4.58,4,0,.34,1,.6,{gloss:.95});ball(ink.brass,s*4.58,1.6,0,.34,1,.6,{gloss:.95})}
+   box(ink.steel,0,.95,0,7.8,1.1,2.6,.15,{gloss:.95})
+   for(const z of [-.72,.72])put(new T.CylinderGeometry(.66,.66,7.8,40),ink.steel,0,4,z,{rz:PI/2,gloss:.98})
+   put(new T.CylinderGeometry(.34,.34,7.8,20),ink.steel,0,2.2,-1.6,{rz:PI/2,gloss:.98})
+   tube(ink.steel,[[4.6,4,0],[5.7,4,0],[6,4,.4],[6,2.6,2.4],[6,2.2,3]],.22,{gloss:.95,n:12});put(new T.CapsuleGeometry(.5,1.5,8,20),ink.walnut,6.9,2.1,3.05,{rz:PI/2,gloss:.6})
+   // Racks that carry the sheet on both sides.
+   for(const w of [-8.2,-4.4,4.4,8.2]){
+     const y=sheetTop(w)-mill.thick-.2;put(new T.CylinderGeometry(.17,.17,8.3,16),ink.reed,0,y,w,{rz:PI/2,gloss:.35})
+     for(const s of [-1,1]){turned(ink.walnut,[[0,0],[.55,0],[.55,.12],[.24,.3],[.2,y-.1],[.26,y+.1],[.16,y+.26],[0,y+.3]],s*3.95,0,w,{gloss:.5,n:18})}
+   }
+ },
+ // The sheet of dough that runs over it, down to the table on both sides.
+ pastasheet({put}){
+   const M=72,K=12,pos=[],index=[]
+   for(let i=0;i<=M;i++){const w=(i/M*2-1)*mill.long;for(let k=0;k<=K;k++){const u=k/K*2-1;pos.push(u*(mill.half+.09*sin(i*.8+u*2)),sheetTop(w)+.02*sin(i*.9)*abs(u)**3,w+(i%M?0:.1*sin(k*1.9)))}}
    for(let i=0;i<M;i++)for(let k=0;k<K;k++){const a=i*(K+1)+k,b=a+K+1;index.push(a,b,a+1,a+1,b,b+1)}
-   for(const f of [0,1]){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos.map((v,i)=>i%3===1?v-f*.14:v),3));g.setIndex(f?index.map((_,i)=>index[i-i%3+2-i%3]):index);g.computeVertexNormals();put(g,ink.pasta,0,0,0,{gloss:.3})}
+   const last=M*(K+1),rim=[...Array(K+1).keys(),...Array.from({length:M},(_,i)=>(i+1)*(K+1)+K),...Array.from({length:K},(_,k)=>last+K-1-k),...Array.from({length:M-1},(_,i)=>(M-1-i)*(K+1))]
+   for(const f of [0,1]){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos.map((v,i)=>i%3===1?v-f*mill.thick:v),3));g.setIndex(f?index.map((_,i)=>index[i-i%3+2-i%3]):index);g.computeVertexNormals();put(g,ink.pasta,0,0,0,{gloss:.3,tint:(x,y,z)=>.97+.05*sin(z*1.7+x)*sin(x*1.3)-(abs(x)>mill.half-.3?.08:0)})}
+   // Its cut edge.
+   const edge=[],tri=[];rim.forEach(k=>{const [x,y,z]=pos.slice(k*3,k*3+3);edge.push(x,y,z,x,y-mill.thick,z)});const n=rim.length;for(let i=0;i<n;i++){const a=i*2,b=(i+1)%n*2;tri.push(a,b,a+1,b,b+1,a+1)}
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(edge,3));g.setIndex(tri);g.computeVertexNormals();put(g,ink.noodle,0,0,0,{gloss:.2})
  },
  // A well of flour with an egg in it.
  flour({put,ball,ring}){
-   const g=new T.LatheGeometry([[0,.42],[1.2,.5],[2.0,1.15],[2.6,1.55],[3.3,1.2],[4.2,.55],[5.2,.14],[6,0]].reverse().map(p=>new T.Vector2(...p)),84),p=g.attributes.position
-   for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),a=Math.atan2(z,x),r=hypot(x,z);const w=1+(.05*sin(a*3+1)+.035*sin(a*7))*min(1,r/2);p.setX(i,x*w);p.setZ(i,z*w);p.setY(i,p.getY(i)*(1+.12*sin(a*5+r)))}
-   put(skin(g),ink.white,0,0,0,{gloss:.02});ball(0xfbf6e4,.05,.55,0,1.55,.16,1,{gloss:.95});ball(0xf4a02a,-.25,.72,.15,.72,.55,1,{gloss:1});ball(0xf4a02a,.75,.68,-.45,.6,.55,1,{gloss:1})
+   const g=new T.LatheGeometry(moundRings.map(r=>new T.Vector2(r,0)).reverse(),96),p=g.attributes.position
+   for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),a=Math.atan2(z,x),r=hypot(x,z),w=moundWave(a,r);p.setXYZ(i,x*w,moundTop(a,r),z*w)}
+   put(skin(g),ink.white,0,0,0,{gloss:.02});eggs.forEach(([x,y,z,r,flat],i)=>ball(i?0xf4a02a:0xfbf6e4,x,y,z,r,flat,1,{gloss:i?1:.95}))
  },
  // Rolls through crust, stands on its wheel's guard.
  cutter({turned,put,tube,box}){

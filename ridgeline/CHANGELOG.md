@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.263.0
+
+**Kitchen: drive over the flour and the pasta machine.**
+
+- The heap of flour on the dinner table can be driven over, eggs and all.
+- The pasta machine now rolls one long sheet that works as a bridge: up one side, over the rollers and down the other.
+- The map shows the dinner table as it is, with blue boards, the red tablecloth and the food on it. Offroad trials stand out on the Kitchen map.
+
 ## 1.262.0
 
 **Fewer small hitches in races with a full grid**

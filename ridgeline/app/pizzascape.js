@@ -6,9 +6,9 @@ import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/R
 import {mergeGeometries,mergeVertices,toCreasedNormals} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {grain,planks} from './surface.js'
 import {bench,dish,ink,slim} from './trattoria.js'
-import {table,tourPath,tourLength,beside,roadHeight,tableHeight,cheese,rollers,piles,grater,pizza,toppings,standing,chairs,gantry,ROAD} from './pizzeria.js'
+import {cloth,table,tourPath,tourLength,beside,roadHeight,tableHeight,cheese,rollers,piles,grater,pizza,toppings,standing,chairs,gantry,ROAD} from './pizzeria.js'
 const {PI,sin,cos,abs,min,max,hypot,floor,round,sqrt,atan2}=Math,V=T.Vector3
-const CLOTH={x0:62.8,z0:-24.6,tile:8},LIFT=.016,FLOOR=-28
+const CLOTH={...cloth,tile:8},LIFT=.016,FLOOR=-28
 // Lamps hang over the table too: [x, z, radius of their light].
 export const dinnerLamps=[[108,-6,27],[112,34,25],[108,76,27],[112,-70,30]]
 const candle=standing.find(o=>o[0]==='candle')
@@ -262,7 +262,7 @@ export function setTable({scene,mat,paint,rand,add,shade,lamplit,clay}){
  {
    const list=[]
    const one=(id,x,z,turn,k)=>{const g=dish(id).clone();g.applyMatrix4(new T.Matrix4().makeRotationY(turn).scale(new V(k,k,k)).setPosition(x,LIFT,z));list.push(g)}
-   for(const [id,x,z,turn,k] of standing){one(id,x,z,turn,k);const w={candle:9,pasta:14,bread:14,mozzarella:10,cook:8.5,tomatoes:9.5,napkin:8}[id]??5.4;shade(x,z,w*k,(id==='bread'?9:id==='napkin'?4.5:w)*k,.03)}
+   for(const [id,x,z,turn,k] of standing){one(id,x,z,turn,k);const w={candle:9,pasta:14,bread:14,mozzarella:10,cook:8.5,tomatoes:9.5,napkin:8,pastasheet:0}[id]??5.4;if(w)shade(x,z,w*k,(id==='bread'?9:id==='napkin'?4.5:w)*k,.03)}
    for(const s of [-1,1]){one('fork',gantry.x+s*gantry.out,gantry.z,0,1);shade(gantry.x+s*gantry.out,gantry.z,5.4,5.4,.03)}
    add(slim(mergeGeometries(list)),clay,0,0,0)
  }

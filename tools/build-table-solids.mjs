@@ -10,7 +10,7 @@ registerHooks({resolve:(name,context,next)=>name==='three'?{url:three,shortCircu
 const {dish,dishes}=await import(pathToFileURL(path.join(app,'trattoria.js')))
 // Cell, how far a disc may stand out and how much may be left open.
 const how={wheel:{cell:.16,out:.12,gap:.3},colander:{cell:.16,out:.12,gap:.35},cutter:{cell:.12,out:.1,gap:.25},chair:{cell:.25,out:.12,gap:.3,from:0},cook:{cell:.12,out:.1,gap:.25},bread:{cell:.14,out:.12,gap:.3},candle:{cell:.14,out:.1,gap:.25,full:true},pasta:{cell:.14,out:.12,gap:.3},napkin:{cell:.1,out:.08,gap:.22},basil:{cell:.12,out:.1,gap:.4}}
-const lines=Object.keys(dishes).filter(id=>id!=='fork').map(id=>{
+const lines=Object.keys(dishes).filter(id=>!['fork','flour','pastasheet'].includes(id)).map(id=>{
  const g=dish(id),list=pack({positions:g.attributes.position.array,index:g.index.array},how[id]??{cell:.11,out:.08,gap:.22})
  g.computeBoundingBox();console.log(id,list.length,'discs',g.index.count/3,'triangles',g.boundingBox.min.toArray().map(n=>n.toFixed(1)).join(' '),'to',g.boundingBox.max.toArray().map(n=>n.toFixed(1)).join(' '))
  return ` ${id}:${JSON.stringify(list)}`
