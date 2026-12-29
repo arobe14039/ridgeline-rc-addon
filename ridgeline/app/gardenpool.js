@@ -107,7 +107,7 @@ export function splash({kit,scene,layout,terrain,pool,slide,moving}){
  bow.position.set(q.x,q.y-.6,q.z);bow.rotation.y=q.turn;bow.renderOrder=4;scene.add(bow)
  // ---- Ducks on the water. They make way for a car.
  const flock=[[461.5,-10.4,2.3,.4],[464.6,-10,3.1,2],[468.4,-10.6,2.2,3.6],[462.6,10.3,2.8,5],[466,10.6,2.1,1.2],[469,10,2.6,2.8]].map(([d,o,s,a])=>{const v=beside(d,o);return {x:v.x,z:v.z,s,a,u:0,w:0}}),teams=[]
- whenScanned(()=>{for(const mesh of stand(scene,'duck',flock.map(f=>({x:f.x,y:pool.level-.12*f.s,z:f.z,s:f.s,a:f.a})))){const m=new T.Matrix4();mesh.userData.rest=flock.map((_,i)=>{mesh.getMatrixAt(i,m);return m.clone()});mesh.frustumCulled=false;mesh.castShadow=true;teams.push(mesh)}})
+ whenScanned(()=>{for(const mesh of stand(scene,'duck',flock.map(f=>({x:f.x,y:pool.level+.2*f.s,z:f.z,s:f.s,a:f.a})))){const m=new T.Matrix4();mesh.userData.rest=flock.map((_,i)=>{mesh.getMatrixAt(i,m);return m.clone()});mesh.frustumCulled=false;mesh.castShadow=true;teams.push(mesh)}})
  const burst=puffs({scene,paint})(44,{color:0xeafaff,opacity:.8}),bits=Array.from({length:44},()=>({t:9,x:0,y:0,z:0,u:0,v:0,w:0,s:1}))
  let next=0,lastX=0,lastZ=0,owed=0
  const mid=beside((pool.from+slide.to)/2),m4=new T.Matrix4(),p0=beside(pool.from).p
