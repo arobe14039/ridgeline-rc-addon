@@ -1,4 +1,4 @@
-import {reconcile,advancePeer,touched,easeParts,corrections} from './network.js'
+import {reconcile,advancePeer,touched,passing,easeParts,corrections} from './network.js'
 import {createDelay,createPing,stamp} from './clock.js'
 import {createReader} from './wire.js'
 const reader=createReader()
@@ -410,8 +410,11 @@ function loadProps(index){
 }
 // Rows that arrive before the course has loaded.
 let settled=null
+// What others knocked over during a trial run waits until the run is over.
+const later=new Map()
 function receiveProps({props,revision:r}){
  if(r!==revision)return
+ if(trials.active){for(const row of props)later.set(row[0],row);return}
  if(debris)debris.place(props)
  else settled={revision:r,rows:[...(settled?.revision===r?settled.rows:[]),...props]}
 }
@@ -889,7 +892,7 @@ function freeSpot(point,tidy=true){
 }
 function moveProps(dt){
  const movers=race&&racing.watching!==null?[]:[Object.assign(self,{id:'self',own:true,model:sim.model,p:sim.p,q:sim.q,yaw:sim.yaw,v:sim.v,omega:sim.omega,air:/heli|plane/.test(sim.model.body)?undefined:!sim.wheels.some(w=>w.load)})]
- if(!joining)for(const [uid,o] of others)if(o.proxy)movers.push({id:uid,model:o.proxy.model,p:o.proxy.p,q:o.proxy.q,yaw:o.proxy.yaw,v:o.proxy.v,omega:o.proxy.omega})
+ if(!joining&&!trials.active)for(const [uid,o] of others)if(o.proxy)movers.push({id:uid,model:o.proxy.model,p:o.proxy.p,q:o.proxy.q,yaw:o.proxy.yaw,v:o.proxy.v,omega:o.proxy.omega})
  trials.bend(movers,dt)
  const touch=course?stages[course]?.touch:ringBells
  touch?.(dt,movers,answer)
@@ -908,6 +911,7 @@ function moveProps(dt){
  if(hit&&winged()&&!sim.air&&pace>.1)sim.pace*=min(1,hypot(sim.v.x,sim.v.z)/pace)
  if(!home.active&&!joining&&socket?.readyState===1){
    const rows=debris.report()
+   for(const [index] of rows)later.delete(index)
    if(rows.length)socket.send(JSON.stringify({revision,props:rows}))
  }
 }
@@ -920,7 +924,19 @@ const answer={
  notify(text,at){if(hypot(sim.p.x-at.x,sim.p.z-at.z)<45)rescue.notify(text)},
  cheer(at){if(hypot(sim.p.x-at.x,sim.p.z-at.z)<45)rumble.pulse?.(.4,.5,.25)}
 }
-const passes=o=>race&&(racing.phantom||o.fresh>performance.now()||things.mighty(id)||things.mighty(o.uid))
+// Drivers in a time trial or an offroad challenge, as the server names them, and what
+// it was last told about this one.
+let trying=[],toldTrial=null
+function seclude(){
+ const on=!!trials.active&&!race
+ rescue.seclude(on)
+ for(const [uid,o] of others)passing(o,on||trying.includes(uid),sim.p)
+ if(!on&&later.size&&debris){debris.place([...later.values()]);later.clear()}
+ if(race||joining||socket?.readyState!==1||revision<0||toldTrial===revision+':'+on)return
+ toldTrial=revision+':'+on
+ socket.send(JSON.stringify({revision,trial:on}))
+}
+const passes=o=>o.through||race&&(racing.phantom||o.fresh>performance.now()||things.mighty(id)||things.mighty(o.uid))
 let propTick=0
 // Hardest hit of this frame against something upright, for the sound of it.
 let struck=0
@@ -932,7 +948,7 @@ function clearPeers(){
 }
 function switchCourse(index){
  trials.exit()
- clearPeers()
+ clearPeers();later.clear()
  things.clear();things.reset()
  loadCourse(index)
  for(const {rig,root} of rigs.values())scene.add(rig.p,root)
@@ -1070,7 +1086,7 @@ function roomUpdate(msg){
  host=msg.host;names=msg.names??{};lobbyCode=msg.code??null
  const firstJoin=revision===-1
  const changed=course!==msg.course
- if(revision!==msg.revision)debris?.reset()
+ if(revision!==msg.revision){debris?.reset();later.clear()}
  revision=msg.revision
  if(changed){
    switchCourse(msg.course)
@@ -1107,7 +1123,7 @@ function receive(msg){
  if(msg.race){racing.receive(msg.race,id,networkLead,host===id);return}
  if(msg.items){if(racing.road||racing.skies)things.receive(msg.items);return}
  if(msg.props){receiveProps(msg);return}
- if(msg.world){if(msg.revision===revision)rescue.receive(msg,id);return}
+ if(msg.world){if(msg.revision===revision){trying=msg.trials??[];rescue.receive(msg,id)}return}
  if(!Array.isArray(msg)){msg.course===course?roomUpdate(msg):travel(msg);return}
  states=msg
  // Computer drivers in a race have no name in the room.
@@ -1164,6 +1180,7 @@ function connect(){
  else if(params.has('on'))moved(location.pathname+location.search.replace(/&on=\d/g,''))
  socket=new WebSocket(location.origin.replace('http','ws')+'/play'+(query||'?')+'&seat='+seat+'&page='+page+'&driver='+encodeURIComponent(driver.name))
  socket.onopen=()=>{
+   toldTrial=null
    tries=0
    window.checkBuild?.()
    // Back after a lost connection.
@@ -2318,6 +2335,7 @@ function frame(now){
 
  const reel=panel.open||atlas.open?0:input.reel||Number(!!keys.f)-Number(!!keys.q)
  rescue.update(scene,sim,dt,reel)
+ seclude()
  groundPeers.length=0
  if(!joining)for(const peer of others.values())if(!peer.fly&&!passes(peer))groundPeers.push(peer)
  const rivals=race&&winged()?[...others.values()].filter(o=>o.proxy&&!passes(o)).map(o=>o.proxy):[]
@@ -2415,7 +2433,7 @@ function frame(now){
    x=sim.p.x;z=sim.p.z;a=sim.yaw;speed=sim.v.length()
    if(race)racing.step(sim,performance.now()-accumulator*1000,STEP,rivals)
    // Seesaws and wobble boards answer to everyone on them.
-   if(byCourse[course]?.movers.length){riders.length=0;if(!car.fly)riders.push(sim);for(const o of others.values())if(o.proxy&&!o.fly)riders.push(o.proxy);byCourse[course].move(riders,STEP);for(const o of byCourse[course].struck)strikeBoard(o)}
+   if(byCourse[course]?.movers.length){riders.length=0;if(!car.fly)riders.push(sim);if(!trials.active)for(const o of others.values())if(o.proxy&&!o.fly)riders.push(o.proxy);byCourse[course].move(riders,STEP);for(const o of byCourse[course].struck)strikeBoard(o)}
    const back=trials.step(sim,rescue.attached)
    if(back){teleport(back,true);break}
    if(run&&ticks>=90*180)break
@@ -2475,6 +2493,8 @@ function frame(now){
  o.ready=true
   // Everyone sees the parts each driver chose.
   if(!o.fly)race?fitRace(o,racing.driver(uid)?.setup):fitKit(o)
+ // One that drives through this car, or through the camera, hides nothing in a trial.
+ if(!race)o.p.visible=!(trials.active&&(b.p.distanceToSquared(sim.p)<4||b.p.distanceToSquared(cam.position)<9))
  if(race){o.p.visible=!(o.fresh>performance.now()&&floor(now/110)%2)&&!(o.fly&&!showing&&b.p.distanceToSquared(cam.position)<13);things.dress(o,o.uid,dt)}
  }
  if(podium.on)award()

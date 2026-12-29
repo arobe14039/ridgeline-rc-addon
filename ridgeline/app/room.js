@@ -33,6 +33,7 @@ const lift=vehicle=>vehicle===3||vehicle===6?.13:vehicle===7?.2:vehicle===9?.06:
 // Half the height of that box.
 const tall=vehicle=>vehicle===3?.29:vehicle===6?.3:vehicle===7?.4:vehicle===9?.5:vehicle===4?.47:.49
 const airborne=s=>hoist(s)||fleet[s?.state?.[18]]?.body==='plane'
+// In a time trial or an offroad challenge nobody else tows, lifts or gets in the way.
 const parked=s=>!s?.state||s.state[46]||Date.now()-s.lastUpdate>1500
 // Resting places of light course objects, reported by the driver who hit them.
 // Cosmetic: nothing in this file reads them back.
@@ -164,6 +165,11 @@ export function sharedRoom(room){
  const involved=(l,s)=>l.a===s.id||l.b===s.id
  const busy=s=>links.some(l=>involved(l,s))
  const notice=(s,text)=>send(s,{notice:text})
+ // A driver starts or ends a trial. Others are told with every broadcast.
+ function trial(s,on){
+   if(on&&!s.trial)release(s)
+   s.trial=on
+ }
  function release(s){
    links=links.filter(l=>!involved(l,s))
    requests=requests.filter(l=>!involved(l,s))
@@ -215,6 +221,10 @@ export function sharedRoom(room){
    if(action==='anchor'&&Number.isInteger(target)&&target>=0&&target<anchors[room.course].length)return connect(s,null,target)
    const other=driver(target)
    if(airborne(other)||!other||s===other||parked(other)||busy(other))return
+   if(other.trial){
+     if(action==='ask')notice(s,(other.name||'Driver '+other.id)+' is in a trial. Try again after the run')
+     return
+   }
    if(action==='ask'){
      if(distance(bodyPos(s),bodyPos(other))>32)return notice(s,'Move closer to that truck')
      if(requests.some(l=>involved(l,s)||involved(l,other)))return
@@ -225,7 +235,8 @@ export function sharedRoom(room){
  }
  function advance(dt){
    if(physics){
-     try{physics.step(room.race?new Set([...drivers,...room.race.cars]):drivers,dt)}
+     // Drivers in a trial have the toys to themselves, see rescue.js.
+     try{physics.step(new Set([...drivers,...room.race?.cars??[]].filter(s=>!s.trial)),dt)}
      catch(e){console.error('Shared prop simulation stopped',e);physics.dispose();physics=null;tick=0}
    }
    let load=0,tilt=0
@@ -263,7 +274,7 @@ export function sharedRoom(room){
        if(l.on&&!target){
          let reach=1.3
          for(const s of drivers){
-           if(parked(s)||airborne(s)||busy(s)||p[1]<s.state[7]+1.15)continue
+           if(parked(s)||s.trial||airborne(s)||busy(s)||p[1]<s.state[7]+1.15)continue
            const d=distance(tip,roof(s))
            if(d<reach){target=s;reach=d}
          }
@@ -311,6 +322,8 @@ export function sharedRoom(room){
    })
    prev=objects
    const info={world:true,revision:room.revision,bridge:[round(sag),round(roll)],links:links.map(l=>l.data).filter(Boolean),requests:requests.map(l=>[l.a,l.b])}
+   const trials=[...drivers].filter(s=>s.trial).map(s=>s.id)
+   if(trials.length)info.trials=trials
    const delta=JSON.stringify({...info,objects:changed})
    for(const s of drivers){
      if(s.readyState!==1||s.bufferedAmount){s.full=true;continue}
@@ -321,7 +334,7 @@ export function sharedRoom(room){
    tick++
  }
  reset()
- return {release,reset,action,advance,broadcast,settle,welcome}
+ return {release,trial,reset,action,advance,broadcast,settle,welcome}
 }
 export function updateTruck(s,a){
  const key=a.slice(17,44).join(',')
