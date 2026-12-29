@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.263.1
+## 1.264.1
 
 **The start stays clear**
 
@@ -8,6 +8,13 @@
 - Cans, balls, cones and toys that are left at the start of a course, or where planes are set down, go back to where they belong after two seconds.
 - The can that stood right behind the Kitchen's start has moved to the far side of Soda Slalom.
 - Recovering no longer sets you down on a can that rolled there in the meantime.
+
+## 1.264.0
+
+- Checkpoints are easy to see in every time trial and offroad trial. The next one is a glowing green arch with its number on a banner, and the one after it waits in blue. A checkpoint you pass flashes and is gone.
+- When the next checkpoint or ring is out of sight, a round green arrow at the edge of the screen points to it and shows how far it is.
+- Every reset during a timed run (B on a controller, R, the round arrow, and automatic recoveries) puts you back at the last checkpoint you passed, facing the right way. Miss a checkpoint, press B and drive on. On laps the clock keeps running with no penalty. Offroad trials still add 5 seconds.
+- Time trials show how many checkpoints you have passed.
 
 ## 1.263.0
 

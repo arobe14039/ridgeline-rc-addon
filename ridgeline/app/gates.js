@@ -1,5 +1,5 @@
 // Checkpoint flags for the offroad trials. Free roam shows only each start gate. A run
-// shows them all, with a floating pointer over the next one.
+// shows them all. checkpoints.js marks the next one.
 import * as T from './node_modules/three/build/three.module.js'
 import {posts} from './trials.js'
 import {bend} from './debris.js'
@@ -12,10 +12,7 @@ export function createGates(){
  pennant.computeVertexNormals()
  const foot=new T.CylinderGeometry(.24,.28,.07,16)
  const waiting=paint(0xff6a24,.12),target=paint(0x5cf08a,.75),passed=paint(0x5f8f8c),dark=paint(0x9a6a3c)
- const pointer=new T.Mesh(new T.ConeGeometry(.26,.55,4).rotateX(Math.PI),new T.MeshBasicMaterial({color:0x5cf08a,transparent:true,opacity:.85,depthTest:false}))
- pointer.renderOrder=5
  const sets=new Map()
- let clock=0
  function build(event,ground){
    const group=new T.Group()
    const gates=event.gates.map(gate=>posts(gate).map(([x,z],side)=>{
@@ -31,11 +28,10 @@ export function createGates(){
  }
  function paintPost(post,material){for(const mesh of post.flag)mesh.material=material}
  return {
-   samples:()=>[new T.Mesh(pointer.geometry,pointer.material)],
    // Draw the start gates of every trial on a course.
    roam(events,scene,ground){
      for(const {group} of sets.values())group.removeFromParent()
-     sets.clear();pointer.removeFromParent()
+     sets.clear()
      for(const event of events){
        const set=build(event,ground)
        sets.set(event.id,set);scene.add(set.group)
@@ -43,7 +39,6 @@ export function createGates(){
      this.rest()
    },
    rest(){
-     pointer.visible=false
      for(const {gates} of sets.values())gates.forEach((pair,i)=>{
        for(const p of pair){p.post.visible=i===0;paintPost(p,waiting)}
      })
@@ -56,7 +51,6 @@ export function createGates(){
    update(event,lap,dt){
      const set=sets.get(event.id)
      if(!set)return
-     clock+=dt
      const next=lap.running?lap.next:lap.done?Infinity:0
      // A checkpoint jumps for joy as it is passed.
      if(next!==set.next){if(next>0&&set.next!==undefined)set.pop=.45;set.next=next}
@@ -67,14 +61,6 @@ export function createGates(){
        p.post.visible=true
        paintPost(p,i===next?target:i<next?passed:waiting)
      }))
-     const pair=set.gates[next]
-     pointer.visible=!!pair
-     if(!pair)return
-     if(pointer.parent!==set.group)set.group.add(pointer)
-     const [a,b]=pair.map(p=>p.post.position)
-     pointer.position.addVectors(a,b).multiplyScalar(.5)
-     pointer.position.y=Math.max(a.y,b.y)+2+.12*Math.sin(clock*4)
-     pointer.rotation.y=clock*1.5
    }
  }
 }
