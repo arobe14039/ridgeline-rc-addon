@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.260.1
+
+**Backyard garden: hens with legs, and room for the camera**
+
+- The hens in the garden have their legs and feet back. They were part of the model, but were not drawn.
+- The fence behind the start of The Hen House is gone, so the camera has room there. The start of Beanstalk was just as tight, so the fence ends there too. You can now also drive into the garden at both corners.
+- The signs of both trials no longer stand between the camera and your truck.
+
 ## 1.260.0
 
 - All race tracks: the 3D floors take less work to draw on High and Ultra, and look the same.

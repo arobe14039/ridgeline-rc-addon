@@ -10,7 +10,7 @@ import {beanstalk} from './beanstalk.js'
 import {shaped} from './standing.js'
 import {gardenShapes} from './gardensolids.js'
 import {tiles,coarseShadow} from './world.js'
-import {plot,gap,mesh,run,runHalf,lapOf,plotSoil,standing,bales,plants,beds,rill,rillAt,house,coop,tractorRound,potatoes,heap,scarecrow as guard,laneAt,seedlings,arch} from './allotment.js'
+import {plot,gap,gaps,mesh,run,runHalf,lapOf,plotSoil,standing,bales,plants,beds,rill,rillAt,house,coop,tractorRound,potatoes,heap,scarecrow as guard,laneAt,seedlings,arch} from './allotment.js'
 const {sin,cos,PI,abs,max,min,hypot,atan2,exp}=Math
 const BOARD=3.55,TOP=42
 
@@ -48,7 +48,9 @@ function slim(root){
      const a=g.attributes[name];if(!(a?.array instanceof Float32Array)||a.itemSize!==3||a.isInterleavedBufferAttribute)continue
      if(!done.has(a)){
        const top=name==='color'?65535:32767,from=a.array,to=new (name==='color'?Uint16Array:Int16Array)(a.count*4)
-       let fits=true
+       // The fourth number of a color is how solid it is. A shader of ours that
+       // reads `color` must say color.rgb, or it fails to compile and nothing is drawn.
+       let fits=true;if(name==='color')for(let j=3;j<to.length;j+=4)to[j]=top
        for(let i=0,j=0;i<from.length;i++,j++){if(i&&i%3===0)j++;const v=from[i];if(v>1.0001||v<(name==='color'?0:-1.0001))fits=false;to[j]=Math.round(min(1,v)*top)}
        done.set(a,fits?new T.BufferAttribute(to,4,true):a)
      }
@@ -67,7 +69,7 @@ export function* allotment(kit){
  const cedar=wooden(0xffffff,.92),shape=new T.Shape()
  ;[[-1.7,-21.5],[1.7,-21.5],[1.7,20.6],[.9,21.5],[-.9,21.5],[-1.7,20.6]].forEach(([u,v],i)=>i?shape.lineTo(u,v):shape.moveTo(u,v));shape.closePath()
  const board=k=>{const g=new T.ExtrudeGeometry(shape,{depth:.62,bevelEnabled:true,bevelSize:.07,bevelThickness:.07,bevelSegments:1}).translate(0,0,-.31);saw(g,3.5,43,.8,k,24.01);return g},cuts=[0,1,2,3].map(k=>board(k*2+1))
- const sides=[[plot.x0+1.5,plot.x1+2,x=>[x,-plot.z-1.6],0],[plot.x0+1.5,plot.x1+2,x=>[x,plot.z+1.6],0],[-plot.z-1,0,z=>[plot.x1+1.6,z],PI/2],[0,plot.z+1,z=>[plot.x1+1.6,z],PI/2]],nail=new T.CircleGeometry(.13,8)
+ const sides=[[plot.x0+1.2,plot.x1+2,x=>[x,-plot.z-1.6],0],[plot.x0+1.2,plot.x1+2,x=>[x,plot.z+1.6],0],[-plot.z-1,0,z=>[plot.x1+1.6,z],PI/2],[0,plot.z+1,z=>[plot.x1+1.6,z],PI/2]],nail=new T.CircleGeometry(.13,8)
  const rail=wooden(0x9a5f34),dark=mat(0x3a3029),stick=(m,x,y,z,w,h,d)=>{const g=new T.BoxGeometry(w,h,d);if(m.userData.wood)saw(g,w,h,d,3,24.01);const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;scene.add(o);return o}
  for(const [from,to,at,turn] of sides){
    const n=Math.ceil((to-from)/BOARD),lists=cuts.map(()=>[]),dots=[]
@@ -82,7 +84,7 @@ export function* allotment(kit){
    const [ax,az]=at(from),[bx,bz]=at(to);for(const y of [7,34])stick(rail,(ax+bx)/2-(turn?.6:0),y,(az+bz)/2+(turn?0:az<0?.6:-.6),turn?1:to-from,3,turn?to-from:1)
  }
  // What is left of the yard's own rails beside the gap, sawn off by hand.
- for(const y of [7,34])stick(rail,101,y,(gap.to+104)/2,1,3,104-gap.to)
+ for(const y of [7,34])stick(rail,101,y,(gap.to+gaps[2].from)/2,1,3,gaps[2].from-gap.to)
  yield
 
  // ---- Beds ------------------------------------------------------------------------
@@ -154,7 +156,7 @@ export function* allotment(kit){
 
  // ---- What the fence hides --------------------------------------------------------------
  // It is as good as opaque, so what lies behind it is only drawn when it can be seen
- // over the top or through the gap. Worked out for every camera, just before it draws.
+ // over the top or through the gaps. Worked out for every camera, just before it draws.
  let items=[],known=-1,hidden=[]
  const box=new T.Box3(),bit=new T.Box3(),FX=101.2
  const list=()=>{
@@ -184,7 +186,7 @@ export function* allotment(kit){
      const t=near/abs(x-ex);if(ey+(y1-ey)*t>TOP-.6)return true
      for(const z of [z0,z1]){const q=ez+(z-ez)*t;low=min(low,q);high=max(high,q)}
    }
-   return high>gap.from-1&&low<gap.to+1
+   return gaps.some(o=>high>o.from-1&&low<o.to+1)
  }
  scene.onBeforeRender=(gl,s,camera)=>{
    if(scene.children.length!==known)list()
