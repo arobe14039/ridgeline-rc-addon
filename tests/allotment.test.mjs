@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs'
 // The vegetable garden behind the Backyard's fence and its race track.
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
@@ -51,4 +52,22 @@ for(const [id,speed,roam] of [['summit-01',15,true],['scx30-k10',8],['summit-01'
    if(lap.step(car)==='finish')done=lap.finished
  }
  assert.ok(done,'no lap, at '+JSON.stringify(car.p));console.log(id,done.time);assert.equal(hits,0)
+})
+
+test('the camera has room behind the starts of both garden trials',async()=>{
+ const {plotWalls}=await import('../ridgeline/app/allotment.js'),{yardTrials}=await import('../ridgeline/app/yardtrials.js')
+ for(const t of yardTrials){
+   const s=t.start;if(s.x<plot.x0)continue
+   for(let back=0;back<=14;back+=.5)for(const side of [-5,0,5]){
+     const x=s.x+Math.sin(s.a)*back+Math.cos(s.a)*side,z=s.z+Math.cos(s.a)*back-Math.sin(s.a)*side
+     assert.ok(!plotWalls.some(o=>x>o.x0&&x<o.x1&&z>o.z0&&z<o.z1),`${t.title??t.name}: a wall ${back} behind the start`)
+   }
+ }
+})
+test('shaders in the garden read all kinds of vertex colors',()=>{
+ // Colors may have three or four numbers; vec3*color fails to compile with four.
+ for(const f of ['henhouse','gardenlife','crops','beanstalk','glasshouse']){
+   const text=readFileSync(new URL(`../ridgeline/app/${f}.js`,import.meta.url),'utf8')
+   assert.doesNotMatch(text,/\*color;/,f)
+ }
 })

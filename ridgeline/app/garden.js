@@ -7,7 +7,7 @@ import {density} from './weather.js'
 import {fence,trees,steps,hoops,hoopHalf,bannerPosts,sprinkler,gnomes,scenery,shrubs,creepers,
  relief,soil,stackAt,hill,patio,pool,windmills,washPost,block,splits,tank,rootAt,barkAt,splitY,pumpkins,pumpkinVines,pumpkinLeaves} from './yard.js'
 import {drawDebris,foldAway} from './debris.js'
-import {gap} from './allotment.js'
+import {gaps,inGap} from './allotment.js'
 import {finds} from './finds.js'
 import {whenScanned,stand,parts,loose,leafy,peak,breeze} from './scans.js'
 import {insects,airClock} from './clutter.js'
@@ -42,8 +42,8 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
    dummy.position.set(x,20.6+rand()*.5,z);dummy.rotation.set(0,side*PI/2,(rand()-.5)*.012)
    dummy.updateMatrix()
    const tone=new T.Color().setHSL(.062+rand()*.022,.52+rand()*.12,.33+rand()*.1)
-   // Three boards are missing: the way to the vegetables.
-   if(side!==1||u<gap.from||u>gap.to)pickets.push([dummy.matrix.clone(),tone])
+   // Boards are missing: the way to the vegetables, and room behind the trials' starts.
+   if(side!==1||!inGap(u))pickets.push([dummy.matrix.clone(),tone])
  }
  {
    const board=new T.Shape();[[-1.7,-21.5],[1.7,-21.5],[1.7,20.6],[.9,21.5],[-.9,21.5],[-1.7,20.6]].forEach(([u,v],i)=>i?board.lineTo(u,v):board.moveTo(u,v));board.closePath()
@@ -61,7 +61,7 @@ export function plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,pai
    scene.add(nail)
    const rail=wooden(0x9a5f34)
    for(const y of [7,34])for(const s of [-1,1]){
-     if(s<0)box(rail,s*(fence+1),y,0,1,3,208,.1);else box(rail,fence+1,y,(gap.from-104)/2,1,3,gap.from+104,.1)
+     if(s<0)box(rail,s*(fence+1),y,0,1,3,208,.1);else box(rail,fence+1,y,(gaps[0].to+gaps[1].from)/2,1,3,gaps[1].from-gaps[0].to,.1)
      // The house stands in the south side.
      if(s<0)box(rail,0,y,-fence-1,208,3,1,.1);else for(const k of [-1,1])box(rail,k*75,y,fence+1,58,3,1,.1)
    }

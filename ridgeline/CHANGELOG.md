@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.259.0
+## 1.261.0
 
 **Fewer small hitches in races with a full grid**
 
@@ -9,6 +9,28 @@
 - In full test races on two tracks, the slowest one percent of frames got about 40 percent shorter.
 - Stickers no longer cast a shadow of their whole sheet, clear edges included.
 - The first item box of a session now makes its sound. Item sounds were only downloaded when the first one should have played.
+
+## 1.260.1
+
+**Backyard garden: hens with legs, and room for the camera**
+
+- The hens in the garden have their legs and feet back. They were part of the model, but were not drawn.
+- The fence behind the start of The Hen House is gone, so the camera has room there. The start of Beanstalk was just as tight, so the fence ends there too. You can now also drive into the garden at both corners.
+- The signs of both trials no longer stand between the camera and your truck.
+
+## 1.260.0
+
+- All race tracks: the 3D floors take less work to draw on High and Ultra, and look the same.
+- Red Rock Canyon Run: loads faster. It no longer waits for three pictures that aren't used anymore.
+
+## 1.259.0
+
+**New, sharper pictures on every loading screen and in the menus.**
+
+- The loading screens show the new parts of the maps: the Copperhead, the dinner table, the second garage bay and the garden with its hens. The Playroom card in the menu shows the Games Room.
+- Loading pictures have more than twice as many pixels as before, and the background is less blurred.
+- Only vehicles designed for Ridgeline RC are in them.
+- Backyard Supercross: the rubber ducks float on the pool again. They lay in the water up to their necks.
 
 ## 1.258.0
 

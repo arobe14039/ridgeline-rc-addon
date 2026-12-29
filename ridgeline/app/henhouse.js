@@ -283,7 +283,7 @@ function plumage(m){
     if(plume.z>.5){
      int k=int(bird.x+.5)*5;float rest=1.-share.x-share.y-share.z;
      vec3 base=tones[k]*rest+tones[k+2]*share.x+tones[k+3]*share.y+tones[k+4]*share.z;
-     vRim=mix(base*1.5+.012,tones[k+1],rest*.75+share.x*.4+(k==15?0.:share.z*.5))*color;
+     vRim=mix(base*1.5+.012,tones[k+1],rest*.75+share.x*.4+(k==15?0.:share.z*.5))*color.rgb;
      vColor.rgb*=base*(.93+.14*bird.y);
     }`)
    s.fragmentShader='varying vec3 vPlume,vRim;varying float vBar;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>

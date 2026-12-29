@@ -5,15 +5,16 @@ window.ready=()=>{frame(last+1000/60);return !joining}
 const cast=[]
 const heading=(a,k=1)=>new V(-sin(a)*k,0,-cos(a)*k)
 // Where a vehicle starts, as `road`: [distance, side] or `at`: [x, z, heading].
+// `track`: the name in trials.js of another track than the course's first one.
 // `pace`: units per second. `slip`: how far the nose is turned out of the way it
 // goes, for a drift. `drift`: what a race shows on the car, [drift level + 1, boost,
 // stunt]. `by`: beside the first vehicle: ahead, to the right and up. `fixed`: hangs
 // still at `high` with this `pitch` and `roll`.
-const onRoad=(d,side)=>roadSpot(tracks[course],d,side)
+const onRoad=({road:[d,side],track},on=0)=>roadSpot(track?events.find(e=>e.id===track):tracks[course],d+on,side)
 function enter(spec,i){
  const index=fleet.findIndex(m=>m.id===spec.vehicle),model=tune(fleet[index])
  if(!i&&selection!==index)choose(index)
- const [x,z,a]=spec.at??[0,0,0],at=spec.road?onRoad(...spec.road):{x,z,a}
+ const [x,z,a]=spec.at??[0,0,0],at=spec.road?onRoad(spec):{x,z,a}
  const flying=['plane','heli'].includes(model.body),driver=i?createTruck(model):sim
  const actor={spec,index,model,driver,flying:flying||!!spec.fixed,uid:9000+i,time:0,rig:i?makeRig(scene,model):car}
  level=at.y??Infinity
@@ -37,7 +38,7 @@ function drive(a){
  if(spec.road){
    // Holds its line on the road.
    a.along=(a.along??spec.road[0])+hypot(s.v.x,s.v.z)*STEP
-   const to=onRoad(a.along+5,spec.road[1]),want=atan2(s.p.x-to.x,s.p.z-to.z)
+   const to=onRoad(spec,a.along-spec.road[0]+5),want=atan2(s.p.x-to.x,s.p.z-to.z)
    const off=atan2(sin(want-s.yaw),cos(want-s.yaw))
    steer=max(-1,min(1,off*2.6))
  }
