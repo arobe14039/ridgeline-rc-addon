@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.260.0
+
+- All race tracks: the 3D floors take less work to draw on High and Ultra, and look the same.
+- Red Rock Canyon Run: loads faster. It no longer waits for three pictures that aren't used anymore.
+
 ## 1.259.0
 
 **New, sharper pictures on every loading screen and in the menus.**

@@ -34,16 +34,17 @@ vec2 gx=dFdx(vMapUv),gy=dFdy(vMapUv);
 vec3 gu=(gx.x*r1+gy.x*r2)/det,gv=(gx.y*r1+gy.y*r2)/det;
 // One size of the picture for all looks on the way down: much cheaper than measuring anew.
 float lod=max(0.,log2(max(length(gx),length(gy))*${n(size)})-1.4);
-float dist=length(vViewPosition),near=1.-smoothstep(${n(far*.6)},${n(far)},dist),h=texture2D(floorHigh,vMapUv).r;floorUv=vMapUv;
+float dist=length(vViewPosition),near=1.-smoothstep(${n(far*.4)},${n(far*.8)},dist),h=texture2D(floorHigh,vMapUv).r;floorUv=vMapUv;
 // Low and Medium look at the heights only this once, and the slope comes from the pixels
 // beside. Measured before the branch: inside one, some graphics cards draw lines.
 floorSlope=(dFdx(h)*r1+dFdy(h)*r2)/det*${n(deep)};
 if(floorRich<.5)diffuseColor*=texture2D(map,vMapUv);
+// The same far away, where nobody sees the depth.
+else if(near<=0.)diffuseColor*=textureGrad(map,vMapUv,gx,gy);
 else{
-if(near>0.){
  vec2 way=-vec2(dot(eye,gu),dot(eye,gv))/max(dot(eye,up),.16)*${n(deep)}*near;
- float k=0.,was=0.,old=1.,step=1./mix(5.,11.,near*(1.-.5*max(dot(eye,up),0.)));h=1.;
- for(int i=0;i<12;i++){
+ float k=0.,was=0.,old=1.,step=1./mix(4.,10.,near*(1.-.5*max(dot(eye,up),0.)));h=1.;
+ for(int i=0;i<11;i++){
    h=textureLod(floorHigh,vMapUv+way*k,lod).r;
    if(1.-k<=h)break;
    was=k;old=h;k=min(1.,k+step);
@@ -51,19 +52,18 @@ if(near>0.){
  // Between the last two steps, where the line of sight meets the ground.
  float a=max(1.-was-old,0.),b=max(h-(1.-k),0.);k=min(1.,mix(was,k,a/max(a+b,1e-4)));
  floorUv=vMapUv+way*k;
-}
-h=textureGrad(floorHigh,floorUv,gx,gy).r;
+h=textureLod(floorHigh,floorUv,lod).r;
 float e=max(${n(1.4/size)},.7*max(length(gx),length(gy)));
-float hu=textureGrad(floorHigh,floorUv+vec2(e,0.),gx,gy).r-h,hv=textureGrad(floorHigh,floorUv+vec2(0.,e),gx,gy).r-h;
-floorSlope=(hu*gu+hv*gv)/e*${n(deep)};
+float hu=textureLod(floorHigh,floorUv+vec2(e,0.),lod).r-h,hv=textureLod(floorHigh,floorUv+vec2(0.,e),lod).r-h;
+floorSlope=mix(floorSlope,(hu*gu+hv*gv)/e*${n(deep)},min(1.,near*3.));
 diffuseColor*=textureGrad(map,floorUv,gx,gy);
 }
 float dark=1.-h;
 #if NUM_DIR_LIGHTS>0
-// The edges throw shadows into what lies lower.
-if(floorRich>.5&&near>0.){
+// The edges throw shadows into what lies lower; the tops need no look at all.
+if(floorRich>.5&&near>0.&&h<.95){
  vec3 sun=directionalLights[0].direction;vec2 to=vec2(dot(sun,gu),dot(sun,gv))/max(dot(sun,up),.25)*${n(deep)};float cover=0.;
- for(int i=1;i<5;i++){float q=float(i)*.2*(1.-h);cover=max(cover,textureLod(floorHigh,floorUv+to*q,lod).r-h-q);}
+ for(int i=1;i<4;i++){float q=float(i)*.27*(1.-h);cover=max(cover,textureLod(floorHigh,floorUv+to*q,lod).r-h-q);}
  dark=max(dark,near*smoothstep(0.,.22,cover));
 }
 #endif
