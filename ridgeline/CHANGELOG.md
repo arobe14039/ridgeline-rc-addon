@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.259.0
+
+**New, sharper pictures on every loading screen and in the menus.**
+
+- The loading screens show the new parts of the maps: the Copperhead, the dinner table, the second garage bay and the garden with its hens. The Playroom card in the menu shows the Games Room.
+- Loading pictures have more than twice as many pixels as before, and the background is less blurred.
+- Only vehicles designed for Ridgeline RC are in them.
+- Backyard Supercross: the rubber ducks float on the pool again. They lay in the water up to their necks.
+
 ## 1.258.0
 
 **Races no longer stop for a moment, twice per race**
