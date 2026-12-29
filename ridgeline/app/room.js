@@ -7,6 +7,7 @@ import {vehicles as fleet} from './models.js'
 import {tune,pullOf} from './tuning.js'
 import {outline} from './props.js'
 import {createHoist,swing,carry} from './hoist.js'
+import {atStart,LINGER} from './spawn.js'
 const {min,max,hypot,sin,cos,abs}=Math
 const clamp=(n,a,b)=>min(b,max(a,n))
 const fixed=surface(paperHeight,undefined,true)
@@ -97,7 +98,19 @@ async function kitchenWorld(course=1){
    else shape=new J.CylinderShape(o.h,o.r,.015)
    return create(shape,o.x,o.y,o.z,J.EMotionType_Dynamic,o.mass,o.kind==='pencil'?Math.PI/2:0)
  }
- const loose=stage.items.map(spawn)
+ const loose=stage.items.map(spawn),lain=stage.items.map(()=>0)
+ const breadth=o=>o.w?hypot(o.w,o.d):o.r
+ // Something that was left where drivers arrive goes home, once there is room for it.
+ // Thin books lie in a pile and stay.
+ function tidy(o,i,x,y,z,b,drivers,dt){
+   if(o.kind==='book'&&o.h<.5||!atStart(course,x,z,breadth(o))||hypot(x-o.x,z-o.z)<1.2)return lain[i]=0
+   const v=b.GetLinearVelocity()
+   lain[i]=hypot(v.GetX(),v.GetY(),v.GetZ())<.4?lain[i]+dt:0
+   if(lain[i]<LINGER)return
+   for(const s of drivers)if(s.state&&hypot(s.state[1]-o.x,s.state[2]-o.z)<breadth(o)+3)return
+   if(loose.some((c,k)=>k!==i&&distance(xyz(c.GetPosition()),[o.x,o.y,o.z])<(breadth(o)+breadth(stage.items[k]))*.7&&stage.items[k].h!==.1175))return
+   lain[i]=0;remove(b);loose[i]=spawn(o)
+ }
  function step(drivers,dt){
    for(const [s,b] of cars)if(!drivers.has(s)||airborne(s)||!s.state||shapes.get(s)!==s.state[18]){remove(b);cars.delete(s)}
    for(const s of drivers){
@@ -123,8 +136,8 @@ async function kitchenWorld(course=1){
    loose.forEach((b,i)=>{
      const [x,y,z]=xyz(b.GetPosition())
      if(stage.outside(x,z)||y< -2||y>25||!Number.isFinite(x+y+z)){
-       remove(b);loose[i]=spawn(stage.items[i])
-     }
+       remove(b);loose[i]=spawn(stage.items[i]);lain[i]=0
+     }else tidy(stage.items[i],i,x,y,z,b,drivers,dt)
    })
  }
  function snapshot(){
