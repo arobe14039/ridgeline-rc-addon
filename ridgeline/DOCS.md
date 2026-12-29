@@ -64,7 +64,7 @@ These rooms do not appear in the lobby list. To let anyone find your race, pick 
 
 | Cup | Tracks | Vehicles |
 |---|---|---|
-| Race Circuit | Kitchen Grand Prix, Backyard Supercross, Red Rock Canyon Run and Toybox Grand Prix with 3 laps each | Every car and truck: Sideshow 88, Apex 27, Crumpet, Horsefly 200, Skitter 8, Clay Comet 14, Nightjar 71, Packmule, Bramble, Homestead, Groundhog 500, Tall Order, Cragjack 4, Dust Baron 52 |
+| Race Circuit | Kitchen Grand Prix, Backyard Supercross, Red Rock Canyon Run and Toybox Grand Prix with 3 laps each | Every car and truck: Whirligust 88, Apex 27, Crumpet, Nettlewasp 200, Skitter 8, Clay Comet 14, Fernowl 71, Thistlejack, Brackenback, Furrowby, Tussock 500, Tall Order, Cragjack 4, Dust Baron 52 |
 | Flight Cup | Countertop, Backyard, Canyon, Training and Bedroom Rings with 3 laps each | Swift A1, Balsa Biplane, Paper Plane |
 
 In a race the trucks are geared up to the pace of the race cars, so pick whichever you like. Free roam and trials keep their own speeds. The host picks the cup. Choose a vehicle and it drives onto a turntable, ready to be built. There are four reels side by side: **Color**, **Wheels**, **Rear** and **Front**. Each spins up and down without end. Whatever stops in the frame is fitted to the car at once.
@@ -73,7 +73,7 @@ In a race the trucks are geared up to the pace of the race cars, so pick whichev
 - Keyboard: left and right change reel, up and down turn it. **Enter** or **Space** locks the car in, **R** picks parts at random and **Esc** goes back to the cars. In split screen on one keyboard, P1 uses W, A, S, D and Space, P2 the arrow keys and Enter.
 - Controller: the left stick or D-pad does the same, the right stick turns the car. **A** locks it in, **Y** picks at random and **B** goes back.
 
-Cars, trucks and the Horsefly 200 have parts of their own, six for each reel with the factory ones. Everyone in the race sees them on your car. A part is neutral or trades one point between Speed, Launch and Grip. A point of Speed is 1% more top speed. A point of Launch is 10% more pull and makes every boost last 8% longer. A point of Grip turns 4% tighter and charges drifts 4% faster. They are weighed against each other, so no build is ahead of another. The readout shows the total. Color is for looks only, and **My paint** keeps the finish from your garage. Wheels, body kits, motors and setups from the garage stay in free roam.
+Cars, trucks and the Nettlewasp 200 have parts of their own, six for each reel with the factory ones. Everyone in the race sees them on your car. A part is neutral or trades one point between Speed, Launch and Grip. A point of Speed is 1% more top speed. A point of Launch is 10% more pull and makes every boost last 8% longer. A point of Grip turns 4% tighter and charges drifts 4% faster. They are weighed against each other, so no build is ahead of another. The readout shows the total. Color is for looks only, and **My paint** keeps the finish from your garage. Wheels, body kits, motors and setups from the garage stay in free roam.
 
 Press **Lock it in**, then **Ready**. **Change parts** in the lobby opens the builder again. The host can use **Start now** once every driver has locked in a car. Someone who has not picked one for 45 seconds is marked **Away?** and no longer holds up the start: they race in a factory car. Changing cups resets everyone's choices. The build lasts for the cup, and your last build of each vehicle is remembered on that device.
 
@@ -290,23 +290,23 @@ Start driving in any room. Press **X** on a second Xbox controller or the keyboa
 
 Rendering two views uses extra graphics memory and may reduce frame rate.
 
-## Packmule
+## Thistlejack
 
-[View the Packmule on the trail](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/packmule.jpg)
+[View the Thistlejack on the trail](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/thistlejack.jpg)
 
-Open the game menu and choose **Packmule**. It is a made-up open-top trail crawler with a roll cage, big soft tires and its name on the hood. The RC antenna is cosmetic. The simulation uses game-scale mass, gearing and suspension tuning.
+Open the game menu and choose **Thistlejack**. It is a made-up open-top trail crawler with four square lamps in a dark band, a low bed under a cream canvas, a roll cage and big soft tires. The RC antenna is cosmetic. The simulation uses game-scale mass, gearing and suspension tuning.
 
-## Bramble
+## Brackenback
 
-[View the Bramble on the trail](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/bramble.jpg)
+[View the Brackenback on the trail](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/brackenback.jpg)
 
-Open the game menu and choose **Bramble**. It is a made-up four-door trail crawler with a loaded roof rack, tools and cans, at the same scale as the Packmule and the Homestead. The antenna is cosmetic.
+Open the game menu and choose **Brackenback**. It is a made-up four-door trail crawler with a drilled steel face, a loaded roof rack, bedrolls and a round rear window, at the same scale as the Thistlejack and the Furrowby. The antenna is cosmetic.
 
-## Homestead
+## Furrowby
 
-Open the game menu and choose **Homestead**, a made-up classic pickup crawler. The factory build uses green paint, chrome bumpers, a ribbed black bed and five-slot wheels. The flexible antenna is cosmetic. Switch to 4L for slower climbs. The simulation uses game-scale mass, gearing and suspension tuning.
+Open the game menu and choose **Furrowby**, a made-up old farm pickup crawler. The factory build is golden yellow with a brown roof, a narrow bed between round rear fenders, and running boards. The flexible antenna is cosmetic. Switch to 4L for slower climbs. The simulation uses game-scale mass, gearing and suspension tuning.
 
-[Front view](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/homestead-front.jpg) · [Bed and tailgate](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/homestead-rear.jpg)
+[Front view](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/furrowby-front.jpg) · [Bed and tailgate](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/furrowby-rear.jpg)
 
 ## Drifting
 
@@ -336,21 +336,21 @@ The antenna and wing are cosmetic. The smaller body has its own multiplayer cont
 
 [View the Crumpet in the kitchen](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/crumpet.jpg)
 
-Choose **Crumpet** in the game menu. It is a made-up British roadster of the 1970s with round rear wheel arches, a recessed black grille, a split rear bumper, eight-spoke wheels, white-letter tires and twin racing stripes over the bonnet and boot. The RC antenna is cosmetic.
+Choose **Crumpet** in the game menu. It is a made-up little open roadster in butter cream with one broad chestnut stripe, a small oval grille, twin round lamps on each side, tail fins and white-letter tires. The RC antenna is cosmetic.
 
 It drives like the Apex, with less power and grip. Accelerate in 4H, and turn while tapping the brake to slide. The low body suits roads, the Kitchen Cup and Playroom Speedway rather than rock climbs, so offroad trials are for the trucks. The windshield frame is part of the contact shape.
 
-## Sideshow 88
+## Whirligust 88
 
-[View the Sideshow on the Red Rock Rally](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/sideshow.jpg)
+[View the Whirligust on the Red Rock Rally](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/whirligust.jpg)
 
-Choose **Sideshow 88** in the game menu. It is a made-up rally car with a wide body, canards, side vents, splitter, rear wing, roll cage and a full race livery with made-up sponsors. The RC antenna is cosmetic.
+Choose **Whirligust 88** in the game menu. It is a made-up rally car with a wide body, two round lamps on each side, side exhausts, a tall rear wing, roll cage and a full race livery with made-up sponsors. The RC antenna is cosmetic.
 
 It is made for the Red Rock Rally. It grips dirt better than the Apex and the Crumpet, turns harder at speed and settles quickly after a crest. Hold the throttle out of bends, and turn while tapping the brake to slide. Time trials and laps work on every course. Crawls are for the trucks.
 
-## Nightjar 71
+## Fernowl 71
 
-Choose **Nightjar 71** in the game menu. It is a made-up open-wheel grand prix car at 1:10 with a halo, wishbones, front and rear wing, floor, diffuser and a full livery with made-up sponsors. The RC antenna is cosmetic.
+Choose **Fernowl 71** in the game menu. It is a made-up open-wheel grand prix car at 1:10 with a low wraparound screen, a fin on the engine cover, wishbones, front and rear wing, floor, diffuser and a full livery with made-up sponsors. The RC antenna is cosmetic.
 
 It is the fastest car in the game: about 75% faster than the Apex 27 in free roam and time trials, and quicker than any truck. Its wings press it down, so it grips harder the faster it goes, and they keep it level over crests. Ease off well before a tight bend. In races it comes down to the pace of the others, so every car can still win. Its belly is low, so offroad trials are for the trucks.
 
@@ -368,26 +368,26 @@ Five vehicles designed for this game. They follow the proportions and working pa
 | **Cragjack 4** | Tube-frame rock bouncer | Steers with all four wheels and climbs what stops the other trucks |
 | **Dust Baron 52** | Long-travel desert race truck | Stays calm and fast over ruts, rollers and big landings |
 
-- **Wheelies** in Tall Order work as on the Horsefly 200: keep the throttle on and pull back, with the **Down arrow** and **W**, the left stick down, or a slide down on the left of a touch screen. Push forward to drop the nose.
+- **Wheelies** in Tall Order work as on the Nettlewasp 200: keep the throttle on and pull back, with the **Down arrow** and **W**, the left stick down, or a slide down on the left of a touch screen. Push forward to drop the nose.
 - **Clay Comet 14** slides when you give full throttle with more than half steering. Ease off the throttle and it grips again. The wing presses it down the faster you go.
 - **Dust Baron 52** goes into a long slide by itself when you hold full throttle and full steering in free roam. Ease off either one and it grips again.
 - **Tall Order, Cragjack 4 and Dust Baron 52** have 4H and 4L and may enter every offroad trial. All five run the races and time trials, and drift with the drift button like every land vehicle.
 
 Every shock, link, axle and drive shaft moves with the wheels. The garage and the race builder fit them like the other cars.
 
-## Groundhog 500
+## Tussock 500
 
-[View the Groundhog on Red Rock Pass](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/groundhog.jpg)
+[View the Tussock on Red Rock Pass](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/tussock.jpg)
 
-Choose **Groundhog 500** in the game menu. It is a made-up utility four-wheeler on 26 in tires and 14 in wheels. The struts, rear arms, drive shafts and springs move with the wheels, and the handlebar turns with the steering. The RC antenna is cosmetic.
+Choose **Tussock 500** in the game menu. It is a made-up farm four-wheeler with round lamps, a bull bar and tube racks, on 26 in tires and 14 in wheels. The struts, rear arms, drive shafts and springs move with the wheels, and the handlebar turns with the steering. The RC antenna is cosmetic.
 
 It drives in 4H and 4L like the trucks, with a higher top speed, a softer ride and quicker steering. It may enter every race and offroad trial. The wheelbase is short, so on a sharp crest the belly can touch before the rear wheels climb. Back up and take it with some speed.
 
-## Horsefly 200
+## Nettlewasp 200
 
-[View the Horsefly at the Red Rock Rally](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/horsefly.jpg)
+[View the Nettlewasp at the Red Rock Rally](https://github.com/arobe14039/ridgeline-rc-addon/blob/main/docs/nettlewasp.jpg)
 
-Choose **Horsefly 200** in the game menu. It is a made-up two-stroke enduro bike from the 1980s with 21 and 18 in wheels and a long fork with plum gaiters. The RC antenna is cosmetic.
+Choose **Nettlewasp 200** in the game menu. It is a made-up old two-stroke trail bike with a round headlight, a small fly screen, 21 and 18 in wheels and a long fork with plum gaiters. The RC antenna is cosmetic.
 
 Steer and the bike leans in hard, up to about 60 degrees, with no need for the drift button. Turn and tap the brake to slide the rear wheel, then hold the throttle and the steering to keep it sliding. For a wheelie, keep the throttle on and pull back: the **Down arrow** with **W**, the left stick down, or a slide down on the left of a touch screen. In the air, the same controls tilt it to match the landing. If it falls over, the throttle picks it up, and **Recover** works as usual.
 
@@ -509,7 +509,7 @@ The server keeps the times and the ghosts of the top three in the add-on's data 
 
 ## Offroad trials
 
-Twenty obstacle courses that ask everything of a vehicle: walls, balance beams, seesaws, boulders, gaps and long climbs, high above the ground, joined by wide, banked bends. Each trial has its own obstacles. Any offroad vehicle may enter: the trucks, the Groundhog, the Horsefly 200, Tall Order, Cragjack 4 and Dust Baron 52. Drive up to the marker posts and accept the challenge, or pick a trial from the Drive tab of the menu. You start in 4H and can shift to 4L at any time.
+Twenty obstacle courses that ask everything of a vehicle: walls, balance beams, seesaws, boulders, gaps and long climbs, high above the ground, joined by wide, banked bends. Each trial has its own obstacles. Any offroad vehicle may enter: the trucks, the Tussock, the Nettlewasp 200, Tall Order, Cragjack 4 and Dust Baron 52. Drive up to the marker posts and accept the challenge, or pick a trial from the Drive tab of the menu. You start in 4H and can shift to 4L at any time.
 
 | Course | Medium | Hard | Extreme |
 | --- | --- | --- | --- |
@@ -526,7 +526,7 @@ Drive through the pairs of posts in order. Each pair is a checkpoint, and the ne
 - **Faults**: fall off, roll over or leave the course and you are back at the last checkpoint within a moment, with **5 seconds** added. Recover does the same, so use it when you are stuck.
 - **Medals**: finishing earns Bronze. Silver and Gold have a time to beat, shown at the start line. Platinum also has to be without a fault.
 - Speed is not everything. Climbs and gaps need a run-up. Beams, seesaws and boulders need a steady hand. Lean the vehicle with the stick while it is in the air.
-- Beams are as wide apart as the wheels. On the Horsefly 200, ride along one of them.
+- Beams are as wide apart as the wheels. On the Nettlewasp 200, ride along one of them.
 - A seesaw tips once you are past its middle. Wait for it to come down.
 - On the ore lift and in the toaster, stop in the middle and wait. It leaves once you are well aboard. Pushing against the wall can tip you over.
 - Dark, worn boards and loose blocks fall a moment after you touch them. Sponges sink while you stand on them. Keep moving.
@@ -549,11 +549,11 @@ Orange dots on both maps mark where trials start.
 
 Select a ground vehicle in the game menu, then open **Garage** with the toolbar, E or Xbox RB. It works like the build screen before a race, with five reels:
 
-- **Color**: nine paints. The Sideshow 88 and the Nightjar 71 keep their livery, so they have no color reel.
+- **Color**: nine paints. The Whirligust 88 and the Fernowl 71 keep their livery, so they have no color reel.
 - **Wheels**: the race wheels, and here they also drive differently. Some grip more, others roll faster and slide more. Sand paddles stand taller.
 - **Body**: complete kits, shown on your vehicle. They are looks only, except that **Rescue** on a truck adds weight and pulls harder with the winch (68 instead of 46 N) and on tows.
-- **Motor**: Factory, Torque, Brushless, Modified and Insane. Insane reaches 2.6 times the factory speed in the trucks and the Groundhog, and 1.9 times in the cars and the Horsefly 200. Race laps and ring runs with Modified or Insane are timed but not saved, so best times stay fair. Offroad trials save your time with any motor.
-- **Setup**: one pick for the ride height, springs, gearing and controls together. Trucks have All-round, Climber, Low and Jumper. Cars have All-round, Low, Sharp and Dirt. The Horsefly 200 has All-round, Low and Jumper.
+- **Motor**: Factory, Torque, Brushless, Modified and Insane. Insane reaches 2.6 times the factory speed in the trucks and the Tussock, and 1.9 times in the cars and the Nettlewasp 200. Race laps and ring runs with Modified or Insane are timed but not saved, so best times stay fair. Offroad trials save your time with any motor.
+- **Setup**: one pick for the ride height, springs, gearing and controls together. Trucks have All-round, Climber, Low and Jumper. Cars have All-round, Low, Sharp and Dirt. The Nettlewasp 200 has All-round, Low and Jumper.
 
 The line beside the name says what a pick does, and the three bars compare the whole build with the factory vehicle. Swipe a reel, tap its arrows, use the mouse wheel, or use the arrow keys or D-pad. Drag the vehicle or use the right stick to look around it. **Drive** (A or Enter) keeps the build and settles the vehicle on nearby stable ground. **Reset** (Y or R) returns to factory parts. **Cancel** (B or Esc) leaves everything as it was. Each vehicle remembers its last build on this device, separately for each split-screen player.
 
@@ -655,7 +655,7 @@ The recordings are public domain (CC0), by [Kenney](https://kenney.nl) and autho
 
 ## Controller rumble
 
-Every vehicle shakes the controller: landings, crashes, rough ground, sliding tires, the engines of the dirt bike, the Groundhog and the V8 trucks, the pull of a hard turn in a plane, and the helicopter's rotor and magnet. The start lights, laps and items of a race are felt too. In split screen each player's controller follows their own vehicle.
+Every vehicle shakes the controller: landings, crashes, rough ground, sliding tires, the engines of the dirt bike, the Tussock and the V8 trucks, the pull of a hard turn in a plane, and the helicopter's rotor and magnet. The start lights, laps and items of a race are felt too. In split screen each player's controller follows their own vehicle.
 
 **Menu → Settings → Controller → Rumble** steps through Full, Low and Off, and shakes once so you can feel the strength. The setting is saved in this browser, separately for player two. The controller stays still in menus and while you drive with the keyboard or touch.
 

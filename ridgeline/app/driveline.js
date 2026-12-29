@@ -275,8 +275,8 @@ function assemble(model,spec){
  return {names:kit.names,core:kit.build(kit.core),fine:kit.build(kit.fine),links,shafts,dampers,spinners,steering,unit:u}
 }
 
-// ---- Homestead: molded chassis, transverse motor and worm-drive gearbox.
-const k10={
+// ---- Furrowby: molded chassis, transverse motor and worm-drive gearbox.
+const furrowby={
  ends:[-71,80],servo:0,tower:0,joint:1.35,shaft:.95,gap:.6,shaftTone:'black',bracket:'nylon',
  axles:[{x:0,output:[0,24,-14.5]},{x:0,output:[0,24,13]}],
  damper:{r:1.35,coil:2.25,tone:'steel',body:10,x:15.6,clear:5.6,top:[14.4,46,4.6],foot:[1.2,4]},
@@ -381,14 +381,14 @@ const k10={
  }
 }
 
-// ---- Packmule: the same chassis with shorter frame ends, all molded in
+// ---- Thistlejack: the same chassis with shorter frame ends, all molded in
 // black, over a full skid plate and closed electronics trays.
-const jeep={
- ...k10,ends:[-64,75],servo:4,tower:-5,
+const thistlejack={
+ ...furrowby,ends:[-64,75],servo:4,tower:-5,
  paint:{gearcase:'black',nylon:'black',steel:'dark',label:'lime',blue:'black',green:'black'},
- damper:{...k10.damper,body:8.5,top:[14.4,41,4.6]},steer:{...k10.steer,horn:[-6.5,29.5,-53.4]},
+ damper:{...furrowby.damper,body:8.5,top:[14.4,41,4.6]},steer:{...furrowby.steer,horn:[-6.5,29.5,-53.4]},
  build(kit,parts){
-  k10.build.call(this,kit,parts)
+  furrowby.build.call(this,kit,parts)
   const pen=kit.on('chassis'),fine=kit.on('chassis',true)
   // Skid plate, notched where the links and driveshafts pass.
   pen.plate('nylon','y',[[-6.4,-12.6],[-2.6,-12.6],[-2.6,-9],[2.6,-9],[2.6,-12.6],[6.4,-12.6],[6.4,-8.4],[13.4,-7],[13.4,7],[6.4,8.4],[6.4,12.6],[2.6,12.6],[2.6,9],[-2.6,9],[-2.6,12.6],[-6.4,12.6],[-6.4,8.4],[-13.4,7],[-13.4,-7],[-6.4,-8.4]],[0,18.7,0],1,.15)
@@ -403,13 +403,13 @@ const jeep={
   fine.block('orange',-20.6,23.55,17.4,5,.12,6);fine.bolt('steel',[-20.6,23.6,11.6],[0,-1,0],.9,.7)
  }
 }
-// ---- Bramble: the Packmule's chassis with longer frame ends, sitting lower
+// ---- Brackenback: the Thistlejack's chassis with longer frame ends, sitting lower
 // over smaller tires. The body carries the bumpers.
-const rubicon={
- ...jeep,ends:[-65,67],drop:2.3,step:23.9,damper:{...jeep.damper,tone:'chrome'},
+const brackenback={
+ ...thistlejack,ends:[-65,67],drop:2.3,step:23.9,damper:{...thistlejack.damper,tone:'chrome'},
  paint:{gearcase:'nylon',black:'nylon',steel:'nylon',dark:'nylon',frame:'nylon',label:'lime',blue:'nylon',green:'nylon'}
 }
-const specs={k10:model=>({...k10,unit:model.mm}),jeep:model=>({...jeep,unit:model.mm}),wrangler:model=>({...rubicon,unit:model.mm})}
+const specs={furrowby:model=>({...furrowby,unit:model.mm}),thistlejack:model=>({...thistlejack,unit:model.mm}),brackenback:model=>({...brackenback,unit:model.mm})}
 
 const built=new Map()
 const blank=()=>new T.Object3D()

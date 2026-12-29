@@ -7,6 +7,7 @@ const {catalog,itemOf,ALWAYS_FREE}=require('./catalog.js')
 const {cups}=require('./race.js')
 const {suggested,drafts}=require('./plan.cjs')
 const {savable,merge,MAX_SAVES}=require('./saves.js')
+const {renamed,currentKey,currentValue}=require('./renamed.js')
 const DAY=86400000,SESSION=90*DAY,BACKUPS=7
 const currencies=['usd','eur','gbp','cad','aud']
 const modes=['off','test','on']
@@ -75,6 +76,32 @@ CREATE TABLE IF NOT EXISTS staff(id TEXT PRIMARY KEY,name TEXT NOT NULL,role TEX
 CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY,value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS log(id INTEGER PRIMARY KEY,at INTEGER NOT NULL,who TEXT NOT NULL,what TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS counts(day TEXT NOT NULL,kind TEXT NOT NULL,id TEXT NOT NULL,n INTEGER NOT NULL,PRIMARY KEY(day,kind,id));`
+// Whatever is stored under a vehicle's old id moves to its new one, all or nothing.
+function moveIds(db){
+ const each=(text,...values)=>db.prepare(text).run(...values)
+ db.exec('BEGIN IMMEDIATE')
+ try{
+   for(const [from,to] of Object.entries(renamed)){
+     const [old,now]=['vehicle:'+from,'vehicle:'+to]
+     each('UPDATE OR IGNORE content SET item=? WHERE item=?',now,old);each('DELETE FROM content WHERE item=?',old)
+     for(const table of ['packs','purchases','grants'])each('UPDATE '+table+' SET items=replace(items,?,?) WHERE instr(items,?)>0',JSON.stringify(old),JSON.stringify(now),JSON.stringify(old))
+     each("INSERT INTO counts(day,kind,id,n) SELECT day,kind,?,n FROM counts WHERE kind='vehicle' AND id=? ON CONFLICT(day,kind,id) DO UPDATE SET n=n+excluded.n",now,old)
+     each("DELETE FROM counts WHERE kind='vehicle' AND id=?",old)
+     each("UPDATE saves SET value=? WHERE key='rig' AND value=?",to,from)
+   }
+   for(const {member,key,value,rev} of db.prepare('SELECT member,key,value,rev FROM saves').all()){
+     const next=currentKey(key)
+     if(next===key)continue
+     const here=db.prepare('SELECT value FROM saves WHERE member=? AND key=?').get(member,next)
+     if(!here)each('UPDATE saves SET key=? WHERE member=? AND key=?',next,member,key)
+     else{
+       each('UPDATE saves SET value=?,rev=max(rev,?) WHERE member=? AND key=?',merge(next,here.value,value,true),rev,member,next)
+       each('DELETE FROM saves WHERE member=? AND key=?',member,key)
+     }
+   }
+   db.exec('COMMIT')
+ }catch(e){db.exec('ROLLBACK');throw e}
+}
 function openFile(dir){
  // Quietens the notice that Node's own SQLite is still marked as new.
  const warn=process.emitWarning
@@ -89,6 +116,7 @@ function openFile(dir){
      db.exec('PRAGMA journal_mode=DELETE;PRAGMA synchronous=FULL;PRAGMA busy_timeout=2000')
      if(db.prepare('PRAGMA quick_check').get().quick_check!=='ok')throw Error('The file is damaged')
      db.exec(schema)
+     moveIds(db)
      fs.chmodSync(file,0o600)
      return db
    }catch(e){db.close();throw e}
@@ -352,6 +380,7 @@ function createMembers(dir,{now=Date.now}={}){
  // Keeps what a device sends and answers with what it has not seen. A device
  // that is new to the account never overwrites what the account has.
  function save(id,{since=0,items={}}){
+   items=Object.fromEntries(Object.entries(items).map(([key,value])=>[currentKey(key),currentValue(key,value)]))
    const stored=new Map(all('SELECT key,value,rev FROM saves WHERE member=?',id).map(r=>[r.key,r]))
    let rev=Math.max(0,...[...stored.values()].map(r=>r.rev))
    const changes=[]

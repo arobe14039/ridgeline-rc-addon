@@ -28,7 +28,7 @@ test('nothing stands on the track, and it stays clear of fences and trials',()=>
  for(const o of yardDebris)if(o.x>plot.x0)assert.ok(abs(lapOf(o.x,o.z).off)>runHalf+1,`${o.kind} at ${o.x}, ${o.z}`)
 })
 test('the way in is open: a truck drives from the yard to the start line and through the glasshouse',()=>{
- const field=solidField(standing),model=vehicles.find(v=>v.id==='scx30-k10'),car=new (driverOf(model))(height,tune(model,[]))
+ const field=solidField(standing),model=vehicles.find(v=>v.id==='furrowby'),car=new (driverOf(model))(height,tune(model,[]))
  const middle=(gap.from+gap.to)/2;car.reset(80,middle,-Math.PI/2)
  for(let t=0;t<20&&car.p.x<112;t+=STEP){let e=atan2(car.p.x-(car.p.x+6),car.p.z-middle)-car.yaw;e=atan2(sin(e),cos(e));car.step(.5,max(-1,min(1,e*2.4)),false);field.bump(car);border(car,4)}
  assert.ok(car.p.x>=112,'stuck at '+car.p.x+', '+car.p.z)
@@ -40,7 +40,7 @@ test('every place has its name on the map, and starts lie on open ground',()=>{
  assert.ok(abs(lapOf(arch.x,arch.z).off)<.5)
 })
 const field=solidField(standing)
-for(const [id,speed,roam] of [['summit-01',15,true],['scx30-k10',8],['summit-01',8],['apex-27',11],['mg-midget-1972',10],['kdx200-1987',7]].filter(([id])=>vehicles.some(v=>v.id===id)))test(id+' laps Harvest Run'+(roam?' at free roam speed':''),()=>{
+for(const [id,speed,roam] of [['summit-01',15,true],['furrowby',8],['summit-01',8],['apex-27',11],['crumpet',10],['nettlewasp-200',7]].filter(([id])=>vehicles.some(v=>v.id===id)))test(id+' laps Harvest Run'+(roam?' at free roam speed':''),()=>{
  const model=vehicles.find(v=>v.id===id),car=new (driverOf(model))(height,roam?roamTune(tune(model,[])):tune(model,[])),lap=new Lap(event,STEP)
  car.reset(event.start.x,event.start.z,event.start.a);let done=null,hits=0
  for(let t=0;t<200&&!done;t+=STEP){

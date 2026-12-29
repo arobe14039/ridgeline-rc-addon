@@ -30,7 +30,7 @@ test('signs: left is positive, nose up is positive',()=>{
  const pose=([qx,qy,qz,qw])=>expand({heading:0,columns:['t','qx','qy','qz','qw',...['x','y','z','vx','vy','vz','wx','wy','wz','load_lf','load_lr','load_rf','load_rr','spin_lf','spin_lr','spin_rf','spin_rr']],rows:[0,1].map(t=>[t/60,...t?[qx,qy,qz,qw]:[0,0,0,1],...Array(17).fill(0)])})
  assert.ok(pose(q(0,1,0,.2)).yaw[1]>.19);assert.ok(pose(q(1,0,0,.2)).pitch[1]>.19);assert.ok(pose(q(0,0,1,.2)).roll[1]>.19)
 })
-for(const [id,names] of [['gymkhana-sti',['launch','turn-8','drift-tap','kicker-20-at-12']],['tall-order',['brake-top','step-35-at-3']],['kdx200-1987',['turn-full']],['swift-a1',['plane-loop']],['kestrel-h1',['heli-forward']]])
+for(const [id,names] of [['whirligust-88',['launch','turn-8','drift-tap','kicker-20-at-12']],['tall-order',['brake-top','step-35-at-3']],['nettlewasp-200',['turn-full']],['swift-a1',['plane-loop']],['kestrel-h1',['heli-forward']]])
  test(id+' still drives as written down',async()=>{
    const web=read('docs/physics-lab/'+id+'.json')
    for(const name of names){

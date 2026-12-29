@@ -6,7 +6,7 @@ const url=process.env.GAME_URL??'http://localhost:3000'
 ;(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']})
  const room='two-'+Date.now(),pages=[]
  for(let i=0;i<2;i++){const c=await b.newContext({viewport:{width:320,height:180}}),p=await c.newPage();p.setDefaultTimeout(120000);p.on('pageerror',e=>{throw e})
-  await p.addInitScript(i=>{localStorage.driverName='T'+i;localStorage.rig='cj5-1976';localStorage.setItem('ridgeline.level','low')},i)
+  await p.addInitScript(i=>{localStorage.driverName='T'+i;localStorage.rig='thistlejack';localStorage.setItem('ridgeline.level','low')},i)
   await p.route('**/game.js',async r=>{const res=await r.fetch();const body=(await res.text()).replaceAll('requestAnimationFrame(frame)','').replace('const input=run?{}:controller(dt)','const input=window.drive??controller(dt)').replace('if(quality.post)trailCamera','if(!window.draw);else if(quality.post)trailCamera')+`
 window.drive={};window.tick=n=>{for(let i=0;i<n;i++)frame(last+1000/60)};window.place=(x,z,a)=>{teleport({x,z,a});frame(last+20)}
 window.balls=()=>({at:debris?.items.filter(o=>o.spec.kind==='soccer')[1].p.toArray(),goals:JSON.parse(localStorage.getItem('ridgeline.soccer'))?.[0]??0})`

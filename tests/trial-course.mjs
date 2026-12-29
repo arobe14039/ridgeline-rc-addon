@@ -28,7 +28,7 @@ export function trialCourse(course,height,inside){
      assert.deepEqual(traps,[])
    })
    test(event.name+' is not beaten by creeping',()=>{
-     const model=drivers.find(m=>m.id==='scx30-k10')
+     const model=drivers.find(m=>m.id==='furrowby')
      let at=0
      const creep=run(event,model,height,{limit:60,control:car=>{
        at=nearest(event.path,car.p,at)

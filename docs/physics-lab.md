@@ -13,8 +13,8 @@ Every vehicle of the browser game is driven through the same scripted tests, and
 | `docs/physics-lab/<vehicle>.json` | The browser game's numbers: `values`, `spread`, `goal` for each test, and the vehicle's model data |
 
     node tools/physics-lab/run.mjs all                       every vehicle, about 4 minutes
-    node tools/physics-lab/run.mjs gymkhana-sti --series dir   also the rows, 60 a second
-    node tools/physics-lab/compare.mjs gymkhana-sti rebuild.json --report out.md
+    node tools/physics-lab/run.mjs whirligust-88 --series dir   also the rows, 60 a second
+    node tools/physics-lab/compare.mjs whirligust-88 rebuild.json --report out.md
 
 Run it again after a change to physics, models or the hall: the numbers are of one version of the game (`game` and `layout` in each file). Free roam tuning, stock parts. Races have their own help and boosts and are not covered.
 
@@ -49,7 +49,7 @@ t, the five inputs as applied, x y z, qx qy qz qw, vx vy vz (of the body's origi
 
 A file of them for `compare.mjs`:
 
-    {"vehicle":"gymkhana-sti","layout":3,"tests":{"launch":{"heading":0,"floor":0,"columns":["t",...],"rows":[[0,...],...],"other":{...}}}}
+    {"vehicle":"whirligust-88","layout":3,"tests":{"launch":{"heading":0,"floor":0,"columns":["t",...],"rows":[[0,...],...],"other":{...}}}}
 
 `heading` is the station's yaw, `floor` its y. `other` has the same form, with its own heading. A loose object fills t, x to vz and leaves the rest 0.
 

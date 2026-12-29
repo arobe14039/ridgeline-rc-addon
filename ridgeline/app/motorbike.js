@@ -1,4 +1,4 @@
-// Two-wheeled physics for the Horsefly 200. Real RC motorcycles stay up with a
+// Two-wheeled physics for the Nettlewasp 200. Real RC motorcycles stay up with a
 // spinning gyro, so balance is a bounded torque about the roll axis. Leaning,
 // wheelies, stoppies and slides come from the forces at the two tires.
 import {Crawler,STEP,AIR_PITCH,AIR_ROLL,SLIDE,swing,tame,footing,parting,settle,easing} from './physics.js'

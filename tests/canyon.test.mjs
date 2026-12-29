@@ -30,7 +30,7 @@ const ride=(id,{boost=false,pace=17}={})=>{
 }
 
 test('every car gets through the tunnel, and a boost pays there',()=>{
- for(const id of ['gymkhana-sti','apex-27','cragjack','skitter-8']){const slow=ride(id),quick=ride(id,{boost:true});assert.ok(slow<8.5,`${id} takes ${slow}`);assert.ok(quick<slow-.15,`${id}: ${slow} without a boost, ${quick} with one`)}
+ for(const id of ['whirligust-88','apex-27','cragjack','skitter-8']){const slow=ride(id),quick=ride(id,{boost:true});assert.ok(slow<8.5,`${id} takes ${slow}`);assert.ok(quick<slow-.15,`${id}: ${slow} without a boost, ${quick} with one`)}
  assert.ok(ride('tall-order')<8.5)
 })
 test('the tunnel joins the lap smoothly, and the barrier is open only there',()=>{
@@ -44,7 +44,7 @@ test('the stamps stand in the tunnel and leave time to pass',()=>{
  const {warn,last}=hazardKinds[kind];assert.ok(last<every*.4);assert.ok(warn>=1)
 })
 test('cars keep their speed when they land from the river leap',()=>{
- for(const id of ['gymkhana-sti','apex-27','cragjack','skitter-8','tall-order']){
+ for(const id of ['whirligust-88','apex-27','cragjack','skitter-8','tall-order']){
    const vehicle=vehicles.find(v=>v.id===id),car=new (driverOf(vehicle))(height,raceTune(tune(vehicle,[]))),kart=createKart(),spot=beside(200,0)
    kart.set(COURSE,true);car.reset(spot.x,spot.z,spot.turn);car.v.set(-sin(spot.turn)*20,0,-cos(spot.turn)*20)
    let air=0,longest=0,speed=0,least=99,since=0

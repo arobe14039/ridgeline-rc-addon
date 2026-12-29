@@ -4,9 +4,9 @@
 import * as T from 'three'
 import {skitter as spec} from './models.js'
 import {mat} from './vehicle.js'
-import {within} from './gymkhana.js'
+import {within} from './whirligust.js'
 import {word} from './livery.js'
-import {decal} from './gymkhana.js'
+import {decal} from './whirligust.js'
 import {finishes,range,group,mesh,box,bake,sweep,rod,bar,pair,hose,ball,lathe,barrel,screw,plate,tire,sidewall,turned,shock,shockLinks,link,linkRows,halfshaft,battery,motor,esc,servo,loft,skinned,aerofoil,sheetOf,liveryPaint,small,key,area,assemble} from './rigkit.js'
 const {PI,sin,cos,abs,min,max,sign}=Math
 const HUB=57,AXLE=162.5

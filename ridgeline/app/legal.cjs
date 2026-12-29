@@ -63,7 +63,7 @@ The game is offered as it is. It can change, and it can be offline at times. If 
 
 ## Contact
 Write to {contact}.`
-const credits=`Ridgeline RC is an independent game. It is not made, sponsored or approved by any vehicle maker or brand that appears in it. Names and trademarks belong to their owners.
+const credits=`Ridgeline RC is an independent game. Its vehicles, brands and sponsors are made up. It is not made, sponsored or approved by any vehicle maker.
 
 ## Real objects
 - Groceries, crockery and toys in the Kitchen: Google Scanned Objects by Google Research, licensed under CC BY 4.0 (creativecommons.org/licenses/by/4.0). Shapes simplified, pictures made smaller, some sets split and some sizes changed.

@@ -27,7 +27,7 @@ window.play=()=>{choose(3);openGarage();garage.close?.();show('settings');panel.
      // Without a saved name the game asks for one.
      if(await page.$('#driver[open]')){await page.fill('#driver input','Zed');await page.keyboard.press('Enter')}
      await page.waitForFunction(()=>tick())
-     assert.equal(await page.evaluate(()=>play()),'kdx200-1987',name)
+     assert.equal(await page.evaluate(()=>play()),'nettlewasp-200',name)
      assert.deepEqual(errors,[],name)
      await page.close();console.log(name,'ok')
    }

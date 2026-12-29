@@ -8,7 +8,7 @@ import {vehicles} from '../ridgeline/app/models.js'
 import {tune,roamTune} from '../ridgeline/app/tuning.js'
 import {surface,paperHeight,cupPath,cupLength} from '../ridgeline/app/tabletop.js'
 import {circuits,Lap} from '../ridgeline/app/trials.js'
-const id=process.argv[2]??'gymkhana-sti',out=process.argv[3]??'handling-'+id+'.json'
+const id=process.argv[2]??'whirligust-88',out=process.argv[3]??'handling-'+id+'.json'
 const model=roamTune(tune(vehicles.find(m=>m.id===id),[])),{sin,cos,atan2,asin,hypot,max,min}=Math
 const r=n=>+(+n).toFixed(4),clamp=(x,l,h)=>max(l,min(h,x)),flat=()=>0
 const slip=c=>{const v=hypot(c.v.x,c.v.z);return v<1?0:asin(clamp((c.v.x*cos(c.yaw)-c.v.z*sin(c.yaw))/v,-1,1))}

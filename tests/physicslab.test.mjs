@@ -55,7 +55,7 @@ test('starts are free, on level ground and named on the map',()=>{
  }
  assert.equal(hallNets.length,3);assert.ok(gate.x1-gate.x0>12)
 })
-const every=process.env.ALL,ids=['summit-01','apex-27','tall-order','kdx200-1987']
+const every=process.env.ALL,ids=['summit-01','apex-27','tall-order','nettlewasp-200']
 const land=vehicles.filter(m=>!['heli','plane'].includes(m.body)&&(every?m.id===every||every==='1':ids.includes(m.id)))
 const field=solidField(posts)
 test('vehicles drive every station and stay in the hall',()=>{

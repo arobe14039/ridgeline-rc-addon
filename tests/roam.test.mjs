@@ -17,7 +17,7 @@ const drive=(model,seconds,controls,height=()=>0)=>{
 const lean=c=>acos(1-2*(c.q.x**2+c.q.z**2))
 
 test('the seven trucks get the fast free roam gears, nothing else does',()=>{
- assert.deepEqual(trucks.map(m=>m.id).sort(),['cj5-1976','cragjack','dust-baron','scx30-k10','scx30-rubicon','summit-01','tall-order'])
+ assert.deepEqual(trucks.map(m=>m.id).sort(),['brackenback','cragjack','dust-baron','furrowby','summit-01','tall-order','thistlejack'])
  for(const base of vehicles.filter(m=>!isTruck(m))){
    const m=tune(base,[]),roam=roamTune(m)
    assert.ok(!roam.quick);assert.equal(roam.drive.high,m.drive.high,base.id)

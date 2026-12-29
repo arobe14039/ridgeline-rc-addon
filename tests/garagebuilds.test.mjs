@@ -12,7 +12,7 @@ const drivable=vehicles.filter(m=>!['heli','plane'].includes(m.body))
 for(const base of drivable){
  test(base.id+': every card makes one build and is found again',()=>{
   const reels=reelsFor(base)
-  assert.equal(reels.length,['gymkhana','formula'].includes(base.body)?4:5)
+  assert.equal(reels.length,['whirligust','formula'].includes(base.body)?4:5)
   for(const [r,reel] of reels.entries())for(const [i,card] of reel.cards.entries()){
    const parts=reels.map(()=>0);parts[r]=i
    const build=buildOf(reels,parts)
@@ -41,7 +41,7 @@ for(const base of drivable){
  })
  test(base.id+': builds from the old garage come back unchanged',()=>{
   const build=options.map((list,i)=>i%2+1)
-  if(['gymkhana','formula'].includes(base.body))build[0]=build[1]=0
+  if(['whirligust','formula'].includes(base.body))build[0]=build[1]=0
   const other=clean([]);other[at('gear')]=2
   const reels=reelsFor(base,[['My old',build],['Saved 1',other],['Saved 2',build]])
   assert.deepEqual(buildOf(reels,partsOf(reels,build)),build)
@@ -57,7 +57,7 @@ for(const base of drivable){
 }
 const at=key=>({gear:8,motor:7})[key]
 // The fastest car and truck, flat out over real ground.
-for(const id of ['apex-27','summit-01','sportsman-570','kdx200-1987'])test(id+' stays in the world with the insane motor',()=>{
+for(const id of ['apex-27','summit-01','tussock-500','nettlewasp-200'])test(id+' stays in the world with the insane motor',()=>{
  const base=vehicles.find(m=>m.id===id),build=clean([]);build[at('motor')]=4
  const height=surface(paperHeight)
  for(let k=0;k<6;k++){

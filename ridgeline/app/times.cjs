@@ -6,6 +6,7 @@ const {cleanName}=require('./lobby.cjs')
 const {events,LIMIT}=require('./trials.js')
 const {vehicles}=require('./models.js')
 const {clean,counts}=require('./tuning.js')
+const {currentId}=require('./renamed.js')
 const TOP=3,MAX_DRIVER=16,MAX_DRIVERS=100
 // A ghost row is 24 bytes, as base64.
 const MAX_PATH=LIMIT*32,MAX_BODY=MAX_PATH+4096
@@ -52,7 +53,7 @@ function createTimes(dir){
    const saved=JSON.parse(fs.readFileSync(file,'utf8'))
    store=saved.store
    // A changed layout or handling starts a fresh board.
-   entries=saved.entries.filter(e=>find(e.event)?.version===e.version)
+   entries=saved.entries.filter(e=>find(e.event)?.version===e.version).map(e=>({...e,vehicle:currentId(e.vehicle)}))
  }catch(e){
    console.error('Best times could not be read, starting again: '+e.message)
    try{fs.renameSync(file,file+'.bad')}catch{}
@@ -98,7 +99,9 @@ function createTimes(dir){
    },
    // Returns null for a bad run, else whether the boards may have changed.
    submit(body){
-     const event=validRun(body)
+     // A page opened before an update still sends the old id.
+   if(typeof body?.vehicle==='string')body={...body,vehicle:currentId(body.vehicle)}
+   const event=validRun(body)
      if(!event||body.version!==event.version)return null
      const old=entries.find(e=>e.event===event.id&&e.player===body.player)
      if(old&&old.time<=body.time)return false

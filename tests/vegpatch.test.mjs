@@ -30,7 +30,7 @@ function ride(id,{boost=false,lap=false}={}){
 }
 
 test('the vegetable patch pays off with a boost and never without one',()=>{
- for(const id of ['gymkhana-sti','apex-27','summit-01','cragjack','skitter-8','clay-comet']){
+ for(const id of ['whirligust-88','apex-27','summit-01','cragjack','skitter-8','clay-comet']){
    const slow=ride(id),quick=ride(id,{boost:true}),lap=ride(id,{lap:true}),rush=ride(id,{lap:true,boost:true})
    if(process.env.SHOW)console.log(id,'patch',slow.toFixed(1),'with a boost',quick.toFixed(1),'lap',lap.toFixed(1),'with a boost',rush.toFixed(1))
    assert.ok(quick<rush-.6,`${id}: ${quick} through the patch, ${rush} round the berm, both with a boost`)

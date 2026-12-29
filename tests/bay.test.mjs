@@ -34,7 +34,7 @@ test('jumps have their drawn height and the way under the van is open',()=>{
  assert.equal(onLoop(150,-60),null)
 })
 const field=solidField(solids(3,labHeight))
-for(const [id,speed] of [['scx30-k10',7],['apex-27',12],['kdx200-1987',7]])test(id+' laps the circuit',()=>{
+for(const [id,speed] of [['furrowby',7],['apex-27',12],['nettlewasp-200',7]])test(id+' laps the circuit',()=>{
  const model=vehicles.find(v=>v.id===id),car=new (driverOf(model))(labHeight,tune(model,[])),lap=new Lap(event,STEP)
  car.reset(event.start.x,event.start.z,event.start.a);let done=null,hits=0
  for(let t=0;t<200&&!done;t+=STEP){

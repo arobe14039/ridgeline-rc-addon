@@ -22,7 +22,7 @@ const finishFor=m=>finishes.get(m.side+','+soiled(m))
 // Shaders of their own say more than a bundle can. The fine grain of the dirt
 // bike's plastic cannot be seen from away, and dirt the bundle has too.
 const NONE=new T.Material().customProgramCacheKey()
-const simple=m=>[NONE,'kdx-grain'].includes(m.customProgramCacheKey().replace(/muck$/,''))
+const simple=m=>[NONE,'nettlewasp-grain'].includes(m.customProgramCacheKey().replace(/muck$/,''))
 // One of each, for the loading screen: rivals join when a race is already open.
 export function bundleSamples(){
  const g=new T.PlaneGeometry(.01,.01),n=g.attributes.position.count

@@ -6,7 +6,7 @@
 import * as T from 'three'
 import {palette} from './tuning.js'
 import {mat,group,mesh,box,disc,bake,texture,rcAntenna} from './vehicle.js'
-import {facet,sheet,smooth,range} from './gymkhana.js'
+import {facet,sheet,smooth,range} from './whirligust.js'
 import {word} from './livery.js'
 const {PI,sin,cos,abs,min,max,sqrt,hypot,sign,atan2}=Math,tau=2*PI,V=T.Vector3
 export {smooth,range}

@@ -242,7 +242,7 @@ export function trainAt(time,i){
 const boxes=new WeakMap()
 // Bumpers, wings and spare wheels that reach further than the model's own length:
 // [front, rear], measured on the drawn vehicle.
-const bumpers={'tall-order':[1.4,1.36],'cragjack':[1.4,1.4],'skitter-8':[1.17,1.36],'mg-midget-1972':[1.55,1.65],'gymkhana-sti':[1.66,1.75]}
+const bumpers={'tall-order':[1.4,1.36],'cragjack':[1.4,1.4],'skitter-8':[1.17,1.36],'crumpet':[1.55,1.65],'whirligust-88':[1.66,1.75]}
 export function outline(model){
  let b=boxes.get(model)
  if(!b){
@@ -252,7 +252,7 @@ export function outline(model){
      m.id==='paper-plane'?{w:1.18,front:1.24,rear:1.6,low:-1.26,high:.5}:
      m.body==='plane'?{w:1.6,front:1.42,rear:1.6,low:-.6,high:.35}:
      {w:m.halfWidth??(max(m.track,m.rearTrack??m.track)+m.width)/2,front:bumpers[m.id]?.[0]??noseOf(m),rear:bumpers[m.id]?.[1]??tailOf(m),
-       low:-(m.radius+m.droop),high:m.roof??(m.body==='jeep'?1:1.17)}
+       low:-(m.radius+m.droop),high:m.roof??(m.body==='thistlejack'?1:1.17)}
    boxes.set(model,b)
  }
  return b

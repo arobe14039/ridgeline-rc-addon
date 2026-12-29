@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.270.0
+
+**The eight made-up vehicles are redrawn, further away from any real one**
+
+- Bodies, faces, lamps, wheels, colors and badges are new. Seven have a new name, because the last ones were too close to names in use: **Thistlejack** (open crawler, was Packmule), **Furrowby** (pickup, was Homestead), **Brackenback** (four-door crawler, was Bramble), **Whirligust 88** (rally car, was Sideshow 88), **Tussock 500** (four-wheeler, was Groundhog 500), **Nettlewasp 200** (dirt bike, was Horsefly 200) and **Fernowl 71** (grand prix car, was Nightjar 71). The **Crumpet** keeps its name.
+- Speed, grip, size and handling are the same as before.
+- Saved builds, best times, leaderboards and unlocks move along by themselves.
+
 ## 1.269.0
 
 **Eight vehicles have their own made-up names and looks**

@@ -7,7 +7,7 @@ const {max,min,floor}=Math
 export const HEAD=1.2
 // The same for one vehicle. The least value keeps the nose of a low car from
 // slipping under the ramp it is climbing.
-export const headOf=model=>max(.8,(model.roof??(model.body==='jeep'?1:1.17))+.1)
+export const headOf=model=>max(.8,(model.roof??(model.body==='thistlejack'?1:1.17))+.1)
 export const clears=(low,y,head=HEAD)=>low>y+head
 
 const SPAN=6,NONE=-Infinity

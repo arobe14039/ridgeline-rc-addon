@@ -4,7 +4,7 @@
 import * as T from 'three'
 import {baron as spec} from './models.js'
 import {mat} from './vehicle.js'
-import {within} from './gymkhana.js'
+import {within} from './whirligust.js'
 import {word} from './livery.js'
 import {finishes,range,group,mesh,box,sheet,bake,sweep,rod,bar,pair,hose,ball,lathe,barrel,screw,plate,tire,sidewall,turned,shock,shockLinks,link,linkRows,halfshaft,battery,motor,esc,servo,driver,loft,skinned,painted,sheetOf,liveryPaint,stickers,small,key,area,assemble} from './rigkit.js'
 const {PI,sin,cos,abs,min,max,hypot}=Math,tau=2*PI
