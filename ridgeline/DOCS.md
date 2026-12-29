@@ -668,7 +668,7 @@ A fenced garden turned into an RC park, built from the things people use at home
 - **Splash Zone**: plywood ramps in and out of a paddling pool. The water washes mud off the truck. A visit to the garage does too.
 - **Backyard Scramble**: the dirt circuit, with rollers, a tabletop, a mud splash, a double and a washboard.
 
-Three boards are missing from the east fence. Behind the gap lies the vegetable garden, almost as large as the yard:
+Three boards are missing from the east fence, and it ends short of both corners. Behind it lies the vegetable garden, almost as large as the yard:
 
 - **Harvest Run**: a dirt race track of 413 units, a little longer than the Backyard Scramble. It winds past the scarecrow, over the potato rows, beside the stream and straight through the glasshouse, in at one door and out at the other. It has a timed lap, a ghost and a leaderboard.
 - **The Hen House** (Medium): up the hens' ramp, along their perches, over an egg tray and the nest boxes, with the flock looking on.
