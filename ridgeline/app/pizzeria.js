@@ -84,11 +84,51 @@ export const grater={from:292,to:311,wide:[7.9,7.1],high:8.2,thick:.24}
  Object.assign(grater,{x:(a.x+b.x)/2,z:(a.z+b.z)/2,dx:(b.x-a.x)/l,dz:(b.z-a.z)/l,long:l})
  grater.turn=atan2(-grater.dx,-grater.dz)
 }
+// The hand mill rolls one long sheet of pasta. It comes up from the table over a rack,
+// across the rollers and down again on the other side, so it is a bridge for wheels.
+// In the model's own size: half its width, half its length, thickness, and its top
+// at w along it.
+export const mill={x:128.5,z:-36.4,turn:-1.3,k:.8,half:3.4,long:11.6,thick:.14}
+export function sheetTop(w){
+ const t=clamp((abs(w)-.8)/(mill.long-1.4)),s=.6*t+.4*t*t*(3-2*t)
+ return 4.9-4.78*s
+}
+const inMill=(x,z)=>{const c=cos(mill.turn)/mill.k,s=sin(mill.turn)/mill.k,u=x-mill.x,w=z-mill.z;return [u*c-w*s,u*s+w*c]}
+export const onSheet=(x,z)=>{const [u,w]=inMill(x,z);return abs(u)<mill.half&&abs(w)<mill.long}
+export const sheetNear=(x,z,pad=0)=>{const [u,w]=inMill(x,z);return abs(u)<mill.half+pad/mill.k&&abs(w)<mill.long+pad/mill.k}
+// A heap of flour with a hollow for two eggs, in its own size too. trattoria.js
+// draws it from the same numbers.
+export const mound={x:112.5,z:-37,turn:0,k:.8,reach:6.6}
+const heap=[[0,.92],[.7,.93],[1.3,1],[1.9,1.2],[2.35,1.39],[2.75,1.43],[3.2,1.28],[3.9,.84],[4.6,.42],[5.3,.13],[6,0]]
+export const moundRings=heap.flatMap(([r],i)=>i?[(r+heap[i-1][0])/2,r]:[r])
+export const moundWave=(a,r)=>1+(.05*sin(a*3+1)+.035*sin(a*7))*min(1,r/2)
+export function moundTop(a,r){
+ const i=heap.findIndex(p=>p[0]>=r);if(i<0)return 0
+ if(!i)return heap[0][1]*(1+.12*sin(a*5+r))
+ // Smooth through the points.
+ const at=k=>heap[clamp(k,0,heap.length-1)],[r0,h0]=at(i-1),[r1,h1]=at(i),t=(r-r0)/(r1-r0),slope=k=>{const [a0,b0]=at(k-1),[a1,b1]=at(k+1);return k?(b1-b0)/(a1-a0):0},m0=slope(i-1)*(r1-r0),m1=i===heap.length-1?0:slope(i)*(r1-r0)
+ return max(0,(2*t**3-3*t*t+1)*h0+(t**3-2*t*t+t)*m0+(3*t*t-2*t**3)*h1+(t**3-t*t)*m1)*(1+.12*sin(a*5+r))
+}
+// The white and the yolks: [x, y, z, radius, flatness].
+export const eggs=[[.05,.93,0,1.5,.12],[-.25,1.04,.15,.72,.42],[.75,1.02,-.45,.6,.42]]
+function moundHeight(x,z){
+ const u=(x-mound.x)/mound.k,w=(z-mound.z)/mound.k,R=hypot(u,w);if(R>mound.reach)return 0
+ const a=atan2(w,u);let r=R;for(let i=0;i<3;i++)r=R/moundWave(a,r)
+ let h=moundTop(a,r)
+ if(R<1.7)for(const [ex,y,ez,k,flat] of eggs){const d=k*k-(u-ex)**2-(w-ez)**2;if(d>0)h=max(h,y+flat*sqrt(d))}
+ return h*mound.k
+}
+export const inFlour=(x,z)=>{const d=hypot(x-mound.x,z-mound.z);return d<mound.reach*mound.k&&d>1.3&&moundHeight(x,z)>.03}
 const inGrater=(x,z)=>{const u=x-grater.x,w=z-grater.z;return [u*grater.dx+w*grater.dz,w*grater.dx-u*grater.dz]}
 const graterHalf=v=>grater.wide[0]+(grater.wide[1]-grater.wide[0])*(v/grater.long+.5)
 export const tableCovers=[{x:grater.x,z:grater.z,reach:13,
- top:(x,z)=>{const [v,u]=inGrater(x,z);return abs(v)<=grater.long/2&&abs(u)<=graterHalf(v)?grater.high:-Infinity},low:()=>grater.high-grater.thick}]
-export const tableSlabs=[{x:grater.x,y:grater.high-grater.thick/2,z:grater.z,half:[grater.wide[1],grater.thick/2,grater.long/2],turn:grater.turn,pitch:0}]
+ top:(x,z)=>{const [v,u]=inGrater(x,z);return abs(v)<=grater.long/2&&abs(u)<=graterHalf(v)?grater.high:-Infinity},low:()=>grater.high-grater.thick},
+ {x:mill.x,z:mill.z,reach:mill.long*mill.k+1,top:(x,z)=>{const [u,w]=inMill(x,z);return abs(u)<mill.half&&abs(w)<mill.long?sheetTop(w)*mill.k:-Infinity},low:(x,z)=>(sheetTop(inMill(x,z)[1])-mill.thick)*mill.k}]
+export const tableSlabs=[{x:grater.x,y:grater.high-grater.thick/2,z:grater.z,half:[grater.wide[1],grater.thick/2,grater.long/2],turn:grater.turn,pitch:0},
+ ...Array.from({length:19},(_,i)=>{
+   const at=k=>(k/19*2-1)*mill.long,a=at(i),b=at(i+1),w=(a+b)/2,rise=sheetTop(b)-sheetTop(a),long=hypot(rise,b-a),{k}=mill,y=((sheetTop(a)+sheetTop(b))/2-mill.thick/2)*k
+   return {x:mill.x+sin(mill.turn)*w*k,y,z:mill.z+cos(mill.turn)*w*k,half:[mill.half*k,mill.thick*k/2,long*k/2],turn:mill.turn,pitch:-atan2(rise,b-a)}
+ })]
 
 // ---- The road's surface --------------------------------------------------------
 function ribbon(x,z){
@@ -130,6 +170,7 @@ function pizzaHeight(x,z){
  return h
 }
 const spots=[
+ [mound.x,mound.z,mound.reach*mound.k,moundHeight],
  [pizza.x-4,pizza.z,pizza.board+pizza.handle.long,pizzaHeight],
  [...Object.values(beside(cheese.at+9.75)).slice(0,2),12,(x,z)=>{
    const o=tourAt(x,z);if(!o||abs(o.off)>cheese.half)return 0
@@ -157,7 +198,7 @@ export const standing=[
  ['mill',133.5,70.6,0,1],['salt',126.4,72.6,.6,1],['bread',110.5,69.6,.12,1],['parmesan',97,70.2,.4,1],['garlic',89.5,69.4,1,1],['garlic',86.6,71.8,2.6,.8],
  ['napkin',84.5,-27.6,0,1],['napkin',120,-28,0,1],['tomatoes',157,-24,1.2,.8],['garlic',101.8,40.8,.4,.9],['salt',156.4,94.8,0,.8],
  // Where the pasta is made: round the two trials at the north end.
- ['wheel',151,-74,3.56,1],['colander',98,-36.4,.3,.85],['flour',112.5,-37,0,.8],['pastamaker',128.5,-36.4,-1.3,.8],['tomatoes',94,-57,.9,.9],['basil',112,-57,1.3,1],
+ ['wheel',151,-74,3.56,1],['colander',98,-36.4,.3,.85],['flour',mound.x,mound.z,mound.turn,mound.k],['pastamaker',mill.x,mill.z,mill.turn,mill.k],['pastasheet',mill.x,mill.z,mill.turn,mill.k],['tomatoes',94,-57,.9,.9],['basil',112,-57,1.3,1],
  ['cutter',152.5,-49,.5,1],['grapes',88,-75.4,.4,1],['cruet',107,-75,2.2,1],['garlic',121,-74.6,0,1],['parmesan',131.5,-74,1,1],['candle',122,-94,2,.8],['mozzarella',100,-94,.4,.8],['mill',151,-101,0,1],['grapes',140,-110.5,2,.8]
 ]
 export const chairs=[[92,-130,0],[136,-130,0],[177,-62,-PI/2],[177,8,-PI/2],[177,62,-PI/2],[88,114,PI],[132,114,PI]]
@@ -165,7 +206,9 @@ export const chairs=[[92,-130,0],[136,-130,0],[177,-62,-PI/2],[177,8,-PI/2],[177
 export const gantry={x:tourPath[0].x,z:tourPath[0].z,out:9.1,high:9.6}
 export const tablePosts=[]
 for(const s of [-1,1])tablePosts.push({x:gantry.x+s*gantry.out,z:gantry.z,r:.34,y0:0,y1:gantry.high+2},{x:gantry.x+s*gantry.out,z:gantry.z,r:1.55,y0:-.3,y1:1.25})
-for(const [id,x,z,turn,k] of standing)tablePosts.push(...shaped(pizzaSolids[id]??[],x,0,z,turn,k))
+// Racks and rollers just under the sheet are no obstacle: its underside is.
+const bareMill=pizzaSolids.pastamaker.filter(([u,w,r,,y1])=>abs(u)-r>mill.half||y1<2.9&&y1<sheetTop(w)-mill.thick-.5)
+for(const [id,x,z,turn,k] of standing)tablePosts.push(...shaped(id==='pastamaker'?bareMill:pizzaSolids[id]??[],x,0,z,turn,k))
 for(const [x,z,turn] of chairs)tablePosts.push(...shaped(pizzaSolids.chair??[],x,0,z,turn))
 for(const s of [-1,1])for(let v=-grater.long/2;v<=grater.long/2+.01;v+=.4){
  const u=s*(graterHalf(v)-grater.thick/2);tablePosts.push({x:grater.x+v*grater.dx-u*grater.dz,z:grater.z+v*grater.dz+u*grater.dx,r:grater.thick/2+.06,y0:-.3,y1:grater.high})
@@ -184,12 +227,33 @@ export const tableGrip=(x,z)=>onRoad(x,z)?1.06:1
 export function tableSurface(x,z){
  const d=hypot(x-pizza.x,z-pizza.z)
  if(d<pizza.board)return d<pizza.r&&pizzaHeight(x,z)>pizza.lift?'dirt':'wood'
+ if(onSheet(x,z))return 'carpet'
+ if(inFlour(x,z))return 'paper'
  return onRoad(x,z)?'stone':x>table.x0+2.6&&z>table.z0+9?'carpet':'wood'
 }
+// Where the cloth begins, and flour that has been spilled: [x, z, radius].
+export const cloth={x0:62.8,z0:-24.6}
+const dusted=[[113,-37,10],[126,-38,9],[104,-57,7],[143,-76,7.5],[96,-75,6.5]]
+// What stands on the table, as the map shows it: [x, z, radius, color].
+const tints={wheel:[5.6,[232,168,48]],colander:[5.4,[60,150,138]],candle:[3.6,[206,168,96]],cook:[2.4,[240,232,216]],pasta:[6,[240,222,170]],basil:[3,[96,150,62]],tomatoes:[3.6,[206,56,36]],mozzarella:[4.6,[232,234,238]],cruet:[2,[238,190,60]],mill:[1.9,[112,66,42]],salt:[1.4,[230,230,226]],bread:[5.4,[206,146,72]],parmesan:[2.2,[244,212,120]],garlic:[1.8,[240,228,214]],napkin:[2.6,[214,62,44]],grapes:[2.8,[122,66,126]],cutter:[2.4,[206,212,216]]}
+const served=standing.flatMap(([id,x,z,,k])=>tints[id]?[[x,z,tints[id][0]*k,tints[id][1]]]:[])
 export function tableChart(x,z){
  const o=tourAt(x,z)
  if(o&&abs(o.off)<ROAD.half){const v=o.along;return v>cheese.at&&v<cheese.at+19.5?[232,184,60]:v>grater.from&&v<grater.to?[150,158,170]:[62,74,84]}
  const d=hypot(x-pizza.x,z-pizza.z)
  if(d<pizza.r)return pizzaHeight(x,z)>pizza.lift?(d>pizza.r-1.9?[196,128,60]:[214,86,48]):[190,140,84]
- return (floor(x/4)+floor(z/4))%2?[214,160,126]:[232,208,172]
+ if(onSheet(x,z))return [236,184,84]
+ if(inFlour(x,z)||hypot(x-mound.x,z-mound.z)<1.3)return hypot(x-mound.x,z-mound.z)<.9?[238,160,52]:[226,216,200]
+ for(const [X,Z,r,color] of served)if((x-X)**2+(z-Z)**2<r*r)return color
+ if(x>cloth.x0&&z>cloth.z0){
+   // Red gingham, as on the table: two bands of stripes, darkest where they cross.
+   if(x<cloth.x0+.7||z<cloth.z0+.7)return [238,214,176]
+   const k=(((x/2)%4+4)%4<2)+(((z/2)%4+4)%4<2)
+   return [[206,132,104],[186,88,66],[164,56,44]][k]
+ }
+ // Boards painted petrol blue, with their joints, and flour where dough was rolled.
+ const joint=((x-table.x0)/7.15)%1*7.15<.4,streak=.5+.5*sin(floor((x-table.x0)/7.15)*2.4+1)
+ const base=joint?[26,62,70]:[42+8*streak,98+14*streak,108+12*streak]
+ let white=0;for(const [X,Z,r] of dusted){const d=hypot(x-X,z-Z)/r;if(d<1)white=max(white,(1-d*d)*(.5+.5*sin(x*2.3+sin(z*1.7)*2)*sin(z*2.9+sin(x*1.3)*2)))}
+ return base.map((c,i)=>c+([228,220,206][i]-c)*min(.75,white))
 }

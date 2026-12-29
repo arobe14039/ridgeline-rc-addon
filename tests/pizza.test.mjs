@@ -2,7 +2,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {surface,offTable,cupLength,kitchenCovers} from '../ridgeline/app/tabletop.js'
-import {table,tourPath,tourLength,tourAt,tourStarts,tourGap,tablePosts,tableHeight,cheese,grater,standing,ROAD} from '../ridgeline/app/pizzeria.js'
+import {table,tourPath,tourLength,tourAt,tourStarts,tourGap,tablePosts,tableHeight,cheese,grater,mill,mound,moundTop,moundWave,sheetTop,standing,ROAD} from '../ridgeline/app/pizzeria.js'
 import {solids,solidField,debris} from '../ridgeline/app/props.js'
 import {Crawler} from '../ridgeline/app/physics.js'
 import {vehicles,racer} from '../ridgeline/app/models.js'
@@ -53,4 +53,34 @@ for(const gas of [.56,.8,1])test('the Apex flies off the cheese at '+gas+' and l
    air=rig.wheels.every(w=>!w.load)?air+1:0;longest=max(longest,air)
  }
  assert.ok(rig.p.z<=4&&abs(rig.p.x-x)<1&&longest>30,JSON.stringify({p:rig.p,longest}))
+})
+
+// Straight over something at a steady throttle. Returns the greatest height, and whether it came across upright.
+function across(model,x,z,a,far,gas){
+ const rig=new (driverOf(model))(height,model);rig.reset(x,z,a)
+ let top=0,tilt=1
+ for(let i=0;i<180*14;i++){
+   const v=(x-rig.p.x)*sin(a)+(z-rig.p.z)*Math.cos(a),u=(rig.p.x-x)*Math.cos(a)-(rig.p.z-z)*sin(a)
+   if(v>far)return {done:true,top,tilt,v}
+   rig.step(gas*(hypot(rig.v.x,rig.v.z)<4?1:.3),max(-1,min(1,2.2*sin(atan2(u,2.5)+a-rig.yaw))),false,false);field.bump(rig)
+   top=max(top,rig.p.y);tilt=min(tilt,1-2*(rig.q.x**2+rig.q.z**2))
+ }
+ return {done:false,top,tilt,x:rig.p.x,z:rig.p.z}
+}
+for(const m of fleet)test(m.id+' drives over the pasta machine and the heap of flour',()=>{
+ const model=tune(m,[]),long=mill.long*mill.k,from=long+2.6
+ for(const s of [0,Math.PI])for(const off of [-.6,.6]){
+   const a=mill.turn+s,x=mill.x+sin(a)*from+Math.cos(a)*off,z=mill.z+Math.cos(a)*from-sin(a)*off,r=across(model,x,z,a,2*long+3,.8)
+   assert.ok(r.done&&r.tilt>.5&&r.top>sheetTop(0)*mill.k,'sheet '+s+' '+off+' '+JSON.stringify(r))
+ }
+ for(const a of [Math.PI/2,-.4+Math.PI]){
+   const r=across(model,mound.x+sin(a)*8.2,mound.z+Math.cos(a)*8.2,a,15.5,.8)
+   assert.ok(r.done&&r.tilt>.3&&r.top>1.2,'flour '+a+' '+JSON.stringify(r))
+ }
+})
+test('flour is solid in the shape it is drawn in, and the sheet is open underneath',()=>{
+ for(let a=0;a<6.2;a+=.3)for(const r of [2.2,3,4,5,5.8]){const w=moundWave(a,r)*r*mound.k;assert.ok(abs(height(mound.x+w*Math.cos(a),mound.z+w*sin(a))-moundTop(a,r)*mound.k)<.03,a+' '+r)}
+ const x=mill.x+sin(mill.turn)*2.6*mill.k,z=mill.z+Math.cos(mill.turn)*2.6*mill.k
+ assert.ok(height(x,z,.5)<.01&&height(x,z,4)>3)
+ for(const o of debris[1])if(o.x>table.x0&&o.kind!=='flag'){const u=o.x-mill.x,w=o.z-mill.z;assert.ok(hypot(o.x-mound.x,o.z-mound.z)>5,o.kind);assert.ok(abs(u*Math.cos(mill.turn)-w*sin(mill.turn))>mill.half*mill.k+.5||abs(u*sin(mill.turn)+w*Math.cos(mill.turn))>mill.long*mill.k+.5,o.kind+' on the sheet')}
 })
