@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.263.1
+
+**The start stays clear**
+
+- Joining a room no longer puts you on top of a can, ball or toy that was pushed onto the start. You get the nearest place that is free.
+- Cans, balls, cones and toys that are left at the start of a course, or where planes are set down, go back to where they belong after two seconds.
+- The can that stood right behind the Kitchen's start has moved to the far side of Soda Slalom.
+- Recovering no longer sets you down on a can that rolled there in the meantime.
+
 ## 1.263.0
 
 **Kitchen: drive over the flour and the pasta machine.**
