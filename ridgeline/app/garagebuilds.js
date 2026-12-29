@@ -44,8 +44,8 @@ const paints=()=>colors.map((name,i)=>({name:i?name:'Factory',note:'Looks only',
 // cannot make is kept as a card of its own, so nothing a player saved is lost.
 export function reelsFor(base,old=[]){
  const reels=[['color','Color',paints()],['wheels','Wheels',wheels(base)],['body','Body',body(base)],['motor','Motor',motors],['setup','Setup',setup(base)]]
-  // The Subaru's livery covers the body.
-  .filter(([kind])=>kind!=='color'||base.body!=='gymkhana')
+  // A full livery covers the body of the Subaru and the Red Bull.
+  .filter(([kind])=>kind!=='color'||!['gymkhana','formula'].includes(base.body))
   .map(([kind,name,cards])=>({kind,name,cards:cards.map(card=>({...card,values:groups[kind].map(key=>card.set[key]??0)}))}))
  for(const [label,build] of old)for(const reel of reels){
   const values=pickOf(reel.kind,clean(build))

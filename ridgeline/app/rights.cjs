@@ -19,6 +19,7 @@ module.exports={levels,rights:{
  'vehicle:clay-comet':['own','Our own sprint car, name and markings.'],
  'vehicle:cragjack':['own','Our own rock bouncer, name and markings.'],
  'vehicle:dust-baron':['own','Our own desert race truck, name and markings.'],
+ 'vehicle:red-bull-rb22':['ask','As risky as the Subaru. Copies the 2026 Formula 1 car of Red Bull Racing with its colors and number, and shows Red Bull, Ford, Oracle, Mobil, Pirelli and every other sponsor on the car.'],
  'course:red-rock':['own','Our own landscape. Surfaces are public domain.'],
  'course:kitchen':['check','Our own room. All labels carry made-up names, which were only looked up on the web, not in a trademark register. Many objects are scans that may be used for sale as long as the credits page names their makers.'],
  'course:playroom':['check','Our own room, track and signs. Some toys are scans of real ones without their names. The scans may be used for sale as long as the credits page names their makers, but a toy maker may have a design right on a shape.'],

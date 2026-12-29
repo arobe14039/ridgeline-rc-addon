@@ -16,6 +16,7 @@ import {buildSkitter} from './skitter.js'
 import {buildComet} from './claycomet.js'
 import {buildCragjack} from './cragjack.js'
 import {buildBaron} from './dustbaron.js'
+import {buildRb22} from './rb22.js'
 const {PI,sin,cos}=Math, tau=2*PI,V=T.Vector3
 export function texture(w,h,paint){
  const c=document.createElement('canvas');c.width=w;c.height=h
@@ -551,6 +552,7 @@ export function buildVehicle(scene,config,color=config.color){
  if(config.body==='crag')return buildCragjack(scene,config)
  if(config.body==='desert')return buildBaron(scene,config)
  if(config.body==='sprint')return buildComet(scene,config)
+ if(config.body==='formula')return buildRb22(scene,config)
  if(config.body==='monster')return buildTallOrder(scene,config)
  const model=config.base??config
  const p=group(scene),wheels=[]

@@ -88,7 +88,7 @@ test('trucks drift only when they roll in high range',()=>{
 })
 test('the front wheels stay turned at top speed, and a fast turn is a hard one',()=>{
  // Largest turning circle allowed at full throttle, in units.
- for(const [index,radius] of [[3,18],[6,15],[7,15],[0,5.5],[1,5.5],[4,5.5],[8,10],[11,5.5],[13,12],[14,18],[15,15],[16,8],[17,13]]){
+ for(const [index,radius] of [[3,18],[6,15],[7,15],[0,5.5],[1,5.5],[4,5.5],[8,10],[11,5.5],[13,12],[14,18],[15,15],[16,8],[17,13],[18,22]]){
   const {id}=vehicles[index]
   for(const drift of [false,true]){
    const car=start(index)
