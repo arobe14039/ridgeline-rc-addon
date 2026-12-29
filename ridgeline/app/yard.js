@@ -8,7 +8,7 @@ import {heightField} from './height.js'
 import {createCovers,plank} from './covers.js'
 import {byCourse,beside as offTrial} from './stages.js'
 import {rockAt} from './boulders.js'
-import {plot,gap,mesh,run,runHalf,lapOf,plotGround,plotSoil,plotStanding,rillAt,bridgePlanks,plotSlabs,roofDiscs,house,coop,tractorRound,wheel} from './allotment.js'
+import {plot,gap,gaps,inGap,mesh,run,runHalf,lapOf,plotGround,plotSoil,plotStanding,rillAt,bridgePlanks,plotSlabs,roofDiscs,house,coop,tractorRound,wheel} from './allotment.js'
 const {abs,min,max,sin,cos,hypot,PI,floor,ceil,atan2,sqrt,exp}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x))
 const ease=x=>clamp(x)**2*(3-2*clamp(x))
@@ -21,7 +21,7 @@ export const yardExtent=108,yardCells=720
 // Inner face of the fence.
 export const fence=100
 // The garden lies behind the east fence, where some boards are missing.
-export const offYard=(x,z,pad=0)=>abs(z)>fence-pad||x< -fence+pad||x>plot.x1-pad||x>fence-pad&&x<plot.x0+pad&&!(z>gap.from+pad&&z<gap.to-pad)
+export const offYard=(x,z,pad=0)=>abs(z)>fence-pad||x< -fence+pad||x>plot.x1-pad||x>fence-pad&&x<plot.x0+pad&&!inGap(z,pad)
 
 export const yardPlaces=[
  ['Paver Pits',0,0,'Start pad'],['Hog Wallow',-58,8,'Mud bog'],['The Widowmaker',0,-74,'Hill climb'],
@@ -213,7 +213,7 @@ function yardGround(x,z){
  // Clods and pebbles, less on the pads.
  h+=.022*sin(x*4.1+z*1.7)*cos(z*3.6-x)*(1-flat)
  // Beds against the fence.
- return h+smooth(max(abs(x),abs(z)),99,104)*1.2*(1-plateau(abs(x),36,3)*(z>0?1:0))*(x>90?1-plateau(abs(z-(gap.from+gap.to)/2),6.5,4):1)
+ return h+smooth(max(abs(x),abs(z)),99,104)*1.2*(1-plateau(abs(x),36,3)*(z>0?1:0))*(x>90?1-max(...gaps.map(o=>plateau(abs(z-(o.from+o.to)/2),(o.to-o.from)/2+1.15,4))):1)
 }
 
 // ---- Rocks --------------------------------------------------------------------
@@ -368,14 +368,14 @@ export const scenery=[
 export const solidKey=o=>o.scan+(o.rx||o.rz||o.sink>1?'@'+Math.round(o.x)+','+Math.round(o.z):'')
 // Shrubs in the beds and creepers up the fence: [x, z, height] and
 // [side, along, width, height], sides as in garden.js. Soft, so not solid.
-export const shrubs=[],creepers=[[0,-62,34,30],[0,14,22,24],[0,84,26,35],[1,-72,30,27],[1,34,20,33],[1,84,26,22],[2,-84,28,33],[2,70,40,25],[3,-88,26,25],[3,-6,30,34],[3,74,34,28]]
+export const shrubs=[],creepers=[[0,-62,34,30],[0,14,22,24],[0,84,26,35],[1,-60,28,27],[1,34,20,33],[1,58,24,22],[2,-84,28,33],[2,70,40,25],[3,-88,26,25],[3,-6,30,34],[3,74,34,28]]
 {
  const noise=(n,k)=>abs(sin(n*12.9898+k*78.233)*43758.5453)%1
  for(let side=0;side<4;side++)for(let i=0;i<24;i++){
    const n=side*24+i,u=-94+i*8.2+noise(n,1)*4,v=95.4+noise(n,2)*2.6,[x,z]=[[u,-v],[v,u],[u,v],[-v,u]][side],h=8+15*noise(n,3)**1.6
    if(side===2&&abs(x)<52||noise(n,4)<.24)continue
    if(scenery.some(o=>o.r&&hypot(o.x-x,o.z-z)<o.r+(o.at?9:3)+h*.3)||trees.some(t=>hypot(t.x-x,t.z-z)<t.r*2.4)||rocks.some(o=>o.r>4&&hypot(o.x-x,o.z-z)<o.r+3+h*.3))continue
-   if(side===1&&abs(z+22.3)<9+h*.45)continue
+   if(side===1&&abs(z+22.3)<9+h*.45||x>88&&gaps.some(o=>o!==gap&&z>o.from-3-h*.45&&z<o.to+3+h*.45))continue
    shrubs.push([x,z,h])
  }
 }
@@ -673,7 +673,7 @@ export const yardDebris=[
  ...[[-50,46.5,.3,'HOG WALLOW','MUD BOG'],[-5,-33.5,.2,'WIDOWMAKER','HOLD ON'],[51,31.5,-.2,'THE ROCKERY','ROCK GARDEN'],
    [73,-42,-.35,'TANK TRAP','BRING A WINCH'],[-66,-30.5,-.2,'FRAME TWISTER','ONE WHEEL UP'],[42,41,.5,'TIMBER YARD','MIND THE GAP'],
    [-49,63,-.9,'SPLASH ZONE','TRUCK WASH'],[13,19,-.35,'SCRAMBLE','FULL SEND'],
-   [80,-29.5,-1.25,'VEG PATCH','THROUGH THE GAP'],[111.5,-14.5,-1.4,'HARVEST RUN','MIND THE MELONS'],[104.4,-88.4,.1,'HEN HOUSE','NO HONKING'],[105,90.4,3,'BEANSTALK','LOOK UP']].map(a=>board(...a)),
+   [80,-29.5,-1.25,'VEG PATCH','THROUGH THE GAP'],[111.5,-14.5,-1.4,'HARVEST RUN','MIND THE MELONS'],[101,-79.6,.3,'HEN HOUSE','NO HONKING'],[101,78,2.85,'BEANSTALK','LOOK UP']].map(a=>board(...a)),
  // Pit crew: paint, batteries, tools.
  ...[[-8.6,-10.5],[-6.4,-11.6],[-9.9,-12.9]].map(([x,z],i)=>upright('spray',x,z,.8,[2.65,2.6,1.95][i],.09,i,i*1.3)),
  ...[[9.6,-9.2],[12,-11.2],[9.2,-12.6]].map(([x,z],i)=>({kind:'battery',x,z,turn:.4+i*.5,lift:.36,mass:.3,core:.4,friction:.6,shapes:[['box',[1.6,.36,.6],[0,0,0]]]})),

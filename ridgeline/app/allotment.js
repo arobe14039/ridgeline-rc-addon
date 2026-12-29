@@ -17,6 +17,10 @@ const rand=()=>(seed=seed*16807%2147483647)/2147483647
 export const plot={x0:102.4,x1:220,z:100}
 // Three boards are missing here: from z, to z.
 export const gap={from:-27.7,to:-17}
+// The fence also ends behind the starts of both trials, up to the corners, so that
+// the camera has room there.
+export const gaps=[{from:-104,to:-77.3},gap,{from:75.2,to:104}]
+export const inGap=(z,pad=0)=>gaps.some(o=>z>o.from+pad&&z<o.to-pad)
 export const inPlot=x=>x>plot.x0
 export const offPlot=(x,z,pad=0)=>x>plot.x1-pad||abs(z)>plot.z-pad
 // The ground's grid, coarser than the yard's because nothing here is as fine as a rut.
@@ -98,7 +102,7 @@ export const standing=[
  {model:'hill',x:176.5,z:-89.5,a:.4},{model:'hill',x:209,z:93,a:2},{model:'hill',x:127.6,z:-9,a:1.3}
 ]
 // Straw bales: along the lane where a car would run into something harder.
-export const bales=[[201.5,45.5,.75,0],[205.4,35,1.45,0],[207,44.2,1.2,0],[204,40.4,1.1,7],[104.9,-60,1.5,0],[104.8,-101,.4,0],[199.8,-55,-.7,0],[172.8,14.5,1.57,0],[107.2,61,2.3,0]].map(([x,z,a,y])=>({x,z,a,y}))
+export const bales=[[201.5,45.5,.75,0],[205.4,35,1.45,0],[207,44.2,1.2,0],[204,40.4,1.1,7],[104.9,-60,1.5,0],[199.8,-55,-.7,0],[172.8,14.5,1.57,0],[107.2,61,2.3,0]].map(([x,z,a,y])=>({x,z,a,y}))
 // Seed trays, waiting to be planted out.
 export const seedlings=[[182.6,62.6,.2],[189.6,63.4,1.4],[158.6,43.2,.1],[214.8,28,1.6]].map(([x,z,a])=>({x,z,a}))
 // The start arch: two poles on each side of the line, leaning together.
@@ -209,11 +213,11 @@ export const bridgePlanks=Array.from({length:PLANKS},(_,i)=>{
  const reach=bridge.reach-1.1,L=reach*2/PLANKS,v0=-reach+i*L,v1=v0+L,base=0,m=(v0+v1)/2
  return plank({x:bridge.x+sin(bridge.a)*m,z:bridge.z+cos(bridge.a)*m,w:bridge.half*2-.3,d:L+.02,from:bridgeTop(v0)+base,to:bridgeTop(v1)+base,thick:.5,a:bridge.a})
 })
-// Upright walls: the fence between yard and garden, open at the gap, and the
+// Upright walls: the fence between yard and garden, open at the gaps, and the
 // glasshouse, open at both doors. {x0,x1,z0,z1,top}, for props.js.
 const {x:hx,z:hz,w:hw,d:hd,eaves,door}=house
 export const plotWalls=[
- {x0:99.9,x1:102.4,z0:-104,z1:gap.from,top:42},{x0:99.9,x1:102.4,z0:gap.to,z1:104,top:42},
+ ...gaps.slice(1).map((o,i)=>({x0:99.9,x1:102.4,z0:gaps[i].to,z1:o.from,top:42})),
  ...[-1,1].map(s=>({x0:hx+s*(hw/2-.6)-.8,x1:hx+s*(hw/2-.6)+.8,z0:hz-hd/2,z1:hz+hd/2,top:eaves})),
  ...[-1,1].flatMap(s=>[-1,1].map(e=>({x0:min(hx+s*door/2,hx+s*hw/2),x1:max(hx+s*door/2,hx+s*hw/2),z0:hz+e*(hd/2-.6)-.8,z1:hz+e*(hd/2-.6)+.8,top:eaves})))
 ]
