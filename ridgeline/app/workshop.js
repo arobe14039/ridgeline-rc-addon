@@ -195,8 +195,8 @@ export function furnish({ground,lamplit,shadow,part,endPart,scene,patches,box,ma
    shade(x,z,8,2.6)
    i%2?larder.stand('blueplate',x,2.8,z-.3,PI,[.88,.88,.88],-PI/2+.05):larder.stand('plate',x,2.8,z-.3,0,[.715,.715,.715],PI/2-.05)
    for(const s of [-1,1]){
-     tube(steel,[[x+s*1.5,.12,z+.52],[x+s*1.5,1.5,z+.5],[x+s*1.5,2.1,z+.46]],.07)
-     tube(steel,[[x+s*1.5,.12,z-.52],[x+s*1.5,1.5,z-.5],[x+s*1.5,2.1,z-.46]],.07)
+     tube(steel,[[x+s*1.5,.18,z+.6],[x+s*1.5,1.5,z+.58],[x+s*1.5,2.1,z+.54]],.07)
+     tube(steel,[[x+s*1.5,.18,z-.6],[x+s*1.5,1.5,z-.58],[x+s*1.5,2.1,z-.54]],.07)
    }
  }
  for(const x of [38.5,41.5])box(steel,x,.093,-27,.22,.19,29,.09)

@@ -144,14 +144,20 @@ export function roomKit({x0,x1,z0,z1,FLOOR,TOP,wallColor=0x9cb0b2,wallKind=PLAIN
  const jar=(u,y,w,c,h=6,lid=walnut)=>{turned(c,METAL,[[0,0],[2.1,0],[2.3,.4],[2.3,h*.8],[1.8,h*.92],[1.8,h],[0,h]],u,y,w,28);rod(lid,UPRIGHT,u,y+h+.5,w,2.05,1.2)}
  const spines=[0xa8392b,0x2f6f6a,0xd49a3a,0x3b4f86,0xe5d3ab,0x6b7a33,0x8a4a6b]
  function books(a,b,y,w,h=10){
-   for(let u=a;u<b;){const t=1.1+rand()*1.6,k=h*(.72+.28*rand()),lean=rand()<.12?.16:0;box(pick(spines),PLAIN,u+t/2,y+k/2,w,t-.12,k,6.4+rand(),.2,0,0,lean);if(rand()<.4)box(0xe8c86a,PLAIN,u+t/2,y+k*.75,w+3.5+.1,t*.7,.5,.2);u+=t+lean*6}
+   // One that leans takes the room it needs, and none stands past the end of the row.
+   for(let u=a;u<b;){
+     const t=1.1+rand()*1.6,k=h*(.72+.28*rand()),lean=rand()<.12?.16:0,wide=t+k*lean,m=u+wide/2,c=pick(spines),deep=6.4+rand(),band=rand()<.4;u+=wide
+     if(u>b+.1)continue
+     box(c,PLAIN,m,y+k/2+t*lean/2,w,t-.12,k,deep,.2,0,0,lean);if(band)box(0xe8c86a,PLAIN,m-k*.25*lean,y+k*.75,w+3.5+.1,t*.7,.5,.2)
+   }
  }
  // Broad leaves on bent stalks in a clay pot.
+ // Beside a wall it grows away from it: `w` is the way to the wall.
  function plant(u,y,w,k=1,{leaves=16,spread=1,color=[0x3f7a35,0x568f3a,0x2f6338]}={}){
    turned(terracotta,PLAIN,[[0,0],[2.6*k,0],[3.5*k,5*k],[4*k,5*k],[4*k,6.4*k],[3.4*k,6.4*k],[3.2*k,5.4*k],[0,5.4*k]],u,y,w,28)
    for(let i=0;i<leaves;i++){
-     const a=i*2.4,up=(.35+.65*rand())*8*k,out=(2+rand()*4)*k*spread,g=new T.PlaneGeometry(3.4*k,8*k,2,5),p=g.attributes.position
-     for(let j=0;j<p.count;j++){const v=p.getY(j)/(8*k)+.5,x=p.getX(j)*sin(PI*min(1,v*.93+.07))**.8;p.setXYZ(j,x,out*.4+v*7.6*k*.72,-abs(x)*.25+up*sin(v*2.1)*.5*-1+0);p.setXYZ(j,x,5*k+up*sin(v*2.2)*.9,out*.35+v*7.6*k*.8-abs(x)*.2)}
+     const a=i*2.4,up=(.35+.65*rand())*8*k,out=(2+rand()*4)*k*spread,reach=-cos(a)*(out*.35+6.1*k),room=w-2.4-1.8*k*abs(sin(a)),f=w<20&&reach>room?max(.1,room/reach):1,g=new T.PlaneGeometry(3.4*k,8*k,2,5),p=g.attributes.position
+     for(let j=0;j<p.count;j++){const v=p.getY(j)/(8*k)+.5,x=p.getX(j)*sin(PI*min(1,v*.93+.07))**.8;p.setXYZ(j,x,out*.4+v*7.6*k*.72,-abs(x)*.25+up*sin(v*2.1)*.5*-1+0);p.setXYZ(j,x,5*k+up*sin(v*2.2)*.9,(out*.35+v*7.6*k*.8)*f-abs(x)*.2)}
      g.computeVertexNormals();const back=g.clone().toNonIndexed(),q=back.attributes.position.array
      for(let j=0;j<q.length;j+=9)for(let m=0;m<3;m++){const t=q[j+m];q[j+m]=q[j+3+m];q[j+3+m]=t}
      back.computeVertexNormals();const c=pick(color);put(g,c,PLAIN,u,y,w,0,a);put(back,c,PLAIN,u,y,w,0,a)
@@ -169,19 +175,20 @@ export function roomKit({x0,x1,z0,z1,FLOOR,TOP,wallColor=0x9cb0b2,wallKind=PLAIN
    for(let i=0;i<ends.length;i+=2)box(cream,PLAIN,(ends[i]+ends[i+1])/2,FLOOR+3,.5,ends[i+1]-ends[i],6,1.6,.5)
  }
  const tiles=(a,b,y0,y1)=>box(teal,TILE,(a+b)/2,(y0+y1)/2,.35,b-a,y1-y0,.7)
- function windowAt(u,y,a,b,{curtain=true}={}){
+ // `sill`: how deep it is. What stands on a bench below needs a narrow one.
+ function windowAt(u,y,a,b,{curtain=true,sill=9}={}){
    put(new T.PlaneGeometry(a+60,b+60),0xffffff,GLASS,u,y,-22)
    for(const s of [-1,1]){box(cream,PLAIN,u+s*(a/2+1.2),y,.6,3.2,b+5.6,3.4,.5);box(cream,PLAIN,u+s*a/2,y,-1.6,1.4,b,4)
      box(cream,PLAIN,u,y+s*(b/2+1.2),.6,a+5.6,3.2,3.4,.5)}
    box(cream,PLAIN,u,y,-1,1.5,b,2,.3);box(cream,PLAIN,u,y,-1,a,1.5,2,.3)
    for(const s of [-1,1]){box(cream,PLAIN,u+s*a/4,y,-1,.7,b,1.2);box(cream,PLAIN,u,y+s*b/4,-1,a,.7,1.2)}
-   box(honey,LYING,u,y-b/2-2.6,3.4,a+10,1.8,9,.5)
+   box(honey,LYING,u,y-b/2-2.6,sill/2-1.1,a+10,1.8,sill,.5)
    if(curtain){
      rod(copper,METAL,u,y+b/2+6,4.6,.5,a+30,0,0,PI/2)
      for(const s of [-1,1]){
-       const wide=13,g=new T.PlaneGeometry(wide,b+12,26,8),p=g.attributes.position
-       for(let j=0;j<p.count;j++){const v=(p.getY(j)/(b+12)+.5),x=p.getX(j),pinch=1-.45*Math.exp(-(((v-.36)/.16)**2));p.setXYZ(j,s*wide/2+(x-s*wide/2)*pinch,p.getY(j),1.3*sin(x*2.3)*(.6+.4*v))}
-       g.computeVertexNormals();put(g,curtains[0],CLOTH,u+s*(a/2+4),y,4.6)
+       const wide=13,g=new T.PlaneGeometry(wide,b+7.4,26,8),p=g.attributes.position
+       for(let j=0;j<p.count;j++){const v=(p.getY(j)/(b+7.4)+.5),x=p.getX(j),pinch=1-.45*Math.exp(-(((v-.36)/.16)**2));p.setXYZ(j,s*wide/2+(x-s*wide/2)*pinch,p.getY(j),1.3*sin(x*2.3)*(.6+.4*v))}
+       g.computeVertexNormals();put(g,curtains[0],CLOTH,u+s*(a/2+4),y+2.3,4.6)
        box(curtains[1],CLOTH,u+s*(a/2+7),y-b*.17,4.8,9.4,2.2,3.6,.8)
      }
    }
@@ -192,7 +199,8 @@ export function roomKit({x0,x1,z0,z1,FLOOR,TOP,wallColor=0x9cb0b2,wallKind=PLAIN
    const paints={body:[c,METAL],glass:[0x27364a,METAL],dark:[iron,PLAIN],trim:[c===cream?honey:cream,METAL],lamp:[0xc23a2c,METAL]}
    for(const [g,part] of small??=shelfCar())put(g.clone().scale(2.05*k,2.05*k,2.05*k),...paints[part],u,y,w,0,turn)
  }
- // Cardboard track with blue tape on its edges, from one ledge to another.
+ // Cardboard track with blue tape on its edges, from one ledge to another. It
+ // stands on legs, but not where a point says that it lies on something: [u, y, true].
  function track(points,w,width=9){
    for(let i=1;i<points.length;i++){
      const [a,b]=[points[i-1],points[i]],du=b[0]-a[0],dy=b[1]-a[1],long=Math.hypot(du,dy),turn=Math.atan2(dy,du),u=(a[0]+b[0])/2,y=(a[1]+b[1])/2
@@ -200,7 +208,7 @@ export function roomKit({x0,x1,z0,z1,FLOOR,TOP,wallColor=0x9cb0b2,wallKind=PLAIN
      // Strips over the edge, and one across every joint.
      const n=max(1,round(long/11));for(let k=0;k<n;k++){const t=(k+.5)/n;for(const s of [-1,1])box(tape,PLAIN,a[0]+du*t,a[1]+dy*t,w+s*(width/2-.7),4.2,1.4,1.9,0,0,0,turn)}
      box(tape,PLAIN,a[0],a[1]+.08,w,2.2,1.3,width+.3,0,0,0,turn)
-     if(a[1]>4||b[1]>4)for(const t of [.3,.75]){const q=a[1]+dy*t;if(q>3)box(0xc08a4a,CARD,a[0]+du*t,q/2-.4,w,3.2,q-.6,width-2,.2)}
+     if(!a[2]&&(a[1]>4||b[1]>4))for(const t of [.3,.75]){const q=a[1]+dy*t;if(q>3)box(0xc08a4a,CARD,a[0]+du*t,q/2-.4,w,3.2,q-.6,width-2,.2)}
    }
  }
 

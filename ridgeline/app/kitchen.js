@@ -178,7 +178,7 @@ export function buildKitchen(){
  // Soup cans hold up the bridge and roll about the slalom.
  const larder=openLarder(scene,shadow),bakes=bakery({add,mat,paint,rand,box,ring,cylinder})
  cans.forEach(([x,z],i)=>{
-   const size=[1.04,3.15/2.91,1.04],turn=i*2.2+.4
+   const size=[1.04,(i<4?3.07:3.15)/2.91,1.04],turn=i*2.2+.4
    if(i<4){shade(x,z,3.6,3.6);larder.stand('soup',x,0,z,turn,size)}
    else{larder.carry(part(i-4),'soup',turn,size,items[i-4].y,x,z,1);endPart()}
  })

@@ -41,7 +41,7 @@ export const blockScale=D/.88
 const letters=(x,z,turn,rows)=>rows.flatMap((row,y)=>row.map(([u,k],i)=>['block'+k,x+cos(turn)*u*D,z-sin(turn)*u*D,turn+.09*sin(i*5+y*3+x),y*D]))
 const picnic=[
  ['plate',49.4,-27,.3,.04],['carrotcake',49.4,-27,1,.4],['cup',46,-20.4,2.2,.05],['cup',53,-33.4,-.4,.11],['ramekin',53.2,-19.4,0,.33],['greencloth',46.6,-35.2,.35,.42],
- ['blueplate',49.2,-14,0,0.42],['kiwi',47.7,-14.3,0.6,0.82],['kiwi',49.4,-12.2,2.2,0.57],['pomegranate',50.2,-14.9,0,0.66],['sauce',52.8,-9.4,.6,.1],['donutsticks',50.6,-39.6,.2,.3]
+ ['blueplate',49.2,-14,0,0.42],['kiwi',47.7,-14.3,0.6,0.82],['kiwi',49.4,-12.2,2.2,0.57],['pomegranate',50.2,-14.9,0,0.66],['sauce',52.8,-9.4,.6,.1],['donutsticks',51.6,-39.8,.2,.3]
 ]
 export const clutter=[
  // Behind Pantry Pass, along the back of the old counter.
@@ -57,13 +57,13 @@ export const clutter=[
  ['trex',-31.4,29.6,.35],['triceratops',-29.8,34.6,3.4],['gaffer',-24.6,31.6,0],['greentape',-24.6,31.6,1,1.46],
  ['clock',30.2,29.4,-.9],['squeezer',29.4,33.4,.5],
  // Infield of the Caramel Hook.
- ...letters(-5,54.2,.18,[[[-1.5,0],[-.5,1],[.5,2],[1.5,3]],[[-1,4],[0,5],[1,0]],[[-.5,2],[.5,1]]]),
+ ...letters(-5,56.8,.18,[[[-1.5,0],[-.5,1],[.5,2],[1.5,3]],[[-1,4],[0,5],[1,0]],[[-.5,2],[.5,1]]]),
  ['crayons',-13.6,54.4,.4],['dog',.2,55.6,2.6],['bee',4.6,54,2.6],['horse',16.6,54.4,.4],['block3',20.4,53.4,.6],['block5',21,55.6,1.7],
  // Infield of the Waffle Run.
- ['cupcakes',-8.6,74,.06],['ramekin',-24.8,73.2,0],['gelatin',-25.6,75.8,.7],['carred',4.2,72.8,.9],['cargreen',6.6,75.4,2.4],['caryellow',3,75.8,4],['cup',-35.6,72.6,3.4],
+ ['cupcakes',-5.2,74,.06],['ramekin',-24.8,73.2,0],['gelatin',-25.6,75.8,.7],['carred',4.2,72.8,.9],['cargreen',6.6,75.4,2.4],['caryellow',3,75.8,4],['cup',-35.6,72.6,3.4],
  // East corner, round the railway.
  ['bus',54.2,46,.1],['taxi',53.2,51.4,.2],['police',55,55.6,3.2],...letters(54,41.4,.3,[[[-.5,1],[.5,4]],[[0,3]]]),
- ['greencloth',43.4,60.6,1.4],['butterdish',37.6,58.8,.3],['meat',31.6,57.4,1],['mousepink',44.6,46.6,.7],
+ ['greencloth',44.6,60.6,1.4],['butterdish',37.6,58.8,.3],['meat',31.6,57.4,1],['mousepink',44.6,46.6,.7],
  // Along the front and side edges.
  ['bluecloth',-21,94.6,1.45],['sauce',-25.2,96.2,.3],['soup',10.2,95.4,1],['soup',11.8,96.2,2],['tuna',10.6,93.6,0],['cocoa',27.4,95.2,.2],['gelatin',31,95.6,.4],['redcloth',39.2,94.6,1.3],['pomegranate',45,94.2,0],['avocado',34.4,95,2],
  ['bunny',-37.4,95.6,.6],['triceratops',-55.4,93.6,.5],['kiwi',-58,58,1],['sponge',-58,47,.1],['cocoamix',-58,36.4,1.5],['dipper',-57.6,27,.4,0,1],
@@ -72,7 +72,7 @@ export const clutter=[
  ...picnic,
  // The baker's end, along the flour, and the strips beside the sun bowl and the runway.
  ['sugar',-57.6,-28.4,.1],['tealbowl',-57.4,-21.6,0],['butterdish',-57.4,-14.6,.2],['sprinkles',-57.8,-10.4,2],
- ['cocoa',57,15.4,1.5],['cube',56.4,19.6,.5],['gelatin',57.4,22.2,1.2],['trex',47.4,79.6,1.4],['bunny',49.4,74.4,-1],['crayons',48.6,85,.7]
+ ['cocoa',57,15.4,1.5],['cube',56.4,19.6,.5],['gelatin',57.4,22.2,1.2],['trex',47.4,79.6,1.4],['bunny',49.4,74.4,-1],['crayons',49.8,84.6,.7]
 ]
 // Loose things for props.js. The ones on their side start on their round part.
 export const loose=clutter.map(([id,x,z,turn,lift=0,tipped])=>{

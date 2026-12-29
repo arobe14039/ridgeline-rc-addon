@@ -73,8 +73,11 @@ export function kitchenRoom(scene,counter,{margin=82,east=counter.x1,lamps:more=
  }
  function stackOn(u,y,w,width,h){
    const k=floor(rand()*4)
+   // Room for one thing only.
+   if(width<11){if(k<2){bowl(u,y,w);bowl(u,y+1.5,w)}else plates(u,y,w,5+floor(rand()*5));return}
+   width=max(width,14)
    if(k===0){plates(u-width*.2,y,w,5+floor(rand()*5));cup(u+width*.32,y,w)}
-   else if(k===1){bowl(u-width*.2,y,w);bowl(u-width*.2,y+1.2,w);jar(u+width*.32,y,w,pick([0xb5542a,0xd9a441,0x7f9a4a]),min(6,h*.6))}
+   else if(k===1){bowl(u-width*.2,y,w);bowl(u-width*.2,y+1.5,w);jar(u+width*.32,y,w,pick([0xb5542a,0xd9a441,0x7f9a4a]),min(6,h*.6))}
    else if(k===2){for(const s of [-1,0,1])cup(u+s*width*.36,y,w,undefined,.9)}
    else{jar(u-width*.3,y,w,0xd9a441,5);jar(u+width*.05,y,w,0x9a4a2a,6.4);jar(u+width*.38,y,w,0x6f8a45,4.4)}
  }
@@ -90,22 +93,22 @@ export function kitchenRoom(scene,counter,{margin=82,east=counter.x1,lamps:more=
      if(i<n-1){
        const v=u+s/2,h=s*.5-32
        tiles(v-s*.25+4,v+s*.25-4,0,12)
-       if(h>8){for(const [k,y] of [[0,26],[1,41]]){box(honey,LYING,v,y,5,h,1.2,8,.3);for(const t of [-1,1])box(iron,METAL,v+t*h*.38,y-2.2,4,.7,4,6);if(k)books(v-h*.42,v+h*.1,y+.6,5,9);else{stackOn(v-h*.2,y+.6,5,h*.5,9);plant(v+h*.3,y+.6,5,.7)}if(k)bowl(v+h*.32,y+.6,5)}}
+       if(h>8){for(const [k,y] of [[0,26],[1,41]]){box(honey,LYING,v,y,5,h,1.2,8,.3);for(const t of [-1,1])box(iron,METAL,v+t*h*.38,y-2.2,4,.7,4,6);if(k)books(v-h*.42,v+h*.1,y+.6,5,9);else{stackOn(v-h*.2,y+.6,5,h*.5,9);plant(v+h*.3,y+.6,5,.7)}if(k)bowl(v+h*.32,y+.6,5,undefined,.68)}}
      }
      tiles(u-a/2-4,u+a/2+4,0,y-b/2-4)
-     plant(u-a*.3,y-b/2-1.7,4.4,.8);if(i%2)plant(u+a*.31,y-b/2-1.7,4.4,.62,{color:[0x6d9a3c,0x86ab48,0x4d7f38]});else{jar(u+a*.3,y-b/2-1.7,4,0x8fc6c9,5);cup(u+a*.12,y-b/2-1.7,4,terracotta)}
+     plant(u-a*.27,y-b/2-1.7,5.6,.8);if(i%2)plant(u+a*.28,y-b/2-1.7,5.6,.62,{color:[0x6d9a3c,0x86ab48,0x4d7f38]});else{jar(u+a*.3,y-b/2-1.7,4.8,0x8fc6c9,5);cup(u+a*.12,y-b/2-1.7,4.8,terracotta)}
    }
    // Along the worktop: bread bin, crock of spoons, a toy truck's garage.
-   box(terracotta,PLAIN,-deep*.31,5.2,9,20,10,11,3);box(cream,PLAIN,-deep*.31,5.4,14.7,13,2.6,.4,.8)
-   for(const [u,c] of [[-18,cream],[-11,0x9fc4bd],[-5,0xd9a441]])jar(u*1.3,0,8,c,9-(u+18)*.22,honey)
-   turned(cream,METAL,[[0,0],[3,0],[3.4,1],[3.3,8],[2.9,8],[2.9,1],[0,1]],deep*.13,0,9,18);for(let i=0;i<6;i++)rod(i%2?honey:walnut,UPRIGHT,deep*.13+sin(i*2)*1.2,11,9+cos(i*2)*1.2,.4,13,cos(i*2)*.16,0,-sin(i*2)*.16)
-   box(0xc99555,CARD,deep*.32,7,10,22,14,13,.3);box(iron,PLAIN,deep*.32,4.4,16.4,12,8.8,.4);box(tape,PLAIN,deep*.32,13.9,10,3,.4,13.3)
+   box(terracotta,PLAIN,-deep*.25,5.2,9,20,10,11,3);box(cream,PLAIN,-deep*.25,5.4,14.7,13,2.6,.4,.8)
+   for(const [u,c] of [[-18,cream],[-11,0x9fc4bd],[-5,0xd9a441]])jar(u*1.3+12,0,8,c,9-(u+18)*.22,honey)
+   turned(cream,METAL,[[0,0],[3,0],[3.4,1],[3.3,8],[2.9,8],[2.9,1],[0,1]],deep*.211,0,9,18);for(let i=0;i<6;i++)rod(i%2?honey:walnut,UPRIGHT,deep*.211+sin(i*2)*1.2,11,9+cos(i*2)*1.2,.4,13,cos(i*2)*.16,0,-sin(i*2)*.16)
+   box(0xc99555,CARD,deep*.25,7,10,22,14,13,.3);box(iron,PLAIN,deep*.25,4.4,16.4,12,8.8,.4);box(tape,PLAIN,deep*.25,13.9,10,3,.4,13.3)
  })
 
  // ---- North: cooker, hood, fridge and glass cupboards ----------------------------------
  side(mx,z0,0,()=>{
    const h=width/2,cook=-width*.1,fridge=h-26
-   plain(width);tiles(-h,fridge-20,-2,30);base(-h+2,cook-21);base(cook+21,fridge-19)
+   plain(width);tiles(-h,fridge-20,-2,30);base(-h+23,cook-21);base(cook+21,fridge-19)
    uppers(-h+24,cook-24,28,58,{glass:i=>i%2===1});uppers(cook+24,fridge-22,28,58,{glass:i=>i%3!==0})
    // Cooker: cream enamel with brass knobs.
    box(cream,METAL,cook,(FLOOR+2)/2+.6,11,40,-FLOOR+1,23,1.6);box(iron,PLAIN,cook,-17,22.4,29,11,.8,1);box(0x7a3a18,PLAIN,cook,-17,22.9,24,7.6,.4,.8);rod(copper,METAL,cook,-9.4,24.4,.6,30,0,0,PI/2)
@@ -120,12 +123,12 @@ export function kitchenRoom(scene,counter,{margin=82,east=counter.x1,lamps:more=
    // Fridge with round corners, a row of magnets and a drawing of the track.
    box(0x5fa8a0,METAL,fridge,10,13,36,-FLOOR*2+20,26,5);box(0x24524f,PLAIN,fridge,20,26,34,.8,.6);for(const [y,k] of [[27,9],[12,12]])box(0xf3e6c8,METAL,fridge-13,y,27.4,1.6,k,1.8,.7)
    box(cream,PLAIN,fridge+4,33,26.3,13,9,.3,0,0,0,.05);plan(fridge+4,33.2,26.45,10.6,6.6,tape,null);for(const [i,c] of [orange,0xd9a441,tape,0x7f9a4a].entries())rod(c,PLAIN,fridge-3+i*4.4,14+3*sin(i*2),26.3,1,.7,PI/2)
-   box(0xc99555,CARD,fridge-4,46,11,16,8,13,.3,0,.2);box(tape,PLAIN,fridge-4,50.1,11,2.6,.3,13.2,0,0,.2);plant(fridge+10,42,12,1.1,{spread:1.6})
+   box(0xc99555,CARD,fridge-7,52.1,11,16,8,13,.3,0,.2);box(tape,PLAIN,fridge-7,56.2,11,2.6,.3,13.2,0,0,.2);plant(fridge+11,48.1,12,1.1,{spread:1.6})
    // On the tops: jars, boards, bottles.
    for(let i=0;i<4;i++)jar(cook-38-i*6,0,8,pick([0xb5542a,0xd9a441,0xe5d3ab,0x7f9a4a]),10-i*1.6,honey);for(const [i,k] of [16,13].entries())box([honey,walnut][i],UPRIGHT,cook-72-i*5,k/2+.2,3+i*1.8,14-i*2,k,1.3,.6,-.14)
    for(const [i,c] of [0x3d6b35,0x8a3a1c,0xd9a441].entries())turned(c,METAL,[[0,0],[1.8,0],[1.9,.4],[1.9,7],[.7,10],[.7,12.6],[0,12.6]],cook+32+i*5,0,6+i%2*2,14)
-   box(cream,METAL,cook+66,6,9,20,11.5,11,2);box(iron,PLAIN,cook+66,11.8,9,15,.4,2);box(iron,PLAIN,cook+66,11.9,12,15,.4,2)
-   track([[cook+24,1],[cook+44,1.2],[cook+56,12.4],[cook+78,12.4],[cook+94,1]],16,8)
+   box(cream,METAL,cook+66,6,10.5,17,11.5,13,2);box(iron,PLAIN,cook+66,11.7,6.5,12,.4,2);box(iron,PLAIN,cook+66,11.7,9.5,12,.4,2)
+   track([[cook+24,1.1],[cook+44,1.2],[cook+56,12.8,true],[cook+76,12.8],[cook+92,1.1]],16,8)
  })
 
  // ---- East: a tall dresser, a door and a wall of pictures ---------------------------------
@@ -146,12 +149,12 @@ export function kitchenRoom(scene,counter,{margin=82,east=counter.x1,lamps:more=
        else{box(0xc99555,CARD,u-6,y2+4,6,13,8,9,.3);box(tape,PLAIN,u-6,y2+8.1,6,2.2,.3,9.2);books(u+3,u+14,y2,6,9)}
      }
    }
-   for(let c=0;c<3;c++){const u=D+(c-1)*W/3;stackOn(u,0,9,22,9);stackOn(u+12,0,12,8,9)}
+   for(let c=0;c<3;c++){const u=D+(c-1)*W/3;stackOn(u-4,0,9,18,9);bowl(u+11.4,0,9)}
    box(honey,LYING,D,59,7,W+4,2.4,15,.6);box(honey,LYING,D,61.4,7.6,W+8,2.2,17,.9)
    for(const c of [-1,0,1]){rod(0xffd9a0,LAMP,D+c*W/3,56.6,10,1.4,.7);lamp(D+c*W/3,52,13,0xffa850,1.5)}
    // A cardboard run comes down from the top shelf: somebody has been building.
-   track([[D+W/2+34,-0.5],[D+W/2+22,-.5],[D+W/2-10,15.6],[D+W/2-34,15.6]],15,8)
-   base(D+W/2+18,min(e-2,D+W/2+66),{depth:20,color:teal});plant(D+W/2+52,0,10,1.3,{leaves:22,spread:1.5});box(0xb23a2a,METAL,D+W/2+42,4.4,8,9,9,8,1.6)
+   track([[D+W/2+34,1.05],[D+W/2+22,1.05],[D+W/2-10,15.6],[D+W/2-34,15.6]],16,8)
+   base(D+W/2+.4,min(e-2,D+W/2+66),{depth:20,color:teal});plant(D+W/2+52,0,10,1.3,{leaves:22,spread:1.5});box(0xb23a2a,METAL,D+W/2+42,4.4,8,9,9,8,1.6)
    {
      const a=D+W/2+22,b=e-8,u=(a+b)/2,L=b-a
      for(const [i,y] of [24,42].entries()){
@@ -176,7 +179,7 @@ export function kitchenRoom(scene,counter,{margin=82,east=counter.x1,lamps:more=
  // ---- South: board with race plans, shelves and a bench -------------------------------------
  side(mx,z1,PI,()=>{
    const h=width/2
-   plain(width);base(-h+2,-h*.36);tiles(-h,-h*.36,-2,14);uppers(-h+24,-h*.4,28,58,{glass:i=>i%2===0});for(let i=0;i<3;i++)jar(-h+44+i*7,0,8,pick([0xb5542a,0xd9a441,0x7f9a4a]),9-i*1.5)
+   plain(width);base(-h+22,-h*.36);tiles(-h,-h*.36,-2,14);uppers(-h+24,-h*.4,28,58,{glass:i=>i%2===0});for(let i=0;i<3;i++)jar(-h+44+i*7,0,8,pick([0xb5542a,0xd9a441,0x7f9a4a]),9-i*1.5)
    box(0xc99555,CARD,-h*.55,6,10,17,12,13,.3,0,.25);box(tape,PLAIN,-h*.55,12.1,10,2.6,.3,13.2,0,0,.25)
    // Pinboard: the plan of the course, photos and a paper checkered flag.
    const B=h*.12
@@ -222,7 +225,9 @@ export function kitchenRoom(scene,counter,{margin=82,east=counter.x1,lamps:more=
  })
 
  // Above the cupboards, through the chimney of the hood.
- const way=trainShelf(kit,{x0,x1,z0,z1,inset:8.5,y:SHELF,tunnel:[mx-width*.1-9,mx-width*.1+9]})
+ const way=trainShelf(kit,{x0,x1,z0,z1,inset:8.5,y:SHELF,tunnel:[mx-width*.1-9,mx-width*.1+9],
+   // Where the wall cupboards hang, see `uppers` above.
+   over:(x,z)=>{const h=width/2,u=x-mx;return z<z0+12?u>-h+23&&u<-width*.1-23||u>-width*.1+23&&u<h-47:z>z1-12&&-u>-h+23&&-u<-h*.4+1}})
  const update=finish(scene,{sun:[-1,.13,-.42],windows:['x',x0]})
  const train=shelfTrain(scene,kit,update.material,way,SHELF);train(0)
  const ink=new T.MeshBasicMaterial({color:0x33283a}),hands=[[5,.9,60],[7,.55,1]].map(([l,w],i)=>{const o=new T.Mesh(new T.BoxGeometry(w,l,.2).translate(0,l*.4,i*.25),ink);o.position.copy(clock);o.rotation.set(0,-PI/2,0,'YXZ');scene.add(o);return o})

@@ -136,7 +136,7 @@ export function pen({x,z,a=0,y=0,floor:ground=0,w=3.4,skin,seed=1}){
    gap(L,{rise=0}={}){go(L,{rise,half:w/2});fresh=true;return api},
    // Two narrow tracks, one for each side's wheels. A bike takes the left one.
    rails(L,{rise=0,wide=.74,gauge=GAUGE,look=skin.beam,...o}={}){
-     for(const s of [-1,1])deck(s*gauge,L/2,wide,L,{y:y+rise/2,rise,look,rail:true,...o})
+     for(const s of [-1,1])deck(s*gauge,L/2,wide,L,{y:y+rise/2,rise,look,rail:true,side:s,...o})
      fresh=false;go(L,{rise,half:gauge+wide/2,rail:gauge});return api
    },
    // Logs across a deck. `h` is how far each stands proud of it.
@@ -314,7 +314,7 @@ export function pen({x,z,a=0,y=0,floor:ground=0,w=3.4,skin,seed=1}){
    },
    // The same on two narrow tracks, one for each side's wheels.
    hopper(L,h,{n=3,wide=.95,look=skin.beam}={}){
-     for(const k of [-1,1])api.sheet(L,'wave',h,{look,n,u:k*GAUGE,w:wide,flip:k>0?.5:0,rail:true,stay:true})
+     for(const k of [-1,1])api.sheet(L,'wave',h,{look,n,u:k*GAUGE,w:wide,flip:k>0?.5:0,rail:true,side:k,stay:true})
      fresh=false;go(L,{half:GAUGE+wide/2,rail:GAUGE});return api
    },
    // Round things to climb over or balance on, laid out as [u, t, r, h] and
@@ -337,7 +337,7 @@ export function pen({x,z,a=0,y=0,floor:ground=0,w=3.4,skin,seed=1}){
    },
    // Two round beams along the lane.
    pipes(L,{r=.42,look=skin.bar,rise=0}={}){
-     for(const k of [-1,1])put('deck',k*GAUGE,L/2,{look:'none',w:.1,d:L,y:y-.1+rise/2,rise,bank:0,thick:.1,legs:true,rail:true,near:fresh}),put('bar',k*GAUGE,L/2,{look,r,y:y-r,length:L,lengthwise:true,legs:false})
+     for(const k of [-1,1])put('deck',k*GAUGE,L/2,{look:'none',w:.1,d:L,y:y-.1+rise/2,rise,bank:0,thick:2*r-.1,legs:true,rail:true,side:k,near:fresh}),put('bar',k*GAUGE,L/2,{look,r,y:y-r,length:L,lengthwise:true,legs:false})
      fresh=false;go(L,{rail:GAUGE,half:GAUGE+r});return api
    },
    // Blocks at different heights for the left and the right wheels.
@@ -446,29 +446,72 @@ export function groundwork(stages){
 }
 
 // ---- Supports --------------------------------------------------------------------
-// How far a pair of legs stands to each side.
-export const reachOf=o=>o.rail?GAUGE:o.wide/2-.48
-// Where decks need holding up: [x, z, foot, top, along, wide]. Drawn and solid.
-export function supports(pieces){
- const list=[]
- const add=(o,t,top,wide)=>{
-   const [x,z]=spot(o,0,t)
-   if(top-o.floor<.35||list.some(p=>hypot(p.x-x,p.z-z)<1.1))return
-   list.push({x,z,y0:o.floor,y1:top,a:o.a,c:o.c,s:o.s,wide,look:o.look,rail:!!o.rail})
+// How far a pair of legs stands to each side. A narrow board has one in its middle.
+export const reachOf=o=>o.rail?GAUGE:o.wide<2.3?0:o.wide/2-.48
+// Half the width of a leg on each course: timber, tins and cartons, toy blocks.
+const legOf=[.2,.7,.5,.2,.2]
+// What stands on a leg may reach this far below the height it was planned for.
+const REST=.75
+// Where decks need holding up: [x, z, foot, along, wide] and its legs, each with
+// a place across the lane and a top of its own. Drawn and solid. A leg ends under
+// the lowest thing that lies on it, and steps aside for a piece in its way.
+export function supports(pieces,course=1,taken=[]){
+ const list=[],R=legOf[course]??.2,near=new Map(),covers=pieces.filter(o=>o.look!=='none'||o.rail).map(o=>({o,c:cover(o)}))
+ const around=(x,z)=>{
+   const key=(x/4|0)*999+(z/4|0)
+   if(!near.has(key))near.set(key,covers.filter(({c})=>hypot(c.x-x,c.z-z)<c.reach+8))
+   return near.get(key)
+ }
+ // The top of a leg at a point, or nothing when a piece is in the way of it.
+ const rise=(x,z,foot,want)=>{
+   let top=want
+   const inside=[]
+   for(const {o,c} of around(x,z)){
+     if(hypot(c.x-x,c.z-z)>c.reach+R)continue
+     for(let i=0;i<37;i++){
+       const r=[1,.8,.48][i%3]*(i<36?R:0),X=x+r*cos(i*PI/18),Z=z+r*sin(i*PI/18),t=c.top(X,Z)
+       if(t===NONE)continue
+       const l=max(foot,o.type==='dome'?o.y-.1:o.type==='rock'?o.base:c.low(X,Z))-(o.type==='tip'&&o.d?o.limit*(o.rolls?o.w:0)/2:0)
+       if(l>=want)continue
+       if(l>want-REST)top=min(top,l);else inside.push([r,l,t])
+     }
+   }
+   // The pole of a tall leg is slimmer than the tin it stands in.
+   const tall=course===1&&top-foot>poleOver
+   return top-foot<.2||inside.some(([r,l,t])=>t>foot+.03&&l<top&&!(tall&&r>.36&&l>foot+2))?null:top
+ }
+ const add=(o,t,top,wide,room=0)=>{
+   if(top-o.floor<.35)return
+   const side=o.rail?-(o.side??0)*GAUGE:0,reach=reachOf({rail:o.rail,wide}),pair=reach?[-reach,reach]:[0]
+   const [cx,cz]=spot(o,side,t)
+   if(list.some(p=>hypot(p.x-cx,p.z-cz)<1.1))return
+   let best=null
+   // Two legs, or one in the middle where two have no room.
+   for(const us of pair[1]?[pair,[0]]:[pair])for(let k=0;k<=ceil(room/.2)&&!best;k++)for(const s of k?[-1,1]:[1]){
+     const [x,z]=spot(o,side,t+s*k*.2)
+     const legs=us.map(u=>{
+       const X=x+u*o.c,Z=z-u*o.s,y1=rise(X,Z,o.floor,top+(o.rise??0)*s*k*.2/(o.d||1)+.02)
+       return y1===null||taken.some(p=>hypot(p.x-X,p.z-Z)<2*R-.02)?null:{u,x:X,z:Z,y1}
+     }).filter(Boolean)
+     if(legs.length===us.length){best={x,z,legs};break}
+   }
+   if(!best)return
+   taken.push(...best.legs)
+   list.push({...best,y0:o.floor,y1:min(...best.legs.map(l=>l.y1)),a:o.a,c:o.c,s:o.s,wide,look:o.look,rail:!!o.rail})
  }
  for(const o of pieces){
    if(o.type==='tip')add(o,0,o.y-o.thick,o.w)
    else if(o.type==='arc'){
-     const n=ceil(o.d/6);for(let i=o.near?0:1;i<=n;i++){const q=min(max(i/n,.5/o.d),1-.5/o.d),p=bendAt(o,q);add({...o,...p},0,p.y-o.thick-o.bank*.25,o.w)}
+     const n=ceil(o.d/6);for(let i=o.near?0:1;i<=n;i++){const q=min(max(i/n,.5/o.d),1-.5/o.d),p=bendAt(o,q);add({...o,...p,rise:0},0,p.y-o.thick,o.w)}
    }
    else if(!o.legs)continue
    else if(o.type==='bar')add(o,0,o.y-o.r,o.length)
    else{
-     const e=o.d/2-.55,at=t=>o.y+(o.type==='sheet'?min(...[-.4,0,.4].map(k=>formAt(o,k*o.w,t))):o.rise*t/o.d)-o.thick-abs(o.bank)/2
-     if(o.d<2.6)add(o,0,at(0),o.w)
+     const e=o.d/2-.55,at=t=>o.y+(o.type==='sheet'?formAt(o,0,t):o.rise*t/o.d)-o.thick
+     if(o.d<2.6)add(o,0,at(0),o.w,o.d/2)
      else{
-       if(o.near)add(o,-e,at(-e),o.w)
-       const n=ceil((e*2)/7);for(let i=1;i<=n;i++){const t=-e+i*2*e/n;add(o,t,at(t),o.w)}
+       if(o.near)add(o,-e,at(-e),o.w,1.6)
+       const n=ceil((e*2)/7);for(let i=1;i<=n;i++){const t=-e+i*2*e/n;add(o,t,at(t),o.w,1.6)}
      }
    }
  }
@@ -522,7 +565,7 @@ export function createStage(stages,gripOf=()=>1.04){
  let clock=0
  for(const o of swings)o.ahead=t=>swingAt(o,clock+t)
  place()
- const arches=archesOf(stages)
+ const arches=archesOf(stages),taken=[],held=stages.flatMap(s=>supports(s.pieces,s.course,taken))
  // Most of a course has no trial on it. One byte per cell answers that.
  const CELL=2,SIZE=512,HALF=SIZE/2,busy=new Uint8Array(SIZE*SIZE)
  for(const {x,z,reach} of covers.list)for(let i=floor((x-reach)/CELL);i<=floor((x+reach)/CELL);i++)for(let j=floor((z-reach)/CELL);j<=floor((z+reach)/CELL);j++)
@@ -540,7 +583,7 @@ export function createStage(stages,gripOf=()=>1.04){
      return o.roam?[o.vx,o.vz]:[-o.s*o.speed,-o.c*o.speed]
    }
  }
- return {pieces,movers:[...tips,...lifts,...swings],swings,balls,get clock(){return clock},struck,covers,bed:groundwork(stages),posts:stages.flatMap(s=>supports(s.pieces)).flatMap(o=>[-1,1].map(s=>({x:o.x+s*reachOf(o)*o.c,z:o.z-s*reachOf(o)*o.s,y1:o.y1,leg:{i:s>0?1:0,a:o.a,x:o.x,rail:o.rail}}))).map(p=>({...p,clear:min(p.y1,clearOf(stages,p))})).concat(arches.flatMap(o=>o.poles),swings.map(o=>({...o.post,y1:o.y+HANG,clear:o.y+HANG,swing:true}))),arches,supports:stages.flatMap(s=>supports(s.pieces)),
+ return {pieces,movers:[...tips,...lifts,...swings],swings,balls,get clock(){return clock},struck,covers,bed:groundwork(stages),posts:held.flatMap(o=>o.legs.map(l=>({x:l.x,z:l.z,y1:l.y1,leg:{i:l.u>0?1:0,a:o.a,x:o.x,rail:o.rail}}))).map(p=>({...p,clear:min(p.y1,clearOf(stages,p))})).concat(arches.flatMap(o=>o.poles),swings.map(o=>({...o.post,y1:o.y+HANG,clear:o.y+HANG,swing:true}))),arches,supports:held,
    top:(x,z,y,head)=>near(x,z)?covers.top(x,z,y,head):NONE,
    roof:(x,z,y,head)=>near(x,z)?covers.roof(x,z,y,head):Infinity,
    on(x,z){

@@ -72,7 +72,7 @@ export function paperHeight(x,z){
   1.2*peak(u-3,v-3,2.3,2.5)+.36*sin(1.7*x+.7*z)*sin(.85*z)+.07*sin(x*6)*cos(z*5))
 }
 export const books=Array.from({length:9},(_,i)=>[10+sin(i*.77)*.64,-10+i*.09,8.7-i*.36,16-i*1.61,.235*(i+1)])
-export const cans=[[-2.52,-8.6],[2.52,-8.6],[-2.52,-13.4],[2.52,-13.4],[16.5,8.5],[11,6],[16,2],[-17,3]]
+export const cans=[[-2.66,-9.7],[2.66,-9.7],[-2.66,-12.3],[2.66,-12.3],[16.5,8.5],[11,6],[16,2],[-17,3]]
 export const rollers=Array.from({length:9},(_,i)=>[-15+i*1.27,.12+(i%3)*.026])
 export const deck=z=>max(0,min(3.22,(-z-3)*.575,(z+19)*.575))
 // The stick bridge and the high road carry traffic on top and let it through

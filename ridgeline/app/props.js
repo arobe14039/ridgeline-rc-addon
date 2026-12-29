@@ -40,8 +40,8 @@ const placards=[
  [-57,43,'WHISK','S   BEND',2.9],[8,58,'SUGAR RUSH','DOUBLE',1.2],[-32,-2,'FLOUR ALPS','04   /   CLIMB',.18],
  [-17,-33,'PANTRY PASS','05   /   HIGH ROAD',.15],[28,-3,'DISH STACK','06   /   STEPS',-.36],
  [9,13,'KITCHEN CUP','07   /   CIRCUIT',PI],[-49,13,'CHOPSTICKS','08   /   CRAWL',-.26],
- [-49.5,-57.6,'SPUD QUARRY','09   /   TRIAL',.3],[-21.8,-60.6,'THE SINK','10   /   DISHES',.35],
- [10.4,-107.8,'BURNER ROW','11   /   GRATES',1.2],[12,-57.4,'CHOPPING BLOCK','12   /   TRIAL',.5]
+ [-49.5,-55.9,'SPUD QUARRY','09   /   TRIAL',.3],[-21.8,-60.6,'THE SINK','10   /   DISHES',.35],
+ [10.4,-109,'BURNER ROW','11   /   GRATES',1.2],[12,-57.4,'CHOPPING BLOCK','12   /   TRIAL',.5]
 ]
 const placard=([x,z,heading,caption,turn])=>({kind:'placard',x,z,turn,heading,caption,mass:.16,core:0,friction:.6,shapes:[
  ['box',[1.58,.79,.05],[0,1.78,0]],...[-1,1].flatMap(s=>[['box',[.05,1.23,.05],[s*1.14,1.23,-.095]],['box',[.17,.04,.43],[s*1.14,.04,-.095],8]])]})

@@ -8,14 +8,18 @@ const SPEED=15,GAP=1.1
 
 // The shelf. Call while the room is being built. `tunnel`: where the cooker hood
 // stands in the way, as [from, to] in x.
-export function trainShelf({middle,box,put,rod},{x0,x1,z0,z1,inset,y,tunnel}){
+export function trainShelf({middle,box,put,rod},{x0,x1,z0,z1,inset,y,tunnel,over=()=>false}){
  const r=15,way=loop(x0+inset,x1-inset,z0+inset,z1-inset,r),W=5.4
  middle(facing=>{
    for(const [x,z,turn,long] of way.legs)facing(x,z,turn,()=>{
      // Along a wall: u is the way the train goes, the wall is on its left.
      box(honey,LYING,long/2,y-.45,0,long+.2,.9,W,.2);box(orange,PLAIN,long/2,y-.45,W/2,long,.42,.24)
      const n=round(long/26)
-     for(let i=0;i<=n;i++){const u=3+(long-6)*i/n;box(walnut,UPRIGHT,u,y-1.5,-inset/2+1.4,1.3,1.2,inset+1.6,.2);box(walnut,UPRIGHT,u,y-3.6,-inset+1,1.3,5,1.4,.2);box(walnut,UPRIGHT,u,y-3.2,-inset/2,1,1,inset*.98,.2,.62)}
+     for(let i=0;i<=n;i++){
+       const u=3+(long-6)*i/n
+       // On top of the cupboards it needs no brackets.
+       if(over(x+u*Math.cos(turn),z-u*Math.sin(turn)))continue
+       box(walnut,UPRIGHT,u,y-1.5,-inset/2+1.4,1.3,1.2,inset+1.6,.2);box(walnut,UPRIGHT,u,y-3.6,-inset+1,1.3,5,1.4,.2);box(walnut,UPRIGHT,u,y-3.2,-inset/2,1,1,inset*.98,.2,.62)}
      // A quarter turn at the end, and a post in the corner of the room.
      const s=new T.Shape();s.absarc(0,0,r+W/2,0,PI/2);s.absarc(0,0,r-W/2,PI/2,0,true)
      put(new T.ExtrudeGeometry(s,{depth:.9,bevelEnabled:false,curveSegments:14}).rotateX(-PI/2),honey,LYING,long,y-.9,r)

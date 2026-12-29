@@ -943,16 +943,16 @@ export function dressTrials(scene,course,ground,native){
  // Legs. Timber frames outdoors, stacked tins or toy blocks indoors.
  const level=o=>new T.Matrix4().makeRotationY(o.a).setPosition(o.x,0,o.z)
  for(const o of kit.supports){
-   const reach=reachOf(o),foot=[-1,1].map(k=>ground(o.x+k*reach*o.c,o.z-k*reach*o.s)),at=level(o)
+   const foot=o.legs.map(l=>ground(l.x,l.z)),at=level(o)
    if(kitchen||toys){
-     foot.forEach((y0,i)=>{
-       const k=i?1:-1,H=o.y1-y0
+     foot.forEach((y0,n)=>{
+       const {u,y1}=o.legs[n],i=u>0?1:0,H=y1-y0
        if(H<.12)return
        if(toys){
          const n=max(1,round(H/1.15)),h=H/n
          // Turned a little by whoever stacked them. A round inlay on every side.
          for(let j=0;j<n;j++){
-           const own=at.clone().multiply(shift(k*reach,y0+(j+.5)*h,0)).multiply(new T.Matrix4().makeRotationY((rand()-.5)*.24)),c=(j+i*2+o.y1*7|0)%5
+           const own=at.clone().multiply(shift(u,y0+(j+.5)*h,0)).multiply(new T.Matrix4().makeRotationY((rand()-.5)*.24)),c=(j+i*2+y1*7|0)%5
            add(painted(),mergeVertices(new RoundedBoxGeometry(.92,h-.01,.92,1,.1)),own,TOYS[c])
            for(let q=0;q<4;q++){
              const side=own.clone().multiply(new T.Matrix4().makeRotationY(q*PI/2)),R=min(.3,h*.3)
@@ -963,26 +963,26 @@ export function dressTrials(scene,course,ground,native){
        }else{
          // One tin for a short leg. A tall one is a rolling pin's worth of
          // beech standing in its tin.
-         if(isCarton(H,i,o)){carton(at,k*reach,y0+H,0,1.4,H,1.4);return}
-         const tall=H>poleOver,h=tall?2:H,stand=(y,x)=>at.clone().multiply(shift(k*reach,y,0)).multiply(x??new T.Matrix4())
-         thing((i+(o.y1*7|0))%2?'beans':'tomatoes',stand(y0+h),1.35,h,1.35,{turn:'round'})
+         if(isCarton(H,i,{x:o.x,y1})){carton(at,u,y0+H,0,1.4,H,1.4);return}
+         const tall=H>poleOver,h=tall?2:H,stand=(y,x)=>at.clone().multiply(shift(u,y,0)).multiply(x??new T.Matrix4())
+         thing((i+(y1*7|0))%2?'beans':'tomatoes',stand(y0+h),1.35,h,1.35,{turn:'round'})
          if(tall){
            const L=H-h+.12,up=new T.Matrix4().makeRotationZ(PI/2)
            const r=o.rail?.24:.3;add(oak(),pipe(r,L,28),stand(y0+h-.12+L/2,up),0xf0c88e,.9+rand()*.15)
            // Dipped in what was left in the paint pots.
            const dip=L*(.3+rand()*.25);add(painted(),pipe(r+.012,dip,28),stand(y0+h+dip/2,up),DIPS[(o.x*3+o.z|0)&3])
-           add(oak(),pipe(r+.06,.2,28),stand(o.y1-.16,up),0xb9854c);add(oak(),cap(r+.06,.1),stand(o.y1-.16,up),0xb9854c)
+           add(oak(),pipe(r+.06,.2,28),stand(y1-.16,up),0xb9854c);add(oak(),cap(r+.06,.1),stand(y1-.16,up),0xb9854c)
          }
        }
      })
      continue
    }
    const color=tone(dark)
-   foot.forEach((y0,i)=>{const H=o.y1-y0+.4;if(H>.5)add(wood(),upright(.34,H,floor(rand()*8),rand()),at.clone().multiply(shift((i?1:-1)*reach,o.y1,0)),color,.9+rand()*.2)})
+   foot.forEach((y0,i)=>{const {u,y1}=o.legs[i],H=y1-y0+.4;if(H>.5)add(wood(),upright(.34,H,floor(rand()*8),rand()),at.clone().multiply(shift(u,y1,0)),color,.9+rand()*.2)})
    const H=o.y1-max(...foot)
    if(H>.5)add(wood(),beam(.3,.28,o.rail?1.9:o.wide+.2,3,rand()),at.clone().multiply(shift(0,o.y1,0)).multiply(turnY),color)
    // Braces, one more pair for every few units of height.
-   const n=H>1.7?round(H/3.4)||1:0
+   const reach=reachOf(o),n=reach&&H>1.7?round(H/3.4)||1:0
    for(let j=0;j<n;j++){
      const span=reach*2,h=min(3.2,H-.5)/1,y=o.y1-.4-j*(H-.5)/n,long=hypot(span,min(h,(H-.5)/n))
      for(const k of [-1,1])add(wood(),beam(.2,.12,long,j+1,rand()).rotateX(-PI/2),at.clone().multiply(shift(0,y-min(h,(H-.5)/n)/2,k*.2)).multiply(new T.Matrix4().makeRotationZ(k*atan2(span,min(h,(H-.5)/n)))),color,.9)
