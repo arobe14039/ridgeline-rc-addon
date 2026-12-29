@@ -1,22 +1,29 @@
 // The garage round the Proving Ground: a workbench under a window, pegboard with
 // tools, a rack full of boxes, a tool chest and the big door. The furniture fills
-// the strip between the barrier and the wall. Shapes and light: roomkit.js.
+// the strip between the barrier and the wall. In the south the Physics Lab's hall
+// opens, with instruments and spare parts along its walls. Shapes and light: roomkit.js.
 import * as T from './node_modules/three/build/three.module.js'
 import {roomKit,PLAIN,UPRIGHT,LYING,LAMP,GLASS,CARD,CLOTH,METAL,honey,walnut,teal,cream,terracotta,copper,iron,tape,orange} from './roomkit.js'
 import {bay} from './bay.js'
-const {PI,sin,cos,abs,min,max,round,floor}=Math
+import {hall} from './physicslab.js'
+const {PI,sin,cos,abs,min,max,round,floor,hypot,atan2}=Math
 export const HALF=64,GAP=14,TOP=62
 const S=HALF+GAP
 // The second bay lies behind a beam in the east.
 const EAST=bay.x1+GAP,WING=EAST-S,MID=(EAST+S)/2
+// The hall reaches from the old corner of the room, where a header beam lies, to
+// the wall with the big doors.
+const SOUTH=hall.z1+GAP+1,LONG=SOUTH-S,HALL=(SOUTH+S)/2,HEAD=S+1.5
 const navy=0x2f4a7c,mustard=0xe0a02e,coral=0xd9583a,mint=0x7fae94,steel=0xb9bcc6,rust=0x8f3220,pine=0x1f5c5c
 // Shop lamps over the mat: x, z. They hang in rows, long side along x.
 const shop=[[-40,-34],[0,-34],[40,-34],[-40,22],[0,22],[40,22],[104,-42],[186,-42],[104,42],[186,42]]
-export const lampPools=shop.map(([x,z])=>[x,z,25])
+// Over the hall they are twice as long.
+const long=[-20,84,188].flatMap(x=>[[x,100],[x,166]])
+export const lampPools=[...shop.map(([x,z])=>[x,z,25]),...long.map(([x,z])=>[x,z,32])]
 
 const ring=(r,t,k=40)=>new T.TorusGeometry(r,t,14,k)
 export function shed(scene){
- const {rand,pick,panes,put,box,rod,turned,lamp,side,middle,finish,books,plant,frame,plain,windowAt,jar,toyCar}=roomKit({x0:-S,x1:EAST,z0:-S,z1:S,FLOOR:-.4,TOP,wallColor:0xa9b7a4,curtains:[mustard,coral],seed:4711})
+ const {rand,pick,panes,put,box,rod,turned,lamp,side,middle,finish,books,plant,frame,plain,windowAt,jar,toyCar}=roomKit({x0:-S,x1:EAST,z0:-S,z1:SOUTH,FLOOR:-.4,TOP,wallColor:0xa9b7a4,curtains:[mustard,coral],seed:4711})
  const paints=[teal,mustard,coral,navy,mint,cream]
  // ---- Things that stand about -----------------------------------------------------------
  // A tin of paint with a band of its color, a wire handle and a drip.
@@ -168,7 +175,7 @@ export function shed(scene){
    for(const s of [-1,1]){rod(steel,METAL,s*(W/2-1),H/2,5,.6,H);box(iron,METAL,s*4,5.6,5,5,1.4,1.6,.4)}
    // Rails for it under the ceiling.
  }
- side(0,S,PI,()=>{
+ side(0,SOUTH,PI,()=>{
    plain(2*S);door()
    // Left: bins and brooms. Right: a stack of tires and a door to the house.
    for(const [u,c] of [[-70,mint],[-58,coral]]){turned(c,PLAIN,[[0,0],[4.6,0],[5.4,14],[5.8,14],[5.8,15],[0,15]],u,0,7,20);turned(iron,PLAIN,[[5.9,0],[5.9,.8],[3,2.4],[.8,2.8],[0,2.8]],u,15,7,20)}
@@ -195,7 +202,7 @@ export function shed(scene){
    chest(-20,20,0,[5,5,6,7],teal,pine);jerry(-10,26.2,7,coral,1);tapeRoll(2,27.4,8);tapeRoll(2.2,28.7,7.8,mustard,.9);jar(12,26.1,7,mint,6)
  })
  // ---- South: the second door, with a wall of road signs beside it ---------------------------------------
- side(MID,S,PI,()=>{
+ side(MID,SOUTH,PI,()=>{
    plain(WING);door()
    tires(-60,0,7,5,5.4);tires(-73,0,7,3,5.4);shelf(-79,-53,34);for(let i=0;i<4;i++)tin(-75+i*6,34,5)
    rod(navy,PLAIN,62,9,7,5.4,18);rod(cream,PLAIN,62,11,7,5.46,3);rod(navy,PLAIN,75,9,7,5.4,18);rod(orange,PLAIN,75,11,7,5.46,3);shelf(53,79,34);toyCar(61,34,5,teal,1.5,.2);carton(73,34,5,9,7,7,0,coral)
@@ -203,20 +210,144 @@ export function shed(scene){
    frame(0,55,.6,50,6,(x,v,w)=>{box(coral,PLAIN,x,v,w,50,6,.1);for(let i=0;i<7;i++)toyCar(x-18+i*6,v-2,w-.6,pick([cream,mustard,teal]),.62)})
  })
 
+ // ---- The hall's side walls: what a testing laboratory needs --------------------------------------------
+ // A line of thin rods from point to point, on something flat.
+ const curve=(points,w,c,r=.3,stuff=PLAIN)=>{for(let i=1;i<points.length;i++){const [a,b]=points[i-1],[p,q]=points[i];rod(c,stuff,(a+p)/2,(b+q)/2,w,r,hypot(p-a,q-b)+r,0,0,atan2(a-p,q-b))}}
+ const steps=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n))
+ function clipboard(u,y,c){
+   rod(steel,METAL,u,y+7.2,.6,.3,1.2,PI/2);box(walnut,UPRIGHT,u,y,.7,8.4,12,.8,.35);box(cream,PLAIN,u,y-.6,1.14,7,9.6,.16,.05);box(steel,METAL,u,y+5.3,1.4,4.2,1.5,.9,.3);rod(iron,METAL,u,y+6.2,1.4,.8,.5,PI/2)
+   for(let i=0;i<4;i++){box(c,PLAIN,u-2.4,y+2.6-i*1.7,1.28,.9,.9,.12);box(0x9a8f86,PLAIN,u+.8,y+2.6-i*1.7,1.26,i%2?3.2:4.2,.35,.08)}
+ }
+ // Coil spring standing on its end.
+ function spring(u,y,w,r,h,n,c){
+   const wire=.36*r**.5;class Coil extends T.Curve{getPoint(t,p=new T.Vector3()){const a=t*n*2*PI,s=min(1,max(0,(t*n-.8)/(n-1.6)));return p.set(r*cos(a),wire+s*(h-2*wire),r*sin(a))}}
+   put(new T.TubeGeometry(new Coil(),n*18,wire,7),c,METAL,u,y,w)
+ }
+ // An instrument with a round-cornered screen, a green trace on it, and knobs.
+ function scope(u,y,w,c,wave){
+   box(c,METAL,u,y+4.9,w,14,8.6,8,.8);for(const s of [-1,1])box(iron,PLAIN,u+s*5,y+.35,w,1.8,.7,6,.2)
+   box(cream,METAL,u,y+4.9,w+4,12.8,7.4,.4,.15);box(0x173038,METAL,u-2.2,y+5,w+4.25,7.4,5.8,.3,.12)
+   curve(steps(30,x=>[u-5.4+6.4*x,y+5+wave(x)*2.1]),w+4.4,0x74e0a0,.13,LAMP)
+   for(let i=0;i<4;i++)rod([coral,mustard,navy,iron][i],PLAIN,u+(i%2?4.9:3),y+6.7-floor(i/2)*2.6,w+4.5,.72,.7,PI/2)
+   box(orange,LAMP,u+4,y+2,w+4.25,1.6,.5,.2,.08);put(new T.TorusGeometry(2.4,.34,8,18,PI),iron,PLAIN,u,y+9.1,w)
+ }
+ // Brass weights in a row, each smaller than the one before.
+ const weights=(u,y,w,n,k=1)=>{for(let i=0;i<n;i++){const s=k*(1-.15*i);turned(mustard,METAL,[[0,0],[1.8*s,0],[1.9*s,.2*s],[1.9*s,3*s],[1.6*s,3.4*s],[.6*s,3.6*s],[.5*s,4.3*s],[.9*s,4.7*s],[.8*s,5.3*s],[0,5.5*s]],u,y,w,20);u+=4*s}}
+ // Five balls on threads. The first is about to fall.
+ function cradle(u,y,w){
+   box(walnut,LYING,u,y+.6,w,13,1.2,7,.3)
+   for(const t of [-1,1]){for(const s of [-1,1])rod(steel,METAL,u+s*5.6,y+5.6,w+t*2.6,.26,9);rod(steel,METAL,u,y+10.1,w+t*2.6,.28,11.6,0,0,PI/2);for(const s of [-1,1])put(new T.SphereGeometry(.3,10,8),steel,METAL,u+s*5.7,y+10.1,w+t*2.6)}
+   for(let i=0;i<5;i++){
+     const top=u-3.6+i*1.8,a=i?0:.62,x=top-7*sin(a),v=y+10.1-7*cos(a);put(new T.SphereGeometry(.9,18,14),steel,METAL,x,v,w)
+     for(const t of [-1,1])rod(cream,PLAIN,(top+x)/2,(y+10.1+v)/2,w+t*1.3,.06,hypot(7,2.6),t*.3557,0,-a)
+   }
+ }
+ // Balance with a dial: a round face over a flat pan.
+ function balance(u,y,w,c){
+   box(c,METAL,u,y+1.4,w,9,2.8,7.4,.6);rod(c,METAL,u,y+4.4,w-1.6,1.2,4);turned(c,METAL,[[0,0],[4.2,0],[4.2,2],[0,2]],u,y+8.6,w-2.4,30,PI/2);rod(cream,PLAIN,u,y+8.6,w-.35,3.6,.2,PI/2)
+   for(let i=0;i<9;i++){const a=-2.2+i*.55;box(iron,PLAIN,u+2.9*sin(a),y+8.6+2.9*cos(a),w-.2,.22,.8,.1,0,0,0,-a)}box(coral,PLAIN,u+.8,y+9.4,w-.12,.36,3.2,.1,0,0,0,-.8);rod(iron,METAL,u,y+8.6,w-.1,.5,.3,PI/2)
+   turned(steel,METAL,[[0,0],[2.6,0],[3.6,.7],[3.5,.8],[2.5,.25],[0,.25]],u,y+2.9,w+1.5,24)
+ }
+ const DIGIT={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgedc',7:'abc',8:'abcdefg',9:'abcfgd'}
+ // Tall figures made of seven lit bars, the dark ones still to be seen.
+ function figures(text,u,y,w,h=7){
+   const a=h*.5,places={a:[0,h/2,1],g:[0,0,1],d:[0,-h/2,1],f:[-a/2,h/4],b:[a/2,h/4],e:[-a/2,-h/4],c:[a/2,-h/4]};u-=(text.length-1)*h*.4
+   for(const t of text){
+     if(t===':')for(const s of [-1,1])box(orange,LAMP,u,y+s*h*.2,w,h*.12,h*.12,.2,.05)
+     else for(const [k,[x,v,flat]] of Object.entries(places)){const on=DIGIT[t].includes(k);box(on?orange:0x3a3034,on?LAMP:PLAIN,u+x,y+v,w,flat?a*.78:h*.12,flat?h*.12:h*.38,.2,.05)}
+     u+=h*.8
+   }
+ }
+ // West: lockers, the instrument bench under a giant stopwatch, and the tire rack.
+ side(-S,HALL,PI/2,()=>{
+   plain(LONG)
+   {
+     const a=33,n=4,s=6.2,h=39,d=9.4;box(pine,METAL,a+n*s/2,h/2+.8,d/2+.2,n*s+.6,h,d,.4);box(iron,PLAIN,a+n*s/2,.6,d/2,n*s-.6,1.8,d-1.4,.2)
+     for(let i=0;i<n;i++){
+       const u=a+(i+.5)*s;box(i===2?mustard:teal,METAL,u,h/2+1,d+.3,s-.5,h-1.8,.8,.25)
+       for(const v of [h-4,7])for(let k=0;k<4;k++)box(iron,PLAIN,u,v-k*1.1,d+.72,3.2,.4,.12,.05)
+       box(cream,PLAIN,u,h-9.6,d+.75,2.8,1.8,.16,.06);box(steel,METAL,u+1.9,h/2+1,d+1,.7,3.4,.8,.25);if(i!==1){put(new T.TorusGeometry(.5,.14,6,14,PI),steel,METAL,u+1.9,h/2-1.2,d+1.2);box(mustard,METAL,u+1.9,h/2-2,d+1.2,1.4,1.3,.7,.2)}
+     }
+     carton(a+7,h+1.3,5,11,6.4,7.4,.06,coral);tapeRoll(a+17,h+2,5.4,tape,1.2);tapeRoll(a+17.2,h+3.5,5.2,mustard,1.1);jar(a+22,h+1.3,5,mint,5)
+   }
+   const t=bench(-20,30,20,[(u,v,w)=>{carton(u-5,v,w,11,8,8,0,mustard);jerry(u+7,v,w,teal,.9)},(u,v,w)=>{crate(u-4,v,w,12,7,navy);tires(u+8,v,w,2,4)}])
+   scope(-11.5,t,5,teal,x=>sin(x*14)*(1-.75*x));cradle(4,t,6.6);balance(16.5,t,6.4,coral);weights(22.4,t,9.4,2,.8);deskLamp(27,t,4.4,mustard)
+   clipboard(-14.6,42,coral);clipboard(-4.4,42,teal);clipboard(26,45,mustard)
+   // The stopwatch: a crown, two buttons and a hand that stopped at twelve seconds.
+   {
+     const u=11.5,y=44.4;turned(copper,METAL,[[8.6,0],[8.9,.6],[8.9,1.6],[8.2,2.3],[7.5,2],[7.4,1.2],[0,1.2]],u,y,.2,52,PI/2);rod(cream,PLAIN,u,y,1.5,7.45,.3,PI/2)
+     rod(copper,METAL,u,y+9.4,1.4,1.1,1.6);rod(copper,METAL,u,y+10.8,1.4,1.7,1.6);for(const s of [-1,1])rod(coral,METAL,u+s*6.7,y+6.7,1.4,.9,2,0,0,-s*PI/4)
+     for(let i=0;i<60;i++){const a=i*PI/30,l=i%5?.6:1.5;box(i%5?0x8a7f78:iron,PLAIN,u+(6.9-l/2)*sin(a),y+(6.9-l/2)*cos(a),1.72,i%5?.14:.36,l,.12,0,0,0,-a)}
+     rod(0xd8c49a,PLAIN,u,y-3,1.7,1.7,.12,PI/2);box(iron,PLAIN,u,y-2.4,1.82,.24,1.3,.1);const a=1.26;box(coral,METAL,u+2.2*sin(a),y+2.2*cos(a),2,.5,7.4,.24,.1,0,0,-a);rod(iron,METAL,u,y,2.1,.7,.5,PI/2)
+   }
+   // Tires stand in rows between two rails.
+   {
+     const a=-47.5,b=-22.9,rows=[3,18.5,34]
+     for(const u of [a,b])for(const w of [1.6,11.4])box(orange,METAL,u,22.6,w,1.4,46,1.4,.25);for(const u of [a,b])box(orange,METAL,u,45.4,6.5,1.4,1.4,11,.25)
+     for(const [j,v] of rows.entries()){
+       for(const w of [3.2,9.8])rod(steel,METAL,(a+b)/2,v,w,.6,b-a,0,0,PI/2)
+       for(let i=0;i<5;i++){if(j===2&&i===2)continue;const r=j===1?4.9:5.6,u=a+3.4+i*4.45,y=v+((r+.6)**2-10.9)**.5;put(ring(r*.74,r*.27),0x35333d,PLAIN,u,y,6.5,0,PI/2);rod([cream,orange,teal,mustard][(i>>1)+j&3],METAL,u,y,6.5,r*.5,r*.36,0,0,PI/2);rod(iron,METAL,u,y,6.5,r*.16,r*.42,0,0,PI/2)}
+       box(cream,PLAIN,(a+b)/2,v-1.6,11.6,8,2.4,.4,.15);box([coral,teal,mustard][j],PLAIN,(a+b)/2-2.4,v-1.6,11.85,1.6,1.4,.12,.05)
+     }
+   }
+ })
+ // East: a ball on a slope, springs under the timer board, and gas bottles.
+ side(EAST,HALL,-PI/2,()=>{
+   plain(LONG)
+   {
+     // The slope lies on three brackets. A quarter circle at its foot tells the angle.
+     const p=[-55,47.5],q=[-23,27.5],l=hypot(q[0]-p[0],q[1]-p[1]),a=atan2(q[1]-p[1],q[0]-p[0]),at=(t,up=0)=>[p[0]+(q[0]-p[0])*t-sin(a)*up,p[1]+(q[1]-p[1])*t+cos(a)*up]
+     box(honey,LYING,(p[0]+q[0])/2,(p[1]+q[1])/2,4.4,l,1.3,6.4,.3,0,0,a);for(const w of [1.5,7.3])box(walnut,LYING,...at(.5,.9),w,l,1,.6,.2,0,0,a);box(coral,PLAIN,...at(.992,1.4),4.4,.8,3,6,.25,0,0,a)
+     for(let i=1;i<12;i++)box(i%3?cream:coral,PLAIN,...at(i/12,.7),4.4,.36,.12,i%3?3:5,0,0,0,a)
+     for(const t of [.1,.5,.9]){const [u,y]=at(t,-.6);box(iron,METAL,u,y-2.4,.6,1.1,5.4,.8,.2);box(iron,METAL,u,y-.5,3.8,1.1,.7,6.6,.2)}
+     const [u,y]=at(.24,2.75);put(new T.SphereGeometry(2.1,28,20),steel,METAL,u,y,4.4)
+     const [x,v]=[q[0]+1,q[1]-1.6],g=new T.Shape();g.moveTo(0,0);g.absarc(0,0,12,PI/2,PI);g.lineTo(0,0)
+     put(new T.ExtrudeGeometry(g,{depth:.5,bevelSize:.15,bevelThickness:.15,bevelSegments:2,curveSegments:24}),cream,PLAIN,x,v,.15);for(let i=0;i<=9;i++){const b=PI/2+i*PI/18,k=i%3?1.2:2.2;box(i%3?navy:coral,PLAIN,x+(11.4-k/2)*cos(b),v+(11.4-k/2)*sin(b),.85,k,.3,.12,0,0,0,b)}
+     const y2=chest(-53,-28,0,[5,6,7],teal,pine);jar(-48,y2,7,coral,4.4);tapeRoll(-41,y2+.7,8);tapeRoll(-40.8,y2+2,7.8,mustard,.9)
+   }
+   // Springs from soft to stiff.
+   const t=bench(-18,24,19,[(u,v,w)=>{for(let i=0;i<3;i++)tin(u-6+i*6,v,w)},(u,v,w)=>{carton(u,v,w,14,8.4,8,0,coral)}])
+   for(const [i,[r,h,n,c]] of [[2.7,11,6,coral],[2.4,9.6,7,mustard],[2.1,8.2,8,teal],[1.8,6.8,8,navy],[1.5,5.4,8,orange]].entries()){const u=[-14,-7.2,-1,4.6,9.6][i];rod(walnut,UPRIGHT,u,t+.4,7,r+.8,.8);spring(u,t+.8,7,r,h,n,c)}
+   weights(14.6,t,7,3,.95)
+   box(iron,PLAIN,3,50,1.3,36,11.6,2.2,.6);box(mustard,METAL,3,50,1,38,13.6,1.4,.7);figures('12:48',3,50,2.45,7.6);for(const s of [-1,1])rod(s<0?coral:mint,LAMP,3+s*15.4,50,2.4,.8,.3,PI/2)
+   // Two graphs: speed over time, and a spring's swing dying away.
+   for(const [u,c,f] of [[-7,coral,x=>1-Math.exp(-3.2*x)],[13,teal,x=>.5+.5*cos(x*17)*Math.exp(-2.6*x)]])frame(u,36.4,.6,15,8.6,(x,v,w)=>{
+     for(let i=1;i<7;i++)box(0xd8c8a4,PLAIN,x-6.6+i*2,v,w,.12,7.4,.1);for(let i=1;i<4;i++)box(0xd8c8a4,PLAIN,x,v-3.6+i*2,w+.01,13.4,.12,.1)
+     curve([[x-6.4,v+3.5],[x-6.4,v-3.5],[x+6.5,v-3.5]],w+.08,iron,.16);curve(steps(26,k=>[x-6.4+12.4*k,v-3.3+6*f(k)]),w+.14,c,.24)
+   })
+   // Gas bottles, held by a chain to a rail, and manuals above.
+   for(const [i,c] of [teal,coral,mustard].entries()){const u=31.5+i*7;turned(c,METAL,[[0,0],[2.8,0],[3,.4],[3,21],[2.6,23],[1.4,24.6],[1.1,25.2],[1.1,26.4],[0,26.4]],u,0,4.6,24);rod(cream,PLAIN,u,16,4.6,3.05,2.4);rod(steel,METAL,u,27.2,4.6,.7,2);rod(iron,METAL,u,28.4,4.6,1.5,.7)}
+   box(navy,METAL,38.5,12,1,23,2,1.4,.4);box(navy,METAL,38.5,12,7.9,23,.9,.4,.15);for(const s of [-1,1])box(navy,METAL,38.5+s*11.2,12,4.4,.6,.9,7.2,.15)
+   shelf(28,50,36);books(29.4,40,36,5,9);toyCar(45,36,5,coral,1.35,.2)
+ })
+
+
  // ---- Floor round the mat, ceiling, shop lamps ----------------------------------------------------------
  middle(()=>{
-   const X=(EAST-S)/2,W=EAST+S
+   const X=(EAST-S)/2,W=EAST+S,DEEP=SOUTH+S,Z=(SOUTH-S)/2
    // The concrete shows round the painted floors only: under them it would flicker from afar.
-   {const x0=-62,x1=bay.x1-1,z=61;for(const s of [-1,1])box(0xb0a197,PLAIN,X,-.9,s*(S+1+z)/2,W+2,1,S+1-z);box(0xb0a197,PLAIN,(x0-S-1)/2,-.9,0,x0+S+1,1,2*z);box(0xb0a197,PLAIN,(x1+EAST+1)/2,-.9,0,EAST+1-x1,1,2*z)}
-   box(0xc9b9a4,PLAIN,X,TOP+.6,0,W+4,1.2,2*S+4)
+   {const x0=-62,x1=bay.x1-1,z0=-61,z1=hall.z1-1,m=(z0+z1)/2;box(0xb0a197,PLAIN,X,-.9,(z0-S-1)/2,W+2,1,z0+S+1);box(0xb0a197,PLAIN,X,-.9,(z1+SOUTH+1)/2,W+2,1,SOUTH+1-z1);box(0xb0a197,PLAIN,(x0-S-1)/2,-.9,m,x0+S+1,1,z1-z0);box(0xb0a197,PLAIN,(x1+EAST+1)/2,-.9,m,EAST+1-x1,1,z1-z0)}
+   box(0xc9b9a4,PLAIN,X,TOP+.6,Z,W+4,1.2,DEEP+4)
+   const post=(x,z)=>{box(walnut,UPRIGHT,x,TOP/2-3,z,5,TOP-6,5,.5);box(orange,PLAIN,x,5,z,5.5,1.6,5.5,.3);box(cream,PLAIN,x,7.4,z,5.5,1.6,5.5,.3)}
    // The beam between the bays, on a post at each wall.
-   box(walnut,LYING,S-7,TOP-6,0,5,7,2*S,.5);for(const s of [-1,1]){box(walnut,UPRIGHT,S-7,TOP/2-3,s*(S-5),5,TOP-6,5,.5);box(orange,PLAIN,S-7,5,s*(S-5),5.5,1.6,5.5,.3);box(cream,PLAIN,S-7,7.4,s*(S-5),5.5,1.6,5.5,.3)}
-   for(let i=0;i<7;i++)box(honey,LYING,X,TOP-2,-S+(i+.5)*2*S/7,W,4.4,3,.3)
+   box(walnut,LYING,S-7,TOP-6,Z,5,7,DEEP,.5);post(S-7,5-S);post(S-7,SOUTH-5)
+   // The header where the hall begins, across that beam. Irons hold both to the ceiling.
+   box(walnut,LYING,X,TOP-6.6,HEAD,W,7.4,4.6,.5);post(4-S,HEAD);post(EAST-4,HEAD)
+   for(const [x,s] of [[4-S,1],[EAST-4,-1]])box(walnut,UPRIGHT,x+s*6.2,TOP-14,HEAD,2.8,15,2.8,.4,0,0,-s*.8)
+   for(const x of [-S/2,0,S-7,MID-20,MID+30]){box(iron,METAL,x,TOP-5,HEAD,2.2,11.4,5.2,.3);for(const s of [-1,1])for(const y of [-9,-4])rod(steel,METAL,x,TOP+y,HEAD+s*2.7,.45,.4,PI/2)}
+   for(let i=0;i<13;i++)box(honey,LYING,X,TOP-2,-S+(i+.5)*2*S/7,W,4.4,3,.3)
    for(const [x,z] of shop){
      const y=TOP-15
      for(const s of [-1,1])rod(iron,PLAIN,x+s*8,(TOP+y)/2,z,.18,TOP-y)
      box(pine,METAL,x,y,z,23,1.4,3,.5);for(const s of [-1,1])box(pine,METAL,x,y-1.2,z+s*2.5,23,.5,4,.2,s*.55);box(0xffe2ae,LAMP,x,y-1.5,z,21,1,1.5,.4)
      lamp(x,y-4,z,0xffb868,1.15)
+   }
+   for(const [x,z] of long){
+     const y=TOP-12.5
+     for(const s of [-1,1])for(const t of [-8,8])rod(iron,PLAIN,x+s*12.5+t,(TOP+y)/2,z,.18,TOP-y)
+     box(iron,METAL,x,y+.7,z,46,.7,1.2,.2)
+     for(const s of [-1,1]){const u=x+s*12.5;box(pine,METAL,u,y,z,23,1.4,3,.5);for(const t of [-1,1])box(pine,METAL,u,y-1.2,z+t*2.5,23,.5,4,.2,t*.55);box(0xffe2ae,LAMP,u,y-1.5,z,21,1,1.5,.4)}
+     lamp(x,y-4,z,0xffb868,1.75)
    }
  })
  return finish(scene,{sun:[.3,.34,-1],windows:['z',-S],low:0xa48a84,high:0x9a9cc8})

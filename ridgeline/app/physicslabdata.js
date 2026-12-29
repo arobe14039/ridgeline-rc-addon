@@ -3,7 +3,7 @@ export default {
 "name":"Ridgeline Physics Lab",
 "version":1,
 "units":"Metres, kilograms, radians. y is up. Yaw 0 looks toward -z and grows to the left (counterclockwise from above). Angles named `degrees` are in degrees.",
-"notes":["The floor is level at y 0 over the whole hall.","mesh: closed, triangles counterclockwise seen from outside, flat faces, straight sides.","box: center and full size. cylinder: center, radius and full height along its axis; rods lie half in the floor.","bounce and friction of loose things are those of the web game; mass is on the scale of the web vehicles, whose masses are in its models.","Solids have grip 1. `grip` multiplies the tire grip of a vehicle."],
+"notes":["The floor is level at y 0 over the whole hall.","mesh: closed, triangles counterclockwise seen from outside, flat faces, straight sides.","box: center and full size. cylinder: center, radius and full height along its axis; rods lie half in the floor. sphere (loose things only): center and radius.","Solids never use pitch or roll (always 0) and at present no yaw either. If they ever do: yaw about y first, then pitch about the turned x axis, then roll about the turned z axis.","Centers of the shapes of a loose thing are measured from its start point, on the floor under it.","bounce and friction of loose things are those of the web game; mass is on the scale of the web vehicles, whose masses are in its models.","Solids have grip 1. `grip` multiplies the tire grip of a vehicle."],
 "bounds":{"min":[-62.3,0,64],"max":[230,40,192]},
 "field":{"min":[-60,131],"max":[214,191]},
 "gravity":9.81,

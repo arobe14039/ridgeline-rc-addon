@@ -13,6 +13,7 @@ import {shed,lampPools} from './shed.js'
 import {testGear} from './testgear.js'
 import {secondBay} from './bayscape.js'
 import {bay} from './bay.js'
+import {hall,gate} from './physicslab.js'
 import {physicsLab} from './physicslabscape.js'
 import {dressTrials} from './stagescape.js'
 import {byCourse} from './stages.js'
@@ -34,7 +35,7 @@ export function buildLab(){
  Object.assign(sun.shadow.camera,{left:-28,right:28,bottom:-28,top:28,near:.5,far:120})
  sun.shadow.bias=-.0003;sun.shadow.normalBias=.045;sun.shadow.radius=2
  scene.add(sun,sun.target,new T.HemisphereLight(0x99a2ee,0xc08a55,.85))
- windows(scene,{width:334,depth:170,height:26,x:82,pane:[21,29],wall:12})
+ windows(scene,{width:334,depth:290,height:26,x:82,z:60,pane:[21,29],wall:12})
  let seed=1977
  const rand=()=>(seed=seed*16807%2147483647)/2147483647
  function paint(w,h,draw){
@@ -204,17 +205,40 @@ export function buildLab(){
  const second=secondBay({scene,mat,paint,rand,add,shade,strip,arrow,tape,yellow,ply,wood,white,paints,steel,iron,kraft,lamplit}),tests=physicsLab({scene,mat,paint,rand,add,shade,strip,arrow,tape,yellow,ply,wood,white,paints,steel,iron,kraft,lamplit}),trials=dressTrials(scene,3,(x,z)=>byCourse[3].without(()=>labHeight(x,z,1,-Infinity)))
  // ---- The barrier: ribbed drain pipe, held by blocks ---------------------------------------------------
  const profile=[];for(let i=0;i<=16;i++){const u=i/16;profile.push([i%4<2?.7:.58,4*u-2])}
- const pipe=new T.InstancedMesh(new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),12).rotateZ(PI/2),mat(0xffffff,{roughness:.5}),212)
+ // South, east, north and west, in pieces of about four units. Then the partition to the Physics Lab, up to the gate and from there on.
+ const rim=[[-64,hall.z1+.7,0,bay.x1+66],[bay.x1+.7,194,PI/2,258],[bay.x1+2,-63,PI,bay.x1+66],[-63,-64,-PI/2,258],[-63,63,0,gate.x0+61.85],[gate.x1+1.15,63,0,bay.x1-gate.x1-.45]]
+   .flatMap(([x,z,a,long])=>{const n=round(long/4),s=long/n;return Array.from({length:n},(_,i)=>[x+cos(a)*(i+.5)*s,z-sin(a)*(i+.5)*s,a,s/4,i<n-1])})
+ const pipe=new T.InstancedMesh(new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),12).rotateZ(PI/2),mat(0xffffff,{roughness:.5}),rim.length)
  pipe.castShadow=pipe.receiveShadow=true
  const o=new T.Object3D(),tones=['#e8742a','#e8742a',cream,cream].map(c=>new T.Color(c))
- // South, east, north and west, in pieces of about four units.
- const rim=[[-64,63,0,74],[bay.x1+.7,64,PI/2,32],[bay.x1+2,-63,PI,74],[-63,-64,-PI/2,32]].flatMap(([x,z,a,n])=>{const s=(n===32?128:bay.x1+66)/n;return Array.from({length:n},(_,i)=>[x+cos(a)*(i+.5)*s,z-sin(a)*(i+.5)*s,a,s/4])})
- for(const [i,[x,z,a,s]] of rim.entries()){
+ for(const [i,[x,z,a,s,more]] of rim.entries()){
    o.rotation.y=a;o.position.set(x,.7,z);o.scale.set(s,1,1);o.updateMatrix()
    pipe.setMatrixAt(i,o.matrix);pipe.setColorAt(i,tones[i%4])
-   if(i%4===3){const q=abs(sin(a))>.5;add(new RoundedBoxGeometry(q?2.4:.9,1.1,q?.9:2.4,1,.15),wood,x+(q?0:2),.55,z+(q?2:0))}
+   // The partition has a road on both sides, so its blocks are no wider than the pipe.
+   if(i%4===3){const q=abs(sin(a))>.5,wide=z===63?1.38:2.4;if(more||wide>2)add(new RoundedBoxGeometry(q?2.4:.9,1.1,q?.9:wide,1,.15),wood,x+(q?0:2),.55,z+(q?2:0))}
  }
  scene.add(pipe)
+ // The gate: a stout foot at each end of the pipe, and a sign on two poles.
+ {
+   const mid=(gate.x0+gate.x1)/2,wide=gate.x1-gate.x0,rust=mat('#e8742a',{roughness:.5}),pale=mat(cream,{roughness:.6})
+   for(const x of [gate.x0-.6,gate.x1+.6]){
+     add(new RoundedBoxGeometry(1.2,1.2,1.4,2,.06),rust,x,.6,63);add(new RoundedBoxGeometry(1,.2,1.2,2,.08),pale,x,1.27,63)
+     add(new T.CylinderGeometry(.26,.26,9.5,16),steel,x,6.05,63);add(new T.CylinderGeometry(.42,.48,.3,16),iron,x,1.48,63)
+     for(const y of [8.05,10.15])add(new T.CylinderGeometry(.38,.38,.34,16),iron,x,y,63)
+     add(new T.SphereGeometry(.42,16,12),rust,x,11,63)
+   }
+   // The same block where the partition meets the pipe along the wall.
+   for(const x of [-63,bay.x1+.7]){add(new RoundedBoxGeometry(1.4,1.44,1.4,2,.06),rust,x,.72,63);add(new RoundedBoxGeometry(1.1,.14,1.1,2,.06),pale,x,1.47,63)}
+   for(const y of [8.05,10.15])add(new T.CylinderGeometry(.13,.13,wide+1.2,10).rotateZ(PI/2),steel,mid,y,63)
+   add(new RoundedBoxGeometry(wide-1.6,2.9,.44,3,.16),rust,mid,9.1,63)
+   const face=mat(0xffffff,{roughness:.6,map:paint(1024,176,(c,w,h)=>{
+     c.fillStyle='#24485a';c.fillRect(0,0,w,h);c.strokeStyle=cream;c.lineWidth=6;c.strokeRect(12,12,w-24,h-24)
+     c.fillStyle=cream;c.textAlign='center';c.textBaseline='middle';c.font='900 104px Arial, sans-serif';c.fillText('PHYSICS LAB',w/2,h/2+6,w-300)
+     // An atom on either side.
+     for(const u of [86,w-86]){c.lineWidth=6;c.strokeStyle=mustard;for(let k=0;k<3;k++){c.beginPath();c.ellipse(u,h/2,56,20,k*PI/3,0,2*PI);c.stroke()}c.fillStyle='#e8742a';c.beginPath();c.arc(u,h/2,11,0,2*PI);c.fill()}
+   })})
+   for(const s of [-1,1])add(new T.PlaneGeometry(wide-2.1,2.4),face,mid,9.1,63+s*.235,0,s<0?PI:0)
+ }
  for(const [m,parts] of batches){
    const item=new T.Mesh(mergeGeometries(parts.map(g=>{for(const name of Object.keys(g.attributes))if(!['position','normal','uv'].includes(name))g.deleteAttribute(name);return g})),m)
    item.castShadow=item.receiveShadow=m!==blob;if(m===blob)item.renderOrder=1
@@ -236,7 +260,7 @@ export function buildLab(){
    scene.add(blimp)
  }
  // Dust in the evening light.
- const dust=new T.BufferGeometry();dust.setAttribute('position',new T.Float32BufferAttribute(Array.from({length:900},()=>[(rand()-.5)*126,rand()*24,(rand()-.5)*126]).flat(),3))
+ const dust=new T.BufferGeometry();dust.setAttribute('position',new T.Float32BufferAttribute(Array.from({length:900},()=>[(rand()-.5)*126,rand()*24,(rand()-.5)*126]).concat(Array.from({length:900},()=>[hall.x0+rand()*(hall.x1-hall.x0),rand()*24,hall.z0+rand()*(hall.z1-hall.z0)])).flat(),3))
  const flecks=new T.Points(dust,mote(new T.PointsMaterial({size:.05,color:0xfff0c8,transparent:true,opacity:.5,depthWrite:false})));scene.add(flecks)
  const room=shed(scene);let time=0
  const drift=dt=>{
