@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.264.0
+
+**Nobody gets in the way of your time trial or offroad challenge.**
+
+- While you are in a time trial, ring trial or offroad challenge, other players drive straight through you, and you through them.
+- They cannot tip your seesaws, set off your lifts or loose boards, or knock cones and toys into your way. What they moved shows up once you leave the trial.
+- Nobody can tow you or lift you with the helicopter magnet during a run.
+- After you leave the trial, cars become solid again as soon as they are clear of each other.
+
 ## 1.263.0
 
 **Kitchen: drive over the flour and the pasta machine.**

@@ -41,7 +41,9 @@ function topAt(o,x,z){
 // stages[course] supplies {items, loose, height, solid} and, for the
 // kitchen bridge, {bridge, deflect}.
 export function createRescue(stages,send,nameOf){
- let live=false,links=[],requests=[],me,own,last=0,rate=0,held=0,expiry=0
+ // `heard`: the server moves the toys. `alone`: in a trial they stay where they
+ // belong for this driver, whatever others do to them.
+ let live=false,heard=false,alone=false,links=[],requests=[],me,own,last=0,rate=0,held=0,expiry=0
  let nearby=[],bridge=[0,0],bend=0,lean=0
  const sets=[]
  const prepare=s=>s?s.items.map((shape,i)=>{
@@ -75,10 +77,17 @@ export function createRescue(stages,send,nameOf){
    })
    if(list.length)posts.add(pins,rings)
  }
+ const tidy=()=>{for(const o of loose){o.mesh.position.copy(o.initial);o.mesh.quaternion.copy(o.rotation);o.vx=o.vz=o.touch=0}}
+ function seclude(on){
+   if(on===alone)return
+   alone=on;live=heard&&!on;nearby=[]
+   if(on){bend=lean=0;stage?.bridge?.(0,0);tidy()}
+   else if(live)for(const o of loose){o.mesh.position.copy(o.p);o.mesh.quaternion.copy(o.q)}
+ }
  function clear(){
-   links=[];requests=[];own=null;held=rate=0;live=false;nearby=[]
+   links=[];requests=[];own=null;held=rate=0;live=heard=false;nearby=[]
    bridge=[0,0];bend=lean=0;stage?.bridge?.(0,0)
-   for(const o of loose){o.mesh.position.copy(o.initial);o.mesh.quaternion.copy(o.rotation)}
+   tidy()
    for(const l of lines)l.visible=false
    for(const pilot of hoists.keys())drop(pilot)
    $('cableStatus').textContent=''
@@ -91,15 +100,15 @@ export function createRescue(stages,send,nameOf){
  }
  function receive(msg,id){
    me=id
-   if(msg.full&&!msg.objects.length&&live)clear()
+   if(msg.full&&!msg.objects.length&&heard)clear()
    bridge=msg.bridge
    for(const [i,...a] of msg.objects){
      const o=loose[i]
      o.p.fromArray(a);o.q.fromArray(a,3).normalize()
-     if(!live||o.p.distanceToSquared(o.mesh.position)>16){
+     if(!alone&&(!live||o.p.distanceToSquared(o.mesh.position)>16)){
        o.mesh.position.copy(o.p);o.mesh.quaternion.copy(o.q)
      }
-     live=true
+     heard=true;live=!alone
    }
    links=msg.links;requests=msg.requests
    own=links.find(l=>l[0]===me||l[1]===me)
@@ -349,9 +358,9 @@ export function createRescue(stages,send,nameOf){
    b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);held=sign}
    b.onlostpointercapture=()=>held=0
  }
- return {course,forget(index){sets[index]=undefined},clear,receive,menu,notify,release,update,draw,pull,shove,height,
+ return {course,seclude,forget(index){sets[index]=undefined},clear,receive,menu,notify,release,update,draw,pull,shove,height,
    // What loose objects can be hit by: server toys and swinging magnets.
-   get toys(){return [...live?loose.map(o=>o.solid).filter(Boolean):[],...[...hoists].map(([id,{magnet:{p}}])=>({id:'magnet'+id,shape:weight,p:p.position,q:p.quaternion}))]},
+   get toys(){return alone?[]:[...live?loose.map(o=>o.solid).filter(Boolean):[],...[...hoists].map(([id,{magnet:{p}}])=>({id:'magnet'+id,shape:weight,p:p.position,q:p.quaternion}))]},
    get hoists(){return hoists},
    magnet(){send({action:'magnet'})},reset(){send({action:'reset'})},
    get loaded(){return own?.[2]===-2&&!!own[1]},

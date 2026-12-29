@@ -460,6 +460,7 @@ In free roam, the fastest lap anyone has set on that circuit drives round as a g
 - **Retry** with B, D-pad left or the on-screen button. **Exit** to free roam with D-pad right or the on-screen X. With a controller connected, both buttons show their D-pad direction.
 - Recover keeps the lap running. Practice starts, Return to camp and attaching a cable cancel it. Changing vehicle or parts restarts the trial.
 - The clock keeps running while the game menu or map is open.
+- Other players drive straight through you, and cannot move seesaws, cones or anything else in your run. The same holds for ring trials and offroad challenges, until you exit to free roam.
 
 Your best lap in each vehicle is saved in this browser, separately for player two in split screen. If storage is full, the time is kept without its ghost. Ghosts are not stored for laps over ten minutes. A changed course layout starts a fresh record.
 

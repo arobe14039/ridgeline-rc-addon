@@ -229,7 +229,7 @@ function moveRoom(room,course){
  room.course=course
  room.revision++
  room.shared.reset()
- for(const driver of room.drivers)driver.state=null
+ for(const driver of room.drivers){driver.state=null;driver.trial=false}
  announce(room)
 }
 // The locks a connection has to respect changed: its own, or everyone's.
@@ -322,6 +322,7 @@ hub.on('connection',(s,r)=>{
        if(room.shared.action(s,packet)===true)announce(room)
        return
      }
+     if(typeof packet.trial==='boolean'){if(!room.race)room.shared.trial(s,packet.trial);return}
      if(packet.props){room.shared.settle(s,packet.props);return}
      const a=packet.state
      if(Array.isArray(a)&&(a.length===47||a.length===51||a.length===53||a.length===54)&&vehicles[a[17]]&&a.every(n=>Number.isFinite(n)&&Math.abs(n)<10000)){if(!accounts.may(s,'vehicle',a[17]))return;if(s.driving!==a[17]){s.driving=a[17];members.count('vehicle',keyOf('vehicle',a[17]))}if(s.state&&(s.state[18]!==a[17]||s.state[52]!==a[51]))room.shared.release(s);updateTruck(s,a)}
