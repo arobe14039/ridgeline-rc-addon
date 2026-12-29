@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.257.0
+
+- Kitchen Grand Prix: the rubber duck in the sink no longer swims back upside down. It also sits properly in its ring of foam.
+
 ## 1.256.1
 
 - Repairs an automatic check of the game's lobbies. Nothing changes while you play.
@@ -42,7 +46,6 @@
 - Dirt has deep ruts with thrown-up edges along the quick line, with clods and stones beside them and pebbles pressed into it. The Sandbox has wind ripples.
 - Real blades of grass on the mown lawn of the Sprinkler Turn. They bend under your tires.
 - Deeper tracks in the mud of the Veg Patch.
-
 
 ## 1.251.0
 

@@ -211,11 +211,9 @@ export const giantKinds=({mat})=>({
      ...[-1,1].flatMap(s=>[[at(new T.SphereGeometry(.24,14,10),s*.55,3.3,-1.95),white],[at(new T.SphereGeometry(.15,12,8),s*.58,3.32,-2.13),black]])
    ])
    const ring=body(o,[[at(new T.TorusGeometry(1.95,.42,12,48).rotateX(PI/2).scale(1,.62,1.15),0,.02,.1),foam]])
-   // It lies on the water as the sink slopes: nose up where it swims uphill.
-   let was=null,level=0,lean=0
-   return Object.assign(o,{go(t,side,speed,at){
-     if(was!==null&&abs(side-was)>.004){const k=clamp((at.y-level)/abs(side-was),-.5,.5);lean+=(k-lean)*.12}
-     was=side;level=at.y;o.rotation.x=Math.atan(lean);b.position.y=.14*sin(t*3.4);b.rotation.z=.1*sin(t*2.7);b.rotation.x=.05*sin(t*3.4+1);const k=1+.05*sin(t*5);ring.scale.set(k,1,k)}})
+   // raceitems.js turns `o` along its way and with the slope of the water. Never turn `o`
+   // itself in go(): that mixes with those turns, and the duck swam back upside down.
+   return Object.assign(o,{go(t){b.position.y=.1*sin(t*3.4)-.32;b.rotation.z=.1*sin(t*2.7);b.rotation.x=.05*sin(t*3.4+1);const k=1+.05*sin(t*5);ring.scale.set(k,1,k)}})
  },
  // A jelly fresh from its mould. Whoever drives into it is thrown up.
  jelly(group){
