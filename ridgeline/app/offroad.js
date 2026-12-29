@@ -83,7 +83,7 @@ const sackAt=(x,z)=>onSack(x,z)?sackField((x-sack.x+sack.w/2)*.3/sack.step,(z-sa
      const top=topAt(o,x,z)
      if(top===-Infinity)continue
      if(legs.some(p=>hypot(p.x-x,p.z-z)<.75))return true
-     for(const p of near){const t=topAt(p,x,z);if(t>-Infinity&&min(t,top)>max(under(p,t),under(o,top))-.03)return true}
+     for(const p of near){const t=topAt(p,x,z);if(t>-Infinity&&min(t,top)>max(under(p,t),under(o,top))-.3)return true}
    }
    return false
  }
@@ -129,14 +129,14 @@ export function basinAt(x,z){
 const floorOf=-basin.deep-.03
 {
  // Two chopping boards lead out again, on the right, clear of Sink or Swim.
- // Each stands on the floor and leans on the steel edge, a hand's breadth past it.
+ // Each stands on the floor and leans on the steel edge, just past it.
  const ramp=(x,z0,z1,w)=>{
-   const long=12.85,wide=7.04,edge=basin.z+sign(z1-z0)*(basin.d/2-.03),lift=.11
+   const long=12.85,wide=7.04,edge=basin.z+sign(z1-z0)*(basin.d/2-.03),lift=.1
    const at=z=>floorOf-.01+(lift-floorOf)*(z-z0)/(edge-z0)
-   place('board',x,(z0+z1)/2,{a:PI/2,s:[abs(z1-z0)/long,.2,w/wide],roll:-(lift-floorOf)/(edge-z0),y:at((z0+z1)/2)})
+   place('board',x,(z0+z1)/2,{a:PI/2,s:[abs(z1-z0)/long,.09,w/wide],roll:-(lift-floorOf)/(edge-z0),y:at((z0+z1)/2)})
  }
- ramp(4.7,-82,-69.6,4.4)
- ramp(4.7,-91.4,-102.4,4.4)
+ ramp(4.7,-82.6,-69.8,4.4)
+ ramp(4.7,-90.8,-102.2,4.4)
  // Plates stacked on each other, one that leans on a stack, cutlery laid on them
  // and tins between, clear of the trial's legs. Heights are where each touches
  // what is below it, so none passes through another: [id, x, z, size, y, tilt, roll, a].

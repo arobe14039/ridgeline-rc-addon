@@ -175,10 +175,10 @@ export function buildKitchen(){
  const papier=mat(0xfff8ee,{map:news,flatShading:true,roughness:.93})
  const hill=new T.Mesh(paper,papier);hill.castShadow=hill.receiveShadow=true;scene.add(hill)
  for(const side of [-1,1])for(let i=0;i<4;i++)box(tape,-11+side*6.96,.032,-4-4*i,1.38,.025,.55,0,0,(rand()-.5)*.36)
- // Soup cans hold up the bridge and roll about the slalom.
+ // Soup cans hold up the bridge where its slopes begin, and roll about the slalom.
  const larder=openLarder(scene,shadow),bakes=bakery({add,mat,paint,rand,box,ring,cylinder})
  cans.forEach(([x,z],i)=>{
-   const size=[1.04,(i<4?3.07:3.15)/2.91,1.04],turn=i*2.2+.4
+   const size=[1.04,(i<4?2.6:3.15)/2.91,1.04],turn=i*2.2+.4
    if(i<4){shade(x,z,3.6,3.6);larder.stand('soup',x,0,z,turn,size)}
    else{larder.carry(part(i-4),'soup',turn,size,items[i-4].y,x,z,1);endPart()}
  })

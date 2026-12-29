@@ -113,6 +113,8 @@ export function pen({x,z,a=0,y=0,floor:ground=0,w=3.4,skin,seed=1}){
  }
  const deck=(u,t,W,D,{look=skin.deck,y:Y=y,rise=0,bank=0,thick=.24,solid=false,legs=true,...rest}={})=>
    put('deck',u,t,{look,w:W,d:D,y:Y,rise,bank,thick:solid?max(thick,Y-abs(rise)/2-ground+.3):thick,solid,legs:legs&&!solid&&!EARTH[look],near:fresh,...rest})
+ // `bed`: the top of the deck a bar is nailed to, at its middle, and how that
+ // deck climbs. The bar is flat below, so that it lies on the deck and not in it.
  const pin=(t,r,Y,{look=skin.bar,length=w,u=0,...rest}={})=>put('bar',u,t,{look,r,y:Y,length,...rest})
  const api={
    get at(){return {x,z,a,y}},
@@ -142,7 +144,7 @@ export function pen({x,z,a=0,y=0,floor:ground=0,w=3.4,skin,seed=1}){
    // Logs across a deck. `h` is how far each stands proud of it.
    logs(n,{h=.4,r=h*1.3,space=2.2,skew=0,look=skin.bar,...o}={}){
      const L=(n+.5)*space;deck(0,L/2,w,L,o);fresh=false
-     for(let i=0;i<n;i++)pin((i+.75)*space,r,y+h-r,{look,length:w/cos(skew),turn:skew*(i%2?1:-1),legs:false,solid:true})
+     for(let i=0;i<n;i++)pin((i+.75)*space,r,y+h-r,{look,length:w/cos(skew),turn:skew*(i%2?1:-1),legs:false,solid:true,bed:y})
      go(L);return api
    },
    // Drums with nothing between them.
@@ -156,7 +158,7 @@ export function pen({x,z,a=0,y=0,floor:ground=0,w=3.4,skin,seed=1}){
      const L=(n+.4)*space;deck(0,L/2,w,L);fresh=false
      for(let i=0;i<n;i++){
        const u=(i%2?1:-1)*w*.27,t=(i+.7)*space
-       if(round)pin(t,h*1.25,y+h-h*1.25,{u,length:w*.46,legs:false,solid:true})
+       if(round)pin(t,h*1.25,y+h-h*1.25,{u,length:w*.46,legs:false,solid:true,bed:y})
        else deck(u,t,w*.46,d,{look,y:y+h,thick:h+.1,legs:false})
      }
      go(L);return api
@@ -280,7 +282,7 @@ export function pen({x,z,a=0,y=0,floor:ground=0,w=3.4,skin,seed=1}){
    ladder(h,L,{r=.3,proud=.17,each=1.05,look=skin.bar}={}){
      deck(0,L/2,w,L,{y:y+h/2,rise:h});fresh=false
      const n=floor((L-.3)/each)
-     for(let i=0;i<n;i++){const t=(i+.7)*each;pin(t,r,y+h*t/L+proud-r,{look,length:w+.3,legs:false,solid:true})}
+     for(let i=0;i<n;i++){const t=(i+.7)*each;pin(t,r,y+h*t/L+proud-r,{look,length:w+.3,legs:false,solid:true,bed:y+h*t/L,grade:h/L})}
      go(L,{rise:h});return api
    },
    // Boulders on a tray, or on the ground, with no flat line through them.
@@ -328,7 +330,7 @@ export function pen({x,z,a=0,y=0,floor:ground=0,w=3.4,skin,seed=1}){
    // Bars across with nothing in between.
    rungs(n,{space=.8,r=.12,look=skin.bar,flat=0}={}){
      const L=n*space
-     for(const k of [-1,1])deck(k*(w/2-.1),L/2,.2,L,{look:'bearer',y:y-.06,thick:.3})
+     for(const k of [-1,1])deck(k*(w/2-.1),L/2,.2,L,{look:'bearer',y:flat?y-.2:y-2*r,thick:.3})
      for(let i=0;i<n;i++){
        if(flat)deck(0,(i+.5)*space,w-.1,flat,{look,thick:.2,legs:false})
        else pin((i+.5)*space,r,y-r,{look,length:w,legs:false})
@@ -450,13 +452,15 @@ export function groundwork(stages){
 export const reachOf=o=>o.rail?GAUGE:o.wide<2.3?0:o.wide/2-.48
 // Half the width of a leg on each course: timber, tins and cartons, toy blocks.
 const legOf=[.2,.7,.5,.2,.2]
+// How much further down a deck is drawn than its `thick` says. Below zero: less.
+const belly={cake:.18,board:.05,emmental:.24,gouda:.22,parmesan:.17,peel:.1,plank:.05,spanner:.07,beech:.09,cracker:-.07,traybake:-.1,chopping:-.24,creeper:-.27,blade:-.09,level:.3}
 // What stands on a leg may reach this far below the height it was planned for.
 const REST=.75
 // Where decks need holding up: [x, z, foot, along, wide] and its legs, each with
 // a place across the lane and a top of its own. Drawn and solid. A leg ends under
 // the lowest thing that lies on it, and steps aside for a piece in its way.
 export function supports(pieces,course=1,taken=[]){
- const list=[],R=legOf[course]??.2,near=new Map(),covers=pieces.filter(o=>o.look!=='none'||o.rail).map(o=>({o,c:cover(o)}))
+ const list=[],R=legOf[course]??.2,near=new Map(),covers=pieces.filter(o=>o.look!=='none'||o.rail).map(o=>({o,c:cover(o.look==='chrome'?{...o,w:o.w+1.3,d:o.d+.6}:o)}))   // the toaster's front is wider than its wall
  const around=(x,z)=>{
    const key=(x/4|0)*999+(z/4|0)
    if(!near.has(key))near.set(key,covers.filter(({c})=>hypot(c.x-x,c.z-z)<c.reach+8))
@@ -471,7 +475,7 @@ export function supports(pieces,course=1,taken=[]){
      for(let i=0;i<37;i++){
        const r=[1,.8,.48][i%3]*(i<36?R:0),X=x+r*cos(i*PI/18),Z=z+r*sin(i*PI/18),t=c.top(X,Z)
        if(t===NONE)continue
-       const l=max(foot,o.type==='dome'?o.y-.1:o.type==='rock'?o.base:c.low(X,Z))-(o.type==='tip'&&o.d?o.limit*(o.rolls?o.w:0)/2:0)
+       const l=max(foot,o.type==='dome'?o.y-.1:o.type==='rock'?o.base:c.low(X,Z)-(o.legs?belly[o.look]??0:0))-(o.type==='tip'&&o.d?o.limit*(o.rolls?o.w:0)/2:0)
        if(l>=want)continue
        if(l>want-REST)top=min(top,l);else inside.push([r,l,t])
      }
@@ -490,7 +494,7 @@ export function supports(pieces,course=1,taken=[]){
    for(const us of pair[1]?[pair,[0]]:[pair])for(let k=0;k<=ceil(room/.2)&&!best;k++)for(const s of k?[-1,1]:[1]){
      const [x,z]=spot(o,side,t+s*k*.2)
      const legs=us.map(u=>{
-       const X=x+u*o.c,Z=z-u*o.s,y1=rise(X,Z,o.floor,top+(o.rise??0)*s*k*.2/(o.d||1)+.02)
+       const X=x+u*o.c,Z=z-u*o.s,y1=rise(X,Z,o.floor,top+(o.rise??0)*s*k*.2/(o.d||1)-min(0,belly[o.look]??0)+.02)
        return y1===null||taken.some(p=>hypot(p.x-X,p.z-Z)<2*R-.02)?null:{u,x:X,z:Z,y1}
      }).filter(Boolean)
      if(legs.length===us.length){best={x,z,legs};break}

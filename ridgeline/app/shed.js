@@ -183,7 +183,7 @@ export function shed(scene){
    rod(honey,UPRIGHT,-51.6,21,5,.55,36,-.08);box(orange,PLAIN,-51.6,3,7,6.4,4,2.6,.4);box(mustard,PLAIN,-51.6,1,7,6.8,2,3.2,.2)
    shelf(-68,-53.4,34);tin(-64.6,34,5,mustard);tin(-59,34,5,teal);spray(-55.1,34,5,coral)
    tires(56,0,7,5,5.4);tires(69,0,7,4,5.4);carton(69,12.4,7,10,7,8,.2)
-   shelf(52,76,34);carton(58,34,5,10,7,7,0,navy);jar(65.2,34,5,mustard,6);plant(72,34,5.4,.56)
+   shelf(52,76,34);carton(57.7,34,5,10,7,7,0,navy);jar(65.2,34,5,mustard,6);plant(72,34,5.4,.56)
    frame(0,55,.6,60,6,(x,v,w)=>{for(let i=0;i<30;i++)for(let j=0;j<3;j++)if((i+j)%2)box(iron,PLAIN,x-29+i*2,v-2+j*2,w,2,2,.1)})
  })
 

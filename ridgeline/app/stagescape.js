@@ -6,7 +6,7 @@ import {pastaLooks} from './pastalooks.js'
 import {mergeGeometries,mergeVertices} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {byCourse} from './stages.js'
-import {BANNER,HANG,ROPE,POST,swingAt,reachOf,isCarton,poleOver,spot,formAt,domeAt,bendAt} from './stagekit.js'
+import {BANNER,HANG,ROPE,POST,swingAt,reachOf,isCarton,poleOver,spot,along,formAt,domeAt,bendAt} from './stagekit.js'
 import {rockAt} from './boulders.js'
 import {photo,grain} from './surface.js'
 import {scanSet,gather} from './scans.js'
@@ -893,7 +893,18 @@ export function dressTrials(scene,course,ground,native){
    if(o.type==='rock'&&o.look==='sandstone'&&native){add(native,stoneShape(o),shift(o.x,o.base,o.z),NATIVE);continue}
    if(o.type==='rock'){const [m,colors]=stones[o.look];add(m(),stoneShape(o),shift(o.x,o.base,o.z),colors[floor(o.tone*colors.length)],.85+rand()*.25);continue}
    if(o.type==='bar'){
-     if(!o.speed){bar(o);continue}
+     if(!o.speed){
+       if(o.bed===undefined||o.look==='can'){bar(o);continue}
+       own=new Map();bar(o)
+       const parts=own;own=null
+       for(const [material,list] of parts)for(const g of list){
+         const p=g.attributes.position
+         for(let i=0;i<p.count;i++){const low=o.bed+(o.grade??0)*along(o,p.getX(i),p.getZ(i));if(p.getY(i)<low)p.setY(i,low)}
+         if(!batches.has(material))batches.set(material,[])
+         batches.get(material).push(g)
+       }
+       continue
+     }
      // One that turns, with a painted stripe that shows it.
      own=new Map();bar({...o,x:0,y:0,z:0,a:0})
      for(let i=0;i<4;i++)add(painted(),new T.BoxGeometry(o.length-.5,.02,.16).translate(0,o.r+.004,0).rotateX(i*PI/2),null,i%2?0xf6ecd8:0xf0b429)
@@ -967,8 +978,8 @@ export function dressTrials(scene,course,ground,native){
          const tall=H>poleOver,h=tall?2:H,stand=(y,x)=>at.clone().multiply(shift(u,y,0)).multiply(x??new T.Matrix4())
          thing((i+(y1*7|0))%2?'beans':'tomatoes',stand(y0+h),1.35,h,1.35,{turn:'round'})
          if(tall){
-           const L=H-h+.12,up=new T.Matrix4().makeRotationZ(PI/2)
-           const r=o.rail?.24:.3;add(oak(),pipe(r,L,28),stand(y0+h-.12+L/2,up),0xf0c88e,.9+rand()*.15)
+           const L=H-h+.02,up=new T.Matrix4().makeRotationZ(PI/2)
+           const r=o.rail?.24:.3;add(oak(),pipe(r,L,28),stand(y0+h-.02+L/2,up),0xf0c88e,.9+rand()*.15)
            // Dipped in what was left in the paint pots.
            const dip=L*(.3+rand()*.25);add(painted(),pipe(r+.012,dip,28),stand(y0+h+dip/2,up),DIPS[(o.x*3+o.z|0)&3])
            add(oak(),pipe(r+.06,.2,28),stand(y1-.16,up),0xb9854c);add(oak(),cap(r+.06,.1),stand(y1-.16,up),0xb9854c)

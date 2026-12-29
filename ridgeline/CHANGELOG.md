@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.272.0
+
+**Things in the Kitchen and the Proving Ground no longer stand inside each other**
+
+- The plates, spoons and sardine tins in the sink are real stacks now. The potatoes and onions of Spud Quarry and the fruit in the basket lie on one another instead of passing through each other.
+- The legs under every offroad trial stand beside each other and end under the board they carry, on every map.
+- Boxes, books, jars, tools and plants on the Kitchen's shelves and in the Proving Ground's garage have moved to where they fit.
+- The soup cans hold up the stick bridge from below, where its slopes begin.
+- What you can touch still has the shape you see. The trials and the race tracks drive as before.
+
 ## 1.271.0
 
 **The eight made-up vehicles look the way they did in 1.269.0, with easier names**
