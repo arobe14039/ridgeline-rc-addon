@@ -271,7 +271,9 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
  }
 
  // ---- Race items ------------------------------------------------------------------
- // Fetched when the first race starts. One-shots, and what is chasing somebody.
+ // One-shots, and what is chasing somebody. Fetched in the lobby of the first race:
+ // one that is only fetched when it should sound is silent that time.
+ const arm=()=>{for(const name of ['items','vacuum','clockwork'])ready(name)}
  let chasers=null
  function chase(vacuum,mouse){
    if(!chasers){if(!vacuum&&!mouse)return;chasers=[loop('vacuum'),loop('clockwork')]}
@@ -388,7 +390,7 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
    for(const source of running)source.stop()
    running.clear();limiter.disconnect()
  }
- return {drive,knock,visit,near,pling,tone,note,item,rush,chase,music,prime,stop,volume:v=>set(master.gain,v,.03)}
+ return {drive,knock,visit,near,pling,tone,note,arm,item,rush,chase,music,prime,stop,volume:v=>set(master.gain,v,.03)}
 }
 
 export function createSound(){
@@ -567,6 +569,8 @@ export function createSound(){
    if(mixer){mixer.visit(state.course);mixer.near(state.spots,sim.p,state.cam);mixer.drive(sim,state)}
  },knock(...args){heard(s)?.knock(...args)},pling(...args){heard(s)?.pling(...args)},tone(...args){heard(s)?.tone(...args)},
   note(...args){heard(s)?.note(...args)},item(...args){heard(s)?.item(...args)},rush(...args){heard(s)?.rush(...args)},chase(...args){heard(s)?.chase(...args)},
+  // In a race room, from the lobby on. Called every frame.
+  arm(){s.mixer?.arm()},
   // `on`: a race is running. Called every frame.
   music(on,course,last){s.mixer?.music(on&&tunes&&!s.paused?.5:0,course,last)}})
  // The second seat is a frame of its own. A tap there reaches only that window.
