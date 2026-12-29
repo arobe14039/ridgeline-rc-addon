@@ -8,6 +8,7 @@ const SECONDS=+process.env.SECS||20
  try{
    const page=await (await browser.newContext({viewport:{width:640,height:360}})).newPage(),errors=[]
    page.setDefaultTimeout(+process.env.WAIT||90000);page.on('console',m=>{if(m.type()==='error')console.error(m.text())});page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
+   const fetched=[];page.on('request',r=>fetched.push(r.url()))
    await page.addInitScript(()=>{localStorage.driverName='Eve';localStorage['ridgeline.level']='low'
      // Which race displays were drawn behind the loading screen.
      window.rehearsed=null
@@ -54,6 +55,8 @@ channel.port2.postMessage(0)`
    await page.waitForSelector('.rgo');assert.deepEqual(errors,[]);await page.click('[data-key=level0]')
    await page.click('[data-key=car7]');await page.click('#builder .bgo');await page.waitForSelector('.rbuilt');await page.click('.rgo')
    await page.waitForFunction(()=>window.state?.().live)
+   // A sound that is only fetched when it should be heard is silent that time.
+   for(const name of ['items','vacuum','clockwork'])assert.ok(fetched.some(url=>url.includes('sounds/'+name)),'the sound '+name+' is there before the race')
    await page.evaluate(()=>{window.autopilot=true});await page.waitForTimeout(SECONDS*1000)
    const {leaps,drawn,watched,n}=await page.evaluate(()=>({leaps,drawn,watched,n:state().n}))
    console.log(drawn+' frames, '+watched+' looks at '+n+' other cars, leaps: '+JSON.stringify(leaps.slice(0,8)))

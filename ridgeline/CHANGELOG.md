@@ -8,6 +8,7 @@
 - They take less memory, and also work for cars with mud or flour on them.
 - In full test races on two tracks, the slowest one percent of frames got about 40 percent shorter.
 - Stickers no longer cast a shadow of their whole sheet, clear edges included.
+- The first item box of a session now makes its sound. Item sounds were only downloaded when the first one should have played.
 
 ## 1.258.0
 
