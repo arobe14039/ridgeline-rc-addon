@@ -42,21 +42,23 @@ if(isMainThread){
  }
  console.log(total+' tests on '+ids.length+' vehicles in '+((Date.now()-began)/1000).toFixed(0)+' s')
 }else{
- const {run}=await import('./drive.mjs'),{measure}=await import('./signals.mjs'),{createField}=await import('./field.mjs')
- const {tests}=JSON.parse(fs.readFileSync(workerData.testFile)),field=await createField(),keep=args.includes('--series')
+ const {run}=await import('./drive.mjs'),{measure}=await import('./signals.mjs'),{goal}=await import('./goals.mjs'),{fieldOf,version}=await import('./field.mjs')
+ const {tests}=JSON.parse(fs.readFileSync(workerData.testFile)),keep=args.includes('--series')
  // The same test again from a start that is a little off, as no two engines and no two drivers start alike.
- const shifts=[{left:.05},{left:-.05},{turn:.01},{turn:-.01},{gas:.98}]
+ const shifts=[{left:.05},{left:-.05},{turn:.01},{turn:-.01},{gas:.98},{lift:.03},{speed:1.02}]
  parentPort.on('message',async([id,i])=>{
    const test=tests[i]
    try{
-     const first=await run(test,id,field),values=measure(first,test.measures),spread={}
+     const first=await run(test,id,fieldOf(test.station)),values=measure(first,test.measures),spread={}
      if(!workerData.quick)for(const s of shifts){
-       const again=measure(await run(test,id,field,s),test.measures)
+       if(s.lift&&!test.start?.lift||s.speed&&!test.start?.speed)continue
+       const again=measure(await run(test,id,fieldOf(test.station),s),test.measures)
        for(const k in values)if(values[k]!==null&&spread[k]!==null)spread[k]=again[k]===null?null:Math.max(spread[k]??0,Math.abs(again[k]-values[k]))
      }
      for(const k in spread)if(spread[k]!==null)spread[k]=+spread[k].toFixed(4)
-     parentPort.postMessage({id,test:test.id,result:{...!first.reached&&{reached:false},values,...!workerData.quick&&{spread}},...keep&&{series:first}})
+     const goals={};if(!workerData.quick)for(const m of test.measures)goals[m.id]=goal(test,m,values[m.id],spread[m.id])
+     parentPort.postMessage({id,test:test.id,result:{...!first.reached&&{reached:false},values,...!workerData.quick&&{spread,goal:goals}},...keep&&{series:first}})
    }catch(e){e.message=id+' '+test.id+': '+e.message;throw e}
  })
- parentPort.postMessage({meta:{layout:field.version,step:'1/180 s',rate:60}})
+ parentPort.postMessage({meta:{layout:version,step:'1/180 s',rate:60}})
 }

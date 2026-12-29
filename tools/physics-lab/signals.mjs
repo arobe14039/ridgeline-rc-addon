@@ -76,6 +76,8 @@ export function expand({columns,rows,heading,floor=0}){
 }
 // The sums. Each takes a column over a stretch of time `from`..`to` (seconds, the end of
 // the test if left out). They answer null where the thing never happened.
+// Between two rows the moment is found on the straight line that joins them.
+const crossing=(a,value,up)=>{const i=a.findIndex(x=>x*up>=value*up);return i<0?null:i?(i-1+(value-a[i-1])/(a[i]-a[i-1]))/RATE:0}
 const mean=a=>a.reduce((s,x)=>s+x,0)/a.length
 export const sums={
  mean:['mean of the column',(a)=>mean(a)],
@@ -88,8 +90,8 @@ export const sums={
  first:['first value',(a)=>a[0]],
  last:['last value',(a)=>a.at(-1)],
  // Seconds since `from`.
- rise:['seconds until `share` of the largest distance from 0 is first reached',(a,m)=>{const top=max(...a.map(abs));const i=a.findIndex(x=>abs(x)>=m.share*top);return top>1e-6&&i>=0?i/RATE:null}],
- reach:['seconds until the column is first at or past `value`',(a,m)=>{const up=(m.down?-1:1),i=a.findIndex(x=>x*up>=m.value*up);return i<0?null:i/RATE}],
+ rise:['seconds until `share` of the largest distance from 0 is first reached',(a,m)=>{const b=a.map(abs),top=max(...b);return top>1e-6?crossing(b,m.share*top,1):null}],
+ reach:['seconds until the column is first at or past `value`',(a,m)=>{return crossing(a,m.value,m.down?-1:1)}],
  calm:['seconds after which the column stays within `band` of its last value',(a,m)=>{const e=a.at(-1);let i=a.length-1;while(i>=0&&abs(a[i]-e)<=m.band)i--;return (i+1)/RATE}],
  share:['share of the time at or past `value`',(a,m)=>mean(a.map(x=>+(m.down?x<=m.value:x>=m.value)))],
  // With a second column `by`.
@@ -98,8 +100,9 @@ export const sums={
  gained:['change of the column from the first to the last row at which `by` is at or past `value`',(a,m,b)=>{const up=m.down?-1:1,on=b.map((x,i)=>x*up>=m.value*up?i:-1).filter(i=>i>=0);return on.length?a[on.at(-1)]-a[on[0]]:null}],
  // Jumps. A flight is a stretch of more than .1 s with no wheel loaded.
  flight:['change of the column over the longest flight',(a,m,b)=>{const f=longest(b);return f?a[f[1]]-a[f[0]]:0}],
- landing:['value of the column at the end of the longest flight',(a,m,b)=>{const f=longest(b);return f?a[f[1]]:null}],
+ landing:['value of the column in the last row of the longest flight, before a wheel is loaded',(a,m,b)=>{const f=longest(b);return f?a[f[1]-1]:null}],
  takeoff:['value of the column at the start of the longest flight',(a,m,b)=>{const f=longest(b);return f?a[f[0]]:null}],
+ aloft:['seconds without a loaded wheel in the 1.5 s after the longest flight. The column does not matter',(a,m,b)=>{const f=longest(b);return f?b.slice(f[1],f[1]+RATE*1.5).filter(n=>!n).length/RATE:null}],
  bounce:['largest value of the column in the 1 s after the longest flight',(a,m,b)=>{const f=longest(b);return f?max(...a.slice(f[1],f[1]+RATE+1)):null}]
 }
 export const flights=b=>{const list=[];let s=-1;for(let i=0;i<=b.length;i++){const off=i<b.length&&!b[i];if(off&&s<0)s=i;if(!off&&s>=0){if(i-s>RATE*.1&&i<b.length)list.push([max(0,s-1),i]);s=-1}}return list}
@@ -111,7 +114,7 @@ export function measure(series,measures){
    const col=m.of==='other'?far:own
    const from=m.from??0,on=col.t.map((t,i)=>t>=from-1e-6&&t<=(m.to??Infinity)+1e-6?i:-1).filter(i=>i>=0)
    const pick=k=>{if(!col[k])throw Error('no column '+k);return on.map(i=>col[k][i])}
-   const by=m.by??(['flight','landing','takeoff','bounce'].includes(m.sum)?'grounded':null)
+   const by=m.by??(['flight','landing','takeoff','bounce','aloft'].includes(m.sum)?'grounded':null)
    const v=on.length?sums[m.sum][1](pick(m.column),m,by&&pick(by)):null
    out[m.id]=v===null||!Number.isFinite(v)?null:+v.toFixed(4)
  }
