@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.256.0
+
+**Races: Medium computer drivers no longer crawl round long bends.**
+
+- On a long bend, such as the spiral of the Playroom Speedway, a driver that did not start a drift at once now thinks again. Medium had become slower than Easy there.
+
 ## 1.255.0
 
 **Toybox Grand Prix: floors with real depth.**
