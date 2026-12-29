@@ -1,9 +1,10 @@
 // Draws Backyard Supercross: the same garden, sky and light as the Backyard. The
 // road and what is solid come from gardenprix.js; everything here stands behind
 // the barrier and is only scenery. Garden things are scans (scans.js).
+import {relief as sunk,stud,swell,wrapped,lucky} from './floor.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
+import {mergeGeometries,mergeVertices} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {evening,festoon,halos} from './evening.js'
 import {grain,photo} from './surface.js'
 import {split} from './cull.js'
@@ -22,7 +23,7 @@ import {flowerpots} from './gardenpots.js'
 import {gnomeband} from './gardenband.js'
 import {splash} from './gardenpool.js'
 import {mole,tireswing,swingframe,SWING} from './gardenpests.js'
-import {layout,sections,sectionAt,stump,pool,slide,hazards,SWING_ROPE} from './gardenprix.js'
+import {layout,sections,sectionAt,stump,pool,slide,pads,hazards,SWING_ROPE} from './gardenprix.js'
 const {abs,min,max,sin,cos,hypot,PI,floor,round,sqrt,atan2,exp}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),ease=x=>clamp(x)**2*(3-2*clamp(x))
 const {path,length,bounds,near,level,beside}=layout,n=path.length
@@ -136,6 +137,11 @@ export function* gardenSteps(loose){
      for(const x of x0<60?[x0,x0+w]:x0>w-60?[x0-w,x0]:[x0])for(const y of y0>h-70?[y0-h,y0]:[y0]){c.beginPath();c.moveTo(x-thick/2,y+long);c.quadraticCurveTo(x-thick/2+lean*.3,y+long/2,x+lean,y);c.quadraticCurveTo(x+thick/2+lean*.3,y+long/2,x+thick/2,y+long);c.fill()}
    }
  })})
+ // The small shapes of the ground: pebbles and dents in the dirt, ripples in the sand.
+ {const luck=lucky(31)
+   sunk(packed,(c,s)=>{c.fillStyle='#8c8c8c';c.fillRect(0,0,s,s);swell(c,s,luck,46,.5,.05,.16)
+     for(let i=0;i<120;i++){const x=luck()*s,y=luck()*s,k=2.5+luck()**2*8;wrapped(c,s,()=>stud(c,x,y,k,.5,.8+luck()*.02))}},{deep:.16,shade:.34})
+   sunk(dune,(c,s)=>{const v=c.createImageData(s,s),q=2*PI/s;for(let y=0;y<s;y++)for(let x=0;x<s;x++){const w=sin(y*q*17+1.7*sin(x*q*2+y*q)+.9*sin(x*q*5-y*q*2)),h=150+80*w*(.65+.35*sin(x*q*3+y*q*4)),i=(y*s+x)*4;v.data[i]=v.data[i+1]=v.data[i+2]=h;v.data[i+3]=255}c.putImageData(v,0,0)},{deep:.13,shade:.26})}
  const surfaces={clay:packed,loam:packed,turf:lawnRoad,brick:mortar,sand:dune,deck:planks}
  const tones={
    clay:dirt(clay,dry,loam),loam:dirt(loam,clay,damp),
@@ -145,37 +151,88 @@ export function* gardenSteps(loose){
  const ends=sections.map((s,i)=>[s[0],sections[i+1]?.[0]??length,s[3]])
  // The pool and the slide are drawn by gardenpool.js.
  const wetFrom=pool.from-3,wetTo=slide.to,wet=d=>d>wetFrom&&d<wetTo,dryStrip=(f,...more)=>[[0,wetFrom],[wetTo,length]].forEach(([a,b])=>f(a,b,...more))
- for(const [d0,d1,kind] of ends){
+ // How the floor rises and falls below a hand's width: two ruts with thrown-up edges on
+ // the quick line, clods between them, wind ripples in the sand. Small enough that wheels
+ // may roll at the height of the road itself.
+ const kindAt=d=>sectionAt((d%length+length)%length)[3],rutted={clay:1,loam:1.15,sand:.8}
+ const relief=(p,o,d=p.distance)=>{
+   const kind=kindAt(d),k=rutted[kind];if(!k)return 0
+   // Level under the speed pads.
+   let flat=1;for(const [a,b] of pads)if(abs(a-d)<6&&abs(b-o)<5)flat=min(flat,ease(max((abs(a-d)-2.6)/2,(abs(b-o)-2.4)/1.4)))
+   const u=abs(o-quick(p)),edge=clamp((p.half-abs(o))/1.2),jump=layout.ramps.some(([a,b])=>d>a-3&&d<b+1)?0:1
+   const rut=-.17*exp(-(((u-1.25)/.46)**2))+.17*exp(-(((u-2.2)/.42)**2))+.1*exp(-((u/.5)**2))
+   const clods=.055*sin(d*1.5+2*sin(o*.8))*sin(o*1.7+sin(d*.7))*clamp((u-2.4)/1.5)+.09*exp(-(((u-4.6-.8*sin(d*.05))/.5)**2))*(.6+.4*sin(d*.31))-.07*exp(-(((u-5.6-.8*sin(d*.05))/.5)**2))*(.6+.4*sin(d*.31))
+   const wind=kind==='sand'?.13*sin(d*2.05+1.7*sin(o*.42)+.8*sin(o*.9+d*.1))*clamp((u-2.3)/1.4):0
+   return flat*edge*jump*(k*rut+clods+wind)
+ }
+ // Hollows hold damp soil, edges dry out: the light alone would not tell from far away.
+ const deep=(p,o,c)=>{const h=relief(p,o);return c.multiplyScalar(1+(h<0?2.6:1.5)*h)}
+ // Columns of the floor run along the ruts, close together there, or diagonal ones would look torn.
+ const along=(p,t)=>{const e=p.half+.1,q=quick(p),a=q-3.2,b=q+3.2;return t<.25?-e+(a+e)*t*4:t>.75?b+(e-b)*(t-.75)*4:a+(b-a)*(t-.25)*2}
+ // In stretches that are each one thing to draw: too small to be cut up any further.
+ const stretches=(d0,d1,long)=>{const unit=2*length/n,k=max(1,Math.ceil((d1-d0)/long)),cuts=Array.from({length:k+1},(_,i)=>i===0?d0:i===k?d1:round((d0+(d1-d0)*i/k)/unit)*unit+1e-6);return cuts.slice(1).map((d,i)=>[cuts[i],d])}
+ for(const [from,to,kind] of ends)for(const [d0,d1] of rutted[kind]?stretches(from,to,kind==='sand'?29:56):[[from,to]]){
    if(kind==='pool'||kind==='slide')continue
    const uv={deck:(o,d)=>[d/2.7/8,o/26+.5],turf:(o,d)=>[o/14,d/14],clay:(o,d)=>[o/15,d/15],loam:(o,d)=>[o/15,d/15],sand:(o,d)=>[o/13,d/13]}[kind]??((o,d)=>[o,d])
-   show(strip(d0,d1,tones[kind]?22:12,(p,t)=>{const o=(t*2-1)*(p.half+.1);return [o,road(p,o,kind==='brick'?-.02:.016)]},uv,{tone:tones[kind]??(kind==='deck'?(p,o,d)=>tone.setScalar(.72+.36*((floor(d/2.7)*.618)%1)):kind==='sand'?(p,o,d)=>{const x=p.x-p.dz*o,z=p.z+p.dx*o;return tone.setRGB(1,.98,.93).multiplyScalar(.86+.2*wave(x*2.1,z*1.7)+.13*sin(d*1.7+1.6*sin(o*.4)+.8*sin(o*.9+d*.1))-.2*exp(-(((o-quick(p))/3)**2)))}:null)}),surfaces[kind])
+   show(strip(d0,d1,rutted[kind]?76:tones[kind]?22:12,(p,t)=>{const o=rutted[kind]?along(p,t):(t*2-1)*(p.half+.1);return [o,road(p,o,kind==='brick'?-.13:kind==='deck'?-.34:.016+relief(p,o))]},uv,{tone:rutted[kind]&&tones[kind]?(p,o,d)=>deep(p,o,tones[kind](p,o,d)):tones[kind]??(kind==='deck'?(p,o,d)=>tone.setScalar(.09):kind==='sand'?(p,o,d)=>{const x=p.x-p.dz*o,z=p.z+p.dx*o;return deep(p,o,tone.setRGB(1,.98,.93)).multiplyScalar(.86+.2*wave(x*2.1,z*1.7)+.13*sin(d*1.7+1.6*sin(o*.4)+.8*sin(o*.9+d*.1))-.2*exp(-(((o-quick(p))/3)**2)))}:null),step:rutted[kind]&&kind!=='sand'?2:1}),surfaces[kind],{cut:!rutted[kind]})
  }
- // Bricks laid by hand in courses across the road, each a photographed one.
+ // Stones and clods that wheels have thrown aside: half in the ground, none on the quick line.
  {
-   const [d0,d1]=ends.find(e=>e[2]==='brick'),W=2.62,L=5.25,rows=round((d1-d0)/W),pos=[],uv=[],col=[],tints=[C(0xa85a3c),C(0x8f4a34),C(0xb56a45),C(0x7d4236),C(0xa86444)]
-   for(let r=0;r<rows;r++){
-     const from=d0+(r+.035)*(d1-d0)/rows,to=d0+(r+.965)*(d1-d0)/rows,half=beside(from).p.half+.05
-     for(let u=-half-(r%2?L/2:0);u<half;u+=L){
-       const a=max(-half,u+.09),b=min(half,u+L-.09);if(b-a<.4)continue
-       const lift=.045+rand()*.02,t=tints[floor(rand()*5)].clone().multiplyScalar(.94+rand()*.12),flip=rand()<.5,v0=0
-       for(let k=0;k<4;k++){
-         const o0=a+(b-a)*k/4,o1=a+(b-a)*(k+1)/4,at=(d,o)=>{const q=beside(d,o);return [q.x+q.dx*(d-q.p.distance),level(q.p,o,d-q.p.distance,true)+lift,q.z+q.dz*(d-q.p.distance)]}
-         const c=[at(from,o0),at(from,o1),at(to,o1),at(to,o0)],U=o=>{const f=(o-u)/L;return flip?1-f:f},V=[v0,v0,1,1],Q=[U(o0),U(o1),U(o1),U(o0)]
-         for(const i of [0,1,2,0,2,3]){pos.push(...c[i]);uv.push(V[i],Q[i]);col.push(t.r,t.g,t.b)}
-       }
+   const stone=new T.IcosahedronGeometry(1,1),P=stone.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),k=1+.13*sin(x*3+y*2)+.1*sin(z*4+x);P.setXYZ(i,x*k*1.2,y*k*.62,z*k)}
+   const round_=mergeVertices(stone.deleteAttribute('uv').deleteAttribute('normal'));round_.computeVertexNormals()
+   const list=[],shades=[],o=new T.Object3D(),pale=[C(0xcbb596),C(0xa9947c),C(0xd8c6a6)],soil={clay:[C(0xa56c42),C(0x8a5633)],loam:[C(0x5d3d28),C(0x744c31)],sand:[C(0xd6b27a),C(0xb99160)]}
+   for(const [d0,d1,kind] of ends)if(rutted[kind])for(let d=d0+3;d<d1-3;d+=1.9){
+     if(layout.ramps.some(([a,b])=>d>a-3&&d<b+3))continue
+     const {p}=beside(d),s=rand()<.5?-1:1,near_=rand()<.45,at=near_?quick(p)+s*(2.25+rand()*.5):s*(p.half-.9-rand()**2*4)
+     for(let i=0,k=near_?2:1+floor(rand()*4);i<k;i++){
+       const off=at+(rand()-.5)*1.5,D=d+(rand()-.5)*1.6,u=abs(off-quick(p));if(abs(off)>p.half-.5||u<2||pads.some(([a,b])=>abs(a-D)<3.6&&abs(b-off)<3.2)||off<p.lo||off>p.hi)continue
+       const q=beside(D,off),r=(near_?.1:.12)+rand()**2*(near_?.13:.24);o.position.set(q.x,road(q.p,off,relief(q.p,off)+r*.12),q.z);o.rotation.set((rand()-.5)*.5,rand()*7,(rand()-.5)*.5);o.scale.setScalar(r);o.updateMatrix();list.push(o.matrix.clone())
+       const set=near_||rand()<.3?soil[kind]:pale;shades.push(set[floor(rand()*set.length)].clone().multiplyScalar(.85+rand()*.3))
      }
    }
-   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeVertexNormals()
-   show(g,brick)
+   many(round_,mat(0xffffff,{roughness:.9}),list,{colors:shades,cast:false,cell:120})
  }
- // Gaps between the boards of the decking, and two screws in each.
+ // Bricks and boards are real pieces with rounded edges, laid one by one with a gap between.
+ const laid=()=>{
+   const pos=[],uv=[],col=[],idx=[]
+   // From distance d0 to d1 and from a to b across the road, `lift` above it. `sag` takes
+   // one corner down, `at(o, t)` gives the place in the picture.
+   const slab=(d0,d1,a,b,lift,tint,at,{edge=.16,drop=.24,sag=0,cols=4}={})=>{
+     const ds=[[d0,-drop],[d0,-edge*.62],[d0+edge*.36,-edge*.16],[d0+edge,0],[d1-edge,0],[d1-edge*.36,-edge*.16],[d1,-edge*.62],[d1,-drop]]
+     const os=[[a,-drop],[a,-edge*.62],[a+edge*.36,-edge*.16],[a+edge,0]];for(let k=1;k<cols;k++)os.push([a+edge+(b-a-2*edge)*k/cols,0]);os.push([b-edge,0],[b-edge*.36,-edge*.16],[b,-edge*.62],[b,-drop])
+     const first=pos.length/3,W=os.length
+     for(const [d,h] of ds){const m=beside(d).p,step=d-m.distance;for(const [o,k] of os){
+       pos.push(m.x-m.dz*o+m.dx*step,level(m,o,step,true)+lift+min(h,k)+sag*((o-a)/(b-a)-.5),m.z+m.dx*o+m.dz*step)
+       uv.push(...at(o,(d-d0)/(d1-d0)));const dark=min(h,k)<-edge*.7?.45:min(h,k)<-edge*.5?.8:min(h,k)<0?1.12:1;col.push(tint.r*dark,tint.g*dark,tint.b*dark)
+     }}
+     for(let i=0;i+1<ds.length;i++)for(let k=0;k+1<W;k++){const q=first+i*W+k;idx.push(q,q+1,q+W+1,q,q+W+1,q+W)}
+   }
+   return {slab,build(){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();return g}}
+ }
  {
-   const gap=mat(0xffffff,{transparent:true,depthWrite:false,roughness:1,polygonOffset:true,polygonOffsetFactor:-1,map:paint(1024,128,(c,w,h)=>{
-     c.clearRect(0,0,w,h)
-     const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#1a0d05e8');g.addColorStop(.05,'#1a0d05e0');g.addColorStop(.075,'#2a160860');g.addColorStop(.16,'#2a160800');g.addColorStop(.86,'#2a160800');g.addColorStop(1,'#2a160850');c.fillStyle=g;c.fillRect(0,0,w,h)
-     for(let k=0;k<6;k++)for(const y of [36,98]){const x=(k+.5)*w/6;c.fillStyle='#24140acc';c.beginPath();c.arc(x,y,5,0,7);c.fill();c.fillStyle='#b9bcc0aa';c.beginPath();c.arc(x-.6,y-.6,3.4,0,7);c.fill()}
-   })})
-   show(strip(deckFrom,deckTo,8,(p,t)=>{const o=(t*2-1)*p.half;return [o,road(p,o,.026)]},(o,d)=>[o/24+.5,d/2.7]),gap,{order:1})
+   const [d0,d1]=ends.find(e=>e[2]==='brick'),W=2.62,L=5.25,rows=round((d1-d0)/W),tints=[C(0xa85a3c),C(0x8f4a34),C(0xb56a45),C(0x7d4236),C(0xa86444)],half_=[laid(),laid(),laid(),laid()]
+   for(let r=0;r<rows;r++){
+     const {slab}=half_[floor(r/rows*4)]
+     const from=d0+(r+.045)*(d1-d0)/rows,to=d0+(r+.955)*(d1-d0)/rows,half=beside(from).p.half+.05
+     for(let u=-half-(r%2?L/2:0);u<half;u+=L){
+       const a=max(-half,u+.11),b=min(half,u+L-.11);if(b-a<.7)continue
+       const flip=rand()<.5
+       slab(from,to,a,b,.03+rand()*.075,tints[floor(rand()*5)].clone().multiplyScalar(.9+rand()*.2),(o,t)=>{const f=(o-u)/L;return [t,flip?1-f:f]},{edge:.2,drop:.26,sag:(rand()-.5)*.06})
+     }
+   }
+   for(const {build} of half_)show(build(),brick,{cut:false})
+ }
+ // The decking: a board every 2.7, no two quite level, and screws that hold them.
+ {
+   const parts=[laid(),laid()],screws=[],o=new T.Object3D()
+   for(let k=0,d=deckFrom+.02;d+2.6<deckTo;d+=2.7,k++){
+     const {slab}=parts[d<(deckFrom+deckTo)/2?0:1],lift=.012+.05*((k*.618)%1),half=beside(d+1.3).p.half+.1
+     slab(d+.07,d+2.61,-half,half,lift,C().setScalar(.74+.36*((k*.618)%1)),(o,t)=>[(k+.03+t*.94)/8,o/26+.5+k*.37],{edge:.15,drop:.36,sag:.05*sin(k*2.3),cols:8})
+     for(const [t,far] of [[.55,0],[2.1,0]])for(const s of [-2,-1,0,1,2]){const v=beside(d+t,s*(half-.7)/2);o.position.set(v.x+v.dx*(d+t-v.p.distance),level(v.p,s*(half-.7)/2,0,true)+lift+.05*sin(k*2.3)*s/4+.012,v.z+v.dz*(d+t-v.p.distance));o.rotation.set(0,k+s,0);o.updateMatrix();screws.push(o.matrix.clone())}
+   }
+   for(const {build} of parts)show(build(),planks,{cut:false})
+   const head=paint(64,64,(c,w)=>{c.fillStyle='#8d9196';c.fillRect(0,0,w,w);c.fillStyle='#c9ccd0';c.beginPath();c.arc(32,28,24,0,7);c.fill();c.fillStyle='#3a3230';c.fillRect(12,28,40,8);c.fillRect(28,12,8,40)})
+   many(new T.CircleGeometry(.11,14).rotateX(-PI/2),mat(0xffffff,{map:head,roughness:.45,metalness:.3}),screws,{cast:false,cell:160})
  }
  yield
  // Ruts of a hundred races on the quick line.
@@ -191,7 +248,7 @@ export function* gardenSteps(loose){
      }
    })
    const worn=mat(0xffffff,{map:ruts,transparent:true,opacity:.8,depthWrite:false,roughness:.9,polygonOffset:true,polygonOffsetFactor:-1})
-   dryStrip((a,b)=>show(strip(a,b,6,(p,t)=>{const o=quick(p)+(t*2-1)*3.2;return [o,road(p,o,p.distance>315&&p.distance<406?.075:.034)]},(o,d,t)=>[t,d/26]),worn,{order:1}))
+   dryStrip((x,y)=>{for(const [a,b] of stretches(x,y,110))show(strip(a,b,38,(p,t)=>{const o=quick(p)+(t*2-1)*3.2;return [o,road(p,o,p.distance>315&&p.distance<406?.125:p.distance>deckFrom&&p.distance<deckTo?.075:.05+relief(p,o))]},(o,d,t)=>[t,d/26],{step:2}),worn,{order:1,cut:false})})
  }
  // Chalk from the line marker along both edges, thin where wheels cross it.
  {
@@ -199,7 +256,7 @@ export function* gardenSteps(loose){
      c.clearRect(0,0,w,h)
      for(let i=0;i<9000;i++){const x=w/2+(rand()+rand()+rand()-1.5)*w*.52,y=rand()*h;c.fillStyle='rgba(248,244,232,'+(.25+rand()*.6)*(.55+.45*sin(y/h*2*PI*3+1))+')';c.beginPath();c.arc(x,y,1+rand()*3.4,0,7);c.fill()}
    }),chalk=mat(0xffffff,{map:powder,transparent:true,depthWrite:false,roughness:1,polygonOffset:true,polygonOffsetFactor:-1})
-   for(const s of [-1,1])dryStrip((a,b)=>show(strip(a,b,2,(p,t)=>{const o=s*(p.half-.35)+(t-.5)*.8;return [o,road(p,o,p.distance>315&&p.distance<406?.08:.036)]},(o,d,t)=>[t,d/9]),chalk,{order:1}))
+   for(const s of [-1,1])dryStrip((a,b)=>show(strip(a,b,2,(p,t)=>{const o=s*(p.half-.35)+(t-.5)*.8;return [o,road(p,o,p.distance>315&&p.distance<406?.13:p.distance>deckFrom&&p.distance<deckTo?.08:.036+relief(p,o))]},(o,d,t)=>[t,d/9]),chalk,{order:1}))
    kit.grid({chalk:mat(0xf4f1e6,{roughness:1,transparent:true,opacity:.8})})
  }
  // Verge: rough grass over earth, from the edge of the road to the barrier.
@@ -469,6 +526,15 @@ export function* gardenSteps(loose){
      const wall=s>0?p.right:p.left
      if(!wet(d)&&!layout.open(p,s))for(let o=p.half+.35;o<wall-.1;o+=.62){const q=beside(d+rand()*.5,s*(o+rand()*.4));sow(q.x,road(p,s*o,.04),q.z,.62+rand()*.5,1.3)}
      for(let o=wall+1.5;o<wall+11;o+=.8+(o-wall)*.11){const q=beside(d+rand()*.6,s*(o+rand()*.7));if(free(q.x,q.z)>-.8)sow(q.x,terrain(q.x,q.z),q.z,.6+rand()*.7,1.5)}
+   }
+   // The mown lawn of the Sprinkler Turn: real blades, stripe by stripe, but none on the worn line.
+   {
+     const [d0,d1]=ends.find(e=>e[2]==='turf')
+     for(let d=d0+.8;d<d1-.8;d+=.74)for(let o=-10.6;o<=10.6;o+=.74){
+       const q=beside(d+rand()*.6,o+rand()*.6-.3),{p}=q,off=(q.z-p.z)*p.dx-(q.x-p.x)*p.dz,far=abs(off-quick(p))
+       if(abs(off)>p.half-.5||far<1.5+rand()*1.6||pads.some(([a,b])=>abs(a-d)<3.2&&abs(b-off)<2.9))continue
+       sow(q.x,road(p,off,.02),q.z,(floor(d/4.6)%2?.3:.42)*(.8+rand()*.4),1.9,1)
+     }
    }
    yield
    for(const list of cells.values()){

@@ -138,7 +138,7 @@ export function setTable({scene,mat,paint,rand,add,shade,lamplit,clay}){
    const face=side=>{const g=new T.PlaneGeometry(2*half,3.6,28,6),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,.025+side*.2*cos(p.getY(i)/3.6*PI)**2*sin((p.getX(i)*side+half)*1.1));g.computeVertexNormals();return side>0?g:g.rotateY(PI)}
    for(const s of [1,-1]){const o=new T.Mesh(face(s),signs);o.castShadow=s>0;o.receiveShadow=true;pennon.add(o)}
    pennon.position.set(gantry.x,8.3,gantry.z);scene.add(pennon)
-   const b=bench();for(const y of [10.05,6.55])b.tube(ink.reed,[[gantry.x-gantry.out,y+.12,gantry.z],[gantry.x-half*.5,y,gantry.z],[gantry.x+half*.5,y,gantry.z],[gantry.x+gantry.out,y+.12,gantry.z]],.13,{gloss:.1,n:10});add(slim(b.finish({deep:0,weld:false})),clay,0,0,0)
+   const b=bench();for(const y of [10.24,6.36])b.tube(ink.reed,[[gantry.x-gantry.out,y,gantry.z],[gantry.x-half*.5,y,gantry.z],[gantry.x+half*.5,y,gantry.z],[gantry.x+gantry.out,y,gantry.z]],.13,{gloss:.1,n:10});add(slim(b.finish({deep:0,weld:false})),clay,0,0,0)
  }
 
  // ---- Under the road: rolling pins and lasagne --------------------------------------------

@@ -11,11 +11,14 @@ import {noise,rich,density} from './weather.js'
 import {coat,muck,muckAt,pickUp} from './muck.js'
 import {picture as load} from './pictures.js'
 import {evening,festoon,halos} from './evening.js'
+import {airClock} from './clutter.js'
 import {grain,photo,SOFT} from './surface.js'
 import {plant} from './garden.js'
 import {whenScanned,stand} from './scans.js'
 import {dressTrials} from './stagescape.js'
 import {byCourse} from './stages.js'
+import {allotment,layPlot,plotGrid} from './allotmentscape.js'
+import {plot as land} from './allotment.js'
 const {sin,cos,PI,abs,max,min,hypot,sqrt,round,exp}=Math,whole=Math.floor
 const clock={value:0},press={value:new T.Vector3(0,-99,0)}
 
@@ -41,7 +44,7 @@ export function* backyardSteps(props){
 
  // ---- Ground ------------------------------------------------------------------
  const n=yardCells+1,terrain=new T.PlaneGeometry(yardExtent*2,yardExtent*2,yardCells,yardCells).rotateX(-PI/2)
- const {height}=yield* yardSteps(terrain.attributes.position.array)
+ const behind=plotGrid(),{height}=yield* yardSteps(terrain.attributes.position.array,behind.attributes.position.array)
  const colors=new Float32Array(n*n*3),shade=new T.Color()
  const turf=new T.Color(0x5f8a24),turf2=new T.Color(0x3a6a20),dirt=new T.Color(0x7c5433),dry=new T.Color(0xab8350),damp=new T.Color(0x4a2714),gravel=new T.Color(0x9a8a80),mud=new T.Color(0x23130a)
  const pos=terrain.attributes.position.array
@@ -87,6 +90,7 @@ export function* backyardSteps(props){
    const part=new T.Mesh(tile,earth);coarseShadow(part)
    part.receiveShadow=part.castShadow=true;scene.add(part)
  }
+ yield* layPlot({scene,ground:behind,material:earth,colors:{turf,turf2,dirt,dry,damp}})
 
  // ---- Batches ---------------------------------------------------------------------
  // Static shapes merge per material and quarter of the yard.
@@ -412,6 +416,7 @@ export function* backyardSteps(props){
  yield
 
  // ---- Everything a garden collects -----------------------------------------------------
+ const vegetables=yield* allotment({T,scene,mat,paint,wooden,saw,grain,photo,picture:image,RoundedBoxGeometry,clock,relief,water})
  const garden=plant({T,scene,put,add,box,cylinder,ball,tube,turn,mat,grain,paint,bumps,rand,piece,wooden,saw,barkPhoto,rockPhoto,photo,image,looks,rubber,screw,hose,RoundedBoxGeometry,mergeGeometries,clock,specs:props})
  const flame=new T.MeshBasicMaterial({color:new T.Color(0xffb648).multiplyScalar(4)})
  // String lights along the fence and under the eaves, and a glow in every lantern.
@@ -460,13 +465,13 @@ export function* backyardSteps(props){
  }
  lawn.customProgramCacheKey=()=>'lawn'
  const SIZE=16,plots=[],object=new T.Object3D(),greens=[0x5f8a28,0x4c7424,0x769432,0x426a22].map(c=>new T.Color(c))
- for(let X=-96;X<96;X+=SIZE)for(let Z=-96;Z<96;Z+=SIZE){
+ for(const X of [...Array.from({length:12},(_,i)=>i*SIZE-96),...Array.from({length:8},(_,i)=>i*SIZE+land.x0)])for(let Z=-96;Z<96;Z+=SIZE){
    yield
    const list=[]
    for(let u=0;u<SIZE;u+=.62)for(let v=0;v<SIZE;v+=.62){
      const x=X+u+rand()*.6,z=Z+v+rand()*.6,bare=soil(x,z)
      if(bare>.12+rand()*.6||hypot(x,z)<14.2||hypot(x-pool.x,z-pool.z)<15||max(abs(x-patio.x)-patio.w/2,abs(z-patio.z)-patio.d/2)<.3||offYard(x,z,1)||stackAt(x,z)>relief(x,z))continue
-     const rough=max(0,min(1,(max(abs(x),abs(z))-84)/10)),size=(.42+rand()*.4)*(1+rough*.9)*(bare>.05?.7:1)
+     const rough=max(0,min(1,(max(x>fence?max(x-land.x1,land.x0-x)+fence:abs(x),abs(z))-84)/10)),size=(.42+rand()*.4)*(1+rough*.9)*(bare>.05?.7:1)
      object.position.set(x,relief(x,z)-.03,z);object.scale.set(size*1.25,size,size*1.25);object.rotation.y=rand()*7
      object.updateMatrix();list.push([object.matrix.clone(),(k=>k?warm(greens[whole(rand()*4)].clone(),k):greens[whole(rand()*4)])(lit(x,z))])
    }
@@ -587,7 +592,7 @@ export function* backyardSteps(props){
  let time=0
  // Loose things float on mud and water, and roll under the planks.
  const floor=(x,z)=>max(height(x,z,1,-Infinity),liquidAt(x,z))
- return {scene,height,solid:height,floor,items:[],loose:[],props:garden.props,train:garden.train,play:garden.play,spots:yardSounds,stir,
+ return {scene,height,solid:height,floor,items:[],loose:[],props:garden.props,train:[...garden.train,...vegetables.solid],play:garden.play,spots:yardSounds,stir,
    update(dt,x=0,z=0,y=0){
      time+=dt;clock.value=time;trialScene.update()
      if(hypot(x-bog.x,z-bog.z)<70)bubble(time)
@@ -600,6 +605,6 @@ export function* backyardSteps(props){
        const {center,radius}=plot.boundingSphere,d=hypot(center.x-x,center.z-z)-radius
        plot.visible=d<range;plot.count=whole(plot.userData.full*share*(d>range*.45?.55:1))
      }
-     garden.update(dt,time,x,z)
+     garden.update(dt,time,x,z);vegetables.update(dt,time,airClock(),x,y,z)
    }}
 }
