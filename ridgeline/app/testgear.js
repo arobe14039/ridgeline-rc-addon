@@ -160,6 +160,11 @@ export function testGear({scene,mat,paint,rand,add,shade,strip,arrow,tape,yellow
    },
    pot:({tint})=>[part(turned([[0,0],[.76,0],[.8,.05],[.8,.16],[.77,.2],[.77,1.12],[.8,1.16],[.8,1.3]]),steel),part(turned([[.785,.28],[.785,1.02]]),lids[tint]),part(turned([[.8,1.3],[.74,1.38],[.68,1.36],[.62,1.3],[0,1.3]]),lids[tint]),part(new RoundedBoxGeometry(.7,.42,.04,1,.015).translate(0,.66,.785),white)],
    foam:({tint})=>[part(new RoundedBoxGeometry(2.1,2.1,2.1,3,.22),foam[tint])],
+   // The Physics Lab's, sizes from data/physics-lab.json.
+   'lab-box':()=>[part(new RoundedBoxGeometry(1,1,1,3,.05).translate(0,.5,0),kraft)],
+   'lab-ball':()=>[part(new T.SphereGeometry(.5,28,18),paints[1]),part(new T.TorusGeometry(.501,.03,6,40),white)],
+   'lab-cone':()=>drawn(trafficCone),
+   'lab-block':()=>[part(new RoundedBoxGeometry(1.6,1,1,3,.06).translate(0,.5,0),iron)],
    ball:({tint})=>[part(new T.SphereGeometry(1,28,18),[paints[1],paints[0],paints[2]][tint]),part(new T.TorusGeometry(1.002,.05,6,40).rotateX(tint),white)]
  }
  const props=drawDebris(scene,debris[3],spec=>models[spec.kind](spec))

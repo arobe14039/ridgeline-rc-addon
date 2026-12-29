@@ -10,6 +10,7 @@ import {landmarks} from './landmarkscape.js'
 import {springGap} from './landmarks.js'
 import {stations,labHeight,labSlabs,labRegion,labChart,offLab,Recorder} from './lab.js'
 import {bay} from './bay.js'
+import {labTests,hallPlaces,hall as testHall} from './physicslab.js'
 import {buildLab} from './labscape.js'
 import {blocked,createCrane,createChase,createNudge} from './camera.js'
 const recorder=new Recorder()
@@ -485,10 +486,10 @@ function loadCourse(index){
  rescue.course(scene,index,course?stages[course].solid:rockHeight)
  if(runways[index].length)fields[index]??=buildAirfield(scene,index,course?stages[course].height:rockHeight)
  loadProps(index)
- places=[rockPlaces,tablePlaces,playPlaces,stations,yardPlaces][course]??raceCourses[course].places
+ places=[rockPlaces,tablePlaces,playPlaces,[...stations,...hallPlaces],yardPlaces][course]??raceCourses[course].places
  // The middle of the course, for the ones that are not built round 0, 0.
  mapX=[(basin.x1-rockExtent)/2,(dinnerTable.x1-60)/2,playMiddle,(bay.x1-64)/2,(plot.x1-fence)/2][index]??raceCourses[index].layout.chart.x??0
- mapZ=index>4?raceCourses[index].layout.chart.z:index===1?tableCenter:index?0:(south-rockExtent)/2
+ mapZ=index>4?raceCourses[index].layout.chart.z:index===1?tableCenter:index===3?(testHall.z1-64)/2:index?0:(south-rockExtent)/2
  extent=[(basin.x1+rockExtent)/2,max(tableDepth,dinnerTable.x1+60)/2+4,playReach+3,(bay.x1+66)/2,(plot.x1+fence)/2+4][course]??raceCourses[course].layout.chart.extent
  unit=extent/360
  document.title='Ridgeline RC • '+courses[course]
@@ -1387,7 +1388,7 @@ function tip(){
  if(selection===KDX)return 'Steer and the bike leans in. Tap the brake as you steer to slide the rear wheel. Pull back with the throttle on for a wheelie: '+(activePad!==null?'left stick down.':document.body.classList.contains('touch')?'slide down on the left side.':'hold the Down arrow with W.')+' In the air, tilt it to match the landing. After a fall, the throttle picks it up.'
  if(ways[selection])return ways[selection]()
  if(course===4)return sporty()?'The Backyard Scramble suits the '+(selection===MIDGET?'Midget':selection===SUBARU?'Subaru':'Apex')+'. Ease off for the rollers and use the berms.':'Keep your momentum up in the Hog Wallow. For the hill, rocks and planks, shift to 4L. The paddling pool washes off the mud. Through the gap in the east fence lie the vegetable garden, the Harvest Run and two more trials.'
- if(course===3)return 'Pick a start for each handling test, or drive east under the camper van for the Garage Circuit and two offroad trials. Performance in Settings exports the last 90 seconds of wheel data.'
+ if(course===3)return 'Pick a start for each handling test, or drive east under the camper van for the Garage Circuit and two offroad trials. South through the gateway lies the Physics Lab, with a lane for every part of the handling. Performance in Settings exports the last 90 seconds of wheel data.'
  if(sporty())return course===1?'Follow the cream arrows. Ease off over the jumps, and tap the brake as you turn in to drift.':'Hold the throttle, steer in and tap the brake to slide. Ease the steering back to straighten out.'
  if(course===2)return 'Launch from the bed down the Mega Drop, hold the throttle through the loop and line up early for the Gap Jump.'
  return course===1?'Take 4L up the Flour Alps or over Pantry Pass. Past them lie the Spud Quarry, the sink, the hob and the Chopping Block. The Kitchen Cup circuit is south, in 4H. On the dinner table to the east waits the Pizza Run, with two more trials north of it.':'Use 4L for rock climbs and 4H for open ground. In 4H, tap the brake as you turn to drift. The rally track is south, through the pass behind Dry Lake.'
@@ -1510,6 +1511,8 @@ function drivePane(pane){
  if(selection===HELI)rescue.menu(things,sim,states,course)
  const starts=startPoints()
  if(starts.length)section(things,'Go to a start point',starts)
+ // One start for every test of the Physics Lab.
+ if(course===3&&!winged()&&!trials.active)section(things,'Physics Lab',labTests.filter(s=>s.id!=='runway').map(({name,start:{x,z,yaw}})=>button(name,act(()=>{const start=freeSpot({x,z,a:yaw});teleport(start);safe.push(start)}))),'rows').id='physicsLab'
 }
 function vehiclePane(pane){
  const [mine,all]=columns(pane),[name,,about]=fleetNotes[selection],own=document.createElement('div'),words=document.createElement('div'),title=document.createElement('strong'),line=document.createElement('p'),tools=document.createElement('div')

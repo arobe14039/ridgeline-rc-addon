@@ -11,6 +11,14 @@ export const layout=data
 export const hall={x0:data.bounds.min[0],x1:data.bounds.max[0],z0:data.bounds.min[2],z1:data.bounds.max[2]}
 export const gate={x0:-22,x1:-6}
 export const labTests=data.stations
+// Where somebody could fly over the barrier, a net hangs behind it: a line from one
+// end to the other, just outside the hall.
+export const NET=15
+export const hallNets=[[hall.x0-.5,64,hall.x0-.5,107],[hall.x1+.5,64,hall.x1+.5,132],[213,hall.z1+.5,hall.x1+.5,hall.z1+.5]]
+export const byNet=(x,z)=>z>hall.z0&&(x<hall.x0+7&&z<107||x>hall.x1-8&&z<132||z>hall.z1-10&&x>213)
+// Names on the map, each in the middle of its stations: [name, x, z, what it is].
+export const hallPlaces=[['Physics Lab',-14,72,'Every test'],['Banked turn',-42,85,'R14, 30°'],['Pushing',0,110,'Loose things'],['Ledges',15,105,'0.1 to 0.8'],['Bumps',40,105,'Rods and whoops'],['Grip',75,97,'Ice and wet'],
+ ['Side slopes',114,103,'15 to 45°'],['Climbs',151,100,'15 to 45°'],['Kickers',185,126,'10, 20, 30°'],['Drops',214,108,'1, 2.5, 5'],['Flat field',60,161,'Speed and steering'],['Quarter pipe',223,186,'R8']]
 export const find=id=>data.solids.find(s=>s.id===id)
 const part=(...names)=>data.solids.filter(s=>names.includes(s.part))
 
@@ -48,8 +56,8 @@ export const hallGrip=(x,z)=>patches.find(s=>x>=s.min[0]&&x<=s.max[0]&&z>=s.min[
 export const hallPosts=part('post').map(({center:[x,y,z],radius,height})=>[x,z,radius,y-height/2,y+height/2])
 export const crashWalls=part('wall').map(({center:[x,y,z],size:[w,h,d]})=>({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,top:y+h/2}))
 // In the form of props.js: half sizes, and the density of the first part of a cone.
-export const hallLoose=data.loose.map(({id,kind,start,mass,friction,shapes,compound})=>({kind:'lab-'+kind,id,x:start.x,z:start.z,turn:start.yaw,mass,core:0,friction,shapes:shapes.map((s,i)=>
- [s.form,s.form==='box'?s.size.map(n=>n/2):s.form==='sphere'?[s.radius]:[s.height/2,s.radius],s.center,...compound&&!i?[5]:[]])}))
+export const hallLoose=data.loose.map(({id,kind,start,mass,friction,shapes,compound})=>({kind:'lab-'+kind,...kind==='ball'&&{lift:.5},id,x:start.x,z:start.z,turn:start.yaw,mass,core:0,friction,shapes:shapes.map((s,i)=>
+ [s.form,s.form==='box'?s.size.map(n=>n/2):s.form==='sphere'?[s.radius]:[s.height/2,s.radius],kind==='ball'?[0,0,0]:s.center,...compound&&!i?[5]:[]])}))
 
 // ---- Names and colors ----------------------------------------------------------------------------------
 export function hallRegion(x,z){

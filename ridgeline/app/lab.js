@@ -3,6 +3,7 @@
 import {createCovers,plank} from './covers.js'
 import {byCourse} from './stages.js'
 import {bay,bayHeight,bayChart,onLoop,van} from './bay.js'
+import {hall,inHall,hallHeight,hallRoof,hallGrip,hallRegion,hallChart,physicsSlabs} from './physicslab.js'
 const {PI}=Math,slopes=[15,25,35],clamp=n=>Math.min(1,Math.max(0,n))
 export const stations=[
  ...slopes.map((a,i)=>[a+'°',-45+13*i,-4,'Grade']),
@@ -65,6 +66,7 @@ const onCartons=(x,z)=>{
  return 0
 }
 function floorHeight(x,z,y,head){
+ if(z>hall.z0)return hallHeight(x,z,y,head)
  if(x>bay.x0)return bayHeight(x,z)
  const d=-z-10
  if(z>10)return south(x,z,y,head)
@@ -82,14 +84,15 @@ function floorHeight(x,z,y,head){
  }
  return 0
 }
-floorHeight.grip=()=>1
-floorHeight.roof=(x,z,y,head)=>lid.roof(x,z,y,head)
+floorHeight.grip=(x,z)=>z>hall.z0?hallGrip(x,z):1
+floorHeight.roof=(x,z,y,head)=>z>hall.z0?hallRoof(x,z,y,head):lid.roof(x,z,y,head)
 // The offroad trials stand on top of all that.
 export const labHeight=byCourse[3].over(floorHeight)
 // How far a vehicle may go before it is off the course.
-export const offLab=(x,z,edge=0)=>x< -64+edge||x>bay.x1+2-edge||Math.abs(z)>64-edge
-export const labSlabs=[plank({x:tunnel.x,z:tunnel.z,w:2*(tunnel.half+tunnel.wall),d:tunnel.long,from:tunnel.h,thick:.3}).box]
+export const offLab=(x,z,edge=0)=>x< -64+edge||x>bay.x1+2-edge||z< -64+edge||z>hall.z1+2-edge
+export const labSlabs=[plank({x:tunnel.x,z:tunnel.z,w:2*(tunnel.half+tunnel.wall),d:tunnel.long,from:tunnel.h,thick:.3}).box,...physicsSlabs]
 export function labRegion(x,z){
+ if(inHall(x,z))return hallRegion(x,z)
  if(x>bay.x0+4)return Math.abs(x-van.x)<van.long&&Math.abs(z-van.z)<van.wide?['Under the camper']:z< -34?['Tool Time']:z>34?['Crash Test']:onLoop(x,z)?['Garage Circuit']:['The second bay']
  if(x>50&&z>34)return stations[11]
  if(z>46&&x>12)return stations[10]
@@ -101,6 +104,7 @@ export function labRegion(x,z){
 }
 // Colors on the map.
 export function labChart(x,z){
+ if(inHall(x,z))return hallChart(x,z)
  if(x>bay.x0)return bayChart(x,z)
  if(x>=quarter.x0&&x<=quarter.x1&&z>=quarter.z&&z<=quarter.back)return z<quarter.z+quarter.run?[226,166,98]:[240,214,160]
  if(Math.abs(x-tunnel.x)<=tunnel.half+.3&&Math.abs(z-tunnel.z)<tunnel.long/2)return [196,142,84]

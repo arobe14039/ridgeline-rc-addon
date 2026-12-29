@@ -13,6 +13,7 @@ import {shed,lampPools} from './shed.js'
 import {testGear} from './testgear.js'
 import {secondBay} from './bayscape.js'
 import {bay} from './bay.js'
+import {physicsLab} from './physicslabscape.js'
 import {dressTrials} from './stagescape.js'
 import {byCourse} from './stages.js'
 import {stations,labHeight,labSounds,cartonJumps,giants,washboard} from './lab.js'
@@ -200,7 +201,7 @@ export function buildLab(){
  }
 
  const gear=testGear({scene,mat,paint,rand,add,shade,strip,arrow,tape,yellow,ply,wood,white,sides,paints,steel,iron,kraft,cream})
- const second=secondBay({scene,mat,paint,rand,add,shade,strip,arrow,tape,yellow,ply,wood,white,paints,steel,iron,kraft,lamplit}),trials=dressTrials(scene,3,(x,z)=>byCourse[3].without(()=>labHeight(x,z,1,-Infinity)))
+ const second=secondBay({scene,mat,paint,rand,add,shade,strip,arrow,tape,yellow,ply,wood,white,paints,steel,iron,kraft,lamplit}),tests=physicsLab({scene,mat,paint,rand,add,shade,strip,arrow,tape,yellow,ply,wood,white,paints,steel,iron,kraft,lamplit}),trials=dressTrials(scene,3,(x,z)=>byCourse[3].without(()=>labHeight(x,z,1,-Infinity)))
  // ---- The barrier: ribbed drain pipe, held by blocks ---------------------------------------------------
  const profile=[];for(let i=0;i<=16;i++){const u=i/16;profile.push([i%4<2?.7:.58,4*u-2])}
  const pipe=new T.InstancedMesh(new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),12).rotateZ(PI/2),mat(0xffffff,{roughness:.5}),212)
@@ -243,5 +244,5 @@ export function buildLab(){
    const a=time*.085;blimp.position.set(43*cos(a),43.4+.7*sin(time*.6),36*sin(a));blimp.rotation.set(.03*sin(time*.6),-Math.atan2(36*cos(a),-43*sin(a))-PI/2,.05*sin(time*.4))
    rotors.forEach((r,i)=>{r.rotation.z=time*(i?-19:19)});flecks.position.set(.6*sin(time*.4),.3*sin(time*.6),.3*cos(time*.55))
  }
- return {scene,items:[],loose:[],train:second.train,props:gear.props,touch:gear.touch,spots:labSounds,solid:labHeight,height:labHeight,update(dt,x=0,z=0){follow(sun,x,z,17,32,-31);drift(dt);gear.update(dt,x,z);second.update(dt);trials.update()}}
+ return {scene,items:[],loose:[],train:second.train,props:gear.props,touch:gear.touch,spots:labSounds,solid:labHeight,height:labHeight,update(dt,x=0,z=0){follow(sun,x,z,17,32,-31);drift(dt);gear.update(dt,x,z);second.update(dt);tests?.update?.(dt);trials.update()}}
 }

@@ -3,6 +3,7 @@
 // Data and contact maths only. debris.js moves and draws the loose ones.
 import {plot,plotWalls} from './allotment.js'
 import {bay,bayPosts} from './bay.js'
+import {hall as testHall,gate,hallPosts,hallLoose,crashWalls,byNet} from './physicslab.js'
 import {giants as workbench,cones as slalom,labPosts,deckPosts,net} from './lab.js'
 import {placed,castleOver} from './standing.js'
 import {runSpans,pianoPanel,lodgers,garage} from './playthings.js'
@@ -147,7 +148,9 @@ const bench=[
  ...[[-57,-56.5],[-56.6,54],[-52.8,55.6],[10.6,56],[50.4,56.8],[57.4,-57]].flatMap(([x,z],s)=>Array.from({length:4-s%2},(_,k)=>({kind:'slick',x,z,lift:.46+k*.92,tint:(s+k)%4?0:1,turn:k*1.3,mass:.2,core:.9,friction:.9,shapes:[['cylinder',[.45,1.25],[0,0,0]]]}))),
  ...[3,2,1].flatMap((n,k)=>Array.from({length:n},(_,i)=>({kind:'pot',x:43.6+(i-(n-1)/2)*1.72,z:0,lift:k*1.42,tint:(i+k*2)%4,turn:i+k,mass:.14,core:.5,friction:.6,shapes:[['cylinder',[.7,.8],[0,.71,0]]]}))),
  ...[3,2,1].flatMap((n,k)=>Array.from({length:n},(_,i)=>({kind:'foam',x:-35+(i-(n-1)/2)*2.3,z:20,lift:1.05+k*2.1,tint:(i*2+k)%4,turn:(i-k)*.06,mass:.1,core:.9,friction:.9,shapes:[['box',[1.05,1.05,1.05],[0,0,0]]]}))),
- ...[[-1.6,24],[.8,27.4],[-4,29]].map(([x,z],i)=>({kind:'ball',x,z,lift:1,tint:i,mass:.1,core:.6,friction:.5,shapes:[['sphere',[1],[0,0,0]]]}))
+ ...[[-1.6,24],[.8,27.4],[-4,29]].map(([x,z],i)=>({kind:'ball',x,z,lift:1,tint:i,mass:.1,core:.6,friction:.5,shapes:[['sphere',[1],[0,0,0]]]})),
+ // The Physics Lab's, last, so the others keep their numbers.
+ ...hallLoose
 ]
 // Things that are neither box nor ball get their solid shape from their model:
 // `solid` is a list of convex pieces, written by tools/find-loose.cjs.
@@ -200,7 +203,7 @@ export function solids(course,ground,extra=[]){
  if(course===0){for(const post of rallyPosts)stand(...post);for(const post of rallySpans(ground))span(...post);for(const post of copperPosts)stand(...post);for(const post of copperSpans)span(...post)}
  if(course===0)for(const post of archPosts)span(...post)
  if(course===4){for(const post of yardPosts)stand(...post);list.push(...yardStanding)}
- if(course===3){for(const [,x,z,r,h] of workbench)stand(x,z,r,h);for(const post of [...labPosts,...deckPosts])stand(...post);for(const [x,z,r,h,foot] of bayPosts)span(x,z,r,foot,foot+h)}
+ if(course===3){for(const [,x,z,r,h] of workbench)stand(x,z,r,h);for(const post of [...labPosts,...deckPosts])stand(...post);for(const [x,z,r,h,foot] of bayPosts)span(x,z,r,foot,foot+h);for(const post of hallPosts)span(...post)}
  if(course===1){
    list.push(...kitchenSolids,...tablePosts)
  }
@@ -325,11 +328,14 @@ export function wall(rig,o){
  const c=cos(rig.yaw),s=sin(rig.yaw),lies=o.x1-o.x0>o.z1-o.z0,within=!lies&&p.z>o.z0&&p.z<o.z1
  // Straight on, or against the end of the wall from within a gap.
  const [nx,nz]=within?[p.x<(o.x0+o.x1)/2?-1:1,0]:p.x>o.x0&&p.x<o.x1?[0,p.z<o.z0?-1:1]:abs(p.x-(o.x0+o.x1)/2)-(o.x1-o.x0)/2>max(o.z0-p.z,p.z-o.z1)?[p.x<o.x0?-1:1,0]:[0,p.z<o.z0?-1:1]
- let depth=0,rx=0,rz=0
+ // A flat side that hits all at once goes through the middle of what touches, so that
+ // a vehicle driving straight into the wall is not turned.
+ let depth=0,rx=0,rz=0,ends=null
  const touch=(x,z)=>{
    const over=nx?(nx<0?p.x+x-o.x0:o.x1-p.x-x):nz<0?p.z+z-o.z0:o.z1-p.z-z
-   if(over>depth+.02){depth=over;rx=x;rz=z}
-   else if(depth&&over>depth-.02){rx=(rx+x)/2;rz=(rz+z)/2}
+   if(over>depth+.02){depth=over;ends=[x,x,z,z]}
+   else if(depth&&over>depth-.02)ends=[min(ends[0],x),max(ends[1],x),min(ends[2],z),max(ends[3],z)]
+   if(ends){rx=(ends[0]+ends[1])/2;rz=(ends[2]+ends[3])/2}
  }
  // Every corner and points along the sides, as the end of a wall is narrow.
  for(let i=0;i<=8;i++)for(const [u,w] of [[-b.w,-b.front+(b.front+b.rear)*i/8],[b.w,-b.front+(b.front+b.rear)*i/8],[-b.w+b.w*i/4,-b.front],[-b.w+b.w*i/4,b.rear]]){
@@ -341,21 +347,23 @@ export function wall(rig,o){
  return strike(rig,{nx,nz,depth,rx,rz})
 }
 const CELL=8
-// The same with the net on the Proving Ground, which stops everything but aircraft.
+// The same with the nets on the Proving Ground, which stop everything but aircraft.
 export const border=(rig,course,flies)=>{
  const [top,...sides]=edges[course],{x,z}=rig.p
- let hard=fence(rig,course===3&&!flies&&z>50&&x>net.x0&&x<net.x1?net.top:top,...sides)
- return max(hard,insideWalls(rig,course))
+ let hard=fence(rig,course===3&&!flies&&byNet(x,z)?net.top:top,...sides)
+ return max(hard,insideWalls(rig,course,flies))
 }
 // Only the walls inside a course. They hold aircraft too.
-export const insideWalls=(rig,course)=>{let hard=0;for(const o of inner[course]??[])hard=max(hard,wall(rig,o));return hard}
+export const insideWalls=(rig,course,flies)=>{let hard=0;for(const o of inner[course]??[])if(!flies||!o.net)hard=max(hard,wall(rig,o));return hard}
 // The barrier, the fence and the walls of the courses that have one: top, sizes and,
 // if it is not 0, 0, the middle.
-export const edges=[null,null,[wallHeight,playReach-.7,roomDepth/2-.7,playMiddle],[1.4,(bay.x1+62.3)/2,62.3,(bay.x1-62.3)/2,0],[38,(plot.x1+yardFence)/2-.3,yardFence-.3,(plot.x1-yardFence)/2,0]]
+export const edges=[null,null,[wallHeight,playReach-.7,roomDepth/2-.7,playMiddle],[1.4,(bay.x1+62.3)/2,(testHall.z1+62.3)/2,(bay.x1-62.3)/2,(testHall.z1-62.3)/2],[38,(plot.x1+yardFence)/2-.3,yardFence-.3,(plot.x1-yardFence)/2,0]]
 // Walls inside a course, with gaps to drive through: {x0,x1,z0,z1,top}, by course.
 export const inner=[,,
  // Both walls between the Playroom and the games room, beside the doorway.
- [[-roomDepth,doorway.z0+.7],[doorway.z1-.7,roomDepth]].map(([z0,z1])=>({x0:doorway.x0-.7,x1:doorway.x1+.7,z0,z1,top:wallHeight})),,
+ [[-roomDepth,doorway.z0+.7],[doorway.z1-.7,roomDepth]].map(([z0,z1])=>({x0:doorway.x0-.7,x1:doorway.x1+.7,z0,z1,top:wallHeight})),
+ // The barrier between the Proving Ground's mat and the Physics Lab, beside the way in, and the crash wall.
+ [...[[-66,gate.x0,1.4],[gate.x1,net.x0,1.4],[net.x0,net.x1,net.top,true],[net.x1,bay.x1+4,1.4]].map(([x0,x1,top,net])=>({x0,x1,z0:62.3,z1:63.7,top,net})),...crashWalls],
   plotWalls]
 export function solidField(list){
  const bins=new Map(),key=(i,j)=>(i+64)*256+j+64
