@@ -49,10 +49,10 @@ export const randomSetup=(random=Math.random)=>sizes.map(n=>Math.floor(random()*
 // What each vehicle is good at in a race: points on top speed, launch and grip, that
 // add up to zero like the parts, and a word for it. Weight speaks for itself in contact.
 export const CHARACTER={
- 'gymkhana-sti':['Corner carver',-1,0,1],'apex-27':['Top speed',2,-1,-1],'mg-midget-1972':['Light and nimble',-2,1,1],
- 'kdx200-1987':['Quick off the line',0,1,-1],'skitter-8':['Quick off the line',0,1,-1],'clay-comet':['Drift king',0,-1,1],
- 'cj5-1976':['Keen and light',-1,1,0],'scx30-k10':['Good at everything',0,0,0],
- 'sportsman-570':['Quick and nimble',-2,1,1],'scx30-rubicon':['Sure-footed',0,-1,1],'tall-order':['Heavy and fast',1,-1,0],
- 'cragjack':['Quick heavyweight',-1,1,0],'dust-baron':['Fast in the open',2,-1,-1],'red-bull-rb22':['Fast and planted',1,-1,0]
+ 'whirligust-88':['Corner carver',-1,0,1],'apex-27':['Top speed',2,-1,-1],'crumpet':['Light and nimble',-2,1,1],
+ 'nettlewasp-200':['Quick off the line',0,1,-1],'skitter-8':['Quick off the line',0,1,-1],'clay-comet':['Drift king',0,-1,1],
+ 'thistlejack':['Keen and light',-1,1,0],'furrowby':['Good at everything',0,0,0],
+ 'tussock-500':['Quick and nimble',-2,1,1],'brackenback':['Sure-footed',0,-1,1],'tall-order':['Heavy and fast',1,-1,0],
+ 'cragjack':['Quick heavyweight',-1,1,0],'dust-baron':['Fast in the open',2,-1,-1],'fernowl-71':['Fast and planted',1,-1,0]
 }
 export const character=base=>CHARACTER[base.id]??['',0,0,0]

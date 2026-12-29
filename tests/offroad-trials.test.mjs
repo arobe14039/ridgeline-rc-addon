@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {events,eligible,Lap,Watch,FAULT,medalOf,goalOf,paceOf,saveBest,loadBest} from '../ridgeline/app/trials.js'
 import {STEP,Crawler} from '../ridgeline/app/physics.js'
 import {solidField} from '../ridgeline/app/props.js'
-import {fleet,racer,midget,gymkhana,sportsman,kdx,tallorder,cragjack,baron,skitter,comet} from '../ridgeline/app/models.js'
+import {fleet,racer,crumpet,whirligust,tussock,nettlewasp,tallorder,cragjack,baron,skitter,comet} from '../ridgeline/app/models.js'
 import {pen,createStage,bendAt,formAt} from '../ridgeline/app/stagekit.js'
 import {stages} from '../ridgeline/app/stages.js'
 const trials=events.filter(e=>e.offroad),event=trials[0]
@@ -20,8 +20,8 @@ test('three trials or more on each course, with fair medal times',()=>{
  }
 })
 test('trials are for anything with ground clearance',()=>{
- for(const m of [...fleet,sportsman,kdx,tallorder,cragjack,baron])assert.ok(eligible(event,m.body),m.id)
- for(const body of ['heli','plane',racer.body,midget.body,gymkhana.body,skitter.body,comet.body])assert.ok(!eligible(event,body),body)
+ for(const m of [...fleet,tussock,nettlewasp,tallorder,cragjack,baron])assert.ok(eligible(event,m.body),m.id)
+ for(const body of ['heli','plane',racer.body,crumpet.body,whirligust.body,skitter.body,comet.body])assert.ok(!eligible(event,body),body)
 })
 test('faults add time, and only during a run',()=>{
  const lap=new Lap(event,STEP),g=event.gates[0]

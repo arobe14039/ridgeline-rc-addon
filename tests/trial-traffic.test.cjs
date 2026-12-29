@@ -8,7 +8,7 @@ const url=process.env.GAME_URL||'http://localhost:3000'
  async function open(name){
    const page=await (await b.newContext({viewport:{width:320,height:200}})).newPage()
    page.setDefaultTimeout(120000);page.on('pageerror',e=>errors.push(name+': '+e.stack))
-   await page.addInitScript(()=>{localStorage.driverName='Tester';localStorage['ridgeline.level']='low';localStorage.rig='cj5-1976'})
+   await page.addInitScript(()=>{localStorage.driverName='Tester';localStorage['ridgeline.level']='low';localStorage.rig='thistlejack'})
    await page.route('**/game.js',async r=>{const response=await r.fetch();await r.fulfill({response,body:(await response.text()).replaceAll('requestAnimationFrame(frame)','').replaceAll('gl.compileAsync(','Promise.resolve(')+`
 gl.render=()=>{};window.ready=()=>!joining&&!arrival&&!!debris
 window.beat=setInterval(()=>frame(performance.now()),33)

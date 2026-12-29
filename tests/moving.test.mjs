@@ -38,7 +38,7 @@ for(const [name,build] of Object.entries(pieces))test('every offroad vehicle get
  }
  assert.deepEqual(failed,[])
 })
-const truck=drivers.find(m=>m.id==='scx30-k10')
+const truck=drivers.find(m=>m.id==='furrowby')
 const park=(height,kit,z,seconds)=>{
  const car=new Crawler(height,truck);car.reset(0,z,0);car.v.set(0,0,0);car.from={z:car.p.z,yaw:car.yaw}
  for(let t=0;t<seconds;t+=STEP){car.step(0,0,true);kit.move([car],STEP)}

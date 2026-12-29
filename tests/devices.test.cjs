@@ -109,7 +109,7 @@ const loser=gl.getContext().getExtension('WEBGL_lose_context');window.context=()
      const page=await open({profile,path:'/?room=tv-'+Date.now()+'&course=4',init:()=>{
        for(const name of ['toReversed','toSorted','toSpliced','findLast','findLastIndex','with'])delete Array.prototype[name]
        delete CanvasRenderingContext2D.prototype.roundRect;delete Object.groupBy;delete Map.groupBy;delete AbortSignal.timeout;delete window.structuredClone;delete window.requestIdleCallback;delete Promise.withResolvers
-       localStorage.rig='sportsman-570'}})
+       localStorage.rig='tussock-500'}})
      const s=await page.evaluate(()=>look())
      assert.deepEqual([s.course,s.preset,s.limit],[4,'low',1024])
      // Every vehicle and course can be built with what such a browser has.

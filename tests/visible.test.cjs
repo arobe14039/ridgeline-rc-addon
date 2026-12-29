@@ -3,7 +3,7 @@
 // that is no longer in the game opens as Tall Order. A vehicle counts as seen when hiding its model changes the picture.
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
-const ids=['summit-01','cj5-1976','kestrel-h1','apex-27','scx30-k10','swift-a1','mg-midget-1972','gymkhana-sti','sportsman-570','kdx200-1987','balsa-biplane','scx30-rubicon','paper-plane','tall-order','skitter-8','clay-comet','cragjack','dust-baron','red-bull-rb22']
+const ids=['summit-01','thistlejack','kestrel-h1','apex-27','furrowby','swift-a1','crumpet','whirligust-88','tussock-500','nettlewasp-200','balsa-biplane','brackenback','paper-plane','tall-order','skitter-8','clay-comet','cragjack','dust-baron','fernowl-71']
 const chosen=process.env.VEHICLES?.split(',')??ids
 ;(async()=>{
  const b=require('./driver.cjs')(await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']}))

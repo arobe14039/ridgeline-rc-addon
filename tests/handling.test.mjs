@@ -1,14 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Crawler,STEP} from '../ridgeline/app/physics.js'
-import {summit,cj7,k10,wrangler,racer} from '../ridgeline/app/models.js'
+import {summit,thistlejack,furrowby,brackenback,racer} from '../ridgeline/app/models.js'
 import {tune,slots} from '../ridgeline/app/tuning.js'
 import {labHeight,Recorder,stations} from '../ridgeline/app/lab.js'
 import {clearDistance} from '../ridgeline/app/camera.js'
 import {fly,sling} from '../ridgeline/app/flight.js'
 import {Vector3 as V} from '../ridgeline/app/node_modules/three/build/three.module.js'
 
-for(const model of [summit,cj7,k10,wrangler])test(model.id+' climbs marked grades and articulates on cross steps',()=>{
+for(const model of [summit,thistlejack,furrowby,brackenback])test(model.id+' climbs marked grades and articulates on cross steps',()=>{
  const s=new Crawler(labHeight,model)
  for(const [i,[,x,z]] of stations.slice(0,4).entries()){
    if(i<3)assert.ok(Math.abs(labHeight(x,-20)-10*Math.tan((15+i*10)*Math.PI/180))<1e-6)
@@ -47,14 +47,14 @@ test('camera passes beneath desk and track but stops at deck, desk legs and wall
  assert.ok(span(-8,1,-50,-8,16,-50)<12)
  assert.ok(span(134,3,0,145,3,0)<4)
 })
-test('rotor spools, hands-off hover settles and released Homestead settles on uneven steps',()=>{
+test('rotor spools, hands-off hover settles and released Furrowby settles on uneven steps',()=>{
  const h=new Crawler(labHeight)
  h.p.set(-6,6,-20)
  for(let i=0;i<180;i++)fly(h,STEP,1,0,1,0,true)
  assert.ok(h.rotor>.98&&h.p.y>8)
  for(let i=0;i<540;i++)fly(h,STEP,0,0,0,0,false)
  assert.ok(h.v.length()<.001)
- const s=new Crawler(labHeight,k10)
+ const s=new Crawler(labHeight,furrowby)
  s.reset(-6,-17,0);s.p.y=4
  const line=[1,2,-2,2,-6,7,-17,0,0,0,0,0,0,0,1,0,-1]
  for(let i=0;i<180;i++){line[6]-=STEP;sling(s,STEP,line);s.step(0,0)}
@@ -63,7 +63,7 @@ test('rotor spools, hands-off hover settles and released Homestead settles on un
  assert.ok(s.p.y<2&&s.v.length()<.1&&s.wheels.some(w=>w.load))
 })
 
-for(const [m,meters,ms] of [[summit,.877,150],[cj7,.918,161],[k10,.841,144]]){
+for(const [m,meters,ms] of [[summit,.877,150],[thistlejack,.918,161],[furrowby,.841,144]]){
  test(m.id+' precision throttle, return to center and low range hill hold',()=>{
    const car=new Crawler(()=>0,m)
    for(let i=0;i<540;i++)car.step(.15,0,false,true)

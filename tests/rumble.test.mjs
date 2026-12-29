@@ -26,7 +26,7 @@ function drive(sim,feel,seconds,move,state={}){
  }
  return peak
 }
-const ground=['cj5-1976','apex-27','scx30-k10','scx30-rubicon','mg-midget-1972','gymkhana-sti','sportsman-570','kdx200-1987','tall-order','skitter-8','clay-comet','cragjack','dust-baron','red-bull-rb22']
+const ground=['thistlejack','apex-27','furrowby','brackenback','crumpet','whirligust-88','tussock-500','nettlewasp-200','tall-order','skitter-8','clay-comet','cragjack','dust-baron','fernowl-71']
 for(const id of ground)test(id+' is still when parked and thumps after a drop',()=>{
  const model=byId(id),car=new (model.bike?Motorbike:Crawler)(()=>0,model),feel=createFeel()
  const parked=drive(car,feel,1.5,s=>s.step(0,0))

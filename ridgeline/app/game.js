@@ -52,6 +52,7 @@ import {basin,bridgeDeck,copperStart,copperGap,copperHalf,copperLine,prismGap,ge
 import {geyserBasin} from './basinscape.js'
 import {buildVehicle,fitVehicle,pose,contactShadows} from './vehicle.js'
 import {vehicles as fleet,START} from './models.js'
+import {moveSaved} from './renamed.js'
 import {createAccount} from './account.js'
 import {aircraft} from './helicopter.js'
 import {fly} from './flight.js'
@@ -523,6 +524,8 @@ performance.measure('rc.course','course-start')
 boot.done('terrain','Fitting vehicle and suspension')
 await paintLoading()
 const storage=guest?'p2:':''
+// Before anything looks up a build, a time or the last vehicle.
+try{moveSaved(localStorage)}catch{}
 const cover=createArrival()
 // The course on its way in, while the loading screen is up. See travel().
 let arrival=null
@@ -690,7 +693,7 @@ function remember(){
   if(safe.length>64)safe.shift()
  }
 }
-const rigNames={'summit-01':'Summit 01','cj5-1976':'Packmule','apex-27':'Apex 27','scx30-k10':'Homestead','swift-a1':'Swift A1','balsa-biplane':'Balsa Biplane','paper-plane':'Paper Plane','scx30-rubicon':'Bramble','mg-midget-1972':'Crumpet','gymkhana-sti':'Sideshow 88','sportsman-570':'Groundhog 500','kdx200-1987':'Horsefly 200','tall-order':'Tall Order','skitter-8':'Skitter 8','clay-comet':'Clay Comet 14','cragjack':'Cragjack 4','dust-baron':'Dust Baron 52','red-bull-rb22':'Nightjar 71'}
+const rigNames={'summit-01':'Summit 01','thistlejack':'Thistlejack','apex-27':'Apex 27','furrowby':'Furrowby','swift-a1':'Swift A1','balsa-biplane':'Balsa Biplane','paper-plane':'Paper Plane','brackenback':'Brackenback','crumpet':'Crumpet','whirligust-88':'Whirligust 88','tussock-500':'Tussock 500','nettlewasp-200':'Nettlewasp 200','tall-order':'Tall Order','skitter-8':'Skitter 8','clay-comet':'Clay Comet 14','cragjack':'Cragjack 4','dust-baron':'Dust Baron 52','fernowl-71':'Fernowl 71'}
 const builder=createBuilder({gl,sound})
 const garage=createGarage(builder,rigNames,settings=>{
  const slot=stable()?{x,z,a,y:sim.p.y}:safe.at(-1)
@@ -1339,24 +1342,24 @@ const act=run=>()=>{panel.close();run()}
 // Indexed like `fleet`: title, spoken name, what it is for. The first is retired.
 const fleetNotes=[
  ['Summit 01'],
- ['Packmule','Packmule · open trail crawler','Open-top crawler on big soft tires. Turns tightly on narrow trails.'],
+ ['Thistlejack','Thistlejack · open trail crawler','Open-top crawler on big soft tires. Turns tightly on narrow trails.'],
  ['Kestrel H1','Kestrel H1 · RC helicopter','Flies, and lifts other trucks with a magnet.'],
  ['Apex 27','Apex 27 · RC drift racer','Low and fast. Built for the race circuits.'],
- ['Homestead','Homestead · classic pickup','Classic pickup crawler with a soft suspension.'],
+ ['Furrowby','Furrowby · classic pickup','Classic pickup crawler with a soft suspension.'],
  ['Swift A1','Swift A1 · RC stunt plane','Short take-offs, loops and rolls. Flies the ring trials.'],
- ['Crumpet','Crumpet · vintage roadster','British roadster with racing stripes. Quick on roads, happy to slide.'],
- ['Sideshow 88','Sideshow 88 · rally car','All-wheel drive and a wing to match. Made for the Red Rock Rally.'],
- ['Groundhog 500','Groundhog 500 · four-wheeler','Farm quad on big soft tires. Quicker than the trucks, with a cushy ride on rough ground.'],
- ['Horsefly 200','Horsefly 200 · dirt bike','Two wheels. Leans into turns, wheelies and soaks up big jumps.'],
+ ['Crumpet','Crumpet · vintage roadster','Little open car with tail fins and one broad stripe. Quick on roads, happy to slide.'],
+ ['Whirligust 88','Whirligust 88 · rally car','All-wheel drive and a wing to match. Made for the Red Rock Rally.'],
+ ['Tussock 500','Tussock 500 · four-wheeler','Farm quad on big soft tires. Quicker than the trucks, with a cushy ride on rough ground.'],
+ ['Nettlewasp 200','Nettlewasp 200 · dirt bike','Two wheels. Leans into turns, wheelies and soaks up big jumps.'],
  ['Balsa Biplane','Balsa Biplane · rubber-band flyer','Slow, light and easy to turn. Flies the ring trials.'],
- ['Bramble','Bramble · four-door trail crawler','Four-door crawler with a loaded roof rack. Steady climber with a planted ride.'],
+ ['Brackenback','Brackenback · four-door trail crawler','Four-door crawler with a loaded roof rack. Steady climber with a planted ride.'],
  ['Paper Plane','Paper Plane · DIY twin-propeller kit','A folded sheet of A4 with two tiny motors. The slowest and gentlest to fly.'],
  ['Tall Order','Tall Order · monster truck','Pops wheelies, holds them as long as you like and flips fast in the air.'],
  ['Skitter 8','Skitter 8 · race buggy','Light, quick and planted. Loves jumps and rough ground.'],
  ['Clay Comet 14','Clay Comet 14 · winged sprint car','Full throttle and some steering swing the tail out. Steer it with the pedal.'],
  ['Cragjack 4','Cragjack 4 · rock bouncer','Steers with all four wheels and climbs what stops the others.'],
  ['Dust Baron 52','Dust Baron 52 · desert race truck','Long, soft suspension. Floats over ruts and slides wide out of corners.'],
- ['Nightjar 71','Nightjar 71 · grand prix car','The fastest car in the game. The faster it goes, the harder it grips.']
+ ['Fernowl 71','Fernowl 71 · grand prix car','The fastest car in the game. The faster it goes, the harder it grips.']
 ]
 const fleetGroups=[['Dirt and big air',[13,14,17,16,15]],['Trails and rocks',[1,11,4,8,9]],['Racing',[18,7,3,6]],['In the air',[5,10,12,2]]]
 // Player two on a shared keyboard, and what that leaves player one.
@@ -1406,7 +1409,7 @@ function tip(){
  if(selection===2)return 'Hover above a truck, lower the magnet near its roof and switch it on to pick it up. Release the controls to hover.'
  if(selection===BIKE)return 'Steer and the bike leans in. Tap the brake as you steer to slide the rear wheel. Pull back with the throttle on for a wheelie: '+(activePad!==null?'left stick down.':document.body.classList.contains('touch')?'slide down on the left side.':'hold the Down arrow with W.')+' In the air, tilt it to match the landing. After a fall, the throttle picks it up.'
  if(ways[selection])return ways[selection]()
- if(course===4)return sporty()?'The Backyard Scramble suits the '+(selection===ROADSTER?'Crumpet':selection===RALLY?'Sideshow':'Apex')+'. Ease off for the rollers and use the berms.':'Keep your momentum up in the Hog Wallow. For the hill, rocks and planks, shift to 4L. The paddling pool washes off the mud. Through the gap in the east fence lie the vegetable garden, the Harvest Run and two more trials.'
+ if(course===4)return sporty()?'The Backyard Scramble suits the '+(selection===ROADSTER?'Crumpet':selection===RALLY?'Whirligust':'Apex')+'. Ease off for the rollers and use the berms.':'Keep your momentum up in the Hog Wallow. For the hill, rocks and planks, shift to 4L. The paddling pool washes off the mud. Through the gap in the east fence lie the vegetable garden, the Harvest Run and two more trials.'
  if(course===3)return 'Pick a start for each handling test, or drive east under the camper van for the Garage Circuit and two offroad trials. South through the gateway lies the Physics Lab, with a lane for every part of the handling. Performance in Settings exports the last 90 seconds of wheel data.'
  if(sporty())return course===1?'Follow the cream arrows. Ease off over the jumps, and tap the brake as you turn in to drift.':'Hold the throttle, steer in and tap the brake to slide. Ease the steering back to straighten out.'
  if(course===2)return 'Launch from the bed down the Mega Drop, hold the throttle through the loop and line up early for the Gap Jump.'

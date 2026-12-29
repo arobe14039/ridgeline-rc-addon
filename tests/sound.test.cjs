@@ -19,7 +19,7 @@ const {writeFileSync}=require('node:fs')
  await page.evaluate(async()=>{
    const map=JSON.parse(document.querySelector('script[type=importmap]').textContent).imports
    const from=name=>import(map[Object.keys(map).find(k=>k.endsWith('/'+name))])
-   const [{engine,recordings},{summit,racer,midget,k10,vehicles},{tune},{groundAt}]=await Promise.all(['audio.js','models.js','tuning.js','ground.js'].map(from))
+   const [{engine,recordings},{summit,racer,crumpet,furrowby,vehicles},{tune},{groundAt}]=await Promise.all(['audio.js','models.js','tuning.js','ground.js'].map(from))
    const {homeSong}=await from('music.js')
    const T=await import('three'),V=T.Vector3
    const bytes=new Map()

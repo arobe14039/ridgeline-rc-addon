@@ -36,7 +36,7 @@ export const slots=[
  ['rear','Rear bumper','Armor','Factory|Tube guard|Tow package'+kits,'The tow package raises towing pull from 46 to 68 N. Adds overhang and mass.'],
  ['rails','Rock sliders','Armor','None|Tube sliders|Steel steps','Adds rocker contacts and mass on both sides.'],
  ['lights','Auxiliary lights','Armor','Factory|Twin spots|LED bar','Adds forward lighting and mounting weight.'],
- ['trim','Cabin & trim','Body','Factory|Saddle tan|Arctic grey','Seat upholstery on the Packmule and Crumpet, trim on the Homestead and Bramble. Cosmetic only.'],
+ ['trim','Cabin & trim','Body','Factory|Saddle tan|Arctic grey','Seat upholstery on the Thistlejack and Crumpet, trim on the Furrowby and Brackenback. Cosmetic only.'],
  ['glass','Glazing','Body','Factory|Smoke|Ice blue','Windshield and window tint. Cosmetic only.'],
  ['cargo','Cargo','Body','Empty|Tool chest|Expedition kit','Storage on the rack or rear deck adds weight and changes roll inertia.'],
  ['skid','Skid plate','Body','Factory|Alloy skid|Steel belly pan','A flat underbody contact surface adds mass and reduces clearance.'],
@@ -54,8 +54,8 @@ export function tune(base,values){
  // Race parts are looks, apart from the winch and the tow gear.
  const weigh=v=>v<KIT?v:!base.road&&strong(v)?2:0
  const rim=pick.rim<KIT?pick.rim:0,front=weigh(pick.front),rear=weigh(pick.rear)
- const racing=base.road,classic=base.body==='midget'
- const stock=base.tuned?.mass??(base.bike?1.18:classic?1.62:base.rally?1.74:racing?1.28:base.body==='jeep'?2.81:base.body==='wrangler'?2.94:base.body==='k10'?3.08:base.body==='atv'?2.95:3.42)
+ const racing=base.road,classic=base.body==='crumpet'
+ const stock=base.tuned?.mass??(base.bike?1.18:classic?1.62:base.rally?1.74:racing?1.28:base.body==='thistlejack'?2.81:base.body==='brackenback'?2.94:base.body==='furrowby'?3.08:base.body==='atv'?2.95:3.42)
  const grams=[0,64,85,85,85][motor]+[0,-174,192][battery]+[0,34,-28][tire]+[0,118,132][size]+[0,-122,215][rim]+[0,82,-29][axle]+[0,42,-14][lift]+[0,44,21][shock]+[0,125,258][front]+[0,87,172][rear]+[0,102,190][rails]+[0,48,72][lights]+[0,22,14][servo]+[0,118,265][cargo]+[0,68,165][skid]+[0,110,230][ballast]
  const mass=stock+grams/1000,ratio=stock/mass
  const radius=base.radius*[1,1.085,1][size],width=base.width*[1,1.04,1.24][size]
@@ -91,15 +91,15 @@ export function tune(base,values){
  // The game's own designs carry their numbers with them, as factors on the stock
  // truck or road car. Grip is added.
  for(const [key,by] of Object.entries(base.tuned??{}))if(key!=='mass')key==='grip'||key==='fade'?drive[key]=(drive[key]??0)+by:drive[key]*=by
- const shell=base.shell.slice(),jlu=base.body==='wrangler',jeep=base.body==='jeep'||jlu
+ const shell=base.shell.slice(),brackenback=base.body==='brackenback',thistlejack=base.body==='thistlejack'||brackenback
  if(skid)for(const z of [-.35,0,.35])shell.push([0,-.19-skid*.025,z,.094])
- if(cargo)shell.push([0,(jlu?.93:jeep?.38:1.27)+(cargo===2?.14:0),jlu?.66:jeep?1.24:.44,.19])
+ if(cargo)shell.push([0,(brackenback?.93:thistlejack?.38:1.27)+(cargo===2?.14:0),brackenback?.66:thistlejack?1.24:.44,.19])
  const offset=base.offset
- const bumperY=jeep?0:-.07
+ const bumperY=thistlejack?0:-.07
  for(const s of [-1,1]){
   if(front&&pick.front<KIT)shell.push([s*.48,bumperY,-1.64,.12])
-  if(rear&&pick.rear<KIT)shell.push([s*.48,jlu?-.12:bumperY,jlu?1.43:1.65,.11])
-  if(rails)shell.push([s*(jeep?.715:.83),-.114,0,.086])
+  if(rear&&pick.rear<KIT)shell.push([s*.48,brackenback?-.12:bumperY,brackenback?1.43:1.65,.11])
+  if(rails)shell.push([s*(thistlejack?.715:.83),-.114,0,.086])
  }
  const model=defineVehicle({...base,base,settings,pick,drive,mass,shell,width,radius,offset,
   track:base.track+trackChange,rearTrack:(base.rearTrack??base.track)+trackChange,
@@ -118,7 +118,7 @@ export const isTruck=model=>!model.road&&!['atv','plane','heli'].includes(model.
 export function roamTune(model){
  if(['plane','heli'].includes(model.body))return model
  const {high}=model.drive,ease={...model.drive,ease:EASE}
- // The Nightjar is the fastest of all, whatever the others carry.
+ // The Fernowl is the fastest of all, whatever the others carry.
  if(model.formula)ease.high=Math.min(FASTEST*1.1,high)
  if(!isTruck(model))return Object.freeze({...model,drive:ease})
  return Object.freeze({...model,quick:true,drive:{...ease,reverse:high,high:Math.max(high,Math.min(FASTEST,high*2))}})

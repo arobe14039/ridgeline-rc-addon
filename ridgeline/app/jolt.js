@@ -111,7 +111,7 @@ export async function createChassis(){
      spring.mMode=J.ESpringMode_StiffnessAndDamping
      spring.mStiffness=m.spring*mass*.84
      // Higher roll damping for the taller Summit body.
-     damping=mass*m.drive.damping*(m.body==='jeep' ? 3.038 : 3.875)
+     damping=mass*m.drive.damping*(m.body==='thistlejack' ? 3.038 : 3.875)
      spring.mDamping=damping
      const link=J.castObject(cfg.Create(frame,hub),J.SliderConstraint)
      J.destroy(cfg)

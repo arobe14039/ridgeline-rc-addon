@@ -13,7 +13,7 @@ const follow=source.slice(source.indexOf('export function follow'),source.indexO
  page.setDefaultTimeout(60000)
  const errors=[]
  // A steady crawler, so that the pilot's clean run stays clean.
- await page.addInitScript(()=>{localStorage.rig??='cj5-1976'})
+ await page.addInitScript(()=>{localStorage.rig??='thistlejack'})
  page.on('pageerror',e=>{errors.push(e.message);console.log(e.stack)})
  await page.route('**/game.js',async r=>{
    const response=await r.fetch()
@@ -112,7 +112,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  await page.click('#menu')
  assert.equal(await page.locator('#climbs button').count(),0)
  await page.click('[data-tab=vehicle]')
- await page.getByRole('button',{name:/Homestead/}).click()
+ await page.getByRole('button',{name:/Furrowby/}).click()
  for(const [button,id,name] of [[1,'trestle','Broken Trestle'],[2,'chopping-block','Chopping Block'],[3,'shelf-life','Shelf Life']]){
    await page.click('#menu')
    await page.click('[data-tab=course]')

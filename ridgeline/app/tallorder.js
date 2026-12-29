@@ -4,7 +4,7 @@
 import * as T from 'three'
 import {tallorder as spec} from './models.js'
 import {mat} from './vehicle.js'
-import {curve,within,facet,rope,decal} from './gymkhana.js'
+import {curve,within,facet,rope,decal} from './whirligust.js'
 import {word} from './livery.js'
 import {finishes,smooth,range,group,mesh,box,sheet,bake,sweep,rod,bar,pair,hose,ball,lathe,barrel,screw,plate,tire,sidewall,turned,shock,shockLinks,link,linkRows,battery,motor,esc,servo,driver,panel,sheetOf,liveryPaint,stickers,small,key,area,assemble} from './rigkit.js'
 const {PI,sin,cos,abs,min,max,hypot,sign,sqrt}=Math,tau=2*PI

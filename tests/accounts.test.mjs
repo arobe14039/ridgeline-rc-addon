@@ -211,12 +211,12 @@ test('testers see locks first, and the server holds them',async()=>{
  const [a,b]=['ann@','bob@'].map(q=>alex.get('members?q='+q)),annId=(await ok(a)).list[0].id;assert.equal((await ok(b)).total,1)
  // Rules that keep the free game whole.
  for(const [key,state] of [['vehicle:tall-order','paid'],['vehicle:summit-01','paid'],['course:kitchen','paid'],['course:backyard','hidden'],['x','paid']])assert.equal((await alex.post('content',{key,state})).status,400,key)
- for(const key of ['vehicle:gymkhana-sti','course:backyard'])await ok(alex.post('content',{key,state:'paid'}))
+ for(const key of ['vehicle:whirligust-88','course:backyard'])await ok(alex.post('content',{key,state:'paid'}))
  for(const id of ['swift-a1','balsa-biplane'])await ok(alex.post('content',{key:'vehicle:'+id,state:'paid'}))
  assert.match((await alex.post('content',{key:'vehicle:paper-plane',state:'paid'})).data.error,/Flight Cup needs/)
  assert.equal((await alex.post('mode',{mode:'test'})).status,400,'first a pack')
- assert.equal((await alex.post('pack',{name:'Rally',price:0,items:['vehicle:gymkhana-sti']})).status,400)
- await ok(alex.post('pack',{name:'Rally',about:'Go sideways',price:499,active:true,items:['vehicle:gymkhana-sti','course:backyard','vehicle:swift-a1','vehicle:balsa-biplane']}))
+ assert.equal((await alex.post('pack',{name:'Rally',price:0,items:['vehicle:whirligust-88']})).status,400)
+ await ok(alex.post('pack',{name:'Rally',about:'Go sideways',price:499,active:true,items:['vehicle:whirligust-88','course:backyard','vehicle:swift-a1','vehicle:balsa-biplane']}))
  assert.deepEqual((await bob.state()).locked,[],'prepared, but still off')
  await ok(alex.post('mode',{mode:'test'}))
  assert.match((await alex.post('mode',{mode:'on'})).data.error,/connect stripe/)
@@ -249,7 +249,7 @@ test('testers see locks first, and the server holds them',async()=>{
  const {owns}=await ok(alex.get('member?id='+annId))
  await ok(alex.post('takeBack',{id:annId,grant:owns[0].id}));assert.equal((await ann.state()).locked.length,5)
  // Hidden is for everyone, whatever the locks say.
- await ok(alex.post('content',{key:'vehicle:kdx200-1987',state:'hidden'}));assert.deepEqual((await bob.state()).hidden,['vehicle:kdx200-1987'])
+ await ok(alex.post('content',{key:'vehicle:nettlewasp-200',state:'hidden'}));assert.deepEqual((await bob.state()).hidden,['vehicle:nettlewasp-200'])
  // Signing in while connected: the pass ties this connection to the account.
  const guest=await seat(server,null,'room=late');guest.drive(7,21);assert.ok(await guest.until(m=>Array.isArray(m)&&m[0]?.[1]===21))
  guest.send({pass:(await ann.state()).pass});guest.drive(7,22);guest.drive(13,23)

@@ -63,8 +63,8 @@ test('magnet requires proximity, ignores aircraft and parked trucks and releases
   return s
  }
  const pilot=player(1,0,2),other=player(2,0,2),garage=player(3,0,0,true)
- const jeep=player(4,4,1),truck=player(5,5,0)
- const room={course:0,drivers:new Set([pilot,other,garage,jeep,truck]),revision:0}
+ const thistlejack=player(4,4,1),truck=player(5,5,0)
+ const room={course:0,drivers:new Set([pilot,other,garage,thistlejack,truck]),revision:0}
  const world=sharedRoom(room)
  function step(){
   world.advance(1/30);world.broadcast()
@@ -74,10 +74,10 @@ test('magnet requires proximity, ignores aircraft and parked trucks and releases
  assert.equal(step()[14],0)
  toggle(pilot)
  assert.equal(step()[1],0)
- jeep.state[1]=.2;truck.state[1]=.9
- assert.equal(step()[1],jeep.id)
+ thistlejack.state[1]=.2;truck.state[1]=.9
+ assert.equal(step()[1],thistlejack.id)
  toggle(other)
- assert.equal(step()[1],jeep.id)
+ assert.equal(step()[1],thistlejack.id)
  assert.equal(other.packet.links.find(l=>l[0]===other.id)[1],truck.id)
  toggle(pilot)
  assert.equal(step()[1],0)

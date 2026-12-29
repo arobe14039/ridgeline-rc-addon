@@ -1,4 +1,4 @@
-// Writes the Sideshow 88 and the Kitchen Cup end of the Kitchen as .glb files,
+// Writes the Whirligust 88 and the Kitchen Cup end of the Kitchen as .glb files,
 // for trying them in another engine. One unit is one metre, y is up, nose toward -z.
 // Needs three.js's exporter, which the game does not ship:
 //   npm pack three@0.188.0, unpack it, and point THREE_DIR at the "package" folder.
@@ -79,9 +79,9 @@ const visible=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true}
 window.prep=async()=>{GX=(await import('/gx/exporters/GLTFExporter.js')).GLTFExporter;const {mergeVertices}=await import('/gx/utils/BufferGeometryUtils.js');weld=g=>mergeVertices(g,1e-5);return true}
 window.carOut=async()=>{
  const {buildVehicle,pose}=await import('/vehicle.js'),{vehicles}=await import('/models.js'),{tune}=await import('/tuning.js')
- const model=tune(vehicles.find(m=>m.id==='gymkhana-sti'),[]),stand=new T.Scene(),rig=buildVehicle(stand,model),ride=model.droop-9.81/(model.spring*4)
+ const model=tune(vehicles.find(m=>m.id==='whirligust-88'),[]),stand=new T.Scene(),rig=buildVehicle(stand,model),ride=model.droop-9.81/(model.spring*4)
  pose(rig,new T.Vector3(0,ride+model.radius,0),new T.Quaternion(),0,0,Array(4).fill(ride));const p=rig.p;stand.updateMatrixWorld(true)
- const inv=p.matrixWorld.clone().invert(),root=new T.Group();root.name='Sideshow'
+ const inv=p.matrixWorld.clone().invert(),root=new T.Group();root.name='Whirligust'
  const body=bag(),wheels=rig.wheels.map(()=>bag()),tires=rig.wheels.map(w=>w.tire)
  p.traverse(o=>{if(!o.isMesh||!visible(o))return;const m=[o.material].flat()[0];if(m.isMeshBasicMaterial&&m.transparent)return
   let q=o,k=-1;while(q&&q!==p){k=tires.indexOf(q);if(k>=0)break;q=q.parent}

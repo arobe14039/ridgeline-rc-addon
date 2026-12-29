@@ -75,7 +75,7 @@ for(const course of raceCourses.slice(6)){
    }
  })
  test(title+': every jump lands on the road, wheels down',()=>{
-   for(const [from,lip,,lo,hi] of [...layout.ramps.map(([a,b,c])=>[a,b,c,-2,2]),...layout.kickers])for(const [id,pace] of [['apex-27',14],['apex-27',21],['gymkhana-sti',18],['kdx200-1987',16],['skitter-8',20],['clay-comet',18],['tall-order',12],['cragjack',12],['dust-baron',12],['mg-midget-1972',17],['sportsman-570',12]]){
+   for(const [from,lip,,lo,hi] of [...layout.ramps.map(([a,b,c])=>[a,b,c,-2,2]),...layout.kickers])for(const [id,pace] of [['apex-27',14],['apex-27',21],['whirligust-88',18],['nettlewasp-200',16],['skitter-8',20],['clay-comet',18],['tall-order',12],['cragjack',12],['dust-baron',12],['crumpet',17],['tussock-500',12]]){
      const side=(lo+hi)/2,vehicle=vehicles.find(v=>v.id===id),car=new (driverOf(vehicle))(height,raceTune(tune(vehicle,[]))),spot=beside(from-6,side),kart=createKart()
      kart.set(COURSE,true);car.reset(spot.x,spot.z,spot.turn);car.v.set(-sin(spot.turn)*pace,0,-cos(spot.turn)*pace)
      let air=0,most=0

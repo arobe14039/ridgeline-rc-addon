@@ -397,7 +397,7 @@ function footprint(rig){
  function vertical(point){
    const slope=((center.x-point.x)*up.x+(center.z-point.z)*up.z)/max(.55,abs(up.y))
    const y=center.y+clamp(slope,-1,1)*Math.sign(up.y)
-   const bottom=m.radius+m.droop-.1,top=m.roof??(m.body==='jeep'?1:1.17)
+   const bottom=m.radius+m.droop-.1,top=m.roof??(m.body==='thistlejack'?1:1.17)
    return up.y>=0?[y-bottom,y+top]:[y-top,y+bottom]
  }
  return {right,back,center,span,vertical}
@@ -407,7 +407,7 @@ function footprint(rig){
 // horizontal impulse solver, so a bumper cannot launch a truck onto a roof.
 function above(upper,lower){
  const top=lower.q.x**2+lower.q.z**2>.5?lower.model.radius+lower.model.droop-.1:
-   lower.model.roof??(lower.model.body==='jeep'?1:1.17)
+   lower.model.roof??(lower.model.body==='thistlejack'?1:1.17)
  return upper.p.y-lower.p.y>top+upper.model.radius-.13
 }
 export function supportOnRigs(truck,others){
