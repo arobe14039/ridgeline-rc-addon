@@ -36,7 +36,7 @@ export const slots=[
  ['rear','Rear bumper','Armor','Factory|Tube guard|Tow package'+kits,'The tow package raises towing pull from 46 to 68 N. Adds overhang and mass.'],
  ['rails','Rock sliders','Armor','None|Tube sliders|Steel steps','Adds rocker contacts and mass on both sides.'],
  ['lights','Auxiliary lights','Armor','Factory|Twin spots|LED bar','Adds forward lighting and mounting weight.'],
- ['trim','Cabin & trim','Body','Factory|Saddle tan|Arctic grey','Seat upholstery on the Thistlejack and Crumpet, trim on the Furrowby and Brackenback. Cosmetic only.'],
+ ['trim','Cabin & trim','Body','Factory|Saddle tan|Arctic grey','Seat upholstery on the Mud Newt and Crumpet, trim on the Hay Bale and Rock Toad. Cosmetic only.'],
  ['glass','Glazing','Body','Factory|Smoke|Ice blue','Windshield and window tint. Cosmetic only.'],
  ['cargo','Cargo','Body','Empty|Tool chest|Expedition kit','Storage on the rack or rear deck adds weight and changes roll inertia.'],
  ['skid','Skid plate','Body','Factory|Alloy skid|Steel belly pan','A flat underbody contact surface adds mass and reduces clearance.'],
@@ -118,7 +118,7 @@ export const isTruck=model=>!model.road&&!['atv','plane','heli'].includes(model.
 export function roamTune(model){
  if(['plane','heli'].includes(model.body))return model
  const {high}=model.drive,ease={...model.drive,ease:EASE}
- // The Fernowl is the fastest of all, whatever the others carry.
+ // The Quick Finch is the fastest of all, whatever the others carry.
  if(model.formula)ease.high=Math.min(FASTEST*1.1,high)
  if(!isTruck(model))return Object.freeze({...model,drive:ease})
  return Object.freeze({...model,quick:true,drive:{...ease,reverse:high,high:Math.max(high,Math.min(FASTEST,high*2))}})

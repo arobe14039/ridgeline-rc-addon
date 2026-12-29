@@ -46,7 +46,7 @@ Benchmarks run stock vehicles in a new, unlisted room. Starting a run leaves the
 | Route | Workload |
 | --- | --- |
 | Kitchen Cup | Apex 27 follows the entire circuit, then repeats |
-| Razorback | Furrowby in 4L follows the winding ascent, then restarts at the bottom |
+| Razorback | Hay Bale in 4L follows the winding ascent, then restarts at the bottom |
 | Playroom loop | Apex 27 drives from the bed through the loop and out along the raceway |
 | Kitchen flyover | Kestrel H1 climbs and circles over the kitchen |
 | Kitchen Cup split | Two independent Apex drivers start half a lap apart |

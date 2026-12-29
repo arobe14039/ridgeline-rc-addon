@@ -1,4 +1,4 @@
-// The Whirligust's own wrap: a violet car with speed bands that lean back and
+// The Gravel Hare's own wrap: a violet car with speed bands that lean back and
 // break into checks at the tail. Every area is drawn in inches on one sheet.
 import {texture} from './vehicle.js'
 const {PI,abs,min,max,sin,cos,hypot}=Math
@@ -51,16 +51,15 @@ export function word(c,text,x,y,w,h,color,{weight=.2,lean=0,space=.45,curl=1.5}=
 }
 function path(c,points){c.beginPath();for(const p of points)c.lineTo(...p);c.closePath()}
 export function pill(c,x,y,w,h,r,color){c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
-// The Whirligust mark: a four-bladed pinwheel on a dark round plate.
+// The Gravel Hare mark: a long six-sided plate with two skid marks crossing it.
 export function crest(c,x,y,rx,ry,ring=.07){
- const r=min(rx,ry)
- c.save();c.translate(x,y);c.scale(r,r)
- for(const [k,color] of [[1,'#e4dfd2'],[1-ring,'#1c1430']]){c.beginPath();c.arc(0,0,k,0,2*PI);c.fillStyle=color;c.fill()}
- for(let i=0;i<4;i++){
-  c.save();c.rotate(i*PI/2+.3);c.fillStyle=i%2?ink.gold:ink.orange
-  c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(.62,.02,.74,.34);c.quadraticCurveTo(.5,.56,.2,.5);c.closePath();c.fill();c.restore()
+ const plate=k=>{c.beginPath();for(const [u,v] of [[-1,0],[-.62,.92],[.62,.92],[1,0],[.62,-.92],[-.62,-.92]])c.lineTo(u*k,v*k);c.closePath()}
+ c.save();c.translate(x,y);c.scale(rx,ry)
+ plate(1);c.fillStyle='#e4dfd2';c.fill();plate(1-ring);c.fillStyle='#1c1430';c.fill();c.clip()
+ for(const [d,color] of [[-.3,ink.orange],[.14,ink.gold]]){
+  c.strokeStyle=color;c.lineWidth=.24;c.beginPath();c.moveTo(-.95+d,-1);c.bezierCurveTo(-.5+d,.3,.1+d,-.5,.75+d,1);c.stroke()
  }
- c.fillStyle='#e4dfd2';c.beginPath();c.arc(0,0,.12,0,2*PI);c.fill();c.restore()
+ c.restore()
 }
 export function number(c,x,y,w,h,color,weight=.17){
  word(c,'88',x,y,w,h,color,{weight,lean:.22,curl:1.1})
@@ -123,14 +122,15 @@ function sheet(c){
   for(const [a,b,color] of checks){c.fillStyle=color;c.fillRect(s<0?a:-a-4.4,b,4.4,4.3)}
   // Words read from left to right on both sides, so x runs the other way there.
   const x=(z,w)=>s<0?z:-z-w
-  tumble(c,x(-91.4,12),17.5,12,2.5)
-  // A round number board on the front door, then the name over its sponsor.
-  const cx=s<0?-15:15;for(const [k,color] of [[9.4,X],[8.9,W]]){c.fillStyle=color;c.beginPath();c.arc(cx,21.6,k,0,2*PI);c.fill()}
-  number(c,cx-6.4,17.6,12.8,8,'#15121c',.19)
-  const panel=x(-4,40.5)
-  pill(c,panel,9.4,40.5,14.4,1.4,'#110e1a');word(c,'WHIRLIGUST',panel+1.8,16.6,36.8,5.2,W,{weight:.22,curl:1.25});honey(c,panel+1.8,11.4,28,2.8,Y);crest(c,panel+35.6,12.9,2.5,2.5,.08)
+  tumble(c,x(-93.4,12.4),18.4,12.4,2.7)
+  // Start number, hub maker and the long name panel.
+  pill(c,x(-27,16.6),29.3,16.6,4.6,.2,W);pill(c,x(-26.6,15.8),29.65,15.8,3.9,.1,'#0b0b10')
+  const plate=x(-26.6,15.8);word(c,'BACKYARD',plate+.5,32.2,6.6,.95,W,{weight:.2});word(c,'RALLY',plate+.5,30.1,6.6,1.75,O,{weight:.24});c.fillStyle=W;c.fillRect(plate+7.6,29.65,.25,3.9);word(c,'88',plate+9,30.1,5.4,3,W,{weight:.17})
+  c.fillStyle='#0d0d13';c.fillRect(x(-28.2,27.3),21.9,27.3,5.6);honey(c,x(-27.2,25.3),22.9,25.3,3.6)
+  const panel=x(-29,57)
+  pill(c,panel,9.9,57,8.6,1.4,'#110e1a');crest(c,panel+8.6,14.2,7.2,3.4,.06);word(c,'GRAVEL HARE',panel+17.4,12,37.6,4.5,W,{weight:.235,curl:1.25})
   // Rear quarter sponsors.
-  tumble(c,x(54,14),36.6,14,2.3,'#110e1a')
+  tumble(c,x(54,14),35.4,14,2.6,'#110e1a')
   const oil=x(62.2,9.4);pill(c,oil-.6,28.5,10.6,4.4,.3,'#110e1a');word(c,'OLD KETTLE',oil,30.4,9.4,1.8,W,{weight:.17});word(c,'- MOTOR OIL -',oil,29.1,9.4,.85,Y,{weight:.17})
   pill(c,x(77.4,10.6),23.8,10.6,2.3,.3,'#110e1a');word(c,'SIXPENNY',x(78,9.4),24.4,9.4,1.1,'#d9d4de',{weight:.2,lean:.2})
   word(c,'TRAIL CRISPS',x(-75,7.4),8.6,7.4,1.3,Y,{weight:.17,lean:.25})
@@ -153,7 +153,7 @@ function sheet(c){
   }
   honey(c,-14,-43.4,28,2.6,'#f1ebdd')
   // Badge and wordmark above the grille.
-  pill(c,-12.4,-85.6,24.8,3.9,.7,'#110e1a');crest(c,-9.6,-83.65,1.6,1.6,.08);word(c,'WHIRLIGUST',-7,-84.7,18.4,2.1,W,{weight:.24,curl:1.2})
+  pill(c,-12.4,-85.6,24.8,3.9,.7,'#110e1a');crest(c,-8.8,-83.65,3,1.5,.08);word(c,'GRAVEL HARE',-4.9,-84.7,16.2,2.1,W,{weight:.24,curl:1.2})
  })
  use('roof',()=>{
   // a to the viewer's right from the front, b back along the car.

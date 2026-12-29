@@ -3,7 +3,7 @@ import {atvInch as inch,tussock as spec} from './models.js'
 import {palette} from './tuning.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {mat,group,mesh,box,disc,ring,bake,texture,rcAntenna,lensGlass} from './vehicle.js'
-// The Tussock 500, a made-up utility quad in terracotta, drawn in inches: 50.5 in
+// The Bog Badger 500, a made-up utility quad in sand, drawn in inches: 50.5 in
 // wheelbase, z = 0 midway between the axles, nose toward -z, driver's left at
 // -x, with the suspension hanging.
 const {PI,sin,cos,abs,min,max,sqrt,hypot,sign}=Math,tau=2*PI,V=T.Vector3
@@ -174,10 +174,10 @@ function finishes(){
 }
 const decal=(w,h,paint,opts)=>mat(0xffffff,0,.45,{map:texture(w,h,paint),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,...opts})
 // Wide squared capitals, drawn as strokes in a unit box.
-const glyphs={C:[[1,.14,.86,0,.14,0,0,.14,0,.86,.14,1,.86,1,1,.86]],K:[[0,0,0,1],[1,0,.08,.55],[.42,.36,1,1]],G:[[1,.14,.86,0,.14,0,0,.14,0,.86,.14,1,.86,1,1,.86,1,.52,.55,.52]],U:[[0,0,0,.86,.14,1,.86,1,1,.86,1,0]],D:[[0,0,0,1,.84,1,1,.84,1,.16,.84,0,0,0]],H:[[0,0,0,1],[1,0,1,1],[0,.5,1,.5]],P:[[0,1,0,0,.86,0,1,.14,1,.5,.86,.62,.05,.62]],O:[[.14,0,.86,0,1,.14,1,.86,.86,1,.14,1,0,.86,0,.14,.14,0]],L:[[0,0,0,.86,.14,1,1,1]],A:[[0,1,.36,.08,.5,0,.64,.08,1,1],[.42,.7,.86,.7]],R:[[0,1,0,0,.86,0,1,.14,1,.46,.86,.58,.06,.58],[.55,.6,1,1]],I:[[.5,0,.5,1]],S:[[1,0,.14,0,0,.14,0,.36,.14,.48,.86,.48,1,.62,1,.86,.86,1,0,1]],T:[[0,0,1,0],[.5,0,.5,1]],M:[[0,1,0,0,.5,.6,1,0,1,1]],N:[[0,1,0,0,1,1,1,0]],5:[[1,0,0,0,0,.42,.86,.42,1,.56,1,.86,.86,1,0,1]],7:[[0,0,1,0,.4,1]],0:[[.14,0,.86,0,1,.14,1,.86,.86,1,.14,1,0,.86,0,.14,.14,0]]}
+const glyphs={' ':[],B:[[0,0,.86,0,1,.14,1,.36,.86,.5,1,.64,1,.86,.86,1,0,1,0,0],[0,.5,.86,.5]],E:[[1,0,0,0,0,1,1,1],[0,.5,.9,.5]],G:[[1,.14,.86,0,.14,0,0,.14,0,.86,.14,1,.86,1,1,.86,1,.52,.55,.52]],U:[[0,0,0,.86,.14,1,.86,1,1,.86,1,0]],D:[[0,0,0,1,.84,1,1,.84,1,.16,.84,0,0,0]],H:[[0,0,0,1],[1,0,1,1],[0,.5,1,.5]],P:[[0,1,0,0,.86,0,1,.14,1,.5,.86,.62,.05,.62]],O:[[.14,0,.86,0,1,.14,1,.86,.86,1,.14,1,0,.86,0,.14,.14,0]],L:[[0,0,0,.86,.14,1,1,1]],A:[[0,1,.36,.08,.5,0,.64,.08,1,1],[.42,.7,.86,.7]],R:[[0,1,0,0,.86,0,1,.14,1,.46,.86,.58,.06,.58],[.55,.6,1,1]],I:[[.5,0,.5,1]],S:[[1,0,.14,0,0,.14,0,.36,.14,.48,.86,.48,1,.62,1,.86,.86,1,0,1]],T:[[0,0,1,0],[.5,0,.5,1]],M:[[0,1,0,0,.5,.6,1,0,1,1]],N:[[0,1,0,0,1,1,1,0]],5:[[1,0,0,0,0,.42,.86,.42,1,.56,1,.86,.86,1,0,1]],7:[[0,0,1,0,.4,1]],0:[[.14,0,.86,0,1,.14,1,.86,.86,1,.14,1,0,.86,0,.14,.14,0]]}
 function letters(c,text,x,y,w,h,weight,color,lean=.12){
  c.save();c.strokeStyle=color;c.lineWidth=weight;c.lineJoin='miter';c.lineCap='butt'
- const each=[...text].map(k=>k==='I'?.28:1),gap=.3,total=each.reduce((a,b)=>a+b,0)+gap*(text.length-1),k=(w-lean*h)/total
+ const each=[...text].map(k=>k==='I'?.28:k===' '?.4:1),gap=.3,total=each.reduce((a,b)=>a+b,0)+gap*(text.length-1),k=(w-lean*h)/total
  let at=x
  ;[...text].forEach((g,i)=>{
   for(const l of glyphs[g]){c.beginPath();for(let j=0;j<l.length;j+=2)c.lineTo(at+(g==='I'?.5*each[i]:l[j]*each[i])*k+lean*h*(1-l[j+1]),y+l[j+1]*h);c.stroke()}
@@ -219,7 +219,7 @@ function bodywork(p,m,paint){
   g:[22.2,38.2,-16.5],o:[22.2,33.4,-11.5],q:[21.7,29.2,-9.5],r:[22.1,24.6,-9.2],s:[22.2,21.8,-8.9],
   A:[12,40.2,-17.4],B:[11,40.7,-9.6],C:[9.3,39.3,-3.4],V:[15.4,37.2,-15],U:[14.2,36.8,-7.6],a:[21.3,33.8,-10.8],b:[16.1,36.7,-13.5],c:[15.2,36.4,-7.9],d:[14.3,33.5,-5.1],e:[20.9,30.7,-9.3],Y:[13,33,-4],Z:[13,27.4,-3.4],D:[10.2,35.2,1.4],E:[10.2,31.8,6],F:[10.8,33.2,12],
   G:[10.2,28,10],H:[11.2,25.3,9.6],K:[11.8,28.9,3],L:[14.4,25.4,-4.2]
- },['g A V o','A B U V','B C U','U C D Y','o V U Y q','q Y Z r','r Z L s','Y D E K Z','Z K L','E F G H K'],{t:.5,r:.4,inside:[0,31,0]})
+ },['g A V o','A B U V','B C U','U C D Y','o V b a','V U c b','U Y d c','Y q e d','q o a e','a b c d e','q Y Z r','r Z L s','Y D E K Z','Z K L','E F G H K'],{t:.5,r:.4,inside:[0,31,0]})
  // Heel side of the rear fender: a broad face behind the rider's leg, then the
  // flare round the rear wheel.
  pair(p,paint,{
@@ -232,11 +232,6 @@ function bodywork(p,m,paint){
   h:[21.5,37.3,17.2],i:[22.7,36.7,24],j:[22.8,37.8,29.4],k:[22.4,39.1,39.2],l:[23.1,34.8,18.5],n:[23.1,35.6,26.6],o:[22.8,37,35.4],q:[22,37.9,39.8],
   r:[13,39.9,40.8],s:[13,38.2,41.8]
  },['a b i h','b c d i','d e j i','e f k j','f g k','h i n l','i j n','j k o n','k q o','k g q','f r s g'],{t:.55,r:.32,inside:[0,40,28]})
- // Round black lips along both wheel openings, and a pale band on the flank.
- both(s=>{
-  pipe(p,m.plastic,.75,flip(s,[[19.6,33.6,-31.8],[21.4,34,-31],[22.8,34.7,-25],[24,35,-18.4],[24,30.6,-13.6],[23.9,25.4,-11.7],[23.4,20.6,-10.2]]),3,12)
-  pipe(p,m.plastic,.75,flip(s,[[23.9,27.4,12.6],[24.2,32,14.4],[23.4,34.8,18.5],[23.2,35.6,26.6],[22.8,37,35.4],[21.8,37.9,40]]),3,12)
- })
 }
 function plastics(p,m){
  // Front storage lid and rack deck.
@@ -295,32 +290,54 @@ function plastics(p,m){
  box(p,m.deep,0,30,4,15,14,20,1)
 }
 function face(p,m,lamp){
- // Dark cheeks either side of the nose, each with one big round lamp.
+ // Black headlight housing, then the lamp set in it.
  pair(p,m.panel,{
-  a:[5.4,31.6,-38.2],b:[9.8,34.9,-36.9],c:[15.4,36.7,-33.2],d:[18.4,37,-30.8],e:[19.6,34,-30.2],f:[18.4,29,-31],g:[13.4,27,-35],h:[7,27.4,-37.6]
- },['a b g h','b c g','c d e f g'],{t:.8,r:.5,inside:[0,33,-22]})
+  a:[6.4,32.1,-38.1],b:[9.8,34.9,-36.8],c:[15.4,36.7,-32.9],d:[17.8,36.9,-31],e:[19.4,34.7,-30.4],f:[17.6,31.6,-31.6],g:[8.6,30,-37.1],h:[13.4,33.4,-36.7],
+  i:[10.4,33.8,-37.6],j:[11.7,35.1,-36.8],k:[16.8,36.1,-32.9],l:[18,34.4,-31.9],n:[17.1,33.4,-32.8],o:[12.6,31.5,-36.3]
+ },['a b i','b c k j i','c d e l k','e f o n l','f g o','g a i o'],{t:.8,r:.22,inside:[0,33,-22]})
+ const lens={i:[10.4,33.8,-37.6],j:[11.7,35.1,-36.8],k:[16.8,36.1,-32.9],l:[18,34.4,-31.9],n:[17.1,33.4,-32.8],o:[12.6,31.5,-36.3]}
  both(s=>{
-  box(p,m.deep,s*11.6,33,-29.6,13,7.4,3.4,.3)
-  const eye=group(p,s*12.6,31.8,-36.1);eye.rotation.y=PI-s*.34
-  disc(eye,m.panel,0,0,-.6,3.7,2.6,40);ring(eye,m.steel,0,0,.8,3.35,.3,48);disc(eye,m.dark,0,0,.5,3.2,.5,40)
-  const glass=mesh(eye,new T.SphereGeometry(3.15,36,14),m.led,0,0,.6);glass.scale.z=.22
-  for(let i=-6;i<=6;i++){const h=sqrt(9.2-(i*.46)**2);box(eye,m.steel,i*.46,0,.62+.21*h,.05,1.6*h,.06)}
-  const turn=group(p,s*17.6,31.6,-32.9);turn.rotation.y=PI-s*.75;disc(turn,m.panel,0,0,0,1.5,1.2,28);disc(turn,m.amber,0,0,.5,1.15,.9,28)
-  // Plain cover from the cheek down to the frame.
-  sheet(p,m.panel,flip(s,[[3.6,29.6,-37.7],[8.4,29,-37.2],[9.6,26.6,-35.6],[8.4,17,-36],[3.9,17,-37.4]]),.6)
+  const at=(u,v,d=0)=>{const a=vec(lens.j).lerp(vec(lens.k),u),b=vec(lens.o).lerp(vec(lens.n),u);a.lerp(b,v);return [s*(a.x-d*.45),a.y-d*.05,a.z+d*.75]}
+  box(p,m.deep,s*11.6,34,-29.6,13,6.4,3.4,.3)
+  // Dark bowl, bright band of lights, projector and reflector.
+  const bowl=Object.values(lens).map(([x,y,z])=>[s*(x-.9),y,z+1.6]);block(p,m.deep,bowl,bowl.map(([x,y,z])=>[x-s*.6,y,z+1]),.1)
+  const strip=mesh(p,new T.TubeGeometry(new T.LineCurve3(vec(at(.02,.12,.5)),vec(at(1.02,.12,.5))),1,.3,8),m.mirror)
+  for(let i=0;i<16;i++)mesh(p,new T.SphereGeometry(.2,8,6),m.led,...at(.02+i*.066,.12,.15))
+  const aim=(o,r=0)=>{o.rotation.set(0,-s*(.52+r),0);return o}
+  const eye=group(p,...at(.3,.58,.6));aim(eye);const ball=mesh(eye,new T.SphereGeometry(1.05,24,14),m.mirror);ball.scale.set(1.15,.92,.55);ring(eye,m.steel,0,0,-.05,1.16,.13,32).scale.set(1.1,.9,1)
+  box(eye,m.dark,0,.05,-.62,2,.12,.2)
+  for(const [u,v,w] of [[.66,.5,1.5],[.92,.45,1.1]]){const q=group(p,...at(u,v,.6));aim(q,.05);facets(q,m,w+.4,1.3,4,3,.3)}
+  const wide=group(p,...at(.3,.58,1));aim(wide);facets(wide,m,2.9,1.8,6,4,.7)
+  const cover=Object.values(lens).map(([x,y,z])=>[s*(x-.06),y,z+.12]),g=new T.BufferGeometry(),pos=[]
+  for(let i=1;i<cover.length-1;i++)for(const k of s>0?[0,i,i+1]:[0,i+1,i])pos.push(...cover[k])
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(pos.length/3*2),2));g.computeVertexNormals();mesh(p,g,m.clear)
+  // Cheek panel with the amber side marker.
+  sheet(p,m.panel,flip(s,[[5.6,29.2,-38],[8.4,29.6,-37],[10.4,28.8,-35],[9.6,26.6,-35.2],[8.7,24.6,-35.7],[8.2,16.6,-36.4],[6.4,16.4,-37.3],[6.2,24,-38]]),.5)
+  const mark=group(p,s*8,22.3,-36.75);mark.rotation.y=-s*.6;box(mark,m.deep,0,0,.05,1.7,4.5,.7,.25);box(mark,m.amber,0,0,-.3,1,3.6,.4,.15)
+  // Ear beside the grille with its round port.
+  sheet(p,m.panel,flip(s,[[3.6,29.6,-37.7],[6.6,31,-37.5],[7.2,28.4,-37.6],[5.4,26.6,-37.9],[5.2,17,-37.6],[3.9,17,-37.6],[3.9,24,-37.9]]),.6)
+  disc(p,m.deep,s*5.5,28.9,-37.85,.62,.5,24);ring(p,m.panel,s*5.5,28.9,-38.05,.66,.12,24)
  })
- // Grille: five flat bars in a shallow frame in front of the radiator.
+ // Grille: expanded metal in a shallow frame in front of the radiator.
  box(p,m.panel,0,29.55,-37.4,7.2,.5,1.2,.12)
  both(s=>box(p,m.deep,s*5.2,24,-35,3.4,11,1.6,.2))
  both(s=>box(p,m.panel,s*3.95,26.7,-37.4,.5,5.6,1.2,.15));box(p,m.panel,0,23.9,-37.4,8.4,.6,1.2,.15)
- box(p,m.deep,0,26.8,-36.4,7.6,5.8,.6);for(let i=0;i<5;i++)box(p,m.coat,0,24.7+i*1.05,-37.5,7.6,.5,.9,.15)
+ for(const s of [-1,1])box(p,m.deep,s*1.8,29.95,-38.3,1.2,.4,.5,.12)
+ box(p,m.deep,0,26.8,-35.6,8.6,7.2,1.2);for(let i=0;i<16;i++)box(p,m.dark,0,23.6+i*.42,-36.25,7.4,.07,.2)
+ const strands=group(p,0,26.8,-37.8)
+ for(let i=-10;i<=10;i++){
+  // Zigzag wires that touch their neighbours, which leaves diamond openings.
+  const pts=[]
+  for(let j=0;j<=16;j++){const x=i*.38+(j+i&1?.17:-.17);if(abs(x)<3.85)pts.push([x,-2.8+j*.35,0])}
+  if(pts.length>1)pipe(strands,m.wire,.085,pts,.01,5)
+ }
  // Skid plate, tow hook and lower crossmember.
  block(p,m.panel,[[-5,17.6,-37.6],[5,17.6,-37.6],[6.4,13.4,-34],[-6.4,13.4,-34]],[[-5,17.6,-36.8],[5,17.6,-36.8],[6.4,13.2,-33.2],[-6.4,13.2,-33.2]],.25)
  block(p,m.frame,[[-6.4,13.4,-34],[6.4,13.4,-34],[7.2,11.8,-14],[-7.2,11.8,-14]],[[-6.4,12.9,-34],[6.4,12.9,-34],[7.2,11.3,-14],[-7.2,11.3,-14]],.15)
  block(p,m.panel,mirror([[3.6,23.4,-37.3],[4.2,17.4,-37.2]]),mirror([[3.6,23.4,-36],[4.2,17.4,-36]]),.2)
  box(p,m.deep,0,20.6,-37.5,3.4,4,.4,.2);for(const x of [-1,1])disc(p,m.steel,x*2.9,18.4,-37.5,.3,.4,6)
- // TUSSOCK pressed into the lid.
- const name=decal(1024,140,c=>{letters(c,'TUSSOCK',27,23,960,94,17,'rgba(120,126,130,.5)',.2);letters(c,'TUSSOCK',22,18,960,94,17,'#0a0b0c',.2)})
+ // The name pressed into the lid.
+ const name=decal(1024,140,c=>{letters(c,'BOG BADGER',27,23,960,94,17,'rgba(120,126,130,.5)',.2);letters(c,'BOG BADGER',22,18,960,94,17,'#0a0b0c',.2)})
  sticker(p,name,[4.1,36.95,-35.98],[-4.1,36.95,-35.98],[4.1,35.85,-36.78])
 }
 // Plate from an outline in space, thickened toward the machine's middle.
@@ -330,23 +347,33 @@ function sheet(p,m,points,t,r=.22){
 }
 function bars(p,m){
  const R=.62
- // Bull bar: two upright hoops joined by three straight tubes.
- both(s=>pipe(p,m.coat,.75,flip(s,[[3.8,14,-34],[5.6,16.6,-39.4],[6.6,20,-41.2],[7.4,33.6,-41.2],[7.6,36,-39.4],[7.8,37.6,-34.6]]),2))
- for(const [y,x] of [[22,9.4],[27.4,17],[35,8.4]]){rod(p,m.coat,y===27.4?.75:.6,[-x,y,-41.1],[x,y,-41.1]);for(const s of [-1,1])mesh(p,new T.SphereGeometry(y===27.4?.75:.6,14,10),m.coat,s*x,y,-41.1)}
- both(s=>pipe(p,m.coat,.6,flip(s,[[16.6,27.4,-41.1],[19,27.8,-38.4],[19.4,29.6,-31.4]]),1.6))
- // Front rack: a flat tray of straight tubes on four short legs.
- const tray=(x,z0,z1,y0,y1,n)=>{
-  const at=(u,k)=>[u,y0+(y1-y0)*k,z0+(z1-z0)*k]
-  pipe(p,m.coat,.55,[at(0,0),at(x,0),at(x,1),at(-x,1),at(-x,0),at(0,0)],2)
-  for(let i=1;i<n;i++)rod(p,m.coat,.36,at(-x,i/n),at(x,i/n))
-  for(const s of [-1,1])rod(p,m.coat,.36,at(s*x*.45,0),at(s*x*.45,1))
- }
- tray(18.2,-34.4,-17.6,41.8,42,5)
- for(const s of [-1,1])for(const z of [-31.4,-20])rod(p,m.coat,.42,[s*14.6,39,z],[s*14.6,42,z])
- // Rear rack, longer, with a raised rail at its tail.
- tray(19.4,20.6,42.4,43,44.6,7)
- for(const s of [-1,1])for(const [z,y] of [[22.6,43],[39.6,44.4]])rod(p,m.coat,.42,[s*16.6,39,z],[s*16.6,y,z])
- pipe(p,m.coat,.5,[[-17,44.6,42.4],[-17,46.6,42.8],[17,46.6,42.8],[17,44.6,42.4]],1.6)
+ // Trail bumper: upper hoop, side plates round the lamps and the lower legs.
+ pipe(p,m.coat,R,mirror([[4.6,31.9,-41.2],[9.7,36.1,-39.2],[17.6,37.6,-35.2]]).toSorted((a,b)=>a[0]-b[0]),1.1)
+ both(s=>{
+  const q=a=>flip(s,a)
+  mesh(p,molded([...q([[17.2,38.3,-35.6],[19.3,38.5,-34.2],[21.2,35.4,-32.6],[19.6,30.5,-34.3],[18,30.6,-35.4],[19.5,35.1,-34],[18.6,36.9,-34.9],[17.2,37,-35.6]]),...q([[17.2,38.3,-34.5],[19.3,38.5,-33.1],[21.2,35.4,-31.5],[19.6,30.5,-33.2],[18,30.6,-34.3],[19.5,35.1,-32.9],[18.6,36.9,-33.8],[17.2,37,-34.5]])],[range(0,7,7),range(8,15,7),...range(0,7,7).map(i=>[i,(i+1)%8,(i+1)%8+8,i+8])],{r:.26}),m.coat)
+  pipe(p,m.coat,R,q([[18.8,31,-34.8],[14.4,29.7,-37.6],[8.9,28.3,-40.7],[7.4,26.6,-41.3],[6.9,21.4,-40.6],[5.9,17.3,-39.3],[4.3,15.6,-37.6],[3.6,14.6,-34.6]]),1.6)
+  pipe(p,m.coat,.5,q([[6.4,32.7,-40.5],[9.9,28.8,-40.2]]))
+  for(const [x,y,z] of [[19.4,37.6,-34.4],[19.4,31.4,-34.6]])disc(p,m.steel,s*x,y,z,.28,.5,6)
+ })
+ // Winch-mount shelf across the legs.
+ const shelf=[[7.8,24,-40.6],[7.4,23.4,-42.2],[7,21.6,-41.9],[7,21.4,-41.4],[7.2,22.9,-41.6],[7.6,23.5,-40.5]]
+ block(p,m.coat,shelf,shelf.map(([x,y,z])=>[-x,y,z]),.12)
+ for(const x of [-3.2,1.6]){const h=disc(p,m.deep,x,22.5,-42.08,.45,.12,16);h.scale.x=1.35}
+ // Front rack rail: low over the lid, high along the sides.
+ const L=[[0,40.2,-35.7],[5.2,40.2,-35.6],[10.2,41.7,-34],[14.8,42,-30.6],[18.2,42.2,-26],[19.8,42.7,-22],[20,42.6,-19.8],[20,40,-18.4]]
+ pipe(p,m.coat,.46,[...L.toReversed(),...L.slice(1).map(([x,y,z])=>[-x,y,z])],1.4)
+ both(s=>{
+  const q=a=>flip(s,a)
+  pipe(p,m.coat,.36,q([[4.2,40.2,-35.6],[3.4,37.4,-34.2]]));pipe(p,m.coat,.36,q([[18.2,42.2,-26],[18.2,39.4,-26]]));pipe(p,m.coat,.36,q([[11.8,41.8,-32.8],[11.6,38.4,-32]]))
+  // Tie-down loops.
+  pipe(p,m.coat,.25,q([[19.8,42.5,-20.6],[18.5,41.1,-20.6],[18.4,41.1,-23.4],[19.6,42.5,-23.4]]),.6)
+  pipe(p,m.coat,.25,q([[14.6,42,-30.8],[13.4,40.8,-29.6],[15,40.8,-27.6],[16.6,42.1,-28.2]]),.6)
+  // Rear extender rail.
+  pipe(p,m.coat,.46,q([[19.6,39.8,21],[19.6,42,22.8],[19.7,43.6,29.8],[19.2,45,40.2],[17.4,45.3,42.4],[0,45.4,43]]),1.6)
+  pipe(p,m.coat,.36,q([[19.3,44.8,39],[19.2,41.6,38]]));pipe(p,m.coat,.36,q([[8,45.4,42.9],[7,42,40.2]]))
+  pipe(p,m.coat,.25,q([[19.6,43.8,31.4],[18.3,42.4,31.6],[18.3,42.6,34.2],[19.5,44.2,34.6]]),.6);pipe(p,m.coat,.25,q([[12.4,45.4,42.8],[12.4,43.8,41.8],[9.6,43.8,41.8],[9.6,45.4,42.9]]),.6)
+ })
 }
 function seat(p,m){
  // Rows run across the seat from left to right.
@@ -372,16 +399,16 @@ function badges(p,m,paint){
   c.fillStyle='#d9601a';c.beginPath();c.moveTo(110,365);c.lineTo(490,285);c.lineTo(440,480);c.lineTo(250,450);c.fill()
   if(flipped){c.translate(512,0);c.scale(-1,1)}
   c.transform(1,flipped?.22:-.22,0,1,0,flipped?0:112)
-  letters(c,'500',flipped?90:140,110,290,110,32,'#f3e7c8',.2)
+  letters(c,'500',flipped?90:140,110,290,110,32,'#fff',.2)
  })
  const name=flipped=>decal(1024,512,c=>{
   if(flipped){c.translate(1024,0);c.scale(-1,1)}
   c.fillStyle='#101113';c.beginPath();c.moveTo(20,150);c.lineTo(1000,30);c.lineTo(860,200);c.lineTo(190,490);c.fill()
   if(flipped){c.translate(1024,0);c.scale(-1,1)}
   c.transform(1,flipped?.16:-.16,0,1,0,flipped?20:150)
-  letters(c,'TUSSOCK',flipped?250:170,70,600,54,8,'#d5dadd',.2);letters(c,'500',flipped?400:220,160,400,92,28,'#fff',.2)
+  letters(c,'BOG BADGER',flipped?250:170,70,600,54,8,'#d5dadd',.2);letters(c,'500',flipped?400:220,160,400,92,28,'#fff',.2)
  })
- const maker=decal(1024,160,c=>letters(c,'TUSSOCK',30,30,960,100,16,'#1b1c1e',.2))
+ const maker=decal(1024,160,c=>letters(c,'BOG BADGER',30,30,960,100,16,'#1b1c1e',.2))
  for(const s of [-1,1]){
   const put=(m,tl,tr,bl)=>sticker(p,m,...flip(s,[tl,tr,bl]))
   // Seen from the right the nose is on the right, so the corners swap.
@@ -391,11 +418,14 @@ function badges(p,m,paint){
   const on=(u,v)=>vec([12,40.2,-17.4]).lerp(vec([11,40.7,-9.6]),u).lerp(vec([15.4,37.2,-15]).lerp(vec([14.2,36.8,-7.6]),u),v).add(new V(.17,.17,.03)).toArray()
   put(name(s>0),...s<0?[on(.2,.08),on(1.14,.08),on(.2,.98)]:[on(1.14,.08),on(.2,.08),on(1.14,.98)])
   for(const [x,y,z] of [[10.7,32,11.2],[10.7,28,9.4]])disc(p,m.deep,s*x,y,z,.3,.4,12).rotation.set(0,0,PI/2)
-  // Badge on the cowl: a tuft of grass in the wind.
+  // Badge on the cowl: a badger's striped face.
   const star=decal(128,128,c=>{
-   c.fillStyle='#f0e3c0';c.fillRect(6,8,116,112);c.fillStyle='#4f6b2e'
-   for(const [x,tip,h] of [[34,8,46],[44,30,78],[56,52,96],[68,84,90],[80,104,70],[90,118,44]]){c.beginPath();c.moveTo(x-7,108);c.quadraticCurveTo(x-6,108-h*.6,tip,108-h);c.quadraticCurveTo(x+8,108-h*.5,x+7,108);c.fill()}
-   c.fillStyle='#8a5a34';c.fillRect(20,104,88,9)
+   const egg=(x,y,a,b,k,turn=0)=>{c.fillStyle=k;c.beginPath();c.ellipse(x,y,a,b,turn,0,tau);c.fill()}
+   c.fillStyle='#d9601a';c.fillRect(6,8,116,112)
+   for(const s of [-1,1]){egg(64+s*36,34,13,12,'#1b1c1e');egg(64+s*36,36,7,6,'#f6f1e6')}
+   egg(64,58,42,34,'#f6f1e6');egg(64,82,21,30,'#f6f1e6')
+   for(const s of [-1,1]){egg(64+s*21,58,10,34,'#1b1c1e',s*.32);egg(64+s*20,60,4,4.5,'#f6f1e6')}
+   egg(64,104,11,8,'#1b1c1e')
   })
   sticker(p,star,s<0?[-5.75,42.05,-24.3]:[5.75,42.05,-22.6],s<0?[-5.75,42.05,-22.6]:[5.75,42.05,-24.3],s<0?[-7.4,41.35,-24.4]:[7.4,41.35,-22.5])
   // Rear side reflector.
@@ -407,8 +437,10 @@ function tail(p,m){
  both(s=>{
   const side=[[30.4,37],[35.6,38.4],[41.6,38.4],[41.8,37.7],[40,37.2],[37.7,31.2],[36.2,31],[33.2,34.2]],x=y=>19.4+(y-31)*.4
   block(p,m.panel,side.map(([z,y])=>[s*x(y),y,z]),side.map(([z,y])=>[s*13,y,z]),.25)
-  const l=group(p,s*17,35.4,39.4);l.rotation.x=.37
-  for(const [x,o,q] of [[-1.7,m.lamp,1.35],[1.7,m.red,1.35]]){disc(l,m.dark,x,0,.1,q+.3,.6,30);disc(l,o,x,0,.35,q,.6,30)}
+  const lens=[[35.6,37.3],[38.2,37],[38.5,34.9],[37.7,34.1],[35.7,36.1]]
+  block(p,m.smoke,lens.map(([z,y])=>[s*(x(y)+.12),y,z]),lens.map(([z,y])=>[s*(x(y)-.4),y,z]),.12)
+  const beam=[[36,36.6],[38,36.3],[38.1,35.8],[36.2,36.1]];block(p,m.lamp,beam.map(([z,y])=>[s*(x(y)+.2),y,z]),beam.map(([z,y])=>[s*x(y),y,z]),.05)
+  const l=group(p,s*17,35.5,39.5);l.rotation.x=.37;box(l,m.smoke,0,0,-.1,6.4,3,.5,.3);box(l,m.lamp,0,.4,.1,5.4,.7,.25,.12);box(l,m.red,0,-.7,.08,5.4,.8,.25,.12);for(let i=-3;i<=3;i++)box(l,m.deep,i*.75,.4,.2,.08,.75,.1)
  })
  // Tail panel between them, and the receiver hitch low on the frame.
  block(p,m.panel,mirror([[13,38.4,41.4],[13,35.2,39.4],[8,33.4,38.4]]),mirror([[13,38.4,40.2],[13,35.2,38.2],[8,33.4,37.2]]),.3)
@@ -471,9 +503,20 @@ function machinery(p,m){
 // Handlebar, headlight pod and controls. Origin on the steering post, y up.
 function cockpit(m,paint){
  const w=new T.Group(),p=group(w,0,-41,13)
- // Low dash with a small painted visor. The lamps are on the body.
- block(p,m.plastic,mirror([[4.4,49.8,-15.4],[5,45.4,-15.6]]),mirror([[5.2,49.8,-13],[5.6,45,-13]]),.4)
- sheet(p,paint,mirror([[4,51.6,-16.6],[6,51,-13]]),.5,.2)
+ pair(p,paint,{
+  a:[0,48.4,-19.6],b:[4,47.8,-18.9],c:[0,49.6,-18.2],d:[3.2,49.4,-17.8],e:[0,43.1,-20.6],f:[4.3,43.3,-19.9],
+  g:[0,50.6,-15.6],h:[3.4,50.5,-15.2],i:[5.4,49.8,-14],j:[6.6,47.2,-14.2],l:[5.6,44.5,-14.4],n:[4.9,45.2,-18.4],
+  o:[3.4,47.4,-18.9],q:[3.1,44.3,-19.5],r:[0,47.9,-19.7],s:[0,43.9,-20.2]
+ },['a b d c','c d h g','d i h','b i d','b n j i','f l j n','a r o b','b o q f n','q s e f'],{t:.5,r:.24,inside:[0,47,-12]})
+ // Lamp: dark bowl, brow light, two projectors and a clear cover.
+ block(p,m.deep,mirror([[3.7,47.6,-18],[3.5,43.9,-18.7]]),mirror([[3.6,47.6,-16.4],[3.4,43.9,-17]]),.1)
+ both(s=>{
+  const brow=sheet(p,m.led,flip(s,[[0,47.6,-19.35],[3.1,47.15,-18.75],[3,46.7,-18.8],[0,47.1,-19.4]]),.2,.06)
+  const eye=group(p,s*1.6,45.6,-18.75);eye.rotation.y=-s*.15;facets(eye,m,2.7,2,6,4,.7);const ball=mesh(eye,new T.SphereGeometry(.5,18,12),m.mirror,0,0,-.2);ball.scale.z=.6
+  disc(p,m.deep,s*5.75,45.8,-15.9,.3,.4,12).rotation.set(0,0,PI/2)
+ })
+ box(p,m.deep,0,45.7,-19.1,.4,2.8,.6,.1)
+ const glass=sheet(p,m.clear,mirror([[3.35,47.35,-18.95],[3.05,44.35,-19.55]]).toSpliced(1,0),.05,.02)
  // Black rear half, gauge and its hood.
  pair(p,m.plastic,{
   a:[0,51,-15],b:[3.8,50.9,-14.8],c:[5.8,50,-13.8],d:[6.9,47.2,-13.8],e:[5.8,44.4,-14],f:[0,43.6,-14.6],
@@ -538,12 +581,17 @@ function buildWheel(m,width){
   pipe(w,m.tread,.13,pts,.1,5)
  }
  for(const s of [-1,1])for(const r of [8.7,9.9])ring(w,m.wall,0,0,s*(h+(r<9?-.02:.02)),r,.08,60)
- // Rim lip, barrel and a dished plate with eight round holes.
+ // Rim lip, barrel and the four broad spokes.
  lathe(m.rim,[[7.8,h-1],[7.95,h-.3],[7.85,h+.06],[7.6,h+.12],[7,h-.12],[6.75,h-.5],[6.75,h-1.8]],72)
  lathe(m.dark,[[7.6,-h+.6],[7,-h+1],[6.5,-h+2],[6.5,h-2.4],[6.75,h-1.6]],56).material.side=T.DoubleSide
- const P=(r,a)=>[r*sin(a),r*cos(a)],plate=new T.Shape().absarc(0,0,7.5,0,tau,false)
- for(let q=0;q<8;q++){const [x,y]=P(5.35,(q+.5)*PI/4);plate.holes.push(new T.Path().absarc(x,y,1.35,0,tau,true))}
- const g=new T.ExtrudeGeometry(plate,{curveSegments:40,depth:.75,bevelThickness:.22,bevelSize:.2,bevelOffset:-.2,bevelSegments:2}),at=g.attributes.position
+ const plate=new T.Shape(),P=(r,a)=>[r*sin(a),r*cos(a)]
+ // One quarter: from the notch beside the hub, out along one spoke and back.
+ for(let q=0;q<4;q++){
+  const a=q*PI/2,line=[P(2.5,a-.74),P(3.2,a-.5),P(4.6,a-.34),P(6.6,a-.27),P(7.7,a-.36),P(7.7,a+.36),P(6.6,a+.27),P(4.6,a+.34),P(3.2,a+.5),P(2.5,a+.74)]
+  line.forEach((v,i)=>q||i?plate.lineTo(...v):plate.moveTo(...v))
+ }
+ plate.closePath()
+ const g=new T.ExtrudeGeometry(plate,{depth:.75,bevelThickness:.22,bevelSize:.2,bevelOffset:-.2,bevelSegments:2}),at=g.attributes.position
  for(let i=0;i<at.count;i++){const r=hypot(at.getX(i),at.getY(i));at.setZ(i,at.getZ(i)+h-1.12-.55*max(0,(6.4-r)/3.6))}
  g.computeVertexNormals();mesh(w,g,m.rim)
  disc(w,m.rim,0,0,h-1.2,1.75,1.5,32);disc(w,m.deep,0,0,h-.42,1.2,.35,28);ring(w,m.rim,0,0,h-.45,1.45,.2,30)

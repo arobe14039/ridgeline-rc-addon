@@ -25,7 +25,7 @@ export const summit=defineVehicle({
 export const inch=1.88/83.5
 // A small old trail wheel: the narrow Trail runner option in the garage.
 export const classic=Object.freeze({id:'classic-15',radius:14*inch,width:7.5*inch})
-// The Furrowby pickup crawler. Normalize the 99 mm wheelbase to the trail fleet.
+// The Hay Bale pickup crawler. Normalize the 99 mm wheelbase to the trail fleet.
 // Body coordinates use millimeters above the ground at static ride height.
 const mm=1.88/99
 const settle=.087,thistlejackShell=[]
@@ -36,14 +36,14 @@ for(const s of [-1,1]){
  thistlejackShell.push([s*17,49,-54,4],[s*14,31,-66,3],[s*24,33,74,4])
 }
 thistlejackShell.push([0,23,0,5],[0,34,-63,4],[0,32,74,4])
-// The Thistlejack on the same chassis as the Furrowby.
+// The Mud Newt on the same chassis as the Hay Bale.
 export const thistlejack=defineVehicle({
- id:'thistlejack',handling:{flex:.08,expo:.24,center:1.06,hold:1.14,roll:1.2},massDrop:.22,body:'thistlejack',color:0x2c6a4c,mm,
+ id:'thistlejack',handling:{flex:.08,expo:.24,center:1.06,hold:1.14,roll:1.2},massDrop:.22,body:'thistlejack',color:0xd01712,mm,
  wheelbase:99*mm,track:59.8*mm,radius:19.3*mm,width:15*mm,
  offset:-29.3*mm,droop:10*mm+settle,bump:.122,spring:9.81/(4*settle),roof:47.4*mm,inertia:[.84,.97,.34],
  shell:thistlejackShell.map(([x,y,z,r])=>[x*mm,(y-29.3)*mm,z*mm,r*mm])
 })
-// The Brackenback, on the same chassis with 34 x 12.5 mm
+// The Rock Toad, on the same chassis with 34 x 12.5 mm
 // tires. The contact shell leaves out the mirrors, tools and antenna.
 const hardtop=[]
 for(const s of [-1,1]){
@@ -53,7 +53,7 @@ for(const s of [-1,1]){
 }
 hardtop.push([0,20.5,0,5],[0,37,-71,4],[0,28,66,4],[0,43,75,8])
 export const brackenback=defineVehicle({
- id:'brackenback',handling:{flex:.09,expo:.32,center:1.12,hold:1.22,roll:1.55},massDrop:.2,body:'brackenback',color:0x4a7a96,mm,
+ id:'brackenback',handling:{flex:.09,expo:.32,center:1.12,hold:1.22,roll:1.55},massDrop:.2,body:'brackenback',color:0x84cc00,mm,
  wheelbase:99*mm,track:57.5*mm,radius:17*mm,width:12.5*mm,
  offset:-27*mm,droop:10*mm+settle,bump:.1,spring:9.81/(4*settle),roof:45.6*mm,inertia:[.9,1.03,.38],
  shell:hardtop.map(([x,y,z,r])=>[x*mm,(y-27)*mm,z*mm,r*mm])
@@ -66,7 +66,7 @@ for(const s of [-1,1]){
 }
 pickupShell.push([0,22,0,5],[0,37,-72,4],[0,36,81,4])
 export const furrowby=defineVehicle({
- id:'furrowby',handling:{flex:.1,expo:.39,center:1.18,hold:1.3,roll:1.85},body:'furrowby',color:0xd2a02e,massDrop:.18,mm,
+ id:'furrowby',handling:{flex:.1,expo:.39,center:1.18,hold:1.3,roll:1.85},body:'furrowby',color:0x69b3b2,massDrop:.18,mm,
  wheelbase:99*mm,track:61*mm,radius:19*mm,width:16*mm,
  offset:-29*mm,droop:10*mm+.108,bump:.072,spring:9.81/(4*.108),
  roof:46*mm,inertia:[.91,1.04,.395],
@@ -94,13 +94,13 @@ for(const s of [-1,1]){
 }
 roadster.push([0,41.8,3.5,1.6],[0,17,-61,3],[0,17,66,3],[0,11.5,0,3])
 export const crumpet=defineVehicle({
- id:'crumpet',body:'crumpet',road:true,color:0xe6d5a0,massDrop:.15,ride:crumpetRide,
+ id:'crumpet',body:'crumpet',road:true,color:0x8a0814,massDrop:.15,ride:crumpetRide,
  wheelbase:80*inch,track:46.3*inch,rearTrack:44.75*inch,radius:axleHeight,width:6.1*inch,
  droop:crumpetRide+.052,bump:.034,spring:9.81/(4*.052),offset:0,
  inertia:[.76,.94,.2],halfLength:1.55,roof:43.4*inch-crumpetRide-axleHeight,
  shell:roadster.map(([x,y,z,r])=>[x*inch,y*inch-crumpetRide-axleHeight,z*inch,r*inch])
 })
-// The Whirligust rally car: 104.3 in wheelbase, 184 in long, 25 in tires.
+// The Gravel Hare rally car: 104.3 in wheelbase, 184 in long, 25 in tires.
 // Drawn in inches at the size of a large rally RC car. The contact shell leaves
 // out the splitter, canards, wing and antenna.
 export const rallyInch=.018
@@ -118,7 +118,7 @@ export const whirligust=defineVehicle({
  inertia:[.8,.98,.24],halfLength:1.66,roof:55*rallyInch-stageRide-stageHub,
  shell:stage.map(([x,y,z,r])=>[x*rallyInch,y*rallyInch-stageRide-stageHub,z*rallyInch,r*rallyInch])
 })
-// The Tussock 500 quad: 50.5 in wheelbase, 26 in tires. Drawn in inches at
+// The Bog Badger 500 quad: 50.5 in wheelbase, 26 in tires. Drawn in inches at
 // the size of a large RC quad. The contact shell leaves out the racks' rails,
 // the handlebar and the antenna.
 export const atvInch=.03
@@ -130,13 +130,13 @@ for(const s of [-1,1]){
 }
 quad.push([0,45,-15,4],[0,36,8,4],[0,15,34,3.5])
 export const tussock=defineVehicle({
- id:'tussock-500',handling:{flex:.1,expo:.3,center:1.1,hold:1.2,roll:1.5},body:'atv',voice:'thumper',color:0xb0492c,massDrop:.24,ride:quadRide,
+ id:'tussock-500',handling:{flex:.1,expo:.3,center:1.1,hold:1.2,roll:1.5},body:'atv',voice:'thumper',color:0xb58a4c,massDrop:.24,ride:quadRide,
  wheelbase:50.5*atvInch,track:39*atvInch,rearTrack:38*atvInch,radius:quadHub,width:9*atvInch,
  offset:0,droop:quadRide+.14,bump:.03,spring:9.81/(4*.14),
  inertia:[.62,.7,.3],halfLength:1.28,roof:44*atvInch-quadRide-quadHub,
  shell:quad.map(([x,y,z,r])=>[x*atvInch,(y-2)*atvInch-quadRide-quadHub,z*atvInch,r*atvInch])
 })
-// The Nettlewasp 200 dirt bike: 56 in wheelbase, 21 in front and 18 in rear wheels, 10.6 in
+// The Dirt Cricket 200 dirt bike: 56 in wheelbase, 21 in front and 18 in rear wheels, 10.6 in
 // of travel. Drawn in inches. One wheel per axle, so there is no track: see motorbike.js.
 // The contact shell is what touches down in a fall: bars, pegs, seat, tail and pipe.
 export const bikeInch=.0245
@@ -198,8 +198,8 @@ export const baron=design({
  wheelbase:330,track:258,radius:58,width:42,ride:.3,sag:.16,up:.25,long:272,roof:264,inertia:[1.05,1.15,.55],
  shell:[[40,88,-60,8],[40,88,70,8],[96,92,-60,8],[96,92,70,8],[0,92,-240,10],[100,140,-245,12],[112,178,-165,12],[112,180,165,12],[108,150,255,12],[0,150,262,12],[70,250,-10,10],[72,250,62,10]]
 })
-// The Fernowl 71 as a 1:10 car. `downforce` presses it down with speed, so it
-// takes fast bends flat out. The shell leaves out the wings, the mirrors and the screen.
+// The Quick Finch 71 as a 1:10 car. `downforce` presses it down with speed, so it
+// takes fast bends flat out. The shell leaves out the wings, the mirrors and the halo.
 export const fernowl=design({
  id:'fernowl-71',formula:true,downforce:.012,tuned:{mass:1.45,high:1.75,loss:2,low:1,thrust:1.9,grip:.5,rate:1.2,lock:1.25,damping:1.1},
  body:'formula',road:true,unit:.00575,color:0xc24a1f,massDrop:.09,

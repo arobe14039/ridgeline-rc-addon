@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.271.0
+
+**The eight made-up vehicles look the way they did in 1.269.0, with easier names**
+
+- The bodies, colors and wheels of 1.269.0 are back. The names are easier to say, with badges to match: **Mud Newt** (open crawler, was Thistlejack), **Hay Bale** (pickup, was Furrowby), **Rock Toad** (four-door crawler, was Brackenback), **Gravel Hare 88** (rally car, was Whirligust 88), **Bog Badger 500** (four-wheeler, was Tussock 500), **Dirt Cricket 200** (dirt bike, was Nettlewasp 200) and **Quick Finch 71** (grand prix car, was Fernowl 71). The **Crumpet** keeps its name.
+- Speed, grip, size and handling are the same as before. Saved builds, best times and unlocks stay with their vehicle.
+
 ## 1.270.0
 
 **The eight made-up vehicles are redrawn, further away from any real one**

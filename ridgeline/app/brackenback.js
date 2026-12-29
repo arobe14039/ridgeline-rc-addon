@@ -2,7 +2,7 @@ import * as T from 'three'
 import {mergeGeometries,toCreasedNormals} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {mat,group,mesh,box,disc,ring,bake,texture} from './vehicle.js'
 import {smooth,mix,tube,outline,extrude,sheet,front,mirror,decal,FACE,lettering,badge} from './thistlejack.js'
-// The Brackenback, our own four-door expedition wagon with a loaded roof.
+// The Rock Toad, our own four-door trail rig with its overland parts.
 // In millimeters: y = 0 on the ground at ride
 // height, z = 0 midway between the axles, nose toward -z.
 const {PI,sin,cos,abs,min,max,sqrt,hypot,sign}=Math,tau=2*PI
@@ -45,19 +45,23 @@ function bend(g,f){
 const strip=(p,m,r,points)=>{const o=tube(p,m,r,points);o.castShadow=false;return o}
 
 // ---- Artwork ----------------------------------------------------------------
-// The Brackenback's mark: a fern frond that curls over. Unit size, drawn with the
-// current fill.
+// The Rock Toad's mark: a toad's wide face with bulging eyes. Unit size, drawn
+// with the current fill.
 function emblem(c){
- c.save();c.strokeStyle=c.fillStyle;c.lineCap='round';c.lineWidth=.12
- c.beginPath();c.moveTo(-.1,.92);c.quadraticCurveTo(-.2,.1,.1,-.5);c.quadraticCurveTo(.3,-.95,.58,-.66);c.quadraticCurveTo(.72,-.42,.46,-.36);c.stroke()
- for(let i=0;i<6;i++){
-  const y=.62-i*.2,x=-.15+.03*i*i*.4,l=.62-i*.07
-  for(const s of [-1,1]){c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+s*l*.5,y-.3,x+s*l,y-.2);c.quadraticCurveTo(x+s*l*.5,y-.06,x,y);c.fill()}
+ const holes=draw=>{c.beginPath();draw();c.fill('evenodd')}
+ // Head with a long mouth, one ring for each eye, and two toes at each side.
+ holes(()=>{
+  c.ellipse(0,.2,.92,.56,0,0,tau);c.moveTo(-.7,.24);c.quadraticCurveTo(0,.7,.7,.24);c.quadraticCurveTo(0,.52,-.7,.24);c.closePath()
+  for(const s of [-1,1]){c.moveTo(s*.13+.05,-.02);c.arc(s*.13,-.02,.05,0,tau)}
+ })
+ for(const s of [-1,1]){
+  holes(()=>{c.arc(s*.5,-.44,.31,0,tau);c.moveTo(s*.5+.17,-.44);c.arc(s*.5,-.44,.17,0,tau)})
+  for(const x of [.36,.62]){c.beginPath();c.ellipse(s*x,.84,.11,.09,0,0,tau);c.fill()}
  }
- c.restore()
 }
 const strokes={
- K:[[0,0,0,1],[1,0,.1,.5,1,1]],A:[[0,1,0,0,1,0,1,1],[0,.58,1,.58]],M:[[0,1,0,0,.5,.6,1,0,1,1]],L:[[0,0,0,1,1,1]],E:[[1,0,0,0,0,1,1,1],[0,.5,.9,.5]],4:[[.72,1.1,.72,0,0,.68,1.08,.68]],
+ ' ':[],T:[[0,0,1,0],[.5,0,.5,1]],D:[[0,0,1,.2,1,.8,0,1,0,0]],K:[[0,0,0,1],[1,0,.1,.5,1,1]],
+ A:[[0,1,0,0,1,0,1,1],[0,.58,1,.58]],M:[[0,1,0,0,.5,.6,1,0,1,1]],L:[[0,0,0,1,1,1]],E:[[1,0,0,0,0,1,1,1],[0,.5,.9,.5]],4:[[.72,1.1,.72,0,0,.68,1.08,.68]],
  R:[[0,1,0,0,1,0,1,.52,.1,.52],[.5,.52,1,1]],U:[[0,0,0,1,1,1,1,0]],B:[[0,0,1,0,1,1,0,1,0,0],[0,.5,1,.5]],I:[[.5,0,.5,1]],
  C:[[1,0,0,0,0,1,1,1]],O:[[0,0,1,0,1,1,0,1,0,0,.2,0]],N:[[0,1,0,0,1,1,1,0]],
  S:[[1,0,0,0,0,.5,1,.5,1,1,0,1]],X:[[0,0,1,1],[1,0,0,1]],3:[[0,0,1,0,1,1,0,1],[.25,.5,1,.5]],0:[[0,0,1,0,1,1,0,1,0,0,.2,0]]
@@ -67,7 +71,7 @@ function write(c,text,x,y,w,h,gap,passes){
   c.strokeStyle=color;c.lineWidth=width;c.lineJoin=c.lineCap='miter';c.lineCap='butt'
   let at=x
   for(const k of text){
-   const wide=k==='I'?w*.3:w
+   const wide=k==='I'?w*.3:k===' '?w*.15:w
    for(const line of strokes[k]){c.beginPath();for(let i=0;i<line.length;i+=2)c.lineTo(at+line[i]*wide,y+line[i+1]*h);c.stroke()}
    at+=wide+gap
   }
@@ -79,26 +83,28 @@ function molded(c,draw){
 }
 function wordmark(c){
  c.save();c.translate(62,78);c.scale(50,50);emblem(c);c.restore()
- const done=lettering(c,'BRACKENBACK',132,48,374,56,900);c.fillText('BRACKENBACK',0,0);done()
+ const done=lettering(c,'ROCK TOAD',132,44,374,66,900);c.fillText('ROCK TOAD',0,0);done()
 }
 let art
 function artwork(){
  return art??={
   name:decal(texture(1200,120,c=>{
    c.transform(1,0,-.32,1,30,0)
-   write(c,'BRACKENBACK',44,30,64,60,36,[['#f0e8d4',17]])
+   write(c,'ROCK TOAD',46,27,84,66,49,[['#17100f',50],['#a01d17',39],['#1c1817',31],['#6f7176',22]])
   }),{roughness:.35,metalness:.2,side:T.BackSide}),
   mark:decal(texture(256,256,c=>{
    c.fillStyle='#0d0f0f';c.beginPath();c.roundRect(2,2,252,252,14);c.fill()
    c.fillStyle='#e6e7ec';c.translate(128,126);c.scale(96,96);emblem(c)
   })),
   side:decal(texture(512,320,c=>{
-   const done=lettering(c,'LONG',44,60,424,96,800);c.fillStyle='#f0e8d4';c.fillText('LONG',0,0);done()
-   const small=lettering(c,'WAY ROUND',44,196,424,60,800);c.fillStyle='#e39a3b';c.fillText('WAY ROUND',0,0);small()
+   const done=lettering(c,'Rock Toad',24,60,460,110,700)
+   c.lineJoin='round';c.strokeStyle='#1c1212';c.lineWidth=34;c.strokeText('Rock Toad',0,0);c.strokeStyle='#5b2a6b';c.lineWidth=15;c.strokeText('Rock Toad',0,0)
+   c.fillStyle='#c9c4d0';c.fillText('Rock Toad',0,0);done()
+   const small=lettering(c,'PUDDLE',44,252,424,42,700);c.fillStyle='#161a12';c.fillText('PUDDLE',0,0);small()
   })),
   trail:decal(texture(96,96,c=>{
-   c.fillStyle='#17100f';c.beginPath();c.arc(48,48,46,0,tau);c.fill();c.fillStyle='#2f5136';c.beginPath();c.arc(48,48,38,0,tau);c.fill()
-   c.fillStyle='#f0e8d4';c.translate(48,48);c.scale(28,28);emblem(c)
+   c.fillStyle='#17100f';c.beginPath();c.arc(48,48,46,0,tau);c.fill();c.fillStyle='#5b2a6b';c.beginPath();c.arc(48,48,38,0,tau);c.fill()
+   c.fillStyle='#ded4e4';c.translate(48,48);c.scale(28,28);emblem(c)
   })),
   scale:decal(texture(560,150,c=>{
    c.fillStyle='#e4e5e6';c.beginPath();c.roundRect(2,2,556,146,34);c.fill();c.fillStyle='#0d0e0f';c.beginPath();c.roundRect(14,14,532,122,26);c.fill()
@@ -139,14 +145,15 @@ function artwork(){
 
 // ---- Hood -------------------------------------------------------------------
 const NOSE=-64.6,COWL=-26.4,SEAM=-35
-const halfWidth=z=>25.5-2.6*max(0,1-(z-NOSE)/3)**2
-const crown=z=>48.6+1.7*(1-(1-min(1,(z-NOSE)/36))**2)-1.9*max(0,1-(z-NOSE)/3.4)**2
-// Height of the hood at x: two long swells, one ahead of each seat.
+const halfWidth=z=>mix(20.4,24.7,smooth(NOSE,COWL,z)*.55+.45*(z-NOSE)/(COWL-NOSE))-1.6*max(0,1-(z-NOSE)/2.4)**2
+const crown=z=>46.4+3.5*(1-(1-min(1,(z-NOSE)/36))**2)-2.1*max(0,1-(z-NOSE)/3)**2
+// Height of the hood at x. The power dome rises behind the front edge, wide
+// enough at the cowl to carry both vents on its flanks.
 function top(x,z){
- const a=abs(x),w=halfWidth(z)
- return crown(z)-1.2*(a/w)**3+1.15*Math.exp(-(((a-11)/3.6)**2))*smooth(-62,-54,z)*(1-smooth(-39,-33.5,z)*.8)
+ const a=abs(x),edge=mix(9,14.6,smooth(-60,-42,z)),w=halfWidth(z)
+ return crown(z)-1.5*(a/w)**2.6+(1-smooth(edge,edge+4.2,a))*smooth(-62,-54,z)*(1-smooth(-39,-33.5,z)*.75)
 }
-const SHOULDER=2.8,EDGE=41
+const SHOULDER=3.4,EDGE=41
 // Point s along the skin: over the shoulder, then down a flank that leans out.
 function hood(s,z,lift=0){
  const w=halfWidth(z),a=abs(s),k=sign(s)||1,flat=w-SHOULDER
@@ -163,7 +170,7 @@ function bonnet(p,paint,art){
   rows.push(Array.from({length:121},(_,i)=>hood((i/60-1)*l,z)))
  }
  loft(p,paint,rows)
- const groove=mat(0x14242e,0,.8)
+ const groove=mat(0x3f5a05,0,.8)
  strip(p,groove,.09,Array.from({length:41},(_,i)=>hood((i/20-1)*(span(SEAM)-.3),SEAM,.01)))
  for(const s of [-1,1]){
   strip(p,groove,.08,Array.from({length:10},(_,i)=>{const z=mix(-63,SEAM,i/9);return hood(s*(span(z)-1.6),z,.01)}))
@@ -176,35 +183,53 @@ function bonnet(p,paint,art){
   const name=loft(p,art.name,rows),uv=name.geometry.attributes.uv
   for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getY(i),1-uv.getX(i))
   name.castShadow=false
-}
+  // Louvered vent on the flank of the dome.
+  const quad=(u,v,lift)=>{const z=mix(-54.4,-40.6,v),x=mix(mix(12.6,16.9,v**.8),mix(9.9,11.1,v),u);return [s*x,top(x,z)+lift,z]}
+  const grid=(u0,u1,v0,v1,lift)=>Array.from({length:17},(_,j)=>Array.from({length:13},(_,i)=>quad(mix(u0,u1,i/12),mix(v0,v1,j/16),lift)))
+  loft(p,dark,grid(0,1,0,1,.16))
+  const rim=[0,1/3,2/3,1]
+  tube(p,satin,.34,[...rim.map(v=>quad(0,v,.12)),...rim.map(u=>quad(u,1,.12)),...rim.map(v=>quad(1,1-v,.12)),...rim.map(u=>quad(1-u,0,.12))])
+  for(let i=0;i<5;i++)loft(p,satin,Array.from({length:4},(_,j)=>Array.from({length:13},(_,k)=>quad(.04+k/12*.92,.1+i*.17+j*.045,.18+j*.13))))
+  // Footman loop, rubber hold-down and molded hinge.
+  const y=top(6.7,-43)
+  box(p,satin,s*6.7,y+.5,-44.2,.95,.9,2.2,.25);box(p,satin,s*6.7,y+.55,-41.9,.95,.55,2.6,.2)
+  box(p,paint,s*14.3,top(14.3,-35)+.15,-34.6,2.2,.7,3.4,.3);box(p,paint,s*14.3,top(14.3,-37)+.05,-37,1.6,.5,2,.25)
+  const w=halfWidth(-60.6)
+  box(p,satin,s*(w+.45),43.2,-60.6,.9,4.6,1.5,.35)
+  for(const [y,h] of [[45,1],[43.4,.9],[41.6,1.1]])box(p,satin,s*(w+.75),y,-60.6,.9,h,2,.3)
+ }
  // Cowl panel with its intake ribs.
  box(p,paint,0,top(0,-31)-.25,-30.6,37,.7,5.4,.3)
  for(let i=-4;i<=4;i++)box(p,paint,i*1.6,top(0,-31)+.2,-30.6,.5,.35,4.4,.15)
 }
 
 // ---- Face -------------------------------------------------------------------
-function grille(p,paint){
- // A flat painted face as wide as the hood, drilled with rows of round holes, and
- // two square lamps, one above the other, in each corner.
- front(p,paint,-66,2.6,mirror([[14.4,28.4,2],[15.6,37.6,2],[24.6,38.6,2],[25.4,46.4,2.4],[21.6,49,2]]),.5)
- box(p,dark,0,38,-63.2,30,16,.4)
- for(const [y,n] of [[45.4,5],[42.5,4],[39.6,5]])for(let i=-n;i<=n;i++){const x=(n===4?i+(i<0?.5:-.5):i)*2.75;if(n===4&&!i)continue;disc(p,dark,x,y,-66,1.02,.12,20);ring(p,satin,x,y,-66.05,1.06,.12,20)}
- box(p,dark,0,33.6,-66,20,4.4,.3,.12);for(let i=-9;i<=9;i++)box(p,satin,i*1.05,33.6,-66.2,.28,4,.3)
- for(const s of [-1,1]){
-  const x=s*20.2
-  box(p,satin,x,43.5,-66.9,6.2,9.8,1.2,.3)
-  for(const y of [45.8,41.2]){
-   box(p,silver,x,y,-67.4,4.9,4,.5,.2)
-   const bulb=mesh(p,new T.PlaneGeometry(4.2,3.3),artwork().head,x,y,-67.72);bulb.rotation.y=PI;bulb.castShadow=false
-  }
-  box(p,orange,x,37.4,-66.5,5,1.1,.5,.2)
+function grille(p,paint,art){
+ const g=group(p)
+ // Three wide slots, stacked.
+ const ys=[34.6,38.2,41.8],wide=11,row=y=>[[-wide,y-1.2,1],[wide,y-1.2,1],[wide,y+1.2,1],[-wide,y+1.2,1]]
+ const face=mirror([[14.6,27.6,2],[16.7,30.6,3],[20.6,39.4,2.5],[20.8,46.2,4.6]])
+ front(g,paint,-65.6,2,face,.2,[...ys.map(row),...[-1,1].map(s=>[[s*12,33.6,.3],[s*15.2,33.6,1],[s*17.2,37.4,.4],[s*12,37.4,.3]])])
+ // Raised lip round the edge of the panel.
+ const lip=outline(face.map(([x,y,r])=>[x*.985,36.9+(y-36.9)*.972,r])).getSpacedPoints(90)
+ tube(g,paint,.42,lip.map(v=>[v.x,v.y,-65.55]))
+ for(const y of ys){
+  tube(g,silver,.25,outline(row(y)).getSpacedPoints(60).map(v=>[v.x,v.y,-65.62]))
+  for(let i=-7;i<=7;i++)box(g,satin,i*1.4,y,-64.7,.5,2.1,.8,.2)
  }
+ box(g,dark,0,38,-63.4,34,12,.4)
+ for(const s of [-1,1]){
+  for(let i=0;i<8;i++)box(g,satin,s*14.6,33.9+i*.45,-64.6,5.2,.2,1)
+  const x=s*14.85,y=40.1
+  disc(g,dark,x,y,-65.5,3.5,1,40);ring(g,silver,x,y,-66,3.42,.4,56)
+  const bulb=mesh(g,new T.CircleGeometry(3.15,40),art.head,x,y,-66.05);bulb.rotation.y=PI;bulb.castShadow=false
+  const dome=mesh(g,new T.SphereGeometry(3.2,28,12,0,tau,0,PI/2),lens,x,y,-66.05);dome.rotation.x=-PI/2;dome.scale.y=.3;dome.castShadow=false
+ }
+ // The panel wraps round the corners and its top third leans back.
+ bend(g,(x,y,z)=>[x,y,z+2.2*(x/20.6)**2+.055*max(0,y-41.5)**2])
 }
 
 // ---- Fenders ----------------------------------------------------------------
-// Round wheel openings, from the tail end forward.
-const opening=(z,a,b,r=19.4,n=16)=>Array.from({length:n+1},(_,i)=>{const t=a+(b-a)*i/n;return [z+r*cos(t),22.6+r*sin(t)]})
-const REAR=opening(49.5,.42,PI-.03),FRONT=opening(-49.5,.03,PI-.62)
 // Molded flare: a flat top with a soft fold and a lip that hangs over the arch.
 function flare(p,s,path,inner,outer,n){
  const rows=sweep(path,n).map(({z,y,nz,ny},j)=>{
@@ -215,16 +240,20 @@ function flare(p,s,path,inner,outer,n){
  // Closed ends.
  for(const row of [rows[0],rows.at(-1)])loft(p,grain,[row.slice(0,4),[row[8],row[7],row[6],row[5]]])
 }
-function fenders(p,paint){
+function fenders(p,art){
  for(const s of [-1,1]){
-  // Painted side below the hood, and a narrow even lip round each opening.
-  sheet(p,paint,s,25.7,1.3,[[-30.2,23],[-30.2,42.6],[-64.6,42.6,.4],[-65.4,34.4,.4],...FRONT.toReversed()],.12)
-  for(const path of [FRONT,REAR]){
-   flare(p,s,path.toReversed(),()=>25.2,()=>29.6,44)
-   loft(p,dark,path.toReversed().map(([z,y],i,l)=>{const a=l[max(0,i-1)],b=l[min(l.length-1,i+1)],k=hypot(b[0]-a[0],b[1]-a[1]);return [25.7,22,18.4].map(x=>[s*x,y+(a[0]-b[0])/k*.6,z+(b[1]-a[1])/k*.6])}))
-  }
+  flare(p,s,[[-64.3,40],[-62.6,40.7],[-59.4,41.4],[-54,41.9],[-47,42.1],[-40,41.6],[-35.6,39.8],[-32.4,35.6],[-29.4,30.2],[-26.6,25],[-25.9,23.6]],
+   z=>z<-34?max(z<-61?20.7:0,halfWidth(max(z,NOSE))-.4):25.2,z=>31-4.2*max(0,(z+39)/13)**1.4-1.6*max(0,(-61.5-z)/3)**2,56)
+  // Clear lamp strip under the front edge, and the vent behind the arch.
+  box(p,grain,s*25.6,39.2,-63.7,9.2,1.5,1.1,.3);box(p,silver,s*25.6,38.2,-63.6,8.6,.7,.9,.2);box(p,lens,s*25.6,38.2,-63.7,9,.9,1.1,.3)
+  sheet(p,grain,s,26.3,.7,[[-34,40,.7],[-31.4,40,1],[-29.2,36.4,.8],[-30.2,35.4,.4]],.15);sheet(p,dark,s,26.42,.4,[[-33,39.4,.4],[-31.7,39.4,.6],[-30,36.6,.4],[-30.5,36.2,.2]],.05)
+  flare(p,s,[[27.9,23.4],[29,25.5],[32.4,31.6],[36,38],[39.6,41.2],[45,41.9],[51,41.9],[57,41.2],[61.2,37.9],[64.2,32],[65,30.2]],
+   ()=>25.5,(z)=>31.7-4.4*max(0,(36-z)/8.4)**1.5,56)
+  // Dark wells behind the tires.
   box(p,dark,s*18.7,38,46.5,.4,17,36)
-  sheet(p,dark,s,19.4,.4,[[-27,28],[-27,44],[-60.4,44],[-60.4,38],[-56,40.4,2],[-42,40.4,2],[-34,34,2],[-32,28]],0)
+  for(const path of [[[27.9,23.4],[32.4,31.6],[36,38],[39.6,40.8],[45,41.2],[57,40.6],[61.2,37.4],[64.2,31.6],[64.8,30.2]],[[-34,39],[-31.6,35],[-28.6,29.4],[-25,22.4]]])
+   loft(p,dark,sweep(path,20).map(({z,y,nz,ny})=>[25.7,22,18.4].map(x=>[s*x,y-ny*1.15,z-nz*1.15])))
+  sheet(p,dark,s,19.4,.4,[[-27,28],[-27,44],[-60.4,44],[-60.4,36],[-56,38,2],[-42,38,2],[-34,31,2],[-32,28]],0)
  }
  box(p,dark,0,44,-45,38,.4,36)
 }
@@ -234,12 +263,12 @@ const WAIST=45.8,LEAN=.163,SIDE=25.9
 // Lower edge of the greenhouse. Its walls lean in toward the roof.
 const wall=(p,s)=>{const g=group(p,s*SIDE,WAIST,0);g.rotation.z=s*LEAN;return g}
 const lower=points=>points.map(([z,y,r])=>[z,y-WAIST,r])
-const WINDOWS=[[[-15.6,48.4,1.6],[-11.4,60.6,2.4],[6.8,60.6,2.4],[6.8,48.4,1.6]],
- [[13.4,48.4,1.6],[13.4,60.6,2.4],[32.6,60.6,2.4],[32.6,48.4,1.6]],Array.from({length:20},(_,i)=>[50.4+6*cos(i*PI/10),54.6+6*sin(i*PI/10)])]
+const WINDOWS=[[[-13.9,47.6,1.5],[-13.8,51,.8],[-10.8,61.5,1.6],[6.4,61.5,1.6],[6.4,47.6,1.7]],
+ [[12.7,48.2,1.6],[12.7,62,1.5],[33.2,62,1.6],[33.2,48.2,1.7]],[[38.7,48.6,1.6],[38.7,61.7,1.6],[62.2,61.7,1.6],[62.9,48.6,1.8]]]
 function shellBody(p,paint,lamp,art){
- const groove=mat(0x14242e,0,.8)
+ const groove=mat(0x3f5a05,0,.8)
  for(const s of [-1,1]){
-  sheet(p,paint,s,SIDE,1.4,[[-30.4,WAIST+.1],[-30.4,40],[-28.4,31.5,2],[-24.3,22.2],[30.2,22.2],...REAR.toReversed(),[65.2,WAIST+.1]],.12)
+  sheet(p,paint,s,SIDE,1.4,[[-30.4,WAIST+.1],[-30.4,40],[-28.4,31.5,2],[-24.3,22.2],[28,22.2],[32.9,31.4],[36.4,37.6],[39.8,40.7],[45,41.4],[57,40.7],[60.9,37.6],[63.8,31.8],[64.4,30.4],[65.2,30.4],[65.2,WAIST+.1]],.12)
   // Rolled sill.
   tube(p,paint,.7,[[s*25.2,22.6,-24],[s*25.2,22.6,28.8]])
   const g=wall(p,s)
@@ -247,7 +276,6 @@ function shellBody(p,paint,lamp,art){
   WINDOWS.forEach(w=>{
    sheet(g,smoke,s,-.35,.4,lower(w).map(([z,y,r])=>[z,y,r]),0)
    strip(g,dark,.22,[...outline(lower(w).map(([z,y,r])=>[z,y,r])).getSpacedPoints(44)].map(v=>[s*-.12,v.y,v.x]))
-   if(w.length>9)tube(g,satin,.55,[...w,w[0]].map(([z,y])=>[s*.1,y-WAIST,z]))
   })
   // Shoulder line under the windows, and the seams of the two doors.
   tube(p,paint,.38,[[s*(SIDE-.1),WAIST,-26],[s*(SIDE-.1),WAIST,65]])
@@ -255,6 +283,12 @@ function shellBody(p,paint,lamp,art){
   seam([-21.7,WAIST],[-21.7,30.6],[-21.2,28.4],[-19.4,27.4],[8.4,27.4],[10,28.2],[10.8,30],[10.8,WAIST])
   seam([10.8,30],[11.2,28.2],[12.8,27.4],[27,27.4],[28.6,28.4],[32.2,35],[35.4,42],[35.6,WAIST])
   high([10.8,WAIST],[10.8,63.6]);high([35.6,WAIST],[35.6,63.6]);high([-16.2,62.6],[-13,63.4],[34.8,63.4])
+  // Exposed hinges, black pull handles in their dished pockets, badges.
+  for(const z of [-21.4,11.1])for(const y of [41.8,32.4]){
+   sheet(p,paint,s,SIDE+.75,.9,[[z,y-1.2,.3],[z,y+1.2,.3],[z+1.3,y+1.2,.3],[z+3.9,y+.85,.2],[z+3.9,y-.85,.2],[z+1.3,y-1.2,.3]],.25)
+   const pin=mesh(p,new T.CylinderGeometry(.42,.42,2.7,10),paint,s*(SIDE+.7),y,z+.5);pin.rotation.z=0
+   disc(p,paint,s*(SIDE+.75),y,z+3,.3,.3,8).rotation.set(0,0,PI/2)
+  }
   for(const z of [.6,26.4]){
    tube(p,satin,.45,[[s*(SIDE+.1),42.1,z],[s*(SIDE+.85),42.1,z+.7],[s*(SIDE+.95),42.1,z+3.8],[s*(SIDE+.85),42.1,z+7]])
    box(p,satin,s*(SIDE+.55),42.1,z+.7,1.1,1.5,1.5,.35);box(p,satin,s*(SIDE+.55),42.1,z+6.7,1.1,1.6,1.7,.35)
@@ -267,8 +301,11 @@ function shellBody(p,paint,lamp,art){
   for(const [y,w,z] of [[30.2,SIDE,67.7],[34,SIDE,67.8],[45.4,SIDE,67.8],[46,SIDE-.05,67.8],[64.2,SIDE-3.02,65]])
    rows.push(Array.from({length:9},(_,i)=>{const a=i/8*PI/2;return [s*(w-R+R*cos(a)),y,z-R+R*sin(a)]}))
   loft(p,paint,rows)
-  // Slim upright tail lamps in the flat of the back.
-  box(p,satin,s*22.4,38.4,68,3.4,13.6,.9,.4);box(p,lamp,s*22.4,41,68.4,2.3,7.4,.7,.3);box(p,orange,s*22.4,34.6,68.4,2.3,3.6,.7,.3)
+  // Wrap-round tail lamp: a red case with a lit core behind its frame.
+  const x=s*23.4
+  box(p,redLens,x,40.1,67.6,7.4,7.8,3.6,.6)
+  front(p,redLens,69,.8,[[x-3.6,36.3,.6],[x+3.6,36.3,.6],[x+3.6,38.2,.4],[x+3,39.4,.4],[x+3,40.8,.4],[x+3.6,42,.4],[x+3.6,43.9,.6],[x-3.6,43.9,.6],[x-3.6,42,.4],[x-3,40.8,.4],[x-3,39.4,.4],[x-3.6,38.2,.4]],.2,[[[x-2.2,37.6,.5],[x+2.2,37.6,.5],[x+1.8,40.1,.5],[x+2.2,42.6,.5],[x-2.2,42.6,.5],[x-1.8,40.1,.5]]])
+  box(p,lamp,x,40.1,69.3,3.4,4.4,.3,.1);for(const k of [-1,0,1])box(p,redLens,x+k*1.15,40.1,69.5,.28,4.8,.3,.08)
  }
  // Tailgate, rear screen in the leaning panel, and the hardtop.
  front(p,paint,66.4,1.4,mirror([[23.2,30.2],[23.2,46]]),.05)
@@ -304,6 +341,12 @@ function screen(p,paint){
   box(blade,satin,0,0,0,16.6,.55,.6,.2);box(blade,dark,0,-.1,.35,16.8,.3,.4,.1)
  }
  for(const s of [-1,1]){
+  // Lamp bracket: a cowl block with the emblem, then a strap up the pillar.
+  sheet(p,grain,s,SIDE+.35,2.4,[[-30.6,42.2,.4],[-30.6,48.2,.4],[-22.4,48.2,.3],[-22,45,.3],[-22.2,42.2,.4]],.25)
+  const mark=badge(p,artwork().blades,s,SIDE+.39,45,-27.2,4.8,4.8);mark.renderOrder=1
+  const g=wall(p,s)
+  sheet(g,grain,s,.6,3.7,lower([[-28.4,47.4,.6],[-28.2,48.8],[-20,61.4,.5],[-20.2,63.4,.6],[-18.6,65,.8],[-15.6,64.4,.8],[-14.4,62.6,.6],[-15.2,61],[-21.8,49.4,2],[-22.2,46.4],[-26,46.4]]),.25)
+  for(const [z,y] of [[-18.4,62.2],[-17,60]])disc(g,satin,s*.9,y-WAIST,z,.7,.5,12).rotation.set(0,0,PI/2)
   // Square mirror on its folding arm.
   sheet(p,satin,s,SIDE+1.9,2.4,[[-18.8,46.6,.6],[-15.6,46.6,.4],[-14.2,48,.5],[-14.6,49.2,.4],[-17.6,48,.5]],.3)
   box(p,satin,s*27.4,48.9,-16.4,1.4,2,1.6,.5)
@@ -314,10 +357,16 @@ function screen(p,paint){
 }
 
 // ---- Roof -------------------------------------------------------------------
-// One slim light bar under the front edge of the rack.
-function lamps(p){
- box(p,satin,0,65.2,-19,40,2.6,2.6,.5);for(let i=-15;i<=15;i++)box(p,silver,i*1.22,65.2,-20.3,1,1.7,.3,.1)
- box(p,lens,0,65.2,-20.5,38.6,2,.3,.1);for(const s of [-1,1])box(p,satin,s*20.6,65,-17.8,1.4,3.4,4,.4)
+function lamps(p,art){
+ for(let i=0;i<8;i++){
+  const o=group(p,(i-3.5)*5.34,63,-19.6);o.scale.setScalar(1.14);o.rotation.x=.1
+  disc(o,satin,0,0,.5,2.15,1.9,28);ring(o,satin,0,0,-.55,2.08,.28,32);disc(o,satin,0,0,1.9,1.5,1.4,20)
+  for(let k=0;k<4;k++){const a=PI/4+k*PI/2;disc(o,satin,2.35*cos(a),2.35*sin(a),0,.52,1.5,10);disc(o,hardware,2.35*cos(a),2.35*sin(a),-.85,.3,.3,6)}
+  for(let k=-3;k<=3;k++)box(o,satin,k*.42,1.75,1.7,.16,.9,2)
+  const face=mesh(o,new T.CircleGeometry(1.85,28),art.spot,0,0,-.62);face.rotation.y=PI;face.castShadow=false
+ }
+ tube(p,satin,.7,[[-21.6,63.1,-18.4],[21.6,63.1,-18.4]])
+ for(const s of [-1,1]){disc(p,satin,s*22,63.1,-18.4,1.2,1.4,14).rotation.set(0,0,PI/2);disc(p,hardware,s*22.8,63.1,-18.4,.6,.5,6).rotation.set(0,0,PI/2)}
 }
 // Loop handle on the outside of a rack rail.
 const handle=(p,s,x,y,z)=>{tube(p,satin,.42,[[s*x,y,z-3.6],[s*(x+1.4),y,z-2.7],[s*(x+1.5),y,z],[s*(x+1.4),y,z+2.7],[s*x,y,z+3.6]]);for(const k of [-1,1])box(p,satin,s*(x+.2),y,z+k*3.6,.9,1.3,1.4,.3)}
@@ -335,15 +384,24 @@ function racks(p,art){
   box(p,satin,s*16.7,66.7,-3,2.6,.9,20.8,.2);handle(p,s,22.2,66.4,-3.6)
   for(const z of [-9.8,2.4])box(p,satin,s*21.7,68.4,z,1.1,.6,2.4,.2)
  }
- // Two bedrolls strapped across the front rack.
- const canvas=mat(0xb98d4f,0,.9),wool=mat(0x7a2f28,0,.92),strap=mat(0x2c1d14,0,.7)
- for(const [z,r,m] of [[-8.6,3.1,canvas],[-1.6,3.5,wool]]){
-  const roll=mesh(p,new T.CylinderGeometry(r,r,33,28),m,0,68+r,z);roll.rotation.z=PI/2
-  for(const s of [-1,1]){
-   ring(p,m,s*16.5,68+r,z,r*.62,.3,24).rotation.y=PI/2;ring(p,m,s*16.5,68+r,z,r*.3,.3,20).rotation.y=PI/2
-   ring(p,strap,s*9,68+r,z,r+.08,.34,28).rotation.y=PI/2;box(p,silver,s*9,68+2*r+.2,z,1.3,.4,1.6,.12)
-  }
+ // Recovery board: stepped, studded, with three grips on each edge.
+ const b=group(p,0,68.1,-3.8);b.rotation.x=-PI/2
+ mesh(b,extrude(outline(mirror([[14.6,-6,1.4],[19.2,-3.2,1.2],[19.2,3.2,1.2],[14.6,6,1.4]])),1,.25),orange)
+ mesh(b,extrude(outline(mirror([[13.6,-4.2,1],[18.4,-2.5,1],[18.4,2.5,1],[13.6,4.2,1]])),1.5,.55),orange,0,0,.6)
+ for(const x of [-7.4,0,7.4])for(const s of [-1,1]){
+  mesh(b,extrude(outline([[x-2.5,s*3.4,.4],[x+2.5,s*3.4,.4],[x+1.7,s*5.4,.4],[x-1.7,s*5.4,.4]].slice(0)),.5,.15),orange,0,0,.8)
+  box(b,dark,x,s*5.35,1.02,2.8,.62,.1,.04)
  }
+ for(const s of [-1,1]){
+  for(const x of [4.6,6.6,8.6])for(const k of [-1,1])box(b,orange,s*x,k*.95,2.15,.6,2.6,.6,.2).rotation.z=s*k*.7
+  ring(b,orange,s*14,0,2.1,1.25,.22,18);for(const k of [-1,1])box(b,orange,s*13.6,k*2,2.05,4.2,.3,.4,.1)
+ }
+ const studs=[],stud=new T.SphereGeometry(.36,6,3,0,tau,0,PI/2).toNonIndexed().rotateX(PI/2)
+ for(const s of [-1,1])for(let i=-22;i<=22;i++)studs.push(stud.clone().translate(i*.62,s*3.15,2.3))
+ for(const s of [-1,1])for(let i=0;i<4;i++)for(let j=-2;j<=2;j++)if(hypot(i*.8,j*.6)<2.6)studs.push(stud.clone().translate(s*(15.8+i*.85),j*1.05,2.25))
+ mesh(b,mergeGeometries(studs),orange)
+ box(b,satin,0,0,2.3,4.2,1.7,.7,.3);disc(b,satin,0,0,3,.8,1.6,14).rotation.x=PI/2
+ const wing=mesh(b,extrude(outline([[-2,-.3,.3],[0,-.75,.3],[2,-.3,.3],[2,.3,.3],[0,.75,.3],[-2,.3,.3]]),.8,.2),satin,0,0,3.4);wing.rotation.z=1.3
  // Rear rack with four slats, two rods and two long cases.
  rail(p,21.7,9.8,62,65.6,69);for(const z of [10.3,61.5])box(p,grain,0,67.2,z,44,3,1,.2)
  for(const z of [19.2,29.4,39.4,49.6])box(p,satin,0,67.4,z,43.4,.8,1.9,.2)
@@ -351,23 +409,68 @@ function racks(p,art){
  for(const s of [-1,1]){
   for(const z of [19.4,53.4])handle(p,s,22.2,67.4,z)
   for(const z of [26,36,44])box(p,satin,s*21.7,69.1,z,1.1,.6,2,.2)
+  const c=group(p,s*11.5,68,34.8);c.rotation.x=-PI/2
+  const outlineOf=(w,l,cut)=>outline([[-w+cut,-l],[w-cut,-l],[w,-l+cut],[w,l-cut],[w-cut,l],[-w+cut,l],[-w,l-cut],[-w,-l+cut]].map(v=>[...v,.3]))
+  mesh(c,extrude(outlineOf(6.7,22.4,1.6),2.9,.25),satin);mesh(c,extrude(outlineOf(7.1,22.8,1.7),1.7,.75,2),grain,0,0,2.7)
+  // Raised lid panels, ribs, latches and the hinge line.
+  for(const y of [-13.6,-.2,13.2])box(c,grain,-s*.3,y,4.42,12,y===-.2?7.6:7.4,.24,.1)
+  for(const y of [-18,-9,-4.6,4.4,8.8,17.8])box(c,satin,s*6.9,y,2,.7,1.1,3,.2)
+  for(const y of [-6.8,6.6,-19.4,19.2]){box(c,satin,s*7.05,y,2.1,.6,3.2,2,.2);box(c,satin,s*7.3,y,3.1,.4,2.4,.7,.15)}
+  tube(c,satin,.35,[[-s*7,-20.5,2.8],[-s*7,20.5,2.8]])
  }
- // A slatted wooden crate, and a flat metal chest behind it.
- const wood=mat(0xa9743c,0,.8),pale=mat(0xc08b4e,0,.8)
- box(p,dark,0,71,25,30,5,22,.2)
- for(let i=0;i<3;i++)for(const z of [13.6,36.4])box(p,i%2?wood:pale,0,69.3+i*2.3,z,32,2,.9,.15)
- for(let i=0;i<3;i++)for(const s of [-1,1])box(p,i%2?pale:wood,s*15.8,69.3+i*2.3,25,.9,2,22,.15)
- for(let i=0;i<7;i++)box(p,i%2?wood:pale,0,74.6,15.8+i*3.1,31.4,.8,2.8,.15)
- for(const s of [-1,1])for(const z of [13,37])box(p,wood,s*14.6,71.7,z,1.8,6.6,.7,.12)
- box(p,silver,0,71,49.6,34,5.6,18,.9);box(p,satin,0,73.6,49.6,34.6,.7,18.6,.3)
- for(const s of [-1,1]){box(p,satin,s*10,72.4,58.8,3,2.6,.7,.2);box(p,satin,s*17.1,71,49.6,.6,1,6,.2)}
 }
-// Ladder to the roof on the driver's side of the tail.
-function ladder(p){
- const at=(z,y)=>[-(SIDE+1.9-LEAN*max(0,y-WAIST)),y,z]
- for(const z of [60.6,65.2])tube(p,satin,.5,[at(z,33),at(z,45),at(z,57),at(z,67),[-(SIDE-4.6),69.4,z]])
- for(const y of [36,41,46,51,56,61])tube(p,satin,.42,[at(60.6,y),at(65.2,y)])
- for(const y of [35,58])for(const z of [60.6,65.2])box(p,satin,-(SIDE+.8-LEAN*max(0,y-WAIST)),y,z,1.8,.9,.9,.2)
+// ---- Side panels --------------------------------------------------------------
+function plate(p,s){
+ const g=wall(p,s)
+ sheet(g,grain,s,1.7,.8,lower([[38.8,49,1.2],[38.8,59.5,2.5],[43.2,64.8,1],[43.6,65.6],[60,65.6],[60.6,63],[62.3,59,1.5],[62.6,49,1.2]]),.2)
+ // Two ears reach over the roof edge and screw to the rack.
+ for(const z of [45.4,58.6]){
+  sheet(p,grain,s,23.7,1.5,[[z-1.9,62.4],[z-1.9,68.2,1.2],[z+1.9,68.2,1.2],[z+1.9,62.4]],.2)
+  disc(p,hardware,s*23.8,66.6,z,1.15,.7,18).rotation.set(0,0,PI/2)
+  box(p,dark,s*24.2,66.6,z,.1,1.4,.3);box(p,dark,s*24.2,66.6,z,.1,.3,1.4)
+ }
+ return g
+}
+function tools(p){
+ // Farm jack, shovel and axe on the driver's side, held by clips.
+ const g=plate(p,-1),X=-3.1,at=y=>y-WAIST
+ const flat=(m,x,d,points,bevel=.15)=>sheet(g,m,-1,-x,d,points.map(([z,y,r])=>[z,at(y),r]),bevel)
+ for(const z of [42.6,57])for(const y of [62.2,57.3,51.5]){
+  box(g,satin,-2.2,at(y),z,1.2,1,1.8,.2);for(const k of [-1,1])box(g,satin,-3.3,at(y)+k*1.15,z,2.2,.6,1.8,.2)
+ }
+ flat(orange,X-.8,1.2,[[18,63.6,.1],[18,65,.1],[56,65,.1],[56,63.6,.1]],.1)
+ for(let i=0;i<24;i++)disc(g,dark,X-.8,at(64.3),20+i*1.45,.24,.1,8).rotation.set(0,0,PI/2)
+ tube(g,orange,.52,[[X-.2,at(62.2),34],[X-.2,at(62.2),56]]);box(g,orange,X-.2,at(63.4),37,1.5,3.6,.9,.2)
+ flat(orange,X-1.2,2.2,[[55.4,62.2,.4],[55.4,65.6,.4],[59.4,65.6,.3],[60,68.6,.4],[61.4,69,.4],[62,65.4,.3],[63,65.2],[63,63.4],[60,62.6],[58.6,61.6,.3]],.25)
+ box(g,orange,X-.2,at(65),64.6,3.6,7.4,.9,.3);box(g,orange,X-.2,at(64.8),63.6,1.6,2,1.8,.3)
+ // Shovel: dished blade, socket, shaft and D grip.
+ const blade=[]
+ for(let i=0;i<=12;i++){const u=i/12,h=2.95*sqrt(max(0,1-(1-min(1,u/.62))**2.2));blade.push(Array.from({length:9},(_,j)=>{const v=j/4-1;return [X-.7*(1-v*v)*(.35+.65*u)-.2,at(57.3)+v*h,28.6+u*8.8]}))}
+ const pan=loft(g,tool,blade);pan.material=tool
+ loft(g,tool,blade.map(r=>r.map(([x,y,z])=>[x+.35,y,z])))
+ flat(tool,X-.55,.9,[[36.8,54.4,.2],[36.8,60.2,.2],[37.6,60.2,.2],[37.6,54.4,.2]],.1)
+ tube(g,tool,.8,[[X-.8,at(57.3),33.6],[X-.6,at(57.3),41.6]]);tube(g,tool,.62,[[X-.5,at(57.3),41],[X-.5,at(57.3),60]])
+ tube(g,tool,.42,[[X-.5,at(57.3),59.6],[X-.5,at(59.2),61],[X-.5,at(59.7),62.9]]);tube(g,tool,.42,[[X-.5,at(57.3),59.6],[X-.5,at(55.4),61],[X-.5,at(54.9),62.9]]);tube(g,tool,.42,[[X-.5,at(54.7),62.8],[X-.5,at(59.9),62.8]])
+ tube(g,tool,.62,[[X-.5,at(51.3),35.6],[X-.5,at(51.6),38],[X-.5,at(51.6),61.4]])
+ flat(tool,X-1.1,1.3,[[60.6,50.4],[60.6,52.6,.3],[62.8,52.6,.3],[62.6,51],[63.4,48,.2],[60.2,48,.2]],.3)
+}
+function cans(p){
+ // Red fuel can ahead of a white water can with its tap, on the passenger side.
+ const g=plate(p,1),at=y=>y-WAIST
+ const can=(m,z,tilt)=>{
+  const c=group(g,1.7,at(56),z);c.rotation.x=tilt
+  const body=[[-5,-6.2,.8],[-5,3.4,.6],[-4.2,4.4,.5],[-4.2,6.4,.8],[4.2,6.4,.8],[5,5.6,.6],[5,-6.2,.8]]
+  sheet(c,m,1,2.9,2.8,body,.55,[[[-2.4,4.2,.3],[-2,5.4,.3],[2,5.4,.3],[2.4,4.2,.3]],[[3.2,-2.6,.3],[3.2,1.6,.3],[4.2,1.2,.3],[4.2,-2.2,.3]]])
+  box(c,dark,.6,0,0,.3,11.6,9.2)
+  // Pressed ribs that point at the emblem.
+  for(const [a,b] of [[-1,1],[1,1],[-1,-1],[1,-1]]){const r=box(c,m,2.95,b*3.3-.6,a*2.7,.5,3.4,.6,.2);r.rotation.x=a*b*.62}
+  const o=ring(c,m,2.95,-.6,0,1.75,.26,24);o.rotation.y=PI/2
+  const d=badge(c,artwork().pressed,1,2.94,-.6,0,2.3,2.3);d.renderOrder=1
+  return c
+ }
+ const red=can(orange,44.4,-.03),w=can(white,55,.05)
+ const cap=mesh(red,new T.CylinderGeometry(.75,.75,1.6,12),orange,1.5,6.9,-3.9);cap.rotation.x=-.5
+ tube(w,white,.75,[[1.6,-5.8,4],[1.6,-7.4,4.4]]);tube(w,white,.6,[[1.6,-7,4.2],[2,-8.4,4],[2.2,-10,3.2]]);box(w,white,2,-7.6,5.6,1.1,.6,2,.25)
 }
 
 // ---- Bumpers ----------------------------------------------------------------
@@ -379,10 +482,11 @@ function bumpers(p,art){
  for(const s of [-1,1]){
   disc(p,hardware,s*4.4,28.3,-72.7,1.3,1,24);ring(p,satin,s*4.4,28.3,-73.1,1.2,.16,24)
   box(p,satin,s*10.4,30.6,-71.6,.5,1.6,1,.15)
+  // Gusset of the stinger and the recovery eye under it.
+  mesh(p,extrude(outline([[s*8.2,34.6],[s*9,31],[s*13.4,31],[s*13.4,31.8,.2]]),1.3,.2),grain,0,0,-70.6)
   ring(p,satin,s*11.6,27.4,-71.8,.8,.3,16).rotation.y=PI/2
  }
- // A low straight push bar.
- tube(p,grain,.95,[[13.6,30,-69.6],[13.6,34.4,-72.4],[12.6,35.4,-73],[-12.6,35.4,-73],[-13.6,34.4,-72.4],[-13.6,30,-69.6]])
+ tube(p,grain,.95,[[10.6,30.8,-69.8],[8.2,34.6,-72.4],[6,38,-74.8],[4.8,39.2,-75.6],[3.4,39.5,-75.8],[-3.4,39.5,-75.8],[-4.8,39.2,-75.6],[-6,38,-74.8],[-8.2,34.6,-72.4],[-10.6,30.8,-69.8]])
  const badge=mesh(p,new T.PlaneGeometry(2.7,3.2),art.shield,0,28.2,-72.72);badge.rotation.set(.16,PI,0);badge.castShadow=false
  // Rear: a folded plate that tapers up to the corners.
  const shape=mirror([[17,23.4,.3],[25.9,28.6,.3],[25.9,30.4,.3]])
@@ -395,8 +499,8 @@ function bumpers(p,art){
 export function buildBrackenback(b,model,paint,lamp){
  paint.side=T.DoubleSide;paint.metalness=0
  const art=artwork(),p=group(b);p.scale.setScalar(model.mm)
- shellBody(p,paint,lamp,art);bonnet(p,paint,art);grille(p,paint);fenders(p,paint);screen(p,paint)
- lamps(p);racks(p,art);ladder(p);bumpers(p,art)
+ shellBody(p,paint,lamp,art);bonnet(p,paint,art);grille(p,paint,art);fenders(p,art);screen(p,paint)
+ lamps(p,art);racks(p,art);tools(p);cans(p);bumpers(p,art)
  // Full-size spare on the tailgate.
  box(p,satin,0,43,69.4,9,9,3.6,.8)
  const spare=trailWheel();spare.position.set(0,43.4,76.4);spare.rotation.z=.2;p.add(spare)

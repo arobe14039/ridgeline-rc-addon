@@ -275,7 +275,7 @@ function assemble(model,spec){
  return {names:kit.names,core:kit.build(kit.core),fine:kit.build(kit.fine),links,shafts,dampers,spinners,steering,unit:u}
 }
 
-// ---- Furrowby: molded chassis, transverse motor and worm-drive gearbox.
+// ---- Hay Bale: molded chassis, transverse motor and worm-drive gearbox.
 const furrowby={
  ends:[-71,80],servo:0,tower:0,joint:1.35,shaft:.95,gap:.6,shaftTone:'black',bracket:'nylon',
  axles:[{x:0,output:[0,24,-14.5]},{x:0,output:[0,24,13]}],
@@ -381,7 +381,7 @@ const furrowby={
  }
 }
 
-// ---- Thistlejack: the same chassis with shorter frame ends, all molded in
+// ---- Mud Newt: the same chassis with shorter frame ends, all molded in
 // black, over a full skid plate and closed electronics trays.
 const thistlejack={
  ...furrowby,ends:[-64,75],servo:4,tower:-5,
@@ -403,7 +403,7 @@ const thistlejack={
   fine.block('orange',-20.6,23.55,17.4,5,.12,6);fine.bolt('steel',[-20.6,23.6,11.6],[0,-1,0],.9,.7)
  }
 }
-// ---- Brackenback: the Thistlejack's chassis with longer frame ends, sitting lower
+// ---- Rock Toad: the Mud Newt's chassis with longer frame ends, sitting lower
 // over smaller tires. The body carries the bumpers.
 const brackenback={
  ...thistlejack,ends:[-65,67],drop:2.3,step:23.9,damper:{...thistlejack.damper,tone:'chrome'},

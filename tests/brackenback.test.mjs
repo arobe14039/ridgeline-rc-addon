@@ -7,7 +7,7 @@ import {cups} from '../ridgeline/app/race.js'
 import {events,eligible} from '../ridgeline/app/trials.js'
 
 const upright=car=>1-2*(car.q.x**2+car.q.z**2)
-test('the Brackenback has the right proportions beside an unchanged Thistlejack',()=>{
+test('the Rock Toad has the right proportions beside an unchanged Mud Newt',()=>{
  // Saved picks and network packets hold the index.
  assert.equal(vehicles.indexOf(brackenback),11)
  assert.equal(vehicles[1],thistlejack)
@@ -21,7 +21,7 @@ test('the Brackenback has the right proportions beside an unchanged Thistlejack'
  const cup=cups.find(c=>c.name==='Race Circuit')
  assert.ok(cup.cars.includes(11)&&cup.cars.includes(1))
 })
-test('the Brackenback corners flat out upright, keeps pace with the trucks and stops',()=>{
+test('the Rock Toad corners flat out upright, keeps pace with the trucks and stops',()=>{
  const car=new Crawler(()=>0,tune(brackenback,[])),top=m=>stats(tune(m,[]))['Top speed · 4H'][0]
  assert.ok(Math.abs(top(brackenback)/top(summit)-1)<.1)
  for(let i=0;i<1400;i++)car.step(1,0)
@@ -29,7 +29,7 @@ test('the Brackenback corners flat out upright, keeps pace with the trucks and s
  for(let i=0;i<620;i++)car.step(0,0,true)
  assert.ok(car.v.length()<.1&&upright(car)>.99)
 })
-test('the Brackenback lands a drop on its wheels',()=>{
+test('the Rock Toad lands a drop on its wheels',()=>{
  for(const model of [brackenback,furrowby]){
   const car=new Crawler((x,z)=>z<-8?0:1.2,tune(model,[]))
   for(let i=0;i<900;i++)car.step(.7,0)

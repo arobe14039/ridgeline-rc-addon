@@ -47,7 +47,7 @@ test('camera passes beneath desk and track but stops at deck, desk legs and wall
  assert.ok(span(-8,1,-50,-8,16,-50)<12)
  assert.ok(span(134,3,0,145,3,0)<4)
 })
-test('rotor spools, hands-off hover settles and released Furrowby settles on uneven steps',()=>{
+test('rotor spools, hands-off hover settles and released Hay Bale settles on uneven steps',()=>{
  const h=new Crawler(labHeight)
  h.p.set(-6,6,-20)
  for(let i=0;i<180;i++)fly(h,STEP,1,0,1,0,true)
