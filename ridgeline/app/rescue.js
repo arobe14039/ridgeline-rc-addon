@@ -194,7 +194,7 @@ export function createRescue(stages,send,nameOf){
  // The light cable follows between the two ends, bowing in the wind and
  // going slack when the magnet rests on the ground.
  // Where the magnet touches: the roof rack, the Jeep's roll cage, the quad's rear rack and the bike's seat.
- const lids={jeep:[0,.92,.68],wrangler:[0,.87,.25],midget:[0,.62,.08],gymkhana:[0,.62,.3],atv:[0,.67,.85],kdx:[0,.38,.2],monster:[0,1.14,.08],buggy:[0,.2,.1],sprint:[0,.93,0],crag:[0,.87,.05],desert:[0,.98,.08]}
+ const lids={jeep:[0,.92,.68],wrangler:[0,.87,.25],midget:[0,.62,.08],gymkhana:[0,.62,.3],atv:[0,.67,.85],kdx:[0,.38,.2],monster:[0,1.14,.08],buggy:[0,.2,.1],sprint:[0,.93,0],crag:[0,.87,.05],desert:[0,.98,.08],formula:[0,.42,.1]}
  const LINKS=14,GRAVITY=-9.81
  const place=new T.Matrix4(),size=new V(),turn=new T.Quaternion(),still=new V(),axis=new V()
  function hoist(scene,data,craft,load,dt,height){
