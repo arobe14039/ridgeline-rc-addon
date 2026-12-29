@@ -17,15 +17,15 @@ export function floors({mat,paint,covers,words}){
    const a=w/cols,b=h/rows
    for(let j=-1;j<=rows;j++)for(let i=0;i<cols;i++)for(const s of [-1,1]){c.save();c.translate((i+.5+s*.24)*a,(j+.5)*b);c.rotate(-s*.5);c.scale(a*.25,b*.82);leaf(c,i,(j+rows)%rows,s);c.restore()}
  }
- const wool=(base,tones,o)=>{
-   const m=full({roughness:.97,map:paint(1024,1024,(c,w,h)=>{
+ const wool=(base,tones,size,o)=>{
+   const m=full({roughness:.97,map:paint(size,size,(c,w,h)=>{
      c.fillStyle=base;c.fillRect(0,0,w,h)
      const luck=lucky(11),mix=Array.from({length:16*20},()=>luck())
      knit(16,20,(c,i,j)=>{const g=c.createRadialGradient(-.2,-.25,.05,0,0,1),t=tones[mix[(j*16+i)%320]*tones.length|0];g.addColorStop(0,t[0]);g.addColorStop(1,t[1]);c.fillStyle=g;c.beginPath();c.arc(0,0,1,0,7);c.fill()})(c,w,h)
    })})
-   return relief(m,(c,s)=>{c.fillStyle=gray(.12);c.fillRect(0,0,s,s);knit(16,20,c=>stud(c,0,0,1,.2,1))(c,s,s)},{size:1024,shade:.42,...o})
+   return relief(m,(c,s)=>{c.fillStyle=gray(.12);c.fillRect(0,0,s,s);knit(16,20,c=>stud(c,0,0,1,.2,1))(c,s,s)},{size,shade:.42,...o})
  }
- const rug=wool('#363b56',[['#626b90','#4b5273'],['#5d668a','#474e6e'],['#6a7398','#505879']],{deep:.2})
+ const rug=wool('#363b56',[['#626b90','#4b5273'],['#5d668a','#474e6e'],['#6a7398','#505879']],1024,{deep:.2})
  // ---- Floorboards: eight across each picture, with an end joint here and there
  const boards=(c,w,h,draw)=>{for(let i=0;i<8;i++){const at=((i*.381)%1)*w;for(const [k,from] of [at-w,at-w*.45,at,at+w*.55].entries())draw(c,from,i*h/8,(k%2?.45:.55)*w,h/8,i,k%2)}}
  const planks=relief(full({roughness:.6,map:paint(1024,1024,(c,w,h)=>{
@@ -41,14 +41,15 @@ export function floors({mat,paint,covers,words}){
  // ---- Book covers: a sunk panel, raised frames and letters, brass corners
  const corner=(c,x,y,sx,sy,r)=>{c.beginPath();c.moveTo(x,y);c.lineTo(x+sx*r,y);c.quadraticCurveTo(x+sx*r*.35,y+sy*r*.35,x,y+sy*r);c.closePath();c.fill()}
  const corners=(c,r)=>{for(const x of [0,1])for(const y of [0,1])corner(c,x*1024,y*512,x?-1:1,y?-1:1,r)}
- const title=(c,k)=>{c.font='800 118px B, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(words[k],512,250,760)}
+ const title=(c,k,line)=>{c.font='800 118px B, sans-serif';c.textAlign='center';c.textBaseline='middle';c[line?'strokeText':'fillText'](words[k],512,250,760)}
  const cover=covers.map(([a,b],k)=>relief(full({roughness:.6,map:paint(1024,512,(c,w,h)=>{
    c.fillStyle=a;c.fillRect(0,0,w,h);c.fillStyle='#00000024';c.beginPath();c.roundRect(84,72,w-168,h-144,18);c.fill()
    const luck=lucky(k+20);for(let i=0;i<60;i++){c.fillStyle=i%2?'#ffffff0c':'#00000010';c.beginPath();c.ellipse(luck()*w,luck()*h,30+luck()*90,4+luck()*9,0,0,7);c.fill()}
    c.strokeStyle=b;c.lineWidth=14;c.beginPath();c.roundRect(62,50,w-124,h-100,20);c.stroke();c.fillStyle='#e0b04a';corners(c,96);c.fillStyle='#f6dc94';corners(c,58);c.fillStyle=b;title(c,k)
  })}),(c,s)=>{
    c.save();c.scale(s/1024,s/512);block(c,0,0,1024,512,.8,14,10);block(c,84,72,856,368,.8,1,18);c.fillStyle=gray(.46);c.beginPath();c.roundRect(84,72,856,368,18);c.fill()
-   c.strokeStyle='#fff';c.lineWidth=14;c.beginPath();c.roundRect(62,50,900,412,20);c.stroke();c.fillStyle='#fff';corners(c,96);c.fillStyle='#ddd';corners(c,58);c.fillStyle='#fff';title(c,k)
+   for(let i=0;i<=5;i++){c.strokeStyle=gray(.8+.04*i);c.lineWidth=22-3*i;c.beginPath();c.roundRect(62,50,900,412,20);c.stroke()}c.fillStyle='#fff';corners(c,96);c.fillStyle='#ddd';corners(c,58);// Letters with sloping sides: steep ones look torn from low down.
+   c.lineJoin='round';for(let i=0;i<=8;i++){c.strokeStyle=gray(.46+.54*(i/8)**1.4);c.lineWidth=20*(1-i/8)+.5;title(c,k,true)}c.fillStyle='#fff';title(c,k)
    c.restore();groove(c,[[0,s*.985],[s,s*.985]],s*.02,0,3)
  },{deep:.2,size:1024}))
  // ---- The quilt: stuffed squares with stars sewn on
@@ -85,9 +86,9 @@ export function floors({mat,paint,covers,words}){
    const luck=lucky(8);for(let i=0;i<900;i++){c.fillStyle=i%2?'#ffffff12':'#0a0a3014';c.beginPath();c.arc(luck()*w,luck()*w,2+luck()*5,0,7);c.fill()}
    joints(c,w,6,.1,1)
    for(const [x,y,r,a,k] of sky){c.fillStyle='#20205a90';star(c,x*w,y*w,r*w*1.16,a);c.fill();c.fillStyle=['#f8e08a','#e8efff','#f5b566'][k];star(c,x*w,y*w,r*w,a);c.fill()}
- })}),(c,s)=>{c.fillStyle=gray(.94);c.fillRect(0,0,s,s);joints(c,s,11,0,4);for(const [x,y,r,a] of sky){c.fillStyle=gray(.3);star(c,x*s,y*s,r*s*1.18,a);c.fill();c.fillStyle='#fff';star(c,x*s,y*s,r*s,a);c.fill()}},{deep:.2,size:1024})
+ })}),(c,s)=>{c.fillStyle=gray(.94);c.fillRect(0,0,s,s);joints(c,s,11,0,4);for(const [x,y,r,a] of sky){for(let k=0;k<=6;k++){c.fillStyle=gray(.3+.7*k/6);star(c,x*s,y*s,r*s*(1.2-.24*k/6),a);c.fill()}}},{deep:.2,size:1024})
  // ---- Building plate: every stud stands up
- const studs=(n,base,top)=>paint(1024,1024,(c,w,h)=>{
+ const studs=(n,base,top,size=1024)=>paint(size,size,(c,w,h)=>{
    c.fillStyle=base;c.fillRect(0,0,w,h);const q=w/n
    for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=(i+.5)*q,y=(j+.5)*q;c.fillStyle=top[0];c.beginPath();c.arc(x,y,q*.33,0,7);c.fill();c.fillStyle=top[1];c.beginPath();c.arc(x,y,q*.25,0,7);c.fill()}
  }),knobs=n=>(c,s)=>{c.fillStyle=gray(.3);c.fillRect(0,0,s,s);const q=s/n;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=(i+.5)*q,y=(j+.5)*q,r=q*.34;for(let k=0;k<=5;k++){c.fillStyle=gray(.3+.7*(1-(1-k/5)**3));c.beginPath();c.arc(x,y,r*(1-.16*k/5),0,7);c.fill()}}groove(c,[[0,0],[s,0]],s*.01,0);groove(c,[[0,0],[0,s]],s*.01,0)}
@@ -95,11 +96,11 @@ export function floors({mat,paint,covers,words}){
  // ---- Beside the road
  const plain=(color,draw)=>paint(256,256,(c,w,h)=>{c.fillStyle=color;c.fillRect(0,0,w,h);draw?.(c,w,h)})
  const verge={
-   rug:wool('#48682f',[['#86b45c','#6a9648'],['#7eaa55','#628c42'],['#91bd66','#74a050']],{deep:.2}),
+   rug:wool('#48682f',[['#86b45c','#6a9648'],['#7eaa55','#628c42'],['#91bd66','#74a050']],512,{deep:.2}),
    quilt:relief(full({roughness:.95,map:plain('#5078b4')}),(c,s)=>field(c,s,(u,v)=>puff(u,v,5)),{deep:.3,size:256}),
    books:relief(full({roughness:.8,map:plain('#a54c36')}),(c,s)=>{c.fillStyle='#000';c.fillRect(0,0,s,s);for(let i=0;i<8;i++)block(c,-9,i*s/8+2,s+18,s/8-4,1,6,0)},{deep:.18,size:256}),
    orange:relief(full({roughness:.4,map:plain('#d9641c')}),(c,s)=>{c.fillStyle=gray(.3);c.fillRect(0,0,s,s);for(let i=0;i<16;i++)block(c,-9,i*s/16+2,s+18,s/16-4,1,4,0)},{deep:.18,size:256}),
-   brick:relief(full({roughness:.38,map:studs(13,'#2862a4',['#3a7cc2','#4a8ace'])}),knobs(13),{deep:.28,shade:.46}),
+   brick:relief(full({roughness:.38,map:studs(13,'#2862a4',['#3a7cc2','#4a8ace'],512)}),knobs(13),{deep:.28,shade:.46}),
    piano:relief(full({roughness:.34,map:plain('#bb4030')}),(c,s)=>{c.fillStyle='#000';c.fillRect(0,0,s,s);for(let i=0;i<4;i++)block(c,-9,i*s/4+2,s+18,s/4-4,1,8,0)},{deep:.2,size:256})
  }
  return {surfaces:{rug,planks,quilt,orange,card,brick},cover,verge}
@@ -108,6 +109,6 @@ export function floors({mat,paint,covers,words}){
 // `whites` and `blacks` are [x, y, w, h] in parts of the picture.
 export const pianoKeys=(face,whites,blacks)=>relief(face,(c,s)=>{
  c.fillStyle='#000';c.fillRect(0,0,s,s)
- for(const [x,y,w,h] of whites)block(c,x*s,y*s,w*s,h*s,.74,3,3)
- for(const [x,y,w,h] of blacks){c.fillStyle='#000';c.fillRect(x*s,y*s-2,w*s+5,h*s+4);block(c,x*s,y*s,w*s,h*s,1,3,3)}
-},{deep:.3,size:2048,shade:.5})
+ for(const [x,y,w,h] of whites)block(c,x*s,y*s,w*s,h*s,.74,2,2)
+ for(const [x,y,w,h] of blacks){c.fillStyle='#000';c.fillRect(x*s,y*s-2,w*s+5,h*s+4);block(c,x*s,y*s,w*s,h*s,1,2,2)}
+},{deep:.3,size:1024,shade:.5})
