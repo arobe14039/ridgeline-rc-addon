@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.265.0
+## 1.266.0
 
 **Nobody gets in the way of your time trial or offroad challenge.**
 
@@ -8,6 +8,11 @@
 - They cannot tip your seesaws, set off your lifts or loose boards, or knock cones and toys into your way. What they moved shows up once you leave the trial.
 - Nobody can tow you or lift you with the helicopter magnet during a run.
 - After you leave the trial, cars become solid again as soon as they are clear of each other.
+
+## 1.265.0
+
+- Checkpoints are calmer: the arch, the banner and the lights are gone. In time trials and offroad trials alike, the next checkpoint is a pair of green flags with a thin green line between them on the ground.
+- The round arrow only shows when the next checkpoint is out of sight. Resets still go back to the last checkpoint.
 
 ## 1.264.1
 
