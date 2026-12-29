@@ -673,7 +673,7 @@ export const yardDebris=[
  ...[[-50,46.5,.3,'HOG WALLOW','MUD BOG'],[-5,-33.5,.2,'WIDOWMAKER','HOLD ON'],[51,31.5,-.2,'THE ROCKERY','ROCK GARDEN'],
    [73,-42,-.35,'TANK TRAP','BRING A WINCH'],[-66,-30.5,-.2,'FRAME TWISTER','ONE WHEEL UP'],[42,41,.5,'TIMBER YARD','MIND THE GAP'],
    [-49,63,-.9,'SPLASH ZONE','TRUCK WASH'],[13,19,-.35,'SCRAMBLE','FULL SEND'],
-   [80,-29.5,-1.25,'VEG PATCH','THROUGH THE GAP'],[111.5,-14.5,-1.4,'HARVEST RUN','MIND THE MELONS'],[101,-79.6,.3,'HEN HOUSE','NO HONKING'],[101,78,2.85,'BEANSTALK','LOOK UP']].map(a=>board(...a)),
+   [80,-29.5,-1.25,'VEG PATCH','THROUGH THE GAP'],[111.5,-14.5,-1.4,'HARVEST RUN','MIND THE MELONS'],[101,-79.6,.3,'HEN HOUSE','NO HONKING'],[102.5,81,2.95,'BEANSTALK','LOOK UP']].map(a=>board(...a)),
  // Pit crew: paint, batteries, tools.
  ...[[-8.6,-10.5],[-6.4,-11.6],[-9.9,-12.9]].map(([x,z],i)=>upright('spray',x,z,.8,[2.65,2.6,1.95][i],.09,i,i*1.3)),
  ...[[9.6,-9.2],[12,-11.2],[9.2,-12.6]].map(([x,z],i)=>({kind:'battery',x,z,turn:.4+i*.5,lift:.36,mass:.3,core:.4,friction:.6,shapes:[['box',[1.6,.36,.6],[0,0,0]]]})),
