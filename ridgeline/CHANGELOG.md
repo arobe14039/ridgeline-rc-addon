@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.264.0
+## 1.266.0
 
 **The Red Bull RB22, the fastest car in the game**
 
@@ -9,6 +9,27 @@
 - Its wings press it down, so it grips harder the faster it goes. They also keep it level over crests.
 - It joins the Race Circuit. There it runs at the pace of the others, so every car can still win and saved times stay fair.
 - Race parts for wheels, rear and front fit it. The livery replaces the color reel in free roam.
+
+## 1.265.0
+
+- Checkpoints are calmer: the arch, the banner and the lights are gone. In time trials and offroad trials alike, the next checkpoint is a pair of green flags with a thin green line between them on the ground.
+- The round arrow only shows when the next checkpoint is out of sight. Resets still go back to the last checkpoint.
+
+## 1.264.1
+
+**The start stays clear**
+
+- Joining a room no longer puts you on top of a can, ball or toy that was pushed onto the start. You get the nearest place that is free.
+- Cans, balls, cones and toys that are left at the start of a course, or where planes are set down, go back to where they belong after two seconds.
+- The can that stood right behind the Kitchen's start has moved to the far side of Soda Slalom.
+- Recovering no longer sets you down on a can that rolled there in the meantime.
+
+## 1.264.0
+
+- Checkpoints are easy to see in every time trial and offroad trial. The next one is a glowing green arch with its number on a banner, and the one after it waits in blue. A checkpoint you pass flashes and is gone.
+- When the next checkpoint or ring is out of sight, a round green arrow at the edge of the screen points to it and shows how far it is.
+- Every reset during a timed run (B on a controller, R, the round arrow, and automatic recoveries) puts you back at the last checkpoint you passed, facing the right way. Miss a checkpoint, press B and drive on. On laps the clock keeps running with no penalty. Offroad trials still add 5 seconds.
+- Time trials show how many checkpoints you have passed.
 
 ## 1.263.0
 

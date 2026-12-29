@@ -323,6 +323,18 @@ export function createRescue(stages,send,nameOf){
    }
    return hard
  }
+ // Does a toy of the room lie within `wide` and `long` of this place? Not one so
+ // thin that a car stands on it.
+ const across=new V(),half=new V()
+ function near(x,z,wide,long){
+   return loose.some(({shape:s,mesh,p})=>{
+     if(s.kind==='pencil'||s.kind==='book'&&!cube(s))return false
+     const at=live?p:mesh.position
+     half.set(0,0,0)
+     for(const [i,n] of [s.w??s.r,s.h??s.r,s.d??s.r].entries()){across.set(+!i,+(i===1),+(i===2)).applyQuaternion(mesh.quaternion);half.x+=abs(across.x)*n;half.z+=abs(across.z)*n}
+     return abs(at.x-x)<wide+half.x&&abs(at.z-z)<long+half.z
+   })
+ }
  function pull(sim,dt){
    if(own?.[2]===-2&&own[1]===me){
      sling(sim,dt,own)
@@ -349,7 +361,7 @@ export function createRescue(stages,send,nameOf){
    b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);held=sign}
    b.onlostpointercapture=()=>held=0
  }
- return {course,forget(index){sets[index]=undefined},clear,receive,menu,notify,release,update,draw,pull,shove,height,
+ return {course,forget(index){sets[index]=undefined},clear,receive,menu,notify,release,update,draw,pull,shove,near,height,
    // What loose objects can be hit by: server toys and swinging magnets.
    get toys(){return [...live?loose.map(o=>o.solid).filter(Boolean):[],...[...hoists].map(([id,{magnet:{p}}])=>({id:'magnet'+id,shape:weight,p:p.position,q:p.quaternion}))]},
    get hoists(){return hoists},

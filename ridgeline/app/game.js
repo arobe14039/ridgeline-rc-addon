@@ -102,6 +102,7 @@ import {paperplane} from './paperplane.js'
 import {createGlide} from './glide.js'
 import {createSway,settle} from './sway.js'
 import {soar,park,launch,altitude,flightOf,crash} from './wings.js'
+import {atStart,place,LANE} from './spawn.js'
 import {runways,threshold,zones,airGround,resume,flightPath,navigate,RUNWAY} from './rings.js'
 import {buildAirfield} from './airfield.js'
 import {createPipeline} from './render.js'
@@ -399,7 +400,7 @@ function loadProps(index){
  fixed=solidField(posts.filter(p=>!p.low))
  debris?.reset();debris?.dispose();debris=null
  const turn=++visit
- propsReady=createDebris(index?stages[index].props??[]:[...stoneItems(),...rally.props],{ground,posts,slabs:[[bridgeDeck.box],kitchenSlabs,playSlabs,labSlabs,yardSlabs][index]??[]}).then(next=>{
+ propsReady=createDebris(index?stages[index].props??[]:[...stoneItems(),...rally.props],{ground,posts,slabs:[[bridgeDeck.box],kitchenSlabs,playSlabs,labSlabs,yardSlabs][index]??[],clear:(x,z,r)=>atStart(index,x,z,r)}).then(next=>{
    if(turn!==visit){next.dispose();return}
    debris=next
    if(settled?.revision===revision)next.place(settled.rows)
@@ -665,7 +666,9 @@ function recover(reset=false){
  if(winged())return recoverPlane(reset)
  if(reset)safe=[camp]
  else if(safe.length>1&&hypot(x-safe.at(-1).x,z-safe.at(-1).z)<1.5)safe.pop()
- teleport(freeSpot(safe.at(-1)),!reset)
+ // Not onto a can that rolled there since.
+ while(safe.length>1&&rescue.near(safe.at(-1).x,safe.at(-1).z,1.15,1.85))safe.pop()
+ teleport(freeSpot(safe.at(-1),safe.length===1),!reset)
 }
 // Says how to get going again after two seconds on the roof or the side.
 let upsideDown=0
@@ -872,11 +875,14 @@ setInterval(()=>{
  if(socket?.readyState===1&&revision>=0&&!document.hidden&&!socket.bufferedAmount)
    socket.send(JSON.stringify({revision,ping:performance.now()}))
 },1500)
-function freeSpot(point){
+// Something loose here would throw the vehicle off as it arrives.
+const littered=({x,z})=>rescue.near(x,z,1.15,1.85)||!!debris?.near(x,z,1.15,1.85)||
+ !debris&&!!settled?.rows.some(([,X,,Z])=>abs(X-x)<2&&abs(Z-z)<2.7)
+function freeSpot(point,tidy=true){
  for(let row=0;row<8;row++)for(const column of [0,1,-1,2,-2,3,-3]){
-   const X=point.x+column*2.65,Z=point.z+row*4
+   const X=point.x+column*LANE,Z=point.z+row*4
    if(course>4?raceCourses[course].layout.outside(X,Z):course===4?offYard(X,Z,4):course===2?offRoom(X,Z,3):course===1?offTable(X,Z,2):course?offLab(X,Z,4):offWorld(X,Z,4))continue
-   if(![...others.values()].some(o=>abs(o.X-X)<2.6&&abs(o.Z-Z)<3.9))return {...point,x:X,z:Z}
+   if(![...others.values()].some(o=>abs(o.X-X)<2.6&&abs(o.Z-Z)<3.9)&&!(tidy&&littered({x:X,z:Z})))return {...point,x:X,z:Z}
  }
  return point
 }
@@ -1076,8 +1082,7 @@ function roomUpdate(msg){
    openCourse()
    safe=[camp]
    joining=true
-   const lane=[0,1,-1,2,-2,3,-3][msg.slot%7]
-   teleport({x:lane*2.65,z:Math.floor(msg.slot/7)%3*3.9,a:0})
+   teleport(place(msg.slot))
    if(course)orbit=.32
    keys={}
    if(changed)panel.close()
@@ -1139,7 +1144,9 @@ function receive(msg){
    joining=false
    if(crashNews){crashNews=false;rescue.notify('The game closed unexpectedly. Graphics are on '+quality.name+' now.')}
    if(race)return
-   const spot=freeSpot({x,z,a})
+   // The own place, or else the first free one from the middle of the start.
+   let spot=freeSpot({x,z,a})
+   if(abs(spot.x-x)+abs(spot.z-z)>.01)spot=freeSpot(camp)
    if(spot.x!==x||spot.z!==z)teleport(spot)
  }
 }

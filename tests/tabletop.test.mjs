@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {cupStarts,cupPath,cupLength,offTable,tableWidth,tableDepth,tableRegion,raceLine,surface,paperHeight,heightFieldGrid,bumpProps} from '../ridgeline/app/tabletop.js'
+import {cans,cupStarts,cupPath,cupLength,offTable,tableWidth,tableDepth,tableRegion,raceLine,surface,paperHeight,heightFieldGrid,bumpProps} from '../ridgeline/app/tabletop.js'
 import {Crawler} from '../ridgeline/app/physics.js'
 import {tune} from '../ridgeline/app/tuning.js'
 import {fleet,racer} from '../ridgeline/app/models.js'
@@ -25,13 +25,13 @@ for(const model of fleet)for(const [lane,X,high,end] of [['bridge',0,3.4,-18],['
 }
 for(const base of fleet)test(base.id+' stops at the side of a can',()=>{
  const rig=new Crawler(height,tune(base,[]))
- rig.reset(6,9,0)
+ rig.reset(cans[4][0],cans[4][1]+6,0)
  for(let i=0;i<450;i++){
    rig.step(1,0,false,false)
    bumpProps(rig)
-   assert.ok(rig.p.z>=5.53)
+   assert.ok(rig.p.z>=cans[4][1]+2.53)
  }
- assert.ok(rig.p.z<5.6&&rig.p.y<1)
+ assert.ok(rig.p.z<cans[4][1]+2.6&&rig.p.y<1)
 })
 
 test('extended kitchen counter with room for the original spawn lanes',()=>{

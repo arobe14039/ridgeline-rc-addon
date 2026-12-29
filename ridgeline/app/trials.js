@@ -58,7 +58,9 @@ function playroom(){
    length+=s.len
    return p
  })
- return circuit(2,'Playroom Speedway',points,length,0,40,dropStart)
+ // The second gate hangs on the Mega Drop: only the whole run-up makes the loop.
+ // The third stands where the way out of the loop begins.
+ return {...circuit(2,'Playroom Speedway',points,length,0,40,dropStart),restarts:{1:[0,1.5],2:[2,2]}}
 }
 function backyard(){
  const first=scramble.findIndex(p=>p.x>=4)
@@ -131,12 +133,14 @@ export function crossing(gate,a,b){
 
 // Marker posts at each end of a gate.
 export const posts=({x,z,dx,dz,half})=>[-1,1].map(s=>[x-dz*half*s,z+dx*half*s])
-// Where a driver goes on after a fault past gate i. A little behind the flags,
-// so that long vehicles don't stand with their front wheels in what comes next.
+// Where a driver goes on from checkpoint i. In an offroad trial that is a little
+// behind the flags, so that long vehicles don't stand with their front wheels in
+// what comes next. On a lap it is just past the start line, which would start the
+// clock again. `y` is where the driver crossed it: a lane may run under another.
 const BACK=.8
-export function restart(event,i){
- const {x,z,y,dx,dz}=event.gates[i],back=i?BACK:0
- return {x:x-dx*back,z:z-dz*back,y,a:Math.atan2(-dx,-dz)}
+export function restart(event,i,y){
+ const [from,ahead]=event.offroad?[i,i?-BACK:0]:event.restarts?.[i]??[i,i?-1.5:1.5],g=event.gates[from]
+ return {x:g.x+g.dx*ahead,z:g.z+g.dz*ahead,y:g.y??y,a:Math.atan2(-g.dx,-g.dz)}
 }
 // Watches a driver between two checkpoints of an offroad trial. A fault is
 // lying on the roof or a side, dropping off the course, or wandering away.
@@ -172,7 +176,7 @@ export class Lap{
    this.last=null;this.void()
  }
  void(){
-   this.running=false;this.missed=false;this.time=0;this.next=0
+   this.running=false;this.missed=false;this.time=0;this.next=0;this.level=undefined
    this.splits=[];this.rows=[]
    this.faults=0;this.done=false
  }
@@ -182,7 +186,7 @@ export class Lap{
  jump(){this.last=null}
  begin(offset,car){
    this.void()
-   this.running=true;this.time=offset;this.next=1
+   this.running=true;this.time=offset;this.next=1;this.level=car.p.y
    this.sample(car)
  }
  sample(car){
@@ -224,7 +228,7 @@ export class Lap{
        }
        if(t>=0){
          this.splits.push(this.total-(1-t)*dt)
-         this.next++;this.missed=false
+         this.next++;this.missed=false;this.level=b.y
          event='split'
        }else if(this.circuit.ring){
          const near=this.missed?null:pass(gates[this.next],a,b)
