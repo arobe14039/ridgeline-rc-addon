@@ -2,7 +2,7 @@
 
 ## 1.274.5
 
-**Split screen for three and four players runs lighter, and its menus fit**
+**Split screen: menus that fit, and Auto graphics that helps when it runs slowly**
 
 - When several views run slowly, Auto graphics now lowers the level for all of them. Your own level comes back when the split ends.
 - With three or four players, each view leaves out a little of what is far away, and players three and four use smaller pictures.
