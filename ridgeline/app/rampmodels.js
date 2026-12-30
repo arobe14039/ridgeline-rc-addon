@@ -1,4 +1,4 @@
-// Copied by tools/sync-mega-ramp.mjs from ridgeline-unreal, scripts/kitchen-ramp, 73ac41c8. Change it there.
+// Copied by tools/sync-mega-ramp.mjs from ridgeline-unreal, scripts/kitchen-ramp, 5faa15de. Change it there.
 import {RoundedBoxGeometry as RBG} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries as merge} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {FLOOR} from './rampcourse.js'
@@ -157,7 +157,7 @@ if(need('track')){for(const g of gaps){const by=zones.find(z=>abs(z.b-g.d0)<.01)
  into(on,'solid',()=>{if(g.split){landlip(g.d0+g.shelf[0]+.2,-HALF,g.split);landlip(g.d1+g.long+.2,g.split+.1,HALF)}else landlip(g.d1+.2,-HALF,HALF)})}}
 function landlip(s,a,b){edge(grid(ramp,[s,s+.05],rows(a,b,.4),-.36)[0])}
 // ---- Arrows on the run-ins
-if(need('track')){for(const [a,b,d] of [[16,G1.d0-1,4],[99,G2.d0-2,4],[217,251,5],[322,330,4],[338,344,3],[361,367,3],[384,390,3],[398,410,4],[G3.d0-4,G3.d0-3,4],[492,524,6],[600,606,3],[664,672,4],[692,699,3.5],[708,712,4],[G5.d1+16,808,6],[893,916,5],[B4[1]+3,LENGTH-1,4]])for(let s=a;s<=b;s+=d){const z=zones.find(z=>s>=z.a+1&&s<z.b-1.5&&!z.w);if(z)into(z.n,'solid',()=>chevron(ramp,s,0,1.7))}
+if(need('track')){for(const [a,b,d] of [[16,G1.d0-1,4],[99,G2.d0-2,4],[217,251,5],[322,330,4],[338,344,3],[361,367,3],[384,390,3],[398,410,4],[G3.d0-4,G3.d0-3,4],[492,524,6],[600,606,3],[664,672,4],[692,699,3.5],[708,712,4],[G5.d1+16,808,6],[893,916,5],[B4[1]+3,LENGTH-1,4]])for(let s=a;s<=b;s+=d){if([29,105.9].some(q=>s>q-4&&s<q+7))continue;const z=zones.find(z=>s>=z.a+1&&s<z.b-1.5&&!z.w);if(z)into(z.n,'solid',()=>chevron(ramp,s,0,1.7))}
  // Distance lines on the landings, every ten feet from the edge of the jump. The game shows one of our metres as half a metre.
  for(const [g,n,end] of [[G1,'hill1',108],[G2,'hill2',200]])into(n,'solid',()=>{for(let d=30;d<=100;d+=10){const s=g.d0+d*.6096;if(s>end)break;const w=mid(s,3)===null||s<g.d1+g.long+.4?[-6.2,g.split-.4]:[-6.2,6.2];sticker(ramp,[s-.14,s+.14],rows(...w,.6),M.paint,d%50?C.white:C.orange);number(ramp,s+1.5,d<100?-5.1:-4.4,d);if(w[1]>4)number(ramp,s+1.5,4.4,d)}})}
 // Numbers as painted strokes: seven bars each, read by a driver who comes from s-.
@@ -419,7 +419,7 @@ if(need('scenery')){
  })
  // The same words painted large on the run-ins, so that nobody has to look aside: slow cars keep left for the short jump.
  into('signs_floor','soft',()=>{const paint=(kind,s,w0,w1,l)=>{const [X,Y,W,H]=SIGN[kind];sticker(ramp,rows(s,s+l,.5),rows(w0,w1,.5),ART,C.white,{lift:.03,uv:(q,w)=>[(X+14+(w-w0)/(w1-w0)*(W-28))/2048,1-(Y+14+(1-(q-s)/l)*(H-28))/2048]})}
-  for(const [g,s] of [[G1,29],[G2,105]]){const m=(-6.3+g.split)/2,h=min(2.1,(g.split-.3+6.3)/2);paint('short',s,m-h,m+h,5.4);const n=max(g.split+.4,2.4);paint('long',s,(n+6.3)/2-1.9,(n+6.3)/2+1.9,5.4)}})
+  for(const [g,s] of [[G1,29],[G2,105.9]]){const m=(-6.3+g.split)/2,h=min(2.1,(g.split-.3+6.3)/2);paint('short',s,m-h,m+h,5.4);const n=max(g.split+.4,2.4);paint('long',s,(n+6.3)/2-1.9,(n+6.3)/2+1.9,5.4)}})
  // ---- Lamps: along the way up, over the rhythm section and round both wall rides.
  into('lights_poles','solid',()=>{const P=[];for(const u of [2.6,15,28,41,54,...rows(66,upLength-1,13.2)]){const p=upPoint(u,-(UP.half+.2)),q=upPoint(u,UP.half+.2);P.push(pole([q.x,q.y,q.z],5.2,C.must))}
   const D=DECK,e=[[D.x1-.2,TOP,D.z1-.2]].map(p=>pole(p,5.2,C.must));garland([...P,...e])

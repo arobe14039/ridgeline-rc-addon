@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.274.10
+
+**The Big Dipper: clearer signs before the big gaps**
+
+- The arrows on the track no longer run across the painted SHORT and LONG signs.
+
 ## 1.274.9
 
 **The Big Dipper: softer landings on the two big gaps**
