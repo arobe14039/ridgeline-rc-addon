@@ -1816,7 +1816,7 @@ function drawMap(){
  const {width:screen,height:screenHeight}=ownView()
  edges??=chartEdges()
  const [left,top,right,bottom]=edges,wide=right-left,tall=bottom-top
- const fit=min((screen*.94-(upright?2.5:18)*rem)/wide,(screenHeight*.92-(upright?9.5:3)*rem)/tall),dense=min(2,devicePixelRatio)
+ const fit=min((screen*.94-(upright?2.5:18)*rem)/wide,(upright?screenHeight*.92-9.5*rem:classList.contains('touch')&&!classList.contains('controller')?screenHeight*.92-3*rem:screenHeight*.94-5.75*rem)/tall),dense=min(2,devicePixelRatio)
  const width=Math.round(wide*fit*dense),height=Math.round(tall*fit*dense)
  if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;canvas.style.width=width/dense+'px';canvas.style.height=height/dense+'px'}
  large.setTransform(1,0,0,1,0,0);large.clearRect(0,0,width,height)
