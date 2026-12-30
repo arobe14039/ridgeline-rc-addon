@@ -6,10 +6,10 @@ import {tune,roamTune} from '../ridgeline/app/tuning.js'
 import {Crawler,STEP} from '../ridgeline/app/physics.js'
 import {Vector3 as V} from '../ridgeline/app/node_modules/three/build/three.module.js'
 import {surface,paperHeight,terrainPatches,offKitchen,offTable} from '../ridgeline/app/tabletop.js'
-import {locate,point,line,LENGTH,TOP,UP,upPoint,upLength,molds} from '../ridgeline/app/ramplayout.js'
-import {holdOnRamp,onRamp,bigDipper,guards} from '../ridgeline/app/megaramp.js'
+import {locate,point,line,HALF,LENGTH,TOP,UP,upPoint,upLength,molds} from '../ridgeline/app/ramplayout.js'
+import {ROOM_FLOOR,holdOnRamp,onRamp,bigDipper,guards} from '../ridgeline/app/megaramp.js'
 import {outline} from '../ridgeline/app/props.js'
-const {sin,cos,atan2,hypot,max,min,asin,abs}=Math,clamp=(x,a,b)=>max(a,min(b,x)),ground=surface(paperHeight,terrainPatches(),true)
+const {sin,cos,atan2,hypot,max,min,asin,abs,sign}=Math,clamp=(x,a,b)=>max(a,min(b,x)),ground=surface(paperHeight,terrainPatches(),true)
 export const land=vehicles.filter(v=>!v.retired&&!['plane','heli','nettlewasp'].includes(v.body))
 const nose=new V(),right=new V()
 function lap(v,{side=v.id==='tussock-500'?-4.5:0,from=1.5,seconds=130}={}){
@@ -72,4 +72,14 @@ test('every land vehicle drives from the counter to the lane and back over it',(
  }
  console.log(tried,'drives');assert.ok(tried>40)
 })
-test('beside the counter and the ramp is off the map',()=>{assert.ok(offTable(-75,60)&&!offKitchen(-75,60,0)&&offKitchen(100,120,0)&&!onRamp(100,120,0)&&offKitchen(-130,60,0));assert.ok(guards.length>100)})
+test('a wide landing beside the lane is still on the course, a real fall is not',()=>{
+ for(let s=5;s<LENGTH;s+=5)for(const w of [-12,12]){
+   // Beside the lane at its own height and above it: time to come back.
+   const c=point(s,0),e=point(s,sign(w)*HALF),k=(abs(w)-HALF)/HALF;if(c.y===null||e.y===null)continue   // over a gap
+   const x=e.x+(e.x-c.x)*k,z=e.z+(e.z-c.z)*k
+   assert.ok(!offKitchen(x,z,c.y+1,.55),'level '+[s,w]);assert.ok(!offKitchen(x,z,c.y+8,.55),'in the air '+[s,w])
+ }
+ // On the floor of the room it is over, wherever that is.
+ for(let x=-120;x<=230;x+=5)for(let z=-160;z<=160;z+=5)if(offTable(x,z,.55))assert.ok(offKitchen(x,z,ROOM_FLOOR+1,.55),'floor '+[x,z])
+})
+test('beside the counter and the ramp is off the map',()=>{assert.ok(offTable(-75,60)&&!offKitchen(-75,60,0)&&offKitchen(100,100,0)&&!onRamp(100,100,0)&&offKitchen(-130,60,0));assert.ok(guards.length>100)})

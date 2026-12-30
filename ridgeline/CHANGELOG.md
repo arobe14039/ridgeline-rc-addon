@@ -1,12 +1,19 @@
 # Changelog
 
-## 1.274.4
+## 1.274.5
 
 **Split screen for three and four players runs lighter, and its menus fit**
 
 - When several views run slowly, Auto graphics now lowers the level for all of them. Your own level comes back when the split ends.
 - With three or four players, each view leaves out a little of what is far away, and players three and four use smaller pictures.
 - Player one's bar at the foot of the menu names all buttons again. The race lobby's buttons and the picture of your vehicle fit in a quarter.
+
+## 1.274.4
+
+**More room beside The Big Dipper**
+
+- Land wide, ride up the banks of the counter and the table, and carry on. You are only put back after a real fall.
+- A checkpoint also counts when you pass it on the banks beside the track.
 
 ## 1.274.3
 
