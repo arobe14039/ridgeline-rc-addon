@@ -35,7 +35,7 @@ export function localPlayers(resize,{canJoin,open,key,release,flying,racing=()=>
  const free=document.createElement('button')
  free.id='freeSeat';free.type='button';free.hidden=true
  const local={key,release,leave,join,
-   get active(){return mates.length>0},get count(){return mates.length+1},get full(){return mates.length+1>=PLAYERS},
+   get active(){return mates.length>0},get count(){return mates.length+1},get full(){return mates.length+1>=PLAYERS},get next(){return vacant()},
    padOf:seat=>mates.find(m=>m.seat===seat)?.pad??null,keyboard}
  window.localSeat=local
  const host=guest?parent.localSeat:local
@@ -81,6 +81,8 @@ export function localPlayers(resize,{canJoin,open,key,release,flying,racing=()=>
    cover.textContent='P'+seat+'  /  Loading vehicle…'
    frame.onload=()=>{cover.remove();frame.contentDocument?.body?.classList.toggle('quad',mates.length>1)}
    const ask={room:params.get('room')??'public'}
+   // A room that everybody lost at once is opened again by whoever is back first.
+   if(params.get('mode'))ask.mode=params.get('mode')
    if(['split','split4'].includes(params.get('benchmark')))ask.benchmark=params.get('benchmark')
    frame.src=location.pathname+'?'+new URLSearchParams(ask)
    mates.push({seat,frame,cover,pad:index,typed:-Infinity})
@@ -182,6 +184,8 @@ export function localPlayers(resize,{canJoin,open,key,release,flying,racing=()=>
  }
  return {select,join,leave,focused:()=>guest?parent.document.hasFocus():document.hasFocus(),
    get active(){return host.active},get full(){return host.full},get count(){return host.count},
+   // The number of the player who would join now.
+   get next(){return host.next},
    // This view's player has the right half of the keyboard.
    get keyed(){return guest&&host.keyboard()===own}}
 }

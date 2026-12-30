@@ -1174,12 +1174,16 @@ const lastCourse=()=>revision>=0&&!race&&course<=4?'&on='+course:''
 window.carryOn=()=>location.pathname+location.search+(home.active?'':lastCourse())
 // This page, for as long as it is open.
 const page=roomCode()
+// The players on one screen share the first one's.
+const party=guest?parent.roomParty:window.roomParty=page
+// A split view that closes has left on purpose, so nobody waits for it.
+if(guest)addEventListener('pagehide',()=>socket?.close(4001))
 let heard=0,quiet=0,tries=0
 function connect(){
  if(revision>=0)query=query.replace(/&on=\d/g,'')+lastCourse()
  // Only for this visit: it does not belong in a link for others.
  else if(params.has('on'))moved(location.pathname+location.search.replace(/&on=\d/g,''))
- socket=new WebSocket(location.origin.replace('http','ws')+'/play'+(query||'?')+'&seat='+seat+'&page='+page+'&driver='+encodeURIComponent(driver.name))
+ socket=new WebSocket(location.origin.replace('http','ws')+'/play'+(query||'?')+'&seat='+seat+'&page='+page+'&party='+party+'&driver='+encodeURIComponent(driver.name))
  socket.onopen=()=>{
    toldTrial=null
    tries=0
@@ -1575,7 +1579,7 @@ function picture(src){
 function onlinePane(pane){
  const [here,rest]=columns(pane),room=[assign(button('Copy room link',copyRoomLink,{icon:'link'}),'x')]
  if(!guest)room.push(button('New private room',newPrivateRoom,{icon:'lock'}))
- if(!seats.full&&!document.body.classList.contains('touch'))room.push(assign(button(seats.active?'Add player '+(seats.count+1):'Split screen',act(()=>seats.join(null)),{icon:'split',detail:seats.active?'Or press X on another controller':'Up to four players'}),'y'))
+ if(!seats.full&&!document.body.classList.contains('touch'))room.push(assign(button(seats.active?'Add player '+seats.next:'Split screen',act(()=>seats.join(null)),{icon:'split',detail:seats.active?'Or press X on another controller':'Up to four players'}),'y'))
  if(seats.active)room.push(button(guest?'Leave split screen':'End split screen',act(()=>seats.leave(guest?seatNumber:undefined)),{icon:'split'}))
  if(!guest)room.push(button('Leave to home screen',leaveRoom,{icon:'home'}))
  const rows=section(here,'Room',room)
@@ -1946,7 +1950,7 @@ racing=createRacing({guest,builder,account,model:index=>builds[index],send:packe
    // A throttle held for the start stays down.
    if(phase!=='count'&&phase!=='race')keys={}
    if(['load','count','race'].includes(phase))account.hush()
-   else if(['results','final'].includes(phase)&&racing.driver(id)?.racing){
+   else if(!guest&&['results','final'].includes(phase)&&racing.driver(id)?.racing){
      let done=0
      try{done=(+localStorage.getItem('racesDone')||0)+1;localStorage.setItem('racesDone',done)}catch{}
      if(done>2)setTimeout(()=>{if(racing.staged)account.invite('races')},2500)
@@ -1958,7 +1962,7 @@ const podium=createPodium()
 const things=createRaceItems({ownIndex:()=>selection,sound,lead:()=>networkLead,kart,card:boot.card,me:()=>id,
  send:packet=>{if(socket?.readyState===1)socket.send(JSON.stringify({revision,race:packet}))},
  height:(x,z,y=Infinity)=>terrainHeight(x,z,y),name:uid=>names[uid]??racing.driver(uid)?.name??'Someone',
- keys:()=>activePad!==null?{use:'X',hint:'Hold X to keep it behind you. '+(winged()?'Right stick':'Stick')+' up and let go to throw it'}
+ keys:()=>activePad!==null||guest&&!seats.keyed&&!document.body.classList.contains('touch')?{use:'X',hint:'Hold X to keep it behind you. '+(winged()?'Right stick':'Stick')+' up and let go to throw it'}
   :document.body.classList.contains('touch')?{use:'',hint:'Hold to keep it behind you. Swipe up to throw it'}
   :guest?{use:'/',hint:'Hold / to keep it behind you. Press , to send it the other way'}:{use:'E',hint:'Hold E to keep it behind you. Press Q to send it the other way'}})
 things.feel(rumble.pulse)
