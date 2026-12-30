@@ -58,31 +58,37 @@ function survey(rig){
  })
  return list
 }
+// Two steps away from here, and `WHOLE`: every part at full detail, but joined.
+const WHOLE=0,STEPS=[1,2],ALL=[0,1,2],OWN=[0]
 // level: {near: full detail within, far: least detail from, least: smallest part drawn, as its radius
-// over its distance, cast: smallest part of a far vehicle with a shadow}
+// over its distance, cast: smallest part of a far vehicle with a shadow, joined: also join the plain parts of vehicles close by
+// and of the own one, which look the same but take a quarter of the draws}
 // A sticker is part of the panel under it: its shadow would be that of the whole
 // sheet, clear edges too.
 const sticker=m=>m.transparent&&!!m.map&&!m.alphaTest
 export function createCrowd(){
  const known=new WeakMap()
  let clock=0,until=0,busy=false
- // The plain parts as one, for the two steps away from here. Returns the step to
- // show, 0 for none. Prepared while a vehicle is still near, best behind the
+ // The plain parts as one, for each step in `steps`. Returns the step to show,
+ // null for none. Prepared while a vehicle is still near, best behind the
  // loading screen, a few milliseconds a frame. What a race prepares later holds it up.
- function bundled(entry,{near,far:beyond,least,cast}){
+ function bundled(entry,{near,far:beyond,least,cast},steps){
    const {step}=entry
+   // Made for other steps than these.
+   if(entry.steps!==steps){entry.whole?.dispose();entry.whole=entry.making=null;entry.steps=steps}
    // Something changed.
    if(entry.whole&&!entry.whole.current()){entry.whole.dispose();entry.whole=entry.making=null}
-   const best=()=>!step||!entry.whole?.current()?0:[step,3-step].find(entry.whole.ready)??0
-   const k=[step||1,step===2?1:2].find(k=>!entry.whole?.ready(k))
-   if(!k)return step
+   const wanted=[...steps].sort((a,b)=>Math.abs(a-step)-Math.abs(b-step)),shown=steps.includes(step)
+   const best=()=>!shown||!entry.whole?.current()?null:wanted.find(entry.whole.ready)??null
+   const k=wanted.find(k=>!entry.whole?.ready(k))
+   if(k===undefined)return shown?step:null
    busy=true
-   if(performance.now()>until||entry.parts.some(({mark,heavy})=>heavy&&!(thinned.get(mark.full)?.[0]&&thinned.get(mark.full)[1])))return best()
-   if(!entry.whole)entry.making??={steps:createBundle(entry.parts.map(({mesh,mark,heavy})=>({mesh,full:mark.full,shapes:heavy?thinned.get(mark.full):[mark.full]})),entry.moving)}
+   if(performance.now()>until||steps!==OWN&&entry.parts.some(({mark,heavy})=>heavy&&!(thinned.get(mark.full)?.[0]&&thinned.get(mark.full)[1])))return best()
+   if(!entry.whole)entry.making??={steps:createBundle(entry.parts.map(({mesh,mark,heavy})=>({mesh,full:mark.full,shapes:[...steps.includes(WHOLE)||!heavy?[mark.full]:[],...heavy&&steps!==OWN?thinned.get(mark.full):[]]})),entry.moving,steps.length)}
    else if(!entry.making){
-     const smallest=least*(k===1?near:beyond),shapes=new Map()
+     const smallest=k===WHOLE?0:least*(k===1?near:beyond),shapes=new Map()
      for(const {mesh,mark,radius,heavy} of entry.parts)if(entry.whole.has(mesh)&&radius>=smallest)
-       shapes.set(mesh,{shape:heavy?thinned.get(mark.full)[k-1]:mark.full,cast:mark.cast&&radius>cast})
+       shapes.set(mesh,{shape:heavy&&k!==WHOLE?thinned.get(mark.full)[k-1]:mark.full,cast:mark.cast&&radius>(k===WHOLE?cast/3:cast)})
      entry.making={level:true,steps:entry.whole.make(k,shapes)}
    }
    let made
@@ -95,14 +101,15 @@ export function createCrowd(){
    const {near,far:beyond,least,cast}=level
    let entry=known.get(rig)
    // Parts change with every build, so look again now and then.
-   if(!entry||clock-entry.at>45){entry={at:clock-(entry?0:floor(Math.random()*20)),step:entry?.step??0,whole:entry?.whole,moving:entry?.moving??new Set(),making:entry?.making,parts:survey(rig)};known.set(rig,entry)}
+   if(!entry||clock-entry.at>45){entry={at:clock-(entry?0:floor(Math.random()*20)),step:entry?.step??0,whole:entry?.whole,steps:entry?.steps,moving:entry?.moving??new Set(),making:entry?.making,parts:survey(rig)};known.set(rig,entry)}
    // A little slack, so a car at the edge does not flicker.
    const {step}=entry,slack=k=>step>k?.9:1
    entry.step=distance>beyond*slack(1)?2:distance>near*slack(0)?1:0
-   const far=entry.step>0,limit=far?least*distance:0,joined=own?0:bundled(entry,level)
+   if(own&&!level.joined&&entry.whole){entry.whole.dispose();entry.whole=entry.making=null}
+   const far=entry.step>0,limit=far?least*distance:0,joined=own&&!level.joined?null:bundled(entry,level,own?OWN:level.joined?ALL:STEPS)
    entry.whole?.show(joined)
    for(const {mesh,mark,radius,scale,heavy} of entry.parts){
-     mesh.layers.mask=radius<limit||joined&&entry.whole.has(mesh)?0:mark.mask
+     mesh.layers.mask=radius<limit||joined!==null&&entry.whole.has(mesh)?0:mark.mask
      mesh.castShadow=mark.cast&&radius>(far?cast:cast/3)
      if(!heavy)continue
      // Another part was fitted since the last frame.

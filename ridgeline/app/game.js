@@ -15,7 +15,7 @@ import {buildLab} from './labscape.js'
 import {blocked,createCrane,createChase,createNudge} from './camera.js'
 const recorder=new Recorder()
 let reverse=0
-import {diagnostics,routes as benchmarks} from './metrics.js'
+import {diagnostics,routes as benchmarks,crews} from './metrics.js'
 import {driver as testDriver} from './benchmark.js'
 import {guest,seatNumber,prefix as storage,view as ownView,localPlayers,keyName,shortcut} from './split.js'
 import {createRescue} from './rescue.js'
@@ -111,7 +111,7 @@ import {createPipeline} from './render.js'
 import {light,bake,relight} from './lighting.js'
 import {tireEffects} from './weather.js'
 import {scansFor} from './scans.js'
-import {levels,order,parse,pixelRatio,applyScene,applyGlobals,limitTextures} from './quality.js'
+import {levels,order,parse,pixelRatio,applyScene,applyGlobals,limitTextures,share} from './quality.js'
 import {supportPacked,usePacked,isPacked,loadPacked,picture as scenery} from './pictures.js'
 import {describe,suggest,isTight,below,createGovernor,createSentinel} from './device.js'
 import {free} from './memory.js'
@@ -148,19 +148,23 @@ try{
 const sentinel=createSentinel(guest?{getItem:()=>null,setItem(){},removeItem(){}}:sessionStorage)
 if(sentinel.crashed){
  const lower=below(sentinel.level)
- if(picked==='auto'){if(order.indexOf(lower)<order.indexOf(autoLevel)){autoLevel=lower;rememberAuto()}}
+ if(picked==='auto'){if(order.indexOf(lower)<order.indexOf(autoLevel)){autoLevel=lower;if(!sentinel.split)rememberAuto()}}
  // This visit only: the choice in Settings stays.
  else picked=lower
 }
 function rememberAuto(){try{localStorage.setItem(autoKey,JSON.stringify([autoLevel,about.gpu]))}catch{}}
+// How many play on this screen. Player one's page knows.
+const party=()=>(guest?parent:window).localSeat?.count??1
 let preset=picked==='auto'?autoLevel:picked
-let quality=levels[preset]
-sentinel.mark(preset)
+let players=party(),quality=share(levels[preset],players)
+// One of three or four from the start.
+const extra=guest&&players>2
+sentinel.mark(preset,players>1)
 // Leaving or hiding the page is not a crash: phones close pages out of view.
 addEventListener('pagehide',()=>sentinel.clear())
-addEventListener('pageshow',()=>sentinel.mark(preset))
-document.addEventListener('visibilitychange',()=>document.hidden?sentinel.clear():sentinel.mark(preset))
-setInterval(()=>{if(!document.hidden)sentinel.mark(preset)},60000)
+addEventListener('pageshow',()=>sentinel.mark(preset,players>1))
+document.addEventListener('visibilitychange',()=>document.hidden?sentinel.clear():sentinel.mark(preset,players>1))
+setInterval(()=>{if(!document.hidden)sentinel.mark(preset,players>1)},60000)
 const $=id=>document.getElementById(id),desert=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.05,350),gl=new T.WebGLRenderer({antialias:!quality.simple,alpha:true,powerPreference:'high-performance'})
 gl.toneMapping=T.CustomToneMapping
 const pipeline=createPipeline(gl,cam),sunTint=new T.Color(1,.72,.42)
@@ -174,45 +178,64 @@ document.body.append(gl.domElement)
 const governor=createGovernor()
 let sampleStart=0,frames=0
 function resize(){
- const {classList}=document.body,split=guest||classList.contains('duo'),{width,height}=ownView()
+ const {width,height}=ownView(),split=party()
+ if(split!==players)partyChanged(split)
  // All views share the pixel budget of one.
- const area=(split?classList.contains('quad')?4:2:1)*width*height
- gl.setPixelRatio(pixelRatio(quality,devicePixelRatio,area,split)*governor.scale)
+ const area=(split>2?4:split)*width*height
+ gl.setPixelRatio(pixelRatio(quality,devicePixelRatio,area,split>1)*governor.scale)
  gl.setSize(width,height)
  cam.aspect=width/height
  cam.updateProjectionMatrix()
  frames=sampleStart=0
 }
+// The level that Auto lends a split screen that is too slow.
+let lent=null
+// Somebody joined or left. Without new shaders, so nobody waits for it.
+function partyChanged(n){
+ const alone=n===1&&lent
+ players=n;quality=share(levels[preset],n);governor.reset();sentinel.mark(preset,n>1)
+ applyGlobals(gl,quality)
+ if(alone){lent=null;if(picked==='auto')applyGraphics(autoLevel)}
+}
+// Script time of all views together, which share one thread. Each adds its own.
+const thread=guest?parent:window
+thread.scriptTime??=0
+let scriptStart=0
 function adaptResolution(now){
  if(document.hidden){sampleStart=0;return}
- if(!sampleStart){sampleStart=now;frames=0;return}
+ if(!sampleStart){sampleStart=now;frames=0;scriptStart=thread.scriptTime;return}
  frames++
  const elapsed=now-sampleStart
  if(elapsed<2500)return
  const fps=frames*1000/elapsed
- sampleStart=now;frames=0
- const {changed,strained}=governor.sample(fps,run?0:quality.adaptive)
+ // Fewer pixels do not help while the scripts of several views fill the time.
+ const busy=players>1&&(thread.scriptTime-scriptStart)/elapsed>.7
+ sampleStart=now;frames=0;scriptStart=thread.scriptTime
+ const {changed,strained}=governor.sample(fps,run?0:quality.adaptive,busy)
  if(changed)resize()
  // Not in the middle of a race: a new level compiles its shaders first.
  if(strained&&picked==='auto'&&preset!=='low'&&!run&&!(race&&racing.live)&&!trials.active)stepDown()
 }
 function stepDown(){
- autoLevel=below(preset);rememberAuto()
- applyGraphics(autoLevel)
+ // More views are more work. That says nothing about this device for one player.
+ if(players>1)lent=below(preset)
+ else{autoLevel=below(preset);rememberAuto()}
+ applyGraphics(lent??autoLevel)
  if(!home.active)rescue.notify('Graphics set to '+quality.name+' for smoother driving')
 }
 onresize=resize;resize()
 applyGlobals(gl,quality)
 // Two views on a small device share the memory of one.
-const textureLimit=()=>tight&&guest?Math.min(1024,quality.texture):quality.texture
+// The third and fourth have a quarter each and never see more than Medium's pictures.
+const textureLimit=()=>Math.min(quality.texture,guest&&tight?1024:extra?2048:Infinity)
 limitTextures(gl,textureLimit())
 // Courses already built keep the pictures they have.
-const choosePictures=()=>usePacked(preset==='low'||preset==='medium',textureLimit())
+const choosePictures=()=>usePacked(preset==='low'||preset==='medium'||extra,textureLimit())
 supportPacked(gl);choosePictures()
 globalThis.boot.choose(file=>isPacked(file)&&loadPacked(file))
 gl.shadowMap.type=T.PCFShadowMap
 if(quality.taps)pipeline.sampling(quality.taps)
-const noteOf=name=>name==='auto'?'Picks the level for this device, and lowers it if frames run slow. Now on '+levels[autoLevel].name+'.':levels[name].note
+const noteOf=name=>name==='auto'?'Picks the level for this device, and lowers it if frames run slow. Now on '+levels[lent??autoLevel].name+'.':levels[name].note
 function graphicsLabel(button){
  button.setAttribute('aria-pressed',String(button.dataset.graphics===picked))
  button.title=noteOf(button.dataset.graphics)
@@ -226,8 +249,8 @@ function applyGraphics(next){
 // The garage, once it exists: the level can change in another tab while this page loads.
 let bench=null
 function changeLevel(next){
- preset=next;quality=levels[next];governor.reset()
- sentinel.mark(preset)
+ preset=next;quality=share(levels[next],players);governor.reset()
+ sentinel.mark(preset,players>1)
  applyGlobals(gl,quality)
  limitTextures(gl,textureLimit(),bench?[scene,builder.scene]:[scene]);choosePictures()
  if(quality.taps)pipeline.sampling(quality.taps)
@@ -236,14 +259,14 @@ function changeLevel(next){
  if(!bench?.openNow)resize()
 }
 function setGraphics(next){
- picked=next
+ picked=next;lent=null
  applyGraphics(picked==='auto'?autoLevel:picked)
  try{localStorage.setItem(graphicsKey,next)}catch{}
 }
 const nextGraphics=()=>setGraphics(['auto',...order][(order.indexOf(picked)+2)%(order.length+1)])
 addEventListener('storage',e=>{
  if(e.key!==graphicsKey)return
- picked=!e.newValue||e.newValue==='auto'?'auto':parse(e.newValue)
+ picked=!e.newValue||e.newValue==='auto'?'auto':parse(e.newValue);lent=null
  applyGraphics(picked==='auto'?autoLevel:picked)
 })
 addEventListener('keydown',e=>{
@@ -502,7 +525,7 @@ const boot=window.boot
 const params=new URLSearchParams(location.search)
 const requested=params.get('benchmark')
 const run=params.get('room')?.startsWith('test-')&&Object.hasOwn(benchmarks,requested)&&benchmarks[requested][1]===boot.initial?requested:null
-const autoDriver=run?testDriver(run,guest):null
+const autoDriver=run?testDriver(run,(seatNumber-1)/(crews[run]??1)):null
 if(run){
  document.body.classList.add('testing')
  gl.domElement.style.pointerEvents='none'
@@ -2250,11 +2273,17 @@ function sit(rig,body,steer,spin,lengths,blend,dt,rev=0){
 const groundPeers=[],riders=[],crowd=createCrowd(),glide=createGlide()
 function beginRun(){
  if(joining||revision<0)return false
- if(run==='split'){
-   if(!guest&&!window.localSeat.active){seats.join(null);return false}
-   if(others.size===0)return false
-   if(guest&&!parent.benchmarkStarted)return false
-   if(!guest)window.benchmarkStarted=true
+ if(crews[run]){
+   // One after another, and off together once everybody sees everybody.
+   if(others.size<(guest?crews[run]:seats.count)-1)return false
+   if(guest){
+     (parent.guestsReady??=new Set()).add(seatNumber)
+     if(!parent.benchmarkStarted)return false
+   }else{
+     if(seats.count<crews[run]){seats.join(null);return false}
+     if((window.guestsReady?.size??0)<crews[run]-1)return false
+     window.benchmarkStarted=true
+   }
  }
  teleport(autoDriver.start)
  running=true;stats.reset()
@@ -2630,7 +2659,7 @@ function frame(now){
    const round=v=>+v.toFixed(4)
    stats.trace.push([ticks,segment,gas,steering,+!!brake,airPitch,input.lift||0,x,sim.p.y,z,...cam.position.toArray(),...cam.quaternion.toArray()].map(round))
  }
- crowd.update(others.values(),cam.position,quality.crowd,car,arrival?120:3)
+ crowd.update(others.values(),cam.position,quality.crowd,car,arrival?120:players>2?1.5:3)
  simplifyFar(scene,cam.position,quality.ground)
  gl.info.reset()
  if(now-lastHud>=50||now<lastHud){hud();lastHud=now}
@@ -2641,12 +2670,13 @@ function frame(now){
    drawCourse()
    if(arrival){settle();arrival.frames++}
  }
+ thread.scriptTime+=performance.now()-started
  if(home.active||!joining)stats.ready()
  if(!home.active&&!joining&&!arrival&&!$('performancePanel').open){
    stats.sample(now,physicsMs,started,run?ticks*STEP:null)
    if(run&&ticks>=90*180){
      finished=true
-     if(guest){parent.secondaryReport=stats.report();if(parent.benchmarkResult)parent.benchmarkResult.secondPlayer=parent.secondaryReport}
+     if(guest)(parent.guestReports??={})[seatNumber]=stats.report()
      stats.finish()
    }
  }else stats.pause()

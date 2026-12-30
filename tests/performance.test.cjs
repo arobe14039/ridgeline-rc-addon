@@ -49,6 +49,10 @@ const assert=require('node:assert/strict')
      await p.evaluate(()=>tick(1))
      await p.frames()[1].waitForFunction(()=>window.tick&&document.querySelector('#players').textContent.includes('ONLINE'))
      await p.waitForFunction(()=>document.querySelector('#players').textContent.includes('2 ONLINE'))
+     // Off together once the other view is ready too.
+     await p.evaluate(()=>tick(2))
+     assert.equal((await p.evaluate(()=>tick(1)))[0],0)
+     await p.frames()[1].evaluate(()=>tick(1))
      await p.evaluate(()=>tick(2))
      const second=await p.frames()[1].evaluate(()=>tick(15))
      assert.ok(second[0]>0)
@@ -67,6 +71,23 @@ const assert=require('node:assert/strict')
    else assert.deepEqual(path,baseline.get(name),name+' controls and positions must match across graphics modes')
  }
  }
+ // Four views: they come one by one, start together and are spread round the track.
+ await p.goto(url+'/?room=test-'+Date.now()+'&course=1&benchmark=split4')
+ await ready()
+ for(let n=2;n<=4;n++){
+   await p.waitForFunction(n=>{tick(1);return document.querySelectorAll('.seatView').length===n-1},n)
+   await p.frames()[n-1].waitForFunction(()=>window.tick&&document.querySelector('#players').textContent.includes('ONLINE'))
+ }
+ const seats=p.frames()
+ for(const f of seats)await f.waitForFunction(()=>document.querySelector('#players').textContent.includes('4 ONLINE'))
+ assert.equal((await p.evaluate(()=>tick(2)))[0],0)
+ for(const f of seats.slice(1))assert.equal((await f.evaluate(()=>tick(1)))[0],0)
+ const spots=[]
+ for(const f of seats)spots.push(await f.evaluate(()=>tick(5)))
+ assert.ok(spots.every(s=>s[0]>0),'all four drive')
+ for(const [i,a] of spots.entries())for(const b of spots.slice(i+1))assert.ok(Math.hypot(a[1]-b[1],a[2]-b[2])>10,'spread round the track')
+ for(const f of [...seats.slice(1),seats[0]])await f.evaluate(()=>tick(905))
+ assert.deepEqual(await p.evaluate(()=>Object.values(benchmarkResult.guests).map(r=>r.trace.length>=900&&r.players)),[4,4,4])
  await p.goto(url+'/?room=lab-'+Date.now()+'&course=3')
  await ready()
  await p.evaluate(()=>tick(10))

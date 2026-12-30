@@ -39,3 +39,8 @@ test('same stock Apex controls and physics at 30, 60 and 120 Hz display rates',(
  assert.equal(reference[0],2160)
  for(const hz of [30,120])assert.deepEqual(simulate(hz),reference)
 })
+test('four players start a quarter of a lap apart',()=>{
+ const spots=[0,.25,.5,.75].map(from=>driver('split4',from).start)
+ for(const [i,a] of spots.entries())for(const b of spots.slice(i+1))assert.ok(Math.hypot(a.x-b.x,a.z-b.z)>10)
+ assert.deepEqual(driver('split',.5).start,spots[2])
+})

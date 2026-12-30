@@ -2,9 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from '../ridgeline/app/node_modules/three/build/three.module.js'
 import {thin,createCrowd} from '../ridgeline/app/crowd.js'
-import {divide,splitLarge} from '../ridgeline/app/cull.js'
+import {divide,splitLarge,trimShadow} from '../ridgeline/app/cull.js'
 import {coat} from '../ridgeline/app/muck.js'
-import {levels} from '../ridgeline/app/quality.js'
+import {levels,share,applyScene} from '../ridgeline/app/quality.js'
 const triangles=g=>(g.index?.count??g.attributes.position.count)/3
 test('a thinned part keeps its outline and shares its vertices',()=>{
  const g=new T.SphereGeometry(.4,96,64),lean=thin(g,.04,false)
@@ -137,4 +137,53 @@ test('pieces with few triangles stay together',()=>{
  assert.ok(few.every(p=>triangles(p)<=1000))
  // Where there are many, the squares stay small.
  assert.equal(divide(new T.PlaneGeometry(100,100,200,200).rotateX(-Math.PI/2),25,3000).length,16)
+})
+test('with three or four players even the own vehicle is joined, whole, and comes apart again',()=>{
+ const p=new T.Group(),m=new T.MeshStandardMaterial(),body=new T.Mesh(new T.SphereGeometry(1,60,40),m),bolt=new T.Mesh(new T.SphereGeometry(.02,6,4),new T.MeshStandardMaterial({color:0xff0000}))
+ body.castShadow=bolt.castShadow=true;p.add(body,bolt)
+ const crowd=createCrowd(),eye=new T.Vector3(),quad=share(levels.high,4).crowd,joined=()=>p.children.filter(o=>o.userData.bundle&&o.visible)
+ let n=0
+ do crowd.update([],eye,quad,{p});while(crowd.busy&&++n<200)
+ assert.equal(joined().length,1);assert.ok(!body.layers.mask&&!bolt.layers.mask&&joined()[0].castShadow)
+ assert.equal(triangles(joined()[0].geometry),triangles(body.geometry)+triangles(bolt.geometry),'nothing thinned or left out')
+ crowd.update([],eye,levels.high.crowd,{p})
+ assert.equal(p.children.length,2);assert.ok(body.layers.mask&&bolt.layers.mask)
+ // Another car: whole and joined close by, thinner further off.
+ const at=d=>{let i=0;p.position.x=d;do crowd.update([{p}],eye,quad,null,50);while(crowd.busy&&++i<200);return joined().reduce((n,o)=>n+triangles(o.geometry),0)}
+ const close=at(3),middle=at(12),far=at(40)
+ assert.equal(close,triangles(new T.SphereGeometry(1,60,40))+triangles(bolt.geometry));assert.ok(middle<close&&far<middle)
+})
+test('fewer players get the level as it is',()=>{
+ for(const q of Object.values(levels)){
+   assert.equal(share(q,1),q);assert.equal(share(q,2),q);assert.equal(share(q,3),share(q,4))
+   for(const key of ['post','simple','shadow','texture','name','relief'])assert.equal(share(q,4)[key],q[key],key+' would need new shaders or pictures')
+ }
+})
+test('a shadow is only left out when no part of it can be in view',()=>{
+ const scene=new T.Scene(),sun=new T.DirectionalLight(),lens=new T.PerspectiveCamera(55,1.8,.05,300),{shadow}=sun
+ sun.castShadow=true;Object.assign(shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:.5,far:90});shadow.camera.updateProjectionMatrix()
+ sun.position.set(-19,22,-20);scene.add(sun,sun.target);scene.updateMatrixWorld();trimShadow(sun)
+ lens.position.set(0,2,6);lens.lookAt(0,0,0);lens.updateMatrixWorld()
+ shadow.updateMatrices(sun,lens)
+ const lit=shadow.getFrustum(),dir=new T.Vector3(19,-22,20).normalize(),view=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(lens.projectionMatrix,lens.matrixWorldInverse)),spot=new T.Vector3(),ball=new T.Sphere(undefined,.5)
+ let out=0,all=0
+ for(let x=-28;x<=28;x+=4)for(let z=-28;z<=28;z+=4)for(const y of [0,3]){
+   ball.center.set(x,y,z)
+   if(!shadow._frustum.intersectsSphere(ball))continue
+   all++
+   if(lit.intersectsSphere(ball))continue
+   out++
+   for(let d=0;d<90;d+=.25)assert.ok(!view.containsPoint(spot.copy(ball.center).addScaledVector(dir,d)))
+ }
+ assert.ok(out>all*.2,out+' of '+all)
+})
+test('a repeated mesh gets a twin of a shared material that follows it',()=>{
+ const scene=new T.Scene(),m=new T.MeshStandardMaterial(),one=new T.Mesh(new T.BoxGeometry(),m),many=new T.InstancedMesh(one.geometry,m,2)
+ m.onBeforeCompile=()=>{};scene.add(one,many);applyScene(scene,levels.high)
+ assert.ok(one.material===m&&many.material!==m&&many.material.id!==m.id&&many.material.isMeshStandardMaterial)
+ m.color.set(0xff0000);m.roughness=.3;m.needsUpdate=true
+ assert.deepEqual([many.material.color.r,many.material.roughness,many.material.version,many.material.onBeforeCompile===m.onBeforeCompile],[1,.3,1,true])
+ let gone=0;many.material.addEventListener('dispose',()=>gone++);m.dispose();assert.equal(gone,1)
+ applyScene(scene,levels.low);assert.ok(many.material.isMeshLambertMaterial&&many.material.onBeforeCompile===m.onBeforeCompile)
+ applyScene(scene,levels.high);assert.ok(one.material===m&&many.material!==m)
 })
