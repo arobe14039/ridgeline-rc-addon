@@ -57,10 +57,11 @@ export function createGovernor(){
    get scale(){return scale},
    // A new course or level starts over.
    reset(full=true){before=null;settled=false;slow=good=0;ceiling=1;patience=6;if(full)scale=1},
-   // `busy`: the processor sets the pace, so fewer pixels cannot help.
+   // `busy`: several views keep the processor busy. Fewer pixels cannot help then, a
+   // lower level can, because it draws fewer things.
    sample(fps,floor,busy=false){
      const was=scale
-     if(busy){before=null;slow=0;raise();return {changed:was!==scale,strained:false}}
+     if(busy){before=null;raise();slow=fps<45?slow+1:0;return {changed:was!==scale,strained:slow>=3}}
      if(before){
        const gained=fps/before.fps
        // Two steps down for nothing: something else sets the pace.

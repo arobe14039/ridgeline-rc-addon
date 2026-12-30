@@ -1,35 +1,7 @@
-// Leaves out what cannot be seen. Large meshes are cut into squares, so that what is
-// out of view, or outside the shadow, is not drawn. The pieces share the vertices of
-// the whole and look exactly the same.
+// Cuts large meshes into squares, so that what is out of view, or outside the
+// shadow, is not drawn. The pieces share the vertices of the whole and look
+// exactly the same.
 import * as T from './node_modules/three/build/three.module.js'
-// Things whose shadow falls outside the view are left out of the shadow map. The
-// picture stays the same: a thing goes only if the path of its shadow, from where it
-// is to the far end of the light, misses the view. Tested by tests/crowd.test.mjs.
-const SOFT=.4
-export function trimShadow({shadow}){
- if(shadow.trimmed||!shadow.isDirectionalLightShadow)return
- shadow.trimmed=true
- const lit=shadow.getFrustum(),view=new T.Frustum(),clip=new T.Matrix4(),along=new T.Vector3()
- const {updateMatrices}=shadow,slope=new Float64Array(6)
- shadow.updateMatrices=function(light,lens){
-   updateMatrices.call(this,light,lens)
-   view.setFromProjectionMatrix(clip.multiplyMatrices(lens.projectionMatrix,lens.matrixWorldInverse),lens.coordinateSystem,lens.reversedDepth)
-   this.camera.getWorldDirection(along)
-   view.planes.forEach((p,i)=>{slope[i]=p.normal.dot(along)})
- }
- const both=Object.create(lit)
- both.intersectsSphere=ball=>{
-   if(!lit.intersectsSphere(ball))return false
-   // planes[4] is the far end of the light.
-   const reach=Math.max(0,lit.planes[4].distanceToPoint(ball.center)+ball.radius),r=ball.radius+SOFT
-   for(let i=0;i<6;i++){
-     const d=view.planes[i].distanceToPoint(ball.center)
-     if(d<-r&&d+slope[i]*reach<-r)return false
-   }
-   return true
- }
- shadow.getFrustum=()=>both
-}
 // Pieces of a geometry by where each triangle's middle is, x and z. Neighbors
 // with few triangles stay together, because every piece is a draw of its own.
 export function divide(geometry,cell,least=0){

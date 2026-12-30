@@ -73,9 +73,10 @@ test('a device that stays too slow is told so, whatever limits it',()=>{
  assert.ok(!drive(createGovernor(),()=>19,3).some(l=>l.strained),'one bad moment is not enough')
  assert.ok(drive(createGovernor(),()=>19,8,0).every(l=>l.scale===1),'a benchmark is never scaled')
 })
-test('views that wait for the processor keep their resolution and level',()=>{
+test('views that wait for the processor keep their resolution, and get a lower level',()=>{
  const governor=createGovernor()
- for(let i=0;i<20;i++)assert.deepEqual(governor.sample(19,.625,true),{changed:false,strained:false})
+ assert.deepEqual([19,19,19].map(fps=>governor.sample(fps,.625,true)),[false,false,true].map(strained=>({changed:false,strained})))
+ for(let i=0;i<9;i++)assert.equal(governor.sample(55,.625,true).strained,false)
  // Lowered while the graphics chip was the limit: comes back.
  for(let i=0;i<2;i++)governor.sample(30-i,.625);assert.ok(governor.scale<1)
  for(let i=0;i<30;i++)governor.sample(35,.625,true);assert.equal(governor.scale,1)

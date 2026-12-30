@@ -148,8 +148,8 @@ function* weave(list,{corners},shapes){
 // Takes some 50 ms in all, so it pauses after every part and the caller shares it
 // out over frames. The last step returns the bundle, still without any level.
 // `parts`: {mesh, full, shapes}, full: its shape close up, shapes: those that the
-// levels will use, which share its corners. `count`: how many levels there will be.
-export function* createBundle(parts,moving,count=2){
+// levels will use, which share its corners.
+export function* createBundle(parts,moving){
  const groups=new Map(),members=[]
  for(const {mesh,full,shapes} of parts){
    if(moving.has(mesh)||!plain(mesh))continue
@@ -179,9 +179,9 @@ export function* createBundle(parts,moving,count=2){
        parent.add(o)
      }
      ready.add(k)
-     if(ready.size===count)for(const {list} of all)for(const part of list)part.to=part.shapes=null
+     if(ready.size===2)for(const {list} of all)for(const part of list)part.to=part.shapes=null
    },
-   // null: none.
+   // 0: none.
    show(k){for(const {levels} of all)levels.forEach((o,i)=>o.visible=i===k)},
    // Whether it still shows what is there.
    current(){

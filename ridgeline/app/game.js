@@ -157,7 +157,12 @@ if(sentinel.crashed){
 function rememberAuto(){try{localStorage.setItem(autoKey,JSON.stringify([autoLevel,about.gpu]))}catch{}}
 // How many play on this screen. Player one's page knows.
 const onScreen=()=>(guest?parent:window).localSeat?.count??1
-let preset=picked==='auto'?autoLevel:picked
+// The level that Auto lends a split screen that is too slow. Player one's page keeps
+// it for all views, and it goes when the split ends.
+const thread=guest?parent:window
+const lent=()=>onScreen()>1&&thread.lentLevel&&order.indexOf(thread.lentLevel)<order.indexOf(autoLevel)?thread.lentLevel:null
+const autoNow=()=>lent()??autoLevel
+let preset=picked==='auto'?autoNow():picked
 let players=onScreen(),quality=share(levels[preset],players)
 // One of three or four from the start.
 const extra=guest&&players>2
@@ -190,17 +195,14 @@ function resize(){
  cam.updateProjectionMatrix()
  frames=sampleStart=0
 }
-// The level that Auto lends a split screen that is too slow.
-let lent=null
 // Somebody joined or left. Without new shaders, so nobody waits for it.
 function partyChanged(n){
- const alone=n===1&&lent
+ const alone=n===1&&!guest&&thread.lentLevel
  players=n;quality=share(levels[preset],n);governor.reset();sentinel.mark(preset,n>1)
  applyGlobals(gl,quality)
- if(alone){lent=null;if(picked==='auto')applyGraphics(autoLevel)}
+ if(alone){thread.lentLevel=null;if(picked==='auto')applyGraphics(autoLevel)}
 }
 // Script time of all views together, which share one thread. Each adds its own.
-const thread=guest?parent:window
 thread.scriptTime??=0
 let scriptStart=0
 function adaptResolution(now){
@@ -216,13 +218,16 @@ function adaptResolution(now){
  const {changed,strained}=governor.sample(fps,run?0:quality.adaptive,busy)
  if(changed)resize()
  // Not in the middle of a race: a new level compiles its shaders first.
- if(strained&&picked==='auto'&&preset!=='low'&&!run&&!(race&&racing.live)&&!trials.active)stepDown()
+ if(picked!=='auto'||run||race&&racing.live||trials.active)return
+ if(strained&&preset!=='low')stepDown()
+ // Another view found it too slow. All of them slow each other down.
+ else if(order.indexOf(autoNow())<order.indexOf(preset))applyGraphics(autoNow())
 }
 function stepDown(){
  // More views are more work. That says nothing about this device for one player.
- if(players>1)lent=below(preset)
+ if(players>1)thread.lentLevel=below(preset)
  else{autoLevel=below(preset);rememberAuto()}
- applyGraphics(lent??autoLevel)
+ applyGraphics(autoNow())
  if(!home.active)rescue.notify('Graphics set to '+quality.name+' for smoother driving')
 }
 onresize=resize;resize()
@@ -237,7 +242,7 @@ supportPacked(gl);choosePictures()
 globalThis.boot.choose(file=>isPacked(file)&&loadPacked(file))
 gl.shadowMap.type=T.PCFShadowMap
 if(quality.taps)pipeline.sampling(quality.taps)
-const noteOf=name=>name==='auto'?'Picks the level for this device, and lowers it if frames run slow. Now on '+levels[lent??autoLevel].name+'.':levels[name].note
+const noteOf=name=>name==='auto'?'Picks the level for this device, and lowers it if frames run slow. Now on '+levels[autoNow()].name+'.':levels[name].note
 function graphicsLabel(button){
  button.setAttribute('aria-pressed',String(button.dataset.graphics===picked))
  button.title=noteOf(button.dataset.graphics)
@@ -261,15 +266,15 @@ function changeLevel(next){
  if(!bench?.openNow)resize()
 }
 function setGraphics(next){
- picked=next;lent=null
- applyGraphics(picked==='auto'?autoLevel:picked)
+ picked=next;thread.lentLevel=null
+ applyGraphics(picked==='auto'?autoNow():picked)
  try{localStorage.setItem(graphicsKey,next)}catch{}
 }
 const nextGraphics=()=>setGraphics(['auto',...order][(order.indexOf(picked)+2)%(order.length+1)])
 addEventListener('storage',e=>{
  if(e.key!==graphicsKey)return
- picked=!e.newValue||e.newValue==='auto'?'auto':parse(e.newValue);lent=null
- applyGraphics(picked==='auto'?autoLevel:picked)
+ picked=!e.newValue||e.newValue==='auto'?'auto':parse(e.newValue)
+ applyGraphics(picked==='auto'?autoNow():picked)
 })
 addEventListener('keydown',e=>{
  if(bench&&!run&&e.key==='F8'&&!e.repeat&&!garage.openNow){e.preventDefault();nextGraphics();rescue.notify('Graphics · '+(picked==='auto'?'Auto, '+quality.name:quality.name))}
