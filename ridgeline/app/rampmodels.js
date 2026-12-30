@@ -1,4 +1,4 @@
-// Copied by tools/sync-mega-ramp.mjs from ridgeline-unreal, scripts/kitchen-ramp, 501d326e. Change it there.
+// Copied by tools/sync-mega-ramp.mjs from ridgeline-unreal, scripts/kitchen-ramp, 7399f027. Change it there.
 import {RoundedBoxGeometry as RBG} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries as merge} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {FLOOR} from './rampcourse.js'
@@ -245,6 +245,11 @@ if(need('track'))for(const m of molds){const n='mold_'+m.id,G=gaps.filter(g=>g.d
  face(m.a+.001,-1,1);face(m.b-.001,1,1);for(const g of G){face(g.d0-.001,1);face(g.d1+.001,-1)}
  // Tape along both edges of the lane.
  into(n+'_line','soft',()=>{for(const {a,b,w0} of cuts)if(w0<HALF)for(let s=a+.5;s<b-2;s+=3.4)for(const k of w0===-HALF?[-1,1]:[1])sticker(ramp,rows(s,min(b-.3,s+2.4),.6),k>0?[HALF-.5,HALF-.24]:[-HALF+.24,-HALF+.5],M.tape,C.tape)})}
+// Three painted stripes run beside the lane over the whole length of the molds and show the way from afar.
+if(need('track'))for(const m of molds)into('mold_'+m.id+'_stripes','soft',()=>{
+ const seam=m.a<700?rows(700,760,.25).find(s=>line.at(s).x>=TEAL):0,wide=rows(m.a+1.5,m.b-1.5,.75).map(s=>[s,m.wide(s)>10.5]),beside={at:(s,w)=>m.at(s,(w-HALF)/m.wide(s))}
+ const runs=[];for(const [s,ok] of wide){if(!ok){runs.push([]);continue}if(!runs.length)runs.push([]);if(seam&&s>seam&&runs.at(-1)[0]<seam)runs.push([runs.at(-1).at(-1)]);runs.at(-1).push(s)}
+ for(const S of runs)if(S.length>6)for(const [i,c] of (S.at(-1)>(seam||0)&&(S[1]>=(seam||0))?[C.white,C.must,C.terra]:[C.terra,C.must,C.teal]).entries())for(let k=0;k<S.length-1;k+=60)sticker(beside,S.slice(k,k+61),rows(HALF+1.7+i*1.15,HALF+2.6+i*1.15,.45),M.paint,c,{lift:.03})})
 // ---- The start: a deck on a braced tower.
 if(need('track'))into('deck','solid',()=>{
  const {x0,x1,z0,z1}=DECK,nx=2,nz=3

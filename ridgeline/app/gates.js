@@ -30,7 +30,7 @@ export function createGates(){
  const sets=new Map()
  function build(event,ground){
    const group=new T.Group()
-   const gates=event.gates.map(gate=>flags(gate,(x,z,side)=>gate.posts?.[side]??gate.y??ground(x,z)))
+   const gates=event.gates.map(gate=>flags(gate,(x,z)=>gate.y??ground(x,z)))
    for(const p of gates.flat())group.add(p.post)
    return {group,gates}
  }

@@ -774,7 +774,7 @@ const trials=createTrials({storage,times,dt:STEP,applause:createApplause({sound,
  pose:(rig,p,q,...rest)=>rig.fly?rig.fly(p,q,1,1/60):pose(rig,p,q,...rest),
  build:(scene,id,settings)=>makeRig(scene,tune(ghostRig(id),settings)),
  fit:(rig,id,settings)=>{if(!rig.fly){fitVehicle(rig,tune(ghostRig(id),settings));fitKit(rig)}},
- start({start:point,ring,offroad,open}){
+ start({start:point,ring,offroad,once}){
    if(ring)return teleport({...point,strip:true})
    if(low)shift()
    // Queue behind the line when other drivers are waiting on it.
@@ -783,7 +783,7 @@ const trials=createTrials({storage,times,dt:STEP,applause:createApplause({sound,
      const X=point.x+back*sin(point.a),Z=point.z+back*cos(point.a)
      if([...others.values()].some(o=>hypot(o.X-X,o.Z-Z)<3.4))continue
      // The level ground behind a trial is short.
-     if(offroad&&(back>(open?8:4)||abs(terrainHeight(X,Z,Infinity)-terrainHeight(point.x,point.z,Infinity))>.3))break
+     if((offroad||once)&&(back>(once?8:4)||abs(terrainHeight(X,Z,Infinity)-terrainHeight(point.x,point.z,Infinity))>.3))break
      spot={...point,x:X,z:Z};break
    }
    teleport(spot);safe=[spot]
@@ -809,7 +809,7 @@ function openCourse(){
  challenge.set(events.filter(e=>e.course===course).map(event=>({...event.gates[0],title:eventName(event),
    accept:()=>startTrial(event),open:()=>eligible(event,sim.model.body)&&!sim.air,
    board:()=>times.board(event.id),
-   detail:rows=>[event.offroad&&event.grade+(event.open?' mega ramp':' offroad trial'),event.offroad&&earned(event),!rows.length&&'No time set yet'].filter(Boolean).join(' · ')})))
+   detail:rows=>[event.offroad&&event.grade+' offroad trial',event.offroad&&earned(event),!rows.length&&'No time set yet'].filter(Boolean).join(' · ')})))
  // Pins mark what this vehicle can enter. From the helicopter, all but the rings.
  pins.set(events.filter(e=>e.course===course).map(event=>{
    const {x,z,y=terrainHeight(x,z,Infinity)}=event.gates[0]
@@ -1542,9 +1542,9 @@ function drivePane(pane){
  const open=events.filter(e=>e.course===course&&eligible(e,sim.model.body))
  const entry=event=>{
    const best=trials.best(event.id,sim.model.id),[top]=times.board(event.id)
-   return (event.grade?event.grade+', ':'')+(best?(event.offroad?medalOf(event,best)+', ':'')+'best '+clock(best.time):trials.outdated(event.id,sim.model.id)?'new layout, no run yet':event.offroad||event.ring?'no run yet':'set a first lap')+(top?', record '+clock(top.time)+' by '+top.name:'')
+   return (event.grade?event.grade+', ':'')+(best?(event.offroad?medalOf(event,best)+', ':'')+'best '+clock(best.time):trials.outdated(event.id,sim.model.id)?'new layout, no run yet':event.offroad||event.ring||event.once?'no run yet':'set a first lap')+(top?', record '+clock(top.time)+' by '+top.name:'')
  }
- if(!trials.active)for(const event of open.filter(e=>!e.offroad||e.open))lead.push(button(event.name,act(()=>startTrial(event)),{icon:'flag',lead:true,id:lead.length?undefined:'trialStart',detail:(event.ring?'Ring trial, ':event.open?'Mega ramp, ':'Time trial, ')+entry(event)}))
+ if(!trials.active)for(const event of open.filter(e=>!e.offroad))lead.push(button(event.name,act(()=>startTrial(event)),{icon:'flag',lead:true,id:lead.length?undefined:'trialStart',detail:(event.ring?'Ring trial, ':'Time trial, ')+entry(event)}))
 
  // On the left what a driver opens the menu for in a hurry, on the right things to do.
  section(now,'',[resumeButton()],'lead')
@@ -1565,7 +1565,7 @@ function drivePane(pane){
  info.id='info';info.textContent=tip()
  now.append(info)
  if(lead.length)section(things,'Race the clock',lead,'lead')
- const climbs=trials.active?[]:open.filter(e=>e.offroad&&!e.open)
+ const climbs=trials.active?[]:open.filter(e=>e.offroad)
  if(climbs.length)section(things,'Offroad trials',climbs.map(event=>button(event.name,act(()=>startTrial(event)),{icon:'peak',lead:true,detail:entry(event)})),'lead').id='climbs'
  if(climbs.length)things.append(medalCase())
  if(selection===HELI)rescue.menu(things,sim,states,course)

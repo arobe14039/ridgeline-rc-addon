@@ -93,7 +93,7 @@ function dinnerThings(){
  const north=(x,z,r)=>offTrial(1,x,z)>r+1.4&&!(x>66&&abs(z+36)<8+r)&&hypot(x-mound.x,z-mound.z)>mound.reach*mound.k+r&&!sheetNear(x,z,r+1.2)&&tablePosts.every(o=>o.y0>1||hypot(o.x-x,o.z-z)>o.r+r+.25)&&list.every(o=>hypot(o.x-x,o.z-z)>r+1)
  for(const [kind,n,size,make] of [['rigatoni',16,1.3,rigatone],['cherry',9,.8,round('cherry',.7,.05)],['olive',8,.6,round('olive',.54,.04)]])for(let k=0,m=0;m<n&&k<4000;k++){const x=63+rand()*94,z=-112+rand()*80;if(north(x,z,size)){list.push(make(x,z,m));m++}}
  // Out of the way of whoever comes off the mega ramp, as in the Unreal version.
- for(const [kind,x,z,X,Z] of [['rigatoni',68.18,-96.25,76,-96],['rigatoni',68.52,-101.43,78.3,-97.2],['olive',69.76,-98.98,80,-92],['olive',64.41,-101.22,83,-93]]){const o=list.find(o=>o.kind===kind&&hypot(o.x-x,o.z-z)<.1);if(o)Object.assign(o,{x:X,z:Z})}
+ for(const [kind,x,z,X,Z] of [['rigatoni',68.18,-96.25,76,-96],['rigatoni',68.52,-101.43,78.3,-97.2],['cherry',69.76,-98.98,80,-92],['cherry',64.41,-101.22,83,-93],['olive',68.73,-94.58,82,-98],['olive',64.35,-92.98,86,-90.5]]){const o=list.find(o=>o.kind===kind&&hypot(o.x-x,o.z-z)<.1);if(o)Object.assign(o,{x:X,z:Z})}
  return list
 }
 const playroom=[

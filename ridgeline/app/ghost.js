@@ -238,7 +238,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause}){
    }else if(news==='finish'){
      const {finished}=lap,old=best
      let tell=old&&event.offroad?'Your best stays '+clock(old.time):''
-     const clean=event.offroad?(finished.faults?faultsOf(finished.faults):'No faults')+' · ':'',once=event.offroad||event.ring,first=once?'First run ':'First lap '
+     const clean=event.offroad?(finished.faults?faultsOf(finished.faults):'No faults')+' · ':'',once=event.offroad||event.ring||event.once,first=once?'First run ':'First lap '
      // Laps with one of the wild garage motors are for fun only.
      if(!counts(event,sim.model.settings))say(clean+(once?'Run ':'Lap ')+clock(finished.time)+' · not saved with this motor','good',6)
      else if(!old||finished.time<old.time){
@@ -340,12 +340,12 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause}){
    best:(id,vehicle)=>loadBest(localStorage,storage,id,vehicle),outdated:(id,vehicle)=>outdated(localStorage,storage,id,vehicle),fastest:id=>fastest.get(id),
    get ghosts(){return [...ghosts.values()].filter(g=>g.p?.visible).map(g=>g.p.position)},
    get flown(){return lap?.running?lap.next:0},get event(){return event},get active(){return !!lap},
-   // An offroad trial in the trail gears. The mega ramp is driven as in free roam.
-   get rough(){return !!lap&&!!event.offroad&&!event.open},
+   // An offroad trial, in the trail gears.
+   get rough(){return !!lap&&!!event.offroad},
    // Where the driver may go on to from the finish.
    get offer(){return lap?.done?offer:null},
    get next(){
-     if(!lap||lap.done||!lap.running&&!event.offroad&&!event.ring)return null
+     if(!lap||lap.done||!lap.running&&!event.offroad&&!event.ring&&!event.once)return null
      return event.gates[(lap.running?lap.next:event.ring?1:0)%event.gates.length]
    }}
 }

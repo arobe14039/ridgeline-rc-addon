@@ -1,4 +1,4 @@
-// The Big Dipper's time trial with the game's own rules: gates, faults, restarts, medals and saved ghosts.
+// The Big Dipper's time trial with the game's own rules: gates, checkpoints, times and saved ghosts.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {vehicles} from '../ridgeline/app/models.js'
@@ -10,17 +10,17 @@ import {surface,paperHeight,terrainPatches,offKitchen} from '../ridgeline/app/ta
 import {locate,line} from '../ridgeline/app/ramplayout.js'
 import {holdOnRamp} from '../ridgeline/app/megaramp.js'
 import {outline,solids,solidField} from '../ridgeline/app/props.js'
-import {events,eligible,posts,Lap,Watch,restart,medalOf,goalOf,scaleOf,pack,unpack,saveBest,loadBest,RATE} from '../ridgeline/app/trials.js'
+import {events,eligible,posts,Lap,restart,scaleOf,pack,unpack,saveBest,loadBest,RATE} from '../ridgeline/app/trials.js'
 import {createTimes} from '../ridgeline/app/times.cjs'
 const {sin,cos,atan2,hypot,max,min,asin,abs}=Math,clamp=(x,a,b)=>max(a,min(b,x))
 const ground=surface(paperHeight,terrainPatches(),true),field=solidField(solids(1,ground)),event=events.find(e=>e.id==='big-dipper'),{gates}=event
 const land=vehicles.filter(v=>!v.retired&&!['plane','heli'].includes(v.body)),nose=new V(),right=new V()
-// From checkpoint `from` to the finish without help. Returns the finished run, or the first fault.
+// From checkpoint `from` to the finish without help. Returns the finished run, or what went wrong.
 function drive(v,{from=0,seconds=150,off=Infinity}={}){
- const car=new (driverOf(v))(ground,roamTune(tune(v,[]))),lap=new Lap(event,STEP),watch=new Watch(event),spot=restart(event,from),side=v.id==='tussock-500'?-4.5:0
+ const car=new (driverOf(v))(ground,roamTune(tune(v,[]))),lap=new Lap(event,STEP),spot=restart(event,from),side=v.id==='tussock-500'?-4.5:0
  car.reset(spot.x,spot.z,spot.a);assert.ok(abs(car.p.y-spot.y)<1.6,'stands at '+car.p.y)
  // On from a checkpoint the clock and the gates run already.
- if(from){lap.begin(0,car);lap.next=from+1;lap.jump();watch.from(from)}
+ if(from){lap.begin(0,car);lap.next=from+1;lap.jump()}
  let at=max(0,locate(spot.x,spot.z)?.s??0),over=0
  for(let t=0;t<seconds;t+=STEP){
    const l=locate(car.p.x,car.p.z);if(l&&abs(l.s-at)<45)at=l.s
@@ -34,35 +34,30 @@ function drive(v,{from=0,seconds=150,off=Infinity}={}){
    const news=lap.step(car)
    if(news==='finish')return {done:true,...lap.finished,over}
    if(news==='missed')return {why:'missed',next:lap.next}
-   const why=lap.running&&watch.step(car,lap.next,STEP)
-   if(why)return {why,next:lap.next,at,y:car.p.y,off:offKitchen(car.p.x,car.p.z,car.p.y,.55)}
    if(offKitchen(car.p.x,car.p.z,car.p.y,.55))return {why:'off',next:lap.next,at,y:car.p.y}
  }
  return {why:'slow',next:lap.next,at}
 }
 const byId=id=>land.find(v=>v.id===id),runs=new Map()
 
-test('it is an event for everything with wheels, in the free roam gears',()=>{
+test('it is a time trial like the Kitchen Cup, for everything with wheels',()=>{
+ assert.ok(!event.offroad&&!event.ring&&event.once&&!event.medals&&!event.grade)
+ // Listed after the Kitchen's other circuits and before the offroad trials.
+ const here=events.filter(e=>e.course===1).map(e=>e.id),at=here.indexOf('big-dipper')
+ assert.ok(at>here.indexOf('pizza-run')&&at<events.filter(e=>e.course===1).findIndex(e=>e.offroad))
  assert.equal(gates.length,11);assert.equal(event.spots.length,gates.length)
  for(const v of vehicles)assert.equal(eligible(event,v.body),!['plane','heli'].includes(v.body),v.id)
- // With those gears a wild motor would win it.
  assert.ok(counts(event,clean([]))&&!counts(event,clean([0,0,0,0,0,0,0,4])))
 })
 for(const v of land.filter(v=>v.body!=='nettlewasp'))test(v.id+' makes a clean run through all gates',()=>{
  const r=drive(v)
  assert.ok(r.done,JSON.stringify(r));runs.set(v.id,r)
- assert.equal(r.faults,0);assert.equal(r.splits.length,gates.length-2)
+ assert.equal(r.splits.length,gates.length-2)
  assert.ok(r.splits.every((t,i)=>t>(r.splits[i-1]??0)&&t<r.time))
- console.log(v.id,r.time.toFixed(1),medalOf(event,r),'highest over a gate',r.over.toFixed(1))
-})
-test('every medal is within reach and platinum is not a gift',()=>{
- const times=[...runs.values()].map(r=>r.time),[platinum,gold,silver]=event.medals
- assert.ok(platinum<gold&&gold<silver)
- assert.ok(min(...times)<=platinum,'best '+min(...times));assert.ok(max(...times)<=silver&&max(...times)>platinum,'slowest '+max(...times))
- assert.deepEqual(goalOf(event,null),['Gold',gold])
+ console.log(v.id,r.time.toFixed(1),'highest over a gate',r.over.toFixed(1))
 })
 for(const id of ['thistlejack','whirligust-88','tall-order'])test(id+' finishes from every restart',()=>{
- for(let i=1;i<gates.length-1;i++){const r=drive(byId(id),{from:i});assert.ok(r.done&&!r.faults,'from '+i+': '+JSON.stringify(r))}
+ for(let i=1;i<gates.length-1;i++){const r=drive(byId(id),{from:i});assert.ok(r.done,'from '+i+': '+JSON.stringify(r))}
 })
 test('restarts stand where the trial goes on, and never cross their own gate',()=>{
  event.spots.forEach((s,i)=>{
@@ -70,24 +65,23 @@ test('restarts stand where the trial goes on, and never cross their own gate',()
    const a=atan2(-gates[i].dx,-gates[i].dz)
    assert.ok(cos(s.a-a)>.99,'faces the way at '+i);assert.ok(abs(ground(s.x,s.z)-s.y)<.1,'nothing above '+i)
  })
- for(const e of events.filter(e=>e.offroad&&!e.open).slice(0,3))assert.equal(restart(e,1).x,e.gates[1].x-.8*e.gates[1].dx)
+ for(const e of events.filter(e=>e.offroad).slice(0,3))assert.equal(restart(e,1).x,e.gates[1].x-.8*e.gates[1].dx)
 })
-test('driving off the edge is a fault',()=>{
+test('over the edge is off the map, and the way back keeps the run',()=>{
  // Hard over at different places of the lane, in the middle of a straight and in the bends.
- let fell=0
  for(const id of ['thistlejack','whirligust-88'])for(const off of [60,180,520,640]){
    const r=drive(byId(id),{off,seconds:60})
-   assert.ok(!r.done,id+' at '+off);if(['fell','left'].includes(r.why))fell++
+   assert.ok(!r.done,id+' at '+off)
  }
- assert.equal(fell,8,'the trial says so before the map does')
-})
-test('a vehicle held beside or under the lane is a fault too',()=>{
- for(const at of [20,100,250,480,700,900]){
-   const p=event.path[at],q=event.path[at+1],l=hypot(q.x-p.x,q.z-p.z),nx=-(q.z-p.z)/l,nz=(q.x-p.x)/l,car={p:{x:p.x,y:p.y+.5,z:p.z},q:{x:0,z:0},model:{radius:.4}}
-   const ask=(x,y,z)=>{const watch=new Watch(event);watch.at=at;Object.assign(car.p,{x,y,z});return watch.step(car,gates.findIndex(g=>g.at>at),STEP)}
-   assert.equal(ask(p.x,p.y+.5,p.z),null);assert.equal(ask(p.x,p.y+12,p.z),null,'high in the air')
-   assert.equal(ask(p.x+nx*11,p.y+.5,p.z+nz*11),'left');assert.equal(ask(p.x,p.y-4,p.z),'fell')
- }
+ // Through the first two gates, off, and on from the second: the clock goes on.
+ const car=(x,y,z)=>({p:{x,y,z},q:{x:0,y:0,z:0,w:1},steer:0,wheels:[]}),lap=new Lap(event,STEP)
+ const cross=g=>{lap.jump();for(const s of [-.3,.3])lap.step(car(g.x+g.dx*s,g.y+.4,g.z+g.dz*s))}
+ cross(gates[0]);assert.ok(lap.running);cross(gates[1]);assert.equal(lap.next,2)
+ const time=lap.time,spot=restart(event,lap.next-1);lap.jump();lap.step(car(spot.x,spot.y+.4,spot.z))
+ assert.ok(lap.running&&lap.time>time&&lap.total===lap.time);assert.equal(lap.next,2)
+ for(let i=2;i<gates.length;i++)cross(gates[i])
+ assert.ok(lap.done&&!lap.running&&lap.finished.time>time,'ends at the last gate')
+ cross(gates[0]);assert.ok(lap.running&&!lap.done&&lap.next===1,'and the start begins another run')
 })
 test('the flags stand on the curbs, left and right in the right order',()=>{
  for(const [i,g] of gates.entries())posts(g).forEach(([x,z],side)=>{
