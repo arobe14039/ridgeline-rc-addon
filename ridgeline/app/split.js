@@ -26,17 +26,20 @@ export function keyName({key='',code='',shiftKey}){
 // key of a shortcut was let go.
 export const shortcut=e=>e.type==='keydown'&&!!(e.metaKey||e.ctrlKey&&e.key!=='Control')
 // `canJoin`: player one's screen is free for X. `open`: the room is ready for more players.
-export function localPlayers(resize,{canJoin,open,key,release,flying,racing=()=>false}){
+// `space`: the room has a place left.
+export function localPlayers(resize,{canJoin,open,space=()=>true,key,release,flying,racing=()=>false}){
  const body=document.body,button=document.getElementById('joinLocal')
  // One entry a player, in the order of the views: {seat, pad, typed, frame, cover}.
- // pad: the controller's index, kept while it is unplugged. typed: when the keyboard last drove it.
- const me={seat:own,pad:null,typed:-Infinity}
- let mates=[],held=new Set(),used=null
+ // pad: the controller's index, kept while it is unplugged. gone: it is unplugged now.
+ // typed: when the keyboard last drove it. Player one also has `touched`, the same for the controller.
+ const me={seat:own,pad:null,gone:false,typed:-Infinity,touched:-Infinity}
+ // held: controllers with X down. known: all that were there a frame ago.
+ let mates=[],held=new Set(),known=new Set(),used=null
  const free=document.createElement('button')
  free.id='freeSeat';free.type='button';free.hidden=true
  const local={key,release,leave,join,
    get active(){return mates.length>0},get count(){return mates.length+1},get full(){return mates.length+1>=PLAYERS},
-   padOf:seat=>mates.find(m=>m.seat===seat)?.pad??null,keyboard}
+   get next(){return vacant()},padOf:seat=>mates.find(m=>m.seat===seat)?.pad??null,keyboard}
  window.localSeat=local
  const host=guest?parent.localSeat:local
  if(guest){
@@ -51,6 +54,9 @@ export function localPlayers(resize,{canJoin,open,key,release,flying,racing=()=>
    free.onclick=()=>join(null)
  }
  const all=()=>[me,...mates]
+ const focused=()=>(guest?parent:window).document.hasFocus()
+ const busy=page=>!!page.querySelector('dialog[open]')||page.body.classList.contains('editing')
+ const writes=e=>!!e.target?.matches?.('input,textarea')
  // Two players sit side by side. From three on, everybody has a quarter.
  function layout(){
    const quad=mates.length>1
@@ -70,6 +76,9 @@ export function localPlayers(resize,{canJoin,open,key,release,flying,racing=()=>
  function join(index){
    if(guest)return host.join(index)
    if(host.full||!(mates.length?open():canJoin()))return
+   if(!space()){window.notice?.('No room for another player: all eight places are taken.');return}
+   // A controller that lies there while player one drives with the keys is free for others.
+   if(!mates.length&&me.typed>me.touched)me.pad=null
    const seat=vacant(),params=new URLSearchParams(location.search)
    const frame=document.createElement('iframe'),cover=document.createElement('div')
    // Always player two's, whoever sits where.
@@ -83,16 +92,18 @@ export function localPlayers(resize,{canJoin,open,key,release,flying,racing=()=>
    const ask={room:params.get('room')??'public'}
    if(['split','split4'].includes(params.get('benchmark')))ask.benchmark=params.get('benchmark')
    frame.src=location.pathname+'?'+new URLSearchParams(ask)
-   mates.push({seat,frame,cover,pad:index,typed:-Infinity})
+   mates.push({seat,frame,cover,pad:index,gone:false,typed:-Infinity})
    mates.sort((a,b)=>a.seat-b.seat)
    // Moving a frame in the page would load it again, so only its place changes.
    document.documentElement.append(frame,cover)
    layout()
+   if(mates.length===1&&!ask.benchmark)window.notice?.('Players 3 and 4 can join too: press X on another controller.')
    return seat
  }
  // One player, or everybody but player one.
  function leave(seat){
-   if(guest)return host.leave(seat??own)
+   // Not from inside the frame that goes: the rest of its code would run without a page.
+   if(guest){parent.queueMicrotask(()=>host.leave(seat??own));return}
    const going=mates.filter(m=>seat===undefined||m.seat===seat)
    if(!going.length)return
    for(const {frame,cover} of going){
@@ -103,9 +114,11 @@ export function localPlayers(resize,{canJoin,open,key,release,flying,racing=()=>
    if(!mates.length)me.pad=null
    layout();window.focus()
  }
+ // Has no controller that works right now.
+ const bare=s=>s.pad===null||s.gone
  // The right half of the keyboard belongs to one of the other players: who joined
  // with it, else the first without a controller, else the first.
- function keyboard(){return (mates.find(m=>m.typed>-Infinity)??mates.find(m=>m.pad===null)??mates[0])?.seat??null}
+ function keyboard(){return (mates.find(m=>bare(m)&&m.typed>-Infinity)??mates.find(bare)??mates[0])?.seat??null}
  const bindings={arrowup:'arrowup',arrowdown:'arrowdown',arrowleft:'arrowleft',arrowright:'arrowright',enter:' ',backspace:'r','.':'c',',':'g','/':'x'}
  window.addEventListener('keydown',route,true)
  window.addEventListener('keyup',route,true)
@@ -114,7 +127,7 @@ export function localPlayers(resize,{canJoin,open,key,release,flying,racing=()=>
    const k=keyName(e)
    if(!host.active){
      if(e.type!=='keydown'||guest)return
-     if(['w','a','s','d'].includes(k))me.typed=performance.now()
+     if(['w','a','s','d'].includes(k)&&!writes(e))me.typed=performance.now()
      if(k==='x'&&!flying()&&!e.repeat&&canJoin()){
        e.preventDefault();e.stopImmediatePropagation()
        const seat=join(null),mate=mates.find(m=>m.seat===seat)
@@ -122,66 +135,93 @@ export function localPlayers(resize,{canJoin,open,key,release,flying,racing=()=>
      }
      return
    }
-   if(e.type==='keydown'&&(document.querySelector('dialog[open]')||body.classList.contains('editing')))return
    // The right Shift key is player two's.
    const right=e.code==='ShiftRight',mapped=right||Object.hasOwn(bindings,k)
+   const press={key:mapped&&!right?bindings[k]:k,type:e.type,repeat:e.repeat,preventDefault(){}}
+   if(host.pass(own,mapped,k,press)){e.preventDefault();e.stopImmediatePropagation();return}
+   // A guest's menu leaves the driving keys to player one.
+   if(e.type==='keydown'&&busy(document)&&(!guest||writes(e)||!['w','a','s','d'].includes(k)))return
    if(!mapped&&!['w','a','s','d',' ','g','c','r','shift'].includes(k)&&!('eq'.includes(k)&&racing()))return
    e.preventDefault();e.stopImmediatePropagation()
-   host.press(mapped,{key:mapped&&!right?bindings[k]:k,type:e.type,repeat:e.repeat,preventDefault(){}})
+   host.press(mapped,press)
  }
  // Player one gets the left half of the keyboard, `keyboard()` the right half.
  local.press=(right,e)=>{
    const seat=right?mates.find(m=>m.seat===keyboard()):me
    if(!seat)return
-   if(e.type==='keydown'&&(seat===me||seat.pad===null))seat.typed=performance.now()
+   if(e.type==='keydown'&&(seat===me||bare(seat)))seat.typed=performance.now()
    if(seat===me)key(e);else seat.frame.contentWindow?.localSeat?.key(e)
  }
+ // A menu opened with a controller takes the focus of the browser along. The keys
+ // still go to whoever sits at the keyboard, and the focus goes back there.
+ local.pass=(from,right,k,e)=>{
+   const here=all().find(s=>s.seat===from)
+   if(!here||bare(here))return false
+   const mate=right&&mates.find(m=>m.seat===keyboard()&&bare(m)),to=right?mate||(busy(document)?me:null):me
+   if(!to||!bare(to))return false
+   const page=to===me?window:to.frame.contentWindow
+   if(!page?.localSeat)return false
+   if(e.type==='keydown'){page.focus();to.typed=performance.now()}
+   page.localSeat.key(busy(page.document)?{...e,key:k}:e)
+   return true
+ }
  local.letGo=()=>{release();for(const m of mates)m.frame.contentWindow?.localSeat?.release()}
- window.addEventListener('blur',letGo)
+ // Another player's view may have taken the focus. Then the keys are still held.
+ window.addEventListener('blur',()=>setTimeout(()=>{if(!host.active||!focused())letGo()}))
  function letGo(){host.letGo();release()}
  const pressed=g=>g.buttons[2]?.pressed
  const touched=g=>g.buttons.some((b,i)=>i!==2&&(b.pressed||b.value>.3))
+ const driven=g=>touched(g)||Math.abs(g.axes[0])>.25
  // Who holds which controller. Called on every frame of player one's page.
  function seatPads(pads){
-   const present=i=>pads.some(g=>g.index===i)
-   const spares=()=>pads.filter(g=>!all().some(s=>s.pad===g.index))
-   // Unplugged: the next controller that turns up is theirs, without a button.
-   for(const s of all())if(s.pad!==null&&!present(s.pad)){const g=spares()[0];if(g)s.pad=g.index}
-   // Never had one. A single spare one is clearly meant for them. With more to
-   // pick from, the first that is used. A player on the keyboard keeps it until
-   // they have let go of it for a while and pick a controller up.
-   for(const s of all())if(s.pad===null){
-     const list=spares(),idle=performance.now()-s.typed>10000
-     const g=s.typed===-Infinity&&list.length===1?list[0]:idle?list.find(touched):null
-     if(g)s.pad=g.index
+   const now=performance.now(),spares=()=>pads.filter(g=>!all().some(s=>s.pad===g.index))
+   const asks=g=>pressed(g)&&!held.has(g.index)
+   const take=(s,g)=>{s.pad=g.index;s.gone=false;s.typed=-Infinity;if(s===me)me.touched=now;else s.frame.contentWindow?.localSeat?.release()}
+   for(const s of all())s.gone=s.pad!==null&&!pads.some(g=>g.index===s.pad)
+   if(!me.gone&&pads.some(g=>g.index===me.pad&&driven(g)))me.touched=now
+   for(const s of all())if(bare(s)){
+     // A player on the keyboard keeps it until they have let go of it for a while.
+     const list=spares(),idle=now-s.typed>10000
+     // Unplugged: the next controller that turns up is theirs, without a button. So is
+     // a single spare one for a player who never had any. Else the first that is used.
+     // X counts too, but for player one and at the keyboard it means another player.
+     const g=(s.gone?list.find(g=>!known.has(g.index)):s.typed===-Infinity&&list.length===1?list[0]:null)??
+       (idle?list.find(g=>touched(g)||s.typed===-Infinity&&(s!==me||s.gone)&&asks(g)):null)
+     if(g)take(s,g)
    }
-   // X on a controller that nobody holds adds a player.
-   if(!host.full&&open()&&document.hasFocus()){
-     const g=spares().find(g=>pressed(g)&&!held.has(g.index))
-     if(g)join(g.index)
+   // X on a controller that nobody holds adds a player. So does X on the one of
+   // player one, who drives with the keys.
+   if(open()&&focused())for(const g of pads)if(asks(g)&&!host.full){
+     if(g.index===me.pad){if(!(me.typed>me.touched))continue;me.pad=null}
+     else if(all().some(s=>s.pad===g.index))continue
+     join(g.index)
    }
+ }
+ // Which controls this view explains: the half of the keyboard, or that there are none yet.
+ function tell(pad){
+   const {classList}=body,keyed=!pad&&host.keyboard()===own
+   classList.toggle('keyed',keyed);classList.toggle('unmanned',!pad&&!keyed&&!classList.contains('touch'))
  }
  function select(pads,active){
-   if(guest){const mine=host.padOf(own);return pads.find(g=>g.index===mine)}
-   if(mates.length){
-     seatPads(pads)
-     held=new Set(pads.filter(pressed).map(g=>g.index))
-     return pads.find(g=>g.index===me.pad)
+   if(guest){const pad=pads.find(g=>g.index===host.padOf(own));tell(pad);return pad}
+   if(!mates.length){
+     const primary=pads.find(g=>g.index===active)||pads[0]
+     me.pad=primary?.index??null;me.gone=false
+     if(primary&&driven(primary))me.touched=performance.now()
+     if(canJoin()&&focused()){
+       // A pad already driving P1 keeps X for shifting. An unused pad can join.
+       const joining=pads.find(g=>pressed(g)&&!held.has(g.index)&&
+         (g!==primary||!flying()&&(me.typed>me.touched||pads.length===1&&used!==g.index)))
+       if(joining){const was=me.pad;if(joining===primary)me.pad=null;if(!join(joining.index))me.pad=was}
+       if(primary&&(primary.buttons[7]?.value>.05||primary.buttons[6]?.value>.05||Math.abs(primary.axes[0])>.25))used=primary.index
+     }
    }
-   const primary=pads.find(g=>g.index===active)||pads[0]
-   me.pad=primary?.index??null
-   if(canJoin()&&document.hasFocus()){
-     // A pad already driving P1 keeps X for shifting. An unused pad can join.
-     const joining=pads.find(g=>pressed(g)&&!held.has(g.index)&&
-       (g!==primary||pads.length===1&&!flying()&&used!==g.index))
-     if(joining){if(joining===primary)me.pad=null;join(joining.index)}
-     if(primary&&(primary.buttons[7]?.value>.05||primary.buttons[6]?.value>.05||Math.abs(primary.axes[0])>.25))used=primary.index
-   }
-   held=new Set(pads.filter(pressed).map(g=>g.index))
+   if(mates.length)seatPads(pads)
+   held=new Set(pads.filter(pressed).map(g=>g.index));known=new Set(pads.map(g=>g.index))
    return pads.find(g=>g.index===me.pad)
  }
- return {select,join,leave,focused:()=>guest?parent.document.hasFocus():document.hasFocus(),
+ return {select,join,leave,focused,
    get active(){return host.active},get full(){return host.full},get count(){return host.count},
-   // This view's player has the right half of the keyboard.
-   get keyed(){return guest&&host.keyboard()===own}}
+   // The number of the player who joins next.
+   get next(){return host.next}}
 }

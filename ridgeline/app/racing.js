@@ -277,9 +277,9 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
      }))
    }
  }
- const hint=()=>body.classList.contains('controller')?'Press B to go back':body.classList.contains('touch')?'Tap the round arrow to go back':'Press '+(guest?'Backspace':'R')+' to go back'
- const throttle=()=>body.classList.contains('controller')?'RT':body.classList.contains('touch')?'the throttle':guest?'Up':'W'
- const drift=()=>body.classList.contains('controller')?'A':body.classList.contains('touch')?'Drift':guest?'Enter':'Space'
+ const hint=()=>body.classList.contains('controller')?'Press B to go back':body.classList.contains('touch')?'Tap the round arrow to go back':'Press '+(body.classList.contains('keyed')?'Backspace':guest?'B':'R')+' to go back'
+ const throttle=()=>body.classList.contains('controller')?'RT':body.classList.contains('touch')?'the throttle':body.classList.contains('keyed')?'Up':guest?'RT':'W'
+ const drift=()=>body.classList.contains('controller')?'A':body.classList.contains('touch')?'Drift':body.classList.contains('keyed')?'Enter':guest?'A':'Space'
  const tip=()=>air()?[()=>info.items===false?'':'Fly through a box under a balloon for an item',()=>'The small gold hoops give a boost',()=>'Stay behind another plane for a pull from its slipstream',()=>info.items===false?'':'Bubble Wrap or something held behind you stops a Paper Dart'][info.round%4]():[()=>'Press '+throttle()+' just after the 2 for a rocket start',()=>'Hold '+drift()+' in a bend. When the sparks change color, let go for a boost',
    ()=>'Tap '+drift()+' high up in a jump for a boost when you land',()=>'On a straight, hold '+drift()+' without steering, then let go to leap over traps'][info.round%4]()
  let closeAt=0,nextAt=0
@@ -332,7 +332,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    const tools=make('div','rtools',
      short?make('div','rcode','Room code',make('b','',short)):null,
      act('Invite',copyLink,'invite',{icon:'link'}),
-     !guest&&!body.classList.contains('touch')&&!local().full?act(local().active?'Add player '+(local().count+1):'Split screen',()=>local().join(null),'split',{icon:'split'}):null,
+     !guest&&!body.classList.contains('touch')&&!local().full?act(local().active?'Add player '+local().next:'Split screen',()=>local().join(null),'split',{icon:'split'}):null,
      !guest&&local().active?act('End split',()=>local().leave(),'unsplit',{icon:'split'}):null,
      act('Settings',()=>open('settings'),'settings',{icon:'settings'}),
      guest?null:act('Leave',leave,'leave',{icon:'home'}))
