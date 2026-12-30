@@ -6,7 +6,7 @@ import {Crawler,STEP} from '../ridgeline/app/physics.js'
 import {racer} from '../ridgeline/app/models.js'
 import {tune} from '../ridgeline/app/tuning.js'
 import {surface,paperHeight} from '../ridgeline/app/tabletop.js'
-const {hypot,sin,cos}=Math,laps=events.filter(e=>!e.offroad&&!e.ring),ring=events.find(e=>e.ring),trial=events.find(e=>e.offroad)
+const {hypot,sin,cos}=Math,laps=events.filter(e=>!e.offroad&&!e.ring&&!e.once),run=events.find(e=>e.once),ring=events.find(e=>e.ring),trial=events.find(e=>e.offroad)
 const car=(x,y,z)=>({p:{x,y,z},q:{x:0,y:0,z:0,w:1},steer:0,wheels:[]})
 // Carries a car through gate i, from just before it to just behind it.
 function cross(lap,g,y=0){for(const s of [-.3,.3])lap.step(car(g.x+g.dx*s,g.y??y,g.z+g.dz*s))}
@@ -17,6 +17,8 @@ test('the next two checkpoints of a lap, a ring run and a trial',()=>{
  assert.deepEqual(ahead(laps[0],lap(true,n-1)),[n-1,0])
  assert.deepEqual(ahead(laps[0],lap(true,n)),[0,1],'back to the line')
  assert.deepEqual(ahead(ring,lap(false,0)),[1,2])
+ assert.deepEqual(ahead(run,lap(false,0)),[0,1])
+ assert.deepEqual(ahead(run,lap(true,run.gates.length-1)),[run.gates.length-1,-1],'not round again')
  const last=trial.gates.length-1
  assert.deepEqual(ahead(trial,lap(true,last)),[last,-1])
  assert.deepEqual(ahead(trial,lap(false,last+1,true)),[-1,-1])

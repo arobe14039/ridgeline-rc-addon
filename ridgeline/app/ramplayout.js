@@ -1,4 +1,4 @@
-// Copied by tools/sync-mega-ramp.mjs from ridgeline-unreal, scripts/kitchen-ramp, 501d326e. Change it there.
+// Copied by tools/sync-mega-ramp.mjs from ridgeline-unreal, scripts/kitchen-ramp, 7399f027. Change it there.
 // All numbers of the Big Dipper, the Kitchen's mega ramp. Change them here only, then run drive.mjs.
 // One lap of the room: s = metres along the line from the edge of the start deck, w = metres to the right of its middle.
 // South aisle: the drop and two mega gaps. West: rhythm up to the counter, a leap. North: rollers, up to the counter, islands. East: up and onto the table.

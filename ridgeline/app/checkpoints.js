@@ -11,7 +11,7 @@ const GREEN=0x5cf08a
 // Which gate comes next, and the one after it, or -1. Laps go round; a run from
 // start to finish ends. Before the start of a run its first gate is next.
 export function ahead(event,lap){
- const n=event.gates.length,round=!event.offroad&&!event.ring
+ const n=event.gates.length,round=!event.offroad&&!event.ring&&!event.once
  if(lap.done)return [-1,-1]
  const next=lap.running?lap.next%n:event.ring?1:0
  if(!round&&lap.running&&lap.next>=n)return [-1,-1]
@@ -41,8 +41,8 @@ export function createCheckpoints(){
  let event=null,ground=null,pop=0,next=null,after=null,gone=null,at=-1
  // The flags of gate i. A trial has its own, and a lap's start has its line.
  function pair(i,material){
-   if(event.offroad||i<=0)return null
-   const g=event.gates[i],level=g.y===undefined?2:g.y+1,list=flags(g,(x,z)=>ground(x,z,level),SIZE)
+   if(event.offroad||i<(event.once?0:1))return null
+   const g=event.gates[i],level=g.y===undefined?2:g.y+1,list=flags(g,(x,z,side)=>g.posts?.[side]??ground(x,z,level),SIZE)
    for(const p of list){paintPost(p,material);root.add(p.post)}
    return {i,list}
  }
