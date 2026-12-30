@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.274.4
+
+**Split screen for three and four players runs lighter, and its menus fit**
+
+- When several views run slowly, Auto graphics now lowers the level for all of them. Your own level comes back when the split ends.
+- With three or four players, each view leaves out a little of what is far away, and players three and four use smaller pictures.
+- Player one's bar at the foot of the menu names all buttons again. The race lobby's buttons and the picture of your vehicle fit in a quarter.
+
 ## 1.274.3
 
 **The Big Dipper is a time trial now**
