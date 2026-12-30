@@ -3,7 +3,7 @@
 // imports: the browser, the room server and the tests share it. megarampscape.js draws it. The layout itself is
 // copied from the Unreal version, see tools/sync-mega-ramp.mjs.
 import {FLOOR} from './rampcourse.js'
-import {height,locate,surface,LENGTH,banks,molds,openings,wall,upPoint,upLength,UP,DECK,TOP,HALF} from './ramplayout.js'
+import {height,locate,surface,LENGTH,banks,molds,openings,home,wall,upPoint,upLength,UP,DECK,TOP,HALF} from './ramplayout.js'
 import {trial,ways} from './ramptrial.js'
 const {abs,min,max,sin,cos,hypot,floor,sign}=Math
 // Without the ramp: for the export to Unreal, which has its own. In the browser add ?noramp to the address, in
@@ -39,12 +39,13 @@ function survey(){
  laid=new Uint8Array(SIZE*SIZE)
  for(const [x,,z,half] of ways){const r=half+3;for(let X=x-r;X<x+r+CELL;X+=CELL)for(let Z=z-r;Z<z+r+CELL;Z+=CELL)laid[cellOf(X,Z)]=1}
  for(const m of molds)for(let s=m.a;s<=m.b;s+=1)for(let t=0,n=Math.ceil(m.wide(s)/2);t<=n;t++){const [x,,z]=m.at(s,t/n);for(const i of [-1,0,1])for(const j of [-1,0,1])laid[cellOf(x+i*2,z+j*2)]=1}
+ for(let s=home.a;s<=LENGTH;s+=1)for(const k of [-1,1])for(let d=0;d<=home.reach(s,k)+1;d+=1){const [x,,z]=home.at(s,k,d);for(const i of [-1,0,1])for(const j of [-1,0,1])laid[cellOf(x+i*2,z+j*2)]=1}
 }
 const walled=s=>banks.some(b=>s>b.a-b.fore&&s<b.b+b.aft),open=s=>openings.some(([a,b])=>s>a-.2&&s<b+.2)
 const onLane=(x,z)=>{
  const h=height(x,z);if(h>FLOOR&&h!==0)return h
  // The curbs: just outside the lane and as high as they are drawn.
- const q=locate(x,z);if(!q||q.s<.5||q.s>LENGTH-5||abs(q.w)>HALF+CURB||abs(q.w)<HALF)return NONE
+ const q=locate(x,z);if(!q||q.s<.5||q.s>home.a-.2||abs(q.w)>HALF+CURB||abs(q.w)<HALF)return NONE
  if(q.w>0?open(q.s):walled(q.s))return NONE
  const y=surface(q.s,sign(q.w)*HALF);return y===null?NONE:y+.42
 }

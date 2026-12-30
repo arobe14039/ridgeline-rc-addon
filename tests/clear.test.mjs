@@ -29,10 +29,11 @@ export const outside=(o,ramp,run)=>{
 const names=['Red Rock Pass','Kitchen','Playroom','Proving Ground','Backyard',...raceCourses.slice(5).map((c,i)=>'race track '+(i+5))]
 ramps.forEach((list,course)=>test('ramps are clear: '+names[course],()=>{
  const found=[]
+ // The Kitchen's lamps hang from the ceiling, far above every ramp.
  for(const ramp of list){
    const own=stages.some(s=>s.course===course&&s.path.some(p=>hypot(p.x-ramp.x,p.z-ramp.z)<3))
    if(own)continue
-   for(const o of fixed[course])if(outside(o,ramp,6)<o.r+.3)found.push(`post ${o.x.toFixed(1)}, ${o.z.toFixed(1)} r ${o.r} at the ramp ${ramp.x.toFixed(1)}, ${ramp.z.toFixed(1)}`)
+   for(const o of fixed[course])if(!(course===1&&o.y0>40)&&outside(o,ramp,6)<o.r+.3)found.push(`post ${o.x.toFixed(1)}, ${o.z.toFixed(1)} r ${o.r} at the ramp ${ramp.x.toFixed(1)}, ${ramp.z.toFixed(1)}`)
    // No step in the ground either: a can, a box, a stone.
    const at=(u,v)=>heights[course](ramp.x+u*cos(ramp.a)+v*sin(ramp.a),ramp.z-u*sin(ramp.a)+v*cos(ramp.a))
    for(const e of [-1,1])for(let u=.2-ramp.w/2;u<ramp.w/2;u+=.4)for(let v=ramp.d/2+.3;v<ramp.d/2+5;v+=.2){
