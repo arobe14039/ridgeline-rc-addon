@@ -1,4 +1,4 @@
-// Copied by tools/sync-mega-ramp.mjs from ridgeline-unreal, scripts/kitchen-ramp, 1321d86c. Change it there.
+// Copied by tools/sync-mega-ramp.mjs from ridgeline-unreal, scripts/kitchen-ramp, 73ac41c8. Change it there.
 // The Big Dipper: the Kitchen's mega ramp. One line in plan, one profile along it, everything else follows.
 // Web axes: metres, y up, z south. Used by the test drives (drive.mjs), the models (models.js) and the export.
 const {sin,cos,tan,abs,min,max,hypot,PI,sqrt,atan2}=Math,RAD=PI/180

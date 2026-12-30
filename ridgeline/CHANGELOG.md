@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.274.9
+
+**The Big Dipper: softer landings on the two big gaps**
+
+- The ramps up to the two big gaps are flatter and the slopes behind them longer, so heavy trucks land much softer.
+- The short side of both gaps now reaches the middle of the track, so slower cars like the Bog Badger make it on the middle line too.
+- Best times on this course start fresh, because its shape has changed.
+
 ## 1.274.8
 
 **The Big Dipper: a rounder bowl**

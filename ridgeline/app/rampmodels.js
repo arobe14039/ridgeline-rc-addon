@@ -1,4 +1,4 @@
-// Copied by tools/sync-mega-ramp.mjs from ridgeline-unreal, scripts/kitchen-ramp, 1321d86c. Change it there.
+// Copied by tools/sync-mega-ramp.mjs from ridgeline-unreal, scripts/kitchen-ramp, 73ac41c8. Change it there.
 import {RoundedBoxGeometry as RBG} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries as merge} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {FLOOR} from './rampcourse.js'
@@ -157,9 +157,9 @@ if(need('track')){for(const g of gaps){const by=zones.find(z=>abs(z.b-g.d0)<.01)
  into(on,'solid',()=>{if(g.split){landlip(g.d0+g.shelf[0]+.2,-HALF,g.split);landlip(g.d1+g.long+.2,g.split+.1,HALF)}else landlip(g.d1+.2,-HALF,HALF)})}}
 function landlip(s,a,b){edge(grid(ramp,[s,s+.05],rows(a,b,.4),-.36)[0])}
 // ---- Arrows on the run-ins
-if(need('track')){for(const [a,b,d] of [[16,50,4],[104,G2.d0-2,4],[217,251,5],[322,330,4],[338,344,3],[361,367,3],[384,390,3],[398,410,4],[G3.d0-4,G3.d0-3,4],[492,524,6],[600,606,3],[664,672,4],[692,699,3.5],[708,712,4],[G5.d1+16,808,6],[893,916,5],[B4[1]+3,LENGTH-1,4]])for(let s=a;s<=b;s+=d){const z=zones.find(z=>s>=z.a+1&&s<z.b-1.5&&!z.w);if(z)into(z.n,'solid',()=>chevron(ramp,s,0,1.7))}
+if(need('track')){for(const [a,b,d] of [[16,G1.d0-1,4],[99,G2.d0-2,4],[217,251,5],[322,330,4],[338,344,3],[361,367,3],[384,390,3],[398,410,4],[G3.d0-4,G3.d0-3,4],[492,524,6],[600,606,3],[664,672,4],[692,699,3.5],[708,712,4],[G5.d1+16,808,6],[893,916,5],[B4[1]+3,LENGTH-1,4]])for(let s=a;s<=b;s+=d){const z=zones.find(z=>s>=z.a+1&&s<z.b-1.5&&!z.w);if(z)into(z.n,'solid',()=>chevron(ramp,s,0,1.7))}
  // Distance lines on the landings, every ten feet from the edge of the jump. The game shows one of our metres as half a metre.
- for(const [g,n,end] of [[G1,'hill1',113],[G2,'hill2',200]])into(n,'solid',()=>{for(let d=30;d<=100;d+=10){const s=g.d0+d*.6096;if(s>end)break;const w=mid(s,3)===null||s<g.d1+g.long+.4?[-6.2,g.split-.4]:[-6.2,6.2];sticker(ramp,[s-.14,s+.14],rows(...w,.6),M.paint,d%50?C.white:C.orange);number(ramp,s+1.5,d<100?-5.1:-4.4,d);if(w[1]>4)number(ramp,s+1.5,4.4,d)}})}
+ for(const [g,n,end] of [[G1,'hill1',108],[G2,'hill2',200]])into(n,'solid',()=>{for(let d=30;d<=100;d+=10){const s=g.d0+d*.6096;if(s>end)break;const w=mid(s,3)===null||s<g.d1+g.long+.4?[-6.2,g.split-.4]:[-6.2,6.2];sticker(ramp,[s-.14,s+.14],rows(...w,.6),M.paint,d%50?C.white:C.orange);number(ramp,s+1.5,d<100?-5.1:-4.4,d);if(w[1]>4)number(ramp,s+1.5,4.4,d)}})}
 // Numbers as painted strokes: seven bars each, read by a driver who comes from s-.
 function number(lane,s,w,n){const seg=['abcdef','bc','abged','abgcd','fgbc','afgcd','afgedc','abc','abcdefg','abcdfg'],str=String(n)
  ;[...str].forEach((d,i)=>{const x=w+(i-(str.length-1)/2)*1.7,h=1.05,v=.55,t=.13,B={a:[-v,v,h,h],g:[-v,v,0,0],d:[-v,v,-h,-h],f:[-v,-v,0,h],b:[v,v,0,h],e:[-v,-v,-h,0],c:[v,v,-h,0]}
@@ -392,9 +392,9 @@ function sign(kind,x,y,z,wide,turn=0,{frame=C.walnut,bulbs=0,back=true,tilt=0}={
  for(const s of [-1,1])bar(at(-wide/2-.25,s*(high/2+.1),.05),at(wide/2+.25,s*(high/2+.1),.05),.62,.42,M.paint,frame,{up,shade:1})
  for(const s of [-1,1])bar(at(s*(wide/2+.1),-high/2+.1,.05),at(s*(wide/2+.1),high/2-.1,.05),.62,.42,M.paint,frame,{up:new V(1,0,0).transformDirection(m),shade:1})
  const g=new T.PlaneGeometry(wide-.1,high-.1);const U=g.attributes.uv;for(let i=0;i<4;i++)U.setXY(i,(a+U.getX(i)*w)/2048,1-(b+(1-U.getY(i))*h)/2048);g.translate(0,0,.165);g.applyMatrix4(m);into('signs_face','soft',()=>add(ART,g))
- if(bulbs){const n=round(wide/bulbs),k=round(high/bulbs);for(let i=0;i<=n;i++)for(const s of [-1,1])bulb(...at(-wide/2+wide*i/n,s*(high/2+.1),.5),.2,i%2?0xffc36a:0xffe2ae);for(let i=1;i<k;i++)for(const s of [-1,1])bulb(...at(s*(wide/2+.1),-high/2+high*i/k,.5),.2,i%2?0xffc36a:0xffe2ae)}
+ if(bulbs){const n=round(wide/bulbs),k=round(high/bulbs);for(let i=0;i<=n;i++)for(const s of [-1,1])bulb(...at(-wide/2+wide*i/n,s*(high/2+.1),.5),.2,i%2?0xffc36a:0xffe2ae,true);for(let i=1;i<k;i++)for(const s of [-1,1])bulb(...at(s*(wide/2+.1),-high/2+high*i/k,.5),.2,i%2?0xffc36a:0xffe2ae,true)}
  return high}
-const bulb=(x,y,z,r,c)=>into('lights_glow','soft',()=>add(M.room,new T.SphereGeometry(r,8,5).translate(x,y,z),c,1,5))
+const bulb=(x,y,z,r,c,fine=false)=>into('lights_glow','soft',()=>add(M.room,new T.SphereGeometry(r,...(fine?[12,8]:[8,5])).translate(x,y,z),c,1,5))
 // A string of lamps that hangs from one pole to the next.
 function garland(poles,{sag=1.3,step=2.2,r=.26}={}){const colors=[0xffb45a,0xffd08a,0xff9a4a,0xffe0a8]
  for(let i=1;i<poles.length;i++){const a=poles[i-1],b=poles[i],l=hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]),n=max(3,round(l/step)),f=t=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t)-sag*4*t*(1-t)*min(1,l/13),lerp(a[2],b[2],t)]
@@ -412,14 +412,14 @@ if(need('scenery')){
   for(const s of [-1,1]){const x=UP.x+s*4.35;bar([x,0,97.6],[x,8.6,97.6],.6,.6,M.oak,C.honey,{up:[0,0,1]});lathe([[0,0],[1,0],[1,.25],[.85,.4],[0,.4]],x,0,97.6,M.paint,C.terra,{n:20})}
   bar([UP.x-4.9,8.5,97.6],[UP.x+4.9,8.5,97.6],.5,.5,M.oak,C.honey);sign('up',UP.x,6.6,97.2,8,PI,{bulbs:1.3,frame:C.teal})
   // Which side of the first and second landing is which: beside the run-in. The slow side is on the left.
-  for(const s of [36,122])for(const [k,n] of [[-1,'short'],[1,'long']]){const p=point(s,k*(HALF+.35)),y=p.y;bar([p.x,y-1.5,p.z],[p.x,y+5.4,p.z],.36,.36,M.oak,C.honey,{up:[1,0,0]});sign(n,p.x+.36,y+4.1,p.z,3.4,PI/2,{frame:C.cream})}
+  for(const s of [34,117])for(const [k,n] of [[-1,'short'],[1,'long']]){const p=point(s,k*(HALF+.35)),y=p.y;bar([p.x,y-1.5,p.z],[p.x,y+5.4,p.z],.36,.36,M.oak,C.honey,{up:[1,0,0]});sign(n,p.x+.36,y+4.1,p.z,3.4,PI/2,{frame:C.cream})}
   // On the frame under the first wall ride, toward the counter.
   {const p=point(293,HALF);sign('soup',p.x+1.6,p.y-3.4,p.z-1.6,12,PI/2+.62,{frame:C.walnut})
    for(const u of [-4.5,4.5]){const c=cos(.62+PI/2),q=sin(.62+PI/2);bar([p.x+1.45+c*u-.0,p.y-3.4,p.z-1.75-q*u],[p.x+1.1+c*u*.86,p.y-1.4,p.z-1.9-q*u*.86],.3,.3,M.oak,C.honey)}}
  })
  // The same words painted large on the run-ins, so that nobody has to look aside: slow cars keep left for the short jump.
  into('signs_floor','soft',()=>{const paint=(kind,s,w0,w1,l)=>{const [X,Y,W,H]=SIGN[kind];sticker(ramp,rows(s,s+l,.5),rows(w0,w1,.5),ART,C.white,{lift:.03,uv:(q,w)=>[(X+14+(w-w0)/(w1-w0)*(W-28))/2048,1-(Y+14+(1-(q-s)/l)*(H-28))/2048]})}
-  for(const [g,s] of [[G1,31],[G2,110]]){const m=(-6.3+g.split)/2,h=min(2.1,(g.split-.3+6.3)/2);paint('short',s,m-h,m+h,5.4);const n=max(g.split+.4,2.4);paint('long',s,(n+6.3)/2-1.9,(n+6.3)/2+1.9,5.4)}})
+  for(const [g,s] of [[G1,29],[G2,105]]){const m=(-6.3+g.split)/2,h=min(2.1,(g.split-.3+6.3)/2);paint('short',s,m-h,m+h,5.4);const n=max(g.split+.4,2.4);paint('long',s,(n+6.3)/2-1.9,(n+6.3)/2+1.9,5.4)}})
  // ---- Lamps: along the way up, over the rhythm section and round both wall rides.
  into('lights_poles','solid',()=>{const P=[];for(const u of [2.6,15,28,41,54,...rows(66,upLength-1,13.2)]){const p=upPoint(u,-(UP.half+.2)),q=upPoint(u,UP.half+.2);P.push(pole([q.x,q.y,q.z],5.2,C.must))}
   const D=DECK,e=[[D.x1-.2,TOP,D.z1-.2]].map(p=>pole(p,5.2,C.must));garland([...P,...e])
@@ -431,12 +431,12 @@ if(need('scenery')){
    for(const i of [0,S.length-1]){const o0=Q.length/3;for(let m=0;m<4;m++){const t=(i*4+m)*3;Q.push(P[t],P[t+1],P[t+2]);UU.push(0,0)}F.push(...(i?[o0,o0+1,o0+2,o0,o0+2,o0+3]:[o0,o0+2,o0+1,o0,o0+3,o0+2]))}
    add(mat,outward(geo(Q,UU,F)),c)}
   f(.28,null,.16,M.paint,color,0);f(1.15,1.75,.05,M.paint,stripe,.16)}})
- skirt(41,G1.d0-.05,G1.h0-5,C.terra,C.cream,'run_side');skirt(119,G2.d0-.05,G2.h0-7,C.must,C.white,'hill1_side');skirt(G4.d0-9,G4.d0-.05,G4.h0-3,C.teal,C.cream,'north_side');skirt(G4.d1+.05,G5.d0-.05,G5.h0-3.4,C.red,C.cream,'isle_side')
+ skirt(39,G1.d0-.05,G1.h0-5,C.terra,C.cream,'run_side');skirt(114,G2.d0-.05,G2.h0-7,C.must,C.white,'hill1_side');skirt(G4.d0-9,G4.d0-.05,G4.h0-3,C.teal,C.cream,'north_side');skirt(G4.d1+.05,G5.d0-.05,G5.h0-3.4,C.red,C.cream,'isle_side')
  // ---- Under the first gap: a birthday cake on a stool.
  const stool=(x,z,y,r,color,seat)=>{lathe([[0,0],[r-.3,0],[r,.25],[r,.9],[r-.25,1.2],[0,1.2]],x,y-1.2,z,M.paint,seat,{n:48});for(let i=0;i<4;i++){const a=PI/4+i*PI/2,p=[x+cos(a)*r*.68,y-1.1,z+sin(a)*r*.68],q=[x+cos(a)*r*.98,FLOOR,z+sin(a)*r*.98],b=a+PI/2,s=t=>[lerp(p[0],q[0],t),lerp(p[1],q[1],t),lerp(p[2],q[2],t)]
    rod([p,q],.42,M.paint,color,{sides:16});rod([s(.86),s(1)].map((v,k)=>v),.46,M.paint,C.cream,{sides:16})
    for(const t of [.35,.65]){const o=(c)=>[x+cos(c)*r*lerp(.68,.98,t),lerp(p[1],q[1],t)+(i%2?.5:-.5),z+sin(c)*r*lerp(.68,.98,t)];rod([o(a),o(b)],.24,M.paint,color,{sides:12})}}}
- into('cake','solid',()=>{const x=147.6,z=132.6;let y=3;stool(x,z,y,5.3,C.teal,C.must)
+ into('cake','solid',()=>{const x=149.8,z=132.6;let y=3;stool(x,z,y,5.3,C.teal,C.must)
   lathe([[0,0],[3.4,0],[4.9,.35],[5.15,.6],[5.1,.72],[0,.72]],x,y,z,M.gloss,C.white,{n:64});y+=.72
   const tiers=[[4.5,5.4,0xf6d9c4,C.terra],[3.35,4.8,0xfbf1dc,C.teal],[2.2,4.2,0xf3bfae,C.must]]
   tiers.forEach(([r,h,icing,trim],n)=>{const e=.32;lathe([[0,0],[r-.12,0],[r,.12],[r,h-e],[r-.08,h-e*.4],[r-e,h],[0,h]],x,y,z,M.matt,icing,{n:72})
@@ -452,7 +452,7 @@ if(need('scenery')){
   for(let i=0;i<7;i++){const a=i/7*2*PI,q=i?1.45:0,X=x+cos(a)*q,Z=z+sin(a)*q,h=i?2.5:3.3;rod([[X,y,Z],[X,y+h,Z]],.17,M.gloss,[C.tape,C.white,C.must,C.teal][i%4],{sides:12});rod([[X,y+h,Z],[X,y+h+.25,Z]],.035,M.paint,C.iron,{sides:6});into('cake_glow','soft',()=>add(M.room,new T.LatheGeometry([[0,0],[.1,.08],[.17,.26],[.13,.5],[.05,.74],[0,.86]].map(p=>new T.Vector2(...p)),12).translate(X,y+h+.18,Z),0xffb040,1,5))}
  })
  // ---- Under the second gap: the soup, and the dipper itself.
- into('soup','solid',()=>{const x=60.2,z=132,y=-11;stool(x,z,y,5.6,C.terra,C.walnut);
+ into('soup','solid',()=>{const x=65.4,z=130.7,y=-11;stool(x,z,y,5.6,C.terra,C.walnut);
   lathe([[0,0],[4.9,0],[5.35,.25],[5.5,.7],[5.5,9.2],[5.8,9.45],[5.8,9.7],[5.5,9.85],[5.2,9.7],[5.2,1],[4.8,.6],[0,.6]],x,y,z,M.steel,0xe08a50,{n:80});for(const h of [2.2,7.9])add(M.steel,new T.TorusGeometry(5.52,.11,10,80).rotateX(PI/2).translate(x,y+h,z),0xc87440)
   for(const s of [-1,1]){rod(Array.from({length:15},(_,i)=>{const t=i/14*PI;return [x+cos(t)*1.7,y+7.2+sin(t)*.35,z+s*(5.45+sin(t)*1.35)]}),.3,M.steel,0xc87440,{sides:14});for(const k of [-1,1])for(const q of [-.3,.3])add(M.steel,new T.SphereGeometry(.17,10,8).translate(x+k*1.7+q,y+7.2,z+s*5.52),0xf0b080)}
   const g=new T.CircleGeometry(5.19,64).rotateX(-PI/2),U=g.attributes.uv;for(let i=0;i<U.count;i++)U.setXY(i,(384+(U.getX(i)-.5)*740)/2048,1-(1664+(.5-U.getY(i))*740)/2048);g.translate(x,y+8.6,z);into('soup_top','soft',()=>add(ART,g))
