@@ -372,6 +372,9 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
 #freeSeat span:first-of-type{color:#fff;font:2.5rem/1 B;text-transform:uppercase}
 #freeSeat b{display:inline-grid;place-items:center;border-radius:50%;background:#236be0;color:#fff;width:1.7em;height:1.7em;margin:0 .2em}
 @media(hover:hover){#freeSeat:hover{background:radial-gradient(ellipse at 50% 45%,#2b3c4d,#0c1218 78%)}#freeSeat:hover:after{border-color:var(--hot)}}
+/* Shown while this player has neither a controller nor a half of the keyboard. */
+#needPad{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;box-sizing:border-box;width:max-content;max-width:calc(88*var(--vw));padding:.75rem 1.125rem;border-radius:.75rem;background:#0c1218eb;border:1px solid #76deff;font:700 1rem/1.35 A;text-align:center;pointer-events:none}
+.guest.unmanned:not(.loading) #needPad{display:block}
 .duo :is(.wide,.tr kbd,#hints,.tl .mark){display:none}
 .duo #region{font-size:20px}.duo #map{width:92px}.duo #speed{font-size:46px}
 /* Touch keeps its smaller map, and the left half has no room for a title between the buttons. */
@@ -785,6 +788,7 @@ for(const name of ['localStorage','sessionStorage'])try{window[name].length}catc
 <style>#reel{display:flex;gap:8px}</style>
  <div id="soundHint" role="status" hidden></div>
 <div id="cableStatus" role="status"></div><div id="driverPlates" aria-hidden="true" hidden></div><div id="pins" aria-hidden="true" hidden></div><div id="checkpoint" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M12 3l8 9h-5v9H9v-9H4z"/></svg><b></b></div><pre id="labHud" hidden></pre>
+<div id="needPad" role="status">Connect or pick up a controller and press a button</div>
 <button id="joinLocal" title="Local split screen · Press X on a spare controller or keyboard">Press <b>X</b> to join</button>
 <div id="challenge" hidden><small>CHALLENGE</small><strong id="challengeTitle"></strong><small id="challengeDetail"></small><ol id="challengeBoard" class="board" hidden></ol><button id="challengeAccept"><span class="press">Press <kbd id="challengeKey">X</kbd> to accept</span><span class="tap">Tap to accept</span></button></div>
 <div id="race" hidden><div class="rplate"><div class="rpos"><b id="racePlace">1</b><span><i id="raceNth">st</i><small id="raceOf"></small></span></div><div><strong id="raceLap"></strong><span id="raceTime"></span></div><div id="raceCogs" hidden aria-label="Gold cogs"><i></i><b id="cogCount">0</b></div></div><div id="raceNote" role="status"></div><div id="raceTow" role="status" hidden><span>Slipstream</span><i><b id="towFill"></b></i></div><div id="raceNews" role="status" hidden></div></div>

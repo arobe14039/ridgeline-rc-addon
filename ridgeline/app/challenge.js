@@ -13,7 +13,7 @@ export function inRange(offers,p,current=null){
  }
  return found
 }
-export function createChallenge(guest){
+export function createChallenge(){
  const $=id=>document.getElementById(id)
  let offers=[],shown=null,declined=null
  function display(offer){
@@ -50,8 +50,8 @@ export function createChallenge(guest){
    update(p,allowed){
      const offer=inRange(offers.filter(o=>o.open()),p,shown??declined)
      if(offer!==declined)declined=null
-     // Player two's half of the keyboard has no X.
-     $('challengeKey').textContent=guest&&!document.body.classList.contains('controller')?'/':'X'
+     // The right half of a shared keyboard has no X.
+     $('challengeKey').textContent=document.body.classList.contains('keyed')?'/':'X'
      display(allowed&&offer!==declined?offer:null)
    }}
 }

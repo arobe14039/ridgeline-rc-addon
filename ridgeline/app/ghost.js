@@ -63,7 +63,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause}){
  // The button that returns to the last checkpoint, for this seat's controls.
  function resetKey(){
    const {classList}=document.body
-   return classList.contains('controller')?'Press B':classList.contains('touch')?'Tap the round arrow':'Press '+(parent!==window&&storage?'Backspace':'R')
+   return classList.contains('controller')?'Press B':classList.contains('touch')?'Tap the round arrow':'Press '+(classList.contains('keyed')?'Backspace':storage?'B':'R')
  }
  let vehicleId=''
  // Under the medal: whether the time was kept, and where.
@@ -87,7 +87,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause}){
    offer=[...here.slice(i+1),...here.slice(0,i)].find(e=>{const run=loadBest(localStorage,storage,e.id,vehicle);return !run||!['Gold','Platinum'].includes(medalOf(e,run))})??null
    $('trialMedal').dataset.medal=medal.toLowerCase();$('trialMedal').hidden=false
    $('medalName').textContent=medal;$('medalGoal').textContent=goalText(goalOf(event,best))
-   $('trialNext').hidden=!offer;$('trialNextKey').textContent=parent!==window&&storage&&!document.body.classList.contains('controller')?'/':'X';$('trialNextName').textContent=offer?.name??''
+   $('trialNext').hidden=!offer;$('trialNextKey').textContent=document.body.classList.contains('keyed')?'/':'X';$('trialNextName').textContent=offer?.name??''
  }
  function board(seconds=0){
    boardTime=seconds
