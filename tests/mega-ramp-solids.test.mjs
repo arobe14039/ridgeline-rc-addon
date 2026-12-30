@@ -48,7 +48,7 @@ test('no vehicle that stands on the lane touches one, whichever way it looks',()
 })
 test('legs, the cake, the soup, signs and the crowd are there',()=>{
  const at=(x,z,y)=>(field.near(x,z)??[]).some(o=>hypot(o.x-x,o.z-z)<o.r+.3&&y>o.y0&&y<o.y1)
- for(const [name,...p] of [['tower leg',DECK.x0+.9,DECK.z0+.8,0],['cake',147.6,136,5],['top tier',147.6,136,16],['soup',60.2,136,-8],['rim of the pot',60.2+5.5,136,-1.4],['title',220.75,145,54],['arch',UP.x+4.35,97.6,4]])assert.ok(at(...p),name)
+ for(const [name,...p] of [['tower leg',DECK.x0+.9,DECK.z0+.8,0],['cake',147.6,132.6,5],['top tier',147.6,132.6,16],['soup',60.2,132,-8],['rim of the pot',60.2+5.5,132,-1.4],['title',220.75,145,54],['arch',UP.x+4.35,97.6,4]])assert.ok(at(...p),name)
  // A vehicle cannot pass below the deck without touching a leg or a brace: along a trestle from end to end.
  let open=0,all=0
  for(let s=20;s<LENGTH-30;s+=1)if(mid(s)>0){const p=line.at(s);for(let y=-20;y<mid(s)-4;y+=3){all++;const rig={model:heli,p:new V(p.x,y,p.z),q:new Q(),yaw:PI/2-p.a};if(!(field.near(p.x,p.z)??[]).some(o=>overlap(rig,o.x,o.z,o.r,o.y0,o.y1)))open++}}
@@ -77,7 +77,7 @@ test('a plane can follow the whole ramp',()=>{
    const s=craft(model),p=point(1,0);launch(s,{x:p.x,y:TOP+5,z:p.z,a:PI/2-p.a},13);let at=1,turned=0,t=0
    for(;at<LENGTH-14&&t<200;t+=STEP){
      const l=locate(s.p.x,s.p.z);if(l&&abs(l.s-at)<40)at=max(at,l.s)
-     const c=line.at(min(LENGTH,at+(model.id==='paper-plane'?7:10)));let e=atan2(-(c.x-s.p.x),-(c.z-s.p.z))-atan2(-s.v.x,-s.v.z);e=atan2(sin(e),cos(e))
+     const c=line.at(min(LENGTH,at+(model.id==='paper-plane'?6:10)));let e=atan2(-(c.x-s.p.x),-(c.z-s.p.z))-atan2(-s.v.x,-s.v.z);e=atan2(sin(e),cos(e))
      let high=-99;for(let k=0;k<26;k+=2)high=max(high,mid(min(LENGTH,at+k))??-99)
      const right=new V(1,0,0).applyQuaternion(s.q),up=new V(0,1,0).applyQuaternion(s.q),bank=atan2(right.y,up.y),rise=high+5.5+max(bankRise(at,-HALF),bankRise(at+8,-HALF))-s.p.y
      const limb=max(-.7,min(.6,rise*.12))-s.v.y/max(5,s.v.length())
@@ -103,7 +103,7 @@ test('planes land on the ramp, break on its side and are lost on the floor',()=>
  }
 })
 test('a plane comes down on the cake, not through it',()=>{
- for(const model of planes){const s=craft(model);s.p.set(147.6,21,136);s.v.set(0,-6,0);s.air=true;s.wreck=1.5;let low=99;for(let i=0;i<1.4/STEP;i++){soar(s,STEP,{},zone);low=min(low,s.p.y)}assert.ok(low>17,model.id+' got down to '+low)}
+ for(const model of planes){const s=craft(model);s.p.set(147.6,21,132.6);s.v.set(0,-6,0);s.air=true;s.wreck=1.5;let low=99;for(let i=0;i<1.4/STEP;i++){soar(s,STEP,{},zone);low=min(low,s.p.y)}assert.ok(low>17,model.id+' got down to '+low)}
 })
 test('the helicopter lands on the deck, hovers under the way up and does not drop at an edge',()=>{
  const make=(x,y,z)=>({p:new V(x,y,z),v:new V(),q:new Q(),yaw:0,height:ground,model:heli})

@@ -1,4 +1,4 @@
-// Copied by tools/sync-mega-ramp.mjs from ridgeline-unreal, scripts/kitchen-ramp, df50a478. Change it there.
+// Copied by tools/sync-mega-ramp.mjs from ridgeline-unreal, scripts/kitchen-ramp, ed7d3129. Change it there.
 // All numbers of the Big Dipper, the Kitchen's mega ramp. Change them here only, then run drive.mjs.
 // One lap of the room: s = metres along the line from the edge of the start deck, w = metres to the right of its middle.
 // South aisle: the drop and two mega gaps. West: rhythm up to the counter, a leap. North: rollers, up to the counter, islands. East: up and onto the table.
@@ -65,7 +65,7 @@ for(const g of wings){const p=line.at(g.a);g.long=abs(sin(p.a)*(g.far-p.x)-cos(p
  g.at=(s,t)=>{const p=line.at(s),w=-HALF-t*g.long;return [p.x+sin(p.a)*w,g.y(s,t),p.z-cos(p.a)*w]}
  g.find=(x,z)=>{const s=g.a-((x-p.x)*cos(p.a)+(z-p.z)*sin(p.a)),t=(-((x-p.x)*sin(p.a)-(z-p.z)*cos(p.a))-HALF)/g.long;return t>=0&&t<=1&&s>=g.end(t,-1)&&s<=g.end(t,1)?g.y(s,t):null}}
 export const inWing=s=>max(0,...wings.map(g=>smooth(g.a-g.flare-7,g.a-g.flare-1,s)*smooth(g.b+g.flare+7,g.b+g.flare+1,s)))
-// The worktops along the walls, flat at height 0: [x0,x1,z0,z1]. The stove stands between the last two.
+// The worktops along the walls, flat at height 0: [x0,x1,z0,z1]. The stove stands between the second and the third; the last is Bakery Row in the east.
 export const WALLS=[[-142,-120.8,-195,179],[-119,-9.4,-197,-175.8],[32.6,197,-197,-175.8]]
 const inMold=s=>max(0,...molds.map(m=>smooth(m.a-7,m.a-1,s)*smooth(m.b+7,m.b+1,s)))
 // Home: the dinner table itself rises toward the lane, on both sides of it, and reaches out past its edge at x1. Each side has its own width.
@@ -95,10 +95,11 @@ export const shape=[
  ['bend',-20,12],['run',3],['bend',10,14],['run',1.5],['gap',5,-.8,0],['flat',10],['bend',10,12],['run',1.5],['gap',5,-.8,-18],['to',MIDR,30],['until',B[2][1]],
  // East: up beside the dresser, through the last bank and home onto the table.
  ['ease',B[3][0]-B[2][1],2.4-MIDR],['until',B[3][1]],['bend',5,14],['run',2],['bend',-11,8],['to',.012,22],['until',LENGTH]]
-// The two mega gaps have two lengths side by side, as on a real mega ramp: the left third begins earlier, with a level shelf for slow cars.
+// The two mega gaps have two lengths side by side, as on a real mega ramp: the left side and the middle begin earlier,
+// with a level shelf for slow cars. Whoever keeps to the middle or the left makes it with every car.
 // split: the left side ends here. long: the right side starts this much further on. shelf: [metres after the lip, height against the lip].
-export const SPLIT=-3.2
-shape.gaps=[{split:SPLIT,long:9,shelf:[7,-1.6]},{split:SPLIT,long:8,shelf:[7.4,-2.3]}]
+export const SPLIT=2
+shape.gaps=[{split:SPLIT,long:9,shelf:[7,-1.6]},{split:-1.7,long:8,shelf:[7.4,-2.3]}]
 const J=profile(0,TOP,0,shape)
 export const pieces=J.pieces,gaps=pieces.filter(p=>p.gap)
 // Middle height at s, or null over a gap. w picks the side at the mega gaps.

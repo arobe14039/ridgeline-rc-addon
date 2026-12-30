@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.274.7
+
+**The Big Dipper: SHORT and LONG painted on the track**
+
+- Before both big gaps, SHORT and LONG are painted on the wood. The middle of the track now also takes the short jump at the first gap, so slow cars only need to stay off the right side there. At the second gap, slow cars keep left.
+- Lines, arrows and distance numbers on the track no longer sink into the wood.
+- The cake and the soup pot stand a little to the side of the jumps.
+
 ## 1.274.6
 
 **Split screen: menus that fit, and Auto graphics that helps when it runs slowly**
