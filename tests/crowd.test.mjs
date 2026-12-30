@@ -141,15 +141,15 @@ test('pieces with few triangles stay together',()=>{
 test('with three or four players even the own vehicle is joined, whole, and comes apart again',()=>{
  const p=new T.Group(),m=new T.MeshStandardMaterial(),body=new T.Mesh(new T.SphereGeometry(1,60,40),m),bolt=new T.Mesh(new T.SphereGeometry(.02,6,4),new T.MeshStandardMaterial({color:0xff0000}))
  body.castShadow=bolt.castShadow=true;p.add(body,bolt)
- const crowd=createCrowd(),eye=new T.Vector3(),quad=share(levels.high,4).crowd,joined=()=>p.children.filter(o=>o.userData.bundle&&o.visible)
+ const rig={p},crowd=createCrowd(),eye=new T.Vector3(),quad=share(levels.high,4).crowd,joined=()=>p.children.filter(o=>o.userData.bundle&&o.visible)
  let n=0
- do crowd.update([],eye,quad,{p});while(crowd.busy&&++n<200)
+ do crowd.update([],eye,quad,rig);while(crowd.busy&&++n<200)
  assert.equal(joined().length,1);assert.ok(!body.layers.mask&&!bolt.layers.mask&&joined()[0].castShadow)
  assert.equal(triangles(joined()[0].geometry),triangles(body.geometry)+triangles(bolt.geometry),'nothing thinned or left out')
- crowd.update([],eye,levels.high.crowd,{p})
+ crowd.update([],eye,levels.high.crowd,rig)
  assert.equal(p.children.length,2);assert.ok(body.layers.mask&&bolt.layers.mask)
  // Another car: whole and joined close by, thinner further off.
- const at=d=>{let i=0;p.position.x=d;do crowd.update([{p}],eye,quad,null,50);while(crowd.busy&&++i<200);return joined().reduce((n,o)=>n+triangles(o.geometry),0)}
+ const at=d=>{let i=0;p.position.x=d;do crowd.update([rig],eye,quad,null,50);while(crowd.busy&&++i<200);return joined().reduce((n,o)=>n+triangles(o.geometry),0)}
  const close=at(3),middle=at(12),far=at(40)
  assert.equal(close,triangles(new T.SphereGeometry(1,60,40))+triangles(bolt.geometry));assert.ok(middle<close&&far<middle)
 })

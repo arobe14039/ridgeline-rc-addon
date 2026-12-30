@@ -156,9 +156,9 @@ if(sentinel.crashed){
 }
 function rememberAuto(){try{localStorage.setItem(autoKey,JSON.stringify([autoLevel,about.gpu]))}catch{}}
 // How many play on this screen. Player one's page knows.
-const party=()=>(guest?parent:window).localSeat?.count??1
+const onScreen=()=>(guest?parent:window).localSeat?.count??1
 let preset=picked==='auto'?autoLevel:picked
-let players=party(),quality=share(levels[preset],players)
+let players=onScreen(),quality=share(levels[preset],players)
 // One of three or four from the start.
 const extra=guest&&players>2
 sentinel.mark(preset,players>1)
@@ -180,7 +180,7 @@ document.body.append(gl.domElement)
 const governor=createGovernor()
 let sampleStart=0,frames=0
 function resize(){
- const {width,height}=ownView(),split=party()
+ const {width,height}=ownView(),split=onScreen()
  if(split!==players)partyChanged(split)
  // All views share the pixel budget of one.
  const area=(split>2?4:split)*width*height
