@@ -325,7 +325,12 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    const again=keyed(focus)
    if(again)hold(again)
    // Also when the button that was pressed is gone, such as the one for a fourth player.
-   else if(focus||shown!==info.phase)hold(stage.querySelector('.rcars button,.rgo'))
+   else if(focus||shown!==info.phase){
+     const first=stage.querySelector('.rcars button,.rgo')
+     hold(first)
+     // A quarter of the screen does not show the first car by itself.
+     if(body.classList.contains('quad'))first?.scrollIntoView({block:'nearest'})
+   }
    shown=info.phase
  }
  // The symbol on each of these buttons presses it from anywhere on the screen.
@@ -344,7 +349,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
      !guest&&!body.classList.contains('touch')&&!local().full?act(local().active?'Add player '+local().next:'Split screen',()=>{local().join(null);draw()},'split',{icon:'split'}):null,
      !guest&&local().active?act('End split',()=>{local().leave();draw()},'unsplit',{icon:'split'}):null,
      act('Settings',()=>open('settings'),'settings',{icon:'settings'}),
-     guest?null:act('Leave',leave,'leave',{icon:'home'}))
+     guest?act('Leave split',()=>local().leave(),'leave',{icon:'split'}):act('Leave',leave,'leave',{icon:'home'}))
    return make('div','rhead',make('div','',make('h2','',title),typeof sub==='string'?make('p','',sub):sub),tools)
  }
  function strip(){

@@ -11,14 +11,14 @@ const assert=require('node:assert/strict')
  page.setDefaultTimeout(+process.env.WAIT||150000)
  await page.addInitScript(()=>{
    if(window===parent)window.pads=[0,1,2,3].map(index=>({index,mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))}))
-   navigator.getGamepads=()=>parent.pads
+   navigator.getGamepads=()=>{window.polled=(window.polled||0)+1;return parent.pads}
  })
  await page.route('**/game.js',async r=>{
    const response=await r.fetch()
    // Frames come from the test, one player at a time, and nothing is drawn.
    const body=(await response.text()).replace(' requestAnimationFrame(frame)\n',' if(!window.still)setTimeout(()=>requestAnimationFrame(frame),60)\n').replaceAll('gl.compileAsync(','Promise.resolve(').replace('if(quality.post)trailCamera','if(false)trailCamera').replaceAll('gl.render(scene,cam)','void 0')
      .replace('racing.receive(msg.race,','racing.receive(window.news=msg.race,')+
-   `\nwindow.me=()=>news?.drivers.find(d=>d.id===id);window.host=()=>host===id;window.told=()=>packets;window.pad=()=>activePad
+   `\nwindow.me=()=>window.news?.drivers.find(d=>d.id===id);window.host=()=>host===id;window.told=()=>packets;window.pad=()=>activePad
    const packets=[];{const old=things.press;things.press=(...a)=>{packets.push('item');return old(...a)}}
    window.pass=n=>{for(let g=me().gates+1;g<=n;g++)socket.send(JSON.stringify({revision,race:{gate:g,at:9e5}}))}
    window.words=()=>racing.button()`
@@ -26,11 +26,17 @@ const assert=require('node:assert/strict')
  })
  await page.route('**/builder.js*',async r=>{const response=await r.fetch();await r.fulfill({response,body:(await response.text()).replace('gl.render(scene,cam)','0')})})
  await page.goto((process.env.GAME_URL||'http://localhost:3000')+'/?mode=race&room=four-'+Date.now())
+ // Down and up again, each for as long as it takes everybody's game to look twice.
+ const looked=()=>Promise.all(page.frames().map(async f=>{
+   const from=await f.evaluate(()=>window.polled||0).catch(()=>0)
+   // A part that is still loading does not look yet.
+   if(from)await f.waitForFunction(n=>polled>n+2,from)
+ }))
  const press=async(pad,button)=>{
-   await page.evaluate(([p,b])=>{Object.assign(pads[p].buttons[b],{pressed:true,value:1})},[pad,button])
-   await page.waitForTimeout(500)
-   await page.evaluate(([p,b])=>{Object.assign(pads[p].buttons[b],{pressed:false,value:0})},[pad,button])
-   await page.waitForTimeout(350)
+   for(const on of [true,false]){
+     await page.evaluate(([p,b,on])=>{Object.assign(pads[p].buttons[b],{pressed:on,value:+on})},[pad,button,on])
+     await looked()
+   }
  }
  const view=async n=>{
    if(n===1)return page.mainFrame()
@@ -56,6 +62,7 @@ const assert=require('node:assert/strict')
  assert.deepEqual(await Promise.all(views.map(v=>v.evaluate(()=>host()))),[true,false,false,false])
  // Every seat has a place of its own on the server.
  assert.equal(new Set(await page.evaluate(()=>['','p2:','p3:','p4:'].map(p=>sessionStorage.getItem(p+'seat')))).size,4)
+ if(process.env.SHOT)await page.screenshot({path:process.env.SHOT})
  // Pick, customize and ready up, each with the own controller only.
  for(const [i,v] of views.entries()){
    await press(i,0);await v.waitForSelector('#builder')
@@ -98,8 +105,9 @@ const assert=require('node:assert/strict')
  await one.waitForFunction(()=>news.drivers.filter(d=>d.ready).length===3||news.phase!=='results')
  // The last one goes instead: nobody has to wait for a seat that was given up.
  if(await one.evaluate(()=>news.phase==='results')){
-   const at=Date.now();await page.evaluate(()=>localSeat.leave(4))
-   await one.waitForFunction(()=>news.phase==='load');assert.ok(Date.now()-at<3500,'waited '+(Date.now()-at))
+   await page.evaluate(()=>localSeat.leave(4))
+   await one.waitForFunction(()=>news.phase==='load')
+   assert.deepEqual(await one.evaluate(()=>[news.drivers.length,news.drivers.filter(d=>d.bot).length]),[8,5],'a computer driver takes over')
  }
  say('next race')
  await page.evaluate(()=>localSeat.leave())

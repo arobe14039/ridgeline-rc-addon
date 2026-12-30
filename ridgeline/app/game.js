@@ -2055,7 +2055,7 @@ function front(){
  return typing.on?[typing.root,{back:'Cancel',extra:[[['lb','rb'],'Move cursor']]}]:legal.on?[legal.root,{only:[[['up','down'],'Scroll'],[['lt','rt'],'Page'],['b','Close']],keys:[[['↑','↓'],'Scroll'],['Esc','Close']]}]:driver.open?[$('driver'),{back:$('driverCancel').hidden?'':'Cancel'}]:account.open?[$('account'),{}]
   :$('performancePanel').open?[$('performancePanel'),{back:$('perfClose').hidden?'':'Back'}]:atlas.open?[atlas,{back:'Close map'}]
   :panel.open?[panel,{back:panel.matches('.solo,.compact')?'Back':'Close menu',tabs:panel.matches('.solo,.compact')?'':'Switch tab',jumps:menu.jumps}]
-  :home.active?[home.deep?$('hpanel'):$('home'),{back:home.deep?'Back':''}]:builder.on?[$('builder'),builderLegend()]:racing.staged?[$('raceStage'),{back:guest?'':'Leave',tabs:racing.panels?'Next panel':''}]:null
+  :home.active?[home.deep?$('hpanel'):$('home'),{back:home.deep?'Back':''}]:builder.on?[$('builder'),builderLegend()]:racing.staged?[$('raceStage'),{back:'Leave',tabs:racing.panels?'Next panel':''}]:null
 }
 // The reels have their own way of moving.
 function builderLegend(){
