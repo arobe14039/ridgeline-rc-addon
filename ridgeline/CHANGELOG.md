@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.274.8
+
+**The Big Dipper: a rounder bowl**
+
+- The wood in the bowl follows its shape exactly now, so wheels and the painted rings sit right on it.
+
 ## 1.274.7
 
 **The Big Dipper: SHORT and LONG painted on the track**
