@@ -70,14 +70,19 @@ export function rampRoof(x,z,y,head=1.2){
 }
 
 // ---- On the map or not -------------------------------------------------------------
+// Alex, 2026-12-30: be generous here, a wide landing is part of the fun. A vehicle may be this far beside the lane,
+// on the banks or in the air, and this far below it, before it counts as fallen.
+// The Unreal version has the same numbers.
+const BESIDE=14,BELOW=4
 const kept=new Map()
-if(RAMP)for(const w of ways){const r=w[3]+3;for(let i=floor((w[0]-r)/CELL);i<=floor((w[0]+r)/CELL);i++)for(let j=floor((w[2]-r)/CELL);j<=floor((w[2]+r)/CELL);j++){const k=cellOf((i+.5)*CELL,(j+.5)*CELL);kept.has(k)?kept.get(k).push(w):kept.set(k,[w])}}
-// Is a vehicle at height y on the ramp or in the air over it? Past the edge of the lane it has a little time to fall.
+if(RAMP)for(const w of ways){const r=w[3]+BESIDE;for(let i=floor((w[0]-r)/CELL);i<=floor((w[0]+r)/CELL);i++)for(let j=floor((w[2]-r)/CELL);j<=floor((w[2]+r)/CELL);j++){const k=cellOf((i+.5)*CELL,(j+.5)*CELL);kept.has(k)?kept.get(k).push(w):kept.set(k,[w])}}
+// Is a vehicle at height y on the ramp or in the air over it? Past the edge of the lane it has time to come back.
 // `calm`: only the places from which every vehicle gets on again, for coming back after a fall.
 export function onRamp(x,z,y=Infinity,calm=false){
+ if(y<FLOOR+2.5)return false
  for(const [X,low,Z,half,good] of kept.get(cellOf(x,z))??[]){
-   if(calm&&!good||y<low-1.3)continue
-   if((X-x)**2+(Z-z)**2<(calm?half-3:half+2.2)**2)return true
+   if(calm&&!good||y<low-(calm?1.3:BELOW))continue
+   if((X-x)**2+(Z-z)**2<(calm?half-3:half+BESIDE)**2)return true
  }
  return false
 }
@@ -122,8 +127,11 @@ export function holdOnRamp(rig,box){
 }
 
 // ---- The time trial --------------------------------------------------------------------
+// A checkpoint also counts for who passes it on the banks beside the lane, `reach` from its middle. Only the start
+// is as wide as its line.
+const REACH=18
 // Restarts are given, since a car needs a run-up for the next jump.
-export const bigDipper=RAMP?{id:'big-dipper',course:1,name:trial.name,once:true,tall:true,start:trial.start,gates:trial.gates.map(({ground,posts,...g})=>({...g,y:ground,posts})),
+export const bigDipper=RAMP?{id:'big-dipper',course:1,name:trial.name,once:true,tall:true,start:trial.start,gates:trial.gates.map(({ground,posts,...g},i)=>({...g,y:ground,posts,...i&&{reach:REACH}})),
  path:trial.path?.map(([x,y,z,half])=>({x,y,z,half})),spots:trial.restarts}:null
 // Pins, map and menus.
 export const rampPlaces=RAMP?[['The Big Dipper',213,141,'Mega ramp'],['Dipper Climb',90,UP.z,'Way up to the mega ramp']]:[]

@@ -10,7 +10,7 @@ import {surface,paperHeight,terrainPatches,offKitchen} from '../ridgeline/app/ta
 import {locate,line} from '../ridgeline/app/ramplayout.js'
 import {holdOnRamp} from '../ridgeline/app/megaramp.js'
 import {outline,solids,solidField} from '../ridgeline/app/props.js'
-import {events,eligible,posts,Lap,restart,scaleOf,pack,unpack,saveBest,loadBest,RATE} from '../ridgeline/app/trials.js'
+import {events,eligible,posts,Lap,crossing,restart,scaleOf,pack,unpack,saveBest,loadBest,RATE} from '../ridgeline/app/trials.js'
 import {createTimes} from '../ridgeline/app/times.cjs'
 const {sin,cos,atan2,hypot,max,min,asin,abs}=Math,clamp=(x,a,b)=>max(a,min(b,x))
 const ground=surface(paperHeight,terrainPatches(),true),field=solidField(solids(1,ground)),event=events.find(e=>e.id==='big-dipper'),{gates}=event
@@ -82,6 +82,12 @@ test('over the edge is off the map, and the way back keeps the run',()=>{
  for(let i=2;i<gates.length;i++)cross(gates[i])
  assert.ok(lap.done&&!lap.running&&lap.finished.time>time,'ends at the last gate')
  cross(gates[0]);assert.ok(lap.running&&!lap.done&&lap.next===1,'and the start begins another run')
+})
+test('a checkpoint counts on the banks beside the lane too, but not from the counter',()=>{
+ for(const [i,g] of gates.entries())for(const [w,ok] of [[7,true],[-16,i>0],[16,i>0],[-22,false],[22,false]]){
+   const at=s=>({x:g.x+g.dx*s-g.dz*w,y:g.y+2,z:g.z+g.dz*s+g.dx*w})
+   assert.equal(crossing(g,at(-1),at(1))>=0,ok,i+' '+w)
+ }
 })
 test('the flags stand on the curbs, left and right in the right order',()=>{
  for(const [i,g] of gates.entries())posts(g).forEach(([x,z],side)=>{
