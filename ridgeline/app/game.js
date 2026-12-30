@@ -2681,7 +2681,7 @@ function frame(now){
    const round=v=>+v.toFixed(4)
    stats.trace.push([ticks,segment,gas,steering,+!!brake,airPitch,input.lift||0,x,sim.p.y,z,...cam.position.toArray(),...cam.quaternion.toArray()].map(round))
  }
- crowd.update(others.values(),cam.position,quality.crowd,car,arrival?120:players>2?1.5:3)
+ crowd.update(others.values(),cam.position,quality.crowd,car,arrival?120:3)
  simplifyFar(scene,cam.position,quality.ground)
  gl.info.reset()
  if(now-lastHud>=50||now<lastHud){hud();lastHud=now}

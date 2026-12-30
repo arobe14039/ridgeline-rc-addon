@@ -39,7 +39,9 @@ window.census=()=>{
  return ()=>{gl.renderBufferDirect=own;return rows}
 }
 window.state=()=>({arrival:!!arrival,joining,busy:crowd.busy,revision,peers:others.size,frame:gl.info.render.frame,players:document.querySelector('#players')?.textContent,focus:document.hasFocus(),open:[...document.querySelectorAll('dialog[open]')].map(d=>d.id),home:home.active,seats:seats.count,pressed:navigator.getGamepads().map(p=>p.buttons[2].pressed).join(),active:activePad})
-window.ready=()=>!arrival&&!joining&&!crowd.busy&&revision>=0
+window.ready=()=>!arrival&&!joining&&revision>=0
+// Joining the parts of the cars takes seconds here, at a few ms a frame. All at once instead.
+window.prepared=()=>{for(let i=0;i<400;i++){crowd.update(others.values(),cam.position,quality.crowd,car,50);if(!crowd.busy)return true}return false}
 window.put=(x,z,a)=>teleport({x,z,a})
 window.step=at=>{const f=window.waiting;window.waiting=null;if(!f)return 0;last=at-1000/60;const t=performance.now();f(at);return performance.now()-t}
 `
@@ -104,6 +106,7 @@ function processes(pid){
        await views()[k].waitForFunction(()=>window.ready?.())
      }
      await seated(n)
+     for(const f of views())if(!await f.evaluate(()=>prepared()))console.log('cars not ready')
    }
    const memory=async()=>{
      await page.evaluate(()=>{gc();gc()});await page.waitForTimeout(1500);await page.evaluate(()=>{gc();gc()})
