@@ -274,7 +274,7 @@ export function setTable({scene,mat,paint,rand,add,shade,lamplit,clay}){
    const dusty=lamplit(grain(mat(0xffffff,{transparent:true,depthWrite:false,roughness:1,map:paint(256,256,(c,w)=>{
      c.clearRect(0,0,w,w);for(let i=0;i<2600;i++){const a=rand()*2*PI,r=w*.48*rand()**.7,s=.6+rand()*2.2;c.globalAlpha=.75*(1-r/w*2)**.8;c.fillStyle='#fffaf0';c.beginPath();c.arc(w/2+r*cos(a),w/2+r*sin(a)*.8,s,0,7);c.fill()}
      c.globalAlpha=1})}),{scale:3,tone:.05,bump:0,gloss:0}))
-   for(const [x,z,w,turn] of [[113,-37,22,0],[126,-38,20,1],[104,-57,15,2],[143,-76,16,.6],[96,-75,14,2.4]])add(new T.PlaneGeometry(w,w).rotateX(-PI/2).rotateY(turn),dusty,x,.016,z)
+   for(const [x,z,w,turn] of [[79,-58,22,0],[127,-57,20,1],[104,-57,15,2],[143,-76,16,.6],[96,-75,14,2.4]])add(new T.PlaneGeometry(w,w).rotateX(-PI/2).rotateY(turn),dusty,x,.016,z)
  }
 
  // ---- What moves -----------------------------------------------------------------------------------

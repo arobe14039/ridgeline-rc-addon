@@ -1,4 +1,4 @@
-// Copied by tools/sync-mega-ramp.mjs from ridgeline-unreal, scripts/kitchen-ramp, 65ad83f9. Change it there.
+// Copied by tools/sync-mega-ramp.mjs from ridgeline-unreal, scripts/kitchen-ramp, 501d326e. Change it there.
 // All numbers of the Big Dipper, the Kitchen's mega ramp. Change them here only, then run drive.mjs.
 // One lap of the room: s = metres along the line from the edge of the start deck, w = metres to the right of its middle.
 // South aisle: the drop and two mega gaps. West: rhythm up to the counter, a leap. North: rollers, up to the counter, islands. East: up and onto the table.
@@ -6,7 +6,7 @@ import {plan,profile,FLOOR} from './rampcourse.js'
 const {sin,cos,tan,abs,min,max,hypot,PI,atan2,floor,ceil,round}=Math
 export const smooth=(a,b,x)=>{const t=max(0,min(1,(x-a)/(b-a)));return t*t*(3-2*t)}
 export const TOP=48,HALF=7,START={x:206,z:141},LOW=-13.5,DECKY=.25
-const WEST=-94,NORTH=-148,EAST=204,END=-33,R=[32,34,34,26]
+const WEST=-94,NORTH=-148,EAST=204,END=-36,R=[32,34,34,26]
 // The room's flat places that the lane meets at their own height: [x0,x1,z0,z1], and the side of the lane it lies on.
 export const HOMEX=148
 export const COUNTER={x0:-60,x1:160,z0:-115,z1:98.94}
@@ -41,6 +41,15 @@ for(const m of molds){
    if(k<d||s<max(m.a,p.s0)-1e-6||s>min(m.b,p.s1)+1e-6)continue
    return m.y(s,1-d/k,m.edge(s)[1])}return null}}
 const inMold=s=>max(0,...molds.map(m=>smooth(m.a-7,m.a-1,s)*smooth(m.b+7,m.b+1,s)))
+// Home: the dinner table itself rises toward the lane, on both sides of it, and reaches out past its edge at x1. Each side has its own width.
+const homeA=LENGTH-(EAST-R[3]-6-HOMEX)
+export const home={a:homeA,b:LENGTH,wide:w=>w>0?8:5}
+export const inHome=s=>smooth(homeA,homeA+7,s)
+// How far it reaches beside the lane, in metres: all of it on the table, and in a curve to nothing where it begins.
+home.reach=(s,k)=>{const x=line.at(s).x,u=min(1,max(0,(x-COUNTER.x1)/(line.at(homeA).x-COUNTER.x1)));return home.wide(k)*(k>0?.72+.28*smooth(COUNTER.x1,COUNTER.x1-6,x):1)*(1-u)**1.7}
+// d metres beside the lane's edge, on side k: the height falls softly to the table's.
+home.y=(s,k,d)=>max(0,surface(s,k*HALF))*(1-smooth(0,1,d/home.wide(k)))
+home.at=(s,k,d)=>{const p=line.at(s),w=k*(half(s)+d);return [p.x+sin(p.a)*w,home.y(s,k,d),p.z-cos(p.a)*w]}
 // Where the lane is open on its right side: [from s, to s].
 export const openings=molds.map(m=>[m.a,m.b])
 const table=(run,up,flat,R=8)=>[['bend',up,R],['run',run],['bend',0,3],['flat',flat],['bend',-up,3],['run',run],['bend',0,R]]
@@ -58,7 +67,7 @@ export const shape=[
  ['waves',5,9,.9],['flat',2],...step(6.875,21,8),...step(6.875,21,4),['until',729.7],
  ['bend',-20,12],['run',3],['bend',10,14],['run',1.5],['gap',5,-.8,0],['flat',10],['bend',10,12],['run',1.5],['gap',5,-.8,-18],['to',MIDR,30],['until',B[2][1]],
  // East: up beside the dresser, through the last bank and home onto the table.
- ['ease',B[3][0]-B[2][1],2.4-MIDR],['until',B[3][1]],['bend',5,14],['run',2],['bend',-11,8],['to',.06,22],['until',LENGTH]]
+ ['ease',B[3][0]-B[2][1],2.4-MIDR],['until',B[3][1]],['bend',5,14],['run',2],['bend',-11,8],['to',.012,22],['until',LENGTH]]
 // The two mega gaps have two lengths side by side, as on a real mega ramp: the left third begins earlier, with a level shelf for slow cars.
 // split: the left side ends here. long: the right side starts this much further on. shelf: [metres after the lip, height against the lip].
 export const SPLIT=-3.2
@@ -81,9 +90,9 @@ export const steep=s=>max(...banks.map(b=>smooth(b.a-b.fore,b.a+5,s)*smooth(b.b+
 export const bankRise=(s,w)=>{const k=steep(s);if(!k)return 0;const t=max(0,(HALF-w)/(2*HALF));return k*(1.2*t+8.8*t**2.6)}
 // The lane is a shallow trough: its sides lead a car back to the middle. It is level where it meets the counter and the table.
 export const level=s=>smooth(LENGTH-12,LENGTH-4,s)
-export const dish=(s,w)=>.62*max(0,(min(HALF,abs(w))-2.6)/4.4)**2*(1-steep(s))*smooth(0,7,s)*(1-level(s))*(w>0?1-inMold(s):1)
+export const dish=(s,w)=>.62*max(0,(min(HALF,abs(w))-2.6)/4.4)**2*(1-steep(s))*smooth(0,7,s)*(1-inHome(s))*(w>0?1-inMold(s):1)
 export const surface=(s,w)=>{const y=mid(s,w);return y===null?null:y+bankRise(s,w)+dish(s,w)}
-// The lane narrows before the table, between the pasta wheel and the tomatoes: w is stretched to fit.
+// The lane narrows before the table, so that the table can rise beside it: w is stretched to fit.
 export const half=s=>HALF-1.25*smooth(LENGTH-23,LENGTH-13,s)
 export const point=(s,W)=>{const p=line.at(s),y=surface(s,W),w=W*half(s)/HALF;return {x:p.x+sin(p.a)*w,y,z:p.z-cos(p.a)*w,a:p.a}}
 // Outside of every bank a wall goes on from the lane's edge, steeper and then leaning in, so that a car that steers late comes back.
@@ -113,6 +122,7 @@ export const upPoint=(u,w)=>{const p=upLine.at(u);return {x:p.x+sin(p.a)*w,y:upH
 export const DECK={x0:206,x1:221.5,z0:134,z1:UP.z+UP.half}
 export const height=(x,z)=>{
  const q=locate(x,z);if(q&&abs(q.w)<=HALF+.01&&q.s<=LENGTH&&q.s>=-14)return surface(q.s,q.w)??FLOOR
+ if(q&&q.s>=home.a&&q.s<=LENGTH){const k=q.w>0?1:-1,d=abs(q.w)*half(q.s)/HALF-half(q.s);if(d<=home.reach(q.s,k))return home.y(q.s,k,d)}
  for(const m of molds){const y=m.find(x,z);if(y!==null)return y}
  if(x>=COUNTER.x0&&x<=COUNTER.x1&&z>=COUNTER.z0&&z<=COUNTER.z1)return 0
  return FLOOR
