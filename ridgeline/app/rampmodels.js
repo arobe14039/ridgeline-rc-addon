@@ -1,4 +1,4 @@
-// Copied by tools/sync-mega-ramp.mjs from ridgeline-unreal, scripts/kitchen-ramp, ed7d3129. Change it there.
+// Copied by tools/sync-mega-ramp.mjs from ridgeline-unreal, scripts/kitchen-ramp, 1321d86c. Change it there.
 import {RoundedBoxGeometry as RBG} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries as merge} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {FLOOR} from './rampcourse.js'
@@ -207,10 +207,12 @@ const grain=(x,z,teal)=>teal?[(x-110)/14,(z+8)/14]:[(x+60)/40,z>-45?(99-z)/51.34
 // w0: how far it reaches to the left: the lane's right edge beside a gap, a part of the lane on a bank, else all of it with the rim.
 // Rows exactly on the lips of the jumps, so that their edges are sharp.
 const lips=(m,a,b)=>hits.flatMap(h=>h.dir?[h.u[0],h.u[0]+h.u[1]].map(u=>{const x=h.x+h.dir[0]*u,z=h.z+h.dir[1]*u;let q=0,d=1e9;for(let s=m.a;s<m.b;s+=.5){const p=line.at(s),e=abs((x-p.x)*cos(p.a)+(z-p.z)*sin(p.a));if(hypot(x-p.x,z-p.z)<30&&e<d){d=e;q=s}}if(d>2)return -1;const p=line.at(q);return q-((x-p.x)*cos(p.a)+(z-p.z)*sin(p.a))}).filter(s=>s>a+.1&&s<b-.1):[])
-const alongMold=(m,a,b)=>[...new Set([...rows(a,b,.75),...lips(m,a,b)])].sort((a,b)=>a-b).filter((s,i,l)=>i===0||i===l.length-1||s-l[i-1]>.04)
+// The bowl's round rim needs a finer net, or the paint on it stands above the wood.
+const bowlAt=(m,s,k=1.2)=>hits.some(h=>h.kind==='bowl'&&Array.from({length:25},(_,i)=>m.at(s,i/24)).some(p=>hypot(p[0]-h.x,p[2]-h.z)<h.r+h.ring+k))
+const alongMold=(m,a,b)=>[...new Set([...rows(a,b,.75),...rows(a,b,.375).filter(s=>s>a&&s<b&&bowlAt(m,s)),...lips(m,a,b)])].sort((a,b)=>a-b).filter((s,i,l)=>i===0||i===l.length-1||s-l[i-1]>.04)
 function moldPiece(m,a,b,w0,wood,wing){
  const full=w0===-HALF&&!wing,teal=wood===M.teal
- const S=alongMold(m,a,b),most=max(4,ceil(max(...S.map(m.wide))/1.15)),top=S.map(s=>{const L=[],d=m.wide(s),e0=m.at(s,1),e1=m.at(s,.99),h0=hypot(e0[0]-e1[0],e0[2]-e1[2]),q=line.at(s),out=[-sin(q.a),cos(q.a)],T=rows(0,1,1/most);{const x=e0[0]+(e0[0]-e1[0])/h0*.35,z=e0[2]+(e0[2]-e1[2])/h0*.35;L.push([x,.004,z,HALF+d+.35,...grain(x,z,teal)])}for(const t of T.slice().reverse()){const p=m.at(s,t);L.push([...p,HALF+t*d,...grain(p[0],p[2],teal)])}
+ const S=alongMold(m,a,b),most=max(4,ceil(max(...S.map(m.wide))/(S.some(s=>bowlAt(m,s,0))?.5:1.15))),top=S.map(s=>{const L=[],d=m.wide(s),e0=m.at(s,1),e1=m.at(s,.99),h0=hypot(e0[0]-e1[0],e0[2]-e1[2]),q=line.at(s),out=[-sin(q.a),cos(q.a)],T=rows(0,1,1/most);{const x=e0[0]+(e0[0]-e1[0])/h0*.35,z=e0[2]+(e0[2]-e1[2])/h0*.35;L.push([x,.004,z,HALF+d+.35,...grain(x,z,teal)])}for(const t of T.slice().reverse()){const p=m.at(s,t);L.push([...p,HALF+t*d,...grain(p[0],p[2],teal)])}
    if(w0<HALF)for(const w of rows(w0,HALF,.7).reverse().slice(1)){const p=ramp.at(s,w);L.push([...p,w,...grain(p[0],p[2],teal)])}
    if(full){const e=ramp.at(s,-HALF);let arc=0,was=[0,0];for(const [o,y] of RIMP){arc+=hypot(o-was[0],y-was[1]);was=[o,y];L.push([e[0]+out[0]*o,e[1]+y,e[2]+out[1]*o,-HALF-o,...grain(e[0]+out[0]*arc,e[2]+out[1]*arc,teal)])}}
    return L}),n=top[0].length,P=[],U=[],I=[]
