@@ -16,8 +16,9 @@ export function pendants({x0,x1,z0,z1}){
  return Array.from({length:n},(_,i)=>[(x0+x1)/2,z0+(i+.5)*(z1-z0)/n,27])
 }
 // counter: {x0,x1,z0,z1} of the worktop the course is on. Returns update(time).
+// `run`: points of the cardboard run over the toaster along the north wall, [x, height, true where it needs no leg].
 // `east`: how far the furniture reaches on that side. `lamps`: more of them, over a table.
-export function kitchenRoom(scene,counter,{margin=82,east=counter.x1,lamps:more=[]}={}){
+export function kitchenRoom(scene,counter,{margin=82,east=counter.x1,lamps:more=[],run=null}={}){
  const x0=counter.x0-margin,x1=east+margin,z0=counter.z0-margin,z1=counter.z1+margin,mx=(x0+x1)/2,mz=(z0+z1)/2
  let clock=new T.Vector3()
  const kit=roomKit({x0,x1,z0,z1,FLOOR,TOP}),{rand,pick,lamps,panes,put,box,rod,turned,lamp,spot,side,middle,finish,cup,bowl,plates,jar,books,plant,frame,plain,tiles,windowAt,track}=kit
@@ -126,9 +127,10 @@ export function kitchenRoom(scene,counter,{margin=82,east=counter.x1,lamps:more=
    box(0xc99555,CARD,fridge-7,52.1,11,16,8,13,.3,0,.2);box(tape,PLAIN,fridge-7,56.2,11,2.6,.3,13.2,0,0,.2);plant(fridge+11,48.1,12,1.1,{spread:1.6})
    // On the tops: jars, boards, bottles.
    for(let i=0;i<4;i++)jar(cook-38-i*6,0,8,pick([0xb5542a,0xd9a441,0xe5d3ab,0x7f9a4a]),10-i*1.6,honey);for(const [i,k] of [16,13].entries())box([honey,walnut][i],UPRIGHT,cook-72-i*5,k/2+.2,3+i*1.8,14-i*2,k,1.3,.6,-.14)
-   for(const [i,c] of [0x3d6b35,0x8a3a1c,0xd9a441].entries())turned(c,METAL,[[0,0],[1.8,0],[1.9,.4],[1.9,7],[.7,10],[.7,12.6],[0,12.6]],cook+32+i*5,0,6+i%2*2,14)
-   box(cream,METAL,cook+66,6,10.5,17,11.5,13,2);box(iron,PLAIN,cook+66,11.7,6.5,12,.4,2);box(iron,PLAIN,cook+66,11.7,9.5,12,.4,2)
-   track([[cook+24,1.1],[cook+44,1.2],[cook+56,12.8,true],[cook+76,12.8],[cook+92,1.1]],16,8)
+   for(const [i,c] of [0x3d6b35,0x8a3a1c,0xd9a441].entries())turned(c,METAL,[[0,0],[1.8,0],[1.9,.4],[1.9,7],[.7,10],[.7,12.6],[0,12.6]],(run?run[0][0]-mx-8:cook+32)+i*5,0,6+i%2*2,14)
+   const way=run?run.map(([x,...p])=>[x-mx,...p]):[[cook+24,1.1],[cook+44,1.2],[cook+56,12.8,true],[cook+76,12.8],[cook+92,1.1]],bread=(way[2][0]+way[3][0])/2
+   box(cream,METAL,bread,6,10.5,17,11.5,13,2);box(iron,PLAIN,bread,11.7,6.5,12,.4,2);box(iron,PLAIN,bread,11.7,9.5,12,.4,2)
+   track(way,16,8)
  })
 
  // ---- East: a tall dresser, a door and a wall of pictures ---------------------------------

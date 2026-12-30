@@ -89,7 +89,7 @@ export const tours=[
  circuit('play-tour','Board Game Boulevard',boardPath,boardLength,boardHalf+.8,40,boardStart,2),
  harvest(),
  // The mega ramp: once from the tower to the dinner table instead of round and round.
- ...bigDipper?[{...bigDipper,gates:bigDipper.gates.map(g=>({...g,over:20})),version:fingerprint(bigDipper.path??bigDipper.gates)}]:[]
+ ...bigDipper?[{...bigDipper,gates:bigDipper.gates.map(g=>({...g,over:20})),version:fingerprint(bigDipper.gates)}]:[]
 ]
 // Everything a driver can start. Circuits are laps, but one with `once` ends at its last gate. Offroad trials run once from
 // the first gate to the last, from checkpoint to checkpoint, for anything with

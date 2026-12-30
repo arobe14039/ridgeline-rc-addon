@@ -309,6 +309,10 @@ function life(made,take,material,group){
          M.multiply(R.makeRotationZ(-.1*joy[i])).multiply(Y.makeRotationX(.035*sin(time*1.3+phase)+.13*joy[i]*sin(beat)))
        }else if(l.move==='ride'){
          const a=phase-time*l.rate;P.add(new T.Vector3(0,sin(a)*l.radius,cos(a)*l.radius).applyMatrix4(M));M.multiply(R.makeRotationX(.05*sin(time*1.1+phase*3)))
+       }else if(l.move==='orbit'){
+         // A paper dart flies level circles and leans into the turn.
+         const a=phase+time*l.rate,way=l.rate<0?1:-1;P.x+=cos(a)*l.radius;P.y+=.9*sin(time*.7+phase*2);P.z+=sin(a)*l.radius
+         M.makeRotationY(-a+way*Math.PI/2).multiply(R.makeRotationX(-way*(.38+.08*sin(time*1.9+phase))))
        }else M.multiply(R.makeRotationX(phase+time*l.rate))
        M.scale(new T.Vector3(l.scale,l.scale,l.scale)).setPosition(P);mesh.setMatrixAt(i,M)
      })
