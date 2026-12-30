@@ -66,7 +66,7 @@ export const clutter=[
  ['greencloth',44.6,60.6,1.4],['butterdish',37.6,58.8,.3],['meat',31.6,57.4,1],['mousepink',44.6,46.6,.7],
  // Along the front and side edges.
  ['bluecloth',-21,94.6,1.45],['sauce',-25.2,96.2,.3],['soup',10.2,95.4,1],['soup',11.8,96.2,2],['tuna',10.6,93.6,0],['cocoa',27.4,95.2,.2],['gelatin',31,95.6,.4],['redcloth',39.2,94.6,1.3],['pomegranate',45,94.2,0],['avocado',34.4,95,2],
- ['bunny',-37.4,95.6,.6],['triceratops',-44.5,95,.5],['kiwi',-58,58,1],['sponge',-58,47,.1],['cocoamix',-58,36.4,1.5],['dipper',-57.6,27,.4,0,1],
+ ['bunny',-37.4,95.6,.6],['triceratops',-44.5,95,.5],['kiwi',-58,58,1],['sponge',-58,47,.1],['cocoamix',-58,36.4,1.5],['dipper',-57.53,26.93,.4,0,1],
  // Tea on the checked tablecloth. It lies in folds, so everything there is
  // lifted onto the highest one under it.
  ...picnic,

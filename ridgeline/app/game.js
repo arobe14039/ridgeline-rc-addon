@@ -2570,7 +2570,8 @@ function frame(now){
  if(!winged()&&selection!==HELI)tiltCamera(.05)
  keepCameraInside(dt)
  if(course!==2){
-   cam.position.y=chase.above(cam.position.x,cam.position.y,cam.position.z,dt,terrainHeight)
+   // Beside the counter the mega ramp crosses over itself: only the lane below the camera lifts it.
+   cam.position.y=chase.above(cam.position.x,cam.position.y,cam.position.z,dt,course===1&&offTable(x,z)?(X,Z)=>terrainHeight(X,Z,max(level,cam.position.y),.6):terrainHeight)
  }
  const lead=close?0:2-3.2*reverse
  const into=t+chase.lean

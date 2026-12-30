@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.273.1
+
+**The Big Dipper: a calmer camera and clear ways on and off**
+
+- The camera no longer jumps up where the track passes under the way up to the start.
+- Seven loose things on the counter and the dinner table have moved out of the way of the ramp.
+
 ## 1.273.0
 
 **The Big Dipper: a mega ramp all the way round the Kitchen**
