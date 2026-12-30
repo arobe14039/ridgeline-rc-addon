@@ -2,9 +2,9 @@
 
 ## 1.273.1
 
-**The Big Dipper: a calmer camera and clear ways on and off**
+**The Big Dipper: a better camera on the drops and clear ways on and off**
 
-- The camera no longer jumps up where the track passes under the way up to the start.
+- On the steep drops the camera stays above the track behind you.
 - Seven loose things on the counter and the dinner table have moved out of the way of the ramp.
 
 ## 1.273.0
