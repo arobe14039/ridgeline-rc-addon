@@ -1,12 +1,22 @@
 # Changelog
 
-## 1.274.5
+## 1.274.6
 
 **Split screen: menus that fit, and Auto graphics that helps when it runs slowly**
 
 - When several views run slowly, Auto graphics now lowers the level for all of them. Your own level comes back when the split ends.
 - With three or four players, each view leaves out a little of what is far away, and players three and four use smaller pictures.
 - Player one's bar at the foot of the menu names all buttons again. The race lobby's buttons and the picture of your vehicle fit in a quarter.
+
+## 1.274.5
+
+**The Big Dipper: jump lines, a bowl and two new worktops**
+
+- Jumps and a bowl are molded into the wide wood beside the track. Try them on the way down.
+- The wood now also rolls on to the worktops along the windows and the stove, and you can drive on them. A cardboard run leads up and over the toaster.
+- Softer landings after the second big gap and after the leap.
+- Paper darts circle over the track, more flags and a crowd at the finish.
+- The track changed, so best times on The Big Dipper start anew.
 
 ## 1.274.4
 

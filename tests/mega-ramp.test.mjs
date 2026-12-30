@@ -6,7 +6,7 @@ import {tune,roamTune} from '../ridgeline/app/tuning.js'
 import {Crawler,STEP} from '../ridgeline/app/physics.js'
 import {Vector3 as V} from '../ridgeline/app/node_modules/three/build/three.module.js'
 import {surface,paperHeight,terrainPatches,offKitchen,offTable} from '../ridgeline/app/tabletop.js'
-import {locate,point,line,HALF,LENGTH,TOP,UP,upPoint,upLength,molds} from '../ridgeline/app/ramplayout.js'
+import {locate,point,line,HALF,LENGTH,TOP,UP,upPoint,upLength,molds,wings} from '../ridgeline/app/ramplayout.js'
 import {ROOM_FLOOR,holdOnRamp,onRamp,bigDipper,guards} from '../ridgeline/app/megaramp.js'
 import {outline} from '../ridgeline/app/props.js'
 const {sin,cos,atan2,hypot,max,min,asin,abs,sign}=Math,clamp=(x,a,b)=>max(a,min(b,x)),ground=surface(paperHeight,terrainPatches(),true)
@@ -72,6 +72,27 @@ test('every land vehicle drives from the counter to the lane and back over it',(
  }
  console.log(tried,'drives');assert.ok(tried>40)
 })
+test('every land vehicle drives from the lane to the worktops along the walls and back',()=>{
+ for(const g of wings)land.forEach((v,i)=>{for(const down of [true,false]){
+   const s=g.a+2+i*7%(g.b-g.a-3),e=g.at(s,0),[x,,z]=g.at(s,1),L=hypot(x-e[0],z-e[2]),d=[(x-e[0])/L,(z-e[2])/L],at=u=>[e[0]+d[0]*u,e[2]+d[1]*u],a=down?L+4:-4,b=down?-3:L+4,p=at(a),n=at(b),q=new Crawler(ground,roamTune(tune(v,[])))
+   q.reset(p[0],p[1],atan2(p[0]-n[0],p[1]-n[1]));let done=false,u
+   for(let t=0;t<20&&!done;t+=STEP){u=(q.p.x-e[0])*d[0]+(q.p.z-e[2])*d[1];done=down?u<b+1:u>b-1;const m=at(u+(b>a?5:-5));let w=atan2(q.p.x-m[0],q.p.z-m[1])-q.yaw;w=atan2(sin(w),cos(w));q.step(hypot(q.v.x,q.v.z)>11?0:1,clamp(w*2.6,-1,1),false,false,undefined,0,0);holdOnRamp(q,outline(q.model));assert.ok(!offKitchen(q.p.x,q.p.z,q.p.y,.55),v.id+' off at '+u)}
+   assert.ok(done,[g.id,v.id,s.toFixed(0),down?'to the lane':'to the wall',u.toFixed(1)].join())
+ }})
+})
+test('the cardboard run over the toaster can be driven, and the walls hold',()=>{
+ const id=n=>land.find(v=>v.id===n)
+ for(const v of [id('whirligust-88'),id('thistlejack'),id('tall-order')]){
+   const q=new Crawler(ground,roamTune(tune(v,[])));q.reset(80,-181,-Math.PI/2);let top=-9
+   for(let t=0;t<30&&q.p.x<188;t+=STEP){let e=atan2(q.p.x-q.p.x-6,q.p.z+181)-q.yaw;e=atan2(sin(e),cos(e));q.step(hypot(q.v.x,q.v.z)>9?0:1,clamp(e*2.6,-1,1),false,false,undefined,0,0);holdOnRamp(q,outline(q.model));top=max(top,q.p.y)}
+   assert.ok(q.p.x>=188&&top>13,v.id+' '+[q.p.x,q.p.y,q.p.z,top].map(n=>n.toFixed(1)))
+   // Straight on into the window, the fridge and the stove.
+   for(const [x,z,a,ok] of [[-128,60,Math.PI/2,p=>p.x>-141.5],[190,-184,-Math.PI/2,p=>p.x<198],[-20,-183,-Math.PI/2,p=>p.x< -8],[-128,60,Math.PI/2,p=>p.x>-141.5]]){
+     const c=new Crawler(ground,roamTune(tune(v,[])));c.reset(x,z,a);for(let t=0;t<3;t+=STEP){c.step(1,0,false,false,undefined,0,0);holdOnRamp(c,outline(c.model))}
+     assert.ok(ok(c.p),v.id+' went through at '+[x,z,c.p.x,c.p.y,c.p.z].map(n=>n.toFixed(1)))
+   }
+ }
+})
 test('a wide landing beside the lane is still on the course, a real fall is not',()=>{
  for(let s=5;s<LENGTH;s+=5)for(const w of [-12,12]){
    // Beside the lane at its own height and above it: time to come back.
@@ -82,4 +103,4 @@ test('a wide landing beside the lane is still on the course, a real fall is not'
  // On the floor of the room it is over, wherever that is.
  for(let x=-120;x<=230;x+=5)for(let z=-160;z<=160;z+=5)if(offTable(x,z,.55))assert.ok(offKitchen(x,z,ROOM_FLOOR+1,.55),'floor '+[x,z])
 })
-test('beside the counter and the ramp is off the map',()=>{assert.ok(offTable(-75,60)&&!offKitchen(-75,60,0)&&offKitchen(100,100,0)&&!onRamp(100,100,0)&&offKitchen(-130,60,0));assert.ok(guards.length>100)})
+test('beside the counter and the ramp is off the map',()=>{assert.ok(offTable(-75,60)&&!offKitchen(-75,60,0)&&!offKitchen(100,100,0)&&offKitchen(100,100,-5)&&!onRamp(100,100,0)&&!offKitchen(-130,60,0)&&offKitchen(-130,60,-20));assert.ok(guards.length>100)})
