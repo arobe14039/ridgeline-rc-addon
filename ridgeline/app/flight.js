@@ -17,7 +17,10 @@ export function fly(s,dt,gas,turn,lift,strafe,loaded){
  p.addScaledVector(v,dt);keepUnder(s,s.height,lid,HEAD)
  const floor=s.height(p.x,p.z,p.y)+.85
  if(p.y<floor){p.y=floor;v.y=max(0,v.y)}
- if(p.y>floor+24){p.y=floor+24;v.y=min(0,v.y)}
+ // Never more than 24 above what is below. Past an edge it comes down in its own time, and a floor far down does
+ // not count.
+ const most=max(0,floor)+24
+ if(p.y>most){p.y=max(most,p.y-12*dt);v.y=min(0,v.y)}
  s.q.slerp(target.setFromEuler(angles.set(-gas*.23,a,-strafe*.28+turn*gas*.15)),k)
  s.throttle=min(1,.38+.32*Math.abs(lift)+.25*Math.abs(gas)+(loaded?.18:0))
 }

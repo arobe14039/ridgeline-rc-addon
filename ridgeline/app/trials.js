@@ -11,6 +11,7 @@ import {scramble,scrambleLength,laneHalf} from './yard.js'
 import {loop as garageLoop,loopLength as garageLength,HALF as GARAGE} from './bay.js'
 import {stages} from './stages.js'
 import {rings,pass} from './rings.js'
+import {bigDipper} from './megaramp.js'
 const {abs,hypot,floor,round,max,min,sqrt}=Math
 // Raise this when a handling change makes older laps unfair to chase.
 const RULES=3
@@ -21,7 +22,8 @@ const FIELDS=12
 export const FAULT=5
 
 // A gate is a line across the lane. The height window keeps stacked decks
-// apart but still counts a car that crosses in the air.
+// apart but still counts a car that crosses in the air. `over` is for a gate with
+// nothing above it that cars fly over in a high arc.
 // Laps set on an older layout do not match and are ignored.
 function fingerprint(points){
  let hash=RULES
@@ -89,10 +91,11 @@ export const tours=[
 ]
 // Everything a driver can start. Circuits are laps. Offroad trials run once from
 // the first gate to the last, from checkpoint to checkpoint, for anything with
-// ground clearance. Ring courses run once, for the plane.
-export const events=[...circuits.filter(Boolean),...tours,...stages.map(({pieces,props,...s})=>({...s,offroad:true,version:fingerprint(s.path)})),...rings]
+// ground clearance. An `open` one, the mega ramp, is for everything with wheels, in
+// its free roam gears. Ring courses run once, for the plane.
+export const events=[...circuits.filter(Boolean),...tours,...stages.map(({pieces,props,...s})=>({...s,offroad:true,version:fingerprint(s.path)})),...bigDipper?[{...bigDipper,gates:bigDipper.gates.map(g=>({...g,over:20})),version:fingerprint(bigDipper.path)}]:[],...rings]
 const find=id=>events.find(e=>e.id===id)
-export const eligible=(event,body)=>event.ring?body==='plane':body!=='heli'&&body!=='plane'&&!(event.offroad&&['racer','crumpet','whirligust','buggy','sprint','formula'].includes(body))
+export const eligible=(event,body)=>event.ring?body==='plane':body!=='heli'&&body!=='plane'&&!(event.offroad&&!event.open&&['racer','crumpet','whirligust','buggy','sprint','formula'].includes(body))
 const single=event=>!!(event.offroad||event.ring)
 // What a finished trial earns. Platinum takes a run without a fault.
 export function medalOf({medals},{time,faults=0}){
@@ -126,7 +129,7 @@ export function crossing(gate,a,b){
  if(abs((z-gate.z)*gate.dx-(x-gate.x)*gate.dz)>gate.half)return -1
  if(gate.y!==undefined){
    const y=a.y+(b.y-a.y)*t-gate.y
-   if(y< -2||y>5)return -1
+   if(y< -2||y>(gate.over??5))return -1
  }
  return t
 }
@@ -139,12 +142,15 @@ export const posts=({x,z,dx,dz,half})=>[-1,1].map(s=>[x-dz*half*s,z+dx*half*s])
 // clock again. `y` is where the driver crossed it: a lane may run under another.
 const BACK=.8
 export function restart(event,i,y){
+ // The mega ramp says itself where there is room for a run-up.
+ if(event.spots?.[i])return event.spots[i]
  const [from,ahead]=event.offroad?[i,i?-BACK:0]:event.restarts?.[i]??[i,i?-1.5:1.5],g=event.gates[from]
  return {x:g.x+g.dx*ahead,z:g.z+g.dz*ahead,y:g.y??y,a:Math.atan2(-g.dx,-g.dz)}
 }
 // Watches a driver between two checkpoints of an offroad trial. A fault is
 // lying on the roof or a side, dropping off the course, or wandering away.
-const LOW=1.3,AWAY=2.6
+// Beside the mega ramp there is no table to wander off to, so it comes a little sooner.
+const LOW=1.3,AWAY=2.6,EDGE=2.2
 export class Watch{
  constructor(event){this.event=event;this.from(0)}
  // Start again at gate i.
@@ -166,7 +172,7 @@ export class Watch{
    for(let i=max(0,at-3);i<=min(path.length-1,at+3);i++)low=min(low,path[i].y)
    this.lost=p.y<low-.1&&best>path[at].half?this.lost+dt:0
    if(p.y<low-LOW+(car.model.radius??.4)||this.lost>1.5)return 'fell'
-   return best>path[at].half+AWAY?'left':null
+   return best>path[at].half+(this.event.open?EDGE:AWAY)?'left':null
  }
 }
 // Runs on physics steps, so slow frames never cost or gain time.
@@ -256,8 +262,10 @@ const far=scale.map((s,i)=>i===2?160:s)
 const wide=scale.map((s,i)=>i===0||i===2?80:s)
 // The games room reaches further still.
 const widest=scale.map((s,i)=>i===0||i===2?72:s)
+// The mega ramp starts 48 up and reaches 221 to the side.
+const high=wide.map((s,i)=>i===1?400:s)
 const reaches=({path=[]})=>path.some(p=>abs(p.x)>155||abs(p.z)>155)
-export const scaleOf=event=>event.ring?tall:event.id===0?far:(event.wide??=reaches(event))?(event.widest??=event.path.some(p=>max(abs(p.x),abs(p.z))>400))?widest:wide:scale
+export const scaleOf=event=>event.ring?tall:event.tall?high:event.id===0?far:(event.wide??=reaches(event))?(event.widest??=event.path.some(p=>max(abs(p.x),abs(p.z))>400))?widest:wide:scale
 export function pack(rows,scales=scale){
  const data=new DataView(new ArrayBuffer(rows.length*FIELDS*2))
  rows.forEach((row,i)=>row.forEach((v,j)=>

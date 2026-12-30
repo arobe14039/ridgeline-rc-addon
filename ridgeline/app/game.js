@@ -19,7 +19,7 @@ import {diagnostics,routes as benchmarks} from './metrics.js'
 import {driver as testDriver} from './benchmark.js'
 import {guest,seatNumber,prefix as storage,view as ownView,localPlayers,keyName,shortcut} from './split.js'
 import {createRescue} from './rescue.js'
-import {solids,solidField,border,insideWalls,edges as borders} from './props.js'
+import {outline,solids,solidField,border,insideWalls,edges as borders} from './props.js'
 import {createDebris,lens} from './debris.js'
 import {diffNames} from './drivetrain.js'
 import {createSound} from './audio.js'
@@ -35,7 +35,8 @@ import {items} from './shared.js'
 import {hall,doorway} from './gamesroom.js'
 import {playPlaces,playRegion,offRoom,playMiddle,playReach,guard,pilot,roomWidth,roomDepth,marks,dropStart,chartColor,loop,lane,playSlabs} from './playroom.js'
 import {createStunts} from './stunts.js'
-import {tablePlaces,tableCenter,tableDepth,cupStart,cupStarts,offTable,bumpProps,tableRegion,raceLine,kitchenSlabs} from './tabletop.js'
+import {holdOnRamp} from './megaramp.js'
+import {tablePlaces,tableCenter,tableDepth,cupStart,cupStarts,offTable,offKitchen,bumpProps,tableRegion,raceLine,kitchenSlabs} from './tabletop.js'
 import {offroadChart,south as worktopEnd} from './offroad.js'
 import {table as dinnerTable,tableChart,tourStarts} from './pizzeria.js'
 import {createGarage} from './garage.js'
@@ -81,6 +82,7 @@ import {createApplause} from './applause.js'
 import {createTreasure} from './treasurescape.js'
 import {summitBells} from './bellscape.js'
 import {byCourse} from './stages.js'
+import {bigDipper,rampTop,ROOM_FLOOR} from './megaramp.js'
 import {dressTrials} from './stagescape.js'
 import {createTouchWheel,createPedals} from './touch.js'
 import {createMenu,createSteps,mark,button,choice,columns,section,setChoice,turning} from './menu.js'
@@ -494,6 +496,8 @@ function loadCourse(index){
  mapX=[(basin.x1-rockExtent)/2,(dinnerTable.x1-60)/2,playMiddle,(bay.x1-64)/2,(plot.x1-fence)/2][index]??raceCourses[index].layout.chart.x??0
  mapZ=index>4?raceCourses[index].layout.chart.z:index===1?tableCenter:index===3?(testHall.z1-64)/2:index?0:(south-rockExtent)/2
  extent=[(basin.x1+rockExtent)/2,max(tableDepth,dinnerTable.x1+60)/2+4,playReach+3,(bay.x1+66)/2,(plot.x1+fence)/2+4][course]??raceCourses[course].layout.chart.extent
+ // The mega ramp goes all the way round the counter and the dinner table.
+ if(index===1&&bigDipper){mapX=60;mapZ=.5;extent=166}
  unit=extent/360
  document.title='Ridgeline RC • '+courses[course]
  for(const name of ['course','atlasTitle'])$(name).textContent=courses[course].toUpperCase()
@@ -606,7 +610,7 @@ const camp={x:0,z:0,a:0}
 let safe=[camp]
 function stable(){
  if(selection===HELI||winged())return false
- return (course>4?!raceCourses[course].layout.outside(x,z):course===4?!offYard(x,z,2):course===3?!offLab(x,z,4):course===2?!offRoom(x,z,2):course===1?!offTable(x,z,2):!offWorld(x,z,12))&&sim.wheels.every(w=>w.load>.06)
+ return (course>4?!raceCourses[course].layout.outside(x,z):course===4?!offYard(x,z,2):course===3?!offLab(x,z,4):course===2?!offRoom(x,z,2):course===1?!offKitchen(x,z,sim.p.y,2):!offWorld(x,z,12))&&sim.wheels.every(w=>w.load>.06)
   &&sim.omega.length()<1.1&&sim.q.x**2+sim.q.z**2<.052
 }
 function teleport(point,recovered=false){
@@ -742,7 +746,7 @@ const trials=createTrials({storage,times,dt:STEP,applause:createApplause({sound,
  pose:(rig,p,q,...rest)=>rig.fly?rig.fly(p,q,1,1/60):pose(rig,p,q,...rest),
  build:(scene,id,settings)=>makeRig(scene,tune(ghostRig(id),settings)),
  fit:(rig,id,settings)=>{if(!rig.fly){fitVehicle(rig,tune(ghostRig(id),settings));fitKit(rig)}},
- start({start:point,ring,offroad}){
+ start({start:point,ring,offroad,open}){
    if(ring)return teleport({...point,strip:true})
    if(low)shift()
    // Queue behind the line when other drivers are waiting on it.
@@ -751,7 +755,7 @@ const trials=createTrials({storage,times,dt:STEP,applause:createApplause({sound,
      const X=point.x+back*sin(point.a),Z=point.z+back*cos(point.a)
      if([...others.values()].some(o=>hypot(o.X-X,o.Z-Z)<3.4))continue
      // The level ground behind a trial is short.
-     if(offroad&&(back>4||abs(terrainHeight(X,Z,Infinity)-terrainHeight(point.x,point.z,Infinity))>.3))break
+     if(offroad&&(back>(open?8:4)||abs(terrainHeight(X,Z,Infinity)-terrainHeight(point.x,point.z,Infinity))>.3))break
      spot={...point,x:X,z:Z};break
    }
    teleport(spot);safe=[spot]
@@ -777,7 +781,7 @@ function openCourse(){
  challenge.set(events.filter(e=>e.course===course).map(event=>({...event.gates[0],title:eventName(event),
    accept:()=>startTrial(event),open:()=>eligible(event,sim.model.body)&&!sim.air,
    board:()=>times.board(event.id),
-   detail:rows=>[event.offroad&&event.grade+' offroad trial',event.offroad&&earned(event),!rows.length&&'No time set yet'].filter(Boolean).join(' · ')})))
+   detail:rows=>[event.offroad&&event.grade+(event.open?' mega ramp':' offroad trial'),event.offroad&&earned(event),!rows.length&&'No time set yet'].filter(Boolean).join(' · ')})))
  // Pins mark what this vehicle can enter. From the helicopter, all but the rings.
  pins.set(events.filter(e=>e.course===course).map(event=>{
    const {x,z,y=terrainHeight(x,z,Infinity)}=event.gates[0]
@@ -886,7 +890,7 @@ const littered=({x,z})=>rescue.near(x,z,1.15,1.85)||!!debris?.near(x,z,1.15,1.85
 function freeSpot(point,tidy=true){
  for(let row=0;row<8;row++)for(const column of [0,1,-1,2,-2,3,-3]){
    const X=point.x+column*LANE,Z=point.z+row*4
-   if(course>4?raceCourses[course].layout.outside(X,Z):course===4?offYard(X,Z,4):course===2?offRoom(X,Z,3):course===1?offTable(X,Z,2):course?offLab(X,Z,4):offWorld(X,Z,4))continue
+   if(course>4?raceCourses[course].layout.outside(X,Z):course===4?offYard(X,Z,4):course===2?offRoom(X,Z,3):course===1?offKitchen(X,Z,point.y,2):course?offLab(X,Z,4):offWorld(X,Z,4))continue
    if(![...others.values()].some(o=>abs(o.X-X)<2.6&&abs(o.Z-Z)<3.9)&&!(tidy&&littered({x:X,z:Z})))return {...point,x:X,z:Z}
  }
  return point
@@ -1401,6 +1405,7 @@ const ways={
  [CRAG]:()=>'All four wheels steer, most at full lock, so it turns on the spot at low speed. For rocks and hills, shift to 4L and keep a steady throttle.',
  [BARON]:()=>'Let the suspension work: keep the throttle on over ruts and rollers. Hold full throttle and full steering and it slides by itself. Ease off and it grips again.'
 }
+const rampTip=bigDipper?' For the mega ramp, drive up at the counter’s south-west corner, or pick The Big Dipper in this menu.':''
 function tip(){
  if(race&&!winged())return 'Hold drift while you steer, wait for the sparks to change color and let go for a boost. Press the throttle just after the 2 for a rocket start. Tap drift as you leave a jump for another boost.'
  if(winged())return 'Hold the throttle and pull back to take off. To turn, roll to one side, then pull back gently. Let go and the plane levels out. With some height, keep holding for rolls and loops. To land, line up with a runway and hold '+(activePad!==null?'LT.':document.body.classList.contains('touch')?'Slow.':guest?'Enter.':'S.')
@@ -1409,9 +1414,9 @@ function tip(){
  if(ways[selection])return ways[selection]()
  if(course===4)return sporty()?'The Backyard Scramble suits the '+(selection===ROADSTER?'Crumpet':selection===RALLY?'Gravel Hare':'Apex')+'. Ease off for the rollers and use the berms.':'Keep your momentum up in the Hog Wallow. For the hill, rocks and planks, shift to 4L. The paddling pool washes off the mud. Through the gap in the east fence lie the vegetable garden, the Harvest Run and two more trials.'
  if(course===3)return 'Pick a start for each handling test, or drive east under the camper van for the Garage Circuit and two offroad trials. South through the gateway lies the Physics Lab, with a lane for every part of the handling. Performance in Settings exports the last 90 seconds of wheel data.'
- if(sporty())return course===1?'Follow the cream arrows. Ease off over the jumps, and tap the brake as you turn in to drift.':'Hold the throttle, steer in and tap the brake to slide. Ease the steering back to straighten out.'
+ if(sporty())return course===1?'Follow the cream arrows. Ease off over the jumps, and tap the brake as you turn in to drift.'+rampTip:'Hold the throttle, steer in and tap the brake to slide. Ease the steering back to straighten out.'
  if(course===2)return 'Launch from the bed down the Mega Drop, hold the throttle through the loop and line up early for the Gap Jump.'
- return course===1?'Take 4L up the Flour Alps or over Pantry Pass. Past them lie the Spud Quarry, the sink, the hob and the Chopping Block. The Kitchen Cup circuit is south, in 4H. On the dinner table to the east waits the Pizza Run, with two more trials north of it.':'Use 4L for rock climbs and 4H for open ground. In 4H, tap the brake as you turn to drift. The rally track is south, through the pass behind Dry Lake.'
+ return course===1?'Take 4L up the Flour Alps or over Pantry Pass. Past them lie the Spud Quarry, the sink, the hob and the Chopping Block. The Kitchen Cup circuit is south, in 4H. On the dinner table to the east waits the Pizza Run, with two more trials north of it.'+rampTip:'Use 4L for rock climbs and 4H for open ground. In 4H, tap the brake as you turn to drift. The rally track is south, through the pass behind Dry Lake.'
 }
 function startPoints(){
  if(winged())return runways[course].map(r=>button(r.name,act(()=>{if(trials.active)trials.exit();teleport({...threshold(r),strip:true});challenge.renew()})))
@@ -1422,7 +1427,7 @@ function startPoints(){
    teleport(start);safe.push(start)
  })
  if(course===3)return [...stations.map(([name,x,z,,a=0])=>button(name,go(()=>freeSpot({x,z,a}),false))),...events.filter(e=>e.course===3&&!e.ring&&eligible(e,sim.model.body)).map(e=>button(e.name,go(()=>freeSpot(e.start))))]
- if(course===1&&sporty())return [...cupStarts,...tourStarts].map(([name,spot])=>button(name,go(()=>freeSpot(spot))))
+ if(course===1&&sporty())return [...cupStarts,...tourStarts,...bigDipper?[[bigDipper.name,bigDipper.start]]:[]].map(([name,spot])=>button(name,go(()=>freeSpot(spot))))
  if(!course&&selection!==2)return [button('Rally start line',go(()=>freeSpot(rallyStart))),button('Copperhead start line',go(()=>freeSpot(copperStart)))]
  if((course===4||course===1)&&selection!==2)return events.filter(e=>e.course===course&&!e.ring&&eligible(e,sim.model.body)).map(e=>button(e.name,go(()=>freeSpot(e.start))))
  if(course!==2||selection===2)return []
@@ -1504,7 +1509,7 @@ function drivePane(pane){
    const best=trials.best(event.id,sim.model.id),[top]=times.board(event.id)
    return (event.grade?event.grade+', ':'')+(best?(event.offroad?medalOf(event,best)+', ':'')+'best '+clock(best.time):trials.outdated(event.id,sim.model.id)?'new layout, no run yet':event.offroad||event.ring?'no run yet':'set a first lap')+(top?', record '+clock(top.time)+' by '+top.name:'')
  }
- if(!trials.active)for(const event of open.filter(e=>!e.offroad))lead.push(button(event.name,act(()=>startTrial(event)),{icon:'flag',lead:true,id:lead.length?undefined:'trialStart',detail:(event.ring?'Ring trial, ':'Time trial, ')+entry(event)}))
+ if(!trials.active)for(const event of open.filter(e=>!e.offroad||e.open))lead.push(button(event.name,act(()=>startTrial(event)),{icon:'flag',lead:true,id:lead.length?undefined:'trialStart',detail:(event.ring?'Ring trial, ':event.open?'Mega ramp, ':'Time trial, ')+entry(event)}))
 
  // On the left what a driver opens the menu for in a hurry, on the right things to do.
  section(now,'',[resumeButton()],'lead')
@@ -1525,7 +1530,7 @@ function drivePane(pane){
  info.id='info';info.textContent=tip()
  now.append(info)
  if(lead.length)section(things,'Race the clock',lead,'lead')
- const climbs=trials.active?[]:open.filter(e=>e.offroad)
+ const climbs=trials.active?[]:open.filter(e=>e.offroad&&!e.open)
  if(climbs.length)section(things,'Offroad trials',climbs.map(event=>button(event.name,act(()=>startTrial(event)),{icon:'peak',lead:true,detail:entry(event)})),'lead').id='climbs'
  if(climbs.length)things.append(medalCase())
  if(selection===HELI)rescue.menu(things,sim,states,course)
@@ -1745,6 +1750,8 @@ function chartTerrain(){
    return
  }
  const chartHeight=course?stages[course].height:rockHeight
+ // Beside the counter only the mega ramp is on the map.
+ const ramp=course===1&&bigDipper?new Uint8Array(cells*cells):null
 const row=new Float64Array(cells+1)
 for(let j=0;j<cells;j++){
  const v=j*unit-extent+mapZ
@@ -1788,9 +1795,16 @@ for(let j=0;j<cells;j++){
    else if(u>26&&v< -6&&h>.03)rgb=u<42?[95,160,156]:[178,81,68]
    if(rgb)for(let c=0;c<3;c++)image.data[ink+c]=(rgb[c]+value*68)*shade
  }
+ if(ramp&&h>ROOM_FLOOR&&rampTop(u,v)>-Infinity){
+   // Lighter the higher it is.
+   const k=.8+h/220
+   ramp[ink/4]=1;image.data.set([246*k,156*k,64*k,255],ink);continue
+ }
  image.data[ink+3]=(course>4?!raceCourses[course].layout.colorAt(u,v):course===4?offYard(u,v):course===2?offRoom(u,v):course===1&&offTable(u,v,0)||!course&&offWorld(u,v))?0:255
 }
 }
+// A dark line where the ramp ends.
+ramp?.forEach((on,i)=>{if(on&&!(ramp[i-3]&&ramp[i+3]&&ramp[i-3*cells]&&ramp[i+3*cells]))for(let c=0;c<3;c++)image.data[i*4+c]*=.65})
 paper.putImageData(image,0,0)
 if(!guest)window.terrainChart={course,canvas:chart}
 }
@@ -1816,7 +1830,7 @@ function drawMap(){
  const {width:screen,height:screenHeight}=ownView()
  edges??=chartEdges()
  const [left,top,right,bottom]=edges,wide=right-left,tall=bottom-top
- const fit=min((screen*.94-(upright?2.5:18)*rem)/wide,(screenHeight*.92-(upright?9.5:3)*rem)/tall),dense=min(2,devicePixelRatio)
+ const fit=min((screen*.94-(upright?2.5:18)*rem)/wide,(min(screenHeight*.92,parseFloat(getComputedStyle(atlas).maxHeight)||Infinity)-(upright?9.5:3)*rem)/tall),dense=min(2,devicePixelRatio)
  const width=Math.round(wide*fit*dense),height=Math.round(tall*fit*dense)
  if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;canvas.style.width=width/dense+'px';canvas.style.height=height/dense+'px'}
  large.setTransform(1,0,0,1,0,0);large.clearRect(0,0,width,height)
@@ -2395,7 +2409,7 @@ function frame(now){
    sim.freewheel=rescue.towed&&!gas&&!brake
 
    // Offroad trials are tuned to the trail gears, free roam has twice the speed.
-   sim.model=trials.active&&trials.event.offroad?sim.gears.trail:sim.gears.roam
+   sim.model=trials.rough?sim.gears.trail:sim.gears.roam
    sim.step(gas,steering,brake||panel.open||atlas.open,low,undefined,airPitch,airRoll)
    if(!Number.isFinite(sim.p.lengthSq()+sim.v.lengthSq()+sim.q.lengthSq()+sim.omega.lengthSq())){
      recover();break
@@ -2404,7 +2418,7 @@ function frame(now){
      const display=recorder.step(sim)
      if(display)$('labHud').textContent=display
    }
-   if(course===1)bumpProps(sim,rescue.live)
+   if(course===1){bumpProps(sim,rescue.live);struck=max(struck,holdOnRamp(sim,outline(sim.model)))}
    else if(course===2)guard(sim,STEP)
    else if(course===4)wade(sim,STEP)
    else if(course>4){const bump=raceCourses[course].layout.rails(sim,STEP);if(bump>1.5)struck=max(struck,bump)}
@@ -2442,7 +2456,7 @@ function frame(now){
    const back=trials.step(sim,rescue.attached)
    if(back){teleport(back,true);break}
    if(run&&ticks>=90*180)break
-   if(!lead&&!winged()&&(course>4?raceCourses[course].layout.outside(x,z):course===4?offYard(x,z):course===2?offRoom(x,z):course===1?offTable(x,z,.55):course?offLab(x,z):offWorld(x,z,3))){backOff();recover();break}
+   if(!lead&&!winged()&&(course>4?raceCourses[course].layout.outside(x,z):course===4?offYard(x,z):course===2?offRoom(x,z):course===1?offKitchen(x,z,sim.p.y,.55):course?offLab(x,z):offWorld(x,z,3))){backOff();recover();break}
  }
  const physicsMs=performance.now()-stepStart
  truth=stepStart-accumulator*1000
@@ -2552,7 +2566,7 @@ function frame(now){
  if(selection!==2)dist+=reverse*1.7
  // Close up there is less room to float.
  const loose=view===2?.6:1
- cam.position.set(x+dist*sin(t)+chase.drift.x*loose,y+(close?1.49:[trials.active&&trials.event.offroad?3.2:1.9,5,1.18][view]),z+dist*cos(t)+chase.drift.z*loose)
+ cam.position.set(x+dist*sin(t)+chase.drift.x*loose,y+(close?1.49:[trials.rough?3.2:1.9,5,1.18][view]),z+dist*cos(t)+chase.drift.z*loose)
  if(!winged()&&selection!==HELI)tiltCamera(.05)
  keepCameraInside(dt)
  if(course!==2){
@@ -2589,7 +2603,7 @@ function frame(now){
    const pivot=stuntSpot.set(x,sim.p.y+.46,z),length=pivot.distanceTo(cam.position)
    if(hypot(x-filmed.x,z-filmed.z)>3)crane.reset()
    filmed.copy(sim.p)
-   const kept=crane.place(pivot,cam.position,sim.v,dt,hidden,!(trials.active&&trials.event.offroad))*length
+   const kept=crane.place(pivot,cam.position,sim.v,dt,hidden,!trials.rough)*length
    // Aim closer to the vehicle from high above or close by.
    lookTarget.lerp(pivot,max(0,1-kept/3,min(.75,abs(crane.up)*.9)))
  }else crane.reset()

@@ -35,6 +35,7 @@ function drive(sim,seconds,{world,field,gas=1,each}={}){
 }
 
 test('fixed posts leave every racing line, trial, runway and start clear',()=>{
+ // The mega ramp has its own timbers below it: mega-ramp-trial.test.mjs drives the whole lap among them.
  // Arches stand over the road, the feet of the start arch close beside it.
  for(const o of posts[1])if(o.y0<2.3)assert.ok(cupPath.every(p=>hypot(p.x-o.x,p.z-o.z)>(hypot(o.x+9,o.z-44)<6?3.6:4.9)+o.r),`Kitchen Cup ${o.x},${o.z}`)
  for(const o of posts[2])for(const s of segments){
@@ -56,7 +57,7 @@ test('fixed posts leave every racing line, trial, runway and start clear',()=>{
        const u=o.x-r.x,v=o.z-r.z
        assert.ok(abs(u*cos(r.a)-v*sin(r.a))>RUNWAY.width/2+o.r||abs(u*sin(r.a)+v*cos(r.a))>RUNWAY.length/2)
      }
-     if(!legs[course].has(o.x+','+o.z))for(const e of trials)if(e.course===course)for(const p of e.path)if(o.y1>p.y+.35&&o.y0<p.y+1.5)assert.ok(hypot(p.x-o.x,p.z-o.z)>p.half+o.r-.1,`${e.id} ${o.x},${o.z}`)
+     if(!legs[course].has(o.x+','+o.z))for(const e of trials)if(e.course===course&&!e.open)for(const p of e.path)if(o.y1>p.y+.35&&o.y0<p.y+1.5)assert.ok(hypot(p.x-o.x,p.z-o.z)>p.half+o.r-.1,`${e.id} ${o.x},${o.z}`)
      const spots=[places.map(p=>p.slice(1,3)),[...tablePlaces.map(p=>p.slice(1,3)),...cupStarts.map(s=>[s[1].x,s[1].z])],playPlaces.map(p=>p.slice(1,3)),[],yardPlaces.map(p=>p.slice(1,3))][course]
      for(const [x,z] of [[0,0],...spots])if(o.y0<1)assert.ok(hypot(o.x-x,o.z-z)>1.9+o.r,`start ${x},${z}`)
    }

@@ -48,8 +48,8 @@ window.shoot=()=>{window.draw=true;frame(last+20);window.draw=false;return gl.do
  try{
  const page=await open({viewport:{width:1280,height:720}})
  const course=async i=>{await page.evaluate(i=>requestCourse(i),i);await page.waitForFunction(i=>tick(1)===i,i);await page.evaluate(()=>tick(30))}
- // A truck can enter offroad trials and circuits, a road car circuits only, the
- // plane its rings. The helicopter sees everything on the ground.
+ // A truck can enter offroad trials and circuits, a road car circuits and the mega
+ // ramp, the plane its rings. The helicopter sees everything on the ground.
  for(const [vehicle,index] of [['truck',13],['road car',3],['plane',5]]){
    await page.evaluate(i=>pick(i),index)
    assert.deepEqual(await around(page,0,0),await page.evaluate(()=>usable()),vehicle)

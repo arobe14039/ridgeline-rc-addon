@@ -34,7 +34,7 @@ test('the Gravel Hare keeps its network index and real proportions',()=>{
  assert.equal(vehicles.indexOf(whirligust),7)
  assert.ok(Math.abs(whirligust.wheelbase/rallyInch-104.3)<.01)
  assert.ok(Math.abs(whirligust.halfLength*2/rallyInch-184)<1)
- for(const e of events)assert.equal(eligible(e,'whirligust'),!e.offroad&&!e.ring)
+ for(const e of events)assert.equal(eligible(e,'whirligust'),(!e.offroad||!!e.open)&&!e.ring)
 })
 test('the Gravel Hare takes the rally bends faster than the Apex and stays on the road',()=>{
  // The quickest cornering pace each car can hold for a lap without running wide.
