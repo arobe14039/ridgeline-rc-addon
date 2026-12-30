@@ -90,6 +90,8 @@ export function localPlayers(resize,{canJoin,open,space=()=>true,key,release,fly
    cover.textContent='P'+seat+'  /  Loading vehicle…'
    frame.onload=()=>{cover.remove();frame.contentDocument?.body?.classList.toggle('quad',mates.length>1)}
    const ask={room:params.get('room')??'public'}
+   // A room that everybody lost at once is opened again by whoever is back first.
+   if(params.get('mode'))ask.mode=params.get('mode')
    if(['split','split4'].includes(params.get('benchmark')))ask.benchmark=params.get('benchmark')
    frame.src=location.pathname+'?'+new URLSearchParams(ask)
    mates.push({seat,frame,cover,pad:index,gone:false,typed:-Infinity})

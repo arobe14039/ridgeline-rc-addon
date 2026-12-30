@@ -278,6 +278,7 @@ hub.on('connection',(s,r)=>{
  s.full=true
  s.on('pong',()=>{s.quiet=0})
  s.page=page
+ s.party=params.get('party')?.slice(0,64)||null
  s.id=++id
  callName(s,params.get('driver')||'Driver '+s.id)
  room.drivers.add(s)

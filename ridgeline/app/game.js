@@ -1179,12 +1179,16 @@ const lastCourse=()=>revision>=0&&!race&&course<=4?'&on='+course:''
 window.carryOn=()=>location.pathname+location.search+(home.active?'':lastCourse())
 // This page, for as long as it is open.
 const page=roomCode()
+// The players on one screen share the first one's.
+const party=guest?parent.roomParty:window.roomParty=page
+// A split view that closes has left on purpose, so nobody waits for it.
+if(guest)addEventListener('pagehide',()=>socket?.close(4001))
 let heard=0,quiet=0,tries=0
 function connect(){
  if(revision>=0)query=query.replace(/&on=\d/g,'')+lastCourse()
  // Only for this visit: it does not belong in a link for others.
  else if(params.has('on'))moved(location.pathname+location.search.replace(/&on=\d/g,''))
- socket=new WebSocket(location.origin.replace('http','ws')+'/play'+(query||'?')+'&seat='+seat+'&page='+page+'&driver='+encodeURIComponent(driver.name))
+ socket=new WebSocket(location.origin.replace('http','ws')+'/play'+(query||'?')+'&seat='+seat+'&page='+page+'&party='+party+'&driver='+encodeURIComponent(driver.name))
  socket.onopen=()=>{
    toldTrial=null
    tries=0
@@ -1964,7 +1968,7 @@ racing=createRacing({guest,builder,account,model:index=>builds[index],send:packe
    // A throttle held for the start stays down.
    if(phase!=='count'&&phase!=='race')keys={}
    if(['load','count','race'].includes(phase))account.hush()
-   else if(['results','final'].includes(phase)&&racing.driver(id)?.racing){
+   else if(!guest&&['results','final'].includes(phase)&&racing.driver(id)?.racing){
      let done=0
      try{done=(+localStorage.getItem('racesDone')||0)+1;localStorage.setItem('racesDone',done)}catch{}
      if(done>2)setTimeout(()=>{if(racing.staged)account.invite('races')},2500)
@@ -2069,7 +2073,7 @@ function front(){
  return typing.on?[typing.root,{back:'Cancel',extra:[[['lb','rb'],'Move cursor']]}]:legal.on?[legal.root,{only:[[['up','down'],'Scroll'],[['lt','rt'],'Page'],['b','Close']],keys:[[['↑','↓'],'Scroll'],['Esc','Close']]}]:driver.open?[$('driver'),{back:$('driverCancel').hidden?'':'Cancel'}]:account.open?[$('account'),{}]
   :$('performancePanel').open?[$('performancePanel'),{back:$('perfClose').hidden?'':'Back'}]:atlas.open?[atlas,{back:'Close map'}]
   :panel.open?[panel,{back:panel.matches('.solo,.compact')?'Back':'Close menu',tabs:panel.matches('.solo,.compact')?'':'Switch tab',jumps:menu.jumps}]
-  :home.active?[home.deep?$('hpanel'):$('home'),{back:home.deep?'Back':''}]:builder.on?[$('builder'),builderLegend()]:racing.staged?[$('raceStage'),{back:guest?'':'Leave',tabs:racing.panels?'Next panel':''}]:null
+  :home.active?[home.deep?$('hpanel'):$('home'),{back:home.deep?'Back':''}]:builder.on?[$('builder'),builderLegend()]:racing.staged?[$('raceStage'),{back:'Leave',tabs:racing.panels?'Next panel':''}]:null
 }
 // The reels have their own way of moving.
 function builderLegend(){
