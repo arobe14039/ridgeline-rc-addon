@@ -223,9 +223,10 @@ function collect(tops){
  try{made=build(shapes,scene,{material:m=>m.name})}finally{T.BufferGeometry.prototype.setAttribute=own}
  const shapesOf=g=>Array.from(g.attributes.color.array,i=>list[i])
  // The worktop that rolls down, the table that rises, and the stripes painted on them: a hair too low, and one is under the other.
- for(const {name,mesh} of made.parts)if(mesh.material.userData.real||/_stripes|^home_line/.test(name))for(const s of shapesOf(mesh.geometry)){
+ for(const {name,mesh} of made.parts)if(mesh.material.userData.real||/_paint$/.test(name))for(const s of shapesOf(mesh.geometry)){
    s.fine=name.startsWith('home')?.003:.006
    if(name.includes('_stripes'))for(let i=1;i<s.P.length;i+=3)s.P[i]+=.03
+   else if(/_paint$/.test(name))for(let i=1;i<s.P.length;i+=3)s.P[i]+=.012
  }
  for(const s of list)read(s)
  for(const s of list)finish(s)
@@ -329,7 +330,9 @@ export function drawMegaRamp({scene,wood,paint,worktop,tabletop}){
  const ply=paint(lean?256:512,lean?512:1024,plywood);ply.repeat.set(UV,UV);ply.updateMatrix()
  const oak=wood,material=skin(ply,oak),group=new T.Group()
  group.name='mega ramp';group.userData.megaRamp=true;group.userData.loose=true
- const solid=[],others=new Map()
+ // Paint lies a hair above the wood. From far away that is less than the depth buffer can tell apart, so it goes first.
+ const first=m=>Object.assign(m,{polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8}),coat=first(skin(ply,oak))
+ const solid=[],painted=[],others=new Map()
  const take=mesh=>{
    const look=mesh.material.userData.look,found=[]
    for(const s of shapesOf(mesh.geometry)){
@@ -345,12 +348,14 @@ export function drawMegaRamp({scene,wood,paint,worktop,tabletop}){
  }
  const moves=life(made,take,material,group)
  const still=group.children.length
- for(const {mesh,class:kind} of made.parts){
+ for(const {name,mesh,class:kind} of made.parts){
    if(kind==='moving')continue
    const found=take(mesh),m=mesh.material
-   if(m.userData.look===undefined)others.get(m)?.push(...found)??others.set(m,found);else solid.push(...found)
+   if(m.userData.look===undefined)others.get(m)?.push(...found)??others.set(m,found);else (/_paint$/.test(name)?painted:solid).push(...found)
+   if(/_paint$/.test(name)&&m.userData.look===undefined&&!m.userData.real)first(m)
  }
  for(const l of cut(solid))group.add(pack(l,material))
+ if(painted.length)for(const l of cut(painted)){const o=pack(l,coat);o.castShadow=false;group.add(o)}
  for(const [m,l] of others)if(m.userData.real)for(const c of cut(l))group.add(pack(c,m.userData.real,true));else group.add(pack(l,m,true))
  scene.add(group)
  const stats=group.userData.stats={ms:round(performance.now()-start),pieces:group.children.length,triangles:0,far:0,bytes:0,corners:0}

@@ -1,8 +1,8 @@
-// Copied by tools/sync-mega-ramp.mjs from ridgeline-unreal, scripts/kitchen-ramp, df50a478. Change it there.
+// Copied by tools/sync-mega-ramp.mjs from ridgeline-unreal, scripts/kitchen-ramp, ed7d3129. Change it there.
 import {RoundedBoxGeometry as RBG} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries as merge} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {FLOOR} from './rampcourse.js'
-import {smooth,TOP,HALF,HOMEX,COUNTER,line,LENGTH,banks,hits,molds,wings,home,openings,step,shape,SPLIT,gaps,mid,steep,level,surface,half,point,wall,UP,upLength,upPoint,DECK,height} from './ramplayout.js'
+import {smooth,TOP,HALF,HOMEX,COUNTER,line,LENGTH,banks,hits,molds,wings,home,openings,step,shape,gaps,mid,steep,level,surface,half,point,wall,UP,upLength,upPoint,DECK,height} from './ramplayout.js'
 const {sin,cos,tan,abs,min,max,hypot,PI,sqrt,atan2,floor,ceil,round}=Math,RAD=PI/180
 // Draws the Big Dipper inside the web game's page: put.sh and export.cjs join course.mjs, layout.mjs and this file.
 // Uses the Kitchen's own materials (found in the scene), so Unreal already has them. Only the signs' picture is new.
@@ -110,12 +110,12 @@ function chevron(lane,s,w,half,color=C.yellow,long=.9,bent=1.5){ // points the w
 const need=n=>!only||only.includes(n)
 // The lane itself, its timbers, the tower and the way up. Runs inside build() of models.js.
 const flatAt=(lane,a,b,w=0)=>{const p=lane.at(a,w),q=lane.at(b,w);for(let i=1;i<12;i++){const m=lane.at(a+(b-a)*i/12,w);if(abs(p[1]+(q[1]-p[1])*i/12-m[1])>.004)return false}return true}
-const DECKT=.32
+const DECKT=.32,w1_=z=>z.w[1]-.7
 const [G1,G2,G3,G4,G5]=gaps,E_=1e-5,[B1,B2,B3,B4]=banks.map(b=>[b.a-b.fore,b.b+b.aft]),[MA,MB]=molds,TABLE=LENGTH-(COUNTER.x1-HOMEX)
 // Every part is shorter than 95 m: a, b along the lane, w: only this side, c: color of the edges, n: name, bank.
 const zones=[
- {a:0,b:G1.d0,c:C.teal,n:'run'},{a:G1.d0+G1.shelf[0]+E_,b:G1.d1+G1.long,w:[-HALF,SPLIT],c:C.terra,n:'hill1'},{a:G1.d1+G1.long+E_,b:G2.d0,c:C.terra,n:'hill1'},
- {a:G2.d0+G2.shelf[0]+E_,b:G2.d1+G2.long,w:[-HALF,SPLIT],c:C.must,n:'hill2'},{a:G2.d1+G2.long+E_,b:MA.a,c:C.must,n:'hill2'},{a:MA.a,b:B1[0],c:C.must,n:'mold_south',mold:1},
+ {a:0,b:G1.d0,c:C.teal,n:'run'},{a:G1.d0+G1.shelf[0]+E_,b:G1.d1+G1.long,w:[-HALF,G1.split],c:C.terra,n:'hill1'},{a:G1.d1+G1.long+E_,b:G2.d0,c:C.terra,n:'hill1'},
+ {a:G2.d0+G2.shelf[0]+E_,b:G2.d1+G2.long,w:[-HALF,G2.split],c:C.must,n:'hill2'},{a:G2.d1+G2.long+E_,b:MA.a,c:C.must,n:'hill2'},{a:MA.a,b:B1[0],c:C.must,n:'mold_south',mold:1},
  {a:B1[0],b:B1[1],c:C.teal,n:'bank1',bank:1,mold:2},{a:B1[1],b:G3.d0,c:C.terra,n:'mold_west1',mold:1},{a:G3.d1+E_,b:B2[0],c:C.must,n:'mold_west2',mold:1},
  {a:B2[0],b:B2[1],c:C.orange,n:'bank2',bank:1,mold:2},{a:B2[1],b:MA.b,c:C.teal,n:'mold_north1',mold:1},{a:MA.b,b:G4.d0,c:C.olive,n:'north'},
  {a:G4.d1+E_,b:G5.d0,c:C.red,n:'isle'},{a:G5.d1+E_,b:MB.a,c:C.must,n:'glide'},{a:MB.a,b:B3[0],c:C.must,n:'mold_glide',mold:1},{a:B3[0],b:B3[1],c:C.teal,n:'bank3',bank:1,mold:2},{a:B3[1],b:MB.b,c:C.terra,n:'mold_rise',mold:1},{a:MB.b,b:B4[0],c:C.terra,n:'rise'},{a:B4[0],b:B4[1],c:C.must,n:'bank4',bank:1},{a:B4[1],b:LENGTH,c:C.terra,n:'home',mold:1}]
@@ -138,7 +138,7 @@ for(const z of zones)if(z.mold!==1&&(need(z.n)||need('track')))into(z.n,'solid',
   if(z.bank&&k<0){const m=round((z.b-z.a)/2.9),l=(z.b-z.a)/m;for(let i=0;i<m;i++)panel(z.a+i*l+(i?.02:0),z.a+(i+1)*l-(i<m-1?.02:0),i%2?C.white:z.c);continue}
   for(const [A,B] of spans(z.a,z.b,k)){const m=max(1,round((B-A)/2.9)),l=(B-A)/m;for(let i=0;i<m;i++)follow(ramp,rows(A+i*l+(i?.02:0),A+(i+1)*l-(i<m-1?.02:0),z.bank?.6:.75),w,.48,.95,-.42,M.paint,i%2?C.white:z.c,.95+rnd()*.1)}}
  // Stringers under the sheets.
- for(const w of z.w?[w0+.5,w1-.5]:z.mold?[-6.4,-2.6]:[-6.4,-2.35,2.35,6.4]){const S=rows(z.a+.05,z.b-.05,z.bank?.8:1);follow(ramp,S,w,.42,.95,DECKT+.005,M.oak,C.honey,.8+rnd()*.15)}
+ for(const w of z.w?[w0+.5,(w0+w1)/2,w1-.5]:z.mold?[-6.4,-2.6]:[-6.4,-2.35,2.35,6.4]){const S=rows(z.a+.05,z.b-.05,z.bank?.8:1);follow(ramp,S,w,.42,.95,DECKT+.005,M.oak,C.honey,.8+rnd()*.15)}
  for(const s of rows(z.a+.6,z.b-.6,3.7)){const q=rows(w0+.35,(z.mold?-2.4:w1)-.05,z.bank||steep(s)>0?1.7:99),d=.8+rnd()*.15;for(let i=1;i<q.length;i++)bar(low(s,q[i-1]-(i>1?.03:0),DECKT+.75),low(s,q[i]+(i<q.length-1?.03:0),DECKT+.75),.4,.5,M.oak,C.light,{shade:d})}
  // Tape along the inside of both curbs and arrows.
  for(const k of [-1,1])if(!z.w)for(const [A,B] of spans(z.a,z.b,k))for(let s=A+.5;s<B-1.6;){const l=min(B-.3-s,2+rnd()*.8);sticker(ramp,rows(s,s+l,.7),[k*(HALF-.34)-.13,k*(HALF-.34)+.13],M.tape,C.tape);s+=l+.9+rnd()*.4}
@@ -154,12 +154,12 @@ function low(s,w,d){const p=ramp.at(s,w);p[1]-=d;return p}
 const edge=(p)=>rod(p.map(q=>[q.x,q.y,q.z]),.35,M.steel,C.copper,{sides:20})
 const lip=(s,a,b)=>edge(grid(ramp,[s-.05,s],rows(a,b,.4),-.36)[1])
 if(need('track')){for(const g of gaps){const by=zones.find(z=>abs(z.b-g.d0)<.01).n,on=zones.find(z=>z.a>g.d0&&z.a<g.d1+.1).n;into(by,'solid',()=>lip(g.d0-.2,-HALF,HALF))
- into(on,'solid',()=>{if(g.split){landlip(g.d0+g.shelf[0]+.2,-HALF,SPLIT);landlip(g.d1+g.long+.2,SPLIT+.1,HALF)}else landlip(g.d1+.2,-HALF,HALF)})}}
+ into(on,'solid',()=>{if(g.split){landlip(g.d0+g.shelf[0]+.2,-HALF,g.split);landlip(g.d1+g.long+.2,g.split+.1,HALF)}else landlip(g.d1+.2,-HALF,HALF)})}}
 function landlip(s,a,b){edge(grid(ramp,[s,s+.05],rows(a,b,.4),-.36)[0])}
 // ---- Arrows on the run-ins
 if(need('track')){for(const [a,b,d] of [[16,50,4],[104,G2.d0-2,4],[217,251,5],[322,330,4],[338,344,3],[361,367,3],[384,390,3],[398,410,4],[G3.d0-4,G3.d0-3,4],[492,524,6],[600,606,3],[664,672,4],[692,699,3.5],[708,712,4],[G5.d1+16,808,6],[893,916,5],[B4[1]+3,LENGTH-1,4]])for(let s=a;s<=b;s+=d){const z=zones.find(z=>s>=z.a+1&&s<z.b-1.5&&!z.w);if(z)into(z.n,'solid',()=>chevron(ramp,s,0,1.7))}
  // Distance lines on the landings, every ten feet from the edge of the jump. The game shows one of our metres as half a metre.
- for(const [g,n,end] of [[G1,'hill1',113],[G2,'hill2',200]])into(n,'solid',()=>{for(let d=30;d<=100;d+=10){const s=g.d0+d*.6096;if(s>end)break;const w=mid(s,3)===null||s<g.d1+g.long+.4?[-6.2,SPLIT-.4]:[-6.2,6.2];sticker(ramp,[s-.14,s+.14],rows(...w,.6),M.paint,d%50?C.white:C.orange);number(ramp,s+1.5,d<100?-5.1:-4.4,d);if(w[1]>0)number(ramp,s+1.5,4.4,d)}})}
+ for(const [g,n,end] of [[G1,'hill1',113],[G2,'hill2',200]])into(n,'solid',()=>{for(let d=30;d<=100;d+=10){const s=g.d0+d*.6096;if(s>end)break;const w=mid(s,3)===null||s<g.d1+g.long+.4?[-6.2,g.split-.4]:[-6.2,6.2];sticker(ramp,[s-.14,s+.14],rows(...w,.6),M.paint,d%50?C.white:C.orange);number(ramp,s+1.5,d<100?-5.1:-4.4,d);if(w[1]>4)number(ramp,s+1.5,4.4,d)}})}
 // Numbers as painted strokes: seven bars each, read by a driver who comes from s-.
 function number(lane,s,w,n){const seg=['abcdef','bc','abged','abgcd','fgbc','afgcd','afgedc','abc','abcdefg','abcdfg'],str=String(n)
  ;[...str].forEach((d,i)=>{const x=w+(i-(str.length-1)/2)*1.7,h=1.05,v=.55,t=.13,B={a:[-v,v,h,h],g:[-v,v,0,0],d:[-v,v,-h,-h],f:[-v,-v,0,h],b:[v,v,0,h],e:[-v,-v,-h,0],c:[v,v,-h,0]}
@@ -190,7 +190,7 @@ if(need('track')){
  // Legs under every part, about ten metres apart. Where the lane lies on the table it needs none.
  let was=null;for(const z of zones)if(z.mold===1)was=null;else into(z.n+'_frame','solid',()=>{const a=z.a+(z.a===0?8:zones.some(q=>abs(q.b-z.a)<.01)?5:.9),b=min(z.b,TABLE-2.4)-(gaps.some(g=>abs(g.d0-z.b)<.01)?1.5:z.w?1:.2);
   if(z.w)was=null;const L=z.w?[a,...(z.b-z.a>9?[(a+b)/2]:[])]:z.b-z.a<13?[a,b]:rows(a,b,10.8).filter((s,i,l)=>i<l.length-1||gaps.some(g=>abs(g.d0-z.b)<.01)||z.n==='home')
-  for(const s of L){const t=trestle(ramp,s,z.w?[-6.2,-3.9]:[-6.2,0,6.2],{color:z.c});if(was&&was.legs.length===t.legs.length&&s-was.at<14)tie(was,t);t.at=s;was=t}
+  for(const s of L){const t=trestle(ramp,s,z.w?[-6.2,(w1_(z)-6.2)/2,w1_(z)]:[-6.2,0,6.2],{color:z.c});if(was&&was.legs.length===t.legs.length&&s-was.at<14)tie(was,t);t.at=s;was=t}
   if(gaps.some(g=>abs(g.d0-z.b)<.01)||z.w)was=null})}
 // ---- The level decks between the lane and the counter.
 // A sheet that lies on the worktop and thins out to its end, so that a car feels no step.
@@ -324,7 +324,7 @@ function fence(points,{step=3.4,color=C.teal,h=2.1,lamps}={}){ // points: list o
  return at}
 let posts=[]
 if(need('track')){into('deck','solid',()=>{const {x0,x1,z0,z1}=DECK,edge=(a,b)=>Array.from({length:41},(_,i)=>[lerp(a[0],b[0],i/40),TOP,lerp(a[1],b[1],i/40)])
-  posts.push(fence([...edge([x0+.3,z0-.0+.2],[x1-.2,z0+.2]),...edge([x1-.2,z0+.2],[x1-.2,z1-.2]).slice(1),...edge([x1-.2,z1-.2],[x0,z1-.2]).slice(1)],{color:C.red}))
+  posts.push(fence([...edge([x0+.3,z0+.2],[x1-.2,z0+.2]),...edge([x1-.2,z0+.2],[x1-.2,z1-.2]).slice(1),...edge([x1-.2,z1-.2],[x0,z1-.2]).slice(1)],{color:C.red}))
   posts.push(fence(edge([x0+.2,148.2],[x0+.2,149.9]),{color:C.red,step:1.9}))})
  into('climb','solid',()=>{
   // From the counter to the deck.
@@ -415,10 +415,13 @@ if(need('scenery')){
   {const p=point(293,HALF);sign('soup',p.x+1.6,p.y-3.4,p.z-1.6,12,PI/2+.62,{frame:C.walnut})
    for(const u of [-4.5,4.5]){const c=cos(.62+PI/2),q=sin(.62+PI/2);bar([p.x+1.45+c*u-.0,p.y-3.4,p.z-1.75-q*u],[p.x+1.1+c*u*.86,p.y-1.4,p.z-1.9-q*u*.86],.3,.3,M.oak,C.honey)}}
  })
+ // The same words painted large on the run-ins, so that nobody has to look aside: slow cars keep left for the short jump.
+ into('signs_floor','soft',()=>{const paint=(kind,s,w0,w1,l)=>{const [X,Y,W,H]=SIGN[kind];sticker(ramp,rows(s,s+l,.5),rows(w0,w1,.5),ART,C.white,{lift:.03,uv:(q,w)=>[(X+14+(w-w0)/(w1-w0)*(W-28))/2048,1-(Y+14+(1-(q-s)/l)*(H-28))/2048]})}
+  for(const [g,s] of [[G1,31],[G2,110]]){const m=(-6.3+g.split)/2,h=min(2.1,(g.split-.3+6.3)/2);paint('short',s,m-h,m+h,5.4);const n=max(g.split+.4,2.4);paint('long',s,(n+6.3)/2-1.9,(n+6.3)/2+1.9,5.4)}})
  // ---- Lamps: along the way up, over the rhythm section and round both wall rides.
  into('lights_poles','solid',()=>{const P=[];for(const u of [2.6,15,28,41,54,...rows(66,upLength-1,13.2)]){const p=upPoint(u,-(UP.half+.2)),q=upPoint(u,UP.half+.2);P.push(pole([q.x,q.y,q.z],5.2,C.must))}
   const D=DECK,e=[[D.x1-.2,TOP,D.z1-.2]].map(p=>pole(p,5.2,C.must));garland([...P,...e])
-  for(const [a,b] of [[B1[0],344],[B2[0]+2,616],[B3[0]+2,896],[B4[0]+2,B4[1]]]){const L=rows(a,b,11.5).map(s=>{const p=point(s,-HALF);const o=.75+.22*min(1,steep(s)*1.5);const q=line.at(s);return pole([p.x-sin(q.a)*o,p.y,p.z+cos(q.a)*o],4.4,C.red)});garland(L)}})
+  for(const [a,b] of [[B1[0],344],[B2[0]+2,616],[B3[0]+2,891],[B4[0]+2,B4[1]]]){const L=rows(a,b,11.5).map(s=>{const p=point(s,-HALF);const o=.75+.22*min(1,steep(s)*1.5);const q=line.at(s);return pole([p.x-sin(q.a)*o,p.y,p.z+cos(q.a)*o],4.4,C.red)});garland(L)}})
  // ---- Painted sides of the jumps
  const skirt=(a,b,yb,color,stripe,name)=>into(name,'solid',()=>{for(const k of [-1,1]){const S=rows(a,b,.8),w=k*(HALF+.62);
   const f=(d0,d1,wide,mat,c,o)=>{const P=[],I=[],U=[];S.forEach(s=>{const p=ramp.at(s,k*HALF),q=line.at(s),n=[sin(q.a)*k,-cos(q.a)*k],t=p[1]-d0,l=d1===null?min(yb,t-.02):min(p[1]-d1,t-.02);for(const [out,y] of [[.52+o,t],[.52+o+wide,t],[.52+o+wide,l],[.52+o,l]]){P.push(p[0]+n[0]*out,y,p[2]+n[1]*out);U.push(s/7,y/7)}})
@@ -431,7 +434,7 @@ if(need('scenery')){
  const stool=(x,z,y,r,color,seat)=>{lathe([[0,0],[r-.3,0],[r,.25],[r,.9],[r-.25,1.2],[0,1.2]],x,y-1.2,z,M.paint,seat,{n:48});for(let i=0;i<4;i++){const a=PI/4+i*PI/2,p=[x+cos(a)*r*.68,y-1.1,z+sin(a)*r*.68],q=[x+cos(a)*r*.98,FLOOR,z+sin(a)*r*.98],b=a+PI/2,s=t=>[lerp(p[0],q[0],t),lerp(p[1],q[1],t),lerp(p[2],q[2],t)]
    rod([p,q],.42,M.paint,color,{sides:16});rod([s(.86),s(1)].map((v,k)=>v),.46,M.paint,C.cream,{sides:16})
    for(const t of [.35,.65]){const o=(c)=>[x+cos(c)*r*lerp(.68,.98,t),lerp(p[1],q[1],t)+(i%2?.5:-.5),z+sin(c)*r*lerp(.68,.98,t)];rod([o(a),o(b)],.24,M.paint,color,{sides:12})}}}
- into('cake','solid',()=>{const x=147.6,z=136;let y=3;stool(x,z,y,5.3,C.teal,C.must)
+ into('cake','solid',()=>{const x=147.6,z=132.6;let y=3;stool(x,z,y,5.3,C.teal,C.must)
   lathe([[0,0],[3.4,0],[4.9,.35],[5.15,.6],[5.1,.72],[0,.72]],x,y,z,M.gloss,C.white,{n:64});y+=.72
   const tiers=[[4.5,5.4,0xf6d9c4,C.terra],[3.35,4.8,0xfbf1dc,C.teal],[2.2,4.2,0xf3bfae,C.must]]
   tiers.forEach(([r,h,icing,trim],n)=>{const e=.32;lathe([[0,0],[r-.12,0],[r,.12],[r,h-e],[r-.08,h-e*.4],[r-e,h],[0,h]],x,y,z,M.matt,icing,{n:72})
@@ -447,7 +450,7 @@ if(need('scenery')){
   for(let i=0;i<7;i++){const a=i/7*2*PI,q=i?1.45:0,X=x+cos(a)*q,Z=z+sin(a)*q,h=i?2.5:3.3;rod([[X,y,Z],[X,y+h,Z]],.17,M.gloss,[C.tape,C.white,C.must,C.teal][i%4],{sides:12});rod([[X,y+h,Z],[X,y+h+.25,Z]],.035,M.paint,C.iron,{sides:6});into('cake_glow','soft',()=>add(M.room,new T.LatheGeometry([[0,0],[.1,.08],[.17,.26],[.13,.5],[.05,.74],[0,.86]].map(p=>new T.Vector2(...p)),12).translate(X,y+h+.18,Z),0xffb040,1,5))}
  })
  // ---- Under the second gap: the soup, and the dipper itself.
- into('soup','solid',()=>{const x=60.2,z=136,y=-11;stool(x,z,y,5.6,C.terra,C.walnut);
+ into('soup','solid',()=>{const x=60.2,z=132,y=-11;stool(x,z,y,5.6,C.terra,C.walnut);
   lathe([[0,0],[4.9,0],[5.35,.25],[5.5,.7],[5.5,9.2],[5.8,9.45],[5.8,9.7],[5.5,9.85],[5.2,9.7],[5.2,1],[4.8,.6],[0,.6]],x,y,z,M.steel,0xe08a50,{n:80});for(const h of [2.2,7.9])add(M.steel,new T.TorusGeometry(5.52,.11,10,80).rotateX(PI/2).translate(x,y+h,z),0xc87440)
   for(const s of [-1,1]){rod(Array.from({length:15},(_,i)=>{const t=i/14*PI;return [x+cos(t)*1.7,y+7.2+sin(t)*.35,z+s*(5.45+sin(t)*1.35)]}),.3,M.steel,0xc87440,{sides:14});for(const k of [-1,1])for(const q of [-.3,.3])add(M.steel,new T.SphereGeometry(.17,10,8).translate(x+k*1.7+q,y+7.2,z+s*5.52),0xf0b080)}
   const g=new T.CircleGeometry(5.19,64).rotateX(-PI/2),U=g.attributes.uv;for(let i=0;i<U.count;i++)U.setXY(i,(384+(U.getX(i)-.5)*740)/2048,1-(1664+(.5-U.getY(i))*740)/2048);g.translate(x,y+8.6,z);into('soup_top','soft',()=>add(ART,g))
@@ -471,10 +474,10 @@ if(need('scenery')){
   for(let b=0;b<3;b++){const h=y+b*2.1,f=-b*2.7;for(let i=0;i<posts.length-1;i++)bar(at(f,h-.2,i?posts[i]+.03:-long/2),at(f,h-.2,i<posts.length-2?posts[i+1]-.03:long/2),2.4,.4,M.oak,pick([C.honey,C.light]),{up:[0,1,0]})
    for(const r of posts){bar(at(f,h-.4,r),at(f,FLOOR,r),.6,.6,M.oak,C.honey,{up});if(b<2)bar(at(f+.35,FLOOR+3,r+.45),at(f-2.4,h+1.6,r+.45),.24,.42,M.oak,C.light)}
    for(let r=-long/2+1.4;r<long/2-1;r+=2.9+rnd()*.5){if(rnd()<.14)continue;const i=floor(rnd()*PEGS.length);life.push({name:'life_peg'+i,move:'cheer',at:[...at(f-.1+rnd()*.3,h,r+rnd()*.7),turn+(rnd()-.5)*.5],scale:.82+rnd()*.32,phase:rnd()})}}})
- stand('crowd_west',-105.2,-13.4,81.5,0,39);stand('crowd_leap',-105.4,-13.6,-62,0,28);stand('crowd_north',8,-13.4,-160.2,-PI/2,54);stand('crowd_east',213.6,-6,-84,PI,27);stand('crowd_home',183.5,.2,-26.4,PI/2,20)
+ stand('crowd_west',-105.2,-13.4,81.5,0,39);stand('crowd_leap',-105.4,-13.6,-62,0,28);stand('crowd_north',8,-13.4,-160.2,-PI/2,54);stand('crowd_home',183.5,.2,-26.4,PI/2,20)
  // Folded paper darts that circle high above the lap, two and two. at: the middle of the circle.
  ;[[C.white,C.red],[C.must,C.teal]].forEach(([c,d],i)=>into('life_dart'+i,'moving',()=>{for(const s of [-1,1]){tri([[2.3,0,s*.02],[-1.7,.5,s*1.75],[-1.7,.04,s*.1]],.05,c);tri([[2.3,.01,s*.02],[-1.7,.56,s*1.95],[-1.7,.49,s*1.7]],.05,d)}tri([[2.3,0,0],[-1.7,.04,0],[-1.35,-.95,0]],.06,c)}))
- for(const [x,y,z,r,v] of [[182,60,141,14,.5],[-95,19,-40,10,-.75],[128,19,-36,12,.6],[172,20,-108,12,-.62]])for(const i of [0,1])life.push({name:'life_dart'+i,move:'orbit',at:[x,y,z,0],radius:r,rate:v,scale:1.15,phase:i*.42})
+ for(const [x,y,z,r,v] of [[178,57,139,12,.5],[-95,19,-40,10,-.75],[128,19,-36,12,.6],[172,20,-108,12,-.62]])for(const i of [0,1])life.push({name:'life_dart'+i,move:'orbit',at:[x,y,z,0],radius:r,rate:v,scale:1.15,phase:i*.42})
  // Pinwheels of paper beside every edge that a car jumps from.
  into('life_pinwheel','moving',()=>{const col=[C.red,C.must,C.teal,C.cream];for(let i=0;i<4;i++){const a=i*PI/2,q=(r,b,d)=>[d,sin(a+b)*r,cos(a+b)*r];tri([q(0,0,.1),q(1.9,0,.08),q(1.9,PI/4,.5)],.05,col[i]);tri([q(0,0,.12),q(1.9,PI/4,.5),q(.95,PI/2.6,.62)],.05,col[(i+2)%4])}
   lathe([[0,0],[.26,0],[.3,.1],[.22,.26],[0,.32]],0,0,0,M.gloss,C.tape,{n:16,turn:new T.Matrix4().makeRotationZ(-PI/2).setPosition(.5,0,0)});rod([[-.35,0,0],[.6,0,0]],.07,M.steel,C.iron,{sides:8})})
