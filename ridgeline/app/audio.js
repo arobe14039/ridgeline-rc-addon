@@ -46,7 +46,7 @@ export function recordings(ctx,load){
  return ready
 }
 // quiet leaves out the background of the place, for a second seat in the same one.
-export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
+export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false,out=ctx.destination}={}){
  const node=(type,props={})=>{
    const n=ctx['create'+type]()
    for(const [k,v] of Object.entries(props))if(n[k] instanceof AudioParam)n[k].value=v;else n[k]=v
@@ -58,7 +58,10 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
  const set=(param,value,lag=.04)=>{if(Number.isFinite(value))param.setTargetAtTime(value,ctx.currentTime,lag)}
  const master=node('Gain',{gain:0})
  const limiter=node('DynamicsCompressor',{threshold:-9,knee:8,ratio:8,attack:.003,release:.18})
- chain(master,limiter,ctx.destination)
+ chain(master,limiter,out)
+ // Music and the sound of the place belong to everybody on this screen.
+ const common=node('Gain',{gain:0})
+ common.connect(limiter)
  const dry=node('Gain'),send=node('Gain',{gain:0}),echo=node('Convolver')
  dry.connect(master);chain(dry,send,echo,master)
  const running=new Set()
@@ -297,7 +300,7 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
  let band=null
  function music(level,course,last){
    if(quiet||!band&&!level)return
-   band??=raceSong(ctx,master,ready);band.set(level,course,last)
+   band??=raceSong(ctx,common,ready);band.set(level,course,last)
  }
 
  // ---- Surroundings -----------------------------------------------------------------
@@ -312,7 +315,7 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
      if(!buffer)return
      if(!ambience[name]){
        const source=node('BufferSource',{buffer,loop:true,loopStart:PAD,loopEnd:buffer.duration-PAD}),gain=node('Gain',{gain:0})
-       chain(source,gain,master);source.start(0,PAD+random()*8);running.add(source);ambience[name]={gain}
+       chain(source,gain,common);source.start(0,PAD+random()*8);running.add(source);ambience[name]={gain}
      }
      if(here===course)set(ambience[name].gain.gain,calm[course],.8)
    })
@@ -349,7 +352,7 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
          if(!buffer||standing.get(spot)!==n)return
          n.source=node('BufferSource',{buffer,loop:true,loopStart:PAD,loopEnd:buffer.duration-PAD});n.gain=node('Gain',{gain:0});n.source.playbackRate.value=spot.rate??1
          if(ctx.createStereoPanner)n.pan=node('StereoPanner')
-         chain(n.source,n.gain,...n.pan?[n.pan]:[],master);n.source.start(0,PAD+random()*(buffer.duration-2*PAD));running.add(n.source)
+         chain(n.source,n.gain,...n.pan?[n.pan]:[],common);n.source.start(0,PAD+random()*(buffer.duration-2*PAD));running.add(n.source)
        })
      }
      if(!n.gain)continue
@@ -390,7 +393,7 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false}={}){
    for(const source of running)source.stop()
    running.clear();limiter.disconnect()
  }
- return {drive,knock,visit,near,pling,tone,note,arm,item,rush,chase,music,prime,stop,volume:v=>set(master.gain,v,.03)}
+ return {drive,knock,visit,near,pling,tone,note,arm,item,rush,chase,music,prime,stop,volume(v,all=v){set(master.gain,v,.03);set(common.gain,all,.03)}}
 }
 
 export function createSound(){
@@ -409,9 +412,29 @@ export function createSound(){
  let loud=1,tunes=true
  try{enabled=localStorage.getItem('sound')!=='off';loud=levels.find(v=>v===+localStorage.getItem('volume'))??1;tunes=localStorage.getItem('raceMusic')!=='off'}catch{}
  const hint=document.getElementById('soundHint')
+ // Three or four vehicles together are as loud as two.
+ const playing=()=>[...seats].some(s=>!s.paused)
  function volume(){
    theme?.(enabled&&!document.hidden&&document.body.classList.contains('home'),loud)
-   for(const s of seats)s.mixer?.volume(enabled&&!s.paused&&!document.hidden ? .85*loud : 0)
+   const full=enabled&&!document.hidden?.85*loud:0,share=seats.size>2?Math.sqrt(2/seats.size):1
+   for(const s of seats)s.mixer?.volume(s.paused?0:full*share,playing()?full:0)
+   protect()
+ }
+ // Up to two engines go straight out. More can add up to more than the output
+ // takes, so they pass a last limiter. The browser turns its limiters up, by .6 of
+ // what they take off a full signal; `trim` turns that back down.
+ let sum=null,guard=null
+ function protect(){
+   const on=seats.size>2
+   if(!sum||on===!!guard)return
+   sum.disconnect()
+   if(on){
+     guard=[ctx.createDynamicsCompressor(),ctx.createGain()]
+     const [limit,trim]=guard
+     for(const [k,v] of Object.entries({threshold:-4,knee:0,ratio:20,attack:.002,release:.15}))limit[k].value=v
+     trim.gain.value=10**(-4*(1-1/20)*.6/20)
+     sum.connect(limit);limit.connect(trim);trim.connect(ctx.destination)
+   }else{for(const n of guard)n.disconnect();guard=null;sum.connect(ctx.destination)}
  }
  // iPadOS can route Web Audio through the ringer even in a Home Screen app.
  // Request media playback before constructing the context and after interruptions.
@@ -422,11 +445,11 @@ export function createSound(){
    }catch{} // Optional API, unavailable on older Safari releases.
  }
  let needsTap=true,inBackground=false
- const seat=s=>{s.mixer=engine(ctx,load,{ready,quiet:s!==own})}
+ const seat=s=>{s.mixer=engine(ctx,load,{ready,quiet:s!==own,out:sum})}
  function discard(){
    theme?.(false);theme=null
    ctx?.close().catch(()=>{})
-   ctx=null;asked=0
+   ctx=sum=guard=null;asked=0
    for(const s of seats)s.mixer=null
  }
  // An iPad short of memory can restart its audio. The old context then stays
@@ -456,6 +479,7 @@ export function createSound(){
      if(!ctx||ctx.state==='closed'){
        discard()
        ctx=new Audio();ready=recordings(ctx,load)
+       sum=ctx.createGain();sum.connect(ctx.destination)
        seats.forEach(seat)
        if(document.body.classList.contains('home'))theme=homeSong(ctx,ready)
        volume()
@@ -561,29 +585,48 @@ export function createSound(){
  // pedal while a race counts down and the vehicle has to wait. impact is how hard
  // the ground pushed back, hit is the closing speed against something upright.
  const heard=s=>enabled&&!s.paused&&!document.hidden&&ctx?.state==='running'?s.mixer:null
+ // The countdown, a blast or a falling cone reaches every player on this screen
+ // at almost the same moment. It sounds once, unless a later copy is much louder.
+ const lately=new Map()
+ function first(s,key,power,within){
+   if(seats.size<2)return true
+   const now=performance.now(),last=lately.get(key)
+   if(last&&last.seat!==s&&now-last.at<within&&power<last.power*1.4)return false
+   lately.set(key,{seat:s,at:now,power});return true
+ }
+ // What chases a player is heard by the one it is closest to.
+ function chase(s,...levels){
+   s.near=levels
+   heard(s)?.chase(...levels.map((v,i)=>[...seats].some(o=>o!==s&&heard(o)&&(o.near?.[i]??0)>v)?0:v))
+ }
  const controls=s=>({menu,unlock,leaveHome(){if(s===own)theme?.(false)},update(sim,state,pause){
    if(pause!==s.paused){s.paused=pause;volume()}
    if(s.paused||document.hidden)return
    if(s===own)status(state.dt)
    const mixer=heard(s)
    if(mixer){mixer.visit(state.course);mixer.near(state.spots,sim.p,state.cam);mixer.drive(sim,state)}
- },knock(...args){heard(s)?.knock(...args)},pling(...args){heard(s)?.pling(...args)},tone(...args){heard(s)?.tone(...args)},
-  note(...args){heard(s)?.note(...args)},item(...args){heard(s)?.item(...args)},rush(...args){heard(s)?.rush(...args)},chase(...args){heard(s)?.chase(...args)},
+ },knock(kind,power,distance,pan){if(heard(s)&&first(s,'knock '+kind,power/(1+distance*.16),100))s.mixer.knock(kind,power,distance,pan)},pling(...args){heard(s)?.pling(...args)},tone(pitch,length){if(heard(s)&&first(s,'tone '+pitch+' '+length,1,450))s.mixer.tone(pitch,length)},
+  note(...args){heard(s)?.note(...args)},item(name,power,pan,pitch){if(heard(s)&&first(s,name+' '+(pitch??''),power,160))s.mixer.item(name,power,pan,pitch)},rush(...args){heard(s)?.rush(...args)},chase(...args){chase(s,...args)},
   // In a race room, from the lobby on. Called every frame.
   arm(){s.mixer?.arm()},
   // `on`: a race is running. Called every frame.
-  music(on,course,last){s.mixer?.music(on&&tunes&&!s.paused?.5:0,course,last)}})
- // The second seat is a frame of its own. A tap there reaches only that window.
+  music(on,course,last){s.mixer?.music(on&&tunes&&playing()?.5:0,course,last)}})
+ // Every other seat is a frame of its own. A tap there reaches only that window.
  function join(view){
-   const s={paused:false,mixer:null}
+   const s={paused:false,mixer:null},page=view.document
    const enter=()=>{
      if(seats.has(s))return
      seats.add(s)
-     if(ctx&&ctx.state!=='closed'){seat(s);volume()}
+     if(ctx&&ctx.state!=='closed')seat(s)
+     volume()
    }
    const leave=()=>{
      if(!seats.delete(s))return
      s.mixer?.stop();s.mixer=null
+     // Its settings would keep the whole closed page in memory.
+     for(const b of labels.keys())if(b.ownerDocument===page)labels.delete(b)
+     for(const [key,last] of lately)if(last.seat===s)lately.delete(key)
+     volume()
    }
    enter();listen(view)
    view.addEventListener('pagehide',leave);view.addEventListener('pageshow',enter)

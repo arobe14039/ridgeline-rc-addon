@@ -3,6 +3,7 @@ import * as T from './node_modules/three/build/three.module.js'
 import {events,eligible,Lap,Watch,restart,FAULT,medalOf,goalOf,paceOf,loadBest,saveBest,outdated,ghostAt,clock,gap,RATE} from './trials.js'
 import {createGates} from './gates.js'
 import {createCheckpoints} from './checkpoints.js'
+import {view as ownView} from './split.js'
 import {byCourse} from './stages.js'
 import {counts} from './tuning.js'
 import {createHoops} from './airfield.js'
@@ -62,7 +63,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause}){
  // The button that returns to the last checkpoint, for this seat's controls.
  function resetKey(){
    const {classList}=document.body
-   return classList.contains('controller')?'Press B':classList.contains('touch')?'Tap the round arrow':'Press '+(parent!==window&&storage?'Backspace':'R')
+   return classList.contains('controller')?'Press B':classList.contains('touch')?'Tap the round arrow':'Press '+(classList.contains('keyed')?'Backspace':storage?'B':'R')
  }
  let vehicleId=''
  // Under the medal: whether the time was kept, and where.
@@ -86,7 +87,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause}){
    offer=[...here.slice(i+1),...here.slice(0,i)].find(e=>{const run=loadBest(localStorage,storage,e.id,vehicle);return !run||!['Gold','Platinum'].includes(medalOf(e,run))})??null
    $('trialMedal').dataset.medal=medal.toLowerCase();$('trialMedal').hidden=false
    $('medalName').textContent=medal;$('medalGoal').textContent=goalText(goalOf(event,best))
-   $('trialNext').hidden=!offer;$('trialNextKey').textContent=parent!==window&&storage&&!document.body.classList.contains('controller')?'/':'X';$('trialNextName').textContent=offer?.name??''
+   $('trialNext').hidden=!offer;$('trialNextKey').textContent=document.body.classList.contains('keyed')?'/':'X';$('trialNextName').textContent=offer?.name??''
  }
  function board(seconds=0){
    boardTime=seconds
@@ -181,7 +182,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause}){
  }
  // The other split-screen seat, or another tab, saved a run.
  addEventListener('storage',e=>{
-   const id=e.key?.match(/^(?:p2:)?trial:([^:]+):/)?.[1]
+   const id=e.key?.match(/^(?:p[2-4]:)?trial:([^:]+):/)?.[1]
    if(id)for(const known of fastest.keys())if(String(known)===id)refresh(known)
  })
  // Any teleport other than a recovery ends the run.
@@ -320,7 +321,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause}){
      if(flash>0&&(flash-=elapsed)<=0)idle()
      if(boardTime>0&&(boardTime-=elapsed)<=0)board()
      if(event.offroad)gates.update(event,lap,elapsed)
-     signs.update(event,lap,sim,cam,elapsed,innerWidth,innerHeight)
+     signs.update(event,lap,sim,cam,elapsed,ownView().width,ownView().height)
    }
    built=false;applause?.update(elapsed)
    for(const [id,ghost] of ghosts){

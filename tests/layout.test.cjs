@@ -128,6 +128,45 @@ function check(boxes,width,height,touch,label){
  assert.ok(await page.locator('#drift').isVisible(),'the Drift button returns in 4H')
  await page.close()
 
+ // Three players: the page itself and two frames, a quarter each.
+ const quad=await open({viewport:{width:1920,height:1080}})
+ for(let n=1;n<3;n++){
+   await quad.evaluate(()=>localSeat.join(null))
+   const frame=quad.frames().at(-1)
+   await frame.waitForFunction(()=>window.tick&&document.querySelector('#players').textContent.includes('ONLINE')&&document.querySelector('#arrival').hidden)
+ }
+ const views=quad.frames(),over=['.tl','#rescue','#garageBtn','#menu','#joinLocal','#dash','#map','#trial','#challenge','#race','#raceItem','#itemName','#cableStatus','#perfHud']
+ assert.equal(views.length,3)
+ for(const view of views)await view.evaluate(()=>{tick(5);near(13)})
+ const texts=()=>{const $=id=>document.getElementById(id);$('trialNote').textContent='2 faults · New best 1:02.345 (−12.345)';$('medalName').textContent='Platinum';$('medalGoal').textContent='Platinum is 1:02 without a fault';$('trialNextName').textContent='Prospector’s Trail';$('trialMedal').style.animation='none';$('trialMedal').hidden=$('trialNext').hidden=false;$('cableStatus').textContent='WINCH  ·  4.2 m  ·  31 N  ·  RB to detach'}
+ const racing=()=>{const $=id=>document.getElementById(id);document.body.classList.add('race');$('trialMedal').hidden=$('trial').hidden=true;$('race').hidden=$('raceCogs').hidden=$('raceItem').hidden=$('itemName').hidden=$('raceTow').hidden=false
+   $('racePlace').textContent='12';$('raceOf').textContent='of 12';$('raceLap').textContent='LAP 3 / 3';$('raceTime').textContent='1:23.456';$('cogCount').textContent='10';$('raceNote').textContent='Wrong way';$('raceNews').textContent='Midnight Lizard hit you with a red wrench';$('itemName').innerHTML='<b>Triple boost</b>Hold X to keep it behind you'}
+ for(const [stage,set] of [['a challenge',()=>{}],['the finish of a trial',()=>{document.querySelector('#challengeAccept').click();tick(1)}],['a race',racing]]){
+   for(const view of views){await view.evaluate(set);if(stage.includes('trial'))await view.evaluate(texts)}
+   if(stage.includes('challenge'))for(const view of views)assert.ok(await view.isVisible('#challenge'),'every quarter offers the challenge')
+   for(const [width,height] of [[1280,720],[1920,1080],[3440,1440]]){
+     await quad.setViewportSize({width,height});await quad.waitForTimeout(400)
+     for(const [n,view] of views.entries())for(const controller of [false,true]){
+       await view.evaluate(on=>document.body.classList.toggle('controller',on),controller)
+       check(await view.evaluate(measure,over),width/2-(n?1:0),height/2-(n>1?3:0),false,'player '+(n+1)+' of 3 in '+stage+' at '+width+'x'+height+(controller?' with a controller':''))
+     }
+     // The free quarter asks for the fourth player.
+     assert.ok(await quad.evaluate(()=>{const r=document.querySelector('#freeSeat').getBoundingClientRect();return r.left>=innerWidth/2-1&&r.top>=innerHeight/2-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1}))
+   }
+ }
+ // Nothing player one opens reaches into the quarters of the others.
+ await quad.evaluate(()=>{document.body.classList.remove('race');document.querySelector('#race').hidden=true;document.body.classList.add('controller')})
+ for(const [width,height] of [[1280,720],[1920,1080],[3440,1440]]){
+   await quad.setViewportSize({width,height});await quad.waitForTimeout(400)
+   for(const id of ['panel','atlas','driver','performancePanel']){
+     const box=await quad.evaluate(id=>{const d=document.getElementById(id);d.showModal();const r=d.getBoundingClientRect(),s=getComputedStyle(d,'::backdrop');d.close();return [r.left,r.top,r.right,r.bottom,parseFloat(s.right),parseFloat(s.bottom)]},id)
+     assert.ok(box[0]>=0&&box[1]>=0&&box[2]<=width/2+1&&box[3]<=height/2+1,id+' stays in its quarter at '+width+': '+box)
+     assert.ok(Math.abs(box[4]-width/2)<2&&Math.abs(box[5]-height/2)<2,id+' darkens only its quarter: '+box)
+   }
+ }
+ assert.deepEqual(problems,[])
+ await quad.close()
+
  // Desktop: no touch controls at any window size, and the menu works by keys.
  const desk=await open({viewport:{width:1440,height:810}})
  for(const [width,height] of [[1920,1080],[1440,810],[1024,640],[800,600]]){
