@@ -24,8 +24,10 @@ export function recent(values){
 const KEY='ridgeline.perf'
 export const routes={
  cup:['Kitchen Cup · Apex 27',1,3],ridge:['Razorback · Hay Bale',0,4],loop:['Playroom loop · Apex 27',2,3],
- flight:['Kitchen flyover · Kestrel',1,2],split:['Kitchen Cup · Split screen',1,3]
+ flight:['Kitchen flyover · Kestrel',1,2],split:['Kitchen Cup · Split screen',1,3],split4:['Kitchen Cup · Four players',1,3]
 }
+// How many players a route needs on one screen.
+export const crews={split:2,split4:4}
 export function compare(current,previous){
  if(!previous||!current||!previous.frames)return ''
  const delta=key=>(current[key]-previous[key]).toFixed(1)
@@ -174,7 +176,8 @@ export function diagnostics(gl,context,glance,route,guest){
    finish(){
      completed=report()
      if(guest)return
-     if(route==='split'&&window.secondaryReport)completed.secondPlayer=window.secondaryReport
+     // By seat. Those that finish later still land in here.
+   if(crews[route])completed.guests=window.guestReports??={}
      const key='rc.last.'+[route,completed.preset,innerWidth,innerHeight,devicePixelRatio].join('.')
      let delta=''
      try{

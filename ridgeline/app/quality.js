@@ -1,6 +1,7 @@
 // Four graphics levels. Physics, network rates and the interface never change.
 import * as T from './node_modules/three/build/three.module.js'
 import {rich,density} from './weather.js'
+import {trimShadow} from './cull.js'
 export {order} from './device.js'
 
 // pixels: budget for the 3D buffer. adaptive: lowest scale when frames run slow.
@@ -23,6 +24,16 @@ export const levels={
   ratio:2.5,supersample:1.5,pixels:3840*2160,adaptive:.625,shadow:4096,reach:true,post:true,simple:false,relief:2,particles:2,range:95,texture:8192,ground:[1e9,1e9],crowd:{near:34,far:90,least:.002,cast:.1},
   taps:{occlusion:20,bokeh:44,shafts:28}}
 }
+// What three or four players on one screen get of a level. The processor sets their
+// pace: it prepares every view by itself. Each has half the lines, so everything
+// that depends on distance starts at half of it and looks the same.
+const shared=new Map()
+export function share(q,players){
+ if(players<3)return q
+ if(!shared.has(q))shared.set(q,{...q,particles:q.particles*.7,range:q.range*.7,ground:q.ground.map(n=>n*.55),
+   crowd:{near:q.crowd.near*.5,far:q.crowd.far*.5,least:q.crowd.least*2,cast:q.crowd.cast*1.5,joined:true}})
+ return shared.get(q)
+}
 // "laptop" was the only reduced setting before 1.30.0.
 export const parse=value=>Object.hasOwn(levels,value??'')?value:value==='laptop'?'low':'high'
 
@@ -42,7 +53,7 @@ function simplify(m){
  // Shared color objects follow later changes. Bare metal has no diffuse color, so
  // a large sheet of it can name what it looks like with `userData.plain`.
  a.color=m.userData.plain??m.color;a.emissive=m.emissive;a.emissiveMap=m.emissiveMap??null
- if(Object.hasOwn(m,'onBeforeCompile')){
+ if(m.onBeforeCompile!==T.Material.prototype.onBeforeCompile){
    a.onBeforeCompile=m.onBeforeCompile
    const key=m.customProgramCacheKey()
    a.customProgramCacheKey=()=>'plain'+key
@@ -50,16 +61,35 @@ function simplify(m){
  plain.set(m,a)
  return a
 }
+// A material on both a plain mesh and a repeated one needs two programs, and three.js
+// looks the right one up again at every change, about 0.03 ms each time. This gives
+// the repeated ones a material of their own that follows every change of the first.
+const doubles=new WeakMap()
+let doubleIds=1e9
+function double(m){
+ if(!doubles.has(m)){
+   const o=Object.create(m,{id:{value:doubleIds++},uuid:{value:T.MathUtils.generateUUID()},_listeners:{value:undefined,writable:true}})
+   m.addEventListener('dispose',()=>o.dispose())
+   doubles.set(m,o)
+ }
+ return doubles.get(m)
+}
+function separate(list){
+ const plain=new Set(list.filter(([o])=>!o.isInstancedMesh).map(([,m])=>m))
+ for(const item of list)if(item[0].isInstancedMesh&&plain.has(item[1])&&!item[1].transparent)item[1]=double(item[1])
+ return list
+}
 export function applyScene(scene,q){
  const scenery=scene.userData.scenery??=(()=>{
    const list=[]
    scene.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial)list.push([o,o.material])})
-   return list
+   return separate(list)
  })()
  for(const [mesh,material] of scenery)mesh.material=q.simple?simplify(material):material
  scene.traverse(o=>{
    if(!o.isLight||!o.shadow)return
    const s=o.shadow
+   trimShadow(o)
    s.full??={size:s.mapSize.x,normalBias:s.normalBias,near:s.camera.near,edge:s.camera.right}
    if(!q.shadow){s.map?.dispose();s.map=null;return}
    const {size:own,normalBias,near,edge}=s.full,c=s.camera
