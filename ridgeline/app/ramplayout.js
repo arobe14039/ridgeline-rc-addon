@@ -1,4 +1,4 @@
-// Copied by tools/sync-mega-ramp.mjs from ridgeline-unreal, scripts/kitchen-ramp, 1321d86c. Change it there.
+// Copied by tools/sync-mega-ramp.mjs from ridgeline-unreal, scripts/kitchen-ramp, 73ac41c8. Change it there.
 // All numbers of the Big Dipper, the Kitchen's mega ramp. Change them here only, then run drive.mjs.
 // One lap of the room: s = metres along the line from the edge of the start deck, w = metres to the right of its middle.
 // South aisle: the drop and two mega gaps. West: rhythm up to the counter, a leap. North: rollers, up to the counter, islands. East: up and onto the table.
@@ -84,9 +84,9 @@ const table=(run,up,flat,R=8)=>[['bend',up,R],['run',run],['bend',0,3],['flat',f
 export const step=(rise,up,flat,R=9)=>[['bend',up,R],['run',(rise-(R+4)*(1-cos(up*PI/180)))/sin(up*PI/180)],['bend',0,4],['flat',flat]]
 export const MIDR=-5
 export const shape=[
- ['flat',4],['bend',-40,16],['run',9],['bend',0,28],['bend',14,28],['run',4],
- ['gap',11.5,-1,-27],['run',38],['bend',0,50],['bend',18,34],['run',5],
- ['gap',13.5,-1.6,-26],['to',-17,60],['flat',2],['ease',26,LOW+17],['until',B[0][1]+3],
+ ['flat',4],['bend',-40,16],['run',9],['bend',0,28],['bend',7,28],['run',5],
+ ['gap',11.5,-1,-27],['run',42],['bend',0,44],['bend',13,34],['run',4],
+ ['gap',13.5,-1.6,-26],['to',-17,46],['flat',2],['ease',26,LOW+17],['until',B[0][1]+3],
  // West: three steps up to the counter, over the edge again, the leap and one table.
  ...step(4.583,20,9),...step(4.583,20,9),...step(4.583,20,4),['until',432.3],
  ['bend',-18,24],['run',4],['bend',6,30],['run',5],['gap',5.5,-1.5,-22],['to',LOW,64],['flat',6],['waves',2,10,.9],['until',B[1][1]+2],
@@ -99,7 +99,7 @@ export const shape=[
 // with a level shelf for slow cars. Whoever keeps to the middle or the left makes it with every car.
 // split: the left side ends here. long: the right side starts this much further on. shelf: [metres after the lip, height against the lip].
 export const SPLIT=2
-shape.gaps=[{split:SPLIT,long:9,shelf:[7,-1.6]},{split:-1.7,long:8,shelf:[7.4,-2.3]}]
+shape.gaps=[{split:SPLIT,long:9,shelf:[7,-1.6]},{split:SPLIT,long:8,shelf:[7.4,-2.3]}]
 const J=profile(0,TOP,0,shape)
 export const pieces=J.pieces,gaps=pieces.filter(p=>p.gap)
 // Middle height at s, or null over a gap. w picks the side at the mega gaps.
