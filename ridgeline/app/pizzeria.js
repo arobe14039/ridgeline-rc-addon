@@ -88,7 +88,7 @@ export const grater={from:292,to:311,wide:[7.9,7.1],high:8.2,thick:.24}
 // across the rollers and down again on the other side, so it is a bridge for wheels.
 // In the model's own size: half its width, half its length, thickness, and its top
 // at w along it.
-export const mill={x:128.5,z:-36.4,turn:-1.3,k:.8,half:3.4,long:11.6,thick:.14}
+export const mill={x:127.5,z:-57.2,turn:-1.5,k:.8,half:3.4,long:11.6,thick:.14}
 export function sheetTop(w){
  const t=clamp((abs(w)-.8)/(mill.long-1.4)),s=.6*t+.4*t*t*(3-2*t)
  return 4.9-4.78*s
@@ -98,7 +98,7 @@ export const onSheet=(x,z)=>{const [u,w]=inMill(x,z);return abs(u)<mill.half&&ab
 export const sheetNear=(x,z,pad=0)=>{const [u,w]=inMill(x,z);return abs(u)<mill.half+pad/mill.k&&abs(w)<mill.long+pad/mill.k}
 // A heap of flour with a hollow for two eggs, in its own size too. trattoria.js
 // draws it from the same numbers.
-export const mound={x:112.5,z:-37,turn:0,k:.8,reach:6.6}
+export const mound={x:78.3,z:-58,turn:0,k:.8,reach:6.6}
 const heap=[[0,.92],[.7,.93],[1.3,1],[1.9,1.2],[2.35,1.39],[2.75,1.43],[3.2,1.28],[3.9,.84],[4.6,.42],[5.3,.13],[6,0]]
 export const moundRings=heap.flatMap(([r],i)=>i?[(r+heap[i-1][0])/2,r]:[r])
 export const moundWave=(a,r)=>1+(.05*sin(a*3+1)+.035*sin(a*7))*min(1,r/2)
@@ -196,10 +196,10 @@ export function tableHeight(x,z){
 export const standing=[
  ['candle',88,1,.4,1],['cook',103.5,2,.35,1],['pasta',92.5,12.5,.5,1],['basil',150.5,42.6,.2,1],['tomatoes',113,42.6,.3,1],['mozzarella',124.5,45,0,1],['cruet',137.5,43.6,.8,1],
  ['mill',133.5,70.6,0,1],['salt',126.4,72.6,.6,1],['bread',110.5,69.6,.12,1],['parmesan',97,70.2,.4,1],['garlic',89.5,69.4,1,1],['garlic',86.6,71.8,2.6,.8],
- ['napkin',84.5,-27.6,0,1],['napkin',120,-28,0,1],['tomatoes',157,-24,1.2,.8],['garlic',101.8,40.8,.4,.9],['salt',156.4,94.8,0,.8],
+ ['napkin',84.5,-27.6,0,1],['napkin',120,-28,0,1],['tomatoes',157.4,-21.4,1.2,.72],['garlic',101.8,40.8,.4,.9],['salt',156.4,94.8,0,.8],
  // Where the pasta is made: round the two trials at the north end.
- ['wheel',151,-74,3.56,1],['colander',98,-36.4,.3,.85],['flour',mound.x,mound.z,mound.turn,mound.k],['pastamaker',mill.x,mill.z,mill.turn,mill.k],['pastasheet',mill.x,mill.z,mill.turn,mill.k],['tomatoes',94,-57,.9,.9],['basil',112,-57,1.3,1],
- ['cutter',152.5,-49,.5,1],['grapes',88,-75.4,.4,1],['cruet',107,-75,2.2,1],['garlic',121,-74.6,0,1],['parmesan',131.5,-74,1,1],['candle',122,-94,2,.8],['mozzarella',100,-94,.4,.8],['mill',151,-101,0,1],['grapes',140,-110.5,2,.8]
+ ['wheel',151,-74,3.56,1],['colander',97.6,-75.6,1.1,.85],['flour',mound.x,mound.z,mound.turn,mound.k],['pastamaker',mill.x,mill.z,mill.turn,mill.k],['pastasheet',mill.x,mill.z,mill.turn,mill.k],['tomatoes',94,-57,.9,.9],['basil',112,-57,1.3,1],
+ ['cutter',153.6,-56.6,.12,.9],['grapes',88,-75.4,.4,1],['cruet',107,-75,2.2,1],['garlic',121,-74.6,0,1],['parmesan',131.5,-74,1,1],['candle',122,-94,2,.8],['mozzarella',100,-94,.4,.8],['mill',151,-101,0,1],['grapes',140,-110.5,2,.8]
 ]
 export const chairs=[[92,-130,0],[136,-130,0],[177,-62,-PI/2],[177,8,-PI/2],[177,62,-PI/2],[88,114,PI],[132,114,PI]]
 // Two forks hold up the banner over the line.
@@ -233,7 +233,7 @@ export function tableSurface(x,z){
 }
 // Where the cloth begins, and flour that has been spilled: [x, z, radius].
 export const cloth={x0:62.8,z0:-24.6}
-const dusted=[[113,-37,10],[126,-38,9],[104,-57,7],[143,-76,7.5],[96,-75,6.5]]
+const dusted=[[79,-58,10],[127,-57,9],[104,-57,7],[143,-76,7.5],[96,-75,6.5]]
 // What stands on the table, as the map shows it: [x, z, radius, color].
 const tints={wheel:[5.6,[232,168,48]],colander:[5.4,[60,150,138]],candle:[3.6,[206,168,96]],cook:[2.4,[240,232,216]],pasta:[6,[240,222,170]],basil:[3,[96,150,62]],tomatoes:[3.6,[206,56,36]],mozzarella:[4.6,[232,234,238]],cruet:[2,[238,190,60]],mill:[1.9,[112,66,42]],salt:[1.4,[230,230,226]],bread:[5.4,[206,146,72]],parmesan:[2.2,[244,212,120]],garlic:[1.8,[240,228,214]],napkin:[2.6,[214,62,44]],grapes:[2.8,[122,66,126]],cutter:[2.4,[206,212,216]]}
 const served=standing.flatMap(([id,x,z,,k])=>tints[id]?[[x,z,tints[id][0]*k,tints[id][1]]]:[])

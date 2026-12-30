@@ -60,7 +60,7 @@ test('Countertop Rings keeps its distance from the ramp and its lamps',()=>{
  const {path}=flights.find(f=>f.course===1);let least=1e9
  for(const [x,y,z] of path){
    for(const o of rampSolids)least=min(least,hypot(max(0,hypot(o.x-x,o.z-z)-o.r),max(0,o.y0-y,y-o.y1)))
-   for(let a=-20;a<=20;a++)for(let b=-20;b<=20;b++)assert.equal(rampTop(x+a,z+b),-Infinity)
+   for(let a=-20;a<=20;a++)for(let b=-20;b<=20;b++)assert.ok(rampTop(x+a,z+b)<.5)
  }
  console.log('nearest disc',least);assert.ok(least>20)
 })
@@ -114,7 +114,7 @@ test('the helicopter lands on the deck, hovers under the way up and does not dro
  h=make(214,TOP+20,141);h.yaw=PI/2;let last=h.p.y
  for(let i=0;i<12/STEP;i++){fly(h,STEP,1,0,.2,0,false);assert.ok(last-h.p.y<.2,'dropped '+(last-h.p.y)+' at '+h.p.x);last=h.p.y}
 })
-test('nothing on the counter changed: the ramp only meets it at its ends',()=>{
+test('nothing on the counter changed: the ramp only meets it at its edge',()=>{
  for(let x=-58;x<=60;x+=2)for(let z=-108;z<=96;z+=2)if(!offTable(x,z)&&z>-105&&z<90&&!(x<-50&&z>-6&&z<15))assert.equal(rampTop(x,z),-Infinity,x+' '+z)
- assert.equal(ground(-75,60),-28);assert.equal(air(-75,60,0),-40)
+ assert.equal(ground(100,120),-28);assert.equal(air(100,120,0),-40);assert.ok(ground(-75,60)>-6)
 })

@@ -100,6 +100,8 @@ const lines=net=>[Array.from({length:net.rows},(_,i)=>Array.from({length:net.n},
 const all=n=>Array.from({length:n},(_,i)=>i)
 
 // Reads shapes in the order in which rampmodels.js adds them. Gives each `near` and `far`: lists of triangles.
+// Where the lane thins out on the dinner table, a hair too low is under the table.
+function onTable(P){for(let i=0;i<P.length;i+=3)if(P[i]>162||P[i]<147||P[i+1]>1.5||P[i+1]<-1.6||P[i+2]<-60||P[i+2]>-15)return false;return true}
 function reader(){
  let sheet=null
  const hidden=new Map()
@@ -154,7 +156,7 @@ function reader(){
      const spots=list.map(lines),row=all(list[0].rows).map(i=>spots.flatMap(([r])=>r[i]))
      // Round things keep enough corners to stay round.
      const col=list.length===1?spots[0][1]:null,n=list[0].n
-     for(const [out,t] of [[s.near,NEAR],[s.far,FAR]]){
+     for(const [out,t] of [[s.near,onTable(P)?.003:NEAR],[s.far,onTable(P)?.01:FAR]]){
        const R=keep(row.length,i=>row[i],P,t),C=n>2&&col?keep(n,j=>col[j],P,min(t,n>5?.04:t)):all(n)
        for(const g of list)lay(out,g,R,C)
      }
@@ -274,7 +276,7 @@ function cut(list,out=[]){
 
 // ---- What moves: the crowd, the pinwheels and the wheel of teacups. Drawn once at the origin, looking toward +x, and
 // placed by the list `life` of rampmodels.js. The same moves as RidgeRampLife.cpp in the Unreal version.
-const NEARBY=42,CELL=70
+const NEARBY=42,CELL=130
 function life(made,take,material,group){
  const shapes=new Map(),sets=[],M=new T.Matrix4(),R=new T.Matrix4(),P=new T.Vector3(),Y=new T.Matrix4()
  for(const {name,class:kind,mesh} of made.parts)if(kind==='moving')shapes.set(name,[...shapes.get(name)??[],...take(mesh)])

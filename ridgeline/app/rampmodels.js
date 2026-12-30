@@ -1,8 +1,8 @@
-// Copied by tools/sync-mega-ramp.mjs from ridgeline-unreal, scripts/kitchen-ramp, 65ad83f9. Change it there.
+// Copied by tools/sync-mega-ramp.mjs from ridgeline-unreal, scripts/kitchen-ramp, 501d326e. Change it there.
 import {RoundedBoxGeometry as RBG} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries as merge} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {FLOOR} from './rampcourse.js'
-import {smooth,TOP,HALF,HOMEX,COUNTER,line,LENGTH,banks,molds,openings,step,shape,SPLIT,gaps,mid,steep,level,surface,half,point,wall,UP,upLength,upPoint,DECK,height} from './ramplayout.js'
+import {smooth,TOP,HALF,HOMEX,COUNTER,line,LENGTH,banks,molds,home,openings,step,shape,SPLIT,gaps,mid,steep,level,surface,half,point,wall,UP,upLength,upPoint,DECK,height} from './ramplayout.js'
 const {sin,cos,tan,abs,min,max,hypot,PI,sqrt,atan2,floor,ceil,round}=Math,RAD=PI/180
 // Draws the Big Dipper inside the web game's page: put.sh and export.cjs join course.mjs, layout.mjs and this file.
 // Uses the Kitchen's own materials (found in the scene), so Unreal already has them. Only the signs' picture is new.
@@ -18,7 +18,8 @@ let seed=4711;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,pick=l=>l[fl
 // ---- Collecting: triangles per part and material.
 const bags=new Map(),tint=new T.Color();let part='ramp',cls='solid'
 const life=[] // what moves: {name, move, at:[x,y,z,turn], scale, phase, rate, radius}
-const into=(name,c,f)=>{const [p,q]=[part,cls];part=name;cls=c;f();part=p;cls=q}
+// Chance starts anew for every part, so that a change to one leaves the files of the others as they are.
+const turns_={},into=(name,c,f)=>{const [p,q,r]=[part,cls,seed];if(p!==name){const n=turns_[name]=(turns_[name]??0)+1;seed=[...name].reduce((a,x)=>(a*31+x.charCodeAt(0))%2147483629,n*7919)+1}part=name;cls=c;f();part=p;cls=q;seed=r}
 function add(mat,g,color=0xffffff,shade=1,stuff){
  if(!g.index)g.setIndex([...Array(g.attributes.position.count).keys()])
  const n=g.attributes.position.count,c=new Float32Array(n*3)
@@ -109,23 +110,25 @@ const need=n=>!only||only.includes(n)
 // The lane itself, its timbers, the tower and the way up. Runs inside build() of models.js.
 const flatAt=(lane,a,b,w=0)=>{const p=lane.at(a,w),q=lane.at(b,w);for(let i=1;i<12;i++){const m=lane.at(a+(b-a)*i/12,w);if(abs(p[1]+(q[1]-p[1])*i/12-m[1])>.004)return false}return true}
 const DECKT=.32
-const [G1,G2,G3,G4,G5]=gaps,E_=1e-5,[B1,B2,B3,B4]=banks.map(b=>[b.a-b.fore,b.b+b.aft]),[MA,MB]=molds,TABLE=LENGTH-(COUNTER.x1-HOMEX)-.6
+const [G1,G2,G3,G4,G5]=gaps,E_=1e-5,[B1,B2,B3,B4]=banks.map(b=>[b.a-b.fore,b.b+b.aft]),[MA,MB]=molds,TABLE=LENGTH-(COUNTER.x1-HOMEX)
 // Every part is shorter than 95 m: a, b along the lane, w: only this side, c: color of the edges, n: name, bank.
 const zones=[
  {a:0,b:G1.d0,c:C.teal,n:'run'},{a:G1.d0+G1.shelf[0]+E_,b:G1.d1+G1.long,w:[-HALF,SPLIT],c:C.terra,n:'hill1'},{a:G1.d1+G1.long+E_,b:G2.d0,c:C.terra,n:'hill1'},
  {a:G2.d0+G2.shelf[0]+E_,b:G2.d1+G2.long,w:[-HALF,SPLIT],c:C.must,n:'hill2'},{a:G2.d1+G2.long+E_,b:MA.a,c:C.must,n:'hill2'},{a:MA.a,b:B1[0],c:C.must,n:'mold_south',mold:1},
  {a:B1[0],b:B1[1],c:C.teal,n:'bank1',bank:1,mold:2},{a:B1[1],b:G3.d0,c:C.terra,n:'mold_west1',mold:1},{a:G3.d1+E_,b:B2[0],c:C.must,n:'mold_west2',mold:1},
  {a:B2[0],b:B2[1],c:C.orange,n:'bank2',bank:1,mold:2},{a:B2[1],b:MA.b,c:C.teal,n:'mold_north1',mold:1},{a:MA.b,b:G4.d0,c:C.olive,n:'north'},
- {a:G4.d1+E_,b:G5.d0,c:C.red,n:'isle'},{a:G5.d1+E_,b:MB.a,c:C.must,n:'glide'},{a:MB.a,b:B3[0],c:C.must,n:'mold_glide',mold:1},{a:B3[0],b:B3[1],c:C.teal,n:'bank3',bank:1,mold:2},{a:B3[1],b:MB.b,c:C.terra,n:'mold_rise',mold:1},{a:MB.b,b:B4[0],c:C.terra,n:'rise'},{a:B4[0],b:B4[1],c:C.must,n:'bank4',bank:1},{a:B4[1],b:TABLE,c:C.terra,n:'home'}]
+ {a:G4.d1+E_,b:G5.d0,c:C.red,n:'isle'},{a:G5.d1+E_,b:MB.a,c:C.must,n:'glide'},{a:MB.a,b:B3[0],c:C.must,n:'mold_glide',mold:1},{a:B3[0],b:B3[1],c:C.teal,n:'bank3',bank:1,mold:2},{a:B3[1],b:MB.b,c:C.terra,n:'mold_rise',mold:1},{a:MB.b,b:B4[0],c:C.terra,n:'rise'},{a:B4[0],b:B4[1],c:C.must,n:'bank4',bank:1},{a:B4[1],b:LENGTH,c:C.terra,n:'home',mold:1}]
+// A hair before the jump: a rounding error past it would already be the height of the landing, a wall across the lane.
+for(const z of zones)if(gaps.some(g=>abs(g.d0-z.b)<.01))z.b-=1e-6
 // Where the hollow of the lane fades out toward a level place.
 const mix=(a,b)=>rows(a,b,1).some(s=>level(s)>.001&&level(s)<.999)
-// Where the lane is open to the side: at the joins, on the right.
+// Where the lane is open to the side: along the molds, on the right.
 const spans=(a,b,k)=>{let L=[[a,b]];if(k>0)for(const [a,b] of openings)L=L.flatMap(([p,q])=>[[p,min(q,a)],[max(p,b),q]].filter(([x,y])=>y-x>.3));return L}
 const sheets=[0xe9b777,0xe2ab69,0xefc084,0xe5b172]
 for(const z of zones)if(z.mold!==1&&(need(z.n)||need('track')))into(z.n,'solid',()=>{
  const [w0,w1]=z.w??[-HALF,HALF],cols=z.w?[w0,w1]:[w0,-2.35,2.35,w1],n=max(1,round((z.b-z.a)/7.4)),len=(z.b-z.a)/n
  // Sheets of plywood, each a little different, laid row by row.
- for(let i=0;i<n;i++){const a=z.a+i*len,b=a+len,fine=z.bank||steep(a)+steep(b)>0||mix(a,b)?.5:flatAt(ramp,a,b,(w0+w1)/2)?len:.6
+ for(let i=0;i<n;i++){const a=z.a+i*len,b=i<n-1?a+len:z.b,fine=z.bank||steep(a)+steep(b)>0||mix(a,b)?.5:flatAt(ramp,a,b,(w0+w1)/2)?len:.6
   for(let c=0;c<(z.mold?1:cols.length-1);c++){const W=z.bank||steep(a)+steep(b)>0||mix(a,b)?rows(cols[c],cols[c+1],.6):cols[c+1]-cols[c]>4.4&&cols[c]*cols[c+1]>0?rows(cols[c],cols[c+1],.78):[cols[c],...(cols[c]<-2.61?rows(-6.4,-2.6,.8).filter(w=>w>cols[c]&&w<cols[c+1]):[]),cols[c+1]]
    sheet(ramp,rows(a,b,fine),W,DECKT,M.ply,z.bank&&c===0?(i%2?C.white:z.c):!z.bank&&!z.w&&c!==1&&i%3===1?z.c:pick(sheets),{shade:.93+rnd()*.12})}}
  // Curbs, in painted lengths, just outside the lane.
@@ -152,9 +155,9 @@ if(need('track')){for(const g of gaps){const by=zones.find(z=>abs(z.b-g.d0)<.01)
  into(on,'solid',()=>{if(g.split){landlip(g.d0+g.shelf[0]+.2,-HALF,SPLIT);landlip(g.d1+g.long+.2,SPLIT+.1,HALF)}else landlip(g.d1+.2,-HALF,HALF)})}}
 function landlip(s,a,b){edge(grid(ramp,[s,s+.05],rows(a,b,.4),-.36)[0])}
 // ---- Arrows on the run-ins
-if(need('track')){for(const [a,b,d] of [[16,50,4],[104,G2.d0-2,4],[217,251,5],[322,330,4],[338,344,3],[361,367,3],[384,390,3],[398,410,4],[G3.d0-4,G3.d0-3,4],[492,524,6],[600,606,3],[664,672,4],[692,699,3.5],[708,712,4],[G5.d1+16,808,6],[893,916,5],[B4[1]+1,TABLE-2,4]])for(let s=a;s<=b;s+=d){const z=zones.find(z=>s>=z.a+1&&s<z.b-1.5&&!z.w);if(z)into(z.n,'solid',()=>chevron(ramp,s,0,1.7))}
+if(need('track')){for(const [a,b,d] of [[16,50,4],[104,G2.d0-2,4],[217,251,5],[322,330,4],[338,344,3],[361,367,3],[384,390,3],[398,410,4],[G3.d0-4,G3.d0-3,4],[492,524,6],[600,606,3],[664,672,4],[692,699,3.5],[708,712,4],[G5.d1+16,808,6],[893,916,5],[B4[1]+3,LENGTH-1,4]])for(let s=a;s<=b;s+=d){const z=zones.find(z=>s>=z.a+1&&s<z.b-1.5&&!z.w);if(z)into(z.n,'solid',()=>chevron(ramp,s,0,1.7))}
  // Distance lines on the landings, every ten feet from the edge of the jump. The game shows one of our metres as half a metre.
- for(const [g,n,end] of [[G1,'hill1',113],[G2,'hill2',200]])into(n,'solid',()=>{for(let d=30;d<=100;d+=10){const s=g.d0+d*.6096;if(s>end)break;const w=mid(s,3)===null||s<g.d1+g.long+.4?[-6.2,SPLIT-.4]:[-6.2,6.2];sticker(ramp,[s-.14,s+.14],w,M.paint,d%50?C.white:C.orange);number(ramp,s+1.5,d<100?-5.1:-4.4,d);if(w[1]>0)number(ramp,s+1.5,4.4,d)}})}
+ for(const [g,n,end] of [[G1,'hill1',113],[G2,'hill2',200]])into(n,'solid',()=>{for(let d=30;d<=100;d+=10){const s=g.d0+d*.6096;if(s>end)break;const w=mid(s,3)===null||s<g.d1+g.long+.4?[-6.2,SPLIT-.4]:[-6.2,6.2];sticker(ramp,[s-.14,s+.14],rows(...w,.6),M.paint,d%50?C.white:C.orange);number(ramp,s+1.5,d<100?-5.1:-4.4,d);if(w[1]>0)number(ramp,s+1.5,4.4,d)}})}
 // Numbers as painted strokes: seven bars each, read by a driver who comes from s-.
 function number(lane,s,w,n){const seg=['abcdef','bc','abged','abgcd','fgbc','afgcd','afgedc','abc','abcdefg','abcdfg'],str=String(n)
  ;[...str].forEach((d,i)=>{const x=w+(i-(str.length-1)/2)*1.7,h=1.05,v=.55,t=.13,B={a:[-v,v,h,h],g:[-v,v,0,0],d:[-v,v,-h,-h],f:[-v,-v,0,h],b:[v,v,0,h],e:[-v,-v,-h,0],c:[v,v,-h,0]}
@@ -197,7 +200,7 @@ const planks=[0xe0a05c,0xb8713a,0xe9b777,0xcf8a4a]
 // ---- Molds: the worktop goes on past its edge and becomes the lane. One closed piece of its own wood, 1.26 thick like the worktop,
 // with a soft rim on the outside, on cabinets like the counter's.
 const TOPT=1.26,RIMP=[[.3,.05],[.6,.22],[.86,.52],[1.08,.76],[1.3,.84],[1.52,.76],[1.68,.5],[1.72,.1],[1.72,-.6],[1.68,-1.05],[1.5,-1.24],[1.2,-1.3]]
-const TEAL=60.0
+const TEAL=60.0,RIMP_HOME=RIMP
 const grain=(x,z,teal)=>teal?[(x-110)/14,(z+8)/14]:[(x+60)/40,z>-45?(99-z)/51.34:z<-65?-z/51.34:lerp((99-z)/51.34,1-z/51.34+(99/51.34-1)*0,smooth(-45,-65,z))]
 // w0: how far it reaches to the left: the lane's right edge beside a gap, a part of the lane on a bank, else all of it with the rim.
 function moldPiece(m,a,b,w0,wood){
@@ -284,8 +287,23 @@ if(need('track')){into('deck','solid',()=>{const {x0,x1,z0,z1}=DECK,edge=(a,b)=>
    for(let i=1;i<P.length;i++){bar(bot[i-1],bot[i],.42,.5,M.paint,C.red);bar(top[i-1],top[i],.42,.5,M.paint,C.red);if(i<P.length-1)bar(top[i],bot[i],.26,.34,M.oak,C.light);bar(i%2?top[i-1]:bot[i-1],i%2?bot[i]:top[i],.22,.34,M.oak,C.honey)}}
  })}
 // ---- Home: the lane runs out on the table.
-if(need('track'))into('home','solid',()=>{const S=rows(TABLE,LENGTH,.5);wedge(ramp,S,rows(-HALF,HALF,2),.004,planks);for(const k of [-1,1]){const n=4,e=LENGTH-5,l=(e-TABLE)/n;for(let i=0;i<n;i++)follow(ramp,rows(TABLE+i*l+.02,TABLE+(i+1)*l-.02,.6),k*(HALF+.24),.48,.6,-.42,M.paint,i%2?C.white:C.terra)}
- for(let s=TABLE+1.5;s<LENGTH-1;s+=4)chevron(ramp,s,0,1.7)})
+// ---- Home: the dinner table reaches out past its edge and takes the lane in. Over the floor it has the soft rim and the thickness of the
+// other molds, on the table it is a low hill of the same boards that thins out to nothing.
+if(need('track'))for(const [n,a,b,over] of [['home',home.a,TABLE,true],['home_table',TABLE,LENGTH,false]])into(n,'solid',()=>{
+ const S=rows(a,b,.5),N=14,M_=20,side=(s,k)=>{const d=home.reach(s,k),L=[];for(let i=1;i<=N;i++)L.push([...home.at(s,k,d*i/N),k*(half(s)+d*i/N)])
+   const e=L.at(-1),q=line.at(s),o=[sin(q.a)*k,-cos(q.a)*k],off=(x,y)=>[e[0]+o[0]*x,y,e[2]+o[1]*x,e[3]+k*x]
+   if(over)for(const [x,y] of RIMP_HOME)L.push(off(x,e[1]+y));else L.push(off(.35,.004),off(.35,-.03));return L}
+ const top=S.map(s=>[...side(s,-1).reverse(),...rows(-HALF,HALF,2*HALF/M_).map(w=>{const p=ramp.at(s,w);return [...p,w*half(s)/HALF]}),...side(s,1)])
+ const E=over?RIMP_HOME.length:1,ring=top.map(r=>[...r,...r.slice(E+(over?0:1),r.length-E-(over?0:1)).reverse().map(q=>[q[0],over?q[1]-TOPT:-.03,q[2],q[3]])]),n_=ring[0].length,nt=top[0].length
+ const sheet_=(from,to,close)=>{const P=[],U=[],I=[],w=to-from;ring.forEach(r=>{for(let j=from;j<to;j++){const q=r[j%n_];P.push(q[0],q[1],q[2]);U.push(...grain(q[0],q[2],true))}});for(let i=0;i<S.length-1;i++)for(let j=0;j<w-1;j++){const a=i*w+j,b=a+w;I.push(a,b,b+1,a,b+1,a+1)}const g=geo(P,U,I);if(up3(g)!==close)flip(g);add(M.teal,g)}
+ sheet_(0,nt,false);sheet_(nt-1,n_+1,true)
+ for(const i of [0,S.length-1]){const r=ring[i],F=T.ShapeUtils.triangulateShape(r.map(q=>new T.Vector2(q[3],q[1])),[]),P=[],U=[];for(const q of r){P.push(q[0],q[1],q[2]);U.push(...grain(q[0],q[2]+q[1],true))}
+  const g=geo(P,U,F.flat()),q=line.at(S[i]),f=[-cos(q.a)*(i?1:-1),-sin(q.a)*(i?1:-1)],Q=g.attributes.normal;let d=0;for(let k=0;k<Q.count;k++)d+=Q.getX(k)*f[0]+Q.getZ(k)*f[1];if(d<0)flip(g);add(M.teal,g)}
+ if(over){// Cabinets below: both sides follow the rim in steps, and one face toward the last bank.
+  const at=(s,k)=>{const p=home.at(s,k,max(0,home.reach(s,k)-.1));return [p[0],p[2]]},P=[a+.7,a+(b-a)*.5,b]
+  for(const k of [-1,1])for(let i=0;i<P.length-1;i++){const A=at(P[i],k),B=at(P[i+1],k),l=hypot(B[0]-A[0],B[1]-A[1]);let n=[(B[1]-A[1])/l,-(B[0]-A[0])/l];if(n[1]*-k<0)n=[-n[0],-n[1]];cabinets(A,B,u=>{const s=P[i]+(P[i+1]-P[i])*u;return home.y(s,k,home.reach(s,k))},n,9)}
+  const A=at(a+.7,-1),B=at(a+.7,1);cabinets(A,B,()=>home.y(a+.7,1,0),[1,0],7)}})
+if(need('track'))into('home_line','soft',()=>{for(let s=home.a+.5;s<LENGTH-3;s+=3.4)for(const k of [-1,1])sticker(ramp,rows(s,s+2.4,.6),k>0?[HALF-.5,HALF-.24]:[-HALF+.24,-HALF+.5],M.tape,C.tape)})
 
 // What stands around the Big Dipper: signs, lights, the cake and the soup under the big gaps, the crowd. Runs inside build() of models.js.
 // ---- One picture for all signs, painted by hand: 2048 x 2048, rows from the top.

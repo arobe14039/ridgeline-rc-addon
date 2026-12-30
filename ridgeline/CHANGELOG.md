@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.274.2
+
+**The Big Dipper rolls home into the dinner table**
+
+- At the finish the blue table itself rises on both sides and takes the track in, with no edge.
+- After the finish there is a long free stretch of table to slow down on. The pasta maker, the flour, the colander, the pizza cutter and a bunch of tomatoes stand elsewhere now.
+- A stray wall across the track at the first island jump is gone, and the distance lines lie flat on the landings.
+
+## 1.274.1
+
+**The Big Dipper: a better camera on the drops and clear ways on and off**
+
+- On the steep drops the camera stays above the track behind you.
+- Seven loose things on the counter and the dinner table have moved out of the way of the ramp.
+
 ## 1.274.0
 
 **Split screen for up to four players**
