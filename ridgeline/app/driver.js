@@ -16,13 +16,13 @@ export const tidy=text=>Array.from(String(text??'').replace(/\s+/g,' ').trim()).
 const read=key=>{try{return localStorage.getItem(key)}catch{return null}}
 const keep=(key,value)=>{try{localStorage.setItem(key,value)}catch{}}
 
-export function createDriver(guest,changed){
- const $=id=>document.getElementById(id),prefix=guest?'p2:':''
+export function createDriver(seatNumber,changed){
+ const $=id=>document.getElementById(id),guest=seatNumber>1,prefix=guest?'p'+seatNumber+':':''
  const dialog=$('driver'),input=$('driverName')
  let name=tidy(read(prefix+'driverName')),done=null
- // Player two joins at the press of a button, so starts with a name that says
+ // Players two to four join at the press of a button, so each starts with a name that says
  // whose screen it is. Settings can change it.
- if(guest&&!name)name=tidy(tidy(read('driverName')||'Player').slice(0,MAX-3)+' P2')
+ if(guest&&!name)name=tidy(tidy(read('driverName')||'Player').slice(0,MAX-3)+' P'+seatNumber)
  // Read each time, because an account brings its own to a new device.
  let player=null
  function seat(){

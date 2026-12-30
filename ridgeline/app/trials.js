@@ -295,7 +295,7 @@ export function outdated(store,prefix,id,vehicle){
  }catch{return null}
 }
 // The quickest saved run of an event across vehicles and split-screen seats.
-export function loadFastest(store,id,vehicles,prefixes=['','p2:']){
+export function loadFastest(store,id,vehicles,prefixes=['','p2:','p3:','p4:']){
  let fastest=null
  for(const prefix of prefixes)for(const vehicle of vehicles){
    const best=loadBest(store,prefix,id,vehicle)

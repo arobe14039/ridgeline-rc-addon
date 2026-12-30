@@ -3,6 +3,7 @@ import * as T from './node_modules/three/build/three.module.js'
 import {events,Lap,Watch,restart,FAULT,medalOf,goalOf,paceOf,loadBest,saveBest,outdated,ghostAt,clock,gap,RATE} from './trials.js'
 import {createGates} from './gates.js'
 import {createCheckpoints} from './checkpoints.js'
+import {view as ownView} from './split.js'
 import {byCourse} from './stages.js'
 import {counts} from './tuning.js'
 import {createHoops} from './airfield.js'
@@ -181,7 +182,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause}){
  }
  // The other split-screen seat, or another tab, saved a run.
  addEventListener('storage',e=>{
-   const id=e.key?.match(/^(?:p2:)?trial:([^:]+):/)?.[1]
+   const id=e.key?.match(/^(?:p[2-4]:)?trial:([^:]+):/)?.[1]
    if(id)for(const known of fastest.keys())if(String(known)===id)refresh(known)
  })
  // Any teleport other than a recovery ends the run.
@@ -320,7 +321,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause}){
      if(flash>0&&(flash-=elapsed)<=0)idle()
      if(boardTime>0&&(boardTime-=elapsed)<=0)board()
      if(event.offroad)gates.update(event,lap,elapsed)
-     signs.update(event,lap,sim,cam,elapsed,innerWidth,innerHeight)
+     signs.update(event,lap,sim,cam,elapsed,ownView().width,ownView().height)
    }
    built=false;applause?.update(elapsed)
    for(const [id,ghost] of ghosts){

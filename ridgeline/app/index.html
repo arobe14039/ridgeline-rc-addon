@@ -18,7 +18,7 @@ button:focus-visible{outline:3px solid #ff893e;outline-offset:2px}
 kbd{display:inline-grid;place-items:center;min-width:22px;font:700 11px A;border:1px solid #ffffff59;border-bottom-width:2px;padding:3px 6px;border-radius:5px;background:#0c1218a8;color:#fff}
 .touch kbd,.controller kbd{display:none}
 hr{border:0;border-top:1px solid var(--line)}
-dialog{background:var(--solid);color:white;border:1px solid var(--line);border-radius:1rem;padding:1.5rem;max-height:90vh;max-height:90dvh;overflow:auto;line-height:1.5}
+dialog{background:var(--solid);color:white;border:1px solid var(--line);border-radius:1rem;padding:1.5rem;max-height:calc(90*var(--vh));overflow:auto;line-height:1.5}
 dialog::backdrop{background:#070a0eb8}
 /* ---- Driving display -------------------------------------------------- */
 header{display:contents}
@@ -54,7 +54,7 @@ header{display:contents}
 .settled #hints,.settled:not(.duo) #joinLocal{opacity:0;visibility:hidden}
 #cableStatus{left:50%;top:calc(var(--t) + 62px);transform:translateX(-50%);white-space:nowrap;pointer-events:none}
 #cableStatus:not(:empty){font:700 14px A;background:var(--plate);border:1px solid var(--line);padding:9px 13px;border-radius:9px}
-#labHud{left:var(--l);top:calc(var(--t) + 64px);margin:0;background:#0a1524dc;border-left:3px solid #56dfd8;padding:9px;color:#efffff;font:clamp(9px,1vw,13px)/1.5 monospace;pointer-events:none}
+#labHud{left:var(--l);top:calc(var(--t) + 64px);margin:0;background:#0a1524dc;border-left:3px solid #56dfd8;padding:9px;color:#efffff;font:clamp(9px,calc(1*var(--vw)),13px)/1.5 monospace;pointer-events:none}
 /* ---- Best times ------------------------------------------------------- */
 .board{display:grid;gap:3px;margin:10px 0 0;padding:0;list-style:none;font:700 14px A;text-align:left}
 .board li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:0 8px;align-items:baseline;padding:3px 8px;border-radius:6px;background:#ffffff12}
@@ -69,19 +69,19 @@ header{display:contents}
 #boards>div{padding:12px;border:1px solid #ffffff14;border-radius:12px;background:#ffffff08}#boards>div>b{font:21px/1 B}
 #boards>div:focus-visible{outline:3px solid #ff893e;outline-offset:2px}#boards p{margin:10px 0 0;color:var(--dim)}
 @media(max-height:500px){#trial .board,#challenge .board{gap:1px;margin-top:5px;padding:2px;font-size:12px}#trial .board li,#challenge .board li{padding:1px 6px}.touch #challenge>small:first-child{display:none}}
-#account{width:min(28rem,94vw);padding:1.25rem;touch-action:pan-y}#account .bar{display:flex;align-items:center;gap:1rem;margin:0 0 .875rem}#account .bar strong{font-size:1.75rem;line-height:1.1}#account .bar button{margin-left:auto;width:3rem;height:3rem;padding:0;display:grid;place-items:center;flex:none}
+#account{width:min(28rem,calc(94*var(--vw)));padding:1.25rem;touch-action:pan-y}#account .bar{display:flex;align-items:center;gap:1rem;margin:0 0 .875rem}#account .bar strong{font-size:1.75rem;line-height:1.1}#account .bar button{margin-left:auto;width:3rem;height:3rem;padding:0;display:grid;place-items:center;flex:none}
 #account form{display:grid;gap:.75rem}#account p{margin:0;font-size:1rem;color:#dbe3ea;overflow-wrap:anywhere}#account p.small{font-size:.9375rem;color:var(--dim)}#account p.warn{color:#ffd08a}#account [role=alert]{color:#ffc09a}#account [role=alert]:empty{display:none}
 #account label{display:grid;gap:.3rem;font:700 .9375rem A;color:var(--dim)}#account input{width:100%;min-height:3rem;padding:.7rem .875rem;font:500 1.0625rem A;color:#fff;background:#060a0e;border:1px solid #ffffff40;border-radius:.5625rem;user-select:text;-webkit-user-select:text;touch-action:manipulation}#account input:focus{outline:2px solid #ff8a4a;outline-offset:1px}
 #account form button{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:3.25rem;font-size:1.0625rem;border:2px solid transparent}#account button.go,#account .pack button{background:var(--hot);color:var(--ink)}#account .foot{display:flex;flex-wrap:wrap;gap:.625rem}#account .foot button{flex:1 1 9rem}#account .busy{opacity:.6;pointer-events:none}
 #account a,#about a{display:inline-block;padding:.75rem 1rem .75rem 0;color:var(--hot-soft);font-size:1rem}#about{margin:1rem 0 0}
 #account .pack{display:grid;gap:.5rem;padding:1rem;border:1px solid #ffffff2e;border-radius:.75rem;background:#ffffff0a}.pack>div{display:flex;align-items:baseline;gap:1rem}.pack b{font:1.5rem/1 B}#account .pack strong{margin-left:auto;font-size:1.5rem;color:var(--hot-soft)}.pack button{display:flex;align-items:center;justify-content:center;gap:.5rem}
-#account.shop{width:min(46rem,94vw)}#account .pack ul,#account .gifts{display:grid;grid-template-columns:repeat(auto-fill,minmax(7rem,1fr));gap:.625rem;margin:0;padding:0;list-style:none}#account .pack li,#account .gifts li{display:grid;gap:.375rem;align-content:start;font:700 .9375rem/1.2 A}#account .pack img,#account .gifts img{display:block;width:100%;aspect-ratio:560/330;object-fit:contain;border-radius:.5rem;background:radial-gradient(ellipse at 50% 62%,#4d6073,#1b2530 72%)}#account .pack .course img{object-fit:cover}#account .pack em{margin-left:auto;font:700 1rem A;color:#8fe0a4}
-#driver{width:min(36rem,94vw)}#driver strong{font-size:1.75rem;line-height:1.1}#driver p{margin:0.625rem 0 0.875rem;color:var(--dim)}
+#account.shop{width:min(46rem,calc(94*var(--vw)))}#account .pack ul,#account .gifts{display:grid;grid-template-columns:repeat(auto-fill,minmax(7rem,1fr));gap:.625rem;margin:0;padding:0;list-style:none}#account .pack li,#account .gifts li{display:grid;gap:.375rem;align-content:start;font:700 .9375rem/1.2 A}#account .pack img,#account .gifts img{display:block;width:100%;aspect-ratio:560/330;object-fit:contain;border-radius:.5rem;background:radial-gradient(ellipse at 50% 62%,#4d6073,#1b2530 72%)}#account .pack .course img{object-fit:cover}#account .pack em{margin-left:auto;font:700 1rem A;color:#8fe0a4}
+#driver{width:min(36rem,calc(94*var(--vw)))}#driver strong{font-size:1.75rem;line-height:1.1}#driver p{margin:0.625rem 0 0.875rem;color:var(--dim)}
 #driver input{width:100%;padding:0.8125rem 0.875rem;font:700 1.125rem A;color:#fff;background:#060a0e;border:1px solid #ffffff40;border-radius:0.5625rem;user-select:text;-webkit-user-select:text;touch-action:manipulation}
 #driver input:focus{outline:2px solid #ff8a4a;outline-offset:1px}#driver #driverError{margin:0.375rem 0;min-height:1.3125rem;color:#ffc09a}
 #driver form>div{display:flex;flex-wrap:wrap;gap:0.625rem}#driver button{display:flex;align-items:center;justify-content:center;gap:.5rem;flex:1 1 auto;min-height:3.25rem;font-size:1.0625rem;border:2px solid transparent}#driver #driverSave{background:var(--hot);color:var(--ink)}
 /* ---- Time trial ------------------------------------------------------- */
-#soundHint{position:absolute;left:50%;bottom:calc(var(--b) + 52px);transform:translateX(-50%);max-width:90vw;padding:12px 18px;border-radius:12px;background:#0c1218eb;border:1px solid var(--hot);color:#fff;text-align:center;pointer-events:none}
+#soundHint{position:absolute;left:50%;bottom:calc(var(--b) + 52px);transform:translateX(-50%);max-width:calc(90*var(--vw));padding:12px 18px;border-radius:12px;background:#0c1218eb;border:1px solid var(--hot);color:#fff;text-align:center;pointer-events:none}
 #soundHint[hidden],.home #soundHint,.editing #soundHint,.guest #soundHint{display:none}
 #trial{left:50%;top:var(--t);transform:translateX(-50%);display:grid;justify-items:center;pointer-events:none;text-align:center}
 .clock{display:flex;align-items:center;gap:8px;padding:8px;border-radius:14px;background:var(--plate);border:1px solid var(--line)}
@@ -135,7 +135,7 @@ body.ontrial:not(#_) #cableStatus{top:calc(var(--t) + 118px)}
 #raceLap{display:block;min-width:118px;font-size:26px;line-height:1}#raceTime{font:700 16px A;font-variant-numeric:tabular-nums;color:#dfe6ed}
 #raceNote{margin-top:8px;font:700 16px A}#raceNote:not(:empty){padding:7px 14px;border-radius:9px;background:var(--plate);white-space:nowrap}#raceNote[data-tone=bad]{color:#ffc09a}
 #raceNews{margin-top:7px;padding:7px 14px;border-radius:9px;background:var(--plate);font:700 15px A;white-space:nowrap}#raceNews[data-tone=bad]{background:#7d2413e8}#raceNews[data-tone=good]{background:#1d5a35e8}
-@media(max-width:900px){body:not(.touch):not(.duo) :is(#raceNote,#raceNews){box-sizing:border-box;width:max-content;max-width:calc(100vw - 448px);white-space:normal;text-align:center}}
+@media(max-width:900px){body:not(.touch):not(.duo) :is(#raceNote,#raceNews){box-sizing:border-box;width:max-content;max-width:calc(calc(100*var(--vw)) - 448px);white-space:normal;text-align:center}}
 /* The item a driver holds. It sits by the right thumb, over the map or the pedals. */
 #itemSlot{position:absolute;right:var(--r);bottom:calc(var(--b) + 172px);width:96px;display:grid;justify-items:center;pointer-events:none}
 #raceItem[hidden]{display:none}#raceItem{position:relative;width:96px;height:96px;padding:0;border:2px solid #ffffff40;border-radius:18px;background:linear-gradient(#1c2530e0,#0d131ae0);box-shadow:0 6px 18px #0007;pointer-events:auto;touch-action:none;opacity:1}
@@ -172,7 +172,7 @@ body.ontrial:not(#_) #cableStatus{top:calc(var(--t) + 118px)}
 body.staged>:is(#itemSlot,header,#dash,#mapCorner,#hints,#touch,#cableStatus){display:none!important}.staged #joinLocal,.editing #raceStage{display:none!important}
 #raceStage{position:absolute;inset:0 0 var(--bar);z-index:2;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:linear-gradient(180deg,#080d13e6,#080d13c4 45%,#080d13f0)}
 .rhead,.rfoot{display:flex;align-items:center;gap:0.625rem 1rem;padding:1.125rem var(--r) 0.875rem var(--l)}
-.rhead h2{margin:0;font:clamp(1.75rem,3.4vw,2.875rem)/1 B;text-transform:uppercase}.rhead p,.rfoot p{margin:0.375rem 0 0;color:var(--dim);font-size:0.9375rem;line-height:1.35}
+.rhead h2{margin:0;font:clamp(1.75rem,calc(3.4*var(--vw)),2.875rem)/1 B;text-transform:uppercase}.rhead p,.rfoot p{margin:0.375rem 0 0;color:var(--dim);font-size:0.9375rem;line-height:1.35}
 .rtools{display:flex;gap:0.5rem;margin-left:auto}.rcode{display:flex;align-items:center;gap:0.625rem;min-height:2.875rem;padding:0 0.875rem;border:1px solid var(--hot-soft);border-radius:0.5625rem;color:var(--dim);font-size:0.875rem;line-height:1.1;white-space:nowrap}.rcode b{font:1.875rem/1 B;font-weight:normal;letter-spacing:.12em;margin-right:-.12em;color:#fff;user-select:text;-webkit-user-select:text}
 .rtools button,.rfoot button{display:flex;align-items:center;justify-content:center;gap:0.5625rem;min-height:2.875rem;border:1px solid var(--line);white-space:nowrap}
 .rfoot{border-top:1px solid var(--line);background:#0c1218e0;padding:0.75rem var(--r) max(0.875rem,env(safe-area-inset-bottom)) var(--l)}.rfoot p{margin:0 auto 0 0}
@@ -204,11 +204,11 @@ body.staged>:is(#itemSlot,header,#dash,#mapCorner,#hints,#touch,#cableStatus){di
 .rtable li{display:flex;align-items:center;gap:0.75rem;min-height:3.125rem;padding:0.25rem 1rem;border-radius:0.625rem;background:#1a232ddb}.rtable .gone{opacity:.55}
 .rtable i{width:1.125rem;font:1.5rem/1 B;font-style:normal;color:var(--dim)}.rtable:not(.tally) li:first-child i,.rtable .rlead i{color:#ffd060}.rtable .rmove{min-width:1.7rem;margin:0;padding:0;background:none;text-align:right;color:#8d9aa7}.rtable .rmove[data-up='1']{color:var(--good)}.rtable img{width:3.625rem;height:2.25rem;object-fit:contain}.rtable b{flex:1;min-width:0;font-size:1rem}.rtable span{white-space:nowrap}
 .rtable span{font-variant-numeric:tabular-nums;color:#dfe6ed}.rtable em{min-width:2.75rem;text-align:right;font:1.375rem/1 B;color:var(--hot-soft)}
-.rwinner{grid-column:1/-1;display:flex;align-items:center}.rwinner small{color:#ffd060}.rwinner strong{display:block;font:clamp(2.25rem,5vw,4.25rem)/1 B}
+.rwinner{grid-column:1/-1;display:flex;align-items:center}.rwinner small{color:#ffd060}.rwinner strong{display:block;font:clamp(2.25rem,calc(5*var(--vw)),4.25rem)/1 B}
 .rtable span{font-size:1rem}.rwinner small{font-size:1rem}.rwinner span{font-size:1.125rem}.rplaces{color:var(--dim)!important;font-size:.9375rem}
 /* The podium shows on the left, or above on a tall screen. */
 #raceStage.prize{background:linear-gradient(90deg,#080d1300 50%,#080d13d9 74%),linear-gradient(180deg,#080d13b8,#080d1300 24%,#080d1300 74%,#080d13e6)}
-.prize .rbody.results{grid-template-columns:minmax(0,1fr) minmax(19rem,min(27rem,40vw));grid-template-rows:minmax(0,1fr)}.prize .rbody>.rwinner{grid-area:1/1;align-self:end;text-shadow:0 .125rem 1rem #000c}.prize .rbody>section:not(.rwinner){grid-area:1/2}
+.prize .rbody.results{grid-template-columns:minmax(0,1fr) minmax(19rem,min(27rem,calc(40*var(--vw))));grid-template-rows:minmax(0,1fr)}.prize .rbody>.rwinner{grid-area:1/1;align-self:end;text-shadow:0 .125rem 1rem #000c}.prize .rbody>section:not(.rwinner){grid-area:1/2}
 .prize .rtable li{min-height:2.75rem}
 .touch #raceCogs{font-size:19px;padding-left:10px;gap:4px}.touch #raceCogs i{width:16px;height:16px}.touch #racePlace{font-size:42px}.touch #raceNth{font-size:17px}.touch #raceLap{font-size:20px;min-width:92px}.touch .rplate{gap:11px;padding:6px 13px 6px 10px}.touch .rpos{padding-right:11px}.touch #raceTime,.touch #raceNote{font-size:14px}
 .duo #race{top:calc(var(--t) + 58px)}
@@ -256,7 +256,7 @@ body.controller.ontrial:not(#_) #cableStatus{top:calc(var(--t) + 134px)}.duo.con
 .driverTag.cpu{--accent:#ffc078}
 .driverTag:before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 7px var(--accent)}
 .driverTag:after{content:'';position:absolute;top:100%;left:var(--tip);width:2px;height:var(--stem);background:linear-gradient(var(--accent),transparent 18px)}
-.driverTag b{max-width:min(145px,30vw);overflow:hidden;text-overflow:ellipsis}
+.driverTag b{max-width:min(145px,calc(30*var(--vw)));overflow:hidden;text-overflow:ellipsis}
 .driverTag span{color:var(--accent);font-size:11px}
 .driverTag span:empty{display:none}
 #checkpoint{position:absolute;left:0;top:0;z-index:-1;width:0;height:0;pointer-events:none;color:#0d2a1c;transition:opacity .2s}
@@ -289,10 +289,10 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
 .touch:not(.controller) #touch{display:block}
 .touch :is(#hints,.tr .wide),.touch.controller #rail,.touch:not(.controller):not(.duo) #joinLocal{display:none}
 .steerZone{position:absolute;left:0;bottom:0;width:46%;height:min(66%,360px);touch-action:none}
-#steeringWheel{position:absolute;left:calc(var(--l) + 8px);bottom:calc(var(--b) + 4px);width:clamp(124px,36vh,156px);width:clamp(124px,36dvh,156px);aspect-ratio:1;opacity:.82;filter:drop-shadow(0 5px 12px #0009);transform:translate(var(--dx,0px),var(--dy,0px));transition:transform .2s ease-out,opacity .2s}
+#steeringWheel{position:absolute;left:calc(var(--l) + 8px);bottom:calc(var(--b) + 4px);width:clamp(124px,calc(36*var(--vh)),156px);aspect-ratio:1;opacity:.82;filter:drop-shadow(0 5px 12px #0009);transform:translate(var(--dx,0px),var(--dy,0px));transition:transform .2s ease-out,opacity .2s}
 #steeringWheel svg{width:100%;height:100%;display:block;transform:rotate(var(--turn,0deg));transition:transform .16s ease-out}
 #steeringWheel.turning{opacity:1;transition:opacity .1s}#steeringWheel.turning svg{transition:none}
-#wheelHelp{position:absolute;max-width:186px;left:calc(var(--l) + 8px);bottom:calc(var(--b) + min(36vh,156px) + 14px);bottom:calc(var(--b) + min(36dvh,156px) + 14px);padding:7px 11px;border-radius:9px;background:var(--plate);font:500 12px/1.4 A;letter-spacing:0;transition:opacity .8s;pointer-events:none}
+#wheelHelp{position:absolute;max-width:186px;left:calc(var(--l) + 8px);bottom:calc(var(--b) + min(calc(36*var(--vh)),156px) + 14px);padding:7px 11px;border-radius:9px;background:var(--plate);font:500 12px/1.4 A;letter-spacing:0;transition:opacity .8s;pointer-events:none}
 .settled #wheelHelp{opacity:0}.steerZone:has(.turning) #wheelHelp{opacity:0}
 .pedals{position:absolute;right:var(--r);bottom:var(--b);display:grid;grid-template-columns:auto auto;gap:10px;align-items:end;touch-action:none}
 .pedals button{display:grid;place-content:center;justify-items:center;gap:7px;width:82px;height:92px;padding:0;border:1px solid #ffffff40;border-radius:18px;background:linear-gradient(#3a4654e0,#141c25e0);box-shadow:0 5px 12px #0006;font:700 12px/1.15 A;text-align:center;touch-action:none;transition:transform .08s,box-shadow .08s}
@@ -307,7 +307,7 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
 .touch #rail{position:fixed;right:calc(var(--r) + 188px);bottom:var(--b);flex-direction:column;align-items:flex-end}
 .touch #rail button{min-width:48px;height:48px;padding:0 12px;border-radius:24px}
 .touch #rail .touchOnly{display:flex}
-.touch.duo:not(.guest) #rail{right:calc(50vw + var(--r) + 188px)}
+.touch.duo:not(.guest) #rail{right:calc(calc(50*var(--vw)) + var(--r) + 188px)}
 /* The left thumb owns the lower left, so speed and map move to the top. */
 .touch #map{inset:var(--t) auto auto var(--l);width:72px}
 .touch #dash{left:calc(var(--l) + 82px);top:calc(var(--t) + 6px);bottom:auto;padding:0;background:none;border:0;column-gap:8px;text-shadow:0 2px 8px #000d}
@@ -321,7 +321,7 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
 .touch.ontrial:not(#_) .tl{display:none}
 /* Over the throttle, so a thumb rolls up to it. */
 .touch #itemSlot{bottom:calc(var(--b) + 136px);width:82px}.touch.drifting #itemSlot{bottom:calc(var(--b) + 192px)}.touch #raceItem{width:82px;height:82px}.touch #raceNews{font-size:13px;padding:6px 11px}
-@media(orientation:landscape){.touch #raceNews{box-sizing:border-box;width:max-content;max-width:calc(100vw - 380px);white-space:normal;text-align:center}}
+@media(orientation:landscape){.touch #raceNews{box-sizing:border-box;width:max-content;max-width:calc(calc(100*var(--vw)) - 380px);white-space:normal;text-align:center}}
 .touch #itemName{right:calc(100% + 60px);bottom:-6px}
 /* No height left over the drift button: beside it instead. */
 .flat.touch:not(#_) #itemSlot{right:calc(var(--r) + 188px);bottom:calc(var(--b) + 112px)}.flat.touch #itemName{right:-188px;bottom:calc(100% - 4px)}
@@ -347,19 +347,32 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
  .touch #itemName{right:0;bottom:calc(100% + 9px)}
  .touch #itemSlot{bottom:calc(var(--b) + 210px)}.touch.drifting #itemSlot{bottom:calc(var(--b) + 262px)}
  .drifting #rail{bottom:calc(var(--b) + 202px)}.flying #rail{bottom:calc(var(--b) + 176px)}
- .steerZone{height:42%}#steeringWheel{width:min(142px,100vw - 218px)}#wheelHelp{bottom:calc(var(--b) + 212px)}.drifting #wheelHelp{bottom:calc(var(--b) + 262px)}.flying #wheelHelp{bottom:calc(var(--b) + 238px)}
+ .steerZone{height:42%}#steeringWheel{width:min(142px,calc(100*var(--vw)) - 218px)}#wheelHelp{bottom:calc(var(--b) + 212px)}.drifting #wheelHelp{bottom:calc(var(--b) + 262px)}.flying #wheelHelp{bottom:calc(var(--b) + 238px)}
 }
 /* ---- Local split screen ----------------------------------------------- */
-.duo:not(.guest){position:relative;width:50vw;height:100vh;height:100dvh}
-.joiningLocal:after{content:'P2  /  Loading vehicle…';display:grid;place-items:center;position:fixed;inset:0 0 0 50vw;background:#101722;color:#76deff;font:22px B;pointer-events:none;z-index:3}
-#copilot{position:fixed;right:0;top:0;width:50vw;height:100vh;height:100dvh;border:0;border-left:3px solid #101722;background:#101722}
+/* Player one's page is the whole window and the others are frames over it. Two
+   sit side by side, three or four (.quad) have a quarter each. --vw and --vh are a
+   hundredth of a player's own view: never write plain vw or vh in this file. */
+:root{--vw:1vw;--vh:1vh}
+@supports(height:1dvh){:root{--vh:1dvh}}
+/* contain: whatever is fixed inside stays in this player's part. */
+.duo:not(.guest){--vw:.5vw;position:relative;width:50vw;height:100vh;height:100dvh;contain:layout}
+.quad:not(.guest){--vh:.5vh;height:50vh}
+@supports(height:1dvh){.quad:not(.guest){--vh:.5dvh;height:50dvh}}
+.seatView,.seatCover,#freeSeat{position:fixed;box-sizing:border-box;left:50vw;top:0;width:50vw;height:100vh;height:100dvh;border:0;border-left:3px solid #101722;border-radius:0;background:#101722}
+:is(.seatView,.seatCover)[data-place="2"]{height:50vh;height:50dvh}
+:is(.seatView,.seatCover)[data-place="3"]{left:0;top:50vh;top:50dvh;height:50vh;height:50dvh;border-left:0;border-top:3px solid #101722}
+:is(.seatView,.seatCover)[data-place="4"],#freeSeat{top:50vh;top:50dvh;height:50vh;height:50dvh;border-top:3px solid #101722}
+.seatCover{display:grid;place-items:center;color:#76deff;font:22px B;pointer-events:none;z-index:3}
+#freeSeat{display:grid;place-content:center;justify-items:center;gap:.75rem;color:#9fb0bf;font:700 1rem A}#freeSeat[hidden]{display:none}
+#freeSeat span:first-child{color:#fff;font:italic 2rem/1 B;text-transform:uppercase}
+#freeSeat b{display:inline-grid;place-items:center;border-radius:50%;background:#236be0;color:#fff;width:1.6em;height:1.6em;margin:0 .15em}
 .duo :is(.wide,.tr kbd,#hints,.tl .mark){display:none}
 .duo #region{font-size:20px}.duo #map{width:92px}.duo #speed{font-size:46px}
 /* Touch keeps its smaller map, and the left half has no room for a title between the buttons. */
 .touch.duo #map{width:72px}.touch.duo:not(.guest) .tl{top:calc(var(--t) + 88px)}
 .duo #joinLocal{color:#ffac71}.guest #joinLocal{color:#76deff}
 .duo :is(#trial,#challenge){top:calc(var(--t) + 58px)}.duo #challengeTitle{font-size:22px}.duo #trialTime{font-size:30px}.duo .clock>div{min-width:128px}.duo #trialNote{font-size:13px}
-.duo:not(.guest) dialog{left:0;right:50vw;max-width:48vw}
 @media(max-width:1100px){.duo:not(.guest) #online,.duo:not(.guest) .where{display:none}}
 @media(max-width:560px){.guest #online,.guest .where{display:none}}
 /* ---- Menus ------------------------------------------------------------ */
@@ -368,7 +381,7 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
    They are made for a controller first. Two rules hold everywhere:
    1. The orange one is where you are. Nothing else is filled with orange.
    2. A symbol on a button means: press that now. See pad.js. */
-:root{--bar:0px}.tv{--l:5vw;--r:5vw;--t:5vh;--b:5vh}
+:root{--bar:0px}.tv{--l:calc(5*var(--vw));--r:calc(5*var(--vw));--t:calc(5*var(--vh));--b:calc(5*var(--vh))}
 body:not(.touch),.controller{--bar:3.25rem}
 .touch:not(.controller):not(.keys) :is(button,[data-focus]):focus{outline:none}
 .ic{width:1.25rem;height:1.25rem}
@@ -401,10 +414,11 @@ body:not(.touch),.controller{--bar:3.25rem}
 #padbar span{display:flex;align-items:center;gap:.4rem}#padbar b{font:700 1.0625rem/1 A}
 #padbar kbd{min-width:1.75rem;height:1.75rem;padding:0 .5rem;font-size:.9375rem;display:inline-grid}
 .medium #padbar{gap:1.125rem;padding:0 1rem}.narrow #padbar{gap:.875rem}.narrow #padbar b,.short #padbar b{font-size:.9375rem}.tiny #padbar span:nth-child(n+5){display:none}
-.duo:not(.guest) #padbar{right:50vw}
-dialog{inset:0 0 var(--bar);max-height:calc(94vh - var(--bar));max-height:calc(94dvh - var(--bar))}
+dialog{inset:0 0 var(--bar);max-height:calc(calc(94*var(--vh)) - var(--bar))}
+/* An open dialog stands above the page, so it does not know player one's part of it. */
+.duo:not(.guest) dialog{right:50vw}.quad:not(.guest) dialog{bottom:calc(100*var(--vh) + var(--bar))}.duo:not(.guest) dialog #padbar{right:50vw}.quad:not(.guest) dialog #padbar{bottom:calc(100*var(--vh))}
 /* The pause menu fills the screen: tabs along the top, then the open tab. */
-#panel{width:100vw;max-width:none;height:calc(100vh - var(--bar));height:calc(100dvh - var(--bar));max-height:none;margin:0;padding:0;overflow:hidden;border:0;border-radius:0;background:linear-gradient(180deg,#0a0f15f7,#0d131be8 40%,#0d131bf5)}
+#panel{width:calc(100*var(--vw));max-width:none;height:calc(calc(100*var(--vh)) - var(--bar));max-height:none;margin:0;padding:0;overflow:hidden;border:0;border-radius:0;background:linear-gradient(180deg,#0a0f15f7,#0d131be8 40%,#0d131bf5)}
 #panel::backdrop{background:none}
 #panel[open]{display:grid;grid-template:auto minmax(0,1fr)/auto minmax(0,1fr) auto;animation:menuIn .16s ease-out}
 @keyframes menuIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -500,7 +514,7 @@ dialog{inset:0 0 var(--bar);max-height:calc(94vh - var(--bar));max-height:calc(9
 /* Settings from the home screen: the same page without the other tabs. */
 #panel.solo .tabbar,#panel.compact .tabbar{display:none}
 /* Rescue opens as a small card, so the vehicle stays in view. */
-#panel.compact{width:min(29rem,94vw);height:fit-content;max-height:calc(94vh - var(--bar));margin:auto;border:1px solid var(--line);border-radius:1.25rem;background:var(--solid)}
+#panel.compact{width:min(29rem,calc(94*var(--vw)));height:fit-content;max-height:calc(calc(94*var(--vh)) - var(--bar));margin:auto;border:1px solid var(--line);border-radius:1.25rem;background:var(--solid)}
 #panel.compact .mhead>div{padding-left:1.5rem}#panel.compact #close{margin-right:1rem}
 #panel.compact #mbody{padding:1rem 1.5rem 1.5rem}#panel.compact .pane>*+*{margin-top:1rem}
 #panel.compact #mbody .grid,#panel.compact #tools{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -512,7 +526,7 @@ dialog{inset:0 0 var(--bar);max-height:calc(94vh - var(--bar));max-height:calc(9
 .medium.upright .cols,.narrow .cols{grid-template-columns:minmax(0,1fr)}.medium:not(.upright) .cols{grid-template-columns:minmax(0,20rem) minmax(0,1fr);gap:1.25rem}
 .narrow #mbody{padding:1rem 1rem calc(1.5rem + env(safe-area-inset-bottom))}
 .narrow:not(.short) #mtabs button{flex-direction:column;gap:.25rem;min-height:3.5rem;padding:0 2px;font-size:.875rem}.narrow .tabbar{padding:.5rem}.narrow .tabbar .gl{min-width:2.25rem;height:2.25rem;font-size:1rem}.tiny.controller #mtabs button:not([aria-selected=true]){font-size:0;gap:0}
-.touch.narrow.upright #panel.compact{width:100vw;max-width:none;margin:auto 0 0;border-radius:1.125rem 1.125rem 0 0}
+.touch.narrow.upright #panel.compact{width:calc(100*var(--vw));max-width:none;margin:auto 0 0;border-radius:1.125rem 1.125rem 0 0}
 .narrow #vehicles,.narrow #mbody .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.narrow #mbody .grid button{padding:.6rem .8rem;font-size:1rem}
 .medium.upright #ride,.narrow #ride{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr);align-items:center}.narrow #ride>div{padding:.75rem}.narrow #ride strong{font-size:1.625rem}.narrow #ride p{display:none}.narrow #ride .grid{margin-top:.6rem}.narrow #ride .choice.turns{flex-wrap:wrap;justify-content:space-between;gap:.25rem!important}.narrow #ride .choice i{width:2.25rem}.narrow #ride .choice.turns>span{flex:1 0 100%}.narrow #ride .choice.turns b{min-width:0;flex:1}
 .narrow #ride{grid-template-columns:minmax(0,8.5rem) minmax(0,1fr);background:#2b1d18}.medium.upright #ride .shot,.narrow #ride .shot{align-self:center;aspect-ratio:560/330;padding:.25rem;background:none}
@@ -521,7 +535,7 @@ dialog{inset:0 0 var(--bar);max-height:calc(94vh - var(--bar));max-height:calc(9
 .narrow #ride>div{display:contents}.narrow #ride strong{padding:0 .75rem}.narrow #mbody #ride .grid{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;padding:0 .75rem .75rem}.narrow #mbody #ride #openGarage{grid-column:1/-1;justify-content:center}.narrow #mbody #ride .choice{padding:.5rem}
 .tiny #mbody .grid button{padding:.5rem .6rem;gap:.45rem}.tiny.cramped #mtabs button{font-size:.75rem}.tiny .tabbar{padding:.375rem .25rem}.tiny #mtabs{gap:0;padding:.2rem}.tiny #mbody .grid button{overflow-wrap:anywhere}
 /* The words are on the card of the vehicle you drive, so small cards skip them. */
-.narrow #vehicles button>span:not(.shot),.short #vehicles button>span:not(.shot){display:none}.narrow #vehicles b{font-size:1.25rem}.tiny #vehicles b{font-size:min(1.25rem,5.6vw)}
+.narrow #vehicles button>span:not(.shot),.short #vehicles button>span:not(.shot){display:none}.narrow #vehicles b{font-size:1.25rem}.tiny #vehicles b{font-size:min(1.25rem,calc(5.6*var(--vw)))}
 .narrow #courses button,.narrow #courses button:nth-of-type(-n+2){grid-column:span 3;padding-top:4.5rem;font-size:1.375rem}.narrow #courses button:last-child{grid-column:1/-1}
 .narrow #courses button[aria-pressed=true]:after{right:.4rem;top:.4rem}
 /* Phones on their side: one low row for the title, the tabs and the close button. */
@@ -529,15 +543,15 @@ dialog{inset:0 0 var(--bar);max-height:calc(94vh - var(--bar));max-height:calc(9
 .short #panel[open]:not(.compact):not(.solo){grid-template-rows:auto minmax(0,1fr)}.short .tabbar{grid-area:1/1/2/3;padding:.35rem .5rem .35rem max(.75rem,var(--l))}.short #panel:not(.compact):not(.solo) #mbody{grid-area:2/1/3/4}
 .short #close{min-width:44px;height:2.75rem;margin-top:0;align-self:center}.short #mtabs button{min-height:2.75rem;flex-direction:row;font-size:1rem}.short.narrow #mtabs .ic{display:none}
 .short #mbody{padding:.75rem max(1rem,var(--r)) 1.25rem max(1rem,var(--l))}.short .cols{grid-template-columns:minmax(0,17rem) minmax(0,1fr);gap:1rem}.short.narrow .cols{grid-template-columns:minmax(0,1fr)}.short #mbody .lead button{min-height:3.75rem;padding:.5rem .875rem}.short #ride .shot{aspect-ratio:560/200}.short #ride p{display:none}.short #ride .grid{margin-top:.6rem}.short #courses button{padding-top:4.5rem}
-.short.touch #panel.compact{width:min(27rem,60vw);height:calc(100vh - var(--bar));height:calc(100dvh - var(--bar));max-height:none;margin:0 0 0 auto;border-width:0 0 0 1px;border-radius:0}
+.short.touch #panel.compact{width:min(27rem,calc(60*var(--vw)));height:calc(calc(100*var(--vh)) - var(--bar));max-height:none;margin:0 0 0 auto;border-width:0 0 0 1px;border-radius:0}
 #challenge,#trial,#dash,#soundHint{zoom:var(--hud,1)}
 /* Credits, terms and privacy, read in the game. */
-#reader{width:min(60rem,94vw);padding:1.375rem 1.75rem;border-radius:1.25rem}#reader[open]{display:grid;grid-template-rows:auto minmax(0,1fr);gap:.75rem}#reader strong{font-size:2rem;line-height:1}
+#reader{width:min(60rem,calc(94*var(--vw)));padding:1.375rem 1.75rem;border-radius:1.25rem}#reader[open]{display:grid;grid-template-rows:auto minmax(0,1fr);gap:.75rem}#reader strong{font-size:2rem;line-height:1}
 .rtext{overflow:auto;outline:none;font-size:1.0625rem;line-height:1.55;overflow-wrap:anywhere}.rtext a{color:var(--hot-soft)}.rtext :is(h1,h2,h3){font:1.5rem/1.1 B}
-#account{width:min(34rem,94vw);padding:1.5rem;border-radius:1.25rem}#account .bar strong{font-size:2.125rem}#account form :not(.pack)>button:not(.go){background:var(--raised)}#account a{padding:.5rem .75rem;border-radius:.5rem}
+#account{width:min(34rem,calc(94*var(--vw)));padding:1.5rem;border-radius:1.25rem}#account .bar strong{font-size:2.125rem}#account form :not(.pack)>button:not(.go){background:var(--raised)}#account a{padding:.5rem .75rem;border-radius:.5rem}
 #driver{padding:1.5rem;border-radius:1.25rem}#driver strong{font-size:2.125rem}#driver p{font-size:1.0625rem}#driver input{min-height:3.75rem;font-size:1.5rem}
 /* ---- Typing with a controller ----------------------------------------- */
-#typing{width:min(56rem,100vw);max-width:none;margin:auto auto 0;padding:1.125rem 1.375rem 1.375rem;border-radius:1.25rem 1.25rem 0 0;border-width:1px 1px 0;background:#10171f}
+#typing{width:min(56rem,calc(100*var(--vw)));max-width:none;margin:auto auto 0;padding:1.125rem 1.375rem 1.375rem;border-radius:1.25rem 1.25rem 0 0;border-width:1px 1px 0;background:#10171f}
 #typing::backdrop{background:#070a0e99}
 .thead{display:flex;align-items:baseline;justify-content:space-between}.thead strong{font-size:1.5rem;line-height:1.1}.tcount{color:var(--dim);font-size:1rem}
 .tline{display:flex;align-items:center;min-height:3.75rem;margin:.6rem 0 .875rem;padding:0 1.125rem;overflow:hidden;white-space:pre;font:700 1.75rem/1 A;border:2px solid #ffffff59;border-radius:.875rem;background:#060a0e}.tline.empty{color:#8894a2;font-weight:500}
@@ -546,11 +560,11 @@ dialog{inset:0 0 var(--bar);max-height:calc(94vh - var(--bar));max-height:calc(9
 .tkeys{display:grid;gap:.45rem}.trow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.45rem}
 .tchips{display:grid;grid-template-columns:repeat(5,auto);gap:.45rem;margin-bottom:.45rem}#typing .tchips button{min-height:2.75rem;font-size:1.0625rem}
 .ttools{display:flex;gap:.45rem;margin-top:.45rem}#typing .ttools button{flex:1 1 auto;font-size:1.0625rem}#typing .ttools .wide{flex:3 1 auto}
-#typing[data-kind=digits]{width:min(26rem,100vw)}
+#typing[data-kind=digits]{width:min(26rem,calc(100*var(--vw)))}
 .narrow #typing{padding:.875rem}.narrow #typing button{min-height:2.875rem;font-size:1.125rem}.narrow .ttools,.narrow .tchips{display:grid;grid-template-columns:repeat(3,1fr)}.narrow #typing .ttools button,.narrow #typing .tchips button{font-size:.9375rem}.narrow :is(.trow,.tkeys,.ttools,.tchips){gap:.25rem}
 .short #typing{padding:.5rem 1rem .6rem}.short #typing button{min-height:2.375rem;font-size:1.125rem}.short .tline{min-height:2.5rem;margin:.3rem 0 .4rem;font-size:1.375rem}.short :is(.tkeys,.trow,.ttools,.tchips){gap:.25rem}.short .ttools{margin-top:.25rem}.short #typing .tchips button{min-height:2rem}.short .thead strong{font-size:1.125rem}
 /* ---- Map -------------------------------------------------------------- */
-#atlas{padding:1.125rem;max-width:96vw;overflow:hidden}
+#atlas{padding:1.125rem;max-width:calc(96*var(--vw));overflow:hidden}
 #atlas[open]{display:grid;grid-template:auto 1fr/auto minmax(11rem,14rem);gap:1rem 1.25rem}
 #atlas .bar{grid-area:1/2;display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem}
 #atlas strong{font-size:1.8rem;line-height:1.05;text-transform:uppercase}
@@ -641,7 +655,7 @@ dialog{inset:0 0 var(--bar);max-height:calc(94vh - var(--bar));max-height:calc(9
 .medium:not(.short):not(.upright) .bhead h2{font-size:2.4rem}.narrow .bstamp{font-size:3.4rem}
 @media(prefers-reduced-motion:reduce){#builder *{animation-duration:.01s!important}}
 /* The finished car in the lobby. */
-.rbuilt{align-self:start;padding:0.875rem;border:1px solid #ffffff29;border-radius:1rem;background:radial-gradient(ellipse at 50% 34%,#2b6b88cc,#10202bf2 70%)}.rbuilt>:is(img,canvas){display:block;width:100%;height:clamp(6.875rem,32vh,18.75rem);object-fit:contain;animation:bdrop .5s cubic-bezier(.2,1.2,.4,1)}
+.rbuilt{align-self:start;padding:0.875rem;border:1px solid #ffffff29;border-radius:1rem;background:radial-gradient(ellipse at 50% 34%,#2b6b88cc,#10202bf2 70%)}.rbuilt>:is(img,canvas){display:block;width:100%;height:clamp(6.875rem,calc(32*var(--vh)),18.75rem);object-fit:contain;animation:bdrop .5s cubic-bezier(.2,1.2,.4,1)}
 .rbuilt .rname{display:block;margin:0.25rem 0 0.625rem;font:1.875rem/1 B;text-transform:uppercase}.rparts{display:grid;grid-template-columns:1fr 1fr;gap:0.375rem;margin:0 0 0.75rem;padding:0;list-style:none}.rparts li{padding:0.5rem 0.6875rem;border-radius:0.5625rem;background:#0a1620a6}.rparts small{display:block;font:700 0.8125rem A;color:var(--hot-soft)}.rparts span{font:700 0.9375rem A}
 .rline{display:flex;gap:0.5rem}.rbuilt .rline button{flex:1;min-height:3.25rem;font-size:1.0625rem;border:1px solid #ffffff38;border-radius:0.625rem;background:#ffffff12}
 </style>
@@ -670,15 +684,16 @@ for(const name of ['localStorage','sessionStorage'])try{window[name].length}catc
  addEventListener('pointerdown',()=>classList.remove('keys'),true)
  // Every menu is sized in rem. One rem grows with the screen, more on a TV that
  // is watched from a sofa, and by the text size a player picks.
- const root=document.documentElement,guest=window!==parent&&window.frameElement?.id==='copilot'
+ const root=document.documentElement,guest=window!==parent&&window.frameElement?.dataset.seat>1
  const tv=/SMART-?TV|SmartTV|Web0S|Android TV|Google ?TV|BRAVIA|\bAFT|CrKey|Xbox/i.test(navigator.userAgent)
  const sizes=[['Standard',1],['Large',1.15],['Largest',1.3]]
  let picked=0
  const read=()=>{try{picked=Math.max(0,sizes.findIndex(([name])=>name===localStorage.getItem('textSize')))}catch{}}
  read();classList.toggle('tv',tv)
  function fit(){
-  const duo=classList.contains('duo'),height=innerHeight,screen=innerWidth*(guest?2:1),width=duo&&!guest?innerWidth/2:innerWidth
-  const base=tv?Math.max(16,height/40):classList.contains('touch')?Math.min(screen,height)<700?16:17:Math.min(44,Math.max(16,Math.min(screen/96,height/54)))
+  const duo=classList.contains('duo'),quad=classList.contains('quad'),screen=innerWidth*(guest?2:1),tall=innerHeight*(guest&&quad?2:1)
+  const width=duo&&!guest?innerWidth/2:innerWidth,height=quad&&!guest?innerHeight/2:innerHeight
+  const base=tv?Math.max(16,tall/40):classList.contains('touch')?Math.min(screen,tall)<700?16:17:Math.min(44,Math.max(16,Math.min(screen/96,tall/54)))
   const rem=Math.round(Math.min(base*sizes[picked][1],Math.max(16,width/19,height/19))*4)/4,w=width/rem*16,h=height/rem*16
   root.style.fontSize=rem+'px'
   // What stands over the road grows along when it is watched from a sofa.
@@ -693,7 +708,7 @@ for(const name of ['localStorage','sessionStorage'])try{window[name].length}catc
    const part=document.getElementById(id),tell=()=>classList.toggle(name,!part.hidden)
    new MutationObserver(tell).observe(part,{attributes:true,attributeFilter:['hidden']});tell()
  }})
- new MutationObserver(()=>{const now=''+classList.contains('duo')+classList.contains('touch')+classList.contains('controller');if(now!==split){split=now;fit()}}).observe(document.body,{attributes:true,attributeFilter:['class']})
+ new MutationObserver(()=>{const now=''+classList.contains('duo')+classList.contains('quad')+classList.contains('touch')+classList.contains('controller');if(now!==split){split=now;fit()}}).observe(document.body,{attributes:true,attributeFilter:['class']})
  addEventListener('storage',e=>{if(e.key==='textSize'||e.key===null){read();fit()}})
  window.fitMenus=by=>{
   if(by){
@@ -720,7 +735,7 @@ for(const name of ['localStorage','sessionStorage'])try{window[name].length}catc
  // A thumb that starts at the edge of a phone means Back to the browser. That
  // used to end the game in the middle of a drive. Now it opens the menu, and only
  // a second Back, with no touch in between, leaves.
- if(window.frameElement?.id!=='copilot'){
+ if(!(window.frameElement?.dataset.seat>1)){
   const mine=()=>history.state?.ridgeline===true
   let here=location.href
   const guard=()=>{if(!mine()){here=location.href;history.pushState({ridgeline:true},'',here)}}
@@ -788,7 +803,7 @@ body.home{background:#07090c}
 body.home:before{background:none}
 /* Two big ways to play over four smaller ones, all on one grid, so every
    direction of a D-pad lands where the eye expects it. A panel takes their place. */
-body.home #home{position:fixed;inset:0 0 var(--bar);z-index:4;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);gap:1.25rem;padding:max(3.5vh,1.25rem) max(4.5vw,1.25rem,env(safe-area-inset-right)) max(1.25rem,env(safe-area-inset-bottom)) max(4.5vw,1.25rem,env(safe-area-inset-left));overflow:hidden;color:#f4f1ec;background:linear-gradient(180deg,#05080cd9,#05080c26 30%,#05080c73 55%,#05080cf2)}
+body.home #home{position:fixed;inset:0 0 var(--bar);z-index:4;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);gap:1.25rem;padding:max(calc(3.5*var(--vh)),1.25rem) max(calc(4.5*var(--vw)),1.25rem,env(safe-area-inset-right)) max(1.25rem,env(safe-area-inset-bottom)) max(calc(4.5*var(--vw)),1.25rem,env(safe-area-inset-left));overflow:hidden;color:#f4f1ec;background:linear-gradient(180deg,#05080cd9,#05080c26 30%,#05080c73 55%,#05080cf2)}
 #home:after{content:'';position:absolute;inset:0;background:#030507;opacity:0;pointer-events:none;transition:opacity .7s ease;z-index:3}
 #home.dip:after{opacity:1}
 #home>*{position:relative;min-width:0;min-height:0}
@@ -814,7 +829,7 @@ body.loading #hmenu{opacity:.28;pointer-events:none}
 #hmenu button span{font:500 1rem/1.25 A;color:#dbe3ea}
 #hmenu button:before,#hmenu button>.ic{position:absolute;right:.9rem;top:.9rem}
 #hmenu button>.ic{width:1.75rem;height:1.75rem;color:#ffffff80}
-#home #hmenu .hero{grid-column:span 6;min-height:clamp(9rem,30vh,17rem);background:linear-gradient(0deg,#080c12f5,#080c1200 75%),var(--art) center 40%/cover}
+#home #hmenu .hero{grid-column:span 6;min-height:clamp(9rem,calc(30*var(--vh)),17rem);background:linear-gradient(0deg,#080c12f5,#080c1200 75%),var(--art) center 40%/cover}
 #home #hmenu .hero b{font-size:3rem}#home #hmenu .hero span{font-size:1.125rem}
 body:not(.shop) #home #hmenu button:not(.hero){grid-column:span 4}
 #hquick,#hcourse button:nth-of-type(1){--art:url('__ASSET_ROOT__/red-rock.jpg')}#hrace{--art:url('__ASSET_ROOT__/grandprix.jpg')}#hcourse button:nth-of-type(2){--art:url('__ASSET_ROOT__/workshop.jpg')}#hcourse button:nth-of-type(3){--art:url('__ASSET_ROOT__/playroom.jpg')}#hcourse button:nth-of-type(4){--art:url('__ASSET_ROOT__/training.jpg')}#hcourse button:nth-of-type(5){--art:url('__ASSET_ROOT__/backyard.jpg')}
@@ -857,7 +872,7 @@ body:not(.shop) #home #hmenu button:not(.hero){grid-column:span 4}
 .hfoot .hload{display:none;align-items:center;margin-left:auto;order:9;font:500 1rem A;color:#ffc79e}
 body.loading .hfoot .hload{display:flex}
 @media(hover:hover){#home button:hover{border-color:#fff!important}}
-.tv.home #home{padding:5vh 5vw 1.25rem}
+.tv.home #home{padding:calc(5*var(--vh)) calc(5*var(--vw)) 1.25rem}
 /* Smaller windows and tablets. */
 .medium .hbrand h1{font-size:3rem}.medium .hbrand svg{width:3.25rem}.medium #haccount>.ic,.medium #haccount:not(.in) p{display:none}.medium #haccount:not(.in){padding:.5rem}
 .medium #hmenu button b{font-size:1.5rem}.medium #home #hmenu .hero b{font-size:2.4rem}.medium #hmenu button:not(.hero) span{display:none}.medium #home #hmenu button:not(.hero){min-height:5.5rem}
@@ -866,7 +881,7 @@ body.loading .hfoot .hload{display:flex}
 /* Upright phones: one thumb, one column of big ones and pairs under it. */
 .narrow:not(.short) .htop{display:grid;gap:.875rem}.narrow .hbrand h1{font-size:2.9rem}.narrow .hbrand svg{width:3rem}.narrow .hbrand p{letter-spacing:.06em}
 .narrow:not(.short) #haccount{justify-content:stretch}.narrow:not(.short) #haccount button{flex:1}.narrow:not(.short) #haccount.in p{flex:1}.narrow:not(.short) #haccount.in button{flex:none}
-.narrow:not(.short) #hmenu{gap:.625rem}.narrow:not(.short) #home #hmenu .hero{grid-column:1/-1;min-height:min(9rem,17vh)}.narrow:not(.short) #home #hmenu button:not(.hero){grid-column:span 6;min-height:min(5rem,10vh);padding:.7rem .875rem;align-content:center}
+.narrow:not(.short) #hmenu{gap:.625rem}.narrow:not(.short) #home #hmenu .hero{grid-column:1/-1;min-height:min(9rem,calc(17*var(--vh)))}.narrow:not(.short) #home #hmenu button:not(.hero){grid-column:span 6;min-height:min(5rem,calc(10*var(--vh)));padding:.7rem .875rem;align-content:center}
 body:not(.shop).narrow:not(.short) #home #hmenu button:not(.hero):last-of-type,body:not(.shop).narrow:not(.short) #home #hmenu [data-view=code]{grid-column:1/-1}
 .narrow #hmenu button b{font-size:1.375rem}.narrow #home #hmenu .hero b{font-size:2.1rem}.narrow #hmenu button:not(.hero)>.ic{display:none}
 .narrow:not(.short) #hpanel{align-self:end;padding:1rem}.narrow:not(.short) .hsubmit{bottom:-1rem;margin:0 -1rem -1rem;padding:1.25rem 1rem 1rem}
@@ -882,7 +897,7 @@ body:not(.shop).narrow:not(.short) #home #hmenu button:not(.hero):last-of-type,b
 .short #hpanel #hracecode{font-size:2.25rem;min-height:3rem}.short.controller #hkeys button{min-height:2.75rem}.short #home .hgo{min-height:3rem}
 .short #home #hcourse{grid-template-columns:repeat(5,minmax(0,1fr))}.short #home #hcourse button{padding:1.6rem .5rem .4rem}.short #home #hcourse button b{font-size:1.0625rem}.short #hcourse button span{display:none}.short #hcourse [aria-pressed=true]:after{right:.3rem;top:.3rem;width:1.25rem;height:1.25rem;font-size:.8125rem}
 .flat .hfoot button{min-height:44px}.flat #home #hmenu .hero span{display:none}
-#fullscreenStatus{position:fixed;left:50%;bottom:calc(var(--bar) + max(24px,env(safe-area-inset-bottom)));transform:translateX(-50%);z-index:10;max-width:90vw;padding:.75rem 1.125rem;border-radius:.6rem;background:#15191ef5;color:white;font-size:1rem;text-align:center;pointer-events:none}
+#fullscreenStatus{position:fixed;left:50%;bottom:calc(var(--bar) + max(24px,env(safe-area-inset-bottom)));transform:translateX(-50%);z-index:10;max-width:calc(90*var(--vw));padding:.75rem 1.125rem;border-radius:.6rem;background:#15191ef5;color:white;font-size:1rem;text-align:center;pointer-events:none}
 #fullscreenStatus:empty{display:none}
 @media(prefers-reduced-motion:reduce){#home *{transition:none!important}}
 </style>
@@ -993,11 +1008,11 @@ body:not(.shop).narrow:not(.short) #home #hmenu button:not(.hero):last-of-type,b
 </script>
 <style>
 #startup{position:fixed;inset:0;z-index:100;background:#101720;color:#fff;display:grid;align-content:center;justify-items:center;overflow:hidden;visibility:hidden;animation:revealLoad 0s .18s forwards}
-#startup main{width:min(92vw,51.25rem);position:relative}
-#startup figure{margin:0;position:relative;height:min(51vh,54vw,29.375rem);background:#15202c;border-radius:0.875rem;overflow:hidden}
+#startup main{width:min(calc(92*var(--vw)),51.25rem);position:relative}
+#startup figure{margin:0;position:relative;height:min(calc(51*var(--vh)),calc(54*var(--vw)),29.375rem);background:#15202c;border-radius:0.875rem;overflow:hidden}
 #startup img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .55s}
 #startup img.ready{opacity:1}
-#startup figcaption{position:absolute;inset:auto 0 0;padding:2.625rem 5% 4%;background:linear-gradient(transparent,#080d15eb);font:italic clamp(1.375rem,4vw,2.375rem) B;text-transform:uppercase}
+#startup figcaption{position:absolute;inset:auto 0 0;padding:2.625rem 5% 4%;background:linear-gradient(transparent,#080d15eb);font:italic clamp(1.375rem,calc(4*var(--vw)),2.375rem) B;text-transform:uppercase}
 #startup h2{margin:0 0 0.875rem;font:2rem B}#startup em{color:#ff702b}
 #startup .status{display:flex;justify-content:space-between;align-items:center;margin:1.375rem 0 0.625rem;letter-spacing:.1em;font:0.9375rem A}
 #startup progress{display:block;width:100%;height:0.375rem;appearance:none;border:none;background:#34414e;accent-color:#ff702b}
@@ -1016,9 +1031,9 @@ body:not(.shop).narrow:not(.short) #home #hmenu button:not(.hero):last-of-type,b
 /* A phone on its side: keep the vehicles clear of the title. */
 @media(max-height:31.25rem) and (orientation:landscape){#arrival img{object-position:50% 100%}}
 @keyframes arriveDrift{to{transform:scale(1.09)}}
-#arrival>div{position:relative;padding:22vh max(5vw,1.5rem,env(safe-area-inset-right)) max(5vh,1.5rem,env(safe-area-inset-bottom)) max(5vw,1.5rem,env(safe-area-inset-left));background:linear-gradient(transparent,#080d15c9 45%,#080d15f5)}
+#arrival>div{position:relative;padding:calc(22*var(--vh)) max(calc(5*var(--vw)),1.5rem,env(safe-area-inset-right)) max(calc(5*var(--vh)),1.5rem,env(safe-area-inset-bottom)) max(calc(5*var(--vw)),1.5rem,env(safe-area-inset-left));background:linear-gradient(transparent,#080d15c9 45%,#080d15f5)}
 #arrival small{font:700 0.9375rem A;color:#ffb184}
-#arrival h2{margin:0.25rem 0 0;font:italic clamp(2.125rem,min(7vw,13vh),5.25rem)/.95 B;text-transform:uppercase;text-wrap:balance}
+#arrival h2{margin:0.25rem 0 0;font:italic clamp(2.125rem,min(calc(7*var(--vw)),calc(13*var(--vh))),5.25rem)/.95 B;text-transform:uppercase;text-wrap:balance}
 #arrival .status{display:flex;justify-content:space-between;margin:1.25rem 0 0.5625rem;font:500 1rem A}
 #arrival .status b{font-variant-numeric:tabular-nums}
 #arrival progress{display:block;width:100%;height:0.375rem;appearance:none;border:none;border-radius:3px;overflow:hidden;background:#ffffff38;accent-color:#ff702b}
@@ -1038,7 +1053,7 @@ body:not(.shop).narrow:not(.short) #home #hmenu button:not(.hero):last-of-type,b
 #perfHud dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0}#perfHud dt{color:var(--dim)}#perfHud dd{margin:0;text-align:right;white-space:nowrap}
 .touch:has(#trialMedal:not([hidden])) #perfHud,.home #perfHud,.editing #perfHud,.staged #perfHud{display:none}
 #perfCancel{position:fixed;top:3%;right:3%;z-index:5}
-#performancePanel{width:min(36rem,95vw);padding:1.5rem;border-radius:1.25rem;font-size:1rem;line-height:1.5}
+#performancePanel{width:min(36rem,calc(95*var(--vw)));padding:1.5rem;border-radius:1.25rem;font-size:1rem;line-height:1.5}
 #performancePanel .bar{display:flex;align-items:center;gap:1rem}
 #performancePanel h2{font:1.8rem/1 B;margin:0;text-transform:uppercase}#performancePanel h3{margin:1.25rem 0 .5rem;padding-top:1.1rem;border-top:1px solid var(--line);font:700 1rem A}
 #performancePanel :is(button,input,select){min-height:3rem;font-size:1rem}#performancePanel button{display:flex;align-items:center;justify-content:center;gap:.5rem;border:2px solid transparent}#performancePanel button[hidden]{display:none}

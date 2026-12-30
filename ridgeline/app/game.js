@@ -17,7 +17,7 @@ const recorder=new Recorder()
 let reverse=0
 import {diagnostics,routes as benchmarks} from './metrics.js'
 import {driver as testDriver} from './benchmark.js'
-import {guest,localPlayers,keyName,shortcut} from './split.js'
+import {guest,seatNumber,prefix as storage,view as ownView,localPlayers,keyName,shortcut} from './split.js'
 import {createRescue} from './rescue.js'
 import {solids,solidField,border,insideWalls,edges as borders} from './props.js'
 import {createDebris,lens} from './debris.js'
@@ -174,13 +174,12 @@ document.body.append(gl.domElement)
 const governor=createGovernor()
 let sampleStart=0,frames=0
 function resize(){
- const split=guest||document.body.classList.contains('duo')
- const width=split&&!guest?Math.floor(innerWidth/2):innerWidth
- // Both split views share the same pixel budget.
- const area=(guest?2:1)*innerWidth*innerHeight
+ const {classList}=document.body,split=guest||classList.contains('duo'),{width,height}=ownView()
+ // All views share the pixel budget of one.
+ const area=(split?classList.contains('quad')?4:2:1)*width*height
  gl.setPixelRatio(pixelRatio(quality,devicePixelRatio,area,split)*governor.scale)
- gl.setSize(width,innerHeight)
- cam.aspect=width/innerHeight
+ gl.setSize(width,height)
+ cam.aspect=width/height
  cam.updateProjectionMatrix()
  frames=sampleStart=0
 }
@@ -523,7 +522,6 @@ loadCourse(boot.initial)
 performance.measure('rc.course','course-start')
 boot.done('terrain','Fitting vehicle and suspension')
 await paintLoading()
-const storage=guest?'p2:':''
 // Before anything looks up a build, a time or the last vehicle.
 try{moveSaved(localStorage)}catch{}
 const cover=createArrival()
@@ -728,7 +726,7 @@ gl.domElement.addEventListener('webglcontextrestored',()=>{
  weather?.stale()
  relight(gl,[builder.scene,...stages.filter(Boolean).map(s=>s.scene)])
 })
-const driver=createDriver(guest,(name,fromAccount)=>{
+const driver=createDriver(seatNumber,(name,fromAccount)=>{
  driverLabels()
  if(!fromAccount)account.renamed()
  if(socket?.readyState!==1)return
@@ -1198,7 +1196,7 @@ function lost(e){
  if(e.code===4008){
    if(guest){
      parent.document.getElementById('players').textContent='ROOM FULL'
-     parent.localSeat.leave()
+     seats.leave(seatNumber)
    }else{
      $('players').textContent='ROOM FULL'
      $('dot').style.background='orange'
@@ -1577,8 +1575,8 @@ function picture(src){
 function onlinePane(pane){
  const [here,rest]=columns(pane),room=[assign(button('Copy room link',copyRoomLink,{icon:'link'}),'x')]
  if(!guest)room.push(button('New private room',newPrivateRoom,{icon:'lock'}))
- if(document.body.classList.contains('duo'))room.push(assign(button('End split screen',act(()=>seats.leave()),{icon:'split'}),'y'))
- else if(!document.body.classList.contains('touch'))room.push(assign(button('Split screen',act(()=>seats.join(null)),{icon:'split'}),'y'))
+ if(!seats.full&&!document.body.classList.contains('touch'))room.push(assign(button(seats.active?'Add player '+(seats.count+1):'Split screen',act(()=>seats.join(null)),{icon:'split',detail:seats.active?'Or press X on another controller':'Up to four players'}),'y'))
+ if(seats.active)room.push(button(guest?'Leave split screen':'End split screen',act(()=>seats.leave(guest?seatNumber:undefined)),{icon:'split'}))
  if(!guest)room.push(button('Leave to home screen',leaveRoom,{icon:'home'}))
  const rows=section(here,'Room',room)
  if(shortCode()){
@@ -1815,10 +1813,10 @@ function chartEdges(){
 function drawMap(){
  // As large as the screen allows, with the key beside it or under it.
  const canvas=large.canvas,{classList}=document.body,rem=parseFloat(getComputedStyle(document.documentElement).fontSize),upright=classList.contains('upright')
- const screen=classList.contains('duo')&&!guest?innerWidth/2:innerWidth
+ const {width:screen,height:screenHeight}=ownView()
  edges??=chartEdges()
  const [left,top,right,bottom]=edges,wide=right-left,tall=bottom-top
- const fit=min((screen*.94-(upright?2.5:18)*rem)/wide,(innerHeight*.92-(upright?9.5:3)*rem)/tall),dense=min(2,devicePixelRatio)
+ const fit=min((screen*.94-(upright?2.5:18)*rem)/wide,(screenHeight*.92-(upright?9.5:3)*rem)/tall),dense=min(2,devicePixelRatio)
  const width=Math.round(wide*fit*dense),height=Math.round(tall*fit*dense)
  if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;canvas.style.width=width/dense+'px';canvas.style.height=height/dense+'px'}
  large.setTransform(1,0,0,1,0,0);large.clearRect(0,0,width,height)
@@ -1943,7 +1941,7 @@ racing=createRacing({guest,builder,account,model:index=>builds[index],send:packe
  },kart,linked:()=>socket?.readyState===1&&performance.now()-heard<2000,cheer(place){sound.item?.(place&&place<4?'win':'done',.8,0);if(place<4)things.show.confetti(sim.p,44,6)},
  // The start lights, laps and the flag are felt as well as heard.
  sound:{...sound,tone(pitch,length){sound.tone(pitch,length);rumble.pulse(length>.3?.8:.25,length>.3?.6:.4,min(.45,length+.05))}},open:show,leave:leaveRoom,selection:()=>selection,
- split:()=>document.body.classList.contains('duo')?seats.leave():seats.join(null),
+ storage,local:()=>seats,
  copyLink:copyRoomLink,code:shortCode,change(phase){
    // A throttle held for the start stays down.
    if(phase!=='count'&&phase!=='race')keys={}
@@ -2037,7 +2035,9 @@ flightUI()
 function axis(value,dead=.13){
  return Math.sign(value)*max(0,(abs(value)-dead)/(1-dead))
 }
-const seats=localPlayers(resize,()=>revision>=0&&!arrival&&!home.active&&!garage.openNow&&!panel.open&&!atlas.open&&!$('performancePanel').open&&!driver.open&&!account.open,key,()=>{keys={}},()=>selection===2||challenge.visible||trials.offer||race&&!racing.staged,()=>race)
+const roomOpen=()=>revision>=0&&!arrival&&!home.active
+const seats=localPlayers(resize,{canJoin:()=>roomOpen()&&!garage.openNow&&!panel.open&&!atlas.open&&!$('performancePanel').open&&!driver.open&&!account.open,open:roomOpen,
+ key,release:()=>{keys={}},flying:()=>selection===2||challenge.visible||trials.offer||race&&!racing.staged,racing:()=>race})
 // The build screen of races and the garage.
 function buildPad(pad,hit,dx,dy,dt){
  if(dx||dy)builder.key(dx?dx>0?'arrowright':'arrowleft':dy>0?'arrowdown':'arrowup')
@@ -2671,7 +2671,7 @@ performance.measure('rc.shaders','shader-start')
 }
 gl.info.autoReset=false
 stats=diagnostics(gl,()=>({network:network.report(),lab:course===3?recorder.rows:undefined,vehicle:sim.model.id,course:courses[course],preset:quality.name,
- split:guest||window.localSeat.active,viewport:[innerWidth,innerHeight,devicePixelRatio]}),()=>({course:courses[course],preset:quality.name}),run,guest)
+ split:guest||window.localSeat.active,players:seats.count,viewport:[innerWidth,innerHeight,devicePixelRatio]}),()=>({course:courses[course],preset:quality.name}),run,guest)
 boot.done('textures','Ready')
 boot.finish()
 if(run)connect()

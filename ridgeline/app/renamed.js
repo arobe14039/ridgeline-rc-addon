@@ -7,16 +7,16 @@ export const renamed={'cj5-1976':'thistlejack','scx30-k10':'furrowby','scx30-rub
 export const currentId=id=>Object.hasOwn(renamed,id)?renamed[id]:id
 // The key something is saved under: 'build:<id>', 'trial:3:<id>', 'p2:race:<id>'.
 export const currentKey=key=>key.split(':').map(currentId).join(':')
-export const currentValue=(key,value)=>/^(p2:)?rig$/.test(key)?currentId(value):value
+export const currentValue=(key,value)=>/^(p[2-4]:)?rig$/.test(key)?currentId(value):value
 // Moves one browser's storage. Safe to run again, and in a browser without any.
 export function moveSaved(store){
  try{
-   for(const rig of ['rig','p2:rig']){const id=store.getItem(rig);if(id&&currentId(id)!==id)store.setItem(rig,currentId(id))}
+   for(const rig of ['rig','p2:rig','p3:rig','p4:rig']){const id=store.getItem(rig);if(id&&currentId(id)!==id)store.setItem(rig,currentId(id))}
    for(const key of Array.from({length:store.length},(_,i)=>store.key(i))){
      const to=currentKey(key)
      if(to===key)continue
      const old=store.getItem(key),here=store.getItem(to)
-     const best=here===null?old:/^(p2:)?trial:/.test(to)?merge(to.replace(/^p2:/,''),here,old):here
+     const best=here===null?old:/^(p[2-4]:)?trial:/.test(to)?merge(to.replace(/^p[2-4]:/,''),here,old):here
      // The old one goes first: a full browser has no room for both.
      store.removeItem(key)
      if(best!==here)try{store.setItem(to,best)}catch{store.setItem(key,old)}

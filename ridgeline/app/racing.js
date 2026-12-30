@@ -21,7 +21,7 @@ const PHANTOM=2000
 // How far ahead a car has to be to take a place, so that it does not flicker.
 const PASS=.8
 
-export function createRacing({guest,account,names,notes,card,thumb,send,choose,place,sound,open,leave,split,copyLink,code,selection,change,builder,model,kart,cheer,linked}){
+export function createRacing({guest,account,names,notes,card,thumb,send,choose,place,sound,open,leave,storage,local,copyLink,code,selection,change,builder,model,kart,cheer,linked}){
  let asked='',info=null,self=0,host=false,startAt=null,shown=null,beeps=0,arriving=0
  let quickest=null,passed=0,sent=0,crossings=[],last=null,missed=false,tracker=null,safe=0,wrong=0,off=0,tipped=0,phantom=0,tries=0
  let ranks=[],rankClock=0,note='',call=null,callUntil=0,finished=false,unheard=0,running='',watching=null,key='',rush=null,nav={},stray=0,flash=-1,late=0,still=0,far=0,spotted=0,gone=false
@@ -42,7 +42,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
  let lost=null,making='cars',parts=[...FACTORY],picked=-Infinity,untold=false,photo=null,chosen=null
  function pick(index,refit){picked=performance.now();untold=true;choose(index,refit);send({car:index,ready:false})}
  // The last build of each car comes back the next time it is picked.
- const saved=index=>(guest?'p2:':'')+'race:'+model(index).base.id
+ const saved=index=>storage+'race:'+model(index).base.id
  function build(){
    const index=selection()
    parts=[...FACTORY]
@@ -332,7 +332,8 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    const tools=make('div','rtools',
      short?make('div','rcode','Room code',make('b','',short)):null,
      act('Invite',copyLink,'invite',{icon:'link'}),
-     !guest&&!body.classList.contains('touch')?act(body.classList.contains('duo')?'End split':'Split screen',split,'split',{icon:'split'}):null,
+     !guest&&!body.classList.contains('touch')&&!local().full?act(local().active?'Add player '+(local().count+1):'Split screen',()=>local().join(null),'split',{icon:'split'}):null,
+     !guest&&local().active?act('End split',()=>local().leave(),'unsplit',{icon:'split'}):null,
      act('Settings',()=>open('settings'),'settings',{icon:'settings'}),
      guest?null:act('Leave',leave,'leave',{icon:'home'}))
    return make('div','rhead',make('div','',make('h2','',title),typeof sub==='string'?make('p','',sub):sub),tools)
