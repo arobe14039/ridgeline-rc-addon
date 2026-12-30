@@ -1,6 +1,7 @@
 // Three and four players on one screen: who drives what, what each one saves,
 // controllers that come and go, players who leave, and shared keyboards.
 // Give parts by name to run only those: node tests/split-four.test.cjs pads keys
+// Set SHOTS to a folder for a screenshot.
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const [A,B,X,RT,MENU]=[0,1,2,7,9]
@@ -188,6 +189,7 @@ window.at=()=>[x,z];window.pressMenu=text=>{const b=[...document.querySelectorAl
    // Without a controller and with the keyboard taken, the view says what to do.
    await page.evaluate(()=>pads[1].connected=false);await g.tick(page);await g.tick(p4)
    assert.ok(await p4.isVisible('#needPad'));assert.equal(await p2.isVisible('#needPad'),false)
+   if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'/split-need-pad.png',timeout:120000})
    assert.match(await p4.evaluate(()=>listed()),/RT/);assert.doesNotMatch(await p4.evaluate(()=>listed()),/Arrow keys/)
    await page.evaluate(()=>pads[1].connected=true);await g.tick(page);await g.tick(p4)
    assert.equal(await p4.isVisible('#needPad'),false)
