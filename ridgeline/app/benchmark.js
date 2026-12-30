@@ -2,8 +2,9 @@ import {cupPath} from './tabletop.js'
 import {pilot,dropStart} from './playroom.js'
 
 // The route follower advances at 180 Hz, independent of display refresh.
-export function driver(name,guest=false){
- let index=guest?Math.floor(cupPath.length/2):0
+// `from`: how far round the lap it starts, 0 to 1.
+export function driver(name,from=0){
+ let index=Math.floor(cupPath.length*from)
  const point=cupPath[index]
  const start=name==='ridge'?{x:48,z:0,a:0}:name==='loop'?dropStart:
    name==='flight'?{x:0,z:32,a:0}:{x:point.x,z:point.z,a:Math.atan2(-point.dx,-point.dz)}

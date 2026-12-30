@@ -23,6 +23,16 @@ export const levels={
   ratio:2.5,supersample:1.5,pixels:3840*2160,adaptive:.625,shadow:4096,reach:true,post:true,simple:false,relief:2,particles:2,range:95,texture:8192,ground:[1e9,1e9],crowd:{near:34,far:90,least:.002,cast:.1},
   taps:{occlusion:20,bokeh:44,shafts:28}}
 }
+// What three or four players on one screen get of a level. The processor sets their
+// pace: it prepares every view by itself. Each has half the lines, so everything
+// that depends on distance starts at half of it and looks the same.
+const shared=new Map()
+export function share(q,players){
+ if(players<3)return q
+ if(!shared.has(q))shared.set(q,{...q,particles:q.particles*.7,range:q.range*.7,ground:q.ground.map(n=>n*.55),
+   crowd:{near:q.crowd.near*.5,far:q.crowd.far*.5,least:q.crowd.least*2,cast:q.crowd.cast*1.5}})
+ return shared.get(q)
+}
 // "laptop" was the only reduced setting before 1.30.0.
 export const parse=value=>Object.hasOwn(levels,value??'')?value:value==='laptop'?'low':'high'
 

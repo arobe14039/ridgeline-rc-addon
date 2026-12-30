@@ -49,12 +49,19 @@ export const below=level=>order[Math.max(0,order.indexOf(level)-1)]
 const DOWN=40,UP=49,STEP=.125
 export function createGovernor(){
  let scale=1,before=null,ceiling=1,settled=false,slow=0,good=0,patience=6
+ function raise(){
+   if(scale>=ceiling&&ceiling<1&&++good>=patience){good=0;patience*=2;ceiling=Math.min(1,ceiling+STEP)}
+   scale=Math.min(ceiling,scale+STEP)
+ }
  return {
    get scale(){return scale},
    // A new course or level starts over.
    reset(full=true){before=null;settled=false;slow=good=0;ceiling=1;patience=6;if(full)scale=1},
-   sample(fps,floor){
+   // `busy`: several views keep the processor busy. Fewer pixels cannot help then, a
+   // lower level can, because it draws fewer things.
+   sample(fps,floor,busy=false){
      const was=scale
+     if(busy){before=null;raise();slow=fps<45?slow+1:0;return {changed:was!==scale,strained:slow>=3}}
      if(before){
        const gained=fps/before.fps
        // Two steps down for nothing: something else sets the pace.
@@ -71,8 +78,7 @@ export function createGovernor(){
        }
      }else if(fps>UP){
        before=null
-       if(scale>=ceiling&&ceiling<1&&++good>=patience){good=0;patience*=2;ceiling=Math.min(1,ceiling+STEP)}
-       scale=Math.min(ceiling,scale+STEP)
+       raise()
      }
      // Too slow with nothing left to try, three windows in a row. 28 leaves
      // displays that run at 30 alone.
@@ -90,7 +96,8 @@ export function createSentinel(store,now=Date.now){
  const write=v=>{try{v?store.setItem(NOTE,JSON.stringify(v)):store.removeItem(NOTE)}catch{}}
  const left=read()
  const crashed=!!left&&now()-left.at<RECENT&&now()>=left.at
- return {crashed,level:crashed?left.level:null,
-   mark(level){write({level,at:now()})},
+ // `split`: several players were on it, which takes more than one does.
+ return {crashed,level:crashed?left.level:null,split:crashed&&!!left.split,
+   mark(level,split=false){write({level,at:now(),...split&&{split}})},
    clear(){write(null)}}
 }

@@ -1,6 +1,7 @@
 // The second view is a regular same-origin room client with its own Jolt world.
 // Only input ownership and the viewport lifecycle cross the frame boundary.
-const own=window!==parent?Number(window.frameElement?.dataset.seat)||1:1
+// Some tests load this file without a page.
+const own=globalThis.window&&window!==parent?Number(window.frameElement?.dataset.seat)||1:1
 // 1 is the page itself. Players two to four each have a frame.
 export const seatNumber=own
 export const guest=own>1

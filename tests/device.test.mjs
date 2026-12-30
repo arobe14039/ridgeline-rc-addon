@@ -73,6 +73,14 @@ test('a device that stays too slow is told so, whatever limits it',()=>{
  assert.ok(!drive(createGovernor(),()=>19,3).some(l=>l.strained),'one bad moment is not enough')
  assert.ok(drive(createGovernor(),()=>19,8,0).every(l=>l.scale===1),'a benchmark is never scaled')
 })
+test('views that wait for the processor keep their resolution, and get a lower level',()=>{
+ const governor=createGovernor()
+ assert.deepEqual([19,19,19].map(fps=>governor.sample(fps,.625,true)),[false,false,true].map(strained=>({changed:false,strained})))
+ for(let i=0;i<9;i++)assert.equal(governor.sample(55,.625,true).strained,false)
+ // Lowered while the graphics chip was the limit: comes back.
+ for(let i=0;i<2;i++)governor.sample(30-i,.625);assert.ok(governor.scale<1)
+ for(let i=0;i<30;i++)governor.sample(35,.625,true);assert.equal(governor.scale,1)
+})
 test('a page that was killed is noticed once',()=>{
  const data=new Map(),store={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)}
  let time=1e6
@@ -82,6 +90,7 @@ test('a page that was killed is noticed once',()=>{
  const second=open();assert.equal(second.crashed,true);assert.equal(second.level,'high')
  second.mark('medium');second.clear()
  assert.equal(open().crashed,false,'left properly')
+ open().mark('high',true);assert.equal(open().split,true,'with several players on it');open().mark('high');assert.equal(open().split,false)
  open().mark('high');time+=3600e3
  assert.equal(open().crashed,false,'long ago')
  assert.equal(createSentinel({getItem(){throw 1},setItem(){throw 1},removeItem(){throw 1}}).crashed,false,'storage is blocked')
