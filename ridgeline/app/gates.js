@@ -12,11 +12,12 @@ const pennant=new T.PlaneGeometry(.78,.42,8,1).translate(.42,1.27,0),cloth=penna
 for(let i=0;i<cloth.count;i++){const x=cloth.getX(i),k=(x-.03)/.78;cloth.setXYZ(i,x,1.27+(cloth.getY(i)-1.27)*(1-k*.85),.06*Math.sin(k*5.5)*k)}
 pennant.computeVertexNormals()
 const foot=new T.CylinderGeometry(.24,.28,.07,16)
-// The two flags of a gate. `ground` gives the height at a flag, `size` 1 is a trial's.
+// The two flags of a gate. `ground` gives the height at a flag, side 0 is the
+// left one, `size` 1 is a trial's.
 export function flags(gate,ground,size=1){
  return posts(gate).map(([x,z],side)=>{
    const post=new T.Group(),lean=new T.Group()
-   post.position.set(x,ground(x,z),z);post.scale.setScalar(size)
+   post.position.set(x,ground(x,z,side),z);post.scale.setScalar(size)
    const flag=[new T.Mesh(stem,WAITING),new T.Mesh(ball,WAITING),new T.Mesh(pennant,WAITING)]
    flag[2].rotation.y=Math.atan2(-(z-gate.z),x-gate.x)
    for(const mesh of flag)mesh.castShadow=true
@@ -29,7 +30,7 @@ export function createGates(){
  const sets=new Map()
  function build(event,ground){
    const group=new T.Group()
-   const gates=event.gates.map(gate=>flags(gate,(x,z)=>gate.y??ground(x,z)))
+   const gates=event.gates.map(gate=>flags(gate,(x,z,side)=>gate.posts?.[side]??gate.y??ground(x,z)))
    for(const p of gates.flat())group.add(p.post)
    return {group,gates}
  }

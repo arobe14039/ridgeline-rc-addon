@@ -4,6 +4,7 @@ import {kitchenSolids} from './kitchensolids.js'
 import {offroadHeight,offroadGrip,offroadCovers,offroadPlaces,offroadRegion,south,north} from './offroad.js'
 import {noseOf,tailOf} from './tuning.js'
 import {byCourse} from './stages.js'
+import {rampTop,rampRoof,onRamp,rampPlaces,RAMP,ROOM_FLOOR} from './megaramp.js'
 import {inFlour,table,onTable,tableHeight,tableCovers,tableSlabs,tableGrip,dinnerPlaces,dinnerRegion} from './pizzeria.js'
 
 // All measurements are in the same game units as the original 40 x 33 board.
@@ -18,12 +19,15 @@ export const tablePlaces=[
  ['Kitchen Cup',0,44,'Rhythm jumps'],['Toast Bend',38,31,'Banked turn'],
  ['Pit Paddock',0,32,'RC service'],['Whisk Alley',-50,53,'Slalom'],
  ['Batter Bend',-42,81,'Drift turn'],['Waffle Run',-15,84,'Triple'],
- ['Cocoa Curve',26,74,'Hairpin'],['Sugar Rush',-4,64,'Double'],['Caramel Hook',-32,54,'Reverse bank'],...offroadPlaces,...dinnerPlaces
+ ['Cocoa Curve',26,74,'Hairpin'],['Sugar Rush',-4,64,'Double'],['Caramel Hook',-32,54,'Reverse bank'],...offroadPlaces,...dinnerPlaces,...rampPlaces
 ]
 // The dinner table stands flush against the counter, so nothing ends where they meet.
 export const offTable=(x,z,pad=0)=>(Math.abs(x)>tableWidth/2-pad||Math.abs(z-tableCenter)>tableDepth/2-pad)&&!onTable(max(x,x>0?table.x0+.001:x),z,pad)
+// The same with the mega ramp round the room, for a vehicle at height y.
+export const offKitchen=(x,z,y,pad=0)=>offTable(x,z,pad)&&!onRamp(x,z,y,pad>1)
 const {min,max,abs,sin,cos,hypot,PI}=Math
 export function tableRegion(x,z){
+ if(offTable(x,z)&&onRamp(x,z))return rampPlaces[z>149&&x<200?1:0]
  if(x>table.x0)return dinnerRegion(x,z)
  if(z<south)return offroadRegion(x,z)
  if(z< -33&&z> -41&&abs(x)<27)return tablePlaces[6]
@@ -93,7 +97,20 @@ export const kitchenSlabs=[
 const tops=createTops(kitchenSolids)
 // Not `standing`: without the things on it, for whoever puts them there.
 export function surface(paper,patches=terrainPatches(),live=false,standing=true){
- return byCourse[1].over(counter(paper,patches,live,standing))
+ const counterTop=byCourse[1].over(counter(paper,patches,live,standing))
+ return standing?withRamp(counterTop):counterTop
+}
+// The mega ramp beside and above it. Off the counter the next thing down is the floor of the room.
+function withRamp(table){
+ const h=(x,z,y,head)=>{
+   const ramp=rampTop(x,z,y,head)
+   // Where the worktop itself rolls down, it does so from its very edge.
+   return max(ramp,RAMP&&offTable(x,z)&&(ramp>-Infinity||offTable(x,z,-1.2))?ROOM_FLOOR:table(x,z,y,head))
+ }
+ h.grip=(x,z)=>offTable(x,z)?1:table.grip(x,z)
+ h.roof=(x,z,y,head)=>min(table.roof(x,z,y,head),rampRoof(x,z,y,head))
+ if(table.flow)h.flow=table.flow
+ return h
 }
 function counter(paper,patches,live,standing){
  const outside=outerSurface(patches,live)

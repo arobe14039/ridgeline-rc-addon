@@ -24,11 +24,13 @@ import {kitchenRoom,pendants} from './kitchenroom.js'
 import {setTable,glazed,morsels,dinnerLamps} from './pizzascape.js'
 import {table} from './pizzeria.js'
 import {mote} from './weather.js'
+import {RAMP} from './megaramp.js'
+import {drawMegaRamp} from './megarampscape.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {SUGAR,terrainPatches,tableWidth,tableDepth,tableCenter,books,cans,rollers,deck,paperHeight,surface,heightFieldGrid} from './tabletop.js'
-const {abs,max,sin,cos,hypot,PI}=Math
+const {abs,max,min,sin,cos,hypot,PI}=Math
 export function buildKitchen(){
  const scene=new T.Scene()
  const image=file=>load(file,{repeat:false})
@@ -355,6 +357,8 @@ export function buildKitchen(){
  dust.setAttribute('position',new T.Float32BufferAttribute(Array.from({length:2300},()=>[-tableWidth/2+rand()*(table.x1+tableWidth/2),rand()*14,(rand()-.5)*tableDepth+tableCenter]).flat(),3))
  const flecks=new T.Points(dust,mote(new T.PointsMaterial({size:.032,color:0xffeabd,transparent:true,opacity:.52,depthWrite:false})))
  scene.add(flecks)
+ // After the batches, in one group of its own: tools/build-kitchen-solids.mjs passes it by.
+ const dipper=RAMP?drawMegaRamp({scene,wood,paint,worktop:oak,tabletop:scene.userData.tabletop}):null
  const room=kitchenRoom(scene,counter,{east:table.x1,lamps:dinnerLamps})
  let time=0
  let sag=0,tilt=0
@@ -367,9 +371,11 @@ export function buildKitchen(){
      pos.needsUpdate=true
    }
  }
- return {scene,height,solid,loose,props,train:life.train,movers:life.movers,bridge,deflect,stir(dt,rigs,scale){powder(dt,rigs,scale,solid);return {pops:burst(dt,rigs),crunch:oats(dt,rigs)}},update(dt,x=0,z=0){
-   // Keep shadow resolution local even at the far corners.
-   follow(sun,x,z,-19,22,-20)
+ return {scene,height,solid,loose,props,train:life.train,movers:life.movers,bridge,deflect,stir(dt,rigs,scale){powder(dt,rigs,scale,solid);return {pops:burst(dt,rigs),crunch:oats(dt,rigs)}},update(dt,x=0,z=0,y=0){
+   // Keep shadow resolution local even at the far corners, and up and down the mega ramp, which begins beside
+   // the counter. On the counter and the table it stays at their height.
+   const out=RAMP?max(counter.x0-x,x-table.x1,counter.z0-z,z-counter.z1,0):0
+   follow(sun,x,z,-19,22,-20,y*min(1,out/10));dipper?.update(dt,x,z,y)
    time+=dt;trialScene.update();settle(solid);larder.settle(solid);life.update(dt,x,z);cook(airClock());turn(airClock());pop(airClock());dinner(airClock());room(time)
    flecks.position.set(.55*sin(time*.43),.28*sin(time*.65),.24*cos(time*.61))
  }}

@@ -57,7 +57,8 @@ test('the railway is clear and its train stops a truck without throwing it',()=>
 })
 
 test('nothing in the air touches the counter or a tall object, or jumps',()=>{
- const tall=(x,z)=>max(height(x,z),...posts.filter(o=>hypot(o.x-x,o.z-z)<o.r+.8).map(o=>o.y1))
+ // The lamps hang high above all of them.
+ const tall=(x,z)=>max(height(x,z),...posts.filter(o=>o.y0<40&&hypot(o.x-x,o.z-z)<o.r+.8).map(o=>o.y1))
  for(const [id,path] of Object.entries(flights)){
    let last=null
    for(let t=0;t<400;t+=.1){
