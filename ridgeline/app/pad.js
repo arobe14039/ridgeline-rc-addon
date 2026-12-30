@@ -7,6 +7,7 @@
 //   X, Y and View press the button that shows their symbol.
 // So a symbol on a button always means: press that now. Give a button one with
 // `assign`. The bar at the foot finds it there and names it.
+import {view} from './split.js'
 import {nextInRows,neighbor,aim,regain,selected,activate,turning,opening,visible} from './menu.js'
 export const BUTTONS={a:0,b:1,x:2,y:3,lb:4,rb:5,lt:6,rt:7,view:8,menu:9}
 const shortcuts=['x','y','menu','view']
@@ -91,8 +92,10 @@ let written=''
 const spare=['view','menu','y','x','lt','lb']
 function trim(items){
  for(const span of bar.children)span.hidden=false
+ // While a menu slides in, the bar is laid out inside it and is too narrow for a moment.
+ const room=Math.max(bar.clientWidth,view().width)
  for(const key of bar.closest('#panel')?['lb',...spare]:spare){
-   if(bar.scrollWidth<=bar.clientWidth)return
+   if(bar.scrollWidth<=room)return
    const at=items.findIndex(([keys])=>[].concat(keys)[0]===key)
    if(at>1)bar.children[at].hidden=true
  }

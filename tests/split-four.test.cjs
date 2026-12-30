@@ -217,7 +217,10 @@ window.at=()=>[x,z];window.pressMenu=text=>{const b=[...document.querySelectorAl
    await fill(1)
    await page.waitForFunction(()=>document.querySelectorAll('.seatView').length===1)
    assert.match(await page.evaluate(()=>notes),/No room for player 3/)
-   assert.deepEqual(await g.seats(),[[2,'side']]);await g.only_pad([page,p2],1,1);await g.only_pad([page,p2],0,0)
+   assert.deepEqual(await g.seats(),[[2,'side']])
+   // In a full room player two starts right behind player one and would run into them.
+   await p2.evaluate(()=>{teleport({x:8,z:0,a:0});tick(30)})
+   await g.only_pad([page,p2],1,1);await g.only_pad([page,p2],0,0)
    await page.close()
  }}
  try{
