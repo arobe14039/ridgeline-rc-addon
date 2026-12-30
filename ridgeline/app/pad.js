@@ -86,6 +86,18 @@ export function press(el){typable(el)?typing.open(el):activate(el)}
 // Made on first use, because the tests load this file without a page.
 let bar=null
 let written=''
+// Where the bar has no room for everything, the symbols that also stand on
+// their button go first, and in the menu the tabs, which show theirs. A and B stay.
+const spare=['view','menu','y','x','lt','lb']
+function trim(items){
+ for(const span of bar.children)span.hidden=false
+ for(const key of bar.closest('#panel')?['lb',...spare]:spare){
+   if(bar.scrollWidth<=bar.clientWidth)return
+   const at=items.findIndex(([keys])=>[].concat(keys)[0]===key)
+   if(at>1)bar.children[at].hidden=true
+ }
+}
+globalThis.addEventListener?.('resize',()=>{written=''})
 function write(items,root){
  const home=root?.closest('dialog')??document.body
  if(!bar){
@@ -93,7 +105,7 @@ function write(items,root){
    document.addEventListener('click',read)
  }
  if(bar.parentNode!==home)home.append(bar)
- const now=JSON.stringify(items)
+ const {classList}=document.body,now=JSON.stringify(items)+classList.contains('duo')+classList.contains('quad')
  if(now===written)return
  written=now
  bar.replaceChildren(...items.map(([keys,label])=>{
@@ -103,6 +115,7 @@ function write(items,root){
    return span
  }))
  bar.hidden=!items.length
+ if(items.length)trim(items)
 }
 // root: the screen that is open, or null while driving. back: what B does.
 export function legend(root,{back='Back',tabs='',jumps=false,extra=[],only=null}={}){
