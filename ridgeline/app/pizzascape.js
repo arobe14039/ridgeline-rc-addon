@@ -51,6 +51,8 @@ export function setTable({scene,mat,paint,rand,add,shade,lamplit,clay}){
    c.globalAlpha=1
  })
  const blue=lamplit(planks(grain(mat(0x3f7f8c,{map:strokes,roughness:.5}),{scale:1.1,tone:.05,bump:.003,gloss:.2}),{width:7.15,long:200,tone:.13}))
+ // The mega ramp rolls out of this table top, in the same boards.
+ scene.userData.tabletop=blue
  const W=table.x1-table.x0,D=table.z1-table.z0,mx=(table.x0+table.x1)/2,mz=(table.z0+table.z1)/2
  const flat=(g,k)=>{const p=g.attributes.position,uv=g.attributes.uv,n=g.attributes.normal;for(let i=0;i<p.count;i++)abs(n.getY(i))>.5?uv.setXY(i,p.getX(i)/k,p.getZ(i)/k):uv.setXY(i,(p.getX(i)+p.getZ(i))/k,p.getY(i)/k);return g}
  add(flat(new RoundedBoxGeometry(W,1.5,D,3,.3),14),blue,mx,-.75,mz)

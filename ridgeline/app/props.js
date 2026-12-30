@@ -22,6 +22,7 @@ import {looseSolids} from './loosesolids.js'
 import {yardDebris,yardPosts,yardStanding,fence as yardFence} from './yard.js'
 import {looseFruit} from './offroad.js'
 import {kitchenSolids} from './kitchensolids.js'
+import {rampSolids} from './megarampsolids.js'
 import {loose as larder,eggs} from './clutter.js'
 import {raceCourses} from './racecourses.js'
 import {ways,bedTop,eaves,giants,engineSpans,drawnSolid,playReach,playMiddle,roomDepth,wallHeight,track,marks,jumps,loop,lane,rail,deck,pond,floorAt,deckAt,BLOCK,towers,parked,bricks,cones,crayons,marbles} from './playroom.js'
@@ -205,7 +206,7 @@ export function solids(course,ground,extra=[]){
  if(course===4){for(const post of yardPosts)stand(...post);list.push(...yardStanding)}
  if(course===3){for(const [,x,z,r,h] of workbench)stand(x,z,r,h);for(const post of [...labPosts,...deckPosts])stand(...post);for(const [x,z,r,h,foot] of bayPosts)span(x,z,r,foot,foot+h);for(const post of hallPosts)span(...post)}
  if(course===1){
-   list.push(...kitchenSolids,...tablePosts)
+   list.push(...kitchenSolids,...tablePosts,...rampSolids)
  }
  for(const post of raceCourses[course]?.posts??[])span(...post)
  if(course===2){

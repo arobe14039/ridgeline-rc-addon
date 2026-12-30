@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.273.0
+
+**The Big Dipper: a mega ramp all the way round the Kitchen**
+
+- A lap of about a kilometer: down from a tower, over two huge gaps, through big banked turns and home onto the dinner table.
+- The worktop itself rolls down and becomes the track along most of the west and north side, so you can drive on and off it almost anywhere there.
+- Pick The Big Dipper in the menu to start at the top, or drive up from the counter's south-west corner.
+- It is a time trial with medals for every land vehicle.
+- This is an early version to try out. The scenery, the medal times and the speed on phones still get work.
+
 ## 1.272.0
 
 **Things in the Kitchen and the Proving Ground no longer stand inside each other**

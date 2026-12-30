@@ -1,6 +1,6 @@
 // Trial HUD, start line and ghost cars. Rules and storage are in trials.js.
 import * as T from './node_modules/three/build/three.module.js'
-import {events,Lap,Watch,restart,FAULT,medalOf,goalOf,paceOf,loadBest,saveBest,outdated,ghostAt,clock,gap,RATE} from './trials.js'
+import {events,eligible,Lap,Watch,restart,FAULT,medalOf,goalOf,paceOf,loadBest,saveBest,outdated,ghostAt,clock,gap,RATE} from './trials.js'
 import {createGates} from './gates.js'
 import {createCheckpoints} from './checkpoints.js'
 import {byCourse} from './stages.js'
@@ -81,8 +81,8 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause}){
    $('trialBest').textContent=parts.join(' · ')
  }
  const goalText=goal=>goal?goal[0]+' is '+Math.floor(goal[1]/60)+':'+String(goal[1]%60).padStart(2,'0')+(goal[0]==='Platinum'?' without a fault':''):'Nothing left to win here'
- function award(medal,vehicle){
-   const here=events.filter(e=>e.offroad&&e.course===event.course),i=here.indexOf(event)
+ function award(medal,{id:vehicle,body}){
+   const here=events.filter(e=>e.offroad&&e.course===event.course&&eligible(e,body)),i=here.indexOf(event)
    offer=[...here.slice(i+1),...here.slice(0,i)].find(e=>{const run=loadBest(localStorage,storage,e.id,vehicle);return !run||!['Gold','Platinum'].includes(medalOf(e,run))})??null
    $('trialMedal').dataset.medal=medal.toLowerCase();$('trialMedal').hidden=false
    $('medalName').textContent=medal;$('medalGoal').textContent=goalText(goalOf(event,best))
@@ -249,7 +249,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause}){
        tell='Saving your time'
        times.finish(event.id,{...best,vehicle:sim.model.id}).then(where=>{if(lap===run&&run.finished===finished)saved(told[where])})
      }else say(clean+(once?'Run ':'Lap ')+clock(finished.time)+' ('+gap(finished.time-old.time)+')','bad',6)
-     if(event.offroad)award(medalOf(event,finished),sim.model.id);saved(tell)
+     if(event.offroad)award(medalOf(event,finished),sim.model);saved(tell)
      applause?.finish(event.gates.at(once?-1:0),event.offroad&&medalOf(event,finished),best!==old)
      board(8)
      record()
@@ -339,6 +339,8 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause}){
    best:(id,vehicle)=>loadBest(localStorage,storage,id,vehicle),outdated:(id,vehicle)=>outdated(localStorage,storage,id,vehicle),fastest:id=>fastest.get(id),
    get ghosts(){return [...ghosts.values()].filter(g=>g.p?.visible).map(g=>g.p.position)},
    get flown(){return lap?.running?lap.next:0},get event(){return event},get active(){return !!lap},
+   // An offroad trial in the trail gears. The mega ramp is driven as in free roam.
+   get rough(){return !!lap&&!!event.offroad&&!event.open},
    // Where the driver may go on to from the finish.
    get offer(){return lap?.done?offer:null},
    get next(){

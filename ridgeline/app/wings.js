@@ -277,7 +277,7 @@ export function soar(s,dt,{gas=0,steering=0,pitch=0,rudder=0},zone){
  else if(s.over&&up.y>.8&&abs(s.looped)>=2*PI-.6){s.trick='loop';s.looped=0;s.over=false}
 
  // Fell off the edge of the world.
- if(p.y<-7){s.wreck=.01;return}
+ if(p.y<(zone?.low??-7)){s.wreck=.01;return}
  // ---- Contact --------------------------------------------------------------
  const floor=ground(s,p.x,p.z),low=p.y-GEAR+flight.axle*min(0,fwd.y)
  if(low<floor){

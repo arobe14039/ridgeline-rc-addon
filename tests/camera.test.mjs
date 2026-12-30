@@ -31,7 +31,7 @@ function film(event,model,height,[dist,high],see){
 }
 for(const course of [0,1,2,4]){
  const height=grounds[course]()
- for(const [i,event] of events.filter(e=>e.offroad&&e.course===course).entries())test('the vehicle stays in view on '+event.name,()=>{
+ for(const [i,event] of events.filter(e=>e.offroad&&!e.open&&e.course===course).entries())test('the vehicle stays in view on '+event.name,()=>{
    for(const [id,view] of [[['furrowby','summit-01','thistlejack'][i%3],[6.5,3.28]],['nettlewasp-200',[4,2.56]]]){
      const strict=(x,y,z)=>height(x,z,y,.02)>y-.02
      let frames=0,hidden=0,close=0

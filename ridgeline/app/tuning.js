@@ -12,8 +12,9 @@ export const tailOf=m=>m.halfLength??(m.pick?.rear&&m.pick.rear<KIT?1.76:1.57)
 // Motors from here on are for fun: race laps driven with one are not saved.
 export const WILD=3
 export const isWild=build=>build[slots.findIndex(([key])=>key==='motor')]>=WILD
-// Offroad trials are about control, not speed. There every motor counts.
-export const counts=(event,build)=>!!event.offroad||!isWild(build)
+// Offroad trials are about control, not speed. There every motor counts, but not on
+// the mega ramp, which is driven in the free roam gears.
+export const counts=(event,build)=>!!event.offroad&&!event.open||!isWild(build)
 // Stable order for saves and network packets. Each row is one independent socket.
 export const slots=[
  ['paint','Body paint','Finish','Factory|Glacier|Obsidian|Lagoon|Rally red|Saffron|Juniper|Cobalt|Copper','Body color only.'],

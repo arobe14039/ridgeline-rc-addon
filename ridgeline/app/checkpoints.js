@@ -51,9 +51,11 @@ export function createCheckpoints(){
    line.visible=i>=0
    if(i<0)return
    const g=event.gates[i],offroad=event.offroad,level=g.y===undefined?2:g.y+1,p=line.geometry.attributes.position,n=PIECES+1
+   // Between the curbs of the mega ramp it follows the hollow lane.
+   const half=g.posts?g.half-.7:g.half
    for(let k=0;k<p.count;k++){
-     const s=((k%n)/PIECES-.5)*g.half*2,t=(k<n?.5:-.5)*WIDE,x=g.x-g.dz*s+g.dx*t,z=g.z+g.dx*s+g.dz*t
-     p.setXYZ(k,x,(offroad?g.y:ground(x,z,level))+.04,z)
+     const s=((k%n)/PIECES-.5)*half*2,t=(k<n?.5:-.5)*WIDE,x=g.x-g.dz*s+g.dx*t,z=g.z+g.dx*s+g.dz*t
+     p.setXYZ(k,x,(g.posts?max(g.y,ground(x,z,level)):offroad?g.y:ground(x,z,level))+.04,z)
    }
    p.needsUpdate=true
  }

@@ -82,7 +82,7 @@ test('no design buys a win: the same driver is no quicker in a paid one than in 
  for(const model of own)assert.ok(cups.some(c=>c.cars.includes(vehicles.indexOf(model))),model.id+' has a cup')
 })
 test('trucks may enter offroad trials, the buggy and the sprint car may not',()=>{
- for(const e of events)for(const model of own)assert.equal(eligible(e,model.body),!e.ring&&!(e.offroad&&model.road),model.id+' '+e.name)
+ for(const e of events)for(const model of own)assert.equal(eligible(e,model.body),!e.ring&&!(e.offroad&&!e.open&&model.road),model.id+' '+e.name)
 })
 test('every design has a name, a note for the owner, a picture and numbers for the garage',()=>{
  const rights=readFileSync(new URL('../ridgeline/app/rights.cjs',import.meta.url),'utf8')
