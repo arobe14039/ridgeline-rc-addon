@@ -39,7 +39,7 @@ function validRun(body){
  if(!event||!vehicles.some(v=>v.id===body.vehicle)||!isPlayer(body.player)||!driverName(body.name))return null
  const {time,splits,path:rows}=body
  if(!Number.isFinite(time)||time<=0||time>86400)return null
- if(!Array.isArray(splits)||splits.length!==event.gates.length-(event.offroad||event.ring?2:1))return null
+ if(!Array.isArray(splits)||splits.length!==event.gates.length-(event.offroad||event.ring||event.once?2:1))return null
  if(!splits.every((s,i)=>Number.isFinite(s)&&s>(splits[i-1]??0))||splits.at(-1)>=time)return null
  if(rows!=null&&(typeof rows!=='string'||rows.length>MAX_PATH||!/^[A-Za-z0-9+/]+={0,2}$/.test(rows)))return null
  // Laps of a circuit with the garage's wild motors are for fun only.

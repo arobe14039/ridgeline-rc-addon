@@ -74,11 +74,12 @@ function nets(I){
 }
 // Which of the lines 0..count-1 have to stay so that no corner is further off than `tol`.
 // spots(i): the corners of line i, as places in P.
-function keep(count,spots,P,tol,must){
+// `most`: how many lines apart at the most, as a twisted square bends along its diagonal.
+function keep(count,spots,P,tol,must,most=1e9){
  const out=[0];let a=0
  while(a<count-1){
    let b=a+1
-   if(!must?.has(b))while(b<count-1){
+   if(!must?.has(b))while(b<count-1&&b-a<most){
      const c=b+1,A=spots(a),C=spots(c);let good=true
      for(let j=0;good&&j<A.length;j++){
        const p=A[j],q=C[j],x=P[p],y=P[p+1],z=P[p+2],u=P[q]-x,v=P[q+1]-y,w=P[q+2]-z,l=u*u+v*v+w*w
@@ -100,8 +101,6 @@ const lines=net=>[Array.from({length:net.rows},(_,i)=>Array.from({length:net.n},
 const all=n=>Array.from({length:n},(_,i)=>i)
 
 // Reads shapes in the order in which rampmodels.js adds them. Gives each `near` and `far`: lists of triangles.
-// Where the lane thins out on the dinner table, a hair too low is under the table.
-function onTable(P){for(let i=0;i<P.length;i+=3)if(P[i]>162||P[i]<147||P[i+1]>1.5||P[i+1]<-1.6||P[i+2]<-60||P[i+2]>-15)return false;return true}
 function reader(){
  let sheet=null
  const hidden=new Map()
@@ -156,8 +155,8 @@ function reader(){
      const spots=list.map(lines),row=all(list[0].rows).map(i=>spots.flatMap(([r])=>r[i]))
      // Round things keep enough corners to stay round.
      const col=list.length===1?spots[0][1]:null,n=list[0].n
-     for(const [out,t] of [[s.near,onTable(P)?.003:NEAR],[s.far,onTable(P)?.01:FAR]]){
-       const R=keep(row.length,i=>row[i],P,t),C=n>2&&col?keep(n,j=>col[j],P,min(t,n>5?.04:t)):all(n)
+     for(const [out,t] of [[s.near,s.fine??NEAR],[s.far,s.fine?.015:FAR]]){
+       const R=keep(row.length,i=>row[i],P,t,null,s.fine?out===s.near?3:6:1e9),C=n>2&&col?keep(n,j=>col[j],P,min(t,n>5?.04:t)):all(n)
        for(const g of list)lay(out,g,R,C)
      }
    }
@@ -217,14 +216,20 @@ function collect(tops){
    if(name==='stuff'&&this.userData.shape){this.userData.shape.stuff=a.array[0];return one(this,'stuff',0,1)}
    if(name!=='color'||a.itemSize!==3||!this.index||!this.attributes.position)return own.call(this,name,a)
    const {position,normal,uv}=this.attributes,s=this.userData.shape={P:position.array,N:normal.array,U:uv?.array??null,C:a.array,I:Array.from(this.index.array),n:position.count,tone:this.userData.tone}
-   read(s)
    this.attributes={};one(this,'position',[0,0,0],3);one(this,'normal',[0,1,0],3);one(this,'uv',[0,0],2);one(this,'color',list.push(s)-1,1);this.setIndex([0])
    return this
  }
  let made
  try{made=build(shapes,scene,{material:m=>m.name})}finally{T.BufferGeometry.prototype.setAttribute=own}
+ const shapesOf=g=>Array.from(g.attributes.color.array,i=>list[i])
+ // The worktop that rolls down, the table that rises, and the stripes painted on them: a hair too low, and one is under the other.
+ for(const {name,mesh} of made.parts)if(mesh.material.userData.real||/_stripes|^home_line/.test(name))for(const s of shapesOf(mesh.geometry)){
+   s.fine=name.startsWith('home')?.003:.006
+   if(name.includes('_stripes'))for(let i=1;i<s.P.length;i+=3)s.P[i]+=.03
+ }
+ for(const s of list)read(s)
  for(const s of list)finish(s)
- return {list,made,shapesOf:g=>Array.from(g.attributes.color.array,i=>list[i])}
+ return {list,made,shapesOf}
 }
 
 // ---- Packing ----------------------------------------------------------------------------------

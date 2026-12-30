@@ -87,16 +87,17 @@ export const tours=[
  circuit('pizza-run','Pizza Run',tourPath,tourLength,6.6,24,tourStart,1),
  circuit('garage-circuit','Garage Circuit',garageLoop,garageLength,GARAGE+.4,26,{x:96,z:28,a:-Math.PI/2},3),
  circuit('play-tour','Board Game Boulevard',boardPath,boardLength,boardHalf+.8,40,boardStart,2),
- harvest()
+ harvest(),
+ // The mega ramp: once from the tower to the dinner table instead of round and round.
+ ...bigDipper?[{...bigDipper,gates:bigDipper.gates.map(g=>({...g,over:20})),version:fingerprint(bigDipper.path??bigDipper.gates)}]:[]
 ]
-// Everything a driver can start. Circuits are laps. Offroad trials run once from
+// Everything a driver can start. Circuits are laps, but one with `once` ends at its last gate. Offroad trials run once from
 // the first gate to the last, from checkpoint to checkpoint, for anything with
-// ground clearance. An `open` one, the mega ramp, is for everything with wheels, in
-// its free roam gears. Ring courses run once, for the plane.
-export const events=[...circuits.filter(Boolean),...tours,...stages.map(({pieces,props,...s})=>({...s,offroad:true,version:fingerprint(s.path)})),...bigDipper?[{...bigDipper,gates:bigDipper.gates.map(g=>({...g,over:20})),version:fingerprint(bigDipper.path)}]:[],...rings]
+// ground clearance. Ring courses run once, for the plane.
+export const events=[...circuits.filter(Boolean),...tours,...stages.map(({pieces,props,...s})=>({...s,offroad:true,version:fingerprint(s.path)})),...rings]
 const find=id=>events.find(e=>e.id===id)
-export const eligible=(event,body)=>event.ring?body==='plane':body!=='heli'&&body!=='plane'&&!(event.offroad&&!event.open&&['racer','crumpet','whirligust','buggy','sprint','formula'].includes(body))
-const single=event=>!!(event.offroad||event.ring)
+export const eligible=(event,body)=>event.ring?body==='plane':body!=='heli'&&body!=='plane'&&!(event.offroad&&['racer','crumpet','whirligust','buggy','sprint','formula'].includes(body))
+const single=event=>!!(event.offroad||event.ring||event.once)
 // What a finished trial earns. Platinum takes a run without a fault.
 export function medalOf({medals},{time,faults=0}){
  const [platinum,gold,silver]=medals
@@ -149,8 +150,7 @@ export function restart(event,i,y){
 }
 // Watches a driver between two checkpoints of an offroad trial. A fault is
 // lying on the roof or a side, dropping off the course, or wandering away.
-// Beside the mega ramp there is no table to wander off to, so it comes a little sooner.
-const LOW=1.3,AWAY=2.6,EDGE=2.2
+const LOW=1.3,AWAY=2.6
 export class Watch{
  constructor(event){this.event=event;this.from(0)}
  // Start again at gate i.
@@ -172,7 +172,7 @@ export class Watch{
    for(let i=max(0,at-3);i<=min(path.length-1,at+3);i++)low=min(low,path[i].y)
    this.lost=p.y<low-.1&&best>path[at].half?this.lost+dt:0
    if(p.y<low-LOW+(car.model.radius??.4)||this.lost>1.5)return 'fell'
-   return best>path[at].half+(this.event.open?EDGE:AWAY)?'left':null
+   return best>path[at].half+AWAY?'left':null
  }
 }
 // Runs on physics steps, so slow frames never cost or gain time.

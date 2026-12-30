@@ -14,7 +14,7 @@ test('the Crumpet keeps its network index and real proportions',()=>{
  const inch=crumpet.wheelbase/80
  assert.ok(Math.abs(crumpet.halfLength*2/inch-137.6)<1)
  assert.ok(Math.abs(crumpet.track/inch-46.3)<.01)
- for(const e of events)assert.equal(eligible(e,'crumpet'),(!e.offroad||!!e.open)&&!e.ring)
+ for(const e of events)assert.equal(eligible(e,'crumpet'),!e.offroad&&!e.ring)
 })
 test('the Crumpet is a little slower than the Apex, drifts, recovers and stops upright',()=>{
  const car=new Crawler(()=>0,crumpet),top=stats(car.model)['Top speed · 4H'][0]

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.274.3
+
+**The Big Dipper is a time trial now**
+
+- It is listed with the Kitchen Cup and the Pizza Run instead of the offroad trials. One run goes from the tower to the dinner table, for every land vehicle, against the clock, your ghost and the best times. There are no medals and no faults. If you fall off, you go on from the last checkpoint. Times you have already set are kept.
+- Three stripes run beside the track where the counter and the table roll down to it, so you see the way from afar.
+- Two cherries and two olives no longer lie where you drive between the table and the track.
+
 ## 1.274.2
 
 **The Big Dipper rolls home into the dinner table**
