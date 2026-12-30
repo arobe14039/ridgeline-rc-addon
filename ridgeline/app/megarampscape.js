@@ -274,7 +274,7 @@ function cut(list,out=[]){
 
 // ---- What moves: the crowd, the pinwheels and the wheel of teacups. Drawn once at the origin, looking toward +x, and
 // placed by the list `life` of rampmodels.js. The same moves as RidgeRampLife.cpp in the Unreal version.
-const NEARBY=42,CELL=70
+const NEARBY=42,CELL=130
 function life(made,take,material,group){
  const shapes=new Map(),sets=[],M=new T.Matrix4(),R=new T.Matrix4(),P=new T.Vector3(),Y=new T.Matrix4()
  for(const {name,class:kind,mesh} of made.parts)if(kind==='moving')shapes.set(name,[...shapes.get(name)??[],...take(mesh)])

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.274.1
+
+**The Big Dipper: a better camera on the drops and clear ways on and off**
+
+- On the steep drops the camera stays above the track behind you.
+- Seven loose things on the counter and the dinner table have moved out of the way of the ramp.
+
 ## 1.274.0
 
 **Split screen for up to four players**

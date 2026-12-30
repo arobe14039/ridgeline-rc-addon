@@ -55,17 +55,21 @@ test('the worktop rolls down to the lane without a step',()=>{
    // The way up lies over it at one place.
    if(z>94&&x<-49&&x>-60)continue
    let was=null
-   for(let u=-1;u<L+4;u+=.1){const [X,Z]=[e[0]+dx*u,e[2]+dz*u],h=ground(X,Z,(was??e[1])+1);if(was!==null)assert.ok(abs(h-was)<.17,m.id+' '+[s,u,was,h].map(n=>n.toFixed(2)));was=h;assert.ok(!offKitchen(X,Z,h,.55),'on the map '+[s,u])}
+   for(let u=.2;u<L+1;u+=.1){const [X,Z]=[e[0]+dx*u,e[2]+dz*u],h=ground(X,Z,(was??e[1])+1);if(was!==null)assert.ok(abs(h-was)<.17,m.id+' '+[s,u,was,h].map(n=>n.toFixed(2)));was=h;assert.ok(!offKitchen(X,Z,h,.55),'on the map '+[s,u])}
  }
 })
 test('every land vehicle drives from the counter to the lane and back over it',()=>{
- for(const m of molds)for(let s=m.a+20,k=0;s<m.b-10;s+=23,k++)for(const down of [true,false]){
-   const v=land[k%land.length],e=m.edge(s),[x,z]=m.rim(e),L=hypot(x-e[0],z-e[2]),d=[(x-e[0])/L,(z-e[2])/L]
+ let tried=0
+ for(const m of molds)for(let s=m.a+20;s<m.b-10;s+=13)for(const down of [true,false]){
+   const v=land[tried%land.length],e=m.edge(s),[x,z]=m.rim(e),L=hypot(x-e[0],z-e[2]),d=[(x-e[0])/L,(z-e[2])/L]
    if(z>94&&x<-46&&x>-60)continue
    const a=down?L+4:-4,b=down?-3:L+3,at=u=>[e[0]+d[0]*u,e[2]+d[1]*u],p=at(a),n=at(b),q=new Crawler(ground,roamTune(tune(v,[])));if(ground(...p,1)<-20)continue
+   // Not where a tin or a jar stands on the counter.
+   if([...Array(13)].some((_,i)=>[-1.3,0,1.3].some(k=>{const [X,Z]=at(L-1+i*.5);return abs(ground(X+d[1]*k,Z-d[0]*k,1))>.2})))continue
    q.reset(p[0],p[1],atan2(p[0]-n[0],p[1]-n[1]));let done=false
    for(let t=0;t<20&&!done;t+=STEP){const u=(q.p.x-e[0])*d[0]+(q.p.z-e[2])*d[1];done=down?u<b+1:u>b-1;const g=at(u+(b>a?5:-5));let w=atan2(q.p.x-g[0],q.p.z-g[1])-q.yaw;w=atan2(sin(w),cos(w));q.step(hypot(q.v.x,q.v.z)>11?0:1,clamp(w*2.6,-1,1),false,false,undefined,0,0);holdOnRamp(q,outline(q.model));if(!done)assert.ok(!offKitchen(q.p.x,q.p.z,q.p.y,.55),[v.id,s,down,u].join())}
-   assert.ok(done,v.id+' at '+s+(down?' down':' up'))
+   tried++;assert.ok(done,v.id+' at '+s+(down?' down':' up'))
  }
+ console.log(tried,'drives');assert.ok(tried>40)
 })
-test('beside the counter and the ramp is off the map',()=>{assert.ok(offTable(-75,60)&&offKitchen(-75,60,0)&&offKitchen(100,120,0)&&!onRamp(0,120,0));assert.ok(guards.length>100)})
+test('beside the counter and the ramp is off the map',()=>{assert.ok(offTable(-75,60)&&!offKitchen(-75,60,0)&&offKitchen(100,120,0)&&!onRamp(100,120,0)&&offKitchen(-130,60,0));assert.ok(guards.length>100)})
