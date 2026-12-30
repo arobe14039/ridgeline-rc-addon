@@ -1,8 +1,8 @@
-// Copied by tools/sync-mega-ramp.mjs from ridgeline-unreal, scripts/kitchen-ramp, 7399f027. Change it there.
+// Copied by tools/sync-mega-ramp.mjs from ridgeline-unreal, scripts/kitchen-ramp, df50a478. Change it there.
 import {RoundedBoxGeometry as RBG} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries as merge} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {FLOOR} from './rampcourse.js'
-import {smooth,TOP,HALF,HOMEX,COUNTER,line,LENGTH,banks,molds,home,openings,step,shape,SPLIT,gaps,mid,steep,level,surface,half,point,wall,UP,upLength,upPoint,DECK,height} from './ramplayout.js'
+import {smooth,TOP,HALF,HOMEX,COUNTER,line,LENGTH,banks,hits,molds,wings,home,openings,step,shape,SPLIT,gaps,mid,steep,level,surface,half,point,wall,UP,upLength,upPoint,DECK,height} from './ramplayout.js'
 const {sin,cos,tan,abs,min,max,hypot,PI,sqrt,atan2,floor,ceil,round}=Math,RAD=PI/180
 // Draws the Big Dipper inside the web game's page: put.sh and export.cjs join course.mjs, layout.mjs and this file.
 // Uses the Kitchen's own materials (found in the scene), so Unreal already has them. Only the signs' picture is new.
@@ -103,9 +103,10 @@ function outward(g){const p=g.attributes.position.array,I=g.index.array;let v=0;
 function sticker(lane,S,W,mat,color,{shade=1,lift=.012,uv}={}){const t=grid(lane,S,W,lift),P=[],U=[],I=[],n=W.length;t.forEach((r,i)=>r.forEach((p,j)=>{P.push(p.x,p.y,p.z);U.push(...(uv?uv(S[i],W[j]):[W[j]*.2,S[i]*.2]))}))
  for(let i=0;i<S.length-1;i++)for(let j=0;j<n-1;j++){const a=i*n+j,b=a+n;I.push(a,b,b+1,a,b+1,a+1)}const g=geo(P,U,I);if(up3(g))flip(g);into(part.replace(/$/,'_paint'),'soft',()=>add(mat,g,color,shade))}
 function chevron(lane,s,w,half,color=C.yellow,long=.9,bent=1.5){ // points the way of travel
- const f=x=>s-abs(x)/half*bent,W=[-half,-half/2,0,half/2,half];const P=[],I=[],U=[]
- W.forEach(x=>{for(const d of [0,long]){const p=grid(lane,[f(x)+d-.05,f(x)+d,f(x)+d+.05],[w+x],.014)[1][0];P.push(p.x,p.y,p.z);U.push(x*.2,d*.2)}})
- for(let i=0;i<4;i++){const a=i*2;I.push(a,a+2,a+3,a,a+3,a+1)}const g=geo(P,U,I);if(up3(g))flip(g);into(part+'_paint','soft',()=>add(M.paint,g,color))}
+ // Fine enough to follow the lane where it bends from one slope into the next.
+ const f=x=>s-abs(x)/half*bent,W=Array.from({length:9},(_,i)=>half*(i/4-1)),D=[0,1,2,3].map(i=>i*long/3),k=D.length,P=[],I=[],U=[]
+ for(const x of W)for(const d of D){const p=grid(lane,[f(x)+d-.05,f(x)+d,f(x)+d+.05],[w+x],.024)[1][0];P.push(p.x,p.y,p.z);U.push(x*.2,d*.2)}
+ for(let i=0;i<W.length-1;i++)for(let j=0;j<k-1;j++){const a=i*k+j;I.push(a,a+k,a+k+1,a,a+k+1,a+1)}const g=geo(P,U,I);if(up3(g))flip(g);into(part+'_paint','soft',()=>add(M.paint,g,color))}
 const need=n=>!only||only.includes(n)
 // The lane itself, its timbers, the tower and the way up. Runs inside build() of models.js.
 const flatAt=(lane,a,b,w=0)=>{const p=lane.at(a,w),q=lane.at(b,w);for(let i=1;i<12;i++){const m=lane.at(a+(b-a)*i/12,w);if(abs(p[1]+(q[1]-p[1])*i/12-m[1])>.004)return false}return true}
@@ -121,7 +122,8 @@ const zones=[
 // A hair before the jump: a rounding error past it would already be the height of the landing, a wall across the lane.
 for(const z of zones)if(gaps.some(g=>abs(g.d0-z.b)<.01))z.b-=1e-6
 // Where the hollow of the lane fades out toward a level place.
-const mix=(a,b)=>rows(a,b,1).some(s=>level(s)>.001&&level(s)<.999)
+const fades=(a,b)=>[...molds.map(m=>[m.a-7,m.a]),...molds.map(m=>[m.b,m.b+7])].some(([p,q])=>a<q&&b>p)
+const mix=(a,b)=>fades(a,b)||rows(a,b,1).some(s=>level(s)>.001&&level(s)<.999)
 // Where the lane is open to the side: along the molds, on the right.
 const spans=(a,b,k)=>{let L=[[a,b]];if(k>0)for(const [a,b] of openings)L=L.flatMap(([p,q])=>[[p,min(q,a)],[max(p,b),q]].filter(([x,y])=>y-x>.3));return L}
 const sheets=[0xe9b777,0xe2ab69,0xefc084,0xe5b172]
@@ -203,9 +205,12 @@ const TOPT=1.26,RIMP=[[.3,.05],[.6,.22],[.86,.52],[1.08,.76],[1.3,.84],[1.52,.76
 const TEAL=60.0,RIMP_HOME=RIMP
 const grain=(x,z,teal)=>teal?[(x-110)/14,(z+8)/14]:[(x+60)/40,z>-45?(99-z)/51.34:z<-65?-z/51.34:lerp((99-z)/51.34,1-z/51.34+(99/51.34-1)*0,smooth(-45,-65,z))]
 // w0: how far it reaches to the left: the lane's right edge beside a gap, a part of the lane on a bank, else all of it with the rim.
-function moldPiece(m,a,b,w0,wood){
- const full=w0===-HALF,teal=wood===M.teal
- const S=rows(a,b,.75),most=max(4,ceil(max(...S.map(m.wide))/1.15)),top=S.map(s=>{const L=[],d=m.wide(s),e0=m.at(s,1),e1=m.at(s,.99),h0=hypot(e0[0]-e1[0],e0[2]-e1[2]),q=line.at(s),out=[-sin(q.a),cos(q.a)],T=rows(0,1,1/most);{const x=e0[0]+(e0[0]-e1[0])/h0*.35,z=e0[2]+(e0[2]-e1[2])/h0*.35;L.push([x,.004,z,HALF+d+.35,...grain(x,z,teal)])}for(const t of T.slice().reverse()){const p=m.at(s,t);L.push([...p,HALF+t*d,...grain(p[0],p[2],teal)])}
+// Rows exactly on the lips of the jumps, so that their edges are sharp.
+const lips=(m,a,b)=>hits.flatMap(h=>h.dir?[h.u[0],h.u[0]+h.u[1]].map(u=>{const x=h.x+h.dir[0]*u,z=h.z+h.dir[1]*u;let q=0,d=1e9;for(let s=m.a;s<m.b;s+=.5){const p=line.at(s),e=abs((x-p.x)*cos(p.a)+(z-p.z)*sin(p.a));if(hypot(x-p.x,z-p.z)<30&&e<d){d=e;q=s}}if(d>2)return -1;const p=line.at(q);return q-((x-p.x)*cos(p.a)+(z-p.z)*sin(p.a))}).filter(s=>s>a+.1&&s<b-.1):[])
+const alongMold=(m,a,b)=>[...new Set([...rows(a,b,.75),...lips(m,a,b)])].sort((a,b)=>a-b).filter((s,i,l)=>i===0||i===l.length-1||s-l[i-1]>.04)
+function moldPiece(m,a,b,w0,wood,wing){
+ const full=w0===-HALF&&!wing,teal=wood===M.teal
+ const S=alongMold(m,a,b),most=max(4,ceil(max(...S.map(m.wide))/1.15)),top=S.map(s=>{const L=[],d=m.wide(s),e0=m.at(s,1),e1=m.at(s,.99),h0=hypot(e0[0]-e1[0],e0[2]-e1[2]),q=line.at(s),out=[-sin(q.a),cos(q.a)],T=rows(0,1,1/most);{const x=e0[0]+(e0[0]-e1[0])/h0*.35,z=e0[2]+(e0[2]-e1[2])/h0*.35;L.push([x,.004,z,HALF+d+.35,...grain(x,z,teal)])}for(const t of T.slice().reverse()){const p=m.at(s,t);L.push([...p,HALF+t*d,...grain(p[0],p[2],teal)])}
    if(w0<HALF)for(const w of rows(w0,HALF,.7).reverse().slice(1)){const p=ramp.at(s,w);L.push([...p,w,...grain(p[0],p[2],teal)])}
    if(full){const e=ramp.at(s,-HALF);let arc=0,was=[0,0];for(const [o,y] of RIMP){arc+=hypot(o-was[0],y-was[1]);was=[o,y];L.push([e[0]+out[0]*o,e[1]+y,e[2]+out[1]*o,-HALF-o,...grain(e[0]+out[0]*arc,e[2]+out[1]*arc,teal)])}}
    return L}),n=top[0].length,P=[],U=[],I=[]
@@ -218,6 +223,33 @@ function moldPiece(m,a,b,w0,wood){
  {const P=[],U=[],I=[];top.forEach((r,i)=>{for(const d of [0,TOPT]){P.push(r[0][0],r[0][1]-d,r[0][2]);U.push(r[0][4],r[0][5]+d/51)}if(i)I.push(i*2-2,i*2,i*2+1,i*2-2,i*2+1,i*2-1)});const g=geo(P,U,I),c=top[0][5],w=[top[0][0][0]-c[0],top[0][0][2]-c[2]],N=g.attributes.normal;if(N.getX(0)*w[0]+N.getZ(0)*w[1]<0)flip(g);add(wood,g)}
  for(const i of [0,S.length-1]){const ring=[...top[i],...under[i].slice(1)],V2=ring.map(q=>new T.Vector2(q[3],q[1])),F=T.ShapeUtils.triangulateShape(V2,[]),P=[],U=[];for(const q of ring){P.push(q[0],q[1],q[2]);U.push(q[4],(q[5]+(q[1])/51.34))}
   const g=geo(P,U,F.flat()),q=line.at(S[i]),f=[-cos(q.a)*(i?1:-1),-sin(q.a)*(i?1:-1)],N=g.attributes.normal;let d=0;for(let k=0;k<N.count;k++)d+=N.getX(k)*f[0]+N.getZ(k)*f[1];if(d<0)flip(g);add(wood,g)}}
+// A wing: the same wood from the lane's left edge to the worktop along the wall. Its two open ends are rounded, with the same soft rim,
+// which turns into the wall worktop's own nose.
+function wingPiece(m,g,cuts){
+ const s0=g.a-g.flare,s1=g.b+g.flare,S=[...new Set(cuts.flatMap(c=>alongMold(m,c.a,c.b)))].sort((a,b)=>a-b).filter((s,i,l)=>!i||s-l[i-1]>1e-3),L=g.long,f=g.flare
+ const Q=rows(0,PI/2,PI/2/12).map(q=>f*(1-cos(q))),D=[...Q,...rows(f,L-f,.9).slice(1,-1),...Q.map(d=>L-d).reverse()],q0=line.at(g.a),out=[-sin(q0.a),cos(q0.a)],fwd=[-cos(q0.a),-sin(q0.a)]
+ const uv=(x,z)=>grain(x,z,false),V=(p,h=0)=>[p[0],p[1]-h,p[2],...uv(p[0],p[2])]
+ const top=D.map(d=>{const t=d/L,a=g.end(t,-1),b=g.end(t,1);return S.map(s=>V(g.at(a+(s-s0)/(s1-s0)*(b-a),t)))})
+ {const e=top.at(-1).map(p=>{const x=p[0]+out[0]*.4,z=p[2]+out[1]*.4;return [x,.004,z,...uv(x,z)]});top.push(e)}
+ const n=S.length,mesh=(R,up,mat=M.top)=>{const P=[],U=[],I=[],w=R[0].length;for(const r of R)for(const q of r){P.push(q[0],q[1],q[2]);U.push(q[3],q[4])}for(let i=0;i<R.length-1;i++)for(let j=0;j<w-1;j++){const a=i*w+j,b=a+w;I.push(a,b,b+1,a,b+1,a+1)}const G=geo(P,U,I);if(up!==null&&up3(G)===up)flip(G);add(mat,G);return G}
+ // The rims at both ends, one strip from the top's edge round to the underside.
+ const NOSE=rows(0,PI,PI/11).map(q=>[1.13*sin(q),-1.115*(1-cos(q))]),rims=[-1,1].map(k=>D.map((d,i)=>{const j=k<0?0:n-1,p=top[i][j],lo=top[max(0,i-1)][j],hi=top[min(D.length-1,i+1)][j];let x=hi[0]-lo[0],z=hi[2]-lo[2];if(i===0||i===D.length-1){x=-fwd[0]*k;z=-fwd[1]*k;if(i)x=-x,z=-z}
+  const l=hypot(x,z);let N=[z/l,-x/l];if(i===0)N=out;else if(i===D.length-1)N=[-out[0],-out[1]];else if(N[0]*fwd[0]*k+N[1]*fwd[1]*k<0)N=[-N[0],-N[1]]
+  const e=smooth(L-f*1.3,L-f*.25,d);let arc=0,was=[0,0];return [p,...RIMP.map(([o,y],q)=>{const c=NOSE[q],O=o+(c[0]-o)*e,Y=y+(c[1]-y)*e;arc+=hypot(O-was[0],Y-was[1]);was=[O,Y];return [p[0]+N[0]*O,p[1]+Y,p[2]+N[1]*O,...uv(p[0]+N[0]*arc,p[2]+N[1]*arc)]})]}))
+ // The last short row over the worktop is flat at its ends.
+ mesh(top,true);mesh(top.map(r=>r.map(q=>[q[0],q[1]-TOPT,q[2],q[3],q[4]])),false)
+ for(const [R,k] of [[rims[0],0],[rims[1],1]]){const full=R.map((r,i)=>{const p=top[i][k?n-1:0];return [...r,[p[0],p[1]-TOPT,p[2],p[3],p[4]]]}),G=mesh(full,null)
+  // Its faces look away from the wood: the strip's highest line must look up.
+  const N=G.attributes.normal,w=full[0].length;let u=0;for(let i=0;i<full.length;i++)u+=N.getY(i*w+4);if(u<0)flip(G)
+  for(const i of [0,full.length-1]){const ring=full[i],c=ring[0],F=T.ShapeUtils.triangulateShape(ring.map(q=>new T.Vector2(hypot(q[0]-c[0],q[2]-c[2]),q[1])),[]),E=geo(ring.flatMap(q=>q.slice(0,3)),ring.flatMap(q=>q.slice(3)),F.flat()),W=E.attributes.normal;if((W.getX(0)*fwd[0]+W.getZ(0)*fwd[1])*(k?1:-1)<0)flip(E);add(M.top,E)}}
+ const wall=(P,ends,dir)=>{const G=mesh([P,P.map(q=>[q[0],q[1]-TOPT,q[2],q[3],q[4]])],null),N=G.attributes.normal;if(N.getX(0)*dir[0]+N.getZ(0)*dir[1]<0)flip(G)}
+ wall(top[0],0,[-out[0],-out[1]]);wall(top.at(-1),0,out)
+ for(const j of [0,n-1])wall(top.slice(-2).map(r=>r[j]),0,[fwd[0]*(j?1:-1),fwd[1]*(j?1:-1)])
+ // Below: a wall of the same cabinets round both ends, with doors where it is straight.
+ for(const k of [-1,1]){const at=d=>{const t=min(1,d/L),h=.5,e=(g.end(t,k)-g.end(max(0,t-1e-4),k))/(1e-4*L)*k,l=hypot(1,e);const p=g.at(g.end(t,k)-k*.9/l,t),o=.9*e/l;return [p[0]+out[0]*o,p[1],p[2]+out[1]*o]}
+  const C=[...rows(0,PI/2,PI/2/6).map(q=>f*(1-cos(q))),...rows(0,PI/2,PI/2/6).map(q=>L-f*(1-cos(q))).reverse()];for(let i=1;i<C.length;i++){const A=at(C[i-1]),B=at(C[i]),l=hypot(B[0]-A[0],B[2]-A[2]);if(l<.05)continue;let N=[(B[2]-A[2])/l,-(B[0]-A[0])/l];if(N[0]*fwd[0]*k+N[1]*fwd[1]*k<0)N=[-N[0],-N[1]]
+   cabinets([A[0],A[2]],[B[0],B[2]],u=>g.y(clampS(g,at,C[i-1]+(C[i]-C[i-1])*u,k),(C[i-1]+(C[i]-C[i-1])*u)/L),N,l>5?10.5:0)}}}
+const clampS=(g,at,d,k)=>g.end(min(1,d/g.long),k)
 // Cabinets from A to B on the floor, under a top that may slope: y(u) for u from 0 to 1, looking toward n.
 const OLIVE=0x7d8c46,OLIVED=0x4d5a2a
 function cabinets(A,B,y,n,wide=10.5){const L=hypot(B[0]-A[0],B[1]-A[1]),d=[(B[0]-A[0])/L,(B[1]-A[1])/L],turn=atan2(n[0],n[1]),at=(u,o)=>[A[0]+d[0]*u+n[0]*o,A[1]+d[1]*u+n[1]*o]
@@ -226,18 +258,19 @@ function cabinets(A,B,y,n,wide=10.5){const L=hypot(B[0]-A[0],B[1]-A[1]),d=[(B[0]
   for(let m=0;m<4;m++){const o=Q.length/3;S.forEach((_,i)=>{for(const e of [m,(m+1)%4]){const t=(i*4+e)*3;Q.push(P[t],P[t+1],P[t+2])}});for(let i=0;i<S.length-1;i++){const t=o+i*2;F.push(t,t+1,t+3,t,t+3,t+2)}}
   for(const i of [0,S.length-1]){const o=Q.length/3;for(let m=0;m<4;m++){const t=(i*4+m)*3;Q.push(P[t],P[t+1],P[t+2])}F.push(...(i?[o,o+1,o+2,o,o+2,o+3]:[o,o+2,o+1,o,o+3,o+2]))}
   add(M.room,outward(geo(Q,new Array(Q.length/3*2).fill(0),F)),OLIVED)}
- const m=max(1,round(L/wide)),s=L/m;for(let i=0;i<m;i++){const top=min(...rows(i/m,(i+1)/m,.1/m).map(y))-1.9,h0=FLOOR+2.6,h=top-h0;if(h<2.4)continue
+ if(!wide)return;const m=max(1,round(L/wide)),s=L/m;for(let i=0;i<m;i++){const top=min(...rows(i/m,(i+1)/m,.1/m).map(y))-1.9,h0=FLOOR+2.6,h=top-h0;if(h<2.4)continue
   const u=(i+.5)*s,a=s-.8,T_=h>11?[[top-5.6,5.6,1],[h0,h-6.2,0]]:[[h0,h,h<7]];for(const [b0,b,drawer] of T_){const f=min(2,b*.24),box3=(o,w,h,t,c,r)=>{const p=at(u,o);box(p[0],b0+b/2,p[1],w,h,t,M.room,c,{turn,r})}
    box3(.45,a,b,1,OLIVE,.3);box3(.75,a-f*2+.6,b-f*2+.6,.5,OLIVED,.1);box3(.92,a-f*2-.5,b-f*2-.5,.5,OLIVE,.2)
-   const k=at(u+(drawer?0:(i%2?-1:1)*(a/2-f/2)),1.1),g=new T.Matrix4().makeRotationY(turn).multiply(new T.Matrix4().makeRotationX(PI/2)).setPosition(k[0],b0+(drawer?b/2:b*.62),k[1]);const e=min(1.5,a*.14,b*.22);lathe(drawer?[[0,0],[e,0],[e*.94,e*.4],[e*.55,e*.62],[0,e*.72]]:[[0,0],[.45,0],[.4,.6],[.8,1],[.75,1.5],[0,1.7]],0,0,0,M.paint,C.copper,{n:24,turn:g})}}}
+   const k=at(u+(drawer?0:(i%2?-1:1)*(a/2-f/2)),1.1),g=new T.Matrix4().makeRotationY(turn).multiply(new T.Matrix4().makeRotationX(PI/2)).setPosition(k[0],b0+(drawer?b/2:b*.62),k[1]);const e=min(1.5,a*.14,b*.22);lathe(drawer?[[0,0],[e,0],[e*.94,e*.4],[e*.55,e*.62],[0,e*.72]]:[[0,0],[.45,0],[.4,.6],[.8,1],[.75,1.5],[0,1.7]],0,0,0,M.paint,C.copper,{n:16,turn:g})}}}
 if(need('track'))for(const m of molds){const n='mold_'+m.id,G=gaps.filter(g=>g.d0>m.a&&g.d1<m.b)
  // Cut at both ends of every gap and bank, and where the counter ends and the blue table begins.
- const seam=m.a<700?rows(700,760,.25).find(s=>line.at(s).x>=TEAL):0,stops=[m.a,...G.flatMap(g=>[g.d0,g.d1]),...[B1,B2,B3].flat().filter(s=>s>m.a&&s<m.b),...(seam?[seam]:[]),m.b].sort((a,b)=>a-b),cuts=[]
- for(let i=1;i<stops.length;i++){const a=stops[i-1],b=stops[i],s=(a+b)/2,hole=G.some(g=>s>g.d0&&s<g.d1),bank=[B1,B2,B3].some(([p,q])=>s>p&&s<q);cuts.push({a:G.some(g=>g.d1===a)?a+E_:a,b,w0:hole?HALF:bank?-2.35:-HALF,wood:s>(seam||1e9)||m===MB?M.teal:M.top})}
- let i=0;for(const {a,b,w0,wood} of cuts){const k=max(1,ceil((b-a)/64));for(let j=0;j<k;j++)into(n+'_top'+(++i),'solid',()=>moldPiece(m,a+(b-a)*j/k,a+(b-a)*(j+1)/k,w0,wood))}
+ const seam=m.a<700?rows(700,760,.25).find(s=>line.at(s).x>=TEAL):0,W=wings.filter(g=>g.a>m.a&&g.b<m.b),stops=[m.a,...W.flatMap(g=>[g.a-g.flare,g.b+g.flare]),...G.flatMap(g=>[g.d0,g.d1]),...[B1,B2,B3].flat().filter(s=>s>m.a&&s<m.b),...(seam?[seam]:[]),m.b].sort((a,b)=>a-b),cuts=[]
+ for(let i=1;i<stops.length;i++){const a=stops[i-1],b=stops[i],s=(a+b)/2,hole=G.some(g=>s>g.d0&&s<g.d1),bank=[B1,B2,B3].some(([p,q])=>s>p&&s<q),wing=W.find(g=>s>g.a-g.flare&&s<g.b+g.flare);cuts.push({wing,a:G.some(g=>g.d1===a)?a+E_:a,b,w0:hole?HALF:bank?-2.35:-HALF,wood:s>(seam||1e9)||m===MB?M.teal:M.top})}
+ let i=0;for(const {a,b,w0,wood,wing} of cuts){const k=max(1,ceil((b-a)/64));for(let j=0;j<k;j++)into(n+'_top'+(++i),'solid',()=>moldPiece(m,a+(b-a)*j/k,a+(b-a)*(j+1)/k,w0,wood,wing))}
+ for(const g of W)into(n+'_wing_'+g.id,'solid',()=>wingPiece(m,g,cuts.filter(c=>c.wing===g)))
  const xz=(s,w)=>{const p=line.at(s);return [p.x+sin(p.a)*w,p.z-cos(p.a)*w]},norm=(s,k)=>{const q=line.at(s);return k==='out'?[-sin(q.a),cos(q.a)]:[-cos(q.a)*k,-sin(q.a)*k]}
  // The side toward the room, the faces at the ends and on both sides of a gap.
- for(const {a,b,w0} of cuts){const k=max(1,round((b-a)/62));if(w0===-HALF)for(let j=0;j<k;j++){const A=a+(b-a)*j/k+.02,B=a+(b-a)*(j+1)/k-.02;into(n+'_side'+round(A),'solid',()=>cabinets(xz(A,-6.9),xz(B,-6.9),u=>ramp.at(A+(B-A)*u,-HALF)[1],norm(A,'out')))}
+ for(const {a,b,w0,wing} of cuts){const k=max(1,round((b-a)/62));if(wing)continue;if(w0===-HALF)for(let j=0;j<k;j++){const A=a+(b-a)*j/k+.02,B=a+(b-a)*(j+1)/k-.02;into(n+'_side'+round(A),'solid',()=>cabinets(xz(A,-6.9),xz(B,-6.9),u=>ramp.at(A+(B-A)*u,-HALF)[1],norm(A,'out')))}
   else if(w0===HALF)into(n+'_gap'+round(a),'solid',()=>cabinets(xz(a+.6,HALF+.1),xz(b-.6,HALF+.1),u=>m.edge(a+(b-a)*u)[1],norm(a,'out'),9))
   else into(n+'_bend'+round(a),'solid',()=>{const q=max(2,round((b-a)/9));for(let j=0;j<q;j++){const A=a+(b-a)*j/q,B=a+(b-a)*(j+1)/q;cabinets(xz(A,-2.6),xz(B,-2.6),u=>ramp.at(A+(B-A)*u,-2.6)[1],norm((A+B)/2,'out'))}})}
  // At an end the face runs from the lane's outside to the worktop, also where that is not straight across.
@@ -250,6 +283,25 @@ if(need('track'))for(const m of molds)into('mold_'+m.id+'_stripes','soft',()=>{
  const seam=m.a<700?rows(700,760,.25).find(s=>line.at(s).x>=TEAL):0,wide=rows(m.a+1.5,m.b-1.5,.75).map(s=>[s,m.wide(s)>10.5]),beside={at:(s,w)=>m.at(s,(w-HALF)/m.wide(s))}
  const runs=[];for(const [s,ok] of wide){if(!ok){runs.push([]);continue}if(!runs.length)runs.push([]);if(seam&&s>seam&&runs.at(-1)[0]<seam)runs.push([runs.at(-1).at(-1)]);runs.at(-1).push(s)}
  for(const S of runs)if(S.length>6)for(const [i,c] of (S.at(-1)>(seam||0)&&(S[1]>=(seam||0))?[C.white,C.must,C.terra]:[C.terra,C.must,C.teal]).entries())for(let k=0;k<S.length-1;k+=60)sticker(beside,S.slice(k,k+61),rows(HALF+1.7+i*1.15,HALF+2.6+i*1.15,.45),M.paint,c,{lift:.03})})
+// The finish, painted on the dinner table's boards: a checkered band under the finish line, three stripes that run on from it, and at their
+// end the seven stars of the dipper. Behind the lane's end it lies flat at height 0.
+if(need('track'))into('finish','soft',()=>{const end=ramp.at(LENGTH-.01,0),at=(s,w)=>{if(s<LENGTH)return ramp.at(s,w);return [end[0]-(s-LENGTH),0,end[2]-w]},on={at},F=LENGTH-6
+ for(let i=0;i<4;i++)for(let j=0;j<14;j++)sticker(on,[F-2+i,F-1.5+i,F-1+i],[-7+j,-6.5+j,-6+j],M.paint,(i+j)%2?C.white:C.iron,{lift:.035,shade:.95+rnd()*.08})
+ for(const s of [F-2.35,F+2.05])sticker(on,[s,s+.3],rows(-7,7,.7),M.paint,C.must,{lift:.035})
+ const lead=LENGTH+17;[[C.teal,-1.15],[C.must,0],[C.terra,1.15]].forEach(([c,w],i)=>sticker(on,rows(F+3.2,i===1?lead-1.4:lead-4.5+i*.6,.7),[w-.42,w+.42],M.paint,c===C.teal?C.white:c,{lift:.035}))
+ const D=[[0,0],[8,2.2],[13.5,1.4],[19,-.4],[20.4,-5.6],[29,-5.4],[29.6,1.2]],P=D.map(([u,v])=>[lead+u,v])
+ const flat=(L,c,h=.035)=>{const m=L.reduce((a,p)=>[a[0]+p[0]/L.length,a[1]+p[1]/L.length],[0,0]),V3=[],U=[],I=[];for(const p of [m,...L]){const q=at(p[0],p[1]);V3.push(q[0],q[1]+h,q[2]);U.push(p[0]*.2,p[1]*.2)}for(let j=1;j<=L.length;j++)I.push(0,j,j%L.length+1);const g=geo(V3,U,I);if(up3(g))flip(g);add(M.paint,g,c)}
+ const line2=(a,b)=>{const l=hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/l,(b[1]-a[1])/l],n=[-d[1]*.17,d[0]*.17],A=[a[0]+d[0]*1.75,a[1]+d[1]*1.75],B=[b[0]-d[0]*1.75,b[1]-d[1]*1.75];flat([[A[0]+n[0],A[1]+n[1]],[B[0]+n[0],B[1]+n[1]],[B[0]-n[0],B[1]-n[1]],[A[0]-n[0],A[1]-n[1]]],C.white)}
+ for(let i=1;i<7;i++)line2(P[i-1],P[i]);line2(P[6],P[3])
+ P.forEach((p,i)=>{const r=i===0||i===5?1.5:1.25,t=rnd();flat(Array.from({length:10},(_,j)=>{const a=t+j*PI/5,q=j%2?r*.46:r;return [p[0]+cos(a)*q,p[1]+sin(a)*q]}),C.must)})
+ // Painted confetti on both sides of the line.
+ for(let i=0;i<150;i++){const s=F+3+rnd()**1.6*13,w=(rnd()<.5?-1:1)*(2.4+rnd()*5.2),r=.1+rnd()*.13,a=rnd()*3,l=rnd()<.4?2.4:1;flat(Array.from({length:8},(_,j)=>{const b=j*PI/4,x=cos(b)*r*l,y=sin(b)*r;return [s+x*cos(a)-y*sin(a),w+x*sin(a)+y*cos(a)]}),pick([C.red,C.must,C.white,C.terra,C.yellow]))}})
+// The jump lines beside the lane, and the bowl: arrows to the ramps, a line along every lip, rings round the bowl.
+if(need('track'))for(const h of hits){const m=molds.find(m=>m.find(h.x+(h.dir?.[0]??0),h.z+(h.dir?.[1]??0))!==null),y=(x,z)=>m.find(x,z)
+ if(h.kind==='bowl'){const ring={at:(a,d)=>{const x=h.x+cos(a/h.r)*d,z=h.z+sin(a/h.r)*d;return [x,y(x,z),z]}},n=2*PI*h.r
+  into('hits','soft',()=>{for(const [d0,d1,c] of [[h.r-.15,h.r+.75,C.white],[h.r-1.3,h.r-.4,C.must],[h.r-2.45,h.r-1.55,C.terra],[h.flat-.3,h.flat+.3,C.white]])for(let i=0;i<4;i++)sticker(ring,rows(n*i/4,n*(i+1)/4,.35),rows(d0,d1,.3),M.paint,c,{lift:.035})})}
+ else{const run={at:(u,v)=>{const x=h.x+h.dir[0]*u-h.dir[1]*v,z=h.z+h.dir[1]*u+h.dir[0]*v;return [x,y(x,z),z]}},[a,b]=h.u
+  into('hits','soft',()=>{for(const u of [1.2,3.6])chevron(run,u,0,1.5,C.yellow);sticker(run,[a-.55,a-.3,a-.05],rows(-h.half,h.half,.6),M.paint,C.terra,{lift:.035});sticker(run,[a-.95,a-.8,a-.65],rows(-h.half,h.half,.6),M.paint,C.white,{lift:.035});if(b>2)sticker(run,[a+b+.05,a+b+.3,a+b+.55],rows(-h.half,h.half,.6),M.paint,C.white,{lift:.035})})}}
 // ---- The start: a deck on a braced tower.
 if(need('track'))into('deck','solid',()=>{
  const {x0,x1,z0,z1}=DECK,nx=2,nz=3
@@ -340,7 +392,7 @@ function sign(kind,x,y,z,wide,turn=0,{frame=C.walnut,bulbs=0,back=true,tilt=0}={
  const g=new T.PlaneGeometry(wide-.1,high-.1);const U=g.attributes.uv;for(let i=0;i<4;i++)U.setXY(i,(a+U.getX(i)*w)/2048,1-(b+(1-U.getY(i))*h)/2048);g.translate(0,0,.165);g.applyMatrix4(m);into('signs_face','soft',()=>add(ART,g))
  if(bulbs){const n=round(wide/bulbs),k=round(high/bulbs);for(let i=0;i<=n;i++)for(const s of [-1,1])bulb(...at(-wide/2+wide*i/n,s*(high/2+.1),.5),.2,i%2?0xffc36a:0xffe2ae);for(let i=1;i<k;i++)for(const s of [-1,1])bulb(...at(s*(wide/2+.1),-high/2+high*i/k,.5),.2,i%2?0xffc36a:0xffe2ae)}
  return high}
-const bulb=(x,y,z,r,c)=>into('lights_glow','soft',()=>add(M.room,new T.SphereGeometry(r,10,7).translate(x,y,z),c,1,5))
+const bulb=(x,y,z,r,c)=>into('lights_glow','soft',()=>add(M.room,new T.SphereGeometry(r,8,5).translate(x,y,z),c,1,5))
 // A string of lamps that hangs from one pole to the next.
 function garland(poles,{sag=1.3,step=2.2,r=.26}={}){const colors=[0xffb45a,0xffd08a,0xff9a4a,0xffe0a8]
  for(let i=1;i<poles.length;i++){const a=poles[i-1],b=poles[i],l=hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]),n=max(3,round(l/step)),f=t=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t)-sag*4*t*(1-t)*min(1,l/13),lerp(a[2],b[2],t)]
@@ -419,7 +471,10 @@ if(need('scenery')){
   for(let b=0;b<3;b++){const h=y+b*2.1,f=-b*2.7;for(let i=0;i<posts.length-1;i++)bar(at(f,h-.2,i?posts[i]+.03:-long/2),at(f,h-.2,i<posts.length-2?posts[i+1]-.03:long/2),2.4,.4,M.oak,pick([C.honey,C.light]),{up:[0,1,0]})
    for(const r of posts){bar(at(f,h-.4,r),at(f,FLOOR,r),.6,.6,M.oak,C.honey,{up});if(b<2)bar(at(f+.35,FLOOR+3,r+.45),at(f-2.4,h+1.6,r+.45),.24,.42,M.oak,C.light)}
    for(let r=-long/2+1.4;r<long/2-1;r+=2.9+rnd()*.5){if(rnd()<.14)continue;const i=floor(rnd()*PEGS.length);life.push({name:'life_peg'+i,move:'cheer',at:[...at(f-.1+rnd()*.3,h,r+rnd()*.7),turn+(rnd()-.5)*.5],scale:.82+rnd()*.32,phase:rnd()})}}})
- stand('crowd_west',-105.2,-13.4,81.5,0,39);stand('crowd_leap',-105.4,-13.6,-62,0,28);stand('crowd_north',8,-13.4,-160.2,-PI/2,54);stand('crowd_east',213.6,-6,-84,PI,27)
+ stand('crowd_west',-105.2,-13.4,81.5,0,39);stand('crowd_leap',-105.4,-13.6,-62,0,28);stand('crowd_north',8,-13.4,-160.2,-PI/2,54);stand('crowd_east',213.6,-6,-84,PI,27);stand('crowd_home',183.5,.2,-26.4,PI/2,20)
+ // Folded paper darts that circle high above the lap, two and two. at: the middle of the circle.
+ ;[[C.white,C.red],[C.must,C.teal]].forEach(([c,d],i)=>into('life_dart'+i,'moving',()=>{for(const s of [-1,1]){tri([[2.3,0,s*.02],[-1.7,.5,s*1.75],[-1.7,.04,s*.1]],.05,c);tri([[2.3,.01,s*.02],[-1.7,.56,s*1.95],[-1.7,.49,s*1.7]],.05,d)}tri([[2.3,0,0],[-1.7,.04,0],[-1.35,-.95,0]],.06,c)}))
+ for(const [x,y,z,r,v] of [[182,60,141,14,.5],[-95,19,-40,10,-.75],[128,19,-36,12,.6],[172,20,-108,12,-.62]])for(const i of [0,1])life.push({name:'life_dart'+i,move:'orbit',at:[x,y,z,0],radius:r,rate:v,scale:1.15,phase:i*.42})
  // Pinwheels of paper beside every edge that a car jumps from.
  into('life_pinwheel','moving',()=>{const col=[C.red,C.must,C.teal,C.cream];for(let i=0;i<4;i++){const a=i*PI/2,q=(r,b,d)=>[d,sin(a+b)*r,cos(a+b)*r];tri([q(0,0,.1),q(1.9,0,.08),q(1.9,PI/4,.5)],.05,col[i]);tri([q(0,0,.12),q(1.9,PI/4,.5),q(.95,PI/2.6,.62)],.05,col[(i+2)%4])}
   lathe([[0,0],[.26,0],[.3,.1],[.22,.26],[0,.32]],0,0,0,M.gloss,C.tape,{n:16,turn:new T.Matrix4().makeRotationZ(-PI/2).setPosition(.5,0,0)});rod([[-.35,0,0],[.6,0,0]],.07,M.steel,C.iron,{sides:8})})
@@ -441,7 +496,9 @@ if(need('scenery')){
     bar(f(x+s*.28,FLOOR+7.5,-5.6),f(x+s*.28,FLOOR+7.5,5.6),.4,.8,M.oak,C.light)}rod([f(-3.7,Y,0),f(3.7,Y,0)],.42,M.steel,C.iron,{sides:20});for(const s of [-1,1])lathe([[0,0],[.8,0],[.7,.3],[0,.4]],0,0,0,M.paint,C.must,{n:24,turn:new T.Matrix4().makeRotationY(turn).multiply(new T.Matrix4().makeRotationZ(-s*PI/2)).setPosition(...f(s*3.6,Y,0))})})}
  // ---- Flags over the rollers and along the decks, high enough to jump under.
  const flags=(a,b,sag=1.2)=>{const l=hypot(a[0]-b[0],a[2]-b[2]),n=max(4,round(l/1.7)),f=t=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t)-sag*4*t*(1-t),lerp(a[2],b[2],t)],d=[(b[0]-a[0])/l,0,(b[2]-a[2])/l];into('flags','soft',()=>{rod(Array.from({length:9},(_,k)=>f(k/8)),.05,M.paint,C.cream,{sides:5});for(let k=0;k<n;k++){const p=f((k+.5)/n);tri([[p[0]-d[0]*.6,p[1],p[2]-d[2]*.6],[p[0]+d[0]*.6,p[1],p[2]+d[2]*.6],[p[0],p[1]-1.35,p[2]]],.05,[C.red,C.must,C.teal,C.cream,C.tape][k%5])}})}
- into('flag_poles','solid',()=>{for(const s of [612,630.5,649]){const P=[-1,1].map(k=>{const p=point(s,k*HALF),q=line.at(s),x=p.x+sin(q.a)*k*1.2,z=p.z-cos(q.a)*k*1.2;bar([p.x+sin(q.a)*k*.2,p.y-.7,p.z-cos(q.a)*k*.2],[x,p.y-.7,z],.3,.4,M.oak,C.light);return pole([x,p.y,z],10.5,C.must)});flags(P[0],P[1])}
+ into('flag_poles','solid',()=>{let was=null;for(const s of [608,622,636,650,961,974]){
+  // Beside a mold only on the outside, in one line along the lane: the wood on the other side is there to drive on.
+  const wood=molds.some(m=>s>m.a&&s<m.b),P=(wood?[-1]:[-1,1]).map(k=>{const p=point(s,k*HALF),q=line.at(s),x=p.x+sin(q.a)*k*1.2,z=p.z-cos(q.a)*k*1.2;bar([p.x+sin(q.a)*k*.2,p.y-.7,p.z-cos(q.a)*k*.2],[x,p.y-.7,z],.3,.4,M.oak,C.light);return pole([x,p.y,z],wood?7.5:10.5,C.must)});if(!wood)flags(P[0],P[1]);else if(was)flags(was,P[0]);was=wood?P[0]:null}
 })
 }
 

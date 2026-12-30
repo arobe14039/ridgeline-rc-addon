@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.274.5
+
+**The Big Dipper: jump lines, a bowl and two new worktops**
+
+- Jumps and a bowl are molded into the wide wood beside the track. Try them on the way down.
+- The wood now also rolls on to the worktops along the windows and the stove, and you can drive on them. A cardboard run leads up and over the toaster.
+- Softer landings after the second big gap and after the leap.
+- Paper darts circle over the track, more flags and a crowd at the finish.
+- The track changed, so best times on The Big Dipper start anew.
+
 ## 1.274.4
 
 **More room beside The Big Dipper**

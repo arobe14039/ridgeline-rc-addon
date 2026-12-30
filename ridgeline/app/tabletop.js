@@ -23,8 +23,9 @@ export const tablePlaces=[
 ]
 // The dinner table stands flush against the counter, so nothing ends where they meet.
 export const offTable=(x,z,pad=0)=>(Math.abs(x)>tableWidth/2-pad||Math.abs(z-tableCenter)>tableDepth/2-pad)&&!onTable(max(x,x>0?table.x0+.001:x),z,pad)
-// The same with the mega ramp round the room, for a vehicle at height y.
-export const offKitchen=(x,z,y,pad=0)=>offTable(x,z,pad)&&!onRamp(x,z,y,pad>1)
+// The same with the mega ramp and the worktops round the room, for a vehicle at height y: only a real fall counts.
+// `pad` over 1 asks for a good place to come back to.
+export const offKitchen=(x,z,y,pad=0)=>offTable(x,z,pad)&&!(RAMP&&pad<=1&&y>-4)&&!onRamp(x,z,y,pad>1)
 const {min,max,abs,sin,cos,hypot,PI}=Math
 export function tableRegion(x,z){
  if(offTable(x,z)&&onRamp(x,z))return rampPlaces[z>149&&x<200?1:0]
@@ -105,7 +106,7 @@ function withRamp(table){
  const h=(x,z,y,head)=>{
    const ramp=rampTop(x,z,y,head)
    // Where the worktop itself rolls down, it does so from its very edge.
-   return max(ramp,RAMP&&offTable(x,z)&&(ramp>-Infinity||offTable(x,z,-1.2))?ROOM_FLOOR:table(x,z,y,head))
+   return max(ramp,RAMP&&offTable(x,z)&&(ramp>-Infinity||offTable(x,z,-.05))?ROOM_FLOOR:table(x,z,y,head))
  }
  h.grip=(x,z)=>offTable(x,z)?1:table.grip(x,z)
  h.roof=(x,z,y,head)=>min(table.roof(x,z,y,head),rampRoof(x,z,y,head))

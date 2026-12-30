@@ -24,7 +24,7 @@ import {kitchenRoom,pendants} from './kitchenroom.js'
 import {setTable,glazed,morsels,dinnerLamps} from './pizzascape.js'
 import {table} from './pizzeria.js'
 import {mote} from './weather.js'
-import {RAMP} from './megaramp.js'
+import {RAMP,cardRun} from './megaramp.js'
 import {drawMegaRamp} from './megarampscape.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
@@ -359,7 +359,7 @@ export function buildKitchen(){
  scene.add(flecks)
  // After the batches, in one group of its own: tools/build-kitchen-solids.mjs passes it by.
  const dipper=RAMP?drawMegaRamp({scene,wood,paint,worktop:oak,tabletop:scene.userData.tabletop}):null
- const room=kitchenRoom(scene,counter,{east:table.x1,lamps:dinnerLamps})
+ const room=kitchenRoom(scene,counter,{east:table.x1,lamps:dinnerLamps,run:RAMP?cardRun:null})
  let time=0
  let sag=0,tilt=0
  function deflect(x,z){return (sag+tilt*x)*span(z)+sag*.34*ramp(z)}
