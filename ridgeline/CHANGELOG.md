@@ -1,11 +1,20 @@
 # Changelog
 
-## 1.273.1
+## 1.274.1
 
 **The Big Dipper: a better camera on the drops and clear ways on and off**
 
 - On the steep drops the camera stays above the track behind you.
 - Seven loose things on the counter and the dinner table have moved out of the way of the ramp.
+
+## 1.274.0
+
+**Split screen for up to four players**
+
+- Two players sit side by side as before. With three or four, everybody gets a quarter of the screen. Press **X** on another controller to join, or choose Add player in the menu.
+- Every player has their own controller, vehicle, builds, name and menus. Two players can still share the keyboard.
+- Works in free roam and in races. Leave ends only your own view, and player one can end the split.
+- This is a first version. How smoothly three and four views run has not been measured yet.
 
 ## 1.273.0
 

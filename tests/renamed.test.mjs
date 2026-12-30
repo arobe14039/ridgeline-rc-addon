@@ -38,6 +38,11 @@ test('the browser moves builds, times and the last vehicle, once and without a s
  assert.equal(after.rig,to);assert.equal(after['p2:rig'],'cragjack')
  assert.equal(after['build:'+to],'[1]');assert.equal(after['p2:race:'+to],'[2]');assert.equal(after['build:apex-27'],'[3]')
  assert.equal(after['trial:'+event.id+':'+to],run(50));assert.equal(after['p2:trial:'+event.id+':'+to],run(65))
+ // Players three and four keep theirs apart in the same way.
+ for(const seat of ['p3:','p4:']){
+  const own=storage({[seat+'rig']:from,[seat+'build:'+from]:'[4]',[seat+'trial:'+event.id+':'+from]:run(70),[seat+'trial:'+event.id+':'+to]:run(65)});moveSaved(own)
+  assert.equal(own.getItem(seat+'rig'),to);assert.equal(own.getItem(seat+'build:'+to),'[4]');assert.equal(own.getItem(seat+'trial:'+event.id+':'+to),run(65))
+ }
  assert.deepEqual(JSON.parse(after['ridgeline.account']).seen,{['build:'+to]:7,sound:1})
  assert.ok(![...store.map.keys()].some(k=>k.includes(from)))
  moveSaved(store)

@@ -104,6 +104,15 @@ export function mark(on){
  if(opened&&opened!==next)shut()
  if(!on)spot=null
 }
+// Selects something in a screen that is drawn anew. A controller needs no focus for
+// that, so it leaves another player's part of the screen alone if that has it.
+export function hold(el){
+ if(!el)return
+ const pad=document.body.classList.contains('controller')
+ if(!pad||document.hasFocus()&&document.activeElement?.tagName!=='IFRAME')el.focus({preventScroll:true})
+ if(!pad)return
+ aimed?.removeAttribute('data-aim');el.setAttribute('data-aim','');aimed=el
+}
 // Go back to where the selection was when its button went away or was disabled.
 export function regain(list){
  if(list.includes(selected()))return false

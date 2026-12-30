@@ -7,7 +7,7 @@ import {FACTORY,namesFor,reels,validSetup,character} from './raceparts.js'
 import {vehicles} from './models.js'
 import {pass} from './rings.js'
 import {airSpot,racePilot,Rush,jostle} from './airrace.js'
-import {button,nextFocus,regain,selected,aim} from './menu.js'
+import {button,nextFocus,regain,selected,aim,hold} from './menu.js'
 import {assign,form} from './pad.js'
 const {max,min,floor,abs}=Math
 const $=id=>document.getElementById(id)
@@ -21,7 +21,7 @@ const PHANTOM=2000
 // How far ahead a car has to be to take a place, so that it does not flicker.
 const PASS=.8
 
-export function createRacing({guest,account,names,notes,card,thumb,send,choose,place,sound,open,leave,split,copyLink,code,selection,change,builder,model,kart,cheer,linked}){
+export function createRacing({guest,account,names,notes,card,thumb,send,choose,place,sound,open,leave,storage,local,copyLink,code,selection,change,builder,model,kart,cheer,linked}){
  let asked='',info=null,self=0,host=false,startAt=null,shown=null,beeps=0,arriving=0
  let quickest=null,passed=0,sent=0,crossings=[],last=null,missed=false,tracker=null,safe=0,wrong=0,off=0,tipped=0,phantom=0,tries=0
  let ranks=[],rankClock=0,note='',call=null,callUntil=0,finished=false,unheard=0,running='',watching=null,key='',rush=null,nav={},stray=0,flash=-1,late=0,still=0,far=0,spotted=0,gone=false
@@ -42,7 +42,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
  let lost=null,making='cars',parts=[...FACTORY],picked=-Infinity,untold=false,photo=null,chosen=null
  function pick(index,refit){picked=performance.now();untold=true;choose(index,refit);send({car:index,ready:false})}
  // The last build of each car comes back the next time it is picked.
- const saved=index=>(guest?'p2:':'')+'race:'+model(index).base.id
+ const saved=index=>storage+'race:'+model(index).base.id
  function build(){
    const index=selection()
    parts=[...FACTORY]
@@ -277,9 +277,9 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
      }))
    }
  }
- const hint=()=>body.classList.contains('controller')?'Press B to go back':body.classList.contains('touch')?'Tap the round arrow to go back':'Press '+(guest?'Backspace':'R')+' to go back'
- const throttle=()=>body.classList.contains('controller')?'RT':body.classList.contains('touch')?'the throttle':guest?'Up':'W'
- const drift=()=>body.classList.contains('controller')?'A':body.classList.contains('touch')?'Drift':guest?'Enter':'Space'
+ const hint=()=>body.classList.contains('controller')?'Press B to go back':body.classList.contains('touch')?'Tap the round arrow to go back':'Press '+(body.classList.contains('keyed')?'Backspace':guest?'B':'R')+' to go back'
+ const throttle=()=>body.classList.contains('controller')?'RT':body.classList.contains('touch')?'the throttle':body.classList.contains('keyed')?'Up':guest?'RT':'W'
+ const drift=()=>body.classList.contains('controller')?'A':body.classList.contains('touch')?'Drift':body.classList.contains('keyed')?'Enter':guest?'A':'Space'
  const tip=()=>air()?[()=>info.items===false?'':'Fly through a box under a balloon for an item',()=>'The small gold hoops give a boost',()=>'Stay behind another plane for a pull from its slipstream',()=>info.items===false?'':'Bubble Wrap or something held behind you stops a Paper Dart'][info.round%4]():[()=>'Press '+throttle()+' just after the 2 for a rocket start',()=>'Hold '+drift()+' in a bend. When the sparks change color, let go for a boost',
    ()=>'Tap '+drift()+' high up in a jump for a boost when you land',()=>'On a straight, hold '+drift()+' without steering, then let go to leap over traps'][info.round%4]()
  let closeAt=0,nextAt=0
@@ -310,13 +310,25 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    if(e.textContent!==text)e.textContent=text
  }
  // Rebuild without losing the focused button.
+ // The other players on this screen take the focus away with every step they make, so
+ // the last button that had it here is remembered.
+ let chosenKey=null
+ stage.addEventListener('focusin',e=>{chosenKey=e.target.dataset?.key??null})
+ const keyed=key=>key?stage.querySelector('[data-key="'+key+'"]'):null
+ function recall(){const last=stage.contains(selected())?null:keyed(chosenKey);if(last&&!last.disabled)hold(last)}
  function show(...parts){
-   const focus=stage.contains(selected())?selected().dataset.key:null,scroll=stage.querySelector('.rbody')?.scrollTop??0
+   const focus=stage.contains(selected())?selected().dataset.key:local().active&&shown===info.phase?chosenKey:null,scroll=stage.querySelector('.rbody')?.scrollTop??0
    stage.replaceChildren(...parts)
    if(stage.querySelector('.rbody'))stage.querySelector('.rbody').scrollTop=scroll
-   const again=focus&&stage.querySelector('[data-key="'+focus+'"]')
-   if(again)again.focus({preventScroll:true})
-   else if(shown!==info.phase)stage.querySelector('.rcars button,.rgo')?.focus({preventScroll:true})
+   const again=keyed(focus)
+   if(again)hold(again)
+   // Also when the button that was pressed is gone, such as the one for a fourth player.
+   else if(focus||shown!==info.phase){
+     const first=stage.querySelector('.rcars button,.rgo')
+     hold(first)
+     // A quarter of the screen does not show the first car by itself.
+     if(body.classList.contains('quad'))first?.scrollIntoView({block:'nearest'})
+   }
    shown=info.phase
  }
  // The symbol on each of these buttons presses it from anywhere on the screen.
@@ -332,9 +344,10 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    const tools=make('div','rtools',
      short?make('div','rcode','Room code',make('b','',short)):null,
      act('Invite',copyLink,'invite',{icon:'link'}),
-     !guest&&!body.classList.contains('touch')?act(body.classList.contains('duo')?'End split':'Split screen',split,'split',{icon:'split'}):null,
+     !guest&&!body.classList.contains('touch')&&!local().full?act(local().active?'Add player '+local().next:'Split screen',()=>{local().join(null);draw()},'split',{icon:'split'}):null,
+     !guest&&local().active?act('End split',()=>{local().leave();draw()},'unsplit',{icon:'split'}):null,
      act('Settings',()=>open('settings'),'settings',{icon:'settings'}),
-     guest?null:act('Leave',leave,'leave',{icon:'home'}))
+     guest?act('Leave split',()=>local().leave(),'leave',{icon:'split'}):act('Leave',leave,'leave',{icon:'home'}))
    return make('div','rhead',make('div','',make('h2','',title),typeof sub==='string'?make('p','',sub):sub),tools)
  }
  function strip(){
@@ -361,7 +374,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
  function focusOn(key){
    drawLobby()
    const target=stage.querySelector('[data-key="'+key+'"]')
-   target?.focus({preventScroll:true})
+   hold(target)
    target?.scrollIntoView({block:'nearest'})
  }
  // The finished car, with a way back to its parts or to the other cars.
@@ -517,6 +530,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
  // A controller on the lobby and the results. B only goes to the Leave button,
  // because leaving cannot be taken back.
  function pad(hit,dx,dy){
+   recall()
    if(hit(4)||hit(5))panel(hit(5)?1:-1)
    else form(stage,hit,dx,dy,{back:()=>aim(stage.querySelector('[data-key=leave]')),list:[...stage.querySelectorAll('button:enabled')].filter(b=>b.getClientRects().length)})
  }
@@ -526,6 +540,7 @@ export function createRacing({guest,account,names,notes,card,thumb,send,choose,p
    const list=[...stage.querySelectorAll('button:enabled')].filter(b=>b.getClientRects().length)
    const move={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]}[k]
    if(!move&&k!==' '&&k!=='enter')return
+   recall()
    if(regain(list))return
    if(move)focusNext(list,...move)
    else selected().click()

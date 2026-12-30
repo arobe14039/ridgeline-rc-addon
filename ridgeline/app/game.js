@@ -17,7 +17,7 @@ const recorder=new Recorder()
 let reverse=0
 import {diagnostics,routes as benchmarks} from './metrics.js'
 import {driver as testDriver} from './benchmark.js'
-import {guest,localPlayers,keyName,shortcut} from './split.js'
+import {guest,seatNumber,prefix as storage,view as ownView,localPlayers,keyName,shortcut} from './split.js'
 import {createRescue} from './rescue.js'
 import {outline,solids,solidField,border,insideWalls,edges as borders} from './props.js'
 import {createDebris,lens} from './debris.js'
@@ -176,13 +176,12 @@ document.body.append(gl.domElement)
 const governor=createGovernor()
 let sampleStart=0,frames=0
 function resize(){
- const split=guest||document.body.classList.contains('duo')
- const width=split&&!guest?Math.floor(innerWidth/2):innerWidth
- // Both split views share the same pixel budget.
- const area=(guest?2:1)*innerWidth*innerHeight
+ const {classList}=document.body,split=guest||classList.contains('duo'),{width,height}=ownView()
+ // All views share the pixel budget of one.
+ const area=(split?classList.contains('quad')?4:2:1)*width*height
  gl.setPixelRatio(pixelRatio(quality,devicePixelRatio,area,split)*governor.scale)
- gl.setSize(width,innerHeight)
- cam.aspect=width/innerHeight
+ gl.setSize(width,height)
+ cam.aspect=width/height
  cam.updateProjectionMatrix()
  frames=sampleStart=0
 }
@@ -527,7 +526,6 @@ loadCourse(boot.initial)
 performance.measure('rc.course','course-start')
 boot.done('terrain','Fitting vehicle and suspension')
 await paintLoading()
-const storage=guest?'p2:':''
 // Before anything looks up a build, a time or the last vehicle.
 try{moveSaved(localStorage)}catch{}
 const cover=createArrival()
@@ -688,7 +686,7 @@ function overturned(dt){
  const was=upsideDown;upsideDown=lying?was+dt:0
  if(was<2&&upsideDown>=2){
    const {classList}=document.body
-   rescue.notify(classList.contains('controller')?'Upside down? Press B to recover':classList.contains('touch')?'Upside down? Tap the round arrow':`Upside down? Press ${guest?'Backspace':'R'} to recover`)
+   rescue.notify(classList.contains('controller')?'Upside down? Press B to recover':classList.contains('touch')?'Upside down? Tap the round arrow':`Upside down? Press ${classList.contains('keyed')?'Backspace':guest?'B':'R'} to recover`)
  }
 }
 function remember(){
@@ -732,7 +730,7 @@ gl.domElement.addEventListener('webglcontextrestored',()=>{
  weather?.stale()
  relight(gl,[builder.scene,...stages.filter(Boolean).map(s=>s.scene)])
 })
-const driver=createDriver(guest,(name,fromAccount)=>{
+const driver=createDriver(seatNumber,(name,fromAccount)=>{
  driverLabels()
  if(!fromAccount)account.renamed()
  if(socket?.readyState!==1)return
@@ -771,7 +769,7 @@ function startTrial(event=trials.event){
 }
 const earned=event=>{const best=trials.best(event.id,sim.model.id);return best&&medalOf(event,best)}
 const eventName=event=>event.name+(event.offroad||event.ring?'':' time trial')
-const challenge=createChallenge(guest),pins=createPins(new V()),driverTags=createDrivers(new V())
+const challenge=createChallenge(),pins=createPins(new V()),driverTags=createDrivers(new V())
 const treasure=createTreasure({sound,pulse:rumble.pulse,notify:text=>rescue.notify(text),ground:(x,z,y)=>terrainHeight(x,z,y)})
 // Ghost traffic, start-line prompts and pins for the course on screen.
 let boardsReady=null
@@ -866,7 +864,8 @@ function key(e){
 }
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch')rumble.away()},true)
 const touchWheel=createTouchWheel($('steeringWheel'),$('steerZone'))
-onkeydown=onkeyup=key;onblur=()=>keys={}
+// In split screen the focus may just have gone to another view: split.js looks after that.
+onkeydown=onkeyup=key;onblur=()=>{if(!document.body.classList.contains('duo'))keys={}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)keys={}})
 createPedals($('pedals'),(key,down)=>{keys[key]=down})
 // One finger looks around while others steer and drive.
@@ -1180,12 +1179,16 @@ const lastCourse=()=>revision>=0&&!race&&course<=4?'&on='+course:''
 window.carryOn=()=>location.pathname+location.search+(home.active?'':lastCourse())
 // This page, for as long as it is open.
 const page=roomCode()
+// The players on one screen share the first one's.
+const party=guest?parent.roomParty:window.roomParty=page
+// A split view that closes has left on purpose, so nobody waits for it.
+if(guest)addEventListener('pagehide',()=>socket?.close(4001))
 let heard=0,quiet=0,tries=0
 function connect(){
  if(revision>=0)query=query.replace(/&on=\d/g,'')+lastCourse()
  // Only for this visit: it does not belong in a link for others.
  else if(params.has('on'))moved(location.pathname+location.search.replace(/&on=\d/g,''))
- socket=new WebSocket(location.origin.replace('http','ws')+'/play'+(query||'?')+'&seat='+seat+'&page='+page+'&driver='+encodeURIComponent(driver.name))
+ socket=new WebSocket(location.origin.replace('http','ws')+'/play'+(query||'?')+'&seat='+seat+'&page='+page+'&party='+party+'&driver='+encodeURIComponent(driver.name))
  socket.onopen=()=>{
    toldTrial=null
    tries=0
@@ -1201,8 +1204,8 @@ function lost(e){
  rescue.clear();clearPeers();quickest.reset();networkLead=0;host=null
  if(e.code===4008){
    if(guest){
-     parent.document.getElementById('players').textContent='ROOM FULL'
-     parent.localSeat.leave()
+     parent.notice?.('No room for player '+seatNumber+': all eight places are taken.')
+     seats.leave(seatNumber)
    }else{
      $('players').textContent='ROOM FULL'
      $('dot').style.background='orange'
@@ -1366,7 +1369,9 @@ const fleetNotes=[
  ['Quick Finch 71','Quick Finch 71 · grand prix car','The fastest car in the game. The faster it goes, the harder it grips.']
 ]
 const fleetGroups=[['Dirt and big air',[13,14,17,16,15]],['Trails and rocks',[1,11,4,8,9]],['Racing',[18,7,3,6]],['In the air',[5,10,12,2]]]
-// Player two on a shared keyboard, and what that leaves player one.
+// A player of a split screen without controls yet reads about the controller.
+const onPad=()=>activePad!==null||document.body.classList.contains('unmanned')
+// The other half of a shared keyboard, and what that leaves player one.
 function guestControls(){
  const always=[['Recover','Backspace'],['Camera','.']]
  if(winged())return [['Throttle','Right Shift'],['Slow down, flaps and brakes','Enter'],['Roll left or right','← →'],['Climb','↓'],['Dive, or take off','↑'],['Turn','Roll, then pull back'],['Back to the runway','Backspace'],['Camera','.']]
@@ -1375,7 +1380,7 @@ function guestControls(){
 }
 function planeControls(){
  const fly=[['Turn','Roll, then pull back']]
- if(activePad!==null)return [['Throttle','RT'],['Slow down, flaps and brakes','LT'],['Roll left or right','Left stick'],['Climb','Pull the stick back'],['Rudder','LB / RB'],...fly,['Rolls and loops','Keep holding the stick'],['Look around, up and down','Right stick'],['Back to the runway','B'],['Camera','Y'],['Retry trial','D-pad left'],['Exit trial','D-pad right'],['Map','View'],['Menu','☰']]
+ if(onPad())return [['Throttle','RT'],['Slow down, flaps and brakes','LT'],['Roll left or right','Left stick'],['Climb','Pull the stick back'],['Rudder','LB / RB'],...fly,['Rolls and loops','Keep holding the stick'],['Look around, up and down','Right stick'],['Back to the runway','B'],['Camera','Y'],['Retry trial','D-pad left'],['Exit trial','D-pad right'],['Map','View'],['Menu','☰']]
  if(document.body.classList.contains('touch'))return [['Roll left or right','Slide sideways'],['Climb','Slide down'],['Dive','Slide up'],...fly,['Rolls and loops','Keep holding'],['Throttle','Hold Throttle'],['Slow down and land','Hold Slow'],['Map','Tap the small map']]
  const duo=document.body.classList.contains('duo')
  return [['Throttle','W'],['Slow down, flaps and brakes','S'],...duo?[['Roll left or right','A / D'],['Climb','Numpad 5'],['Dive','Numpad 8']]:[['Roll left or right','← → or numpad 4 / 6'],['Climb','↓ or numpad 5'],['Dive','↑ or numpad 8'],['Rudder','A / D']],...fly,['Rolls and loops','Keep holding'],['Back to the runway','R'],['Camera','C'],['Retry trial','B'],['Map','M'],['Menu','Esc']]
@@ -1384,10 +1389,10 @@ function planeControls(){
 const controlList=()=>controlRows().filter(([name])=>selection!==BIKE&&!race||!name.startsWith('Shift')).filter(([name])=>!race||!['Garage','Rescue','Winch in / out','Detach cable','Retry trial','Exit trial'].includes(name))
 function controlRows(){
  const {classList}=document.body
- if(guest&&activePad===null&&!classList.contains('touch'))return guestControls()
+ if(guest&&!onPad()&&!classList.contains('touch'))return guestControls()
  if(winged())return planeControls()
  const air=selection===2,wheelie=how=>selection===BIKE||selection===TALL?[['Wheelie',how+' with the throttle on']]:[]
- if(activePad!==null)return air
+ if(onPad())return air
   ?[['Fly','Left stick'],['Turn','Right stick left / right'],['Look up / down','Right stick up / down'],['Up / down','RT / LT'],['Magnet','X'],['Winch','D-pad up / down'],['Camera','Y'],['Menu','☰']]
   :[['Drive / reverse','RT / LT'],['Steer, or tilt in the air','Left stick'],['Look around, up and down','Right stick'],...race?[['Drift, or trick in the air','A'],['Use item, hold to keep it behind you','X'],['Throw it ahead or back','Left stick with X'],['Look behind','Hold LS in']]:[[drifts()?'Brake and drift':'Brake','A']],...wheelie('Left stick down'),['Slow, precise throttle','LB'],['Shift 4H / 4L','X'],['Recover','B'],['Camera','Y'],['Garage','RB'],['Rescue','D-pad up'],['Winch in / out','D-pad up / down'],['Detach cable','RB'],['Retry trial','D-pad left'],['Exit trial','D-pad right'],['Map','View'],['Menu','☰']]
  if(document.body.classList.contains('touch'))return air
@@ -1398,7 +1403,7 @@ function controlRows(){
   :[['Drive and steer','W A S D'],...race?[['Drift, or trick in the air','Space'],['Use item, hold to keep it behind you','E'],['Throw it the other way','Q'],['Look behind','V']]:[[drifts()?'Brake and drift':'Brake','Space']],['Slow, precise throttle','Shift'],...classList.contains('duo')?[]:[['Tilt in the air','Arrow keys'],...wheelie('Down arrow')],['Shift 4H / 4L','G'],['Recover','R'],['Camera','C'],['Garage','E'],['Rescue','T'],['Winch in / out','Q / F'],['Retry trial','B'],['Map','M'],['Menu','Esc']]
 }
 // What each of the game's own designs is best at.
-const back=()=>activePad!==null?'left stick down':document.body.classList.contains('touch')?'slide down on the left side':'hold the Down arrow'
+const back=()=>onPad()?'left stick down':document.body.classList.contains('touch')?'slide down on the left side':'hold the Down arrow'
 const ways={
  [TALL]:()=>'From a stop, full throttle pops the nose up. Pull back to ride on two wheels ('+back()+') and push forward to drop it. In the air, the same move flips it quickly.',
  [SKITTER]:()=>'Hit the jumps flat out and level it in the air: '+back()+' raises the nose. To slide, hold the drift button a little longer than in other cars.',
@@ -1410,9 +1415,9 @@ const ways={
 const rampTip=bigDipper?' For the mega ramp, drive up at the counter’s south-west corner, or pick The Big Dipper in this menu.':''
 function tip(){
  if(race&&!winged())return 'Hold drift while you steer, wait for the sparks to change color and let go for a boost. Press the throttle just after the 2 for a rocket start. Tap drift as you leave a jump for another boost.'
- if(winged())return 'Hold the throttle and pull back to take off. To turn, roll to one side, then pull back gently. Let go and the plane levels out. With some height, keep holding for rolls and loops. To land, line up with a runway and hold '+(activePad!==null?'LT.':document.body.classList.contains('touch')?'Slow.':guest?'Enter.':'S.')
+ if(winged())return 'Hold the throttle and pull back to take off. To turn, roll to one side, then pull back gently. Let go and the plane levels out. With some height, keep holding for rolls and loops. To land, line up with a runway and hold '+(onPad()?'LT.':document.body.classList.contains('touch')?'Slow.':guest?'Enter.':'S.')
  if(selection===2)return 'Hover above a truck, lower the magnet near its roof and switch it on to pick it up. Release the controls to hover.'
- if(selection===BIKE)return 'Steer and the bike leans in. Tap the brake as you steer to slide the rear wheel. Pull back with the throttle on for a wheelie: '+(activePad!==null?'left stick down.':document.body.classList.contains('touch')?'slide down on the left side.':'hold the Down arrow with W.')+' In the air, tilt it to match the landing. After a fall, the throttle picks it up.'
+ if(selection===BIKE)return 'Steer and the bike leans in. Tap the brake as you steer to slide the rear wheel. Pull back with the throttle on for a wheelie: '+(onPad()?'left stick down.':document.body.classList.contains('touch')?'slide down on the left side.':'hold the Down arrow with W.')+' In the air, tilt it to match the landing. After a fall, the throttle picks it up.'
  if(ways[selection])return ways[selection]()
  if(course===4)return sporty()?'The Backyard Scramble suits the '+(selection===ROADSTER?'Crumpet':selection===RALLY?'Gravel Hare':'Apex')+'. Ease off for the rollers and use the berms.':'Keep your momentum up in the Hog Wallow. For the hill, rocks and planks, shift to 4L. The paddling pool washes off the mud. Through the gap in the east fence lie the vegetable garden, the Harvest Run and two more trials.'
  if(course===3)return 'Pick a start for each handling test, or drive east under the camper van for the Garage Circuit and two offroad trials. South through the gateway lies the Physics Lab, with a lane for every part of the handling. Performance in Settings exports the last 90 seconds of wheel data.'
@@ -1582,8 +1587,8 @@ function picture(src){
 function onlinePane(pane){
  const [here,rest]=columns(pane),room=[assign(button('Copy room link',copyRoomLink,{icon:'link'}),'x')]
  if(!guest)room.push(button('New private room',newPrivateRoom,{icon:'lock'}))
- if(document.body.classList.contains('duo'))room.push(assign(button('End split screen',act(()=>seats.leave()),{icon:'split'}),'y'))
- else if(!document.body.classList.contains('touch'))room.push(assign(button('Split screen',act(()=>seats.join(null)),{icon:'split'}),'y'))
+ if(!seats.full&&!document.body.classList.contains('touch'))room.push(assign(button(seats.active?'Add player '+seats.next:'Split screen',act(()=>seats.join(null)),{icon:'split',detail:seats.active?'Or press X on another controller':'Up to four players'}),'y'))
+ if(seats.active)room.push(button(guest?'Leave split screen':'End split screen',act(()=>seats.leave(guest?seatNumber:undefined)),{icon:'split'}))
  if(!guest)room.push(button('Leave to home screen',leaveRoom,{icon:'home'}))
  const rows=section(here,'Room',room)
  if(shortCode()){
@@ -1698,7 +1703,7 @@ function settingsPane(pane){
  keysList.id='keys'
  for(const [action,key] of controlList()){
    const row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd')
-   dt.textContent=action;dd.append(activePad!==null?symbols(key):key)
+   dt.textContent=action;dd.append(onPad()?symbols(key):key)
    row.append(dt,dd);keysList.append(row)
  }
  controls.append(keysList);pane.append(about)
@@ -1706,7 +1711,7 @@ function settingsPane(pane){
 function rescuePane(pane){
  const info=document.createElement('p')
  info.id='info'
- info.textContent=activePad!==null?'Hold D-pad up or down to reel in or pay out. RB detaches.'
+ info.textContent=onPad()?'Hold D-pad up or down to reel in or pay out. RB detaches.'
   :document.body.classList.contains('touch')?'Pick an orange anchor or offer a tow. Tap Detach when you are free.'
   :guest?'Pick an orange anchor or offer a tow. Buttons on your side reel in, pay out and let go.'
   :'Pick an orange anchor or offer a tow. Hold Q or F to reel in or pay out. T detaches.'
@@ -1829,10 +1834,11 @@ function chartEdges(){
 function drawMap(){
  // As large as the screen allows, with the key beside it or under it.
  const canvas=large.canvas,{classList}=document.body,rem=parseFloat(getComputedStyle(document.documentElement).fontSize),upright=classList.contains('upright')
- const screen=classList.contains('duo')&&!guest?innerWidth/2:innerWidth
+ const {width:screen,height:screenHeight}=ownView()
  edges??=chartEdges()
  const [left,top,right,bottom]=edges,wide=right-left,tall=bottom-top
- const fit=min((screen*.94-(upright?2.5:18)*rem)/wide,(min(innerHeight*.92,parseFloat(getComputedStyle(atlas).maxHeight)||Infinity)-(upright?9.5:3)*rem)/tall),dense=min(2,devicePixelRatio)
+ const room=upright?screenHeight*.92-9.5*rem:classList.contains('touch')&&!classList.contains('controller')?screenHeight*.92-3*rem:screenHeight*.94-5.75*rem
+ const fit=min((screen*.94-(upright?2.5:18)*rem)/wide,min(room,(parseFloat(getComputedStyle(atlas).maxHeight)||Infinity)-(upright?9.5:3)*rem)/tall),dense=min(2,devicePixelRatio)
  const width=Math.round(wide*fit*dense),height=Math.round(tall*fit*dense)
  if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;canvas.style.width=width/dense+'px';canvas.style.height=height/dense+'px'}
  large.setTransform(1,0,0,1,0,0);large.clearRect(0,0,width,height)
@@ -1957,12 +1963,12 @@ racing=createRacing({guest,builder,account,model:index=>builds[index],send:packe
  },kart,linked:()=>socket?.readyState===1&&performance.now()-heard<2000,cheer(place){sound.item?.(place&&place<4?'win':'done',.8,0);if(place<4)things.show.confetti(sim.p,44,6)},
  // The start lights, laps and the flag are felt as well as heard.
  sound:{...sound,tone(pitch,length){sound.tone(pitch,length);rumble.pulse(length>.3?.8:.25,length>.3?.6:.4,min(.45,length+.05))}},open:show,leave:leaveRoom,selection:()=>selection,
- split:()=>document.body.classList.contains('duo')?seats.leave():seats.join(null),
+ storage,local:()=>seats,
  copyLink:copyRoomLink,code:shortCode,change(phase){
    // A throttle held for the start stays down.
    if(phase!=='count'&&phase!=='race')keys={}
    if(['load','count','race'].includes(phase))account.hush()
-   else if(['results','final'].includes(phase)&&racing.driver(id)?.racing){
+   else if(!guest&&['results','final'].includes(phase)&&racing.driver(id)?.racing){
      let done=0
      try{done=(+localStorage.getItem('racesDone')||0)+1;localStorage.setItem('racesDone',done)}catch{}
      if(done>2)setTimeout(()=>{if(racing.staged)account.invite('races')},2500)
@@ -1974,7 +1980,7 @@ const podium=createPodium()
 const things=createRaceItems({ownIndex:()=>selection,sound,lead:()=>networkLead,kart,card:boot.card,me:()=>id,
  send:packet=>{if(socket?.readyState===1)socket.send(JSON.stringify({revision,race:packet}))},
  height:(x,z,y=Infinity)=>terrainHeight(x,z,y),name:uid=>names[uid]??racing.driver(uid)?.name??'Someone',
- keys:()=>activePad!==null?{use:'X',hint:'Hold X to keep it behind you. '+(winged()?'Right stick':'Stick')+' up and let go to throw it'}
+ keys:()=>onPad()?{use:'X',hint:'Hold X to keep it behind you. '+(winged()?'Right stick':'Stick')+' up and let go to throw it'}
   :document.body.classList.contains('touch')?{use:'',hint:'Hold to keep it behind you. Swipe up to throw it'}
   :guest?{use:'/',hint:'Hold / to keep it behind you. Press , to send it the other way'}:{use:'E',hint:'Hold E to keep it behind you. Press Q to send it the other way'}})
 things.feel(rumble.pulse)
@@ -2051,7 +2057,9 @@ flightUI()
 function axis(value,dead=.13){
  return Math.sign(value)*max(0,(abs(value)-dead)/(1-dead))
 }
-const seats=localPlayers(resize,()=>revision>=0&&!arrival&&!home.active&&!garage.openNow&&!panel.open&&!atlas.open&&!$('performancePanel').open&&!driver.open&&!account.open,key,()=>{keys={}},()=>selection===2||challenge.visible||trials.offer||race&&!racing.staged,()=>race)
+const roomOpen=()=>revision>=0&&!arrival&&!home.active
+const seats=localPlayers(resize,{space:()=>Object.keys(names).length<8,canJoin:()=>roomOpen()&&!garage.openNow&&!panel.open&&!atlas.open&&!$('performancePanel').open&&!driver.open&&!account.open,open:roomOpen,
+ key,release:()=>{keys={}},flying:()=>selection===2||challenge.visible||trials.offer||race&&!racing.staged,racing:()=>race})
 // The build screen of races and the garage.
 function buildPad(pad,hit,dx,dy,dt){
  if(dx||dy)builder.key(dx?dx>0?'arrowright':'arrowleft':dy>0?'arrowdown':'arrowup')
@@ -2065,7 +2073,7 @@ function front(){
  return typing.on?[typing.root,{back:'Cancel',extra:[[['lb','rb'],'Move cursor']]}]:legal.on?[legal.root,{only:[[['up','down'],'Scroll'],[['lt','rt'],'Page'],['b','Close']],keys:[[['↑','↓'],'Scroll'],['Esc','Close']]}]:driver.open?[$('driver'),{back:$('driverCancel').hidden?'':'Cancel'}]:account.open?[$('account'),{}]
   :$('performancePanel').open?[$('performancePanel'),{back:$('perfClose').hidden?'':'Back'}]:atlas.open?[atlas,{back:'Close map'}]
   :panel.open?[panel,{back:panel.matches('.solo,.compact')?'Back':'Close menu',tabs:panel.matches('.solo,.compact')?'':'Switch tab',jumps:menu.jumps}]
-  :home.active?[home.deep?$('hpanel'):$('home'),{back:home.deep?'Back':''}]:builder.on?[$('builder'),builderLegend()]:racing.staged?[$('raceStage'),{back:guest?'':'Leave',tabs:racing.panels?'Next panel':''}]:null
+  :home.active?[home.deep?$('hpanel'):$('home'),{back:home.deep?'Back':''}]:builder.on?[$('builder'),builderLegend()]:racing.staged?[$('raceStage'),{back:'Leave',tabs:racing.panels?'Next panel':''}]:null
 }
 // The reels have their own way of moving.
 function builderLegend(){
@@ -2091,7 +2099,7 @@ function controller(dt){
  const pad=seats.select(pads,activePad)
  if((pad?.index??null)!==activePad){
    activePad=pad?.index??null
-   previous=guest&&pad?pad.buttons.map(b=>b.pressed):[]
+   previous=seats.active&&pad?pad.buttons.map(b=>b.pressed):[]
    remind()
    document.body.classList.toggle('controller',!!pad)
  }
@@ -2686,7 +2694,7 @@ performance.measure('rc.shaders','shader-start')
 }
 gl.info.autoReset=false
 stats=diagnostics(gl,()=>({network:network.report(),lab:course===3?recorder.rows:undefined,vehicle:sim.model.id,course:courses[course],preset:quality.name,
- split:guest||window.localSeat.active,viewport:[innerWidth,innerHeight,devicePixelRatio]}),()=>({course:courses[course],preset:quality.name}),run,guest)
+ split:guest||window.localSeat.active,players:seats.count,viewport:[innerWidth,innerHeight,devicePixelRatio]}),()=>({course:courses[course],preset:quality.name}),run,guest)
 boot.done('textures','Ready')
 boot.finish()
 if(run)connect()

@@ -54,6 +54,21 @@ const screens=[[1920,1080],[1366,768],[1180,820],[820,1180],[1024,640],[883,412]
        await page.click('#builder [data-key=back]')
      }
    }
+   // Player one in a quarter of the screen, with a controller: the tabs, the map and the garage.
+   await page.evaluate(()=>{while(fitMenus(0)!=='Standard')fitMenus(1);document.body.classList.add('duo','quad','controller')})
+   for(const [width,height] of [[1280,720],[1920,1080],[3440,1440]]){
+     await page.setViewportSize({width,height});await page.waitForTimeout(300)
+     const inside=async(name,root,strips)=>{
+       const list=await problems(page,root,strips),[right,bottom]=await page.evaluate(root=>{const r=document.querySelector(root).getBoundingClientRect();return [r.right,r.bottom]},root)
+       // A thumb never presses these, so size does not matter.
+       add(name+' in a quarter of '+width,[...list.filter(p=>!p.endsWith(' is small')),...right>width/2+1||bottom>height/2+1?['leaves its quarter']:[]])
+     }
+     for(const tab of ['drive','vehicle','course','online','settings','rescue']){await page.evaluate(t=>open_(t),tab);await page.waitForTimeout(220);await inside(tab,'#panel')}
+     await page.evaluate(()=>{document.querySelector('#panel').close();map_()});await inside('map','#atlas')
+     assert.ok(await page.evaluate(()=>document.querySelector('#relief').getBoundingClientRect().bottom<=document.querySelector('#atlas').getBoundingClientRect().bottom),'the whole map shows')
+     await page.evaluate(()=>{map_();garage_()});await inside('garage','#builder','.breels');await page.click('#builder [data-key=back]')
+   }
+   await page.evaluate(()=>{document.body.classList.remove('duo','quad','controller');while(fitMenus(0)!=='Largest')fitMenus(1)})
    // A setting shows its value, and moves on with each press.
    await page.setViewportSize({width:1366,height:768});await page.evaluate(()=>open_('settings'))
    assert.equal(await page.textContent('#textSize b'),'Largest')

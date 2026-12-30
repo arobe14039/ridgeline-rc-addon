@@ -185,6 +185,23 @@ test('the race closes on stragglers, who are placed by distance',()=>{
  t.wait(20);assert.equal(t.race.phase,'results')
  assert.deepEqual([1,2,3].map(i=>[t.row(i).place,t.row(i).gain]),[[1,10],[2,8],[3,0]])
 })
+test('three or four players on one computer get longer to load, and nobody waits longer for anybody else',()=>{
+ const begin=(seats,lone)=>{
+   const t=room(),all=Array.from({length:seats+lone},(_,i)=>t.join(i+1))
+   all.forEach((s,i)=>s.party=i<seats?'one-screen':'own-'+i)
+   for(const s of all)t.race.message(s,{setup:[0,0,0,0],ready:true})
+   assert.equal(t.race.phase,'load');return [t,all]
+ }
+ for(const [seats,extra] of [[2,0],[3,1],[4,2]]){
+   const [t,all]=begin(seats,1)
+   for(const s of all.slice(1))t.race.message(s,{loaded:true})
+   t.wait(TIMES.load+extra*TIMES.share-1);assert.equal(t.race.phase,'load',seats+' on one screen')
+   t.wait(2);assert.equal(t.race.phase,'count');assert.ok(all.every(s=>t.row(s.id).racing),'nobody is dropped')
+ }
+ // The four are ready, somebody else is not.
+ const [t,all]=begin(4,1);for(const s of all.slice(0,4))t.race.message(s,{loaded:true})
+ t.wait(TIMES.load);assert.equal(t.race.phase,'count')
+})
 test('a driver who never loads does not hold up the rest, and a dropped one gets the seat back',()=>{
  const t=room(),a=t.join(1),b=t.join(2)
  t.race.message(b,{setup:[0,0,0,0]});t.race.message(a,{setup:[0,0,0,0],start:true});assert.equal(t.race.phase,'load')

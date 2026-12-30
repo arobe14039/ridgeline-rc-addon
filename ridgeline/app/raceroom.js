@@ -6,7 +6,7 @@ import {validSetup,cups,levels,trackOf,finishOf,progress,order,standings,POINTS}
 import {createItems} from './items.js'
 import {createSkyItems} from './skyitems.js'
 import {vehicles} from './models.js'
-export const TIMES={load:25000,count:4500,closing:45000,flag:3000,results:14000,final:60000,limit:720000,back:15000,pause:5000,pick:45000}
+export const TIMES={load:25000,share:12000,count:4500,closing:45000,flag:3000,results:14000,final:60000,limit:720000,back:15000,pause:5000,pick:45000}
 const SEATS=8
 const text=v=>typeof v==='string'&&/^[\w-]{8,64}$/.test(v)?v:null
 export function createRace(room,{move,now=Date.now,crew:createCrew,hire,may=()=>true,shown=()=>true}){
@@ -91,6 +91,12 @@ export function createRace(room,{move,now=Date.now,crew:createCrew,hire,may=()=>
    crewed=spare.length>0
    if(crewed)crew.load({...race(),level,bots:bots().map(e=>({id:e.socket.id,car:e.car,settings:e.settings,skill:e.skill,slot:e.slot}))})
    else crew?.stop()
+ }
+ // Three or four players on one computer load the course all at once, so each
+ // beyond the second gives them more time, as long as one of them is not there yet.
+ function patience(){
+   const drivers=here(),sharing=e=>drivers.filter(x=>x.socket.party&&x.socket.party===e.socket.party).length
+   return Math.max(0,...drivers.filter(e=>e.racing&&!e.loaded).map(e=>sharing(e)-2))*TIMES.share
  }
  function staff(){
    const people=here()
@@ -236,7 +242,8 @@ export function createRace(room,{move,now=Date.now,crew:createCrew,hire,may=()=>
      const cars=people.filter(e=>e.socket.state&&!e.socket.state[46])
      crew.hear(cars.map(e=>e.socket.state),Object.fromEntries(cars.filter(e=>e.time===null).map(e=>[e.socket.id,e.gates])))
    }
-   if(phase==='load'&&(racing.every(e=>e.loaded)||now()>=until)){
+   if(phase==='load'&&!racing.every(e=>e.loaded)&&now()<until+patience()){/* Still waiting. */}
+   else if(phase==='load'){
      // Nobody waits for a computer.
      if(!bots().every(e=>e.loaded)){dismiss();crew.stop()}
      enter('count',TIMES.count)
