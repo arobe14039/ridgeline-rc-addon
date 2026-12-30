@@ -21,7 +21,7 @@ window.place=(x,z,a)=>{teleport(winged()?{x,y:14,z,a,fly:true}:{x,z,a});tick(win
 window.requestCourse=course=>socket.send(JSON.stringify({revision,course}))
 window.usable=()=>events.filter(e=>e.course===course&&eligible(e,sim.model.body)).map(e=>e.name).sort()
 window.enter=id=>{startTrial(events.find(e=>e.id===id));tick(20)}
-window.aim=id=>{const e=events.find(e=>e.id===id);return place(e.start.x+30*sin(e.start.a),e.start.z+30*cos(e.start.a),e.start.a)}
+window.aim=id=>{const e=events.find(e=>e.id===id);return window.place(e.start.x+30*sin(e.start.a),e.start.z+30*cos(e.start.a),e.start.a)}
 window.shoot=()=>{window.draw=true;frame(last+20);window.draw=false;return gl.domElement.toDataURL('image/jpeg',.9)}`
      await r.fulfill({response,body})
    })
