@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.274.4
+
+**More room beside The Big Dipper**
+
+- Land wide, ride up the banks of the counter and the table, and carry on. You are only put back after a real fall.
+- A checkpoint also counts when you pass it on the banks beside the track.
+
 ## 1.274.3
 
 **The Big Dipper is a time trial now**

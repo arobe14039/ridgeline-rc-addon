@@ -127,7 +127,7 @@ export function crossing(gate,a,b){
  const s1=(b.x-gate.x)*gate.dx+(b.z-gate.z)*gate.dz
  if(s0>=0||s1<0)return -1
  const t=s0/(s0-s1),x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t
- if(abs((z-gate.z)*gate.dx-(x-gate.x)*gate.dz)>gate.half)return -1
+ if(abs((z-gate.z)*gate.dx-(x-gate.x)*gate.dz)>(gate.reach??gate.half))return -1
  if(gate.y!==undefined){
    const y=a.y+(b.y-a.y)*t-gate.y
    if(y< -2||y>(gate.over??5))return -1
