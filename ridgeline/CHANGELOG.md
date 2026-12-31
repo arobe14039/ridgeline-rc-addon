@@ -13,6 +13,15 @@
 - The map shows the whole room. In a trial you go back to the last checkpoint only after a real fall.
 - Phones and tablets draw the room with simpler shapes. The Kitchen takes a little longer to load the first time.
 
+## 1.274.13
+
+**Photo mode**
+
+- Take pictures in free roam: Photo mode in the game menu, or P on a keyboard. Turn, move, go closer and zoom with a controller, mouse and keys, or fingers.
+- Six looks: Natural, Toy box, Golden, Cool, Old film, and Black and white. On High graphics and above the background can be blurred.
+- Driving alone, the game stands still while you frame the picture. With others it goes on.
+- Photos are larger than your screen shows. On a computer they go to your downloads, on phones and tablets the share sheet opens, where you can save them.
+
 ## 1.274.12
 
 **Free roam for 16, and a real Quick play**

@@ -89,7 +89,7 @@ let bar=null
 let written=''
 // Where the bar has no room for everything, the symbols that also stand on
 // their button go first, and in the menu the tabs, which show theirs. A and B stay.
-const spare=['view','menu','y','x','lt','lb']
+const spare=['H','[ ]','- +','Wheel','view','menu','y','x','lt','lb']
 function trim(items){
  for(const span of bar.children)span.hidden=false
  // While a menu slides in, the bar is laid out inside it and is too narrow for a moment.
@@ -113,7 +113,7 @@ function write(items,root){
  written=now
  bar.replaceChildren(...items.map(([keys,label])=>{
    const span=document.createElement('span'),name=document.createElement('b')
-   for(const key of [].concat(keys))span.append(key.length>5||/^[↑↓←→]$|^Esc$|^Enter$/.test(key)?Object.assign(document.createElement('kbd'),{textContent:key}):glyph(key))
+   for(const key of [].concat(keys))span.append(key.length>5||/^[↑↓←→H]$|^(Esc|Enter|Space|Wheel|WASD|Q \/ E|\[ \]|- \+)$/.test(key)?Object.assign(document.createElement('kbd'),{textContent:key}):glyph(key))
    name.textContent=label;span.append(name)
    return span
  }))
