@@ -2,26 +2,32 @@
 // gives way, the lazy Susan, the paddles in the mixing bowl, the Cutlery Tray and the Lemon Seesaw. moverdata.js has their
 // numbers; the shape that a car meets comes with each model in kitchen-room-movers.bin, as the highest and lowest point of
 // every cell seen from above. Picture and solid follow one clock, the one all players share. No renderer: tests read it in Node.
-import {pieces} from './moverdata.js'
+import {pieces,rings} from './moverdata.js'
 import {addPart} from './roomparts.js'
-import {overlap,strike} from './props.js'
+import {overlap,strike,outline as outlineOf} from './props.js'
 const {sin,cos,tan,abs,min,max,PI,hypot,floor,sign}=Math,TAU=2*PI,NONE=-32768
 const clamp=(v,a,b)=>max(a,min(b,v))
-export const moving=pieces.map(o=>({...o,angle:0,dy:0,rate:0,spin:o.move==='spin'&&o.axis[1]?o.axis[1]*TAU/o.period:0,map:null,reach:0,c:1,s:0,ball:o.rope?{x:0,y:0,z:0,vx:0,vz:0}:null}))
+// Which places of the Unreal Kitchen stand in this room yet: the campsite under the table, the mouse's den under the floor.
+// What lives there comes in with them.
+export const places={camp:false,den:false}
+export const moving=[...pieces,...places.camp?rings:[]].map(o=>({rate:0,...o,angle:0,dy:0,spin:o.move==='spin'&&o.axis[1]?o.axis[1]*TAU/o.period:0,map:null,reach:0,A:TAU*(o.phase??0),pace:1,near:false,wait:false,c:1,s:0,ball:o.rope?{x:0,y:0,z:0,vx:0,vz:0}:null}))
 // ---- Where each is --------------------------------------------------------------------------
 function pose(o,time){
  const turn=o.period?time/o.period:0
  if(o.move==='heave')o.dy=o.axis[1]*o.amp*sin(TAU*(turn-o.phase))
  else if(o.move==='turn')o.angle=o.amp*sin(TAU*(turn-o.phase))
  else if(o.move==='spin')o.angle=TAU*((turn+o.phase)%1)
+ else if(o.move==='ring')o.angle=-o.A
  // How far it is turned about the upright axis.
- const a=o.move==='tip'?o.a:o.spin?o.axis[1]*o.angle:0;o.c=cos(a);o.s=sin(a)
+ const a=o.move==='tip'?o.a:o.spin||o.move==='ring'?o.axis[1]*o.angle:0;o.c=cos(a);o.s=sin(a)
  if(o.ball){const b=o.ball,k=o.amp*TAU/o.period*cos(TAU*(turn-o.phase))*o.rope*cos(o.angle),x=sin(o.angle)*o.rope
   b.x=o.at[0]+x*o.axis[2];b.z=o.at[2]-x*o.axis[0];b.y=o.at[1]-cos(o.angle)*o.rope;b.vx=k*o.axis[2];b.vz=-k*o.axis[0]}
 }
 // Its place for the picture: turned about y, then z, then x.
 export const placeOf=(o,put,m)=>{
  const [x,y,z]=o.at,a=o.angle
+ // A boat under way rocks a little about its own middle. While it waits it lies still.
+ if(o.move==='ring'&&o.r<7){const t=clockOf(),calm=min(1,o.pace),k=.04*calm*sin(t*1.3+o.phase*TAU),c=cos(k),s=sin(k),u=5.6-5.6*c+.3*s;return put(m,x+u*cos(a),y+.3-5.6*s-.3*c+.025*calm*sin(t*.9+o.phase*4*PI),z-u*sin(a),a,k)}
  return o.move==='tip'?put(m,x,y,z,o.a,0,-a):o.move==='heave'||o.move==='press'?put(m,x,y+o.dy,z):put(m,x,y,z,o.axis[1]*a,o.axis[2]*a,o.axis[0]*a)
 }
 // ---- Its shape at a place in the room ---------------------------------------------------------
@@ -91,6 +97,31 @@ function tip(o,dt,rigs){
  o.rate=clamp(o.rate+(push+(o.angle<0?-.6:.6)-o.rate*.8)*dt,-1.35,1.35);o.angle+=o.rate*dt
  if(abs(o.angle)>o.limit){o.angle=sign(o.angle)*o.limit;o.rate*=-.12}
 }
+// The walnut boats on the campsite's pond and the toy train on the cheese go round, wait for whoever is in their way, and
+// make up for it later, so that every player sees them at the same place again.
+const wrap=a=>a-TAU*floor(a/TAU+.5)
+function blocked(o,rigs){
+ const boat=o.r<7
+ for(const r of rigs){
+  if(hypot(r.p.x-o.at[0],r.p.y-o.at[1],r.p.z-o.at[2])>22)continue
+  // The vehicle's box seen from the ring, and the points of the boat or train now and as far ahead as it needs to stop.
+  const b=outlineOf(r.model),c=cos(r.yaw),s=sin(r.yaw),x0=r.p.x-o.at[0],z0=r.p.z-o.at[2],y=r.p.y-o.at[1],low=y+b.low-.15,high=y+b.high+.15
+  if(low>(boat?3.5:3)||high<.1)continue
+  const inside=(x,z)=>{const u=(x-x0)*c-(z-z0)*s,w=(x-x0)*s+(z-z0)*c;return abs(u)<b.w+.15&&w>-b.front-.15&&w<b.rear+.15}
+  for(let i=0;i<=(boat?2:4);i++){const a=o.A+i*(boat?.3:.45)/o.r
+   if(boat){const C=cos(a),S=sin(a);if(inside(5.6*C,5.6*S))return true;for(let k=0;k<20;k++){const e=k*PI/10,x=5.6+1.14*sin(e)*(1-.18*cos(e)**2),z=1.64*cos(e);if(inside(x*C-z*S,x*S+z*C))return true}}
+   else for(let k=0;k<=41;k+=2)for(const R of [8.15,9,9.85])if(inside(R*cos(a+.21-.04*k),R*sin(a+.21-.04*k)))return true}
+ }
+ return false
+}
+function round(o,dt,rigs,time,list){
+ const to=wrap(TAU*o.phase+time*o.rate%TAU)
+ if(!rigs.some(r=>hypot(r.p.x-o.at[0],r.p.z-o.at[2])<30)){o.A=to;o.pace=1;o.spin=-o.rate;return}
+ // Looking for who is in the way every tenth step is soon enough.
+ o.tick=((o.tick??0)+1)%10;if(!o.tick)o.wait=blocked(o,rigs)||list.some(q=>{if(q===o||q.r!==o.r)return false;const gap=wrap(q.A-o.A);return gap>0&&gap<4.4/o.r})
+ o.pace+=((o.wait?0:min(1.7,max(.5,1+1.2*wrap(to-o.A))))-o.pace)*(1-Math.exp(-dt*(o.wait?5:1.2)));if(o.wait&&o.pace<.01)o.pace=0
+ o.A=wrap(o.A+o.pace*o.rate*dt);o.spin=-o.pace*o.rate
+}
 let added=false
 export const clockOf=()=>Date.now()/1000%3600
 // Puts them into the room, one part for each course. `pack`: kitchen-room-movers.bin as loadRoom gives it.
@@ -100,15 +131,15 @@ export function openParts(pack){
  const courses=new Map()
  for(const o of moving){
   const m=o.map=o.ball?null:maps.get(o.n)??null
-  if(m){const x=max(abs(m.x0),abs(m.x0+m.w*m.step)),z=max(abs(m.z0),abs(m.z0+m.d*m.step));o.reach=(o.spin||o.move==='tip'?hypot(x,z):max(x,z))+(o.move==='turn'?.6:0)}
+  if(m){const x=max(abs(m.x0),abs(m.x0+m.w*m.step)),z=max(abs(m.z0),abs(m.z0+m.d*m.step));o.reach=(o.spin||o.move==='tip'||o.move==='ring'?hypot(x,z):max(x,z))+(o.move==='turn'?.6:0)}
   if(o.move==='tip')o.angle=o.limit
   pose(o,clockOf());if(m||o.ball)courses.has(o.course)?courses.get(o.course).push(o):courses.set(o.course,[o])
  }
  for(const list of courses.values()){
-  const box={x0:1e9,x1:-1e9,z0:1e9,z1:-1e9},shapes=list.filter(o=>o.map),balls=list.filter(o=>o.ball),belts=shapes.filter(o=>o.spin)
+  const box={x0:1e9,x1:-1e9,z0:1e9,z1:-1e9},shapes=list.filter(o=>o.map),balls=list.filter(o=>o.ball),rounds=list.filter(o=>o.move==='ring'),belts=shapes.filter(o=>o.spin||o.move==='ring')
   for(const o of list){const r=o.ball?o.rope*sin(o.amp)+o.r:o.reach;box.x0=min(box.x0,o.at[0]-r);box.x1=max(box.x1,o.at[0]+r);box.z0=min(box.z0,o.at[2]-r);box.z1=max(box.z1,o.at[2]+r)}
   const part={box,
-   move(dt,rigs,time){for(const o of list){if(o.move==='press')press(o,dt,rigs);else if(o.move==='tip')tip(o,dt,rigs);pose(o,time)}},
+   move(dt,rigs,time){for(const o of list){if(o.move==='press')press(o,dt,rigs);else if(o.move==='tip')tip(o,dt,rigs);else if(o.move==='ring')round(o,dt,rigs,time,rounds);pose(o,time)}},
    hold(rig,outline){let hard=0
     for(const o of shapes)if(near(o,rig.p.x,rig.p.z,2.5))hard=max(hard,holdOut(rig,outline,o))
     for(const {ball:b,r} of balls){const h=overlap(rig,b.x,b.z,r,b.y-r*.85,b.y+r*.85);if(!h)continue;rig.p.x+=h.nx*h.depth;rig.p.z+=h.nz*h.depth;hard=max(hard,strike(rig,h,Infinity,.18,b.vx,b.vz))}

@@ -14,7 +14,7 @@ const {round,floor,ceil,min,max,hypot,sqrt}=Math
 const UNREAL=process.env.UNREAL,APP=process.argv[2]??path.join(path.dirname(fileURLToPath(import.meta.url)),'../../ridgeline/app')
 await S.ready;await E.ready;S.useExperimentalFeatures=true
 // Surfaces 0 to 31 are the pictures of room-tiles.webp. From 32 on it is a plain color; moverpack.js has their gloss, metal and glow.
-export const PLAIN={matte:32,gloss:33,glow:34,brass:35,satin:36,paint:37,iron:38,metal:39,ember:40,lamp:41,food:42,red:43,green:44}
+export const PLAIN={matte:32,gloss:33,glow:34,brass:35,satin:36,paint:37,iron:38,metal:39,ember:40,lamp:41,food:42,red:43,green:44,flame:45}
 const WOOD=24,CORK=25
 // What a corner is made of: [surface, size of the picture in metres, color or null for its own, tint].
 function made(name,F){
@@ -24,7 +24,7 @@ function made(name,F){
  if(name.startsWith('M_grain_156'))return [PLAIN.brass,1]
  if(name.startsWith('M_grain_a1z'))return [PLAIN.matte,1]
  if(name.startsWith('M_grain_'))return [PLAIN.satin,1]
- if(name.startsWith('M_tunnelflame'))return [PLAIN.glow,1]
+ if(name.startsWith('M_tunnelflame'))return [PLAIN.flame,1] // its red is how high up in the flame
  if(name.startsWith('M_clockhand'))return [PLAIN.satin,1,[.033,.021,.042]]
  if(name.startsWith('M_clockpin'))return [PLAIN.brass,1,[.687,.352,.06]]
  const t=/^M_Train_([a-z]+)_/.exec(name)?.[1]
