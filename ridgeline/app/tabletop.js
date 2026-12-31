@@ -5,7 +5,8 @@ import {offroadHeight,offroadGrip,offroadCovers,offroadPlaces,offroadRegion,sout
 import {noseOf,tailOf} from './tuning.js'
 import {byCourse} from './stages.js'
 import {rampTop,rampRoof,onRamp,rampPlaces,RAMP,ROOM_FLOOR} from './megaramp.js'
-import {roomTop,roomRoof,roomIsOpen} from './roomsolid.js'
+import {roomTop,roomRoof,roomIsOpen,ROOM} from './roomsolid.js'
+import {parts,partTop,partRoof} from './roomparts.js'
 import {inFlour,table,onTable,tableHeight,tableCovers,tableSlabs,tableGrip,dinnerPlaces,dinnerRegion} from './pizzeria.js'
 
 // All measurements are in the same game units as the original 40 x 33 board.
@@ -26,7 +27,8 @@ export const tablePlaces=[
 export const offTable=(x,z,pad=0)=>(Math.abs(x)>tableWidth/2-pad||Math.abs(z-tableCenter)>tableDepth/2-pad)&&!onTable(max(x,x>0?table.x0+.001:x),z,pad)
 // The same with the mega ramp and the worktops round the room, for a vehicle at height y: only a real fall counts.
 // `pad` over 1 asks for a good place to come back to.
-export const offKitchen=(x,z,y,pad=0)=>offTable(x,z,pad)&&!(RAMP&&pad<=1&&y>-4)&&!onRamp(x,z,y,pad>1)
+// Since the whole room is solid ground, a vehicle is only lost outside of its walls or under its floor.
+export const offKitchen=(x,z,y,pad=0)=>roomIsOpen()?!(x>ROOM.x0+pad&&x<ROOM.x1-pad&&z>ROOM.z0+pad&&z<ROOM.z1-pad)||y<ROOM.floor-2:offTable(x,z,pad)&&!(RAMP&&pad<=1&&y>-4)&&!onRamp(x,z,y,pad>1)
 const {min,max,abs,sin,cos,hypot,PI}=Math
 export function tableRegion(x,z){
  if(offTable(x,z)&&onRamp(x,z))return rampPlaces[z>149&&x<200?1:0]
@@ -105,7 +107,8 @@ export function surface(paper,patches=terrainPatches(),live=false,standing=true)
 // The mega ramp beside and above it. Off the counter the next thing down is the floor of the room.
 const UNDER=-3.2
 function withRamp(table){
- const h=(x,z,y,head)=>{
+ const h=(x,z,y,head)=>parts.length?max(still(x,z,y,head),partTop(x,z,y,head)):still(x,z,y,head)
+ const still=(x,z,y,head)=>{
    const ramp=rampTop(x,z,y,head),off=offTable(x,z)
    // The room round it (roomsolid.js), and what is under the table for who drives down there.
    if(off||y<UNDER){const room=roomTop(x,z,y,head);if(room>-Infinity)return off&&ramp===-Infinity&&!offTable(x,z,-.05)?max(room,table(x,z,y,head)):max(ramp,room)}
@@ -113,7 +116,7 @@ function withRamp(table){
    return max(ramp,RAMP&&off&&(ramp>-Infinity||offTable(x,z,-.05))?ROOM_FLOOR:table(x,z,y,head))
  }
  h.grip=(x,z)=>offTable(x,z)?1:table.grip(x,z)
- h.roof=(x,z,y,head)=>min(y<UNDER&&!offTable(x,z)?-1.4:table.roof(x,z,y,head),rampRoof(x,z,y,head),roomRoof(x,z,y,head))
+ h.roof=(x,z,y,head)=>min(y<UNDER&&!offTable(x,z)?-1.4:table.roof(x,z,y,head),rampRoof(x,z,y,head),roomRoof(x,z,y,head),partRoof(x,z,y,head))
  if(table.flow)h.flow=table.flow
  return h
 }

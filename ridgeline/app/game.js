@@ -37,6 +37,7 @@ import {playPlaces,playRegion,offRoom,playMiddle,playReach,guard,pilot,roomWidth
 import {createStunts} from './stunts.js'
 import {holdOnRamp} from './megaramp.js'
 import {holdInRoom} from './roomsolid.js'
+import {parts,holdParts,moveParts} from './roomparts.js'
 import {tablePlaces,tableCenter,tableDepth,cupStart,cupStarts,offTable,offKitchen,bumpProps,tableRegion,raceLine,kitchenSlabs} from './tabletop.js'
 import {offroadChart,south as worktopEnd} from './offroad.js'
 import {table as dinnerTable,tableChart,tourStarts} from './pizzeria.js'
@@ -920,7 +921,7 @@ const littered=({x,z})=>rescue.near(x,z,1.15,1.85)||!!debris?.near(x,z,1.15,1.85
 function freeSpot(point,tidy=true){
  for(let row=0;row<8;row++)for(const column of [0,1,-1,2,-2,3,-3]){
    const X=point.x+column*LANE,Z=point.z+row*4
-   if(course>4?raceCourses[course].layout.outside(X,Z):course===4?offYard(X,Z,4):course===2?offRoom(X,Z,3):course===1?offKitchen(X,Z,point.y,2):course?offLab(X,Z,4):offWorld(X,Z,4))continue
+   if(course>4?raceCourses[course].layout.outside(X,Z):course===4?offYard(X,Z,4):course===2?offRoom(X,Z,3):course===1?offKitchen(X,Z,point.y,2)||point.y!==undefined&&abs(terrainHeight(X,Z,point.y)-point.y)>.8:course?offLab(X,Z,4):offWorld(X,Z,4))continue
    if(![...others.values()].some(o=>abs(o.X-X)<2.6&&abs(o.Z-Z)<3.9)&&!(tidy&&littered({x:X,z:Z})))return {...point,x:X,z:Z}
  }
  return point
@@ -2462,7 +2463,7 @@ function frame(now){
      const display=recorder.step(sim)
      if(display)$('labHud').textContent=display
    }
-   if(course===1){bumpProps(sim,rescue.live);struck=max(struck,holdOnRamp(sim,outline(sim.model)),holdInRoom(sim,outline(sim.model)))}
+   if(course===1){bumpProps(sim,rescue.live);struck=max(struck,holdOnRamp(sim,outline(sim.model)),holdInRoom(sim,outline(sim.model)));if(parts.length)struck=max(struck,holdParts(sim,outline(sim.model)))}
    else if(course===2)guard(sim,STEP)
    else if(course===4)wade(sim,STEP)
    else if(course>4){const bump=raceCourses[course].layout.rails(sim,STEP);if(bump>1.5)struck=max(struck,bump)}
@@ -2497,6 +2498,7 @@ function frame(now){
    if(race)racing.step(sim,performance.now()-accumulator*1000,STEP,rivals)
    // Seesaws and wobble boards answer to everyone on them.
    if(byCourse[course]?.movers.length){riders.length=0;if(!car.fly)riders.push(sim);if(!trials.active)for(const o of others.values())if(o.proxy&&!o.fly)riders.push(o.proxy);byCourse[course].move(riders,STEP);for(const o of byCourse[course].struck)strikeBoard(o)}
+   if(course===1&&parts.length){riders.length=0;riders.push(sim);for(const o of others.values())if(o.proxy)riders.push(o.proxy);moveParts(STEP,riders,Date.now()/1000%3600)}
    const back=trials.step(sim,rescue.attached)
    if(back){teleport(back,true);break}
    if(run&&ticks>=90*180)break

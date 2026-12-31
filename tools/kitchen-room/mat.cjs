@@ -1,5 +1,5 @@
 const fs=require('fs'),path=require('path'),Module=require('module')
-const K='/home/user/ridgeline-unreal/scripts/kitchen/export',APP='/tmp/proto/app'
+const K=process.env.UNREAL+'/scripts/kitchen/export',APP=process.argv[2]??'/tmp/proto/app'
 let src=fs.readFileSync(K+'/lib.cjs','utf8').replace(/^const note=.*$/m,"const note=()=>''").replaceAll('m.userData.ue.push({kind:\\"glazed\\"});','').replaceAll('m.userData.ue.push({kind:"glazed"});','').replace(/^const PAINT=.*$/m,"const PAINT=['function paint(w,h,draw){','function paint(w,h,draw){']")
 const m=new Module(K+'/lib.cjs');m.filename=K+'/lib.cjs';m.paths=['/opt/node22/lib/node_modules',...Module._nodeModulePaths(K)];m._compile(src,K+'/lib.cjs')
 const skip=new Set(['scans.js','life.js'])
