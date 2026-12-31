@@ -7,7 +7,7 @@ export const JOBS=[
  {id:'chest',name:'The Spice Chest',what:'Pull the flap down, get on top',start:{x:-107,z:-157.5,y:-27,a:0},sign:[-107,-18.6,-171]},
  {id:'weigh',name:'The Weigh-In',what:'Three recipes on the scale',start:{x:47,z:106,y:-27,a:PI},sign:[47,-21.2,115]},
  {id:'toast',name:'Toast Launch',what:'Pull the lever, catch the toast',start:{x:132.6,z:-187.6,y:1,a:PI/2},sign:[105.6,14.8,-190.4]},
- {id:'reveal',name:'The Big Reveal',what:'Lift the silver dome',start:{x:160,z:55,y:-27,a:0},sign:[160,-20.2,37]}]
+ {id:'reveal',name:'The Big Reveal',what:'Lift the silver dome',start:{x:160.3,z:55,y:-27,a:0},sign:[160,-20.2,37]}]
 
 // ---- The Spice Chest: a leaf on a hinge, `up` radians its tip above level ------------------
 export const LEAF={x:-107,y:-25,z:-168.9,long:8.4,half:2.3,up:98*RAD,down:-20.9*RAD,mass:3.5,out:2.8,under:.75}

@@ -119,7 +119,7 @@ function withRamp(table){
  const still=(x,z,y,head)=>{
    const ramp=rampTop(x,z,y,head),off=offTable(x,z)
    // The room round it (roomsolid.js), and what is under the table for who drives down there.
-   if(off||y<UNDER){const room=roomTop(x,z,y,head);if(room>-Infinity)return off&&ramp===-Infinity&&!offTable(x,z,-.05)?max(room,table(x,z,y,head)):max(ramp,room)}
+   if(off||y<UNDER){const room=roomTop(x,z,y,head);if(room>-Infinity)return off&&y>=UNDER&&ramp===-Infinity&&!offTable(x,z,-.05)?max(room,table(x,z,y,head)):max(ramp,room)}
    // Where the worktop itself rolls down, it does so from its very edge.
    return max(ramp,RAMP&&off&&(ramp>-Infinity||offTable(x,z,-.05))?ROOM_FLOOR:table(x,z,y,head))
  }

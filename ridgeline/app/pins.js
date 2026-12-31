@@ -35,8 +35,8 @@ export function arrange(spots,width,height,blocked=[],names=Infinity){
  }
  return spots
 }
-const HUD='.tl,.tr>button,#rail button,#dash,#map,#raceItem,#itemName,#hints,#joinLocal,#challenge,#cableStatus,#soundHint,#steeringWheel,#wheelHelp,.pedals button,#perfHud,#talk,.rgBoard,.rgCard,.rgSay'
-const kinds={race:'flag',offroad:'peak',ring:'plane'}
+const HUD='#towMark:not([hidden]),.tl,.tr>button,#rail button,#dash,#map,#raceItem,#itemName,#hints,#joinLocal,#challenge,#cableStatus,#soundHint,#steeringWheel,#wheelHelp,.pedals button,#perfHud,#talk,.rgBoard,.rgCard,.rgSay'
+const kinds={race:'flag',offroad:'peak',ring:'plane',job:'box'}
 export function createPins(point){
  const layer=document.getElementById('pins')
  let pins=[],blocked=[],clock=Infinity

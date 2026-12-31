@@ -25,7 +25,7 @@ const surfaces=new WeakMap()
 export const rockLevels=[-0.46786,0.50742,4.79518,1.7793,7.73685,7.63393,5.29875,5.10147,19.36692,-0.8224]
 // The goods of The Weigh-In on the Kitchen's floor, a world of their own (roamwork.js): the steel plate, and the red ramp round it.
 stages.scale={items:goods,sample:()=>SCALE.y,origin:SCALE.z-32,west:SCALE.x-32,pitch:1,count:64,low:SCALE.y-3,friction:.45,
- outside:(x,z)=>abs(x-SCALE.x)>22||abs(z-SCALE.z)>14,
+ outside:(x,z)=>x<26||x>62||z<95||z>133,
  slabs:[{x:SCALE.x,y:SCALE.y+.07,z:SCALE.z+SCALE.plate,half:[2.8,.07,2.8],turn:0,pitch:0},{x:SCALE.x,y:SCALE.y+2.9,z:SCALE.z-4,half:[2.6,2.9,1],turn:0,pitch:0},
   ...[0,1,2,3].map(i=>({x:SCALE.x+sin(i*Math.PI/2)*3.35,y:SCALE.y+.012,z:SCALE.z+SCALE.plate+cos(i*Math.PI/2)*3.35,half:[3.2,.06,.57],turn:i*Math.PI/2,pitch:.122}))]}
 const round=n=>Math.round(n*1000)/1000
@@ -338,7 +338,8 @@ export function sharedRoom(room){
      l.length=clamp(l.length+l.rate*3.2*dt,1,l.index<=-10?18:35)
      const delta=q.map((n,i)=>(n-p[i])/max(.01,d))
      const rel=delta[0]*((b?.state[5]||0)-a.state[5])+delta[2]*((b?.state[6]||0)-a.state[6])
-     const force=d<=l.length?0:clamp((d-l.length)*32+rel*6,0,pullOf(fleet[a.state[18]],a.state[b?36:35]))
+     // Twine on a thing is firmer than the winch: the cars are quick, and it should hold, not stretch.
+     const on=l.index<=-10,force=d<=l.length?0:clamp((d-l.length)*(on?80:32)+rel*(on?11:6),0,on?110:pullOf(fleet[a.state[18]],a.state[b?36:35]))
      if(l.index<=-10&&force){const k=thing(l),f=delta.map(v=>-v*force);k<100?room.roam?.work?.push(k,...f):physics?.push(k-100,...f)}
      l.data=[l.a,l.b,l.index,l.length,...p,...q,force,...delta,...l.index<=-10?[+l.rear]:[]].map(round)
      return true

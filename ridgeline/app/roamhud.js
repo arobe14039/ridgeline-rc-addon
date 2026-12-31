@@ -44,6 +44,8 @@ const CSS=`
 #rgHas b{position:absolute;left:0;bottom:0;transform:translateX(-50%);padding:5px 12px;border-radius:14px;background:linear-gradient(#ffe08a,#f2ab1f);color:#2a1600;font:19px/1 B;white-space:nowrap;box-shadow:0 0 0 2px #fff3c8,0 4px 14px #0008}
 #rgHas b:after{content:'';position:absolute;left:50%;top:100%;transform:translateX(-50%);border:8px solid transparent;border-top:9px solid #f2ab1f;border-bottom:0}
 .roaming #challenge,.roaming #pins,.roaming:not(.duo) #joinLocal,.touch.roaming .tl,.roaming #soundHint{display:none!important}
+/* Between games what is said hangs under the row of buttons and the line's length. */
+body:not(.roaming) .rgSay{margin-top:106px;max-width:min(560px,calc(100*var(--vw) - 32px));white-space:normal;text-align:center}.touch:not(.roaming) .rgSay{margin-top:196px}.touch.short:not(.roaming) .rgSay{margin-top:70px;max-width:calc(100*var(--vw) - 460px)}
 /* While a card is up, only the menu button and the driving controls stay beside it. */
 .carded :is(#rescue,#garageBtn,#online,.tl),.touch.carded :is(#dash,#lean,#map,#recover,#camera),.short.voting #drift{visibility:hidden!important}
 .short.roaming:not(.touch) :is(#rescue,#garageBtn){visibility:hidden}
@@ -159,7 +161,9 @@ export function createRoamHud({how}){
      document.body.classList.toggle('carded',any&&!card.hidden);document.body.classList.toggle('voting',any&&!card.hidden&&card.classList.contains('rgVote'))
      document.body.classList.toggle('cheering',any&&!card.hidden&&card.classList.contains('stage'))
      document.body.classList.toggle('saying',any&&!say.hidden)
-     if(any!==shown){shown=any;root.hidden=!any;document.body.classList.toggle('roaming',any)}
+     if(any!==shown){shown=any;root.hidden=!any}
+     // Something said between games leaves the rest of the screen as it is.
+     document.body.classList.toggle('roaming',any&&!(card.hidden&&board.hidden))
      if(!on)aim.hidden=has.hidden=true
    }}
  return api
