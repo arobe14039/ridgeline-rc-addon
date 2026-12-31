@@ -1,9 +1,21 @@
 # Changelog
 
-## 1.278.1
+## 1.279.1
 
 - The mouse hole is open at both ends now. An invisible wall stopped you there.
 - Crumbtown Express has a free lane through the cupboards. Invisible posts from the worktop above stood in it.
+
+## 1.279.0
+
+**The tow line, four jobs in the Kitchen and Order Up!**
+
+- Tow line in free roam, for every vehicle on wheels: stop near something, and a ring shows what the hook would go to. D-pad down, T or a tap hooks on, to loose things, to friends and to the handles of the jobs. Press again while standing to take the next thing.
+- The Spice Chest: pull the flap down and drive up for what is inside.
+- The Weigh-In: put on the big scale what its red hand asks for.
+- Toast Launch: tow the toaster's lever down, then be in the ring when the slice lands.
+- The Big Reveal: pull the silver dome up from both sides and drive in under it. With friends it is easier.
+- Order Up!, a small game at the scale: fill as many orders as you can, alone or together. Every order brings more time.
+- You find the jobs in the game menu under Drive, Kitchen jobs, and Order Up! under Play together. Done jobs stay on your device.
 
 ## 1.278.0
 
