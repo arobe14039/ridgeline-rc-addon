@@ -302,9 +302,9 @@ export function createRescue(stages,send,nameOf){
  // Balls, cans and cubes are pushed by the room server, which answers a
  // moment later. Move them ahead of the bumper at once, and let their weight
  // slow the vehicle. One that is wedged stops it.
- function shove(rig,dt){
+ function shove(rig,dt,list=loose,moves=live){
    let hard=0
-   for(const o of loose){
+   for(const o of list){
      const {shape:s,mesh}=o,p=mesh.position
      if(s.kind==='pencil'||s.kind==='book'&&!cube(s))continue
      if(o.touch>0&&(o.touch-=dt)<=0)o.vx=o.vz=0
@@ -313,7 +313,7 @@ export function createRescue(stages,send,nameOf){
      const r=cube(s)?s.w*1.08:s.r,tall=s.h??s.r,hit=overlap(rig,p.x,p.z,r,p.y-tall,p.y+tall)
      if(!hit)continue
      o.touch=.4
-     if(!live){
+     if(!moves){
        rig.p.x+=hit.nx*hit.depth;rig.p.z+=hit.nz*hit.depth
        hard=max(hard,strike(rig,hit))
        continue
@@ -353,7 +353,7 @@ export function createRescue(stages,send,nameOf){
    const follower=own[1]===me
    f.fromArray(own,11).multiplyScalar((follower?-1:1)*own[10]*dt/sim.model.mass)
    sim.v.add(f)
-   arm.set(0,.04,(sim.model.halfLength??1.55)*(!follower&&own[1]?1:-1)).applyQuaternion(sim.q)
+   arm.set(0,.04,(sim.model.halfLength??1.55)*(!follower&&own[1]||own[2]<=-10&&own[14]?1:-1)).applyQuaternion(sim.q)
    torque.crossVectors(arm,f).multiplyScalar(.55).clampLength(0,dt*9)
    sim.omega.add(torque)
  }
@@ -370,7 +370,9 @@ export function createRescue(stages,send,nameOf){
    b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);held=sign}
    b.onlostpointercapture=()=>held=0
  }
- return {course,seclude,forget(index){sets[index]=undefined},clear,receive,menu,notify,release,update,draw,pull,shove,near,height,
+ return {course,seclude,
+   // For the tow line: what lies loose on this course, as [its number, where].
+   get loose(){return live?loose.map((o,i)=>[i,o.mesh.position]):[]},forget(index){sets[index]=undefined},clear,receive,menu,notify,release,update,draw,pull,shove,near,height,
    // What loose objects can be hit by: server toys and swinging magnets.
    get toys(){return alone?[]:[...live?loose.map(o=>o.solid).filter(Boolean):[],...[...hoists].map(([id,{magnet:{p}}])=>({id:'magnet'+id,shape:weight,p:p.position,q:p.quaternion}))]},
    get hoists(){return hoists},

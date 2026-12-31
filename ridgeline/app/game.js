@@ -38,6 +38,7 @@ import {createStunts} from './stunts.js'
 import {holdOnRamp} from './megaramp.js'
 import {holdInRoom,roomTop,ROOM} from './roomsolid.js'
 import {parts,holdParts,moveParts} from './roomparts.js'
+import {stands} from './movers.js'
 import {tablePlaces,roomPlaces,tableCenter,tableDepth,cupStart,cupStarts,offTable,offKitchen,bumpProps,tableRegion,raceLine,kitchenSlabs} from './tabletop.js'
 import {offroadChart,south as worktopEnd} from './offroad.js'
 import {table as dinnerTable,tableChart,tourStarts} from './pizzeria.js'
@@ -1134,7 +1135,7 @@ function hold(msg){
  if(Array.isArray(msg))arrival.states=msg
  // What lies on the road counts, but not the sounds and news of getting there.
  else if(msg.items)arrival.queue.push({items:{...msg.items,news:[]}})
- else if(msg.race||msg.props||msg.world||msg.roam)arrival.queue.push(msg)
+ else if(msg.race||msg.props||msg.world||msg.roam||msg.work)arrival.queue.push(msg)
  else if(msg.course===arrival.index)arrival.room=msg
  else if(msg.course===course){
    // The host changed their mind: this course never left.
@@ -1240,7 +1241,7 @@ function receive(msg){
  if(arrival&&!arrival.here){hold(msg);return}
  if(msg.race){racing.receive(msg.race,id,networkLead,host===id);return}
  if(msg.items){if(racing.road||racing.skies)things.receive(msg.items);return}
- if(msg.roam){if(msg.revision===revision)games.receive(msg.roam);return}
+ if(msg.roam||msg.work){if(msg.revision===revision&&msg.roam)games.receive(msg.roam);return}
  if(msg.props){receiveProps(msg);return}
  if(msg.world){if(msg.revision===revision){trying=msg.trials??[];rescue.receive(msg,id)}return}
  if(!Array.isArray(msg)){msg.course===course?roomUpdate(msg):travel(msg);return}
@@ -2155,7 +2156,7 @@ const games=createRoamGames({storage,cam,others:null,canvas:gl.domElement,
  send:packet=>{if(socket?.readyState===1&&revision>=0)socket.send(JSON.stringify({revision,roam:packet}))},
  notify:text=>rescue.notify(text),sound:(name,power)=>sound.item?.(name,power,0),rumble:(a,b,c)=>rumble.pulse?.(a,b,c),
  extent:rig=>things.extent(rig),podium:roamPodium,shade(on){rigs.get(selection).root.visible=car.p.visible=on},
- stands:()=>({}),
+ stands:()=>({...stands}),
  // The computer's drivers take land vehicles that forgive a bump, one of each kind, and not the player's.
  rides:()=>['tall-order','skitter-8','furrowby','dust-baron','brackenback','whirligust-88'].map(name=>fleet.findIndex(m=>m.id===name)).filter(i=>i>=0&&i!==selection),
  make(index,height){

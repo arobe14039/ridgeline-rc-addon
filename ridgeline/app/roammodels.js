@@ -4,23 +4,25 @@
 import * as T from 'three'
 import {MeshoptDecoder as meshopt} from './meshopt.js'
 import {surfaces} from './roompack.js'
-const FILE='roam-models.bin'
-let shapes=null,job=null
-export const loadRoamModels=()=>job??=Promise.all([globalThis.boot.data(FILE),meshopt.ready]).then(([b])=>{
+import {picture} from './scans.js'
+let shapes={}
+const jobs=new Map(),fetchShapes=file=>jobs.get(file)??jobs.set(file,Promise.all([globalThis.boot.data(file),meshopt.ready]).then(([b])=>{
  const size=new DataView(b).getUint32(0,true),{models}=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,size)))
- shapes=Object.fromEntries(models.map(m=>[m.name,m.l.map(l=>shape(b,4+size,m,l))]));return shapes
-}).catch(e=>{job=null;throw e})
+ for(const m of models)shapes[m.name]=m.l.map(l=>shape(b,4+size,m,l));return shapes
+}).catch(e=>{jobs.delete(file);throw e})).get(file)
+export const loadRoamModels=()=>fetchShapes('roam-models.bin'),loadJobModels=()=>fetchShapes('roam-kitchen.bin')
 function shape(buffer,at,m,l){
  const raw=new Uint8Array(l.n*16),index=new Uint16Array(l.i),src=([a,long])=>new Uint8Array(buffer,at+a,long)
  meshopt.decodeGltfBuffer(raw,l.n,16,src(l.v),'ATTRIBUTES');meshopt.decodeGltfBuffer(new Uint8Array(index.buffer),l.i,2,src(l.x),'TRIANGLES')
- const v=new DataView(raw.buffer),P=new Float32Array(l.n*3),N=new Int8Array(l.n*4),C=new Uint8Array(l.n*4),W=new Float32Array(l.n*2)
+ const v=new DataView(raw.buffer),P=new Float32Array(l.n*3),N=new Int8Array(l.n*4),C=new Uint8Array(l.n*4),W=new Float32Array(l.n*2),print=m.name.endsWith('~')
  for(let i=0;i<l.n;i++){const b=i*16,kind=raw[b+11],w=v.getUint16(b+6,true)
    for(let e=0;e<3;e++){P[i*3+e]=v.getUint16(b+e*2,true)/m.k+m.o[e];N[i*4+e]=v.getInt8(b+8+e)}
+   if(print){W[i*2]=w/65535;W[i*2+1]=v.getUint16(b+12,true)/65535;continue}
    C.set(raw.subarray(b+12,b+16),i*4)
    // First what it is made of, -1 paint and -2 metal, then its gloss or roughness.
    W[i*2]=kind?-kind:Math.floor(w/2048+.004);W[i*2+1]=kind?w/65535:w/2048-W[i*2]}
  const g=new T.BufferGeometry()
- g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,4,true));g.setAttribute('paint',new T.BufferAttribute(C,4,true));g.setAttribute('made',new T.BufferAttribute(W,2))
+ g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,4,true));if(print)g.setAttribute('uv',new T.BufferAttribute(W,2));else{g.setAttribute('paint',new T.BufferAttribute(C,4,true));g.setAttribute('made',new T.BufferAttribute(W,2))}
  g.setIndex(new T.BufferAttribute(index,1));g.computeBoundingSphere();g.computeBoundingBox()
  return g
 }
@@ -57,10 +59,14 @@ export function roamMaterial(){
  stuff.customProgramCacheKey=()=>'roam things'
  return stuff
 }
+let print=null
+function labels(){if(!print){const map=picture('scan-roam-labels.webp',true);map.flipY=false;print=new T.MeshStandardMaterial({map,roughness:.6,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})}return print}
 export const roamShape=(name,step=0)=>shapes?.[name]?.[step]
 export function roamModel(name){
  const g=roamShape(name);if(!g)return null
  const o=new T.Mesh(g,roamMaterial());o.name='roam '+name;o.castShadow=o.receiveShadow=true;o.userData.item=true
+ // What is printed on it is a shape of its own.
+ const p=roamShape(name+'~');if(p){const l=new T.Mesh(p,labels());l.name='roam '+name+' print';l.receiveShadow=true;o.add(l)}
  return o
 }
 export function roamCrowd(name,count){
