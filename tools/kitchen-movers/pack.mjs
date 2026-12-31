@@ -81,9 +81,21 @@ function pack({f,a:A},errors){
   const wide=u>65535,I=wide?own:Uint16Array.from(own);levels.push({n:u,i:own.length,vb:E.encodeGltfBuffer(new Uint8Array(VB.buffer),u,16,'ATTRIBUTES',0),ib:E.encodeGltfBuffer(new Uint8Array(I.buffer),own.length,wide?4:2,'TRIANGLES')})})
  return {f,o:lo.map(v=>+v.toFixed(5)),k:steps,b:hi.map(v=>+v.toFixed(3)),levels}
 }
+// Its solid shape: highest and lowest point of every cell, in centimetres, seen from above. -32768: nothing there.
+function heights(file,step){
+ const P=[];for(const p of readGlb(path.join(UNREAL,'export',file+'.glb'))){const A=p.POSITION,I=p.index??A.keys();for(const i of I)P.push(A[i*3],A[i*3+1],A[i*3+2])}
+ let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<P.length;i+=3){x0=min(x0,P[i]);x1=max(x1,P[i]);z0=min(z0,P[i+2]);z1=max(z1,P[i+2])}
+ const w=ceil((x1-x0)/step),d=ceil((z1-z0)/step),T=new Int16Array(w*d).fill(-32768),L=new Int16Array(w*d).fill(32767)
+ for(let t=0;t<P.length;t+=9){const [ax,ay,az,bx,by,bz,cx,cy,cz]=P.slice(t,t+9),D=(bz-cz)*(ax-cx)+(cx-bx)*(az-cz),i0=floor((min(ax,bx,cx)-x0)/step),i1=floor((max(ax,bx,cx)-x0)/step),j0=floor((min(az,bz,cz)-z0)/step),j1=floor((max(az,bz,cz)-z0)/step)
+  const mark=(i,j,y)=>{if(i<0||j<0||i>=w||j>=d)return;const k=j*w+i,v=round(y*100);T[k]=max(T[k],v);L[k]=min(L[k],v)}
+  if(Math.abs(D)>1e-9)for(let j=max(0,j0);j<=min(d-1,j1);j++)for(let i=max(0,i0);i<=min(w-1,i1);i++){const x=x0+(i+.5)*step-cx,z=z0+(j+.5)*step-cz,u=((bz-cz)*x+(cx-bx)*z)/D,v=((cz-az)*x+(ax-cx)*z)/D;if(u>=-1e-6&&v>=-1e-6&&u+v<=1+1e-6)mark(i,j,u*ay+v*by+(1-u-v)*cy)}
+ }
+ return {x0:+x0.toFixed(4),z0:+z0.toFixed(4),step,w,d,bytes:new Uint8Array(Int16Array.from([...T,...L]).buffer)}
+}
 const parts=[],list=[];let at=0;const put=b=>{const o=[at,b.length];parts.push(Buffer.from(b));at+=b.length;return o},table=[]
 for(const m of MODELS){const groups=corners(m).map(g=>pack(g,m.errors)),was=at
  list.push({n:m.name,g:groups.map(g=>({f:g.f,o:g.o,k:g.k,b:g.b,l:g.levels.map(l=>l&&{n:l.n,i:l.i,v:put(l.vb),x:put(l.ib)})}))})
+ if(m.solid){const {bytes,...h}=heights(m.files[0].file,m.solid);if(at%2)put(Buffer.alloc(1));list.at(-1).h={...h,at};put(bytes)}
  table.push([m.name,groups.map(g=>g.levels.map(l=>l?round(l.i/3):'-').join('/')).join('  '),round((at-was)/1024)+' KB'].join('\t'))}
 console.log(table.join('\n'))
 const head=Buffer.from(JSON.stringify({models:list})),pad=Buffer.alloc((4-head.length%4)%4,32),size=Buffer.alloc(4);size.writeUInt32LE(head.length+pad.length)

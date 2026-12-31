@@ -5,6 +5,7 @@ import {joints,folk,rampFolk,things,train,hulls} from './moverdata.js'
 import {airClock} from './clutter.js'
 import {overlap,strike} from './props.js'
 import {addPart} from './roomparts.js'
+import {moving as pieces,placeOf,pictureParts} from './moverparts.js'
 const {sin,cos,abs,min,max,PI,hypot,floor,atan2,asin,exp,sqrt,pow}=Math,TAU=2*PI
 const frac=v=>v-floor(v),wrap=(v,m)=>v-floor(v/m)*m,smooth=(a,b,v)=>{v=max(0,min(1,(v-a)/(b-a)));return v*v*(3-2*v)},ease=v=>smooth(0,1,v),toward=(v,to,dt,k)=>v+(to-v)*min(1,dt*k)
 // ---- Places: sixteen numbers, column by column, as three.js wants them -----------------
@@ -73,6 +74,8 @@ function sew(dt,cars){
  const c0=cos(tread.turn),s0=sin(tread.turn),down=cars.some(c=>{const x=c.x-tread.x,z=c.z-tread.z;return abs(x*c0-z*s0)<3&&abs(x*s0+z*c0)<2.4&&abs(c.y-tread.y)<2.5})
  press=toward(press,down?1:0,dt,down?3:.35);sewn=wrap(sewn+dt*(2.4+10.6*press),200*PI)
 }
+// ---- Parts of courses, solid ones: moverparts.js moves them ---------------------------------
+const parts=pieces.map(o=>({o,s:slot(o.n,{far:{chill:170,susan:420,bowl:420}[o.course]??260})}))
 // ---- The train beside The High Line -------------------------------------------------------
 const R=train.way[2],SPEED=train.way[3],RAIL=train.way[0]+train.way[1],LEGS=[];for(let i=0;i<train.legs.length;i+=4)LEGS.push(train.legs.slice(i,i+4))
 const ARC=PI*R/2,LAP=LEGS.reduce((s,l)=>s+l[3]+ARC,0),GEAR=train.gear
@@ -178,10 +181,11 @@ let added=false
 // Puts everything solid into the room. Once is enough: it stays with the course.
 export function open(){if(added)return;added=true;addPart({box:{x0:-142,x1:242,z0:-197,z1:181},hold,move(dt,rigs){watch.length=0;for(const r of rigs)watch.push(r.p)}})}
 // What the games of free roam ask: do the lazy Susan and the mixing bowl stand in the room?
-export const stands={susan:false,bowl:false}
+export const stands={susan:true,bowl:true}
 // Once a picture. `eyes`: where players look from, or their vehicles.
 export function live(dt,eyes){
  const t=airClock();dt=min(dt,.1);for(let i=horns.length;i--;)if(horns[i][3]<t||horns[i][3]>t+60)horns.splice(i,1)
  const cars=watch.length?watch:eyes
  people(t,dt,cars,eyes);sew(dt,cars);for(const o of single)MOVES[o.move](o.s.m,o,t,dt,cars);rail(t,dt,cars,eyes)
+ pictureParts();for(const {o,s} of parts)placeOf(o,place,s.m)
 }

@@ -7,6 +7,7 @@ import {loadRoom,surfaced} from './roompack.js'
 import {picture} from './scans.js'
 import {isLean} from './pictures.js'
 import {slots,puffs,live,open} from './movers.js'
+import {openParts} from './moverparts.js'
 const {max,min,hypot}=Math
 export const PACK='kitchen-room-movers.bin'
 function shape(pack,g,v){
@@ -76,7 +77,7 @@ function steam(scene){
 // Places everything in the scene. Returns what to call once a picture, with where the players are.
 export function placeMovers(scene){
  const pack=loadRoom(PACK).here;if(!pack){console.error('What moves in the Kitchen is missing');return ()=>{}}
- open();scene.userData.movers=slots
+ openParts(pack);open();scene.userData.movers=slots
  const kinds={solid:solid(),print:printed()},depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});depth.onBeforeCompile=bend;depth.customProgramCacheKey=()=>'kitchen movers depth'
  const count=new Map();for(const s of slots)count.set(s.n,(count.get(s.n)??0)+1)
  const models=new Map(),v=new T.Vector3()

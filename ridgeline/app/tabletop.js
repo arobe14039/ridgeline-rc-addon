@@ -6,7 +6,7 @@ import {noseOf,tailOf} from './tuning.js'
 import {byCourse} from './stages.js'
 import {rampTop,rampRoof,onRamp,rampPlaces,RAMP,ROOM_FLOOR} from './megaramp.js'
 import {roomTop,roomRoof,roomIsOpen,ROOM} from './roomsolid.js'
-import {parts,partTop,partRoof} from './roomparts.js'
+import {parts,partTop,partRoof,partFlow} from './roomparts.js'
 import {inFlour,table,onTable,tableHeight,tableCovers,tableSlabs,tableGrip,dinnerPlaces,dinnerRegion} from './pizzeria.js'
 
 // All measurements are in the same game units as the original 40 x 33 board.
@@ -117,7 +117,7 @@ function withRamp(table){
  }
  h.grip=(x,z)=>offTable(x,z)?1:table.grip(x,z)
  h.roof=(x,z,y,head)=>min(y<UNDER&&!offTable(x,z)?-1.4:table.roof(x,z,y,head),rampRoof(x,z,y,head),roomRoof(x,z,y,head),partRoof(x,z,y,head))
- if(table.flow)h.flow=table.flow
+ h.flow=(x,z,y)=>partFlow(x,z,y)??table.flow?.(x,z,y)
  return h
 }
 function counter(paper,patches,live,standing){
