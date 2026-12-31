@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.276.0
+
+**Crumbtown Express, a campsite and something behind a hole in the wall**
+
+- New time trial in the Kitchen: Crumbtown Express. It leaves the dinner table, spirals down to the floor, runs under the table past Crumbtown and through the cupboards, and climbs back up.
+- Crumbtown has a campsite now, with a fire, people, a pond with boats and a toy train. You can drive through the big cupboards.
+- There is a mouse hole at the foot of the wall. Where it leads is for you to find out.
+- Pizza Run and the Kitchen Cup are shaped for the faster cars: a long wedge of cheese to fly off, and hops with even landings. Best times on both start fresh.
+
 ## 1.275.2
 
 **Evening in the Kitchen, and moments with friends**

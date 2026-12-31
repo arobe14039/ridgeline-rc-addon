@@ -5,6 +5,7 @@ import './room.mjs'
 import {surface,paperHeight,offKitchen} from '../ridgeline/app/tabletop.js'
 import {roomBlocks,hidden} from '../ridgeline/app/roomsolid.js'
 import {roomTrials} from '../ridgeline/app/roomtrials.js'
+import {debris,onExpress} from '../ridgeline/app/props.js'
 const ground=surface(paperHeight),{abs}=Math
 test('Crumbtown Express starts and ends on the dinner table and runs under it',()=>{
  const e=roomTrials.find(e=>e.id==='crumbtown-express');assert.ok(e)
@@ -19,3 +20,4 @@ test('the mouse hole is open, counts as map and has a floor',()=>{
  assert.ok(roomBlocks(-150,0,-27,-26),'and it is closed')
 })
 test('who drives on the floor above the tunnel stays there',()=>{for(const [x,z] of [[30,54],[-55,-17]])assert.ok(ground(x,z,-27.4)>-28.6)})
+test('nothing lies in the lane of Crumbtown Express',()=>assert.ok(!debris[1].some(o=>onExpress(o.x,o.z))))

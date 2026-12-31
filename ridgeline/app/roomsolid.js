@@ -25,7 +25,7 @@ function behind(x,z){const i=Math.round((x-S.x0)/S.step),j=Math.round((z-S.z0)/S
 export function hidden(x,z,y){
  if(!S)return false
  const n=behind(x,z);if(!n)return false
- if(!inRoom(x,z))return true
+ if(!inRoom(x,z))return y<ROOM.floor+13
  return y<ROOM.floor-.5&&S.tops[start(Math.round((x-S.x0)/S.step),Math.round((z-S.z0)/S.step))+n-1]<ROOM.floor*100-60
 }
 // The ground at a place for a chassis at height y with `head` above it, as in covers.js. -Infinity outside the room.

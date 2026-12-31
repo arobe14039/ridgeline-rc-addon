@@ -11,3 +11,9 @@ ridgeline-unreal). Building it in the browser takes half a minute and 3 GB, so i
 
 What moves (kind `mover:...` in meta.json, and `train`) is left out of both packs: it is drawn and solid by itself, see `roomparts.js`.
 Made from ridgeline-unreal acc01933.
+
+## Crumbtown Express and the mouse hole
+
+They are drawn by scripts/kitchen-tunnel and scripts/kitchen-mousehole over there and have their own pack:
+`node ways.cjs <ridgeline-unreal> <copy>/app rawt tunnel`, the same with `rawh hole`, then `node pack.mjs ways rawt rawh <ridgeline/app>`
+writes `kitchen-ways*.bin` and the `scan-way-*` pictures, and `node solids.mjs raw rawt rawh` makes the solid grid of all three together.
