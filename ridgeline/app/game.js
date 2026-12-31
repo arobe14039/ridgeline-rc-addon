@@ -65,6 +65,7 @@ import {createTimes,drawBoard} from './times.js'
 import {createDriver} from './driver.js'
 import {createChallenge} from './challenge.js'
 import {createPins,createDrivers} from './pins.js'
+import {createPhoto} from './photo.js'
 import {createTalk,hornOf,tintOf,EARSHOT} from './talk.js'
 import {createRacing} from './racing.js'
 import {createBuilder} from './builder.js'
@@ -807,6 +808,29 @@ const eventName=event=>event.name+(event.offroad||event.ring?'':' time trial')
 const challenge=createChallenge(),pins=createPins(new V()),driverTags=createDrivers(new V())
 // Horns and greetings, only in free roam and not during a trial.
 const chatty=()=>!race&&!trials.active&&!run&&!home.active&&!arrival&&!joining&&!games.offers
+// Photo mode: one player on the screen, and nothing going on that needs a driver.
+const photoMay=()=>chatty()&&!guest&&onScreen()===1&&!games.playing&&!games.podium
+const photoFree=()=>photoMay()&&!panel.open&&!atlas.open&&!garage.openNow&&!driver.open&&!account.open&&!$('performancePanel').open
+const bodyBox=new T.Box3(),lensSpot=new V(),turnBack=new T.Quaternion()
+const photo=createPhoto({
+ // Neither inside something solid nor inside the vehicle.
+ solid:(...at)=>hidden(...at),body:(X,Y,Z)=>bodyBox.containsPoint(lensSpot.set(X,Y,Z).sub(sim.p).applyQuaternion(turnBack)),
+ capture(){const c=document.createElement('canvas'),from=gl.domElement;c.width=from.width;c.height=from.height;c.getContext('2d').drawImage(from,0,0);return c},
+ blurry:()=>quality.post,opened:()=>{keys={};rumble.clear()},notice:text=>window.notice(text)})
+function openPhoto(){
+ if(!photoFree())return
+ // The body without its antenna, in its own axes.
+ const {position:p,quaternion:q}=car.p,at=p.clone(),way=q.clone()
+ p.set(0,0,0);q.identity();car.p.updateMatrixWorld(true);bodyBox.setFromObject(car.p).expandByScalar(.12)
+ p.copy(at);q.copy(way);car.p.updateMatrixWorld(true)
+ bodyBox.max.y=min(bodyBox.max.y,1.3)
+ photo.open(cam,{x,y:sim.p.y+.46,z})
+}
+// The saved picture is drawn once at the size of a photo, whatever the screen has.
+function enlarge(){
+ const {width,height}=ownView(),long=!quality.post?1920:document.body.classList.contains('touch')?2048:3840
+ gl.setPixelRatio(max(gl.getPixelRatio(),long/max(width,height)))
+}
 const talk=createTalk({point:new V(),distance:distanceText,name:uid=>nameOf(uid),notify:text=>rescue.notify(text),
  send(packet){if(!chatty())return false;if(socket?.readyState===1)socket.send(JSON.stringify({revision,...packet}));return true},
  horn(uid,own){
@@ -884,6 +908,7 @@ function key(e){
  if(shortcut(e)){if(e.metaKey)keys={};return}
  let k=keyName(e)
  if(k===' '&&!panel.open&&!atlas.open&&!garage.openNow)e.preventDefault()
+ if(photo.on){if(!e.repeat){if(k!=='tab')e.preventDefault();photo.key(k,e.type==='keydown')}return}
  if(garage.openNow){
    if(e.type==='keydown'){if(k.startsWith('arrow')||[' ','enter','escape','backspace'].includes(k))e.preventDefault();if(!e.repeat||k.startsWith('arrow'))garage.key(k)}
    return
@@ -906,6 +931,7 @@ function key(e){
  if(k==='m')toggleMap()
  if(atlas.open||panel.open)return
  if(chatty()&&talk.key(k))return
+ if(k==='p')return openPhoto()
  if(k==='t'&&!racing.on)rescueMenu()
  if(k==='g'&&!racing.on)shift()
  if(k==='r')recover()
@@ -925,7 +951,7 @@ function key(e){
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch')rumble.away()},true)
 const touchWheel=createTouchWheel($('steeringWheel'),$('steerZone'),()=>talk.speak(0))
 // In split screen the focus may just have gone to another view: split.js looks after that.
-onkeydown=onkeyup=key;onblur=()=>{if(!document.body.classList.contains('duo'))keys={}}
+onkeydown=onkeyup=key;onblur=()=>{photo.rest();if(!document.body.classList.contains('duo'))keys={}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)keys={}})
 createPedals($('pedals'),(key,down)=>{keys[key]=down})
 // One finger looks around while others steer and drive.
@@ -1482,10 +1508,10 @@ function planeControls(){
  if(onPad())return [['Throttle','RT'],['Slow down, flaps and brakes','LT'],['Roll left or right','Left stick'],['Climb','Pull the stick back'],['Rudder','LB / RB'],...fly,['Rolls and loops','Keep holding the stick'],['Look around, up and down','Right stick'],['Back to the runway','B'],['Camera','Y'],['Horn','D-pad right'],['Greetings','D-pad left'],['Retry trial','D-pad left'],['Exit trial','D-pad right'],['Map','View'],['Menu','☰']]
  if(document.body.classList.contains('touch'))return [['Roll left or right','Slide sideways'],['Climb','Slide down'],['Dive','Slide up'],...fly,['Rolls and loops','Keep holding'],['Throttle','Hold Throttle'],['Slow down and land','Hold Slow'],['Map','Tap the small map']]
  const duo=document.body.classList.contains('duo')
- return [['Throttle','W'],['Slow down, flaps and brakes','S'],...duo?[['Roll left or right','A / D'],['Climb','Numpad 5'],['Dive','Numpad 8']]:[['Roll left or right','← → or numpad 4 / 6'],['Climb','↓ or numpad 5'],['Dive','↑ or numpad 8'],['Rudder','A / D']],...fly,['Rolls and loops','Keep holding'],['Back to the runway','R'],['Camera','C'],['Horn','H'],['Greetings','V'],['Retry trial','B'],['Map','M'],['Menu','Esc']]
+ return [['Throttle','W'],['Slow down, flaps and brakes','S'],...duo?[['Roll left or right','A / D'],['Climb','Numpad 5'],['Dive','Numpad 8']]:[['Roll left or right','← → or numpad 4 / 6'],['Climb','↓ or numpad 5'],['Dive','↑ or numpad 8'],['Rudder','A / D']],...fly,['Rolls and loops','Keep holding'],['Back to the runway','R'],['Camera','C'],['Horn','H'],['Greetings','V'],['Photo mode','P'],['Retry trial','B'],['Map','M'],['Menu','Esc']]
 }
 // The bike has no low range.
-const controlList=()=>controlRows().filter(([name])=>selection!==BIKE&&!race||!name.startsWith('Shift')).filter(([name])=>!race||!['Garage','Rescue','Winch in / out','Detach cable','Retry trial','Exit trial','Horn','Greetings'].includes(name))
+const controlList=()=>controlRows().filter(([name])=>selection!==BIKE&&!race||!name.startsWith('Shift')).filter(([name])=>!race||!['Garage','Rescue','Winch in / out','Detach cable','Retry trial','Exit trial','Horn','Greetings','Photo mode'].includes(name))
 function controlRows(){
  const {classList}=document.body
  if(guest&&!onPad()&&!classList.contains('touch'))return guestControls()
@@ -1498,8 +1524,8 @@ function controlRows(){
   ?[['Turn','Slide on the left side'],['Fly','Forward / Back'],['Height','Rise / Lower']]
   :[['Steer','Slide on the left side'],['Tilt in the air','Slide any way'],...wheelie('Slide down'),['Drive','Hold Throttle'],...drifts()&&!race?[['Drift','Tap Drift while you steer']]:[],...race?[['Drift, or trick in the air','Hold Drift while you steer'],['Use item, hold to keep it behind you','Tap the item'],['Throw it ahead or back','Swipe the item up or down']]:[],['Brake, then reverse','Hold Brake'],['Swap pedals','Slide your thumb across'],['Look around','Drag the scenery'],['Horn','Tap the middle of the wheel'],['Shift 4H / 4L','Tap the gear'],['Map','Tap the small map']]
  return air
-  ?[['Fly','W / S'],['Turn','A / D'],['Strafe','Z / X'],['Up / down','Space / Shift'],['Magnet','T'],['Winch','Q / F'],['Horn','H'],['Greetings','V'],['Camera','C'],['Menu','Esc']]
-  :[['Drive and steer','W A S D'],...race?[['Drift, or trick in the air','Space'],['Use item, hold to keep it behind you','E'],['Throw it the other way','Q'],['Look behind','V']]:[[drifts()?'Brake and drift':'Brake','Space']],['Slow, precise throttle','Shift'],...classList.contains('duo')?[]:[['Tilt in the air','Arrow keys'],...wheelie('Down arrow')],['Shift 4H / 4L','G'],['Recover','R'],['Camera','C'],['Garage','E'],['Rescue','T'],['Winch in / out','Q / F'],['Horn','H'],['Greetings','V'],['Retry trial','B'],['Map','M'],['Menu','Esc']]
+  ?[['Fly','W / S'],['Turn','A / D'],['Strafe','Z / X'],['Up / down','Space / Shift'],['Magnet','T'],['Winch','Q / F'],['Horn','H'],['Greetings','V'],['Photo mode','P'],['Camera','C'],['Menu','Esc']]
+  :[['Drive and steer','W A S D'],...race?[['Drift, or trick in the air','Space'],['Use item, hold to keep it behind you','E'],['Throw it the other way','Q'],['Look behind','V']]:[[drifts()?'Brake and drift':'Brake','Space']],['Slow, precise throttle','Shift'],...classList.contains('duo')?[]:[['Tilt in the air','Arrow keys'],...wheelie('Down arrow')],['Shift 4H / 4L','G'],['Recover','R'],['Camera','C'],['Garage','E'],['Rescue','T'],['Winch in / out','Q / F'],['Horn','H'],['Greetings','V'],['Photo mode','P'],['Retry trial','B'],['Map','M'],['Menu','Esc']]
 }
 // What each of the game's own designs is best at.
 const back=()=>onPad()?'left stick down':document.body.classList.contains('touch')?'slide down on the left side':'hold the Down arrow'
@@ -1630,7 +1656,8 @@ function drivePane(pane){
   ...rescues,
   assign(button('Map',toggleMap,{icon:'map'}),'view'),
   button(winged()?'Main runway':'Back to camp',act(()=>recover(true)),{icon:'camp'}),
-  button('Camera',act(nextView),{icon:'camera'})
+  button('Camera',act(nextView),{icon:'camera'}),
+  ...photoMay()?[button('Photo mode',act(openPhoto),{icon:'photo',id:'photoMode'})]:[]
  ],'grid quick')
  const info=document.createElement('p')
  info.id='info';info.textContent=tip()
@@ -2224,7 +2251,7 @@ function axis(value,dead=.13){
  return Math.sign(value)*max(0,(abs(value)-dead)/(1-dead))
 }
 const roomOpen=()=>revision>=0&&!arrival&&!home.active
-const seats=localPlayers(resize,{space:()=>Object.keys(names).length<(race?8:16),canJoin:()=>roomOpen()&&!garage.openNow&&!panel.open&&!atlas.open&&!$('performancePanel').open&&!driver.open&&!account.open,open:roomOpen,
+const seats=localPlayers(resize,{space:()=>Object.keys(names).length<(race?8:16),canJoin:()=>roomOpen()&&!photo.on&&!garage.openNow&&!panel.open&&!atlas.open&&!$('performancePanel').open&&!driver.open&&!account.open,open:roomOpen,
  key,release:()=>{keys={}},flying:()=>selection===2||challenge.visible||trials.offer||race&&!racing.staged,racing:()=>race})
 // The build screen of races and the garage.
 function buildPad(pad,hit,dx,dy,dt){
@@ -2239,7 +2266,7 @@ function front(){
  return typing.on?[typing.root,{back:'Cancel',extra:[[['lb','rb'],'Move cursor']]}]:legal.on?[legal.root,{only:[[['up','down'],'Scroll'],[['lt','rt'],'Page'],['b','Close']],keys:[[['↑','↓'],'Scroll'],['Esc','Close']]}]:driver.open?[$('driver'),{back:$('driverCancel').hidden?'':'Cancel'}]:account.open?[$('account'),{}]
   :$('performancePanel').open?[$('performancePanel'),{back:$('perfClose').hidden?'':'Back'}]:atlas.open?[atlas,{back:'Close map'}]
   :panel.open?[panel,{back:panel.matches('.solo,.compact')?'Back':'Close menu',tabs:panel.matches('.solo,.compact')?'':'Switch tab',jumps:menu.jumps}]
-  :home.active?[home.deep?$('hpanel'):$('home'),{back:home.deep?'Back':''}]:builder.on?[$('builder'),builderLegend()]:racing.staged?[$('raceStage'),{back:'Leave',tabs:racing.panels?'Next panel':''}]:null
+  :home.active?[home.deep?$('hpanel'):$('home'),{back:home.deep?'Back':''}]:photo.on?photo.clean?null:[$('photo'),photo.legend()]:builder.on?[$('builder'),builderLegend()]:racing.staged?[$('raceStage'),{back:'Leave',tabs:racing.panels?'Next panel':''}]:null
 }
 // The reels have their own way of moving.
 function builderLegend(){
@@ -2248,7 +2275,7 @@ function builderLegend(){
 }
 function showLegend(){
  const now=arrival?null:front()
- mark(!!now&&!builder.on)
+ mark(!!now&&!builder.on&&!photo.on)
  now?legend(...now):legend(null)
 }
 let oddPad=false,crossed=false
@@ -2285,7 +2312,7 @@ function controller(dt){
    return {}
  }
  if(down.some((pressed,i)=>pressed&&!previous[i]))sound.unlock({type:'pad'})
- const screen=typing.on?'typing':legal.on?'legal':driver.open?'driver':account.open?'account':$('performancePanel').open?'performance':home.active&&!panel.open?'home':garage.openNow?'garage':atlas.open?'map':panel.open?'menu':builder.on?'build':racing.staged?'race':''
+ const screen=typing.on?'typing':legal.on?'legal':driver.open?'driver':account.open?'account':$('performancePanel').open?'performance':home.active&&!panel.open?'home':garage.openNow?'garage':atlas.open?'map':panel.open?'menu':photo.on?'photo':builder.on?'build':racing.staged?'race':''
  const {dx,dy}=steps(pad,screen,dt),move=dx||dy
  let result={}
  if(typing.on)typing.pad(hit,dx,dy)
@@ -2308,7 +2335,8 @@ function controller(dt){
    else if(pressShortcut(menu.pane(),hit)){/* The button with that symbol. */}
    else if(move)menu.walk(dx,dy)
    else if(hit(0)){const el=menu.pick;if(el)pressOn(el)}
- }else if(builder.on)buildPad(pad,hit,dx,dy,dt)
+ }else if(photo.on)photo.pad(pad,hit,dt)
+ else if(builder.on)buildPad(pad,hit,dx,dy,dt)
  else if(racing.staged){
    racing.pad(hit,dx,dy)
  }else if(hit(8))toggleMap()
@@ -2362,7 +2390,7 @@ const trailTarget=pipeline.target
 function trailCamera(distance,close){
  if(!quality.post){gl.render(scene,cam);return}
  const storm=course?0:weather.storm
- pipeline.render(scene,{distance,blur:winged()?.7:close?8:course?2.4:2.2,sun:course?null:weather.direction,rays:.9*(1-storm),tint:sunTint})
+ pipeline.render(scene,{distance,blur:photo.on?photo.blur:winged()?.7:close?8:course?2.4:2.2,sun:course?null:weather.direction,rays:.9*(1-storm),tint:sunTint})
 }
 trailCamera.compile=()=>pipeline.compile(scene)
 const trickNames={roll:'Barrel roll',loop:'Loop'}
@@ -2463,8 +2491,9 @@ function beginRun(){
  running=true;stats.reset()
  return true
 }
+let filmGap=5
 function drawCourse(){
- if(quality.post)trailCamera(cam.position.distanceTo(car.p.position),view===2);else gl.render(scene,cam)
+ if(quality.post)trailCamera(photo.on?filmGap:cam.position.distanceTo(car.p.position),view===2);else gl.render(scene,cam)
 }
 const lightSky=()=>weather.reflect(probe=>bake(gl,probe,600))
 function frame(now){
@@ -2481,7 +2510,12 @@ function frame(now){
  if(finished)return
  if(run&&(document.hidden||joining||!running&&!beginRun())){stats.pause();return}
  if($('performancePanel').open){keys={};stats.pause()}
- const input=run?{}:controller(dt)
+ const input=run?{}:controller(dt),real=dt
+ if(photo.on&&!photoFree())photo.close()
+ // Alone, the game stands still for the photo. Others would not wait.
+ const still=photo.on&&!others.size,shot=photo.on&&photo.wanted
+ if(still)dt=1e-6
+ if(shot)enlarge()
  if(arrival&&!arrival.warm){
    sampleStart=0
    sound.update(sim,{dt},true)
@@ -2654,8 +2688,8 @@ function frame(now){
  }
  const physicsMs=performance.now()-stepStart
  truth=stepStart-accumulator*1000
- sound.update(sim,{low,course,dt,cam,spots:race&&things.crossing.length?[...stages[course]?.spots??[],...things.crossing]:course?stages[course]?.spots:wildSounds,impact,hit:struck,loaded:rescue.loaded,attached:rescue.attached,rev:race&&racing.holds&&racing.until>0?pedal:0},panel.open||atlas.open||touring||!!arrival)
- const parked=!!arrival||panel.open||atlas.open||touring||driver.open||account.open||$('performancePanel').open||race&&(racing.staged||racing.watching!==null)
+ sound.update(sim,{low,course,dt,cam,spots:race&&things.crossing.length?[...stages[course]?.spots??[],...things.crossing]:course?stages[course]?.spots:wildSounds,impact,hit:struck,loaded:rescue.loaded,attached:rescue.attached,rev:race&&racing.holds&&racing.until>0?pedal:0},panel.open||atlas.open||touring||!!arrival||still)
+ const parked=!!arrival||photo.on||panel.open||atlas.open||touring||driver.open||account.open||$('performancePanel').open||race&&(racing.staged||racing.watching!==null)
  if(!home.active&&(race&&!racing.staged||!parked&&(abs(gas)>.05||sim.v.length()>1)))window.driving()
  rumble.update(dt,seatPad,parked?null:sim,{low,course,impact,hit:struck,brake,reel,loaded:rescue.loaded,attached:rescue.attached,fx:race?things.effects.left:undefined})
  if(race){
@@ -2809,6 +2843,7 @@ function frame(now){
  if(karting||race&&winged()){const j=things.shake(dt);if(j)cam.rotateZ(j*.09*sin(now*.055)).rotateX(j*.07*sin(now*.043))}
  // Lean a little with the plane.
  if(winged())cam.rotateZ(flightBank*.2)
+ if(photo.on){lens.value=0;filmGap=photo.film(cam,{x,y:sim.p.y+.46,z},real)}
  const reserved=driverTags(others,names,race?racing:games.tags,sim.p,cam,gl.domElement.clientWidth,gl.domElement.clientHeight,dt,!run&&!showing&&!joining&&!panel.open&&!atlas.open&&!standing(),race?null:talk)
  games.update(dt,!run&&!race&&!touring&&!joining&&!arrival&&!panel.open&&!atlas.open&&!garage.openNow)
  talk.update(sim.p,cam,gl.domElement.clientWidth,gl.domElement.clientHeight,chatty()&&!panel.open&&!atlas.open)
@@ -2851,6 +2886,7 @@ function frame(now){
  else{
    const settle=arrival&&showAll(scene,[...trials.samples(),...games.samples(),...bundleSamples(),...farSamples(scene,quality.ground)])
    drawCourse()
+   if(shot){photo.save();resize();drawCourse()}
    if(arrival){settle();arrival.frames++}
  }
  thread.scriptTime+=performance.now()-started
