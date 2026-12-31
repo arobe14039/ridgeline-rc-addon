@@ -226,6 +226,18 @@ The game opens on the home screen. Nothing is sent to the server until you pick 
 
 A lobby closes when its last driver leaves. Lobby names are visible to anyone who can reach the game, and the list shows at most 50 lobbies. Links that already include a room open straight into that room. Use **Leave to home screen** in the game menu to come back. On a controller, use the D-pad to move, A to confirm and B to go back.
 
+### Horns, greetings and going to a friend
+
+In free roam, outside trials:
+
+| | Keyboard | Controller | Touch |
+| --- | --- | --- | --- |
+| Horn | H | D-pad right | Tap the middle of the wheel |
+| Greetings | V, then 1 to 3 | D-pad left, then up, right or down | Speech button |
+| More greetings | V again | D-pad left again | All on one sheet |
+
+**Come here!** marks the place you look at for 20 seconds. **Online** in the game menu lists the drivers: **Go there** puts you down beside one, **Mute** hides what one says, and the host can **Remove** one from the lobby. Planes cannot use **Go there**, because they always start on a runway. The horns are CC0 recordings, listed in the [source list](../tools/horn-recordings.json).
+
 Use **Fullscreen** on the home screen or under Settings in the game menu to fill the screen. Press it again to leave fullscreen, or use Escape on desktop. Some mobile browsers and embedded game windows do not support fullscreen; open the game in its own browser tab if the browser blocks it.
 
 Use **Text size** under Settings to make every menu Large or Largest. The setting is kept on each device. Menus also grow with the screen, and more on a TV.
