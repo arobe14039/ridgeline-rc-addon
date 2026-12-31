@@ -7,7 +7,7 @@ const files=[
   'distance.js','pictures.js','vendor/basis_transcoder.js','vendor/basis_transcoder.wasm','vendor/BASIS-LICENSE.txt',
   'simmer.js','kitchenroom.js','kitchenpack.js','roompack.js','roomshade.js','meshopt.js','kitchen-room.bin','kitchen-room-fine.bin','roomsolid.js','kitchen-solid.bin','room-tiles.webp','papercraft.js','toaster.js','shelftrain.js','bubblewrap.js','muck.js','flour.js','cereal.js','kitchensolids.js',
  'wings.js','rings.js','airplane.js','biplane.js','paperplane.js','airfield.js','render.js','quality.js','device.js','memory.js','cull.js','crowd.js','bundle.js','glide.js','sway.js','lighting.js','surface.js',
- 'network.js','talk.js','photo.js','strikes.js','clock.js','wire.js','flight.js','hoist.js','lab.js','bay.js','physicslab.js','physicslabdata.js','physicslabscape.js','physicslabfloor.js','bayscape.js','camera.js','metrics.js','benchmark.js','showcase-cragjack.jpg','showcase-apex.jpg','showcase-skitter.jpg','split.js','height.js','covers.js','helicopter.js','shared.js','spawn.js','props.js','debris.js','loosesolids.js','rescue.js','trials.js','ghost.js','times.js','driver.js','touch.js','menu.js','units.js','challenge.js','pins.js','stages.js','trialkit.js','rocktrials.js','kitchentrials.js','playtrials.js','labtrials.js','yardtrials.js','stagekit.js','boulders.js','homemade.js','applause.js','stagescape.js','gates.js','checkpoints.js','rally.js','rallyscape.js','race.js','airrace.js','racing.js','raceparts.js','racekit.js','builder.js','arrival.js','items.js','kart.js','racefx.js','kickup.js','music.js','effects.js','itemmodels.js','raceitems.js','podium.js','skyitems.js','hazards.js', 'basin.js', 'basinsolids.js', 'basinkit.js', 'basinscape.js',
+ 'network.js','talk.js','photo.js','dusk.js','moments.js','strikes.js','clock.js','wire.js','flight.js','hoist.js','lab.js','bay.js','physicslab.js','physicslabdata.js','physicslabscape.js','physicslabfloor.js','bayscape.js','camera.js','metrics.js','benchmark.js','showcase-cragjack.jpg','showcase-apex.jpg','showcase-skitter.jpg','split.js','height.js','covers.js','helicopter.js','shared.js','spawn.js','props.js','debris.js','loosesolids.js','rescue.js','trials.js','ghost.js','times.js','driver.js','touch.js','menu.js','units.js','challenge.js','pins.js','stages.js','trialkit.js','rocktrials.js','kitchentrials.js','playtrials.js','labtrials.js','yardtrials.js','stagekit.js','boulders.js','homemade.js','applause.js','stagescape.js','gates.js','checkpoints.js','rally.js','rallyscape.js','race.js','airrace.js','racing.js','raceparts.js','racekit.js','builder.js','arrival.js','items.js','kart.js','racefx.js','kickup.js','music.js','effects.js','itemmodels.js','raceitems.js','podium.js','skyitems.js','hazards.js', 'basin.js', 'basinsolids.js', 'basinkit.js', 'basinscape.js',
  'pad.js',
  'roamrules.js','roamwords.js','roamgames.js','roamhud.js','roammodels.js','roamrivals.js','roamwork.js','roam-models.bin','roam-kitchen.bin',
  'jolt.js','vendor/jolt-1.1.2.js','vendor/JOLT-LICENSE.txt',
@@ -218,7 +218,7 @@ function announce(room){
  const names=Object.fromEntries([...room.drivers].map(s=>[s.id,s.name]))
  let slot=0
  for(const driver of room.drivers){
-   if(driver.readyState===1)driver.send(JSON.stringify({host,code:room.code,course:room.course,revision:room.revision,slot,names,...room.mode&&{mode:room.mode},...!room.standing&&!room.mode&&{listed:room.listed}}))
+   if(driver.readyState===1)driver.send(JSON.stringify({host,code:room.code,course:room.course,revision:room.revision,slot,names,...room.mode&&{mode:room.mode},...!room.standing&&!room.mode&&{listed:room.listed},...room.evening&&{evening:true}}))
    slot++
  }
 }
@@ -341,6 +341,11 @@ hub.on('connection',(s,r)=>{
        return
      }
      if(typeof packet.listed==='boolean'){if(room.drivers.values().next().value===s&&setListed(key,room,packet.listed,s.name))announce(room);return}
+     // The host turns the evening on and off for everybody.
+     if(typeof packet.evening==='boolean'){
+       if(room.race||room.evening===packet.evening||room.drivers.values().next().value!==s||!s.may(performance.now()))return
+       room.evening=packet.evening;announce(room);return
+     }
      // The host sends somebody away, with everyone on the same screen.
      if(Number.isInteger(packet.remove)){
        if(room.race||room.drivers.values().next().value!==s)return

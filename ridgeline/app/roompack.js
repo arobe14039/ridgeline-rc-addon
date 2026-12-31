@@ -9,6 +9,9 @@ import {picture} from './scans.js'
 import {isLean} from './pictures.js'
 import {noise} from './weather.js'
 import shade from './roomshade.js'
+// Far versions have fewer corners, and some faces keep only the normals of their neighbours round an edge. Shaded with those,
+// a face is all speckle. Where a normal lies nearly in the face itself, the face's own direction is used.
+export const TRUE=(n,at,least='.15')=>`{vec3 own=cross(dFdx(${at}),dFdy(${at}));float size0=length(own);if(size0>0.){own/=size0;if(abs(dot(${n},own))<${least})${n}=own;}}`
 const loaded=new Map()
 // Reads a pack: {cells:[{f: family, o: corner, k: steps in a metre, s: ball, l: versions}], ...}
 export function loadRoom(file){
@@ -72,13 +75,14 @@ export function surfaced(material=new T.MeshStandardMaterial({roughness:1})){
    s.fragmentShader='varying vec4 vPaint;varying vec3 vPlace,vWay;varying float vMade;uniform mediump sampler2DArray tintTiles,dataTiles;vec3 madeOf;\n'+s.fragmentShader
    .replace('#include <color_fragment>',`#include <color_fragment>
    float layer=clamp(floor(vMade+.004),0.,31.),size=max(vPaint.a*vPaint.a*63.5,.05);
-   vec3 way=normalize(vWay),wide=pow(abs(way),vec3(5.));wide/=wide.x+wide.y+wide.z;wide=max(wide-.03,0.);wide/=wide.x+wide.y+wide.z;
+   vec3 way=normalize(vWay);${TRUE('way','vPlace')}vec3 wide=pow(abs(way),vec3(5.));wide/=wide.x+wide.y+wide.z;wide=max(wide-.03,0.);wide/=wide.x+wide.y+wide.z;
    vec3 spot=vPlace/size;
    vec3 tone=texture(tintTiles,vec3(spot.zy,layer)).rgb*wide.x+texture(tintTiles,vec3(spot.xz,layer)).rgb*wide.y+texture(tintTiles,vec3(spot.xy,layer)).rgb*wide.z;
    madeOf=texture(dataTiles,vec3(spot.zy,layer)).rgb*wide.x+texture(dataTiles,vec3(spot.xz,layer)).rgb*wide.y+texture(dataTiles,vec3(spot.xy,layer)).rgb*wide.z;
    diffuseColor.rgb=min(tone*2.*vPaint.rgb,1.);`)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(madeOf.g*(vMade-layer)/.49,.12,1.);')
    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+   ${TRUE('normal','vViewPosition')}
    #if defined(STANDARD)&&defined(ROOM_RELIEF)
    {float relief[32]=float[32](${RELIEF.map(v=>v.toFixed(4)).join()});float near=1.-smoothstep(16.,34.,-vViewPosition.z*-1.);
     if(near>0.){vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);float h=madeOf.r*relief[int(layer)]*size*near,hx=dFdx(h),hy=dFdy(h);vec3 r1=cross(py,normal),r2=cross(normal,px);float det=dot(px,r1)*faceDirection;

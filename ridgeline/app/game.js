@@ -66,6 +66,7 @@ import {createTimes,drawBoard} from './times.js'
 import {createDriver} from './driver.js'
 import {createChallenge} from './challenge.js'
 import {createPins,createDrivers} from './pins.js'
+import {createMoments,moments} from './moments.js'
 import {createPhoto} from './photo.js'
 import {createTalk,hornOf,tintOf,EARSHOT} from './talk.js'
 import {createRacing} from './racing.js'
@@ -968,6 +969,23 @@ onpointermove=e=>{
 onpointerup=onpointercancel=e=>{if(e.pointerId===looking)drag=null}
 let names={}
 const nameOf=uid=>names[uid]??'Driver '+uid
+// What friends do together, by itself.
+const together=createMoments({tell:text=>rescue.notify(text),name:nameOf}),company=new Map()
+function bodyOf(kept,model,p,q,v,yaw,lengths,placed,fly){
+ const {droop,halfWidth,track,rearTrack=0,width}=model,pace=v.length(),up=(kept.up??=new V()).set(0,1,0).applyQuaternion(q)
+ return Object.assign(kept,{p:kept.p?.copy?kept.p.copy(p):new V().copy(p),v,placed,fly:!!fly,wide:halfWidth??(max(track,rearTrack)+width)/2,
+   air:!!fly||lengths.every(l=>l>droop-.02),slip:pace>.5?Math.asin(max(-1,min(1,(v.x*cos(yaw)-v.z*sin(yaw))/pace))):0,up})
+}
+const ownBody={}
+function meet(dt){
+ for(const uid of company.keys())if(!others.has(uid))company.delete(uid)
+ for(const [uid,o] of others){
+   if(games.bot(uid)){company.delete(uid);continue}
+   const kept=company.get(uid)??{};company.set(uid,kept)
+   if(o.proxy&&!trying.includes(uid))bodyOf(kept,o.model,o.proxy.p,o.proxy.q,o.proxy.v,o.proxy.yaw,o.body.slice(7,11),o.proxy.epoch,o.fly);else kept.up=null
+ }
+ together.update(chatty()&&!games.playing&&!photo.on?bodyOf(ownBody,sim.model,sim.p,sim.q,sim.v,sim.yaw,sim.wheels.map(w=>w.length),epoch,car.fly):null,company,dt)
+}
 let socket,id,others=new Map(),states=[],sequence=0,joining=true
 setInterval(()=>{
  if(socket?.readyState===1&&revision>=0&&!document.hidden&&!socket.bufferedAmount)
@@ -1197,11 +1215,18 @@ $('hjoin').onclick=()=>account.join()
 $('hsignin').onclick=()=>account.show('signin')
 $('hme').onclick=()=>account.show('manage')
 // open: whether everybody finds this lobby. null for the open session, which always is.
+// evening: the light on this course, the same for everybody in the room.
+let evening=false
+const likesEvening=()=>{try{return localStorage.getItem('rc.light')==='evening'}catch{return false}}
+function askLight(on){
+ if(socket?.readyState===1)socket.send(JSON.stringify({revision,evening:on}))
+}
 let lobbyCode=null,open=null,besideHost=false,crashNews=sentinel.crashed
 function roomUpdate(msg){
  host=msg.host;names=msg.names??{};talk.keep(new Set(Object.keys(names).map(Number)));lobbyCode=msg.code??null;open=msg.listed??null
  if(open!==null&&lobbyCode&&!guest)try{localStorage.setItem('lastLobby',lobbyCode)}catch{}
  const firstJoin=revision===-1
+ evening=!!msg.evening
  const changed=course!==msg.course
  if(revision!==msg.revision){debris?.reset();later.clear()}
  revision=msg.revision
@@ -1209,6 +1234,9 @@ function roomUpdate(msg){
    switchCourse(msg.course)
  }
  if(msg.mode==='race'&&!race){race=true;flightUI()}
+ stages[course]?.dusk?.set(evening,changed||firstJoin||home.active)
+ // A room starts in the light its host drove in last.
+ if(firstJoin&&host===id&&!guest&&!race&&msg.mode!=='race'&&Object.keys(names).length===1&&likesEvening()!==evening)setTimeout(askLight,300,likesEvening())
  if(race){
    // Race control puts everyone on the grid.
    if(changed||firstJoin){trials.roam(course,scene,terrainHeight,true);joining=true;orbit=0;keys={}}
@@ -1780,6 +1808,16 @@ function onlinePane(pane){
    people.append(row)
  }
  list.append(people)
+ if(race)return
+ const kept=section(here,'Moments with friends, '+together.found.length+' of '+moments.length,[],''),deeds=document.createElement('ul')
+ deeds.id='moments'
+ for(const {id:what,name,how} of moments){
+   const row=document.createElement('li'),title=document.createElement('b'),note=document.createElement('span')
+   title.textContent=name;note.textContent=how
+   if(together.found.includes(what)){row.className='done';row.insertAdjacentHTML('beforeend','<svg class="ic" role="img" aria-label="Done"><use href="#i-check"/></svg>')}
+   row.prepend(title,note);deeds.append(row)
+ }
+ kept.append(deeds)
 }
 function fillBoards(){
  const open=[]
@@ -1886,6 +1924,14 @@ function show(tab){
    drivePane(panes.drive);vehiclePane(panes.vehicle);onlinePane(panes.online);settingsPane(panes.settings)
    courseMenu()
    $('sky').replaceChildren()
+   if(stages[course]?.dusk&&!race){
+     const b=choice('Light',evening?'Evening':'Day',()=>{
+       if(host!==id)return window.notice('The host of this room chooses the light')
+       askLight(!evening);try{localStorage.setItem('rc.light',evening?'day':'evening')}catch{}
+       setChoice(b,evening?'Day':'Evening')
+     },{id:'light',detail:host===id?'The same for everybody in the room':'The host of this room chooses it'})
+     section($('sky'),'Light',[b],'rows')
+   }
    if(!course)weather.menu(section($('sky'),'Weather',[],'rows'))
    if(course&&course!==3&&host===id)section($('sky'),'Loose objects',[choice('Put everything back',null,act(()=>rescue.reset()),{id:'resetProps',detail:'Moves the cans, cones and toys back to where they started'})],'rows')
  }
@@ -2703,7 +2749,7 @@ function frame(now){
    car.p.visible=racing.drives&&!(racing.phantom&&floor(now/110)%2)
    rigs.get(selection).root.visible=car.p.visible
    if(!arrival)racing.update(uid=>uid===id?sim.p:others.get(uid)?.proxy?.p)
- }else{remember();overturned(dt)}
+ }else{remember();overturned(dt);if(!run&&!home.active)meet(dt)}
  // From here to restore() every body is where it is at the time of this frame.
  {
    const part=max(0,min(1,accumulator/STEP))

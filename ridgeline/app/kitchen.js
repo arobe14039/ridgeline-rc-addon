@@ -22,6 +22,7 @@ import {flour} from './flour.js'
 import {toast} from './toaster.js'
 import {pendants} from './kitchenroom.js'
 import {kitchenPack} from './kitchenpack.js'
+import {createDusk} from './dusk.js'
 import {setTable,glazed,morsels,dinnerLamps} from './pizzascape.js'
 import {table} from './pizzeria.js'
 import {mote} from './weather.js'
@@ -50,7 +51,8 @@ export function buildKitchen(){
  sun.shadow.mapSize.set(3072,3072)
  Object.assign(sun.shadow.camera,{left:-28,right:28,bottom:-27,top:27,near:.5,far:85})
  sun.shadow.bias=-.00013;sun.shadow.normalBias=.023;sun.shadow.radius=2
- scene.add(sun,sun.target,new T.HemisphereLight(0x99a2ee,0xc08a55,.85))
+ const sky=new T.HemisphereLight(0x99a2ee,0xc08a55,.85)
+ scene.add(sun,sun.target,sky)
  windows(scene,{width:300,depth:tableDepth+66,height:19,z:tableCenter,wall:11})
  const bounce=new T.DirectionalLight(0xa9b4ff,.4)
  bounce.position.set(9,7,9);scene.add(bounce)
@@ -372,12 +374,13 @@ export function buildKitchen(){
      pos.needsUpdate=true
    }
  }
- return {scene,height,solid,loose,props,train:life.train,movers:life.movers,bridge,deflect,stir(dt,rigs,scale){powder(dt,rigs,scale,solid);return {pops:burst(dt,rigs),crunch:oats(dt,rigs)}},update(dt,x=0,z=0,y=0){
+ const dusk=room.rooms&&createDusk(scene,{sun,sky,bounce,rooms:room.rooms})
+ return {scene,dusk,height,solid,loose,props,train:life.train,movers:life.movers,bridge,deflect,stir(dt,rigs,scale){powder(dt,rigs,scale,solid);return {pops:burst(dt,rigs),crunch:oats(dt,rigs)}},update(dt,x=0,z=0,y=0){
    // Keep shadow resolution local even at the far corners, and up and down the mega ramp, which begins beside
    // the counter. On the counter and the table it stays at their height.
    const out=RAMP?max(counter.x0-x,x-table.x1,counter.z0-z,z-counter.z1,0):0
    follow(sun,x,z,-19,22,-20,y*min(1,out/10));dipper?.update(dt,x,z,y)
-   time+=dt;trialScene.update();settle(solid);larder.settle(solid);life.update(dt,x,z);cook(airClock());turn(airClock());pop(airClock());dinner(airClock());room(time,x,y,z)
+   time+=dt;dusk?.update(dt);trialScene.update();settle(solid);larder.settle(solid);life.update(dt,x,z);cook(airClock());turn(airClock());pop(airClock());dinner(airClock());room(time,x,y,z)
    flecks.position.set(.55*sin(time*.43),.28*sin(time*.65),.24*cos(time*.61))
  }}
 }
