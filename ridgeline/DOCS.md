@@ -238,6 +238,21 @@ In free roam, outside trials:
 
 **Come here!** marks the place you look at for 20 seconds. **Online** in the game menu lists the drivers: **Go there** puts you down beside one, **Mute** hides what one says, and the host can **Remove** one from the lobby. Planes cannot use **Go there**, because they always start on a runway. The horns are CC0 recordings, listed in the [source list](../tools/horn-recordings.json).
 
+### Photo mode
+
+In free roam, outside trials and with one player on the screen, open **Photo mode** in the game menu or press P. Alone, the game stands still. With others it goes on.
+
+| | Keyboard and mouse | Controller | Touch |
+| --- | --- | --- | --- |
+| Turn | Arrow keys, or drag | Right stick | One finger |
+| Move | W A S D, or drag with the right button | Left stick | Two fingers |
+| Distance | Wheel | LT / RT | Pinch |
+| Zoom | Q / E | LB / RB | |
+| Look, blur | [ ], - + | D-pad | Buttons |
+| Take photo | Space | A | Round button |
+| Hide the bar | H | X | |
+| Back | Esc | B | Arrow |
+
 Use **Fullscreen** on the home screen or under Settings in the game menu to fill the screen. Press it again to leave fullscreen, or use Escape on desktop. Some mobile browsers and embedded game windows do not support fullscreen; open the game in its own browser tab if the browser blocks it.
 
 Use **Text size** under Settings to make every menu Large or Largest. The setting is kept on each device. Menus also grow with the screen, and more on a TV.
