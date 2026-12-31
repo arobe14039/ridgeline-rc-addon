@@ -51,7 +51,7 @@ test('the server passes greetings on, holds the pace and lets only the host remo
   const a=await join('a','&party=x'),b=await join('b'),c=await join('c','&party=x')
   for(let i=0;i<9;i++)a.send({say:0})
   a.send({say:2,revision:7})
-  await wait(150)
+  for(let i=0;i<60&&(b.said.length<5||!c.said.length);i++)await wait(50)
   assert.equal(b.said.length,5)
   assert.deepEqual(b.said[0],{said:[a.id,0]})
   assert.equal(c.said[0].near,true)

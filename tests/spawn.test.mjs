@@ -11,8 +11,8 @@ import {summit} from '../ridgeline/app/models.js'
 const {hypot,abs}=Math
 const toys=[[],items,playItems,[],[]]
 
-test('eight drivers fit side by side at the start',()=>{
- const spots=Array.from({length:8},(_,i)=>place(i))
+test('sixteen drivers fit side by side at the start',()=>{
+ const spots=Array.from({length:16},(_,i)=>place(i))
  for(const [i,a] of spots.entries())for(const b of spots.slice(i+1))assert.ok(abs(a.x-b.x)>=LANE-.01||abs(a.z-b.z)>=3.9)
 })
 

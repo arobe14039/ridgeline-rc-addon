@@ -9,17 +9,17 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
 const timer=setInterval(()=>{
  seq=(seq+1)%10000
  drivers.forEach((ws,i)=>{
-   const t=seq/90+i*Math.PI/4,a=Array(53).fill(0)
+   const t=seq/90+i*Math.PI/8,a=Array(53).fill(0)
    const f=n=>+n.toFixed(5)
    a.splice(0,11,f(12*Math.cos(t)),f(12*Math.sin(t)),f(-t-Math.PI),4,f(-4*Math.sin(t)),f(4*Math.cos(t)),1,0,f(Math.cos(t/2)),0,f(-Math.sin(t/2)))
-   a[46]=seq
+   a[17]=1;a[46]=0;a[52]=seq
    const packet=JSON.stringify({revision:0,state:a})
    if(ws.readyState===1){tx+=packet.length;ws.send(packet)}
  })
 },33)
 ;(async()=>{
  try{
- for(const count of [2,4,8]){
+ for(const count of (process.env.COUNTS||'8,16').split(',').map(Number)){
    while(drivers.length<count){
      const ws=new WS(url)
      await once(ws,'open')
@@ -29,7 +29,7 @@ const timer=setInterval(()=>{
    await wait(5500)
    rx=tx=0
    const start=performance.now()
-   await wait(11000)
+   await wait(6000)
    const ms=performance.now()-start
    console.log({count,upKBs:tx/ms,downKBs:rx/ms})
    assert.ok(tx&&rx&&drivers.every(ws=>ws.readyState===1))

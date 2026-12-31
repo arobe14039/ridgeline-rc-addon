@@ -5,7 +5,7 @@
 import {runways,threshold} from './rings.js'
 const {abs,hypot}=Math
 export const LANE=2.65
-// The eight places of a room: seven side by side, one behind them.
+// The places of a room: seven side by side, up to three rows.
 export const place=slot=>({x:[0,1,-1,2,-2,3,-3][slot%7]*LANE,z:Math.floor(slot/7)%3*3.9,a:0})
 const strips=runways.map(list=>list.map(strip=>threshold(strip)))
 // Does something `r` wide each side of x, z reach into it?

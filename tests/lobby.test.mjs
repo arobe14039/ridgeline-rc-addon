@@ -6,7 +6,7 @@ import {createRequire} from 'node:module'
 import {fileURLToPath} from 'node:url'
 import {parseCode,filterLobbies,readLobbies,typedCode,isRaceCode} from '../ridgeline/app/home.js'
 const require=createRequire(import.meta.url)
-const {cleanName,createRoom,listLobbies,newCode,codeOf,findRoom}=require('../ridgeline/app/lobby.cjs')
+const {cleanName,createRoom,listLobbies,newCode,codeOf,findRoom,quickPlay,setListed}=require('../ridgeline/app/lobby.cjs')
 const WebSocket=require('../ridgeline/app/node_modules/ws')
 const app=fileURLToPath(new URL('../ridgeline/app/',import.meta.url))
 const room=(key,query='')=>createRoom(key,new URLSearchParams(query))
@@ -137,7 +137,29 @@ test('a code finds any lobby that someone is in, and says when it is full',()=>{
  for(const key of ['old-link','public'])assert.deepEqual(findRoom(rooms,rooms.get(key).code),{found:true,full:false,room:key})
  assert.equal(codeOf(new Map(),'public'),rooms.get('public').code,'the open session keeps its code')
  for(const code of ['BCDF','ZZZZ','public','old-link',null])assert.deepEqual(findRoom(rooms,code),{found:false})
- while(rooms.get('KTRW').drivers.size<8)seat(rooms.get('KTRW'))
+ while(rooms.get('KTRW').drivers.size<8){seat(rooms.get('KTRW'));seat(rooms.get('RMGG'))}
+ assert.equal(findRoom(rooms,'RMGG').full,false,'free roam takes sixteen')
+ while(rooms.get('RMGG').drivers.size<16)seat(rooms.get('RMGG'))
+ assert.equal(findRoom(rooms,'RMGG').full,true)
  assert.deepEqual(findRoom(rooms,'KTRW'),{found:true,full:true,room:'KTRW',mode:'race'})
  assert.ok(!listLobbies(rooms).some(l=>l.room==='KTRW'),'a race with a code is private')
+})
+
+test('quick play picks the fullest public lobby with room',()=>{
+ const fill=(key,n,query='listed=1')=>{const r=room(key,query);while(r.drivers.size<n)seat(r);return [key,r]}
+ assert.deepEqual(quickPlay(new Map()),{room:'public'})
+ const rooms=new Map([fill('AAAB',3),fill('AAAC',15),fill('AAAD',16),fill('AAAF',9,''),fill('AAAG',7,'listed=1&mode=race')])
+ assert.deepEqual(quickPlay(rooms),{room:'AAAC'})
+ assert.deepEqual(quickPlay(rooms,{count:2}),{room:'AAAB'})
+ rooms.get('AAAC').removed=new Set(['me'])
+ assert.deepEqual(quickPlay(rooms,{seat:'me'}),{room:'AAAB'},'not where the host sent it away')
+ const full=new Map([fill('public',16)]),made=quickPlay(full)
+ assert.ok(made.create&&made.listed&&/^[A-Z]{4}$/.test(made.room))
+})
+test('the host opens and closes a lobby, but not the open session or a race',()=>{
+ const r=seat(room('KTRW'))
+ assert.equal(setListed('KTRW',r,true,'Waffle'),true);assert.equal(r.name,'Waffle’s lobby')
+ assert.equal(listLobbies(new Map([['KTRW',r]])).length,2)
+ assert.equal(setListed('KTRW',r,true,'Waffle'),false);assert.equal(setListed('KTRW',r,false,'x'),true)
+ assert.equal(setListed('public',seat(room('public')),false,'x'),false);assert.equal(setListed('RACE',room('RACE','mode=race'),true,'x'),false)
 })

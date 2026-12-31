@@ -1161,9 +1161,11 @@ $('homeShop').onclick=()=>account.show('shop')
 $('hjoin').onclick=()=>account.join()
 $('hsignin').onclick=()=>account.show('signin')
 $('hme').onclick=()=>account.show('manage')
-let lobbyCode=null,crashNews=sentinel.crashed
+// open: whether everybody finds this lobby. null for the open session, which always is.
+let lobbyCode=null,open=null,besideHost=false,crashNews=sentinel.crashed
 function roomUpdate(msg){
- host=msg.host;names=msg.names??{};talk.keep(new Set(Object.keys(names).map(Number)));lobbyCode=msg.code??null
+ host=msg.host;names=msg.names??{};talk.keep(new Set(Object.keys(names).map(Number)));lobbyCode=msg.code??null;open=msg.listed??null
+ if(open!==null&&lobbyCode&&!guest)try{localStorage.setItem('lastLobby',lobbyCode)}catch{}
  const firstJoin=revision===-1
  const changed=course!==msg.course
  if(revision!==msg.revision){debris?.reset();later.clear()}
@@ -1176,6 +1178,8 @@ function roomUpdate(msg){
    // Race control puts everyone on the grid.
    if(changed||firstJoin){trials.roam(course,scene,terrainHeight,true);joining=true;orbit=0;keys={}}
  }else if(changed||firstJoin){
+   // Whoever comes later starts beside the host, if that is far from the start.
+   besideHost=firstJoin&&host!==id
    openCourse()
    safe=[camp]
    joining=true
@@ -1193,7 +1197,7 @@ seat??=roomCode()
 try{sessionStorage.setItem(storage+'seat',seat)}catch{}
 function receive(msg){
  if(typeof msg==='number'){id=msg;return}
- if(Number.isFinite(msg.pong)){const rtt=performance.now()-msg.pong;stats.pong(rtt);networkLead=Math.min(.25,quickest.hear(rtt)/1000);return}
+ if(Number.isFinite(msg.pong)){const rtt=performance.now()-msg.pong;stats.pong(rtt);slow=rtt>180?min(6,slow+1):max(0,slow-1);networkLead=Math.min(.25,quickest.hear(rtt)/1000);return}
  if(msg.account){account.reload();return}
  if(msg.times){if(!run)times.load();return}
  if(msg.fits){reader.learn(msg.fits);return}
@@ -1208,7 +1212,7 @@ function receive(msg){
  if(!Array.isArray(msg)){msg.course===course?roomUpdate(msg):travel(msg);return}
  states=msg
  // Computer drivers in a race have no name in the room.
- $('players').textContent=max(1,msg.filter(([uid])=>!race||names[uid]).length)+' ONLINE';$('dot').style.background='#99f7ab'
+ $('players').textContent=max(1,msg.filter(([uid])=>!race||names[uid]).length)+(slow>3?' · SLOW':' ONLINE');$('dot').style.background=slow>3?'#ffc24a':'#99f7ab'
  for(let [uid,X,Z,A,S,N,F,...body] of msg){
  if(uid===id)continue
  const base=fleet[body[11]]||fleet[START]
@@ -1242,6 +1246,12 @@ function receive(msg){
    joining=false
    if(crashNews){crashNews=false;rescue.notify('The game closed unexpectedly. Graphics are on '+quality.name+' now.')}
    if(race)return
+   const lead=besideHost&&others.get(host)
+   besideHost=false
+   if(lead?.proxy&&!lead.fly&&!winged()&&selection!==HELI&&!run&&!trying.includes(host)&&hypot(lead.X-x,lead.Z-z)>50){
+     const spot=beside(lead.proxy.p)
+     if(spot){teleport(spot);safe=[camp,spot];return}
+   }
    // The own place, or else the first free one from the middle of the start.
    let spot=freeSpot({x,z,a})
    if(abs(spot.x-x)+abs(spot.z-z)>.01)spot=freeSpot(camp)
@@ -1258,7 +1268,7 @@ const page=roomCode()
 const party=guest?parent.roomParty:window.roomParty=page
 // A split view that closes has left on purpose, so nobody waits for it.
 if(guest)addEventListener('pagehide',()=>socket?.close(4001))
-let heard=0,quiet=0,tries=0
+let heard=0,quiet=0,tries=0,slow=0
 function connect(){
  if(revision>=0)query=query.replace(/&on=\d/g,'')+lastCourse()
  // Only for this visit: it does not belong in a link for others.
@@ -1284,7 +1294,7 @@ function lost(e){
  }
  if(e.code===4008){
    if(guest){
-     parent.notice?.('No room for player '+seatNumber+': all eight places are taken.')
+     parent.notice?.('No room for player '+seatNumber+': every place is taken.')
      seats.leave(seatNumber)
    }else{
      $('players').textContent='ROOM FULL'
@@ -1292,7 +1302,7 @@ function lost(e){
      show('online')
      const full=document.createElement('p')
      full.id='info'
-     full.textContent='All eight seats are taken. Leave to the home screen to choose a lobby, or start a private room.'
+     full.textContent='Every seat is taken. Leave to the home screen to choose a lobby, or start a private room.'
      menu.panes.online.prepend(full)
    }
    return
@@ -1321,7 +1331,7 @@ const routes=[
  {...events.find(e=>e.id===4).start,line:scrambleLine}
 ]
 try{if(sessionStorage.getItem('removed')){sessionStorage.removeItem('removed');setTimeout(()=>window.notice('The host sent you out of that lobby.'),1500)}}catch{}
-const home=createHome({ready:next=>driver.ready(next),enter(lobby){
+const home=createHome({seat,ready:next=>driver.ready(next),enter(lobby){
  sound.leaveHome()
  const q=new URLSearchParams({room:lobby.room})
  // Kept in the link, so a race room is one again after everyone has left.
@@ -1672,6 +1682,16 @@ function onlinePane(pane){
  if(seats.active)room.push(button(guest?'Leave split screen':'End split screen',act(()=>seats.leave(guest?seatNumber:undefined)),{icon:'split'}))
  if(!guest)room.push(button('Leave to home screen',leaveRoom,{icon:'home'}))
  const rows=section(here,'Room',room)
+ // Everybody sees who can come in, the host decides.
+ if(open!==null&&!race){
+   const who=choice('Who can join',open?'Everyone':'Code only',()=>{
+     if(host!==id||socket?.readyState!==1)return
+     open=!open;setChoice(who,open?'Everyone':'Code only')
+     socket.send(JSON.stringify({revision,listed:open}))
+   },{id:'whoJoins',detail:host===id?'Everyone also means Quick play and the lobby list':'The host decides'})
+   who.disabled=host!==id
+   rows.after(who);who.style.marginTop='.625rem'
+ }
  if(shortCode()){
    const code=document.createElement('div'),letters=document.createElement('b')
    letters.textContent=shortCode()
@@ -2157,7 +2177,7 @@ function axis(value,dead=.13){
  return Math.sign(value)*max(0,(abs(value)-dead)/(1-dead))
 }
 const roomOpen=()=>revision>=0&&!arrival&&!home.active
-const seats=localPlayers(resize,{space:()=>Object.keys(names).length<8,canJoin:()=>roomOpen()&&!garage.openNow&&!panel.open&&!atlas.open&&!$('performancePanel').open&&!driver.open&&!account.open,open:roomOpen,
+const seats=localPlayers(resize,{space:()=>Object.keys(names).length<(race?8:16),canJoin:()=>roomOpen()&&!garage.openNow&&!panel.open&&!atlas.open&&!$('performancePanel').open&&!driver.open&&!account.open,open:roomOpen,
  key,release:()=>{keys={}},flying:()=>selection===2||challenge.visible||trials.offer||race&&!racing.staged,racing:()=>race})
 // The build screen of races and the garage.
 function buildPad(pad,hit,dx,dy,dt){
