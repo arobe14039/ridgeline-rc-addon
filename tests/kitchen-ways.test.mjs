@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import './room.mjs'
 import {surface,paperHeight,offKitchen} from '../ridgeline/app/tabletop.js'
 import {roomBlocks,hidden} from '../ridgeline/app/roomsolid.js'
+import {holdOnRamp} from '../ridgeline/app/megaramp.js'
 import {roomTrials} from '../ridgeline/app/roomtrials.js'
 import {debris,onExpress} from '../ridgeline/app/props.js'
 const ground=surface(paperHeight),{abs}=Math
@@ -21,3 +22,8 @@ test('the mouse hole is open, counts as map and has a floor',()=>{
 })
 test('who drives on the floor above the tunnel stays there',()=>{for(const [x,z] of [[30,54],[-55,-17]])assert.ok(ground(x,z,-27.4)>-28.6)})
 test('nothing lies in the lane of Crumbtown Express',()=>assert.ok(!debris[1].some(o=>onExpress(o.x,o.z))))
+test('nothing invisible closes the two ends of the mouse hole, and nobody is put back there',()=>{
+ for(const [x0,x1,z] of [[-120,-150,-165],[236,250,94]])for(let x=x0;x1<x0?x>x1:x<x1;x+=x1<x0?-.25:.25){
+  const rig={p:{x,y:-27.3,z},v:{x:0,z:0},q:{x:0,y:0,z:0,w:1},yaw:0};assert.equal(holdOnRamp(rig,{w:1,front:1.6,rear:1.6,low:-.6,high:.9}),0);assert.equal(rig.p.x,x)
+  assert.ok(!offKitchen(x,z,-27.3,.55),[x,z]+' counts as lost')}
+})

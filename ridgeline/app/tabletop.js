@@ -34,7 +34,7 @@ export const offTable=(x,z,pad=0)=>(Math.abs(x)>tableWidth/2-pad||Math.abs(z-tab
 // The same with the mega ramp and the worktops round the room, for a vehicle at height y: only a real fall counts.
 // `pad` over 1 asks for a good place to come back to.
 // Since the whole room is solid ground, a vehicle is only lost outside of its walls or under its floor.
-export const offKitchen=(x,z,y,pad=0)=>roomIsOpen()?(!(x>ROOM.x0+pad&&x<ROOM.x1-pad&&z>ROOM.z0+pad&&z<ROOM.z1-pad)||y<ROOM.floor-2)&&!hidden(x,z,y):offTable(x,z,pad)&&!(RAMP&&pad<=1&&y>-4)&&!onRamp(x,z,y,pad>1)
+export const offKitchen=(x,z,y,pad=0)=>roomIsOpen()?(!(x>ROOM.x0+pad&&x<ROOM.x1-pad&&z>ROOM.z0+pad&&z<ROOM.z1-pad)||y<ROOM.floor-2)&&!hidden(x,z,y)&&!hidden(x+(x<50?-1:1)*(pad+.3),z,y):offTable(x,z,pad)&&!(RAMP&&pad<=1&&y>-4)&&!onRamp(x,z,y,pad>1)
 const {min,max,abs,sin,cos,hypot,PI}=Math
 export function tableRegion(x,z,y=0){
  if(y<-20)return roomPlaces.slice(5).find(p=>hypot(p[1]-x,p[2]-z)<26)??roomPlaces[6]

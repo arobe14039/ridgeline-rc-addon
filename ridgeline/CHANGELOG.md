@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.277.1
+
+- The mouse hole is open at both ends now. An invisible wall stopped you in 1.277.0.
+
 ## 1.277.0
 
 **Crumbtown Express, a campsite and something behind a hole in the wall**
