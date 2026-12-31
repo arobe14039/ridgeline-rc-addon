@@ -77,7 +77,7 @@ export function split(mesh,cell,least=3000){
 export function splitLarge(scene,cell=24,least=9000){
  const large=[]
  scene.traverse(o=>{
-   if(!o.isMesh||o.isInstancedMesh||o.isBatchedMesh||o.isSkinnedMesh||!o.geometry.attributes.position||!o.frustumCulled)return
+   if(!o.isMesh||o.isInstancedMesh||o.isBatchedMesh||o.isSkinnedMesh||o.userData.whole||!o.geometry.attributes.position||!o.frustumCulled)return
    const g=o.geometry
    if((g.index?.count??g.attributes.position.count)/3<least)return
    g.boundingSphere??(g.computeBoundingSphere(),0)

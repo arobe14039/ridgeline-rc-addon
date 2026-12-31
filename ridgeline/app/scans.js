@@ -5,6 +5,7 @@ import {foldAway} from './debris.js'
 import * as T from 'three'
 import {picture as paint,isPacked} from './pictures.js'
 import {SOFT} from './surface.js'
+import {loadRoom} from './roompack.js'
 import {pots,gardenNames,gardenShape,gardenMaterial} from './gardenkit.js'
 const loaded=new Map(),models=new Map()
 // Two files can use one name for different things, such as the Backyard's crate
@@ -103,7 +104,7 @@ export function parts(name){
 export function whenScanned(fill,name='scans.bin'){loaded.has(name)?(file(loaded.get(name)),fill()):load(name).then(fill).catch(e=>console.error('Scans unavailable',e))}
 // Unpacks the shapes a course needs before it is built, so that they are part
 // of its scenery from the start: simple shading on Low, split where large.
-export const scansFor=course=>Promise.allSettled((globalThis.boot.parcels?.[course]??[]).map(load))
+export const scansFor=course=>Promise.allSettled((globalThis.boot.parcels?.[course]??[]).map(name=>name.startsWith('kitchen-room')?loadRoom(name):load(name)))
 // Highest point of a scan once it stands at a place, for what sits on top.
 export function peak(name,{x,y,z,s,a=0,rx=0,rz=0}){
  const m=new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,a,rz,'YXZ')),new T.Vector3(s,s,s)),v=new T.Vector3(),best=new T.Vector3(0,-1e9,0)

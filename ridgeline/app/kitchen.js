@@ -20,7 +20,8 @@ import {bubbleWrap} from './bubblewrap.js'
 import {cereal} from './cereal.js'
 import {flour} from './flour.js'
 import {toast} from './toaster.js'
-import {kitchenRoom,pendants} from './kitchenroom.js'
+import {pendants} from './kitchenroom.js'
+import {kitchenPack} from './kitchenpack.js'
 import {setTable,glazed,morsels,dinnerLamps} from './pizzascape.js'
 import {table} from './pizzeria.js'
 import {mote} from './weather.js'
@@ -359,7 +360,7 @@ export function buildKitchen(){
  scene.add(flecks)
  // After the batches, in one group of its own: tools/build-kitchen-solids.mjs passes it by.
  const dipper=RAMP?drawMegaRamp({scene,wood,paint,worktop:oak,tabletop:scene.userData.tabletop}):null
- const room=kitchenRoom(scene,counter,{east:table.x1,lamps:dinnerLamps,run:RAMP?cardRun:null})
+ const room=kitchenPack(scene,{oak})
  let time=0
  let sag=0,tilt=0
  function deflect(x,z){return (sag+tilt*x)*span(z)+sag*.34*ramp(z)}
