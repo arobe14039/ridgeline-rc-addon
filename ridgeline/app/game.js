@@ -71,6 +71,7 @@ import {createChallenge} from './challenge.js'
 import {createPins,createDrivers} from './pins.js'
 import {createMoments,moments} from './moments.js'
 import {createPhoto} from './photo.js'
+import {createBlocked} from './blocked.js'
 import {createTalk,hornOf,tintOf,EARSHOT} from './talk.js'
 import {createRacing} from './racing.js'
 import {createBuilder} from './builder.js'
@@ -822,6 +823,25 @@ const photo=createPhoto({
  solid:(...at)=>hidden(...at),body:(X,Y,Z)=>bodyBox.containsPoint(lensSpot.set(X,Y,Z).sub(sim.p).applyQuaternion(turnBack)),
  capture(){const c=document.createElement('canvas'),from=gl.domElement;c.width=from.width;c.height=from.height;c.getContext('2d').drawImage(from,0,0);return c},
  blurry:()=>quality.post,opened:()=>{keys={};rumble.clear()},notice:text=>window.notice(text)})
+// The room's evening is lit by headlights too. The own beam as a real light needs new shaders for every
+// material, so they are made before it is switched on, not in the middle of the drive.
+let beamReady=null
+function headlights(dusk){
+ const {lamp}=dusk
+ if(!dusk.coming)lamp.visible=false
+ else if(!lamp.visible&&!beamReady){
+   if(joining||arrival)lamp.visible=true
+   else{
+     lamp.visible=true
+     const made=gl.compileAsync(scene,cam)
+     lamp.visible=false;beamReady=made
+     made.catch(()=>{}).then(()=>{lamp.visible=true;beamReady=null})
+   }
+ }
+ if(!dusk.value&&!lamp.visible&&!dusk.coming&&!headlights.on)return
+ headlights.on=dusk.value>0
+ dusk.lights(car.p.visible?{model:car.model??model(),p:car.p.position,q:car.p.quaternion,fly:!!car.fly}:null,[...others.values()].filter(o=>o.p.visible&&o.proxy).map(o=>({model:o.model,p:o.p.position,q:o.p.quaternion,fly:!!o.fly})))
+}
 function openPhoto(){
  if(!photoFree())return
  // The body without its antenna, in its own axes.
@@ -1224,6 +1244,9 @@ const likesEvening=()=>{try{return localStorage.getItem('rc.light')==='evening'}
 function askLight(on){
  if(socket?.readyState===1)socket.send(JSON.stringify({revision,evening:on}))
 }
+// Whom this browser blocked, and who of them is in this room.
+const blockList=createBlocked()
+let hushed=new Set()
 let lobbyCode=null,open=null,besideHost=false,crashNews=sentinel.crashed
 function roomUpdate(msg){
  host=msg.host;names=msg.names??{};talk.keep(new Set(Object.keys(names).map(Number)));lobbyCode=msg.code??null;open=msg.listed??null
@@ -1269,6 +1292,13 @@ function receive(msg){
  if(msg.fits){reader.learn(msg.fits);return}
  if(Array.isArray(msg))msg=reader.read(msg)
  if(msg.notice){rescue.notify(msg.notice);return}
+ if(msg.quiet){hushed=new Set(msg.quiet);redrawOnline();return}
+ if(msg.blocked){
+   const {name,told}=msg.blocked
+   blockList.add(msg.blocked)
+   rescue.notify(told?name+' is reported and blocked. Thank you.':told===false?name+' is blocked. The report could not be sent.':name+' is blocked')
+   return
+ }
  if(msg.said){if(chatty())talk.receive(msg.said,msg.near,uid=>others.get(uid)?.seen);return}
  if(arrival&&!arrival.here){hold(msg);return}
  if(msg.race){racing.receive(msg.race,id,networkLead,host===id);return}
@@ -1340,10 +1370,11 @@ function connect(){
  if(revision>=0)query=query.replace(/&on=\d/g,'')+lastCourse()
  // Only for this visit: it does not belong in a link for others.
  else if(params.has('on'))moved(location.pathname+location.search.replace(/&on=\d/g,''))
- socket=new WebSocket(location.origin.replace('http','ws')+'/play'+(query||'?')+'&seat='+seat+'&page='+page+'&party='+party+'&driver='+encodeURIComponent(driver.name))
+ socket=new WebSocket(location.origin.replace('http','ws')+'/play'+(query||'?')+'&seat='+seat+'&page='+page+'&party='+party+'&player='+driver.screen+'&driver='+encodeURIComponent(driver.name))
  socket.onopen=()=>{
    toldTrial=null
    tries=0
+   for(const part of blockList.parts())socket.send(JSON.stringify({blocks:part}))
    window.checkBuild?.()
    // Back after a lost connection.
    if(revision>=0&&!run)times.load()
@@ -1356,7 +1387,7 @@ function lost(e){
  rescue.clear();games.clear();chores.clear();tow.clear();clearPeers();quickest.reset();networkLead=0;host=null
  // The host sent this player away.
  if(e.code===4003){
-   if(!guest){try{sessionStorage.setItem('removed','1')}catch{}location.href=location.pathname}
+   if(!guest){try{sessionStorage.setItem('removed',e.reason||'Removed')}catch{}location.href=location.pathname}
    return
  }
  if(e.code===4008){
@@ -1397,8 +1428,8 @@ const routes=[
  ['Summit 01'],
  {...events.find(e=>e.id===4).start,line:scrambleLine}
 ]
-try{if(sessionStorage.getItem('removed')){sessionStorage.removeItem('removed');setTimeout(()=>window.notice('The host sent you out of that lobby.'),1500)}}catch{}
-const home=createHome({seat,ready:next=>driver.ready(next),enter(lobby){
+try{const why=sessionStorage.getItem('removed');if(why){sessionStorage.removeItem('removed');setTimeout(()=>window.notice(why==='Kept out'?'You cannot play in public lobbies for now. Private lobbies still work.':why==='Blocked'?'You cannot join that lobby.':'The host sent you out of that lobby.'),1500)}}catch{}
+const home=createHome({seat,headers:()=>blockList.headers(driver.screen),ready:next=>driver.ready(next),enter(lobby){
  sound.leaveHome()
  const q=new URLSearchParams({room:lobby.room})
  // Kept in the link, so a race room is one again after everyone has left.
@@ -1745,6 +1776,14 @@ function picture(src){
  shot.append(image)
  return shot
 }
+// Somebody was blocked or unblocked while the page is open. The controller stays on it.
+function redrawOnline(asked){
+ const pane=menu.panes.online
+ if(!panel.open||home.active||!pane.firstChild)return
+ const here=asked||pane.contains(document.activeElement),top=$('mbody').scrollTop
+ pane.replaceChildren();onlinePane(pane);$('mbody').scrollTop=top
+ if(here)(pane.querySelector('#drivers button')??pane.querySelector('button'))?.focus({preventScroll:true})
+}
 function onlinePane(pane){
  const [here,rest]=columns(pane),room=[assign(button('Copy room link',copyRoomLink,{icon:'link'}),'x')]
  if(!guest)room.push(button('New private room',newPrivateRoom,{icon:'lock'}))
@@ -1794,12 +1833,13 @@ function onlinePane(pane){
    who.textContent=uid===id?driver.name+' (you)':nameOf(uid)
    if(!race)who.style.setProperty('--accent',uid===id?'#ff9a36':tintOf(uid))
    row.append(who,where)
-   if(uid!==id&&!race){
+   if(uid!==id&&hushed.has(uid)){where.textContent='Blocked';people.append(row);continue}
+   if(uid!==id){
      const tools=document.createElement('div')
-     if(X!==undefined&&!winged()&&!trials.active)tools.append(button('Go there',act(()=>goTo(uid)),{icon:'route'}))
+     if(!race&&X!==undefined&&!winged()&&!trials.active)tools.append(button('Go there',act(()=>goTo(uid)),{icon:'route'}))
      const mute=button(talk.quiet(uid)?'Unmute':'Mute',()=>{talk.mute(uid);mute.lastChild.textContent=talk.quiet(uid)?'Unmute':'Mute'})
-     tools.append(mute)
-     if(host===id&&!guest){
+     if(!race)tools.append(mute)
+     if(!race&&host===id&&!guest){
        // Twice, so nobody is sent away by accident.
        const away=button('Remove',()=>{
          if(away.dataset.sure){socket?.send(JSON.stringify({revision,remove:uid}));row.remove();return}
@@ -1807,11 +1847,27 @@ function onlinePane(pane){
        })
        tools.append(away)
      }
+     if(!guest)tools.append(button('Block or report',()=>{
+       const all=[...tools.childNodes],text=document.createElement('p'),send=why=>()=>{socket?.send(JSON.stringify({block:uid,...why&&{why}}));tools.replaceChildren()}
+       text.textContent='You do not hear a blocked player any more and are kept out of each other’s lobbies. A report also goes to the maker of the game. Bad driving means spoiling it for others on purpose.'
+       tools.replaceChildren(text,button('Block',send()),button('Report rude name',send('name')),button('Report bad driving',send('driving')),button('Cancel',()=>{tools.replaceChildren(...all);all.at(-1).focus()}))
+       tools.querySelector('button').focus()
+     }))
      row.append(tools)
    }
    people.append(row)
  }
  list.append(people)
+ const away=guest?[]:blockList.list
+ if(away.length){
+   const names=section(here,away.length===1?'1 blocked player':away.length+' blocked players',[],''),rows=document.createElement('ul')
+   rows.id='blocked'
+   for(const {print,name} of away){
+     const row=document.createElement('li'),who=document.createElement('b');who.textContent=name
+     row.append(who,button('Unblock',()=>{blockList.remove(print);socket?.send(JSON.stringify({unblock:print}));redrawOnline(true)}));rows.append(row)
+   }
+   names.append(rows)
+ }
  if(race)return
  const kept=section(here,'Moments with friends, '+together.found.length+' of '+moments.length,[],''),deeds=document.createElement('ul')
  deeds.id='moments'
@@ -2920,6 +2976,7 @@ function frame(now){
  if(!course)trialScene.update()
  if(course){
    stages[course].update(dt,x,z,sim.p.y)
+   if(stages[course].dusk)headlights(stages[course].dusk)
    stages[course].signal?.(!race||racing.live)
    if(stages[course].stir){
      const rigs=car.fly?[]:[{rig:car,sim,own:true}]

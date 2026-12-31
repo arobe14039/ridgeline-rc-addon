@@ -7,7 +7,7 @@ const files=[
   'distance.js','pictures.js','vendor/basis_transcoder.js','vendor/basis_transcoder.wasm','vendor/BASIS-LICENSE.txt',
   'simmer.js','kitchenroom.js','kitchenpack.js','roompack.js','roomshade.js','meshopt.js','kitchen-room.bin','kitchen-room-fine.bin','kitchen-ways.bin','kitchen-ways-fine.bin','scan-way-signs-color.webp','scan-way-paper-color.webp','scan-way-mouseseventies-color.webp','scan-way-mousearcade-color.webp','scan-way-mousepaper-color.webp','scan-way-mouseart-color.webp','roomsolid.js','kitchen-solid.bin','room-tiles.webp','papercraft.js','toaster.js','shelftrain.js','bubblewrap.js','muck.js','flour.js','cereal.js','kitchensolids.js',
  'wings.js','rings.js','airplane.js','biplane.js','paperplane.js','airfield.js','render.js','quality.js','device.js','memory.js','cull.js','crowd.js','bundle.js','glide.js','sway.js','lighting.js','surface.js',
- 'network.js','talk.js','photo.js','dusk.js','moments.js','strikes.js','clock.js','wire.js','flight.js','hoist.js','lab.js','bay.js','physicslab.js','physicslabdata.js','physicslabscape.js','physicslabfloor.js','bayscape.js','camera.js','metrics.js','benchmark.js','showcase-cragjack.jpg','showcase-apex.jpg','showcase-skitter.jpg','split.js','height.js','covers.js','helicopter.js','shared.js','spawn.js','props.js','debris.js','loosesolids.js','rescue.js','trials.js','ghost.js','times.js','driver.js','touch.js','menu.js','units.js','challenge.js','pins.js','stages.js','trialkit.js','rocktrials.js','kitchentrials.js','playtrials.js','labtrials.js','yardtrials.js','stagekit.js','boulders.js','homemade.js','applause.js','stagescape.js','gates.js','checkpoints.js','rally.js','rallyscape.js','race.js','airrace.js','racing.js','raceparts.js','racekit.js','builder.js','arrival.js','items.js','kart.js','racefx.js','kickup.js','music.js','effects.js','itemmodels.js','raceitems.js','podium.js','skyitems.js','hazards.js', 'basin.js', 'basinsolids.js', 'basinkit.js', 'basinscape.js',
+ 'network.js','talk.js','photo.js','dusk.js','headlights.js','blocked.js','moments.js','strikes.js','clock.js','wire.js','flight.js','hoist.js','lab.js','bay.js','physicslab.js','physicslabdata.js','physicslabscape.js','physicslabfloor.js','bayscape.js','camera.js','metrics.js','benchmark.js','showcase-cragjack.jpg','showcase-apex.jpg','showcase-skitter.jpg','split.js','height.js','covers.js','helicopter.js','shared.js','spawn.js','props.js','debris.js','loosesolids.js','rescue.js','trials.js','ghost.js','times.js','driver.js','touch.js','menu.js','units.js','challenge.js','pins.js','stages.js','trialkit.js','rocktrials.js','kitchentrials.js','playtrials.js','labtrials.js','yardtrials.js','stagekit.js','boulders.js','homemade.js','applause.js','stagescape.js','gates.js','checkpoints.js','rally.js','rallyscape.js','race.js','airrace.js','racing.js','raceparts.js','racekit.js','builder.js','arrival.js','items.js','kart.js','racefx.js','kickup.js','music.js','effects.js','itemmodels.js','raceitems.js','podium.js','skyitems.js','hazards.js', 'basin.js', 'basinsolids.js', 'basinkit.js', 'basinscape.js',
  'pad.js',
  'roamrules.js','roamwords.js','roamgames.js','roamhud.js','roammodels.js','roamrivals.js','roamwork.js','roamjobs.js','roamsolid.js','roamtow.js','roam-models.bin','roam-kitchen.bin',
  'jolt.js','vendor/jolt-1.1.2.js','vendor/JOLT-LICENSE.txt',
@@ -147,6 +147,14 @@ function shownTimes(course){
  for(const [id,rows] of Object.entries(list.boards))list.boards[id]=rows.filter(row=>members.stateOf('vehicle:'+row.vehicle)!=='hidden')
  return list
 }
+const {printOf,isPrint,readBlocks,rude,createManners,MAX_BLOCKS}=require('./manners.cjs')
+const manners=createManners(members)
+// Who asks for a lobby: sent along by home.js, so nobody lands with somebody they blocked.
+const printFrom=player=>/^[a-f0-9]{32}$/.test(player??'')?printOf(player):null
+function asking(req){
+ const print=printFrom(req.headers['x-driver'])
+ return {print,blocks:new Set(readBlocks(String(req.headers['x-blocks']??'').split(','))),kept:manners.kept(print)}
+}
 const newTimes=()=>{for(const s of hub.clients)if(s.readyState===1)s.send('{"times":true}')}
 // Nothing that one visitor sends may stop the game for the others.
 const server=require('http').createServer((req,res)=>{
@@ -167,9 +175,9 @@ function answer(req,res){
    const initial=key?(rooms.get(key)??createRoom(key,params)).course:1
    return send(req,res,pages[initial],{'Content-Type':'text/html; charset=utf-8'})
  }
- if(path==='/lobbies.json')return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(listLobbies(rooms)))
+ if(path==='/lobbies.json')return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(listLobbies(rooms,asking(req))))
  if(path==='/room-code.json')return res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify({code:newCode(rooms)}))
- if(path==='/quick.json')return res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify(quickPlay(rooms,{seat:new URL(req.url,'http://local').searchParams.get('seat')?.slice(0,64)})))
+ if(path==='/quick.json')return res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify(quickPlay(rooms,{who:asking(req),seat:new URL(req.url,'http://local').searchParams.get('seat')?.slice(0,64)})))
  if(path==='/room.json')return res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify(findRoom(rooms,new URL(req.url,'http://local').searchParams.get('code'))))
  if(path==='/times.json')return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({...shownTimes(+new URL(req.url,'http://local').searchParams.get('course')),closed:accounts.boardClosed(req)}))
  // A guest cannot race under a member's name.
@@ -227,8 +235,28 @@ function callName(s,wanted){
  const old=s.name
  s.wanted=driverName(wanted)||'Driver '+s.id
  s.name=accounts.nameFor(s.member,s.wanted,s.id%1000)
+ // Strangers do not get to see a rude one. Friends in a private lobby call each other what they like.
+ if(s.room?.listed&&rude(s.name)){
+   s.name='Driver '+s.id
+   if(s.name!==old&&s.readyState===1)s.send(JSON.stringify({notice:'That name is not for public lobbies. Others see you as '+s.name+'.'}))
+   return s.name!==old
+ }
  if(s.name!==s.wanted&&s.name!==old&&s.readyState===1)s.send(JSON.stringify({notice:'A member has the name '+s.wanted+'. Others see you as '+s.name+'.'}))
  return s.name!==old
+}
+// Tells each driver whom in this room they blocked, so their menu says so.
+function hush(room){
+ for(const s of room.drivers)if(s.blocks.size||s.hushed){
+   const quiet=[...room.drivers].filter(d=>s.blocks.has(d.print)).map(d=>d.id),text=quiet.join()
+   if(text===(s.hushed??''))continue
+   s.hushed=text
+   if(s.readyState===1)s.send(JSON.stringify({quiet}))
+ }
+}
+// Out of the room and not back in while it lasts, with everyone on the same screen.
+function sendAway(room,gone){
+ room.removed??=new Set()
+ for(const d of [...room.drivers])if(d===gone||gone.party&&d.party===gone.party){if(d.seat)room.removed.add(d.seat);d.close(REMOVED,'Removed')}
 }
 function moveRoom(room,course){
  room.course=course
@@ -277,6 +305,13 @@ hub.on('connection',(s,r)=>{
  const room=rooms.get(key)
  room.code??=codeOf(rooms,key)
  room.standing=key===OPEN.room
+ const print=printFrom(params.get('player'))??printOf(params.get('seat')||String(Math.random()))
+ // The owner keeps this browser out of public lobbies. Its private ones still work.
+ if(manners.kept(print)&&room.listed){
+   if(!room.standing&&!room.drivers.size&&key!=='race')room.listed=false
+   else{s.close(REMOVED,'Kept out');if(!room.drivers.size)shut(key,room);return}
+ }
+ if(room.drivers.size&&room.drivers.values().next().value.blocks.has(print)){s.close(REMOVED,'Blocked');return}
  // The host sent this browser away, for as long as the room lasts.
  if(room.removed?.has(params.get('seat')?.slice(0,64))){s.close(REMOVED,'Removed');return}
  if(room.drivers.size>=seatsOf(room)){s.close(4008,'Room full');return}
@@ -291,6 +326,7 @@ hub.on('connection',(s,r)=>{
  s.seat=params.get('seat')?.slice(0,64)||null
  s.may=createPace(performance.now())
  s.id=++id
+ s.print=print;s.blocks=new Set();s.room=room
  callName(s,params.get('driver')||'Driver '+s.id)
  room.drivers.add(s)
  members.count('visit')
@@ -318,6 +354,21 @@ hub.on('connection',(s,r)=>{
    try{
      const packet=JSON.parse(data)
      if(packet&&'pass' in packet){accounts.present(s,packet.pass);if(callName(s,s.wanted)){room.race?.renamed(s);announce(room)};return}
+     // The players this browser blocked, in parts, as soon as it is here.
+     if(packet&&Array.isArray(packet.blocks)){for(const p of readBlocks(packet.blocks))if(s.blocks.size<MAX_BLOCKS)s.blocks.add(p);hush(room);return}
+     if(isPrint(packet?.unblock)){s.blocks.delete(packet.unblock);hush(room);return}
+     // Blocked: not heard, and not in a lobby together if it can be helped. A report does that too.
+     if(Number.isInteger(packet?.block)){
+       const other=[...room.drivers].find(d=>d.id===packet.block)
+       if(!other||other===s||other.print===s.print||other.party&&other.party===s.party)return
+       const told=packet.why!==undefined&&manners.report(s,other,packet.why,room.listed?room.name:'Private lobby')
+       if(s.blocks.size>=MAX_BLOCKS)s.blocks.delete(s.blocks.values().next().value)
+       s.blocks.add(other.print)
+       s.send(JSON.stringify({blocked:{print:other.print,name:other.name,...packet.why!==undefined&&{told}}}))
+       hush(room)
+       if(!room.race&&room.drivers.values().next().value===s)sendAway(room,other)
+       return
+     }
      if(packet?.revision!==room.revision)return
      if(Number.isFinite(packet.ping)){s.send(JSON.stringify({pong:packet.ping}));return}
      if(driverName(packet.name)){callName(s,packet.name);room.race?.renamed(s);announce(room);return}
@@ -337,10 +388,10 @@ hub.on('connection',(s,r)=>{
      if('say' in packet){
        const said=room.race?null:readSay(packet)
        if(!said||!s.may(performance.now()))return
-       for(const other of room.drivers)if(other!==s&&other.readyState===1)other.send(JSON.stringify({said:[s.id,said.say,...said.at?[said.at]:[]],...s.party&&s.party===other.party&&{near:true}}))
+       for(const other of room.drivers)if(other!==s&&other.readyState===1&&!other.blocks.has(s.print))other.send(JSON.stringify({said:[s.id,said.say,...said.at?[said.at]:[]],...s.party&&s.party===other.party&&{near:true}}))
        return
      }
-     if(typeof packet.listed==='boolean'){if(room.drivers.values().next().value===s&&setListed(key,room,packet.listed,s.name))announce(room);return}
+     if(typeof packet.listed==='boolean'){if(room.drivers.values().next().value===s&&!(packet.listed&&manners.kept(s.print))&&setListed(key,room,packet.listed,s.name)){for(const d of room.drivers)callName(d,d.wanted);announce(room)};return}
      // The host turns the evening on and off for everybody.
      if(typeof packet.evening==='boolean'){
        if(room.race||room.evening===packet.evening||room.drivers.values().next().value!==s||!s.may(performance.now()))return
@@ -351,8 +402,7 @@ hub.on('connection',(s,r)=>{
        if(room.race||room.drivers.values().next().value!==s)return
        const gone=[...room.drivers].find(d=>d.id===packet.remove)
        if(!gone||gone===s||gone.party&&gone.party===s.party)return
-       room.removed??=new Set()
-       for(const d of [...room.drivers])if(d===gone||gone.party&&d.party===gone.party){if(d.seat)room.removed.add(d.seat);d.close(REMOVED,'Removed')}
+       sendAway(room,gone)
        return
      }
      if(packet.action){
@@ -423,7 +473,7 @@ if(members.ok){
  setInterval(accounts.sweep,300000).unref();accounts.sweep()
 }
 // The owner's control room has its own port, which only Home Assistant can reach.
-openAdmin({members,payments,mail,times,newTimes,rooms,hub,pictures:name=>assets.get('/'+name),reset:secrets('reset_control_room')==='true'})
+openAdmin({manners,keepOut(print){for(const room of rooms.values())if(room.listed)for(const d of [...room.drivers])if(d.print===print)d.close(REMOVED,'Kept out')},members,payments,mail,times,newTimes,rooms,hub,pictures:name=>assets.get('/'+name),reset:secrets('reset_control_room')==='true'})
 // Update or restart: hang up properly, so browsers reconnect at once.
 for(const signal of ['SIGTERM','SIGINT'])process.once(signal,()=>{
  try{members.close()}catch(e){console.error(e)}
