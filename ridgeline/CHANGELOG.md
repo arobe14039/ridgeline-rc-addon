@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.275.1
+
+- Planes no longer fly through the Kitchen's walls, cupboards and shelves: they break on them, and can land on the floor and the worktops.
+- No more flickering speckles on the edges of the fridge's shelves and on other cut edges in the Kitchen.
+
 ## 1.275.0
 
 **A whole new Kitchen, faster cars and eight new trials**
