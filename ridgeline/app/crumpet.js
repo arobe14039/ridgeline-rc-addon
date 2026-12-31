@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {inch,crumpet as spec} from './models.js'
-import {palette} from './tuning.js'
+import {palette,glint} from './tuning.js'
 import {mat,group,mesh,box,disc,ring,bake,tube,panel,texture,rcAntenna,lensGlass} from './vehicle.js'
 const {PI,sin,cos,abs,min,max,sqrt,hypot,sign,exp}=Math
 // The Crumpet, our own small British roadster, drawn in inches: 80 in wheelbase, y = 0 on the ground
@@ -540,7 +540,7 @@ export function buildCrumpet(scene,model){
   rig.model=next
   const k=next.pick
   paint.color.setHex(palette[k?.paint]??spec.color)
-  for(const c of [paint,white]){c.roughness=[.3,.68,.14][k?.finish??0];c.clearcoat=k?.finish===1?.1:1}
+  for(const c of [paint,white]){c.roughness=[.3,.68,.14][k?.finish??0];c.clearcoat=k?.finish===1?.1:1};glint(paint,k)
   rim.color.setHex([0xc9cdd0,0x4a4e55,0xb99357,0xf6ffff][k?.wheel??0])
   seat.color.setHex([0x1b1b1d,0x9a6136,0x778088][k?.trim??0])
   tint.color.setHex([lensGlass.color.getHex(),0x18191b,0x2281bd][k?.glass??0])

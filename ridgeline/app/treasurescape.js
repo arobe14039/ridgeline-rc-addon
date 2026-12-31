@@ -71,6 +71,8 @@ export function createTreasure({sound,pulse,notify,ground,store=localStorage}){
    load,
    get count(){return found[course]?.length??0},
    get total(){return list.length},
+   // On every course together.
+   get all(){return found.reduce((n,l)=>n+l.length,0)},
    // For the map: those found, and near the end also where the last ones are.
    get marks(){return list.map((nut,i)=>({x:nut.x,z:nut.z,found:has(i)})).filter(m=>m.found||found[course].length>=COUNT-3)},
    open(next,scene,height){

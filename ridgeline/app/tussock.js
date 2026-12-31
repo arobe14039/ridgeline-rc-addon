@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {atvInch as inch,tussock as spec} from './models.js'
-import {palette} from './tuning.js'
+import {palette,glint} from './tuning.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {mat,group,mesh,box,disc,ring,bake,texture,rcAntenna,lensGlass} from './vehicle.js'
 // The Bog Badger 500, a made-up utility quad in sand, drawn in inches: 50.5 in
@@ -704,7 +704,7 @@ export function buildTussock(scene,model){
   fit(next){
    rig.model=next;const k=next.pick,f=k?.finish??0
    paint.color.setHex(palette[k?.paint??0]??model.color)
-   paint.roughness=[.3,.7,.12][f];paint.clearcoat=[.8,.06,1][f];paint.clearcoatRoughness=[.12,.5,.03][f]
+   paint.roughness=[.3,.7,.12][f];paint.clearcoat=[.8,.06,1][f];paint.clearcoatRoughness=[.12,.5,.03][f];glint(paint,k)
    rim.color.setHex([0x474a4d,0x1b1d1f,0xb99357,0xe6eaec][k?.wheel??0]);rim.metalness=k?.wheel===3?.9:.62
    wheels.forEach(({mount,tire},i)=>{const [x,z]=next.corners[i];mount.position.x=x;mount.position.z=z;tire.scale.set(next.width/spec.width,next.radius/spec.radius,next.radius/spec.radius)})
    rig.linkage(0)
