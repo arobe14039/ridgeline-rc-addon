@@ -106,7 +106,7 @@ export function parts(name){
 export function whenScanned(fill,name='scans.bin'){loaded.has(name)?(file(loaded.get(name)),fill()):load(name).then(fill).catch(e=>console.error('Scans unavailable',e))}
 // Unpacks the shapes a course needs before it is built, so that they are part
 // of its scenery from the start: simple shading on Low, split where large.
-export const scansFor=course=>Promise.allSettled((globalThis.boot.parcels?.[course]??[]).map(name=>name==='kitchen-solid.bin'?roomIsOpen()||globalThis.boot.data(name).then(openSolid):name.startsWith('kitchen-room')?loadRoom(name):name==='roam-kitchen.bin'?loadJobModels():name.startsWith('roam-')?loadRoamModels():load(name)))
+export const scansFor=course=>Promise.allSettled((globalThis.boot.parcels?.[course]??[]).map(name=>name==='kitchen-solid.bin'?roomIsOpen()||globalThis.boot.data(name).then(openSolid):/^kitchen-(room|ways)/.test(name)?loadRoom(name):name==='roam-kitchen.bin'?loadJobModels():name.startsWith('roam-')?loadRoamModels():load(name)))
 // Highest point of a scan once it stands at a place, for what sits on top.
 export function peak(name,{x,y,z,s,a=0,rx=0,rz=0}){
  const m=new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,a,rz,'YXZ')),new T.Vector3(s,s,s)),v=new T.Vector3(),best=new T.Vector3(0,-1e9,0)
