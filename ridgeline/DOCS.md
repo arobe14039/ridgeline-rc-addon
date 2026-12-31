@@ -238,6 +238,14 @@ In free roam, outside trials:
 
 **Come here!** marks the place you look at for 20 seconds. **Online** in the game menu lists the drivers: **Go there** puts you down beside one, **Mute** hides what one says, and the host can **Remove** one from the lobby. Planes cannot use **Go there**, because they always start on a runway. The horns are CC0 recordings, listed in the [source list](../tools/horn-recordings.json).
 
+### Moments with friends
+
+In free roam, some things you do together get a name: **Tandem slide**, **Double jump**, **High five**, **Piggyback**, **Close one**, **Convoy** and **Rescue**. Nobody starts them, they just happen. **Online** in the game menu says how each one works and which ones you have had. They are kept on each device.
+
+### Day and evening
+
+The Kitchen can be driven by day or in the evening, under **Course → Light** in the game menu. The host of a room chooses for everybody. Each host's choice is kept for the next room.
+
 ### Photo mode
 
 In free roam, outside trials and with one player on the screen, open **Photo mode** in the game menu or press P. Alone, the game stands still. With others it goes on.
