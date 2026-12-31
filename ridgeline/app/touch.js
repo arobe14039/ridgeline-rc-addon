@@ -14,8 +14,10 @@ export class WheelInput{
 }
 // The whole zone steers. The wheel slides under the thumb, so nobody has to
 // look down to find it.
-export function createTouchWheel(element,zone=element){
+// A quick tap on the hub, without steering, is the horn.
+export function createTouchWheel(element,zone=element,tapped=null){
  const state=new WheelInput()
+ let tap=null
  const paint=()=>{
    element.style.setProperty('--turn',`${-state.value*110}deg`)
    element.setAttribute('aria-valuenow',String(Math.round(-state.value*100)))
@@ -36,10 +38,12 @@ export function createTouchWheel(element,zone=element){
  zone.addEventListener('pointerdown',e=>{
    if(!state.begin(e.pointerId,e.clientX,e.clientY))return
    e.preventDefault();zone.setPointerCapture(e.pointerId);element.classList.add('turning')
+   const box=element.getBoundingClientRect()
+   tap=tapped&&Math.hypot(e.clientX-box.left-box.width/2,e.clientY-box.top-box.height/2)<box.width*.2?{id:e.pointerId,x:e.clientX,y:e.clientY,at:performance.now()}:null
    if(zone!==element)follow(e)
  })
- zone.addEventListener('pointermove',e=>{state.move(e.pointerId,e.clientX,element.clientWidth*.65,e.clientY);paint()})
- const release=e=>{state.end(e.pointerId);if(state.pointer===null){element.classList.remove('turning');place()}paint()}
+ zone.addEventListener('pointermove',e=>{if(tap?.id===e.pointerId&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>12)tap=null;state.move(e.pointerId,e.clientX,element.clientWidth*.65,e.clientY);paint()})
+ const release=e=>{if(tap?.id===e.pointerId){if(e.type==='pointerup'&&performance.now()-tap.at<280)tapped();tap=null}state.end(e.pointerId);if(state.pointer===null){element.classList.remove('turning');place()}paint()}
  for(const name of ['pointerup','pointercancel','lostpointercapture'])zone.addEventListener(name,release)
  const reset=()=>{state.reset();element.classList.remove('turning');place();paint()}
  window.addEventListener('blur',reset)

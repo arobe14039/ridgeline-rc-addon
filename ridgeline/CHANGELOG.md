@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.274.12
+
+**Free roam for 16, and a real Quick play**
+
+- Up to 16 players drive together in free roam. Races stay at eight.
+- Quick play on the home screen joins the fullest public lobby that has room. When nobody is driving, it opens the open session as before.
+- Whoever started a lobby can open it to everyone or make it code only while driving, under Online in the menu.
+- Whoever joins a lobby later starts beside its host, when the host is far from the start.
+- Join with a code offers the last lobby you were in, as long as somebody is still there.
+- A slow connection now says so beside the number of players.
+
+## 1.274.11
+
+**Horns, greetings and going to a friend**
+
+- Every vehicle has its own horn in free roam: right on the D-pad, H on a keyboard, or a tap on the middle of the steering wheel on a phone or tablet.
+- Greetings without typing: left on the D-pad, V, or the speech button. Pick Hello!, Follow me!, Nice one!, Thanks!, Help me! or Come here!. The words show over your vehicle for the others.
+- Come here! puts a mark at the place you look at. For 20 seconds everybody sees it, with an arrow at the edge of the screen when it is out of sight.
+- Under Online in the menu you can go straight to another driver, mute somebody, and send somebody out of a lobby you started.
+- Every driver has a color of their own, the same on the name, the map and the marks.
+
 ## 1.274.10
 
 **The Big Dipper: clearer signs before the big gaps**

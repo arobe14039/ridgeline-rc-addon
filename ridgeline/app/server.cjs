@@ -7,7 +7,7 @@ const files=[
   'distance.js','pictures.js','vendor/basis_transcoder.js','vendor/basis_transcoder.wasm','vendor/BASIS-LICENSE.txt',
   'simmer.js','kitchenroom.js','kitchenpack.js','roompack.js','roomshade.js','meshopt.js','kitchen-room.bin','kitchen-room-fine.bin','roomsolid.js','kitchen-solid.bin','room-tiles.webp','papercraft.js','toaster.js','shelftrain.js','bubblewrap.js','muck.js','flour.js','cereal.js','kitchensolids.js',
  'wings.js','rings.js','airplane.js','biplane.js','paperplane.js','airfield.js','render.js','quality.js','device.js','memory.js','cull.js','crowd.js','bundle.js','glide.js','sway.js','lighting.js','surface.js',
- 'network.js','strikes.js','clock.js','wire.js','flight.js','hoist.js','lab.js','bay.js','physicslab.js','physicslabdata.js','physicslabscape.js','physicslabfloor.js','bayscape.js','camera.js','metrics.js','benchmark.js','showcase-cragjack.jpg','showcase-apex.jpg','showcase-skitter.jpg','split.js','height.js','covers.js','helicopter.js','shared.js','spawn.js','props.js','debris.js','loosesolids.js','rescue.js','trials.js','ghost.js','times.js','driver.js','touch.js','menu.js','units.js','challenge.js','pins.js','stages.js','trialkit.js','rocktrials.js','kitchentrials.js','playtrials.js','labtrials.js','yardtrials.js','stagekit.js','boulders.js','homemade.js','applause.js','stagescape.js','gates.js','checkpoints.js','rally.js','rallyscape.js','race.js','airrace.js','racing.js','raceparts.js','racekit.js','builder.js','arrival.js','items.js','kart.js','racefx.js','kickup.js','music.js','effects.js','itemmodels.js','raceitems.js','podium.js','skyitems.js','hazards.js', 'basin.js', 'basinsolids.js', 'basinkit.js', 'basinscape.js',
+ 'network.js','talk.js','strikes.js','clock.js','wire.js','flight.js','hoist.js','lab.js','bay.js','physicslab.js','physicslabdata.js','physicslabscape.js','physicslabfloor.js','bayscape.js','camera.js','metrics.js','benchmark.js','showcase-cragjack.jpg','showcase-apex.jpg','showcase-skitter.jpg','split.js','height.js','covers.js','helicopter.js','shared.js','spawn.js','props.js','debris.js','loosesolids.js','rescue.js','trials.js','ghost.js','times.js','driver.js','touch.js','menu.js','units.js','challenge.js','pins.js','stages.js','trialkit.js','rocktrials.js','kitchentrials.js','playtrials.js','labtrials.js','yardtrials.js','stagekit.js','boulders.js','homemade.js','applause.js','stagescape.js','gates.js','checkpoints.js','rally.js','rallyscape.js','race.js','airrace.js','racing.js','raceparts.js','racekit.js','builder.js','arrival.js','items.js','kart.js','racefx.js','kickup.js','music.js','effects.js','itemmodels.js','raceitems.js','podium.js','skyitems.js','hazards.js', 'basin.js', 'basinsolids.js', 'basinkit.js', 'basinscape.js',
  'pad.js',
  'roamrules.js','roamwords.js','roamgames.js','roamhud.js','roammodels.js','roamrivals.js','roam-models.bin',
  'jolt.js','vendor/jolt-1.1.2.js','vendor/JOLT-LICENSE.txt',
@@ -169,6 +169,7 @@ function answer(req,res){
  }
  if(path==='/lobbies.json')return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(listLobbies(rooms)))
  if(path==='/room-code.json')return res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify({code:newCode(rooms)}))
+ if(path==='/quick.json')return res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify(quickPlay(rooms,{seat:new URL(req.url,'http://local').searchParams.get('seat')?.slice(0,64)})))
  if(path==='/room.json')return res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify(findRoom(rooms,new URL(req.url,'http://local').searchParams.get('code'))))
  if(path==='/times.json')return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({...shownTimes(+new URL(req.url,'http://local').searchParams.get('course')),closed:accounts.boardClosed(req)}))
  // A guest cannot race under a member's name.
@@ -192,9 +193,10 @@ function answer(req,res){
 }
 const {sharedRoom,updateTruck}=require('./room.js')
 const {createRoam}=require('./roamroom.js')
-const {createRoom,listLobbies,newCode,codeOf,findRoom}=require('./lobby.cjs')
+const {createRoom,listLobbies,newCode,codeOf,findRoom,seatsOf,quickPlay,setListed,OPEN}=require('./lobby.cjs')
 const {createRace}=require('./raceroom.js')
 const {createWire}=require('./wire.js')
+const {createPace,readSay}=require('./talk.js')
 const {createCrew}=require('./crew.js')
 const {vehicles}=require('./models.js')
 const {currentId}=require('./renamed.js')
@@ -216,7 +218,7 @@ function announce(room){
  const names=Object.fromEntries([...room.drivers].map(s=>[s.id,s.name]))
  let slot=0
  for(const driver of room.drivers){
-   if(driver.readyState===1)driver.send(JSON.stringify({host,code:room.code,course:room.course,revision:room.revision,slot,names,...room.mode&&{mode:room.mode}}))
+   if(driver.readyState===1)driver.send(JSON.stringify({host,code:room.code,course:room.course,revision:room.revision,slot,names,...room.mode&&{mode:room.mode},...!room.standing&&!room.mode&&{listed:room.listed}}))
    slot++
  }
 }
@@ -245,7 +247,7 @@ members.onChange(member=>{
 })
 // The code a browser closes with when its driver picks Leave, and how long an
 // empty race waits for the others.
-const LEFT=4001,KEEP=+process.env.RC_KEEP||20000
+const LEFT=4001,REMOVED=4003,KEEP=+process.env.RC_KEEP||20000
 function shut(key,room){
  if(rooms.get(key)!==room)return
  room.race?.close();room.shared?.reset(true);rooms.delete(key)
@@ -274,7 +276,10 @@ hub.on('connection',(s,r)=>{
  }
  const room=rooms.get(key)
  room.code??=codeOf(rooms,key)
- if(room.drivers.size>=8){s.close(4008,'Room full');return}
+ room.standing=key===OPEN.room
+ // The host sent this browser away, for as long as the room lasts.
+ if(room.removed?.has(params.get('seat')?.slice(0,64))){s.close(REMOVED,'Removed');return}
+ if(room.drivers.size>=seatsOf(room)){s.close(4008,'Room full');return}
  room.shared??=sharedRoom(room)
  room.wire??=createWire()
  if(room.mode!=='race')room.roam??=createRoam(room,{hire:()=>++id})
@@ -283,6 +288,8 @@ hub.on('connection',(s,r)=>{
  s.on('pong',()=>{s.quiet=0})
  s.page=page
  s.party=params.get('party')?.slice(0,64)||null
+ s.seat=params.get('seat')?.slice(0,64)||null
+ s.may=createPace(performance.now())
  s.id=++id
  callName(s,params.get('driver')||'Driver '+s.id)
  room.drivers.add(s)
@@ -326,6 +333,23 @@ hub.on('connection',(s,r)=>{
        return
      }
      if(packet.roam){room.roam?.message(s,packet.roam);return}
+     // Horns and greetings go to everybody else. No text is ever passed on.
+     if('say' in packet){
+       const said=room.race?null:readSay(packet)
+       if(!said||!s.may(performance.now()))return
+       for(const other of room.drivers)if(other!==s&&other.readyState===1)other.send(JSON.stringify({said:[s.id,said.say,...said.at?[said.at]:[]],...s.party&&s.party===other.party&&{near:true}}))
+       return
+     }
+     if(typeof packet.listed==='boolean'){if(room.drivers.values().next().value===s&&setListed(key,room,packet.listed,s.name))announce(room);return}
+     // The host sends somebody away, with everyone on the same screen.
+     if(Number.isInteger(packet.remove)){
+       if(room.race||room.drivers.values().next().value!==s)return
+       const gone=[...room.drivers].find(d=>d.id===packet.remove)
+       if(!gone||gone===s||gone.party&&gone.party===s.party)return
+       room.removed??=new Set()
+       for(const d of [...room.drivers])if(d===gone||gone.party&&d.party===gone.party){if(d.seat)room.removed.add(d.seat);d.close(REMOVED,'Removed')}
+       return
+     }
      if(packet.action){
        if(room.shared.action(s,packet)===true){room.roam?.reset();announce(room)}
        return
@@ -340,7 +364,9 @@ hub.on('connection',(s,r)=>{
 // Opt-in container diagnostics. No player identifiers or positions are logged.
 const profile=process.env.RC_PROFILE==='1'
 let cpu=process.cpuUsage(),start=performance.now(),samples=[],worldMs=0
+let tick=0
 setInterval(()=>{
+ tick=(tick+1)%1e6
  const begin=profile?performance.now():0
  for(const room of rooms.values()){
    const {drivers,shared,race}=room
@@ -360,7 +386,10 @@ setInterval(()=>{
        // Parts always go out, before the first car that has them.
        if(!s.fitted){s.fitted=true;s.send(JSON.stringify({fits:wire.all}))}
        else if(fits)s.send(fits)
-       if(!s.bufferedAmount)s.send(text(s.id))
+       if(!s.bufferedAmount){
+         // Everything once, then the far ones less often. In a race everybody is near.
+         s.send(text(s.id,s.told&&!race&&drivers.size>8?tick:-1));s.told=true
+       }
      }
    }catch(e){
      // Somebody may have missed new parts: everyone gets them all again.

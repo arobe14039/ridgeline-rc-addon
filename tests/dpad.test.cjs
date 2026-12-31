@@ -59,7 +59,12 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
    await page.evaluate(i=>{cable(false);pick(i)},vehicle)
    const name='vehicle '+vehicle
    let r=await press(RIGHT)
-   assert.ok(!r.menu&&!r.garage&&!r.log.length,name+': right does nothing in free roam')
+   assert.ok(!r.menu&&!r.garage&&!r.log.length,name+': right is only the horn in free roam')
+   // The cross of greetings has the whole D-pad while it is open.
+   await press(LEFT)
+   assert.ok(await page.isVisible('#talk'),name+': left opens the greetings')
+   r=await press(UP)
+   assert.ok(!r.menu&&!r.reel&&!await page.isVisible('#talk'),name+': up then says something and opens nothing')
    r=await press(UP)
    assert.equal(r.menu,vehicle!==5&&vehicle!==10&&vehicle!==12,name+': up opens Rescue, except in the planes')
    await page.evaluate(()=>{document.querySelector('#panel').close();tick(1)})

@@ -1,6 +1,7 @@
 // Free-roam pins over the start of every race, offroad and ring trial. They are
 // drawn as page elements, so names stay sharp at any graphics level.
 import {distanceText} from './units.js'
+import {tintOf} from './talk.js'
 const {hypot,min,max}=Math
 // Closer than this the start-line prompt takes over.
 const CLOSE=10
@@ -34,7 +35,7 @@ export function arrange(spots,width,height,blocked=[],names=Infinity){
  }
  return spots
 }
-const HUD='.tl,.tr>button,#rail button,#dash,#map,#raceItem,#itemName,#hints,#joinLocal,#challenge,#cableStatus,#soundHint,#steeringWheel,#wheelHelp,.pedals button,#perfHud,.rgBoard,.rgCard,.rgSay'
+const HUD='.tl,.tr>button,#rail button,#dash,#map,#raceItem,#itemName,#hints,#joinLocal,#challenge,#cableStatus,#soundHint,#steeringWheel,#wheelHelp,.pedals button,#perfHud,#talk,.rgBoard,.rgCard,.rgSay'
 const kinds={race:'flag',offroad:'peak',ring:'plane'}
 export function createPins(point){
  const layer=document.getElementById('pins')
@@ -116,22 +117,32 @@ export function placeDriver(x,y,w,width,occupied){
 export function createDrivers(point){
  const layer=document.getElementById('driverPlates'),tags=new Map()
  let clock=Infinity,hud=[]
- return (others,names,racing,p,cam,width,height,dt,allowed)=>{
+ // talk: what the players say, in free roam. Sets `seen` on who shows on the screen.
+ return (others,names,racing,p,cam,width,height,dt,allowed,talk)=>{
    layer.hidden=!allowed||!others.size
    for(const [id,tag] of tags)if(!others.has(id)){tag.root.remove();tags.delete(id)}
    if(layer.hidden){clock=Infinity;return []}
    cam.updateMatrixWorld()
    const list=[]
    for(const [id,rig] of others){
+     rig.seen=false
      const driver=racing?.driver(id)
      const name=racing?.hides?.(id)?'':names[id]||driver?.name
      let tag=tags.get(id)
      if(!tag){
        const root=document.createElement('div'),label=document.createElement('b'),detail=document.createElement('span')
        root.className='driverTag'
-       root.append(label,detail);layer.append(root)
-       tags.set(id,tag={root,label,detail})
+       const speech=document.createElement('q')
+       speech.hidden=true
+       root.append(label,detail,speech);layer.append(root)
+       if(talk)root.style.setProperty('--accent',tintOf(id))
+       tags.set(id,tag={root,label,detail,speech})
      }
+     const said=talk?.bubbles.get(id)
+     tag.root.classList.toggle('honks',said?.text==='')
+     tag.speech.hidden=!said?.text
+     if(said?.text&&tag.speech.textContent!==said.text)tag.speech.textContent=said.text
+     tag.rig=rig
      const pos=rig.p.position
      point.copy(pos);point.y+=rig.fly?1.45:1.12
      point.applyMatrix4(cam.matrixWorldInverse)
@@ -166,6 +177,7 @@ export function createDrivers(point){
      const box=y<=height?placeDriver(x,y,tag.width,width,occupied):null
      root.style.visibility=box?'visible':'hidden'
      if(!box)continue
+     tag.rig.seen=true
      root.style.transform='translate('+Math.round(box.l)+'px,'+Math.round(box.t)+'px)'
      root.style.setProperty('--tip',max(5,min(tag.width-5,x-box.l))+'px')
      root.style.setProperty('--stem',y-box.b+7+'px')
