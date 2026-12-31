@@ -159,7 +159,10 @@ const bench=[
 // Things that are neither box nor ball get their solid shape from their model:
 // `solid` is a list of convex pieces, written by tools/find-loose.cjs.
 export const looseName=o=>[o.kind,o.kind==='car'?undefined:o.id,...({car:[o.tint],spray:[o.tint],branch:[o.d,o.tint],pumpkin:[o.shapes?.[0][1][0]]})[o.kind]??[]].filter(n=>n!==undefined).join(' ')
-export const debris=[rally,kitchen,playroom,bench,yardDebris,...raceCourses.slice(5).map(c=>c.loose)]
+// Crumbtown Express leaves the dinner table and comes back to it: nothing lies in its lane there.
+const LANE=[[144,46,163,46],[164,17,160.8,23.2],[160.8,23.2,154.1,30.6],[154.1,30.6,143,37]]
+export const onExpress=(x,z)=>LANE.some(([a,b,c,d])=>{const u=c-a,v=d-b,t=max(0,min(1,((x-a)*u+(z-b)*v)/(u*u+v*v)));return hypot(a+u*t-x,b+v*t-z)<6.6})
+export const debris=[rally,kitchen.filter(o=>!onExpress(o.x,o.z)),playroom,bench,yardDebris,...raceCourses.slice(5).map(c=>c.loose)]
 for(const list of debris)for(const o of list??[]){const solid=looseSolids[looseName(o)];if(solid)o.solid=solid}
 
 // ---- Fixed posts --------------------------------------------------------------

@@ -5,7 +5,7 @@ import {offroadHeight,offroadGrip,offroadCovers,offroadPlaces,offroadRegion,sout
 import {noseOf,tailOf} from './tuning.js'
 import {byCourse} from './stages.js'
 import {rampTop,rampRoof,onRamp,rampPlaces,RAMP,ROOM_FLOOR} from './megaramp.js'
-import {roomTop,roomRoof,roomIsOpen,ROOM} from './roomsolid.js'
+import {roomTop,roomRoof,roomIsOpen,hidden,ROOM} from './roomsolid.js'
 import {parts,partTop,partRoof,partFlow} from './roomparts.js'
 import {inFlour,table,onTable,tableHeight,tableCovers,tableSlabs,tableGrip,dinnerPlaces,dinnerRegion} from './pizzeria.js'
 
@@ -34,7 +34,7 @@ export const offTable=(x,z,pad=0)=>(Math.abs(x)>tableWidth/2-pad||Math.abs(z-tab
 // The same with the mega ramp and the worktops round the room, for a vehicle at height y: only a real fall counts.
 // `pad` over 1 asks for a good place to come back to.
 // Since the whole room is solid ground, a vehicle is only lost outside of its walls or under its floor.
-export const offKitchen=(x,z,y,pad=0)=>roomIsOpen()?!(x>ROOM.x0+pad&&x<ROOM.x1-pad&&z>ROOM.z0+pad&&z<ROOM.z1-pad)||y<ROOM.floor-2:offTable(x,z,pad)&&!(RAMP&&pad<=1&&y>-4)&&!onRamp(x,z,y,pad>1)
+export const offKitchen=(x,z,y,pad=0)=>roomIsOpen()?(!(x>ROOM.x0+pad&&x<ROOM.x1-pad&&z>ROOM.z0+pad&&z<ROOM.z1-pad)||y<ROOM.floor-2)&&!hidden(x,z,y):offTable(x,z,pad)&&!(RAMP&&pad<=1&&y>-4)&&!onRamp(x,z,y,pad>1)
 const {min,max,abs,sin,cos,hypot,PI}=Math
 export function tableRegion(x,z,y=0){
  if(y<-20)return roomPlaces.slice(5).find(p=>hypot(p[1]-x,p[2]-z)<26)??roomPlaces[6]
@@ -114,18 +114,20 @@ export function surface(paper,patches=terrainPatches(),live=false,standing=true)
 }
 // The mega ramp beside and above it. Off the counter the next thing down is the floor of the room.
 const UNDER=-3.2
-function withRamp(table){
+function withRamp(below){
  const h=(x,z,y,head)=>parts.length?max(still(x,z,y,head),partTop(x,z,y,head)):still(x,z,y,head)
  const still=(x,z,y,head)=>{
    const ramp=rampTop(x,z,y,head),off=offTable(x,z)
    // The room round it (roomsolid.js), and what is under the table for who drives down there.
-   if(off||y<UNDER){const room=roomTop(x,z,y,head);if(room>-Infinity)return off&&ramp===-Infinity&&!offTable(x,z,-.05)?max(room,table(x,z,y,head)):max(ramp,room)}
+   if(off||y<UNDER){const room=roomTop(x,z,y,head);if(room>-Infinity)return off&&!(y<UNDER)&&ramp===-Infinity&&!offTable(x,z,-.05)?max(room,below(x,z,y,head)):max(ramp,room)}
    // Where the worktop itself rolls down, it does so from its very edge.
-   return max(ramp,RAMP&&off&&(ramp>-Infinity||offTable(x,z,-.05))?ROOM_FLOOR:table(x,z,y,head))
+   const top=max(ramp,RAMP&&off&&(ramp>-Infinity||offTable(x,z,-.05))?ROOM_FLOOR:below(x,z,y,head))
+   // Crumbtown Express begins and ends on the dinner table, on cloth and boards of its own.
+   return x>116&&x<table.x1&&z>12&&z<62?max(top,roomTop(x,z,y,head)):top
  }
- h.grip=(x,z)=>offTable(x,z)?1:table.grip(x,z)
- h.roof=(x,z,y,head)=>min(y<UNDER&&y>-Infinity&&!offTable(x,z)?-1.4:table.roof(x,z,y,head),rampRoof(x,z,y,head),roomRoof(x,z,y,head),partRoof(x,z,y,head))
- h.flow=(x,z,y)=>partFlow(x,z,y)??table.flow?.(x,z,y)
+ h.grip=(x,z)=>offTable(x,z)?1:below.grip(x,z)
+ h.roof=(x,z,y,head)=>min(y<UNDER&&y>-Infinity&&!offTable(x,z)?-1.4:below.roof(x,z,y,head),rampRoof(x,z,y,head),roomRoof(x,z,y,head),partRoof(x,z,y,head))
+ h.flow=(x,z,y)=>partFlow(x,z,y)??below.flow?.(x,z,y)
  return h
 }
 function counter(paper,patches,live,standing){
@@ -170,6 +172,9 @@ function terrainGrid(x,z,w,d,step,fn){
 export const cupBounds={x:-4,z:52,w:112,d:80}
 export const cupStart={x:-12,z:44,a:-PI/2}
 export const cupStarts=[["Kitchen Cup start",cupStart],["Waffle Run triple",{x:-27,z:84,a:-PI/2}],["Sugar Rush double",{x:7,z:64,a:PI/2}]]
+// Rhythm sections: a ramp to a lip, a level top, a long way down, and again (d: metres along, n of them). [lip in degrees, height, top, slope, rest, radius of the foot]
+const cupHops=(d,n,[lip,high,top,slope,rest,foot])=>{const t=Math.tan(lip*PI/180),f=foot*t,ramp=f+(high-f*t/2)/t,beat=ramp+top+slope+rest,e=.18,g=x=>(x<e?x*x/(2*e):x>1-e?1-e-(1-x)**2/(2*e):x-e/2)/(1-e);if(d<=0||d>=n*beat)return 0;d%=beat
+ return d<f?d*d/2/foot:d<ramp?f*t/2+(d-f)*t:d<ramp+top?high:d<ramp+top+slope?high*(1-g((d-ramp-top)/slope)):0}
 export const cupPath=[]
 const cupBins=new Map()
 function section(length,point){
@@ -189,7 +194,7 @@ const eastBank=u=>smooth((u-26)/6)*2.25
 section(52,t=>{
  const x=-23+52*t
  const bank=eastBank(x)-2.1*smooth((-x-16)/7)
- return [x,44,bank,3*peak(x-16,0,4.6,1)+2.4*peak(x-5,0,4,1)+1.8*peak(x+6,0,3.4,1)]
+ return [x,44,bank,cupHops(x+8,2,[9,1,2,7.4,.4,9])]
 })
 // Match the original Toast Bend camber through the straight transitions.
 section(12*PI,t=>{
@@ -198,7 +203,7 @@ section(12*PI,t=>{
 })
 section(63,t=>{
  const x=29-63*t
- return [x,20,eastBank(x)+2.25*smooth((-x-27)/7),1.35*peak(x+16,0,3,1)+.8*peak(x+9,0,2.8,1)]
+ return [x,20,eastBank(x)+2.25*smooth((-x-27)/7),cupHops(24-x,2,[6,.7,3.6,11,.5,14])]
 })
 bend(-34,32,12,-PI/2,-PI/2,2.25)
 section(40,t=>{
@@ -208,13 +213,13 @@ section(40,t=>{
 bend(-34,72,12,PI,-PI/2,2.25)
 section(50,t=>{
  const x=-34+50*t
- const rollers=1.05*peak(x+23,0,2.5,1)+1.38*peak(x+16,0,2.8,1)+1.68*peak(x+9,0,3,1)
+ const rollers=cupHops(x+27,2,[9,1,2,7.4,.4,9])
  return [x,84,2.25*smooth((-x-27)/7)+2.45*smooth((x-8)/8),rollers]
 })
 bend(16,74,10,PI/2,-PI,2.45)
 section(39,t=>{
  const x=16-39*t
- return [x,64,2.45*smooth((x-8)/8)-2.1*smooth((-x-16)/7),1.6*peak(x-4,0,3.1,1)+1.85*peak(x+6,0,3.35,1)]
+ return [x,64,2.45*smooth((x-8)/8)-2.1*smooth((-x-16)/7),cupHops(8.5-x,2,[8,.6,1.2,5.6,.3,7])]
 })
 bend(-23,54,10,PI/2,PI,2.1)
 let distance=0

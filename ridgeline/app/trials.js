@@ -16,7 +16,7 @@ import {roomTrials} from './roomtrials.js'
 const {abs,hypot,floor,round,max,min,sqrt}=Math
 // Raise this when a handling change makes older laps unfair to chase. The Kitchen and the Proving Ground got
 // faster cars (`fastTune`), so their circuits count one more.
-const RULES=3,FASTER=4
+const RULES=3,FASTER=4,SHAPED=5
 // Ghosts store 15 poses a second. Laps over ten minutes keep only the time.
 export const RATE=15,LIMIT=RATE*600
 const FIELDS=12
@@ -41,7 +41,7 @@ function circuit(id,name,points,length,half,spacing,start,course=id){
    const {x,z,y,dx,dz}=points[k]
    gates.push({x,z,y,dx,dz,half:points[k].half??half})
  }
- return {id,course,name,gates,start,length,path:points,version:fingerprint(points,course===1||course===3?FASTER:RULES)}
+ return {id,course,name,gates,start,length,path:points,version:fingerprint(points,course===1?SHAPED:course===3?FASTER:RULES)}
 }
 function kitchen(){
  const first=cupPath.findIndex(p=>p.x>=-9.8)

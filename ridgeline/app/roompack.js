@@ -3,6 +3,8 @@
 // kitchen-room.bin holds three of them, for every device. The finest one, kitchen-room-fine.bin, comes later and only on
 // High and Ultra. Three materials draw it all: the room's own light (roomshade.js), 32 surfaces laid on from three
 // sides (food, cloth, wood, yarn), and one picture with everything printed.
+// kitchen-ways.bin holds the two ways of the same make: Crumbtown Express under the table and the mouse's den and tunnel
+// behind the walls. They have lamps of their own, the six strongest for each square.
 import * as T from 'three'
 import {MeshoptDecoder as meshopt} from './meshopt.js'
 import {picture} from './scans.js'
@@ -21,6 +23,8 @@ export function loadRoom(file){
  }
  return loaded.get(file)
 }
+// What is printed or woven on the ways: a picture each, and whether it repeats.
+const PICTURES={signs:{},paper:{},cloth:{again:true},'pic-mouseseventies':{again:true},'pic-mousearcade':{again:true},'pic-mousepaper':{again:true},'pic-mouseart':{}}
 // From how far each coarser version is used on High, metres from the edge of its square.
 const FROM=[16,60,150]
 function shape(pack,cell,v){
@@ -32,7 +36,7 @@ function shape(pack,cell,v){
  const g=new T.BufferGeometry(),at=new T.BufferAttribute(P,4)
  // The fourth number of a place is what it is made of.
  g.setAttribute('position',at);g.setAttribute('more',at);g.setAttribute('normal',new T.BufferAttribute(N,4,true))
- if(cell.f==='print')g.setAttribute('uv',new T.BufferAttribute(new Uint16Array(C.buffer),2,true));else g.setAttribute('paint',new T.BufferAttribute(C,4,true))
+ if(cell.f==='print'||cell.f in PICTURES){const u=new Uint16Array(C.buffer);g.setAttribute('uv',PICTURES[cell.f]?.again?new T.BufferAttribute(Float32Array.from(u,v=>v*64/65535),2):new T.BufferAttribute(u,2,true))}else g.setAttribute('paint',new T.BufferAttribute(C,4,true))
  g.setIndex(new T.BufferAttribute(index,1))
  const [x,y,z,r]=cell.s,o=cell.o,k=cell.k;g.boundingSphere=new T.Sphere(new T.Vector3((x-o[0])*k,(y-o[1])*k,(z-o[2])*k),(r+.6)*k)
  g.boundingBox=new T.Box3().setFromBufferAttribute(at)
@@ -92,7 +96,30 @@ export function surfaced(material=new T.MeshStandardMaterial({roughness:1})){
  material.customProgramCacheKey=()=>'room surfaces'
  return material
 }
+// Lamps of a square on the ways, [x,y,z,candela,reach,r,g,b] each, and the dark of closed rooms: inside the counter's
+// cupboards, and wherever the mouse lives. Works on any material that light falls on.
+const LAMPS=6
+function lamplit(material,lamps,hole){
+ const before=Object.hasOwn(material,'onBeforeCompile')?material.onBeforeCompile:null,key=before?material.customProgramCacheKey():''
+ const at=Array.from({length:LAMPS},(_,i)=>new T.Vector4(...lamps[i]?.slice(0,3)??[0,-999,0],lamps[i]?.[4]??1)),color=Array.from({length:LAMPS},(_,i)=>{const l=lamps[i];return l?new T.Vector3(l[5],l[6],l[7]).multiplyScalar(l[3]):new T.Vector3()})
+ material.onBeforeCompile=s=>{
+   before?.(s);s.uniforms.wayAt={value:at};s.uniforms.wayColor={value:color}
+   s.vertexShader='varying vec3 waySpot,wayFace;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nwaySpot=(modelMatrix*vec4(position,1.)).xyz;wayFace=mat3(modelMatrix)*normal;')
+   s.fragmentShader=`varying vec3 waySpot,wayFace;uniform vec4 wayAt[${LAMPS}];uniform vec3 wayColor[${LAMPS}];\n`+s.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+   {float dark=${hole?'1.':'smoothstep(58.,52.,waySpot.x)*smoothstep(-58.,-52.,waySpot.x)*smoothstep(-1.,-2.,waySpot.y)'};
+    reflectedLight.directDiffuse*=1.-dark;reflectedLight.directSpecular*=1.-dark;reflectedLight.indirectDiffuse*=1.-${hole?'.72':'.6'}*dark;reflectedLight.indirectSpecular*=1.-.8*dark;
+    vec3 face=normalize(wayFace)*(gl_FrontFacing?1.:-1.),sum=vec3(0.);
+    for(int i=0;i<${LAMPS};i++){vec3 to=wayAt[i].xyz-waySpot;float d2=dot(to,to),far=d2/(wayAt[i].w*wayAt[i].w),edge=clamp(1.-far*far,0.,1.);sum+=wayColor[i]*(edge*edge/(d2+1.)*(.25+.75*max(dot(face,to)*inversesqrt(d2),0.)));}
+    reflectedLight.directDiffuse+=diffuseColor.rgb*sum*${GLOW};}`)
+ }
+ material.customProgramCacheKey=()=>key+(hole?' mouse lamps':' way lamps')
+ return material
+}
+const GLOW='.16'
+// The lamps that matter most for a square.
+const best=(lamps,[x,y,z,r])=>lamps.map(l=>{const d=Math.max(0,Math.hypot(l[0]-x,l[1]-y,l[2]-z)-r*.6);return [d>l[4]?0:l[3]/(d*d+20),l]}).filter(l=>l[0]).sort((a,b)=>b[0]-a[0]).slice(0,LAMPS).map(l=>l[1])
 // ---- Into the scene ----------------------------------------------------------------
+const all=pack=>pack.cells.map(cell=>[pack,cell])
 // Returns {material, update(time), lamps}. `oak`: the material of the worktops along the walls.
 export function placeRoom(scene,{oak}){
  const pack=loaded.get('kitchen-room.bin')?.here
@@ -104,26 +131,43 @@ export function placeRoom(scene,{oak}){
  const print=new T.MeshStandardMaterial({map:picture('scan-room-color.webp',true),roughness:.5});print.map.userData.detail=2
  const glass=new T.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.16,roughness:.08,depthWrite:false})
  const kinds={room,food,print,glass},near=[]
- for(const cell of pack.cells){
-   const steps=cell.l.map(v=>v?shape(pack,cell,v):undefined),first=steps.findIndex(Boolean);if(first<0)continue
-   const mesh=new T.Mesh(steps[first],kinds[cell.f]);mesh.name=cell.f==='room'?'room':'room '+cell.f
+ const ways=loaded.get('kitchen-ways.bin')?.here,groups={tunnel:[],hole:[],room:[]},art=new Map(),shown={}
+ for(const [from,cell] of [...all(pack),...ways?all(ways):[]]){
+   const steps=cell.l.map(v=>v?shape(from,cell,v):undefined),first=steps.findIndex(Boolean);if(first<0)continue
+   const mesh=new T.Mesh(steps[first],cell.g?wayMaterial(cell):kinds[cell.f]);mesh.name=cell.f==='room'?'room':'room '+cell.f;groups[cell.g??'room'].push(mesh)
    mesh.position.fromArray(cell.o);mesh.scale.setScalar(1/cell.k);mesh.updateMatrix();mesh.matrixAutoUpdate=false
    mesh.userData.whole=true;mesh.receiveShadow=cell.f!=='glass'&&cell.f!=='room';mesh.castShadow=cell.f==='food'
    // What is too small to be drawn far away is not drawn there.
    mesh.userData.steps={shapes:[null,...steps],from:FROM};if(cell.f==='glass')mesh.renderOrder=2
-   mesh.userData.key=cell.f+cell.o;mesh.updateMatrixWorld();mesh.userData.box=steps[first].boundingBox.clone().applyMatrix4(mesh.matrixWorld);near.push(mesh);scene.add(mesh)
+   mesh.userData.key=(cell.g??'')+cell.f+cell.o;mesh.userData.way=!!cell.g;mesh.updateMatrixWorld();mesh.userData.box=steps[first].boundingBox.clone().applyMatrix4(mesh.matrixWorld);near.push(mesh);scene.add(mesh)
+ }
+ function wayMaterial(cell){
+   const {f,g,s}=cell;if(f==='room'||f==='glass')return kinds[f]
+   const lamps=best(ways.lamps[g],s)
+   if(f==='food'){const m=surfaced();m.defines={...m.defines,ROOM_RELIEF:''};return lamplit(m,lamps,g==='hole')}
+   if(f==='cloth')return scene.userData.checked??kinds.print
+   if(!art.has(f)){const map=picture('scan-way-'+f.replace('pic-','')+'-color.webp',true);if(PICTURES[f].again)map.wrapS=map.wrapT=T.RepeatWrapping;art.set(f,map)}
+   return lamplit(new T.MeshStandardMaterial({map:art.get(f),roughness:.8}),lamps,g==='hole')
+ }
+ // Under the floor nothing of the room is seen, and from the room nothing of what the mouse has, but for what is close to its two holes.
+ function behindWalls(at){
+   const under=at.y<-31||at.x<-143||at.x>243,near=under||at.x<-85&&at.z<-130&&at.y<0||at.x>170&&at.z>50&&at.z<140&&at.y<0
+   show('hole',near);show('room',at.y>-31);show('tunnel',at.y>-31)
+ }
+ // By layers, since `visible` belongs to distance.js.
+ function show(name,on){if(shown[name]!==on){shown[name]=on;for(const m of groups[name])m.layers.mask=on?1:0}
  }
  const t=pack.oak,n=t.length/8,g=new T.BufferGeometry(),pick=(a,w)=>new T.BufferAttribute(Float32Array.from({length:n*w},(_,i)=>t[(i/w|0)*8+a+i%w]),w)
  g.setAttribute('position',pick(0,3));g.setAttribute('normal',pick(3,3));g.setAttribute('uv',pick(6,2));const tops=new T.Mesh(g,oak);tops.receiveShadow=tops.castShadow=true;tops.name='wall worktops';scene.add(tops)
- return {material:room,food,print,lamps,panes:pack.panes,dusk,update(t,at){time.value=t;if(at&&t>3&&!isLean())refine(at)}}
+ return {material:room,food,print,lamps,panes:pack.panes,dusk,update(t,at){time.value=t;if(at)behindWalls(at);if(at&&t>3&&!isLean())refine(at)}}
  // High and Ultra: the finest shape of what is close by, one square a frame. What is left behind is given back.
  let fine=null,asked=false,turn=0
  function refine(at){
-   if(!asked){asked=true;loadRoom('kitchen-room-fine.bin').then(p=>{fine=new Map(p.cells.map(c=>[c.f+c.o,c]));fine.pack=p},()=>setTimeout(()=>{asked=false},30000))}
+   if(!asked){asked=true;Promise.all(['kitchen-room-fine.bin',...ways?['kitchen-ways-fine.bin']:[]].map(loadRoom)).then(l=>{fine=new Map(l.flatMap(p=>p.cells.map(c=>[(c.g??'')+c.f+c.o,[p,c]])))},()=>setTimeout(()=>{asked=false},30000))}
    if(!fine)return
    for(let i=0;i<8;i++){
      const mesh=near[turn=(turn+1)%near.length],{shapes}=mesh.userData.steps,away=mesh.userData.box.distanceToPoint(at)
-     if(shapes[0]===null&&away<FROM[0]*2+12){const cell=fine.get(mesh.userData.key);if(cell?.l[0]){shapes[0]=shape(fine.pack,cell,cell.l[0]);return}shapes[0]=shapes[1]}
+     if(shapes[0]===null&&away<FROM[0]*2+12){const [from,cell]=fine.get(mesh.userData.key)??[];if(cell?.l[0]){shapes[0]=shape(from,cell,cell.l[0]);return}shapes[0]=shapes[1]}
      else if(shapes[0]&&shapes[0]!==shapes[1]&&away>FROM[0]*2+50&&mesh.geometry!==shapes[0]){shapes[0].dispose();shapes[0]=null}
    }
  }
