@@ -1,0 +1,72 @@
+// What is solid in the Kitchen's room (roompack.js draws it): the counters along the walls, the shelves, the floor and all
+// that stands there. Every quarter of a metre there is a list of solid pieces from the top down, each with its top and its
+// underside, taken from the drawn shapes by tools/kitchen-room/solids.mjs. No renderer imports: tests read it in Node.
+const {floor,min,max,abs,sin,cos,hypot,atan2,sign}=Math
+const NONE=-Infinity
+let S=null
+export const ROOM={x0:-142,x1:242,z0:-197,z1:181,floor:-28}
+export const roomIsOpen=()=>!!S
+export function openSolid(buffer){
+ const [x0,z0,step,w,d,n]=new Float32Array(buffer,0,6),most=new Uint8Array(buffer,32,w*d),B=new Uint8Array(buffer,32+w*d+(4-w*d%4)%4),tops=new Int16Array(n),lows=new Int16Array(n),first=new Uint32Array(d*Math.ceil(w/16))
+ // Written as differences to the piece at the same place from below in the line before, low bytes first.
+ const undo=(A,at)=>{const was=new Int16Array(13);let q=0;for(let k=0;k<w*d;k++)for(let i=most[k]-1;i>=0;i--,q++){const z=B[at+q]|B[at+n+q]<<8;A[q]=was[i]+=(z>>>1)^-(z&1)}}
+ undo(tops,0);undo(lows,n*2)
+ const wide=Math.ceil(w/16);let q=0;for(let j=0;j<d;j++)for(let i=0;i<w;i++){if(!(i&15))first[j*wide+(i>>4)]=q;q+=most[j*w+i]}
+ S={x0,z0,step,w,d,most,tops,lows,first,wide}
+}
+const start=(i,j)=>{let q=S.first[j*S.wide+(i>>4)];for(let k=j*S.w+(i&~15);k<j*S.w+i;k++)q+=S.most[k];return q}
+// Highest top on one line that is a floor or a wall for a chassis which reaches up to `most`.
+function lineTop(i,j,high){const n=S.most[j*S.w+i];let q=start(i,j);for(const e=q+n;q<e;q++)if(S.lows[q]<=high)return S.tops[q]/100;return ROOM.floor}
+const inside=(x,z)=>S&&x>=ROOM.x0&&x<ROOM.x1&&z>=ROOM.z0&&z<ROOM.z1
+// The ground at a place for a chassis at height y with `head` above it, as in covers.js. -Infinity outside the room.
+export function roomTop(x,z,y=Infinity,head=1.2){
+ if(!inside(x,z))return NONE
+ const u=(x-S.x0)/S.step,v=(z-S.z0)/S.step,i=min(floor(u),S.w-2),j=min(floor(v),S.d-2),a=u-i,b=v-j,high=(y+head)*100
+ return (lineTop(i,j,high)*(1-a)+lineTop(i+1,j,high)*a)*(1-b)+(lineTop(i,j+1,high)*(1-a)+lineTop(i+1,j+1,high)*a)*b
+}
+// The underside of the lowest thing above it, or Infinity.
+export function roomRoof(x,z,y,head=1.2){
+ if(!inside(x,z)||y===NONE)return Infinity
+ const i=min(Math.round((x-S.x0)/S.step),S.w-1),j=min(Math.round((z-S.z0)/S.step),S.d-1),n=S.most[j*S.w+i],high=(y+head)*100;let q=start(i,j),h=Infinity
+ for(const e=q+n;q<e;q++){if(S.lows[q]<=high)break;h=S.lows[q]/100}
+ return h
+}
+// Is there something solid on this line between two heights? `up`: how far its top must stand out above the lower one.
+export function roomBlocks(x,z,low,high){
+ if(!S)return false
+ if(!inside(x,z))return low<74
+ const i=Math.round((x-S.x0)/S.step),j=Math.round((z-S.z0)/S.step),n=S.most[j*S.w+i];let q=start(i,j)
+ for(const e=q+n;q<e;q++)if(S.lows[q]<high*100)return S.tops[q]>low*100
+ return false
+}
+// Holds a vehicle out of what it drives into. `box`: its outline (props.js). Points round the outline that are inside
+// something push it back the way that is free. Returns the hardest hit. What is lower than STEP is for the wheels.
+const STEP=.55,ROUND=Array.from({length:12},(_,i)=>[cos(i*Math.PI/6),sin(i*Math.PI/6)])
+export function holdInRoom(rig,box){
+ const {p,v,q}=rig;if(!inside(p.x,p.z))return 0
+ const up=1-2*(q.x*q.x+q.z*q.z);if(up<.3)return 0
+ let hard=0
+ // The axes of the chassis in the world.
+ const rx=1-2*(q.y*q.y+q.z*q.z),ry=2*(q.x*q.y+q.w*q.z),rz=2*(q.x*q.z-q.w*q.y),fx=2*(q.x*q.z+q.w*q.y),fy=2*(q.y*q.z-q.w*q.x),fz=1-2*(q.x*q.x+q.y*q.y)
+ for(let round=0;round<2;round++){
+   let px=0,pz=0,worst=0
+   for(const [a,b] of [[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1],[-1,-.5],[1,-.5],[-1,.5],[1,.5]]){
+     const u=a*box.w,w=b<0?b*box.front:b*box.rear,x=p.x+rx*u+fx*w,y=p.y+ry*u+fy*w,z=p.z+rz*u+fz*w,low=y+box.low+STEP,high=max(low+.1,y+box.high*.8)
+     if(!roomBlocks(x,z,low,high))continue
+     // Which way is out: away from the solid points around, and how far.
+     let nx=0,nz=0;for(const [c,s] of ROUND)if(roomBlocks(x+c*.5,z+s*.5,low,high)){nx-=c;nz-=s}
+     let l=hypot(nx,nz);if(l<.5){nx=p.x-x;nz=p.z-z;l=hypot(nx,nz)||1}nx/=l;nz/=l
+     let d=.1;while(d<1.6&&roomBlocks(x+nx*d,z+nz*d,low,high))d+=.1
+     if(d>=1.6)continue
+     if(d>worst){worst=d;px=nx;pz=nz}
+   }
+   if(!worst)break
+   p.x+=px*worst;p.z+=pz*worst
+   const into=-(v.x*px+v.z*pz);if(into>0){
+     v.x+=px*into;v.z+=pz*into;const k=1-min(.1,into*.01);v.x*=k;v.z*=k
+     // Its nose turns along the wall, unless it met it head on.
+     if(rig.omega&&rig.model?.wheelbase){const gx=-pz,gz=px,way=sign(v.x*gx+v.z*gz)||1;let turn=atan2(-gx*way,-gz*way)-rig.yaw;turn=atan2(sin(turn),cos(turn));if(abs(turn)<1.4)rig.omega.y+=(turn*5-rig.omega.y)*.06}
+     hard=max(hard,into*.6)}
+ }
+ return hard
+}

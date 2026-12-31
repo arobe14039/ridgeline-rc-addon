@@ -36,6 +36,7 @@ import {hall,doorway} from './gamesroom.js'
 import {playPlaces,playRegion,offRoom,playMiddle,playReach,guard,pilot,roomWidth,roomDepth,marks,dropStart,chartColor,loop,lane,playSlabs} from './playroom.js'
 import {createStunts} from './stunts.js'
 import {holdOnRamp} from './megaramp.js'
+import {holdInRoom} from './roomsolid.js'
 import {tablePlaces,tableCenter,tableDepth,cupStart,cupStarts,offTable,offKitchen,bumpProps,tableRegion,raceLine,kitchenSlabs} from './tabletop.js'
 import {offroadChart,south as worktopEnd} from './offroad.js'
 import {table as dinnerTable,tableChart,tourStarts} from './pizzeria.js'
@@ -2460,7 +2461,7 @@ function frame(now){
      const display=recorder.step(sim)
      if(display)$('labHud').textContent=display
    }
-   if(course===1){bumpProps(sim,rescue.live);struck=max(struck,holdOnRamp(sim,outline(sim.model)))}
+   if(course===1){bumpProps(sim,rescue.live);struck=max(struck,holdOnRamp(sim,outline(sim.model)),holdInRoom(sim,outline(sim.model)))}
    else if(course===2)guard(sim,STEP)
    else if(course===4)wade(sim,STEP)
    else if(course>4){const bump=raceCourses[course].layout.rails(sim,STEP);if(bump>1.5)struck=max(struck,bump)}
