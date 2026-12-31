@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.274.12
+
+**Free roam for 16, and a real Quick play**
+
+- Up to 16 players drive together in free roam. Races stay at eight.
+- Quick play on the home screen joins the fullest public lobby that has room. When nobody is driving, it opens the open session as before.
+- Whoever started a lobby can open it to everyone or make it code only while driving, under Online in the menu.
+- Whoever joins a lobby later starts beside its host, when the host is far from the start.
+- Join with a code offers the last lobby you were in, as long as somebody is still there.
+- A slow connection now says so beside the number of players.
+
 ## 1.274.11
 
 **Horns, greetings and going to a friend**

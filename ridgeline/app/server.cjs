@@ -168,6 +168,7 @@ function answer(req,res){
  }
  if(path==='/lobbies.json')return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(listLobbies(rooms)))
  if(path==='/room-code.json')return res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify({code:newCode(rooms)}))
+ if(path==='/quick.json')return res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify(quickPlay(rooms,{seat:new URL(req.url,'http://local').searchParams.get('seat')?.slice(0,64)})))
  if(path==='/room.json')return res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify(findRoom(rooms,new URL(req.url,'http://local').searchParams.get('code'))))
  if(path==='/times.json')return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({...shownTimes(+new URL(req.url,'http://local').searchParams.get('course')),closed:accounts.boardClosed(req)}))
  // A guest cannot race under a member's name.
@@ -190,7 +191,7 @@ function answer(req,res){
  send(req,res,data,{'Content-Type':path.endsWith('.js')?'text/javascript':path.endsWith('.jpg')?'image/jpeg':path.endsWith('.webp')?'image/webp':/\.(bin|ktx2)$/.test(path)?'application/octet-stream':path.endsWith('.wasm')?'application/wasm':path.endsWith('.mp3')?'audio/mpeg':path.endsWith('.txt')?'text/plain':'font/woff2'})
 }
 const {sharedRoom,updateTruck}=require('./room.js')
-const {createRoom,listLobbies,newCode,codeOf,findRoom}=require('./lobby.cjs')
+const {createRoom,listLobbies,newCode,codeOf,findRoom,seatsOf,quickPlay,setListed,OPEN}=require('./lobby.cjs')
 const {createRace}=require('./raceroom.js')
 const {createWire}=require('./wire.js')
 const {createPace,readSay}=require('./talk.js')
@@ -215,7 +216,7 @@ function announce(room){
  const names=Object.fromEntries([...room.drivers].map(s=>[s.id,s.name]))
  let slot=0
  for(const driver of room.drivers){
-   if(driver.readyState===1)driver.send(JSON.stringify({host,code:room.code,course:room.course,revision:room.revision,slot,names,...room.mode&&{mode:room.mode}}))
+   if(driver.readyState===1)driver.send(JSON.stringify({host,code:room.code,course:room.course,revision:room.revision,slot,names,...room.mode&&{mode:room.mode},...!room.standing&&!room.mode&&{listed:room.listed}}))
    slot++
  }
 }
@@ -272,9 +273,10 @@ hub.on('connection',(s,r)=>{
  }
  const room=rooms.get(key)
  room.code??=codeOf(rooms,key)
+ room.standing=key===OPEN.room
  // The host sent this browser away, for as long as the room lasts.
  if(room.removed?.has(params.get('seat')?.slice(0,64))){s.close(REMOVED,'Removed');return}
- if(room.drivers.size>=8){s.close(4008,'Room full');return}
+ if(room.drivers.size>=seatsOf(room)){s.close(4008,'Room full');return}
  room.shared??=sharedRoom(room)
  room.wire??=createWire()
  if(room.mode==='race')room.race??=createRace(room,{move:course=>moveRoom(room,course),crew:createCrew,hire:()=>++id,may:(s,car)=>accounts.may(s,'vehicle',car),shown:car=>members.stateOf(keyOf('vehicle',car))!=='hidden'})
@@ -332,6 +334,7 @@ hub.on('connection',(s,r)=>{
        for(const other of room.drivers)if(other!==s&&other.readyState===1)other.send(JSON.stringify({said:[s.id,said.say,...said.at?[said.at]:[]],...s.party&&s.party===other.party&&{near:true}}))
        return
      }
+     if(typeof packet.listed==='boolean'){if(room.drivers.values().next().value===s&&setListed(key,room,packet.listed,s.name))announce(room);return}
      // The host sends somebody away, with everyone on the same screen.
      if(Number.isInteger(packet.remove)){
        if(room.race||room.drivers.values().next().value!==s)return
@@ -355,7 +358,9 @@ hub.on('connection',(s,r)=>{
 // Opt-in container diagnostics. No player identifiers or positions are logged.
 const profile=process.env.RC_PROFILE==='1'
 let cpu=process.cpuUsage(),start=performance.now(),samples=[],worldMs=0
+let tick=0
 setInterval(()=>{
+ tick=(tick+1)%1e6
  const begin=profile?performance.now():0
  for(const room of rooms.values()){
    const {drivers,shared,race}=room
@@ -372,7 +377,10 @@ setInterval(()=>{
        // Parts always go out, before the first car that has them.
        if(!s.fitted){s.fitted=true;s.send(JSON.stringify({fits:wire.all}))}
        else if(fits)s.send(fits)
-       if(!s.bufferedAmount)s.send(text(s.id))
+       if(!s.bufferedAmount){
+         // Everything once, then the far ones less often. In a race everybody is near.
+         s.send(text(s.id,s.told&&!race&&drivers.size>8?tick:-1));s.told=true
+       }
      }
    }catch(e){
      // Somebody may have missed new parts: everyone gets them all again.

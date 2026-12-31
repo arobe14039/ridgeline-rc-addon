@@ -20,10 +20,14 @@ window.at=()=>[x,sim.p.y,z,speed];window.put=(x,z)=>{teleport({x,z,a:0});tick(3)
    await page.waitForFunction(()=>window.ready?.())
    return page
  }
- const one=await open({viewport:{width:960,height:600}},'Waffle'),two=await open({viewport:{width:844,height:390},hasTouch:true,isMobile:true},'Badger')
+ const one=await open({viewport:{width:960,height:600}},'Waffle')
+ // Far from the start: whoever comes later is put down beside the host.
+ await one.evaluate(()=>{put(-60,40);tick(20)});await one.waitForTimeout(300);await one.evaluate(()=>tick(3))
+ const two=await open({viewport:{width:844,height:390},hasTouch:true,isMobile:true},'Badger')
  const soon=async(page,test)=>{for(let i=0;i<60;i++){if(await page.evaluate(test))return;await one.evaluate(()=>tick());await two.evaluate(()=>tick());await new Promise(r=>setTimeout(r,50))}throw Error('Never: '+test)}
  const shot=async(page,name)=>{if(shots){await page.evaluate(()=>tick());await page.waitForTimeout(400)}if(shots)await page.screenshot({path:shots+'/'+name+'.png'})}
- await two.evaluate(()=>put(0,-9))
+ const met=await two.evaluate(()=>at());assert.ok(Math.hypot(met[0]+60,met[2]-40)<13,'starts beside the host, not at '+met)
+ await one.evaluate(()=>put(0,0));await two.evaluate(()=>put(0,-9))
  await soon(one,()=>[...document.querySelectorAll('.driverTag')].some(t=>t.style.visibility==='visible'))
  // Keys: H is the horn, V opens the cross, a number says it.
  await two.evaluate(()=>{window.honks=0})
@@ -57,6 +61,12 @@ window.at=()=>[x,sim.p.y,z,speed];window.put=(x,z)=>{teleport({x,z,a:0});tick(3)
  const [p,q]=[await one.evaluate(()=>at()),await two.evaluate(()=>at())]
  const d=Math.hypot(p[0]-q[0],p[2]-q[2]);assert.ok(d>4&&d<12.5&&Math.abs(p[1]-q[1])<1,'lands beside the friend: '+d)
  await shot(one,'beside')
+ // The host opens the lobby to everybody.
+ const listed=async()=>(await (await fetch(url+'/lobbies.json')).json()).filter(l=>/Waffle/.test(l.name)).map(l=>l.drivers)
+ assert.deepEqual(await listed(),[])
+ await one.evaluate(()=>{document.querySelector('#online').click();document.querySelector('#whoJoins').click()});await one.waitForTimeout(500)
+ assert.deepEqual(await listed(),[2])
+ await two.evaluate(()=>document.querySelector('#online').click());await shot(two,'online');assert.ok(await two.evaluate(()=>document.querySelector('#whoJoins').disabled&&document.querySelector('#whoJoins b').textContent==='Everyone'))
  // The host sends the other one home.
  await one.evaluate(()=>{document.querySelector('#online').click();const away=[...document.querySelectorAll('#drivers button')].find(e=>e.textContent==='Remove');away.click();away.click()})
  await two.waitForURL(u=>!u.search)

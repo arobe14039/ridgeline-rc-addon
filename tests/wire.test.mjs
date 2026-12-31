@@ -22,3 +22,17 @@ test('parts are sent once, again when they change, and to whoever comes later',(
  late.learn(wire.all);assert.equal(late.read(JSON.parse(text(0)))[1][22],9)
  wire.pack([a]);assert.deepEqual(Object.keys(wire.all),['1'],'gone with the car')
 })
+
+test('in a full drive the far cars are told less often, and nobody disappears',()=>{
+ const wire=createWire(),reader=createReader(),cars=Array.from({length:16},(_,i)=>{const s=state(i+1);s[1]=i*20;s[2]=0;return s})
+ let text=wire.pack(cars);reader.learn(wire.all)
+ assert.equal(reader.read(JSON.parse(text(1))).length,16)
+ const heard=new Map();let long=0,short=0
+ for(let tick=0;tick<60;tick++){
+   text=wire.pack(cars);const all=text(1),sent=text(1,tick);long+=all.length;short+=sent.length
+   for(const row of JSON.parse(sent))if(row.length>5)heard.set(row[0],(heard.get(row[0])??0)+1)
+   const rows=reader.read(JSON.parse(sent));assert.equal(rows.length,16);assert.ok(rows.slice(1).every(r=>r.length===55))
+ }
+ assert.equal(heard.get(2),60);assert.equal(heard.get(4),60);assert.equal(heard.get(7),20);assert.equal(heard.get(16),10)
+ assert.ok(short<long*.5,short+' of '+long)
+})

@@ -77,7 +77,7 @@ export function localPlayers(resize,{canJoin,open,space=()=>true,key,release,fly
  function join(index){
    if(guest)return host.join(index)
    if(host.full||!(mates.length?open():canJoin()))return
-   if(!space()){window.notice?.('No room for another player: all eight places are taken.');return}
+   if(!space()){window.notice?.('No room for another player: every place is taken.');return}
    // A controller that lies there while player one drives with the keys is free for others.
    if(!mates.length&&me.typed>me.touched)me.pad=null
    const seat=vacant(),params=new URLSearchParams(location.search)

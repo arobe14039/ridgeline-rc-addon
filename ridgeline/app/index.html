@@ -837,6 +837,7 @@ for(const name of ['localStorage','sessionStorage'])try{window[name].length}catc
 <div class="tabbar"><i class="gl" data-gl="lb"></i><div id="mtabs" role="tablist" aria-label="Menu"><button role="tab" data-tab="drive"><svg class="ic"><use href="#i-flag"/></svg>Drive</button><button role="tab" data-tab="vehicle"><svg class="ic"><use href="#i-car"/></svg>Vehicle</button><button role="tab" data-tab="course"><svg class="ic"><use href="#i-route"/></svg>Course</button><button role="tab" data-tab="online"><svg class="ic"><use href="#i-users"/></svg>Online</button><button role="tab" data-tab="settings"><svg class="ic"><use href="#i-settings"/></svg>Settings</button></div><i class="gl" data-gl="rb"></i></div>
 <div id="mbody"><div class="pane" data-pane="drive"></div><div class="pane" data-pane="vehicle"></div><div class="pane" data-pane="course"><div id="courses"><small></small><button>Red Rock Pass<span>Desert trails</span></button><button>Kitchen Workshop<span>Tabletop RC</span></button><button>Playroom Speedway<span>Stunt track</span></button><button>Proving Ground<span>Handling lab</span></button><button>The Backyard<span>Mud bog and rocks</span></button></div><div id="courseShop" class="lead"></div><div id="sky"></div></div><div class="pane" data-pane="online"></div><div class="pane" data-pane="settings"></div><div class="pane" data-pane="rescue"></div></div></dialog>
 <style>
+#home .hagain{background:var(--raised);color:#fff}
 #home{display:none}
 body.loading>canvas{opacity:0}
 body.home{background:#07090c}
@@ -949,7 +950,7 @@ body:not(.shop).narrow:not(.short) #home #hmenu button:not(.hero):last-of-type,b
 <button id="hjoin">Join free</button><button id="hsignin" data-pad="y">Sign in</button><button id="hme" data-pad="y" hidden>My account</button>
 </section></div>
 <div id="hmenu">
-<button id="hquick" class="hero" data-pad="menu"><b>Free roam</b><span>Drive now in the open session</span></button>
+<button id="hquick" class="hero" data-pad="menu"><b>Quick play</b><span>Free roam with whoever is driving now</span></button>
 <button id="hrace" class="hero"><b>Race</b><span>Pick a car and race a cup of tracks for points</span></button>
 <button data-view="find"><svg class="ic"><use href="#i-users"/></svg><b>Find a lobby</b><span>See who is driving and join them</span></button>
 <button data-view="create"><svg class="ic"><use href="#i-route"/></svg><b>Start a lobby</b><span>Pick a course and host your own room</span></button>
@@ -969,6 +970,7 @@ body:not(.shop).narrow:not(.short) #home #hmenu button:not(.hero):last-of-type,b
 <div id="hkeys" role="group" aria-label="Letters"></div>
 <p id="hraceError" class="herror" role="alert"></p>
 <button class="hgo" data-pad="menu">Join</button>
+<button type="button" class="hgo hagain" id="hagain" data-pad="y" hidden><b></b></button>
 <p class="hnote">The code is in the game menu, under Online. You can paste a room link here too.</p>
 </form>
 <div data-pane="find" hidden>

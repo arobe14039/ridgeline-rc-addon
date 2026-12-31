@@ -1,6 +1,8 @@
 // Lobby rules shared by the server and its tests. Room keys stay the join
 // credential: a private room is never returned by the list.
 const {randomInt}=require('node:crypto')
+// Sixteen drive together in free roam, eight in a race.
+const seatsOf=room=>room.mode==='race'?8:16
 const MAX_NAME=24,MAX_LISTED=50,MAX_KEY=64
 const OPEN={room:'public',name:'Open session'}
 // Older race links lead here. New race rooms have a code instead.
@@ -55,6 +57,22 @@ function codeOf(rooms,key){
 function findRoom(rooms,code){
  if(!isCode(code))return {found:false}
  const [key,room]=rooms.has(code)?[code,rooms.get(code)]:[...rooms].find(([,r])=>r.code===code)??[]
- return room?.drivers.size?{found:true,full:room.drivers.size>=8,room:key,...room.mode&&{mode:room.mode}}:{found:false}
+ return room?.drivers.size?{found:true,full:room.drivers.size>=seatsOf(room),room:key,...room.mode&&{mode:room.mode}}:{found:false}
 }
-module.exports={cleanName,createRoom,listLobbies,newCode,codeOf,findRoom,MAX_NAME,MAX_LISTED}
+// Quick play: the fullest public lobby with room for everybody at this screen. A
+// lobby whose host sent this browser away does not count. With none, a new one.
+function quickPlay(rooms,{count=1,seat}={}){
+ const fits=r=>r.mode!=='race'&&r.drivers.size+count<=seatsOf(r)&&!r.removed?.has(seat)
+ const [best]=[...rooms].filter(([,r])=>r.listed&&r.drivers.size&&fits(r)).sort(([,a],[,b])=>b.drivers.size-a.drivers.size)
+ if(best)return {room:best[0]}
+ const open=rooms.get(OPEN.room)
+ return !open||fits(open)?{room:OPEN.room}:{room:newCode(rooms),create:true,name:'Free roam',listed:true,course:1}
+}
+// The host opens the lobby to everybody, or closes it. Returns whether that changed something.
+function setListed(key,room,on,host){
+ if(key===OPEN.room||room.mode==='race'||key.length>MAX_KEY||room.listed===on)return false
+ room.listed=on
+ if(on&&room.name==='Unnamed lobby')room.name=cleanName(host+'’s lobby')
+ return true
+}
+module.exports={seatsOf,quickPlay,setListed,OPEN,cleanName,createRoom,listLobbies,newCode,codeOf,findRoom,MAX_NAME,MAX_LISTED}

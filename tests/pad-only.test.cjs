@@ -40,7 +40,7 @@ window.type_=text=>{for(const c of text){
  }
  async function home(){
    const g=await open('/')
-   assert.deepEqual((await g.bar()).slice(0,2),['a Select','x Settings']);assert.ok((await g.bar()).includes('menu Free roam'))
+   assert.deepEqual((await g.bar()).slice(0,2),['a Select','x Settings']);assert.ok((await g.bar()).includes('menu Quick play'))
    assert.equal(await g.selected(),'hquick')
    // No name yet, so Free roam asks for one first. The keyboard comes up on A.
    await g.press(MENU);assert.ok(await g.seen('#driver'));assert.equal(await g.selected(),'driverName')

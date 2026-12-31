@@ -31,7 +31,8 @@ export function readLobbies(data){
  }))
 }
 
-export function createHome({enter,ready:named}){
+export const seatsOf=lobby=>lobby.mode==='race'?8:16
+export function createHome({enter,ready:named,seat}){
  const $=id=>document.getElementById(id)
  const root=$('home')
  let active=document.body.classList.contains('home'),fading=false,view=null,lobbies=[],timer=null,failed=false,drawn=''
@@ -67,7 +68,8 @@ export function createHome({enter,ready:named}){
      meta.textContent=lobby.mode==='race'?'Race cup':courseNames[lobby.course]
      count.className='hcount'
      count.textContent=lobby.drivers===1?'1 driver':lobby.drivers+' drivers'
-     if(lobby.drivers>=8){row.disabled=true;count.textContent='Full · 8/8'}
+     const seats=seatsOf(lobby)
+     if(lobby.drivers>=seats){row.disabled=true;count.textContent='Full · '+seats+'/'+seats}
      if(lobby.drivers)count.classList.add('live')
      row.append(title,meta,count)
      row.onclick=()=>go({room:lobby.room,mode:lobby.mode})
@@ -100,7 +102,7 @@ export function createHome({enter,ready:named}){
    if(name==='create'){if(padded)$('hcourse').querySelector('[aria-pressed=true]').focus();else if(!coarse())nameInput.focus()}
    if(name==='race'){$('hraceStatus').textContent='';$('hracenew').focus()}
    if(name==='racecode'||name==='code'){
-     raceInput.value=raceError.textContent=''
+     raceInput.value=raceError.textContent='';offerLast()
      if(padded)keypad.firstChild.focus()
      else raceInput.focus()
    }
@@ -109,7 +111,23 @@ export function createHome({enter,ready:named}){
  }
  const coarse=()=>matchMedia('(pointer:coarse)').matches
  for(const b of menu.querySelectorAll('button[data-view]'))b.onclick=()=>open(view===b.dataset.view?null:b.dataset.view)
- $('hquick').onclick=()=>go({room:'public'})
+ // The fullest public lobby with a free seat. The open session when the server is slow to say.
+ $('hquick').onclick=()=>{if(active)named(async()=>{
+   const best=await ask('/quick.json?seat='+encodeURIComponent(seat??''))
+   if(best!==undefined)start(best??{room:'public'})
+ })}
+ // Back to the lobby this browser was in last, while somebody is still there.
+ const again=$('hagain')
+ async function offerLast(){
+   again.hidden=true
+   let code=null
+   try{code=localStorage.getItem('lastLobby')}catch{}
+   if(!isRaceCode(code))return
+   const answer=await ask('/room.json?code='+code)
+   if(view!=='code'&&view!=='racecode'||!answer?.found||answer.full)return
+   again.querySelector('b').textContent='Join '+code+' again'
+   again.onclick=()=>go({room:answer.room,mode:answer.mode});again.hidden=false
+ }
  $('hrace').onclick=()=>open(/^race/.test(view)?null:'race')
  const back=()=>open(view==='racecode'?'race':null)
  $('hback').onclick=back
@@ -136,7 +154,7 @@ export function createHome({enter,ready:named}){
    const answer=await ask('/room.json?code='+code)
    if(answer===undefined)return
    if(answer?.found&&!answer.full){go({room:answer.room,mode:answer.mode});return}
-   status.textContent=!answer?offline:answer.full?'That lobby is full. All eight seats are taken.':'No lobby has the code '+code+'. Check it with the host.'
+   status.textContent=!answer?offline:answer.full?'That lobby is full. All '+seatsOf(answer)+' seats are taken.':'No lobby has the code '+code+'. Check it with the host.'
    if(!document.body.classList.contains('controller'))input.select()
  }
  $('hracenew').onclick=()=>host($('hraceStatus'),{name:'Race',course:1,listed:raceListed,mode:'race'})
