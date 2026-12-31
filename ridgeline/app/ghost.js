@@ -5,6 +5,8 @@ import {createGates} from './gates.js'
 import {createCheckpoints} from './checkpoints.js'
 import {view as ownView} from './split.js'
 import {byCourse} from './stages.js'
+import {onRamp} from './megaramp.js'
+import {offTable} from './tabletop.js'
 import {counts} from './tuning.js'
 import {createHoops} from './airfield.js'
 import {Rush} from './airrace.js'
@@ -208,6 +210,8 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause}){
    record()
    return {...spot,y:spot.y+.8}
  }
+ // Laps in the Kitchen: only a real fall counts, down to the floor beside the course.
+ const fallen=({id,fell},{x,y,z})=>id==='big-dipper'?y<-4&&!onRamp(x,z,y):fell!==undefined?y<fell:!event.tall&&y<-4&&offTable(x,z)
  // Returns where to put the driver after a fault.
  function step(sim,cable){
    if(!lap)return
@@ -256,7 +260,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause}){
      record()
      return
    }
-   const why=lap.running&&watch?.step(sim,lap.next,dt)
+   const why=lap.running&&(watch?watch.step(sim,lap.next,dt):event.course===1&&!event.ring&&fallen(event,sim.p)&&'fell')
    if(why)return respawn(why)
  }
  // At most one new model a frame, to spread the work.

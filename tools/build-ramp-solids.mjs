@@ -175,9 +175,8 @@ fs.writeFileSync(path.join(app,'megarampsolids.js'),`// Made by tools/build-ramp
 // its fences, as upright discs: x, z, radius, bottom and height in twentieths.
 import {RAMP} from './megaramp.js'
 import {createTops} from './covers.js'
-import {discs as counters} from './wallcounters.js'
 const discs=[${text}]
-export const rampSolids=RAMP?Array.from({length:discs.length/5},(_,i)=>({x:discs[i*5]/20,z:discs[i*5+1]/20,r:discs[i*5+2]/20,y0:discs[i*5+3]/20,y1:(discs[i*5+3]+discs[i*5+4])/20})).concat(counters.map(([x,z,r,y0,y1])=>({x,z,r,y0,y1}))):[]
+export const rampSolids=RAMP?Array.from({length:discs.length/5},(_,i)=>({x:discs[i*5]/20,z:discs[i*5+1]/20,r:discs[i*5+2]/20,y0:discs[i*5+3]/20,y1:(discs[i*5+3]+discs[i*5+4])/20})):[]
 // What of it is wide enough to come down on: (x, z, ground, y), as in covers.js.
 export const rampTops=createTops(rampSolids.filter(o=>o.r>.6))
 `)

@@ -1,10 +1,11 @@
 // What stands round the Big Dipper is solid as drawn, leaves the lane free, and planes and the helicopter fly
 // and land there. tools/build-ramp-solids.mjs makes the discs.
+import './room.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {vehicles} from '../ridgeline/app/models.js'
-import {tune,roamTune} from '../ridgeline/app/tuning.js'
+import {tune,fastTune} from '../ridgeline/app/tuning.js'
 import {Vector3 as V,Quaternion as Q,Euler} from '../ridgeline/app/node_modules/three/build/three.module.js'
 import {surface,paperHeight,offTable} from '../ridgeline/app/tabletop.js'
 import {point,bankRise,surface as lane,mid,line,locate,LENGTH,HALF,TOP,LOW,UP,upPoint,upLength,molds,gaps,DECK} from '../ridgeline/app/ramplayout.js'
@@ -14,7 +15,7 @@ import {outline,overlap,solids,solidField} from '../ridgeline/app/props.js'
 import {soar,launch,crash,flight,GEAR} from '../ridgeline/app/wings.js'
 import {airGround,flights,zones} from '../ridgeline/app/rings.js'
 import {fly} from '../ridgeline/app/flight.js'
-const {sin,cos,atan2,hypot,max,min,abs,PI}=Math,STEP=1/180,ground=surface(paperHeight),air=airGround(1,ground),field=solidField(rampSolids),zone=zones[1]
+const {sin,cos,atan2,hypot,max,min,abs,PI}=Math,STEP=1/180,whole=surface(paperHeight),ground=Object.assign((x,z,y=50,head)=>whole(x,z,y,head),whole),air=airGround(1,ground),field=solidField(rampSolids),zone=zones[1]
 const planes=vehicles.filter(v=>v.body==='plane').map(v=>tune(v,[0,0,0])),heli=vehicles.find(v=>v.body==='heli')
 const craft=model=>({p:new V(),v:new V(),q:new Q(),omega:new V(),height:air,model,yaw:0,steer:0,wheels:Array(4).fill({length:.3})})
 
@@ -35,7 +36,7 @@ test('no disc reaches into the first two units above the ramp',()=>{
  for(const [x,z,y,name] of places)for(const o of field.near(x,z)??[])assert.ok((o.x-x)**2+(o.z-z)**2>o.r*o.r||o.y1<=y||o.y0>=y+2,name+' '+JSON.stringify(o))
 })
 test('no vehicle that stands on the lane touches one, whichever way it looks',()=>{
- const cars=['whirligust-88','furrowby','tall-order','baron'].map(id=>vehicles.find(v=>v.id===id)).filter(Boolean).map(v=>roamTune(tune(v,[])))
+ const cars=['whirligust-88','furrowby','tall-order','baron'].map(id=>vehicles.find(v=>v.id===id)).filter(Boolean).map(v=>fastTune(tune(v,[])))
  for(const model of cars){
    const b=outline(model),rig={model,p:new V(),q:new Q(),yaw:0},wide=HALF-.02-b.w*cos(.25)-max(b.front,b.rear)*sin(.25)
    for(let s=1;s<LENGTH-1;s+=.5)for(const w of [-wide,-wide/2,0,wide/2,wide]){
@@ -48,7 +49,7 @@ test('no vehicle that stands on the lane touches one, whichever way it looks',()
 })
 test('legs, the cake, the soup, signs and the crowd are there',()=>{
  const at=(x,z,y)=>(field.near(x,z)??[]).some(o=>hypot(o.x-x,o.z-z)<o.r+.3&&y>o.y0&&y<o.y1)
- for(const [name,...p] of [['tower leg',DECK.x0+.9,DECK.z0+.8,0],['cake',149.8,132.6,5],['top tier',149.8,132.6,16],['soup',65.4,130.7,-8],['rim of the pot',65.4+5.5,130.7,-1.4],['title',220.75,145,54],['arch',UP.x+4.35,97.6,4]])assert.ok(at(...p),name)
+ for(const [name,...p] of [['tower leg',DECK.x0+.9,DECK.z0+.8,0],['cake',149.8,132.6,5],['top tier',149.8,132.6,16],['soup',65.4,130.7,-8],['rim of the pot',65.4+5.5,130.7,-1.4],['title',213.7,133.4,41],['arch',UP.x+4.35,97.6,4]])assert.ok(at(...p),name)
  // A vehicle cannot pass below the deck without touching a leg or a brace: along a trestle from end to end.
  let open=0,all=0
  for(let s=20;s<LENGTH-30;s+=1)if(mid(s)>0){const p=line.at(s);for(let y=-20;y<mid(s)-4;y+=3){all++;const rig={model:heli,p:new V(p.x,y,p.z),q:new Q(),yaw:PI/2-p.a};if(!(field.near(p.x,p.z)??[]).some(o=>overlap(rig,o.x,o.z,o.r,o.y0,o.y1)))open++}}

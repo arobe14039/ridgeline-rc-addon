@@ -15,6 +15,9 @@ const {round,floor,ceil,min,max,hypot,sqrt,abs}=Math
 export const CELL=48
 // How far a version may be from the real shape, metres. The first is the fine file.
 const ERRORS=[.02,.05,.15,.45]
+// Fine ridges side by side fray at that: these boxes are cells of their own with less. [x0, x1, z0, z1, below y]
+const FINE=[[-102,-77,-72,-28,-15]],CARE=[.008,.016,.06,.25]
+const fineOf=(x,y,z)=>FINE.findIndex(b=>x>b[0]&&x<b[1]&&z>b[2]&&z<b[3]&&y<b[4])
 const KINDS={Uint32Array,Uint16Array,Float32Array,Uint8Array}
 // Walls, beams and floors, triangles over 60 metres, are a square of their own (0), so that the steps of the others stay small.
 // Families: what is drawn with one material. 11 numbers a corner: place 3, normal 3, color 3 (or picture place 2), two more.
@@ -29,7 +32,7 @@ if(isMainThread&&process.argv[1]===fileURLToPath(import.meta.url)){
  for(const o of meta.list){const fam=family(o);if(!fam)continue
   const {position:P,normal:N,color:C,stuff,finish:F,uv:U,index:I}=read(RAW,o),add=o.kind==='Craft'?16:0,sheet=SHEET[o.name],of=new Map()
   if(o.M.some((v,i)=>abs(v-(i%5?0:1))>1e-9))throw Error(o.name+' does not stand at the origin')
-  for(let t=0;t<I.length;t+=3){const a=I[t]*3,c=I[t+1]*3,d=I[t+2]*3,wide=[0,1,2].some(e=>max(P[a+e],P[c+e],P[d+e])-min(P[a+e],P[c+e],P[d+e])>60),k=wide?0:(floor((P[a]+P[c]+P[d])/3/CELL)+64)*256+floor((P[a+2]+P[c+2]+P[d+2])/3/CELL)+64;let l=of.get(k);if(!l)of.set(k,l=[]);l.push(t)}
+  for(let t=0;t<I.length;t+=3){const a=I[t]*3,c=I[t+1]*3,d=I[t+2]*3,wide=[0,1,2].some(e=>max(P[a+e],P[c+e],P[d+e])-min(P[a+e],P[c+e],P[d+e])>60),care=wide||fam!=='food'?-1:fineOf(P[a],P[a+1],P[a+2]),k=wide?0:care>=0?1e6+care:(floor((P[a]+P[c]+P[d])/3/CELL)+64)*256+floor((P[a+2]+P[c+2]+P[d+2])/3/CELL)+64;let l=of.get(k);if(!l)of.set(k,l=[]);l.push(t)}
   for(const [k,l] of of){const key=fam+'_'+k;let c=cells.get(key);if(!c)cells.set(key,c=[]);const A=new Float32Array(l.length*33);let q=0
    for(const t of l)for(let j=0;j<3;j++){const i=I[t+j];for(let e=0;e<3;e++)A[q++]=P[i*3+e];for(let e=0;e<3;e++)A[q++]=N[i*3+e]
     if(fam==='print'){A[q++]=sheet[0]+U[i*2]*sheet[2];A[q++]=sheet[1]+(1-U[i*2+1])*sheet[3];A[q++]=0}else for(let e=0;e<3;e++)A[q++]=C[i*3+e]
@@ -62,8 +65,8 @@ if(isMainThread&&process.argv[1]===fileURLToPath(import.meta.url)){
   for(let j=0;j<V;j++){const o=first[j]*11;for(let e=0;e<3;e++){const v=P[j*3+e]=A[o+e];lo[e]=min(lo[e],v);hi[e]=max(hi[e],v)}for(let e=0;e<7;e++)T[j*7+e]=A[o+3+e]}
   const mid=lo.map((v,e)=>(v+hi[e])/2);let r=0;for(let j=0;j<V;j++)r=max(r,hypot(P[j*3]-mid[0],P[j*3+1]-mid[1],P[j*3+2]-mid[2]))
   let cur=idx;const levels=[],o=lo.map(v=>floor(v)),long=max(...hi.map((v,e)=>v-o[e])),steps=long>255?128:long>127?256:512;if(long>511)throw Error(key+' is too long')
-  ERRORS.forEach((err,i)=>{
-   const w=.4*err,[q]=S.simplifyWithAttributes(cur,P,3,T,7,(print?[w,w,w,40*err,40*err,0,0]:[.6*w,.6*w,.6*w,2*w,2*w,2*w,4*w]),null,0,err,['ErrorAbsolute','Prune','Sparse',...print?[]:['Permissive']])
+  const care=+key.split('_')[1]>=1e6;(care?CARE:ERRORS).forEach((err,i)=>{
+   const w=.4*err,[q]=S.simplifyWithAttributes(cur,P,3,T,7,(print?[w,w,w,40*err,40*err,0,0]:[.6*w,.6*w,.6*w,2*w,2*w,2*w,4*w]),null,0,err,['ErrorAbsolute','Prune','Sparse',...print||care?[]:['Permissive']])
    cur=q;if(!q.length){levels.push(null);return}
    const own=new Uint32Array(q),[map,u]=E.reorderMesh(own,true,true),VB=new DataView(new ArrayBuffer(u*16)),clip=(v,m)=>max(0,min(m,round(v)))
    for(let j=0;j<map.length;j++){const k=map[j];if(k===0xffffffff)continue;const s=first[j]*11,b=k*16;for(let e=0;e<3;e++)VB.setUint16(b+e*2,clip((A[s+e]-o[e])*steps,65535),true)
