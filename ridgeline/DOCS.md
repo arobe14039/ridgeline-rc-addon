@@ -213,18 +213,30 @@ A hit costs a plane speed for a moment, but you keep the stick and never fall ou
 
 ## Home screen and lobbies
 
-Each room supports **eight drivers**, including both split-screen seats. Full rooms appear disabled in the lobby list. If a shared link leads to a full room, choose another lobby or start a private room. A local second player can join once a seat opens.
+Free roam takes **sixteen drivers** in a room, races take **eight**, counting every split-screen seat. Full rooms appear disabled in the lobby list. If a shared link leads to a full room, choose another lobby or start a private room. A local second player can join once a seat opens.
 
 Peer movement smooths between updates. Recoveries and course changes take effect immediately. The Performance JSON export includes a network section with recent correction distances in simulation meters.
 
 The game opens on the home screen. Nothing is sent to the server until you pick a lobby.
 
 - **Find a lobby** lists open lobbies with their course and driver count. Type to search by name or course. The list refreshes every few seconds.
-- **Start a lobby** takes a name of up to 24 characters, a starting course and a visibility. Listed lobbies can be found and joined by anyone who can open the game. Private lobbies never appear in the list. Share the lobby code or room link from the game menu instead.
-- **Free roam** joins the open session that everyone shares.
+- **Start a lobby** takes a name of up to 24 characters, a starting course and a visibility. Listed lobbies can be found and joined by anyone who can open the game. Private lobbies never appear in the list. Share the lobby code or room link from the game menu instead. The host can change this while driving, with **Who can join** under **Online**.
+- **Quick play** joins the fullest public lobby that has room, or the open session when nobody is driving.
 - **Join with a code** takes the four-letter code of any lobby or race. The code is at the top of the Online tab in the game menu. You can paste a room link here too.
 
 A lobby closes when its last driver leaves. Lobby names are visible to anyone who can reach the game, and the list shows at most 50 lobbies. Links that already include a room open straight into that room. Use **Leave to home screen** in the game menu to come back. On a controller, use the D-pad to move, A to confirm and B to go back.
+
+### Horns, greetings and going to a friend
+
+In free roam, outside trials:
+
+| | Keyboard | Controller | Touch |
+| --- | --- | --- | --- |
+| Horn | H | D-pad right | Tap the middle of the wheel |
+| Greetings | V, then 1 to 3 | D-pad left, then up, right or down | Speech button |
+| More greetings | V again | D-pad left again | All on one sheet |
+
+**Come here!** marks the place you look at for 20 seconds. **Online** in the game menu lists the drivers: **Go there** puts you down beside one, **Mute** hides what one says, and the host can **Remove** one from the lobby. Planes cannot use **Go there**, because they always start on a runway. The horns are CC0 recordings, listed in the [source list](../tools/horn-recordings.json).
 
 Use **Fullscreen** on the home screen or under Settings in the game menu to fill the screen. Press it again to leave fullscreen, or use Escape on desktop. Some mobile browsers and embedded game windows do not support fullscreen; open the game in its own browser tab if the browser blocks it.
 
