@@ -43,7 +43,7 @@ window.games=games;window.me=()=>id;window.at=()=>[sim.p.x,sim.p.z];window.menuO
        const boxes=await measure(page,controls),label=(touch?'touch ':'')+width+'x'+height+' '+name
        if(!boxes.some(x=>x[0]==='.rgBoard'||x[0]==='.rgCard'))problems.push(label+': nothing is shown')
        for(const [s,l,t,r,bottom] of boxes)if(!(l>=-.5&&t>=-.5&&r<=width+.5&&bottom<=height+.5))problems.push(label+': '+s+' is off screen '+[l,t,r,bottom].map(Math.round))
-       boxes.forEach((a,i)=>boxes.slice(i+1).forEach(c=>{if((/rg/.test(a[0])||/rg/.test(c[0]))&&!(a[3]<=c[1]+.5||c[3]<=a[1]+.5||a[4]<=c[2]+.5||c[4]<=a[2]+.5))problems.push(label+': '+a[0]+' overlaps '+c[0])}))
+       boxes.forEach((a,i)=>boxes.slice(i+1).forEach(c=>{if((/rg/.test(a[0])||/rg/.test(c[0]))&&!(a[3]<=c[1]+.5||c[3]<=a[1]+.5||a[4]<=c[2]+.5||c[4]<=a[2]+.5))problems.push(label+': '+a[0]+' overlaps '+c[0]+' '+[a,c].map(x=>x.slice(1).map(Math.round).join(' ')).join(' and '))}))
        if(touch)for(const [,l,t,r,bottom] of await page.evaluate(()=>[...document.querySelectorAll('.rgCard button')].map(e=>{const r=e.getBoundingClientRect();return [0,r.left,r.top,r.right,r.bottom]})))if(r-l<44||bottom-t<44)problems.push(label+': a button is under 44 px')
      }
    }

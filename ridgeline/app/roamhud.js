@@ -56,7 +56,9 @@ body.roaming:not(#_) #cableStatus{top:auto;bottom:calc(var(--b) + 96px)}
 .short .rgCard{width:min(400px,calc(100*var(--vw) - 380px));min-width:300px}.short .rgCard .rgShot{display:none}.short .rgText{padding:8px 14px 10px}.short .rgCount{min-width:44px;height:44px;font-size:27px;top:9px;right:10px}.short .rgCard:has(.rgCount) h2{padding:0 40px}.short .rgText h2{font-size:25px}.short .rgText p{font-size:14px}.short .rgText p+p{font-size:13px;margin-top:2px}
 .short .rgVote{width:min(480px,calc(100*var(--vw) - 330px));min-width:320px}.short .rgVote .rgText{padding:7px 12px 5px}.short .rgPair{gap:8px;padding:0 8px 8px}.short .rgPair .rgShot{display:block;aspect-ratio:16/5}.short .rgPair span{padding:5px 9px 7px}.short .rgPair b{font-size:18px}.short .rgPair span small{display:none}.short .rgPair u{min-height:16px;margin-top:2px;font-size:12px}
 .short .rgBoard{padding:6px 10px;min-width:220px}.short .rgTop b{font-size:18px}.short .rgTime{font-size:26px}.short .rgNow{margin-top:4px;font-size:13px}.short #roam .board{gap:1px;margin-top:4px;font-size:12px}.short #roam .board li{padding:1px 6px}
-.short .rgSay{font-size:14px;padding:6px 12px;max-width:calc(100*var(--vw) - 420px)}.short .counts .rgText{padding-inline:62px}.short .rgDo{margin-top:7px}.short .rgDo button{min-height:44px;font-size:15px}.short .rgWho{margin-top:6px}
+.short .rgSay{font-size:14px;padding:6px 12px;max-width:calc(100*var(--vw) - 460px)}/* What happens takes the place of the points for a moment, so that it stays off the buttons. */
+.touch:is(.narrow,.short).saying .rgBoard .board{display:none}
+.touch.narrow:not(.short) .rgSay{font-size:14px;padding:7px 12px;max-width:calc(100*var(--vw) - 170px)}.short .counts .rgText{padding-inline:62px}.short .rgDo{margin-top:7px}.short .rgDo button{min-height:44px;font-size:15px}.short .rgWho{margin-top:6px}
 .narrow:not(.short) .rgPair b{font-size:19px}.narrow:not(.short) .rgCard .rgShot{aspect-ratio:16/6}.narrow:not(.short) .rgPair .rgShot{aspect-ratio:16/9}
 @keyframes rgIn{from{opacity:0;transform:translateY(-12px)}}
 @media(prefers-reduced-motion:reduce){.rgCard{animation:none}}
@@ -156,6 +158,7 @@ export function createRoamHud({how}){
      const any=on&&(!board.hidden||!card.hidden||!say.hidden)
      document.body.classList.toggle('carded',any&&!card.hidden);document.body.classList.toggle('voting',any&&!card.hidden&&card.classList.contains('rgVote'))
      document.body.classList.toggle('cheering',any&&!card.hidden&&card.classList.contains('stage'))
+     document.body.classList.toggle('saying',any&&!say.hidden)
      if(any!==shown){shown=any;root.hidden=!any;document.body.classList.toggle('roaming',any)}
      if(!on)aim.hidden=has.hidden=true
    }}
