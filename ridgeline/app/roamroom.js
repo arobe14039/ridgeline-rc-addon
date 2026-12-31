@@ -3,6 +3,7 @@
 // finds the places for it in the browser (roamgames.js) when `needs` asks for them. Computer drivers are driven by the
 // browser of whoever plays alone; here they are seats like any other.
 import {SEATS,FULL,KINDS,CHEERS,createGame,createParty,createInvite,needsTwo} from './roamrules.js'
+import {createWork} from './roamwork.js'
 import {vehicles as fleet} from './models.js'
 const {max,round,hypot,abs,random,floor}=Math
 export const RIVALS=3
@@ -12,7 +13,7 @@ const point=p=>Array.isArray(p)&&p.length===3&&p.every(n=>Number.isFinite(n)&&ab
 const flies=s=>['plane','heli'].includes(fleet[s?.state?.[18]]?.body)
 const row=p=>[p.x,p.y,p.z].map(n=>round(n*100)/100)
 // `hire`: a new driver number. `goods`: what lies on the scale, {plate, on}, or null where there is none.
-export function createRoam(room,{hire,goods=()=>null}){
+export function createRoam(room,{hire,goods=()=>room.roam?.work?.goods??null,world}){
  const seats=Array(SEATS).fill(null) // {id, s: connection or null, bot: number or -1, away: s}
  let invite=null,round_=0,game=null,party=null,only=new Set(),yard=null,stand=null,cheer=0,needs=null,token=0,held=0,pending=null,leave=0,last='',sent=0,news=[],host=null,waiting=0
  const seatOf=id=>seats.findIndex(x=>x?.id===id)
@@ -109,8 +110,15 @@ export function createRoam(room,{hire,goods=()=>null}){
      else if(what==='game')pending=at&&!spots.some(p=>!p)?{middle:at,spots}:{fail:true}
    }
  }
+ // The Kitchen's jobs, only there.
+ let work=null
+ function jobs(){
+   if(room.course===1&&world)work??=createWork(room,{world,heldBy:k=>!!room.shared?.holds(k)})
+   else if(work){work.dispose();work=null}
+ }
  // ---- Every tick ---------------------------------------------------------------------------
  function tick(dt){
+   jobs();work?.tick(dt)
    news=[]
    for(let i=0;i<SEATS;i++){
      const x=seats[i];if(!x||x.bot>=0)continue
@@ -180,5 +188,8 @@ export function createRoam(room,{hire,goods=()=>null}){
    return JSON.stringify({roam:v,revision:room.revision},(k,n)=>k==='left'?round(n*100)/100:n)
  }
  function reset(){invite=game=party=needs=pending=null;cheer=0;only.clear();dismiss();seats.fill(null);last=''}
- return {message,tick,text,reset,get busy(){return busy()},get cars(){return bots().filter(x=>x.state)},hello(){return JSON.stringify({roam:view(),revision:room.revision})}}
+ return {message,tick,text,reset,get busy(){return busy()},get work(){return work},get orders(){return game?.kind==='order'},get cars(){return bots().filter(x=>x.state)},hello(){return JSON.stringify({roam:view(),...work&&{work:work.state(true)},revision:room.revision})},
+  // The state of the jobs, when something moved.
+  progress(){const w=work?.state();return w?JSON.stringify({work:w,revision:room.revision}):null},
+  dispose(){work?.dispose();work=null}}
 }
