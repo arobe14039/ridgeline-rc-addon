@@ -24,12 +24,13 @@ export function roomTop(x,z,y=Infinity,head=1.2){
  const u=(x-S.x0)/S.step,v=(z-S.z0)/S.step,i=min(floor(u),S.w-2),j=min(floor(v),S.d-2),a=u-i,b=v-j,high=(y+head)*100
  return (lineTop(i,j,high)*(1-a)+lineTop(i+1,j,high)*a)*(1-b)+(lineTop(i,j+1,high)*(1-a)+lineTop(i+1,j+1,high)*a)*b
 }
-// The underside of the lowest thing above it, or Infinity.
+// The underside of the lowest thing above it, or Infinity when that is far away, like the ceiling.
+const NEAR=8
 export function roomRoof(x,z,y,head=1.2){
  if(!inside(x,z)||y===NONE)return Infinity
  const i=min(Math.round((x-S.x0)/S.step),S.w-1),j=min(Math.round((z-S.z0)/S.step),S.d-1),n=S.most[j*S.w+i],high=(y+head)*100;let q=start(i,j),h=Infinity
  for(const e=q+n;q<e;q++){if(S.lows[q]<=high)break;h=S.lows[q]/100}
- return h
+ return h>y+NEAR?Infinity:h
 }
 // Is there something solid on this line between two heights? `up`: how far its top must stand out above the lower one.
 export function roomBlocks(x,z,low,high){

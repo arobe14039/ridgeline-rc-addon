@@ -36,9 +36,9 @@ import {hall,doorway} from './gamesroom.js'
 import {playPlaces,playRegion,offRoom,playMiddle,playReach,guard,pilot,roomWidth,roomDepth,marks,dropStart,chartColor,loop,lane,playSlabs} from './playroom.js'
 import {createStunts} from './stunts.js'
 import {holdOnRamp} from './megaramp.js'
-import {holdInRoom} from './roomsolid.js'
+import {holdInRoom,roomTop,ROOM} from './roomsolid.js'
 import {parts,holdParts,moveParts} from './roomparts.js'
-import {tablePlaces,tableCenter,tableDepth,cupStart,cupStarts,offTable,offKitchen,bumpProps,tableRegion,raceLine,kitchenSlabs} from './tabletop.js'
+import {tablePlaces,roomPlaces,tableCenter,tableDepth,cupStart,cupStarts,offTable,offKitchen,bumpProps,tableRegion,raceLine,kitchenSlabs} from './tabletop.js'
 import {offroadChart,south as worktopEnd} from './offroad.js'
 import {table as dinnerTable,tableChart,tourStarts} from './pizzeria.js'
 import {createGarage} from './garage.js'
@@ -180,7 +180,7 @@ const pipeline=createPipeline(gl,cam),sunTint=new T.Color(1,.72,.42)
 let scene=desert,course=0,revision=-1,host=null,places,extent,unit,mapX,mapZ
 const courses=['Red Rock Pass','Kitchen Workshop','Playroom Speedway','Proving Ground','The Backyard',...raceCourses.slice(5).map(c=>c.title)]
 function region(x,z){
- return course>4?raceCourses[course].regionAt(x,z):course===4?yardRegion(x,z):course===3?labRegion(x,z):course===2?playRegion(x,z):course?tableRegion(x,z):rockRegion(x,z)
+ return course>4?raceCourses[course].regionAt(x,z):course===4?yardRegion(x,z):course===3?labRegion(x,z):course===2?playRegion(x,z):course?tableRegion(x,z,sim?.p.y):rockRegion(x,z)
 }
 document.body.append(gl.domElement)
 // Keep physics and UI at native timing and size. Only the 3D buffer scales.
@@ -521,13 +521,13 @@ function loadCourse(index){
  rescue.course(scene,index,course?stages[course].solid:rockHeight)
  if(runways[index].length)fields[index]??=buildAirfield(scene,index,course?stages[course].height:rockHeight)
  loadProps(index)
- places=[rockPlaces,tablePlaces,playPlaces,[...stations,...hallPlaces],yardPlaces][course]??raceCourses[course].places
+ places=[rockPlaces,[...tablePlaces,...roomPlaces.slice(0,-1)],playPlaces,[...stations,...hallPlaces],yardPlaces][course]??raceCourses[course].places
  // The middle of the course, for the ones that are not built round 0, 0.
  mapX=[(basin.x1-rockExtent)/2,(dinnerTable.x1-60)/2,playMiddle,(bay.x1-64)/2,(plot.x1-fence)/2][index]??raceCourses[index].layout.chart.x??0
  mapZ=index>4?raceCourses[index].layout.chart.z:index===1?tableCenter:index===3?(testHall.z1-64)/2:index?0:(south-rockExtent)/2
  extent=[(basin.x1+rockExtent)/2,max(tableDepth,dinnerTable.x1+60)/2+4,playReach+3,(bay.x1+66)/2,(plot.x1+fence)/2+4][course]??raceCourses[course].layout.chart.extent
- // The mega ramp goes all the way round the counter and the dinner table.
- if(index===1&&bigDipper){mapX=60;mapZ=.5;extent=166}
+ // The whole room round the counter and the dinner table.
+ if(index===1&&bigDipper){mapX=(ROOM.x0+ROOM.x1)/2;mapZ=(ROOM.z0+ROOM.z1)/2;extent=196}
  unit=extent/360
  document.title='Ridgeline RC • '+courses[course]
  for(const name of ['course','atlasTitle'])$(name).textContent=courses[course].toUpperCase()
@@ -785,7 +785,7 @@ const trials=createTrials({storage,times,dt:STEP,applause:createApplause({sound,
      const X=point.x+back*sin(point.a),Z=point.z+back*cos(point.a)
      if([...others.values()].some(o=>hypot(o.X-X,o.Z-Z)<3.4))continue
      // The level ground behind a trial is short.
-     if((offroad||once)&&(back>(once?8:4)||abs(terrainHeight(X,Z,Infinity)-terrainHeight(point.x,point.z,Infinity))>.3))break
+     if((offroad||once)&&(back>(once?8:4)||abs(terrainHeight(X,Z,point.y??Infinity)-terrainHeight(point.x,point.z,point.y??Infinity))>.3))break
      spot={...point,x:X,z:Z};break
    }
    teleport(spot);safe=[spot]
@@ -1787,7 +1787,7 @@ function chartTerrain(){
    return
  }
  const chartHeight=course?stages[course].height:rockHeight
- // Beside the counter only the mega ramp is on the map.
+ // Beside the counter lies the whole room: floor, worktops, shelves and the ramps, all lighter the higher they are.
  const ramp=course===1&&bigDipper?new Uint8Array(cells*cells):null
 const row=new Float64Array(cells+1)
 for(let j=0;j<cells;j++){
@@ -1831,6 +1831,12 @@ for(let j=0;j<cells;j++){
    else if(u< -23&&v< -3&&h>.04)rgb=[183,175,158]
    else if(u>26&&v< -6&&h>.03)rgb=u<42?[95,160,156]:[178,81,68]
    if(rgb)for(let c=0;c<3;c++)image.data[ink+c]=(rgb[c]+value*68)*shade
+ }
+ if(ramp&&offTable(u,v)&&!(rampTop(u,v)>-Infinity)){
+   const y=roomTop(u,v,40,0)
+   if(y===-Infinity)continue
+   const k=(y<-27.5?.62:y<-3?.8:y<3?1.2:1.34)*light
+   image.data.set(y<-27.5?[104*k,92*k,82*k,255]:[158*k,122*k,88*k,255],ink);continue
  }
  if(ramp&&h>ROOM_FLOOR&&rampTop(u,v)>-Infinity){
    // Lighter the higher it is.

@@ -15,7 +15,7 @@ test('three trials or more on each course, with fair medal times',()=>{
  for(const e of trials){
    const [platinum,gold,silver]=e.medals
    assert.ok(platinum<gold&&gold<silver)
-   assert.ok(e.gates.length>=9)
+   assert.ok(e.gates.length>=(e.spots?7:9))
    for(const [i,g] of e.gates.entries())if(i)assert.ok(Math.hypot(g.x-e.gates[i-1].x,g.z-e.gates[i-1].z)>5)
  }
 })

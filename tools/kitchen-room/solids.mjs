@@ -43,6 +43,16 @@ for(let k=0;k<W*D;k++){
  const all=[];for(const [t,b] of out){const p=all.at(-1);if(p&&p[1]-t<GAP)p[1]=min(p[1],b);else all.push([t,b])}
  const keep=all.filter(([t,b])=>t-b>.04||t<-27.5).slice(0,12)
  most[k]=keep.length;for(const [t,b] of keep){tops.push(round(max(-29,t)*100));lows.push(round(max(-30,min(b,t-.02))*100))}}
+// Gaps between planks that are narrower than two lines are only drawn: where both neighbors to one side and the other have
+// a floor at about the same height and this line has none, it gets one.
+{const at=new Uint32Array(W*D+1);for(let k=0;k<W*D;k++)at[k+1]=at[k]+most[k]
+ const near=(k,y)=>{for(let q=at[k];q<at[k+1];q++)if(abs(tops[q]-y)<45)return q;return -1},add=new Map();let filled=0
+ for(let j=1;j<D-1;j++)for(let i=1;i<W-1;i++){const k=j*W+i;if(most[k]>=12)continue
+  for(const s of [1,W])for(let q=at[k-s];q<at[k-s+1];q++){const r=near(k+s,tops[q]);if(r<0||tops[q]<-2750)continue;const y=round((tops[q]+tops[r])/2),b=max(lows[q],lows[r]);if(y-b>300)continue
+   let free=near(k,y)<0;for(let e=at[k];e<at[k+1]&&free;e++)if(tops[e]>y-45&&lows[e]<y+20)free=false
+   const l=add.get(k)??[];if(!free||l.some(p=>abs(p[0]-y)<45)||l.length+most[k]>=12)continue;l.push([y,b]);add.set(k,l);filled++}}
+ const T=[],L=[];for(let k=0;k<W*D;k++){const l=[];for(let q=at[k];q<at[k+1];q++)l.push([tops[q],lows[q]]);const m=add.get(k);if(m){l.push(...m);l.sort((a,b)=>b[0]-a[0]);most[k]=l.length}for(const [t,b] of l){T.push(t);L.push(b)}}
+ tops.length=lows.length=0;for(const v of T)tops.push(v);for(const v of L)lows.push(v);console.log(filled,'narrow gaps closed')}
 // Each list as differences along the row, which packs well.
 const T=Int16Array.from(tops),L=Int16Array.from(lows);
 const head=Buffer.alloc(32);[X0,Z0,STEP,W,D,T.length].forEach((v,i)=>head.writeFloatLE(v,i*4))

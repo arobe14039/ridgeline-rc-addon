@@ -1,8 +1,9 @@
 // The Big Dipper's time trial with the game's own rules: gates, checkpoints, times and saved ghosts.
+import './room.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {vehicles} from '../ridgeline/app/models.js'
-import {tune,roamTune,clean,counts} from '../ridgeline/app/tuning.js'
+import {tune,fastTune,clean,counts} from '../ridgeline/app/tuning.js'
 import {STEP} from '../ridgeline/app/physics.js'
 import {driverOf} from '../ridgeline/app/motorbike.js'
 import {Vector3 as V} from '../ridgeline/app/node_modules/three/build/three.module.js'
@@ -13,11 +14,11 @@ import {outline,solids,solidField} from '../ridgeline/app/props.js'
 import {events,eligible,posts,Lap,crossing,restart,scaleOf,pack,unpack,saveBest,loadBest,RATE} from '../ridgeline/app/trials.js'
 import {createTimes} from '../ridgeline/app/times.cjs'
 const {sin,cos,atan2,hypot,max,min,asin,abs}=Math,clamp=(x,a,b)=>max(a,min(b,x))
-const ground=surface(paperHeight,terrainPatches(),true),field=solidField(solids(1,ground)),event=events.find(e=>e.id==='big-dipper'),{gates}=event
+const whole=surface(paperHeight,terrainPatches(),true),ground=Object.assign((x,z,y=50,head)=>whole(x,z,y,head),whole),field=solidField(solids(1,ground)),event=events.find(e=>e.id==='big-dipper'),{gates}=event
 const land=vehicles.filter(v=>!v.retired&&!['plane','heli'].includes(v.body)),nose=new V(),right=new V()
 // From checkpoint `from` to the finish without help. Returns the finished run, or what went wrong.
 function drive(v,{from=0,seconds=150,off=Infinity}={}){
- const car=new (driverOf(v))(ground,roamTune(tune(v,[]))),lap=new Lap(event,STEP),spot=restart(event,from),side=v.id==='tussock-500'?-4.5:0
+ const car=new (driverOf(v))(ground,fastTune(tune(v,[]))),lap=new Lap(event,STEP),spot=restart(event,from),side=v.id==='tussock-500'?-4.5:0
  car.reset(spot.x,spot.z,spot.a);assert.ok(abs(car.p.y-spot.y)<1.6,'stands at '+car.p.y)
  // On from a checkpoint the clock and the gates run already.
  if(from){lap.begin(0,car);lap.next=from+1;lap.jump()}

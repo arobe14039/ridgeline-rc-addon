@@ -5,7 +5,6 @@
 import {FLOOR} from './rampcourse.js'
 import {height,locate,surface,LENGTH,banks,molds,openings,home,wall,wings,WALLS,upPoint,upLength,UP,DECK,TOP,HALF} from './ramplayout.js'
 import {trial,ways} from './ramptrial.js'
-import {boxes} from './wallcounters.js'
 const {abs,min,max,sin,cos,hypot,floor,sign}=Math
 // Without the ramp: for the export to Unreal, which has its own. In the browser add ?noramp to the address, in
 // Node set NORAMP=1.
@@ -34,15 +33,10 @@ function onClimb(x,z){
  return upPoint(max(0,min(upLength,hit.u+along)),0).y
 }
 const onDeck=(x,z)=>x>=DECK.x0&&x<=DECK.x1&&z>=DECK.z0&&z<=DECK.z1||x>=UP.top-.1&&x<=DECK.x1&&abs(z-UP.z)<=UP.half?TOP:NONE
-// The worktops along the window and the stove, and what is flat on top of the things on them. In the picture they reach
+// The worktops along the window, the stove and the east wall. What stands on them is in roomsolid.js. In the picture they reach
 // a little further than where the wood of the lane joins them.
 const worktops=WALLS.map(([a,b,c,d])=>a<-130?[a,b+1.1,c,d]:[a,b,c,d+1.1])
-// A run of cardboard over the toaster, for driving: x, height of its middle, true where the toaster carries it.
-export const cardRun=[[92,-.4],[118,6],[134,12.8,true],[156,12.8],[184,-.4]]
-const RUN={z:-181,half:4,over:.55}
-const runTop=(x,z)=>{if(abs(z-RUN.z)>RUN.half||x<=cardRun[0][0]||x>=cardRun.at(-1)[0])return NONE;const i=cardRun.findIndex(p=>p[0]>x),[a,p]=cardRun[i-1],[b,q]=cardRun[i];return p+(q-p)*(x-a)/(b-a)+RUN.over}
 const onWall=(x,z)=>worktops.some(([a,b,c,d])=>x>=a&&x<=b&&z>=c&&z<=d)?0:NONE
-const onBox=(x,z)=>{let h=NONE;if(x<-119||z<-170)for(const [a,b,c,d,,top] of boxes)if(top>h&&x>=a&&x<=b&&z>=c&&z<=d)h=top;return h}
 // The lane and the worktop that rolls down to it. Their cells are found once, on the first question.
 let laid=null
 function survey(){
@@ -50,7 +44,7 @@ function survey(){
  for(const [x,,z,half] of ways){const r=half+3;for(let X=x-r;X<x+r+CELL;X+=CELL)for(let Z=z-r;Z<z+r+CELL;Z+=CELL)laid[cellOf(X,Z)]=1}
  for(const m of molds)for(let s=m.a;s<=m.b;s+=1)for(let t=0,n=Math.ceil(m.wide(s)/2);t<=n;t++){const [x,,z]=m.at(s,t/n);for(const i of [-1,0,1])for(const j of [-1,0,1])laid[cellOf(x+i*2,z+j*2)]=1}
  for(const g of wings)for(let s=g.a-g.flare;s<=g.b+g.flare;s+=1)for(let t=0;t<=1;t+=.1){const [x,,z]=g.at(s,t);for(const i of [-1,0,1])for(const j of [-1,0,1])laid[cellOf(x+i*2,z+j*2)]=1}
- for(const [a,b,c,d] of [...worktops,...boxes])for(let x=a;x<b+CELL;x+=CELL)for(let z=c;z<d+CELL;z+=CELL)laid[cellOf(min(x,b),min(z,d))]=1
+ for(const [a,b,c,d] of worktops)for(let x=a;x<b+CELL;x+=CELL)for(let z=c;z<d+CELL;z+=CELL)laid[cellOf(min(x,b),min(z,d))]=1
  for(let s=home.a;s<=LENGTH;s+=1)for(const k of [-1,1])for(let d=0;d<=home.reach(s,k)+1;d+=1){const [x,,z]=home.at(s,k,d);for(const i of [-1,0,1])for(const j of [-1,0,1])laid[cellOf(x+i*2,z+j*2)]=1}
 }
 const walled=s=>banks.some(b=>s>b.a-b.fore&&s<b.b+b.aft),open=s=>openings.some(([a,b])=>s>a-.2&&s<b+.2)
@@ -67,7 +61,7 @@ export function rampTop(x,z,y=Infinity,head=1.2){
  if(!laid)survey()
  if(!laid[cellOf(x,z)])return NONE
  let h=NONE
- for(const f of [onClimb,onDeck,onLane,onWall,runTop,onBox]){const t=f(x,z);if(t>h&&t-THICK<=y+head)h=t}
+ for(const f of [onClimb,onDeck,onLane,onWall]){const t=f(x,z);if(t>h&&t-THICK<=y+head)h=t}
  return h
 }
 // The underside of what is above it, or Infinity.
@@ -77,7 +71,7 @@ export function rampRoof(x,z,y,head=1.2){
  if(!laid[cellOf(x,z)])return Infinity
  let h=Infinity
  // From -Infinity it asks what is over the lane itself.
- for(const f of y===NONE?[onClimb,onDeck]:[onClimb,onDeck,onLane,onWall,runTop]){const t=f(x,z);if(t>NONE&&t-THICK>y+head)h=min(h,t-THICK)}
+ for(const f of y===NONE?[onClimb,onDeck]:[onClimb,onDeck,onLane,onWall]){const t=f(x,z);if(t>NONE&&t-THICK>y+head)h=min(h,t-THICK)}
  return h
 }
 
@@ -96,7 +90,7 @@ export function onRamp(x,z,y=Infinity,calm=false){
    if(calm&&!good||y<low-(calm?1.3:BELOW))continue
    if((X-x)**2+(Z-z)**2<(calm?half-3:half+BESIDE)**2)return true
  }
- return calm&&worktops.some(([a,b,c,d])=>x>a+3&&x<b-3&&z>c+3&&z<d-3)&&onBox(x,z)===NONE&&runTop(x,z)===NONE&&abs(y)<3
+ return calm&&worktops.some(([a,b,c,d])=>x>a+3&&x<b-3&&z>c+3&&z<d-3)&&abs(y)<3
 }
 
 // ---- What holds a vehicle on it: the leaning walls outside the banks and the fences -----------------
@@ -112,11 +106,9 @@ export const guards=[]
    const y=TOP,{x0,x1,z0,z1}=DECK,edge=UP.z-UP.half
    line([{x:x0+.3,y,z:z0+.2},{x:x1-.2,y,z:z0+.2},{x:x1-.2,y,z:z1-.2},{x:UP.top,y,z:z1+.2}],()=>2.2)
    line([{x:x0+.2,y,z:141+HALF+.4},{x:x0+.2,y,z:edge}],()=>2.2)
-   // The walls of the room, the cupboards under the worktops along them, and the big things on top.
+   // The walls of the room.
    const stand=(points,y0,y1)=>{for(let i=1;i<points.length;i++){const [a,b]=points[i-1],[c,d]=points[i],l=hypot(c-a,d-b);guards.push({x:a,z:b,l,dx:(c-a)/l,dz:(d-b)/l,y0,y1})}}
    stand([[-141.4,181],[-141.4,-196.3],[242,-196.3],[242,181],[-141.4,181]],FLOOR,74)
-   for(const [a,b,c,d] of worktops)stand([[a,c],[b,c],[b,d],[a,d],[a,c]],FLOOR,-2.2)
-   for(const [a,b,c,d,y0,y1] of boxes)stand([[a,c],[b,c],[b,d],[a,d],[a,c]],y0,y1-.2)
  }
 }
 const fenced=new Map()
