@@ -1,8 +1,14 @@
-// Copied by tools/sync-mega-ramp.mjs from ridgeline-unreal, scripts/kitchen-ramp, 5faa15de. Change it there.
+// Copied by tools/sync-mega-ramp.mjs from ridgeline-unreal, scripts/kitchen-ramp, acc01933. Change it there.
 // The Big Dipper: the Kitchen's mega ramp. One line in plan, one profile along it, everything else follows.
 // Web axes: metres, y up, z south. Used by the test drives (drive.mjs), the models (models.js) and the export.
 const {sin,cos,tan,abs,min,max,hypot,PI,sqrt,atan2}=Math,RAD=PI/180
 export const FLOOR=-28
+// ---- A hop on which every land vehicle lands evenly, whatever its speed: a ramp to a lip, a level top, a long slope down, a short rest.
+// lip: degrees. high, top, slope, rest: m. foot: radius at the ramp's foot. Flat out they fly on to the slope, slower ones land on the level top.
+// The same as in scripts/vehicles/hops.mjs, which tests it with all of them.
+export const HOP={lip:7,high:.7,top:8,slope:10,rest:3,foot:20}
+export function hop(k=HOP){const t=tan(k.lip*RAD),f=k.foot*t,ramp=f+(k.high-f*t/2)/t,beat=ramp+k.top+k.slope+k.rest,e=.18,g=x=>(x<e?x*x/(2*e):x>1-e?1-e-(1-x)**2/(2*e):x-e/2)/(1-e)
+ return {beat,at:d=>d<=0||d>=beat?0:d<f?d*d/2/k.foot:d<ramp?f*t/2+(d-f)*t:d<ramp+k.top?k.high:d<ramp+k.top+k.slope?k.high*(1-g((d-ramp-k.top)/k.slope)):0}}
 // ---- Profile: arcs and straights in the upright plane. Every piece starts where the last one ended.
 // bend(to,R): turn the slope to `to` degrees with radius R. run(L): straight on for L along the slope.
 export function profile(x,y,a,list){
@@ -17,6 +23,8 @@ export function profile(x,y,a,list){
   // Eased climb or drop by q over p metres; n waves of length q and height r; down (or up) the present slope until bend(0,R) ends at height p.
   else if(kind==='ease'){const d0=d,h0=h,L=p,H=q;d+=L;h+=H;s=0;pieces.push({d0,d1:d,at:D=>{const t=max(0,min(1,(D-d0)/L));return h0+H*t*t*(3-2*t)}})}
   else if(kind==='waves'){const d0=d,h0=h,l=q,H=r;d+=p*q;s=0;pieces.push({d0,d1:d,at:D=>h0+H/2*(1-cos((D-d0)/l*2*PI))})}
+  // n hops in a row, all alike: see hop() above.
+  else if(kind==='hops'){const d0=d,h0=h,o=hop(q);d+=p*o.beat;s=0;pieces.push({d0,d1:d,at:D=>h0+o.at(min(D-d0,p*o.beat-1e-9)%o.beat)})}
   else if(kind==='to'){const v=p-h-Math.sign(p-h)*q*(1-cos(s)),d0=d,h0=h,t=tan(s),l=v/t;if(l<0)throw new Error('no room for a slope to '+p);d+=l;h+=v;pieces.push({d0,d1:d,at:D=>h0+(D-d0)*t});
    const R=q*Math.sign(-s),d1=d,h1=h,s1=s;d+=-R*sin(s1);h+=-R*(1-cos(s1));pieces.push({d0:d1,d1:d,at:D=>{const t=Math.asin(max(-1,min(1,(D-d1)/R+sin(s1))));return h1-R*(cos(t)-cos(s1))}});s=0}
   else if(kind==='until'){if(p<d)throw new Error('the straight is too short by '+(d-p));const d0=d,h0=h;d=p;pieces.push({d0,d1:d,at:()=>h0});s=0}

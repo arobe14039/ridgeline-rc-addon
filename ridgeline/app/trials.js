@@ -12,9 +12,11 @@ import {loop as garageLoop,loopLength as garageLength,HALF as GARAGE} from './ba
 import {stages} from './stages.js'
 import {rings,pass} from './rings.js'
 import {bigDipper} from './megaramp.js'
+import {roomTrials} from './roomtrials.js'
 const {abs,hypot,floor,round,max,min,sqrt}=Math
-// Raise this when a handling change makes older laps unfair to chase.
-const RULES=3
+// Raise this when a handling change makes older laps unfair to chase. The Kitchen and the Proving Ground got
+// faster cars (`fastTune`), so their circuits count one more.
+const RULES=3,FASTER=4
 // Ghosts store 15 poses a second. Laps over ten minutes keep only the time.
 export const RATE=15,LIMIT=RATE*600
 const FIELDS=12
@@ -25,8 +27,8 @@ export const FAULT=5
 // apart but still counts a car that crosses in the air. `over` is for a gate with
 // nothing above it that cars fly over in a high arc.
 // Laps set on an older layout do not match and are ignored.
-function fingerprint(points){
- let hash=RULES
+function fingerprint(points,rules=RULES){
+ let hash=rules
  for(const {x,z,y=0} of points)for(const v of [x,z,y])hash=(Math.imul(hash,31)+round(v*20))|0
  return hash>>>0
 }
@@ -39,7 +41,7 @@ function circuit(id,name,points,length,half,spacing,start,course=id){
    const {x,z,y,dx,dz}=points[k]
    gates.push({x,z,y,dx,dz,half:points[k].half??half})
  }
- return {id,course,name,gates,start,length,path:points,version:fingerprint(points)}
+ return {id,course,name,gates,start,length,path:points,version:fingerprint(points,course===1||course===3?FASTER:RULES)}
 }
 function kitchen(){
  const first=cupPath.findIndex(p=>p.x>=-9.8)
@@ -89,12 +91,14 @@ export const tours=[
  circuit('play-tour','Board Game Boulevard',boardPath,boardLength,boardHalf+.8,40,boardStart,2),
  harvest(),
  // The mega ramp: once from the tower to the dinner table instead of round and round.
- ...bigDipper?[{...bigDipper,gates:bigDipper.gates.map(g=>({...g,over:20})),version:fingerprint(bigDipper.gates)}]:[]
+ ...bigDipper?[{...bigDipper,gates:bigDipper.gates.map(g=>({...g,over:20})),version:fingerprint(bigDipper.gates,FASTER)}]:[]
 ]
 // Everything a driver can start. Circuits are laps, but one with `once` ends at its last gate. Offroad trials run once from
 // the first gate to the last, from checkpoint to checkpoint, for anything with
 // ground clearance. Ring courses run once, for the plane.
-export const events=[...circuits.filter(Boolean),...tours,...stages.map(({pieces,props,...s})=>({...s,offroad:true,version:fingerprint(s.path)})),...rings]
+export const events=[...circuits.filter(Boolean),...tours,...stages.map(({pieces,props,...s})=>({...s,offroad:true,version:fingerprint(s.path)})),...rings,
+ // Round the Kitchen's own room.
+ ...roomTrials.map(e=>({...e,...e.path&&{offroad:true},version:fingerprint(e.path??e.gates)}))]
 const find=id=>events.find(e=>e.id===id)
 export const eligible=(event,body)=>event.ring?body==='plane':body!=='heli'&&body!=='plane'&&!(event.offroad&&['racer','crumpet','whirligust','buggy','sprint','formula'].includes(body))
 const single=event=>!!(event.offroad||event.ring||event.once)

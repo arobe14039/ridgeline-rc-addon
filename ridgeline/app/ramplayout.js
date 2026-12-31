@@ -1,4 +1,4 @@
-// Copied by tools/sync-mega-ramp.mjs from ridgeline-unreal, scripts/kitchen-ramp, 5faa15de. Change it there.
+// Copied by tools/sync-mega-ramp.mjs from ridgeline-unreal, scripts/kitchen-ramp, acc01933. Change it there.
 // All numbers of the Big Dipper, the Kitchen's mega ramp. Change them here only, then run drive.mjs.
 // One lap of the room: s = metres along the line from the edge of the start deck, w = metres to the right of its middle.
 // South aisle: the drop and two mega gaps. West: rhythm up to the counter, a leap. North: rollers, up to the counter, islands. East: up and onto the table.
@@ -24,7 +24,7 @@ const RIM=COUNTER
 // table: starts at x, z toward dir, u: [ramp, top, landing] in metres, h high, half wide. bowl: r to its edge, flat bottom, deep.
 export const hits=[
  {kind:'table',x:-73.5,z:35.3,dir:[0,-1],u:[6.5,5,7.5],h:1.7,half:4},{kind:'table',x:-73.5,z:9.3,dir:[0,-1],u:[6.5,6,7.5],h:1.9,half:4},
- {kind:'table',x:-73.5,z:-14.7,dir:[0,-1],u:[6,.6,4.5],h:1.5,half:4},{kind:'table',x:37.5,z:-128,dir:[1,0],u:[6.5,5,7.5],h:1.7,half:4},
+ {kind:'table',x:-73.5,z:-14.7,dir:[0,-1],u:[7,2,7],h:1.2,half:4},{kind:'table',x:37.5,z:-128,dir:[1,0],u:[6.5,5,7.5],h:1.7,half:4},
  {kind:'bowl',x:173,z:-113,r:10.5,flat:3.5,deep:2.8,ring:2.5}]
 export const hitUV=(h,x,z)=>[(x-h.x)*h.dir[0]+(z-h.z)*h.dir[1],-(x-h.x)*h.dir[1]+(z-h.z)*h.dir[0]]
 export function hitAt(x,z){let y=0;for(const h of hits){
@@ -55,7 +55,7 @@ for(const m of molds){
    return m.y(s,1-d/k,m.edge(s)[1],still(x,z))+hitAt(x,z)}return null}}
 // Wings: on the lane's other side the wood goes on to the worktops along the walls, where the lane runs at their height.
 // s from a to b, wider by `flare` at both ends of the way; far: where the wall's worktop is flat (x or z). t: 0 at the lane's left edge, 1 there.
-export const wings=[{id:'west',a:386,b:434,flare:6,far:-120.8},{id:'north',a:696,b:723,flare:4.5,far:-175.8}]
+export const wings=[{id:'west',a:386,b:434,flare:6,far:-120.8},{id:'north',a:696,b:723,flare:4.5,far:-175.8},{id:'east',a:899,b:909,flare:3.5,far:220.8}]
 for(const g of wings){const p=line.at(g.a);g.long=abs(sin(p.a)*(g.far-p.x)-cos(p.a)*(g.far-p.z))-HALF
  // Both ends are cut in a round: a quarter circle out of the lane's edge and another into the worktop's.
  const round=d=>{const q=max(0,g.flare-d);return g.flare-Math.sqrt(g.flare**2-min(g.flare,q)**2)}
@@ -66,7 +66,9 @@ for(const g of wings){const p=line.at(g.a);g.long=abs(sin(p.a)*(g.far-p.x)-cos(p
  g.find=(x,z)=>{const s=g.a-((x-p.x)*cos(p.a)+(z-p.z)*sin(p.a)),t=(-((x-p.x)*sin(p.a)-(z-p.z)*cos(p.a))-HALF)/g.long;return t>=0&&t<=1&&s>=g.end(t,-1)&&s<=g.end(t,1)?g.y(s,t):null}}
 export const inWing=s=>max(0,...wings.map(g=>smooth(g.a-g.flare-7,g.a-g.flare-1,s)*smooth(g.b+g.flare+7,g.b+g.flare+1,s)))
 // The worktops along the walls, flat at height 0: [x0,x1,z0,z1]. The stove stands between the second and the third; the last is Bakery Row in the east.
-export const WALLS=[[-142,-120.8,-195,179],[-119,-9.4,-197,-175.8],[32.6,197,-197,-175.8]]
+// Doorways through the cabinets under the molds, open from the floor to `top`, in places of the room (The Helter-Skelter runs through).
+export const doors=[{x0:-65.2,x1:-54,z0:141,z1:149,top:-17},{x0:-36,x1:-24,z0:-158,z1:-152,top:-17}] // south, north
+export const WALLS=[[-142,-120.8,-195,179],[-119,-9.4,-197,-175.8],[32.6,197,-197,-175.8],[220.8,242,-98,130]]
 const inMold=s=>max(0,...molds.map(m=>smooth(m.a-7,m.a-1,s)*smooth(m.b+7,m.b+1,s)))
 // Home: the dinner table itself rises toward the lane, on both sides of it, and reaches out past its edge at x1. Each side has its own width.
 const homeA=LENGTH-(EAST-R[3]-6-HOMEX)
@@ -80,21 +82,23 @@ home.at=(s,k,d)=>{const p=line.at(s),w=k*(half(s)+d);return [p.x+sin(p.a)*w,home
 // Where the lane is open on its right side: [from s, to s].
 export const openings=molds.map(m=>[m.a,m.b])
 const table=(run,up,flat,R=8)=>[['bend',up,R],['run',run],['bend',0,3],['flat',flat],['bend',-up,3],['run',run],['bend',0,R]]
-// A step of a climbing rhythm: up by `rise` at `up` degrees, then level.
-export const step=(rise,up,flat,R=9)=>[['bend',up,R],['run',(rise-(R+4)*(1-cos(up*PI/180)))/sin(up*PI/180)],['bend',0,4],['flat',flat]]
+// A step of a climbing rhythm, for fast cars: up by `rise` at `up` degrees, then level. The crest is round (radius C) and ends in a flat lip of k degrees, so that they float on to the level part.
+// The foot is round too: under a radius of 20 m the low F1 car loses 3 to 5 m/s there at once.
+const float=(rise,up,flat,R,C,k)=>{const c=a=>cos(a*PI/180),h=R*(1-c(up))+C*(c(k)-c(up))+3*(1-c(k));return [['bend',up,R],['run',(rise-h)/sin(up*PI/180)],['bend',k,C],['bend',0,3],['flat',flat]]}
 export const MIDR=-5
+// Searched with all 13 land vehicles at their speeds of version 29 (rhythm.mjs): each jump of a rhythm is 13 to 17 m long and ends on a level part or a slope down.
 export const shape=[
- ['flat',4],['bend',-40,16],['run',9],['bend',0,28],['bend',7,28],['run',5],
- ['gap',11.5,-1,-27],['run',42],['bend',0,44],['bend',13,34],['run',4],
- ['gap',13.5,-1.6,-26],['to',-17,46],['flat',2],['ease',26,LOW+17],['until',B[0][1]+3],
- // West: three steps up to the counter, over the edge again, the leap and one table.
- ...step(4.583,20,9),...step(4.583,20,9),...step(4.583,20,4),['until',432.3],
- ['bend',-18,24],['run',4],['bend',6,30],['run',5],['gap',5.5,-1.5,-22],['to',LOW,64],['flat',6],['waves',2,10,.9],['until',B[1][1]+2],
- // North: rollers, two steps up to the counter, two islands down.
- ['waves',5,9,.9],['flat',2],...step(6.875,21,8),...step(6.875,21,4),['until',729.7],
- ['bend',-20,12],['run',3],['bend',10,14],['run',1.5],['gap',5,-.8,0],['flat',10],['bend',10,12],['run',1.5],['gap',5,-.8,-18],['to',MIDR,30],['until',B[2][1]],
+ ['flat',4],['bend',-40,16],['run',9],['bend',0,28],['bend',4.3,28],['run',6.3],
+ ['gap',11.5,-1,-27],['run',41.7],['bend',0,44],['until',116.4],['bend',7.1,34],['run',7.5],
+ ['gap',13.5,-1.6,-25.7],['to',-17,46],['flat',2],['ease',26,LOW+17],['until',B[0][1]+3],
+ // West: three steps up to the counter, over the edge again and the leap.
+ ...float(4.583,13.7,8.3,23,40.7,3.2),...float(4.583,13.7,8.3,23,40.7,3.2),...float(4.583,13.7,8.3,23,40.7,3.2),['until',432.3],
+ ['bend',-13.6,24],['run',7.4],['bend',3.9,30],['run',3],['gap',5.5,-1.5,-13.5],['to',LOW,60],['until',B[1][1]+1],
+ // North: two long whoops, one climb to the counter, two islands down.
+ ['hops',2,{lip:7.6,high:.95,top:7.4,slope:11.2,rest:3,foot:20}],...float(-LOW+.25,20.5,4,24,47,5.9),['until',729.7],
+ ['bend',-5,24],['run',1],['bend',6.5,24],['run',1.5],['gap',5,-.8,0],['flat',8],['bend',-10.4,24],['run',.5],['bend',1,24],['run',1.5],['gap',5,-.8,-9.3],['to',MIDR,40],['until',B[2][1]],
  // East: up beside the dresser, through the last bank and home onto the table.
- ['ease',B[3][0]-B[2][1],2.4-MIDR],['until',B[3][1]],['bend',5,14],['run',2],['bend',-11,8],['to',.012,22],['until',LENGTH]]
+ ['ease',B[3][0]-B[2][1],2.4-MIDR],['until',B[3][1]],['ease',21,.012-2.4],['until',LENGTH]]
 // The two mega gaps have two lengths side by side, as on a real mega ramp: the left side and the middle begin earlier,
 // with a level shelf for slow cars. Whoever keeps to the middle or the left makes it with every car.
 // split: the left side ends here. long: the right side starts this much further on. shelf: [metres after the lip, height against the lip].
@@ -142,8 +146,9 @@ export function locate(x,z){
 export const UP={x:-54,z:153.4,R:15,half:3.4,from:99,top:199}
 const upLine=plan(UP.x,UP.from-.6,270,[['straight',UP.z-UP.from-UP.R+.6],['left',90,UP.R],['straight',UP.top-UP.x-UP.R]])
 export const upLength=upLine.length
-const rise=TOP/7,st=(flat=7)=>step(rise,24,flat)
-export const upShape=[['flat',62],...st(),...st(),['waves',3,8,.8],...st(),...st(),['waves',3,8,.8],...st(),...st(),...st(1),['until',upLength]]
+// Seven steps, all alike: fast cars fly from each lip on to the next level part, 15 to 17 m.
+const st=float(TOP/7,20.5,1,23,44,5.6).slice(0,4),climbs=profile(0,0,0,st).d,rest=['flat',(upLength-65.5-7*climbs)/6]
+export const upShape=[['flat',62],...Array(7).fill([...st,rest]).flat().slice(0,-1),['until',upLength]]
 const Up=profile(0,0,0,upShape)
 export const upHeight=u=>u<=0?0:u>=upLength?TOP:Up.pieces.find(p=>u<=p.d1).at(u)
 export const upPoint=(u,w)=>{const p=upLine.at(u);return {x:p.x+sin(p.a)*w,y:upHeight(u),z:p.z-cos(p.a)*w,a:p.a}}

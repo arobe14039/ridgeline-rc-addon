@@ -20,11 +20,12 @@ import {bubbleWrap} from './bubblewrap.js'
 import {cereal} from './cereal.js'
 import {flour} from './flour.js'
 import {toast} from './toaster.js'
-import {kitchenRoom,pendants} from './kitchenroom.js'
+import {pendants} from './kitchenroom.js'
+import {kitchenPack} from './kitchenpack.js'
 import {setTable,glazed,morsels,dinnerLamps} from './pizzascape.js'
 import {table} from './pizzeria.js'
 import {mote} from './weather.js'
-import {RAMP,cardRun} from './megaramp.js'
+import {RAMP} from './megaramp.js'
 import {drawMegaRamp} from './megarampscape.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
@@ -359,7 +360,7 @@ export function buildKitchen(){
  scene.add(flecks)
  // After the batches, in one group of its own: tools/build-kitchen-solids.mjs passes it by.
  const dipper=RAMP?drawMegaRamp({scene,wood,paint,worktop:oak,tabletop:scene.userData.tabletop}):null
- const room=kitchenRoom(scene,counter,{east:table.x1,lamps:dinnerLamps,run:RAMP?cardRun:null})
+ const room=kitchenPack(scene,{oak})
  let time=0
  let sag=0,tilt=0
  function deflect(x,z){return (sag+tilt*x)*span(z)+sag*.34*ramp(z)}
@@ -376,7 +377,7 @@ export function buildKitchen(){
    // the counter. On the counter and the table it stays at their height.
    const out=RAMP?max(counter.x0-x,x-table.x1,counter.z0-z,z-counter.z1,0):0
    follow(sun,x,z,-19,22,-20,y*min(1,out/10));dipper?.update(dt,x,z,y)
-   time+=dt;trialScene.update();settle(solid);larder.settle(solid);life.update(dt,x,z);cook(airClock());turn(airClock());pop(airClock());dinner(airClock());room(time)
+   time+=dt;trialScene.update();settle(solid);larder.settle(solid);life.update(dt,x,z);cook(airClock());turn(airClock());pop(airClock());dinner(airClock());room(time,x,y,z)
    flecks.position.set(.55*sin(time*.43),.28*sin(time*.65),.24*cos(time*.61))
  }}
 }

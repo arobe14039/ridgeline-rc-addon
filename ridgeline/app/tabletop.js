@@ -5,6 +5,8 @@ import {offroadHeight,offroadGrip,offroadCovers,offroadPlaces,offroadRegion,sout
 import {noseOf,tailOf} from './tuning.js'
 import {byCourse} from './stages.js'
 import {rampTop,rampRoof,onRamp,rampPlaces,RAMP,ROOM_FLOOR} from './megaramp.js'
+import {roomTop,roomRoof,roomIsOpen,ROOM} from './roomsolid.js'
+import {parts,partTop,partRoof,partFlow} from './roomparts.js'
 import {inFlour,table,onTable,tableHeight,tableCovers,tableSlabs,tableGrip,dinnerPlaces,dinnerRegion} from './pizzeria.js'
 
 // All measurements are in the same game units as the original 40 x 33 board.
@@ -21,13 +23,22 @@ export const tablePlaces=[
  ['Batter Bend',-42,81,'Drift turn'],['Waffle Run',-15,84,'Triple'],
  ['Cocoa Curve',26,74,'Hairpin'],['Sugar Rush',-4,64,'Double'],['Caramel Hook',-32,54,'Reverse bank'],...offroadPlaces,...dinnerPlaces,...rampPlaces
 ]
+// Round the counter: name, x, z, what it is, and how high it lies.
+export const roomPlaces=[
+ ['Countertop Cruise',-128.6,40,'Window worktop',0],['Stove Street',60,-184,'Along the stove',0],['Bakery Row',237,40,'Cake and cards',0],
+ ['The High Line',225,-20,'Track under the ceiling',62],['Helter-Skelter',-108,150,'Slide to the floor',-15],['Noodle Canyon',-85,-66,'Offroad trial',-24],
+ ['Kitchen floor',20,140,'Down below',-28]
+]
 // The dinner table stands flush against the counter, so nothing ends where they meet.
 export const offTable=(x,z,pad=0)=>(Math.abs(x)>tableWidth/2-pad||Math.abs(z-tableCenter)>tableDepth/2-pad)&&!onTable(max(x,x>0?table.x0+.001:x),z,pad)
 // The same with the mega ramp and the worktops round the room, for a vehicle at height y: only a real fall counts.
 // `pad` over 1 asks for a good place to come back to.
-export const offKitchen=(x,z,y,pad=0)=>offTable(x,z,pad)&&!(RAMP&&pad<=1&&y>-4)&&!onRamp(x,z,y,pad>1)
+// Since the whole room is solid ground, a vehicle is only lost outside of its walls or under its floor.
+export const offKitchen=(x,z,y,pad=0)=>roomIsOpen()?!(x>ROOM.x0+pad&&x<ROOM.x1-pad&&z>ROOM.z0+pad&&z<ROOM.z1-pad)||y<ROOM.floor-2:offTable(x,z,pad)&&!(RAMP&&pad<=1&&y>-4)&&!onRamp(x,z,y,pad>1)
 const {min,max,abs,sin,cos,hypot,PI}=Math
-export function tableRegion(x,z){
+export function tableRegion(x,z,y=0){
+ if(y<-20)return roomPlaces.slice(5).find(p=>hypot(p[1]-x,p[2]-z)<26)??roomPlaces[6]
+ if(offTable(x,z)&&!onRamp(x,z,y))return y>50?roomPlaces[3]:roomPlaces.filter(p=>abs(p[4]-y)<12).reduce((a,b)=>!a||hypot(b[1]-x,b[2]-z)<hypot(a[1]-x,a[2]-z)?b:a,null)??roomPlaces[6]
  if(offTable(x,z)&&onRamp(x,z))return rampPlaces[z>149&&x<200?1:0]
  if(x>table.x0)return dinnerRegion(x,z)
  if(z<south)return offroadRegion(x,z)
@@ -102,15 +113,19 @@ export function surface(paper,patches=terrainPatches(),live=false,standing=true)
  return standing?withRamp(counterTop):counterTop
 }
 // The mega ramp beside and above it. Off the counter the next thing down is the floor of the room.
+const UNDER=-3.2
 function withRamp(table){
- const h=(x,z,y,head)=>{
-   const ramp=rampTop(x,z,y,head)
+ const h=(x,z,y,head)=>parts.length?max(still(x,z,y,head),partTop(x,z,y,head)):still(x,z,y,head)
+ const still=(x,z,y,head)=>{
+   const ramp=rampTop(x,z,y,head),off=offTable(x,z)
+   // The room round it (roomsolid.js), and what is under the table for who drives down there.
+   if(off||y<UNDER){const room=roomTop(x,z,y,head);if(room>-Infinity)return off&&ramp===-Infinity&&!offTable(x,z,-.05)?max(room,table(x,z,y,head)):max(ramp,room)}
    // Where the worktop itself rolls down, it does so from its very edge.
-   return max(ramp,RAMP&&offTable(x,z)&&(ramp>-Infinity||offTable(x,z,-.05))?ROOM_FLOOR:table(x,z,y,head))
+   return max(ramp,RAMP&&off&&(ramp>-Infinity||offTable(x,z,-.05))?ROOM_FLOOR:table(x,z,y,head))
  }
  h.grip=(x,z)=>offTable(x,z)?1:table.grip(x,z)
- h.roof=(x,z,y,head)=>min(table.roof(x,z,y,head),rampRoof(x,z,y,head))
- if(table.flow)h.flow=table.flow
+ h.roof=(x,z,y,head)=>min(y<UNDER&&y>-Infinity&&!offTable(x,z)?-1.4:table.roof(x,z,y,head),rampRoof(x,z,y,head),roomRoof(x,z,y,head),partRoof(x,z,y,head))
+ h.flow=(x,z,y)=>partFlow(x,z,y)??table.flow?.(x,z,y)
  return h
 }
 function counter(paper,patches,live,standing){

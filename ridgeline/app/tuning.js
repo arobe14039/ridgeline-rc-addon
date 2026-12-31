@@ -123,6 +123,22 @@ export function roamTune(model){
  if(!isTruck(model))return Object.freeze({...model,drive:ease})
  return Object.freeze({...model,quick:true,drive:{...ease,reverse:high,high:Math.max(high,Math.min(FASTEST,high*2))}})
 }
+// The Kitchen and the Proving Ground outside of races: higher top speeds and wings that press every
+// land vehicle down harder the faster it goes, on the ground and in the air. [top speed in m/s, push of the wings
+// there as a share of the weight]. top² / (gravity + push) is 50 m for all, so whoops and jumps fit every one of them.
+// The numbers come from ridgeline-unreal, scripts/vehicles/faster.mjs; the Kitchen's courses are built for them.
+export const FAST={
+ 'whirligust-88':[28.5,.66],'apex-27':[28.8,.69],'crumpet':[27.5,.54],'skitter-8':[28.5,.66],'clay-comet':[28.5,.66],
+ 'fernowl-71':[32.2,1.11],'furrowby':[27,.49],'thistlejack':[27,.49],'brackenback':[27,.49],'cragjack':[27.5,.54],
+ 'dust-baron':[28.5,.66],'tall-order':[28,.6],'tussock-500':[27,.49]
+}
+export const fastCourse=course=>course===1||course===3
+export function fastTune(model){
+ const aim=FAST[model.id],roam=roamTune(model)
+ if(!aim)return roam
+ const wings=aim[1]*9.81/aim[0]**2
+ return Object.freeze({...roam,downforce:wings,airDown:wings,drive:{...roam.drive,high:aim[0]*1.02,thrust:roam.drive.thrust*1.15}})
+}
 // Free-running equilibrium of the same motor and rolling drag used by Crawler.
 export function stats(model){
  const d=model.drive
