@@ -108,7 +108,10 @@ export const guards=[]
    line([{x:x0+.2,y,z:141+HALF+.4},{x:x0+.2,y,z:edge}],()=>2.2)
    // The walls of the room.
    const stand=(points,y0,y1)=>{for(let i=1;i<points.length;i++){const [a,b]=points[i-1],[c,d]=points[i],l=hypot(c-a,d-b);guards.push({x:a,z:b,l,dx:(c-a)/l,dz:(d-b)/l,y0,y1})}}
-   stand([[-141.4,181],[-141.4,-196.3],[242,-196.3],[242,181],[-141.4,181]],FLOOR,74)
+   // Open where the mouse comes and goes: behind the west wall lies its den, behind the east one its tunnel's end.
+   const holes=[[-141.4,-172,-158,FLOOR+11],[242,88,101,FLOOR+11]]
+   stand([[-141.4,181],[-141.4,holes[0][2]]],FLOOR,74);stand([[-141.4,holes[0][1]],[-141.4,-196.3],[242,-196.3],[242,holes[1][1]]],FLOOR,74);stand([[242,holes[1][2]],[242,181],[-141.4,181]],FLOOR,74)
+   for(const [x,z0,z1,y] of holes)stand([[x,z0],[x,z1]],y,74)
  }
 }
 const fenced=new Map()

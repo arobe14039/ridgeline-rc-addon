@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.279.1
+
+- The mouse hole is open at both ends now. An invisible wall stopped you there.
+- Crumbtown Express has a free lane through the cupboards. Invisible posts from the worktop above stood in it.
+
 ## 1.279.0
 
 **The tow line, four jobs in the Kitchen and Order Up!**
