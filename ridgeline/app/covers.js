@@ -82,6 +82,8 @@ export function keepUnder(rig,height,low,head,half=0,length=0){
  if(!half||!rig.below)return
  // Where a ramp comes down ahead, the bodywork meets it and slides back.
  const under=(x,z)=>height.roof(x,z,NONE,0),c=Math.cos(yaw),s=Math.sin(yaw)
+ // Its middle stands on that ramp: then this is the underside of what it drives on.
+ if(under(p.x,p.z)<height(p.x,p.z,p.y-.3,0)-.05)return
  for(const a of [-half,half])for(const b of [-length,length]){
    const x=p.x+a*c+b*s,z=p.z+b*c-a*s,over=p.y+head+ROOM-under(x,z)
    if(!(over>0))continue

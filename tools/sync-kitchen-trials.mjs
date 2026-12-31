@@ -6,13 +6,15 @@ import {join} from 'node:path'
 const [from,commit='unknown']=process.argv.slice(2),read=k=>JSON.parse(readFileSync(join(from,k+'-Kitchen.json'),'utf8')),r=(v,n=3)=>typeof v==='number'?+v.toFixed(n):v
 const round=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,Array.isArray(v)?v.map(n=>r(n)):r(v,'dxdzdy'.includes(k)?5:3)]))
 // Not in the web version yet: what they need besides the room (moving parts, the tunnel) is not there.
-const LATER=['big-chill','crumbtown-express']
+const LATER=['crumbtown-express']
+// A lap that falls further than this goes back to its last checkpoint. The others never leave their level.
+const FELL={'countertop-cruise':-5,'bakery-row':-5,'high-line':45}
 const events=[]
 for(const kind of ['counters','tunnel','mousehole']){
  const {trials}=read(kind)
  for(const {id,name,kind:type,once,course,start,gates,restarts,grade,medals,path,boosts} of trials){
    if(LATER.includes(id))continue
-   const e={id,course,name,tall:true,...once&&{once},...grade&&{grade,medals},...type==='ring'&&{ring:true},start:round(start)}
+   const e={id,course,name,tall:true,...once&&{once},...id in FELL&&{fell:FELL[id]},...grade&&{grade,medals},...type==='ring'&&{ring:true},start:round(start)}
    e.gates=gates.map(({ground,y=ground,wide,...g})=>round({...g,y,...wide&&{reach:wide},...type==='lap'&&id!=='helter-skelter'&&{over:12}}))
    if(boosts)e.boosts=boosts.map(round)
    if(restarts)e.spots=restarts.map(round)

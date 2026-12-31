@@ -26,7 +26,7 @@ The table reports filtered correction requests. At 150 ms the largest head-on co
 
 ## Room capacity
 
-Run a fresh local container with `RC_PROFILE=1` and `node tools/room-load.cjs` on the host. Set PORT to the mapped loopback port. The server prints process statistics every 150 ticks. Profiling is off by default. The script adds seats in stages, allows 5.5 seconds to settle, then measures 11 seconds of WebSocket payload per stage. It checks rejection of a ninth seat and admission after departure.
+Run a fresh local container with `RC_PROFILE=1` and `node tools/room-load.cjs` on the host. Set PORT to the mapped loopback port. The server prints process statistics every 150 ticks. Profiling is off by default. The script adds seats in stages, allows 5.5 seconds to settle, then measures 11 seconds of WebSocket payload per stage. It checks rejection of a seat past the last one and admission after departure.
 
 Cloud Linux, Node 24 Alpine Docker, Kitchen Workshop, one room. The table uses the final complete 150-tick sample at each size and aggregate decimal KB/s from all scripted clients. CPU is a percentage of one core. Bandwidth excludes transport overhead and asset downloads. Actual garage builds and moving props change payload sizes.
 
@@ -65,6 +65,10 @@ A driver's build is four numbers, `[color, wheels, rear, front]`, sent as `setup
 Each browser reports its own gate crossings with its own race clock, so a slow connection does not cost time. The server accepts gates only in order and limits the clock to 2.5 seconds behind its own. Crossings are sent again after a lost connection. The `seat` in the socket address, kept per browser tab, hands a returning driver the same place in the race. Race rooms refuse course changes, cables and prop resets, and ignore the position of anyone who is not in the race.
 
 Places come from `progress` in `race.js`: the gates passed, plus the distance along the middle of the road to the next one. On screen a car keeps its place until another is 0.8 units ahead. The countdown is announced again about every 0.6 seconds while it runs. Each browser keeps the earliest start it hears, so a device that was busy for the first message still starts on time.
+
+## Sixteen in free roam
+
+With more than eight in a room the server tells each driver about the others by distance (`due` in `wire.js`): the nearest six within 60 m thirty times a second, the rest there fifteen, up to 150 m ten, beyond that five. A car that is not due is only named, so nobody disappears. Measured with `tools/room-load.cjs` (Node 22, cloud Linux, all cars within 24 m, the worst case): 51 KB a second for each of 16 players against 39 for each of 8, server tick P95 6.6 ms against 6.5.
 
 ## What travels
 
