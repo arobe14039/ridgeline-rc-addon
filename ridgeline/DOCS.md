@@ -248,7 +248,7 @@ In free roam, outside trials and with one player on the screen, open **Photo mod
 | Move | W A S D, or drag with the right button | Left stick | Two fingers |
 | Distance | Wheel | LT / RT | Pinch |
 | Zoom | Q / E | LB / RB | |
-| Look, blur | [ ], - + | D-pad | Buttons |
+| Look, blur (High graphics and above) | [ ], - + | D-pad | Buttons |
 | Take photo | Space | A | Round button |
 | Hide the bar | H | X | |
 | Back | Esc | B | Arrow |
