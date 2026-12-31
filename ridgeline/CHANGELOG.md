@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.276.0
+
+**Party and small games in free roam**
+
+- Party: four small games in a row for everybody in the room. Before each one you vote between two of them, the last one counts double, and at the end the best three stand on a podium of biscuits.
+- The small games, also one at a time: Butterfingers, Spill!, In a Jam and Hide and Seek on every free roam course, Top Crumb on the turning table and Scrambled! in the mixing bowl of the Kitchen.
+- Whoever starts a game invites everybody in the room. Join or decline within 20 seconds with D-pad right or left, Y or N, or a tap. After a game, Once more starts it again.
+- Alone, three computer drivers play with you: Crumbs, Pepper and Biscuit.
+- You find them in the game menu under Drive, Play together. Your best results and wins stay on your device.
+
 ## 1.275.2
 
 **Evening in the Kitchen, and moments with friends**

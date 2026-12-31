@@ -55,7 +55,7 @@ void main(){
 }`
 // The surfaces: color (128 is the paint as it is) and height, roughness, light inside.
 let tiles=null
-function surfaces(){
+export function surfaces(){
  if(tiles)return tiles
  const S=256,make=()=>{const t=new T.DataArrayTexture(new Uint8Array(4*32).fill(128),1,1,32);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t}
  tiles={tint:{value:make()},data:{value:make()}}
