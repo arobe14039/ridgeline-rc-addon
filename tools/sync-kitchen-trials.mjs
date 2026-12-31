@@ -6,7 +6,7 @@ import {join} from 'node:path'
 const [from,commit='unknown']=process.argv.slice(2),read=k=>JSON.parse(readFileSync(join(from,k+'-Kitchen.json'),'utf8')),r=(v,n=3)=>typeof v==='number'?+v.toFixed(n):v
 const round=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,Array.isArray(v)?v.map(n=>r(n)):r(v,'dxdzdy'.includes(k)?5:3)]))
 // Not in the web version yet: what they need besides the room (moving parts, the tunnel) is not there.
-const LATER=['big-chill','crumbtown-express']
+const LATER=['crumbtown-express']
 // A lap that falls further than this goes back to its last checkpoint. The others never leave their level.
 const FELL={'countertop-cruise':-5,'bakery-row':-5,'high-line':45}
 const events=[]
