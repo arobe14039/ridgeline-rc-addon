@@ -75,6 +75,7 @@ export function setTable({scene,mat,paint,rand,add,shade,lamplit,clay}){
    c.globalAlpha=1
  })
  const cloth=lamplit(grain(mat(0xffffff,{map:check,roughness:.94}),{scale:1.2,tone:.07,bump:.006,gloss:.05,vary:true}))
+ scene.userData.checked=cloth
  {
    // Two free edges, hemmed and never quite straight.
    const wave=t=>.16*sin(t*.5)+.1*sin(t*1.27+1),edge=new T.Shape(),X=table.x1+.02,Z=table.z1+.02
@@ -122,7 +123,7 @@ export function setTable({scene,mat,paint,rand,add,shade,lamplit,clay}){
  const board=lamplit(grain(mat(0xffffff,{map:slate,roughness:.74}),{scale:2.6,tone:.09,bump:.008,gloss:.18,vary:true}))
  {
    const across=[-7.8,-7.45,-7,-6.5,-6,-5.3,-4.4,-3.5,-2.6,-1.6,-.6,.6,1.6,2.6,3.5,4.4,5.3,6,6.5,7,7.45,7.8],C=across.length,pos=[],uv=[],index=[],N=tourPath.length
-   const near=d=>[...rollers,...piles].some(o=>abs(d-o.at)<6),rows=tourPath.filter(p=>p.i%2===0||near(p.distance)).map(p=>p.i);rows.push(N)
+   const rows=tourPath.map(p=>p.i);rows.push(N)
    for(const i of rows){const p=tourPath[i%N],d=i===N?tourLength:p.distance;for(const o of across){const x=p.x-p.dz*o,z=p.z+p.dx*o;pos.push(x,roadHeight(x,z)+LIFT+.014,z);uv.push((o/ROAD.skirt+1)/2,d/tourLength*reel)}}
    for(let j=0;j<rows.length-1;j++)for(let i=0;i<C-1;i++){const a=j*C+i,b=a+C;index.push(a,a+1,b,b,a+1,b+1)}
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(index);g.computeVertexNormals();add(g,board,0,0,0)
@@ -169,21 +170,21 @@ export function setTable({scene,mat,paint,rand,add,shade,lamplit,clay}){
      shade(x,z,6,21,.03)
    }
    // ---- Cheese to jump off -----------------------------------------------------------------
-   const {x,z,turn}=beside(cheese.at),H=cheese.half,line=cheese.line,top=v=>{const i=max(1,line.findIndex(p=>p[0]>=v)),[a,p]=line[i-1],[c,q]=line[i];return p+(q-p)*(v-a)/(c-a)}
+   const {x,z,turn}=beside(cheese.at),H=cheese.half,line=cheese.line,long=line.at(-1)[0],top=v=>{const i=max(1,line.findIndex(p=>p[0]>=v)),[a,p]=line[i-1],[c,q]=line[i];return p+(q-p)*(v-a)/(c-a)}
    b.at(x,0,z,turn,()=>{
-     const s=new T.Shape();s.moveTo(-.02,0);for(const [v,h] of line)if(h){const k=v<10?-1:1;s.lineTo(v+(k<0?-.5:-.4),k<0?h-.153:h);s.quadraticCurveTo(v,h,v+(k<0?.4:.5),k<0?h:h-.177)}s.lineTo(line.at(-1)[0]+.02,0);s.closePath()
+     const s=new T.Shape();s.moveTo(-.02,0);for(const [v,h] of line)if(h>.02)s.lineTo(v,h);s.lineTo(line.at(-1)[0]+.02,0);s.closePath()
      b.put(toCreasedNormals(new T.ExtrudeGeometry(s,{depth:2*H-.3,bevelEnabled:true,bevelSize:.1,bevelThickness:.15,bevelOffset:-.1,bevelSegments:3,curveSegments:6}).translate(0,0,-H+.15).rotateY(PI/2),.5),ink.cheese,0,.03,0,{gloss:.55,tint:(a,y,c)=>.94+.07*sin(c*.9+a*.5)})
      // Holes: a hollow in shade with a light lower lip.
      const hole=(px,py,pz,r,o)=>{b.put(new T.CircleGeometry(r,26),0xd9992a,px,py,pz,{...o,gloss:.4});b.put(new T.CircleGeometry(r*.8,24).translate(-r*.07,r*.12,.006),0xb5741c,px,py,pz,{...o,gloss:.3})}
      for(let i=0;i<34;i++){
-       const side=i%2?1:-1,v=2.2+15*((i*.618)%1),h=top(v),r=.2+.42*((i*.37)%1),y=.3+r+(h-2*r-.55)*((i*.77)%1);if(h<2*r+.7)continue
+       const side=i%2?1:-1,v=2.2+(long-4.4)*((i*.618)%1),h=top(v),r=.2+.42*((i*.37)%1),y=.3+r+(h-2*r-.55)*((i*.77)%1);if(h<2*r+.7)continue
        hole(side*(H+.012),y,-v,r,{ry:side*PI/2})
      }
-     for(let i=0;i<26;i++){const v=1.4+17*((i*.618+.2)%1),u=(((i*.77)%1)*2-1)*(H-1),r=.24+.4*((i*.37)%1),a=top(v-.05),c=top(v+.05),tilt=Math.atan((c-a)/.1);if(line.some(p=>abs(p[0]-v)<r+.45))continue;hole(u,top(v)+.045,-v,r,{rx:-PI/2+tilt})}
+     for(let i=0;i<26;i++){const v=1.4+(long-2.8)*((i*.618+.2)%1),u=(((i*.77)%1)*2-1)*(H-1),r=.24+.4*((i*.37)%1),a=top(v-.05),c=top(v+.05),tilt=Math.atan((c-a)/.1);if(c<.3||cheese.lips.some(p=>abs(p-v)<r+.45))continue;hole(u,top(v)+.045,-v,r,{rx:-PI/2+tilt})}
      // Blue tape at the lip and on the landing, so it shows from afar.
-     for(const [v,w] of [[line[1][0]+.35,.34],[line[2][0]-.35,.34]])b.box(0x2468cc,0,top(v)+.05,-v,2*H-.6,.03,w,.01,{gloss:.3})
+     for(const [v,w] of [[cheese.lips[0]+.35,.34],[cheese.lips[1]-.35,.34]])b.box(0x2468cc,0,top(v)+.05,-v,2*H-.6,.03,w,.01,{gloss:.3})
    })
-   shade(x,z-9.7,15,23,.03)
+   shade(x,z-long/2,15,long+3.5,.03)
    add(slim(b.finish({ground:1.2,deep:.22,weld:false})),clay,0,0,0)
  }
 
