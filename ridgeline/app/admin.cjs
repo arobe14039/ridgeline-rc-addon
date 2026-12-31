@@ -16,7 +16,7 @@ const plain=text=>Object.assign(Error(text),{plain:true})
 const day=at=>new Date(at).toISOString().slice(0,10)
 // Text that a spreadsheet would run as a formula is made harmless.
 const csv=rows=>rows.map(row=>row.map(v=>{const text=String(v??'');return '"'+(/^[=+\-@\t\r]/.test(text)?"'":'')+text.replaceAll('"','""')+'"'}).join(',')).join('\r\n')
-function openAdmin({members,payments,mail,times,newTimes,rooms,hub,pictures,reset}){
+function openAdmin({manners,keepOut,members,payments,mail,times,newTimes,rooms,hub,pictures,reset}){
  const port=process.env.RC_ADMIN_PORT||(fs.existsSync((process.env.RC_DATA??'/data')+'/options.json')?8099:null)
  if(!port)return null
  const files={'':['admin.html','text/html; charset=utf-8'],'admin.js':['admin.js','text/javascript']}
@@ -101,6 +101,7 @@ function openAdmin({members,payments,mail,times,newTimes,rooms,hub,pictures,rese
    },
    sales:({page=0})=>({total:members.get("SELECT COUNT(*) AS n FROM purchases WHERE status NOT IN ('pending','cancelled')").n,size:PAGE,kind:payments.kind,list:members.all(sales+' ORDER BY p.paid DESC LIMIT ? OFFSET ?',PAGE,Math.max(0,+page||0)*PAGE).map(saleRow)}),
    live:()=>({rooms:live()}),
+   reports:()=>manners.list(),
    times:()=>({list:times.all().map(e=>({...e,vehicle:itemOf('vehicle:'+e.vehicle)?.name??e.vehicle,course:courseName(e.course)}))}),
    settings:(q,me)=>({...settings,currencies,drafts,payments:payments.kind,hears:payments.hears,mail:mail.ready?mail.from:null,backups:members.backups(),me:me.id,
      sold:!!members.get("SELECT id FROM purchases WHERE status NOT IN ('pending','cancelled') LIMIT 1"),staff:members.all('SELECT * FROM staff ORDER BY role DESC,name')}),
@@ -168,6 +169,23 @@ function openAdmin({members,payments,mail,times,newTimes,rooms,hub,pictures,rese
      await payments.refund(p).catch(e=>{throw plain(e.message)})
      members.closePurchase(id,'refunded')
      return 'Refunded '+p.pack_name+' to '+(members.member(p.member)?.email??'a deleted account')
+   },
+   async keepOut({print}){
+     const name=manners.nameOf(print)
+     if(!name)throw plain('That report is gone already.')
+     manners.keepOut(print,name);keepOut(print)
+     return 'Keeps '+name+' out of public lobbies'
+   },
+   async letIn({print}){
+     const name=manners.nameOf(print)
+     if(!name)throw plain('That player is let in already.')
+     manners.letIn(print)
+     return 'Lets '+name+' into public lobbies again'
+   },
+   async clearReports({print}){
+     const name=manners.nameOf(print)
+     manners.clear(print)
+     return 'Cleared the reports about '+(name??'a player')
    },
    async removeTime({event,player}){if(!times.remove(event,player))throw plain('That time is gone already.');newTimes();return 'Removed a best time'},
    async settings(body){

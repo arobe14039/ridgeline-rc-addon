@@ -6,6 +6,8 @@ You can play without an account. The game then keeps your name, settings, builds
 
 When you finish a time trial, your chosen name, the time, the vehicle and the path you drove can be saved on the game server and shown to other players. In a room, others see your name and your vehicle. Pick a name that does not say who you are.
 
+If you block a player, that is kept in your browser. If you report one, the game server keeps both names, the reason and the lobby for up to 90 days, so that the owner of the game can look into it. Who is kept out of public lobbies stays stored until that is undone.
+
 The server counts how often each vehicle and course is used. These counts are not linked to anyone.
 
 ## With an account

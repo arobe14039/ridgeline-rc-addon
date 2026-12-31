@@ -242,9 +242,11 @@ In free roam, outside trials:
 
 In free roam, some things you do together get a name: **Tandem slide**, **Double jump**, **High five**, **Piggyback**, **Close one**, **Convoy** and **Rescue**. Nobody starts them, they just happen. **Online** in the game menu says how each one works and which ones you have had. They are kept on each device.
 
+**Block or report** stands next to each driver in the same list. You do not hear a blocked player any more. The lobby list leaves out lobbies they host, Quick play leaves out every lobby they are in, and they cannot join a lobby you host. If you host, a block also sends them out. Blocked players are kept in your browser and listed below the drivers, with **Unblock**. A report, for a rude name or for bad driving, blocks the player and appears on the **Reports** page of the control room. In public lobbies a rude name is replaced by a number.
+
 ### Day and evening
 
-The Kitchen can be driven by day or in the evening, under **Course → Light** in the game menu. The host of a room chooses for everybody. Each host's choice is kept for the next room.
+The Kitchen can be driven by day or in the evening, under **Course → Light** in the game menu. The host of a room chooses for everybody. Each host's choice is kept for the next room. In the evening the land vehicles have their headlights on, except the Apex 27 and the Quick Finch.
 
 ### Photo mode
 
@@ -284,6 +286,7 @@ Open the Ridgeline RC page in Home Assistant, turn on **Show in sidebar** and pi
 - **Content**: each vehicle and course is Free, Members (free with an account), For sale or Hidden. **Use the suggested split** sets them all at once. Tall Order and the Kitchen are always free, and each race cup keeps at least one free vehicle.
 - **Packs and prices**: what players buy. One payment, no subscription. A few packs are there as drafts, not on sale.
 - **Sales**: every payment, with refunds and a download.
+- **Reports**: who was reported by other players, for what and how often. **Keep out** closes public lobbies and Quick play to that browser; private lobbies still work. **Let back in** undoes it, **Clear** deletes the reports. Reports are deleted after 90 days.
 - **Playing now**, **Best times**, **Settings** and **Activity**.
 
 While locks are on, what is **For sale** is not in the vehicle and course lists of a player who does not own it. It is in the **Shop**, on the home screen and in the Vehicle and Course tabs. The Shop shows each pack with pictures and its price. What you buy joins the lists right away. With **Testers only**, just the accounts you mark as testers get the Shop. All others keep everything for free.
