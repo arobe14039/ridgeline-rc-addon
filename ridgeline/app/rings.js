@@ -3,11 +3,12 @@
 import {Vector3 as V} from './node_modules/three/build/three.module.js'
 import {flightOf,curve} from './wings.js'
 import {offTable} from './tabletop.js'
-import {RAMP,rampTop} from './megaramp.js'
+import {RAMP} from './megaramp.js'
 import {rampTops} from './megarampsolids.js'
 import {desk} from './playroom.js'
 import {fence} from './yard.js'
 import {plot} from './allotment.js'
+import {roomBlocks} from './roomsolid.js'
 const {abs,sin,cos,hypot,round,atan2}=Math
 export const RUNWAY={length:24,width:5.4}
 // Centre and take-off heading, on the flattest open ground of each course.
@@ -31,7 +32,7 @@ export const zones=[
  {x0:-92,x1:236,z0:-92,z1:182,pad:9,ceiling:44},
  // The whole room, as far as nothing hangs on its walls, with the mega ramp. `low`: where a plane that went
  // past the counter is lost, just above the floor.
- RAMP?{x0:-112,x1:215,z0:-165,z1:152,pad:6,ceiling:66,low:-27,open:offTable}:{x0:-64,x1:164,z0:-119,z1:103,pad:14,ceiling:42,open:offTable},
+ RAMP?{x0:-112,x1:215,z0:-165,z1:152,pad:6,ceiling:66,low:-31,open:offTable,solid:(x,y,z)=>offTable(x,z)&&y<73.5&&roomBlocks(x,z,y-.1,y+.1)}:{x0:-64,x1:164,z0:-119,z1:103,pad:14,ceiling:42,open:offTable},
  {x0:-122,x1:122,z0:-110,z1:110,pad:12,ceiling:62,solid:underDesk},
  {x0:-54,x1:222,z0:-54,z1:183,pad:7,ceiling:36},
  {x0:-88,x1:plot.x1-12,z0:-88,z1:88,pad:fence-90,ceiling:52},
@@ -41,10 +42,10 @@ export const zones=[
  {x0:-136,x1:136,z0:-124,z1:124,pad:14,ceiling:60}
 ]
 // The ground a plane can touch: the desk top counts, the drop beside the
-// kitchen counter does not. The mega ramp there does, and the cake and the soup below it.
+// kitchen counter too, where the room begins: its floor, furniture and the mega ramp. Walls and cupboards are `solid` above.
 export function airGround(course,height){
  const {open}=zones[course]
- if(open)return (x,z,y,head)=>open(x,z)?Math.max(rampTops(x,z,-40,y),rampTop(x,z,y,head)):height(x,z,y,head)
+ if(open)return (x,z,y,head)=>open(x,z)?Math.max(rampTops(x,z,-40,y),height(x,z,y,head)):height(x,z,y,head)
  if(course!==2)return height
  return (x,z,y=Infinity,head)=>{
    const h=height(x,z,y,head)
