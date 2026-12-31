@@ -293,6 +293,11 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false,out=ctx.
  }
  // The toy piano is recorded at middle C, 60 on a keyboard.
  function note(key,level=.16){single('key-piano',level*1.4,2**((key-60)/12))}
+ // A vehicle's horn, loaded the first time somebody uses one.
+ function honk(name,rate,level,pan){
+   const play=()=>single(name,level,rate,pan)
+   ready[name]?play():ready(name).then(buffer=>buffer&&play())
+ }
  // Something big going past close by.
  function rush(level=.2){single('rush',level*.55,.95+random()*.1)}
  // With a pitch, the sound is a note and keeps to it.
@@ -393,7 +398,7 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false,out=ctx.
    for(const source of running)source.stop()
    running.clear();limiter.disconnect()
  }
- return {drive,knock,visit,near,pling,tone,note,arm,item,rush,chase,music,prime,stop,volume(v,all=v){set(master.gain,v,.03);set(common.gain,all,.03)}}
+ return {drive,honk,knock,visit,near,pling,tone,note,arm,item,rush,chase,music,prime,stop,volume(v,all=v){set(master.gain,v,.03);set(common.gain,all,.03)}}
 }
 
 export function createSound(){
@@ -606,7 +611,7 @@ export function createSound(){
    const mixer=heard(s)
    if(mixer){mixer.visit(state.course);mixer.near(state.spots,sim.p,state.cam);mixer.drive(sim,state)}
  },knock(kind,power,distance,pan){if(heard(s)&&first(s,'knock '+kind,power/(1+distance*.16),100))s.mixer.knock(kind,power,distance,pan)},pling(...args){heard(s)?.pling(...args)},tone(pitch,length){if(heard(s)&&first(s,'tone '+pitch+' '+length,1,450))s.mixer.tone(pitch,length)},
-  note(...args){heard(s)?.note(...args)},item(name,power,pan,pitch){if(heard(s)&&first(s,name+' '+(pitch??''),power,160))s.mixer.item(name,power,pan,pitch)},rush(...args){heard(s)?.rush(...args)},chase(...args){chase(s,...args)},
+  honk(...args){heard(s)?.honk(...args)},note(...args){heard(s)?.note(...args)},item(name,power,pan,pitch){if(heard(s)&&first(s,name+' '+(pitch??''),power,160))s.mixer.item(name,power,pan,pitch)},rush(...args){heard(s)?.rush(...args)},chase(...args){chase(s,...args)},
   // In a race room, from the lobby on. Called every frame.
   arm(){s.mixer?.arm()},
   // `on`: a race is running. Called every frame.
