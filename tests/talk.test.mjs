@@ -47,7 +47,7 @@ test('the server passes greetings on, holds the pace and lets only the host remo
    await Promise.race([first,s.closed])
    return {s,said,get id(){return id},send:v=>s.send(JSON.stringify({revision:0,...v}))}
   }
-  const wait=ms=>new Promise(r=>setTimeout(r,ms))
+  const wait=ms=>new Promise(r=>setTimeout(r,ms)),soon=async is=>{for(let i=0;i<60&&!is();i++)await wait(50)}
   const a=await join('a','&party=x'),b=await join('b'),c=await join('c','&party=x')
   for(let i=0;i<9;i++)a.send({say:0})
   a.send({say:2,revision:7})
@@ -56,12 +56,12 @@ test('the server passes greetings on, holds the pace and lets only the host remo
   assert.deepEqual(b.said[0],{said:[a.id,0]})
   assert.equal(c.said[0].near,true)
   assert.equal(a.said.length,0)
-  b.send({say:HERE,at:[1,2,3]});await wait(100)
+  b.send({say:HERE,at:[1,2,3]});await soon(()=>a.said.length)
   assert.deepEqual(a.said[0],{said:[b.id,HERE,[1,2,3]]})
   b.send({remove:a.id});await wait(100)
   assert.equal(a.s.readyState,1,'a guest cannot remove')
   b.send({evening:true});await wait(100);assert.ok(!c.s.room.evening,'a guest cannot turn the evening on')
-  await wait(700);a.send({evening:true});await wait(100);assert.ok(c.s.room.evening&&b.s.room.evening,'the host can, for all')
+  await wait(700);a.send({evening:true});await soon(()=>c.s.room.evening&&b.s.room.evening);assert.ok(c.s.room.evening&&b.s.room.evening,'the host can, for all')
   a.send({remove:b.id})
   assert.equal((await b.s.closed)[0],4003)
   assert.equal((await (await join('b')).s.closed)[0],4003,'and does not come back')
