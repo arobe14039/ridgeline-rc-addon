@@ -1,12 +1,17 @@
 # Changelog
 
-## 1.275.1
+## 1.275.2
 
 **Evening in the Kitchen, and moments with friends**
 
 - The Kitchen has an evening: the moon instead of the sun, the lamps lead, and stars and string lights behind the windows. Choose it under Course, Light. Whoever hosts the room chooses for everybody, and your choice is kept for the next room.
 - Seven moments happen by themselves when you drive with friends: Tandem slide, Double jump, High five, Piggyback, Close one, Convoy and Rescue. Online in the menu shows which ones you have had.
 - After two minutes or more in company, a line sums up the drive when the last friend leaves.
+
+## 1.275.1
+
+- Planes no longer fly through the Kitchen's walls, cupboards and shelves: they break on them, and can land on the floor and the worktops.
+- No more flickering speckles on the edges of the fridge's shelves and on other cut edges in the Kitchen.
 
 ## 1.275.0
 

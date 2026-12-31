@@ -3,7 +3,7 @@
 // up to three shapes by distance, and each shape is one draw, however many stand there. Heads and arms turn in the shader.
 import * as T from 'three'
 import {MeshoptDecoder as meshopt} from './meshopt.js'
-import {loadRoom,surfaced} from './roompack.js'
+import {loadRoom,surfaced,TRUE} from './roompack.js'
 import {picture} from './scans.js'
 import {isLean} from './pictures.js'
 import {slots,puffs,live,open} from './movers.js'
@@ -45,7 +45,7 @@ function solid(){
   s.fragmentShader='varying vec4 vPaint;varying vec3 vPlace,vWay;varying float vMade;uniform mediump sampler2DArray tintTiles,dataTiles;uniform float clock;vec3 madeOf,plain;float layer,size;\n'+s.fragmentShader
   .replace('#include <color_fragment>',`#include <color_fragment>
   layer=floor(vMade+.004);size=max(vPaint.a*vPaint.a*63.5,.05);plain=vec3(0.);madeOf=vec3(.5);
-  vec3 way=normalize(vWay),wide=pow(abs(way),vec3(5.));wide/=wide.x+wide.y+wide.z;
+  vec3 way=normalize(vWay);${TRUE('way','vPlace')}vec3 wide=pow(abs(way),vec3(5.));wide/=wide.x+wide.y+wide.z;
   vec3 spot=vPlace/size;float sheet=min(layer,31.);
   vec3 tone=texture(tintTiles,vec3(spot.zy,sheet)).rgb*wide.x+texture(tintTiles,vec3(spot.xz,sheet)).rgb*wide.y+texture(tintTiles,vec3(spot.xy,sheet)).rgb*wide.z;
   madeOf=texture(dataTiles,vec3(spot.zy,sheet)).rgb*wide.x+texture(dataTiles,vec3(spot.xz,sheet)).rgb*wide.y+texture(dataTiles,vec3(spot.xy,sheet)).rgb*wide.z;
@@ -60,6 +60,7 @@ function solid(){
   .replace('#include <metalnessmap_fragment>','float metalnessFactor=plain.y;')
   .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=(layer>44.5?diffuseColor.rgb:vPaint.rgb)*plain.z;')
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+  ${TRUE('normal','vViewPosition')}
   if(layer<31.5){float relief[32]=float[32](${RELIEF.map(v=>v.toFixed(4)).join()});float near=1.-smoothstep(10.,24.,vViewPosition.z);
    if(near>0.){vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);float h=madeOf.r*relief[int(layer)]*size*near,hx=dFdx(h),hy=dFdy(h);vec3 r1=cross(py,normal),r2=cross(normal,px);float det=dot(px,r1)*faceDirection;
     normal=normalize(abs(det)*normal-sign(det)*(hx*r1+hy*r2));}}`)}
