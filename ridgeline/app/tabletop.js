@@ -172,6 +172,9 @@ function terrainGrid(x,z,w,d,step,fn){
 export const cupBounds={x:-4,z:52,w:112,d:80}
 export const cupStart={x:-12,z:44,a:-PI/2}
 export const cupStarts=[["Kitchen Cup start",cupStart],["Waffle Run triple",{x:-27,z:84,a:-PI/2}],["Sugar Rush double",{x:7,z:64,a:PI/2}]]
+// Rhythm sections: a ramp to a lip, a level top, a long way down, and again (d: metres along, n of them). [lip in degrees, height, top, slope, rest, radius of the foot]
+const cupHops=(d,n,[lip,high,top,slope,rest,foot])=>{const t=Math.tan(lip*PI/180),f=foot*t,ramp=f+(high-f*t/2)/t,beat=ramp+top+slope+rest,e=.18,g=x=>(x<e?x*x/(2*e):x>1-e?1-e-(1-x)**2/(2*e):x-e/2)/(1-e);if(d<=0||d>=n*beat)return 0;d%=beat
+ return d<f?d*d/2/foot:d<ramp?f*t/2+(d-f)*t:d<ramp+top?high:d<ramp+top+slope?high*(1-g((d-ramp-top)/slope)):0}
 export const cupPath=[]
 const cupBins=new Map()
 function section(length,point){
@@ -191,7 +194,7 @@ const eastBank=u=>smooth((u-26)/6)*2.25
 section(52,t=>{
  const x=-23+52*t
  const bank=eastBank(x)-2.1*smooth((-x-16)/7)
- return [x,44,bank,3*peak(x-16,0,4.6,1)+2.4*peak(x-5,0,4,1)+1.8*peak(x+6,0,3.4,1)]
+ return [x,44,bank,cupHops(x+8,2,[9,1,2,7.4,.4,9])]
 })
 // Match the original Toast Bend camber through the straight transitions.
 section(12*PI,t=>{
@@ -200,7 +203,7 @@ section(12*PI,t=>{
 })
 section(63,t=>{
  const x=29-63*t
- return [x,20,eastBank(x)+2.25*smooth((-x-27)/7),1.35*peak(x+16,0,3,1)+.8*peak(x+9,0,2.8,1)]
+ return [x,20,eastBank(x)+2.25*smooth((-x-27)/7),cupHops(24-x,2,[6,.7,3.6,11,.5,14])]
 })
 bend(-34,32,12,-PI/2,-PI/2,2.25)
 section(40,t=>{
@@ -210,13 +213,13 @@ section(40,t=>{
 bend(-34,72,12,PI,-PI/2,2.25)
 section(50,t=>{
  const x=-34+50*t
- const rollers=1.05*peak(x+23,0,2.5,1)+1.38*peak(x+16,0,2.8,1)+1.68*peak(x+9,0,3,1)
+ const rollers=cupHops(x+27,2,[9,1,2,7.4,.4,9])
  return [x,84,2.25*smooth((-x-27)/7)+2.45*smooth((x-8)/8),rollers]
 })
 bend(16,74,10,PI/2,-PI,2.45)
 section(39,t=>{
  const x=16-39*t
- return [x,64,2.45*smooth((x-8)/8)-2.1*smooth((-x-16)/7),1.6*peak(x-4,0,3.1,1)+1.85*peak(x+6,0,3.35,1)]
+ return [x,64,2.45*smooth((x-8)/8)-2.1*smooth((-x-16)/7),cupHops(8.5-x,2,[8,.6,1.2,5.6,.3,7])]
 })
 bend(-23,54,10,PI/2,PI,2.1)
 let distance=0

@@ -16,12 +16,12 @@ const {MeshoptSimplifier:S,MeshoptEncoder:E}=await import(pathToFileURL(find.res
 const {round,floor,ceil,min,max,hypot,sqrt,abs}=Math
 export const CELL=48
 // How far a version may be from the real shape, metres. The first is the fine file.
-const ERRORS=process.argv[2]==='ways'?[.025,.07,.18,.45]:[.02,.05,.15,.45]
+const ERRORS=process.argv[2]==='ways'?[.02,.06,.18,.45]:[.02,.05,.15,.45]
 // Fine ridges side by side fray at that: these boxes are cells of their own with less. [x0, x1, z0, z1, below y]
 const FINE=[[-102,-77,-72,-28,-15]],CARE=[.008,.016,.06,.25]
 const fineOf=(x,y,z)=>FINE.findIndex(b=>x>b[0]&&x<b[1]&&z>b[2]&&z<b[3]&&y<b[4])
 // What lies about by the thousand: how far its shape may be off, and how much of it stays.
-const THIN=[[/^moss/,.03,.7],[/^grass/,.02,.8],[/^crumb/,.03,.6],[/^grains/,.07],[/^tree/,.03],[/^(cork|hazelnut)/,.02],[/^(bulb|glow)/,.02],[/^tube_(pixel|record|button|star)/,.02]]
+const THIN=[[/^moss/,.03,.7],[/^grass/,.02,.8],[/^crumb/,.03,.6],[/^grains_3/,.03],[/^grains/,.07],[/^tree/,.03],[/^(cork|hazelnut)/,.02],[/^(bulb|glow)/,.02],[/^tube_(pixel|record|button|star)/,.02]]
 const KINDS={Uint32Array,Uint16Array,Float32Array,Uint8Array}
 // Walls, beams and floors, triangles over 60 metres, are a square of their own (0), so that the steps of the others stay small.
 // Families: what is drawn with one material. 11 numbers a corner: place 3, normal 3, color 3 (or picture place 2), two more.
@@ -51,7 +51,7 @@ if(isMainThread&&process.argv[1]===fileURLToPath(import.meta.url)){
    yield [dir,tag,o,A]}}
  // Corners at one place count as one while a model is thinned.
  function weld({position:P,index:I}){const m=new Map(),J=new Uint32Array(I.length);for(let i=0;i<I.length;i++){const k=I[i]*3,s=round(P[k]*2e3)+','+round(P[k+1]*2e3)+','+round(P[k+2]*2e3);let j=m.get(s);if(j===undefined)m.set(s,j=I[i]);J[i]=j}return J}
- const wayFamily=o=>o.kind==='room'?'room':o.kind==='Food'||o.kind==='Craft'?'food':o.kind==='FoodGlass'?'glass':o.kind==='pic-mousescreen'?'pic-mouseart':o.kind
+ const wayFamily=o=>o.under?null:o.kind==='room'?'room':o.kind==='Food'||o.kind==='Craft'?'food':o.kind==='FoodGlass'?'glass':o.kind==='pic-mousescreen'?'pic-mouseart':o.kind
  const lamps=()=>Object.fromEntries([[RAW,'tunnel'],[HOLE,'hole']].map(([d,k])=>[k,JSON.parse(fs.readFileSync(d+'/meta.json')).lamps.map(l=>[...l.at,l.candela,l.reach,...l.color].map(v=>+v.toFixed(2)))]))
  for(const [dir,tag,o,A0] of sources()){const fam=WAYS?wayFamily(o):family(o);if(!fam)continue
  for(const {position:P,normal:N,color:C,stuff,finish:F,uv:U,index:I} of placed(A0,o)){const add=o.kind==='Craft'?16:0,sheet=SHEET[o.name],of=new Map(),again=PICTURES[fam];let u0=0,v0=0;if(again){u0=v0=1e9;for(let i=0;i<U.length;i+=2){u0=min(u0,floor(U[i]));v0=min(v0,floor(1-U[i+1]))}}
@@ -92,7 +92,7 @@ if(isMainThread&&process.argv[1]===fileURLToPath(import.meta.url)){
   const mid=lo.map((v,e)=>(v+hi[e])/2);let r=0;for(let j=0;j<V;j++)r=max(r,hypot(P[j*3]-mid[0],P[j*3+1]-mid[1],P[j*3+2]-mid[2]))
   let cur=idx;const levels=[],o=lo.map(v=>floor(v)),long=max(...hi.map((v,e)=>v-o[e])),steps=long>255?128:long>127?256:512;if(long>511)throw Error(key+' is too long')
   const care=+key.split('_')[1]>=1e6;(care?CARE:ERRORS).forEach((err,i)=>{
-   const w=.4*err,[q]=S.simplifyWithAttributes(cur,P,3,T,7,(print?[w,w,w,40*err,40*err,0,0]:[.6*w,.6*w,.6*w,2*w,2*w,2*w,4*w]),null,0,err,['ErrorAbsolute','Prune','Sparse',...print||care?[]:['Permissive']])
+   const w=.4*err,[n_,k_]=process.argv[2]==='ways'?[1,4]:[.6,2],[q]=S.simplifyWithAttributes(cur,P,3,T,7,(print?[w,w,w,40*err,40*err,0,0]:[n_*w,n_*w,n_*w,k_*w,k_*w,k_*w,4*w]),null,0,err,['ErrorAbsolute','Prune','Sparse',...print||care?[]:['Permissive']])
    cur=q;if(!q.length){levels.push(null);return}
    const own=new Uint32Array(q),[map,u]=E.reorderMesh(own,true,true),VB=new DataView(new ArrayBuffer(u*16)),clip=(v,m)=>max(0,min(m,round(v)))
    for(let j=0;j<map.length;j++){const k=map[j];if(k===0xffffffff)continue;const s=first[j]*11,b=k*16;for(let e=0;e<3;e++)VB.setUint16(b+e*2,clip((A[s+e]-o[e])*steps,65535),true)

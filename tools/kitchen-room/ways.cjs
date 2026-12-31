@@ -25,7 +25,7 @@ window.go=async()=>{const kit=foodMaterials(),built=rampBuild(T,scene,EX),pics={
    if(Array.isArray(to)){const [s,size,gloss,c]=to;kind=s>15?'Craft':'Food';F=new Float32Array(n*2);for(let i=0;i<n;i++){F[i*2]=s%16+Math.min(.98,gloss*.49);F[i*2+1]=size;for(let e=0;e<3;e++)a.color[i*3+e]*=c[e]}}
    else{kind=to==='glass'?'FoodGlass':to;if(to!=='glass'){a.uv=g.attributes.uv.array;if(m.map&&!pics[to]){pics[to]=1;await send(to+'.png',await new Promise(r=>m.map.image.toBlob(r)))}}}}
   if(F)a.finish=F
-  const info={id:list.length,kind,name,soft:cls==='soft',attr:{},M:mesh.matrixWorld.toArray(),at:at??undefined},parts=[];let o=0
+  const info={id:list.length,kind,name,soft:cls==='soft',under:cls==='under'||undefined,attr:{},M:mesh.matrixWorld.toArray(),at:at??undefined},parts=[];let o=0
   const add=q=>{const u=new Uint8Array(q.buffer,q.byteOffset,q.byteLength),r={at:o,n:q.length,t:q.constructor.name};parts.push(u);o+=u.length;while(o%4){parts.push(new Uint8Array(1));o++}return r}
   for(const [k,v] of Object.entries(a))info.attr[k]=add(v);info.index=add(g.index.array);list.push(info);await send(info.id+'.bin',new Blob(parts))}
  await send('meta.json',JSON.stringify({list,lamps:built.lamps,life:built.life}));return list.length}

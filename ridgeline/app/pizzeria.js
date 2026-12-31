@@ -71,11 +71,15 @@ export const beside=(at,off=0)=>{const p=tourPath[((round(at/tourLength*tourPath
 
 // What makes the lap, by distance from the line.
 // A wedge of cheese to fly off: [along, height] from where it begins.
-export const cheese={at:21,half:5.7,line:[[0,0],[7.5,2.3],[12.5,2.3],[19.5,0]]}
+const hop=([lip,high,top,slope,rest,foot])=>{const t=Math.tan(lip*PI/180),f=foot*t,ramp=f+(high-f*t/2)/t,beat=ramp+top+slope+rest,e=.18,g=x=>(x<e?x*x/(2*e):x>1-e?1-e-(1-x)**2/(2*e):x-e/2)/(1-e)
+ return {ramp,top,slope,beat,at:d=>d<=0||d>=beat?0:d<f?d*d/2/foot:d<ramp?f*t/2+(d-f)*t:d<ramp+top?high:d<ramp+top+slope?high*(1-g((d-ramp-top)/slope)):0}}
+const slab=hop([13,2.3,6,20,0,20])
+export const cheese={at:12,half:5.7,lips:[slab.ramp,slab.ramp+slab.top],line:(()=>{const l=[[0,0]];for(let v=.25;v<slab.beat-.1;v+=.25)l.push([v,slab.at(v)]);l.push([slab.beat,0]);return l})()}
+// Two hops each: [where the first begins, shape].
+const beats=[[91,hop([9,1,2,7.4,.4,9])],[205,hop([9,1,2,7.4,.4,9])]],beatAt=d=>{let h=0;for(const [a,o] of beats)if(d>a&&d<a+2*o.beat)h+=o.at((d-a)%o.beat);return h},lipOf=(i,k)=>beats[i][0]+k*beats[i][1].beat+beats[i][1].ramp
 // Rolling pins and piles of lasagne lie under the road and lift it.
-export const rollers=[95,103.5,112,120.5].map(at=>({at,r:.62,body:8.5,end:10.6,rise:1.36,wide:2.5}))
-export const piles=[214.5,225].map(at=>({at,half:1.7,out:9.4,high:1.35,rise:1.95,wide:3}))
-const humps=[...rollers,...piles],reach=8
+export const rollers=[0,1].flatMap(k=>[.5,1.5].map(d=>lipOf(0,k)+d)).map(at=>({at,r:.45,body:8.5,end:10.6}))
+export const piles=[0,1].map(k=>({at:lipOf(1,k)+1,half:1.55,out:9.4,high:.8}))
 // A box grater on its side: a tunnel that narrows a little. Half its width at the
 // way in and at the way out, the height of its roof and how thick the steel is.
 export const grater={from:292,to:311,wide:[7.9,7.1],high:8.2,thick:.24}
@@ -135,7 +139,7 @@ function ribbon(x,z){
  const o=tourAt(x,z);if(!o||abs(o.off)>=ROAD.skirt)return 0
  const {p,off,along}=o,f=(along-p.distance)/p.length,q=tourPath[(p.i+(f<0?-1:1)+tourPath.length)%tourPath.length],bank=p.bank+(q.bank-p.bank)*min(1,abs(f))
  let h=.07+abs(bank)*ease((sign(bank)*off+3.6)/9.4)
- for(const {at,rise,wide} of humps)if(abs(along-at)<reach)h+=rise*exp(-(((along-at)/wide)**2))
+ h+=beatAt(along)
  return h*ease((ROAD.skirt-abs(off))/1.9)
 }
 // Once on a fine net, for wheels, the drawing and the server alike.
@@ -172,7 +176,7 @@ function pizzaHeight(x,z){
 const spots=[
  [mound.x,mound.z,mound.reach*mound.k,moundHeight],
  [pizza.x-4,pizza.z,pizza.board+pizza.handle.long,pizzaHeight],
- [...Object.values(beside(cheese.at+9.75)).slice(0,2),12,(x,z)=>{
+ [...Object.values(beside(cheese.at+cheese.line.at(-1)[0]/2)).slice(0,2),23,(x,z)=>{
    const o=tourAt(x,z);if(!o||abs(o.off)>cheese.half)return 0
    const v=o.along-cheese.at,{line}=cheese;if(v<0||v>line.at(-1)[0])return 0
    const i=max(1,line.findIndex(p=>p[0]>=v)),[a,p]=line[i-1],[b,q]=line[i];return p+(q-p)*(v-a)/(b-a)
@@ -194,14 +198,14 @@ export function tableHeight(x,z){
 // ---- What stands on it -------------------------------------------------------------
 // [model of trattoria.js, x, z, turn, size]
 export const standing=[
- ['candle',88,1,.4,1],['cook',103.5,2,.35,1],['pasta',92.5,12.5,.5,1],['basil',150.5,42.6,.2,1],['tomatoes',113,42.6,.3,1],['mozzarella',124.5,45,0,1],['cruet',137.5,43.6,.8,1],
+ ['candle',88,1,.4,1],['cook',103.5,2,.35,1],['pasta',92.5,12.5,.5,1],['basil',140,5,.2,1],['tomatoes',113,42.6,.3,1],['mozzarella',120,42.9,0,.85],['cruet',118,18,.8,1],
  ['mill',133.5,70.6,0,1],['salt',126.4,72.6,.6,1],['bread',110.5,69.6,.12,1],['parmesan',97,70.2,.4,1],['garlic',89.5,69.4,1,1],['garlic',86.6,71.8,2.6,.8],
  ['napkin',84.5,-27.6,0,1],['napkin',120,-28,0,1],['tomatoes',157.4,-21.4,1.2,.72],['garlic',101.8,40.8,.4,.9],['salt',156.4,94.8,0,.8],
  // Where the pasta is made: round the two trials at the north end.
  ['wheel',151,-74,3.56,1],['colander',97.6,-75.6,1.1,.85],['flour',mound.x,mound.z,mound.turn,mound.k],['pastamaker',mill.x,mill.z,mill.turn,mill.k],['pastasheet',mill.x,mill.z,mill.turn,mill.k],['tomatoes',94,-57,.9,.9],['basil',112,-57,1.3,1],
  ['cutter',153.6,-56.6,.12,.9],['grapes',88,-75.4,.4,1],['cruet',107,-75,2.2,1],['garlic',121,-74.6,0,1],['parmesan',131.5,-74,1,1],['candle',122,-94,2,.8],['mozzarella',100,-94,.4,.8],['mill',151,-101,0,1],['grapes',140,-110.5,2,.8]
 ]
-export const chairs=[[92,-130,0],[136,-130,0],[177,-62,-PI/2],[177,8,-PI/2],[177,62,-PI/2],[88,114,PI],[132,114,PI]]
+export const chairs=[[92,-130,0],[136,-130,0],[177,-62,-PI/2],[88,114,PI],[132,114,PI]]
 // Two forks hold up the banner over the line.
 export const gantry={x:tourPath[0].x,z:tourPath[0].z,out:9.1,high:9.6}
 export const tablePosts=[]
@@ -239,7 +243,7 @@ const tints={wheel:[5.6,[232,168,48]],colander:[5.4,[60,150,138]],candle:[3.6,[2
 const served=standing.flatMap(([id,x,z,,k])=>tints[id]?[[x,z,tints[id][0]*k,tints[id][1]]]:[])
 export function tableChart(x,z){
  const o=tourAt(x,z)
- if(o&&abs(o.off)<ROAD.half){const v=o.along;return v>cheese.at&&v<cheese.at+19.5?[232,184,60]:v>grater.from&&v<grater.to?[150,158,170]:[62,74,84]}
+ if(o&&abs(o.off)<ROAD.half){const v=o.along;return v>cheese.at&&v<cheese.at+cheese.line.at(-1)[0]?[232,184,60]:v>grater.from&&v<grater.to?[150,158,170]:[62,74,84]}
  const d=hypot(x-pizza.x,z-pizza.z)
  if(d<pizza.r)return pizzaHeight(x,z)>pizza.lift?(d>pizza.r-1.9?[196,128,60]:[214,86,48]):[190,140,84]
  if(onSheet(x,z))return [236,184,84]
