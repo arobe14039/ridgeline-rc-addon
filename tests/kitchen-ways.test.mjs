@@ -27,3 +27,6 @@ test('nothing invisible closes the two ends of the mouse hole, and nobody is put
   const rig={p:{x,y:-27.3,z},v:{x:0,z:0},q:{x:0,y:0,z:0,w:1},yaw:0};assert.equal(holdOnRamp(rig,{w:1,front:1.6,rear:1.6,low:-.6,high:.9}),0);assert.equal(rig.p.x,x)
   assert.ok(!offKitchen(x,z,-27.3,.55),[x,z]+' counts as lost')}
 })
+test('nothing that stands on the worktop reaches down into the cupboards',()=>{
+ for(const [x,z] of [[-28,-92],[12,-90],[34,-93],[0,0],[122,-51]])assert.ok(ground(x,z,-Infinity)>-1,[x,z]+' '+ground(x,z,-Infinity))
+})

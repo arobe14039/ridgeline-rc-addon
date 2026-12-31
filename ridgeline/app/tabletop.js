@@ -117,9 +117,9 @@ const UNDER=-3.2
 function withRamp(below){
  const h=(x,z,y,head)=>parts.length?max(still(x,z,y,head),partTop(x,z,y,head)):still(x,z,y,head)
  const still=(x,z,y,head)=>{
-   const ramp=rampTop(x,z,y,head),off=offTable(x,z)
-   // The room round it (roomsolid.js), and what is under the table for who drives down there.
-   if(off||y<UNDER){const room=roomTop(x,z,y,head);if(room>-Infinity)return off&&!(y<UNDER)&&ramp===-Infinity&&!offTable(x,z,-.05)?max(room,below(x,z,y,head)):max(ramp,room)}
+   const ramp=rampTop(x,z,y,head),off=offTable(x,z),deep=y<UNDER&&y>-Infinity
+   // The room round it (roomsolid.js), and what is under the table for who drives down there. -Infinity asks for the bare worktop.
+   if(off||deep){const room=roomTop(x,z,y,head);if(room>-Infinity)return off&&!deep&&ramp===-Infinity&&!offTable(x,z,-.05)?max(room,below(x,z,y,head)):max(ramp,room)}
    // Where the worktop itself rolls down, it does so from its very edge.
    const top=max(ramp,RAMP&&off&&(ramp>-Infinity||offTable(x,z,-.05))?ROOM_FLOOR:below(x,z,y,head))
    // Crumbtown Express begins and ends on the dinner table, on cloth and boards of its own.
@@ -325,7 +325,8 @@ const nearby=new Map()
 for(const o of [...looseFruit.map(([x,z,r,h])=>({x,z,r,y0:-1,y1:h})),...looseCans.map(([x,z])=>({x,z,r:1,y0:-1,y1:3.15})),...kitchenSolids])
  for(let i=Math.floor((o.x-o.r-2)/4);i<=Math.floor((o.x+o.r+2)/4);i++)for(let j=Math.floor((o.z-o.r-2)/4);j<=Math.floor((o.z+o.r+2)/4);j++){const k=(i+64)*256+j+64;nearby.has(k)?nearby.get(k).push(o):nearby.set(k,[o])}
 export function bumpProps(rig,live=false){
- if(live)return
+ // What stands up here does not reach down into the cupboards.
+ if(live||rig.p.y<-6)return
  const {p,v,model,yaw}=rig,c=cos(yaw),s=sin(yaw)
  const width=(model.track+model.width)/2
  for(const {x,z,r,y0,y1:h} of nearby.get((Math.floor(p.x/4)+64)*256+Math.floor(p.z/4)+64)??[]){
