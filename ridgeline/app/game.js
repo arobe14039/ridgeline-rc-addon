@@ -37,7 +37,7 @@ import {playPlaces,playRegion,offRoom,playMiddle,playReach,guard,pilot,roomWidth
 import {createStunts} from './stunts.js'
 import {holdOnRamp} from './megaramp.js'
 import {holdInRoom,roomTop,ROOM} from './roomsolid.js'
-import {parts,holdParts,moveParts} from './roomparts.js'
+import {parts,holdParts,moveParts,honk} from './roomparts.js'
 import {tablePlaces,roomPlaces,tableCenter,tableDepth,cupStart,cupStarts,offTable,offKitchen,bumpProps,tableRegion,raceLine,kitchenSlabs} from './tabletop.js'
 import {offroadChart,south as worktopEnd} from './offroad.js'
 import {table as dinnerTable,tableChart,tourStarts} from './pizzeria.js'
@@ -809,6 +809,7 @@ const talk=createTalk({point:new V(),distance:distanceText,name:uid=>nameOf(uid)
    const at=own?sim.p:others.get(uid)?.p.position,[name,pitch]=hornOf((own?sim:others.get(uid))?.model?.id)
    if(!at)return
    const dx=at.x-sim.p.x,dz=at.z-sim.p.z,d=hypot(dx,dz),e=cam.matrixWorld.elements
+   if(course===1)honk(at.x,at.y,at.z)
    if(d<EARSHOT)sound.honk?.('horn-'+name,pitch,.8*(1-d/EARSHOT)**1.4,own?0:.75*(dx*e[0]+dz*e[2])/max(6,d))
  },
  // The place in the middle of the picture, or where this vehicle is.

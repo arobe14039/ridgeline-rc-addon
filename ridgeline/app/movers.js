@@ -4,7 +4,7 @@
 import {joints,folk,rampFolk,tunnelFolk,things,camp,den,train,hulls} from './moverdata.js'
 import {airClock} from './clutter.js'
 import {overlap,strike} from './props.js'
-import {addPart} from './roomparts.js'
+import {addPart,horns} from './roomparts.js'
 import {moving as pieces,placeOf,pictureParts,places} from './moverparts.js'
 const {sin,cos,abs,min,max,PI,hypot,floor,atan2,asin,exp,sqrt,pow}=Math,TAU=2*PI
 const frac=v=>v-floor(v),wrap=(v,m)=>v-floor(v/m)*m,smooth=(a,b,v)=>{v=max(0,min(1,(v-a)/(b-a)));return v*v*(3-2*v)},ease=v=>smooth(0,1,v),toward=(v,to,dt,k)=>v+(to-v)*min(1,dt*k)
@@ -28,9 +28,7 @@ const NEAR=42,SIGHT=90,EARSHOT=80,ASLEEP=175
 const mice=den.find(e=>e.move==='cheer'),dwellers=[...places.camp?tunnelFolk:[],...places.den?mice.at.map(q=>[mice.n,...q]):[]]
 const crowd=[...folk,...rampFolk,...dwellers].map(([n,x,y,z,turn,size,phase])=>({s:slot(n,{far:170}),n,x,y,z,turn,size,phase:phase*TAU,own:phase,joy:0,look:0,armed:!!joints[n]?.[1],still:n==='angler'}))
 for(const o of crowd){place(o.s.m,o.x,o.y,o.z,o.turn,0,0,o.size);o.s.pose[3]=o.n==='egg0'?1:0}
-// Horns that were just blown, as [x, y, z, until]. Whoever hears one cheers.
-const horns=[]
-export const honk=(x,y,z,long=2.5)=>horns.push([x,y,z,airClock()+long])
+// Whoever hears a horn cheers.
 const hears=(x,y,z)=>horns.some(h=>hypot(h[0]-x,h[1]-y,h[2]-z)<EARSHOT)
 function people(t,dt,cars,eyes){
  for(const o of crowd){
@@ -187,7 +185,7 @@ export function open(){if(added)return;added=true;addPart({box:{x0:-142,x1:242,z
 export const stands={susan:true,bowl:true}
 // Once a picture. `eyes`: where players look from, or their vehicles.
 export function live(dt,eyes){
- const t=airClock();dt=min(dt,.1);for(let i=horns.length;i--;)if(horns[i][3]<t||horns[i][3]>t+60)horns.splice(i,1)
+ const t=airClock();dt=min(dt,.1);for(let i=horns.length;i--;)if(horns[i][3]<Date.now()/1000)horns.splice(i,1)
  const cars=watch.length?watch:eyes
  people(t,dt,cars,eyes);sew(dt,cars);for(const o of single)MOVES[o.move](o.s.m,o,t,dt,cars);rail(t,dt,cars,eyes)
  pictureParts();for(const {o,s} of parts)placeOf(o,place,s.m)
