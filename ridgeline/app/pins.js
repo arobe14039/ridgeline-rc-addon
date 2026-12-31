@@ -35,7 +35,7 @@ export function arrange(spots,width,height,blocked=[],names=Infinity){
  }
  return spots
 }
-const HUD='.tl,.tr>button,#rail button,#dash,#map,#raceItem,#itemName,#hints,#joinLocal,#challenge,#cableStatus,#soundHint,#steeringWheel,#wheelHelp,.pedals button,#perfHud,#talk'
+const HUD='.tl,.tr>button,#rail button,#dash,#map,#raceItem,#itemName,#hints,#joinLocal,#challenge,#cableStatus,#soundHint,#steeringWheel,#wheelHelp,.pedals button,#perfHud,#talk,.rgBoard,.rgCard,.rgSay'
 const kinds={race:'flag',offroad:'peak',ring:'plane'}
 export function createPins(point){
  const layer=document.getElementById('pins')
@@ -127,7 +127,7 @@ export function createDrivers(point){
    for(const [id,rig] of others){
      rig.seen=false
      const driver=racing?.driver(id)
-     const name=names[id]||driver?.name
+     const name=racing?.hides?.(id)?'':names[id]||driver?.name
      let tag=tags.get(id)
      if(!tag){
        const root=document.createElement('div'),label=document.createElement('b'),detail=document.createElement('span')
@@ -167,7 +167,7 @@ export function createDrivers(point){
      hud=[...document.querySelectorAll(HUD+',#race,#raceOrder,#raceCall')].filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden')
        .map(el=>{const {left:l,right:r,top:t,bottom:b}=el.getBoundingClientRect();return {l,r,t,b}})
      for(const tag of list){
-       tag.detail.textContent=tag.bot?'CPU':racing?'':distanceText(tag.d)
+       tag.detail.textContent=tag.bot?'CPU':racing&&!racing.plain?'':distanceText(tag.d)
      }
      for(const tag of list)tag.width=tag.root.offsetWidth
    }

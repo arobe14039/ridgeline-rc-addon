@@ -9,6 +9,7 @@ const files=[
  'wings.js','rings.js','airplane.js','biplane.js','paperplane.js','airfield.js','render.js','quality.js','device.js','memory.js','cull.js','crowd.js','bundle.js','glide.js','sway.js','lighting.js','surface.js',
  'network.js','talk.js','photo.js','dusk.js','moments.js','strikes.js','clock.js','wire.js','flight.js','hoist.js','lab.js','bay.js','physicslab.js','physicslabdata.js','physicslabscape.js','physicslabfloor.js','bayscape.js','camera.js','metrics.js','benchmark.js','showcase-cragjack.jpg','showcase-apex.jpg','showcase-skitter.jpg','split.js','height.js','covers.js','helicopter.js','shared.js','spawn.js','props.js','debris.js','loosesolids.js','rescue.js','trials.js','ghost.js','times.js','driver.js','touch.js','menu.js','units.js','challenge.js','pins.js','stages.js','trialkit.js','rocktrials.js','kitchentrials.js','playtrials.js','labtrials.js','yardtrials.js','stagekit.js','boulders.js','homemade.js','applause.js','stagescape.js','gates.js','checkpoints.js','rally.js','rallyscape.js','race.js','airrace.js','racing.js','raceparts.js','racekit.js','builder.js','arrival.js','items.js','kart.js','racefx.js','kickup.js','music.js','effects.js','itemmodels.js','raceitems.js','podium.js','skyitems.js','hazards.js', 'basin.js', 'basinsolids.js', 'basinkit.js', 'basinscape.js',
  'pad.js',
+ 'roamrules.js','roamwords.js','roamgames.js','roamhud.js','roammodels.js','roamrivals.js','roamwork.js','roam-models.bin','roam-kitchen.bin',
  'jolt.js','vendor/jolt-1.1.2.js','vendor/JOLT-LICENSE.txt',
  'kitchen.js','megaramp.js','megarampscape.js','megarampsolids.js','rampcourse.js','ramplayout.js','rampmodels.js','ramptrial.js','roomtrials.js','roomparts.js','moverparts.js','movers.js','moverdata.js','moverpack.js','kitchen-room-movers.bin','racetrack.js','racecourses.js','raceislands.js','gardenprix.js','allotment.js','allotmentscape.js','beanstalk.js','gardensolids.js','crops.js','glasshouse.js','henhouse.js','gardenlife.js','gardenscape.js','gardenprops.js','gardenpests.js','treehouse.js','gardenpool.js','gardentable.js','gardenband.js','gardenpots.js','gardenpatch.js','gardencompost.js','canyonprix.js','canyonscape.js','canyonprops.js','canyonfloor.js','canyonmarvels.js','playprix.js','playscape.js','playprops.js','playshow.js','playyard.js','playnap.js','playfloor.js','playtune.js','trackkit.js','grandprix.js','grandprixscape.js','grandprixprops.js','offroad.js','offroadscape.js','tops.js','workshop.js','tabletop.js','playroom.js','yard.js','backyard.js','garden.js','insects.js','washday.js','cableway.js','pumpkins.js','evening.js','desert.js','wild.js','lying.js','deserttops.js','finds.js','scans.js','scans.bin','scans-desert.bin','scans-kitchen.bin','pantry.js','larder.js','toybox.js','toychest.js','toycastle.js','toydinos.js','loft.js','standing.js','toysolids.js','yardsolids.js','desertsolids.js','desertkit.js','gardenkit.js','clutter.js','airshow.js','bakes.js','life.js','scans-larder.bin','scans-hob.bin','scans-pantry.bin','scan-pantry-color.webp','scan-pantry-relief.webp','scan-pantry-gloss.webp','stunts.js','bedroom.js','toys.js','kitchen.jpg','oak.jpg','red-rock.jpg','workshop.jpg','training.jpg','grandprix.jpg','gardenprix.jpg','canyonprix.jpg','playprix.jpg','playroom.jpg','backyard.jpg','game.js','home.js','audio.js','rumble.js','ground.js','garage.js','garagebuilds.js','tuning.js','physics.js','drivetrain.js','driveline.js','vehicle.js','crumpet.js','thistlejack.js','brackenback.js','whirligust.js','tussock.js','livery.js','nettlewasp.js','rigkit.js','tallorder.js','skitter.js','claycomet.js','cragjack.js','dustbaron.js','fernowl.js','motorbike.js','models.js','weather.js','world.js','catalog.js','account.js','saves.js','renamed.js','sync.js','tirehump.js','soccer.js','skittles.js','rockery.js','tanktrap.js','campfire.js','grandprixshow.js','grandprixgiants.js','floor.js',
  'node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js',
@@ -190,7 +191,8 @@ function answer(req,res){
  if(versioned||immutable.has(req.url))res.setHeader('Cache-Control','public, max-age=31536000, immutable')
  send(req,res,data,{'Content-Type':path.endsWith('.js')?'text/javascript':path.endsWith('.jpg')?'image/jpeg':path.endsWith('.webp')?'image/webp':/\.(bin|ktx2)$/.test(path)?'application/octet-stream':path.endsWith('.wasm')?'application/wasm':path.endsWith('.mp3')?'audio/mpeg':path.endsWith('.txt')?'text/plain':'font/woff2'})
 }
-const {sharedRoom,updateTruck}=require('./room.js')
+const {sharedRoom,updateTruck,kitchenWorld}=require('./room.js')
+const {createRoam}=require('./roamroom.js')
 const {createRoom,listLobbies,newCode,codeOf,findRoom,seatsOf,quickPlay,setListed,OPEN}=require('./lobby.cjs')
 const {createRace}=require('./raceroom.js')
 const {createWire}=require('./wire.js')
@@ -232,6 +234,7 @@ function moveRoom(room,course){
  room.course=course
  room.revision++
  room.shared.reset()
+ room.roam?.reset()
  for(const driver of room.drivers){driver.state=null;driver.trial=false}
  announce(room)
 }
@@ -247,7 +250,7 @@ members.onChange(member=>{
 const LEFT=4001,REMOVED=4003,KEEP=+process.env.RC_KEEP||20000
 function shut(key,room){
  if(rooms.get(key)!==room)return
- room.race?.close();room.shared?.reset(true);rooms.delete(key)
+ room.race?.close();room.shared?.reset(true);room.roam?.dispose();rooms.delete(key)
 }
 hub.on('connection',(s,r)=>{
  // First of all: junk from a connection that is turned away counts too.
@@ -279,6 +282,7 @@ hub.on('connection',(s,r)=>{
  if(room.drivers.size>=seatsOf(room)){s.close(4008,'Room full');return}
  room.shared??=sharedRoom(room)
  room.wire??=createWire()
+ if(room.mode!=='race')room.roam??=createRoam(room,{hire:()=>++id,world:()=>kitchenWorld('scale')})
  if(room.mode==='race')room.race??=createRace(room,{move:course=>moveRoom(room,course),crew:createCrew,hire:()=>++id,may:(s,car)=>accounts.may(s,'vehicle',car),shown:car=>members.stateOf(keyOf('vehicle',car))!=='hidden'})
  s.full=true
  s.on('pong',()=>{s.quiet=0})
@@ -300,6 +304,7 @@ hub.on('connection',(s,r)=>{
    if(things)s.send(JSON.stringify({items:things}))
  }
  room.shared.welcome(s)
+ if(room.roam)s.send(room.roam.hello())
  s.on('close',code=>{
    if(!s.away)room.shared.release(s)
    room.drivers.delete(s)
@@ -327,6 +332,7 @@ hub.on('connection',(s,r)=>{
        moveRoom(room,packet.course)
        return
      }
+     if(packet.roam){room.roam?.message(s,packet.roam);return}
      // Horns and greetings go to everybody else. No text is ever passed on.
      if('say' in packet){
        const said=room.race?null:readSay(packet)
@@ -350,7 +356,7 @@ hub.on('connection',(s,r)=>{
        return
      }
      if(packet.action){
-       if(room.shared.action(s,packet)===true)announce(room)
+       if(room.shared.action(s,packet)===true){room.roam?.reset();announce(room)}
        return
      }
      if(typeof packet.trial==='boolean'){if(!room.race)room.shared.trial(s,packet.trial);return}
@@ -373,11 +379,13 @@ setInterval(()=>{
      const news=race?.tick(),things=race?.things()
      if(news){const text=JSON.stringify({race:news});for(const s of drivers)if(s.readyState===1)s.send(text)}
      if(things){const text=JSON.stringify({items:things});for(const s of drivers)if(s.readyState===1)s.send(text)}
+     room.roam?.tick(.033)
+     for(const told of [room.roam?.text(),room.roam?.progress()])if(told)for(const s of drivers)if(s.readyState===1)s.send(told)
      const stepStart=profile?performance.now():0
      shared.advance(1/30)
      if(profile)worldMs+=performance.now()-stepStart
      shared.broadcast()
-     const {wire}=room,text=wire.pack([...drivers,...race?.cars??[]].map(s=>s.state).filter(Boolean)),fits=wire.fresh&&JSON.stringify({fits:wire.fresh})
+     const {wire}=room,text=wire.pack([...drivers,...race?.cars??[],...room.roam?.cars??[]].map(s=>s.state).filter(Boolean)),fits=wire.fresh&&JSON.stringify({fits:wire.fresh})
      for(const s of drivers)if(s.readyState===1){
        // Parts always go out, before the first car that has them.
        if(!s.fitted){s.fitted=true;s.send(JSON.stringify({fits:wire.all}))}

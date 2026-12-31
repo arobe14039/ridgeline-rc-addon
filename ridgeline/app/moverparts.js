@@ -58,10 +58,10 @@ function topOf(o,x,z,high){
  return world(o,(all>.001?sum/all:m.top[k])/100)
 }
 const lowOf=(o,x,z)=>{const k=find(o,x,z);return k<0?Infinity:world(o,o.map.low[k]/100)}
-const inWay=(o,x,z,low,high)=>{const k=find(o,x,z);return k>=0&&world(o,o.map.top[k]/100)>low&&world(o,o.map.low[k]/100)<high}
+const mapInWay=(o,x,z,low,high)=>{const k=find(o,x,z);return k>=0&&world(o,o.map.top[k]/100)>low&&world(o,o.map.low[k]/100)<high}
 // ---- Pushing a vehicle out, as holdInRoom does, but by something that may be on its way --------
 const STEP=.55,ROUND=Array.from({length:12},(_,i)=>[cos(i*PI/6),sin(i*PI/6)]),EDGE=[[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1],[-1,-.5],[1,-.5],[-1,.5],[1,.5]]
-function holdOut(rig,box,o){
+export function holdOut(rig,box,o,inWay=mapInWay){
  const {p,v,q}=rig,up=1-2*(q.x*q.x+q.z*q.z);if(up<.3)return 0
  const rx=1-2*(q.y*q.y+q.z*q.z),ry=2*(q.x*q.y+q.w*q.z),rz=2*(q.x*q.z-q.w*q.y),fx=2*(q.x*q.z+q.w*q.y),fy=2*(q.y*q.z-q.w*q.x),fz=1-2*(q.x*q.x+q.y*q.y)
  let hard=0

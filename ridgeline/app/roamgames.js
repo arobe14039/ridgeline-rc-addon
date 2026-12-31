@@ -1,0 +1,432 @@
+// The free roam games in the browser: Party with its votes, the small games, invitations and "Once more", from the menu to the
+// podium. The room's server runs them (roamroom.js, rules in roamrules.js). This finds the places on the ground, sets the own
+// vehicle down, draws what belongs to the game and says what happens. From ridgeline-unreal, Roam/RidgeGames.cpp.
+import * as T from 'three'
+import {loadRoamModels,roamModel,roamCrowd,roamShape,dressed} from './roammodels.js'
+import {createRaceFx} from './racefx.js'
+import {createPodium} from './podium.js'
+import {createRoamHud,shot} from './roamhud.js'
+import {createRivals,CREW} from './roamrivals.js'
+import {TITLE,SHORT,about,score,doing,tag,many} from './roamwords.js'
+import {MOST,FEWEST,LOAD,CATCH,FIND,CROWN,PEN,YARD,HUNT,HEAVY,TIME,ASK,GAMES,needsTwo,melt,rankOf,facing,placeWords} from './roamrules.js'
+const {min,max,abs,hypot,sin,cos,atan2,sqrt,random,floor,ceil,PI}=Math
+const flat=(a,b)=>hypot(a.x-b.x,a.z-b.z),upper=s=>s.toUpperCase()
+const CANDY=[0xe0353f,0x47c08d,0xf5b52e]
+// Party's podium: biscuits with cream. Height, and distance to the side of the middle one.
+const STEPS=[[0,1.02],[-3.3,.68],[3.3,.34]]
+const AGAIN=10
+const time=s=>{s=max(0,ceil(s));return floor(s/60)+':'+String(s%60).padStart(2,'0')}
+// The turning table's crown and the mixing bowl, web metres, with where players begin.
+const TABLE={x:168,y:-27.1,z:-137,bays:[[183,-137],[153,-137],[181,-129.5],[155,-144.5],[181,-144.5],[155,-129.5],[189,-133.5],[147,-140.5],[189,-140.5],[147,-133.5]]}
+const BOWL={x:-109,y:-27.95,z:14.2,ride:6.5}
+
+const blocks=root=>{const g=roamModel('Podium');if(g)root.add(g)}
+export const roamPodium=createPodium({steps:STEPS,blocks})
+export function createRoamGames(o){
+ const root=new T.Group(),fx=createRaceFx((x,z,y)=>o.height(x,z,y)),v=new T.Vector3(),q=new T.Quaternion(),m=new T.Matrix4(),size=new T.Vector3(),up=new T.Vector3(0,1,0)
+ const how=what=>o.onPad()?{yes:'D-pad right',no:'D-pad left',left:'D-pad left',right:'D-pad right'}[what]:o.touch()?'':{key:o.keyed()?{yes:'/'}[what]??'':{yes:'Y',no:'N',left:'1',right:'2'}[what]}
+ const hud=createRoamHud({how:what=>{const k=how(what);return k&&(typeof k==='string'||k.key)?k:null}})
+ let now={},heard=0,answered=-1,echo=null,sign=null,outside=false,slow=0,turn=0,seen='',sawAt=0,things=null,token=0,podium=null,launching=0,saved={best:{},won:{},done:[]}
+ root.name='roam-games';root.add(fx.object)
+ try{saved={...saved,...JSON.parse(localStorage.getItem(o.storage+'roam')??'{}')}}catch{}
+ const keep=()=>{try{localStorage.setItem(o.storage+'roam',JSON.stringify(saved))}catch{}}
+ const me=()=>o.me(),left=t=>max(0,t-(performance.now()-heard)/1000)
+ const row=(g,id)=>g?.rows.find(r=>r[0]===id)
+ const bot=id=>now.bots?.list.find(([n])=>n===id)
+ const who=id=>id===me()?'You':bot(id)?CREW[bot(id)[1]]:o.name(id)
+ const rigOf=id=>id===me()?o.car():o.others.get(id)
+ const bodyOf=id=>id===me()?o.sim():o.others.get(id)?.proxy
+ const say=(t,tone,s)=>hud.say(t,tone,s),play=(name,power=.7)=>o.sound(name,power)
+ const joinWords=list=>list.length<2?list.join(''):list.slice(0,-1).join(', ')+' and '+list.at(-1)
+
+ // ---- Places on the ground --------------------------------------------------------------
+ // Level ground with room for a car near the height of `from`, or null.
+ function ground(from,x,z){
+   const y=o.height(x,z,from.y+1.3)
+   if(!(abs(y-from.y)<2.5))return null
+   for(const [a,b] of [[.9,0],[-.9,0],[0,.9],[0,-.9]])if(!(abs(o.height(x+a,z+b,y+.6)-y)<.42))return null
+   return o.open(x,y,z,1.3)?{x,y,z}:null
+ }
+ // A car could drive straight from one to the other.
+ function way(a,b){
+   const n=ceil(flat(a,b)/1.6);let y=a.y
+   for(let i=1;i<n;i++){const x=a.x+(b.x-a.x)*i/n,z=a.z+(b.z-a.z)*i/n,g=o.height(x,z,y+.7);if(!(abs(g-y)<.9)||!o.open(x,g,z,.5))return false;y=g}
+   return true
+ }
+ function places(middle,count,least,most,apart){
+   const out=[]
+   for(let i=0;i<count*9&&out.length<count;i++){
+     const a=random()*2*PI,d=sqrt(least*least+random()*(most*most-least*least)),p=ground(middle,middle.x+cos(a)*d,middle.z+sin(a)*d)
+     if(p&&!out.some(b=>hypot(b.x-p.x,b.y-p.y,b.z-p.z)<apart)&&way(middle,p))out.push(p)
+   }
+   return out
+ }
+ const triple=p=>[p.x,p.y,p.z].map(n=>Math.round(n*100)/100)
+ const wide=c=>[...Array(10)].every((_,k)=>[2.6,5.2].every(r=>{const g=ground(c,c.x+cos(k*.628)*r,c.z+sin(k*.628)*r);return g&&abs(g.y-c.y)<.06}))
+ // Enough open floor around `p` for a game, or else the nearest place that has it.
+ function floorNear(p,dish){
+   let best=null,most=FEWEST-1
+   for(let i=0;i<34;i++){
+     const a=i*2.4,d=i?6+i*2:0,c=ground(p,p.x+cos(a)*d,p.z+sin(a)*d);if(!c)continue
+     // The doily lies flat, with nothing standing in it.
+     if(dish&&!wide(c))continue
+     const spots=places(c,MOST,7,32,3)
+     if(spots.length>most){most=spots.length;best={middle:c,spots}}
+     if(spots.length>=MOST-4||i>12&&best)break
+   }
+   return best
+ }
+ const open=kind=>o.course()<5&&(!['top','bowl','order'].includes(kind)||o.stands()[{top:'susan',bowl:'bowl',order:'scale'}[kind]])
+ const pool=()=>['butter','spill','top','jam','bowl','hide'].filter(open)
+ function fixedPlace(kind){return kind==='top'?TABLE:kind==='bowl'?BOWL:null}
+ function start(kind){
+   if(now.invite||now.game||now.party)return o.notify('A game is on already')
+   if(performance.now()<launching)return
+   launching=performance.now()+1500
+   if(o.flying())o.choose(o.land())
+   const at=fixedPlace(kind),found=at?{middle:at,spots:[]}:floorNear(o.sim().p.clone().setY(o.sim().p.y-.6),kind==='spill')
+   if(!found)return o.notify('A game needs an open, level floor. Drive to one and try again')
+   echo=null
+   // A swap of vehicles has to be known to the room first.
+   setTimeout(()=>o.send({do:'offer',what:kind,middle:triple(found.middle),spots:kind==='spill'?found.spots.map(triple):[],pool:kind==='party'?pool():undefined}),o.settling()?500:0)
+ }
+ // What the server cannot know: where there is room.
+ function place({token:t,what,kind,yard}){
+   token=t
+   const y={x:yard[0],y:yard[1],z:yard[2]},send=(p,more={})=>o.send({do:'place',token:t,middle:p&&triple(p),...more})
+   if(what==='dish'){
+     const from=bodyOf(me()),here=ground({y:from.p.y-.6},from.p.x,from.p.z)??y,l=places(here,3,14,34,5);if(!l.length)l.push(...places(y,2,7,30,5))
+     return send(l.sort((a,b)=>flat(b,here)-flat(a,here))[floor(random()*l.length)])
+   }
+   if(what==='stand'){const s=standNear(y);return send(s?.at,{yaw:s?.yaw})}
+   const at=fixedPlace(kind);if(at)return send(at)
+   const at0=ground(y,y.x,y.z),mid=at0&&(kind!=='spill'||wide(at0))?at0:floorNear(y,true)?.middle??at0??y,spots=kind==='spill'?places(mid,MOST,7,32,3):[]
+   send(kind==='spill'&&spots.length<FEWEST?null:mid,{spots:spots.map(triple)})
+ }
+ // Room for the podium, whose front looks back to where everybody played. Its front is the way a car with that yaw drives.
+ function standNear(y){
+   for(const far of [0,9,15,21,30])for(let k=0;k<8;k++){
+     if(!far&&k>3)break
+     const a=k*PI/(far?4:2),p=ground(y,y.x+cos(a)*far,y.z+sin(a)*far);if(!p)continue
+     const yaw=atan2(cos(a),sin(a)),c=cos(yaw),s=sin(yaw)
+     if([[-4.8,-2.5],[4.8,-2.5],[-4.8,2.5],[4.8,2.5],[0,-6],[0,-10],[-5,-6],[5,-6],[-8,0],[8,0]].every(([u,w])=>{const g=ground(p,p.x+u*c+w*s,p.z-u*s+w*c);return g&&abs(g.y-p.y)<.08}))return {at:p,yaw}
+   }
+   const p=ground(y,y.x,y.z);return p&&{at:p,yaw:0}
+ }
+ // Where one of the players begins: on a ring round the middle, looking in.
+ function ring(id,g){
+   const list=g.rows.map(([n])=>n),count=max(1,list.length),rank=max(0,list.indexOf(id)),mid={x:g.middle[0],y:g.middle[1],z:g.middle[2]}
+   if(g.kind==='top'){const good=TABLE.bays.filter(([x,z])=>ground({y:mid.y-.9},x,z)),[x,z]=good[rank%max(1,good.length)]??TABLE.bays[rank%10];return {x,z,y:mid.y-.9,a:atan2(x-mid.x,z-mid.z)}}
+   if(g.kind==='bowl'){const a=o.bowl?.(rank,count)??2*PI*rank/count;return {x:mid.x+cos(a)*BOWL.ride,z:mid.z+sin(a)*BOWL.ride,y:mid.y+1,a:atan2(sin(a),-cos(a))}}
+   if(count<2)return null
+   for(const far of [7,5,9,12])for(const off of [0,.12,-.12,.24,-.24]){
+     const a=2*PI*(rank+off*(count>4?.5:1))/count,p=ground(mid,mid.x+cos(a)*far,mid.z+sin(a)*far)
+     // A car with yaw a drives along (-sin a, -cos a).
+     if(p&&way(mid,p))return {...p,a:atan2(p.x-mid.x,p.z-mid.z)}
+   }
+   return null
+ }
+ function setDown(g){
+   o.close()
+   if(o.flying())o.choose(o.land())
+   const p=ring(me(),g);if(p)o.teleport(p)
+   for(const id of rivals.ids()){const p=ring(id,g);if(p)rivals.place(id,p)}
+ }
+
+ // ---- The computer's drivers ---------------------------------------------------------------
+ const rivals=createRivals({make:o.make,height:(x,z,y,head)=>o.height(x,z,y,head),hold:o.hold,open:(x,y,z)=>o.open(x,y,z,.7),rides:o.rides,send:(id,state)=>o.send({do:'bot',id,state})})
+ const begun=()=>{const g=now.game,p=now.invite?o.sim().p:null;return id=>g&&ring(id,g)||(p?beside(id,p):null)}
+ // While the invitation is on they come up beside the one they play with.
+ function beside(id,p){
+   const n=rivalIndex(id),from={x:p.x,y:p.y-.6,z:p.z}
+   for(let k=0;k<16;k++){const a=(n*2.1+k*.9),g=ground(from,p.x+cos(a)*(6+k*.3),p.z+sin(a)*(6+k*.3));if(g)return {...g,a:atan2(g.x-p.x,g.z-p.z)}}
+   return {x:p.x+4*(n+1),y:p.y,z:p.z,a:o.sim().yaw}
+ }
+ const rivalIndex=id=>bot(id)?.[1]??0
+
+ // ---- News from the server ----------------------------------------------------------------------
+ function receive(next){
+   const was=now;now=next;heard=performance.now()
+   const g=next.game,b=was.game,id=me()
+   if(next.needs?.to===id&&next.needs.token!==token){const n=next.needs;setTimeout(()=>{if(now.needs?.token===n.token||now.needs===undefined)place(n)},0);token=n.token}
+   if(next.bots?.to===id)rivals.set(next.bots.list,begun());else if(rivals.on)rivals.clear()
+   if(next.invite&&next.invite.stage==='asking'&&was.invite?.stage!=='asking'&&asked(next.invite))play('done',.5)
+   const mine=row(g,id),old=row(b,id),fresh=g&&(!b||next.round!==was.round),stage=g&&(fresh||g.stage!==b.stage)
+   if(next.party?.pick&&JSON.stringify(next.party.pick)!==JSON.stringify(was.party?.pick)&&next.party.in.includes(id)){o.close();play('cog',.7);sign=null}
+   if(next.party?.chosen&&!was.party?.chosen&&next.party.in.includes(id))play('win',.45)
+   if(next.party?.podium&&!was.party?.podium)cheer(next.party)
+   if(!next.party?.podium&&podium)uncheer()
+   if(b?.stage==='over'&&!g&&!next.party&&old&&!next.invite)echo={kind:b.kind,until:performance.now()+AGAIN*1000}
+   if(!g){if(b)slow=0;return}
+   if(!mine&&!old)return
+   if(stage&&g.stage==='ready'){echo=null;outside=false;if(mine){setDown(g);play('done',.5)}}
+   else if(stage&&g.stage==='on'){if(g.kind==='bowl')setDown(g);say('Go!','good',1.5);play('cog',.8)}
+   else if(stage&&g.stage==='over')ended(g,mine??old)
+   else if(g.stage==='on'&&mine)during(g,b,mine,old??[id,0,0])
+ }
+ const asked=i=>i.said.some(([n,s])=>n===me()&&s==='waiting')
+ function ended(g,mine){
+   const id=me(),points=mine[1],alone=g.alone||g.kind==='order',best=max(...g.rows.map(r=>r[1])),place=1+g.rows.filter(r=>r[1]>points).length
+   let won=points>0
+   if(alone){
+     const old=saved.best[g.kind]??0,record=points>old
+     if(record){saved.best[g.kind]=points;keep()}
+     const count=g.kind==='spill'?many(points,'candy','candies'):g.kind==='order'?many(points,'order filled','orders filled'):many(points,g.kind==='butter'?'doily':'point',g.kind==='butter'?'doilies':'points')
+     sign={title:record?'Your best!':points?'Well done!':'Time is up',line:count+(!record&&old?'. Your best is '+old:''),win:record}
+   }else{
+     const first=g.rows.filter(r=>r[1]===best&&r[0]!==id).map(r=>who(r[0])),text=many(points,'point')
+     won=points===best&&!first.length&&best>0
+     if(won){saved.won[g.kind]=(saved.won[g.kind]??0)+1;keep()}
+     sign=!best?{title:'Nobody wins',line:'No points this time'}:points===best?{title:first.length?'A tie!':'You win!',line:first.length?'You and '+joinWords(first)+' have '+text:'With '+text,win:true}
+       :{title:joinWords(first)+(first.length>1?' win':' wins'),line:'You came in '+(placeWords[place-1]??'last')+' with '+text}
+   }
+   play(won?'win':'done',.7);o.rumble(.4,.5,.2)
+   if(won)fx.confetti(v.copy(o.sim().p).setY(o.sim().p.y+1.2),36,6)
+ }
+ function during(g,b,[id,points,purse],[,old,had]){
+   const good=(t,s=2)=>{say(t,'good',s);play('done',.75)},bad=(t,s=2.5)=>{say(t,'bad',s);play('deny',.65);o.rumble(.6,.4,.2)}
+   const far=limit=>{const out=!purse&&hypot(o.sim().p.x-g.middle[0],o.sim().p.z-g.middle[2])>limit;if(out&&!outside)say('Too far out, nothing counts here','bad',2.5);outside=out}
+   if(g.kind==='butter'){
+     if(g.alone){if(points>old)good('Next doily!',1.2)}
+     else if(g.holder!==b.holder){if(g.holder===id)good('You have the butter. Get away!');else if(b.holder===id)bad(who(g.holder)+' took the butter',2)}
+   }else if(g.kind==='top'){if(g.holder!==b.holder){if(g.holder===id)good('The crown is yours. Stay!',1.5);else if(b.holder===id)play('deny',.5)}}
+   else if(g.kind==='bowl'){
+     if(g.gone!==b.gone){setDown(g);say('Round '+g.gone+'. Stay in!','',2);play('cog',.8)}
+     else if(purse>had)bad('You are out. The next round comes in a moment',3)
+     else if(!purse&&points>old)good('You stayed in!',2.5)
+   }else if(g.kind==='hide'){
+     if(g.gone!==b.gone&&!(g.gone&1)){outside=false;setDown(g);say(purse?'Now you seek. Count while the others hide':'Once more! Hide','',4);play('cog',.8)}
+     else if(g.gone!==b.gone){say(purse?'Go and find them! An arrow helps now and then':'The search is on. Stay out of sight','',3);play('done',.8)}
+     else if(purse>had)bad('Found! Now help to seek',3)
+     else if(purse&&points>=old+FIND)good('Found one!')
+     far(YARD)
+   }else if(g.kind==='jam'){
+     if(purse>had)bad('You are in a jam! Now bump the others')
+     else if(purse<had)good('All caught! You are clean again. Get away',2.5)
+     else if(purse&&points>=old+CATCH)play('done',.7)
+     far(PEN)
+   }else if(g.kind==='order'){
+     if(points>old)good('Order filled! Next: '+g.want+' grams',3);else if(g.want!==b.want)say('First order: '+g.want+' grams','',3)
+   }else if(points>old)good('+'+many(points-old,'candy','candies'),1.2)
+   else if(purse>had)play('cog',.5)
+   else if(purse<had)bad('You spilled some!',1.5)
+ }
+
+ // ---- Podium -----------------------------------------------------------------------------------------
+ function cheer(p){
+   const id=me();if(!p.in.includes(id)&&!p.podium.includes(id))return
+   const sums=new Map(p.sum.map(([n,s])=>[n,s])),mine=sums.get(id)??0,best=max(...sums.values()),place=1+[...sums.values()].filter(s=>s>mine).length
+   const firsts=p.podium.filter(n=>n!==id&&sums.get(n)===best).map(who),text=many(mine,'point')
+   sign=place===1?{title:firsts.length?'You share first place!':'You win the party!',line:firsts.length?'With '+joinWords(firsts)+', '+text+' each':'With '+text,win:true}
+     :{title:joinWords(firsts)+(firsts.length>1?' share the party':' wins the party'),line:'You came in '+(placeWords[place-1]??'last')+' with '+text}
+   if(place===1)saved.won.party=(saved.won.party??0)+1
+   if(!saved.done.includes('party'))saved.done.push('party')
+   keep();play('win',place===1?.9:.6)
+ }
+ function uncheer(){podium=null;o.podium.hide();sign=null;for(const r of o.others.values())r.shown=undefined}
+ // Everybody who has played, the best three on the steps and the rest before them.
+ function award(){
+   const p=now.party;if(!p?.podium||!p.stand||!p.in.includes(me())&&!p.podium.includes(me()))return false
+   if(!podium){
+     if(!roamShape('Podium'))return false
+     podium=p.podium;o.close()
+     const [x,y,z,a]=p.stand;o.podium.show(o.scene(),{x,y,z,a},'Party',(X,Z)=>o.height(X,Z,y+.5))
+   }
+   for(const [id,r] of [...o.others].concat([[me(),o.car()]])){
+     const k=podium.indexOf(id),rig=r
+     rig.p.visible=k>=0;if(rig!==o.car())rig.shown=k>=0
+     if(k>=0)o.podium.place(rig,k,o.extent(rig).low)
+   }
+   o.shade(podium.includes(me()))
+   const c=left(p.left)>3&&o.podium.party();if(c)fx.confetti(c,20,5)
+   return true
+ }
+
+ // ---- What is drawn ---------------------------------------------------------------------------------
+ loadRoamModels().then(make,e=>console.error(e))
+ function make(){
+   things={butter:roamModel('Butter'),crown:roamModel('TopCrown'),doily:roamModel('Doily'),candy:roamCrowd('Candy',MOST),jam:roamCrowd('Jam',8),hat:roamCrowd('TopHat',8)}
+   for(let i=0;i<MOST;i++)things.candy.setColorAt(i,new T.Color(CANDY[i%3]))
+   for(const t of Object.values(things)){t.visible=false;root.add(t)}
+ }
+ const high=rig=>o.extent(rig).high
+ function draw(dt){
+   const g=now.game
+   turn=(turn+dt)%1000
+   fx.ready();fx.update(dt)
+   if(!things)return
+   for(const t of Object.values(things))t.visible=false
+   if(!g||g.stage==='over')return
+   dressed(o.course()===1)
+   const mid=g.middle,{butter,crown,doily,candy,jam,hat}=things
+   const over=(id,lift)=>{const r=rigOf(id);if(!r?.p.visible)return null;return v.copy(r.p.position).setY(r.p.position.y+high(r)+lift)}
+   if(g.kind==='butter'&&over(g.holder,.35+.08*sin(turn*3))){
+     // Smaller and smaller.
+     butter.visible=true;butter.position.copy(v);butter.rotation.y=turn*1.22;butter.scale.setScalar(.9+.8*melt({...g,left:left(g.left)}))
+   }
+   if(g.kind==='top'){
+     const king=g.holder&&over(g.holder,.7)
+     crown.visible=true;king||v.set(mid[0],mid[1]+2.6,mid[2]);crown.position.copy(v).y+=.08*sin(turn*3);crown.rotation.y=turn*1.22;crown.scale.setScalar(king?4:6)
+   }
+   if(g.kind==='jam'||g.kind==='hide'){
+     const batch=g.kind==='jam'?jam:hat;let n=0
+     g.rows.forEach(([id,,purse],i)=>{
+       const r=purse&&n<8?rigOf(id):null;if(!r?.p.visible)return
+       if(batch===hat){over(id,.4+.08*sin(turn*3+i));m.compose(v,q.setFromAxisAngle(up,turn*.87+i*.7),size.setScalar(4))}
+       else{
+         // On the roof, leaning with it, wobbling.
+         const e=o.extent(r),w=.06*sin(turn*7+i),s=max(.75,min(1.35,e.wide*.62/.58))
+         v.set(0,high(r)-.04,0).applyQuaternion(r.p.quaternion).add(r.p.position);q.copy(r.p.quaternion)
+         m.compose(v,q,size.set(s*(1+.4*w),1-1.5*w,s*(1+.4*w)))
+       }
+       batch.setMatrixAt(n++,m)
+     })
+     batch.count=n;batch.visible=n>0;batch.instanceMatrix.needsUpdate=true
+   }
+   doily.visible=g.kind==='spill'||g.kind==='butter'&&g.alone&&!g.wants&&g.stage==='on'
+   if(doily.visible)doily.position.set(mid[0],mid[1]+.015,mid[2])
+   if(g.kind==='spill'){
+     g.spots.forEach(([x,y,z],i)=>candy.setMatrixAt(i,m.compose(v.set(x,y+.65+.08*sin(turn*2.5+i),z),q.setFromEuler(new T.Euler(0,turn*1.05+i*.82,.21)),size.setScalar(g.gone>>i&1?1e-4:1.25))))
+     candy.count=g.spots.length;candy.visible=true;candy.instanceMatrix.needsUpdate=true
+   }
+ }
+
+ // ---- Where to -----------------------------------------------------------------------------------------
+ function goal(g,[id,,purse]){
+   if(g.stage!=='on')return null
+   const p=o.sim().p,mid={x:g.middle[0],y:g.middle[1]+1,z:g.middle[2]},far=flat(p,mid)
+   const nearest=may=>{let best=null,d=1e9;for(const [n,,s] of g.rows){const b=n!==id&&may(s,n)&&bodyOf(n);if(b){const l=b.p.distanceTo(p);if(l<d){d=l;best={x:b.p.x,y:b.p.y+1.2,z:b.p.z}}}}return best}
+   if(g.kind==='top')return g.holder!==id&&far>CROWN?mid:null
+   if(g.kind==='hide'){
+     if(!purse)return far>YARD?mid:null
+     // Every 15 seconds a hint for a moment, always for whoever hides too far away.
+     if(!(g.gone&1))return null
+     const hint=(HUNT-left(g.left))%15>12.5
+     return nearest((s,n)=>!s&&(hint||flat(bodyOf(n)?.p??mid,mid)>YARD))
+   }
+   if(g.kind==='order')return far>20?{...mid,y:mid.y+2.5}:null
+   if(g.kind==='jam'){const next=purse?nearest(s=>!s):null;return next?{...next,named:true}:purse?null:far>PEN?mid:null}
+   if(g.kind==='butter')return g.alone?g.wants?null:mid:g.holder!==id?nearest((s,n)=>n===g.holder):null
+   if(g.kind!=='spill')return null
+   if(purse<LOAD){let best=null,d=1e9;g.spots.forEach(([x,y,z],i)=>{if(g.gone>>i&1)return;const l=hypot(x-p.x,z-p.z);if(l<d){d=l;best={x,y:y+.6,z}}});if(best)return best}
+   return purse?mid:null
+ }
+ function onScreen(p,extra){
+   const {cam}=o;cam.updateMatrixWorld();v.set(p.x,p.y,p.z).applyMatrix4(cam.matrixWorldInverse)
+   const behind=v.z>-.3;v.applyMatrix4(cam.projectionMatrix)
+   return {x:v.x,y:v.y,behind,far:hypot(p.x-o.sim().p.x,p.y-o.sim().p.y,p.z-o.sim().p.z),...extra}
+ }
+ // Over the roof of the seeker to the middle or the roof of whoever hides: only then it counts as found.
+ function look(g){
+   const p=o.sim().p,s=sin(o.sim().yaw),c=cos(o.sim().yaw),self={x:p.x,y:p.y,z:p.z,nx:-s,nz:-c},ids=[]
+   for(const [id,,purse] of g.rows){
+     const b=!purse&&bodyOf(id);if(!b||!facing(self,b.p))continue
+     if([.1,.8].some(top=>clear(p.x,p.y+1,p.z,b.p.x,b.p.y+top,b.p.z)))ids.push(id)
+   }
+   const text=ids.join();if(text===seen&&(!ids.length||performance.now()-sawAt<250))return
+   seen=text;sawAt=performance.now();o.send({do:'sees',ids})
+ }
+ function clear(x,y,z,X,Y,Z){
+   const n=ceil(hypot(X-x,Z-z)/.4)
+   for(let i=2;i<n-2;i++){const t=i/n;if(o.blocked(x+(X-x)*t,y+(Y-y)*t,z+(Z-z)*t))return false}
+   return true
+ }
+
+ // ---- The screen -----------------------------------------------------------------------------------------
+ function table(rows,sums,g){
+   const id=me(),list=[...rows].sort((a,b)=>b[1]-a[1]),at=list.findIndex(r=>r[0]===id)
+   // Five rows at most, three on a phone, and always the own one.
+   const {classList:c}=document.body,most=c.contains('short')||c.contains('narrow')&&c.contains('touch')?3:5
+   const show=list.length>most?[...list.slice(0,most-1),at>=most?list[at]:list[most-1]]:list
+   return show.map(r=>[rankOf(rows.map(x=>x[1]),rows.map((_,i)=>i),rows.indexOf(r)),who(r[0]),g?tag(g,r[0],r[2]):'',sums?.get(r[0])??r[1],r[0]===id])
+ }
+ function screen(visible){
+   const g=now.game,p=now.party,i=now.invite,id=me(),mine=row(g,id);let card=null,board=null
+   if(i&&i.stage!=='off'){
+     const host=i.by===id,ask=asked(i),yes=i.said.some(([n,s])=>n===id&&s==='yes')
+     const names=i.said.filter(([n])=>n!==i.by).map(([n,s])=>[n===id?'You':who(n),s])
+     if(i.stage==='asking'&&host)card={key:['host',now.round,names],shot:i.what,small:'Waiting for the others',title:TITLE[i.what],who:names,of:ASK,left:left(i.left),ask:['Cancel','Start now',yes=>answer(yes)]}
+     else if(i.stage==='asking'&&ask&&answered!==now.round)card={key:['ask',now.round],shot:i.what,small:who(i.by)+' invites you',title:TITLE[i.what],lines:[SHORT[i.what]],of:ASK,left:left(i.left),ask:['No thanks','Join',yes=>answer(yes)]}
+     else if(yes||host)card={key:['wait',now.round,i.stage],small:i.stage==='set'?'Get ready':'You are in. Waiting for the others',title:TITLE[i.what],lines:[SHORT[i.what]]}
+   }else if(p?.pick&&p.in.includes(id)){
+     const said=p.votes.map(l=>l.map(who).join(', '))
+     card={key:['vote',p.at,p.votes,p.chosen],fresh:!p.votes.flat().length&&!p.chosen,small:'Game '+p.at+' of '+p.games+(p.at===p.games?', double points':''),title:p.chosen?TITLE[p.chosen]+' it is!':'Vote for the next game',of:10,left:left(p.left),vote,
+       pair:p.pick.map((kind,n)=>({kind,title:TITLE[kind],short:SHORT[kind],who:said[n],state:p.chosen?p.chosen===kind?'won':'lost':p.votes[n].includes(id)?'mine':''}))}
+   }else if(p?.podium&&sign&&podium)card={stage:true,key:['podium',now.round,sign],title:sign.title,lines:[sign.line],win:sign.win,rows:table(p.sum)}
+   else if(g&&mine){
+     const under=p?'Game '+p.at+' of '+p.games:''
+     if(g.stage==='ready')card={key:['ready',now.round],shot:g.kind,counts:true,small:under,title:TITLE[g.kind],lines:[about(g,mine[2]>0),score(g)],left:left(g.left)}
+     else if(g.stage==='over'&&sign){
+       const sums=p&&new Map(p.sum.map(([n,s,gain])=>[n,g.rows.find(r=>r[0]===n)?.[1]+'  +'+gain]))
+       card={key:['over',now.round,sign,p?.sum],small:TITLE[g.kind]+(under?', '+under.toLowerCase():''),title:sign.title,lines:[sign.line],win:sign.win,rows:g.rows.length>1?table(g.rows,sums):null}
+     }else if(g.stage==='on'){
+       const s=left(g.left)
+       board={title:TITLE[g.kind],under:under||(g.kind==='order'&&g.want?g.want+' grams':''),now:doing(g,id,mine[2]),time:time(s),last:s<10,rows:g.rows.length>1?table(g.rows,null,g):[['',{butter:'Doilies',spill:'Candies',order:'Orders'}[g.kind]??'Points',g.kind==='spill'?tag(g,id,mine[2]):'',mine[1],true]]}
+     }
+   }else if(echo&&performance.now()<echo.until&&!p)card={key:['again',echo.kind],small:TITLE[echo.kind],title:'Once more?',of:AGAIN,left:(echo.until-performance.now())/1000,ask:['No thanks','Once more',yes=>repeat(yes)]}
+   hud.board(board);hud.card(visible?card:null)
+   const to=visible&&mine&&g.stage!=='over'?goal(g,mine):null
+   const prize=visible&&mine&&!g.alone&&(g.kind==='butter'||g.kind==='top')&&g.stage!=='over'&&g.holder&&g.holder!==id?bodyOf(g.holder):null
+   const {clientWidth:w,clientHeight:h}=o.canvas
+   hud.point(to&&onScreen(to,{named:to.named}),prize&&onScreen({x:prize.p.x,y:prize.p.y+(g.kind==='butter'?2.6:3.1),z:prize.p.z},{text:who(g.holder)+' has the '+(g.kind==='butter'?'butter':'crown')}),w,h)
+   hud.show(visible)
+ }
+ function answer(yes){
+   answered=now.round;play(yes?'done':'deny',.5)
+   if(yes){if(o.trial())o.leaveTrial();if(o.flying())o.choose(o.land())}
+   o.send({do:'answer',round:now.round,yes})
+ }
+ function vote(which){if(now.party?.pick&&!now.party.chosen){o.send({do:'vote',which});play('cog',.4)}}
+ function repeat(yes){const {kind}=echo;echo=null;play(yes?'done':'deny',.5);if(yes)start(kind)}
+ // What the two buttons (D-pad left and right, or two keys) are for right now, or null.
+ function pair(){
+   const i=now.invite,id=me()
+   if(i?.stage==='asking'&&answered!==now.round&&(i.by===id||asked(i)))return answer
+   if(now.party?.pick&&!now.party.chosen&&now.party.in.includes(id))return yes=>vote(yes?1:0)
+   return !now.game&&!now.party&&!i&&echo&&performance.now()<echo.until?repeat:null
+ }
+ const api={
+   receive,start,award,bridge:o,
+   get playing(){return !!row(now.game,me())||!!now.party?.in.includes(me())},
+   get on(){return !!(now.game||now.party||now.invite)},
+   get podium(){return !!podium},
+   // The one who seeks waits until the others are hidden, and nobody drives on the podium.
+   get held(){const r=row(now.game,me());return !!podium||!!r&&now.game.kind==='hide'&&now.game.stage==='on'&&!(now.game.gone&1)&&r[2]>0},
+   // The motor of whoever has the butter is a little weaker, eased in and out.
+   get power(){return 1-(1-HEAVY)*slow},
+   // Names over cars: the computer's drivers have one, and who hides has none for who seeks.
+   tags:{plain:true,driver:id=>bot(id)?{name:CREW[bot(id)[1]],bot:true}:null,hides:id=>hidden(id)||!!id&&id===now.game?.holder&&!now.game.alone},
+   hidden:id=>hidden(id),bot:id=>!!bot(id),
+   get offers(){return pair()},
+   press(yes){const run=pair();if(!run)return false;run(yes);return true},
+   key(k){const run=pair();if(!run)return false;const yes=o.keyed()?k==='x':k==='y'||k==='2',no=k==='n'||k==='1';if(!yes&&!no||(k==='1'||k==='2')!==!!now.party?.pick&&!o.keyed())return false;run(yes);return true},
+   update(dt,visible){
+     const g=now.game,has=g?.kind==='butter'&&!g.alone&&g.stage==='on'&&g.holder===me()
+     slow+=(has?1:-1)*min(dt/.6,1);slow=max(0,min(1,slow))
+     if(root.parent!==o.scene())o.scene().add(root)
+     if(rivals.on)rivals.update(dt,g&&{...g,left:left(g.left),middle:{x:g.middle[0],y:g.middle[1],z:g.middle[2]},spots:g.spots.map(([x,y,z])=>({x,y,z}))},g?g.rows.filter(([id])=>!bot(id)).flatMap(([id])=>{const b=bodyOf(id);return b?[{id,x:b.p.x,z:b.p.z}]:[]}):[],o.sim(),id=>now.game?ring(id,now.game):beside(id,o.sim().p))
+     const r=row(g,me());if(g?.kind==='hide'&&g.stage==='on'&&g.gone&1&&r?.[2])look(g)
+     draw(dt);screen(visible)
+   },
+   clear(){now={};echo=sign=null;if(podium)uncheer();rivals.clear();fx.clear();hud.board(null);hud.card(null);hud.show(false);root.removeFromParent()},
+   // One of each, to be drawn once behind the loading screen.
+   samples(){if(!things)return [];dressed(o.course()===1);const l=['Butter','TopCrown','Doily','Podium'].map(roamModel),c=roamCrowd('Candy',1);c.setMatrixAt(0,m.identity());c.setColorAt(0,new T.Color(1,1,1));return [...l,c].filter(Boolean)},
+   // The menu's part of it, or nothing where there is no room for games.
+   menu(section,button,act,pane){
+     if(o.course()>4)return
+     const id=me(),p=now.party,box=[]
+     const tile=(kind,run,detail)=>{const b=button(TITLE[kind],act(run),{lead:true,detail:detail??SHORT[kind]});b.prepend(shot(kind));b.dataset.roam=kind;return b}
+     if(p||now.game||now.invite){
+       const list=[]
+       if(p&&!p.podium&&!p.in.includes(id)&&!p.joining.includes(id))list.push(tile('party',()=>o.send({do:'join'}),'Join the party that is on'))
+       if(p?.in.includes(id)||p?.joining.includes(id))list.push(button('Leave the party',act(()=>o.send({do:'leave'})),{lead:true,detail:'The others play on'}))
+       if(now.host===id)list.push(button(p?'End the party':'End the game',act(()=>o.send({do:'stop'})),{lead:true,detail:'For everybody'}))
+       if(list.length)section(pane,'Play together',list,'rgMenu')
+       return
+     }
+     const kinds=['party',...pool()]
+     section(pane,'Play together',kinds.map(kind=>tile(kind,()=>start(kind))),'rgMenu').id='roamMenu'
+   }}
+ function hidden(id){const g=now.game,r=row(g,me()),b=row(g,id);return g?.kind==='hide'&&g.stage==='on'&&r?.[2]>0&&!!b&&!b[2]}
+ return api
+}

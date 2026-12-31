@@ -8,6 +8,7 @@ import {tune,pullOf} from './tuning.js'
 import {outline} from './props.js'
 import {createHoist,swing,carry} from './hoist.js'
 import {atStart,LINGER} from './spawn.js'
+import {items as goods,SCALE,turned} from './roamwork.js'
 const {min,max,hypot,sin,cos,abs}=Math
 const clamp=(n,a,b)=>min(b,max(a,n))
 const fixed=surface(paperHeight,undefined,true)
@@ -22,11 +23,18 @@ const stages=[null,
 const surfaces=new WeakMap()
 // Sampled from buildWorld to avoid blocking every room on first anchor use.
 export const rockLevels=[-0.46786,0.50742,4.79518,1.7793,7.73685,7.63393,5.29875,5.10147,19.36692,-0.8224]
+// The goods of The Weigh-In on the Kitchen's floor, a world of their own (roamwork.js): the steel plate, and the red ramp round it.
+stages.scale={items:goods,sample:()=>SCALE.y,origin:SCALE.z-32,west:SCALE.x-32,pitch:1,count:64,low:SCALE.y-3,friction:.45,
+ outside:(x,z)=>abs(x-SCALE.x)>22||abs(z-SCALE.z)>14,
+ slabs:[{x:SCALE.x,y:SCALE.y+.07,z:SCALE.z+SCALE.plate,half:[2.8,.07,2.8],turn:0,pitch:0},{x:SCALE.x,y:SCALE.y+2.9,z:SCALE.z-4,half:[2.6,2.9,1],turn:0,pitch:0},
+  ...[0,1,2,3].map(i=>({x:SCALE.x+sin(i*Math.PI/2)*3.35,y:SCALE.y+.012,z:SCALE.z+SCALE.plate+cos(i*Math.PI/2)*3.35,half:[3.2,.06,.57],turn:i*Math.PI/2,pitch:.122}))]}
 const round=n=>Math.round(n*1000)/1000
 const xyz=v=>[v.GetX(),v.GetY(),v.GetZ()]
 const bodyPos=s=>[s.state[1],s.state[7],s.state[2]]
 const distance=(a,b)=>hypot(...a.map((v,i)=>v-b[i]))
 const hoist=s=>s?.state?.[18]===2
+// How far off something may be for the tow line.
+export const REACH=9
 // Neither the helicopter nor the plane is towed, lifted or pushes props.
 // Height of the contact box center above the chassis origin.
 const lift=vehicle=>vehicle===3||vehicle===6?.13:vehicle===7?.2:vehicle===9?.06:.28
@@ -53,7 +61,7 @@ async function kitchenWorld(course=1){
  function create(shape,x,y,z,type,mass=1,angle=0){
    pos.Set(x,y,z);rot.Set(sin(angle/2),0,0,cos(angle/2))
    const cfg=new J.BodyCreationSettings(shape,pos,rot,type,0)
-   cfg.mFriction=.61
+   cfg.mFriction=stage.friction??.61
    cfg.mAngularDamping=.42
    cfg.mLinearDamping=.18
    if(type===J.EMotionType_Dynamic){
@@ -136,9 +144,9 @@ async function kitchenWorld(course=1){
    world.Step(dt,2)
    loose.forEach((b,i)=>{
      const [x,y,z]=xyz(b.GetPosition())
-     if(stage.outside(x,z)||y< -2||y>25||!Number.isFinite(x+y+z)){
+     if(stage.outside(x,z)||y<(stage.low??-2)||y>(stage.low??0)+25||!Number.isFinite(x+y+z)){
        remove(b);loose[i]=spawn(stage.items[i]);lain[i]=0
-     }else tidy(stage.items[i],i,x,y,z,b,drivers,dt)
+     }else if(course!=='scale')tidy(stage.items[i],i,x,y,z,b,drivers,dt)
    })
  }
  function snapshot(){
@@ -147,7 +155,9 @@ async function kitchenWorld(course=1){
      return [...xyz(b.GetPosition()),...xyz(q),q.GetW()].map(round)
    })
  }
- return {step,snapshot,dispose(){
+ // A pull on a thing for the next step, newtons, where the line hangs.
+ function push(i,x,y,z){const b=loose[i];tmp.Set(x,y,z);bodies.ActivateBody(b.GetID());b.AddForce(tmp)}
+ return {step,snapshot,push,row:i=>{const b=loose[i],q=b?.GetRotation();return b&&[...xyz(b.GetPosition()),...xyz(q),q.GetW()]},items:stage.items,dispose(){
    for(const b of all)remove(b)
    for(const obj of [tmp,pos,rot,world])J.destroy(obj)
    leave()
@@ -195,6 +205,30 @@ export function sharedRoom(room){
    if(b)release(b)
    links.push({a:s.id,b:b?.id||0,index,length,rate:0})
  }
+ // ---- The tow line on things ---------------------------------------------------------------
+ // A link to one has the index -10 less its number: from 0 the Kitchen's jobs (roamwork.js), from 100 the loose things of the course.
+ const thing=l=>-10-l.index
+ function spot(k,at){
+   if(k<100)return room.roam?.work?.spot(k,at)??null
+   const row=physics?.row(k-100);if(!row)return null
+   const o=turned(at??[0,0,0],row.slice(3));return [row[0]+o[0],row[1]+o[1],row[2]+o[2]]
+ }
+ function side(k,p){
+   if(k<100)return room.roam?.work?.side(k,p)??null
+   const g=physics?.items[k-100],row=physics?.row(k-100);if(!g)return null
+   const d=turned([p[0]-row[0],p[1]-row[1],p[2]-row[2]],[-row[3],-row[4],-row[5],row[6]]),t=min(1,1/max(abs(d[0])/(g.w??g.r),abs(d[1])/(g.h??g.r),abs(d[2])/(g.d??g.r),.01))
+   return d.map(v=>v*t)
+ }
+ // The nose or the tail, whichever is nearer.
+ const ends=s=>[hook(s.state),hook(s.state,true)],closer=(s,p)=>{const [a,b]=ends(s);return distance(b,p)<distance(a,p)}
+ function hookOn(s,k){
+   const middle=spot(k);if(!middle)return
+   const rear=closer(s,middle),p=hook(s.state,rear),at=side(k,p),q=spot(k,at),length=distance(p,q)
+   if(length>REACH+1.5)return notice(s,'Too far from the hook. Move closer')
+   if(links.some(l=>l.index===-10-k))return notice(s,'Somebody has that on the line')
+   release(s);links.push({a:s.id,b:0,index:-10-k,at,rear,length:max(1,length),rate:0})
+ }
+ const holds=k=>links.some(l=>l.index===-10-k)
  function action(s,packet){
    const {action,target}=packet
    if(action==='reset'&&Date.now()-(room.lastReset||0)<2000)return
@@ -219,12 +253,15 @@ export function sharedRoom(room){
    }
    if(busy(s))return
    if(action==='anchor'&&Number.isInteger(target)&&target>=0&&target<anchors[room.course].length)return connect(s,null,target)
+   if(action==='hook'&&Number.isInteger(target)&&target<0&&!room.race)return hookOn(s,-1-target)
    const other=driver(target)
    if(airborne(other)||!other||s===other||parked(other)||busy(other))return
    if(other.trial){
      if(action==='ask')notice(s,(other.name||'Driver '+other.id)+' is in a trial. Try again after the run')
      return
    }
+   // In free roam the line goes to a friend without asking. Whoever does not want it lets go.
+   if(action==='hook'&&!room.race){if(distance(bodyPos(s),bodyPos(other))<REACH+4){connect(s,other);if(busy(s))notice(other,(s.name||'Driver '+s.id)+' has you on the line')}return}
    if(action==='ask'){
      if(distance(bodyPos(s),bodyPos(other))>32)return notice(s,'Move closer to that truck')
      if(requests.some(l=>involved(l,s)||involved(l,other)))return
@@ -293,15 +330,17 @@ export function sharedRoom(room){
        return true
      }
      if(airborne(a)||(l.b&&(parked(b)||airborne(b))))return false
-     const p=hook(a.state,!!b),q=b?hook(b.state):anchor(l.index)
+     const p=hook(a.state,l.rear??!!b),q=l.index<=-10?spot(thing(l),l.at):b?hook(b.state):anchor(l.index)
+     if(!q)return false
      const d=distance(p,q)
      if(d>40||d-l.length>9)return false
      if(Date.now()>l.until)l.rate=0
-     l.length=clamp(l.length+l.rate*3.2*dt,1,35)
+     l.length=clamp(l.length+l.rate*3.2*dt,1,l.index<=-10?18:35)
      const delta=q.map((n,i)=>(n-p[i])/max(.01,d))
      const rel=delta[0]*((b?.state[5]||0)-a.state[5])+delta[2]*((b?.state[6]||0)-a.state[6])
      const force=d<=l.length?0:clamp((d-l.length)*32+rel*6,0,pullOf(fleet[a.state[18]],a.state[b?36:35]))
-     l.data=[l.a,l.b,l.index,l.length,...p,...q,force,...delta].map(round)
+     if(l.index<=-10&&force){const k=thing(l),f=delta.map(v=>-v*force);k<100?room.roam?.work?.push(k,...f):physics?.push(k-100,...f)}
+     l.data=[l.a,l.b,l.index,l.length,...p,...q,force,...delta,...l.index<=-10?[+l.rear]:[]].map(round)
      return true
    })
  }
@@ -334,7 +373,7 @@ export function sharedRoom(room){
    tick++
  }
  reset()
- return {release,trial,reset,action,advance,broadcast,settle,welcome}
+ return {release,trial,reset,action,advance,broadcast,settle,welcome,holds}
 }
 export function updateTruck(s,a){
  const key=a.slice(17,44).join(',')
