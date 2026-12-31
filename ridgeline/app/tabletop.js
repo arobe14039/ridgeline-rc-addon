@@ -5,7 +5,7 @@ import {offroadHeight,offroadGrip,offroadCovers,offroadPlaces,offroadRegion,sout
 import {noseOf,tailOf} from './tuning.js'
 import {byCourse} from './stages.js'
 import {rampTop,rampRoof,onRamp,rampPlaces,RAMP,ROOM_FLOOR} from './megaramp.js'
-import {roomTop,roomRoof,roomIsOpen,ROOM} from './roomsolid.js'
+import {roomTop,roomRoof,roomIsOpen,hidden,ROOM} from './roomsolid.js'
 import {parts,partTop,partRoof,partFlow} from './roomparts.js'
 import {inFlour,table,onTable,tableHeight,tableCovers,tableSlabs,tableGrip,dinnerPlaces,dinnerRegion} from './pizzeria.js'
 
@@ -34,7 +34,7 @@ export const offTable=(x,z,pad=0)=>(Math.abs(x)>tableWidth/2-pad||Math.abs(z-tab
 // The same with the mega ramp and the worktops round the room, for a vehicle at height y: only a real fall counts.
 // `pad` over 1 asks for a good place to come back to.
 // Since the whole room is solid ground, a vehicle is only lost outside of its walls or under its floor.
-export const offKitchen=(x,z,y,pad=0)=>roomIsOpen()?!(x>ROOM.x0+pad&&x<ROOM.x1-pad&&z>ROOM.z0+pad&&z<ROOM.z1-pad)||y<ROOM.floor-2:offTable(x,z,pad)&&!(RAMP&&pad<=1&&y>-4)&&!onRamp(x,z,y,pad>1)
+export const offKitchen=(x,z,y,pad=0)=>roomIsOpen()?(!(x>ROOM.x0+pad&&x<ROOM.x1-pad&&z>ROOM.z0+pad&&z<ROOM.z1-pad)||y<ROOM.floor-2)&&!hidden(x,z,y):offTable(x,z,pad)&&!(RAMP&&pad<=1&&y>-4)&&!onRamp(x,z,y,pad>1)
 const {min,max,abs,sin,cos,hypot,PI}=Math
 export function tableRegion(x,z,y=0){
  if(y<-20)return roomPlaces.slice(5).find(p=>hypot(p[1]-x,p[2]-z)<26)??roomPlaces[6]
@@ -114,18 +114,20 @@ export function surface(paper,patches=terrainPatches(),live=false,standing=true)
 }
 // The mega ramp beside and above it. Off the counter the next thing down is the floor of the room.
 const UNDER=-3.2
-function withRamp(table){
+function withRamp(below){
  const h=(x,z,y,head)=>parts.length?max(still(x,z,y,head),partTop(x,z,y,head)):still(x,z,y,head)
  const still=(x,z,y,head)=>{
    const ramp=rampTop(x,z,y,head),off=offTable(x,z)
    // The room round it (roomsolid.js), and what is under the table for who drives down there.
-   if(off||y<UNDER){const room=roomTop(x,z,y,head);if(room>-Infinity)return off&&ramp===-Infinity&&!offTable(x,z,-.05)?max(room,table(x,z,y,head)):max(ramp,room)}
+   if(off||y<UNDER){const room=roomTop(x,z,y,head);if(room>-Infinity)return off&&!(y<UNDER)&&ramp===-Infinity&&!offTable(x,z,-.05)?max(room,below(x,z,y,head)):max(ramp,room)}
    // Where the worktop itself rolls down, it does so from its very edge.
-   return max(ramp,RAMP&&off&&(ramp>-Infinity||offTable(x,z,-.05))?ROOM_FLOOR:table(x,z,y,head))
+   const top=max(ramp,RAMP&&off&&(ramp>-Infinity||offTable(x,z,-.05))?ROOM_FLOOR:below(x,z,y,head))
+   // Crumbtown Express begins and ends on the dinner table, on cloth and boards of its own.
+   return x>116&&x<table.x1&&z>12&&z<62?max(top,roomTop(x,z,y,head)):top
  }
- h.grip=(x,z)=>offTable(x,z)?1:table.grip(x,z)
- h.roof=(x,z,y,head)=>min(y<UNDER&&y>-Infinity&&!offTable(x,z)?-1.4:table.roof(x,z,y,head),rampRoof(x,z,y,head),roomRoof(x,z,y,head),partRoof(x,z,y,head))
- h.flow=(x,z,y)=>partFlow(x,z,y)??table.flow?.(x,z,y)
+ h.grip=(x,z)=>offTable(x,z)?1:below.grip(x,z)
+ h.roof=(x,z,y,head)=>min(y<UNDER&&y>-Infinity&&!offTable(x,z)?-1.4:below.roof(x,z,y,head),rampRoof(x,z,y,head),roomRoof(x,z,y,head),partRoof(x,z,y,head))
+ h.flow=(x,z,y)=>partFlow(x,z,y)??below.flow?.(x,z,y)
  return h
 }
 function counter(paper,patches,live,standing){

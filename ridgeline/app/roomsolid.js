@@ -9,7 +9,7 @@ export const roomIsOpen=()=>!!S
 export function openSolid(buffer){
  const [x0,z0,step,w,d,n]=new Float32Array(buffer,0,6),most=new Uint8Array(buffer,32,w*d),B=new Uint8Array(buffer,32+w*d+(4-w*d%4)%4),tops=new Int16Array(n),lows=new Int16Array(n),first=new Uint32Array(d*Math.ceil(w/16))
  // Written as differences to the piece at the same place from below in the line before, low bytes first.
- const undo=(A,at)=>{const was=new Int16Array(13);let q=0;for(let k=0;k<w*d;k++)for(let i=most[k]-1;i>=0;i--,q++){const z=B[at+q]|B[at+n+q]<<8;A[q]=was[i]+=(z>>>1)^-(z&1)}}
+ const undo=(A,at)=>{const was=new Int16Array(17);let q=0;for(let k=0;k<w*d;k++)for(let i=most[k]-1;i>=0;i--,q++){const z=B[at+q]|B[at+n+q]<<8;A[q]=was[i]+=(z>>>1)^-(z&1)}}
  undo(tops,0);undo(lows,n*2)
  const wide=Math.ceil(w/16);let q=0;for(let j=0;j<d;j++)for(let i=0;i<w;i++){if(!(i&15))first[j*wide+(i>>4)]=q;q+=most[j*w+i]}
  S={x0,z0,step,w,d,most,tops,lows,first,wide}
@@ -17,7 +17,17 @@ export function openSolid(buffer){
 const start=(i,j)=>{let q=S.first[j*S.wide+(i>>4)];for(let k=j*S.w+(i&~15);k<j*S.w+i;k++)q+=S.most[k];return q}
 // Highest top on one line that is a floor or a wall for a chassis which reaches up to `most`.
 function lineTop(i,j,high){const n=S.most[j*S.w+i];let q=start(i,j);for(const e=q+n;q<e;q++)if(S.lows[q]<=high)return S.tops[q]/100;return ROOM.floor}
-const inside=(x,z)=>S&&x>=ROOM.x0&&x<ROOM.x1&&z>=ROOM.z0&&z<ROOM.z1
+const inRoom=(x,z)=>x>=ROOM.x0&&x<ROOM.x1&&z>=ROOM.z0&&z<ROOM.z1
+// Behind the walls there is something only where the mouse's den and its tunnel are.
+const inside=(x,z)=>S&&(inRoom(x,z)||behind(x,z)>0)
+function behind(x,z){const i=Math.round((x-S.x0)/S.step),j=Math.round((z-S.z0)/S.step);return i<0||j<0||i>=S.w||j>=S.d?0:S.most[j*S.w+i]}
+// Is there a way under the floor or behind a wall at this place?
+export function hidden(x,z,y){
+ if(!S)return false
+ const n=behind(x,z);if(!n)return false
+ if(!inRoom(x,z))return true
+ return y<ROOM.floor-.5&&S.tops[start(Math.round((x-S.x0)/S.step),Math.round((z-S.z0)/S.step))+n-1]<ROOM.floor*100-60
+}
 // The ground at a place for a chassis at height y with `head` above it, as in covers.js. -Infinity outside the room.
 export function roomTop(x,z,y=Infinity,head=1.2){
  if(!inside(x,z))return NONE
