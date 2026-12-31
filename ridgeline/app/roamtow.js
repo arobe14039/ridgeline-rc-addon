@@ -46,6 +46,14 @@ export function createTow(o){
    tried=[];return go(t)
  }
  mark.onclick=()=>press()
+ // Where the mark may stand: beside the wheel and the buttons on a phone on its side, above them on one held upright.
+ let room=[]
+ function free(w,h,how){
+   room=[w*.14,w*.86,h*.3,h*.62,w];if(how!=='tap')return
+   const box=id=>{const e=document.getElementById(id),r=e?.getClientRects().length?e.getBoundingClientRect():null;return r},buttons=box('recover'),wheel=box('steeringWheel')
+   if(w>h){if(buttons)room[1]=min(room[1],buttons.left-54);if(wheel)room[0]=max(room[0],wheel.right+54)}
+   else if(buttons)room[3]=max(room[2],min(room[3],buttons.top-62))
+ }
  return {press,get aim(){return aim},
    update(dt,visible){
      if((look-=dt)<=0){look=.12;const ready=visible&&o.may()&&!o.attached()&&slow()&&performance.now()-at>700;aim=ready?all()[0]??null:null}
@@ -55,9 +63,11 @@ export function createTow(o){
        v.applyMatrix4(o.cam.projectionMatrix);const {clientWidth:w,clientHeight:h}=o.canvas,x=(v.x+1)*w/2,y=(1-v.y)*h/2
        // Never over the pedals, the wheel or what stands along the top.
        if(x<-60||x>w+60){mark.hidden=true;continue}
-       mark.hidden=false;mark.style.transform='translate('+max(w*.14,min(w*.86,x)).toFixed(1)+'px,'+max(h*.3,min(h*(w<h&&o.how()==='tap'?.52:.62),y)).toFixed(1)+'px)'
-       const how=o.how();if(how!==shown){shown=how;words.textContent='';if(how==='tap')words.textContent='Hook on';else if(how.length===1)words.append(Object.assign(document.createElement('kbd'),{textContent:how}),'Hook on');else words.append(symbols(how),'Hook on')}
+       const how=o.how();if(mark.hidden||room[4]!==w)free(w,h,how)
+       mark.hidden=false;mark.style.transform='translate('+max(room[0],min(room[1],x)).toFixed(1)+'px,'+max(room[2],min(room[3],y)).toFixed(1)+'px)'
+       if(how!==shown){shown=how;words.textContent='';if(how==='tap')words.textContent='Hook on';else if(how.length===1)words.append(Object.assign(document.createElement('kbd'),{textContent:how}),'Hook on');else words.append(symbols(how),'Hook on')}
      }else mark.hidden=true
    },
+   get room(){return room},free,
    clear(){aim=null;tried=[];mark.hidden=true}}
 }
