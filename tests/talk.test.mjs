@@ -41,7 +41,7 @@ test('the server passes greetings on, holds the pace and lets only the host remo
   const join=async (seat,more='')=>{
    const s=new WebSocket('ws://127.0.0.1:'+port+'/play?room=chat&seat='+seat+more),said=[]
    let id
-   s.on('message',m=>{const v=JSON.parse(m);if(typeof v==='number')id=v;if(v.said)said.push(v)})
+   s.on('message',m=>{const v=JSON.parse(m);if(typeof v==='number')id=v;if(v.said)said.push(v);if(v.names)s.room=v})
    s.closed=once(s,'close')
    const first=once(s,'message')
    await Promise.race([first,s.closed])
@@ -60,6 +60,8 @@ test('the server passes greetings on, holds the pace and lets only the host remo
   assert.deepEqual(a.said[0],{said:[b.id,HERE,[1,2,3]]})
   b.send({remove:a.id});await wait(100)
   assert.equal(a.s.readyState,1,'a guest cannot remove')
+  b.send({evening:true});await wait(100);assert.ok(!c.s.room.evening,'a guest cannot turn the evening on')
+  await wait(700);a.send({evening:true});await wait(100);assert.ok(c.s.room.evening&&b.s.room.evening,'the host can, for all')
   a.send({remove:b.id})
   assert.equal((await b.s.closed)[0],4003)
   assert.equal((await (await join('b')).s.closed)[0],4003,'and does not come back')

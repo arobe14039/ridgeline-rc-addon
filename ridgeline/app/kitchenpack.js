@@ -15,5 +15,5 @@ export function kitchenPack(scene,{oak}){
  const tell=()=>{const d=new Date(),m=d.getMinutes()+d.getSeconds()/60;hands[0].rotation.z=-(d.getHours()%12+m/60)*PI/6;hands[1].rotation.z=-m*PI/30}
  let told=0;tell()
  const eye=new T.Vector3()
- return (t,x=0,y=0,z=0)=>{if(t-told>1){told=t;tell()}placed.update(t,eye.set(x,y,z));movers([eye])}
+ return Object.assign((t,x=0,y=0,z=0)=>{if(t-told>1){told=t;tell()}placed.update(t,eye.set(x,y,z));movers([eye])},{rooms:[placed.material].filter(Boolean)})
 }
