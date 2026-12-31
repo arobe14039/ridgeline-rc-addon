@@ -79,6 +79,7 @@ import {createRaceItems} from './raceitems.js'
 import {ITEMS} from './items.js'
 import {createKart} from './kart.js'
 import {createPodium} from './podium.js'
+import {createRoamGames,roamPodium} from './roamgames.js'
 import {events,eligible,clock,medalOf} from './trials.js'
 import {createApplause} from './applause.js'
 import {createTreasure} from './treasurescape.js'
@@ -613,14 +614,17 @@ function shadows(rig){
 rigs.set(selection,shadows(car))
 boot.done('vehicle','Charting '+courses[course])
 await paintLoading()
+let swapped=0
 function choose(index){
  if(index===selection)return
  if(account.barred('vehicle',index)&&!run)return
  const slot=stable()?{x,z,a,y:sim.p.y}:safe.at(-1)
+ swapped=performance.now()
  car.p.visible=rigs.get(selection).root.visible=false
  rescue.release()
  selection=index
  if(sporty())low=false
+ if(!winged()&&index!==HELI)landRig=index
  flightUI()
  sim=createTruck(builds[index])
  if(!rigs.has(index))rigs.set(index,shadows(makeRig(scene,sim.model)))
@@ -884,6 +888,7 @@ function key(e){
  if((k==='x'||k==='e')&&race){things.press();return}
  // Up the road instead of behind the car, or the other way round.
  if((k==='q'||k==='g')&&race){things.use(things.other);return}
+ if(games.key(k))return
  if(k==='x'&&(challenge.accept()||startNext()))return
  if(k==='c')nextView()
  }
@@ -983,7 +988,7 @@ function clearPeers(){
  states=[]
 }
 function switchCourse(index){
- trials.exit()
+ trials.exit();games.clear()
  clearPeers();later.clear()
  things.clear();things.reset()
  loadCourse(index)
@@ -1057,7 +1062,7 @@ function hold(msg){
  if(Array.isArray(msg))arrival.states=msg
  // What lies on the road counts, but not the sounds and news of getting there.
  else if(msg.items)arrival.queue.push({items:{...msg.items,news:[]}})
- else if(msg.race||msg.props||msg.world)arrival.queue.push(msg)
+ else if(msg.race||msg.props||msg.world||msg.roam)arrival.queue.push(msg)
  else if(msg.course===arrival.index)arrival.room=msg
  else if(msg.course===course){
    // The host changed their mind: this course never left.
@@ -1158,12 +1163,13 @@ function receive(msg){
  if(arrival&&!arrival.here){hold(msg);return}
  if(msg.race){racing.receive(msg.race,id,networkLead,host===id);return}
  if(msg.items){if(racing.road||racing.skies)things.receive(msg.items);return}
+ if(msg.roam){if(msg.revision===revision)games.receive(msg.roam);return}
  if(msg.props){receiveProps(msg);return}
  if(msg.world){if(msg.revision===revision){trying=msg.trials??[];rescue.receive(msg,id)}return}
  if(!Array.isArray(msg)){msg.course===course?roomUpdate(msg):travel(msg);return}
  states=msg
  // Computer drivers in a race have no name in the room.
- $('players').textContent=max(1,msg.filter(([uid])=>!race||names[uid]).length)+' ONLINE';$('dot').style.background='#99f7ab'
+ $('players').textContent=max(1,msg.filter(([uid])=>race?names[uid]:!games.bot(uid)).length)+' ONLINE';$('dot').style.background='#99f7ab'
  for(let [uid,X,Z,A,S,N,F,...body] of msg){
  if(uid===id)continue
  const base=fleet[body[11]]||fleet[START]
@@ -1231,7 +1237,7 @@ function connect(){
 }
 function lost(e){
  if(arrival&&!arrival.here){arrival=null;cover.hide()}
- rescue.clear();clearPeers();quickest.reset();networkLead=0;host=null
+ rescue.clear();games.clear();clearPeers();quickest.reset();networkLead=0;host=null
  if(e.code===4008){
    if(guest){
      parent.notice?.('No room for player '+seatNumber+': all eight places are taken.')
@@ -1566,6 +1572,7 @@ function drivePane(pane){
  const info=document.createElement('p')
  info.id='info';info.textContent=tip()
  now.append(info)
+ if(!trials.active)games.menu(section,button,act,things)
  if(lead.length)section(things,'Race the clock',lead,'lead')
  const climbs=trials.active?[]:open.filter(e=>e.offroad)
  if(climbs.length)section(things,'Offroad trials',climbs.map(event=>button(event.name,act(()=>startTrial(event)),{icon:'peak',lead:true,detail:entry(event)})),'lead').id='climbs'
@@ -1902,7 +1909,7 @@ function drawMap(){
   }
  }
  const dot=pixel*1.15
- for(const o of others.values())marker(large,360+(o.X-mapX)/unit,360+(o.Z-mapZ)/unit,'#52e2ff',7*dot)
+ for(const [uid,o] of others)if(!games.hidden(uid))marker(large,360+(o.X-mapX)/unit,360+(o.Z-mapZ)/unit,'#52e2ff',7*dot)
  large.fillStyle='#ffffffd0'
  for(const r of runways[course]){large.save();large.translate(360+(r.x-mapX)/unit,360+(r.z-mapZ)/unit);large.rotate(-r.a);large.fillRect(-RUNWAY.width/4/unit,-RUNWAY.length/2/unit,RUNWAY.width/2/unit,RUNWAY.length/unit);large.restore()}
  for(const {course:c,gates:[g]} of events)if(c===course)marker(large,360+(g.x-mapX)/unit,360+(g.z-mapZ)/unit,'#ff893e',5*dot)
@@ -1938,7 +1945,7 @@ function hud(){
  m.clearRect(0,0,320,320);m.save();m.translate(160,160);m.rotate(a);m.scale(course?4:5,course?4:5);m.translate(-x,-z)
  m.drawImage(chart,mapX-extent,mapZ-extent,extent*2,extent*2)
  marker(m,0,0,'#ff9a36',course?.68:1.32)
- for(const o of others.values())marker(m,o.X,o.Z,'#52e2ff',1.12)
+ for(const [uid,o] of others)if(!games.hidden(uid))marker(m,o.X,o.Z,'#52e2ff',1.12)
  m.fillStyle='#ffffffd0'
  for(const r of runways[course]){m.save();m.translate(r.x,r.z);m.rotate(-r.a);m.fillRect(-RUNWAY.width/4,-RUNWAY.length/2,RUNWAY.width/2,RUNWAY.length);m.restore()}
  for(const ghost of trials.ghosts)marker(m,ghost.x,ghost.z,'#a9e8ff',1)
@@ -2007,6 +2014,39 @@ racing=createRacing({guest,builder,account,model:index=>builds[index],send:packe
    else if(podium.on){podium.hide();for(const o of others.values())o.shown=false}
    if(!racing.road&&!racing.skies)things.clear();else if(!racing.live)things.warm(gl,cam,scene);if(panel.open)panel.close();if(atlas.open)atlas.close()}})
 const podium=createPodium()
+// The podium that stands right now, of a cup or of a party.
+const standing=()=>podium.on?podium:roamPodium.on?roamPodium:null
+// The free roam games. What they need to know about the ground, the walls and the own vehicle.
+const outside=(x,y,z,pad)=>course===4?offYard(x,z,pad):course===2?offRoom(x,z,pad):course===1?offKitchen(x,z,y,pad):course?offLab(x,z,pad):offWorld(x,z,pad)
+let landRig=START
+const games=createRoamGames({storage,cam,others:null,canvas:gl.domElement,
+ scene:()=>scene,course:()=>course,me:()=>id,car:()=>car,sim:()=>sim,name:nameOf,onPad:()=>activePad!==null,touch:()=>document.body.classList.contains('touch'),keyed:()=>document.body.classList.contains('keyed'),
+ flying:()=>winged()||selection===HELI,land:()=>landRig,choose,settling:()=>performance.now()-swapped<600,trial:()=>!!trials.active,leaveTrial:()=>endTrial(),
+ close(){for(const d of [panel,atlas])if(d.open)d.close();if(garage.openNow)garage.key('escape')},
+ teleport(spot){keys={};drag=null;teleport(spot);safe.push({x:sim.p.x,z:sim.p.z,a:sim.yaw,y:sim.p.y})},
+ height:(x,z,y,head)=>terrainHeight(x,z,y,head),
+ // Room for something `pad` wide that stands on the ground at y.
+ open:(x,y,z,pad)=>!outside(x,y,z,1+pad)&&!(terrainHeight.roof(x,z,y,1)<y+2)&&!fixed.near(x,z)?.some(o=>hypot(o.x-x,o.z-z)<o.r+pad&&y+1.6>o.y0&&y+.3<o.y1)&&!(pad>1&&rescue.near(x,z,pad,pad)),
+ // Whether something solid is there, for the view of who seeks.
+ blocked(x,y,z){const roof=terrainHeight.roof(x,z,y,.05);return terrainHeight(x,z,min(roof,1e3)-.1,0)>y+.05||!!fixed.near(x,z)?.some(o=>hypot(o.x-x,o.z-z)<o.r&&y>o.y0&&y<o.y1)||y<terrainHeight(x,z,y,0)+1.3&&!!rescue.near(x,z,.15,.15)},
+ send:packet=>{if(socket?.readyState===1&&revision>=0)socket.send(JSON.stringify({revision,roam:packet}))},
+ notify:text=>rescue.notify(text),sound:(name,power)=>sound.item?.(name,power,0),rumble:(a,b,c)=>rumble.pulse?.(a,b,c),
+ extent:rig=>things.extent(rig),podium:roamPodium,shade(on){rigs.get(selection).root.visible=car.p.visible=on},
+ stands:()=>({}),
+ // The computer's drivers take land vehicles that forgive a bump, one of each kind, and not the player's.
+ rides:()=>['tall-order','skitter-8','furrowby','dust-baron','brackenback','whirligust-88'].map(name=>fleet.findIndex(m=>m.id===name)).filter(i=>i>=0&&i!==selection),
+ make(index,height){
+   Object.assign(height,{roof:terrainHeight.roof,grip:terrainHeight.grip,flow:terrainHeight.flow})
+   const model=tune(fleet[index]),rig=new (driverOf(model))(height,model);rig.gear=fastCourse(course)?fastTune(model):roamTune(model);return rig
+ },
+ hold(rig,dt){
+   if(course===1){const box=outline(rig.model);holdOnRamp(rig,box);holdInRoom(rig,box);if(parts.length)holdParts(rig,box)}
+   else if(course===2)guard(rig,dt)
+   else if(course===4)wade(rig,dt)
+   fixed.bump(rig,stages[course]?.train);fixed.bump(rig,byCourse[course]?.balls)
+   borders[course]?border(rig,course,false):insideWalls(rig,course)
+ }})
+Object.defineProperty(games.bridge,'others',{get:()=>others})
 const things=createRaceItems({ownIndex:()=>selection,sound,lead:()=>networkLead,kart,card:boot.card,me:()=>id,
  send:packet=>{if(socket?.readyState===1)socket.send(JSON.stringify({revision,race:packet}))},
  height:(x,z,y=Infinity)=>terrainHeight(x,z,y),name:uid=>names[uid]??racing.driver(uid)?.name??'Someone',
@@ -2196,7 +2236,9 @@ function controller(dt){
    if(hit(1))recover()
    if(hit(11))orbit=tilt=0
    // Every vehicle keeps D-pad left and right free for these two.
-   if(trials.active){if(hit(14))startTrial();else if(hit(15))endTrial()}
+   // While a question of the free roam games is on the screen they answer it.
+   if(games.offers){if(hit(14)||hit(15))games.press(hit(15))}
+   else if(trials.active){if(hit(14))startTrial();else if(hit(15))endTrial()}
    const look=axis(pad.axes[2]||0,.17)
    orbit-=look*dt*3
    // Up looks up, which lowers the camera. Stop at the ground, not beyond it.
@@ -2291,7 +2333,7 @@ let revving=0
 // The gas pedal itself, for the sound of the motor before the start.
 let pedal=0
 function sit(rig,body,steer,spin,lengths,blend,dt,rev=0){
- if(podium.on)return standStill(rig,body,spin)
+ if(standing())return standStill(rig,body,spin)
  rig.halt=null
  if(run)return pose(rig,body.p,body.q,steer,spin,lengths,blend)
  // The garage may have changed its wheels and springs.
@@ -2396,6 +2438,8 @@ function frame(now){
    view=2
  }
 
+ // Whoever counts in Hide and Seek waits, and so does everybody on the podium.
+ if(games.held){gas=steering=0;brake=true;airPitch=airRoll=0}
  const reel=panel.open||atlas.open?0:input.reel||Number(!!keys.f)-Number(!!keys.q)
  rescue.update(scene,sim,dt,reel)
  seclude()
@@ -2451,6 +2495,7 @@ function frame(now){
    supportOnRigs(sim,groundPeers)
    rescue.pull(sim,STEP)
    sim.freewheel=rescue.towed&&!gas&&!brake
+   if(!race)sim.power=games.power
 
    // Offroad trials are tuned to the trail gears, free roam has twice the speed,
    // the Kitchen and the Proving Ground still more.
@@ -2530,14 +2575,14 @@ function frame(now){
  if(driven<12&&speed>1&&!touring&&!panel.open&&(driven+=dt)>=12)document.body.classList.add('settled')
  trials.draw(sim,dt,cam,race?racing.hoops:null)
  treasure.update(dt,sim.p,!run&&!race&&!touring&&!joining&&!home.active&&!trials.active,car.fly?.7:0)
- challenge.update(sim.p,!run&&!race&&!touring&&!joining&&!trials.active&&selection!==HELI&&!rescue.attached&&!panel.open&&!atlas.open)
+ challenge.update(sim.p,!run&&!race&&!touring&&!joining&&!trials.active&&!games.on&&selection!==HELI&&!rescue.attached&&!panel.open&&!atlas.open)
  $('labHud').hidden=course!==3||car.fly||panel.open||atlas.open
  // Set, not eased: easing can never leave a position that is not a number, and
  // the model would stay invisible for good.
  things.undress(car)
  car.p.position.copy(sim.p);car.p.quaternion.copy(sim.q)
  if(car.fly){
-   podium.on?car.fly(sim.p,sim.q,1,0,0):car.fly(sim.p,sim.q,1,dt,sim.rotor,sim)
+   standing()?car.fly(sim.p,sim.q,1,0,0):car.fly(sim.p,sim.q,1,dt,sim.rotor,sim)
    if(winged())rigs.get(selection).shade(sim,dt,cam.position)
    if(race&&car.p.visible)things.dress(car,id,dt)
  }
@@ -2553,7 +2598,7 @@ function frame(now){
  // length behind where they are, and made them leap when they came close.
  const b=o.proxy
  things.undress(o)
- if(o.fly)podium.on?o.fly(b.p,b.q,1,0,0):o.fly(b.p,b.q,1,dt)
+ if(o.fly)standing()?o.fly(b.p,b.q,1,0,0):o.fly(b.p,b.q,1,dt)
  else{const w=easeParts(o,dt);sit(o,b,w.steer,w.spins,w.lengths,1,dt)}
  o.ready=true
   // Everyone sees the parts each driver chose.
@@ -2563,6 +2608,7 @@ function frame(now){
  if(race){o.p.visible=!(o.fresh>performance.now()&&floor(now/110)%2)&&!(o.fly&&!showing&&b.p.distanceToSquared(cam.position)<13);things.dress(o,o.uid,dt)}
  }
  if(podium.on)award()
+ else if(!race&&!arrival&&!home.active)games.award()
  if(race)things.update({party:podium.on,last:racing.last,dt,scene,index:course,cam,sim,car,others,rushing:karting||racing.skies&&!racing.watching?rushing:0,near:quality.simple?55:quality.post?130:90,on:racing.road||racing.skies,sky:racing.skies,watching:racing.driving&&!(racing.phantom||0),boxes:racing.boxed,show:racing.holds&&!panel.open&&!atlas.open})
  if(race&&racing.on)sound.arm?.()
  sound.music?.(race&&racing.on&&!racing.staged&&!arrival,course,race&&racing.last)
@@ -2654,14 +2700,15 @@ function frame(now){
    // Aim closer to the vehicle from high above or close by.
    lookTarget.lerp(pivot,max(0,1-kept/3,min(.75,abs(crane.up)*.9)))
  }else crane.reset()
- lens.value=stuntView<.1&&!podium.on?.62*cam.position.distanceTo(sim.p):0
- if(podium.on)podium.film(cam,lookTarget,dt)
+ lens.value=stuntView<.1&&!standing()?.62*cam.position.distanceTo(sim.p):0
+ standing()?.film(cam,lookTarget,dt,podium.on?undefined:0)
  cam.lookAt(lookTarget)
  if(karting||race&&winged()){const j=things.shake(dt);if(j)cam.rotateZ(j*.09*sin(now*.055)).rotateX(j*.07*sin(now*.043))}
  // Lean a little with the plane.
  if(winged())cam.rotateZ(flightBank*.2)
- const reserved=driverTags(others,names,race?racing:null,sim.p,cam,gl.domElement.clientWidth,gl.domElement.clientHeight,dt,!run&&!showing&&!joining&&!panel.open&&!atlas.open)
- pins.update(sim.p,cam,gl.domElement.clientWidth,gl.domElement.clientHeight,dt,!run&&!touring&&!joining&&!race&&!trials.active,reserved)
+ const reserved=driverTags(others,names,race?racing:games.tags,sim.p,cam,gl.domElement.clientWidth,gl.domElement.clientHeight,dt,!run&&!showing&&!joining&&!panel.open&&!atlas.open&&!standing())
+ games.update(dt,!run&&!race&&!touring&&!joining&&!arrival&&!panel.open&&!atlas.open&&!garage.openNow)
+ pins.update(sim.p,cam,gl.domElement.clientWidth,gl.domElement.clientHeight,dt,!run&&!touring&&!joining&&!race&&!trials.active&&!games.playing,reserved)
  fields[course]?.update(dt)
  if(!course)trialScene.update()
  if(course){
@@ -2698,7 +2745,7 @@ function frame(now){
  // A course that is loading has to be drawn, so it goes first.
  if(builder.on&&!arrival)builder.render(dt)
  else{
-   const settle=arrival&&showAll(scene,[...trials.samples(),...bundleSamples(),...farSamples(scene,quality.ground)])
+   const settle=arrival&&showAll(scene,[...trials.samples(),...games.samples(),...bundleSamples(),...farSamples(scene,quality.ground)])
    drawCourse()
    if(arrival){settle();arrival.frames++}
  }
@@ -2728,7 +2775,7 @@ performance.measure('rc.shaders','shader-start')
 // The whole course once, still covered. Otherwise each part would go to the
 // graphics chip when it first comes into view, which jerks at speed.
 {
- const settle=showAll(scene,[...trials.samples(),...bundleSamples(),...farSamples(scene,quality.ground)])
+ const settle=showAll(scene,[...trials.samples(),...games.samples(),...bundleSamples(),...farSamples(scene,quality.ground)])
  drawCourse();settle()
 }
 gl.info.autoReset=false

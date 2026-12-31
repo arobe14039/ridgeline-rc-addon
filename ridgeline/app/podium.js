@@ -10,14 +10,15 @@ const ease=k=>k*k*(3-2*k),clamp=(x,l,h)=>max(l,min(h,x))
 // To the right of the camera's view, height and paint of the steps for the first three.
 export const STEPS=[[0,1.75,'#f3b52c'],[-3.9,1.2,'#cfd6dc'],[3.9,.8,'#d98a4e']]
 const WIDE=3.7,DEEP=4,LOW=1.2
-export function createPodium(){
+// `steps`: places like STEPS, and `blocks(root)` puts own ones there instead of the plywood (roamgames.js).
+export function createPodium({steps=STEPS,blocks}={}){
  const root=new T.Group(),burst={at:0,n:0},from=new T.Vector3()
  let spot=null,clock=0,banner=null,shown='',floorAt=null
  root.name='podium';root.visible=false
  function build(){
    const wood=new T.MeshStandardMaterial({map:texture(256,256,plywood),color:0xe2b77e,roughness:.8})
    const mesh=(g,m,x,y,z)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;root.add(o);return o}
-   STEPS.forEach(([x,h,paint],i)=>{
+   if(blocks)blocks(root);else steps.forEach(([x,h,paint],i)=>{
      mesh(new RoundedBoxGeometry(WIDE,h+LOW,DEEP,2,.07),wood,x,(h-LOW)/2,0)
      // A painted front with its number, and a strip of tape along the top edge.
      const front=texture(512,Math.round(512*h/WIDE*1.02),(c,w,H)=>{
@@ -66,10 +67,11 @@ export function createPodium(){
    hide(){if(!spot)return;spot=null;root.visible=false;root.removeFromParent()},
    // Puts a car on its step. `low` is the height of its tires above its middle, below zero.
    place(rig,k,low){
-     const [x,h]=STEPS[k]
-     rig.p.position.copy(from.set(x,h-low,.1).applyMatrix4(root.matrixWorld))
+     // Whoever is not among the first three stands beside it, by turns left and right.
+     const [x,h]=steps[k]??[(k%2?-1:1)*(7.4+3*(k-3>>1)),0]
+     rig.p.position.copy(from.set(x,h-low,k<3?.1:1.4).applyMatrix4(root.matrixWorld))
      // Its nose towards the camera, turned to show a side.
-     rig.p.quaternion.setFromAxisAngle(from.set(0,1,0),root.rotation.y+PI+[.55,.5,-.5][k])
+     rig.p.quaternion.setFromAxisAngle(from.set(0,1,0),root.rotation.y+PI+[.55,.5,-.5][k]??(k%2?.4:-.4))
      rig.p.scale.setScalar(1);rig.p.visible=true
    },
    // `side` is the share of the picture that the standings cover, on the right
