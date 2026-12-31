@@ -287,7 +287,8 @@ function life(made,take,material,group){
  const shapes=new Map(),sets=[],M=new T.Matrix4(),R=new T.Matrix4(),P=new T.Vector3(),Y=new T.Matrix4()
  for(const {name,class:kind,mesh} of made.parts)if(kind==='moving')shapes.set(name,[...shapes.get(name)??[],...take(mesh)])
  const lists=new Map()
- for(const l of made.life){const [x,,z]=l.at,k=l.name+floor(x/CELL)+','+floor(z/CELL);lists.has(k)?lists.get(k).push(l):lists.set(k,[l])}
+ // The people in the stands are the room's own (movers.js).
+ for(const l of made.life){if(l.name.startsWith('life_peg'))continue;const [x,,z]=l.at,k=l.name+floor(x/CELL)+','+floor(z/CELL);lists.has(k)?lists.get(k).push(l):lists.set(k,[l])}
  const packed=new Map()
  for(const list of lists.values()){
    const {name}=list[0];if(!shapes.get(name)?.length)continue
