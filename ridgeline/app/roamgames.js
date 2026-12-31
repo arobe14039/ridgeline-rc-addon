@@ -386,7 +386,13 @@ export function createRoamGames(o){
    return !now.game&&!now.party&&!i&&echo&&performance.now()<echo.until?repeat:null
  }
  const api={
-   receive,start,award,bridge:o,
+   receive,start,award,say,bridge:o,
+   get want(){return now.game?.kind==='order'?now.game.want||0:0},
+   // The Kitchen's jobs (roamjobs.js) keep what is done here too. True the first time.
+   done:id=>saved.done.includes(id),finish(id){if(saved.done.includes(id))return false;saved.done.push(id);keep();return true},
+   cheer(){fx.confetti(v.copy(o.sim().p).setY(o.sim().p.y+1.2),36,6)},
+   // The tow line stays off while a game is on, but for Order Up!, where it does the work.
+   get tows(){return !(now.game&&row(now.game,me())&&now.game.kind!=='order')&&!now.party?.in.includes(me())},
    get playing(){return !!row(now.game,me())||!!now.party?.in.includes(me())},
    get on(){return !!(now.game||now.party||now.invite)},
    get podium(){return !!podium},
@@ -424,7 +430,7 @@ export function createRoamGames(o){
        if(list.length)section(pane,'Play together',list,'rgMenu')
        return
      }
-     const kinds=['party',...pool()]
+     const kinds=['party',...pool(),...open('order')?['order']:[]]
      section(pane,'Play together',kinds.map(kind=>tile(kind,()=>start(kind))),'rgMenu').id='roamMenu'
    }}
  function hidden(id){const g=now.game,r=row(g,me()),b=row(g,id);return g?.kind==='hide'&&g.stage==='on'&&r?.[2]>0&&!!b&&!b[2]}

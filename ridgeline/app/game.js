@@ -38,7 +38,10 @@ import {createStunts} from './stunts.js'
 import {holdOnRamp} from './megaramp.js'
 import {holdInRoom,roomTop,ROOM} from './roomsolid.js'
 import {parts,holdParts,moveParts,honk} from './roomparts.js'
+import {anchors} from './shared.js'
 import {stands} from './movers.js'
+import {createJobs} from './roamjobs.js'
+import {createTow} from './roamtow.js'
 import {tablePlaces,roomPlaces,tableCenter,tableDepth,cupStart,cupStarts,offTable,offKitchen,bumpProps,tableRegion,raceLine,kitchenSlabs} from './tabletop.js'
 import {offroadChart,south as worktopEnd} from './offroad.js'
 import {table as dinnerTable,tableChart,tourStarts} from './pizzeria.js'
@@ -892,7 +895,7 @@ function openCourse(){
    const {x,z,y=terrainHeight(x,z,Infinity)}=event.gates[0]
    return {x,y:y+3.4,z,name:event.name,kind:event.offroad?'offroad':event.ring?'ring':'race',
      usable:()=>selection===HELI?!event.ring:eligible(event,sim.model.body)}
- }))
+ }).concat(course===1?chores.JOBS.map(({id:job,name,sign:[x,y,z]})=>({x,y,z,name,kind:'job',usable:()=>!winged()&&selection!==HELI&&!games.done(job)})):[]))
 }
 $('trialRetry').onclick=()=>startTrial()
 // From the finish of one trial straight to another.
@@ -955,7 +958,7 @@ function key(e){
  if(atlas.open||panel.open)return
  if(chatty()&&talk.key(k))return
  if(k==='p')return openPhoto()
- if(k==='t'&&!racing.on)rescueMenu()
+ if(k==='t'&&!racing.on&&!tow.press())rescueMenu()
  if(k==='g'&&!racing.on)shift()
  if(k==='r')recover()
  if(k==='b'&&trials.active)startTrial()
@@ -1100,7 +1103,7 @@ function clearPeers(){
  states=[]
 }
 function switchCourse(index){
- trials.exit();games.clear()
+ trials.exit();games.clear();chores.clear();tow.clear()
  clearPeers();later.clear()
  things.clear();things.reset()
  loadCourse(index)
@@ -1300,7 +1303,7 @@ function receive(msg){
  if(arrival&&!arrival.here){hold(msg);return}
  if(msg.race){racing.receive(msg.race,id,networkLead,host===id);return}
  if(msg.items){if(racing.road||racing.skies)things.receive(msg.items);return}
- if(msg.roam||msg.work){if(msg.revision===revision&&msg.roam)games.receive(msg.roam);return}
+ if(msg.roam||msg.work){if(msg.revision===revision){if(msg.roam)games.receive(msg.roam);if(msg.work)chores.receive(msg.work,!!msg.roam)}return}
  if(msg.props){receiveProps(msg);return}
  if(msg.world){if(msg.revision===revision){trying=msg.trials??[];rescue.receive(msg,id)}return}
  if(!Array.isArray(msg)){msg.course===course?roomUpdate(msg):travel(msg);return}
@@ -1381,7 +1384,7 @@ function connect(){
 }
 function lost(e){
  if(arrival&&!arrival.here){arrival=null;cover.hide()}
- rescue.clear();games.clear();clearPeers();quickest.reset();networkLead=0;host=null
+ rescue.clear();games.clear();chores.clear();tow.clear();clearPeers();quickest.reset();networkLead=0;host=null
  // The host sent this player away.
  if(e.code===4003){
    if(!guest){try{sessionStorage.setItem('removed',e.reason||'Removed')}catch{}location.href=location.pathname}
@@ -1572,7 +1575,7 @@ function planeControls(){
  return [['Throttle','W'],['Slow down, flaps and brakes','S'],...duo?[['Roll left or right','A / D'],['Climb','Numpad 5'],['Dive','Numpad 8']]:[['Roll left or right','← → or numpad 4 / 6'],['Climb','↓ or numpad 5'],['Dive','↑ or numpad 8'],['Rudder','A / D']],...fly,['Rolls and loops','Keep holding'],['Back to the runway','R'],['Camera','C'],['Horn','H'],['Greetings','V'],['Photo mode','P'],['Retry trial','B'],['Map','M'],['Menu','Esc']]
 }
 // The bike has no low range.
-const controlList=()=>controlRows().filter(([name])=>selection!==BIKE&&!race||!name.startsWith('Shift')).filter(([name])=>!race||!['Garage','Rescue','Winch in / out','Detach cable','Retry trial','Exit trial','Horn','Greetings','Photo mode'].includes(name))
+const controlList=()=>controlRows().filter(([name])=>selection!==BIKE&&!race||!name.startsWith('Shift')).filter(([name])=>!race||!['Garage','Tow line, to what the ring marks','Rescue','Winch in / out','Detach cable','Retry trial','Exit trial','Horn','Greetings','Photo mode'].includes(name))
 function controlRows(){
  const {classList}=document.body
  if(guest&&!onPad()&&!classList.contains('touch'))return guestControls()
@@ -1580,13 +1583,13 @@ function controlRows(){
  const air=selection===2,wheelie=how=>selection===BIKE||selection===TALL?[['Wheelie',how+' with the throttle on']]:[]
  if(onPad())return air
   ?[['Fly','Left stick'],['Turn','Right stick left / right'],['Look up / down','Right stick up / down'],['Up / down','RT / LT'],['Magnet','X'],['Winch','D-pad up / down'],['Horn','D-pad right'],['Greetings','D-pad left'],['Camera','Y'],['Menu','☰']]
-  :[['Drive / reverse','RT / LT'],['Steer, or tilt in the air','Left stick'],['Look around, up and down','Right stick'],...race?[['Drift, or trick in the air','A'],['Use item, hold to keep it behind you','X'],['Throw it ahead or back','Left stick with X'],['Look behind','Hold LS in']]:[[drifts()?'Brake and drift':'Brake','A']],...wheelie('Left stick down'),['Slow, precise throttle','LB'],['Shift 4H / 4L','X'],['Recover','B'],['Camera','Y'],['Garage','RB'],['Rescue','D-pad up'],['Winch in / out','D-pad up / down'],['Detach cable','RB'],['Horn','D-pad right'],['Greetings','D-pad left'],['Retry trial','D-pad left'],['Exit trial','D-pad right'],['Map','View'],['Menu','☰']]
+  :[['Drive / reverse','RT / LT'],['Steer, or tilt in the air','Left stick'],['Look around, up and down','Right stick'],...race?[['Drift, or trick in the air','A'],['Use item, hold to keep it behind you','X'],['Throw it ahead or back','Left stick with X'],['Look behind','Hold LS in']]:[[drifts()?'Brake and drift':'Brake','A']],...wheelie('Left stick down'),['Slow, precise throttle','LB'],['Shift 4H / 4L','X'],['Recover','B'],['Camera','Y'],['Garage','RB'],['Tow line, to what the ring marks','D-pad down'],['Rescue','D-pad up'],['Winch in / out','D-pad up / down'],['Detach cable','RB'],['Horn','D-pad right'],['Greetings','D-pad left'],['Retry trial','D-pad left'],['Exit trial','D-pad right'],['Map','View'],['Menu','☰']]
  if(document.body.classList.contains('touch'))return air
   ?[['Turn','Slide on the left side'],['Fly','Forward / Back'],['Height','Rise / Lower']]
   :[['Steer','Slide on the left side'],['Tilt in the air','Slide any way'],...wheelie('Slide down'),['Drive','Hold Throttle'],...drifts()&&!race?[['Drift','Tap Drift while you steer']]:[],...race?[['Drift, or trick in the air','Hold Drift while you steer'],['Use item, hold to keep it behind you','Tap the item'],['Throw it ahead or back','Swipe the item up or down']]:[],['Brake, then reverse','Hold Brake'],['Swap pedals','Slide your thumb across'],['Look around','Drag the scenery'],['Horn','Tap the middle of the wheel'],['Shift 4H / 4L','Tap the gear'],['Map','Tap the small map']]
  return air
   ?[['Fly','W / S'],['Turn','A / D'],['Strafe','Z / X'],['Up / down','Space / Shift'],['Magnet','T'],['Winch','Q / F'],['Horn','H'],['Greetings','V'],['Photo mode','P'],['Camera','C'],['Menu','Esc']]
-  :[['Drive and steer','W A S D'],...race?[['Drift, or trick in the air','Space'],['Use item, hold to keep it behind you','E'],['Throw it the other way','Q'],['Look behind','V']]:[[drifts()?'Brake and drift':'Brake','Space']],['Slow, precise throttle','Shift'],...classList.contains('duo')?[]:[['Tilt in the air','Arrow keys'],...wheelie('Down arrow')],['Shift 4H / 4L','G'],['Recover','R'],['Camera','C'],['Garage','E'],['Rescue','T'],['Winch in / out','Q / F'],['Horn','H'],['Greetings','V'],['Photo mode','P'],['Retry trial','B'],['Map','M'],['Menu','Esc']]
+  :[['Drive and steer','W A S D'],...race?[['Drift, or trick in the air','Space'],['Use item, hold to keep it behind you','E'],['Throw it the other way','Q'],['Look behind','V']]:[[drifts()?'Brake and drift':'Brake','Space']],['Slow, precise throttle','Shift'],...classList.contains('duo')?[]:[['Tilt in the air','Arrow keys'],...wheelie('Down arrow')],['Shift 4H / 4L','G'],['Recover','R'],['Camera','C'],['Garage','E'],['Tow line, to what the ring marks','T'],['Rescue','T'],['Winch in / out','Q / F'],['Horn','H'],['Greetings','V'],['Photo mode','P'],['Retry trial','B'],['Map','M'],['Menu','Esc']]
 }
 // What each of the game's own designs is best at.
 const back=()=>onPad()?'left stick down':document.body.classList.contains('touch')?'slide down on the left side':'hold the Down arrow'
@@ -1724,6 +1727,7 @@ function drivePane(pane){
  info.id='info';info.textContent=tip()
  now.append(info)
  if(!trials.active)games.menu(section,button,act,things)
+ if(course===1&&!trials.active&&!games.on)section(things,'Kitchen jobs',chores.JOBS.map(({id:job,name,what,start})=>button(name,act(()=>{if(winged()||selection===HELI)choose(landRig);const spot=freeSpot(start);teleport(spot);safe.push(spot)}),{icon:'box',lead:true,detail:(games.done(job)?'Done. ':'')+what})),'lead').id='jobs'
  if(lead.length)section(things,'Race the clock',lead,'lead')
  const climbs=trials.active?[]:open.filter(e=>e.offroad)
  if(climbs.length)section(things,'Offroad trials',climbs.map(event=>button(event.name,act(()=>startTrial(event)),{icon:'peak',lead:true,detail:entry(event)})),'lead').id='climbs'
@@ -2259,7 +2263,7 @@ const games=createRoamGames({storage,cam,others:null,canvas:gl.domElement,
  send:packet=>{if(socket?.readyState===1&&revision>=0)socket.send(JSON.stringify({revision,roam:packet}))},
  notify:text=>rescue.notify(text),sound:(name,power)=>sound.item?.(name,power,0),rumble:(a,b,c)=>rumble.pulse?.(a,b,c),
  extent:rig=>things.extent(rig),podium:roamPodium,shade(on){rigs.get(selection).root.visible=car.p.visible=on},
- stands:()=>({...stands}),
+ stands:()=>({...stands,scale:chores.here}),
  // The computer's drivers take land vehicles that forgive a bump, one of each kind, and not the player's.
  rides:()=>['tall-order','skitter-8','furrowby','dust-baron','brackenback','whirligust-88'].map(name=>fleet.findIndex(m=>m.id===name)).filter(i=>i>=0&&i!==selection),
  make(index,height){
@@ -2274,6 +2278,18 @@ const games=createRoamGames({storage,cam,others:null,canvas:gl.domElement,
    borders[course]?border(rig,course,false):insideWalls(rig,course)
  }})
 Object.defineProperty(games.bridge,'others',{get:()=>others})
+const chores=createJobs({cam,scene:()=>scene,course:()=>course,me:()=>id,sim:()=>sim,done:games.done,finish:games.finish,want:()=>games.want,
+ say:games.say,sound:(name,power)=>sound.item?.(name,power,0),shove:(rig,list)=>rescue.shove(rig,STEP,list,true),
+ // Whoever plays a game or flies is not told about the jobs.
+ idle:()=>!games.playing&&!trials.active&&!winged(),cheer(){games.cheer();rumble.pulse?.(.4,.5,.2)}})
+const tow=createTow({cam,canvas:gl.domElement,point:new V(),sim:()=>sim,kind:()=>selection,hooks:()=>course===1?chores.hooks():[],loose:()=>rescue.loose,
+ friends:()=>[...others].filter(([uid,o])=>o.proxy&&!o.fly&&!trying.includes(uid)&&!games.bot(uid)).map(([uid,o])=>[uid,o.proxy.p]),
+ anchors:()=>(anchors[course]??[]).filter(([x,z])=>hypot(x-sim.p.x,z-sim.p.z)<12).map(([x,z])=>[anchors[course].findIndex(a=>a[0]===x&&a[1]===z),x,terrainHeight(x,z)+.8,z]),
+ may:()=>!race&&!trials.active&&!run&&!home.active&&!joining&&!arrival&&!winged()&&selection!==HELI&&games.tows&&!games.podium&&!photo.on,
+ attached:()=>rescue.attached,sound:(name,power)=>sound.item?.(name,power,0),
+ send:packet=>{if(socket?.readyState===1&&revision>=0)socket.send(JSON.stringify({revision,...packet}))},
+ how:()=>onPad()?'D-pad down':document.body.classList.contains('touch')?'tap':'T'})
+let towed=false
 const things=createRaceItems({ownIndex:()=>selection,sound,lead:()=>networkLead,kart,card:boot.card,me:()=>id,
  send:packet=>{if(socket?.readyState===1)socket.send(JSON.stringify({revision,race:packet}))},
  height:(x,z,y=Infinity)=>terrainHeight(x,z,y),name:uid=>names[uid]??racing.driver(uid)?.name??'Someone',
@@ -2456,6 +2472,9 @@ function controller(dt){
    if(chatty()&&talk.pad(hit))crossed=true
    else if(!down[12]&&!down[13])crossed=false
    if(crossed)down[12]=down[13]=false
+   // Down hooks the tow line on. Until it is let go it does not pay out line as well.
+   if(hit(13)&&tow.press())towed=true;else if(!down[13])towed=false
+   if(towed)down[13]=false
    if(hit(12)&&!race&&!rescue.attached&&selection!==HELI)rescueMenu()
    if(race){
      // The stick says which way it goes when the button comes up.
@@ -2949,7 +2968,8 @@ function frame(now){
  if(winged())cam.rotateZ(flightBank*.2)
  if(photo.on){lens.value=0;filmGap=photo.film(cam,{x,y:sim.p.y+.46,z},real)}
  const reserved=driverTags(others,names,race?racing:games.tags,sim.p,cam,gl.domElement.clientWidth,gl.domElement.clientHeight,dt,!run&&!showing&&!joining&&!panel.open&&!atlas.open&&!standing(),race?null:talk)
- games.update(dt,!run&&!race&&!touring&&!joining&&!arrival&&!panel.open&&!atlas.open&&!garage.openNow)
+ const roams=!run&&!race&&!touring&&!joining&&!arrival&&!panel.open&&!atlas.open&&!garage.openNow
+ games.update(dt,roams);chores.update(dt,roams&&!trials.active);tow.update(dt,roams)
  talk.update(sim.p,cam,gl.domElement.clientWidth,gl.domElement.clientHeight,chatty()&&!panel.open&&!atlas.open)
  pins.update(sim.p,cam,gl.domElement.clientWidth,gl.domElement.clientHeight,dt,!run&&!touring&&!joining&&!race&&!trials.active&&!games.playing,reserved)
  fields[course]?.update(dt)

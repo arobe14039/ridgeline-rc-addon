@@ -16,7 +16,7 @@ const problems=[],errors=[]
      await r.fulfill({response,body:(await response.text()).replaceAll('requestAnimationFrame(frame)','').replaceAll('gl.compileAsync(','Promise.resolve(')+`
 gl.render=()=>{};window.tick=(n=1)=>{for(let i=0;i<n;i++)frame(last+1000/60)}
 window.ready=()=>{tick();return !joining&&!arrival&&!!id}
-window.games=games;window.me=()=>id;window.at=()=>[sim.p.x,sim.p.z];window.menuOpen=()=>panel.open`})
+window.games=games;window.tow=tow;window.me=()=>id;window.at=()=>[sim.p.x,sim.p.z];window.menuOpen=()=>panel.open`})
    })
    await page.goto(url+'/?room='+room+'&course=3');await page.waitForFunction(()=>window.ready?.())
    return page
@@ -33,6 +33,16 @@ window.games=games;window.me=()=>id;window.at=()=>[sim.p.x,sim.p.z];window.menuO
    const page=await open('layout'+touch+Date.now(),touch?{hasTouch:true,isMobile:true}:{})
    for(const [width,height] of sizes){
      await page.setViewportSize({width,height})
+     // The page sizes itself once it has heard of the new size.
+     await page.evaluate(()=>new Promise(r=>setTimeout(r,120)))
+     // The hook's mark, wherever it may stand, stays off the controls.
+     if(touch)problems.push(...await page.evaluate(([list,w,h])=>{
+       const m=document.querySelector('#towMark'),out=[];m.hidden=false;m.firstChild.textContent='Hook on';tow.free(w,h,'tap');const [x0,x1,y0,y1]=tow.room
+       for(const x of [x0,(x0+x1)/2,x1])for(const y of [y0,y1]){
+         m.style.transform=`translate(${x}px,${y}px)`;const a=m.getBoundingClientRect(),b=m.firstChild.getBoundingClientRect(),l=Math.min(a.left,b.left),r=Math.max(a.right,b.right)
+         for(const s of list){const e=document.querySelector(s);if(!e?.getClientRects().length)continue;const c=e.getBoundingClientRect();if(c.left<r&&c.right>l&&c.top<b.bottom&&c.bottom>a.top)out.push('touch '+w+'x'+h+': the hook mark lies on '+s)}
+       }
+       m.hidden=true;return out},[controls,width,height]))
      for(const [name,text] of Object.entries(states)){
        await page.evaluate(text=>{
          const id=me(),rows=[[9,34,0],[8,28,1],[id,27,1],[7,20,0],[6,4,0]],game={kind:'hide',stage:'on',left:51,middle:[0,0,0],spots:[],gone:1,alone:false,wants:false,want:0,holder:0,by:0,from:0,rows}
