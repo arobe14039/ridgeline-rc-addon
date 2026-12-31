@@ -12,6 +12,7 @@ import {loop as garageLoop,loopLength as garageLength,HALF as GARAGE} from './ba
 import {stages} from './stages.js'
 import {rings,pass} from './rings.js'
 import {bigDipper} from './megaramp.js'
+import {roomTrials} from './roomtrials.js'
 const {abs,hypot,floor,round,max,min,sqrt}=Math
 // Raise this when a handling change makes older laps unfair to chase. The Kitchen and the Proving Ground got
 // faster cars (`fastTune`), so their circuits count one more.
@@ -95,7 +96,9 @@ export const tours=[
 // Everything a driver can start. Circuits are laps, but one with `once` ends at its last gate. Offroad trials run once from
 // the first gate to the last, from checkpoint to checkpoint, for anything with
 // ground clearance. Ring courses run once, for the plane.
-export const events=[...circuits.filter(Boolean),...tours,...stages.map(({pieces,props,...s})=>({...s,offroad:true,version:fingerprint(s.path)})),...rings]
+export const events=[...circuits.filter(Boolean),...tours,...stages.map(({pieces,props,...s})=>({...s,offroad:true,version:fingerprint(s.path)})),...rings,
+ // Round the Kitchen's own room.
+ ...roomTrials.map(e=>({...e,...e.path&&{offroad:true},version:fingerprint(e.path??e.gates)}))]
 const find=id=>events.find(e=>e.id===id)
 export const eligible=(event,body)=>event.ring?body==='plane':body!=='heli'&&body!=='plane'&&!(event.offroad&&['racer','crumpet','whirligust','buggy','sprint','formula'].includes(body))
 const single=event=>!!(event.offroad||event.ring||event.once)
