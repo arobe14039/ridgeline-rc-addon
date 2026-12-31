@@ -72,6 +72,8 @@ CREATE INDEX IF NOT EXISTS purchases_member ON purchases(member);
 CREATE TABLE IF NOT EXISTS grants(id TEXT PRIMARY KEY,member TEXT NOT NULL,pack TEXT,items TEXT NOT NULL,purchase TEXT UNIQUE,created INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS grants_member ON grants(member);
 CREATE TABLE IF NOT EXISTS saves(member TEXT NOT NULL,key TEXT NOT NULL,value TEXT NOT NULL,rev INTEGER NOT NULL,PRIMARY KEY(member,key));
+CREATE TABLE IF NOT EXISTS reports(id INTEGER PRIMARY KEY,at INTEGER NOT NULL,print TEXT NOT NULL,name TEXT NOT NULL,member TEXT,why TEXT NOT NULL,by_print TEXT NOT NULL,by_name TEXT NOT NULL,room TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS kept(print TEXT PRIMARY KEY,name TEXT NOT NULL,at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS staff(id TEXT PRIMARY KEY,name TEXT NOT NULL,role TEXT NOT NULL,seen INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY,value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS log(id INTEGER PRIMARY KEY,at INTEGER NOT NULL,who TEXT NOT NULL,what TEXT NOT NULL);
@@ -371,6 +373,7 @@ function createMembers(dir,{now=Date.now}={}){
    together(()=>{
      run("UPDATE members SET email=NULL,name='Deleted account',hash=NULL,verified=0,tester=0,note='',deleted=? WHERE id=?",now(),id)
      for(const table of ['sessions','codes','grants','saves'])run('DELETE FROM '+table+' WHERE member=?',id)
+     run('UPDATE reports SET member=NULL WHERE member=?',id)
      run("UPDATE purchases SET url=NULL WHERE member=?",id)
      run("UPDATE purchases SET status='cancelled' WHERE member=? AND status='pending'",id)
    })
@@ -468,6 +471,7 @@ function createMembers(dir,{now=Date.now}={}){
    flush()
    run('DELETE FROM sessions WHERE seen<?',now()-SESSION)
    run('DELETE FROM codes WHERE expires<?',now())
+   run('DELETE FROM reports WHERE at<?',now()-90*DAY)
    run('DELETE FROM log WHERE at<?',now()-2*365*DAY)
    run('DELETE FROM counts WHERE day<?',today(now()-2*365*DAY))
    const name='backup-'+today(now())+'.db',file=path.join(dir,name)

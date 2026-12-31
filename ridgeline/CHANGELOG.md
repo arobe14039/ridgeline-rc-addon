@@ -1,8 +1,19 @@
 # Changelog
 
-## 1.277.1
+## 1.278.1
 
-- The mouse hole is open at both ends now. An invisible wall stopped you in 1.277.0.
+- The mouse hole is open at both ends now. An invisible wall stopped you there.
+- Crumbtown Express has a free lane through the cupboards. Invisible posts from the worktop above stood in it.
+
+## 1.278.0
+
+**Headlights, blocking and reporting**
+
+- In the Kitchen's evening every land vehicle has its headlights on, except the two race cars, which have no lamps. You also see the lights of the friends near you.
+- Block or report is new next to each driver under Online in the game menu. You no longer hear a blocked player, Quick play and the lobby list keep you apart, and they cannot join a lobby you host. Blocked players are listed below the drivers, where you can unblock them.
+- A report, for a rude name or for bad driving, blocks the player too and goes to the control room.
+- The control room has a Reports page. It shows who was reported, for what and by how many players. Keep out closes public lobbies and Quick play to someone, and can be undone.
+- Rude names are replaced by a number in public lobbies.
 
 ## 1.277.0
 

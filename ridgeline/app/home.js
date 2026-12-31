@@ -32,7 +32,7 @@ export function readLobbies(data){
 }
 
 export const seatsOf=lobby=>lobby.mode==='race'?8:16
-export function createHome({enter,ready:named,seat}){
+export function createHome({enter,ready:named,seat,headers=()=>({})}){
  const $=id=>document.getElementById(id)
  const root=$('home')
  let active=document.body.classList.contains('home'),fading=false,view=null,lobbies=[],timer=null,failed=false,drawn=''
@@ -79,7 +79,7 @@ export function createHome({enter,ready:named,seat}){
  }
  async function refresh(){
    try{
-     const response=await fetch('/lobbies.json',{cache:'no-store',signal:AbortSignal.timeout(6000)})
+     const response=await fetch('/lobbies.json',{cache:'no-store',headers:headers(),signal:AbortSignal.timeout(6000)})
      if(!response.ok)throw new Error(response.status)
      lobbies=readLobbies(await response.json())
      failed=false
@@ -136,7 +136,7 @@ export function createHome({enter,ready:named,seat}){
    if(asking)return
    asking=true
    try{
-     const response=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(6000)})
+     const response=await fetch(path,{cache:'no-store',headers:headers(),signal:AbortSignal.timeout(6000)})
      if(!response.ok)throw new Error(response.status)
      return await response.json()
    }catch{return null}

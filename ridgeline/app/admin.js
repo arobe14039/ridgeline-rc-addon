@@ -135,6 +135,15 @@ const pages={
    return [d.rooms.length?null:card('Playing now',el('p',{class:'dim'},'Nobody is playing right now.')),...d.rooms.map(r=>card(r.name,el('p',{class:'dim'},[r.race?'Race':'Free roam',r.course,r.open?'open to all':'private',r.code&&'code '+r.code].filter(Boolean).join(' · ')),
      table(['Driver','Vehicle','Account'],r.drivers.map(p=>[p.name,p.vehicle,p.member?button('Open',()=>person(p.member),{class:'linkish'}):'Guest']),'')))]
  }],
+ reports:['Reports',async()=>{
+   const d=await load('reports')
+   return [card('Reports from players',el('p',{class:'dim'},'Whoever reports a player stops hearing them and is kept apart from them right away. You decide whether that is enough. Reports are deleted after 90 days.'),
+     table(['Player','What','#Reported by','Last time','Lobby',''],d.players.map(p=>[p.member?button(p.name,()=>person(p.member),{class:'linkish'}):p.name,p.why.map(([what,n])=>what+(n>1?' ('+n+')':'')).join(', '),plural(p.by,'player'),time(p.at),p.room,
+       el('span',{class:'row'},button('Keep out',async()=>{if(await ask('Keep '+p.name+' out?','They cannot join public lobbies or Quick play any more. They can still drive alone and in private lobbies with a code. You can undo this here at any time.','Keep out'))act('keepOut',{print:p.print})},{class:'risk'}),
+         button('Clear',()=>act('clearReports',{print:p.print})))]),'No reports. Players can report somebody in the Online tab of the game menu.')),
+     card('Kept out of public lobbies',el('p',{class:'dim'},'This works per browser. Somebody who clears their browser or uses another device can come back, so use Block on the Members page too if they have an account.'),
+       table(['Player','Since',''],d.kept.map(k=>[k.name,time(k.at),button('Let back in',()=>act('letIn',{print:k.print}))]),'Nobody.'))]
+ }],
  times:['Best times',async()=>{
    const d=await load('times')
    return [card('Best times',el('p',{class:'dim'},'Take off a time with a rude name or one that cannot be real.'),table(['Trial','Course','Driver','Vehicle','#Time','Date',''],d.list.map(t=>[t.title,t.course,t.name,t.vehicle,lap(t.time),date(t.at),button('Remove',async()=>{if(await ask('Remove this time?',t.name+', '+lap(t.time)+' on '+t.title+'. This cannot be undone.','Remove'))act('removeTime',{event:t.event,player:t.player})},{class:'risk'})]),'No times yet.'))]
