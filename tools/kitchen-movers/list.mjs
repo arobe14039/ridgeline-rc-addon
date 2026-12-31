@@ -11,8 +11,12 @@ const C='kitchen-chill/parts/',part=(name,from=C,more={})=>({name,errors:[.012,.
 const PARTS=[...[0,1,2,3,4,5,6].map(i=>dressed('chocolate'+i)),dressed('celery'),part('sausage0'),dressed('fish',{solid:.2}),...[0,1,2,3,4,5].map(i=>dressed('salami'+i)),...[0,1,2,3].map(i=>dressed('eggs'+i)),dressed('ice0'),dressed('jelly',{solid:.2}),
  ...['netcheese','cherry0','cherry1'].map(n=>dressed(n,{solid:0})),part('fan',C,{solid:0}),part('susan',M,{solid:.2,errors:[.02,.05,.16]}),part('mix_in',M),part('mix_out',M),part('seesaw',M),
  ...['tray_board','tray_masher','tray_pin0'].map(n=>part(n,M)),...['tray_whisk','tray_egg','tray_ladle'].map(n=>part(n,M,{solid:0}))]
+// The campsite under the table, and the mouse's den under the floor.
+const L='kitchen-tunnel/life/life_',D='kitchen-mousehole/life/life_'
+const PLACES=[...[0,1,2].map(i=>part('boat'+i,L)),part('toytrain',L,{files:[{file:L+'train'}],errors:[.02,.05,.15]}),...['flame0','flame1','spark','pinwheel'].map(n=>whole(n,L+n,[.004,.02,.08])),
+ whole('mouse_star',D+'mouse_star',[.03,.07,.18]),whole('mirrorball',D+'mirrorball',[.03,.07,.15]),...[0,1,2].map(i=>whole('wax'+i,D+'wax'+i,[.02,.05,.15]))]
 export const MODELS=[
- ...PARTS,
+ ...PARTS,...PLACES,
  ...[0,1,2,3,4,5,6,7].map(i=>folk('peg'+i)),folk('angler',['','_head']),folk('egg0'),whole('egg1',M+'egg1',FOLK),whole('egg2',M+'egg2',FOLK),...[0,1,2].map(i=>whole('ginger'+i,M+'ginger'+i,FOLK)),
  whole('cat',M+'cat',[.04,.1,.3]),...['cat_ear','cat_ear_still','cat_tail','cat_eye'].map(n=>whole(n,M+n,[.035,.09,.25])),
  whole('mouse',M+'mouse',[.018,.05,.15]),...['bee','pinwheel0','pinwheel1','goldfish0','duck','cuckoo','cuckoo_hour','cuckoo_minute','pendulum','sew_pedal','sew_needle','sew_lever','sew_wheel','sew_reel'].map(n=>whole(n)),
@@ -39,7 +43,9 @@ export function data(UNREAL){
  const things=room.filter(e=>e.move!=='cheer'&&!limb.test(name(e))&&name(e)!=='angler').map(e=>({n:name(e).replace('goldfish1','goldfish0'),move:e.move,at:e.at.map(q=>q.map(v=>+v.toFixed(4)))}))
  const {numbers,hulls}=read('kitchen/hightrain')
  const same=n=>n.replace(/^(ice|sausage)\d+$/,'$10').replace('tray_pin1','tray_pin0'),pieces=(f,course)=>read(f).pieces.map(p=>({n:same(p.name),course,move:p.move,at:p.at,axis:p.axis,amp:p.amp,period:p.period,phase:p.phase,...p.depth&&{depth:p.depth,down:p.down,up:p.up,box:p.box},...p.rope&&{rope:p.rope,r:p.r}}))
+ const life=f=>read(f+'/life').filter(e=>!/life_peg/.test(e.file)).map(e=>({n:name(e).replace('life_','').replace(/^train$/,'toytrain'),move:e.move,at:e.at.map(q=>q.map(v=>+v.toFixed(4)))})),camp=life('kitchen-tunnel'),rings=/^(boat|train)$/
  const saw=read('kitchen/seesaw').pieces[0]
  return {pieces:[...pieces('kitchen-chill/parts','chill'),...pieces('kitchen/susan','susan'),...pieces('kitchen/mix','bowl'),...pieces('kitchen/drawer','tray'),{n:'seesaw',course:'seesaw',move:'tip',at:saw.place,a:saw.a,w:saw.w,d:saw.d,limit:saw.limit,gain:saw.gain,hit:saw.hit}],
+ rings:camp.filter(e=>rings.test(e.move)).map(({n,at:[q]})=>({n,course:'camp',move:'ring',at:q.slice(0,3),axis:[0,1,0],amp:0,period:0,rate:q[6],phase:q[5],r:n==='toytrain'?9:5.6})),camp:camp.filter(e=>!rings.test(e.move)),den:life('kitchen-mousehole'),
  joints,folk,rampFolk:crowd(read('kitchen-ramp/life')),tunnelFolk:crowd(read('kitchen-tunnel/life')),things,train:{cars:CARS,...numbers},hulls:Object.fromEntries(Object.entries(hulls).map(([k,l])=>[k,l.map(p=>[0,1,2].flatMap(e=>[Math.min(...p.map(v=>v[e])),Math.max(...p.map(v=>v[e]))]))]))}
 }

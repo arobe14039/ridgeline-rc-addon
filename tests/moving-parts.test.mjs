@@ -8,7 +8,7 @@ import {Crawler,STEP} from '../ridgeline/app/physics.js'
 import {surface,paperHeight,terrainPatches} from '../ridgeline/app/tabletop.js'
 import {openSolid,holdInRoom} from '../ridgeline/app/roomsolid.js'
 import {partTop,partRoof,partFlow,holdParts,moveParts} from '../ridgeline/app/roomparts.js'
-import {openParts,moving,placeOf} from '../ridgeline/app/moverparts.js'
+import {openParts,moving,placeOf,places} from '../ridgeline/app/moverparts.js'
 import {place,slots} from '../ridgeline/app/movers.js'
 import {outline} from '../ridgeline/app/props.js'
 const file=n=>{const b=fs.readFileSync(new URL('../ridgeline/app/'+n,import.meta.url));return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)}
@@ -45,6 +45,12 @@ test('the seesaw tips under a car that drives over it',()=>{
 })
 test('the sausages give way one by one under a car that climbs them',()=>{
  const row=moving.filter(o=>o.n==='sausage0'),a=row[0],z=a.at[2];for(const v of CARS){let deep=0;const {q,hard,high}=drive(v,a.at[0]+.3,z,PI/2,7,q=>{for(const o of row)deep=min(deep,o.dy);return [hypot(q.v.x,q.v.z)>5||q.p.x<206?0:1,[q.p.x-5,z]]},a.at[1]+1);assert(deep<-.3&&high>row.at(-1).at[1]);for(let i=0;i<200;i++)moveParts(STEP,[],3);assert(row.every(o=>o.dy===0))}
+})
+test('boats and the toy train wait for a parked car, and catch up when it has gone',{skip:!places.camp},()=>{
+ const model=tune(CARS[0],[]),rig=(x,y,z)=>({p:{x,y,z},v:{x:0,y:0,z:0},q:{x:0,y:0,z:0,w:1},omega:{x:0,y:0,z:0},yaw:0,model})
+ for(const n of ['boat0','toytrain']){const o=of(n),far=rig(o.at[0]+25,o.at[1],o.at[2]);let t=0;const run=(r,s)=>{for(const e=t+s;t<e;t+=STEP)moveParts(STEP,[r],t)};run(far,1)
+  const a=o.A+(o.r<7?1.6:1.2),r=rig(o.at[0]+cos(a)*o.r,o.at[1]+.9,o.at[2]+sin(a)*o.r);run(r,60);assert(o.pace===0,n);const A=o.A;run(r,5);assert(o.A===A)
+  assert(!holdParts(r,outline(model)),n+' stands clear of it');run(far,60);const want=o.phase*2*PI+t*o.rate;assert(abs(Math.sin((o.A-want)/2))<.03,n+' '+(o.A-want))}
 })
 test('asking for the ground stays cheap',()=>{
  const o=of('fish');let n=0;const t=performance.now();for(let i=0;i<2e5;i++){n+=partTop(o.at[0]+(i%14)-7,o.at[2],o.at[1]+1)>-1e9;partRoof(o.at[0],o.at[2],o.at[1]-3)}const each=(performance.now()-t)/2e5;assert(each<.02&&n)

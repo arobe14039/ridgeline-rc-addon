@@ -14,3 +14,7 @@ export function partRoof(x,z,y,head=1.2){let h=Infinity;for(const p of parts)if(
 export function partFlow(x,z,y){for(const p of parts)if(p.flow&&at(p,x,z)){const f=p.flow(x,z,y);if(f)return f}}
 export function holdParts(rig,outline){let hard=0;for(const p of parts)if(p.hold&&at(p,rig.p.x,rig.p.z,3))hard=Math.max(hard,p.hold(rig,outline)||0);return hard}
 export function moveParts(dt,rigs,time){for(const p of parts)p.move?.(dt,rigs,time)}
+
+// Horns that were just blown in the Kitchen, as [x, y, z, until, in seconds]: the people near one cheer (movers.js).
+export const horns=[]
+export const honk=(x,y,z,long=2.5)=>{horns.push([x,y,z,Date.now()/1000+long]);if(horns.length>20)horns.shift()}

@@ -31,28 +31,34 @@ vec3 bent(vec3 v,float at){
 }
 `
 const bend=s=>{s.vertexShader=BEND+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed=bent(transformed,1.);').replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nobjectNormal=bent(objectNormal,0.);')}
-// Roughness, metal and glow of the plain ones, from 32: matte, gloss, glow, brass, satin, paint, iron, metal, ember, lamp, food, red, green.
-const PLAIN=[[.82,0,0],[.22,0,0],[.6,0,1.7],[.36,.8,0],[.5,0,0],[.3,0,0],[.5,.35,0],[.26,1,0],[.5,0,3],[.4,0,1.7],[.55,0,0],[.4,0,1.6],[.4,0,1.6]]
+// Roughness, metal and glow of the plain ones, from 32: matte, gloss, glow, brass, satin, paint, iron, metal, ember, lamp, food, red, green, flame.
+const PLAIN=[[.82,0,0],[.22,0,0],[.6,0,1.7],[.36,.8,0],[.5,0,0],[.3,0,0],[.5,.35,0],[.26,1,0],[.5,0,3],[.4,0,1.7],[.55,0,0],[.4,0,1.6],[.4,0,1.6],[1,0,1.5]]
 const RELIEF=[.004,.0025,.02,.034,.007,.004,.016,.012,.009,.006,.014,.0016,.012,.014,.009,.011,.008,.011,.034,.009,.008,.0015,.012,.004,.006,.010,.0014,.003,.004,.034,.036,.004]
+const clock={value:0}
 function solid(){
  const material=new T.MeshStandardMaterial({roughness:1,metalness:1}),tiles={uniforms:{},vertexShader:'',fragmentShader:''}
  // The room's own surfaces, whenever their picture has arrived.
  surfaced().onBeforeCompile(tiles)
  material.onBeforeCompile=s=>{
-  s.uniforms.tintTiles=tiles.uniforms.tintTiles;s.uniforms.dataTiles=tiles.uniforms.dataTiles;bend(s)
+  s.uniforms.tintTiles=tiles.uniforms.tintTiles;s.uniforms.dataTiles=tiles.uniforms.dataTiles;s.uniforms.clock=clock;bend(s)
   s.vertexShader='attribute vec4 paint;attribute float made;varying vec4 vPaint;varying vec3 vPlace,vWay;varying float vMade;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvPaint=vec4(paint.rgb*paint.rgb,paint.a);vMade=made/1024.;vPlace=position;vWay=normal;')
-  s.fragmentShader='varying vec4 vPaint;varying vec3 vPlace,vWay;varying float vMade;uniform mediump sampler2DArray tintTiles,dataTiles;vec3 madeOf,plain;float layer,size;\n'+s.fragmentShader
+  s.fragmentShader='varying vec4 vPaint;varying vec3 vPlace,vWay;varying float vMade;uniform mediump sampler2DArray tintTiles,dataTiles;uniform float clock;vec3 madeOf,plain;float layer,size;\n'+s.fragmentShader
   .replace('#include <color_fragment>',`#include <color_fragment>
   layer=floor(vMade+.004);size=max(vPaint.a*vPaint.a*63.5,.05);plain=vec3(0.);madeOf=vec3(.5);
   vec3 way=normalize(vWay),wide=pow(abs(way),vec3(5.));wide/=wide.x+wide.y+wide.z;
   vec3 spot=vPlace/size;float sheet=min(layer,31.);
   vec3 tone=texture(tintTiles,vec3(spot.zy,sheet)).rgb*wide.x+texture(tintTiles,vec3(spot.xz,sheet)).rgb*wide.y+texture(tintTiles,vec3(spot.xy,sheet)).rgb*wide.z;
   madeOf=texture(dataTiles,vec3(spot.zy,sheet)).rgb*wide.x+texture(dataTiles,vec3(spot.xz,sheet)).rgb*wide.y+texture(dataTiles,vec3(spot.xy,sheet)).rgb*wide.z;
-  if(layer>31.5){vec3 kinds[${PLAIN.length}]=vec3[${PLAIN.length}](${PLAIN.map(p=>`vec3(${p.map(v=>v.toFixed(2)).join()})`).join()});plain=kinds[int(min(layer-32.,${PLAIN.length-1}.))];diffuseColor.rgb=vPaint.rgb;}
+  if(layer>31.5){vec3 kinds[${PLAIN.length}]=vec3[${PLAIN.length}](${PLAIN.map(p=>`vec3(${p.map(v=>v.toFixed(2)).join()})`).join()});plain=kinds[int(min(layer-32.,${PLAIN.length-1}.))];diffuseColor.rgb=vPaint.rgb;
+   // A flame: hot in the middle, red at its rim, torn open by what rises through it.
+   if(layer>44.5){float high=vPaint.r,face=abs(dot(normalize(vNormal),normalize(vViewPosition))),up=clock*2.6;
+    float torn=.5+.25*sin(vPlace.x*5.+vPlace.y*3.4-up*2.)+.25*sin(vPlace.z*6.-vPlace.y*4.7+up*2.7+sin(vPlace.x*4.+up));
+    float body=face*1.5-(high*.95+.12)*(.35+1.1*torn);if(body<.1)discard;
+    diffuseColor.rgb=mix(vec3(.9,.09,.01),mix(vec3(1.,.36,.03),vec3(1.,.78,.3),smoothstep(.45,1.1,body-.25*high)),smoothstep(.1,.45,body));}}
   else diffuseColor.rgb=min(tone*2.*vPaint.rgb,1.);`)
   .replace('#include <roughnessmap_fragment>','float roughnessFactor=layer>31.5?plain.x:clamp(madeOf.g*(vMade-layer)/.49,.12,1.);')
   .replace('#include <metalnessmap_fragment>','float metalnessFactor=plain.y;')
-  .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vPaint.rgb*plain.z;')
+  .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=(layer>44.5?diffuseColor.rgb:vPaint.rgb)*plain.z;')
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
   if(layer<31.5){float relief[32]=float[32](${RELIEF.map(v=>v.toFixed(4)).join()});float near=1.-smoothstep(10.,24.,vViewPosition.z);
    if(near>0.){vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);float h=madeOf.r*relief[int(layer)]*size*near,hx=dFdx(h),hy=dFdy(h);vec3 r1=cross(py,normal),r2=cross(normal,px);float det=dot(px,r1)*faceDirection;
@@ -86,7 +92,7 @@ export function placeMovers(scene){
    for(const l of g.l){if(!l){levels.push(last);continue}
     const q=shape(pack,g,l),pose=new T.InstancedBufferAttribute(new Float32Array(n*4),4).setUsage(T.DynamicDrawUsage);q.setAttribute('pose',pose)
     const mesh=new T.InstancedMesh(q,kinds[g.f],n);mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);mesh.count=0;mesh.visible=false;mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;mesh.name=o.n
-    mesh.castShadow=!/link|bend|bit|wax/.test(o.n);mesh.receiveShadow=true;mesh.customDepthMaterial=depth;mesh.userData.whole=true;mesh.userData.mover=true
+    mesh.castShadow=!/link|bend|bit|wax|flame|spark/.test(o.n);mesh.receiveShadow=true;mesh.customDepthMaterial=depth;mesh.userData.whole=true;mesh.userData.mover=true
     scene.add(mesh);levels.push(last={mesh,pose})}
    for(let i=levels.length;i--;)levels[i]??=levels[i+1]
    for(const c of [0,1,2])v.setComponent(c,max(Math.abs(g.o[c]),Math.abs(g.b[c])));r=max(r,v.length());return levels})
@@ -107,6 +113,6 @@ export function placeMovers(scene){
   for(const l of all){const {mesh,pose}=l;if(mesh.visible=mesh.count>0){mesh.instanceMatrix.clearUpdateRanges();mesh.instanceMatrix.addUpdateRange(0,mesh.count*16);mesh.instanceMatrix.needsUpdate=true;pose.clearUpdateRanges();pose.addUpdateRange(0,mesh.count*4);pose.needsUpdate=true}}
  }
  let before=performance.now()
- const step=eyes=>{const now=performance.now();live((now-before)/1000,eyes);before=now;wisps()}
+ const step=eyes=>{const now=performance.now();clock.value=now/1000%600;live((now-before)/1000,eyes);before=now;wisps()}
  step([{x:0,y:0,z:0}]);return step
 }

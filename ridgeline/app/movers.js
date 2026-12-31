@@ -1,11 +1,11 @@
 // Everything in the Kitchen that moves or lives by itself, as in the Unreal version: the people and their crowds, eggs and
 // gingerbread, the cat, the train on its shelf. This file says where each is at a moment and what of it is solid;
 // moverpack.js draws it. No renderer imports: tests read it in Node. Web axes, metres, y up.
-import {joints,folk,rampFolk,things,train,hulls} from './moverdata.js'
+import {joints,folk,rampFolk,tunnelFolk,things,camp,den,train,hulls} from './moverdata.js'
 import {airClock} from './clutter.js'
 import {overlap,strike} from './props.js'
-import {addPart} from './roomparts.js'
-import {moving as pieces,placeOf,pictureParts} from './moverparts.js'
+import {addPart,horns} from './roomparts.js'
+import {moving as pieces,placeOf,pictureParts,places} from './moverparts.js'
 const {sin,cos,abs,min,max,PI,hypot,floor,atan2,asin,exp,sqrt,pow}=Math,TAU=2*PI
 const frac=v=>v-floor(v),wrap=(v,m)=>v-floor(v/m)*m,smooth=(a,b,v)=>{v=max(0,min(1,(v-a)/(b-a)));return v*v*(3-2*v)},ease=v=>smooth(0,1,v),toward=(v,to,dt,k)=>v+(to-v)*min(1,dt*k)
 // ---- Places: sixteen numbers, column by column, as three.js wants them -----------------
@@ -24,11 +24,11 @@ export const slots=[]
 const slot=(n,more)=>{const s={n,m:new Float64Array(16),pose:[0,0,0,0],shown:true,far:0,...more};slots.push(s);return s}
 // ---- People ----------------------------------------------------------------------------
 const NEAR=42,SIGHT=90,EARSHOT=80,ASLEEP=175
-const crowd=[...folk,...rampFolk].map(([n,x,y,z,turn,size,phase])=>({s:slot(n,{far:170}),n,x,y,z,turn,size,phase:phase*TAU,own:phase,joy:0,look:0,armed:!!joints[n]?.[1],still:n==='angler'}))
+// The three mice of the den cheer as the people do.
+const mice=den.find(e=>e.move==='cheer'),dwellers=[...places.camp?tunnelFolk:[],...places.den?mice.at.map(q=>[mice.n,...q]):[]]
+const crowd=[...folk,...rampFolk,...dwellers].map(([n,x,y,z,turn,size,phase])=>({s:slot(n,{far:170}),n,x,y,z,turn,size,phase:phase*TAU,own:phase,joy:0,look:0,armed:!!joints[n]?.[1],still:n==='angler'}))
 for(const o of crowd){place(o.s.m,o.x,o.y,o.z,o.turn,0,0,o.size);o.s.pose[3]=o.n==='egg0'?1:0}
-// Horns that were just blown, as [x, y, z, until]. Whoever hears one cheers.
-const horns=[]
-export const honk=(x,y,z,long=2.5)=>horns.push([x,y,z,airClock()+long])
+// Whoever hears a horn cheers.
 const hears=(x,y,z)=>horns.some(h=>hypot(h[0]-x,h[1]-y,h[2]-z)<EARSHOT)
 function people(t,dt,cars,eyes){
  for(const o of crowd){
@@ -45,7 +45,7 @@ function people(t,dt,cars,eyes){
  }
 }
 // ---- Single things, each with its own way to move ---------------------------------------
-const single=things.flatMap(({n,move,at})=>at.map(([x,y,z,turn,size,phase,rate,r])=>({s:slot(n,{far:/balloon|^cat$/.test(n)?600:/hour|minute|pendulum|cuckoo/.test(n)?420:220}),move,x,y,z,turn,size,own:phase,phase:phase*TAU,rate,r,joy:0})))
+const single=[...things,...places.camp?camp:[],...places.den?den.filter(e=>e!==mice):[]].flatMap(({n,move,at})=>at.map(([x,y,z,turn,size,phase,rate,r])=>({s:slot(n,{far:/balloon|^cat$/.test(n)?600:/hour|minute|pendulum|cuckoo/.test(n)?420:220}),move,x,y,z,turn,size,own:phase,phase:phase*TAU,rate,r,joy:0})))
 let sewn=0,press=0
 const tread=single.find(o=>o.move==='tread')
 const MOVES={
@@ -67,6 +67,7 @@ const MOVES={
  whirl(m,o){place(m,o.x,o.y,o.z,o.turn,0,o.phase+sewn*o.rate,o.size)},
  reel(m,o){place(m,o.x,o.y,o.z,o.turn+o.phase+sewn*o.rate,0,0,o.size)},
  tread(m,o){place(m,o.x,o.y,o.z,o.turn,0,o.r*(1-2*min(1,1.4*press)),o.size)},
+ round(m,o,t){place(m,o.x,o.y,o.z,o.turn+o.phase+wrap(t*o.rate,TAU),0,0,o.size)},
  spin(m,o,t){place(m,o.x,o.y,o.z,o.turn,0,o.phase+wrap(t*o.rate,TAU),o.size)}
 }
 function sew(dt,cars){
@@ -164,7 +165,7 @@ function rail(t,dt,vehicles,eyes){
 // ---- Solid ----------------------------------------------------------------------------------
 const CELL=8,cell=(x,z)=>(floor(x/CELL)+64)*256+floor(z/CELL)+64,grid=new Map()
 const post=o=>{for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const k=cell(o.x+i*CELL,o.z+j*CELL);grid.has(k)?grid.get(k).push(o):grid.set(k,[o])}}
-export const posts=crowd.map(o=>{const s=/ginger/.test(o.n)?[1.3,4.4,0]:/egg/.test(o.n)?[1.35,2.6,-2]:[.62,3.4,0];return {x:o.x,z:o.z,r:s[0]*o.size,y0:o.y+s[2]*o.size,y1:o.y+s[1]*o.size}})
+export const posts=crowd.map(o=>{const s=/mouse/.test(o.n)?[.95,3.3,0]:/ginger/.test(o.n)?[1.3,4.4,0]:/egg/.test(o.n)?[1.35,2.6,-2]:[.62,3.4,0];return {x:o.x,z:o.z,r:s[0]*o.size,y0:o.y+s[2]*o.size,y1:o.y+s[1]*o.size}})
 posts.forEach(post)
 // The train as rows of posts, under its true hulls: how long each is and where its floor and roof are.
 const long=train.cars.map(n=>[min(...hulls[n].map(h=>h[0])),max(...hulls[n].map(h=>h[1])),max(...hulls[n].map(h=>h[3]))]),moving={x:0,z:0,r:1.46,y0:RAIL,y1:RAIL+4.5}
@@ -184,7 +185,7 @@ export function open(){if(added)return;added=true;addPart({box:{x0:-142,x1:242,z
 export const stands={susan:true,bowl:true}
 // Once a picture. `eyes`: where players look from, or their vehicles.
 export function live(dt,eyes){
- const t=airClock();dt=min(dt,.1);for(let i=horns.length;i--;)if(horns[i][3]<t||horns[i][3]>t+60)horns.splice(i,1)
+ const t=airClock();dt=min(dt,.1);for(let i=horns.length;i--;)if(horns[i][3]<Date.now()/1000)horns.splice(i,1)
  const cars=watch.length?watch:eyes
  people(t,dt,cars,eyes);sew(dt,cars);for(const o of single)MOVES[o.move](o.s.m,o,t,dt,cars);rail(t,dt,cars,eyes)
  pictureParts();for(const {o,s} of parts)placeOf(o,place,s.m)
