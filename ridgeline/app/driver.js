@@ -78,7 +78,8 @@ export function createDriver(seatNumber,changed){
    if(!next||next===name)return
    name=next;keep(prefix+'driverName',name);changed(name,true)
  }
- return {prefix,get player(){return seat()},free,ask,take,get name(){return name},get open(){return dialog.open},
+ // One for everybody at this screen, so whoever blocks one of them blocks them all.
+ return {prefix,get player(){return seat()},get screen(){return read('driverId')||seat()},free,ask,take,get name(){return name},get open(){return dialog.open},
    // Run once there is a name to show.
    ready(run){name?run():ask(run)},
    // A link straight into a room has nothing to go back to.
