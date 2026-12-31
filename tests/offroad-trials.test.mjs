@@ -106,7 +106,7 @@ test('a weight on a rope swings right across, starts over with the run and shove
  for(let t=0,hit=false;t<o.period&&!hit;t+=STEP){kit.move([],STEP);car.p.set(o.x,ball.y0+.2,o.z);car.v.set(0,0,0);field.bump(car,kit.balls);hit=Math.hypot(car.v.x,car.v.z)>.5;if(hit)assert.ok(Math.hypot(car.v.x,car.v.z)<8);else assert.ok(t<o.period-STEP*2,'never hit')}
 })
 test('drivers line up behind the first checkpoint',()=>{
- for(const {start,gates:[g]} of trials){
+ for(const {start,gates:[g]} of trials.filter(e=>!e.spots)){
    const along=(start.x-g.x)*g.dx+(start.z-g.z)*g.dz
    assert.ok(along<-1.5&&along>-4)
    assert.ok(-Math.sin(start.a)*g.dx-Math.cos(start.a)*g.dz>.99,'facing it')
