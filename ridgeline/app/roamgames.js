@@ -629,7 +629,7 @@ export function createRoamGames(o){
    // Names over cars: the computer's drivers have one, and who hides has none for who seeks.
    tags:{plain:true,team:id=>{const s=now.game?.kind==='raid'&&row(now.game,id)?.[3];return s===0||s===1?TINTS[s]:''},lift:id=>now.game?.kind==='raid'&&row(now.game,id)?1.6+.74*row(now.game,id)[2]:0,driver:id=>bot(id)?{name:CREW[bot(id)[1]],bot:true}:null,hides:id=>hidden(id)||!!id&&id===now.game?.holder&&!now.game.alone},
    hidden:id=>hidden(id),bot:id=>!!bot(id),
-   get offers(){return pair()},
+   say,get offers(){return pair()},
    press(yes){const run=pair();if(!run||run===answer&&!mayAnswer(yes))return false;run(yes);return true},
    // B and N, as in the Unreal version. On a dare B is back to its start and N is out of it.
    key(k){const run=pair();if(!run)return false;const yes=k===(o.keyed()?'x':'b'),no=k==='n';if(!yes&&!no||run===answer&&!mayAnswer(yes))return false;run(daring()?!yes:yes);return true},

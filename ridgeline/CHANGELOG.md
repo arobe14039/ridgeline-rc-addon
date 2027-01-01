@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.294.0
+
+**The tow line of the Unreal version**
+
+- It is red and white twine now, from a wooden spool on your bumper to a blue paper clip. It lies on the floor and on books, and goes round cans and vehicles.
+- A light ring marks what it would take, and the keys for it stand at the bottom of the screen: hook on, wind in, let out, unhook.
+- Press again right away to take the next thing instead. Before, it stayed on the first one.
+- It no longer goes through walls, and it snaps when you run into its end at high speed.
+- With a friend it runs between the two ends that are closest.
+- Hide and Seek on the floor: whoever seeks finds others by looking at them again. Before, only a bump counted there.
+
 ## 1.291.0
 
 **Party and small games look like the Unreal version**

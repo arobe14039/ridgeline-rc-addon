@@ -36,7 +36,7 @@ import {hall,doorway} from './gamesroom.js'
 import {playPlaces,playRegion,offRoom,playMiddle,playReach,guard,pilot,roomWidth,roomDepth,marks,dropStart,chartColor,loop,lane,playSlabs} from './playroom.js'
 import {createStunts} from './stunts.js'
 import {holdOnRamp} from './megaramp.js'
-import {holdInRoom,roomTop,ROOM,LARDER} from './roomsolid.js'
+import {holdInRoom,roomTop,roomBlocks,ROOM,LARDER} from './roomsolid.js'
 import {parts,holdParts,moveParts,honk} from './roomparts.js'
 import {anchors} from './shared.js'
 import {stands} from './movers.js'
@@ -490,7 +490,7 @@ rescue=createRescue(stages,packet=>{
    return
  }
  if(socket?.readyState===1)socket.send(JSON.stringify({revision,...packet}))
-},uid=>nameOf(uid))
+},uid=>nameOf(uid),(x,z)=>fixed?.near(x,z))
 // Every course costs up to 400 MB, so only the last ones visited are kept: two on
 // a computer, one on phones, tablets and TVs.
 const visited=[]
@@ -1302,7 +1302,7 @@ function receive(msg){
  if(msg.times){if(!run)times.load();return}
  if(msg.fits){reader.learn(msg.fits);return}
  if(Array.isArray(msg))msg=reader.read(msg)
- if(msg.notice){rescue.notify(msg.notice);return}
+ if(msg.notice){if(msg.notice==='The twine snapped')games.say(msg.notice,'bad');else rescue.notify(msg.notice);return}
  if(msg.quiet){hushed=new Set(msg.quiet);redrawOnline();return}
  if(msg.blocked){
    const {name,told}=msg.blocked
@@ -2220,18 +2220,30 @@ const lookTarget=new V(),stuntSpot=new V(),crane=createCrane(),chase=createChase
 // Is a point inside the ground, a deck, a thick post or a loose object?
 const hidden=(x,y,z)=>(course===2?blocked(x,y,z):terrainHeight(x,z,y,.15)>y-.15)||!!debris?.hides(x,y,z)||
  !!fixed?.near(x,z)?.some(o=>o.r>=.3&&y>o.y0&&y<o.y1&&(x-o.x)**2+(z-o.z)**2<(o.r+.1)**2)
+// Is a point inside something fixed? The room's ceiling and what hangs high above it do not count.
+const barred=(x,y,z,height)=>course===1&&(y<-3.2||offTable(x,z))?roomBlocks(x,z,y-.05,y+.05):height(x,z,min(terrainHeight.roof(x,z,y,.05)-.1,y+7.9),0)>y+.05||
+ !!fixed?.near(x,z)?.some(o=>hypot(o.x-x,o.z-z)<o.r&&y>o.y0&&y<o.y1)
 let stuntView=0,rushing=0
 let lastHud=-Infinity,last=performance.now()
 const hints=$('hints')
 // Seconds of driving since the key reminders last changed.
 let driven=0
+// The tow line changes the row of keys: what winds it and lets go or, nearly standing beside something, how to hook on. For a controller and for the keyboard.
+let lined=''
+const ropes={next:[[['D-pad down','Take the next one'],['RB','Unhook']],[['T','Take the next one'],['Q','Wind in']]],on:[[['D-pad up','Wind in'],['D-pad down','Let out'],['RB','Unhook']],[['Q','Wind in'],['F','Let out'],['T','Unhook']]],
+ led:[[['RB','Unhook']],[['T','Unhook']]],near:[[['D-pad down','Hook on']],[['T','Hook on']]]}
+function roped(){
+ const now=race||winged()||selection===HELI?'':rescue.attached?rescue.towed?'led':tow.more?'next':'on':tow.aim&&(driven>=12||lined)?'near':''
+ if(now===lined)return
+ const was=driven;lined=now;remind();driven=was;document.body.classList.toggle('settled',!now&&was>=12)
+}
 function remind(){
  const list=winged()?activePad!==null?[['LS','Roll and climb'],['LB RB','Rudder'],['RT / LT','Throttle / slow'],['B',race?'Back to hoop':'Runway']]
    :[['W S','Throttle / slow'],['← →','Roll'],['↓ ↑','Climb / dive'],['A D','Rudder'],['R',race?'Back to hoop':'Runway']]
   :activePad!==null?selection===2?[['LS','Fly'],['RS','Turn'],['RT / LT','Up / down'],['X','Magnet'],['Y','Camera']]
-   :[['RT / LT','Drive'],['A',drifts()?'Drift':'Brake'],['X',race?'Use item':'Shift'],['Y','Camera'],['B','Recover'],...race?[]:[['D-pad right','Horn']],['☰','Menu']]
+   :ropes[lined]?ropes[lined][0]:[['RT / LT','Drive'],['A',drifts()?'Drift':'Brake'],['X',race?'Use item':'Shift'],['Y','Camera'],['B','Recover'],...race?[]:[['D-pad right','Horn']],['☰','Menu']]
   :selection===2?[['W S','Fly'],['A D','Turn'],['Space','Rise'],['Shift','Lower'],['T','Magnet'],['Esc','Menu']]
-   :[['W A S D','Drive'],['Space',drifts()?'Drift':'Brake'],...race?[['E','Use item']]:[],['R','Recover'],['C','Camera'],...race?[]:[['H','Horn']],['G','Shift'],['M','Map'],['Esc','Menu']]
+   :ropes[lined]?ropes[lined][1]:[['W A S D','Drive'],['Space',drifts()?'Drift':'Brake'],...race?[['E','Use item']]:[],['R','Recover'],['C','Camera'],...race?[]:[['H','Horn']],['G','Shift'],['M','Map'],['Esc','Menu']]
  hints.replaceChildren(...list.filter(([,action])=>selection!==BIKE&&!race||action!=='Shift').flatMap(([key,action],i)=>{
    const k=activePad!==null?symbols(key):document.createElement('kbd'),label=document.createElement('span')
    if(activePad===null)k.textContent=key
@@ -2294,7 +2306,7 @@ const games=createRoamGames({hop:()=>hop,task:()=>chores.task,hooks:()=>rescue.a
  // Room for something `pad` wide that stands on the ground at y.
  open:(x,y,z,pad)=>!outside(x,z,1+pad,y)&&!(terrainHeight.roof(x,z,y,1)<y+2)&&!fixed.near(x,z)?.some(o=>hypot(o.x-x,o.z-z)<o.r+pad&&y+1.6>o.y0&&y+.3<o.y1)&&!(pad>1&&rescue.near(x,z,pad,pad)),
  // Whether something solid is there, for the view of who seeks.
- blocked(x,y,z){const roof=terrainHeight.roof(x,z,y,.05);return terrainHeight(x,z,min(roof,1e3)-.1,0)>y+.05||!!fixed.near(x,z)?.some(o=>hypot(o.x-x,o.z-z)<o.r&&y>o.y0&&y<o.y1)||y<terrainHeight(x,z,y,0)+1.3&&!!rescue.near(x,z,.15,.15)},
+ blocked:(x,y,z)=>barred(x,y,z,terrainHeight)||y<terrainHeight(x,z,y,0)+1.3&&!!rescue.near(x,z,.15,.15),
  send:packet=>{if(socket?.readyState===1&&revision>=0)socket.send(JSON.stringify({revision,roam:packet}))},
  notify:text=>rescue.notify(text),sound:(name,power)=>sound.item?.(name,power,0),rumble:(a,b,c)=>rumble.pulse?.(a,b,c),
  extent:rig=>things.extent(rig),podium:roamPodium,shade(on){rigs.get(selection).root.visible=car.p.visible=on},
@@ -2343,9 +2355,9 @@ const hop=createHop({cam,scene:()=>scene,course:()=>course,me:()=>id,sim:()=>sim
 const jobsHere=()=>course===1?[...chores.JOBS,...hop.there()?[hop.job]:[]]:[]
 const tow=createTow({cam,canvas:gl.domElement,point:new V(),sim:()=>sim,kind:()=>selection,hooks:()=>course===1?chores.hooks():[],loose:()=>rescue.loose,
  friends:()=>[...others].filter(([uid,o])=>o.proxy&&!o.fly&&!trying.includes(uid)&&!games.bot(uid)).map(([uid,o])=>[uid,o.proxy.p]),
- anchors:()=>(anchors[course]??[]).filter(([x,z])=>hypot(x-sim.p.x,z-sim.p.z)<12).map(([x,z])=>[anchors[course].findIndex(a=>a[0]===x&&a[1]===z),x,terrainHeight(x,z)+.8,z]),
  may:()=>!race&&!trials.active&&!run&&!home.active&&!joining&&!arrival&&!winged()&&selection!==HELI&&games.tows&&!games.daring&&!games.podium&&!photo.on,
- attached:()=>rescue.attached,sound:(name,power)=>sound.item?.(name,power,0),
+ attached:()=>rescue.attached,sound:(name,power)=>sound.item?.(name,power,0),say:text=>games.say(text,''),
+ wall:(x,y,z)=>barred(x,y,z,course?stages[course].solid:rockHeight),
  send:packet=>{if(socket?.readyState===1&&revision>=0)socket.send(JSON.stringify({revision,...packet}))},
  how:()=>onPad()?'D-pad down':document.body.classList.contains('touch')?'tap':'T'})
 let towed=false
@@ -2891,7 +2903,8 @@ function frame(now){
    for(const o of others.values())glide.show(o.proxy,part,o)
    x=sim.p.x;z=sim.p.z;a=sim.yaw
  }
- if(driven<12&&speed>1&&!touring&&!panel.open&&(driven+=dt)>=12)document.body.classList.add('settled')
+ roped()
+ if(driven<12&&speed>1&&!touring&&!panel.open&&(driven+=dt)>=12&&!lined)document.body.classList.add('settled')
  trials.draw(sim,dt,cam,race?racing.hoops:null)
  treasure.update(dt,sim.p,!run&&!race&&!touring&&!joining&&!home.active&&!trials.active,car.fly?.7:0)
  challenge.update(sim.p,!run&&!race&&!touring&&!joining&&!trials.active&&!games.on&&selection!==HELI&&!rescue.attached&&!panel.open&&!atlas.open&&!games.daring&&!games.setting,games.dareOffer)
