@@ -413,6 +413,7 @@ export function createRoamGames(o){
    hud.show(visible)
  }
  function answer(yes){
+   if(answered===now.round||now.invite?.stage!=='asking')return
    answered=now.round;play(yes?'done':'deny',.5)
    if(yes){if(o.trial())o.leaveTrial();if(o.flying()&&now.invite?.what!=='trial')o.choose(o.land())}
    o.send({do:'answer',round:now.round,yes})
