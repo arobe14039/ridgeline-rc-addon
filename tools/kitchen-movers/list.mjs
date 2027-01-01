@@ -51,6 +51,8 @@ export function data(UNREAL){
  const read=f=>JSON.parse(fs.readFileSync(`${UNREAL}/export/${f}.json`)),room=read('kitchen/movers'),name=e=>e.file.split('/')[1]
  const limb=/_(head|left|right)$/,people=room.filter(e=>e.move==='cheer'),joints={}
  for(const e of room){const m=limb.exec(name(e));if(m){const j=joints[name(e).replace(limb,'')]??=[0,0,0];if(m[1]==='head')j[0]=e.at[0][6];else{j[1]=Math.abs(e.at[0][7]);j[2]=e.at[0][6]}}}
+ // Two who watch the rug stand in the way into the car wash there; here they stand beside it.
+ for(const e of room)for(const q of e.at)if(Math.abs(q[0]+84)<.2&&q[2]>58&&q[2]<73)q[0]+=7.5
  const folk=people.flatMap(e=>e.at.map(q=>[name(e),...q.slice(0,6).map(short)])),angler=room.find(e=>name(e)==='angler');folk.push(['angler',...angler.at[0].slice(0,6).map(short)])
  const things=room.filter(e=>e.move!=='cheer'&&!limb.test(name(e))&&name(e)!=='angler').map(e=>({n:name(e).replace('goldfish1','goldfish0'),move:e.move,at:e.at.map(q=>q.map(v=>+v.toFixed(4)))}))
  const {numbers,hulls}=read('kitchen/hightrain')
