@@ -11,7 +11,7 @@ export function sorted(list,{x,y,z,yaw,kind}){
  const state=[];state[1]=x;state[2]=z;state[3]=yaw;state[7]=y;state[18]=kind
  const s=sin(yaw),c=cos(yaw),ends=[[hook(state),-1],[hook(state,true),1]]
  return list.map(t=>{let best=Infinity
-   for(const [p,way] of ends){const dx=t.x-p[0],dz=t.z-p[2];if(hypot(dx,t.y-p[1],dz)>REACH)continue;best=min(best,rank((dx*s+dz*c)*way,dx*c-dz*s,t.vehicle))}
+   for(const [p,way] of ends){const dx=t.x-p[0],dz=t.z-p[2];if(hypot(dx,t.y-p[1],dz)>(t.reach??REACH))continue;best=min(best,rank((dx*s+dz*c)*way,dx*c-dz*s,t.vehicle))}
    return {t,best}}).filter(o=>o.best<Infinity).sort((a,b)=>a.best-b.best).map(o=>o.t)
 }
 const CSS=`#towMark{position:absolute;left:0;top:0;z-index:1;pointer-events:none;min-height:0;padding:0;border:0;background:none;width:48px;height:48px;margin:-24px 0 0 -24px}
@@ -27,11 +27,11 @@ export function createTow(o){
  const slow=()=>o.sim().v.length()<SLOW
  function all(){
    const l=[]
-   for(const [i,x,y,z] of o.hooks())l.push({key:'job'+i,action:'hook',target:-1-i,x,y,z})
+   for(const [i,x,y,z,reach] of o.hooks())l.push({key:'job'+i,action:'hook',target:-1-i,x,y,z,reach})
    for(const [i,p] of o.loose())l.push({key:'toy'+i,action:'hook',target:-101-i,x:p.x,y:p.y,z:p.z})
    for(const [id,p] of o.friends())l.push({key:'car'+id,action:'hook',target:id,x:p.x,y:p.y,z:p.z,vehicle:true})
    for(const [i,x,y,z] of o.anchors())l.push({key:'post'+i,action:'anchor',target:i,x,y,z})
-   const p=o.sim().p;return sorted(l.filter(t=>hypot(t.x-p.x,t.y-p.y,t.z-p.z)<REACH+2.5),{x:p.x,y:p.y,z:p.z,yaw:o.sim().yaw,kind:o.kind()})
+   const p=o.sim().p;return sorted(l.filter(t=>hypot(t.x-p.x,t.y-p.y,t.z-p.z)<(t.reach??REACH)+2.5),{x:p.x,y:p.y,z:p.z,yaw:o.sim().yaw,kind:o.kind()})
  }
  const go=t=>{tried.push(t.key);at=performance.now();o.send({action:t.action,target:t.target});o.sound('cog',.5);aim=null;mark.hidden=true;return true}
  // True when it did something. Soon again while standing, it goes to the next thing.
