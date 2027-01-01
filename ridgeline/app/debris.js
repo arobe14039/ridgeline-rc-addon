@@ -291,6 +291,32 @@ export async function createDebris(items,{ground,posts=[],slabs=[],clear}){
      return hypot(out.x-item.p.x,out.z-item.p.z)<model.width*.55+item.spec.size&&abs(out.y-item.home.p.y)<.45
    })
  }
+ // The helicopter's magnet takes the nearest tin thing within REACH of its face and draws it
+ // close. face: {p, up} of a magnet that is on and has no vehicle; null lets go.
+ const REACH=1.1,metal=item=>(item.spec.sound??item.spec.kind)==='tin'&&!item.spec.kind?.startsWith('floor_')
+ const crest=item=>{let top=-9;const at=(x,y,z)=>top=max(top,out.set(x,y,z).applyQuaternion(item.q).y)
+   if(item.spec.solid)for(const h of item.spec.solid)for(let i=0;i<h.length;i+=3)at(h[i],h[i+1],h[i+2])
+   else for(const [type,size,o] of item.spec.shapes)if(type==='sphere')top=max(top,out.set(...o).applyQuaternion(item.q).y+size[0]);else for(const s of [-1,1])at(o[0],o[1]+s*(type==='box'?size[1]:size[0]),o[2])
+   return top}
+ let held=null
+ function lift(face,dt){
+   if(held&&(!face||!held.body||held.p.distanceTo(face.p)>held.reach+2.2))held=null
+   if(!face)return null
+   if(!held){
+     let best=REACH
+     for(const item of loose)if(metal(item)&&item.body&&item.p.distanceToSquared(face.p)<(item.reach+REACH)**2){
+       const gap=hypot(max(0,hypot(item.p.x-face.p.x,item.p.z-face.p.z)-item.reach*.7),face.p.y-item.p.y-crest(item))
+       if(gap<best){best=gap;held=item}
+     }
+     if(!held)return null
+   }
+   const id=held.body.GetID(),pull=min(14,.35/max(.004,dt)),v=v0.copy(face.p).sub(held.p);v.y-=crest(held)+.03
+   v.multiplyScalar(pull).clampLength(0,26)
+   vec.Set(v.x,v.y,v.z);bodies.SetLinearVelocity(id,vec)
+   const w=held.body.GetAngularVelocity();vec.Set(w.GetX()*.9,w.GetY()*.9,w.GetZ()*.9);bodies.SetAngularVelocity(id,vec)
+   bodies.ActivateBody(id);held.own=true
+   return held
+ }
  // movers: [{id, own, model, p, q, yaw, v, omega}] and server toys as
  // [{id, shape, p, q}]. Returns how hard the driver's own vehicle was hit.
  function update(dt,movers){
@@ -383,7 +409,7 @@ export async function createDebris(items,{ground,posts=[],slabs=[],clear}){
  const round=n=>Math.round(n*1000)/1000
  // Is something loose within `wide` and `long` of this place?
  const near=(x,z,wide,long)=>loose.some(({p,reach,spec})=>!spec.kick&&abs(p.x-x)<wide+min(reach,1.2)&&abs(p.z-z)<long+min(reach,1.2))
- return {items,update,hides,knocks,near,
+ return {items,update,lift,hides,knocks,near,
    get active(){return [...active].filter(a=>a.awake).length},
    // Resting places of objects this driver moved, a few at a time.
    report(){

@@ -31,6 +31,10 @@ export const roomPlaces=[
  ['The High Line',225,-20,'Track under the ceiling',62],['Helter-Skelter',-108,150,'Slide to the floor',-15],['Noodle Canyon',-85,-66,'Offroad trial',-24],
  ['Kitchen floor',20,140,'Down below',-28]
 ]
+// What stands down there: name, x, z, what it is, how high, and how far round it the name holds.
+const floorPlaces=[['The Crumb Bowl',186,111.5,'Football for cars',-28,34],['Scrub-a-Dub',-85,102,'Car wash',-28,20],['The Rumpled Runner',-62,-5,'A rug with waves',-28,26],
+ ['Parcel Post',-36,184,'Kitchen job',-28,16],['The Grater Escape',172,-62.5,'Kitchen job',-28,26],['Cookie Crane',219.6,-118,'For the magnet',-28,22],['Toadstool Patch',139,-16,'Three at a time',-28,14],
+ ['Skittle Alley',84,105,'Ten pins',-28,16],['Domino Run',-10,138,'Tip the first one',-28,26]]
 // The dinner table stands flush against the counter, so nothing ends where they meet.
 export const offTable=(x,z,pad=0)=>(Math.abs(x)>tableWidth/2-pad||Math.abs(z-tableCenter)>tableDepth/2-pad)&&!onTable(max(x,x>0?table.x0+.001:x),z,pad)
 // The same with the mega ramp and the worktops round the room, for a vehicle at height y: only a real fall counts.
@@ -40,8 +44,13 @@ export const offKitchen=(x,z,y,pad=0)=>roomIsOpen()?(!(x>ROOM.x0+pad&&x<ROOM.x1-
 const {min,max,abs,sin,cos,hypot,PI}=Math
 export function tableRegion(x,z,y=0){
  if(inLarder(x,z))return larderPlace
- if(y<-20)return roomPlaces.slice(5).find(p=>hypot(p[1]-x,p[2]-z)<26)??roomPlaces[6]
- if(offTable(x,z)&&!onRamp(x,z,y))return y>50?roomPlaces[3]:roomPlaces.filter(p=>abs(p[4]-y)<12).reduce((a,b)=>!a||hypot(b[1]-x,b[2]-z)<hypot(a[1]-x,a[2]-z)?b:a,null)??roomPlaces[6]
+ if(y<-20)return roomPlaces.slice(5).find(p=>hypot(p[1]-x,p[2]-z)<26)??floorPlaces.find(p=>hypot(p[1]-x,p[2]-z)<p[5])??roomPlaces[6]
+ if(offTable(x,z)&&!onRamp(x,z,y)){
+   if(y>50)return roomPlaces[3]
+   const far=p=>hypot(p[1]-x,p[2]-z),near=roomPlaces.filter(p=>abs(p[4]-y)<12).reduce((a,b)=>!a||far(b)<far(a)?b:a,null)
+   // In the air over the floor, far from anything that high.
+   return near&&(y>-3||far(near)<110)?near:roomPlaces[6]
+ }
  if(offTable(x,z)&&onRamp(x,z))return rampPlaces[z>149&&x<200?1:0]
  if(x>table.x0)return dinnerRegion(x,z)
  if(z<south)return offroadRegion(x,z)

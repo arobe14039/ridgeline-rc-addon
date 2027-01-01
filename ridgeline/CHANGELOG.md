@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.288.0
+
+**More of the Unreal Kitchen**
+
+- The Cookie Crane: the helicopter's magnet now lifts loose tins and cookie cutters. Six cutters belong in the biscuit tin by the back door, and the game counts them.
+- The Scrub-a-Dub washes mud and flour off your car.
+- Spectators stand beside The Grater Escape.
+- The places on the Kitchen's floor have names, and a helicopter in the air over the floor no longer reads "Noodle Canyon" everywhere.
+- Messages also show while you fly the helicopter.
+
 ## 1.287.0
 
 **The Kitchen is now the one from the Unreal game (its version 54)**
