@@ -21,7 +21,7 @@ const ERRORS=process.argv[2]==='ways'?[.02,.06,.18,.45]:[.02,.05,.15,.45]
 // Fine ridges side by side fray at that: these boxes are cells of their own with less. [x0, x1, z0, z1, below y]
 // The second: the pantry's tower of biscuit tins, where the printed bands lie close on the tin.
 // From the third on: cloth and signs whose pattern is the color of their corners. Their shape may be as far off as all else, but not their colors.
-const PAINTED=[[91,124.5,-45,-29,3],[42,46,-44,-27,4],[-93,-77,86,118,-20],[-91,-67,116,141,-24],[-66,-56,-52,70,-22],[-56,-16,174,181.5,-4],[152,220,96,130,-8],[127,151,-28,-5,-27.2]]
+const PAINTED=[[91,124.5,-45,-29,3],[42,46,-44,-27,4],[-93,-77,86,118,-20],[-91,-67,116,141,-24],[-66,-56,-52,70,-22],[-56,-16,174,181.5,-4],[152,220,96,130,-8],[127,151,-28,-5,-27.2],[149,187,-152,-119,-7]]
 const FINE=[[-102,-77,-72,-28,-15],[286,312,-138,-112,51],...PAINTED],CARE=[[.008,.016,.06,.25],[.01,.02,.03,.04],...PAINTED.map((_,i)=>i===2?[.01,.02,.1,.45]:[.02,.05,.15,.45])]
 const fineOf=(x,y,z)=>FINE.findIndex(b=>x>b[0]&&x<b[1]&&z>b[2]&&z<b[3]&&y<b[4])
 // What lies about by the thousand: how far its shape may be off, and how much of it stays.
@@ -29,10 +29,10 @@ const THIN=[[/^moss/,.03,.7],[/^grass/,.02,.8],[/^crumb/,.03,.6],[/^grains_3/,.0
 const KINDS={Uint32Array,Uint16Array,Float32Array,Uint8Array}
 // Walls, beams and floors, triangles over 60 metres, are a square of their own (0), so that the steps of the others stay small.
 // Families: what is drawn with one material. 11 numbers a corner: place 3, normal 3, color 3 (or picture place 2), two more.
-export const family=o=>o.name==='train'||o.kind.startsWith('mover')?null:o.kind==='room'?'room':o.kind==='Food'||o.kind==='Craft'?'food':o.kind==='FoodGlass'?'glass':/^(food labels|prints [ABCE])$/.test(o.name)?'print':null
-const SHEET={'food labels':[0,0,.5,.5],'prints A':[.5,0,.5,.5],'prints B':[0,.5,.5,.5],'prints C':[.5,.5,.5,.25],'prints E':[.5,.75,.5,.25]}
+export const family=o=>o.name==='train'||o.kind.startsWith('mover')?null:o.kind==='room'?'room':o.kind==='Food'||o.kind==='Craft'?'food':o.kind==='FoodGlass'?'glass':/^(food labels|prints [ABCE])$/.test(o.name)?'print':o.name==='prints G'?'crown':null
+const SHEET={'food labels':[0,0,.5,.5],'prints A':[.5,0,.5,.5],'prints B':[0,.5,.5,.5],'prints C':[.5,.5,.5,.25],'prints E':[.5,.75,.5,.25],'prints G':[0,0,1,1]}
 // The ways of ways.cjs: their pictures, and which of them repeat.
-const PICTURES={signs:0,paper:0,cloth:1,'pic-mouseseventies':1,'pic-mousearcade':1,'pic-mousepaper':1,'pic-mouseart':0,'pic-pantryart':0}
+const PICTURES={crown:0,signs:0,paper:0,cloth:1,'pic-mouseseventies':1,'pic-mousearcade':1,'pic-mousepaper':1,'pic-mouseart':0,'pic-pantryart':0}
 const pictured=f=>f==='print'||f in PICTURES
 // A thing that stands in many places, once for each of them.
 export function* placed(A,o){
@@ -62,7 +62,7 @@ if(isMainThread&&process.argv[1]===fileURLToPath(import.meta.url)){
   for(let t=0;t<I.length;t+=3){const a=I[t]*3,c=I[t+1]*3,d=I[t+2]*3,wide=[0,1,2].some(e=>max(P[a+e],P[c+e],P[d+e])-min(P[a+e],P[c+e],P[d+e])>60),care=wide||!/^(food|pic-pantryart)$/.test(fam)?-1:fineOf(P[a],P[a+1],P[a+2]),k=wide?0:care>=0?1e6+care:(floor((P[a]+P[c]+P[d])/3/CELL)+64)*256+floor((P[a+2]+P[c+2]+P[d+2])/3/CELL)+64;let l=of.get(k);if(!l)of.set(k,l=[]);l.push(t)}
   for(const [k,l] of of){const key=fam+'_'+k+(tag?'_'+tag:'');let c=cells.get(key);if(!c)cells.set(key,c=[]);const A=new Float32Array(l.length*33);let q=0
    for(const t of l)for(let j=0;j<3;j++){const i=I[t+j];for(let e=0;e<3;e++)A[q++]=P[i*3+e];for(let e=0;e<3;e++)A[q++]=N[i*3+e]
-    if(WAYS&&pictured(fam)){const k=again?1/64:1,u=(U[i*2]-u0)*k,v=(1-U[i*2+1]-v0)*k;if(u<-.01||v<-.01||u>1.01||v>1.01)throw Error(o.name+' has too much picture');A[q++]=u;A[q++]=v;A[q++]=0}else if(fam==='print'){A[q++]=sheet[0]+U[i*2]*sheet[2];A[q++]=sheet[1]+(1-U[i*2+1])*sheet[3];A[q++]=0}else for(let e=0;e<3;e++)A[q++]=C[i*3+e]
+    if(WAYS&&pictured(fam)){const k=again?1/64:1,u=(U[i*2]-u0)*k,v=(1-U[i*2+1]-v0)*k;if(u<-.01||v<-.01||u>1.01||v>1.01)throw Error(o.name+' has too much picture');A[q++]=u;A[q++]=v;A[q++]=0}else if(sheet&&!WAYS){A[q++]=sheet[0]+U[i*2]*sheet[2];A[q++]=sheet[1]+(1-U[i*2+1])*sheet[3];A[q++]=0}else for(let e=0;e<3;e++)A[q++]=C[i*3+e]
     A[q++]=fam==='room'?stuff[i]:fam==='food'?F[i*2]+add:0;A[q++]=fam==='food'?F[i*2+1]:0}
    c.push(A)}}}
  const jobs=[...cells].map(([key,l])=>({key,l,n:l.reduce((s,a)=>s+a.length,0)})).sort((a,b)=>b.n-a.n),done=[]
@@ -82,6 +82,7 @@ if(isMainThread&&process.argv[1]===fileURLToPath(import.meta.url)){
  fs.writeFileSync(path.join(APP,'roomshade.js'),`// The light in the Kitchen's room, worked out in the shader. Made by tools/kitchen-room/pack.mjs, do not edit.\nexport default ${JSON.stringify(frag).replaceAll('\\n','\\n\\\n')}\n`)
  if(!process.env.NOPICS){const sharp=find('sharp'),pic=n=>path.join(process.env.PICS??RAW,n+'.png')
   await sharp({create:{width:4096,height:4096,channels:3,background:'#efe3c8'}}).composite([{input:await sharp(pic('FoodLabels-map')).resize(2048,2048).toBuffer(),left:0,top:0},{input:pic('printsA-map'),left:2048,top:0},{input:pic('printsB-map'),left:0,top:2048},{input:await sharp(pic('printsC-map')).resize(2048,1024).toBuffer(),left:2048,top:2048},{input:await sharp(pic('printsE-map')).resize(2048,1024).toBuffer(),left:2048,top:3072}]).webp({quality:84}).toFile(path.join(APP,'scan-room-color.webp'))
+  await sharp(pic('printsG-map')).webp({quality:84}).toFile(path.join(APP,'scan-room-crown.webp')) // Top Crumb's corner
   const tiles=[];for(const [k,kind] of ['map','bump'].entries())for(const [w,set] of ['Food','Craft'].entries())for(let t=0;t<16;t++)tiles.push({input:await sharp(pic(set+'-'+kind)).extract({left:t%4*512+16,top:(t>>2)*512+16,width:480,height:480}).resize(256,256,{kernel:'mitchell'}).removeAlpha().toBuffer(),left:(w*16+t)%8*256,top:k*1024+((w*16+t)>>3)*256})
   await sharp({create:{width:2048,height:2048,channels:3,background:'#808080'}}).composite(tiles).webp({quality:90,smartSubsample:true}).toFile(path.join(APP,'room-tiles.webp'))}
 }else if(!isMainThread){

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.290.0
+
+**The Kitchen of Unreal version 55**
+
+- Top Crumb has its own corner round the turning table: a sign with a crown, two painted plates, ketchup and mustard, and a shelf of spectators.
+- A painted nursery block with six pictures stands on the table where the puzzle cube was.
+- A soft wall stands straight across behind the car wash, so cars stop there without tipping over.
+- The gloves beside the Crumb Bowl are slimmer.
+- Two spectators no longer stand in the entrance of the car wash.
+
 ## 1.289.1
 
 **Play tested with every vehicle on every trial**
