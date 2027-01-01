@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.284.0
+
+**Kitchen jobs say what comes next**
+
+- Whoever stands by a Kitchen job they have not done yet sees a card at the top with the one next step, how far it is, and the button for it. A green arrow stands over the thing it is about.
+- At The Weigh-In the arrow shows what to fetch, so that as little as possible has to be moved.
+
+**The Victory Hop**
+
+- A contest that is always open, as soon as its ramp lies behind The Big Dipper's finish: jump far, then stop on the golden field of the felt target within 6 seconds.
+- Race cars, dirt vehicles and crawlers have marks of their own. A pin with a flag stands at everybody's longest jump, and a board shows who leads.
+- After a jump, B or D-pad right goes back to the run-up.
+
 ## 1.283.0
 
 **Dares**
