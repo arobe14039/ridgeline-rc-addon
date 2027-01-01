@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.289.1
+
+**Play tested with every vehicle on every trial**
+
+- The Big Chill can be finished by all seven offroad vehicles. Four of them were stopped by the asparagus and the sausages.
+- Tall Order and Cragjack no longer climb walls in the Kitchen with their big tires and land on their roof. The jars on the turning table do not tip anybody over either.
+- At The Weigh-In the lightest cars can tow the flour and the rice up onto the plate.
+
 ## 1.289.0
 
 **More of the Unreal Kitchen**
