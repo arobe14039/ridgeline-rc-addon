@@ -24,6 +24,7 @@ import {looseFruit} from './offroad.js'
 import {kitchenSolids} from './kitchensolids.js'
 import {rampSolids} from './megarampsolids.js'
 import {loose as larder,eggs} from './clutter.js'
+import {kinds as lyingKinds,places as lyingPlaces} from './loosedata.js'
 import {raceCourses} from './racecourses.js'
 import {ways,bedTop,eaves,giants,engineSpans,drawnSolid,playReach,playMiddle,roomDepth,wallHeight,track,marks,jumps,loop,lane,rail,deck,pond,floorAt,deckAt,BLOCK,towers,parked,bricks,cones,crayons,marbles} from './playroom.js'
 const {abs,min,max,hypot,sin,cos,PI,floor,atan2}=Math
@@ -162,7 +163,10 @@ export const looseName=o=>[o.kind,o.kind==='car'?undefined:o.id,...({car:[o.tint
 // Crumbtown Express leaves the dinner table and comes back to it: nothing lies in its lane there.
 const LANE=[[144,46,163,46],[164,17,160.8,23.2],[160.8,23.2,154.1,30.6],[154.1,30.6,143,37]]
 export const onExpress=(x,z)=>LANE.some(([a,b,c,d])=>{const u=c-a,v=d-b,t=max(0,min(1,((x-a)*u+(z-b)*v)/(u*u+v*v)));return hypot(a+u*t-x,b+v*t-z)<6.6})
-export const debris=[rally,kitchen.filter(o=>!onExpress(o.x,o.z)),playroom,bench,yardDebris,...raceCourses.slice(5).map(c=>c.loose)]
+// What lies on the Kitchen's floor, in its pantry and in the marshmallow wall. movers.js draws it: `lies` is its number there.
+const lying=lyingPlaces.map(([k,x,y,z,quat,again,reach],lies)=>{const [name,o]=Object.entries(lyingKinds)[k],{sound,mass,drag,bounce,grip}=o
+ return {kind:name,sound,lies,x,y,z,quat,again,mass,drag,bounce,friction:grip,core:0,wide:reach,shapes:[['sphere',[o.ball??reach],[0,0,0]]],...o.hulls?{solid:o.hulls}:{}}})
+export const debris=[rally,[...kitchen.filter(o=>!onExpress(o.x,o.z)),...lying],playroom,bench,yardDebris,...raceCourses.slice(5).map(c=>c.loose)]
 for(const list of debris)for(const o of list??[]){const solid=looseSolids[looseName(o)];if(solid)o.solid=solid}
 
 // ---- Fixed posts --------------------------------------------------------------

@@ -3,6 +3,7 @@
 // Playback speed follows the simulation. Fixed filters model body resonances.
 import {hits} from './sounds/hits.js'
 import {clips} from './sounds/items.js'
+import {clips as floorClips} from './sounds/kitchen.js'
 import {raceSong,homeSong} from './music.js'
 import {groundAt} from './ground.js'
 import {choice,setChoice,cycle} from './menu.js'
@@ -24,7 +25,7 @@ const materials={cereal:['plastic',2.1],sugar:['stone',1.8],domino:['wood',1.35]
  radio:['plastic',.6],driver:['plastic',.9],tennis:['soft',1.5],golf:['wood',1.7],soccer:['soft',.75],duck:['plastic',.8],pot:['pot',.8],paint:['tin',.6],
  bottle:['plastic',.7],pipe:['plastic',.65],stick:['wood',1.5],bone:['plastic',.9],sandal:['soft',.9],
  baseball:['wood',1.5],pumpkin:['wood',.7],spray:['tin',.8],tape:['plastic',1.1],tin:['tin',1],polish:['tin',1.3],branch:['wood',1.3],trowel:['tin',1.5],gloves:['soft',.8],mallow:['soft',1.9],skittle:['wood',1.15],hedgehog:['wood',1.5],croquet:['wood',.6],cracker:['wood',1.7],chocolate:['plastic',1.2],flag:['wood',1.8],lime:['soft',1.3],lemon:['soft',1.2],apple:['wood',1.3],
- carton:['wood',.62],jar:['glass',.8],mug:['pot',1.25],cloth:['soft',.6],toy:['plastic',1.05],egg:['pot',1.9]}
+ carton:['wood',.62],jar:['glass',.8],mug:['pot',1.25],soft:['soft',.9],cloth:['soft',.6],toy:['plastic',1.05],egg:['pot',1.9]}
 // The note of the motor in each recording, in Hz: at a crawl and flat out. See tools/build-motor.py.
 const MOTOR=[650,1000]
 const loops=[...MOTOR.map((_,i)=>'motor-'+(i+1)),'gears','rotor','helimotor','prop','servo','scuff','slide','wind',...['dirt','grass','mud','water','wood','plastic','stone','carpet','paper'].map(n=>'roll-'+n)]
@@ -37,10 +38,10 @@ export function recordings(ctx,load){
  const ready=name=>buffers[name]??=load(name).then(async data=>{
    // decodeAudioData takes the bytes away, so hand it a copy.
    const buffer=await ctx.decodeAudioData(data.slice(0))
-   if(name==='hits'||name==='items'){const d=buffer.getChannelData(0);ready.marker[name]=max(0,d.findIndex(v=>abs(v)>.3))/buffer.sampleRate}
+   if(name==='hits'||name==='items'||name==='kitchen'){const d=buffer.getChannelData(0);ready.marker[name]=max(0,d.findIndex(v=>abs(v)>.3))/buffer.sampleRate}
    return ready[name]=buffer
  }).catch(error=>console.warn('Sound '+name+' is missing',error))
- ready.marker={hits:0,items:0}
+ ready.marker={hits:0,items:0,kitchen:0}
  // A song takes some 25 MB once decoded, so it goes when another one plays.
  ready.forget=name=>{delete buffers[name];delete ready[name]}
  return ready
@@ -301,7 +302,10 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false,out=ctx.
  // Something big going past close by.
  function rush(level=.2){single('rush',level*.55,.95+random()*.1)}
  // With a pitch, the sound is a note and keeps to it.
- const item=(name,power,pan=0,pitch)=>{ready('items');strike('items',clips[name],name,power,pitch??1,pan,0,pitch!==undefined)}
+ const item=(name,power,pan=0,pitch)=>{
+   // The games on the Kitchen's floor have a recording of their own, fetched when the first of them sounds.
+   if(floorClips[name]){ready('kitchen');strike('kitchen',floorClips[name],name,power,pitch??1,pan,0,pitch!==undefined);return}
+   ready('items');strike('items',clips[name],name,power,pitch??1,pan,0,pitch!==undefined)}
  let band=null
  function music(level,course,last){
    if(quiet||!band&&!level)return

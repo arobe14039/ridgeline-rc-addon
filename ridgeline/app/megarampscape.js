@@ -288,7 +288,7 @@ function life(made,take,material,group){
  for(const {name,class:kind,mesh} of made.parts)if(kind==='moving')shapes.set(name,[...shapes.get(name)??[],...take(mesh)])
  const lists=new Map()
  // The people in the stands are the room's own (movers.js).
- for(const l of made.life){if(l.name.startsWith('life_peg'))continue;const [x,,z]=l.at,k=l.name+floor(x/CELL)+','+floor(z/CELL);lists.has(k)?lists.get(k).push(l):lists.set(k,[l])}
+ for(const l of made.life){if(l.name.startsWith('life_peg')||l.move==='confetti')continue;const [x,,z]=l.at,k=l.name+floor(x/CELL)+','+floor(z/CELL);lists.has(k)?lists.get(k).push(l):lists.set(k,[l])}
  const packed=new Map()
  for(const list of lists.values()){
    const {name}=list[0];if(!shapes.get(name)?.length)continue
@@ -362,7 +362,9 @@ export function drawMegaRamp({scene,wood,paint,worktop,tabletop}){
  const stats=group.userData.stats={ms:round(performance.now()-start),pieces:group.children.length,triangles:0,far:0,bytes:0,corners:0}
  for(const {geometry:g} of group.children){const c=g.attributes.position.count;stats.corners+=c;stats.triangles+=g.index.count/3;stats.far+=(g.userData.coarser?.[0].index.count??0)/3;stats.bytes+=c*24+g.index.array.byteLength+(g.userData.coarser?.[0].index.array.byteLength??0)}
  const clock={time:0};let loaded=false
- return {group,update(dt,x=0,z=0,y=0){
+ // Loose paper round the finish, eight kinds: loosepaper.js draws it and lets it fly.
+ const papers=Array.from({length:8},(_,k)=>made.life.filter(l=>l.move==='confetti'&&l.name==='life_paper'+k).map(l=>[...l.at,l.scale,l.phase,l.rate]))
+ return {group,papers,update(dt,x=0,z=0,y=0){
    if(!loaded){loaded=true;for(const o of group.children.slice(still))o.frustumCulled=true}
    clock.time+=dt;moves(clock.time,dt,x,z,y)
  }}

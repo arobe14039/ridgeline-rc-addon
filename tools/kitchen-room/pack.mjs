@@ -20,7 +20,9 @@ export const CELL=48
 const ERRORS=process.argv[2]==='ways'?[.02,.06,.18,.45]:[.02,.05,.15,.45]
 // Fine ridges side by side fray at that: these boxes are cells of their own with less. [x0, x1, z0, z1, below y]
 // The second: the pantry's tower of biscuit tins, where the printed bands lie close on the tin.
-const FINE=[[-102,-77,-72,-28,-15],[286,312,-138,-112,51]],CARE=[[.008,.016,.06,.25],[.01,.02,.03,.04]]
+// From the third on: cloth and signs whose pattern is the color of their corners. Their shape may be as far off as all else, but not their colors.
+const PAINTED=[[91,124.5,-45,-29,3],[42,46,-44,-27,4],[-93,-77,86,118,-20],[-91,-67,116,141,-24],[-66,-56,-52,70,-22],[-56,-16,174,181.5,-4],[152,220,96,130,-8]]
+const FINE=[[-102,-77,-72,-28,-15],[286,312,-138,-112,51],...PAINTED],CARE=[[.008,.016,.06,.25],[.01,.02,.03,.04],...PAINTED.map((_,i)=>i===2?[.01,.02,.1,.45]:[.02,.05,.15,.45])]
 const fineOf=(x,y,z)=>FINE.findIndex(b=>x>b[0]&&x<b[1]&&z>b[2]&&z<b[3]&&y<b[4])
 // What lies about by the thousand: how far its shape may be off, and how much of it stays.
 const THIN=[[/^moss/,.03,.7],[/^grass/,.02,.8],[/^crumb/,.03,.6],[/^grains_3/,.03],[/^grains/,.07],[/^tree/,.03],[/^(cork|hazelnut)/,.02],[/^(bulb|glow)/,.02],[/^(garlic|lemon|onion|potato|apple|basket|chilli|herbs|sack|jam|cheese|braid)/,.025],[/^tube_(pixel|record|button|star)/,.02]]
@@ -94,7 +96,7 @@ if(isMainThread&&process.argv[1]===fileURLToPath(import.meta.url)){
   const mid=lo.map((v,e)=>(v+hi[e])/2);let r=0;for(let j=0;j<V;j++)r=max(r,hypot(P[j*3]-mid[0],P[j*3+1]-mid[1],P[j*3+2]-mid[2]))
   let cur=idx;const levels=[],o=lo.map(v=>floor(v)),long=max(...hi.map((v,e)=>v-o[e])),steps=long>255?128:long>127?256:512;if(long>511)throw Error(key+' is too long')
   const care=CARE[+key.split('_')[1]-1e6];(care??ERRORS).forEach((err,i)=>{
-   const w=.4*err,[n_,k_]=process.argv[2]==='ways'?[1,4]:[.6,2],[q]=S.simplifyWithAttributes(cur,P,3,T,7,(print?[w,w,w,40*err,40*err,0,0]:[n_*w,n_*w,n_*w,k_*w,k_*w,k_*w,4*w]),null,0,err,['ErrorAbsolute','Prune','Sparse',...print||care?[]:['Permissive']])
+   const w=.4*err,painted=+key.split('_')[1]-1e6>1,[n_,k_]=process.argv[2]==='ways'?[1,4]:painted?[.6,i<2?20:8]:[.6,2],[q]=S.simplifyWithAttributes(cur,P,3,T,7,(print?[w,w,w,40*err,40*err,0,0]:[n_*w,n_*w,n_*w,k_*w,k_*w,k_*w,4*w]),null,0,err,['ErrorAbsolute','Prune','Sparse',...print||care?[]:['Permissive']])
    cur=q;if(!q.length){levels.push(null);return}
    const own=new Uint32Array(q),[map,u]=E.reorderMesh(own,true,true),VB=new DataView(new ArrayBuffer(u*16)),clip=(v,m)=>max(0,min(m,round(v)))
    for(let j=0;j<map.length;j++){const k=map[j];if(k===0xffffffff)continue;const s=first[j]*11,b=k*16;for(let e=0;e<3;e++)VB.setUint16(b+e*2,clip((A[s+e]-o[e])*steps,65535),true)
