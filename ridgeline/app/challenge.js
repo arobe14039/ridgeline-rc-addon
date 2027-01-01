@@ -23,6 +23,7 @@ export function createChallenge(){
    document.body.classList.toggle('challenged',!!offer)
    if(!offer)return
    $('challengeTitle').textContent=offer.title
+   $('challenge').firstElementChild.textContent=offer.small??'CHALLENGE'
    refresh()
  }
  // Call when the best times change.
@@ -47,8 +48,10 @@ export function createChallenge(){
    renew(){declined=null},
    // After leaving an activity, wait until the driver comes back to the line.
    rest(p){declined=inRange(offers,p,true)},
-   update(p,allowed){
-     const offer=inRange(offers.filter(o=>o.open()),p,shown??declined)
+   // `extra`: one more that comes and goes, or null.
+   update(p,allowed,extra){
+     const open=offers.filter(o=>o.open());if(extra)open.push(extra)
+     const offer=inRange(open,p,shown??declined)
      if(offer!==declined)declined=null
      // The right half of a shared keyboard has no X.
      $('challengeKey').textContent=document.body.classList.contains('keyed')?'/':'X'

@@ -36,7 +36,7 @@ export function arrange(spots,width,height,blocked=[],names=Infinity){
  return spots
 }
 const HUD='#towMark:not([hidden]),.tl,.tr>button,#rail button,#dash,#map,#raceItem,#itemName,#hints,#joinLocal,#challenge,#cableStatus,#soundHint,#steeringWheel,#wheelHelp,.pedals button,#perfHud,#talk,.rgBoard,.rgCard,.rgSay'
-const kinds={race:'flag',offroad:'peak',ring:'plane',job:'box'}
+const kinds={race:'flag',offroad:'peak',ring:'plane',job:'box',dare:'flag'}
 export function createPins(point){
  const layer=document.getElementById('pins')
  let pins=[],blocked=[],clock=Infinity
@@ -70,11 +70,14 @@ export function createPins(point){
      if(layer.hidden){clock=Infinity;return}
      cam.updateMatrixWorld()
      const spots=[]
+     // The one that comes and goes. While it is the only one that counts, the others wait.
+     let only=false
+     for(const pin of pins)if(pin.now){const t=pin.now();pin.there=!!t;if(t){only=t.only;if(pin.name!==t.name){pin.name=pin.label.firstChild.textContent=t.name;clock=Infinity}Object.assign(pin,{x:t.x,y:t.y,z:t.z})}}
      for(const pin of pins){
        pin.d=hypot(pin.x-p.x,pin.y-p.y,pin.z-p.z)
        pin.open=pin.shown&&pin.named
        pin.shown=false
-       if(!pin.usable()||pin.d<CLOSE)continue
+       if(pin.now?!pin.there||pin.d<5:only||!pin.usable()||pin.d<CLOSE)continue
        point.set(pin.x,pin.y,pin.z).applyMatrix4(cam.matrixWorldInverse)
        if(point.z>-1)continue
        point.applyMatrix4(cam.projectionMatrix)
@@ -143,8 +146,10 @@ export function createDrivers(point){
      tag.speech.hidden=!said?.text
      if(said?.text&&tag.speech.textContent!==said.text)tag.speech.textContent=said.text
      tag.rig=rig
+     // A team's color, and room for what it carries over its roof.
+     const team=racing?.team?.(id)??'';if(team!==(tag.team??'')){tag.team=team;tag.root.style.setProperty('--accent',team||tintOf(id))}
      const pos=rig.p.position
-     point.copy(pos);point.y+=rig.fly?1.45:1.12
+     point.copy(pos);point.y+=(rig.fly?1.45:1.12)+(racing?.lift?.(id)??0)
      point.applyMatrix4(cam.matrixWorldInverse)
      if(tag.bot!==!!driver?.bot){
        tag.bot=!!driver?.bot

@@ -5,6 +5,7 @@
 import {SEATS,FULL,KINDS,CHEERS,createGame,createParty,createInvite,needsTwo} from './roamrules.js'
 import {createWork} from './roamwork.js'
 import {createRun} from './roamrun.js'
+import {fair,rest,most,hundredths} from './roamdarerules.js'
 import {vehicles as fleet} from './models.js'
 const {max,round,hypot,abs,random,floor}=Math
 export const RIVALS=3
@@ -16,7 +17,7 @@ const row=p=>[p.x,p.y,p.z].map(n=>round(n*100)/100)
 // `hire`: a new driver number. `goods`: what lies on the scale, {plate, on}, or null where there is none.
 export function createRoam(room,{hire,goods=()=>room.roam?.work?.goods??null,world}){
  const seats=Array(SEATS).fill(null) // {id, s: connection or null, bot: number or -1, away: s}
- let invite=null,run=null,trial=null,round_=0,game=null,party=null,only=new Set(),yard=null,stand=null,cheer=0,needs=null,token=0,held=0,pending=null,leave=0,last='',sent=0,news=[],host=null,waiting=0
+ let invite=null,run=null,trial=null,dare=null,round_=0,game=null,party=null,only=new Set(),yard=null,stand=null,cheer=0,needs=null,token=0,held=0,pending=null,leave=0,last='',sent=0,news=[],host=null,waiting=0
  const seatOf=id=>seats.findIndex(x=>x?.id===id)
  const people=()=>[...room.drivers]
  const free=s=>s.state&&!s.trial&&!s.state[46]&&Date.now()-s.lastUpdate<3000
@@ -64,7 +65,7 @@ export function createRoam(room,{hire,goods=()=>room.roam?.work?.goods??null,wor
  function dismiss(){for(let i=0;i<SEATS;i++)if(seats[i]?.bot>=0)seats[i]=null;leave=0;hiring=null}
  let hiring=null // {to: whose browser drives them, list: [[id, number], ...]}
  function engage(s,kind){
-   const wanted=['jam','top','bowl','party'].includes(kind)&&!apart()?max(0,RIVALS+1-people().filter(free).length):0
+   const wanted=['jam','top','bowl','raid','party'].includes(kind)&&!apart()?max(0,RIVALS+1-people().filter(free).length):0
    leave=0
    if(!wanted){dismiss();return}
    if(hiring?.to===s.id&&hiring.list.length===wanted)return
@@ -72,6 +73,7 @@ export function createRoam(room,{hire,goods=()=>room.roam?.work?.goods??null,wor
    const list=[];for(let k=0;k<wanted;k++){const i=seats.findIndex(x=>!x);if(i<0)break;const id=hire();seats[i]={id,s:null,bot:k,away:0,state:null};list.push([id,k])}
    hiring={to:s.id,list}
  }
+ const begins=(what,ids)=>{run=what==='dare'?createRun('dare',ids,{rest:rest(dare.time),most:most(dare.time)}):createRun(trial,ids)}
  // ---- What browsers say ----------------------------------------------------------------
  function message(s,m){
    if(!m||typeof m!=='object'||room.race)return
@@ -93,12 +95,29 @@ export function createRoam(room,{hire,goods=()=>room.roam?.work?.goods??null,wor
    }
    // A trial together. The browsers know the trials, here one is only a name.
    if(m.do==='trial'){
-     if(busy()||run||!free(s)||!/^[\w-]{1,40}$/.test(m.event))return
+     if(busy()||run&&run.stage!=='result'||!free(s)||!/^[\w-]{1,40}$/.test(m.event))return
      const me=seat(s),all=people().filter(free);if(me<0||all.length<2)return
-     engage(s,'trial');host=me;trial=m.event
+     run=null;engage(s,'trial');host=me;trial=m.event
      invite=createInvite('trial',me,all.map(seat).filter(x=>x>=0));round_++
      return
    }
+   // A dare: a new one with its time, start and end, or the last one again. Whoever is alone has just driven it, so it only stays.
+   if(m.do==='dare'){
+     if(busy()||run&&run.stage!=='result'||!free(s)||flies(s)||room.course!==1)return
+     if(m.time!==undefined){
+       const start=point(m.start),end=point(m.end),time=Number.isFinite(m.time)&&hundredths(m.time),name=s.name||'Driver '+s.id
+       if(!start||!end||!time||!Number.isFinite(m.yaw)||!fair(time,start,end))return
+       dare={n:(dare?.n??0)+1,by:s.id,name,best:s.id,bestName:name,time,start:row(start),end:row(end),yaw:round(m.yaw*1000)/1000}
+       if(people().length<2)return
+     }
+     if(!dare)return
+     const me=seat(s),all=people().filter(free);if(me<0)return
+     run=null;round_++
+     if(all.length<2){begins('dare',[s.id]);return}
+     engage(s,'dare');host=me;invite=createInvite('dare',me,all.map(seat).filter(x=>x>=0))
+     return
+   }
+   if(m.do==='gate'&&run){if(Number.isInteger(m.n)&&m.n>=0&&m.n<100&&run.rows.some(r=>r[0]===s.id))run.gates[s.id]=m.n;return}
    if(m.do==='ran'&&run){if(Number.isFinite(m.time)&&m.time<3600)run.arrive(s.id,m.time);return}
    if(m.do==='bot'){
      const x=seats[seatOf(m.id)]
@@ -141,13 +160,18 @@ export function createRoam(room,{hire,goods=()=>room.roam?.work?.goods??null,wor
    if(hiring&&(!people().some(s=>s.id===hiring.to)||!busy()&&apart()))dismiss()
    if(leave&&!busy()&&(leave-=dt)<=0)dismiss()
    if(needs&&(waiting+=dt)>6){const {what}=needs;needs=null;if(what==='dish')game?.stop();else if(what==='game')pending={fail:true}}
-   if(run&&!run.step(id=>people().some(s=>s.id===id),dt))run=null
+   if(run){
+     const was=run.stage
+     if(!run.step(id=>people().some(s=>s.id===id),dt))run=null
+     else if(run.stage==='result'&&was!=='result'&&run.event==='dare'&&dare)for(const [id,t] of run.rows)if(t>0&&t<dare.time)Object.assign(dare,{time:t,best:id,bestName:people().find(s=>s.id===id)?.name||'Driver '+id})
+   }
    if(invite){
      const v=invite
-     if(v.what==='trial'&&v.stage==='set')v.left=0
+     const runs=v.what==='trial'||v.what==='dare'
+     if(runs&&v.stage==='set')v.left=0
      if(v.stage==='set'&&v.left-dt<=0&&hiring&&hiring.list.some(([id])=>!seats[seatOf(id)]?.state)&&(held+=dt)<HOLD)v.left=dt*1.5
      if(v.step(here,dt)){
-       if(v.what==='trial'){invite=null;run=createRun(trial,v.yes().map(i=>seats[i].id));return}
+       if(runs){invite=null;begins(v.what,v.yes().map(i=>seats[i].id));return}
        invite=null;only=new Set([...v.yes(),...seats.flatMap((x,i)=>x?.bot>=0&&x.state?[i]:[])])
        if(v.what==='party'){
          const who=[...only].slice(0,FULL)
@@ -186,9 +210,10 @@ export function createRoam(room,{hire,goods=()=>room.roam?.work?.goods??null,wor
    if(needs)out.needs=needs
    if(host>=0&&seats[host])out.host=seats[host].id
    if(invite)out.invite={what:invite.what,...invite.what==='trial'&&{event:trial},by:seats[invite.by]?.id,stage:invite.stage,left:invite.left,said:Object.entries(invite.said).map(([i,v])=>[seats[i]?.id,v])}
-   if(run)out.run={event:run.event,stage:run.stage,left:run.left,rows:run.rows}
+   if(run)out.run={event:run.event,stage:run.stage,left:run.left,rows:run.rows,gates:run.gates}
+   if(dare)out.dare=dare
    if(game)out.game={kind:game.kind,stage:game.stage,left:game.left,middle:row(game.middle),spots:game.spots.map(row),gone:game.gone,alone:game.alone,wants:game.wants,want:game.want,holder:seats[game.holder]?.id??0,by:seats[game.by]?.id??0,from:seats[game.from]?.id??0,
-     rows:game.in.flatMap((on,i)=>on&&seats[i]?[[seats[i].id,game.points[i],game.purse[i]]]:[])}
+     rows:game.in.flatMap((on,i)=>on&&seats[i]?[[seats[i].id,game.points[i],game.purse[i],...game.kind==='raid'?[game.gone>>i&1]:[]]]:[])}
    if(party)out.party={at:party.at+1,games:party.games,in:ids(party.in),joining:ids(party.joining),sum:ids(party.in).map(id=>{const i=seatOf(id);return [id,party.sum[i],party.gain[i]]}),
      pick:party.pick,votes:party.votes.map(ids),chosen:party.chosen,left:cheer||party.voteLeft,...cheer&&{podium:ids(party.order()),stand:stand&&[...row(stand.at),stand.yaw]}}
    return out
@@ -201,7 +226,7 @@ export function createRoam(room,{hire,goods=()=>room.roam?.work?.goods??null,wor
    last=flat;sent=Date.now();if(news.length)v.news=news
    return JSON.stringify({roam:v,revision:room.revision},(k,n)=>k==='left'?round(n*100)/100:n)
  }
- function reset(){run=invite=game=party=needs=pending=null;cheer=0;only.clear();dismiss();seats.fill(null);last=''}
+ function reset(){run=dare=invite=game=party=needs=pending=null;cheer=0;only.clear();dismiss();seats.fill(null);last=''}
  return {message,tick,text,reset,get busy(){return busy()},get work(){return work},get orders(){return game?.kind==='order'},get cars(){return bots().filter(x=>x.state)},hello(){return JSON.stringify({roam:view(),...work&&{work:work.state(true)},revision:room.revision})},
   // The state of the jobs, when something moved.
   progress(){const w=work?.state();return w?JSON.stringify({work:w,revision:room.revision}):null},

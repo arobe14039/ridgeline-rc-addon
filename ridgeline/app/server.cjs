@@ -9,7 +9,7 @@ const files=[
  'wings.js','rings.js','airplane.js','biplane.js','paperplane.js','airfield.js','render.js','quality.js','device.js','memory.js','cull.js','crowd.js','bundle.js','glide.js','sway.js','lighting.js','surface.js',
  'network.js','talk.js','photo.js','dusk.js','headlights.js','blocked.js','moments.js','strikes.js','clock.js','wire.js','flight.js','hoist.js','lab.js','bay.js','physicslab.js','physicslabdata.js','physicslabscape.js','physicslabfloor.js','bayscape.js','camera.js','metrics.js','benchmark.js','showcase-cragjack.jpg','showcase-apex.jpg','showcase-skitter.jpg','split.js','height.js','covers.js','helicopter.js','shared.js','spawn.js','props.js','debris.js','loosesolids.js','rescue.js','trials.js','ghost.js','times.js','driver.js','touch.js','menu.js','units.js','challenge.js','pins.js','stages.js','trialkit.js','rocktrials.js','kitchentrials.js','playtrials.js','labtrials.js','yardtrials.js','stagekit.js','boulders.js','homemade.js','applause.js','stagescape.js','gates.js','checkpoints.js','rally.js','rallyscape.js','race.js','airrace.js','racing.js','raceparts.js','racekit.js','builder.js','arrival.js','items.js','kart.js','racefx.js','kickup.js','music.js','effects.js','itemmodels.js','raceitems.js','podium.js','skyitems.js','hazards.js', 'basin.js', 'basinsolids.js', 'basinkit.js', 'basinscape.js',
  'pad.js',
- 'roamrules.js','roamwords.js','roamgames.js','roamhud.js','roammodels.js','roamrivals.js','roamwork.js','roamjobs.js','roamsolid.js','roamtow.js','roamlooks.js','roamrun.js','roamspecials.js','roam-models.bin','roam-kitchen.bin',
+ 'roamrules.js','roamwords.js','roamgames.js','roamhud.js','roammodels.js','roamrivals.js','roamwork.js','roamjobs.js','roamsolid.js','roamtow.js','roamlooks.js','roamrun.js','roamdare.js','roamdarerules.js','roamtask.js','roamhop.js','roamhoprules.js','roamspecials.js','roam-models.bin','roam-kitchen.bin',
  'jolt.js','vendor/jolt-1.1.2.js','vendor/JOLT-LICENSE.txt',
  'kitchen.js','megaramp.js','megarampscape.js','megarampsolids.js','rampcourse.js','ramplayout.js','rampmodels.js','ramptrial.js','roomtrials.js','roomparts.js','moverparts.js','movers.js','moverdata.js','moverpack.js','kitchen-room-movers.bin','racetrack.js','racecourses.js','raceislands.js','gardenprix.js','allotment.js','allotmentscape.js','beanstalk.js','gardensolids.js','crops.js','glasshouse.js','henhouse.js','gardenlife.js','gardenscape.js','gardenprops.js','gardenpests.js','treehouse.js','gardenpool.js','gardentable.js','gardenband.js','gardenpots.js','gardenpatch.js','gardencompost.js','canyonprix.js','canyonscape.js','canyonprops.js','canyonfloor.js','canyonmarvels.js','playprix.js','playscape.js','playprops.js','playshow.js','playyard.js','playnap.js','playfloor.js','playtune.js','trackkit.js','grandprix.js','grandprixscape.js','grandprixprops.js','offroad.js','offroadscape.js','tops.js','workshop.js','tabletop.js','playroom.js','yard.js','backyard.js','garden.js','insects.js','washday.js','cableway.js','pumpkins.js','evening.js','desert.js','wild.js','lying.js','deserttops.js','finds.js','scans.js','scans.bin','scans-desert.bin','scans-kitchen.bin','pantry.js','larder.js','toybox.js','toychest.js','toycastle.js','toydinos.js','loft.js','standing.js','toysolids.js','yardsolids.js','desertsolids.js','desertkit.js','gardenkit.js','clutter.js','airshow.js','bakes.js','life.js','scans-larder.bin','scans-hob.bin','scans-pantry.bin','scan-pantry-color.webp','scan-pantry-relief.webp','scan-pantry-gloss.webp','stunts.js','bedroom.js','toys.js','kitchen.jpg','oak.jpg','red-rock.jpg','workshop.jpg','training.jpg','grandprix.jpg','gardenprix.jpg','canyonprix.jpg','playprix.jpg','playroom.jpg','backyard.jpg','game.js','home.js','audio.js','rumble.js','ground.js','garage.js','garagebuilds.js','tuning.js','physics.js','drivetrain.js','driveline.js','vehicle.js','crumpet.js','thistlejack.js','brackenback.js','whirligust.js','tussock.js','livery.js','nettlewasp.js','rigkit.js','tallorder.js','skitter.js','claycomet.js','cragjack.js','dustbaron.js','fernowl.js','motorbike.js','models.js','weather.js','world.js','catalog.js','account.js','saves.js','renamed.js','sync.js','tirehump.js','soccer.js','skittles.js','rockery.js','tanktrap.js','campfire.js','grandprixshow.js','grandprixgiants.js','floor.js',
  'node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js',
@@ -200,7 +200,7 @@ function answer(req,res){
  send(req,res,data,{'Content-Type':path.endsWith('.js')?'text/javascript':path.endsWith('.jpg')?'image/jpeg':path.endsWith('.webp')?'image/webp':/\.(bin|ktx2)$/.test(path)?'application/octet-stream':path.endsWith('.wasm')?'application/wasm':path.endsWith('.mp3')?'audio/mpeg':path.endsWith('.txt')?'text/plain':'font/woff2'})
 }
 const {sharedRoom,updateTruck,kitchenWorld}=require('./room.js')
-const {createRoam}=require('./roamroom.js')
+const {createRoam}=require('./roamroom.js'),{marksOf}=require('./roamhoprules.js')
 const {createRoom,listLobbies,newCode,codeOf,findRoom,seatsOf,quickPlay,setListed,OPEN}=require('./lobby.cjs')
 const {createRace}=require('./raceroom.js')
 const {createWire}=require('./wire.js')
@@ -223,10 +223,10 @@ setInterval(()=>{
 function announce(room){
  if(!room.drivers.size)return
  const host=(room.race?.host??room.drivers.values().next().value).id
- const names=Object.fromEntries([...room.drivers].map(s=>[s.id,s.name])),tops=Object.fromEntries([...room.drivers].filter(s=>s.top).map(s=>[s.id,s.top]))
+ const names=Object.fromEntries([...room.drivers].map(s=>[s.id,s.name])),tops=Object.fromEntries([...room.drivers].filter(s=>s.top).map(s=>[s.id,s.top])),hops=Object.fromEntries([...room.drivers].filter(s=>s.hop).map(s=>[s.id,s.hop]))
  let slot=0
  for(const driver of room.drivers){
-   if(driver.readyState===1)driver.send(JSON.stringify({host,code:room.code,course:room.course,revision:room.revision,slot,names,...Object.keys(tops).length&&{tops},...room.mode&&{mode:room.mode},...!room.standing&&!room.mode&&{listed:room.listed},...room.evening&&{evening:true}}))
+   if(driver.readyState===1)driver.send(JSON.stringify({host,code:room.code,course:room.course,revision:room.revision,slot,names,...Object.keys(tops).length&&{tops},...Object.keys(hops).length&&{hops},...room.mode&&{mode:room.mode},...!room.standing&&!room.mode&&{listed:room.listed},...room.evening&&{evening:true}}))
    slot++
  }
 }
@@ -385,6 +385,8 @@ hub.on('connection',(s,r)=>{
      }
      // What a driver wears on the antenna, one of roamlooks.js.
      if(packet.roam?.do==='wear'){const {top}=packet.roam;if(Number.isInteger(top)&&top>=0&&top<20&&top!==(s.top??0)){s.top=top;announce(room)}return}
+     // The longest jumps and best stops at the Victory Hop.
+     if(packet.roam?.do==='hop'){const marks=marksOf(packet.roam.marks);if(marks&&JSON.stringify(marks)!==JSON.stringify(s.hop??null)){s.hop=marks;announce(room)}return}
      if(packet.roam){room.roam?.message(s,packet.roam);return}
      // Horns and greetings go to everybody else. No text is ever passed on.
      if('say' in packet){

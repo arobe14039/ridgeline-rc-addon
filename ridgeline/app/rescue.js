@@ -372,6 +372,8 @@ export function createRescue(stages,send,nameOf){
  }
  return {course,seclude,
    // For the tow line: what lies loose on this course, as [its number, where].
+   // Whose line hangs on thing `k` of the Kitchen's jobs: 'me', 'other' or nothing.
+   holds(k){const l=links.find(l=>l[2]===-10-k);return l?l[0]===me?'me':'other':''},
    get loose(){return live?loose.map((o,i)=>[i,o.mesh.position]):[]},forget(index){sets[index]=undefined},clear,receive,menu,notify,release,update,draw,pull,shove,near,height,
    // What loose objects can be hit by: server toys and swinging magnets.
    get toys(){return alone?[]:[...live?loose.map(o=>o.solid).filter(Boolean):[],...[...hoists].map(([id,{magnet:{p}}])=>({id:'magnet'+id,shape:weight,p:p.position,q:p.quaternion}))]},

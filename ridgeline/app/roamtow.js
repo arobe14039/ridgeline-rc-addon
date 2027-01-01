@@ -49,14 +49,14 @@ export function createTow(o){
  // Where the mark may stand: beside the wheel and the buttons on a phone on its side, above them on one held upright.
  let room=[]
  function free(w,h,how){
-   room=[w*.14,w*.86,h*.3,h*.62,w];if(how!=='tap')return
+   room=[w*.14,w*.86,h*.3,h*.62,w];const card=document.getElementById('rgTask'),low=card?.getClientRects().length?card.getBoundingClientRect().bottom+34:0;room[2]=max(room[2],low);room[3]=max(room[2],room[3]);if(how!=='tap')return
    const box=id=>{const e=document.getElementById(id),r=e?.getClientRects().length?e.getBoundingClientRect():null;return r},buttons=box('recover'),wheel=box('steeringWheel')
    if(w>h){if(buttons)room[1]=min(room[1],buttons.left-54);if(wheel)room[0]=max(room[0],wheel.right+54)}
    else if(buttons)room[3]=max(room[2],min(room[3],buttons.top-62))
  }
  return {press,get aim(){return aim},
    update(dt,visible){
-     if((look-=dt)<=0){look=.12;const ready=visible&&o.may()&&!o.attached()&&slow()&&performance.now()-at>700;aim=ready?all()[0]??null:null}
+     if((look-=dt)<=0){look=.12;const ready=visible&&o.may()&&!o.attached()&&slow()&&performance.now()-at>700;aim=ready?all()[0]??null:null;room[4]=0}
      if(aim)for(const t of [aim]){
        v.set(t.x,t.y,t.z).applyMatrix4(o.cam.matrixWorldInverse)
        if(v.z>-.3||!visible){mark.hidden=true;continue}

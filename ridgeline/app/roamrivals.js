@@ -2,7 +2,7 @@
 // want and how they get there with gas and steering alone, as a player would (from ridgeline-unreal, Roam/RidgeRivalRules.h);
 // it has no imports of its own beside the rules. The second half drives them: with the same physics as everybody, in the browser
 // of the one who plays. The server passes their places on like any other driver's.
-import {SEATS,CROWN,LOAD,RESULT} from './roamrules.js'
+import {SEATS,CROWN,LOAD,RESULT,TRAIL} from './roamrules.js'
 import {STEP,collideRigs} from './physics.js'
 import {stamp} from './clock.js'
 const {sin,cos,atan2,hypot,min,max,abs,sqrt,random,floor,PI}=Math
@@ -27,6 +27,25 @@ export function ease(points,players,mine){
  if(best<0)return 1
  const ahead=(mine-best)/max(mine,best,15)
  return ahead>0?1-.22*ahead:1-.06*ahead
+}
+// Pantry Raid: along the lane toward the goal, straight there once it is near. How far along the lane a place is, and the other way round.
+export function along(p){
+ let sum=0,found=0,least=1e9
+ for(let k=1;k<TRAIL.length;k++){
+   const a=TRAIL[k-1],x=TRAIL[k].x-a.x,z=TRAIL[k].z-a.z,l=hypot(x,z),t=clamp(((p.x-a.x)*x+(p.z-a.z)*z)/(l*l),0,1),d=hypot(a.x+x*t-p.x,a.z+z*t-p.z)
+   if(d<least){least=d;found=sum+t*l}
+   sum+=l
+ }
+ return found
+}
+export function laneAt(s){
+ for(let k=1;;k++){const a=TRAIL[k-1],b=TRAIL[k],l=flat(a,b);if(s<=l||k===TRAIL.length-1){const t=clamp(s/l,0,1);return {x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t}}s-=l}
+}
+// right: metres beside the lane, so that those who come the other way do not all meet head on.
+export function route(from,to,right=0){
+ const a=along(from),b=along(to);if(flat(from,to)<11||abs(a-b)<9)return to
+ const way=b>a?1:-1,p=laneAt(a+9*way),q=laneAt(a+10*way),l=max(flat(p,q),1e-6)
+ return {x:p.x-(q.z-p.z)/l*right,z:p.z+(q.x-p.x)/l*right}
 }
 // What driver `i` wants. `g`: {kind,stage,left,middle,spots,gone,holder}; `all`: [{id,x,z,h: heading,purse,bot}], those who play.
 export function wish(g,all,i){
@@ -60,6 +79,14 @@ export function wish(g,all,i){
    // Round the bowl with the outer paddle, clear of the inner one, which comes the other way.
    const a=atan2(me.z-g.middle.z,me.x-g.middle.x)+.7
    return to({x:g.middle.x+LANE*cos(a),z:g.middle.z+LANE*sin(a)},{pace:ROUND})
+ }
+ if(g.kind==='raid'&&g.spots.length===2){
+   const home=g.spots[me.side];if(me.purse)return to(route(me,home,1.3))
+   // One of a team stays at home, in turns. Whoever is near a thief goes after it.
+   const team=all.filter(d=>d.side===me.side),guard=team.length>1&&(floor(g.left/24)+team.indexOf(me))%team.length===0,thief=nearest(d=>d.side!==me.side&&d.purse>0)
+   if(thief&&(guard||flat(thief,me)<16))return to(route(me,thief),{ram:flat(me,thief)<11})
+   if(guard){const post=laneAt(me.side?along(home)-9:9);to(route(me,post));out.go=flat(me,post)>4;return out}
+   return to(route(me,g.spots[1-me.side],1.3))
  }
  if(g.kind==='spill'){
    let best=null,least=1e9
@@ -150,9 +177,9 @@ export function createRivals(o){
    // `g` the game as wish() reads it, `drivers` everybody else who plays, `me` this browser's own vehicle. `again(id)`: where to set one down that is lost.
    update(dt,g,drivers,me,again){
      if(!crew.length)return
-     const playing=g?new Set(g.rows.map(([id])=>id)):new Set(),purse=new Map(g?.rows.map(([id,,n])=>[id,n])??[]),points=new Map(g?.rows.map(([id,n])=>[id,n])??[])
-     const mine=crew.map(r=>({id:r.id,x:r.rig.p.x,z:r.rig.p.z,h:heading(r.rig.yaw),purse:purse.get(r.id)??0,bot:true}))
-     const all=[...mine.filter(d=>playing.has(d.id)),...drivers.filter(d=>playing.has(d.id)).map(d=>({...d,h:0,purse:purse.get(d.id)??0,bot:false}))]
+     const playing=g?new Set(g.rows.map(([id])=>id)):new Set(),purse=new Map(g?.rows.map(([id,,n])=>[id,n])??[]),side=new Map(g?.rows.map(([id,,,s])=>[id,s])??[]),points=new Map(g?.rows.map(([id,n])=>[id,n])??[])
+     const mine=crew.map(r=>({id:r.id,x:r.rig.p.x,z:r.rig.p.z,h:heading(r.rig.yaw),purse:purse.get(r.id)??0,side:side.get(r.id),bot:true}))
+     const all=[...mine.filter(d=>playing.has(d.id)),...drivers.filter(d=>playing.has(d.id)).map(d=>({...d,h:0,purse:purse.get(d.id)??0,side:side.get(d.id),bot:false}))]
      const now=g?.stage??'',starts=now==='on'&&stage!=='on';stage=now
      const top=max(0,...points.values()),scan=(look+=dt)>.09;if(scan)look=0
      for(const r of crew){

@@ -13,7 +13,7 @@ await S.ready;await E.ready;S.useExperimentalFeatures=true
 const {round,max,min,sqrt,hypot}=Math,[,,FROM,COLORS,OUT=path.join(path.dirname(fileURLToPath(import.meta.url)),'../ridgeline/app/roam-models.bin')]=process.argv
 const paint=JSON.parse(fs.readFileSync(COLORS)),here=(process.env.ONLY?.split(',')??fs.readdirSync(FROM).filter(f=>f.endsWith('.glb')).map(f=>f.slice(3,-4)))
 // How far the two versions may be from the real shape, metres. Small things are seen from close by.
-const FINE={LoadFlour:.003,LoadRice:.003,RevealCake:.003,Thimble:.002,Podium:.008,Jam:.005,Scale:.008,SpiceChest:.008,SpiceLeaf:.008,RevealFrame:.012,RevealDome:.006,Napkin:.014,Doily:.004}
+const FINE={LoadFlour:.003,LoadRice:.003,RevealCake:.003,Thimble:.002,Podium:.008,Jam:.005,Scale:.008,SpiceChest:.008,SpiceLeaf:.008,RevealFrame:.012,RevealDome:.006,Napkin:.014,Doily:.004,GraterDress:.014,GraterLane:.01,GraterGate:.012,MatMint:.014,MatCherry:.014,HopTarget:.004,DareStart:.004,DareEnd:.004,GoldenCheese:.004,Biscuit:.003}
 const clip=(v,m)=>max(0,min(m,round(v))),parts=[],list=[];let at=0
 const put=b=>{const o=[at,b.length];parts.push(Buffer.from(b));at+=b.length;while(at%4){parts.push(Buffer.alloc(1));at++}return o}
 for(const whole of here.flatMap(n=>[n,n+'~']))one(whole)

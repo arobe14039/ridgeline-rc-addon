@@ -8,15 +8,20 @@
 // In a Jam. Whoever is jammed jams the others by a bump, five points each; a clean second near the middle is one.
 // Scrambled! Out of the mixing bowl is out, a point for each one who was out before.
 // Hide and Seek. 20 s to hide, 70 s to seek, then a second time with the first one found.
+// Pantry Raid. Two teams in the walk-in pantry, each with a mat full of biscuits. Take one from the others' mat, bring it home.
+// A bump by the other team sends it back.
 // Order Up! Everybody together: put on the kitchen scale what its red hand asks for.
 const {min,max,abs,hypot,sqrt,floor,round}=Math
 export const SEATS=16,FULL=8
-export const KINDS=['butter','spill','top','jam','order','bowl','hide']
+export const KINDS=['butter','spill','top','jam','order','bowl','hide','raid']
 export const COUNT_IN=6,RESULT=7,HEAVY=.88
-export const TIME={butter:90,spill:100,top:75,jam:90,order:60,bowl:90,hide:20,alone:30,aloneFull:40}
+export const TIME={butter:90,spill:100,top:75,jam:90,order:60,bowl:90,hide:20,alone:30,aloneFull:40,raid:120}
 export const MOST=24,FEWEST=12,LOAD=6,DROPS=3,REACH=2.6,DISH=4.2,CROWN=2.8,PEN=45,CATCH=5,RIM=9,SIGHT=12,YARD=60,FIND=15,UNSEEN=10,HUNT=70
-const SAFE=2,PATIENCE=6,UNDER=.5,FREE=.4,LEAN=6,SETTLE=2.5,STIR=25,PAUSE=3,GLANCE=.5,DAZED=8
-export const needsTwo=kind=>['top','jam','bowl','hide'].includes(kind)
+const DESERTED=3,SAFE=2,PATIENCE=6,UNDER=.5,FREE=.4,LEAN=6,SETTLE=2.5,STIR=25,PAUSE=3,GLANCE=.5,DAZED=8
+// Pantry Raid's two mats, Mint's and Cherry's, and the way between them that the computer's drivers take: along the north side, past the wall of tins.
+const on=l=>l.map(([x,z])=>({x,y:-28,z}))
+export const MATS=on([[270,-127],[336,-154]]),TRAIL=on([[270,-127],[276.5,-145],[283,-157],[300,-159],[322,-159],[330,-154.5],[336,-154]]),TEAMS=['Mint','Cherry']
+export const needsTwo=kind=>['top','jam','bowl','hide','raid'].includes(kind)
 const flat=(a,b)=>hypot(a.x-b.x,a.z-b.z)
 const far=(a,b)=>hypot(a.x-b.x,a.y-b.y,a.z-b.z)
 const same=(a,b,within)=>flat(a,b)<within&&abs(a.y-b.y)<2.5
@@ -50,6 +55,7 @@ export function nextOrder(want,on,nth,dice){
 // Everything others may see is in `view()`. `news`: what happened in a step, for sound and words.
 export function createGame(kind,drivers,{middle,spots=[],dice=0}){
  const who=drivers.flatMap((d,i)=>d?[i]:[])
+ if(kind==='raid'){const [a,b]=MATS;spots=MATS;middle={x:(a.x+b.x)/2,y:a.y,z:(a.z+b.z)/2}}
  if(!KINDS.includes(kind)||!who.length||kind==='spill'&&spots.length<FEWEST||needsTwo(kind)&&who.length<2)return null
  const g={kind,stage:'ready',left:COUNT_IN,middle,spots:spots.slice(0,MOST),alone:who.length===1,holder:-1,points:zeros(),purse:zeros(),in:Array(SEATS).fill(false),gone:0,wants:false,news:[],by:-1,want:0,filled:0}
  const was=drivers.map(d=>d&&{...d}),shield=zeros(),stood=zeros(),blind=zeros(),seen=zeros(),of=Array(MOST).fill(-1),pairs=new Map()
@@ -60,8 +66,20 @@ export function createGame(kind,drivers,{middle,spots=[],dice=0}){
  if(kind==='bowl')g.gone=1
  if(kind==='hide'){seeker=any;g.purse[any]=1}
  if(kind==='jam')g.purse[any]=1
+ // Pantry Raid. gone: a bit for each player of the second team. jar: the biscuits on each mat.
+ const jar=[0,0];let empty=0
+ const side=i=>g.gone>>i&1,many=()=>{const n=[0,0];seats(i=>n[side(i)]++);return n},tell=()=>{for(let i=0;i<SEATS;i++)g.points[i]=g.in[i]?jar[side(i)]:0}
+ // What this one carries is back on the mat it came from.
+ const give=i=>{jar[1-side(i)]+=g.purse[i];g.purse[i]=0}
+ // A newcomer goes to the team that needs them more.
+ const enlist=i=>{const n=many();n[side(i)]--;if(n[0]!==n[1])g.gone=n[1]<n[0]?g.gone|1<<i:g.gone&~(1<<i);g.purse[i]=0}
+ if(kind==='raid'){
+   // Teams by lot, as even as can be.
+   const l=[...who];for(let k=l.length;k>1;k--){dice=Math.imul(dice,1664525)+1013904223>>>0;const n=(dice>>>8)%k;[l[k-1],l[n]]=[l[n],l[k-1]]}
+   l.forEach((i,k)=>{g.gone|=(k%2)<<i});jar.fill(4+floor((l.length+1)/2));tell()
+ }
  const say=(what,by=g.by)=>{g.news.push(what);g.by=by}
- const end=()=>{g.stage='over';g.left=RESULT;g.holder=-1;g.wants=false;g.news.push('ends')}
+ const end=()=>{if(kind==='raid'){for(let i=0;i<SEATS;i++)give(i);tell()}g.stage='over';g.left=RESULT;g.holder=-1;g.wants=false;g.news.push('ends')}
  const pair=(a,b)=>{const k=min(a,b)*SEATS+max(a,b);if(!pairs.has(k))pairs.set(k,{on:false,apart:0,lean:0});return pairs.get(k)}
  const seats=f=>{for(let i=0;i<SEATS;i++)if(g.in[i])f(i)}
  const nearest=to=>{let found=-1,least=1e9;seats(i=>{if(i!==to&&drivers[i]&&was[to]){const d=far(drivers[i],was[to]);if(d<least){least=d;found=i}}});return found}
@@ -143,6 +161,21 @@ export function createGame(kind,drivers,{middle,spots=[],dice=0}){
    if(caught<0||!g.in[caught])for(let k=1;k<SEATS;k++){const i=(seeker+k)%SEATS;if(g.in[i]){caught=i;break}}
    seeker=caught;caught=-1;g.purse.fill(0);g.purse[seeker]=1;g.gone++;g.left=TIME.hide;g.news.push('banked')
   },
+  // purse: biscuits on board. points: what lies on one's own team's mat.
+  raid(dt){
+   const n=many()
+   // Everybody of one team has left: after a while one of the others changes sides, rather one with nothing on board.
+   empty=n[0]&&n[1]?0:empty+dt
+   if(empty>DESERTED){let goes=-1;seats(i=>{if(goes<0||g.purse[i]<g.purse[goes])goes=i});give(goes);g.gone^=1<<goes;empty=0;g.news.push('slipped')}
+   seats(a=>seats(b=>{if(g.purse[b]&&shield[b]<=0&&side(a)!==side(b)&&(touch(drivers[a],drivers[b])||touch(drivers[b],drivers[a]))){give(b);say('spilt',a)}}))
+   seats(i=>{
+     const own=side(i)
+     if(!g.purse[i]&&jar[1-own]&&same(drivers[i],g.spots[1-own],DISH)){g.purse[i]=min(n[own]<n[1-own]?2:1,jar[1-own]);jar[1-own]-=g.purse[i];shield[i]=SAFE;say('taken',i)}
+     else if(g.purse[i]&&same(drivers[i],g.spots[own],DISH)){jar[own]+=g.purse[i];g.purse[i]=0;say('banked',i)}
+   })
+   tell()
+   if(g.purse.every(c=>!c)&&(!jar[0]||!jar[1]))end()
+  },
   order(dt,{plate=0,on=0}){
    if(!g.want){g.want=nextOrder(0,on,0,dice);lies=0}
    else{
@@ -181,13 +214,14 @@ export function createGame(kind,drivers,{middle,spots=[],dice=0}){
    for(let i=0;i<SEATS;i++){
      shield[i]=max(0,shield[i]-dt)
      const d=all[i],gone=g.in[i]&&(!d||was[i]&&far(d,was[i])>5+60*dt)
-     if(!g.in[i]&&d&&!g.alone){g.in[i]=true;if((kind==='bowl'||kind==='hide')&&g.stage==='on')g.purse[i]=1}
+     if(!g.in[i]&&d&&!g.alone){g.in[i]=true;if((kind==='bowl'||kind==='hide')&&g.stage==='on')g.purse[i]=1;if(kind==='raid')enlist(i)}
      blind[i]=gone&&kind==='hide'?DAZED:max(0,blind[i]-dt)
      // Who was set down elsewhere, or went off, loses what they had.
      if(gone&&g.stage==='on'){
        if(kind==='spill')drop(i,g.purse[i])
        else if(kind==='butter'&&g.holder===i&&!g.alone)pass(nearest(i),'slipped')
        else if(kind==='jam')stood[i]=-5
+       else if(kind==='raid')give(i)
      }
      if(!d)g.in[i]=false
      else was[i]={...d}
