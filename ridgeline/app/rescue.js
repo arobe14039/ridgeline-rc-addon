@@ -46,6 +46,7 @@ export function createRescue(stages,send,nameOf){
  // belong for this driver, whatever others do to them.
  let live=false,heard=false,alone=false,links=[],requests=[],me,own,last=0,rate=0,held=0,expiry=0
  let nearby=[],bridge=[0,0],bend=0,lean=0
+ let catching=false
  const sets=[]
  const prepare=s=>s?s.items.map((shape,i)=>{
    const mesh=s.loose[i]
@@ -181,9 +182,9 @@ export function createRescue(stages,send,nameOf){
      const pad=document.body.classList.contains('controller'),magnet=own?.[2]===-2
      $('cableStatus').textContent=own?[magnet?'MAGNET':own[1]?'TOW':'WINCH',lengthText(own[3]),!magnet&&Math.round(own[10])+' N',pad?'RB to detach':!['touch','guest'].some(c=>document.body.classList.contains(c))&&'T to detach'].filter(Boolean).join('  ·  '):''
    }
-   if(own?.[2]===-2&&own[0]===me){
+   if(now>expiry&&own?.[2]===-2&&own[0]===me){
      const h=sim.p.y-sim.height(sim.p.x,sim.p.z)
-     $('cableStatus').textContent=(own[1]?'LIFTING '+nameOf(own[1]).toUpperCase():own[14]?'ARMED':'STANDBY')+' · '+lengthText(own[3])+' line · '+lengthText(max(0,h))+' up'
+     $('cableStatus').textContent=(own[1]?'LIFTING '+nameOf(own[1]).toUpperCase():catching?'LIFTING':own[14]?'ARMED':'STANDBY')+' · '+lengthText(own[3])+' line · '+lengthText(max(0,h))+' up'
    }
  }
  function drop(pilot){
@@ -379,6 +380,9 @@ export function createRescue(stages,send,nameOf){
    // What loose objects can be hit by: server toys and swinging magnets.
    get toys(){return alone?[]:[...live?loose.map(o=>o.solid).filter(Boolean):[],...[...hoists].map(([id,{magnet:{p}}])=>({id:'magnet'+id,shape:weight,p:p.position,q:p.quaternion}))]},
    get hoists(){return hoists},
+   // The face of the driver's own magnet while it is on and carries no vehicle, for debris.js; `has` is told what hangs on it.
+   get face(){const h=own?.[2]===-2&&own[0]===me&&own[14]&&!own[1]&&hoists.get(me);return h?{p:new V(0,-REACH,0).applyQuaternion(h.magnet.p.quaternion).add(h.magnet.p.position)}:null},
+   has(thing){catching=thing},
    magnet(){send({action:'magnet'})},reset(){send({action:'reset'})},
    get loaded(){return own?.[2]===-2&&!!own[1]},
    get length(){return own?.[3]||2.5},

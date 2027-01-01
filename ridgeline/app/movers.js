@@ -35,7 +35,10 @@ export const lying=lyingPlaces.map(([k,x,y,z,quat,,reach])=>{const s=slot('loose
 const NEAR=42,SIGHT=90,EARSHOT=80,ASLEEP=175
 // The three mice of the den cheer as the people do.
 const mice=den.find(e=>e.move==='cheer'),dwellers=[...places.camp?tunnelFolk:[],...places.den?mice.at.map(q=>[mice.n,...q]):[],...places.larder?larderFolk:[]]
-const crowd=[...folk,...rampFolk,...dwellers].map(([n,x,y,z,turn,size,phase])=>({s:slot(n,{far:170}),n,x,y,z,turn,size,phase:phase*TAU,own:phase,joy:0,look:0,armed:!!joints[n]?.[1],still:n==='angler'}))
+// On the planks beside The Grater Escape (roamgrater.js): who, side and way in metres from its first gate. The lane runs toward +x.
+const graterFolk=[[0,5.35,3],[1,5.35,6.3],[2,5.35,9.1],[3,-5.35,2.9],[4,-5.35,5.6],[5,-5.35,9],[6,5.35,14.8],[7,5.35,18.1],[4,5.35,20.8],[1,-5.35,15.2],[0,-5.35,18],[2,-5.35,21.2],[3,5.35,26.6],[5,5.35,29.6],[7,-5.35,26.4],[6,-5.35,29.5]]
+ .map(([who,side,way],i)=>['peg'+who,162.6+way,-26.75,-62.5-side,side>0?-.35:PI+.35,.82*(1+.04*(i%3)),i*.37%1])
+const crowd=[...folk,...rampFolk,...graterFolk,...dwellers].map(([n,x,y,z,turn,size,phase])=>({s:slot(n,{far:170}),n,x,y,z,turn,size,phase:phase*TAU,own:phase,joy:0,look:0,armed:!!joints[n]?.[1],still:n==='angler'}))
 for(const o of crowd){place(o.s.m,o.x,o.y,o.z,o.turn,0,0,o.size);o.s.pose[3]=o.n==='egg0'?1:/^fan/.test(o.n)?2:0}
 // Whoever hears a horn cheers.
 const hears=(x,y,z)=>horns.some(h=>hypot(h[0]-x,h[1]-y,h[2]-z)<EARSHOT)
