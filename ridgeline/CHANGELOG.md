@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.295.0
+
+**Golden nuts and finds of the Unreal version**
+
+- The Kitchen hides 31 golden nuts now instead of 10: on the stove, in the bakery, on The High Line, at the fridge and in other hard places. The ones you have stay found.
+- Whoever is close by when a friend takes a nut gets it too. Everybody else reads who found one, or who finished a Kitchen job for the first time.
+- The news of a find names every paint and antenna topper it opens.
+- The paints you earn shine as they do in the Unreal version.
+- Hints at the Kitchen jobs no longer repeat what the card at the top already says.
+
 ## 1.294.0
 
 **The tow line of the Unreal version**

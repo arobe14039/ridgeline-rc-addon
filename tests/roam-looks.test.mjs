@@ -21,7 +21,7 @@ test('Metal shines, and the next paint is as before',()=>{
  const p={metalness:.24,roughness:.3,userData:{}};glint(p,{paint:EARNED+6,finish:0});assert.ok(p.metalness>.6);glint(p,{paint:1,finish:0});assert.equal(p.metalness,.24)
 })
 test('News of prizes come once',()=>{
- assert.equal(news(0,0),null);assert.equal(news(0,1),'New: Cherry topper. In the menu under Vehicle');assert.match(news(0,5),/and 3 more/);assert.equal(news(open(5).length,5),null);assert.equal(next(32),undefined)
+ assert.equal(news(0,0),null);assert.equal(news(0,1),'New: Cherry for the antenna. In the menu under Vehicle');assert.equal(news(1,3),'New: Butter paint. In the menu under Vehicle'.replace('Butter paint',open(3).slice(1).map(p=>p.name).join(' and ')));assert.match(news(0,5),/Butter paint and Mint paint and .* and 1 more/);assert.equal(news(open(5).length,5),null);assert.equal(next(32),undefined)
 })
 test('Toppers turn through what is open',()=>{
  let nuts=5;const sent=[],l=createLooks({nuts:()=>nuts,kept:{done:[]},keep(){},say(){},model:()=>null,tops:()=>({}),me:()=>1,send:p=>sent.push(p)})

@@ -2,18 +2,18 @@
 // first time, a whole party, or a card of Specials. Numbers from ridgeline-unreal, Roam/RidgeLooks.cpp. No renderer imports up here.
 import {earned} from './tuning.js'
 export const toppers=[['None','',0],['Cherry','TopCherry',1],['Cheese','TopCheese',5],['Doughnut','TopDoughnut',8],['Star Cookie','TopStar',12],["Chef's Hat",'TopHat',20],['Crown','TopCrown',30]]
-export const prizes=[...earned.map(([name,,at])=>({name:name+' paint',at})),...toppers.slice(1).map(([name,,at])=>({name:name+' topper',at}))].sort((a,b)=>a.at-b.at)
+export const prizes=[...earned.map(([name,,at])=>({name:name+' paint',at})),...toppers.slice(1).map(([name,,at])=>({name:name+' for the antenna',at}))].sort((a,b)=>a.at-b.at)
 export const open=finds=>prizes.filter(p=>p.at<=finds)
 export const next=finds=>prizes.find(p=>p.at>finds)
 // What to say when there is more to have than was last told of.
 export function news(told,finds){
  const now=open(finds);if(now.length<=told)return null
- const last=now.at(-1),more=now.length-told-1
- return 'New: '+last.name+(more?' and '+more+' more':'')+'. In the menu under Vehicle'
+ const fresh=now.slice(told).map(p=>p.name),more=fresh.length-3 // paints before toppers, and never a long list
+ return 'New: '+fresh.sort((a,b)=>+a.endsWith('antenna')-b.endsWith('antenna')).slice(0,3).join(' and ')+(more>0?' and '+more+' more':'')+'. In the menu under Vehicle'
 }
 // `o`: nuts() how many are found, kept: what this player keeps, keep(), say(text, tone, seconds), model(name), tops(): by driver, me(), send(packet)
 export function createLooks(o){
- const {kept}=o,worn=new WeakMap();let look=0
+ const {kept}=o,worn=new WeakMap();let look=0,wait=0,said=null
  kept.top??=0;kept.told??=0
  const finds=()=>o.nuts()+kept.done.length+(kept.card?.cards??0),may=()=>toppers.flatMap(([,,at],i)=>at<=finds()?[i]:[]),mine=()=>may().includes(kept.top)?kept.top:0
  // One model on the tip of the antenna. It sways with it.
@@ -33,6 +33,7 @@ export function createLooks(o){
      look=.5;wear(car,mine())
      const tops=o.tops();for(const [id,rig] of others)wear(rig,tops[id]??0)
      if((tops[o.me()]??0)!==mine())o.send({do:'wear',top:mine()})
-     const n=finds(),t=quiet?null:news(kept.told,n);if(t){kept.told=open(n).length;o.keep();o.say(t,'good',5);return true}
+     // What a find has opened, a moment after the news of the find itself.
+     const n=finds(),t=quiet?null:news(kept.told,n);if(t!==said){said=t;wait=7}if(t&&wait--<=0){kept.told=open(n).length;said=null;o.keep();o.say(t,'good',5);return true}
    }}
 }

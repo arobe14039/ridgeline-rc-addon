@@ -886,7 +886,17 @@ const talk=createTalk({point:new V(),distance:distanceText,name:uid=>nameOf(uid)
    return [sim.p.x,sim.p.y-.4,sim.p.z]
  }})
 $('talkBtn').onclick=()=>talk.toggle()
-const treasure=createTreasure({sound,pulse:rumble.pulse,notify:text=>rescue.notify(text),ground:(x,z,y)=>terrainHeight(x,z,y)})
+// What a player has found or done for the first time, for the friends in the room.
+const deed=what=>{if(socket?.readyState===1&&revision>=0&&!race)socket.send(JSON.stringify({revision,deed:what}))}
+function heardDeed([uid,what]){
+ if(race||hushed.has(uid))return
+ const nut=Number.isInteger(what),name=nameOf(uid),p=others.get(uid)?.proxy?.p
+ // Whoever was close by has found the nut too.
+ if(nut&&p&&!trials.active&&p.distanceTo(sim.p)<40&&treasure.together(what,name))return
+ const job=nut?null:jobsHere().find(j=>j.id===what)?.name
+ if((nut||job)&&!trials.active&&!panel.open&&!atlas.open&&!home.active)games.say(nut?name+' found a golden nut':name+' has done '+job,'',4)
+}
+const treasure=createTreasure({tell:deed,sound,pulse:rumble.pulse,notify:text=>rescue.notify(text),ground:(x,z,y)=>terrainHeight(x,z,y)})
 // Ghost traffic, start-line prompts and pins for the course on screen.
 let boardsReady=null
 function openCourse(){
@@ -1303,6 +1313,7 @@ function receive(msg){
  if(msg.fits){reader.learn(msg.fits);return}
  if(Array.isArray(msg))msg=reader.read(msg)
  if(msg.notice){if(msg.notice==='The twine snapped')games.say(msg.notice,'bad');else rescue.notify(msg.notice);return}
+ if(msg.deed){heardDeed(msg.deed);return}
  if(msg.quiet){hushed=new Set(msg.quiet);redrawOnline();return}
  if(msg.blocked){
    const {name,told}=msg.blocked
@@ -2328,7 +2339,7 @@ const games=createRoamGames({hop:()=>hop,task:()=>chores.task,hooks:()=>rescue.a
 Object.defineProperty(games.bridge,'others',{get:()=>others})
 // Paints and antenna toppers for what is found, and the card of three goals.
 const mind={kept:games.kept,keep:games.keep,say:games.say,sound:(name,power)=>sound.item?.(name,power,0)}
-const specials=createSpecials({...mind,cheer:games.cheer,units:{distance:distanceText,speed:v=>speedText(v)+' '+speedUnit()}})
+const specials=createSpecials({...mind,units:{distance:distanceText,speed:v=>speedText(v)+' '+speedUnit()}})
 const looks=createLooks({...mind,nuts:()=>treasure.all,model:roamModel,tops:()=>tops,me:()=>id,send:packet=>{if(socket?.readyState===1&&revision>=0)socket.send(JSON.stringify({revision,roam:packet}))}})
 const own={p:null,v:null}
 function strive(dt,roams){
@@ -2340,7 +2351,7 @@ const chores=createJobs({holds:k=>rescue.holds(k),attached:()=>rescue.attached,r
  // Whoever the card may guide: not in a game, on a dare, in the air, or beside the start of a trial that asks.
  guides:()=>!games.on&&!games.daring&&!games.setting&&!trials.active&&!winged()&&selection!==HELI&&!document.body.classList.contains('challenged'),
  about:([x,y,z],far)=>1+[...others.values()].filter(o=>o.proxy&&Math.hypot(o.proxy.p.x-x,o.proxy.p.y-y,o.proxy.p.z-z)<far).length,
- cam,scene:()=>scene,course:()=>course,me:()=>id,sim:()=>sim,done:games.done,finish:games.finish,want:()=>games.want,
+ cam,scene:()=>scene,course:()=>course,me:()=>id,sim:()=>sim,done:games.done,finish:games.finish,tell:deed,want:()=>games.want,
  say:games.say,sound:(name,power)=>sound.item?.(name,power,0),shove:(rig,list)=>rescue.shove(rig,STEP,list,true),height:(x,z,y)=>terrainHeight(x,z,y),
  // Whoever plays a game or flies is not told about the jobs.
  idle:()=>!games.playing&&!trials.active&&!winged(),cheer(){games.cheer();rumble.pulse?.(.4,.5,.2)}})

@@ -383,7 +383,9 @@ hub.on('connection',(s,r)=>{
        moveRoom(room,packet.course)
        return
      }
-     // What a driver wears on the antenna, one of roamlooks.js.
+     // A golden nut by its number or a Kitchen job, done for the first time: the others read it.
+     if(packet.deed!==undefined){const w=packet.deed;if(room.race||!(Number.isInteger(w)&&w>=0&&w<100||typeof w==='string'&&/^[a-z]{2,12}$/.test(w))||!s.may(performance.now()))return;for(const other of room.drivers)if(other!==s&&other.readyState===1&&!other.blocks.has(s.print))other.send(JSON.stringify({deed:[s.id,w]}));return}
+    // What a driver wears on the antenna, one of roamlooks.js.
      if(packet.roam?.do==='wear'){const {top}=packet.roam;if(Number.isInteger(top)&&top>=0&&top<20&&top!==(s.top??0)){s.top=top;announce(room)}return}
      // The longest jumps and best stops at the Victory Hop.
      if(packet.roam?.do==='hop'){const marks=marksOf(packet.roam.marks);if(marks&&JSON.stringify(marks)!==JSON.stringify(s.hop??null)){s.hop=marks;announce(room)}return}

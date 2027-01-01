@@ -150,7 +150,7 @@ export function createRoamGames(o){
  function back(){if(!daring())return;dares.line(mine_.turn);mine_.trail=createTrail(o.sim().p)}
  function giveUp(){if(!daring())return;give(-1);say('You gave up')}
  function drive(dt){
-   if(offered&&performance.now()-offered.at>1500){const {event}=offered;offered=null;if(!now.invite&&!now.run&&!o.trial())o.startTrial(event)}
+   if(offered&&performance.now()-offered.at>1500){const {event}=offered;offered=null;if(!now.invite&&(!now.run||now.run.stage==='result')&&!o.trial())o.startTrial(event)}
    dares.step(dt)
    const r=now.run,t=mine_;if(!t||!r)return
    if(!t.down){
