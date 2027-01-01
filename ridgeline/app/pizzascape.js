@@ -1,11 +1,17 @@
 // Draws the dinner table of pizzeria.js: painted boards under a checked cloth, a
 // blackboard road with chalk on it, the pizza, the cheese, the grater and all
 // that stands around them. The shapes of the small things are in trattoria.js.
-import * as T from './node_modules/three/build/three.module.js'
+import {lighter as T} from './lighter.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries,mergeVertices,toCreasedNormals} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {grain,planks} from './surface.js'
+import {wedge} from './cheesewedge.js'
+import {isLean} from './pictures.js'
+import {dress} from './cheesecolor.js'
+import {foodMaterials,CHEESE} from './foodkit.js'
+import {wheel} from './cheeseblocks.js'
 import {bench,dish,ink,slim} from './trattoria.js'
+import {laid} from './trattoriawear.js'
 import {cloth,table,tourPath,tourLength,beside,roadHeight,tableHeight,cheese,rollers,piles,grater,pizza,toppings,standing,chairs,gantry,ROAD} from './pizzeria.js'
 const {PI,sin,cos,abs,min,max,hypot,floor,round,sqrt,atan2}=Math,V=T.Vector3
 const CLOTH={...cloth,tile:8},LIFT=.016,FLOOR=-28
@@ -15,7 +21,7 @@ const candle=standing.find(o=>o[0]==='candle')
 
 // One material for everything built in trattoria.js. `gloss` is in its corners.
 export function glazed(mat,lamplit){
- const m=lamplit(grain(mat(0xffffff,{vertexColors:true,roughness:.5}),{scale:3.2,tone:.09,bump:.01,gloss:.14})),before=m.onBeforeCompile,key=m.customProgramCacheKey()
+ const m=lamplit(grain(mat(0xffffff,{vertexColors:true,roughness:.5}),{scale:3.2,tone:.09,bump:.01,gloss:.14}));const before=m.onBeforeCompile,key=m.customProgramCacheKey()
  m.onBeforeCompile=(s,gl)=>{
    before.call(m,s,gl)
    s.vertexShader='varying float glossy;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nglossy=color.a;')
@@ -62,7 +68,7 @@ export function setTable({scene,mat,paint,rand,add,shade,lamplit,clay}){
    for(const s of [-1,1])b.box(c,mx,-3.4,mz+s*(D/2-4),W-10,3.8,1.6,.3,{gloss:.4});b.box(c,table.x1-4,-3.4,mz,1.6,3.8,D-10,.3,{gloss:.4})
    for(const x of [table.x0+6,table.x1-5])for(const z of [table.z0+5,table.z1-5])b.turned(c,[[0,FLOOR],[1.5,FLOOR],[1.9,FLOOR+1.2],[1.3,FLOOR+3],[1.7,FLOOR+8],[2.4,-9],[2.0,-7.4],[2.7,-6.6],[2.7,-1.6],[0,-1.6]],x,0,z,{gloss:.4,n:28})
    for(const [x,z,turn] of chairs)b.at(x,0,z,turn,()=>b.list.push(dish('chair').clone().toNonIndexed().rotateY(turn).translate(x,0,z)))
-   add(slim(b.finish({deep:0,weld:false})),clay,0,0,0)
+   laid(b.finish({deep:0,weld:false}),{add,slim,clay,mat})
  }
 
  // ---- Cloth -----------------------------------------------------------------------------
@@ -87,7 +93,7 @@ export function setTable({scene,mat,paint,rand,add,shade,lamplit,clay}){
    const a=[0,1,2].map(k=>index[k]),up=(p.getZ(a[1])-p.getZ(a[0]))*(p.getX(a[2])-p.getX(a[0]))-(p.getX(a[1])-p.getX(a[0]))*(p.getZ(a[2])-p.getZ(a[0]));if(up<0)for(let i=0;i<index.length;i+=3){const t=index[i];index[i]=index[i+1];index[i+1]=t}
    add(g,cloth,0,0,0)
    // The rest hangs over the south and east edges, round the corner in one piece.
-   const south=table.x1-CLOTH.x0,east=table.z1-CLOTH.z0,total=south+4+east,pos=[],tex=[],tri=[],M=round(total/.55),K=9,deep=12.5
+   const south=table.x1-CLOTH.x0,east=table.z1-CLOTH.z0,total=south+4+east,pos=[],tex=[],tri=[],M=round(total/(isLean()?.5:.35)),K=isLean()?10:14,deep=12.5
    for(let i=0;i<=M;i++){
      const u=i/M*total,turn=u<south?0:u<south+4?(u-south)/4*PI/2:PI/2,x=u<south?CLOTH.x0+u:table.x1,z=u<south+4?table.z1:table.z1-(u-south-4),nx=sin(turn),nz=cos(turn),fold=sin(u*.62+1.4*sin(u*.11))+.35*sin(u*1.7+.6)
      for(let k=0;k<=K;k++){const t=k/K,out=.1+.5*sin(min(1,t*5)*PI/2)+t*(.9+.8*fold)+(turn&&turn<PI/2?1.6*t:0),y=k?-.35-(t-.02)*(deep+.5*sin(u*.3)):LIFT;pos.push(x+nx*(k?out:0),y,z+nz*(k?out:0));tex.push((x+nx*t*deep)/CLOTH.tile,(z+nz*t*deep)/CLOTH.tile)}
@@ -97,7 +103,7 @@ export function setTable({scene,mat,paint,rand,add,shade,lamplit,clay}){
  }
 
  // ---- Road: a menu blackboard ------------------------------------------------------------
- const reel=round(tourLength/23),slate=paint(512,1024,(c,w,h)=>{
+ const reel=round(tourLength/23),slate=paint(512,1024,...[(c,w,h)=>{
    const U=o=>(o/ROAD.skirt+1)/2*w,px=w/2/ROAD.skirt
    c.fillStyle='#a8743f';c.fillRect(0,0,w,h);for(let i=0;i<500;i++){c.fillStyle=rand()<.5?'#7c4f2530':'#e0ac6a30';c.fillRect(rand()*w,rand()*h,2,20+rand()*60)}
    const inner=ROAD.half-.72,r0=U(-ROAD.half),r1=U(ROAD.half)
@@ -119,12 +125,12 @@ export function setTable({scene,mat,paint,rand,add,shade,lamplit,clay}){
    chalk('#a9d39a',4,()=>{const x=U(3.5),y=h*.73;c.moveTo(x,y);c.quadraticCurveTo(x+30,y+14,x+8,y+56);c.quadraticCurveTo(x-20,y+24,x,y);c.lineTo(x+7,y+66)})
    chalk('#f0a58a',4,()=>{const x=U(3.7),y=h*.32;for(let k=0;k<=5;k++){const a=k*4*PI/5-PI/2;c[k?'lineTo':'moveTo'](x+22*cos(a),y+22*sin(a))}})
    c.restore()
- })
+ },4])
  const board=lamplit(grain(mat(0xffffff,{map:slate,roughness:.74}),{scale:2.6,tone:.09,bump:.008,gloss:.18,vary:true}))
  {
-   const across=[-7.8,-7.45,-7,-6.5,-6,-5.3,-4.4,-3.5,-2.6,-1.6,-.6,.6,1.6,2.6,3.5,4.4,5.3,6,6.5,7,7.45,7.8],C=across.length,pos=[],uv=[],index=[],N=tourPath.length
+   const across=[-7.8,-7.45,-7,-6.5,-6,-5.3,-4.4,-3.5,-2.6,-1.6,-.6,.6,1.6,2.6,3.5,4.4,5.3,6,6.5,7,7.45,7.8].flatMap((v,i,l)=>i?[(v+l[i-1])/2,v]:[v]),C=across.length,pos=[],uv=[],index=[],N=tourPath.length
    const rows=tourPath.map(p=>p.i);rows.push(N)
-   for(const i of rows){const p=tourPath[i%N],d=i===N?tourLength:p.distance;for(const o of across){const x=p.x-p.dz*o,z=p.z+p.dx*o;pos.push(x,roadHeight(x,z)+LIFT+.014,z);uv.push((o/ROAD.skirt+1)/2,d/tourLength*reel)}}
+   for(const i of rows){const p=tourPath[i%N],d=i===N?tourLength:p.distance;let dx=0,dz=0;for(let k=-4;k<=4;k++){const q=tourPath[(i+k+N)%N],w=5-Math.abs(k);dx+=w*q.dx;dz+=w*q.dz}{const l=Math.hypot(dx,dz);dx/=l;dz/=l}for(const o of across){const x=p.x-dz*o,z=p.z+dx*o;pos.push(x,roadHeight(x,z)+LIFT+.014,z);uv.push((o/ROAD.skirt+1)/2,d/tourLength*reel)}}
    for(let j=0;j<rows.length-1;j++)for(let i=0;i<C-1;i++){const a=j*C+i,b=a+C;index.push(a,a+1,b,b,a+1,b+1)}
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(index);g.computeVertexNormals();add(g,board,0,0,0)
  }
@@ -172,17 +178,11 @@ export function setTable({scene,mat,paint,rand,add,shade,lamplit,clay}){
    // ---- Cheese to jump off -----------------------------------------------------------------
    const {x,z,turn}=beside(cheese.at),H=cheese.half,line=cheese.line,long=line.at(-1)[0],top=v=>{const i=max(1,line.findIndex(p=>p[0]>=v)),[a,p]=line[i-1],[c,q]=line[i];return p+(q-p)*(v-a)/(c-a)}
    b.at(x,0,z,turn,()=>{
-     const s=new T.Shape();s.moveTo(-.02,0);for(const [v,h] of line)if(h>.02)s.lineTo(v,h);s.lineTo(line.at(-1)[0]+.02,0);s.closePath()
-     b.put(toCreasedNormals(new T.ExtrudeGeometry(s,{depth:2*H-.3,bevelEnabled:true,bevelSize:.1,bevelThickness:.15,bevelOffset:-.1,bevelSegments:3,curveSegments:6}).translate(0,0,-H+.15).rotateY(PI/2),.5),ink.cheese,0,.03,0,{gloss:.55,tint:(a,y,c)=>.94+.07*sin(c*.9+a*.5)})
-     // Holes: a hollow in shade with a light lower lip.
-     const hole=(px,py,pz,r,o)=>{b.put(new T.CircleGeometry(r,26),0xd9992a,px,py,pz,{...o,gloss:.4});b.put(new T.CircleGeometry(r*.8,24).translate(-r*.07,r*.12,.006),0xb5741c,px,py,pz,{...o,gloss:.3})}
-     for(let i=0;i<34;i++){
-       const side=i%2?1:-1,v=2.2+(long-4.4)*((i*.618)%1),h=top(v),r=.2+.42*((i*.37)%1),y=.3+r+(h-2*r-.55)*((i*.77)%1);if(h<2*r+.7)continue
-       hole(side*(H+.012),y,-v,r,{ry:side*PI/2})
-     }
-     for(let i=0;i<26;i++){const v=1.4+(long-2.8)*((i*.618+.2)%1),u=(((i*.77)%1)*2-1)*(H-1),r=.24+.4*((i*.37)%1),a=top(v-.05),c=top(v+.05),tilt=Math.atan((c-a)/.1);if(c<.3||cheese.lips.some(p=>abs(p-v)<r+.45))continue;hole(u,top(v)+.045,-v,r,{rx:-PI/2+tilt})}
+     const w=wedge({half:H,line,bands:[cheese.lips[0]+.65,cheese.lips[1]-.65]}),far=new T.Matrix4().makeRotationY(turn).setPosition(x,0,z),shape=s=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(s.pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(s.nor,3));g.setIndex(s.index);return g}
+     const s=w.skin(false,isLean()?.15:.105),{color,gloss,size}=dress(w,s,1,H),g=shape(s);g.setAttribute('color',new T.Float32BufferAttribute(color,3));g.setAttribute('finish',new T.Float32BufferAttribute(gloss.flatMap(k=>[CHEESE+k*.49,size]),2))
+     const m=new T.Mesh(g.applyMatrix4(far),foodMaterials().drawn);m.name='cheese wedge';m.castShadow=m.receiveShadow=true;scene.add(m)
      // Blue tape at the lip and on the landing, so it shows from afar.
-     for(const [v,w] of [[cheese.lips[0]+.35,.34],[cheese.lips[1]-.35,.34]])b.box(0x2468cc,0,top(v)+.05,-v,2*H-.6,.03,w,.01,{gloss:.3})
+     for(const [v,w] of [[cheese.lips[0]+.35,.34],[cheese.lips[1]-.35,.34]])b.box(0x2468cc,0,top(v)+.004,-v,2*H-.7,.03,w,.01,{gloss:.3})
    })
    shade(x,z-long/2,15,long+3.5,.03)
    add(slim(b.finish({ground:1.2,deep:.22,weld:false})),clay,0,0,0)
@@ -195,7 +195,7 @@ export function setTable({scene,mat,paint,rand,add,shade,lamplit,clay}){
    const peel=new T.Shape();{const h=pizza.handle,a=Math.asin(h.wide/R);peel.absarc(0,0,R,PI+a,PI-a+2*PI,false);const X=-R-h.long;peel.lineTo(X+1.6,h.wide);peel.quadraticCurveTo(X,h.wide,X,.0);peel.quadraticCurveTo(X,-h.wide,X+1.6,-h.wide);peel.closePath();const eye=new T.Path();eye.absarc(X+2.2,0,.62,0,2*PI,true);peel.holes.push(eye)}
    b.put(toCreasedNormals(new T.ExtrudeGeometry(peel,{depth:lift-.16,bevelEnabled:true,bevelSize:.1,bevelThickness:.08,bevelOffset:-.1,bevelSegments:3,curveSegments:90}).rotateX(PI/2).translate(0,lift-.08,0),.6),ink.oak,x,0,z,{gloss:.35,tint:wood})
    // Dough and cheese follow the height the wheels feel.
-   const face=paint(1024,1024,(c,w,h)=>{
+   const face=paint(1024,1024,...[(c,w,h)=>{
      const k=w/2/r;c.translate(w/2,h/2);c.fillStyle='#c98a42';c.fillRect(-w,-h,2*w,2*h)
      const blob=(X,Y,s,color,a=1)=>{c.globalAlpha=a;c.fillStyle=color;c.beginPath();const n=11;for(let i=0;i<=n;i++){const t=i/n*2*PI,q=s*(.8+.3*sin(t*3+X)+.14*sin(t*5+Y));c[i?'lineTo':'moveTo'](X+q*cos(t),Y+q*sin(t))}c.fill();c.globalAlpha=1}
      // Crust, darkest on top, blistered here and there.
@@ -203,8 +203,8 @@ export function setTable({scene,mat,paint,rand,add,shade,lamplit,clay}){
      for(let i=0;i<90;i++){const a=rand()*7,q=(r-.2-rand()*1.3)*k;blob(q*cos(a),q*sin(a),4+rand()*13,rand()<.6?'#a8602a':'#8a4a22',.35+rand()*.35)}
      const at=(n,far,f)=>{for(let i=0;i<n;i++){const a=rand()*7,q=sqrt(rand())*(r-far)*k;f(q*cos(a),q*sin(a))}}
      at(130,2.3,(X,Y)=>blob(X,Y,34+rand()*36,'#f6cf6b',.95));at(80,2.6,(X,Y)=>blob(X,Y,16+rand()*24,'#fbe39c',.8));at(26,2.8,(X,Y)=>blob(X,Y,14+rand()*22,'#cf4424',.85));at(60,2.4,(X,Y)=>blob(X,Y,5+rand()*12,'#dd9a3c',.6));at(240,2.2,(X,Y)=>{c.fillStyle=rand()<.5?'#4d7a2f':'#7a3a1c';c.globalAlpha=.7;c.fillRect(X,Y,3+rand()*5,2);c.globalAlpha=1})
-   })
-   const rings=[0,2,4,6,8,9.5,r-1.95,r-1.88,r-1.75,r-1.5,r-1.25,r-.95,r-.65,r-.4,r-.2,r-.08,r],from=gap[1]-2*PI,A=132,pos=[],uv=[],index=[],n=rings.length,yAt=d=>{const c=(d-r+.95)/.95;return lift+pizza.base+(abs(c)<1?.72*sqrt(1-c*c):0)}
+   },4])
+   const rings=[0,2,4,6,8,9.5,r-1.95,r-1.88,r-1.75,r-1.5,r-1.25,r-.95,r-.65,r-.4,r-.2,r-.08,r].flatMap((v,i,l)=>i>5?[(v*2+l[i-1])/3,(v+l[i-1]*2)/3,v].sort((a,b)=>a-b):[v]),from=gap[1]-2*PI,A=isLean()?132:220,pos=[],uv=[],index=[],n=rings.length,yAt=d=>{const c=(d-r+.95)/.95;return lift+pizza.base+(abs(c)<1?.72*sqrt(1-c*c):0)}
    for(let i=0;i<=A;i++){const a=from+(gap[0]-from)*i/A;for(const d of rings){pos.push(x+d*cos(a),yAt(d),z+d*sin(a));uv.push(.5+d*cos(a)/r/2,.5-d*sin(a)/r/2)}pos.push(x+(r-.05)*cos(a),lift,z+(r-.05)*sin(a));uv.push(.5+.99*cos(a)/2,.5-.99*sin(a)/2)}
    for(let i=0;i<A;i++)for(let j=0;j<n;j++){const a=i*(n+1)+j,c=a+n+1;index.push(a,c,a+1,a+1,c,c+1)}
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(index);g.computeVertexNormals()
@@ -230,27 +230,53 @@ export function setTable({scene,mat,paint,rand,add,shade,lamplit,clay}){
 
  // ---- Box grater: the tunnel -------------------------------------------------------------------
  {
-   const L=grater.long,H=grater.high,t=grater.thick,[a,c]=grater.wide,round0=1.1,steel=lamplit(grain(mat(0x9aa6ba,{metalness:.8,roughness:.3}),{scale:2.4,tone:.05,bump:.003,gloss:.2}));steel.userData.plain=new T.Color(0x9ba6b8)
+   const L=grater.long,H=grater.high,t=grater.thick,[a,c]=grater.wide,round0=1.1,steel=lamplit(grain(mat(0xa7adb6,{metalness:.86,roughness:.32}),{scale:2.4,tone:.05,bump:.003,gloss:.2}));steel.userData.plain=new T.Color(0xa9b0b8)
    const parts=[],put=(g,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{g=g.index?g.toNonIndexed():g;for(const k of Object.keys(g.attributes))if(!['position','normal'].includes(k))g.deleteAttribute(k);g.applyMatrix4(new T.Matrix4().makeRotationFromEuler(new T.Euler(rx,ry,rz,'YXZ')).setPosition(x,y,z));parts.push(g)}
    // Section: up one side, over with round shoulders, down the other; outside and inside.
    const section=(w,k)=>{const p=[],r=round0-k;for(let i=0;i<=1;i++)p.push([-w+k,i*(H-round0)]);for(let i=1;i<=6;i++){const q=i/6*PI/2;p.push([-w+k+r-r*cos(q),H-round0+r*sin(q)])}return [...p,...p.slice().reverse().map(([u,y])=>[-u,y])]}
-   const wall=(k,inside)=>{const pos=[],index=[],A=section(a,k),B=section(c,k),n=A.length,S=8;for(let s=0;s<=S;s++)for(let i=0;i<n;i++)pos.push(A[i][0]+(B[i][0]-A[i][0])*s/S,A[i][1],L/2-L*s/S);for(let s=0;s<S;s++)for(let i=0;i<n-1;i++){const p=s*n+i,q=p+n;inside?index.push(p,p+1,q,q,p+1,q+1):index.push(p,q,p+1,p+1,q,q+1)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(index);g.computeVertexNormals();put(g)}
-   wall(0,false);wall(t,true)
+   const wall=(k,inside)=>{const pos=[],index=[],A=section(a,k),B=section(c,k),n=A.length,S=8;for(let s=0;s<=S;s++)for(let i=0;i<n;i++)pos.push(A[i][0]+(B[i][0]-A[i][0])*s/S,A[i][1],L/2-L*s/S);for(let s=0;s<S;s++)for(let i=0;i<n-1;i++){const p=s*n+i,q=p+n;!inside?index.push(p,p+1,q,q,p+1,q+1):index.push(p,q,p+1,p+1,q,q+1)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(index);g.computeVertexNormals();put(g)}
    // Rolled rims at both ends.
    for(const [w,z] of [[a,L/2],[c,-L/2]]){const p=section(w-t/2,0).map(([u,y])=>new V(u,y,z)),curve=new T.CurvePath();for(let i=1;i<p.length;i++)curve.add(new T.LineCurve3(p[i-1],p[i]));for(let i=1;i<p.length;i++){const l=p[i].distanceTo(p[i-1]);if(l<.01)continue;put(new T.CylinderGeometry(.23,.23,l,12).translate(0,l/2,0).applyQuaternion(new T.Quaternion().setFromUnitVectors(new V(0,1,0),p[i].clone().sub(p[i-1]).normalize())),p[i-1].x,p[i-1].y,p[i-1].z);if(i<p.length-1)put(new T.SphereGeometry(.23,12,8),p[i].x,p[i].y,p[i].z)}}
-   // Teeth: raised eyes in rows, coarse on the roof, fine on the sides.
-   const eye=(r,h)=>new T.LatheGeometry([[r*1.35,0],[r*1.05,h*.35],[r*.72,h],[r*.6,h*.8]].map(p=>new T.Vector2(...p)),20),dark=[],hole=r=>new T.CircleGeometry(r*.66,20)
-   const roof=[],flank=[]
-   for(let j=0;j<7;j++)for(let i=0;i<9;i++)roof.push([(j-3)*1.72+(i%2?.43:-.43),(i-4)*1.85])
-   for(let j=0;j<4;j++)for(let i=0;i<13;i++)flank.push([1.5+j*1.35,(i-6)*1.3+(j%2?.33:-.33)])
-   const widthAt=z=>a+(c-a)*(L/2-z)/L
-   const hollow=mat(0x3a3442,{roughness:.8}),M=(g,x,y,z,rx,rz)=>{g.applyMatrix4(new T.Matrix4().makeRotationFromEuler(new T.Euler(rx,0,rz,'YXZ')).setPosition(x,y,z));dark.push(g.toNonIndexed())}
-   for(const [u,z] of roof){put(eye(.42,.26),u,H,z);M(hole(.42),u,H+.21,z,-PI/2,0)}
-   for(const s of [-1,1])for(const [y,z] of flank){const w=widthAt(z);put(eye(.26,.17),s*w,y,z,0,0,-s*PI/2);const g=hole(.26).rotateY(s*PI/2);g.translate(s*(w+.135),y,z);dark.push(g.toNonIndexed())}
-   // From inside, the light of the kitchen falls through every eye.
-   const beams=[],glint=(r,make)=>{for(const [k,tone] of [[1.25,[.36,.33,.37]],[.92,[1,.83,.55]]]){const g=make(new T.CircleGeometry(r*k,18),k<1?.034:.02),c=new Float32Array(g.attributes.position.count*3);for(let i=0;i<c.length;i++)c[i]=tone[i%3];g.setAttribute('color',new T.BufferAttribute(c,3));beams.push(g)}}
-   for(const [u,z] of roof)glint(.3,(g,o)=>g.rotateX(PI/2).translate(u,H-t-o,z))
-   for(const s of [-1,1])for(const [y,z] of flank)glint(.2,(g,o)=>g.rotateY(-s*PI/2).translate(s*(widthAt(z)-t-o),y,z))
+   // ---- export/grater.js: takes the place of the web game's teeth (Alex, 2026-12-30: "more textured and defined"). -----------------------------
+   // The sides are a sheet that is really punched: one looks through every hole into its hood and past the cut edge to the kitchen. Hoods open upwards,
+   // so that the light falls in, whichever way one drives. The roof stays closed, as cars drive on it: pockets below, low hoods above (8 cm; 26 trapped cars).
+   const dark=[],beams=[],hollow=mat(0x2a2630,{roughness:.8}),widthAt=z=>a+(c-a)*(L/2-z)/L,long=hypot(L,a-c),lean=Math.atan2(a-c,L)
+   const hood=(r,h,thin=.035)=>{const R=r*1.24,N=11,M=14,cut=r*.12,pos=[],index=[]
+     for(const k of [0,1])for(let i=0;i<=N;i++){const x=-R+(cut+R)*(1-cos(i/N*PI/2)),t=i/N,w=sqrt(max(0,R*R-x*x))
+       for(let j=0;j<=M;j++){const q=(j/M-.5)*PI,f=1+.22*t*t,W=max(0,w-k*thin),H1=max(0,h*sqrt(max(0,1-(x/R)**2))*f-k*thin);pos.push(x+k*thin*.8*(i<N?1:0),W*sin(q)*(1+.0*t),H1*cos(q)-(k?0:.012))}}
+     const row=M+1,half=(N+1)*row;for(let i=0;i<N;i++)for(let j=0;j<M;j++){const p=i*row+j,s=p+row;index.push(p,s,p+1,p+1,s,s+1);const u=p+half,v=s+half;index.push(u,u+1,v,v,u+1,v+1)}
+     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(index);g.computeVertexNormals()
+     // The cut edge: a thin bright strip of its own, so that it stays sharp.
+     const e=new T.BufferGeometry(),ep=[],ei=[];for(let j=0;j<=M;j++)for(const k of [0,1])ep.push(...pos.slice((k*half+N*row+j)*3,(k*half+N*row+j)*3+3));for(let j=0;j<M;j++)ei.push(j*2,j*2+1,j*2+2,j*2+2,j*2+1,j*2+3)
+     e.setAttribute('position',new T.Float32BufferAttribute(ep,3));e.setIndex(ei);e.computeVertexNormals();return mergeGeometries([g.toNonIndexed(),e.toNonIndexed()])}
+   const plane=(X,Y,Z,x,y,z)=>new T.Matrix4().makeBasis(X,Y,Z).setPosition(x,y,z),lay=(g,m)=>{put(g.applyMatrix4(m))}
+   const flank=[],top0=H-round0;for(let j=0;j<5;j++)for(let i=0;i<14;i++)flank.push([(i-6.5)*1.22+(j%2?.33:-.33),1.45+j*1.22])
+   const side=hood(.4,.32).rotateZ(PI/2)
+   for(const s of [-1,1]){
+     // Its own axes: along the sheet to the narrow end, up, outward.
+     const X=new V(-s*sin(lean),0,-cos(lean)),Y=new V(0,1,0),Z=new V(s*cos(lean),0,-sin(lean)),m=plane(X,Y,Z,s*(a+c)/2,0,0),hand=X.clone().cross(Y).dot(Z)
+     const sheet=new T.Shape([[-long/2,0],[long/2,0],[long/2,top0],[-long/2,top0]].map(p=>new T.Vector2(...p)))
+     for(const [x,y] of flank)sheet.holes.push(new T.Path().absarc(x,y,.4,0,2*PI,true))
+     const flip=g=>{if(hand<0){g=g.index?g.toNonIndexed():g;for(const k of ['position','normal']){const A=g.attributes[k].array;for(let i=0;i<A.length;i+=9)for(let n=0;n<3;n++){const b=A[i+3+n];A[i+3+n]=A[i+6+n];A[i+6+n]=b}}}return g}
+     lay(flip(toCreasedNormals(new T.ExtrudeGeometry(sheet,{depth:t,bevelEnabled:false,curveSegments:12}).translate(0,0,-t),.6)),m)
+     // Real ones are pressed: a lip runs round every hole on the inside, a hood stands over it outside.
+     for(const [x,y] of flank){lay(flip(side.clone().translate(x,y,0)),m);lay(flip(new T.TorusGeometry(.43,.05,8,24).translate(x,y,-t)),m)}
+     // Beads along the sheet and a pressed frame round the field of teeth, inside and outside.
+     for(const z of [0,-t]){for(const y of [.62,top0-.02])lay(new T.CylinderGeometry(.085,.085,long-1.2,12).rotateZ(PI/2).translate(0,y,z),m)
+       for(const x of [-1,1]){lay(new T.CylinderGeometry(.085,.085,top0-.64,12).translate(x*(long/2-.6),(.62+top0)/2,z),m);for(const y of [.62,top0-.02])lay(new T.SphereGeometry(.085,12,8).translate(x*(long/2-.6),y,z),m)}}
+   }
+   // Shoulders and roof: the web game's section without its two sides.
+   const bow=(k,inside)=>{const pos=[],index=[],A=section(a,k).slice(1,-1),B=section(c,k).slice(1,-1),n=A.length,S=8;for(let s=0;s<=S;s++)for(let i=0;i<n;i++)pos.push(A[i][0]+(B[i][0]-A[i][0])*s/S,A[i][1],L/2-L*s/S);for(let s=0;s<S;s++)for(let i=0;i<n-1;i++){if(inside&&i===n/2-1)continue;const p=s*n+i,q=p+n;inside?index.push(p,q,p+1,p+1,q,q+1):index.push(p,p+1,q,q,p+1,q+1)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(index);g.computeVertexNormals();put(g)}
+   bow(0,false);bow(t,true)
+   const roof=[];for(let j=0;j<7;j++)for(let i=0;i<9;i++)roof.push([(j-3)*1.72+(i%2?.43:-.43),(i-4)*1.85])
+   {const l=z=>widthAt(z)-round0,under=new T.Shape([[-l(-L/2),-L/2],[l(-L/2),-L/2],[l(L/2),L/2],[-l(L/2),L/2]].map(p=>new T.Vector2(...p)))
+     for(const [u,z] of roof)under.holes.push(new T.Path().absarc(u,z,.44,0,2*PI,true))
+     put(new T.ShapeGeometry(under,14).rotateX(PI/2),0,H-t)
+     const pocket=new T.CylinderGeometry(.3,.44,t-.03,20,1,true),flip=pocket.index.array;for(let i=0;i<flip.length;i+=3){const b=flip[i+1];flip[i+1]=flip[i+2];flip[i+2]=b}for(const A=pocket.attributes.normal,i={v:0};i.v<A.array.length;i.v++)A.array[i.v]*=-1
+     const low=hood(.42,.075,.02);for(const [u,z] of roof){put(pocket.clone(),u,H-t+(t-.03)/2,z);put(new T.TorusGeometry(.46,.045,8,24).rotateX(PI/2),u,H-t,z)
+       // The light of the kitchen in the pocket: a moon, as the hood covers the other half.
+       for(const [k,tone,o] of [[1,[.30,.24,.20],.028],[.8,[1,.80,.50],.034]]){const g=new T.CircleGeometry(.3*k,18,k<1?-PI*.98:0,k<1?PI*.96:2*PI).rotateX(PI/2).translate(u,H-o,z),q=new Float32Array(g.attributes.position.count*3);for(let i=0;i<q.length;i++)q[i]=tone[i%3];g.setAttribute('color',new T.BufferAttribute(q,3));beams.push(g)}
+       lay(low.clone(),plane(new V(0,0,-1),new V(-1,0,0),new V(0,1,0),u,H,z));dark.push(new T.CircleGeometry(.36,22).rotateX(-PI/2).translate(u,H+.006,z-.02).toNonIndexed())}}
    add(mergeGeometries(beams).rotateY(grater.turn).translate(grater.x,0,grater.z),new T.MeshBasicMaterial({vertexColors:true}),0,0,0)
    // A bail handle that stands up at the narrow end.
    put(new T.TorusGeometry(4.4,.42,14,40,PI).scale(1,.55,1),0,H+.1,-L/2+1.2);for(const s of [-1,1])put(new T.CylinderGeometry(.62,.62,.7,20),s*4.4,H+.2,-L/2+1.2)
@@ -263,11 +289,10 @@ export function setTable({scene,mat,paint,rand,add,shade,lamplit,clay}){
 
  // ---- Everything else ----------------------------------------------------------------------------
  {
-   const list=[]
-   const one=(id,x,z,turn,k)=>{const g=dish(id).clone();g.applyMatrix4(new T.Matrix4().makeRotationY(turn).scale(new V(k,k,k)).setPosition(x,LIFT,z));list.push(g)}
+   const list=[],one=(id,x,z,turn,k)=>{const g=dish(id).clone();if(id==='wheel')for(const [c,ox,oz] of [[wheel(.5,2*PI-.32,6.6,4.6,ink.rind,isLean()?.17:.125),0,0],[wheel(-.22,.36,6.4,4.6,ink.rind,isLean()?.17:.125,2),3.1,.25]]){const w=new T.BufferGeometry();w.setAttribute('position',new T.Float32BufferAttribute(c.pos,3));w.setAttribute('normal',new T.Float32BufferAttribute(c.nor,3));w.setAttribute('color',new T.Float32BufferAttribute(c.color,3));w.setAttribute('finish',new T.Float32BufferAttribute(c.gloss.flatMap(q=>[CHEESE+min(1.9,q)*.49,1.5]),2));w.setIndex(c.index);w.translate(ox,0,oz).applyMatrix4(new T.Matrix4().makeRotationY(turn).scale(new V(k,k,k)).setPosition(x,LIFT,z));const m=new T.Mesh(w,foodMaterials().food);m.name='cheese wheel';m.castShadow=m.receiveShadow=true;scene.add(m)}g.applyMatrix4(new T.Matrix4().makeRotationY(turn).scale(new V(k,k,k)).setPosition(x,LIFT,z));list.push(g)}
    for(const [id,x,z,turn,k] of standing){one(id,x,z,turn,k);const w={candle:9,pasta:14,bread:14,mozzarella:10,cook:8.5,tomatoes:9.5,napkin:8,pastasheet:0}[id]??5.4;if(w)shade(x,z,w*k,(id==='bread'?9:id==='napkin'?4.5:w)*k,.03)}
    for(const s of [-1,1]){one('fork',gantry.x+s*gantry.out,gantry.z,0,1);shade(gantry.x+s*gantry.out,gantry.z,5.4,5.4,.03)}
-   add(slim(mergeGeometries(list)),clay,0,0,0)
+   laid(mergeGeometries(list),{add,slim,clay,mat}) // trattoriawear.js
  }
 
  // Flour where the dough was rolled.
@@ -275,7 +300,7 @@ export function setTable({scene,mat,paint,rand,add,shade,lamplit,clay}){
    const dusty=lamplit(grain(mat(0xffffff,{transparent:true,depthWrite:false,roughness:1,map:paint(256,256,(c,w)=>{
      c.clearRect(0,0,w,w);for(let i=0;i<2600;i++){const a=rand()*2*PI,r=w*.48*rand()**.7,s=.6+rand()*2.2;c.globalAlpha=.75*(1-r/w*2)**.8;c.fillStyle='#fffaf0';c.beginPath();c.arc(w/2+r*cos(a),w/2+r*sin(a)*.8,s,0,7);c.fill()}
      c.globalAlpha=1})}),{scale:3,tone:.05,bump:0,gloss:0}))
-   for(const [x,z,w,turn] of [[79,-58,22,0],[127,-57,20,1],[104,-57,15,2],[143,-76,16,.6],[96,-75,14,2.4]])add(new T.PlaneGeometry(w,w).rotateX(-PI/2).rotateY(turn),dusty,x,.016,z)
+   for(const [x,z,w,turn] of [])add(new T.PlaneGeometry(w,w).rotateX(-PI/2).rotateY(turn),dusty,x,.016,z)
  }
 
  // ---- What moves -----------------------------------------------------------------------------------
@@ -289,12 +314,12 @@ export function setTable({scene,mat,paint,rand,add,shade,lamplit,clay}){
  // The cook throws the dough, spinning, and it comes down wider.
  const [,kx,kz,turn]=standing.find(o=>o[0]==='cook'),b=bench()
  b.turned(ink.crumb,[[0,-.14],[1.5,-.12],[2.1,-.1],[2.32,.02],[2.28,.16],[2.08,.2],[1.9,.12],[0,.06]],0,0,0,{gloss:.15,n:56,tint:(x,y,z)=>.93+.08*sin(atan2(z,x)*5+hypot(x,z)*2)})
- const dough=new T.Mesh(slim(b.finish({deep:0,weld:false})),clay),px=kx+1.22*sin(turn),pz=kz+1.22*cos(turn);dough.castShadow=dough.receiveShadow=true;scene.add(dough)
+ const dough=new T.Mesh(slim(b.finish({deep:0,weld:false})),clay),px=kx+.75*sin(turn),pz=kz+.75*cos(turn);dough.castShadow=dough.receiveShadow=true;scene.add(dough)
  return t=>{
    time.value=t%1000
    const f=1+.05*sin(t*9)+.04*sin(t*23);halo.scale.set(7*f,7*f,1)
-   const beat=t%2.6/2.6,up=beat<.72?beat/.72:0,held=beat>=.72?(beat-.72)/.28:0,y=9.32+(up?4*2.9*up*(1-up):-.35*sin(held*PI)),wide=.86+.16*(up?up:1-held)
-   dough.position.set(px,y,pz);dough.rotation.set(.10*sin(t*5)*(up?1:.2),t*7%(2*PI),0,'YXZ');dough.scale.set(wide,1.1-.25*(up||1-held),wide)
+   const beat=t%2.6/2.6,up=beat<.72?beat/.72:0,held=beat>=.72?(beat-.72)/.28:0,y=10.08+(up?4*2.9*up*(1-up):-.15*sin(held*PI)),wide=.86+.16*(up?up:1-held)
+   dough.position.set(px,y,pz);dough.rotation.set(.10*sin(t*5)*(.2+.8*sin(up*PI)),t*7%(2*PI),0,'YXZ');dough.scale.set(wide,1.1-.25*(up||1-held),wide)
    pennon.rotation.x=.05*sin(t*1.3)+.025*sin(t*2.9)
  }
 }

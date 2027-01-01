@@ -1,13 +1,15 @@
-// The Kitchen's jobs: The Spice Chest, The Weigh-In, Toast Launch and The Big Reveal. Places, how the parts move, and the
+// The Kitchen's jobs: The Spice Chest, The Weigh-In, Toast Launch, The Big Reveal and, with roamgrater.js, The Grater Escape. Places, how the parts move, and the
 // state of them all that the room's server keeps (createWork). roamjobs.js draws them. From ridgeline-unreal, Roam/RidgeJobs.cpp,
 // RidgeToastRules.h and RidgeRevealRules.h, whose masses are a hundred times those here. No renderer or DOM imports.
+import {createGrater,sugar,SUGAR_REACH} from './roamgrater.js'
 const {min,max,abs,hypot,sin,cos,asin,sqrt,exp,tan,PI,round,floor}=Math,RAD=PI/180
 const clamp=(v,a,b)=>min(b,max(a,v)),ease=t=>t*t*(3-2*t)
 export const JOBS=[
  {id:'chest',name:'The Spice Chest',what:'Pull the flap down, get on top',start:{x:-107,z:-157.5,y:-27,a:0},sign:[-107,-18.6,-171]},
  {id:'weigh',name:'The Weigh-In',what:'Three recipes on the scale',start:{x:47,z:106,y:-27,a:PI},sign:[47,-21.2,115]},
  {id:'toast',name:'Toast Launch',what:'Pull the lever, catch the toast',start:{x:132.6,z:-187.6,y:1,a:PI/2},sign:[105.6,14.8,-190.4]},
- {id:'reveal',name:'The Big Reveal',what:'Lift the silver dome',start:{x:160.3,z:55,y:-27,a:0},sign:[160,-20.2,37]}]
+ {id:'reveal',name:'The Big Reveal',what:'Lift the silver dome',start:{x:160.3,z:55,y:-27,a:0},sign:[160,-20.2,37]},
+ {id:'grater',name:'The Grater Escape',what:'One holds the gate, one drives on',start:{x:153.8,z:-62.5,y:-27,a:-PI/2},sign:[162.6,-19.2,-62.5]}]
 
 // ---- The Spice Chest: a leaf on a hinge, `up` radians its tip above level ------------------
 export const LEAF={x:-107,y:-25,z:-168.9,long:8.4,half:2.3,up:98*RAD,down:-20.9*RAD,mass:3.5,out:2.8,under:.75}
@@ -63,14 +65,15 @@ export const domeHigh=(a,b)=>(a+b)/2
 export const domeTip=(a,b)=>asin(clamp((a-b)/(2*DOME.eye),-.9,.9))
 
 // ---- What the server keeps --------------------------------------------------------------------
-// Things for the tow line: 0 to 4 the goods, 5 the flap, 6 the toaster's lever, 7 and 8 the sledges.
-export const THINGS=GOODS.length+4,FLAP=5,LEVER=6,SLED=7
+// Things for the tow line: 0 to 4 the goods, 5 the flap, 6 the toaster's lever, 7 and 8 the sledges, 9 the sugar of The Grater Escape.
+export const THINGS=GOODS.length+5,FLAP=5,LEVER=6,SLED=7,SUGAR=9,reachOf=k=>k===SUGAR?SUGAR_REACH:9
 const NEAR=15,CLOSE=60,STEADY=1.2
 const far=(s,p)=>hypot(s.state[1]-p[0],s.state[7]-p[1],s.state[2]-p[2])
 export function createWork(room,{world,heldBy=()=>false,masses=s=>s.mass}){
  let leaf=LEAF.up,leafV=0,idle=0,drop=0,dropV=0,stage=0,age=5,pulled=false,on=0,bits=0,steady=0,recipe=0,rest=0,look=0,physics=null,making=false,empty=0,sent='',ago=0,clock=0,taken=false,since=99,did=[]
  const pull=[0,0],pullV=[0,0],push=Array.from({length:THINGS},()=>[0,0,0])
  let rows=GOODS.map((g,i)=>[items[i].x,items[i].y,items[i].z,0,0,0,1]),prev=[]
+ const grater=createGrater({who:()=>[...room.drivers].filter(s=>s.state&&!s.trial),cars:()=>[...room.drivers,...room.roam?.cars??[]].filter(s=>!s.trial&&s.state),news:(what,l)=>did.push([what,l]),world:()=>world('lane')})
  const near=(p,d)=>[...room.drivers].filter(s=>s.state&&!s.trial&&far(s,p)<d)
  const who=l=>l.map(s=>s.id)
  const over=[SCALE.x,SCALE.y,SCALE.z]
@@ -78,7 +81,7 @@ export function createWork(room,{world,heldBy=()=>false,masses=s=>s.mass}){
  function goods(dt){
    if(near(over,CLOSE).length){
      empty=0
-     if(!physics&&!making){making=true;world().then(w=>{making=false;physics=w},e=>{console.error('No physics for the scale',e)})}
+     if(!physics&&!making){making=true;world('scale').then(w=>{making=false;physics=w},e=>{console.error('No physics for the scale',e)})}
    }else if(physics&&(empty+=dt)>20){physics.dispose();physics=null}
    if(!physics)return
    for(let i=0;i<GOODS.length;i++)if(push[i].some(Boolean))physics.push(i,...push[i])
@@ -140,35 +143,36 @@ export function createWork(room,{world,heldBy=()=>false,masses=s=>s.mass}){
    // Where the line hangs on thing `k`, or null when it cannot. `off`: a place on goods, in their own axes.
    spot(k,at){
      if(k<GOODS.length){if(!physics)return null;const r=rows[k],o=turned(at??[0,0,0],r.slice(3));return [r[0]+o[0],r[1]+o[1],r[2]+o[2]]}
+     if(k===SUGAR){if(!grater.real)return null;const r=grater.row,o=turned(at??[0,0,0],r.slice(3));return [r[0]+o[0],r[1]+o[1],r[2]+o[2]]}
      if(k===FLAP)return handle(leaf)
      if(k===LEVER)return stage||drop>TOAST.slips?null:TOAST.knob.map((v,e)=>v+TOAST.toggle[e]-(e===1?drop:0))
      return k===SLED||k===SLED+1?sledRing(k-SLED,pull[k-SLED]):null
    },
    // The side of thing `k` that faces a place, for `at` above.
    side(k,p){
-     if(k>=GOODS.length)return null
-     const g=GOODS[k],r=rows[k],w=g.w??g.r,d=g.d??g.r,[x,,z]=turned([p[0]-r[0],0,p[2]-r[2]],[-r[3],-r[4],-r[5],r[6]]),t=1/max(abs(x)/w,abs(z)/d,.01)
+     if(k>=GOODS.length&&k!==SUGAR)return null
+     const g=GOODS[k]??sugar,r=rows[k]??grater.row,w=g.w??g.r,d=g.d??g.r,[x,,z]=turned([p[0]-r[0],0,p[2]-r[2]],[-r[3],-r[4],-r[5],r[6]]),t=1/max(abs(x)/w,abs(z)/d,.01)
      return [x*t,0,z*t]
    },
-   push(k,x,y,z){push[k][0]+=x;push[k][1]+=y;push[k][2]+=z},
+   push(k,x,y,z){if(k===SUGAR)return grater.push(x,y,z);push[k][0]+=x;push[k][1]+=y;push[k][2]+=z},
    get goods(){return {plate:on,on:bits}},
    get scale(){return !!physics},
    tick(dt){
      if(!room.drivers.size)return
      clock+=dt;look-=dt
-     goods(dt);weigh(dt);flap(dt);toaster(dt);reveal(dt);if(look<=0)look=.1
+     goods(dt);weigh(dt);flap(dt);toaster(dt);reveal(dt);grater.tick(dt);if(look<=0)look=.1
      for(const p of push)p.fill(0)
    },
    // What changed, as text for everybody. `full`: all of it, for who arrives.
    state(full){
-     const r=n=>round(n*1000)/1000,s={leaf:r(leaf),drop:r(drop),pull:pull.map(r),stage,recipe,on,taken,alone:helpers<2},flat=JSON.stringify(s),things=[]
-     rows.forEach((row,i)=>{const t=row.map(r);if(full||!prev[i]||t.some((n,k)=>n!==prev[i][k]))things.push([i,...t]);if(!full)prev[i]=t})
+     const r=n=>round(n*1000)/1000,s={leaf:r(leaf),drop:r(drop),pull:pull.map(r),stage,recipe,on,taken,alone:helpers<2,gates:{high:grater.high.map(r),held:[...grater.held],taken:grater.taken,alone:grater.alone}},flat=JSON.stringify(s),things=[]
+     ;[...rows.entries(),[SUGAR,grater.row]].forEach(([i,row])=>{const t=row.map(r);if(full||!prev[i]||t.some((n,k)=>n!==prev[i][k]))things.push([i,...t]);if(!full)prev[i]=t})
      if(!full&&flat===sent&&!things.length&&!did.length)return null
      if(!full)sent=flat
      const out={...s,age:r(age)};if(things.length)out.things=things;if(!full&&did.length){out.did=did;did=[]}
      return out
    },
-   dispose(){physics?.dispose();physics=null}
+   dispose(){physics?.dispose();physics=null;grater.dispose()}
  }
 }
 export function turned([x,y,z],[a,b,c,w]){

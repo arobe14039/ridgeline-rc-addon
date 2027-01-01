@@ -1,5 +1,6 @@
 import {grain} from './surface.js'
-import * as T from './node_modules/three/build/three.module.js'
+import {isLean} from './pictures.js'
+import {lighter as T} from './lighter.js'
 import {cupBounds,cupPath,cookies,waffles,arches,dishes,fruit,bowls,jars,towers,pins,highRoad} from './tabletop.js'
 import {noise} from './weather.js'
 import {poles} from './props.js'
@@ -70,13 +71,23 @@ export function furnish({ground,lamplit,shadow,part,endPart,scene,patches,box,ma
    g.setAttribute('color',new T.BufferAttribute(color,3))
  }
  // Print the curbs, skid marks and racing line from the suspension path.
- const race=paint(cupBounds.w*28,cupBounds.d*28,(c,w,h)=>{
-   c.translate(w/2,h/2);c.scale(28,28);c.translate(-cupBounds.x,-cupBounds.z)
+ const finerFlour=(g,cols,rows)=>{const s2=isLean()?1:2,c=cols+1,C=s2*cols+1,R=s2*rows+1,out=new T.BufferGeometry(),w=[-1/16,9/16,9/16,-1/16];for(const name of ['position','uv','color']){const s=g.attributes[name],n=s.itemSize,A=new Float32Array(C*R*n),q=(i,j,k)=>s.array[(Math.min(rows,Math.max(0,j))*c+Math.min(cols,Math.max(0,i)))*n+k],cubic=name!=='uv'
+   for(let J=0;J<R;J++)for(let I=0;I<C;I++){const i=s2>1?I>>1:I,j=s2>1?J>>1:J,a=s2>1?I&1:0,b=s2>1?J&1:0,edge=!cubic||i<1||j<1||i>cols-2||j>rows-2;for(let k=0;k<n;k++){let v=0
+     const row=(j,k)=>!a?q(i,j,k):edge||(name==='position'&&k!==1)?(q(i,j,k)+q(i+1,j,k))/2:w.reduce((t,m,o)=>t+m*q(i-1+o,j,k),0)
+     v=!b?row(j,k):edge||(name==='position'&&k!==1)?(row(j,k)+row(j+1,k))/2:w.reduce((t,m,o)=>t+m*row(j-1+o,k),0);A[(J*C+I)*n+k]=v}}
+   out.setAttribute(name,new T.BufferAttribute(A,n))}
+  const P=out.attributes.position.array,sin=Math.sin,I=[];for(let k=0;k<P.length;k+=3){const x=P[k],y=P[k+1],z=P[k+2],l=Math.max(0,sin(x*5.3+2*sin(z*2.9))*sin(z*6.1+1.7*sin(x*3.7)))**2;P[k+1]=y<-.014?-.014+(y+.014)*6:y+.028*l*Math.min(1,Math.max(0,y)/.3)}
+  for(let j=0;j<R-1;j++)for(let i=0;i<C-1;i++){const a=j*C+i,b=a+C,y=k=>P[k*3+1];if(Math.max(y(a),y(a+1),y(b),y(b+1))<-.02)continue;I.push(a,b,a+1,b,b+1,a+1)}
+  out.setIndex(I);out.computeVertexNormals();return out}
+ const race=paint(isLean()?2560:4096,isLean()?2560:4096,(c,w,h)=>{
+   c.translate(w/2,h/2);c.scale(w/cupBounds.w,h/cupBounds.d);c.translate(-cupBounds.x,-cupBounds.z)
    c.lineJoin='round'
    c.beginPath()
    for(const p of cupPath)c.lineTo(p.x,p.z)
    c.closePath()
-   for(const [size,color,dash] of [[11.95,'#205a54',[]],[10.3,'#102e31',[]],[10,'#ffe8bd',[]],[10,'#da4627',[1.15,1.15]],[8.18,'#173638',[]],[7.9,'#ce975d',[]],[.075,'#fff6c9',[1,1.1]]]){
+   c.save();c.clip();c.fillStyle='#7d9a58';c.fillRect(-60,12,112,80);c.fillStyle='#8cab64';for(let i=-30;i<40;i+=2){c.beginPath();c.moveTo(i*4,12);c.lineTo(i*4+4,12);c.lineTo(i*4+44,92);c.lineTo(i*4+40,92);c.fill()}
+    {let s=5;const R=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<150;i++){const x=R()*112-60,z=R()*80+12,k=.2+.14*R(),a=R()*6.28;c.fillStyle=['#fff6e2','#fff6e2','#f7cf5a'][i%3];for(let j=0;j<5;j++){c.beginPath();c.arc(x+Math.cos(a+j*1.2566)*k,z+Math.sin(a+j*1.2566)*k,k*.62,0,6.2832);c.fill()}c.fillStyle=i%3===2?'#c8502e':'#f0b030';c.beginPath();c.arc(x,z,k*.5,0,6.2832);c.fill()}}c.restore();c.beginPath();for(const p of cupPath)c.lineTo(p.x,p.z);c.closePath()
+   for(const [size,color,dash] of [[11.95,'#205a54',[]],[10.3,'#102e31',[]],[10,'#ffe8bd',[]],[10,'#da4627',[1.15,1.15]],[8.18,'#173638',[]],[7.9,'#587480',[]],[.075,'#fff6c9',[1,1.1]]]){
      c.lineWidth=size;c.strokeStyle=color;c.setLineDash(dash);c.stroke()
    }
    c.save()
@@ -85,6 +96,7 @@ export function furnish({ground,lamplit,shadow,part,endPart,scene,patches,box,ma
      c.fillStyle=rand()<.5?'#fff1':'#26160b10';c.globalAlpha=.4
      c.fillRect(rand()*112-60,rand()*80+12,.03+rand()*.18,.05)
    }
+   {let s=77;const R=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<60000;i++){c.fillStyle=['#fff4dc','#22303a','#3d5663','#8fb0ba'][i%4];c.globalAlpha=.05+.13*R();const x=R()*112-60,z=R()*80+12,a=R()*7,l=.03+.09*R();c.save();c.translate(x,z);c.rotate(a);c.fillRect(-l,-.009,2*l,.018);c.restore()}}
    c.globalAlpha=1;c.setLineDash([])
    for(let i=0;i<13;i++){
      c.beginPath()
@@ -94,7 +106,7 @@ export function furnish({ground,lamplit,shadow,part,endPart,scene,patches,box,ma
        if(Math.abs(p.bank)<1.6)c.moveTo(x,z)
        else c.lineTo(x,z)
      }
-     c.lineWidth=.13;c.strokeStyle='#45241523';c.stroke()
+     c.lineWidth=.13;c.strokeStyle='#1a242c2e';c.stroke()
    }
    c.restore()
    for(let i=0;i<16;i++)for(let j=0;j<2;j++){
@@ -123,25 +135,27 @@ export function furnish({ground,lamplit,shadow,part,endPart,scene,patches,box,ma
  const surfaces=[ripples(mat(0xfff5e5,{map:speckle,bumpMap:speckle,bumpScale:.02,roughness:.97,vertexColors:true})),road,
    mat(0xffffff,{map:cloth,bumpMap:cloth,bumpScale:.048})]
  patches.forEach(({x,z,w,d,cols,rows,data},i)=>{
+   if(i===0){data=data.slice();for(let k=0;k<data.length;k+=3){const [X,y,Z]=[data[k],data[k+1],data[k+2]],q=Math.sin(X*.83+1.4*Math.sin(Z*.61))+Math.sin(Z*.94+1.7*Math.sin(X*.52+2)),r=Math.sin(X*2.7+Z*1.9+q)*Math.sin(Z*3.1-X*1.3),c=Math.max(.016,.042+.017*q+.012*r);data[k+1]=y-c*Math.max(0,1-Math.max(0,y-.15)/.5)}}
    const g=new T.PlaneGeometry(w,d,cols,rows)
    g.setAttribute('position',new T.BufferAttribute(data,3))
    const uv=g.attributes.uv
    for(let k=0;k<uv.count;k++)uv.setY(k,1-uv.getY(k))
    g.computeVertexNormals()
    if(i===0)dusted(g,data,cols+1,rows+1)
-   const item=new T.Mesh(g,surfaces[i])
+   const item=new T.Mesh(i===0?finerFlour(g,cols,rows):g,surfaces[i])
    item.position.y=.012;item.castShadow=item.receiveShadow=true
    scene.add(item)
  })
  // Real packets, sized up to the family boxes the course was laid out for.
- for(const [k,[x,z]] of towers.entries()){
+ for(const [k,[x,z]] of [[31,-48],...towers.slice(1)].entries()){ // the first stood where the camera needs room at the start of Sink or Swim
+
    shade(x,z,12,7)
    const turn=k%2?PI:0
    if(k%4===0)for(const s of [-1,1])larder.stand('honey',x,0,z+s*.85,s<0?PI:0,[1.315,1.294,1.07])
    else larder.stand(...[,['crackers',x,0,z,turn,[1.9,1.742,1.99]],['cakemix',x,0,z,turn,[1.78,1.87,1.675]],['fruitsnacks',x,0,z,turn,[1.225,1.417,1.37]]][k%4])
  }
  // Coffee cans, oranges and tires are scans: see pantry.js.
- const {standing,oranges,settle}=stock(scene,shadow)
+ const gone=()=>{},{standing,oranges,settle}=stock(scene,shadow)
  for(const [i,[x,z]] of jars.entries()){
    shade(x,z,5.4,5.4)
    standing('coffee',x,0,z,i*2.4+.5)
@@ -149,23 +163,23 @@ export function furnish({ground,lamplit,shadow,part,endPart,scene,patches,box,ma
  // The high road is made of plywood sheets strapped to food cartons.
  for(const s of [-1,1]){
    const angle=-s*Math.atan(.5)
-   box(card,19.4*s,3.17,-37,14.76,.23,6.4,.03,0,0,angle)
-   for(const z of [-39.8,-34.2])box(blue,19.4*s,3.31,z,14.76,.04,.39,0,0,0,angle)
-   for(let i=0;i<11;i++)box(cream,s*(14+i*1.1),highRoad(14+i*1.1)+.015,-37,.09,.045,4.64,0,0,0,angle)
+   gone()
+   for(const z of [-39.8,-34.2])gone()
+   for(let i=0;i<11;i++)gone()
    larder.stand('tea',s*4,0,-37,s*PI/2,[1.378,1.502,1.394])
-   for(const j of [0,1])larder.stand('cocoa',s*10,j*3.17,-37,s*PI/2+j*PI,[1.372,1.124,1.394])
+   for(const j of [0,1])larder.stand('cocoa',s*10,j*3.1,-37,s*PI/2+j*PI,[1.372,1.1,1.394])
  }
  for(let i=0;i<32;i++){
    const x=-12.4+i*.8
-   box(i%3?card:cream,x,6.47,-37,.784,.26,6.4,.04)
-   for(const z of [-39.87,-34.13])box(i%2?dark:yellow,x,6.615,z,.8,.03,.64)
+   gone()
+   for(const z of [-39.87,-34.13])gone()
  }
  for(const z of [-41,-33]){
    for(const x of [-14,14]){
-     cylinder(steel,x,5,z,.12,10,12)
+     gone()
      cylinder(glow,x,10,z,.17,.32,12)
    }
-   tube(dark,[[-14,10,z],[0,9,z],[14,10,z]],.032)
+   gone()
    for(let i=-8;i<=8;i++){
      const x=i*1.6,y=9+(x/14)**2
      cylinder(dark,x,y-.14,z,.065,.3,8)
@@ -175,19 +189,20 @@ export function furnish({ground,lamplit,shadow,part,endPart,scene,patches,box,ma
  bowls.forEach(([x,z,r,h],i)=>{
    shade(x,z,r*2.6,r*2.6)
    const [id,wide,tall]=[['redbowl',8.1,4.4],['earthbowl',8.09,3.76],['tealbowl',4.48,2.36],['patternbowl',4.55,2.14],['sunbowl',3.26,1.77]][i],k=2*r/wide
-   larder.stand(id,x,0,z,i*1.9,[k,h/tall,k])
+   if(i)larder.stand(id,x,0,z,i*1.9,[k,h/tall,k])
  })
  // Flour scoop and balloon whisk rising out of a mixing bowl.
+ const whisk=v=>v.applyAxisAngle(new T.Vector3(0,0,1),-.7156).applyAxisAngle(new T.Vector3(0,1,0),-2.5133).add(new T.Vector3(-47.2023,.7,-50.4531))
  for(let i=0;i<6;i++){
    const a=i*PI/6
    const loop=[]
    for(let k=0;k<=20;k++){
      const u=PI*k/10,r=1.5*sin(u)
-     loop.push([-51+cos(a)*r+.42*(1+cos(u)),3.3+2.35*cos(u),-48+sin(a)*r])
+     loop.push(whisk(new T.Vector3(cos(a)*r,2.35+2.35*cos(u),sin(a)*r)).toArray())
    }
    tube(foil,loop,.058)
  }
- add(new T.LatheGeometry([[0,0],[.2,0],[.24,.5],[.3,.9],[.36,2.4],[.42,4.2],[.4,5.5],[.3,6.1],[.12,6.3],[0,6.3]].map(([r,h])=>new T.Vector2(r*.9,h*.72)),36),dark,-50.13,5.52,-48,0,0,-.29)
+ add(new T.LatheGeometry([[0,0],[.2,0],[.24,.5],[.3,.9],[.36,2.4],[.42,4.2],[.4,5.5],[.3,6.1],[.12,6.3],[0,6.3]].map(([r,h])=>new T.Vector2(r*.9,h*.72)),36).translate(0,4.62,0).rotateZ(-.7156).rotateY(-2.5133).translate(-47.2023,.7,-50.4531),dark,0,0,0)
  // Glazed stoneware trays, and dinner plates drying in a wire rack.
  dishes.forEach(([x,z,w,d,y],i)=>bakes.tray(x,z,w,d,y,i))
  for(let i=0;i<4;i++){
@@ -211,8 +226,8 @@ export function furnish({ground,lamplit,shadow,part,endPart,scene,patches,box,ma
  // A pit mat, battery packs with silicone leads, and stacks of spare tires.
  // Keep the mat and ruler beyond the paddock runway lamps (z=29.72).
  const matEdge=30,matBack=37
- box(ink,0,.022,(matEdge+matBack)/2,48,.038,matBack-matEdge,.014)
- for(let i=-22;i<=22;i++)box(mint,i,.047,matEdge+.55,.05,.01,i%5===0?.94:.42)
+ gone()
+ for(let i=-22;i<=22;i++)gone()
  const sticker=paint(1024,256,(c,w,h)=>{
    c.fillStyle='#162633';c.fillRect(0,0,w,h);c.fillStyle='#ff5c13'
    c.fillRect(0,0,24,h);c.fillRect(w-24,0,24,h)
@@ -222,13 +237,13 @@ export function furnish({ground,lamplit,shadow,part,endPart,scene,patches,box,ma
  const logo=mat(0xffffff,{map:sticker})
  for(const side of [-1,1]){
    const x=side*8
-   box(dark,x,1.09,32,6.28,2.12,2.64,.18)
+   gone()
    for(const v of [-1,1]){
-     box(orange,x+v*2.64,1.09,32,.29,2.15,2.69,.12)
-     tube(v>0?red:rubber,[[x,2,32+v*.33],[x+.9,3.3,32+v*.33],[x+2,2.83,32+v*.33],[x+2.55,2.25,32+v*.33]],.088)
+     gone()
+     gone()
      label(logo,x,1.13,32+v*1.334,4.86,1.29,v>0?0:PI)
    }
-   box(yellow,x+2.57,2.35,32,.54,.42,1.21,.09)
+   gone()
    for(const u of [-2,0,2])for(let j=0;j<3;j++){
      // Stacked by hand, so never quite straight.
      const turn=u*3.1+j*2.3+side

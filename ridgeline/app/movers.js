@@ -5,6 +5,7 @@ import {joints,folk,rampFolk,tunnelFolk,larderFolk,things,camp,den,larder,train,
 import {airClock} from './clutter.js'
 import {overlap,strike} from './props.js'
 import {addPart,horns} from './roomparts.js'
+import {kinds as lyingKinds,places as lyingPlaces} from './loosedata.js'
 import {moving as pieces,placeOf,pictureParts,places} from './moverparts.js'
 const {sin,cos,abs,min,max,PI,hypot,floor,atan2,asin,exp,sqrt,pow}=Math,TAU=2*PI
 const frac=v=>v-floor(v),wrap=(v,m)=>v-floor(v/m)*m,smooth=(a,b,v)=>{v=max(0,min(1,(v-a)/(b-a)));return v*v*(3-2*v)},ease=v=>smooth(0,1,v),toward=(v,to,dt,k)=>v+(to-v)*min(1,dt*k)
@@ -18,16 +19,24 @@ export const place=(m,x,y,z,ry=0,rz=0,rx=0,sx=1,sy=sx,sz=sx)=>{
  m[12]=x;m[13]=y;m[14]=z;m[15]=1;return m
 }
 export const times=(o,a,b)=>{for(let j=0;j<4;j++){const x=b[j*4],y=b[j*4+1],z=b[j*4+2],w=b[j*4+3];for(let i=0;i<4;i++)o[j*4+i]=a[i]*x+a[4+i]*y+a[8+i]*z+a[12+i]*w}return o}
+// From a unit quaternion.
+export const lay=(m,X,Y,Z,x,y,z,w)=>{
+ m[0]=1-2*(y*y+z*z);m[1]=2*(x*y+w*z);m[2]=2*(x*z-w*y);m[4]=2*(x*y-w*z);m[5]=1-2*(x*x+z*z);m[6]=2*(y*z+w*x);m[8]=2*(x*z+w*y);m[9]=2*(y*z-w*x);m[10]=1-2*(x*x+y*y)
+ m[3]=m[7]=m[11]=0;m[12]=X;m[13]=Y;m[14]=Z;m[15]=1;return m
+}
 const Q=new Float64Array(16)
 // ---- What is drawn: one entry a thing. `m`: its place, `pose`: head's turn, left arm, right arm, and who (0 people, 1 egg) ----
 export const slots=[]
-const slot=(n,more)=>{const s={n,m:new Float64Array(16),pose:[0,0,0,0],shown:true,far:0,...more};slots.push(s);return s}
+export const slot=(n,more)=>{const s={n,m:new Float64Array(16),pose:[0,0,0,0],shown:true,far:0,...more};slots.push(s);return s}
+// ---- What lies loose (props.js, debris.js): small things are not drawn from far away ----
+const lyingNames=Object.keys(lyingKinds)
+export const lying=lyingPlaces.map(([k,x,y,z,quat,,reach])=>{const s=slot('loose_'+lyingNames[k],{far:min(230,60+reach*50)});lay(s.m,x,y,z,...quat);return s})
 // ---- People ----------------------------------------------------------------------------
 const NEAR=42,SIGHT=90,EARSHOT=80,ASLEEP=175
 // The three mice of the den cheer as the people do.
 const mice=den.find(e=>e.move==='cheer'),dwellers=[...places.camp?tunnelFolk:[],...places.den?mice.at.map(q=>[mice.n,...q]):[],...places.larder?larderFolk:[]]
 const crowd=[...folk,...rampFolk,...dwellers].map(([n,x,y,z,turn,size,phase])=>({s:slot(n,{far:170}),n,x,y,z,turn,size,phase:phase*TAU,own:phase,joy:0,look:0,armed:!!joints[n]?.[1],still:n==='angler'}))
-for(const o of crowd){place(o.s.m,o.x,o.y,o.z,o.turn,0,0,o.size);o.s.pose[3]=o.n==='egg0'?1:0}
+for(const o of crowd){place(o.s.m,o.x,o.y,o.z,o.turn,0,0,o.size);o.s.pose[3]=o.n==='egg0'?1:/^fan/.test(o.n)?2:0}
 // Whoever hears a horn cheers.
 const hears=(x,y,z)=>horns.some(h=>hypot(h[0]-x,h[1]-y,h[2]-z)<EARSHOT)
 function people(t,dt,cars,eyes){
@@ -67,9 +76,11 @@ const MOVES={
  whirl(m,o){place(m,o.x,o.y,o.z,o.turn,0,o.phase+sewn*o.rate,o.size)},
  reel(m,o){place(m,o.x,o.y,o.z,o.turn+o.phase+sewn*o.rate,0,0,o.size)},
  tread(m,o){place(m,o.x,o.y,o.z,o.turn,0,o.r*(1-2*min(1,1.4*press)),o.size)},
+ // The Biscuit Ball: couples round the cake, turning once in two bars of the tune and rising on each, and its band.
+ waltz(m,o,t){const a=o.phase+wrap(t*o.rate,TAU),b=wrap(t,2.4)/1.2*PI;place(m,o.x+cos(a)*o.r,o.y+.07*sin(b)**2,o.z-sin(a)*o.r,o.turn-b+o.phase*3,0,.05*sin(b),o.size)},
+ sway(m,o,t){place(m,o.x,o.y,o.z,o.turn+.12*sin(wrap(t,4.8)/4.8*TAU+o.phase),0,o.r*sin(wrap(t,2.4)/2.4*TAU+o.phase),o.size)},
  round(m,o,t){place(m,o.x,o.y,o.z,o.turn+o.phase+wrap(t*o.rate,TAU),0,0,o.size)},
- // The pantry's carousel, and the biscuit animals on it: each up and down at its own time.
- carousel(m,o,t){place(m,o.x,o.y,o.z,o.turn+wrap(t*o.rate,TAU),0,0,o.size)},
+ // The biscuit animals on the pantry's carousel: each up and down at its own time. The carousel itself is in moverparts.js.
  gallop(m,o,t){const a=o.phase+wrap(t*o.rate,TAU);place(m,o.x+cos(a)*o.r,o.y+.45*sin(t*1.9+o.phase*3),o.z-sin(a)*o.r,a,0,0,o.size)},
  spin(m,o,t){place(m,o.x,o.y,o.z,o.turn,0,o.phase+wrap(t*o.rate,TAU),o.size)}
 }
@@ -79,7 +90,7 @@ function sew(dt,cars){
  press=toward(press,down?1:0,dt,down?3:.35);sewn=wrap(sewn+dt*(2.4+10.6*press),200*PI)
 }
 // ---- Parts of courses, solid ones: moverparts.js moves them ---------------------------------
-const parts=pieces.map(o=>({o,s:slot(o.n,{far:{chill:170,susan:420,bowl:420}[o.course]??260})}))
+const parts=pieces.map(o=>({o,s:slot(o.n,{shown:!o.hidden,far:{chill:170,susan:420,bowl:420}[o.course]??260})}))
 // ---- The train beside The High Line -------------------------------------------------------
 const R=train.way[2],SPEED=train.way[3],RAIL=train.way[0]+train.way[1],LEGS=[];for(let i=0;i<train.legs.length;i+=4)LEGS.push(train.legs.slice(i,i+4))
 const ARC=PI*R/2,LAP=LEGS.reduce((s,l)=>s+l[3]+ARC,0),GEAR=train.gear
@@ -179,11 +190,14 @@ function hold(rig){
  grid.get(cell(rig.p.x,rig.p.z))?.forEach(hit)
  if(abs(rig.p.y-RAIL)<7){const front=airClock()*SPEED;for(let i=0;i<long.length;i++){const m=carAt(Q,front,i),dx=rig.p.x-m[12],dz=rig.p.z-m[14];if(dx*dx+dz*dz>100)continue
    const [a,b,top]=long[i],n=5;moving.y1=RAIL+top;for(let k=0;k<n;k++){const u=a+1.46+(b-a-2.92)*k/(n-1);moving.x=m[12]+m[0]*u;moving.z=m[14]+m[2]*u;hit(moving)}}}
+ // The animals on the carousel: two posts each, along their way.
+ const fair=rides[0];if(fair&&abs(rig.p.y-fair.y)<7&&hypot(rig.p.x-fair.x,rig.p.z-fair.z)<11){const t=airClock();for(const o of rides){MOVES.gallop(Q,o,t);for(const k of [-1,1]){const m=animal;m.x=Q[12]+Q[8]*k*1.5*o.size;m.z=Q[14]+Q[10]*k*1.5*o.size;m.y0=Q[13]-1;m.y1=Q[13]+2.6;hit(m)}}}
  return hard
 }
+const rides=single.filter(o=>o.move==='gallop'),animal={x:0,z:0,r:1.15,y0:0,y1:0}
 let added=false
 // Puts everything solid into the room. Once is enough: it stays with the course.
-export function open(){if(added)return;added=true;addPart({box:{x0:-142,x1:242,z0:-197,z1:181},hold,move(dt,rigs){watch.length=0;for(const r of rigs)watch.push(r.p)}})}
+export function open(){if(added)return;added=true;addPart({box:{x0:-142,x1:353,z0:-197,z1:181},hold,move(dt,rigs){watch.length=0;for(const r of rigs)watch.push(r.p)}})}
 // What the games of free roam ask: do the lazy Susan and the mixing bowl stand in the room?
 export const stands={susan:true,bowl:true}
 // Once a picture. `eyes`: where players look from, or their vehicles.

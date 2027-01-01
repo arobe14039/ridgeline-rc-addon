@@ -2,7 +2,7 @@
 // chip reads as they are: 4 to 8 times less graphics memory, and nothing to unpack
 // on the way there. tools/pack-textures.mjs makes them. High and Ultra, and
 // graphics chips without either kind of compression, use the pictures themselves.
-import * as T from 'three'
+import * as T from './node_modules/three/build/three.module.js'
 const kinds={
  s3tc:[[2,T.RGB_S3TC_DXT1_Format],[3,T.RGBA_S3TC_DXT5_Format]],
  etc:[[0,T.RGB_ETC2_Format],[1,T.RGBA_ETC2_EAC_Format]]

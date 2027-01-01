@@ -26,7 +26,7 @@ const BEND=`attribute vec4 limb,pose;
 vec3 bent(vec3 v,float at){
  float part=floor(limb.w*127./32.+.5);if(part<.5)return v;
  if(part<1.5){float c=cos(pose.x),s=sin(pose.x);return vec3(c*v.x+s*v.z,v.y,c*v.z-s*v.x);}
- vec2 j=(pose.w>.5?vec2(1.25,.72):vec2(.5,1.86))*at;float a=pose.z;if(part<2.5){j.x=-j.x;a=-pose.y;}
+ vec2 j=(pose.w>1.5?vec2(.832,-.026):pose.w>.5?vec2(1.25,.72):vec2(.5,1.86))*at;float a=pose.z;if(part<2.5){j.x=-j.x;a=-pose.y;}
  float c=cos(a),s=sin(a);v.xy-=j;return vec3(c*v.x-s*v.y+j.x,s*v.x+c*v.y+j.y,v.z);
 }
 `

@@ -11,11 +11,11 @@ const clamp=(v,a,b)=>max(a,min(b,v))
 // Which places of the Unreal Kitchen stand in this room yet: the campsite under the table, the mouse's den under the floor.
 // What lives there comes in with them.
 export const places={camp:true,den:true,larder:true}
-export const moving=[...pieces,...places.camp?rings:[]].map(o=>({rate:0,...o,angle:0,dy:0,spin:o.move==='spin'&&o.axis[1]?o.axis[1]*TAU/o.period:0,map:null,reach:0,A:TAU*(o.phase??0),pace:1,near:false,wait:false,c:1,s:0,ball:o.rope?{x:0,y:0,z:0,vx:0,vz:0}:null}))
+export const moving=[...pieces,...places.camp?rings:[]].map(o=>({rate:0,...o,at:[...o.at],home:o.at,angle:0,dy:0,spin:o.move==='spin'&&o.axis[1]?o.axis[1]*TAU/o.period:0,map:null,reach:0,A:TAU*(o.phase??0),pace:1,near:false,wait:false,c:1,s:0,ball:o.rope?{x:0,y:0,z:0,vx:0,vz:0}:null}))
 // ---- Where each is --------------------------------------------------------------------------
 function pose(o,time){
  const turn=o.period?time/o.period:0
- if(o.move==='heave')o.dy=o.axis[1]*o.amp*sin(TAU*(turn-o.phase))
+ if(o.move==='heave'){const a=o.amp*sin(TAU*(turn-o.phase));o.dy=o.axis[1]*a;o.at[0]=o.home[0]+o.axis[0]*a;o.at[2]=o.home[2]+o.axis[2]*a} // up and down, or to and fro
  else if(o.move==='turn')o.angle=o.amp*sin(TAU*(turn-o.phase))
  else if(o.move==='spin')o.angle=TAU*((turn+o.phase)%1)
  else if(o.move==='ring')o.angle=-o.A
@@ -138,7 +138,7 @@ export function openParts(pack){
  }
  for(const list of courses.values()){
   const box={x0:1e9,x1:-1e9,z0:1e9,z1:-1e9},shapes=list.filter(o=>o.map),balls=list.filter(o=>o.ball),rounds=list.filter(o=>o.move==='ring'),belts=shapes.filter(o=>o.spin||o.move==='ring')
-  for(const o of list){const r=o.ball?o.rope*sin(o.amp)+o.r:o.reach;box.x0=min(box.x0,o.at[0]-r);box.x1=max(box.x1,o.at[0]+r);box.z0=min(box.z0,o.at[2]-r);box.z1=max(box.z1,o.at[2]+r)}
+  for(const o of list){const r=o.ball?o.rope*sin(o.amp)+o.r:o.reach+(o.move==='heave'&&!o.axis[1]?2*o.amp:0);box.x0=min(box.x0,o.at[0]-r);box.x1=max(box.x1,o.at[0]+r);box.z0=min(box.z0,o.at[2]-r);box.z1=max(box.z1,o.at[2]+r)}
   const part={box,
    move(dt,rigs,time){for(const o of list){if(o.move==='press')press(o,dt,rigs);else if(o.move==='tip')tip(o,dt,rigs);else if(o.move==='ring')round(o,dt,rigs,time,rounds);pose(o,time)}},
    hold(rig,outline){let hard=0

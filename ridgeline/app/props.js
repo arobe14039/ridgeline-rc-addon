@@ -24,6 +24,7 @@ import {looseFruit} from './offroad.js'
 import {kitchenSolids} from './kitchensolids.js'
 import {rampSolids} from './megarampsolids.js'
 import {loose as larder,eggs} from './clutter.js'
+import {kinds as lyingKinds,places as lyingPlaces} from './loosedata.js'
 import {raceCourses} from './racecourses.js'
 import {ways,bedTop,eaves,giants,engineSpans,drawnSolid,playReach,playMiddle,roomDepth,wallHeight,track,marks,jumps,loop,lane,rail,deck,pond,floorAt,deckAt,BLOCK,towers,parked,bricks,cones,crayons,marbles} from './playroom.js'
 const {abs,min,max,hypot,sin,cos,PI,floor,atan2}=Math
@@ -93,7 +94,7 @@ function dinnerThings(){
  const north=(x,z,r)=>offTrial(1,x,z)>r+1.4&&!(x>66&&abs(z+36)<8+r)&&hypot(x-mound.x,z-mound.z)>mound.reach*mound.k+r&&!sheetNear(x,z,r+1.2)&&tablePosts.every(o=>o.y0>1||hypot(o.x-x,o.z-z)>o.r+r+.25)&&list.every(o=>hypot(o.x-x,o.z-z)>r+1)
  for(const [kind,n,size,make] of [['rigatoni',16,1.3,rigatone],['cherry',9,.8,round('cherry',.7,.05)],['olive',8,.6,round('olive',.54,.04)]])for(let k=0,m=0;m<n&&k<4000;k++){const x=63+rand()*94,z=-112+rand()*80;if(north(x,z,size)){list.push(make(x,z,m));m++}}
  // Out of the way of whoever comes off the mega ramp, as in the Unreal version.
- for(const [kind,x,z,X,Z] of [['rigatoni',68.18,-96.25,76,-96],['rigatoni',68.52,-101.43,78.3,-97.2],['cherry',69.76,-98.98,80,-92],['cherry',64.41,-101.22,83,-93],['olive',68.73,-94.58,82,-98],['olive',64.35,-92.98,86,-90.5]]){const o=list.find(o=>o.kind===kind&&hypot(o.x-x,o.z-z)<.1);if(o)Object.assign(o,{x:X,z:Z})}
+ for(const [kind,x,z,X,Z] of [['rigatoni',123.44,-29.46,130.5,-26.9],['olive',116.69,-29.53,113.6,-28.4],['rigatoni',68.18,-96.25,76,-96],['rigatoni',68.52,-101.43,78.3,-97.2],['cherry',69.76,-98.98,80,-92],['cherry',64.41,-101.22,83,-93],['olive',68.73,-94.58,82,-98],['olive',64.35,-92.98,86,-90.5]]){const o=list.find(o=>o.kind===kind&&hypot(o.x-x,o.z-z)<.1);if(o)Object.assign(o,{x:X,z:Z})}
  return list
 }
 const playroom=[
@@ -162,7 +163,10 @@ export const looseName=o=>[o.kind,o.kind==='car'?undefined:o.id,...({car:[o.tint
 // Crumbtown Express leaves the dinner table and comes back to it: nothing lies in its lane there.
 const LANE=[[144,46,163,46],[164,17,160.8,23.2],[160.8,23.2,154.1,30.6],[154.1,30.6,143,37]]
 export const onExpress=(x,z)=>LANE.some(([a,b,c,d])=>{const u=c-a,v=d-b,t=max(0,min(1,((x-a)*u+(z-b)*v)/(u*u+v*v)));return hypot(a+u*t-x,b+v*t-z)<6.6})
-export const debris=[rally,kitchen.filter(o=>!onExpress(o.x,o.z)),playroom,bench,yardDebris,...raceCourses.slice(5).map(c=>c.loose)]
+// What lies on the Kitchen's floor, in its pantry and in the marshmallow wall. movers.js draws it: `lies` is its number there.
+const lying=lyingPlaces.map(([k,x,y,z,quat,again,reach],lies)=>{const [name,o]=Object.entries(lyingKinds)[k],{sound,mass,drag,bounce,grip}=o
+ return {kind:name,sound,lies,x,y,z,quat,again,mass,drag,bounce,friction:grip,core:0,wide:reach,shapes:[['sphere',[o.ball??reach],[0,0,0]]],...o.hulls?{solid:o.hulls}:{}}})
+export const debris=[rally,[...kitchen.filter(o=>!onExpress(o.x,o.z)),...lying],playroom,bench,yardDebris,...raceCourses.slice(5).map(c=>c.loose)]
 for(const list of debris)for(const o of list??[]){const solid=looseSolids[looseName(o)];if(solid)o.solid=solid}
 
 // ---- Fixed posts --------------------------------------------------------------

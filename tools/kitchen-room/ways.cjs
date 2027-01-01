@@ -18,7 +18,7 @@ import {foodMaterials} from './foodkit.js'
 const NAMED=${JSON.stringify(NAMED)},send=(n,b)=>fetch('/put?n='+n,{method:'POST',body:b}),list=[]
 window.T=T;window.scene=new T.Scene();window.EX={material:()=>''}
 window.go=async()=>{const kit=foodMaterials(),built=rampBuild(T,scene,EX),pics={}
- for(const {name,class:cls,mesh,at} of built.parts){if(cls==='moving'||cls==='loose'||at&&!at.length||!at&&/^(potato|onion|apple|lemon)[0-9]*$/.test(name))continue
+ for(const {name,class:cls,mesh,at} of built.parts){if(cls==='moving'||cls==='loose'||at&&!at.length||!at&&/^(potato|onion|apple|lemon|biscuit)[0-9]*$/.test(name))continue
   const m=mesh.material,g=mesh.geometry,n=g.attributes.position.count,a={position:g.attributes.position.array,normal:g.attributes.normal.array,color:g.attributes.color.array};let kind,F=g.attributes.finish?.array
   mesh.updateMatrixWorld(true)
   if(m===kit.food)kind='Food';else if(m===kit.craft)kind='Craft';else if(m.name==='room'){kind='room';a.stuff=g.attributes.stuff.array}

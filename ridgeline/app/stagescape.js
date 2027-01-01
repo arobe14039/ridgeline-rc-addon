@@ -11,6 +11,7 @@ import {rockAt} from './boulders.js'
 import {photo,grain} from './surface.js'
 import {scanSet,gather} from './scans.js'
 import {split} from './cull.js'
+import {pencil,worn} from './trialgear.js'
 import {plywood,cardboard,covers,banner,uvOfCover,COVERS} from './homemade.js'
 import {picture as load} from './pictures.js'
 const {PI,sin,cos,abs,min,max,round,ceil,floor,hypot,tan,atan2}=Math
@@ -135,9 +136,9 @@ export function dressTrials(scene,course,ground,native){
  // Cast blocks and pressed pulp: one tone each, with the odd pit.
  const cast=()=>lib.cast??=grain(mat(0xffffff,{roughness:.93}),{scale:1.5,tone:.09,bump:.012,gloss:.05})
  const pulp=()=>lib.pulp??=grain(mat(0xffffff,{roughness:.95}),{scale:2.2,tone:.08,bump:.012,gloss:.02})
- const ply=()=>lib.ply??=mat(0xffffff,{roughness:.62,map:paint(512,1024,plywood)})
+ const ply=()=>lib.ply??=mat(0xffffff,{roughness:.62,map:(q=>{q.userData.wood=true;return q})(paint(512,1024,c=>plywood(c,c.canvas.width,c.canvas.height)))})
  const box=()=>lib.box??=mat(0xffffff,{roughness:.92,map:paint(256,256,cardboard)})
- const cover=()=>lib.cover??=mat(0xffffff,{roughness:.6,map:paint(1024,720,covers)})
+ const cover=()=>lib.cover??=mat(0xffffff,{roughness:.6,map:paint(2048,1440,(c,w,h)=>{covers(c,w,h);worn(c,w,h)})})
  // Tape and paint lie on a board, so they must win from it at any distance.
  const flat=(props)=>mat(0xffffff,{polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,...props})
  const tape=()=>lib.tape??=flat({roughness:.5})
@@ -213,7 +214,7 @@ export function dressTrials(scene,course,ground,native){
    tint.set(color).multiplyScalar(shade)
    const n=geometry.attributes.position.count,rgb=new Float32Array(n*3)
    for(let i=0;i<n;i++)tint.toArray(rgb,i*3)
-   geometry.setAttribute('color',new T.BufferAttribute(rgb,3))
+   if(!geometry.userData.dressed)geometry.setAttribute('color',new T.BufferAttribute(rgb,3))
    const into=own??batches
    if(!into.has(material))into.set(material,[])
    into.get(material).push(geometry)
@@ -265,7 +266,8 @@ export function dressTrials(scene,course,ground,native){
    for(let t=from;t<=to;t+=step)sticker(at,[-w,w],[t-.05,t+.42],ARROW,arrow(),{bent:.55,U:2,V:2})
  }
  // A sheet of plywood with its layers showing at the edge.
- function sheetOf(o,colors=sheets){
+ const stain=(o,plain,bend)=>!kitchen||!(o.z<-50&&o.z>-118&&o.x>-23&&o.x<62)?plain:bend?o.x<7?[0x3ba79b,0x349a90,0x46b3a6]:[0x7fb84e,0x74ac45,0x8ac45a]:o.x<7?[0x3fd6e6,0x37c6da,0x4fe0ea]:[0x8fe86a,0x82da5e,0x9cf07a]
+ function sheetOf(o,colors=stain(o,sheets)){
    const at=deckAt(o),half=o.w/2,off=[rand(),rand()]
    const uv=(u,t)=>[u/3.7+off[0],t/7+off[1]]
    add(ply(),curved(at,[-half,half],[-o.d/2,o.d/2],1,1,.07,uv),null,tone(colors),.95+rand()*.08)
@@ -309,7 +311,7 @@ export function dressTrials(scene,course,ground,native){
      const g=new T.BoxGeometry(o.d,.2,o.w).translate(0,-.1,0);add(ruler(),g,at.clone().multiply(turnY));add(oak(),new T.BoxGeometry(o.w*.7,max(.08,o.thick-.2),o.d-.2).translate(0,-.2-max(.08,o.thick-.2)/2,0),at,0xc89b62)
    },
    book(o,at){
-     const i=o.tint%4,{cloth}=COVERS[i],g=new T.PlaneGeometry(o.w-.12,o.d-.12).rotateX(-PI/2).translate(0,.004,0),uv=g.attributes.uv
+     const i=o.tint%4,{cloth}=COVERS[i],g=new T.PlaneGeometry(o.w-.12,o.d-.12).rotateX(-PI/2).translate(0,.009,0),uv=g.attributes.uv
      for(let k=0;k<uv.count;k++)uv.setXY(k,...uvOfCover(i,uv.getX(k),uv.getY(k)))
      cube(at,0,0,0,o.w,.1,o.d,cloth,painted(),.04);add(cover(),g,at)
      const pages=max(.12,o.thick-.2),n=max(2,round(pages/.13))
@@ -767,7 +769,7 @@ export function dressTrials(scene,course,ground,native){
        whole(painted(),0xff5a10,{deep:.18});for(const k of [-1,1])line(k*(half-.14),.28,0xf6efe0,painted(),{h:.03})
        for(let t=-o.d/2+.6;t<o.d/2-1;t+=2)line(0,.16,0xf6efe0,painted(),{t0:t,t1:t+1})
      }else{
-       planks(o.look==='beech'?.86:.98,.05,o.look==='beech'?[0xeac793,0xdfb67c,0xf2d5a6]:greys,o.look==='beech'?oak():wood())
+       planks(o.look==='beech'?.86:.98,.05,o.look==='beech'?stain(o,[0xeac793,0xdfb67c,0xf2d5a6],1):greys,stain(o,null)?painted():o.look==='beech'?oak():wood())
        // Edge boards show the way round from a distance.
        edges(at,half-.12,o.d,true);arrows(at,half,-o.d/2+1.6,o.d/2-1.2,4.2)
        for(const k of [-1,1])add(wood(),curved(lift(.05),[k*(half-.1)-.1,k*(half-.1)+.1],[-o.d/2,o.d/2],1,ceil(o.d/.7),.24,(u,t)=>[.6+u/8,t/24]),null,kitchen?0xc98f55:tone(dark))
@@ -1085,7 +1087,7 @@ export function dressTrials(scene,course,ground,native){
    out.normalize()
    for(const [i,p] of o.poles.entries()){
      const y0=ground(p.x,p.z)-.15,H=p.y1-y0+.25,at=shift(p.x,y0,p.z),rod=(r,h,color,material,y,top=r)=>add(material,new T.CylinderGeometry(top,r,h,24).translate(0,y+h/2,0),at.clone(),color)
-     if(kitchen){rod(.13,H-.5,[0xf0b429,0x3f8a84][i],painted(),0);rod(.135,.22,0xc9ced2,steel(),H-.5);rod(.125,.26,0xe58a86,foam(),H-.28)}
+     if(kitchen)pencil((m,g,c)=>add([painted,steel,foam][m](),g,at.clone(),c),H,[0xf0b429,0x3f8a84][i],i)
      else if(toys){rod(.15,H-.4,TOYS[i?1:0],painted(),0);rod(.12,.4,TOYS[i?1:0],painted(),H-.4,.04)}
      else if(yard){rod(.09,H,0xc9a24e,painted(),0);for(let y=.9;y<H;y+=1.05)rod(.105,.06,0x9a7430,painted(),y)}
      else rod(.12,H,0x8b684a,wood(),0,.1)

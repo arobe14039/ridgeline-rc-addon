@@ -25,7 +25,7 @@ test('nothing solid stands on the road, and the tunnel is open',()=>{
  assert.equal(height(grater.x,grater.z,1),tableHeight(grater.x,grater.z))
  assert.ok(kitchenCovers.roof(grater.x,grater.z,1)>7)
  for(const [id,x,z] of standing)assert.ok(tourGap(x,z)>ROAD.half+1.5,id)
- for(const o of debris[1])if(o.x>table.x0+2&&o.kind!=='flag')assert.ok(tourGap(o.x,o.z)>ROAD.half+.6,o.kind)
+ for(const o of debris[1])if(!(o.y< -4)&&o.x>table.x0+2&&o.kind!=='flag')assert.ok(tourGap(o.x,o.z)>ROAD.half+.6,o.kind)
 })
 export function lap(model,gas,steer=2.2){
  const rig=new (driverOf(model))(height,model),[,{x,z,a}]=tourStarts[0],path=tourPath.filter((p,i)=>i%2===0)

@@ -1,12 +1,37 @@
 # Changelog
 
-## 1.285.1
+## 1.287.1
 
 **Play tested with every vehicle on every trial**
 
 - The Big Chill can be finished by all seven offroad vehicles. Four of them were stopped by the asparagus and the sausages.
 - Tall Order and Cragjack no longer climb walls in the Kitchen with their big tires and land on their roof. The jars on the turning table do not tip anybody over either.
 - At The Weigh-In the lightest cars can tow the flour and the rice up onto the plate.
+
+## 1.287.0
+
+**The Kitchen is now the one from the Unreal game (its version 54)**
+
+- New on the floor: the Rumpled Runner, a rug with waves, the Scrub-a-Dub car wash, the Crumb Bowl as a stadium with goalkeepers that move, the Parcel Post, and the Marshmallow Wall behind the Victory Hop's run-out.
+- New in the pantry: the carousel, which you can drive onto, and the Biscuit Ball, a big tin with a turning floor and a waltz. Find its door.
+- Things you can knock over: 38 marshmallows, skittles, the Domino Run, cups, pantry tins, potatoes, onions and biscuits. The game counts what fell and sets it up again once you have left.
+- Small games on the floor: bubble wrap that pops, a xylophone to drive over, the Toadstool Patch, and a clockwork mouse to catch.
+- The Big Dipper's lane is sky blue, as in Unreal.
+- Planes can fly through the red door into the pantry and out again.
+- The brown lump beside the start is gone.
+- Paper models, pasta, boxes and signs are drawn more finely on High and Ultra. Low and Medium use fewer corners, to stay light on phones and tablets.
+
+## 1.286.0
+
+**The Grater Escape**
+
+- A new Kitchen job under The Big Dipper: a lane with three cheese graters as gates. One stands on a plate and holds the gate up, the other drives through to the next plate. A golden cheese waits at the end.
+- Alone it works too: tow the box of sugar onto a plate, it holds the gate for you. The tow line reaches that box from 15 m.
+- The card at the top says what comes next, as at the other jobs.
+
+**Fixed**
+
+- A truck with large wheels could climb up the side of The Spice Chest and the silver dome. Their sides stop it now.
 
 ## 1.285.0
 

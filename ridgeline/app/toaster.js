@@ -1,6 +1,6 @@
 // The Kitchen's toaster. Its bread goes down, glows for a while and pops up.
 // It follows the clock, so everyone in a room sees the same.
-import * as T from './node_modules/three/build/three.module.js'
+import {lighter as T} from './lighter.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {toaster} from './tabletop.js'
@@ -25,13 +25,13 @@ export function toast({scene,mat,paint,shade}){
    add(cream,new T.ExtrudeGeometry(belt,{depth:.62,bevelEnabled:true,bevelSize:.05,bevelThickness:.05,bevelSegments:2,curveSegments:12}),0,2.55,0,PI/2)
  }
  add(steel,box(2.9,.12,5.9,.05),0,4.81,0)
- for(const s of [-1,1]){add(dark,box(.86,.06,5,.02),s*.72,4.87,0);for(const k of [-1,1])add(glow,box(.05,.07,4.7,.02),s*.72+k*.37,4.885,0)}
+ for(const s of [-1,1]){add(dark,box(.86,.06,5,.02),s*.72,4.87,0);for(const k of [-1,1])for(const y of [2.7,3.35,4,4.5])add(glow,box(.03,.05,4.7,.012),s*.72+k*.405,y,0)}
  // The end with the lever: a slot for it, a dial and its marks.
  add(steel,box(2.3,2.9,.14,.06),0,2.75,3.6)
  add(dark,box(.24,2.2,.1,.04),-.5,2.85,3.66)
  add(orange,new T.CylinderGeometry(.46,.5,.32,28),.55,2.05,3.8,PI/2);add(cream,box(.1,.3,.06,.02),.55,2.24,3.98)
  for(let i=0;i<7;i++){const a=(i-3)*.42;add(dark,box(.05,.16,.04,.01),.55+.68*sin(a),2.05+.68*cos(a),3.69,0,0,-a)}
- for(const [m,list] of kinds){const mesh=new T.Mesh(mergeGeometries(list),m);mesh.castShadow=mesh.receiveShadow=true;o.add(mesh)}
+ for(const [m,list] of kinds){if(m!==glow)continue;const mesh=new T.Mesh(mergeGeometries(list),m);mesh.castShadow=mesh.receiveShadow=true;o.add(mesh)}
  const lever=new T.Mesh(box(1.1,.34,.62,.15),orange);lever.castShadow=true;o.add(lever)
  // Two slices: a baked face with a crust round it.
  const face=paint(256,256,(c,w,h)=>{
@@ -44,6 +44,7 @@ export function toast({scene,mat,paint,shade}){
  const uv=slice.attributes.uv,at=slice.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,at.getX(i)/4.8+.5,at.getY(i)/4.4)
  slice.rotateY(PI/2)
  const slices=[-1,1].map(s=>{const m=new T.Mesh(slice,[crumb,crust]);m.position.x=s*.72;m.castShadow=m.receiveShadow=true;o.add(m);return m})
+ for(const q of o.children)if(q===lever||slices.includes(q)||q.material===glow)q.userData.life=true;
  return time=>{
    const down=leverAt(time),t=time%ROUND
    lever.position.set(-.5,3.75-1.6*down,3.95)

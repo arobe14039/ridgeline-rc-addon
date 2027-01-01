@@ -1,6 +1,6 @@
 // Kitchen things no scan exists for: waffles, doughnut arches, pencils,
 // chopsticks, glazed trays, cloth-bound books and wooden rulers.
-import * as T from './node_modules/three/build/three.module.js'
+import {lighter as T} from './lighter.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {grain} from './surface.js'
 const {PI,sin,cos,hypot,min,max,abs,floor,sqrt}=Math
@@ -198,8 +198,10 @@ export function bakery({add,mat,paint,rand,box,ring,cylinder}){
  })})
  function book(x,y,z,w,d,i){
    const cloth=linen[i%5]
-   box(leaves,x+.05,y-.117,z,w-.2,.17,d-.2,.02)
-   for(const dy of [-.215,-.02])box(cloth,x,y+dy,z,w,.04,d,.016)
+   for(let k=0;k<9;k++){const q=(k-4)/4.6,n=.035*(1-q*q)+.006*Math.sin(k*2.6+i),g=new T.BoxGeometry(w-.2-n*2,.0182,d-.2-n*2);add(g,leaves,x+.05-n*.4+.004*Math.sin(k*5+i),y-.117+q*.0866,z)}
+   {const m=linen[(i*2+3)%5],W=.17,u=x+w*(.18+.09*Math.sin(i*2.3)),g=new T.BoxGeometry(W,.012,1,2,1,40),P=g.attributes.position,F=z+d/2,way=[[F-.35,y-.112],[F-.1,y-.112],[F+.03,y-.118],[F+.075,y-.15],[F+.1,y-.2],[F+.16,y-.222],[F+.3,y-.223],[F+.46+.05*Math.sin(i*4),y-.222]],C=new T.CatmullRomCurve3(way.map(([b,a])=>new T.Vector3(0,a,b)))
+    for(let k=0;k<P.count;k++){const v=P.getZ(k)+.5,o=P.getY(k),c=C.getPoint(v),n=C.getTangent(v);P.setXYZ(k,u+P.getX(k)+(v>.6?.12*(v-.6)*Math.sin(i*3+1):0),c.y+o*Math.max(.3,Math.abs(n.z)),c.z+(v>.98&&Math.abs(P.getX(k))<.01?-.07:0)-o*n.y)}g.computeVertexNormals();add(g,m,0,0,0)}
+   for(const dy of [-.215,-.02])box(cloth,x,y+dy,z,w,.04,d,.019)
    // A rounded spine with raised bands.
    add(new T.CylinderGeometry(.118,.118,d,14,1,false,PI,PI),cloth,x-w/2+.03,y-.1175,z,PI/2)
    for(let k=0;k<4;k++){
