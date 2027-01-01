@@ -2328,7 +2328,7 @@ const chores=createJobs({holds:k=>rescue.holds(k),attached:()=>rescue.attached,r
  guides:()=>!games.on&&!games.daring&&!games.setting&&!trials.active&&!winged()&&selection!==HELI&&!document.body.classList.contains('challenged'),
  about:([x,y,z],far)=>1+[...others.values()].filter(o=>o.proxy&&Math.hypot(o.proxy.p.x-x,o.proxy.p.y-y,o.proxy.p.z-z)<far).length,
  cam,scene:()=>scene,course:()=>course,me:()=>id,sim:()=>sim,done:games.done,finish:games.finish,want:()=>games.want,
- say:games.say,sound:(name,power)=>sound.item?.(name,power,0),shove:(rig,list)=>rescue.shove(rig,STEP,list,true),
+ say:games.say,sound:(name,power)=>sound.item?.(name,power,0),shove:(rig,list)=>rescue.shove(rig,STEP,list,true),height:(x,z,y)=>terrainHeight(x,z,y),
  // Whoever plays a game or flies is not told about the jobs.
  idle:()=>!games.playing&&!trials.active&&!winged(),cheer(){games.cheer();rumble.pulse?.(.4,.5,.2)}})
 // The Victory Hop: a contest that is always open.

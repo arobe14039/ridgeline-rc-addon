@@ -9,7 +9,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms))
 async function setup(places){
  const drivers=new Set,room={drivers,race:false,revision:1,course:1};let n=0
  const cars=places.map(([x,y,z,a])=>{const s={id:++n,readyState:1,mass:4.6,heard:[],party:null,send(t){this.heard.push(JSON.parse(t))},state:null};s.at=(x,y,z,a=0)=>{s.state=Array(55).fill(0);Object.assign(s.state,{0:s.id,1:x,2:z,3:a,7:y,9:Math.sin(a/2),11:Math.cos(a/2),18:vehicles.findIndex(m=>m.id==='tall-order')})};s.at(x,y,z,a);drivers.add(s);return s})
- room.shared=sharedRoom(room);room.roam=createRoam(room,{hire:()=>99,world:()=>kitchenWorld('scale')})
+ room.shared=sharedRoom(room);room.roam=createRoam(room,{hire:()=>99,world:kind=>kitchenWorld(kind)})
  const all={did:[]}
  const run=(sec,each)=>{for(let i=0;i<sec*30;i++){for(const s of cars)s.lastUpdate=Date.now();each?.(1/30);room.shared.advance(1/30);room.roam.tick(1/30);room.shared.broadcast();const t=room.roam.progress();if(t){const {work}=JSON.parse(t);all.did.push(...work.did??[]);Object.assign(all,work,{did:all.did})}}return all}
  run(.1);await wait(700);run(.1)
