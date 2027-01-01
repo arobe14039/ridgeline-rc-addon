@@ -40,7 +40,7 @@ Open **Menu → Settings** and choose a level, or **Settings** on the home scree
 |---|---|---|
 | Low | Up to 960 × 540, simple lighting, no shadows | Very old computers |
 | Medium | Up to 1600 × 900, shadows and reflections | Laptops and phones |
-| High | Up to 1.6× display scale, depth of field, glow and surface detail | Most desktops |
+| High | Up to 1.6× display scale, depth of field, motion blur, sunbeams, glow and surface detail | Most desktops |
 | Ultra | At least 1.5× display scale up to 4K, widest shadows, longest views | Powerful graphics cards |
 
 Every level lowers its resolution while frames run slow and restores it when they are quick again. Low and Medium also use smaller pictures on objects, and distant vehicles are drawn with fewer triangles. The interface stays sharp, and physics and network rates are the same at every level. Edge smoothing changes when you reload after switching to or from Low.

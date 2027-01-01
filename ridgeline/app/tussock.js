@@ -337,7 +337,7 @@ function face(p,m,lamp){
  block(p,m.panel,mirror([[3.6,23.4,-37.3],[4.2,17.4,-37.2]]),mirror([[3.6,23.4,-36],[4.2,17.4,-36]]),.2)
  box(p,m.deep,0,20.6,-37.5,3.4,4,.4,.2);for(const x of [-1,1])disc(p,m.steel,x*2.9,18.4,-37.5,.3,.4,6)
  // The name pressed into the lid.
- const name=decal(1024,140,c=>{letters(c,'BOG BADGER',27,23,960,94,17,'rgba(120,126,130,.5)',.2);letters(c,'BOG BADGER',22,18,960,94,17,'#0a0b0c',.2)})
+ const name=decal(1024,140,c=>{letters(c,'BOG BADGER',27,23,960,94,17,'rgba(0,0,0,.7)',.2);letters(c,'BOG BADGER',22,18,960,94,17,'#efe7d3',.2)})
  sticker(p,name,[4.1,36.95,-35.98],[-4.1,36.95,-35.98],[4.1,35.85,-36.78])
 }
 // Plate from an outline in space, thickened toward the machine's middle.

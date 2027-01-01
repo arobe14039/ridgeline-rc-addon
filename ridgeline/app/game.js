@@ -147,7 +147,7 @@ document.addEventListener('visibilitychange',()=>document.hidden?sentinel.clear(
 setInterval(()=>{if(!document.hidden)sentinel.mark(preset,players>1)},60000)
 const $=id=>document.getElementById(id),cam=new T.PerspectiveCamera(55,1,.05,350),gl=new T.WebGLRenderer({antialias:!quality.simple,alpha:true,powerPreference:'high-performance'})
 gl.toneMapping=T.CustomToneMapping
-const pipeline=createPipeline(gl,cam),sunTint=new T.Color(1,.72,.42)
+const pipeline=createPipeline(gl,cam)
 // The Kitchen is 1 and the Proving Ground 3: these numbers are in links, saved times and packets.
 let scene=new T.Scene(),course=1,revision=-1,host=null
 const courses=[,'Kitchen',,'Proving Ground'],maps=[1,3]
@@ -1589,8 +1589,8 @@ const settingParts={
      },{id:'light',detail:mine?mood(evening):'The host of this drive chooses it for everybody'})
      b.disabled=!mine;section(pane,'Time of day',[b],'rows')
    }
-   const effects=[['focus','Background blur','Soft focus far behind your vehicle'],['glow','Glow','Halo around lamps and bright windows']]
-   section(pane,'Effects',effects.map(([key,name,detail])=>toggle(name,()=>fx[key],on=>{fx[key]=on;keepFx()},{id:'fx-'+key,detail:detail+(quality.post?'':', on High and Epic')})),'rows')
+   const effects=[['motion','Motion blur','Streaks on what rushes past'],['focus','Background blur','Soft focus far behind your vehicle'],['glow','Glow','Halo around lamps and bright windows'],['beams','Sunbeams','Shafts of light, on High and Epic']]
+   section(pane,'Effects',effects.map(([key,name,detail])=>toggle(name,()=>fx[key],on=>{fx[key]=on;keepFx()},{id:'fx-'+key,detail:detail+(quality.post||key==='beams'?'':', on High and Epic')})),'rows')
  },
  Display(pane){
    const rows=section(pane,'Display',[],'rows')
@@ -1636,7 +1636,7 @@ function settingsPane(pane){
  window.syncFullscreen?.()
 }
 // The switches for effects, remembered by this browser.
-const fx={focus:true,glow:true}
+const fx={motion:true,focus:true,glow:true,beams:true}
 try{Object.assign(fx,JSON.parse(localStorage.getItem('rc.effects')))}catch{}
 const keepFx=()=>{pipeline.fx=fx;try{localStorage.setItem('rc.effects',JSON.stringify(fx))}catch{}}
 pipeline.fx=fx
@@ -1983,12 +1983,22 @@ function controller(dt){
  previous=down
  return result
 }
+// What moves with the vehicle, measured once in its own axes: it stays sharp while the rest streaks by.
+const boxes=new WeakMap()
+function boxOf({p}){
+ if(!boxes.has(p)){
+  const all=new T.Box3(),back=p.matrixWorld.clone().invert(),one=new T.Box3()
+  p.traverse(o=>{if(!o.isMesh||!o.visible||o.isInstancedMesh)return;o.geometry.boundingBox??o.geometry.computeBoundingBox();all.union(one.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld.clone().premultiply(back)))})
+  boxes.set(p,all.expandByScalar(.06))
+ }
+ return boxes.get(p)
+}
 // Trail camera: rack focus on the truck, softer in close views.
 function trailCamera(distance,close){
  if(!quality.post){gl.render(scene,cam);return}
- pipeline.render(scene,{distance,blur:photo.on?photo.blur:winged()?.7:close?8:2.4,sun:null,rays:.9,tint:sunTint})
+ pipeline.render(scene,{distance,blur:photo.on?photo.blur:winged()?.7:close?8:2.4,car:photo.on||!car.p.visible?null:{p:car.p,box:boxOf(car)},beams:{course,day:1-(stages[course]?.dusk?.value??0)}})
 }
-trailCamera.compile=()=>pipeline.compile(scene)
+trailCamera.compile=()=>pipeline.compile(scene,course)
 const trickNames={roll:'Barrel roll',loop:'Loop'}
 function flightNews(){
  if(sim.trick){
