@@ -73,6 +73,8 @@ export function shot(kind){
  const box=el('span','rgShot'),image=new Image();image.alt='';image.decoding='async';image.src=globalThis.boot?.card('game-'+kind)??'';box.append(image);return box
 }
 // `how(what)`: the key for 'yes', 'no', 'left' or 'right' as text for symbols(), or a key of the keyboard as {key}, or nothing.
+// How far down a trial's own signs reach.
+const signsLow=()=>Math.round(['trial','trialNote','trialMedal'].reduce((low,id)=>{const e=document.getElementById(id);return e?.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'?max(low,e.getBoundingClientRect().bottom):low},0))
 export function createRoamHud({how}){
  document.head.append(Object.assign(el('style'),{textContent:CSS}))
  const root=el('div'),board=el('div','rgBoard'),card=el('div','rgCard'),say=el('div','rgSay'),aim=el('div'),has=el('div'),hasText=el('b')
@@ -86,7 +88,7 @@ export function createRoamHud({how}){
  let low=0,wide=0
  new ResizeObserver(()=>{const b=root.getBoundingClientRect();low=b.bottom;wide=b.width/2+90}).observe(root)
  const text=(e,t)=>{if(e.textContent!==t)e.textContent=t}
- let key='',sayUntil=0,clock=null,bar=null,shown=false
+ let key='',sunk=0,sayUntil=0,clock=null,bar=null,shown=false
  for(const e of [root,board,card,say,aim,has])e.hidden=true
  const hint=what=>{const k=how(what);if(!k)return '';const s=el('span','rgKey');s.append(typeof k==='string'?symbols(k):el('kbd','',k.key));return s}
  const press=(b,run)=>{b.type='button';b.tabIndex=-1;b.onpointerdown=e=>e.stopPropagation();b.onclick=e=>{e.preventDefault();b.blur();run()};return b}
@@ -157,6 +159,8 @@ export function createRoamHud({how}){
    },
    show(on){
      say.hidden=performance.now()>sayUntil||!card.hidden
+     // In a trial it stands under the clock and what belongs to it.
+     const deep=say.hidden||root.hidden?0:signsLow(),down=deep&&Math.round((deep-root.getBoundingClientRect().top)/(root.currentCSSZoom||1)+8);if(down!==sunk){sunk=down;say.style.marginTop=down?down+'px':''}
      const any=on&&(!board.hidden||!card.hidden||!say.hidden)
      document.body.classList.toggle('carded',any&&!card.hidden);document.body.classList.toggle('voting',any&&!card.hidden&&card.classList.contains('rgVote'))
      document.body.classList.toggle('cheering',any&&!card.hidden&&card.classList.contains('stage'))
