@@ -24,6 +24,8 @@ export function distanceText(units){
 export function lengthText(units){
  return current==='mph'?Math.round(units*DISPLAY/.3048)+' ft':(units*DISPLAY).toFixed(1)+' m'
 }
+// With one decimal, for what is measured.
+export const fineText=units=>current==='mph'?(units*DISPLAY/.3048).toFixed(1)+' ft':(units*DISPLAY).toFixed(1)+' m'
 export function toggleSpeedUnit(){
  current=current==='mph'?'kmh':'mph'
  try{localStorage.setItem(KEY,current)}catch{}

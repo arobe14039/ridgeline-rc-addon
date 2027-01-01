@@ -28,7 +28,7 @@ const blocks=root=>{const g=roamModel('Podium');if(g)root.add(g)}
 export const roamPodium=createPodium({steps:STEPS,blocks})
 export function createRoamGames(o){
  const root=new T.Group(),fx=createRaceFx((x,z,y)=>o.height(x,z,y)),v=new T.Vector3(),q=new T.Quaternion(),m=new T.Matrix4(),size=new T.Vector3(),up=new T.Vector3(0,1,0)
- const how=what=>o.onPad()?{yes:'D-pad right',no:'D-pad left',left:'D-pad left',right:'D-pad right'}[what]:o.touch()?'':{key:o.keyed()?{yes:'/',right:'/'}[what]??'':{yes:'B',no:'N',left:'N',right:'B'}[what]}
+ const how=what=>o.onPad()?{'hook1':'D-pad down','hook-1':'RB',yes:'D-pad right',no:'D-pad left',left:'D-pad left',right:'D-pad right'}[what]:o.touch()?'':{key:o.keyed()?{yes:'/',right:'/'}[what]??'':{'hook1':'T','hook-1':'T',yes:'B',no:'N',left:'N',right:'B'}[what]}
  const hud=createRoamHud({how:what=>{const k=how(what);return k&&(typeof k==='string'||k.key)?k:null}})
  let now={},heard=0,answered=-1,echo=null,sign=null,outside=false,slow=0,turn=0,seen='',sawAt=0,things=null,token=0,podium=null,launching=0,saved={best:{},won:{},done:[]}
  root.name='roam-games';root.add(fx.object)
@@ -448,11 +448,17 @@ export function createRoamGames(o){
    else if(!card&&!board&&s)board={title:'Your new dare',under:s.stage==='ready'?'Ready for the others':s.stage==='count'?'It begins where you stand':'Drive anywhere, then mark the end',now:'',time:o.clock(s.time),rows:[],wide:true,
      keys:[...s.stage==='count'?[]:[[s.stage==='ready'?'Ask everybody':'Mark the end','yes',()=>dares.press(true),true]],[s.stage==='ready'?'Throw it away':'Stop','no',()=>dares.press(false)]]}
    else if(!card&&!board&&dares.ask>0)card={key:['dare',now.dare.n,now.dare.time],small:'Once more?',title:dares.title(),lines:[dares.word||dares.lineOf()],of:DARE.again,left:dares.ask,ask:['Not now','Drive it again',yes=>dares.press(yes)]}
+   const hop=o.hop()
+   // On a small screen the length goes into the question.
+   const {classList:c}=document.body,tight=hop.asks&&(c.contains('short')||c.contains('narrow')&&c.contains('touch')),went=tight&&hop.news
+   if(!card&&!board&&hop.asks)card={key:['hop'],small:went?went.title:'The Victory Hop',title:'Jump again?',lines:[went?went.line:'Back to the last straight of the ramp'],of:8,left:hop.ask,ask:['Not now','Jump again',yes=>hop.press(yes)]}
+   hud.hop(visible&&!board&&!tight?hop.news:null,visible&&!board?hop.board:null)
    hud.together(visible&&shared());hud.board(board);hud.card(visible?card:null)
-   const to=visible&&daring()?{x:now.dare.end[0],y:now.dare.end[1]+1,z:now.dare.end[2]}:visible&&mine&&g.stage!=='over'?goal(g,mine):null
+   const t=visible&&!card&&!board&&!hop.news?o.task():null;hud.task(t&&{...t,run:o.hooks})
+   const to=visible&&daring()?{x:now.dare.end[0],y:now.dare.end[1]+1,z:now.dare.end[2]}:visible&&mine&&g.stage!=='over'?goal(g,mine):t?.spot?{x:t.spot[0],y:t.spot[1],z:t.spot[2],task:true}:null
    const prize=visible&&mine&&!g.alone&&(g.kind==='butter'||g.kind==='top')&&g.stage!=='over'&&g.holder&&g.holder!==id?bodyOf(g.holder):null
    const {clientWidth:w,clientHeight:h}=o.canvas
-   hud.point(to&&onScreen(to,{named:to.named}),prize&&onScreen({x:prize.p.x,y:prize.p.y+(g.kind==='butter'?2.6:3.1),z:prize.p.z},{text:who(g.holder)+' has the '+(g.kind==='butter'?'butter':'crown')}),w,h)
+   hud.point(to&&onScreen(to,{named:to.named,task:to.task}),prize&&onScreen({x:prize.p.x,y:prize.p.y+(g.kind==='butter'?2.6:3.1),z:prize.p.z},{text:who(g.holder)+' has the '+(g.kind==='butter'?'butter':'crown')}),w,h)
    hud.show(visible)
  }
  // The list of those on the same trial or dare: times, how far they are, and how long the others have left.
@@ -477,6 +483,7 @@ export function createRoamGames(o){
    if(now.party?.pick&&!now.party.chosen&&now.party.in.includes(id))return yes=>vote(yes?1:0)
    if(daring())return yes=>yes?giveUp():back()
    if(dares.asks&&!i)return dares.press
+   if(o.hop().asks&&!i&&!now.game&&!now.party)return o.hop().press
    return !now.game&&!now.party&&!i&&echo&&performance.now()<echo.until?repeat:null
  }
  const api={
