@@ -1,5 +1,11 @@
 # Changelog
 
+## 9.9.9
+
+**Walls in the Kitchen no longer roll you over**
+
+- When you scrape along a wall, a cupboard or a stack of books, your wheels stay on the floor and no longer climb it.
+
 ## 1.297.1
 
 **Table legs and poles in the Kitchen stop you as they should**

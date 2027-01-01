@@ -65,6 +65,9 @@ test('a table leg or a pole stops a vehicle and does not throw it into the air',
  const dx=-.6,dz=.8;for(const id of ['tall-order','cragjack','apex-27','furrowby'])for(const off of [-.6,0,.6]){
   const r=drive(car(id),141-dx*6+dz*off,113.5-dz*6-dx*off,atan2(-dx,-dz),2.5,q=>[max(0,min(1,(8-hypot(q.v.x,q.v.z))*.8))],-27.2);assert(r.high<-26.3&&up(r.q)>.7,id+' at '+off+' rises to '+r.high.toFixed(1))}
 })
+test('wheels do not climb a wall that the vehicle scrapes along',()=>{
+ for(const [x,z,yaw] of [[-28.8,-122.2,3.78],[195.6,-21.3,2.12],[-102.7,-28.2,1.06]]){const {q}=drive(car('tall-order'),x,z,yaw,3.2,q=>[hypot(q.v.x,q.v.z)<8?.8:0],-27.3);assert(up(q)>.7,'rolled at '+[q.p.x,q.p.z].map(Math.round))}
+})
 test('boats and the toy train wait for a parked car, and catch up when it has gone',{skip:!places.camp},()=>{
  const model=tune(CARS[0],[]),rig=(x,y,z)=>({p:{x,y,z},v:{x:0,y:0,z:0},q:{x:0,y:0,z:0,w:1},omega:{x:0,y:0,z:0},yaw:0,model})
  for(const n of ['boat0','toytrain']){const o=of(n),far=rig(o.at[0]+25,o.at[1],o.at[2]);let t=0;const run=(r,s)=>{for(const e=t+s;t<e;t+=STEP)moveParts(STEP,[r],t)};run(far,1)
