@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.281.0
+
+**The pantry behind the red door**
+
+- The Kitchen's red door stands open. Behind it is a whole new room: a walk-in pantry with shelves, jars, sacks and a tower of biscuit tins with a carousel that turns, a clock that tells your time and little people who watch.
+- The Larder Run, a new time trial in there: twice up round the shelves, down a spiral round the tins, and out through the door. It is about 960 m long.
+- The Pantry and the Larder Run are on the map and in the list of places.
+- Banked lanes and hollows no longer stop a car like a wall when its nose dips. On Helter-Skelter and in the pantry you keep your speed.
+
 ## 1.280.0
 
 **Paints, antenna toppers and the Specials**

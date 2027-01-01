@@ -2,6 +2,7 @@
 // Unreal version. Each becomes up to three shapes by distance, sixteen bytes a corner, all drawn with one material.
 //   npm install --no-save meshoptimizer sharp      (in a folder, MODULES=<that folder>)
 //   MODULES=<folder> UNREAL=<ridgeline-unreal> node tools/kitchen-movers/pack.mjs [ridgeline/app]
+// ONLY=<a pattern> packs just the models whose name fits and keeps the others as they are in the file (fewer models to load).
 // Writes kitchen-room-movers.bin, scan-train.webp and moverdata.js. moverpack.js reads them.
 import fs from 'node:fs'
 import path from 'node:path'
@@ -93,7 +94,11 @@ function heights(file,step){
  return {x0:+x0.toFixed(4),z0:+z0.toFixed(4),step,w,d,bytes:new Uint8Array(Int16Array.from([...T,...L]).buffer)}
 }
 const parts=[],list=[];let at=0;const put=b=>{const o=[at,b.length];parts.push(Buffer.from(b));at+=b.length;return o},table=[]
-for(const m of MODELS){const groups=corners(m).map(g=>pack(g,m.errors)),was=at
+const ONLY=process.env.ONLY&&new RegExp(process.env.ONLY)
+if(ONLY){const b=fs.readFileSync(path.join(APP,'kitchen-room-movers.bin')),n=b.readUInt32LE(0),{models}=JSON.parse(b.subarray(4,4+n)),from=4+n
+ for(const m of models){if(ONLY.test(m.n))continue;const keep=o=>{while(at%4)put(Buffer.alloc(1));const [a,l]=o,r=put(b.subarray(from+a,from+a+l));o[0]=r[0]}
+  for(const g of m.g)for(const l of g.l)if(l){keep(l.v);keep(l.x)};if(m.h){const o=[m.h.at,m.h.w*m.h.d*4];keep(o);m.h.at=o[0]}list.push(m)}}
+for(const m of MODELS){if(ONLY&&!ONLY.test(m.name))continue;const groups=corners(m).map(g=>pack(g,m.errors)),was=at
  list.push({n:m.name,g:groups.map(g=>({f:g.f,o:g.o,k:g.k,b:g.b,l:g.levels.map(l=>l&&{n:l.n,i:l.i,v:put(l.vb),x:put(l.ib)})}))})
  if(m.solid){const {bytes,...h}=heights(m.files[0].file,m.solid);if(at%2)put(Buffer.alloc(1));list.at(-1).h={...h,at};put(bytes)}
  table.push([m.name,groups.map(g=>g.levels.map(l=>l?round(l.i/3):'-').join('/')).join('  '),round((at-was)/1024)+' KB'].join('\t'))}

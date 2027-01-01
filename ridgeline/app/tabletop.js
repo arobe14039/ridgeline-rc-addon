@@ -5,7 +5,7 @@ import {offroadHeight,offroadGrip,offroadCovers,offroadPlaces,offroadRegion,sout
 import {noseOf,tailOf} from './tuning.js'
 import {byCourse} from './stages.js'
 import {rampTop,rampRoof,onRamp,rampPlaces,RAMP,ROOM_FLOOR} from './megaramp.js'
-import {roomTop,roomRoof,roomIsOpen,hidden,ROOM} from './roomsolid.js'
+import {roomTop,roomRoof,roomIsOpen,hidden,inLarder,ROOM} from './roomsolid.js'
 import {parts,partTop,partRoof,partFlow} from './roomparts.js'
 import {inFlour,table,onTable,tableHeight,tableCovers,tableSlabs,tableGrip,dinnerPlaces,dinnerRegion} from './pizzeria.js'
 
@@ -24,6 +24,8 @@ export const tablePlaces=[
  ['Cocoa Curve',26,74,'Hairpin'],['Sugar Rush',-4,64,'Double'],['Caramel Hook',-32,54,'Reverse bank'],...offroadPlaces,...dinnerPlaces,...rampPlaces
 ]
 // Round the counter: name, x, z, what it is, and how high it lies.
+// Behind the red door.
+export const larderPlace=['The Pantry',299,-125,'Larder Run',-28]
 export const roomPlaces=[
  ['Countertop Cruise',-128.6,40,'Window worktop',0],['Stove Street',60,-184,'Along the stove',0],['Bakery Row',237,40,'Cake and cards',0],
  ['The High Line',225,-20,'Track under the ceiling',62],['Helter-Skelter',-108,150,'Slide to the floor',-15],['Noodle Canyon',-85,-66,'Offroad trial',-24],
@@ -37,6 +39,7 @@ export const offTable=(x,z,pad=0)=>(Math.abs(x)>tableWidth/2-pad||Math.abs(z-tab
 export const offKitchen=(x,z,y,pad=0)=>roomIsOpen()?(!(x>ROOM.x0+pad&&x<ROOM.x1-pad&&z>ROOM.z0+pad&&z<ROOM.z1-pad)||y<ROOM.floor-2)&&!hidden(x,z,y)&&!hidden(x+(x<50?-1:1)*(pad+.3),z,y):offTable(x,z,pad)&&!(RAMP&&pad<=1&&y>-4)&&!onRamp(x,z,y,pad>1)
 const {min,max,abs,sin,cos,hypot,PI}=Math
 export function tableRegion(x,z,y=0){
+ if(inLarder(x,z))return larderPlace
  if(y<-20)return roomPlaces.slice(5).find(p=>hypot(p[1]-x,p[2]-z)<26)??roomPlaces[6]
  if(offTable(x,z)&&!onRamp(x,z,y))return y>50?roomPlaces[3]:roomPlaces.filter(p=>abs(p[4]-y)<12).reduce((a,b)=>!a||hypot(b[1]-x,b[2]-z)<hypot(a[1]-x,a[2]-z)?b:a,null)??roomPlaces[6]
  if(offTable(x,z)&&onRamp(x,z))return rampPlaces[z>149&&x<200?1:0]

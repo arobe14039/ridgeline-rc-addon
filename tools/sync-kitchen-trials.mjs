@@ -1,6 +1,6 @@
 // The trials of the Kitchen's own room (Countertop Cruise, Bakery Row, The High Line ...) were laid out in the Unreal
 // version, on the same shapes. This copies them here:
-//   node tools/sync-kitchen-trials.mjs <folder with the Unreal version's counters-Kitchen.json, tunnel- and mousehole-Kitchen.json> <its commit>
+//   node tools/sync-kitchen-trials.mjs <folder with the Unreal version's counters-Kitchen.json, tunnel-, mousehole- and pantry-Kitchen.json> <its commit>
 import {readFileSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 const [from,commit='unknown']=process.argv.slice(2),read=k=>JSON.parse(readFileSync(join(from,k+'-Kitchen.json'),'utf8')),r=(v,n=3)=>typeof v==='number'?+v.toFixed(n):v
@@ -10,7 +10,7 @@ const LATER=[]
 // A lap that falls further than this goes back to its last checkpoint. The others never leave their level.
 const FELL={'countertop-cruise':-5,'bakery-row':-5,'high-line':45}
 const events=[]
-for(const kind of ['counters','tunnel','mousehole']){
+for(const kind of ['counters','tunnel','mousehole','pantry']){
  const {trials}=read(kind)
  for(const {id,name,kind:type,once,course,start,gates,restarts,grade,medals,path,boosts} of trials){
    if(LATER.includes(id))continue
