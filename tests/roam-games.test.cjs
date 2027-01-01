@@ -3,7 +3,7 @@
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const url=process.env.GAME_URL||'http://localhost:3000'
-const controls=['.tl','#rescue','#garageBtn','#online','#menu','#recover','#camera','#dash','#lean','#map','#hints','#steeringWheel','#drift','.pedals [data-key=s]','.pedals [data-key=w]','#joinLocal','.rgBoard','.rgCard','.rgSay','#rgCrew','.rgTask','.rgFar','#rgHop']
+const controls=['.tl','#rescue','#garageBtn','#online','#menu','#recover','#camera','#dash','#lean','#map','#hints','#steeringWheel','#drift','.pedals [data-key=s]','.pedals [data-key=w]','#joinLocal','.rgBoard','.rgCard','.rgSay','#rgCrew','.rgTask','.rgFar','#rgHop','#rgMine']
 const problems=[],errors=[]
 ;(async()=>{
  const b=require('./driver.cjs')(await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']}))
@@ -25,6 +25,7 @@ window.jobs=chores;window.hop=hop;window.games=games;window.tow=tow;window.me=()
  const measure=(page,list)=>page.evaluate(list=>list.flatMap(s=>{const e=document.querySelector(s);if(!e||!e.getClientRects().length||getComputedStyle(e).visibility==='hidden')return [];const r=e.getBoundingClientRect();return [[s,r.left,r.top,r.right,r.bottom]]}),list)
  // What the server would say, for each state of the screen.
  const states={
+   mine:'{game:{...game,kind:"top",holder:id}}',
    hop:'(Object.defineProperties(hop,{news:{configurable:true,get:()=>({title:"123.4 ft",line:"12.3 ft from the middle, your best stop",good:true})},board:{configurable:true,get:()=>[{head:"Race cars"},["Somebody Long","#fa0","123.4 ft","12.3 ft",false,true,true],["You","#f00","99.4 ft","none",true,false,false],{head:"Crawlers"},["Somebody Long","#fa0","23.4 ft","12.3 ft",false,true,true]]}}),{})',
    again:'(Object.defineProperties(hop,{asks:{configurable:true,get:()=>true},ask:{configurable:true,get:()=>5}}),{})',
    unhop:'(Object.defineProperties(hop,{asks:{get:()=>false},news:{get:()=>null},board:{get:()=>null}}),{invite:{what:"butter",by:9,stage:"asking",left:15,said:[[id,"waiting"],[9,"yes"]]}})',
