@@ -29,10 +29,13 @@ async function main(){
  const first=await open(browser,'pt'+Date.now()),tasks=Object.fromEntries(plan.filter(r=>r.kind==='task').map(r=>[r.id,r])),list=kind==='tasks'?(await first.evaluate(()=>PT.cars())).flatMap(car=>Object.keys(tasks).map(trial=>({trial,car}))):await first.evaluate(k=>PT.list(k),kind)
  const queue=list.filter(r=>(cars==='all'||cars.split(',').includes(r.car))&&(which==='all'||which.split(',').includes(r.trial)))
  console.log(queue.length+' runs')
+ let made=0
  const work=async page=>{
    for(let r;r=queue.shift();){
      const at=Date.now();let out
      try{out=tasks[r.trial]?await page.evaluate(([r,t])=>PT.task(r,t),[r,tasks[r.trial]]):await page.evaluate(([r,line])=>PT.run(r,line),[r,lines[r.trial]])}catch(e){out={...r,result:'error',note:String(e).slice(0,300)}}
+     // A page that ran out of memory: a new one, and the run once more.
+     if(/crashed|closed/.test(out.note??'')){await page.close().catch(()=>{});page=await open(browser,'ptn'+Date.now()+made++);if(!r.again){queue.unshift({...r,again:true});continue}}
      out.wall=(Date.now()-at)/1000;out.errors=page.errors.splice(0)
      fs.writeFileSync(path.join(OUT,`${r.trial}--${r.car}.json`),JSON.stringify(out))
      console.log([r.trial,r.car,out.result,out.time?.toFixed(1)??'',(out.faults?.length??0)+' faults',out.wall.toFixed(0)+' s',(out.faults??[]).slice(0,6).map(f=>f.gate+':'+f.why+'@'+f.at.join('/')+' '+f.speed+'m/s').join('; '),out.errors[0]?.slice(0,200)??'',out.note??'',(out.notes??[]).join(', ')].join(' | '))

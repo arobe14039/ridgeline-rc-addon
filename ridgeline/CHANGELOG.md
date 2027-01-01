@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.293.1
+
+**Noodle Canyon**
+
+- Dust Baron and Tall Order no longer get stuck on the steep pasta when they drive slowly.
+
 ## 1.293.0
 
 **Table and road up close, as in Unreal**
