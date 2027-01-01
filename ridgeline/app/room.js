@@ -1,5 +1,5 @@
 import {createWorld} from './jolt.js'
-import {items,anchors,span,ramp} from './shared.js'
+import {items,span,ramp} from './shared.js'
 import {hook} from './roamhook.js'
 import {surface,paperHeight,offTable,deck,kitchenSlabs} from './tabletop.js'
 import {vehicles as fleet} from './models.js'
@@ -172,7 +172,7 @@ async function kitchenWorld(course=1){
 export {kitchenWorld}
 
 // One independent authority per room. Link endpoints are always server
-// driver IDs or predefined anchors. A client cannot submit forces or poses
+// driver IDs or things on the course. A client cannot submit forces or poses
 // for a prop or another driver.
 export function sharedRoom(room){
  let physics=null,epoch=0,links=[],requests=[],tick=0,prev=[],sag=0,roll=0,v=0,w=0
@@ -199,18 +199,14 @@ export function sharedRoom(room){
      else physics=next
    }).catch(e=>console.error('Course physics unavailable',e))
  }
- function anchor(index){
-   const [x,z]=anchors[room.course][index]
-   return [x,(room.course===3?0:fixed(x,z))+.8,z]
- }
- function connect(s,b,index){
+ function connect(s,b){
    // Between two vehicles it runs from the nearest end to the nearest end.
-   const rear=!!b&&closer(s,bodyPos(b)),tail=!!b&&closer(b,hook(s.state,rear)),p=hook(s.state,rear),q=b?hook(b.state,tail):anchor(index)
+   const rear=closer(s,bodyPos(b)),tail=closer(b,hook(s.state,rear)),p=hook(s.state,rear),q=hook(b.state,tail)
    const length=distance(p,q)
    if(length>35||length<1)return notice(s,length<1?'Too close to the hook. Move back a little':'Too far from the hook. Move closer')
    release(s)
-   if(b)release(b)
-   links.push({a:s.id,b:b?.id||0,index,rear,tail,length,rate:0})
+   release(b)
+   links.push({a:s.id,b:b.id,rear,tail,length,rate:0})
  }
  // ---- The tow line on things ---------------------------------------------------------------
  // A link to one has the index -10 less its number: from 0 the Kitchen's jobs (roamwork.js), from 100 the loose things of the course.
@@ -261,7 +257,6 @@ export function sharedRoom(room){
    }
    // Who has something on the line may take the next thing instead.
    if(busy(s)&&!(action==='hook'&&link))return
-   if(action==='anchor'&&Number.isInteger(target)&&target>=0&&target<anchors[room.course].length)return connect(s,null,target)
    if(action==='hook'&&Number.isInteger(target)&&target<0&&!room.race)return hookOn(s,-1-target)
    const other=driver(target)
    if(airborne(other)||!other||s===other||parked(other)||busy(other))return
@@ -339,7 +334,7 @@ export function sharedRoom(room){
        return true
      }
      if(airborne(a)||(l.b&&(parked(b)||airborne(b))))return false
-     const p=hook(a.state,!!l.rear),q=l.index<=-10?spot(thing(l),l.at):b?hook(b.state,l.tail):anchor(l.index)
+     const p=hook(a.state,!!l.rear),q=l.index<=-10?spot(thing(l),l.at):hook(b.state,l.tail)
      if(!q)return false
      const d=distance(p,q)
      if(d>40||d-l.length>9)return false

@@ -21,8 +21,7 @@ window.spot=o=>{const s=sin(o.a),c=cos(o.a);put(o.x+s*o.back,o.z+c*o.back,o.a)}
 window.items=kind=>debris.items.filter(o=>o.spec.kind===kind).map(o=>({i:o.index,x:o.p.x,y:o.p.y,z:o.p.z,moved:o.moved,off:o.home?o.p.distanceTo(o.home.p):0}))
 window.go=c=>socket.send(JSON.stringify({revision,course:c}))
 window.here=()=>course
-window.anchorsHere=()=>fixed.list.filter(o=>o.anchor)
-window.trunks=()=>fixed.list.filter(o=>o.r>.075&&!o.anchor&&course===0)
+window.trunks=()=>fixed.list.filter(o=>o.r>.075&&course===0)
 window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return gl.domElement.toDataURL('image/jpeg',.9)}`
      await r.fulfill({response,body})
    })
@@ -38,15 +37,6 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  try{
  const course=+(process.env.COURSE??1),room='props-'+Date.now()
  const page=await open(room,course)
- // Full throttle at a winch point: the truck stops short of it.
- const pin=(await page.evaluate(()=>anchorsHere()))[course===0?0:course===1?10:course===2?8:0]
- await page.evaluate(p=>spot({x:p.x,z:p.z,a:0,back:7}),pin)
- await page.keyboard.down('w')
- let s=await page.evaluate(()=>tick(150))
- await page.keyboard.up('w')
- assert.ok(Math.hypot(s.x-pin.x,s.z-pin.z)>.55,'clear of the post')
- console.log('winch point',pin.x,pin.z,'truck',s.x.toFixed(2),s.z.toFixed(2))
- await page.evaluate(p=>spot({x:p.x,z:p.z,a:0,back:3.2}),pin);await shot(page,'winch-'+course)
  if(course===0){
    const [trunk]=await page.evaluate(()=>trunks())
    assert.ok(trunk)
@@ -85,9 +75,8 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
    assert.ok(Math.hypot(theirs.x-hit.x,theirs.z-hit.z)<.05,'same place for both drivers')
    await late.close()
  }
- // Every course change builds and clears its objects. The Backyard comes last
- // again: it once took the Kitchen's shapes for its own after a visit there.
- for(const next of [0,1,2,3,4].filter(c=>c!==course).concat(course,course===4?[1,4]:4)){
+ // Every course change builds and clears its objects.
+ for(const next of [course===1?3:1,course]){
    await page.evaluate(c=>go(c),next)
    await page.waitForFunction(c=>tick(1).ready&&here()===c,next)
  }

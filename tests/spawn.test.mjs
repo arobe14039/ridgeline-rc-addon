@@ -20,7 +20,7 @@ test('no loose object belongs at the start or where planes are set down',()=>{
    for(const {x,z} of Array.from({length:8},(_,i)=>place(i)))assert.ok(atStart(course,x,z))
    for(const o of debris[course])if(!o.flex)assert.ok(!atStart(course,o.x,o.z,Math.min(o.wide??.6,1.2)),`${course}: ${o.id??o.kind} ${o.x},${o.z}`)
    for(const o of toys[course])if(o.kind!=='book'||o.h>.5)assert.ok(!atStart(course,o.x,o.z,o.w??o.r),`${course}: ${o.kind} ${o.x},${o.z}`)
-   for(const o of solids(course,()=>0))if(!o.anchor)for(let i=0;i<8;i++){const p=place(i);assert.ok(abs(o.x-p.x)>1.1+o.r||abs(o.z-p.z)>1.8+o.r||o.y0>3,`${course}: post ${o.x},${o.z}`)}
+   for(const o of solids(course,()=>0))for(let i=0;i<8;i++){const p=place(i);assert.ok(abs(o.x-p.x)>1.1+o.r||abs(o.z-p.z)>1.8+o.r||o.y0>3,`${course}: post ${o.x},${o.z}`)}
  }
 })
 

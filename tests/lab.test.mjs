@@ -4,7 +4,6 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {deckPosts,cartonJumps,giants,stations,labHeight,labRegion,washboard,quarter,quarterTop,tunnel,cones,createTrap,createJumps} from '../ridgeline/app/lab.js'
 import {solids,debris} from '../ridgeline/app/props.js'
-import {anchors} from '../ridgeline/app/shared.js'
 import {rings,runways,RUNWAY} from '../ridgeline/app/rings.js'
 import {Crawler,STEP} from '../ridgeline/app/physics.js'
 import {fleet,vehicles} from '../ridgeline/app/models.js'
@@ -18,7 +17,6 @@ test('large things are solid and stand clear',()=>{
    assert.ok(posts.some(p=>p.x===x&&p.z===z&&p.r===r&&p.y1>=h),kind+' is solid')
    assert.ok(max(abs(x),abs(z))+r<61,kind+' is on the mat');assert.equal(labHeight(x,z),0)
    for(const [,u] of stations.slice(0,6))assert.ok(abs(x-u)>r+6||z>30,kind+' leaves the lanes free')
-   for(const [u,v] of anchors[3])assert.ok(hypot(x-u,z-v)>r+3,kind)
    for(const g of rings.filter(f=>f.course===3).flatMap(f=>f.gates.filter(g=>g.radius)))assert.ok(hypot(g.x-x,g.z-z)>r+3.5||g.y-3.5>h,kind+' leaves the rings free')
    assert.equal(labRegion(x,z)[0],'Paint shelf')
  }
@@ -55,11 +53,11 @@ test('every land vehicle crosses the washboard, drives through the carton and up
  assert.ok(quarterTop>4&&quarterTop<4.3)
  assert.equal(labHeight(tunnel.x,tunnel.z,.6),0);assert.equal(labHeight(tunnel.x,tunnel.z),tunnel.h);assert.ok(labHeight.roof(tunnel.x,tunnel.z,.6)<tunnel.h)
 })
-test('the test gear and the loose things leave each other, the strip, the rings and the winch points alone',()=>{
+test('the test gear and the loose things leave each other, the strip and the rings alone',()=>{
  const areas=[['washboard',washboard.x-4,washboard.x+4,washboard.z-32,washboard.z+1,1],['quarter pipe',quarter.x0,quarter.x1,quarter.z,quarter.back,quarterTop],['carton',tunnel.x-tunnel.half-1.4,tunnel.x+tunnel.half+1,tunnel.z-tunnel.long/2,tunnel.z+tunnel.long/2,tunnel.h+1.6]]
  const away=([,x0,x1,z0,z1],x,z)=>hypot(max(0,x0-x,x-x1),max(0,z0-z,z-z1))
  for(const a of areas){
-   for(const [u,v] of anchors[3])assert.ok(away(a,u,v)>2,a[0]);for(const p of posts)if(!deckPosts.some(([x,z])=>x===p.x&&z===p.z))assert.ok(away(a,p.x,p.z)>p.r+.5,a[0]+' by a post at '+p.x+', '+p.z)
+   for(const p of posts)if(!deckPosts.some(([x,z])=>x===p.x&&z===p.z))assert.ok(away(a,p.x,p.z)>p.r+.5,a[0]+' by a post at '+p.x+', '+p.z)
    for(const o of debris[3])assert.ok(away(a,o.x,o.z)>1.2,a[0]+' by a '+o.kind+' at '+o.x+', '+o.z)
    for(let x=a[1];x<=a[2];x+=1)for(let z=a[3];z<=a[4];z+=1)assert.ok(!onStrip(x,z,1),a[0]+' on the strip')
  }

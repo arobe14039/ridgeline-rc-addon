@@ -527,11 +527,10 @@ The Home Assistant add-on runs one Jolt simulation per occupied kitchen. Drivers
 
 The server uses simplified truck shapes to push objects. Jolt runs vehicle dynamics on each player’s device. Tires can ride over moving books, pencils and fallen cans. Loose objects are not a fully two-way rigid-body simulation. Latency can affect contact. The older half of Red Rock Pass retains its original terrain.
 
-Open **Rescue** on any course with T, Xbox D-pad up or the on-screen button. Choose an orange anchor by compass bearing and distance. To tow, park ahead of another driver within 32 game units and choose **Tow driver**. They have 20 seconds to open Rescue and accept. The line connects your rear bumper to their front. Release the throttle on the towed truck to freewheel. The driver who initiated the line controls its length.
+The tow line is on every vehicle that drives. A light ring marks what it would take: a loose thing, a job's handle or another driver. Nobody has to accept.
 
-- Hold Q or D-pad up to reel in. Hold F or D-pad down to pay out. Touch players can hold the on-screen buttons.
-- Press T, RB or **Detach** to release. RB opens the garage again once the line is off. Either driver can detach. Recovery, garage entry, excess stretch, disconnects and course changes clear the line.
-- Choose **Right truck** to set the truck upright where it sits. R or Xbox B still returns to a recent stable spot.
-- All builds have a basic 46 N line. Fit the front winch bumper for 68 N anchor pull or the rear tow package for 68 N towing pull.
+- Press T or D-pad down to hook on. Press it again right away for the next thing.
+- Hold Q to wind in and F to let out. Touch players hold the on-screen buttons.
+- Press T or RB to unhook. Either driver can. Recovery, a new vehicle, a trial, a hard jerk, disconnects and course changes take the line off too.
 
 The server decides cable ownership, tension, bridge loading and shared item positions. It runs the prop world at 30 updates per second with two physics substeps. Truck motion and terrain contacts stay on the players’ devices at 180 Hz. An active kitchen requires more server memory and CPU than the previous position relay.
