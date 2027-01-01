@@ -10,7 +10,6 @@ import {tops} from '../ridgeline/app/tops.js'
 import {Crawler,STEP} from '../ridgeline/app/physics.js'
 import {driverOf} from '../ridgeline/app/motorbike.js'
 import {vehicles,fleet} from '../ridgeline/app/models.js'
-import {anchors} from '../ridgeline/app/shared.js'
 const app=new URL('../ridgeline/app/',import.meta.url)
 const height=surface(paperHeight),live=surface(paperHeight,terrainPatches(),true)
 test('the new worktop meets the old one without a step',()=>{
@@ -49,7 +48,7 @@ test('map regions name the four sections',()=>{
  }
 })
 test('nothing solid blocks a loose fruit or a winch point',()=>{
- const points=[...looseFruit.map(([,x,z])=>[x,z,1.3]),...anchors[1].filter(([,z])=>z<south).map(([x,z])=>[x,z,.3])]
+ const points=[...looseFruit.map(([,x,z])=>[x,z,1.3])]
  for(const [x,z,r] of points){
    assert.ok(!offTable(x,z,1),`${x},${z}`)
    for(const {x:u,z:v,r:s,y0} of kitchenSolids)if(y0<2)assert.ok(Math.hypot(u-x,v-z)>r+s-.05,`${x},${z} in ${u},${v}`)

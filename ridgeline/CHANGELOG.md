@@ -1,10 +1,17 @@
 # Changelog
 
-## 9.9.9
+## 1.297.1
 
 **Table legs and poles in the Kitchen stop you as they should**
 
 - Driving into a table leg, a stool leg or a thin pole no longer throws your vehicle into the air or rolls it over.
+
+## 1.297.0
+
+**No more orange winch posts**
+
+- The orange posts for the winch are gone from the Kitchen and the Proving Ground, as in the Unreal version. The tow line goes to things and friends.
+- Changing between the two maps no longer stops the picture.
 
 ## 1.296.0
 

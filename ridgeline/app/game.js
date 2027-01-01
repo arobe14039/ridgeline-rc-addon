@@ -29,7 +29,6 @@ import {items} from './shared.js'
 import {holdOnRamp} from './megaramp.js'
 import {holdInRoom,roomBlocks,ROOM} from './roomsolid.js'
 import {parts,holdParts,moveParts,honk} from './roomparts.js'
-import {anchors} from './shared.js'
 import {stands} from './movers.js'
 import {createJobs} from './roamjobs.js'
 import {createTow} from './roamtow.js'
@@ -306,11 +305,6 @@ function prepareCourse(index){
  if(index===1&&!stages[1])stages[1]=kitchen=Object.assign(buildKitchen(),{items})
 }
 rescue=createRescue(stages,packet=>{
- if(packet.action==='right'){
-   rescue.release()
-   teleport({x,z,a},true)
-   return
- }
  if(socket?.readyState===1)socket.send(JSON.stringify({revision,...packet}))
 },uid=>nameOf(uid),(x,z)=>fixed?.near(x,z))
 // Every course costs up to 400 MB, so only the last ones visited are kept: two on
