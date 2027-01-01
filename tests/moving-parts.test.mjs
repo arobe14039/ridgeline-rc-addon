@@ -46,6 +46,17 @@ test('the seesaw tips under a car that drives over it',()=>{
 test('the sausages give way one by one under a car that climbs them',()=>{
  const row=moving.filter(o=>o.n==='sausage0'),a=row[0],z=a.at[2];for(const v of CARS){let deep=0;const {q,hard,high}=drive(v,a.at[0]+.3,z,PI/2,7,q=>{for(const o of row)deep=min(deep,o.dy);return [hypot(q.v.x,q.v.z)>5||q.p.x<206?0:1,[q.p.x-5,z]]},a.at[1]+1);assert(deep<-.3&&high>row.at(-1).at[1]);for(let i=0;i<200;i++)moveParts(STEP,[],3);assert(row.every(o=>o.dy===0))}
 })
+const car=id=>vehicles.find(v=>v.id===id),up=q=>1-2*(q.q.x**2+q.q.z**2)
+test('smaller offroad vehicles climb the food in The Big Chill',()=>{
+ const row=moving.filter(o=>o.n==='sausage0'),a=row[0],z=a.at[2]
+ for(const id of ['furrowby','thistlejack','brackenback','tussock-500']){
+  const pile=[3,4.5].map(pace=>drive(car(id),227.8,-178,0,9,q=>[q.p.z<-186?0:max(0,min(1,(pace+q.v.z)*1.4+.3)),[227.8,q.p.z-4]],-20).q.p.z);assert(min(...pile)<-184.5,id+' stops at the asparagus: '+pile)
+  const r=drive(car(id),a.at[0]+2.6,z,PI/2,7,q=>[q.p.x<212?0:max(0,min(1,(3+q.v.x)*1.4+.3)),[q.p.x-5,z]],a.at[1]+1);assert(r.q.p.x<214,id+' stops at the sausages: '+r.q.p.x)}
+})
+test('big tires do not climb a wall or a jar and turn the truck over',()=>{
+ for(const id of ['tall-order','cragjack']){for(const [x,z,yaw] of [[76,105,PI/2],[60,104,-PI/2]]){const {q}=drive(car(id),x,z,yaw,3,q=>[max(0,min(1,(8-hypot(q.v.x,q.v.z))*.8))],-27);assert(up(q)>.7,id+' at '+[x,z])}
+  const o=of('susan');for(const pace of [4,7]){let low=1;drive(car(id),o.at[0],o.at[2]+16,0,6,q=>{low=min(low,up(q));return [max(0,min(1,(pace-hypot(q.v.x,q.v.z))*.8+.1)),[o.at[0],o.at[2]]]},-27);assert(low>.3,id+' at the jars')}}
+})
 test('boats and the toy train wait for a parked car, and catch up when it has gone',{skip:!places.camp},()=>{
  const model=tune(CARS[0],[]),rig=(x,y,z)=>({p:{x,y,z},v:{x:0,y:0,z:0},q:{x:0,y:0,z:0,w:1},omega:{x:0,y:0,z:0},yaw:0,model})
  for(const n of ['boat0','toytrain']){const o=of(n),far=rig(o.at[0]+25,o.at[1],o.at[2]);let t=0;const run=(r,s)=>{for(const e=t+s;t<e;t+=STEP)moveParts(STEP,[r],t)};run(far,1)
