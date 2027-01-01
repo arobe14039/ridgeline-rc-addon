@@ -7,6 +7,7 @@ import {createWork} from './roamwork.js'
 import {createRun} from './roamrun.js'
 import {fair,rest,most,hundredths} from './roamdarerules.js'
 import {vehicles as fleet} from './models.js'
+import {outline} from './props.js'
 const {max,round,hypot,abs,random,floor}=Math
 export const RIVALS=3
 const HOLD=8,KEEP=12,AWAY=5
@@ -38,7 +39,9 @@ export function createRoam(room,{hire,goods=()=>room.roam?.work?.goods??null,wor
    if(!a||x.bot<0&&(!room.drivers.has(x.s)||x.s.trial||a[46]||flies(x.s)||Date.now()-x.s.lastUpdate>4000))return null
    const [,X,Z]=a,[qx,qy,qz,qw]=a.slice(8,12)
    let nx=-2*(qx*qz+qw*qy),nz=-(1-2*(qx*qx+qy*qy));const l=hypot(nx,nz)||1;nx/=l;nz/=l
-   return {x:X,y:a[7],z:Z,nx,nz}
+   // Its real size, with the tires, and whose browser moves it.
+   const box=outline(fleet[a[18]]??fleet[0]),front=max(box.front,(box.ahead??0)-.3),rear=max(box.rear,(box.behind??0)-.3),owner=x.bot>=0?people().find(s=>s.id===hiring?.to):x.s
+   return {x:X,y:a[7],z:Z,nx,nz,long:(front+rear)/2,wide:max(.25,box.w),mid:(front-rear)/2,by:owner?.party||owner?.id||0}
  }
  const drivers=()=>seats.map((_,i)=>driver(i))
  // ---- Places, from whoever began it --------------------------------------------------

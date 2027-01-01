@@ -25,7 +25,7 @@ export function loadRoom(file){
  return loaded.get(file)
 }
 // What is printed or woven on the ways: a picture each, and whether it repeats.
-const PICTURES={signs:{},paper:{},cloth:{again:true},'pic-mouseseventies':{again:true},'pic-mousearcade':{again:true},'pic-mousepaper':{again:true},'pic-mouseart':{},'pic-pantryart':{}}
+const PICTURES={crown:{},signs:{},paper:{},cloth:{again:true},'pic-mouseseventies':{again:true},'pic-mousearcade':{again:true},'pic-mousepaper':{again:true},'pic-mouseart':{},'pic-pantryart':{}}
 // From how far each coarser version is used on High, metres from the edge of its square.
 const FROM=[16,60,150]
 function shape(pack,cell,v){
@@ -131,7 +131,7 @@ export function placeRoom(scene,{oak}){
  const food=surfaced();food.defines={...food.defines,ROOM_RELIEF:''}
  const print=new T.MeshStandardMaterial({map:picture('scan-room-color.webp',true),roughness:.5});print.map.userData.detail=2
  const glass=new T.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.16,roughness:.08,depthWrite:false})
- const kinds={room,food,print,glass},near=[]
+ const kinds={room,food,print,glass,crown:new T.MeshStandardMaterial({map:picture('scan-room-crown.webp',true),roughness:.55})},near=[]
  const ways=['kitchen-ways','kitchen-larder'].map(f=>loaded.get(f+'.bin')?.here).filter(Boolean),wayLamps=Object.assign({},...ways.map(w=>w.lamps)),groups={tunnel:[],hole:[],room:[],pantry:[]},art=new Map(),shown={}
  for(const [from,cell] of [...all(pack),...ways.flatMap(all)]){
    const steps=cell.l.map(v=>v?shape(from,cell,v):undefined),first=steps.findIndex(Boolean);if(first<0)continue
