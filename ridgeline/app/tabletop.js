@@ -32,7 +32,7 @@ export const roomPlaces=[
  ['Kitchen floor',20,140,'Down below',-28]
 ]
 // What stands down there: name, x, z, what it is, how high, and how far round it the name holds.
-const floorPlaces=[['The Crumb Bowl',186,111.5,'Football for cars',-28,34],['Scrub-a-Dub',-85,102,'Car wash',-28,20],['The Rumpled Runner',-62,-5,'A rug with waves',-28,26],
+const floorPlaces=[['The Crumb Bowl',185.2,111.8,'Football for cars',-28,34],['Scrub-a-Dub',-85,102,'Car wash',-28,20],['The Rumpled Runner',-62,-5,'A rug with waves',-28,26],
  ['Parcel Post',-36,184,'Kitchen job',-28,16],['The Grater Escape',172,-62.5,'Kitchen job',-28,26],['Cookie Crane',219.6,-118,'For the magnet',-28,22],['Toadstool Patch',139,-16,'Three at a time',-28,14],
  ['Skittle Alley',84,105,'Ten pins',-28,16],['Domino Run',-10,138,'Tip the first one',-28,26]]
 // The dinner table stands flush against the counter, so nothing ends where they meet.
