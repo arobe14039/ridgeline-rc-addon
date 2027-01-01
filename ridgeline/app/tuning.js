@@ -14,9 +14,11 @@ export const WILD=3
 export const isWild=build=>build[slots.findIndex(([key])=>key==='motor')]>=WILD
 // Offroad trials are about control, not speed. There every motor counts.
 export const counts=(event,build)=>!!event.offroad||!isWild(build)
+// Paints for what a player finds in free roam, see roamlooks.js: name, color, how many finds they take, and whether they are metal.
+export const earned=[['Butter',0xeac561,2],['Mint',0x7ccba6,4],['Blueberry',0x3c55ad,7],['Beetroot',0xa22165,10],['Paprika',0xce451d,14],['Copper Pan',0xe19973,18,1],['Kettle',0xdddee1,23,1],['Burnt Toast',0x291f19,28],['Golden Nut',0xe39c22,32,1]]
 // Stable order for saves and network packets. Each row is one independent socket.
 export const slots=[
- ['paint','Body paint','Finish','Factory|Glacier|Obsidian|Lagoon|Rally red|Saffron|Juniper|Cobalt|Copper','Body color only.'],
+ ['paint','Body paint','Finish','Factory|Glacier|Obsidian|Lagoon|Rally red|Saffron|Juniper|Cobalt|Copper'+earned.map(([name])=>'|'+name).join(''),'Body color only.'],
  ['finish','Clear coat','Finish','Factory gloss|Satin|Mirror gloss','Surface reflections only.'],
  ['wheel','Wheel finish','Finish','Factory|Graphite|Champagne|Polished','Rim color only.'],
  ['tire','Tires','Wheels','Factory|Rock claws|Trail runner','Soft rubber grips stone. Firmer tires reduce rolling resistance.'],
@@ -43,7 +45,14 @@ export const slots=[
  ['ballast','Ballast','Chassis tuning','None|Brass hubs|Competition hubs','Hub weights increase mass and resist roll acceleration.'],
  ['response','Tire inserts','Chassis tuning','Standard|Soft foam|Dual stage','Changes the lateral and longitudinal compliance of the tire contact patch.'],
 ]
-export const palette=[null,0xe9ecdc,0x191e26,0x087c86,0xcb2418,0xffad19,0x436044,0x1b4fd4,0xba5936]
+export const palette=[null,0xe9ecdc,0x191e26,0x087c86,0xcb2418,0xffad19,0x436044,0x1b4fd4,0xba5936,...earned.map(([,color])=>color)]
+// Those before `EARNED` everybody has.
+export const EARNED=9
+// Metal paint shines like metal; any other gets back what the vehicle's paint is made of.
+export function glint(paint,pick){
+ const metal=!!earned[(pick?.paint??0)-EARNED]?.[3];paint.userData.plain??=paint.metalness
+ paint.metalness=metal?.72:paint.userData.plain;if(metal&&!pick.finish)paint.roughness=.24
+}
 export const options=slots.map(s=>s[3].split('|'))
 export const clean=values=>options.map((list,i)=>Number.isInteger(values?.[i])&&values[i]>=0&&values[i]<list.length?values[i]:0)
 export const stockDrive={low:2.45,high:7.7,thrust:1,loss:.16,spinMass:.19,drag:10,ramp:4,lock:.62,rate:3.7,grip:1.32,damping:1}

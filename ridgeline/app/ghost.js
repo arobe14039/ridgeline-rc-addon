@@ -37,7 +37,7 @@ const faultsOf=n=>n===1?'1 fault':n+' faults'
 const REFUSED='Saved here, but the leaderboard refused it. Reload the page before the next run'
 const SAVED={shared:'Time saved',slower:'Time saved. You are faster in another vehicle, and that one is on the leaderboard',device:'Time saved on this device',later:['Saved here. The server does not answer, so the leaderboard gets it later',true],refused:[REFUSED,true]}
 const LOST={...SAVED,shared:['On the leaderboard, but this browser is full and could not keep it',true],...Object.fromEntries(['slower','device','later','refused'].map(k=>[k,['Not saved: the storage of this browser is full',true]]))}
-export function createTrials({storage,times,dt,build,fit,pose,start,applause}){
+export function createTrials({storage,times,dt,build,fit,pose,start,applause,finished:told=()=>{}}){
  const hud=$('trial'),label=$('mode'),free=label.textContent
  const position=new T.Vector3(),rotation=new T.Quaternion(),forward=new T.Vector3()
  // Rigs are kept per event and vehicle, so a retry is instant.
@@ -240,6 +240,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause}){
        say(gap(delta),delta<0?'good':'bad',2.5)
      }else idle()
    }else if(news==='finish'){
+     told()
      const {finished}=lap,old=best
      let tell=old&&event.offroad?'Your best stays '+clock(old.time):''
      const clean=event.offroad?(finished.faults?faultsOf(finished.faults):'No faults')+' · ':'',once=event.offroad||event.ring||event.once,first=once?'First run ':'First lap '

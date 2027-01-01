@@ -2,11 +2,11 @@
 // the one thread that drives for every room (botthread.js), so their physics
 // never holds up the players' connections.
 import {Worker} from 'node:worker_threads'
-import {clean,slots,options} from './tuning.js'
+import {clean,slots,EARNED} from './tuning.js'
 import {randomSetup} from './raceparts.js'
 
 export const NAMES=['Pinion','Servo','Dusty','Spur','Gizmo','Rusty','Sprocket','Turbo','Biscuit','Fender','Ziptie','Pogo','Marble','Bodge','Clutch','Noodle']
-const PAINT=slots.findIndex(([key])=>key==='paint'),PAINTS=options[PAINT].length
+const PAINT=slots.findIndex(([key])=>key==='paint'),PAINTS=EARNED
 // Cars that nobody in the room uses come first, each in its own color.
 export function recruit(count,cars,taken,random=Math.random){
  const shuffle=list=>list.map(v=>[random(),v]).sort((a,b)=>a[0]-b[0]).map(r=>r[1])

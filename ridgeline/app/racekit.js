@@ -3,7 +3,7 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mat,texture,group,mesh,bake} from './vehicle.js'
-import {palette,KIT} from './tuning.js'
+import {palette,glint,KIT} from './tuning.js'
 import {kindOf} from './raceparts.js'
 const {PI,sin,cos,sign,max,min,abs,hypot}=Math,tau=2*PI
 const range=(a,b,n)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n)
@@ -606,7 +606,7 @@ export function fitRace(rig,build){
  rig.race??={now:[...none],coat:null,holders:{}}
  const {race}=rig,{pick}=rig.model,color=palette[pick?.paint??0]??base.color
  if(!race.coat){materials();race.coat=M.paint.clone()}
- race.coat.color.setHex(color)
+ race.coat.color.setHex(color);glint(race.coat,pick)
  if(race.now[1]!==parts[1])[...new Set(rig.wheels)].forEach(({mount,tire},i)=>{
   race.stock??=[];race.stock[i]??=tire.children.slice()
   race.wheels??=[];if(race.wheels[i])tire.remove(race.wheels[i])
