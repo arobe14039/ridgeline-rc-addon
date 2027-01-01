@@ -19,7 +19,7 @@ window.pick=i=>{choose(i);tick(25)}
 // The plane always lands at its runway, so send it up instead.
 window.place=(x,z,a)=>{teleport(winged()?{x,y:14,z,a,fly:true}:{x,z,a});tick(winged()?3:25)}
 window.requestCourse=course=>socket.send(JSON.stringify({revision,course}))
-window.usable=()=>events.filter(e=>e.course===course&&eligible(e,sim.model.body)).map(e=>e.name).sort()
+window.jobNames=()=>chores.JOBS.map(j=>j.name);window.usable=()=>events.filter(e=>e.course===course&&eligible(e,sim.model.body)).map(e=>e.name).concat(course===1&&!winged()&&selection!==HELI?chores.JOBS.map(j=>j.name):[]).sort()
 window.enter=id=>{startTrial(events.find(e=>e.id===id));tick(20)}
 window.aim=id=>{const e=events.find(e=>e.id===id);return window.place(e.start.x+30*sin(e.start.a),e.start.z+30*cos(e.start.a),e.start.a)}
 window.shoot=()=>{window.draw=true;frame(last+20);window.draw=false;return gl.domElement.toDataURL('image/jpeg',.9)}`
@@ -55,7 +55,8 @@ window.shoot=()=>{window.draw=true;frame(last+20);window.draw=false;return gl.do
    assert.deepEqual(await around(page,0,0),await page.evaluate(()=>usable()),vehicle)
  }
  await page.evaluate(()=>pick(13))
- const ground=await page.evaluate(()=>usable())
+ // From the helicopter the jobs are not marked: they need the tow line.
+ const ground=await page.evaluate(()=>usable().filter(n=>!jobNames().includes(n)))
  await page.evaluate(()=>pick(2))
  assert.deepEqual(await around(page,0,0),ground)
  await shot(page,'kitchen-helicopter')

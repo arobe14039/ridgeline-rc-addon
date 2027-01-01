@@ -42,6 +42,8 @@ import {anchors} from './shared.js'
 import {stands} from './movers.js'
 import {createJobs} from './roamjobs.js'
 import {createTow} from './roamtow.js'
+import {createHop} from './roamhop.js'
+import {MATS} from './roamrules.js'
 import {tablePlaces,roomPlaces,larderPlace,tableCenter,tableDepth,cupStart,cupStarts,offTable,offKitchen,bumpProps,tableRegion,raceLine,kitchenSlabs} from './tabletop.js'
 import {createLooks} from './roamlooks.js'
 import {createSpecials} from './roamspecials.js'
@@ -101,7 +103,7 @@ import {dressTrials} from './stagescape.js'
 import {createTouchWheel,createPedals} from './touch.js'
 import {createMenu,createSteps,mark,button,choice,columns,section,setChoice,turning} from './menu.js'
 import {assign,form,legend,keyLegend,press as pressOn,pressShortcut,paper as legal,symbols,typing} from './pad.js'
-import {distanceText,lengthText,speedText,speedUnit,toggleSpeedUnit,onSpeedUnit} from './units.js'
+import {distanceText,lengthText,fineText,speedText,speedUnit,toggleSpeedUnit,onSpeedUnit} from './units.js'
 const HELI=2,BIPLANE=10,PAPER=12,ROADSTER=6,RALLY=7,QUAD=8,BIKE=9,TALL=13,SKITTER=14,COMET=15,CRAG=16,BARON=17,FORMULA=18
 // Low road cars: high range, handbrake drifts and the race circuits.
 const sporty=()=>!!fleet[selection].road
@@ -788,7 +790,7 @@ const times=createTimes({driver,vehicles:fleet.map(m=>m.id),changed(){
  trials.update();challenge.refresh();fillBoards()
 },podium(){setTimeout(()=>{if(!arrival&&!race)account.invite('board')},1800)}})
 const trials=createTrials({storage,times,dt:STEP,applause:createApplause({sound,pulse:rumble.pulse,ground:(x,z,y)=>terrainHeight(x,z,y)}),
- finished:()=>specials.add('trial',1),
+ finished:(event,{faults=0})=>{specials.add('trial',1);games.ran(event.id,faults)},
  pose:(rig,p,q,...rest)=>rig.fly?rig.fly(p,q,1,1/60):pose(rig,p,q,...rest),
  build:(scene,id,settings)=>makeRig(scene,tune(ghostRig(id),settings)),
  fit:(rig,id,settings)=>{if(!rig.fly){fitVehicle(rig,tune(ghostRig(id),settings));fitKit(rig)}},
@@ -813,6 +815,8 @@ function startTrial(event=trials.event){
  debris?.reset()
  trials.begin(event,sim)
 }
+// From the menu or a start line: with others in the room, it is offered to them first.
+const enter=event=>{if(!games.together(event.id))startTrial(event)}
 const earned=event=>{const best=trials.best(event.id,sim.model.id);return best&&medalOf(event,best)}
 const eventName=event=>event.name+(event.offroad||event.ring?'':' time trial')
 const challenge=createChallenge(),pins=createPins(new V()),driverTags=createDrivers(new V())
@@ -891,7 +895,7 @@ function openCourse(){
  trials.roam(course,scene,terrainHeight)
  treasure.open(course,scene,terrainHeight)
  challenge.set(events.filter(e=>e.course===course).map(event=>({...event.gates[0],title:eventName(event),
-   accept:()=>startTrial(event),open:()=>eligible(event,sim.model.body)&&!sim.air,
+   accept:()=>enter(event),open:()=>eligible(event,sim.model.body)&&!sim.air,
    board:()=>times.board(event.id),
    detail:rows=>[event.offroad&&event.grade+' offroad trial',event.offroad&&earned(event),!rows.length&&'No time set yet'].filter(Boolean).join(' · ')})))
  // Pins mark what this vehicle can enter. From the helicopter, all but the rings.
@@ -899,7 +903,7 @@ function openCourse(){
    const {x,z,y=terrainHeight(x,z,Infinity)}=event.gates[0]
    return {x,y:y+3.4,z,name:event.name,kind:event.offroad?'offroad':event.ring?'ring':'race',
      usable:()=>selection===HELI?!event.ring:eligible(event,sim.model.body)}
- }).concat(course===1?chores.JOBS.map(({id:job,name,sign:[x,y,z]})=>({x,y,z,name,kind:'job',usable:()=>!winged()&&selection!==HELI&&!games.done(job)})):[]))
+ }).concat(course===1?[...chores.JOBS,hop.job].map(({id:job,name,sign:[x,y,z]})=>({x,y,z,name,kind:'job',usable:()=>!winged()&&selection!==HELI&&!games.done(job)&&(job!=='hop'||hop.there())&&chores.task?.job!==job})):[]).concat(course===1?[{x:0,y:0,z:0,name:'',kind:'dare',now:()=>games.darePin}]:[]))
 }
 $('trialRetry').onclick=()=>startTrial()
 // From the finish of one trial straight to another.
@@ -965,7 +969,7 @@ function key(e){
  if(k==='t'&&!racing.on&&!tow.press())rescueMenu()
  if(k==='g'&&!racing.on)shift()
  if(k==='r')recover()
- if(k==='b'&&trials.active)startTrial()
+ if(k==='b'&&trials.active&&!games.offers)startTrial()
  if((k==='x'||k==='e')&&race){things.press();return}
  // Up the road instead of behind the car, or the other way round.
  if((k==='q'||k==='g')&&race){things.use(things.other);return}
@@ -994,7 +998,7 @@ onpointermove=e=>{
  orbit-=(e.clientX-drag)*.008;drag=e.clientX
 }
 onpointerup=onpointercancel=e=>{if(e.pointerId===looking)drag=null}
-let names={},tops={}
+let names={},tops={},hops={}
 const nameOf=uid=>names[uid]??'Driver '+uid
 // What friends do together, by itself.
 const together=createMoments({tell:text=>rescue.notify(text),name:nameOf}),company=new Map()
@@ -1089,7 +1093,7 @@ const answer={
 // it was last told about this one.
 let trying=[],toldTrial=null
 function seclude(){
- const on=!!trials.active&&!race
+ const on=(!!trials.active||games.daring)&&!race
  rescue.seclude(on)
  for(const [uid,o] of others)passing(o,on||trying.includes(uid),sim.p)
  if(!on&&later.size&&debris){debris.place([...later.values()]);later.clear()}
@@ -1109,7 +1113,7 @@ function clearPeers(){
  states=[]
 }
 function switchCourse(index){
- trials.exit();games.clear();chores.clear();tow.clear()
+ trials.exit();games.clear();chores.clear();hop.clear();tow.clear()
  clearPeers();later.clear()
  things.clear();things.reset()
  loadCourse(index)
@@ -1255,7 +1259,7 @@ const blockList=createBlocked()
 let hushed=new Set()
 let lobbyCode=null,open=null,besideHost=false,crashNews=sentinel.crashed
 function roomUpdate(msg){
- host=msg.host;names=msg.names??{};tops=msg.tops??{};talk.keep(new Set(Object.keys(names).map(Number)));lobbyCode=msg.code??null;open=msg.listed??null
+ host=msg.host;names=msg.names??{};tops=msg.tops??{};hops=msg.hops??{};talk.keep(new Set(Object.keys(names).map(Number)));lobbyCode=msg.code??null;open=msg.listed??null
  if(open!==null&&lobbyCode&&!guest)try{localStorage.setItem('lastLobby',lobbyCode)}catch{}
  const firstJoin=revision===-1
  evening=!!msg.evening
@@ -1390,7 +1394,7 @@ function connect(){
 }
 function lost(e){
  if(arrival&&!arrival.here){arrival=null;cover.hide()}
- rescue.clear();games.clear();chores.clear();tow.clear();clearPeers();quickest.reset();networkLead=0;host=null
+ rescue.clear();games.clear();chores.clear();hop.clear();tow.clear();clearPeers();quickest.reset();networkLead=0;host=null
  // The host sent this player away.
  if(e.code===4003){
    if(!guest){try{sessionStorage.setItem('removed',e.reason||'Removed')}catch{}location.href=location.pathname}
@@ -1711,7 +1715,7 @@ function drivePane(pane){
    const best=trials.best(event.id,sim.model.id),[top]=times.board(event.id)
    return (event.grade?event.grade+', ':'')+(best?(event.offroad?medalOf(event,best)+', ':'')+'best '+clock(best.time):trials.outdated(event.id,sim.model.id)?'new layout, no run yet':event.offroad||event.ring||event.once?'no run yet':'set a first lap')+(top?', record '+clock(top.time)+' by '+top.name:'')
  }
- if(!trials.active)for(const event of open.filter(e=>!e.offroad))lead.push(button(event.name,act(()=>startTrial(event)),{icon:'flag',lead:true,id:lead.length?undefined:'trialStart',detail:(event.ring?'Ring trial, ':'Time trial, ')+entry(event)}))
+ if(!trials.active)for(const event of open.filter(e=>!e.offroad))lead.push(button(event.name,act(()=>enter(event)),{icon:'flag',lead:true,id:lead.length?undefined:'trialStart',detail:(event.ring?'Ring trial, ':'Time trial, ')+entry(event)}))
 
  // On the left what a driver opens the menu for in a hurry, on the right things to do.
  section(now,'',[resumeButton()],'lead')
@@ -1732,12 +1736,12 @@ function drivePane(pane){
  const info=document.createElement('p')
  info.id='info';info.textContent=tip()
  now.append(info)
- if(!trials.active)games.menu(section,button,act,things)
+ if(!trials.active){games.menu(section,button,act,things);games.dares(section,button,act,things)}
  if(!trials.active&&!games.on&&course<5)goalList(section(things,'Specials',[button('Another card',act(()=>{specials.another();show('drive')}),{icon:'recover',lead:true,detail:'All three done count as a find'})],'lead'))
- if(course===1&&!trials.active&&!games.on)section(things,'Kitchen jobs',chores.JOBS.map(({id:job,name,what,start})=>button(name,act(()=>{if(winged()||selection===HELI)choose(landRig);const spot=freeSpot(start);teleport(spot);safe.push(spot)}),{icon:'box',lead:true,detail:(games.done(job)?'Done. ':'')+what})),'lead').id='jobs'
+ if(course===1&&!trials.active&&!games.on)section(things,'Kitchen jobs',jobsHere().map(({id:job,name,what,start})=>button(name,act(()=>{if(winged()||selection===HELI)choose(landRig);const spot=freeSpot(start);teleport(spot);safe.push(spot)}),{icon:'box',lead:true,detail:(games.done(job)?'Done. ':'')+what})),'lead').id='jobs'
  if(lead.length)section(things,'Race the clock',lead,'lead')
  const climbs=trials.active?[]:open.filter(e=>e.offroad)
- if(climbs.length)section(things,'Offroad trials',climbs.map(event=>button(event.name,act(()=>startTrial(event)),{icon:'peak',lead:true,detail:entry(event)})),'lead').id='climbs'
+ if(climbs.length)section(things,'Offroad trials',climbs.map(event=>button(event.name,act(()=>enter(event)),{icon:'peak',lead:true,detail:entry(event)})),'lead').id='climbs'
  if(climbs.length)things.append(medalCase())
  if(selection===HELI)rescue.menu(things,sim,states,course)
  const starts=startPoints()
@@ -2270,9 +2274,19 @@ const podium=createPodium()
 const standing=()=>podium.on?podium:roamPodium.on?roamPodium:null
 // The free roam games. What they need to know about the ground, the walls and the own vehicle.
 let landRig=START
-const games=createRoamGames({storage,cam,others:null,canvas:gl.domElement,
+const games=createRoamGames({hop:()=>hop,task:()=>chores.task,hooks:()=>rescue.attached?rescue.release():tow.press(),storage,cam,others:null,canvas:gl.domElement,
  scene:()=>scene,course:()=>course,me:()=>id,car:()=>car,sim:()=>sim,name:nameOf,onPad:()=>activePad!==null,touch:()=>document.body.classList.contains('touch'),keyed:()=>document.body.classList.contains('keyed'),
- flying:()=>winged()||selection===HELI,over:(...l)=>specials.over(...l),land:()=>landRig,choose,settling:()=>performance.now()-swapped<600,trial:()=>!!trials.active,leaveTrial:()=>endTrial(),
+ flying:()=>winged()||selection===HELI,over:(...l)=>specials.over(...l),land:()=>landRig,choose,settling:()=>performance.now()-swapped<600,trial:()=>!!trials.active,leaveTrial:()=>endTrial(),busy:uid=>trying.includes(uid),clock,
+ trialName:key=>{const e=events.find(e=>String(e.id)===key);return e&&eventName(e)},gate:()=>trials.flown,
+ moves:(x,z,y)=>!!terrainHeight.flow(x,z,y)||!!rescue.near(x,z,.3,.3),
+ onTrial:key=>!!trials.active&&String(trials.event.id)===key,
+ // Sets down for a trial somebody else may have chosen, in a vehicle that may drive it.
+ startTrial(key){
+   const event=events.find(e=>String(e.id)===String(key)&&e.course===course);if(!event)return false
+   if(!eligible(event,sim.model.body)){const fit=[landRig,...builds.keys()].find(i=>eligible(event,builds[i].body)&&!account.barred('vehicle',i));if(fit===undefined)return false;choose(fit)}
+   for(const d of [panel,atlas])if(d.open)d.close();if(garage.openNow)garage.key('escape')
+   startTrial(event);return !!trials.active
+ },
  close(){for(const d of [panel,atlas])if(d.open)d.close();if(garage.openNow)garage.key('escape')},
  teleport(spot){keys={};drag=null;teleport(spot);safe.push({x:sim.p.x,z:sim.p.z,a:sim.yaw,y:sim.p.y})},
  height:(x,z,y,head)=>terrainHeight(x,z,y,head),
@@ -2283,7 +2297,8 @@ const games=createRoamGames({storage,cam,others:null,canvas:gl.domElement,
  send:packet=>{if(socket?.readyState===1&&revision>=0)socket.send(JSON.stringify({revision,roam:packet}))},
  notify:text=>rescue.notify(text),sound:(name,power)=>sound.item?.(name,power,0),rumble:(a,b,c)=>rumble.pulse?.(a,b,c),
  extent:rig=>things.extent(rig),podium:roamPodium,shade(on){rigs.get(selection).root.visible=car.p.visible=on},
- stands:()=>({...stands,scale:chores.here}),
+ // The pantry is another room behind the Kitchen's: there is no game where it is not.
+ stands:()=>({...stands,scale:chores.here,larder:course===1&&MATS.every(({x,y,z})=>!outside(x,z,3,y+.6)&&Math.abs(terrainHeight(x,z,y+1)-y)<.3)}),plate:()=>Math.round(chores.plate),
  // The computer's drivers take land vehicles that forgive a bump, one of each kind, and not the player's.
  rides:()=>['tall-order','skitter-8','furrowby','dust-baron','brackenback','whirligust-88'].map(name=>fleet.findIndex(m=>m.id===name)).filter(i=>i>=0&&i!==selection),
  make(index,height){
@@ -2308,14 +2323,27 @@ function strive(dt,roams){
  specials.update(dt,Object.assign(own,{id:fleet[selection].id,p:sim.p,v:sim.v,up:b?.up.y??1,slip:b?.slip??0,flies,on:roams,air:flies?+(sim.p.y-terrainHeight(sim.p.x,sim.p.z,sim.p.y)>1.2):sim.airTime,tows:rescue.attached}))
  if(looks.update(dt,car,others,!roams||games.on||trials.active))sound.item?.('win',.6,0)
 }
-const chores=createJobs({cam,scene:()=>scene,course:()=>course,me:()=>id,sim:()=>sim,done:games.done,finish:games.finish,want:()=>games.want,
+const chores=createJobs({holds:k=>rescue.holds(k),attached:()=>rescue.attached,reach:()=>!!tow.aim,
+ // Whoever the card may guide: not in a game, on a dare, in the air, or beside the start of a trial that asks.
+ guides:()=>!games.on&&!games.daring&&!games.setting&&!trials.active&&!winged()&&selection!==HELI&&!document.body.classList.contains('challenged'),
+ about:([x,y,z],far)=>1+[...others.values()].filter(o=>o.proxy&&Math.hypot(o.proxy.p.x-x,o.proxy.p.y-y,o.proxy.p.z-z)<far).length,
+ cam,scene:()=>scene,course:()=>course,me:()=>id,sim:()=>sim,done:games.done,finish:games.finish,want:()=>games.want,
  say:games.say,sound:(name,power)=>sound.item?.(name,power,0),shove:(rig,list)=>rescue.shove(rig,STEP,list,true),
  // Whoever plays a game or flies is not told about the jobs.
  idle:()=>!games.playing&&!trials.active&&!winged(),cheer(){games.cheer();rumble.pulse?.(.4,.5,.2)}})
+// The Victory Hop: a contest that is always open.
+const hop=createHop({cam,scene:()=>scene,course:()=>course,me:()=>id,sim:()=>sim,height:(x,z,y)=>terrainHeight(x,z,y),kept:games.kept,keep:games.keep,marks:()=>hops,name:nameOf,tint:uid=>uid===id?'#ff9a36':tintOf(uid),
+ ids:()=>Object.keys(names).map(Number).sort((a,b)=>a-b),bodies:()=>[...others.values()].flatMap(o=>o.proxy?[o.proxy.p]:[]),
+ kind:()=>fleetGroups[2][1].includes(selection)?0:fleetGroups[1][1].includes(selection)?2:1,
+ free:()=>!race&&!games.playing&&!games.daring&&!games.setting&&!trials.active&&!winged()&&selection!==HELI&&!joining&&!arrival&&!panel.open&&!atlas.open,
+ length:fineText,say:games.say,play:(name,power)=>sound.item?.(name,power,0),done:games.done,finish:()=>chores.complete('hop'),
+ send:packet=>{if(socket?.readyState===1&&revision>=0)socket.send(JSON.stringify({revision,roam:packet}))},
+ teleport(spot){keys={};drag=null;teleport(spot);safe.push({x:sim.p.x,z:sim.p.z,a:sim.yaw,y:sim.p.y})}})
+const jobsHere=()=>course===1?[...chores.JOBS,...hop.there()?[hop.job]:[]]:[]
 const tow=createTow({cam,canvas:gl.domElement,point:new V(),sim:()=>sim,kind:()=>selection,hooks:()=>course===1?chores.hooks():[],loose:()=>rescue.loose,
  friends:()=>[...others].filter(([uid,o])=>o.proxy&&!o.fly&&!trying.includes(uid)&&!games.bot(uid)).map(([uid,o])=>[uid,o.proxy.p]),
  anchors:()=>(anchors[course]??[]).filter(([x,z])=>hypot(x-sim.p.x,z-sim.p.z)<12).map(([x,z])=>[anchors[course].findIndex(a=>a[0]===x&&a[1]===z),x,terrainHeight(x,z)+.8,z]),
- may:()=>!race&&!trials.active&&!run&&!home.active&&!joining&&!arrival&&!winged()&&selection!==HELI&&games.tows&&!games.podium&&!photo.on,
+ may:()=>!race&&!trials.active&&!run&&!home.active&&!joining&&!arrival&&!winged()&&selection!==HELI&&games.tows&&!games.daring&&!games.podium&&!photo.on,
  attached:()=>rescue.attached,sound:(name,power)=>sound.item?.(name,power,0),
  send:packet=>{if(socket?.readyState===1&&revision>=0)socket.send(JSON.stringify({revision,...packet}))},
  how:()=>onPad()?'D-pad down':document.body.classList.contains('touch')?'tap':'T'})
@@ -2865,7 +2893,7 @@ function frame(now){
  if(driven<12&&speed>1&&!touring&&!panel.open&&(driven+=dt)>=12)document.body.classList.add('settled')
  trials.draw(sim,dt,cam,race?racing.hoops:null)
  treasure.update(dt,sim.p,!run&&!race&&!touring&&!joining&&!home.active&&!trials.active,car.fly?.7:0)
- challenge.update(sim.p,!run&&!race&&!touring&&!joining&&!trials.active&&!games.on&&selection!==HELI&&!rescue.attached&&!panel.open&&!atlas.open)
+ challenge.update(sim.p,!run&&!race&&!touring&&!joining&&!trials.active&&!games.on&&selection!==HELI&&!rescue.attached&&!panel.open&&!atlas.open&&!games.daring&&!games.setting,games.dareOffer)
  $('labHud').hidden=course!==3||car.fly||panel.open||atlas.open
  // Set, not eased: easing can never leave a position that is not a number, and
  // the model would stay invisible for good.
@@ -2999,7 +3027,7 @@ function frame(now){
  if(photo.on){lens.value=0;filmGap=photo.film(cam,{x,y:sim.p.y+.46,z},real)}
  const reserved=driverTags(others,names,race?racing:games.tags,sim.p,cam,gl.domElement.clientWidth,gl.domElement.clientHeight,dt,!run&&!showing&&!joining&&!panel.open&&!atlas.open&&!standing(),race?null:talk)
  const roams=!run&&!race&&!touring&&!joining&&!arrival&&!panel.open&&!atlas.open&&!garage.openNow
- games.update(dt,roams);chores.update(dt,roams&&!trials.active);tow.update(dt,roams);if(id&&!race)strive(dt,roams)
+ games.update(dt,roams);chores.update(dt,roams&&!trials.active);hop.update(dt);tow.update(dt,roams);if(id&&!race)strive(dt,roams)
  talk.update(sim.p,cam,gl.domElement.clientWidth,gl.domElement.clientHeight,chatty()&&!panel.open&&!atlas.open)
  pins.update(sim.p,cam,gl.domElement.clientWidth,gl.domElement.clientHeight,dt,!run&&!touring&&!joining&&!race&&!trials.active&&!games.playing,reserved)
  fields[course]?.update(dt)

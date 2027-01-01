@@ -6,6 +6,7 @@ import {JOBS,LEAF,THIMBLE,SCALE,RECIPES,GOODS,items,TOAST,STAGES,slice,cordSwing
 import {filled,solidThing,board,roomPart} from './roamsolid.js'
 import {addPart} from './roomparts.js'
 import {holdOut} from './moverparts.js'
+import {chest,scale,fits,toast,dome,line,button} from './roamtask.js'
 const {min,max,abs,hypot,sin,cos,tan,PI}=Math,DRAWN=240,CLOSE=34,CORD=.3,CORDS=104
 const v=new T.Vector3(),w=new T.Vector3(),q=new T.Quaternion(),m=new T.Matrix4(),one=new T.Vector3(1,1,1),UP=new T.Vector3(0,1,0),X=new T.Vector3(1,0,0),Z=new T.Vector3(0,0,1),half=new T.Quaternion().setFromAxisAngle(UP,PI)
 export function createJobs(o){
@@ -85,16 +86,54 @@ export function createJobs(o){
  }
  function done(id){
    const first=o.finish(id)
-   o.say(first?{toast:'Caught! Job done.',reveal:'A golden cupcake! Job done.'}[id]??'A golden thimble! Job done.':'Done again!','good',5)
+   o.say(first?{toast:'Caught! Job done.',reveal:'A golden cupcake! Job done.',hop:'On the gold! Job done.'}[id]??'A golden thimble! Job done.':'Done again!','good',5)
    o.sound('win',.8);o.cheer()
+ }
+ // ---- What comes next, for the card: one step of a job not done yet ------------------------
+ let task=null,fresh_=0
+ const here=(a,d)=>{const p=o.sim().p;return hypot(p.x-a[0],p.y-a[1],p.z-a[2])<d}
+ function next(reach){
+   const p=o.sim().p,holds=k=>o.holds(k),is=(job,title,what,value,spot,grams)=>({job,title,what,value,spot,grams,at:!!spot})
+   if(!o.done('chest')&&here(areas.chest,20*reach)){
+     const h=holds(FLAP),what=chest(to.leaf,h==='me',h==='other'),up=what==='chestFree'||what==='chestClimb'
+     return is('chest','The Spice Chest',what,(up?3:what==='chestHook'?1:2)+' of 3',what==='chestHook'?handle(to.leaf):what==='chestClimb'?[THIMBLE[0],THIMBLE[1]+1,THIMBLE[2]]:null)
+   }
+   if(to.recipe<RECIPES.length&&!o.done('weigh')&&here([SCALE.x,SCALE.y,SCALE.z],18*reach)){
+     const X=SCALE.x,Z=SCALE.z+SCALE.plate,lies=(a,wide)=>abs(a.x-X)<wide&&abs(a.z-Z)<wide,want=RECIPES[to.recipe],mine=goods.findIndex((_,i)=>holds(i)==='me')
+     const what=scale(want,to.on,15,mine>=0&&!lies(goods[mine].p,SCALE.rim),lies(p,SCALE.half));let spot=what==='scaleBring'?[X,SCALE.y+.75,Z]:null
+     if((what==='scaleMore'||what==='scaleLess')&&!o.attached()){
+       const on=goods.reduce((b,g,i)=>b|(lies(g.p,SCALE.rim)&&g.p.y<SCALE.y+4.2)<<i,0),busy=goods.reduce((b,g,i)=>b|(holds(i)==='other')<<i,0)
+       const i=fits(want-to.on,GOODS.map(g=>g.mass*100),goods.map(g=>g.p.distanceTo(p)),on,busy,15)
+       if(i>=0){const g=goods[i].p;spot=[g.x,g.y+GOODS[i].off+GOODS[i].h,g.z]}
+     }
+     return is('weigh','The Weigh-In',what,'recipe '+(to.recipe+1)+' of '+RECIPES.length+', '+Math.round(to.on)+' of '+want+' g',spot,abs(want-to.on))
+   }
+   const stage=STAGES[to.stage],age=(performance.now()-stageAt)/1000,hot=stage==='hot'||stage==='flying'&&age<4
+   if((hot||stage==='ready')&&!o.done('toast')&&(here(TOAST.knob,19*reach)||hot&&here(TOAST.napkin,30))){
+     const [x,y,z]=TOAST.ring,mine=holds(LEVER)==='me',what=toast(hot||to.drop>TOAST.slips,mine,hypot(p.x-x,p.z-z)<2.6),go=what==='toastGo'||what==='toastStay'
+     return is('toast','Toast Launch',what,stage==='hot'?'toast in '+max(1,Math.ceil(TOAST.bakes-age))+' s':(go?3:mine?2:1)+' of 3',what==='toastGo'?[x,y+.6,z]:what==='toastHook'?TOAST.knob.map((n,i)=>n+TOAST.toggle[i]-(i===1?to.drop:0)):null)
+   }
+   if(!to.taken&&!o.done('reveal')&&here(areas.reveal,22*reach)){
+     const rings=[0,1].map(i=>sledRing(i,to.pull[i])),held=[0,1].map(i=>holds(SLED+i)),near=i=>hypot(p.x-rings[i][0],p.z-rings[i][2])
+     const [what,side]=dome(to.pull,held.indexOf('me'),held.map(Boolean),to.alone?1:max(2,o.about(areas.reveal,DOME.nearby)),near(0)<=near(1)?0:1)
+     return is('reveal','The Big Reveal',what,'',what==='domeHook'||what==='domeOther'?rings[side]:what==='domeDrive'?[DOME.x,DOME.y+1.2,DOME.z]:null)
+   }
+   return null
+ }
+ // Whoever only drives past is left alone, and a word stays long enough to be read.
+ function guide(dt){
+   const now=o.guides()&&(task||o.sim().v.length()<9)?next(task?1.4:1):null
+   if(!now){task=null;fresh_=0;return}
+   if(!task||now.job===task.job&&now.what===task.what||(fresh_+=dt)>.35){task=now;fresh_=0}
  }
  // What there is to do, once each time somebody comes by.
  function speak(dt){
    const p=o.sim().p,near=(a,d)=>hypot(p.x-a[0],p.y-a[1],p.z-a[2])<d,hint=(id,area,far,text)=>{
+     if(!o.done(id)){if(near(areas[area],far))told[id]=true;return}
      if(!near(areas[area],far)){if(!near(areas[area],far*2.5))told[id]=false;return}
      if(!told[id]&&o.idle()){told[id]=true;o.say(text,'',5)}}
    if(!o.done('chest')&&hypot(p.x-THIMBLE[0],p.y-THIMBLE[1],p.z-THIMBLE[2])<2.2)done('chest')
-   if(!o.done('chest'))hint('chest','chest',15,'Pull the flap down with the tow line and drive up')
+   
    if(to.recipe<RECIPES.length&&!o.want())hint('weigh','weigh',15,'Recipe '+(to.recipe+1)+' of '+RECIPES.length+': put '+RECIPES[to.recipe]+' grams on the scale')
    if(!to.stage)hint('toast','toast',18,"Pull the toaster's lever down with the tow line")
    if(!to.taken)hint('reveal','reveal',20,to.alone?'What is under the dome? Tow one sledge, then the other, and drive in':'What is under the dome? Two tow the sledges, one drives in')
@@ -104,7 +143,9 @@ export function createJobs(o){
    if(tipped>1.5&&!quiet&&by){quiet=20;o.say('It only tips. Somebody has to pull the other cord too','',5)}
  }
  return {
-   JOBS,receive,goods,
+   JOBS,receive,goods,complete:done,get plate(){return to.on},
+   // {title, value, line, spot, button}: what the card says.
+   get task(){return task&&{...task,line:line(task),button:button(task.what,o.attached(),o.reach())}},
    get here(){return !!built&&o.course()===1},
    // Things for the tow line, as [their number, x, y, z].
    hooks(){
@@ -115,7 +156,7 @@ export function createJobs(o){
      return l
    },
    update(dt,playing){
-     if(o.course()!==1){if(root.parent)root.removeFromParent();return}
+     if(o.course()!==1){task=null;if(root.parent)root.removeFromParent();return}
      if(!built){if(!roamShape('SpiceChest')||!roamShape('Doily'))return;build()}
      if(root.parent!==o.scene())o.scene().add(root)
      dressed(true);clock=(clock+dt)%1000;swung+=dt
@@ -126,9 +167,9 @@ export function createJobs(o){
      goal+=(red-goal)*min(1,dt*4)
      const e=o.cam.position
      for(const [id,g] of Object.entries(groups)){const [x,y,z]=areas[id],far=hypot(e.x-x,e.y-y,e.z-z);g.visible=far<DRAWN;const s=+(far>CLOSE);if(g.userData.step!==s){g.userData.step=s;g.traverse(c=>{if(c.userData.steps)c.geometry=c.userData.steps[s]})}}
-     pose(dt);if(playing&&heard)speak(dt)
+     pose(dt);if(playing&&heard){guide(dt);speak(dt)}else task=null
    },
-   clear(){to={leaf:LEAF.up,drop:0,pull:[0,0],stage:0,recipe:0,on:0,taken:false,alone:true};at={leaf:LEAF.up,drop:0,pull:[0,0]};heard=false;told={};wasUp=false;stageAt=-1e6;goods.forEach((g,i)=>{g.p.fromArray(fresh[i]);g.q.identity();g.mesh.position.copy(g.p);g.mesh.quaternion.identity()});root.removeFromParent()},
+   clear(){to={leaf:LEAF.up,drop:0,pull:[0,0],stage:0,recipe:0,on:0,taken:false,alone:true};at={leaf:LEAF.up,drop:0,pull:[0,0]};heard=false;told={};task=null;wasUp=false;stageAt=-1e6;goods.forEach((g,i)=>{g.p.fromArray(fresh[i]);g.q.identity();g.mesh.position.copy(g.p);g.mesh.quaternion.identity()});root.removeFromParent()},
    samples:()=>[]
  }
 }

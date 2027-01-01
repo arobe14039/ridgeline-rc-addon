@@ -56,3 +56,26 @@ const middle={x:0,y:0,z:0}
  const late=R.createInvite('jam',1,[1,2]);for(let t=0;t<R.ASK+.5;t+=.1)late.step(()=>true,.1);assert.equal(late.stage,'set');assert.deepEqual(late.yes(),[1])
 }
 console.log('roam rules: all fine')
+{ // Pantry Raid: teams by lot, take one, bring it home, a bump sends it back, and the empty team gets somebody.
+ const [M,C]=R.MATS,start=seats(at(M.x,M.z+9,0,-1,-28),at(C.x,C.z+9,0,-1,-28),at(200,-120,0,-1,-28),at(210,-120,0,-1,-28))
+ const g=R.createGame('raid',start,{middle,dice:5});assert.equal(g.in.filter((x,i)=>x&&g.gone>>i&1).length,2);assert.deepEqual(g.points.slice(0,4),[6,6,6,6])
+ const pos=start.map(d=>d&&{...d}),mint=[0,1,2,3].filter(i=>!(g.gone>>i&1)),cherry=[0,1,2,3].filter(i=>g.gone>>i&1)
+ const go=(i,x,z)=>{const d=pos[i],n=Math.ceil(Math.hypot(x-d.x,z-d.z)/1.5)+1,x0=d.x,z0=d.z,news=[];for(let k=1;k<=n;k++){pos[i]={...d,x:x0+(x-x0)*k/n,z:z0+(z-z0)*k/n};g.step(pos,1/30);news.push(...g.news)}return news}
+ const park=(i,x,z)=>{pos[i]={...pos[i],x,z};g.step(pos,1/30)};mint.forEach((i,k)=>park(i,M.x-20-8*k,M.z+20));cherry.forEach((i,k)=>park(i,C.x+20+8*k,C.z-20))
+ for(let t=0;t<R.COUNT_IN+.2;t+=1/30)g.step(pos,1/30);assert.equal(g.stage,'on')
+ const [thief]=mint,[guard]=cherry;assert.ok(go(thief,C.x,C.z).includes('taken'));assert.equal(g.purse[thief],1);assert.equal(g.points[guard],5)
+ go(thief,300,-140);assert.ok(go(thief,M.x,M.z).includes('banked'));assert.equal(g.points[thief],7)
+ go(thief,C.x,C.z);go(thief,C.x-40,C.z);assert.equal(g.purse[thief],1);assert.ok(go(guard,C.x-38,C.z).includes('spilt'));assert.equal(g.purse[thief],0);assert.equal(g.points[guard],5)
+ for(const i of cherry)pos[i]=null;for(let t=0;t<4;t+=1/30)g.step(pos,1/30);assert.equal(new Set(mint.map(i=>g.gone>>i&1)).size,2)
+}
+{ // Its drivers: two teams of them on the flat way, steal, and guard what they have.
+ const {wish,along,laneAt,route}=await import('../ridgeline/app/roamrivals.js')
+ assert.ok(Math.abs(along(laneAt(40))-40)<1e-6);assert.ok(Math.hypot(route(R.MATS[0],R.MATS[1]).x-laneAt(9).x,route(R.MATS[0],R.MATS[1]).z-laneAt(9).z)<1e-6)
+ const pos=seats(...R.MATS.flatMap(m=>[at(m.x+7,m.z,0,-1,-28),at(m.x-7,m.z,0,-1,-28)])),g=R.createGame('raid',pos,{middle,dice:3});let stolen=0,saved=0
+ for(let t=0;t<125&&g.stage!=='over';t+=1/30){
+   const all=[0,1,2,3].map(i=>({id:i,x:pos[i].x,z:pos[i].z,h:0,purse:g.purse[i],side:g.gone>>i&1,bot:true}))
+   if(g.stage==='on')all.forEach((d,i)=>{const w=wish(g,all,i);if(!w.go)return;const x=w.to.x-d.x,z=w.to.z-d.z,l=Math.hypot(x,z)||1,v=Math.min(l,(9+i)/30);pos[i]={...pos[i],x:d.x+x/l*v,z:d.z+z/l*v,nx:x/l,nz:z/l}})
+   g.step(pos,1/30);for(const n of g.news){stolen+=n==='taken';saved+=n==='spilt'}
+ }
+ assert.ok(stolen>=6&&saved>=3,'stolen '+stolen+', saved '+saved)
+}

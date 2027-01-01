@@ -1,5 +1,48 @@
 # Changelog
 
+## 1.285.0
+
+**Pantry Raid**
+
+- A game in two teams in the walk-in pantry: Mint and Cherry each have a mat full of biscuits. Steal one from the other mat and bring it home. A bump by the other team sends it back.
+- It needs two players. Alone you play with the computer's drivers, two and two. It is part of a party too.
+
+**Order Up!**
+
+- The board says what is wanted, what lies on the scale, and how many grams are missing or too many.
+
+## 1.284.0
+
+**Kitchen jobs say what comes next**
+
+- Whoever stands by a Kitchen job they have not done yet sees a card at the top with the one next step, how far it is, and the button for it. A green arrow stands over the thing it is about.
+- At The Weigh-In the arrow shows what to fetch, so that as little as possible has to be moved.
+
+**The Victory Hop**
+
+- A contest that is always open, as soon as its ramp lies behind The Big Dipper's finish: jump far, then stop on the golden field of the felt target within 6 seconds.
+- Race cars, dirt vehicles and crawlers have marks of their own. A pin with a flag stands at everybody's longest jump, and a board shows who leads.
+- After a jump, B or D-pad right goes back to the run-up.
+
+## 1.283.0
+
+**Dares**
+
+- Set a dare from the menu: you start where you stand, drive anywhere in the Kitchen and mark the end. Everybody in the room is invited to be faster, by any way they find. Alone you drive against your own time.
+- The last dare stays as two marks on the ground with a sign over its start, and its best time stays to be beaten.
+- On a dare as on a trial you drive through each other. D-pad left goes back to the start, D-pad right gives up.
+- On a trial or a dare together, a list shows who is how far, and the times.
+- Questions are answered with B for yes and N for no on the keyboard.
+
+## 1.282.0
+
+**Time trials and offroad trials together**
+
+- Start a time trial or an offroad trial with others in the room, and they are invited. Join or decline within 20 seconds, as for the small games.
+- Three, two, one, go: everybody starts at the same moment on the same course. The best time wins, each fault adds five seconds, and the clock keeps running if you start again.
+- Once the first has arrived, the others have 90 seconds left. If nobody joins, you drive alone as before.
+- Changing from the Kitchen to another course no longer hangs on the loading screen.
+
 ## 1.281.0
 
 **The pantry behind the red door**
