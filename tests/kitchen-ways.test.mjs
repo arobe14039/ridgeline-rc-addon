@@ -3,7 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import './room.mjs'
 import {surface,paperHeight,offKitchen} from '../ridgeline/app/tabletop.js'
-import {roomBlocks,hidden} from '../ridgeline/app/roomsolid.js'
+import {roomBlocks,hidden,holdInRoom} from '../ridgeline/app/roomsolid.js'
 import {holdOnRamp} from '../ridgeline/app/megaramp.js'
 import {roomTrials} from '../ridgeline/app/roomtrials.js'
 import {debris,onExpress} from '../ridgeline/app/props.js'
@@ -29,4 +29,13 @@ test('nothing invisible closes the two ends of the mouse hole, and nobody is put
 })
 test('nothing that stands on the worktop reaches down into the cupboards',()=>{
  for(const [x,z] of [[-28,-92],[12,-90],[34,-93],[0,0],[122,-51]])assert.ok(ground(x,z,-Infinity)>-1,[x,z]+' '+ground(x,z,-Infinity))
+})
+test('the pantry door is open, and the Larder Run has a floor all the way',()=>{
+ for(let x=228;x<262;x+=.5){const rig={p:{x,y:-27.1,z:-131},v:{x:0,z:0},q:{x:0,y:0,z:0,w:1},yaw:0};assert.equal(holdOnRamp(rig,{w:1,front:1.6,rear:1.6,low:-.6,high:.9}),0,'fence at '+x);assert.equal(holdInRoom(rig,{w:1,front:1.6,rear:1.6,low:-.6,high:.9}),0,'wall at '+x);assert.ok(!offKitchen(x,-131,-27.4),x+' counts as lost')}
+ assert.ok(roomBlocks(243,-150,-27,-26)||offKitchen(243,-150,-27.4),'beside the door is the wall')
+ const e=roomTrials.find(e=>e.id==='larder-run');assert.ok(e);for(const g of e.gates)assert.ok(abs(ground(g.x,g.z,g.y+.4)-g.y)<.4,'gate '+g.at)
+})
+test('a nose that dips toward a rising lane is not stopped as by a wall',()=>{
+ const rig={p:{x:283.6528,y:3.2752,z:-169.0524},v:{x:-11.4,z:0},q:{x:0,y:0,z:0,w:1}},a=Math.PI/4,t=-.165;rig.q={w:Math.cos(a)*Math.cos(t),x:Math.cos(a)*Math.sin(t),y:Math.sin(a)*Math.cos(t),z:-Math.sin(a)*Math.sin(t)}
+ assert.ok(holdInRoom(rig,{w:1.0422,front:1.4,rear:1.36,low:-.9036,high:1.0608})<1)
 })

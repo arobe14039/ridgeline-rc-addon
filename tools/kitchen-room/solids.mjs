@@ -1,14 +1,14 @@
 // What of the Kitchen's room is solid, for wheels, walls and roofs: kitchen-solid.bin, read by roomsolid.js.
-//   node tools/kitchen-room/solids.mjs <folder of capture.cjs> <tunnel's folder> <mouse hole's folder> [ridgeline/app]
+//   node tools/kitchen-room/solids.mjs <folder of capture.cjs> <folders of ways.cjs: tunnel, mouse hole, pantry>
 // A plumb line every quarter of a metre through all triangles of the room, as finely as they were made. What it passes
 // through on each line is a list of solid pieces from the top down, each with its top and its underside in centimetres.
 import fs from 'node:fs'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {family,read,placed} from './pack.mjs'
-const RAW=process.argv[2],WAYS=process.argv.slice(3,5),APP=process.argv[5]??path.join(path.dirname(fileURLToPath(import.meta.url)),'../../ridgeline/app'),{min,max,ceil,floor,abs,round}=Math
-// Wider than the room: the mouse's den lies behind the west wall, and its tunnel comes out behind the east one.
-const X0=-160,Z0=-197,STEP=.25,W=1793,D=1513,MOST=16,DEEP=-46,meta=JSON.parse(fs.readFileSync(RAW+'/meta.json'))
+const RAW=process.argv[2],WAYS=process.argv.slice(3),APP=process.env.APP??path.join(path.dirname(fileURLToPath(import.meta.url)),'../../ridgeline/app'),{min,max,ceil,floor,abs,round}=Math
+// Wider than the room: the mouse's den lies behind the west wall, its tunnel comes out behind the east one, and there is the pantry.
+const X0=-160,Z0=-197,STEP=.25,W=2064,D=1513,MOST=16,DEEP=-46,meta=JSON.parse(fs.readFileSync(RAW+'/meta.json'))
 // Hits of the lines, one list for all: line, height, sign (1: a face that looks up).
 let N=1<<24,at=0,line=new Uint32Array(N),high=new Float32Array(N),sign=new Int8Array(N)
 const grow=()=>{N*=2;const a=new Uint32Array(N),b=new Float32Array(N),c=new Int8Array(N);a.set(line);b.set(high);c.set(sign);line=a;high=b;sign=c}
@@ -46,7 +46,8 @@ for(let k=0;k<W*D;k++){
  const all=[];for(const [t,b] of out){const p=all.at(-1);if(p&&p[1]-t<GAP)p[1]=min(p[1],b);else all.push([t,b])}
  const keep=all.filter(([t,b])=>t-b>.04||t<-27.5).slice(-MOST)
  // Nobody may get out on top of the mouse's tunnel: it is solid up to the floor above it, and behind the walls up to where nobody comes.
- if(keep.length&&!(k%W*STEP+X0>=-142&&k%W*STEP+X0<242))keep[0][0]=0
+ const X=k%W*STEP+X0,larder=X>=242&&((k/W)|0)*STEP+Z0<-62
+ if(larder);else if(keep.length&&!(k%W*STEP+X0>=-142&&k%W*STEP+X0<242))keep[0][0]=0
  else{const f=keep.findIndex(([t])=>t<-27.5&&t>-28.6);if(f>=0&&keep[f+1]?.[0]<-31){keep[f][1]=keep[f+1][1];keep.splice(f+1,1)}}
  most[k]=keep.length;for(const [t,b] of keep){tops.push(round(max(DEEP,t)*100));lows.push(round(max(DEEP-1,min(b,t-.02))*100))}}
 // Gaps between planks that are narrower than two lines are only drawn: where both neighbors to one side and the other have

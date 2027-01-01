@@ -9,7 +9,7 @@ const {sin,cos,tan,abs,min,max,PI,hypot,floor,sign}=Math,TAU=2*PI,NONE=-32768
 const clamp=(v,a,b)=>max(a,min(b,v))
 // Which places of the Unreal Kitchen stand in this room yet: the campsite under the table, the mouse's den under the floor.
 // What lives there comes in with them.
-export const places={camp:true,den:true}
+export const places={camp:true,den:true,larder:true}
 export const moving=[...pieces,...places.camp?rings:[]].map(o=>({rate:0,...o,angle:0,dy:0,spin:o.move==='spin'&&o.axis[1]?o.axis[1]*TAU/o.period:0,map:null,reach:0,A:TAU*(o.phase??0),pace:1,near:false,wait:false,c:1,s:0,ball:o.rope?{x:0,y:0,z:0,vx:0,vz:0}:null}))
 // ---- Where each is --------------------------------------------------------------------------
 function pose(o,time){

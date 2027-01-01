@@ -1,12 +1,21 @@
 # Changelog
 
-## 1.281.0
+## 1.282.0
 
 **Time trials and offroad trials together**
 
 - Start a time trial or an offroad trial with others in the room, and they are invited. Join or decline within 20 seconds, as for the small games.
 - Three, two, one, go: everybody starts at the same moment on the same course. The best time wins, each fault adds five seconds, and the clock keeps running if you start again.
 - Once the first has arrived, the others have 90 seconds left. If nobody joins, you drive alone as before.
+
+## 1.281.0
+
+**The pantry behind the red door**
+
+- The Kitchen's red door stands open. Behind it is a whole new room: a walk-in pantry with shelves, jars, sacks and a tower of biscuit tins with a carousel that turns, a clock that tells your time and little people who watch.
+- The Larder Run, a new time trial in there: twice up round the shelves, down a spiral round the tins, and out through the door. It is about 960 m long.
+- The Pantry and the Larder Run are on the map and in the list of places.
+- Banked lanes and hollows no longer stop a car like a wall when its nose dips. On Helter-Skelter and in the pantry you keep your speed.
 
 ## 1.280.0
 
