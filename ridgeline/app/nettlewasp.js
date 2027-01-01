@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {bikeInch as inch,nettlewasp as spec} from './models.js'
-import {palette} from './tuning.js'
+import {palette,glint} from './tuning.js'
 import {mat,group,mesh,box,disc,ring,bake,tube,texture,rcAntenna,lensGlass} from './vehicle.js'
 import {word} from './livery.js'
 import {curve,within,facet,sheet,rope,decal,smooth,range} from './whirligust.js'
@@ -881,7 +881,7 @@ export function buildNettlewasp(scene,model){
   },
   fit(next){
    rig.model=next;const k=next.pick,s=k?.finish??0
-   paint.color.setHex(palette[k?.paint??0]??next.color);paint.roughness=[.36,.7,.16][s];paint.clearcoat=[.45,.04,1][s];paint.clearcoatRoughness=[.24,.6,.04][s]
+   paint.color.setHex(palette[k?.paint??0]??next.color);paint.roughness=[.36,.7,.16][s];paint.clearcoat=[.45,.04,1][s];paint.clearcoatRoughness=[.24,.6,.04][s];glint(paint,k)
    rim.color.setHex([0xc9cccd,0x33363a,0xb58f4a,0xf4f7f8][k?.wheel??0])
    const size=next.radius/spec.radius,width=next.width/spec.width;for(const t of [tireF,tireR])t.scale.set(width,size,size)
   }}

@@ -1,7 +1,7 @@
 // What the free-roam garage offers: up to five reels of cards. One card sets
 // every slot of its group in tuning.js, so a build is still one list of slots and
 // saves, ghosts and network packets are as before. No renderer or DOM imports.
-import {slots,clean,palette,tune,stats,KIT} from './tuning.js'
+import {slots,clean,palette,earned,EARNED,tune,stats,KIT} from './tuning.js'
 import {colors,partsFor,kindOf} from './raceparts.js'
 const groups={
  color:['paint','finish'],
@@ -38,12 +38,14 @@ const setups={
 const motors=[['Factory','The one it came with'],['Torque','Pulls hard, slower'],['Brushless','Faster'],['Modified','Very fast, laps not saved'],['Insane','Hold on! Laps not saved']]
  .map(([name,note],i)=>({name,note,set:{motor:i},look:'motor'+i}))
 const setup=base=>[{name:'All-round',note:'Good at everything',set:{},look:'stock'},...setups[kindOf(base)].map(([name,note,look,set])=>({name,note,look,set}))]
-const paints=()=>colors.map((name,i)=>({name:i?name:'Factory',note:'Looks only',set:{paint:i},look:palette[i]}))
+// Paints that finds in free roam open can be tried on before, but not driven.
+const paints=finds=>[...colors.map((name,i)=>({name:i?name:'Factory',note:'Looks only',set:{paint:i},look:palette[i]})),
+ ...earned.map(([name,look,takes],i)=>({name,note:finds<takes?'Opens at '+takes+' finds, you have '+finds:'Looks only',set:{paint:EARNED+i},look,locked:finds<takes}))]
 
 // `old` holds builds from the earlier garage as [label, build]. What the cards
 // cannot make is kept as a card of its own, so nothing a player saved is lost.
-export function reelsFor(base,old=[]){
- const reels=[['color','Color',paints()],['wheels','Wheels',wheels(base)],['body','Body',body(base)],['motor','Motor',motors],['setup','Setup',setup(base)]]
+export function reelsFor(base,old=[],finds=Infinity){
+ const reels=[['color','Color',paints(finds)],['wheels','Wheels',wheels(base)],['body','Body',body(base)],['motor','Motor',motors],['setup','Setup',setup(base)]]
   // A full livery covers the body of the Gravel Hare and the Quick Finch.
   .filter(([kind])=>kind!=='color'||!['whirligust','formula'].includes(base.body))
   .map(([kind,name,cards])=>({kind,name,cards:cards.map(card=>({...card,values:groups[kind].map(key=>card.set[key]??0)}))}))

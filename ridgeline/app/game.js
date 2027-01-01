@@ -43,6 +43,9 @@ import {stands} from './movers.js'
 import {createJobs} from './roamjobs.js'
 import {createTow} from './roamtow.js'
 import {tablePlaces,roomPlaces,larderPlace,tableCenter,tableDepth,cupStart,cupStarts,offTable,offKitchen,bumpProps,tableRegion,raceLine,kitchenSlabs} from './tabletop.js'
+import {createLooks} from './roamlooks.js'
+import {createSpecials} from './roamspecials.js'
+import {roamModel} from './roammodels.js'
 import {offroadChart,south as worktopEnd} from './offroad.js'
 import {table as dinnerTable,tableChart,tourStarts} from './pizzeria.js'
 import {createGarage} from './garage.js'
@@ -749,7 +752,7 @@ const garage=createGarage(builder,rigNames,settings=>{
  teleport(slot)
  if(trials.active)startTrial()
  setTimeout(()=>{if(!arrival&&!race)account.invite('garage')},900)
-},storage)
+},storage,()=>looks.finds(),text=>rescue.notify(text))
 // An iPad may drop the graphics context when a second view needs the memory.
 // Most resets are over at once, so the screen waits a moment before it shows.
 let lostTimer=null,lostCover=false,losses=0
@@ -785,6 +788,7 @@ const times=createTimes({driver,vehicles:fleet.map(m=>m.id),changed(){
  trials.update();challenge.refresh();fillBoards()
 },podium(){setTimeout(()=>{if(!arrival&&!race)account.invite('board')},1800)}})
 const trials=createTrials({storage,times,dt:STEP,applause:createApplause({sound,pulse:rumble.pulse,ground:(x,z,y)=>terrainHeight(x,z,y)}),
+ finished:()=>specials.add('trial',1),
  pose:(rig,p,q,...rest)=>rig.fly?rig.fly(p,q,1,1/60):pose(rig,p,q,...rest),
  build:(scene,id,settings)=>makeRig(scene,tune(ghostRig(id),settings)),
  fit:(rig,id,settings)=>{if(!rig.fly){fitVehicle(rig,tune(ghostRig(id),settings));fitKit(rig)}},
@@ -990,7 +994,7 @@ onpointermove=e=>{
  orbit-=(e.clientX-drag)*.008;drag=e.clientX
 }
 onpointerup=onpointercancel=e=>{if(e.pointerId===looking)drag=null}
-let names={}
+let names={},tops={}
 const nameOf=uid=>names[uid]??'Driver '+uid
 // What friends do together, by itself.
 const together=createMoments({tell:text=>rescue.notify(text),name:nameOf}),company=new Map()
@@ -1249,7 +1253,7 @@ const blockList=createBlocked()
 let hushed=new Set()
 let lobbyCode=null,open=null,besideHost=false,crashNews=sentinel.crashed
 function roomUpdate(msg){
- host=msg.host;names=msg.names??{};talk.keep(new Set(Object.keys(names).map(Number)));lobbyCode=msg.code??null;open=msg.listed??null
+ host=msg.host;names=msg.names??{};tops=msg.tops??{};talk.keep(new Set(Object.keys(names).map(Number)));lobbyCode=msg.code??null;open=msg.listed??null
  if(open!==null&&lobbyCode&&!guest)try{localStorage.setItem('lastLobby',lobbyCode)}catch{}
  const firstJoin=revision===-1
  evening=!!msg.evening
@@ -1727,6 +1731,7 @@ function drivePane(pane){
  info.id='info';info.textContent=tip()
  now.append(info)
  if(!trials.active)games.menu(section,button,act,things)
+ if(!trials.active&&!games.on&&course<5)goalList(section(things,'Specials',[button('Another card',act(()=>{specials.another();show('drive')}),{icon:'recover',lead:true,detail:'All three done count as a find'})],'lead'))
  if(course===1&&!trials.active&&!games.on)section(things,'Kitchen jobs',chores.JOBS.map(({id:job,name,what,start})=>button(name,act(()=>{if(winged()||selection===HELI)choose(landRig);const spot=freeSpot(start);teleport(spot);safe.push(spot)}),{icon:'box',lead:true,detail:(games.done(job)?'Done. ':'')+what})),'lead').id='jobs'
  if(lead.length)section(things,'Race the clock',lead,'lead')
  const climbs=trials.active?[]:open.filter(e=>e.offroad)
@@ -1737,6 +1742,17 @@ function drivePane(pane){
  if(starts.length)section(things,'Go to a start point',starts)
  // One start for every test of the Physics Lab.
  if(course===3&&!winged()&&!trials.active)section(things,'Physics Lab',labTests.filter(s=>s.id!=='runway').map(({name,start:{x,z,yaw}})=>button(name,act(()=>{const start=freeSpot({x,z,a:yaw});teleport(start);safe.push(start)})))).id='physicsLab'
+}
+// The card of three goals, and a new one for whoever does not like it.
+function goalList(under){
+ under.id='specials'
+ const list=document.createElement('ul');list.className='goals'
+ for(const {title,how,value,done} of specials.lines){
+   const row=document.createElement('li'),name=document.createElement('strong'),line=document.createElement('span'),now=document.createElement('b')
+   name.textContent=title;line.textContent=how;now.textContent=value;if(done)row.className='done'
+   row.append(name,line,now);list.append(row)
+ }
+ under.before(list)
 }
 function vehiclePane(pane){
  const [mine,all]=columns(pane),[name,,about]=fleetNotes[selection],own=document.createElement('div'),words=document.createElement('div'),title=document.createElement('strong'),line=document.createElement('p'),tools=document.createElement('div')
@@ -1752,6 +1768,8 @@ function vehiclePane(pane){
    try{localStorage.setItem(storage+'diffs:'+sim.model.id,JSON.stringify(sim.diffs))}catch{}
    updateDiffs()
  },{id:'diff'+i,turns:true})))
+ if(car.whip){const top=choice('Topper',looks.name,by=>setChoice(top,looks.turn(by)),{id:'topper',turns:true});tools.append(top)}
+ const count=document.createElement('p');count.id='finds';count.textContent=looks.line;tools.append(count)
  updateDiffs()
  const card=index=>{
    const [title,label,note]=fleetNotes[index]
@@ -2252,7 +2270,7 @@ const standing=()=>podium.on?podium:roamPodium.on?roamPodium:null
 let landRig=START
 const games=createRoamGames({storage,cam,others:null,canvas:gl.domElement,
  scene:()=>scene,course:()=>course,me:()=>id,car:()=>car,sim:()=>sim,name:nameOf,onPad:()=>activePad!==null,touch:()=>document.body.classList.contains('touch'),keyed:()=>document.body.classList.contains('keyed'),
- flying:()=>winged()||selection===HELI,land:()=>landRig,choose,settling:()=>performance.now()-swapped<600,trial:()=>!!trials.active,leaveTrial:()=>endTrial(),
+ flying:()=>winged()||selection===HELI,over:(...l)=>specials.over(...l),land:()=>landRig,choose,settling:()=>performance.now()-swapped<600,trial:()=>!!trials.active,leaveTrial:()=>endTrial(),
  close(){for(const d of [panel,atlas])if(d.open)d.close();if(garage.openNow)garage.key('escape')},
  teleport(spot){keys={};drag=null;teleport(spot);safe.push({x:sim.p.x,z:sim.p.z,a:sim.yaw,y:sim.p.y})},
  height:(x,z,y,head)=>terrainHeight(x,z,y,head),
@@ -2278,6 +2296,16 @@ const games=createRoamGames({storage,cam,others:null,canvas:gl.domElement,
    borders[course]?border(rig,course,false):insideWalls(rig,course)
  }})
 Object.defineProperty(games.bridge,'others',{get:()=>others})
+// Paints and antenna toppers for what is found, and the card of three goals.
+const mind={kept:games.kept,keep:games.keep,say:games.say,sound:(name,power)=>sound.item?.(name,power,0)}
+const specials=createSpecials({...mind,cheer:games.cheer,units:{distance:distanceText,speed:v=>speedText(v)+' '+speedUnit()}})
+const looks=createLooks({...mind,nuts:()=>treasure.all,model:roamModel,tops:()=>tops,me:()=>id,send:packet=>{if(socket?.readyState===1&&revision>=0)socket.send(JSON.stringify({revision,roam:packet}))}})
+const own={p:null,v:null}
+function strive(dt,roams){
+ const flies=winged()||selection===HELI,b=ownBody.up?ownBody:null
+ specials.update(dt,Object.assign(own,{id:fleet[selection].id,p:sim.p,v:sim.v,up:b?.up.y??1,slip:b?.slip??0,flies,on:roams,air:flies?+(sim.p.y-terrainHeight(sim.p.x,sim.p.z,sim.p.y)>1.2):sim.airTime,tows:rescue.attached}))
+ if(looks.update(dt,car,others,!roams||games.on||trials.active))sound.item?.('win',.6,0)
+}
 const chores=createJobs({cam,scene:()=>scene,course:()=>course,me:()=>id,sim:()=>sim,done:games.done,finish:games.finish,want:()=>games.want,
  say:games.say,sound:(name,power)=>sound.item?.(name,power,0),shove:(rig,list)=>rescue.shove(rig,STEP,list,true),
  // Whoever plays a game or flies is not told about the jobs.
@@ -2969,7 +2997,7 @@ function frame(now){
  if(photo.on){lens.value=0;filmGap=photo.film(cam,{x,y:sim.p.y+.46,z},real)}
  const reserved=driverTags(others,names,race?racing:games.tags,sim.p,cam,gl.domElement.clientWidth,gl.domElement.clientHeight,dt,!run&&!showing&&!joining&&!panel.open&&!atlas.open&&!standing(),race?null:talk)
  const roams=!run&&!race&&!touring&&!joining&&!arrival&&!panel.open&&!atlas.open&&!garage.openNow
- games.update(dt,roams);chores.update(dt,roams&&!trials.active);tow.update(dt,roams)
+ games.update(dt,roams);chores.update(dt,roams&&!trials.active);tow.update(dt,roams);if(id&&!race)strive(dt,roams)
  talk.update(sim.p,cam,gl.domElement.clientWidth,gl.domElement.clientHeight,chatty()&&!panel.open&&!atlas.open)
  pins.update(sim.p,cam,gl.domElement.clientWidth,gl.domElement.clientHeight,dt,!run&&!touring&&!joining&&!race&&!trials.active&&!games.playing,reserved)
  fields[course]?.update(dt)

@@ -166,6 +166,7 @@ export function createRoamGames(o){
  }
  const asked=i=>i.said.some(([n,s])=>n===me()&&s==='waiting')
  function ended(g,mine){
+   if(mine[1]>=0)o.over?.(g.kind,mine[1],mine[1]>0&&g.rows.every(r=>r[0]===mine[0]||r[1]<mine[1]),g.alone)
    const id=me(),points=mine[1],alone=g.alone||g.kind==='order',best=max(...g.rows.map(r=>r[1])),place=1+g.rows.filter(r=>r[1]>points).length
    let won=points>0
    if(alone){
@@ -220,6 +221,7 @@ export function createRoamGames(o){
    sign=place===1?{title:firsts.length?'You share first place!':'You win the party!',line:firsts.length?'With '+joinWords(firsts)+', '+text+' each':'With '+text,win:true}
      :{title:joinWords(firsts)+(firsts.length>1?' share the party':' wins the party'),line:'You came in '+(placeWords[place-1]??'last')+' with '+text}
    if(place===1)saved.won.party=(saved.won.party??0)+1
+   // A whole party is a find of its own, see roamlooks.js.
    if(!saved.done.includes('party'))saved.done.push('party')
    keep();play('win',place===1?.9:.6)
  }
@@ -387,6 +389,8 @@ export function createRoamGames(o){
  }
  const api={
    receive,start,award,say,bridge:o,
+   // What this player keeps of free roam, also for roamlooks.js and roamspecials.js.
+   get kept(){return saved},keep,
    get want(){return now.game?.kind==='order'?now.game.want||0:0},
    // The Kitchen's jobs (roamjobs.js) keep what is done here too. True the first time.
    done:id=>saved.done.includes(id),finish(id){if(saved.done.includes(id))return false;saved.done.push(id);keep();return true},

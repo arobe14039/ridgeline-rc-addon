@@ -1,4 +1,4 @@
-import {palette,KIT} from './tuning.js'
+import {palette,glint,KIT} from './tuning.js'
 import {summit,thistlejack,brackenback,classic} from './models.js'
 import * as T from 'three'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
@@ -366,7 +366,7 @@ export function fitVehicle(rig,model){
  rig.paint.color.setHex(palette[pick.paint]??rig.factory)
  rig.paint.roughness=[glossy?.205:.29,.68,.145][pick.finish]
  rig.paint.clearcoat=[1,.12,1][pick.finish]
- rig.paint.clearcoatRoughness=[glossy?.078:.115,.62,.025][pick.finish]
+ rig.paint.clearcoatRoughness=[glossy?.078:.115,.62,.025][pick.finish];glint(rig.paint,pick)
  rig.cabin.color.setHex([rig.cabinStock,0xa5683e,0x778897][pick.trim])
  rig.tint.color.setHex([rig.tintStock,0x18191b,0x2281bd][pick.glass])
  rig.extras.clear()
@@ -707,7 +707,7 @@ function apex(scene,model){
    rig.model=m
    const k=m.pick
    paint.color.setHex(palette[k.paint]??m.color)
-   paint.roughness=[.21,.69,.105][k.finish];paint.clearcoat=k.finish===1?.08:1
+   paint.roughness=[.21,.69,.105][k.finish];paint.clearcoat=k.finish===1?.08:1;glint(paint,k)
    rim.color.setHex([0xede6cb,0x454751,0xb99357,0xf6ffff][k.wheel])
    tint.color.setHex([0x233844,0x101116,0x2281bd][k.glass])
    wheels.forEach(({mount,tire},i)=>{

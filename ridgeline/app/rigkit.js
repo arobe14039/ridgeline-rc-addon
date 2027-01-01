@@ -4,7 +4,7 @@
 // millimeters of the model: y = 0 on the ground at ride height, z = 0 midway
 // between the axles, nose toward -z.
 import * as T from 'three'
-import {palette} from './tuning.js'
+import {palette,glint} from './tuning.js'
 import {mat,group,mesh,box,disc,bake,texture,rcAntenna} from './vehicle.js'
 import {facet,sheet,smooth,range} from './whirligust.js'
 import {word} from './livery.js'
@@ -442,7 +442,7 @@ export function assemble(scene,model,kit){
   fit(next){
    rig.model=next;const k=next.pick,f=k?.finish??0,color=palette[k?.paint??0]??model.color
    paint.userData.tones.first.value.setHex(color);if(kit.frame===undefined)coat.color.setHex(color)
-   paint.roughness=[.3,.66,.1][f];paint.clearcoat=[1,.08,1][f];paint.clearcoatRoughness=[.05,.5,.02][f]
+   paint.roughness=[.3,.66,.1][f];paint.clearcoat=[1,.08,1][f];paint.clearcoatRoughness=[.05,.5,.02][f];glint(paint,k)
    if(k?.wheel){rim.color.setHex([0,0x33363a,0xb99357,0xf0f4f5][k.wheel]);rim.metalness=.75;rim.roughness=.28}
    else{rim.color.copy(kit.rim.color);rim.metalness=kit.rim.metalness;rim.roughness=kit.rim.roughness}
    tint.color.setHex([0x11161a,0x060607,0x1f6ea6][k?.glass??0])
