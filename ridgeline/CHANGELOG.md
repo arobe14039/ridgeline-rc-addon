@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.297.1
+
+**Table legs and poles in the Kitchen stop you as they should**
+
+- Driving into a table leg, a stool leg or a thin pole no longer throws your vehicle into the air or rolls it over.
+
 ## 1.297.0
 
 **No more orange winch posts**

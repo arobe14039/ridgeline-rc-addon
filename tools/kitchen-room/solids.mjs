@@ -67,5 +67,7 @@ const file=path.join(APP,'kitchen-solid.bin');const pad=Buffer.alloc((4-W*D%4)%4
 // High and low bytes apart, difference to the same layer of the line before.
 const delta=A=>{const out=Buffer.alloc(A.length*2),was=new Int16Array(MOST+1);let n=0;for(let k=0;k<W*D;k++)for(let i=0;i<most[k];i++,n++){const j=most[k]-1-i,d=A[n]-was[j];was[j]=A[n];const z=(d<<1)^(d>>31);out[n]=z&255;out[A.length+n]=(z>>8)&255}return out}
 const all=Buffer.concat([head,Buffer.from(most),pad,delta(T),delta(L)]);fs.writeFileSync(file,all)
+// Poles and hollow legs, which wheels must not climb.
+console.log((await import('./thin.mjs')).thin(file),'thin things')
 const zlib=await import('node:zlib');console.log(T.length,'pieces,',odd,'open sheets,',(all.length/1048576).toFixed(1),'MB, packed',(zlib.brotliCompressSync(all,{params:{[zlib.constants.BROTLI_PARAM_QUALITY]:9}}).length/1048576).toFixed(2))
 const h=[];for(const m of most)h[m]=(h[m]??0)+1;console.log('lines by number of pieces',h.join(' '))
