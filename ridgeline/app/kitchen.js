@@ -30,7 +30,7 @@ import {mote} from './weather.js'
 import {RAMP} from './megaramp.js'
 import {drawMegaRamp} from './megarampscape.js'
 import {loosePaper} from './loosepaper.js'
-import {watch,lying,lay} from './movers.js'
+import {watch,lying,lay,toyBlock} from './movers.js'
 import {floorGames} from './floorgames.js'
 import {painted} from './lanepaint.js'
 import {lighter as T} from './lighter.js'
@@ -342,8 +342,8 @@ export function buildKitchen(){
  const tag=(what,f)=>{const n=scene.children.length,out=f();for(const o of scene.children.slice(n))o.userData[what]=true;return out}
  const scanned=dressOffroad({scene,image,loose:debris[1].filter(o=>o.scan),box,cylinder,add,mat,ring,shade})
  const drawn=tag('loose',()=>drawDebris(scene,debris[1].filter(o=>!o.scan&&!o.larder&&!o.quat),spec=>piece(()=>models[spec.kind](spec))))
- const goods=tag('loose',()=>larder.loose(debris[1].filter(o=>o.larder),solid))
- const props=debris[1].map(spec=>spec.quat?{spec,draw(p,q){lay(lying[spec.lies].m,p.x,p.y,p.z,q.x,q.y,q.z,q.w)}}:spec.larder?goods.find(item=>item.spec===spec):spec.scan?scanned[spec.kind](spec):drawn.find(item=>item.spec===spec))
+ const goods=tag('loose',()=>larder.loose(debris[1].filter(o=>o.larder&&o.id!=='cube'),solid))
+ const props=debris[1].map(spec=>spec.quat||spec.id==='cube'?{spec,draw(p,q){lay((spec.quat?lying[spec.lies]:toyBlock).m,p.x,p.y,p.z,q.x,q.y,q.z,q.w)}}:spec.larder?goods.find(item=>item.spec===spec):spec.scan?scanned[spec.kind](spec):drawn.find(item=>item.spec===spec))
  // Little light gets under round things, so a soft dark patch goes with each.
  {
    const round=[...props.filter(o=>o.spec.kind==='egg'||o.spec.scan)],blot=new T.InstancedMesh(new T.PlaneGeometry(1,1).rotateX(-PI/2),shadow,round.length),m=new T.Matrix4()

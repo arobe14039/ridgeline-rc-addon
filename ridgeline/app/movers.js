@@ -31,6 +31,8 @@ export const slot=(n,more)=>{const s={n,m:new Float64Array(16),pose:[0,0,0,0],sh
 // ---- What lies loose (props.js, debris.js): small things are not drawn from far away ----
 const lyingNames=Object.keys(lyingKinds)
 export const lying=lyingPlaces.map(([k,x,y,z,quat,,reach])=>{const s=slot('loose_'+lyingNames[k],{far:min(230,60+reach*50)});lay(s.m,x,y,z,...quat);return s})
+// The nursery block on the table, where a puzzle cube of colored squares stood.
+export const toyBlock=slot('loose_block',{far:110})
 // ---- People ----------------------------------------------------------------------------
 const NEAR=42,SIGHT=90,EARSHOT=80,ASLEEP=175
 // The three mice of the den cheer as the people do.
