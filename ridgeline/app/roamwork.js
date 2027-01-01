@@ -20,14 +20,15 @@ export const handle=up=>{const s=sin(up),c=cos(up);return [LEAF.x,LEAF.y+LEAF.ou
 export const SCALE={x:47,y:-28,z:116,plate:.8,half:2.8,rim:3.9,high:.14,dial:[0,3.35,-3.96],full:1000,round:330*RAD}
 export const RECIPES=[350,500,650]
 // What lies there: half sizes, how far the middle of that box is below the model's own, and kg. A hundred grams are a tenth of a car.
-// The heavy bags slide easily, so that the lightest car can tow them up onto the plate, as in the Unreal version.
+// The heavy bags slide easily and pull like lighter ones (see items), so that the lightest car can tow them up onto the plate, as in
+// the Unreal version. The scale reads the mass given here.
 export const GOODS=[
  {name:'LoadSalt',kind:'can',r:.535,h:.84,off:0,at:[-6.1,.84,1.5],mass:1},
  {name:'LoadButter',kind:'book',w:.87,h:.46,d:.485,off:0,at:[-5.9,.47,5.6],mass:1.5},
  {name:'LoadSugar',kind:'book',w:.63,h:.975,d:.48,off:0,at:[0,.99,6.9],mass:2},
  {name:'LoadFlour',kind:'book',w:.86,h:.85,d:.68,off:.3,at:[5.9,1.16,5.6],mass:3,friction:.1},
  {name:'LoadRice',kind:'book',w:1.07,h:.93,d:.87,off:.32,at:[6.2,1.26,1.3],mass:4,friction:.06}]
-export const items=GOODS.map(g=>({...g,x:SCALE.x+g.at[0],y:SCALE.y+g.at[1]-g.off,z:SCALE.z+g.at[2]}))
+export const items=GOODS.map(g=>({...g,mass:min(g.mass,1.6+g.mass*.3),x:SCALE.x+g.at[0],y:SCALE.y+g.at[1]-g.off,z:SCALE.z+g.at[2]}))
 // ---- Toast Launch --------------------------------------------------------------------------
 export const TOAST={knob:[115.2,8.4,-187.9],toggle:[.76,-3.95,0],slot:[[105.6,11.5,-192.4],[105.6,11.5,-188.55]],napkin:[128.1,0,-187.6],lands:[125.2,.6,-187.6],ring:[132.6,0,-187.6],
  down:2.85,slips:.7,travel:3,bakes:6,sinks:2.3,clear:3.4,fast:11,wide:3.6,deep:2.35,near:6,again:15}
