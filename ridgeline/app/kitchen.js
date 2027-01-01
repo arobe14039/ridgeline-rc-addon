@@ -24,6 +24,7 @@ import {toast} from './toaster.js'
 import {pendants} from './kitchenroom.js'
 import {kitchenPack} from './kitchenpack.js'
 import {createDusk} from './dusk.js'
+import {lampLight} from './lamplight.js'
 import {setTable,glazed,morsels,dinnerLamps} from './pizzascape.js'
 import {table} from './pizzeria.js'
 import {mote} from './weather.js'
@@ -390,13 +391,13 @@ export function buildKitchen(){
      pos.needsUpdate=true
    }
  }
- const dusk=room.rooms&&createDusk(scene,{sun,sky,bounce,rooms:room.rooms})
+ const dusk=room.rooms&&createDusk(scene,{sun,sky,bounce,rooms:room.rooms}),lamplight=room.rooms&&lampLight(scene,room.rooms)
  return {scene,dusk,height,solid,loose,props,spots:games.spots,touch:games.touch,play:games.play,train:life.train,movers:life.movers,bridge,deflect,stir(dt,rigs,scale){powder(dt,rigs,scale,solid);return {pops:burst(dt,rigs),crunch:oats(dt,rigs)}},update(dt,x=0,z=0,y=0){
    // Keep shadow resolution local even at the far corners, and up and down the mega ramp, which begins beside
    // the counter. On the counter and the table it stays at their height.
    const out=RAMP?max(counter.x0-x,x-table.x1,counter.z0-z,z-counter.z1,0):0
    follow(sun,x,z,-19,22,-20,y*min(1,out/10));dipper?.update(dt,x,z,y)
-   time+=dt;whirl(dt);dusk?.update(dt);trialScene.update();settle(solid);larder.settle(solid);life.update(dt,x,z);cook(airClock());turn(airClock());pop(airClock());dinner(airClock());room(time,x,y,z)
+   time+=dt;whirl(dt);dusk?.update(dt);lamplight?.(dusk.value);trialScene.update();settle(solid);larder.settle(solid);life.update(dt,x,z);cook(airClock());turn(airClock());pop(airClock());dinner(airClock());room(time,x,y,z)
    flecks.position.set(.55*sin(time*.43),.28*sin(time*.65),.24*cos(time*.61))
  }}
 }
