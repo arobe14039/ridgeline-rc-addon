@@ -16,7 +16,7 @@ test('loose kitchen props settle and new worlds start clean',async()=>{
  }finally{world.dispose()}
 })
 
-test('tow consent, stale clients, desert anchors and host reset',()=>{
+test('tow consent, stale clients, anchors and host reset',()=>{
  function client(id){
   const socket={id,readyState:1,bufferedAmount:0,send(data){this.packet=JSON.parse(data)}}
   const a=Array(51).fill(0)
@@ -25,7 +25,7 @@ test('tow consent, stale clients, desert anchors and host reset',()=>{
   return socket
  }
  const a=client(1),b=client(2)
- const room={course:0,drivers:new Set([a,b]),revision:0}
+ const room={course:3,drivers:new Set([a,b]),revision:0}
  const world=sharedRoom(room)
  function act(s,action,target){
   world.action(s,{action,target})
@@ -46,13 +46,6 @@ test('tow consent, stale clients, desert anchors and host reset',()=>{
  world.reset(true)
 })
 
-test('rock anchors agree with client terrain',async()=>{
- const {buildWorld}=await import('../ridgeline/app/world.js')
- const {anchors}=await import('../ridgeline/app/shared.js')
- const {rockLevels}=await import('../ridgeline/app/room.js')
- const h=buildWorld().height
- assert.deepEqual(anchors[0].map(p=>+h(...p).toFixed(5)),rockLevels)
-})
 
 test('magnet requires proximity, ignores aircraft and parked trucks and releases on command',()=>{
  function player(id,x,vehicle,parked=false){
@@ -88,7 +81,7 @@ test('magnet requires proximity, ignores aircraft and parked trucks and releases
 })
 
 test('thirty rooms at once all have their loose objects',async()=>{
- const rooms=await Promise.all(Array.from({length:30},(_,i)=>kitchenWorld(1+i%2)))
+ const rooms=await Promise.all(Array.from({length:30},(_,i)=>kitchenWorld(1)))
  for(const room of rooms)room.step(new Set(),1/30)
  for(const room of rooms){
    const rows=room.snapshot()

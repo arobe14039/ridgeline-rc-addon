@@ -13,7 +13,7 @@ import {rampTop,rampRoof,onRamp} from '../ridgeline/app/megaramp.js'
 import {rampSolids} from '../ridgeline/app/megarampsolids.js'
 import {outline,overlap,solids,solidField} from '../ridgeline/app/props.js'
 import {soar,launch,crash,flight,GEAR} from '../ridgeline/app/wings.js'
-import {airGround,flights,zones} from '../ridgeline/app/rings.js'
+import {airGround,zones,rings,flightPath} from '../ridgeline/app/rings.js'
 import {fly} from '../ridgeline/app/flight.js'
 const {sin,cos,atan2,hypot,max,min,abs,PI}=Math,STEP=1/180,whole=surface(paperHeight),ground=Object.assign((x,z,y=50,head)=>whole(x,z,y,head),whole),air=airGround(1,ground),field=solidField(rampSolids),zone=zones[1]
 const planes=vehicles.filter(v=>v.body==='plane').map(v=>tune(v,[0,0,0])),heli=vehicles.find(v=>v.body==='heli')
@@ -58,7 +58,7 @@ test('legs, the cake, the soup, signs and the crowd are there',()=>{
 
 // ---- Flying ----------------------------------------------------------------------------
 test('Countertop Rings keeps its distance from the ramp and its lamps',()=>{
- const {path}=flights.find(f=>f.course===1);let least=1e9
+ const path=flightPath(rings.find(f=>f.course===1));let least=1e9
  for(const [x,y,z] of path){
    for(const o of rampSolids)least=min(least,hypot(max(0,hypot(o.x-x,o.z-z)-o.r),max(0,o.y0-y,y-o.y1)))
    for(let a=-20;a<=20;a++)for(let b=-20;b<=20;b++)assert.ok(rampTop(x+a,z+b)<.5)

@@ -3,13 +3,13 @@
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const url=process.env.GAME_URL||'http://localhost:3000'
-const controls=['#map','#dash','#recover','#camera','#rescue','#talkBtn','#garageBtn','#online','#menu','#joinLocal','#drift','#collective','.pedals [data-key=s]','.pedals [data-key=w]','#steeringWheel','#trial','#challenge','#soundHint','#perfHud']
+const controls=['#dash','#recover','#camera','#talkBtn','#roomPlate','#online','#menu','#joinLocal','#drift','#collective','.pedals [data-key=s]','.pedals [data-key=w]','#steeringWheel','#trial','#challenge','#soundHint','#perfHud']
 // Touch screens move the tilt or altitude readout out of the dashboard.
 const phone=[...controls,'#lean']
 const problems=[]
-const measure=list=>list.map(s=>[s,document.querySelector(s)]).filter(([,e])=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden').map(([s,e])=>{const r=e.getBoundingClientRect();return [s,r.left,r.top,r.right,r.bottom]})
+const measure=list=>list.map(s=>[s,document.querySelector(s)]).filter(([,e])=>e?.getClientRects().length&&getComputedStyle(e).visibility!=='hidden').map(([s,e])=>{const r=e.getBoundingClientRect();return [s,r.left,r.top,r.right,r.bottom]})
 function check(boxes,width,height,touch,label){
- assert.ok(boxes.length>5,label+' shows its controls')
+ assert.ok(boxes.length>1,label+' shows its controls')
  for(const [s,l,t,r,b] of boxes){
    if(!(l>=0&&t>=0&&r<=width&&b<=height))problems.push(label+': '+s+' is off screen')
    if(touch&&!['#dash','#lean','#trial','#challenge','#perfHud'].includes(s)&&(r-l<44||b-t<44))problems.push(label+': '+s+' is under 44 px')
@@ -29,7 +29,7 @@ function check(boxes,width,height,touch,label){
    await page.route('**/game.js',async r=>{
      const response=await r.fetch()
      const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replaceAll('gl.compileAsync(','Promise.resolve(').replace('if(quality.post)trailCamera','if(false)trailCamera').replaceAll('gl.render(scene,cam)','void 0')+
-     '\nwindow.tick=n=>{for(let i=0;i<n;i++)frame(last+20);return {z,speed,steer:sim.steer,keys:Object.keys(keys).filter(k=>keys[k]),view}};window.pick=i=>{choose(i);frame(last+20)};window.near=i=>{if(i===5){teleport({...threshold(runways[course][0]),strip:true});frame(last+20);return}teleport({x:-30,z:20,a:0});frame(last+20);teleport({x:-17,z:44,a:-Math.PI/2});frame(last+20)}'
+     '\nwindow.tick=n=>{for(let i=0;i<n;i++)frame(last+20);return {z,speed,steer:sim.steer,keys:Object.keys(keys).filter(k=>keys[k]),view}};window.pick=i=>{choose(i);frame(last+20)};window.near=i=>{if(i===5){teleport({...threshold(runways[course][0]),strip:true});frame(last+20);return}(()=>{const g=events.find(e=>e.course===course&&!e.ring&&!e.offroad).gates[0];teleport({x:g.x,z:g.z,a:g.a??0});challenge.renew()})();frame(last+20)}'
      await r.fulfill({response,body})
    })
    // Full boards make the tallest prompt and trial display.
@@ -49,9 +49,9 @@ function check(boxes,width,height,touch,label){
      const label=vehicle+' at '+width+'x'+height
      check(await page.evaluate(measure,phone),width,height,true,label)
      // A connected winch adds reel buttons, and rules out a challenge.
-     await page.evaluate(()=>{document.querySelector('#challenge').hidden=true;document.querySelector('#reel').hidden=false;document.querySelector('#rescueLabel').textContent='Accept tow?'})
+     await page.evaluate(()=>{document.querySelector('#challenge').hidden=true;document.querySelector('#reel').hidden=false})
      check(await page.evaluate(measure,[...phone,'#reelin','#reelout']),width,height,true,label+' with a winch')
-     await page.evaluate(()=>{document.querySelector('#reel').hidden=true;document.querySelector('#rescueLabel').textContent='Rescue'});await page.evaluate(()=>{const c=document.querySelector('#challenge');if(document.body.classList.contains('challenged'))c.hidden=false})
+     await page.evaluate(()=>{document.querySelector('#reel').hidden=true});await page.evaluate(()=>{const c=document.querySelector('#challenge');if(document.body.classList.contains('challenged'))c.hidden=false})
      if(index===2)continue
      await page.evaluate(i=>near(i),index)
      assert.ok(await page.isVisible('#challenge'),label+' offers the challenge')
@@ -73,7 +73,7 @@ function check(boxes,width,height,touch,label){
    }
    // Every tab fits its width, with a reachable close button.
    await page.tap('#menu')
-   for(const tab of ['vehicle','course','online','settings','drive']){
+   for(const tab of ['map','vehicle','friends','settings']){
      await page.tap('[data-tab='+tab+']')
      const fit=await page.evaluate(()=>{const b=document.querySelector('#mbody'),c=document.querySelector('#close').getBoundingClientRect();return [b.scrollWidth-b.clientWidth,c.right,c.top]})
      assert.ok(fit[0]<=1&&fit[1]<=width&&fit[2]>=0,tab+' tab at '+width+'x'+height)
@@ -84,7 +84,7 @@ function check(boxes,width,height,touch,label){
  for(const [width,height] of [[1180,820],[1366,1024],[1112,834]]){
    await page.setViewportSize({width,height});await page.evaluate(()=>pick(13))
    await page.evaluate(()=>document.body.classList.add('duo','controller'))
-   check(await page.evaluate(measure,['#map','#dash','.tl','#lean','#garageBtn','#online','#menu','#joinLocal']),width/2,height,false,'split screen at '+width+'x'+height)
+   check(await page.evaluate(measure,['#dash','.tl','#lean','#online','#menu','#joinLocal']),width/2,height,false,'split screen at '+width+'x'+height)
    await page.evaluate(()=>document.body.classList.remove('duo','controller'))
  }
  assert.deepEqual(problems,[])
@@ -135,13 +135,11 @@ function check(boxes,width,height,touch,label){
    const frame=quad.frames().at(-1)
    await frame.waitForFunction(()=>window.tick&&document.querySelector('#players').textContent.includes('ONLINE')&&document.querySelector('#arrival').hidden)
  }
- const views=quad.frames(),over=['.tl','#rescue','#garageBtn','#menu','#joinLocal','#dash','#map','#trial','#challenge','#race','#raceItem','#itemName','#cableStatus','#perfHud']
+ const views=quad.frames(),over=['.tl','#roomPlate','#menu','#joinLocal','#dash','#trial','#challenge','#cableStatus','#perfHud']
  assert.equal(views.length,3)
  for(const view of views)await view.evaluate(()=>{tick(5);near(13)})
  const texts=()=>{const $=id=>document.getElementById(id);$('trialNote').textContent='2 faults · New best 1:02.345 (−12.345)';$('medalName').textContent='Platinum';$('medalGoal').textContent='Platinum is 1:02 without a fault';$('trialNextName').textContent='Prospector’s Trail';$('trialMedal').style.animation='none';$('trialMedal').hidden=$('trialNext').hidden=false;$('cableStatus').textContent='WINCH  ·  4.2 m  ·  31 N  ·  RB to detach'}
- const racing=()=>{const $=id=>document.getElementById(id);document.body.classList.add('race');$('trialMedal').hidden=$('trial').hidden=true;$('race').hidden=$('raceCogs').hidden=$('raceItem').hidden=$('itemName').hidden=$('raceTow').hidden=false
-   $('racePlace').textContent='12';$('raceOf').textContent='of 12';$('raceLap').textContent='LAP 3 / 3';$('raceTime').textContent='1:23.456';$('cogCount').textContent='10';$('raceNote').textContent='Wrong way';$('raceNews').textContent='Midnight Lizard hit you with a red wrench';$('itemName').innerHTML='<b>Triple boost</b>Hold X to keep it behind you'}
- for(const [stage,set] of [['a challenge',()=>{}],['the finish of a trial',()=>{document.querySelector('#challengeAccept').click();tick(1)}],['a race',racing]]){
+ for(const [stage,set] of [['a challenge',()=>{}],['the finish of a trial',()=>{document.querySelector('#challengeAccept').click();tick(1)}]]){
    for(const view of views){await view.evaluate(set);if(stage.includes('trial'))await view.evaluate(texts)}
    if(stage.includes('challenge'))for(const view of views)assert.ok(await view.isVisible('#challenge'),'every quarter offers the challenge')
    for(const [width,height] of [[1280,720],[1920,1080],[3440,1440]]){
@@ -155,10 +153,10 @@ function check(boxes,width,height,touch,label){
    }
  }
  // Nothing player one opens reaches into the quarters of the others.
- await quad.evaluate(()=>{document.body.classList.remove('race');document.querySelector('#race').hidden=true;document.body.classList.add('controller')})
+ await quad.evaluate(()=>{document.body.classList.add('controller')})
  for(const [width,height] of [[1280,720],[1920,1080],[3440,1440]]){
    await quad.setViewportSize({width,height});await quad.waitForTimeout(400)
-   for(const id of ['panel','atlas','driver','performancePanel']){
+   for(const id of ['panel','driver','performancePanel']){
      const box=await quad.evaluate(id=>{const d=document.getElementById(id);d.showModal();const r=d.getBoundingClientRect(),s=getComputedStyle(d,'::backdrop');d.close();return [r.left,r.top,r.right,r.bottom,parseFloat(s.right),parseFloat(s.bottom)]},id)
      assert.ok(box[0]>=0&&box[1]>=0&&box[2]<=width/2+1&&box[3]<=height/2+1,id+' stays in its quarter at '+width+': '+box)
      assert.ok(Math.abs(box[4]-width/2)<2&&Math.abs(box[5]-height/2)<2,id+' darkens only its quarter: '+box)

@@ -5,55 +5,38 @@ import {flightOf,curve} from './wings.js'
 import {offTable} from './tabletop.js'
 import {RAMP} from './megaramp.js'
 import {rampTops} from './megarampsolids.js'
-import {desk} from './playroom.js'
-import {fence} from './yard.js'
-import {plot} from './allotment.js'
 import {roomBlocks,roomIsOpen,LARDER} from './roomsolid.js'
 const {abs,sin,cos,hypot,round,atan2,max}=Math
 export const RUNWAY={length:24,width:5.4}
 // Centre and take-off heading, on the flattest open ground of each course.
 export const runways=[
- [{name:'Dry Lake strip',x:-.1,z:81,a:-1.309}],
+ [],
  [{name:'Countertop strip',x:54,z:84.6,a:0},{name:'Paddock strip',x:10,z:26.8,a:Math.PI/2}],
- [{name:'Playmat strip',x:-3,z:14,a:0},{name:'Bed Top strip',x:-30.6,z:-42,a:-Math.PI/2}],
+ [],
  [{name:'Test strip',x:-24,z:44,a:-Math.PI/2}],
- [{name:'Patio strip',x:0,z:81,a:-Math.PI/2}],
- // The courses for races only have none.
- [],[],[],[]
 ]
 // Threshold: wheels just inside the near end.
 export function threshold({x,z,a,y},inset=1.9){
  const d=RUNWAY.length/2-inset
  return {x:x+sin(a)*d,z:z+cos(a)*d,a,y}
 }
-const underDesk=(x,y,z)=>abs(x-desk.x)<desk.w/2+.2&&abs(z-desk.z)<desk.d/2+.2&&y>desk.h-1.6&&y<desk.h-.2
 // The Kitchen's room, the walk-in pantry behind its red door, and both as one for whoever flies at the open door.
 const wholeRoom={x0:-112,x1:215,z0:-165,z1:152,pad:6,ceiling:66,low:-31,open:offTable,solid:(x,y,z)=>offTable(x,z)&&y<73.5&&roomBlocks(x,z,y-.1,y+.1)},
  pantry={...wholeRoom,x0:LARDER.x0+12,x1:LARDER.x1-11,z0:LARDER.z0+10,z1:LARDER.z1-10,pad:16,ceiling:LARDER.top-3},throughDoor={...wholeRoom,x1:pantry.x1,ceiling:LARDER.lintel}
 // Past these lines the plane turns itself back. `pad` is the hard stop.
 export const zones=[
- {x0:-92,x1:236,z0:-92,z1:182,pad:9,ceiling:44},
+ null,
  // The whole room, as far as nothing hangs on its walls, with the mega ramp. `low`: where a plane that went
  // past the counter is lost, just above the floor.
  RAMP?{...wholeRoom,at:(p,v)=>!roomIsOpen()?wholeRoom:p.x>LARDER.x0-2?p.y<LARDER.lintel-2&&abs(p.z-LARDER.door)<LARDER.half-2&&v.x<0?throughDoor:pantry:v.x>0&&p.x>150&&p.y<LARDER.lintel-2&&abs(p.z+v.z/max(1,v.x)*(LARDER.x0-p.x)-LARDER.door)<LARDER.half-2?throughDoor:wholeRoom}:{x0:-64,x1:164,z0:-119,z1:103,pad:14,ceiling:42,open:offTable},
- {x0:-122,x1:122,z0:-110,z1:110,pad:12,ceiling:62,solid:underDesk},
- {x0:-54,x1:222,z0:-54,z1:183,pad:7,ceiling:36},
- {x0:-88,x1:plot.x1-12,z0:-88,z1:88,pad:fence-90,ceiling:52},
- {x0:-128,x1:122,z0:-98,z1:88,pad:14,ceiling:42},
- {x0:-140,x1:136,z0:-104,z1:102,pad:14,ceiling:52},
- {x0:-150,x1:152,z0:-120,z1:118,pad:14,ceiling:62},
- {x0:-136,x1:136,z0:-124,z1:124,pad:14,ceiling:60}
+ null,
+ {x0:-54,x1:222,z0:-54,z1:183,pad:7,ceiling:36}
 ]
 // The ground a plane can touch: the desk top counts, the drop beside the
 // kitchen counter too, where the room begins: its floor, furniture and the mega ramp. Walls and cupboards are `solid` above.
 export function airGround(course,height){
  const {open}=zones[course]
- if(open)return (x,z,y,head)=>open(x,z)?Math.max(rampTops(x,z,-40,y),height(x,z,y,head)):height(x,z,y,head)
- if(course!==2)return height
- return (x,z,y=Infinity,head)=>{
-   const h=height(x,z,y,head)
-   return abs(x-desk.x)<desk.w/2&&abs(z-desk.z)<desk.d/2&&y+2>=desk.h?Math.max(h,desk.h):h
- }
+ return open?(x,z,y,head)=>open(x,z)?Math.max(rampTops(x,z,-40,y),height(x,z,y,head)):height(x,z,y,head):height
 }
 
 // Hoops are RING wide where a course gets tight and OPEN where a whole grid
@@ -66,16 +49,10 @@ const GRACE=.5
 // to the right of the line, units above it].
 // `front` is how far past the middle of the runway the first plane starts.
 const plans=[
- {id:'canyon-rings',course:0,name:'Canyon Rings',laps:3,front:-1,points:[[36,9,62.5,OPEN],[52.5,9,20,OPEN],[20,9.5,-13],[-20.5,17.5,-45.5],[-58.5,17,-26.5],[-57.5,14.5,26],[-49.5,9.5,77.5],[0,11,91.5,OPEN]],
-  boosts:[[1,.5,-4,0],[4,.5,4,0],[7,.5,-4,0]]},
  {id:'counter-rings',course:1,name:'Countertop Rings',laps:3,points:[[56,7,51,OPEN],[47,7.5,21.5,OPEN],[6,15,-38.5],[-6.5,9,-83,OPEN],[-37,14,-88],[-56,13,-59.5],[-24.5,7,-8],[-11.5,6.5,52],[33,6.5,71.5]],
   boosts:[[1,.5,-4,0],[3,.5,4,0],[5,.5,-4,0]]},
- {id:'bedroom-rings',course:2,name:'Bedroom Rings',laps:3,strip:1,points:[[11,13,-43.5,OPEN],[78,7.5,-38,OPEN],[96,10,14],[77,12.5,56.5],[24,14,54.5],[-33,10,48.5],[-45,13,1.5]],
-  boosts:[[1,.5,-4,0],[5,.5,4,0],[6,.6,-4,-1]]},
  {id:'training-rings',course:3,name:'Training Rings',laps:3,points:[[8,6,45,OPEN],[43,8,20,OPEN],[10,8.5,-7],[-40,10,-14],[-22,14.5,-45],[10,15.5,-28],[-12,10.5,10],[-39.5,6.5,29,3.8]],
-  boosts:[[2,.5,-4,0],[4,.5,4,0],[7,.5,-4,0]]},
- {id:'yard-rings',course:4,name:'Backyard Rings',laps:3,points:[[28,7,79,OPEN],[55,8.5,60.5,OPEN],[61.5,8.5,-12],[56,7.5,-53.5,3.8],[20,19.5,-65],[-50,8,-39],[-54,5.5,20],[-4,6.5,59.5]],
-  boosts:[[1,.5,-4,0],[4,.5,4,0],[6,.5,-4,0]]}
+  boosts:[[2,.5,-4,0],[4,.5,4,0],[7,.5,-4,0]]}
 ]
 const ringAt=([x,y,z,radius=RING],a,b)=>{
  // Face halfway between the way in and the way out.
@@ -98,10 +75,10 @@ function curveThrough(p,loop){
  }
  return {path,start}
 }
+// The line of a ring trial from hoop to hoop, for the demo pilot.
 export const flightPath=({gates})=>curveThrough(gates.map(g=>[g.x,g.y??0,g.z])).path
-// Laps for races: hoops all the way round, the smooth line through them, and
-// the runway everyone starts from. Indexed by course.
-export const flights=plans.map(({id,course,name,points,laps,boosts,strip=0,front=5})=>{
+// Hoops all the way round, the smooth line through them, and the runway.
+const flights=plans.map(({id,course,name,points,laps,boosts,strip=0,front=5})=>{
  const n=points.length,gates=points.map((p,i)=>ringAt(p,points[(i+n-1)%n],points[(i+1)%n]))
  const {path,start}=curveThrough(points.map(p=>p.slice(0,3)),true)
  const length=path.reduce((s,p,i)=>s+hypot(...p.map((v,k)=>v-path[(i+1)%path.length][k])),0)

@@ -2,37 +2,33 @@
 // and the vehicle, above all on the steep ways down.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {createCrane,createChase,clearDistance,blocked} from '../ridgeline/app/camera.js'
+import {createCrane,createChase,clearDistance} from '../ridgeline/app/camera.js'
 import {events} from '../ridgeline/app/trials.js'
 import {vehicles} from '../ridgeline/app/models.js'
 import {tune} from '../ridgeline/app/tuning.js'
 import {solids,solidField} from '../ridgeline/app/props.js'
-import {buildWorld} from '../ridgeline/app/world.js'
 import {surface,paperHeight} from '../ridgeline/app/tabletop.js'
-import {playHeight} from '../ridgeline/app/playroom.js'
-import {buildYard} from '../ridgeline/app/yard.js'
 import {run} from './trial-driver.mjs'
 const {sin,cos,abs,max,min,hypot,PI}=Math
-const grounds=[()=>buildWorld().height,()=>surface(paperHeight),()=>playHeight,null,buildYard]
 const DT=1/60
 function film(event,model,height,[dist,high],see){
  const crane=createCrane(),chase=createChase(),field=solidField(solids(event.course,height).filter(o=>o.r>=.3))
- const hides=(x,y,z)=>(event.course===2?blocked(x,y,z):height(x,z,y,.15)>y-.15)||!!field.near(x,z)?.some(o=>y>o.y0&&y<o.y1&&hypot(x-o.x,z-o.z)<o.r+.1)
+ const hides=(x,y,z)=>height(x,z,y,.15)>y-.15||!!field.near(x,z)?.some(o=>y>o.y0&&y<o.y1&&hypot(x-o.x,z-o.z)<o.r+.1)
  let tick=0
  return run(event,model,height,{spy:(car,_,placed)=>{
    if(++tick%3)return
    if(placed||tick===3){chase.reset(car.p,car.yaw);crane.reset()}
    chase.follow(car.p,car.yaw,DT,{hold:car.airTime>.12||car.q.x**2+car.q.z**2>.46})
    const pivot={x:car.p.x,y:car.p.y+.46,z:car.p.z},lens={x:car.p.x+dist*sin(chase.heading)+chase.drift.x,y:chase.level+high,z:car.p.z+dist*cos(chase.heading)+chase.drift.z}
-   if(event.course!==2)lens.y=chase.above(lens.x,lens.y,lens.z,DT,(x,z)=>height(x,z,car.p.y))
+   lens.y=chase.above(lens.x,lens.y,lens.z,DT,(x,z)=>height(x,z,car.p.y))
    const plain={...lens},kept=crane.place(pivot,lens,car.v,DT,hides)
    see(pivot,lens,plain,kept)
  }})
 }
-for(const course of [0,1,2,4]){
- const height=grounds[course]()
+for(const course of [1]){
+ const height=surface(paperHeight)
  for(const [i,event] of events.filter(e=>e.offroad&&e.course===course&&!e.spots).entries())test('the vehicle stays in view on '+event.name,()=>{
-   for(const [id,view] of [[['furrowby','summit-01','thistlejack'][i%3],[6.5,3.28]],['nettlewasp-200',[4,2.56]]]){
+   for(const [id,view] of [[['furrowby','summit-01','thistlejack'][i%3],[6.5,3.28]],['tall-order',[6.5,3.28]]]){
      const strict=(x,y,z)=>height(x,z,y,.02)>y-.02
      let frames=0,hidden=0,close=0
      const r=film(event,tune(vehicles.find(v=>v.id===id),[]),height,view,(pivot,lens,plain,kept)=>{

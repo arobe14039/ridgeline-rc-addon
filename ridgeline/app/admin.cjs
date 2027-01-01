@@ -3,7 +3,6 @@
 // says who is asking. The first person to open it owns it and lets others in.
 const http=require('http'),fs=require('fs')
 const {catalog,itemOf,ALWAYS_FREE}=require('./catalog.js')
-const {cups}=require('./race.js')
 const {cleanEmail,currencies,modes,DAY}=require('./members.cjs')
 const {rights,levels}=require('./rights.cjs')
 const {drafts}=require('./legal.cjs')
@@ -11,7 +10,7 @@ const {suggested}=require('./plan.cjs')
 const GATE=process.env.RC_ADMIN_FROM||'172.30.32.2'
 const PAGE=50
 // The race-only tracks are not for sale, so the catalog does not list them.
-const courseName=index=>catalog.find(i=>i.kind==='course'&&i.index===index)?.name??cups.flatMap(c=>c.races).find(r=>r.course===index)?.name??'Another course'
+const courseName=index=>catalog.find(i=>i.kind==='course'&&i.index===index)?.name??'Another course'
 const plain=text=>Object.assign(Error(text),{plain:true})
 const day=at=>new Date(at).toISOString().slice(0,10)
 // Text that a spreadsheet would run as a formula is made harmless.

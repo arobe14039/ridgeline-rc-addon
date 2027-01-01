@@ -1,14 +1,9 @@
 // Things on the courses that are not part of the ground: posts that stop a
 // vehicle, markers that bend, and loose objects that get knocked about.
 // Data and contact maths only. debris.js moves and draws the loose ones.
-import {plot,plotWalls} from './allotment.js'
 import {bay,bayPosts} from './bay.js'
 import {hall as testHall,gate,hallPosts,hallLoose,crashWalls,sideWalls,byNet} from './physicslab.js'
 import {giants as workbench,cones as slalom,labPosts,deckPosts,net} from './lab.js'
-import {placed,castleOver} from './standing.js'
-import {runSpans,pianoPanel,lodgers,garage} from './playthings.js'
-import {archPosts} from './landmarks.js'
-import {hall,doorway,loose as gameToys,posts as gamePosts,crowd as onlookers} from './gamesroom.js'
 import {noseOf,tailOf} from './tuning.js'
 import {anchors} from './shared.js'
 import {cupPath,jars,cookies,dominoes,sugar,SUGAR} from './tabletop.js'
@@ -16,17 +11,12 @@ import {mound,sheetNear,tourPath,tourGap,tableHeight,tablePosts,pizza,beside as 
 import {runways,RUNWAY} from './rings.js'
 import {byCourse,beside as offTrial} from './stages.js'
 import {postShape} from './stagekit.js'
-import {copperPath,copperPosts,copperSpans,copperFree} from './basin.js'
-import {rallyPath,rallyPosts,rallySpans,rallyGap,beside as lateral} from './rally.js'
 import {looseSolids} from './loosesolids.js'
-import {yardDebris,yardPosts,yardStanding,fence as yardFence} from './yard.js'
 import {looseFruit} from './offroad.js'
 import {kitchenSolids} from './kitchensolids.js'
 import {rampSolids} from './megarampsolids.js'
 import {loose as larder,eggs} from './clutter.js'
 import {kinds as lyingKinds,places as lyingPlaces} from './loosedata.js'
-import {raceCourses} from './racecourses.js'
-import {ways,bedTop,eaves,giants,engineSpans,drawnSolid,playReach,playMiddle,roomDepth,wallHeight,track,marks,jumps,loop,lane,rail,deck,pond,floorAt,deckAt,BLOCK,towers,parked,bricks,cones,crayons,marbles} from './playroom.js'
 const {abs,min,max,hypot,sin,cos,PI,floor,atan2}=Math
 const clamp=(x,l,h)=>max(l,min(h,x))
 
@@ -97,55 +87,6 @@ function dinnerThings(){
  for(const [kind,x,z,X,Z] of [['rigatoni',123.44,-29.46,130.5,-26.9],['olive',116.69,-29.53,113.6,-28.4],['rigatoni',68.18,-96.25,76,-96],['rigatoni',68.52,-101.43,78.3,-97.2],['cherry',69.76,-98.98,80,-92],['cherry',64.41,-101.22,83,-93],['olive',68.73,-94.58,82,-98],['olive',64.35,-92.98,86,-90.5]]){const o=list.find(o=>o.kind===kind&&hypot(o.x-x,o.z-z)<.1);if(o)Object.assign(o,{x:X,z:Z})}
  return list
 }
-const playroom=[
- ...cones.map(([x,z])=>cone(x,z,1,'cone')),
- ...parked.map(([x,z,quarter,tint])=>({kind:'car',x,z,turn:quarter?PI/2:0,tint,mass:.4,core:.55,friction:.3,shapes:[
-   ['box',[1.24,.2,.57],[0,.42,0],3],['box',[.62,.24,.47],[-.12,.76,0]],
-   ...[-.78,.78].flatMap(u=>[-.5,.5].map(w=>['sphere',[.25],[u,.25,w]]))]})),
- ...bricks.map(([x,z,w,d,h,tint])=>({kind:'brick',x,z,w,d,h,tint,mass:.03*w*d*h+.015,core:0,friction:.5,shapes:[['box',[w/2-.015,h/2,d/2-.015],[0,h/2,0]]]})),
- ...towers.flatMap(([x,z,levels,tint])=>Array.from({length:levels},(_,k)=>({kind:'block',x,z,lift:k*BLOCK+BLOCK/2,tint:(tint+k)%6,
-   turn:((x*7+z*3+k*5)%1)*.12,mass:.24,core:1.05,friction:.6,shapes:[['box',[BLOCK/2-.03,BLOCK/2-.01,BLOCK/2-.03],[0,0,0]]]}))),
- ...crayons.map(([x,z,turn,tint])=>({kind:'crayon',x,z,lift:.17,pitch:PI/2,turn,tint,mass:.02,core:0,friction:.4,shapes:[['cylinder',[1.15,.17],[0,0,0]]]})),
- ...marbles.map(([x,z,tint])=>({kind:'marble',x,z,lift:.3,tint,mass:.035,core:0,friction:.3,shapes:[['sphere',[.3],[0,0,0]]]})),
- // Last, so the other objects keep their numbers.
- ...gameToys
-]
-// Rally furniture. Corners get bales, tires and arrow boards outside and cones
-// inside. Bendy reflector stakes line the straights.
-const rally=[]
-// free(x, z): is this off every road and structure? `wide` moves it all out on a wider road.
-function furnish(rallyPath,free,wide=0){
- const n=rallyPath.length,turnOf=p=>atan2(p.dx,p.dz)
- const put=(p,lat,make)=>{
-   const [x,z]=lateral(p,lat+Math.sign(lat)*wide)
-   // Never on another part of the road, or in the gantry.
-   if(free(x,z)&&hypot(x-rallyPath[0].x,z-rallyPath[0].z)>8.5)rally.push(...make(x,z,p))
- }
- const bale=(x,z,p)=>[{kind:'bale',x,z,turn:turnOf(p)+PI/2,mass:.3,core:.45,friction:.9,shapes:[['box',[.85,.42,.45],[0,.42,0]]]}]
- const tires=(x,z,p)=>[0,1,2].map(k=>({kind:'tire',x,z,lift:.165+k*.33,tint:k===1?1:0,turn:k,mass:.09,core:0,friction:.9,shapes:[['cylinder',[.16,.5],[0,0,0]]]}))
- const board=tint=>(x,z,p)=>[{kind:'chevron',x,z,tint,turn:atan2(-p.dx,-p.dz),mass:.16,core:0,friction:.6,shapes:[['box',[1.15,.43,.05],[0,1.05,.07]],...[-1,1].flatMap(s=>[['box',[.05,.7,.05],[s*.8,.7,0]],['box',[.06,.035,.45],[s*.8,.035,0],8]])]}]
- let since=0
- for(let i=0;i<n;i++){
-   const p=rallyPath[i],before=rallyPath[(i+n-1)%n].curve
-   if(!p.curve){
-     if(++since%22===0)for(const side of [-1,1])put(p,side*5.75,(x,z)=>[{kind:'stake',flex:true,x,z,tint:side>0?1:0,h:1.35,r:.045}])
-     continue
-   }
-   since=0
-   if(before)continue
-   let last=i
-   while(rallyPath[(last+1)%n].curve)last=(last+1)%n
-   const count=last-i,side=Math.sign(p.curve),at=t=>rallyPath[min(last,i+floor(count*t))]
-   // The arrow boards face drivers as they arrive.
-   put(at(.3),-side*7.1,(x,z)=>board(side>0?0:1)(x,z,p))
-   put(at(.62),-side*7.1,(x,z)=>board(side>0?0:1)(x,z,at(.4)))
-   for(const t of [.4,.45,.5,.72,.77])put(at(t),-side*6.7,bale)
-   for(const t of [.12,.2,.88])put(at(t),-side*6.5,tires)
-   for(const t of [.2,.5,.8])put(at(t),side*5.7,(x,z)=>[cone(x,z,1,'cone')])
- }
-}
-furnish(rallyPath,(x,z)=>rallyGap(x,z)>5.4)
-furnish(copperPath,copperFree,1)
 // The Proving Ground: cones to weave through, stacks of tires, a pyramid of small
 // paint pots, a pile of foam blocks and three balls.
 const bench=[
@@ -166,36 +107,16 @@ export const onExpress=(x,z)=>LANE.some(([a,b,c,d])=>{const u=c-a,v=d-b,t=max(0,
 // What lies on the Kitchen's floor, in its pantry and in the marshmallow wall. movers.js draws it: `lies` is its number there.
 const lying=lyingPlaces.map(([k,x,y,z,quat,again,reach],lies)=>{const [name,o]=Object.entries(lyingKinds)[k],{sound,mass,drag,bounce,grip}=o
  return {kind:name,sound,lies,x,y,z,quat,again,mass,drag,bounce,friction:grip,core:0,wide:reach,shapes:[['sphere',[o.ball??reach],[0,0,0]]],...o.hulls?{solid:o.hulls}:{}}})
-export const debris=[rally,[...kitchen.filter(o=>!onExpress(o.x,o.z)),...lying],playroom,bench,yardDebris,...raceCourses.slice(5).map(c=>c.loose)]
+// By course number: 1 is the Kitchen, 3 the Proving Ground.
+export const debris=[[],[...kitchen.filter(o=>!onExpress(o.x,o.z)),...lying],[],bench]
 for(const list of debris)for(const o of list??[]){const solid=looseSolids[looseName(o)];if(solid)o.solid=solid}
 
 // ---- Fixed posts --------------------------------------------------------------
-// Trestle legs under one run of track: every tenth frame, both sides, wherever
-// the deck is off the ground and no other deck passes below.
-export const legs=track.map(points=>{
- const list=[]
- for(let i=5;i<points.length;i+=10){
-   const p=points[i],q=points[min(points.length-1,i+1)],o=points[i-1]
-   const span=hypot(q.x-o.x,q.z-o.z),dx=(q.x-o.x)/span,dz=(q.z-o.z)/span,K=p.half+rail
-   for(const s of [-1,1]){
-     const x=p.x-dz*s*(K+.38),z=p.z+dx*s*(K+.38),top=p.y+p.bank*s*K-deck,ground=floorAt(x,z)
-     if(top-ground<.9||ground>20||deckAt(x,z,top-2.2,1.2)>-Infinity)continue
-     list.push({i,x,z,top,ground})
-   }
- }
- return list
-})
-export const signs=[[-59,-25,16],[-27,-11.5,2.4],[-5,-13,2.4],[marks.turbo.x+9,marks.turbo.z-5.6,2.4]]
 export const poles=[[93,-37,-19],[93,23,36],[54,-15,4],[74,-24,-9]]
-export const archHeights={whoops:5.7,double:5.7,triple:5.7,plunge:5.7,rollers:5.7,bigAir:5.7,switch:5.7,start:5.4,drop:5,launch:4.8,hairpin:4.8}
-const shift={start:0,drop:-2.5,launch:1,hairpin:2}
-export const archShift=name=>shift[name]??-1
-export const boosters=['boost','turbo','sprint','north','climb']
 export const sockAt=({x,z,a})=>{
  const u=-RUNWAY.width/2-1.1,v=RUNWAY.length/2-3.4
  return [x+u*cos(a)+v*sin(a),z+v*cos(a)-u*sin(a)]
 }
-const beside=(m,along,lat)=>[m.x+m.dx*along-m.dz*lat,m.z+m.dz*along+m.dx*lat]
 // {x, z, r, y0, y1}. `ground` samples the course. `extra` adds more of them, or posts [x, z, r, height].
 export function solids(course,ground,extra=[]){
  const list=[]
@@ -211,43 +132,12 @@ export function solids(course,ground,extra=[]){
    const y=byCourse[course].without(()=>ground(post.x,post.z))
    if(post.clear>y+.3)for(const disc of postShape(course,post,y))span(...disc)
  }
- if(course===0){for(const post of rallyPosts)stand(...post);for(const post of rallySpans(ground))span(...post);for(const post of copperPosts)stand(...post);for(const post of copperSpans)span(...post)}
- if(course===0)for(const post of archPosts)span(...post)
- if(course===4){for(const post of yardPosts)stand(...post);list.push(...yardStanding)}
  if(course===3){for(const [,x,z,r,h] of workbench)stand(x,z,r,h);for(const post of [...labPosts,...deckPosts])stand(...post);for(const [x,z,r,h,foot] of bayPosts)span(x,z,r,foot,foot+h);for(const post of hallPosts)span(...post)}
  if(course===1){
    list.push(...kitchenSolids,...tablePosts,...rampSolids)
  }
- for(const post of raceCourses[course]?.posts??[])span(...post)
- if(course===2){
-   for(const post of gamePosts())span(...post)
-   for(const {id,x,y,z,turn,k} of onlookers)list.push(...placed(id,x,y,z,turn,k))
-   for(const post of [...runSpans,...pianoPanel(),...eaves])span(...post)
-   for(const [i,[x,z,turn]] of lodgers.entries())list.push(...placed(['taxi','cargreen'][i],x,garage.h,z,turn,1.75))
-   list.push(...placed('bear',-24,bedTop,-60,.4,1.18))
-   for(const [id,x,z,turn,k] of giants)if(drawnSolid.has(id))list.push(...(id==='castle'?castleOver(x,0,z,turn,k):id==='fireengine'?engineSpans.map(([x,z,r,y0,y1])=>({x,z,r,y0,y1})):placed(id,x,0,z,turn,k)))
-   for(const run of legs)for(const p of run)span(p.x,p.z,.3,p.ground-.3,p.top)
-   for(const [x,z,pole] of signs)stand(x,z,.17,pole+3)
-   const K=lane/2+rail
-   for(const [name,h] of Object.entries(archHeights))for(const s of [-1,1]){
-     const m=marks[name];span(...beside(m,archShift(name),s*(K+.55)),.38,m.y-deck,m.y+h)
-   }
-   for(const g of ways)for(const s of [-1,1])for(const e of [-1,1])span(...beside(g,e*(g.half+.2),s*(lane/2+rail/2)),.09,0,deck+2.44)
-   for(const name of boosters)for(const s of [-1,1])for(const u of [.7,1.5,2.3]){
-     const m=marks[name];span(...beside(m,u,s*(K+1.3)),.95,m.y-deck,m.y+2.2)
-   }
-   for(const j of jumps)if(j.length>=10)for(const s of [-1,1])span(...beside(j,0,s*5.1),.5,-.3,j.y+1.6)
-   span(loop.x,loop.z-lane/2-1.2,.62,-.3,12)
- }
  return list
 }
-// The wooden train circles the pond. One entry per car.
-const orbit=pond.r+2.25
-export function trainAt(time,i){
- const a=time*.42-i*.31
- return {x:pond.x+orbit*cos(a),z:pond.z+orbit*sin(a),turn:-a-PI/2}
-}
-
 // ---- Contact --------------------------------------------------------------------
 // Horizontal outline and height range of a vehicle, relative to its origin.
 const boxes=new WeakMap()
@@ -371,14 +261,11 @@ export const border=(rig,course,flies)=>{
 export const insideWalls=(rig,course,flies)=>{let hard=0;for(const o of inner[course]??[])if(!flies||!o.net)hard=max(hard,wall(rig,o));return hard}
 // The barrier, the fence and the walls of the courses that have one: top, sizes and,
 // if it is not 0, 0, the middle.
-export const edges=[null,null,[wallHeight,playReach-.7,roomDepth/2-.7,playMiddle],[1.4,(bay.x1+62.3)/2,(testHall.z1+62.3)/2,(bay.x1-62.3)/2,(testHall.z1-62.3)/2],[38,(plot.x1+yardFence)/2-.3,yardFence-.3,(plot.x1-yardFence)/2,0]]
+export const edges=[null,null,null,[1.4,(bay.x1+62.3)/2,(testHall.z1+62.3)/2,(bay.x1-62.3)/2,(testHall.z1-62.3)/2]]
 // Walls inside a course, with gaps to drive through: {x0,x1,z0,z1,top}, by course.
-export const inner=[,,
- // Both walls between the Playroom and the games room, beside the doorway.
- [[-roomDepth,doorway.z0+.7],[doorway.z1-.7,roomDepth]].map(([z0,z1])=>({x0:doorway.x0-.7,x1:doorway.x1+.7,z0,z1,top:wallHeight})),
+export const inner=[,,,
  // The barrier between the Proving Ground's mat and the Physics Lab, beside the way in, and the crash wall.
- [...[[-66,gate.x0,1.4],[gate.x1,net.x0,1.4],[net.x0,net.x1,net.top,true],[net.x1,bay.x1+4,1.4]].map(([x0,x1,top,net])=>({x0,x1,z0:62.3,z1:63.7,top,net})),...crashWalls,...sideWalls],
-  plotWalls]
+ [...[[-66,gate.x0,1.4],[gate.x1,net.x0,1.4],[net.x0,net.x1,net.top,true],[net.x1,bay.x1+4,1.4]].map(([x0,x1,top,net])=>({x0,x1,z0:62.3,z1:63.7,top,net})),...crashWalls,...sideWalls]]
 export function solidField(list){
  const bins=new Map(),key=(i,j)=>(i+64)*256+j+64
  // A vehicle can touch a thick post with its center well outside it.
@@ -403,6 +290,3 @@ export function solidField(list){
  }
  return {list,near,bump}
 }
-// Where cacti may stand: clear of the trials, winch points and runways.
-const clearOf=anchors[0].map(([x,z])=>({x,z}))
-export const openGround=(x,z,pad=4.5)=>clearOf.every(p=>hypot(p.x-x,p.z-z)>pad)&&offTrial(0,x,z)>2

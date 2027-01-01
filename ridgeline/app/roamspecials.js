@@ -35,6 +35,8 @@ export function createSpecials(o){
    o.sound(ready===3?'win':'done',.7);dirty=0;o.keep()
  }
  return {add,
+   // How many cards this player has filled.
+   get cards(){return c.cards},
    get lines(){return card(c.n).map((g,i)=>{const d=c.done[i],m=['far','fly','tow','drift'].includes(g.kind)
      return {title:title(g),how:HOW[g.kind],done:d>=g.most-1e-4,value:d>=g.most-1e-4?'Done':!d?'Not yet':m?o.units.distance(d)+' so far':g.kind==='air'?'Best '+d.toFixed(1)+' s':g.kind==='fast'?'Best '+o.units.speed(d):floor(d)+' of '+g.most}})},
    another(){fresh();o.keep()},

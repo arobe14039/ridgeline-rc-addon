@@ -643,7 +643,7 @@ export function createRoamGames(o){
      if(o.course()!==1||o.flying()||now.game||now.party||daring())return
      const d=now.dare,list=[button(dares.set?'Stop this dare':'Set a dare',act(()=>dares.set?dares.press(false):dares.begin()),{icon:'flag',lead:true,id:'dareNew',detail:(dares.set?'Nobody hears of it':company()?'Mark a place, dare the others':'Mark a place, then beat your time')+(saved.won.dare?' · '+saved.won.dare+' beaten':'')})]
      if(d&&!dares.set)list.push(button(dares.title(),act(()=>dares.again()),{icon:'retry',lead:true,id:'dareOld',detail:o.clock(d.time)+' by '+(d.best===me()?'you':d.bestName)+', any way to the mark'}))
-     section(pane,'Dares',list,'lead').id='dareMenu'
+     section(pane,'Dares',list,'tiles').id='dareMenu'
    },
    update(dt,visible){
      const g=now.game,has=g?.kind==='butter'&&!g.alone&&g.stage==='on'&&g.holder===me()
@@ -658,20 +658,14 @@ export function createRoamGames(o){
    // One of each, to be drawn once behind the loading screen.
    samples(){if(!things)return [];dressed(o.course()===1);const l=['Butter','TopCrown','Doily','Podium'].map(roamModel),c=roamCrowd('Candy',1);c.setMatrixAt(0,m.identity());c.setColorAt(0,new T.Color(1,1,1));return [...l,c].filter(Boolean)},
    // The menu's part of it, or nothing where there is no room for games.
-   menu(section,button,act,pane){
-     if(o.course()>4)return
-     const id=me(),p=now.party,box=[]
-     const tile=(kind,run,detail)=>{const b=button(TITLE[kind],act(run),{lead:true,detail:detail??SHORT[kind]});b.prepend(shot(kind));b.dataset.roam=kind;return b}
+   menu(section,tile,act,pane){
+     const id=me(),p=now.party,list=[],add=(title,run,icon,detail,hot)=>{const b=tile(title,act(run),{icon,detail});b.classList.toggle('hot',!!hot);list.push(b);return b}
      if(p||now.game||now.invite){
-       const list=[]
-       if(p&&!p.podium&&!p.in.includes(id)&&!p.joining.includes(id))list.push(tile('party',()=>o.send({do:'join'}),'Join the party that is on'))
-       if(p?.in.includes(id)||p?.joining.includes(id))list.push(button('Leave the party',act(()=>o.send({do:'leave'})),{lead:true,detail:'The others play on'}))
-       if(now.host===id)list.push(button(p?'End the party':'End the game',act(()=>o.send({do:'stop'})),{lead:true,detail:'For everybody'}))
-       if(list.length)section(pane,'Play together',list,'rgMenu')
-       return
-     }
-     const can=pool(),kinds=['party','order','butter','spill','raid','hide','jam','bowl','top'].filter(k=>k==='party'||(k==='order'?open(k):can.includes(k)))
-     section(pane,'Play together',kinds.map(kind=>tile(kind,()=>start(kind))),'rgMenu').id='roamMenu'
+       if(p&&!p.podium&&!p.in.includes(id)&&!p.joining.includes(id))add('Join the party',()=>o.send({do:'join'}),'check','In for the next game',true).dataset.roam='party'
+       if(p?.in.includes(id)||p?.joining.includes(id))add('Leave the party',()=>o.send({do:'leave'}),'close','The others play on')
+       if(now.host===id)add(p?'End the party':'End the game',()=>o.send({do:'stop'}),'close',p?'For everybody':'Whoever leads wins')
+     }else{const can=pool();for(const kind of ['party','order','butter','spill','raid','hide','jam','bowl','top'].filter(k=>k==='party'||(k==='order'?open(k):can.includes(k))))add(TITLE[kind],()=>start(kind),'users',SHORT[kind],kind==='party').dataset.roam=kind}
+     if(list.length)section(pane,'Play right here',list,'tiles').id='roamMenu'
    }}
  function hidden(id){const g=now.game,r=row(g,me()),b=row(g,id);return g?.kind==='hide'&&g.stage==='on'&&r?.[2]>0&&!!b&&!b[2]}
  return api

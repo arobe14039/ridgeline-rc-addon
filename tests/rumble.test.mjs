@@ -7,7 +7,6 @@ import {Motorbike} from '../ridgeline/app/motorbike.js'
 import {vehicles} from '../ridgeline/app/models.js'
 import {tune} from '../ridgeline/app/tuning.js'
 import {park,launch,soar,crash} from '../ridgeline/app/wings.js'
-import {LAST} from '../ridgeline/app/items.js'
 import {fly} from '../ridgeline/app/flight.js'
 
 const byId=id=>tune(vehicles.find(v=>v.id===id),[])
@@ -26,7 +25,7 @@ function drive(sim,feel,seconds,move,state={}){
  }
  return peak
 }
-const ground=['thistlejack','apex-27','furrowby','brackenback','crumpet','whirligust-88','tussock-500','nettlewasp-200','tall-order','skitter-8','clay-comet','cragjack','dust-baron','fernowl-71']
+const ground=['thistlejack','apex-27','furrowby','brackenback','crumpet','whirligust-88','tussock-500','tall-order','skitter-8','clay-comet','cragjack','dust-baron','fernowl-71']
 for(const id of ground)test(id+' is still when parked and thumps after a drop',()=>{
  const model=byId(id),car=new (model.bike?Motorbike:Crawler)(()=>0,model),feel=createFeel()
  const parked=drive(car,feel,1.5,s=>s.step(0,0))
@@ -74,18 +73,6 @@ test('the helicopter throbs with the collective and clangs on a pickup',()=>{
  const hover=drive(heli,feel,1,s=>fly(s,STEP,0,0,0,0,false)),climb=drive(heli,feel,1,s=>fly(s,STEP,0,0,1,0,false))
  assert.ok(hover.strong>0&&climb.strong>hover.strong+.05,JSON.stringify([hover,climb]))
  assert.ok(drive(heli,feel,.05,s=>fly(s,STEP,0,0,0,0,true),{loaded:true}).strong>.6)
-})
-test('race items kick, shake while they last, and wrap pops',()=>{
- const car=new Crawler(()=>0,byId('apex-27')),feel=createFeel(),go=(seconds,fx)=>drive(car,feel,seconds,s=>s.step(0,0),{fx})
- assert.ok(go(.5).strong<.05)
- for(const name of Object.keys(LAST)){
-   assert.ok(go(.03,{[name]:LAST[name]}).weak>.15,name+' is felt')
-   go(.6,{[name]:LAST[name]-.1});go(.6)
- }
- go(.03,{nitro:.8});go(.5,{nitro:.3})
- assert.ok(go(.03,{nitro:.8}).weak>.7,'the second can kicks too')
- go(.6);go(.6,{wrap:20});assert.ok(go(.03).weak>.7,'a blocked hit')
- go(.6);assert.ok(go(.2).weak<.05,'still afterwards')
 })
 test('broken numbers never reach a motor',()=>{
  const car=new Crawler(()=>0,byId('summit-01')),feel=createFeel()

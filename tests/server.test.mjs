@@ -32,8 +32,8 @@ test('server',async t=>{
      const head=await get(three,{},'HEAD');assert.equal(head.body.length,0);assert.equal(+head.headers['content-length'],plain.body.length)
    })
    await t.test('names every module once, and only ones it has',async()=>{
-     const page=(await get('/?room=a&course=4')).body.toString()
-     assert.match(page,/const initial=4,/)
+     const page=(await get('/?room=a&course=3')).body.toString()
+     assert.match(page,/const initial=3,/)
      const list=[...page.matchAll(/rel="modulepreload" href="([^"]+)"/g)].map(m=>m[1])
      assert.ok(list.length>70);assert.equal(new Set(list).size,list.length)
      for(const path of list)assert.equal((await get(path)).status,200,path)
@@ -65,23 +65,6 @@ test('server',async t=>{
      await raw('/play?room=crowd')
      assert.equal((await get('/build.json')).status,200)
      for(const s of seats)s.close()
-   })
-   await t.test('keeps a race for whoever lost the connection, for a while',async()=>{
-     const open=async more=>{const s=new WebSocket('ws://127.0.0.1:'+port+'/?room=held&mode=race&'+more);s.news=[];s.on('message',m=>{m=JSON.parse(m);if(m.race)s.news.push(m.race);if(m.revision!==undefined)s.revision=m.revision});await once(s,'open');return s}
-     const until=async f=>{for(let i=0;i<200&&!f();i++)await wait(25);assert.ok(f())}
-     const say=(s,race)=>s.send(JSON.stringify({revision:s.revision,race}))
-     const a=await open('seat=seat-aaaaaaaa&page=page-one');await until(()=>a.news.length)
-     say(a,{extra:0});say(a,{setup:[0,0,0,0],ready:true});await until(()=>a.news.at(-1).phase==='load')
-     // The new connection comes before the old one is known to be dead.
-     const b=await open('seat=seat-aaaaaaaa&page=page-one');await until(()=>b.news.length)
-     assert.equal(b.news[0].phase,'load');assert.equal(b.news.at(-1).drivers.length,1);await until(()=>a.readyState===3)
-     b.terminate();await wait(100)
-     const c=await open('seat=seat-aaaaaaaa&page=page-two');await until(()=>c.news.length);assert.notEqual(c.news[0].phase,'lobby')
-     c.terminate();await wait(100)
-     const d=await open('seat=seat-bbbbbbbb');await until(()=>d.news.length);assert.equal(d.news[0].phase,'lobby','a stranger starts afresh')
-     say(d,{extra:0});say(d,{setup:[0,0,0,0],ready:true});await until(()=>d.news.at(-1).phase==='load')
-     d.close(4001);await wait(100)
-     const e=await open('seat=seat-bbbbbbbb');await until(()=>e.news.length);assert.equal(e.news[0].phase,'lobby','left on purpose');e.close()
    })
    // Parts travel once, then the rows are short.
    const watcher=new WebSocket('ws://127.0.0.1:'+port+'/?room=rows'),heard=[];watcher.on('message',m=>heard.push(JSON.parse(m)));await once(watcher,'open')

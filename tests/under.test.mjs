@@ -3,8 +3,6 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Vector3 as V,Quaternion as Q} from '../ridgeline/app/node_modules/three/build/three.module.js'
 import {surface,paperHeight,terrainPatches,bumpProps,kitchenSlabs,kitchenCovers} from '../ridgeline/app/tabletop.js'
-import {playHeight,playCovers,playSlabs,guard} from '../ridgeline/app/playroom.js'
-import {buildYard,yardCovers,yardSlabs} from '../ridgeline/app/yard.js'
 import {solids,solidField,outline} from '../ridgeline/app/props.js'
 import {vehicles} from '../ridgeline/app/models.js'
 import {tune} from '../ridgeline/app/tuning.js'
@@ -15,7 +13,7 @@ import {airGround} from '../ridgeline/app/rings.js'
 import {clearDistance} from '../ridgeline/app/camera.js'
 import {createDebris} from '../ridgeline/app/debris.js'
 const {PI,abs,max,min,hypot}=Math
-const heights=[null,surface(paperHeight),playHeight,null,buildYard()]
+const heights=[null,surface(paperHeight)]
 const posts=heights.map((h,i)=>h&&solidField(solids(i,h)))
 const cars=vehicles.filter(v=>v.body!=='heli'&&v.body!=='plane'),tall=v=>outline(tune(v,[])).high
 
@@ -29,7 +27,7 @@ function cross(car,course,[ax,az],[bx,bz],{gas=.6,seconds=9,low=0}={}){
  for(let i=0;i<seconds*180&&gone<length;i++){
    const off=(sim.p.x-ax)*-dz+(sim.p.z-az)*dx,turn=Math.atan2(Math.sin(yaw-sim.yaw),Math.cos(yaw-sim.yaw))
    sim.step(gas,max(-1,min(1,turn*2+off*.5)),false,false)
-   if(course===1)bumpProps(sim);else if(course===2)guard(sim,1/180)
+   if(course===1)bumpProps(sim)
    posts[course].bump(sim)
    assert.ok(Number.isFinite(sim.p.lengthSq()))
    top=max(top,sim.p.y);gone=(sim.p.x-ax)*dx+(sim.p.z-az)*dz
@@ -46,11 +44,6 @@ const passes=(name,course,a,b,fits=()=>true,floor=0)=>{
 passes('the can bridge',1,[3.7,-11],[-3.4,-11])
 passes('Pantry Pass',1,[0,-32.6],[0,-39])
 passes('the Pantry Pass ramp',1,[18,-44],[18,-32])
-passes('the skateboard',2,[-38,66],[-38,50])
-passes('Block Party',2,[69.6,-80],[69.6,-92])
-// A little to the side of the banner's pole.
-passes('Shelf Life',2,[61.4,78.8],[71.8,72.8])
-passes('The Widowmaker',4,[-6,-45.44],[6,-45.44])
 
 test('the deck still carries traffic, and its supports are still solid',()=>{
  for(const car of cars){
@@ -109,7 +102,7 @@ test('the camera stays on the driver’s side of a deck',()=>{
  const over=new V(0,4,-11);assert.ok(abs(clearDistance(over,new V(0,6,-6),deck)-over.distanceTo(new V(0,6,-6)))<1e-9)
 })
 test('rigid slabs match the decks they stand for',()=>{
- for(const [slabs,covers] of [[kitchenSlabs,kitchenCovers],[playSlabs,playCovers],[yardSlabs,yardCovers]])for(const {x,y,z,half,turn,pitch} of slabs.filter(o=>!o.wall)){
+ for(const [slabs,covers] of [[kitchenSlabs,kitchenCovers]])for(const {x,y,z,half,turn,pitch} of slabs.filter(o=>!o.wall)){
    const q=new Q().setFromAxisAngle(new V(0,1,0),turn).multiply(new Q().setFromAxisAngle(new V(1,0,0),pitch))
    for(const v of [-.8,0,.8]){
      const p=new V(0,half[1],half[2]*v).applyQuaternion(q).add(new V(x,y,z))

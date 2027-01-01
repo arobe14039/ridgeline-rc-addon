@@ -161,6 +161,24 @@ export function button(label,run,{icon,detail,id,pressed,lead}={}){
  b.onclick=run
  return b
 }
+// A card with a sign, a title, a line under it and a word at its right end.
+export function tile(label,run,{icon,detail,value,id}={}){
+ const b=document.createElement('button'),box=document.createElement('span'),title=document.createElement('strong'),line=document.createElement('small'),now=document.createElement('b')
+ b.className='tile'
+ if(id)b.id=id
+ if(icon)b.innerHTML='<svg class="ic"><use href="#i-'+icon+'"/></svg>'
+ title.className='ttl';title.textContent=label;line.className='dtl';line.textContent=detail??''
+ box.append(title,line);b.append(box)
+ if(value!==undefined){now.textContent=value;b.append(now)}
+ b.onclick=run
+ return b
+}
+// A setting that is on or off, with a switch at its right end.
+export function toggle(label,get,set,{id,detail}={}){
+ const b=choice(label,'',()=>{set(!get());paint()},{id,detail}),paint=()=>{const on=!!get();setChoice(b,on?'On':'Off');b.setAttribute('aria-pressed',String(on))}
+ b.classList.add('switch');b.append(document.createElement('i'));b.paint=paint;paint()
+ return b
+}
 // A setting on one row: its name on the left, its value on the right. A press
 // moves to the next value. `turns` is for more than two values: it adds an arrow
 // on each side, and a controller opens the row before it can change.
@@ -209,16 +227,18 @@ export function columns(pane,count=2){
  return list
 }
 
-export function createMenu(){
+export function createMenu(changed){
  const $=id=>document.getElementById(id)
  const panel=$('panel'),body=$('mbody'),tabs=[...$('mtabs').querySelectorAll('[role=tab]')]
  const panes=Object.fromEntries([...body.querySelectorAll('[data-pane]')].map(p=>[p.dataset.pane,p]))
  let current='drive'
  function select(name){
+   const fresh=name!==current
    current=name
+   if(fresh)changed?.(name)
    for(const [key,pane] of Object.entries(panes)){
      pane.hidden=key!==name
-     if(key===name&&key!=='rescue'){pane.setAttribute('role','tabpanel');pane.setAttribute('aria-labelledby','tab-'+key)}
+     if(key===name){pane.setAttribute('role','tabpanel');pane.setAttribute('aria-labelledby','tab-'+key)}
    }
    for(const tab of tabs){
      const on=tab.dataset.tab===name
@@ -238,8 +258,7 @@ export function createMenu(){
    if(next?.role==='tab'&&next.dataset.tab!==current)select(next.dataset.tab)
  }
  function step(by){
-   if(panel.matches('.compact,.solo'))return
-   // A race hides some tabs.
+   // The home screen and most maps have fewer tabs.
    const open=tabs.filter(t=>t.getClientRects().length),at=open.findIndex(t=>t.dataset.tab===current)
    select(open[(at+by+open.length)%open.length].dataset.tab)
    enter()
@@ -264,7 +283,7 @@ export function createMenu(){
  }
  // LT and RT go to the first thing of the group before or after this one.
  const starts=()=>{
-   const list=inside(),heads=[...panes[current].querySelectorAll('[data-group],h4')].map(g=>list.find(b=>g.matches('h4')?g.compareDocumentPosition(b)&4:g.contains(b)))
+   const list=inside(),heads=[...panes[current].querySelectorAll('[data-group]')].map(g=>list.find(b=>g.contains(b)))
    return [list,[...new Set(heads.filter(Boolean))].sort((p,q)=>list.indexOf(p)-list.indexOf(q))]
  }
  function jump(by){
@@ -274,7 +293,7 @@ export function createMenu(){
    aim(to)
    if(to===list[0])body.scrollTop=0
  }
- return {panes,select,move,step,enter,walk,jump,get jumps(){return !panel.matches('.compact')&&starts()[1].length>2},pane:()=>panes[current],
+ return {panes,select,move,step,enter,walk,jump,get jumps(){return starts()[1].length>2},pane:()=>panes[current],
    // The selected thing, or null when the press only brought the selection back.
    get pick(){return regain(inside())?null:selected()}}
 }

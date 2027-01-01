@@ -98,7 +98,6 @@ export function createRescue(stages,send,nameOf,solids){
    for(const pilot of hoists.keys())drop(pilot)
    $('cableStatus').textContent=''
    $('reel').hidden=true
-   $('rescueLabel').textContent='Rescue'
  }
  function notify(msg){
    $('cableStatus').textContent=msg
@@ -119,7 +118,6 @@ export function createRescue(stages,send,nameOf,solids){
    links=msg.links;requests=msg.requests
    own=links.find(l=>l[0]===me||l[1]===me)
    const incoming=requests.some(r=>r[1]===me)
-   $('rescueLabel').textContent=own?.[2]===-2&&own[0]===me?(own[14]?'Magnet ON':'Magnet OFF'):incoming?'Accept tow?':own?'Detach':'Rescue'
    $('reel').hidden=own?.[0]!==me
    if(!own)held=rate=0
  }

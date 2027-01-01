@@ -94,14 +94,18 @@ export function createTalk({send,aimed,horn,name,notify,point,distance}){
    text.textContent=label;el.append(text,far);layer.append(el)
    marks.set(uid,{root:el,far,at,until:seconds()+MARKED})
  }
+ // Whether the horns of others are heard, remembered by this browser.
+ let horns=true
+ try{horns=localStorage.getItem('friendsHorns')!=='off'}catch{}
  const drop=uid=>{marks.get(uid)?.root.remove();marks.delete(uid)}
  return {bubbles,marks,speak,show,close,
+   get horns(){return horns},set horns(on){horns=on;try{localStorage.setItem('friendsHorns',on?'on':'off')}catch{}},
    get open(){return open>0},
    toggle(){open?close():show()},
    // Another player said something. near: from this same screen, which has heard it.
    receive([uid,n,at],near,seen){
      if(quiet(uid)||!lines[n])return
-     if(n===HORN){bubbles.set(uid,{text:'',until:seconds()+.7});if(!near)horn(uid,false);return}
+     if(n===HORN){bubbles.set(uid,{text:'',until:seconds()+.7});if(!near&&horns)horn(uid,false);return}
      bubbles.set(uid,{text:lines[n],until:seconds()+SHOWN})
      if(n===HERE&&at){mark(uid,at,name(uid));notify(name(uid)+': '+lines[n])}
      else if(!seen(uid))notify(name(uid)+': '+lines[n])
@@ -121,7 +125,7 @@ export function createTalk({send,aimed,horn,name,notify,point,distance}){
      return true
    },
    key(k){
-     if(k==='h'){speak(HORN);return true}
+     if(k==='e'){speak(HORN);return true}
      if(k==='v'){open?turn():show();return true}
      if(!open)return false
      const at=['1','2','3'].indexOf(k)

@@ -4,12 +4,11 @@ import {Vector3 as V,Quaternion as Q} from '../ridgeline/app/node_modules/three/
 import {place,atStart,LANE} from '../ridgeline/app/spawn.js'
 import {debris,solids} from '../ridgeline/app/props.js'
 import {items} from '../ridgeline/app/shared.js'
-import {playItems} from '../ridgeline/app/playroom.js'
 import {createDebris} from '../ridgeline/app/debris.js'
 import {kitchenWorld} from '../ridgeline/app/room.js'
 import {summit} from '../ridgeline/app/models.js'
 const {hypot,abs}=Math
-const toys=[[],items,playItems,[],[]]
+const toys=[[],items,[],[]]
 
 test('sixteen drivers fit side by side at the start',()=>{
  const spots=Array.from({length:16},(_,i)=>place(i))
@@ -17,7 +16,7 @@ test('sixteen drivers fit side by side at the start',()=>{
 })
 
 test('no loose object belongs at the start or where planes are set down',()=>{
- for(let course=0;course<5;course++){
+ for(const course of [1,3]){
    for(const {x,z} of Array.from({length:8},(_,i)=>place(i)))assert.ok(atStart(course,x,z))
    for(const o of debris[course])if(!o.flex)assert.ok(!atStart(course,o.x,o.z,Math.min(o.wide??.6,1.2)),`${course}: ${o.id??o.kind} ${o.x},${o.z}`)
    for(const o of toys[course])if(o.kind!=='book'||o.h>.5)assert.ok(!atStart(course,o.x,o.z,o.w??o.r),`${course}: ${o.kind} ${o.x},${o.z}`)

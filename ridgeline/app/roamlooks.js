@@ -27,6 +27,7 @@ export function createLooks(o){
  return {finds,mine,wear,
    turn(by){const l=may(),i=l.indexOf(mine());kept.top=l[(i+by+l.length)%l.length];o.keep();look=0;return toppers[kept.top][0]},
    get name(){return toppers[mine()][0]},
+   pick(i){if(may().includes(i)){kept.top=i;o.keep();look=0}},
    get line(){const n=finds(),up=next(n);return n+(n===1?' find':' finds')+(up?'. '+up.name+' at '+up.at:'. You have it all')},
    update(dt,car,others,quiet){
      if((look-=dt)>0)return

@@ -6,51 +6,27 @@ import {Crawler,STEP} from '../ridgeline/app/physics.js'
 import {summit,racer} from '../ridgeline/app/models.js'
 import {tune,clean,counts,isWild} from '../ridgeline/app/tuning.js'
 import {bumpProps,surface,paperHeight} from '../ridgeline/app/tabletop.js'
-import {playHeight,guard,pilot} from '../ridgeline/app/playroom.js'
-import {buildWorld} from '../ridgeline/app/world.js'
-import {rallyPath,rallyLength,rallyStart,rallyHalf,rallyLine} from '../ridgeline/app/rally.js'
-import {cupLength} from '../ridgeline/app/tabletop.js'
-import {solids,solidField} from '../ridgeline/app/props.js'
-import {createStunts} from '../ridgeline/app/stunts.js'
 import {driver} from '../ridgeline/app/benchmark.js'
 
-const table=surface(paperHeight),desert=buildWorld().height
-// Aim a little ahead along the road, and lift off for bends.
-function rally(){
- let at=0
- const gap=(i,{x,z})=>Math.hypot(rallyPath[i].x-x,rallyPath[i].z-z),n=rallyPath.length
- return {start:rallyStart,controls(car){
-   if(gap(at,car.p)>12)at=rallyPath.reduce((b,_,i)=>gap(i,car.p)<gap(b,car.p)?i:b,0)
-   for(let i=0;i<30&&gap((at+1)%n,car.p)<=gap(at,car.p);i++)at=(at+1)%n
-   const pace=car.v.length(),q=rallyPath[(at+Math.round((3+pace*.35)/.4))%n]
-   const bend=[0,10,20,30].some(k=>rallyPath[(at+k)%n].curve)
-   return {gas:bend&&pace>9.5?0:.65,steering:Math.max(-1,Math.min(1,2.4*Math.sin(Math.atan2(car.p.x-q.x,car.p.z-q.z)-car.yaw)))}
- }}
-}
+const table=surface(paperHeight)
 function memory(limit=Infinity){
  const data=new Map()
  return {data,getItem:k=>data.get(k)??null,setItem(k,v){if(v.length>limit)throw new Error('quota');data.set(k,v)}}
 }
 function drive(course,model,laps,seconds){
- const height=[desert,table,playHeight][course],field=course?null:solidField(solids(0,desert))
- const car=new Crawler(height,tune(model,[])),lap=new Lap(circuits[course],STEP),stunts=createStunts()
- const route=course?driver('cup'):rally(),start=course===2?circuits[2].start:route.start,events=[],done=[]
+ const car=new Crawler(table,tune(model,[])),lap=new Lap(circuits[course],STEP)
+ const route=driver('cup'),start=route.start,events=[],done=[]
  car.reset(start.x,start.z,start.a)
  for(let i=0;i<seconds/STEP&&done.length<laps;i++){
-   const input=course===2?pilot(car):route.controls(car,i)
-   if(course!==2||!stunts.step(car,input.gas,STEP)){
-     car.step(input.gas,input.steering,!!input.brake,false,undefined,input.airPitch)
-     if(course===2)guard(car,STEP)
-     else if(course)bumpProps(car)
-     else{assert.equal(field.bump(car),0);assert.ok(Math.abs(rallyLine(car.p.x,car.p.z))<rallyHalf,`left the road at ${car.p.x},${car.p.z}`)}
-   }
+   const input=route.controls(car,i)
+   car.step(input.gas,input.steering,!!input.brake,false,undefined,input.airPitch);bumpProps(car)
    const event=lap.step(car)
    if(event)events.push(event)
    if(event==='finish')done.push(lap.finished)
  }
  return {events,done,lap}
 }
-for(const [course,model,seconds] of [[0,racer,160],[0,summit,260],[1,racer,160],[1,summit,260],[2,racer,330]])
+for(const [course,model,seconds] of [[1,racer,160],[1,summit,260]])
 test(circuits[course].name+' times two laps in the '+model.id,()=>{
  const {events,done}=drive(course,model,2,seconds),{gates}=circuits[course]
  assert.equal(done.length,2,JSON.stringify(events))
@@ -67,16 +43,6 @@ test(circuits[course].name+' times two laps in the '+model.id,()=>{
    assert.ok(text.length<160000,'ghost size '+text.length)
    for(let i=0;i<rows.length;i+=17)rows[i].forEach((v,j)=>assert.ok(Math.abs(v-copy[i][j])<.004))
  }
-})
-test('the rally is as long as the Kitchen Cup and joins up smoothly',()=>{
- assert.ok(Math.abs(rallyLength/cupLength-1)<.03)
- rallyPath.forEach((p,i)=>{
-   const q=rallyPath[(i+1)%rallyPath.length]
-   assert.ok(p.length<.5&&Math.abs(q.y-p.y)<.45*p.length&&p.dx*q.dx+p.dz*q.dz>.99)
-   // Banked bends lift the middle of the road a little.
-   const lift=desert(p.x,p.z)-p.y
-   assert.ok(lift>-.1&&lift<.35,'road matches the ground at '+i)
- })
 })
 test('gates only count forwards, inside the lane and on the right deck',()=>{
  const gate={x:0,z:0,y:7,dx:1,dz:0,half:3}
@@ -165,7 +131,7 @@ test('ghost poses interpolate and end with the lap',()=>{
 })
 test('an offroad trial counts with any motor, a lap only with a fair one',()=>{
  const wild=clean([0,0,0,0,0,0,0,4]),trial=events.find(e=>e.offroad)
- assert.ok(isWild(wild)&&counts(trial,wild)&&!counts(circuits[0],wild)&&counts(circuits[0],clean([])))
+ assert.ok(isWild(wild)&&counts(trial,wild)&&!counts(circuits[1],wild)&&counts(circuits[1],clean([])))
 })
 test('a time from an older layout is not a best time, but is still told about',()=>{
  const store=memory(),e=events.find(e=>e.offroad),run={time:50,faults:0,splits:e.gates.slice(2).map((_,i)=>i+1),build:[]}

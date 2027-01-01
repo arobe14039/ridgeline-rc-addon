@@ -4,7 +4,6 @@ const fs=require('fs'),path=require('path')
 const {randomBytes,randomInt,scrypt,createHash,timingSafeEqual}=require('node:crypto')
 const {driverName}=require('./times.cjs')
 const {catalog,itemOf,ALWAYS_FREE}=require('./catalog.js')
-const {cups}=require('./race.js')
 const {suggested,drafts}=require('./plan.cjs')
 const {savable,merge,MAX_SAVES}=require('./saves.js')
 const {renamed,currentKey,currentValue}=require('./renamed.js')
@@ -184,9 +183,7 @@ function createMembers(dir,{now=Date.now}={}){
    if(!item||item.retired||!['free','member','paid','hidden'].includes(state))return 'Unknown item.'
    if(state==='free')return null
    if(ALWAYS_FREE.includes(key))return item.name+' has to stay free. The game starts with it.'
-   if(item.kind==='course'&&state==='hidden')return 'Courses cannot be hidden, because the race cups run on them.'
-   const cup=cups.find(c=>c.cars.includes(item.index)&&!c.cars.some(car=>car!==item.index&&stateOf(catalog.find(i=>i.kind==='vehicle'&&i.index===car).key)==='free'))
-   if(cup)return 'The '+cup.name+' needs at least one free vehicle, and '+item.name+' is the last one.'
+   if(item.kind==='course'&&state==='hidden')return 'Maps cannot be hidden.'
    return null
  }
  function setState(key,state){

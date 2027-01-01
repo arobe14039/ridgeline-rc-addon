@@ -3,11 +3,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {existsSync} from 'node:fs'
-import {wildSounds} from '../ridgeline/app/wild.js'
-import {playSounds} from '../ridgeline/app/playthings.js'
 import {labSounds} from '../ridgeline/app/lab.js'
-import {yardSounds} from '../ridgeline/app/yard.js'
-for(const [name,list,far] of [['Red Rock Pass',wildSounds,216],['Playroom',playSounds,137],['Proving Ground',labSounds,72],['Backyard',yardSounds,220]])
+for(const [name,list,far] of [['Proving Ground',labSounds,72]])
  test(name+' has sounds of its own',()=>{
    assert.ok(list.length)
    for(const {x,z,sound,reach,level} of list){

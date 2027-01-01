@@ -3,17 +3,14 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {countOf,FLOAT,KEY,REACH,caught,hidden,joined,nutsOn,pack,parse} from '../ridgeline/app/treasure.js'
 import {merge,savable} from '../ridgeline/app/saves.js'
-import {buildWorld,offWorld} from '../ridgeline/app/world.js'
 import {surface,paperHeight,offTable} from '../ridgeline/app/tabletop.js'
-import {playHeight,offRoom} from '../ridgeline/app/playroom.js'
 import {labHeight} from '../ridgeline/app/lab.js'
-import {buildYard,offYard} from '../ridgeline/app/yard.js'
 import {debris,edges,solids} from '../ridgeline/app/props.js'
 import {events} from '../ridgeline/app/trials.js'
 const {hypot,abs,max,min,floor,round}=Math
-const names=['Red Rock Pass','The Kitchen','The Playroom','The Proving Ground','The Backyard']
-const heights=[buildWorld().height,surface(paperHeight),playHeight,labHeight,buildYard()]
-const off=[(x,z)=>offWorld(x,z,3),(x,z)=>offTable(x,z,1),(x,z)=>offRoom(x,z,1),(x,z)=>max(abs(x),abs(z))>edges[3][1]-.6,(x,z)=>offYard(x,z,1)]
+const names=[[1,'The Kitchen'],[3,'The Proving Ground']]
+const heights=[,surface(paperHeight),,labHeight]
+const off=[,(x,z)=>offTable(x,z,1),,(x,z)=>max(abs(x),abs(z))>edges[3][1]-.6]
 const STEP=.5,id=(i,j)=>i*4096+j
 
 // Where a truck gets from the start in small steps: none higher than a slope of
@@ -30,7 +27,7 @@ function reached(course){
    at?at.push(y):seen.set(id(i,j),[y])
    queue.push([i,j,y])
  }
- const [i,j]=[0,course===2?8:0];visit(i,j,height(i*STEP,j*STEP,Infinity))
+ const [i,j]=[0,0];visit(i,j,height(i*STEP,j*STEP,Infinity))
  for(let n=0;n<queue.length;n++){
    const [i,j,y]=queue[n]
    for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){
@@ -43,7 +40,7 @@ function reached(course){
  return seen
 }
 
-for(const [course,name] of names.entries())test(name+' hides its nuts where a vehicle gets',()=>{
+for(const [course,name] of names)test(name+' hides its nuts where a vehicle gets',()=>{
  const height=heights[course],list=nutsOn(course,height),ways=reached(course),posts=solids(course,height)
  assert.equal(list.length,course===1?31:10)
  // The Kitchen's later ones stand on courses, ramps and jumps, which this simple walk cannot climb.

@@ -5,7 +5,6 @@ import {vehicles} from '../ridgeline/app/models.js'
 import {Crawler} from '../ridgeline/app/physics.js'
 import {tune,slots,roamTune,isTruck} from '../ridgeline/app/tuning.js'
 import {driverOf} from '../ridgeline/app/motorbike.js'
-import {raceTune} from '../ridgeline/app/race.js'
 
 const build=parts=>slots.map(([key])=>parts[key]||0)
 const trucks=vehicles.filter(isTruck),{hypot,atan2,sin,cos,acos}=Math
@@ -98,10 +97,10 @@ for(const base of vehicles.filter(m=>!['plane','heli'].includes(m.body)))test(ba
  assert.ok(b.time>a.time*1.2&&b.time<a.time*1.65,b.time+' instead of '+a.time)
  assert.equal(m.drive.ease,undefined)
 })
-test('races and offroad trials keep their own gears',()=>{
+test('offroad trials keep their own gears',()=>{
  for(const base of trucks){
-   const m=tune(base,[]),race=raceTune(m,[])
-   assert.ok(!m.quick&&!race.quick)
+   const m=tune(base,[])
+   assert.ok(!m.quick)
    assert.equal(m.drive.reverse,undefined)
  }
 })

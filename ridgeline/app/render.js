@@ -39,7 +39,7 @@ export function createPipeline(gl,cam){
  const target=buffer({depthBuffer:true,samples:Math.min(4,gl.capabilities.maxSamples),depthTexture:new T.DepthTexture(1,1)})
  const occlusion=buffer(),smoothed=buffer(),half=buffer(),bokeh=buffer()
  const levels=Array.from({length:5},()=>buffer())
- const nearFar={value:new T.Vector2(cam.near,cam.far)},focus={value:4},aperture={value:0}
+ const nearFar={value:new T.Vector2(cam.near,cam.far)},focus={value:4},aperture={value:0},glowing={value:1}
  const texture=t=>({value:t.texture}),vec=()=>({value:new T.Vector2()})
  const camera=new T.Camera(),plane=new T.PlaneGeometry(2,2)
  const passes=[]
@@ -126,13 +126,13 @@ export function createPipeline(gl,cam){
    gl_FragColor=vec4(c*.82,1.);
  }`,{source:{value:null},size:vec()},{blending:T.AdditiveBlending,transparent:true})
  const develop=pass(common+lens+filmic+`
- uniform sampler2D photo,depthMap,shade,blurred,glow;
+ uniform sampler2D photo,depthMap,shade,blurred,glow;uniform float glowing;
  uniform vec2 size,sun;uniform float exposure,rays,aspect;uniform vec3 rayTint;
  void main(){
    float depth=linearDepth(texture2D(depthMap,tex).r);
    vec3 c=texture2D(photo,tex).rgb*texture2D(shade,tex).r;
    if(aperture>.2){vec4 b=texture2D(blurred,tex);c=mix(c,b.rgb,b.a);}
-   c+=texture2D(glow,tex).rgb*.1;
+   c+=texture2D(glow,tex).rgb*.1*glowing;
    // Dusty shafts: march the bloom buffer towards the sun.
    if(rays>.01){
      vec2 ray=(sun-tex)*.8;float jitter=dither(gl_FragCoord.xy);vec3 shaft=vec3(0.);
@@ -149,7 +149,7 @@ export function createPipeline(gl,cam){
    gl_FragColor=vec4(clamp(c,0.,1.),1.);
    #include <colorspace_fragment>
    gl_FragColor.rgb+=(dither(gl_FragCoord.xy+17.)-.5)/255.;
- }`,{photo:texture(target),depthMap:{value:target.depthTexture},shade:texture(smoothed),blurred:texture(bokeh),glow:texture(levels[0]),
+ }`,{photo:texture(target),depthMap:{value:target.depthTexture},shade:texture(smoothed),blurred:texture(bokeh),glow:texture(levels[0]),glowing,
   size:vec(),sun:vec(),exposure:{value:1},rays:{value:0},aspect:{value:1},rayTint:{value:new T.Color()},nearFar,focus,aperture})
  const size=new T.Vector2(),halfSize=new T.Vector2(),sunPoint=new T.Vector3()
  function resize(){
@@ -163,7 +163,8 @@ export function createPipeline(gl,cam){
  // look: {distance, blur (px at 800 lines), sun?: direction, rays?, tint?}
  function render(scene,{distance,blur,sun,rays=0,tint}){
    resize()
-   nearFar.value.y=cam.far;focus.value=distance;aperture.value=blur*size.y/800
+   nearFar.value.y=cam.far;focus.value=distance;aperture.value=api.fx.focus===false?0:blur*size.y/800
+   glowing.value=api.fx.glow===false?0:1
    gl.setRenderTarget(target);gl.render(scene,cam)
    shading.material.uniforms.size.value.copy(halfSize)
    const tan=Math.tan(cam.fov*Math.PI/360)
@@ -217,5 +218,8 @@ export function createPipeline(gl,cam){
    return Promise.all(jobs)
  }
  sampling({occlusion:10,bokeh:20,shafts:14})
- return {target,render,release,compile,sampling}
+ const api={target,render,release,compile,sampling,
+  // Switched off in the settings: {focus:false} the blurred distance, {glow:false} the glow of bright things.
+  fx:{}}
+ return api
 }
