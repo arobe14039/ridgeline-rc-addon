@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.280.0
+
+**Paints, antenna toppers and the Specials**
+
+- What you find in free roam pays now. Golden nuts, Kitchen jobs, your first whole party and each finished card of Specials count as finds.
+- Finds open nine paints, from Butter at 2 to Golden Nut at 32. Try them on in the garage at any time, drive them once they are open.
+- Finds also open six toppers for the antenna, from a cherry to a crown. Choose one in the game menu under Vehicle. Friends see it.
+- The Specials: a card of three small goals in the game menu under Drive, such as a long drift, a tow or a won game. All three done bring a new card. If you do not like a card, take another one.
+- Nuts you have found already count.
+
 ## 1.279.0
 
 **The tow line, four jobs in the Kitchen and Order Up!**
